@@ -31,20 +31,23 @@ uint32_t jpegArmRefillBitBuf(const uint8_t **streamCur, const uint8_t *streamEnd
 		} b;
 	} bits;
 	const uint8_t *endMinus1 = streamEnd - 1;
-	const uint8_t *ptr = *streamCur;
+	const uint8_t *start = *streamCur;
+	const uint8_t *ptr;
+	uint8_t byteA, byteB, byteC;
+
+	if (start >= endMinus1)
+		return curBits;
+
 	bits.word = curBits;
-
-	if (ptr >= endMinus1)
-		return bits.word;
-
-	uint8_t byteB = ptr[1];
-	uint8_t byteA = *ptr++;
+	ptr = start;
+	byteA = *ptr++;
+	byteB = *ptr;
 	bits.b.byte1 = byteA;
 
 	if (byteA == 0xFF) {
 		if (byteB != 0x00) {
-			*streamCur = ptr - 1;
-			return bits.word;
+			ptr = start;
+			goto done;
 		}
 		if (ptr < endMinus1)
 			ptr++;
@@ -52,18 +55,15 @@ uint32_t jpegArmRefillBitBuf(const uint8_t **streamCur, const uint8_t *streamEnd
 	}
 
 	bits.b.byte0 = byteB;
-	uint8_t byteC;
-	if (ptr >= endMinus1) {
+	if (ptr < endMinus1)
+		byteC = *++ptr;
+	else
 		byteC = byteB;
-	} else {
-		ptr++;
-		byteC = *ptr;
-	}
 
 	if (byteB == 0xFF) {
 		if (byteC != 0x00) {
-			*streamCur = ptr - 1;
-			return bits.word;
+			ptr--;
+			goto done;
 		}
 		if (ptr < endMinus1)
 			ptr++;
@@ -73,17 +73,17 @@ uint32_t jpegArmRefillBitBuf(const uint8_t **streamCur, const uint8_t *streamEnd
 	if (ptr < endMinus1)
 		ptr++;
 	bits.b.byte3 = byteC;
-	uint8_t byteD = *ptr;
 
 	if (byteC == 0xFF) {
-		if (byteD == 0x00) {
-			if (ptr < endMinus1)
-				ptr++;
-		} else {
+		if (*ptr != 0x00) {
 			ptr--;
+			goto done;
 		}
+		if (ptr < endMinus1)
+			ptr++;
 	}
 
+done:
 	*streamCur = ptr;
 	return bits.word;
 }
@@ -375,36 +375,34 @@ int jpegArmDecodeBlockBaseline(JpegArmDecoder *dec, int skipOutput)
 
 static inline int restoreMcuCheckpointInline(JpegArmDecoder *dec, int err, int16_t mcuCol, const JpegArmMcuCheckpoint *cp)
 {
-	if (err >= 0)
-		return err;
-
-	if (err == SCE_JPEGARM_ERROR_INPUT_SUSPENDED) {
-		if (dec->splitState != 0) {
-			dec->streamCur = cp->streamCur;
-			dec->bitBuf = cp->bitBuf;
-			dec->bitCount = cp->bitCount;
-			dec->progEobRun = cp->eobRun;
-			dec->components[0].dcPred = cp->comp[0].dcPred;
-			dec->components[0].outPtr = cp->comp[0].outPtr;
-			dec->components[0].coefPtr = cp->comp[0].coefPtr;
-			dec->components[1].dcPred = cp->comp[1].dcPred;
-			dec->components[1].outPtr = cp->comp[1].outPtr;
-			dec->components[1].coefPtr = cp->comp[1].coefPtr;
-			dec->components[2].dcPred = cp->comp[2].dcPred;
-			dec->components[2].outPtr = cp->comp[2].outPtr;
-			dec->components[2].coefPtr = cp->comp[2].coefPtr;
-			dec->components[3].dcPred = cp->comp[3].dcPred;
-			dec->components[3].outPtr = cp->comp[3].outPtr;
-			dec->components[3].coefPtr = cp->comp[3].coefPtr;
-			dec->mcuColOffset = mcuCol;
+	if (err < 0) {
+		if (err == SCE_JPEGARM_ERROR_INPUT_SUSPENDED) {
+			if (dec->splitState != 0) {
+				dec->streamCur = cp->streamCur;
+				dec->bitBuf = cp->bitBuf;
+				dec->bitCount = cp->bitCount;
+				dec->progEobRun = cp->eobRun;
+				dec->components[0].dcPred = cp->comp[0].dcPred;
+				dec->components[0].outPtr = cp->comp[0].outPtr;
+				dec->components[0].coefPtr = cp->comp[0].coefPtr;
+				dec->components[1].dcPred = cp->comp[1].dcPred;
+				dec->components[1].outPtr = cp->comp[1].outPtr;
+				dec->components[1].coefPtr = cp->comp[1].coefPtr;
+				dec->components[2].dcPred = cp->comp[2].dcPred;
+				dec->components[2].outPtr = cp->comp[2].outPtr;
+				dec->components[2].coefPtr = cp->comp[2].coefPtr;
+				dec->components[3].dcPred = cp->comp[3].dcPred;
+				dec->components[3].outPtr = cp->comp[3].outPtr;
+				dec->components[3].coefPtr = cp->comp[3].coefPtr;
+				dec->mcuColOffset = mcuCol;
+			} else {
+				dec->curMcuRow = -1;
+				err = SCE_JPEGARM_ERROR_DECODE_ERROR;
+			}
 		} else {
 			dec->curMcuRow = -1;
-			return SCE_JPEGARM_ERROR_DECODE_ERROR;
 		}
-	} else {
-		dec->curMcuRow = -1;
 	}
-
 	return err;
 }
 
@@ -883,11 +881,7 @@ int jpegArmDecodeRowBaselineYCbCr(JpegArmDecoder *dec)
 			dec->restartCountdown--;
 			if (dec->restartCountdown == 0) {
 				ret = jpegArmHandleRestartMarker(dec, 0);
-				if (ret > 0) {
-					dec->mcuColOffset = (int16_t)(-(int)dec->regionStartX);
-					return ret;
-				}
-				if (ret < 0)
+				if (ret != 0)
 					break;
 			}
 		}

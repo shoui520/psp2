@@ -266,6 +266,7 @@ void jpegArmIdct4x4(const int16_t *coef, const int16_t *quant, uint8_t *out, int
 	vst1_lane_u32((uint32_t *)(out + 3 * stride), vreinterpret_u32_u8(bot), 1);
 }
 
+__attribute__((noinline))
 void jpegArmIdct2x2(const int16_t *coef, const int16_t *quant, uint8_t *out, int stride)
 {
 	const int16x4_t *c = (const int16x4_t *)coef;
@@ -308,39 +309,43 @@ void jpegArmDequantAndIdctBlock(JpegArmDecoder *dec, int skipOutput)
 	int blockIdx = 0;
 	JpegArmComponent *comp = dec->mcuCompPtrs[0];
 
-	while (comp != NULL) {
+	do {
 		int16_t *srcCoef = comp->coefPtr;
 		uint8_t *dstOut = comp->outPtr;
 		int16_t *quant = comp->quantTable;
 
 		if (skipOutput) {
-			comp->coefPtr = srcCoef + (dec->coefBlockSteps[blockIdx] >> 1);
+			comp->coefPtr = (int16_t *)((uint8_t *)srcCoef + dec->coefBlockSteps[blockIdx]);
 		} else {
-			int16_t block[64];
+			union {
+				int16_t s[64];
+				uint8_t b[128];
+			} block;
 			int maxOffset = 0;
 
-			block[0] = srcCoef[0];
+			block.s[0] = srcCoef[0];
 			for (int i = 0; i < 63; i++) {
 				int byteOff = g_jpegArmZigzagByteOffset[i];
 				int16_t coeff = srcCoef[i + 1];
-				block[byteOff >> 1] = coeff;
+				*(int16_t *)&block.b[byteOff] = coeff;
 				if (coeff != 0 && byteOff > maxOffset)
 					maxOffset = byteOff;
 			}
 
-			comp->coefPtr = srcCoef + (dec->coefBlockSteps[blockIdx] >> 1);
+			comp->coefPtr = (int16_t *)((uint8_t *)srcCoef + dec->coefBlockSteps[blockIdx]);
 
-			if (comp->downscale == 1) {
+			uint8_t ds = comp->downscale;
+			if (ds == 1) {
 				if (maxOffset <= 63)
-					jpegArmIdct8x8Half(block, quant, dstOut, (int)comp->outStride);
+					jpegArmIdct8x8Half(block.s, quant, dstOut, (int)comp->outStride);
 				else
-					jpegArmIdct8x8(block, quant, dstOut, (int)comp->outStride);
-			} else if (comp->downscale == 2) {
-				jpegArmIdct4x4(block, quant, dstOut, (int)comp->outStride);
-			} else if (comp->downscale == 4) {
-				jpegArmIdct2x2(block, quant, dstOut, (int)comp->outStride);
+					jpegArmIdct8x8(block.s, quant, dstOut, (int)comp->outStride);
+			} else if (ds == 2) {
+				jpegArmIdct4x4(block.s, quant, dstOut, (int)comp->outStride);
+			} else if (ds == 4) {
+				jpegArmIdct2x2(block.s, quant, dstOut, (int)comp->outStride);
 			} else {
-				int dc = (block[0] * quant[0] + 1024) >> 3;
+				int dc = (block.s[0] * quant[0] + 1024) >> 3;
 				dstOut[0] = clampByte(dc);
 			}
 		}
@@ -348,7 +353,7 @@ void jpegArmDequantAndIdctBlock(JpegArmDecoder *dec, int skipOutput)
 		comp->outPtr = dstOut + dec->mcuBlockSteps[blockIdx];
 		blockIdx++;
 		comp = dec->mcuCompPtrs[blockIdx];
-	}
+	} while (comp != NULL);
 }
 
 int jpegArmIdctProgressiveRowYCbCr(JpegArmDecoder *dec)
@@ -370,8 +375,9 @@ int jpegArmIdctProgressiveRowYCbCr(JpegArmDecoder *dec)
 static inline void cscStore4Rgba(uint8_t *dst, int remaining,
 	int16x4_t yVec, int16x4_t cbVec, int16x4_t crVec, int16x4_t mat)
 {
-	int16x4_t cb = vshl_n_s16(cbVec - vdup_n_s16(128), 2);
-	int16x4_t cr = vshl_n_s16(crVec - vdup_n_s16(128), 2);
+	int16x4_t bias128 = vdup_n_s16(-128);
+	int16x4_t cb = vshl_n_s16(vadd_s16(cbVec, bias128), 2);
+	int16x4_t cr = vshl_n_s16(vadd_s16(crVec, bias128), 2);
 
 	int16x4_t b = vqadd_s16(yVec, vqrdmulh_lane_s16(cb, mat, 3));
 	int16x4_t g = vqadd_s16(vqadd_s16(yVec, vqrdmulh_lane_s16(cb, mat, 1)), vqrdmulh_lane_s16(cr, mat, 2));
@@ -391,17 +397,17 @@ static inline void cscStore4Rgba(uint8_t *dst, int remaining,
 	uint8x8_t pairAB = vtbl2_u8(tbl, posA);
 	uint8x8_t pairCD = vtbl2_u8(tbl, posB);
 
-	if (remaining >= 4) {
-		uint8x8_t *pixels = (uint8x8_t *)dst;
-		pixels[0] = pairAB;
-		pixels[1] = pairCD;
-	} else {
+	if (remaining <= 3) {
 		vst1_lane_u32((uint32_t *)dst, vreinterpret_u32_u8(pairAB), 0);
-		if (remaining >= 2) {
+		if (remaining > 1) {
 			vst1_lane_u32((uint32_t *)(dst + 4), vreinterpret_u32_u8(pairAB), 1);
 			if (remaining == 3)
 				vst1_lane_u32((uint32_t *)(dst + 8), vreinterpret_u32_u8(pairCD), 0);
 		}
+	} else {
+		uint8x8_t *pixels = (uint8x8_t *)dst;
+		pixels[0] = pairAB;
+		pixels[1] = pairCD;
 	}
 }
 
@@ -426,13 +432,14 @@ void jpegArmCscYCbCrH4ToRgba(JpegArmDecoder *dec)
 	}
 
 	int16x4_t mat = vcreate_s16(0x38B4E927F4FE2CDDULL);
-	int16x4_t yHi = vdup_n_s16(0);
+	int16x4_t yHi = vdup_n_s16(-128);
 	uint8x8_t dupU8ToS16 = vreinterpret_u8_u16(vdup_n_u16(0x2000));
 
 	int row = 0;
 	do {
 		int cIdx = 0;
-		uint8_t *dst = dstRow;
+		uint8x8_t *dst = (uint8x8_t *)dstRow;
+		int remaining = width;
 		int x = 0;
 
 		do {
@@ -447,10 +454,11 @@ void jpegArmCscYCbCrH4ToRgba(JpegArmDecoder *dec)
 
 			int16x4_t cb = vreinterpret_s16_u8(vtbl1_u8(vdup_n_u8(cbRow[cIdx]), dupU8ToS16));
 			int16x4_t cr = vreinterpret_s16_u8(vtbl1_u8(vdup_n_u8(crRow[cIdx]), dupU8ToS16));
-			cscStore4Rgba(dst, width - x, yLo, cb, cr, mat);
+			cscStore4Rgba((uint8_t *)dst, remaining, yLo, cb, cr, mat);
 			x += 4;
 			cIdx++;
-			dst += 16;
+			dst += 2;
+			remaining -= 4;
 		} while (x < width);
 
 		yRow += yStride;
@@ -487,13 +495,14 @@ void jpegArmCscYCbCrH2ToRgba(JpegArmDecoder *dec)
 	}
 
 	int16x4_t mat = vcreate_s16(0x38B4E927F4FE2CDDULL);
-	int16x4_t yHi = vdup_n_s16(0);
+	int16x4_t yHi = vdup_n_s16(-128);
 	uint8x8_t dupH2ToS16 = vcreate_u8(0x2001200120002000ULL);
 
 	int row = 0;
 	do {
 		int cIdx = 0;
-		uint8_t *dst = dstRow;
+		uint8x8_t *dst = (uint8x8_t *)dstRow;
+		int remaining = width;
 		int x = 0;
 
 		do {
@@ -510,10 +519,11 @@ void jpegArmCscYCbCrH2ToRgba(JpegArmDecoder *dec)
 			uint16_t crPair = *(const uint16_t *)(crRow + cIdx);
 			int16x4_t cb = vreinterpret_s16_u8(vtbl1_u8(vreinterpret_u8_u16(vdup_n_u16(cbPair)), dupH2ToS16));
 			int16x4_t cr = vreinterpret_s16_u8(vtbl1_u8(vreinterpret_u8_u16(vdup_n_u16(crPair)), dupH2ToS16));
-			cscStore4Rgba(dst, width - x, yLo, cb, cr, mat);
+			cscStore4Rgba((uint8_t *)dst, remaining, yLo, cb, cr, mat);
 			x += 4;
 			cIdx += 2;
-			dst += 16;
+			dst += 2;
+			remaining -= 4;
 		} while (x < width);
 
 		yRow += yStride;
@@ -645,8 +655,9 @@ int jpegArmIdctProgressiveRowRgba(JpegArmDecoder *dec)
 		col++;
 	} while (col < (int)dec->mcuCols - (int)dec->regionStartX);
 
-	dec->rgbaCurY += dec->components[0].outHeight;
-	dec->rgbaOutPtr += dec->rgbaWidth * 4 * dec->components[0].outHeight;
+	uint32_t h = dec->components[0].outHeight;
+	dec->rgbaCurY += h;
+	dec->rgbaOutPtr += (h << 2) * dec->rgbaWidth;
 	dec->mcuColOffset = (int16_t)(-(int)dec->regionStartX);
 	return 0;
 }

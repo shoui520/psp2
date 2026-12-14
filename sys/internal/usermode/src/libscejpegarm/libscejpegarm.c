@@ -293,7 +293,10 @@ int sceJpegArmSplitDecodeMJpeg(SceJpegArmSplitDecodeCtrl *pCtrl)
 	SceSize coefSize;
 
 	if (state <= 1U) {
-		int hdrRet;
+		int hdrRet = 0;
+		int finalRet;
+		uint32_t nextState = 5;
+		int doHdr = 1;
 		if (state == 0U) {
 			if ((uint32_t)pCtrl->splitMode > 1U)
 				return SCE_JPEGARM_ERROR_INVALID_INIT_PARAM;
@@ -311,73 +314,76 @@ int sceJpegArmSplitDecodeMJpeg(SceJpegArmSplitDecodeCtrl *pCtrl)
 				downscale, flags, 1, &coefSize);
 		} else {
 			if (streamBuf != dec->streamBase) {
-				pCtrl->state = 5;
-				return SCE_JPEGARM_ERROR_INVALID_POINTER;
+				ret = SCE_JPEGARM_ERROR_INVALID_POINTER;
+				doHdr = 0;
+			} else {
+				SceSize curSpan = (SceSize)(dec->streamEnd - streamBuf);
+				if (dec->splitState > 7U ? (pCtrl->streamBufferSize != curSpan) : (pCtrl->streamBufferSize < curSpan)) {
+					ret = SCE_JPEGARM_ERROR_INVALID_POINTER;
+					doHdr = 0;
+				} else {
+					ret = jpegArmCommitSplitInput(dec, pCtrl->writeBufferSize, pCtrl->isEndOfStream);
+					if (ret < 0)
+						doHdr = 0;
+					else
+						hdrRet = jpegArmParseHeaderAndSos(dec, &coefSize);
+				}
 			}
-			SceSize curSpan = (SceSize)(dec->streamEnd - dec->streamBase);
-			if (dec->splitState > 7U ? (pCtrl->streamBufferSize != curSpan) : (pCtrl->streamBufferSize < curSpan)) {
-				pCtrl->state = 5;
-				return SCE_JPEGARM_ERROR_INVALID_POINTER;
-			}
-
-			ret = jpegArmCommitSplitInput(dec, pCtrl->writeBufferSize, pCtrl->isEndOfStream);
-			if (ret < 0) {
-				pCtrl->state = 5;
-				return ret;
-			}
-			hdrRet = jpegArmParseHeaderAndSos(dec, &coefSize);
 		}
 
-		int finalRet;
-		uint32_t nextState;
-		if (hdrRet < 0) {
-			if (hdrRet == SCE_JPEGARM_ERROR_INPUT_SUSPENDED) {
-				ret = jpegArmGetSplitWriteBuffer(dec, &pCtrl->pWriteBuffer, &pCtrl->writeBufferSize);
-				if (ret < 0) {
-					pCtrl->state = 5;
-					return ret;
+		if (doHdr) {
+			if (hdrRet < 0) {
+				if (hdrRet == SCE_JPEGARM_ERROR_INPUT_SUSPENDED) {
+					ret = jpegArmGetSplitWriteBuffer(dec, &pCtrl->pWriteBuffer, &pCtrl->writeBufferSize);
+					if (ret < 0) {
+						nextState = 5;
+						finalRet = ret;
+					} else {
+						nextState = 1;
+						finalRet = hdrRet;
+					}
+				} else {
+					pCtrl->outputInfo.colorSpace = dec->colorSpaceCode;
+					nextState = 5;
+					finalRet = hdrRet;
 				}
-				nextState = 1;
-				finalRet = hdrRet;
 			} else {
-				pCtrl->outputInfo.colorSpace = dec->colorSpaceCode;
-				nextState = 5;
-				finalRet = hdrRet;
+				jpegArmFillOutputInfo(dec, pCtrl->outputFormat, (SceSize)hdrRet, coefSize, &pCtrl->outputInfo);
+				pCtrl->writeBufferSize = 0;
+				pCtrl->regionX = 0;
+				pCtrl->regionY = 0;
+
+				if (pCtrl->outputFormat != 0) {
+					uint16_t w = (uint16_t)pCtrl->outputInfo.pitch[0].x;
+					uint16_t h = (pCtrl->splitMode != 0)
+						? (uint16_t)(1 << ((dec->colorSpaceCode & 3U) + 2U - dec->components[0].downscaleShift))
+						: (uint16_t)pCtrl->outputInfo.pitch[0].y;
+					pCtrl->regionWidth = w;
+					pCtrl->regionHeight = h;
+					pCtrl->planeSize[0] = (SceSize)w * h;
+					int cw = (int)w >> (((dec->colorSpaceCode >> 2) & 3U) - 1U);
+					int ch = (int)h >> ((dec->colorSpaceCode & 3U) - 1U);
+					pCtrl->planeSize[3] = 0;
+					pCtrl->planeSize[1] = (SceSize)(cw * ch);
+					pCtrl->planeSize[2] = (SceSize)(cw * ch);
+				} else {
+					uint16_t w = (uint16_t)(pCtrl->outputInfo.pitch[0].x >> 2);
+					uint16_t h = (pCtrl->splitMode != 0)
+						? (uint16_t)dec->components[0].outHeight
+						: (uint16_t)pCtrl->outputInfo.pitch[0].y;
+					pCtrl->regionWidth = w;
+					pCtrl->regionHeight = h;
+					pCtrl->planeSize[1] = 0;
+					pCtrl->planeSize[2] = 0;
+					pCtrl->planeSize[3] = 0;
+					pCtrl->planeSize[0] = (SceSize)w * h * 4U;
+				}
+
+				nextState = 2;
+				finalRet = SCE_JPEGARM_ERROR_HEADER_DONE;
 			}
 		} else {
-			jpegArmFillOutputInfo(dec, pCtrl->outputFormat, (SceSize)hdrRet, coefSize, &pCtrl->outputInfo);
-			pCtrl->writeBufferSize = 0;
-			pCtrl->regionX = 0;
-			pCtrl->regionY = 0;
-
-			if (pCtrl->outputFormat != 0) {
-				uint16_t w = (uint16_t)pCtrl->outputInfo.pitch[0].x;
-				uint16_t h = (pCtrl->splitMode != 0)
-					? (uint16_t)(1 << ((dec->colorSpaceCode & 3U) + 2U - dec->components[0].downscaleShift))
-					: (uint16_t)pCtrl->outputInfo.pitch[0].y;
-				pCtrl->regionWidth = w;
-				pCtrl->regionHeight = h;
-				pCtrl->planeSize[0] = (SceSize)w * h;
-				int cw = (int)w >> (((dec->colorSpaceCode >> 2) & 3U) - 1U);
-				int ch = (int)h >> ((dec->colorSpaceCode & 3U) - 1U);
-				pCtrl->planeSize[3] = 0;
-				pCtrl->planeSize[1] = (SceSize)(cw * ch);
-				pCtrl->planeSize[2] = (SceSize)(cw * ch);
-			} else {
-				uint16_t w = (uint16_t)(pCtrl->outputInfo.pitch[0].x >> 2);
-				uint16_t h = (pCtrl->splitMode != 0)
-					? (uint16_t)dec->components[0].outHeight
-					: (uint16_t)pCtrl->outputInfo.pitch[0].y;
-				pCtrl->regionWidth = w;
-				pCtrl->regionHeight = h;
-				pCtrl->planeSize[1] = 0;
-				pCtrl->planeSize[2] = 0;
-				pCtrl->planeSize[3] = 0;
-				pCtrl->planeSize[0] = (SceSize)w * h * 4U;
-			}
-
-			nextState = 2;
-			finalRet = SCE_JPEGARM_ERROR_HEADER_DONE;
+			finalRet = ret;
 		}
 
 		pCtrl->state = nextState;
@@ -395,14 +401,12 @@ int sceJpegArmSplitDecodeMJpeg(SceJpegArmSplitDecodeCtrl *pCtrl)
 	}
 
 	/* States 2, 3, 4: decoding rows */
-	uint8_t *base = dec->streamBase;
-	const uint8_t *end = dec->streamEnd;
-	if (streamBuf != base) {
+	if (streamBuf != dec->streamBase) {
 		pCtrl->state = state;
 		return SCE_JPEGARM_ERROR_INVALID_POINTER;
 	}
 
-	SceSize curSpan = (SceSize)(end - base);
+	SceSize curSpan = (SceSize)(dec->streamEnd - streamBuf);
 	if (dec->splitState > 7U ? (pCtrl->streamBufferSize != curSpan) : (pCtrl->streamBufferSize < curSpan)) {
 		pCtrl->state = state;
 		return SCE_JPEGARM_ERROR_INVALID_POINTER;
@@ -517,12 +521,12 @@ int jpegArmSetupYCbCrPlanes(JpegArmDecoder *dec, uint8_t *outBuf)
 	uint32_t yStride;
 
 	int jfifOnly = dec->flags & JPEGARM_FLAG_JFIF_ONLY;
-	if (jfifOnly != 0) {
-		outH = (outH + 7) & ~7;
-		yStride = (uint32_t)((rawW + 15) & ~15);
-	} else {
+	if (jfifOnly == 0) {
 		int align = 4 << hCode;
 		yStride = (uint32_t)((rawW + align - 1) & -align);
+	} else {
+		outH = (outH + 7) & ~7;
+		yStride = (uint32_t)((rawW + 15) & ~15);
 	}
 
 	dec->components[0].outStride = yStride;
@@ -550,7 +554,7 @@ int jpegArmSetupYCbCrPlanes(JpegArmDecoder *dec, uint8_t *outBuf)
 	}
 
 	for (int i = 1; i < 4; i++) {
-		dec->mcuBlockSteps[numYBlocks + (uint32_t)(i - 1)] = blockSize;
+		dec->mcuBlockSteps[(int)numYBlocks + i - 1] = blockSize;
 		dec->components[i].outStride = cStride;
 		dec->components[i].outHeight = cHeight;
 		dec->components[i].outRowStep = (int32_t)((int)cStride * (8 >> dec->components[i].downscaleShift) - cRawW);
@@ -627,6 +631,29 @@ int jpegArmSetupRgbaOutput(JpegArmDecoder *dec, uint8_t *outBuf)
 	return setupRgbaOutputInline(dec, outBuf, NULL, NULL);
 }
 
+static inline int calcCoefBufferSizeInline(const JpegArmDecoder *dec, SceSize *outSize)
+{
+	uint64_t mcuBlockBytes = ((uint64_t)((uint32_t)dec->mcuCols * (uint32_t)dec->mcuRows)) << 7;
+	if ((mcuBlockBytes >> 31) != 0)
+		return SCE_JPEGARM_ERROR_UNSUPPORT_IMAGE_SIZE;
+
+	uint64_t totalBytes = 0;
+	for (int i = 0; i < 4; i++) {
+		uint64_t compBytes = mcuBlockBytes * dec->components[i].blocksPerMcu;
+		if ((compBytes >> 31) != 0)
+			return SCE_JPEGARM_ERROR_UNSUPPORT_IMAGE_SIZE;
+		totalBytes += compBytes;
+	}
+
+	uint64_t finalSize = totalBytes + 32ULL;
+	if ((finalSize >> 31) != 0)
+		return SCE_JPEGARM_ERROR_UNSUPPORT_IMAGE_SIZE;
+
+	if (outSize != NULL)
+		*outSize = (SceSize)finalSize;
+	return 0;
+}
+
 __attribute__((noinline))
 int jpegArmSetupCoefBuffer(JpegArmDecoder *dec, void *coefBuf, SceSize *outSize)
 {
@@ -634,11 +661,12 @@ int jpegArmSetupCoefBuffer(JpegArmDecoder *dec, void *coefBuf, SceSize *outSize)
 
 	if (coefBuf != NULL) {
 		uint32_t mcuCols = dec->mcuCols;
-		uint32_t mcuRows = dec->mcuRows;
 		uint32_t hCode = (dec->colorSpaceCode >> 2) & 3U;
 		uint32_t yCols = mcuCols << (hCode - 1U);
+		uint32_t mcuRows;
 
 		if (dec->mcuCompPtrs[1] != NULL) {
+			mcuRows = dec->mcuRows;
 			dec->scanMcuCols = (uint16_t)mcuCols;
 			dec->scanMcuRows = (uint16_t)mcuRows;
 			int32_t rowBytes = (int32_t)(yCols << 7);
@@ -689,6 +717,7 @@ int jpegArmSetupCoefBuffer(JpegArmDecoder *dec, void *coefBuf, SceSize *outSize)
 		} else {
 			JpegArmComponent *comp = dec->mcuCompPtrs[0];
 			if (comp->blocksPerMcu == 1) {
+				mcuRows = dec->mcuRows;
 				dec->scanMcuCols = (uint16_t)mcuCols;
 				dec->scanMcuRows = (uint16_t)mcuRows;
 				comp->coefRowStep = 0;
@@ -703,6 +732,7 @@ int jpegArmSetupCoefBuffer(JpegArmDecoder *dec, void *coefBuf, SceSize *outSize)
 					dec->scanMcuCols = (uint16_t)blockCols;
 					comp->coefRowStep = (int32_t)((yCols - blockCols) << 7);
 				}
+				mcuRows = dec->mcuRows;
 			}
 			dec->coefBlockSteps[0] = 128;
 		}
@@ -722,17 +752,7 @@ int jpegArmSetupCoefBuffer(JpegArmDecoder *dec, void *coefBuf, SceSize *outSize)
 			totalBytes += compBytes;
 		}
 	} else {
-		uint64_t mcuBlockBytes = ((uint64_t)((uint32_t)dec->mcuCols * (uint32_t)dec->mcuRows)) << 7;
-		if ((mcuBlockBytes >> 31) != 0)
-			return SCE_JPEGARM_ERROR_UNSUPPORT_IMAGE_SIZE;
-
-		totalBytes = 0;
-		for (int i = 0; i < 4; i++) {
-			uint64_t compBytes = mcuBlockBytes * dec->components[i].blocksPerMcu;
-			if ((compBytes >> 31) != 0)
-				return SCE_JPEGARM_ERROR_UNSUPPORT_IMAGE_SIZE;
-			totalBytes += compBytes;
-		}
+		return calcCoefBufferSizeInline(dec, outSize);
 	}
 
 	uint64_t finalSize = totalBytes + 32ULL;
@@ -744,7 +764,7 @@ int jpegArmSetupCoefBuffer(JpegArmDecoder *dec, void *coefBuf, SceSize *outSize)
 	return 0;
 }
 
-__attribute__((optimize("tree-vectorize")))
+__attribute__((optimize("O3", "tree-vectorize")))
 int jpegArmSuspendSplitInput(JpegArmDecoder *dec, int err)
 {
 	const uint8_t *cur = dec->streamCur;
@@ -964,6 +984,7 @@ static inline int decodeMcuRowInline(JpegArmDecoder *dec)
 		return jpegArmAdvanceProgressiveScan(dec);
 
 	int ret = dec->decodeRowFn(dec);
+	int16_t nextRow;
 	if (ret < 0) {
 		if (ret != SCE_JPEGARM_ERROR_DECODE_ERROR) {
 			if (dec->splitState != 0)
@@ -972,12 +993,14 @@ static inline int decodeMcuRowInline(JpegArmDecoder *dec)
 		}
 		dec->progErrorFlag = -1;
 		dec->progCoeffDone = (int16_t)(dec->totalCoeffCount - dec->scanCoeffCount);
-		dec->curMcuRow = (int16_t)dec->scanMcuRows;
+		nextRow = (int16_t)(dec->scanMcuRows - 1);
 	} else {
-		dec->curMcuRow++;
+		nextRow = dec->curMcuRow;
 	}
+	nextRow = (int16_t)(nextRow + 1);
+	dec->curMcuRow = nextRow;
 
-	if (dec->curMcuRow == (int)dec->scanMcuRows) {
+	if ((int)nextRow == (int)dec->scanMcuRows) {
 		dec->progCoeffDone = (int16_t)(dec->progCoeffDone + dec->scanCoeffCount);
 		return jpegArmAdvanceProgressiveScan(dec);
 	}
@@ -1076,7 +1099,7 @@ int jpegArmParseHeaderAndSos(void *ctxBuf, SceSize *coefSizeOut)
 	}
 
 	if (dec->isProgressive != 0) {
-		int err = jpegArmSetupCoefBuffer(dec, NULL, coefSizeOut);
+		int err = calcCoefBufferSizeInline(dec, coefSizeOut);
 		if (err < 0)
 			return err;
 	} else {
@@ -1152,16 +1175,16 @@ int jpegArmBeginDecodeOutput(void *ctxBuf, uint8_t *outBuf, int valA, int posYA,
 		return SCE_JPEGARM_ERROR_INVALID_STATE;
 
 	if (valA != 0 || posYA != 0 || valB != 0 || posYB != 0) {
-		if (valA < 0 || posYA < 0 || valB > (int)dec->mcuCols || posYB > (int)dec->mcuRows || posYA >= posYB || valA >= valB)
+		if (valA < 0 || posYA < 0 || valB > (int)dec->mcuCols || posYB > (int)dec->mcuRows || valA >= valB || posYA >= posYB)
 			return SCE_JPEGARM_ERROR_INVALID_REGION;
 		dec->regionStartY = (uint16_t)posYA;
 		dec->regionStartX = (uint16_t)valA;
 		dec->regionWidthMcu = (uint16_t)(valB - valA);
 		dec->regionEndY = (uint16_t)posYB;
-		if (dec->isProgressive == 0)
-			dec->mcuColOffset = (int16_t)(-valA);
-		else
+		if (dec->isProgressive != 0)
 			dec->mcuColOffset = 0;
+		else
+			dec->mcuColOffset = (int16_t)(-valA);
 	}
 
 	if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0)
@@ -1669,17 +1692,17 @@ int jpegArmParseSos(JpegArmDecoder *dec)
 			return SCE_JPEGARM_ERROR_NO_HUFF_TABLE;
 
 		if (numComps == 1) {
-			if (mcuBlocks >= 24)
-				return SCE_JPEGARM_ERROR_BAD_MCU_SIZE;
 			dec->mcuCompPtrs[mcuBlocks++] = &dec->components[compIdx];
+			break;
 		} else {
 			int count = dec->components[compIdx].blocksPerMcu;
-			if (mcuBlocks + count > 24)
-				return SCE_JPEGARM_ERROR_BAD_MCU_SIZE;
 			for (int b = 0; b < count; b++)
 				dec->mcuCompPtrs[mcuBlocks++] = &dec->components[compIdx];
 		}
 	}
+
+	if (mcuBlocks > 24)
+		return SCE_JPEGARM_ERROR_BAD_MCU_SIZE;
 
 	dec->mcuCompPtrs[mcuBlocks] = NULL;
 	for (int c = 0; c < 4; c++)
