@@ -130,13 +130,11 @@ typedef struct GestureRecognizer {
 	SceSystemGestureType gestureType;
 	SceUInt64 updatedTime;
 	SceUInt32 numEvents;
-	SceUInt32 padding1;
 	TouchSlot slots[SYSTEM_GESTURE_NUM_SLOTS];
 	SceSystemGestureRectangle rectangle;
 	RecognizerParameters parameters;
 	SceUInt64 firstTime;			/* the time of the first update */
 	SceUInt8 initialized;
-	SceUInt8 padding2[7];
 } GestureRecognizer;
 
 #endif /* _LIBSYSTEMGESTURE_H */
