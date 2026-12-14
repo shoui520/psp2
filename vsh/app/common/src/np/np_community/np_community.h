@@ -61,7 +61,7 @@ typedef struct NpCommunityTitleInfo {
 	SceInt32 locale;				/* 0x4C8: the lang asked for */
 	char localName[NP_COMMUNITY_TITLE_ID_SIZE];	/* 0x4CC: the name in it (13 bytes) */
 	char localSname[NP_COMMUNITY_TITLE_SNAME_SIZE];	/* 0x4D9 */
-	char reserved2;
+	char localSnamePad;
 	char contentId[NP_COMMUNITY_CONTENT_ID_SIZE];	/* 0x50E */
 	char padding[2];
 } NpCommunityTitleInfo;
