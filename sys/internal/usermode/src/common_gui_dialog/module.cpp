@@ -94,13 +94,15 @@ public:
 	{
 		Widget *icon = SceCommonGuiDialog_8947FC23(m_id, m_index);
 
-		if (icon != NULL) {
-			graph::DrawObjBounds bounds = ((Widget *)self)->GetDrawObj(0)->GetBounds();
-			math::v4 pos = icon->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		if (icon == NULL)
+			return 0;
 
-			pos.set_x((bounds.m_max - bounds.m_min).extract_x() + VIDEO_DIALOG_ICON_GAP);
-			icon->SetPos(pos);
-		}
+		graph::DrawObjBounds bounds = ((Widget *)self)->GetDrawObj(0)->GetBounds();
+		math::v3 size = bounds.m_max - bounds.m_min;
+		math::v4 pos = icon->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+
+		pos.set_x(size.extract_x() + VIDEO_DIALOG_ICON_GAP);
+		icon->SetPos(pos);
 		return 0;
 	}
 

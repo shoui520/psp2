@@ -151,21 +151,19 @@ public:
 	virtual int32_t Do(int32_t type, Handler *self, Event *e)
 	{
 		Text *text = (Text *)self;
-		uint32_t lines;
 
-		if (text != NULL && text->IsInherit(Text::TypeName()) &&
-		    text->GetLineCount(lines) == 0 && lines == 1) {
-			const AdjustParam *adjust = &ScePafWidget_BE1CEA2E;
+		if (text != NULL && text->IsInherit(Text::TypeName())) {
+			uint32_t lines;
 
-			if (text->m_adjust_param != NULL)
-				adjust = text->m_adjust_param;
+			if (text->GetLineCount(lines) == 0 && lines == 1) {
+				AdjustParam param(text->m_adjust_param != NULL ?
+						  *text->m_adjust_param : ScePafWidget_BE1CEA2E);
 
-			AdjustParam param(*adjust);
-
-			param.m_bottom_margin = INPUT_DIALOG_TEXT_MARGIN;
-			ScePafWidget_622193BD(text, false);
-			text->SetHitRegion(param);
-			text->ChangeState(3, -1);
+				param.m_bottom_margin = INPUT_DIALOG_TEXT_MARGIN;
+				ScePafWidget_622193BD(text, false);
+				text->SetHitRegion(param);
+				text->ChangeState(3, -1);
+			}
 		}
 		return 0;
 	}
@@ -179,7 +177,10 @@ string SceCommonGuiDialog_1D4E3C83(int dialogId)
 		wstring text;
 
 		box->GetString(text);
-		return string(Utf8String(text).c_str());
+
+		Utf8String utf8(text);
+
+		return string(utf8.c_str());
 	}
 	return string((const char *)NULL);
 }

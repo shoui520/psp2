@@ -365,9 +365,6 @@ static CommonGuiDialogLayout s_updateLayout = {
 	SceCommonGuiDialog_22B17F2B.page, SceCommonGuiDialog_22B17F2B.parts, s_updateButtons
 };
 
-/* where the system update starts */
-static const char *s_updaterUri = "settings_dlg:updater";
-
 /* a table's entry for the error code (the table in order of its codes), or NULL */
 template<class Entry>
 static inline const Entry *FindByCode(const Entry *first, const Entry *last, SceUInt32 code)
@@ -385,16 +382,18 @@ static inline const Entry *FindByCode(const Entry *first, const Entry *last, Sce
 			count = half;
 		}
 	}
-	return first->code == code ? first : NULL;
+	if (first->code == code)
+		return first;
+	return NULL;
 }
 
 #define TABLE_END(table)	(&(table)[sizeof(table) / sizeof((table)[0])])
 
 /* the resource ID the model shows */
-static inline SceUInt32 ModelMessageId(const ErrorDialogDolceId *ids, SceUInt32 id)
+static inline SceUInt32 ModelTextId(SceUInt32 id)
 {
 	if (system::Model::GetType() == system::Model::Type_Dolce) {
-		for (; ids->id != 0; ids++) {
+		for (const ErrorDialogDolceId *ids = s_dolceTextIds; ids->id != 0; ids++) {
 			if (ids->id == id)
 				return ids->dolceId;
 		}
@@ -402,10 +401,18 @@ static inline SceUInt32 ModelMessageId(const ErrorDialogDolceId *ids, SceUInt32 
 	return id;
 }
 
-static inline const wchar_t *GetMessage(Plugin *plugin, SceUInt32 id)
+static inline SceUInt32 ModelDetailId(SceUInt32 id)
 {
-	return plugin->GetString(IDParam(s_empty_name, id));
+	if (system::Model::GetType() == system::Model::Type_Dolce) {
+		for (const ErrorDialogDolceId *ids = s_dolceDetailIds; ids->id != 0; ids++) {
+			if (ids->id == id)
+				return ids->dolceId;
+		}
+	}
+	return id;
 }
+
+#define GET_MESSAGE(plugin, id)	((plugin)->GetString(IDParam(s_empty_name, (id))))
 
 /* the text's format with its arguments in place */
 static __attribute__((noinline)) void FormatMessage(wstring *out,
@@ -417,8 +424,12 @@ static __attribute__((noinline)) void FormatMessage(wstring *out,
 		const wchar_t *args[9];
 		uint32_t i;
 
-		for (i = 0; i < 9; i++)
-			args[i] = i < text.args.size() ? text.args[i].c_str() : NULL;
+		for (i = 0; i < 9; i++) {
+			if (i < text.args.size())
+				args[i] = text.args[i].c_str();
+			else
+				args[i] = NULL;
+		}
 		*out = MsgDialogFormat(text.format.c_str(), args[0], args[1], args[2], args[3],
 				       args[4], args[5], args[6], args[7], args[8]);
 	}
@@ -497,20 +508,22 @@ void ErrorDialogParam::Fill(CommonGuiMessageDialogOpenHandler *openHandler)
 			buttonCount = 1;
 	}
 	if (message.empty())
-		message = GetMessage(plugin, ERROR_DIALOG_DEFAULT_TEXT);
+		message = GET_MESSAGE(plugin, ERROR_DIALOG_DEFAULT_TEXT);
 	if (title.format.empty()) {
 		if (messageId != 0)
-			title.format = GetMessage(plugin, ModelMessageId(s_dolceTextIds, messageId));
+			title.format = GET_MESSAGE(plugin, ModelTextId(messageId));
 		if (title.format.empty())
 			title.format = message;
 	}
-	if (title.format == message)
+	bool isDefault = title.format == message;
+
+	if (isDefault)
 		defaultButton = 1;
 	if (defaultButton == 2) {
-		if (entry == NULL || (entry->flags & ERROR_DIALOG_SHOW_CODE) != 0)
-			defaultButton = 1;
-		else
+		if (entry != NULL && (entry->flags & ERROR_DIALOG_SHOW_CODE) == 0)
 			defaultButton = 0;
+		else
+			defaultButton = 1;
 	}
 	if (cancelButton == 2)
 		cancelButton = 0;
@@ -548,8 +561,7 @@ void ErrorDialogParam::Fill(CommonGuiMessageDialogOpenHandler *openHandler)
 			SceUInt32 id = messageIds[i];
 
 			if (id != 0)
-				items[i].format = GetMessage(plugin,
-								  ModelMessageId(s_dolceDetailIds, id));
+				items[i].format = GET_MESSAGE(plugin, ModelDetailId(id));
 		}
 		FormatMessage(&items[i].format, items[i]);
 	}
@@ -576,7 +588,20 @@ void ErrorDialogParam::PostHistory()
 		for (i = 0; i < count; i++)
 			record.messageIds[i] = messageIds[i];
 		record.messageIdCount = count;
-		record.id = option.reserved | (option.flags << 24);
+		{
+			union {
+				struct {
+					SceUInt32 reserved : 24;
+					SceUInt32 flags : 8;
+				} bits;
+				SceUInt32 raw;
+			} historyId;
+
+			historyId.raw = 0;
+			historyId.bits.reserved = option.reserved;
+			historyId.bits.flags = option.flags;
+			record.id = historyId.raw;
+		}
 		if (buttonType == -2)
 			ret = sceAppMgrGetStatusByName(NULL, &status);
 		else
@@ -586,6 +611,9 @@ void ErrorDialogParam::PostHistory()
 		sceErrorHistoryPostError(&record);
 	}
 }
+
+/* where the system update starts */
+const char *s_updaterUri = "settings_dlg:updater";
 
 /* the base of the message dialog's handlers: no members of its own (Sony's module has its vtable
    and destructors, which nothing calls) */
@@ -656,7 +684,7 @@ public:
 
 			CopyDialogParam(&details, &m_param);
 			details.soundId = 0;
-			vector<CommonGuiMessageDialogItem>(m_items).swap(details.items);
+			details.items = m_items;
 			details.showOkButton = m_showOkButton;
 			details.dialogId = value;
 			details.handler = new DetailsHandler(m_wait, m_handler);
@@ -684,7 +712,7 @@ int SceCommonGuiDialog_5F13DF1F(const CommonGuiMessageDetailsParam *param)
 {
 	vector<CommonGuiMessageDialogItem> items(param->items);
 
-	if (param->itemIds.size() > items.size())
+	if (param->itemIds.size() > param->items.size())
 		items.resize(param->itemIds.size());
 
 	CommonGuiListDialogParam list(true);
@@ -694,7 +722,7 @@ int SceCommonGuiDialog_5F13DF1F(const CommonGuiMessageDetailsParam *param)
 	list.wait = param->wait;
 	list.handler = param->handler;
 	list.items.resize(items.size() + 1);
-	list.items[0].text = GetMessage(param->resourcePlugin, ERROR_DIALOG_DETAILS_HEADING);
+	list.items[0].text = GET_MESSAGE(param->resourcePlugin, ERROR_DIALOG_DETAILS_HEADING);
 	list.items[0].mark = false;
 
 	uint32_t i;
@@ -704,8 +732,8 @@ int SceCommonGuiDialog_5F13DF1F(const CommonGuiMessageDetailsParam *param)
 			SceUInt32 id = param->itemIds[i];
 
 			if (id != 0)
-				items[i].format = GetMessage(param->resourcePlugin,
-								  ModelMessageId(s_dolceDetailIds, id));
+				items[i].format = GET_MESSAGE(param->resourcePlugin,
+								   ModelDetailId(id));
 		}
 
 		wstring text;
@@ -735,8 +763,8 @@ int SceCommonGuiDialog_20B141F1(const CommonGuiMessageDialogParam *param)
 	layoutParam.text = error.title.format + L"\n" + error.code;
 	if (error.useLayout) {
 		layoutParam.layout = error.layout;
-	} else if (error.title.format == GetMessage(param->resourcePlugin, ERROR_DIALOG_UPDATE_TEXT) ||
-		   error.title.format == GetMessage(param->resourcePlugin, ERROR_DIALOG_UPDATE_TEXT2)) {
+	} else if (error.title.format == GET_MESSAGE(param->resourcePlugin, ERROR_DIALOG_UPDATE_TEXT) ||
+		   error.title.format == GET_MESSAGE(param->resourcePlugin, ERROR_DIALOG_UPDATE_TEXT2)) {
 		layoutParam.layout = s_updateLayout;
 	} else if (!error.items.empty()) {
 		layoutParam.layout = error.modal ? s_detailsLayout : s_detailsLayoutNoOk;
@@ -755,11 +783,11 @@ int SceCommonGuiDialog_20B141F1(const CommonGuiMessageDialogParam *param)
 	layoutParam.handler = new ErrorDialogHandler(*param, param->closeOnSelect, error.modal,
 						     error.items, handler);
 	id = SceCommonGuiDialog_CCFCD9A6(&layoutParam);
-	if (id >= 0) {
-		SceCommonGuiDialog_D3F78BA5(id, ERROR_DIALOG_SOUND);
-		if (param->closeOnSelect)
-			id = SceCommonGuiDialog_D2381B88(id);
-	}
+	if (id < 0)
+		return id;
+	SceCommonGuiDialog_D3F78BA5(id, ERROR_DIALOG_SOUND);
+	if (param->closeOnSelect)
+		id = SceCommonGuiDialog_D2381B88(id);
 	return id;
 }
 

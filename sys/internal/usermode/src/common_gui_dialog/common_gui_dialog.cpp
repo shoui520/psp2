@@ -190,13 +190,18 @@ CommonGuiDialogParam *SceCommonGuiDialog_696DB9C9(CommonGuiDialogParam *param)
 
 CommonGuiDialogParam *CopyDialogParam(CommonGuiDialogParam *dst, const CommonGuiDialogParam *src)
 {
-	dst->resourcePlugin = src->resourcePlugin;
-	ColorV4(dst->bgColor) = ColorV4(src->bgColor);
-	ColorV4(dst->dimmerColor) = ColorV4(src->dimmerColor);
+	math::v4 bg = ColorV4(src->bgColor);
+
 	dst->soundId = src->soundId;
+	dst->resourcePlugin = src->resourcePlugin;
+	ColorV4(dst->bgColor) = bg;
+
+	math::v4 dimmerColor = ColorV4(src->dimmerColor);
+
 	dst->dimmer = src->dimmer;
 	dst->priority = src->priority;
 	dst->waitTransition = src->waitTransition;
+	ColorV4(dst->dimmerColor) = dimmerColor;
 	dst->notifyClose = src->notifyClose;
 	dst->dialogId = src->dialogId;
 	dst->outId = src->outId;
@@ -365,6 +370,7 @@ static int32_t OpenDialog(Plugin *plugin, int32_t dialogId, int32_t priority, bo
 	}
 	SetHeading(dialog, heading);
 	dialog->m_dialog->SetPartsString(1, text);
+	float openTime = time;
 	view = GetScrollView(dialog);
 	if (view != NULL) {
 #ifdef COMMON_GUI_DIALOG_2014
@@ -373,20 +379,19 @@ static int32_t OpenDialog(Plugin *plugin, int32_t dialogId, int32_t priority, bo
 		view->SetScrollBarController(new DialogScrollBarController(dialog, view));
 #endif
 		view->m_clip_mode = 1;
-		view->SetTimerListener(DIALOG_OPEN_TIMER, time, new DialogOpenListener(view));
+		view->SetTimerListener(DIALOG_OPEN_TIMER, openTime, new DialogOpenListener(view));
 	}
 	busy = dialog->GetPart(DIALOG_PART_BOX)->FindChild(IDParam((uint32_t)DIALOG_BUSY), 0);
 	if (busy != NULL && busy->IsInherit(BusyIndicator::TypeName()))
 		((BusyIndicator *)busy)->Start();
 	dialog->SetButtons(layout->buttons);
-	ret = dialog->m_id;
 #ifdef COMMON_GUI_DIALOG_2014
 	dialog->m_refCount++;
 #else
 	if (!reopened)
 		dialog->m_refCount++;
 #endif
-	return ret;
+	return dialog->m_id;
 }
 
 int SceCommonGuiDialog_694696F3(void)
@@ -475,28 +480,26 @@ void SceCommonGuiDialog_2BBC4734(int dialogId, const math::v4 &color)
 		part->SetColor(color);
 }
 
-/* the colour of the box's child with the ID */
-static inline void SetChildColor(Widget *box, uint32_t id, const math::v4 &color)
-{
-	Widget *child = box->FindChild(IDParam(id), 0);
-
-	if (child != NULL)
-		child->SetColor(color);
-}
-
 void SceCommonGuiDialog_0C2B57DC(int dialogId, const math::v4 &color)
 {
 	CommonGuiDialog *dialog = CommonGuiDialog::Find(dialogId);
 	Widget *box;
+	Widget *child;
 
 	if (dialog == NULL)
 		return;
 	box = dialog->GetPart(DIALOG_PART_BOX);
 	if (box == NULL)
 		return;
-	SetChildColor(box, DIALOG_BACKGROUND, color);
-	SetChildColor(box, DIALOG_DIVIDER_TOP, color);
-	SetChildColor(box, DIALOG_DIVIDER_BOTTOM, color);
+	child = box->FindChild(IDParam((uint32_t)DIALOG_BACKGROUND), 0);
+	if (child != NULL)
+		child->SetColor(color);
+	child = box->FindChild(IDParam((uint32_t)DIALOG_DIVIDER_TOP), 0);
+	if (child != NULL)
+		child->SetColor(color);
+	child = box->FindChild(IDParam((uint32_t)DIALOG_DIVIDER_BOTTOM), 0);
+	if (child != NULL)
+		child->SetColor(color);
 }
 
 /* the image of the part's draw object */
@@ -541,57 +544,60 @@ void SceCommonGuiDialog_52AB228A(int dialogId, int index, intrusive_ptr<graph::S
 
 int SceCommonGuiDialog_CCFCD9A6(CommonGuiLayoutDialogParam *param)
 {
+	CommonGuiLayoutDialogOpenHandler *updateHandler = param->updateHandler;
 	CommonGuiDialogHandler *handler = param->handler;
 	CommonGuiLayoutDialogOpenHandler *openHandler = param->openHandler;
-	CommonGuiLayoutDialogOpenHandler *updateHandler = param->updateHandler;
+	CommonGuiDialogHandler *dialogHandler;
 	int id;
 
 	if (param->wait) {
 		if (handler != NULL)
 			delete handler;
-		handler = new DialogWaitHandler();
+		dialogHandler = new DialogWaitHandler();
+	} else {
+		dialogHandler = handler;
 	}
 #ifdef COMMON_GUI_DIALOG_2014
 	id = OpenDialog(param->resourcePlugin, param->dialogId, param->priority,
 			param->waitTransition, param->notifyClose, param->dimmer,
-			param->heading, param->text, &param->layout, handler);
+			param->heading, param->text, &param->layout, dialogHandler);
 #else
 	id = OpenDialog(param->resourcePlugin, param->dialogId, param->priority,
 			param->waitTransition, param->notifyClose, param->dimmer, param->pageOption,
-			param->heading, param->text, &param->layout, handler);
+			param->heading, param->text, &param->layout, dialogHandler);
 #endif
-	if (id < 0) {
+	if (id >= 0) {
+		if (param->outId != NULL)
+			*param->outId = id;
+#ifndef COMMON_GUI_DIALOG_2014
+		if (param->image.get() != NULL)
+			SetPartTexture(id, DIALOG_PART_IMAGE, param->image, 0);
+		if (param->cachedImage.get() != NULL)
+			SetPartCacheImage(id, DIALOG_PART_IMAGE, param->cachedImage);
+		if (param->secondImage.get() != NULL)
+			SetPartTexture(id, DIALOG_PART_IMAGE, param->secondImage, 1);
+#endif
+		if (!(SceCommonGuiDialog_EF2C5382 == ColorV4(param->bgColor)))
+			SceCommonGuiDialog_0C2B57DC(id, ColorV4(param->bgColor));
+		if (!(SceCommonGuiDialog_EF2C5382 == param->textColor))
+			SceCommonGuiDialog_2BBC4734(id, param->textColor);
+		if (!(SceCommonGuiDialog_EF2C5382 == ColorV4(param->dimmerColor)))
+			SceCommonGuiDialog_206623FF(id, ColorV4(param->dimmerColor),
+						    SceCommonGuiDialog_EF2C5382);
+		SceCommonGuiDialog_D3F78BA5(id, param->soundId);
+		if (openHandler != NULL)
+			SceCommonGuiDialog_0BA67FE0(id, openHandler);
+		if (updateHandler != NULL)
+			SceCommonGuiDialog_17091699(id, updateHandler, param->interval);
+		if (param->wait)
+			id = SceCommonGuiDialog_D2381B88(id);
+	} else {
 		SceCommonGuiDialog_BC311DC0(-1);
 		if (openHandler != NULL)
 			delete openHandler;
 		if (updateHandler != NULL)
 			delete updateHandler;
-		return id;
 	}
-	if (param->outId != NULL)
-		*param->outId = id;
-#ifndef COMMON_GUI_DIALOG_2014
-	if (param->image.get() != NULL)
-		SetPartTexture(id, DIALOG_PART_IMAGE, param->image, 0);
-	if (param->cachedImage.get() != NULL)
-		SetPartCacheImage(id, DIALOG_PART_IMAGE, param->cachedImage);
-	if (param->secondImage.get() != NULL)
-		SetPartTexture(id, DIALOG_PART_IMAGE, param->secondImage, 1);
-#endif
-	if (!(SceCommonGuiDialog_EF2C5382 == ColorV4(param->bgColor)))
-		SceCommonGuiDialog_0C2B57DC(id, ColorV4(param->bgColor));
-	if (!(SceCommonGuiDialog_EF2C5382 == param->textColor))
-		SceCommonGuiDialog_2BBC4734(id, param->textColor);
-	if (!(SceCommonGuiDialog_EF2C5382 == ColorV4(param->dimmerColor)))
-		SceCommonGuiDialog_206623FF(id, ColorV4(param->dimmerColor),
-					    ColorV4(param->dimmerColor));
-	SceCommonGuiDialog_D3F78BA5(id, param->soundId);
-	if (openHandler != NULL)
-		SceCommonGuiDialog_0BA67FE0(id, openHandler);
-	if (updateHandler != NULL)
-		SceCommonGuiDialog_17091699(id, updateHandler, param->interval);
-	if (param->wait)
-		id = SceCommonGuiDialog_D2381B88(id);
 	return id;
 }
 
@@ -717,31 +723,31 @@ int SceCommonGuiDialog_6A6F5DEE(int dialogId, math::v4 *color)
 	return 0;
 }
 
-/* shows or hides the box's child with the ID */
-static inline void ShowChild(Widget *box, uint32_t id, bool show)
-{
-	Widget *child = box->FindChild(IDParam(id), 0);
-
-	if (child == NULL)
-		return;
-	if (show)
-		ShowWidget(child, NULL);
-	else
-		HideWidget(child, NULL);
-}
-
 void SceCommonGuiDialog_052D0230(int dialogId, bool show)
 {
 	CommonGuiDialog *dialog = CommonGuiDialog::Find(dialogId);
 	Widget *box;
+	Widget *child;
 
 	if (dialog == NULL)
 		return;
 	box = dialog->GetPart(DIALOG_PART_BOX);
 	if (box == NULL)
 		return;
-	ShowChild(box, DIALOG_DIVIDER_TOP, show);
-	ShowChild(box, DIALOG_DIVIDER_BOTTOM, show);
+	child = box->FindChild(IDParam((uint32_t)DIALOG_DIVIDER_TOP), 0);
+	if (child != NULL) {
+		if (show)
+			ShowWidget(child, NULL);
+		else
+			HideWidget(child, NULL);
+	}
+	child = box->FindChild(IDParam((uint32_t)DIALOG_DIVIDER_BOTTOM), 0);
+	if (child != NULL) {
+		if (show)
+			ShowWidget(child, NULL);
+		else
+			HideWidget(child, NULL);
+	}
 }
 
 int32_t GetPartChecked(int32_t id, int32_t index, bool *checked)
@@ -892,7 +898,7 @@ void DialogScrollBarController::UpdateRange(const ScrollViewBarRange &range)
 			contentsHeight = contents->GetSize(0)->extract_y();
 		if (wide && text != NULL) {
 			bool buttons;
-			int32_t textTop;
+			float textTop;
 			int32_t minTop;
 			uint32_t lines;
 			float top;
@@ -900,18 +906,18 @@ void DialogScrollBarController::UpdateRange(const ScrollViewBarRange &range)
 
 			view->SetAutoBound(false);
 			buttons = m_dialog->GetPart(DIALOG_PART_BUTTONS) != NULL;
-			textTop = buttons ? 172 : 204;
+			textTop = (float)(buttons ? 172 : 204);
 			text->GetLineCount(lines);
-			bottom = (float)textTop - (float)(lines - 1) * 20.0f;
-			minTop = spaceHeight > 0.0f ? 124 : 51;
+			bottom = textTop - (float)(lines - 1) * 20.0f;
+			minTop = spaceHeight <= 0.0f ? 51 : 124;
 			top = (float)minTop;
 			if (top < bottom)
 				top = bottom;
 			if (contentsHeight < height)
 				contentsHeight = height;
-			top -= spaceHeight + 32.0f;
 			if (m_view->GetMovableDirection(false) != 0)
 				contentsHeight += (float)(buttons ? 34 : 28);
+			top -= spaceHeight + 32.0f;
 			view->SetManualViewBox(math::v4(size.extract_x() * -0.5f, top,
 							size.extract_x() * 0.5f, top - contentsHeight));
 		} else {

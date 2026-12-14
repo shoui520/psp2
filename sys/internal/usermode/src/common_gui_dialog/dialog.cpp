@@ -159,44 +159,32 @@ public:
 	int32_t m_value;
 };
 
-/* a button made ready: its label kept to one line, smaller where it has more, and shown */
-static inline int32_t FitButtonLabel(Widget *button)
-{
-	graph::DrawObj *obj = button->GetDrawObj(1);
-	graph::TextObj *text;
-	float point;
-	uint32_t lines;
-
-	if (obj == NULL || !obj->IsInherit(graph::TextObj::DrawObjType()))
-		return 0;
-	text = (graph::TextObj *)obj;
-	text->GetStyleAttribute(graph::TextStyleAttribute_Point, 0, point);
-	if (point == 22.0f) {
-		math::v4 color = text->GetColor();
-
-		color.set_w(1.0f);
-		text->SetColor(color);
-		return 0;
-	}
-	if (text->GetLineCount(lines) != 0)
-		return 0;
-	if (lines > 1) {
-		text->SetStyleAttribute(graph::TextStyleAttribute_Point, 0, 0, 22.0f);
-	} else {
-		math::v4 color = text->GetColor();
-
-		color.set_w(1.0f);
-		text->SetColor(color);
-	}
-	return 0;
-}
-
 /* a list line's button made ready */
 class ListButtonReadyListener : public EventListener {
 public:
 	virtual int32_t Do(int32_t type, Handler *self, Event *e)
 	{
-		return FitButtonLabel((Widget *)self);
+		graph::DrawObj *obj = ((Widget *)self)->GetDrawObj(1);
+		graph::TextObj *text;
+		float point;
+		uint32_t lines;
+
+		if (obj == NULL || !obj->IsInherit(graph::TextObj::DrawObjType()))
+			return 0;
+		text = (graph::TextObj *)obj;
+		text->GetStyleAttribute(graph::TextStyleAttribute_Point, 0, point);
+		if (point == 22.0f) {
+			obj->SetColor(math::v4(obj->GetColor().getImpl().setW(1.0f)));
+			return 0;
+		}
+		if (text->GetLineCount(lines) != 0)
+			return 0;
+		if (lines > 1) {
+			text->SetStyleAttribute(graph::TextStyleAttribute_Point, 0, 0, 22.0f);
+			return 0;
+		}
+		obj->SetColor(math::v4(obj->GetColor().getImpl().setW(1.0f)));
+		return 0;
 	}
 };
 
@@ -215,7 +203,7 @@ static void AddListButton(int32_t id, Plugin *plugin, Widget *line,
 	button = line->FindChild(IDParam((uint32_t)LIST_DIALOG_BUTTON_WIDGET), 0);
 	if (button == NULL)
 		return;
-	if (!(SceCommonGuiDialog_EF2C5382 == item->buttonColor)) {
+	if (SceCommonGuiDialog_EF2C5382 != item->buttonColor) {
 		graph::DrawObj *obj = button->GetDrawObj(1);
 
 		if (obj != NULL)
@@ -228,8 +216,10 @@ static void AddListButton(int32_t id, Plugin *plugin, Widget *line,
 	ret = ScePafToplevel_DA3D4AF0(plugin, IDParam((uint32_t)LIST_DIALOG_BUTTON_STYLE), &sounds,
 				      &num);
 	if (ret == 0) {
+		uint32_t soundNum = num;
+
 		button->m_sounds = sounds;
-		button->m_sound_num = num;
+		button->m_sound_num = soundNum;
 	}
 }
 
@@ -268,34 +258,39 @@ static void AddListLines(int32_t id, const CommonGuiListDialogParam *param)
 		Widget *line;
 		Text *text;
 
-		if (param->resourcePlugin->TemplateOpen(lines, IDParam((uint32_t)LIST_DIALOG_LINE),
-							Plugin::TemplateOpenParam()) != 0)
-			continue;
-		line = lines->GetChild(index);
-		text = COMMON_GUI_DIALOG_FIND(line, Text, LIST_DIALOG_LINE_MARK);
-		if (text != NULL) {
-			if (item->mark) {
-				if (!(item->markColor == SceCommonGuiDialog_EF2C5382))
-					text->SetColor(item->markColor);
-				if (item->shadow)
-					text->SetStyleAttribute(graph::TextStyleAttribute_Shadow, 0, 0,
-								true);
-			} else {
-				text->DestroyWidget();
+		int32_t ret;
+
+		ret = param->resourcePlugin->TemplateOpen(lines, IDParam((uint32_t)LIST_DIALOG_LINE),
+							  Plugin::TemplateOpenParam());
+		if (ret == 0) {
+			line = lines->GetChild(index);
+			text = COMMON_GUI_DIALOG_FIND(line, Text, LIST_DIALOG_LINE_MARK);
+			if (text != NULL) {
+				if (item->mark) {
+					if (!(SceCommonGuiDialog_EF2C5382 == item->markColor))
+						text->SetColor(item->markColor);
+					if (item->shadow)
+						text->SetStyleAttribute(graph::TextStyleAttribute_Shadow,
+									0, 0, true);
+				} else {
+					text->DestroyWidget();
+				}
 			}
+			text = COMMON_GUI_DIALOG_FIND(line, Text, LIST_DIALOG_LINE_TEXT);
+			if (text != NULL) {
+				if (!(SceCommonGuiDialog_EF2C5382 == item->textColor))
+					text->SetColor(item->textColor);
+				text->SetString(item->text);
+				if (item->shadow)
+					text->SetStyleAttribute(graph::TextStyleAttribute_Shadow, 0,
+								0, true);
+				if (!item->mark && param->items.size() == 1)
+					text->SetLayoutAttribute(graph::TextLayoutAttribute_AlignX,
+								 1);
+			}
+			if (item->buttonLabel.length() != 0)
+				AddListButton(id, param->resourcePlugin, line, item);
 		}
-		text = COMMON_GUI_DIALOG_FIND(line, Text, LIST_DIALOG_LINE_TEXT);
-		if (text != NULL) {
-			if (!(item->textColor == SceCommonGuiDialog_EF2C5382))
-				text->SetColor(item->textColor);
-			text->SetString(item->text);
-			if (item->shadow)
-				text->SetStyleAttribute(graph::TextStyleAttribute_Shadow, 0, 0, true);
-			if (!item->mark && param->items.size() == 1)
-				text->SetLayoutAttribute(graph::TextLayoutAttribute_AlignX, 1);
-		}
-		if (item->buttonLabel.length() != 0)
-			AddListButton(id, param->resourcePlugin, line, item);
 	}
 	lines->AddEventListener(Handler::CB_STATE_READY, new ListLinesListener(view));
 }
@@ -337,12 +332,10 @@ public:
 			size.set_y(LIST_DIALOG_FIT_HEIGHT_MAX);
 			box->SetSize(size);
 		} else if (size.extract_y() == LIST_DIALOG_FIT_HEIGHT_MAX) {
-			float height = view->m_view_box_size.extract_y();
-
 			if (viewSize.extract_y() > contentSize.extract_y()) {
 				box->SetAdjust(box->m_adjust_x, 2, box->m_adjust_z);
 				SetDialogAdjustY(box, 2);
-				viewSize.set_y((float)(((int32_t)sce_paf_ceilf(height) + 1) / 2 * 2));
+				viewSize.set_y((float)(((int32_t)sce_paf_ceilf(contentSize.extract_y()) + 1) / 2 * 2));
 				view->SetSize(viewSize);
 			} else {
 				ShowWidget(box, NULL);
@@ -426,11 +419,14 @@ int32_t ListViewListener::Do(int32_t type, Handler *self, Event *e)
 {
 	ScrollViewBase *view = (ScrollViewBase *)self;
 
-	if (view->m_adjust_y == 2) {
+	switch (view->m_adjust_y) {
+	case 2: {
 		math::v4 size = *view->GetSize(0);
 
 		size.set_y((float)(((int32_t)sce_paf_ceilf(view->m_view_box_size.extract_y()) + 1) / 2 * 2));
 		view->SetSize(size);
+		break;
+	}
 	}
 	view->ResetBarShown();
 	return 0;
@@ -465,13 +461,12 @@ void ListDialogHandler::operator()(SceInt32 value, SceInt32 button)
 
 CommonGuiDialog *CommonGuiDialog::Find(int32_t id)
 {
-	list<CommonGuiDialog *>::iterator it;
-
-	if (id < 0)
-		return NULL;
-	for (it = s_dialogs.begin(); it != s_dialogs.end(); ++it) {
-		if ((*it)->m_id == id)
-			return *it;
+	if (id >= 0) {
+		for (list<CommonGuiDialog *>::iterator it = s_dialogs.begin();
+		     it != s_dialogs.end(); ++it) {
+			if ((*it)->m_id == id)
+				return *it;
+		}
 	}
 	return NULL;
 }
@@ -820,15 +815,24 @@ int32_t CommonGuiDialog::Open(Plugin *plugin, int32_t priority, bool waitTransit
 		if (m_dimmer == NULL)
 			return COMMON_GUI_DIALOG_ERROR_NO_MEMORY;
 		math::rect screen(m_page->m_screen->sp);
-		m_dimmer->SetSize(math::v4(screen.width(), screen.height(), 0.0f, 0.0f) * 3.0f);
+		float width = screen.width();
+		float height = screen.height();
+
+		m_dimmer->SetSize(math::v4(width, height, 0.0f, 0.0f) * 3.0f);
 		ScePafWidget_42C5A4D4(m_dimmer, 0, 0);
 	}
-	ret = m_plugin->TemplateOpen(m_dimmer,
-				     IDParam(page->id[0] != 0 ? page->id[0] : DIALOG_TEMPLATE),
-				     Plugin::TemplateOpenParam());
+	uint32_t templateId = page->id[0];
+
+	if (templateId == 0)
+		templateId = DIALOG_TEMPLATE;
+	ret = m_plugin->TemplateOpen(m_dimmer, IDParam(templateId), Plugin::TemplateOpenParam());
 	if (ret != 0)
 		return ret;
-	dialog = m_page->FindChild(IDParam(page->id[1] != 0 ? page->id[1] : DIALOG_WIDGET), 0);
+	uint32_t widgetId = page->id[1];
+
+	if (widgetId == 0)
+		widgetId = DIALOG_WIDGET;
+	dialog = m_page->FindChild(IDParam(widgetId), 0);
 	if (dialog == NULL)
 		return -1;
 	if (!dialog->IsInherit(Dialog::TypeName()))
@@ -841,9 +845,13 @@ int32_t CommonGuiDialog::Open(Plugin *plugin, int32_t priority, bool waitTransit
 			return ret;
 	}
 	if (newDimmer) {
-		if (m_dialog->GetSize(0)->extract_x() >= DIALOG_WIDTH_FULL) {
-			m_dimmer->SetColor(s_dimmerColorFull);
-		} else if (m_dimmerType == 0) {
+		float dialogWidth = m_dialog->GetSize(0)->extract_x();
+		Widget *dimmer = m_dimmer;
+		int32_t dimmerType = m_dimmerType;
+
+		if (dialogWidth >= DIALOG_WIDTH_FULL) {
+			dimmer->SetColor(s_dimmerColorFull);
+		} else if (dimmerType == 0) {
 			Framework *framework = Framework::Instance();
 			int32_t mode = framework->GetMode();
 
@@ -851,7 +859,7 @@ int32_t CommonGuiDialog::Open(Plugin *plugin, int32_t priority, bool waitTransit
 				mode = framework->GetMode_ApplicationC();
 			m_dimmer->SetColor(math::v4(0.0f, 0.0f, 0.0f, mode == 3 ? 0.0f : 0.3f));
 		} else {
-			m_dimmer->SetColor(s_dimmerColorOpaque);
+			dimmer->SetColor(s_dimmerColorOpaque);
 			m_dimmer->GetDrawObj(0)->m_draw_style.blend = 0;
 		}
 		if (m_dimmerType == 0)
@@ -870,8 +878,11 @@ int32_t CommonGuiDialog::Open(Plugin *plugin, int32_t priority, bool waitTransit
 			if (part != NULL) {
 				part->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f));
 				part->GetDrawObj(0)->m_draw_style.blend = 0;
-				part->SetTexture(m_plugin->GetTexture(
+
+				intrusive_ptr<graph::Surface> tex(m_plugin->GetTexture(
 					IDParam((uint32_t)DIALOG_BACKGROUND_TEXTURE)));
+
+				part->SetTexture(tex);
 			}
 			math::v4 color = s_dividerColor;
 
@@ -1056,7 +1067,31 @@ class ButtonTextReadyListener : public EventListener {
 public:
 	virtual int32_t Do(int32_t type, Handler *self, Event *e)
 	{
-		return FitButtonLabel((Widget *)self);
+		graph::DrawObj *obj = ((Widget *)self)->GetDrawObj(1);
+		graph::TextObj *text;
+		float point;
+		uint32_t lines;
+
+		if (obj == NULL || !obj->IsInherit(graph::TextObj::DrawObjType()))
+			return 0;
+		text = (graph::TextObj *)obj;
+		text->GetStyleAttribute(graph::TextStyleAttribute_Point, 0, point);
+		if (point == 22.0f) {
+			math::v4 color = text->GetColor();
+
+			text->SetColor(math::v4(color.getImpl().setW(1.0f)));
+			return 0;
+		}
+		if (text->GetLineCount(lines) != 0)
+			return 0;
+		if (lines > 1) {
+			text->SetStyleAttribute(graph::TextStyleAttribute_Point, 0, 0, 22.0f);
+			return 0;
+		}
+		math::v4 color = text->GetColor();
+
+		text->SetColor(math::v4(color.getImpl().setW(1.0f)));
+		return 0;
 	}
 };
 
@@ -1089,8 +1124,10 @@ void CommonGuiDialog::SetButtons(const CommonGuiDialogButton *buttons)
 			ret = ScePafToplevel_DA3D4AF0(m_plugin, IDParam(buttons->styleId), &sounds,
 						      &num);
 			if (ret == 0) {
+				uint32_t soundNum = num;
+
 				part->m_sounds = sounds;
-				part->m_sound_num = num;
+				part->m_sound_num = soundNum;
 			}
 		}
 		part->AddEventListener(DIALOG_BUTTON_EVENT,
@@ -1120,13 +1157,17 @@ void CommonGuiDialog::SetButtons(const CommonGuiDialogButton *buttons)
 			ret = ScePafToplevel_DA3D4AF0(m_plugin, IDParam(buttons->styleId), &sounds,
 						      &num);
 			if (ret == 0) {
+				uint32_t soundNum = num;
+
 				part->m_sounds = sounds;
-				part->m_sound_num = num;
+				part->m_sound_num = soundNum;
 			}
 		}
 		if (part->IsInherit(ButtonBase::TypeName())) {
+			int32_t button = buttons->button;
+
 			part->AddEventListener(DIALOG_BUTTON_EVENT,
-					       new ButtonListener(this, buttons->button));
+					       new ButtonListener(this, button));
 			if (part->m_adjust_x == 0) {
 				graph::DrawObj *obj = part->GetDrawObj(1);
 
@@ -1142,10 +1183,10 @@ void CommonGuiDialog::SetButtons(const CommonGuiDialogButton *buttons)
 		} else if (part->IsInherit(Text::TypeName())) {
 			Text *text = (Text *)part;
 			uint32_t length = 0;
-			graph::TextStyle style;
 
 			text->GetLength(length);
 			ScePafWidget_4D5F35D5(text, 0, length);
+			graph::TextStyle style;
 			text->GetStyle(0, style);
 			style.SetStyleAttribute(graph::TextStyleAttribute_Color,
 						math::v4(1.0f, 1.0f, 1.0f, 0.7f));
@@ -1153,8 +1194,10 @@ void CommonGuiDialog::SetButtons(const CommonGuiDialogButton *buttons)
 			style.SetStyleAttribute(graph::TextStyleAttribute_Color,
 						math::v4(1.0f, 1.0f, 1.0f, 1.0f));
 			ScePafWidget_B2A7DF66(text, 2, style);
+			int32_t button = buttons->button;
+
 			text->AddEventListener(DIALOG_TEXT_EVENT,
-					       new ButtonListener(this, buttons->button));
+					       new ButtonListener(this, button));
 		}
 		if (buttons->index == DIALOG_PART_CANCEL) {
 			ScePafWidget_21125870(part, 32);
@@ -1219,15 +1262,15 @@ int32_t ReadyListener::Do(int32_t type, Handler *self, Event *e)
 #else
 	CommonGuiDialog *dialog = CommonGuiDialog::Find(m_id);
 
-	if (dialog == NULL || !dialog->m_open)
-		return 0;
-	dialog->m_inHandler = true;
-	if (m_functor != NULL)
-		(*m_functor)(dialog->m_id);
-	dialog->m_dialog->DeleteEventListener(Handler::CB_STATE_READY, this);
-	dialog->PlaySound();
-	dialog->m_inHandler = false;
-	dialog->Close();
+	if (dialog != NULL && dialog->m_open) {
+		dialog->m_inHandler = true;
+		if (m_functor != NULL)
+			(*m_functor)(dialog->m_id);
+		dialog->m_dialog->DeleteEventListener(Handler::CB_STATE_READY, this);
+		dialog->PlaySound();
+		dialog->m_inHandler = false;
+		dialog->Close();
+	}
 	return 0;
 #endif
 }

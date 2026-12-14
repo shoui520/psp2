@@ -56,12 +56,13 @@ void SceCommonGuiDialog_6A0E7F14(CommonGuiListDialogParam *param, SceUInt32 inde
 }
 
 CommonGuiListDialogParam::CommonGuiListDialogParam()
-	: type(0), fit(false), headingColor(SceCommonGuiDialog_EF2C5382), wait(false),
+	: type(0), headingColor(SceCommonGuiDialog_EF2C5382), wait(false),
 	  outId(NULL), handler(NULL)
 {
 	ColorV4(bgColor) = s_listBgColor;
+	fit = 0;
 	headingColor = s_listTextColor;
-	fit = true;
+	fit = 1;
 }
 
 int SceCommonGuiDialog_BACBA7F2(const CommonGuiListDialogParam *param)
