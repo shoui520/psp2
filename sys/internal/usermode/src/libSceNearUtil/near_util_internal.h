@@ -103,7 +103,7 @@ public:
 
 	NearUtilClient();
 
-	SceInt32 connect();
+	SceInt32 __attribute__((noinline)) connect();
 	SceInt32 initialize(void *mspace);
 	SceInt32 finalize();
 
