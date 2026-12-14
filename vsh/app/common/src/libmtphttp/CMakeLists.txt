@@ -1,11 +1,11 @@
 # SceLibMtpHttp (vs0:vsh/common/libmtphttp.suprx), built by Sony with SNC 3.57: a copy of
-# SceLibSsl (RSA SSL-C over CRYPTOCME, the same sources as sys/internal/usermode/src/libssl, its
+# SceLibSsl (RSA SSL-C over CRYPTOCME, the same sources as ssl/mes3.2.1, its
 # paths under work/ in the module's strings), an HTTP client of SceLibHttp's design, and the MTP
 # client's remote SceNet calls (vsh/app/common/src/mtp_client) the HTTP sockets go through.
 # Sony's psp2ld --strip-unused dropped what nothing calls.
 enable_language(CXX)
 set(MODULE_IMPORT_NAMES vsh/paf/exports.yml)
-set(libmtphttp_ssl ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../sys/internal/usermode/src/libssl)
+set(libmtphttp_ssl ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../ssl/mes3.2.1)
 set(libmtphttp_ssleay ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../contrib/ssleay-0.9.1b)
 set(libmtphttp_mtp ${CMAKE_CURRENT_SOURCE_DIR}/../mtp_client)
 set(libmtphttp_http ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../sys/internal/usermode/src/libhttp)

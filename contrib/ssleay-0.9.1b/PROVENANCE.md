@@ -28,5 +28,5 @@ LHASH. Shared code with early OpenSSL prevents identifying RSA's exact source
 drop from these components alone.
 
 Downstream adaptations are separate patches in
-`sys/internal/usermode/src/libssl/`, including `objects/` for the registry's
+`ssl/mes3.2.1/`, including `objects/` for the registry's
 SSL-C changes and additions.

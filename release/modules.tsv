@@ -202,8 +202,8 @@ vs0/app/NPXS10079/eboot	vsh/app/dailychecker_bg	vs0:app/NPXS10079/eboot.bin	3.65
 vs0/app/NPXS10080/eboot	dtcpip	vs0:app/NPXS10080/eboot.bin	3.650.011-TOOL,3.650.011-CEX	string	C:/work/svn/psp2/dtcpip/trunk.365/{DTCPIP-MW,DTCPIP-SW,SWKeyManager} (swagner): Sony's dtcpip repository
 vs0/app/NPXS10081/eboot	vsh/app/psm_manual	vs0:app/NPXS10081/eboot.bin	3.650.011-TOOL,3.650.011-CEX	name	psm_manual_plugin (ScePsmManual)
 vs0/app/NPXS10082/spawn	vsh/app/fake_package_installer/spawn	vs0:app/NPXS10082/spawn.self	3.650.011-TOOL,3.650.011-CEX	name	spawn.self (fake_package_installer_spa)
-vs0/app/NPXS10083/eboot	third-party-libs-psp2/webcore/SceWebKitProcess	vs0:app/NPXS10083/eboot.bin	3.650.011-TOOL,3.650.011-CEX	pattern	SceWebKitProcess: the Manx WebKit process (loads SceWebKitModule, ScePsp2Compat), webcore beside them
-vs0/app/NPXS10084/eboot	third-party-libs-psp2/webcore/SceWebKitProcessMini	vs0:app/NPXS10084/eboot.bin	3.650.011-TOOL,3.650.011-CEX	pattern	SceWebKitProcessMini: the Manx WebKit process (loads SceWebKitModule, ScePsp2Compat), webcore beside them
+vs0/app/NPXS10083/eboot	vsh/browsercore/psp2/SceWebKitProcess	vs0:app/NPXS10083/eboot.bin	3.650.011-TOOL,3.650.011-CEX	pattern	SceWebKitProcess: Manx WebKit process under vsh/browsercore/psp2
+vs0/app/NPXS10084/eboot	vsh/browsercore/psp2/SceWebKitProcessMini	vs0:app/NPXS10084/eboot.bin	3.650.011-TOOL,3.650.011-CEX	pattern	SceWebKitProcessMini: Manx WebKit process under vsh/browsercore/psp2
 vs0/app/NPXS10085/eboot	vsh/app/videoplayer/video_streaming	vs0:app/NPXS10085/eboot.bin	3.650.011-TOOL,3.650.011-CEX	name	SceVideoStreaming with videoplayer_plugin.rco and 3.200 vsh/app/videoplayer{,/common,/videoplayer_plugin} build paths
 vs0/app/NPXS10091/eboot	vsh/app/calendar	vs0:app/NPXS10091/eboot.bin	3.650.011-TOOL,3.650.011-CEX	name	calendar_plugin (SceCalendar)
 vs0/app/NPXS10092/eboot	vsh/app/calendar/bg	vs0:app/NPXS10092/eboot.bin	3.650.011-TOOL,3.650.011-CEX	name	calendar_bg_plugin.rco (SceCalendarBg); calendar family
@@ -215,10 +215,10 @@ vs0/app/NPXS10100/eboot	vsh/app/host_collabo/service	vs0:app/NPXS10100/eboot.bin
 vs0/app/NPXS10101/eboot	vsh/app/bgcopy_result_browser	vs0:app/NPXS10101/eboot.bin	3.650.011-TOOL,3.650.011-CEX	name	bgcopy_result_browser_plugin (SceBgCopyResultBrowser)
 vs0/app/NPXS10103/ds4_pairing	vsh/app/ds4_pairing	vs0:app/NPXS10103/ds4_pairing.self	3.650.011-TOOL	name	ds4_pairing_plugin (SceDs4Pairing)
 vs0/app/NPXS10104/eboot	vsh/app/settings/mini_settings	vs0:app/NPXS10104/eboot.bin	3.650.011-TOOL	name	SceMiniSettings with the settings plugins: a product of settings
-vs0/data/external/webcore/ScePsp2Compat	third-party-libs-psp2/webcore/ScePsp2Compat	vs0:data/external/webcore/ScePsp2Compat.suprx	3.650.011-TOOL,3.650.011-CEX	string	third-party-libs-psp2.release_03.500.Release
-vs0/data/external/webcore/SceWebKitModule	third-party-libs-psp2/webcore/SceWebKitModule	vs0:data/external/webcore/SceWebKitModule.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	webcore beside ScePsp2Compat
-vs0/data/external/webcore/jx_web_filtering	third-party-libs-psp2/webcore/jx_web_filtering	vs0:data/external/webcore/jx_web_filtering.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	webcore beside ScePsp2Compat
-vs0/data/external/webcore/vita_jsextobj	third-party-libs-psp2/webcore/vita_jsextobj	vs0:data/external/webcore/vita_jsextobj.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	webcore beside ScePsp2Compat
+vs0/data/external/webcore/ScePsp2Compat	vsh/browsercore/psp2/ScePsp2Compat	vs0:data/external/webcore/ScePsp2Compat.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/browsercore/psp2/{openssl,curl} (2.00-2.12); third-party-libs-psp2 only held OpenSSL/curl from 2.50+
+vs0/data/external/webcore/SceWebKitModule	vsh/browsercore/psp2/SceWebKitModule	vs0:data/external/webcore/SceWebKitModule.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	browsercore beside ScePsp2Compat
+vs0/data/external/webcore/jx_web_filtering	vsh/lowlayer/src/web_filtering/prx	vs0:data/external/webcore/jx_web_filtering.suprx	3.650.011-TOOL,3.650.011-CEX	string	w:/Build/J.../vsh/lowlayer/src/web_filtering/prx/...
+vs0/data/external/webcore/vita_jsextobj	vsh/browsercore/psp2/vita_jsextobj	vs0:data/external/webcore/vita_jsextobj.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	browsercore beside ScePsp2Compat
 vs0/sys/external/activity_db	sys/internal/usermode/src/activity_db	vs0:sys/external/activity_db.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/adhoc_matching	sys/internal/usermode/src/adhoc_matching	vs0:sys/external/adhoc_matching.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/apputil	vsh/app/common/src/apputil	vs0:sys/external/apputil.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/apputil/webbrowser/webbrowser.cpp (1.500.151-TOOL; SceAppUtil)
@@ -324,7 +324,7 @@ vs0/sys/external/libscejpegarm	sys/internal/usermode/src/libscejpegarm	vs0:sys/e
 vs0/sys/external/libscejpegencarm	sys/internal/usermode/src/libscejpegencarm	vs0:sys/external/libscejpegencarm.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libscemp4	sys/internal/usermode/src/libscemp4	vs0:sys/external/libscemp4.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libshellsvc	vsh/lowlayer/src/shell_svc	vs0:sys/external/libshellsvc.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/lowlayer/src/shell_svc (6 paths)
-vs0/sys/external/libssl	sys/internal/usermode/src/libssl	vs0:sys/external/libssl.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libssl	ssl/mes3.2.1	vs0:sys/external/libssl.suprx	3.650.011-TOOL,3.650.011-CEX	string	N:/sce/psp2/ssl/trunk/mes3.2.1/{CRYPTOCME,MES}
 vs0/sys/external/libsulpha	sys/internal/usermode/src/libsulpha	vs0:sys/external/libsulpha.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libsystemgesture	sys/internal/usermode/src/libsystemgesture	vs0:sys/external/libsystemgesture.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libult	sys/internal/usermode/src/ult	vs0:sys/external/libult.suprx	3.650.011-TOOL,3.650.011-CEX	string	sys/internal/usermode/src/ult (645 paths)

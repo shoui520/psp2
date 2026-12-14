@@ -1,5 +1,5 @@
 # SceLibSsl, built by Sony with SNC 3.57; implementation in progress.
-set(libssl_ssleay ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../contrib/ssleay-0.9.1b)
+set(libssl_ssleay ${CMAKE_CURRENT_SOURCE_DIR}/../../contrib/ssleay-0.9.1b)
 include(vendor_patch.cmake)
 libssl_prepare_patched(${libssl_ssleay}/crypto/asn1/asn1.h
 	${CMAKE_CURRENT_SOURCE_DIR}/objects/asn1_object_sce.patch
@@ -261,50 +261,50 @@ psp2_module(vs0_sys_external_libssl KIND user COMPILER snc SOURCES
 	memory.c
 	time.c
 	date.c
-	../../../../sdk/target/src/sha224/libsha224.c
-	../../../../sdk/target/src/sha384/libsha384.c
-	../../../../sdk/target/src/sha512/libsha512.c
-	../../../../../toolchains/libgcc/udiv.S
-	../../../../../toolchains/libgcc/idiv.S
-	../../../../../toolchains/libgcc/umod.S
-	../../../../../toolchains/libgcc/mod.S
-	../../../../../toolchains/libgcc/dvmd_tls.S
-	../../../../../toolchains/libgcc/ashldi3.S
+	../../sys/sdk/target/src/sha224/libsha224.c
+	../../sys/sdk/target/src/sha384/libsha384.c
+	../../sys/sdk/target/src/sha512/libsha512.c
+	../../toolchains/libgcc/udiv.S
+	../../toolchains/libgcc/idiv.S
+	../../toolchains/libgcc/umod.S
+	../../toolchains/libgcc/mod.S
+	../../toolchains/libgcc/dvmd_tls.S
+	../../toolchains/libgcc/ashldi3.S
 	libssl.c
-	../../../../sdk/target/src/sha224/sha224.S
-	../../../../sdk/target/src/sha256/libsha256.c
-	../../../../sdk/target/src/sha256/sha256.S
-	../../../../sdk/target/src/sha384/sha384.S
-	../../../../sdk/target/src/sha512/sha512.S
-	../../../../sdk/target/src/aes/libaes.c
-	../../../../sdk/target/src/aes/aes.S
-	../../../../../toolchains/libgcc/div64.c
-	../../../../../toolchains/libgcc/mod64.c
-	../../../../../toolchains/libgcc/udiv64.c
+	../../sys/sdk/target/src/sha224/sha224.S
+	../../sys/sdk/target/src/sha256/libsha256.c
+	../../sys/sdk/target/src/sha256/sha256.S
+	../../sys/sdk/target/src/sha384/sha384.S
+	../../sys/sdk/target/src/sha512/sha512.S
+	../../sys/sdk/target/src/aes/libaes.c
+	../../sys/sdk/target/src/aes/aes.S
+	../../toolchains/libgcc/div64.c
+	../../toolchains/libgcc/mod64.c
+	../../toolchains/libgcc/udiv64.c
 )
 target_include_directories(vs0_sys_external_libssl PRIVATE
 	${libssl_ssleay}/crypto ${libssl_ssleay}/crypto/stack
 	${libssl_ssleay}/crypto/lhash ${CMAKE_CURRENT_BINARY_DIR}
-	../../../../../toolchains/libgcc
-	../../../../../toolchains/libgcc/target
-	../../../../../contrib/gcc-4.8-2014.05/gcc
-	../../../../../contrib/gcc-4.8-2014.05/gcc/ginclude
-	../../../../../contrib/gcc-4.8-2014.05/libgcc
-	../../../../../contrib/gcc-4.8-2014.05/include)
-include(../../../../../toolchains/libgcc/lib1funcs.cmake)
+	../../toolchains/libgcc
+	../../toolchains/libgcc/target
+	../../contrib/gcc-4.8-2014.05/gcc
+	../../contrib/gcc-4.8-2014.05/gcc/ginclude
+	../../contrib/gcc-4.8-2014.05/libgcc
+	../../contrib/gcc-4.8-2014.05/include)
+include(../../toolchains/libgcc/lib1funcs.cmake)
 gcc48_use_lib1funcs(vs0_sys_external_libssl)
 set_source_files_properties(
-	../../../../sdk/target/src/sha224/sha224.S
-	../../../../sdk/target/src/sha256/sha256.S
-	../../../../sdk/target/src/sha384/sha384.S
-	../../../../sdk/target/src/sha512/sha512.S
-	../../../../sdk/target/src/aes/aes.S
-	../../../../../toolchains/libgcc/udiv.S
-	../../../../../toolchains/libgcc/idiv.S
-	../../../../../toolchains/libgcc/umod.S
-	../../../../../toolchains/libgcc/mod.S
-	../../../../../toolchains/libgcc/dvmd_tls.S
-	../../../../../toolchains/libgcc/ashldi3.S
+	../../sys/sdk/target/src/sha224/sha224.S
+	../../sys/sdk/target/src/sha256/sha256.S
+	../../sys/sdk/target/src/sha384/sha384.S
+	../../sys/sdk/target/src/sha512/sha512.S
+	../../sys/sdk/target/src/aes/aes.S
+	../../toolchains/libgcc/udiv.S
+	../../toolchains/libgcc/idiv.S
+	../../toolchains/libgcc/umod.S
+	../../toolchains/libgcc/mod.S
+	../../toolchains/libgcc/dvmd_tls.S
+	../../toolchains/libgcc/ashldi3.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 set_source_files_properties(
 	libssl.c
@@ -329,23 +329,23 @@ set_source_files_properties(
 # The SDK's hash and AES libraries, a section per function: libssl links
 # sceSha256Digest's object but not the function
 set_source_files_properties(
-	../../../../sdk/target/src/sha224/libsha224.c
-	../../../../sdk/target/src/sha384/libsha384.c
-	../../../../sdk/target/src/sha512/libsha512.c
-	../../../../sdk/target/src/aes/libaes.c
+	../../sys/sdk/target/src/sha224/libsha224.c
+	../../sys/sdk/target/src/sha384/libsha384.c
+	../../sys/sdk/target/src/sha512/libsha512.c
+	../../sys/sdk/target/src/aes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
 # libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
-set_property(SOURCE ../../../../sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+set_property(SOURCE ../../sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(
-	../../../../sdk/target/src/sha256/libsha256.c
+	../../sys/sdk/target/src/sha256/libsha256.c
 	PROPERTIES COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;SCE_SHA256_NO_DIGEST"
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
 set_source_files_properties(
-	../../../../../toolchains/libgcc/div64.c
-	../../../../../toolchains/libgcc/mod64.c
-	../../../../../toolchains/libgcc/udiv64.c
+	../../toolchains/libgcc/div64.c
+	../../toolchains/libgcc/mod64.c
+	../../toolchains/libgcc/udiv64.c
 	PROPERTIES COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;IN_LIBGCC2"
 	COMPILE_OPTIONS "-fno-stack-protector;-fbuilding-libgcc")
 # Sony's libssl.elf keeps SNC's .eh_frame (~51 KB) in the RX segment (linked without
