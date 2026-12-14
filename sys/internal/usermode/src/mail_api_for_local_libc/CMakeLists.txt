@@ -9,7 +9,9 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	../../../../sdk/target/src/libsnc/error.c
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
+target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections
+	# psp2ld kept these, which nothing in the module calls
+	-Wl,--undefined=_Z20MailLocalNoOperationv -Wl,--undefined=screenShotForwardOff)
 # the C++ library is compiled with the SDK's headers, which its templates need whole
 target_include_directories(${PSP2_TARGET} BEFORE PRIVATE $ENV{PSP2_SDK}/target/include)
 set_source_files_properties(
