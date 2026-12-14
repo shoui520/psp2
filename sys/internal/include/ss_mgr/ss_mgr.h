@@ -159,6 +159,7 @@ int nvs_read_data(uint32_t offset, void *buffer, uint32_t size);
 int nvs_write_data(uint32_t offset, const void *buffer, uint32_t size);
 int sceSblDmac5EncDecForUser(SceSblDmac5EncDecParam *param, SceUInt32 command);
 int sceSblDmac5EncDecKeyGen(SceSblDmac5EncDecParam *param, int keyId, uint32_t command);
+int sceSblDmac5HashTransformForUser(SceSblDmac5HashTransformParam *param, SceUInt32 command, SceUInt32 extra);
 int sceSblDmac5HashTransform(const void *src, void *dst, SceSize size, void *iv, int coherent, uint32_t command, uint32_t flags);
 int sceSblDmac5HmacKeyGen(SceSblDmac5HashTransformParam *param, int keyId, uint32_t command, uint32_t flags);
 int sceSblDmac5Rnd(void *dst, SceSize size, int coherent);
