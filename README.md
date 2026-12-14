@@ -10,11 +10,22 @@ This project aims to fully reverse engineer and reimplement these PSP2 firmwares
 | **3.650.011-TOOL** | Development Kit | External | 3 | Full |
 | **3.650.011-CEX** | Retail | External | 3 | Full |
 
-"DEBUG" describes firmware that Sony built with debug flags. `4.000.000-DEBUG` has the most verbose information and is the most valuable reverse engineering target for the kernel. It was taken from a Sony internal system debugger/QA testing unit. Internally it is actually `3.650.000`, which is a few weeks older build than `3.650.011` (`4.000.000`: 2017/02/23, `3.650.011`: 2017/03/17).   
+"DEBUG" is our suffix to describe firmware that Sony built with debug flags. (CEX and TOOL are actual names Sony uses for the target platforms of those firmwares).  
 
-The following are out of scope at the moment, but will be added once the full reimplementation of the above is completed:
+
+The following are out of scope at the moment, but will be added once the full reimplementation of the 3 above is completed:
 * **3.650.011-DEX** (Testing Kit)
-* **3.740.011-CEX** (retail)
+* **3.740.011-CEX** (Retail)
+
+
+### What is 4.000.000?
+`4.000.000` is a TOOL build with the most verbose information. It is the most valuable reverse engineering base for the kernel. It was taken from a Sony internal system debugger. System debuggers are used for firmware QA testing/engineering.   
+
+Despite the "4" versioning, it is actually a debug build of `3.650.000`, which is actually just 22 days older than `3.650.011` (**3.650.000/4.00**: 2017/02/23, **3.650.011**: 2017/03/17).  
+
+Sony likely built `4.000.000` from *trunk* (they use SVN, so trunk is like "master"), *trunk* is where the latest development happens, and it was pinned at a dummy future SDK version (0x04000000), as opposed to *branches* which they had for each specific firmware/SDK version *release* (e.g., the branch `release_branches/release_03.650` had the source code for 3.65).   
+The factory-use factTest (`NGP/kermit/src/application/factTest`) for 3.50 was also built with the dummy SDK version "0x04000000", and it has debug info that other variants do not, which supports the dummy SDK theory.  
+
 
 ## Layout
 
