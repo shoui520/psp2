@@ -81,6 +81,13 @@ int UpdaterLogPrintf(const char *format, ...)
 #define UPDATER_CORE_LINE(line2014, line365) (line365)
 #endif
 
+/* the system version checks' lines in the revision the shell and its plugins link */
+#ifdef UPDATER_CORE_VSH
+#define UPDATER_VERSION_LINE(_line) ((_line) + 4)
+#else
+#define UPDATER_VERSION_LINE(_line) (_line)
+#endif
+
 extern "C" {
 
 int sceUpdaterInitialize(const SceUpdaterMemoryInfo *memoryInfo)
@@ -346,7 +353,7 @@ int sceUpdaterNetworkPreCheckVersion(SceUInt32 version, int *result)
 	PupController pup;
 
 	if (result == NULL) {
-		UPDATER_ERROR(572);
+		UPDATER_ERROR(UPDATER_VERSION_LINE(572));
 		return SCE_UPDATER_ERROR_INVALID_ARGUMENT;
 	}
 	return pup.NetworkPreCheckVersion(version, result);
@@ -357,7 +364,7 @@ int sceUpdaterNetworkCheckBaseVersion(SceUInt32 version, int *result)
 	PupController pup;
 
 	if (result == NULL) {
-		UPDATER_ERROR(596);
+		UPDATER_ERROR(UPDATER_VERSION_LINE(596));
 		return SCE_UPDATER_ERROR_INVALID_ARGUMENT;
 	}
 	return pup.NetworkCheckBaseVersion(version, result);
@@ -368,7 +375,7 @@ int sceUpdaterCheckNewerThanSystemVersion(SceUInt32 version, int *result)
 	PupController pup;
 
 	if (result == NULL) {
-		UPDATER_ERROR(620);
+		UPDATER_ERROR(UPDATER_VERSION_LINE(620));
 		return SCE_UPDATER_ERROR_INVALID_ARGUMENT;
 	}
 	return pup.CheckNewerThanSystemVersion(version, result);

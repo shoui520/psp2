@@ -45,14 +45,28 @@ int SceLibKernel_A7819967(SceKernelLwMutexWork *work, int count, unsigned int *t
 int SceLibKernel_499EA781(SceKernelLwMutexWork *work, int count);
 }
 
-static SceUID s_cachedPupFd = -1;
-static char *s_cachedPupPath = NULL;
-static SceUpdaterPupInformation *s_cachedPupInfo = NULL;
-static PupSegment *s_cachedSegments = NULL;
-static int s_hasCachedHeader = 0;
-static SceUInt64 s_cachedSegmentCount = 0;
-static int s_hasCachedSegments = 0;
-static SceKernelLwMutexWork s_cacheMutex;
+/* the cache is the class's own: a byte the controller stores may change it, a file's statics it could not */
+SceUID PupController::s_cachedPupFd = -1;
+char *PupController::s_cachedPupPath = NULL;
+SceUpdaterPupInformation *PupController::s_cachedPupInfo = NULL;
+PupSegment *PupController::s_cachedSegments = NULL;
+int PupController::s_hasCachedHeader = 0;
+SceUInt64 PupController::s_cachedSegmentCount = 0;
+int PupController::s_hasCachedSegments = 0;
+SceKernelLwMutexWork PupController::s_cacheMutex;
+#endif
+
+/*
+ * The shell and its plugins link a revision of their own (UPDATER_CORE_VSH, with
+ * UPDATER_CORE_2014): the cache's lines are one less, the system version checks are 183 lines
+ * further down and compare the update service's errors one by one.
+ */
+#ifdef UPDATER_CORE_VSH
+#define PUP_CACHE_LINE(_line)	((_line) - 1)
+#define PUP_VERSION_LINE(_line)	((_line) + 183)
+#else
+#define PUP_CACHE_LINE(_line)	(_line)
+#define PUP_VERSION_LINE(_line)	(_line)
 #endif
 
 PupController::PupController()
@@ -263,7 +277,7 @@ int PupController::clearCache(void)
 		int closeRet = sceIoClose(s_cachedPupFd);
 
 		if (closeRet < 0) {
-			UPDATER_ERROR_FMT(1147, "%x", closeRet);
+			UPDATER_ERROR_FMT(PUP_CACHE_LINE(1147), "%x", closeRet);
 			ret = SCE_UPDATER_ERROR_PUP_CLOSE;
 		}
 		s_cachedPupFd = -1;
@@ -308,33 +322,38 @@ int PupController::FinalizeCache(void)
 
 int PupController::openCachedPup(const char *fileName)
 {
+	bool cached = false;
 	int ret = 0;
 
 	SceLibKernel_A7819967(&s_cacheMutex, 1, NULL);
-	if (s_cachedPupFd != -1 && s_cachedPupPath != NULL &&
-	    sceClibStrncmp(s_cachedPupPath, fileName, PUP_CACHED_PATH_SIZE) == 0) {
-		SceLibKernel_499EA781(&s_cacheMutex, 1);
-		return 0;
+	if (s_cachedPupFd != -1 && s_cachedPupPath != NULL) {
+		if (sceClibStrncmp(s_cachedPupPath, fileName, PUP_CACHED_PATH_SIZE) == 0)
+			cached = true;
+		else
+			ret = clearCache();
 	}
-	if (s_cachedPupFd != -1 && s_cachedPupPath != NULL)
-		ret = clearCache();
-	if (ret == 0) {
-		if (s_cachedPupPath == NULL) {
-			s_cachedPupPath = static_cast<char *>(
-				g_updaterMemoryInfo.updaterCoreMemalign(PUP_READ_ALIGN,
-									PUP_CACHED_PATH_SIZE));
-		}
-		if (s_cachedPupPath == NULL) {
-			UPDATER_ERROR_FMT(946, "%d %d", PUP_READ_ALIGN, PUP_CACHED_PATH_SIZE);
-			ret = SCE_UPDATER_ERROR_NO_MEMORY;
-		} else {
-			s_cachedPupFd = sceIoOpen(fileName, SCE_O_RDONLY, 0);
-			if (s_cachedPupFd < 0) {
-				UPDATER_ERROR_FMT(956, "%s %o : %x", fileName, 0, s_cachedPupFd);
-				ret = SCE_UPDATER_ERROR_PUP_OPEN;
-				clearCache();
+	if (!cached) {
+		if (ret == 0) {
+			if (s_cachedPupPath == NULL) {
+				s_cachedPupPath = static_cast<char *>(
+					g_updaterMemoryInfo.updaterCoreMemalign(PUP_READ_ALIGN,
+										PUP_CACHED_PATH_SIZE));
+			}
+			if (s_cachedPupPath == NULL) {
+				UPDATER_ERROR_FMT(PUP_CACHE_LINE(946), "%d %d", PUP_READ_ALIGN,
+						  PUP_CACHED_PATH_SIZE);
+				ret = SCE_UPDATER_ERROR_NO_MEMORY;
 			} else {
-				sceClibStrncpy(s_cachedPupPath, fileName, PUP_CACHED_PATH_SIZE);
+				s_cachedPupFd = sceIoOpen(fileName, SCE_O_RDONLY, 0);
+				if (s_cachedPupFd < 0) {
+					UPDATER_ERROR_FMT(PUP_CACHE_LINE(956), "%s %o : %x", fileName,
+							  0, s_cachedPupFd);
+					ret = SCE_UPDATER_ERROR_PUP_OPEN;
+					clearCache();
+				} else {
+					sceClibStrncpy(s_cachedPupPath, fileName,
+						       PUP_CACHED_PATH_SIZE);
+				}
 			}
 		}
 	}
@@ -354,22 +373,23 @@ int PupController::readCachedHeader(void)
 		g_updaterMemoryInfo.updaterCoreMemalign(PUP_READ_ALIGN,
 							sizeof(SceUpdaterPupInformation)));
 	if (s_cachedPupInfo == NULL) {
-		UPDATER_ERROR_FMT(990, "%d %u", PUP_READ_ALIGN,
+		UPDATER_ERROR_FMT(PUP_CACHE_LINE(990), "%d %u", PUP_READ_ALIGN,
 				  (unsigned int)sizeof(SceUpdaterPupInformation));
 		ret = SCE_UPDATER_ERROR_NO_MEMORY;
 	} else {
 		seekRet = sceIoLseek(s_cachedPupFd, 0, SCE_SEEK_SET);
 		if (seekRet < 0) {
-			UPDATER_ERROR_FMT(997, "%lld : %lld", 0LL, seekRet);
+			UPDATER_ERROR_FMT(PUP_CACHE_LINE(997), "%lld : %lld", 0LL, seekRet);
 			ret = SCE_UPDATER_ERROR_PUP_SEEK;
 		} else {
 			readRet = sceIoRead(s_cachedPupFd, &header, sizeof(header));
 			if (readRet < 0) {
-				UPDATER_ERROR_FMT(1005, "%x", readRet);
+				UPDATER_ERROR_FMT(PUP_CACHE_LINE(1005), "%x", readRet);
 				ret = SCE_UPDATER_ERROR_PUP_READ;
 			} else {
 				s_cachedPupInfo->magicVersion = header.m_magic[7];
-				s_cachedPupInfo->version = header.m_format_version;
+				s_cachedPupInfo->version = (SceUInt32)header.m_format_version;
+				s_cachedPupInfo->buildNo = (SceUInt32)(header.m_format_version >> 32);
 				s_cachedPupInfo->fileSize = header.m_file_offset + header.m_file_size;
 				s_cachedPupInfo->attribute[0] = header.m_attribute[0];
 				s_cachedPupInfo->attribute[1] = header.m_attribute[1];
@@ -393,16 +413,28 @@ int PupController::getPupInfoCached(const char *fileName, SceUpdaterPupInformati
 	int ret;
 
 	ret = openCachedPup(fileName);
-	if (ret != 0)
-		return ret;
-	if (!s_hasCachedHeader) {
-		s_hasCachedHeader = 1;
-		ret = readCachedHeader();
-		if (ret != 0)
-			return ret;
+	if (ret == 0) {
+		if (!s_hasCachedHeader) {
+			s_hasCachedHeader = 1;
+			ret = readCachedHeader();
+		}
+		if (ret == 0) {
+			information->magicVersion = s_cachedPupInfo->magicVersion;
+			information->version = s_cachedPupInfo->version;
+			information->buildNo = s_cachedPupInfo->buildNo;
+			information->fileSize = s_cachedPupInfo->fileSize;
+			information->attribute[0] = s_cachedPupInfo->attribute[0];
+			information->attribute[1] = s_cachedPupInfo->attribute[1];
+			information->attribute[2] = s_cachedPupInfo->attribute[2];
+			information->attribute[3] = s_cachedPupInfo->attribute[3];
+			information->platform = s_cachedPupInfo->platform;
+			information->formatPolicy = s_cachedPupInfo->formatPolicy;
+			information->supportList = s_cachedPupInfo->supportList;
+			information->baseVersion = s_cachedPupInfo->baseVersion;
+			information->baseBuildNo = s_cachedPupInfo->baseBuildNo;
+		}
 	}
-	*information = *s_cachedPupInfo;
-	return 0;
+	return ret;
 }
 
 int PupController::getPupInfoDirect(const char *fileName, SceUpdaterPupInformation *information)
@@ -428,7 +460,8 @@ int PupController::GetPupInformation(const char *fileName, SceUpdaterPupInformat
 		return SCE_UPDATER_ERROR_PUP_READ;
 	}
 	information->magicVersion = header.m_magic[7];
-	information->version = header.m_format_version;
+	information->version = (SceUInt32)header.m_format_version;
+	information->buildNo = (SceUInt32)(header.m_format_version >> 32);
 	information->fileSize = header.m_file_offset + header.m_file_size;
 	information->attribute[0] = header.m_attribute[0];
 	information->attribute[1] = header.m_attribute[1];
@@ -506,7 +539,7 @@ int PupController::IsApplicablePup(const char *fileName)
 		if (ret == 0 && deviceInfo.m_target == SCE_UPDATER_DEVICE_TYPE_CEX &&
 		    deviceInfo.m_qaf != 0) {
 			ret = GetPupInformation(fileName, &information);
-			if (ret == 0 && (SceUInt32)information.version < deviceInfo.m_version)
+			if (ret == 0 && information.version < deviceInfo.m_version)
 				ret = SCE_SBL_US_ERROR_BAD_VERSION;
 		}
 	}
@@ -516,6 +549,19 @@ int PupController::IsApplicablePup(const char *fileName)
 /* the update service's errors reading the installed system's version */
 static inline int systemVersionError(int ret)
 {
+#ifdef UPDATER_CORE_VSH
+	if (ret == SCE_SBL_US_ERROR_NOT_PERMITTED)
+		return PUP_ERROR_SYSTEM_VERSION + 1;
+	else if (ret == SCE_SBL_US_ERROR_INVALID_ARGUMENT)
+		return PUP_ERROR_SYSTEM_VERSION + 2;
+	else if (ret == SCE_SBL_US_ERROR_IO)
+		return PUP_ERROR_SYSTEM_VERSION + 3;
+	else if (ret == SCE_SBL_US_ERROR_TRY_AGAIN)
+		return PUP_ERROR_SYSTEM_VERSION + 4;
+	else if (ret == SCE_SBL_US_ERROR_NO_MEMORY)
+		return PUP_ERROR_SYSTEM_VERSION + 5;
+	return ret;
+#else
 	switch (ret) {
 	case SCE_SBL_US_ERROR_NOT_PERMITTED:
 		return PUP_ERROR_SYSTEM_VERSION + 1;
@@ -530,6 +576,7 @@ static inline int systemVersionError(int ret)
 	default:
 		return ret;
 	}
+#endif
 }
 
 /* whether a PUP of version may be downloaded: always but on a retail console that takes QA's only */
@@ -545,7 +592,7 @@ int PupController::NetworkPreCheckVersion(SceUInt32 version, int *result)
 		} else {
 			ret = sceSblUsGetSpkgInfo(SCE_SBL_US_SPKG_TYPE_SYSTEM, &info);
 			if (ret != 0) {
-				UPDATER_ERROR_FMT(570, "%x", ret);
+				UPDATER_ERROR_FMT(PUP_VERSION_LINE(570), "%x", ret);
 				return systemVersionError(ret);
 			}
 			*result = version >= info.version;
@@ -565,7 +612,7 @@ int PupController::NetworkCheckBaseVersion(SceUInt32 version, int *result)
 	*result = 0;
 	ret = sceSblUsGetSpkgInfo(SCE_SBL_US_SPKG_TYPE_SYSTEM, &info);
 	if (ret != 0) {
-		UPDATER_ERROR_FMT(627, "%x", ret);
+		UPDATER_ERROR_FMT(PUP_VERSION_LINE(627), "%x", ret);
 		return systemVersionError(ret);
 	}
 	*result = version == info.version;
@@ -581,7 +628,7 @@ int PupController::CheckNewerThanSystemVersion(SceUInt32 version, int *result)
 	*result = 0;
 	ret = sceSblUsGetSpkgInfo(SCE_SBL_US_SPKG_TYPE_SYSTEM, &info);
 	if (ret != 0) {
-		UPDATER_ERROR_FMT(678, "%x", ret);
+		UPDATER_ERROR_FMT(PUP_VERSION_LINE(678), "%x", ret);
 		return systemVersionError(ret);
 	}
 	*result = version > info.version;
