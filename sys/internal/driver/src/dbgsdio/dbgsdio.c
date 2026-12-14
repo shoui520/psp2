@@ -1,17 +1,17 @@
 /* SceDbgSdio: two SDIO debug channels with mailbox and DMA transfers. */
-#include <sysmem/sysmem.h>
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <dbgsdio/dbgsdio.h>
-#include <sysmem/debug.h>
-#include <intrmgr/intrmgr.h>
-#include <sdbgsdio/sdio_window.h>
-#include <sysmem/sysevent.h>
-#include <sysmem/barrier.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <driver/dfmgr/dbgsdio.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/intrmgr.h>
+#include <driver/dfmgr/sdio_window.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/sysmem/barrier.h>
 
 #define DBGSDIO_CHANNELS	2
 #define DBGSDIO_PADDR		SDIO_WINDOW_PADDR(1)

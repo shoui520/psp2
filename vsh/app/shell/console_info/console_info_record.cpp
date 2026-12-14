@@ -19,9 +19,9 @@
 extern "C" {
 #include <kernel/openpsid.h>
 }
-#include <ss_mgr/ss_mgr.h>
-#include <update_mgr/update_mgr.h>
-#include <vshbridge/vshbridge.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/update_mgr.h>
+#include <vshbridge.h>
 #include "console_info.h"
 
 using namespace paf;

@@ -1,10 +1,10 @@
 /* Bluetooth SDIO transport; the original source filename is unavailable. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
-#include <sysmem/atomic.h>
+#include <kernel/sysmem/atomic.h>
 #include "bt_transport.h"
-#include <sysmem/sysclib.h>
-#include <bt/bt.h>
+#include <kernel/sysmem/sysclib.h>
+#include <driver/bt.h>
 
 #if FW_IS_400
 #define TRANSPORT_COPY(destination, source, length) \

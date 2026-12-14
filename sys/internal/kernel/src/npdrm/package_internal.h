@@ -3,19 +3,19 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <ss_mgr/ss_mgr.h>
-#include <sysmem/aes.h>
-#include <npdrm/npdrm_package.h>
-#include <marlin_hci/rsa.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <acmgr/acmgr.h>
-#include <npdrm/npdrm.h>
-#include <npdrm/psmdrm.h>
-#include <post_ss_mgr/sblpostssmgr.h>
-#include <gcauthmgr/sblgcauthmgrpkg.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/sysmem/aes.h>
+#include <sbl/npdrm_package.h>
+#include <driver/rsa.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/acmgr.h>
+#include <sbl/npdrm.h>
+#include <sbl/psmdrm.h>
+#include <sbl/sblpostssmgr.h>
+#include <sbl/sblgcauthmgrpkg.h>
 
 /* Extended package file header; multibyte members retain big-endian order. */
 struct NpDrmPackageExtendedHeader {

@@ -2,7 +2,7 @@
 
 #include <stdint.h>
 #include <scetypes.h>
-#include <syscon/syscon.h>
+#include <driver/ernie/syscon.h>
 
 /* The updater's complete front/back panel operation table. */
 typedef struct TouchUtilPanelOperations {

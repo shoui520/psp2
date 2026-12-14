@@ -7,7 +7,7 @@
 #include <common/main_thread_call_list.h>
 #include <graphics/surface/surface.h>
 #include <kernel.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <stdlib.h>
 #include <string.h>
 #include <timer/timer.h>

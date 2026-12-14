@@ -4,7 +4,7 @@
 #include <dir/dir.h>
 #include <file/localfile.h>
 #include <ime/ime.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/ctype.h>
 #include <std/stdlib.h>
 #include <std/string.h>

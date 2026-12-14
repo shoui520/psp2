@@ -6,9 +6,9 @@
 #include <stdint.h>
 #include <arm_neon.h>
 #include <vectormath.h>
-#include <graphics/effects/fft_wave_surface.h>
+#include <graphics/drawobj/fft_wave_surface.h>
 #include <graphics/color.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <std/algorithm>
 #include <src/std/stdc/math.h>
 

@@ -10,7 +10,7 @@
 #include <common/shared_ptr.h>
 #include <framework.h>
 #include <job/job.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "signin_ext_internal.h"
 
 extern "C" {

@@ -1,4 +1,4 @@
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include "update_internal.h"
 
 int sceSblUsVerifyPupSegment(const char *path, uint64_t segment_index)

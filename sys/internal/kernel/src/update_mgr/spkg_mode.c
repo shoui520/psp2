@@ -1,6 +1,6 @@
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "update_internal.h"
-#include <syscon/syscon.h>
+#include <driver/ernie/syscon.h>
 #include "spkg.h"
 
 int SpkgUtilGetUpdateMode(SceUpdateMode *mode)

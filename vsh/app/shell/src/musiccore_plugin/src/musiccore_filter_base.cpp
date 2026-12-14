@@ -14,7 +14,7 @@
 #include "musiccore_decoder_pipeline.h"
 #include "musiccore_pipeline_types.h"
 
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 extern "C" {
 void *ScePafStdc_3CF19248(SceSize size, void *heap);

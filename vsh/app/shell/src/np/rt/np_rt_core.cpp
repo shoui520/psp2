@@ -12,7 +12,7 @@
 #include <libkernel/libkernel.h>
 #include <libnet/netinternal.h>
 #include <bXCe/bxce_internal.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_rt_core.h"
 
 extern "C" int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);

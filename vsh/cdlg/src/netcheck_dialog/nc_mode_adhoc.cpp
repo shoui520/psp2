@@ -7,7 +7,7 @@
 #include <std/string.h>
 #include <net.h>
 #include <apputil.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "src/livespace_db/lsdb_keys.h"
 #include "nc_common.h"
 

@@ -4,7 +4,7 @@
 #include <string.h>
 #include <std/string.h>
 #include <std/stdlib.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <libkernel/libkernel.h>
 extern "C" {
 #include <kernel/openpsid.h>

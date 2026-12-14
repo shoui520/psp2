@@ -5,8 +5,8 @@ set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_remote_osk KIND user COMPILER snc SOURCES
 	remote_osk_dialog_plugin.cpp
 	remote_osk_dialog.cpp
-	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(vs0_sys_external_libcdlg_remote_osk PRIVATE "${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf")

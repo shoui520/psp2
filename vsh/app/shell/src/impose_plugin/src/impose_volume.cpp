@@ -11,10 +11,10 @@
 #include <timer/timer.h>
 #include <inputdevice/inputdevice.h>
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include <common/shared_ptr.h>
 #include <kernel/threadmgr.h>
-#include <av_config/av_config.h>
+#include <driver/av_config.h>
 #include "../../../plugins.h"
 #include "impose.h"
 

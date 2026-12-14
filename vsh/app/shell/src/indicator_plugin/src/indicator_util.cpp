@@ -16,8 +16,8 @@
 #include <common/encoded_string.h>
 #include <versatileparam/idparam.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
-#include <error/error.h>
+#include <kernel/appmgr.h>
+#include <kernel/error_driver.h>
 #include "../../../plugins.h"
 /* Sony built this file without the keys' header, so it has no static initializer */
 #define LSDB_KEYS_H

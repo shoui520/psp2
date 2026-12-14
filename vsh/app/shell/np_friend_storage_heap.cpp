@@ -4,7 +4,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "np_friend_storage.h"
 
 using namespace paf;

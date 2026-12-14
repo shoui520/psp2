@@ -7,7 +7,7 @@
 #include <std/string>
 #include <file/localfile.h>
 #include <dir/dir.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <meta_gen/PromoteFromFile/photo_promoter.h>
 #include "dbrecovery_recoverer.h"
 

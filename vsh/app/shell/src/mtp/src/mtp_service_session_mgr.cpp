@@ -3,7 +3,7 @@
  * Tracks connected IPMI client sessions, active ticket->context mappings, host discovery,
  * network impose references, and status/register/bgcopy event broadcasts.
  */
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "mtp_server_internal.h"
 
 static bool isStatusConnectedState(int state)

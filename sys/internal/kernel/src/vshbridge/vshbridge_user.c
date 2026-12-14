@@ -6,7 +6,7 @@
  * separate kernel stack (SceThreadmgrForDriver_E54FD746).
  */
 #include <scetypes.h>
-#include <vshbridge/vshbridge.h>
+#include <sys/internal/include/vshbridge.h>
 #include "vshbridge.h"
 #include "vshbridge_copy.h"
 

@@ -1,7 +1,7 @@
 /* SceUsbSerial: boot USB CDC serial driver. Private names are unknown. */
 #include "usbserial.h"
-#include <sysmem/uid_guid.h>
-#include <intrmgr/syscall.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/syscall.h>
 #include <stddef.h>
 
 /* Error names are unknown: these values are absent from the SDK error index. */

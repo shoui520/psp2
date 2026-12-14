@@ -1,4 +1,4 @@
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "update_internal.h"
 #include "sbls.h"
 

@@ -10,7 +10,7 @@
 #include <std/string>
 #include <std/vector>
 #include <system/system.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <bXCe/bxce_internal.h>
 #include "mtp_internal.h"
 

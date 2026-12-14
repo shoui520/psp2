@@ -8,7 +8,7 @@
 #include <plugin.h>
 #include <file/localfile.h>
 #include <common/shared_ptr.h>
-#include <graphics/effects/wave_switch_api.h>
+#include <graphics/drawobj/wave_switch_api.h>
 #include <kernel/iofilemgr.h>
 #include "../../../shell.h"
 #include "../../../plugins.h"

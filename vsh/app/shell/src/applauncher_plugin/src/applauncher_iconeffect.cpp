@@ -14,10 +14,10 @@
 #include <std/string>
 #include <std/stdlib.h>
 #include <std/math.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
-#include <math/ngp/quaternion.h>
-#include <math/ngp/matrix.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
+#include <math/using_vectormath/quaternion.h>
+#include <math/using_vectormath/matrix.h>
 #include <system/system.h>
 #include <timer/timer.h>
 #include <graphics/drawobj/draw_obj.h>

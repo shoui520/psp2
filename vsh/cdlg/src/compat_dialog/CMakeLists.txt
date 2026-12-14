@@ -18,10 +18,10 @@ psp2_module(vs0_sys_external_libcdlg_compat KIND user COMPILER snc SOURCES
 	../msg_dialog/msg_dialog_util.cpp
 	../../../app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
 	../companion_dialog/src/furl_stack.cpp
-	../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
-	../../../../sys/sdk/target/src/libsnc/i32ops.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../toolchains/libsnc/aeabi_div0.c
+	../../../../toolchains/libsnc/i32ops.c
+	../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(vs0_sys_external_libcdlg_compat PRIVATE
 	"${PSP2_SRC}/vsh/cdlg/src/compat_dialog"

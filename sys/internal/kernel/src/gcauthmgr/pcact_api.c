@@ -1,10 +1,10 @@
 /* Descriptive source boundary for the original Pcact stack wrappers. */
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cpu.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
 #include "pcact.h"
-#include <gcauthmgr/sblgcauthmgrmlnpsnl.h>
-#include <intrmgr/syscall.h>
-#include <gcauthmgr/sblgcauthmgrpsmact.h>
+#include <sbl/sblgcauthmgrmlnpsnl.h>
+#include <kernel/syscall.h>
+#include <sbl/sblgcauthmgrpsmact.h>
 
 int GcAuthPcactEncryptChallengeWithStack(unsigned char mode,
 		const GcAuthPcactChallengeInput *input,

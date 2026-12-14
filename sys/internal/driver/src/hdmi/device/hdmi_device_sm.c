@@ -9,10 +9,10 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <dtrace/sce/dtrace.h>
 #include "../hdmi_internal.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 #define HDMI_DBG_AUTH	0x00000020	/* "[hdmiAUTH] " */
 #define HDMI_DBG_INFO	0x40000000	/* "[HDMI    ] " */

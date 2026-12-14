@@ -7,8 +7,8 @@
 #define PAF_WIDGET_CORE_FOCUS_H
 
 #include <stdint.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <math/rect.h>
 #include <widget/core/widget.h>
 

@@ -1,10 +1,10 @@
 #include "pamgr_internal.h"
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysroot.h>
-#include <excpmgr/excpmgr_cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/excpmgr_cpu.h>
 #include <kernel/error.h>
 
 int sceKernelPerfArmPmonOpen(void);

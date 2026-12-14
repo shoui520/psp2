@@ -80,19 +80,19 @@ psp2_module(vs0_app_NPXS10080_eboot KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/sha256/sha256.S
 	${PSP2_SRC}/sys/sdk/target/src/sha512/libsha512.c
 	${PSP2_SRC}/sys/sdk/target/src/sha512/sha512.S
-	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
-	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
 	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/pure_virt.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/error.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64shr.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr2.c
+	${PSP2_SRC}/toolchains/libsnc/pure_virt.c
+	${PSP2_SRC}/toolchains/libsnc/error.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64shr.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr2.c
 )
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
@@ -101,19 +101,19 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
 	${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c
 	${PSP2_SRC}/sys/sdk/target/src/sha512/libsha512.c
-	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-O2;-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
 )
 # libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
-set_property(SOURCE ${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+set_property(SOURCE ${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/sha1/sha1.S
 	${PSP2_SRC}/sys/sdk/target/src/sha256/sha256.S
 	${PSP2_SRC}/sys/sdk/target/src/sha512/sha512.S
-	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 )
@@ -129,26 +129,26 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS "-O2;-Xautoinlinesize=0"
 )
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/pure_virt.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr2.c
+	${PSP2_SRC}/toolchains/libsnc/pure_virt.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr2.c
 	PROPERTIES COMPILE_OPTIONS "-O2"
 )
 # This build's copies of the 64-bit helpers carry a stack guard around their 64-bit locals.
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64shr.c
+	${PSP2_SRC}/toolchains/libsnc/i64shr.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-Xssp=all"
 )
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	PROPERTIES COMPILE_DEFINITIONS LIBSNC_OMIT_SIGNED_DIVISION
 	COMPILE_OPTIONS "-O2;-Xssp=all"
 )
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/error.c
+	${PSP2_SRC}/toolchains/libsnc/error.c
 	PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-O2;-Tp;-Xblxcall=1"
 )
 

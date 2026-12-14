@@ -4,7 +4,7 @@
 #include "../stdc++/atexit.h"
 #include "../../compiler.h"
 #include "../../thread/mutex.h"
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 
 #ifndef PAF_STATIC_BUILD
 static Mutex stdioMutex;

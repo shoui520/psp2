@@ -11,7 +11,7 @@
 #include <std/string>
 #include <std/vector>
 #include <common/shared_ptr.h>
-#include <memory/pool_allocator.h>
+#include <allocator/pool_allocator.h>
 
 /*
  * the plugin's GetInterface(1) table, 65 functions (0x815431FC), each

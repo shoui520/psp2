@@ -16,9 +16,9 @@
  */
 
 #include "kprx_auth_sm.h"
-#include <modulemgr/certified_file.h>
-#include <modulemgr/self.h>
-#include <modulemgr/elf.h>
+#include <kernel/certified_file.h>
+#include <kernel/self.h>
+#include <kernel/elf.h>
 
 _Static_assert(sizeof(SceSelfSegmentInfo) == 0x20, "SceSelfSegmentInfo size");
 

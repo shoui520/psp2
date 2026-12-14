@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <error/error.h>
+#include <kernel/error_driver.h>
 #include "mtp_internal.h"
 
 /* the most a USB data phase moves at once */

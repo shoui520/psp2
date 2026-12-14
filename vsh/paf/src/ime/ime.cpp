@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <kernel/threadmgr.h>
 #include <libkernel/libkernel.h>
 #ifdef PAF_STATIC_BUILD
@@ -22,8 +22,8 @@ int SceLibKernel_499EA781(SceKernelLwMutexWork *work, int count);
 #define sceClibMemcpy_safe	sceClibMemcpy
 #endif
 extern "C" {
-#include <ctrl/ctrl.h>
-#include <hid/hid.h>
+#include <driver/ctrl.h>
+#include <driver/hid.h>
 }
 #include <ces/libces_ucs.h>
 #include <ime/ime.h>

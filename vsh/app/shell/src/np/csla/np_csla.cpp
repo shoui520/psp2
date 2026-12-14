@@ -14,7 +14,7 @@ extern "C" {
 #include <kernel/openpsid.h>
 #include <libsfmt19937.h>
 }
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include <libhttp.h>
 #include "../oauth/np_oauth_internal.h"
 

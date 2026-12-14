@@ -8,12 +8,12 @@
  * caller's return address and calls the client's return callback.
  */
 
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <syslibtrace/syslibtrace.h>
-#include <threadmgr/threadcb.h>
+#include <kernel/syslibtrace.h>
+#include <kernel/threadcb.h>
 #include "syslibtrace.h"
 #include <stddef.h>
 

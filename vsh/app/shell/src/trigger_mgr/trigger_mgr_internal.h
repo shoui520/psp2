@@ -10,7 +10,7 @@
 #include <rtc.h>
 #include <common/shared_ptr.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <thread/thread.h>
 #include <ipmi/server.h>
 #include "trigger_mgr.h"

@@ -6,7 +6,7 @@
 #include <dtrace/sce/solaris_kmem.h>
 #include <dtrace/sce/solaris_mutex.h>
 #include <sceerror.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 #define MIN_N_ITEMS	8	/* 8 void *'s == 32 bytes */
 

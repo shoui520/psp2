@@ -6,7 +6,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <std/stdlib.h>
 #include <std/string>
 #include <dir/dir.h>

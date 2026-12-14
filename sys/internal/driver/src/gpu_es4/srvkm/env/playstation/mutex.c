@@ -1,10 +1,10 @@
 /* Sony env/playstation/mutex.c: SCE native mutex/remote-allocation port.
  * Pristine IMG Linux mutex implementation remains in the vendor directory.
  */
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debug.h>
 #include <stddef.h>
-#include <gpu/sce_ddk_port.h>
+#include <graphics/gxm/sce_ddk_port.h>
 
 unsigned SetRemoteAllocProcess(unsigned pid);
 

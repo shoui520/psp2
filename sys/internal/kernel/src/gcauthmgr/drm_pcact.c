@@ -1,10 +1,10 @@
 /* Descriptive source name: the original module has no debug records. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "gcauth_errors.h"
-#include <marlin_hci/rsa.h>
+#include <driver/rsa.h>
 #include "pcact.h"
-#include <sysmem/utils.h>
-#include <idstorage/idstorage.h>
+#include <kernel/sysmem/utils.h>
+#include <kernel/idstorage.h>
 #include "drm_crypto.h"
 
 SceUID gcAuthPcactSemaphore;

@@ -1,16 +1,16 @@
 /* Audio input ports; original source filename unavailable. */
 #include "audioin_internal.h"
-#include <sysmem/cp15.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/sysevent.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/threadmgr_driver.h>
 #include <audioin.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/procevent.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <audioin/audioin.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/fast_mutex_object.h>
+#include <driver/audioin.h>
 
 extern const SceKernelProcEventHandler g_audioInProcEventHandler;
 

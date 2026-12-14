@@ -4,7 +4,7 @@
  * ("ClientManager::NotifyIfPositionConditionMet() ConfirmStart") comes from its log string.
  */
 #include "location_internal.h"
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <std/string.h>
 
 extern "C" {

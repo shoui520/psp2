@@ -22,7 +22,7 @@
 #define FL_JOIN(a, b) FL_JOIN_INNER(a, b)
 #define _Static_assert(condition, message) \
 	typedef char FL_JOIN(fl_static_assert_, __LINE__)[(condition) ? 1 : -1]
-#include <lowio/pervasive_regs.h>
+#include <driver/pervasive_regs.h>
 #include <cmep_regs.h>
 #include <sdif_regs.h>
 #include <stddef.h>

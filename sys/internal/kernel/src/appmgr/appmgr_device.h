@@ -3,8 +3,8 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <touch/touch.h>
-#include <appmgr/appmgr_debugger.h>
+#include <driver/touch.h>
+#include <kernel/appmgr_debugger.h>
 
 typedef struct AppmgrAudioApp {
 	int appId;

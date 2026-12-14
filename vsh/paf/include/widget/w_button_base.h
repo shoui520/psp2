@@ -9,8 +9,8 @@
 #define PAF_WIDGET_W_BUTTON_BASE_H
 
 #include <stdint.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <std/list>
 #include <std/string>
 #include <widget/core/event.h>

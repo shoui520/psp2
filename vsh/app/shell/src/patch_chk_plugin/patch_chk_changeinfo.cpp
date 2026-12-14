@@ -13,8 +13,8 @@
 PAF_VECTOR_INLINE_DTOR(paf::string)
 #endif
 #include <file/httpfile.h>
-#include <memory/heap_allocator.h>
-#include <memory/pool_allocator.h>
+#include <allocator/heap_allocator.h>
+#include <allocator/pool_allocator.h>
 #include <plugin.h>
 #include <std/stdlib.h>
 #include <std/string.h>

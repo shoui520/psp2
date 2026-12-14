@@ -7,7 +7,7 @@
 
 #include <common/shared_ptr.h>
 #include <thread/thread.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "tel_common.h"
 #include "tel_event_cond.h"
 

@@ -5,14 +5,14 @@
 
 #include <string.h>
 #include <scetypes.h>
-#include <sysmem/cp15.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/cpu.h>
-#include <excpmgr/excpmgr.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/excpmgr.h>
 #include "sdbgp_internal.h"
 
 static const SceSDfMgrProtocol s_sdbgpProtocols[4] = {

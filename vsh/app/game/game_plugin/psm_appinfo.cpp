@@ -11,12 +11,12 @@
 #include <std/string.h>
 #include <std/string>
 #include <common/shared_ptr.h>
-#include <cxml/cxml.h>
+#include <resource/cxml/cxml.h>
 #include <file/localfile.h>
 #include <framework.h>
 #include <image/image.h>
 #include <image/image_filter.h>
-#include <memory/pool_allocator.h>
+#include <allocator/pool_allocator.h>
 
 #include "../../shell/src/livespace_db/lsdb_keys.h"
 #include "game_plugin.h"

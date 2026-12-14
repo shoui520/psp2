@@ -7,7 +7,7 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 
 struct BxceDocument;
 struct BxceAttributeList;

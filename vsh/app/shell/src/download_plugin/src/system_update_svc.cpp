@@ -21,7 +21,7 @@
 #include <plugin.h>
 #include <ipmi/server.h>
 #include <ipmi/session.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <updater_core/updater_core.h>
 
 #include "src/livespace_db/livespace_db_internal.h"

@@ -9,11 +9,11 @@
 #include <display.h>
 #include <gxm.h>
 extern "C" {
-#include <appmgr/sharedfb.h>
-#include <display/display.h>
+#include <sharedfb.h>
+#include <driver/display_driver.h>
 }
 #include <common/common_internal.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/frame_clock.h>
 #include <graphics/graphmem/graphmem.h>
 #include <graphics/gutil.h>

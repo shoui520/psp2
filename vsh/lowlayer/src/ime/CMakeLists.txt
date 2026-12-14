@@ -2,7 +2,7 @@
 # the file is named by the module (ours). SNC's forwarding stub (libsnc) links after the code.
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	libime.c
-	../../../../sys/sdk/target/src/libsnc/weak_calls.c
+	../../../../toolchains/libsnc/weak_calls.c
 )
 # Sony's psp2ld linked with --strip-unused
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)

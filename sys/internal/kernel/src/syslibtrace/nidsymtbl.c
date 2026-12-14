@@ -4,9 +4,9 @@
  * system application debugging is allowed.
  */
 
-#include <acmgr/acmgr.h>
+#include <kernel/acmgr.h>
 #include <kernel/error.h>
-#include <syslibtrace/syslibtrace.h>
+#include <kernel/syslibtrace.h>
 #include "syslibtrace.h"
 
 #define NIDSYM(_flags, _nid, _name)	{ SCE_NIDSYMTBL_##_flags, (_nid), (_name) }

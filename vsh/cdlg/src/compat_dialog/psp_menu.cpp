@@ -6,8 +6,8 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <iofilemgr/iofilemgr.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <kernel/iofilemgr_driver.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <std/stdio.h>
 #include <std/string>
 #include <std/string.h>

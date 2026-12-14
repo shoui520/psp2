@@ -17,7 +17,7 @@
 #include <scetypes.h>
 #include <np/np_common.h>
 #include <common/ref_obj.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <datetime/datetime.h>
 #include <thread/thread.h>
 #include <libkernel/libkernel.h>

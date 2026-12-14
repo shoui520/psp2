@@ -12,8 +12,8 @@
 #include <module/module.h>
 #include <file/localfile.h>
 #include <kernel/iofilemgr.h>
-#include <appmgr/appmgr.h>
-#include <pfsmgr/pfsmgr.h>
+#include <kernel/appmgr.h>
+#include <kernel/pfsmgr.h>
 #include <dbutil/connection.h>
 #include <dbutil/statement.h>
 #include <dbutil/record.h>

@@ -1,9 +1,9 @@
 /* uvfat_rawio.c */
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <string.h>
 #include "exfatfs_internal.h"
 #include <scetypes.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 extern int flushFileSystemMetadata(SceExfatfsFileSystem *fileSystem);
 

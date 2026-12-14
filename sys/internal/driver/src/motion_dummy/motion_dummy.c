@@ -2,12 +2,12 @@
  * SceMotionDevDummy: processes, the sampling timer and the kernel interface.
  */
 #include <string.h>
-#include <sysmem/cpu.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/procevent.h>
-#include <sysmem/sysevent.h>
-#include <motion_dummy/motion_dummy.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/sysevent.h>
+#include <driver/motion_dummy.h>
 #include <fw.h>
 #include "motion_dummy.h"
 

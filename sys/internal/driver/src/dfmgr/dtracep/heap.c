@@ -5,10 +5,10 @@
  */
 #include <dtrace/heap.h>
 #include <dtrace/logging.h>
-#include <sysmem/debug.h>
-#include <sysmem/heap_info.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/heap_info.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
 
 #define DTRACE_HEAP_SIZE	0x1000000
 #define DTRACE_HEAP_RANGES	16

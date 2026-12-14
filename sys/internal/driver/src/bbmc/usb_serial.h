@@ -2,7 +2,7 @@
 #define BBMC_USB_SERIAL_H
 
 #include <stddef.h>
-#include <usbd/usbd.h>
+#include <driver/usbd.h>
 
 typedef struct BbmcUsbSerialPipe BbmcUsbSerialPipe;
 typedef struct BbmcUsbSerialChannel BbmcUsbSerialChannel;

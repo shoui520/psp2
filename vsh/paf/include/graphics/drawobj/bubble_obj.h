@@ -10,8 +10,8 @@
 #include <arm_neon.h>
 #include <common/shared_ptr.h>
 #include <graphics/drawobj/draw_obj.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <std/memory>
 
 namespace paf {

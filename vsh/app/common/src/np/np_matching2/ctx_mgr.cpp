@@ -5,7 +5,7 @@
 
 #include <kernel/error.h>
 #include <libkernel/libkernel.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_matching2_internal.h"
 
 /* the manager thread's event flag bits */

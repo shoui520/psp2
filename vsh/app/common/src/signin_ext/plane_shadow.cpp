@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <math/ngp/v3.h>
+#include <math/using_vectormath/v3.h>
 #include <widget/core/widget.h>
 #include <widget/factory.h>
 #include <widget/w_plane.h>

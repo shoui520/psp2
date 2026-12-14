@@ -9,7 +9,7 @@
 #include <job/job.h>
 #include <common/shared_ptr.h>
 #include <kernel/threadmgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "shell.h"
 #include <mtp/libmtp/libmtp.h>
 

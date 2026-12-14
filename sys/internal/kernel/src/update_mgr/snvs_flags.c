@@ -1,7 +1,7 @@
-#include <sm_comm/sm_comm.h>
+#include <sbl/sm_comm.h>
 #include "update_internal.h"
 #include "snvs.h"
-#include <syscon/syscon.h>
+#include <driver/ernie/syscon.h>
 
 int SpkgInfoUtilGetSNVSFlagStatus(uint32_t *status, uint32_t *flags,
 		int loadSm, int existingSmId)

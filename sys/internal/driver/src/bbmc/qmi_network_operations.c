@@ -1,9 +1,9 @@
 /* WDS network activation, configuration reports and cancellation. */
 #include <string.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "qmi_network_operations.h"
 #include "bbmc_memory.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 /* Each optional parameter is appended directly to the client's wire packet. */
 #define APPEND_BYTE(parameterType, parameterValue) do { \

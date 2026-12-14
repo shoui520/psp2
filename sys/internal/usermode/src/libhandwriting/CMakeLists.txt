@@ -7,10 +7,10 @@ psp2_module(vs0_sys_external_libhandwriting KIND user COMPILER snc SOURCES
 	hwr_code.c
 	hwr_match.c
 	hwr_util.c
-	../../../../sdk/target/src/libsnc/i32ops.c
-	../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c
-	../../../../sdk/target/src/libsnc/aeabi_div0.c
+	../../../../../toolchains/libsnc/i32ops.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/aeabi_div0.c
 	../../../../sdk/target/src/deflt/gziphdr.c
 	../../../../sdk/target/src/deflt/deflate.S
 	../../../../sdk/target/src/deflt/deflate2.S
@@ -23,12 +23,12 @@ if(TARGET vs0_sys_external_libhandwriting)
 endif()
 set_source_files_properties(hwr_api.c hwr_engine.c hwr_code.c PROPERTIES
 	COMPILE_OPTIONS -Xautoinlinesize=0)
-set_source_files_properties(../../../../sdk/target/src/libsnc/i32ops.c PROPERTIES
+set_source_files_properties(../../../../../toolchains/libsnc/i32ops.c PROPERTIES
 	COMPILE_DEFINITIONS LIBSNC_OMIT_MODULO)
-set_source_files_properties(../../../../sdk/target/src/libsnc/aeabi_div0.c PROPERTIES
+set_source_files_properties(../../../../../toolchains/libsnc/aeabi_div0.c PROPERTIES
 	COMPILE_DEFINITIONS LIBSNC_OMIT_LDIV0)
-set_source_files_properties(../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c PROPERTIES COMPILE_OPTIONS -Xblxcall=1)
+set_source_files_properties(../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c PROPERTIES COMPILE_OPTIONS -Xblxcall=1)
 set(hwr_deflt_options -Os -fno-stack-protector -foptimize-sibling-calls
 	-fdelete-null-pointer-checks -fsection-anchors -fshrink-wrap -funwind-tables)
 set_source_files_properties(../../../../sdk/target/src/deflt/deflate_common.c PROPERTIES

@@ -14,7 +14,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <libkernel/libkernel.h>
 
 #include "module.h"

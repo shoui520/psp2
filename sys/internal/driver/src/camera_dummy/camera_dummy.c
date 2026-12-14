@@ -6,8 +6,8 @@
  * reports that no camera is mounted.
  */
 
-#include <sysmem/sysmem.h>
-#include <camera/camera.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/camera.h>
 #include "../camera/camera_config.h"
 
 int module_start(SceSize args, void *argp)

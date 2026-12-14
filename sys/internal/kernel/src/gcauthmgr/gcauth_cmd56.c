@@ -1,8 +1,8 @@
 /* Game card CMD56 exchanges: request framing and the card's signed answers. */
 #include <string.h>
 #include "gcauth_errors.h"
-#include <threadmgr/threadmgr.h>
-#include <ss_mgr/ss_mgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <sbl/ss_mgr.h>
 #include "gcauth.h"
 
 SceUID gcAuthGcAuthSemaphore;

@@ -9,7 +9,7 @@
 #include <std/ctype.h>
 #include <thread/thread.h>
 #include <plugin.h>
-#include <ini_file_processor/ini_file_processor.h>
+#include <vsh/app/common/include/ini_file_processor/ini_file_processor.h>
 #include "app_settings_internal.h"
 #include "ui_manager.h"
 

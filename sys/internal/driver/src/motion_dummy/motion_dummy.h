@@ -10,7 +10,7 @@
 
 #include <stdint.h>
 #include <scetypes.h>
-#include <motion/motion_dev.h>
+#include <driver/motion_dev.h>
 
 #define MOTION_PROCESS_MAX	16
 #define MOTION_PORT_MAX		4

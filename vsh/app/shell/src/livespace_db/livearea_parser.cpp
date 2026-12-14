@@ -13,7 +13,7 @@
 #include <common/char_encoding.h>
 #include <common/string_util.h>
 #include <graphics/text/text_style.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <kernel/iofilemgr.h>
 #include <libkernel/libkernel.h>
 #include "livearea.h"

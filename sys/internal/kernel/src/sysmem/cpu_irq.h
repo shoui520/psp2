@@ -2,9 +2,9 @@
 #pragma once
 
 #include <stdint.h>
-#include <sysmem/spinlock.h>
-#include <sysmem/barrier.h>
-#include <excpmgr/excpmgr_cpu.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/excpmgr_cpu.h>
 
 /* SCTLR */
 #define SCTLR_A			0x00000002	/* alignment fault checking */

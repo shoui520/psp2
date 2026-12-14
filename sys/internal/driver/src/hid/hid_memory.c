@@ -1,8 +1,8 @@
 /* Descriptive filename; internal memory helpers have no debug source records. */
-#include <sysmem/sysmem.h>
-#include <threadmgr/fast_mutex.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/fast_mutex.h>
 #include "hid_internal.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 SceUID hidHeapId;
 struct ThreadmgrFastMutex hidMutex;

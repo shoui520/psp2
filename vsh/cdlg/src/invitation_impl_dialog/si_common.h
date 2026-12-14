@@ -15,8 +15,8 @@
 #include <np/np_manager.h>
 #include <np/np_basic.h>
 #include <plugin.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <std/list>
 #include <std/map>
 #include <std/string>
@@ -42,7 +42,7 @@
 #include <widget/w_progress_bar.h>
 #include <widget/w_scroll_view_base.h>
 #include <widget/w_appicon_simple.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <popup_list.h>
 #include "../cdlg_mgr/common_dialog_mgr.h"
 #include "../cdlg_main/common_dialog_main.h"

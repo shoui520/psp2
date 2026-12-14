@@ -5,7 +5,7 @@
 #ifndef TEL_REG_DIALOG_CALLBACK_OBJECT_H
 #define TEL_REG_DIALOG_CALLBACK_OBJECT_H
 
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "tel_common.h"
 #include "tel_observable_impl.h"
 

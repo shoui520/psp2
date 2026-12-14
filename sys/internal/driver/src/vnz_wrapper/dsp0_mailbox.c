@@ -1,11 +1,11 @@
 /* Venezia mailbox interrupt and completion handling. */
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysclib.h>
-#include <lowio/mailbox_regs.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <driver/mailbox_regs.h>
 #include "venezia_internal.h"
-#include <lowio/pervasive.h>
-#include <sysmem/cpu.h>
+#include <driver/pervasive.h>
+#include <kernel/sysmem/cpu.h>
 
 /* name unknown: host-side Venezia mailbox interrupt state. */
 typedef struct VeneziaMailboxState {

@@ -11,7 +11,7 @@
 #include <rtc.h>
 #include <np/np_common.h>
 #include <np/np_error.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 
 /* Community IPC constants */
 #define NP_COMMUNITY_WORK_QUEUE_DEPTH		32

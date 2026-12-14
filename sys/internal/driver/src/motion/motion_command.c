@@ -1,10 +1,10 @@
 /* Completion callbacks for the sensor command state machine. */
 #include "motion_command.h"
 #include <string.h>
-#include <lowio/gpio.h>
-#include <syscon/syscon.h>
-#include <threadmgr/threadmgr.h>
-#include <motion/motion_dev.h>
+#include <driver/gpio.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/motion_dev.h>
 
 MotionWorkerContext motionWorker;
 MotionCommandContext motionCommand;

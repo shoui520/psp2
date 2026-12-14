@@ -4,12 +4,12 @@
 #include <string.h>
 #include "timer.h"
 #include "scheduler.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/uid_class.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/threadmgr_driver.h>
 #include <kernel/error.h>
 
 #undef __FILE_NAME__

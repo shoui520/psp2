@@ -8,8 +8,8 @@
 #include <kernel/iofilemgr.h>
 #include <libkernel/libkernel.h>
 #include <rtc.h>
-#include <sdstor/mbr.h>
-#include <vshbridge/vshbridge.h>
+#include <driver/mbr.h>
+#include <vshbridge.h>
 #include "fat_format_internal.h"
 #include "format_partition.h"
 

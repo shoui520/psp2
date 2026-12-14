@@ -4,25 +4,25 @@
 #include <stdio.h>
 #include <string.h>
 #include <arm_neon.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/uid_class.h>
-#include <sysmem/debug.h>
-#include <sysmem/procevent.h>
-#include <acmgr/acmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/acmgr.h>
 #include <audioout.h>
 
 #include "audio_private.h"
 #include "audio_work.h"
-#include <sysmem/sysevent.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/sysmem/sysmem.h>
 #include "alc.h"
 #include "equalizer.h"
-#include <sysmem/sysroot.h>
-#include <clockgen/clockgen.h>
-#include <audio/audio.h>
-#include <codec/codec.h>
+#include <kernel/sysmem/sysroot.h>
+#include <driver/clockgen.h>
+#include <driver/audio.h>
+#include <driver/codec.h>
 
 int sceAudioOutSetEffectType(int type);
 int audioInitializeEffects(void);

@@ -6,18 +6,18 @@
  * completion and starts the next queued one on the freed channel.
  */
 
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/barrier.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <excpmgr/excpmgr_cpu.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysroot.h>
+#include <kernel/excpmgr_cpu.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysroot.h>
 #include "dmacmgr.h"
 
 /* SceSysmem's fixed heaps (names from sysmem) */

@@ -9,8 +9,8 @@
 #include <kernel/sysmem/memblock.h>
 #include <kernel/threadmgr.h>
 #include <libkernel/libkernel.h>
-#include <sysmem/memblock.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/sysmem.h>
 #include <gxm.h>
 #include "tilebackend.h"
 

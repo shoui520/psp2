@@ -11,8 +11,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/location_service_ipc_client.cpp
 	../location_client/src/location_heap.cpp
 	../../../../../../lowlayer/src/tinylibc/tinylibc.c
-	../../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../../../toolchains/libsnc/unwind_pr1.c
 )
 # the list as this build of the client code lays it out (location_client.h)
 target_compile_definitions(${PSP2_TARGET} PRIVATE LOCATION_INTERNAL)

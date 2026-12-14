@@ -2,7 +2,7 @@
 #define BBMC_USB_DEVICE_H
 
 #include <stddef.h>
-#include <udcd/udcd.h>
+#include <driver/udcd.h>
 
 typedef struct BbmcUsbDeviceRequestSlot {
 	SceUdcdDeviceRequest request;

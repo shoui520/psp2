@@ -11,7 +11,7 @@
 #include <std/string.h>
 #include <std/stdio.h>
 #include <file/localfile.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include "console_info.h"
 
 using namespace paf;

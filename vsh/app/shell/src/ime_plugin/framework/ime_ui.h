@@ -4,8 +4,8 @@
 #include <stdint.h>
 #include <graphics/surface/surface.h>
 #include <job/job.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <std/list>
 #include <thread/thread.h>
 #include <widget/core/handler.h>

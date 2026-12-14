@@ -4,10 +4,10 @@
  * host by the host's file descriptor (SceVfsFile.fd).
  */
 
-#include <sysmem/sysclib.h>
-#include <iofilemgr/vfs.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/vfs.h>
 #include <kernel/iofilemgr.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "sdrfp.h"
 
 #define SDRFP_FS_NAME		"deci4p_drfp_dev_fs"

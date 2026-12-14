@@ -1,8 +1,8 @@
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
 #include "update_internal.h"
 #include "spkg.h"
-#include <sysmem/sblaimgr.h>
+#include <sbl/sblaimgr.h>
 
 extern uint32_t updateRequestIdCounter;
 

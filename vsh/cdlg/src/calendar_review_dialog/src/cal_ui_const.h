@@ -7,7 +7,7 @@
 #ifndef CALENDAR_REVIEW_CAL_UI_CONST_H
 #define CALENDAR_REVIEW_CAL_UI_CONST_H
 
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 
 static const paf::math::v4 kCalScreenSizeWithInfobar(960.0f, 512.0f, 0.0f, 0.0f);
 static const paf::math::v4 kCalScreenSizeFull(960.0f, 544.0f, 0.0f, 0.0f);

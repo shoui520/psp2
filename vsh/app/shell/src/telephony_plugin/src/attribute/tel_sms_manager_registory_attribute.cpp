@@ -5,7 +5,7 @@
  */
 #include <std/string.h>
 #include <scetypes.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "../tel_internal.h"
 
 extern "C" {

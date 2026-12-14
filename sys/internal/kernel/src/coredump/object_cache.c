@@ -8,10 +8,10 @@
  */
 
 #include <scetypes.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 #include "oal_internal.h"
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 
 #define COREDUMP_CACHE_THREADS		192
 #define COREDUMP_CACHE_OBJECTS		192

@@ -10,8 +10,8 @@
 #include "audioenc/audioenc_internal.h"
 #include "jpeg/jpeg_internal.h"
 #include "jpegenc/jpegenc_internal.h"
-#include <avcodec/avcodec.h>
-#include <sysmem/sysmem.h>
+#include <driver/avcodec.h>
+#include <kernel/sysmem/sysmem.h>
 #include <string.h>
 
 

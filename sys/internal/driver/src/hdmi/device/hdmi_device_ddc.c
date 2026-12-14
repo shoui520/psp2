@@ -6,9 +6,9 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "../hdmi_internal.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 /* the DDC events an EDID read waits for */
 #define HDMI_DDC_EVENT_EDID		(HDMI_DDC_EVENT_ABORT | HDMI_DDC_EVENT_EDID_READY | \

@@ -1,12 +1,12 @@
 /* SceKernelIntrMgr: GIC interrupts, subinterrupts and CPU exception state. */
 #include <fw.h>
 #include "intrmgr.h"
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/uid_guid.h>
 #include "intrmgr_readonly.h"
-#include <threadmgr/fast_mutex.h>
-#include <sysmem/compiler.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
+#include <kernel/fast_mutex.h>
+#include <kernel/sysmem/compiler.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
 
 _Static_assert(sizeof(SceKernelIntrHandlerInfo) == 0x70, "interrupt query ABI");
 _Static_assert(sizeof(IntrIrqFrame) == 64, "IRQ frame ABI");
@@ -102,8 +102,8 @@ int ResumeController(int value, void *args)
 #endif
 
 #if defined(INTRMGR_NSKBL)
-#include <sysmem/sysroot_init.h>
-#include <intrmgr/intrmgr_tzs.h>
+#include <kernel/sysmem/sysroot_init.h>
+#include <kernel/intrmgr_tzs.h>
 
 /* the block shared with the secure kernel (intrmgrSmc) */
 #define INTR_SHARED_MEMORY_SIZE	0xa000

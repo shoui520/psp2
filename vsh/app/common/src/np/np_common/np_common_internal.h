@@ -9,11 +9,11 @@
 #include <kernel/libkernel.h>
 #include <libkernel/libkernel.h>
 #include <np/np_common.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include <np/np_error.h>
 #include <np/np_auth.h>
-#include <modulemgr/module_info.h>
-#include <regmgr/regmgr.h>
+#include <kernel/module_info.h>
+#include <kernel/regmgr.h>
 
 /* the imports SceNpCommon takes from libraries the tree has no header of yet */
 extern int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);

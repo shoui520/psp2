@@ -12,7 +12,7 @@
 #include <libkernel/libkernel.h>
 #include <kernel/iofilemgr.h>
 #include <rtc.h>
-#include <ini_file_processor/ini_file_processor.h>
+#include <vsh/app/common/include/ini_file_processor/ini_file_processor.h>
 
 /* the libkernel mspace calls the tree has no header of yet */
 typedef void *SceClibMspace;

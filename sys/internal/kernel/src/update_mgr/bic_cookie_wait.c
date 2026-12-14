@@ -1,5 +1,5 @@
 #include "update_internal.h"
-#include <syscon/syscon.h>
+#include <driver/ernie/syscon.h>
 
 extern unsigned int updateSysconFirmwareVersion;
 

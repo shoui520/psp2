@@ -1,8 +1,8 @@
 #pragma once
 
 #include <stddef.h>
-#include <net_ps/netdrv.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/netdrv.h>
+#include <kernel/fast_mutex_object.h>
 
 typedef struct BbmcPacketInterface BbmcPacketInterface;
 

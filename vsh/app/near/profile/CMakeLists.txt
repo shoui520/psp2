@@ -18,10 +18,10 @@ psp2_module(vs0_sys_external_near_profile KIND user COMPILER snc SOURCES
 	../../common/src/ini_file_processor/processor.cpp
 	../../common/src/ini_file_processor/exports.cpp
 	../../../../sys/sdk/target/src/base64/base64.c
-	../../../../sys/sdk/target/src/libsnc/i32ops.c
-	../../../../sys/sdk/target/src/libsnc/i64ops.c
-	../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../toolchains/libsnc/i32ops.c
+	../../../../toolchains/libsnc/i64ops.c
+	../../../../toolchains/libsnc/aeabi_div0.c
+	../../../../toolchains/libsnc/unwind_pr0.c
 )
 target_include_directories(vs0_sys_external_near_profile PRIVATE
 	"${PSP2_SRC}"
@@ -45,7 +45,7 @@ target_link_options(vs0_sys_external_near_profile PRIVATE
 	-Wl,-u,sceBase64Encoder
 	-Wl,-u,sceBase64Decoder
 )
-set_source_files_properties(../../../../sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
+set_source_files_properties(../../../../toolchains/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
 set_source_files_properties(
 	../../common/src/ini_file_processor/file.cpp
 	../../common/src/ini_file_processor/exports.cpp

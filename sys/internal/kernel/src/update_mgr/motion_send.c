@@ -1,6 +1,6 @@
 #include "update_internal.h"
 #include "motion_update.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 int MotionUtilSendCommand(void)
 {

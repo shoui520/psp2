@@ -4,7 +4,7 @@
  */
 #include "ew_internal.h"
 #include <kernel/error.h>
-#include <syscon/syscon_scratchpad.h>
+#include <driver/ernie/syscon_scratchpad.h>
 
 /* display brightness: the OLED or the LCD driver, whichever is present */
 #pragma weak SceOledForDriver_F9624C47

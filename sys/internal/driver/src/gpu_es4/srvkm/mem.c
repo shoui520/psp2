@@ -1,10 +1,10 @@
 /* IMG shared system memory, with the SCE allocation boundary kept separate
  * from pristine services4/srvkm/common/mem.c in the vendor tree.
  */
-#include <gpu/memory_sce.h>
-#include <gpu/perproc_sce.h>
-#include <gpu/osfunc_sce.h>
-#include <gpu/resman_sce.h>
+#include <graphics/gxm/memory_sce.h>
+#include <graphics/gxm/perproc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
+#include <graphics/gxm/resman_sce.h>
 
 /* IMG services.h allocation flags. */
 #define PVRSRV_HAP_MAPTYPE_MASK 0x000f8000U

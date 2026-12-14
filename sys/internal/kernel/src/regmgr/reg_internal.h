@@ -8,9 +8,9 @@
 #define REG_INTERNAL_H
 
 #include <scetypes.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include <string.h>
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 #include "reg.h"
 
 /* 4.00 builds the reg library with _FORTIFY_SOURCE=1: whole-object sizes (over regmgr's

@@ -4,8 +4,8 @@
  * them, and the results are copied out.
  */
 
-#include <acmgr/acmgr.h>
-#include <sysmem/sysmem.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/sysmem.h>
 #include <kernel/error.h>
 #include "regmgr_internal.h"
 

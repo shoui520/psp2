@@ -9,7 +9,7 @@
 #include <framework.h>
 #include <plugin.h>
 #include <common/main_thread_call_list.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/touchscreen.h>
 #include <widget/core/environment.h>
 #include <std/string>
 #include <std/string.h>

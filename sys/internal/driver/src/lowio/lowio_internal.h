@@ -2,13 +2,13 @@
 #pragma once
 
 #include <stdint.h>
-#include <sysmem/cpu.h>
-#include <lowio/pervasive_regs.h>
-#include <lowio/uart_regs.h>
-#include <lowio/mailbox_regs.h>
-#include <lowio/pervasive.h>
-#include <lowio/dsi.h>
-#include <lowio/pwm.h>
+#include <kernel/sysmem/cpu.h>
+#include <driver/pervasive_regs.h>
+#include <driver/uart_regs.h>
+#include <driver/mailbox_regs.h>
+#include <driver/pervasive.h>
+#include <driver/dsi.h>
+#include <driver/pwm.h>
 
 extern ScePervasiveMiscRegisters *s_misc;
 extern ScePervasiveVidRegisters *s_video;

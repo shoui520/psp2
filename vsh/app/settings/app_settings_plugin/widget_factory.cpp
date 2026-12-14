@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <libime/libime_api.h>
 #include <common/encoded_string.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <std/string.h>
 #include <std/stdlib.h>
 #include <timer/timer.h>

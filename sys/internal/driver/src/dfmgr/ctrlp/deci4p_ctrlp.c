@@ -12,17 +12,17 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <touch.h>
-#include <ctrl/ctrl.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/cpu.h>
+#include <driver/ctrl.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/cpu.h>
 #include <kernel/error.h>
-#include <ctrl/ctrl_sample.h>
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/ctrl_sample.h>
+#include <driver/dfmgr/deci4p.h>
 #include "deci4p_ctrlp.h"
 
 #if FW_IS_400

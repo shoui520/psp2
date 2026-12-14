@@ -3,9 +3,9 @@
  * registries. All names unknown.
  */
 
-#include <iofilemgr/iofilemgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/utils.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/utils.h>
 #include "reg_internal.h"
 
 SceUInt8 g_regBlockCheck[4];	/* name unknown */

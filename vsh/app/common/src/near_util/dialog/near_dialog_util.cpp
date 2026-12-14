@@ -4,7 +4,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <libkernel/libkernel.h>
 #include "near_dialog_internal.h"
 

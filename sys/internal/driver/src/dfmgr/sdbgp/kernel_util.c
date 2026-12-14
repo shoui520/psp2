@@ -7,19 +7,19 @@
 #include <stdint.h>
 #include <string.h>
 #include <scetypes.h>
-#include <sysmem/address_space.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/heap_info.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/uid_class.h>
-#include <iofilemgr/iofilemgr.h>
-#include <modulemgr/modulemgr.h>
-#include <processmgr/process_info.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <address_space.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/heap_info.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/process_info.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
 
 #include "sdbgp_internal.h"
 

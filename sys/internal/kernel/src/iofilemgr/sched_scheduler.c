@@ -1,7 +1,7 @@
 /* SceIofilemgr's scheduler worker (Sony's sched_scheduler.c). */
 #include "iofilemgr_internal.h"
-#include <threadmgr/threadmgr.h>
-#include <pfsmgr/pfsfacade.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/pfsfacade.h>
 #include <kernel/error.h>
 
 static inline __attribute__((always_inline)) SceUID getDataIoFd(IoRequest *req)

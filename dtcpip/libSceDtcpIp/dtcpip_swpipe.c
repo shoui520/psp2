@@ -10,9 +10,9 @@
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
 #include <kernel/sysmem/memblock.h>
-#include <sysmem/memblock.h>
+#include <kernel/sysmem/memblock_driver.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <string.h>
 #include <libkernel/libkernel.h>
 #include <libkernel/libkernel.h>

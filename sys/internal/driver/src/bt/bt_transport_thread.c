@@ -1,6 +1,6 @@
 /* Bluetooth transport thread; original source filename unavailable. */
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "bt_transport.h"
 
 int BtTransportThread(SceSize argumentSize, void *argument)

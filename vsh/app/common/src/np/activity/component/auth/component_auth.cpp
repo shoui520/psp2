@@ -3,7 +3,7 @@
 #include <libkernel/libkernel.h>
 #include <np/np_error.h>
 #include "../../../np_manager/np_manager.h"
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "../../common/activity_debug.h"
 #include "../../common/activity_memory.h"
 #include "../../common/activity_simple_lock.h"

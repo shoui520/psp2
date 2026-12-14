@@ -7,7 +7,7 @@
 #include <kernel/threadmgr.h>
 #include <libkernel/libkernel.h>
 extern "C" {
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 }
 #include <np/np_trophy.h>
 #include <np/np_error.h>

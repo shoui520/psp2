@@ -17,8 +17,8 @@
 extern "C" {
 #include <kernel/openpsid.h>
 #include <libkernel/libkernel.h>
-#include <appmgr/appmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/appmgr.h>
+#include <vshbridge.h>
 }
 
 #include "backup_restore_internal.h"

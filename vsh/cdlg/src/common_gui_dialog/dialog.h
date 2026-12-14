@@ -21,12 +21,12 @@
 #include <graphics/drawobj/text_obj.h>
 #include <timer/timer.h>
 #include <common/transition.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/touchscreen.h>
 #include <framework.h>
 #include <common/encoded_string.h>
 /* the text formatter Sony linked from the message dialog's common functions */
 #include "msg_dialog_util.h"
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 /* the dialog's scroll view, when its layout has no part for it */
 #define DIALOG_VIEW			0xE9C61C2C

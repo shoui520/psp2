@@ -4,9 +4,9 @@
  * each, signalled once per holder let in.
  */
 #include <dtrace/sce/solaris_rwlock.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
 
 #define RW_NAME_LEN	32
 

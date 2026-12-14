@@ -18,18 +18,18 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	video_promote.cpp
 	music_promote.cpp
 	ipmi_handler.cpp
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_start.S
 	${PSP2_SRC}/vsh/app/common/src/mpo/mpo.c
 	${PSP2_SRC}/sys/internal/usermode/src/fsutil/fs_util.c
 	${PSP2_SRC}/vsh/app/common/src/dbsetup/dbsetup.cpp
 	${PSP2_SRC}/vsh/app/common/src/dbsetup/dbsetup_recovery.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF8.c
 	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.S
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}"
@@ -43,7 +43,7 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/sys/internal/include"
 	"${PSP2_SRC}/sys/internal/usermode/src"
 	"${PSP2_SRC}/contrib/sqlite-3.7.6.3"
-	"${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub"
+	"${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub"
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE
 	PSP2_STRIP_UNUSED
@@ -80,9 +80,9 @@ set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROP
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x80000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
 # the sysmodule wrappers come from libSceSysmodule_stub, built without stack guards
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS "SCE_CRT0_SDK_VERSION=0x03650011;exit=sce_paf_private_exit"
 )

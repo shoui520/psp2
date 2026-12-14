@@ -3,14 +3,14 @@
  * connected keyboards, read by SceHid's hint callbacks and handed to the
  * input device each frame as one list of keys held down.
  */
-#include <inputdevice/hidkeyboard/hidkeyboard.h>
+#include <inputdevice/hidkeyboard.h>
 #include <std/list>
 #include <std/string.h>
 #include <timer/timer.h>
 #include <kernel/processmgr.h>
 #include <kernel/threadmgr.h>
 extern "C" {
-#include <hid/hid.h>
+#include <driver/hid.h>
 }
 #include "../../../paf_types.h"
 

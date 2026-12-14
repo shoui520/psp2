@@ -4,7 +4,7 @@
  */
 #include "safemode_app.h"
 #include <libkernel/libkernel.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include <rtc/rtc.h>
 #include <console_info/console_info_file.h>
 #include <std/stdio.h>

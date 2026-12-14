@@ -1,7 +1,7 @@
 /* Standalone UTF16 utilities; Sony's source filename is not in debug records. */
 #include <stddef.h>
 #include <scetypes.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 int utf16Length(const SceUInt16 *string)
 {

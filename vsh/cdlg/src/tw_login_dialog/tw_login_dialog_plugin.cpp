@@ -9,7 +9,7 @@
 #include <libkernel/libkernel.h>
 #include <std/string.h>
 #include <std/string>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <plugin.h>
 #include <module/module.h>
 #include <common/main_thread_call_list.h>

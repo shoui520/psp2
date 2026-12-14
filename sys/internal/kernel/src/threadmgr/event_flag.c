@@ -5,15 +5,15 @@
  */
 
 #include "timer.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "scheduler.h"
 #include "event_flag.h"
 #include "syscall_context.h"
-#include <sysmem/sysclib.h>
-#include <sysmem/uid_class.h>
-#include <intrmgr/intrmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/intrmgr.h>
 
 #define EVF_ITEM_SIZE			0x80	/* the class's object allocation size */
 #define EVF_KERNEL_ATTR_MASK		0x0000b080	/* what kernel callers may pass */

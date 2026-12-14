@@ -23,7 +23,7 @@
 #include <common/string_util.h>
 #include <job/job.h>
 #include <thread/thread.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <widget/core/widget.h>
 #include <widget/core/handler.h>
 #include <widget/core/environment.h>
@@ -33,7 +33,7 @@
 #include <widget/w_scene.h>
 #include <widget/w_text.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "../../../shell.h"
 #include "../../../boot.h"
 #include "indicator.h"

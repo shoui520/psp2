@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include "hdmi_internal.h"
-#include <sysmem/sblaimgr.h>
+#include <sbl/sblaimgr.h>
 
 #define INFOFRAME_TYPE_AVI	0x82
 #define INFOFRAME_TYPE_SPD	0x83

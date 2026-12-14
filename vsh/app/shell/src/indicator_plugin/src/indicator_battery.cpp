@@ -6,7 +6,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <power/power.h>
+#include <driver/power.h>
 #include <plugin.h>
 #include <std/stdlib.h>
 #include <timer/timer.h>

@@ -6,7 +6,7 @@
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
 #include <appmgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <rtc.h>
 #include <std/string.h>
 #include <std/stdio.h>
@@ -15,7 +15,7 @@
 #include "tw_lx.h"
 #include <common/main_thread_call_list.h>
 #include <common/string_util.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <vsh/paf/include/rtc/rtc.h>
 #include <thread/thread.h>
 

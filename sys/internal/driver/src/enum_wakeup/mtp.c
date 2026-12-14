@@ -1,6 +1,6 @@
 /* SceEnumWakeUp: The MTP responder thread, start and initialisation. */
 #include "ew_internal.h"
-#include <usbmtp/usbmtp.h>
+#include <driver/usbmtp.h>
 
 /* answer the host's requests until stopped */
 int mtpThread(SceSize args, void *argp)

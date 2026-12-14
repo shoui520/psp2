@@ -10,7 +10,7 @@
 #include <std/stdlib.h>
 #include <common/shared_ptr.h>
 #include <file/file.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "../../../../app/common/src/photo_makernote/photo_makernote.h"
 #include "../../../../app/common/src/mpo/mpo.h"
 #include "exif_reader.h"

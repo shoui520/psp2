@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <std/new>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <thread/thread.h>
 
 extern "C" {

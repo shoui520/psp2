@@ -5,9 +5,9 @@
 #include <dtrace/logging.h>
 #include <dtrace/sce/solaris_condvar.h>
 #include <dtrace/sce/solaris_hrtime.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
 
 #define CV_NAME_PREFIX	"SceDeci4pDtracep"
 

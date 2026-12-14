@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <sceerror.h>
 #include <kernel/iofilemgr.h>
-#include <npdrm/npdrm.h>
+#include <sbl/npdrm.h>
 #include <std/new>
 #include <std/string.h>
 #include <std/string>

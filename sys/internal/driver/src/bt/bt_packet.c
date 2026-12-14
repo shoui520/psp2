@@ -1,6 +1,6 @@
 /* Bluetooth packet adapters; original source filename unavailable. */
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 uintptr_t BtNotifyPacketCompletion(BtConnection *connection, uint32_t profile,
 				   unsigned int argument)

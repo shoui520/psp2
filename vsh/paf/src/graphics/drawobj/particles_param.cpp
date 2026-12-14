@@ -3,7 +3,7 @@
  */
 #include <stdint.h>
 #include <graphics/color.h>
-#include <graphics/effects/particles_param.h>
+#include <graphics/drawobj/particles_param.h>
 
 namespace paf {
 namespace graph {

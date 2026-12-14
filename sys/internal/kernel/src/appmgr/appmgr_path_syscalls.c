@@ -1,7 +1,7 @@
 /* Dispatch for application and user-directory path queries. */
 
 #include <scetypes.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "mount.h"
 #include "app_state_internal.h"
 #include "addcont_internal.h"

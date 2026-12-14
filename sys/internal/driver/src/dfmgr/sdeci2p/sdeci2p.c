@@ -13,21 +13,21 @@
  * Both interrupts also have break hooks for when the system is stopped.
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/barrier.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/qafmgr.h>
-#include <deci4p_sdfmgr/sdfmgr.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadmgr.h>
-#include <compat/compat_regs.h>
-#include <deci4p_sdeci2p/sdeci2p.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <driver/dfmgr/sdfmgr.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/compat_regs.h>
+#include <driver/dfmgr/sdeci2p.h>
 
 #define SDECI2P_PROTOCOL	0x1000e000
 #define SDECI2P_INTR_FWD	0x41		/* compat side took a forwarded packet */

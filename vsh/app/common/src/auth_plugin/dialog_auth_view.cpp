@@ -7,7 +7,7 @@
 #include <common/encoded_string.h>
 #include <thread/thread.h>
 #include <widget/w_scene.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "auth_plugin.h"
 
 using namespace paf;

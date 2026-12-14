@@ -17,9 +17,9 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	dtcpip_swsys.c
 	dtcpip_swstrm.c
 	dtcpip_runtime.c
-	../../sys/sdk/target/src/libsnc/i32ops.c
-	../../sys/sdk/target/src/libsnc/aeabi_div0.c
-	../../sys/sdk/target/src/libsnc/weak_calls.c
+	../../toolchains/libsnc/i32ops.c
+	../../toolchains/libsnc/aeabi_div0.c
+	../../toolchains/libsnc/weak_calls.c
 )
 # libsnc's i32ops.c without the signed division the library does not call
 target_compile_definitions(${PSP2_TARGET} PRIVATE LIBSNC_OMIT_SIGNED_DIVISION)

@@ -4,7 +4,7 @@
  */
 #include "pocs_internal.h"
 
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include <libsha256.h>
 #include <stdlib.h>
 #include <string.h>

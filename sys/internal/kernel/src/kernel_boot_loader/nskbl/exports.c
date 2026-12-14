@@ -5,14 +5,14 @@
  */
 
 #include <scetypes.h>
-#include <kernel_boot_loader/kbl.h>
-#include <modulemgr/module_library.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/sysroot.h>
+#include <kernel/kbl.h>
+#include <kernel/module_library.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/sysroot.h>
 #include "../../sysmem/sysmem_internal.h"
 
 /* kbl_main.c and archive_ns.c */

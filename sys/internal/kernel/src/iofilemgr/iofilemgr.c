@@ -4,7 +4,7 @@
  *
  * Functions follow the original's address order.
  */
-#include <intrmgr/syscall_copy.h>
+#include <kernel/syscall_copy.h>
 #include "iofilemgr_internal.h"
 
 int g_iofilemgrTlsKey = -1;

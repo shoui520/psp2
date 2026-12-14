@@ -1,13 +1,13 @@
 /* Bluetooth platform adapters; the original source filename is unavailable. */
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysevent.h>
-#include <sysmem/sysroot_bt.h>
-#include <sysmem/procevent.h>
-#include <sysmem/pmmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/sysmem/sysroot_bt.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/pmmgr.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include "bt_internal.h"
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 
 extern SceUID gBtSysEventHandlerId;
 extern const SceKernelProcEventHandler gBtProcEventHandler;

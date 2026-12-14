@@ -1,13 +1,13 @@
 /* SceGpio port and interrupt controls. Private context names are inferred. */
 #include "lowio_internal.h"
-#include <lowio/gpio_regs.h>
+#include <driver/gpio_regs.h>
 #include <stddef.h>
 #include <string.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysevent.h>
-#include <lowio/pervasive.h>
-#include <lowio/gpio.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysevent.h>
+#include <driver/pervasive.h>
+#include <driver/gpio.h>
 
 #define GPIO_ERROR_BANK ((int)0x803f0100)
 #define GPIO_ERROR_PORT ((int)0x803f0101)

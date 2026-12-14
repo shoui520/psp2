@@ -1,8 +1,8 @@
 /* SceUsbAudio: the module entry, the composite driver callbacks and the SceUsbAudioIn syscalls. */
 #include "usbaudio.h"
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include <kernel/error.h>
-#include <intrmgr/syscall.h>
+#include <kernel/syscall.h>
 
 static int probeAudio(int id, SceUsbdInterfaceDescriptor **descriptor);
 static int attachAudio(int id);

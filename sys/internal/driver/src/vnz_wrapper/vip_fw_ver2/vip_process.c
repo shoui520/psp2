@@ -2,21 +2,21 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stddef.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include <scetypes.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <lowio/pervasive_regs.h>
-#include <lowio/mailbox_regs.h>
-#include <intrmgr/intrmgr.h>
-#include <processmgr/processmgr.h>
-#include <intrmgr/syscall.h>
-#include <dmacmgr/dmacmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/pervasive_regs.h>
+#include <driver/mailbox_regs.h>
+#include <kernel/intrmgr.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/syscall.h>
+#include <kernel/dmacmgr.h>
 #include "../venezia_internal.h"
-#include <vnz_wrapper/venezia_debug.h>
+#include <driver/venezia_debug.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
 
 int lockVeneziaVipProcess(struct ThreadmgrFastMutex *mutex);
 int unlockVeneziaVipProcess(struct ThreadmgrFastMutex *mutex);

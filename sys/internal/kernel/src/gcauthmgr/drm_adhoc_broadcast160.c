@@ -1,5 +1,5 @@
 /* 160-bit broadcast packet encryption under the group's random and counter. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "gcauth_errors.h"
 #include "adhoc.h"
 

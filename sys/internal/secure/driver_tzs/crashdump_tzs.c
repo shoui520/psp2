@@ -12,10 +12,10 @@
  */
 #include "driver_tzs.h"
 
-#include <dmacmgr/dmac_regs.h>
-#include <dmacmgr/dmacmgr.h>
-#include <sysmem/cp15.h>
-#include <sysmem/memblock.h>
+#include <kernel/dmac_regs.h>
+#include <kernel/dmacmgr.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/memblock_driver.h>
 
 #define CRASHDUMP_HEADER_SIZE		0x20000
 #define CRASHDUMP_ZERO_PADDR		0x40000000	/* the first page of DRAM */

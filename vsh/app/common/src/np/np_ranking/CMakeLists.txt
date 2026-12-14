@@ -6,6 +6,6 @@ psp2_module(vs0_sys_external_np_ranking KIND user COMPILER snc SOURCES
 	np_ranking_memory.cpp
 	np_ranking_list.cpp
 	np_ranking_ipc_stub.cpp
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../../toolchains/libsnc/unwind_pr1.c
 )

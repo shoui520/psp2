@@ -6,11 +6,11 @@
 #include <stdint.h>
 #include <gxm.h>
 #include <vectormath.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/color.h>
 #include <graphics/drawobj/draw_env.h>
 #include <graphics/drawobj/effect_path.h>
-#include <graphics/effects/page_turn_renderer.h>
+#include <graphics/drawobj/page_turn_renderer.h>
 #include <graphics/surface/surface_display.h>
 #include <widget/core/environment.h>
 #include <src/common/frame_count.h>

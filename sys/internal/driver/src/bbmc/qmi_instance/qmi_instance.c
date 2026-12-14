@@ -1,9 +1,9 @@
 /* QMI client-instance synchronization and selection. */
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debug.h>
 #include "../qmi_backend.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 /* name unknown: allocate the protocol-driver synchronization resources. */
 int qmiCreateBackend(void)

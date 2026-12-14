@@ -3,7 +3,7 @@
  * daemon's databases: which one a status's rowid or a query's type is in, and opening and
  * closing them.
  */
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "activity_db_internal.h"
 
 /* a system title that posts statuses under an NP title ID, in the region it ships in */

@@ -25,8 +25,8 @@ psp2_module(vs0_sys_external_party_member_list KIND user COMPILER snc SOURCES
 	pml_locale_format.cpp
 	../np/np_community/np_community.c
 	../np/np_community/np_community_profile.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(vs0_sys_external_party_member_list PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"

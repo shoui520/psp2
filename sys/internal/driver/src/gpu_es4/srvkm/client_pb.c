@@ -1,12 +1,12 @@
 /* Unreleased licensed IMG client component; see client_pb.h. */
 #include "client_pb.h"
-#include <gpu/device_sce.h>
-#include <gpu/perproc_sce.h>
+#include <graphics/gxm/device_sce.h>
+#include <graphics/gxm/perproc_sce.h>
 #include "render_sce.h"
 #include <stddef.h>
 #include <string.h>
-#include <gpu/memory_sce.h>
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/memory_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 #include "pb_sce.h"
 
 int FreeProcessGpuMemory(void *address);

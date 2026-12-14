@@ -9,8 +9,8 @@
 #include <libkernel/libkernel.h>
 #include <rtc.h>
 #include <apputil.h>
-#include <appmgr/appmgr.h>
-#include <appmgr/appmgr_savedata.h>
+#include <kernel/appmgr.h>
+#include <kernel/appmgr_savedata.h>
 #include "apputil_private.h"
 
 /* an add-on content mount point, "addcont0:" to "addcont2:", or NULL for addcont0:; added: one of

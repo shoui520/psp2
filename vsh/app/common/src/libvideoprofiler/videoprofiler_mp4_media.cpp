@@ -4,8 +4,8 @@
  */
 #include <scetypes.h>
 #include <std/string.h>
-#include <memory/heap_allocator.h>
-#include <fflmp4.h>
+#include <allocator/heap_allocator.h>
+#include <vsh/app/common/src/libFflMp4/fflmp4.h>
 
 #include "ffl_vu_mp4.h"
 #include "videoprofiler.h"

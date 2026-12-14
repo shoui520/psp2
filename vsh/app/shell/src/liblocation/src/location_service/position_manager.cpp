@@ -10,9 +10,9 @@
 #include <power.h>
 #include <kernel/iofilemgr.h>
 #include <kernel/modulemgr.h>
-#include <appmgr/appmgr.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/appmgr.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
 #include <std/string.h>
 #include <std/new>
 #include <system/system.h>

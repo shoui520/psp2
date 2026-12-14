@@ -9,8 +9,8 @@
 
 #include <fw.h>
 #include <stddef.h>
-#include <kernel_boot_loader/kbl.h>
-#include <sysmem/sysclib.h>
+#include <kernel/kbl.h>
+#include <kernel/sysmem/sysclib.h>
 
 #define BOOTPARAM_FUNC0		0x2fc
 #define BOOTPARAM_FUNC1		0x300

@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include "gcauth_errors.h"
 #include <string.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "drm_bb.h"
 #include "drm_crypto.h"
 

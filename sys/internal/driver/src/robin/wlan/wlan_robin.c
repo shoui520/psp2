@@ -2,18 +2,18 @@
 #define __FILE_NAME__ "../robin/wlan/wlan_robin.c"
 #include "../../wlanbt/wlanbt_internal.h"
 #include "../../wlanbt/wlan_util.h"
-#include <sysmem/debug.h>
-#include <sysmem/sysevent.h>
-#include <threadmgr/threadmgr.h>
-#include <wlanbt/wlanbt.h>
-#include <regmgr/regmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/suspend.h>
-#include <syscon/syscon.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/wlanbt.h>
+#include <kernel/regmgr.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/suspend.h>
+#include <driver/ernie/syscon.h>
 #include <string.h>
-#include <usbserv/usbserv.h>
+#include <driver/usbserv.h>
 #include <kernel/error.h>
-#include <net_ps/netdrv.h>
+#include <kernel/netdrv.h>
 
 #if FW_DEBUG
 static int gSuspendConfigurationQueued;

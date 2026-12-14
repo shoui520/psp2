@@ -3,7 +3,7 @@
  * unknown.
  */
 
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include <stddef.h>
 #include "reg_internal.h"
 

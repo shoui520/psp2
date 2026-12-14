@@ -1,18 +1,18 @@
-#include <sysmem/sysmem.h>
-#include <sm_comm/sm_comm.h>
-#include <modulemgr/certified_file.h>
-#include <sysmem/cpu.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <sbl/sm_comm.h>
+#include <kernel/certified_file.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/iofilemgr_driver.h>
 #include <string.h>
 #include "update_internal.h"
 #include "update_packet.h"
 #include "spkg_peripherals.h"
 #include "sbls.h"
-#include <sysmem/sblaimgr.h>
-#include <sysmem/utils.h>
-#include <sysmem/qafmgr.h>
-#include <post_ss_mgr/sblpostssmgr.h>
-#include <ss_mgr/ss_mgr.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/utils.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <sbl/sblpostssmgr.h>
+#include <sbl/ss_mgr.h>
 #include "spkg.h"
 
 extern int spkgMbrLoaded;

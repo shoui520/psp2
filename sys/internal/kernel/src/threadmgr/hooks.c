@@ -4,8 +4,8 @@
  */
 
 #include "private.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "threadmgr.c"

@@ -5,9 +5,9 @@
 
 #include <libhmac.h>
 #include <string.h>
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 #if FW_IS_400
-#include <sysmem/fortify.h>
+#include <kernel/sysmem/fortify.h>
 #endif
 
 int sceNetPsHmacSha1Init(SceHmacSha1Context *pContext,

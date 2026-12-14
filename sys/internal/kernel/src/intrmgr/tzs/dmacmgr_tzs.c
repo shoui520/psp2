@@ -7,8 +7,8 @@
  */
 
 #include "intrmgr.h"
-#include <dmacmgr/dmac_regs.h>
-#include <lowio/pervasive.h>
+#include <kernel/dmac_regs.h>
+#include <driver/pervasive.h>
 
 #define DMAC_COUNT	7
 

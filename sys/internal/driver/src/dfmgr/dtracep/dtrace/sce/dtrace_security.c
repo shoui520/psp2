@@ -6,12 +6,12 @@
 #include <sys/dtrace_impl.h>
 #include <dtrace/sce/dtrace_security.h>
 #include <dtrace/sce/dtrace_process.h>
-#include <acmgr/acmgr.h>
-#include <modulemgr/modulemgr_control.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/modulemgr_control.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 
 /* s_security: not asked yet, then what the QA flags said */
 #define DTRACE_SECURITY_UNKNOWN		0

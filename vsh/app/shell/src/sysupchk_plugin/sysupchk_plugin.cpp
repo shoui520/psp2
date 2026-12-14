@@ -14,7 +14,7 @@
 #include <job/job.h>
 #include <thread/thread.h>
 #include <versatileparam/idparam.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <updater_core/updater_core.h>
 #include <system_update/system_update_file.h>
 #include <system_update/system_update_version.h>

@@ -6,8 +6,8 @@
 #include <vectormath.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/color.h>
-#include <graphics/effects/earth_renderer.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <graphics/drawobj/earth_renderer.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/gutil.h>
 #include <math/math.h>
 #include <src/common/frame_count.h>

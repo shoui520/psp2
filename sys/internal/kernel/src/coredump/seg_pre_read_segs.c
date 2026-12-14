@@ -5,9 +5,9 @@
  */
 
 #include <fw.h>
-#include <modulemgr/elf.h>
+#include <kernel/elf.h>
 #include <string.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "writer_internal.h"
 #include "seg_internal.h"
 #include <sceerror.h>

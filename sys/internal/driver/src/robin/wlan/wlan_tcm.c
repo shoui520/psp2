@@ -1,11 +1,11 @@
 /* TCM method family; filename corroborated by prototype names-only records. */
 #include "../../wlanbt/wlanbt_internal.h"
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <wlanbt/wlanbt.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/wlanbt.h>
 #if FW_DEBUG
-#include <sysmem/fortify.h>
-#include <net_ps/netdrv.h>
+#include <kernel/sysmem/fortify.h>
+#include <kernel/netdrv.h>
 #endif
 
 /* 802.11b rates in 500 kb/s units; 1 and 2 Mb/s are basic rates. */

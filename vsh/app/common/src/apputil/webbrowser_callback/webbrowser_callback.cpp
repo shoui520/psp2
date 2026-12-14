@@ -11,7 +11,7 @@
 #include <libkernel/libkernel.h>
 #include <appmgr.h>
 #include <apputil.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "../apputil_private.h"
 
 /* the longest URI the browser and callback strings may make together */

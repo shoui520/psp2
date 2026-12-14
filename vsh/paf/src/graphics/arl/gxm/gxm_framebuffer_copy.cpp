@@ -6,14 +6,14 @@
 #include <stdint.h>
 #include <gxm.h>
 #include <src/common/frame_count.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_framebuffer_copy.h>
-#include <graphics/arl/gxm/gxm_shader.h>
-#include <graphics/arl/gxm/gxm_texture.h>
-#include <graphics/arl/gxm/gxm_vertex_array.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_framebuffer_copy.h>
+#include <../src/graphics/arl/gxm/gxm_shader.h>
+#include <../src/graphics/arl/gxm/gxm_texture.h>
+#include <../src/graphics/arl/gxm/gxm_vertex_array.h>
 #include <graphics/color.h>
 #include <graphics/surface/surface.h>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/v2.h>
 #include <std/memory>
 #include "gxm_framebuffer_object.h"
 

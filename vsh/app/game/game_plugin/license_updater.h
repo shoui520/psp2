@@ -10,7 +10,7 @@
 
 #include <scetypes.h>
 #include <np/np_commerce2.h>
-#include <appmgr/appmgr_license.h>
+#include <kernel/appmgr_license.h>
 #include <std/string>
 #include <std/vector>
 #include <thread/thread.h>

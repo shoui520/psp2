@@ -1,5 +1,5 @@
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
 #include "update_internal.h"
 
 extern int spkgMbrLoaded;

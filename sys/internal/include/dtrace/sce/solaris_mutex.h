@@ -6,7 +6,7 @@
 #pragma once
 
 #include <dtrace/sce/solaris_types.h>
-#include <sysmem/spinlock.h>
+#include <kernel/sysmem/spinlock.h>
 
 typedef enum {
 	MUTEX_ADAPTIVE = 0,	/* a kernel mutex */

@@ -13,7 +13,7 @@
 #include <common/encoded_string.h>
 #include <graphics/surface/surface.h>
 #include <inputdevice/inputdevice.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <math/rect.h>
 #include <plugin.h>
 #include <system/system.h>
@@ -29,7 +29,7 @@
 #include <widget/w_scene.h>
 #include <widget/w_text.h>
 #include <widget/w_text_box.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "impose_net_plugin.h"
 
 using namespace paf;

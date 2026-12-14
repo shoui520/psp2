@@ -1,13 +1,13 @@
 /* Registry-backed system parameters exposed by the application manager. */
 
-#include <regmgr/regmgr.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/regmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
 #include <stddef.h>
 #include <string.h>
-#include <acmgr/acmgr.h>
-#include <appmgr/appmgr_rdrfp.h>
-#include <appmgr/appmgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/appmgr_rdrfp.h>
+#include <kernel/appmgr.h>
 
 extern SceUID g_appmgrAppMutex;
 

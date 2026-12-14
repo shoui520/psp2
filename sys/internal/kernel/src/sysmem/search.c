@@ -1,6 +1,6 @@
 #include <stddef.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 char *strstr(const char *string, const char *substring)
 {

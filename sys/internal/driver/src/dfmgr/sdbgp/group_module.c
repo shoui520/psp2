@@ -7,10 +7,10 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <kernel/error.h>
-#include <modulemgr/modulemgr.h>
-#include <modulemgr/modulemgr_debugger.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/sysmem.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/modulemgr_debugger.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
 #include "sdbgp_internal.h"
 
 #define SDBGP_ERROR_OUT_OF_MEMORY	(SCE_KERNEL_ERROR_NO_MEMORY)

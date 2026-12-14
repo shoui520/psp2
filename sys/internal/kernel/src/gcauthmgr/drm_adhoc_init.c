@@ -1,6 +1,6 @@
 /* Adhoc BB semaphore lifecycle. */
 #include <stddef.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include <stdint.h>
 
 uint64_t gcAuthAdhocCounter;

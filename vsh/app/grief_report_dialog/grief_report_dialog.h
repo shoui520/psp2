@@ -16,7 +16,7 @@
 #include <common/job_slots.h>
 #include <graphics/surface/surface.h>
 #include <widget/core/widget.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 extern "C" {
 #include "../common/src/np/np_grief_report/np_grief_report_internal.h"

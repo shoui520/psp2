@@ -14,7 +14,7 @@
 #include <common/shared_ptr.h>
 #include <graphics/drawobj/draw_obj.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <timer/timer.h>
 #include <plugin.h>
 #include <widget/core/animlistener.h>

@@ -1,22 +1,22 @@
 /* SCE bridge extensions; upstream IMG sources remain in contrib. */
-#include <gpu/sce_ddk_port.h>
-#include <gpu/perproc_sce.h>
-#include <gpu/device_sce.h>
+#include <graphics/gxm/sce_ddk_port.h>
+#include <graphics/gxm/perproc_sce.h>
+#include <graphics/gxm/device_sce.h>
 #include "../../transfer_sce.h"
 #include "../../render_sce.h"
-#include <gpu/memory_sce.h>
+#include <graphics/gxm/memory_sce.h>
 #include "../../kick_sce.h"
-#include <gpu/misc_sce.h>
-#include <sysmem/debug.h>
-#include <gpu/gpu_es4_trace.h>
+#include <graphics/gxm/misc_sce.h>
+#include <kernel/sysmem/debug.h>
+#include <graphics/gxm/gpu_es4_trace.h>
 #include <string.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <acmgr/acmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/acmgr.h>
 #include "../../bridge_sce.h"
 #include "../../handle-types.h"
 #include "../../sgxtransfer_sce.h"
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 
 typedef struct SGX_BRIDGE_OUT_TRACE_COUNTERS {
 	PVRSRV_ERROR eError;

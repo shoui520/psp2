@@ -13,7 +13,7 @@
 #include <widget/core/handler.h>
 #include <widget/w_text_box.h>
 #include <graphics/text/text_layout.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "np_trophy_setup_dialog_plugin.h"
 #include "dialogs.h"
 

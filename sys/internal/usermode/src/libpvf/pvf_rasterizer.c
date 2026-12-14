@@ -9,9 +9,9 @@
 #include <stdarg.h>
 #include <kernel/iofilemgr.h>
 #include <libkernel/libkernel.h>
-#include <iofilemgr/iofilemgr_common.h>
+#include <kernel/iofilemgr_common.h>
 #include <font/libpvf.h>
-#include <libSceFt2/libSceFt2.h>
+#include <font/libSceFt2.h>
 #include FT_GLYPH_H
 #include FT_OUTLINE_H
 #ifndef SCE_PVF_2014

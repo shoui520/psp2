@@ -4,10 +4,10 @@
  */
 
 #include <scetypes.h>
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 #include <kernel/error.h>
 #include "sha2.h"
-#include <sysmem/aes.h>
+#include <kernel/sysmem/aes.h>
 #include <string.h>
 #include <fw.h>
 #include "sha1_internal.h"

@@ -12,7 +12,7 @@
 #include <kernel/iofilemgr.h>
 #include <kernel/iofilemgr_dirent.h>
 #include <std/string>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "game_plugin.h"
 #include "game_appinfo.h"

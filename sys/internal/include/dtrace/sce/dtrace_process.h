@@ -4,7 +4,7 @@
 #pragma once
 
 #include <dtrace/sce/solaris_types.h>
-#include <processmgr/processmgr.h>
+#include <kernel/processmgr_driver.h>
 
 #define DTRACE_KERNEL_PROCESS	0x10005		/* the kernel's process ID */
 

@@ -10,7 +10,7 @@
 #include <common/job_slots.h>
 #include <common/shared_ptr.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "cal_ical_const.h"
 #include "cal_core_const.h"
 #include "calendar_review_dialog_plugin.h"

@@ -5,7 +5,7 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <plugin.h>
 
 #include "mail_resident.h"

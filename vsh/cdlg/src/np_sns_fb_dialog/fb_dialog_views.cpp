@@ -8,7 +8,7 @@
 #include <std/string>
 #include <std/string.h>
 #include <std/vector>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <common/encoded_string.h>
 #include <common/string_util.h>
 #include <graphics/drawobj/plane_obj.h>
@@ -19,7 +19,7 @@
 #include <widget/w_button_base.h>
 #include <widget/w_text.h>
 #include <widget/w_text_box.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../msg_dialog/msg_dialog_util.h"
 #include "fb_dialog_plugin.h"
 #include "fb_dialog_job.h"

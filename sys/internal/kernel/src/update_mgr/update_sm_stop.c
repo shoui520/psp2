@@ -1,5 +1,5 @@
-#include <sm_comm/sm_comm.h>
-#include <update_mgr/update_mgr.h>
+#include <sbl/sm_comm.h>
+#include <kernel/update_mgr.h>
 
 int UpdateUtilStopSmWithResult(int *smId, SceSblSmCommPair *result)
 {

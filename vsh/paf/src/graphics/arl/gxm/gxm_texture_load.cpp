@@ -7,10 +7,10 @@
 #include <gxm.h>
 #include <file/localfile.h>
 #include <file/openurl.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/arl_util.h>
-#include <graphics/arl/gxm/gxm_framebuffer_copy.h>
-#include <graphics/arl/gxm/gxm_texture.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_util.h>
+#include <../src/graphics/arl/gxm/gxm_framebuffer_copy.h>
+#include <../src/graphics/arl/gxm/gxm_texture.h>
 #include <graphics/color.h>
 #include <graphics/gutil.h>
 #include <image/image.h>

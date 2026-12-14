@@ -4,8 +4,8 @@
  * controllers' descriptor memory are physically contiguous memory blocks.
  */
 
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
 #include "usbd_internal.h"
 
 static SceUID s_heapId;

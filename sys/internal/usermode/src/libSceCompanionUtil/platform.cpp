@@ -3,10 +3,10 @@
  * is a PS TV, the application's title and the protocol's version.
  */
 #include <libkernel/libkernel.h>
-#include <modulemgr/module_info.h>
+#include <kernel/module_info.h>
 #include <kernel/threadmgr.h>
 #include <appmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include "companion_util_internal.h"
 
 namespace SceCompanionUtil {

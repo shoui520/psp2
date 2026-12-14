@@ -1,4 +1,4 @@
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "update_internal.h"
 
 void *UpdateUtilHeapAllocate(SceUID heapId, SceSize count, SceSize size)

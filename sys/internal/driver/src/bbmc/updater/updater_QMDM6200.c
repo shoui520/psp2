@@ -3,14 +3,14 @@
  * it, and update files read from RAM or through iofilemgr.
  */
 #include <string.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
 #include <kernel/iofilemgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "updater.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 /* name unknown: the hardware an image entry is for, by its HWID string */
 typedef struct UdHardware {

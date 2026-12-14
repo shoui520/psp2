@@ -1,8 +1,8 @@
 #pragma once
 
 #include <audiodec.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <vnz_wrapper/vnz_wrapper.h>
+#include <kernel/fast_mutex_object.h>
+#include <driver/vnz_wrapper.h>
 
 #define AUDIODEC_TYPE_SILK 0x1007U
 #define AUDIODEC_TYPE_AAC_MULTICHANNEL 0x1008U

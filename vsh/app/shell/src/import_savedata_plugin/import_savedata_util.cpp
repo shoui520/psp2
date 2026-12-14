@@ -4,7 +4,7 @@
  */
 #include "import_savedata_internal.h"
 
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <kernel/iofilemgr.h>
 #include <buffer/buffer.h>
 #include <dir/dir.h>

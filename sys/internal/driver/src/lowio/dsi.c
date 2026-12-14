@@ -2,12 +2,12 @@
  * head 1 for HDMI. Private helper and context names are ours.
  */
 #include "lowio_internal.h"
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
 #include "dsi_regs.h"
-#include <sysmem/sysevent.h>
-#include <lowio/pervasive.h>
+#include <kernel/sysmem/sysevent.h>
+#include <driver/pervasive.h>
 
 #define DSI_ERROR_HEAD		((int)0x803f0600)
 #define DSI_ERROR_VIC		((int)0x803f0601)

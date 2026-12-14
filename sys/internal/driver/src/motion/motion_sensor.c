@@ -1,10 +1,10 @@
 /* Register transfers for the directly attached motion sensor. */
 #include "motion_command.h"
-#include <syscon/syscon.h>
-#include <threadmgr/threadmgr.h>
-#include <clockgen/clockgen.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/clockgen.h>
 #include <string.h>
-#include <motion/motion_dev.h>
+#include <driver/motion_dev.h>
 
 typedef struct MotionSensorFifoSample {
 	uint8_t accel[3][2];

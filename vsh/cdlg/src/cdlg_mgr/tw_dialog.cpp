@@ -10,8 +10,8 @@
 #include <libkernel/libkernel.h>
 #include <kernel/iofilemgr_stat.h>
 #include <common_dialog.h>
-#include <sysmodule/sysmodule.h>
-#include <modulemgr/module_info.h>
+#include <kernel/sysmodule.h>
+#include <kernel/module_info.h>
 #include "common_dialog_mgr.h"
 #include "common_dialog_mgr_internal.h"
 

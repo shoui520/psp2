@@ -2,8 +2,8 @@
  * The library's interface: the protection information of a Marlin MP4 track, starting and
  * stopping the client, and the calls that pass through to the client's services.
  */
-#include <pfsmgr/pfsmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/pfsmgr.h>
+#include <kernel/appmgr.h>
 #include <kernel/openpsid.h>
 #ifdef MLN_PLAYBACK
 #define SceMarlin_08CAD267 SceMarlinPb_08CAD267

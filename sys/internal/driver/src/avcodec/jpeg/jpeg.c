@@ -3,14 +3,14 @@
 #include <scejpeg.h>
 #include <scejpegenc.h>
 #include "jpeg_internal.h"
-#include <sysmem/sysmem.h>
-#include <sysmem/cpu.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
 #include <string.h>
-#include <intrmgr/syscall.h>
-#include <lowio/iftu.h>
+#include <kernel/syscall.h>
+#include <driver/iftu.h>
 
 static JpegResident jpegResident;
 

@@ -10,8 +10,8 @@
 #include <widget/core/widget.h>
 #include <widget/w_text.h>
 #include <graphics/text/text_layout.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <std/string>
 
 /* an event of the system's IME (ime/ime.h) */

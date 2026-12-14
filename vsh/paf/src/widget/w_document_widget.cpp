@@ -3,17 +3,17 @@
  */
 #include <widget/w_document_widget.h>
 #include <graphics/drawobj/web_obj.h>
-#include <graphics/effects/screen_copy.h>
+#include <graphics/drawobj/screen_copy.h>
 #include <graphics/gutil.h>
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_pool.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <math/rect.h>
 #include <std/math.h>
 #include <std/string.h>
 #include <widget/core/environment.h>
-#include <widget/web_renderer.h>
+#include <webcore/web_renderer.h>
 
 namespace paf {
 namespace ui {

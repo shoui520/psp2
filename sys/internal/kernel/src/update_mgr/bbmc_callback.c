@@ -1,4 +1,4 @@
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "bbmc_update.h"
 
 int BbmcUtilCallback(int notifyId, int notifyCount, int notifyArg, void *userData)

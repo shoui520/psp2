@@ -25,7 +25,7 @@
 #include <libmt19937.h>
 #include <libsha256.h>
 #include <sceerror.h>
-#include <gcauthmgr/rsa_signature.h>
+#include <sbl/rsa_signature.h>
 #include "psmkdc_internal.h"
 
 #define KDC_USER_AGENT		"PSM KDC for VITA"

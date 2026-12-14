@@ -36,7 +36,7 @@ PAF_VECTOR_INLINE_DTOR(unsigned int)
 #include <job/job.h>
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_pool.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <cache/cache_image.h>
 #include <cache/cache_manager.h>
 #include <widget/core/widget.h>
@@ -46,7 +46,7 @@ PAF_VECTOR_INLINE_DTOR(unsigned int)
 #include <widget/w_list_view.h>
 #include <widget/w_file_list.h>
 #include <inputdevice/inputdevice.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <dbutil/connection.h>
 #include <dbutil/statement.h>
 #include <dbutil/rowid_result.h>

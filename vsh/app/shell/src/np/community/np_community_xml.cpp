@@ -12,7 +12,7 @@ extern "C" {
 #include <libsha1.h>
 #include <rtc.h>
 #include <np/np_common.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_community_backend.h"
 
 #define NP_BXCE_PARSER_ERR_MASK		-2138758912	/* 0x80852100 */

@@ -1,8 +1,8 @@
-#include <memory/range_allocator.h>
+#include <allocator/range_allocator.h>
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <kernel/sysmem/memblock.h>
-#include <sysmem/memblock.h>
+#include <kernel/sysmem/memblock_driver.h>
 
 namespace paf {
 namespace memory {

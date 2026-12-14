@@ -5,7 +5,7 @@
  * remote is locked the key held is ignored until it is released. The code is
  * hidkeyboard's, for one key and one port.
  */
-#include <inputdevice/hidrm/hidrm.h>
+#include <inputdevice/hidrm.h>
 #include <std/list>
 #include <timer/timer.h>
 #include <kernel/processmgr.h>

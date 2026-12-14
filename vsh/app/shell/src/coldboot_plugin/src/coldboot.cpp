@@ -16,7 +16,7 @@
 #include <widget/w_scene.h>
 #include <timer/timer.h>
 #include <system/system.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "../../../shell.h"
 #include "../../../plugins.h"
 #include "coldboot.h"

@@ -2,7 +2,7 @@
 
 #include <scetypes.h>
 #include <stddef.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/fast_mutex_object.h>
 
 typedef struct BbcmdControl BbcmdControl;
 typedef struct BbcmdRequest BbcmdRequest;

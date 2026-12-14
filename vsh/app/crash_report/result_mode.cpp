@@ -2,7 +2,7 @@
  * result_mode.cpp: Completion / error result dialog mode for SceCrashReport.
  */
 #include "crash_report.h"
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 using namespace paf;
 

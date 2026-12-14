@@ -1,7 +1,7 @@
 #include <libkernel/libkernel.h>
 #include <appmgr.h>
 #define _Static_assert(expression, message)
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #undef _Static_assert
 #include "server_impl.h"
 #include "assert.h"

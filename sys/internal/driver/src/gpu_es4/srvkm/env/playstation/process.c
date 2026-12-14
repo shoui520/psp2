@@ -1,15 +1,15 @@
 /* Sony env/playstation/process.c: native process and system lifecycle. */
-#include <gpu/sce_ddk_port.h>
-#include <gpu/perproc_sce.h>
-#include <gpu/memory_sce.h>
+#include <graphics/gxm/sce_ddk_port.h>
+#include <graphics/gxm/perproc_sce.h>
+#include <graphics/gxm/memory_sce.h>
 #include <stddef.h>
-#include <gpu/gpu-mmu.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/debug.h>
+#include <graphics/gxm/gpu-mmu.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/debug.h>
 #include "../../system_sce.h"
 #include "../../handle-types.h"
 #include "../../sgxkick_sce.h"
-#include <gpu/power_sce.h>
+#include <graphics/gxm/power_sce.h>
 
 extern int gPVRSRVLock;
 int AddMemoryContextToList(GpuMemoryContext **output, unsigned pid);

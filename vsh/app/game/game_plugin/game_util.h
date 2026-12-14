@@ -7,7 +7,7 @@
 #define _GAME_PLUGIN_GAME_UTIL_H
 
 #include <scetypes.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 /*
  * A dialog handler that calls a function with the dialog's value and button and its two

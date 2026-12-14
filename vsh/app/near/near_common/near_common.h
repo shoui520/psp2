@@ -9,8 +9,8 @@
 #include <std/map>
 #include <thread/thread.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
-#include <ini_file_processor/ini_file_processor.h>
+#include <allocator/heap_allocator.h>
+#include <vsh/app/common/include/ini_file_processor/ini_file_processor.h>
 #include <vsh/app/common/src/dbutil/connection.h>
 #include <vsh/app/common/src/dbutil/record.h>
 #include <vsh/app/common/src/dbutil/value.h>

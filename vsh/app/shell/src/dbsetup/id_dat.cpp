@@ -16,7 +16,7 @@ extern "C" {
 }
 #include <libsha1.h>
 #include <libhmac.h>
-#include <ini_file_processor/ini_file_processor.h>
+#include <vsh/app/common/include/ini_file_processor/ini_file_processor.h>
 #include "dbsetup_internal.h"
 
 #define ID_DAT_INI_POOL_SIZE		4096U

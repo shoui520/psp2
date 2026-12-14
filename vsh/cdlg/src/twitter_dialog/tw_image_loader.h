@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <graphics/surface/surface.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "../tw_login_dialog/tw_dialog_common.h"
 
 bool TwIsSupportedImagePath(const char *path);

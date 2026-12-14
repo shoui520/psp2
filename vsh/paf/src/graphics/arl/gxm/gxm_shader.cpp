@@ -4,9 +4,9 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <gxm.h>
-#include <graphics/arl/arl_util.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_shader.h>
+#include <../src/graphics/arl/arl_util.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_shader.h>
 #include <graphics/color.h>
 #include <std/string>
 #include <std/vector>

@@ -1,6 +1,6 @@
 /* Descriptive source name: the original library has no debug records. */
-#include <marlin_hci/rsa.h>
-#include <marlin_hci/rsa_arithmetic.h>
+#include <driver/rsa.h>
+#include <driver/rsa_arithmetic.h>
 
 int MarlinRsaPrivateOperation(unsigned int *output, const unsigned int *input,
 			      const MarlinRsaPrivateKey *key, int count)

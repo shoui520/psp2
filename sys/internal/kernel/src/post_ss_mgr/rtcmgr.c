@@ -3,12 +3,12 @@
  * communication processor (CP), reached through SceDeci4pCpup.
  */
 
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/syscall.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/syscall.h>
 #include "post_ss_mgr_internal.h"
-#include <post_ss_mgr/sblrtcmgr.h>
-#include <deci4p_cpup/cpup.h>
+#include <sbl/sblrtcmgr.h>
+#include <driver/dfmgr/cpup.h>
 
 #define SCE_SBL_ERROR_RTC_CP			0x800f1005	/* names unknown */
 #define SCE_SBL_ERROR_RTC_INVALID_ARGUMENT	0x800f1016

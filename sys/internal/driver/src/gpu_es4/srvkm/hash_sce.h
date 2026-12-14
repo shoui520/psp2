@@ -4,7 +4,7 @@
 #ifndef GPU_HASH_SCE_H
 #define GPU_HASH_SCE_H
 
-#include <gpu/sce_ddk_port.h>
+#include <graphics/gxm/sce_ddk_port.h>
 
 typedef unsigned u32;
 

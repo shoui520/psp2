@@ -3,7 +3,7 @@
  * nanoseconds since the first read, from the global timer's ticks.
  */
 #include <sys/dtrace_impl.h>
-#include <processmgr/processmgr.h>
+#include <kernel/processmgr_driver.h>
 #include "../../global_timer.h"
 
 /* the global timer counts 333 ticks every 2000 ns */

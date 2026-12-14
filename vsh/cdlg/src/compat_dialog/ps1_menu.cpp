@@ -21,7 +21,7 @@
 #include <graphics/text/text_style.h>
 #include <image/image.h>
 #include <inputdevice/inputdevice.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/touchscreen.h>
 #include <math/math.h>
 #include <plugin.h>
 #include <system/system.h>
@@ -42,7 +42,7 @@
 #include <widget/w_plane_button.h>
 #include <widget/w_text.h>
 #define COMMON_GUI_DIALOG_DIRECT_BASE_INIT
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "popup_list_view.h"
 #include "../msg_dialog/msg_dialog_util.h"
 #include "compat_dialog_plugin.h"

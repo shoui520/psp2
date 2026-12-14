@@ -12,7 +12,7 @@
 #include <kernel/processmgr.h>
 #include <std/new>
 #include <std/string.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "picture_file_creator_internal.h"
 

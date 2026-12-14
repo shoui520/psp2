@@ -11,21 +11,21 @@
 #pragma once
 
 /* the ForTZS imports under their os0 names, before any declaration */
-#include <sysmem/debug_tzs.h>
+#include <kernel/sysmem/debug_tzs.h>
 
 #include <stdint.h>
 #include <fw.h>
 #include <scetypes.h>
-#include <sysmem/memblock.h>
-#include <sysmem/spinlock.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <kernel_boot_loader/kbl_param.h>
-#include <sysmem/debug.h>
-#include <intrmgr/intrmgr_tzs.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/kbl_param.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/intrmgr_tzs.h>
 #include "cmep_regs.h"
-#include <smsc_proxy/smsc_proxy.h>
-#include <sysmem/cpu.h>
+#include <driver/smsc_proxy.h>
+#include <kernel/sysmem/cpu.h>
 
 /* a message the Cmep answered with (name unknown) */
 #define SCE_SBL_ERROR_CMEP(message)		((int)(0x800f0300 | ((message) & 0xff)))
@@ -207,4 +207,4 @@ int smsSecureKernelProxyGenerateIntr4(void);
 int smsSecureKernelProxyReady(void);
 
 /* tzs_bridge.c */
-#include <smsc_proxy/tzs_bridge.h>
+#include <driver/tzs_bridge.h>

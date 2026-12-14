@@ -5,7 +5,7 @@
  */
 #include <stddef.h>
 #include <libkernel/libkernel.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include <rtc.h>
 #include "../../common/activity_debug.h"
 #include "../../common/activity_hmac.h"

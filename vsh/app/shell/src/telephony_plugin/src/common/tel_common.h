@@ -17,8 +17,8 @@
 #include <common/shared_ptr.h>
 #include <datetime/datetime.h>
 #include <thread/thread.h>
-#include <memory/heap_allocator.h>
-#include <ini_file_processor/ini_file_processor.h>
+#include <allocator/heap_allocator.h>
+#include <vsh/app/common/include/ini_file_processor/ini_file_processor.h>
 #include <kernel/threadmgr.h>
 #include "plugins.h"
 

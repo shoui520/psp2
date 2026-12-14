@@ -7,8 +7,8 @@
 #define MLN_INTERNAL_H
 
 #include <stddef.h>
-#include <pfsmgr/pfsmgr.h>
-#include <marlin/marlin.h>
+#include <kernel/pfsmgr.h>
+#include <vsh/app/common/include/marlin/marlin.h>
 
 /* return codes of the library's helpers */
 #define MLN_OK			0

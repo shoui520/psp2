@@ -5,9 +5,9 @@
  */
 #include <sys/dtrace_impl.h>
 #include <sys/taskq_impl.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
 
 uid_t dtrace_taskq_thread_create(taskq_t *tq, pri_t pri, int idx)
 {

@@ -12,8 +12,8 @@
 
 #include <fw.h>
 #include <scetypes.h>
-#include <sysmem/debug.h>
-#include <deci4p_dfmgr/deci4p.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/dfmgr/deci4p.h>
 #include <kernel/error.h>
 
 /* the debug output, in the debug builds only */

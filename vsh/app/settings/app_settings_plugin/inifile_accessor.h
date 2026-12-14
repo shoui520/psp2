@@ -7,7 +7,7 @@
 #define APP_SETTINGS_INIFILE_ACCESSOR_H
 
 #include <scetypes.h>
-#include <ini_file_processor/ini_file_processor.h>
+#include <vsh/app/common/include/ini_file_processor/ini_file_processor.h>
 
 /* the INI text in safe memory: this header, then the text */
 #define INIFILE_SAFE_MEMORY_MAGIC	0x20494E49	/* "INI " */

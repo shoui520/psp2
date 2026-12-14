@@ -1,8 +1,8 @@
 /* IMG common/resman.c base; native SCE deltas are marked locally. */
-#include <gpu/resman_sce.h>
+#include <graphics/gxm/resman_sce.h>
 #include <stddef.h>
 #include <stdarg.h>
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 
 RESMAN_LIST *gpsResList = NULL;
 

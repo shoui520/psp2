@@ -6,8 +6,8 @@
 #undef __FILE_NAME__
 #define __FILE_NAME__ "memblock_obj_module.h"
 #define MEMBLOCK_OBJ_MODULE_EXTERN
-#include <sysmem/cp15.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/sysroot.h>
 #include "memblock_obj_module.h"
 
 #undef __FILE_NAME__

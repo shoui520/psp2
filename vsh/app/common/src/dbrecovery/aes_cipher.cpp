@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/string.h>
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include "value_cipher.h"
 
 #define AES_CIPHER_BLOCK_BITS		128

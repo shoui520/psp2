@@ -6,7 +6,7 @@
 #include <std/new>
 #include <scetypes.h>
 #include <kernel/processmgr.h>
-#include <processmgr/processmgr.h>
+#include <kernel/processmgr_driver.h>
 #include "../tel_internal.h"
 
 namespace telephony {

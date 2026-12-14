@@ -3,7 +3,7 @@
  * FFL MP4 reader is given (each takes the reader's context first, and sizes as 64 bits).
  */
 #include <std/string.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "videoprofiler_ffl_callback.h"
 #include "videoprofiler_memory.h"

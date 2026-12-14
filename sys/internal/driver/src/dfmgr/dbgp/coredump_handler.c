@@ -4,9 +4,9 @@
  * coredump_handler.c).
  */
 
-#include <coredump/coredump.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
+#include <kernel/coredump.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
 #include "dbgp_internal.h"
 
 /* the path lengths the result fits in proc->coredumpPath */

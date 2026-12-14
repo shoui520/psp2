@@ -1,5 +1,5 @@
 /* Identified SSLeay connection operations, adapted in ssl_lib_sce.patch. */
-#include <libssl/name.h>
+#include <ssl/mes3.2.1/include/name.h>
 #include "ssl_locl.h"
 #include "ssl_context.h"
 #include "../err/err.h"

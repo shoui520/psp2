@@ -8,7 +8,7 @@
 #include <std/string.h>
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "shell.h"
 #include "tel_general_internal.h"
 

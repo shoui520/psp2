@@ -1,7 +1,7 @@
 /* SceSdif MMC card access (Sony source: mmc.c). */
 #include "sdif_internal.h"
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 
 SdifMmcContext gMmcContexts[2];

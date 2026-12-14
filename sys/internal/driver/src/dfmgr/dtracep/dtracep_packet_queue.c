@@ -4,11 +4,11 @@
  */
 #include <dtrace/heap.h>
 #include <dtrace/logging.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/uid_guid.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/threadmgr_driver.h>
 #include "dtracep_packet_queue.h"
 
 DtracepPacketQueue *dtracepCreatePacketQueue(void)

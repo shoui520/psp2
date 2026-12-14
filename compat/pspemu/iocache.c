@@ -3,7 +3,7 @@
  * cache (up to 32 small files) for remote_msfs.
  */
 #include "host_common.h"
-#include <sysmem/memblock.h>
+#include <kernel/sysmem/memblock_driver.h>
 #include <string.h>
 
 #define IOCACHE_BLOCK_SHIFT      19U

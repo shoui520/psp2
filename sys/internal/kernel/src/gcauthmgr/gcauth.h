@@ -2,7 +2,7 @@
 #pragma once
 
 #include <stddef.h>
-#include <sdif/sdif.h>
+#include <driver/sdif.h>
 
 typedef struct GcAuthCartSecretData {
 	unsigned char bytes[32];

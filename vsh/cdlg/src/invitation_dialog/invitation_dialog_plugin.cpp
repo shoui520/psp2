@@ -25,7 +25,7 @@
 #include <np/np_error.h>
 #include <invitation_dialog.h>
 #include <game_custom_data_dialog.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <plugin.h>
 #include <framework.h>
 #include <module/module.h>
@@ -34,7 +34,7 @@
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
 #include <widget/w_scene.h>
-#include <pfsmgr/pfsmgr.h>
+#include <kernel/pfsmgr.h>
 #include <std/string.h>
 #include <std/list>
 #include "../cdlg_mgr/common_dialog_mgr.h"

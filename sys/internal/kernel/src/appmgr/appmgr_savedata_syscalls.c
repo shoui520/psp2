@@ -1,8 +1,8 @@
 /* Save-data slot syscall dispatch; original source filename unavailable. */
 
-#include <appmgr/appmgr_savedata.h>
-#include <appmgr/appmgr_rdrfp.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr_savedata.h>
+#include <kernel/appmgr_rdrfp.h>
+#include <kernel/appmgr.h>
 #include "app_state_internal.h"
 #include "mount.h"
 #include "appmgr_savedata_slot.h"

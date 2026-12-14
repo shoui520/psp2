@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <scetypes.h>
-#include <sysmem/list.h>
+#include <dlink_kernel.h>
 
 typedef struct AudioVolumeRamp {
 	int8_t direction;

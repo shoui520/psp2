@@ -10,7 +10,7 @@
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
 #include <ipmi/session.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include <np/np_common.h>
 #include <np/np_auth.h>
 #include <np/np_auth_oauth.h>

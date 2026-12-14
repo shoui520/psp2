@@ -4,20 +4,20 @@
  * id and the CEC power. Internal names are ours unless a comment says otherwise.
  */
 #include <scetypes.h>
-#include <sysmem/uid_guid.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <lowio/gpio.h>
-#include <lowio/i2c.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <driver/gpio.h>
+#include <driver/i2c.h>
 #include <fw.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysevent.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysevent.h>
 #include "hdmi_internal.h"
-#include <syscon/syscon.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/sysclib.h>
+#include <driver/ernie/syscon.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/sysclib.h>
 
 #define HDMI_CHIP_ID_SIZE	10
 #define HDMI_CHIP_ID_UNKNOWN	0xff	/* the init work has not run yet */

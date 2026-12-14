@@ -11,7 +11,7 @@
 #include <scetypes.h>
 #include <rtc.h>
 #include <bXCe/bxce_internal.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_roster.h"
 
 extern "C" long sce_paf_atol(const char *str);

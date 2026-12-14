@@ -12,16 +12,16 @@ psp2_module(vs0_sys_external_libcdlg_companion KIND user COMPILER snc SOURCES
 	../../../../sys/sdk/target/src/hmac/libhmac.c
 	../../../../sys/sdk/target/src/sha256/libsha256.c
 	../../../../sys/sdk/target/src/sha256/sha256.S
-	../../../../sys/sdk/target/src/aes/libaes.c
-	../../../../sys/sdk/target/src/aes/aes.S
-	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../sys/internal/usermode/src/libaes/libaes.c
+	../../../../sys/internal/usermode/src/libaes/aes.S
+	../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(vs0_sys_external_libcdlg_companion PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf"
 	"${PSP2_SRC}/vsh/lowlayer/src/common_gui_dialog"
-	"${PSP2_SRC}/sys/internal/include/common_gui_dialog"
+	"${PSP2_SRC}/vsh/app/common/include/common_gui_dialog"
 	"${PSP2_SRC}/vsh/cdlg/src/common_dialog_main"
 	"${PSP2_SRC}/sys/sdk/target/include"
 	"${PSP2_SRC}/sys/sdk/target/src/hmac"
@@ -42,10 +42,10 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
 set_source_files_properties(
-	../../../../sys/sdk/target/src/aes/libaes.c
+	../../../../sys/internal/usermode/src/libaes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-O3;-fprefetch-loop-arrays;-fno-tree-loop-distribute-patterns;-fno-stack-protector;-ffunction-sections")
 set_source_files_properties(
 	../../../../sys/sdk/target/src/sha256/sha256.S
-	../../../../sys/sdk/target/src/aes/aes.S
+	../../../../sys/internal/usermode/src/libaes/aes.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)

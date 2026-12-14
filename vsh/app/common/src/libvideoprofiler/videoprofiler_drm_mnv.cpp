@@ -4,11 +4,11 @@
 #include <scetypes.h>
 #include <std/string.h>
 #include <std/stdio.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <kernel/iofilemgr.h>
 #include <libkernel/libkernel.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
 extern "C" {
 #include "UCS/ces_ucs_context.h"
 }

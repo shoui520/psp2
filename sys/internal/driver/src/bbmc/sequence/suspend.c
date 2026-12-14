@@ -1,4 +1,4 @@
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "../bbmc_control.h"
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"

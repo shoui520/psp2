@@ -3,7 +3,7 @@
  */
 #include <stddef.h>
 #include <std/stdlib.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <stdio.h>
 #include <jpeglib.h>
 #include "jpeg_paf.h"

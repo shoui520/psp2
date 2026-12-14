@@ -9,7 +9,7 @@
 #include <appmgr.h>
 #include <plugin.h>
 #include <common/main_thread_call_list.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <patch_chk_plugin.h>
 #include "src/livespace_db/lsdb_keys.h"
 #include "nc_common.h"

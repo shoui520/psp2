@@ -1,7 +1,7 @@
 /* SceBbmc's reference-counted use of GPIO port 30. */
 #include <stddef.h>
-#include <sysmem/cpu.h>
-#include <lowio/gpio.h>
+#include <kernel/sysmem/cpu.h>
+#include <driver/gpio.h>
 
 static int g_bbmcGpioUsers;
 static SceKernelSpinlock g_bbmcGpioLock;

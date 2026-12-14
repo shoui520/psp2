@@ -11,12 +11,12 @@
 #include <stdint.h>
 #include <string.h>
 #include <fw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/cpu.h>
-#include <compat/compat_regs.h>
-#include <sysmem/debug.h>
-#include <kernel_boot_loader/kernel_boot_param.h>
-#include <sysmem/sysroot.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <driver/compat_regs.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/kernel_boot_param.h>
+#include <kernel/sysmem/sysroot.h>
 #include "boot.h"
 #include "../../sysmem/sysmem_internal.h"
 

@@ -7,8 +7,8 @@
 #include "location_internal.h"
 #include <string.h>
 #include <kernel/iofilemgr.h>
-#include <appmgr/appmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/appmgr.h>
+#include <vshbridge.h>
 #include <plugin.h>
 #include <std/string>
 #include <std/string.h>

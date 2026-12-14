@@ -2,12 +2,12 @@
  * ScePower: the power switch: requests, suspend/resume transitions, switch locks.
  */
 
-#include <sysmem/sysroot.h>
-#include <sysmem/uid_guid.h>
-#include <sysmem/cp15.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/cp15.h>
 #include "power_private.h"
-#include <syscon/syscon_scratchpad.h>
-#include <power/power.h>
+#include <driver/ernie/syscon_scratchpad.h>
+#include <driver/power.h>
 
 /* the CPU state each core saves before suspend */
 static uint8_t s_powerCpuContext[4][0x1000] __attribute__((aligned(8)));

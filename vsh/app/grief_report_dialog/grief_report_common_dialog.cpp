@@ -10,7 +10,7 @@
 #include <math/math.h>
 #include <versatileparam/idparam.h>
 #include <widget/w_text.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "grief_report_dialog.h"
 
 using namespace paf;

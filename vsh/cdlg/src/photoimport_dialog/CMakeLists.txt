@@ -28,12 +28,12 @@ psp2_module(vs0_sys_external_libcdlg_photoimport KIND user COMPILER snc SOURCES
 	../../../app/common/src/filelist/basic_selection_manager.cpp
 	../companion_dialog/src/furl_stack.cpp
 	../../../app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
-	../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
-	../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
-	../../../../sys/sdk/target/src/libsnc/i32ops.c
-	../../../../sys/sdk/target/src/libsnc/i64ops.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
+	../../../../toolchains/libsnc/aeabi_div0.c
+	../../../../toolchains/libsnc/i32ops.c
+	../../../../toolchains/libsnc/i64ops.c
+	../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(vs0_sys_external_libcdlg_photoimport PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
@@ -64,11 +64,11 @@ set_source_files_properties(../../../app/common/src/webbrowser/xcommon/web_ui_pl
 	COMPILE_DEFINITIONS PAF_IDPARAM_INLINE_COPY_DTOR
 	COMPILE_OPTIONS "-Xautoinlinesize=0;-Xinlinemaxsize=1600"
 )
-set_source_files_properties(../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
+set_source_files_properties(../../../../sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector"
 )
-set_source_files_properties(../../../../sys/sdk/target/src/libsnc/i64ops.c PROPERTIES
+set_source_files_properties(../../../../toolchains/libsnc/i64ops.c PROPERTIES
 	COMPILE_OPTIONS "-Xssp=all"
 )
 target_link_options(vs0_sys_external_libcdlg_photoimport PRIVATE -Wl,--gc-sections)

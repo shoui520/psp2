@@ -1,7 +1,7 @@
 /* Authentication message assembly. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "gcauth_errors.h"
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 #include "adhoc.h"
 #include "drm_crypto.h"
 

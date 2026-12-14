@@ -1,5 +1,5 @@
-#include <threadmgr/threadmgr.h>
-#include <sysmem/procevent.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/procevent.h>
 #include "update_internal.h"
 
 int updateInitializeAsync = 1;

@@ -3,11 +3,11 @@
 #include <scejpegenc.h>
 #include "jpegenc_internal.h"
 #include "../jpeg/jpeg_internal.h"
-#include <avcodec/avcodec.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <intrmgr/syscall.h>
-#include <lowio/iftu.h>
+#include <driver/avcodec.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/syscall.h>
+#include <driver/iftu.h>
 #include <string.h>
 
 static unsigned int jpegEncoderChannel;

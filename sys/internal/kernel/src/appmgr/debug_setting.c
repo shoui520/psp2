@@ -1,11 +1,11 @@
 /* Registry-backed application-manager debug settings. */
 
 #include "debug_setting.h"
-#include <regmgr/regmgr.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
-#include <appmgr/appmgr_rdrfp.h>
-#include <appmgr/appmgr.h>
+#include <kernel/regmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/appmgr_rdrfp.h>
+#include <kernel/appmgr.h>
 
 extern SceUID g_appmgrAppMutex;
 

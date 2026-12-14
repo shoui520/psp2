@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <plugin.h>
 #include <std/string>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "indicator.h"
 
 using namespace paf;

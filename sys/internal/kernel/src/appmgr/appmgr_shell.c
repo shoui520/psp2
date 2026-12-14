@@ -1,13 +1,13 @@
 /* Shell power-save settings and watchdog. */
 
 #include <stddef.h>
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
-#include <appmgr/appmgr.h>
-#include <acmgr/acmgr.h>
-#include <regmgr/regmgr.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/appmgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/regmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysclib.h>
 #include "app_state_internal.h"
 #include "appmgr_device.h"
 #include "appmgr_shell_event.h"

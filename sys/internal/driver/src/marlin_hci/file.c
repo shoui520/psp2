@@ -2,7 +2,7 @@
 #include "buffer.h"
 #include "file.h"
 #include <stdint.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include <kernel/error.h>
 #include "search.h"
 

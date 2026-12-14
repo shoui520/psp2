@@ -7,7 +7,7 @@
 #include "cal_tz_const.h"
 #include "cal_ical_const.h"
 #include "cal_core_const.h"
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 
 static const int kCalErrNotifFailed = static_cast<int>(0x80108601u);
 

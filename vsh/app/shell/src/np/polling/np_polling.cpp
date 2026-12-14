@@ -15,7 +15,7 @@
 #include <net.h>
 #include <net/inet.h>
 #include <libnet/netinternal.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include <common/main_thread_call_list.h>
 #include "../../../shell_cron.h"
 #include "../rt/np_rt_stanza.h"

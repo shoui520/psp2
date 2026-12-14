@@ -1,18 +1,18 @@
 /* Debug ES3 bus-error console decoding. Private type/table names are unknown. */
 
 #include <stddef.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/cpu.h>
 #include <scetypes.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #if FW_DEBUG
 #define SCE_BUSERROR_TABLES_ONLY
 #include "buserror_es3.h"
 #include "buserror.h"
 #undef SCE_BUSERROR_TABLES_ONLY
-#include <sysmem/debug.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
 #include "buserror_smc.h"
 
 #include "buserror_text.h"
@@ -234,11 +234,11 @@ int busErrorIntrHandler(int code, void *arg)
 }
 
 #else
-#include <buserror/buserror_types.h>
-#include <sysmem/debug.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
+#include <kernel/buserror_types.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
 #include "buserror_smc.h"
 
 int busErrorIntrHandler(int code, void *arg)

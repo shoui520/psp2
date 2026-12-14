@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <sceerror.h>
 #include <libkernel/libkernel.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <std/new>
 #include <std/string>
 #include <std/string.h>

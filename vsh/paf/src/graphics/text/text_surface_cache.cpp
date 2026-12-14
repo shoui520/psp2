@@ -11,7 +11,7 @@
 #include <graphics/surface/surface_pool.h>
 #include <graphics/text/text_style.h>
 #include <graphics/text/text_surface_cache.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/list>
 #include <std/map>
 #include <std/memory>

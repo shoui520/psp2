@@ -5,20 +5,20 @@
  * block, endpoint 0 is fed through its FIFO.
  */
 #include <fw.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include <string.h>
-#include <lowio/gpio.h>
-#include <sysmem/debug.h>
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <usbd/usb_regs.h>
+#include <driver/gpio.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/usb_regs.h>
 #include "udcd_internal.h"
-#include <syscon/syscon.h>
-#include <sysmem/suspend.h>
-#include <udcd/udcd.h>
-#include <sysmem/sysclib.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/procevent.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/sysmem/suspend.h>
+#include <driver/udcd.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/procevent.h>
 #include <kernel/error.h>
 
 /* Original name unknown. Signal PHY readiness for the controller IRQ. */

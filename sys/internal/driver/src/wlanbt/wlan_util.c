@@ -1,8 +1,8 @@
 /* WLAN utility methods; the original does not record a source filename. */
 #include "wlan_util.h"
-#include <sysmem/atomic.h>
+#include <kernel/sysmem/atomic.h>
 #include <string.h>
-#include <net_ps/netdrv.h>
+#include <kernel/netdrv.h>
 
 /* WPA vendor-element OUI and type. */
 static const uint8_t gWpaElementSelector[4] = { 0x00, 0x50, 0xf2, 0x01 };

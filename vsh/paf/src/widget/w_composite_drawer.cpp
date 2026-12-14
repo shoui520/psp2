@@ -4,7 +4,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
-#include <cxml/cxml.h>
+#include <resource/cxml/cxml.h>
 #include <graphics/drawobj/plane_obj.h>
 #include <graphics/drawobj/text_obj.h>
 #include <std/string.h>

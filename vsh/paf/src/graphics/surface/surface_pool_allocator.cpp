@@ -7,8 +7,8 @@
 #include <stdint.h>
 #include <common/common_internal.h>
 #include <graphics/surface/surface_pool.h>
-#include <memory/heap_allocator.h>
-#include <memory/range_allocator.h>
+#include <allocator/heap_allocator.h>
+#include <allocator/range_allocator.h>
 #include <std/new>
 
 namespace paf {

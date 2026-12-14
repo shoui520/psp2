@@ -3,7 +3,7 @@
  * process activation/deactivation jobs, and public shell MTP API wrappers
  * ("SERVER", 0x812B1B64 - 0x812B1D4F, 0x812B69DC - 0x812B81CF, 0x81431E48 - 0x81432737).
  */
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "mtp_server_internal.h"
 
 /* Global MtpServer singleton (0x815C3118) */

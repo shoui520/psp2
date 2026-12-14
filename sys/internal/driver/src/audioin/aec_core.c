@@ -1,8 +1,8 @@
 /* AEC context and workspace management; original source filename unavailable. */
 #include "audioin_internal.h"
 #include <audioin.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
 
 int initializeAudioInAecMutex(void)
 {

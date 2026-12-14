@@ -1,6 +1,6 @@
 #pragma once
 
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 #include "bbmc_memory.h"
 #include "bbmc_queue.h"

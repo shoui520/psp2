@@ -5,8 +5,8 @@
 #define _APPLAUNCHER_FOLDERFRAME_H
 
 #include <stdint.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/matrix.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/matrix.h>
 #include <graphics/surface/surface.h>
 #include <graphics/drawobj/draw_obj.h>
 

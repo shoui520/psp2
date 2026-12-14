@@ -5,8 +5,8 @@
 
 /* Sony's 4.00 BSS stack-buffer copies use the checked object-size interface. */
 #if FW_IS_400
-#include <sysmem/fortify.h>
-#include <net_ps/netdrv.h>
+#include <kernel/sysmem/fortify.h>
+#include <kernel/netdrv.h>
 #endif
 
 static const uint8_t gWmmElementSelector[4] = { 0x00, 0x50, 0xf2, 0x02 };

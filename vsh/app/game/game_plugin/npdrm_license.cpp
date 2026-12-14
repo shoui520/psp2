@@ -9,7 +9,7 @@
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>
 #include <rtc.h>
-#include <npdrm/npdrm.h>
+#include <sbl/npdrm.h>
 #include <std/string.h>
 #include <std/string>
 #include <std/vector>

@@ -1,7 +1,7 @@
 #include <string.h>
-#include <update_mgr/update_mgr.h>
-#include <bbmc/bbmc.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/update_mgr.h>
+#include <driver/bbmc.h>
+#include <kernel/threadmgr_driver.h>
 #include "bbmc_update.h"
 
 int BbmcUtilInitialize(void)

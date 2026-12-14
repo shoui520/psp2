@@ -1,7 +1,7 @@
 /* Bluetooth crypto adapters; the original source filename is unavailable. */
-#include <sysmem/aes.h>
+#include <kernel/sysmem/aes.h>
 #include "bt_internal.h"
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 
 extern const uint8_t gBtRandomKey[16];
 

@@ -2,13 +2,13 @@
 #include "magicgate_private.h"
 #include <sceerror.h>
 #include <kernel/error.h>
-#include <iofilemgr/iofilemgr.h>
-#include <ss_mgr/ss_mgr.h>
-#include <rtc/rtc.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/iofilemgr_driver.h>
+#include <sbl/ss_mgr.h>
+#include <driver/rtc.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
-#include <sysmem/suspend.h>
-#include <msif/msif.h>
+#include <kernel/sysmem/suspend.h>
+#include <driver/msif.h>
 
 /* The file service's embedded service key is the module's own data object at
  * 0x810066a0, identical across all firmwares; the identity key the original

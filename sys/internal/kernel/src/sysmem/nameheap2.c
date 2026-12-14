@@ -6,8 +6,8 @@
  * for flag 2, one for the rest.
  */
 
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sysmem_internal.h"
 #include "memblock_obj_module.h"
 

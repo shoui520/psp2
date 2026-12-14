@@ -8,10 +8,10 @@
 #pragma once
 
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
+#include <kernel/sysmem/spinlock.h>
 
-#include <dmacmgr/dmacmgr.h>
-#include <dmacmgr/dmac_regs.h>
+#include <kernel/dmacmgr.h>
+#include <kernel/dmac_regs.h>
 
 /* ===== operations ===== */
 

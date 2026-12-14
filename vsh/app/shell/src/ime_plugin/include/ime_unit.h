@@ -7,7 +7,7 @@
 #include <plugin.h>
 #include <std/list>
 #include <std/string>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <job/job.h>
 #include <inputdevice/inputlistener.h>
 #include <widget/core/animlistener.h>

@@ -1,5 +1,5 @@
 #include <file/localfile.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/new>
 #include "localfile_platform.h"
 

@@ -1,9 +1,9 @@
 /* SceSdif SD card access (Sony source: sd.c). */
 #include "sdif_internal.h"
 #include <kernel/error.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <string.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 SdifContextPart gSdContexts[3];
 

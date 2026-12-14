@@ -9,8 +9,8 @@
 #include <std/string.h>
 #include <std/stdio.h>
 #include <plugin.h>
-#include <ss_mgr/ss_mgr.h>
-#include <vshbridge/vshbridge.h>
+#include <sbl/ss_mgr.h>
+#include <vshbridge.h>
 #include "plugins.h"
 #include "console_info.h"
 

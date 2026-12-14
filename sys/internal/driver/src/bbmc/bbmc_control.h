@@ -2,9 +2,9 @@
 #define BBMC_CONTROL_H
 
 #include <stddef.h>
-#include <bbmc/bbmc.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <syscon/syscon.h>
+#include <driver/bbmc.h>
+#include <kernel/fast_mutex_object.h>
+#include <driver/ernie/syscon.h>
 #include "bbmc_memory.h"
 #include "bbmc_message.h"
 #include "bbmc_mailbox.h"

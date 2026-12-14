@@ -11,7 +11,7 @@
 #endif
 
 /* Include sysmem/debug.h before redirecting sceKernelPrintfLevel to user sceClibPrintf */
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #define sceKernelPrintfLevel(level, ...) ((void)(level), sceClibPrintf(__VA_ARGS__))
 
 /* SNC C mode emits calls to __builtin_memcpy and strncpy; route to ScePafStdc / SceLibKernel */

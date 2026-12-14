@@ -1,8 +1,8 @@
 /* fileWriter destination operations. */
 
 #include "writer_internal.h"
-#include <sysmem/debug.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/iofilemgr_driver.h>
 
 static int _writeDataToDest(Writer *writer, const void *data, SceSize size,
 	SceSize *written);

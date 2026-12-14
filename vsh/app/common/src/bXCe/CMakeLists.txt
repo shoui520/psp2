@@ -30,6 +30,6 @@ psp2_module(vs0_sys_external_bXCe KIND user COMPILER snc SOURCES
 	sax_parser_impl.cpp
 	attribute.cpp
 	stack.cpp
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
 )

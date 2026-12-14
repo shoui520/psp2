@@ -9,18 +9,18 @@
 #pragma once
 
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
+#include <kernel/sysmem/spinlock.h>
 #include <fw.h>
 #include "mmu.h"
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/heap_info.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/heap_info.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <threadmgr/threadcb.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/address_space.h>
-#include <kernel_boot_loader/kernel_boot_param.h>
+#include <kernel/threadcb.h>
+#include <kernel/sysmem/sysclib.h>
+#include <address_space.h>
+#include <kernel/kernel_boot_param.h>
 
 /*
  * A function of one file that Sony's debug build leaves out of line and its release builds

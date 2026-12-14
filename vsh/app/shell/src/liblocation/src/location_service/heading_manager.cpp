@@ -6,7 +6,7 @@
  */
 #include "location_internal.h"
 #include <math.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <std/stdio.h>
 #include <std/stdlib.h>
 #include <std/string.h>

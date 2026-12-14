@@ -6,8 +6,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v3.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v3.h>
 #include <widget/factory.h>
 #include <widget/w_check_box.h>
 

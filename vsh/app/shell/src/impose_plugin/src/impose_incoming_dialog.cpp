@@ -20,7 +20,7 @@
 #include <job/job.h>
 #include <thread/thread.h>
 #include <widget/core/widget.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <kernel/processmgr.h>
 #include "../../../../game/game_plugin/game_plugin.h"
 #include "../../../shell.h"

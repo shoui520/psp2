@@ -51,10 +51,10 @@ psp2_module(vs0_app_NPXS10015_system_settings_core KIND user COMPILER snc SOURCE
 	${settings}/text_field_element.cpp
 	${settings}/toggle_switch_element.cpp
 	${settings}/user_custom_element.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/weak_calls.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
 	${settings}/app_settings_init_array.cpp
 )
 target_include_directories(vs0_app_NPXS10015_system_settings_core BEFORE PRIVATE
@@ -86,13 +86,13 @@ set_source_files_properties(${settings}/element.cpp PROPERTIES COMPILE_DEFINITIO
 set_source_files_properties(${settings}/element_schema.cpp PROPERTIES COMPILE_DEFINITIONS "PAF_SET_ALLOCATOR_CTOR;PAF_TREE_ERASE_KEY_UNCHECKED")
 set_source_files_properties(${settings}/list_element.cpp ${settings}/settings_xml_parser.cpp PROPERTIES COMPILE_DEFINITIONS PAF_VECTOR_EXACT_ITERATOR)
 # the original carries both forwarding functions of SNC's weak-call object
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/weak_calls.c PROPERTIES
 	COMPILE_DEFINITIONS SNC_WEAK_CALLS_ON)
 target_link_options(vs0_app_NPXS10015_system_settings_core PRIVATE
 	-Wl,--undefined=screenShotForwardOff
 	-Wl,--undefined=screenShotForwardOn)
 # This build's copies of the 64-bit helpers carry a stack guard around their 64-bit locals.
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS "-Xssp=all")
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS "-Xssp=all")
 set_source_files_properties(${settings}/ui_manager.cpp
 	PROPERTIES COMPILE_DEFINITIONS "AUTH_PLUGIN_LINKED_IN;POPUP_LIST_VIEW_INLINE_DTOR;POPUP_LIST_VIEW_INLINE_VECTOR_DTORS;PAF_STRING_ASSIGN_CSTR_ALWAYS_INLINE;PAF_STRING_ALWAYS_INLINE_CTOR_CSTR;PAF_WIDGET_NOINLINE_SETCLIPCHILDREN;PAF_WSTRING_NOINLINE_DTOR")
 target_compile_definitions(vs0_app_NPXS10015_system_settings_core PRIVATE PAF_V4_OP_ALWAYS_INLINE)

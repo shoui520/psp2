@@ -12,8 +12,8 @@
 #include <kernel/iofilemgr.h>
 #include <kernel/threadmgr.h>
 #include <rtc.h>
-#include <np_common/np_common.h>
-#include <vshbridge/vshbridge.h>
+#include <vsh/app/common/include/np_common/np_common.h>
+#include <vshbridge.h>
 #include <file/localfile.h>
 #include <image/image.h>
 #include <vsh/app/common/src/dbutil/connection.h>

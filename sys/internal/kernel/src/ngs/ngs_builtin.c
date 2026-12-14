@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <stdbool.h>
-#include <intrmgr/syscall.h>
+#include <kernel/syscall.h>
 
 #include "ngs_module_memory.h"
 #include "ngs_system.h"

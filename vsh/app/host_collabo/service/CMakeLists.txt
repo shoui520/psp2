@@ -19,13 +19,13 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	service_manager.cpp
 	video_copy_handler.cpp
 	av_content_db.cpp
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_start.S
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 	${PSP2_SRC}/vsh/app/common/src/dbutil/collator.cpp
 	${PSP2_SRC}/vsh/app/common/src/dbutil/collator_danish.cpp
 	${PSP2_SRC}/vsh/app/common/src/dbutil/collator_dutch.cpp
@@ -68,7 +68,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/SBCS/ces_sbcs_profile.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/JIS/jis2004_FromUcs.c
 	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}"
@@ -81,7 +81,7 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/sys/internal/include"
 	"${PSP2_SRC}/sys/internal/usermode/src"
 	"${PSP2_SRC}/contrib/sqlite-3.7.6.3"
-	"${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub"
+	"${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub"
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE
 	PSP2_STRIP_UNUSED
@@ -110,10 +110,10 @@ set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROP
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x200000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
 # the sysmodule wrappers come from libSceSysmodule_stub, built without stack guards
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS "SCE_CRT0_SDK_VERSION=0x03650011;exit=sce_paf_private_exit"
 )
 target_link_options(${PSP2_TARGET} PRIVATE
@@ -152,5 +152,5 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=__aeabi_unwind_cpp_pr1
 )
 # this module's libsnc was built with every function guarded
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	PROPERTIES COMPILE_OPTIONS -Xssp=all)

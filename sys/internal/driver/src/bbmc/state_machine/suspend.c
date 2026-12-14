@@ -1,11 +1,11 @@
-#include <lowio/pervasive.h>
-#include <sysmem/debug.h>
+#include <driver/pervasive.h>
+#include <kernel/sysmem/debug.h>
 #include "../bbmc_control.h"
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"
 #include "../bbcmd.h"
 #include "../usb_extif.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 

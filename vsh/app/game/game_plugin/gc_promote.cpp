@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <kernel/processmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <std/string.h>
 #include <std/stdio.h>
 #include <std/string>
@@ -25,7 +25,7 @@
 #include <widget/w_text.h>
 #include <widget/w_progress_bar.h>
 #include <widget/w_dialog.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <common/char_encoding.h>
 #include <kernel/iofilemgr.h>
 #include <file/localfile.h>

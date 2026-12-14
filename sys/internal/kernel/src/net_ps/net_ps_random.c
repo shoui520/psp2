@@ -6,7 +6,7 @@
  */
 
 #include <libmt19937.h>
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 
 #include "net_ps_internal.h"
 

@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <string.h>
 #include <scetypes.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <framework.h>
 #include <plugin.h>
 #include <common/shared_ptr.h>

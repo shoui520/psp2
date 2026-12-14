@@ -1,11 +1,11 @@
 /* IMG devices/sgx/sgxreset.c, GPL-2.0. Pristine candidate and license
  * remain in contrib/img-sgx-ddk-1.7.862890.
  */
-#include <gpu/device_sce.h>
+#include <graphics/gxm/device_sce.h>
 #include "sgx543_v1.164defs.h"
 #include "sgxmpdefs.h"
 #include "sgxkick_sce.h"
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 
 /* SCE MP configuration: eight BIF lists, with list seven reserved for EDM. */
 #define SGX_FEATURE_BIF_NUM_DIRLISTS 8

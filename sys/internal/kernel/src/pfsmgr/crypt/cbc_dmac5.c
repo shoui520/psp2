@@ -7,10 +7,10 @@
  * record names the function.
  */
 
-#include <sysmem/sysclib.h>
-#include <sysmem/aes.h>
-#include <sysmem/utils.h>
-#include <ss_mgr/ss_mgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/aes.h>
+#include <kernel/sysmem/utils.h>
+#include <sbl/ss_mgr.h>
 #include "pfsmgr_internal.h"
 
 /* AES-CBC of a sector, with the block the sector's number makes as the IV: the

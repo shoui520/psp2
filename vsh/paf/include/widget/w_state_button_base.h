@@ -14,7 +14,7 @@
 #include <graphics/drawobj/draw_obj.h>
 #include <graphics/drawobj/plane_obj.h>
 #include <graphics/drawobj/text_obj.h>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/v2.h>
 #include <widget/core/layouter.h>
 #include <widget/w_button_base.h>
 

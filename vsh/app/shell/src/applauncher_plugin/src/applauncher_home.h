@@ -14,11 +14,11 @@
 #include <std/list>
 #include <std/map>
 #include <std/memory>
-#include <math/ngp/v2.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
-#include <math/ngp/quaternion.h>
-#include <math/ngp/matrix.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
+#include <math/using_vectormath/quaternion.h>
+#include <math/using_vectormath/matrix.h>
 #include <versatileparam/idparam.h>
 #include <common/shared_ptr.h>
 #include <graphics/surface/surface.h>
@@ -30,7 +30,7 @@
 #include <job/job.h>
 #include <cache/cache_image.h>
 #include <cache/cache_manager.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../../plugins.h"
 #include "../../livespace_db/livespace_db_internal.h"
 #include "applauncher_mode.h"

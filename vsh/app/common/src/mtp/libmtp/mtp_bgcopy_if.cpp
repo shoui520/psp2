@@ -10,7 +10,7 @@
 #include <thread/thread.h>
 #include "mtp_internal.h"
 extern "C" {
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 }
 
 /* a copy may not start: a host's operation runs, or the connection is in use */

@@ -5,14 +5,14 @@
  */
 
 #include "timer.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "scheduler.h"
 #include "priority_change.h"
-#include <threadmgr/uid_waitable.h>
+#include <kernel/uid_waitable.h>
 #include "syscall_context.h"
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 
 typedef void (*ThreadmgrSchedProbeHandler)(const struct ThreadmgrSchedProbeDescriptor *probe,
 					   SceUID threadId, SceUID processId);

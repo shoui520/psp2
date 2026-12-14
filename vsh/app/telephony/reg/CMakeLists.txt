@@ -75,7 +75,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/dialog.cpp
 	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/input_dialog.cpp
 	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
+	${PSP2_SRC}/toolchains/libsnc/weak_calls.c
 	${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
 )
 target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
@@ -112,7 +112,7 @@ set_source_files_properties(src/tel_reg_plugin/gui/tel_reg_gui_page_transition.c
 	PROPERTIES COMPILE_DEFINITIONS PAF_ARL_NO_TILE_SIZE)
 
 # both forwarding functions of SNC's weak-call object (0x8102EC08, 0x8102EC26)
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/weak_calls.c PROPERTIES
 	COMPILE_DEFINITIONS SNC_WEAK_CALLS_ON)
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=screenShotForwardOff

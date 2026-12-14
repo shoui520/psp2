@@ -1,12 +1,12 @@
 /* Parameter-file loading, serialization and parsed-context ownership. */
 
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "param_sfo.h"
 #include "mount.h"
 #include "psf_internal.h"
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 
 
 static const char emptySfoString[4] = "";

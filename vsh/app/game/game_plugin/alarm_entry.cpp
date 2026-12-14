@@ -9,8 +9,8 @@
 #include <scetypes.h>
 #include <rtc.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/appmgr.h>
+#include <vshbridge.h>
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/string>

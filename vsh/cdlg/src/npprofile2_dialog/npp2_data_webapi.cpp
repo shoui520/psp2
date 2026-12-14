@@ -21,7 +21,7 @@
 #include <graphics/surface/surface.h>
 #include <image/image.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <thread/thread.h>
 
 #include "npp2_common.h"

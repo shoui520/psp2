@@ -3,11 +3,11 @@
 #include <fw.h>
 #include <stddef.h>
 #include <scetypes.h>
-#include <pfsmgr/pfsmgr.h>
+#include <kernel/pfsmgr.h>
 #include <kernel/openpsid.h>
-#include <appmgr/appmgr.h>
-#include <appmgr/appmgr_savedata.h>
-#include <appmgr/appmgr_license.h>
+#include <kernel/appmgr.h>
+#include <kernel/appmgr_savedata.h>
+#include <kernel/appmgr_license.h>
 
 typedef struct AppmgrPfsMount {
 	int mountId;

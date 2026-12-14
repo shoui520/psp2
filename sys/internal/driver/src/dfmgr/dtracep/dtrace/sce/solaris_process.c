@@ -7,12 +7,12 @@
 #include <dtrace/sce/solaris_process.h>
 #include <dtrace/utility.h>
 #include <kernel/error.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/uid_class.h>
-#include <sysmem/uid_guid.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/threadmgr_driver.h>
 
 pid_t proc_pid(proc_t *p)
 {

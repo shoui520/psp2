@@ -42,7 +42,7 @@
 #include <widget/w_plane_button.h>
 #include <widget/w_scroll_view_base.h>
 #include <widget/w_text.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "popup_list_view.h"
 #include "pocketstation_dialog_plugin.h"
 #include "pocketstation_menu.h"

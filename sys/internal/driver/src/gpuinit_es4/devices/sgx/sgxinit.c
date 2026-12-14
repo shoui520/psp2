@@ -5,14 +5,14 @@
  * (DevInitSGXPart2KM). common/srvinit.c runs it for every SGX device.
  */
 
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysclib.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/acmgr.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "../../gpuinit_es4.h"
-#include <pamgr/perfmon_regs.h>
+#include <kernel/perfmon_regs.h>
 #include "sgx543_v1.164defs.h"
 #include "sgxmpdefs.h"
 #include "../../programs.h"

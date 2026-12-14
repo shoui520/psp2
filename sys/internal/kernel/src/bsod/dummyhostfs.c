@@ -1,12 +1,12 @@
 /* Crash-screen host filesystem: preserves the native VFS/VOP slot order. */
 #include "bsod_internal.h"
-#include <iofilemgr/vfs.h>
+#include <kernel/vfs.h>
 #include <stddef.h>
 #include <kernel/error.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/uid_guid.h>
-#include <acmgr/acmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/acmgr.h>
 
 _Static_assert(offsetof(SceVfsMount, availableEntryNum) == 0x68, "mount entries");
 _Static_assert(offsetof(SceVfsMount, defaultIoCacheSize) == 0xc0, "mount cache");

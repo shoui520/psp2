@@ -4,18 +4,18 @@
  * queue, and wait until the process has (Sony's dbgp_syscall.c).
  */
 
-#include <acmgr/acmgr.h>
-#include <appmgr/appmgr.h>
-#include <appmgr/appmgr_rdrfp.h>
-#include <deci4p_dbgp/dbgp.h>
-#include <intrmgr/syscall.h>
+#include <kernel/acmgr.h>
+#include <kernel/appmgr.h>
+#include <kernel/appmgr_rdrfp.h>
+#include <driver/dfmgr/dbgp.h>
+#include <kernel/syscall.h>
 #include <kernel/error.h>
-#include <processmgr/processmgr.h>
+#include <kernel/processmgr_driver.h>
 #include <sceerror.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/uid_guid.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/threadmgr_driver.h>
 
 static int _suspendAppTask(void *arg)
 {

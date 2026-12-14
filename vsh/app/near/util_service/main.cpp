@@ -7,7 +7,7 @@
 #include <appmgr.h>
 #include <kernel/threadmgr.h>
 #include <np/np_manager.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 
 extern "C" {
 extern const char sceUserMainThreadName[] = "SceNearUtilServiceMain";

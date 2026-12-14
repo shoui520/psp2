@@ -22,7 +22,7 @@
 #include <kernel/threadmgr.h>
 #include <libkernel/libkernel.h>
 #include "vfs_time.h"
-#include <appmgr/appmgr_savedata.h>
+#include <kernel/appmgr_savedata.h>
 #include "sqlite3.h"
 
 /* SCE errno values (sceerror.h) */

@@ -8,8 +8,8 @@ psp2_module(vs0_sys_external_libcdlg_npeula KIND user COMPILER snc SOURCES
 	eula_index.cpp
 	eula_index_parser.cpp
 	eula_http_job.cpp
-	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(vs0_sys_external_libcdlg_npeula PRIVATE "${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf")

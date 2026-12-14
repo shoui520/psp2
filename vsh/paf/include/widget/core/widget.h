@@ -18,12 +18,12 @@
 #include <std/memory>
 #include <std/string>
 #include <std/vector>
-#include <math/ngp/v2.h>
-#include <math/ngp/v3.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v3.h>
 #include <math/rect.h>
-#include <math/ngp/v4.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/quaternion.h>
+#include <math/using_vectormath/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/quaternion.h>
 #include <versatileparam/idparam.h>
 #include <versatileparam/versatileparam.h>
 #include <widget/core/handler.h>

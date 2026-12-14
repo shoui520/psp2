@@ -16,7 +16,7 @@
 #include <image/image_region.h>
 #include <job/job.h>
 #include <widget/core/widget.h>
-#include <appmgr/appmgr_savedata.h>
+#include <kernel/appmgr_savedata.h>
 #include "savedata_dialog_plugin.h"
 
 struct PluginJobQueueConfig {

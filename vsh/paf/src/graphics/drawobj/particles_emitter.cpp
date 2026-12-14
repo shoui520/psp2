@@ -4,9 +4,9 @@
 #include <stdint.h>
 #include <gxm.h>
 #include <vectormath.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/color.h>
-#include <graphics/effects/particles.h>
+#include <graphics/drawobj/particles.h>
 #include <src/common/frame_count.h>
 #include "../../std/stdc/math.h"
 

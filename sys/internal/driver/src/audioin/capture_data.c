@@ -1,5 +1,5 @@
 #include "audioin_internal.h"
-#include <sysmem/procevent.h>
+#include <kernel/sysmem/procevent.h>
 
 /* This compiler emits these definitions in reverse order. */
 /* Command 421 expands sixteen byte values into a 512-byte interpolated curve.

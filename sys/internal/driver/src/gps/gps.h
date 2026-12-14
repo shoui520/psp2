@@ -2,18 +2,18 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
 #include <kernel/error.h>
-#include <gps/gps.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/sysevent.h>
-#include <sysmem/pmmgr.h>
-#include <acmgr/acmgr.h>
-#include <rtc/rtc.h>
-#include <post_ss_mgr/sblpostssmgr.h>
+#include <driver/gps.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/sysmem/pmmgr.h>
+#include <kernel/acmgr.h>
+#include <driver/rtc.h>
+#include <sbl/sblpostssmgr.h>
 int SceGpsForDriver_092AD9BF(unsigned device, const char *sentence, unsigned size);
 int _sceGpsOpen(int callback);
 int _sceGpsClose(void);

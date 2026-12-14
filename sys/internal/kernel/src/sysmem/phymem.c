@@ -5,9 +5,9 @@
  */
 
 #include "sysmem_internal.h"
-#include <sysmem/uid_guid.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysroot.h>
 
 /* the globals are not static: the unconverted part of the file sets them */
 

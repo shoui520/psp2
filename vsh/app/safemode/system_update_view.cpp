@@ -6,9 +6,9 @@
  */
 #include "safemode_app.h"
 #include <libkernel/libkernel.h>
-#include <iofilemgr/iofilemgr.h>
-#include <vshbridge/vshbridge.h>
-#include <ss_mgr/ss_mgr.h>
+#include <kernel/iofilemgr_driver.h>
+#include <vshbridge.h>
+#include <sbl/ss_mgr.h>
 #include <updater_core/updater_core.h>
 #include <common/main_thread_call_list.h>
 #include <common/main_thread_call.h>

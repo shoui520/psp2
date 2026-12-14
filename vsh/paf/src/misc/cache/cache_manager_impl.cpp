@@ -5,7 +5,7 @@
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_pool.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/new>
 #include <std/stdlib.h>
 

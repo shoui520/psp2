@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <std/string.h>
 #include <common/shared_ptr.h>
 #include "libmtp.h"

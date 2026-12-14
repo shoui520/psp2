@@ -5,8 +5,8 @@ set(MODULE_IMPORT_NAMES
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	location_dialog_plugin.cpp
 	location_dialog_controller.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"

@@ -10,9 +10,9 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <net.h>
-#include <net_ps/netps.h>
-#include <net_ps/netps_gateway.h>
-#include <net_ps/netps_thread.h>
+#include <kernel/netps.h>
+#include <kernel/netps_gateway.h>
+#include <kernel/netps_thread.h>
 
 /* an error the stack returns as a negative BSD errno, as SceNet reports it */
 #define LIBNET_ERROR(errno)		((int)(0x80410100U | (errno)))

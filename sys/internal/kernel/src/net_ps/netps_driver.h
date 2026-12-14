@@ -3,7 +3,7 @@
 
 #include <scetypes.h>
 #include <net.h>
-#include <net_ps/netdrv.h>
+#include <kernel/netdrv.h>
 #include <stddef.h>
 
 struct ifnet;

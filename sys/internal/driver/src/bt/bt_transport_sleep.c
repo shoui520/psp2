@@ -1,9 +1,9 @@
 /* Controller sleep completion; original source filename unavailable. */
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <wlanbt/wlanbt.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/wlanbt.h>
 #include "bt_transport.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 void BtControllerResetTimedOut(void *argument);
 int BtCompleteControllerSleep(BtStack *stack);

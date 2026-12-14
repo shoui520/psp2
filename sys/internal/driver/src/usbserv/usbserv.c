@@ -1,7 +1,7 @@
 /* SceUsbServ: USB port selection, accessory power and suspend/resume service. */
 #include "usbserv.h"
-#include <intrmgr/syscall.h>
-#include <sysmem/sysevent_ids.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysevent_ids.h>
 #include <fw.h>
 
 #define SERV_ERROR(name) ((int)SCE_USBSERV_ERROR_##name)

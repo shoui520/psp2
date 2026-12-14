@@ -11,7 +11,7 @@
 #include <widget/w_camera.h>
 #include <std/math.h>
 #include <std/stdlib.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/touchscreen.h>
 #include "web_view.h"
 
 namespace paf {

@@ -12,26 +12,26 @@
 #include <scetypes.h>
 #include <fw.h>
 #include <kernel/error.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
-#include <sysmem/procevent.h>
-#include <threadmgr/threadcb.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/uid_class.h>
-#include <sysmem/uid_guid.h>
-#include <intrmgr/intrmgr.h>
-#include <acmgr/acmgr.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/utils.h>
-#include <excpmgr/excpmgr.h>
-#include <modulemgr/modulemgr.h>
-#include <processmgr/process.h>
-#include <processmgr/processmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/threadcb.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/intrmgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/utils.h>
+#include <kernel/excpmgr.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/process.h>
+#include <kernel/processmgr_driver.h>
 
 /* SceProcessObject.attr */
 #define PROCESS_ATTR_LOAD_DEBUG		0x00010000	/* name unknown: LoadProcessImage flag */

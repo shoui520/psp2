@@ -7,16 +7,16 @@
  */
 
 #include <stddef.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/uid_class.h>
-#include <sysmem/utils.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/sysmem/utils.h>
 #include <string.h>
 #include <sceerror.h>
-#include <iofilemgr/iofilemgr.h>
-#include <post_ss_mgr/sblpostssmgr.h>
-#include <ss_mgr/ss_mgr.h>
-#include <coredump/coredump.h>
+#include <kernel/iofilemgr_driver.h>
+#include <sbl/sblpostssmgr.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/coredump.h>
 
 #define CAF_HMAC_KEY_SIZE	32
 #define CAF_HMAC_BLOCK_SIZE	64

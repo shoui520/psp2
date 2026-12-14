@@ -13,7 +13,7 @@
 #include <common/shared_ptr.h>
 #include <system/system.h>
 #include <plugin.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <framework.h>
 #include <file/localfile.h>
 #include "../../../shell/src/dbsetup/dbsetup_internal.h"

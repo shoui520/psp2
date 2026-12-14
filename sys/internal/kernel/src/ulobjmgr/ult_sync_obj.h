@@ -4,7 +4,7 @@
  */
 #pragma once
 
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "ulobjmgr_internal.h"
 #include "util.h"
 

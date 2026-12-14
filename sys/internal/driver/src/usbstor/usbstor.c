@@ -18,17 +18,17 @@
  */
 #include <stddef.h>
 #include <stdint.h>
-#include <udcd/udcd.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/cpu.h>
-#include <modulemgr/modulemgr.h>
-#include <idstorage/idstorage.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysmem.h>
-#include <intrmgr/syscall.h>
+#include <driver/udcd.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/idstorage.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/syscall.h>
 #include <kernel/error.h>
-#include <usbstor/usbstor.h>
+#include <driver/usbstor.h>
 
 /* The SDK has no names for these storage-specific error values. */
 #define STOR_ERROR_GENERAL ((int)0x80244101)

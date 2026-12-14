@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <string.h>
 #include <scetypes.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/string>
@@ -25,7 +25,7 @@
 #include <widget/w_scene.h>
 #include <widget/w_box.h>
 #include <widget/w_progress_bar.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "near_dialog_plugin.h"
 
 using namespace paf;

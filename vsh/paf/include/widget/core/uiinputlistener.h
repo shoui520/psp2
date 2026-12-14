@@ -11,8 +11,8 @@
 #include <stdint.h>
 #include <inputdevice/inputdevice.h>
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/pad/pad.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/pad.h>
+#include <inputdevice/touchscreen.h>
 #include <timer/timer.h>
 
 namespace paf {

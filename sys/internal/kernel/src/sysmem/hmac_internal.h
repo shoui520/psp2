@@ -2,7 +2,7 @@
 #ifndef SYSMEM_HMAC_INTERNAL_H
 #define SYSMEM_HMAC_INTERNAL_H
 
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 
 typedef struct HmacAlgorithm {
 	SceSize blockSize;

@@ -8,7 +8,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/new>
 
 #include "musiccore_decoder_manager.h"

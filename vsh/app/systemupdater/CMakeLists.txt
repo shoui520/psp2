@@ -242,7 +242,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	psp2swu_app.cpp
 	index_dat.cpp
 	embedded_resources.S
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c
 
 	# PageWizard, common_gui_dialog, msg_dialog_util, dbgfont
 	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_wizard.cpp
@@ -575,20 +575,20 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PAF}/cg/programs_2014.S
 
 	# SDK & runtime libraries: libsnc, deflt, aes, sha256, sha1, libsas, libgcc, libpvf, libSceFt2, stubs
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64mod.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64shr.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr2.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64mod.c
+	${PSP2_SRC}/toolchains/libsnc/i64shr.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr2.c
 	${PSP2_SRC}/sys/sdk/target/src/deflt/crc.S
 	${PSP2_SRC}/sys/sdk/target/src/deflt/zlibhdr.c
 	${PSP2_SRC}/sys/sdk/target/src/deflt/deflate.S
 	${PSP2_SRC}/sys/sdk/target/src/deflt/deflate_common.c
-	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
-	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
 	${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c
 	${PSP2_SRC}/sys/sdk/target/src/sha256/sha256.S
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
@@ -599,9 +599,9 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${FT2_DIR}/setjmp.S
 	${FT2_DIR}/libc.c
 	${swu_ft2_SOURCES}
-	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_io_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_nvs_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_io_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_nvs_stub.c
 )
 
 # 2014 PAF GPU programs compiled from Cg
@@ -666,17 +666,17 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--defsym=SceFt2_04DCBE87=FT_New_Memory
 	-Wl,--defsym=sce_paf_private_exit=exit)
 
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS SCE_CRT0_SDK_VERSION=0x00996100)
 
 set_source_files_properties(${swu_updater_SOURCES} PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=24)
 
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES
 	COMPILE_DEFINITIONS LIBSNC_0996)
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr2.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr2.c
 	PROPERTIES COMPILE_OPTIONS -Xblxcall=1)
 
 set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/dbgfont/libdbgfont.c PROPERTIES
@@ -700,10 +700,10 @@ set_property(SOURCE
 	${swu_libgcc}/uldivmod.S
 	APPEND PROPERTY COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c PROPERTIES
 	COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;SCE_AES_2014"
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/aes/aes.S PROPERTIES
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S PROPERTIES
 	COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;SCE_AES_2014")
 
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c PROPERTIES
@@ -719,10 +719,10 @@ set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/sha1/sha1.S PROPERTIE
 	COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;SCE_SHA1_2014")
 
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_io_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_nvs_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_io_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_nvs_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_stub.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48 COMPILE_OPTIONS -fno-stack-protector)
 
 # Third-party and PAF per-file SNC inlining budgets (matching vsh/paf/CMakeLists.txt)

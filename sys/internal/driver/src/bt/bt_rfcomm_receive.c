@@ -1,6 +1,6 @@
 /* RFCOMM frame reception; original source filename unavailable. */
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 uintptr_t BtSerialPortOpened(BtConnection *connection);
 int BtSendRfcommData(BtConnection *connection, unsigned int dlci,

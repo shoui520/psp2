@@ -1,6 +1,6 @@
 /* Descriptive file name: the original has no source-file debug records. */
 #include <kernel/error.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "magicgate_private.h"
 
 MagicGateDriver magicGateDriver;

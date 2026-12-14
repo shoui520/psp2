@@ -38,7 +38,7 @@
 -#include "fvwrite.h"
 +#include <stdint.h>
 +#include <string.h>
-+#include <sysmem/sysclib.h>
++#include <kernel/sysmem/sysclib.h>
  
 -/*
 - * Define FLOATING_POINT to get floating point.

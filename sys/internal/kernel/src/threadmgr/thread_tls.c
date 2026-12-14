@@ -6,12 +6,12 @@
 
 #include <string.h>
 #include "private.h"
-#include <intrmgr/intrmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
 #include "syscall_context.h"
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
 
 #define TLS_SLOT_FIRST			2
 #define TLS_SLOT_COUNT			8

@@ -3,7 +3,7 @@
  * signed with a console secret.
  */
 
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 #include "post_ss_mgr_internal.h"
 
 #define SEALED_KEY_MAGIC	"pfsSKKey"

@@ -8,9 +8,9 @@
 #include <scetypes.h>
 #include <ces/libces_ucs.h>
 #include <plugin.h>
-#include <cxml/cxml.h>
+#include <resource/cxml/cxml.h>
 #include <file/localfile.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <common/char_encoding.h>
 #include <std/string>
 #include <std/string.h>

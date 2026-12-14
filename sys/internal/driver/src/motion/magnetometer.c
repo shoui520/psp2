@@ -1,9 +1,9 @@
 /* Compass identification, factory adjustment and self-test. */
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <lowio/gpio.h>
-#include <lowio/i2c.h>
-#include <motion/motion_dev.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/gpio.h>
+#include <driver/i2c.h>
+#include <driver/motion_dev.h>
 #include "magnetometer.h"
 
 #define MAGN_I2C_BUS	1

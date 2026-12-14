@@ -1,8 +1,8 @@
-#include <sysmem/sysmem.h>
-#include <update_mgr/update_mgr.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/update_mgr.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
 #include "update_objects.h"
 
 int UpdateUtilWritePartition(const void *buffer, uint64_t size, uint64_t offset,

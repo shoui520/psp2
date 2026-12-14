@@ -1,10 +1,10 @@
 /* Bluetooth imaging exchange; original source filename unavailable. */
 #include <string.h>
 #include <stdio.h>
-#include <acmgr/acmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 #include <sceerror.h>
 
 BtImageSendState gBtImageSend;

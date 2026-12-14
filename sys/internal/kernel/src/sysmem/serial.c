@@ -7,14 +7,14 @@
  * only the debug output.
  */
 
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "sysmem_internal.h"
-#include <sysmem/suspend.h>
-#include <lowio/uart_regs.h>
-#include <lowio/pervasive.h>
-#include <sysmem/uart.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/suspend.h>
+#include <driver/uart_regs.h>
+#include <driver/pervasive.h>
+#include <kernel/sysmem/uart.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysroot.h>
 
 /* what each build has */
 #if !defined(SYSMEM_TZS) && !defined(SYSMEM_NSKBL)

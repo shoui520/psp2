@@ -9,7 +9,7 @@ psp2_module(vs0_vsh_common_dbsetup KIND user COMPILER snc SOURCES
 	../dbutil/connection.cpp
 	../dbutil/dcn_client.cpp
 	../dbutil/statement.cpp
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
 )
 target_include_directories(vs0_vsh_common_dbsetup PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"

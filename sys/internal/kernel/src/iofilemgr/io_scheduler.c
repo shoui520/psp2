@@ -6,10 +6,10 @@
  * to the dispatcher and waits for its result.
  */
 
-#include <intrmgr/syscall.h>
+#include <kernel/syscall.h>
 #include "iofilemgr_internal.h"
-#include <threadmgr/threadmgr.h>
-#include <acmgr/acmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/acmgr.h>
 
 SceUID g_ioSchedHeap;
 

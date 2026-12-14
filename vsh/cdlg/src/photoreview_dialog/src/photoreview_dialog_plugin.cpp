@@ -19,8 +19,8 @@
 #include <plugin.h>
 #include <module/module.h>
 #include <common/main_thread_call_list.h>
-#include <math/ngp/v4.h>
-#include <memory/heap_allocator.h>
+#include <math/using_vectormath/v4.h>
+#include <allocator/heap_allocator.h>
 #include "../../cdlg_mgr/common_dialog_mgr.h"
 #include "../../cdlg_main/common_dialog_main.h"
 #include "photoreview_dialog_plugin.h"

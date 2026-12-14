@@ -7,8 +7,8 @@
 #include <dtrace/sce/dtrace_security.h>
 #include <dtrace/sce/dtrace_thread.h>
 #include <dtrace/sce/sce_profile.h>
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadcb.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadcb.h>
 
 /* the CPSR's mode field (ARM's names) */
 #define CPSR_MODE_MASK	0x1f

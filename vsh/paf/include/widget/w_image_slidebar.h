@@ -9,7 +9,7 @@
 
 #include <stdint.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <std/list>
 #include <timer/timer.h>
 #include <widget/core/widget.h>

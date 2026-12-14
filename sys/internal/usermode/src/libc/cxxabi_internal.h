@@ -6,7 +6,7 @@
 #include <exception>
 #include <typeinfo>
 #include "unwinder.h"
-#include "../../../../sdk/target/src/libsnc/rtti.h"
+#include "../../../../../toolchains/libsnc/rtti.h"
 
 #define SCE_LIBC_TERMINATE_CODE		0x108	/* sceKernelCallAbortHandler: terminate() */
 #define SCE_LIBC_UNEXPECTED_CODE	0x109	/* sceKernelCallAbortHandler: unexpected() */

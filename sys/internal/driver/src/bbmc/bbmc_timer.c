@@ -1,11 +1,11 @@
 /* SceBbmc: timer queue owner (Sony's bbmc_timer.c). */
 #include <stddef.h>
 #include <string.h>
-#include <sysmem/debug.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/threadmgr_driver.h>
 #include "bbmc_memory.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 typedef struct BbmcTimerNode {
 	struct BbmcTimerNode *previous;

@@ -1,6 +1,6 @@
 /* Sony venezia/vnzmem.c: RPC communication-memory allocator. */
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
 #include "../venezia_internal.h"
 
 VeneziaCommunicationMemory g_veneziaCommunicationMemory;

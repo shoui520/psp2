@@ -12,9 +12,9 @@
 #include <graphics/drawobj/plane_obj.h>
 #include <graphics/drawobj/text_obj.h>
 #include <graphics/text/text_layout.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <std/vector>
 #include <timer/timer.h>
 #include <versatileparam/resourceparam.h>

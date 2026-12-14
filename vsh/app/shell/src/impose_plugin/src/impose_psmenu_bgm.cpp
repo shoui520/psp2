@@ -20,7 +20,7 @@
 #include <widget/w_slidebar.h>
 #include <widget/w_text.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "../../livespace_db/livespace_db_internal.h"
 #include "../../livespace_db/lsdb_keys.h"
 #include "../../applauncher_plugin/src/applauncher.h"

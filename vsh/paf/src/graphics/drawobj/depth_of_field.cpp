@@ -6,11 +6,11 @@
 #include <stdint.h>
 #include <vectormath.h>
 #include <common/shared_ptr.h>
-#include <graphics/arl/gxm/gxm_shader.h>
+#include <../src/graphics/arl/gxm/gxm_shader.h>
 #include <graphics/color.h>
-#include <graphics/effects/post_effects.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <graphics/drawobj/post_effects.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 
 using namespace sce::Vectormath::Simd::Aos;
 using sce::Vectormath::Simd::floatInVec;

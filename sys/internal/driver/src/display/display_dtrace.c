@@ -1,8 +1,8 @@
 /* SceDisplay: the DTrace probe __interrupt_vblank (SGI 8, subinterrupt 1). */
 #include <scetypes.h>
-#include <intrmgr/intrmgr.h>
+#include <kernel/intrmgr.h>
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "display_internal.h"
 
 /* From 4.00 a failure is reported with Sony's file name and line number (__LINE__: the

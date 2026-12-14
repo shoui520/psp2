@@ -5,13 +5,13 @@
 
 #include <sceerror.h>
 #include <kernel/error.h>
-#include <sysmem/cp15.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
 #include "dbgp_internal.h"
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 #define EXCP_INFO_MAX		32
 

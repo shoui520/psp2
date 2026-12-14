@@ -1,5 +1,5 @@
 /* Shared DES key utilities; names are descriptive (original names unknown). */
-#include <sysmem/des.h>
+#include <kernel/sysmem/des.h>
 #include <fw.h>
 
 #if FW_IS_400

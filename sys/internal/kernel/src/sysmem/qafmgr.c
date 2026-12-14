@@ -3,9 +3,9 @@
  * query is one bit of SceKblParam.qa_flags.
  */
 
-#include <kernel_boot_loader/kbl_param.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/sysroot.h>
+#include <kernel/kbl_param.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/sysroot.h>
 
 /* bit `bit` of qa_flags[index] */
 static inline int QafMgrFlag(unsigned int index, unsigned int bit)

@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
-#include <modulemgr/modulemgr_syscall.h>
+#include <kernel/modulemgr_syscall.h>
 #include <libkernel/libkernel.h>
 #include "near_dialog_internal.h"
 

@@ -6,7 +6,7 @@
 #pragma once
 
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 
 #define DTRACE_LOG_PREFIX	"[dtrace] "
 

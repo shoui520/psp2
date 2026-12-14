@@ -4,7 +4,7 @@
  */
 
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 
 #if FW_DEBUG
 SCE_DBGINFO_DEFINE(static, sceSblACMgrModuleStartRecord, 120, "sceSblACMgrModuleStart");

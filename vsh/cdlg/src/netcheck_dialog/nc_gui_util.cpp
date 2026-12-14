@@ -10,7 +10,7 @@
 #include <std/string.h>
 #include <std/stdio.h>
 #include <std/ctype.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <plugin.h>
 #include <timer/timer.h>
 #include <graphics/drawobj/plane_obj.h>
@@ -20,7 +20,7 @@
 #include <widget/w_rich_text.h>
 #include <widget/w_busyindicator.h>
 #include <libkernel/libkernel.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <patch_chk_plugin.h>
 #include "src/livespace_db/lsdb_keys.h"
 

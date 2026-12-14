@@ -1,5 +1,5 @@
 #include "spkg_peripherals.h"
-#include <update_mgr/update_mgr.h>
+#include <kernel/update_mgr.h>
 #include "touch_update.h"
 #include "snvs.h"
 

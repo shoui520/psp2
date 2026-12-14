@@ -7,19 +7,19 @@
  * next read.
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
-#include <intrmgr/intrmgr.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/intrmgr.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <sdbgsdio/sdbgsdio.h>
-#include <sdbgsdio/sdio_window.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/barrier.h>
+#include <driver/dfmgr/sdbgsdio.h>
+#include <driver/dfmgr/sdio_window.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/barrier.h>
 
 #define SDBG_SDIO_CHANNELS	4
 #define SDBG_SDIO_PADDR		SDIO_WINDOW_PADDR(0)

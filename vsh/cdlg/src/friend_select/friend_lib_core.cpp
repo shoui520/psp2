@@ -18,7 +18,7 @@
 #include <graphics/surface/surface_pool.h>
 #include <image/image.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <thread/thread.h>
 #include <timer/timer.h>
 #include <widget/core/widget.h>

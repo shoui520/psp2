@@ -6,7 +6,7 @@
  */
 
 #include "sysmem_internal.h"
-#include <sysmem/procevent.h>
+#include <kernel/sysmem/procevent.h>
 
 /* report a handler slower than this, in microseconds */
 #define PROC_EVENT_SLOW			100000

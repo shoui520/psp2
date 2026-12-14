@@ -1,7 +1,7 @@
 #pragma once
 
 #include <scetypes.h>
-#include <syscon/syscon.h>
+#include <driver/ernie/syscon.h>
 
 typedef struct BbmcControl BbmcControl;
 struct ThreadmgrFastMutex;

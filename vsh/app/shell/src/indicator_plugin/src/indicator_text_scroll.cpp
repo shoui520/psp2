@@ -8,8 +8,8 @@
 #include <scetypes.h>
 #include <std/string>
 #include <common/shared_ptr.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <timer/timer.h>
 #include <widget/core/widget.h>
 #include <widget/w_scene.h>

@@ -7,17 +7,17 @@
 #include <stddef.h>
 #include <fw.h>
 #include <string.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/procevent.h>
-#include <motion_dummy/motion_dummy.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/sysevent.h>
-#include <intrmgr/syscall.h>
-#include <touch_dummy/touch_dummy.h>
-#include <touch/touch.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/procevent.h>
+#include <driver/motion_dummy.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/syscall.h>
+#include <driver/touch_dummy.h>
+#include <driver/touch.h>
 
 struct touchOwner {
 	int pid;

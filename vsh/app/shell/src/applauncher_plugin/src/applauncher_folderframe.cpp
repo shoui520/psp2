@@ -7,15 +7,15 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_vertex_array.h>
+#include <vsh/paf/src/graphics/arl/arl_defines.h>
+#include <vsh/paf/src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <vsh/paf/src/graphics/arl/gxm/gxm_vertex_array.h>
 #include <graphics/drawobj/draw_obj.h>
 #include <graphics/drawobj/draw_env.h>
 #include <graphics/drawobj/plane_obj.h>
 #include <graphics/surface/surface.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/quaternion.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/quaternion.h>
 #include "applauncher_folderframe.h"
 
 using namespace paf;

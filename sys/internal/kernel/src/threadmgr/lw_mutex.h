@@ -8,7 +8,7 @@
 
 #include "private.h"
 #include "mutex.h"
-#include <threadmgr/lw_mutex.h>
+#include <kernel/lw_mutex.h>
 
 #define LW_MUTEX_ATTR_UNLIMITED		0x00004000
 

@@ -12,7 +12,7 @@
 #include <ipmi/session.h>
 #include <np/np_common.h>
 #include <np/np_error.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_community_ipc.h"
 
 /* TUS IPC create-request parameter (204 bytes = 0xCC) */

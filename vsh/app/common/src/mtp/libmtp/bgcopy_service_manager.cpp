@@ -12,7 +12,7 @@
 #include "mtp_internal.h"
 extern "C" {
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 }
 
 /* the build Sony's trace path names: one per firmware */

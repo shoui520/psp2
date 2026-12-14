@@ -13,12 +13,12 @@
 #include <np/np_common.h>
 #include <np/np_manager.h>
 #include <np/np_trophy.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "../../../../../lowlayer/src/blocking_ipc/blocking_ipc_client.h"
 
 extern "C" {
 #if !FW_DEVKIT
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #endif
 
 /* SceNpManager internal exports */

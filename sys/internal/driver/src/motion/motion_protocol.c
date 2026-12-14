@@ -1,7 +1,7 @@
 /* Sensor command encoding and response decoding. */
 #include "motion_command.h"
 #include <string.h>
-#include <motion/motion_dev.h>
+#include <driver/motion_dev.h>
 
 void motionInitReadBlockRequest(MotionSensorResponse *request,
 	uint8_t block, uint8_t mode)

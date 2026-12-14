@@ -9,17 +9,17 @@
 #include <std/string.h>
 #include <vectormath.h>
 #include <framework.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_framebuffer_copy.h>
-#include <graphics/arl/gxm/gxm_shader.h>
-#include <graphics/arl/gxm/gxm_texture.h>
-#include <graphics/arl/gxm/gxm_vertex_array.h>
+#include <vsh/paf/src/graphics/arl/arl_defines.h>
+#include <vsh/paf/src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <vsh/paf/src/graphics/arl/gxm/gxm_framebuffer_copy.h>
+#include <vsh/paf/src/graphics/arl/gxm/gxm_shader.h>
+#include <vsh/paf/src/graphics/arl/gxm/gxm_texture.h>
+#include <vsh/paf/src/graphics/arl/gxm/gxm_vertex_array.h>
 #include <graphics/color.h>
 #include <graphics/surface/surface.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 
 using paf::common::SharedPtr;
 using paf::graph::PlaneObj;

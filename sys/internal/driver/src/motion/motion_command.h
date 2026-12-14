@@ -3,8 +3,8 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <motion/motion_dev.h>
-#include <motion/motion_command.h>
+#include <driver/motion_dev.h>
+#include <driver/motion_command.h>
 #include "magnetometer.h"
 
 typedef struct MotionSensorStatistics {

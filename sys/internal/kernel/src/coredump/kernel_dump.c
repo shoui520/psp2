@@ -7,8 +7,8 @@
  */
 
 #include <scetypes.h>
-#include <threadmgr/threadmgr.h>
-#include <coredump/coredump.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/coredump.h>
 #include "writer_internal.h"
 
 /* the request id of the dump in progress; -1 none, -2 the end failed to unlock */

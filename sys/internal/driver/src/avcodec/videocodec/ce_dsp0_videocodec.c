@@ -1,11 +1,11 @@
 /* Sony source: videocodec/ce_dsp0_videocodec.c. */
 #include "../audiodec/audiodec_internal.h"
 #include "videocodec_internal.h"
-#include <sysmem/debug.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/sysmem/cpu.h>
 #include <string.h>
 
 int dsp0VideocodecLocalStorageId = -1;

@@ -1,12 +1,12 @@
 #include "ssmgr_internal.h"
-#include <dmacmgr/dmacmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/utils.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
-#include <intrmgr/syscall.h>
-#include <ss_mgr/ss_mgr.h>
+#include <kernel/dmacmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/utils.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/syscall.h>
+#include <sbl/ss_mgr.h>
 #include <kernel/error.h>
 #include <sceerror.h>
 

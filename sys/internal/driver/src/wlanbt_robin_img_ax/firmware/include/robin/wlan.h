@@ -2,8 +2,8 @@
 #define ROBIN_WLAN_H
 
 #include <stdint.h>
-#include <wlanbt/wlanbt_protocol.h>
-#include <net_ps/ethernet.h>
+#include <driver/wlanbt_protocol.h>
+#include <kernel/ethernet.h>
 #include "robin/buffer.h"
 
 /* IEEE 802.11 capability information field (Sony builds it bit by bit in a local) */

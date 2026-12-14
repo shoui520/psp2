@@ -12,12 +12,12 @@
 #include <common/main_thread_call_list.h>
 #include <common/string_util.h>
 #include <appmgr.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <net/net.h>
 #include <libnetctl.h>
 #include <libssl.h>
 #include <libhttp.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 
 using namespace paf;
 

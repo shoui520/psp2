@@ -1,6 +1,6 @@
 /* Descriptive source name: the original library has no debug records. */
 #include "buffer.h"
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 
 int MarlinSha1Create(SceSha1Context **context)
 {

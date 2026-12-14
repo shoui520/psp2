@@ -3,10 +3,10 @@
  * flags per mode, and the access check every operation begins with.
  */
 
-#include <threadmgr/threadmgr.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/cpu.h>
-#include <acmgr/acmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/acmgr.h>
 #include "pfsmgr_internal.h"
 
 #define PFS_ACMGR_ATTR		6	/* SceSblACMgrValue.type of a file attribute */

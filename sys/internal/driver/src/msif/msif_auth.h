@@ -3,7 +3,7 @@
 
 #include "library.h"
 #include "msif_ecdsa.h"
-#include <sysmem/aes.h>
+#include <kernel/sysmem/aes.h>
 
 union MsifEcdsaParameters {
 	struct {

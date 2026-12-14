@@ -4,9 +4,9 @@
 
 #include <scetypes.h>
 #include <kernel/error.h>
-#include <sysmem/address_space.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <address_space.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "sdbgp_internal.h"
 
 int sceKernelAddressSpaceGetMMUL1Info(SceUID asid, uintptr_t va, SceKernelMMUL1Info *info)

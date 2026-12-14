@@ -2,19 +2,19 @@
 
 #include <stdint.h>
 #include <string.h>
-#include <sysmem/sysroot_bt.h>
-#include <intrmgr/syscall.h>
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <bt/bt_hid.h>
-#include <bt/bt_event.h>
-#include <bt/bt_registered.h>
-#include <bt/bt_pairing.h>
-#include <bt/bt_audio.h>
-#include <bt/bt_test.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot_bt.h>
+#include <kernel/syscall.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/bt_hid.h>
+#include <driver/bt_event.h>
+#include <driver/bt_registered.h>
+#include <driver/bt_pairing.h>
+#include <driver/bt_audio.h>
+#include <driver/bt_test.h>
+#include <kernel/sysmem/sysmem.h>
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 #include "bt_transport.h"
 
 /* Name unknown; the final argument selects user-buffer copying. */

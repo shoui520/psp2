@@ -1,13 +1,13 @@
 #include "dmac5mgr.h"
 #include "ssmgr_internal.h"
-#include <sysmem/debug.h>
-#include <intrmgr/syscall.h>
-#include <ss_mgr/ss_mgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <dmacmgr/dmac_regs.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/syscall.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/dmac_regs.h>
+#include <kernel/sysmem/sysroot.h>
 #include <sceerror.h>
 
 SceDmac5KeyringRegisters *dmacKeyringRegisters;

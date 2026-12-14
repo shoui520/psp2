@@ -8,7 +8,7 @@
 #include <file/file.h>
 #include <file/localfile.h>
 #include <kernel/iofilemgr.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/new>
 #include <std/stdlib.h>
 #include <std/string.h>

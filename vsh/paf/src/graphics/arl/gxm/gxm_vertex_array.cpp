@@ -4,10 +4,10 @@
  */
 #include <stdint.h>
 #include <gxm.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_shader.h>
-#include <graphics/arl/gxm/gxm_vertex_array.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_shader.h>
+#include <../src/graphics/arl/gxm/gxm_vertex_array.h>
 #include <graphics/color.h>
 #include <graphics/surface/surface.h>
 

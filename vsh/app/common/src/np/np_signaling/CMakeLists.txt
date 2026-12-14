@@ -13,11 +13,11 @@ psp2_module(vs0_sys_external_np_signaling KIND user COMPILER snc SOURCES
 	../../../../../../sys/sdk/target/src/hmac/libhmac.c
 	../../../../../../sys/sdk/target/src/sha1/libsha1.c
 	../../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
-	../../../../../../sys/sdk/target/src/libsnc/i64ops.c
-	../../../../../../sys/sdk/target/src/libsnc/i32ops.c
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
-	../../../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
+	../../../../../../toolchains/libsnc/i64ops.c
+	../../../../../../toolchains/libsnc/i32ops.c
+	../../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../../toolchains/libsnc/aeabi_div0.c
 )
 target_include_directories(vs0_sys_external_np_signaling PRIVATE
 	"${PSP2_SRC}/vsh/lowlayer/src"
@@ -50,4 +50,4 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 )
 # Sony built libsnc's 64-bit helpers with stack guards on every function
-set_source_files_properties(../../../../../../sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
+set_source_files_properties(../../../../../../toolchains/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)

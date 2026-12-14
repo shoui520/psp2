@@ -4,13 +4,13 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <sysmem/sysmem.h>
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
 #include "audio_regs.h"
 #include "srcmix.h"
-#include <lowio/pervasive.h>
+#include <driver/pervasive.h>
 
 int audioEnableI2s(int port);
 

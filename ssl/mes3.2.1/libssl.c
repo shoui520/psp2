@@ -8,9 +8,9 @@
 #include <scetypes.h>
 #include <sceerror.h>
 #include <libssl.h>
-#include <libssl/sslinternal.h>
-#include <libssl/name.h>
-#include <libssl/object.h>
+#include <ssl/mes3.2.1/include/sslinternal.h>
+#include <ssl/mes3.2.1/include/name.h>
+#include <ssl/mes3.2.1/include/object.h>
 #include <libkernel/libkernel.h>
 #include <kernel/sysmem.h>
 #include <kernel/iofilemgr.h>

@@ -1,7 +1,7 @@
 /* Sony: access_control.c */
-#include <threadmgr/threadmgr.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/debug.h>
 
 #include "exfatfs_internal.h"
 

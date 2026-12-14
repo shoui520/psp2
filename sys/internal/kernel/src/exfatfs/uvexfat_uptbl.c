@@ -1,4 +1,4 @@
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "exfatfs_internal.h"
 
 int UVFAT_readupcasetable(SceExfatfsSharedResource *sharedResource,

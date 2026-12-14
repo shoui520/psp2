@@ -1,8 +1,8 @@
 /* Process capability queries used by Sysroot and DIP-switch services. */
 #include <stdint.h>
 #include <scetypes.h>
-#include <authmgr/sblauthmgr.h>
-#include <acmgr/acmgr.h>
+#include <sbl/sblauthmgr.h>
+#include <kernel/acmgr.h>
 
 /* Names unknown; capabilities are numbered most-significant bit first. */
 __attribute__((noinline))

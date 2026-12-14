@@ -9,16 +9,16 @@
 #include <vectormath.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/color.h>
-#include <graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_defines.h>
 #include <math/math.h>
 #include <src/std/stdc/math.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/drawobj/draw_env_flush.h>
 #include <graphics/drawobj/panel_obj.h>
-#include <graphics/effects/custom_trail.h>
-#include <graphics/effects/panel_renderer.h>
+#include <graphics/drawobj/custom_trail.h>
+#include <graphics/drawobj/panel_renderer.h>
 #ifdef PAF_BUILD_2014
-#include <graphics/effects/particles.h>
+#include <graphics/drawobj/particles.h>
 #endif
 #include <graphics/signed_angle.h>
 #include <std/list>

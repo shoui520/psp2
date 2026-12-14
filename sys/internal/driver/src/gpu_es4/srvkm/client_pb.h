@@ -5,8 +5,8 @@
 #ifndef CLIENT_PB_H
 #define CLIENT_PB_H
 
-#include <gpu/memory_sce.h>
-#include <gpu/device_sce.h>
+#include <graphics/gxm/memory_sce.h>
+#include <graphics/gxm/device_sce.h>
 
 typedef struct SGX_PBDESC SGX_PBDESC;
 

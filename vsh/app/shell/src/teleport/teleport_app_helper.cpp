@@ -18,8 +18,8 @@
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <plugin.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
 #include <string.h>
 
 extern "C" {

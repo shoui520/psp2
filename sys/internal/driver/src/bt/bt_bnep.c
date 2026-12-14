@@ -1,6 +1,6 @@
 /* BNEP channel setup; original source filename unavailable. */
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 void BtRetryBnep(void *argument);
 

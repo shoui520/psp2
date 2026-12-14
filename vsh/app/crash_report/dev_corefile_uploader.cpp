@@ -4,7 +4,7 @@
 #include "corefile_uploader.h"
 
 #include <std/string.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 
 using namespace paf;
 

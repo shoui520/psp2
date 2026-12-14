@@ -1,6 +1,6 @@
 /* Bluetooth network packet processing; original filename unavailable. */
 #include "bt_internal.h"
-#include <net_ps/netps_gateway.h>
+#include <kernel/netps_gateway.h>
 #include <string.h>
 #include "bt_transport.h"
 

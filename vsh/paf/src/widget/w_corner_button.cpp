@@ -8,9 +8,9 @@
 #include <common/resource_hooks.h>
 #include <common/shared_ptr.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <versatileparam/resourceparam.h>
 #include <widget/core/environment.h>
 #include <widget/core/event.h>

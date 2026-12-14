@@ -3,13 +3,13 @@
  * resource recovery, process local storage and the process queries
  */
 
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
 #include "processmgr_internal.h"
-#include <modulemgr/modulemgr_patch.h>
-#include <processmgr/processmgr.h>
-#include <processmgr/process_info.h>
-#include <sysmem/sysroot_processmgr.h>
+#include <kernel/modulemgr_patch.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/process_info.h>
+#include <kernel/sysmem/sysroot_processmgr.h>
 #include <kernel/processmgr.h>
 #include <kernel/error.h>
 #define strncpy __builtin_strncpy

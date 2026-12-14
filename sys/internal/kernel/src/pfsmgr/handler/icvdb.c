@@ -3,8 +3,8 @@
  * file indexes, unicv.db, and setting up a file's icv tree for checking.
  */
 
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
 #include "pfsmgr_internal.h"
 
 #define SCE_PFS_ERROR_BAD_ICV_TYPE	0x80142009	/* name unknown */

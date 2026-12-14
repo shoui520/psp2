@@ -7,9 +7,9 @@
 #include <dtrace/heap.h>
 #include <dtrace/sce/dtrace_process.h>
 #include <dtrace/utility.h>
-#include <intrmgr/intrmgr.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/cpu.h>
+#include <kernel/intrmgr.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/cpu.h>
 #include "../../dtracep_module.h"
 #include "../../dtracep_pmep.h"
 

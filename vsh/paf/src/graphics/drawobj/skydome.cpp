@@ -6,8 +6,8 @@
 #include <stdint.h>
 #include <vectormath.h>
 #include <graphics/color.h>
-#include <graphics/effects/wave_renderer.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <graphics/drawobj/wave_renderer.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/camera.h>
 #include "../../std/stdc/math.h"
 #include <graphics/drawobj/effect_path.h>

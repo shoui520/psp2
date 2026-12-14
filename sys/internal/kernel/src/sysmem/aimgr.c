@@ -5,10 +5,10 @@
  */
 
 #include <stddef.h>
-#include <kernel_boot_loader/kbl_param.h>
-#include <ss_mgr/ss_mgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/sysroot.h>
+#include <kernel/kbl_param.h>
+#include <sbl/ss_mgr.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/sysroot.h>
 
 #define PRODUCT_CODE_TEST		0x100
 #define PRODUCT_CODE_TOOL		0x101

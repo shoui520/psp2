@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include <std/string>
 #include <datetime/datetime.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 
 struct CalendarColorEntry {
 	int64_t colorId;

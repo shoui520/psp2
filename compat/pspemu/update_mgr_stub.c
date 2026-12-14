@@ -7,8 +7,8 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <modulemgr/certified_file.h>
-#include <update_mgr/update_mgr.h>
+#include <kernel/certified_file.h>
+#include <kernel/update_mgr.h>
 #include "deflt.h"
 
 /* 0x8103a774 */

@@ -5,7 +5,7 @@
  */
 #include <sys/dtrace_impl.h>
 #include <dtrace/utility.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 
 #define DTRACE_COPY_FAULT(addr) {						\
 	DTRACE_CPUFLAG_SET(CPU_DTRACE_BADADDR);					\

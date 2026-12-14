@@ -45,7 +45,7 @@ static inline const CommonGuiDialogLayout &DefaultLayout();
 
 #define COMMON_GUI_DIALOG_DEFAULT_LAYOUT	DefaultLayout()
 
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 /* the exported layouts the library's own code opens, as constants */
 static const CommonGuiDialogLayout s_layoutAF75CA6D = {

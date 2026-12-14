@@ -10,7 +10,7 @@
 #include <std/string>
 #include <kernel/threadmgr.h>
 #include <kernel/iofilemgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <framework.h>
 #include <file/localfile.h>
 #include <dir/dir.h>

@@ -1,7 +1,7 @@
 #include "update_internal.h"
 #include "snvs.h"
-#include <sm_comm/sm_comm.h>
-#include <syscon/syscon.h>
+#include <sbl/sm_comm.h>
+#include <driver/ernie/syscon.h>
 
 int SpkgInfoUtilGetNVSFlagStatus(uint32_t *status, uint32_t *flags)
 {

@@ -17,8 +17,8 @@
 #include <framework.h>
 #include <plugin.h>
 #include <widget/w_plane.h>
-#include <common_gui_dialog/common_gui_dialog.h>
-#include <appmgr/appmgr.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
+#include <kernel/appmgr.h>
 
 #include "../../esecron/include/esebase.hpp"
 #include "../../esecron/include/esetask.hpp"

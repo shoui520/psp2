@@ -17,9 +17,9 @@
 #include <kernel/iofilemgr_stat.h>
 #include <kernel/threadmgr.h>
 #include <kernel/constant.h>
-#include <sysmodule/sysmodule.h>
-#include <sysmodule/sysmodule_ids.h>
-#include <npdrm/npdrm.h>
+#include <kernel/sysmodule.h>
+#include <kernel/sysmodule_ids.h>
+#include <sbl/npdrm.h>
 #include <np/np_kdc/np_kdc.h>
 #include <std/stdio.h>
 #include <std/string>

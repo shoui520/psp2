@@ -2,7 +2,7 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
-#include <acmgr/acmgr.h>
+#include <kernel/acmgr.h>
 #include <kernel/error.h>
 
 /* SceSblACMgr's own error codes (no Sony names found) */

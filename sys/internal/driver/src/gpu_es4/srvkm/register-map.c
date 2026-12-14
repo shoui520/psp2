@@ -1,8 +1,8 @@
 /* Native GPU register mapping and register-dump storage helpers. */
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "gpu-dump.h"
-#include <gpu/sgx_regs.h>
-#include <sysmem/sysclib.h>
+#include <graphics/gxm/sgx_regs.h>
+#include <kernel/sysmem/sysclib.h>
 
 GpuDumpRegion gpuDumpRegion;
 

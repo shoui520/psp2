@@ -6,10 +6,10 @@
  */
 
 #include "intrmgr.h"
-#include <sysmem/pl310_regs.h>
-#include <threadmgr/threadcb.h>
-#include <sysmem/cp15.h>
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/pl310_regs.h>
+#include <kernel/threadcb.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/uid_guid.h>
 
 #define INTR_MONCALL_SET_SHARED_MEMORY	0x101	/* SCE_MONCALL_SET_SHARED_MEMORY */
 #define INTR_MONCALL_UNMAP_KBL		0x103	/* SCE_MONCALL_UNMAP_KBL */

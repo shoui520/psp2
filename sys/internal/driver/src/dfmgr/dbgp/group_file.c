@@ -4,10 +4,10 @@
  */
 
 #include <kernel/error.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sysclib.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
 #include "dbgp_internal.h"
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 typedef struct DbgpFileRequest {
 	DbgpPrefix prefix;

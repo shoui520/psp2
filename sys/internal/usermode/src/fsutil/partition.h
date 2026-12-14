@@ -3,8 +3,8 @@
 
 #include <stdint.h>
 #include <scetypes.h>
-#include <sdstor/mbr.h>
-#include <sdstor/sdstor.h>
+#include <driver/mbr.h>
+#include <driver/sdstor.h>
 
 int _fs_util_get_device_info(const char *blockDeviceName, void *buffer,
 			     unsigned int bufferSize);

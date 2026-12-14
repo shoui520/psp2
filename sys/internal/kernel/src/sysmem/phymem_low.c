@@ -5,8 +5,8 @@
  * and a static one; the kernel picks them by memory type code.
  */
 
-#include <sysmem/dipsw.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sysmem_internal.h"
 
 /* the memory type codes the exports take */

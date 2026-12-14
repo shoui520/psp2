@@ -4,7 +4,7 @@
  */
 #include "host_common.h"
 
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include <libsha1.h>
 #include <string.h>
 

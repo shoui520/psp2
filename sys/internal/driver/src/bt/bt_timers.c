@@ -1,8 +1,8 @@
 /* Bluetooth delta timers; original source filename unavailable. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "bt_internal.h"
 #include "bt_transport.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 int BtTimerThread(SceSize argumentSize, void *argument)
 {

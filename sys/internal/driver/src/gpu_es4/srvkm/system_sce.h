@@ -4,9 +4,9 @@
 #ifndef GPU_SYSTEM_SCE_H
 #define GPU_SYSTEM_SCE_H
 
-#include <gpu/device_sce.h>
+#include <graphics/gxm/device_sce.h>
 #include <stdarg.h>
-#include <gpu/sgxinit_sce.h>
+#include <graphics/gxm/sgxinit_sce.h>
 
 typedef struct _SYS_DATA_TAG_ SYS_DATA;
 typedef struct _PVRSRV_POWER_DEV_TAG_ PVRSRV_POWER_DEV;

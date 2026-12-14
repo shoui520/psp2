@@ -2,9 +2,9 @@
 #ifndef MAPPED_MEMORY_SCE_H
 #define MAPPED_MEMORY_SCE_H
 
-#include <gpu/sce_ddk_port.h>
-#include <gpu/device_sce.h>
-#include <gpu/gpu-mmu.h>
+#include <graphics/gxm/sce_ddk_port.h>
+#include <graphics/gxm/device_sce.h>
+#include <graphics/gxm/gpu-mmu.h>
 #include "gpu-blockheap.h"
 #include "sync_sce.h"
 

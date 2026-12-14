@@ -11,8 +11,8 @@
 #include <photoimport_dialog.h>
 #include <std/vector>
 #include <plugin.h>
-#include <math/ngp/v4.h>
-#include <memory/heap_allocator.h>
+#include <math/using_vectormath/v4.h>
+#include <allocator/heap_allocator.h>
 #include <common/job_slots.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>

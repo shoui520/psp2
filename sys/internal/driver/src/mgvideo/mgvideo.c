@@ -4,12 +4,12 @@
 #include "mgvideo_result.h"
 #include <sceerror.h>
 #include <kernel/error.h>
-#include <intrmgr/syscall.h>
-#include <magicgate/magicgate.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/syscall.h>
+#include <sbl/magicgate.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 
 
 

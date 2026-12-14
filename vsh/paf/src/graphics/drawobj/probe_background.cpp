@@ -8,9 +8,9 @@
 #include <gxm.h>
 #include <vectormath.h>
 #include <graphics/color.h>
-#include <graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_defines.h>
 #include <graphics/drawobj/effect_path.h>
-#include <graphics/effects/background.h>
+#include <graphics/drawobj/background.h>
 
 using sce::Vectormath::Simd::Aos::Vector4;
 

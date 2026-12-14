@@ -3,9 +3,9 @@
  * supporting user-level objects, all guarded by one spinlock.
  */
 #include <string.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/cpu.h>
 #include "ulobjmgr_internal.h"
-#include <sysmem/barrier.h>
+#include <kernel/sysmem/barrier.h>
 
 UlobjInstance g_ulobjInstance;
 

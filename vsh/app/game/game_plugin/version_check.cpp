@@ -7,16 +7,16 @@
 #include <stddef.h>
 #include <scetypes.h>
 extern "C" {
-#include <compat/compat.h>
+#include <driver/compat.h>
 int SceCompatForVsh_9C107CC9(void);
 }
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <std/string.h>
 #include <std/stdio.h>
 #include <std/stdlib.h>
 #include <std/string>
 #include <file/localfile.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 #include "../../shell/sysupchk.h"
 #include "../../shell/src/livespace_db/livespace_db_internal.h"

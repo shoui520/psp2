@@ -3,7 +3,7 @@
  * needs. Internal names are unknown unless a comment says otherwise.
  */
 #include <scetypes.h>
-#include <lowio/i2c.h>
+#include <driver/i2c.h>
 #include "hdmi_internal.h"
 
 /* I2C addresses of the transmitter's register maps (bus 1). */

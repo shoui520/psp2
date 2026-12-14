@@ -5,11 +5,11 @@
  * probes.
  */
 
-#include <sysmem/address_space.h>
-#include <sysmem/barrier.h>
-#include <sysmem/cp15.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <address_space.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 #include "sdbgp_internal.h"
 
 typedef struct SdbgpPhyMemRange {

@@ -187,8 +187,8 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	trigger_mgr_start.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/psmkdc/psm_drm.c
 	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_start.S
 	${PSP2_SRC}/vsh/app/game/game_plugin/game_plugin.cpp
 	savedata_backup.cpp
 	${PSP2_SRC}/vsh/app/game/game_plugin/install_cleanup.cpp
@@ -856,8 +856,8 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/fsutil/fs_util.c
 	${PSP2_SRC}/sys/internal/usermode/src/fsutil/partition.c
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format.c
-	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
-	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
 	src/npdrm_package/npdrm_syscalls.cpp
 	src/npdrm_package/npdrm_pkg_meta.cpp
 	src/npdrm_package/npdrm_pkg_unpack.cpp
@@ -946,14 +946,14 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF8.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF32_UTF8.c
 	src/fsutil/ces_ucs2_to_utf8.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
 	src/fsutil/shell_i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_io_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_nvs_stub.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_io_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_nvs_stub.c
 	vshbridge_wrappers.c
 	fios2_kernel_wrappers.c
 )
@@ -1172,7 +1172,7 @@ set_source_files_properties(
 	src/trigger_mgr/trigger_mgr.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0)
 # the SDK's start code
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS SCE_CRT0_SDK_VERSION=0x03650011)
 # SNC C mode does not implement C11 _Static_assert used in marlin_hci/rsa.h
 set_source_files_properties(
@@ -1182,7 +1182,7 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/fsutil/rsa_snc_compat.h")
 # SDK AES, SHA1, SHA256, MD5, and MT19937 libraries (built with GCC 4.8 and GNU AS)
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
 	${PSP2_SRC}/sys/sdk/target/src/mt19937/libmt19937.c
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
@@ -1190,10 +1190,10 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
 # libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
-set_property(SOURCE ${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+set_property(SOURCE ${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
 	${PSP2_SRC}/sys/sdk/target/src/mt19937/mtrand.S
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
@@ -1229,7 +1229,7 @@ set_source_files_properties(
 	PROPERTIES INCLUDE_DIRECTORIES "${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src")
 # Shared stubs/sources whose user-mode import names differ in SceShell
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
 	PROPERTIES COMPILE_DEFINITIONS "UPDATE_MGR_STUB_ALL_CALLS;sceClibMemcpy=sceClibMemcpy_safe")
 set_source_files_properties(
 	src/livespace_db/addcont_emu_util.cpp

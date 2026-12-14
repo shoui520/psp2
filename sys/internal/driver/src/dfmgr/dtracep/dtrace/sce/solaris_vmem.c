@@ -5,8 +5,8 @@
 #include <dtrace/bsd/blist.h>
 #include <dtrace/heap.h>
 #include <dtrace/sce/solaris_vmem.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
 
 #define VMEM_INITIAL_SIZE	128	/* the block list is preallocated: start small */
 

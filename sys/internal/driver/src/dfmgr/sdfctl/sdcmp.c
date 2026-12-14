@@ -5,13 +5,13 @@
  * wait in a ring of 15 until the interface can send.
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
-#include <sysmem/suspend.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/suspend.h>
 #include "sdfctl.h"
-#include <deci4p_sdfmgr/deci4p_memory.h>
-#include <deci4p_dfmgr/deci4p_packet.h>
+#include <driver/dfmgr/deci4p_memory.h>
+#include <driver/dfmgr/deci4p_packet.h>
 
 #define SDCMP_QUEUE		15
 #define SDCMP_PACKET_MAX	0x100

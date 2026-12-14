@@ -1,8 +1,8 @@
 /* SceUsbAudio: the device table, descriptor parsing, volume requests and the driver API. */
 #include "usbaudio.h"
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include <kernel/error.h>
-#include <intrmgr/syscall.h>
+#include <kernel/syscall.h>
 #include <sceerror.h>
 
 #define USBAUDIO_HEAP_SIZE	0x40000

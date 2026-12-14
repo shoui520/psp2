@@ -7,8 +7,8 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <inputdevice/pad/pad.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/pad.h>
+#include <inputdevice/touchscreen.h>
 #include <std/stdlib.h>
 #include "web_view.h"
 

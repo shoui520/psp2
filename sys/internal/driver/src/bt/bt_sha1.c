@@ -1,7 +1,7 @@
 /* Bluetooth SHA-1; the original source filename is unavailable. */
 #include <stdint.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 #if FW_IS_400
 #define SHA1_COPY(destination, source, length) \

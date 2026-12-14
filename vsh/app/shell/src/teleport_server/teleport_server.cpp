@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <teleport/teleport_server.h>
 #include <libkernel/libkernel.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "../../../../lowlayer/src/shell_svc/shell_svc_client.h"
 #include "teleport_server_ipc_client.h"
 

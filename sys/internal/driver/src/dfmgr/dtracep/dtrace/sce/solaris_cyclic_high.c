@@ -10,9 +10,9 @@
 #include <dtrace/sce/solaris_cyclic.h>
 #include <kernel/error.h>
 #include <sceerror.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <systimer/systimer.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/systimer.h>
 
 /* any system timer type, the smallest the interval fits */
 #define CYCLIC_HIGH_TIMER_ANY	(-1)

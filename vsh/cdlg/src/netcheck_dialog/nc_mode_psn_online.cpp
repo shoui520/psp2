@@ -9,7 +9,7 @@
 #include <job/job.h>
 #include <widget/core/widget.h>
 #include <widget/core/handler.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <patch_chk_plugin.h>
 #include "src/livespace_db/lsdb_keys.h"
 #include "nc_common.h"

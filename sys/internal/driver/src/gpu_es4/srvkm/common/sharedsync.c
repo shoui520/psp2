@@ -1,6 +1,6 @@
 /* SCE common/sharedsync.c: shared synchronization-handle registry. */
-#include <gpu/sce_ddk_port.h>
-#include <sysmem/debug.h>
+#include <graphics/gxm/sce_ddk_port.h>
+#include <kernel/sysmem/debug.h>
 #include <stddef.h>
 
 typedef struct SharedSyncObject {

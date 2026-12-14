@@ -9,7 +9,7 @@
 #include <std/string>
 #include <plugin.h>
 #include <math/math.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
 #include <widget/core/event.h>

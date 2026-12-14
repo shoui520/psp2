@@ -13,7 +13,7 @@
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
 #include <common_dialog.h>
-#include <near_dialog_util.h>
+#include <vsh/app/common/src/near_util/near_dialog_util.h>
 #include <std/string.h>
 #include <std/string>
 #include <plugin.h>

@@ -10,7 +10,7 @@
 #include <kernel/iofilemgr.h>
 #include <kernel/sysmem/memblock.h>
 #include <kernel/threadmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "../../../../lowlayer/src/ipmi/ipmi_error.h"
 #include "video_export_internal.h"
 

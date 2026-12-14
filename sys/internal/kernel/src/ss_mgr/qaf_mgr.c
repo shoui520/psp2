@@ -1,15 +1,15 @@
 /* QAF boot flags and secure non-volatile token services. */
 #include "ssmgr_internal.h"
 #include <kernel/error.h>
-#include <intrmgr/syscall.h>
+#include <kernel/syscall.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <kernel_boot_loader/kbl_param.h>
-#include <syscon/syscon.h>
-#include <sm_comm/sm_comm.h>
-#include <ss_mgr/ss_mgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/kbl_param.h>
+#include <driver/ernie/syscon.h>
+#include <sbl/sm_comm.h>
+#include <sbl/ss_mgr.h>
 
 uint32_t qafInitialized;
 SsMgrQaFlags qaFlags;

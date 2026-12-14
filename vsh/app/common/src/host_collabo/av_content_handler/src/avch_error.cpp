@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <rtc.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
 

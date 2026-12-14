@@ -5,13 +5,13 @@
  * simple memblocks four at a time) and a domain.
  */
 
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sysmem_internal.h"
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/uid_guid.h>
 #include "memblock_obj_module.h"
 #include "memblock/status_module.h"
-#include <sysmem/dipsw.h>
-#include <sysmem/utils.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/utils.h>
 
 /* MemBlockObject flags bits 20..22 */
 

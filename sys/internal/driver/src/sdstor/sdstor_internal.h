@@ -3,13 +3,13 @@
 #define SDSTOR_INTERNAL_H
 
 #include <stdint.h>
-#include <threadmgr/fast_mutex.h>
-#include <sdstor/sdstor.h>
-#include <sdstor/mbr.h>
-#include <sdif/sdif.h>
-#include <msif/msif.h>
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/fast_mutex.h>
+#include <driver/sdstor.h>
+#include <driver/mbr.h>
+#include <driver/sdif.h>
+#include <driver/msif.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
 
 typedef struct SceSdstorSddev SceSdstorSddev;
 typedef struct SceSdstorSdpart SceSdstorSdpart;

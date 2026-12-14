@@ -1,5 +1,5 @@
 /* 160-bit unicast packet encryption under the session's send counter. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "gcauth_errors.h"
 #include "adhoc.h"
 

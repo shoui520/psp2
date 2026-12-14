@@ -1,10 +1,10 @@
-#include <sysmem/sysroot.h>
-#include <iofilemgr/iofilemgr.h>
-#include <threadmgr/threadmgr.h>
-#include <syscon/syscon.h>
-#include <sysstatemgr/sysstatemgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/sysstatemgr.h>
 #include "update_internal.h"
-#include <sysmem/qafmgr.h>
+#include <kernel/sysmem/qafmgr.h>
 
 int module_start(SceSize arglen, const void *argp)
 {

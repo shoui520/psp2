@@ -3,12 +3,12 @@
  */
 
 #include "modulemgr_internal.h"
-#include <modulemgr/modulemgr_debugger.h>
-#include <deci4p_dfmgr/deci4p.h>
+#include <kernel/modulemgr_debugger.h>
+#include <driver/dfmgr/deci4p.h>
 #include <kernel/error.h>
 #include <sceerror.h>
 #if MODULEMGR_NSKBL
-#include <kernel_boot_loader/kernel_boot_param.h>
+#include <kernel/kernel_boot_param.h>
 #endif
 
 #if !MODULEMGR_NSKBL

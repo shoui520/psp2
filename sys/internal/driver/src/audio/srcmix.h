@@ -4,8 +4,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "audio_regs.h"
-#include <dmacmgr/dmacmgr.h>
-#include <sysmem/cpu.h>
+#include <kernel/dmacmgr.h>
+#include <kernel/sysmem/cpu.h>
 
 struct AudioCaptureSampleBlock {
 	uint32_t samples[4];

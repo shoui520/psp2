@@ -9,7 +9,7 @@
 #include <kernel/iofilemgr.h>
 #include <kernel/threadmgr.h>
 #include <libnetctl.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <std/ctype.h>
 #include <std/stdio.h>
 #include <std/stdlib.h>

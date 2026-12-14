@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include "bbcmd.h"
 #include "qmi_backend.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 /* name unknown: initialize only when the protocol driver is absent. */
 int qmiInitializeBackend(void)

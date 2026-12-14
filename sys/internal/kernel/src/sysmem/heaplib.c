@@ -5,11 +5,11 @@
  */
 
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 
 #if SYSMEM_NSKBL
-#include <kernel_boot_loader/kernel_boot_param.h>
-#include <sysmem/sysroot.h>
+#include <kernel/kernel_boot_param.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sysmem_internal.h"
 
 /* name unknown: SceUIDKernelHeapClass and SceKernelHeap, made by core 0 */

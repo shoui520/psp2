@@ -3,7 +3,7 @@
  */
 #include <widget/w_mapview.h>
 #include <widget/factory.h>
-#include <widget/map_core.h>
+#include <mapcore/map_core.h>
 #include <versatileparam/resourceparam.h>
 
 namespace paf {

@@ -2,12 +2,12 @@
 /* S/PDIF lifecycle. */
 #include <stdint.h>
 #include <string.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/dipsw.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/dipsw.h>
 #include "audio_regs.h"
-#include <lowio/pervasive.h>
+#include <driver/pervasive.h>
 
 int audioInitializeSpdif(void)
 {

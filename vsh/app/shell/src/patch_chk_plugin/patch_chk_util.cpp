@@ -4,7 +4,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <common/char_encoding.h>
 #include <graphics/surface/surface.h>
 #include <std/stdio.h>

@@ -14,7 +14,7 @@
 #include <std/new>
 #include <std/string>
 
-#include <appmgr/appmgr_savedata.h>
+#include <kernel/appmgr_savedata.h>
 
 #include "backup_restore_internal.h"
 

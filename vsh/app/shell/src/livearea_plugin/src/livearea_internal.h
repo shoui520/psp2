@@ -24,7 +24,7 @@
 #include <widget/core/widget.h>
 #include <widget/w_list_view.h>
 #include <widget/w_file_list.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <activity_db/activity_db.h>
 #include <activity_db/activity_db_internal.h>
 #include "../../livespace_db/lsdb_keys.h"

@@ -27,30 +27,30 @@ psp2_module(vs0_vsh_common_libBEAVCorePlayer KIND user COMPILER snc SOURCES
 	be_mp3_unmapmem_property.cpp
 	be_ringbuf.cpp
 	ls_util.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64mod.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64shr.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr2.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
-	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64mod.c
+	${PSP2_SRC}/toolchains/libsnc/i64shr.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr2.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
 )
 # the SDK's AES library (built with GCC 4.8 and GNU AS): the HLS segment decryption
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 # libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
-set_property(SOURCE ${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+set_property(SOURCE ${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 # this libsnc's 64-bit helpers carry stack guards
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64mod.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64shr.c
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64mod.c
+	${PSP2_SRC}/toolchains/libsnc/i64shr.c
 	PROPERTIES COMPILE_OPTIONS -Xssp=all)
 
 # the stream library's plugins, SimpleVITAHttp and the player's HTTP stream

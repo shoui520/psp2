@@ -21,11 +21,11 @@
 #include <graphics/surface/surface_pool.h>
 #include <image/image.h>
 #include <inputdevice/inputdevice.h>
-#include <inputdevice/pad/pad.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/pad.h>
+#include <inputdevice/touchscreen.h>
 #include <job/job.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <math/rect.h>
 #include <plugin.h>
 #include <timer/timer.h>

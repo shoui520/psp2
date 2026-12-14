@@ -9,18 +9,18 @@
 
 #include <string.h>
 #include "private.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "scheduler.h"
 #include "mutex.h"
 #include "syscall_context.h"
-#include <sysmem/sysclib.h>
-#include <sysmem/uid_class.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
 #include "timer.h"
 #include "event.h"
 

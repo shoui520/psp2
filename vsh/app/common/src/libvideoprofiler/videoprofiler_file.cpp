@@ -2,7 +2,7 @@
  * The module's file functions over paf's local files, and the hooks that may replace them.
  */
 #include <std/string.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <file/localfile.h>
 #include <dir/dir.h>
 #include <kernel/iofilemgr.h>

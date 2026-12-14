@@ -4,12 +4,12 @@
  */
 
 #include <kernel/error.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
 #include "dbgp_internal.h"
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 #define PROCESS_INFO_MAX	4
 

@@ -7,10 +7,10 @@
 #include <thread/thread.h>
 #include <rtc.h>
 extern "C" {
-#include <udcd/udcd_user.h>
+#include <driver/udcd_user.h>
 }
-#include <usbstor/usbstor.h>
-#include <modulemgr/module_info.h>
+#include <driver/usbstor.h>
+#include <kernel/module_info.h>
 #include "mtp_server_internal.h"
 
 extern "C" {

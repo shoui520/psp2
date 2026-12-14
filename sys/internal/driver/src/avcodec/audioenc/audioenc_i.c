@@ -1,8 +1,8 @@
 /* SceAudioenc internal management (Sony audioenc/audioenc_i.c). */
 #include "audioenc_internal.h"
 #include "../audiodec/audiodec_internal.h"
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 
 #if FW_DEBUG

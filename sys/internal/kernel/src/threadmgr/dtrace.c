@@ -3,12 +3,12 @@
  * for the DTrace provider.
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "syscall_context.h"
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
 
 #define DTRACE_STATE_SIZE		0x28
 #define DTRACE_HEAP_SIZE		0x20000

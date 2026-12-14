@@ -1,8 +1,8 @@
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <kernel/sysmem/memblock.h>
-#include <sysmem/memblock.h>
+#include <kernel/sysmem/memblock_driver.h>
 #include "dlmalloc/dlmalloc.h"
 
 namespace paf {

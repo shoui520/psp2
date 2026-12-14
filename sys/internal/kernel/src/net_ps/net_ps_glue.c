@@ -1,9 +1,9 @@
 /* SceNetPs operating-system glue; original source filename is unavailable. */
 
 #include "net_ps_internal.h"
-#include <net_ps/netdrv.h>
-#include <net_ps/netps.h>
-#include <net_ps/netps_gateway.h>
+#include <kernel/netdrv.h>
+#include <kernel/netps.h>
+#include <kernel/netps_gateway.h>
 #include <string.h>
 #include <sys/domain.h>
 #include <sys/kernel.h>

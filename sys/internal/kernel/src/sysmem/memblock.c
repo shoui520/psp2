@@ -5,18 +5,18 @@
  * changes them.
  */
 
-#include <sysmem/cp15.h>
-#include <sysmem/uid_guid.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysroot.h>
 #pragma push_macro("__FILE_NAME__")
 #undef __FILE_NAME__
 #define __FILE_NAME__ "memblock_obj_module.h"
 #include "memblock_obj_module.h"
 #pragma pop_macro("__FILE_NAME__")
 #include "memblock/status_module.h"
-#include <sysmem/sysclib.h>
-#include <dmacmgr/dmacmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/dmacmgr.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "memblock.c"

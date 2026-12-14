@@ -10,7 +10,7 @@
 #include <job/job.h>
 #include <thread/thread.h>
 #include <kernel/threadmgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "../../shell.h"
 #include "nsx_internal.h"
 

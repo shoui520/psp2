@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-#include <marlin_hci/rsa.h>
+#include <driver/rsa.h>
 
 /* the hash OAEP uses: digest(out, data, size) and its digest's size */
 typedef struct MarlinRsaHash {

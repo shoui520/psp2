@@ -10,7 +10,7 @@
 #include <std/ctype.h>
 #include <std/stdio.h>
 #include <std/string.h>
-#include <power/power.h>
+#include <driver/power.h>
 #include <string.h>
 
 extern "C" {

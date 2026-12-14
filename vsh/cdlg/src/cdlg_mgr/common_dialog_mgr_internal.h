@@ -12,10 +12,10 @@
 #include <scetypes.h>
 #include <common_dialog.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <stdarg.h>
 #include <libkernel/libkernel.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include "common_dialog_mgr.h"
 
 /* the module's errors that the SDK does not name */

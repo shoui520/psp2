@@ -13,7 +13,7 @@
 #include <scetypes.h>
 #include <kernel.h>
 #include <libkernel/libkernel.h>
-#include <sysmem/memblock.h>
+#include <kernel/sysmem/memblock_driver.h>
 #include "common_dialog_mgr.h"
 #include "common_dialog_mgr_internal.h"
 

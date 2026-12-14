@@ -11,24 +11,24 @@
  * Also the kernel TTY ring's reader and the event log.
  */
 
-#include <sysmem/cp15.h>
+#include <kernel/sysmem/cp15.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <sysmem/uid_guid.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/sysclib.h>
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <threadmgr/threadcb.h>
-#include <sysmem/cpu.h>
-#include <excpmgr/excpmgr.h>
-#include <sysmem/sysroot_modulemgr.h>
+#include <kernel/threadcb.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/excpmgr.h>
+#include <kernel/sysmem/sysroot_modulemgr.h>
 #include "debug_tty.h"
-#include <sysmem/dipsw.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sysmem_internal.h"
 
 /* debug_asm.S */

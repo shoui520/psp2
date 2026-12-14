@@ -2,12 +2,12 @@
 
 #include "writer_internal.h"
 #include "seg_internal.h"
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <modulemgr/elf.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/elf.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include <stdio.h>
 #include <sceerror.h>
 

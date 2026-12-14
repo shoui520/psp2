@@ -1,8 +1,8 @@
 /* ARM exception vectors, handler chains and saved-context diagnostics. */
 #include "excpmgr.h"
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/uid_guid.h>
 #include "excpmgr_readonly.h"
-#include <sysmem/compiler.h>
+#include <kernel/sysmem/compiler.h>
 
 /* Shared definition groups retain Sony's original diagnostic source name. */
 #pragma GCC diagnostic push

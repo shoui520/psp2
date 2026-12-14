@@ -1,6 +1,6 @@
 /* IMG hash implementation with explicitly marked SCE portability changes. */
 #include "hash_sce.h"
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 typedef int s32;
 
 /* IMG 1.7 default hash; SCE assertion disabled. ARM pointer words are 32-bit. */

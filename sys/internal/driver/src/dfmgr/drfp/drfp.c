@@ -4,13 +4,13 @@
  * and received the host's response (Sony's drfp.c).
  */
 
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
 #include <kernel/error.h>
-#include <sysmem/sysevent.h>
+#include <kernel/sysmem/sysevent.h>
 #include "drfp_internal.h"
 
 #define DRFP_NAME		"SceDeci4pDrfp"

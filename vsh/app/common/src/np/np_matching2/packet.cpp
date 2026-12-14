@@ -6,7 +6,7 @@
 #include <libkernel/libkernel.h>
 #include <libsha1.h>
 #include <net/inet.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_matching2_internal.h"
 
 #define HMAC_BLOCK_SIZE		64

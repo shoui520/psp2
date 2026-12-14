@@ -1,9 +1,9 @@
 /* Composite USB host channels used by the modem serial bridge. */
-#include <sysmem/cpu.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 #include "usb_serial.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 BbmcUsbSerialHost *g_usbSerialHost;
 BbmcUsbSerialHost g_usbSerialHostStorage;

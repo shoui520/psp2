@@ -5,12 +5,12 @@
 #include <framework.h>
 #include <power.h>
 #include <kernel/threadmgr.h>
-#include <sysmem/memblock.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/sysmem.h>
 #include <cache/cache_manager.h>
 #include <datetime/datetime.h>
 #include <file/localfile.h>
-#include <graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_defines.h>
 #include <graphics/graphmem/graphmem.h>
 #include <graphics/gutil.h>
 #include <graphics/surface/surface_display.h>
@@ -20,9 +20,9 @@
 #include <common/common_internal.h>
 #include <common/resource_hooks.h>
 #include <inputdevice/inputdevice.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include <job/job.h>
-#include <resource/resource_obj.h>
+#include <resource/resource/resource_obj.h>
 #include <std/stdio.h>
 #include <std/stdlib.h>
 #include <system/system.h>

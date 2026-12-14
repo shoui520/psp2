@@ -4,15 +4,15 @@
  */
 #include "udcd_internal.h"
 #include <string.h>
-#include <sysmem/sysclib.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/procevent.h>
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
 #include <kernel/error.h>
-#include <sysmem/suspend.h>
-#include <udcd/udcd.h>
+#include <kernel/sysmem/suspend.h>
+#include <driver/udcd.h>
 
 /* Original name unknown. Poll the PHY with the native bounded busy delay. */
 int udcdPollBusInitialized(unsigned int delay, int bus)

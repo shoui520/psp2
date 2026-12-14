@@ -11,15 +11,15 @@
  * caller's process and a user callback is notified.
  */
 
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/procevent.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <deci4p_dfmgr/deci4p.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/dfmgr/deci4p.h>
 #include <kernel/error.h>
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
 
 #define TMCP_PROTOCOL		0x2e000
 #define TMCP_SLOTS		32

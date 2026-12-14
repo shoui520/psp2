@@ -6,10 +6,10 @@
 #include <dtrace/sce/dtrace_security.h>
 #include <dtrace/sce/sce_systrace.h>
 #include <dtrace/sce/solaris_kmem.h>
-#include <sysmem/qafmgr.h>
-#include <syslibtrace/syslibtrace.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/syslibtrace.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
 
 /*
  * A library's probes, the enter or the return ones: a header naming the

@@ -3,7 +3,7 @@
  * still, the average of a window of samples is its zero-rate output.
  */
 #include <string.h>
-#include <motion/motion_dev.h>
+#include <driver/motion_dev.h>
 
 #define FILTER_STRICT	0x1	/* accept one quiet window */
 #define FILTER_RELAXED	0x2	/* accept four of six fairly quiet windows */

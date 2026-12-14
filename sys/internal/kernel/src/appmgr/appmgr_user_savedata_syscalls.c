@@ -1,8 +1,8 @@
 /* Save-data slot user-memory copies; original source filename unavailable. */
 
-#include <appmgr/appmgr_savedata.h>
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/syscall_copy.h>
+#include <kernel/appmgr_savedata.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/syscall_copy.h>
 #include <string.h>
 #include "app_state_internal.h"
 #include "mount.h"

@@ -9,10 +9,10 @@
 #include <kernel/sysmem/memblock.h>
 #include <libkernel/libkernel.h>
 #include <libsha1.h>
-#include <sysmem/memblock.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/sysmem.h>
 #include <font/libpvf.h>
-#include <libSceFt2/libSceFt2.h>
+#include <font/libSceFt2.h>
 #include "libpvf_internal.h"
 
 #ifdef SCE_PVF_2014

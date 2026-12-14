@@ -1,7 +1,7 @@
 /* Descriptive source name: the original library has no debug records. */
 #include "buffer.h"
-#include <sysmem/sysmem.h>
-#include <sysmem/utils.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/utils.h>
 #include "cipher.h"
 #include "storage.h"
 

@@ -11,8 +11,8 @@
 #include <std/string>
 #include <std/memory>
 #include <datetime/datetime.h>	/* paf::rtc (<rtc/rtc.h> is the kernel's) */
-#include <appmgr/appmgr.h>
-#include <pfsmgr/pfsmgr.h>
+#include <kernel/appmgr.h>
+#include <kernel/pfsmgr.h>
 #include <sqlite3.h>
 #include <dbutil/connection.h>
 #include <dbutil/statement.h>

@@ -10,7 +10,7 @@
 #include <image/image.h>
 #include <image/image_attribute.h>
 #include <image/image_filter.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <squish.h>
 #include <std/stdlib.h>
 #include <std/string.h>

@@ -6,7 +6,7 @@
 #define PAF_VERSATILEPARAM_RESOURCEPARAM_H
 
 #include <stdint.h>
-#include <cxml/cxml.h>
+#include <resource/cxml/cxml.h>
 #include <std/vector>
 #include <common/shared_ptr.h>
 

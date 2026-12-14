@@ -1,5 +1,5 @@
 /* Verify the 160-bit Adhoc response and return the final packet. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "gcauth_errors.h"
 #include "adhoc.h"
 

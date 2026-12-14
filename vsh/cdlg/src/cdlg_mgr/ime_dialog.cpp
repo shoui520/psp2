@@ -11,7 +11,7 @@
 #include <libime/libime_api.h>
 #include <libime/libime_error.h>
 #include <ime_dialog.h>
-#include <modulemgr/module_info.h>
+#include <kernel/module_info.h>
 #include "common_dialog_mgr.h"
 #include "common_dialog_mgr_internal.h"
 

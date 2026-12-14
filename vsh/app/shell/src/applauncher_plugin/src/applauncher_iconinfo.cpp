@@ -25,7 +25,7 @@
 #include <job/job.h>
 #include <file/localfile.h>
 #include <common/shared_ptr.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../../../game/game_plugin/game_plugin.h"
 #include "../../livespace_db/lsdb_keys.h"
 #include "applauncher.h"

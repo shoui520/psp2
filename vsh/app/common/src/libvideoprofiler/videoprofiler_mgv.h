@@ -9,7 +9,7 @@
 
 #include <scetypes.h>
 #include <thread/thread.h>
-#include <mgvideo/mgvideo.h>
+#include <driver/mgvideo.h>
 
 #include "videoprofiler_drm.h"
 #include "videoprofiler_path.h"

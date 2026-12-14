@@ -7,8 +7,8 @@
  */
 
 #include "modulemgr_internal.h"
-#include <modulemgr/self.h>
-#include <authmgr/sblauthmgr.h>
+#include <kernel/self.h>
+#include <sbl/sblauthmgr.h>
 
 #define ET_SCE_EXEC		0xfe00
 

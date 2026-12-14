@@ -6,7 +6,7 @@
  */
 
 #include "sysmem_internal.h"
-#include <sysmem/dipsw.h>
+#include <kernel/sysmem/dipsw.h>
 
 /* attr: only with the tool DIP switch */
 #define MEMBLOCK_TYPE_ATTR_TOOL_ONLY	0x20

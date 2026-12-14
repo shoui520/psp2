@@ -1,9 +1,9 @@
 /* Sony's rmauth.c: removable-media secure-module requests. */
 #include <skeleton.h>
 #include "rmauth.h"
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 #include <string.h>
-#include <sysmem/suspend.h>
+#include <kernel/sysmem/suspend.h>
 
 struct MsifRmAuthRequest {
 	uint8_t mediaId[16];

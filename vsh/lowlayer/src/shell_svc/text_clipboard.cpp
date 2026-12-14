@@ -1,7 +1,7 @@
 #include <libkernel/libkernel.h>
 #include <kernel/processmgr.h>
-#include <sysmem/memblock.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/sysmem.h>
 #include "shell_util.h"
 #include "text_clipboard.h"
 

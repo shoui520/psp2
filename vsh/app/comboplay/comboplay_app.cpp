@@ -22,8 +22,8 @@
 #include <versatileparam/idparam.h>
 #include <widget/w_progress_bar.h>
 #include <widget/w_scroll_view_base.h>
-#include <common_gui_dialog/common_gui_dialog.h>
-#include <sysmodule/sysmodule.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
+#include <kernel/sysmodule.h>
 #include <livespace_db/appinfo_sclient_g.h>
 #include "comboplay.h"
 

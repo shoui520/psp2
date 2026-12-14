@@ -12,7 +12,7 @@
 #include <kernel/threadmgr.h>
 #include <kernel/modulemgr.h>
 #include <kernel/processmgr.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <net.h>
 #include <libnetctl.h>
 #include <libssl.h>
@@ -22,8 +22,8 @@
 #include <std/vector>
 #include <common/shared_ptr.h>
 #include <common/string_util.h>
-#include <memory/heap_allocator.h>
-#include <resource/resource_obj.h>
+#include <allocator/heap_allocator.h>
+#include <resource/resource/resource_obj.h>
 
 #include "../common/email_engine_client.h"
 #include "../common/email_livearea.h"

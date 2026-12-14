@@ -3,17 +3,17 @@
 #include <fw.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <sysmem/cpu.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/pmmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <idstorage/idstorage.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/suspend.h>
-#include <threadmgr/threadmgr.h>
-#include <sdstor/mbr.h>
-#include <sysmem/sysevent.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/pmmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/idstorage.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/mbr.h>
+#include <kernel/sysmem/sysevent.h>
 
 enum {
 	LEAF_SIZE = 512,

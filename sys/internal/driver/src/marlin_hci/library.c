@@ -1,4 +1,4 @@
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 #include "key.h"
 #include "storage.h"

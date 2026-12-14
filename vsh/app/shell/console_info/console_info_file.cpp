@@ -7,7 +7,7 @@
 #include <sceerror.h>
 #include <std/string.h>
 #include <kernel/iofilemgr.h>
-#include <iofilemgr/iofilemgr_common.h>
+#include <kernel/iofilemgr_common.h>
 #include <dir/dir.h>
 #include <file/localfile.h>
 #include <thread/thread.h>

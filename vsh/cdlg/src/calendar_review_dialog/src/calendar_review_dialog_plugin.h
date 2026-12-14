@@ -20,8 +20,8 @@
 #include <datetime/datetime.h>
 #include <graphics/surface/surface.h>
 #include <job/job.h>
-#include <math/ngp/v4.h>
-#include <memory/heap_allocator.h>
+#include <math/using_vectormath/v4.h>
+#include <allocator/heap_allocator.h>
 #include <thread/thread.h>
 #include <widget/core/widget.h>
 #include <widget/w_text.h>

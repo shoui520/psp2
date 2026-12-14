@@ -1,7 +1,7 @@
 /* Shared SceNetPs process bookkeeping; original source filename unavailable. */
 
-#include <net_ps/netps.h>
-#include <net_ps/netps_thread.h>
+#include <kernel/netps.h>
+#include <kernel/netps_thread.h>
 #include "netps_process.h"
 #include <stddef.h>
 #include "net_ps_internal.h"

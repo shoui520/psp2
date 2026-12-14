@@ -14,8 +14,8 @@
 #include <widget/core/handler.h>
 #include <widget/w_button_base.h>
 #include <widget/w_check_box.h>
-#include <regmgr/regmgr.h>
-#include <inputdevice/pad/pad.h>
+#include <kernel/regmgr.h>
+#include <inputdevice/pad.h>
 #include "../../../shell.h"
 #include "impose.h"
 

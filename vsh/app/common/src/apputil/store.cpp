@@ -10,7 +10,7 @@
 #include <libkernel/libkernel.h>
 #include <appmgr.h>
 #include <apputil.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "apputil_private.h"
 
 /* the store's URI: "psts:redeem?code1=XXXX&code2=XXXX&code3=XXXX" and the longest id */

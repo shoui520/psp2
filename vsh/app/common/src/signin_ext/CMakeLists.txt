@@ -19,8 +19,8 @@ psp2_module(vs0_sys_external_signin_ext KIND user COMPILER snc SOURCES
 	signin_ext_image_manager.cpp
 	list_edge_obj.cpp
 	signin_ext_eula.cpp
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(vs0_sys_external_signin_ext PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"

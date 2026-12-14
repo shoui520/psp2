@@ -1,7 +1,7 @@
 /* QMI USB transport request completion. */
 #include "qmi_usb.h"
-#include <threadmgr/threadmgr.h>
-#include <bbmc/bbmc.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/bbmc.h>
 #include <kernel/error.h>
 
 extern int bbmcLockFastMutex(struct ThreadmgrFastMutex *mutex)

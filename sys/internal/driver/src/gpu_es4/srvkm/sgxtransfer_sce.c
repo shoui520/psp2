@@ -4,7 +4,7 @@
 #include "sgxtransfer_sce.h"
 #include <stddef.h>
 #include <string.h>
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 #include "system_sce.h"
 #include "sgxkick_sce.h"
 

@@ -3,9 +3,9 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <apputil/apputil_internal.h>
-#include <appmgr/appmgr.h>
-#include <appmgr/appmgr_savedata.h>
+#include <vsh/app/common/include/apputil/apputil_internal.h>
+#include <kernel/appmgr.h>
+#include <kernel/appmgr_savedata.h>
 #include <std/stdio.h>
 #include <std/string.h>
 #include <math/math.h>

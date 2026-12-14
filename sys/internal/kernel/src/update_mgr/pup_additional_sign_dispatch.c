@@ -1,4 +1,4 @@
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "update_internal.h"
 
 int PupUtilVerifyPupAdditionalSign(SceUID fd, int need_header_verify,

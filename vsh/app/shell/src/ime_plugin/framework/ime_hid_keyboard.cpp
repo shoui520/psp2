@@ -7,7 +7,7 @@
 #include <kernel.h>
 #include <kernel/threadmgr.h>
 extern "C" {
-#include <hid/hid.h>
+#include <driver/hid.h>
 }
 #include <framework.h>
 #include <timer/timerlistenerlist.h>

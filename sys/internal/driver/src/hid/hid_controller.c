@@ -1,5 +1,5 @@
 #include "hid_internal.h"
-#include <hid/hid.h>
+#include <driver/hid.h>
 
 int SceHidForDriver_480D225F(SceUID *handles, int maxCount)
 {

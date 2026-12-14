@@ -7,14 +7,14 @@
  */
 
 #include <string.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "scheduler.h"
 #include "event.h"
 #include "syscall_context.h"
-#include <sysmem/uid_class.h>
+#include <kernel/sysmem/uid_class.h>
 
 #if FW_DEBUG
 /* Native data retains this record without an executable reference. */

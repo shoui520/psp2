@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <plugin.h>
 #include <timer/timer.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <datetime/datetime.h>
 #include <widget/core/widget.h>
 #include "../../../plugins.h"

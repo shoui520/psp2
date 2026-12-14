@@ -6,17 +6,17 @@
 
 #include <kernel/error.h>
 #include <kernel/threadmgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/uid_guid.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_debugger.h>
-#include <threadmgr/lw_mutex.h>
-#include <threadmgr/threadmgr_event.h>
-#include <ulobjmgr/ulobjmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_debugger.h>
+#include <kernel/lw_mutex.h>
+#include <kernel/threadmgr_event.h>
+#include <kernel/ulobjmgr.h>
 #include "dbgp_internal.h"
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 /* the thread record types the host asks for */
 #define DBGP_THREAD_TYPE_NORMAL	0

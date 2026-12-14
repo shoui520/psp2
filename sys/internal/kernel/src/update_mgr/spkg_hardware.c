@@ -1,8 +1,8 @@
-#include <ss_mgr/ss_mgr.h>
+#include <sbl/ss_mgr.h>
 #include "update_internal.h"
 #include "spkg_hardware.h"
-#include <sysmem/dipsw.h>
-#include <sysmem/sblaimgr.h>
+#include <kernel/sysmem/dipsw.h>
+#include <sbl/sblaimgr.h>
 
 int SpkgInfoUtilGetHardwareIndex(int *index)
 {

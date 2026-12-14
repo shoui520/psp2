@@ -3,12 +3,12 @@
  * read checks before reading a file as usual.
  */
 
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "pfsmgr_internal.h"
-#include <iofilemgr/iofilemgr.h>
-#include <pfsmgr/pfsfacade.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/utils.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/pfsfacade.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/utils.h>
 
 SceUID g_pfsThreadMappingKey = -1;
 

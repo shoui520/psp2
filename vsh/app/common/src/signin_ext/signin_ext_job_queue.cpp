@@ -10,7 +10,7 @@
 #include <common/shared_ptr.h>
 #include <graphics/surface/surface_pool.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <plugin.h>
 #include "signin_ext_internal.h"
 

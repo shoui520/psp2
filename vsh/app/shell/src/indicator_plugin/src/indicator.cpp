@@ -9,7 +9,7 @@
 #include <std/string>
 #include <std/vector>
 #include <common/shared_ptr.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <versatileparam/idparam.h>
 #include <timer/timer.h>
 #include <system/system.h>

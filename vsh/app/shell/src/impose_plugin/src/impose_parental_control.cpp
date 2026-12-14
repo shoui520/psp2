@@ -13,7 +13,7 @@
 #include <widget/core/handler.h>
 #include <common/transition.h>
 #include <inputdevice/inputdevice.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "../../livespace_db/lsdb_keys.h"
 #include "../../applauncher_plugin/src/applauncher.h"
 #include "../../applauncher_plugin/src/applauncher_home.h"

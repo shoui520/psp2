@@ -7,7 +7,7 @@
 #include <std/math.h>
 #include <common/common_internal.h>
 #include <inputdevice/inputdevice.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include <graphics/drawobj/draw_obj.h>
 #include <graphics/drawobj/panel_obj.h>
 #include <graphics/drawobj/plane_obj.h>

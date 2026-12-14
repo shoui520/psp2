@@ -3,10 +3,10 @@
  * directories the host sees above the titles' data, e.g. "Memory Card/game
  * titles/<title>/app0", each a name with a list of children.
  */
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include <stdio.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "rdrfp.h"
 
 #define RDRFP_VDENTRY_NAME_MAX		0xff

@@ -20,7 +20,7 @@ inline void LxFree(void *ptr);
 #define PAF_ALLOC_NO_REPORT_FAILURE
 #endif
 
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 /* Global Lx heap allocator (set to paf::GetGlobalHeapAllocator()) */
 extern paf::memory::HeapAllocator *g_lxHeap;

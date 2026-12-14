@@ -9,15 +9,15 @@
 
 #include <string.h>
 #include "private.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "scheduler.h"
 #include "mutex.h"
 #include "syscall_context.h"
-#include <sysmem/sysclib.h>
-#include <intrmgr/intrmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/intrmgr.h>
 #include "timer.h"
 #include "affinity.h"
 #include "event.h"

@@ -4,18 +4,18 @@
 #ifndef __ASSEMBLER__
 #include <stdint.h>
 #include <scetypes.h>
-#include <threadmgr/fast_mutex.h>
-#include <sysmem/debug.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/aes.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/utils.h>
-#include <ss_mgr/ss_mgr.h>
-#include <sysmem/procevent.h>
-#include <rtc/rtc.h>
-#include <sysmem/sysmem.h>
-#include <acmgr/acmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/fast_mutex.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/aes.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/utils.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/sysmem/procevent.h>
+#include <driver/rtc.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/acmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 /* KRM driver error codes (0x80A0xxxx) inferred from original control flow. */
 #define SCE_KRM_ERROR_INVALID_ARGUMENT		-2136997888	/* 0x80A00000 */

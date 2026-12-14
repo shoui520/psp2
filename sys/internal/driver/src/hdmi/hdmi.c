@@ -2,7 +2,7 @@
  * SceHdmi: module start and the SceHdmiForDriver entry points.
  */
 #include <scetypes.h>
-#include <modulemgr/modulemgr.h>
+#include <kernel/modulemgr_driver.h>
 #include "hdmi_internal.h"
 
 int module_start(SceSize args, void *argp)

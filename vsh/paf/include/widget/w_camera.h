@@ -9,8 +9,8 @@
 #define PAF_WIDGET_W_CAMERA_H
 
 #include <stdint.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/v2.h>
 #include <math/rect.h>
 #include <widget/core/animlistener.h>
 #include <widget/core/widget.h>

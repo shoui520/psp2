@@ -7,12 +7,12 @@
 #include <scetypes.h>
 #include <sceerror.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <std/new>
 #include <std/stdlib.h>
 #include <framework.h>
 #include <thread/thread.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../../../../lowlayer/src/shell_svc/shell_svc_client.h"
 #include "dbrecovery_client.h"
 

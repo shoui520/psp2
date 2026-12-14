@@ -11,9 +11,9 @@
 #include <graphics/drawobj/plane_obj.h>
 #include <graphics/surface/surface.h>
 #include <inputdevice/inputlistener.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <std/list>
 #include <std/memory>
 #include <std/stdlib.h>

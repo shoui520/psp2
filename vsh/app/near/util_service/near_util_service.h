@@ -7,7 +7,7 @@
 
 #include <scetypes.h>
 #include <near_util.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <ipmi/server.h>
 #include <ipmi/session.h>
 #include <ipmi/ipmi_error.h>

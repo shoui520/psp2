@@ -1,7 +1,7 @@
 /*
  * paf::ui::WebRect implementation for 2014 PAF web/map widgets.
  */
-#include <widget/web_rect.h>
+#include <webcore/web_rect.h>
 
 namespace paf {
 namespace ui {

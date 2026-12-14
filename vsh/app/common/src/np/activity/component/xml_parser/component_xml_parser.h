@@ -8,7 +8,7 @@
 #define NP_ACTIVITY_COMPONENT_XML_PARSER_COMPONENT_XML_PARSER_H
 
 #include <np/np_common.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "../abstract_component.h"
 #include "../../command/static_resource.h"
 #include "../../np_activity.h"

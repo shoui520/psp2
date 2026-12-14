@@ -1,10 +1,10 @@
 /* Sony: prxexport.c */
-#include <sysmem/sysroot.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debug.h>
-#include <iofilemgr/vfs.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/vfs.h>
 #include "exfatfs_internal.h"
 
 extern SceVfsInfo g_exfatfsInfo;

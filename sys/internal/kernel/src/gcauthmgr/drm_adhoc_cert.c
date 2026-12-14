@@ -1,8 +1,8 @@
 /* Adhoc device certificates stored in IdStorage. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "gcauth_errors.h"
 #include "adhoc.h"
-#include <idstorage/idstorage.h>
+#include <kernel/idstorage.h>
 
 GcAuthAdhocCertificate gcAuthAdhocCertificate;
 

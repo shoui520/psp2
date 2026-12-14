@@ -1,7 +1,7 @@
 /* Bluetooth audio buffer ownership; original source filename unavailable. */
 #include "bt_internal.h"
 #include <string.h>
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 extern int gBtPendingAudioPackets;
 extern int gBtAudioUnderruns;

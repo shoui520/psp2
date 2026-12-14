@@ -1,8 +1,8 @@
 /* QMI client initialization and service event subscriptions. */
 #include <string.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "qmi_backend.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 int bbcmdInitializeClients(BbcmdRequest *request)
 {

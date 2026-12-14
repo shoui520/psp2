@@ -8,12 +8,12 @@
 #include <stdint.h>
 #include <gxm.h>
 #include <kernel/sysmem/memblock.h>
-#include <sysmem/memblock.h>
+#include <kernel/sysmem/memblock_driver.h>
 #include <vectormath.h>
 #include <common/common_internal.h>
-#include <math/ngp/v2.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <math/using_vectormath/v2.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_screen.h>
 #include <std/memory>

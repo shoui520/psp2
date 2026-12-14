@@ -3,7 +3,7 @@
  */
 #include <std/ctype.h>
 #include <datetime/datetime.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "videoprofiler_byte_order.h"
 #include "videoprofiler_error.h"

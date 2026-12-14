@@ -4,13 +4,13 @@
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
-#include <udcd/udcd.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/syscall.h>
+#include <driver/udcd.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/syscall.h>
 #include <kernel/error.h>
 #include "usbpspcm.h"
 

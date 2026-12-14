@@ -20,8 +20,8 @@
 #include <common/shared_ptr.h>
 #include <kernel/processmgr.h>
 #include <kernel/threadmgr.h>
-#include <regmgr/regmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/regmgr.h>
+#include <kernel/appmgr.h>
 #include <sqlite3.h>
 #include <dbutil/dcn_server.h>
 #include <dbutil/dcn_client.h>

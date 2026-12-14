@@ -1,14 +1,14 @@
 /* IMG devices/sgx/pb.c, GPL-2.0; pristine candidate and license are in
  * contrib/img-sgx-ddk-1.7.862890. SCE omits the create-lock assertion.
  */
-#include <gpu/perproc_sce.h>
-#include <gpu/resman_sce.h>
+#include <graphics/gxm/perproc_sce.h>
+#include <graphics/gxm/resman_sce.h>
 #include "pb_sce.h"
-#include <gpu/device_sce.h>
+#include <graphics/gxm/device_sce.h>
 #include <stddef.h>
-#include <gpu/memory_sce.h>
+#include <graphics/gxm/memory_sce.h>
 #include "sgxkick_sce.h"
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 
 #define PVRSRV_CLEANUPCMD_PB 0x5U
 #define CLEANUP_WITH_POLL IMG_FALSE

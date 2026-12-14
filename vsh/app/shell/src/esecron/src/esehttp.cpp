@@ -18,7 +18,7 @@
 #include <dir/dir.h>
 #include <file/localfile.h>
 #include <http/http.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 
 #include "../include/esebase.hpp"
 #include "../include/esetask.hpp"

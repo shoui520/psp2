@@ -1,17 +1,17 @@
 /* SceOled: packed nine-bit SPI panel commands and deferred display sequences. */
 #include <stdint.h>
-#include <sysmem/uid_guid.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysevent.h>
-#include <lowio/spi_regs.h>
-#include <oled/oled.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysevent.h>
+#include <driver/spi_regs.h>
+#include <driver/oled.h>
 #include "panel_data.h"
-#include <sysmem/barrier.h>
-#include <lowio/gpio.h>
-#include <lowio/pervasive.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/barrier.h>
+#include <driver/gpio.h>
+#include <driver/pervasive.h>
+#include <kernel/threadmgr_driver.h>
 
 /* Internal names are unknown; no debug function records exist in this module. */
 

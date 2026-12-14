@@ -1,6 +1,6 @@
 /* Descriptive file name: no source-file debug records exist in the original. */
 #include "mgvideo_private.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 void notifyContextFinalized(void)
 {

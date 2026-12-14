@@ -8,8 +8,8 @@ psp2_module(vs0_sys_external_libgameupdate KIND user COMPILER snc SOURCES
 	shell_svc_patchcheck.cpp
 	../../../../../sys/sdk/target/src/hmac/sha256.c
 	../../../../../sys/sdk/target/src/hmac/libhmac.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
 	../../../../../sys/sdk/target/src/sha256/libsha256.c
 	../../../../../sys/sdk/target/src/sha256/sha256.S
 )

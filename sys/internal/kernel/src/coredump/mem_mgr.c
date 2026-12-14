@@ -2,8 +2,8 @@
 
 #include <scetypes.h>
 #include <stddef.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
 #include "oal_internal.h"
 
 typedef struct CoredumpLargeAllocation {

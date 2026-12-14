@@ -1,21 +1,21 @@
 /* Application manager initialization and suspend notifications. */
 
-#include <sysmem/debug.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sysevent.h>
-#include <sysmem/sysroot_appmgr.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/pmmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/sysmem/sysroot_appmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/pmmgr.h>
 #include <string.h>
 #include "app_state_internal.h"
 #include "appmgr_event.h"
 #include "appmgr_shell_event.h"
-#include <sysmem/sysroot.h>
-#include <power/power.h>
-#include <appmgr/appmgr.h>
-#include <appmgr/appmgr_rdrfp.h>
+#include <kernel/sysmem/sysroot.h>
+#include <driver/power.h>
+#include <kernel/appmgr.h>
+#include <kernel/appmgr_rdrfp.h>
 #include "debug_setting.h"
 #include "appmgr_savedata_slot.h"
 #include "appmgr_device.h"

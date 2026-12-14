@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <plugin.h>
 #include <thread/thread.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <msg_dialog_util.h>
 #include "tel_pin_puk_auth.h"
 #include "tel_shell_service_client_wrapper_factory.h"

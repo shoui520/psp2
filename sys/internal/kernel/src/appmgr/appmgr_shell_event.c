@@ -1,13 +1,13 @@
 /* Events delivered to the shell. */
 
-#include <sysmem/debug.h>
-#include <intrmgr/syscall.h>
-#include <acmgr/acmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/syscall.h>
+#include <kernel/acmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 #include "app_state_internal.h"
 #include "appmgr_shell_event.h"
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "appmgr_device.h"
 #include "appmgr_core_internal.h"
 #include <appmgr.h>

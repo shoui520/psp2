@@ -7,24 +7,24 @@
 
 #include <string.h>
 #include "private.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "event.h"
 #include "lw_mutex.h"
 #include "scheduler.h"
 #include "syscall_context.h"
 #include "affinity.h"
 #include "priority_change.h"
-#include <intrmgr/intrmgr.h>
+#include <kernel/intrmgr.h>
 #include "event_flag.h"
 #include "timer.h"
-#include <threadmgr/uid_waitable.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/uid_class.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_callback.h>
-#include <threadmgr/threadmgr_event.h>
+#include <kernel/uid_waitable.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_callback.h>
+#include <kernel/threadmgr_event.h>
 
 int __attribute__((noinline)) sceKernelWaitSignal(uint32_t arg0, uint32_t arg1, SceUInt32 *timeout);
 int __attribute__((noinline)) sceKernelWaitSignalCB(uint32_t arg0, uint32_t arg1, SceUInt32 *timeout);

@@ -1,9 +1,9 @@
 /* Descriptive filename; report helpers have no debug source records. */
 #include "hid_internal.h"
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/suspend.h>
-#include <hid/hid.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/suspend.h>
+#include <driver/hid.h>
 
 HidReportRouting hidRouting[3];
 HidCollection *hidCollections[24];

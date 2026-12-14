@@ -4,7 +4,7 @@
  */
 #ifdef FW_TYPE_CEX
 #include "topmenu_internal.h"
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 
 namespace {
 

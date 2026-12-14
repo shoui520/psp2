@@ -4,9 +4,9 @@
 
 #include <scetypes.h>
 #include <kernel/error.h>
-#include <sysmem/address_space.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <address_space.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 #include "sdbgp_internal.h"
 
 int PartitionGetMMUL2AllInfo(Partition *part, uintptr_t va,

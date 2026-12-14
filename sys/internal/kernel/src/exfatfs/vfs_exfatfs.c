@@ -1,13 +1,13 @@
 /* Filesystem registration; operation tables are installed during phase one. */
-#include <iofilemgr/vfs.h>
-#include <sdstor/sdstor.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/vfs.h>
+#include <driver/sdstor.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/fast_mutex_object.h>
 #include "exfatfs_internal.h"
-#include <threadmgr/threadmgr.h>
-#include <acmgr/acmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/acmgr.h>
 
 SceVfsInfo g_exfatfsInfo = {
 	.vfsOps = NULL,

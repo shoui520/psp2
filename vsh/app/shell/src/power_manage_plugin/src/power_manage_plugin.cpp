@@ -11,15 +11,15 @@
 #include <wchar.h>
 #include <kernel/processmgr.h>
 #include <kernel/threadmgr.h>
-#include <appmgr/appmgr.h>
-#include <av_config/av_config.h>
-#include <ctrl/ctrl.h>
-#include <power/power.h>
+#include <kernel/appmgr.h>
+#include <driver/av_config.h>
+#include <driver/ctrl.h>
+#include <driver/power.h>
 extern "C" {
-#include <usbd/usbd.h>
+#include <driver/usbd.h>
 }
-#include <vshbridge/vshbridge.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vshbridge.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <framework.h>
 #include <plugin.h>
 #include <graphics/surface/surface.h>

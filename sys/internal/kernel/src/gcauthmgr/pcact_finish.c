@@ -1,12 +1,12 @@
 /* Activation verification and completion. */
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "gcauth_errors.h"
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cpu.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
 #include <rtc.h>
 #include "pcact.h"
-#include <npdrm/psmdrm.h>
-#include <intrmgr/syscall.h>
+#include <sbl/psmdrm.h>
+#include <kernel/syscall.h>
 
 GcAuthPsmactActivationFile gcAuthPsmactActivationFile;
 

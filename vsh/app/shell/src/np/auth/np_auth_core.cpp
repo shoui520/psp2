@@ -8,8 +8,8 @@
 #include <kernel/threadmgr.h>
 #include <libhttp.h>
 #include <libssl.h>
-#include <np_common/np_common.h>
-#include <vshbridge/vshbridge.h>
+#include <vsh/app/common/include/np_common/np_common.h>
+#include <vshbridge.h>
 
 extern "C" int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);
 

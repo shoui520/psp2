@@ -1,22 +1,22 @@
 /* SceNetPs platform adapters, adjacent to Sony's system_os.c debug records. */
-#include <acmgr/acmgr.h>
-#include <regmgr/regmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <rtc/rtc.h>
-#include <ss_mgr/ss_mgr.h>
-#include <sysmem/procevent.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debug.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot_netps.h>
-#include <sysmem/sysevent.h>
+#include <kernel/acmgr.h>
+#include <kernel/regmgr.h>
+#include <sbl/sblaimgr.h>
+#include <driver/rtc.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot_netps.h>
+#include <kernel/sysmem/sysevent.h>
 #include "../../../../net_ps_internal.h"
 #include "../../../../net_ps_atomic.h"
 /* after NetBSD's libkern.h, whose static toupper and tolower sysclib.h then declares */
-#include <sysmem/sysclib.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
 #include <kernel/error.h>
 #include <sceerror.h>
 

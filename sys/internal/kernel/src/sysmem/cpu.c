@@ -1,16 +1,16 @@
 /* CPU identity and debug-context diagnostics. */
-#include <sysmem/cp15.h>
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/uid_guid.h>
 #include <stdint.h>
 #include <stddef.h>
-#include <sysmem/barrier.h>
-#include <sysmem/cpu_id.h>
-#include <sysmem/debug.h>
-#include <threadmgr/threadcb.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/sysmem/cpu_id.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadcb.h>
 #include "cpu_irq.h"
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/cpu.h>
 
 /* the secure world's (SYSMEM_TZS) and the boot loader's (SYSMEM_NSKBL) SceCpu are the release kernel's */
 #if FW_DEBUG && !defined(SYSMEM_TZS) && !SYSMEM_NSKBL

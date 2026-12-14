@@ -5,11 +5,11 @@
  */
 
 #include <string.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "private.h"
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
 
 #define THREAD_NAME_SIZE		0x20
 

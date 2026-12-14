@@ -1,13 +1,13 @@
 /* Descriptive filename; this part has no source-file debug records. */
-#include <bt/bt_hid.h>
-#include <sysmem/debug.h>
-#include <sysmem/cpu.h>
-#include <sysmem/suspend.h>
-#include <power/power.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysroot.h>
+#include <driver/bt_hid.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/suspend.h>
+#include <driver/power.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
 #include "hid_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 unsigned int hidFlags;
 SceKernelSpinlock hidSpinlock;

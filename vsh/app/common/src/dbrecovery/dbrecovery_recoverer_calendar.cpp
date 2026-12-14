@@ -9,7 +9,7 @@
 #include <sqlite3.h>
 #include <rtc/rtc.h>
 #include <std/stdlib.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <dbutil/connection.h>
 #include <dbutil/statement.h>
 #include <dbutil/record.h>

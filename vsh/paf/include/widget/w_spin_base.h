@@ -9,7 +9,7 @@
 #define PAF_WIDGET_W_SPIN_BASE_H
 
 #include <stdint.h>
-#include <math/ngp/matrix.h>
+#include <math/using_vectormath/matrix.h>
 #include <std/string>
 #include <std/vector>
 #include <widget/core/widget.h>

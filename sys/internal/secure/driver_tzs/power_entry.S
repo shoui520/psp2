@@ -16,10 +16,10 @@
  * headers; the offsets below are the fields of their structs.
  */
 #include "emc_regs.h"
-#include <lowio/gpio_regs.h>
-#include <buserror/lpddr2_regs.h>
-#include <lowio/pervasive_regs.h>
-#include <lowio/spi_regs.h>
+#include <driver/gpio_regs.h>
+#include <kernel/lpddr2_regs.h>
+#include <driver/pervasive_regs.h>
+#include <driver/spi_regs.h>
 
 	.syntax unified
 	.arch armv7-a

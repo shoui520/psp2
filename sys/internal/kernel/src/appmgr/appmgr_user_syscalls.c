@@ -1,14 +1,14 @@
 /* User-memory copies for application queries and system events. */
 
 #include <appmgr.h>
-#include <intrmgr/syscall_copy.h>
+#include <kernel/syscall_copy.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "appmgr_shell_event.h"
 #include "appmgr_event.h"
 #include "app_state_internal.h"
 #include <display.h>
-#include <processmgr/process_budget.h>
+#include <kernel/process_budget.h>
 
 typedef struct AppmgrAppParamStringArguments {
 	SceSize length;

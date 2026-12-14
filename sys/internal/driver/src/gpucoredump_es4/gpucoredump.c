@@ -7,10 +7,10 @@
 
 #include <fw.h>
 #include <scetypes.h>
-#include <sysmem/uid_guid.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/dipsw.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/dipsw.h>
 #include <string.h>
 #include "gpucoredump.h"
 

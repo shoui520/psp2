@@ -1,13 +1,13 @@
 /* SceBbmc command subsystem's unconditional failure entry points. */
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debug.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/fast_mutex_object.h>
 #include "bbcmd.h"
 #include "bbmc_memory.h"
 #include "bbcmd_fp.h"
 #include "qmi_backend.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 BbcmdControl *g_bbcmdControl;
 static BbcmdControl g_bbcmdStorage;

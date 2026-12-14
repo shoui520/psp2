@@ -5,13 +5,13 @@
  */
 
 #include "../sysmem_internal.h"
-#include <sysmem/uid_guid.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/dipsw.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/dipsw.h>
 #define MEMBLOCK_OBJ_MODULE_FILE	"dlmalloc/../memblock_obj_module.h"
 #include "../memblock_obj_module.h"
-#include <sysmem/heap_info.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/heap_info.h>
+#include <kernel/sysmem/sysclib.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "dlmalloc/heap.c"

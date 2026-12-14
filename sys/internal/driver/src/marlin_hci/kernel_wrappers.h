@@ -1,7 +1,7 @@
 #ifndef MARLIN_HCI_KERNEL_WRAPPERS_H
 #define MARLIN_HCI_KERNEL_WRAPPERS_H
 
-#include <marlin_hci/hci.h>
+#include <driver/hci.h>
 
 /* Stored-list output: sixteen handle slots followed by their count. */
 typedef struct MarlinStoredHandleList {

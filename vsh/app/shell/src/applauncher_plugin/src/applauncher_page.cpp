@@ -18,7 +18,7 @@
 #include <widget/core/widget.h>
 #include <job/job.h>
 #include <thread/thread.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <common/shared_ptr.h>
 #include "../../../shell.h"
 #include "../../../theme.h"

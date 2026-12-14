@@ -6,16 +6,16 @@
 #include <dtrace/logging.h>
 #include <dtrace/sce/solaris_mutex.h>
 #include <dtrace/utility.h>
-#include <excpmgr/excpmgr.h>
-#include <intrmgr/intrmgr.h>
+#include <kernel/excpmgr.h>
+#include <kernel/intrmgr.h>
 #include <sceerror.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadcb.h>
-#include <threadmgr/mutex.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadcb.h>
+#include <kernel/mutex.h>
+#include <kernel/threadmgr_driver.h>
 
 kmutex_t mod_lock;
 

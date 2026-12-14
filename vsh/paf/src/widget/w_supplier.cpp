@@ -5,7 +5,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <widget/core/event.h>
 #include <widget/factory.h>
 #include <widget/w_supplier.h>

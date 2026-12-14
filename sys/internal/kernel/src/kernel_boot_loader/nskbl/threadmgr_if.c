@@ -5,8 +5,8 @@
  */
 
 #include <stdint.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
 
 SceInt64 sceKernelGetSystemTimeWide(void)
 {

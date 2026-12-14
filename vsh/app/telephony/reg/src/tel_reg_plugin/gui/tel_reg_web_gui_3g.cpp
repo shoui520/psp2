@@ -2,7 +2,7 @@
  * tel_reg_web_gui_3g.cpp: TelRegWebGui3g (3.650.011-CEX: 0x810191DC..0x81019693).
  */
 #include <stddef.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <thread/thread.h>
 #include "tel_shell_service_client_wrapper.h"
 #include "tel_shell_service_client_wrapper_factory.h"

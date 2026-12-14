@@ -1,12 +1,12 @@
 /* Register and stack reports from the captured ARM exception frame. */
-#include <sysmem/cp15.h>
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/uid_guid.h>
 #include "bsod_internal.h"
 #include <stdio.h>
 #include "report_data.h"
 #include "exception_record.h"
-#include <sysmem/sysmem.h>
-#include <modulemgr/modulemgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/modulemgr_driver.h>
 
 extern void (*s_bsodPrinter)(const char *format, ...);
 static void bsodFormatCpsr(uint32_t cpsr, char text[52])

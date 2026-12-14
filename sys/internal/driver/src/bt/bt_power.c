@@ -1,11 +1,11 @@
 /* Power events; original source filename unavailable. */
-#include <sysmem/debug.h>
-#include <regmgr/regmgr.h>
-#include <sysmem/sysevent.h>
-#include <wlanbt/wlanbt.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/regmgr.h>
+#include <kernel/sysmem/sysevent.h>
+#include <driver/wlanbt.h>
 #include "bt_internal.h"
 #include "bt_transport.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 extern uint64_t gBtBusyDumpTime;
 /* BtWakeTransport as this file's callers use it: they pass on what it leaves in r0 */

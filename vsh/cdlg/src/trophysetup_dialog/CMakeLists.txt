@@ -13,7 +13,7 @@ psp2_module(vs0_sys_external_libcdlg_np_trophy_setup KIND user COMPILER snc SOUR
 	processing_dialog.cpp
 	exit_notice_dialog.cpp
 	removal_question_dialog.cpp
-	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../toolchains/libsnc/unwind_pr0.c
 )
 target_include_directories(vs0_sys_external_libcdlg_np_trophy_setup PRIVATE "${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf")

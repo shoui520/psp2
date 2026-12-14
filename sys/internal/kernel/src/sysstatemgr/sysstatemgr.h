@@ -2,21 +2,21 @@
 #pragma once
 
 #include <scetypes.h>
-#include <sysmem/memblock.h>
-#include <iofilemgr/iofilemgr.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/qafmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debugled.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/uid_class.h>
-#include <processmgr/processmgr.h>
-#include <acmgr/acmgr.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/dipsw.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debugled.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/acmgr.h>
 
 #define CONF_ERROR(n) ((int)(0x80010000U | (n)))
 #define CONF_NOT_FOUND ((int)0xffff0001U)

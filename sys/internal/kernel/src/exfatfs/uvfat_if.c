@@ -1,6 +1,6 @@
 #include <scetypes.h>
 #include <string.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "exfatfs_internal.h"
 
 extern int g_codepageTablesEnabled;

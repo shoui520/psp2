@@ -5,14 +5,14 @@
  */
 
 #include "private.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "priority_change.h"
 #include "scheduler.h"
 #include "syscall_context.h"
 #include "timer.h"
-#include <threadmgr/uid_waitable.h>
+#include <kernel/uid_waitable.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "threadmgr.c"

@@ -1,6 +1,6 @@
 /* Shared32-bit atomic primitives; ARM exclusives stay in the common header. */
-#include <sysmem/atomic.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/atomic.h>
+#include <kernel/sysmem/cpu.h>
 
 SceInt32 sceKernelAtomicCompareAndSet32(volatile SceInt32 *address, SceInt32 expected,
 				  SceInt32 replacement)

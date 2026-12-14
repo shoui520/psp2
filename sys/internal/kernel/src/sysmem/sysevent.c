@@ -5,9 +5,9 @@
  */
 
 #include "sysmem_internal.h"
-#include <sysmem/sysevent.h>
+#include <kernel/sysmem/sysevent.h>
 #include "sysevent_internal.h"
-#include <sysmem/suspend.h>
+#include <kernel/sysmem/suspend.h>
 
 /* a handler's list link */
 typedef struct SysEventLink {

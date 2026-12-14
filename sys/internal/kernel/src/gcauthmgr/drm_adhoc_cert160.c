@@ -1,8 +1,8 @@
 /* Adhoc 160-bit device certificate. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "gcauth_errors.h"
 #include "adhoc.h"
-#include <idstorage/idstorage.h>
+#include <kernel/idstorage.h>
 
 extern GcAuthAdhocCertificate gcAuthAdhocCertificate;
 

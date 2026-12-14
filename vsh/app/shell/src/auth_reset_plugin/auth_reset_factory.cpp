@@ -8,7 +8,7 @@
 #include <std/new>
 #include <dir/dir.h>
 #include <thread/thread.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include "format_partition.h"
 #include "auth_reset_plugin.h"
 

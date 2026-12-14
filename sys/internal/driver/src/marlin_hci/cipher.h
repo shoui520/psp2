@@ -2,7 +2,7 @@
 #define MARLIN_HCI_CIPHER_H
 
 #include "key.h"
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 
 struct MarlinCipherContext {
 	int algorithm;

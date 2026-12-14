@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-#include <intrmgr/syscall.h>
+#include <kernel/syscall.h>
 #include <ngs/error.h>
 #include "ngs_rack.h"
 

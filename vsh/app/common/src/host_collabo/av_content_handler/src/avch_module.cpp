@@ -6,7 +6,7 @@
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>
 #include <kernel/libkernel.h>
-#include <iofilemgr/iofilemgr_common.h>
+#include <kernel/iofilemgr_common.h>
 #include "avch_internal.h"
 
 extern "C" {

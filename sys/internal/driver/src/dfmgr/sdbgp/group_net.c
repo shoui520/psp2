@@ -7,9 +7,9 @@
 #include <scetypes.h>
 #include <kernel/error.h>
 #include <net/dns.h>
-#include <net_ps/netps.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/sysroot.h>
+#include <kernel/netps.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sdbgp_internal.h"
 
 #define NET_PS_DEBUG_GET_STATISTICS	3

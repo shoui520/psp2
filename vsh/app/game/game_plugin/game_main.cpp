@@ -11,14 +11,14 @@
 #include <std/string>
 #include <std/vector>
 #include <common/shared_ptr.h>
-#include <memory/pool_allocator.h>
+#include <allocator/pool_allocator.h>
 #include <thread/thread.h>
 #include <timer/timer.h>
 #include <timer/timerlistener.h>
 #include <timer/timerlistenerlist.h>
 #include <file/localfile.h>
 #include <system/system.h>
-#include <post_ss_mgr/sblpmmgr.h>
+#include <sbl/sblpmmgr.h>
 #include <plugin.h>
 #include <shell_svc/shell_util.h>
 

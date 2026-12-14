@@ -5,13 +5,13 @@
  * Qualcomm download port (QDL), and saves or restores the modem's NV items around them.
  */
 #include <string.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "../bbmc_control.h"
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"
 #include "../sw_dload/sw_dload.h"
 #include "updater.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 int bbmcRequestSetFirmwarePreference(BbmcControl *control,
 	const QmiSetFirmwarePreference *preference);

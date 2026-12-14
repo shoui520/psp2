@@ -5,11 +5,11 @@
  */
 #include <stddef.h>
 #include <stdint.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/surface/surface_display.h>
 #include <graphics/surface/surface_screen.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/touchscreen.h>
 #include <math/rect.h>
 #include <std/stdlib.h>
 #include <std/string.h>

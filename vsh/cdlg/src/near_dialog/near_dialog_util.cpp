@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <modulemgr/modulemgr_syscall.h>
+#include <kernel/modulemgr_syscall.h>
 #include <std/ctype.h>
 #include <std/stdio.h>
 #include <std/string.h>

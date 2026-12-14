@@ -14,7 +14,7 @@
 #include <std/vector>
 #include <common/shared_ptr.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <ipmi/server.h>
 #include <ipmi/session.h>
 #include <dbutil/connection.h>

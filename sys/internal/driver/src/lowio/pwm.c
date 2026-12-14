@@ -2,10 +2,10 @@
 #include "lowio_internal.h"
 #include <stddef.h>
 #include <string.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
 #include "pwm_regs.h"
-#include <sysmem/sysevent.h>
+#include <kernel/sysmem/sysevent.h>
 
 #define PWM_ERROR_CHANNEL ((int)0x803f0200)
 #define PWM_ERROR_ARGUMENT ((int)0x803f0201)

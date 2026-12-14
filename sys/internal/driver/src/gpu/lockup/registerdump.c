@@ -1,19 +1,19 @@
 /* Sony GPU register-list lookup and validation. */
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "../../gpu_es4/srvkm/gpu-dump.h"
-#include <sysmem/debug.h>
-#include <sysmem/barrier.h>
-#include <rtc/rtc.h>
-#include <lowio/pervasive.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/barrier.h>
+#include <driver/rtc.h>
+#include <driver/pervasive.h>
 #include <string.h>
 #include "sgx543_v1.164defs.h"
-#include <gpu/sgx_regs.h>
+#include <graphics/gxm/sgx_regs.h>
 #include "sgxmpdefs.h"
-#include <power/power.h>
-#include <gpu/gpu-mmu.h>
-#include <gpu/memory_sce.h>
-#include <gpu/sgxmkif_sce.h>
-#include <gpu/sce_ddk_port.h>
+#include <driver/power.h>
+#include <graphics/gxm/gpu-mmu.h>
+#include <graphics/gxm/memory_sce.h>
+#include <graphics/gxm/sgxmkif_sce.h>
+#include <graphics/gxm/sce_ddk_port.h>
 
 /* SCE capture selections, identical in both TOOL originals. Numeric register
  * offsets have no register identifier in the pristine candidate hardware defs.

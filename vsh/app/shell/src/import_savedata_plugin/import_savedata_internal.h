@@ -16,7 +16,7 @@
 #include <plugin.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../livespace_db/livespace_db_internal.h"
 
 /* import_savedata_plugin error codes (0x801079xx) */

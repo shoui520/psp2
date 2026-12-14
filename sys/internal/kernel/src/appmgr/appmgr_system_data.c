@@ -2,20 +2,20 @@
 
 #include <scetypes.h>
 #include <kernel/types.h>
-#include <sysmem/uid_guid.h>
-#include <iofilemgr/iofilemgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysmem.h>
-#include <intrmgr/syscall.h>
-#include <regmgr/regmgr.h>
-#include <modulemgr/self.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/syscall.h>
+#include <kernel/regmgr.h>
+#include <kernel/self.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
-#include <acmgr/acmgr.h>
-#include <appmgr/appmgr.h>
-#include <appmgr/appmgr_rdrfp.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/acmgr.h>
+#include <kernel/appmgr.h>
+#include <kernel/appmgr_rdrfp.h>
 #include "mount.h"
 #include <sceerror.h>
 

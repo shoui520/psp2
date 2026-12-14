@@ -11,7 +11,7 @@
 #include <stdint.h>
 #include <common/property_list.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/v2.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
 

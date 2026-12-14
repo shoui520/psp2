@@ -3,9 +3,9 @@
 #include <scetypes.h>
 #include <stddef.h>
 #include <string.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/cpu.h>
-#include <vnz_wrapper/vnz_wrapper.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/cpu.h>
+#include <driver/vnz_wrapper.h>
 
 #include "ngs_platform.h"
 #include "ngs_system.h"

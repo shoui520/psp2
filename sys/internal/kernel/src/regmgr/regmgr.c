@@ -4,14 +4,14 @@
  * live in the registry files, in the NVS, or in the caches here.
  */
 
-#include <sysmem/sysroot.h>
-#include <iofilemgr/iofilemgr.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/debugled.h>
-#include <ss_mgr/ss_mgr.h>
-#include <threadmgr/threadmgr.h>
-#include <excpmgr/excpmgr_cpu.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/acmgr.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/debugled.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/excpmgr_cpu.h>
 #include "regmgr_internal.h"
 
 #define REGMGR_DB_PATH		"os0:/kd/registry.db0"	/* names unknown */

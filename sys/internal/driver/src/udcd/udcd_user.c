@@ -4,16 +4,16 @@
  * system program, the QA mini settings, or allowed USB serial.
  */
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
-#include <intrmgr/syscall.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/syscall.h>
 #include <kernel/error.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "udcd_internal.h"
-#include <sysmem/sysmem.h>
-#include <acmgr/acmgr.h>
-#include <udcd/udcd.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/acmgr.h>
+#include <driver/udcd.h>
 #define SCE_UDCD_KERNEL
-#include <udcd/udcd_user.h>
+#include <driver/udcd_user.h>
 
 
 #define UDCD_ERROR_BUSY			SCE_UDCD_ERROR_WAIT_TIMEOUT

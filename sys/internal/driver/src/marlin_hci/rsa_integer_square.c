@@ -1,5 +1,5 @@
 /* Descriptive source name: the original library has no debug records. */
-#include <marlin_hci/rsa_arithmetic.h>
+#include <driver/rsa_arithmetic.h>
 
 void MarlinSquareIntegerWords(unsigned int *output,
 	const unsigned int *input, int count)

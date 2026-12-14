@@ -1,6 +1,6 @@
 /* Classification of the protocol's fixed and configured service IDs. */
 #include "qmi_backend.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 /* name unknown: distinguish the control service from supported data services. */
 int qmiClassifyService(unsigned int service)

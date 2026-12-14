@@ -1,6 +1,6 @@
 /* SceNgs process lifecycle integration. Internal Sony names are unavailable. */
 
-#include <sysmem/procevent.h>
+#include <kernel/sysmem/procevent.h>
 #include <stddef.h>
 #include "ngs_platform.h"
 

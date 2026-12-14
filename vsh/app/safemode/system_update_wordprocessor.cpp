@@ -14,8 +14,8 @@
 #include <thread/thread.h>
 #include <kernel/iofilemgr.h>
 #include <libkernel/libkernel.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
 #include <system_update/system_update_registry.h>
 #include <system_update/system_update_version.h>
 

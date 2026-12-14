@@ -1,8 +1,8 @@
 /* Four-core rendezvous. */
 #include <stdint.h>
-#include <sysmem/cpu.h>
-#include <sysmem/barrier.h>
-#include <sysmem/atomic.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/sysmem/atomic.h>
 
 void SceCpuForKernel_A65F6F14(SceCorelockContext *context)
 {

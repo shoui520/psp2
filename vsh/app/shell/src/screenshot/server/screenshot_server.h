@@ -17,7 +17,7 @@
 #include <ipmi/server.h>
 #include <ipmi/session.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <rtc/rtc.h>
 #include <widget/core/environment.h>
 

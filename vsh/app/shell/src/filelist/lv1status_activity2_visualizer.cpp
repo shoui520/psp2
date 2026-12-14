@@ -6,7 +6,7 @@
 #include "filelist_internal.h"
 #include "../../popup_list.h"
 #include <common/char_encoding.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <graphics/drawobj/text_obj.h>
 #include <graphics/drawobj/plane_obj.h>
 #include <math/rect.h>

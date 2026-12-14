@@ -6,12 +6,12 @@
  * physical address.
  */
 
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "sysmem_internal.h"
-#include <sysmem/suspend.h>
-#include <lowio/gpio_regs.h>
-#include <lowio/pervasive.h>
-#include <sysmem/debugled.h>
+#include <kernel/sysmem/suspend.h>
+#include <driver/gpio_regs.h>
+#include <driver/pervasive.h>
+#include <kernel/sysmem/debugled.h>
 
 #define LED_GPO_SHIFT			16
 #define LED_GPO_BITS			0xff0000

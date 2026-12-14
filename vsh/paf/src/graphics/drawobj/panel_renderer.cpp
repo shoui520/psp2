@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <gxm.h>
 #include <vectormath.h>
-#include <graphics/effects/wave_param.h>
+#include <graphics/drawobj/wave_param.h>
 
 namespace paf {
 namespace graph {
@@ -44,13 +44,13 @@ SharedPtr<graph::arl::VertexArraySpec>::SharedPtr(const SharedPtr<graph::arl::Ve
 #endif
 
 #include <graphics/color.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/drawobj/effect_path.h>
-#include <graphics/effects/panel_renderer.h>
+#include <graphics/drawobj/panel_renderer.h>
 #include <graphics/surface/surface_display.h>
 #include <graphics/surface/surface_screen.h>
 #include <widget/core/environment.h>
-#include <graphics/effects/fft_wave.h>
+#include <graphics/drawobj/fft_wave.h>
 #include <graphics/gutil.h>
 #include <src/common/frame_count.h>
 #include "../../std/stdc/math.h"

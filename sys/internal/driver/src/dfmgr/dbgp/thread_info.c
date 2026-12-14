@@ -4,13 +4,13 @@
  */
 
 #include <kernel/error.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_debugger.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_debugger.h>
 #include "dbgp_internal.h"
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 #define THREAD_INFO_MAX		64
 

@@ -3,8 +3,8 @@
  * onto the kernel's IO manager.
  */
 
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sysclib.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
 #include "fios2_internal.h"
 
 int sceFiosKernelPlatformGetstat(const char *path, SceIoStat *stat)

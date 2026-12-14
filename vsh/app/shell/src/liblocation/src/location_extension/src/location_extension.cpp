@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <kernel/modulemgr.h>
-#include <modulemgr/module_info.h>
+#include <kernel/module_info.h>
 #include "../../../../../../lowlayer/src/tinylibc/tinylibc.h"
 #include "location_extension.h"
 

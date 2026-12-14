@@ -1,9 +1,9 @@
 /* SceCoredump module initialization. */
 
 #include <scetypes.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysroot.h>
-#include <coredump/coredump.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/coredump.h>
 #include "writer_internal.h"
 
 SCE_DBGINFO_DEFINE(static, startMemoryInfo, 51, "sceCoredumpStart");

@@ -13,7 +13,7 @@
 #include <graphics/drawobj/draw_obj.h>
 #include <graphics/surface/surface.h>
 #include <graphics/text/text_layout.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <timer/timer.h>
 #include <plugin.h>
 #include <versatileparam/idparam.h>

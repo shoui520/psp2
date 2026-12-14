@@ -4,7 +4,7 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <libssl/object.h>
+#include <ssl/mes3.2.1/include/object.h>
 #include "asn1_object_sce.h"
 #include "objects_sce.h"
 

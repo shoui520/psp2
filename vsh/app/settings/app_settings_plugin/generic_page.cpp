@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <common/string_util.h>
 #include <graphics/drawobj/text_obj.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <std/list>
 #include <std/stdlib.h>
 #include <widget/core/widget.h>
@@ -16,7 +16,7 @@
 #include <common/encoded_string.h>
 #include <graphics/text/text_style.h>
 #include <shell_svc/shell_util.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <src/paf_types.h>
 #include "app_settings_error.h"
 #include "element.h"

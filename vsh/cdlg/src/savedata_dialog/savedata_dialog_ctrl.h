@@ -10,7 +10,7 @@
 #include <std/string>
 #include <std/memory>
 #include <common/shared_ptr.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <graphics/surface/surface.h>
 #include <widget/core/widget.h>
 #include "savedata_dialog_plugin.h"

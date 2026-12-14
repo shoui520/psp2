@@ -1,9 +1,9 @@
-#include <sm_comm/sm_comm.h>
-#include <iofilemgr/iofilemgr.h>
-#include <threadmgr/threadmgr.h>
+#include <sbl/sm_comm.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 #include "update_internal.h"
-#include <acmgr/acmgr.h>
+#include <kernel/acmgr.h>
 
 typedef struct UpdateUtilSmPath {
 	const char *sm_path;

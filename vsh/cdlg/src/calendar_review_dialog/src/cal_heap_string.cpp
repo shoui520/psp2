@@ -2,7 +2,7 @@
  * Sony CalendarCore CalHeapString heap-backed string (0x81020038..0x8102017c).
  */
 #include <std/string.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "calendar_core_types.h"
 

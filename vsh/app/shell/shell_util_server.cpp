@@ -25,9 +25,9 @@
 #include <widget/core/widget.h>
 #include <versatileparam/idparam.h>
 #include <kernel/processmgr.h>
-#include <appmgr/appmgr.h>
-#include <vshbridge/vshbridge.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <kernel/appmgr.h>
+#include <vshbridge.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <ipmi/session.h>
 
 #include "shell.h"

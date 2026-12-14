@@ -18,11 +18,11 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
 	${PSP2_SRC}/vsh/app/common/src/locale_format/locale_format.cpp
 	${PSP2_SRC}/vsh/app/shell/src/netctl/net_wlan.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/vsh/paf"
@@ -68,4 +68,4 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_Z21sceNetNotifyLinkStatei
 )
 # This build's copies of the 64-bit helpers carry a stack guard around their 64-bit locals.
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS "-Xssp=all")
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS "-Xssp=all")

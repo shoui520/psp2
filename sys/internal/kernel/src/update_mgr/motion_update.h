@@ -1,8 +1,8 @@
 #pragma once
 
 #include <scetypes.h>
-#include <motion/motion_command.h>
-#include <motion/motion_dev.h>
+#include <driver/motion_command.h>
+#include <driver/motion_dev.h>
 
 typedef struct MotionUtilEventContext {
 	SceUID eventFlagId;

@@ -4,11 +4,11 @@
  * split into 8-byte pieces.
  */
 #include <scetypes.h>
-#include <lowio/i2c.h>
+#include <driver/i2c.h>
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "../hdmi_internal.h"
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 #define HDMI_I2C_CHUNK		8	/* bytes the controller moves at once */
 #define HDMI_I2C_WRITE_MAX	256

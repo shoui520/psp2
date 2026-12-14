@@ -5,17 +5,17 @@
  */
 
 #include "timer.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "scheduler.h"
 #include "fast_mutex.h"
 #include "priority_change.h"
 #include "mutex.h"
 #include "syscall_context.h"
-#include <sysmem/sysclib.h>
-#include <sysmem/uid_class.h>
-#include <intrmgr/intrmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/intrmgr.h>
 #include <kernel/error.h>
 
 #define MUTEX_ITEM_SIZE			0x80	/* the class's object allocation size */

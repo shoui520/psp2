@@ -1,14 +1,14 @@
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/cpu.h>
-#include <sm_comm/sm_comm.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
+#include <kernel/iofilemgr_driver.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <sbl/sm_comm.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
 #include "update_internal.h"
-#include <threadmgr/threadmgr.h>
-#include <sysmem/qafmgr.h>
-#include <post_ss_mgr/sblpostssmgr.h>
-#include <ss_mgr/ss_mgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <sbl/sblpostssmgr.h>
+#include <sbl/ss_mgr.h>
 
 static const char pupMagic[8] = "SCEUF";
 static const uint32_t pupFallbackVersion = SCE_PSP2_SDK_VERSION;

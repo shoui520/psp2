@@ -18,10 +18,10 @@ psp2_module(vs0_sys_external_web_ui_plugin KIND user COMPILER snc SOURCES
 	web_ui_dialog.cpp
 	web_ui_utils.cpp
 	popup_list_view.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
 )
 target_include_directories(vs0_sys_external_web_ui_plugin PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"

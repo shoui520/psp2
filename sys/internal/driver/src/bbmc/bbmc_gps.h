@@ -3,8 +3,8 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <gps/gps.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <driver/gps.h>
+#include <kernel/fast_mutex_object.h>
 #include "qmi_gps_report.h"
 
 /* name unknown: an NMEA sentence as the SceGps ioctl 0xAB001000 returns it */

@@ -7,28 +7,28 @@
 #pragma once
 
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
-#include <sysmem/cpu.h>
-#include <threadmgr/threadmgr.h>
-#include <lowio/iftu.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/iftu.h>
 #include <display.h>
 #include <dtrace/sce/dtrace.h>
-#include <display/display.h>
-#include <oled/oled.h>
-#include <lcd/lcd.h>
-#include <hdmi/hdmi.h>
-#include <sysmem/sysmem.h>
-#include <lowio/dsi.h>
-#include <lowio/pervasive.h>
-#include <threadmgr/event.h>
-#include <threadmgr/uid_waitable.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/utils.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot_init.h>
-#include <processmgr/processmgr.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/sysroot.h>
+#include <driver/display_driver.h>
+#include <driver/oled.h>
+#include <driver/lcd.h>
+#include <driver/hdmi.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/dsi.h>
+#include <driver/pervasive.h>
+#include <kernel/event.h>
+#include <kernel/uid_waitable.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/utils.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot_init.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/sysroot.h>
 
 #define DISPLAY_HEAD_COUNT	3	/* 0: main panel (OLED/LCD), 1: HDMI, 2: unused */
 #define DISPLAY_PLANE_COUNT	2

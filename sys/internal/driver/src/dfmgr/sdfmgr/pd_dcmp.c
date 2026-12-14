@@ -1,13 +1,13 @@
 /* DCMP status packets queued by the per-core polling manager. */
 #include "sdfmgr_internal.h"
-#include <sysmem/sysmem.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/aes.h>
-#include <sysmem/qafmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/aes.h>
+#include <kernel/sysmem/qafmgr.h>
 #include <stdio.h>
-#include <sysmem/utils.h>
-#include <sysmem/sysroot.h>
-#include <deci4p_sdfmgr/sdfmgr.h>
+#include <kernel/sysmem/utils.h>
+#include <kernel/sysmem/sysroot.h>
+#include <driver/dfmgr/sdfmgr.h>
 
 typedef struct DcmpPacket {
 	DcmpStatusHeader message;

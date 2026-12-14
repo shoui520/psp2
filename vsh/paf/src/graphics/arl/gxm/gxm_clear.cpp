@@ -4,13 +4,13 @@
  */
 #include <stdint.h>
 #include <gxm.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_clear.h>
-#include <graphics/arl/gxm/gxm_shader.h>
-#include <graphics/arl/gxm/gxm_vertex_array.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_clear.h>
+#include <../src/graphics/arl/gxm/gxm_shader.h>
+#include <../src/graphics/arl/gxm/gxm_vertex_array.h>
 #include <graphics/color.h>
-#include <graphics/arl/arl_defines.h>
-#include <math/ngp/v2.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <math/using_vectormath/v2.h>
 
 namespace paf {
 namespace graph {

@@ -2,11 +2,11 @@
 #include "rtl_internal.h"
 #include "phy_patch.h"
 #include <kernel/error.h>
-#include <sysmem/sysevent_ids.h>
+#include <kernel/sysmem/sysevent_ids.h>
 
 /* Sony's 4.00 build is fortified */
 #if FW_IS_400
-#include <sysmem/fortify.h>
+#include <kernel/sysmem/fortify.h>
 #endif
 
 /* power.c's definition takes a third argument, passed back to the callback; Sony's USB

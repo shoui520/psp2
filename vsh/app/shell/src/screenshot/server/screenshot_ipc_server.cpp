@@ -11,9 +11,9 @@
 #include <std/string.h>
 #include <std/stdio.h>
 #include <screenshot.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <dir/dir.h>
-#include <display/display.h>
+#include <driver/display_driver.h>
 #include <file/localfile.h>
 #include <graphics/graphmem/graphmem.h>
 #include <graphics/surface/surface.h>
@@ -22,10 +22,10 @@
 #include <kernel/iofilemgr.h>
 #include <kernel/sysmem/memblock.h>
 #include <kernel/threadmgr.h>
-#include <memory/heap_allocator.h>
-#include <regmgr/regmgr.h>
-#include <ss_mgr/ss_mgr.h>
-#include <sysmodule/sysmodule.h>
+#include <allocator/heap_allocator.h>
+#include <kernel/regmgr.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/sysmodule.h>
 #include <widget/core/environment.h>
 
 #include "../client/screenshot_internal.h"

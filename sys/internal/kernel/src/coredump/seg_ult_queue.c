@@ -1,9 +1,9 @@
 /* ULT_QUEUE_INFO note. */
 
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
 #include <string.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "writer_internal.h"
 #include "seg_internal.h"
 

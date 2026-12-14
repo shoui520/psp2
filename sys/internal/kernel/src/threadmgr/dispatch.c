@@ -8,17 +8,17 @@
 #include "private.h"
 #include "priority_change.h"
 #include "scheduler.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 #include <string.h>
 #include <kernel/error.h>
 #include "fast_mutex.h"
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "syscall_context.h"
-#include <intrmgr/intrmgr.h>
+#include <kernel/intrmgr.h>
 #include "affinity.h"
-#include <threadmgr/uid_waitable.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/uid_waitable.h>
+#include <kernel/threadmgr_driver.h>
 
 /* what both context selectors share */
 #define DISPATCH_CPU_COUNT		4

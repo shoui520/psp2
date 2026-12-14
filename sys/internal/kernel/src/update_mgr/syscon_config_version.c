@@ -1,6 +1,6 @@
 #include "spkg_peripherals.h"
-#include <update_mgr/update_mgr.h>
-#include <syscon/syscon.h>
+#include <kernel/update_mgr.h>
+#include <driver/ernie/syscon.h>
 
 int SysconUtilGetConfigVersion(uint32_t *version)
 {

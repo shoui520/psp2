@@ -4,7 +4,7 @@
 
 #include <scetypes.h>
 #include <ngs/ngs_top.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/fast_mutex_object.h>
 
 struct NgsSynSystem;
 

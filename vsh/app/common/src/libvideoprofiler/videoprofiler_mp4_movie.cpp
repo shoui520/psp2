@@ -4,7 +4,7 @@
 
 #include <scetypes.h>
 #include <std/string.h>
-#include <fflmp4.h>
+#include <vsh/app/common/src/libFflMp4/fflmp4.h>
 #include <ff4_api.h>
 
 #include "ffl_vu_mp4.h"

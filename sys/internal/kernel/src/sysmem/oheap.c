@@ -4,9 +4,9 @@
  * each type against the owner's resource limits.
  */
 
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sysmem_internal.h"
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/uid_guid.h>
 
 /* the object heap of the kernel, set from the boot parameters */
 static ObjectHeap *s_kernelObjectHeap;

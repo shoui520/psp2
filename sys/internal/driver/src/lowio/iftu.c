@@ -5,14 +5,14 @@
  */
 #include "lowio_internal.h"
 #include <string.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <lowio/iftu.h>
-#include <lowio/iftu_regs.h>
-#include <sysmem/sysevent.h>
-#include <lowio/pervasive.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <driver/iftu.h>
+#include <driver/iftu_regs.h>
+#include <kernel/sysmem/sysevent.h>
+#include <driver/pervasive.h>
 
 #define IFTU_PLANE_COUNT	4	/* IFTU0 A/B, IFTU1 A/B */
 #define IFTU_CONVERTER		4	/* IFTU2 */

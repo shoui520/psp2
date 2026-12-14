@@ -9,7 +9,7 @@
 #include <scetypes.h>
 #include "vshbridge.h"
 
-#include <intrmgr/syscall_copy.h>
+#include <kernel/syscall_copy.h>
 
 /* the stack of the requests that run on their own (SceThreadmgrForDriver_E54FD746) */
 #define VSH_STACK_SIZE			0x2000

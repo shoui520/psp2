@@ -1,8 +1,8 @@
 #pragma once
 
-#include <sysmem/aes.h>
-#include <marlin_hci/rsa.h>
-#include <gcauthmgr/rsa_signature.h>
+#include <kernel/sysmem/aes.h>
+#include <driver/rsa.h>
+#include <sbl/rsa_signature.h>
 
 struct GcAuthAesCbcState {
 	SceAesFullContext aes;

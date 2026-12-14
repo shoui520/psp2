@@ -19,7 +19,7 @@
 #include <common/shared_ptr.h>
 #include <inputdevice/inputdevice.h>
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include <widget/core/widget.h>
 #include <widget/core/event.h>
 #include <widget/core/uiinputlistener.h>

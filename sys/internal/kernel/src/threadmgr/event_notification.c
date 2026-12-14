@@ -3,8 +3,8 @@
  * PLACEHOLDER: these belong with the syscall files.
  */
 #include "event.h"
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
 
 int _sceKernelSetEventWithNotifyCallback(SceUID eventId, uint32_t pattern, const uint32_t *args)
 {

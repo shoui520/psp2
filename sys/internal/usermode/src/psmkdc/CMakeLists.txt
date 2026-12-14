@@ -17,10 +17,10 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${psmkdc_marlin}/rsa_integer_square.c
 	${psmkdc_marlin}/rsa_integer_tail.c
 	${psmkdc_sdk}/mt19937/libmt19937.c
-	${psmkdc_sdk}/libsnc/i64ops.c
-	${psmkdc_sdk}/libsnc/i32ops.c
-	${psmkdc_sdk}/libsnc/weak_calls.c
-	${psmkdc_sdk}/libsnc/aeabi_div0.c
+	${psmkdc_sdk}/../../../../toolchains/libsnc/i64ops.c
+	${psmkdc_sdk}/../../../../toolchains/libsnc/i32ops.c
+	${psmkdc_sdk}/../../../../toolchains/libsnc/weak_calls.c
+	${psmkdc_sdk}/../../../../toolchains/libsnc/aeabi_div0.c
 	psm_drm.c
 	${psmkdc_sdk}/sha256/libsha256.c
 	${psmkdc_sdk}/sha256/sha256.S
@@ -55,15 +55,15 @@ set_source_files_properties(
 	${psmkdc_sdk}/mt19937/mtrand.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 # Sony's psp2ld linked with --strip-unused: of SNC's runtime only what the module calls
-set_source_files_properties(${psmkdc_sdk}/libsnc/weak_calls.c
+set_source_files_properties(${psmkdc_sdk}/../../../../toolchains/libsnc/weak_calls.c
 	PROPERTIES COMPILE_DEFINITIONS SNC_WEAK_CALLS_ON)
 set_source_files_properties(
-	${psmkdc_sdk}/libsnc/i64ops.c
-	${psmkdc_sdk}/libsnc/i32ops.c
-	${psmkdc_sdk}/libsnc/aeabi_div0.c
+	${psmkdc_sdk}/../../../../toolchains/libsnc/i64ops.c
+	${psmkdc_sdk}/../../../../toolchains/libsnc/i32ops.c
+	${psmkdc_sdk}/../../../../toolchains/libsnc/aeabi_div0.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections
 	# psp2ld kept these, which nothing in the module calls
 	-Wl,--undefined=screenShotForwardOff -Wl,--undefined=screenShotForwardOn)
 # Sony built the 64-bit helpers with stack guards on every function
-set_source_files_properties(${psmkdc_sdk}/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
+set_source_files_properties(${psmkdc_sdk}/../../../../toolchains/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)

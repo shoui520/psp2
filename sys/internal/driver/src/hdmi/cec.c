@@ -7,17 +7,17 @@
  * the debug records (cec.c) and the thread, timer and event flag names.
  */
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/sysmem/cpu.h>
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <dtrace/sce/dtrace.h>
 #include "hdmi_internal.h"
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
 
 /* CEC logical addresses */
 #define CEC_ADDR_TV			0x0

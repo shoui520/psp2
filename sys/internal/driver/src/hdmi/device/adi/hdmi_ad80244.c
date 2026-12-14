@@ -6,9 +6,9 @@
  */
 #include <scetypes.h>
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "../../hdmi_internal.h"
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 /* I2C bus and slave addresses */
 #define AD80244_BUS		1

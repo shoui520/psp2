@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <inputdevice/inputdevice.h>
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include "../../livespace_db/lsdb_keys.h"
 #include "applauncher_iconinfo.h"
 

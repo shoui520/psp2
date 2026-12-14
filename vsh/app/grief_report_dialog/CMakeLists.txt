@@ -23,8 +23,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	bg/grief_report_net.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community.c
 	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community_profile.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/vsh/paf"

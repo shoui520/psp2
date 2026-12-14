@@ -1,7 +1,7 @@
 /* cafWriter destination operations. */
 
 #include "writer_internal.h"
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <sceerror.h>
 
 static int _writeDataToDest(Writer *writer, const void *data, SceSize size,

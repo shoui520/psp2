@@ -6,8 +6,8 @@
  * the power LED, which Syscon also drives.
  */
 
-#include <sysmem/sysroot.h>
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/uid_guid.h>
 #include "power_private.h"
 
 /* LED 2 across a suspend */

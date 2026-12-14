@@ -6,7 +6,7 @@ enable_language(CXX)
 set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml vsh/app/common/src/dbutil/exports.yml)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	content_operation.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
+	${PSP2_SRC}/toolchains/libsnc/weak_calls.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf" "${PSP2_SRC}/contrib/sqlite-3.7.6.3" "${PSP2_SRC}/vsh/app/common/src")

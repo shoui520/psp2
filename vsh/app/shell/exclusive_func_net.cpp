@@ -10,7 +10,7 @@
 #include <std/string>
 #include <std/string.h>
 #include <common/shared_ptr.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <graphics/surface/surface_pool.h>
 #include <plugin.h>
 #include "shell.h"

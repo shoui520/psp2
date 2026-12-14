@@ -5,7 +5,7 @@
  */
 #include <kernel/threadmgr.h>
 #include <kernel/error.h>
-#include <udcd/udcd_user.h>
+#include <driver/udcd_user.h>
 #include <std/string.h>
 #include "mtp_internal.h"
 

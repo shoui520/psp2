@@ -1,12 +1,12 @@
 /* GPU process-memory contexts. Verified meanings use native offset evidence. */
 #include <stdint.h>
 #include <stddef.h>
-#include <gpu/gpu-mmu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
-#include <gpu/sce_ddk_port.h>
+#include <graphics/gxm/gpu-mmu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <graphics/gxm/sce_ddk_port.h>
 #include <kernel/error.h>
 
 #undef __FILE_NAME__

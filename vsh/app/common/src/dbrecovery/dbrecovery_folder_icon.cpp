@@ -9,7 +9,7 @@
 #include <std/string>
 #include <std/vector>
 #include <common/shared_ptr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <file/localfile.h>
 #include <graphics/surface/surface.h>
 #include "../../../shell/src/applauncher_plugin/src/applauncher.h"

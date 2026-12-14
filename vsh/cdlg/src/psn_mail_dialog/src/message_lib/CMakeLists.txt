@@ -105,13 +105,13 @@ psp2_module(vs0_sys_external_np_message KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF16BE.c
 	${npmsg_sqlite_dir}/sqlite3.c
 	${npmsg_sqlite_dir}/os_psp2.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64mod.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64mod.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/weak_calls.c
 )
 
 add_custom_target(vs0_sys_external_np_message_sqlite_core
@@ -172,5 +172,5 @@ set_source_files_properties(${npmsg_dlmalloc_source} PROPERTIES
 set_source_files_properties(${PSP2_SRC}/vsh/paf/src/std/stdc/mem_neon.S PROPERTIES
 	COMPILE_DEFINITIONS PAF_MEM_NEON_SPLIT_SECTIONS)
 
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES
 	COMPILE_OPTIONS -Xssp=all)

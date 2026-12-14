@@ -5,7 +5,7 @@
  * it finds them.
  */
 #include <string.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "rdrfp.h"
 
 #define RDRFP_FLUSH_INTERVAL	3000000		/* us */

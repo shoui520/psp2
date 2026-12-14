@@ -11,7 +11,7 @@
 #include <rtc.h>
 #include <kernel/iofilemgr.h>
 #include <kernel/threadmgr.h>
-#include <gps/gps.h>
+#include <driver/gps.h>
 
 #include "location_internal.h"
 

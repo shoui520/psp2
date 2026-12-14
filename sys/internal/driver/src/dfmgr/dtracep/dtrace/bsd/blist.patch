@@ -32,7 +32,7 @@ dtrace/bsd/blist.h (sys/internal/include/dtrace/bsd/blist.h).
 +
 +#include <dtrace/sce/solaris_types.h>
 +#include <dtrace/heap.h>
-+#include <sysmem/debug.h>
++#include <kernel/sysmem/debug.h>
 +#include <dtrace/bsd/blist.h>
 +
 +#define malloc(a, b, c)	dtrace_heap_alloc(a)

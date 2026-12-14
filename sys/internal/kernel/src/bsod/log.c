@@ -1,6 +1,6 @@
 /* BSOD's bounded-width circular debug log and screen viewport. */
 #include "bsod_internal.h"
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 
 typedef int (*BsodPutchar)(unsigned tty, int character);
 typedef void (*BsodPrinter)(const char *format, ...);

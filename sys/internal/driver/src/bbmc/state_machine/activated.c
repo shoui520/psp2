@@ -2,11 +2,11 @@
  * and its suspend handlers. Sony's file name is not recorded; named after the state
  * like the other state_machine files.
  */
-#include <syscon/syscon.h>
+#include <driver/ernie/syscon.h>
 #include "../bbmc_control.h"
 #include "../bbmc_message.h"
 #include "../bbcmd.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 int (*seqSuspendSelectHandler(int currentState, int targetState))(BbmcControl *,

@@ -6,16 +6,16 @@
 
 #include <string.h>
 #include <scetypes.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/heap_info.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/uid_class.h>
-#include <modulemgr/modulemgr.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_private.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/heap_info.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <threadmgr_kernel.h>
 #include "sdbgp_internal.h"
 
 /* every log is one memblock of this size */

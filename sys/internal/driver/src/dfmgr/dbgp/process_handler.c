@@ -7,8 +7,8 @@
  * returns below keep those values.
  */
 
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
 #include "dbgp_internal.h"
 
 /* the SceSysroot spontaneous exit statuses the debugger stops on */

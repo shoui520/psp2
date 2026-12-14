@@ -4,16 +4,16 @@
  * (NP, communication, store, Trilithium) for this console.
  */
 
-#include <iofilemgr/iofilemgr.h>
-#include <rtc/rtc.h>
-#include <sm_comm/sm_comm.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <intrmgr/syscall.h>
+#include <kernel/iofilemgr_driver.h>
+#include <driver/rtc.h>
+#include <sbl/sm_comm.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/syscall.h>
 #include "post_ss_mgr_internal.h"
-#include <acmgr/acmgr.h>
-#include <sysmem/sysroot.h>
-#include <post_ss_mgr/sblutmgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <sbl/sblutmgr.h>
 
 #define SCE_SBL_ERROR_UT_NOT_FOUND		0x800f1a02	/* names unknown */
 #define SCE_SBL_ERROR_UT_NO_MEMORY		0x800f1a0c

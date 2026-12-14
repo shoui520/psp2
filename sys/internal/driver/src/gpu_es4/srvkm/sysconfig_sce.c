@@ -1,12 +1,12 @@
 /* IMG sysconfig.c platform port; SCE native interrupt/environment ownership.
  * The pristine unified platform remains in the vendored kernel DDK.
  */
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "gpu-dump.h"
-#include <intrmgr/intrmgr.h>
-#include <power/power.h>
-#include <gpu/osfunc_sce.h>
-#include <lowio/pervasive.h>
+#include <kernel/intrmgr.h>
+#include <driver/power.h>
+#include <graphics/gxm/osfunc_sce.h>
+#include <driver/pervasive.h>
 
 SYS_DATA gsSysData;
 

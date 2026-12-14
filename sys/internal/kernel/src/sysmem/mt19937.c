@@ -10,9 +10,9 @@
  */
 
 #include <stdint.h>
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 #include <kernel/error.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/cpu.h>
 
 #define MT_N			624
 #define MT_M			397

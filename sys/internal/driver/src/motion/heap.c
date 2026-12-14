@@ -1,8 +1,8 @@
 /*
  * Temporary buffers allocated from the module's motion heap.
  */
-#include <sysmem/sysmem.h>
-#include <motion/motion_dev.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/motion_dev.h>
 
 SceUID motionHeap;
 

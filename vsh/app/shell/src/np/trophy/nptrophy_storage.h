@@ -9,7 +9,7 @@
 
 #include <stdint.h>
 #include <scetypes.h>
-#include <ini_file_processor/ini_file_processor.h>
+#include <vsh/app/common/include/ini_file_processor/ini_file_processor.h>
 #include "nptrophy_runtime.h"
 #include "nptrophy_io.h"
 #include "nptrophy_sfm.h"

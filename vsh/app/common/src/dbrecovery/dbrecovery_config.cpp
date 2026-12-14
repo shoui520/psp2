@@ -6,7 +6,7 @@
 #include <scetypes.h>
 #include <std/string.h>
 #include <std/string>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "../../../shell/src/dbsetup/dbsetup_internal.h"
 #include "../../../shell/src/livespace_db/lsdb_keys.h"
 #include "dbrecovery_plugin.h"

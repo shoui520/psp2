@@ -1,10 +1,10 @@
 /* Application-list storage. */
 
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 #include "app_state_internal.h"
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "appmgr_device.h"
 #include <appmgr.h>
 

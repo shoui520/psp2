@@ -8,7 +8,7 @@
 #include <std/string.h>
 #include <framework.h>
 #include <widget/w_progress_bar.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <msg_dialog_util.h>
 
 using namespace paf;

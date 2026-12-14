@@ -1,6 +1,6 @@
-#include <threadmgr/threadmgr.h>
-#include <update_mgr/update_mgr.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/update_mgr.h>
+#include <kernel/fast_mutex_object.h>
 #include "update_objects.h"
 
 int UpdateUtilGetNodeStatus(int nodeType, UpdateUtilNodeStatus *status, int lock)

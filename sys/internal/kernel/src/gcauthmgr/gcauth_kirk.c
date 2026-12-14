@@ -2,9 +2,9 @@
 #include <stddef.h>
 #include "gcauth_errors.h"
 #include <string.h>
-#include <authmgr/sblauthmgr.h>
-#include <sm_comm/sm_comm.h>
-#include <sysmem/sysroot.h>
+#include <sbl/sblauthmgr.h>
+#include <sbl/sm_comm.h>
+#include <kernel/sysmem/sysroot.h>
 
 /* the request of secure-module service 0x1000B: one KIRK command */
 typedef struct GcAuthKirkRequest {

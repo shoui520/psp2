@@ -1,11 +1,11 @@
 /* Debugger software breakpoints (Sony's swbkpt.c). */
 
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
 #include "dbgp_internal.h"
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 #define SWBKPT_THUMB		0xbec1		/* bkpt 0xc1 */
 #define SWBKPT_ARM		0xe1200c71	/* bkpt 0xc1 */

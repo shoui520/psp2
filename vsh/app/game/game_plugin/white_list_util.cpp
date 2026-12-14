@@ -8,8 +8,8 @@
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>
 #include <libhmac.h>
-#include <update_mgr/update_mgr.h>
-#include <modulemgr/certified_file.h>
+#include <kernel/update_mgr.h>
+#include <kernel/certified_file.h>
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <std/string>

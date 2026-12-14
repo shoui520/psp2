@@ -1,11 +1,11 @@
 /* CodecEngineWrapper process event dispatch (Sony entry.c). */
-#include <sysmem/debug.h>
-#include <processmgr/processmgr.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/procevent.h>
-#include <sysmem/suspend.h>
-#include <threadmgr/threadmgr.h>
-#include <lowio/pervasive.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/pervasive.h>
 #include "venezia_internal.h"
 
 int _veneziaWrapperModuleProcessExit(SceUID pid, ProcEventParam *param, void *common)

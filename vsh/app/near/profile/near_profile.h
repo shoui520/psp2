@@ -6,7 +6,7 @@
 #include <rtc.h>
 #include <std/string>
 #include <std/list>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <vsh/app/common/src/dbutil/connection.h>
 
 #define NEAR_PROFILE_ERROR_INVALID_ARG		((int)0x80105501)

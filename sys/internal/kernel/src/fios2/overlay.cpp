@@ -5,8 +5,8 @@
  * its own process's overlays of the user orders (0..127).
  */
 
-#include <processmgr/processmgr.h>
-#include <sysmem/sysclib.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
 #include "fios2_internal.h"
 
 static SceFiosOverlayID g_fiosNextOverlayId = 1;

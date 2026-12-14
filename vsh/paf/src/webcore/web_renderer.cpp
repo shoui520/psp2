@@ -1,11 +1,11 @@
 /*
  * paf::ui::WebRenderer implementation for 2014 PAF WebView/MapView.
  */
-#include <widget/web_renderer.h>
+#include <webcore/web_renderer.h>
 #include <graphics/drawobj/web_bg_obj.h>
 #include <graphics/drawobj/web_obj.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <math/rect.h>
 #include <std/math.h>
 

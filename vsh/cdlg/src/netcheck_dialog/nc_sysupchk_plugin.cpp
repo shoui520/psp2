@@ -16,7 +16,7 @@
 #include <job/job.h>
 #include <thread/thread.h>
 #include <versatileparam/idparam.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <sysupchk.h>
 #include <plugins.h>
 

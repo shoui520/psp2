@@ -5,8 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <gxm.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_texture.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_texture.h>
 #include "gxm_framebuffer_object.h"
 
 namespace paf {

@@ -1,5 +1,5 @@
 /* Descriptive source name: the original library has no debug records. */
-#include <marlin_hci/rsa.h>
+#include <driver/rsa.h>
 #include "key.h"
 
 int MarlinRsaEncryptBlock(MarlinRsaData *output, const MarlinRsaData *input,

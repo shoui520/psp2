@@ -1,6 +1,6 @@
 #include "spkg_peripherals.h"
-#include <update_mgr/update_mgr.h>
-#include <deci4p_cpup/cpup.h>
+#include <kernel/update_mgr.h>
+#include <driver/dfmgr/cpup.h>
 
 int CpUtilCheckFirmwareType(uint64_t hardwareInfo)
 {

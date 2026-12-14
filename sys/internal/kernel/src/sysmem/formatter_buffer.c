@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdarg.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 struct FormatBuffer {
 	uint32_t capacity;

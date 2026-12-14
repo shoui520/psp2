@@ -1,7 +1,7 @@
 #include <scetypes.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include <string.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "exfatfs_internal.h"
 
 typedef struct SceExfatfsDeviceInfo {

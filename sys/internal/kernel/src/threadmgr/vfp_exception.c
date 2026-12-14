@@ -8,15 +8,15 @@
 
 #include <string.h>
 #include "private.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
 #include "scheduler.h"
 #include "syscall_context.h"
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadmgr.h>
-#include <excpmgr/excpmgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/excpmgr.h>
 #include "affinity.h"
 
 #define PROCESS_DEBUG_SUSPEND_VFP	2	/* the processDebugSuspendHook kind */

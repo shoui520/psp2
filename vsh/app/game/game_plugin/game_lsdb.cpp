@@ -8,12 +8,12 @@
 #include <kernel/iofilemgr.h>
 #include <sceerror.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
-#include <appmgr/appmgr_license.h>
+#include <kernel/appmgr.h>
+#include <kernel/appmgr_license.h>
 #include <std/string.h>
 #include <std/string>
 #include <std/vector>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <kernel/libkernel.h>
 #include <kernel/threadmgr.h>
 #include <ces/libces_ucs.h>

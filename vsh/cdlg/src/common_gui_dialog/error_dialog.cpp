@@ -10,8 +10,8 @@
 #include <std/string.h>
 #include <system/system.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
-#include <error/error.h>
+#include <kernel/appmgr.h>
+#include <kernel/error_driver.h>
 #include "dialog.h"
 
 /* Sony's code here inlines the item IDs' destructor and calls their copy */

@@ -13,15 +13,15 @@ psp2_module(vs0_sys_external_libSceBeisobmf KIND user COMPILER snc SOURCES
 	be_full_box.cpp
 	be_boxes_core.cpp
 	be_command.cpp
-	../../../../sdk/target/src/libsnc/i64ops.c
-	../../../../sdk/target/src/libsnc/i64mod.c
-	../../../../sdk/target/src/libsnc/i32ops.c
-	../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c
-	../../../../sdk/target/src/libsnc/aeabi_div0.c
+	../../../../../toolchains/libsnc/i64ops.c
+	../../../../../toolchains/libsnc/i64mod.c
+	../../../../../toolchains/libsnc/i32ops.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/aeabi_div0.c
 )
 set_source_files_properties(
-	../../../../sdk/target/src/libsnc/i32ops.c
+	../../../../../toolchains/libsnc/i32ops.c
 	PROPERTIES COMPILE_DEFINITIONS LIBSNC_OMIT_MODULO
 )
 target_compile_definitions(vs0_sys_external_libSceBeisobmf PRIVATE PSP2_STRIP_UNUSED)

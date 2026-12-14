@@ -6,7 +6,7 @@
 #ifndef TEL_REG_GUI_ACTION_H
 #define TEL_REG_GUI_ACTION_H
 
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "tel_reg_gui.h"
 #include "tel_observable_impl.h"
 #include "tel_event_cond.h"

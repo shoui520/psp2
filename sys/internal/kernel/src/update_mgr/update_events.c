@@ -1,4 +1,4 @@
-#include <sysmem/suspend.h>
+#include <kernel/sysmem/suspend.h>
 #include "update_internal.h"
 
 int UpdateMgrProcessStop(SceUID pid, int eventType,

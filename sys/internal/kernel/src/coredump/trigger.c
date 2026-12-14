@@ -1,9 +1,9 @@
 /* SceCoredump asynchronous trigger requests. */
 
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
 #include "writer_internal.h"
 

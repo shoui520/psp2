@@ -1,11 +1,11 @@
 /* SceCodec: I2C register scripts and cached audio routing state. */
-#include <threadmgr/fast_mutex_object.h>
-#include <sysmem/suspend.h>
-#include <lowio/i2c.h>
-#include <codec/codec.h>
-#include <sysmem/sysevent_ids.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/sysmem/suspend.h>
+#include <driver/i2c.h>
+#include <driver/codec.h>
+#include <kernel/sysmem/sysevent_ids.h>
 #include "registers.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 static struct {
 	SceKernelFastMutex mutex;

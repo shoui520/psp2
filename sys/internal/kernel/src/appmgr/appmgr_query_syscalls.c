@@ -2,7 +2,7 @@
 
 #include <appmgr.h>
 #include "appmgr_event.h"
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "app_state_internal.h"
 #include "appmgr_device.h"
 #include "appmgr_app_event.h"

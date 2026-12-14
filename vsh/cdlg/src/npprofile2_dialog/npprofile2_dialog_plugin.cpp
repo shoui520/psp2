@@ -31,8 +31,8 @@
 #include <graphics/surface/surface_pool.h>
 #include <inputdevice/inputdevice.h>
 #include <job/job.h>
-#include <math/ngp/v4.h>
-#include <memory/heap_allocator.h>
+#include <math/using_vectormath/v4.h>
+#include <allocator/heap_allocator.h>
 #include <module/module.h>
 #include <plugin.h>
 #include <system/system.h>

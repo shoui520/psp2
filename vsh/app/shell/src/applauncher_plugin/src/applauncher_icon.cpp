@@ -22,10 +22,10 @@
 #include <cache/cache_image.h>
 #include <widget/core/widget.h>
 #include <widget/w_appicon_base.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <libkernel/libkernel.h>
 #include <timer/timer.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <ces/error.h>
 #include <ces/libces_ucs.h>
 #include "../../../shell.h"

@@ -3,8 +3,8 @@
  * say which blocks a read, a write or a resize covers.
  */
 
-#include <sysmem/sysclib.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/iofilemgr_driver.h>
 #include "pfsmgr_internal.h"
 
 #define SCE_PFS_ERROR_REQUEST_BUSY	0x80140609	/* name unknown */

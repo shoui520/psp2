@@ -9,13 +9,13 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
 #include <fw.h>
-#include <sysmem/debug.h>
-#include <sysmem/pl310_regs.h>
-#include <sysmem/barrier.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/pl310_regs.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/sysmem/cpu.h>
 
 /* physical until sceKernelL2CacheRemap maps the registers; l2cc_maintenance.S reads it */
 ScePl310Registers *volatile s_cpuL2RegisterBase =

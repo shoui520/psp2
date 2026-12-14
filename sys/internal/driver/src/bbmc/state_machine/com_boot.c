@@ -1,14 +1,14 @@
-#include <sysmem/debug.h>
-#include <syscon/syscon.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 #include "../bbmc_control.h"
 #include "../bbmc_gps.h"
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"
 #include "../bbcmd.h"
-#include <bbmc/bbmc.h>
-#include <gps/gps.h>
+#include <driver/bbmc.h>
+#include <driver/gps.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 int bbmcUnregisterNetworkInterface(void);

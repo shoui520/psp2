@@ -3,7 +3,7 @@
 #include <fw.h>
 #include "net_ps_internal.h"
 #include "netps_resource.h"
-#include <net_ps/netps.h>
+#include <kernel/netps.h>
 #include <string.h>
 #include <sys/kernel.h>
 #include <sys/mbuf.h>

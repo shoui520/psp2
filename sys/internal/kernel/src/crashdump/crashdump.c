@@ -10,21 +10,21 @@
  * owner), then each range, page aligned.
  */
 
-#include <modulemgr/elf.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <rtc/rtc.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <lowio/pervasive.h>
-#include <coredump/coredump.h>
-#include <sysmem/debug.h>
-#include <display/display.h>
-#include <sysmem/qafmgr.h>
-#include <syscon/syscon.h>
+#include <kernel/elf.h>
+#include <kernel/iofilemgr_driver.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <driver/rtc.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/pervasive.h>
+#include <kernel/coredump.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/display_driver.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <driver/ernie/syscon.h>
 
 #define CRASHDUMP_BUF_SIZE	0x100000	/* notes, then one copy window */
 #define CRASHDUMP_WINDOW	0x100000

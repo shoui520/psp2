@@ -6,8 +6,8 @@
 #include <stdint.h>
 #include <plugin.h>
 #include <framework.h>
-#include <cxml/cxml.h>
-#include <resource/resource_obj.h>
+#include <resource/cxml/cxml.h>
+#include <resource/resource/resource_obj.h>
 #include <versatileparam/versatileparam.h>
 #include <versatileparam/resourceparam.h>
 #include <timer/timer.h>
@@ -17,7 +17,7 @@
 #include <widget/w_camera.h>
 #include <file/localfile.h>
 #include <compress/compress.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/string.h>
 #include <std/stdio.h>
 #include <std/stdlib.h>

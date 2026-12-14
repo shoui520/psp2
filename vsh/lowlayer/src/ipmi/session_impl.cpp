@@ -2,7 +2,7 @@
 #include <kernel/threadmgr.h>
 #include <kernel/error.h>
 #define _Static_assert(expression, message)
-#include <processmgr/processmgr.h>
+#include <kernel/processmgr_driver.h>
 #undef _Static_assert
 #include "session_impl.h"
 #include "server_impl.h"

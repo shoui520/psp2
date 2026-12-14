@@ -3,7 +3,7 @@
  * Waiting readers are let in before waiting writers.
  */
 
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "fios2_internal.h"
 
 void sceFiosKernelRwlockInit(SceFiosKernelRwlock *lock)

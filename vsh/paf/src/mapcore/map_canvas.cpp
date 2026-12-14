@@ -1,7 +1,7 @@
 /*
  * paf::ui::MapCanvas ("map_canvas") implementation for 2014 PAF MapView.
  */
-#include <widget/map_canvas.h>
+#include <mapcore/map_canvas.h>
 #include <widget/js_document.h>
 
 namespace paf {

@@ -8,7 +8,7 @@
 #include <scetypes.h>
 #include <kernel/processmgr.h>
 #include <libkernel/libkernel.h>
-#include <modulemgr/module_info.h>
+#include <kernel/module_info.h>
 #include <std/string>
 #include <std/string.h>
 #include <std/stdio.h>

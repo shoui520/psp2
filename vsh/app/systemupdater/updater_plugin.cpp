@@ -4,16 +4,16 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <error/error.h>
+#include <kernel/error_driver.h>
 #include <kernel/processmgr.h>
 #include <common/char_encoding.h>
 #include <common/encoded_string.h>
 #include <common/main_thread_call_list.h>
 #include <common/shared_ptr.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <graphics/drawobj/draw_obj.h>
 #include <job/job.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <plugin.h>
 #include <std/stdio.h>
 #include <std/string>

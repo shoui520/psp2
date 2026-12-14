@@ -4,13 +4,13 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <net/ether.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <sysmem/procevent.h>
-#include <net_ps/netdrv.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/netdrv.h>
 
-#include <wlanbt/wlanbt.h>
-#include <sdif/sdif.h>
+#include <driver/wlanbt.h>
+#include <driver/sdif.h>
 struct SdifSdioContext;
 
 typedef struct WlanInformationElement {

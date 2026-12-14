@@ -14,7 +14,7 @@
 #include <framework.h>
 #include <image/image.h>
 #include <image/image_filter.h>
-#include <memory/pool_allocator.h>
+#include <allocator/pool_allocator.h>
 
 #include "../../shell/src/livespace_db/livespace_db_internal.h"
 #include "../../shell/src/livespace_db/lsdb_keys.h"

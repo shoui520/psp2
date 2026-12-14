@@ -1,9 +1,9 @@
 /* Sony register-dump analysis; hardware field names come from pristine IMG. */
 #include "../../gpu_es4/srvkm/registerdump_sce.h"
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "sgx543_v1.164defs.h"
-#include <gpu/gpu-mmu.h>
-#include <gpu/sce_ddk_port.h>
+#include <graphics/gxm/gpu-mmu.h>
+#include <graphics/gxm/sce_ddk_port.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/lockup/registerdump_analysis.c"

@@ -2,14 +2,14 @@
  * The encryption backend's verification remains incomplete.
  */
 
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 #include <kernel/error.h>
-#include <sysmem/aes.h>
+#include <kernel/sysmem/aes.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 #include <fw.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 _Static_assert(sizeof(struct CmacContext) == 0x2a0, "CMAC context size");
 _Static_assert(offsetof(struct CmacContext, ullTotalLen) == 0x1f0, "CMAC length offset");

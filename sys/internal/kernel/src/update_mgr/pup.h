@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
-#include <update_mgr/pup_file.h>
+#include <kernel/pup_file.h>
 
 /* Whole authentication records are passed to the secure verifier. */
 typedef struct PupSegmentSignature {

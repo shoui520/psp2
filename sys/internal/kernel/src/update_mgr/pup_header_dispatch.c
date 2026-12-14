@@ -1,5 +1,5 @@
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
 #include "update_internal.h"
 
 int PupUtilVerifyPupHeader(SceUID fd, int load_sm, int resident_sm)

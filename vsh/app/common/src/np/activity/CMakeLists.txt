@@ -56,7 +56,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	component/xml_parser/handler/abstract_xml_parser_handler.cpp
 	command/abstract_command.cpp
 	../../../../../../sys/sdk/target/src/sha1/libsha1.c
-	../../../../../../sys/sdk/target/src/libsnc/weak_calls.c
+	../../../../../../toolchains/libsnc/weak_calls.c
 	../../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
 )
 # Sony linked with psp2ld --strip-unused

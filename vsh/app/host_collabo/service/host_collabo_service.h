@@ -16,7 +16,7 @@
 #include <file/localfile.h>
 #include <job/job.h>
 #include <thread/thread.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include <dbutil/connection.h>
 #include <dbutil/statement.h>

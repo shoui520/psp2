@@ -8,17 +8,17 @@
  */
 
 #include <string.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
-#include <systimer/timer_regs.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/timer_regs.h>
 #include "scheduler.h"
 #include "timer.h"
 #include "syscall_context.h"
-#include <sysmem/uid_class.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/sysmem/sysroot.h>
 
 #define TIMER_INTR			0x8d	/* the LT5's interrupt */
 #define TIMER_MIN_DELAY			200	/* microseconds */

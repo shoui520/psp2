@@ -20,7 +20,7 @@
 #include <file/localfile.h>
 extern int gameIoGetDeviceSpace(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize);
 #endif
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include "../../livespace_db/lsdb_keys.h"
 #include "../../../shell.h"
 #include "../../../plugins.h"

@@ -1,12 +1,12 @@
-#include <sysmem/sysmem.h>
-#include <udcd/udcd.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/udcd.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
 
 #include "usb_serial.h"
 #include "usb_device.h"
 #include "bbmc_netif.h"
-#include <usbd/usbd.h>
+#include <driver/usbd.h>
 
 BbmcUsbSerialDevice *g_usbSerialDevice;
 BbmcUsbSerialDevice g_usbSerialDeviceStorage;

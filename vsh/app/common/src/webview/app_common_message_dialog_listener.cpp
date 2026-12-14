@@ -17,7 +17,7 @@
 #include <widget/w_dialog.h>
 #include <widget/w_check_box.h>
 #include <widget/w_text_box.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "app_common_message_dialog_listener.h"
 
 using namespace paf;

@@ -8,7 +8,7 @@
 #include <std/string.h>
 #include <common/encoded_string.h>
 #include <datetime/datetime.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "../tel_sms_pdu_transcoder.h"
 
 namespace telephony {

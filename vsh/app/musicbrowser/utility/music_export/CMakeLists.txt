@@ -5,13 +5,13 @@ enable_language(CXX)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	music_export.cpp
 	music_export_ipc_client.cpp
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
-	../../../../../sys/sdk/target/src/libsnc/i64mod.c
-	../../../../../sys/sdk/target/src/libsnc/i64ops.c
-	../../../../../sys/sdk/target/src/libsnc/i64shr.c
-	../../../../../sys/sdk/target/src/libsnc/i32ops.c
-	../../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/i64mod.c
+	../../../../../toolchains/libsnc/i64ops.c
+	../../../../../toolchains/libsnc/i64shr.c
+	../../../../../toolchains/libsnc/i32ops.c
+	../../../../../toolchains/libsnc/aeabi_div0.c
 )
 # SNC writes inline functions out of line as well; Sony's linker kept only what is called
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)

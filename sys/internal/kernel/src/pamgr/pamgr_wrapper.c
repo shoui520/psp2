@@ -1,12 +1,12 @@
 #include "pamgr_internal.h"
 #include <string.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
 #include <kernel/error.h>
-#include <sysmem/procevent.h>
-#include <pamgr/pamgr.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/pamgr.h>
 
 int sceKernelPaAddArmTraceByKey(uint32_t registration,
 			    const struct PamgrArmTraceConfig *config)

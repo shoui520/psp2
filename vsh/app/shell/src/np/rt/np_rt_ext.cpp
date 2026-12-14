@@ -9,7 +9,7 @@
 #include <rtc.h>
 #include <libkernel/libkernel.h>
 #include <bXCe/bxce_internal.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_rt_core.h"
 #include "np_rt_ext.h"
 

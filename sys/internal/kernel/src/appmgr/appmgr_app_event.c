@@ -1,15 +1,15 @@
 /* Application system events. */
 
 #include <stddef.h>
-#include <sysmem/debug.h>
-#include <intrmgr/syscall.h>
-#include <acmgr/acmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/syscall.h>
+#include <kernel/acmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include <appmgr.h>
 #include <string.h>
 #include "app_state_internal.h"
 #include "appmgr_app_event.h"
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "appmgr_device.h"
 
 extern SceUID g_appmgrMainMutex;

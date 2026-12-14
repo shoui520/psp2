@@ -15,7 +15,7 @@
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
 #include <widget/w_busyindicator.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "game_update.h"
 #include "patch_chk_plugin.h"
 

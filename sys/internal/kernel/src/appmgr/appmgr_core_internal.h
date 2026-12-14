@@ -3,10 +3,10 @@
 
 #include <fw.h>
 #include <scetypes.h>
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
 #include <kernel/error.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "appmgr_device.h"
 
 extern SceUID g_appmgrDebugShellEventSemaphore;

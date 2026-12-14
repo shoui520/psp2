@@ -8,7 +8,7 @@
 #include <libkernel/libkernel.h>
 #include <apputil.h>
 #include <np/np_common.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "apputil_private.h"
 
 /* the values of an event's text, name=value pairs joined by & */

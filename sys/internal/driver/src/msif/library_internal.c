@@ -1,7 +1,7 @@
 /* Standalone library helpers; source-file names absent from debug records. */
 #include "library.h"
 #include "msif_context.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 void *MsproalInitializeErrorLog(struct MsproalHandle *handle,
 	unsigned int capacity, uint32_t *index,

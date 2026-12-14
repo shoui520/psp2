@@ -3,5 +3,5 @@
 psp2_module(vs0_sys_external_libclipboard KIND user COMPILER snc SOURCES
 	libclipboard.c
 	../../../../../sys/internal/usermode/src/ces/libces/src/UCS/UCS.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
 )

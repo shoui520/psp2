@@ -12,9 +12,9 @@
 #include <std/string>
 #include <kernel/iofilemgr.h>
 #include <libnetctl.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
-#include <ss_mgr/ss_mgr.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
+#include <sbl/ss_mgr.h>
 #include <updater_core/updater_core.h>
 
 #include <system_update/system_update_registry.h>

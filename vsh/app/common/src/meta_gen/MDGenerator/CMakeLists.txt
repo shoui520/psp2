@@ -9,7 +9,7 @@ psp2_module(vs0_vsh_common_mms_meta_gen KIND user COMPILER snc SOURCES
 	session.cpp
 	db_adapter.cpp
 	config_util.cpp
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../../toolchains/libsnc/unwind_pr0.c
 )
 target_include_directories(vs0_vsh_common_mms_meta_gen PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"

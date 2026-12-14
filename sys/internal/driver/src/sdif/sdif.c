@@ -1,14 +1,14 @@
 /* SceSdif host controller operations (Sony source: sdif.c). */
 #include "sdif_internal.h"
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysevent.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sblaimgr.h>
-#include <syscon/syscon.h>
-#include <lowio/pervasive.h>
-#include <smsc_proxy/smsc_proxy.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <sbl/sblaimgr.h>
+#include <driver/ernie/syscon.h>
+#include <driver/pervasive.h>
+#include <driver/smsc_proxy.h>
 #include <string.h>
 
 int sdifEnableSubIntr(int interrupt, int subInterrupt);

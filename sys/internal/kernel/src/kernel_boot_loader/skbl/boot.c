@@ -14,23 +14,23 @@
 
 #include <skeleton.h>
 #include <stdint.h>
-#include <kernel_boot_loader/kbl_param.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/cp15.h>
-#include <sysmem/debug.h>
-#include <excpmgr/excpmgr_cpu.h>
-#include <compat/grab_regs.h>
-#include <kernel_boot_loader/kernel_boot_param.h>
-#include <buserror/lpddr2_regs.h>
-#include <lowio/pervasive_regs.h>
-#include <buserror/ssx_firewall_regs.h>
-#include <systimer/timer_regs.h>
+#include <kernel/kbl_param.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/excpmgr_cpu.h>
+#include <driver/grab_regs.h>
+#include <kernel/kernel_boot_param.h>
+#include <kernel/lpddr2_regs.h>
+#include <driver/pervasive_regs.h>
+#include <kernel/ssx_firewall_regs.h>
+#include <kernel/timer_regs.h>
 #include "boot.h"
 #include "../../sysmem/sysmem_internal.h"
-#include <lowio/pervasive.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/debugled.h>
+#include <driver/pervasive.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/debugled.h>
 
 /* the code each handler shows on the GPO LEDs: 0x8n in SKBL, 0xan in NSKBL */
 #ifdef BOOT_NSKBL

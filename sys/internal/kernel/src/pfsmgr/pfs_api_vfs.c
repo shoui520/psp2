@@ -3,16 +3,16 @@
  * and the module's start.
  */
 
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/suspend.h>
-#include <sysmem/utils.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sblaimgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/utils.h>
+#include <kernel/iofilemgr_driver.h>
+#include <sbl/sblaimgr.h>
 #include "pfsmgr_internal.h"
-#include <pfsmgr/pfsmgr.h>
+#include <kernel/pfsmgr.h>
 
 #define PFS_IOCTL_ACID_DIR_APPROVE	0x4403
 #define PFS_IOCTL_ACID_DIR_UNMOUNT	0x4404

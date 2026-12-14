@@ -8,8 +8,8 @@
 #include <libkernel/libkernel.h>
 #include <libhmac.h>
 #include <rtc.h>
-#include <regmgr/regmgr.h>
-#include <np_common/np_common.h>
+#include <kernel/regmgr.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include <std/string>
 #include "game_update.h"
 

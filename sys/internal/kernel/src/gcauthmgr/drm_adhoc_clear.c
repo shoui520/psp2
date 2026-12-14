@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include "gcauth_errors.h"
 #include <stdint.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 extern SceUID gcAuthAdhocSemaphore;
 extern uint64_t gcAuthAdhocCounter;

@@ -27,14 +27,14 @@ psp2_module(vs0_sys_external_libfios2 KIND user COMPILER snc SOURCES
 	wws_cond.cpp
 	wws_mutex.cpp
 	wws_thread.cpp
-	../../../../sdk/target/src/libsnc/i64ops.c
-	../../../../sdk/target/src/libsnc/i64mod.c
-	../../../../sdk/target/src/libsnc/i64shr.c
-	../../../../sdk/target/src/libsnc/i32ops.c
-	../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c
-	../../../../sdk/target/src/libsnc/unwind_pr2.c
-	../../../../sdk/target/src/libsnc/aeabi_div0.c
+	../../../../../toolchains/libsnc/i64ops.c
+	../../../../../toolchains/libsnc/i64mod.c
+	../../../../../toolchains/libsnc/i64shr.c
+	../../../../../toolchains/libsnc/i32ops.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr2.c
+	../../../../../toolchains/libsnc/aeabi_div0.c
 	../../../../sdk/target/src/deflt/zlibhdr.c
 	../../../../sdk/target/src/deflt/deflate.S
 	../../../../sdk/target/src/deflt/deflate_common.c
@@ -49,9 +49,9 @@ if(TARGET vs0_sys_external_libfios2)
 		"${CMAKE_SOURCE_DIR}/contrib/libmd5-rfc-2002-04-13")
 endif()
 # SNC's runtime (libsnc): its personality routines call through ip
-set_source_files_properties(../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c
-	../../../../sdk/target/src/libsnc/unwind_pr2.c PROPERTIES COMPILE_OPTIONS -Xblxcall=1)
+set_source_files_properties(../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr2.c PROPERTIES COMPILE_OPTIONS -Xblxcall=1)
 # the SDK's libSceDeflt.a, which Sony built with GCC 4.8 as its objects' DWARF records:
 # -Os -funwind-tables -ffunction-sections -fdata-sections, none of the kernel's code flags;
 # its deflate.o is Sony's assembly (deflate.S, GNU AS), calling sceClibMemcpy

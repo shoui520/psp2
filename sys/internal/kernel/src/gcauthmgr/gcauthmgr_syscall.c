@@ -1,6 +1,6 @@
 /* User syscalls: copy the caller's buffers in and out of kernel memory. */
 #include <kernel/error.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include <string.h>
 #include "pcact.h"
 #include "adhoc.h"

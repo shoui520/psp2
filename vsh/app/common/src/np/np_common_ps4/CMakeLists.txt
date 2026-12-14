@@ -27,8 +27,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	npext_npm/np_trans.cpp
 	npext_npm/np_system_param.cpp
 	np_util/server_error/np_server_error.c
-	../../../../../../sys/sdk/target/src/aes/aes.S
-	../../../../../../sys/sdk/target/src/aes/libaes.c
+	../../../../../../sys/internal/usermode/src/libaes/aes.S
+	../../../../../../sys/internal/usermode/src/libaes/libaes.c
 	crypto/hmac.c
 	../../../../../../sys/sdk/target/src/sha256/sha256.S
 	../../../../../../sys/sdk/target/src/sha256/libsha256.c
@@ -65,11 +65,11 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${ipmi_source}/psp2/msg_pipe.cpp
 	${ipmi_source}/psp2/mutex.cpp
 	${ipmi_source}/psp2/semaphore.cpp
-	../../../../../../sys/sdk/target/src/libsnc/i64ops.c
-	../../../../../../sys/sdk/target/src/libsnc/i32ops.c
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
-	../../../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
+	../../../../../../toolchains/libsnc/i64ops.c
+	../../../../../../toolchains/libsnc/i32ops.c
+	../../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../../toolchains/libsnc/aeabi_div0.c
 	np_common_ps4.c
 )
 
@@ -97,18 +97,18 @@ target_link_options(${PSP2_TARGET} PRIVATE
 # the SHA-256, HMAC, and AES SDK objects were built with GCC 4.8 without a stack guard
 set_source_files_properties(
 	crypto/hmac.c
-	../../../../../../sys/sdk/target/src/aes/libaes.c
+	../../../../../../sys/internal/usermode/src/libaes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS -fno-stack-protector)
 # libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
-set_property(SOURCE ../../../../../../sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+set_property(SOURCE ../../../../../../sys/internal/usermode/src/libaes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(
 	../../../../../../sys/sdk/target/src/sha256/libsha256.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
 set_source_files_properties(
-	../../../../../../sys/sdk/target/src/aes/aes.S
+	../../../../../../sys/internal/usermode/src/libaes/aes.S
 	../../../../../../sys/sdk/target/src/sha256/sha256.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 

@@ -9,9 +9,9 @@
  */
 
 #include "second_loader.h"
-#include <modulemgr/certified_file.h>
-#include <modulemgr/self.h>
-#include <modulemgr/elf.h>
+#include <kernel/certified_file.h>
+#include <kernel/self.h>
+#include <kernel/elf.h>
 
 /* ============================================================================
  * Certified File (CF) version 3 Metadata & Internal Structures (names ours)

@@ -10,7 +10,7 @@
 #include <std/vector>
 #include <plugin.h>
 #include <thread/thread.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <widget/core/environment.h>
 #include <src/paf_types.h>
 

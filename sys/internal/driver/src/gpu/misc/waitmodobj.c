@@ -1,11 +1,11 @@
 /* SCE GPU modification-object wait registry. */
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/cpu.h>
 #include "../../gpu_es4/srvkm/sync_sce.h"
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <gpu/osfunc_sce.h>
-#include <gpu/sce_ddk_port.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <graphics/gxm/osfunc_sce.h>
+#include <graphics/gxm/sce_ddk_port.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/misc/waitmodobj.c"

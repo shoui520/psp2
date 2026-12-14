@@ -3,7 +3,7 @@
  * path, and the tool definition files.
  */
 
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include "regmgr_internal.h"
 
 #define SCE_REGMGR_ERROR_RELEASE_CHECK_MODE	0x800d001e	/* names unknown */

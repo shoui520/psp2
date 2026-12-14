@@ -10,21 +10,21 @@
  * Sony's internal function names are not known (no debug records).
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/uid_guid.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/procevent.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <deci4p_dfmgr/deci4p.h>
-#include <sysmem/sysroot.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/dfmgr/deci4p.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
 #include <stddef.h>
 
 /* Sony's debug build is fortified */
 #if FW_DEBUG
-#include <sysmem/fortify.h>
+#include <kernel/sysmem/fortify.h>
 #endif
 
 #define USERP_CHANNELS		16

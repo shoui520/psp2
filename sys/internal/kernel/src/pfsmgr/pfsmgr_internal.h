@@ -13,13 +13,13 @@
 
 #include <scetypes.h>
 
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include <string.h>
-#include <iofilemgr/vfs.h>
+#include <kernel/vfs.h>
 
 #include <kernel/error.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/uid_guid.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/uid_guid.h>
 
 /* PFS's own errors; vfs operations turn them into errno codes (pfsErrorToErrno) */
 #define SCE_PFS_ERROR_BAD_MODE		0x80142109	/* name unknown */

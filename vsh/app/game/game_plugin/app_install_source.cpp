@@ -9,7 +9,7 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <std/string>
 #include <std/vector>
 #include <dir/dir.h>

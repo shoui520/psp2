@@ -1,12 +1,12 @@
 /* UART interrupt handling and port lifetime. */
 #include <string.h>
-#include <sysmem/sysmem.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/cpu.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/threadmgr_driver.h>
 #include "qmi_device.h"
-#include <lowio/pervasive.h>
-#include <bbmc/bbmc.h>
+#include <driver/pervasive.h>
+#include <driver/bbmc.h>
 #include <sceerror.h>
 
 static SceUID g_qmiUartMemBlock;

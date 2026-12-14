@@ -17,7 +17,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	../../../../../sys/sdk/target/src/hmac/sha1.c
 	../../../../../sys/sdk/target/src/hmac/libhmac.c
 	../../../../../sys/sdk/target/src/sha1/libsha1.c
-	../../../../../sys/sdk/target/src/libsnc/weak_calls.c
+	../../../../../toolchains/libsnc/weak_calls.c
 	../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/vsh/paf/include"
@@ -38,7 +38,7 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
 # both of SNC's forwarding stubs
-set_source_files_properties(../../../../../sys/sdk/target/src/libsnc/weak_calls.c
+set_source_files_properties(../../../../../toolchains/libsnc/weak_calls.c
 	PROPERTIES COMPILE_DEFINITIONS SNC_WEAK_CALLS_ON)
 set_source_files_properties(../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)

@@ -4,7 +4,7 @@
  */
 #include <stdint.h>
 #include <vectormath.h>
-#include <graphics/effects/particles.h>
+#include <graphics/drawobj/particles.h>
 #include <timer/timer.h>
 #include "../../std/stdc/math.h"
 

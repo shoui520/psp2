@@ -9,7 +9,7 @@
 #include <kernel/sysmem/memblock.h>
 #include <libkernel/libkernel.h>
 #include <std/stdlib.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "shell.h"
 
 using namespace paf;

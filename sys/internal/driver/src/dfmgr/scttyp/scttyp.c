@@ -8,19 +8,19 @@
  * CPU 1; data from the host is read and dropped.
  */
 
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/uart.h>
-#include <lowio/pervasive.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/uart.h>
+#include <driver/pervasive.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/qafmgr.h>
-#include <deci4p_sdfmgr/sdfmgr.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <driver/dfmgr/sdfmgr.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
 
 #define SCTTYP_UART		6
 #define SCTTYP_INTR		0xe6

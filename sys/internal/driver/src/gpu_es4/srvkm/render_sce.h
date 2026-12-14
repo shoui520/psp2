@@ -2,8 +2,8 @@
 #ifndef RENDER_SCE_H
 #define RENDER_SCE_H
 
-#include <gpu/sce_ddk_port.h>
-#include <gpu/memory_sce.h>
+#include <graphics/gxm/sce_ddk_port.h>
+#include <graphics/gxm/memory_sce.h>
 #include "transfer_sce.h"
 
 struct PVRSRV_KERNEL_MEM_INFO;

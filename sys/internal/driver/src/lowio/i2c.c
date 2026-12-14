@@ -3,13 +3,13 @@
 #include "i2c_regs.h"
 #include <stddef.h>
 #include <string.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysevent.h>
-#include <threadmgr/threadmgr.h>
-#include <oled/oled.h>
-#include <lowio/pervasive.h>
-#include <lowio/i2c.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/oled.h>
+#include <driver/pervasive.h>
+#include <driver/i2c.h>
 
 #define I2C_ERROR_BUS ((int)0x803f0300)
 #define I2C_ERROR_SIZE ((int)0x803f0302)

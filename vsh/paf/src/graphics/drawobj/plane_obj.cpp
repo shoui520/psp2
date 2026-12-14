@@ -6,16 +6,16 @@
  * plane (the file's name ours, after the class).
  */
 #include <stdint.h>
-#include <graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_defines.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/color.h>
 #include <graphics/drawobj/plane_obj.h>
 #include <graphics/drawobj/draw_env.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_vertex_array.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_vertex_array.h>
 #include <graphics/surface/surface.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/quaternion.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/quaternion.h>
 #include <plugin.h>
 #include <versatileparam/resourceparam.h>
 #include "../../std/stdc/math.h"

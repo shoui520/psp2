@@ -11,17 +11,17 @@
 
 #include <string.h>
 #include "timer.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "scheduler.h"
 #include "event.h"
 #include "syscall_context.h"
-#include <sysmem/sysroot.h>
-#include <sysmem/uid_class.h>
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 #define EVENT_CALLBACK_ALLOC_SIZE	0x20	/* a ThreadmgrEventCallback's heap block */
 

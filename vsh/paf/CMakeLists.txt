@@ -459,19 +459,19 @@ psp2_module(vs0_sys_external_libpaf KIND user COMPILER snc SOURCES
 	src/std/stdc/format.c
 	src/std/stdc/wprintf.c
 	src/std/stdc/wformat.c
-	../../sys/sdk/target/src/libsnc/i32ops.c
-	../../sys/sdk/target/src/libsnc/aeabi_div0.c
-	../../sys/sdk/target/src/libsnc/i64ops.c
-	../../sys/sdk/target/src/libsnc/i64mod.c
-	../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../toolchains/libsnc/i32ops.c
+	../../toolchains/libsnc/aeabi_div0.c
+	../../toolchains/libsnc/i64ops.c
+	../../toolchains/libsnc/i64mod.c
+	../../toolchains/libsnc/unwind_pr0.c
+	../../toolchains/libsnc/unwind_pr1.c
 	../../sys/sdk/target/src/deflt/crc.S
 	../../sys/sdk/target/src/deflt/zlibhdr.c
 	../../sys/sdk/target/src/deflt/deflate.S
 	../../sys/sdk/target/src/deflt/deflate_common.c
 	${paf_sas_SOURCES}
 	${paf_libgcc_SOURCES}
-	../../sys/sdk/target/src/libSceVshBridge_stub/vshbridge_stub.c
+	../../sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_stub.c
 	libpaf.c
 	cg/programs.S
 )
@@ -579,7 +579,7 @@ set_source_files_properties(
 
 # the SceVshBridge stub library's wrapper, which Sony built with GCC 4.8 and without a stack
 # guard, like the SDK's libraries in libhttp (2026-11-02)
-set_source_files_properties(../../sys/sdk/target/src/libSceVshBridge_stub/vshbridge_stub.c
+set_source_files_properties(../../sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_stub.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48 COMPILE_OPTIONS -fno-stack-protector)
 
 target_include_directories(vs0_sys_external_libpaf PRIVATE

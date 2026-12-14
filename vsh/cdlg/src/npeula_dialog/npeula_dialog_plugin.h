@@ -11,7 +11,7 @@
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
 #include <np/np_common.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include <plugin.h>
 #include <std/string>
 #include <std/map>

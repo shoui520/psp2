@@ -13,7 +13,7 @@
 #include <ipmi/session.h>
 #include <np/np_common.h>
 #include <np/np_error.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_community_ipc.h"
 
 /* Score IPC create-request parameter (200 bytes = 0xC8) */

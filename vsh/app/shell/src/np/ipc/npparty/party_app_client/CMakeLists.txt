@@ -7,6 +7,6 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	party_app_client.cpp
 	party_system.cpp
 	party_app_ipc_client.cpp
-	../../../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../../../../toolchains/libsnc/unwind_pr1.c
 )

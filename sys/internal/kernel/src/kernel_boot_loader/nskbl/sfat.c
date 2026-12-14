@@ -11,8 +11,8 @@
 #include <string.h>
 #include <sceerror.h>
 #include <kernel/iofilemgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
 #include "sfat.h"
 
 #define SFAT_FILES		16

@@ -1,7 +1,7 @@
 /* Headset profile command callbacks; original source filename unavailable. */
 #include "bt_internal.h"
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 int BtHspSetSpeakerGain(BtConnection *connection, int command,
 			const char *text, const char *end)

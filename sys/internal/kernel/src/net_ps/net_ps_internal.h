@@ -4,10 +4,10 @@
 #include <scetypes.h>
 #include <libhmac.h>
 #include <net.h>
-#include <net_ps/netdrv.h>
-#include <net_ps/netps.h>
-#include <net_ps/netps_gateway.h>
-#include <net_ps/netps_thread.h>
+#include <kernel/netdrv.h>
+#include <kernel/netps.h>
+#include <kernel/netps_gateway.h>
+#include <kernel/netps_thread.h>
 #include "netps_process.h"
 #include "netps_resource.h"
 #include "netps_driver.h"
@@ -23,7 +23,7 @@ typedef struct SceNetPsGatewayState {
 _Static_assert(sizeof(SceNetPsGatewayState) == 8, "gateway state size");
 _Static_assert(offsetof(SceNetPsGatewayState, socket) == 4, "gateway socket");
 
-#include <net_ps/net_ps_bsd.h>
+#include <kernel/net_ps_bsd.h>
 
 typedef struct SceNetPsSysEventHooks {
 	int (*suspend)(void);

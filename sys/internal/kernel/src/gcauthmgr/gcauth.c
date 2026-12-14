@@ -1,9 +1,9 @@
 /* Game card authentication: setup and the DrmBB cart secret exports. */
 #include <string.h>
 #include "gcauth_errors.h"
-#include <threadmgr/threadmgr.h>
-#include <gcauthmgr/sblgcauthmgrdrmbb.h>
-#include <gcauthmgr/sblgcauthmgrgcauth.h>
+#include <kernel/threadmgr_driver.h>
+#include <sbl/sblgcauthmgrdrmbb.h>
+#include <sbl/sblgcauthmgrgcauth.h>
 #include "gcauth.h"
 
 int GcAuthInitializeGcAuth(void)

@@ -12,7 +12,7 @@
 #include <plugin.h>
 #include <std/string>
 #include <widget/w_scene.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "msg_dialog_util.h"
 
 /* the plugin's page */

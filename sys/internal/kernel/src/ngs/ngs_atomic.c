@@ -1,8 +1,8 @@
 /* SceNgs atomic service wrapper; original call boundary is kept. */
 
-#include <sysmem/cpu.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
 #include <stdint.h>
 
 #include "ngs_platform.h"

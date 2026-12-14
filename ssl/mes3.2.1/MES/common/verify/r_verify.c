@@ -1,6 +1,6 @@
 /* Source path recovered from the firmware; descriptive private names are ours. */
-#include <libssl/object.h>
-#include <libssl/name.h>
+#include <ssl/mes3.2.1/include/object.h>
+#include <ssl/mes3.2.1/include/name.h>
 #include "r_verify.h"
 #include "../cert/src/extension.h"
 #include "../../../memory.h"

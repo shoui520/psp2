@@ -4,7 +4,7 @@
 
 #include <file/localfile.h>
 #include "../../compiler.h"
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 
 namespace paf {
 

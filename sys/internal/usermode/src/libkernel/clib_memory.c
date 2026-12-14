@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <fw.h>
 #include <libkernel/libkernel.h>
-#include <sysmem/compiler.h>
+#include <kernel/sysmem/compiler.h>
 
 extern void *SetMemoryCore(void *destination, int value, size_t size);
 extern int CompareMemoryCore(const void *left, const void *right, size_t size);

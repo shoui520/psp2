@@ -10,7 +10,7 @@
 
 #include <stdint.h>
 #include <common/string_util.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/drawobj/draw_env.h>
 #include <std/algorithm>
 #include <std/string>

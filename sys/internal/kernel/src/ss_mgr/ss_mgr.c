@@ -1,18 +1,18 @@
 /* SblSsMgr core (Sony's ss_mgr.c): module start, sysevents, the physical
  * range helper and the syscon NVS areas other modules may read and write. */
 #include "ssmgr_internal.h"
-#include <sysmem/sblaimgr.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <sm_comm/sm_comm.h>
-#include <sysmem/debug.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <sbl/sm_comm.h>
+#include <kernel/sysmem/debug.h>
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <smsc_proxy/smsc_proxy.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/smsc_proxy.h>
 #include "dmac5mgr.h"
-#include <ss_mgr/ss_mgr.h>
+#include <sbl/ss_mgr.h>
 
 const SceSelfAuthInfo ssPortabilityAuthInfo = {
 	.programAuthorityId = UINT64_C(0x2808000000000001),

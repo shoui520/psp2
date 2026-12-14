@@ -1,8 +1,8 @@
 /* The debugger's SceThreadmgr thread event handler (Sony's thread_handler.c). */
 
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_debugger.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_debugger.h>
 #include "dbgp_internal.h"
 
 static int _threadHandler(SceSize size, void *message)

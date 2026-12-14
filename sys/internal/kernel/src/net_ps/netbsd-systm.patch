@@ -12,7 +12,7 @@
 +void	sce_psnet_panic __P((const char *, ...)) __attribute__((__noreturn__));
 +#define	panic(...)	sce_psnet_panic("")
 +/* SCE: a message they print goes to the kernel's printf (in_pcbbind's reserved-port warning) */
-+#include <sysmem/debug.h>
++#include <kernel/sysmem/debug.h>
 +#define	printf	SceDebugForDriver_391B74B7
 +#endif
  void	uprintf __P((const char *, ...))

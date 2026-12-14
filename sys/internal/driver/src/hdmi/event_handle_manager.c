@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <stddef.h>
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "hdmi_internal.h"
 
 #define HDMI_EVENT_COUNT	6

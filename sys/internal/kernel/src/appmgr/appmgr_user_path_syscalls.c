@@ -1,13 +1,13 @@
 /* User-memory arguments and outputs for application path queries. */
 
-#include <intrmgr/syscall_copy.h>
+#include <kernel/syscall_copy.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
-#include <appmgr/appmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/appmgr.h>
 #include "app_state_internal.h"
 #include "appmgr_savedata_slot.h"
 #include "mount.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 typedef struct AppmgrRawPathArguments {
 	unsigned char reserved[16];

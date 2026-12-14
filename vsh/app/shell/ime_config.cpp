@@ -8,7 +8,7 @@
 #include <scetypes.h>
 #include <job/job.h>
 #include <common/shared_ptr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "ime_service.h"
 
 using namespace paf;

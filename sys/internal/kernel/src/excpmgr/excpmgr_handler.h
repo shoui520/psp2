@@ -17,9 +17,9 @@
 #pragma once
 
 #include <scetypes.h>
-#include <sysmem/debug.h>
-#include <excpmgr/excpmgr.h>
-#include <excpmgr/excpmgr_cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/excpmgr.h>
+#include <kernel/excpmgr_cpu.h>
 
 /*
  * Sony's source file for the debug records below is excpmgr.c, the file every

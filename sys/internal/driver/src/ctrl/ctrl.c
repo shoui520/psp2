@@ -1,19 +1,19 @@
 /* Controller sampling, per-process rings and remote-control notification. */
-#include <sysmem/sysmem.h>
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/uid_guid.h>
 #include "ctrl_internal.h"
-#include <intrmgr/intrmgr.h>
-#include <acmgr/acmgr.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysevent.h>
-#include <sysmem/procevent.h>
-#include <sysmem/sysroot.h>
+#include <kernel/intrmgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/sysroot.h>
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/sysmem.h>
-#include <hdmi/hdmi.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/hdmi.h>
 
 struct ctrlStorage ctrlStorage = {
 	.bdRemoconNotify = 0xff,

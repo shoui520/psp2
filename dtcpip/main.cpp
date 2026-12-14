@@ -18,7 +18,7 @@
 #include <string.h>
 #include <appmgr.h>
 #include <kernel/processmgr.h>
-#include "appmgr/appmgr.h"
+#include "kernel/appmgr.h"
 
 /* the application's identity, from the parameter after "dtcpip:" */
 char g_swagnerIdentity[16];

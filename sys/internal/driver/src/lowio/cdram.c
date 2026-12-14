@@ -1,7 +1,7 @@
 /* SceCdram asynchronous secure-monitor initialization. */
 #include "lowio_internal.h"
-#include <threadmgr/threadmgr.h>
-#include <lowio/cdram.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/cdram.h>
 
 uint32_t Smc117(uint32_t command);
 static volatile uint32_t s_cdramReady;

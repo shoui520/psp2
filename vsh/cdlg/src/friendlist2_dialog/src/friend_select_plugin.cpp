@@ -12,7 +12,7 @@
 #include <std/string.h>
 #include <std/string>
 #include <std/vector>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <plugin.h>
 #include <thread/thread.h>
 #include <versatileparam/idparam.h>

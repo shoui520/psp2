@@ -13,13 +13,13 @@
 #include <common/string_util.h>
 #include <datetime/datetime.h>
 #include <inputdevice/inputlistener.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <widget/core/uiinputlistener.h>
 #include <widget/w_document_widget.h>
 #include <widget/w_plane.h>
 #include <widget/w_scroll_view_base.h>
-#include <widget/web_controller.h>
+#include <webcore/web_controller.h>
 #include <widget/wutil.h>
 
 namespace paf {

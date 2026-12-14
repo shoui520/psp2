@@ -6,9 +6,9 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <std/new>
-#include <math/ngp/quaternion.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/quaternion.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <plugin.h>
 #include <timer/timer.h>
 #include <versatileparam/idparam.h>

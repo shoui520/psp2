@@ -9,23 +9,23 @@
 #pragma once
 
 #include <scetypes.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/des.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <gpu/sgxmkif_sce.h>
-#include <gpu/sgx_regs.h>
-#include <gpu/gpu_es4_trace.h>
-#include <gpu/lockup.h>
-#include <gpu/gpu-mmu.h>
-#include <gpu/device_sce.h>
-#include <gpu/osfunc_sce.h>
-#include <pamgr/pamgr.h>
-#include <lowio/pervasive.h>
-#include <power/power.h>
-#include <iofilemgr/iofilemgr.h>
-#include <rtc/rtc.h>
-#include <regmgr/regmgr.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/des.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <graphics/gxm/sgxmkif_sce.h>
+#include <graphics/gxm/sgx_regs.h>
+#include <graphics/gxm/gpu_es4_trace.h>
+#include <graphics/gxm/lockup.h>
+#include <graphics/gxm/gpu-mmu.h>
+#include <graphics/gxm/device_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
+#include <kernel/pamgr.h>
+#include <driver/pervasive.h>
+#include <driver/power.h>
+#include <kernel/iofilemgr_driver.h>
+#include <driver/rtc.h>
+#include <kernel/regmgr.h>
 
 /* what a captured value holds before the capture */
 #define GPU_COREDUMP_POISON		0x5ce0beef

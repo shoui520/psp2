@@ -2,8 +2,8 @@
  * Link 1: DECI4P over the DevKit USB port of SceDbgUsb (Sony's usb.c).
  */
 
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
 #include "dfmgr_internal.h"
 
 #define USB_ERROR_DISCONNECTED	0x8024fff2

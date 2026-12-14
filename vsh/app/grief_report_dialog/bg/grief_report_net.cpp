@@ -9,7 +9,7 @@
 #include <libssl.h>
 #include <net.h>
 #include <libnetctl.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <std/string.h>
 #include "grief_report_bg.h"
 

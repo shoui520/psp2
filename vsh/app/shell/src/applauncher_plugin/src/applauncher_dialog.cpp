@@ -6,7 +6,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../livespace_db/lsdb_keys.h"
 #include "applauncher.h"
 #include "applauncher_home.h"

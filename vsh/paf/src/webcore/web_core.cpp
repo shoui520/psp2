@@ -1,8 +1,8 @@
 /*
  * paf::ui::WebCore implementation for 2014 PAF WebView/MapView.
  */
-#include <widget/web_core.h>
-#include <widget/web_controller.h>
+#include <webcore/web_core.h>
+#include <webcore/web_controller.h>
 
 namespace paf {
 namespace ui {

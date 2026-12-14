@@ -1,9 +1,9 @@
 /* Bluetooth data tables; the original source filename is unavailable. */
 #include <stdint.h>
-#include <sysmem/procevent.h>
-#include <bt/bt_registered.h>
-#include <bt/bt_audio.h>
-#include <sysmem/sysroot_bt.h>
+#include <kernel/sysmem/procevent.h>
+#include <driver/bt_registered.h>
+#include <driver/bt_audio.h>
+#include <kernel/sysmem/sysroot_bt.h>
 #include "bt_internal.h"
 
 BtStack gBtStack;

@@ -4,8 +4,8 @@
  */
 #pragma once
 
-#include <deci4p_dfmgr/deci4p.h>
-#include <threadmgr/threadmgr.h>
+#include <driver/dfmgr/deci4p.h>
+#include <kernel/threadmgr_driver.h>
 #include "dtracep_packet_queue.h"
 
 #define DTRACEP_CHANNELS	4

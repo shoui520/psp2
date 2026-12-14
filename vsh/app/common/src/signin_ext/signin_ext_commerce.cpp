@@ -10,7 +10,7 @@
 #include <std/string.h>
 #include <std/string>
 #include <framework.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include "signin_ext_internal.h"
 
 extern "C" {

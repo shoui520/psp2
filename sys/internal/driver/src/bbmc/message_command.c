@@ -1,11 +1,11 @@
 /* SceBbmc message packet allocation and ownership. */
 #include <stddef.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "bbmc_message.h"
 #include "bbmc_control.h"
 #include "bbmc_mailbox.h"
 #include "bbmc_memory.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 _Static_assert(sizeof(BbmcStringPairList) == 108, "string pair list size");
 _Static_assert(sizeof(BbmcMessage) == 124, "message packet size");

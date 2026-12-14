@@ -4,12 +4,12 @@
  */
 #include <scetypes.h>
 #include <liblocation.h>
-#include <sysmodule/sysmodule.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/sysmodule.h>
+#include <vshbridge.h>
 #include <std/string>
 #include <common/shared_ptr.h>
 #include <file/localfile.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <vsh/app/common/src/dbutil/dcn_client.h>
 #include <vsh/app/shell/src/liblocation/src/location_internal/src/location_internal.h>
 #include "../near_common/near_common.h"

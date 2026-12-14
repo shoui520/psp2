@@ -1,6 +1,6 @@
 /* strncat (the file name is ours; the checked copies follow it in their own files) */
 
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 char *strncat(char *destination, const char *source, size_t count)
 {

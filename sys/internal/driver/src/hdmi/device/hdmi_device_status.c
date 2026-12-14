@@ -6,7 +6,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include <fw.h>
 #include "../hdmi_internal.h"
 

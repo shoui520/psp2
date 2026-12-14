@@ -5,16 +5,16 @@
 #include <sceerror.h>
 #include <kernel/error.h>
 #include <codecengine.h>
-#include <sysmem/cpu.h>
-#include <threadmgr/fast_mutex.h>
-#include <vnz_wrapper/venezia_rpc.h>
-#include <vnz_wrapper/vnz_wrapper.h>
-#include <lowio/pervasive_regs.h>
-#include <lowio/mailbox_regs.h>
-#include <dmacmgr/dmacmgr.h>
-#include <sysmem/uid_class.h>
-#include <vnz_wrapper/venezia_debug.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/fast_mutex.h>
+#include <driver/venezia_rpc.h>
+#include <driver/vnz_wrapper.h>
+#include <driver/pervasive_regs.h>
+#include <driver/mailbox_regs.h>
+#include <kernel/dmacmgr.h>
+#include <kernel/sysmem/uid_class.h>
+#include <driver/venezia_debug.h>
+#include <kernel/threadmgr_driver.h>
 
 /* name unknown: per-process Venezia suspend and clock bookkeeping. */
 typedef struct VeneziaProcessStorage {

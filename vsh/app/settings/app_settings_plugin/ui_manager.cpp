@@ -8,10 +8,10 @@
 #define PAF_STRING_NOINLINE_NE_CSTR
 #endif
 #include <stddef.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <common/transition.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/stdlib.h>
@@ -37,7 +37,7 @@
 #include <widget/wutil.h>
 #include <graphics/drawobj/draw_obj.h>
 #include <graphics/drawobj/text_obj.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <popup_list_view.h>
 #include <msg_dialog_util.h>
 #include <system/system.h>

@@ -1,13 +1,13 @@
 /* SceCamera: process-aware driver configuration. */
 
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <processmgr/processmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/processmgr_driver.h>
 #include "camera_config.h"
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include <string.h>
 #include <camera.h>
-#include <camera/camera.h>
+#include <driver/camera.h>
 
 SceUInt32 cameraReservedState[2] = {0};
 CameraProcessRegistry cameraProcessRegistry = {0};

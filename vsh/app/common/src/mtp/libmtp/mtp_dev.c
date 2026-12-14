@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <udcd/udcd_user.h>
+#include <driver/udcd_user.h>
 #include "mtp_internal.h"
 
 /* how a host is waited for */

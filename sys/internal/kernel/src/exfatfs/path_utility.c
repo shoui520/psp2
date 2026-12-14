@@ -1,7 +1,7 @@
 /* Sony: path_utility.c */
 #include <scetypes.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
 #include "exfatfs_internal.h"
 
 int utf8ToUtf16(void *destination, unsigned int capacity,

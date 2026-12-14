@@ -13,7 +13,7 @@
 #include <std/string>
 #include <std/memory>
 #include <common/shared_string.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "statement.h"
 
 /* paf's default heap (ScePafStdc), exported by its C name; libpaf declares it in its own

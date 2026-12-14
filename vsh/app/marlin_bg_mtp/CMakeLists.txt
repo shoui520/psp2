@@ -17,8 +17,8 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	marlin_bg_mtp.cpp
 	mtp_marlin_client.cpp
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_start.S
 	${PSP2_SRC}/vsh/paf/src/std/stdc/static_runtime.c
 	${PSP2_SRC}/vsh/paf/src/std/stdc/global_heap.c
 	${PSP2_SRC}/vsh/paf/src/std/stdc/stdlib.c
@@ -33,7 +33,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/paf/src/thread/mutex.cpp
 	${PSP2_SRC}/vsh/paf/src/misc/allocator/heap_allocator.cpp
 	${marlin_dlmalloc_source}
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
+	${PSP2_SRC}/toolchains/libsnc/weak_calls.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
@@ -54,7 +54,7 @@ set_source_files_properties(
 	${PSP2_SRC}/vsh/paf/src/misc/allocator/heap_allocator.cpp
 	${PSP2_SRC}/vsh/paf/src/thread/mutex.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS "SCE_CRT0_SDK_VERSION=0x03650011;SCE_CRT0_LIBC_TLS")
 set_source_files_properties(${marlin_dlmalloc_source} PROPERTIES
 	INCLUDE_DIRECTORIES "${PSP2_SRC}/vsh/paf/src/misc/allocator/dlmalloc"

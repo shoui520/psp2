@@ -1,9 +1,9 @@
 /* Unreleased licensed IMG client component; pristine kernel DDK is separate. */
 #include "client_ccb.h"
-#include <gpu/device_sce.h>
+#include <graphics/gxm/device_sce.h>
 #include <stddef.h>
-#include <gpu/memory_sce.h>
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/memory_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 
 void *AllocProcessGpuMemory(unsigned size);
 int FreeProcessGpuMemory(void *address);

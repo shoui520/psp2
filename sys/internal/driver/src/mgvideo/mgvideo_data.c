@@ -1,6 +1,6 @@
 /* Descriptive names: the original contains no source-file debug records. */
 #include "mgvideo_private.h"
-#include <sysmem/procevent.h>
+#include <kernel/sysmem/procevent.h>
 
 const MgVideoProtectionInfoBox protectionInfoTemplate = {
 	.header = { { 0, 0, 0, 116 }, { 's', 'i', 'n', 'f' } },

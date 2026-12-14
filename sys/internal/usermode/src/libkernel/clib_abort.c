@@ -1,6 +1,6 @@
 #include <libkernel/libkernel.h>
 #include <kernel/processmgr.h>
-#include <sysmem/compiler.h>
+#include <kernel/sysmem/compiler.h>
 
 void sceClibAbort(void)
 {

@@ -4,7 +4,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <mtpif/mtpif.h>
+#include <driver/mtpif.h>
 #include "mtp_internal.h"
 
 typedef struct MtpIfOps {

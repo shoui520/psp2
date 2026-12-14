@@ -8,7 +8,7 @@
 #include <std/stdio.h>
 #include <std/stdlib.h>
 #include <kernel/threadmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "dbsetup_internal.h"
 
 #define DBSL_MUTEX_RETRY_COUNT		5

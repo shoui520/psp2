@@ -9,7 +9,7 @@
 #include <scetypes.h>
 #include <file/localfile.h>
 #include <image/image.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <libkernel/libkernel.h>

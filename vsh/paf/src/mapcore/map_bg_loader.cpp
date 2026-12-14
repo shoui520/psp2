@@ -1,7 +1,7 @@
 /*
  * paf::ui::MapBackgroundLoader implementation for 2014 PAF JsDocument.
  */
-#include <widget/map_bg_loader.h>
+#include <mapcore/map_bg_loader.h>
 #include <widget/wutil.h>
 #include <std/string>
 

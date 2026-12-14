@@ -6,7 +6,7 @@
 #include <std/string.h>
 #include <std/string>
 #include <sqlite3.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <graphics/graphmem/graphmem.h>
 #include <dbutil/connection.h>
 #include <dbsetup/dbsetup_internal.h>

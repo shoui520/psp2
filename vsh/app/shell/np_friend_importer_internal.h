@@ -14,7 +14,7 @@
 #include <std/string.h>
 #include <common/ref_obj.h>
 #include <common/shared_ptr.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <thread/thread.h>
 #include <job/job.h>
 #include <rtc/rtc.h>

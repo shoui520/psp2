@@ -8,9 +8,9 @@
  * mapped into the kernel, since the caller's memory may be gone by then.
  */
 
-#include <excpmgr/excpmgr_cpu.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/sysmem.h>
+#include <kernel/excpmgr_cpu.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysmem.h>
 #include "iofilemgr_internal.h"
 
 struct ThreadmgrWaitableClass g_ioAsyncEventClass;

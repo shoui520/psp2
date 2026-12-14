@@ -27,7 +27,7 @@
 #include <widget/w_plane.h>
 #include <widget/w_text.h>
 #define COMMON_GUI_DIALOG_DIRECT_BASE_INIT
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "compat_dialog_plugin.h"
 #include "compat_menu_root.h"
 #include "compat_pocketstation.h"

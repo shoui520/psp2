@@ -3,10 +3,10 @@
 # libsnc) links after the library's code.
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	libsystemgesture.c
-	../../../../sdk/target/src/libsnc/i64ops.c
-	../../../../sdk/target/src/libsnc/weak_calls.c
+	../../../../../toolchains/libsnc/i64ops.c
+	../../../../../toolchains/libsnc/weak_calls.c
 )
-set_source_files_properties(../../../../sdk/target/src/libsnc/weak_calls.c
+set_source_files_properties(../../../../../toolchains/libsnc/weak_calls.c
 	PROPERTIES COMPILE_DEFINITIONS SNC_WEAK_CALLS_ON)
 # Sony's psp2ld linked with --strip-unused: the runtime routines nothing calls are not in the original.
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)

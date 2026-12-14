@@ -1,9 +1,9 @@
 /* SYSTEM_INFO2 screenshot-file payload. */
 
 #include <string.h>
-#include <sysmem/sysmem.h>
-#include <appmgr/appmgr_debugger.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/appmgr_debugger.h>
+#include <kernel/sysmem/debug.h>
 #include "writer_internal.h"
 #include "seg_internal.h"
 

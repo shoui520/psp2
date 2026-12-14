@@ -134,16 +134,16 @@ psp2_module(vs0_vsh_common_libmtphttp KIND user COMPILER snc SOURCES
 	${libmtphttp_mtp}/mtp_client_rpc.cpp
 	${libmtphttp_mtp}/mtp_client_util.cpp
 	${libmtphttp_mtp}/mtp_client_context.cpp
-	${libmtphttp_sdk}/libsnc/unwind_pr0.c
-	${libmtphttp_sdk}/libsnc/unwind_pr1.c
+	${libmtphttp_sdk}/../../../../toolchains/libsnc/unwind_pr0.c
+	${libmtphttp_sdk}/../../../../toolchains/libsnc/unwind_pr1.c
 	${libmtphttp_sdk}/sha224/libsha224.c ${libmtphttp_sdk}/sha224/sha224.S
 	${libmtphttp_sdk}/sha256/libsha256.c ${libmtphttp_sdk}/sha256/sha256.S
 	${libmtphttp_sdk}/sha384/libsha384.c ${libmtphttp_sdk}/sha384/sha384.S
 	${libmtphttp_sdk}/sha512/libsha512.c ${libmtphttp_sdk}/sha512/sha512.S
-	${libmtphttp_sdk}/aes/libaes.c ${libmtphttp_sdk}/aes/aes.S
+	${libmtphttp_sdk}/../../../internal/usermode/src/libaes/libaes.c ${libmtphttp_sdk}/../../../internal/usermode/src/libaes/aes.S
 	${libmtphttp_sdk}/md5/libmd5.c ${libmtphttp_sdk}/md5/md5.S
-	${libmtphttp_sdk}/libsnc/i64ops.c ${libmtphttp_sdk}/libsnc/i64mod.c
-	${libmtphttp_sdk}/libsnc/i32ops.c ${libmtphttp_sdk}/libsnc/aeabi_div0.c
+	${libmtphttp_sdk}/../../../../toolchains/libsnc/i64ops.c ${libmtphttp_sdk}/../../../../toolchains/libsnc/i64mod.c
+	${libmtphttp_sdk}/../../../../toolchains/libsnc/i32ops.c ${libmtphttp_sdk}/../../../../toolchains/libsnc/aeabi_div0.c
 )
 target_include_directories(vs0_vsh_common_libmtphttp PRIVATE
 	${libmtphttp_ssleay}/crypto ${libmtphttp_ssleay}/crypto/stack
@@ -153,7 +153,7 @@ target_include_directories(vs0_vsh_common_libmtphttp PRIVATE
 set_source_files_properties(
 	${libmtphttp_sdk}/sha224/sha224.S ${libmtphttp_sdk}/sha256/sha256.S
 	${libmtphttp_sdk}/sha384/sha384.S ${libmtphttp_sdk}/sha512/sha512.S
-	${libmtphttp_sdk}/aes/aes.S ${libmtphttp_sdk}/md5/md5.S
+	${libmtphttp_sdk}/../../../internal/usermode/src/libaes/aes.S ${libmtphttp_sdk}/md5/md5.S
 	${libmtphttp_ssl}/libssl.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 # this copy of libssl.c is an older one without the certificate getters (sceSslGetNotBefore,
@@ -174,11 +174,11 @@ set_source_files_properties(${libmtphttp_ssl}/err/err.c PROPERTIES COMPILE_OPTIO
 set_source_files_properties(
 	${libmtphttp_sdk}/sha224/libsha224.c ${libmtphttp_sdk}/sha256/libsha256.c
 	${libmtphttp_sdk}/sha384/libsha384.c ${libmtphttp_sdk}/sha512/libsha512.c
-	${libmtphttp_sdk}/aes/libaes.c
+	${libmtphttp_sdk}/../../../internal/usermode/src/libaes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
 # libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
-set_property(SOURCE ${libmtphttp_sdk}/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+set_property(SOURCE ${libmtphttp_sdk}/../../../internal/usermode/src/libaes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(${libmtphttp_sdk}/md5/libmd5.c ${libmtphttp_sdk}/base64/base64.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48 COMPILE_OPTIONS -fno-stack-protector)

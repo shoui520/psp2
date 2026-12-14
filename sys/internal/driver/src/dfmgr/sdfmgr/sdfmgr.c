@@ -1,26 +1,26 @@
 /* SceDeci4pSDfMgr: Sony's sdfmgr.c translation unit. */
 #include <scetypes.h>
-#include <sysmem/memblock.h>
-#include <sysmem/spinlock.h>
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/sysmem/uid_guid.h>
 #include "sdfmgr_internal.h"
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysroot.h>
-#include <excpmgr/excpmgr_cpu.h>
-#include <deci4p_dfmgr/deci4p_packet.h>
-#include <deci4p_sdfmgr/deci4p_memory.h>
-#include <sysmem/cpu.h>
-#include <excpmgr/excpmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/arm_thread_context.h>
-#include <excpmgr/arm_psr_text.h>
-#include <modulemgr/modulemgr_control.h>
-#include <pamgr/coresight_regs.h>
-#include <modulemgr/modulemgr.h>
-#include <deci4p_sdfmgr/sdfmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/excpmgr_cpu.h>
+#include <driver/dfmgr/deci4p_packet.h>
+#include <driver/dfmgr/deci4p_memory.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/excpmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/arm_thread_context.h>
+#include <kernel/arm_psr_text.h>
+#include <kernel/modulemgr_control.h>
+#include <kernel/coresight_regs.h>
+#include <kernel/modulemgr_driver.h>
+#include <driver/dfmgr/sdfmgr.h>
 
 SdfMgrState s_sdfMgrState;
 

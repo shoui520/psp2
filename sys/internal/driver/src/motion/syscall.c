@@ -1,9 +1,9 @@
 /* User entry points reuse the motion driver's syscall argument checks. */
 #include "motion_manager.h"
-#include <sysmem/sysmem.h>
-#include <acmgr/acmgr.h>
-#include <intrmgr/syscall.h>
-#include <motion/motion_dev.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/acmgr.h>
+#include <kernel/syscall.h>
+#include <driver/motion_dev.h>
 
 struct SceMotionDevDs3CalibData;
 

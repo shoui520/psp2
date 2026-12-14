@@ -1,13 +1,13 @@
 #pragma once
 
-#include <sysmem/procevent.h>
-#include <sysmem/sysroot_hid.h>
-#include <bt/bt_hid.h>
-#include <bt/bt_event.h>
-#include <bt/bt_registered.h>
-#include <hid/hid.h>
-#include <sysmem/list.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/sysroot_hid.h>
+#include <driver/bt_hid.h>
+#include <driver/bt_event.h>
+#include <driver/bt_registered.h>
+#include <driver/hid.h>
+#include <dlink_kernel.h>
+#include <kernel/sysmem/cpu.h>
 
 typedef struct HidCollection HidCollection;
 typedef struct HidProcessContext HidProcessContext;

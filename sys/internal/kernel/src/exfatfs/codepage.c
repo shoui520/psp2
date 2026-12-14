@@ -2,9 +2,9 @@
 #include <scetypes.h>
 #include <sceerror.h>
 #include <kernel/types.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
 
 #include "codepage_tables.h"
 

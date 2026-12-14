@@ -9,11 +9,11 @@
 #include <kernel/libkernel.h>
 #include <libkernel/libkernel.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
-#include <npdrm/npdrm.h>
-#include <pfsmgr/pfsmgr.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/appmgr.h>
+#include <sbl/npdrm.h>
+#include <kernel/pfsmgr.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
 #include <std/new>
 #include <std/string.h>
 #include <std/string>

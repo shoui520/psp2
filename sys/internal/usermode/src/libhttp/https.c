@@ -5,7 +5,7 @@
  */
 
 #include <net/errno.h>
-#include <libssl/sslinternal.h>
+#include <ssl/mes3.2.1/include/sslinternal.h>
 
 #include "http_internal.h"
 

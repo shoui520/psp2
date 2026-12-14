@@ -15,7 +15,7 @@
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
 #include <widget/w_list_view.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <netctl/netctl_internal.h>
 
 /* Sony inlines vector<unsigned int>'s destructor everywhere in this module */

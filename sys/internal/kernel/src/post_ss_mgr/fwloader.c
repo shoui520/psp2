@@ -5,13 +5,13 @@
  * the path itself.
  */
 
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
 #include "post_ss_mgr_internal.h"
-#include <sysmem/qafmgr.h>
-#include <sysmem/uid_guid.h>
-#include <post_ss_mgr/sblfwloader.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <sbl/sblfwloader.h>
 
 #define SCE_SBL_ERROR_FWLOADER_INVALID_ARGUMENT	0x800f0e16	/* names unknown */
 #define SCE_SBL_ERROR_FWLOADER_NOT_LOCKED	0x800f0e29

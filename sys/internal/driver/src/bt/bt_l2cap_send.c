@@ -1,7 +1,7 @@
 /* L2CAP packet transmission; original source filename unavailable. */
 #include <stdarg.h>
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 int BtSendL2capPacket(BtConnection *connection, int channelId,
 		     const char *format, ...)

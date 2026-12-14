@@ -53,11 +53,11 @@ psp2_module(vs0_vsh_shell_ime_plugin KIND user COMPILER snc SOURCES
 	iwnn/iwnn_search_ext.c
 	iwnn/iwnn_conv.c
 	iwnn/iwnn_api.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 )
 
 set_source_files_properties(arzl_decode.c PROPERTIES
@@ -86,7 +86,7 @@ target_link_options(vs0_vsh_shell_ime_plugin PRIVATE
 )
 
 # this module's libsnc was built with every function guarded
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	PROPERTIES COMPILE_OPTIONS -Xssp=all)
 
 set_source_files_properties(

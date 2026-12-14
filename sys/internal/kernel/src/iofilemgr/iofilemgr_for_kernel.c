@@ -4,7 +4,7 @@
  * leave switched off (g_ioFiosOpenEnabled, ...).
  */
 
-#include <intrmgr/syscall.h>
+#include <kernel/syscall.h>
 #include "iofilemgr_internal.h"
 #include <fios2/fios2_errors.h>
 

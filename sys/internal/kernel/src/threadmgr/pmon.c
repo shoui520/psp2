@@ -5,12 +5,12 @@
  * is reached with an SGI and a request the caller waits on.
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "scheduler.h"
 #include "syscall_context.h"
-#include <intrmgr/intrmgr.h>
+#include <kernel/intrmgr.h>
 
 #define PMON_COUNTER_MASK		0x8000003f	/* event counters 0..5 and the cycle counter */
 #define PMON_CYCLE_COUNTER		31

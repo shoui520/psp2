@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 
 typedef struct AppmgrShellEvent {
 	int event;

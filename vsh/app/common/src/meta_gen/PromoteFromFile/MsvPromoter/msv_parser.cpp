@@ -6,7 +6,7 @@
 #include "msv_promoter.h"
 
 #include <libhmac.h>
-#include <libaes.h>
+#include <sbl/libaes.h>
 
 namespace metagen {
 

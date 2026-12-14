@@ -43,12 +43,12 @@ psp2_module(vs0_sys_external_libSceVideoSearchEmpr KIND user COMPILER snc SOURCE
 	vse_clib.c
 	vse_sqlite.c
 	vse_os_psp2.c
-	../../../../sdk/target/src/libsnc/i32ops.c
-	../../../../sdk/target/src/libsnc/aeabi_div0.c
-	../../../../sdk/target/src/libsnc/i64ops.c
-	../../../../sdk/target/src/libsnc/i64mod.c
-	../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/i32ops.c
+	../../../../../toolchains/libsnc/aeabi_div0.c
+	../../../../../toolchains/libsnc/i64ops.c
+	../../../../../toolchains/libsnc/i64mod.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
 )
 add_custom_target(vs0_sys_external_libSceVideoSearchEmpr_core
 	DEPENDS "${sqlite_generated}/sqlite3.c")

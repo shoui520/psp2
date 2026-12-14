@@ -3,9 +3,9 @@
 #define MGVIDEO_PRIVATE_H
 
 #include <stdint.h>
-#include <magicgate/magicgate.h>
+#include <sbl/magicgate.h>
 #include <rtc.h>
-#include <mgvideo/mgvideo.h>
+#include <driver/mgvideo.h>
 
 struct MgVideoContext;
 int loadVideoKeyring(struct MgVideoContext *context);

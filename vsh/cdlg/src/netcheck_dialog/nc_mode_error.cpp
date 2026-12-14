@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "src/livespace_db/lsdb_keys.h"
 #include "nc_common.h"
 

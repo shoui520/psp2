@@ -3,14 +3,14 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <deci4p_dfmgr/deci4p.h>
-#include <net_ps/netps.h>
-#include <modulemgr/modulemgr_debugger.h>
-#include <sysmem/sysroot_dbgp.h>
-#include <sysmem/sysmem.h>
-#include <processmgr/processmgr.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/fast_mutex_object.h>
+#include <driver/dfmgr/deci4p.h>
+#include <kernel/netps.h>
+#include <kernel/modulemgr_debugger.h>
+#include <kernel/sysmem/sysroot_dbgp.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/processmgr_driver.h>
 
 typedef struct DbgpPrefix {
 	SceDeci4pHeader hdr;

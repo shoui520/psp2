@@ -10,8 +10,8 @@
 #include <kernel/iofilemgr.h>
 #include <rtc/rtc.h>
 #include <np/np_auth.h>
-#include <np_common/np_common.h>
-#include <regmgr/regmgr.h>
+#include <vsh/app/common/include/np_common/np_common.h>
+#include <kernel/regmgr.h>
 #include "../auth/np_auth_core.h"
 
 extern "C" int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);

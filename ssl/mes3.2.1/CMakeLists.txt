@@ -276,8 +276,8 @@ psp2_module(vs0_sys_external_libssl KIND user COMPILER snc SOURCES
 	../../sys/sdk/target/src/sha256/sha256.S
 	../../sys/sdk/target/src/sha384/sha384.S
 	../../sys/sdk/target/src/sha512/sha512.S
-	../../sys/sdk/target/src/aes/libaes.c
-	../../sys/sdk/target/src/aes/aes.S
+	../../sys/internal/usermode/src/libaes/libaes.c
+	../../sys/internal/usermode/src/libaes/aes.S
 	../../toolchains/libgcc/div64.c
 	../../toolchains/libgcc/mod64.c
 	../../toolchains/libgcc/udiv64.c
@@ -298,7 +298,7 @@ set_source_files_properties(
 	../../sys/sdk/target/src/sha256/sha256.S
 	../../sys/sdk/target/src/sha384/sha384.S
 	../../sys/sdk/target/src/sha512/sha512.S
-	../../sys/sdk/target/src/aes/aes.S
+	../../sys/internal/usermode/src/libaes/aes.S
 	../../toolchains/libgcc/udiv.S
 	../../toolchains/libgcc/idiv.S
 	../../toolchains/libgcc/umod.S
@@ -332,11 +332,11 @@ set_source_files_properties(
 	../../sys/sdk/target/src/sha224/libsha224.c
 	../../sys/sdk/target/src/sha384/libsha384.c
 	../../sys/sdk/target/src/sha512/libsha512.c
-	../../sys/sdk/target/src/aes/libaes.c
+	../../sys/internal/usermode/src/libaes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
 # libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
-set_property(SOURCE ../../sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+set_property(SOURCE ../../sys/internal/usermode/src/libaes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(
 	../../sys/sdk/target/src/sha256/libsha256.c

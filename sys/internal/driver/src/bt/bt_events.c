@@ -1,7 +1,7 @@
 /* Bluetooth event delivery; original source filename unavailable. */
 #include <string.h>
 #include <arm_neon.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "bt_internal.h"
 
 uintptr_t BtNotifyHidVuEvent(uint64_t deviceAddress, uint8_t eventId,

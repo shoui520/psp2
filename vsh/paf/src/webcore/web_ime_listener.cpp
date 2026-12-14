@@ -9,7 +9,7 @@
 #include <libime/libime_api.h>
 #include <std/string>
 #include <std/string.h>
-#include <widget/web_ime_listener.h>
+#include <webcore/web_ime_listener.h>
 #include "../paf_types.h"
 
 namespace paf {

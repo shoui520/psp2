@@ -9,14 +9,14 @@
 #include <sce_atomic.h>
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_pool.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <std/stdio.h>
 #include <thread/thread.h>
 #include <file/file.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <src/paf_types.h>
 
 namespace paf {

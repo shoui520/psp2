@@ -2,7 +2,7 @@
 #pragma once
 
 #include <stdint.h>
-#include <motion/motion_dev.h>
+#include <driver/motion_dev.h>
 
 typedef struct MotionMagnStatistics {
 	uint32_t samples;

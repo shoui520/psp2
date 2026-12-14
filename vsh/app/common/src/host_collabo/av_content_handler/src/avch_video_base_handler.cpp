@@ -9,7 +9,7 @@
 #include <file/localfile.h>
 #include <common/string_util.h>
 #include <kernel/threadmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
 

@@ -8,15 +8,15 @@
  * interrupt handlers fill them.
  */
 
-#include <sysmem/sysmem.h>
-#include <sysmem/cpu.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/procevent.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <sysmem/debug.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
 #include <fw.h>
 #include "usbd_internal.h"
 

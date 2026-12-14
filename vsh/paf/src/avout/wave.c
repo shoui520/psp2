@@ -7,14 +7,14 @@
 	typedef char PAF_ASSERT_NAME(__LINE__)[(condition) ? 1 : -1]
 #endif
 #define PSP2_KERNEL 1
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #undef PSP2_KERNEL
 #include "wave.h"
 #include "../../../../sys/internal/usermode/src/libsas/sas_internal.h"
 #include <audioout.h>
 #include <kernel/threadmgr.h>
 #include <kernel/error.h>
-#include <sysmem/memblock.h>
+#include <kernel/sysmem/memblock_driver.h>
 #include <stddef.h>
 #if defined(__SNC__)
 #undef _Static_assert

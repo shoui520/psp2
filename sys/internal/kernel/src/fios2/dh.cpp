@@ -6,8 +6,8 @@
  * first pass with no buffer only computes the size.
  */
 
-#include <processmgr/processmgr.h>
-#include <sysmem/sysclib.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
 #include "fios2_internal.h"
 
 #define FIOS_DH_ENTRY_SIZE	(sizeof(SceIoDirent) + 8)

@@ -2,9 +2,9 @@
  * Link 0: DECI4P over the DevKit SDIO channel of SceDbgSdio (Sony's sdio.c).
  */
 
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysmem.h>
-#include <dbgsdio/dbgsdio.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/dfmgr/dbgsdio.h>
 #include "dfmgr_internal.h"
 
 #define SDIO_CHANNEL	0

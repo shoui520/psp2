@@ -8,10 +8,10 @@
 #include <graphics/color.h>
 #include <graphics/drawobj/panel_obj.h>
 #include <graphics/drawobj/draw_env.h>
-#include <graphics/arl/arl_defines.h>
-#include <math/ngp/matrix.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <math/using_vectormath/matrix.h>
 #include <graphics/surface/surface.h>
-#include <math/ngp/quaternion.h>
+#include <math/using_vectormath/quaternion.h>
 
 namespace paf {
 namespace graph {

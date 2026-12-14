@@ -6,7 +6,7 @@
 #include <scetypes.h>
 #include <sceerror.h>
 #include <libkernel/libkernel.h>
-#include <modulemgr/modulemgr_syscall.h>
+#include <kernel/modulemgr_syscall.h>
 #include <std/string.h>
 #include <std/string>
 #include <std/stdio.h>

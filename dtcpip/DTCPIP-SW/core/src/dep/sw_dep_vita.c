@@ -13,7 +13,7 @@
 #include <kernel/openpsid.h>
 #include <kernel/threadmgr.h>
 #include <rtc.h>
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include <libhmac.h>
 #include <libsha1.h>
 #include "sw_dep_internal.h"

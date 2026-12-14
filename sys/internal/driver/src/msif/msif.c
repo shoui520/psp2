@@ -3,24 +3,24 @@
  */
 
 #include <skeleton.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysevent.h>
-#include <sysmem/sysroot_init.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/suspend.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/sysmem/sysroot_init.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/suspend.h>
 #include "msif_context.h"
 #include "msif_auth.h"
-#include <sysmem/debug.h>
-#include <msif/msif.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sblaimgr.h>
-#include <intrmgr/intrmgr.h>
-#include <syscon/syscon.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/msif.h>
+#include <kernel/sysmem/cpu.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/intrmgr.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/fast_mutex_object.h>
 #include <string.h>
-#include <lowio/pervasive.h>
-#include <power/power.h>
-#include <sysmem/sysclib.h>
+#include <driver/pervasive.h>
+#include <driver/power.h>
+#include <kernel/sysmem/sysclib.h>
 
 int sceMsifInitCallback(uint32_t kind, void *argument);
 

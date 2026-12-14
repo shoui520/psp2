@@ -1,10 +1,10 @@
 /* DrmBB: PSP license keys and PGD-protected data, on a kernel stack. */
 #include <string.h>
 #include "gcauth_errors.h"
-#include <threadmgr/threadmgr.h>
-#include <sysmem/utils.h>
-#include <intrmgr/syscall.h>
-#include <gcauthmgr/sblgcauthmgrdrmbb.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/utils.h>
+#include <kernel/syscall.h>
+#include <sbl/sblgcauthmgrdrmbb.h>
 #include "drm_bb.h"
 #include "gcauth.h"
 

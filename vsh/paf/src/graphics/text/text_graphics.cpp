@@ -31,18 +31,18 @@ inline __attribute__((noinline)) SharedPtr<graph::arl::VramAllocator>::~SharedPt
 }
 }
 
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_vertex_array.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_vertex_array.h>
 #include <graphics/drawobj/plane_obj.h>
 #include <graphics/surface/surface.h>
 #include <graphics/text/text_graphics.h>
 #include <graphics/text/text_style.h>
 #include <graphics/text/text_surface_cache.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <std/list>
 #include <std/vector>
 #include <thread/thread.h>

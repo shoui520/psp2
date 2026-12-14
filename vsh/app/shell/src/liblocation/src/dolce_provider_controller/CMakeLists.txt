@@ -3,7 +3,7 @@ enable_language(CXX)
 # Sony with SNC 3.57 in C++ with exceptions and static SceLibc + libsnc.
 set(MODULE_IMPORT_NAMES vsh/paf/exports.yml)
 set(LIBC_DIR ${PSP2_SRC}/sys/internal/usermode/src/libc)
-set(LIBSNC_DIR ${PSP2_SRC}/sys/sdk/target/src/libsnc)
+set(LIBSNC_DIR ${PSP2_SRC}/toolchains/libsnc)
 
 psp2_module(vs0_tarpatch_vsh_shell_liblocation_dolce_provider KIND user COMPILER snc SOURCES
 	../location_service/location_logger.cpp
@@ -11,7 +11,7 @@ psp2_module(vs0_tarpatch_vsh_shell_liblocation_dolce_provider KIND user COMPILER
 	../location_service/location_log_writer.cpp
 	src/provider_heap.cpp
 	src/provider_controller_dolce.cpp
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_prx.c
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_prx.c
 	${LIBC_DIR}/psp2io_static.c
 	${LIBC_DIR}/xfiles.c
 	${LIBC_DIR}/xlock.c

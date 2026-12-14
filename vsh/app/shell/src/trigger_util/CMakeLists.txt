@@ -13,5 +13,5 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	../../../../lowlayer/src/tinylibc/alloc.c
 	../../../../lowlayer/src/tinylibc/malloc.c
 	../../../../lowlayer/src/tinylibc/cxxabi.cpp
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
 )

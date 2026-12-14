@@ -1,7 +1,7 @@
 /* QMI client completion and instance lifetime. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "qmi_backend.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 /* name unknown: publish the result, notify the client, and finish release. */
 int qmiCompleteClientInstance(QmiClientInstance *instance,

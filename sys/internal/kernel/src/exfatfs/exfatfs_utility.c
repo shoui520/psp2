@@ -1,6 +1,6 @@
 /* Utility routines whose Sony source-file records are absent. */
 #include <scetypes.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 #include "exfatfs_internal.h"
 

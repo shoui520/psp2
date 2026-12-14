@@ -1,4 +1,4 @@
-#include <sysmem/atomic.h>
+#include <kernel/sysmem/atomic.h>
 #include <libkernel/libkernel.h>
 
 uint32_t sceKernelAtomicCompareAndSet32(uint32_t *address, uint32_t expected,

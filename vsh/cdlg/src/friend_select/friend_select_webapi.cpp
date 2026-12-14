@@ -5,10 +5,10 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <std/stdio.h>
 #include <std/stdlib.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "friend_select_internal.h"
 
 extern "C" {

@@ -1,12 +1,12 @@
 /* Application-state queries registered for debugger clients. */
 
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot_appmgr.h>
-#include <appmgr/appmgr_debugger.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot_appmgr.h>
+#include <kernel/appmgr_debugger.h>
 #include "app_state_internal.h"
 #include "appmgr_device.h"
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <kernel/error.h>
 
 #if !FW_DEBUG

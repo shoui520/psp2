@@ -1,12 +1,12 @@
 /* Descriptive source name: the original has no source-file debug records. */
 #include "mgvideo_private.h"
 #include "mgvideo_result.h"
-#include <magicgate/magicgate.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/suspend.h>
+#include <sbl/magicgate.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/suspend.h>
 
 int encryptUserVideoBlocks(void *output, const void *input, unsigned int size,
 			  int slot, MgVideoCipherBlock *iv)

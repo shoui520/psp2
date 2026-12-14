@@ -3,14 +3,14 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <ss_mgr/ss_mgr.h>
-#include <dmacmgr/dmac_regs.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <syscon/syscon.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysroot.h>
-#include <acmgr/acmgr.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/dmac_regs.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/acmgr.h>
 
 typedef union SsMgrQaFlags {
 	uint32_t words[4];

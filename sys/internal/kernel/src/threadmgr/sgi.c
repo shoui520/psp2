@@ -1,14 +1,14 @@
 /* Interrupt-request queues and masks recovered from native sgi.c. */
 #include <string.h>
 #include "private.h"
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/uid_waitable.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/intrmgr.h>
+#include <kernel/uid_waitable.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 #include "fast_mutex.h"
 #include "priority_change.h"
 #include "scheduler.h"
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "syscall_context.h"
 #include "event.h"
 #include "timer.h"

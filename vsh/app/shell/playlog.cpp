@@ -14,8 +14,8 @@
 #include <thread/thread.h>
 #include <kernel/threadmgr.h>
 #include <kernel/iofilemgr.h>
-#include <appmgr/appmgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/appmgr.h>
+#include <kernel/regmgr.h>
 #include "shell.h"
 #include "src/livespace_db/lsdb_keys.h"
 

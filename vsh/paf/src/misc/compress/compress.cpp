@@ -6,7 +6,7 @@
  */
 #include <compress/compress.h>
 #include <file/file.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <zlib.h>

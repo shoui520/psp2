@@ -2,7 +2,7 @@
  * SceDeci4pRDrfp lists (Sony's rdrfp_list.c): elements on the heap pointing
  * at their data, guarded by a mutex.
  */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 #include "rdrfp.h"
 

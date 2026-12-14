@@ -10,7 +10,7 @@
 #include <scetypes.h>
 #include <std/string.h>
 #include <std/string>
-#include <libaes.h>
+#include <sbl/libaes.h>
 
 /* the keys a BlockCipher works with */
 #define BLOCK_CIPHER_KEY_MASTER		0

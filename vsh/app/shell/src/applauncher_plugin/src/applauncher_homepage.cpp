@@ -16,8 +16,8 @@
 #include <cache/cache_image.h>
 #include <std/string.h>
 #include <std/stdlib.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include "../../../shell.h"
 #include "../../../theme.h"
 #include "applauncher.h"

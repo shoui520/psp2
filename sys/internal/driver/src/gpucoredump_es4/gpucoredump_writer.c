@@ -4,7 +4,7 @@
  */
 
 #include <scetypes.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include <string.h>
 #include "gpucoredump.h"
 

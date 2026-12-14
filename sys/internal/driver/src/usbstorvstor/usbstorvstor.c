@@ -1,16 +1,16 @@
 /* SceUsbstorVStorDriver: file-backed USB storage. Private names unknown. */
 #include <stddef.h>
 #include <stdint.h>
-#include <udcd/udcd.h>
-#include <acmgr/acmgr.h>
-#include <iofilemgr/iofilemgr.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <driver/udcd.h>
+#include <kernel/acmgr.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 #include <kernel/error.h>
 #include "usbstorvstor.h"
-#include <intrmgr/syscall.h>
+#include <kernel/syscall.h>
 
 /* Original VStor error names are absent from the SDK. */
 #define VSTOR_ERROR_ARGUMENT ((int)0x80244103)

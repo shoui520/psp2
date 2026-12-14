@@ -14,10 +14,10 @@
 #include <plugin.h>
 #include <std/string>
 #include <common/job_slots.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <math/rect.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "dialog_page.h"
 #include "event_dispatcher.h"
 #include "gesture_handler.h"

@@ -1,15 +1,15 @@
 /* Debug output handler state and character ring. */
-#include <sysmem/cp15.h>
+#include <kernel/sysmem/cp15.h>
 #include <stdint.h>
 #include <stdio.h>
-#include <sysmem/debug.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
 #include "sysmem_boot.h"
 #include "debug_tty.h"
 #include <stdarg.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/sysroot.h>
 
 typedef int (*DebugPrintfHandler)(int argument, const char *format,
 				  va_list arguments);

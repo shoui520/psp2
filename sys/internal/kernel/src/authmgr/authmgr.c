@@ -13,20 +13,20 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <fw.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/barrier.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/debug.h>
-#include <smsc_proxy/smsc_proxy.h>
-#include <post_ss_mgr/sblpostssmgr.h>
-#include <post_ss_mgr/sblutmgr.h>
-#include <kernel_boot_loader/kbl_param.h>
-#include <authmgr/sblauthmgr.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/smsc_proxy.h>
+#include <sbl/sblpostssmgr.h>
+#include <sbl/sblutmgr.h>
+#include <kernel/kbl_param.h>
+#include <sbl/sblauthmgr.h>
 
 #define AUTHMGR_NO_REQUEST	0x0fffffff	/* s_req_id while no module runs */
 #define AUTHMGR_HANDLE		1		/* the one handle sceSblAuthMgrOpen gives */

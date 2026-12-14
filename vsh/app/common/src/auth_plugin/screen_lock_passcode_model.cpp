@@ -6,7 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <rtc/rtc.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "auth_plugin.h"
 
 using namespace paf;

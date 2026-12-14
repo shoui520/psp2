@@ -13,12 +13,12 @@
 #include <widget/w_dialog.h>
 #include <widget/w_progress_bar.h>
 #include <plugins.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <kernel/threadmgr.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
-#include <vshbridge/vshbridge.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <kernel/appmgr.h>
+#include <vshbridge.h>
+#include <inputdevice/touchscreen.h>
 #include <shell_svc/shell_util.h>
 #include <console_info/console_info.h>
 #include <dbsetup/dbsetup_internal.h>

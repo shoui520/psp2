@@ -3,7 +3,7 @@
  */
 #include <stddef.h>
 #include "handle-types.h"
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 
 IMG_UINT32 GetRemoteAllocProcess(void);
 IMG_UINT32 SetRemoteAllocProcess(IMG_UINT32 owner);

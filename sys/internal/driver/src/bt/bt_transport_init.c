@@ -1,13 +1,13 @@
 /* Bluetooth SDIO initialization; original source filename unavailable. */
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <wlanbt/wlanbt.h>
-#include <sysmem/atomic.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/wlanbt.h>
+#include <kernel/sysmem/atomic.h>
 #include "bt_transport.h"
-#include <sdif/sdif.h>
-#include <bt/bt.h>
+#include <driver/sdif.h>
+#include <driver/bt.h>
 #include <kernel/error.h>
-#include <net_ps/netdrv.h>
+#include <kernel/netdrv.h>
 
 int BtSetupSdioTransport(void)
 {

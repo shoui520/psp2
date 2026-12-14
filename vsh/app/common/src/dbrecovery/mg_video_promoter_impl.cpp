@@ -11,7 +11,7 @@
 #include <sqlite3.h>
 #include <file/localfile.h>
 #include <module/module.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <dbutil/connection.h>
 #include <dbutil/statement.h>
 #include <db_check.h>

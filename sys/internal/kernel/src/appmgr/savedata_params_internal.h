@@ -2,7 +2,7 @@
 #pragma once
 
 #include <stddef.h>
-#include <ss_mgr/ss_mgr.h>
+#include <sbl/ss_mgr.h>
 
 typedef struct AppmgrSavedataParams {
 	SceUInt32 creationMarker;

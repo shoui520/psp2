@@ -1,6 +1,6 @@
 /* Shared64-bit atomic primitives; doubleword exclusives stay in the common header. */
-#include <sysmem/atomic.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/atomic.h>
+#include <kernel/sysmem/cpu.h>
 
 uint64_t sceKernelAtomicCompareAndSet64(uint64_t *address, uint64_t expected,
 		uint64_t replacement)

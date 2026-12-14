@@ -8,7 +8,7 @@
 
 #include <std/stdio.h>
 #include <std/string.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <file/localfile.h>
 
 namespace near_common {

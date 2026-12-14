@@ -14,7 +14,7 @@
 #include <libsha1.h>
 #include <np/np_common.h>
 #include <np/np_error.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 
 #define NP_FPL_MAX_CTX				4
 #define NP_FPL_STATUS_CACHE_USEC		300000000ULL /* 0x11E1A300 = 5 min */

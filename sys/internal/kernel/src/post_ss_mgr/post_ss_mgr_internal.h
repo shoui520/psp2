@@ -9,20 +9,20 @@
 
 #include <scetypes.h>
 #include <kernel/error.h>
-#include <sysmem/cpu.h>
-#include <ss_mgr/ss_mgr.h>
-#include <post_ss_mgr/sblpostssmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <sbl/ss_mgr.h>
+#include <sbl/sblpostssmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/sysmem/debug.h>
 #include <string.h>
-#include <syscon/syscon.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/suspend.h>
-#include <acmgr/acmgr.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/acmgr.h>
 
 #define SCE_SBL_ERROR_KEYS_INVALID_ARGUMENT	0x800f1716	/* name unknown */
 #define SCE_SBL_ERROR_KEYS_UNAVAILABLE		0x800f1727	/* name unknown */

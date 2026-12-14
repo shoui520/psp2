@@ -12,7 +12,7 @@
 #include <file/localfile.h>
 #include <system/system.h>
 #include <rtc.h>
-#include <modulemgr/module_info.h>
+#include <kernel/module_info.h>
 #include "livearea_internal.h"
 
 struct LiveAreaPatchCheckParam {

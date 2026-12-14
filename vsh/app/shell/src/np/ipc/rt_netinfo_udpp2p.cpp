@@ -6,7 +6,7 @@
 #include <string.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_ipc_internal.h"
 
 #define NP_RT_SIGNALING_CHANNEL		1

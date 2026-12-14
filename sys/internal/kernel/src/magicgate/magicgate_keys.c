@@ -1,7 +1,7 @@
 /* Original source-file and internal names are unavailable. */
 #include "magicgate_private.h"
 #include <string.h>
-#include <mgkeymgr/mgkeymgr.h>
+#include <sbl/mgkeymgr.h>
 
 /* Ciphertext owners are supplied by the firmware's data table. */
 extern MagicGateKey initialFirstWrappedKey;

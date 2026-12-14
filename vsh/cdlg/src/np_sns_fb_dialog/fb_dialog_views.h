@@ -7,10 +7,10 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <std/vector>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <plugin.h>
 #include <widget/core/widget.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "fb_dialog_view_mgr.h"
 #include "fb_dialog_input_base.h"
 

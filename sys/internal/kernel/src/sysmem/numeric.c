@@ -1,5 +1,5 @@
 #include <stdint.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 /* Name unknown; shared character classification used by integer parsers. */
 __attribute__((noinline))

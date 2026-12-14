@@ -1,4 +1,4 @@
-#include <sysmem/compiler.h>
+#include <kernel/sysmem/compiler.h>
 
 #if defined(SYSMEM_SKBL)
 /* the boot loader's canary: nothing replaces it, so it is read-only data */

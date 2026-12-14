@@ -7,8 +7,8 @@
 #define LIBVIDEOPROFILER_VIDEOPROFILER_MP4_FFL_HNDL_H
 
 #include <scetypes.h>
-#include <fflmp4.h>
-#include <memory/heap_allocator.h>
+#include <vsh/app/common/src/libFflMp4/fflmp4.h>
+#include <allocator/heap_allocator.h>
 #include <thread/thread.h>
 
 #include "ffl_vu_mp4.h"

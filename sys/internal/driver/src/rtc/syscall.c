@@ -3,8 +3,8 @@
  * kernel functions.
  */
 
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
 #include "rtc_internal.h"
 
 #define RTC_FORMAT_SIZE		128

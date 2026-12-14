@@ -1,5 +1,5 @@
 /* Descriptive names: original export NIDs have no SDK identifiers. */
-#include <intrmgr/syscall_copy.h>
+#include <kernel/syscall_copy.h>
 #include "kernel_wrappers.h"
 
 int MarlinHciInitializeAlias(void)

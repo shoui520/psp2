@@ -13,7 +13,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	../../../../../../lowlayer/src/tinylibc/tinylibc.c
 	../../../../../../lowlayer/src/tinylibc/term.c
 	../../../../../../lowlayer/src/tinylibc/malloc.c
-	../../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../../../toolchains/libsnc/unwind_pr0.c
 )
 # the heap's memory block is the debug client's
 set_source_files_properties(../location_client/src/location_heap.cpp

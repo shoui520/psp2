@@ -4,15 +4,15 @@
  * partitions its blocks are backed from (by code bits 20..23).
  */
 
-#include <sysmem/cp15.h>
-#include <sysmem/uid_guid.h>
-#include <systimer/timer_regs.h>
-#include <pamgr/perfmon_regs.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/timer_regs.h>
+#include <kernel/perfmon_regs.h>
 #include "sysmem_internal.h"
 #include "memblock_obj_module.h"
-#include <sysmem/sysclib.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysroot.h>
 
 static inline __attribute__((always_inline)) void AddressSpaceRefer(AddressSpaceObject *as)
 {

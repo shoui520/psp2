@@ -43,19 +43,19 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/shell/console_info/console_info_store.cpp
 	${PSP2_SRC}/vsh/app/shell/console_info/console_info_file.cpp
 	src/avch_module.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
 	${PSP2_SRC}/vsh/app/shell/src/dbsetup/id_dat.cpp
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_rtc_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_rtc_stub.c
 	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.S
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_format_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_format_stub.c
 )
 # the SDK's SHA-1 and HMAC libraries (built with GCC 4.8 and GNU AS)
 set_source_files_properties(
@@ -66,10 +66,10 @@ set_source_files_properties(
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 # the SDK's SceVshBridge stub wrappers (GCC 4.8, no stack guard); the library's objects hold one
 # wrapper each, so only the NVS read of the format wrappers is linked
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_rtc_stub.c
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_rtc_stub.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_format_stub.c
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_format_stub.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
 set_source_files_properties(
@@ -77,7 +77,7 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 # this libsnc's 64-bit helpers carry stack guards
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	PROPERTIES COMPILE_OPTIONS -Xssp=all)
 target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"

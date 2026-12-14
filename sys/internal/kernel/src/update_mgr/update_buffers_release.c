@@ -1,6 +1,6 @@
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
 #include "update_objects.h"
 
 int UpdateUtilReleaseAllBuffers(SceUID pid)

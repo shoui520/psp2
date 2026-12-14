@@ -17,11 +17,11 @@ using ::size_t;
 #include <string.h>
 #include <kernel/threadmgr.h>
 #include <kernel/error.h>
-#include <sysmem/memblock.h>
+#include <kernel/sysmem/memblock_driver.h>
 #include <appmgr.h>
 #include <libnetctl.h>
 #include <net.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <libkernel/libkernel.h>
 #include "SwMwCommServer.h"
 

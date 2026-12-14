@@ -21,9 +21,9 @@
 #include <graphics/text/attributed_string.h>
 #include <graphics/text/text_graphics.h>
 #include <graphics/text/text_style.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <thread/thread.h>
 #include <std/list>
 #include <std/string>

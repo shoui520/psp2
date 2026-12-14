@@ -1,9 +1,9 @@
 /* Public WLAN syscall entry points; the original has no source-name records. */
 #include "wlanbt_internal.h"
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
 
 int sceWlanSetConfiguration(int request)
 {

@@ -9,7 +9,7 @@
 #define PAF_WIDGET_W_BUSYINDICATOR_H
 
 #include <stdint.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <widget/core/widget.h>
 
 namespace paf {

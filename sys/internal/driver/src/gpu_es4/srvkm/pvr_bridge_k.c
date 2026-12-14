@@ -1,12 +1,12 @@
 /* IMG pvr_bridge_k.c entry with the SCE native syscall/suspend port. */
 #include "bridge_sce.h"
-#include <gpu/perproc_sce.h>
-#include <intrmgr/syscall.h>
+#include <graphics/gxm/perproc_sce.h>
+#include <kernel/syscall.h>
 #include <stddef.h>
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 #include "system_sce.h"
 #include "handle-types.h"
-#include <gpu/power_sce.h>
+#include <graphics/gxm/power_sce.h>
 
 extern int gPVRSRVLock;
 extern IMG_UINT32 gpuSuspended;

@@ -5,22 +5,22 @@
  */
 
 #include <kernel/error.h>
-#include <appmgr/appmgr_rdrfp.h>
-#include <acmgr/acmgr.h>
-#include <modulemgr/modulemgr.h>
-#include <processmgr/process.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/uid_class.h>
-#include <sysmem/uid_guid.h>
+#include <kernel/appmgr_rdrfp.h>
+#include <kernel/acmgr.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/process.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/sysmem/uid_guid.h>
 #include <kernel/threadmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_debugger.h>
-#include <ulobjmgr/ulobjmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_debugger.h>
+#include <kernel/ulobjmgr.h>
 #include "dbgp_internal.h"
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 /* the most processes the host is told about */
 #define DBGP_PROCESS_MAX	16

@@ -5,13 +5,13 @@
  * packets are discarded.
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <sysmem/sysevent.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sdfctl.h"
 
 #define STSMP_QUEUE		3

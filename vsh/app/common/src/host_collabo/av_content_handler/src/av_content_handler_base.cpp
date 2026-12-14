@@ -20,7 +20,7 @@
 #include "avch_metadata_parser.h"
 #include <content_operation/content_operation.h>
 #include <rtc.h>
-#include <power/power.h>
+#include <driver/power.h>
 
 /* importObjects() calls the copy of a property request out of line */
 PAF_VECTOR_NOINLINE_COPY(int)

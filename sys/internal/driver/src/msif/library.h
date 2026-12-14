@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
-#include <exfatfs/fat_boot.h>
+#include <kernel/fat_boot.h>
 #include "msif_regs.h"
 
 struct MsifDmaDescriptor {

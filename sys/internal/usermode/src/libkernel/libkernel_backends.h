@@ -2,12 +2,12 @@
 #define SCE_LIBKERNEL_BACKENDS_H
 
 #include <scetypes.h>
-#include <systimer/timer_regs.h>
+#include <kernel/timer_regs.h>
 #include <kernel/threadmgr.h>
 #include <kernel/modulemgr.h>
 #include <kernel/iofilemgr.h>
 #include <kernel/openpsid.h>
-#include <gcauthmgr/gcauthmgr_user.h>
+#include <sbl/gcauthmgr_user.h>
 
 /* Native syscall boundaries. Request layouts remain with their producers. */
 struct BacktraceOptions;

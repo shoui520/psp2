@@ -10,7 +10,7 @@
 #include <scetypes.h>
 #include <rtc.h>
 #include <np/np_common.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_community_ipc.h"
 #include "../ipc/np_ipc_internal.h"
 

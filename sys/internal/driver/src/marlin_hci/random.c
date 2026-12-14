@@ -1,8 +1,8 @@
 /* Descriptive source name: the original library has no debug records. */
 #include "buffer.h"
-#include <rtc/rtc.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/utils.h>
+#include <driver/rtc.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/utils.h>
 
 int MarlinRandomCreate(SceMt19937Context **context)
 {

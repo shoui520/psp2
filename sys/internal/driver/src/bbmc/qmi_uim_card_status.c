@@ -1,7 +1,7 @@
 /* UIM card status and PIN state request. */
 #include <string.h>
 #include "qmi_uim_card_status.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 int bbcmdGetUimCardStatus(BbcmdRequest *request)
 {

@@ -16,7 +16,7 @@
 #include <std/string>
 #include <std/memory>
 #include <common/ref_obj.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <thread/thread.h>
 #include <datetime/datetime.h>	/* paf::rtc (<rtc/rtc.h> is the kernel's) */
 #include <dbutil/connection.h>

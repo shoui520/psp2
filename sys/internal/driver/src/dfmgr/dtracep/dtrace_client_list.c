@@ -3,8 +3,8 @@
  * connection or a process's helper DOF.
  */
 #include <dtrace/heap.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
 #include "dtrace_client_list.h"
 
 list_t *dtraceCreateClientList(void)

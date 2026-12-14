@@ -13,7 +13,7 @@
 #include <rtc/rtc.h>
 #include <thread/thread.h>
 #include <kernel/iofilemgr.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 
 #define REMOTEDOWNLOAD_ERR_NO_MEMORY		(-2146405631)	/* 0x80107301 */
 #define REMOTEDOWNLOAD_ERR_NO_QUEUE		(-2146405552)	/* 0x80107350 */

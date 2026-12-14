@@ -10,8 +10,8 @@
 
 #include <stdint.h>
 #include <widget/w_text_box.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 
 namespace paf {
 namespace ui {

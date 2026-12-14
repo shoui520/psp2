@@ -13,7 +13,7 @@
 #include <std/string>
 #include <common/shared_ptr.h>
 #include <file/file.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <kernel/iofilemgr.h>
 #include "../../../../app/common/src/mpo/mpo.h"
 

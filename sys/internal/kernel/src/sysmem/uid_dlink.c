@@ -4,7 +4,7 @@
  * os0 4.00 its functions are the range before uid.c's.
  */
 
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sysmem_internal.h"
 
 /* SceUIDDLinkClass */

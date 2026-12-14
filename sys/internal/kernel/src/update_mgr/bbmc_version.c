@@ -1,5 +1,5 @@
 #include "bbmc_update.h"
-#include <update_mgr/update_mgr.h>
+#include <kernel/update_mgr.h>
 
 int BbmcUtilGetFirmwareVersion(uint32_t *version)
 {

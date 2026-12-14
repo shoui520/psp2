@@ -1,5 +1,5 @@
-#include <threadmgr/threadmgr.h>
-#include <update_mgr/update_mgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/update_mgr.h>
 #include "bbmc_update.h"
 
 int BbmcUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,

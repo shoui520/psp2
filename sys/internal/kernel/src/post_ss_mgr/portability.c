@@ -3,7 +3,7 @@
  * use into caches that are wiped on request (names unknown).
  */
 
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 #include "post_ss_mgr_internal.h"
 
 #define POST_SS_KEY_SIZE		0x20

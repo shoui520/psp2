@@ -14,7 +14,7 @@
 #include <common/shared_ptr.h>
 #include <dir/dir.h>
 #include <file/localfile.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "../../shell/src/livespace_db/lsdb_keys.h"
 #include "game_plugin.h"

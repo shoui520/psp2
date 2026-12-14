@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <std/new>
 #include <std/string>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "../../../../app/common/src/photo_makernote/photo_makernote.h"
 #include "exif_reader.h"
 

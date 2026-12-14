@@ -7,7 +7,7 @@
 #include <std/string.h>
 #include <common/shared_ptr.h>
 #include <job/job.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <patch_chk_plugin.h>
 #include "src/livespace_db/lsdb_keys.h"
 #include "nc_common.h"

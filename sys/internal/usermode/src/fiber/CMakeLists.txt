@@ -5,7 +5,7 @@ psp2_module(vs0_sys_external_libfiber KIND user COMPILER snc SOURCES
 	fiber_context.S
 	fiber.c
 	ulobj_dbg.c
-	../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c
-	../../../../sdk/target/src/libsnc/unwind_pr2.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr2.c
 )

@@ -6,7 +6,7 @@ psp2_module(vs0_sys_external_libSceNearDialogUtil KIND user COMPILER snc SOURCES
 	../near_util.cpp
 	../near_util_client.cpp
 	../near_util_ipc_client.cpp
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../../toolchains/libsnc/unwind_pr0.c
 )
 target_compile_definitions(vs0_sys_external_libSceNearDialogUtil PRIVATE
 	PSP2_STRIP_UNUSED

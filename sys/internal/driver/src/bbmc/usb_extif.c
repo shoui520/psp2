@@ -1,11 +1,11 @@
 /* USB external-interface transfers and completion. */
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
 #include <stdint.h>
-#include <udcd/udcd.h>
-#include <usbserv/usbserv.h>
-#include <bbmc/bbmc.h>
+#include <driver/udcd.h>
+#include <driver/usbserv.h>
+#include <driver/bbmc.h>
 #include "usb_serial.h"
 #include "usb_extif.h"
 

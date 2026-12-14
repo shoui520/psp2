@@ -10,7 +10,7 @@
 #include <sceerror.h>
 #include <intrinsics.h>
 #include <kernel/error.h>
-#include <ulobjmgr/ulobjmgr.h>
+#include <kernel/ulobjmgr.h>
 #include <fiber/fiber.h>
 #include "fiber_internal.h"
 

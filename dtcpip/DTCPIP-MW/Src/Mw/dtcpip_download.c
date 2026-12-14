@@ -14,7 +14,7 @@
 #include <libhttp.h>
 #include <libnetctl.h>
 #include <libkernel/libkernel.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 
 #define DTCPIP_DOWNLOAD_SOURCE	"C:\\work\\svn\\psp2\\dtcpip\\trunk.365\\DTCPIP-MW\\Src\\Mw\\dtcpip_download.c"
 #define DTCPIP_DOWNLOAD_TRACE(line)						\

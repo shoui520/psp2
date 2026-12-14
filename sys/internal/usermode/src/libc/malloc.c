@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <mspace.h>
 #include <libkernel/libkernel.h>
-#include <processmgr/processmgr.h>
+#include <kernel/processmgr_driver.h>
 
 #include "libc_internal.h"
 

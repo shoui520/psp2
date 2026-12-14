@@ -2,8 +2,8 @@
 #pragma once
 #include <scetypes.h>
 #include <stddef.h>
-#include <sysmem/cpu.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/fast_mutex_object.h>
 #include "../bbmc_message.h"
 
 /* name unknown: the client the module reports its notification bits to */

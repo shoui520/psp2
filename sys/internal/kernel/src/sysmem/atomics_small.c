@@ -1,6 +1,6 @@
 /* Shared byte/halfword atomic primitives preserve native signed returns. */
-#include <sysmem/atomic.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/atomic.h>
+#include <kernel/sysmem/cpu.h>
 
 #if !SYSMEM_NSKBL
 void sceKernelAtomicSet8(int8_t *address, int8_t value)

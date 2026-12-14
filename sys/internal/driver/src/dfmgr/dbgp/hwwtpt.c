@@ -1,9 +1,9 @@
 /* Debugger hardware watchpoints (Sony's hwwtpt.c). */
 
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
 #include "dbgp_internal.h"
 
 #define HWWTPT_ID_BASE	0x1001

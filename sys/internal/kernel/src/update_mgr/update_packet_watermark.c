@@ -1,10 +1,10 @@
-#include <sysmem/sysmem.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
 #include <string.h>
 #include "update_internal.h"
 #include "update_objects.h"
 #include "update_packet.h"
-#include <ss_mgr/ss_mgr.h>
+#include <sbl/ss_mgr.h>
 
 int UpdateUtilCreatePacketPayloadPupWM(UpdateDigestPacketPayload **packetOut,
 		SceKernelPAVector **dataOut, SceKernelPAVector **vectorOut,

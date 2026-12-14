@@ -1,26 +1,26 @@
 /* SceCamera driver initialization and control. */
 
 #include <skeleton.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "camera_config.h"
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysevent.h>
-#include <power/power.h>
-#include <clockgen/clockgen.h>
-#include <lowio/csi.h>
-#include <idstorage/idstorage.h>
-#include <processmgr/processmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysevent.h>
+#include <driver/power.h>
+#include <driver/clockgen.h>
+#include <driver/csi.h>
+#include <kernel/idstorage.h>
+#include <kernel/processmgr_driver.h>
 #include <string.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/cpu.h>
 #include <camera.h>
-#include <camera/camera.h>
-#include <lowio/iftu.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/procevent.h>
-#include <syscon/syscon.h>
-#include <lowio/gpio.h>
-#include <compat/compat_regs.h>
-#include <intrmgr/syscall.h>
+#include <driver/camera.h>
+#include <driver/iftu.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/procevent.h>
+#include <driver/ernie/syscon.h>
+#include <driver/gpio.h>
+#include <driver/compat_regs.h>
+#include <kernel/syscall.h>
 
 int cameraSubIntrHandler(void *subintrArg, void *registerArg, unsigned char intrPriority);
 int cameraDriverThread(SceSize args, void *argp);

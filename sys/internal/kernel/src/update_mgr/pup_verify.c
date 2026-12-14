@@ -1,4 +1,4 @@
-#include <sm_comm/sm_comm.h>
+#include <sbl/sm_comm.h>
 #include "update_internal.h"
 
 int PupUtilVerifyPup(SceUID fd)

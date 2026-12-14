@@ -5,7 +5,7 @@
 #include <scetypes.h>
 #include <widget/w_button.h>
 #include <widget/w_list_item.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "filelist/db_manager.h"
 #include "video_item_view.h"
 

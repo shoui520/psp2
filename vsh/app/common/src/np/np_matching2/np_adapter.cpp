@@ -4,7 +4,7 @@
  */
 
 #include <libkernel/libkernel.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_matching2_internal.h"
 
 static NpAdapter *s_npAdapter = NULL;

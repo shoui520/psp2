@@ -7,30 +7,30 @@
 #include "appmgr_event.h"
 
 #include <appmgr.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sysmem.h>
-#include <rtc/rtc.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/suspend.h>
-#include <regmgr/regmgr.h>
-#include <sysmem/sblaimgr.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/rtc.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/regmgr.h>
+#include <sbl/sblaimgr.h>
 #include <stdio.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
-#include <processmgr/processmgr.h>
-#include <acmgr/acmgr.h>
-#include <pfsmgr/pfsmgr.h>
-#include <appmgr/appmgr_rdrfp.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/acmgr.h>
+#include <kernel/pfsmgr.h>
+#include <kernel/appmgr_rdrfp.h>
 #include "mount.h"
 #include "debug_setting.h"
 #include "app_state_internal.h"
 #include "appmgr_device.h"
-#include <sysmem/debug.h>
-#include <gcauthmgr/sblgcauthmgrmssavebb.h>
+#include <kernel/sysmem/debug.h>
+#include <sbl/sblgcauthmgrmssavebb.h>
 #include "param_sfo.h"
-#include <ss_mgr/ss_mgr.h>
-#include <appmgr/appmgr.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/appmgr.h>
 #include <sceerror.h>
 
 extern SceUID g_appmgrSaveDataHeap;

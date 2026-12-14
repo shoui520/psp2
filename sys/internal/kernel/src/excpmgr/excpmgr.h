@@ -2,14 +2,14 @@
 #pragma once
 #include <scetypes.h>
 #include <fw.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <excpmgr/excpmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/suspend.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/excpmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/suspend.h>
 
 #define EXCP_STACK_SIZE		0x1000
 

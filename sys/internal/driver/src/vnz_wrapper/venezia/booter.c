@@ -1,12 +1,12 @@
 /* Sony venezia/booter.c: image memory and hardware bootstrap. */
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
 #include "../venezia_internal.h"
-#include <lowio/pervasive.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cpu.h>
-#include <post_ss_mgr/sblfwloader.h>
+#include <driver/pervasive.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <sbl/sblfwloader.h>
 
 VeneziaKernelMemory g_veneziaKernelMemory;
 VeneziaBootMemory g_veneziaBootMemory;

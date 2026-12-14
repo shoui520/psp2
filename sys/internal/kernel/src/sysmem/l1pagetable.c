@@ -5,9 +5,9 @@
  */
 
 #include "sysmem_internal.h"
-#include <kernel_boot_loader/kernel_boot_param.h>
+#include <kernel/kernel_boot_param.h>
 #include "memblock_obj_module.h"
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 
 /* memblock type bit: a shared (S) mapping */
 #define L1PT_TYPE_SHARED		0x10000

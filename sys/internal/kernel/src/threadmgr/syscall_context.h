@@ -9,7 +9,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include "private.h"
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 
 #define USERRO_IN_SYSCALL		0x00010000	/* TPIDRURO: serving a user syscall */
 #define SYSCALL_ERROR_BIT		0x40000000	/* set in errors returned to a syscall */

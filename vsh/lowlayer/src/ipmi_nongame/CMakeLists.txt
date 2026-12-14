@@ -15,6 +15,6 @@ psp2_module(vs0_sys_external_libipmi_nongame KIND user COMPILER snc SOURCES
 	${ipmi_source}/psp2/mutex.cpp
 	${ipmi_source}/psp2/semaphore.cpp
 	../shell_svc/allocator.cpp
-	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../toolchains/libsnc/unwind_pr1.c
 )

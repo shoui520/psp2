@@ -2,8 +2,8 @@
 #include "bt_internal.h"
 #include <string.h>
 #include "bt_transport.h"
-#include <bt/bt.h>
-#include <net_ps/netdrv.h>
+#include <driver/bt.h>
+#include <kernel/netdrv.h>
 
 BtBnepInterface gBtBnepInterface;
 

@@ -3,8 +3,8 @@
  * on a bignum library of 32-bit words.
  */
 
-#include <marlin_hci/rsa.h>
-#include <marlin_hci/rsa_arithmetic.h>
+#include <driver/rsa.h>
+#include <driver/rsa_arithmetic.h>
 #include "post_ss_mgr_internal.h"
 
 #define RSA2048_WORDS	0x40	/* names unknown */

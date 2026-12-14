@@ -22,7 +22,7 @@
 #include <graphics/surface/surface_pool.h>
 #include <inputdevice/inputdevice.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <plugin.h>
 #include <thread/thread.h>
 #include <timer/timer.h>

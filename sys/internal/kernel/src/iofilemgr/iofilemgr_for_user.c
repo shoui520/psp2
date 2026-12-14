@@ -8,7 +8,7 @@
  * never is), and a buffer is mapped into the kernel for the call.
  */
 
-#include <intrmgr/syscall.h>
+#include <kernel/syscall.h>
 #include "iofilemgr_internal.h"
 
 void *g_ioFiosPathEnabled __attribute__((section(".data"))) = SceFios2KernelForDriver_0F456345;

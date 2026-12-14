@@ -1,12 +1,12 @@
 /* Sony venezia/dsp0_rpc.c. */
-#include <sysmem/debug.h>
-#include <processmgr/processmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/processmgr_driver.h>
 #include "../venezia_internal.h"
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/sysclib.h>
-#include <lowio/pervasive.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/sysclib.h>
+#include <driver/pervasive.h>
+#include <kernel/threadmgr_driver.h>
 
 VeneziaRpcState g_veneziaRpcState;
 

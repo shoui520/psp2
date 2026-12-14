@@ -4,7 +4,7 @@
  */
 #include "topmenu_internal.h"
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include <inputdevice/inputdevice.h>
 
 namespace {

@@ -1,6 +1,6 @@
 #include <stdarg.h>
 #include <libkernel/libkernel.h>
-#include <sysmem/compiler.h>
+#include <kernel/sysmem/compiler.h>
 
 int sceClibSnprintfChk(char *destination, SceSize size, int flags,
 		SceSize destinationSize, const char *format, ...)

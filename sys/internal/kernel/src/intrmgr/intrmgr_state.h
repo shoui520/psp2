@@ -7,10 +7,10 @@
 #pragma once
 
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/sysmem/cpu.h>
 #include <kernel/error.h>
-#include <intrmgr/gic_regs.h>
+#include <kernel/gic_regs.h>
 
 #define INTR_COUNT 256
 

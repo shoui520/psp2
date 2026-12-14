@@ -20,7 +20,7 @@
 #include <np/np_common.h>
 #include <np/np_error.h>
 #include <np/np_commerce2.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 
 /* the libkernel mspace calls the tree has no header of yet */
 typedef void *SceClibMspace;

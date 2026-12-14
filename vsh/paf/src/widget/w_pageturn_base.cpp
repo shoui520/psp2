@@ -7,8 +7,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <inputdevice/inputlistener.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <widget/core/environment.h>
 #include <widget/core/event.h>
 #include <widget/core/handler.h>

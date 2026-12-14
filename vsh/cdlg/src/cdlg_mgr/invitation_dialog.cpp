@@ -11,7 +11,7 @@
 #include <common_dialog.h>
 #include <invitation_dialog.h>
 #include <np/np_npid.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include "common_dialog_mgr.h"
 #include "common_dialog_mgr_internal.h"
 

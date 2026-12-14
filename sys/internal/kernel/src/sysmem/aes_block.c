@@ -1,6 +1,6 @@
 /* SceKernelUtils Rijndael tables, read by the hand-written rounds in aes.S. */
-#include <sysmem/utils.h>
-#include <sysmem/aes.h>
+#include <kernel/sysmem/utils.h>
+#include <kernel/sysmem/aes.h>
 #include <stdint.h>
 
 /* Shift each byte row one column farther, wrapping at the block width. */

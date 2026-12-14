@@ -6,5 +6,5 @@ psp2_module(vs0_sys_external_np_tus KIND user COMPILER snc SOURCES
 	np_tus_memory.cpp
 	np_tus_list.cpp
 	np_tus_ipc_stub.cpp
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../../toolchains/libsnc/unwind_pr0.c
 )

@@ -1,12 +1,12 @@
 #include "ssmgr_internal.h"
 #include "dmac5mgr.h"
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
-#include <authmgr/sblauthmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <ss_mgr/ss_mgr.h>
-#include <intrmgr/syscall.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <sbl/sblauthmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/syscall.h>
 #include <sceerror.h>
 
 int __attribute__((noinline, noclone)) decKeyRingKeyUseCount(unsigned int keyRingIndex)

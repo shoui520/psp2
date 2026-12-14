@@ -9,8 +9,8 @@
 
 #include <stdint.h>
 #include <std/string>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <graphics/drawobj/text_obj.h>
 #include <widget/core/widget.h>
 

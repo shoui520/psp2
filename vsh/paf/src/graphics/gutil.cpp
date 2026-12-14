@@ -3,7 +3,7 @@
  * heap, window and GUI functions of a program that runs without it; and the default surface
  * pool and shader (the file's name ours, after the header).
  */
-#include <graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_defines.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/color.h>
 #include <stddef.h>
@@ -12,11 +12,11 @@
 #include <kernel/threadmgr.h>
 #include <common/common_internal.h>
 #include <common/shared_ptr.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/drawobj/draw_env.h>
-#include <graphics/effects/panel_renderer.h>
+#include <graphics/drawobj/panel_renderer.h>
 #ifdef PAF_BUILD_2014
-#include <graphics/effects/particles.h>
+#include <graphics/drawobj/particles.h>
 #endif
 #include <graphics/drawobj/plane_obj.h>
 #include <graphics/graphmem/graphmem.h>
@@ -24,9 +24,9 @@
 #include <graphics/surface/surface_display.h>
 #include <graphics/surface/surface_pool.h>
 #include <graphics/text/text_init.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/v4.h>
-#include <memory/heap_allocator.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/v4.h>
+#include <allocator/heap_allocator.h>
 #include <std/string.h>
 #include <std/vector>
 #include <src/common/frame_count.h>

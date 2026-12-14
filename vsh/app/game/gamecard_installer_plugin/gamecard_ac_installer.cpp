@@ -7,7 +7,7 @@
 #include <kernel/iofilemgr.h>
 #include <sceerror.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <std/new>
 #include <std/string>
 #include <thread/thread.h>
@@ -22,7 +22,7 @@
 #include <common/char_encoding.h>
 #include <timer/timer.h>
 #include <plugin.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../shell/plugins.h"
 #include "gamecard_installer_plugin.h"
 #include "../../shell/src/livespace_db/lsdb_keys.h"

@@ -6,7 +6,7 @@
 
 #include <kernel/threadmgr.h>
 #include <libnetctl.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/ctype.h>
 #include <std/stdio.h>
 #include <std/stdlib.h>

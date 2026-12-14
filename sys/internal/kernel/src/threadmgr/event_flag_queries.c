@@ -3,11 +3,11 @@
 #include <string.h>
 #include "scheduler.h"
 #include "timer.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "event_flag.h"
-#include <sysmem/uid_class.h>
+#include <kernel/sysmem/uid_class.h>
 
 int _sceKernelPollEventFlag(SceUID evfId, uint32_t pattern, uint32_t mode, uint32_t *outPattern)
 {

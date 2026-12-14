@@ -1,10 +1,10 @@
 /* Connection timers; original source filename unavailable. */
-#include <sysmem/procevent.h>
-#include <intrmgr/intrmgr.h>
-#include <intrmgr/syscall.h>
-#include <bt/bt_pairing.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/intrmgr.h>
+#include <kernel/syscall.h>
+#include <driver/bt_pairing.h>
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 #include "bt_transport.h"
 
 extern BtStack gBtStack;

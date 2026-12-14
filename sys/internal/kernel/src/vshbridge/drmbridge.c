@@ -6,7 +6,7 @@
  * drmbridge_user.c.
  */
 #include <scetypes.h>
-#include <intrmgr/syscall.h>
+#include <kernel/syscall.h>
 #include "vshbridge.h"
 
 int drmBridgeGetCurrentSecureTick(SceRtcTick *tick)

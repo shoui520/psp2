@@ -8,7 +8,7 @@
 #include <math/math.h>
 #include <timer/timer.h>
 #include <inputdevice/inputdevice.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include <widget/core/widget.h>
 #include "pocketstation_menu.h"
 #include "furl_page_stack.h"

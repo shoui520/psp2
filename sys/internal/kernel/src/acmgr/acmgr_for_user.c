@@ -2,7 +2,7 @@
  * User syscalls (library SceSblACMgr). No debug records; the file name follows
  * Sony's <module>_for_user.c (iofilemgr_for_user.c, threadmgr_for_user.c).
  */
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "acmgr_internal.h"
 
 static int isGameProgramForUser(SceUInt32 *result);

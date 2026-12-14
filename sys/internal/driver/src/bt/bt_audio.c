@@ -1,6 +1,6 @@
 /* Audio profiles and packet accounting; original source filename unavailable. */
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 int BtStartScoConnection(BtConnection *connection);
 int BtStopScoConnection(BtConnection *connection);

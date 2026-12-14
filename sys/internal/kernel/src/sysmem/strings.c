@@ -1,7 +1,7 @@
 /* Shared Sysclib strings preserve native address-boundary behavior. */
 #include <stddef.h>
 #include <stdint.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 /* Define SYSCLIB_SELECT_STRINGS and SYSCLIB_WANT_<NAME> for a shared subset. */
 typedef uint32_t StringWord __attribute__((aligned(1), may_alias));

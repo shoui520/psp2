@@ -1,22 +1,22 @@
 /* SceDeci4pDbgp debugger protocol. */
 
 #include <fw.h>
-#include <sysmem/debug.h>
-#include <deci4p_dfmgr/deci4p.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/dfmgr/deci4p.h>
 #include <kernel/error.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysevent.h>
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/uid_guid.h>
-#include <appmgr/appmgr.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/appmgr.h>
+#include <kernel/fast_mutex_object.h>
 #include "dbgp_internal.h"
-#include <authmgr/sblauthmgr.h>
+#include <sbl/sblauthmgr.h>
 
 DbgpCB g_dbgp;
 

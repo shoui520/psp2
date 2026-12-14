@@ -1,23 +1,23 @@
 /* Sony's common/memorymanager.c replaces IMG's generic device-memory paths. */
-#include <gpu/memory_sce.h>
+#include <graphics/gxm/memory_sce.h>
 #include "../sync_sce.h"
-#include <gpu/perproc_sce.h>
-#include <gpu/device_sce.h>
-#include <gpu/gpu-mmu.h>
+#include <graphics/gxm/perproc_sce.h>
+#include <graphics/gxm/device_sce.h>
+#include <graphics/gxm/gpu-mmu.h>
 #include "../gpu-blockheap.h"
 #include "../mapped_memory_sce.h"
 #include "../handle-types.h"
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
-#include <acmgr/acmgr.h>
-#include <gpu/osfunc_sce.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/acmgr.h>
+#include <graphics/gxm/osfunc_sce.h>
 #include "../system_sce.h"
 #include "../render_sce.h"
-#include <gpu/resman_sce.h>
-#include <gpu/sce_ddk_port.h>
+#include <graphics/gxm/resman_sce.h>
+#include <graphics/gxm/sce_ddk_port.h>
 
 int RemoveMemoryContextFromList(GpuMemoryContext *context, unsigned pid);
 int InsertMappedMemoryLegacy(GpuMappedMemoryList *list, IMG_VOID *address,

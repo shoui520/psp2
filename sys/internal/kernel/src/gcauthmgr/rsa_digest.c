@@ -1,5 +1,5 @@
 /* Descriptive source name: the original library has no debug records. */
-#include <gcauthmgr/rsa_signature.h>
+#include <sbl/rsa_signature.h>
 
 int GcAuthRsaEncodeDigest(unsigned char *output, int size,
 			const MarlinRsaData *digest, int algorithm)

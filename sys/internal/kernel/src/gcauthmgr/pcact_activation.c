@@ -1,12 +1,12 @@
 /* Descriptive source boundary preserves the original out-of-line helper calls. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "gcauth_errors.h"
-#include <ss_mgr/ss_mgr.h>
-#include <rtc/rtc.h>
-#include <marlin_hci/rsa.h>
+#include <sbl/ss_mgr.h>
+#include <driver/rtc.h>
+#include <driver/rsa.h>
 #include "pcact.h"
 #include "drm_crypto.h"
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 
 GcAuthPcactScratch *gcAuthPcactScratchAddress;
 SceConsoleId gcAuthPcactConsoleId;

@@ -5,9 +5,9 @@
 
 #include <scetypes.h>
 #include <kernel/error.h>
-#include <sysmem/cpu.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_debugger.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_debugger.h>
 #include "sdbgp_internal.h"
 
 typedef struct SdbgpThreadListReply {

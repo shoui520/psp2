@@ -4,13 +4,13 @@
  * older ones in the NVS.
  */
 
-#include <sysmem/sblaimgr.h>
-#include <kernel_boot_loader/kbl_param.h>
-#include <syscon/syscon.h>
-#include <sysmem/sysmem.h>
-#include <intrmgr/syscall.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/kbl_param.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/syscall.h>
 #include "post_ss_mgr_internal.h"
-#include <post_ss_mgr/sblpmmgr.h>
+#include <sbl/sblpmmgr.h>
 
 #define PM_SM_SD_PATH		"sd0:sm/pm_sm_sd.self"
 

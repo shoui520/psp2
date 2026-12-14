@@ -15,7 +15,7 @@
 +#include <kernel/threadmgr.h>
 +#include <kernel/error.h>
 +#include <libkernel/libkernel.h>
-+#include <processmgr/processmgr.h>
++#include <kernel/processmgr_driver.h>
 +#include "libc_internal.h"
 +#define LACKS_SYS_TYPES_H 1
 +#define LACKS_SYS_PARAM_H 1

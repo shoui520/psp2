@@ -4,7 +4,7 @@
  */
 
 #include "processmgr_internal.h"
-#include <processmgr/process_budget.h>
+#include <kernel/process_budget.h>
 
 /* a pure lookup: the compiler keeps a local it was given across the call */
 PhyMemPart *SceSysmemForKernel_0B1B4ACA(void) __attribute__((pure));

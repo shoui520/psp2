@@ -4,7 +4,7 @@
  */
 #include <std/string.h>
 #include <std/stdlib.h>
-#include <ini_file_processor/ini_file_processor.h>
+#include <vsh/app/common/include/ini_file_processor/ini_file_processor.h>
 #include "../../tel_bbmc_adapter.h"
 #include "../../../sms_pdu_transcoder/tel_sms_pdu_transcoder.h"
 

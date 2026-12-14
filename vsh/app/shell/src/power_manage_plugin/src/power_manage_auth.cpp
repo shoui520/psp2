@@ -15,13 +15,13 @@
 #include <inputdevice/inputdevice.h>
 #include <job/job.h>
 #include <plugin.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <rtc/rtc.h>
 #include <thread/thread.h>
 #include <timer/timer.h>
 #include <widget/w_text.h>
 #include <widget/w_text_box.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 #include "shell.h"
 #include "plugins.h"

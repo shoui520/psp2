@@ -1,10 +1,10 @@
 /* Sony venezia/venezia.c: process-local suspend state. */
-#include <processmgr/processmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
 #include "../venezia_internal.h"
-#include <lowio/pervasive.h>
-#include <power/power.h>
+#include <driver/pervasive.h>
+#include <driver/power.h>
 
 VeneziaState g_veneziaState = { .processStorageKey = -1 };
 

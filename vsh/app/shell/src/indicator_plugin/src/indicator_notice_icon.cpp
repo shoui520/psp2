@@ -11,14 +11,14 @@
 #include <std/string>
 #include <std/string.h>
 #include <std/memory>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <timer/timer.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
 #include <widget/core/handler.h>
 #include <cache/cache_image.h>
 #include <graphics/surface/surface.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "../../livespace_db/lsdb_keys.h"
 #include "indicator.h"
 

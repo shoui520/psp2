@@ -14,16 +14,16 @@ extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...
 #include <graphics/surface/surface_pool.h>
 #include <graphics/graphmem/graphmem.h>
 #include <widget/w_pageturn.h>
-#include <av_config/av_config.h>
-#include <display/display.h>
+#include <driver/av_config.h>
+#include <driver/display_driver.h>
 #include <gxm.h>
 #include <kernel/processmgr.h>
 #include <kernel/sysmem.h>
 #include <std/math.h>
-#include <graphics/effects/gate_blur.h>
-#include <graphics/effects/wave_switch_api.h>
+#include <graphics/drawobj/gate_blur.h>
+#include <graphics/drawobj/wave_switch_api.h>
 #include <inputdevice/inputdevice.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/touchscreen.h>
 #include "../../../shell_util_server.h"
 #include "../../../theme.h"
 

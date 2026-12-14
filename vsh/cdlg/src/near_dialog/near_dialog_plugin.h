@@ -12,7 +12,7 @@
 #define NEAR_DIALOG_NEAR_DIALOG_PLUGIN_H
 
 #include <scetypes.h>
-#include <near_dialog_util.h>
+#include <vsh/app/common/src/near_util/near_dialog_util.h>
 #include <plugin.h>
 #include <std/string>
 #include <std/map>
@@ -21,7 +21,7 @@
 #include <job/job.h>
 #include <common/shared_ptr.h>
 #include <widget/w_scene.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../cdlg_mgr/common_dialog_mgr.h"
 
 /* the plugin's page */

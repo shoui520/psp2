@@ -5,8 +5,8 @@
 #ifndef PAF_MATH_RECT_H
 #define PAF_MATH_RECT_H
 
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 
 namespace paf {
 namespace math {

@@ -6,11 +6,11 @@
 #define PAF_WIDGET_JS_DOCUMENT_H
 
 #include <stdint.h>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/v2.h>
 #include <widget/core/widget.h>
-#include <widget/map_bg_loader.h>
-#include <widget/web_core.h>
-#include <widget/web_rect.h>
+#include <mapcore/map_bg_loader.h>
+#include <webcore/web_core.h>
+#include <webcore/web_rect.h>
 #include <widget/w_mapview.h>
 
 namespace paf {

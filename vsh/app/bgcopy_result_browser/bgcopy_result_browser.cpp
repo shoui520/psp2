@@ -8,9 +8,9 @@
 #include <framework.h>
 #include <plugin.h>
 #include <common/main_thread_call_list.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/touchscreen.h>
 #include <widget/core/environment.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #define LSDB_KEYS_DIRECT
 #include "../shell/src/livespace_db/lsdb_keys.h"
 #include "bgcopy_result_browser.h"

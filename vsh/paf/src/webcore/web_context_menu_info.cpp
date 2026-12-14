@@ -1,7 +1,7 @@
 /*
  * paf::ui::ContextMenuInfo implementation for 2014 PAF WebViewBase.
  */
-#include <widget/web_context_menu_info.h>
+#include <webcore/web_context_menu_info.h>
 
 namespace paf {
 namespace ui {

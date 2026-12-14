@@ -1,6 +1,6 @@
 /* SceIofilemgr's queues of requests (Sony's sched_io_request_queue.c). */
 #include "iofilemgr_internal.h"
-#include <pfsmgr/pfsfacade.h>
+#include <kernel/pfsfacade.h>
 
 /*
  * Names unknown: each holds the address of the PFS import its calls make, tested against

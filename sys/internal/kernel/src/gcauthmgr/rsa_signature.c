@@ -1,5 +1,5 @@
 /* Descriptive source name: the original library has no debug records. */
-#include <gcauthmgr/rsa_signature.h>
+#include <sbl/rsa_signature.h>
 
 unsigned int GcAuthRsaSignBlock(MarlinRsaData *output, const MarlinRsaData *digest,
 		     const struct MarlinRsaPrivateKey *key, int count,

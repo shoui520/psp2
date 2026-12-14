@@ -7,7 +7,7 @@
 
 #include <scetypes.h>
 #include <std/string>
-#include <ini_file_processor/ini_file_processor.h>
+#include <vsh/app/common/include/ini_file_processor/ini_file_processor.h>
 
 struct EmailIdIniFile {
 	char path[256];

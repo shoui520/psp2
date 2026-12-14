@@ -8,13 +8,13 @@
  * which the lock helpers ignore.
  */
 
-#include <sysmem/sysclib.h>
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/uid_guid.h>
 #include "sysmem_internal.h"
 #include "memblock_obj_module.h"
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 #if SYSMEM_NSKBL
-#include <kernel_boot_loader/kernel_boot_param.h>
+#include <kernel/kernel_boot_param.h>
 #include "mmu.h"
 #endif
 

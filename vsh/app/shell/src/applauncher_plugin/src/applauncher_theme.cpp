@@ -11,8 +11,8 @@
 #include <std/stdio.h>
 #include <std/string>
 #include <std/memory>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <versatileparam/idparam.h>
 #include <common/shared_ptr.h>
 #include <common/transition.h>
@@ -29,7 +29,7 @@
 #include <dir/dir.h>
 #include <file/localfile.h>
 #include <rtc/rtc.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../livespace_db/lsdb_keys.h"
 #include "../../../shell.h"
 #include "../../../plugins.h"

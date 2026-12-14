@@ -3,11 +3,11 @@
  * shifted, as an exported syscall does.
  */
 
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <intrmgr/syscall.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/syscall.h>
 #include "fios2_internal.h"
 
 extern "C" int sceIoSyncByFd(SceUID fd, int flag);	/* name unknown */

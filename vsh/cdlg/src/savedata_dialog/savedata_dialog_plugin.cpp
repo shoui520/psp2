@@ -8,7 +8,7 @@
 #include <libkernel/libkernel.h>
 #include <common_dialog.h>
 #include <common_dialog/error.h>
-#include <apputil/apputil_internal.h>
+#include <vsh/app/common/include/apputil/apputil_internal.h>
 #include <std/string.h>
 #include <std/string>
 #include <plugin.h>

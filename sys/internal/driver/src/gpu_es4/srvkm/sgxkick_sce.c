@@ -3,7 +3,7 @@
  */
 #include "sgxkick_sce.h"
 #include <stddef.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/cpu.h>
 #include "system_sce.h"
 
 #define SGXMKIF_CMDTA_CTRLFLAGS_READY 1U

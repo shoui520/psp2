@@ -11,7 +11,7 @@
 #include <thread/thread.h>
 #include "mtp_internal.h"
 extern "C" {
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 }
 
 PAF_VECTOR_INLINE_DTOR(string)

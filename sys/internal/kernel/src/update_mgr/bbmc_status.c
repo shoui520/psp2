@@ -1,5 +1,5 @@
 #include "bbmc_update.h"
-#include <update_mgr/update_mgr.h>
+#include <kernel/update_mgr.h>
 #include "spkg_peripherals.h"
 
 int BbmcUtilGetStatus(uint32_t *status)

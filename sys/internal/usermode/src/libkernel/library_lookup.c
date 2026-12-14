@@ -1,4 +1,4 @@
-#include <modulemgr/module_library.h>
+#include <kernel/module_library.h>
 #include <kernel/error.h>
 #include <libkernel/libkernel.h>
 

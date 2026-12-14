@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <std/stdio.h>
 #include "mtp_internal.h"
 

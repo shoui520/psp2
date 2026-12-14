@@ -9,9 +9,9 @@
 #include <std/new>
 #include <std/stdlib.h>
 #include <std/string.h>
-#include <update_mgr/update_mgr.h>
+#include <kernel/update_mgr.h>
 #include <updater_core/updater_core.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include "cui/cui_view.h"
 #include "index_dat.h"
 #include "psp2swu_app.h"

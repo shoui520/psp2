@@ -6,13 +6,13 @@
 
 #include <string.h>
 #include <scetypes.h>
-#include <sysmem/cp15.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <pamgr/coresight_regs.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_debugger.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/coresight_regs.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_debugger.h>
 #include "sdbgp_internal.h"
 
 /* the context break point of a thread or process */

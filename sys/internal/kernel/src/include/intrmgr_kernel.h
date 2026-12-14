@@ -3,4 +3,4 @@
  */
 #pragma once
 
-#include <intrmgr/intrmgr.h>
+#include <kernel/intrmgr.h>

@@ -11,6 +11,6 @@ psp2_module(vs0_sys_external_libnetctl KIND user COMPILER snc SOURCES
 	upnp_desc.c
 	upnp_http.c
 	upnp_xml.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
 )

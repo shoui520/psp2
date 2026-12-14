@@ -1,5 +1,5 @@
 /* Headset profile response formatting; original source filename unavailable. */
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include <stdarg.h>
 #include "bt_internal.h"
 

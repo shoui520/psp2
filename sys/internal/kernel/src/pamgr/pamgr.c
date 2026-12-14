@@ -1,21 +1,21 @@
 #include "pamgr_internal.h"
 #include <string.h>
 #include "qaf_cache.h"
-#include <sysmem/cpu.h>
-#include <excpmgr/excpmgr_cpu.h>
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/sysroot_pamgr.h>
-#include <syslibtrace/syslibtrace.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/excpmgr_cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot_pamgr.h>
+#include <kernel/syslibtrace.h>
 #include <kernel/error.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysmem.h>
-#include <processmgr/processmgr.h>
-#include <acmgr/acmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <pamgr/pamgr.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/acmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/pamgr.h>
 
 int checkDebugPermission(void);
 int configurePrimaryTrace(const volatile struct PamgrPrimaryTraceConfig *config);

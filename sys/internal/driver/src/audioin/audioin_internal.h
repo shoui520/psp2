@@ -1,11 +1,11 @@
 #pragma once
 
 #include <stdint.h>
-#include <threadmgr/fast_mutex.h>
-#include <processmgr/processmgr.h>
-#include <codec/codec.h>
-#include <vnz_wrapper/vnz_wrapper.h>
-#include <audio/audio.h>
+#include <kernel/fast_mutex.h>
+#include <kernel/processmgr_driver.h>
+#include <driver/codec.h>
+#include <driver/vnz_wrapper.h>
+#include <driver/audio.h>
 
 /* Complete module-owned port record. Unidentified members remain explicit. */
 typedef struct AudioInPort {

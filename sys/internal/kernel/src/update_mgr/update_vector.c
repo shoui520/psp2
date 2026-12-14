@@ -1,5 +1,5 @@
 #include "update_internal.h"
-#include <ss_mgr/ss_mgr.h>
+#include <sbl/ss_mgr.h>
 
 int UpdateUtilFreePARangeVector(SceUID heapId, SceKernelPAVector *vector)
 {

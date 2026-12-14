@@ -1,10 +1,10 @@
 /* PocketStation title syscall; source filename inferred. */
 
 #include <scetypes.h>
-#include <acmgr/acmgr.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/sysmem.h>
-#include <compat/compat.h>
+#include <kernel/acmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/compat.h>
 #include "compat_internal.h"
 #include <sceerror.h>
 

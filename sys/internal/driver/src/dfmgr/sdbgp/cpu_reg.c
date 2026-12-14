@@ -6,8 +6,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr_debugger.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_debugger.h>
 #include "sdbgp_internal.h"
 
 #define SDBGP_MRC(cp, op1, crn, crm, op2) ({				\

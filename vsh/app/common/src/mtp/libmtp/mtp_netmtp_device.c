@@ -15,7 +15,7 @@
 #include <net/errno.h>
 #include <std/stdio.h>
 #include <std/string.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include "mtp_internal.h"
 
 #define MTP_TAG_NETMTP_DEVICE	"NETMTP DEVICE:"

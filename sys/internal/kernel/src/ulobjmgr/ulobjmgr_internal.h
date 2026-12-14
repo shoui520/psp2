@@ -10,12 +10,12 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <ulobjmgr/ulobjmgr.h>
-#include <sysmem/sysroot.h>
+#include <kernel/ulobjmgr.h>
+#include <kernel/sysmem/sysroot.h>
 
 /* newest libult SDK the kernel accepts */
 #define ULOBJMGR_SDK_VERSION_MAX	(FW_SDK_VERSION & 0xffff0000)

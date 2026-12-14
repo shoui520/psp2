@@ -9,10 +9,10 @@
 #include <stdint.h>
 #include <vectormath.h>
 #include <common/shared_ptr.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/quaternion.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/quaternion.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <src/std/stdc/math.h>
 
 namespace paf {

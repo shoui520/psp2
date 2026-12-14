@@ -8,10 +8,10 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <vectormath.h>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/v2.h>
 #include <std/vector>
 #include <std/string.h>
-#include <graphics/effects/fft.h>
+#include <graphics/drawobj/fft.h>
 
 namespace paf {
 namespace graph {

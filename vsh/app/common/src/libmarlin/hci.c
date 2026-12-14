@@ -3,7 +3,7 @@
  * the HCI's handle; what an operation makes (a signature, a decrypted text, an exported key)
  * the HCI keeps under a new handle, which is read out into a buffer of the handle's size.
  */
-#include <marlin_hci/hci.h>
+#include <driver/hci.h>
 #include "mln_internal.h"
 
 #define MLN_HCI_ERROR_MEMORY	2

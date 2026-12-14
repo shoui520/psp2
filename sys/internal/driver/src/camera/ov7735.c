@@ -1,9 +1,9 @@
 /* OV7735 sensor register access and control. */
 
 #include "camera_config.h"
-#include <threadmgr/threadmgr.h>
-#include <lowio/i2c.h>
-#include <lowio/gpio.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/i2c.h>
+#include <driver/gpio.h>
 #include <string.h>
 
 typedef struct CameraSensorInfo {

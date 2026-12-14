@@ -4,22 +4,22 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
+#include <kernel/sysmem/spinlock.h>
 #include <kernel/error.h>
-#include <threadmgr/threadcb.h>
-#include <threadmgr/threadmgr_debugger.h>
-#include <threadmgr/threadmgr_private.h>
-#include <threadmgr/threadmgr_vfp.h>
-#include <threadmgr/threadmgr_callback.h>
-#include <processmgr/process.h>
+#include <kernel/threadcb.h>
+#include <kernel/threadmgr_debugger.h>
+#include <threadmgr_kernel.h>
+#include <kernel/threadmgr_vfp.h>
+#include <kernel/threadmgr_callback.h>
+#include <kernel/process.h>
 #include <dtrace/sce/dtrace_thread.h>
-#include <sysmem/sysmem.h>
-#include <systimer/timer_regs.h>
-#include <excpmgr/excpmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/timer_regs.h>
+#include <kernel/excpmgr.h>
 
 #include "private_errors.h"
-#include <sysmem/sysroot.h>
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/uid_guid.h>
 
 /* a PUID attribute: the PUID came from an open, not a create */
 #define PUID_ATTR_OPENED		0x00080000

@@ -5,14 +5,14 @@
  */
 #include <stdint.h>
 #include <graphics/drawobj/effect_path.h>
-#include <graphics/arl/gxm/gxm_framebuffer_copy.h>
+#include <../src/graphics/arl/gxm/gxm_framebuffer_copy.h>
 #include <graphics/drawobj/bubble_obj.h>
 #include <graphics/drawobj/draw_env.h>
-#include <graphics/effects/panel_renderer.h>
-#include <graphics/arl/arl_defines.h>
-#include <math/ngp/matrix.h>
+#include <graphics/drawobj/panel_renderer.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <math/using_vectormath/matrix.h>
 #include <graphics/surface/surface.h>
-#include <math/ngp/quaternion.h>
+#include <math/using_vectormath/quaternion.h>
 #include "../../std/stdc/math.h"
 
 namespace paf {

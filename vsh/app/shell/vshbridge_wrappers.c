@@ -5,8 +5,8 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <display/display.h>
-#include <intrmgr/syscall_copy.h>
+#include <driver/display_driver.h>
+#include <kernel/syscall_copy.h>
 
 typedef struct VshEbootSigGenArgs {
 	int swVersion;

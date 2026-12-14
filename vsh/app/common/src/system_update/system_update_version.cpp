@@ -16,10 +16,10 @@
 #include <libkernel/libkernel.h>
 #include <kernel/iofilemgr.h>
 #include <kernel/iofilemgr_stat.h>
-#include <ss_mgr/ss_mgr.h>
-#include <update_mgr/update_mgr.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/update_mgr.h>
 #include <updater_core/updater_core.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 
 #include "system_update_registry.h"
 #include "system_update_version.h"

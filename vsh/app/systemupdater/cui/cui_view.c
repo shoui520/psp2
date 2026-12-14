@@ -8,7 +8,7 @@
 #include <kernel/processmgr.h>
 #include <libkernel/libkernel.h>
 #include <std/string.h>
-#include <update_mgr/update_mgr.h>
+#include <kernel/update_mgr.h>
 #include "cui_view.h"
 
 #define CUI_VIEW_NAME_SIZE	64

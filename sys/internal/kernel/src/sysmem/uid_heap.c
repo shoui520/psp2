@@ -5,8 +5,8 @@
  * before uid_class.c's.
  */
 
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sysmem_internal.h"
 
 /* SceUIDHeapClass */

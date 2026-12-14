@@ -4,7 +4,7 @@
  */
 #include "safemode_app.h"
 #include <libkernel/libkernel.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include <format_partition.h>
 #include <std/stdio.h>
 #include <std/string.h>

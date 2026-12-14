@@ -4,27 +4,27 @@
  * Packet transport, notifications, startup and the command wrappers.
  */
 
-#include <sysmem/sysmem.h>
-#include <sysmem/uid_guid.h>
-#include <excpmgr/moncall.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <lowio/gpio.h>
-#include <lowio/pervasive.h>
-#include <sysmem/barrier.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/moncall.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <driver/gpio.h>
+#include <driver/pervasive.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysevent.h>
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
 
 #include "syscon_private.h"
 
 /* Sony's debug build is fortified; the others expand fixed-size copies inline */
 #if FW_DEBUG
-#include <sysmem/fortify.h>
+#include <kernel/sysmem/fortify.h>
 #else
 #define memcpy(dst, src, n)	__builtin_memcpy(dst, src, n)
 #endif

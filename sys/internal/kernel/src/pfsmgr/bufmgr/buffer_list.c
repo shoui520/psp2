@@ -2,8 +2,8 @@
  * Fixed-size buffers carved out of one memory block, kept on a free list.
  */
 
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 #include "pfsmgr_internal.h"
 
 #define PFS_BUFFER_MEMBLOCK_TYPE	0x1020d006	/* name unknown */

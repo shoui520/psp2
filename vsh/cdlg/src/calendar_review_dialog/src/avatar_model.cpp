@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <string.h>
 #include <scetypes.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <np/np_common.h>
 #include <np/np_lookup.h>
 #include <np/np_manager.h>

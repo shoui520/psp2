@@ -13,8 +13,8 @@
 #include <std/string.h>
 #include <std/string>
 #include <rtc.h>
-#include <vshbridge/vshbridge.h>
-#include <regmgr/regmgr.h>
+#include <vshbridge.h>
+#include <kernel/regmgr.h>
 #include <libhttp.h>
 #include <libhttp/https.h>
 #include <libhttp/libhttp_url.h>

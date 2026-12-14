@@ -1,9 +1,9 @@
 /* Common heap used by the FAT and exFAT implementations. */
 #include <scetypes.h>
 #include <sceerror.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
 
 struct SceExfatfsDrive;
 

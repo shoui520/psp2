@@ -60,14 +60,14 @@ psp2_module(vs0_sys_external_libcdlg_npprofile2 KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/cdlg/src/friend_select/friend_lib_core.cpp
 	${PSP2_SRC}/vsh/cdlg/src/friend_select/friend_lib_update_button.cpp
 	${PSP2_SRC}/vsh/cdlg/src/friend_select/friend_lib_http.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
 	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 )
 
 target_include_directories(vs0_sys_external_libcdlg_npprofile2 BEFORE PRIVATE
@@ -86,7 +86,7 @@ target_include_directories(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 	"${PSP2_SRC}/vsh/app/shell/src/livespace_db"
 	"${PSP2_SRC}/sys/internal/include"
 	"${PSP2_SRC}/sys/internal/usermode/src"
-	"${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub"
+	"${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub"
 	"${PSP2_SRC}/vsh/lowlayer/src"
 )
 
@@ -147,7 +147,7 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS "PAF_WIDGET_NOINLINE_HIDE_FLOAT;FILELIST_CDLG_NPPROFILE2"
 )
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector"
 )
@@ -167,7 +167,7 @@ set_source_files_properties(
 	COMPILE_OPTIONS "-fno-stack-protector"
 )
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 )

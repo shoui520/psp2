@@ -67,19 +67,19 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_io_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_format_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_sbl_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_io_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_format_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
 	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.S
-	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
-	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
 )
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format.c
@@ -93,37 +93,37 @@ set_source_files_properties(
 	COMPILE_OPTIONS "-UFW_DEBUG;-DFW_DEBUG=1;-DFAT_FORMAT_USER_KEEP_INLINE;-include;${dbr_auth_reset}/auth_reset_fat_compat.h;-Xautoinlinesize=0;-Xrelaxalias=0")
 # the SDK's stub and AES libraries (built with GCC 4.8 and GNU AS, linked whole)
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_io_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_format_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_sbl_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_io_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_format_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 # this plugin's devkit build has no debug network tick wrapper
 set_property(SOURCE
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_format_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_format_stub.c
 	APPEND PROPERTY COMPILE_DEFINITIONS VSHBRIDGE_STUB_NO_DEBUG_TICK)
 # the VSH's update manager library: packed chunks, and the checked copy
 set_property(SOURCE
-	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
 	APPEND PROPERTY COMPILE_DEFINITIONS "UPDATE_MGR_STUB_VSH;sceClibMemcpy=sceClibMemcpy_safe")
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 # libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
-set_property(SOURCE ${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+set_property(SOURCE ${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.S
-	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 # this libsnc's 64-bit helpers carry stack guards
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	PROPERTIES COMPILE_OPTIONS -Xssp=all)
 # updater_core sources, as in the shell
 set_source_files_properties(

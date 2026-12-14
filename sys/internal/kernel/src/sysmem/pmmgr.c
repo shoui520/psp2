@@ -3,9 +3,9 @@
  */
 
 #include <stddef.h>
-#include <kernel_boot_loader/kbl_param.h>
-#include <sysmem/pmmgr.h>
-#include <sysmem/sysroot.h>
+#include <kernel/kbl_param.h>
+#include <kernel/sysmem/pmmgr.h>
+#include <kernel/sysmem/sysroot.h>
 
 /* name unknown */
 #define PMMGR_ERROR_INVALID_ARGUMENT	0x800f0a16

@@ -10,11 +10,11 @@
 #include <vectormath.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/color.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/effects/background.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <graphics/drawobj/background.h>
 #include <graphics/gutil.h>
 #include <math/math.h>
-#include <math/ngp/quaternion.h>
+#include <math/using_vectormath/quaternion.h>
 #include "../../std/stdc/math.h"
 
 using sce::Vectormath::Simd::floatInVec;

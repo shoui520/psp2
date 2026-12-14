@@ -16,7 +16,7 @@
 #include <thread/thread.h>
 #include <job/job.h>
 #include <plugin.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <graphics/surface/surface_pool.h>
 #include <ipmi/server.h>
 #include <ipmi/session.h>

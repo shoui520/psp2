@@ -10,7 +10,7 @@
 #include <graphics/surface/surface.h>
 #include <std/string>
 #include <common/string_util.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 
 namespace paf {
 

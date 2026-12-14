@@ -663,17 +663,17 @@ psp2_module(vs0_sys_external_libc KIND user COMPILER snc SOURCES
 	xthrow.cpp
 	unwinder_asm.S
 	xonce.c
-	../../../../sdk/target/src/libsnc/pure_virt.c
-	../../../../sdk/target/src/libsnc/rtti.c
-	../../../../sdk/target/src/libsnc/vec_newdel.c
-	../../../../sdk/target/src/libsnc/i64ops.c
-	../../../../sdk/target/src/libsnc/i64shr.c
-	../../../../sdk/target/src/libsnc/i32ops.c
-	../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c
-	../../../../sdk/target/src/libsnc/unwind_pr2.c
-	../../../../sdk/target/src/libsnc/error.c
-	../../../../sdk/target/src/libsnc/memzero.c
+	../../../../../toolchains/libsnc/pure_virt.c
+	../../../../../toolchains/libsnc/rtti.c
+	../../../../../toolchains/libsnc/vec_newdel.c
+	../../../../../toolchains/libsnc/i64ops.c
+	../../../../../toolchains/libsnc/i64shr.c
+	../../../../../toolchains/libsnc/i32ops.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr2.c
+	../../../../../toolchains/libsnc/error.c
+	../../../../../toolchains/libsnc/memzero.c
 	xfdunscal.c
 )
 if(TARGET vs0_sys_external_libc)
@@ -703,11 +703,11 @@ set_source_files_properties(snc_personality.c PROPERTIES COMPILE_OPTIONS -Xblxca
 set_source_files_properties(unwinder.c PROPERTIES COMPILE_OPTIONS -Xblxcall=1)
 set_source_files_properties(rtglobals.cpp PROPERTIES COMPILE_OPTIONS -Xblxcall=1)
 # SNC's runtime (libsnc) as libc links it: its personality routines call through ip
-set_source_files_properties(../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c
-	../../../../sdk/target/src/libsnc/unwind_pr2.c PROPERTIES COMPILE_OPTIONS -Xblxcall=1)
+set_source_files_properties(../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr2.c PROPERTIES COMPILE_OPTIONS -Xblxcall=1)
 # SNC's runtime (libsnc): EDG wrote these .c files in C++ (-Tp: SNC goes by the extension)
-set_source_files_properties(../../../../sdk/target/src/libsnc/rtti.c
-	../../../../sdk/target/src/libsnc/vec_newdel.c
-	../../../../sdk/target/src/libsnc/error.c PROPERTIES
+set_source_files_properties(../../../../../toolchains/libsnc/rtti.c
+	../../../../../toolchains/libsnc/vec_newdel.c
+	../../../../../toolchains/libsnc/error.c PROPERTIES
 	LANGUAGE CXX COMPILE_OPTIONS "-Tp;-Xblxcall=1")

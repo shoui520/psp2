@@ -1,16 +1,16 @@
 /* Signal counters, lockup notifications and salvage registration. */
 #include <stdint.h>
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysmem.h>
 #include "../../gpu_es4/srvkm/gpu-dump.h"
 #include "../../gpu_es4/srvkm/lockup-history.h"
-#include <sysmem/debug.h>
-#include <sysmem/sblaimgr.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/sysclib.h>
-#include <gpu/lockup.h>
-#include <gpu/sce_ddk_port.h>
+#include <kernel/sysmem/debug.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <graphics/gxm/lockup.h>
+#include <graphics/gxm/sce_ddk_port.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/lockup/signal-lockup.c"

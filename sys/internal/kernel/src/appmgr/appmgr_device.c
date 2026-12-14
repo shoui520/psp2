@@ -1,24 +1,24 @@
 /* Audio and device arbitration. */
 
-#include <sysmem/debug.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
-#include <touch/touch.h>
-#include <appmgr/appmgr_debugger.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/touch.h>
+#include <kernel/appmgr_debugger.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/sysclib.h>
 #include "app_state_internal.h"
 #include "appmgr_device.h"
 #include "appmgr_shell_event.h"
-#include <display/display.h>
-#include <audio/audio.h>
-#include <audioin/audioin.h>
-#include <av_config/av_config.h>
-#include <camera/camera.h>
-#include <ctrl/ctrl.h>
-#include <hid/hid.h>
-#include <motion/motion_dev.h>
-#include <appmgr/appmgr.h>
+#include <driver/display_driver.h>
+#include <driver/audio.h>
+#include <driver/audioin.h>
+#include <driver/av_config.h>
+#include <driver/camera.h>
+#include <driver/ctrl.h>
+#include <driver/hid.h>
+#include <driver/motion_dev.h>
+#include <kernel/appmgr.h>
 #include <appmgr.h>
 
 extern SceUID g_appmgrMainMutex;

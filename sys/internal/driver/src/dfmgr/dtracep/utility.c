@@ -4,10 +4,10 @@
  * thread manager's own record of what runs here.
  */
 #include <dtrace/utility.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadcb.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadcb.h>
+#include <kernel/threadmgr_driver.h>
 
 kthread_t *dtrace_get_current_thread(void)
 {

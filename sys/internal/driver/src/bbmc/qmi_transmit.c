@@ -2,7 +2,7 @@
 #include "qmi_backend.h"
 #include "bbmc_control.h"
 #include "qmi_fifo.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 typedef struct QmiRequestTimeout {
 	unsigned int service;

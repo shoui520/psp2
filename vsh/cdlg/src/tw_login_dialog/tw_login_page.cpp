@@ -7,7 +7,7 @@
 #include <common_dialog.h>
 #include <std/string.h>
 #include <std/string>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <common/string_util.h>
 #include <graphics/surface/surface.h>
 #include <graphics/text/text_style.h>

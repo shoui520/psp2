@@ -5,8 +5,8 @@
  */
 
 #include <string.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 #include "dfmgr_internal.h"
 #include <kernel/error.h>
 

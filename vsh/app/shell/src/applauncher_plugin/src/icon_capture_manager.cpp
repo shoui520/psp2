@@ -20,7 +20,7 @@
 #include <graphics/drawobj/draw_obj.h>
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_screen.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <vsh/paf/src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <image/image.h>
 
 #include "applauncher.h"

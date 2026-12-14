@@ -5,16 +5,16 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <sysmem/procevent.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/threadmgr_driver.h>
 #include <net/header/ip.h>
 #include "udp.h"
 #include "tcp.h"
-#include <bt/bt_event.h>
-#include <bt/bt_hid.h>
-#include <bt/bt_registered.h>
-#include <net_ps/netdrv.h>
-#include <net_ps/ethernet.h>
+#include <driver/bt_event.h>
+#include <driver/bt_hid.h>
+#include <driver/bt_registered.h>
+#include <kernel/netdrv.h>
+#include <kernel/ethernet.h>
 #include "bt_sbc_codec.h"
 
 typedef struct BtStack BtStack;

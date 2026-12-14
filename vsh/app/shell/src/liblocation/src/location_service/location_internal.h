@@ -12,9 +12,9 @@
 #include <rtc.h>
 #include <motion.h>
 #include <kernel/threadmgr.h>
-#include <gps/gps.h>
+#include <driver/gps.h>
 #include <std/vector>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <timer/timer.h>
 #include <timer/timerlistener.h>
 #include "location_service.h"

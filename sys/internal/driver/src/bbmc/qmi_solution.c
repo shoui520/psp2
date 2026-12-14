@@ -1,7 +1,7 @@
 /* QMI command request completion callbacks. */
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <gps/gps.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/gps.h>
 #include "bbcmd.h"
 #include "qmi_backend.h"
 #include "qmi_gps_report.h"
@@ -5200,7 +5200,7 @@ completed:
 }
 
 #include "qmi_solution/cmd_sequencer/tracking_start.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 /* name unknown: stop the WDS packet-data handle and complete under the mutex. */
 #define PDS_LE16(value) ((unsigned int)(value)[0] | ((unsigned int)(value)[1] << 8))

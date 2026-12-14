@@ -12,8 +12,8 @@ extern "C" {
 #include <kernel/openpsid.h>
 }
 #include <ces/libces_ucs.h>
-#include <modulemgr/module_info.h>
-#include <regmgr/regmgr.h>
+#include <kernel/module_info.h>
+#include <kernel/regmgr.h>
 #include <system/system.h>
 #include <std/stdlib.h>
 #include <std/string.h>

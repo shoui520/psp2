@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <usbmtp/usbmtp.h>		/* SceMtpIf's errors, MtpIfTransfer */
+#include <driver/usbmtp.h>		/* SceMtpIf's errors, MtpIfTransfer */
 #include <rtc.h>
 #include <fsutil/fs_util.h>		/* sceFsUtilGetDevInfo */
 #include <console_info/console_info.h>
@@ -1372,7 +1372,7 @@ int mtpContextNpDrmGetLicense(MtpContext *context, const void *rtc, const void *
 	SceSize size);
 
 /* SceSblGcAuthMgr's user library */
-#include <libSceSblGcAuthMgr_stub/gc_auth_mgr_stub.h>
+#include <sys/sdk/target/lib/libSceSblGcAuthMgr_stub/gc_auth_mgr_stub.h>
 
 /* Marlin (MRLN) */
 int mtpMarlinGetInfo(int type, SceSize size, SceUInt32 offset, void *data, SceSize *outSize);
@@ -1803,7 +1803,7 @@ void mtpCmdMarlinFreeBuffers(void);
 }
 
 #include <common/shared_ptr.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 /* the utilities' heap, which the task queue allocates its events from */
 extern "C" paf::memory::HeapAllocator *g_mtpUtilHeap;

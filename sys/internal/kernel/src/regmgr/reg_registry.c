@@ -5,11 +5,11 @@
  * All names unknown unless noted.
  */
 
-#include <iofilemgr/iofilemgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/utils.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/utils.h>
 #include "reg_internal.h"
-#include <sysmem/suspend.h>
+#include <kernel/sysmem/suspend.h>
 
 #define REG_COPY_SIZE	0x2800	/* the buffer a registry file is copied through */
 #define REG_ZERO_SIZE	0x4000	/* the zeroes new registry files are written with */

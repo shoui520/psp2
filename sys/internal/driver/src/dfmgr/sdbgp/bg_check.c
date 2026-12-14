@@ -4,10 +4,10 @@
 
 #include <string.h>
 #include <scetypes.h>
-#include <sysmem/debug.h>
-#include <sysmem/heap_info.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/heap_info.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 #include "sdbgp_internal.h"
 
 #if FW_DEBUG

@@ -5,7 +5,7 @@
  * physical pages (with guard pages around it for some types).
  */
 
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sysmem_internal.h"
 #define MEMBLOCK_OBJ_MODULE_CALL
 #include "memblock_obj_module.h"

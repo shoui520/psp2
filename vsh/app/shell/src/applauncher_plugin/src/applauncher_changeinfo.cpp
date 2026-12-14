@@ -14,7 +14,7 @@
 #include <versatileparam/idparam.h>
 #include <file/localfile.h>
 #include <job/job.h>
-#include <memory/pool_allocator.h>
+#include <allocator/pool_allocator.h>
 #include <common/shared_ptr.h>
 #include <common/char_encoding.h>
 #include "../../../../game/game_plugin/game_plugin.h"

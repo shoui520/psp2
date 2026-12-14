@@ -11,8 +11,8 @@
 #endif
 
 #include <scetypes.h>
-#include "../../sys/sdk/target/src/libsnc/i32ops.h"
-#include "../../sys/sdk/target/src/libsnc/i64ops.h"
+#include "../../toolchains/libsnc/i32ops.h"
+#include "../../toolchains/libsnc/i64ops.h"
 
 /* the runtime objects refer to each other through absolute (interworking) calls, as
  * SNC writes a call whose target lives in another of its runtime objects */

@@ -3,12 +3,12 @@
  * read into a memory block and checked by SceSblAuthMgr.
  */
 
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/sysmem.h>
+#include <kernel/iofilemgr_driver.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/sysmem.h>
 #include "post_ss_mgr_internal.h"
-#include <sysmem/qafmgr.h>
-#include <authmgr/sblauthmgr.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <sbl/sblauthmgr.h>
 
 #define SPFSO_SIZE_MAX		0x8000	/* names unknown */
 #define SPFSO_MEMBLOCK_TYPE	0x1020d006

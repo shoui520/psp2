@@ -1,9 +1,9 @@
 /* SCE SDK-backed cipher adapters; original source filename is unavailable. */
 
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 #include <string.h>
 #if FW_IS_400
-#include <sysmem/fortify.h>
+#include <kernel/sysmem/fortify.h>
 #endif
 
 extern void *(*gNetPsCryptoAllocate)(SceSize size);

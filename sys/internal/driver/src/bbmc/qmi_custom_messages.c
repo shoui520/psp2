@@ -1,7 +1,7 @@
 /* Register SIM refresh files with the configured service and UIM. */
 #include <string.h>
 #include "qmi_custom_messages.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 extern const QmiUimFileSelection g_qmiUimFileSelections[21];
 

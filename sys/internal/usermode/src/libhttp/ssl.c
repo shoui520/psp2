@@ -7,8 +7,8 @@
 #include <fw.h>
 #include <sceerror.h>
 #include <libssl.h>
-#include <libssl/sslinternal.h>
-#include <libssl/object.h>
+#include <ssl/mes3.2.1/include/sslinternal.h>
+#include <ssl/mes3.2.1/include/object.h>
 #include <kernel/modulemgr.h>
 
 #include "http_internal.h"

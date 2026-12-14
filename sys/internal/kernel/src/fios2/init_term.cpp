@@ -4,11 +4,11 @@
  * overlays and directory handles when it ends.
  */
 
-#include <modulemgr/modulemgr.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/procevent.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/procevent.h>
 extern "C" {
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 }
 #include "fios2_internal.h"
 

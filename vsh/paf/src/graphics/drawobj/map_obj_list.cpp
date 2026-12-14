@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <graphics/drawobj/draw_env.h>
 #include <graphics/drawobj/draw_env_flush.h>
-#include <graphics/effects/earth_renderer.h>
+#include <graphics/drawobj/earth_renderer.h>
 
 namespace paf {
 namespace graph {

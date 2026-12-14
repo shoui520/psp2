@@ -12,14 +12,14 @@
 #include <fw.h>
 #include <string.h>
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <deci4p_dfmgr/deci4p.h>
-#include <threadmgr/threadmgr.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/sysroot.h>
-#include <dbgusb/dbgusb.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/dfmgr/deci4p.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
+#include <driver/dfmgr/dbgusb.h>
 
 /*
  * Sony built dfmgr with the compiler builtins enabled: constant clears and

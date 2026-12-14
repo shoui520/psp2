@@ -3,7 +3,7 @@
 #include "../../wlanbt/wlan_util.h"
 #include <net/ether.h>
 #include <string.h>
-#include <net_ps/netdrv.h>
+#include <kernel/netdrv.h>
 
 typedef struct SceWlanBtRobinWlanMulticastRequest {
 	uint8_t action[2];

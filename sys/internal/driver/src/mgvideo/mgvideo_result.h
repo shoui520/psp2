@@ -1,8 +1,8 @@
 /* Common error codes and translation inlined into the original MagicGate video routines. */
 #pragma once
 
-#include <magicgate/magicgate.h>
-#include <mgvideo/mgvideo.h>
+#include <sbl/magicgate.h>
+#include <driver/mgvideo.h>
 
 #define TRANSLATE_MAGICGATE_RESULT(result) do { \
 	if ((result) == SCE_MAGICGATE_ERROR_NO_MEDIA) { \

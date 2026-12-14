@@ -14,7 +14,7 @@
 #include <common/job_slots.h>
 #include <common/string_util.h>
 #include <job/job.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <timer/timer.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
@@ -25,7 +25,7 @@
 #include <widget/w_appicon_simple.h>
 #include <graphics/drawobj/text_obj.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../../plugins.h"
 #include "../../../popup_list.h"
 #include "../../../bgdl_api.h"

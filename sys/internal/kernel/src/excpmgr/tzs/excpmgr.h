@@ -14,7 +14,7 @@
 #define sceKernelL1DcacheCleanRange		SceCpuForKernel_70350360
 #define sceKernelL1IcacheInvalidateRange	SceCpuForKernel_2E637B1D
 #else
-#include <sysmem/debug_tzs.h>
+#include <kernel/sysmem/debug_tzs.h>
 #endif
 
 /* the TZS parts of the shared excpmgr declarations */
@@ -22,12 +22,12 @@
 
 #include <scetypes.h>
 #include <fw.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <excpmgr/excpmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/excpmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
 
 #define EXCP_STACK_SIZE		0x1000
 

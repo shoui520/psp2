@@ -1,12 +1,12 @@
 /* GPU heap objects, their spans and ordered allocation ranges. */
 #include <stdint.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 
-#include <gpu/gpu-heap.h>
+#include <graphics/gxm/gpu-heap.h>
 #include "../../gpu_es4/srvkm/gpu-blockheap.h"
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
-#include <gpu/sce_ddk_port.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <graphics/gxm/sce_ddk_port.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/memory/heap.c"

@@ -18,10 +18,10 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${WEBVIEW}/cg/programs.S
 	${WEBVIEW}/tilebackend_pool.cpp
 	${WEBVIEW}/geolocation_monitor.cpp
-	../../../sys/sdk/target/src/libsnc/i64ops.c
-	../../../sys/sdk/target/src/libsnc/i32ops.c
-	../../../sys/sdk/target/src/libsnc/weak_calls.c
-	../../../sys/sdk/target/src/libsnc/aeabi_div0.c
+	../../../toolchains/libsnc/i64ops.c
+	../../../toolchains/libsnc/i32ops.c
+	../../../toolchains/libsnc/weak_calls.c
+	../../../toolchains/libsnc/aeabi_div0.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf")
@@ -32,7 +32,7 @@ target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
 # the tile backend's GPU programs, from their Cg sources
 include("${PSP2_SRC}/vsh/paf/cg/cg.cmake")
 psp2_paf_cg(${PSP2_TARGET} ${WEBVIEW}/cg)
-set_source_files_properties(../../../sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
+set_source_files_properties(../../../toolchains/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
 # Unreferenced entry points retained by psp2ld.
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_ZN16TilebackendParamD2Ev

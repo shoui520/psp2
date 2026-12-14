@@ -1,13 +1,13 @@
 /* Password derivation family; the original records no source filename. */
 #include <stdint.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
-#include <sysmem/utils.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/utils.h>
 
 /* Sony's 4.00 password copies use the checked object-size interface. */
 #if FW_IS_400
-#include <sysmem/fortify.h>
+#include <kernel/sysmem/fortify.h>
 #endif
 
 /* Pinned upstream PBKDF2 loop with the separately recorded Sony adaptation. */

@@ -1,6 +1,6 @@
 /* GPU_ACT_INFO note. */
 
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "writer_internal.h"
 #include "seg_internal.h"
 

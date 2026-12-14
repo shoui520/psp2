@@ -1,30 +1,30 @@
 /* Process event adapters. */
 
-#include <processmgr/processmgr.h>
+#include <kernel/processmgr_driver.h>
 #include <kernel/error.h>
-#include <acmgr/acmgr.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
 #include <appmgr.h>
-#include <power/power.h>
-#include <sysmem/procevent.h>
+#include <driver/power.h>
+#include <kernel/sysmem/procevent.h>
 #include <string.h>
 #include "appmgr_internal_util.h"
 #include "app_state_internal.h"
-#include <sysmem/sysroot.h>
-#include <sysmem/sysclib.h>
-#include <appmgr/appmgr.h>
-#include <npdrm/npdrm.h>
-#include <avcodec/avcodec.h>
-#include <appmgr/appmgr_rdrfp.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/appmgr.h>
+#include <sbl/npdrm.h>
+#include <driver/avcodec.h>
+#include <kernel/appmgr_rdrfp.h>
 #include "appmgr_app_event.h"
 #include "appmgr_device.h"
 #include "mount.h"
 #include "appmgr_savedata_slot.h"
 #include "appmgr_shell_event.h"
 #include "addcont_internal.h"
-#include <processmgr/process_budget.h>
+#include <kernel/process_budget.h>
 
 extern int appmgrUsesGxmDebugger(SceUID pid);
 

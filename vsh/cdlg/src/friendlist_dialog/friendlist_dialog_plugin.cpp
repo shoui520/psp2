@@ -9,12 +9,12 @@
 #include <scetypes.h>
 #include <sceerror.h>
 #include <libkernel/libkernel.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <libhttp.h>
 #include <libssl.h>
 #include <common_dialog.h>
 #include <std/string.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <framework.h>
 #include <plugin.h>
 #include <module/module.h>
@@ -23,7 +23,7 @@
 #include <common/main_thread_call_list.h>
 #include <graphics/graphmem/graphmem.h>
 #include <graphics/surface/surface_pool.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../../app/common/src/bXCe/bxce_internal.h"
 #include "../../../app/common/src/np/np_community/np_community.h"
 #include "fl_common.h"

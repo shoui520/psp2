@@ -1,8 +1,8 @@
 /* Descriptive file name: the original has no source-file debug records. */
 #include "magicgate_private.h"
-#include <sysmem/aes.h>
-#include <sysmem/des.h>
-#include <sysmem/utils.h>
+#include <kernel/sysmem/aes.h>
+#include <kernel/sysmem/des.h>
+#include <kernel/sysmem/utils.h>
 
 /* The block's byte fields are numbered from the network-order least byte. */
 typedef union MagicGateDesBlock {

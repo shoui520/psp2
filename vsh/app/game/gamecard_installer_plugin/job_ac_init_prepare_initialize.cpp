@@ -4,7 +4,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <std/new>
 #include <std/string.h>
 #include <std/string>

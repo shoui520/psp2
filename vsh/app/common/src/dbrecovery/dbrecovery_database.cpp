@@ -10,7 +10,7 @@
 #include <widget/w_dialog.h>
 #include <widget/w_progress_bar.h>
 #include <plugins.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "dbrecovery_plugin.h"
 #include "dbrecovery_job.h"
 

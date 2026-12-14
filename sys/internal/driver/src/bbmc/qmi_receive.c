@@ -1,7 +1,7 @@
 /* QMI receive framing and client delivery. */
 #include "qmi_backend.h"
 #include "bbmc_control.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 extern const int g_qmiControlPacketTypes[3];
 extern const int g_qmiServicePacketTypes[5];

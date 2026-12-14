@@ -1,12 +1,12 @@
 /* SceAudiodec control and information handling (Sony audiodec/audiodec.c). */
 #include "audiodec_internal.h"
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/cpu.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
 #include <string.h>
 #include <stdint.h>
 

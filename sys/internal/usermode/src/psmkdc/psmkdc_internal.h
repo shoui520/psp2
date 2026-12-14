@@ -7,7 +7,7 @@
 #define _PSMKDC_INTERNAL_H
 
 #include <scetypes.h>
-#include <npdrm/psmdrm.h>
+#include <sbl/psmdrm.h>
 
 /* Sony's name for the one value its messages give (NPXS10074 1.80: "SCE_PSM_DRM_KDC_ERROR_REVOKED") */
 #define SCE_PSM_DRM_KDC_ERROR_REVOKED		((int)0x808F040E)	/* the content is revoked */

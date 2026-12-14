@@ -20,11 +20,11 @@ psp2_module(vs0_vsh_common_auth_plugin KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
 	passcode_model.cpp
 	${PSP2_SRC}/vsh/app/shell/shell_regmgr_error.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
 )
 target_include_directories(vs0_vsh_common_auth_plugin BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf/include" "${PSP2_SRC}/vsh/paf"
@@ -35,6 +35,6 @@ target_link_options(vs0_vsh_common_auth_plugin PRIVATE -Wl,--gc-sections)
 set_source_files_properties(auth_plugin.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0)
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
 	PROPERTIES COMPILE_DEFINITIONS "LIBSNC_OMIT_SIGNED_DIVISION;LIBSNC_OMIT_MODULO")

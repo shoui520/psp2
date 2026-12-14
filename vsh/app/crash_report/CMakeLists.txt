@@ -14,8 +14,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	result_mode.cpp
 	top_mode.cpp
 	upload_mode.cpp
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_start.S
 	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
 	corefile_uploader.cpp
 	dev_corefile_uploader.cpp
@@ -24,12 +24,12 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	http_connection_manager.cpp
 	crepo_config.cpp
 	uploader_base.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
 	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/common_gui_dialog.cpp
 	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/dialog.cpp
@@ -46,7 +46,7 @@ target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf"
 	"${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf/src"
-	"${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub"
+	"${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub"
 	"${PSP2_SRC}/vsh/app/common/src"
 	"${PSP2_SRC}/vsh/app/shell"
 	"${PSP2_SRC}/vsh/app/shell/src"
@@ -73,17 +73,17 @@ set_source_files_properties(http_connection_manager.cpp crepo_config.cpp uploade
 set_source_files_properties(${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
 	PROPERTIES COMPILE_DEFINITIONS PAF_IDPARAM_NOINLINE_DEFAULT)
 # this module's libsnc was built with every function guarded
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	PROPERTIES COMPILE_OPTIONS -Xssp=all)
 # the syscall wrappers come from stub libraries built without stack guards
-set_source_files_properties(vshbridge_coredump.c ${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
+set_source_files_properties(vshbridge_coredump.c ${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections"
 )
 set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x400000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS "SCE_CRT0_SDK_VERSION=0x03650011;exit=sce_paf_private_exit"
 )
 target_link_options(${PSP2_TARGET} PRIVATE

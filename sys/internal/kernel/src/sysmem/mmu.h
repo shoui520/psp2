@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 #include <scetypes.h>
-#include <sysmem/mmu.h>
+#include <kernel/sysmem/mmu.h>
 #include <kernel/sysmem/memblock.h>
 
 /* a memblock type code: access in bits 7:0, memory type in 15:8 (henkaku wiki "memtype bit value") */

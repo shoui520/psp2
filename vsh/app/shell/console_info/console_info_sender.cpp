@@ -13,8 +13,8 @@
 #include <job/job.h>
 #include <thread/thread.h>
 #include <file/httpfile.h>
-#include <regmgr/regmgr.h>
-#include <np_common/np_common.h>
+#include <kernel/regmgr.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "shell.h"
 #include "console_info.h"
 

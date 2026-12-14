@@ -6,12 +6,12 @@
  */
 
 #include "sysmem_internal.h"
-#include <sysmem/uid_guid.h>
-#include <sysmem/compiler.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/compiler.h>
 #if SYSMEM_NSKBL
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot.h>
-#include <kernel_boot_loader/kernel_boot_param.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/kernel_boot_param.h>
 #include "memblock_obj_module.h"
 #include "mmu.h"
 #endif

@@ -1,7 +1,7 @@
 /*
  * paf::ui::WebController implementation for 2014 PAF WebView/MapView.
  */
-#include <widget/web_controller.h>
+#include <webcore/web_controller.h>
 #include <widget/w_document_widget.h>
 #include <widget/wutil.h>
 #include <common/char_encoding.h>

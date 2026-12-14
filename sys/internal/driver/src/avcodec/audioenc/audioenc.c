@@ -1,14 +1,14 @@
 /* SceAudioenc control and information handling (Sony audioenc/audioenc.c). */
 #include <audioenc.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
-#include <intrmgr/syscall.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/syscall.h>
 #include <stdint.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
 #include <string.h>
 #include "audioenc_internal.h"
-#include <processmgr/processmgr.h>
+#include <kernel/processmgr_driver.h>
 
 AudioencResident audioencResident;
 

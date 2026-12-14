@@ -1,7 +1,7 @@
 #pragma once
 
 #include <stdint.h>
-#include <touch/touch.h>
+#include <driver/touch.h>
 
 int TouchUtilReadHexByte(const int8_t *buffer, uint64_t *position);
 int UpdateUtilStringToInt(const int8_t *text, int unused, int base);

@@ -2,7 +2,7 @@
 #define APPMGR_SAVEDATA_SLOT_H
 
 #include <scetypes.h>
-#include <appmgr/appmgr_savedata.h>
+#include <kernel/appmgr_savedata.h>
 #include <stddef.h>
 
 typedef struct AppmgrSaveDataSlotFileHeader {

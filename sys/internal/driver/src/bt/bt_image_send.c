@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 int BtReceiveImageResponse(BtConnection *connection, const uint8_t *packet,
 			  int length)

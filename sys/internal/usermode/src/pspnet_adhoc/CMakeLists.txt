@@ -13,6 +13,6 @@ psp2_module(vs0_sys_external_pspnet_adhoc KIND user COMPILER snc SOURCES
 	spl.c
 	r521.c
 	thread.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
 )

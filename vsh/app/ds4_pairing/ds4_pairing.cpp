@@ -8,13 +8,13 @@
 #include <scetypes.h>
 #include <framework.h>
 #include <plugin.h>
-#include <resource/resource_obj.h>
+#include <resource/resource/resource_obj.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
 #include <widget/core/handler.h>
 #include <widget/w_busyindicator.h>
 #include <widget/w_scene.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <std/string>
 #include <std/string.h>
 #include <std/stdio.h>

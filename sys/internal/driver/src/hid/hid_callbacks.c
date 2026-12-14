@@ -1,11 +1,11 @@
 /* Descriptive filename; these callbacks have no source-file debug records. */
 #include "hid_internal.h"
-#include <sysmem/uid_guid.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/syscall.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/syscall.h>
 #include <string.h>
-#include <hid/hid.h>
+#include <driver/hid.h>
 #include <kernel/error.h>
 
 HidHintCallbacks hidMouseCallbacks;

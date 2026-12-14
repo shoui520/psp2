@@ -10,12 +10,12 @@
 #include <thread/thread.h>
 #include <system/system.h>
 #include <kernel/processmgr.h>
-#include <appmgr/appmgr.h>
-#include <av_config/av_config.h>
-#include <power/power.h>
-#include <post_ss_mgr/sblpmmgr.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/appmgr.h>
+#include <driver/av_config.h>
+#include <driver/power.h>
+#include <sbl/sblpmmgr.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
 #include <graphics/drawobj/effect_path.h>
 
 #include "shell.h"

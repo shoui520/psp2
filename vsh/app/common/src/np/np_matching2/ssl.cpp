@@ -6,7 +6,7 @@
 #include <net/errno.h>
 #include <libkernel/libkernel.h>
 extern "C" {
-#include <libssl/sslinternal.h>
+#include <ssl/mes3.2.1/include/sslinternal.h>
 }
 #include <libhttp/httpinternal.h>
 #include "np_matching2_internal.h"

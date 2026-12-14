@@ -2,22 +2,22 @@
 #define UDCD_INTERNAL_H
 
 #include <stddef.h>
-#include <lowio/pervasive_regs.h>
-#include <udcd/udcd.h>
-#include <sysmem/cpu.h>
-#include <sysmem/procevent.h>
+#include <driver/pervasive_regs.h>
+#include <driver/udcd.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/procevent.h>
 #include <scetypes.h>
-#include <power/power.h>
-#include <lowio/pervasive.h>
-#include <syscon/syscon.h>
+#include <driver/power.h>
+#include <driver/pervasive.h>
+#include <driver/ernie/syscon.h>
 
 /*
  * Sony's string header declares strncmp pure: the module keeps loaded fields in
  * registers across its calls (SceUdcdForDriver_0F3595AE's driver list).
  */
 int strncmp(const char *left, const char *right, size_t length) __attribute__((pure));
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sblaimgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <sbl/sblaimgr.h>
 
 /* udcdBusState.controllerDriverState: "USBDeviceControllerDriver" */
 #define UDCD_CONTROLLER_DRIVER_STOPPED	0

@@ -10,8 +10,8 @@
 #include <widget/w_text.h>
 #include <common/encoded_string.h>
 #include <kernel/processmgr.h>
-#include <processmgr/processmgr.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <kernel/processmgr_driver.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "plugins.h"
 #include "shell_util_server.h"
 #define SHELL_SKIP_LSDB_KEYS_INIT

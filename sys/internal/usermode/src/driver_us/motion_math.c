@@ -13,6 +13,10 @@
 typedef union FloatBits {
 	float f;
 	SceUInt32 u;
+	struct {
+		SceUInt32 mag : 31;
+		SceUInt32 sign : 1;
+	} parts;
 } FloatBits;
 
 static inline SceUInt32 Bits(float value)
@@ -29,33 +33,41 @@ static inline float FromBits(SceUInt32 value)
 	return bits.f;
 }
 
+static inline float AbsFloat(float value)
+{
+	return FromBits(Bits(value) & 0x7fffffff);
+}
+
 /* the magnitude of value with the sign bit of sign */
 static inline float WithSign(float value, SceUInt32 sign)
 {
-	return FromBits((sign & 0x80000000) | (Bits(value) & 0x7fffffff));
+	FloatBits out = { .u = sign };
+
+	out.parts.mag = Bits(value);
+	return out.f;
 }
 
 /* angle modulo 2 pi; quotients from 2^25 up are integral already */
 static inline float ReduceTwoPi(float angle)
 {
-	float turns;
-
 	if (angle > TWO_PI_F) {
-		turns = angle / TWO_PI_F;
-		if (Bits(turns) << 1 < 0x98000000)
-			turns = (float)(int)turns;
-		angle -= TWO_PI_F * turns;
+		float turns = angle / TWO_PI_F;
+		SceUInt32 tbits = Bits(turns);
+
+		if (tbits << 1 < 0x98000000)
+			tbits = Bits((float)(int)turns);
+		angle -= TWO_PI_F * FromBits(tbits);
 	}
 	return angle;
 }
 
 static inline float AtanPolynomial(float t)
 {
-	float t2 = t * t;
-	float p = 0.2f + t2 * -0.14f;
+	float tSq = t * t;
+	float p = 0.2f + tSq * -0.14f;
 
-	p = t2 * p - 0.333333313f;
-	return t * (1.0f + t2 * p);
+	p = tSq * p - 0.333333313f;
+	return t * (1.0f + tSq * p);
 }
 
 /* atan of a non-negative value: direct, about pi/8, or about pi/4 */
@@ -76,8 +88,8 @@ MOTION_VFP float MotionAtanPositive(float x)
 MOTION_VFP float MotionSin(float angle)
 {
 	SceUInt32 sign = Bits(angle);
-	float a = ReduceTwoPi(__builtin_fabsf(angle));
-	float a2, value;
+	float a = ReduceTwoPi(AbsFloat(angle));
+	float angleSq, value;
 
 	if (a > PI_F) {
 		a -= PI_F;
@@ -85,18 +97,20 @@ MOTION_VFP float MotionSin(float angle)
 	}
 	if (a > HALF_PI_F)
 		a = PI_F - a;
-	if (a <= 0.917345047f) {
-		a2 = a * a;
-		value = 0.00833132491f + a2 * -0.000194188775f;
-		value = a2 * value - 0.166666389f;
-		value = a * (1.0f + a2 * value);
-	} else {
+	if (a > 0.917345047f) {
 		a = HALF_PI_F - a;
-		a2 = a * a;
-		value = 0.0416631512f + a2 * -0.00137198542f;
-		value = a2 * value - 0.499999791f;
-		value = 1.0f + a2 * value;
+		angleSq = a * a;
+		value = 0.0416631512f + angleSq * -0.00137198542f;
+		value = angleSq * value - 0.499999791f;
+		value = 1.0f + angleSq * value;
+		if (Bits(value) == 0)
+			return 0.0f;
+		return WithSign(value, sign);
 	}
+	angleSq = a * a;
+	value = 0.00833132491f + angleSq * -0.000194188775f;
+	value = angleSq * value - 0.166666389f;
+	value = a * (1.0f + angleSq * value);
 	if (Bits(value) == 0)
 		return 0.0f;
 	return WithSign(value, sign);
@@ -105,7 +119,7 @@ MOTION_VFP float MotionSin(float angle)
 MOTION_VFP float MotionCos(float angle)
 {
 	float a = ReduceTwoPi(__builtin_fabsf(angle));
-	float a2, value;
+	float angleSq, value;
 	int sign;
 
 	if (a > PI_F) {
@@ -118,18 +132,20 @@ MOTION_VFP float MotionCos(float angle)
 		sign = -sign;
 		a = PI_F - a;
 	}
-	if (a <= 0.653451264f) {
-		a2 = a * a;
-		value = 0.0416631512f + a2 * -0.00137198542f;
-		value = a2 * value - 0.499999791f;
-		value = 1.0f + a2 * value;
-	} else {
+	if (a > 0.653451264f) {
 		a = HALF_PI_F - a;
-		a2 = a * a;
-		value = 0.00833132491f + a2 * -0.000194188775f;
-		value = a2 * value - 0.166666389f;
-		value = a * (1.0f + a2 * value);
+		angleSq = a * a;
+		value = 0.00833132491f + angleSq * -0.000194188775f;
+		value = angleSq * value - 0.166666389f;
+		value = a * (1.0f + angleSq * value);
+		if (Bits(value) == 0)
+			return 0.0f;
+		return WithSign(value, sign);
 	}
+	angleSq = a * a;
+	value = 0.0416631512f + angleSq * -0.00137198542f;
+	value = angleSq * value - 0.499999791f;
+	value = 1.0f + angleSq * value;
 	if (Bits(value) == 0)
 		return 0.0f;
 	return WithSign(value, sign);
@@ -138,7 +154,7 @@ MOTION_VFP float MotionCos(float angle)
 MOTION_VFP float MotionAtan(float x)
 {
 	SceUInt32 sign = Bits(x);
-	float a = __builtin_fabsf(x);
+	float a = AbsFloat(x);
 
 	if (Bits(a) <= 0x3fd30000)
 		return WithSign(MotionAtanPositive(a), sign);
@@ -147,7 +163,7 @@ MOTION_VFP float MotionAtan(float x)
 
 MOTION_VFP float MotionAtan2(float y, float x)
 {
-	float ay = __builtin_fabsf(y), ax = __builtin_fabsf(x);
+	float ay = AbsFloat(y), ax = AbsFloat(x);
 	float angle;
 
 	if (Bits(ax) > Bits(ay))

@@ -18,8 +18,8 @@
 #include <timer/timer.h>
 #include <widget/core/layouter.h>
 #include <widget/w_scene.h>
-#include <regmgr/regmgr.h>
-#include <bt/bt.h>
+#include <kernel/regmgr.h>
+#include <driver/bt.h>
 #include <std/stdio.h>
 #include <widget/core/handler.h>
 #include "../../../plugins.h"

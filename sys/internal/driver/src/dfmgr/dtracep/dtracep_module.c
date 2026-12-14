@@ -11,8 +11,8 @@
 #include <dtrace/sce/dtrace_hrtime.h>
 #include <dtrace/sce/sce_fasttrap.h>
 #include <kernel/modulemgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/dipsw.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/dipsw.h>
 #include <sceerror.h>
 #include "dtrace_client.h"
 #include "dtracep.h"

@@ -21,7 +21,7 @@ set(MODULE_COMPILE_OPTIONS $<$<COMPILE_LANGUAGE:C,CXX>:-Xautoinlinesize=12>)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	cui_setupper.cpp
 	cui_view.c
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c
 	${PSP2_SRC}/sys/internal/usermode/src/updater_core/updater_core.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/updater_core/parallel_copy_file.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/updater_core/parallel_operation_base.cpp
@@ -38,13 +38,13 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/updater_core/tar_archive.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/updater_core/memory_fat_fs.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/fsutil/fs_util.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64shr.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr2.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64shr.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr2.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
 	${PSP2_SRC}/vsh/paf/src/std/stdc/static_runtime.c
 	${PSP2_SRC}/vsh/paf/src/std/stdc/global_heap.c
 	${PSP2_SRC}/vsh/paf/src/std/stdc/memory.c
@@ -62,8 +62,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/paf/src/std/stdc/stdio.c
 	${PSP2_SRC}/vsh/paf/src/std/stdc++/new.c
 	${PSP2_SRC}/vsh/paf/src/thread/mutex.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_io_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_io_stub.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
@@ -71,7 +71,7 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/vsh/paf/src")
 target_compile_definitions(${PSP2_TARGET} PRIVATE PAF_STATIC_BUILD)
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	${PSP2_SRC}/vsh/paf/src/std/stdc/ctype.c
 	${PSP2_SRC}/vsh/paf/src/std/stdc/memory.c
 	${PSP2_SRC}/vsh/paf/src/std/stdc/stdlib.c
@@ -151,13 +151,13 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=24)
 # 0.996 libsnc masks 64-bit shift counts with 0x3f rather than returning 0 for > 63
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	PROPERTIES COMPILE_DEFINITIONS "LIBSNC_0996;PSP2_STRIP_UNUSED")
 # libsnc unwind personality routines call through ip
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr2.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr2.c
 	PROPERTIES COMPILE_OPTIONS -Xblxcall=1)
 # PAF C++ runtime units and dlmalloc use the same inlining budgets as vsh/paf
 set_source_files_properties(
@@ -169,6 +169,6 @@ set_source_files_properties("${cui_dlmalloc_source}"
 # the SceSblSsUpdateMgr and SceVshBridge stub libraries' wrappers, which Sony built with GCC 4.8
 # and without a stack guard, as libpaf's (2026-11-06)
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_io_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_io_stub.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48 COMPILE_OPTIONS -fno-stack-protector)

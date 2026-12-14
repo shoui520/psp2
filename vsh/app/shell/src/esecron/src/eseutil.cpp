@@ -18,7 +18,7 @@
 #include <kernel/processmgr.h>
 #include <kernel/libkernel.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 
 #include "../include/esebase.hpp"
 #include "../include/esetask.hpp"

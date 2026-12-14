@@ -14,8 +14,8 @@
 #include <libkernel/libkernel.h>
 #include <touch.h>
 #include <common_dialog.h>
-#include <sysmodule/sysmodule.h>
-#include <sysmem/memblock.h>
+#include <kernel/sysmodule.h>
+#include <kernel/sysmem/memblock_driver.h>
 #include <inputdevice/inputdevice.h>
 #include "common_dialog_mgr.h"
 #include "common_dialog_mgr_internal.h"

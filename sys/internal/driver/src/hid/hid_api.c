@@ -1,10 +1,10 @@
 /* Descriptive filename; these exports have no source-file debug records. */
 #include "hid_internal.h"
-#include <intrmgr/syscall.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
-#include <hid/hid.h>
+#include <driver/hid.h>
 
 int SceHidForDriver_A26B1E1C(SceUID *handle, int count)
 {

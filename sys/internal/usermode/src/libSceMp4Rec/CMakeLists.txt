@@ -37,15 +37,15 @@ psp2_module(vs0_sys_external_libSceMp4Rec KIND user COMPILER snc SOURCES
 	../ces/libces/src/UCS/UTF16_UTF8.c
 	../ces/libces/src/UCS/UTF8.c
 	../ces/libces/src/UCS/UTF16.c
-	../../../../sdk/target/src/libsnc/i32ops.c
-	../../../../sdk/target/src/libsnc/i64ops.c
-	../../../../sdk/target/src/libsnc/i64shr.c
-	../../../../sdk/target/src/libsnc/aeabi_div0.c
-	../../../../sdk/target/src/libsnc/error.c
-	../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c
-	../../../../sdk/target/src/libsnc/unwind_pr2.c
-	../../../../sdk/target/src/libsnc/pure_virt.c
+	../../../../../toolchains/libsnc/i32ops.c
+	../../../../../toolchains/libsnc/i64ops.c
+	../../../../../toolchains/libsnc/i64shr.c
+	../../../../../toolchains/libsnc/aeabi_div0.c
+	../../../../../toolchains/libsnc/error.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr2.c
+	../../../../../toolchains/libsnc/pure_virt.c
 	../../../../sdk/target/src/deflt/crc.S
 	../../../../sdk/target/src/deflt/vadler.S
 	../../../../sdk/target/src/deflt/zlibhdr.c
@@ -62,17 +62,17 @@ if(TARGET vs0_sys_external_libSceMp4Rec)
 endif()
 
 set_source_files_properties(
-	../../../../sdk/target/src/libsnc/error.c
+	../../../../../toolchains/libsnc/error.c
 	PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-Tp;-Xblxcall=1")
 
 set_source_files_properties(
-	../../../../sdk/target/src/libsnc/i64ops.c
+	../../../../../toolchains/libsnc/i64ops.c
 	PROPERTIES COMPILE_DEFINITIONS LIBSNC_OMIT_SIGNED_DIVISION)
 
 set_source_files_properties(
-	../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c
-	../../../../sdk/target/src/libsnc/unwind_pr2.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr2.c
 	PROPERTIES COMPILE_OPTIONS -Xblxcall=1)
 
 set(mp4rec_deflt_options -Os -fno-stack-protector -foptimize-sibling-calls

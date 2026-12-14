@@ -4,7 +4,7 @@
 #pragma once
 
 #include <dtrace/sce/solaris_types.h>
-#include <intrmgr/intrmgr.h>
+#include <kernel/intrmgr.h>
 
 typedef uint32_t dtrace_icookie_t;
 

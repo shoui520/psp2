@@ -1,25 +1,25 @@
 /* Shell services and application path queries. */
 
 #include <fw.h>
-#include <sysmem/debug.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
 #include <appmgr.h>
-#include <acmgr/acmgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/regmgr.h>
 #include <string.h>
 #include "app_state_internal.h"
 #include "appmgr_shell_event.h"
-#include <sysmem/sysroot.h>
-#include <appmgr/appmgr_rdrfp.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/appmgr_rdrfp.h>
 #include "appmgr_app_event.h"
 #include "appmgr_device.h"
-#include <display/display.h>
-#include <camera/camera.h>
-#include <processmgr/processmgr.h>
-#include <processmgr/process_info.h>
-#include <processmgr/process_budget.h>
-#include <appmgr/appmgr.h>
+#include <driver/display_driver.h>
+#include <driver/camera.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/process_info.h>
+#include <kernel/process_budget.h>
+#include <kernel/appmgr.h>
 
 extern SceUID g_appmgrMainMutex;
 extern SceUID g_appmgrMainMutexOwner;

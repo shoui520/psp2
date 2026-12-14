@@ -3,13 +3,13 @@
 
 #include <sceerror.h>
 #include <kernel/error.h>
-#include <acmgr/acmgr.h>
-#include <sdif/sdif.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <threadmgr/threadmgr.h>
-#include <iofilemgr/vfs.h>
-#include <exfatfs/fat_boot.h>
-#include <exfatfs/exfat_directory.h>
+#include <kernel/acmgr.h>
+#include <driver/sdif.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/vfs.h>
+#include <kernel/fat_boot.h>
+#include <kernel/exfat_directory.h>
 
 /* Filesystem corruption event error codes reported via sceIoSetErrorEvent. */
 #define SCE_EXFATFS_ERROR_BROKEN_CLUSTER_CHAIN	-2138243065	/* 0x808d0007 */

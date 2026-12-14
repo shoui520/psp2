@@ -27,9 +27,9 @@
 #include <kernel/iofilemgr.h>
 #include <kernel/iofilemgr_stat.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
-#include <npdrm/npdrm.h>
-#include <regmgr/regmgr.h>
+#include <kernel/appmgr.h>
+#include <sbl/npdrm.h>
+#include <kernel/regmgr.h>
 
 #include "shell.h"
 #include "theme.h"

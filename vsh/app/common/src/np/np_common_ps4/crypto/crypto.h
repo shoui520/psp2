@@ -4,7 +4,7 @@
 #ifndef NP_COMMON_PS4_CRYPTO_H
 #define NP_COMMON_PS4_CRYPTO_H
 
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include <libsha256.h>
 #include "../np_common_ps4_internal.h"
 

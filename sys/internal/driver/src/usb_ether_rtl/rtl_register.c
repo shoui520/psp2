@@ -7,7 +7,7 @@
 
 /* Sony's 4.00 build is fortified */
 #if FW_IS_400
-#include <sysmem/fortify.h>
+#include <kernel/sysmem/fortify.h>
 #endif
 
 static unsigned int readValue __attribute__((aligned(64)));

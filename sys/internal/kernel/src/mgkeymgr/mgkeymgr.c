@@ -4,12 +4,12 @@
  * exported names retain their unresolved NIDs.
  */
 #include <stdint.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <acmgr/acmgr.h>
-#include <sm_comm/sm_comm.h>
-#include <mgkeymgr/mgkeymgr.h>
-#include <dmacmgr/dmac_regs.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/acmgr.h>
+#include <sbl/sm_comm.h>
+#include <sbl/mgkeymgr.h>
+#include <kernel/dmac_regs.h>
 
 static SceDmac5KeyringRegisters *s_keyring;
 static SceSblSmCommId s_smId;

@@ -4,7 +4,7 @@
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <std/ctype.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "ttml.h"
 

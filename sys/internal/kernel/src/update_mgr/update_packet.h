@@ -2,7 +2,7 @@
 #define UPDATE_MGR_PACKET_H
 
 #include <scetypes.h>
-#include <sysmem/memblock.h>
+#include <kernel/sysmem/memblock_driver.h>
 #include <stddef.h>
 #include "pup.h"
 #include "spkg.h"

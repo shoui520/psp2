@@ -439,14 +439,22 @@ static __attribute__((noinline)) SceInt32 screenShotMakerNote(SceUID fd, const S
 		}
 		position += step;
 		if (screenShotSwap32(tag) == SCREENSHOT_FRAME_TXXX) {
-			SceUInt32 kind = screenShotSwap32(*(const SceUInt32 *)(pPayload + 4));
+			struct ScreenShotTxxxPayload {
+				SceUInt8 encoding;
+				char prefix[3];
+				SceUInt32 kind;
+				SceUInt8 nul;
+				char text[1];
+			};
+			const ScreenShotTxxxPayload *txxx = (const ScreenShotTxxxPayload *)pPayload;
+			SceUInt32 kind = screenShotSwap32(txxx->kind);
 
 			if (frameSize < 10) {
 				result = SCE_SCREENSHOT_ERROR_NOT_SUPPORTED_DATA;
 				break;
 			}
 			if (kind == SCREENSHOT_TEXT_ALBM || kind == SCREENSHOT_TEXT_GDSC) {
-				pText = (const char *)(pPayload + 9);
+				pText = txxx->text;
 				textTag = kind;
 			}
 			if (textTag == SCREENSHOT_TEXT_GDSC)
@@ -574,7 +582,7 @@ failed:
 extern "C" SceInt32 sceScreenShotGetParam(const SceChar8 *filePath, SceScreenShotGameInfo *param)
 {
 	SceUID fd;
-	SceInt64 size, position, payload, next;
+	SceInt64 size, position, payload, next, ifdOffset;
 	SceUInt16 soi;
 	SceUInt8 marker[2];
 	SceInt32 result;
@@ -588,7 +596,7 @@ extern "C" SceInt32 sceScreenShotGetParam(const SceChar8 *filePath, SceScreenSho
 	sceClibMemset(param->photoTitle, 0, 0x100);
 	sceClibMemset(param->gameTitle, 0, 0x100);
 	sceClibMemset(param->gameComment, 0, 0x200);
-	state.ifdOffset = 0;
+	ifdOffset = 0;
 	size = sceIoLseek(fd, 0, SCE_SEEK_END);
 	position = sceIoLseek(fd, 0, SCE_SEEK_SET);
 	if (size < 0 || position < 0) {
@@ -619,25 +627,29 @@ extern "C" SceInt32 sceScreenShotGetParam(const SceChar8 *filePath, SceScreenSho
 		SceUInt32 kind;
 
 		sceClibMemset(&state, 0, 0x10);
-		if (sceIoRead(fd, marker, 2) != 2) {
+		SceSSize nRead = sceIoRead(fd, marker, 2);
+		if (nRead != 2) {
 			result = SCE_SCREENSHOT_ERROR_INTERNAL;
 			break;
 		}
-		payload = position + 2;
+		payload = position + nRead;
 		kind = marker[1] | (marker[0] << 8);
 		if (payload + 2 > size) {
 			result = SCE_SCREENSHOT_ERROR_INTERNAL;
 			break;
 		}
 		if (kind != 0xFFD8 && kind != 0xFFD9) {
+			SceSSize nLen;
+
 			state.start = payload;
-			if (sceIoRead(fd, marker, 2) != 2) {
+			nLen = sceIoRead(fd, marker, 2);
+			if (nLen != 2) {
 				result = SCE_SCREENSHOT_ERROR_INTERNAL;
 				break;
 			}
 			length = marker[1] | (marker[0] << 8);
 			state.length = length;
-			position = payload + 2;
+			position = payload + nLen;
 			if (length < 2) {
 				result = SCE_SCREENSHOT_ERROR_INVALID_DATA;
 				break;
@@ -662,15 +674,15 @@ extern "C" SceInt32 sceScreenShotGetParam(const SceChar8 *filePath, SceScreenSho
 				result = SCE_SCREENSHOT_ERROR_NOT_SUPPORTED_DATA;
 				if (sceClibStrncmp(header, "Exif", 4) == 0) {
 					SceInt32 order;
-					SceInt64 ifdOffset[1];
+					SceInt64 tiffIfdOffset[1];
 					ScreenShotIfdEntry entry;
 
-					result = screenShotTiffHeader(fd, &order, ifdOffset);
+					result = screenShotTiffHeader(fd, &order, tiffIfdOffset);
 					if (result == 0) {
-						entry.value = ifdOffset[0];
-						result = screenShotIfd(fd, (SceInt32)(SceIntPtr)&entry, base, ifdOffset[0], order,
+						entry.value = (SceInt32)tiffIfdOffset[0];
+						result = screenShotIfd(fd, (SceInt32)(SceIntPtr)&entry, base, tiffIfdOffset[0], order,
 								       &entry, param);
-						state.ifdOffset = entry.value;
+						ifdOffset = entry.value;
 						if (entry.value + base < state.start + state.length)
 							result = screenShotIfd(fd, order, base, entry.value, order, &entry,
 									       param);
@@ -690,10 +702,14 @@ extern "C" SceInt32 sceScreenShotGetParam(const SceChar8 *filePath, SceScreenSho
 			else
 				foundScan = 1;
 		}
-		position = sceIoLseek(fd, next, SCE_SEEK_SET);
-		if (position < 0) {
-			result = SCE_SCREENSHOT_ERROR_INTERNAL;
-			break;
+		{
+			SceInt32 seek = (SceInt32)sceIoLseek(fd, next, SCE_SEEK_SET);
+
+			if (seek < 0) {
+				result = SCE_SCREENSHOT_ERROR_INTERNAL;
+				break;
+			}
+			position = seek;
 		}
 		if ((result | foundEoi | foundScan) != 0)
 			break;

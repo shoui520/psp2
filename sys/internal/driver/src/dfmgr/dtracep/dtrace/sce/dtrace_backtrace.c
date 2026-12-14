@@ -5,11 +5,11 @@
  */
 #include <sys/dtrace_impl.h>
 #include <dtrace/utility.h>
-#include <excpmgr/excpmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysroot_modulemgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/excpmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysroot_modulemgr.h>
+#include <kernel/threadmgr_driver.h>
 
 typedef struct SceKernelBacktraceFrameForKernel dtrace_frame_t;
 

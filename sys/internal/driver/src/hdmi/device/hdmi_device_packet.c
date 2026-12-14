@@ -8,7 +8,7 @@
 #include <scetypes.h>
 #include <stddef.h>
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <dtrace/sce/dtrace.h>
 #include "../hdmi_internal.h"
 

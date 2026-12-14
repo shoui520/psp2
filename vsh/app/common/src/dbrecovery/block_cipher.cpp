@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/string.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include "value_cipher.h"
 
 BlockCipher::BlockCipher()

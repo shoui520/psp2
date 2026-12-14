@@ -15,7 +15,7 @@
 #include <kernel/iofilemgr_stat.h>
 #include <kernel/sysmem/memblock.h>
 #include <kernel/threadmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "../../../../../lowlayer/src/ipmi/ipmi_error.h"
 #include "photo_export_internal.h"
 

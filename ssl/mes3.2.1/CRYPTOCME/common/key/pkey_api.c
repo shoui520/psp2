@@ -2,7 +2,7 @@
  * component. These types describe shared interface prefixes only.
  */
 #include <stddef.h>
-#include <libssl/object.h>
+#include <ssl/mes3.2.1/include/object.h>
 #include "../object.h"
 #include "../property.h"
 #include "../asn1_props.h"

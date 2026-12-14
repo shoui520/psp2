@@ -1,9 +1,9 @@
 /* SceBbmc's single semaphore-backed intrusive message queue. */
 #include <stddef.h>
-#include <sysmem/cpu.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/threadmgr_driver.h>
 #include "bbmc_mailbox.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 /* The slot flag immediately precedes the one mailbox returned by its owner. */
 typedef struct BbmcMailboxSlot {

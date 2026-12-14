@@ -1,14 +1,14 @@
 /* Private USB serial layouts and recovered interface declarations. */
 #pragma once
 #include <stdint.h>
-#include <udcd/udcd.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
+#include <driver/udcd.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
 #include <kernel/error.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <usbstor/usbstor.h>
-#include <acmgr/acmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/usbstor.h>
+#include <kernel/acmgr.h>
 
 int sceUsbSerialStart(void);
 int sceUsbSerialClose(void);

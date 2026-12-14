@@ -11,9 +11,9 @@
 #include <kernel/libkernel.h>
 #include <libkernel/libkernel.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
-#include <pfsmgr/pfsmgr.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/appmgr.h>
+#include <kernel/pfsmgr.h>
+#include <kernel/sysmodule.h>
 #include <std/new>
 #include <std/string.h>
 #include <std/string>

@@ -1,10 +1,10 @@
 #include "ssmgr_internal.h"
-#include <acmgr/acmgr.h>
-#include <idstorage/idstorage.h>
-#include <sm_comm/sm_comm.h>
-#include <sysmem/sysclib.h>
-#include <rtc/rtc.h>
-#include <sysmem/sblaimgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/idstorage.h>
+#include <sbl/sm_comm.h>
+#include <kernel/sysmem/sysclib.h>
+#include <driver/rtc.h>
+#include <sbl/sblaimgr.h>
 
 SceUID aimgrSmId;
 

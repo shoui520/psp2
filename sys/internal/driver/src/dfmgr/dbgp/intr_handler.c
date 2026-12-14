@@ -5,9 +5,9 @@
  */
 
 #include <fw.h>
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_debugger.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_debugger.h>
 #include "dbgp_internal.h"
 
 /* what a handler of group 1 returns to SceThreadmgr */

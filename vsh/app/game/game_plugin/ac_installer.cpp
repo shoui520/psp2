@@ -8,8 +8,8 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/appmgr.h>
+#include <vshbridge.h>
 #include <std/string.h>
 #include <std/string>
 #include <common/shared_ptr.h>

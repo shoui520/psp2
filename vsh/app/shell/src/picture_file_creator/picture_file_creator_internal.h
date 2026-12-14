@@ -11,7 +11,7 @@
 #include <scetypes.h>
 #include <std/string>
 #include <file/localfile.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "../screenshot/server/screenshot_server.h"
 

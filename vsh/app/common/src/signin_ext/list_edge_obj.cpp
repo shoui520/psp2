@@ -7,13 +7,13 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <graphics/color.h>
-#include <graphics/arl/gxm/gxm_vertex_array.h>
+#include <vsh/paf/src/graphics/arl/gxm/gxm_vertex_array.h>
 #include <graphics/drawobj/plane_obj.h>
 #include <graphics/surface/surface.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include "signin_ext_internal.h"
 
 using namespace paf;

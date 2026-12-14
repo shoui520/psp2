@@ -1,5 +1,5 @@
 /* SceBbmc control access and heap wrappers. */
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "bbmc_memory.h"
 
 SceUID g_bbmcHeap;

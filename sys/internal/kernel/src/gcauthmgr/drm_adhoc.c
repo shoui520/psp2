@@ -1,6 +1,6 @@
 /* Authentication message assembly. */
-#include <threadmgr/threadmgr.h>
-#include <sysmem/utils.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/utils.h>
 #include "adhoc.h"
 
 GcAuthAdhocWorkspace gcAuthAdhocWorkspace;

@@ -2,9 +2,9 @@
  * SceDeci4pTtyp: "deci4p_ttyp_dev_fs", the tty0: .. tty7: devices.
  */
 
-#include <sysmem/sysmem.h>
-#include <iofilemgr/vfs.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/vfs.h>
+#include <kernel/sysmem/debug.h>
 #include "ttyp.h"
 
 #define TTYP_FS_NAME		"deci4p_ttyp_dev_fs"

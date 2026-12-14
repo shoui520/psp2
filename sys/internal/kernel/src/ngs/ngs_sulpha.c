@@ -5,8 +5,8 @@
 
 #include <stddef.h>
 #include <string.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
 
 #include "ngs_module_memory.h"
 #include "ngs_system.h"

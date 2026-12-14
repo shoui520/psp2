@@ -7,10 +7,10 @@
 #include <stdint.h>
 #include <gxm.h>
 #include <kernel/sysmem/memblock.h>
-#include <sysmem/memblock.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_render_target_pool.h>
-#include <graphics/arl/gxm/gxm_texture.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/gxm/gxm_render_target_pool.h>
+#include <../src/graphics/arl/gxm/gxm_texture.h>
 #include <src/common/frame_count.h>
 #include <src/toplevel/module.h>
 

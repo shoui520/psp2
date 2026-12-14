@@ -12,7 +12,7 @@
 #include <common/transition.h>
 #include <framework.h>
 #include <graphics/drawobj/text_obj.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <plugin.h>
 #include <system/system.h>
 #include <versatileparam/idparam.h>
@@ -24,7 +24,7 @@
 #include <widget/w_text.h>
 #include "friend_select_internal.h"
 #ifdef FRIEND_SELECT_USE_MSG_DIALOG_UTIL
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "msg_dialog_util.h"
 #endif
 

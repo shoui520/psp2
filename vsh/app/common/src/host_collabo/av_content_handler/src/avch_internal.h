@@ -16,7 +16,7 @@
 #include <std/map>
 #include <thread/thread.h>
 #include <file/localfile.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/list>
 #include <std/memory>
 #include <common/job_slots.h>

@@ -2,7 +2,7 @@
 #include "ssl_locl.h"
 #include "../memory.h"
 #include "../err/err.h"
-#include <libssl/object.h>
+#include <ssl/mes3.2.1/include/object.h>
 
 #undef Malloc
 #undef Realloc

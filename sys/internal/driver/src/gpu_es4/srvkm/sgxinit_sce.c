@@ -1,27 +1,27 @@
 /* IMG devices/sgx/sgxinit.c, GPL-2.0. Pristine candidate and license are in
  * contrib/img-sgx-ddk-1.7.862890; SCE port changes are marked below.
  */
-#include <gpu/sgxinit_sce.h>
-#include <gpu/memory_sce.h>
+#include <graphics/gxm/sgxinit_sce.h>
+#include <graphics/gxm/memory_sce.h>
 #include "sgx543_v1.164defs.h"
 #include <stddef.h>
 #include <string.h>
-#include <sysmem/debug.h>
-#include <gpu/sgxmkif_sce.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <acmgr/acmgr.h>
-#include <lowio/pervasive.h>
-#include <power/power.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/sysroot.h>
-#include <display/display.h>
-#include <gpu/osfunc_sce.h>
+#include <kernel/sysmem/debug.h>
+#include <graphics/gxm/sgxmkif_sce.h>
+#include <kernel/threadmgr_driver.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/acmgr.h>
+#include <driver/pervasive.h>
+#include <driver/power.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
+#include <driver/display_driver.h>
+#include <graphics/gxm/osfunc_sce.h>
 #include "gpu-blockheap.h"
 #include "mapped_memory_sce.h"
 #include "system_sce.h"
 #include "sgxkick_sce.h"
-#include <gpu/power_sce.h>
+#include <graphics/gxm/power_sce.h>
 
 #define DEVICE_MEMORY_HEAP_KERNEL 1
 #define DEVICE_MEMORY_HEAP_SHARED 2

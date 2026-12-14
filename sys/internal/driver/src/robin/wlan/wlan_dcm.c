@@ -1,18 +1,18 @@
 /* WLAN DCM family; this opening hook has no source-name debug record. */
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../robin/wlan/wlan_dcm.c"
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <sdif/sdif.h>
-#include <threadmgr/threadmgr.h>
-#include <wlanbt/wlanbt.h>
-#include <wlanbt/wlanbt_protocol.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/sdif.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/wlanbt.h>
+#include <driver/wlanbt_protocol.h>
 #include "../../wlanbt/wlanbt_internal.h"
-#include <intrmgr/intrmgr.h>
+#include <kernel/intrmgr.h>
 #include <string.h>
-#include <net_ps/netps_thread.h>
-#include <net_ps/net_ps_bsd.h>
-#include <net_ps/netdrv.h>
+#include <kernel/netps_thread.h>
+#include <kernel/net_ps_bsd.h>
+#include <kernel/netdrv.h>
 
 static const WlanLlcSnapPrefix gWlanRfc1042Prefix = {
 	.destinationSap = 0xaa,

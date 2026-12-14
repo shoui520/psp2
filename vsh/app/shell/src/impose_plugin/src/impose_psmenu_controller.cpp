@@ -20,10 +20,10 @@
 #include <widget/w_composite_drawer.h>
 #include <graphics/drawobj/draw_obj.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <inputdevice/pad/pad.h>
-#include <regmgr/regmgr.h>
-#include <ctrl/ctrl.h>
-#include <vshbridge/vshbridge.h>
+#include <inputdevice/pad.h>
+#include <kernel/regmgr.h>
+#include <driver/ctrl.h>
+#include <vshbridge.h>
 #include "../../livespace_db/lsdb_keys.h"
 #include "../../../popup_list.h"
 #include "impose.h"

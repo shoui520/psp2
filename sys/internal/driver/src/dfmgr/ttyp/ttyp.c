@@ -2,17 +2,17 @@
  * SceDeci4pTtyp: the TTYP channels (see ttyp.h).
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/pmmgr.h>
-#include <sysmem/procevent.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
-#include <deci4p_dfmgr/deci4p.h>
-#include <pamgr/pamgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/pmmgr.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/dfmgr/deci4p.h>
+#include <kernel/pamgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "ttyp.h"
 
 /* (inlined as in the original: their assertions report the caller's caller) */

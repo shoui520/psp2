@@ -7,11 +7,11 @@
 #include <dtrace/logging.h>
 #include <dtrace/utility.h>
 #include <dtrace/sce/solaris_cred.h>
-#include <intrmgr/syscall.h>
+#include <kernel/syscall.h>
 #include <kernel/error.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 #include <sceerror.h>
 #include "dtrace_client.h"
 #include "dtrace_client_list.h"

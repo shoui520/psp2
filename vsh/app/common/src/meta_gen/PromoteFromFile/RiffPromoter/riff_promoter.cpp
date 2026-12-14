@@ -380,11 +380,13 @@ int RiffPromoter::ParseRiff()
 	uint64_t pos = (uint64_t)m_pos;
 	uint64_t size = (uint64_t)m_fileSize;
 	if (pos < size) {
-		uint64_t tailStart = pos;
-		if (size >= 5000) {
-			uint64_t cand = size - 5000;
-			if (cand >= pos)
-				tailStart = cand;
+		uint64_t tailStart;
+		if (size < 5000) {
+			tailStart = pos;
+		} else {
+			tailStart = size - 5000;
+			if (tailStart < pos)
+				tailStart = pos;
 		}
 		ret = ParseChunks(tailStart, 0);
 		if (ret != 0)
@@ -452,18 +454,20 @@ extern "C" int RiffPromoterPromote(metagen::DbContext *dbCtx,
 	metagen::RiffPromoter *promoter = NULL;
 	int32_t configVer = -1;
 
-	if (fileCtx == NULL || fileCtx->filePath == NULL ||
-	    (promoter = new metagen::RiffPromoter()) == NULL ||
-	    promoter->Initialize() != 0 ||
-	    promoter->Parse(fileCtx->filePath, &meta) != 0) {
-		meta.status = 7;
-	} else {
+	metagen::PromoterFileContext *ctx = NULL;
+	if (fileCtx != NULL &&
+	    (ctx = fileCtx)->filePath != NULL &&
+	    (promoter = new metagen::RiffPromoter()) != NULL &&
+	    promoter->Initialize() == 0 &&
+	    promoter->Parse(ctx->filePath, &meta) == 0) {
 		promoter->Release();
+	} else {
+		meta.status = 7;
 	}
 
-	if (fileCtx != NULL) {
+	if (ctx != NULL) {
 		paf::string path;
-		path = fileCtx->filePath;
+		path = ctx->filePath;
 		if (!path.empty()) {
 			size_t slashPos = path.rfind("/", path.size(), sce_paf_strlen("/"));
 			if (slashPos != paf::string::npos) {

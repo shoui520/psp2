@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <plugin.h>
 #include <std/string>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../../shell.h"
 #include "../../livespace_db/livespace_db_internal.h"
 #include "../../livespace_db/lsdb_keys.h"

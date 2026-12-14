@@ -2,8 +2,8 @@
 #include <sce_atomic.h>
 #include <appmgr.h>
 #define _Static_assert(expression, message)
-#include <appmgr/appmgr.h>
-#include <processmgr/processmgr.h>
+#include <kernel/appmgr.h>
+#include <kernel/processmgr_driver.h>
 #undef _Static_assert
 #include "client_impl.h"
 #include "assert.h"

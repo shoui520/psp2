@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include <common/char_encoding.h>
 #include <graphics/drawobj/draw_obj.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <plugin.h>
 #include <timer/timer.h>
 #include <versatileparam/idparam.h>

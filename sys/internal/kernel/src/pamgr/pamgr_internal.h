@@ -4,16 +4,16 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <intrmgr/intrmgr_syscall.h>
-#include <sysmem/pl310_regs.h>
-#include <pamgr/perfmon_regs.h>
-#include <pamgr/coresight_regs.h>
-#include <sysmem/cp15.h>
-#include <pamgr/pamgr.h>
-#include <sysmem/sysroot.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/intrmgr_syscall.h>
+#include <kernel/sysmem/pl310_regs.h>
+#include <kernel/perfmon_regs.h>
+#include <kernel/coresight_regs.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/pamgr.h>
+#include <kernel/sysmem/sysroot.h>
 
 typedef void (*PamgrSyscallEnterCallback)(ThreadSyscallFrame *frame);
 typedef void (*PamgrSyscallLeaveCallback)(ThreadSyscallFrame *frame,

@@ -20,7 +20,7 @@
 #include <np/np_error.h>
 #include <np/np_manager.h>
 #include <np/np_signaling.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 
 #ifdef __cplusplus
 extern "C" {

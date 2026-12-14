@@ -1,16 +1,16 @@
 /* IMG perproc.c base; SCE native mapping/backing teardown deltas below. */
-#include <gpu/perproc_sce.h>
+#include <graphics/gxm/perproc_sce.h>
 #include "../handle-types.h"
 #include "../gpu-blockheap.h"
 #include "../mapped_memory_sce.h"
 #include <string.h>
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/uid_guid.h>
-#include <processmgr/processmgr.h>
-#include <gpu/osfunc_sce.h>
-#include <gpu/resman_sce.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/processmgr_driver.h>
+#include <graphics/gxm/osfunc_sce.h>
+#include <graphics/gxm/resman_sce.h>
 
 HASH_TABLE *psHashTab;
 extern PVRSRV_HANDLE_BASE *gpsKernelHandleBase;

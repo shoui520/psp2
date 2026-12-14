@@ -10,9 +10,9 @@
 #include <kernel/iofilemgr.h>
 #include <kernel/sysmem/memblock.h>
 #include <libkernel/libkernel.h>
-#include <update_mgr/update_mgr.h>
+#include <kernel/update_mgr.h>
 #include <updater_core/updater_core.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include "updater_log.h"
 #include "updater_memory.h"
 #include "spkg_group.h"

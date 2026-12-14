@@ -1,13 +1,13 @@
-#include <sysmem/suspend.h>
-#include <lowio/gpio.h>
+#include <kernel/sysmem/suspend.h>
+#include <driver/gpio.h>
 #include "update_internal.h"
-#include <syscon/syscon.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/dipsw.h>
-#include <power/power.h>
-#include <power/led.h>
+#include <driver/ernie/syscon.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/dipsw.h>
+#include <driver/power.h>
+#include <driver/led.h>
 #include "spkg.h"
-#include <deci4p_cpup/cpup.h>
+#include <driver/dfmgr/cpup.h>
 
 extern int updateSysconShutdownWorkaround;
 extern int updateSysconFirmwareUpdateStarted;

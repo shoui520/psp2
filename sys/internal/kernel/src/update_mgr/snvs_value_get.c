@@ -1,7 +1,7 @@
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "update_internal.h"
 #include "snvs.h"
-#include <syscon/syscon.h>
+#include <driver/ernie/syscon.h>
 
 extern uint32_t updateLastResult;
 

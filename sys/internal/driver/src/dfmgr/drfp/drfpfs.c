@@ -3,11 +3,11 @@
  * operation is a DRFP request to the host (Sony's drfpfs.c).
  */
 
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <iofilemgr/vfs.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/vfs.h>
 #include <kernel/error.h>
-#include <deci4p_drfp/deci4p_fs.h>
+#include <driver/dfmgr/deci4p_fs.h>
 #include "drfp_internal.h"
 
 #define DRFP_FS_NAME		"deci4p_drfp_dev_fs"

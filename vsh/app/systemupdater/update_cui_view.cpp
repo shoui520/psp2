@@ -5,7 +5,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <display/display.h>
+#include <driver/display_driver.h>
 #include <kernel/sysmem.h>
 #include <kernel/threadmgr.h>
 #include <libdbgfont.h>

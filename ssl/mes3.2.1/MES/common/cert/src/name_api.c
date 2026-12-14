@@ -1,7 +1,7 @@
 /* Filename is ours; common/cert/src follows recovered MES source paths. */
 #include <stddef.h>
 #include "../../../../CRYPTOCME/common/object.h"
-#include <libssl/name.h>
+#include <ssl/mes3.2.1/include/name.h>
 #include "ri_cert.h"
 #include "../../../../asn1.h"
 

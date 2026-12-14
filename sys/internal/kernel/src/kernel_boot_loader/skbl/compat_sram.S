@@ -16,7 +16,7 @@
  * suspend before it returns to the address saved with it.
  */
 
-#include <buserror/ssx_firewall_regs.h>
+#include <kernel/ssx_firewall_regs.h>
 
 	.syntax	unified
 

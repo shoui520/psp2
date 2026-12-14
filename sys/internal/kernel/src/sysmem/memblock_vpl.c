@@ -5,9 +5,9 @@
  * unmapped as a whole.
  */
 
-#include <sysmem/cp15.h>
+#include <kernel/sysmem/cp15.h>
 #include "sysmem_internal.h"
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 #define MEMBLOCK_OBJ_MODULE_CALL
 #include "memblock_obj_module.h"
 

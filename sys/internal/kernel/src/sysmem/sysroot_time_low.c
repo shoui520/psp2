@@ -5,7 +5,7 @@
  */
 
 #include <stdint.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 
 #if FW_DEBUG
 

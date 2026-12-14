@@ -7,8 +7,8 @@
 #include <dtrace/heap.h>
 #include <dtrace/sce/solaris_cyclic.h>
 #include <kernel/error.h>
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
 
 #define CYCLIC_LOW_EVF_STOP	0x1
 

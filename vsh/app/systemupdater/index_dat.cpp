@@ -6,17 +6,17 @@
 #include <scetypes.h>
 #include <file/localfile.h>
 #include <kernel/iofilemgr.h>
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include <libkernel/libkernel.h>
 #include <libsha256.h>
-#include <ss_mgr/ss_mgr.h>
+#include <sbl/ss_mgr.h>
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <std/string>
 #include <std/vector>
-#include <update_mgr/update_mgr.h>
+#include <kernel/update_mgr.h>
 #include <updater_core/updater_core.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include "index_dat.h"
 
 using namespace paf;

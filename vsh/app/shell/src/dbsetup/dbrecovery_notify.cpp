@@ -9,7 +9,7 @@
 #include <framework.h>
 #include <thread/thread.h>
 #include <ipmi/session.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 #include "../../shell.h"
 

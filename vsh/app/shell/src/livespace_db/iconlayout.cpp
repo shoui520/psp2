@@ -9,7 +9,7 @@
 #include <std/string.h>
 #include <std/algorithm>
 #include <file/localfile.h>
-#include <ini_file_processor/ini_file_processor.h>
+#include <vsh/app/common/include/ini_file_processor/ini_file_processor.h>
 #include "livespace_db_internal.h"
 
 PAF_VECTOR_INLINE_DTOR(int)

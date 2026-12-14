@@ -7,7 +7,7 @@
  * clears it.
  */
 
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "iofilemgr_internal.h"
 
 struct ThreadmgrWaitableClass g_ioErrorEventClass;

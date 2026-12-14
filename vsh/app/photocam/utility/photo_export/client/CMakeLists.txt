@@ -4,11 +4,11 @@
 enable_language(CXX)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	photo_export.cpp
-	../../../../../../sys/sdk/target/src/libsnc/i64mod.c
+	../../../../../../toolchains/libsnc/i64mod.c
 	weak_calls.c
-	../../../../../../sys/sdk/target/src/libsnc/i64ops.c
-	../../../../../../sys/sdk/target/src/libsnc/i32ops.c
-	../../../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
+	../../../../../../toolchains/libsnc/i64ops.c
+	../../../../../../toolchains/libsnc/i32ops.c
+	../../../../../../toolchains/libsnc/aeabi_div0.c
 )
 # Sony's psp2ld linked with --strip-unused: the runtime routines nothing calls are not in the original.
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
@@ -16,4 +16,4 @@ target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections
 	# psp2ld kept these, which nothing in the module calls
 	-Wl,--undefined=photoExportForwardOff -Wl,--undefined=photoExportForwardOn)
 # Sony built the 64-bit helpers with stack guards on every function
-set_source_files_properties(../../../../../../sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
+set_source_files_properties(../../../../../../toolchains/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)

@@ -4,7 +4,7 @@
 #pragma once
 
 #include <scetypes.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/cpu.h>
 
 /*
  * The boot save area: the start of SKBL's data (boot.c), which reset.S backs up on a cold

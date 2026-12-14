@@ -5,15 +5,15 @@
  * caller asks for it; the "ForL1WBWA" variants maintain L1 only.
  */
 
-#include <sysmem/cp15.h>
+#include <kernel/sysmem/cp15.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
 #include <fw.h>
-#include <sysmem/debug.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
 #if SYSMEM_NSKBL
-#include <kernel_boot_loader/kernel_boot_param.h>
+#include <kernel/kernel_boot_param.h>
 #include "mmu.h"
 #endif
 

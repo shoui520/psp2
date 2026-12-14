@@ -1,12 +1,12 @@
 /* Physical address translation and checked kernel/user buffer access. */
 
 #include <stdint.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <intrmgr/syscall.h>
-#include <vnz_wrapper/vnz_wrapper.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/syscall.h>
+#include <driver/vnz_wrapper.h>
 
 #include "ngs_platform.h"
 #include "ngs_system.h"

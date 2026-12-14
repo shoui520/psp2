@@ -6,9 +6,9 @@
 #include "location_internal.h"
 #include "../../../../plugins.h"
 #include <libnetctl.h>
-#include <appmgr/appmgr.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/appmgr.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
 #include <std/string.h>
 #include <system/system.h>
 #include <plugin.h>

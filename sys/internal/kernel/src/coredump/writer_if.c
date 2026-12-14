@@ -2,7 +2,7 @@
 
 #include "writer_internal.h"
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <string.h>
 #include <sceerror.h>
 

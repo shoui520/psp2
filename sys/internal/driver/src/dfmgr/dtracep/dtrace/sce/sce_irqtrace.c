@@ -8,10 +8,10 @@
 #include <dtrace/sce/dtrace_security.h>
 #include <dtrace/sce/solaris_ddi.h>
 #include <dtrace/sce/solaris_kmem.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
 
 #define IRQTRACE_NINTR		256
 #define IRQTRACE_NAME_LEN	32

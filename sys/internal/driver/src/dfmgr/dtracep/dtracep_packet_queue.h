@@ -5,7 +5,7 @@
  */
 #pragma once
 
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 #include <sys/list.h>
 
 /* the largest packet: its memory block */

@@ -14,10 +14,10 @@
 #pragma once
 
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <deci4p_dfmgr/deci4p.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/dfmgr/deci4p.h>
 
 #define LOADP_RECV_BUF_SIZE		0x11000
 #define LOADP_SEND_BUF_SIZE		(LOADP_RECV_BUF_SIZE + 0x3f)	/* aligned to 64 inside */

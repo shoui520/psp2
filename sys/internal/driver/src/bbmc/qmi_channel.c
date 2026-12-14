@@ -1,6 +1,6 @@
 /* Protocol-driver channel transitions. */
 #include "qmi_backend.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 /* name unknown: open the device and initialize its protocol client. */
 int qmiConnectTransport(unsigned int channel)

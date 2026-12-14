@@ -22,7 +22,7 @@
 #include <common/char_encoding.h>
 #include <timer/timer.h>
 #include <plugin.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../shell/plugins.h"
 #include "gamecard_installer_plugin.h"
 #include "../../shell/src/livespace_db/lsdb_keys.h"

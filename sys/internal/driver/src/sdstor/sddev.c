@@ -2,16 +2,16 @@
 #include <fw.h>
 #include <sceerror.h>
 #include <kernel/error.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sdstor_internal.h"
-#include <sysmem/debug.h>
-#include <syscon/syscon.h>
-#include <gcauthmgr/sblgcauthmgrgcauth.h>
-#include <sdif/sdif.h>
-#include <msif/msif.h>
-#include <umass/umass.h>
-#include <power/led.h>
-#include <lowio/pervasive.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/ernie/syscon.h>
+#include <sbl/sblgcauthmgrgcauth.h>
+#include <driver/sdif.h>
+#include <driver/msif.h>
+#include <driver/umass.h>
+#include <driver/led.h>
+#include <driver/pervasive.h>
 
 #if FW_DEBUG
 static const uint8_t sddevHardwarePorts[5] = { 0, 1, 255, 255, 3 };

@@ -6,9 +6,9 @@
  */
 
 #include <scetypes.h>
-#include <sysmem/sysmem.h>
-#include <coredump/coredump.h>
-#include <intrmgr/syscall.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/coredump.h>
+#include <kernel/syscall.h>
 #include "oal_internal.h"
 
 SceSize userDataCapacity;

@@ -7,8 +7,8 @@
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>
 #include <kernel/threadmgr.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
 #include <std/stdio.h>
 #include <std/stdlib.h>
 #include <std/string.h>

@@ -1,7 +1,7 @@
 #include <scetypes.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/sysmem/debug.h>
 #include "exfatfs_internal.h"
 
 int UVFAT_InitLockMountPoint(SceExfatfsFileSystem *fileSystem)

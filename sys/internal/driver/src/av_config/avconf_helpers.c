@@ -1,16 +1,16 @@
 /* Private AV configuration operations. */
 
 #include "av_config_internal.h"
-#include <regmgr/regmgr.h>
-#include <power/power.h>
-#include <display/display.h>
-#include <compat/compat.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/suspend.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/regmgr.h>
+#include <driver/power.h>
+#include <driver/display_driver.h>
+#include <driver/compat.h>
+#include <kernel/sysmem/cpu.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/threadmgr_driver.h>
 #include <stddef.h>
-#include <av_config/av_config.h>
+#include <driver/av_config.h>
 
 int avConfigSetEventFlag(unsigned int bits)
 {

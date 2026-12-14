@@ -2,7 +2,7 @@
 #pragma once
 
 #include "mount.h"
-#include <fios2/fios2.h>
+#include <kernel/fios2.h>
 
 typedef struct AppmgrVirtualMount {
 	AppmgrPfsMount *pfsMount;

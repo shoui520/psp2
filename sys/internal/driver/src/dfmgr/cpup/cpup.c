@@ -8,14 +8,14 @@
  * the results. One request is in flight at a time.
  */
 
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debug.h>
-#include <deci4p_dfmgr/deci4p.h>
-#include <deci4p_cpup/cpup.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/dfmgr/deci4p.h>
+#include <driver/dfmgr/cpup.h>
 
 #define CPUP_PROTOCOL		0x3000
 #define CPUP_BUF_SIZE		0x11000

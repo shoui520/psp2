@@ -1,18 +1,18 @@
 /* Application launch and arbitration helpers. */
 
 #include <fw.h>
-#include <sysmem/debug.h>
-#include <sysmem/barrier.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_event.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/pmmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_event.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/pmmgr.h>
 #include <appmgr.h>
 #include "app_state_internal.h"
-#include <processmgr/processmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/appmgr.h>
 #include "appmgr_app_event.h"
 #include "appmgr_event.h"
 #include "appmgr_device.h"
@@ -20,12 +20,12 @@
 #include "appmgr_core_internal.h"
 #include "appmgr_shell_event.h"
 #include "mount.h"
-#include <sysmem/sblaimgr.h>
-#include <acmgr/acmgr.h>
-#include <intrmgr/syscall.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/syscall.h>
 #include <kernel/error.h>
-#include <sysmem/uid_guid.h>
-#include <sysmem/qafmgr.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/qafmgr.h>
 #include <stdlib.h>
 
 extern SceUID g_appmgrMainMutexOwner;

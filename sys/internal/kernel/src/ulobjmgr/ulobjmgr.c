@@ -5,8 +5,8 @@
  * module_start and the process event handlers; Sony's file name for this
  * part is unknown.
  */
-#include <modulemgr/modulemgr.h>
-#include <sysmem/procevent.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/procevent.h>
 #include "ulobjmgr_internal.h"
 
 static SceUID g_ulobjProcEventHandler;

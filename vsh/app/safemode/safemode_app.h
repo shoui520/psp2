@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <update_mgr/update_mgr.h>
+#include <kernel/update_mgr.h>
 #include <std/string>
 #include <common/shared_ptr.h>
 #include <framework.h>
@@ -21,7 +21,7 @@
 #include <widget/w_progress_bar.h>
 #include <widget/w_rich_text.h>
 #include <job/job.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <bXCe/bxce_internal.h>
 #include <system_update/system_update_updatelistprocessor.h>
 #include <system_update/system_update_mtphttpfile.h>

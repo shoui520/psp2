@@ -8,19 +8,19 @@
  * base (saved in the syscon) and to the system time.
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/uid_guid.h>
-#include <sysmem/dipsw.h>
-#include <syscon/syscon.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysevent.h>
-#include <touch_dummy/touch_dummy.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/dipsw.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysevent.h>
+#include <driver/touch_dummy.h>
 #include "rtc_internal.h"
 #include <kernel/error.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 static int rtcSysEventHandler(int resume, int eventid, void *args, void *opt);
 static int rtcInitWork(void *argp);

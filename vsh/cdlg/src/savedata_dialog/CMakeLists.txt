@@ -16,10 +16,10 @@ psp2_module(vs0_sys_external_libcdlg_savedata KIND user COMPILER snc SOURCES
 	basic_segment_source.cpp
 	basic_visualizer.cpp
 	null_cell_source.cpp
-	../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
-	../../../../sys/sdk/target/src/libsnc/i32ops.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../toolchains/libsnc/aeabi_div0.c
+	../../../../toolchains/libsnc/i32ops.c
+	../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(vs0_sys_external_libcdlg_savedata PRIVATE
 	"${PSP2_SRC}/vsh/cdlg/src/savedata_dialog"

@@ -4,25 +4,25 @@
  * Function names marked 0.990 come from the prototype's strings; register
  * names are the LAN9500 datasheet's.
  */
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <sysmem/cpu.h>
-#include <sysmem/procevent.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sblaimgr.h>
-#include <usbd/usbd.h>
-#include <usbserv/usbserv.h>
-#include <idstorage/idstorage.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysmem.h>
+#include <sbl/sblaimgr.h>
+#include <driver/usbd.h>
+#include <driver/usbserv.h>
+#include <kernel/idstorage.h>
 #include <net/ether.h>
 #include <stddef.h>
 #include <string.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <net_ps/netdrv.h>
-#include <sysmem/sysevent_ids.h>
-#include <syscon/syscon.h>
-#include <sysmem/sysclib.h>
+#include <kernel/netdrv.h>
+#include <kernel/sysmem/sysevent_ids.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/sysmem/sysclib.h>
 
 /* power.c's definition takes a third argument, passed back to the callback; Sony's USB
  * Ethernet drivers call it with two and leave that one unset */

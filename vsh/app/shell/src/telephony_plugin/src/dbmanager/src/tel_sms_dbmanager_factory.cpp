@@ -4,7 +4,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "../tel_sms_dbmanager.h"
 
 namespace telephony {

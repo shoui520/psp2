@@ -16,11 +16,11 @@ psp2_module(vs0_vsh_common_mms_Mp3Promoter KIND user COMPILER snc SOURCES
 	../music_module_loader.cpp
 	../sensme_client.cpp
 	../text_encoding.cpp
-	../../../../../../../sys/sdk/target/src/libsnc/i64ops.c
-	../../../../../../../sys/sdk/target/src/libsnc/i32ops.c
-	../../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
-	../../../../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
+	../../../../../../../toolchains/libsnc/i64ops.c
+	../../../../../../../toolchains/libsnc/i32ops.c
+	../../../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../../../toolchains/libsnc/aeabi_div0.c
 )
 target_include_directories(vs0_vsh_common_mms_Mp3Promoter BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
@@ -36,11 +36,11 @@ target_link_options(vs0_vsh_common_mms_Mp3Promoter PRIVATE -Wl,--gc-sections
 	-Wl,--undefined=_ZN7metagen21TextEncodingConverterC2Ev -Wl,--undefined=_ZN7metagen21TextEncodingConverterD2Ev
 	-Wl,--undefined=_ZN7metagen12SensMeClientC2Ev)
 set_source_files_properties(
-	../../../../../../../sys/sdk/target/src/libsnc/i64ops.c
+	../../../../../../../toolchains/libsnc/i64ops.c
 	PROPERTIES COMPILE_DEFINITIONS LIBSNC_OMIT_SIGNED_DIVISION COMPILE_OPTIONS -Xssp=all
 )
 set_source_files_properties(
-	../../../../../../../sys/sdk/target/src/libsnc/i32ops.c
+	../../../../../../../toolchains/libsnc/i32ops.c
 	PROPERTIES COMPILE_DEFINITIONS LIBSNC_OMIT_MODULO
 )
 set_source_files_properties(

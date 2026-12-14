@@ -18,18 +18,18 @@
 
 #include <fw.h>
 #include <stddef.h>
-#include <sysmem/cpu.h>
-#include <sysmem/barrier.h>
-#include <sysmem/debug.h>
-#include <smsc_proxy/smsc_proxy.h>
-#include <sysmem/sysroot.h>
-#include <smsc_proxy/tzs_bridge.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/sysevent_ids.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysevent.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/smsc_proxy.h>
+#include <kernel/sysmem/sysroot.h>
+#include <driver/tzs_bridge.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysevent_ids.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
 
 #define SESSION_COUNT	64
 #define CHANNEL_COUNT	4

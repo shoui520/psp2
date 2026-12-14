@@ -4,8 +4,8 @@
  */
 #include <dtrace/sce/solaris_kmemcache.h>
 #include <dtrace/heap.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
 
 kmem_cache_t *kmem_cache_create(const char *name, size_t bufsize, size_t align,
     int (*constructor)(void *, void *, int), void (*destructor)(void *, void *),

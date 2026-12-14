@@ -1,17 +1,17 @@
 /* threadmgr.c */
 #include "private.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "priority_change.h"
 #include "scheduler.h"
 #include "syscall_context.h"
 #include "timer.h"
-#include <threadmgr/uid_waitable.h>
+#include <kernel/uid_waitable.h>
 #include <string.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/sysroot_threadmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot_threadmgr.h>
 #include <kernel/error.h>
 #include "event.h"
 #include "fast_mutex.h"
@@ -19,18 +19,18 @@
 #include "mutex.h"
 #include "affinity.h"
 #include <scetypes.h>
-#include <sysmem/memblock.h>
-#include <sysmem/spinlock.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/uid_class.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/utils.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_debugger.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/utils.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_debugger.h>
 #include "lw_mutex.h"
 
 /* SceThreadmgrForKernel_59D1D5B0: processmgr's process class */

@@ -5,8 +5,8 @@
  */
 
 #include <stddef.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
 #include <kernel/error.h>
 #include "drfp_internal.h"
 

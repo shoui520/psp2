@@ -4,9 +4,9 @@
  * clocks and the port configuration, in the original's order.
  */
 #include "lowio_internal.h"
-#include <threadmgr/threadmgr.h>
-#include <lowio/pervasive.h>
-#include <lowio/pervasive_pixel.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/pervasive.h>
+#include <driver/pervasive_pixel.h>
 #include "clock_transition_table.h"
 
 static inline __attribute__((always_inline)) int WriteClock(

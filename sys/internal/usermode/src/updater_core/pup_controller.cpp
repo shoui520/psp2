@@ -10,10 +10,10 @@
 #include <kernel/threadmgr.h>
 #endif
 #include <libkernel/libkernel.h>
-#include <ss_mgr/ss_mgr.h>
-#include <update_mgr/update_mgr.h>
-#include <update_mgr/pup_file.h>
-#include <vshbridge/vshbridge.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/update_mgr.h>
+#include <kernel/pup_file.h>
+#include <vshbridge.h>
 #include <updater_core/updater_core.h>
 #include "updater_log.h"
 #include "updater_memory.h"

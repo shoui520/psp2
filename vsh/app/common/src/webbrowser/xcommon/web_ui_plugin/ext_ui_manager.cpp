@@ -5,9 +5,9 @@
  * and UploadFileSizeFilter.
  */
 #include "web_ui_plugin_internal.h"
-#include <libScePhotoExport/photo_export.h>
-#include <libSceMusicExport/music_export.h>
-#include <libSceVideoExport/video_export.h>
+#include <vsh/app/common/include/libScePhotoExport/photo_export.h>
+#include <vsh/app/common/include/libSceMusicExport/music_export.h>
+#include <vsh/app/common/include/libSceVideoExport/video_export.h>
 #include <arm_neon.h>
 
 using namespace paf;

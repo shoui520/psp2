@@ -4,9 +4,9 @@
  */
 #include <dtrace/sce/solaris_hrtime.h>
 #include <dtrace/sce/solaris_thread.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 
 int maxclsyspri = 16;
 

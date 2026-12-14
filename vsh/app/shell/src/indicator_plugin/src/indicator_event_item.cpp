@@ -9,7 +9,7 @@
 #include <plugin.h>
 #include <framework.h>
 #include <std/string>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
 #include <widget/core/handler.h>
@@ -19,7 +19,7 @@
 #include <graphics/drawobj/text_obj.h>
 #include <graphics/text/text_layout.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "../../applauncher_plugin/src/applauncher.h"
 #include "../../../plugins.h"
 #include "../../livespace_db/lsdb_keys.h"

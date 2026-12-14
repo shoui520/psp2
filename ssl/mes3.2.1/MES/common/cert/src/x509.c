@@ -1,5 +1,5 @@
 /* Filename and private names are ours; component follows MES/common/cert/src. */
-#include <libssl/name.h>
+#include <ssl/mes3.2.1/include/name.h>
 #include "x509.h"
 #include "extension.h"
 #include "../../../../asn1.h"

@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <scetypes.h>
-#include <update_mgr/update_mgr.h>
+#include <kernel/update_mgr.h>
 #include "sbls.h"
 
 typedef struct SpkgThreadArgs {

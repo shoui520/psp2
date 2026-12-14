@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <std/string>
@@ -16,7 +16,7 @@
 #include <file/file.h>
 #include <file/localfile.h>
 #include <common/shared_ptr.h>
-#include <memory/pool_allocator.h>
+#include <allocator/pool_allocator.h>
 
 #include "game_plugin.h"
 #include "install_cleanup.h"

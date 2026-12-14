@@ -10,8 +10,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <memory/heap_allocator.h>
-#include <memory/range_allocator.h>
+#include <allocator/heap_allocator.h>
+#include <allocator/range_allocator.h>
 #include <std/list>
 #include <thread/thread.h>
 

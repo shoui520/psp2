@@ -2,7 +2,7 @@
  * The media every video has: a thumbnail in the .THM or .JPG file beside it, read whole.
  */
 #include <std/string.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "videoprofiler_byte_order.h"
 #include "videoprofiler_file.h"

@@ -10,7 +10,7 @@
 #include <std/string.h>
 #include <libkernel/libkernel.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "photo_export.h"
 
 struct SceAppUtilInitParam {

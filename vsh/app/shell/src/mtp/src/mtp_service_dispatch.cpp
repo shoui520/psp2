@@ -3,7 +3,7 @@
  * libmtp async request/completion bridges ("SERVICE", 0x812B51C6 - 0x812B67FF,
  * 0x812B81D0 - 0x812BC4EF, 0x81432738 - 0x814327DB).
  */
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "mtp_server_internal.h"
 
 /* ---------------------------------------------------------------------------

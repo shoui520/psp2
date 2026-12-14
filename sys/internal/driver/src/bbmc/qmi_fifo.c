@@ -1,7 +1,7 @@
 /* QMI transport packet queue. */
 #include <string.h>
 #include "qmi_fifo.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 QmiPacketFifo g_qmiPacketFifo;
 

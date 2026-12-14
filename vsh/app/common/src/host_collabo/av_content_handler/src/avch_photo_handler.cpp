@@ -7,9 +7,9 @@
 #include <scetypes.h>
 #include <std/string>
 #include <dir/dir.h>
-#include <sysmodule/sysmodule.h>
-#include <sysmodule/sysmodule_ids.h>
-#include <libScePhotoExport/photo_export.h>
+#include <kernel/sysmodule.h>
+#include <kernel/sysmodule_ids.h>
+#include <vsh/app/common/include/libScePhotoExport/photo_export.h>
 #include <common/path.h>
 #include <file/localfile.h>
 #include <kernel/iofilemgr.h>

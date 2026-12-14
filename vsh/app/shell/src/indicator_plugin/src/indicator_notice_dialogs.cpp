@@ -28,7 +28,7 @@ _Tree<_Tmap_traits<SceInt64, int, less<SceInt64> > >::_Tree() : count(0)
 #include <thread/thread.h>
 #include <widget/core/widget.h>
 #include <widget/core/handler.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../impose_plugin/src/impose.h"
 #include "indicator.h"
 

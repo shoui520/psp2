@@ -3,9 +3,9 @@
  * and cross calls run on every CPU through the thread manager.
  */
 #include <sys/dtrace_impl.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/cpu.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/threadmgr_driver.h>
 
 static void dtrace_sync_func(void)
 {

@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include <post_ss_mgr/zlib.h>
+#include <sbl/zlib.h>
 #include "oal_internal.h"
 
 typedef struct Writer Writer;

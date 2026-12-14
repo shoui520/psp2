@@ -8,7 +8,7 @@
 #include <common_dialog.h>
 #include <netcheck_dialog.h>
 #include <libkernel/libkernel.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <std/new>
 #include <std/stdlib.h>
 #include <std/string.h>

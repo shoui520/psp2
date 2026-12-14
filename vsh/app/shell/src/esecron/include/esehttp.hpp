@@ -17,11 +17,11 @@
 #include <common/state_check.h>
 #include <kernel/libkernel.h>
 #include <kernel/sysmem/memblock.h>
-#include <sysmodule/sysmodule.h>
-#include <sysmodule/sysmodule_ids.h>
-#include <libScePhotoExport/photo_export.h>
-#include <libSceMusicExport/music_export.h>
-#include <libSceVideoExport/video_export.h>
+#include <kernel/sysmodule.h>
+#include <kernel/sysmodule_ids.h>
+#include <vsh/app/common/include/libScePhotoExport/photo_export.h>
+#include <vsh/app/common/include/libSceMusicExport/music_export.h>
+#include <vsh/app/common/include/libSceVideoExport/video_export.h>
 
 /* the parameters a request's query may carry, each set for some kinds of request */
 enum BgdlQueryParam {

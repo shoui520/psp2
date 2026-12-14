@@ -1,10 +1,10 @@
 /* Registered-device queries; original source filename unavailable. */
 #include <string.h>
-#include <intrmgr/intrmgr.h>
-#include <bt/bt_registered.h>
+#include <kernel/intrmgr.h>
+#include <driver/bt_registered.h>
 #include "bt_internal.h"
 #include "bt_transport.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 extern BtRegisteredOutput gBtRegisteredInfo;
 

@@ -10,7 +10,7 @@
 #include <std/vector>
 #include <std/map>
 #include <std/set>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 /* SceEmailEngine event IDs */
 #define EMAIL_EV_NEW_MESSAGE_LIST_START		1100

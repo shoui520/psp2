@@ -4,8 +4,8 @@
 #ifndef SGXKICK_SCE_H
 #define SGXKICK_SCE_H
 
-#include <gpu/sgxinit_sce.h>
-#include <gpu/sgxutils_sce.h>
+#include <graphics/gxm/sgxinit_sce.h>
+#include <graphics/gxm/sgxutils_sce.h>
 #include "sync_sce.h"
 #include "transfer_sce.h"
 

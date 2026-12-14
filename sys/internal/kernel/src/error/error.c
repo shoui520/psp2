@@ -10,18 +10,18 @@
  * records); the ones below are descriptive.
  */
 
-#include <sysmem/sysclib.h>
-#include <sysmem/uid_guid.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <rtc/rtc.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/rtc.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <iofilemgr/iofilemgr.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysevent.h>
-#include <intrmgr/syscall.h>
-#include <error/error.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/syscall.h>
+#include <kernel/error_driver.h>
 
 #define HISTORY_ENTRIES		10
 #define HISTORY_PATH		"vd0:history/data.bin"

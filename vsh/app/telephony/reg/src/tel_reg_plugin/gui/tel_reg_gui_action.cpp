@@ -10,7 +10,7 @@
 #include <plugin.h>
 #include <thread/thread.h>
 #include <versatileparam/idparam.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "tel_reg_gui_action.h"
 #include "tel_reg_dialog_callback_object.h"
 #include "tel_reg_pin_input_gui.h"

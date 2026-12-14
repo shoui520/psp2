@@ -8,9 +8,9 @@
 #include <vectormath.h>
 #include <graphics/drawobj/web_obj.h>
 #include <graphics/surface/surface.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v3.h>
-#include <widget/web_rect.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v3.h>
+#include <webcore/web_rect.h>
 
 namespace paf {
 namespace graph {

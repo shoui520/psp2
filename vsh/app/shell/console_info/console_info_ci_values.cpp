@@ -8,7 +8,7 @@
 #include <std/string>
 #include <std/string.h>
 #include <std/stdio.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "console_info.h"
 
 using namespace paf;

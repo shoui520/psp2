@@ -12,8 +12,8 @@
 #include <std/string.h>
 #include <std/string>
 #include <kernel/iofilemgr.h>
-#include <appmgr/appmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/appmgr.h>
+#include <vshbridge.h>
 #include <common/shared_ptr.h>
 #include <common/string_util.h>
 #include <buffer/buffer.h>

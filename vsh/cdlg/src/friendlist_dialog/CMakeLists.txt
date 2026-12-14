@@ -66,13 +66,13 @@ psp2_module(vs0_sys_external_libcdlg_friendlist KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
 	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
-	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
-	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 )
 
 target_include_directories(vs0_sys_external_libcdlg_friendlist PRIVATE
@@ -135,11 +135,11 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
 	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
-	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector")
 # libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
-set_property(SOURCE ${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+set_property(SOURCE ${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
@@ -148,7 +148,7 @@ set_source_files_properties(
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
-	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/shell_text_util.cpp

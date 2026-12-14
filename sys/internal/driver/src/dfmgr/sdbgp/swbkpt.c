@@ -5,9 +5,9 @@
 
 #include <string.h>
 #include <scetypes.h>
-#include <sysmem/cp15.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
 #include "sdbgp_internal.h"
 
 /* What a BKPT's immediate says about why the core stopped. */

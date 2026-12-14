@@ -8,8 +8,8 @@
 #define THREADMGR_FAST_MUTEX_H
 
 #include "private.h"
-#include <threadmgr/uid_waitable.h>
-#include <threadmgr/fast_mutex.h>
+#include <kernel/uid_waitable.h>
+#include <kernel/fast_mutex.h>
 
 #define FAST_MUTEX_ATTR_RECURSIVE	0x00000002
 #define FAST_MUTEX_ATTR_CEILING		0x00000004

@@ -10,12 +10,12 @@
 #include <vectormath.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/color.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/effects/fft_wave.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <graphics/drawobj/fft_wave.h>
 #include <graphics/drawobj/draw_env_flush.h>
 #include <graphics/drawobj/draw_obj.h>
-#include <graphics/effects/wave_renderer.h>
-#include <graphics/effects/wave_switch.h>
+#include <graphics/drawobj/wave_renderer.h>
+#include <graphics/drawobj/wave_switch.h>
 #include <std/string>
 
 namespace paf {

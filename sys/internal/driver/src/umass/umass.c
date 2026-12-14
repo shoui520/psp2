@@ -1,20 +1,20 @@
 /* USB bulk-only mass storage for the Dolce safe-mode boot image. */
 #include <stddef.h>
 #include <stdint.h>
-#include <sysmem/barrier.h>
-#include <usbd/usbd.h>
-#include <usbserv/usbserv.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/barrier.h>
+#include <driver/usbd.h>
+#include <driver/usbserv.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/cpu.h>
 #include <kernel/error.h>
-#include <umass/umass.h>
-#include <usbstor/scsi.h>
+#include <driver/umass.h>
+#include <driver/scsi.h>
 
 #define UMASS_ERROR(n) ((int)(0x802a0000U | (n))) /* official names unavailable */
 #define logError(func, fmt, ...) SceDebugForDriver_391B74B7("[Umass]%08x:%s: " fmt, \

@@ -13,13 +13,13 @@
 #include <common/string_util.h>
 #include <graphics/surface/surface_pool.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <plugin.h>
 #include <thread/thread.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/handler.h>
 #include <widget/core/widget.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "impose_net_plugin.h"
 
 using namespace paf;

@@ -8,7 +8,7 @@
 #include <std/string>
 #include <std/vector>
 #include <framework.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include "dbrecovery_recoverer.h"
 #include "mg_video_promoter.h"
 

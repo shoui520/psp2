@@ -10,7 +10,7 @@
 #include <std/string>
 #include <common/shared_ptr.h>
 #include <common/string_util.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
 #include <widget/w_composite_drawer.h>

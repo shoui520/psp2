@@ -5,13 +5,13 @@
  */
 
 #include <kernel/error.h>
-#include <modulemgr/modulemgr.h>
-#include <modulemgr/modulemgr_debugger.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/uid_guid.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/modulemgr_debugger.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/uid_guid.h>
 #include "dbgp_internal.h"
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 /* the module list and the library list use a larger buffer */
 #define DBGP_LIBRARY_BUF_SIZE	0x32000

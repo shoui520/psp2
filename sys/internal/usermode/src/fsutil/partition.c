@@ -1,9 +1,9 @@
 /* Storage partition selection and formatting. */
 
-#include <sysmem/debug.h>
-#include <sdstor/mbr.h>
-#include <sdstor/sdstor.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/mbr.h>
+#include <driver/sdstor.h>
+#include <kernel/iofilemgr_driver.h>
 #include <stdint.h>
 #include <string.h>
 #include "partition.h"

@@ -16,7 +16,7 @@
 #include <inputdevice/inputdevice.h>
 #include <widget/core/widget.h>
 #include <widget/core/handler.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 #include "shell.h"
 #include "plugins.h"

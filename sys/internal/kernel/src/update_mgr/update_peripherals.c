@@ -1,11 +1,11 @@
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysroot.h>
-#include <syscon/syscon.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
+#include <driver/ernie/syscon.h>
 #include "update_internal.h"
-#include <sysmem/sblaimgr.h>
-#include <touch/touch.h>
-#include <motion/motion_dev.h>
-#include <deci4p_cpup/cpup.h>
+#include <sbl/sblaimgr.h>
+#include <driver/touch.h>
+#include <driver/motion_dev.h>
+#include <driver/dfmgr/cpup.h>
 
 #pragma weak sceDeci4pCpupInquireVersionForDriver
 

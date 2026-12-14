@@ -1,7 +1,7 @@
 /* Debug handler registration and assertion-level state. */
 #include <stdint.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sysmem_boot.h"
 #include "sysmem_internal.h"
 

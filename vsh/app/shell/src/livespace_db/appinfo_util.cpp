@@ -3,7 +3,7 @@
  * element by its attributes.
  */
 #include "livespace_db_internal.h"
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 
 /*
  * A liveitem's pokesute tag (on, off, or none without one) in *result; 1 when it is shown, for

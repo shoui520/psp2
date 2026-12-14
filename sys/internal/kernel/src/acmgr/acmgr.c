@@ -10,11 +10,11 @@
  * GetFSAttributeByThreadAccessLevel; syslibtrace: HasCapability, IsGameProgram;
  * applier: GetMediaType), otherwise <Library>_<NID>.
  */
-#include <sysmem/ctype.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysroot_acmgr.h>
+#include <kernel/sysmem/ctype.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysroot_acmgr.h>
 #include "acmgr_internal.h"
 
 /*

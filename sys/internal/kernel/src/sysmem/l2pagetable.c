@@ -3,8 +3,8 @@
  * counts the pages mapped through it, under its own lock.
  */
 
-#include <kernel_boot_loader/kernel_boot_param.h>
-#include <sysmem/sysroot.h>
+#include <kernel/kernel_boot_param.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sysmem_internal.h"
 #include "memblock_obj_module.h"
 

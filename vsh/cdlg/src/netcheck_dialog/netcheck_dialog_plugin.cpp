@@ -11,7 +11,7 @@
 #include <common_dialog.h>
 #include <netcheck_dialog.h>
 #include <std/string.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <framework.h>
 #include <plugin.h>
 #include <module/module.h>

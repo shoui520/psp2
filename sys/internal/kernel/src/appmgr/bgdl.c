@@ -1,11 +1,11 @@
 /* Background-download queue storage and publication. */
 
-#include <intrmgr/syscall.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
-#include <appmgr/appmgr.h>
-#include <appmgr/appmgr_rdrfp.h>
+#include <kernel/appmgr.h>
+#include <kernel/appmgr_rdrfp.h>
 #include "app_state_internal.h"
 
 extern SceUID g_appmgrCoreHeap;

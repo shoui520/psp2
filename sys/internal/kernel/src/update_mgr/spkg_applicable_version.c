@@ -1,7 +1,7 @@
 #include "update_internal.h"
 #include "spkg_hardware.h"
-#include <sysmem/sysclib.h>
-#include <sysmem/sblaimgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <sbl/sblaimgr.h>
 
 int SpkgInfoUtilGetApplicableVersion(int type, UpdateApplicableVersion *info)
 {

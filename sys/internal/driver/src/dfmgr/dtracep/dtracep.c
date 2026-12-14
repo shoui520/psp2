@@ -7,11 +7,11 @@
  */
 #include <dtrace/logging.h>
 #include <dtrace/sce/solaris_cyclic.h>
-#include <sysmem/debug.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysevent.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/threadmgr_driver.h>
 #include <kernel/error.h>
 #include "dtracep.h"
 #include "dtracep_command.h"

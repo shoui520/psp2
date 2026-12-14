@@ -6,7 +6,7 @@
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <std/new>
 #include <std/string.h>
 #include <std/string>

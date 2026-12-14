@@ -6,7 +6,7 @@
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>
 #include <appmgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <std/new>
 #include <std/string.h>
 #include <std/string>

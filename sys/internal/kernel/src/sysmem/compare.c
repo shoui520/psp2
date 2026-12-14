@@ -1,8 +1,8 @@
 /* The constant-time compare; memcmp itself is CompareMemoryCore (compare_core.S). */
 #include <stddef.h>
 #include <stdint.h>
-#include <sysmem/barrier.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/sysmem/sysclib.h>
 
 int timingsafe_memcmp(const void *left, const void *right, size_t count)
 {

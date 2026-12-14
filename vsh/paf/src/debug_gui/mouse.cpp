@@ -4,7 +4,7 @@
  * button and the second pointer.
  */
 #include <graphics/gutil.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/touchscreen.h>
 #include <src/common/frame_count.h>
 
 using namespace paf;

@@ -9,12 +9,12 @@
 #include <stdint.h>
 #include <std/list>
 #include <common/string_util.h>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/v2.h>
 #include <url/url.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
-#include <widget/web_context_menu_info.h>
-#include <widget/web_controller.h>
+#include <webcore/web_context_menu_info.h>
+#include <webcore/web_controller.h>
 #include <widget/w_webview_base.h>
 
 namespace paf {

@@ -1,5 +1,5 @@
 #include "update_internal.h"
-#include <deci4p_cpup/cpup.h>
+#include <driver/dfmgr/cpup.h>
 #include "spkg.h"
 
 extern int updateCpupContext, updateCpupUpdateTriggered;

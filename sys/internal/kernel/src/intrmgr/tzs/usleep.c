@@ -6,8 +6,8 @@
  */
 
 #include "intrmgr.h"
-#include <sysmem/cpu.h>
-#include <systimer/timer_regs.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/timer_regs.h>
 
 #define USLEEP_TIMER		7
 #define USLEEP_INTR		0x87

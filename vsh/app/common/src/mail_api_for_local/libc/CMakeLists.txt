@@ -4,9 +4,9 @@ enable_language(CXX)
 # names its file; the file is named by the module (ours). SNC's runtime follows it.
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	mail_api_for_local_libc.cpp
-	../../../../../../sys/sdk/target/src/libsnc/pure_virt.c
-	../../../../../../sys/sdk/target/src/libsnc/weak_calls.c
-	../../../../../../sys/sdk/target/src/libsnc/error.c
+	../../../../../../toolchains/libsnc/pure_virt.c
+	../../../../../../toolchains/libsnc/weak_calls.c
+	../../../../../../toolchains/libsnc/error.c
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections
@@ -15,5 +15,5 @@ target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections
 # the C++ library is compiled with the SDK's headers, which its templates need whole
 target_include_directories(${PSP2_TARGET} BEFORE PRIVATE $ENV{PSP2_SDK}/target/include)
 set_source_files_properties(
-	../../../../../../sys/sdk/target/src/libsnc/error.c PROPERTIES
+	../../../../../../toolchains/libsnc/error.c PROPERTIES
 	LANGUAGE CXX COMPILE_OPTIONS "-Tp;-Xblxcall=1")

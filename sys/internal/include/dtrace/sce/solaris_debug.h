@@ -6,7 +6,7 @@
 #pragma once
 
 #include <stdarg.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <dtrace/logging.h>
 
 #define SCE_PURE_ASSERT(_cond)		SCE_DBG_ASSERT((_cond), __LINE__)

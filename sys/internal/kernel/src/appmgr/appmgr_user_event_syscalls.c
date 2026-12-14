@@ -1,7 +1,7 @@
 /* User-memory copies for application system-event delivery. */
 
-#include <intrmgr/syscall_copy.h>
-#include <appmgr/appmgr.h>
+#include <kernel/syscall_copy.h>
+#include <kernel/appmgr.h>
 #include "appmgr_event.h"
 
 typedef struct AppmgrSystemEventArguments {

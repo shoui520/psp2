@@ -7,7 +7,7 @@
 #define LS_PLUGIN_H
 
 #include <scetypes.h>
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include "be_log.h"
 
 /* What the library reports to the host's listener. */

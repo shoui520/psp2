@@ -2,7 +2,7 @@
  * applauncher_input.cpp: the listener of the home's input (0x810C9B58-0x810C9BEE). The file's
  * name is ours (PLACEHOLDER).
  */
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/touchscreen.h>
 #include "applauncher_home.h"
 
 /* listening to the pad (0x810C9B58) */

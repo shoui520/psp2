@@ -1,6 +1,6 @@
 /* Legacy 8 kHz capture queue; original source filename unavailable. */
 #include "audioin_internal.h"
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 void initializeAudioInLegacyQueue(void)
 {

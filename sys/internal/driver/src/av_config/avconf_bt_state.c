@@ -1,12 +1,12 @@
 /* Bluetooth audio device state and event handling. */
 
 #include "av_config_internal.h"
-#include <bt/bt_registered.h>
-#include <bt/bt_event.h>
-#include <bt/bt_audio.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cpu.h>
+#include <driver/bt_registered.h>
+#include <driver/bt_event.h>
+#include <driver/bt_audio.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
 
 void avConfigReadBtDevice(AvConfigBtAudioState *bt, SceUInt64 address)
 {

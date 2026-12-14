@@ -1,7 +1,7 @@
 /* Received packet and control-client completion notifications. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "qmi_backend.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 /* name unknown: turn the packet category and control reply into an event. */
 int qmiNotifyClientPacket(QmiClientInstance *instance, unsigned int packetType,

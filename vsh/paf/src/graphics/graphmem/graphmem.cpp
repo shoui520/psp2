@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include <gxm.h>
 #include <kernel/sysmem/memblock.h>
-#include <sysmem/memblock.h>
+#include <kernel/sysmem/memblock_driver.h>
 #include <common/common_internal.h>
 #include <graphics/graphmem/graphmem.h>
 #include <std/list>

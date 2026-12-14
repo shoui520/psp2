@@ -10,23 +10,23 @@
 #pragma once
 
 /* the ForTZS imports under their os0 names, before any declaration */
-#include <sysmem/debug_tzs.h>
+#include <kernel/sysmem/debug_tzs.h>
 
 #include <fw.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/debug.h>
-#include <intrmgr/intrmgr_tzs.h>
-#include <lowio/pervasive_regs.h>
-#include <lowio/mailbox_regs.h>
-#include <lowio/uart_regs.h>
-#include <compat/grab_regs.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/intrmgr_tzs.h>
+#include <driver/pervasive_regs.h>
+#include <driver/mailbox_regs.h>
+#include <driver/uart_regs.h>
+#include <driver/grab_regs.h>
 #include "emc_regs.h"
-#include <sysmem/dipsw.h>
+#include <kernel/sysmem/dipsw.h>
 
 #define ALL_CPUS			0xf	/* an interrupt's target CPUs */
 

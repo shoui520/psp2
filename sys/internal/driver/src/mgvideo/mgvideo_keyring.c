@@ -1,8 +1,8 @@
 /* Descriptive file name: no source-file debug records exist in the original. */
 #include "mgvideo_private.h"
 #include "mgvideo_result.h"
-#include <sysmem/sysclib.h>
-#include <magicgate/magicgate.h>
+#include <kernel/sysmem/sysclib.h>
+#include <sbl/magicgate.h>
 
 int loadVideoKeyring(MgVideoContext *context)
 {

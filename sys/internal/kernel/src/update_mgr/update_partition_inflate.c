@@ -1,6 +1,6 @@
-#include <post_ss_mgr/zlib.h>
-#include <update_mgr/update_mgr.h>
-#include <threadmgr/threadmgr.h>
+#include <sbl/zlib.h>
+#include <kernel/update_mgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "update_objects.h"
 
 int UpdateUtilInflateWritePartition(const void *input, uint64_t size,

@@ -11,7 +11,7 @@
 #include <std/vector>
 #include <common/shared_ptr.h>
 #include <common/job_slots.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <timer/timer.h>
 #include <plugin.h>
 #include <widget/w_file_list.h>

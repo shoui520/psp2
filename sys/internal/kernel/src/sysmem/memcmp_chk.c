@@ -2,8 +2,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <fw.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
 
 extern int CompareMemoryCore(const void *left, const void *right, size_t size);
 

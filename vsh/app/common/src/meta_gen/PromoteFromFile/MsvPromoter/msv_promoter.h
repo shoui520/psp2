@@ -19,7 +19,7 @@ extern "C" {
 #include <std/stdio.h>
 #include <std/string>
 #include <std/vector>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <module/module.h>
 #include <thread/thread.h>
 #include <datetime/datetime.h>

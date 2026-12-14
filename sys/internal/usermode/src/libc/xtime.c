@@ -4,7 +4,7 @@
  */
 #include <time.h>
 
-#include <processmgr/processmgr.h>
+#include <kernel/processmgr_driver.h>
 
 #include "xthrpsp2.h"
 

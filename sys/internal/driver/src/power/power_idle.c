@@ -3,8 +3,8 @@
  */
 
 #include "power_private.h"
-#include <sysmem/uid_guid.h>
-#include <power/power.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <driver/power.h>
 
 /* exported, and inlined in this unit as in the original */
 

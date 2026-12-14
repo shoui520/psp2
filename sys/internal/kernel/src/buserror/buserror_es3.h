@@ -20,15 +20,15 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <sysmem/debug.h>
-#include <lowio/pervasive_regs.h>
-#include <compat/grab_regs.h>
-#include <dmacmgr/dmac_regs.h>
-#include <buserror/lpddr2_regs.h>
-#include <pamgr/perfmon_regs.h>
-#include <sdbgsdio/sdio_window.h>
-#include <buserror/ssx_firewall_regs.h>
-#include <systimer/timer_regs.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/pervasive_regs.h>
+#include <driver/grab_regs.h>
+#include <kernel/dmac_regs.h>
+#include <kernel/lpddr2_regs.h>
+#include <kernel/perfmon_regs.h>
+#include <driver/dfmgr/sdio_window.h>
+#include <kernel/ssx_firewall_regs.h>
+#include <kernel/timer_regs.h>
 
 #pragma push_macro("__FILE_NAME__")
 #pragma GCC diagnostic push
@@ -100,8 +100,8 @@ typedef struct SsxAgentRegs {
 
 #define DEBUG_BUS		0xec500000
 
-#include <buserror/buserror_types.h>
-#include <sysmem/sysclib.h>
+#include <kernel/buserror_types.h>
+#include <kernel/sysmem/sysclib.h>
 
 /* is the device out of reset and clocked */
 #define PERVASIVE_IS_ON(device)						\

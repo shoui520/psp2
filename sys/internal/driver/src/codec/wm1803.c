@@ -1,14 +1,14 @@
 /* WM1803 codec implementation. Internal names without debug records are unknown. */
-#include <threadmgr/fast_mutex_object.h>
-#include <sysmem/suspend.h>
-#include <lowio/i2c.h>
-#include <syscon/syscon.h>
-#include <sysmem/sblaimgr.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/sysmem/suspend.h>
+#include <driver/i2c.h>
+#include <driver/ernie/syscon.h>
+#include <sbl/sblaimgr.h>
 #include <string.h>
-#include <codec/codec.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysevent_ids.h>
-#include <threadmgr/threadmgr.h>
+#include <driver/codec.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysevent_ids.h>
+#include <kernel/threadmgr_driver.h>
 
 /* name unknown: packed burst descriptors used by the initialization scripts. */
 struct CodecBurst {

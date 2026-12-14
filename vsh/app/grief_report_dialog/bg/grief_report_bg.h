@@ -9,7 +9,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <plugin.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 enum {
 	GRIEF_BG_ERR_INVALID_PARAM = (int)0x80106601,

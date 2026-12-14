@@ -7,9 +7,9 @@
  * from their pfsmgr rework, not Sony's records).
  */
 
-#include <sysmem/sysclib.h>
-#include <sysmem/utils.h>
-#include <ss_mgr/ss_mgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/utils.h>
+#include <sbl/ss_mgr.h>
 #include "../pfsmgr_internal.h"
 
 /* the hmac keys of the file and icv key derivations, and the CBC IV the

@@ -5,7 +5,7 @@
  * held are masked until they are released, and the sticks read as centred
  * until they come back to the centre.
  */
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include <ctrl.h>
 #include <std/list>
 #include <std/string.h>

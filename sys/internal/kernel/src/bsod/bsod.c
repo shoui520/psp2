@@ -1,15 +1,15 @@
 /* SceKernelBlueScreenOfDeath startup and public compatibility entry. */
-#include <compat/compat_regs.h>
-#include <sysmem/cp15.h>
-#include <excpmgr/excpmgr_cpu.h>
-#include <sysmem/sysroot.h>
+#include <driver/compat_regs.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/excpmgr_cpu.h>
+#include <kernel/sysmem/sysroot.h>
 
 #include "bsod_internal.h"
 #include "exception_record.h"
 #include "report_data.h"
-#include <intrmgr/intrmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 
 BsodDisplay s_bsodDisplay;
 int s_bsodQafEnabled;

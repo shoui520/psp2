@@ -7,8 +7,8 @@
 #include <kernel/iofilemgr_stat.h>
 #include <kernel/processmgr.h>
 #include <appmgr.h>
-#include <npdrm/npdrm.h>
-#include <sysmodule/sysmodule.h>
+#include <sbl/npdrm.h>
+#include <kernel/sysmodule.h>
 #include <std/string.h>
 #include <std/string>
 #include <common/shared_ptr.h>

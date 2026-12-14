@@ -1,10 +1,10 @@
 /* IMG power.c base; SCE deltas are marked beside their native paths. */
-#include <gpu/device_sce.h>
-#include <gpu/power_sce.h>
+#include <graphics/gxm/device_sce.h>
+#include <graphics/gxm/power_sce.h>
 #include "../gpu-dump.h"
 #include <stdarg.h>
 #include <stddef.h>
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 
 /* Pristine IMG state words, ordered as in the SCE native data. */
 static IMG_BOOL gbInitServerRunning = IMG_FALSE;

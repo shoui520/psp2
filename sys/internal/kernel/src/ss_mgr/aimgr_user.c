@@ -1,8 +1,8 @@
 /* Aimgr syscalls: the OpenPSID for user processes. */
 #include "ssmgr_internal.h"
-#include <sysmem/sysmem.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/sblaimgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/syscall.h>
+#include <sbl/sblaimgr.h>
 
 /* kept out of line in every build */
 __attribute__((noinline))

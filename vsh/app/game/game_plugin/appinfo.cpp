@@ -14,10 +14,10 @@
 #include <dir/dir.h>
 #include <file/file.h>
 #include <file/localfile.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include <plugin.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <common/shared_ptr.h>
 
 #include "../../shell/src/livespace_db/lsdb_keys.h"

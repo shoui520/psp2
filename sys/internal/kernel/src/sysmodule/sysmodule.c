@@ -8,19 +8,19 @@
  */
 
 #include <fw.h>
-#include <sysmodule/sysmodule.h>
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/procevent.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmodule.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/qafmgr.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
 #include <stddef.h>
 
 #define SYSMODULE_LIBS		0x7d

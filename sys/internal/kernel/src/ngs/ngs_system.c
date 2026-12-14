@@ -3,10 +3,10 @@
 #include <scetypes.h>
 #include <string.h>
 #include <kernel/error.h>
-#include <sysmem/sysroot.h>
-#include <vnz_wrapper/vnz_wrapper.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <driver/vnz_wrapper.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysmem.h>
 #include <ngs/error.h>
 #include "ngs_module_memory.h"
 #include "ngs_system.h"

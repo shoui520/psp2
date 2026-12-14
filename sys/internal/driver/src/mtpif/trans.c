@@ -1,14 +1,14 @@
 /* SceMtpIfDriver: privileged MTP transport and bounded user-buffer staging. */
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <mtpif/mtpif.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <intrmgr/syscall.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/procevent.h>
+#include <driver/mtpif.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/syscall.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/procevent.h>
 
 #define MTP_BUFFER_SIZE	0x10000
 

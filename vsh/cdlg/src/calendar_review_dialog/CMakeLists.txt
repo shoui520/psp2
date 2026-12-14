@@ -187,16 +187,16 @@ psp2_module(vs0_sys_external_libcdlg_calendar_review KIND user COMPILER snc SOUR
 	../../../app/common/src/np/np_community/np_community.c
 	../../../app/common/src/np/np_community/np_community_profile.c
 	../../../../sys/sdk/target/src/base64/base64.c
-	../../../../sys/sdk/target/src/aes/aes.S
-	../../../../sys/sdk/target/src/aes/libaes.c
-	../../../../sys/sdk/target/src/libSceVshBridge_stub/vshbridge_sbl_stub.c
+	../../../../sys/internal/usermode/src/libaes/aes.S
+	../../../../sys/internal/usermode/src/libaes/libaes.c
+	../../../../sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
 	src/vshbridge_rtc_conf_stub.c
-	../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
-	../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
-	../../../../sys/sdk/target/src/libsnc/i32ops.c
-	../../../../sys/sdk/target/src/libsnc/i64ops.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
+	../../../../toolchains/libsnc/aeabi_div0.c
+	../../../../toolchains/libsnc/i32ops.c
+	../../../../toolchains/libsnc/i64ops.c
+	../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../toolchains/libsnc/unwind_pr1.c
 )
 
 target_include_directories(vs0_sys_external_libcdlg_calendar_review PRIVATE
@@ -278,16 +278,16 @@ set_source_files_properties(
 )
 set_source_files_properties(
 	../../../../sys/sdk/target/src/sha1/libsha1.c
-	../../../../sys/sdk/target/src/aes/libaes.c
+	../../../../sys/internal/usermode/src/libaes/libaes.c
 	../../../../sys/sdk/target/src/base64/base64.c
-	../../../../sys/sdk/target/src/libSceVshBridge_stub/vshbridge_sbl_stub.c
+	../../../../sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
 	src/vshbridge_rtc_conf_stub.c
-	../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
+	../../../../sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
 )
 # libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
-set_property(SOURCE ../../../../sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+set_property(SOURCE ../../../../sys/internal/usermode/src/libaes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(
 	../../../app/common/src/dbrecovery/value_cipher.cpp
@@ -295,7 +295,7 @@ set_source_files_properties(
 )
 set_source_files_properties(
 	../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
-	../../../../sys/sdk/target/src/aes/aes.S
+	../../../../sys/internal/usermode/src/libaes/aes.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 )
 set_source_files_properties(

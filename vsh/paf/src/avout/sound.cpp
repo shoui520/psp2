@@ -1,7 +1,7 @@
 /* paf::sound::Output, backed by the Vita wave engine. */
 #include "sound.h"
 #include "wave.h"
-#include <sysmem/memblock.h>
+#include <kernel/sysmem/memblock_driver.h>
 #include <thread/thread.h>
 
 namespace paf {

@@ -22,7 +22,7 @@
 #include <np/np_basic.h>
 #include <ipmi_wrapper/ipmi_wrapper_server.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <datetime/datetime.h>
 #include <thread/thread.h>
 #include "np_imps_svc.h"

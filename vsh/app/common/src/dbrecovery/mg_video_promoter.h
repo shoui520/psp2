@@ -9,8 +9,8 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <std/string>
-#include <memory/heap_allocator.h>
-#include <pfsmgr/pfsmgr.h>
+#include <allocator/heap_allocator.h>
+#include <kernel/pfsmgr.h>
 #include <dbutil/connection.h>
 #include <meta_gen/MDGenerator/md_generator.h>
 

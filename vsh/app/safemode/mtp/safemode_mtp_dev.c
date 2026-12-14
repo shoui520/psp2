@@ -5,8 +5,8 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <udcd/udcd_user.h>
-#include <mtpif/mtpif.h>
+#include <driver/udcd_user.h>
+#include <driver/mtpif.h>
 #include "mtp_internal.h"
 
 #define MTP_DEV_USB_CONNECT_TIMEOUT	10000000

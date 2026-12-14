@@ -7,14 +7,14 @@
 #include <stdint.h>
 #include <buffer/buffer.h>
 #include <compress/compress.h>
-#include <cxml/cxml.h>
+#include <resource/cxml/cxml.h>
 #include <file/file.h>
 #include <file/bufferedfile.h>
 #include <file/localfile.h>
 #include <file/memfile.h>
 #include <kernel/iofilemgr.h>
-#include <memory/heap_allocator.h>
-#include <resource/resource_obj.h>
+#include <allocator/heap_allocator.h>
+#include <resource/resource/resource_obj.h>
 #include <std/list>
 #include <std/stdlib.h>
 #include <std/string.h>

@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/stdlib.h>
-#include <update_mgr/update_mgr.h>
+#include <kernel/update_mgr.h>
 
 #include "system_update_job.h"
 

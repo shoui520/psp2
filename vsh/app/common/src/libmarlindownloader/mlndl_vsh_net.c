@@ -1,6 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
-#include <sysmodule/sysmodule_ids.h>
+#include <kernel/sysmodule_ids.h>
 
 typedef struct SceNetInitParam {
 	void *memory;

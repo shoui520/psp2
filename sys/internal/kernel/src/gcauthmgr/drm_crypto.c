@@ -4,8 +4,8 @@
 #include <string.h>
 #include <scetypes.h>
 #include "drm_crypto.h"
-#include <sysmem/utils.h>
-#include <ss_mgr/ss_mgr.h>
+#include <kernel/sysmem/utils.h>
+#include <sbl/ss_mgr.h>
 
 int GcAuthExecuteKirkCommand(void *output, const void *input, int command,
 		size_t size, int keyId);

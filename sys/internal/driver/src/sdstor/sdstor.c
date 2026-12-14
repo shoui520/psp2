@@ -1,7 +1,7 @@
 /* SceSdstor device handles (Sony source: sdstor.c). */
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <sceerror.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "sdstor_internal.h"
 
 SceUID sdstorHeapId = 0;

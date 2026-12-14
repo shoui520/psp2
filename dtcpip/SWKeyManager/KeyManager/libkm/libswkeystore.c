@@ -15,7 +15,7 @@
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>
 #include <rtc.h>
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include <libhmac.h>
 #include <libmd5.h>
 #include <libsha512.h>

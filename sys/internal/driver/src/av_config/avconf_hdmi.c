@@ -1,17 +1,17 @@
 /* HDMI state and configuration. */
 
 #include "av_config_internal.h"
-#include <sysmem/debug.h>
-#include <hdmi/hdmi.h>
-#include <display/display.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/suspend.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/hdmi.h>
+#include <driver/display_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/cpu.h>
 #include <string.h>
-#include <regmgr/regmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/sysroot.h>
-#include <av_config/av_config.h>
+#include <kernel/regmgr.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <driver/av_config.h>
 #include <display.h>
 
 static int avConfigHdmiLastVic = -1;

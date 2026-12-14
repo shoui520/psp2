@@ -6,9 +6,9 @@
 #include "near_common.h"
 
 #include <kernel/processmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <np/np_manager.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include <vsh/app/common/src/np/np_manager/np_manager.h>
 #include <std/string.h>
 

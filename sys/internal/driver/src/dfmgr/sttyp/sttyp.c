@@ -9,17 +9,17 @@
  * newline or when the buffer is full. Output stops while suspended.
  */
 
-#include <sysmem/cp15.h>
+#include <kernel/sysmem/cp15.h>
 #include <stdarg.h>
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/pmmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <deci4p_sdfmgr/sdfmgr.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/pmmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/dfmgr/sdfmgr.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysroot.h>
 
 #define STTYP_CPUS		4
 #define STTYP_BUF_SIZE		0x100

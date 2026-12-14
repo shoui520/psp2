@@ -26,7 +26,7 @@
 #include "lsdb_keys.h"
 #include <graphics/surface/surface.h>
 #include <graphics/text/text_layout.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <plugin.h>
 #include <rtc/rtc.h>
 #include <timer/timer.h>

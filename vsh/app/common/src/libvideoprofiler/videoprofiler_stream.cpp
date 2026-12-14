@@ -3,7 +3,7 @@
  * blocks, a file written through, a file read through one buffer, and a memory buffer.
  */
 #include <std/string.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "videoprofiler_file.h"
 #include "videoprofiler_memory.h"

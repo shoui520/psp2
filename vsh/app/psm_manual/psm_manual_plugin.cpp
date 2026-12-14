@@ -15,7 +15,7 @@
 #include <widget/w_scene.h>
 #include <widget/w_scroll_view_base.h>
 #include <widget/w_text_box.h>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/v2.h>
 #include <std/string>
 #include <std/string.h>
 #include "psm_manual.h"

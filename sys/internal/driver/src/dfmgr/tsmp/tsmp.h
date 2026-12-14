@@ -12,11 +12,11 @@
 #pragma once
 
 #include <scetypes.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <deci4p_dfmgr/deci4p.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <driver/dfmgr/deci4p.h>
 #include <stddef.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 
 #define TSMP_BUF_SIZE		0x11000
 #define TSMP_DATA_MAX		0x10000		/* XML bytes per packet */

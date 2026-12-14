@@ -7,8 +7,8 @@
 
 #include <scetypes.h>
 #include <module/module.h>
-#include <npdrm/npdrm.h>
-#include <np_common/np_common.h>
+#include <sbl/npdrm.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "../../mtp_client/mtp_client_lib.h"
 #include "np_kdc.h"
 

@@ -16,8 +16,8 @@
 #include <datetime/datetime.h>
 #include <rtc/rtc.h>
 #include <rtc.h>
-#include <math/ngp/v4.h>
-#include <memory/heap_allocator.h>
+#include <math/using_vectormath/v4.h>
+#include <allocator/heap_allocator.h>
 #include <file/localfile.h>
 #include <libical/ical.h>
 

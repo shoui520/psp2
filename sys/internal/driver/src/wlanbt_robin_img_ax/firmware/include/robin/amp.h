@@ -13,7 +13,7 @@
 #include "robin/btrom.h"
 #include "robin/buffer.h"
 #include "robin/conn.h"
-#include <wlanbt/wlanbt_protocol.h>
+#include <driver/wlanbt_protocol.h>
 
 #define AMP_PHYSICAL_LINKS	2
 #define AMP_LOGICAL_LINKS	2

@@ -7,10 +7,10 @@
 #include <scetypes.h>
 #include <std/string.h>
 #include <common/main_thread_call_list.h>
-#include <iofilemgr/iofilemgr.h>
-#include <regmgr/regmgr.h>
-#include <appmgr/appmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/regmgr.h>
+#include <kernel/appmgr.h>
+#include <vshbridge.h>
 #include "shell.h"
 #include "shell_cron.h"
 

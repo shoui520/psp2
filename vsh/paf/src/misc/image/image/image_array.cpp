@@ -2,7 +2,7 @@
 #include <image/image.h>
 #include <image/image_array.h>
 #include <image/image_attribute.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/new>
 #include <std/stdlib.h>
 #include <std/string.h>

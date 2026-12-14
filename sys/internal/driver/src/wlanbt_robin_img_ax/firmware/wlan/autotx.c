@@ -4,7 +4,7 @@
  * takes. The filename is inferred.
  */
 #include <stddef.h>
-#include <wlanbt/wlanbt_protocol.h>
+#include <driver/wlanbt_protocol.h>
 #include "robin/autotx.h"
 #include "robin/conn.h"
 #include "robin/rom.h"

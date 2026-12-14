@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <plugin.h>
 #include <kernel/processmgr.h>
-#include <processmgr/processmgr.h>
+#include <kernel/processmgr_driver.h>
 #include "plugins.h"
 #include "tel_internal.h"
 

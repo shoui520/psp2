@@ -12,8 +12,8 @@
 #include <job/job.h>
 #include <common/char_encoding.h>
 #include <common/shared_ptr.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
 #include <widget/w_list_item.h>
@@ -22,7 +22,7 @@
 #include <std/string.h>
 #include <std/vector>
 #define COMMON_GUI_DIALOG_DIRECT_BASE_INIT
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #define LSDB_KEYS_DIRECT
 #include "../shell/src/livespace_db/lsdb_keys.h"
 #include "bgcopy_result_browser.h"

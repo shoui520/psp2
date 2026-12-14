@@ -5,8 +5,8 @@
  */
 #include <sys/dtrace_impl.h>
 #include <dtrace/sce/sce_fasttrap.h>
-#include <deci4p_dbgp/dbgp.h>
-#include <threadmgr/threadmgr.h>
+#include <driver/dfmgr/dbgp.h>
+#include <kernel/threadmgr_driver.h>
 
 static int fasttrap_sce_usdt_handler(SceUID pid, SceUID thid, SceUInt32 pc, SceUInt32 sp,
 				     SceUInt32 cpsr, SceUInt32 armOpcode, SceUInt16 thumbOpcode,

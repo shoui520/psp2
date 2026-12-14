@@ -2,9 +2,9 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/iofilemgr_driver.h>
 #include "exfatfs_internal.h"
 
 const char *g_clusterCacheDisabledMounts[] = {

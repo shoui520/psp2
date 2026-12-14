@@ -8,7 +8,7 @@
 #include <scetypes.h>
 #include <rtc.h>
 #include <kernel/threadmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include <std/string.h>
 #include <std/string>
 #include <std/map>

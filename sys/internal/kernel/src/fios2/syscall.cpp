@@ -5,8 +5,8 @@
  * in a structure in user memory.
  */
 
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
 #include "fios2_internal.h"
 
 extern "C" {

@@ -1,7 +1,7 @@
 /* AVRCP requests; original source filename unavailable. */
 #include "bt_internal.h"
 #include <string.h>
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 void BtAvrcpRequestTimedOut(void *argument);
 void BtAvrcpRepeatButton(void *argument);

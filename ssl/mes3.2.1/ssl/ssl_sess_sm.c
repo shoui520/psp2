@@ -5,7 +5,7 @@
 #include "../memory.h"
 #include "../runtime.h"
 #include "../time.h"
-#include <libssl/object.h>
+#include <ssl/mes3.2.1/include/object.h>
 
 #define Free sslFree
 #define memset sslFillMemory

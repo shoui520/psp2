@@ -5,12 +5,12 @@
  */
 #include <stddef.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
-#include <deci4p_drfp/deci4p_fs.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <driver/dfmgr/deci4p_fs.h>
+#include <kernel/threadmgr_driver.h>
 #include "rdrfp.h"
-#include <acmgr/acmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/appmgr.h>
 #include <sceerror.h>
 
 /* host errors: 0x12000 + the errno */

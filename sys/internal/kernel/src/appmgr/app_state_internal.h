@@ -3,12 +3,12 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <appmgr/appmgr_launch.h>
-#include <appmgr/appmgr_savedata.h>
+#include <kernel/appmgr_launch.h>
+#include <kernel/appmgr_savedata.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
-#include <acmgr/acmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/appmgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "appmgr_event.h"
 #include "appmgr_internal_util.h"
 #include "mount_holder_internal.h"

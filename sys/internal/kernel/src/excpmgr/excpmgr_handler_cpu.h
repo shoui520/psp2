@@ -1,7 +1,7 @@
 /* Shared exception cpu definitions. */
 #pragma once
 
-#include <excpmgr/excpmgr_cpu.h>
+#include <kernel/excpmgr_cpu.h>
 
 static inline unsigned int cacheLineDown(unsigned int address)
 {

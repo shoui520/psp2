@@ -5,7 +5,7 @@
  * last error, with the line it was met at.
  */
 
-#include <sysmem/debugled.h>
+#include <kernel/sysmem/debugled.h>
 #include "regmgr_internal.h"
 
 #define REGMGR_REG_ERROR_FACILITY	0x800c0000	/* names unknown */

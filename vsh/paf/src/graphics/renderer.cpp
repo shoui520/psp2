@@ -6,22 +6,22 @@
 #include <stdint.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/color.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/camera.h>
 #include <graphics/drawobj/draw_env.h>
-#include <graphics/effects/background.h>
+#include <graphics/drawobj/background.h>
 #ifdef PAF_BUILD_2014
-#include <graphics/effects/earth_renderer.h>
-#include <graphics/effects/particles.h>
+#include <graphics/drawobj/earth_renderer.h>
+#include <graphics/drawobj/particles.h>
 #endif
-#include <graphics/effects/page_turn_renderer.h>
-#include <graphics/effects/panel_renderer.h>
-#include <graphics/effects/post_effects.h>
-#include <graphics/effects/wave_renderer.h>
-#include <graphics/effects/fft_wave.h>
+#include <graphics/drawobj/page_turn_renderer.h>
+#include <graphics/drawobj/panel_renderer.h>
+#include <graphics/drawobj/post_effects.h>
+#include <graphics/drawobj/wave_renderer.h>
+#include <graphics/drawobj/fft_wave.h>
 #include <inputdevice/inputlistener.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/v2.h>
 #include <src/common/frame_count.h>
 
 namespace paf {

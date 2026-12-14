@@ -20,8 +20,8 @@
 #include <widget/w_slidebar.h>
 #include <widget/w_check_box.h>
 #include <widget/w_scroll_view_base.h>
-#include <regmgr/regmgr.h>
-#include <av_config/av_config.h>
+#include <kernel/regmgr.h>
+#include <driver/av_config.h>
 #include <system_param.h>
 #include "../../../shell.h"
 #include "impose.h"

@@ -4,8 +4,8 @@
  * (Sony's driver_api_for_coredump.c).
  */
 #include <string.h>
-#include <sysmem/sysmem.h>
-#include <ulobjmgr/ulobjmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/ulobjmgr.h>
 #include "ulobjmgr_internal.h"
 #include "ult_sync_obj.h"
 #include "util.h"

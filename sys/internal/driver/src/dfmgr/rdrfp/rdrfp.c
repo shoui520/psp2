@@ -2,8 +2,8 @@
  * SceDeci4pRDrfp protocol: module start, the SceDeci4pDfMgr handler, and the
  * request / reply queues (Sony's rdrfp.c).
  */
-#include <sysmem/dipsw.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysmem.h>
 #include <string.h>
 #include <kernel/modulemgr.h>
 #include "rdrfp.h"

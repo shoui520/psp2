@@ -10,7 +10,7 @@
 #include <ces/libces_ucs.h>
 #include <kernel/libkernel.h>
 #include <libkernel/libkernel.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "../../../../lowlayer/src/shell_svc/text_clipboard.h"
 
 static int s_isInitialized;

@@ -19,7 +19,7 @@
 #include <common/char_encoding.h>
 #include <versatileparam/idparam.h>
 #include <std/string.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../cdlg_mgr/common_dialog_mgr.h"
 #include "../cdlg_main/common_dialog_main.h"
 

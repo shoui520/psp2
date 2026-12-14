@@ -1,10 +1,10 @@
 /* Sony venezia/vapa.c: codec memory address translation. */
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
 #include "../venezia_internal.h"
-#include <dmacmgr/dmacmgr.h>
-#include <sysmem/sysclib.h>
+#include <kernel/dmacmgr.h>
+#include <kernel/sysmem/sysclib.h>
 
 void *SceCodecEngineWrapperForDriver_F9495589(uintptr_t physical)
 {

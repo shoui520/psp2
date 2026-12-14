@@ -1,6 +1,6 @@
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 #include "update_internal.h"
 
 int PupUtilPupGetCachedHeader(PupCachedHeader *header)

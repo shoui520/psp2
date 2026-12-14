@@ -1,8 +1,8 @@
 /* SceAvcodec process event dispatch. */
-#include <processmgr/processmgr.h>
-#include <sysmem/procevent.h>
-#include <modulemgr/modulemgr.h>
-#include <vnz_wrapper/vnz_wrapper.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/modulemgr_driver.h>
+#include <driver/vnz_wrapper.h>
 #include "audiodec/audiodec_internal.h"
 #include "audioenc/audioenc_internal.h"
 #include "videocodec/videocodec_internal.h"

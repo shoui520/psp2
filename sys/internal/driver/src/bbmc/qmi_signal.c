@@ -1,7 +1,7 @@
 /* Protocol-driver interface waits and event signaling. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "qmi_backend.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 /* name unknown: wait on one interface bit with an optional timeout value. */
 int qmiWaitInterface(unsigned int kind, unsigned int channel, SceUInt32 timeout)

@@ -9,7 +9,7 @@
  */
 
 #include "kprx_auth_sm.h"
-#include <modulemgr/elf.h>
+#include <kernel/elf.h>
 
 /* ============================================================================
  * Internal Types

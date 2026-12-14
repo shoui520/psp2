@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <update_mgr/pup_file.h>
+#include <kernel/pup_file.h>
 #include <updater_core/updater_core.h>
 #include "updater_log.h"
 #include "segment_analysis.h"

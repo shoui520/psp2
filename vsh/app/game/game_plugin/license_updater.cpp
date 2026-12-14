@@ -10,7 +10,7 @@
 #include <kernel/iofilemgr.h>
 #include <rtc.h>
 #include <appmgr.h>
-#include <npdrm/npdrm.h>
+#include <sbl/npdrm.h>
 #include <np/np_commerce2.h>
 #include <std/string.h>
 #include <std/stdio.h>

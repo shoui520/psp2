@@ -4,8 +4,8 @@
  */
 
 #include "iofilemgr_internal.h"
-#include <threadmgr/mutex.h>
-#include <sysmem/atomic.h>
+#include <kernel/mutex.h>
+#include <kernel/sysmem/atomic.h>
 
 extern int vfsGetMutexInfo(SceUID uid, SceKernelMutexInfo *info)
 	__asm__("sceKernelGetMutexInfo");

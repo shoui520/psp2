@@ -10,10 +10,10 @@
 #endif
 #include <inputdevice/inputdevice.h>
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/btrm/btrm.h>
-#include <inputdevice/hidkeyboard/hidkeyboard.h>
-#include <inputdevice/hidrm/hidrm.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/btrm.h>
+#include <inputdevice/hidkeyboard.h>
+#include <inputdevice/hidrm.h>
+#include <inputdevice/pad.h>
 #include <std/string.h>
 #include <timer/timer.h>
 #include <math/rect.h>

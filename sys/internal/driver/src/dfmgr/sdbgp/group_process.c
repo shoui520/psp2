@@ -8,13 +8,13 @@
 #include <string.h>
 #include <scetypes.h>
 #include <kernel/error.h>
-#include <modulemgr/modulemgr.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/address_space.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/heap_info.h>
-#include <sysmem/sysmem.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/processmgr_driver.h>
+#include <address_space.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/heap_info.h>
+#include <kernel/sysmem/sysmem.h>
 #include "sdbgp_internal.h"
 
 SceSize strnlen(const char *s, SceSize maxlen);

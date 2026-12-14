@@ -10,7 +10,7 @@
 #include <std/new>
 #include <std/string>
 #include <plugin.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "event_dispatcher.h"
 #include "gui_dialog.h"
 

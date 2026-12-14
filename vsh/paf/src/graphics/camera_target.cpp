@@ -8,9 +8,9 @@
 #include <common/shared_ptr.h>
 #include <graphics/color.h>
 #include <graphics/camera.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/quaternion.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/quaternion.h>
+#include <math/using_vectormath/v4.h>
 
 namespace paf {
 namespace graph {

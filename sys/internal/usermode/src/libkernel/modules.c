@@ -1,6 +1,6 @@
 #include "libkernel_backends.h"
 #include <kernel/modulemgr.h>
-#include <modulemgr/module_info.h>
+#include <kernel/module_info.h>
 #include <libkernel/libkernel.h>
 
 struct ModuleCallOptions {

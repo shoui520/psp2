@@ -3,7 +3,7 @@
  */
 
 #include "power_private.h"
-#include <power/power.h>
+#include <driver/power.h>
 
 /* exported, and inlined in this unit as in the original */
 

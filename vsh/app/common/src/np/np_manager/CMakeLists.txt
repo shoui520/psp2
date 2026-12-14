@@ -6,5 +6,5 @@ psp2_module(vs0_sys_external_np_manager KIND user COMPILER snc SOURCES
 	../impsutility/np_imps_utility_for_np_infra.cpp
 	np_manager_ipc_client.cpp
 	np_manager_ipc_stub.cpp
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../../toolchains/libsnc/unwind_pr0.c
 )

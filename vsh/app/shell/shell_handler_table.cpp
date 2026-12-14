@@ -14,8 +14,8 @@
 #include <job/job.h>
 #include <thread/thread.h>
 #include <common/main_thread_call_list.h>
-#include <inputdevice/pad/pad.h>
-#include <appmgr/appmgr.h>
+#include <inputdevice/pad.h>
+#include <kernel/appmgr.h>
 
 #include "shell.h"
 #include "plugins.h"

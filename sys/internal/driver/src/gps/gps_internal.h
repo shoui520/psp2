@@ -1,6 +1,6 @@
 #pragma once
 #include "gps.h"
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/fast_mutex_object.h>
 
 #define GPS_ERROR(code) ((int)(0x80390000U | (code)))
 

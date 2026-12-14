@@ -8,7 +8,7 @@
 
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <libSceVideoExport/video_export.h>
+#include <vsh/app/common/include/libSceVideoExport/video_export.h>
 #include "../../../../lowlayer/src/ipmi/client.h"
 
 /* the codes the library returns (0x80105400 and up; the SDK has no header for them) */

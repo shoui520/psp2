@@ -4,9 +4,9 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <std/stdlib.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <common/shared_ptr.h>
 #include <job/job.h>
 #include "friend_select_webapi.h"

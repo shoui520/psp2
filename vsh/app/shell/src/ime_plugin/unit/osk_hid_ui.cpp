@@ -3,7 +3,7 @@
 #include "ime_ui.h"
 #include "ime_resource.h"
 #include <graphics/surface/surface.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <std/string>
 #include <stdlib.h>
 #include <timer/timer.h>

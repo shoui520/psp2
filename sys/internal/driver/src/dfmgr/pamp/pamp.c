@@ -3,15 +3,15 @@
  * Only PampModuleStart and scePerfArmPmonOpen have recovered Sony names;
  * the remaining internal names describe their observed responsibilities.
  */
-#include <sysmem/dipsw.h>
-#include <dmacmgr/dmacmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/dmacmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
 #include "pamp.h"
 
 static PampContext s_pamp;

@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <std/algorithm>
 #include <datetime/datetime.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "cal_tz_const.h"
 #include "calendar_review_dialog_plugin.h"
 

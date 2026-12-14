@@ -1,10 +1,10 @@
 /* Shared event-flag wait objects. */
 
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "appmgr_internal_util.h"
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "appmgr_device.h"
 
 struct AppmgrWaitObject g_appmgrWaitObjects[7];

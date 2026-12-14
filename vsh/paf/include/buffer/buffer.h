@@ -13,7 +13,7 @@
 #include <std/new>
 #include <std/stdlib.h>
 #include <common/shared_ptr.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 namespace paf {
 

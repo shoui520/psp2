@@ -9,7 +9,7 @@ extern "C" {
 #include <kernel/openpsid.h>
 }
 #include <libhttp.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 
 extern "C" {
 extern SceUInt16 sceNetHtons(SceUInt16 host16);

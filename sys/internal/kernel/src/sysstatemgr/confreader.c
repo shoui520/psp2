@@ -1,6 +1,6 @@
 /* Boot-script commands, path policy, and the two-pass configuration reader. */
-#include <sysmem/sysmem.h>
-#include <processmgr/processmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/processmgr_driver.h>
 #include "sysstatemgr.h"
 
 /* Sony's tables are not const; the compiler finds them unwritten and puts them in rodata. */

@@ -5,8 +5,8 @@
  */
 
 #include "sysmem_internal.h"
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
 #include "memblock_obj_module.h"
 
 /* name unknown: a 0x20-byte copy of a name, from the sysroot heap while it boots */

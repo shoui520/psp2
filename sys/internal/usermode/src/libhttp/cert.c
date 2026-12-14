@@ -3,7 +3,7 @@
  * with its private key, kept for the SSL glue under their own locks.
  */
 
-#include <libssl/sslinternal.h>
+#include <ssl/mes3.2.1/include/sslinternal.h>
 #include "http_internal.h"
 
 /* a CA certificate (SceHttp_F8885CFD) */

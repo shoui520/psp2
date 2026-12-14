@@ -9,10 +9,10 @@
 #include <kernel/threadmgr.h>
 #include <system_param.h>
 #include <apputil.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <appmgr.h>
-#include <apputil/apputil_internal.h>
-#include <appmgr/appmgr.h>
+#include <vsh/app/common/include/apputil/apputil_internal.h>
+#include <kernel/appmgr.h>
 #include "apputil_private.h"
 
 /* the user name as last read, empty until then */

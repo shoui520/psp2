@@ -16,9 +16,9 @@
 #include <stdint.h>
 #include <graphics/drawobj/draw_obj.h>
 #include <graphics/surface/surface.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <std/memory>
 #include <versatileparam/idparam.h>
 

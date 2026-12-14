@@ -15,11 +15,11 @@
 #include <np/np_error.h>
 #include <screenshot/error.h>
 #include <photo_export/error.h>
-#include <sysmodule/sysmodule.h>
-#include <appmgr/appmgr.h>
-#include <apputil/apputil_internal.h>
-#include <av_config/av_config.h>
-#include <liblocation/liblocation_internal.h>
+#include <kernel/sysmodule.h>
+#include <kernel/appmgr.h>
+#include <vsh/app/common/include/apputil/apputil_internal.h>
+#include <driver/av_config.h>
+#include <vsh/app/common/include/liblocation/liblocation_internal.h>
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/string>
@@ -37,7 +37,7 @@
 #include <widget/w_scene.h>
 #include <widget/w_button.h>
 #include <widget/w_progress_bar.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../../app/common/src/np/np_common_ps4/np_common_ps4.h"
 #include "msg_dialog_plugin.h"
 

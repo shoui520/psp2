@@ -11,7 +11,7 @@
 
 int rtcGetTickUnchecked(const SceDateTime *time, SceRtcTick *tick);
 
-#include <rtc/rtc_parse.h>
+#include <driver/rtc_parse.h>
 
 static const char s_rtcDayAbbr[] = "SunMonTueWedThuFriSat";
 static const char s_rtcMonthAbbr[] = "JanFebMarAprMayJunJulAugSepOctNovDec";

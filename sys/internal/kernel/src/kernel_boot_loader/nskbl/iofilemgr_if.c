@@ -8,9 +8,9 @@
 #include <string.h>
 #include <sceerror.h>
 #include <kernel/iofilemgr.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
 #include "sfat.h"
 
 /* the device of the open file */

@@ -2,10 +2,10 @@
 #include <skeleton.h>
 #include "msif_auth.h"
 #include "rmauth.h"
-#include <mgkeymgr/mgkeymgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/utils.h>
-#include <ss_mgr/ss_mgr.h>
+#include <sbl/mgkeymgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/utils.h>
+#include <sbl/ss_mgr.h>
 #include <arm_neon.h>
 #include <string.h>
 

@@ -1,7 +1,7 @@
 #ifndef MSIF_RMAUTH_H
 #define MSIF_RMAUTH_H
 
-#include <sm_comm/sm_comm.h>
+#include <sbl/sm_comm.h>
 
 #define SCE_SBL_RMAUTH_ERROR_SM_LOAD		-2146500586	/* 0x800f0016 */
 #define SCE_SBL_RMAUTH_ERROR_INVALID_ARGUMENT	-2146494186	/* 0x800f1916 */

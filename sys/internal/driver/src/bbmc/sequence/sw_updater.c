@@ -5,14 +5,14 @@
  */
 #include <stddef.h>
 #include <string.h>
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
 #include "../bbmc_control.h"
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"
 #include "../bbcmd.h"
 #include "../updater/updater.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 #if FW_DEBUG
 static const SceKernelDebugInfo dbg__udSeqChkComPower_L241

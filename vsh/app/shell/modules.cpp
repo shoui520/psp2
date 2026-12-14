@@ -7,8 +7,8 @@
 #include <scetypes.h>
 #include <std/stdio.h>
 #include <libkernel/libkernel.h>
-#include <ss_mgr/ss_mgr.h>
-#include <sysmodule/sysmodule.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/sysmodule.h>
 #include "shell.h"
 
 #define SHELL_EXTERNAL_MODULE_COUNT	2

@@ -2,8 +2,8 @@
  * SceVideoMgvBinder and SceVideoDrmMgv: MagicGate protected video over SceMgVideo.
  */
 #include <std/string.h>
-#include <memory/heap_allocator.h>
-#include <vshbridge/vshbridge.h>
+#include <allocator/heap_allocator.h>
+#include <vshbridge.h>
 
 #include "videoprofiler_error.h"
 #include "videoprofiler_file.h"

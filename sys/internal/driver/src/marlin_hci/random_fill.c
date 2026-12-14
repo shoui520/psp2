@@ -1,6 +1,6 @@
 /* Descriptive source name: the original library has no debug records. */
-#include <sysmem/sysmem.h>
-#include <sysmem/utils.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/utils.h>
 #include "cipher.h"
 
 unsigned char marlinRandomBytes[256];

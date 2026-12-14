@@ -1,6 +1,6 @@
 /* SceSdif command queues (Sony source: cmd_queue.c). */
 #include "sdif_internal.h"
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 
 void sdifCommandQueueInitialize(SdifCommandQueue *queue)
 {

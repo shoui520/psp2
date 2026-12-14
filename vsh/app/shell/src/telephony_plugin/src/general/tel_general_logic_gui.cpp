@@ -8,10 +8,10 @@
 #include <std/string.h>
 #include <scetypes.h>
 #include <plugin.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <widget/w_button.h>
 #include <common/string_util.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "plugins.h"
 #include "shell_util_server.h"
 #include "src/livespace_db/livespace_db_internal.h"

@@ -3,12 +3,12 @@
  */
 
 #include <scetypes.h>
-#include <excpmgr/excpmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cp15.h>
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
+#include <kernel/excpmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
 #include "sdbgp_internal.h"
 
 void _excpGetStopReason(int cause, uint32_t *stopReason)

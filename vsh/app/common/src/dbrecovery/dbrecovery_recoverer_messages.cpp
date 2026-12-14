@@ -10,7 +10,7 @@
 #include <kernel/iofilemgr.h>
 #include <kernel/iofilemgr_stat.h>
 #include <kernel/iofilemgr_dirent.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "dbrecovery_recoverer.h"
 
 /* sceAppMgrGetUserDirPath: the partition the user's folder is taken of */

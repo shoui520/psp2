@@ -1,21 +1,21 @@
 /* Shared frame buffers; Sony's source file is sharedfb.c. */
 
-#include <sysmem/debug.h>
-#include <processmgr/processmgr.h>
-#include <processmgr/process.h>
-#include <processmgr/process_info.h>
-#include <intrmgr/syscall.h>
-#include <appmgr/sharedfb.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/procevent.h>
-#include <acmgr/acmgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/process.h>
+#include <kernel/process_info.h>
+#include <kernel/syscall.h>
+#include <sharedfb.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/acmgr.h>
+#include <kernel/regmgr.h>
 #include <stddef.h>
 #include <string.h>
-#include <sysmem/atomic.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/atomic.h>
+#include <kernel/sysmem/sysroot.h>
 #include <kernel/error.h>
 #include <sceerror.h>
 

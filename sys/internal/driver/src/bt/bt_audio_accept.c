@@ -1,6 +1,6 @@
 /* Incoming synchronous audio connection; original filename unavailable. */
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 int BtAcceptScoConnection(BtConnection *connection)
 {

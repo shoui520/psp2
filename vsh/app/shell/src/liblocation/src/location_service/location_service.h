@@ -11,7 +11,7 @@
 #include <liblocation.h>
 #include <rtc.h>
 #include <kernel/threadmgr.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <ipmi/server.h>
 #include <ipmi/session.h>
 #include "../../../livespace_db/livespace_db_internal.h"

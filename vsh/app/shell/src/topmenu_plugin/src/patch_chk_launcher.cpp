@@ -3,7 +3,7 @@
  * update-check icon (0x81299C50-0x8129A0DF).
  */
 #include "topmenu_internal.h"
-#include <modulemgr/module_info.h>
+#include <kernel/module_info.h>
 #include "../../patch_chk_plugin/patch_chk_plugin.h"
 
 extern "C" int sceKernelGetSystemSwVersion(SceKernelSystemSwVersion *param);

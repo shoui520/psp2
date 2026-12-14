@@ -5,12 +5,12 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <appmgr/appmgr.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <kernel/appmgr.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <std/string.h>
 #include <common/shared_ptr.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <widget/w_button.h>
 #include "tw_dialog_common.h"
 

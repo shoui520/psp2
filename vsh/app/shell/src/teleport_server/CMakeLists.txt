@@ -4,7 +4,7 @@ enable_language(CXX)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	teleport_server_ipc_client.cpp
 	teleport_server.cpp
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr2.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr2.c
 )

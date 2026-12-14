@@ -10,24 +10,24 @@
 
 /* the ForTZS imports under their os0 names, before any declaration */
 #if !defined(INTRMGR_SKBL)
-#include <sysmem/debug_tzs.h>
+#include <kernel/sysmem/debug_tzs.h>
 #endif
 
 #include <fw.h>
 #include <scetypes.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/utils.h>
-#include <sysmem/pmmgr.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/utils.h>
+#include <kernel/sysmem/pmmgr.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <intrmgr/intrmgr.h>
-#include <intrmgr/intrmgr_tzs.h>
+#include <kernel/intrmgr.h>
+#include <kernel/intrmgr_tzs.h>
 #include "../intrmgr_state.h"
-#include <sysmem/dipsw.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot.h>
-#include <excpmgr/excpmgr.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/excpmgr.h>
 
 /* SKBL builds this module into the secure kernel boot loader (INTRMGR_SKBL) */
 

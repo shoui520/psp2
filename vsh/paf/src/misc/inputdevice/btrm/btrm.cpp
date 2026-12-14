@@ -4,7 +4,7 @@
  * per frame, takes them as the remote's keys. While the remote is locked the
  * keys held are masked until they are released.
  */
-#include <inputdevice/btrm/btrm.h>
+#include <inputdevice/btrm.h>
 #include <appmgr.h>
 #include <kernel/threadmgr.h>
 #include <kernel/processmgr.h>

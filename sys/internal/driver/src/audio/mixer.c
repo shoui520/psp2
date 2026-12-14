@@ -4,14 +4,14 @@
 #include <stdint.h>
 #include <string.h>
 #include <arm_neon.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 
 #include "audio_private.h"
-#include <lowio/pervasive.h>
-#include <processmgr/processmgr.h>
-#include <audio/audio.h>
+#include <driver/pervasive.h>
+#include <kernel/processmgr_driver.h>
+#include <driver/audio.h>
 
 int audioSuspendI2s(void);
 

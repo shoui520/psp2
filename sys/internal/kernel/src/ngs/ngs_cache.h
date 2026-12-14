@@ -3,7 +3,7 @@
 #pragma once
 
 #include <stdint.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/cpu.h>
 
 /*
  * Cleans the cache lines that hold [address, address + size). The player

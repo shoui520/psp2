@@ -7,8 +7,8 @@
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>
 #include <kernel/threadmgr.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
 #include <shell_svc/shell_util.h>
 #include <format_partition.h>
 extern "C" {

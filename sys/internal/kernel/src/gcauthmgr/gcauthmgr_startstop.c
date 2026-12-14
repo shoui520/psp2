@@ -1,5 +1,5 @@
 /* Module lifecycle. */
-#include <sysmem/procevent.h>
+#include <kernel/sysmem/procevent.h>
 #include "adhoc.h"
 #include "drm_crypto.h"
 #include "pcact.h"

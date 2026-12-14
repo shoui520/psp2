@@ -1,13 +1,13 @@
 /* SceCsi camera interface. Private helper and context names are ours. */
 #include "lowio_internal.h"
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysevent.h>
-#include <lowio/csi.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysevent.h>
+#include <driver/csi.h>
 #include "csi_regs.h"
-#include <threadmgr/threadmgr.h>
-#include <lowio/pervasive.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/pervasive.h>
 
 #define CSI_ERROR_HEAD ((uint32_t)0x803f0900)
 #define CSI_ERROR_MODE ((uint32_t)0x803f0901)

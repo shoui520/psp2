@@ -3,8 +3,8 @@
 #include "../memory.h"
 #include "../err/err.h"
 #include "../CRYPTOCME/common/module/crypto/cry_api.h"
-#include <libssl/name.h>
-#include <libssl/object.h>
+#include <ssl/mes3.2.1/include/name.h>
+#include <ssl/mes3.2.1/include/object.h>
 
 #undef Malloc
 #undef Free

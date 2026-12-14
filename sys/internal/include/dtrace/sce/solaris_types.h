@@ -13,8 +13,8 @@
 #include <stdarg.h>
 #include <limits.h>
 #include <errno.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
 #include <sceerror.h>
 #include <kernel/error.h>
 

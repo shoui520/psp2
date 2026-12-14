@@ -50,8 +50,8 @@ SharedPtr<graph::arl::VertexBuffer>::operator=(const SharedPtr<graph::arl::Verte
 }
 #endif
 
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/effects/particles.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <graphics/drawobj/particles.h>
 #include "../../std/stdc/math.h"
 
 using sce::Vectormath::Simd::recipf;

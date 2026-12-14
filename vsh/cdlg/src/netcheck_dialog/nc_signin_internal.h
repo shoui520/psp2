@@ -13,7 +13,7 @@
 #include <std/string>
 #include <std/vector>
 #include <plugin.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <common/shared_ptr.h>
 #include <common/encoded_string.h>
 #include <common/main_thread_call_list.h>
@@ -25,7 +25,7 @@
 #include <widget/w_button.h>
 #include <widget/w_text.h>
 #include <widget/w_text_box.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <popup_list.h>
 #include <sysupchk.h>
 #include "signin_ext_internal.h"

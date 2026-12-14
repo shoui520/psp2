@@ -6,7 +6,7 @@
 #include <std/stdio.h>
 #include <std/string.h>
 #include <apputil.h>
-#include <apputil/apputil_internal.h>
+#include <vsh/app/common/include/apputil/apputil_internal.h>
 #include <system/system.h>
 #include <thread/thread.h>
 #include <timer/timerlistenerlist.h>

@@ -1,24 +1,24 @@
 /* IMG common/pvrsrv.c base; native SCE deltas are marked locally. */
-#include <gpu/device_sce.h>
+#include <graphics/gxm/device_sce.h>
 #include "../gpu-dump.h"
-#include <gpu/power_sce.h>
-#include <gpu/gpu_es4_trace.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <lowio/pervasive.h>
+#include <graphics/gxm/power_sce.h>
+#include <graphics/gxm/gpu_es4_trace.h>
+#include <kernel/acmgr.h>
+#include <sbl/sblaimgr.h>
+#include <driver/pervasive.h>
 #include "sgx543_v1.164defs.h"
 #include <string.h>
 #include <stdarg.h>
 #include <stddef.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <power/power.h>
-#include <gpu/gpu-mmu.h>
-#include <gpu/osfunc_sce.h>
-#include <gpu/perproc_sce.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <driver/power.h>
+#include <graphics/gxm/gpu-mmu.h>
+#include <graphics/gxm/osfunc_sce.h>
+#include <graphics/gxm/perproc_sce.h>
 #include "../handle-types.h"
 #include "../mapped_memory_sce.h"
-#include <gpu/resman_sce.h>
+#include <graphics/gxm/resman_sce.h>
 
 static IMG_UINT32 g_ui32InitFlags = 0;
 #define INIT_DATA_ENABLE_PDUMPINIT 0x1U

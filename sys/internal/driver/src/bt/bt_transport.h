@@ -2,7 +2,7 @@
 #ifndef BT_TRANSPORT_H
 #define BT_TRANSPORT_H
 
-#include <sdif/sdif.h>
+#include <driver/sdif.h>
 #include "bt_internal.h"
 
 typedef struct BtSdioPacket {

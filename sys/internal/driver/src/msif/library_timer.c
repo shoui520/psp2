@@ -1,6 +1,6 @@
 /* Timer helpers; source-file name absent from debug records. */
 #include "library.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 int64_t MsproalTimerStart(int milliseconds)
 {

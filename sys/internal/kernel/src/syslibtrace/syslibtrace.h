@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include <syslibtrace/syslibtrace.h>
+#include <kernel/syslibtrace.h>
 
 extern SyscallTraceInfo g_syslibtraceSyscallInfo[SCE_SYSLIBTRACE_NUM_SYSCALLS];
 

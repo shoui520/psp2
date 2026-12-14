@@ -13,7 +13,7 @@
 #include <libhttp.h>
 #include <libsha1.h>
 #include <np/np_common.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 
 #define NP_GRIEF_MAX_ATTACH_SIZE		0x300000u
 #define NP_GRIEF_MAX_RESPONSE_BODY_SIZE		0x18000u

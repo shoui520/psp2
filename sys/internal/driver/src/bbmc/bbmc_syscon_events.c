@@ -1,4 +1,4 @@
-#include <syscon/syscon.h>
+#include <driver/ernie/syscon.h>
 #include "bbmc_message.h"
 
 /* Reviewed source grouping: the original filename is unavailable. */

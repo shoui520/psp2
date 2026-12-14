@@ -1,9 +1,9 @@
 #include <string.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
 #include "update_internal.h"
-#include <acmgr/acmgr.h>
-#include <intrmgr/syscall.h>
+#include <kernel/acmgr.h>
+#include <kernel/syscall.h>
 
 union UpdateSwInfoName {
 	uint32_t words[8];

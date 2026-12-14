@@ -14,7 +14,7 @@
 #include <kernel/iofilemgr.h>
 #include <rtc.h>
 #include <appmgr.h>
-#include <libSceVideoExport/video_export.h>
+#include <vsh/app/common/include/libSceVideoExport/video_export.h>
 
 #ifdef __cplusplus
 void *operator new(size_t size, void *ptr);

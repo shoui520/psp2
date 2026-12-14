@@ -2,12 +2,12 @@
 
 #include <stddef.h>
 #include <fw.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadmgr.h>
-#include <processmgr/processmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/processmgr_driver.h>
 #include <kernel/error.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "app_state_internal.h"
 #include "appmgr_device.h"
 #include "appmgr_internal_util.h"

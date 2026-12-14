@@ -9,7 +9,7 @@
 #include <graphics/drawobj/web_blit_list.h>
 #include <graphics/drawobj/web_obj.h>
 #include <image/image_types.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 
 namespace paf {
 namespace graph {

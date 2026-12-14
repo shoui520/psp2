@@ -7,7 +7,7 @@
 #define FIBER_FIBER_INTERNAL_H
 
 #include <scetypes.h>
-#include <ulobjmgr/ulobjmgr.h>
+#include <kernel/ulobjmgr.h>
 
 #define FIBER_TLS_THREAD	65	/* FiberThreadContext * while fibers run */
 #define FIBER_TLS_STACK_LIMIT	2	/* the thread's UltFiberStackLimit */

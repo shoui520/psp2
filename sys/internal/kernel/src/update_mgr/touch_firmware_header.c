@@ -1,5 +1,5 @@
 #include "touch_update.h"
-#include <update_mgr/update_mgr.h>
+#include <kernel/update_mgr.h>
 
 int TouchUtilReadFirmwareHeader(const int8_t *buffer, uint64_t *position,
 	uint8_t header[6])

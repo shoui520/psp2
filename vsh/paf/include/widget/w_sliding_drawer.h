@@ -8,8 +8,8 @@
 #define PAF_WIDGET_W_SLIDING_DRAWER_H
 
 #include <stdint.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <widget/core/widget.h>
 #include <widget/w_scroll_view_base.h>
 

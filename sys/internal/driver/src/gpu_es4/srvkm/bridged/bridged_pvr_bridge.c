@@ -1,22 +1,22 @@
 /* IMG bridge core with SCE kernel-port changes, marked at each body.
  * Pristine upstream remains in contrib/img-sgx-ddk-1.7.862890.
  */
-#include <gpu/sce_ddk_port.h>
-#include <gpu/device_sce.h>
-#include <gpu/perproc_sce.h>
+#include <graphics/gxm/sce_ddk_port.h>
+#include <graphics/gxm/device_sce.h>
+#include <graphics/gxm/perproc_sce.h>
 #include "../sync_sce.h"
 #include "../mapped_memory_sce.h"
-#include <gpu/gpu-mmu.h>
+#include <graphics/gxm/gpu-mmu.h>
 #include "../gpu-dump.h"
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 #include "../bridge_sce.h"
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <gpu/memory_sce.h>
-#include <gpu/power_sce.h>
+#include <kernel/threadmgr_driver.h>
+#include <graphics/gxm/memory_sce.h>
+#include <graphics/gxm/power_sce.h>
 #include "../handle-types.h"
-#include <gpu/resman_sce.h>
+#include <graphics/gxm/resman_sce.h>
 
 /* IMG shared-heap classification table, zero-initialized in both TOOL originals. */
 static IMG_BOOL abSharedDeviceMemHeap[32];

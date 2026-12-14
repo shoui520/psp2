@@ -17,7 +17,7 @@
 #include <std/list>
 #include <std/map>
 #include <std/memory>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <common/shared_ptr.h>
 #include <common/job_slots.h>
 #include <common/encoded_string.h>
@@ -44,7 +44,7 @@
 #include <widget/w_plane_button.h>
 #include <widget/w_scene.h>
 #include <widget/w_text.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "party_member_list.h"
 
 /* SceNpCommon / SceNpManager / SceProcessmgr user imports */

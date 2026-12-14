@@ -11,10 +11,10 @@
 #include <gxm.h>
 #include <common/shared_ptr.h>
 #include <paf_build.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_render_target_pool.h>
-#include <graphics/arl/gxm/gxm_texture.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_render_target_pool.h>
+#include <../src/graphics/arl/gxm/gxm_texture.h>
 
 /* this file's path in Sony's build, which the render target pool is given */
 #define GXM_FRAMEBUFFER_OBJECT_FILE PAF_BUILD_ROOT "/src/graphics/arl/gxm/gxm_framebuffer_object.h"

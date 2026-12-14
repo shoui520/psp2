@@ -4,13 +4,13 @@
  * the thread meets one of the events in its mask.
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "mutex.h"
 #include "syscall_context.h"
-#include <sysmem/sysclib.h>
-#include <sysmem/uid_class.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/uid_class.h>
 
 #define THREAD_EVENT_ITEM_SIZE		0x80	/* the class's object allocation size */
 #define THREAD_EVENT_TARGET_ALL		0x00010025	/* every thread */

@@ -1,4 +1,4 @@
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "update_internal.h"
 
 int StorageUtilGetPartitionPath(uint32_t partition, uint8_t active,

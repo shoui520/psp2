@@ -1,9 +1,9 @@
 #pragma once
 
-#include <vnz_wrapper/vnz_wrapper.h>
+#include <driver/vnz_wrapper.h>
 #include <scejpeg.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <avcodec/avcodec.h>
+#include <kernel/fast_mutex_object.h>
+#include <driver/avcodec.h>
 
 /* Complete host-side output-information query transferred through RPC. */
 typedef struct JpegQueryCommand {

@@ -1,19 +1,19 @@
 /* PowerVR ES4 kernel driver: SCE module entry and OS services. */
 
-#include <gpu/sce_ddk_port.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/procevent.h>
-#include <sysmem/suspend.h>
+#include <graphics/gxm/sce_ddk_port.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/suspend.h>
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
-#include <power/power.h>
-#include <processmgr/processmgr.h>
-#include <gpu/osfunc_sce.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <driver/power.h>
+#include <kernel/processmgr_driver.h>
+#include <graphics/gxm/osfunc_sce.h>
 #include "bridge_sce.h"
 #include "system_sce.h"
 #include "sgxkick_sce.h"
-#include <gpu/power_sce.h>
+#include <graphics/gxm/power_sce.h>
 
 /* SCE stores the services mutex UID in the native module's zeroed state. */
 SceUID gPVRSRVLock;

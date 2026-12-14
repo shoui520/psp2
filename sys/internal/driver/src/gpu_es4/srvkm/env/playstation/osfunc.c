@@ -1,16 +1,16 @@
 /* Sony env/playstation/osfunc.c: SCE native environment replacement.
  * Pristine IMG Linux implementation remains in the vendor directory.
  */
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/debug.h>
 #include "../../system_sce.h"
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 #include <stddef.h>
 #include <stdarg.h>
 #include <stdio.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/cpu.h>
 
 /* gpu/memory/hostmem.c */
 IMG_VOID *AllocProcessGpuMemory(unsigned size);

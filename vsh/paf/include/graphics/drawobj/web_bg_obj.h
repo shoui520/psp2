@@ -5,7 +5,7 @@
 #define PAF_GRAPHICS_DRAWOBJ_WEB_BG_OBJ_H
 
 #include <graphics/drawobj/plane_obj.h>
-#include <widget/web_rect.h>
+#include <webcore/web_rect.h>
 
 namespace paf {
 namespace graph {

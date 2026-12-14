@@ -3,7 +3,7 @@
  * writes its object pointers there) and into the kernel.
  */
 #include <string.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "ulobjmgr_internal.h"
 
 #define ULOBJ_MEMBLOCK_ATTR_MIRROR_MAP	0x01000000	/* map the mirrored block's pages */

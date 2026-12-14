@@ -14,9 +14,9 @@
 #include <scetypes.h>
 #include <kernel/error.h>
 #include <kernel/types.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/debug.h>
-#include <deci4p_dfmgr/deci4p.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/dfmgr/deci4p.h>
 
 /* a doubly linked list; an unlinked node points at itself */
 typedef struct RdrfpLink {

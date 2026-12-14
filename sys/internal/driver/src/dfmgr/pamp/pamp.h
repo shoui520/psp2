@@ -2,13 +2,13 @@
 #pragma once
 
 #include <scetypes.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <deci4p_dfmgr/deci4p.h>
-#include <pamgr/pamgr.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/sysmem.h>
-#include <post_ss_mgr/zlib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <driver/dfmgr/deci4p.h>
+#include <kernel/pamgr.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <sbl/zlib.h>
 #include <stddef.h>
 
 /* names unknown: the protocol number, and the status codes it reports */

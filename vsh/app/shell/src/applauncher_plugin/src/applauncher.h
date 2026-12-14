@@ -10,7 +10,7 @@
 #include <plugin.h>
 #include <versatileparam/idparam.h>
 #include <graphics/surface/surface.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 
 /* the named plugin's GetInterface(id), NULL without the plugin (0x810C9D14) */
 void *applauncherPluginGetInterface(const char *name, int id);

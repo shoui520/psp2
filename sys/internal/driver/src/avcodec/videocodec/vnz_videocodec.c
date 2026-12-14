@@ -1,15 +1,15 @@
 /* Sony source: videocodec/vnz_videocodec.c (1.80's records). */
 #include "videocodec_internal.h"
-#include <sysmem/debug.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
 #include <string.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/fast_mutex_object.h>
 #include <avcdec.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
 #include <kernel/error.h>
-#include <vnz_wrapper/vnz_wrapper.h>
+#include <driver/vnz_wrapper.h>
 
 static const int videocodecDecoderErrors[] = {
 	SCE_AVCDEC_ERROR_INVALID_PARAM,

@@ -16,7 +16,7 @@
 #include <url/url.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/event.h>
-#include <widget/web_renderer.h>
+#include <webcore/web_renderer.h>
 
 extern "C" {
 int32_t sceRegMgrSrvGetRegion(void);

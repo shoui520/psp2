@@ -9,7 +9,7 @@
 #include <stdint.h>
 
 #include <thread/thread.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "musiccore_controller.h"
 #include "musiccore_ctrl_client.h"

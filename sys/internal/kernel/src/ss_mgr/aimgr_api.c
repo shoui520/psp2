@@ -1,11 +1,11 @@
 /* Sony's aimgr_api.c: console identity values. The PS code and OpenPSID come from the boot
  * parameters; the rest is queried from the secure processor under one mutex. */
 #include "ssmgr_internal.h"
-#include <sysmem/sysroot.h>
-#include <sysmem/pmmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <kernel_boot_loader/kbl_param.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/pmmgr.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/kbl_param.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 
 ScePsCode aimgrPscode;

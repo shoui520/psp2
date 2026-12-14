@@ -1,11 +1,11 @@
 /* IMG pvr_debug.c formatting with the SCE unified native spinlock port. */
-#include <gpu/sce_ddk_port.h>
-#include <sysmem/debug.h>
-#include <sysmem/cpu.h>
+#include <graphics/gxm/sce_ddk_port.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 static SceKernelSpinlock gsDebugLockIRQ;
 

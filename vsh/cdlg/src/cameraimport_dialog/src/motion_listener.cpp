@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <common/shared_ptr.h>
 #include <inputdevice/inputdevice.h>
-#include <inputdevice/motionsensor/motionsensor.h>
+#include <inputdevice/motionsensor.h>
 #include "motion_listener.h"
 
 using namespace paf;

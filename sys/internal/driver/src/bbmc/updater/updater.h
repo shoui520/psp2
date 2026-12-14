@@ -4,7 +4,7 @@
 #include <kernel/types.h>
 #include <kernel/iofilemgr.h>
 #include <stddef.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/cpu.h>
 #define BZ_NO_STDIO
 #include <bzlib.h>
 

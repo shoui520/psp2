@@ -1,7 +1,7 @@
 /* paf::TTY: the process's standard streams, opened once at load. */
 #include "tty.h"
-#include <iofilemgr/iofilemgr.h>
-#include <processmgr/processmgr.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/processmgr_driver.h>
 
 namespace paf {
 

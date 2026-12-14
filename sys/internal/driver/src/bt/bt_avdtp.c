@@ -1,6 +1,6 @@
 /* AVDTP channels; original source filename unavailable. */
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 void BtAvdtpClosed(BtConnection *connection, BtChannel *channel)
 {

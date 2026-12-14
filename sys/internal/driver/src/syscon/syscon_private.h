@@ -2,9 +2,9 @@
 #define SYSCON_PRIVATE_H
 
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
-#include <lowio/spi_regs.h>
-#include <syscon/syscon.h>
+#include <kernel/sysmem/spinlock.h>
+#include <driver/spi_regs.h>
+#include <driver/ernie/syscon.h>
 #include <stddef.h>
 #include <stdint.h>
 

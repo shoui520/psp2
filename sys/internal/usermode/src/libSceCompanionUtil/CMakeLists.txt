@@ -31,10 +31,10 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${cu_marlin}/rsa_integer_remainder.c
 	${cu_marlin}/rsa_integer_square.c
 	${cu_marlin}/rsa_integer_tail.c
-	${cu_sdk}/libsnc/weak_calls.c
-	${cu_sdk}/libSceVshBridge_stub/vshbridge_io_stub.c
-	${cu_sdk}/aes/libaes.c
-	${cu_sdk}/aes/aes.S
+	${cu_sdk}/../../../../toolchains/libsnc/weak_calls.c
+	${cu_sdk}/../lib/libSceVshBridge_stub/vshbridge_io_stub.c
+	${cu_sdk}/../../../internal/usermode/src/libaes/libaes.c
+	${cu_sdk}/../../../internal/usermode/src/libaes/aes.S
 )
 # Sony inlined only what these files declare inline (Finalize, RunRecvThread and Flush are called)
 set_source_files_properties(companion_util.cpp tcp_send_queue.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0)
@@ -51,20 +51,20 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS -ffunction-sections)
 # SNC's weak forwarders, both of them
-set_source_files_properties(${cu_sdk}/libsnc/weak_calls.c
+set_source_files_properties(${cu_sdk}/../../../../toolchains/libsnc/weak_calls.c
 	PROPERTIES COMPILE_DEFINITIONS SNC_WEAK_CALLS_ON)
 # the SceVshBridge stub library's wrappers (GCC 4.8, no stack guard): only the PS code call
-set_source_files_properties(${cu_sdk}/libSceVshBridge_stub/vshbridge_io_stub.c
+set_source_files_properties(${cu_sdk}/../lib/libSceVshBridge_stub/vshbridge_io_stub.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
 # the SDK's AES library
-set_source_files_properties(${cu_sdk}/aes/libaes.c
+set_source_files_properties(${cu_sdk}/../../../internal/usermode/src/libaes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
 # libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
-set_property(SOURCE ${cu_sdk}/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+set_property(SOURCE ${cu_sdk}/../../../internal/usermode/src/libaes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
-set_source_files_properties(${cu_sdk}/aes/aes.S
+set_source_files_properties(${cu_sdk}/../../../internal/usermode/src/libaes/aes.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections
 	# psp2ld kept these, which nothing in the module calls

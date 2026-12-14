@@ -4,7 +4,7 @@
  */
 
 #include <appmgr.h>
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include "np_asm.h"
 
 extern "C" {

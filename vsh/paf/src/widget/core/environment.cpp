@@ -2,14 +2,14 @@
  * paf::ui::Environment, as far as it is converted: the display area scale the
  * root surface shows at. The rest of its functions are still ScePafWidget's.
  */
-#include <graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_defines.h>
 #include <graphics/color.h>
 #include <graphics/drawobj/effect_path.h>
 #include <widget/core/environment.h>
 #include <std/algorithm>
-#include <inputdevice/touchscreen/touchscreen.h>
-#include <inputdevice/pad/pad.h>
-#include <inputdevice/hidkeyboard/hidkeyboard.h>
+#include <inputdevice/touchscreen.h>
+#include <inputdevice/pad.h>
+#include <inputdevice/hidkeyboard.h>
 #include <inputdevice/inputdevice.h>
 #include <std/math.h>
 #include <inputdevice/inputlistener.h>
@@ -17,10 +17,10 @@
 #include <graphics/drawobj/draw_env.h>
 #include <graphics/surface/surface_display.h>
 #include <graphics/gutil.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/effects/wave_switch.h>
-#include <graphics/effects/custom_trail.h>
-#include <graphics/effects/screen_copy.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <graphics/drawobj/wave_switch.h>
+#include <graphics/drawobj/custom_trail.h>
+#include <graphics/drawobj/screen_copy.h>
 #include <graphics/drawobj/page_turn_obj.h>
 #include <graphics/drawobj/draw_env_flush.h>
 #include <graphics/drawobj/draw_env_begin.h>

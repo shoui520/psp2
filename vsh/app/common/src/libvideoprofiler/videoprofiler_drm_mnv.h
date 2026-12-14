@@ -10,8 +10,8 @@
 #include <scetypes.h>
 #include <rtc.h>
 #include <thread/thread.h>
-#include <fflmp4.h>
-#include <marlin/marlin.h>
+#include <vsh/app/common/src/libFflMp4/fflmp4.h>
+#include <vsh/app/common/include/marlin/marlin.h>
 
 #include "videoprofiler_drm.h"
 #include "videoprofiler_path.h"

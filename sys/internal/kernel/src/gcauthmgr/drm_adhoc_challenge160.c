@@ -1,7 +1,7 @@
 /* Answer a peer challenge with a generated 160-bit key pair. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "gcauth_errors.h"
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 #include "adhoc.h"
 
 extern SceUID gcAuthAdhocSemaphore;

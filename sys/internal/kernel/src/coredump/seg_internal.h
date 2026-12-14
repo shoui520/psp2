@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include <modulemgr/elf.h>
+#include <kernel/elf.h>
 #include <scetypes.h>
 
 typedef struct SegIf SegIf;

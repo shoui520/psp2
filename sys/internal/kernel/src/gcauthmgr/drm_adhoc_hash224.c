@@ -1,5 +1,5 @@
 /* Two-span SHA-224 message serialization. */
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 #include "gcauth_errors.h"
 #include "adhoc.h"
 

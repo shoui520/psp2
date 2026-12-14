@@ -1,10 +1,10 @@
-#include <sysmem/sysmem.h>
-#include <update_mgr/update_mgr.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/update_mgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
 #include <string.h>
 #include "update_objects.h"
-#include <acmgr/acmgr.h>
+#include <kernel/acmgr.h>
 
 static const char *const updateUserBufferNames[] = {
 	"SceSblUsUser0", "SceSblUsUser1", "SceSblUsUser2", "SceSblUsUser3"

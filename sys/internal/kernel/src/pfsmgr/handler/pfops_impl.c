@@ -4,7 +4,7 @@
  * icv tree) and, in icv.db modes, its own "%08x.icv" file.
  */
 
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "pfsmgr_internal.h"
 
 #define PFS_ATTR_ICV_RENAMED	0x0800	/* name unknown */

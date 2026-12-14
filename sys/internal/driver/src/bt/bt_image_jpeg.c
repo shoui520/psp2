@@ -1,7 +1,7 @@
 /* Bluetooth image dimensions and Exif thumbnail parsing. */
 #include <string.h>
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 int BtReadJpegDimensions(int *width, int *height, int *imageSize)
 {

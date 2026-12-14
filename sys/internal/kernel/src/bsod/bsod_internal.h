@@ -1,19 +1,19 @@
 /* Private candidate: BSOD display and mapping contracts from native code. */
 #pragma once
 #include <stdint.h>
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/sblaimgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <sbl/sblaimgr.h>
 
 typedef int (*BsodFormatCallback)(void *context, const uint32_t *state, int character);
 int bsodFormat(BsodFormatCallback callback, void *context, int count,
 	       const char *format, const void *args);
 #include <stddef.h>
 #include <string.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <excpmgr/excpmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/excpmgr.h>
 
 typedef struct BsodFramebuffer {
 	uint32_t physical;

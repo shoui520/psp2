@@ -9,17 +9,17 @@
  * sceSblTzsBridgeFreeArgArea, the call in between.
  */
 #ifndef TZS_BRIDGE_SECURE
-#include <sysmem/cpu.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysroot.h>
 
 #define TZS_BRIDGE_SECURE			0
 
 #endif
 
 #include <stddef.h>
-#include <sysmem/debug.h>
-#include <smsc_proxy/smsc_proxy.h>
-#include <smsc_proxy/tzs_bridge.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/smsc_proxy.h>
+#include <driver/tzs_bridge.h>
 
 /* name unknown: the links of a circular list of free areas */
 typedef struct BridgeLink {

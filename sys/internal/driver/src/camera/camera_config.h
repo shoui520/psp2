@@ -4,8 +4,8 @@
 #include <scetypes.h>
 #include <camera.h>
 #include <kernel/error.h>
-#include <sysmem/spinlock.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/threadmgr_driver.h>
 
 /* Driver-internal camera error codes not exposed in the public SDK header. */
 #define SCE_CAMERA_ERROR_INVALID_SUSPEND_STATE	-2144468973	/* 0x802E0013 */

@@ -14,7 +14,7 @@
 #include <common/shared_ptr.h>
 #include <file/localfile.h>
 #include <libhmac.h>
-#include <ss_mgr/ss_mgr.h>
+#include <sbl/ss_mgr.h>
 
 #include "../../shell/src/livespace_db/livespace_db_internal.h"
 #include "../../shell/src/livespace_db/lsdb_keys.h"

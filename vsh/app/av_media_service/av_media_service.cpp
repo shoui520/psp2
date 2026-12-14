@@ -14,8 +14,8 @@
 #include <kernel/libkernel.h>
 #include <kernel/modulemgr.h>
 #include <kernel/threadmgr.h>
-#include <sysmodule/sysmodule.h>
-#include <sysmodule/sysmodule_ids.h>
+#include <kernel/sysmodule.h>
+#include <kernel/sysmodule_ids.h>
 #include <dbutil/dcn_client.h>
 
 extern "C" {

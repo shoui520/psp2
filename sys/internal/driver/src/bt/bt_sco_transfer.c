@@ -2,7 +2,7 @@
 #include <string.h>
 #include "bt_internal.h"
 #include "bt_transport.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 int BtSendScoPacket(BtConnection *connection, const void *data, int length,
 		    int userMode)

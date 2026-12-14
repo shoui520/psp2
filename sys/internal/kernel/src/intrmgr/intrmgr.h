@@ -1,20 +1,20 @@
 /* Interrupt controller state shared with the CPU exception entry. */
 #pragma once
 
-#include <sysmem/cp15.h>
-#include <sysmem/barrier.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/barrier.h>
 #include <scetypes.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <intrmgr/intrmgr.h>
-#include <excpmgr/excpmgr.h>
-#include <threadmgr/threadcb.h>
-#include <processmgr/process.h>
-#include <intrmgr/gic_regs.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/intrmgr.h>
+#include <kernel/excpmgr.h>
+#include <kernel/threadcb.h>
+#include <kernel/process.h>
+#include <kernel/gic_regs.h>
 /* the addresses of the GIC (integers: a store to a word may change them) */
 extern SceUInt32 g_intrCpuInterface;
 extern SceUInt32 g_intrDistributor;
@@ -34,7 +34,7 @@ static inline void SetConfiguration(unsigned int intrCode, unsigned int config)
 
 	configuration[index] = value ^ (((value >> shift) ^ config) & 3) << shift;
 }
-#include <sysmem/suspend.h>
+#include <kernel/sysmem/suspend.h>
 
 #define INTR_CPU_STACK_SIZE 0x20000
 #define INTR_LEVEL_STACK_SIZE 0x2000

@@ -17,9 +17,9 @@
 #include <std/list>
 #include <std/memory>
 #include <common/shared_ptr.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <versatileparam/versatileparam.h>
 
 namespace paf {

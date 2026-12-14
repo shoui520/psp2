@@ -1,7 +1,7 @@
 /* Shared SceNetPs packet adapters; unchanged Sony glue bodies. */
 
 #include "net_ps_internal.h"
-#include <net_ps/netps.h>
+#include <kernel/netps.h>
 #include <string.h>
 
 extern struct NetDriver *gNetPsDriverHead;

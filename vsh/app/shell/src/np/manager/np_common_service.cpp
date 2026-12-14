@@ -5,8 +5,8 @@
 #include "np_manager_core.h"
 
 #include <libkernel/libkernel.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
 
 extern "C" {
 extern int sceSblQafMgrIsAllowNpTest(void);

@@ -5,9 +5,9 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <sce_atomic.h>
-#include <math/ngp/quaternion.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/quaternion.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <plugin.h>
 #include <std/string>
 #include <timer/timer.h>

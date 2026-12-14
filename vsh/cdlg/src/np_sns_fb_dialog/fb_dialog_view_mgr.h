@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <std/vector>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <plugin.h>
 #include <versatileparam/idparam.h>
 #include "fb_dialog_plugin.h"

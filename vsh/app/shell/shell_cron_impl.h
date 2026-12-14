@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <rtc.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include <std/stdlib.h>
 #include <thread/thread.h>
 

@@ -5,13 +5,13 @@
 
 #include <string.h>
 #include <scetypes.h>
-#include <sysmem/cp15.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_debugger.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_debugger.h>
 #include "sdbgp_internal.h"
 
 int isIllegalBreakpointAttribute(void)

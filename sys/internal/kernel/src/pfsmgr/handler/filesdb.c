@@ -5,10 +5,10 @@
  * remembered.
  */
 
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
-#include <post_ss_mgr/sblpostssmgr.h>
-#include <sysmem/utils.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <sbl/sblpostssmgr.h>
+#include <kernel/sysmem/utils.h>
 #include "pfsmgr_internal.h"
 
 #define PFS_DB_TYPE		3	/* name unknown */

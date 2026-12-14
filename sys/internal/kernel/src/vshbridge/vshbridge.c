@@ -8,10 +8,10 @@
 #include <scetypes.h>
 #include <stdio.h>
 #include <string.h>
-#include <sysmem/debug.h>
-#include <sdif/sdif.h>
-#include <msif/msif.h>
-#include <intrmgr/syscall.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/sdif.h>
+#include <driver/msif.h>
+#include <kernel/syscall.h>
 #include "vshbridge.h"
 
 #define SCE_SBL_ERROR_NO_CAPABILITY		0x800f0902	/* name unknown */
@@ -1192,7 +1192,7 @@ SceUInt32 vshIoUmount(int id, int force, SceUInt32 reservedLow, SceUInt32 reserv
 }
 
 /* a kernel event, handed to the caller as a PUID */
-SceUInt32 vshIoCreateMountEvent(SceUInt32 mountPoint, SceUInt32 events)
+SceUID vshIoCreateMountEvent(SceUInt32 mountPoint, SceUInt32 events)
 {
 	SceUInt32 t = sceSyscallEnter();
 	SceUID uid, puid;
@@ -1213,7 +1213,7 @@ SceUInt32 vshIoCreateMountEvent(SceUInt32 mountPoint, SceUInt32 events)
 	return puid;
 }
 
-SceUInt32 vshIoDeleteMountEvent(SceUID event)
+int vshIoDeleteMountEvent(SceUID event)
 {
 	VSH_BRIDGE_UID(event, sceIoDeleteMountEvent(uid));
 }
@@ -1279,9 +1279,9 @@ SceUInt32 vshIoGetstat(const char *path, void *stat)
 	VSH_BRIDGE(sceIoGetstatForVshbridge(path, stat));
 }
 
-SceUInt32 vshIoChstat(const char *path, SceIoStat *stat, int bits)
+int vshIoChstat(const char *path, const SceIoStat *stat, int bits)
 {
-	VSH_BRIDGE(sceIoChstatForVshbridge(path, stat, bits));
+	VSH_BRIDGE(sceIoChstatForVshbridge(path, (SceIoStat *)stat, bits));
 }
 
 SceUInt32 vshIoDread(SceUID fd, void *dirent)
@@ -1539,7 +1539,7 @@ SceUInt32 vshAppMgrRegisterPath(const char *path, void *a)
 	VSH_BRIDGE(SceAppMgrForDriver_B53FB98E(path, (int)a));
 }
 
-SceUInt32 vshAppMgrCheckPfsMounted(const char *path)
+int vshAppMgrCheckPfsMounted(const char *path)
 {
 	VSH_BRIDGE(SceAppMgrForDriver_0B1BEEE0(path));
 }
@@ -1599,9 +1599,10 @@ SceUInt32 vshAppMgrIsExclusiveProcessRunning(const void *a)
 	VSH_BRIDGE(sceAppMgrIsExclusiveProcessRunning(a));
 }
 
-SceUInt32 vshAppMgrAcInstGetAcdirParam(const void *a, const void *b, void *c)
+int vshAppMgrAcInstGetAcdirParam(const char *titleId, const char *entitlementLabel,
+				 struct SceAppMgrAcdirParam *param)
 {
-	VSH_BRIDGE(sceAppMgrAcInstGetAcdirParam(a, b, c));
+	VSH_BRIDGE(sceAppMgrAcInstGetAcdirParam(titleId, entitlementLabel, param));
 }
 
 SceUInt32 vshAppMgrSaveDataLocalBackupTargetGetList(void *list)
@@ -1762,7 +1763,7 @@ SceUInt32 vshSblAimgrGetSMI(void *smi)
 	return ret;
 }
 
-SceUInt32 vshSblSsGenerateAppKey(void *a, void *b)
+int vshSblSsGenerateAppKey(const void *a, void *b)
 {
 	SceUInt32 t = sceSyscallEnter();
 	int ret;
@@ -1775,7 +1776,7 @@ SceUInt32 vshSblSsGenerateAppKey(void *a, void *b)
 		sceSyscallLeave(t);
 		return SCE_SBL_ERROR_INVALID_ARGUMENT;
 	}
-	ret = SceSblPostSsMgrForDriver_2646DE64(a, b);
+	ret = SceSblPostSsMgrForDriver_2646DE64((void *)a, b);
 	sceSyscallLeave(t);
 	return ret;
 }

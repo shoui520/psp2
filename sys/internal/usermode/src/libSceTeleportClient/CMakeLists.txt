@@ -42,8 +42,8 @@ psp2_module(vs0_sys_external_libSceTeleportClient KIND user COMPILER snc SOURCES
 	../../../../../vsh/app/common/src/bXCe/stack.cpp
 	../../../../sdk/target/src/sha256/libsha256.c
 	../../../../sdk/target/src/sha256/sha256.S
-	../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(vs0_sys_external_libSceTeleportClient PRIVATE
 	../libSceXml

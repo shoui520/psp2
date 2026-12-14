@@ -7,7 +7,7 @@
 #include <kernel/threadmgr.h>
 #include <libhttp.h>
 #include <np/np_common.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_community_backend.h"
 
 #define NP_COMMUNITY_USER_AGENT		"PSP2Community-agent/1.0.0"

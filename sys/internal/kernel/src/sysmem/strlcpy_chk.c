@@ -1,6 +1,6 @@
 #include <stddef.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
 
 size_t __strlcpy_chk(char *destination, const char *source, size_t size,
 		    size_t capacity)

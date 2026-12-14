@@ -6,8 +6,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
 #include "sdbgp_internal.h"
 #include <kernel/error.h>
 

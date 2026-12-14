@@ -12,8 +12,8 @@
 #include <common/property_list.h>
 #include <common/shared_ptr.h>
 #include <job/job.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <std/map>
 #include <std/memory>
 #include <std/stdio.h>

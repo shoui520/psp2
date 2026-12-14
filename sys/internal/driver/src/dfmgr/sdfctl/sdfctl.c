@@ -5,14 +5,14 @@
  * back through sceSDfCtlIf2MgrEvent, which hands the data to the protocol.
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sdfctl.h"
-#include <deci4p_sdfmgr/deci4p_memory.h>
+#include <driver/dfmgr/deci4p_memory.h>
 
 #define SDFCTL_PDS		2
 

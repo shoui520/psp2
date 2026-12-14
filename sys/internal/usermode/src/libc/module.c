@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <kernel/threadmgr.h>
 #include <kernel/processmgr.h>
-#include <processmgr/processmgr.h>
+#include <kernel/processmgr_driver.h>
 #include <libkernel/libkernel.h>
 
 #include "psp2io.h"

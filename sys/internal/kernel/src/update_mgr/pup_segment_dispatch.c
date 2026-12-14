@@ -1,4 +1,4 @@
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "update_internal.h"
 
 int PupUtilVerifyPupSegment(SceUID fd, uint64_t segment_index,

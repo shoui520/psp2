@@ -3,7 +3,7 @@
 # forwarder links after it.
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	libmtphttp_wrapper.c
-	../../../../../sys/sdk/target/src/libsnc/weak_calls.c
+	../../../../../toolchains/libsnc/weak_calls.c
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
 # psp2ld kept weak_calls.c's screenShotForwardOff, which nothing calls

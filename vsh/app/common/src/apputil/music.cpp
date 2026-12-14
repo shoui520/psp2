@@ -5,8 +5,8 @@
 #include <kernel/libkernel.h>
 #include <libkernel/libkernel.h>
 #include <apputil.h>
-#include <appmgr/appmgr.h>
-#include <pfsmgr/pfsmgr.h>
+#include <kernel/appmgr.h>
+#include <kernel/pfsmgr.h>
 #include "apputil_private.h"
 
 /* where the drive is mounted, empty while it is not */

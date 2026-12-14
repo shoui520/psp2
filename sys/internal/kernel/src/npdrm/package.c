@@ -2,14 +2,14 @@
 #include "package_internal.h"
 #include <string.h>
 #include <sceerror.h>
-#include <sysmem/utils.h>
-#include <npdrm/npdrm.h>
-#include <sysmem/sblaimgr.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/sysmem.h>
-#include <intrmgr/syscall.h>
-#include <intrmgr/syscall_copy.h>
-#include <npdrm/npdrmpackage.h>
+#include <kernel/sysmem/utils.h>
+#include <sbl/npdrm.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/syscall.h>
+#include <kernel/syscall_copy.h>
+#include <sbl/npdrmpackage.h>
 
 #define NPDRM_BE32(value) \
 	((((value) & 0xff000000U) >> 24) | (((value) & 0x00ff0000U) >> 8) | \

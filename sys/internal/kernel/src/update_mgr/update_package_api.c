@@ -1,9 +1,9 @@
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 #include "update_internal.h"
-#include <acmgr/acmgr.h>
-#include <intrmgr/syscall.h>
+#include <kernel/acmgr.h>
+#include <kernel/syscall.h>
 
 int sceSblUsUpdateSpackageForUser(int packageType, const SceKernelSpackageArgs *args,
 			 uint32_t *requestId)

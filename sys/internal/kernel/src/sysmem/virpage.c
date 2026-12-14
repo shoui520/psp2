@@ -6,7 +6,7 @@
  */
 
 #include "sysmem_internal.h"
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 
 /* phymem.c */
 struct PhyPage;

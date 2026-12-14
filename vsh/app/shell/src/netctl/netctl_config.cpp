@@ -9,8 +9,8 @@
 #include <kernel/iofilemgr.h>
 #include <kernel/threadmgr.h>
 #include <libkernel/libkernel.h>
-#include <regmgr/regmgr.h>
-#include <wlanbt/wlanbt.h>
+#include <kernel/regmgr.h>
+#include <driver/wlanbt.h>
 #include <net.h>
 #include "netctl_internal.h"
 

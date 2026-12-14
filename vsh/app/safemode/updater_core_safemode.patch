@@ -30,7 +30,7 @@
  #include "segment_analysis.h"
  #include "spkg_group_manager.h"
  #include "update_utility.h"
-+#include <update_mgr/update_mgr.h>
++#include <kernel/update_mgr.h>
  
  #define UPDATER_FILE_ID		0xfce75563
  

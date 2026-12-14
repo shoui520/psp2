@@ -1,12 +1,12 @@
 /* Public PSP emulator syscalls; source filename inferred. */
 
-#include <compat/compat.h>
+#include <driver/compat.h>
 #include <stddef.h>
-#include <acmgr/acmgr.h>
-#include <npdrm/npdrm.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/sysmem.h>
-#include <rtc/rtc.h>
+#include <kernel/acmgr.h>
+#include <sbl/npdrm.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/rtc.h>
 #include "compat_internal.h"
 #include <kernel/error.h>
 #include <sceerror.h>

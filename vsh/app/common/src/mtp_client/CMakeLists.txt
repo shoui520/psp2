@@ -7,8 +7,8 @@ psp2_module(vs0_vsh_common_mtp_client KIND user COMPILER snc SOURCES
 	mtp_client_rpc.cpp
 	mtp_client_util.cpp
 	mtp_client_context.cpp
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(vs0_vsh_common_mtp_client PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"

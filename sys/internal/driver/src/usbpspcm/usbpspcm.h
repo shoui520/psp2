@@ -1,4 +1,4 @@
 /* Private SceUsbPspcm imports; Sony names unknown. */
 #pragma once
-#include <threadmgr/threadmgr.h>
-#include <udcd/udcd.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/udcd.h>

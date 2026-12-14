@@ -3,7 +3,7 @@
 #include <scetypes.h>
 #include <stddef.h>
 #include <string.h>
-#include <intrmgr/syscall.h>
+#include <kernel/syscall.h>
 
 #include "ngs_platform.h"
 #include "ngs_system.h"

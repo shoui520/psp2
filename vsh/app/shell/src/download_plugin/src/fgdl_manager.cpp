@@ -20,10 +20,10 @@
 #include <plugin.h>
 #include <framework.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
-#include <vshbridge/vshbridge.h>
-#include <error/error.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <kernel/appmgr.h>
+#include <vshbridge.h>
+#include <kernel/error_driver.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <widget/w_progress_bar.h>
 #include <widget/w_scene.h>
 

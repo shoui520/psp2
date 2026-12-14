@@ -7,7 +7,7 @@
 -#include <sys/cdefs.h>
 -__FBSDID("$FreeBSD$");
 +/* SCE: SceSysclib's strlcpy, built over the SDK's C headers. */
-+#include <sysmem/sysclib.h>
++#include <kernel/sysmem/sysclib.h>
  
 -#include <sys/types.h>
 -#include <string.h>

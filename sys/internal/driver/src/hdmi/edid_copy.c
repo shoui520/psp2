@@ -5,7 +5,7 @@
  */
 #include <scetypes.h>
 #include "hdmi_internal.h"
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 #define SCE_HDMI_ERROR_NO_EDID		0x80370008
 #define SCE_HDMI_ERROR_LOCK		0x8037000c

@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
 #include <libsha256.h>
-#include <ss_mgr/ss_mgr.h>
+#include <sbl/ss_mgr.h>
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <zlib.h>

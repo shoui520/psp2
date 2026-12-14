@@ -11,16 +11,16 @@
 #include <string.h>
 #include <fw.h>
 #include <kernel/iofilemgr.h>
-#include <iofilemgr/iofilemgr.h>
-#include <modulemgr/modulemgr.h>
-#include <modulemgr/modulemgr_control.h>
-#include <kernel_boot_loader/kernel_boot_param.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/memblock.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/modulemgr_control.h>
+#include <kernel/kernel_boot_param.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
 #include "../../sysmem/sysmem_internal.h"
 
 /* kbl_main.c */

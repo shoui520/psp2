@@ -5,11 +5,11 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <graphics/color.h>
-#include <graphics/effects/param.h>
-#include <math/ngp/quaternion.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <graphics/drawobj/param.h>
+#include <math/using_vectormath/quaternion.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <std/map>
 #include <std/set>
 #include <std/string>

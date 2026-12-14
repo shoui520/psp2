@@ -47,7 +47,7 @@ psp2_module(vs0_vsh_common_mms_tiff_promoter KIND user COMPILER snc SOURCES
 	../../../../../../../sys/internal/usermode/src/ces/libces/src/MBCS/Mbcs_FromUCS4.c
 	../../../../../../../sys/internal/usermode/src/ces/libces/src/SBCS/ces_sbcs_profile.c
 	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/jis2004_FromUcs.c
-	../../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../../../toolchains/libsnc/unwind_pr0.c
 )
 target_include_directories(vs0_vsh_common_mms_tiff_promoter BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"

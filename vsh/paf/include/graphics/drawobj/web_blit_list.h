@@ -8,7 +8,7 @@
 
 #include <stdint.h>
 #include <vectormath.h>
-#include <widget/web_rect.h>
+#include <webcore/web_rect.h>
 
 namespace paf {
 namespace graph {

@@ -1,6 +1,6 @@
 /* SceKernelUtils: Marsaglia's xorshift128 generator. */
 
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 
 /* a state of all zeros never leaves zero: make it all ones */
 int SceKernelUtilsForDriver_B55C69B7(SceXorshift128State *state)

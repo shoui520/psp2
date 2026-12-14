@@ -1,12 +1,12 @@
 /* The motion sensor's SPI1 mapping and transfer state. */
 #include "motion_command.h"
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysmem.h>
-#include <lowio/spi_regs.h>
-#include <sysmem/barrier.h>
-#include <lowio/pervasive.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/spi_regs.h>
+#include <kernel/sysmem/barrier.h>
+#include <driver/pervasive.h>
 #include <string.h>
-#include <motion/motion_dev.h>
+#include <driver/motion_dev.h>
 
 typedef struct MotionSpiContext {
 	volatile SceSpiRegisters *registers;

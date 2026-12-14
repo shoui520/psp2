@@ -26,8 +26,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	../../../../../sys/internal/usermode/src/ces/libces/src/UCS/UTF8.c
 	../../../../../sys/internal/usermode/src/ces/libces/src/ces_context.c
 	../../../../../sys/internal/usermode/src/ces/libces/src/UCS/ces_ucs_callback.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/vsh/lowlayer/src")
 # Sony's inlining: the checks of 4 to 6 instructions go into their callers, checkMountPoint

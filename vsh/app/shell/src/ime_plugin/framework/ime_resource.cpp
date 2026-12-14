@@ -1,7 +1,7 @@
 #include "ime_resource.h"
 #include "ime_unit.h"
-#include <cxml/cxml.h>
-#include <resource/resource_obj.h>
+#include <resource/cxml/cxml.h>
+#include <resource/resource/resource_obj.h>
 
 extern "C" SceUInt32 vshSblAimgrIsDolce(void);
 

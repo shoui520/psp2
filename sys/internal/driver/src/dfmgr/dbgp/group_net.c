@@ -7,12 +7,12 @@
 #include <kernel/error.h>
 #include <net/dns.h>
 #include <net/errno.h>
-#include <net_ps/netps.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot.h>
+#include <kernel/netps.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
 #include "dbgp_internal.h"
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 /* SceNetPs's own errors the debugger reports */
 #define NET_PS_ERROR_NOT_ATTACHED	(int)0x8041810d

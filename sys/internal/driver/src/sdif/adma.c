@@ -1,8 +1,8 @@
 /* SceSdif DMA descriptors (Sony source: adma.c). */
 #include "sdif_internal.h"
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 
 int setAdmaDescriptorsForAlignedData(SdifCommand *command)

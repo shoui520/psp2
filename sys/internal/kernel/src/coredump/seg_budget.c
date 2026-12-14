@@ -1,6 +1,6 @@
 /* BUDGET_INFO note: every budget and its physical memory partitions. */
 
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
 #include "writer_internal.h"
 #include "seg_internal.h"

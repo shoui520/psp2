@@ -8,19 +8,19 @@
  * opens the page-table domain for that one write.
  */
 
-#include <sysmem/cp15.h>
+#include <kernel/sysmem/cp15.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
 #include "mmu.h"
 #include "cpu_irq.h"
-#include <sysmem/barrier.h>
-#include <sysmem/cpu_id.h>
-#include <threadmgr/threadcb.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/sysmem/cpu_id.h>
+#include <kernel/threadcb.h>
+#include <kernel/sysmem/cpu.h>
 
 /* PLACEHOLDER: Sony's name for 0x8002200b is unknown */
 

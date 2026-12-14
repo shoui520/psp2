@@ -6,20 +6,20 @@
  * instruction back.
  */
 #include <sys/dtrace_impl.h>
-#include <deci4p_dbgp/dbgp.h>
+#include <driver/dfmgr/dbgp.h>
 #include <dtrace/heap.h>
 #include <dtrace/utility.h>
 #include <dtrace/sce/dtrace_cpu.h>
 #include <dtrace/sce/dtrace_process.h>
 #include <dtrace/sce/dtrace_security.h>
-#include <excpmgr/excpmgr.h>
+#include <kernel/excpmgr.h>
 #include <kernel/error.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadcb.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadcb.h>
 
 #define BREAKPOINT_THREADS_MAX	16
 

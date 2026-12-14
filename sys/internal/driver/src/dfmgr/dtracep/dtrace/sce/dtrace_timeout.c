@@ -4,8 +4,8 @@
  */
 #include <sys/dtrace_impl.h>
 #include <dtrace/sce/dtrace_timeout.h>
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
 
 typedef struct dtrace_timeout_args {
 	void (*func)(void *);

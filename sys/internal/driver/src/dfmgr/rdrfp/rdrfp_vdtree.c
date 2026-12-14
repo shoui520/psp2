@@ -6,14 +6,14 @@
  * mount point. Every file system call runs under a process ID and permission
  * set for the host, elevated for a title's sce_sys files.
  */
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/cpu.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/threadmgr_driver.h>
 #include <stdio.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/uid_guid.h>
-#include <appmgr/appmgr_rdrfp.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/appmgr_rdrfp.h>
 #include "rdrfp.h"
 
 /* the access levels the host's file system calls run with, in a dummy process (names unknown) */

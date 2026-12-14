@@ -14,7 +14,7 @@
 #include <common/char_encoding.h>
 #include <common/string_util.h>
 #include <job/job.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <timer/timer.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
@@ -23,7 +23,7 @@
 #include <widget/w_composite_drawer.h>
 #include <widget/w_progress_bar.h>
 #include <graphics/drawobj/text_obj.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../../popup_list.h"
 #include "../../livespace_db/lsdb_keys.h"
 #include "indicator.h"

@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include <common/shared_ptr.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/v2.h>
 #include <std/string.h>
 #include <versatileparam/resourceparam.h>
 #include <widget/core/environment.h>

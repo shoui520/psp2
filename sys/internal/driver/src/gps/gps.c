@@ -2,7 +2,7 @@
  * Internal names unknown: descriptive names follow the observed behavior.
  */
 #include "gps_internal.h"
-#include <sysmem/sysevent_ids.h>
+#include <kernel/sysmem/sysevent_ids.h>
 
 #define STATE_ERROR(code)	((code) ? GPS_ERROR(code) : 0)
 

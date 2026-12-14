@@ -7,9 +7,9 @@
  * frames) and copied into the ring of every process.
  * Private function names and many fields remain unknown.
  */
-#include <modulemgr/modulemgr.h>
-#include <syscon/syscon.h>
-#include <sysmem/sysroot.h>
+#include <kernel/modulemgr_driver.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/sysmem/sysroot.h>
 #include "private.h"
 
 #define TOUCH_ERROR_BUSY	((int)0x80350103)	/* name unknown */

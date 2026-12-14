@@ -3,7 +3,7 @@
  * mutex, with an event flag set whenever something is queued.
  */
 #include <stddef.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "rdrfp.h"
 
 int rdrfpInitQueue(RdrfpQueue *queue)

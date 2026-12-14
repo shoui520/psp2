@@ -3,7 +3,7 @@
  * AppMgr event loop.
  */
 #include <libkernel/libkernel.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include "host_collabo_service.h"
 
 extern "C" {

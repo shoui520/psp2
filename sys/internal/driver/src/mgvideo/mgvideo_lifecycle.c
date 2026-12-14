@@ -1,13 +1,13 @@
 /* Descriptive file name: no source-file debug records exist in the original. */
 #include "mgvideo_private.h"
 #include <kernel/error.h>
-#include <magicgate/magicgate.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
+#include <sbl/magicgate.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
 #include "mgvideo_result.h"
-#include <sysmem/procevent.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
 
 int initializeVideoContext(MgVideoContext *context, uint64_t *challenge)
 {

@@ -1,14 +1,14 @@
 /* Audio input capture implementation; original source filename unavailable. */
 #include "audioin_internal.h"
-#include <sysmem/cp15.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
 #include <audioin.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <syscon/syscon.h>
-#include <sysmem/sblaimgr.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/ernie/syscon.h>
+#include <sbl/sblaimgr.h>
 
 int audioInSysEventHandler(int resume, int eventId, void *unusedArgs, void *unusedOpt)
 {

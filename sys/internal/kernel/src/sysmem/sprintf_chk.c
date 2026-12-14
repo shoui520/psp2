@@ -1,8 +1,8 @@
 #include <stdarg.h>
 #include <stddef.h>
-#include <sysmem/debug.h>
-#include <sysmem/compiler.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/compiler.h>
+#include <kernel/sysmem/sysclib.h>
 
 __attribute__((noinline))
 int __vsnprintf_chk(char *destination, size_t size, int flags, size_t capacity,

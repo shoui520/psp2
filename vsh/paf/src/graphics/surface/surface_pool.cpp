@@ -7,8 +7,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <kernel/sysmem/memblock.h>
-#include <sysmem/memblock.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/sysmem.h>
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_pool.h>
 #include <std/list>

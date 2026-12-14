@@ -24,10 +24,10 @@
 #include <graphics/text/text_layout.h>
 #include <graphics/text/text_style.h>
 #include <inputdevice/inputdevice.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <math/rect.h>
 #include <plugin.h>
 #include <timer/timer.h>

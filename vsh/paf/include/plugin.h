@@ -12,7 +12,7 @@
 #include <std/map>
 #include <std/list>
 #include <std/vector>
-#include <cxml/cxml.h>
+#include <resource/cxml/cxml.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
 #include <widget/factory.h>

@@ -10,12 +10,12 @@
 #include "lowio_internal.h"
 #include <stddef.h>
 #include <string.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <sysmem/dipsw.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysevent.h>
-#include <lowio/pervasive.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysevent.h>
+#include <driver/pervasive.h>
 
 void LowioIdleEntry(void);
 

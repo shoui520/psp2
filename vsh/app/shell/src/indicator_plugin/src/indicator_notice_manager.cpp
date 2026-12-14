@@ -13,7 +13,7 @@
 #include <common/shared_ptr.h>
 #include <common/job_slots.h>
 #include <job/job.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <timer/timer.h>
 #include <timer/timerqueue.h>
 #include <widget/core/widget.h>
@@ -28,7 +28,7 @@
 #include <widget/w_text.h>
 #include <graphics/drawobj/plane_obj.h>
 #include <common/property_list.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../../popup_list.h"
 #include "../../livespace_db/lsdb_keys.h"
 #include "../../esecron/include/esetask.hpp"

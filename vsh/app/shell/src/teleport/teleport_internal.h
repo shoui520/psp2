@@ -19,7 +19,7 @@
 #include <net/in.h>
 #include <net/socket.h>
 #include <net/sockinfo.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "../livespace_db/livespace_db_internal.h"
 #include "../../../game/game_plugin/white_list.h"
 

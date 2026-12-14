@@ -4,8 +4,8 @@
  * device (devices/sgx/sgxinit.c) and finishes the services' initialisation.
  */
 
-#include <modulemgr/modulemgr.h>
-#include <sysmem/debug.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/debug.h>
 #include "../gpuinit_es4.h"
 
 SceKernelModuleInfo moduleInfo __attribute__((aligned(16)));

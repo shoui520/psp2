@@ -1,20 +1,20 @@
 /* Sony wlanbt.c: configuration and device power management. */
 #include "wlanbt_internal.h"
 #include <skeleton.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/debug.h>
-#include <wlanbt/wlanbt.h>
-#include <sysmem/pmmgr.h>
-#include <sysmem/procevent.h>
-#include <syscon/syscon.h>
-#include <power/power.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/wlanbt.h>
+#include <kernel/sysmem/pmmgr.h>
+#include <kernel/sysmem/procevent.h>
+#include <driver/ernie/syscon.h>
+#include <driver/power.h>
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/qafmgr.h>
-#include <idstorage/idstorage.h>
-#include <clockgen/clockgen.h>
-#include <ss_mgr/ss_mgr.h>
-#include <net_ps/netdrv.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/idstorage.h>
+#include <driver/clockgen.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/netdrv.h>
 
 int wlanBtInitializeRobin(void);
 

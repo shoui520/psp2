@@ -197,7 +197,7 @@
 #endif
 #endif
 
-#include <lowio/mailbox_regs.h>
+#include <driver/mailbox_regs.h>
 
 #define VIP_MAILBOX ((ScePervasiveMailboxRegisters *)VIP_MAILBOX_BASE)
 

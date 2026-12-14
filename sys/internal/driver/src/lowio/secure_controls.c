@@ -1,6 +1,6 @@
 /* GRAB secure-monitor services: the monitor also gets the registers a caller leaves unset. */
 #include "lowio_internal.h"
-#include <lowio/grab.h>
+#include <driver/grab.h>
 
 uint32_t Smc11B(uint32_t mask, uint32_t enable);
 uint32_t Smc11C(uint32_t handle, int32_t value);

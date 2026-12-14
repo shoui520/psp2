@@ -7,13 +7,13 @@
  * are ours unless a comment says otherwise.
  */
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/sysmem/cpu.h>
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "../hdmi_internal.h"
-#include <lowio/pervasive.h>
-#include <threadmgr/threadmgr.h>
+#include <driver/pervasive.h>
+#include <kernel/threadmgr_driver.h>
 
 /* The transmitter's register maps (I2C slave addresses) */
 #define CEC_SLAVE_MAIN		0x7a

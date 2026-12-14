@@ -1,5 +1,5 @@
 /* Source path recovered from the firmware; descriptive private names are ours. */
-#include <libssl/name.h>
+#include <ssl/mes3.2.1/include/name.h>
 #include "small_stor.h"
 #include "../../../../../memory.h"
 #include "../../../../../runtime.h"

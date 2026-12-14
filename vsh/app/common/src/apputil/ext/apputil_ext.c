@@ -11,7 +11,7 @@
 #include <kernel/libkernel.h>
 #include <kernel/threadmgr.h>
 #include <libkernel/libkernel.h>
-#include <apputil/apputil_internal.h>
+#include <vsh/app/common/include/apputil/apputil_internal.h>
 #include "apputil_ext_internal.h"
 
 static SceUInt32 s_sdkVersion;

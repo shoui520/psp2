@@ -12,7 +12,7 @@
 #include <std/new>
 #include <plugin.h>
 #include <timer/timer.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <std/memory>
 #include <job/job.h>
 #include <common/job_slots.h>
@@ -23,7 +23,7 @@
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_pool.h>
 #include <inputdevice/inputdevice.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/event.h>
 #include <widget/core/handler.h>

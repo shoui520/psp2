@@ -1,6 +1,6 @@
 /* Bluetooth synchronization; the original source filename is unavailable. */
-#include <threadmgr/threadmgr.h>
-#include <sysmem/atomic.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/atomic.h>
 #include "bt_transport.h"
 #include <kernel/error.h>
 

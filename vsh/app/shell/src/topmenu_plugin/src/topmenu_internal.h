@@ -27,7 +27,7 @@
 #include <timer/timer.h>
 #include <thread/thread.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <graphics/surface/surface.h>
 #include <cache/cache_manager.h>
 #include <cache/cache_image.h>
@@ -47,10 +47,10 @@
 #include <widget/w_rich_text.h>
 #include <inputdevice/inputlistener.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/appmgr.h>
+#include <vshbridge.h>
 #include <libhttp/libhttp_url.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../livespace_db/lsdb_keys.h"
 #include "../../livespace_db/livespace_db_internal.h"
 #include "../../../shell.h"

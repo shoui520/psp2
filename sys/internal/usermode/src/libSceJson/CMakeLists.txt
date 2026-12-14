@@ -14,7 +14,7 @@ psp2_module(vs0_sys_external_libSceJson KIND user COMPILER snc SOURCES
 	json_runtime.cpp
 	json_value.cpp
 	json_container.cpp
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_compile_definitions(vs0_sys_external_libSceJson PRIVATE PSP2_STRIP_UNUSED)

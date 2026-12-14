@@ -16,8 +16,8 @@ psp2_module(vs0_sys_external_libcdlg_np_sns_fb KIND user COMPILER snc SOURCES
 	fb_dialog_input_base.cpp
 	fb_dialog_views.cpp
 	../msg_dialog/msg_dialog_util.cpp
-	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(vs0_sys_external_libcdlg_np_sns_fb PRIVATE "${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf")

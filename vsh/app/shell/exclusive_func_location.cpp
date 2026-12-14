@@ -6,7 +6,7 @@
 #include <scetypes.h>
 #include <std/string>
 #include <common/shared_ptr.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <graphics/surface/surface_pool.h>
 #include <plugin.h>
 

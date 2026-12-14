@@ -8,7 +8,7 @@
  */
 
 #include "modulemgr_internal.h"
-#include <modulemgr/self.h>
+#include <kernel/self.h>
 
 #if !FW_DEBUG
 void *MoveMemoryCore(void *destination, const void *source, size_t size);

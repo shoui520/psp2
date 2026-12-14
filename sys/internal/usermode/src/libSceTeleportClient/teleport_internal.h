@@ -12,8 +12,8 @@
 #include <kernel/threadmgr.h>
 #include <kernel/error.h>
 #include <kernel/sysmem/memblock.h>
-#include <sysmem/sysmem.h>
-#include <regmgr/regmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/regmgr.h>
 #include <net/net.h>
 #include <net/socket.h>
 #include <net/in.h>

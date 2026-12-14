@@ -4,7 +4,7 @@
 
 #include <scetypes.h>
 #include <kernel/error.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "sdbgp_internal.h"
 
 int sceKernelMMUL1GetInfo(const uint32_t *table, uintptr_t va, SceKernelMMUL1Info *info)

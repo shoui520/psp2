@@ -5,7 +5,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
-#include <graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_defines.h>
 #include <graphics/color.h>
 #include <graphics/drawobj/effect_path.h>
 #include <common/common_internal.h>
@@ -18,10 +18,10 @@
 #include <ime/ime.h>
 #include <kernel/iofilemgr.h>
 #include <inputdevice/inputdevice.h>
-#include <inputdevice/motionsensor/motionsensor.h>
-#include <inputdevice/pad/pad.h>
-#include <inputdevice/touchscreen/touchscreen.h>
-#include <memory/heap_allocator.h>
+#include <inputdevice/motionsensor.h>
+#include <inputdevice/pad.h>
+#include <inputdevice/touchscreen.h>
+#include <allocator/heap_allocator.h>
 #include <std/math.h>
 #include <std/stdlib.h>
 #include <widget/core/environment.h>
@@ -29,7 +29,7 @@
 #include <widget/text_box_edit_menu.h>
 #include <widget/text_box_ime_listener.h>
 #ifdef PAF_HAS_WEBVIEW
-#include <widget/web_ime_listener.h>
+#include <webcore/web_ime_listener.h>
 #endif
 #include <widget/w_text_box.h>
 #ifdef PAF_BUILD_2014

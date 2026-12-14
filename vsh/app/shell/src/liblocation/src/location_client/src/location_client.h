@@ -12,7 +12,7 @@
 #include <libkernel/libkernel.h>
 #include <kernel/threadmgr.h>
 #include <liblocation.h>
-#include <liblocation/liblocation_internal.h>
+#include <vsh/app/common/include/liblocation/liblocation_internal.h>
 #include <rtc.h>
 #include "../../../../../../../lowlayer/src/ipmi/client.h"
 

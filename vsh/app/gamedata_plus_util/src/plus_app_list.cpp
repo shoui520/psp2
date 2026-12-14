@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <std/string.h>
 #include <std/stdio.h>
 #include <common/shared_ptr.h>

@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <std/new>
 #include <std/string.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "np_imps_svc.h"
 
 static paf::memory::HeapAllocator *s_svcHeap = NULL;		/* 0x81546104 */

@@ -1,7 +1,7 @@
 #include <scetypes.h>
 #include <std/string.h>
 #include <widget/w_list_item.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "app_settings_error.h"
 #include "element.h"
 #include <thread/thread.h>

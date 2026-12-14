@@ -11,7 +11,7 @@
 #include <thread/thread.h>
 #include <plugin.h>
 #include <kernel/iofilemgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <ipmi/session.h>
 #include <ipmi/ipmi_error.h>
 

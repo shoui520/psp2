@@ -8,14 +8,14 @@
 #include <std/math.h>
 #include <std/string.h>
 #include <vectormath.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_vertex_array.h>
+#include <vsh/paf/src/graphics/arl/arl_defines.h>
+#include <vsh/paf/src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <vsh/paf/src/graphics/arl/gxm/gxm_vertex_array.h>
 #include <graphics/drawobj/draw_env.h>
 #include <graphics/drawobj/draw_info.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/surface/surface.h>
-#include <math/ngp/quaternion.h>
+#include <math/using_vectormath/quaternion.h>
 
 using paf::graph::DrawInfo;
 using paf::graph::DrawObj;

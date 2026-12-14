@@ -21,7 +21,7 @@
 #include <widget/core/handler.h>
 #include <widget/w_button_base.h>
 #include <widget/w_scene.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <kernel/processmgr.h>
 #include "../../livespace_db/livespace_db_internal.h"
 #include "../../livespace_db/lsdb_keys.h"

@@ -37,8 +37,8 @@ psp2_module(vs0_sys_external_libSceXml KIND user COMPILER snc SOURCES
 	../../../../../vsh/app/common/src/bXCe/clib.cpp
 	../../../../../vsh/app/common/src/bXCe/result.cpp
 	../../../../../vsh/app/common/src/bXCe/stack.cpp
-	../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_compile_definitions(vs0_sys_external_libSceXml PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(vs0_sys_external_libSceXml PRIVATE -Wl,--gc-sections

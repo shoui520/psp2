@@ -9,14 +9,14 @@
 #include <appmgr.h>
 #include <framework.h>
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include <kernel.h>
-#include <math/ngp/v4.h>
-#include <memory/heap_allocator.h>
+#include <math/using_vectormath/v4.h>
+#include <allocator/heap_allocator.h>
 #include <stdlib.h>
 #include <string.h>
 #include <thread/thread.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include <widget/core/animlistener.h>
 #include <widget/core/environment.h>
 

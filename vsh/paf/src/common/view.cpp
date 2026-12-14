@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <std/string>
 #include <plugin.h>
-#include <resource/resource_obj.h>
+#include <resource/resource/resource_obj.h>
 #include <widget/core/widget.h>
 #include <widget/wutil.h>
 #include <common/view.h>

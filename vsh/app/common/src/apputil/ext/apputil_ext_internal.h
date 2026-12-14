@@ -7,7 +7,7 @@
 
 #include <scetypes.h>
 #include <apputil.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 
 /* SceAppUtil's errors beyond the SDK's */
 #define APPUTIL_EXT_ERROR_PLAYREADY_NO_DATA	(-2146433375)	/* 0x801006a1 */

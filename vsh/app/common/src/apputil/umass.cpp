@@ -9,8 +9,8 @@
 #include <libkernel/libkernel.h>
 #include <appmgr.h>
 #include <apputil.h>
-#include <appmgr/appmgr.h>
-#include <pfsmgr/pfsmgr.h>
+#include <kernel/appmgr.h>
+#include <kernel/pfsmgr.h>
 #include "apputil_private.h"
 
 /* the image's key: 32 capital hexadecimal digits, then four zero bytes */

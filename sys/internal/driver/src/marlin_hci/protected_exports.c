@@ -1,8 +1,8 @@
 /* Descriptive source name: this original has no debug source records. */
-#include <intrmgr/syscall.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <acmgr/acmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/acmgr.h>
 #include <kernel/error.h>
 #include "kernel_wrappers.h"
 #include "buffer.h"

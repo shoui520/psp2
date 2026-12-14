@@ -9,7 +9,7 @@
 
 #include <stdint.h>
 #include <std/memory>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <widget/canvas_painter.h>
 #include <widget/w_plane.h>
 

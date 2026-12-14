@@ -1,13 +1,13 @@
 /* Stepping a stopped thread over a breakpoint (Sony's single_step.c). */
 
 #include <kernel/error.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
 #include "dbgp_internal.h"
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 #define INLINE static inline __attribute__((always_inline))
 

@@ -5,16 +5,16 @@
 #include <stdint.h>
 #include <kernel/error.h>
 #include <scetypes.h>
-#include <sysmem/sysmem.h>
-#include <modulemgr/module_library.h>
-#include <coredump/coredump.h>
-#include <iofilemgr/iofilemgr.h>
-#include <modulemgr/modulemgr_debugger.h>
-#include <ss_mgr/ss_mgr.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_debugger.h>
-#include <threadmgr/lw_mutex.h>
-#include <sdif/sdif.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/module_library.h>
+#include <kernel/coredump.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/modulemgr_debugger.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_debugger.h>
+#include <kernel/lw_mutex.h>
+#include <driver/sdif.h>
 
 typedef struct CoredumpVitaCardInfo {
 	uint8_t size[4];

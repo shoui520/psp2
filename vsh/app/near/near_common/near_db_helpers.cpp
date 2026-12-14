@@ -7,8 +7,8 @@
 #include <fw.h>
 #include <std/string.h>
 #include <kernel/processmgr.h>
-#include <regmgr/regmgr.h>
-#include <np_common/np_common.h>
+#include <kernel/regmgr.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include <dir/dir.h>
 #include <file/localfile.h>
 

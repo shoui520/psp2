@@ -20,7 +20,7 @@
 #include <graphics/surface/surface.h>
 #include <graphics/gutil.h>
 #include <versatileparam/idparam.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "grief_report_dialog.h"
 #include "bg/grief_report_bg.h"
 #include "../common/src/np/impsutility/np_imps_utility.h"

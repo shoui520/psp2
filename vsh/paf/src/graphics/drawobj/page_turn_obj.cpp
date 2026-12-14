@@ -6,15 +6,15 @@
  * after the class).
  */
 #include <stdint.h>
-#include <graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_defines.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/color.h>
 #include <graphics/drawobj/page_turn_obj.h>
 #include <graphics/drawobj/draw_env.h>
-#include <graphics/effects/page_turn_renderer.h>
+#include <graphics/drawobj/page_turn_renderer.h>
 #include <graphics/surface/surface.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/quaternion.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/quaternion.h>
 
 namespace paf {
 namespace graph {

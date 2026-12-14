@@ -1,10 +1,10 @@
 /* Descriptive source name: the original has no source-file debug records. */
 #include "mgvideo_private.h"
-#include <magicgate/magicgate.h>
-#include <sysmem/procevent.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/cpu.h>
+#include <sbl/magicgate.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
 
 int releaseProcessVideoContexts(int processId)
 {

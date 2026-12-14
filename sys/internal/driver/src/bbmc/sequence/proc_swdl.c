@@ -1,8 +1,8 @@
 #include <stddef.h>
 #include <string.h>
 #include <fw.h>
-#include <syscon/syscon.h>
-#include <sysmem/debug.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/sysmem/debug.h>
 #include "../bbmc_control.h"
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"
@@ -10,11 +10,11 @@
 #include "../bbcmd.h"
 #include "../updater/updater.h"
 #include "../sw_dload/sw_dload.h"
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sysclib.h>
-#include <power/power.h>
-#include <gps/gps.h>
-#include <bbmc/bbmc.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <driver/power.h>
+#include <driver/gps.h>
+#include <driver/bbmc.h>
 
 int bbmcSendSysconByteCommand(BbmcControl *control,
 	int (*callback)(SceSysconPacket *packet, void *argp),

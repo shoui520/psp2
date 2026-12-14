@@ -8,8 +8,8 @@
 #include <kernel/threadmgr.h>
 #include <libkernel/libkernel.h>
 #include <net.h>
-#include <vshbridge/vshbridge.h>
-#include <np_common/np_common.h>
+#include <vshbridge.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_commerce2_core.h"
 
 extern "C" {

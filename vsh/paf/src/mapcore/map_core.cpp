@@ -2,8 +2,8 @@
  * paf::ui::MapCore, JS protocol serializer/parser, invocation queue, marker
  * tracking, and ISO-3166 country lookup table for 2014 PAF MapView.
  */
-#include <widget/map_core.h>
-#include <widget/map_canvas.h>
+#include <mapcore/map_core.h>
+#include <mapcore/map_canvas.h>
 #include <std/stdio.h>
 #include <std/stdlib.h>
 #include <std/string.h>

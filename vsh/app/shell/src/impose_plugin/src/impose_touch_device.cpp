@@ -9,12 +9,12 @@
 #include <std/string.h>
 #include <thread/thread.h>
 #include <inputdevice/inputdevice.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include <libkernel/libkernel.h>
 #include <ctrl.h>
 #include <touch.h>
-#include <appmgr/appmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/appmgr.h>
+#include <vshbridge.h>
 #include "../../../shell.h"
 #include "impose.h"
 

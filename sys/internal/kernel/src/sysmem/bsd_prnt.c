@@ -51,7 +51,7 @@
 #include <stdarg.h>
 #include <stdint.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 enum {
 	LONGINT = 0x01,

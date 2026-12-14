@@ -5,8 +5,8 @@ psp2_module(vs0_sys_external_np_friend_privacylevel KIND user COMPILER snc SOURC
 	message_setting.c
 	status_client.c
 	../../../../../../sys/sdk/target/src/sha1/libsha1.c
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../../toolchains/libsnc/unwind_pr1.c
 	../../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
 )
 # Sony kept helper functions out-of-line across small TUs; disable SNC auto-inlining

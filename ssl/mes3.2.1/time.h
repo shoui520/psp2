@@ -3,7 +3,7 @@
 #define LIBSSL_TIME_H
 
 #include <scetypes.h>
-#include <libssl/time.h>
+#include <ssl/mes3.2.1/include/time.h>
 
 
 typedef SslTime *(*SslTimeAddCallback)(SslTime *result, const SslTime *source,

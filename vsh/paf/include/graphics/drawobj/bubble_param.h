@@ -8,9 +8,9 @@
 #include <stdint.h>
 #include <arm_neon.h>
 #include <graphics/color.h>
-#include <graphics/arl/gxm/gxm_framebuffer_copy.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <../src/graphics/arl/gxm/gxm_framebuffer_copy.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 
 namespace paf {
 namespace graph {

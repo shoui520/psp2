@@ -9,10 +9,10 @@
 #include <stdint.h>
 #include <arm_neon.h>
 #include <common/shared_ptr.h>
-#include <graphics/arl/gxm/gxm_framebuffer_copy.h>
+#include <../src/graphics/arl/gxm/gxm_framebuffer_copy.h>
 #include <graphics/drawobj/draw_obj.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <std/memory>
 #include <std/string.h>
 

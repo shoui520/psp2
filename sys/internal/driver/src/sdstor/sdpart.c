@@ -1,14 +1,14 @@
 /* SceSdstor partition management (Sony source: sdpart.c). */
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 #include <sceerror.h>
 #include "sdstor_internal.h"
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <stdio.h>
 #include <string.h>
-#include <sdstor/mbr.h>
-#include <sdif/sdif.h>
+#include <driver/mbr.h>
+#include <driver/sdif.h>
 #include <stdlib.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 #if FW_DEBUG
 static uint8_t sdpartXmcPort = 5;

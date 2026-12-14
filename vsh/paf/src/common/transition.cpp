@@ -4,7 +4,7 @@
  * each type takes by default.
  */
 #include <stdint.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <math/rect.h>
 #include <widget/core/environment.h>
 #include <widget/core/widget.h>

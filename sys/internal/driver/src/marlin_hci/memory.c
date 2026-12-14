@@ -1,4 +1,4 @@
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "buffer.h"
 #include "search.h"
 

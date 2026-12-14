@@ -7,7 +7,7 @@
 #include "location_internal.h"
 #include <string.h>
 #include <kernel/iofilemgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/new>

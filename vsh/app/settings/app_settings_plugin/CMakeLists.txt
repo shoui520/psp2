@@ -54,10 +54,10 @@ psp2_module(vs0_vsh_common_app_settings KIND user COMPILER snc SOURCES
 	text_field_element.cpp
 	toggle_switch_element.cpp
 	user_custom_element.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/weak_calls.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
 	app_settings_init_array.cpp
 )
 target_include_directories(vs0_vsh_common_app_settings BEFORE PRIVATE
@@ -131,10 +131,10 @@ target_link_options(vs0_vsh_common_app_settings PRIVATE
 	-Wl,--undefined=_ZN9PageStack7getPageEi
 	-Wl,--undefined=_Z14pageSetContextP9PageStackP18UIManagerCallbacksP17SettingsXmlParserPN3paf6PluginE)
 # the original carries both forwarding functions of SNC's weak-call object
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/weak_calls.c PROPERTIES
 	COMPILE_DEFINITIONS SNC_WEAK_CALLS_ON)
 target_link_options(vs0_vsh_common_app_settings PRIVATE
 	-Wl,--undefined=screenShotForwardOff
 	-Wl,--undefined=screenShotForwardOn)
 # This build's copies of the 64-bit helpers carry a stack guard around their 64-bit locals.
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS "-Xssp=all")
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS "-Xssp=all")

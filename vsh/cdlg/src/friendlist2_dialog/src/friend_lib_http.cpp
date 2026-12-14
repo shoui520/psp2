@@ -15,7 +15,7 @@
 #include <image/image.h>
 #include <job/job.h>
 #include <buffer/buffer.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <thread/thread.h>
 #include <url/url.h>
 #include "friend_lib_http.h"

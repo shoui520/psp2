@@ -1,6 +1,6 @@
 /* Shared SceNetPs zero-filled allocation and release adapters. */
 
-#include <net_ps/netps.h>
+#include <kernel/netps.h>
 
 void *sceNetPsCalloc(SceSize size)
 {

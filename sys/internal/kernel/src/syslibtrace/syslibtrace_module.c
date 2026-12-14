@@ -2,9 +2,9 @@
  * SceSysLibTrace module start.
  */
 
-#include <sysmem/debug.h>
-#include <syslibtrace/syslibtrace.h>
-#include <modulemgr/modulemgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/syslibtrace.h>
+#include <kernel/modulemgr_driver.h>
 #include "syslibtrace.h"
 
 int SyslibtraceStart(SceSize args, void *argp)

@@ -9,7 +9,7 @@
 
 #include <stdint.h>
 #include <scetypes.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 
 /* the next test value: an LCG whose increment is its multiplier */
 #define MEMORY_TEST_FACTOR	0x91e6d6a5

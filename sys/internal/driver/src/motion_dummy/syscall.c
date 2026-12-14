@@ -2,11 +2,11 @@
  * The SceMotionDev syscalls: check the user's arguments, then do the work
  * on kernel buffers and copy the result out.
  */
-#include <sysmem/sysmem.h>
-#include <intrmgr/syscall.h>
-#include <motion_dummy/motion_dummy.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/syscall.h>
+#include <driver/motion_dummy.h>
 #include "motion_dummy.h"
-#include <motion/motion_dev.h>
+#include <driver/motion_dev.h>
 
 #define CALIBRATION_DATA_MAX	25
 

@@ -7,8 +7,8 @@
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
 #include <kernel/threadmgr.h>
-#include <udcd/udcd_user.h>
-#include <mtpif/mtpif.h>
+#include <driver/udcd_user.h>
+#include <driver/mtpif.h>
 #include "mtp_internal.h"
 
 #define MTP_TAG_USB_CHARGE	"USB CHARGE:"

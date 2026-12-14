@@ -1,5 +1,5 @@
 #include "update_internal.h"
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 
 int DeciUtilInformUpdateStarted(int number1, int number2,
 	const char *str, SceSize length)

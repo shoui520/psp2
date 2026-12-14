@@ -2,7 +2,7 @@
  * The stream library's AES-128 plugin: CBC decryption of encrypted HLS segments with SceLibAes,
  * removing the padding the playlist names.
  */
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include <string.h>
 #include "be_os.h"
 #include "ls_plugin.h"

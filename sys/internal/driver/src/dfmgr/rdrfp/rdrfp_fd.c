@@ -2,7 +2,7 @@
  * SceDeci4pRDrfp file descriptors: the numbers the host gets for the files
  * and directories it opens (Sony's file name unknown).
  */
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/cpu.h>
 #include <string.h>
 #include "rdrfp.h"
 

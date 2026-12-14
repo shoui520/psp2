@@ -1,16 +1,16 @@
 /* Hardware motion lifecycle and asynchronous device completions. */
 #include "motion_manager.h"
-#include <sysmem/cpu.h>
-#include <sysmem/procevent.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/procevent.h>
 #include <string.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/suspend.h>
-#include <idstorage/idstorage.h>
-#include <syscon/syscon.h>
-#include <sysmem/sysevent.h>
-#include <sysmem/sysmem.h>
-#include <motion/motion_dev.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/idstorage.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/motion_dev.h>
 
 static SceMotionDevData motionRingSamples[MOTION_RING_SAMPLES];
 static SceMotionDevData motionReadBuffer[MOTION_RING_SAMPLES];

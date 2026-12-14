@@ -2,7 +2,7 @@
  * The SAX handler that builds cues out of TTML elements, and the timed-text reader.
  */
 #include <std/string.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "ttml.h"
 #include "videoprofiler_byte_order.h"

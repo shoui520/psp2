@@ -6,40 +6,40 @@
 
 #include <scetypes.h>
 #include <kernel/error.h>
-#include <modulemgr/modulemgr.h>
-#include <iofilemgr/iofilemgr.h>
-#include <display/display.h>
-#include <power/power.h>
-#include <idstorage/idstorage.h>
-#include <sdif/sdif.h>
-#include <lowio/pervasive.h>
-#include <syscon/syscon.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <appmgr/appmgr_rdrfp.h>
-#include <power/led.h>
-#include <rtc/rtc.h>
-#include <processmgr/processmgr.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/pmmgr.h>
-#include <sysmem/debug.h>
-#include <ctrl/ctrl.h>
-#include <msif/msif.h>
-#include <touch/touch.h>
-#include <motion/motion_dev.h>
-#include <udcd/udcd.h>
-#include <ss_mgr/ss_mgr.h>
-#include <npdrm/npdrm.h>
-#include <post_ss_mgr/sblpostssmgr.h>
-#include <coredump/coredump.h>
-#include <regmgr/regmgr.h>
-#include <appmgr/appmgr.h>
-#include <hdmi/hdmi.h>
-#include <gcauthmgr/sblgcauthmgrmlnpsnl.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/iofilemgr_driver.h>
+#include <driver/display_driver.h>
+#include <driver/power.h>
+#include <kernel/idstorage.h>
+#include <driver/sdif.h>
+#include <driver/pervasive.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/threadmgr_driver.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/appmgr_rdrfp.h>
+#include <driver/led.h>
+#include <driver/rtc.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/pmmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/ctrl.h>
+#include <driver/msif.h>
+#include <driver/touch.h>
+#include <driver/motion_dev.h>
+#include <driver/udcd.h>
+#include <sbl/ss_mgr.h>
+#include <sbl/npdrm.h>
+#include <sbl/sblpostssmgr.h>
+#include <kernel/coredump.h>
+#include <kernel/regmgr.h>
+#include <kernel/appmgr.h>
+#include <driver/hdmi.h>
+#include <sbl/sblgcauthmgrmlnpsnl.h>
+#include <sys/internal/include/vshbridge.h>
 
 /* the caller is not a system program (errno 0x58) */
 
@@ -185,14 +185,14 @@ SceUInt32 vshSblGcAuthMgrMlnpsnlAuth2(void *a, void *b, void *c);
 SceUInt32 vshIoMount(int id, const char *path, int permission, void *data,
 		     SceUInt32 reservedLow, SceUInt32 reservedHigh);
 SceUInt32 vshIoUmount(int id, int force, SceUInt32 reservedLow, SceUInt32 reservedHigh);
-SceUInt32 vshIoCreateMountEvent(SceUInt32 mountPoint, SceUInt32 events);
-SceUInt32 vshIoDeleteMountEvent(SceUID event);
+SceUID vshIoCreateMountEvent(SceUInt32 mountPoint, SceUInt32 events);
+int vshIoDeleteMountEvent(SceUID event);
 int vshIoFlock(SceUID fd, int flags);
 SceUInt32 vshIoCreateErrorEvent(int mntId, SceUInt32 pattern, IoErrorEventInfo *info);
 SceUInt32 vshIoClearErrorEvent(SceUID event);
 SceUInt32 vshIoDeleteErrorEvent(SceUID event);
 SceUInt32 vshIoGetstat(const char *path, void *stat);
-SceUInt32 vshIoChstat(const char *path, SceIoStat *stat, int bits);
+int vshIoChstat(const char *path, const SceIoStat *stat, int bits);
 SceUInt32 vshIoDread(SceUID fd, void *dirent);
 SceUInt32 vshMemoryCardEnableSlowMode(void);
 SceUInt32 vshMemoryCardGetCardInsertState(int card);
@@ -224,7 +224,7 @@ SceUInt32 vshAppMgrDebugSettingNotifyUpdate(int setting);
 SceUInt32 vshAppMgrCheckContentInstallPeriod(SceUID pid);
 int vshAppMgrUpdateRifInfo(const char *titleId);
 SceUInt32 vshAppMgrRegisterPath(const char *path, void *a);
-SceUInt32 vshAppMgrCheckPfsMounted(const char *path);
+int vshAppMgrCheckPfsMounted(const char *path);
 SceUInt32 vshAppMgrCloudDataCreateHeader(const void *a, int b, const void *c, void *d);
 SceUInt32 vshAppMgrCloudDataVerifyHeader(const void *header);
 SceUInt32 vshAppMgrCloudDataSrcMount(int a, const void *b, void *c);
@@ -235,7 +235,8 @@ SceUInt32 vshAppMgrCloudDataGetMcId(int a, void *id);
 SceUInt32 vshAppMgrCloudDataClearMcId(int a);
 SceUInt32 vshAppMgrGetPfsProcessStatus(void);
 SceUInt32 vshAppMgrIsExclusiveProcessRunning(const void *a);
-SceUInt32 vshAppMgrAcInstGetAcdirParam(const void *a, const void *b, void *c);
+int vshAppMgrAcInstGetAcdirParam(const char *titleId, const char *entitlementLabel,
+				 struct SceAppMgrAcdirParam *param);
 SceUInt32 vshAppMgrSaveDataLocalBackupTargetGetList(void *list);
 SceUInt32 vshAppMgrLocalBackupVerifyOfflineHeader(const void *header);
 SceUInt32 vshAppMgrSaveDataNotifyBackupFinished(const void *a);
@@ -256,7 +257,7 @@ SceUInt32 vshCoredumpCreateDump(int a, const void *b, int c, const void *d, int 
 SceUInt32 vshEventLogPut(SceUInt16 type, SceUInt16 subtype, SceUInt32 arg, const void *pBuf, SceSize bufSize);
 SceUInt32 vshSblGetSystemSwVersion(SceKernelSystemSwVersion *info);
 SceUInt32 vshSblAimgrGetSMI(void *smi);
-SceUInt32 vshSblSsGenerateAppKey(void *a, void *b);
+int vshSblSsGenerateAppKey(const void *src, void *key);
 SceUInt32 vshSblSsCreatePassPhrase(void *a, void *b);
 
 /* drmbridge.c */

@@ -9,7 +9,7 @@
 #include <dtrace/sce/solaris_mutex.h>
 #include <dtrace/sce/solaris_rwlock.h>
 #include <dtrace/sce/dtrace_cpu.h>
-#include <intrmgr/intrmgr.h>
+#include <kernel/intrmgr.h>
 
 #define NCPU		4
 

@@ -1,13 +1,13 @@
 /* SDfMgr state shared by C and the exception/interrupt entry veneers. */
 #pragma once
-#include <sysmem/cp15.h>
+#include <kernel/sysmem/cp15.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdarg.h>
-#include <intrmgr/intrmgr.h>
-#include <deci4p_sdfmgr/sdfmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
+#include <kernel/intrmgr.h>
+#include <driver/dfmgr/sdfmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
 
 typedef void (*SdfMgrHook)(void);
 typedef void (*SdfMgrControl)(int id);

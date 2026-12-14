@@ -1,15 +1,15 @@
 /* Debugger command validation (Sony's check.c). */
 
-#include <processmgr/processmgr.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/cp15.h>
-#include <threadmgr/threadmgr_debugger.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/threadmgr_debugger.h>
 #include "dbgp_internal.h"
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 int dbgpCheckSwbrkptSize(const SceSize *size)
 {

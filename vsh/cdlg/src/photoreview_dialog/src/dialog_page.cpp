@@ -7,7 +7,7 @@
 #include <std/new>
 #include <plugin.h>
 #include <timer/timer.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/handler.h>
 #include <widget/core/widget.h>

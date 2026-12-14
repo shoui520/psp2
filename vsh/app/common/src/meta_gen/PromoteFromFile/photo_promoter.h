@@ -13,7 +13,7 @@
 #include <std/string.h>
 #include <common/shared_ptr.h>
 #include <file/localfile.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <thread/thread.h>
 #include "../MDGenerator/md_generator.h"
 

@@ -1,7 +1,7 @@
-#include <threadmgr/threadmgr.h>
-#include <update_mgr/update_mgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/update_mgr.h>
 #include "spkg_peripherals.h"
-#include <deci4p_cpup/cpup.h>
+#include <driver/dfmgr/cpup.h>
 
 extern int updateCpupContext;
 extern int updateCpupUpdateStarted;

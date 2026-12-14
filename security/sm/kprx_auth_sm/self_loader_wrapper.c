@@ -10,7 +10,7 @@
  */
 
 #include "kprx_auth_sm.h"
-#include <modulemgr/elf.h>
+#include <kernel/elf.h>
 
 /* ============================================================================
  * .rodata (0x810748..0x810808): Development SELF Default Capability Templates

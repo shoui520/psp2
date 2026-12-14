@@ -3,7 +3,7 @@
  * bubble object, lit, in place of the base's first draw object.
  */
 #ifndef PAF_BUILD_2014
-#include <graphics/arl/gxm/gxm_framebuffer_copy.h>
+#include <../src/graphics/arl/gxm/gxm_framebuffer_copy.h>
 #endif
 #include <graphics/drawobj/bubble_obj.h>
 #include <graphics/drawobj/plane_obj.h>

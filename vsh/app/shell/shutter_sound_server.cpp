@@ -6,7 +6,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/math.h>
-#include <av_config/av_config.h>
+#include <driver/av_config.h>
 #include <kernel/processmgr.h>
 #include <common/job_slots.h>
 #include <common/shared_ptr.h>
@@ -14,7 +14,7 @@
 #include <ipmi/server.h>
 #include <ipmi/session.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <src/avout/sound.h>
 #include <system/system.h>
 #include <thread/thread.h>

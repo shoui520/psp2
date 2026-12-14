@@ -10,19 +10,19 @@
 #include <scetypes.h>
 #include <kernel/error.h>
 #include <kernel/modulemgr.h>
-#include <sysmem/cp15.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <deci4p_dfmgr/deci4p.h>
-#include <deci4p_sdfmgr/sdfmgr.h>
-#include <iofilemgr/iofilemgr.h>
-#include <iofilemgr/vfs.h>
-#include <processmgr/process_info.h>
-#include <sysmem/heap_info.h>
-#include <sysmem/address_space.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/uid_class.h>
-#include <threadmgr/threadmgr_debugger.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/dfmgr/deci4p.h>
+#include <driver/dfmgr/sdfmgr.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/vfs.h>
+#include <kernel/process_info.h>
+#include <kernel/sysmem/heap_info.h>
+#include <address_space.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/threadmgr_debugger.h>
 
 /* the floating-point status register (exception notifications) */
 static inline uint32_t readFpscr(void)

@@ -7,8 +7,8 @@
 #include <stdint.h>
 #include <arm_neon.h>
 #include <graphics/text/text_style.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <system/system.h>
 #include "../../paf_types.h"
 

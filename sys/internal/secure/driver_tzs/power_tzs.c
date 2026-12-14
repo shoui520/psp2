@@ -9,9 +9,9 @@
  * Internal names are unknown.
  */
 #include "driver_tzs.h"
-#include <sysmem/cp15.h>
-#include <buserror/ssx_firewall_regs.h>
-#include <power/spad_regs.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/ssx_firewall_regs.h>
+#include <driver/spad_regs.h>
 
 #define SYSCON_ERROR_INVALID_MODE	((int)0x80250000)
 

@@ -2,7 +2,7 @@
 #ifndef TRANSFER_SCE_H
 #define TRANSFER_SCE_H
 
-#include <gpu/sce_ddk_port.h>
+#include <graphics/gxm/sce_ddk_port.h>
 
 struct Resource;
 struct PVRSRV_KERNEL_MEM_INFO;

@@ -11,7 +11,7 @@
 #include <graphics/graphmem/graphmem.h>
 #include <graphics/surface/surface_pool.h>
 #include <graphics/drawobj/draw_env.h>
-#include <memory/range_allocator.h>
+#include <allocator/range_allocator.h>
 #include <widget/core/environment.h>
 #include "shell.h"
 #include "src/livespace_db/lsdb_keys.h"

@@ -6,12 +6,12 @@
  * (the file's name ours, after the class).
  */
 #include <stdint.h>
-#include <graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_defines.h>
 #include <graphics/drawobj/text_obj.h>
 #include <graphics/drawobj/draw_env.h>
 #include <graphics/text/text_graphics.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/quaternion.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/quaternion.h>
 #include <system/system.h>
 #include <versatileparam/resourceparam.h>
 

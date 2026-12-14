@@ -2,13 +2,13 @@
  * Upstream reference: services4/srvkm/common/buffer_manager.c in the pristine
  * img-sgx-ddk-1.7.862890 vendor tree; this Sony implementation is separate.
  */
-#include <gpu/device_sce.h>
-#include <gpu/gpu-mmu.h>
+#include <graphics/gxm/device_sce.h>
+#include <graphics/gxm/gpu-mmu.h>
 #include "../gpu-blockheap.h"
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
 #include "../system_sce.h"
 
 int sceGpuInitMemoryContexts(void);

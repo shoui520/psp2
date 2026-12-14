@@ -3,7 +3,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "tel_reg_gui_action_3g.h"
 #include "tel_common_logic_action.h"
 #include "tel_net_ctrl_adapter.h"

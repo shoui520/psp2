@@ -9,7 +9,7 @@
 #pragma once
 
 #include <scetypes.h>
-#include <hdmi/hdmi.h>
+#include <driver/hdmi.h>
 
 #define SCE_HDMI_ERROR_INVALID_ARGUMENT	0x80370001
 #define SCE_HDMI_ERROR_BUSY		0x80370002

@@ -474,8 +474,8 @@ psp2_module(os0_ue_safemode KIND user COMPILER snc SOURCES
 	safemode_paf_runtime.c
 	system_update_wordprocessor.cpp
 	embedded_resources.S
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_start.S
 
 	# common_gui_dialog + msg_dialog_util (only the TUs Sony's static link pulls in)
 	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
@@ -817,12 +817,12 @@ psp2_module(os0_ue_safemode KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
 	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64mod.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64mod.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 	${sm_mtpr2_SOURCES}
 
 	# libsas + deflt + libgcc + SDK stubs + libpvf + libSceFt2
@@ -832,12 +832,12 @@ psp2_module(os0_ue_safemode KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/deflt/zlibhdr.c
 	${PSP2_SRC}/sys/sdk/target/src/deflt/deflate.S
 	${PSP2_SRC}/sys/sdk/target/src/deflt/deflate_common.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_io_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_nvs_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_io_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_nvs_stub.c
 	safemode_vshbridge_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceNpDrm_stub/npdrm_act_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceNpDrm_stub/npdrm_act_stub.c
 	${sm_pvf_SOURCES}
 	${FT2_DIR}/setjmp.S
 	${FT2_DIR}/libc.c
@@ -1124,7 +1124,7 @@ if(NOT FW STREQUAL "3.650.011-CEX")
 endif()
 
 # crt0_main.c: SDK version matches each firmware (0x03650011 or 0x04000000)
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS "SCE_CRT0_SDK_VERSION=FW_SDK_VERSION")
 
 # fat_format.c + partition.c (debug usermode formatter build, same as shell/dbrecovery)
@@ -1197,16 +1197,16 @@ set_source_files_properties(
 
 # SDK stubs (GCC 4.8 without SSP)
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_io_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_nvs_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_io_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_nvs_stub.c
 	safemode_vshbridge_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceNpDrm_stub/npdrm_act_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceNpDrm_stub/npdrm_act_stub.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 set_property(SOURCE
-	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
 	APPEND PROPERTY COMPILE_DEFINITIONS "UPDATE_MGR_STUB_VSH;sceClibMemcpy=sceClibMemcpy_safe")
 
 # Third-party and PAF per-file SNC inlining budgets (matching vsh/paf/CMakeLists.txt)

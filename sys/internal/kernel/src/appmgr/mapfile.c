@@ -1,15 +1,15 @@
 /* Mapping-file parsing and overlay configuration. */
 
-#include <sysmem/debug.h>
-#include <iofilemgr/iofilemgr.h>
-#include <fios2/fios2.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/fios2.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "mapfile_internal.h"
 #include "mount.h"
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 
 enum AppmgrMapFileAttributeKind {
 	MAPFILE_BLANK,

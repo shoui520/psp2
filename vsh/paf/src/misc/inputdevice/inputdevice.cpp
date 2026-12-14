@@ -6,16 +6,16 @@
  */
 #include <inputdevice/inputdevice.h>
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/pad/pad.h>
-#include <inputdevice/touchscreen/touchscreen.h>
-#include <inputdevice/motionsensor/motionsensor.h>
-#include <inputdevice/btrm/btrm.h>
-#include <inputdevice/hidrm/hidrm.h>
-#include <inputdevice/hidkeyboard/hidkeyboard.h>
+#include <inputdevice/pad.h>
+#include <inputdevice/touchscreen.h>
+#include <inputdevice/motionsensor.h>
+#include <inputdevice/btrm.h>
+#include <inputdevice/hidrm.h>
+#include <inputdevice/hidkeyboard.h>
 #include <std/list>
 #include <std/string.h>
 extern "C" {
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 }
 
 using namespace paf;

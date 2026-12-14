@@ -1,8 +1,8 @@
 /* SceCamera user entry points, shared with SceCameraDummy. */
 
 #include <camera.h>
-#include <sysmem/sysmem.h>
-#include <camera/camera.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/camera.h>
 #include "camera_config.h"
 
 /* the attribute set and get, as SceCameraDummy defines them: the wrappers pass three

@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <inputdevice/inputdevice.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "tel_common_logic_action.h"
 #include "tel_net_ctrl_adapter.h"
 #include "tel_shell_service_client_wrapper_factory.h"

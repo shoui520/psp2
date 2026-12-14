@@ -4,9 +4,9 @@
  */
 #include <stddef.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
-#include <iofilemgr/iofilemgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/threadmgr_driver.h>
 #include "rdrfp.h"
 
 #define RDRFP_MOUNT_EVENT_MOUNTED	1

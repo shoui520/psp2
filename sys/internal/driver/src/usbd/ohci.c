@@ -12,13 +12,13 @@
  * isochronous anchor after the tree's root.
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <usbd/usb_regs.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/usb_regs.h>
 #include "usbd_internal.h"
 
 /* the operational registers, 0x200 into the EHCI's register page */

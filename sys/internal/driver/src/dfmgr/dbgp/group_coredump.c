@@ -3,14 +3,14 @@
  * cancel one (Sony's group_coredump.c).
  */
 
-#include <acmgr/acmgr.h>
-#include <coredump/coredump.h>
+#include <kernel/acmgr.h>
+#include <kernel/coredump.h>
 #include <kernel/error.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
 #include "dbgp_internal.h"
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 /* the dump levels the debugger asks for */
 #define DBGP_COREDUMP_LEVEL_FULL	0x1ef0

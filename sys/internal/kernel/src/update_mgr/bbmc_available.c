@@ -1,4 +1,4 @@
-#include <modulemgr/modulemgr.h>
+#include <kernel/modulemgr_driver.h>
 #include "bbmc_update.h"
 
 int BbmcUtilIsAvailable(void)

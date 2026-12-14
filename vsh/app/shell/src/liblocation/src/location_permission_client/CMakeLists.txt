@@ -12,7 +12,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	../../../livespace_db/appdb.cpp
 	../../../livespace_db/appinfo_listener.cpp
 	../../../livespace_db/module.c
-	../../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../../../toolchains/libsnc/unwind_pr0.c
 )
 target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"

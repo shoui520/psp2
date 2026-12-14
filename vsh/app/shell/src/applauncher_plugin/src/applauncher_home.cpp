@@ -14,7 +14,7 @@
 #include <versatileparam/idparam.h>
 #include <graphics/surface/surface.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <graphics/effects/wave_switch_api.h>
+#include <graphics/drawobj/wave_switch_api.h>
 #include <widget/core/widget.h>
 #include <widget/core/handler.h>
 #include <widget/core/environment.h>
@@ -22,14 +22,14 @@
 #include <widget/w_scene.h>
 #include <widget/w_box.h>
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include <common/main_thread_call_list.h>
 #include <common/shared_ptr.h>
 #include <thread/thread.h>
 #include <framework.h>
 #include <dir/dir.h>
 #include <file/localfile.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../../../boot.h"
 #include "../../../shell.h"
 #include "../../../plugins.h"

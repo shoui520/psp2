@@ -1,13 +1,13 @@
 /* Pcact activation control and transport. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "gcauth_errors.h"
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include <string.h>
 #include "pcact.h"
-#include <sysmem/utils.h>
-#include <rtc/rtc.h>
-#include <npdrm/npdrm.h>
-#include <npdrm/psmdrm.h>
+#include <kernel/sysmem/utils.h>
+#include <driver/rtc.h>
+#include <sbl/npdrm.h>
+#include <sbl/psmdrm.h>
 #include "drm_crypto.h"
 
 SceRtcTick gcAuthActivationCurrentTick;

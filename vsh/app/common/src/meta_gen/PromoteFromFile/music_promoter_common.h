@@ -12,7 +12,7 @@
 #include <file/bufferedfile.h>
 #include <buffer/buffer.h>
 #include <common/shared_ptr.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "../MDGenerator/md_generator.h"
 
 extern "C" {

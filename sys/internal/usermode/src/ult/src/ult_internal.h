@@ -8,7 +8,7 @@
 #include "CondWaiterQ.h"
 
 extern "C" {
-#include <ulobjmgr/ulobjmgr.h>
+#include <kernel/ulobjmgr.h>
 #include <fiber/fiber.h>
 }
 

@@ -6,7 +6,7 @@
 
 #include <dtrace/sce/solaris_types.h>
 
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 
 /* Sony's copies from and to the calling process: the kernel's own, inlined */
 static inline int dtrace_copyin_user(void *kaddr, uintptr_t uaddr, size_t size)

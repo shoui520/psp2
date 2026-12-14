@@ -51,7 +51,7 @@ typedef struct ScreenShotIfdEntry {
 	SceUInt16 tag;
 	SceUInt16 type;
 	SceUInt32 count;
-	SceUInt32 value;
+	SceInt32 value;
 	SceUInt32 size;
 } ScreenShotIfdEntry;
 

@@ -7,9 +7,9 @@
 #include <libkernel/libkernel.h>
 #include <rtc.h>
 #include <libnetctl.h>
-#include <regmgr/regmgr.h>
-#include <appmgr/appmgr.h>
-#include <wlanbt/wlanbt.h>
+#include <kernel/regmgr.h>
+#include <kernel/appmgr.h>
+#include <driver/wlanbt.h>
 #include <std/stdio.h>
 #include <std/stdlib.h>
 #include <std/string.h>

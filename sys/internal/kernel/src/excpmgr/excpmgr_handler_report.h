@@ -6,7 +6,7 @@
 #endif
 
 #include "excpmgr_report_data.h"
-#include <sysmem/compiler.h>
+#include <kernel/sysmem/compiler.h>
 
 static inline unsigned int faultStatus(unsigned int fsr)
 {

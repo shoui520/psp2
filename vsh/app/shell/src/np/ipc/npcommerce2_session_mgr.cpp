@@ -8,7 +8,7 @@
 #include <std/string.h>
 #include <datetime/datetime.h>
 #include <libkernel/libkernel.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "../../../plugins.h"
 #include "../../livespace_db/lsdb_keys.h"
 #include "np_ipc_internal.h"

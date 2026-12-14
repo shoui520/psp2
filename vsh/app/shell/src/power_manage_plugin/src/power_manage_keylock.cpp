@@ -9,10 +9,10 @@
 #include <wchar.h>
 #include <std/string>
 #include <std/vector>
-#include <av_config/av_config.h>
+#include <driver/av_config.h>
 #include <kernel/processmgr.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
 #include <framework.h>
 #include <plugin.h>
 #include <common/job_slots.h>

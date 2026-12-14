@@ -1,7 +1,7 @@
 /* Descriptive file name: the original has no source-file debug records. */
 #include "magicgate_private.h"
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 #define INSTALL_NEXT_BLOCK(key, block, temporary) do { \
 	decryptRecordBlock((key), &(block)->bytes[0], &(temporary)); \

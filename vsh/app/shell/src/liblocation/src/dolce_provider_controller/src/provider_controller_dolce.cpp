@@ -9,7 +9,7 @@
 #include <liblocation.h>
 #include <rtc.h>
 #include <kernel/threadmgr.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "provider_controller_dolce.h"
 
 extern "C" SceUInt64 sceRtcGetAccumulativeTime(void);

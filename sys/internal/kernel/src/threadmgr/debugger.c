@@ -10,18 +10,18 @@
 
 #include <string.h>
 #include "private.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr_debugger.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_debugger.h>
 #include "scheduler.h"
 #include "mutex.h"
 #include "lw_mutex.h"
 #include "syscall_context.h"
-#include <sysmem/dipsw.h>
-#include <sysmem/uid_class.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/threadmgr_driver.h>
 #include "affinity.h"
 
 #define DEBUG_SUSPEND_REASONS		0x000f7f03	/* the reasons a debugger can give */

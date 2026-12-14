@@ -1,21 +1,21 @@
 /* Baseband network driver callbacks. */
 #include <string.h>
-#include <usbd/usbd.h>
-#include <sysmem/cpu.h>
-#include <net_ps/ethernet.h>
-#include <sysmem/debug.h>
+#include <driver/usbd.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/ethernet.h>
+#include <kernel/sysmem/debug.h>
 #include "../bbmc_netif.h"
 #include "../bbmc_memory.h"
 #include "../bbmc_control.h"
 #include "../bbmc_message.h"
-#include <sysmem/sysmem.h>
-#include <udcd/udcd.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/udcd.h>
 #include "../usb_serial.h"
 #include "../usb_device.h"
 #include "../qmi_usb.h"
-#include <threadmgr/threadmgr.h>
-#include <bbmc/bbmc.h>
-#include <net_ps/netdrv.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/bbmc.h>
+#include <kernel/netdrv.h>
 
 extern int bbmcInitializeFastMutex(struct ThreadmgrFastMutex *mutex,
 	const char *name, int attr, void *opt)

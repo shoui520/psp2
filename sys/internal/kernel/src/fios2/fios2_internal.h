@@ -13,15 +13,15 @@
 
 #include <scetypes.h>
 #include <kernel/error.h>
-#include <iofilemgr/iofilemgr.h>
-#include <acmgr/acmgr.h>
-#include <processmgr/processmgr.h>
-#include <rtc/rtc.h>
-#include <threadmgr/threadmgr.h>
-#include <fios2/fios2.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/acmgr.h>
+#include <kernel/processmgr_driver.h>
+#include <driver/rtc.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fios2.h>
 #include <fios2/fios2_errors.h>
-#include <sysmem/compiler.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/compiler.h>
+#include <kernel/sysmem/sysclib.h>
 
 #ifdef __cplusplus
 extern "C" {

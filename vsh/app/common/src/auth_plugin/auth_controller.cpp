@@ -3,7 +3,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "msg_dialog_util.h"
 #include "auth_plugin.h"
 

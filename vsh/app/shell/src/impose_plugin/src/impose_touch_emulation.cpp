@@ -17,11 +17,11 @@
 #include <widget/w_scene.h>
 #include <inputdevice/inputdevice.h>
 #include <kernel/threadmgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <display.h>
 #include <ctrl.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "../../livespace_db/livespace_db_internal.h"
 #include "../../livespace_db/lsdb_keys.h"
 #include "../../applauncher_plugin/src/applauncher.h"

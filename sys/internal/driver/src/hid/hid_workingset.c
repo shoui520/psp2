@@ -1,6 +1,6 @@
 #include "hid_internal.h"
-#include <sysmem/debug.h>
-#include <hid/hid.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/hid.h>
 
 int processResumeStart(SceUID pid, int eventType,
 		       ProcEventParam *param, void *common)

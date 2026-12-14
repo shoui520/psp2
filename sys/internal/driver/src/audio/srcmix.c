@@ -3,13 +3,13 @@
 #include <arm_neon.h>
 #include <stdio.h>
 #include <string.h>
-#include <sysmem/cpu.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
 #include "srcmix.h"
 #include "aclkgen.h"
 #include "audio_work.h"
-#include <lowio/pervasive.h>
+#include <driver/pervasive.h>
 #include <audioout.h>
 #include <audioin.h>
 

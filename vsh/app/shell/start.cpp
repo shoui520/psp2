@@ -13,7 +13,7 @@
 #include <job/job.h>
 #include <common/shared_ptr.h>
 #include <common/main_thread_call_list.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <dir/dir.h>
 #include <system/system.h>
 #include <kernel/threadmgr.h>
@@ -23,11 +23,11 @@
 #include <libmd5.h>
 #include <activity_db/activity_db.h>
 #include <activity_db/activity_db_internal.h>
-#include <appmgr/appmgr.h>
-#include <pfsmgr/pfsmgr.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <kernel/appmgr.h>
+#include <kernel/pfsmgr.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <shell_svc/shellsvc.h>
 #include <shell_svc/shell_util.h>
 #include <bXCe/bxce_internal.h>

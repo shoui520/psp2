@@ -7,7 +7,7 @@
 #define PAF_WIDGET_W_SUPPLIER_H
 
 #include <stdint.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <widget/core/event.h>
 #include <widget/w_plane.h>
 

@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <gxm.h>
-#include <graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_defines.h>
 #include <graphics/surface/surface.h>
 #include <image/image_filter.h>
 #include <std/stdlib.h>

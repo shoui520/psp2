@@ -10,7 +10,7 @@
 
 #include <stdint.h>
 extern "C" {
-#include <display/display.h>
+#include <driver/display_driver.h>
 }
 #include <graphics/gutil.h>
 #include <graphics/surface/surface.h>

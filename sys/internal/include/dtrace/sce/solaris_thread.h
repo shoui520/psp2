@@ -6,7 +6,7 @@
 #pragma once
 
 #include <dtrace/sce/solaris_types.h>
-#include <threadmgr/threadcb.h>
+#include <kernel/threadcb.h>
 #include <dtrace/sce/dtrace_thread.h>
 
 typedef ThreadCB kthread_t;

@@ -1,12 +1,12 @@
 /* The Authorized state (3): modem setup towards Activated, the way back to
  * Standby and the suspend handlers. Sony's source filename is unavailable. */
-#include <syscon/syscon.h>
+#include <driver/ernie/syscon.h>
 #include <string.h>
 #include "../bbmc_control.h"
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"
 #include "../bbcmd.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 int (*seqSuspendSelectHandler(int currentState, int targetState))(BbmcControl *,

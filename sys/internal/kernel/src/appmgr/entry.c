@@ -6,16 +6,16 @@
 
 #include <skeleton.h>
 #include <scetypes.h>
-#include <intrmgr/syscall_copy.h>
+#include <kernel/syscall_copy.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "appmgr_device.h"
 #include "appmgr_event.h"
-#include <appmgr/appmgr.h>
-#include <appmgr/appmgr_savedata.h>
+#include <kernel/appmgr.h>
+#include <kernel/appmgr_savedata.h>
 #include "app_state_internal.h"
-#include <pfsmgr/pfsmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/pfsmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "mount.h"
 
 int _sceAppMgrSystemParamDateTimeGetConf(void *conf)

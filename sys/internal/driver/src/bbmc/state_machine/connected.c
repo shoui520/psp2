@@ -1,11 +1,11 @@
-#include <syscon/syscon.h>
-#include <sysmem/debug.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/sysmem/debug.h>
 #include <string.h>
 #include "../bbmc_control.h"
 #include "../bbmc_message.h"
 #include "../bbmc_netif.h"
 #include "../bbcmd.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 int connectedRequestLowPowerMode(BbmcControl *control);

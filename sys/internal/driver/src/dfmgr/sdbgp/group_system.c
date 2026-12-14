@@ -6,15 +6,15 @@
 
 #include <fw.h>
 #include <scetypes.h>
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <excpmgr/excpmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/excpmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
 #include "sdbgp_internal.h"
 #include <kernel/error.h>
 

@@ -1,22 +1,22 @@
 /* Licensed IMG client middleware recovered from the approved TOOL originals.
  * The released kernel-only DDK does not contain this client component.
  */
-#include <gpu/sce_ddk_port.h>
-#include <gpu/device_sce.h>
+#include <graphics/gxm/sce_ddk_port.h>
+#include <graphics/gxm/device_sce.h>
 #include "render_sce.h"
 #include "client_pb.h"
 #include "sync_sce.h"
-#include <gpu/perproc_sce.h>
+#include <graphics/gxm/perproc_sce.h>
 #include "transfer_sce.h"
 #include "client_ccb.h"
-#include <gpu/gpu-mmu.h>
+#include <graphics/gxm/gpu-mmu.h>
 #include "sgxtransfer_sce.h"
 #include <stddef.h>
 #include <string.h>
 #include <kernel/error.h>
-#include <threadmgr/threadmgr.h>
-#include <gpu/memory_sce.h>
-#include <gpu/osfunc_sce.h>
+#include <kernel/threadmgr_driver.h>
+#include <graphics/gxm/memory_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 #include "bridge_sce.h"
 #include "system_sce.h"
 #include "handle-types.h"

@@ -1,27 +1,27 @@
 /*
  * SceDeci4pLoadp (Sony's loadp.c): see loadp.h.
  */
-#include <sysmem/sysroot.h>
-#include <sysmem/uid_guid.h>
-#include <appmgr/appmgr_launch.h>
-#include <appmgr/appmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/appmgr_launch.h>
+#include <kernel/appmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/regmgr.h>
 #include <stdio.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include <scetypes.h>
-#include <acmgr/acmgr.h>
-#include <modulemgr/modulemgr_control.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/qafmgr.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr_debugger.h>
+#include <kernel/acmgr.h>
+#include <kernel/modulemgr_control.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_debugger.h>
 #include "loadp.h"
 #include <kernel/error.h>
 
@@ -115,8 +115,8 @@
 
 /* Sony's 4.00 build is fortified */
 #if FW_IS_400
-#include <sysmem/fortify.h>
-#include <authmgr/sblauthmgr.h>
+#include <kernel/sysmem/fortify.h>
+#include <sbl/sblauthmgr.h>
 #endif
 
 /* ===== packets ===== */

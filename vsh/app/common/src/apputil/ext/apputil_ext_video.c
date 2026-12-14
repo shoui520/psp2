@@ -9,8 +9,8 @@
 #include <sceerror.h>
 #include <kernel/libkernel.h>
 #include <libkernel/libkernel.h>
-#include <pfsmgr/pfsmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/pfsmgr.h>
+#include <kernel/appmgr.h>
 #include "apputil_ext_internal.h"
 
 /* SceAppMgr's application data mount of the video data */

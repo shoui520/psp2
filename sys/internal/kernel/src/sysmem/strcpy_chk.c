@@ -1,4 +1,4 @@
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 char *__strcpy_chk(char *destination, const char *source, size_t capacity)
 {

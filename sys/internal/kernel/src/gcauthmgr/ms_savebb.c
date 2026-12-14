@@ -1,9 +1,9 @@
 /* Memory Stick save data: the MAC and cipher of the PSP's savedata BB. */
 #include <stddef.h>
 #include "gcauth_errors.h"
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/syscall.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/syscall.h>
 #include "drm_crypto.h"
 #include "ms_savebb.h"
 

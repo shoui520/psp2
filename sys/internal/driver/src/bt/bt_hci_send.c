@@ -2,7 +2,7 @@
 #include <stdarg.h>
 #include "bt_internal.h"
 #include "bt_transport.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 void BtHciCommandTransmitted(void *argument);
 

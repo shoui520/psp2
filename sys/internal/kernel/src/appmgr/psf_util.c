@@ -1,8 +1,8 @@
 /* Standalone memory, string and ordering utilities used by the PSF library. */
 
 #include <scetypes.h>
-#include <sysmem/uid_guid.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/sysmem.h>
 #include <string.h>
 
 void *appmgrPsfAllocMemory(SceSize size)

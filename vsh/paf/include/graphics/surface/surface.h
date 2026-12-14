@@ -13,8 +13,8 @@
 #include <std/memory>
 #include <common/shared_ptr.h>
 #include <image/image.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <thread/thread.h>
 
 namespace paf {

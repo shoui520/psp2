@@ -1,11 +1,11 @@
 /*
  * The syscalls libult uses to start and stop the kernel's support.
  */
-#include <sysmem/sysmem.h>
-#include <processmgr/processmgr.h>
-#include <intrmgr/syscall.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/syscall.h>
 #include "ulobjmgr_internal.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 static inline __attribute__((always_inline))
 int sceUlobjMgrStartSupportingUserlevelObjectImpl(SceUID pid, SceUInt32 numEntries,

@@ -71,14 +71,14 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	../../console_info/console_info.cpp
 	../../console_info/console_info_file.cpp
 	../../host_collabo/util/wake_on_lan.cpp
-	../../../../../../sys/sdk/target/src/libsnc/i64ops.c
-	../../../../../../sys/sdk/target/src/libsnc/i32ops.c
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
-	../../../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
+	../../../../../../toolchains/libsnc/i64ops.c
+	../../../../../../toolchains/libsnc/i32ops.c
+	../../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../../toolchains/libsnc/aeabi_div0.c
 	../../../../../../sys/sdk/target/src/md5/libmd5.c
 	../../../../../../sys/sdk/target/src/md5/md5.S
-	../../../../../../sys/sdk/target/src/libSceSblGcAuthMgr_stub/gc_auth_mgr_stub.c
+	../../../../../../sys/sdk/target/lib/libSceSblGcAuthMgr_stub/gc_auth_mgr_stub.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/sys/internal/usermode/src" "${PSP2_SRC}/contrib/sqlite-3.7.6.3"

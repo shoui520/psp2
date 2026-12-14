@@ -16,7 +16,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <net/socket.h>
-#include <companion_util/companion_util.h>
+#include <vsh/app/common/include/companion_util/companion_util.h>
 
 /* the library's errors (no SDK header names them) */
 #define COMPANION_UTIL_ERROR_INVALID_ARGUMENT	((int)0x80930001)

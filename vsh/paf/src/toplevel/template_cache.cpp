@@ -12,10 +12,10 @@
 #include <plugin.h>
 /* the colours' statics are made before arl's */
 #include <graphics/color.h>
-#include <graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_defines.h>
 #include <framework.h>
-#include <cxml/cxml.h>
-#include <resource/resource_obj.h>
+#include <resource/cxml/cxml.h>
+#include <resource/resource/resource_obj.h>
 #include <versatileparam/versatileparam.h>
 #include <std/string.h>
 #include "../paf_types.h"

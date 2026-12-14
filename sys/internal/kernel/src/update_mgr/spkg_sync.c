@@ -1,6 +1,6 @@
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/cpu.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/threadmgr_driver.h>
 #include "update_internal.h"
 #include "spkg.h"
 

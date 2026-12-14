@@ -8,15 +8,15 @@
 #define REGMGR_INTERNAL_H
 
 #include <scetypes.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include <string.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "reg.h"
-#include <threadmgr/threadmgr.h>
-#include <sysmem/qafmgr.h>
-#include <processmgr/processmgr.h>
-#include <regmgr/regmgr.h>
-#include <ss_mgr/ss_mgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/regmgr.h>
+#include <sbl/ss_mgr.h>
 
 int regMgrLoadCache(void);
 

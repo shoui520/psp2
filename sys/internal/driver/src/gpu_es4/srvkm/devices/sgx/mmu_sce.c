@@ -1,11 +1,11 @@
 /* Sony devices/sgx/mmu_sce.c: native SCE replacement for DDK reset pages.
  * Pristine IMG implementation/license remain in the vendor directory.
  */
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
-#include <gpu/device_sce.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
+#include <graphics/gxm/device_sce.h>
 #include <stddef.h>
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 
 #if FW_DEBUG
 static const SceKernelDebugInfo dbg_MMU_BIFResetPDAlloc_L25 = {

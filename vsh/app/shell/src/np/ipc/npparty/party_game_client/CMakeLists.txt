@@ -7,5 +7,5 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	party_game_client.cpp
 	party_game_system.cpp
 	party_game_ipc_client.cpp
-	../../../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../../../../toolchains/libsnc/unwind_pr0.c
 )

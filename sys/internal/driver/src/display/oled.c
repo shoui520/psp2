@@ -3,17 +3,17 @@
  * File name unknown; the module links its parts in this order.
  */
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <systimer/systimer.h>
-#include <lowio/iftu.h>
-#include <display/display.h>
-#include <intrmgr/syscall.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/intrmgr.h>
+#include <kernel/systimer.h>
+#include <driver/iftu.h>
+#include <driver/display_driver.h>
+#include <kernel/syscall.h>
 #include <kernel/error.h>
 #include "display_internal.h"
 

@@ -1,5 +1,5 @@
 /* Adhoc 224-bit initial key exchange. */
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "gcauth_errors.h"
 #include "adhoc.h"
 

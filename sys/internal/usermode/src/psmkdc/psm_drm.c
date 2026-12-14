@@ -3,7 +3,7 @@
  * the same code): the system calls take the times' pointers in a structure. The names are ours.
  */
 
-#include <npdrm/psmdrm.h>
+#include <sbl/psmdrm.h>
 #include "psmkdc_internal.h"
 
 int KdcRemoveActData(SceUInt64 *pAccountId)

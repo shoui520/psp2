@@ -3,7 +3,7 @@
  */
 #ifndef GPU_HANDLE_TYPES_H
 #define GPU_HANDLE_TYPES_H
-#include <gpu/sce_ddk_port.h>
+#include <graphics/gxm/sce_ddk_port.h>
 #include "hash_sce.h"
 typedef int s32;
 struct sHandleList {

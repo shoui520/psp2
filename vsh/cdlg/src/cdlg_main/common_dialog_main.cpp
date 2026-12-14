@@ -14,10 +14,10 @@
 #include <libkernel/libkernel.h>
 #include <system_param.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <common_dialog.h>
 #include <sce_atomic.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <sysmodule_internal_arg.h>
 #include <framework.h>
 #include <plugin.h>

@@ -9,7 +9,7 @@
 #include <common/main_thread_call_list.h>
 #include <graphics/gutil.h>
 #include <graphics/surface/surface_pool.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <timer/timer.h>
 #include <widget/w_button.h>
 #include <widget/w_plane.h>

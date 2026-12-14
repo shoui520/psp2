@@ -3,11 +3,11 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <syscon/syscon.h>
-#include <idstorage/idstorage.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/sysclib.h>
-#include <regmgr/regmgr.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/idstorage.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/regmgr.h>
 
 #endif

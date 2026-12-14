@@ -1,9 +1,9 @@
 #pragma once
-#include <hdmi/hdmi.h>
-#include <av_config/av_config.h>
+#include <driver/hdmi.h>
+#include <driver/av_config.h>
 
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
+#include <kernel/sysmem/spinlock.h>
 
 typedef struct AvConfigScalingRatio {
 	SceSize size;

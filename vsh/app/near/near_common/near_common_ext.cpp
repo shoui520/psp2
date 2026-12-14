@@ -11,7 +11,7 @@
 #include <std/stdio.h>
 #include <kernel/iofilemgr.h>
 #include <kernel/processmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <timer/timer.h>
 
 extern "C" {

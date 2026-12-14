@@ -1,6 +1,6 @@
 /* Bluetooth SDP channel methods; original source filename unavailable. */
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 uintptr_t BtSdpOpened(BtConnection *connection, BtChannel *channel)
 {

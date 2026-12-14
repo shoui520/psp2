@@ -10,7 +10,7 @@
 #include <common/job_call_queue.h>
 #include <job/job.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <thread/thread.h>
 #include <widget/w_plane.h>
 #include "camera_view_widget.h"

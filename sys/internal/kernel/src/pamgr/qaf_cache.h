@@ -1,7 +1,7 @@
 #ifndef SCE_QAF_CACHE_H
 #define SCE_QAF_CACHE_H
 
-#include <sysmem/qafmgr.h>
+#include <kernel/sysmem/qafmgr.h>
 
 /* Name unknown: the Pamgr/dtracep permission gate caches an unset/allowed/denied
  * state as 0/1/2 and returns 0 for permission, -1 otherwise. */

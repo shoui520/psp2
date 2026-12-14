@@ -12,7 +12,7 @@
 #include <net/in.h>
 #include <net/nettypes.h>
 #include <np/np_common.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "../polling/np_polling.h"
 #include "np_rt_stanza.h"
 

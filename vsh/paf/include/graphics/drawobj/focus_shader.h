@@ -11,7 +11,7 @@
 #include <stdint.h>
 #include <common/shared_ptr.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 
 namespace paf {
 namespace graph {

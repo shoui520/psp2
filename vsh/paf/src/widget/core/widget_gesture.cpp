@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/touchscreen.h>
 #include <timer/timer.h>
 #include <widget/core/environment.h>
 #include <widget/core/event.h>

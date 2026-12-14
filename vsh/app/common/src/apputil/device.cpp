@@ -10,8 +10,8 @@
 #include <libkernel/libkernel.h>
 #include <appmgr.h>
 #include <apputil.h>
-#include <appmgr/appmgr.h>
-#include <pfsmgr/pfsmgr.h>
+#include <kernel/appmgr.h>
+#include <kernel/pfsmgr.h>
 #include "apputil_private.h"
 
 int deviceGetDevInfo(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize)

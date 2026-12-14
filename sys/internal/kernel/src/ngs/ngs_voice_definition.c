@@ -1,8 +1,8 @@
 /* Built-in serialized voice definitions. */
 
-#include <sysmem/debug.h>
-#include <intrmgr/syscall.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/syscall.h>
+#include <kernel/sysmem/sysclib.h>
 #include "ngs_voice_definition.h"
 #include "ngs_module_memory.h"
 

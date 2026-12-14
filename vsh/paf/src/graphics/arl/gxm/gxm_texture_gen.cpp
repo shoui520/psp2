@@ -6,9 +6,9 @@
 #include <stdint.h>
 #include <gxm.h>
 #include <vectormath.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_texture.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_texture.h>
 #include <std/vector>
 
 using namespace sce::Vectormath::Simd::Aos;

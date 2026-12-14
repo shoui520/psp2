@@ -1,8 +1,8 @@
-#include <sysmem/sysmem.h>
-#include <update_mgr/update_mgr.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/update_mgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
 #include "update_objects.h"
 
 unsigned int UpdateUtilInit(void)

@@ -2,14 +2,14 @@
 #pragma once
 
 /* the ForTZS imports under their os0 names, before any declaration */
-#include <sysmem/debug_tzs.h>
+#include <kernel/sysmem/debug_tzs.h>
 
 #include <scetypes.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysroot.h>
-#include <intrmgr/intrmgr_tzs.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/intrmgr_tzs.h>
 
 /* the bus error record in the sysroot shared memory */
 #define BUSERROR_SHM_RECORD	0x6000

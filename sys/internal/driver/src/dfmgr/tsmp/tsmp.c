@@ -2,21 +2,21 @@
  * SceDeci4pTsmp (Sony's tsmp.c): see tsmp.h.
  */
 #include <scetypes.h>
-#include <sysmem/memblock.h>
-#include <sysmem/uid_guid.h>
-#include <sysmem/dipsw.h>
-#include <rtc/rtc.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/dipsw.h>
+#include <driver/rtc.h>
+#include <kernel/sysmem/sysmem.h>
 #include <string.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
 #include <kernel/modulemgr.h>
 #include "tsmp.h"
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysroot.h>
-#include <post_ss_mgr/sblpostssmgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
+#include <sbl/sblpostssmgr.h>
+#include <kernel/regmgr.h>
 
 /* Sony's build inlines every helper into its callers */
 #define TSMP_INLINE		static inline __attribute__((always_inline))

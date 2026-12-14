@@ -9,7 +9,7 @@
 #include <buffer/buffer.h>
 #include <common/shared_ptr.h>
 #include <file/bufferedfile.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/stdlib.h>
 
 namespace paf {

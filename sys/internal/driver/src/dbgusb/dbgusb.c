@@ -1,14 +1,14 @@
 /* SceDbgUsb: development USB byte transport, bus 1. */
-#include <sysmem/cpu.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <udcd/udcd.h>
-#include <usbserv/usbserv.h>
-#include <sysmem/debug.h>
-#include <sysmem/barrier.h>
-#include <dbgusb/dbgusb.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/udcd.h>
+#include <driver/usbserv.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/barrier.h>
+#include <driver/dfmgr/dbgusb.h>
 
 #define BUFFER_SIZE 0x12000
 #define ERR_REGISTERED ((int)0x8024fff1)

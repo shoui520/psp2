@@ -13,7 +13,7 @@
 #include <std/vector>
 #include <common/shared_ptr.h>
 #include <file/localfile.h>
-#include <memory/pool_allocator.h>
+#include <allocator/pool_allocator.h>
 
 #include "../../shell/src/livespace_db/livespace_db_internal.h"
 #include "../../shell/src/livespace_db/lsdb_keys.h"

@@ -1,9 +1,9 @@
 /* Core locks. */
 
 #include <stddef.h>
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/appmgr.h>
 #include "appmgr_device.h"
 
 extern SceUID g_appmgrMainMutex;

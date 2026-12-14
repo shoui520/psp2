@@ -3,7 +3,7 @@
  * each, the least used block reloaded on a miss.
  */
 #include <std/string.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "videoprofiler_error.h"
 #include "videoprofiler_memory.h"

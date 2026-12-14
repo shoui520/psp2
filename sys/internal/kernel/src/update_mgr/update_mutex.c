@@ -1,5 +1,5 @@
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
 #include "update_objects.h"
 
 int UpdateUtilLockPupHeader(void)

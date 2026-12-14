@@ -4,7 +4,7 @@
  #include <netinet/in_var.h>
  #include <netinet/ip_var.h>
  
-+#include <net_ps/netps_thread.h>	/* SCE: the reserved-port checks */
++#include <kernel/netps_thread.h>	/* SCE: the reserved-port checks */
 +
  #ifdef INET6
  #include <netinet/ip6.h>

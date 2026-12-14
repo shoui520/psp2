@@ -1,6 +1,6 @@
 /* Per-core TSMP producer and transport callbacks. */
 #include "sdfmgr_internal.h"
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 
 typedef struct TsmpPacket {
 	DcmpHeader message;

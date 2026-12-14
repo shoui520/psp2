@@ -8,7 +8,7 @@
 #define _SHELL_SYSUPCHK_H
 
 #include <plugin.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 /* the update check's parameters, 76 bytes (0x813623D8) */
 class ShellSysupchkParam {

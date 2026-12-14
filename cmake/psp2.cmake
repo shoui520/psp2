@@ -134,11 +134,6 @@ endfunction()
 # the compile settings of a module's sources (psp2_module's variables in scope)
 macro(psp2_compile_settings name)
 	set(include_dirs ${PSP2_INCLUDE_DIRS})
-	if(NOT M_COMPILER)
-		# a folder of a later roadmap stage, under vitasdk's toolchain: its user code still reads
-		# vitasdk's user headers, and the shims complete them
-		list(APPEND include_dirs "${PSP2_SRC}/cmake/compat/vitasdk")
-	endif()
 	target_include_directories(${name} PRIVATE
 		"${CMAKE_CURRENT_SOURCE_DIR}/include"
 		"${CMAKE_CURRENT_SOURCE_DIR}"

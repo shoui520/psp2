@@ -5,16 +5,16 @@
 
 #include <fw.h>
 #include <skeleton.h>
-#include <bbmc/bbmc.h>
-#include <sysmem/debug.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <power/power.h>
-#include <syscon/syscon.h>
-#include <sysmem/sysevent.h>
-#include <threadmgr/threadmgr.h>
-#include <modulemgr/modulemgr.h>
-#include <idstorage/idstorage.h>
-#include <sysmem/procevent.h>
+#include <driver/bbmc.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/fast_mutex_object.h>
+#include <driver/power.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/idstorage.h>
+#include <kernel/sysmem/procevent.h>
 #include <arm_neon.h>
 #include <stdarg.h>
 #include <string.h>
@@ -27,18 +27,18 @@
 #include "bbmc_update_work.h"
 #include "bbmc_control.h"
 #include "bbmc_modem_configuration.h"
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "bbmc_memory.h"
 #include "usb_extif.h"
 #include "usb_device.h"
 #include "sw_dload/sw_dload.h"
 #include "bbmc_netif.h"
 #include "bbcmd.h"
-#include <intrmgr/syscall.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/pmmgr.h>
-#include <post_ss_mgr/sblpostssmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/pmmgr.h>
+#include <sbl/sblpostssmgr.h>
 #include <sceerror.h>
 
 static const BbmcSetupDescriptor bbmcSetupDescriptors[8];

@@ -4,7 +4,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <wlanbt/wlanbt_protocol.h>
+#include <driver/wlanbt_protocol.h>
 #include "robin/conn.h"
 #include "robin/threadx.h"
 #include "robin/wlan.h"

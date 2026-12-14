@@ -4,10 +4,10 @@
  * sealed against further writes.
  */
 
-#include <sysmem/sysclib.h>
-#include <sysmem/utils.h>
-#include <post_ss_mgr/sblpostssmgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/utils.h>
+#include <sbl/sblpostssmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "pfsmgr_internal.h"
 
 #define PFS_ACID_NAME_SIZE	0x21	/* name unknown: "0x%xACD" */

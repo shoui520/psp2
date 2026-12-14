@@ -4,10 +4,10 @@
  */
 #include <scetypes.h>
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "hdmi_internal.h"
-#include <sysmem/sblaimgr.h>
-#include <sysmem/sysclib.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/sysclib.h>
 
 #define EDID_DESCRIPTOR_COUNT		4
 #define EDID_DESCRIPTOR_SIZE		18

@@ -13,7 +13,7 @@
 #include <std/vector>
 #include <std/map>
 #include <thread/thread.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "../include/common/statemap.h"
 #include "common/tel_common.h"
 #include "dbmanager/tel_sms_dbmanager.h"

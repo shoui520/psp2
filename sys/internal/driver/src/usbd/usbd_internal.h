@@ -12,9 +12,9 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <usbd/usbd.h>
-#include <sysmem/procevent.h>
-#include <sysmem/cpu.h>
+#include <driver/usbd.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/cpu.h>
 
 /*
  * Sony's string header declares strncmp pure: the module keeps loaded fields in

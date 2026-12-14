@@ -5,16 +5,16 @@
 #pragma once
 
 #include <scetypes.h>
-#include <hdmi/hdmi.h>
-#include <lowio/grab.h>
-#include <power/power.h>
-#include <power/led.h>
-#include <idstorage/idstorage.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysevent.h>
-#include <sysmem/barrier.h>
-#include <sysmem/sysroot.h>
-#include <intrmgr/syscall.h>
+#include <driver/hdmi.h>
+#include <driver/grab.h>
+#include <driver/power.h>
+#include <driver/led.h>
+#include <kernel/idstorage.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/syscall.h>
 
 /*
  * Power callback argument bits. Sony's SDK (power.h) names the ones user code
@@ -46,28 +46,28 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-#include <lowio/pervasive_regs.h>
-#include <ctrl/ctrl.h>
+#include <driver/pervasive_regs.h>
+#include <driver/ctrl.h>
 #include <power.h>
 #include <kernel/error.h>
 #include <stddef.h>
 #include <string.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/cpu.h>
-#include <acmgr/acmgr.h>
-#include <syscon/syscon.h>
-#include <lowio/pervasive.h>
-#include <lowio/gpio.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/dipsw.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <processmgr/processmgr.h>
-#include <display/display.h>
-#include <sysmem/procevent.h>
-#include <touch/touch.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/acmgr.h>
+#include <driver/ernie/syscon.h>
+#include <driver/pervasive.h>
+#include <driver/gpio.h>
+#include <kernel/threadmgr_driver.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/processmgr_driver.h>
+#include <driver/display_driver.h>
+#include <kernel/sysmem/procevent.h>
+#include <driver/touch.h>
 
 /* Native idle table has an eight-byte header followed by eight 32-byte rows. */
 struct PowerIdleTimer {

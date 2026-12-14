@@ -1,8 +1,8 @@
-#include <sysmem/sysclib.h>
-#include <update_mgr/update_mgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/update_mgr.h>
 #include "spkg_peripherals.h"
 #include "bic_update.h"
-#include <syscon/syscon.h>
+#include <driver/ernie/syscon.h>
 
 int BicUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 		unsigned int nodeType, UpdateUtilNodeStatus *status)

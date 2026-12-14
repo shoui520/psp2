@@ -12,8 +12,8 @@
 #include <common/path.h>
 #include <rtc.h>
 #include <libkernel/libkernel.h>
-#include <sysmodule/sysmodule.h>
-#include <sysmodule/sysmodule_ids.h>
+#include <kernel/sysmodule.h>
+#include <kernel/sysmodule_ids.h>
 #include "avch_internal.h"
 #include "../../../../../shell/console_info/console_info.h"
 

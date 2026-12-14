@@ -3,12 +3,12 @@
  * each thread's time on a CPU, so DTrace has nothing to switch on or off.
  */
 #include <sys/dtrace_impl.h>
-#include <excpmgr/excpmgr_cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadcb.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_private.h>
+#include <kernel/excpmgr_cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadcb.h>
+#include <kernel/threadmgr_driver.h>
+#include <threadmgr_kernel.h>
 
 void dtrace_vtime_enable(void)
 {

@@ -56,12 +56,12 @@ inline __attribute__((noinline)) intrusive_ptr<graph::Surface>::intrusive_ptr(gr
 #include <graphics/text/text_style.h>
 #include <inputdevice/inputdevice.h>
 #include <job/job.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v3.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v3.h>
+#include <math/using_vectormath/v4.h>
 #include <math/rect.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <plugin.h>
 #include <thread/thread.h>
 #include <timer/timer.h>
@@ -84,7 +84,7 @@ inline __attribute__((noinline)) intrusive_ptr<graph::Surface>::intrusive_ptr(gr
 #include <widget/w_scene.h>
 #include <widget/w_text.h>
 #include <widget/w_text_box.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 /* ========================================================================= */
 /* Error codes                                                               */

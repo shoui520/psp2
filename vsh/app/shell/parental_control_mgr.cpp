@@ -12,8 +12,8 @@
 #include <plugin.h>
 #include <job/job.h>
 #include <kernel/threadmgr.h>
-#include <appmgr/appmgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/appmgr.h>
+#include <kernel/regmgr.h>
 #include "shell.h"
 #include "plugins.h"
 #include "src/livespace_db/lsdb_keys.h"

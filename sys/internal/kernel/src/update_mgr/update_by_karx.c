@@ -1,13 +1,13 @@
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include <sceerror.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/debug.h>
-#include <modulemgr/certified_file.h>
+#include <kernel/sysmem/sysmem.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/certified_file.h>
 #include "update_internal.h"
 #include "spkg.h"
-#include <sysmem/sysroot.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/sysclib.h>
 
 SCE_DBGINFO_DEFINE(static, updateOpenErrorInfo, 160, "UpdateMgrdoUpdate");
 SCE_DBGINFO_DEFINE(static, updateStartedInfo, 141, "UpdateMgrdoUpdate");

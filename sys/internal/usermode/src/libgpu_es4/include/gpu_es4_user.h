@@ -14,9 +14,9 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <gpu/pvrsrv_client.h>
-#include <gpu/pvr_bridge.h>
-#include <gpu/gpu_es4_trace.h>
+#include <graphics/gxm/pvrsrv_client.h>
+#include <graphics/gxm/pvr_bridge.h>
+#include <graphics/gxm/gpu_es4_trace.h>
 
 int PVRSRVOpen(void);
 int PVRSRVRelease(void);

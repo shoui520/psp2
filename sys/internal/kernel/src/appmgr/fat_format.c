@@ -1,12 +1,12 @@
 /* FAT formatting helpers; source-family attribution is inferred. */
 
 #include "fat_format_internal.h"
-#include <exfatfs/fat_boot.h>
-#include <exfatfs/exfat_directory.h>
-#include <sdstor/mbr.h>
-#include <sdstor/sdstor.h>
-#include <sysmem/debug.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/fat_boot.h>
+#include <kernel/exfat_directory.h>
+#include <driver/mbr.h>
+#include <driver/sdstor.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/iofilemgr_driver.h>
 #include <string.h>
 #include <stddef.h>
 #include "../../../usermode/src/fsutil/partition.h"

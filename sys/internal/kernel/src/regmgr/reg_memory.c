@@ -3,7 +3,7 @@
  * would fill (empty in the kernel) and the name hash. All names unknown.
  */
 
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include "reg_internal.h"
 
 #define REG_NAME_LEN	0x1a	/* the longest name hashed */

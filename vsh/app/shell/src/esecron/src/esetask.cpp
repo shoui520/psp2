@@ -22,7 +22,7 @@
 #include <common/char_encoding.h>
 #include <plugin.h>
 #include <versatileparam/idparam.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 
 #include "../include/esebase.hpp"
 #include "../include/esetask.hpp"
@@ -36,7 +36,7 @@
 #include "src/livespace_db/livespace_db_internal.h"
 #include "bgdl_api.h"
 #include <graphics/surface/surface.h>
-#include <modulemgr/module_info.h>
+#include <kernel/module_info.h>
 #include <kernel/sysmem/memblock.h>
 #include "../../../../game/game_plugin/game_plugin.h"
 

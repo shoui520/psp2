@@ -20,7 +20,7 @@
 #include <widget/core/widget.h>
 #include <widget/core/handler.h>
 #include <widget/w_text.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "../../livespace_db/lsdb_keys.h"
 #include "impose.h"
 

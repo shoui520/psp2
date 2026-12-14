@@ -9,17 +9,17 @@
 #include <string.h>
 #include <scetypes.h>
 #include <kernel/error.h>
-#include <appmgr/appmgr_debugger.h>
-#include <bt/bt_registered.h>
-#include <excpmgr/excpmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/uid_class.h>
+#include <kernel/appmgr_debugger.h>
+#include <driver/bt_registered.h>
+#include <kernel/excpmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/uid_class.h>
 
 #include "sdbgp_internal.h"
-#include <deci4p_sdfmgr/sdfmgr.h>
+#include <driver/dfmgr/sdfmgr.h>
 #include <sceerror.h>
 
 SceSize strnlen(const char *s, SceSize maxlen);

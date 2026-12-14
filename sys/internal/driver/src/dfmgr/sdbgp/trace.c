@@ -7,18 +7,18 @@
 #include <stdint.h>
 #include <string.h>
 #include <scetypes.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <excpmgr/excpmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/debug.h>
-#include <sysmem/debugled.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysroot.h>
-#include <threadmgr/threadcb.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/excpmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/debugled.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/threadcb.h>
+#include <kernel/threadmgr_driver.h>
 
 #include "sdbgp_internal.h"
 

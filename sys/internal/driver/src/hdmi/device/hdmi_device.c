@@ -6,13 +6,13 @@
  * Internal names are ours unless a comment says otherwise.
  */
 #include <scetypes.h>
-#include <intrmgr/intrmgr.h>
-#include <lowio/gpio.h>
+#include <kernel/intrmgr.h>
+#include <driver/gpio.h>
 #include <fw.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "../hdmi_internal.h"
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
 
 /* GPIO 0 port 13: the transmitter's interrupt line, sub interrupt 13 of 0xf9 */
 #define HDMI_INTR_CODE		0xf9

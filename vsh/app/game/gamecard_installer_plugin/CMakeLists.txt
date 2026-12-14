@@ -38,11 +38,11 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/dialog.cpp
 	${PSP2_SRC}/vsh/app/common/src/console_info/console_info_file.cpp
 	${PSP2_SRC}/vsh/app/common/src/console_info/console_info_int.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
 )
 target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
@@ -65,10 +65,10 @@ set_source_files_properties(${PSP2_SRC}/vsh/app/shell/vshbridge_wrappers.c
 set_source_files_properties(${PSP2_SRC}/vsh/app/shell/src/npdrm_package/npdrm_syscalls.cpp
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i32ops.c
 	PROPERTIES COMPILE_DEFINITIONS LIBSNC_OMIT_MODULO)
 # this libsnc's 64-bit helpers carry stack guards
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	PROPERTIES COMPILE_OPTIONS -Xssp=all)
 # statically linked helper sources whose internal functions Sony kept out of line (as in SceShell)
 set_source_files_properties(${PSP2_SRC}/vsh/app/shell/sfo.cpp

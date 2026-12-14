@@ -9,8 +9,8 @@
 #include <thread/thread.h>
 #include <module/module.h>
 #include <net/net.h>
-#include <sysmodule/sysmodule.h>
-#include <sysmodule/sysmodule_ids.h>
+#include <kernel/sysmodule.h>
+#include <kernel/sysmodule_ids.h>
 #include <bXCe/bxce_internal.h>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"

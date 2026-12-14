@@ -9,5 +9,5 @@ psp2_module(vs0_sys_external_np_common KIND user COMPILER snc SOURCES
 	xml.c
 	auth.c
 	np_common.c
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../../toolchains/libsnc/unwind_pr0.c
 )

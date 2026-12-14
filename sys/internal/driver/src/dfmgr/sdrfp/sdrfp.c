@@ -7,15 +7,15 @@
  * Resource 0 (one slot) carries open / close / getstat, resource 1 reads.
  */
 
-#include <sysmem/dipsw.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <sysmem/qafmgr.h>
-#include <deci4p_sdfmgr/sdfmgr.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <driver/dfmgr/sdfmgr.h>
 #include "sdrfp.h"
 
 #define SDRFP_RESOURCES		2

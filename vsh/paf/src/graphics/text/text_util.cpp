@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <graphics/text/text_graphics.h>
 #include <graphics/text/text_surface_cache.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include "../../paf_types.h"
 
 namespace paf {

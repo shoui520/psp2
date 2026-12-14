@@ -3,7 +3,7 @@
  * registry files under vd0:. All names unknown.
  */
 
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include "reg_internal.h"
 
 #define REG_PATH_SIZE	0x108	/* "vd0:" and a registry file path */

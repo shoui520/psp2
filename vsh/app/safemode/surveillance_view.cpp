@@ -4,7 +4,7 @@
  */
 #include "safemode_app.h"
 #include <libkernel/libkernel.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include <thread/thread.h>
 #include <common/main_thread_call_list.h>
 #include <common/encoded_string.h>

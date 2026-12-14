@@ -4,7 +4,7 @@
  * PS4's hello sets.
  */
 #include <libkernel/libkernel.h>
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include "companion_util_internal.h"
 #include "rsa_oaep.h"
 

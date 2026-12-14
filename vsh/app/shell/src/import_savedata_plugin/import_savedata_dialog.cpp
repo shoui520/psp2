@@ -5,9 +5,9 @@
  */
 #include "import_savedata_internal.h"
 
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <kernel/iofilemgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <rtc/rtc.h>
 #include <common/char_encoding.h>
 #include <std/stdio.h>

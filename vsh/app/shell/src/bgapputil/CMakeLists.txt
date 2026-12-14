@@ -4,5 +4,5 @@ enable_language(CXX)
 psp2_module(vs0_sys_external_bgapputil KIND user COMPILER snc SOURCES
 	bgapputil.cpp
 	bgapputil_ipc_client.cpp
-	../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
 )

@@ -6,9 +6,9 @@
  */
 
 #include "modulemgr_internal.h"
-#include <excpmgr/excpmgr.h>
-#include <excpmgr/excpmgr_cpu.h>
-#include <threadmgr/threadcb.h>
+#include <kernel/excpmgr.h>
+#include <kernel/excpmgr_cpu.h>
+#include <kernel/threadcb.h>
 
 #define BACKTRACE_FLAG_KERNEL_STACK	0x1	/* the kernel stack of a user thread */
 #define BACKTRACE_FLAG_LIMIT		0x2	/* stop when the buffer is full */

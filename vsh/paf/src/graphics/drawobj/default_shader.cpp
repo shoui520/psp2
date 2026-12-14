@@ -9,18 +9,18 @@
 #include <stdint.h>
 #include <gxm.h>
 #include <vectormath.h>
-#include <graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_defines.h>
 #include <graphics/color.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_framebuffer_copy.h>
-#include <graphics/arl/gxm/gxm_shader.h>
-#include <graphics/arl/gxm/gxm_vertex_array.h>
-#include <graphics/effects/wave_renderer.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_framebuffer_copy.h>
+#include <../src/graphics/arl/gxm/gxm_shader.h>
+#include <../src/graphics/arl/gxm/gxm_vertex_array.h>
+#include <graphics/drawobj/wave_renderer.h>
 #include <graphics/surface/surface.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include "../../paf_types.h"
 
 /* the default shader could not make a program's interface (name ours) */

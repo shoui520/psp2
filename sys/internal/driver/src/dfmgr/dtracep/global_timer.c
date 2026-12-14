@@ -6,11 +6,11 @@
  *
  * Internal names are unknown (no debug records name them).
  */
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
 #include <fw.h>
-#include <sysmem/debug.h>
-#include <intrmgr/gic_regs.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/gic_regs.h>
 #include "global_timer.h"
 
 /* the error messages are 4.00's only */

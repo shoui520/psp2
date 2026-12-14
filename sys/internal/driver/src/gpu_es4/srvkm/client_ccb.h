@@ -2,8 +2,8 @@
 #ifndef CLIENT_CCB_H
 #define CLIENT_CCB_H
 
-#include <gpu/memory_sce.h>
-#include <gpu/device_sce.h>
+#include <graphics/gxm/memory_sce.h>
+#include <graphics/gxm/device_sce.h>
 
 struct GpuCommandRing {
 	PVRSRV_KERNEL_MEM_INFO *psBufferMemInfo;

@@ -8,8 +8,8 @@
 #include <stdint.h>
 /* first: Sony's file constructs its copy of the effect paths before the tile size */
 #include <graphics/drawobj/effect_path.h>
-#include <graphics/arl/arl_defines.h>
-#include <math/ngp/v4.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <math/using_vectormath/v4.h>
 #include <common/shared_ptr.h>
 #include <graphics/drawobj/draw_env.h>
 #include <graphics/drawobj/draw_env_flush.h>

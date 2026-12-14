@@ -5,10 +5,10 @@
  */
 #include <stddef.h>
 #include <stdint.h>
-#include <cxml/cxml.h>
+#include <resource/cxml/cxml.h>
 #include <graphics/drawobj/plane_obj.h>
 #include <graphics/drawobj/text_obj.h>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/v2.h>
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <versatileparam/resourceparam.h>

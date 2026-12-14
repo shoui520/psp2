@@ -3,7 +3,7 @@
  * the frame before kept beside it, and the basic orientation of the device
  * worked out from the accelerometer with a tilt threshold per axis.
  */
-#include <inputdevice/motionsensor/motionsensor.h>
+#include <inputdevice/motionsensor.h>
 #include <std/list>
 #include <std/string.h>
 #include <timer/timer.h>

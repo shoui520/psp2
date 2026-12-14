@@ -4,16 +4,16 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <scetypes.h>
-#include <sysmem/memblock.h>
-#include <sysmem/spinlock.h>
-#include <sysmem/cpu.h>
-#include <sdif/sdif.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/sysmem/cpu.h>
+#include <driver/sdif.h>
 #include "sdif_regs.h"
-#include <threadmgr/fast_mutex.h>
-#include <lowio/pervasive.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysroot.h>
-#include <intrmgr/intrmgr.h>
+#include <kernel/fast_mutex.h>
+#include <driver/pervasive.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/intrmgr.h>
 
 typedef struct SdifHostInfo {
 	volatile SdifHostRegisters *registers;
@@ -167,7 +167,7 @@ _Static_assert(offsetof(SdifPortState, lock) == 0x94, "SdifPortState.lock");
  * sdifPrepareSyncCommand, which keeps the send and the wait to itself.
  */
 #if SDIF_NSKBL
-#include <sysmem/barrier.h>
+#include <kernel/sysmem/barrier.h>
 #define SDIF_SYNC_STATIC static
 /* its callers call sdifPrepareSyncCommand (NSKBL 0x51025eb4, and a clone of it for a NULL
    secondary command at 0x51025d04); os0's callers have it inlined */

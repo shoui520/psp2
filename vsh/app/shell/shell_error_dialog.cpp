@@ -9,8 +9,8 @@
 #include <std/stdlib.h>
 #include <std/string>
 #include <kernel/modulemgr.h>
-#include <vshbridge/vshbridge.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vshbridge.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <shell_svc/shell_util.h>
 
 #include "shell.h"

@@ -1,8 +1,8 @@
 /* UART framing queue and encoded packet transport. */
 #include <string.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include "../qmi_uart_framing.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 static QmiUartFramingControl g_qmiUartFramingStorage;
 static QmiUartFramingControl *g_qmiUartFramingControl;

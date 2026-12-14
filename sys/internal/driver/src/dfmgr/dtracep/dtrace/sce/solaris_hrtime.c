@@ -3,7 +3,7 @@
  * system timer.
  */
 #include <dtrace/sce/solaris_hrtime.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 int hz = 100;
 

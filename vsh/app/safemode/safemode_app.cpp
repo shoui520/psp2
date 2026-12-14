@@ -4,14 +4,14 @@
  */
 #include "safemode_app.h"
 #include <libkernel/libkernel.h>
-#include <iofilemgr/iofilemgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/iofilemgr_driver.h>
+#include <vshbridge.h>
 #include <updater_core/updater_core.h>
 #include <system_update/system_update_registry.h>
 #include <widget/core/environment.h>
 #include <inputdevice/inputdevice.h>
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include <common/main_thread_call_list.h>
 #include <common/char_encoding.h>
 #include <system/system.h>

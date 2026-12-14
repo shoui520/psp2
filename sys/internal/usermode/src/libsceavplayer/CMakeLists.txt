@@ -9,18 +9,18 @@ psp2_module(vs0_sys_external_libsceavplayer KIND user COMPILER snc SOURCES
 	avplayer_codec.cpp
 	avplayer_fifo.cpp
 	avplayer_decoder.cpp
-	../../../../sdk/target/src/libsnc/i64ops.c
-	../../../../sdk/target/src/libsnc/i64shr.c
-	../../../../sdk/target/src/libsnc/i32ops.c
-	../../../../sdk/target/src/libsnc/aeabi_div0.c
-	../../../../sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sdk/target/src/libsnc/unwind_pr1.c
-	../../../../sdk/target/src/libsnc/unwind_pr2.c
+	../../../../../toolchains/libsnc/i64ops.c
+	../../../../../toolchains/libsnc/i64shr.c
+	../../../../../toolchains/libsnc/i32ops.c
+	../../../../../toolchains/libsnc/aeabi_div0.c
+	../../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../../toolchains/libsnc/unwind_pr1.c
+	../../../../../toolchains/libsnc/unwind_pr2.c
 )
 set_source_files_properties(
-	../../../../sdk/target/src/libsnc/i64ops.c
-	../../../../sdk/target/src/libsnc/i64shr.c
-	../../../../sdk/target/src/libsnc/i32ops.c
+	../../../../../toolchains/libsnc/i64ops.c
+	../../../../../toolchains/libsnc/i64shr.c
+	../../../../../toolchains/libsnc/i32ops.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
 target_link_options(vs0_sys_external_libsceavplayer PRIVATE
 	-Wl,--gc-sections

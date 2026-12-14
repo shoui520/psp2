@@ -4,15 +4,15 @@
  */
 #pragma once
 #include <stdint.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <sysmem/sysmem.h>
-#include <usbstor/usbstor.h>
-#include <usbmtp/usbmtp.h>
-#include <udcd/udcd.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/usbstor.h>
+#include <driver/usbmtp.h>
+#include <driver/udcd.h>
 
 /* the generic MTP container on the bulk pipes */
 typedef struct MtpContainer {

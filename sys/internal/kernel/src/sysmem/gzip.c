@@ -6,7 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 #include <kernel/error.h>
 
 #define ZLIB_CM_DEFLATE		8

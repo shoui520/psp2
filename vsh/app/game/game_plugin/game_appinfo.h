@@ -6,7 +6,7 @@
 #define _GAME_APPINFO_H
 
 #include <rtc.h>
-#include <cxml/cxml.h>
+#include <resource/cxml/cxml.h>
 #include <file/file.h>
 
 #include "../../shell/src/livespace_db/livespace_db_internal.h"

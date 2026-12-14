@@ -2,14 +2,14 @@
  * The GPS tracking sequence: start (93, 94), progress (95, 55) and stop (99, 100);
  * and the network information update (6, 7): serving system and signal levels.
  */
-#include <sysmem/debug.h>
-#include <gps/gps.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/gps.h>
 #include <string.h>
 #include "../bbmc_control.h"
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"
 #include "../bbcmd.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 #if FW_DEBUG
 static const SceKernelDebugInfo dbg_seqUpdateGPS_L230

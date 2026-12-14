@@ -9,7 +9,7 @@ set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_dbrecovery_utility KIND user COMPILER snc SOURCES
 	dbrecovery_utility.cpp
 	dbrecovery_client.cpp
-	../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../../toolchains/libsnc/unwind_pr0.c
 )
 target_include_directories(vs0_sys_external_dbrecovery_utility PRIVATE
 	"${PSP2_SRC}/vsh/paf/include" "${PSP2_SRC}/vsh/paf")

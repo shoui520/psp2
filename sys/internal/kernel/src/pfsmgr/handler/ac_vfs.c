@@ -5,8 +5,8 @@
  * redirect layer with a stand-in pmi.
  */
 
-#include <threadmgr/threadmgr.h>
-#include <sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/debug.h>
 #include "../pfsmgr_internal.h"
 
 static inline ScePfsVd *pfsVnodeVd(SceVfsVnode *vp)	/* name unknown */

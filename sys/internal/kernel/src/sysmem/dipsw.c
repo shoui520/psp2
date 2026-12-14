@@ -1,10 +1,10 @@
 /* Boot DIP-switch state and kernel accessors. */
 #include <stdint.h>
-#include <sysmem/dipsw.h>
+#include <kernel/sysmem/dipsw.h>
 #include "sysmem_boot.h"
 #include "sysmem_internal.h"
 #if SYSMEM_NSKBL || defined(SYSMEM_SKBL)
-#include <sysmem/cp15.h>
+#include <kernel/sysmem/cp15.h>
 #endif
 
 union DipswState {

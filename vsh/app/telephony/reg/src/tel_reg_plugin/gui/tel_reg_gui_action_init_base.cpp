@@ -11,7 +11,7 @@
 #include <plugin.h>
 #include <thread/thread.h>
 #include <inputdevice/inputdevice.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <shell_svc/shell_util.h>
 #include "tel_reg_gui_action_init_base.h"
 #include "tel_reg_pin_input_gui.h"

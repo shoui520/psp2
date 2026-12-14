@@ -8,10 +8,10 @@
 
 #include <stdint.h>
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
-#include <threadmgr/mutex.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/mutex.h>
 #include "private.h"
-#include <threadmgr/uid_waitable.h>
+#include <kernel/uid_waitable.h>
 #include "priority_change.h"
 
 #define MUTEX_ATTR_KERNEL		0x00000040	/* created by the kernel: no boost limits */

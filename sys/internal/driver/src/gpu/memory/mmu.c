@@ -1,13 +1,13 @@
 /* Native GPU page-table pool and entry-validation prerequisites. */
-#include <gpu/gpu-mmu.h>
+#include <graphics/gxm/gpu-mmu.h>
 #include "../../gpu_es4/srvkm/gpu-blockheap.h"
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <lowio/pervasive.h>
-#include <sysmem/sysclib.h>
-#include <processmgr/processmgr.h>
-#include <processmgr/process.h>
-#include <gpu/sce_ddk_port.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/pervasive.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/process.h>
+#include <graphics/gxm/sce_ddk_port.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/memory/mmu.c"

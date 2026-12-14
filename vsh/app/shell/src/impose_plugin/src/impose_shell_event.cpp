@@ -10,9 +10,9 @@
 #include <plugin.h>
 #include <std/string>
 #include <versatileparam/idparam.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <shell_svc/shell_util.h>
 #include "../../../shell.h"
 #include "impose_shell_event.h"

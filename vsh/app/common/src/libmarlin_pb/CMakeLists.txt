@@ -120,8 +120,8 @@ set(MLN_PB_NEMO_SOURCES
 	${mln_src}/seashellvalue.c
 )
 set(MLN_PB_AES_SOURCES
-	${mln_sdk}/aes/libaes.c
-	${mln_sdk}/aes/aes.S
+	${mln_sdk}/../../../internal/usermode/src/libaes/libaes.c
+	${mln_sdk}/../../../internal/usermode/src/libaes/aes.S
 	${mln_sdk}/sha1/sha1.S
 	${mln_sdk}/sha256/sha256.S
 	${mln_sdk}/mt19937/mtrand.S

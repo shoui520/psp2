@@ -9,8 +9,8 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <near_util.h>
-#include <appmgr/appmgr.h>
-#include <pfsmgr/pfsmgr.h>
+#include <kernel/appmgr.h>
+#include <kernel/pfsmgr.h>
 #include <libkernel/libkernel.h>
 #include "../../../../lowlayer/src/ipmi/client.h"
 #include "../../../../lowlayer/src/ipmi/ipmi_error.h"

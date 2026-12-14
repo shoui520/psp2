@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "mtp_internal.h"
 
 #define MTP_DEVICE_INFO_SIZE		0x2000

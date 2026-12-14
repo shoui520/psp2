@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "unwinder.h"
-#include "../../../../sdk/target/src/libsnc/rtti.h"
+#include "../../../../../toolchains/libsnc/rtti.h"
 
 #define EMERGENCY_BUFFER_SIZE	128
 

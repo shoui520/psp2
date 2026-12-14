@@ -9,7 +9,7 @@
 #include <scetypes.h>
 #include <job/job.h>
 #include <image/image.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <std/string>
 #include <common/shared_ptr.h>
 #include "../../../../../lowlayer/src/ipmi/server.h"

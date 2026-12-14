@@ -12,9 +12,9 @@
 #include <scetypes.h>
 #include <plugin.h>
 #include <std/string>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <versatileparam/idparam.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "event_dispatcher.h"
 
 /* what a dialog tells its listeners as it closes, with a GuiDialogResult */

@@ -24,7 +24,7 @@
 #include <np/np_word_filter.h>
 #include <np/np_lookup.h>
 #include <np/np_bandwidth_test.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_utility.h"
 
 /* the imports SceNpUtility takes from libraries the tree has no header of yet */

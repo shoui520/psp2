@@ -11,9 +11,9 @@
 #include <rtc.h>
 #include <libmd5.h>
 #include <ces/libces_ucs.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include <system/system.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "mtp_internal.h"
 
 #define MTP_TAG_UTIL	"UTIL:"

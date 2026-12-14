@@ -11,7 +11,7 @@
 #include <common/shared_ptr.h>
 #include <graphics/surface/surface.h>
 #include <inputdevice/inputdevice.h>
-#include <inputdevice/pad/pad.h>
+#include <inputdevice/pad.h>
 #include <job/job.h>
 #include <math/math.h>
 #include <plugin.h>

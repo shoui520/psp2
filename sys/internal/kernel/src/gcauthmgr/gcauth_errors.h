@@ -1,7 +1,7 @@
 /* SceSblGcAuthMgr error codes inferred from original binary control flow. */
 #pragma once
 
-#include <ss_mgr/ss_mgr.h>
+#include <sbl/ss_mgr.h>
 
 #define SCE_SBL_ERROR_GCAUTHMGR_INVALID_ARGUMENT	-2146494442	/* 0x800F1816 */
 #define SCE_GCAUTHMGR_ERROR_KIRK_CIPHER	-2138439679	/* 0x808A0001 */

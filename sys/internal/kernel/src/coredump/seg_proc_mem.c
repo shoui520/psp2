@@ -5,11 +5,11 @@
  */
 
 #include <string.h>
-#include <modulemgr/elf.h>
-#include <sysmem/debug.h>
+#include <kernel/elf.h>
+#include <kernel/sysmem/debug.h>
 #include <kernel/error.h>
-#include <sysmem/sysmem.h>
-#include <modulemgr/modulemgr_debugger.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/modulemgr_debugger.h>
 #include "writer_internal.h"
 #include "seg_internal.h"
 

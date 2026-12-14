@@ -1,10 +1,10 @@
 /* Bluetooth audio transfer workers and lifecycle. */
 
 #include "av_config_internal.h"
-#include <audio/audio.h>
-#include <audioin/audioin.h>
-#include <bt/bt_audio.h>
-#include <threadmgr/threadmgr.h>
+#include <driver/audio.h>
+#include <driver/audioin.h>
+#include <driver/bt_audio.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 
 SceUID avConfigBtSendThreadId = 0;

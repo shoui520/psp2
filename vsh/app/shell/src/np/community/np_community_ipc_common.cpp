@@ -10,7 +10,7 @@
 #include <libkernel/libkernel.h>
 #include <np/np_common.h>
 #include <np/np_error.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_community_ipc.h"
 
 /* Global SceNpCommunityIpcServer state (0x81546698..0x815466A7, 0x815C56B8..0x815C56F7) */

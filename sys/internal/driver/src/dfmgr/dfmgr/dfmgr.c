@@ -3,18 +3,18 @@
  * and the protocol modules, and power events (Sony's dfmgr.c).
  */
 
-#include <sysmem/sysroot.h>
-#include <sysmem/sysroot_dfmgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot_dfmgr.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/dipsw.h>
-#include <intrmgr/intrmgr.h>
-#include <modulemgr/modulemgr.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/intrmgr.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/threadmgr_driver.h>
 #include <kernel/error.h>
-#include <sysmem/sysevent.h>
+#include <kernel/sysmem/sysevent.h>
 #include "dfmgr_internal.h"
-#include <deci4p_dfmgr/deci4p_packet.h>
+#include <driver/dfmgr/deci4p_packet.h>
 
 static void sendCallback(DfMgrLinkCB *link);
 static int _suspendHandlerQuery(int resume, int eventid, void *args, void *opt);

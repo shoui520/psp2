@@ -13,8 +13,8 @@
 #include <np/np_message.h>
 #include <np_message_dialog.h>
 #include <plugin.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <std/list>
 #include <std/map>
 #include <std/string>
@@ -34,7 +34,7 @@
 #include <widget/w_progress_bar.h>
 #include <widget/w_scroll_view_base.h>
 #include <widget/w_appicon_simple.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <popup_list.h>
 #include "msg_api_types.h"
 #include "msg_api_sync.h"

@@ -5,7 +5,7 @@
  */
 #include <fw.h>
 #include "usbmtp.h"
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/uid_guid.h>
 
 /* busFlags: what the bus and the host asked for */
 #define MTP_BUS_ATTACHED	0x0001

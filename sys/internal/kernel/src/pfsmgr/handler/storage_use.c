@@ -4,7 +4,7 @@
  * lock.
  */
 
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "pfsmgr_internal.h"
 
 #define PFS_ICV_FANOUT		23	/* name unknown: icv entries per tree node */

@@ -4,9 +4,9 @@
  * hardware trace stores them next to its own.
  */
 #include <sys/dtrace_impl.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <pamgr/perfmon_regs.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/perfmon_regs.h>
 
 /* a bookmark word: a header with the record size, then the record's bytes */
 #define DTRACE_BOOKMARK_TAG	0xa0

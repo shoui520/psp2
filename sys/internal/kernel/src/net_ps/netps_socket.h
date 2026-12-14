@@ -44,8 +44,8 @@
 #include <sys/types.h>
 #include <sys/queue.h>
 #include <stddef.h>
-#include <net_ps/netps_gateway.h>
-#include <net_ps/netps_thread.h>
+#include <kernel/netps_gateway.h>
+#include <kernel/netps_thread.h>
 
 struct socket;
 struct mbuf;

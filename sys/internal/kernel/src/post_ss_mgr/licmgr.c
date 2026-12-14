@@ -5,20 +5,20 @@
  * and kept in tm0:activate (act.dat, actsig.dat) and in the NVS.
  */
 
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sblaimgr.h>
-#include <kernel_boot_loader/kbl_param.h>
-#include <sm_comm/sm_comm.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <intrmgr/syscall.h>
+#include <kernel/iofilemgr_driver.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/kbl_param.h>
+#include <sbl/sm_comm.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/syscall.h>
 #include "post_ss_mgr_internal.h"
-#include <acmgr/acmgr.h>
-#include <sysmem/sysroot.h>
-#include <rtc/rtc.h>
-#include <post_ss_mgr/sblpostssmgr.h>
-#include <ss_mgr/ss_mgr.h>
-#include <post_ss_mgr/sbllicmgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/sysmem/sysroot.h>
+#include <driver/rtc.h>
+#include <sbl/sblpostssmgr.h>
+#include <sbl/ss_mgr.h>
+#include <sbl/sbllicmgr.h>
 
 #define SCE_SBL_ERROR_LIC_KBL			0x800f1028	/* names unknown */
 #define SCE_SBL_ERROR_LIC_NOT_FOUND		0x800f1302

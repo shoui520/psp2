@@ -1,6 +1,6 @@
 /* HCI event dispatch; original source filename unavailable. */
-#include <sysmem/sblaimgr.h>
-#include <syscon/syscon.h>
+#include <sbl/sblaimgr.h>
+#include <driver/ernie/syscon.h>
 #include <string.h>
 #include "bt_internal.h"
 #include "bt_transport.h"

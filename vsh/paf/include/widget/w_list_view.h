@@ -11,8 +11,8 @@
 #include <stdint.h>
 #include <common/property_list.h>
 #include <common/shared_ptr.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <std/vector>
 #include <widget/core/environment.h>
 #include <widget/w_list_item.h>

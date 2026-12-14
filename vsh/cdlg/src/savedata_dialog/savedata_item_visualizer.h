@@ -6,7 +6,7 @@
 
 #include <scetypes.h>
 #include <std/string>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/v2.h>
 #include <common/shared_ptr.h>
 #include <plugin.h>
 #include <widget/core/widget.h>

@@ -3,13 +3,13 @@
  * receive ring between the syscalls and the bulk endpoints.
  */
 #include <stdint.h>
-#include <sysmem/sysmem.h>
-#include <udcd/udcd.h>
-#include <sysmem/cpu.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
-#include <excpmgr/excpmgr_cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/udcd.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/excpmgr_cpu.h>
 #include <kernel/error.h>
 #include "usbdev_serial.h"
 

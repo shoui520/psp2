@@ -7,7 +7,7 @@
  * fingers on it until they are lifted. Each slot keeps the last points of its
  * finger, for its speed.
  */
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/touchscreen.h>
 #include <touch.h>
 #include <std/list>
 #include <std/string.h>

@@ -8,7 +8,7 @@
 #include <std/new>
 #include <plugin.h>
 #include <versatileparam/idparam.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "grief_report_bg.h"
 
 using namespace paf;

@@ -6,15 +6,15 @@
  * hardware count; it absorbs SetCount and the interval of periodic timers.
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
-#include <sysmem/compiler.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/compiler.h>
 #include <kernel/error.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
-#include <systimer/systimer.h>
-#include <systimer/timer_regs.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/systimer.h>
+#include <kernel/timer_regs.h>
 
 #define LONG_TIMERS		5
 #define WORD_TIMERS		7

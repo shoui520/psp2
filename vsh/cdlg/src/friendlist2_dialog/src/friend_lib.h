@@ -18,7 +18,7 @@
 #include <graphics/surface/surface_pool.h>
 #include <job/job.h>
 #include <buffer/buffer.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <thread/thread.h>
 #include <widget/w_plane_button.h>
 #include "friend_select_webapi.h"

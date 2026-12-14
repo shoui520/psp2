@@ -5,12 +5,12 @@
  * the calls.
  */
 
-#include <sysmem/cp15.h>
+#include <kernel/sysmem/cp15.h>
 #include "sysmem_internal.h"
-#include <sysmem/sysevent.h>
-#include <sysmem/suspend.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/sysmem/suspend.h>
 #include "sysevent_internal.h"
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 
 #define SUSPEND_HANDLERS		32
 

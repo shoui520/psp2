@@ -5,8 +5,8 @@
  * down; a "newer" one when its file is newer than what is below it.
  */
 
-#include <processmgr/processmgr.h>
-#include <sysmem/sysclib.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
 #include "fios2_internal.h"
 
 static inline int fiosIsSeparator(int c)		/* name unknown */

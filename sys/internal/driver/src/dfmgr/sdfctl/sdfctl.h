@@ -12,7 +12,7 @@
 #define SDFCTL_H
 
 #include <scetypes.h>
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 #if FW_DEBUG
 #define SDFCTL_PRINTF(_line, _fmt, ...)	SCE_PRINTF_WITH_INFO(0xf, _line, _fmt, ##__VA_ARGS__)

@@ -3,8 +3,8 @@
  * Three pools of memory blocks: receive buffers for requests, read buffers
  * for read replies and write buffers collecting written data.
  */
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
 #include <stdio.h>
 #include <string.h>
 #include "rdrfp.h"

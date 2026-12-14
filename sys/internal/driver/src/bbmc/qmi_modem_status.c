@@ -1,8 +1,8 @@
 /* Cell location and network scan requests. */
 #include <string.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "qmi_modem_status.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 #define QMI_HALFWORD(bytes) ((bytes)[0] | ((bytes)[1] << 8))
 #define QMI_WORD(bytes) ((bytes)[0] | ((bytes)[1] << 8) | \

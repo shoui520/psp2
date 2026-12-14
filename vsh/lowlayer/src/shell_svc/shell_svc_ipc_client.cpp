@@ -1,6 +1,6 @@
 #include <libkernel/libkernel.h>
 #define _Static_assert(expression, message)
-#include <processmgr/processmgr.h>
+#include <kernel/processmgr_driver.h>
 #undef _Static_assert
 #include "shell_svc_client.h"
 #include "../ipmi/assert.h"

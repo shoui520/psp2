@@ -9,7 +9,7 @@
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>
 #include <kernel/iofilemgr_stat.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <plugin.h>
 #include <std/stdio.h>
 #include <std/stdlib.h>

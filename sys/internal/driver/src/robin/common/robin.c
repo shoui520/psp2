@@ -1,13 +1,13 @@
 /* Robin initialization work; filename inferred, no source-name debug record. */
 #include "../../wlanbt/wlanbt_internal.h"
-#include <sysmem/sblaimgr.h>
-#include <sdif/sdif.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <sbl/sblaimgr.h>
+#include <driver/sdif.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <post_ss_mgr/sblfwloader.h>
-#include <net_ps/netdrv.h>
+#include <kernel/threadmgr_driver.h>
+#include <sbl/sblfwloader.h>
+#include <kernel/netdrv.h>
 int robinResetWlanForResume(void);
 int robinDeauthenticateForResume(void);
 

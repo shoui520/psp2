@@ -14,7 +14,7 @@
 #include <kernel/sysmem.h>
 #include <kernel/threadmgr.h>
 #include <libkernel/libkernel.h>
-#include <gpu/pvrsrv_client.h>
+#include <graphics/gxm/pvrsrv_client.h>
 
 int sceKernelIsGameBudget(void);
 

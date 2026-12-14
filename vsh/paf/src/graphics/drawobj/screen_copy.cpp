@@ -7,11 +7,11 @@
 #include <stdint.h>
 #include <gxm.h>
 #include <vectormath.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/color.h>
-#include <graphics/effects/gate_blur.h>
-#include <graphics/effects/screen_copy.h>
+#include <graphics/drawobj/gate_blur.h>
+#include <graphics/drawobj/screen_copy.h>
 #include <graphics/surface/surface_display.h>
 
 namespace paf {

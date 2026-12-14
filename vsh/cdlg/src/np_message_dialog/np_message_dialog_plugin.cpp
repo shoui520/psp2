@@ -6,13 +6,13 @@
 #include <string.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <common_dialog.h>
 #include <np/np_message.h>
 #include <np_message_dialog.h>
 #include <std/stdlib.h>
 #include <std/string.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <framework.h>
 #include <plugin.h>
 #include <module/module.h>
@@ -138,7 +138,7 @@ public:
 	}
 };
 
-#include "../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.h"
+#include "../../../../sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.h"
 static bool s_abortHandled = false;
 static job::JobQueue *s_pluginLoadQueue = NULL;
 static Plugin::ModuleInterface s_moduleInterface;

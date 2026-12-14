@@ -9,7 +9,7 @@
 #include <math.h>
 #include <motion.h>
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/touchscreen.h>
 #include <std/math.h>
 #include <timer/timer.h>
 #include <widget/core/widget.h>

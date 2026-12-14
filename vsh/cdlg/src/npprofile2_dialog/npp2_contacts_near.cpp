@@ -34,7 +34,7 @@
 #include <image/image.h>
 #include <inputdevice/inputdevice.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <plugin.h>
 #include <rtc/rtc.h>
 #include <std/new>

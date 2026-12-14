@@ -22,7 +22,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 
 /* the build Sony's assert paths name: one per firmware */
 #if defined(FW_TYPE_CEX)

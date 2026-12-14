@@ -13,7 +13,7 @@
 #include <libhttp.h>
 #include <libssl.h>
 #include <libkernel/libkernel.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 
 #define DTCPIP_ACTIVATE_SOURCE	"C:\\work\\svn\\psp2\\dtcpip\\trunk.365\\DTCPIP-MW\\Src\\Activate\\dtcpip_activate.c"
 #define DTCPIP_ACTIVATE_TRACE(line)						\

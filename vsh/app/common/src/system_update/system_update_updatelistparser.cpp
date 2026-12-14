@@ -9,7 +9,7 @@
 #include <std/new>
 #include <bXCe/bxce_internal.h>
 #include <updater_core/updater_core.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 
 #include "system_update_registry.h"
 #include "system_update_updatelistparser.h"

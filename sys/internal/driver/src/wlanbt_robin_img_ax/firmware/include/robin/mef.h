@@ -12,7 +12,7 @@
 #include "robin/buffer.h"
 #include "robin/conn.h"
 #include "robin/txring.h"
-#include <wlanbt/wlanbt_protocol.h>
+#include <driver/wlanbt_protocol.h>
 
 /* The stack: bytes are pushed after the length (unaligned: it follows two bytes in an entry). */
 struct WlanMefStack {

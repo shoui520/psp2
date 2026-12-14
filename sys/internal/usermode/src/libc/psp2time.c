@@ -8,7 +8,7 @@
 #include <sceerror.h>
 #include <kernel/iofilemgr.h>
 #include <kernel/processmgr.h>
-#include <processmgr/processmgr.h>
+#include <kernel/processmgr_driver.h>
 
 #include "psp2io.h"
 

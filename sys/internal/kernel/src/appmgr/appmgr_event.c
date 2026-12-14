@@ -1,16 +1,16 @@
 /* Application events and launch-parameter queues. */
 
-#include <sysmem/debug.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <acmgr/acmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/acmgr.h>
 #include <appmgr.h>
 #include "app_state_internal.h"
 #include "appmgr_internal_util.h"
 #include "appmgr_event.h"
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include "appmgr_app_event.h"
 #include "debug_setting.h"
 #include "appmgr_device.h"

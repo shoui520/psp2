@@ -4,14 +4,14 @@
  * draw_obj.h).
  */
 #include <stdint.h>
-#include <graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/arl_defines.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/color.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/drawobj/draw_env.h>
 #include <graphics/drawobj/draw_obj.h>
 #include <graphics/gutil.h>
-#include <math/ngp/quaternion.h>
+#include <math/using_vectormath/quaternion.h>
 
 namespace paf {
 namespace graph {

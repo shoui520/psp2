@@ -5,7 +5,7 @@
 #ifndef PAF_GRAPHICS_COLOR_H
 #define PAF_GRAPHICS_COLOR_H
 
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 
 namespace paf {
 

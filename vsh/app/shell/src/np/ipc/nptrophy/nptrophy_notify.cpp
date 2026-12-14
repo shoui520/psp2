@@ -13,7 +13,7 @@
 #include <common/char_encoding.h>
 #include <common/shared_ptr.h>
 #include <image/image.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "src/shell_svc/src/shell_svc_newevent.h"
 #include "nptrophy_internal.h"
 

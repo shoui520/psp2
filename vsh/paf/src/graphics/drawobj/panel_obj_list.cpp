@@ -9,14 +9,14 @@
 #include <vectormath.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/color.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_framebuffer_copy.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/gxm/gxm_framebuffer_copy.h>
 #include <graphics/drawobj/bubble_obj.h>
 #include <graphics/drawobj/draw_env_flush.h>
 #include <graphics/drawobj/draw_obj.h>
 #include <graphics/drawobj/panel_obj.h>
-#include <graphics/effects/panel_renderer.h>
-#include <graphics/effects/wave_renderer.h>
+#include <graphics/drawobj/panel_renderer.h>
+#include <graphics/drawobj/wave_renderer.h>
 #include <std/map>
 
 #ifdef PAF_BUILD_2014

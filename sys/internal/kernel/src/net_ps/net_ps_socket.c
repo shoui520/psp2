@@ -29,8 +29,8 @@
  */
 
 #include "net_ps_internal.h"
-#include <net_ps/netps_gateway.h>
-#include <net_ps/netps.h>
+#include <kernel/netps_gateway.h>
+#include <kernel/netps.h>
 #include <sys/domain.h>
 #include <sys/ioccom.h>
 #include <sys/proc.h>
@@ -53,7 +53,7 @@
 #include <netinet/udpp2p_var.h>
 #include <net/sockinfo.h>
 #include <string.h>
-#include <net_ps/netdrv.h>
+#include <kernel/netdrv.h>
 
 extern struct domain inetdomain;
 extern struct inpcbtable rawcbtable;

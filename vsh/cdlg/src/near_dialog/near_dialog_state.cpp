@@ -7,7 +7,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <near_dialog_util.h>
+#include <vsh/app/common/src/near_util/near_dialog_util.h>
 #include "near_dialog_plugin.h"
 
 /* the dialog's buttons (CommonGuiDialogButton::value) */

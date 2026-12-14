@@ -4,17 +4,17 @@
  */
 #include <stdint.h>
 #include <stddef.h>
-#include <sm_comm/sm_comm.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/barrier.h>
-#include <intrmgr/syscall.h>
-#include <smsc_proxy/smsc_proxy.h>
+#include <sbl/sm_comm.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/syscall.h>
+#include <driver/smsc_proxy.h>
 
 #define SM_ERROR_START		((int)0x800f0002)
 #define SM_ERROR_CHANNEL	((int)0x800f0001)

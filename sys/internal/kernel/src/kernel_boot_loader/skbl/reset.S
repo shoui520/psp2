@@ -29,7 +29,7 @@
 /* KBL Param, where second_loader leaves it (physical 0x100) */
 #define KBL_PARAM		0x100
 
-#include <kernel_boot_loader/kbl_param.h>
+#include <kernel/kbl_param.h>
 
 	.section .text.vectors, "ax", %progbits
 	.global	_start

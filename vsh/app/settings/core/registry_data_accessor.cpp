@@ -6,7 +6,7 @@
 #include <std/string.h>
 #include <std/stdio.h>
 #include <std/stdlib.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "registry_data_accessor.h"
 
 void shellRegMgrLogError(int errorCode, int showErrorDialog);

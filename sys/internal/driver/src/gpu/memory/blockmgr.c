@@ -1,11 +1,11 @@
 /* GPU memblocks: ownership, shadow mappings and the backing-range heaps. */
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 
 #include "../../gpu_es4/srvkm/gpu-blockheap.h"
-#include <sysmem/sysclib.h>
-#include <acmgr/acmgr.h>
-#include <gpu/sce_ddk_port.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/acmgr.h>
+#include <graphics/gxm/sce_ddk_port.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/memory/blockmgr.c"

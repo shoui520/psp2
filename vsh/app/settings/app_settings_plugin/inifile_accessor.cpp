@@ -9,7 +9,7 @@
 #include <std/stdio.h>
 #include <std/ctype.h>
 #include <kernel/iofilemgr_stat.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <sceerror.h>
 #include "app_settings_error.h"
 #include "inifile_accessor.h"

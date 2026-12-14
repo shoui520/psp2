@@ -1,4 +1,4 @@
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/sysmem.h>
 #include <string.h>
 
 #include "bt_internal.h"

@@ -3,7 +3,7 @@
  * of the passcode under a key of the keystone's type, itself signed.
  */
 
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 #include "post_ss_mgr_internal.h"
 
 #define KEYSTONE_MAGIC		"keystone"

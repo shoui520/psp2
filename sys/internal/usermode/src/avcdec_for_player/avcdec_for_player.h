@@ -13,7 +13,7 @@
 #include <scetypes.h>
 #include <avcdec.h>
 #include <kernel/threadmgr.h>
-#include <avcodec/videodec_user.h>
+#include <driver/videodec_user.h>
 
 /*
  * The module's errors: the decoder's (SCE_AVCDEC_ERROR_*, 0x806200xx) with 0x4000 added,

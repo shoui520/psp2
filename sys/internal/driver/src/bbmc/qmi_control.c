@@ -1,8 +1,8 @@
 /* Control-channel request progression and completion. */
 #include "qmi_backend.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "qmi_fifo.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 /* name unknown: advance one control exchange or complete its waiting client. */
 int qmiAdvanceControlTransaction(QmiClientInstance *instance, unsigned int *stage)

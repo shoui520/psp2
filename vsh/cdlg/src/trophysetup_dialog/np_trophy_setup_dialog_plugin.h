@@ -16,7 +16,7 @@
 #include <graphics/surface/surface.h>
 #include <widget/core/handler.h>
 #include <widget/w_scene.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 /* the plugin's errors: the work memory missing for a call, taken by another call; an internal
    error; no memory */

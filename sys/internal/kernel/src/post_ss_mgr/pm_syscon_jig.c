@@ -5,10 +5,10 @@
  * reads and writes it in an exchange with the syscon.
  */
 
-#include <acmgr/acmgr.h>
-#include <sm_comm/sm_comm.h>
-#include <syscon/syscon.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/acmgr.h>
+#include <sbl/sm_comm.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/threadmgr_driver.h>
 #include "post_ss_mgr_internal.h"
 
 #define PM_JIG_CHUNK		0xc	/* name unknown: bytes per jig packet */

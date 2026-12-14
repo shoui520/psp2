@@ -1,5 +1,5 @@
 #include "update_internal.h"
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 #include "spkg_peripherals.h"
 #include "bbmc_update.h"
 #include "bic_update.h"

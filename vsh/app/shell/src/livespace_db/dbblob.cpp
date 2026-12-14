@@ -2,7 +2,7 @@
  * DbBlob: a blob of a database row as a paf::File (an icon's image in tbl_appinfo_icon).
  */
 #include <kernel/iofilemgr.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <np/np_manager.h>
 #include <framework.h>
 #include <rtc/rtc.h>

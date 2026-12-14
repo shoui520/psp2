@@ -8,7 +8,7 @@
 #include <stdarg.h>
 #include <scetypes.h>
 #include <std/stdlib.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include "../../location_service/location_internal.h"
 
 #define PRE_HEAP_SLOTS	10

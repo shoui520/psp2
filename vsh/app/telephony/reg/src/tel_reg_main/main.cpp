@@ -5,11 +5,11 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <framework.h>
 #include <plugin.h>
 #include <module/module.h>
-#include <memory/pool_allocator.h>
+#include <allocator/pool_allocator.h>
 #include <std/new>
 #include "app_common_net.h"
 #include "app_common_message_dialog_listener.h"

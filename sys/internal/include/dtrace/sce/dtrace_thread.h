@@ -89,9 +89,9 @@ int dtrace_thread_state_exit(void);
  * for DTrace is read through the thread each time, and the probe lock is the
  * thread's DTrace spinlock.
  */
-#include <sysmem/cpu.h>
-#include <threadmgr/threadcb.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/threadcb.h>
+#include <kernel/threadmgr_driver.h>
 
 static inline int64_t dtrace_get_thread_tracing(struct ThreadCB *thread)
 {

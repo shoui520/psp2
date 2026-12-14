@@ -1,14 +1,14 @@
 /* SceNgs kernel platform services. Internal Sony names are unavailable. */
 
 #include <scetypes.h>
-#include <sysmem/sysmem.h>
-#include <processmgr/processmgr.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/fast_mutex.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/fast_mutex.h>
 #include <stddef.h>
 #include <string.h>
-#include <vnz_wrapper/vnz_wrapper.h>
+#include <driver/vnz_wrapper.h>
 
 #include "ngs_platform.h"
 #include "ngs_system.h"

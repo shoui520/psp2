@@ -5,8 +5,8 @@
  */
 
 #include <scetypes.h>
-#include <sysmem/memblock.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/sysmem.h>
 
 #include "ngs_cache.h"
 #include "ngs_player.h"

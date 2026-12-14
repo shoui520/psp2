@@ -6,9 +6,9 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <modulemgr/module_info.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/module_info.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
 #include "mtp_internal.h"
 
 #define MTP_TAG_SPEC	"SPEC:"

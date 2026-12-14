@@ -14,7 +14,7 @@
 #include <np/np_basic.h>
 #include <np/np_manager.h>
 #include <rtc.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include <std/list>
 #include <std/map>
 #include <std/string>
@@ -29,7 +29,7 @@
 #include <graphics/surface/surface_pool.h>
 #include <inputdevice/inputdevice.h>
 #include <job/job.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <plugin.h>
 #include <rtc/rtc.h>
 #include <system/system.h>
@@ -50,11 +50,11 @@
 #include <widget/w_text.h>
 #include <widget/w_text_box.h>
 
-#include "common_gui_dialog/common_gui_dialog.h"
+#include "vsh/app/common/include/common_gui_dialog/common_gui_dialog.h"
 #include <vsh/cdlg/src/friend_select/friend_select_internal.h>
 #include "np/activity/np_activity.h"
 #include "np/np_utility/np_utility.h"
-#include "np_common/np_common.h"
+#include "vsh/app/common/include/np_common/np_common.h"
 #include "npprofile2_dialog_plugin.h"
 
 /* External Sony library C/C++ imports used by libcdlg_npprofile2 */

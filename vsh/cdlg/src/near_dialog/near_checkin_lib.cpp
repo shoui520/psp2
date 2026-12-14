@@ -11,7 +11,7 @@
 #include <scetypes.h>
 #include <kernel/libkernel.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <std/string>
 #include <common/shared_ptr.h>
 #include <thread/thread.h>

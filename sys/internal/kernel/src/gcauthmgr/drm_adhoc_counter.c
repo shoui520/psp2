@@ -2,7 +2,7 @@
 #include <scetypes.h>
 #include "adhoc.h"
 #include "drm_crypto.h"
-#include <sysmem/utils.h>
+#include <kernel/sysmem/utils.h>
 
 extern const unsigned char gcAuthAdhocCounterAesKey[16];
 

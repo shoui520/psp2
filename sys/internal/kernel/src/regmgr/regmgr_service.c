@@ -3,7 +3,7 @@
  * conversions between the region number, its name and the PS code.
  */
 
-#include <sysmem/sblaimgr.h>
+#include <sbl/sblaimgr.h>
 #include "regmgr_internal.h"
 
 #define REGMGR_API_SRV_GET_REGION		21	/* names unknown */

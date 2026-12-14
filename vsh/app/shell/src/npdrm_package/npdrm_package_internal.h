@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include <libsha1.h>
 #include <libsha256.h>
 #include <kernel/iofilemgr.h>

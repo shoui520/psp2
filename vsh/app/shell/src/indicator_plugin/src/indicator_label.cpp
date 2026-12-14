@@ -8,7 +8,7 @@
 #include <scetypes.h>
 #include <plugin.h>
 #include <std/string>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v4.h>
 #include <widget/core/widget.h>
 #include <widget/core/handler.h>
 #include <widget/w_text.h>

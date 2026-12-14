@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>
-#include <iofilemgr/iofilemgr_common.h>
+#include <kernel/iofilemgr_common.h>
 #include <kernel/libkernel.h>
 
 #include "fs_util.h"

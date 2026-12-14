@@ -3,15 +3,15 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <usbd/usbd.h>
-#include <bt/bt_hid.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <driver/usbd.h>
+#include <driver/bt_hid.h>
+#include <kernel/fast_mutex_object.h>
 #include <scetypes.h>
-#include <power/power.h>
-#include <lowio/pervasive.h>
-#include <syscon/syscon.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sblaimgr.h>
+#include <driver/power.h>
+#include <driver/pervasive.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/threadmgr_driver.h>
+#include <sbl/sblaimgr.h>
 
 #define DS3_USB_DEVICES 4
 #define DS3_USB_DEVICE_UNUSED 0x0fffffff

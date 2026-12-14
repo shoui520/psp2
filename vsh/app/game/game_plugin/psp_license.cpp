@@ -10,10 +10,10 @@
 #include <kernel/iofilemgr.h>
 #include <kernel/iofilemgr_stat.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <rtc.h>
-#include <sysmodule/sysmodule.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/sysmodule.h>
+#include <vshbridge.h>
 #include <std/stdio.h>
 #include <std/stdlib.h>
 #include <std/string.h>

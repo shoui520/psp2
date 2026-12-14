@@ -5,14 +5,14 @@
  */
 
 #include "timer.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "scheduler.h"
 #include "mutex.h"
 #include "syscall_context.h"
-#include <sysmem/sysclib.h>
-#include <sysmem/uid_class.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/uid_class.h>
 
 #define RW_LOCK_ITEM_SIZE		0x80	/* the class's object allocation size */
 #define RW_LOCK_ATTR_KERNEL		0x00000040

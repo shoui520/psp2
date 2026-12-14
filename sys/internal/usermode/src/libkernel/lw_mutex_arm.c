@@ -2,7 +2,7 @@
 #include "lw_sync.h"
 #include "thread_context.h"
 #include <kernel/error.h>
-#include <sysmem/atomic.h>
+#include <kernel/sysmem/atomic.h>
 
 static int LockLwMutexBusy(SceKernelLwMutexWork *work, int count,
 		unsigned int *timeout, unsigned int callbacks)

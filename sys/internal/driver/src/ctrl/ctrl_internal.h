@@ -4,12 +4,12 @@
 #ifndef __ASSEMBLER__
 #include <stdint.h>
 #include <stddef.h>
-#include <sysmem/cpu.h>
-#include <syscon/syscon.h>
-#include <ctrl/ctrl.h>
-#include <ctrl/ctrl_remap.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/suspend.h>
+#include <kernel/sysmem/cpu.h>
+#include <driver/ernie/syscon.h>
+#include <driver/ctrl.h>
+#include <driver/ctrl_remap.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/suspend.h>
 
 SceUInt32 ctrlAlarmCallback(void *arg);
 int ctrlSampleComplete(SceSysconPacket *packet, void *arg);

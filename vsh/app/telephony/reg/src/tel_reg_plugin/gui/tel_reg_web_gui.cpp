@@ -4,13 +4,13 @@
 #define TEL_OBSERVABLE_IMPL_NOINLINE_CTOR
 #include <stddef.h>
 #include <plugin.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <graphics/surface/surface.h>
 #include <graphics/text/text_style.h>
 #include <inputdevice/inputdevice.h>
-#include <inputdevice/pad/pad.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <inputdevice/pad.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <rtc/rtc.h>
 #include <std/stdlib.h>
 #include <thread/thread.h>

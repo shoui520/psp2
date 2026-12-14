@@ -22,7 +22,7 @@
 #include <np_trophy_setup_dialog.h>
 #include <ime_dialog.h>
 #include <message_dialog.h>
-#include <near_dialog_util.h>
+#include <vsh/app/common/src/near_util/near_dialog_util.h>
 #include <np/np_common.h>
 #include <net.h>
 #include <libkernel/libkernel.h>

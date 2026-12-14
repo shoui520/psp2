@@ -3,7 +3,7 @@
  * registry), the reference-counted setup of its two heaps, and the frees of two buffer
  * groups. The file's name is ours.
  */
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "mln_internal.h"
 
 #define MLN_ERROR_REGISTRY	5

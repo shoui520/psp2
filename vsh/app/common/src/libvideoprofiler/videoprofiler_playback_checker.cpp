@@ -3,8 +3,8 @@
  */
 #include <scetypes.h>
 #include <std/string.h>
-#include <regmgr/regmgr.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/regmgr.h>
+#include <vshbridge.h>
 #include "videoprofiler_byte_order.h"
 #include "videoprofiler_drm.h"
 #include "videoprofiler_mp4_ffl_hndl.h"

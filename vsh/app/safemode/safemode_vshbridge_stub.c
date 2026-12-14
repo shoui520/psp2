@@ -2,8 +2,8 @@
  * SceVshBridge user-side syscall wrappers statically linked into os0:ue/safemode.self.
  */
 #include <scetypes.h>
-#include <intrmgr/syscall_copy.h>
-#include <vshbridge/vshbridge.h>
+#include <kernel/syscall_copy.h>
+#include <vshbridge.h>
 
 extern int _vshSblSsGetNvsData(int area, void *buf, SceSize size, const SyscallSizeArgs *args);
 extern int _vshAppMgrCloudDataGetMcId(int type, void *mcId);

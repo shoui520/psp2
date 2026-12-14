@@ -2,7 +2,7 @@
 #include <string.h>
 #include "qmi_backend.h"
 #include "qmi_fifo.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 const int g_qmiControlPacketTypes[3] = { 0, 1, 2 };
 const int g_qmiServicePacketTypes[5] = { 0, 0, 1, 1, 2 };

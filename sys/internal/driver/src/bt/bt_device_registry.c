@@ -1,9 +1,9 @@
 /* Registered-device persistence; original source filename unavailable. */
 #include <stdio.h>
 #include <string.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include "bt_internal.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 int BtWriteRegisteredDevices(BtStack *stack, int notifyChange)
 {

@@ -3,7 +3,7 @@
 
 #include <fw.h>
 #include <stddef.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 #include <scetypes.h>
 #include <appmgr.h>
 

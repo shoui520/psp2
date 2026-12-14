@@ -4,7 +4,7 @@
  * waits for them.
  */
 
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "pfsmgr_internal.h"
 
 #define SCE_PFS_ERROR_NO_JOB	0x80140f09	/* name unknown */

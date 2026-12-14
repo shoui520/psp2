@@ -6,15 +6,15 @@
  * +0x6000 (header, then records); SceBusErrorForKernel_EBB1F135 copies it out.
  */
 
-#include <sysmem/cpu.h>
-#include <modulemgr/modulemgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/debug.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
-#include <buserror/buserror_types.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/buserror_types.h>
 #include "buserror_smc.h"
 #include "buserror.h"
 

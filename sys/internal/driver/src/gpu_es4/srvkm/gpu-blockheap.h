@@ -2,8 +2,8 @@
 #ifndef GPU_BLOCKHEAP_H
 #define GPU_BLOCKHEAP_H
 
-#include <gpu/gpu-heap.h>
-#include <gpu/device_sce.h>
+#include <graphics/gxm/gpu-heap.h>
+#include <graphics/gxm/device_sce.h>
 
 typedef struct GpuMemBlockRange {
 	unsigned primaryAddress;

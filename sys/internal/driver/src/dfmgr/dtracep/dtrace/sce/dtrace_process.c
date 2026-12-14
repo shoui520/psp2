@@ -6,14 +6,14 @@
 #include <dtrace/utility.h>
 #include <dtrace/sce/dtrace_process.h>
 #include <dtrace/sce/dtrace_security.h>
-#include <acmgr/acmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <modulemgr/modulemgr.h>
-#include <processmgr/processmgr.h>
-#include <processmgr/process_info.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
+#include <kernel/acmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/modulemgr_driver.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/process_info.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
 
 #define DTRACE_MODULE_PATH_LEN	0x100
 

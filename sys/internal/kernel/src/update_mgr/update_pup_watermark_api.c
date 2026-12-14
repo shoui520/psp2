@@ -1,8 +1,8 @@
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
 #include "update_internal.h"
-#include <acmgr/acmgr.h>
-#include <intrmgr/syscall.h>
+#include <kernel/acmgr.h>
+#include <kernel/syscall.h>
 
 int sceSblUsVerifyPupWatermarkForUser(const char *path)
 {

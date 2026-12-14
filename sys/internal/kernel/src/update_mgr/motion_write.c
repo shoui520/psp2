@@ -1,7 +1,7 @@
 #include "update_internal.h"
 #include "spkg_peripherals.h"
 #include "motion_update.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 
 int MotionUtilWriteFirmware(uint64_t hardwareInfo, const void *buffer,

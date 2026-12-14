@@ -29,7 +29,7 @@
 #include <widget/w_rich_text.h>
 #include <widget/w_scene.h>
 #include <widget/w_scroll_view_base.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "grief_report_dialog.h"
 #include "popup_list_view.h"
 #include "../common/src/locale_format/locale_format.h"

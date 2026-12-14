@@ -6,7 +6,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <shutter_sound.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <libkernel/libkernel.h>
 #include "../../../../lowlayer/src/shell_svc/shell_svc_client.h"
 #include "shutter_sound_ipc_client.h"

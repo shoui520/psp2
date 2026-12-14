@@ -4,7 +4,7 @@
  */
 #include <scetypes.h>
 #include <std/string.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 #include "videoprofiler.h"
 #include "videoprofiler_content.h"

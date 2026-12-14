@@ -7,7 +7,7 @@
 #include <std/string>
 #include <std/string.h>
 #include <common/char_encoding.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <thread/thread.h>
 
 #include "videoprofiler_error.h"

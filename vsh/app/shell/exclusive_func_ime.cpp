@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/string>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <graphics/surface/surface_pool.h>
 #include <plugin.h>
 #include "exclusive_func.h"

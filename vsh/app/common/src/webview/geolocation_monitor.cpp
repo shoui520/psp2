@@ -9,7 +9,7 @@
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
 #include <liblocation.h>
-#include <sysmodule/sysmodule.h>
+#include <kernel/sysmodule.h>
 #include "web_view.h"
 
 namespace paf {

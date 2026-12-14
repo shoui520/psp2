@@ -1,7 +1,7 @@
 /* Registered devices; the original source filename is unavailable. */
 #include "bt_internal.h"
 #include <string.h>
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 BtDevice *BtGetOrCreateDevice(BtStack *stack, uint64_t deviceAddress,
 			    unsigned int create);

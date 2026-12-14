@@ -4,13 +4,13 @@
  * unknown; the names below describe their roles, imports retain their NIDs.
  */
 #include <stdint.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
 #include <kernel/error.h>
-#include <sysmem/sysmem.h>
-#include <usbstor/usbstor.h>
-#include <magicgate/magicgate.h>
-#include <acmgr/acmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <driver/usbstor.h>
+#include <sbl/magicgate.h>
+#include <kernel/acmgr.h>
 
 #define MG_ERROR_MEMORY	((int)0x8024410a)
 #define MG_ERROR_INIT	((int)0x80244101)

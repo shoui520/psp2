@@ -8,14 +8,14 @@
 #include <dtrace/sce/dtrace_process.h>
 #include <dtrace/sce/dtrace_security.h>
 #include <dtrace/sce/dtrace_thread.h>
-#include <acmgr/acmgr.h>
-#include <excpmgr/excpmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/uid_guid.h>
-#include <threadmgr/threadcb.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/acmgr.h>
+#include <kernel/excpmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/threadcb.h>
+#include <kernel/threadmgr_driver.h>
 
 int dtrace_thread_state_init(void)
 {

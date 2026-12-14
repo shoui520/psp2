@@ -4,25 +4,25 @@
 
 #include <skeleton.h>
 #include <sceerror.h>
-#include <threadmgr/threadmgr.h>
-#include <iofilemgr/iofilemgr.h>
-#include <npdrm/npdrm.h>
-#include <npdrm/psmdrm.h>
-#include <gcauthmgr/sblgcauthmgrdrmbb.h>
-#include <gcauthmgr/sblgcauthmgrpsmact.h>
-#include <ss_mgr/ss_mgr.h>
-#include <sysmem/sblaimgr.h>
-#include <sysmem/aes.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/utils.h>
-#include <sysmem/sysclib.h>
-#include <regmgr/regmgr.h>
-#include <marlin_hci/rsa.h>
-#include <rtc/rtc.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/iofilemgr_driver.h>
+#include <sbl/npdrm.h>
+#include <sbl/psmdrm.h>
+#include <sbl/sblgcauthmgrdrmbb.h>
+#include <sbl/sblgcauthmgrpsmact.h>
+#include <sbl/ss_mgr.h>
+#include <sbl/sblaimgr.h>
+#include <kernel/sysmem/aes.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/utils.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/regmgr.h>
+#include <driver/rsa.h>
+#include <driver/rtc.h>
 #include <stddef.h>
 #include <string.h>
 #include <stdio.h>
-#include <authmgr/sblauthmgr.h>
+#include <sbl/sblauthmgr.h>
 #include "../../../driver/src/msif/msif_ecdsa.h"
 
 struct NpDrmActivationKeyMaterial {

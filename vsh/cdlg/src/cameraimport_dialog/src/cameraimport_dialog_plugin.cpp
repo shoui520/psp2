@@ -8,8 +8,8 @@
 #include <camera.h>
 #include <common_dialog.h>
 #include <cameraimport_dialog.h>
-#include <sysmodule/sysmodule.h>
-#include "../../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.h"
+#include <kernel/sysmodule.h>
+#include "../../../../../sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.h"
 #include <std/string.h>
 #include <std/string>
 #include <plugin.h>

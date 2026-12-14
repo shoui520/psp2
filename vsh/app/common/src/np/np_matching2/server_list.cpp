@@ -6,7 +6,7 @@
 #include <libkernel/libkernel.h>
 #include <libhttp.h>
 #include <np/np_error.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_matching2_internal.h"
 
 /* the signature line that starts the XML: "<!--Sce-Np-Signature: " and 40 hex digits */

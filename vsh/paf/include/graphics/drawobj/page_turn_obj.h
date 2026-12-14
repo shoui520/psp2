@@ -9,12 +9,12 @@
 
 #include <stdint.h>
 #include <common/shared_ptr.h>
-#include <graphics/arl/gxm/gxm_vertex_array.h>
+#include <../src/graphics/arl/gxm/gxm_vertex_array.h>
 #include <graphics/drawobj/draw_obj.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/quaternion.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/quaternion.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <std/memory>
 #include <std/vector>
 

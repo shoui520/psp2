@@ -3,10 +3,10 @@
  * orientation recommender for foreground applications (0x8129B5E0-0x8129BA97).
  */
 #include "topmenu_internal.h"
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <inputdevice/inputdevice.h>
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/motionsensor/motionsensor.h>
+#include <inputdevice/motionsensor.h>
 #include <widget/core/uiinputlistener.h>
 
 namespace {

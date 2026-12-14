@@ -6,17 +6,17 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/uid_class.h>
-#include <threadmgr/lw_mutex.h>
-#include <threadmgr/mutex.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_callback.h>
-#include <threadmgr/threadmgr_debugger.h>
-#include <threadmgr/threadmgr_event.h>
-#include <threadmgr/threadmgr_timer.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/uid_class.h>
+#include <kernel/lw_mutex.h>
+#include <kernel/mutex.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_callback.h>
+#include <kernel/threadmgr_debugger.h>
+#include <kernel/threadmgr_event.h>
+#include <kernel/threadmgr_timer.h>
 #include "sdbgp_internal.h"
 
 /* the synchronization object types */

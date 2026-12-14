@@ -8,10 +8,10 @@
 #include <stdint.h>
 #include <std/memory>
 #include <graphics/surface/surface.h>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/v2.h>
 #include <widget/core/widget.h>
-#include <widget/web_core.h>
-#include <widget/web_rect.h>
+#include <webcore/web_core.h>
+#include <webcore/web_rect.h>
 
 namespace paf {
 namespace graph {

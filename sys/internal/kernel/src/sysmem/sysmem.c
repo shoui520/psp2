@@ -2,13 +2,13 @@
  * SceSysmem: sysmem.c, the module's own exports: VA to PA queries, the
  * subbudget and VM domain syscalls and the module start.
  */
-#include <sysmem/cp15.h>
-#include <sysmem/uid_guid.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/uid_guid.h>
 #include "sysmem_internal.h"
 #include "memblock_obj_module.h"
 #include "sysmem_boot.h"
-#include <sysmem/utils.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/utils.h>
+#include <kernel/sysmem/sysroot.h>
 #include "sysevent_internal.h"
 #include "vslot_module.h"
 

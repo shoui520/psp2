@@ -3,7 +3,7 @@
  * functions called when a CPU's configuration changes.
  */
 #include <dtrace/sce/solaris_cpu.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 
 #define NCPU_SETUPS	20
 

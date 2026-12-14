@@ -2,7 +2,7 @@
 #define BBMC_QMI_USB_H
 
 #include "qmi_backend.h"
-#include <usbd/usbd.h>
+#include <driver/usbd.h>
 
 typedef struct QmiUsbStateSubscriber {
 	int (*callback)(int state, void *context);

@@ -10,7 +10,7 @@
 #include <stdarg.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <libaes.h>
+#include <sbl/libaes.h>
 #include <libhttp.h>
 #include <libsha1.h>
 #include <libhmac.h>

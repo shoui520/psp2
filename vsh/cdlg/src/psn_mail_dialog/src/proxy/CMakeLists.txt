@@ -55,9 +55,9 @@ psp2_module(vs0_sys_external_np_message_dialog_impl KIND user COMPILER snc SOURC
 	../msg_api/msg_api_util.cpp
 	${PSP2_SRC}/vsh/app/common/src/activity_panel/activity_panel.cpp
 	${PSP2_SRC}/vsh/app/common/src/activity_panel/cg/programs.S
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64shr.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/i64shr.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 )
 
 target_include_directories(vs0_sys_external_np_message_dialog_impl PRIVATE

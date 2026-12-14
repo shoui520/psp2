@@ -1,14 +1,14 @@
 /* SceSdstor VFS operations (Sony source: sdstor_vfs.c). */
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 #include <sceerror.h>
 #include "sdstor_internal.h"
-#include <iofilemgr/vfs.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <acmgr/acmgr.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/vfs.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/acmgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 typedef struct SceSdstorVnodeData {
 	SceSdstorPartitionEntry *pentry;

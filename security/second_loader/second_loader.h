@@ -36,19 +36,19 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <scetypes.h>
-#include <lowio/pervasive_regs.h>
-#include <lowio/gpio_regs.h>
-#include <lowio/spi_regs.h>
-#include <lowio/uart_regs.h>
+#include <driver/pervasive_regs.h>
+#include <driver/gpio_regs.h>
+#include <driver/spi_regs.h>
+#include <driver/uart_regs.h>
 #include <cmep_regs.h>
 #include <sdif_regs.h>
-#include <sdstor/mbr.h>
-#include <syscon/syscon_scratchpad.h>
-#include <kernel_boot_loader/kbl_param.h>
+#include <driver/mbr.h>
+#include <driver/ernie/syscon_scratchpad.h>
+#include <kernel/kbl_param.h>
 #include <sbls.h>
 #include <snvs.h>
-#include <modulemgr/self.h>
-#include <modulemgr/elf.h>
+#include <kernel/self.h>
+#include <kernel/elf.h>
 
 /* Short integer typedefs used across loader / driver units */
 typedef uint8_t  u8;

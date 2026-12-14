@@ -6,16 +6,16 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
-#include <usbd/usbd.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/debug.h>
+#include <driver/usbd.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/fast_mutex_object.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
 
-#include <sysmem/procevent.h>
-#include <threadmgr/threadmgr.h>
-#include <usbaudio/usbaudio.h>
-#include <usbaudio/usbaudioin.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/threadmgr_driver.h>
+#include <driver/usbaudio.h>
+#include <driver/usbaudioin.h>
 
 /* USB Audio Class 1.0 */
 #define UAC_SUBCLASS_AUDIOCONTROL	0x01

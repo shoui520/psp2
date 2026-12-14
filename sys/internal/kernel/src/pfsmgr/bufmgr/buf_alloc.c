@@ -4,10 +4,10 @@
  * hardware), handed out as runs of blocks with an icv for each.
  */
 
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/iofilemgr_driver.h>
 #include "pfsmgr_internal.h"
 
 #define PFS_CRYPT_BUF_POOLS		3

@@ -1,19 +1,19 @@
 /* Sony source: videocodec/videocodec_init.c. */
 #include "videocodec_internal.h"
 #include <videodec.h>
-#include <sysmem/debug.h>
-#include <processmgr/processmgr.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/processmgr_driver.h>
+#include <kernel/sysmem/sysmem.h>
 #include <string.h>
-#include <threadmgr/fast_mutex_object.h>
+#include <kernel/fast_mutex_object.h>
 #include <avcdec.h>
-#include <intrmgr/syscall.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/syscall.h>
+#include <kernel/threadmgr_driver.h>
 #include <kernel/error.h>
-#include <vnz_wrapper/vnz_wrapper.h>
-#include <sysmem/memblock.h>
-#include <sysmem/cpu.h>
-#include <lowio/iftu.h>
+#include <driver/vnz_wrapper.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <driver/iftu.h>
 
 /* not a game process: no budget for the library's memory block */
 #define VIDEOCODEC_ERROR_NOT_GAME_PROCESS	(-2141059008)	/* 0x80620840 */

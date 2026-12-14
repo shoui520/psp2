@@ -1,6 +1,6 @@
 /* Sony venezia/heapmgr.c: communication-memory heap management. */
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
 #include "../venezia_internal.h"
 
 /* name unknown: initialize a heap manager with its first in-buffer heap. */

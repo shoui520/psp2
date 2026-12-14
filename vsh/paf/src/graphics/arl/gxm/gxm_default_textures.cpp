@@ -3,9 +3,9 @@
  * name ours; Sony's object holds these two functions and arl_defines.h's static initializer).
  */
 #include <stdint.h>
-#include <graphics/arl/arl_defines.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
-#include <graphics/arl/gxm/gxm_texture.h>
+#include <../src/graphics/arl/arl_defines.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_texture.h>
 
 namespace paf {
 namespace graph {

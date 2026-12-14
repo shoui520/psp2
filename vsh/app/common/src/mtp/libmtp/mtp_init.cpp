@@ -8,7 +8,7 @@
 #include <std/stdlib.h>
 #include <string.h>
 #include <std/string.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <bXCe/bxce_internal.h>
 #include "mtp_internal.h"
 

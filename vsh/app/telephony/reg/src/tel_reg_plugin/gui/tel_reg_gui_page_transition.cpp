@@ -5,7 +5,7 @@
 #include <plugin.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/drawobj/panel_obj.h>
-#include <graphics/effects/custom_trail.h>
+#include <graphics/drawobj/custom_trail.h>
 #include <graphics/surface/surface.h>
 #include <file/localfile.h>
 #include <kernel/iofilemgr.h>

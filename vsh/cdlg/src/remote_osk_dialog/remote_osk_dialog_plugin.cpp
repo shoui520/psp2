@@ -20,7 +20,7 @@
 #include <module/module.h>
 #include <versatileparam/idparam.h>
 #include <common/main_thread_call_list.h>
-#include <companion_util/companion_util.h>
+#include <vsh/app/common/include/companion_util/companion_util.h>
 #include "../cdlg_mgr/common_dialog_mgr.h"
 #include "../cdlg_main/common_dialog_main.h"
 #include "remote_osk_dialog_plugin.h"

@@ -7,11 +7,11 @@
 
 #include <stdint.h>
 #include <scetypes.h>
-#include <sysmem/spinlock.h>
+#include <kernel/sysmem/spinlock.h>
 #include "private.h"
-#include <threadmgr/uid_waitable.h>
+#include <kernel/uid_waitable.h>
 #include "mutex.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 
 #define EVF_ATTR_UNLIMITED		0x00004000
 #define EVF_WAITMODE_OR			0x00000001

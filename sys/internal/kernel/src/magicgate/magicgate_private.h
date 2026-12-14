@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <magicgate/magicgate.h>
+#include <sbl/magicgate.h>
 
 typedef struct MagicGateDriver {
 	SceUID mutex;

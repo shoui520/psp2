@@ -8,7 +8,7 @@
 #include <scetypes.h>
 #include <music_export.h>
 #include <libkernel/libkernel.h>
-#include <libSceMusicExport/music_export.h>
+#include <vsh/app/common/include/libSceMusicExport/music_export.h>
 #include "../../../../lowlayer/src/ipmi/client.h"
 
 /* the memory the library takes for itself: the IPMI client and the results */

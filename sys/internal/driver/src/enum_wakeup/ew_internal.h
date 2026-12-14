@@ -3,37 +3,37 @@
 #pragma once
 
 #include <scetypes.h>
-#include <sysmem/memblock.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/sysmem/memblock_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/iofilemgr_driver.h>
 #include <string.h>
 #include "enum_wakeup.h"
 #include <stddef.h>
 #include <kernel/modulemgr.h>
 
-#include <display/display.h>
-#include <ctrl/ctrl.h>
-#include <idstorage/idstorage.h>
-#include <lowio/pervasive.h>
-#include <lowio/gpio.h>
-#include <syscon/syscon.h>
-#include <sysmem/sysroot.h>
-#include <sysmem/qafmgr.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysclib.h>
-#include <power/led.h>
-#include <power/power.h>
-#include <modulemgr/modulemgr.h>
-#include <clockgen/clockgen.h>
-#include <motion/motion_dev.h>
-#include <udcd/udcd.h>
-#include <regmgr/regmgr.h>
-#include <oled/oled.h>
-#include <lcd/lcd.h>
-#include <hpremote/hpremote.h>
-#include <mtpif/mtpif.h>
+#include <driver/display_driver.h>
+#include <driver/ctrl.h>
+#include <kernel/idstorage.h>
+#include <driver/pervasive.h>
+#include <driver/gpio.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/sysmem/qafmgr.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysclib.h>
+#include <driver/led.h>
+#include <driver/power.h>
+#include <kernel/modulemgr_driver.h>
+#include <driver/clockgen.h>
+#include <driver/motion_dev.h>
+#include <driver/udcd.h>
+#include <kernel/regmgr.h>
+#include <driver/oled.h>
+#include <driver/lcd.h>
+#include <driver/hpremote.h>
+#include <driver/mtpif.h>
 
 #define EW_MEMTYPE_FB		SCE_KERNEL_MEMBLOCK_TYPE_KERNEL_ROOT_RW	/* uncached, physically contiguous */
 

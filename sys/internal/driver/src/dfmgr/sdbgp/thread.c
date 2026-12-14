@@ -6,10 +6,10 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <excpmgr/excpmgr.h>
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <threadmgr/threadmgr_debugger.h>
+#include <kernel/excpmgr.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/threadmgr_debugger.h>
 #include "sdbgp_internal.h"
 #include <kernel/error.h>
 

@@ -1,8 +1,8 @@
-#include <sysmem/sysclib.h>
-#include <sm_comm/sm_comm.h>
+#include <kernel/sysmem/sysclib.h>
+#include <sbl/sm_comm.h>
 #include "update_internal.h"
 #include "snvs.h"
-#include <syscon/syscon.h>
+#include <driver/ernie/syscon.h>
 
 extern int updateUseSysconSnvs;
 

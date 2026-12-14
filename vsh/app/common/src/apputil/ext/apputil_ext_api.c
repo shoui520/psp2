@@ -10,9 +10,9 @@
 #include <rtc.h>
 #include <sceerror.h>
 #include <kernel/libkernel.h>
-#include <appmgr/appmgr.h>
-#include <appmgr/appmgr_savedata.h>
-#include <apputil/apputil_internal.h>
+#include <kernel/appmgr.h>
+#include <kernel/appmgr_savedata.h>
+#include <vsh/app/common/include/apputil/apputil_internal.h>
 #include "apputil_ext_internal.h"
 
 int SceAppUtilExtMarlinIptv_DFFF8D1F(const void *buffer, SceSize size)

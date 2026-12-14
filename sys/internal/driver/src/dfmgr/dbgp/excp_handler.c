@@ -4,14 +4,14 @@
  * processes it debugs (Sony's excp_handler.c).
  */
 
-#include <excpmgr/excpmgr.h>
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <deci4p_dbgp/dbgp.h>
+#include <kernel/excpmgr.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/dfmgr/dbgp.h>
 #include "dbgp_internal.h"
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 
 /* what an exception hook returns to SceExcpmgr */
 #define EXCP_HANDLED		1

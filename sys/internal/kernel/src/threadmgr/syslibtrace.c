@@ -3,12 +3,12 @@
  * library tracer. It lives in the DTrace heap (dtrace.c creates it).
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
 #include "syscall_context.h"
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
 
 /* allocates a thread's syslibtrace state if it has none (its lock held) */
 int syslibtraceThreadCBInit(struct ThreadCB *thread)

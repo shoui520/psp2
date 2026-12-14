@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 #include <scetypes.h>
-#include <appmgr/appmgr_notification.h>
+#include <kernel/appmgr_notification.h>
 #include "appmgr_shell_event.h"
 
 typedef struct AppmgrExtraAppParam {

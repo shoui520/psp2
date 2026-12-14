@@ -6,11 +6,11 @@
 #define RTC_INTERNAL_H
 
 #include <scetypes.h>
-#include <excpmgr/excpmgr_cpu.h>
-#include <rtc/rtc.h>
-#include <syscon/syscon_scratchpad.h>
-#include <post_ss_mgr/sblpostssmgr.h>
-#include <sysmem/sysclib.h>	/* the run-time division helpers, called by name */
+#include <kernel/excpmgr_cpu.h>
+#include <driver/rtc.h>
+#include <driver/ernie/syscon_scratchpad.h>
+#include <sbl/sblpostssmgr.h>
+#include <kernel/sysmem/sysclib.h>	/* the run-time division helpers, called by name */
 
 /* SceSblPostSsMgr (ut_mgr.c): declared here until its exporter's header declares it */
 

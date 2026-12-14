@@ -1,6 +1,6 @@
 #include <string.h>
-#include <update_mgr/update_mgr.h>
-#include <syscon/syscon.h>
+#include <kernel/update_mgr.h>
+#include <driver/ernie/syscon.h>
 #include "spkg_peripherals.h"
 #include "touch_update.h"
 #include "touch_dispatch.h"

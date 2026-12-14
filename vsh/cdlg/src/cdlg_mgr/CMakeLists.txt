@@ -35,13 +35,13 @@ psp2_module(vs0_sys_external_libcdlg KIND user COMPILER snc SOURCES
 	tw_login_dialog.cpp
 	near_dialog.cpp
 	../../../../sys/internal/usermode/src/ces/libces/src/UCS/UTF8.c
-	../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
+	../../../../toolchains/libsnc/unwind_pr0.c
+	../../../../toolchains/libsnc/unwind_pr1.c
 )
 target_include_directories(vs0_sys_external_libcdlg PRIVATE "${PSP2_SRC}/vsh/paf/include"
-	"${PSP2_SRC}/vsh/paf" "${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub")
-set_source_files_properties(../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
+	"${PSP2_SRC}/vsh/paf" "${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub")
+set_source_files_properties(../../../../sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48 COMPILE_OPTIONS -fno-stack-protector)
 # Sony linked with psp2ld --strip-unused: a section per SNC function, and --gc-sections
 target_compile_definitions(vs0_sys_external_libcdlg PRIVATE PSP2_STRIP_UNUSED)

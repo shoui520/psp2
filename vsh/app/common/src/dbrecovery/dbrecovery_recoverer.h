@@ -13,7 +13,7 @@
 #include <std/string.h>
 #include <dbutil/connection.h>
 #include <dbutil/statement.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <meta_gen/MDGenerator/md_generator.h>
 
 /* whether a database has its mark, before it was looked for */

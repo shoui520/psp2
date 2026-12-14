@@ -56,14 +56,14 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	../np_signaling/net_stun.c
 	${npm2_sdk}/hmac/sha1.c
 	${npm2_sdk}/hmac/libhmac.c
-	${npm2_sdk}/libsnc/i64ops.c
-	${npm2_sdk}/libsnc/i32ops.c
-	${npm2_sdk}/libsnc/unwind_pr0.c
-	${npm2_sdk}/libsnc/unwind_pr1.c
-	${npm2_sdk}/libsnc/aeabi_div0.c
-	${npm2_sdk}/aes/libaes.c
+	${npm2_sdk}/../../../../toolchains/libsnc/i64ops.c
+	${npm2_sdk}/../../../../toolchains/libsnc/i32ops.c
+	${npm2_sdk}/../../../../toolchains/libsnc/unwind_pr0.c
+	${npm2_sdk}/../../../../toolchains/libsnc/unwind_pr1.c
+	${npm2_sdk}/../../../../toolchains/libsnc/aeabi_div0.c
+	${npm2_sdk}/../../../internal/usermode/src/libaes/libaes.c
 	../../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
-	${npm2_sdk}/aes/aes.S
+	${npm2_sdk}/../../../internal/usermode/src/libaes/aes.S
 )
 # but the sockets' file inlined by size: the TCP socket's constructor and destructor sit in the SSL
 # socket's, its destructor in its deleting destructor
@@ -75,15 +75,15 @@ set_source_files_properties(
 	${npm2_sdk}/sha1/libsha1.c
 	${npm2_sdk}/hmac/sha1.c
 	${npm2_sdk}/hmac/libhmac.c
-	${npm2_sdk}/aes/libaes.c
+	${npm2_sdk}/../../../internal/usermode/src/libaes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 # libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
-set_property(SOURCE ${npm2_sdk}/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+set_property(SOURCE ${npm2_sdk}/../../../internal/usermode/src/libaes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(
 	../../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
-	${npm2_sdk}/aes/aes.S
+	${npm2_sdk}/../../../internal/usermode/src/libaes/aes.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 # Sony linked with psp2ld --strip-unused: a section per SNC function, and --gc-sections (the SDK's
 # __divdi3, __umoddi3 and __modsi3 are not in the module)

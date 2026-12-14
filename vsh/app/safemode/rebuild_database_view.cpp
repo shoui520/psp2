@@ -3,7 +3,7 @@
  */
 #include "safemode_app.h"
 #include <libkernel/libkernel.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include <std/stdio.h>
 #include <std/string.h>
 

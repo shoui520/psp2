@@ -1,13 +1,13 @@
 /* IMG devices/sgx/sgxpower.c, GPL-2.0; pristine candidate and license
  * remain in contrib/img-sgx-ddk-1.7.862890.
  */
-#include <gpu/sgxinit_sce.h>
-#include <gpu/sgxmkif_sce.h>
-#include <threadmgr/threadmgr.h>
+#include <graphics/gxm/sgxinit_sce.h>
+#include <graphics/gxm/sgxmkif_sce.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 #include "sgxkick_sce.h"
 #include "system_sce.h"
-#include <gpu/osfunc_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 
 PVRSRV_ERROR SGXPrePowerState(IMG_HANDLE hDevHandle,
 		PVRSRV_DEV_POWER_STATE eNewPowerState,

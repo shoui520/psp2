@@ -1,8 +1,8 @@
 #include "spkg_peripherals.h"
-#include <update_mgr/update_mgr.h>
+#include <kernel/update_mgr.h>
 #include <sceerror.h>
 #include "syscon_update.h"
-#include <syscon/syscon.h>
+#include <driver/ernie/syscon.h>
 #include "syscon_handshake.h"
 
 extern int updateSysconFirmwareUpdateStarted;

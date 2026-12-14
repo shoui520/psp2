@@ -1,10 +1,10 @@
 /* Adhoc exchange wrappers on a dedicated kernel stack. */
-#include <threadmgr/threadmgr.h>
-#include <sysmem/cpu.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/cpu.h>
 #include "adhoc.h"
-#include <intrmgr/syscall.h>
-#include <gcauthmgr/sblgcauthmgrdrmbb.h>
-#include <gcauthmgr/sblgcauthmgrpkg.h>
+#include <kernel/syscall.h>
+#include <sbl/sblgcauthmgrdrmbb.h>
+#include <sbl/sblgcauthmgrpkg.h>
 
 int GcAuthAdhocCreateContext224ForUser(GcAuthAdhocContext224 *context,
 		unsigned char *packet)

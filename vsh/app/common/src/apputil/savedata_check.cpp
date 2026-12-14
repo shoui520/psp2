@@ -12,8 +12,8 @@
 #include <rtc.h>
 #include <apputil.h>
 #include <apputil/apputil_psp.h>
-#include <appmgr/appmgr.h>
-#include <appmgr/appmgr_savedata.h>
+#include <kernel/appmgr.h>
+#include <kernel/appmgr_savedata.h>
 #include <shell_svc/shell_util.h>
 #include "apputil_private.h"
 

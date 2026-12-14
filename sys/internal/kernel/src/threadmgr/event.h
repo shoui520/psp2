@@ -10,11 +10,11 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <threadmgr/threadmgr_event.h>
-#include <threadmgr/event.h>
+#include <kernel/threadmgr_event.h>
+#include <kernel/event.h>
 #include "private.h"
-#include <threadmgr/uid_waitable.h>
-#include <sysmem/uid_class.h>
+#include <kernel/uid_waitable.h>
+#include <kernel/sysmem/uid_class.h>
 #include "mutex.h"
 
 #define EVENT_ATTR_UNINTERRUPTIBLE	0x00008000	/* PLACEHOLDER: name; see WAIT_ATTR_UNINTERRUPTIBLE */

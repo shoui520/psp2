@@ -6,11 +6,11 @@
  */
 #include <dtrace/heap.h>
 #include <dtrace/logging.h>
-#include <deci4p_dfmgr/deci4p.h>
+#include <driver/dfmgr/deci4p.h>
 #include <kernel/error.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/threadmgr_driver.h>
 #include "dtracep_pmep.h"
 
 #define PMEP_CHANNELS		8

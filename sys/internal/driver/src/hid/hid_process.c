@@ -1,10 +1,10 @@
 /* Descriptive filename; these helpers have no debug source records. */
 #include "hid_internal.h"
-#include <threadmgr/threadmgr.h>
-#include <acmgr/acmgr.h>
-#include <ctrl/ctrl.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/acmgr.h>
+#include <driver/ctrl.h>
 #include <string.h>
-#include <hid/hid.h>
+#include <driver/hid.h>
 
 unsigned int hidProcessCount;
 HidProcessLink hidProcessHead;

@@ -1,9 +1,9 @@
 /* Device information and default WDS profile responses. */
 #include <string.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include "qmi_information.h"
-#include <sysmem/sysclib.h>
-#include <bbmc/bbmc.h>
+#include <kernel/sysmem/sysclib.h>
+#include <driver/bbmc.h>
 
 const QmiEmptyMessageList g_qmiDeviceMessages = {
 	4, { 33, 34, 35, 37, 48 }

@@ -8,7 +8,7 @@
 #define UPDATER_CORE_SEGMENT_ANALYSIS_H
 
 #include <scetypes.h>
-#include <update_mgr/pup_file.h>
+#include <kernel/pup_file.h>
 #include <updater_core/updater_core.h>
 #include "updater_object.h"
 

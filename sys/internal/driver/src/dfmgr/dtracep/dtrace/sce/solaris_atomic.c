@@ -2,7 +2,7 @@
  * Solaris atomics (Sony's dtrace/sce/solaris_atomic.c), on SceCpu's.
  */
 #include <dtrace/sce/solaris_atomic.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/cpu.h>
 
 void atomic_add_32(volatile uint32_t *target, int32_t delta)
 {

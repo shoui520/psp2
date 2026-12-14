@@ -16,9 +16,9 @@
 #include <widget/core/widget.h>
 #include <widget/w_text.h>
 #include <graphics/text/text_style.h>
-#include <vshbridge/vshbridge.h>
-#include <post_ss_mgr/sblpmmgr.h>
-#include <post_ss_mgr/sbllicmgr.h>
+#include <vshbridge.h>
+#include <sbl/sblpmmgr.h>
+#include <sbl/sbllicmgr.h>
 #include "../../livespace_db/lsdb_keys.h"
 #include "../../../plugins.h"
 #include "impose.h"

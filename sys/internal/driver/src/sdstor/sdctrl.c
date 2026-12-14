@@ -1,21 +1,21 @@
 /* SceSdstor interrupt and control handling (Sony source: sdctrl.c). */
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/sysroot.h>
 #include <sceerror.h>
 #include "sdstor_internal.h"
-#include <iofilemgr/vfs.h>
-#include <intrmgr/intrmgr.h>
-#include <sysmem/debug.h>
-#include <sdstor/mbr.h>
-#include <sdif/sdif.h>
-#include <sysmem/sysevent.h>
-#include <threadmgr/threadmgr.h>
-#include <ss_mgr/ss_mgr.h>
-#include <sysmem/cpu.h>
+#include <kernel/vfs.h>
+#include <kernel/intrmgr.h>
+#include <kernel/sysmem/debug.h>
+#include <driver/mbr.h>
+#include <driver/sdif.h>
+#include <kernel/sysmem/sysevent.h>
+#include <kernel/threadmgr_driver.h>
+#include <sbl/ss_mgr.h>
+#include <kernel/sysmem/cpu.h>
 #include <stdio.h>
 #include <string.h>
-#include <syscon/syscon.h>
-#include <iofilemgr/iofilemgr.h>
-#include <umass/umass.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/iofilemgr_driver.h>
+#include <driver/umass.h>
 
 typedef struct SceSdstorIntrHeader {
 	SceKernelSubIntrHandler insertHandler;

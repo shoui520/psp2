@@ -11,20 +11,20 @@
 #include <stdint.h>
 #include <string.h>
 #include <fw.h>
-#include <kernel_boot_loader/kbl_param.h>
-#include <sysmem/cpu.h>
-#include <sysmem/barrier.h>
-#include <sysmem/cp15.h>
-#include <sysmem/debug.h>
-#include <kernel_boot_loader/kernel_boot_param.h>
-#include <power/spad_regs.h>
-#include <sysmem/sysroot.h>
+#include <kernel/kbl_param.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/barrier.h>
+#include <kernel/sysmem/cp15.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/kernel_boot_param.h>
+#include <driver/spad_regs.h>
+#include <kernel/sysmem/sysroot.h>
 #include "boot.h"
 #include "../../sysmem/sysmem_internal.h"
-#include <sysmem/dipsw.h>
-#include <sysmem/debugled.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/uid_class.h>
+#include <kernel/sysmem/dipsw.h>
+#include <kernel/sysmem/debugled.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/uid_class.h>
 
 /* boot.c and monitor.S */
 void jumpToNonSecure(uintptr_t entry) __attribute__((noreturn));

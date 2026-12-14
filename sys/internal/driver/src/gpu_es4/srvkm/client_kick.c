@@ -2,17 +2,17 @@
  * The released kernel-only DDK does not contain this client component: SCE
  * moves the client's TA kick into the kernel, behind the DOKICK bridge.
  */
-#include <gpu/sce_ddk_port.h>
-#include <gpu/device_sce.h>
+#include <graphics/gxm/sce_ddk_port.h>
+#include <graphics/gxm/device_sce.h>
 #include "kick_sce.h"
 #include "client_pb.h"
 #include "client_ccb.h"
 #include "system_sce.h"
 #include <stddef.h>
 #include <string.h>
-#include <threadmgr/threadmgr.h>
-#include <gpu/memory_sce.h>
-#include <gpu/osfunc_sce.h>
+#include <kernel/threadmgr_driver.h>
+#include <graphics/gxm/memory_sce.h>
+#include <graphics/gxm/osfunc_sce.h>
 
 extern int gPVRSRVLock;
 extern SceUID exitingProcess;

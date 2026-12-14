@@ -11,7 +11,7 @@
 #include <std/vector>
 #include <versatileparam/idparam.h>
 #include <common/char_encoding.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <shell_svc/shell_util.h>
 #include <plugins.h>
 #include "dbrecovery_plugin.h"

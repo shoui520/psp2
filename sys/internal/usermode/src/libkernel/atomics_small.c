@@ -1,4 +1,4 @@
-#include <sysmem/atomic.h>
+#include <kernel/sysmem/atomic.h>
 
 void sceKernelAtomicSet8(int8_t *address, int8_t value)
 {

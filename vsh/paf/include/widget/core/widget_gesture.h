@@ -10,7 +10,7 @@
 #include <stdint.h>
 #include <math/rect.h>
 #include <inputdevice/inputlistener.h>
-#include <inputdevice/touchscreen/touchscreen.h>
+#include <inputdevice/touchscreen.h>
 #include <graphics/frame_clock.h>
 #include <widget/gesture_drag.h>
 #include <std/vector>

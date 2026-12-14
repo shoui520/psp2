@@ -1,7 +1,7 @@
 /* Public control system calls; the family filename is inferred. */
 
-#include <intrmgr/syscall_copy.h>
-#include <appmgr/appmgr.h>
+#include <kernel/syscall_copy.h>
+#include <kernel/appmgr.h>
 #include "app_state_internal.h"
 
 int _sceAppMgrSetBackRenderPortOwner(int appId)

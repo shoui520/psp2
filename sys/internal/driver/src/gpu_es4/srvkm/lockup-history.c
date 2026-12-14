@@ -1,11 +1,11 @@
 /* Ordered lockup history snapshots; native process and record counts wrap. */
 #include "lockup-history.h"
-#include <gpu/lockup.h>
+#include <graphics/gxm/lockup.h>
 #include "registerdump_sce.h"
-#include <sysmem/sysmem.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
-#include <gpu/sce_ddk_port.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <graphics/gxm/sce_ddk_port.h>
 
 /* Kernel NID FE39AEAC is not the four-argument Annex K SDK routine.
  * Native Sysmem consumes destination/source/limit and returns destination.

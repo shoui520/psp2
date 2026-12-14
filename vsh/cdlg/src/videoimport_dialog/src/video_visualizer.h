@@ -13,8 +13,8 @@
 #include <common/job_slots.h>
 #include <graphics/surface/surface.h>
 #include <graphics/drawobj/plane_obj.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <plugin.h>
 #include <datetime/datetime.h>
 #include <widget/w_button.h>

@@ -2,12 +2,12 @@
 
 #include <scetypes.h>
 #include <kernel/types.h>
-#include <sysmem/spinlock.h>
-#include <threadmgr/fast_mutex_object.h>
-#include <vnz_wrapper/venezia_debug.h>
+#include <kernel/sysmem/spinlock.h>
+#include <kernel/fast_mutex_object.h>
+#include <driver/venezia_debug.h>
 #include <avcdec.h>
 #include <stddef.h>
-#include <avcodec/avcodec.h>
+#include <driver/avcodec.h>
 
 /*
  * An MPEG-4 decoder's picture: an SceAvcdecPicture with a shorter stream information,

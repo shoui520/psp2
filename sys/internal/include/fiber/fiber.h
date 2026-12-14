@@ -8,7 +8,7 @@
 
 #include <scetypes.h>
 #include <sce_fiber.h>
-#include <ulobjmgr/ulobjmgr.h>
+#include <kernel/ulobjmgr.h>
 
 /* sceFiberInitialize with ULT_FIBER_FLAG_* options (libult's; the SDK's version unused) */
 SceInt32 _sceFiberInitializeWithInternalOptionImpl(SceFiber *fiber, const char *name,

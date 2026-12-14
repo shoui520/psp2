@@ -1,13 +1,13 @@
 /* SceHpremote: debounced headphone/remote inputs and codec detection. */
 #include <stdint.h>
-#include <sysmem/cpu.h>
-#include <intrmgr/intrmgr.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/suspend.h>
-#include <sysmem/sysclib.h>
-#include <hpremote/hpremote.h>
-#include <codec/codec.h>
-#include <sysmem/sysevent_ids.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/intrmgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/sysmem/sysclib.h>
+#include <driver/hpremote.h>
+#include <driver/codec.h>
+#include <kernel/sysmem/sysevent_ids.h>
 
 /* Field and internal function names are unknown; names describe observed use. */
 struct HpremoteState {

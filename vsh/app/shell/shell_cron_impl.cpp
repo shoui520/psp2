@@ -14,7 +14,7 @@
 #include <kernel/processmgr.h>
 #include <kernel/dipsw.h>
 #include <libkernel/libkernel.h>
-#include <vshbridge/vshbridge.h>
+#include <vshbridge.h>
 #include <std/stdlib.h>
 #include <thread/thread.h>
 

@@ -7,9 +7,9 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	tel_reg_main_plugin.cpp
 	tel_reg_plugin_loader_sm.cpp
 	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
-	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
-	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_start.S
 	${PSP2_SRC}/vsh/lowlayer/src/shell_svc/weak_call.cpp
 	${PSP2_SRC}/vsh/app/common/src/webview/app_common_net.cpp
 	${PSP2_SRC}/vsh/app/common/src/webview/app_common_message_dialog_listener.cpp
@@ -27,7 +27,7 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	"${CMAKE_CURRENT_SOURCE_DIR}"
 	"${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog"
 	"${PSP2_SRC}/vsh/cdlg/src/msg_dialog"
-	"${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub"
+	"${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub"
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(${PSP2_TARGET} PRIVATE
@@ -51,10 +51,10 @@ set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROP
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x400000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
 # the syscall wrappers come from the stub library, built without stack guards
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections"
 )
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS "SCE_CRT0_SDK_VERSION=0x03650011;exit=sce_paf_private_exit"
 )

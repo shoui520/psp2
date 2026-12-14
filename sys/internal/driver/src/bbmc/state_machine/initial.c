@@ -1,6 +1,6 @@
-#include <syscon/syscon.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysroot.h>
+#include <driver/ernie/syscon.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysroot.h>
 #include <string.h>
 #include <stddef.h>
 #include "../bbmc_control.h"
@@ -8,7 +8,7 @@
 #include "../bbmc_memory.h"
 #include "../bbmc_netif.h"
 #include "../qmi_backend.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 void bbmcSaveTransitionState(BbmcControl *control, SceInt32 status,

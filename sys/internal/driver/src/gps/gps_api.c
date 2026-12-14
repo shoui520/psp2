@@ -2,7 +2,7 @@
  * Internal names unknown: descriptive names follow the observed behavior.
  */
 #include "gps_internal.h"
-#include <intrmgr/syscall.h>
+#include <kernel/syscall.h>
 
 /* the user API is for system programs, or any program on a tool */
 static inline __attribute__((always_inline)) int permission(void)

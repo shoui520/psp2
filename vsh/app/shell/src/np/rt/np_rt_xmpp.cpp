@@ -15,10 +15,10 @@
 #include <net/inet.h>
 #include <net/errno.h>
 extern "C" {
-#include <libssl/sslinternal.h>
+#include <ssl/mes3.2.1/include/sslinternal.h>
 }
 #include <bXCe/bxce_internal.h>
-#include <np_common/np_common.h>
+#include <vsh/app/common/include/np_common/np_common.h>
 #include "np_rt_core.h"
 
 extern "C" {

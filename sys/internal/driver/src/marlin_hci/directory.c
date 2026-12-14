@@ -2,7 +2,7 @@
 #include "buffer.h"
 #include "path.h"
 #include <kernel/error.h>
-#include <iofilemgr/iofilemgr.h>
+#include <kernel/iofilemgr_driver.h>
 #include "search.h"
 
 signed char MarlinGetPathSeparator(void);

@@ -12,9 +12,9 @@
 #include <std/list>
 #include <std/map>
 #include <std/string.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <math/rect.h>
 #include <versatileparam/idparam.h>
 #include <graphics/surface/surface.h>

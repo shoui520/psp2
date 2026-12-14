@@ -1,6 +1,6 @@
 /* Adhoc session syscall entry. */
-#include <sysmem/cpu.h>
-#include <intrmgr/syscall.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/syscall.h>
 #include "adhoc.h"
 
 int GcAuthAdhocInitializeStateForUser(void)

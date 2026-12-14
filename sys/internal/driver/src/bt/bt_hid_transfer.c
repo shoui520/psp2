@@ -1,9 +1,9 @@
 /* HID transfer queues; original source filename unavailable. */
 #include "bt_internal.h"
-#include <threadmgr/threadmgr.h>
+#include <kernel/threadmgr_driver.h>
 #include <string.h>
 #include "bt_transport.h"
-#include <bt/bt.h>
+#include <driver/bt.h>
 
 void BtHidRequestTimedOut(void *argument);
 int BtQueueHidTransfer(BtStack *stack, uint64_t deviceAddress,

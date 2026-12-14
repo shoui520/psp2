@@ -7,10 +7,10 @@
 #define PAF_SRC_GRAPHICS_EFFECTS_TEXTURE_OPS_PROGRAMS_H
 
 #include <stdint.h>
-#include <graphics/arl/gxm/gxm_framebuffer_copy.h>
-#include <graphics/arl/gxm/gxm_shader.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <../src/graphics/arl/gxm/gxm_framebuffer_copy.h>
+#include <../src/graphics/arl/gxm/gxm_shader.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 
 namespace paf {
 namespace graph {

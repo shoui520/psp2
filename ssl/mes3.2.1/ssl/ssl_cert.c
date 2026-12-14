@@ -6,7 +6,7 @@
 #include "../MES/common/module/crt_stor/src/small_stor.h"
 #include "../MES/common/verify/r_verify.h"
 #include "../CRYPTOCME/common/module/crypto/cry_api.h"
-#include <libssl/object.h>
+#include <ssl/mes3.2.1/include/object.h>
 
 #undef Malloc
 #undef Free

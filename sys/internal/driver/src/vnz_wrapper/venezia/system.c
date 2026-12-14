@@ -1,6 +1,6 @@
 /* Sony venezia/system.c: DSP execution-group and performance-monitor setup. */
-#include <sysmem/debug.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysclib.h>
 #include "../venezia_internal.h"
 
 /* Names unknown: DSP supplies eight busy/total counter pairs and ten results. */

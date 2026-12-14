@@ -4,10 +4,10 @@
  * starts with a 4-byte sync sequence.
  */
 
-#include <sysmem/cpu.h>
-#include <sysmem/uart.h>
-#include <sysmem/debug.h>
-#include <intrmgr/intrmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/uart.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/intrmgr.h>
 #include "sdfctl.h"
 
 #define UART_PORT		1

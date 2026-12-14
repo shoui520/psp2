@@ -101,8 +101,8 @@ psp2_module(vs0_app_NPXS10028_eboot KIND user COMPILER gcc48 SOURCES
 	update_mgr_stub.c
 	${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c
 	${PSP2_SRC}/sys/sdk/target/src/sha256/sha256.S
-	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
-	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
 	${PSP2_SRC}/toolchains/libgcc/udiv_weak.S
 	${PSP2_SRC}/toolchains/libgcc/idiv_weak.S
 	${PSP2_SRC}/toolchains/libgcc/uldivmod.S
@@ -211,10 +211,10 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/mp4rec_png.c
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
 	${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c
-	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	PROPERTIES COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 # libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
-set_property(SOURCE ${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+set_property(SOURCE ${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 
 set_source_files_properties(

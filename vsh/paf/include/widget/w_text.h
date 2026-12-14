@@ -14,8 +14,8 @@
 #include <graphics/text/attributed_string.h>
 #include <graphics/text/text_layout.h>
 #include <graphics/text/text_style.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <std/algorithm>
 #ifdef PAF_BUILD_2014
 #include <std/list>

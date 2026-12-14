@@ -1,8 +1,8 @@
 /* Descriptive file name: the original has no source-file debug records. */
 #include "magicgate_private.h"
-#include <ss_mgr/ss_mgr.h>
+#include <sbl/ss_mgr.h>
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 const uint32_t defaultMacIv[4] = { 0, 0, 0, 0 };
 

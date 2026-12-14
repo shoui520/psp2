@@ -1,11 +1,11 @@
 /* Shared SceNetPs driver services; original bodies retain their owners. */
 
 #include "netps_driver.h"
-#include <net_ps/netps_thread.h>
-#include <net_ps/net_ps_bsd.h>
+#include <kernel/netps_thread.h>
+#include <kernel/net_ps_bsd.h>
 #include <string.h>
 #include "net_ps_internal.h"
-#include <net_ps/netdrv.h>
+#include <kernel/netdrv.h>
 
 /* Name unknown; publish the driver's maximum transmission unit. */
 int sceNetPsSetDriverMtu(struct NetDriver *driver, unsigned int mtu)

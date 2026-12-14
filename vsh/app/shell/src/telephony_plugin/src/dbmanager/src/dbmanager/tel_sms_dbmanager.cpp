@@ -9,7 +9,7 @@
 #include <common/string_util.h>
 #include <dir/dir.h>
 #include <file/localfile.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <dbutil/connection.h>
 #include <dbutil/record.h>
 #include <dbutil/rowid_result.h>

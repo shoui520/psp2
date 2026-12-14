@@ -5,12 +5,12 @@
  */
 #include <stddef.h>
 #include <string.h>
-#include <gps/gps.h>
-#include <threadmgr/threadmgr.h>
+#include <driver/gps.h>
+#include <kernel/threadmgr_driver.h>
 #include "bbmc_control.h"
 #include "bbmc_message.h"
 #include "bbmc_gps.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 
 BbmcGpsInfo g_bbmcGpsInfo;
 

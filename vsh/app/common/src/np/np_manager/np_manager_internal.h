@@ -8,7 +8,7 @@
 #include <libkernel/libkernel.h>
 #include <kernel/sysmem/memblock.h>
 extern "C" {
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 }
 #include <np.h>
 #include <np/np_auth.h>

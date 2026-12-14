@@ -2,26 +2,26 @@
  * Internal names are unknown: no debug name records exist in this module.
  */
 #include <stdint.h>
-#include <sysmem/uid_guid.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysevent.h>
-#include <lowio/spi_regs.h>
-#include <lcd/lcd.h>
-#include <lowio/gpio.h>
-#include <lowio/i2c.h>
-#include <lowio/pervasive.h>
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysroot.h>
-#include <modulemgr/modulemgr.h>
+#include <kernel/sysmem/uid_guid.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysevent.h>
+#include <driver/spi_regs.h>
+#include <driver/lcd.h>
+#include <driver/gpio.h>
+#include <driver/i2c.h>
+#include <driver/pervasive.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysroot.h>
+#include <kernel/modulemgr_driver.h>
 
 #if FW_IS_400
 #include "data-4.000.000-DEBUG.h"
 #else
 #include "data-3.650.011-TOOL.h"
 #endif
-#include <sysmem/barrier.h>
+#include <kernel/sysmem/barrier.h>
 
 #define LCD_INVALID ((int)0x803f0c02)
 #define LCD_NO_PANEL ((int)0x803f0c03)

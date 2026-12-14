@@ -3,10 +3,10 @@
  * authority IDs approved for each.
  */
 
-#include <threadmgr/threadmgr.h>
-#include <sysmem/sysclib.h>
-#include <acmgr/acmgr.h>
-#include <sysmem/sblaimgr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/acmgr.h>
+#include <sbl/sblaimgr.h>
 #include "pfsmgr_internal.h"
 
 #define PFS_PMI_COUNT		0x5c

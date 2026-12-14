@@ -12,11 +12,11 @@
 #include <std/string>
 #include <std/string.h>
 #include <common/shared_ptr.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <graphics/surface/surface_pool.h>
 #include <file/localfile.h>
 #include <plugin.h>
-#include <ss_mgr/ss_mgr.h>
+#include <sbl/ss_mgr.h>
 #include <photoimport_dialog.h>
 #include "shell.h"
 #include "exclusive_func.h"

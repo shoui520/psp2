@@ -10,8 +10,8 @@
 #include <std/list>
 #include <std/map>
 #include <std/vector>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <plugin.h>
 #include <widget/w_scroll_view_base.h>
 #include <widget/core/widget.h>

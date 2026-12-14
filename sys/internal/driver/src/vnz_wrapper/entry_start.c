@@ -1,9 +1,9 @@
 /* Sony entry.c: module initialization and callback registration. */
 #include <stddef.h>
 #include <scetypes.h>
-#include <sysmem/procevent.h>
-#include <sysmem/suspend.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/procevent.h>
+#include <kernel/sysmem/suspend.h>
+#include <kernel/threadmgr_driver.h>
 #include "venezia_internal.h"
 
 int module_start(SceSize arglen, const void *argp)

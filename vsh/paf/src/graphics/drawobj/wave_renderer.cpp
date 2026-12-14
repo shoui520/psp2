@@ -8,16 +8,16 @@
 #include <vectormath.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/color.h>
-#include <graphics/effects/wave_renderer.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <graphics/drawobj/wave_renderer.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/camera.h>
 #include <graphics/signed_angle.h>
 #include <graphics/drawobj/draw_env.h>
 #include <math/math.h>
 #include <src/common/frame_count.h>
 #include <src/paf_types.h>
-#include <graphics/effects/post_effects.h>
-#include <graphics/effects/fft_wave.h>
+#include <graphics/drawobj/post_effects.h>
+#include <graphics/drawobj/fft_wave.h>
 #include "../../std/stdc/math.h"
 
 using sce::Vectormath::Simd::floatInVec;

@@ -11,7 +11,7 @@
 #include <thread/thread.h>
 #include <widget/core/widget.h>
 #include <widget/w_scene.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include "auth_reset_plugin.h"
 
 using namespace paf;

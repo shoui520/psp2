@@ -5,7 +5,7 @@
 #include "../err/err.h"
 #include "../MES/common/cert/src/ri_cert.h"
 #include "../CRYPTOCME/common/key/pkey_ctx.h"
-#include <libssl/object.h>
+#include <ssl/mes3.2.1/include/object.h>
 
 #define SSL_F_SSL_CERT_NEW 163
 #define SSL_F_SSL_CTX_USE_CERTIFICATE 171

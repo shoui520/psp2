@@ -1,6 +1,6 @@
-#include <sysmem/sysmem.h>
-#include <sm_comm/sm_comm.h>
-#include <sysmem/cpu.h>
+#include <kernel/sysmem/sysmem.h>
+#include <sbl/sm_comm.h>
+#include <kernel/sysmem/cpu.h>
 #include "update_internal.h"
 #include "update_packet.h"
 #include "sbls.h"

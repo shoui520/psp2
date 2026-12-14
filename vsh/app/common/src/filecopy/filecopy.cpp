@@ -1,7 +1,7 @@
 /*
  * filecopy: walks the source tree and hands each file to a Replicator.
  */
-#include <iofilemgr/iofilemgr_common.h>
+#include <kernel/iofilemgr_common.h>
 #include <std/string>
 #include <std/string.h>
 #include "filecopy_internal.h"

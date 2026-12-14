@@ -3,7 +3,7 @@
 #pragma once
 
 #include <scetypes.h>
-#include <compat/compat.h>
+#include <driver/compat.h>
 
 /* PSP SDK psperror.h */
 #define SCE_ERROR_INVALID_ID	(-2147483392)	/* 0x80000100 */

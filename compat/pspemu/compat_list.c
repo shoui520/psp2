@@ -5,8 +5,8 @@
 #include "host_common.h"
 #include "compat_list_data.h"
 
-#include <modulemgr/certified_file.h>
-#include <update_mgr/update_mgr.h>
+#include <kernel/certified_file.h>
+#include <kernel/update_mgr.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

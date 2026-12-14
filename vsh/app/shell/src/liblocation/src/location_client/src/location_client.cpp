@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
 #include <libkernel/libkernel.h>
-#include <modulemgr/module_info.h>
+#include <kernel/module_info.h>
 #include "location_client.h"
 #include "location_service_ipc_client.h"
 #include "../../../../../../../lowlayer/src/ipmi/ipmi_error.h"

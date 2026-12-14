@@ -2,15 +2,15 @@
 #define UPDATE_MGR_INTERNAL_H
 
 #include <stdint.h>
-#include <sysmem/memblock.h>
+#include <kernel/sysmem/memblock_driver.h>
 #include <stddef.h>
-#include <sysmem/procevent.h>
-#include <motion/motion_dev.h>
-#include <touch/touch.h>
-#include <sdstor/mbr.h>
-#include <threadmgr/threadmgr.h>
-#include <update_mgr/update_mgr.h>
-#include <sm_comm/sm_comm.h>
+#include <kernel/sysmem/procevent.h>
+#include <driver/motion_dev.h>
+#include <driver/touch.h>
+#include <driver/mbr.h>
+#include <kernel/threadmgr_driver.h>
+#include <kernel/update_mgr.h>
+#include <sbl/sm_comm.h>
 #include "pup.h"
 
 typedef char SceUpdateMode;

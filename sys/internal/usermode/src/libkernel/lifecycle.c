@@ -1,13 +1,13 @@
 #include "libkernel_backends.h"
 #include <scetypes.h>
 #include <kernel/modulemgr.h>
-#include <modulemgr/module_info.h>
+#include <kernel/module_info.h>
 #include <kernel/threadmgr.h>
 #include <libkernel/libkernel.h>
 #include "lifecycle.h"
 #include "backtrace.h"
 #include <kernel/error.h>
-#include <sysmem/compiler.h>
+#include <kernel/sysmem/compiler.h>
 
 struct ProcessParamHeader {
 	uint32_t size;

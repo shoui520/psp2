@@ -43,12 +43,12 @@ psp2_module(vs0_vsh_common_libvideoprofiler KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/ces_ucs_callback.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF16.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF16BE.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_rtc_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceMgVideo_stub/mgvideo_stub.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/weak_calls.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_rtc_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceMgVideo_stub/mgvideo_stub.c
 )
 target_include_directories(vs0_vsh_common_libvideoprofiler BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
@@ -61,13 +61,13 @@ target_link_options(vs0_vsh_common_libvideoprofiler PRIVATE -Wl,--gc-sections
 
 # SDK stubs (GCC 4.8 without SSP)
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_rtc_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/libSceMgVideo_stub/mgvideo_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_rtc_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceMgVideo_stub/mgvideo_stub.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 
 # SNC's runtime forwarders: the original has the flag 1 form too
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/weak_calls.c
 	PROPERTIES COMPILE_DEFINITIONS SNC_WEAK_CALLS_ON)
 
 # the Marlin DRM uses libSceCes's UTF-16 endian setting, which only the library's own header declares

@@ -10,8 +10,8 @@
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>
 #include <appmgr.h>
-#include <appmgr/appmgr.h>
-#include <pfsmgr/pfsmgr.h>
+#include <kernel/appmgr.h>
+#include <kernel/pfsmgr.h>
 #include <std/string.h>
 #include <std/string>
 #include <std/map>

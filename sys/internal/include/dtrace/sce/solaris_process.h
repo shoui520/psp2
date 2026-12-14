@@ -5,7 +5,7 @@
 #pragma once
 
 #include <dtrace/sce/solaris_types.h>
-#include <processmgr/process.h>
+#include <kernel/process.h>
 
 typedef struct SceProcessObject proc_t;
 

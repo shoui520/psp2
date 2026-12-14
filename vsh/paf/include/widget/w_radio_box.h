@@ -9,7 +9,7 @@
 #define PAF_WIDGET_W_RADIO_BOX_H
 
 #include <stdint.h>
-#include <math/ngp/v2.h>
+#include <math/using_vectormath/v2.h>
 #include <widget/core/widget.h>
 
 namespace paf {

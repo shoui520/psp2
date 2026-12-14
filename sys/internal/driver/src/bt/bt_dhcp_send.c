@@ -1,7 +1,7 @@
 /* DHCP reply construction; original source filename unavailable. */
 #include "bt_internal.h"
 #include <string.h>
-#include <sysmem/sysclib.h>
+#include <kernel/sysmem/sysclib.h>
 
 static inline uint8_t *BtWriteDhcpAddressOption(uint8_t *cursor, uint8_t code,
 					      const uint32_t *address)

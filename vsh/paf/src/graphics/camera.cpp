@@ -7,12 +7,12 @@
 #include <common/shared_ptr.h>
 /* the colours' statics are made before the front end's */
 #include <graphics/color.h>
-#include <graphics/arl/gxm/gxm_arl_frontend.h>
+#include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/camera.h>
-#include <math/ngp/matrix.h>
-#include <math/ngp/quaternion.h>
-#include <math/ngp/v2.h>
-#include <math/ngp/v4.h>
+#include <math/using_vectormath/matrix.h>
+#include <math/using_vectormath/quaternion.h>
+#include <math/using_vectormath/v2.h>
+#include <math/using_vectormath/v4.h>
 #include <src/std/stdc/math.h>
 
 namespace paf {

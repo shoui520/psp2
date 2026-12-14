@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <float.h>
 #include <scetypes.h>
-#include <regmgr/regmgr.h>
+#include <kernel/regmgr.h>
 #include <std/stdio.h>
 #include <std/string.h>
 #include "tw_lx_api.h"

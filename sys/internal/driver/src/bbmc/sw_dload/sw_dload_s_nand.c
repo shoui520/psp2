@@ -5,16 +5,16 @@
  */
 #include <stddef.h>
 #include <string.h>
-#include <sysmem/cpu.h>
-#include <sysmem/sysclib.h>
-#include <sysmem/sysmem.h>
-#include <iofilemgr/iofilemgr.h>
-#include <sysmem/debug.h>
-#include <threadmgr/threadmgr.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/sysclib.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/iofilemgr_driver.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/threadmgr_driver.h>
 #include "sw_dload.h"
 #include "../usb_serial.h"
 #include "../updater/updater.h"
-#include <bbmc/bbmc.h>
+#include <driver/bbmc.h>
 #include <kernel/error.h>
 
 /* the 8 bytes an erased version reads as, and the version of an empty slot */

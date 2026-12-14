@@ -9,13 +9,13 @@
 #include <kernel/processmgr.h>
 #include <kernel/threadmgr.h>
 #include <libkernel/libkernel.h>
-#include <appmgr/appmgr.h>
+#include <kernel/appmgr.h>
 #include <bXCe/bxce_internal.h>
 #include <common/char_encoding.h>
-#include <cxml/cxml.h>
+#include <resource/cxml/cxml.h>
 #include <framework.h>
 #include <plugin.h>
-#include <resource/resource_obj.h>
+#include <resource/resource/resource_obj.h>
 #include <std/stdio.h>
 #include <std/string.h>
 #include "../../shell.h"
@@ -28,7 +28,7 @@
 
 using namespace paf;
 
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 
 extern "C" {
 int sceAppMgrGetStatusById(SceUID processId, SceAppMgrAppStatus *outStatus);

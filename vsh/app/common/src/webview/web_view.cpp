@@ -3,7 +3,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <memory/heap_allocator.h>
+#include <allocator/heap_allocator.h>
 #include <rtc.h>
 #include <widget/core/environment.h>
 #include <widget/factory.h>

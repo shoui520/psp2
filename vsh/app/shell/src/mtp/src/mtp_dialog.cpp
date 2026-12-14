@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <std/string.h>
 #include <framework.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 
 extern "C" {
 extern int sceClibPrintf(const char *fmt, ...);

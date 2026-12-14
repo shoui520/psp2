@@ -3,7 +3,7 @@
  */
 #include <dtrace/logging.h>
 #include <dtrace/sce/solaris_kmem.h>
-#include <sysmem/debug.h>
+#include <kernel/sysmem/debug.h>
 
 void *kmem_alloc(size_t size, int kmflags)
 {

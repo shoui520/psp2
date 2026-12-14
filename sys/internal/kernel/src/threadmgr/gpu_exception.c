@@ -5,10 +5,10 @@
  */
 
 #include "private.h"
-#include <sysmem/cpu.h>
-#include <sysmem/debug.h>
-#include <sysmem/sysmem.h>
-#include <sysmem/sysroot.h>
+#include <kernel/sysmem/cpu.h>
+#include <kernel/sysmem/debug.h>
+#include <kernel/sysmem/sysmem.h>
+#include <kernel/sysmem/sysroot.h>
 
 #define PROCESS_DEBUG_SUSPEND_GPU	1	/* the processDebugSuspendHook kind */
 

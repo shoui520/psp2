@@ -1,5 +1,5 @@
 #include <libkernel/libkernel.h>
-#include <sysmem/compiler.h>
+#include <kernel/sysmem/compiler.h>
 
 SceSize sceClibStrlcpyChk(char *destination, const char *source, SceSize count,
 		SceSize capacity)

@@ -14,7 +14,7 @@
 #include <kernel/libkernel.h>
 #include <kernel/threadmgr.h>
 #include <kernel/modulemgr.h>
-#include <modulemgr/module_info.h>
+#include <kernel/module_info.h>
 
 #ifdef __cplusplus
 extern "C" {
