@@ -154,12 +154,12 @@ void *sigRawMsgClientGet(void)
 int sigRawMsgClientReceive(void *clientUnused, void *buf, SceSize size, int *receivedOut)
 {
 	(void)clientUnused;
-	SceSize dummy;
+	SceSize received;
 	SceSize *out;
 
 	if (s_rawClient == NULL)
 		return NP_IMPS_RAW_ERR_NOT_CREATED;
-	out = (receivedOut != NULL) ? (SceSize *)receivedOut : &dummy;
+	out = (receivedOut != NULL) ? (SceSize *)receivedOut : &received;
 	IPMI::Client *ipmi = SceIpmi_9EE9496B(s_rawClient->client);
 	return ipmi->tryGetMsg(2, buf, out, size);
 }

@@ -66,6 +66,21 @@ typedef void *SceClibMspace;
 #define NP_SIG_IOCTL_DEL_PEER_KEY		0x802450CCu	/* -2145103668 */
 #define NP_SIG_IOCTL_GET_LOCAL_KEY		0xC02450CAu	/* -1071361846 */
 
+/*
+ * What the peer key ioctls of SceNetInternal_333F9CB3 take (0x24 bytes): the peer's address, its
+ * key, the local port, the lookup flags (bit 0 read by the kernel's delete) and the key type the
+ * kernel compares against the stored entry
+ */
+typedef struct NpSigKeyIoctlArg {
+	SceNetSockaddrIn peer;
+	SceUInt8 key[16];
+	SceNetInPort_t localPort;
+	SceUInt8 flags;
+	SceUInt8 keyType;
+} NpSigKeyIoctlArg;
+/* the key type signaling adds and deletes */
+#define NP_SIG_KEY_TYPE_PEER			2
+
 #define NP_SIG_SDK_V200				0x02000000u
 #define NP_SIG_CONN_MAX				64u
 #define NP_SIG_DEFAULT_PORT			0x245Au		/* 9306 */
@@ -117,6 +132,9 @@ typedef void *SceClibMspace;
 #define NP_SIG_STATE_WAIT_SELECT		9
 #define NP_SIG_STATE_ESTABLISHED		10
 
+/* how many ports past the connection's mapped port are offered as predicted candidates */
+#define NP_SIG_PREDICTED_PORT_COUNT		1
+
 /* Global STUN states */
 #define NP_SIG_STUN_IDLE			0
 #define NP_SIG_STUN_MAPPING			1
@@ -154,11 +172,16 @@ typedef struct NpSigCalloutCtx {
 	NpSigCallout *list;			/* +0x14 */
 } NpSigCalloutCtx;
 
+/*
+ * A message on the signaling event pipe: its type, the connection, sequence or packed NAT
+ * word it is about, its value (a payload, an error or an address) and an extra word (a context
+ * id, a port or the UPnP external address)
+ */
 typedef struct NpSigPipeMsg {
 	SceUInt32 type;
-	SceUInt32 arg1;
-	SceUInt32 arg2;
-	SceUInt32 arg3;
+	SceUInt32 id;
+	SceUInt32 value;
+	SceUInt32 extra;
 } NpSigPipeMsg;
 
 typedef struct NpSigCtx {
@@ -215,7 +238,7 @@ typedef struct NpSigNetInfoResult {
 typedef struct NpSigConn {
 	struct NpSigConn *next;			/* +0x00 */
 	struct NpSigConn *echoNext;		/* +0x04 */
-	SceInt32 state;				/* +0x08 */
+	SceUInt32 state;			/* +0x08 */
 	SceUInt32 connId;			/* +0x0C */
 	SceNpId localNpId;			/* +0x10..+0x33 */
 	SceNpId peerNpId;			/* +0x34..+0x57 */
@@ -228,7 +251,6 @@ typedef struct NpSigConn {
 	SceNetInPort_t mappedPort;		/* +0x84 */
 	SceNetInPort_t peerPort;		/* +0x86 */
 	SceInt32 impsSeqId;			/* +0x88 */
-	SceUInt32 reserved1;			/* +0x8C */
 	NpSigCallout timeoutCallout;		/* +0x90..+0xA7 */
 	NpSigCallout echoCallout;		/* +0xA8..+0xBF */
 	NpSigCallout bwCallout;			/* +0xC0..+0xD7 */
@@ -254,14 +276,22 @@ typedef struct NpSigConn {
 	SceInt32 pendingRtt;			/* +0x13C */
 	SceInt32 rttHistory[6];			/* +0x140..+0x157 */
 	SceInt32 remainingTimeoutUs;		/* +0x158 */
-	SceUInt32 reserved2;			/* +0x15C */
 } NpSigConn;
+typedef char NpSigConnSizeCheck[sizeof(NpSigConn) == 0x160 ? 1 : -1];
+
+/* what a STUN context's callback gets with its mapped address and NAT type events */
+typedef struct NetStunMappedResult {
+	SceNetInAddr mappedAddr;		/* +0x00 */
+	SceUInt16 mappedPort;			/* +0x04 */
+	SceUInt16 pad;				/* +0x06 */
+	int upnpFlags;				/* +0x08 */
+	SceNetInAddr upnpExtAddr;		/* +0x0C */
+} NetStunMappedResult;
 
 typedef struct NpSigGlobal {
 	char npEnv[12];				/* +0x00 */
 	SceInt32 threadPriority;		/* +0x0C */
 	SceInt32 cpuAffinityMask;		/* +0x10 */
-	SceUInt32 reserved0;			/* +0x14 */
 	SceKernelLwMutexWork lock;		/* +0x18..+0x37 */
 	SceUID mainThreadId;			/* +0x38 */
 	SceUID echoThreadId;			/* +0x3C */
@@ -270,11 +300,9 @@ typedef struct NpSigGlobal {
 	SceUInt8 localKey[16];			/* +0x5C..+0x6B */
 	SceUInt32 stunMappedCtxId;		/* +0x6C */
 	SceUInt32 stunNatCtxId;			/* +0x70 */
-	SceUInt32 reserved1;			/* +0x74 */
 	SceUInt64 mappedExpireTime;		/* +0x78 */
-	SceNetInAddr mappedAddr;		/* +0x80 */
-	SceNetInPort_t mappedPort;		/* +0x84 */
-	SceUInt8 reserved2[10];			/* +0x86..+0x8F */
+	/* +0x80..+0x8F: the global STUN context's mapped result; only its address and port are kept */
+	NetStunMappedResult mapped;
 	SceUInt16 stunState;			/* +0x90 */
 	SceUInt16 connStunBusy;			/* +0x92 */
 	SceInt32 echoStopFlag;			/* +0x94 */
@@ -301,6 +329,8 @@ typedef struct NpSigGlobal {
 	SceUInt32 stunFlags;			/* +0xF8 */
 	SceUInt32 sdkVersion;			/* +0xFC */
 } NpSigGlobal;
+typedef char NpSigGlobalSizeCheck[sizeof(NpSigGlobal) == 0x100 &&
+				  offsetof(NpSigGlobal, stunState) == 0x90 ? 1 : -1];
 
 typedef struct NpSigPeerPayload {
 	SceUInt16 sessionId1;			/* +0x00 */
@@ -325,8 +355,8 @@ typedef struct NpSigEchoEventData {
 
 typedef struct NpSigImpsReqData {
 	SceInt32 seqId;				/* +0x00 (+0x04 in NpSigImpsEvent) */
-	void *arg2;				/* +0x04: fromNpId or errorCode */
-	void *arg3;				/* +0x08: toNpId */
+	void *from;				/* +0x04: fromNpId, or an error event's code */
+	void *to;				/* +0x08: toNpId */
 	SceInt32 msgType;			/* +0x0C */
 	void *body;				/* +0x10 */
 	SceSize bodySize;			/* +0x14 */
@@ -350,15 +380,6 @@ typedef struct NetStunAuthOpt {
 } NetStunAuthOpt;
 
 typedef void (*NetStunCallback)(SceUInt32 stunCtxId, SceUInt32 reqArg, int event, void *data);
-
-/* what a STUN context's callback gets with its mapped address and NAT type events */
-typedef struct NetStunMappedResult {
-	SceNetInAddr mappedAddr;		/* +0x00 */
-	SceUInt16 mappedPort;			/* +0x04 */
-	SceUInt16 pad;				/* +0x06 */
-	int upnpFlags;				/* +0x08 */
-	SceNetInAddr upnpExtAddr;		/* +0x0C */
-} NetStunMappedResult;
 
 typedef struct NetStunNatResult {
 	SceNetInAddr mappedAddr;		/* +0x00 */
@@ -425,7 +446,7 @@ void sigCalloutEchoTimer(void *arg);
 void sigCalloutBwProbe(void *arg);
 void sigNotifyCtx(NpSigCtx *ctx, SceUInt32 subjectId, SceUInt16 event, int errorCode);
 void sigNotifyConn(NpSigConn *conn, SceUInt16 event, int errorCode);
-int sigSendPipeMsg(SceUInt32 type, SceUInt32 arg1, SceUInt32 arg2, SceUInt32 arg3);
+int sigSendPipeMsg(SceUInt32 type, SceUInt32 id, SceUInt32 value, SceUInt32 extra);
 void sigStunCallback(SceUInt32 stunCtxId, SceUInt32 reqArg, int event, void *data);
 int sigCoreStartEchoThread(void);
 int sigCtxLookup(NpSigGlobal *g, SceUInt32 ctxId, NpSigCtx **ctxOut);
@@ -451,7 +472,9 @@ void sigFreeCandidateList(NpSigCandidate *head);
 void sigConnRelease(NpSigGlobal *g, NpSigConn *conn);
 NpSigCandidate *sigFindCandidate(NpSigCandidate *head, SceNetInAddr addr, SceNetInPort_t port);
 void sigConnCloseSockets(NpSigGlobal *g, NpSigConn *conn);
-void sigConnTerminate(NpSigGlobal *g, NpSigConn *conn, int errorCode);
+/* reason: 1 from the core's context release, 3 from the protocol and echo handlers; the body
+ * never reads it */
+void sigConnTerminate(NpSigGlobal *g, NpSigConn *conn, int errorCode, int reason);
 NpSigCtxRef *sigConnFindCtxRef(NpSigConn *conn, SceUInt32 ctxId);
 int sigConnAddCtxRef(NpSigGlobal *g, NpSigConn *conn, SceUInt32 ctxId);
 int sigConnRemoveCtxRef(NpSigGlobal *g, NpSigConn *conn, SceUInt32 ctxId);

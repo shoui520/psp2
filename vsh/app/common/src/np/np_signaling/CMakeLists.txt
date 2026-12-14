@@ -24,7 +24,10 @@ target_include_directories(vs0_sys_external_np_signaling PRIVATE
 	"${PSP2_SRC}/sys/sdk/target/src/hmac"
 )
 target_compile_definitions(vs0_sys_external_np_signaling PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(vs0_sys_external_np_signaling PRIVATE -Wl,--gc-sections)
+target_link_options(vs0_sys_external_np_signaling PRIVATE -Wl,--gc-sections
+	# psp2ld kept these, which nothing in the module calls
+	-Wl,--undefined=sceHmacSha1BlockInit -Wl,--undefined=sceHmacSha1BlockUpdate
+	-Wl,--undefined=sceHmacSha1BlockResult)
 set_source_files_properties(
 	np_signaling_api.c
 	np_signaling_core.c

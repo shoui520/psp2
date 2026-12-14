@@ -22,10 +22,10 @@ int sigConnOpenSockets(NpSigGlobal *g, NpSigConn *conn)
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
 	int ret;
 
-	int dummy = sceNetSocket("SceNpSignalingConnDummy", SCE_NET_AF_INET, SCE_NET_SOCK_DGRAM, 0);
-	ret = dummy;
-	if (dummy >= 0) {
-		conn->dummySock = dummy;
+	int sock = sceNetSocket("SceNpSignalingConnDummy", SCE_NET_AF_INET, SCE_NET_SOCK_DGRAM, 0);
+	ret = sock;
+	if (sock >= 0) {
+		conn->dummySock = sock;
 		sceClibMemset(&sa, 0, sizeof(sa));
 		sa.sin_family = SCE_NET_AF_INET;
 		sa.sin_port = 0;
@@ -278,7 +278,7 @@ static void sigHandleEchoTimeout(NpSigGlobal *g, NpSigPipeMsg pipeMsg)
 	char msg[88];
 	int ret;
 
-	ret = sigConnLookupById(g, pipeMsg.arg1, &conn);
+	ret = sigConnLookupById(g, pipeMsg.id, &conn);
 	if (ret < 0)
 		goto done;
 
@@ -384,11 +384,10 @@ static void sigHandleEchoTimeout(NpSigGlobal *g, NpSigPipeMsg pipeMsg)
 	}
 
 done:
-	if (conn != NULL) {
-		if (ret < 0)
-			sigConnTerminate(g, conn, ret);
+	if (conn != NULL && ret < 0)
+		sigConnTerminate(g, conn, ret, 3);
+	if (conn != NULL)
 		sigConnRelease(g, conn);
-	}
 }
 
 void sigHandleEchoMsg(NpSigGlobal *g, NpSigPipeMsg msg)
@@ -398,14 +397,13 @@ void sigHandleEchoMsg(NpSigGlobal *g, NpSigPipeMsg msg)
 
 	if (msg.type == NP_SIG_MSG_BW_PROBE) {
 		NpSigConn *conn = NULL;
-		int ret = sigConnLookupById(g, msg.arg1, &conn);
+		int ret = sigConnLookupById(g, msg.id, &conn);
 		if (ret >= 0 && conn->state == NP_SIG_STATE_ESTABLISHED)
 			ret = sigSendBandwidthProbe(g, conn);
-		if (conn != NULL) {
-			if (ret < 0)
-				sigConnTerminate(g, conn, ret);
+		if (conn != NULL && ret < 0)
+			sigConnTerminate(g, conn, ret, 3);
+		if (conn != NULL)
 			sigConnRelease(g, conn);
-		}
 		return;
 	}
 
@@ -415,9 +413,9 @@ void sigHandleEchoMsg(NpSigGlobal *g, NpSigPipeMsg msg)
 	}
 
 	if (msg.type == NP_SIG_MSG_ECHO_REQ) {
-		NpSigEchoEventData *ev = (NpSigEchoEventData *)(SceUIntPtr)msg.arg2;
+		NpSigEchoEventData *ev = (NpSigEchoEventData *)(SceUIntPtr)msg.value;
 		NpSigConn *conn = NULL;
-		int ret = sigConnLookupById(g, msg.arg1, &conn);
+		int ret = sigConnLookupById(g, msg.id, &conn);
 		if (ret >= 0 && conn->state >= NP_SIG_STATE_PROBING &&
 		    conn->state <= NP_SIG_STATE_ESTABLISHED) {
 			if (conn->state == NP_SIG_STATE_PROBING) {
@@ -462,20 +460,19 @@ void sigHandleEchoMsg(NpSigGlobal *g, NpSigPipeMsg msg)
 				ret = 0;
 		}
 req_done:
-		if (conn != NULL) {
-			if (ret < 0)
-				sigConnTerminate(g, conn, ret);
+		if (conn != NULL && ret < 0)
+			sigConnTerminate(g, conn, ret, 3);
+		if (conn != NULL)
 			sigConnRelease(g, conn);
-		}
 		if (ev != NULL)
 			sigMemFree(ev);
 		return;
 	}
 
 	if (msg.type == NP_SIG_MSG_ECHO_REP) {
-		NpSigEchoEventData *ev = (NpSigEchoEventData *)(SceUIntPtr)msg.arg2;
+		NpSigEchoEventData *ev = (NpSigEchoEventData *)(SceUIntPtr)msg.value;
 		NpSigConn *conn = NULL;
-		if (sigConnLookupById(g, msg.arg1, &conn) >= 0) {
+		if (sigConnLookupById(g, msg.id, &conn) >= 0) {
 			SceUInt64 now = sceKernelGetProcessTimeWide();
 			SceInt32 rtt = (SceInt32)((SceUInt32)now - ev->tsLow);
 			if (conn->state == NP_SIG_STATE_PROBING) {
@@ -572,9 +569,9 @@ static int sigRecvEchoPacket(NpSigGlobal *g, int sock)
 
 	if (pktType == 2u) {
 		sceClibMemcpy_safe(&mappedAddr, buf + 80, 4u);
-		SceUInt16 s1 = sceNetNtohs(sess1);
-		SceUInt16 s2 = sceNetNtohs(sess2);
-		mappedAddr ^= sceNetHtonl(((SceUInt32)s1 << 16) | s2);
+		SceUInt16 sessHigh = sceNetNtohs(sess1);
+		SceUInt16 sessLow = sceNetNtohs(sess2);
+		mappedAddr ^= sceNetHtonl(((SceUInt32)sessHigh << 16) | sessLow);
 		sceClibMemcpy_safe(&mappedPort, buf + 84, 2u);
 		mappedPort ^= sess1;
 	} else if (pktType == 3u) {
@@ -630,8 +627,8 @@ static int sigRecvEchoPacket(NpSigGlobal *g, int sock)
 		NpSigPipeMsg msg;
 		SceSize sent;
 		msg.type = msgType;
-		msg.arg1 = conn->connId;
-		msg.arg2 = (SceUInt32)(SceUIntPtr)ev;
+		msg.id = conn->connId;
+		msg.value = (SceUInt32)(SceUIntPtr)ev;
 		ret = sceKernelSendMsgPipe(g->eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
 		if (ret < 0)
 			sigMemFree(ev);

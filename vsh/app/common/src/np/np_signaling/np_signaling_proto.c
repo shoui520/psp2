@@ -48,8 +48,9 @@ int sigSendPeerMsg(NpSigConn *conn, int msgType, const NpSigPeerPayload *payload
 			if (msgType == 1)
 				wire.natStatus = payload->natStatus;
 			NpSigCandidate *c = payload->candidates;
-			int idx = 0;
-			while (c != NULL && idx < 8) {
+			for (int idx = 0; idx < 8; ++idx) {
+				if (c == NULL)
+					break;
 				wire.candidates[idx].type = c->type;
 				wire.candidates[idx].addr = c->addr;
 				wire.candidates[idx].port = c->port;
@@ -57,7 +58,6 @@ int sigSendPeerMsg(NpSigConn *conn, int msgType, const NpSigPeerPayload *payload
 					wire.candidates[idx].mappedAddr = c->mappedAddr;
 					wire.candidates[idx].mappedPort = c->mappedPort;
 				}
-				++idx;
 				c = c->next;
 			}
 		}
@@ -127,8 +127,8 @@ static void sigHandleIncomingPeerMsg(NpSigGlobal *g, const NpSigImpsReqData *req
 {
 	NpSigConn *conn = NULL;
 	NpSigPeerPayload *payload = (NpSigPeerPayload *)sigMemAlloc(sizeof(NpSigPeerPayload));
-	const SceNpId *fromId = (const SceNpId *)req->arg2;
-	const SceNpId *toId = (const SceNpId *)req->arg3;
+	const SceNpId *fromId = (const SceNpId *)req->from;
+	const SceNpId *toId = (const SceNpId *)req->to;
 	SceUInt32 pipeMsgType = 0;
 	int ret;
 
@@ -309,8 +309,8 @@ void sigOnImpsEvent(NpSigImpsEvent *ev)
 				body[0] = netInfo.local_addr.s_addr;
 				body[1] = netInfo.mapped_addr.s_addr;
 				body[2] = (SceUInt32)netInfo.nat_status;
-				sigImpsSendResponse(ev->data.seqId, (const SceNpId *)ev->data.arg3,
-						    (const SceNpId *)ev->data.arg2, 6, body,
+				sigImpsSendResponse(ev->data.seqId, (const SceNpId *)ev->data.to,
+						    (const SceNpId *)ev->data.from, 6, body,
 						    sizeof(body));
 			}
 			break;
@@ -359,7 +359,7 @@ void sigOnImpsEvent(NpSigImpsEvent *ev)
 	} else if (ev->kind == 3) {
 		NpSigReq *req = NULL;
 		NpSigCtx *ctx = NULL;
-		int errCode = (int)(SceIntPtr)ev->data.arg2;
+		int errCode = (int)(SceIntPtr)ev->data.from;
 		if (sigReqLookupBySeq(g, ev->data.seqId, &req) >= 0) {
 			if (sigCtxLookup(g, req->ctxId, &ctx) >= 0)
 				sigNotifyCtx(ctx, req->reqId,
@@ -389,15 +389,13 @@ static int sigSendCandidateOffer(NpSigGlobal *g, NpSigConn *conn)
 	node = (NpSigCandidate *)sigMemAlloc(sizeof(NpSigCandidate));
 	if (node == NULL) {
 		ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
-		goto done;
+		goto error;
 	}
 	sceClibMemset(node, 0, sizeof(*node));
 	node->type = 1u;
 	ret = sigGetLocalIpAddr(&localIp);
-	if (ret < 0) {
-		sigMemFree(node);
-		goto done;
-	}
+	if (ret < 0)
+		goto error;
 	list = node;
 	node->addr = localIp;
 	node->port = g->localPort;
@@ -409,7 +407,7 @@ static int sigSendCandidateOffer(NpSigGlobal *g, NpSigConn *conn)
 			node = (NpSigCandidate *)sigMemAlloc(sizeof(NpSigCandidate));
 			if (node == NULL) {
 				ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
-				goto done;
+				goto error;
 			}
 			sceClibMemset(node, 0, sizeof(*node));
 			node->type = 4u;
@@ -422,7 +420,7 @@ static int sigSendCandidateOffer(NpSigGlobal *g, NpSigConn *conn)
 			node = (NpSigCandidate *)sigMemAlloc(sizeof(NpSigCandidate));
 			if (node == NULL) {
 				ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
-				goto done;
+				goto error;
 			}
 			sceClibMemset(node, 0, sizeof(*node));
 			node->type = 4u;
@@ -432,65 +430,72 @@ static int sigSendCandidateOffer(NpSigGlobal *g, NpSigConn *conn)
 			list = node;
 		}
 		if ((conn->flags & NP_SIG_CONN_FLAG_SKIP_REFLEXIVE) == 0) {
-			if (conn->echoSock < 0) {
+			if (conn->echoSock >= 0) {
+				SceNetInPort_t connMappedPort = conn->connMappedPort;
+				if (connMappedPort == 0) {
+					if (sigFindCandidate(list, g->natMappedAddr,
+							     conn->connLocalPort) == NULL) {
+						node = (NpSigCandidate *)sigMemAlloc(sizeof(NpSigCandidate));
+						if (node == NULL) {
+							ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+							goto error;
+						}
+						sceClibMemset(node, 0, sizeof(*node));
+						node->type = 3u;
+						node->addr = g->natMappedAddr;
+						node->port = conn->connLocalPort;
+						node->next = list;
+						list = node;
+					}
+				} else {
+					if (sigFindCandidate(list, g->natMappedAddr,
+							     connMappedPort) == NULL) {
+						node = (NpSigCandidate *)sigMemAlloc(sizeof(NpSigCandidate));
+						if (node == NULL) {
+							ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+							goto error;
+						}
+						sceClibMemset(node, 0, sizeof(*node));
+						node->type = 3u;
+						node->addr = g->natMappedAddr;
+						node->port = connMappedPort;
+						node->next = list;
+						list = node;
+					}
+					for (int step = NP_SIG_PREDICTED_PORT_COUNT; step > 0; step--) {
+						SceNetInPort_t predPort = sceNetHtons(
+							(SceUInt16)(sceNetNtohs(conn->connMappedPort) +
+								    step * g->natPortDelta));
+						if (sigFindCandidate(list, g->natMappedAddr, predPort) != NULL)
+							continue;
+						node = (NpSigCandidate *)sigMemAlloc(sizeof(NpSigCandidate));
+						if (node == NULL) {
+							ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+							goto error;
+						}
+						sceClibMemset(node, 0, sizeof(*node));
+						node->type = 3u;
+						node->addr = g->natMappedAddr;
+						node->port = predPort;
+						node->next = list;
+						list = node;
+					}
+				}
+			} else {
 				if (g->stunState == NP_SIG_STUN_MAPPED &&
-				    sigFindCandidate(list, g->mappedAddr, g->mappedPort) == NULL) {
+				    sigFindCandidate(list, g->mapped.mappedAddr, g->mapped.mappedPort) == NULL) {
 					node = (NpSigCandidate *)sigMemAlloc(sizeof(NpSigCandidate));
 					if (node == NULL) {
 						ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
-						goto done;
+						goto error;
 					}
 					sceClibMemset(node, 0, sizeof(*node));
 					node->type = 3u;
-					node->addr = g->mappedAddr;
-					node->port = g->mappedPort;
+					node->addr = g->mapped.mappedAddr;
+					node->port = g->mapped.mappedPort;
 					node->next = list;
 					list = node;
 				}
-			} else if (conn->connMappedPort != 0) {
-				if (sigFindCandidate(list, g->natMappedAddr,
-						     conn->connMappedPort) == NULL) {
-					node = (NpSigCandidate *)sigMemAlloc(sizeof(NpSigCandidate));
-					if (node == NULL) {
-						ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
-						goto done;
-					}
-					sceClibMemset(node, 0, sizeof(*node));
-					node->type = 3u;
-					node->addr = g->natMappedAddr;
-					node->port = conn->connMappedPort;
-					node->next = list;
-					list = node;
-				}
-				SceNetInPort_t predPort = sceNetHtons(
-					(SceUInt16)(sceNetNtohs(conn->connMappedPort) +
-						    g->natPortDelta));
-				if (sigFindCandidate(list, g->natMappedAddr, predPort) == NULL) {
-					node = (NpSigCandidate *)sigMemAlloc(sizeof(NpSigCandidate));
-					if (node == NULL) {
-						ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
-						goto done;
-					}
-					sceClibMemset(node, 0, sizeof(*node));
-					node->type = 3u;
-					node->addr = g->natMappedAddr;
-					node->port = predPort;
-					node->next = list;
-					list = node;
-				}
-			} else if (sigFindCandidate(list, g->natMappedAddr,
-						    conn->connLocalPort) == NULL) {
-				node = (NpSigCandidate *)sigMemAlloc(sizeof(NpSigCandidate));
-				if (node == NULL) {
-					ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
-					goto done;
-				}
-				sceClibMemset(node, 0, sizeof(*node));
-				node->type = 3u;
-				node->addr = g->natMappedAddr;
-				node->port = conn->connLocalPort;
-				node->next = list;
-				list = node;
 			}
 		}
 	}
@@ -504,8 +509,12 @@ static int sigSendCandidateOffer(NpSigGlobal *g, NpSigConn *conn)
 	ret = sigSendPeerMsg(conn, 1, &payload);
 	if (ret >= 0)
 		sigConnSetState(conn, NP_SIG_STATE_OFFER_SENT);
+	goto out;
 
-done:
+error:
+	if (node != NULL)
+		sigMemFree(node);
+out:
 	if (list != NULL)
 		sigFreeCandidateList(list);
 	return ret;
@@ -591,27 +600,29 @@ static int sigStartHandshake(NpSigGlobal *g, NpSigConn *conn)
 
 static void sigHandleStunMappedEvent(NpSigGlobal *g, NpSigPipeMsg pipeMsg)
 {
-	if (pipeMsg.type == NP_SIG_MSG_STUN_MAPPED_OK) {
-		g->mappedAddr.s_addr = pipeMsg.arg2;
-		g->mappedPort = (SceNetInPort_t)pipeMsg.arg3;
+	switch (pipeMsg.type) {
+	case NP_SIG_MSG_STUN_MAPPED_OK:
+		g->mapped.mappedAddr.s_addr = pipeMsg.value;
+		g->mapped.mappedPort = (SceNetInPort_t)pipeMsg.extra;
 		g->mappedExpireTime = sceKernelGetProcessTimeWide() + 30000000ULL;
 		g->stunState = NP_SIG_STUN_MAPPED;
-	} else if (pipeMsg.type == NP_SIG_MSG_STUN_MAPPED_ERR) {
+		break;
+	case NP_SIG_MSG_STUN_MAPPED_ERR:
 		if (g->stunState == NP_SIG_STUN_NAT_CHECKING)
 			g->stunState = NP_SIG_STUN_FAILED;
 		else
 			g->stunState = NP_SIG_STUN_IDLE;
+		break;
 	}
 
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
 	for (NpSigConn *c = g->connList; c != NULL; c = c->next) {
 		if (c->state == NP_SIG_STATE_WAIT_GLOBAL_STUN) {
-			NpSigPipeMsg msg;
 			SceSize sent;
-			msg.type = NP_SIG_MSG_STUN_READY;
-			msg.arg1 = c->connId;
-			if (sceKernelSendMsgPipe(g->eventPipeId, &msg, sizeof(msg), 1, &sent,
-						 NULL) < 0)
+			pipeMsg.type = NP_SIG_MSG_STUN_READY;
+			pipeMsg.id = c->connId;
+			if (sceKernelSendMsgPipe(g->eventPipeId, &pipeMsg, sizeof(pipeMsg), 1,
+						 &sent, NULL) < 0)
 				break;
 		}
 	}
@@ -622,20 +633,23 @@ static void sigHandleStunMappedEvent(NpSigGlobal *g, NpSigPipeMsg pipeMsg)
 static void sigHandleConnStunEvent(NpSigGlobal *g, NpSigPipeMsg pipeMsg)
 {
 	NpSigConn *conn = NULL;
-	if (sigConnLookupById(g, pipeMsg.arg1, &conn) >= 0) {
-		if (pipeMsg.type == NP_SIG_MSG_CONN_STUN_OK) {
+	if (sigConnLookupById(g, pipeMsg.id, &conn) >= 0) {
+		switch (pipeMsg.type) {
+		case NP_SIG_MSG_CONN_STUN_OK:
 			conn->flags &= ~NP_SIG_CONN_FLAG_STUN_IN_FLIGHT;
-			conn->connMappedPort = (SceNetInPort_t)pipeMsg.arg3;
-		} else if (pipeMsg.type == NP_SIG_MSG_CONN_STUN_ERR) {
+			conn->connMappedPort = (SceNetInPort_t)pipeMsg.extra;
+			break;
+		case NP_SIG_MSG_CONN_STUN_ERR:
 			conn->flags &= ~NP_SIG_CONN_FLAG_STUN_IN_FLIGHT;
 			sigConnCloseSockets(g, conn);
+			break;
 		}
 		if (conn->state == NP_SIG_STATE_WAIT_CONN_STUN) {
-			NpSigPipeMsg msg;
 			SceSize sent;
-			msg.type = NP_SIG_MSG_STUN_READY;
-			msg.arg1 = conn->connId;
-			sceKernelSendMsgPipe(g->eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
+			pipeMsg.type = NP_SIG_MSG_STUN_READY;
+			pipeMsg.id = conn->connId;
+			sceKernelSendMsgPipe(g->eventPipeId, &pipeMsg, sizeof(pipeMsg), 1, &sent,
+					     NULL);
 		}
 	}
 	if (conn != NULL)
@@ -644,23 +658,23 @@ static void sigHandleConnStunEvent(NpSigGlobal *g, NpSigPipeMsg pipeMsg)
 
 static int sigEstablishConn(NpSigGlobal *g, NpSigConn *conn)
 {
-	SceUInt8 ioctlBuf[0x24];
+	NpSigKeyIoctlArg keyArg;
 	int ret;
 
 	SceNpCommon_BDCD318E(&g->calloutCtx, &conn->timeoutCallout, NULL);
 
-	sceClibMemset(ioctlBuf, 0, sizeof(ioctlBuf));
-	*(SceNetInAddr *)(ioctlBuf + 4) = conn->peerAddr;
-	*(SceNetInPort_t *)(ioctlBuf + 2) = conn->peerPort;
-	*(SceNetInPort_t *)(ioctlBuf + 32) = conn->activeLocalPort;
-	sceClibMemcpy_safe(ioctlBuf + 16, conn->peerKey, sizeof(conn->peerKey));
-	ioctlBuf[35] = 2;
+	sceClibMemset(&keyArg, 0, sizeof(keyArg));
+	keyArg.peer.sin_addr = conn->peerAddr;
+	keyArg.peer.sin_port = conn->peerPort;
+	keyArg.localPort = conn->activeLocalPort;
+	sceClibMemcpy_safe(keyArg.key, conn->peerKey, sizeof(conn->peerKey));
+	keyArg.keyType = NP_SIG_KEY_TYPE_PEER;
 
 	int s = sceNetSocket("SceNpSignalingIoctl", SCE_NET_AF_INET, 6, 0);
 	ret = s;
 	if (s < 0)
 		return ret;
-	ret = SceNetInternal_333F9CB3(s, NP_SIG_IOCTL_ADD_PEER_KEY, ioctlBuf);
+	ret = SceNetInternal_333F9CB3(s, NP_SIG_IOCTL_ADD_PEER_KEY, &keyArg);
 	sceNetSocketClose(s);
 	if (ret < 0)
 		return ret;
@@ -689,65 +703,74 @@ static int sigEstablishConn(NpSigGlobal *g, NpSigConn *conn)
 static void sigHandleImpsAck(NpSigGlobal *g, NpSigPipeMsg pipeMsg)
 {
 	NpSigConn *conn = NULL;
-	int ret = sigConnLookupBySeq(g, (SceInt32)pipeMsg.arg1, &conn);
+	int ret = sigConnLookupBySeq(g, (SceInt32)pipeMsg.id, &conn);
 
 	if (ret >= 0) {
 		conn->impsSeqId = 0;
-		if (pipeMsg.type == NP_SIG_MSG_IMPS_ACK) {
-			if (conn->state == NP_SIG_STATE_OFFER_SENT) {
+		switch (pipeMsg.type) {
+		case NP_SIG_MSG_IMPS_ACK:
+			switch (conn->state) {
+			case NP_SIG_STATE_OFFER_SENT:
 				if ((conn->flags & NP_SIG_CONN_FLAG_PEER_OFFERED) != 0) {
+					SceSize sent;
 					sigConnSetState(conn, NP_SIG_STATE_PROBING);
 					conn->deadlineTime =
 						sceKernelGetProcessTimeWide() + 10000000ULL;
-					NpSigPipeMsg msg;
-					SceSize sent;
-					msg.type = NP_SIG_MSG_ECHO_TIMER;
-					msg.arg1 = conn->connId;
-					ret = sceKernelSendMsgPipe(g->eventPipeId, &msg,
-								   sizeof(msg), 1, &sent, NULL);
+					/* the handled message is reused as the echo timer request */
+					pipeMsg.type = NP_SIG_MSG_ECHO_TIMER;
+					pipeMsg.id = conn->connId;
+					ret = sceKernelSendMsgPipe(g->eventPipeId, &pipeMsg,
+								   sizeof(pipeMsg), 1, &sent, NULL);
 				} else {
 					sigConnSetState(conn, NP_SIG_STATE_WAIT_OFFER);
 				}
-			} else if (conn->state == NP_SIG_STATE_SELECT_SENT) {
+				break;
+			case NP_SIG_STATE_SELECT_SENT:
 				if ((conn->flags & NP_SIG_CONN_FLAG_PEER_SELECTED) != 0)
 					ret = sigEstablishConn(g, conn);
 				else
 					sigConnSetState(conn, NP_SIG_STATE_WAIT_SELECT);
+				break;
 			}
-		} else if (pipeMsg.type == NP_SIG_MSG_IMPS_ERR) {
-			if (conn->state == NP_SIG_STATE_OFFER_SENT ||
-			    conn->state == NP_SIG_STATE_SELECT_SENT)
-				ret = (int)pipeMsg.arg2;
+			break;
+		case NP_SIG_MSG_IMPS_ERR:
+			switch (conn->state) {
+			case NP_SIG_STATE_OFFER_SENT:
+			case NP_SIG_STATE_SELECT_SENT:
+				ret = (int)pipeMsg.value;
+				break;
+			}
+			break;
 		}
 	}
 
-	if (conn != NULL) {
-		if (ret < 0)
-			sigConnTerminate(g, conn, ret);
+	if (conn != NULL && ret < 0)
+		sigConnTerminate(g, conn, ret, 3);
+	if (conn != NULL)
 		sigConnRelease(g, conn);
-	}
 }
 
 static void sigHandleConnDead(NpSigGlobal *g, NpSigPipeMsg pipeMsg)
 {
-	NpSigPeerPayload *payload = (NpSigPeerPayload *)(SceUIntPtr)pipeMsg.arg2;
 	NpSigConn *conn = NULL;
-	int err = SCE_NP_SIGNALING_ERROR_TERMINATED_BY_PEER;
+	NpSigPeerPayload *payload = (NpSigPeerPayload *)(SceUIntPtr)pipeMsg.value;
+	int ret = 0;
 
-	if (pipeMsg.type == NP_SIG_MSG_PEER_TERM) {
-		int r = sigConnLookupById(g, pipeMsg.arg1, &conn);
-		if (r < 0)
-			err = r;
-	} else if (pipeMsg.type == NP_SIG_MSG_CONN_STALE) {
-		int r = sigConnLookupByIdAny(g, pipeMsg.arg1, &conn);
-		if (r < 0)
-			err = r;
+	switch (pipeMsg.type) {
+	case NP_SIG_MSG_PEER_TERM:
+		ret = sigConnLookupById(g, pipeMsg.id, &conn);
+		break;
+	case NP_SIG_MSG_CONN_STALE:
+		ret = sigConnLookupByIdAny(g, pipeMsg.id, &conn);
+		break;
 	}
+	if (ret >= 0)
+		ret = SCE_NP_SIGNALING_ERROR_TERMINATED_BY_PEER;
 
-	if (conn != NULL) {
-		sigConnTerminate(g, conn, err);
+	if (conn != NULL && ret < 0)
+		sigConnTerminate(g, conn, ret, 3);
+	if (conn != NULL)
 		sigConnRelease(g, conn);
-	}
 	if (payload != NULL) {
 		if (payload->candidates != NULL)
 			sigFreeCandidateList(payload->candidates);
@@ -757,29 +780,31 @@ static void sigHandleConnDead(NpSigGlobal *g, NpSigPipeMsg pipeMsg)
 
 static void sigHandlePeerActiveEvent(NpSigGlobal *g, NpSigPipeMsg pipeMsg)
 {
-	NpSigPeerPayload *payload = (NpSigPeerPayload *)(SceUIntPtr)pipeMsg.arg2;
 	NpSigConn *conn = NULL;
-	int ret = sigConnLookupById(g, pipeMsg.arg1, &conn);
+	NpSigPeerPayload *payload = (NpSigPeerPayload *)(SceUIntPtr)pipeMsg.value;
+	int ret = sigConnLookupById(g, pipeMsg.id, &conn);
 
 	if (ret >= 0) {
-		if (pipeMsg.type == NP_SIG_MSG_PEER_ACTIVATED) {
+		switch (pipeMsg.type) {
+		case NP_SIG_MSG_PEER_ACTIVATED:
 			conn->flags |= NP_SIG_CONN_FLAG_PEER_ACTIVE;
 			if (conn->state == NP_SIG_STATE_ESTABLISHED) {
 				sigNotifyConn(conn, SCE_NP_SIGNALING_EVENT_PEER_ACTIVATED, 0);
 				sigNotifyConn(conn, SCE_NP_SIGNALING_EVENT_MUTUAL_ACTIVATED, 0);
 			}
-		} else if (pipeMsg.type == NP_SIG_MSG_PEER_DEACTIVATED) {
+			break;
+		case NP_SIG_MSG_PEER_DEACTIVATED:
 			conn->flags &= ~NP_SIG_CONN_FLAG_PEER_ACTIVE;
 			if (conn->state == NP_SIG_STATE_ESTABLISHED)
 				sigNotifyConn(conn, SCE_NP_SIGNALING_EVENT_PEER_DEACTIVATED, 0);
+			break;
 		}
 	}
 
-	if (conn != NULL) {
-		if (ret < 0)
-			sigConnTerminate(g, conn, ret);
+	if (conn != NULL && ret < 0)
+		sigConnTerminate(g, conn, ret, 3);
+	if (conn != NULL)
 		sigConnRelease(g, conn);
-	}
 	if (payload != NULL) {
 		if (payload->candidates != NULL)
 			sigFreeCandidateList(payload->candidates);
@@ -793,9 +818,9 @@ void sigHandleConnMsg(NpSigGlobal *g, NpSigPipeMsg pipeMsg)
 	case NP_SIG_MSG_ACTIVATE: {
 		NpSigCtx *ctx = NULL;
 		NpSigConn *conn = NULL;
-		int ret = sigCtxLookup(g, pipeMsg.arg3, &ctx);
+		int ret = sigCtxLookup(g, pipeMsg.extra, &ctx);
 		if (ret >= 0) {
-			ret = sigConnLookupById(g, pipeMsg.arg1, &conn);
+			ret = sigConnLookupById(g, pipeMsg.id, &conn);
 			if (ret >= 0) {
 				if (conn->state == NP_SIG_STATE_INIT) {
 					conn->remainingTimeoutUs = 30000000;
@@ -821,7 +846,7 @@ void sigHandleConnMsg(NpSigGlobal *g, NpSigPipeMsg pipeMsg)
 act_done:
 		if (ctx != NULL) {
 			if (conn != NULL && ret < 0)
-				sigConnTerminate(g, conn, ret);
+				sigConnTerminate(g, conn, ret, 3);
 			sigCtxRelease(g, ctx);
 		}
 		if (conn != NULL)
@@ -830,7 +855,7 @@ act_done:
 	}
 	case NP_SIG_MSG_DEACTIVATE: {
 		NpSigConn *conn = NULL;
-		int ret = sigConnLookupById(g, pipeMsg.arg1, &conn);
+		int ret = sigConnLookupById(g, pipeMsg.id, &conn);
 		if (ret >= 0 && conn->state == NP_SIG_STATE_ESTABLISHED && conn->ctxRefs == NULL) {
 			SceNpCommon_BDCD318E(&g->calloutCtx, &conn->timeoutCallout, NULL);
 			SceNpCommon_40724BEA(&g->calloutCtx, &conn->timeoutCallout, 60000000ULL,
@@ -842,11 +867,10 @@ act_done:
 					conn->flags &= ~NP_SIG_CONN_FLAG_NOTIFIED_ACTIVE;
 			}
 		}
-		if (conn != NULL) {
-			if (ret < 0)
-				sigConnTerminate(g, conn, ret);
+		if (conn != NULL && ret < 0)
+			sigConnTerminate(g, conn, ret, 3);
+		if (conn != NULL)
 			sigConnRelease(g, conn);
-		}
 		break;
 	}
 	case NP_SIG_MSG_STUN_MAPPED_OK:
@@ -858,9 +882,9 @@ act_done:
 		sigHandleImpsAck(g, pipeMsg);
 		break;
 	case NP_SIG_MSG_PEER_OFFER: {
-		NpSigPeerPayload *payload = (NpSigPeerPayload *)(SceUIntPtr)pipeMsg.arg2;
+		NpSigPeerPayload *payload = (NpSigPeerPayload *)(SceUIntPtr)pipeMsg.value;
 		NpSigConn *conn = NULL;
-		int ret = sigConnLookupById(g, pipeMsg.arg1, &conn);
+		int ret = sigConnLookupById(g, pipeMsg.id, &conn);
 		if (ret >= 0) {
 			conn->peerSessionId = payload->sessionId1;
 			sceClibMemcpy_safe(conn->peerKey, payload->key, sizeof(conn->peerKey));
@@ -882,16 +906,15 @@ act_done:
 				NpSigPipeMsg msg;
 				SceSize sent;
 				msg.type = NP_SIG_MSG_ECHO_TIMER;
-				msg.arg1 = conn->connId;
+				msg.id = conn->connId;
 				ret = sceKernelSendMsgPipe(g->eventPipeId, &msg, sizeof(msg), 1,
 							   &sent, NULL);
 			}
 		}
-		if (conn != NULL) {
-			if (ret < 0)
-				sigConnTerminate(g, conn, ret);
+		if (conn != NULL && ret < 0)
+			sigConnTerminate(g, conn, ret, 3);
+		if (conn != NULL)
 			sigConnRelease(g, conn);
-		}
 		if (payload != NULL) {
 			if (payload->candidates != NULL)
 				sigFreeCandidateList(payload->candidates);
@@ -900,10 +923,10 @@ act_done:
 		break;
 	}
 	case NP_SIG_MSG_PEER_SELECT: {
-		NpSigPeerPayload *payload = (NpSigPeerPayload *)(SceUIntPtr)pipeMsg.arg2;
+		NpSigPeerPayload *payload = (NpSigPeerPayload *)(SceUIntPtr)pipeMsg.value;
 		NpSigConn *conn = NULL;
 		int order = 0;
-		int ret = sigConnLookupById(g, pipeMsg.arg1, &conn);
+		int ret = sigConnLookupById(g, pipeMsg.id, &conn);
 		if (ret >= 0) {
 			ret = sceNpCmpNpIdInOrder(&conn->localNpId, &conn->peerNpId, &order);
 			if (ret >= 0) {
@@ -936,11 +959,10 @@ act_done:
 					ret = sigEstablishConn(g, conn);
 			}
 		}
-		if (conn != NULL) {
-			if (ret < 0)
-				sigConnTerminate(g, conn, ret);
+		if (conn != NULL && ret < 0)
+			sigConnTerminate(g, conn, ret, 3);
+		if (conn != NULL)
 			sigConnRelease(g, conn);
-		}
 		if (payload != NULL) {
 			if (payload->candidates != NULL)
 				sigFreeCandidateList(payload->candidates);
@@ -954,50 +976,47 @@ act_done:
 		break;
 	case NP_SIG_MSG_CONN_TIMEOUT: {
 		NpSigConn *conn = NULL;
-		int ret = sigConnLookupById(g, pipeMsg.arg1, &conn);
+		int ret = sigConnLookupById(g, pipeMsg.id, &conn);
 		if (ret >= 0)
 			ret = SCE_NP_SIGNALING_ERROR_TIMEOUT;
 		if (conn != NULL) {
-			sigConnTerminate(g, conn, ret);
+			sigConnTerminate(g, conn, ret, 3);
 			sigConnRelease(g, conn);
 		}
 		break;
 	}
 	case NP_SIG_MSG_STUN_READY: {
 		NpSigConn *conn = NULL;
-		int ret = sigConnLookupById(g, pipeMsg.arg1, &conn);
+		int ret = sigConnLookupById(g, pipeMsg.id, &conn);
 		if (ret >= 0 && (conn->state == NP_SIG_STATE_WAIT_GLOBAL_STUN ||
 				 conn->state == NP_SIG_STATE_WAIT_CONN_STUN))
 			ret = sigSendCandidateOffer(g, conn);
-		if (conn != NULL) {
-			if (ret < 0)
-				sigConnTerminate(g, conn, ret);
+		if (conn != NULL && ret < 0)
+			sigConnTerminate(g, conn, ret, 3);
+		if (conn != NULL)
 			sigConnRelease(g, conn);
-		}
 		break;
 	}
 	case NP_SIG_MSG_TERMINATE: {
 		NpSigConn *conn = NULL;
-		int ret = sigConnLookupById(g, pipeMsg.arg1, &conn);
+		int ret = sigConnLookupById(g, pipeMsg.id, &conn);
 		if (ret >= 0)
 			ret = SCE_NP_SIGNALING_ERROR_TERMINATED_BY_MYSELF;
-		if (conn != NULL) {
-			if (ret < 0)
-				sigConnTerminate(g, conn, ret);
+		if (conn != NULL && ret < 0)
+			sigConnTerminate(g, conn, ret, 3);
+		if (conn != NULL)
 			sigConnRelease(g, conn);
-		}
 		break;
 	}
 	case NP_SIG_MSG_RETRY_HANDSHAKE: {
 		NpSigConn *conn = NULL;
-		int ret = sigConnLookupById(g, pipeMsg.arg1, &conn);
+		int ret = sigConnLookupById(g, pipeMsg.id, &conn);
 		if (ret >= 0 && conn->state == NP_SIG_STATE_WAIT_RETRY)
 			ret = sigStartHandshake(g, conn);
-		if (conn != NULL) {
-			if (ret < 0)
-				sigConnTerminate(g, conn, ret);
+		if (conn != NULL && ret < 0)
+			sigConnTerminate(g, conn, ret, 3);
+		if (conn != NULL)
 			sigConnRelease(g, conn);
-		}
 		break;
 	}
 	case NP_SIG_MSG_CONN_STUN_OK:

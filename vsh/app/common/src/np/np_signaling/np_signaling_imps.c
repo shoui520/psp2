@@ -5,9 +5,9 @@
 
 typedef struct NpSigRawReqPacket {
 	SceInt32 kind;				/* +0x00: 1 or 2 */
-	SceInt32 reserved1;			/* +0x04 */
+	SceInt32 reserved;			/* +0x04: zero, as in the response and error packets */
 	SceInt32 seqId;				/* +0x08 */
-	SceInt32 reserved2;			/* +0x0C */
+	SceInt32 errorCode;			/* +0x0C: zero; the error packet's slot */
 	SceNpId toNpId;				/* +0x10..+0x33 */
 	SceNpId fromNpId;			/* +0x34..+0x57 */
 	SceSize payloadTotal;			/* +0x58: bodySize + 8 */
@@ -59,8 +59,8 @@ static void sigImpsDispatchRawMsg(const NpSigRawRecvPacket *pkt);
 static int sigRawMsgStart(int type, SceSize maxSize, int queueCount, NpSigRawMsgHandler cb);
 static int sigRawMsgStop(void);
 static int sigRawMsgSendReq(const void *msg, SceSize size);
-static int sigRawMsgSendResp(const void *msg, SceSize size);
-static int sigRawMsgSendErr(const void *msg, SceSize size);
+static int sigRawMsgSendResp(const NpSigRawRespPacket *msg, SceSize size);
+static int sigRawMsgSendErr(const NpSigRawErrPacket *msg, SceSize size);
 static int sigRawMsgReceive(void *buf, SceSize size, int *receivedOut);
 
 int sigImpsInit(NpSigImpsCallback cb)
@@ -198,8 +198,8 @@ int sigImpsPoll(void)
 		case 2:
 			ev.kind = 1;
 			ev.data.seqId = pkt.seqId;
-			ev.data.arg2 = &pkt.fromNpId;
-			ev.data.arg3 = &pkt.toNpId;
+			ev.data.from = &pkt.fromNpId;
+			ev.data.to = &pkt.toNpId;
 			ev.data.msgType = pkt.msgType;
 			ev.data.body = pkt.body;
 			ev.data.bodySize = pkt.bodySize;
@@ -208,8 +208,8 @@ int sigImpsPoll(void)
 		case 3:
 			ev.kind = 2;
 			ev.data.seqId = pkt.seqId;
-			ev.data.arg2 = &pkt.fromNpId;
-			ev.data.arg3 = &pkt.toNpId;
+			ev.data.from = &pkt.fromNpId;
+			ev.data.to = &pkt.toNpId;
 			ev.data.msgType = pkt.msgType;
 			ev.data.body = pkt.body;
 			ev.data.bodySize = pkt.bodySize;
@@ -218,7 +218,7 @@ int sigImpsPoll(void)
 		case 4:
 			ev.kind = 3;
 			ev.data.seqId = pkt.seqId;
-			ev.data.arg2 = (void *)(SceUIntPtr)(*(const SceInt32 *)&pkt.toNpId);
+			ev.data.from = (void *)(SceUIntPtr)(*(const SceInt32 *)&pkt.toNpId);
 			s_impsCallback(&ev);
 			break;
 		default:
@@ -237,8 +237,8 @@ static void sigImpsDispatchRawMsg(const NpSigRawRecvPacket *pkt)
 	case 2:
 		ev.kind = 1;
 		ev.data.seqId = pkt->seqId;
-		ev.data.arg2 = (void *)&pkt->fromNpId;
-		ev.data.arg3 = (void *)&pkt->toNpId;
+		ev.data.from = (void *)&pkt->fromNpId;
+		ev.data.to = (void *)&pkt->toNpId;
 		ev.data.msgType = pkt->msgType;
 		ev.data.body = (void *)pkt->body;
 		ev.data.bodySize = pkt->bodySize;
@@ -247,8 +247,8 @@ static void sigImpsDispatchRawMsg(const NpSigRawRecvPacket *pkt)
 	case 3:
 		ev.kind = 2;
 		ev.data.seqId = pkt->seqId;
-		ev.data.arg2 = (void *)&pkt->fromNpId;
-		ev.data.arg3 = (void *)&pkt->toNpId;
+		ev.data.from = (void *)&pkt->fromNpId;
+		ev.data.to = (void *)&pkt->toNpId;
 		ev.data.msgType = pkt->msgType;
 		ev.data.body = (void *)pkt->body;
 		ev.data.bodySize = pkt->bodySize;
@@ -257,7 +257,7 @@ static void sigImpsDispatchRawMsg(const NpSigRawRecvPacket *pkt)
 	case 4:
 		ev.kind = 3;
 		ev.data.seqId = pkt->seqId;
-		ev.data.arg2 = (void *)(SceUIntPtr)(*(const SceInt32 *)&pkt->toNpId);
+		ev.data.from = (void *)(SceUIntPtr)(*(const SceInt32 *)&pkt->toNpId);
 		s_impsCallback(&ev);
 		break;
 	default:
@@ -294,24 +294,24 @@ static int sigRawMsgSendReq(const void *msg, SceSize size)
 	return sigRawMsgClientSend(sigRawMsgClientGet(), msg, size);
 }
 
-static int sigRawMsgSendResp(const void *msg, SceSize size)
+static int sigRawMsgSendResp(const NpSigRawRespPacket *msg, SceSize size)
 {
 	if (msg == NULL)
 		return NP_IMPS_RAW_ERR_INVALID_ARG;
-	if (*(const SceInt32 *)msg != 3)
+	if (msg->kind != 3)
 		return NP_IMPS_RAW_ERR_INVALID_MSG;
-	if (((const SceInt32 *)msg)[2] == 0)
+	if (msg->seqId == 0)
 		return NP_IMPS_RAW_ERR_NO_SEQ;
 	return sigRawMsgClientSend(sigRawMsgClientGet(), msg, size);
 }
 
-static int sigRawMsgSendErr(const void *msg, SceSize size)
+static int sigRawMsgSendErr(const NpSigRawErrPacket *msg, SceSize size)
 {
 	if (msg == NULL)
 		return NP_IMPS_RAW_ERR_INVALID_ARG;
-	if (*(const SceInt32 *)msg != 4)
+	if (msg->kind != 4)
 		return NP_IMPS_RAW_ERR_INVALID_MSG;
-	if (((const SceInt32 *)msg)[2] == 0)
+	if (msg->seqId == 0)
 		return NP_IMPS_RAW_ERR_NO_SEQ;
 	return sigRawMsgClientSend(sigRawMsgClientGet(), msg, size);
 }
