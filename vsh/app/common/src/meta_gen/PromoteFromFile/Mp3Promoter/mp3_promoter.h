@@ -89,7 +89,6 @@ public:
 
 uint16_t __attribute__((noinline)) ReadU16BE(const uint8_t *p);
 uint32_t __attribute__((noinline)) ReadU32BE(const uint8_t *p);
-const char *ParseId3Genre(const char **inOutStr);
 
 } /* namespace metagen */
 

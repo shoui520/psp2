@@ -25,10 +25,6 @@ int32_t AACPromoter::Release()
 	return 0;
 }
 
-AACPromoter::~AACPromoter()
-{
-}
-
 int32_t AACPromoter::Initialize()
 {
 	int32_t ret = Mp4ParserBase::Initialize();

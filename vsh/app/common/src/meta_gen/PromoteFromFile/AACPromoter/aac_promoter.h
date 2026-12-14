@@ -29,7 +29,7 @@ public:
 	int32_t Reset();
 	bool __attribute__((noinline)) TypeNotEquals(const char *fourcc) const;
 	bool __attribute__((noinline)) TypeNotEqualsShifted(uint64_t packed, uint32_t shift) const;
-	int32_t CompareUuid(const uint32_t *uuid4) const;
+	int32_t __attribute__((noinline)) CompareUuid(const uint32_t *uuid4) const;
 
 	uint64_t m_size;		/* +0x08 */
 	char m_type[4];			/* +0x10 */
@@ -112,7 +112,7 @@ public:
 class AACPromoter : public Mp4ParserBase {
 public:
 	AACPromoter();
-	virtual ~AACPromoter();
+	virtual ~AACPromoter() {}
 
 	int32_t Initialize();
 	int32_t Release();

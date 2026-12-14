@@ -1,5 +1,5 @@
 /*
- * Mp3Promoter: ID3v2 frame and tag parser (Id3Frame, Id3TagParser, genre helpers).
+ * Mp3Promoter: ID3v2 frame and tag parser (Id3Frame, Id3TagParser).
  */
 #include "mp3_promoter.h"
 #include <std/string.h>
@@ -967,30 +967,6 @@ int32_t Id3TagParser::Parse(uint8_t *hdr10, BufferedFileReader *reader, int64_t 
 void Id3TagParser::SetOffset(uint32_t offset)
 {
 	m_frameOffset = offset;
-}
-
-const char *ParseId3Genre(const char **inOutStr)
-{
-	const char *p = *inOutStr;
-	if (*p != '(')
-		return NULL;
-
-	*inOutStr = p + 1;
-	if (p[1] == '(')
-		return NULL;
-
-	if ((sce_paf_look_ctype_table(p[1]) & 4) == 0) {
-		*inOutStr = p;
-		return NULL;
-	}
-
-	int32_t id = sce_paf_atoi(*inOutStr);
-	const char *name = GetId3GenreName(id);
-	if (name != NULL)
-		return name;
-
-	--(*inOutStr);
-	return NULL;
 }
 
 } /* namespace metagen */

@@ -13,6 +13,7 @@ psp2_module(vs0_vsh_common_mms_RiffPromoter KIND user COMPILER snc SOURCES
 	../buffered_file_reader.cpp
 	../sensme_client.cpp
 	../text_encoding.cpp
+	../id3_genre.cpp
 	../../../../../../../sys/sdk/target/src/libsnc/i64ops.c
 	../../../../../../../sys/sdk/target/src/libsnc/i64mod.c
 	../../../../../../../sys/sdk/target/src/libsnc/i32ops.c
@@ -27,7 +28,12 @@ target_include_directories(vs0_vsh_common_mms_RiffPromoter BEFORE PRIVATE
 	"${PSP2_SRC}/contrib/sqlite-3.7.6.3"
 )
 target_compile_definitions(vs0_vsh_common_mms_RiffPromoter PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(vs0_vsh_common_mms_RiffPromoter PRIVATE -Wl,--gc-sections)
+target_link_options(vs0_vsh_common_mms_RiffPromoter PRIVATE -Wl,--gc-sections
+	# psp2ld kept these, which nothing in the module calls
+	-Wl,--undefined=_ZN7metagen17MusicFileInfoUtilC2Ev -Wl,--undefined=_ZN7metagen17MusicFileInfoUtilD2Ev
+	-Wl,--undefined=_ZN7metagen13MusicDbWriterC2Ev -Wl,--undefined=_ZN7metagen13MusicDbWriterD2Ev
+	-Wl,--undefined=_ZN7metagen21TextEncodingConverterC2Ev -Wl,--undefined=_ZN7metagen21TextEncodingConverterD2Ev
+	-Wl,--undefined=_ZN7metagen12SensMeClientC2Ev)
 set_source_files_properties(
 	../../../../../../../sys/sdk/target/src/libsnc/i32ops.c
 	PROPERTIES COMPILE_DEFINITIONS LIBSNC_OMIT_MODULO

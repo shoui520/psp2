@@ -128,10 +128,10 @@ int32_t Mp3Promoter::ParseMpegHeader(int64_t startOffset, int32_t bufSize,
 				if (layer == 1) {
 					frameLen = padding * 4;
 				} else if (layer == 2) {
-					frameLen = (int32_t)((144000U * bitrateKbps) / (uint32_t)sampleRate) + padding;
+					frameLen = 144000 * (int32_t)bitrateKbps / sampleRate + padding;
 				} else if (layer == 3) {
-					uint32_t denom = (uint32_t)sampleRate << (((hdr & 0x80000U) == 0) ? 1 : 0);
-					frameLen = (int32_t)((144000U * bitrateKbps) / denom) + padding;
+					frameLen = 144000 * (int32_t)bitrateKbps / (sampleRate << (mpegVer - 1)) +
+						   padding;
 				} else {
 					frameLen = (int32_t)bitrateKbps + 4;
 				}

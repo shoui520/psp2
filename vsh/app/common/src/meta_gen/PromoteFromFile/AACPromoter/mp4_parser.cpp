@@ -82,6 +82,9 @@ static const uint8_t s_uuidSonyId3[16] = {
 
 uint32_t g_mp4ParseFlags = 0;
 
+/* "uuid" as the box type word reads it */
+static const uint32_t kMp4BoxTypeUuid = 0x64697575;
+
 static inline uint32_t LoadU32BE(const uint8_t *p)
 {
 	return (uint32_t)p[3] |
@@ -152,12 +155,12 @@ bool Mp4Box::TypeNotEqualsShifted(uint64_t packed, uint32_t shift) const
 
 int32_t Mp4Box::CompareUuid(const uint32_t *uuid4) const
 {
-	if (*(const uint32_t *)m_type != *(const uint32_t *)"uuid")
+	if (*(const uint32_t *)m_type != kMp4BoxTypeUuid)
 		return -1;
 
 	const uint32_t *cur = reinterpret_cast<const uint32_t *>(m_uuid);
-	for (int i = 0; i < 4; i++) {
-		if (uuid4[i] != cur[i])
+	for (int i = 0; i < 4; i++, uuid4++, cur++) {
+		if (*uuid4 != *cur)
 			return 1;
 	}
 	return 0;

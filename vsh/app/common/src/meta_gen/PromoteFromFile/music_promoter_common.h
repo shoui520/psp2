@@ -283,6 +283,7 @@ public:
 };
 
 const char *GetId3GenreName(int32_t genreId);
+const char *ParseId3Genre(const char **inOutStr);
 
 } /* namespace metagen */
 
