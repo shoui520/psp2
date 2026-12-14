@@ -31,6 +31,8 @@ int SceNetCtl_17FB44C4(const struct NetCtlNetConfig *config);
 int SceNetCtl_DD96DA85(void);
 /* the error an inet event ended with (request 0x20003) */
 int SceNetCtl_300E8877(int eventType, int *errorCode);
+/* whether the WLAN is switched on (the service's handler 0x48) */
+int SceNetCtl_C15740E9(int *enabled);
 
 #ifdef __cplusplus
 }
