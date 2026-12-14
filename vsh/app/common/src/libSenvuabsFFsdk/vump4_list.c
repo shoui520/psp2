@@ -174,19 +174,23 @@ int vump4_get_sgpd_nth(VuMp4SgpdNode *head, uint32_t index, VuMp4SgpdNode **out)
 
 int vump4_free_sgpd_list(VuMp4Context *ctx, VuMp4SgpdNode *head)
 {
-    if (!ctx)
-        return VUMP4_ERR_INVALID_ARG;
-    while (head) {
-        VuMp4SgpdNode *next = head->next;
-        if (head->entries) {
-            uint32_t i;
-            for (i = 0; i < head->alloc_count; i++)
-                vump4_pool_free(ctx, head->entries[i].data);
-            vump4_pool_free(ctx, head->entries);
-            head->entries = NULL;
+    int ret = VUMP4_OK;
+    if (!ctx) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        while (head) {
+            VuMp4SgpdNode *next = head->next;
+            if (head->entries) {
+                VuMp4SgpdEntry *entry = head->entries;
+                uint32_t i;
+                for (i = 0; i < head->alloc_count; i++, entry++)
+                    vump4_pool_free(ctx, entry->data);
+                vump4_pool_free(ctx, head->entries);
+                head->entries = NULL;
+            }
+            vump4_pool_free(ctx, head);
+            head = next;
         }
-        vump4_pool_free(ctx, head);
-        head = next;
     }
-    return VUMP4_OK;
+    return ret;
 }

@@ -126,7 +126,10 @@ static inline uint32_t vump4_be32(const uint8_t *p)
 
 static inline uint64_t vump4_be64(const uint8_t *p)
 {
-    return ((uint64_t)vump4_be32(p) << 32) | (uint64_t)vump4_be32(p + 4);
+    return ((uint64_t)p[0] << 56) | ((uint64_t)p[1] << 48) |
+           ((uint64_t)p[2] << 40) | ((uint64_t)p[3] << 32) |
+           ((uint64_t)p[4] << 24) | ((uint64_t)p[5] << 16) |
+           ((uint64_t)p[6] << 8)  | (uint64_t)p[7];
 }
 
 /* =========================================================================
@@ -412,7 +415,7 @@ typedef struct VuMp4SbgpNode {
     uint32_t version_flags;                                                     /* +0x00 */
     uint32_t grouping_type;                                                     /* +0x04 */
     uint32_t grouping_type_param;                                               /* +0x08 */
-    uint32_t pad_0c;                                                            /* +0x0C */
+    uint32_t reserved;                                                          /* +0x0C */
     uint32_t entry_count;                                                       /* +0x10 */
     VuMp4SbgpEntry *entries;                                                    /* +0x14 */
     struct VuMp4SbgpNode *next;                                                 /* +0x18 */
@@ -459,9 +462,7 @@ typedef struct VuMp4Track {
     uint32_t   media_hdr_type;                                                  /* +0x100 */
     uint16_t   vmhd_graphicsmode_or_smhd_balance;                               /* +0x104 */
     uint16_t   vmhd_opcolor[3];                                                 /* +0x106 */
-    uint32_t   pad_10c;                                                         /* +0x10C */
-    VuMp4ElstEntry   *elst_head;                                                /* +0x110 */
-    VuMp4ElstEntry   *elst_tail;                                                /* +0x114 */
+    VuMp4ElstList     elst;                                                     /* +0x10C */
     VuMp4DrefEntry   *dref_head;                                                /* +0x118 */
     VuMp4DrefEntry   *dref_tail;                                                /* +0x11C */
     VuMp4SampleEntry *stsd_head;                                                /* +0x120 */

@@ -258,19 +258,22 @@ void *memcpy(void *dst, const void *src, size_t n)
 /* 0x81000010 */
 int SceLibFflVuMp4_2DD28439(const VuMp4Context *params, VuMp4Context **out_ctx)
 {
+    int ret = VUMP4_OK;
     VuMp4Context *ctx;
 
-    if (params == NULL || out_ctx == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-
-    ctx = (VuMp4Context *)params->malloc_fn(params->user_ctx, sizeof(VuMp4Context));
-    if (ctx == NULL)
-        return VUMP4_ERR_NO_MEMORY;
-
-    params->memset_fn(params->user_ctx, ctx, 0, sizeof(VuMp4Context));
-    params->memcpy_fn(params->user_ctx, ctx, 0x38, params, 0x38);
-    *out_ctx = ctx;
-    return VUMP4_OK;
+    if (params == NULL || out_ctx == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        ctx = (VuMp4Context *)params->malloc_fn(params->user_ctx, sizeof(VuMp4Context));
+        if (ctx == NULL) {
+            ret = VUMP4_ERR_NO_MEMORY;
+        } else {
+            params->memset_fn(params->user_ctx, ctx, 0, sizeof(VuMp4Context));
+            params->memcpy_fn(params->user_ctx, ctx, 0x38, params, 0x38);
+            *out_ctx = ctx;
+        }
+    }
+    return ret;
 }
 
 /* 0x8100006c */
@@ -444,19 +447,22 @@ int SceLibFflVuMp4_C1EEFC84(uint64_t value, uint32_t src_timescale, uint32_t dst
 /* 0x810006e2 */
 int SceLibFflVuMp4_03ED506A(VuMp4Context *ctx, VuMp4PoolStats *out)
 {
-    if (ctx == NULL || out == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-    if (ctx->pool1_limit < ctx->pool1_used || ctx->pool2_limit < ctx->pool2_used)
-        return VUMP4_ERR_INTERNAL;
+    int ret = VUMP4_OK;
 
-    vump4_memset(ctx, out, 0, sizeof(VuMp4PoolStats));
-    out->pool1_limit = ctx->pool1_limit;
-    out->pool1_used = ctx->pool1_used;
-    out->pool1_free = ctx->pool1_limit - ctx->pool1_used;
-    out->pool2_limit = ctx->pool2_limit;
-    out->pool2_used = ctx->pool2_used;
-    out->pool2_free = ctx->pool2_limit - ctx->pool2_used;
-    return VUMP4_OK;
+    if (ctx == NULL || out == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else if (ctx->pool1_limit < ctx->pool1_used || ctx->pool2_limit < ctx->pool2_used) {
+        ret = VUMP4_ERR_INTERNAL;
+    } else {
+        vump4_memset(ctx, out, 0, sizeof(VuMp4PoolStats));
+        out->pool1_limit = ctx->pool1_limit;
+        out->pool1_used = ctx->pool1_used;
+        out->pool1_free = ctx->pool1_limit - ctx->pool1_used;
+        out->pool2_limit = ctx->pool2_limit;
+        out->pool2_used = ctx->pool2_used;
+        out->pool2_free = ctx->pool2_limit - ctx->pool2_used;
+    }
+    return ret;
 }
 
 /* 0x81000778 */
@@ -501,35 +507,32 @@ int SceLibFflVuMp4_18AF7E91(VuMp4Parser *parser, void *io, uint64_t offset, uint
 
     if (parser == NULL || io == NULL || size < 8 || out_id == NULL) {
         ret = VUMP4_ERR_INVALID_ARG;
-        goto cleanup;
-    }
-
-    new_id = parser->next_init_id + 1;
-    seg = (VuMp4InitSeg *)vump4_pool_alloc(parser->ctx, 1, sizeof(VuMp4InitSeg));
-    if (seg == NULL) {
-        ret = VUMP4_ERR_NO_MEMORY;
-        goto cleanup;
-    }
-
-    seg->io_handle = io;
-    seg->id = new_id;
-    seg->next = NULL;
-
-    ret = vump4_parse_init_seg(parser->ctx, io, offset, size, &seg->body);
-    if (ret == VUMP4_OK) {
-        if (parser->init_head != NULL) {
-            parser->init_tail->next = seg;
-            parser->init_tail = parser->init_tail->next;
+    } else {
+        new_id = parser->next_init_id + 1;
+        seg = (VuMp4InitSeg *)vump4_pool_alloc(parser->ctx, 1, sizeof(VuMp4InitSeg));
+        if (seg == NULL) {
+            ret = VUMP4_ERR_NO_MEMORY;
         } else {
-            parser->init_head = seg;
-            parser->init_tail = seg;
+            seg->io_handle = io;
+            seg->id = new_id;
+            seg->next = NULL;
+
+            ret = vump4_parse_init_seg(parser->ctx, io, offset, size, &seg->body);
+            if (ret == VUMP4_OK) {
+                if (parser->init_head != NULL) {
+                    parser->init_tail->next = seg;
+                    parser->init_tail = parser->init_tail->next;
+                } else {
+                    parser->init_head = seg;
+                    parser->init_tail = seg;
+                }
+                seg = NULL;
+                parser->next_init_id++;
+                *out_id = new_id;
+            }
         }
-        seg = NULL;
-        parser->next_init_id++;
-        *out_id = new_id;
     }
 
-cleanup:
     if (parser != NULL)
         vump4_free_init_seg_list(parser->ctx, seg);
     return ret;
@@ -610,8 +613,8 @@ int SceLibFflVuMp4_85737DF2(VuMp4Parser *parser, uint32_t init_id, VuMp4InitSegI
                 info.flags |= 0x04;
             }
 
-            if (trak->elst_head != NULL) {
-                ret = vump4_count_elst(trak->elst_head, &cnt);
+            if (trak->elst.head != NULL) {
+                ret = vump4_count_elst(trak->elst.head, &cnt);
                 if (ret != VUMP4_OK)
                     return ret;
                 info.elst_count = cnt;
@@ -732,21 +735,27 @@ int SceLibFflVuMp4_72C4BA21(VuMp4Parser *parser, uint32_t init_id, uint32_t bran
     VuMp4InitSeg *seg = NULL;
     int ret;
 
-    if (parser == NULL || init_id == 0 || brand_idx == 0 || out_brand == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-
-    ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (seg == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (seg->body.ftyp_range.offset == 0 || seg->body.compat_brands == NULL)
-        return VUMP4_ERR_NOT_FOUND;
-    if ((seg->body.compat_brands_size >> 2) < (uint64_t)brand_idx)
-        return VUMP4_ERR_NOT_FOUND;
-
-    *out_brand = vump4_be32((const uint8_t *)&seg->body.compat_brands[brand_idx - 1]);
-    return VUMP4_OK;
+    if (parser == NULL || init_id == 0 || brand_idx == 0 || out_brand == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
+        if (ret == VUMP4_OK) {
+            if (seg == NULL) {
+                ret = VUMP4_ERR_INTERNAL;
+            } else if (seg->body.ftyp_range.offset == 0) {
+                ret = VUMP4_ERR_NOT_FOUND;
+            } else {
+                const uint8_t *brands = (const uint8_t *)seg->body.compat_brands;
+                uint64_t brands_size = seg->body.compat_brands_size;
+                if (brands == NULL || (brands_size >> 2) < (uint64_t)brand_idx) {
+                    ret = VUMP4_ERR_NOT_FOUND;
+                } else {
+                    *out_brand = vump4_be32(brands + brand_idx * 4 - 4);
+                }
+            }
+        }
+    }
+    return ret;
 }
 
 /* 0x81000e10 */
@@ -756,29 +765,32 @@ int SceLibFflVuMp4_C9CC3A57(VuMp4Parser *parser, uint32_t init_id, uint32_t elst
     VuMp4ElstEntry *ent = NULL;
     int ret;
 
-    if (parser == NULL || init_id == 0 || elst_idx == 0 || out == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-
-    ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (seg == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (seg->body.moov.trak_head == NULL)
-        return VUMP4_ERR_NOT_FOUND;
-
-    ret = vump4_get_elst_nth(seg->body.moov.trak_head->elst_head, elst_idx, &ent);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (ent == NULL)
-        return VUMP4_ERR_NOT_FOUND;
-
-    vump4_memset(parser->ctx, out, 0, sizeof(VuMp4ElstOut));
-    out->segment_duration = ent->segment_duration;
-    out->media_time = ent->media_time;
-    out->media_rate_integer = ent->media_rate_integer;
-    out->media_rate_fraction = ent->media_rate_fraction;
-    return VUMP4_OK;
+    if (parser == NULL || init_id == 0 || elst_idx == 0 || out == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
+        if (ret == VUMP4_OK) {
+            if (seg == NULL) {
+                ret = VUMP4_ERR_INTERNAL;
+            } else if (seg->body.moov.trak_head == NULL) {
+                ret = VUMP4_ERR_NOT_FOUND;
+            } else {
+                ret = vump4_get_elst_nth(seg->body.moov.trak_head->elst.head, elst_idx, &ent);
+                if (ret == VUMP4_OK) {
+                    if (ent == NULL) {
+                        ret = VUMP4_ERR_NOT_FOUND;
+                    } else {
+                        vump4_memset(parser->ctx, out, 0, sizeof(VuMp4ElstOut));
+                        out->segment_duration = ent->segment_duration;
+                        out->media_time = ent->media_time;
+                        out->media_rate_integer = ent->media_rate_integer;
+                        out->media_rate_fraction = ent->media_rate_fraction;
+                    }
+                }
+            }
+        }
+    }
+    return ret;
 }
 
 /* 0x81000ec4 */
@@ -1079,36 +1091,48 @@ int SceLibFflVuMp4_C313011C(VuMp4Parser *parser, uint32_t init_id, uint32_t stsd
     VuMp4InitSeg *seg = NULL;
     VuMp4SampleEntry *ent = NULL;
     VuMp4EsdsInfo *esds;
+    void *raw_data;
+    uint64_t raw_size;
     int ret;
 
-    if (parser == NULL || init_id == 0 || stsd_idx == 0 || buf == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-
-    ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (seg == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (seg->body.moov.trak_head == NULL)
-        return VUMP4_ERR_NOT_FOUND;
-
-    ret = vump4_get_stsd_nth(seg->body.moov.trak_head->stsd_head, stsd_idx, &ent);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (ent == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (ent->kind != VUMP4_ENTRY_AUDIO_ESDS)
-        return VUMP4_ERR_UNSUPPORTED;
-
-    esds = ent->u.audio.esds;
-    if (esds == NULL || esds->raw_size == 0)
-        return VUMP4_ERR_NOT_FOUND;
-    if ((uint64_t)buf_size < esds->raw_size)
-        return VUMP4_ERR_INVALID_ARG;
-
-    vump4_memset(parser->ctx, buf, 0, (uint64_t)buf_size);
-    vump4_memcpy(parser->ctx, buf, (uint64_t)buf_size, esds->raw_data, esds->raw_size);
-    return VUMP4_OK;
+    if (parser == NULL || init_id == 0 || stsd_idx == 0 || buf == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
+        if (ret == VUMP4_OK) {
+            if (seg == NULL) {
+                ret = VUMP4_ERR_INTERNAL;
+            } else if (seg->body.moov.trak_head == NULL) {
+                ret = VUMP4_ERR_NOT_FOUND;
+            } else {
+                ret = vump4_get_stsd_nth(seg->body.moov.trak_head->stsd_head, stsd_idx, &ent);
+                if (ret == VUMP4_OK) {
+                    if (ent == NULL) {
+                        ret = VUMP4_ERR_INTERNAL;
+                    } else if (ent->kind != VUMP4_ENTRY_AUDIO_ESDS) {
+                        ret = VUMP4_ERR_UNSUPPORTED;
+                    } else {
+                        esds = ent->u.audio.esds;
+                        if (esds == NULL) {
+                            ret = VUMP4_ERR_NOT_FOUND;
+                        } else {
+                            raw_data = esds->raw_data;
+                            raw_size = esds->raw_size;
+                            if (raw_size == 0) {
+                                ret = VUMP4_ERR_NOT_FOUND;
+                            } else if ((uint64_t)buf_size < raw_size) {
+                                ret = VUMP4_ERR_INVALID_ARG;
+                            } else {
+                                vump4_memset(parser->ctx, buf, 0, (uint64_t)buf_size);
+                                vump4_memcpy(parser->ctx, buf, (uint64_t)buf_size, raw_data, raw_size);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return ret;
 }
 
 /* 0x810015c2 */
@@ -1117,36 +1141,48 @@ int SceLibFflVuMp4_CC958054(VuMp4Parser *parser, uint32_t init_id, uint32_t stsd
     VuMp4InitSeg *seg = NULL;
     VuMp4SampleEntry *ent = NULL;
     VuMp4EsdsInfo *esds;
+    void *dsi_data;
+    uint64_t dsi_size;
     int ret;
 
-    if (parser == NULL || init_id == 0 || stsd_idx == 0 || buf == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-
-    ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (seg == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (seg->body.moov.trak_head == NULL)
-        return VUMP4_ERR_NOT_FOUND;
-
-    ret = vump4_get_stsd_nth(seg->body.moov.trak_head->stsd_head, stsd_idx, &ent);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (ent == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (ent->kind != VUMP4_ENTRY_AUDIO_ESDS)
-        return VUMP4_ERR_UNSUPPORTED;
-
-    esds = ent->u.audio.esds;
-    if (esds == NULL || esds->dsi.size == 0)
-        return VUMP4_ERR_NOT_FOUND;
-    if ((uint64_t)buf_size < esds->dsi.size)
-        return VUMP4_ERR_INVALID_ARG;
-
-    vump4_memset(parser->ctx, buf, 0, (uint64_t)buf_size);
-    vump4_memcpy(parser->ctx, buf, (uint64_t)buf_size, esds->dsi.data, esds->dsi.size);
-    return VUMP4_OK;
+    if (parser == NULL || init_id == 0 || stsd_idx == 0 || buf == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
+        if (ret == VUMP4_OK) {
+            if (seg == NULL) {
+                ret = VUMP4_ERR_INTERNAL;
+            } else if (seg->body.moov.trak_head == NULL) {
+                ret = VUMP4_ERR_NOT_FOUND;
+            } else {
+                ret = vump4_get_stsd_nth(seg->body.moov.trak_head->stsd_head, stsd_idx, &ent);
+                if (ret == VUMP4_OK) {
+                    if (ent == NULL) {
+                        ret = VUMP4_ERR_INTERNAL;
+                    } else if (ent->kind != VUMP4_ENTRY_AUDIO_ESDS) {
+                        ret = VUMP4_ERR_UNSUPPORTED;
+                    } else {
+                        esds = ent->u.audio.esds;
+                        if (esds == NULL) {
+                            ret = VUMP4_ERR_NOT_FOUND;
+                        } else {
+                            dsi_data = esds->dsi.data;
+                            dsi_size = esds->dsi.size;
+                            if (dsi_size == 0) {
+                                ret = VUMP4_ERR_NOT_FOUND;
+                            } else if ((uint64_t)buf_size < dsi_size) {
+                                ret = VUMP4_ERR_INVALID_ARG;
+                            } else {
+                                vump4_memset(parser->ctx, buf, 0, (uint64_t)buf_size);
+                                vump4_memcpy(parser->ctx, buf, (uint64_t)buf_size, dsi_data, dsi_size);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return ret;
 }
 
 /* 0x810016cc */
@@ -1396,8 +1432,8 @@ int SceLibFflVuMp4_C4DEA34A(VuMp4Parser *parser, uint32_t init_id, uint32_t stsd
 
     vump4_memset(parser->ctx, &info, 0, sizeof(info));
     if (sinf->frma != NULL) {
-        info.flags |= 1;
         info.frma = *sinf->frma;
+        info.flags |= 1;
     }
     if (sinf->tenc != NULL) {
         info.tenc_is_encrypted = sinf->tenc->is_encrypted;
@@ -1419,34 +1455,38 @@ int SceLibFflVuMp4_E239B748(VuMp4Parser *parser, uint32_t init_id, uint32_t stsd
     VuMp4RinfInfo *rinf;
     int ret;
 
-    if (parser == NULL || init_id == 0 || stsd_idx == 0 || buf == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-
-    ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (seg == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (seg->body.moov.trak_head == NULL)
-        return VUMP4_ERR_NOT_FOUND;
-
-    ret = vump4_get_stsd_nth(seg->body.moov.trak_head->stsd_head, stsd_idx, &ent);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (ent == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (ent->kind != VUMP4_ENTRY_VIDEO_AVC)
-        return VUMP4_ERR_UNSUPPORTED;
-
-    rinf = ent->u.video.rinf;
-    if (rinf == NULL || rinf->raw_size == 0)
-        return VUMP4_ERR_NOT_FOUND;
-    if ((uint64_t)buf_size < rinf->raw_size)
-        return VUMP4_ERR_INVALID_ARG;
-
-    vump4_memset(parser->ctx, buf, 0, (uint64_t)buf_size);
-    vump4_memcpy(parser->ctx, buf, (uint64_t)buf_size, rinf->raw_data, rinf->raw_size);
-    return VUMP4_OK;
+    if (parser == NULL || init_id == 0 || stsd_idx == 0 || buf == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
+        if (ret == VUMP4_OK) {
+            if (seg == NULL) {
+                ret = VUMP4_ERR_INTERNAL;
+            } else if (seg->body.moov.trak_head == NULL) {
+                ret = VUMP4_ERR_NOT_FOUND;
+            } else {
+                ret = vump4_get_stsd_nth(seg->body.moov.trak_head->stsd_head, stsd_idx, &ent);
+                if (ret == VUMP4_OK) {
+                    if (ent == NULL) {
+                        ret = VUMP4_ERR_INTERNAL;
+                    } else if (ent->kind != VUMP4_ENTRY_VIDEO_AVC) {
+                        ret = VUMP4_ERR_UNSUPPORTED;
+                    } else {
+                        rinf = ent->u.video.rinf;
+                        if (rinf->raw_size == 0) {
+                            ret = VUMP4_ERR_NOT_FOUND;
+                        } else if ((uint64_t)buf_size < rinf->raw_size) {
+                            ret = VUMP4_ERR_INVALID_ARG;
+                        } else {
+                            vump4_memset(parser->ctx, buf, 0, (uint64_t)buf_size);
+                            vump4_memcpy(parser->ctx, buf, (uint64_t)buf_size, rinf->raw_data, rinf->raw_size);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return ret;
 }
 
 /* 0x81001dba */
@@ -1458,43 +1498,46 @@ int SceLibFflVuMp4_621E3874(VuMp4Parser *parser, uint32_t init_id, uint32_t stsd
     VuMp4RinfOut info;
     int ret;
 
-    if (parser == NULL || init_id == 0 || stsd_idx == 0 || out == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-
-    ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (seg == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (seg->body.moov.trak_head == NULL)
-        return VUMP4_ERR_NOT_FOUND;
-
-    ret = vump4_get_stsd_nth(seg->body.moov.trak_head->stsd_head, stsd_idx, &ent);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (ent == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (ent->kind != VUMP4_ENTRY_VIDEO_AVC)
-        return VUMP4_ERR_UNSUPPORTED;
-
-    rinf = ent->u.video.rinf;
-    if (rinf == NULL)
-        return VUMP4_ERR_NOT_FOUND;
-
-    vump4_memset(parser->ctx, &info, 0, sizeof(info));
-    if (rinf->frma != NULL) {
-        info.flags |= 1;
-        info.frma = *rinf->frma;
+    if (parser == NULL || init_id == 0 || stsd_idx == 0 || out == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
+        if (ret == VUMP4_OK) {
+            if (seg == NULL) {
+                ret = VUMP4_ERR_INTERNAL;
+            } else if (seg->body.moov.trak_head == NULL) {
+                ret = VUMP4_ERR_NOT_FOUND;
+            } else {
+                ret = vump4_get_stsd_nth(seg->body.moov.trak_head->stsd_head, stsd_idx, &ent);
+                if (ret == VUMP4_OK) {
+                    if (ent == NULL) {
+                        ret = VUMP4_ERR_INTERNAL;
+                    } else if (ent->kind != VUMP4_ENTRY_VIDEO_AVC) {
+                        ret = VUMP4_ERR_UNSUPPORTED;
+                    } else {
+                        rinf = ent->u.video.rinf;
+                        if (rinf == NULL) {
+                            ret = VUMP4_ERR_NOT_FOUND;
+                        } else {
+                            vump4_memset(parser->ctx, &info, 0, sizeof(info));
+                            if (rinf->frma != NULL) {
+                                info.frma = *rinf->frma;
+                                info.flags |= 1;
+                            }
+                            if (rinf->stvi != NULL) {
+                                info.stvi_single_view_allowed = rinf->stvi->single_view_allowed;
+                                info.stvi_stereo_scheme = rinf->stvi->stereo_scheme;
+                                info.stvi_ext_size = (uint32_t)rinf->stvi->ext_size;
+                                info.flags |= 2;
+                            }
+                            vump4_memcpy(parser->ctx, out, sizeof(info), &info, sizeof(info));
+                        }
+                    }
+                }
+            }
+        }
     }
-    if (rinf->stvi != NULL) {
-        info.stvi_single_view_allowed = rinf->stvi->single_view_allowed;
-        info.stvi_stereo_scheme = rinf->stvi->stereo_scheme;
-        info.stvi_ext_size = (uint32_t)rinf->stvi->ext_size;
-        info.flags |= 2;
-    }
-
-    vump4_memcpy(parser->ctx, out, sizeof(info), &info, sizeof(info));
-    return VUMP4_OK;
+    return ret;
 }
 
 /* 0x81001ea6 */
@@ -1624,22 +1667,19 @@ int SceLibFflVuMp4_76DBE453(VuMp4Parser *parser, void *io, uint64_t offset, uint
 
     if (parser == NULL || io == NULL || size < 8 || out_list == NULL) {
         ret = VUMP4_ERR_INVALID_ARG;
-        goto cleanup;
+    } else {
+        list = (VuMp4BoxList *)vump4_pool_alloc(parser->ctx, 1, sizeof(VuMp4BoxList));
+        if (list == NULL) {
+            ret = VUMP4_ERR_NO_MEMORY;
+        } else {
+            ret = vump4_scan_boxes(parser->ctx, io, offset, size, list);
+            if (ret == VUMP4_OK) {
+                *out_list = list;
+                list = NULL;
+            }
+        }
     }
 
-    list = (VuMp4BoxList *)vump4_pool_alloc(parser->ctx, 1, sizeof(VuMp4BoxList));
-    if (list == NULL) {
-        ret = VUMP4_ERR_NO_MEMORY;
-        goto cleanup;
-    }
-
-    ret = vump4_scan_boxes(parser->ctx, io, offset, size, list);
-    if (ret == VUMP4_OK) {
-        *out_list = list;
-        list = NULL;
-    }
-
-cleanup:
     if (parser != NULL)
         vump4_free_box_list(parser->ctx, list);
     return ret;
@@ -1781,10 +1821,10 @@ int SceLibFflVuMp4_8A7EE21B(VuMp4Parser *parser, uint32_t media_id, VuMp4MediaSe
         return VUMP4_ERR_INTERNAL;
 
     if (seg->styp_range.offset != 0) {
-        info.flags |= 1;
         info.styp_major_brand = seg->major_brand;
         info.styp_minor_version = seg->minor_version;
         info.styp_compat_count = (uint32_t)(seg->compat_brands_size >> 2);
+        info.flags |= 1;
     }
 
     if (seg->sidx_head != NULL) {
@@ -1816,21 +1856,27 @@ int SceLibFflVuMp4_36F6C278(VuMp4Parser *parser, uint32_t media_id, uint32_t bra
     VuMp4MediaSeg *seg = NULL;
     int ret;
 
-    if (parser == NULL || media_id == 0 || brand_idx == 0 || out_brand == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-
-    ret = vump4_find_media_seg(parser->media_head, media_id, &seg);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (seg == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (seg->styp_range.offset == 0 || seg->compat_brands == NULL)
-        return VUMP4_ERR_NOT_FOUND;
-    if ((seg->compat_brands_size >> 2) < (uint64_t)brand_idx)
-        return VUMP4_ERR_NOT_FOUND;
-
-    *out_brand = vump4_be32((const uint8_t *)&seg->compat_brands[brand_idx - 1]);
-    return VUMP4_OK;
+    if (parser == NULL || media_id == 0 || brand_idx == 0 || out_brand == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        ret = vump4_find_media_seg(parser->media_head, media_id, &seg);
+        if (ret == VUMP4_OK) {
+            if (seg == NULL) {
+                ret = VUMP4_ERR_INTERNAL;
+            } else if (seg->styp_range.offset == 0) {
+                ret = VUMP4_ERR_NOT_FOUND;
+            } else {
+                const uint8_t *brands = (const uint8_t *)seg->compat_brands;
+                uint64_t brands_size = seg->compat_brands_size;
+                if (brands == NULL || (brands_size >> 2) < (uint64_t)brand_idx) {
+                    ret = VUMP4_ERR_NOT_FOUND;
+                } else {
+                    *out_brand = vump4_be32(brands + brand_idx * 4 - 4);
+                }
+            }
+        }
+    }
+    return ret;
 }
 
 /* 0x81002640 */
@@ -1843,41 +1889,47 @@ int SceLibFflVuMp4_BDE7E438(VuMp4Parser *parser, uint32_t media_id, uint32_t sid
     uint32_t ssix_index = 0;
     int ret;
 
-    if (parser == NULL || media_id == 0 || sidx_idx == 0 || out == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-
-    ret = vump4_find_media_seg(parser->media_head, media_id, &seg);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (seg == NULL)
-        return VUMP4_ERR_INTERNAL;
-
-    ret = vump4_get_sidx_nth(seg->sidx_head, sidx_idx, &sidx);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (sidx == NULL)
-        return VUMP4_ERR_INTERNAL;
-
-    ret = vump4_find_ssix_by_sidx(seg->ssix_head, sidx_idx, &ssix);
-    if (ret != VUMP4_OK && ret != VUMP4_ERR_NOT_FOUND)
-        return ret;
-    if (ret == VUMP4_OK) {
-        if (ssix == NULL)
-            return VUMP4_ERR_INTERNAL;
-        has_ssix = 1;
-        ssix_index = ssix->ssix_index;
+    if (parser == NULL || media_id == 0 || sidx_idx == 0 || out == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        ret = vump4_find_media_seg(parser->media_head, media_id, &seg);
+        if (ret == VUMP4_OK) {
+            if (seg == NULL) {
+                ret = VUMP4_ERR_INTERNAL;
+            } else {
+                ret = vump4_get_sidx_nth(seg->sidx_head, sidx_idx, &sidx);
+                if (ret == VUMP4_OK) {
+                    if (sidx == NULL) {
+                        ret = VUMP4_ERR_INTERNAL;
+                    } else {
+                        ret = vump4_find_ssix_by_sidx(seg->ssix_head, sidx_idx, &ssix);
+                        if (ret == VUMP4_OK) {
+                            if (ssix == NULL) {
+                                ret = VUMP4_ERR_INTERNAL;
+                            } else {
+                                has_ssix = 1;
+                                ssix_index = ssix->ssix_index;
+                            }
+                        } else if (ret == VUMP4_ERR_NOT_FOUND) {
+                            ret = VUMP4_OK;
+                        }
+                        if (ret == VUMP4_OK) {
+                            out->box_offset = sidx->box_range.offset;
+                            out->box_size = sidx->box_range.size;
+                            out->reference_id = sidx->reference_id;
+                            out->timescale = sidx->timescale;
+                            out->earliest_presentation_time = sidx->earliest_presentation_time;
+                            out->first_offset = sidx->first_offset;
+                            out->reference_count = sidx->reference_count;
+                            out->has_ssix = has_ssix;
+                            out->ssix_index = ssix_index;
+                        }
+                    }
+                }
+            }
+        }
     }
-
-    out->box_offset = sidx->box_range.offset;
-    out->box_size = sidx->box_range.size;
-    out->reference_id = sidx->reference_id;
-    out->timescale = sidx->timescale;
-    out->earliest_presentation_time = sidx->earliest_presentation_time;
-    out->first_offset = sidx->first_offset;
-    out->reference_count = sidx->reference_count;
-    out->has_ssix = has_ssix;
-    out->ssix_index = ssix_index;
-    return VUMP4_OK;
+    return ret;
 }
 
 /* 0x81002716 */
@@ -1886,34 +1938,36 @@ int SceLibFflVuMp4_8E4BE7AD(VuMp4Parser *parser, uint32_t media_id, uint32_t sid
 {
     VuMp4MediaSeg *seg = NULL;
     VuMp4SidxNode *sidx = NULL;
-    VuMp4SidxRef *ref;
     int ret;
 
-    if (parser == NULL || media_id == 0 || sidx_idx == 0 || ref_idx == 0 || out == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-
-    ret = vump4_find_media_seg(parser->media_head, media_id, &seg);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (seg == NULL)
-        return VUMP4_ERR_INTERNAL;
-
-    ret = vump4_get_sidx_nth(seg->sidx_head, sidx_idx, &sidx);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (sidx == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (ref_idx > sidx->reference_count)
-        return VUMP4_ERR_NOT_FOUND;
-
-    ref = &sidx->references[ref_idx - 1];
-    out->reference_type = (uint8_t)((ref->type_and_size >> 31) & 1);
-    out->referenced_size = ref->type_and_size & 0x7FFFFFFF;
-    out->subsegment_duration = ref->subsegment_duration;
-    out->starts_with_sap = (uint8_t)((ref->sap_word >> 31) & 1);
-    out->sap_type = (uint8_t)((ref->sap_word >> 28) & 7);
-    out->sap_delta_time = ref->sap_word & 0x0FFFFFFF;
-    return VUMP4_OK;
+    if (parser == NULL || media_id == 0 || sidx_idx == 0 || ref_idx == 0 || out == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        ret = vump4_find_media_seg(parser->media_head, media_id, &seg);
+        if (ret == VUMP4_OK) {
+            if (seg == NULL) {
+                ret = VUMP4_ERR_INTERNAL;
+            } else {
+                ret = vump4_get_sidx_nth(seg->sidx_head, sidx_idx, &sidx);
+                if (ret == VUMP4_OK) {
+                    if (sidx == NULL) {
+                        ret = VUMP4_ERR_INTERNAL;
+                    } else if (sidx->reference_count < ref_idx) {
+                        ret = VUMP4_ERR_NOT_FOUND;
+                    } else {
+                        VuMp4SidxRef *ref = &sidx->references[ref_idx - 1];
+                        out->reference_type = (uint8_t)((ref->type_and_size >> 31) & 1);
+                        out->referenced_size = ref->type_and_size & 0x7FFFFFFF;
+                        out->subsegment_duration = ref->subsegment_duration;
+                        out->starts_with_sap = (uint8_t)((ref->sap_word >> 31) & 1);
+                        out->sap_type = (uint8_t)((ref->sap_word >> 28) & 7);
+                        out->sap_delta_time = ref->sap_word & 0x0FFFFFFF;
+                    }
+                }
+            }
+        }
+    }
+    return ret;
 }
 
 /* 0x810027c4 */
@@ -1977,35 +2031,33 @@ int SceLibFflVuMp4_84E1EA8F(VuMp4Parser *parser, uint32_t media_id, uint32_t ssi
 {
     VuMp4MediaSeg *seg = NULL;
     VuMp4SsixNode *ssix = NULL;
-    VuMp4SsixSubseg *sub;
-    uint32_t word;
     int ret;
 
-    if (parser == NULL || media_id == 0 || ssix_idx == 0 || subseg_idx == 0 || range_idx == 0 || out == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-
-    ret = vump4_find_media_seg(parser->media_head, media_id, &seg);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (seg == NULL)
-        return VUMP4_ERR_INTERNAL;
-
-    ret = vump4_get_ssix_nth(seg->ssix_head, ssix_idx, &ssix);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (ssix == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (subseg_idx > ssix->subsegment_count)
-        return VUMP4_ERR_NOT_FOUND;
-
-    sub = &ssix->subsegments[subseg_idx - 1];
-    if (range_idx > sub->range_count)
-        return VUMP4_ERR_NOT_FOUND;
-
-    word = sub->ranges[range_idx - 1];
-    out->level = (uint8_t)((word >> 24) & 0xFF);
-    out->range_size = word & 0xFFFFFF;
-    return VUMP4_OK;
+    if (parser == NULL || media_id == 0 || ssix_idx == 0 || subseg_idx == 0 || range_idx == 0 || out == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        ret = vump4_find_media_seg(parser->media_head, media_id, &seg);
+        if (ret == VUMP4_OK) {
+            if (seg == NULL) {
+                ret = VUMP4_ERR_INTERNAL;
+            } else {
+                ret = vump4_get_ssix_nth(seg->ssix_head, ssix_idx, &ssix);
+                if (ret == VUMP4_OK) {
+                    if (ssix == NULL) {
+                        ret = VUMP4_ERR_INTERNAL;
+                    } else if (ssix->subsegment_count < subseg_idx) {
+                        ret = VUMP4_ERR_NOT_FOUND;
+                    } else if (ssix->subsegments[subseg_idx - 1].range_count < range_idx) {
+                        ret = VUMP4_ERR_NOT_FOUND;
+                    } else {
+                        out->level = (uint8_t)((ssix->subsegments[subseg_idx - 1].ranges[range_idx - 1] >> 24) & 0xFF);
+                        out->range_size = ssix->subsegments[subseg_idx - 1].ranges[range_idx - 1] & 0xFFFFFF;
+                    }
+                }
+            }
+        }
+    }
+    return ret;
 }
 
 /* 0x81002974 */
@@ -2394,26 +2446,27 @@ int SceLibFflVuMp4_988706C8(VuMp4Parser *parser, uint32_t media_id, uint32_t sgp
 int SceLibFflVuMp4_298165CD(VuMp4Parser *parser, uint32_t media_id, uint32_t *out_count)
 {
     VuMp4MediaSeg *seg = NULL;
-    uint32_t cnt = 0;
+    uint32_t cnt;
     int ret;
 
-    if (parser == NULL || media_id == 0 || out_count == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-
-    ret = vump4_find_media_seg(parser->media_head, media_id, &seg);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (seg == NULL)
-        return VUMP4_ERR_INTERNAL;
-
-    ret = vump4_check_cur_sample_state(seg);
-    if (ret != VUMP4_OK)
-        return ret;
-
-    vump4_memset(parser->ctx, &cnt, 0, sizeof(cnt));
-    ret = vump4_get_subs_entry_count(parser->ctx, seg->cur_moof->traf->subs, &cnt);
-    if (ret == VUMP4_OK)
-        *out_count = cnt;
+    if (parser == NULL || media_id == 0 || out_count == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        ret = vump4_find_media_seg(parser->media_head, media_id, &seg);
+        if (ret == VUMP4_OK) {
+            if (seg == NULL) {
+                ret = VUMP4_ERR_INTERNAL;
+            } else {
+                ret = vump4_check_cur_sample_state(seg);
+                if (ret == VUMP4_OK) {
+                    vump4_memset(parser->ctx, &cnt, 0, sizeof(cnt));
+                    ret = vump4_get_subs_entry_count(parser->ctx, seg->cur_moof->traf->subs, &cnt);
+                    if (ret == VUMP4_OK)
+                        *out_count = cnt;
+                }
+            }
+        }
+    }
     return ret;
 }
 

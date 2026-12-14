@@ -25,8 +25,9 @@ void vump4_free(VuMp4Context *ctx, void *ptr)
 
 uint64_t vump4_strnlen(const char *s, uint64_t maxlen)
 {
+    const uint8_t *p = (const uint8_t *)s;
     uint64_t n = 0;
-    while (n < maxlen && s[n] != '\0')
+    while (maxlen > n && p[n] != '\0')
         n++;
     return n;
 }

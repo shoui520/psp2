@@ -32,23 +32,27 @@ int vump4_u64_mul_128(uint64_t a, uint64_t b, uint64_t *out_hi, uint64_t *out_lo
 
 int vump4_u64_shl_128(uint64_t a, uint32_t shift, uint64_t *out_hi, uint64_t *out_lo)
 {
+    int ret = VUMP4_OK;
     uint64_t hi = 0;
     uint64_t lo = 0;
 
-    if (!out_hi || !out_lo || shift > 127)
-        return VUMP4_ERR_INVALID_ARG;
-
-    if (shift == 0) {
-        lo = a;
-    } else if (shift >= 64) {
-        hi = a << (shift - 64);
+    if (!out_hi || !out_lo) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else if (shift > 127) {
+        ret = VUMP4_ERR_INVALID_ARG;
     } else {
-        hi = a >> (64 - shift);
-        lo = a << shift;
+        if (shift == 0) {
+            lo = a;
+        } else if (shift < 64) {
+            hi = a >> (64 - shift);
+            lo = a << shift;
+        } else {
+            hi = a << (shift - 64);
+        }
+        *out_hi = hi;
+        *out_lo = lo;
     }
-    *out_hi = hi;
-    *out_lo = lo;
-    return VUMP4_OK;
+    return ret;
 }
 
 int vump4_u128_div_u64(uint64_t hi, uint64_t lo, uint64_t divisor,

@@ -35,7 +35,7 @@ int vump4_free_track_list(VuMp4Context *ctx, VuMp4Track *head)
         return VUMP4_ERR_INVALID_ARG;
     while (head) {
         VuMp4Track *next = head->next;
-        vump4_free_elst_list(ctx, head->elst_head);
+        vump4_free_elst_list(ctx, head->elst.head);
         vump4_free_dref_list(ctx, head->dref_head);
         vump4_free_sample_entry_list(ctx, head->stsd_head);
         vump4_free_sbgp_list(ctx, head->sbgp_head);
@@ -67,19 +67,33 @@ int vump4_free_moov_info(VuMp4Context *ctx, VuMp4MoovInfo *moov)
     return VUMP4_OK;
 }
 
+static int vump4_free_init_seg_info(VuMp4Context *ctx, VuMp4InitBody *info)
+{
+    int ret = VUMP4_OK;
+    if (!ctx) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else if (info) {
+        vump4_pool_free(ctx, info->compat_brands);
+        info->compat_brands = NULL;
+        vump4_free_moov_info(ctx, &info->moov);
+    }
+    return ret;
+}
+
 int vump4_free_init_seg_list(VuMp4Context *ctx, VuMp4InitSeg *head)
 {
-    if (!ctx)
-        return VUMP4_ERR_INVALID_ARG;
-    while (head) {
-        VuMp4InitSeg *next = head->next;
-        vump4_pool_free(ctx, head->body.compat_brands);
-        head->body.compat_brands = NULL;
-        vump4_free_moov_info(ctx, &head->body.moov);
-        vump4_pool_free(ctx, head);
-        head = next;
+    int ret = VUMP4_OK;
+    if (!ctx) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        while (head) {
+            VuMp4InitSeg *next = head->next;
+            vump4_free_init_seg_info(ctx, &head->body);
+            vump4_pool_free(ctx, head);
+            head = next;
+        }
     }
-    return VUMP4_OK;
+    return ret;
 }
 
 int vump4_free_leva_box(VuMp4Context *ctx, VuMp4LevaBox *leva)
@@ -95,21 +109,25 @@ int vump4_free_leva_box(VuMp4Context *ctx, VuMp4LevaBox *leva)
 
 int vump4_free_ssix_list(VuMp4Context *ctx, VuMp4SsixNode *head)
 {
-    if (!ctx)
-        return VUMP4_ERR_INVALID_ARG;
-    while (head) {
-        VuMp4SsixNode *next = head->next;
-        if (head->subsegments) {
-            uint32_t i;
-            for (i = 0; i < head->alloc_count; i++)
-                vump4_pool_free(ctx, head->subsegments[i].ranges);
-            vump4_pool_free(ctx, head->subsegments);
-            head->subsegments = NULL;
+    int ret = VUMP4_OK;
+    if (!ctx) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        while (head) {
+            VuMp4SsixNode *next = head->next;
+            if (head->subsegments) {
+                VuMp4SsixSubseg *sub = head->subsegments;
+                uint32_t i;
+                for (i = 0; i < head->alloc_count; i++, sub++)
+                    vump4_pool_free(ctx, sub->ranges);
+                vump4_pool_free(ctx, head->subsegments);
+                head->subsegments = NULL;
+            }
+            vump4_pool_free(ctx, head);
+            head = next;
         }
-        vump4_pool_free(ctx, head);
-        head = next;
     }
-    return VUMP4_OK;
+    return ret;
 }
 
 int vump4_free_sidx_list(VuMp4Context *ctx, VuMp4SidxNode *head)
@@ -127,19 +145,21 @@ int vump4_free_sidx_list(VuMp4Context *ctx, VuMp4SidxNode *head)
 
 int vump4_free_subs_box(VuMp4Context *ctx, VuMp4SubsBox *subs)
 {
-    if (!ctx)
-        return VUMP4_ERR_INVALID_ARG;
-    if (subs) {
+    int ret = VUMP4_OK;
+    if (!ctx) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else if (subs) {
         if (subs->entries) {
+            VuMp4SubsEntry *entry = subs->entries;
             uint32_t i;
-            for (i = 0; i < subs->alloc_count; i++)
-                vump4_pool_free(ctx, subs->entries[i].subsamples);
+            for (i = 0; i < subs->alloc_count; i++, entry++)
+                vump4_pool_free(ctx, entry->subsamples);
             vump4_pool_free(ctx, subs->entries);
             subs->entries = NULL;
         }
         vump4_pool_free(ctx, subs);
     }
-    return VUMP4_OK;
+    return ret;
 }
 
 int vump4_free_saio_list(VuMp4Context *ctx, VuMp4SaioNode *head)
@@ -373,25 +393,30 @@ int vump4_find_media_seg(VuMp4MediaSeg *head, uint32_t id, VuMp4MediaSeg **out)
 
 int vump4_find_matching_saio(VuMp4SaioNode *head, VuMp4SaizNode *saiz, VuMp4SaioNode **out)
 {
-    if (!saiz)
-        return VUMP4_ERR_INVALID_ARG;
-    for (; head; head = head->next) {
-        int saio_has_type = (head->version_flags & 1) != 0;
-        if ((saiz->version_flags & 1) != 0) {
-            if (saio_has_type &&
-                saiz->aux_info_type == head->aux_info_type &&
-                saiz->aux_info_type_param == head->aux_info_type_param)
-                break;
-        } else {
-            if (!saio_has_type)
-                break;
+    int ret = VUMP4_OK;
+    if (!saiz) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        uint32_t saiz_has_type = saiz->version_flags & 1;
+        for (; head; head = head->next) {
+            uint32_t saio_has_type = head->version_flags & 1;
+            if (saiz_has_type) {
+                if (saio_has_type &&
+                    saiz->aux_info_type == head->aux_info_type &&
+                    saiz->aux_info_type_param == head->aux_info_type_param)
+                    break;
+            } else {
+                if (!saio_has_type)
+                    break;
+            }
+        }
+        if (!head) {
+            ret = VUMP4_ERR_NOT_FOUND;
+        } else if (out) {
+            *out = head;
         }
     }
-    if (!head)
-        return VUMP4_ERR_NOT_FOUND;
-    if (out)
-        *out = head;
-    return VUMP4_OK;
+    return ret;
 }
 
 int vump4_get_sbgp_nth(VuMp4SbgpNode *head, uint32_t index, VuMp4SbgpNode **out)

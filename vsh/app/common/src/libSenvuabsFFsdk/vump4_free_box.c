@@ -23,11 +23,16 @@ int vump4_free_dref_list(VuMp4Context *ctx, VuMp4DrefEntry *head)
         return VUMP4_ERR_INVALID_ARG;
     while (head) {
         VuMp4DrefEntry *next = head->next;
-        if (head->type == FOURCC_URN) {
+        switch (head->type) {
+        case FOURCC_URL:
+            vump4_pool_free(ctx, head->str1.data);
+            break;
+        case FOURCC_URN:
             vump4_pool_free(ctx, head->str1.data);
             vump4_pool_free(ctx, head->str2.data);
-        } else if (head->type == FOURCC_URL) {
-            vump4_pool_free(ctx, head->str1.data);
+            break;
+        default:
+            break;
         }
         vump4_pool_free(ctx, head);
         head = next;
