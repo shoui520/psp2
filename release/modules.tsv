@@ -67,29 +67,29 @@ os0/kd/bootimage/wlanbt	sys/internal/driver/src/wlanbt	os0:kd/bootimage/wlanbt	4
 os0/kd/bsod	sys/internal/kernel/src/bsod	os0:kd/bsod.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
 os0/kd/buserror	sys/internal/kernel/src/buserror	os0:kd/buserror.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
 os0/kd/crashdump	sys/internal/kernel/src/crashdump	os0:kd/crashdump.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
-os0/kd/dbgsdio	sys/internal/deci/dbgsdio	os0:kd/dbgsdio.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/dbgusb	sys/internal/deci/dbgusb	os0:kd/dbgusb.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_cpup	sys/internal/deci/deci4p_cpup	os0:kd/deci4p_cpup.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_ctrlp	sys/internal/deci/deci4p_ctrlp	os0:kd/deci4p_ctrlp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_dbgp	sys/internal/deci/deci4p_dbgp	os0:kd/deci4p_dbgp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_dfmgr	sys/internal/deci/deci4p_dfmgr	os0:kd/deci4p_dfmgr.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_drfp	sys/internal/deci/deci4p_drfp	os0:kd/deci4p_drfp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/dbgsdio	sys/internal/driver/src/dbgsdio	os0:kd/dbgsdio.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/dbgusb	sys/internal/driver/src/dbgusb	os0:kd/dbgusb.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_cpup	sys/internal/driver/src/dfmgr/cpup	os0:kd/deci4p_cpup.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_ctrlp	sys/internal/driver/src/dfmgr/ctrlp	os0:kd/deci4p_ctrlp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_dbgp	sys/internal/driver/src/dfmgr/dbgp	os0:kd/deci4p_dbgp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_dfmgr	sys/internal/driver/src/dfmgr/dfmgr	os0:kd/deci4p_dfmgr.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_drfp	sys/internal/driver/src/dfmgr/drfp	os0:kd/deci4p_drfp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
 os0/kd/deci4p_dtracep	sys/internal/driver/src/dfmgr/dtracep	os0:kd/deci4p_dtracep.skprx	4.000.000-DEBUG,3.650.011-TOOL	sdk	Sony's libdtrace source package (dtrace-cddl-src.zip, diff.txt): driver/src/dfmgr/dtracep/dtrace/cddl/dtrace.c
-os0/kd/deci4p_loadp	sys/internal/deci/deci4p_loadp	os0:kd/deci4p_loadp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_pamp	sys/internal/deci/deci4p_pamp	os0:kd/deci4p_pamp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_rdrfp	sys/internal/deci/deci4p_rdrfp	os0:kd/deci4p_rdrfp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_scttyp	sys/internal/deci/deci4p_scttyp	os0:kd/deci4p_scttyp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_sdbgp	sys/internal/deci/deci4p_sdbgp	os0:kd/deci4p_sdbgp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_sdeci2p	sys/internal/deci/deci4p_sdeci2p	os0:kd/deci4p_sdeci2p.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_sdfctl	sys/internal/deci/deci4p_sdfctl	os0:kd/deci4p_sdfctl.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_sdfmgr	sys/internal/deci/deci4p_sdfmgr	os0:kd/deci4p_sdfmgr.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_sdrfp	sys/internal/deci/deci4p_sdrfp	os0:kd/deci4p_sdrfp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_sttyp	sys/internal/deci/deci4p_sttyp	os0:kd/deci4p_sttyp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_tmcp	sys/internal/deci/deci4p_tmcp	os0:kd/deci4p_tmcp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_tsmp	sys/internal/deci/deci4p_tsmp	os0:kd/deci4p_tsmp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_ttyp	sys/internal/deci/deci4p_ttyp	os0:kd/deci4p_ttyp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_userp	sys/internal/deci/deci4p_userp	os0:kd/deci4p_userp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
-os0/kd/deci4p_vcp	sys/internal/deci/deci4p_vcp	os0:kd/deci4p_vcp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_loadp	sys/internal/driver/src/dfmgr/loadp	os0:kd/deci4p_loadp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_pamp	sys/internal/driver/src/dfmgr/pamp	os0:kd/deci4p_pamp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_rdrfp	sys/internal/driver/src/dfmgr/rdrfp	os0:kd/deci4p_rdrfp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_scttyp	sys/internal/driver/src/dfmgr/scttyp	os0:kd/deci4p_scttyp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_sdbgp	sys/internal/driver/src/dfmgr/sdbgp	os0:kd/deci4p_sdbgp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_sdeci2p	sys/internal/driver/src/dfmgr/sdeci2p	os0:kd/deci4p_sdeci2p.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_sdfctl	sys/internal/driver/src/dfmgr/sdfctl	os0:kd/deci4p_sdfctl.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_sdfmgr	sys/internal/driver/src/dfmgr/sdfmgr	os0:kd/deci4p_sdfmgr.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_sdrfp	sys/internal/driver/src/dfmgr/sdrfp	os0:kd/deci4p_sdrfp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_sttyp	sys/internal/driver/src/dfmgr/sttyp	os0:kd/deci4p_sttyp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_tmcp	sys/internal/driver/src/dfmgr/tmcp	os0:kd/deci4p_tmcp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_tsmp	sys/internal/driver/src/dfmgr/tsmp	os0:kd/deci4p_tsmp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_ttyp	sys/internal/driver/src/dfmgr/ttyp	os0:kd/deci4p_ttyp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_userp	sys/internal/driver/src/dfmgr/userp	os0:kd/deci4p_userp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/deci4p_vcp	sys/internal/driver/src/dfmgr/vcp	os0:kd/deci4p_vcp.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
 os0/kd/display	sys/internal/driver/src/display	os0:kd/display.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	hardware block -> driver/src (driver/src/gpu)
 os0/kd/dmacmgr	sys/internal/kernel/src/dmacmgr	os0:kd/dmacmgr.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
 os0/kd/enum_wakeup	sys/internal/driver/src/enum_wakeup	os0:kd/enum_wakeup.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	hardware block -> driver/src (driver/src/gpu)
@@ -115,7 +115,7 @@ os0/kd/pamgr	sys/internal/kernel/src/pamgr	os0:kd/pamgr.skprx	4.000.000-DEBUG,3.
 os0/kd/pcbc	sys/internal/driver/src/pcbc	os0:kd/pcbc.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	hardware block -> driver/src (driver/src/gpu)
 os0/kd/processmgr	sys/internal/kernel/src/processmgr	os0:kd/processmgr.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
 os0/kd/rtc	sys/internal/driver/src/rtc	os0:kd/rtc.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	hardware block -> driver/src (driver/src/gpu)
-os0/kd/sdbgsdio	sys/internal/deci/sdbgsdio	os0:kd/sdbgsdio.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
+os0/kd/sdbgsdio	sys/internal/driver/src/sdbgsdio	os0:kd/sdbgsdio.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	debug (deci): sys/internal/deci
 os0/kd/sdif	sys/internal/driver/src/sdif	os0:kd/sdif.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	hardware block -> driver/src (driver/src/gpu)
 os0/kd/sdstor	sys/internal/driver/src/sdstor	os0:kd/sdstor.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	hardware block -> driver/src (driver/src/gpu)
 os0/kd/sm_comm	sys/internal/kernel/src/sm_comm	os0:kd/sm_comm.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
