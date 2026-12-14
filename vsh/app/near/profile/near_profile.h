@@ -86,9 +86,9 @@ private:
 	bool m_canceled;
 	bool m_alreadyMounted;
 	bool m_mountFailed;
-	int m_reserved04;
+	int m_reservedBeforeConnection;
 	dbutil::Connection *m_dbConn;
-	int m_reserved0C;
+	int m_reservedBeforeHeap;
 	paf::memory::HeapAllocator *m_heap;
 };
 

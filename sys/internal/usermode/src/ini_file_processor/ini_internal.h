@@ -189,13 +189,13 @@ public:
 	virtual SceOff size() = 0;
 	virtual SceOff tell() = 0;
 	virtual const IniString *pathOf() = 0;
-	virtual int unused14() = 0;
+	virtual int defaultStatus() = 0;
 	virtual int copyFrom(IniFileBase *source, SceOff offset, SceSize limit, IniBuffer *buffer) = 0;
 	virtual const IniString *path();
 	virtual int openMode();
 	virtual int errorCode();
 	virtual int reopen() = 0;
-	virtual void unused20();
+	virtual void onFileEvent();
 	virtual void onError(int error);
 
 	IniString m_path;
@@ -222,7 +222,7 @@ public:
 	virtual SceOff size();
 	virtual SceOff tell();
 	virtual const IniString *pathOf();
-	virtual int unused14();
+	virtual int defaultStatus();
 	virtual int copyFrom(IniFileBase *source, SceOff offset, SceSize limit, IniBuffer *buffer);
 	virtual int reopen();
 
@@ -291,7 +291,7 @@ public:
 	virtual int set(const char *key, const char *value) = 0;
 	virtual int add(const char *key, const char *value) = 0;
 	virtual int remove(const char *key) = 0;
-	virtual int unused14() = 0;
+	virtual int defaultStatus() = 0;
 	virtual int lastError() = 0;
 	virtual SceSize count() = 0;
 	virtual int text(void **buf, int *length) = 0;
@@ -316,7 +316,7 @@ public:
 	virtual int set(const char *key, const char *value);
 	virtual int add(const char *key, const char *value);
 	virtual int remove(const char *key);
-	virtual int unused14();
+	virtual int defaultStatus();
 	virtual int lastError();
 	virtual SceSize count();
 	virtual int text(void **buf, int *length);

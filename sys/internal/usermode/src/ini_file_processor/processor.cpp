@@ -305,7 +305,7 @@ int IniProcessor::rewind()
 	return result;
 }
 
-int IniProcessor::unused14()
+int IniProcessor::defaultStatus()
 {
 	return 1;
 }

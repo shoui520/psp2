@@ -25,7 +25,7 @@ int IniFileBase::errorCode()
 	return m_error;
 }
 
-void IniFileBase::unused20()
+void IniFileBase::onFileEvent()
 {
 }
 
@@ -243,7 +243,7 @@ const IniString *IniFile::pathOf()
 	return &s_empty;
 }
 
-int IniFile::unused14()
+int IniFile::defaultStatus()
 {
 	return 0;
 }

@@ -136,9 +136,9 @@ NearProfileImpl::NearProfileImpl()
 	, m_canceled(false)
 	, m_alreadyMounted(false)
 	, m_mountFailed(false)
-	, m_reserved04(0)
+	, m_reservedBeforeConnection(0)
 	, m_dbConn(NULL)
-	, m_reserved0C(0)
+	, m_reservedBeforeHeap(0)
 	, m_heap(NULL)
 {
 }

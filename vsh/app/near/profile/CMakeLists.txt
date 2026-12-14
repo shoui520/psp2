@@ -45,3 +45,9 @@ target_link_options(vs0_sys_external_near_profile PRIVATE
 	-Wl,-u,sceBase64Encoder
 	-Wl,-u,sceBase64Decoder
 )
+set_source_files_properties(../../../../sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
+set_source_files_properties(
+	../../../../sys/internal/usermode/src/ini_file_processor/file.cpp
+	../../../../sys/internal/usermode/src/ini_file_processor/exports.cpp
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=16
+)
