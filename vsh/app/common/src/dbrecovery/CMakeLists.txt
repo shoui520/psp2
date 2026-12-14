@@ -5,9 +5,9 @@ set(MODULE_IMPORT_NAMES
 	vsh/app/common/src/meta_gen/MDGenerator/exports.yml
 	vsh/app/common/src/dbutil/exports.yml
 	vsh/app/common/src/sqlite/exports.yml
-	sys/internal/usermode/src/bXCe/exports.yml
-	sys/internal/usermode/src/ini_file_processor/exports.yml
-	sys/internal/usermode/src/common_gui_dialog/exports.yml
+	vsh/app/common/src/bXCe/exports.yml
+	vsh/app/common/src/ini_file_processor/exports.yml
+	vsh/cdlg/src/common_gui_dialog/exports.yml
 )
 set(dbr_auth_reset ${PSP2_SRC}/vsh/app/shell/src/auth_reset_plugin)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
@@ -153,7 +153,7 @@ target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/sys/internal/kernel/src/appmgr"
 	"${PSP2_SRC}/sys/internal/usermode/src"
 	"${PSP2_SRC}/sys/internal/usermode/src/fsutil"
-	"${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog"
+	"${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog"
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED UPDATE_MGR_STUB_ALL_CALLS VSH_IO_MOUNT_NO_PATH_SIZE CONSOLE_INFO_ENABLE_READ DBRECOVERY_LOCAL= SYSUPCHK_LOCAL=)
 target_link_options(${PSP2_TARGET} PRIVATE

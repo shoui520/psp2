@@ -11,7 +11,7 @@
 #include <xml/xml.h>
 #include <xml/xml_debug.h>
 #include <xml/xml_sax_document_handler.h>
-#include "../bXCe/bxce_internal.h"
+#include "../../../../../vsh/app/common/src/bXCe/bxce_internal.h"
 
 /* Placement operator new (matches 0x8100bd14) */
 inline void *operator new(size_t, void *ptr) throw()

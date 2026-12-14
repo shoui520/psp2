@@ -24,7 +24,7 @@
 #include <graphics/graphmem/graphmem.h>
 #include <graphics/surface/surface_pool.h>
 #include <common_gui_dialog/common_gui_dialog.h>
-#include "../../../../sys/internal/usermode/src/bXCe/bxce_internal.h"
+#include "../../../app/common/src/bXCe/bxce_internal.h"
 #include "../../../app/common/src/np/np_community/np_community.h"
 #include "fl_common.h"
 

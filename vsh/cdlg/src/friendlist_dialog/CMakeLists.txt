@@ -5,7 +5,7 @@ set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
 	vsh/app/common/src/sqlite/exports.yml
 	vsh/app/common/src/dbutil/exports.yml
-	sys/internal/usermode/src/common_gui_dialog/exports.yml
+	vsh/cdlg/src/common_gui_dialog/exports.yml
 	vsh/cdlg/src/cdlg_main/exports.yml
 	vsh/lowlayer/src/shell_svc/exports.yml
 )

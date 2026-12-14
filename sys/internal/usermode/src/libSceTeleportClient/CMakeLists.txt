@@ -27,19 +27,19 @@ psp2_module(vs0_sys_external_libSceTeleportClient KIND user COMPILER snc SOURCES
 	../libSceXml/xml_result.cpp
 	../libSceXml/types.cpp
 	../libSceXml/bxce_ext.cpp
-	../bXCe/mem_allocator.cpp
-	../bXCe/attribute.cpp
-	../bXCe/attribute_list.cpp
-	../bXCe/document.cpp
-	../bXCe/allocator.cpp
-	../bXCe/name_table.cpp
-	../bXCe/node_list.cpp
-	../bXCe/tokenizer.cpp
-	../bXCe/parser.cpp
-	../bXCe/serializer.cpp
-	../bXCe/clib.cpp
-	../bXCe/result.cpp
-	../bXCe/stack.cpp
+	../../../../../vsh/app/common/src/bXCe/mem_allocator.cpp
+	../../../../../vsh/app/common/src/bXCe/attribute.cpp
+	../../../../../vsh/app/common/src/bXCe/attribute_list.cpp
+	../../../../../vsh/app/common/src/bXCe/document.cpp
+	../../../../../vsh/app/common/src/bXCe/allocator.cpp
+	../../../../../vsh/app/common/src/bXCe/name_table.cpp
+	../../../../../vsh/app/common/src/bXCe/node_list.cpp
+	../../../../../vsh/app/common/src/bXCe/tokenizer.cpp
+	../../../../../vsh/app/common/src/bXCe/parser.cpp
+	../../../../../vsh/app/common/src/bXCe/serializer.cpp
+	../../../../../vsh/app/common/src/bXCe/clib.cpp
+	../../../../../vsh/app/common/src/bXCe/result.cpp
+	../../../../../vsh/app/common/src/bXCe/stack.cpp
 	../../../../sdk/target/src/sha256/libsha256.c
 	../../../../sdk/target/src/sha256/sha256.S
 	../../../../sdk/target/src/libsnc/unwind_pr0.c
@@ -47,7 +47,7 @@ psp2_module(vs0_sys_external_libSceTeleportClient KIND user COMPILER snc SOURCES
 )
 target_include_directories(vs0_sys_external_libSceTeleportClient PRIVATE
 	../libSceXml
-	../bXCe
+	../../../../../vsh/app/common/src/bXCe
 	"${PSP2_SRC}/sys/sdk/target/src/hmac"
 )
 target_compile_definitions(vs0_sys_external_libSceTeleportClient PRIVATE PSP2_STRIP_UNUSED)

@@ -19,14 +19,14 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/memory.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/scanner.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/string.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/file.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/temp_file.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/buffered_file.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/processor.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/exports.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/memory.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/scanner.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/string.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/file.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/temp_file.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/buffered_file.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/processor.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/exports.cpp
 	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
 )
 target_include_directories(${PSP2_TARGET} PRIVATE

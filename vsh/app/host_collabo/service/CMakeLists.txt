@@ -8,7 +8,7 @@ set(MODULE_IMPORT_NAMES
 	vsh/app/common/src/content_operation/exports.yml
 	vsh/app/common/src/mtp_client/exports.yml
 	vsh/app/common/src/host_collabo/av_content_handler/exports.yml
-	sys/internal/usermode/src/dbrecovery_utility/exports.yml
+	vsh/app/common/src/dbrecovery/utility/exports.yml
 )
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	av_copy_task.cpp

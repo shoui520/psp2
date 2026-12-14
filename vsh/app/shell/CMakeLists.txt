@@ -165,10 +165,10 @@ set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml
 	vsh/app/common/src/dbutil/exports.yml
 	vsh/app/shell/src/livespace_db/exports.yml
 	vsh/lowlayer/src/shell_svc/exports.yml
-	sys/internal/usermode/src/activity_db/exports.yml
-	sys/internal/usermode/src/bXCe/exports.yml
-	sys/internal/usermode/src/common_gui_dialog/exports.yml
-	sys/internal/usermode/src/ini_file_processor/exports.yml
+	vsh/app/common/src/activity_db/exports.yml
+	vsh/app/common/src/bXCe/exports.yml
+	vsh/cdlg/src/common_gui_dialog/exports.yml
+	vsh/app/common/src/ini_file_processor/exports.yml
 	vsh/app/common/src/sqlite/exports.yml
 	vsh/cdlg/src/npeula_dialog/state_check.imports.yml)
 psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES

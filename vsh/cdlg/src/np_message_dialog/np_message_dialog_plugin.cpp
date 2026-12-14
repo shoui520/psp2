@@ -19,8 +19,8 @@
 #include <versatileparam/idparam.h>
 #include <common/main_thread_call_list.h>
 #include <widget/w_scene.h>
-#include "../../../../sys/internal/usermode/src/bXCe/bxce_internal.h"
-#include "../../../../sys/internal/usermode/src/friend_select/friend_select_internal.h"
+#include "../../../app/common/src/bXCe/bxce_internal.h"
+#include "../friend_select/friend_select_internal.h"
 #include "../../../app/common/src/np/np_community/np_community.h"
 #include "../../../app/common/src/np/np_message_contacts/np_message_contacts.h"
 #include "../../../app/common/src/party_member_list_plugin/party_member_list.h"

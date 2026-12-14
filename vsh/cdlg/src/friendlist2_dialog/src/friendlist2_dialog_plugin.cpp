@@ -15,7 +15,7 @@
 #include <common/main_thread_call_list.h>
 #include "../../cdlg_mgr/common_dialog_mgr.h"
 #include "../../cdlg_main/common_dialog_main.h"
-#include "../../../../../sys/internal/usermode/src/friend_select/friend_select_internal.h"
+#include "../../friend_select/friend_select_internal.h"
 
 extern "C" {
 #include "../../../../paf/src/std/stdc++/atexit.h"

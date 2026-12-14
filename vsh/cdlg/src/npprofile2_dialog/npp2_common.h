@@ -51,7 +51,7 @@
 #include <widget/w_text_box.h>
 
 #include "common_gui_dialog/common_gui_dialog.h"
-#include "friend_select/friend_select_internal.h"
+#include <vsh/cdlg/src/friend_select/friend_select_internal.h>
 #include "np/activity/np_activity.h"
 #include "np/np_utility/np_utility.h"
 #include "np_common/np_common.h"

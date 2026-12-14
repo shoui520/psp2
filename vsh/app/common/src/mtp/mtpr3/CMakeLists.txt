@@ -1,7 +1,7 @@
 enable_language(CXX)
 set(MODULE_IMPORT_NAMES
 	vsh/paf/exports.yml
-	sys/internal/usermode/src/bXCe/exports.yml
+	vsh/app/common/src/bXCe/exports.yml
 )
 psp2_module(vs0_vsh_common_mtpr3 KIND user COMPILER snc SOURCES
 	mtpr3.cpp

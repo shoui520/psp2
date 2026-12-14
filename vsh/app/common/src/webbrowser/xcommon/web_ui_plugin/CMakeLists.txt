@@ -3,10 +3,9 @@ enable_language(CXX)
 # web browser UI plugin for downloads, uploads, auth dialogs, and select popups.
 set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
-	vsh/paf/web_map_view/exports.yml
 	vsh/lowlayer/src/shell_svc/exports.yml
 	vsh/lowlayer/src/ipmi_nongame/exports.yml
-	sys/internal/usermode/src/common_gui_dialog/exports.yml
+	vsh/cdlg/src/common_gui_dialog/exports.yml
 )
 psp2_module(vs0_sys_external_web_ui_plugin KIND user COMPILER snc SOURCES
 	web_ui_plugin.cpp

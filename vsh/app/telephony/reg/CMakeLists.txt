@@ -69,11 +69,11 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${TEL_COMMON}/src/telephony_internal.cpp
 	${TEL_SHELL_COMMON}/src/sms/tel_sms_message_helper.cpp
 	# common_gui_dialog + msg_dialog_util, linked in statically
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/layouts.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/error_dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/common_gui_dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/input_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/error_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/common_gui_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/input_dialog.cpp
 	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
 	${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
@@ -103,7 +103,7 @@ set_source_files_properties(${TEL_SHELL_COMMON}/src/tel_phone_number_util.cpp
 
 # error_dialog with a smaller inlining budget: the ErrorDialogParam copy goes into
 # SceCommonGuiDialog_20B141F1 (0x8102AEF4) as in Sony's, and nothing unused stays out of line
-set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/error_dialog.cpp
+set_source_files_properties(${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/error_dialog.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 
 # the transition takes the arl definitions only through the panel's header, so it has no copy

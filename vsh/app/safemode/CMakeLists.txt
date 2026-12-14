@@ -377,7 +377,7 @@ set_source_files_properties(${FT2_DIR}/setjmp.S PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 
 # bXCe (static XML library)
-set(sm_bxce "${PSP2_SRC}/sys/internal/usermode/src/bXCe")
+set(sm_bxce "${PSP2_SRC}/vsh/app/common/src/bXCe")
 set(sm_bxce_SOURCES
 	${sm_bxce}/attribute_list.cpp
 	${sm_bxce}/document.cpp
@@ -478,9 +478,9 @@ psp2_module(os0_ue_safemode KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 
 	# common_gui_dialog + msg_dialog_util (only the TUs Sony's static link pulls in)
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/layouts.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/common_gui_dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/common_gui_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/dialog.cpp
 	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
 
 	# bXCe
@@ -873,8 +873,8 @@ target_include_directories(os0_ue_safemode PRIVATE
 	"${PSP2_SRC}/sys/internal/kernel/src/appmgr"
 	"${PSP2_SRC}/sys/internal/usermode/src"
 	"${PSP2_SRC}/sys/internal/usermode/src/fsutil"
-	"${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog"
-	"${PSP2_SRC}/sys/internal/usermode/src/bXCe"
+	"${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog"
+	"${PSP2_SRC}/vsh/app/common/src/bXCe"
 	"${PSP2_SRC}/sys/sdk/target/src/deflt"
 	${sm_zlib_INCLUDE}
 	${sm_jpeg_INCLUDE}
@@ -1143,9 +1143,9 @@ set_source_files_properties(${sm_updater_SOURCES} PROPERTIES
 
 # common_gui_dialog + msg_dialog_util (built by Sony with SNC default autoinlinesize=40)
 set_source_files_properties(
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/layouts.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/common_gui_dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/common_gui_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/dialog.cpp
 	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
 	system_update_wordprocessor.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=40)

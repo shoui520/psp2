@@ -4,7 +4,7 @@ enable_language(CXX)
 # the libraries it links statically (libSceCes, libSceMd5, libsnc, fs_util, console_info, the
 # host collabo Wake-on-LAN sender and SceSblGcAuthMgr's stub).
 set(MODULE_IMPORT_NAMES vsh/paf/exports.yml vsh/app/common/src/sqlite/exports.yml
-	sys/internal/usermode/src/bXCe/exports.yml)
+	vsh/app/common/src/bXCe/exports.yml)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	module.c
 	mtp_core.cpp

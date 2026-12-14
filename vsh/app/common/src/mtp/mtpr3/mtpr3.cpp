@@ -9,7 +9,7 @@
 #include <std/stdlib.h>
 #include <std/string.h>
 
-#include "../../../../../../sys/internal/usermode/src/bXCe/bxce_internal.h"
+#include "../../bXCe/bxce_internal.h"
 #include "../../mtp_client/mtp_client_lib.h"
 
 #define MTPR3_ERROR_INVALID_ARGUMENT		((int)0x80106001)

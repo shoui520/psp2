@@ -4,11 +4,11 @@ enable_language(CXX)
 # parental control age restriction, game patch check, and system update check.
 set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
-	sys/internal/usermode/src/common_gui_dialog/exports.yml
+	vsh/cdlg/src/common_gui_dialog/exports.yml
 	vsh/cdlg/src/cdlg_main/exports.yml
 	vsh/lowlayer/src/shell_svc/exports.yml
 	sys/internal/usermode/src/libnet/exports.yml
-	sys/internal/usermode/src/bXCe/exports.yml
+	vsh/app/common/src/bXCe/exports.yml
 )
 
 psp2_module(vs0_sys_external_libcdlg_netcheck KIND user COMPILER snc SOURCES
@@ -42,19 +42,19 @@ psp2_module(vs0_sys_external_libcdlg_netcheck KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_jobs.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/game_update.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/bgdl_patch_client.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_app.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/list_edge_shader.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/list_edge.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/plane_shadow.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_ui.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_model.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_commerce.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_http.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_reg.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_job_queue.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_image_manager.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/list_edge_obj.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_eula.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_app.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge_shader.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/plane_shadow.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_ui.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_model.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_commerce.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_http.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_reg.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_job_queue.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_image_manager.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge_obj.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_eula.cpp
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha256.c
@@ -73,7 +73,7 @@ target_include_directories(vs0_sys_external_libcdlg_netcheck PRIVATE
 	"${PSP2_SRC}/vsh/paf"
 	"${PSP2_SRC}/sys/internal/include"
 	"${PSP2_SRC}/sys/internal/usermode/src"
-	"${PSP2_SRC}/sys/internal/usermode/src/signin_ext"
+	"${PSP2_SRC}/vsh/app/common/src/signin_ext"
 	"${PSP2_SRC}/vsh/app/common/src"
 	"${PSP2_SRC}/contrib/sqlite-3.7.6.3"
 	"${PSP2_SRC}/vsh/app/shell"
@@ -112,31 +112,31 @@ set_source_files_properties(
 	nc_signin_jobs.cpp
 	nc_sysupchk_plugin.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_sysupchk.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_app.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/list_edge.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/plane_shadow.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_ui.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_model.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_commerce.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_http.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_job_queue.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/list_edge_obj.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_eula.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_app.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/plane_shadow.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_ui.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_model.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_commerce.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_http.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_job_queue.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge_obj.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_eula.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/bgdl_patch_client.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/game_update.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_changeinfo.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
 )
 set_source_files_properties(
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/list_edge_shader.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge_shader.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=40"
 )
 set_source_files_properties(
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_image_manager.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_image_manager.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=15"
 )
 set_source_files_properties(
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_reg.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_reg.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=10"
 )
 set_source_files_properties(

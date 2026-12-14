@@ -219,39 +219,39 @@ vs0/data/external/webcore/ScePsp2Compat	vsh/browsercore/psp2/ScePsp2Compat	vs0:d
 vs0/data/external/webcore/SceWebKitModule	vsh/browsercore/psp2/SceWebKitModule	vs0:data/external/webcore/SceWebKitModule.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	browsercore beside ScePsp2Compat
 vs0/data/external/webcore/jx_web_filtering	vsh/lowlayer/src/web_filtering/prx	vs0:data/external/webcore/jx_web_filtering.suprx	3.650.011-TOOL,3.650.011-CEX	string	w:/Build/J.../vsh/lowlayer/src/web_filtering/prx/...
 vs0/data/external/webcore/vita_jsextobj	vsh/browsercore/psp2/vita_jsextobj	vs0:data/external/webcore/vita_jsextobj.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	browsercore beside ScePsp2Compat
-vs0/sys/external/activity_db	sys/internal/usermode/src/activity_db	vs0:sys/external/activity_db.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/activity_db	vsh/app/common/src/activity_db	vs0:sys/external/activity_db.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/adhoc_matching	sys/internal/usermode/src/adhoc_matching	vs0:sys/external/adhoc_matching.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/apputil	vsh/app/common/src/apputil	vs0:sys/external/apputil.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/apputil/webbrowser/webbrowser.cpp (1.500.151-TOOL; SceAppUtil)
-vs0/sys/external/apputil_ext	sys/internal/usermode/src/apputil_ext	vs0:sys/external/apputil_ext.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/apputil_ext	vsh/app/common/src/apputil/ext	vs0:sys/external/apputil_ext.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/audiocodec	sys/internal/usermode/src/audiocodec	vs0:sys/external/audiocodec.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/avcdec_for_player	sys/internal/usermode/src/avcdec_for_player	vs0:sys/external/avcdec_for_player.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/bXCe	sys/internal/usermode/src/bXCe	vs0:sys/external/bXCe.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/bgapputil	sys/internal/usermode/src/bgapputil	vs0:sys/external/bgapputil.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/common_gui_dialog	sys/internal/usermode/src/common_gui_dialog	vs0:sys/external/common_gui_dialog.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/dbrecovery_utility	sys/internal/usermode/src/dbrecovery_utility	vs0:sys/external/dbrecovery_utility.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/bXCe	vsh/app/common/src/bXCe	vs0:sys/external/bXCe.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/bgapputil	vsh/app/shell/src/bgapputil	vs0:sys/external/bgapputil.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/common_gui_dialog	vsh/cdlg/src/common_gui_dialog	vs0:sys/external/common_gui_dialog.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/dbrecovery_utility	vsh/app/common/src/dbrecovery/utility	vs0:sys/external/dbrecovery_utility.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/dbutil	vsh/app/common/src/dbutil	vs0:sys/external/dbutil.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/dbutil/../../../../paf/include/std/{allocator,string,vector} (3.200.010-CEXTOOL; SceDbutil)
-vs0/sys/external/friend_select	sys/internal/usermode/src/friend_select	vs0:sys/external/friend_select.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/incoming_dialog	sys/internal/usermode/src/incoming_dialog	vs0:sys/external/incoming_dialog.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/ini_file_processor	sys/internal/usermode/src/ini_file_processor	vs0:sys/external/ini_file_processor.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/friend_select	vsh/cdlg/src/friend_select	vs0:sys/external/friend_select.suprx	3.650.011-TOOL,3.650.011-CEX	string	../../../paf/include/std/allocator (depth 3 below vsh/)
+vs0/sys/external/incoming_dialog	vsh/app/shell/src/incoming_dialog	vs0:sys/external/incoming_dialog.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/ini_file_processor	vsh/app/common/src/ini_file_processor	vs0:sys/external/ini_file_processor.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceBeisobmf	sys/internal/usermode/src/libSceBeisobmf	vs0:sys/external/libSceBeisobmf.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceBemp2sys	sys/internal/usermode/src/libSceBemp2sys	vs0:sys/external/libSceBemp2sys.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceCompanionUtil	sys/internal/usermode/src/libSceCompanionUtil	vs0:sys/external/libSceCompanionUtil.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/libSceDtcpIp	sys/internal/usermode/src/libSceDtcpIp	vs0:sys/external/libSceDtcpIp.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libSceDtcpIp	dtcpip/libSceDtcpIp	vs0:sys/external/libSceDtcpIp.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceFt2	sys/internal/usermode/src/libSceFt2	vs0:sys/external/libSceFt2.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceJson	sys/internal/usermode/src/libSceJson	vs0:sys/external/libSceJson.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceMp4Rec	sys/internal/usermode/src/libSceMp4Rec	vs0:sys/external/libSceMp4Rec.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/libSceMusicExport	sys/internal/usermode/src/libSceMusicExport	vs0:sys/external/libSceMusicExport.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libSceMusicExport	vsh/app/musicbrowser/utility/music_export	vs0:sys/external/libSceMusicExport.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceNearDialogUtil	vsh/app/common/src/near_util/dialog	vs0:sys/external/libSceNearDialogUtil.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/near_util/client/near_util_service_ipc_client.cpp (dialog product)
 vs0/sys/external/libSceNearUtil	vsh/app/common/src/near_util	vs0:sys/external/libSceNearUtil.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/near_util/client/near_util_service_ipc_client.cpp
 vs0/sys/external/libScePhotoExport	vsh/app/photocam/utility/photo_export/client	vs0:sys/external/libScePhotoExport.suprx	3.650.011-TOOL,3.650.011-CEX	string	client sibling of vsh/app/photocam/utility/photo_export/server; embeds vsh/lowlayer/src/ipmi/*
-vs0/sys/external/libScePromoterUtil	sys/internal/usermode/src/libScePromoterUtil	vs0:sys/external/libScePromoterUtil.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libScePromoterUtil	vsh/app/shell/src/promoter_util	vs0:sys/external/libScePromoterUtil.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceScreenShot	vsh/app/shell/src/screenshot/client	vs0:sys/external/libSceScreenShot.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/shell/src/screenshot/client (0.990 SceScreenShot)
-vs0/sys/external/libSceShutterSound	sys/internal/usermode/src/libSceShutterSound	vs0:sys/external/libSceShutterSound.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libSceShutterSound	vsh/app/shell/src/shutter_sound	vs0:sys/external/libSceShutterSound.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceSqlite	vsh/app/common/src/sqlite_sdk	vs0:sys/external/libSceSqlite.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/sqlite_sdk (45 paths)
-vs0/sys/external/libSceTelephonyUtil	sys/internal/usermode/src/libSceTelephonyUtil	vs0:sys/external/libSceTelephonyUtil.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libSceTelephonyUtil	vsh/app/shell/src/telephony_util	vs0:sys/external/libSceTelephonyUtil.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceTeleportClient	sys/internal/usermode/src/libSceTeleportClient	vs0:sys/external/libSceTeleportClient.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/libSceTeleportServer	sys/internal/usermode/src/libSceTeleportServer	vs0:sys/external/libSceTeleportServer.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/libSceVideoExport	sys/internal/usermode/src/libSceVideoExport	vs0:sys/external/libSceVideoExport.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libSceTeleportServer	vsh/app/shell/src/teleport_server	vs0:sys/external/libSceTeleportServer.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libSceVideoExport	vsh/app/videoplayer/utility/video_export	vs0:sys/external/libSceVideoExport.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceVideoSearchEmpr	sys/internal/usermode/src/libSceVideoSearchEmpr	vs0:sys/external/libSceVideoSearchEmpr.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceXml	sys/internal/usermode/src/libSceXml	vs0:sys/external/libSceXml.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libatrac	sys/internal/usermode/src/libatrac	vs0:sys/external/libatrac.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
@@ -287,25 +287,25 @@ vs0/sys/external/libcdlg_savedata	vsh/cdlg/src/savedata_dialog	vs0:sys/external/
 vs0/sys/external/libcdlg_tw_login	vsh/cdlg/src/tw_login_dialog	vs0:sys/external/libcdlg_tw_login.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
 vs0/sys/external/libcdlg_twitter	vsh/cdlg/src/twitter_dialog	vs0:sys/external/libcdlg_twitter.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
 vs0/sys/external/libcdlg_videoimport	vsh/cdlg/src/videoimport_dialog	vs0:sys/external/libcdlg_videoimport.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/videoimport_dialog (9 paths)
-vs0/sys/external/libclipboard	sys/internal/usermode/src/libclipboard	vs0:sys/external/libclipboard.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libclipboard	vsh/app/shell/src/clipboard	vs0:sys/external/libclipboard.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libcodecengine_perf	sys/internal/usermode/src/libcodecengine_perf	vs0:sys/external/libcodecengine_perf.suprx	3.650.011-TOOL	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libdbg	sys/internal/usermode/src/libdbg	vs0:sys/external/libdbg.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libfiber	sys/internal/usermode/src/fiber	vs0:sys/external/libfiber.suprx	3.650.011-TOOL,3.650.011-CEX	string	sys/internal/usermode/src/fiber (9 paths)
 vs0/sys/external/libfios2	sys/internal/usermode/src/fios2	vs0:sys/external/libfios2.suprx	3.650.011-TOOL,3.650.011-CEX	string	sys/internal/usermode/src/fios2 (30 paths)
 vs0/sys/external/libg729	sys/internal/usermode/src/libg729	vs0:sys/external/libg729.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/libgameupdate	sys/internal/usermode/src/libgameupdate	vs0:sys/external/libgameupdate.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libgameupdate	vsh/app/shell/src/gameupdate	vs0:sys/external/libgameupdate.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libgxm_dbg_es4	sys/internal/usermode/src/libgxm_es4/dbg	vs0:sys/external/libgxm_dbg_es4.suprx	3.650.011-TOOL	pattern	debug build of libgxm_es4 (SceGxmDbg: the same exports, Sony's file names in its messages)
 vs0/sys/external/libhandwriting	sys/internal/usermode/src/libhandwriting	vs0:sys/external/libhandwriting.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libhttp	sys/internal/usermode/src/libhttp	vs0:sys/external/libhttp.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/libime	sys/internal/usermode/src/libime	vs0:sys/external/libime.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libime	vsh/lowlayer/src/ime	vs0:sys/external/libime.suprx	3.650.011-TOOL,3.650.011-CEX	string	embeds vsh/lowlayer/src/ipmi/* + Sony header vsh/lowlayer/include/ime/ime_vsh.h
 vs0/sys/external/libipmi_nongame	vsh/lowlayer/src/ipmi_nongame	vs0:sys/external/libipmi_nongame.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vsh/lowlayer/src/ipmi
 vs0/sys/external/liblocation	vsh/app/shell/src/liblocation/src/location_client	vs0:sys/external/liblocation.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/shell/src/liblocation/src/location_client/src (0.990 SceLibLocation)
 vs0/sys/external/liblocation_extension	vsh/app/shell/src/liblocation/src/location_extension	vs0:sys/external/liblocation_extension.suprx	3.650.011-TOOL,3.650.011-CEX	name	SceLibLocationExtension: <family>_<x> under its family, beside location_client (vsh/app/shell/src/liblocation/src)
 vs0/sys/external/liblocation_factory	vsh/app/shell/src/liblocation/src/location_factory	vs0:sys/external/liblocation_factory.suprx	3.650.011-TOOL,3.650.011-CEX	name	SceLibLocationFactory: <family>_<x> under its family, beside location_client (vsh/app/shell/src/liblocation/src)
 vs0/sys/external/liblocation_internal	vsh/app/shell/src/liblocation/src/location_internal	vs0:sys/external/liblocation_internal.suprx	3.650.011-TOOL,3.650.011-CEX	name	SceLibLocationInternal: a client of the shell's location services beside SceLibLocation (vsh/app/shell/src/liblocation)
 vs0/sys/external/libmln	vsh/app/common/src/libmarlin	vs0:sys/external/libmln.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	byte-identical copy of vs0:vsh/common/libmarlin (one Sony build): its folder
-vs0/sys/external/libmlnapplib	sys/internal/usermode/src/libmlnapplib	vs0:sys/external/libmlnapplib.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/libmlndownloader	sys/internal/usermode/src/libmlndownloader	vs0:sys/external/libmlndownloader.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libmlnapplib	vsh/app/common/src/libmarlin/applib	vs0:sys/external/libmlnapplib.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libmlndownloader	vsh/app/common/src/libmarlin/downloader	vs0:sys/external/libmlndownloader.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libnaac	sys/internal/usermode/src/libnaac	vs0:sys/external/libnaac.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libnet	sys/internal/usermode/src/libnet	vs0:sys/external/libnet.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libnetctl	sys/internal/usermode/src/libnetctl	vs0:sys/external/libnetctl.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
@@ -331,9 +331,9 @@ vs0/sys/external/libult	sys/internal/usermode/src/ult	vs0:sys/external/libult.su
 vs0/sys/external/libvoice	sys/internal/usermode/src/libvoice	vs0:sys/external/libvoice.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libvoiceqos	sys/internal/usermode/src/libvoiceqos	vs0:sys/external/libvoiceqos.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/livearea_util	vsh/app/shell/src/livearea_util/client	vs0:sys/external/livearea_util.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/shell/src/livearea_util/client/livearea_util.cpp (0.945.040 SceLiveAreaUtil)
-vs0/sys/external/mail_api_for_local_libc	sys/internal/usermode/src/mail_api_for_local_libc	vs0:sys/external/mail_api_for_local_libc.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/mail_api_for_local_libc	vsh/app/common/src/mail_api_for_local/libc	vs0:sys/external/mail_api_for_local_libc.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/near_profile	vsh/app/near/profile	vs0:sys/external/near_profile.suprx	3.650.011-TOOL,3.650.011-CEX	name	SceNearProfile; near family (vsh/app/near/near_common in 0.990)
-vs0/sys/external/notification_util	sys/internal/usermode/src/notification_util	vs0:sys/external/notification_util.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/notification_util	vsh/app/shell/src/notification_util	vs0:sys/external/notification_util.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/np_activity	vsh/app/common/src/np/activity	vs0:sys/external/np_activity.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/np/activity (named in 5 binaries)
 vs0/sys/external/np_activity_sdk	vsh/app/common/src/np/np_activity_sdk	vs0:sys/external/np_activity_sdk.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	np_* -> vsh/app/common/src/np
 vs0/sys/external/np_basic	vsh/app/common/src/np/npbasic	vs0:sys/external/np_basic.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/np/npbasic (named in 4 binaries)
@@ -359,7 +359,7 @@ vs0/sys/external/np_webapi	vsh/app/common/src/np/np_webapi	vs0:sys/external/np_w
 vs0/sys/external/party_member_list	vsh/app/common/src/party_member_list_plugin	vs0:sys/external/party_member_list.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/party_member_list_plugin (3.200.010-CEXTOOL build path; ScePartyMemberListPlugin)
 vs0/sys/external/psmkdc	sys/internal/usermode/src/psmkdc	vs0:sys/external/psmkdc.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/pspnet_adhoc	sys/internal/usermode/src/pspnet_adhoc	vs0:sys/external/pspnet_adhoc.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/signin_ext	sys/internal/usermode/src/signin_ext	vs0:sys/external/signin_ext.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/signin_ext	vsh/app/common/src/signin_ext	vs0:sys/external/signin_ext.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/sqlite	vsh/app/common/src/sqlite	vs0:sys/external/sqlite.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/sqlite/os_psp2.c (silk.elf, the same SQLite build, module SceSqliteVsh)
 vs0/sys/external/store_checkout_plugin	vsh/app/store/checkout	vs0:sys/external/store_checkout_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	name	store_checkout_plugin (SceStoreCheckoutPlugin): store family, as store_browser_plugin -> store/browser
 vs0/sys/external/trigger_util	vsh/app/shell/src/trigger_util	vs0:sys/external/trigger_util.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/shell/src/trigger_util (0.990 SceTriggerUtil)

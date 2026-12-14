@@ -9,7 +9,7 @@
 
 #include <std/list>
 #include <std/vector>
-#include "friend_select/friend_select_internal.h"
+#include <vsh/cdlg/src/friend_select/friend_select_internal.h>
 
 struct ImageCacheEntry;
 

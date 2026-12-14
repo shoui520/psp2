@@ -5,9 +5,9 @@ enable_language(CXX)
 # The settings core's IniFileAccessor is the one system_settings_core.suprx carries.
 set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
-	sys/internal/usermode/src/common_gui_dialog/exports.yml
-	sys/internal/usermode/src/ini_file_processor/exports.yml
-	sys/internal/usermode/src/bXCe/exports.yml
+	vsh/cdlg/src/common_gui_dialog/exports.yml
+	vsh/app/common/src/ini_file_processor/exports.yml
+	vsh/app/common/src/bXCe/exports.yml
 	vsh/lowlayer/src/shell_svc/exports.yml
 )
 psp2_module(vs0_vsh_common_app_settings KIND user COMPILER snc SOURCES

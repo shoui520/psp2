@@ -25,7 +25,7 @@
 #include <widget/w_progress_bar.h>
 #include <widget/w_scene.h>
 #include <widget/w_text.h>
-#include "../../../sys/internal/usermode/src/common_gui_dialog/layouts.h"
+#include "../../cdlg/src/common_gui_dialog/layouts.h"
 #include "vsh/cdlg/src/msg_dialog/msg_dialog_util.h"
 #include "update_gui_view.h"
 #include "updater_page.h"

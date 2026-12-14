@@ -3,7 +3,7 @@ enable_language(CXX)
 # parental control and screen lock 4-digit passcode UI plugin.
 set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
-	sys/internal/usermode/src/common_gui_dialog/exports.yml
+	vsh/cdlg/src/common_gui_dialog/exports.yml
 )
 psp2_module(vs0_vsh_common_auth_plugin KIND user COMPILER snc SOURCES
 	module.cpp

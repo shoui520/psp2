@@ -32,10 +32,10 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/shell/vshbridge_wrappers.c
 	${PSP2_SRC}/vsh/app/shell/src/filelist/basic_segment_source.cpp
 	${PSP2_SRC}/vsh/app/shell/src/filelist/basic_visualizer.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/layouts.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/error_dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/common_gui_dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/error_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/common_gui_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/dialog.cpp
 	${PSP2_SRC}/vsh/app/common/src/console_info/console_info_file.cpp
 	${PSP2_SRC}/vsh/app/common/src/console_info/console_info_int.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
@@ -55,7 +55,7 @@ target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/lowlayer/src"
 	"${PSP2_SRC}/vsh/cdlg/src/msg_dialog"
 	"${PSP2_SRC}/sys/internal/usermode/src"
-	"${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog"
+	"${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog"
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED CONSOLE_INFO_ENABLE_READ)
 # the syscall wrappers come from stub libraries built without stack guards

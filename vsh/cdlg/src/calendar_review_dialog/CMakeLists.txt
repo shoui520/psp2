@@ -5,11 +5,11 @@ enable_language(CXX)
 set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
 	vsh/app/common/src/dbutil/exports.yml
-	sys/internal/usermode/src/bXCe/exports.yml
+	vsh/app/common/src/bXCe/exports.yml
 	vsh/app/common/src/libical/libicalss/exports.yml
-	sys/internal/usermode/src/common_gui_dialog/exports.yml
+	vsh/cdlg/src/common_gui_dialog/exports.yml
 	vsh/app/shell/src/trigger_util/exports.yml
-	sys/internal/usermode/src/dbrecovery_utility/exports.yml
+	vsh/app/common/src/dbrecovery/utility/exports.yml
 )
 
 set(CALREV_LIBICAL_DIR "${PSP2_SRC}/vsh/app/common/src/libical")

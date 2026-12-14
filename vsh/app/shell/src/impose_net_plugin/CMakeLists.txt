@@ -2,7 +2,7 @@ enable_language(CXX)
 set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
 	vsh/lowlayer/src/shell_svc/exports.yml
-	sys/internal/usermode/src/common_gui_dialog/exports.yml
+	vsh/cdlg/src/common_gui_dialog/exports.yml
 )
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	impose_net_plugin.cpp

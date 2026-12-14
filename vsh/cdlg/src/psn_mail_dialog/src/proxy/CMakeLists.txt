@@ -6,7 +6,7 @@ enable_language(CXX)
 
 set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
-	sys/internal/usermode/src/common_gui_dialog/exports.yml
+	vsh/cdlg/src/common_gui_dialog/exports.yml
 	vsh/app/common/src/sqlite/exports.yml
 	vsh/lowlayer/src/ipmi_nongame/exports.yml
 	vsh/cdlg/src/cdlg_main/exports.yml

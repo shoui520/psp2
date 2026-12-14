@@ -7,8 +7,8 @@ enable_language(CXX)
 set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
 	vsh/cdlg/src/cdlg_main/exports.yml
-	sys/internal/usermode/src/common_gui_dialog/exports.yml
-	sys/internal/usermode/src/activity_db/exports.yml
+	vsh/cdlg/src/common_gui_dialog/exports.yml
+	vsh/app/common/src/activity_db/exports.yml
 	vsh/app/common/src/np/activity/exports.yml
 	vsh/app/common/src/np/np_common_ps4/exports.yml
 	vsh/app/common/src/np/np_webapi/exports.yml
@@ -56,10 +56,10 @@ psp2_module(vs0_sys_external_libcdlg_npprofile2 KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_impl_g.cpp
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
 	${PSP2_SRC}/vsh/app/shell/shell_text_util.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_list.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_core.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_update_button.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_http.cpp
+	${PSP2_SRC}/vsh/cdlg/src/friend_select/friend_lib_list.cpp
+	${PSP2_SRC}/vsh/cdlg/src/friend_select/friend_lib_core.cpp
+	${PSP2_SRC}/vsh/cdlg/src/friend_select/friend_lib_update_button.cpp
+	${PSP2_SRC}/vsh/cdlg/src/friend_select/friend_lib_http.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
 	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
@@ -105,7 +105,6 @@ target_link_options(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 	-Wl,--defsym=SceIpmi_B56BAC7F=_ZN11IpmiWrapper6Client7connectEv
 	-Wl,--defsym=SceIpmi_B943F5D9=_ZN11IpmiWrapper6Client10disconnectEv
 	-Wl,--defsym=SceIpmi_D73C03D2=_ZN11IpmiWrapper6Client7destroyEv
-	-Wl,--defsym=_ZN24CommonGuiListDialogParamC1Ev=_ZN24CommonGuiListDialogParamC2Ev
 	-Wl,--defsym=_ZN3paf5graph7TextObj17SetStyleAttributeENS0_18TextStyleAttributeEjjb=_ZN3paf5graph7TextObj17SetStyleAttributeENS0_18TextStyleAttributeEjjf
 	-Wl,--defsym=_ZN3paf2ui8ListView13SetScrollTypeENS1_10ScrollTypeE=_ZN4npp220ContactsNearSetParamEPN3paf6Plugin10InitParam2E
 	-Wl,--defsym=_Z18PopupListViewPopToi=_Z19shellPopupListClosej
@@ -113,14 +112,14 @@ target_link_options(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 )
 
 set_source_files_properties(
-	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_list.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_core.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_update_button.cpp
+	${PSP2_SRC}/vsh/cdlg/src/friend_select/friend_lib_list.cpp
+	${PSP2_SRC}/vsh/cdlg/src/friend_select/friend_lib_core.cpp
+	${PSP2_SRC}/vsh/cdlg/src/friend_select/friend_lib_update_button.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0;-include;${CMAKE_CURRENT_SOURCE_DIR}/npp2_friend_dtors.h"
 )
 set_source_files_properties(
 	npp2_profile_cards.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_http.cpp
+	${PSP2_SRC}/vsh/cdlg/src/friend_select/friend_lib_http.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
 )
 set_source_files_properties(

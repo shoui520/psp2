@@ -247,9 +247,9 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	# PageWizard, common_gui_dialog, msg_dialog_util, dbgfont
 	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_wizard.cpp
 	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_base.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/common_gui_dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/layouts.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/common_gui_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
 	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/dbgfont/libdbgfont.c
 

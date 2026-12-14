@@ -16,14 +16,14 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/common/src/locale_format/locale_format.cpp
 	${PSP2_SRC}/vsh/app/common/src/console_info/console_info_int.cpp
 	${PSP2_SRC}/vsh/app/common/src/console_info/console_info_file.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/memory.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/scanner.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/string.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/file.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/temp_file.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/buffered_file.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/processor.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/exports.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/memory.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/scanner.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/string.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/file.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/temp_file.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/buffered_file.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/processor.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/exports.cpp
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
@@ -88,6 +88,6 @@ set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 # the ini library's file and export sources: IniFile's base-object constructor and the
 # processor's deleting destructor call the complete ones instead of copying them
 set_source_files_properties(
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/file.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/exports.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/file.cpp
+	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/exports.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=15)

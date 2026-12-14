@@ -9,14 +9,14 @@ psp2_module(vs0_sys_external_near_profile KIND user COMPILER snc SOURCES
 	../near_common/near_common_util.cpp
 	../near_common/preservation_inifile.cpp
 	../../common/src/playlog/playlog_service_ipc_client.cpp
-	../../../../sys/internal/usermode/src/ini_file_processor/memory.cpp
-	../../../../sys/internal/usermode/src/ini_file_processor/scanner.cpp
-	../../../../sys/internal/usermode/src/ini_file_processor/string.cpp
-	../../../../sys/internal/usermode/src/ini_file_processor/file.cpp
-	../../../../sys/internal/usermode/src/ini_file_processor/temp_file.cpp
-	../../../../sys/internal/usermode/src/ini_file_processor/buffered_file.cpp
-	../../../../sys/internal/usermode/src/ini_file_processor/processor.cpp
-	../../../../sys/internal/usermode/src/ini_file_processor/exports.cpp
+	../../common/src/ini_file_processor/memory.cpp
+	../../common/src/ini_file_processor/scanner.cpp
+	../../common/src/ini_file_processor/string.cpp
+	../../common/src/ini_file_processor/file.cpp
+	../../common/src/ini_file_processor/temp_file.cpp
+	../../common/src/ini_file_processor/buffered_file.cpp
+	../../common/src/ini_file_processor/processor.cpp
+	../../common/src/ini_file_processor/exports.cpp
 	../../../../sys/sdk/target/src/base64/base64.c
 	../../../../sys/sdk/target/src/libsnc/i32ops.c
 	../../../../sys/sdk/target/src/libsnc/i64ops.c
@@ -47,7 +47,7 @@ target_link_options(vs0_sys_external_near_profile PRIVATE
 )
 set_source_files_properties(../../../../sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
 set_source_files_properties(
-	../../../../sys/internal/usermode/src/ini_file_processor/file.cpp
-	../../../../sys/internal/usermode/src/ini_file_processor/exports.cpp
+	../../common/src/ini_file_processor/file.cpp
+	../../common/src/ini_file_processor/exports.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=16
 )

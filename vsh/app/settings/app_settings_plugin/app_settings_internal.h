@@ -10,7 +10,7 @@
 #include <scetypes.h>
 #include <common/shared_ptr.h>
 #include <file/file.h>
-#include <bXCe/bxce_internal.h>
+#include <vsh/app/common/src/bXCe/bxce_internal.h>
 #include "app_settings_error.h"
 #include "inifile_accessor.h"
 

@@ -2,8 +2,8 @@
 enable_language(CXX)
 set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
-	sys/internal/usermode/src/bXCe/exports.yml
-	sys/internal/usermode/src/ini_file_processor/exports.yml
+	vsh/app/common/src/bXCe/exports.yml
+	vsh/app/common/src/ini_file_processor/exports.yml
 	vsh/app/common/src/dbutil/exports.yml
 	sys/internal/kernel/src/ss_mgr/exports.yml
 )

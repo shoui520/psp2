@@ -4,16 +4,16 @@ enable_language(CXX)
 set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_friendlist2 KIND user COMPILER snc SOURCES
 	src/friendlist2_dialog_plugin.cpp
-	../../../../sys/internal/usermode/src/friend_select/friend_select_module.cpp
-	../../../../sys/internal/usermode/src/friend_select/friend_select_app.cpp
-	../../../../sys/internal/usermode/src/friend_select/friend_select_webapi.cpp
-	../../../../sys/internal/usermode/src/friend_select/friend_select_ui.cpp
-	../../../../sys/internal/usermode/src/friend_select/friend_select_item.cpp
-	../../../../sys/internal/usermode/src/friend_select/friend_lib_list.cpp
-	../../../../sys/internal/usermode/src/friend_select/friend_lib_core.cpp
-	../../../../sys/internal/usermode/src/friend_select/friend_lib_update_button.cpp
-	../../../../sys/internal/usermode/src/friend_select/friend_lib_http.cpp
-	../../../../sys/internal/usermode/src/friend_select/popup_list_view.cpp
+	../friend_select/friend_select_module.cpp
+	../friend_select/friend_select_app.cpp
+	../friend_select/friend_select_webapi.cpp
+	../friend_select/friend_select_ui.cpp
+	../friend_select/friend_select_item.cpp
+	../friend_select/friend_lib_list.cpp
+	../friend_select/friend_lib_core.cpp
+	../friend_select/friend_lib_update_button.cpp
+	../friend_select/friend_lib_http.cpp
+	../friend_select/popup_list_view.cpp
 	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
 	../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
 )

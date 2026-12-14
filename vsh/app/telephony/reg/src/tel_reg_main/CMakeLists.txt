@@ -14,9 +14,9 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/common/src/webview/app_common_net.cpp
 	${PSP2_SRC}/vsh/app/common/src/webview/app_common_message_dialog_listener.cpp
 	${PSP2_SRC}/vsh/app/common/src/webview/app_common_webview_listener.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/layouts.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/common_gui_dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/common_gui_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/dialog.cpp
 	tel_client_ipc.cpp
 )
 target_include_directories(${PSP2_TARGET} PRIVATE
@@ -25,7 +25,7 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/vsh/lowlayer/src"
 	"${PSP2_SRC}/vsh/app/common/src/webview"
 	"${CMAKE_CURRENT_SOURCE_DIR}"
-	"${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog"
+	"${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog"
 	"${PSP2_SRC}/vsh/cdlg/src/msg_dialog"
 	"${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub"
 )

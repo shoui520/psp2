@@ -27,7 +27,7 @@
 #include "npp2_common.h"
 #include "livespace_db/appinfo_sclient_g.h"
 #include "np/npbasic/npbasic.h"
-#include "../../../../sys/internal/usermode/src/friend_select/friend_select_internal.h"
+#include "../friend_select/friend_select_internal.h"
 
 extern "C" {
 int SceNpBasic_B93ADCDA(const void *npId, NpBasicFriendInfo *outInfo);

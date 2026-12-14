@@ -30,10 +30,10 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
 	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/layouts.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/common_gui_dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/error_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/common_gui_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/error_dialog.cpp
 	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
 	vshbridge_coredump.c
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_g.cpp
@@ -53,7 +53,7 @@ target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/lowlayer/src"
 	"${PSP2_SRC}/vsh/cdlg/src/msg_dialog"
 	"${PSP2_SRC}/sys/internal/usermode/src"
-	"${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog"
+	"${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog"
 	"${PSP2_SRC}/sys/sdk/target/include"
 	"${PSP2_SRC}/sys/internal/include"
 	"${PSP2_SRC}/contrib/sqlite-3.7.6.3"
@@ -70,7 +70,7 @@ set_source_files_properties(http_connection_manager.cpp crepo_config.cpp uploade
 	COMPILE_OPTIONS "-Xautoinlinesize=0"
 )
 # the layout tables' empty IDParam is built by an out-of-line constructor
-set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/layouts.cpp
+set_source_files_properties(${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
 	PROPERTIES COMPILE_DEFINITIONS PAF_IDPARAM_NOINLINE_DEFAULT)
 # this module's libsnc was built with every function guarded
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
