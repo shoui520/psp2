@@ -49,3 +49,5 @@ set_source_files_properties(
 	../../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 )
+# Sony built libsnc's 64-bit helpers with stack guards on every function
+set_source_files_properties(../../../../../../sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
