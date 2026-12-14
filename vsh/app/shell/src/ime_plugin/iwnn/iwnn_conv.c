@@ -100,14 +100,19 @@ static inline void PrepareAssocDicSets(struct IwnnDicSet *foreSet, struct IwnnDi
 		if (hdr == NULL || info->dicFreq[0].high < info->dicFreq[0].base)
 			continue;
 
-		if (info->type == IWNN_DIC_MEM_ROM) {
-			dicType = 0x00000000u;
-		} else if (info->type == IWNN_DIC_MEM_RAM) {
-			dicType = 0x00000001u;
-		} else if (info->type == IWNN_DIC_MEM_EXTFILE) {
+		switch (info->type) {
+		case IWNN_DIC_MEM_ROM:
+			dicType = 0x000E0000u;
+			break;
+		case IWNN_DIC_MEM_RAM:
+			dicType = 0x000E0001u;
+			break;
+		case IWNN_DIC_MEM_EXTFILE:
 			dicType = hdr[0];
-		} else {
+			break;
+		default:
 			dicType = IwnnSwap32(hdr[2]);
+			break;
 		}
 
 		switch (dicType) {
@@ -156,14 +161,19 @@ static inline void PrepareConvDicSets(struct IwnnClassState *state,
 		if (hdr == NULL || info->dicFreq[0].high < info->dicFreq[0].base)
 			continue;
 
-		if (info->type == IWNN_DIC_MEM_ROM) {
-			dicType = 0x00000000u;
-		} else if (info->type == IWNN_DIC_MEM_RAM) {
-			dicType = 0x00000001u;
-		} else if (info->type == IWNN_DIC_MEM_EXTFILE) {
+		switch (info->type) {
+		case IWNN_DIC_MEM_ROM:
+			dicType = 0x000E0000u;
+			break;
+		case IWNN_DIC_MEM_RAM:
+			dicType = 0x000E0001u;
+			break;
+		case IWNN_DIC_MEM_EXTFILE:
 			dicType = hdr[0];
-		} else {
+			break;
+		default:
 			dicType = IwnnSwap32(hdr[2]);
+			break;
 		}
 
 		switch (dicType) {

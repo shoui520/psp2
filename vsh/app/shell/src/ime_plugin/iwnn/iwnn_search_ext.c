@@ -845,31 +845,23 @@ static int IwnnExtBinarySearchRange(struct IwnnDicFileHandle *handle, const uint
 static inline int ExtCheckModeFreqMask(const uint8_t *addFreq, const uint8_t *candFreqTbl,
 				uint32_t entryIdx, uint8_t keyStatus, int minLen)
 {
-	if ((keyStatus & 0x80u) == 0) {
-		if (addFreq != NULL) {
-			if (((addFreq + entryIdx)[-1] & 0x40u) != 0)
-				return 0;
-			if (((addFreq + entryIdx)[-1] & 0x80u) != 0)
-				return 1;
-		}
-		if (minLen == 1 && ((candFreqTbl + 2u * entryIdx)[-1] & 0xC0u) == 0x40u)
-			return 1;
-		if (minLen == 2 && ((candFreqTbl + 2u * entryIdx)[-1] & 0xC0u) != 0xC0u &&
-		    ((candFreqTbl + 2u * entryIdx)[-1] & 0xC0u) != 0)
-			return 1;
-		if (minLen >= 3 && ((candFreqTbl + 2u * entryIdx)[-1] & 0xC0u) != 0)
-			return 1;
-		return 0;
+	if ((keyStatus & 0x80u) != 0) {
+		if (addFreq != NULL && ((addFreq + entryIdx)[-1] & 0x40u) != 0)
+			return 0;
+		if ((addFreq == NULL || ((addFreq + entryIdx)[-1] & 0x80u) == 0) &&
+		    ((candFreqTbl + 2u * entryIdx)[-1] & 0xC0u) == 0)
+			return 0;
+		return 1;
 	} else {
-		if (addFreq != NULL) {
-			if (((addFreq + entryIdx)[-1] & 0x40u) != 0)
-				return 0;
-			if (((addFreq + entryIdx)[-1] & 0x80u) != 0)
-				return 1;
-		}
-		if (((candFreqTbl + 2u * entryIdx)[-1] & 0xC0u) != 0)
-			return 1;
-		return 0;
+		if (addFreq != NULL && ((addFreq + entryIdx)[-1] & 0x40u) != 0)
+			return 0;
+		if ((addFreq == NULL || ((addFreq + entryIdx)[-1] & 0x80u) == 0) &&
+		    (minLen != 1 || ((candFreqTbl + 2u * entryIdx)[-1] & 0xC0u) != 0x40u) &&
+		    (minLen != 2 || ((candFreqTbl + 2u * entryIdx)[-1] & 0xC0u) == 0xC0u ||
+		     ((candFreqTbl + 2u * entryIdx)[-1] & 0xC0u) == 0) &&
+		    (minLen < 3 || ((candFreqTbl + 2u * entryIdx)[-1] & 0xC0u) == 0))
+			return 0;
+		return 1;
 	}
 }
 
@@ -2390,33 +2382,59 @@ static int ExtSlotNextPredictEntry(struct IwnnClassState *state, struct IwnnWord
 		if ((int)minLen < (int)state->searchOpt.opt.minLen)
 			minLen = state->searchOpt.opt.minLen;
 		if (idx <= limit) {
+			uint8_t statusHi = keyStatus & 0x80u;
 			do {
-				if (ExtCheckModeFreqMask(addFreq, candFreqTbl, idx, keyStatus, minLen) &&
-				    ((keyStatus & 0x80u) != 0 ||
-				     ExtCheckWordLenFits((struct IwnnDicFileHandle *)stem->dicData,
-							 idx, state->searchOpt.opt.minLen) != 0)) {
-					int sc = IwnnExtEvalCandScore(
-						state, idx, (int16_t)((candFreqTbl + 2u * idx)[-1] & 0x3Fu),
-						stem, &dummyHit, dicIdx);
-					if (sc == curScore && idx > slot->candBest) {
-						slot->candBest = idx;
-						if (dummyHit == 1u)
-							state->activeDicMask[dicIdx] = 1u;
-						else
-							state->activeDicMask[dicIdx] = 0u;
-						return sc;
+				int ok = 1;
+				int sc;
+				if (statusHi != 0) {
+					if (addFreq != NULL && ((addFreq + idx)[-1] & 0x40u) != 0) {
+						ok = 0;
+					} else if ((addFreq == NULL || ((addFreq + idx)[-1] & 0x80u) == 0) &&
+						   ((candFreqTbl + 2u * idx)[-1] & 0xC0u) == 0) {
+						ok = 0;
 					}
-					if (sc < curScore && ((sc == bestScore && idx < bestEntry) || sc > bestScore)) {
-						bestScore = sc;
-						bestEntry = idx;
-						if (dummyHit == 1u)
-							state->activeDicMask[dicIdx] = 1u;
-						else
-							state->activeDicMask[dicIdx] = 0u;
+				} else {
+					if (addFreq != NULL && ((addFreq + idx)[-1] & 0x40u) != 0) {
+						ok = 0;
+					} else if ((addFreq == NULL || ((addFreq + idx)[-1] & 0x80u) == 0) &&
+						   (minLen != 1u || ((candFreqTbl + 2u * idx)[-1] & 0xC0u) != 0x40u) &&
+						   (minLen != 2u || ((candFreqTbl + 2u * idx)[-1] & 0xC0u) == 0xC0u ||
+						    ((candFreqTbl + 2u * idx)[-1] & 0xC0u) == 0) &&
+						   (minLen < 3u || ((candFreqTbl + 2u * idx)[-1] & 0xC0u) == 0)) {
+						ok = 0;
+					} else if (ExtCheckWordLenFits((struct IwnnDicFileHandle *)stem->dicData,
+								       idx, state->searchOpt.opt.minLen) == 0) {
+						ok = 0;
 					}
 				}
-				++idx;
-				if (idx > limit && !wrapped) {
+				if (!ok) {
+					if (++idx > limit && !wrapped) {
+						limit = slot->candBest;
+						wrapped = 1;
+						idx = slot->candStart;
+					}
+					continue;
+				}
+				sc = IwnnExtEvalCandScore(
+					state, idx, (int16_t)((candFreqTbl + 2u * idx)[-1] & 0x3Fu),
+					stem, &dummyHit, dicIdx);
+				if (sc == curScore && idx > slot->candBest) {
+					slot->candBest = idx;
+					if (dummyHit == 1u)
+						state->activeDicMask[dicIdx] = 1u;
+					else
+						state->activeDicMask[dicIdx] = 0u;
+					return sc;
+				}
+				if (sc < curScore && ((sc == bestScore && idx < bestEntry) || sc > bestScore)) {
+					bestScore = sc;
+					bestEntry = idx;
+					if (dummyHit == 1u)
+						state->activeDicMask[dicIdx] = 1u;
+					else
+						state->activeDicMask[dicIdx] = 0u;
+				}
+				if (++idx > limit && !wrapped) {
 					limit = slot->candBest;
 					wrapped = 1;
 					idx = slot->candStart;
@@ -3433,13 +3451,13 @@ int IwnnExtGetStroke(struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes
 		outLen = (int16_t)(maxBytes >> 1);
 	} else {
 		const uint32_t *strHdr = (const uint32_t *)handle->sections[0];
-		uint32_t copyBytes = (uint32_t)(yomiBits & 0x7Eu);
+		uint32_t copyBytes = 2u * (uint32_t)yomiChars;
 		outLen = (int16_t)(maxBytes >> 1);
 		if (IwnnExtDicGetCachePtr(handle, 9u,
 					  IwnnSwap32(strHdr[9]) + ReadBe24Word(recPtr),
 					  copyBytes, &strPtr, 1) >= 0) {
 			sce_paf_memcpy(dst, strPtr, copyBytes);
-			dst[copyBytes >> 1] = 0;
+			dst[yomiChars] = 0;
 			outLen = (int16_t)yomiChars;
 		}
 	}

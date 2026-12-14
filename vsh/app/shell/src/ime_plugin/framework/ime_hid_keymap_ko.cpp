@@ -130,7 +130,7 @@ inline uint16_t ComposeSyllable(const ImeHangulAutomaton *automaton)
 					  (automaton->jamo[IME_HANGUL_JUNGSEONG] - 0x1161U)) * 28 +
 				(jongseong - 0x11A7U));
 	} else if (automaton->jamo[IME_HANGUL_JUNGSEONG] == 0x1160U) {
-		if (jongseong <= 0x11C2U)
+		if (jongseong >= 0x11A7U && jongseong <= 0x11C2U)
 			syllable = jongseong;
 	} else if (automaton->jamo[IME_HANGUL_JUNGSEONG] >= 0x1161U && automaton->jamo[IME_HANGUL_JUNGSEONG] <= 0x1175U) {
 		syllable = automaton->jamo[IME_HANGUL_JUNGSEONG];

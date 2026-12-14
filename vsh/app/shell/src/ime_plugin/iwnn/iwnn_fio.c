@@ -83,19 +83,16 @@ int IwnnExtDicParseHeader(void *work, uint32_t dicType, struct ImeIwnnFileHandle
 	outOffsets[2] = secStart;
 
 	if ((inlineMask & 1u) != 0) {
-		secStart = 0;
-		secSize = 0;
 		if ((int32_t)IwnnSwap32(hdr[24]) > 0) {
 			secStart = IwnnSwap32(hdr[14]);
 			if (secStart != 0) {
 				secEnd = IwnnSwap32(hdr[17]);
 				if (secEnd <= secStart)
 					return IWNN_MAKE_ERR(0x10, 0x9D);
-				secSize = (secEnd - secStart) + 4u;
+				outSizes[3] = (secEnd - secStart) + 4u;
+				outOffsets[3] = secStart;
 			}
 		}
-		outSizes[3] = secSize;
-		outOffsets[3] = secStart;
 	} else {
 		outSizes[3] = IWNN_CACHE3_SIZE;
 		outOffsets[3] = 0;
@@ -154,8 +151,6 @@ int IwnnExtDicParseHeader(void *work, uint32_t dicType, struct ImeIwnnFileHandle
 		outSizes[6] = secSize;
 		outOffsets[6] = secStart;
 
-		secStart = 0;
-		secSize = 0;
 		if (IwnnSwap32(hdr[20]) != 0) {
 			secStart = IwnnSwap32(hdr[15]);
 			if (secStart != 0) {
@@ -164,11 +159,10 @@ int IwnnExtDicParseHeader(void *work, uint32_t dicType, struct ImeIwnnFileHandle
 					secEnd = IwnnSwap32(hdr[9]);
 				if (secEnd <= secStart)
 					return IWNN_MAKE_ERR(0x10, 0x9D);
-				secSize = secEnd - secStart;
+				outSizes[7] = secEnd - secStart;
+				outOffsets[7] = secStart;
 			}
 		}
-		outSizes[7] = secSize;
-		outOffsets[7] = secStart;
 	} else {
 		outSizes[6] = 0;
 		outSizes[7] = 0;
@@ -191,19 +185,16 @@ int IwnnExtDicParseHeader(void *work, uint32_t dicType, struct ImeIwnnFileHandle
 	outOffsets[8] = secStart;
 
 	if ((inlineMask & 4u) != 0) {
-		secStart = 0;
-		secSize = 0;
 		if (IwnnSwap32(hdr[20]) != 0) {
 			secStart = IwnnSwap32(hdr[9]);
 			if (secStart != 0) {
 				secEnd = IwnnSwap32(hdr[10]);
 				if (secEnd <= secStart)
 					return IWNN_MAKE_ERR(0x10, 0x9D);
-				secSize = (secEnd - secStart) + 4u;
+				outSizes[9] = (secEnd - secStart) + 4u;
+				outOffsets[9] = secStart;
 			}
 		}
-		outSizes[9] = secSize;
-		outOffsets[9] = secStart;
 	} else {
 		outSizes[9] = IWNN_CACHE9_SIZE;
 		outOffsets[9] = 0;

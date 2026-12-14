@@ -1185,6 +1185,7 @@ int ImeIwnnCreateUserDictionary(struct IwnnClassWork *work, void *mem, int dicTy
 }
 #pragma control %pop O
 
+#pragma control %push O=3
 int ImeIwnnBeginEnumUserWords(struct IwnnClassWork *work, struct IwnnEnumState *enumState)
 {
 	struct IwnnClassState *state = IwnnGetState(work);
@@ -1236,10 +1237,11 @@ int ImeIwnnBeginEnumUserWords(struct IwnnClassWork *work, struct IwnnEnumState *
 		case IWNN_DIC_TYPE_PROGRAM:
 		case IWNN_DIC_TYPE_USER:
 		{
-			struct IwnnSearchCache *cache = (struct IwnnSearchCache *)d->addDicHeader;
+			struct IwnnSearchCache *cache = (struct IwnnSearchCache *)dicSet->dic[i].addDicHeader;
 			dicSet->modeState = 2;
 			cache->status = 0;
 			cache->stepCount = 0;
+			cache = (struct IwnnSearchCache *)dicSet->dic[i].addDicHeader;
 			cache->rangeIdx[0] = 0;
 			cache->rangeIdx[1] = 0;
 			if (key->reading == NULL) {
@@ -1267,6 +1269,7 @@ int ImeIwnnBeginEnumUserWords(struct IwnnClassWork *work, struct IwnnEnumState *
 	}
 	return IwnnEnumInit(state, key, 0, &statusOut);
 }
+#pragma control %pop O
 
 int ImeIwnnNextUserWord(struct IwnnClassWork *work, struct IwnnEnumState *enumState,
 			struct IwnnWordResult *outResult)
