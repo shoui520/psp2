@@ -105,6 +105,9 @@ public:
 	ValueCipher(const void *seed, SceSize size, int kind);
 	virtual ~ValueCipher();
 	bool Decode(const paf::string &value, const paf::string &sessionSeed);
+#ifdef VALUE_CIPHER_WITH_DECRYPT
+	bool Decrypt(const void *src, SceSize *size, const paf::string &sessionSeed);
+#endif
 	const unsigned char *GetData(SceSize *size);
 
 private:
