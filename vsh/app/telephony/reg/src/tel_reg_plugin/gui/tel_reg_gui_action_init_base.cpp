@@ -233,7 +233,7 @@ TelephonyResult TelRegGuiActionInitBase::WaitForGeneralLogic()
 			TelEventList none;
 
 			none.push_back(paf::common::SharedPtr<TelEventInfo>(
-				new (telGetAllocator()) TelEventInfo(0, -1, -1)));
+				new (telGetAllocator()) TelEventInfo(TEL_EVENT_NONE, -1, -1)));
 			m_mutex.Lock();
 			m_eventCond.WaitForEvents(kBusyMessageMinimumTime, &none);
 			m_mutex.Unlock();

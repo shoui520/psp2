@@ -24,13 +24,16 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/tel_reg_plugin/gui/tel_reg_gui_action_init_default.cpp
 	src/tel_reg_plugin/gui/tel_reg_pin_input_gui.cpp
 	src/tel_reg_plugin/gui/tel_reg_dialog_callback_object.cpp
+	src/tel_reg_plugin/gui/tel_reg_apn_list_dialog.cpp
 	src/tel_reg_plugin/common/tel_reg_job_queue.cpp
 	src/tel_reg_plugin/gui/tel_reg_3g_start_gui.cpp
 	src/tel_reg_plugin/gui/tel_reg_no_sim_error_gui.cpp
 	src/tel_reg_plugin/gui/tel_reg_start_up_gui.cpp
+	src/tel_reg_plugin/gui/tel_reg_start_up_gui_for_jp.cpp
 	src/tel_reg_plugin/gui/tel_reg_start_up_gui_init_att.cpp
 	src/tel_reg_plugin/gui/tel_reg_start_up_gui_init_dcm.cpp
 	src/tel_reg_plugin/gui/tel_reg_start_up_gui_for_open_sim.cpp
+	src/tel_reg_plugin/gui/tel_reg_start_up_gui_for_default.cpp
 	src/tel_reg_plugin/gui/tel_reg_start_up_gui_us.cpp
 	src/tel_reg_plugin/gui/tel_reg_message_gui.cpp
 	src/tel_reg_plugin/gui/tel_reg_message_gui_initial_setup.cpp
@@ -72,6 +75,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/dialog.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/input_dialog.cpp
 	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
+	${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
 )
 target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
@@ -86,18 +91,10 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/sys/internal/usermode/src"
 	"${PSP2_SRC}/vsh/lowlayer/src"
 	"${PSP2_SRC}/vsh/cdlg/src/msg_dialog"
+	"${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin"
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED TEL_RESULT_OUT_OF_LINE)
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
-
-# common_gui_dialog + msg_dialog_util (built by Sony with SNC default autoinlinesize=40)
-set_source_files_properties(
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/layouts.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/common_gui_dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/dialog.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/input_dialog.cpp
-	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
-	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=40)
 
 # SNC's inlining budget: TelPhoneNumber::ValidateDigits (0x81028FB4) stays out of line in IsValid,
 # the destructors still go into the deleting ones
@@ -113,3 +110,20 @@ set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/common_gui_dia
 # of arl's tile size (Sony's __sti 0x810042CA builds only the effect paths)
 set_source_files_properties(src/tel_reg_plugin/gui/tel_reg_gui_page_transition.cpp
 	PROPERTIES COMPILE_DEFINITIONS PAF_ARL_NO_TILE_SIZE)
+
+# both forwarding functions of SNC's weak-call object (0x8102EC08, 0x8102EC26)
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c PROPERTIES
+	COMPILE_DEFINITIONS SNC_WEAK_CALLS_ON)
+target_link_options(${PSP2_TARGET} PRIVATE
+	-Wl,--undefined=screenShotForwardOff
+	-Wl,--undefined=screenShotForwardOn)
+
+# the APN list dialog's popup, built as system_settings_core builds it (0x8102EC62..0x8103290D);
+# the dialog sees the same configuration layout
+set(TEL_REG_POPUP_LIST_VIEW_DEFINITIONS
+	"POPUP_LIST_VIEW_INLINE_DTOR;POPUP_LIST_VIEW_INLINE_VECTOR_DTORS;POPUP_LIST_VIEW_THEME_POINTER;POPUP_LIST_VIEW_USE_PAF_SHOW_HELD")
+set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
+	PROPERTIES COMPILE_DEFINITIONS "${TEL_REG_POPUP_LIST_VIEW_DEFINITIONS}"
+	COMPILE_OPTIONS "-Xautoinlinesize=0;-Xinlinemaxsize=1600")
+set_source_files_properties(src/tel_reg_plugin/gui/tel_reg_apn_list_dialog.cpp
+	PROPERTIES COMPILE_DEFINITIONS "${TEL_REG_POPUP_LIST_VIEW_DEFINITIONS}")

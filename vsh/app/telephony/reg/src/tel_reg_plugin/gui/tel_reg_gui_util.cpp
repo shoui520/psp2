@@ -3,7 +3,6 @@
  * (3.650.011-CEX: 0x81004490..0x8100456B).
  */
 #include <stddef.h>
-#include <skeleton.h>
 #include "tel_reg_gui.h"
 #include "tel_reg_gui_factory.h"
 #include "tel_reg_gui_action_3g.h"

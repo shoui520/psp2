@@ -13,13 +13,14 @@
 namespace telephony {
 
 /* TelOperatorNetworkSetting (SceTelReg 0x810289C0..0x81028ABB); the profile calls its
-   constructor and destructor out of line */
+   constructor out of line, and the deleting destructor (0x81028A02) carries the destructor's
+   body */
 __attribute__((noinline)) TelOperatorNetworkSetting::TelOperatorNetworkSetting()
 	: m_networkType(0), m_billingPlan(0)
 {
 }
 
-__attribute__((noinline)) TelOperatorNetworkSetting::~TelOperatorNetworkSetting()
+TelOperatorNetworkSetting::~TelOperatorNetworkSetting()
 {
 }
 

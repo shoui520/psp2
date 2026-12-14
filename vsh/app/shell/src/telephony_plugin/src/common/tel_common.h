@@ -84,9 +84,11 @@ enum TelErrorCode {
 
 /* Common event IDs used by TelMessageThread and TelAttributeManager */
 enum TelCommonEventId {
+	TEL_EVENT_NONE = 0,
 	TEL_EVENT_THREAD_START = 257,
 	TEL_EVENT_THREAD_STOP = 258,
 	TEL_EVENT_ATTRIBUTE_CHANGED = 1793,
+	TEL_EVENT_TIMER_TIMEOUT = 1794,
 	TEL_EVENT_ATTRIBUTE_ERROR = 1795
 };
 
@@ -190,7 +192,13 @@ private:
 class TelEventInfo : public TelObject {
 public:
 #ifdef TEL_RESULT_OUT_OF_LINE
-	/* SceTelReg calls these out of line (0x8102800C..0x8102808B) */
+	/*
+	 * SceTelReg calls these out of line (0x81027FF0..0x8102808B): the
+	 * TelCommonEventId overload (0x81027FF0) serves the message thread, the
+	 * timer manager and the shell-service relay; every other event uses the
+	 * int one (0x8102800C, base 0x81028028)
+	 */
+	TelEventInfo(TelCommonEventId eventId, int eventArg, int eventResult);
 	TelEventInfo(int eventId, int eventArg, int eventResult);
 	virtual ~TelEventInfo();
 	virtual paf::common::SharedPtr<TelObject> Clone() const;
@@ -203,6 +211,11 @@ public:
 	void SetEventResult(int result);
 	void SetTimerHandle(SceUID timerId);
 #else
+	TelEventInfo(TelCommonEventId eventId, int eventArg, int eventResult)
+		: m_timerHandle(0), m_eventId(eventId), m_eventArg(eventArg),
+		  m_eventResult(eventResult)
+	{
+	}
 	TelEventInfo(int eventId, int eventArg, int eventResult)
 		: m_timerHandle(0), m_eventId(eventId), m_eventArg(eventArg),
 		  m_eventResult(eventResult)

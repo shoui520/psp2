@@ -799,7 +799,8 @@ void TelShellServiceClientWrapper::OnGeneralLogicEvent(
 	TelShellServiceClientWrapper *wrapper = static_cast<TelShellServiceClientWrapper *>(arg);
 
 	if (wrapper != NULL && logicEvent != NULL) {
-		TelEventInfo event(logicEvent->eventId, logicEvent->eventArg, logicEvent->eventResult);
+		TelEventInfo event(static_cast<TelCommonEventId>(logicEvent->eventId), logicEvent->eventArg,
+			logicEvent->eventResult);
 		wrapper->NotifyLogicEvent(event, NULL);
 	}
 }
@@ -811,7 +812,8 @@ void TelShellServiceClientWrapper::OnSmsLogicEvent(
 	TelShellServiceClientWrapper *wrapper = static_cast<TelShellServiceClientWrapper *>(arg);
 
 	if (wrapper != NULL && logicEvent != NULL) {
-		TelEventInfo event(logicEvent->eventId, logicEvent->eventArg, logicEvent->eventResult);
+		TelEventInfo event(static_cast<TelCommonEventId>(logicEvent->eventId), logicEvent->eventArg,
+			logicEvent->eventResult);
 		wrapper->NotifyLogicEvent(event, &logicEvent->messageId);
 	}
 }

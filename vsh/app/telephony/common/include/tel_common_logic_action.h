@@ -69,6 +69,14 @@ enum {
 	TEL_COMMON_LOGIC_RESULT_NET_REGISTRATION_TIMEOUT = 14
 };
 
+/* a cloned answer's deleter: the clones are held as TelObjects, apart from the answers the
+   job items make (0x8104BC98, 0x810506A8, 0x810506B4) */
+template <class T>
+void DeleteClone(T *clone)
+{
+	delete clone;
+}
+
 /* an answer that carries the operator profiles */
 class TelCommonLogicProfilesEvent : public TelEventInfo {
 public:
@@ -85,7 +93,8 @@ public:
 	virtual ~TelCommonLogicProfilesEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
-		return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelCommonLogicProfilesEvent(*this));
+		return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelCommonLogicProfilesEvent(*this),
+			&DeleteClone<TelCommonLogicProfilesEvent>);
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_profiles.IsValid(); }
 	virtual void SetEventData(const TelOperatorProfiles &profiles) { m_profiles = profiles; }
@@ -112,7 +121,8 @@ public:
 	virtual ~TelCommonLogicApnInfoListEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
-		return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelCommonLogicApnInfoListEvent(*this));
+		return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelCommonLogicApnInfoListEvent(*this),
+			&DeleteClone<TelCommonLogicApnInfoListEvent>);
 	}
 	virtual bool IsValid() const
 	{
@@ -150,7 +160,8 @@ public:
 	virtual ~TelCommonLogicNetworkInfoEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
-		return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelCommonLogicNetworkInfoEvent(*this));
+		return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelCommonLogicNetworkInfoEvent(*this),
+			&DeleteClone<TelCommonLogicNetworkInfoEvent>);
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_networkInfo.IsValid(); }
 	virtual void SetEventData(const TelNetworkInfo &networkInfo) { m_networkInfo = networkInfo; }

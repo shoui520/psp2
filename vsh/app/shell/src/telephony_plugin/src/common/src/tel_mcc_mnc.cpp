@@ -71,6 +71,11 @@ int TelephonyResult::GetErrorCode() const
 /* TelEventInfo (SceTelReg 0x81027FF0..0x8102808B) */
 namespace telephony {
 
+TelEventInfo::TelEventInfo(TelCommonEventId eventId, int eventArg, int eventResult)
+	: m_timerHandle(0), m_eventId(eventId), m_eventArg(eventArg), m_eventResult(eventResult)
+{
+}
+
 TelEventInfo::TelEventInfo(int eventId, int eventArg, int eventResult)
 	: m_timerHandle(0), m_eventId(eventId), m_eventArg(eventArg), m_eventResult(eventResult)
 {

@@ -30,11 +30,6 @@ namespace {
 
 static TelTimerManager *g_timerManager = NULL;
 
-#ifdef TEL_RESULT_OUT_OF_LINE
-/* the event of a timer started without one of its own */
-const int kTimeoutEvent = 0x702;
-#endif
-
 } /* namespace */
 
 /* 0x813E4576 (SceTelReg 0x810292C2); Initialize calls it out of line */
@@ -182,7 +177,7 @@ TelephonyResult TelTimerManager::StartTimer(SceUInt32 msec, TelObserver *observe
 TelephonyResult TelTimerManager::StartTimer(SceUInt32 msec, TelObserver *observer,
 					    SceUID *outTimerId)
 {
-	return StartTimer(msec, observer, outTimerId, TelEventInfo(kTimeoutEvent, -1, -1));
+	return StartTimer(msec, observer, outTimerId, TelEventInfo(TEL_EVENT_TIMER_TIMEOUT, -1, -1));
 }
 #endif
 

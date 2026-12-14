@@ -368,6 +368,13 @@ public:
 		init(ptr, (void (*)(T *))&SharedPtr<U>::DefaultDeleter);
 	}
 
+	/* Takes ownership of ptr, deleted through deleter */
+	template<class U>
+	SharedPtr(U *ptr, void (*deleter)(U *))
+	{
+		init(ptr, (void (*)(T *))deleter);
+	}
+
 #if defined(PAF_BUILD_2014) && !defined(PAF_SHARED_PTR_NOINLINE_COPY)
 	__attribute__((always_inline)) SharedPtr(const SharedPtr &src)
 		: m_ptr(src.m_ptr), m_ref_counter(src.m_ref_counter)
