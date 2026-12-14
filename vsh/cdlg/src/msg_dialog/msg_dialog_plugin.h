@@ -37,7 +37,13 @@ void MsgDialogPrintParamError(void);
 int MsgDialogParamCheck(const SceMsgDialogParam *param);
 int MsgDialogMsgCheck(SceMsgDialogProgressBarTarget target, const SceChar8 *msg);
 
-/* what a dialog shows: its text, its layout and the sound it opens with (0: none) */
+/* what a layout dialog shows: its text and its layout */
+struct MsgDialogLayoutContent {
+	paf::wstring text;
+	CommonGuiDialogLayout layout;
+};
+
+/* what a system message shows: its text, its layout and the sound it opens with (0: none) */
 struct MsgDialogContent {
 	paf::wstring text;
 	CommonGuiDialogLayout layout;
@@ -61,7 +67,7 @@ public:
 	void SetButtonMsg(const SceMsgDialogParam *param, const SceMsgDialogButtonsParam *buttonParam);
 
 	static int Create(const SceMsgDialogParam *param, MsgDialogFunction callback, void *userdata);
-	static int Abort(bool soon);
+	static int Abort(SceInt32 soon);
 	static int Destroy(void);
 	static MsgDialog *Get(void);
 

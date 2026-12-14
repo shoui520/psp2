@@ -82,17 +82,15 @@ static inline bool IsValidMsg(const SceChar8 *msg)
 /* a button's text: one line of 1 to 63 characters */
 static inline bool IsValidButtonMsg(const SceChar8 *msg)
 {
-	SceUInt32 length = 0;
+	SceUInt32 length;
 
-	while (*msg != '\0') {
+	for (length = 0; length < MSG_DIALOG_BUTTON_MAX_LENGTH; length++, msg++) {
+		if (*msg == '\0')
+			return length != 0;
 		if (*msg == '\r' || *msg == '\n')
 			return false;
-		length++;
-		msg++;
-		if (length >= MSG_DIALOG_BUTTON_MAX_LENGTH)
-			return false;
 	}
-	return length != 0;
+	return false;
 }
 
 static inline bool IsValidFontSize(SceMsgDialogFontSize fontSize)

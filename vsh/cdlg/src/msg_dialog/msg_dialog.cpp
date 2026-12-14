@@ -123,9 +123,11 @@ static inline void ShowWidget(ui::Widget *widget, Timer *timer)
 
 static inline void HideWidget(ui::Widget *widget, Timer *timer)
 {
+	float totalTime = timer != NULL ? timer->GetTotalTime() : 0.0f;
+
 	widget->m_transition_complete = false;
 	widget->m_transition = 0xff;
-	widget->DoTransitionReverse_core(timer != NULL ? timer->GetTotalTime() : 0.0f, true);
+	widget->DoTransitionReverse_core(totalTime, true);
 	ScePafWidget_4588699E(widget, timer, 2, 0.0f, NULL);
 }
 
@@ -431,6 +433,38 @@ __attribute__((noinline)) void MsgDialog::ResetProgress(void)
 	ProgInc(SCE_MSG_DIALOG_PROGRESSBAR_TARGET_BAR_DEFAULT, m_progressValue);
 }
 
+static inline void AssignEncoded(wstring *out, const wchar_t *str)
+{
+	common::EncodedString encoded;
+
+	*out = ScePafMisc_53948F03(ScePafMisc_DCBA2BD4(&encoded, str, 2));
+	ScePafMisc_B45A7521(&encoded);
+}
+
+static inline wstring Utf8ToWstring(const string &utf8)
+{
+	wstring out;
+
+	common::Utf8ToUtf16(utf8, &out, 8);
+	return out;
+}
+
+static inline int FormatUtcTick(const SceRtcTick *utc, wstring *out)
+{
+	rtc::Tick local = utc->tick;
+	int ret = sceRtcConvertUtcToLocalTime(utc, (SceRtcTick *)&local);
+
+	if (ret < 0)
+		return ret;
+	datetime::DateTime dateTime =
+		datetime::DateTime::ConvertRtcTickToDateTime(&local);
+	wchar_t buf[36];
+
+	dateTime.Format(buf, 36, L"%c", false);
+	*out = buf;
+	return SCE_OK;
+}
+
 /* the dialog's new text: the wait message's when the caller's is empty */
 void MsgDialog::SetMsg(SceMsgDialogProgressBarTarget target, const SceChar8 *msg)
 {
@@ -439,12 +473,8 @@ void MsgDialog::SetMsg(SceMsgDialogProgressBarTarget target, const SceChar8 *msg
 
 	ScePafMisc_B45A7521(&encoded);
 	if (text.length() == 0) {
-		IDParam id(s_empty_name, MSG_DIALOG_MSG_WAIT);
-		common::EncodedString wait;
-
-		text = ScePafMisc_53948F03(ScePafMisc_DCBA2BD4(&wait, g_msgDialogPlugin->GetString(id),
-							      2));
-		ScePafMisc_B45A7521(&wait);
+		AssignEncoded(&text, g_msgDialogPlugin->GetString(
+			IDParam(s_empty_name, MSG_DIALOG_MSG_WAIT)));
 	}
 	if (target == SCE_MSG_DIALOG_PROGRESSBAR_TARGET_BAR_DEFAULT)
 		SceCommonGuiDialog_273A476A(m_dialogId, text);
@@ -459,13 +489,11 @@ void MsgDialog::SetButtonText(ui::Widget *button, const SceChar8 *msg, SceInt32 
 		return;
 	obj->SetStyleAttribute(graph::TextStyleAttribute_Point, 0, 0,
 			       fontSize == SCE_MSG_DIALOG_FONT_SIZE_SMALL ? 20.0f : 28.0f);
-	wstring text;
+	wstring text = Utf8ToWstring(string((const char *)msg));
 
-	common::Utf8ToUtf16(string((const char *)msg), &text, 8);
 	obj->SetString(text.c_str());
-	button->AddEventListener(ui::Handler::CB_STATE_READY,
-				 new ui::EventCBListener(OnTextReady, NULL));
-	HideWidget(button, NULL);
+	button->AddEventCallback(ui::Handler::CB_STATE_READY, OnTextReady, NULL);
+	button->Hide(0xff, NULL, NULL, 0.0f);
 }
 
 /* a 3-button user message's buttons take the caller's texts */
@@ -495,8 +523,12 @@ static void OnClosed(int32_t type, ui::Handler *self, ui::Event *e, void *userda
 {
 	MsgDialog *dialog = (MsgDialog *)userdata;
 
-	if (dialog != NULL && dialog->m_callback != NULL)
-		dialog->m_callback(SCE_OK, dialog->m_mode, dialog->m_button, dialog->m_userdata);
+	if (dialog != NULL) {
+		SceInt32 button = dialog->m_button;
+
+		if (dialog->m_callback != NULL)
+			dialog->m_callback(SCE_OK, dialog->m_mode, button, dialog->m_userdata);
+	}
 }
 
 /* the caller aborted: the dialog goes, and the plugin hears with no button */
@@ -536,9 +568,11 @@ static void OnTextReady(int32_t type, ui::Handler *self, ui::Event *e, void *use
 
 void MsgDialogLayoutHandler::operator()(SceInt32 value, SceInt32 button)
 {
-	if (m_dialog->m_dialogId == value) {
+	MsgDialog *dialog = m_dialog;
+
+	if (dialog->m_dialogId == value) {
 		SceCommonGuiDialog_BC311DC0(value);
-		m_dialog->m_dialogId = -1;
+		dialog->m_dialogId = -1;
 	}
 	if (m_dialog->m_scene != NULL) {
 		m_dialog->m_button = button;
@@ -560,6 +594,30 @@ void MsgDialogLayoutOpenHandler::operator()(SceInt32 id)
 		m_dialog->m_opened = 1;
 		if (m_dialog->m_mode == SCE_MSG_DIALOG_MODE_PROGRESS_BAR)
 			m_dialog->ResetProgress();
+	}
+}
+
+static inline void SetTitleBannedMsg(CommonGuiMessageDialogParam *param)
+{
+	param->title.format = g_msgDialogPlugin->GetString(
+		IDParam(s_empty_name, MSG_DIALOG_MSG_TITLE_BANNED));
+	param->buttonCount = 0;
+	param->defaultButton = 0;
+	if (sceSysmoduleIsLoaded(SCE_SYSMODULE_NP_WEBAPI) >= 0) {
+		SceUInt8 isSet;
+		SceRtcTick utc;
+		wstring date;
+
+		if (SceNpCommonPs4_3C570D94(&isSet, &utc) == SCE_OK && isSet) {
+			param->title.format = g_msgDialogPlugin->GetString(
+				IDParam(s_empty_name, MSG_DIALOG_MSG_TITLE_BANNED_UNTIL));
+			param->title.format += L"\n\n";
+			if (FormatUtcTick(&utc, &date) >= 0)
+				param->title.format.append(date);
+			else
+				param->title.format = g_msgDialogPlugin->GetString(
+					IDParam(s_empty_name, MSG_DIALOG_MSG_TITLE_BANNED));
+		}
 	}
 }
 
@@ -600,41 +658,7 @@ void MsgDialogMessageOpenHandler::operator()(CommonGuiMessageDialogParam *param)
 			param->defaultButton = 1;
 			break;
 		case SCE_NP_WEBAPI_ERROR_TITLE_IS_BANNED:
-			param->title.format = g_msgDialogPlugin->GetString(
-				IDParam(s_empty_name, MSG_DIALOG_MSG_TITLE_BANNED));
-			param->buttonCount = 0;
-			param->defaultButton = 0;
-			if (sceSysmoduleIsLoaded(SCE_SYSMODULE_NP_WEBAPI) >= 0) {
-				SceUInt8 isSet;
-				SceRtcTick utc;
-				wstring date;
-
-				if (SceNpCommonPs4_3C570D94(&isSet, &utc) == SCE_OK && isSet) {
-					SceRtcTick local;
-					int ret;
-
-					param->title.format = g_msgDialogPlugin->GetString(
-						IDParam(s_empty_name, MSG_DIALOG_MSG_TITLE_BANNED_UNTIL));
-					param->title.format += L"\n\n";
-					local = utc;
-					/* the ban's end as a local date (Sony's code tests the result twice:
-					   the date's own check, then this one) */
-					ret = sceRtcConvertUtcToLocalTime(&utc, &local);
-					if (ret >= 0) {
-						wchar_t buf[36];
-						datetime::DateTime dateTime =
-							datetime::DateTime::ConvertRtcTickToDateTime(&local.tick);
-
-						dateTime.Format(buf, 36, L"%c", false);
-						date = buf;
-					}
-					if (ret >= 0)
-						param->title.format.append(date);
-					else
-						param->title.format = g_msgDialogPlugin->GetString(
-							IDParam(s_empty_name, MSG_DIALOG_MSG_TITLE_BANNED));
-				}
-			}
+			SetTitleBannedMsg(param);
 			break;
 		}
 	}
@@ -644,63 +668,67 @@ void MsgDialogMessageOpenHandler::operator()(CommonGuiMessageDialogParam *param)
 }
 
 /* a location failure message: its text by what the location service says */
-static __attribute__((noinline)) int SysMsgLocation(SceMsgDialogSystemMessageType type, MsgDialogContent *content)
+static __attribute__((noinline)) int SysMsgLocation(SceUInt32 type, MsgDialogContent *content)
 {
 	SceUInt32 state = 0;
 	SceUInt32 textId;
 	bool retry;
 	int ret;
 
-	switch (type) {
-	case SCE_MSG_DIALOG_SYSMSG_TYPE_LOCATION_DATA_FAILURE:
-		retry = false;
-		break;
-	case SCE_MSG_DIALOG_SYSMSG_TYPE_LOCATION_DATA_FAILURE_RETRY:
-		retry = true;
-		break;
-	default:
-		return MSG_DIALOG_PLUGIN_ERROR_INVALID;
-	}
-	if (sceSysmoduleIsLoaded(SCE_SYSMODULE_LOCATION) < 0) {
-		ret = sceSysmoduleIsLoaded(SCE_SYSMODULE_LOCATION_EXTENSION);
-		if (ret < 0) {
-			if (ret == SCE_SYSMODULE_ERROR_UNLOADED)
-				ret = SCE_MSG_DIALOG_ERROR_MODULE;
-			return ret;
+	do {
+		switch (type) {
+		case SCE_MSG_DIALOG_SYSMSG_TYPE_LOCATION_DATA_FAILURE:
+			retry = false;
+			break;
+		case SCE_MSG_DIALOG_SYSMSG_TYPE_LOCATION_DATA_FAILURE_RETRY:
+			retry = true;
+			break;
+		default:
+			ret = MSG_DIALOG_PLUGIN_ERROR_INVALID;
+			continue;
 		}
-	}
-	ret = SceLibLocation_C1CFEC92(&state);
-	if (ret < 0) {
-		if (ret == SCE_LOCATION_ERROR_UNINITIALIZED)
-			ret = SCE_MSG_DIALOG_ERROR_MODULE;
-		return ret;
-	}
-	if (state & MSG_DIALOG_LOCATION_DISABLED)
-		textId = retry ? MSG_DIALOG_MSG_LOCATION_DISABLED_RETRY : MSG_DIALOG_MSG_LOCATION_DISABLED;
-	else if (state & MSG_DIALOG_LOCATION_NO_NETWORK)
-		textId = retry ? MSG_DIALOG_MSG_LOCATION_NO_NETWORK_RETRY :
-				 MSG_DIALOG_MSG_LOCATION_NO_NETWORK;
-	else
-		textId = retry ? MSG_DIALOG_MSG_LOCATION_FAILURE_RETRY : MSG_DIALOG_MSG_LOCATION_FAILURE;
-	content->text = g_msgDialogPlugin->GetString(IDParam(s_empty_name, textId));
-	content->layout = *(retry ? &s_locationRetryLayout : &SceCommonGuiDialog_AF75CA6D);
-	content->sound = MSG_DIALOG_SOUND_LOCATION;
+		if (sceSysmoduleIsLoaded(SCE_SYSMODULE_LOCATION) < 0) {
+			ret = sceSysmoduleIsLoaded(SCE_SYSMODULE_LOCATION_EXTENSION);
+			if (ret < 0) {
+				if (ret == SCE_SYSMODULE_ERROR_UNLOADED)
+					ret = SCE_MSG_DIALOG_ERROR_MODULE;
+				break;
+			}
+		}
+		ret = SceLibLocation_C1CFEC92(&state);
+		if (ret < 0) {
+			if (ret == SCE_LOCATION_ERROR_UNINITIALIZED)
+				ret = SCE_MSG_DIALOG_ERROR_MODULE;
+			break;
+		}
+		if (state & MSG_DIALOG_LOCATION_DISABLED)
+			textId = retry ? MSG_DIALOG_MSG_LOCATION_DISABLED_RETRY :
+					 MSG_DIALOG_MSG_LOCATION_DISABLED;
+		else if (state & MSG_DIALOG_LOCATION_NO_NETWORK)
+			textId = retry ? MSG_DIALOG_MSG_LOCATION_NO_NETWORK_RETRY :
+					 MSG_DIALOG_MSG_LOCATION_NO_NETWORK;
+		else
+			textId = retry ? MSG_DIALOG_MSG_LOCATION_FAILURE_RETRY :
+					 MSG_DIALOG_MSG_LOCATION_FAILURE;
+		content->text = g_msgDialogPlugin->GetString(IDParam(s_empty_name, textId));
+		content->layout = *(retry ? &s_locationRetryLayout : &SceCommonGuiDialog_AF75CA6D);
+		content->sound = MSG_DIALOG_SOUND_LOCATION;
+	} while (0);
 	return ret;
 }
 
 /* a system message's text, layout and sound */
 static int SysMsg(const SceMsgDialogParam *param, MsgDialogContent *content)
 {
-	const SceMsgDialogSystemMessageParam *sysMsgParam = param->sysMsgParam;
-	const MsgDialogSysMsg *msg;
-	SceUInt32 textId = 0;
 	int ret = SCE_OK;
+	SceUInt32 textId = 0;
+	bool formatSize = false;
 
-	switch (sysMsgParam->sysMsgType) {
+	switch (param->sysMsgParam->sysMsgType) {
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_WAIT:
 		textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_WAIT].textId;
-		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		content->sound = s_sysMsgTable[MSG_DIALOG_SYSMSG_WAIT].sound;
+		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		break;
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_WAIT_SMALL:
 		textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_WAIT].textId;
@@ -709,45 +737,31 @@ static int SysMsg(const SceMsgDialogParam *param, MsgDialogContent *content)
 		break;
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_WAIT_CANCEL:
 		textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_WAIT].textId;
-		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		content->sound = s_sysMsgTable[MSG_DIALOG_SYSMSG_WAIT].sound;
+		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		break;
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_NEED_MC_CONTINUE:
 		textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_NEED_MC_CONTINUE].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[MSG_DIALOG_SYSMSG_NEED_MC_CONTINUE].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_NEED_MC_OPERATION:
 		textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_NEED_MC_OPERATION].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[MSG_DIALOG_SYSMSG_NEED_MC_OPERATION].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_NOSPACE:
-		msg = &s_sysMsgTable[MSG_DIALOG_SYSMSG_NOSPACE];
-		goto noSpace;
-	case SCE_MSG_DIALOG_SYSMSG_TYPE_NOSPACE_CONTINUABLE:
-		msg = &s_sysMsgTable[MSG_DIALOG_SYSMSG_NOSPACE_CONTINUABLE];
-noSpace: {
-		SceUInt32 sizeKiB;
-
-		textId = msg->textId;
+		textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_NOSPACE].textId;
+		content->sound = s_sysMsgTable[MSG_DIALOG_SYSMSG_NOSPACE].sound;
 		content->layout = SceCommonGuiDialog_AF75CA6D;
-		content->sound = msg->sound;
-		sizeKiB = sysMsgParam->value;
-		wstring size(L"");
-
-		if (MsgDialogGetSdkLevel() >= 2) {
-			int cached = sceAppMgrSaveDataGetCachedRequiredSizeKiB();
-
-			sizeKiB = MSG_DIALOG_SAVEDATA_DEFAULT_SIZE;
-			if (cached >= 0)
-				sizeKiB = cached;
-		}
-		MsgDialogFormatSize(&size, sizeKiB);
-		content->text = MsgDialogFormat(g_msgDialogPlugin->GetString(
-			IDParam(s_empty_name, textId)), size.c_str());
-		return ret;
-	}
+		formatSize = true;
+		break;
+	case SCE_MSG_DIALOG_SYSMSG_TYPE_NOSPACE_CONTINUABLE:
+		textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_NOSPACE_CONTINUABLE].textId;
+		content->sound = s_sysMsgTable[MSG_DIALOG_SYSMSG_NOSPACE_CONTINUABLE].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
+		formatSize = true;
+		break;
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_MAGNETIC_CALIBRATION:
 		textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_MAGNETIC_CALIBRATION].textId;
 		content->layout = s_magneticLayout;
@@ -755,24 +769,27 @@ noSpace: {
 		break;
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_LOCATION_DATA_OBTAINING:
 		textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_LOCATION_DATA_OBTAINING].textId;
-		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		content->sound = s_sysMsgTable[MSG_DIALOG_SYSMSG_LOCATION_DATA_OBTAINING].sound;
+		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		break;
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_LOCATION_DATA_FAILURE:
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_LOCATION_DATA_FAILURE_RETRY:
-		return SysMsgLocation(sysMsgParam->sysMsgType, content);
+		return SysMsgLocation((SceUInt32)param->sysMsgParam->sysMsgType, content);
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_PATCH_FOUND: {
 		SceInt32 value = 0;
 		SceInt32 value2 = 0;
+		int result = SceAppUtil_B2FE3BB1(&value, &value2);
+		SceInt32 sound;
 
-		ret = SceAppUtil_B2FE3BB1(&value, &value2);
 		content->layout = s_patchLayout;
-		msg = &s_sysMsgTable[MSG_DIALOG_SYSMSG_PATCH_NOT_FOUND];
-		if (ret >= 0 && value > 0)
-			msg = &s_sysMsgTable[MSG_DIALOG_SYSMSG_PATCH_FOUND];
-		textId = msg->textId;
-		content->sound = msg->sound;
-		ret = SCE_OK;
+		if (result >= 0 && value > 0) {
+			textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_PATCH_FOUND].textId;
+			sound = s_sysMsgTable[MSG_DIALOG_SYSMSG_PATCH_FOUND].sound;
+		} else {
+			textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_PATCH_NOT_FOUND].textId;
+			sound = s_sysMsgTable[MSG_DIALOG_SYSMSG_PATCH_NOT_FOUND].sound;
+		}
+		content->sound = sound;
 		break;
 	}
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_MIC_DISABLED:
@@ -780,18 +797,22 @@ noSpace: {
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_MIC_DISABLED_CONTINUABLE: {
 		SceUInt32 devices = 0;
 
-		if (sceAVConfigGetConnectedAudioDevice(&devices) != SCE_OK || (devices & 0xFF00) != 0) {
-			if (param->sysMsgParam->sysMsgType ==
-			    SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_MIC_DISABLED_CONTINUABLE)
-				msg = &s_sysMsgTable[MSG_DIALOG_SYSMSG_MIC_DISABLED_CONTINUABLE];
-			else
-				msg = &s_sysMsgTable[MSG_DIALOG_SYSMSG_MIC_DISABLED];
+		if (sceAVConfigGetConnectedAudioDevice(&devices) == SCE_OK &&
+		    (devices & 0xFF00) == 0) {
+			textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_NO_AUDIO_DEVICE].textId;
+			content->sound = s_sysMsgTable[MSG_DIALOG_SYSMSG_NO_AUDIO_DEVICE].sound;
+			content->layout = SceCommonGuiDialog_AF75CA6D;
 		} else {
-			msg = &s_sysMsgTable[MSG_DIALOG_SYSMSG_NO_AUDIO_DEVICE];
+			if (param->sysMsgParam->sysMsgType ==
+			    SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_MIC_DISABLED_CONTINUABLE) {
+				textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_MIC_DISABLED_CONTINUABLE].textId;
+				content->sound = s_sysMsgTable[MSG_DIALOG_SYSMSG_MIC_DISABLED_CONTINUABLE].sound;
+			} else {
+				textId = s_sysMsgTable[MSG_DIALOG_SYSMSG_MIC_DISABLED].textId;
+				content->sound = s_sysMsgTable[MSG_DIALOG_SYSMSG_MIC_DISABLED].sound;
+			}
+			content->layout = SceCommonGuiDialog_AF75CA6D;
 		}
-		textId = msg->textId;
-		content->sound = msg->sound;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	}
 	case SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_WIFI_REQUIRED_OPERATION:
@@ -823,12 +844,29 @@ noSpace: {
 		ret = MSG_DIALOG_PLUGIN_ERROR_INVALID;
 		break;
 	}
-	content->text = g_msgDialogPlugin->GetString(IDParam(s_empty_name, textId));
+	if (formatSize) {
+		SceUInt32 sizeKiB = param->sysMsgParam->value;
+		wstring size(L"");
+
+		if (MsgDialogGetSdkLevel() >= 2) {
+			int cached = sceAppMgrSaveDataGetCachedRequiredSizeKiB();
+
+			sizeKiB = MSG_DIALOG_SAVEDATA_DEFAULT_SIZE;
+			if (cached >= 0)
+				sizeKiB = cached;
+		}
+		MsgDialogFormatSize(&size, sizeKiB);
+		content->text = MsgDialogFormat(g_msgDialogPlugin->GetString(
+			IDParam(s_empty_name, textId)), size.c_str());
+	} else {
+		content->text = g_msgDialogPlugin->GetString(IDParam(s_empty_name, textId));
+	}
 	return ret;
 }
 
 /* a user message's text and its buttons' layout */
-static __attribute__((noinline)) int UserMsg(const SceMsgDialogParam *param, MsgDialogContent *content)
+static __attribute__((noinline)) int UserMsg(const SceMsgDialogParam *param,
+					     MsgDialogLayoutContent *content)
 {
 	common::EncodedString encoded;
 	SceMsgDialogButtonType buttonType;
@@ -858,7 +896,8 @@ static __attribute__((noinline)) int UserMsg(const SceMsgDialogParam *param, Msg
 }
 
 /* a progress bar's text and layout */
-static __attribute__((noinline)) int ProgressBar(const SceMsgDialogParam *param, MsgDialogContent *content)
+static __attribute__((noinline)) int ProgressBar(const SceMsgDialogParam *param,
+						 MsgDialogLayoutContent *content)
 {
 	const SceMsgDialogProgressBarParam *progBarParam = param->progBarParam;
 	int ret = SCE_OK;
@@ -906,7 +945,7 @@ int MsgDialog::Create(const SceMsgDialogParam *param, MsgDialogFunction callback
 		ret = MSG_DIALOG_PLUGIN_ERROR_INVALID;
 		break;
 	case SCE_MSG_DIALOG_MODE_USER_MSG: {
-		MsgDialogContent content;
+		MsgDialogLayoutContent content;
 
 		ret = UserMsg(param, &content);
 		if (ret < 0)
@@ -920,7 +959,6 @@ int MsgDialog::Create(const SceMsgDialogParam *param, MsgDialogFunction callback
 		char drive[16] = MSG_DIALOG_SAVEDATA_DRIVE;
 		int mediaType;
 		SceMsgDialogSystemMessageType type;
-		const MsgDialogTrcMsg *trc;
 
 		if ((param->sysMsgParam->sysMsgType == SCE_MSG_DIALOG_SYSMSG_TYPE_NOSPACE ||
 		     param->sysMsgParam->sysMsgType == SCE_MSG_DIALOG_SYSMSG_TYPE_NOSPACE_CONTINUABLE) &&
@@ -945,16 +983,21 @@ int MsgDialog::Create(const SceMsgDialogParam *param, MsgDialogFunction callback
 				HideWidget(button, NULL);
 		}
 		type = param->sysMsgParam->sysMsgType;
-		for (trc = s_trcMsgTable; trc->type != SCE_MSG_DIALOG_SYSMSG_TYPE_INVALID; trc++) {
-			if (trc->type == type) {
-				AppmgrNotificationRequest request;
+		int i = 0;
 
-				sce_paf_memset(&request, 0, sizeof(request));
-				sce_paf_snprintf((char *)request.payload, sizeof(request.payload),
-						 "MsgDialog:\nTRC System Message -\n%s", trc->name);
-				sceAppMgrSendNotificationRequest(&request, 1);
-				break;
+		while (s_trcMsgTable[i].type != SCE_MSG_DIALOG_SYSMSG_TYPE_INVALID) {
+			if (s_trcMsgTable[i].type != type) {
+				i++;
+				continue;
 			}
+			AppmgrNotificationRequest request;
+
+			sce_paf_memset(&request, 0, sizeof(request));
+			sce_paf_snprintf((char *)request.payload, sizeof(request.payload),
+					 "MsgDialog:\nTRC System Message -\n%s",
+					 s_trcMsgTable[i].name);
+			sceAppMgrSendNotificationRequest(&request, 1);
+			break;
 		}
 		ret = SCE_OK;
 		break;
@@ -963,7 +1006,7 @@ int MsgDialog::Create(const SceMsgDialogParam *param, MsgDialogFunction callback
 		s_dialog->OpenErrorCode(param->errorCodeParam->errorCode);
 		break;
 	case SCE_MSG_DIALOG_MODE_PROGRESS_BAR: {
-		MsgDialogContent content;
+		MsgDialogLayoutContent content;
 
 		ret = ProgressBar(param, &content);
 		if (ret < 0)
@@ -977,7 +1020,7 @@ int MsgDialog::Create(const SceMsgDialogParam *param, MsgDialogFunction callback
 }
 
 /* closes the dialog after a while: soon when the caller asks, later for a progress bar */
-int MsgDialog::Abort(bool soon)
+int MsgDialog::Abort(SceInt32 soon)
 {
 	MsgDialog *dialog = s_dialog;
 

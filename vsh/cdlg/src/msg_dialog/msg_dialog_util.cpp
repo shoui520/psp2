@@ -185,26 +185,34 @@ wstring MsgDialogFormat(const wchar_t *format, const wchar_t *firstArg, const wc
 			const wchar_t *sixthArg, const wchar_t *seventhArg, const wchar_t *eighthArg,
 			const wchar_t *ninthArg)
 {
+	wstring out;
 	const wchar_t *args[9] = { firstArg, secondArg, thirdArg, fourthArg, fifthArg,
 				   sixthArg, seventhArg, eighthArg, ninthArg };
 #else
-wstring MsgDialogFormat(const wchar_t *format, const wchar_t *arg1, const wchar_t *arg2,
-			const wchar_t *arg3, const wchar_t *arg4, const wchar_t *arg5,
-			const wchar_t *arg6, const wchar_t *arg7, const wchar_t *arg8,
-			const wchar_t *arg9, const wchar_t *arg10, const wchar_t *arg11)
+wstring MsgDialogFormat(const wchar_t *format, const wchar_t *firstArg, const wchar_t *secondArg,
+			const wchar_t *thirdArg, const wchar_t *fourthArg, const wchar_t *fifthArg,
+			const wchar_t *sixthArg, const wchar_t *seventhArg, const wchar_t *eighthArg,
+			const wchar_t *ninthArg, const wchar_t *tenthArg, const wchar_t *eleventhArg)
 {
-	const wchar_t *args[11] = { arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10,
-				    arg11 };
-#endif
 	wstring out;
+	const wchar_t *args[11] = { firstArg, secondArg, thirdArg, fourthArg, fifthArg, sixthArg,
+				    seventhArg, eighthArg, ninthArg, tenthArg, eleventhArg };
+#endif
 	const wchar_t *p = format;
 	const wchar_t *percent;
 	const wchar_t *arg;
-	int count = 0;
 
-	while ((percent = sce_paf_wcschr(p, L'%')) != NULL) {
+	for (int count = 0; ; count++) {
 		wchar_t c;
 
+		percent = sce_paf_wcschr(p, L'%');
+		if (percent == NULL) {
+			if (count == 0)
+				out.assign(format);
+			else
+				out.append(p, sce_paf_wcslen(p));
+			return out;
+		}
 		out.append(p, percent - p);
 		c = percent[1];
 		if (c == L'%') {
@@ -224,7 +232,6 @@ wstring MsgDialogFormat(const wchar_t *format, const wchar_t *arg1, const wchar_
 				arg = args[percent[3] - L'0' + 9];
 				out.append(arg, sce_paf_wcslen(arg));
 				p = percent + 5;
-				count++;
 				continue;
 			}
 #endif
@@ -232,11 +239,5 @@ wstring MsgDialogFormat(const wchar_t *format, const wchar_t *arg1, const wchar_
 			return out;
 		}
 		p = percent + 2;
-		count++;
 	}
-	if (count != 0)
-		out.append(p, sce_paf_wcslen(p));
-	else
-		out.assign(format);
-	return out;
 }
