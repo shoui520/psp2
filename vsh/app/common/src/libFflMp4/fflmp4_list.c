@@ -605,8 +605,8 @@ int fflmp4_free_esds(VuMp4Context *ctx, VuMp4EsdsInfo *esds)
 	if (esds != NULL) {
 		vump4_pool_free(ctx, esds->raw_data);
 		esds->raw_data = NULL;
-		vump4_pool_free(ctx, esds->dsi_data);
-		esds->dsi_data = NULL;
+		vump4_pool_free(ctx, esds->dsi.data);
+		esds->dsi.data = NULL;
 		vump4_pool_free(ctx, esds->dec_cfg);
 		esds->dec_cfg = NULL;
 	}

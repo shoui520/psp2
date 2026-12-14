@@ -573,7 +573,7 @@ int vump4_free_esds(VuMp4Context *ctx, VuMp4EsdsInfo *esds)
         return VUMP4_ERR_INVALID_ARG;
     if (esds) {
         vump4_pool_free(ctx, esds->raw_data);
-        vump4_pool_free(ctx, esds->dsi_data);
+        vump4_pool_free(ctx, esds->dsi.data);
         vump4_pool_free(ctx, esds->dec_cfg);
         vump4_pool_free(ctx, esds);
     }
@@ -726,7 +726,7 @@ int vump4_free_stvi_raw(VuMp4Context *ctx, VuMp4StviRaw *raw)
     if (!ctx)
         return VUMP4_ERR_INVALID_ARG;
     if (raw) {
-        vump4_pool_free(ctx, raw->ext_data);
+        vump4_pool_free(ctx, raw->ext.data);
         vump4_pool_free(ctx, raw);
     }
     return VUMP4_OK;

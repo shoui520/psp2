@@ -1814,11 +1814,11 @@ int vump4_parse_saio(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size
                 if (ret != VUMP4_OK)
                     goto cleanup;
             } else {
-                uint32_t val32 = 0;
-                ret = vump4_io_read_be32(ctx, io, &val32);
+                uint32_t short_offset = 0;
+                ret = vump4_io_read_be32(ctx, io, &short_offset);
                 if (ret != VUMP4_OK)
                     goto cleanup;
-                node->offsets[i] = val32;
+                node->offsets[i] = short_offset;
             }
         }
     }
@@ -2460,15 +2460,15 @@ int vump4_parse_trun(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size
         goto cleanup;
 
     if ((trun->version_flags & 0x01) != 0) {
-        uint32_t tmp32 = 0;
+        uint32_t data_offset32 = 0;
         if (size < 12) {
             ret = VUMP4_ERR_FORMAT;
             goto cleanup;
         }
-        ret = vump4_io_read_be32(ctx, io, &tmp32);
+        ret = vump4_io_read_be32(ctx, io, &data_offset32);
         if (ret != VUMP4_OK)
             goto cleanup;
-        trun->data_offset = (int32_t)tmp32;
+        trun->data_offset = (int32_t)data_offset32;
         consumed = 12;
     }
 

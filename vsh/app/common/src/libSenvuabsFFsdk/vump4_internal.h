@@ -141,21 +141,22 @@ typedef struct Ff4SessionImpl VuMp4Context;
 typedef struct VuMp4Context {
     void *user_ctx;                                                             /* +0x00 */
     int (*read_fn)(void *io, void *buf, uint64_t size, uint64_t *out_read);     /* +0x04 */
-    void *reserved_08;                                                          /* +0x08 */
+    int (*write_fn)(void *io, const void *buf, uint64_t size, uint64_t *out_written); /* +0x08 */
     int (*seek_fn)(void *io, int64_t offset, int whence);                       /* +0x0C */
-    void *reserved_10;                                                          /* +0x10 */
-    void *reserved_14;                                                          /* +0x14 */
+    int (*tell_fn)(void *io, uint64_t *out_pos);                                /* +0x10 */
+    int (*get_size_fn)(void *io, uint64_t *out_size);                           /* +0x14 */
     void *(*malloc_fn)(void *user_ctx, uint64_t size);                          /* +0x18 */
     void (*free_fn)(void *user_ctx, void *ptr);                                 /* +0x1C */
-    void *reserved_20;                                                          /* +0x20 */
-    void *reserved_24;                                                          /* +0x24 */
+    int (*strcmp_fn)(void *user_ctx, const char *a, const char *b, uint64_t n); /* +0x20 */
+    char *(*strcpy_fn)(void *user_ctx, char *dst, uint64_t dst_sz,
+                       const char *src, uint64_t n);                            /* +0x24 */
     int (*memcmp_fn)(void *user_ctx, const void *a, const void *b, uint64_t n); /* +0x28 */
     void *(*memcpy_fn)(void *user_ctx, void *dst, uint64_t dst_sz,
                        const void *src, uint64_t src_sz);                       /* +0x2C */
-    void *reserved_30;                                                          /* +0x30 */
+    void *(*memmove_fn)(void *user_ctx, void *dst, uint64_t dst_sz,
+                        const void *src, uint64_t n);                           /* +0x30 */
     void *(*memset_fn)(void *user_ctx, void *dst, int val, uint64_t n);         /* +0x34 */
     uint32_t pool_limit_enabled;                                                /* +0x38 */
-    uint32_t pad_3c;                                                            /* +0x3C */
     uint64_t pool1_limit;                                                       /* +0x40 */
     uint64_t pool2_limit;                                                       /* +0x48 */
     uint64_t pool1_used;                                                        /* +0x50 */
@@ -170,13 +171,11 @@ typedef struct VuMp4Range {
 
 typedef struct VuMp4BufSlice {
     void    *data;                                                              /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t size;                                                              /* +0x08 */
 } VuMp4BufSlice; /* 0x10 */
 
 typedef struct VuMp4BoxHeader {
     uint32_t type;                                                              /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t box_offset;                                                        /* +0x08 */
     uint64_t box_size;                                                          /* +0x10 */
     uint64_t payload_offset;                                                    /* +0x18 */
@@ -209,11 +208,9 @@ typedef struct VuMp4ElstList {
 
 typedef struct VuMp4DrefEntry {
     uint32_t type;                                                              /* +0x00 'url ' or 'urn ' */
-    uint32_t pad_04;                                                            /* +0x04 */
     VuMp4BufSlice str1;                                                         /* +0x08 (url location or urn name) */
     VuMp4BufSlice str2;                                                         /* +0x18 (urn location) */
     struct VuMp4DrefEntry *next;                                                /* +0x28 */
-    uint32_t pad_2c;                                                            /* +0x2C */
 } VuMp4DrefEntry; /* 0x30 */
 
 typedef struct VuMp4DrefList {
@@ -223,10 +220,8 @@ typedef struct VuMp4DrefList {
 
 typedef struct VuMp4NaluNode {
     void    *data;                                                              /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t size;                                                              /* +0x08 */
     struct VuMp4NaluNode *next;                                                 /* +0x10 */
-    uint32_t pad_14;                                                            /* +0x14 */
 } VuMp4NaluNode; /* 0x18 */
 
 typedef struct VuMp4AvcConfig {
@@ -235,7 +230,6 @@ typedef struct VuMp4AvcConfig {
     uint8_t  profile_compatibility;                                             /* +0x02 */
     uint8_t  level_indication;                                                  /* +0x03 */
     uint8_t  length_size_minus_one;                                             /* +0x04 */
-    uint8_t  pad_05[3];                                                         /* +0x05 */
     VuMp4NaluNode *sps_head;                                                    /* +0x08 */
     VuMp4NaluNode *sps_tail;                                                    /* +0x0C */
     VuMp4NaluNode *pps_head;                                                    /* +0x10 */
@@ -244,7 +238,6 @@ typedef struct VuMp4AvcConfig {
     uint8_t  chroma_format;                                                     /* +0x1C */
     uint8_t  bit_depth_luma_minus8;                                             /* +0x1D */
     uint8_t  bit_depth_chroma_minus8;                                           /* +0x1E */
-    uint8_t  pad_1f;                                                            /* +0x1F */
     VuMp4NaluNode *sps_ext_head;                                                /* +0x20 */
     VuMp4NaluNode *sps_ext_tail;                                                /* +0x24 */
 } VuMp4AvcConfig; /* 0x28 */
@@ -253,7 +246,6 @@ typedef struct VuMp4DecoderConfig {
     uint8_t  object_type_indication;                                            /* +0x00 */
     uint8_t  stream_type;                                                       /* +0x01 */
     uint8_t  up_stream;                                                         /* +0x02 */
-    uint8_t  pad_03;                                                            /* +0x03 */
     uint32_t buffer_size_db;                                                    /* +0x04 */
     uint32_t max_bitrate;                                                       /* +0x08 */
     uint32_t avg_bitrate;                                                       /* +0x0C */
@@ -261,20 +253,15 @@ typedef struct VuMp4DecoderConfig {
 
 typedef struct VuMp4EsdsInfo {
     void    *raw_data;                                                          /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t raw_size;                                                          /* +0x08 */
     VuMp4DecoderConfig *dec_cfg;                                                /* +0x10 */
-    uint32_t pad_14;                                                            /* +0x14 */
-    void    *dsi_data;                                                          /* +0x18 */
-    uint32_t pad_1c;                                                            /* +0x1C */
-    uint64_t dsi_size;                                                          /* +0x20 */
+    VuMp4BufSlice dsi;                                                          /* +0x18 */
 } VuMp4EsdsInfo; /* 0x28 */
 
 typedef struct VuMp4TencInfo {
     uint32_t is_encrypted;                                                      /* +0x00 */
     uint8_t  iv_size;                                                           /* +0x04 */
     uint8_t  kid[16];                                                           /* +0x05 */
-    uint8_t  pad_15[3];                                                         /* +0x15 */
 } VuMp4TencInfo; /* 0x18 */
 
 typedef struct VuMp4SinfNode {
@@ -284,21 +271,17 @@ typedef struct VuMp4SinfNode {
     uint32_t  *frma;                                                            /* +0x30 */
     VuMp4TencInfo *tenc;                                                        /* +0x34 */
     struct VuMp4SinfNode *next;                                                 /* +0x38 */
-    uint32_t pad_3c;                                                            /* +0x3C */
 } VuMp4SinfNode; /* 0x40 */
 
 typedef struct VuMp4StviInfo {
     uint8_t  single_view_allowed;                                               /* +0x00 */
-    uint8_t  pad_01[3];                                                         /* +0x01 */
     uint32_t stereo_scheme;                                                     /* +0x04 */
     void    *ext_data;                                                          /* +0x08 */
-    uint32_t pad_0c;                                                            /* +0x0C */
     uint64_t ext_size;                                                          /* +0x10 */
 } VuMp4StviInfo; /* 0x18 */
 
 typedef struct VuMp4RinfInfo {
     void    *raw_data;                                                          /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t raw_size;                                                          /* +0x08 */
     uint32_t *frma;                                                             /* +0x10 */
     VuMp4StviInfo *stvi;                                                        /* +0x14 */
@@ -319,7 +302,6 @@ typedef struct VuMp4DdtsInfo {
     uint8_t  stream_construction;                                               /* +0x0E */
     uint8_t  core_lfe_present;                                                  /* +0x0F */
     uint8_t  core_layout;                                                       /* +0x10 */
-    uint8_t  pad_11;                                                            /* +0x11 */
     uint16_t core_size;                                                         /* +0x12 */
     uint8_t  stereo_downmix;                                                    /* +0x14 */
     uint8_t  representation_type;                                               /* +0x15 */
@@ -344,7 +326,6 @@ typedef struct VuMp4Dec3Info {
     uint8_t  acmod;                                                             /* +0x06 */
     uint8_t  lfeon;                                                             /* +0x07 */
     uint8_t  num_dep_sub;                                                       /* +0x08 */
-    uint8_t  pad_09;                                                            /* +0x09 */
     uint16_t chan_loc;                                                          /* +0x0A */
 } VuMp4Dec3Info; /* 0x0C */
 
@@ -356,7 +337,6 @@ typedef struct VuMp4SampleEntry {
             uint16_t data_ref_index;                                            /* +0x08 */
             uint16_t width;                                                     /* +0x0A */
             uint16_t height;                                                    /* +0x0C */
-            uint16_t pad_0e;                                                    /* +0x0E */
             uint32_t horiz_res;                                                 /* +0x10 */
             uint32_t vert_res;                                                  /* +0x14 */
             uint16_t frame_count;                                               /* +0x18 */
@@ -373,7 +353,6 @@ typedef struct VuMp4SampleEntry {
             uint16_t data_ref_index;                                            /* +0x08 */
             uint16_t channel_count;                                             /* +0x0A */
             uint16_t sample_size;                                               /* +0x0C */
-            uint16_t pad_0e;                                                    /* +0x0E */
             uint32_t sample_rate;                                               /* +0x10 */
             VuMp4EsdsInfo *esds;                                                /* +0x14 */
             VuMp4DdtsInfo *ddts;                                                /* +0x18 */
@@ -384,12 +363,10 @@ typedef struct VuMp4SampleEntry {
         } audio;
         struct {
             uint16_t data_ref_index;                                            /* +0x08 */
-            uint16_t pad_0a;                                                    /* +0x0A */
             VuMp4EsdsInfo *esds;                                                /* +0x0C */
         } odsm;
         struct {
             uint16_t data_ref_index;                                            /* +0x08 */
-            uint16_t pad_0a;                                                    /* +0x0A */
             VuMp4SinfNode *sinf_head;                                           /* +0x0C */
             VuMp4SinfNode *sinf_tail;                                           /* +0x10 */
         } meta;
@@ -403,12 +380,10 @@ typedef struct VuMp4SampleEntry {
             uint16_t frame_count;                                               /* +0x18 */
             uint16_t depth;                                                     /* +0x1A */
             uint8_t  flags;                                                     /* +0x1C */
-            uint8_t  pad_1d[3];                                                 /* +0x1D */
             uint16_t *stp3;                                                     /* +0x20 */
         } grap;
         struct {
             uint16_t data_ref_index;                                            /* +0x08 */
-            uint16_t pad_0a[3];                                                 /* +0x0A */
             VuMp4BufSlice xml_ns;                                               /* +0x10 */
             VuMp4BufSlice schema_loc;                                           /* +0x20 */
             VuMp4BufSlice image_mime;                                           /* +0x30 */
@@ -419,11 +394,10 @@ typedef struct VuMp4SampleEntry {
         uint8_t raw[0x50];
     } u;
     struct VuMp4SampleEntry *next;                                              /* +0x58 */
-    uint32_t pad_5c;                                                            /* +0x5C */
 } VuMp4SampleEntry; /* 0x60 */
 
 typedef struct VuMp4StsdList {
-    uint32_t pad_00;                                                            /* +0x00 */
+    uint32_t track_index;                                                       /* +0x00 (FflMp4SampleDescList) */
     VuMp4SampleEntry *head;                                                     /* +0x04 */
     VuMp4SampleEntry *tail;                                                     /* +0x08 */
 } VuMp4StsdList; /* 0x0C */
@@ -462,31 +436,24 @@ typedef struct VuMp4Track {
     VuMp4Range payload_range;                                                   /* +0x10 */
     VuMp4Range tkhd_range;                                                      /* +0x20 */
     uint32_t   tkhd_version_flags;                                              /* +0x30 */
-    uint32_t   pad_34;                                                          /* +0x34 */
     uint64_t   tkhd_creation_time;                                              /* +0x38 */
     uint64_t   tkhd_modification_time;                                          /* +0x40 */
     uint32_t   track_id;                                                        /* +0x48 */
-    uint32_t   pad_4c;                                                          /* +0x4C */
     uint64_t   tkhd_duration;                                                   /* +0x50 */
     int16_t    layer;                                                           /* +0x58 */
     int16_t    alternate_group;                                                 /* +0x5A */
     int16_t    volume;                                                          /* +0x5C */
-    uint16_t   pad_5e;                                                          /* +0x5E */
     uint32_t   matrix[9];                                                       /* +0x60 */
     uint32_t   width;                                                           /* +0x84 */
     uint32_t   height;                                                          /* +0x88 */
-    uint32_t   pad_8c;                                                          /* +0x8C */
     VuMp4Range mdhd_range;                                                      /* +0x90 */
     uint64_t   mdhd_creation_time;                                              /* +0xA0 */
     uint64_t   mdhd_modification_time;                                          /* +0xA8 */
     uint32_t   mdhd_timescale;                                                  /* +0xB0 */
-    uint32_t   pad_b4;                                                          /* +0xB4 */
     uint64_t   mdhd_duration;                                                   /* +0xB8 */
     uint16_t   language;                                                        /* +0xC0 */
-    uint16_t   pad_c2[3];                                                       /* +0xC2 */
     VuMp4Range hdlr_range;                                                      /* +0xC8 */
     uint32_t   handler_type;                                                    /* +0xD8 */
-    uint32_t   pad_dc;                                                          /* +0xDC */
     VuMp4Range hdlr_name_range;                                                 /* +0xE0 */
     VuMp4Range media_hdr_range;                                                 /* +0xF0 */
     uint32_t   media_hdr_type;                                                  /* +0x100 */
@@ -504,7 +471,6 @@ typedef struct VuMp4Track {
     VuMp4SbgpNode    *sbgp_head;                                                /* +0x130 */
     VuMp4SbgpNode    *sbgp_tail;                                                /* +0x134 */
     struct VuMp4Track *next;                                                    /* +0x138 */
-    uint32_t   pad_13c;                                                         /* +0x13C */
 } VuMp4Track; /* 0x140 */
 
 typedef struct VuMp4TrexNode {
@@ -521,7 +487,6 @@ typedef struct VuMp4LevaLevel {
     uint32_t track_id;                                                          /* +0x00 */
     uint8_t  padding_flag;                                                      /* +0x04 */
     uint8_t  assignment_type;                                                   /* +0x05 */
-    uint16_t pad_06;                                                            /* +0x06 */
     uint32_t grouping_type;                                                     /* +0x08 */
     uint32_t grouping_type_param;                                               /* +0x0C */
     uint32_t sub_track_id;                                                      /* +0x10 */
@@ -531,7 +496,6 @@ typedef struct VuMp4LevaLevel {
 typedef struct VuMp4LevaBox {
     uint32_t version_flags;                                                     /* +0x00 */
     uint8_t  level_count;                                                       /* +0x04 */
-    uint8_t  pad_05[3];                                                         /* +0x05 */
     VuMp4LevaLevel *head;                                                       /* +0x08 */
     VuMp4LevaLevel *tail;                                                       /* +0x0C */
 } VuMp4LevaBox; /* 0x10 */
@@ -542,7 +506,6 @@ typedef struct VuMp4PsshNode {
     uint8_t    system_id[16];                                                   /* +0x20 */
     VuMp4Range data_range;                                                      /* +0x30 */
     struct VuMp4PsshNode *next;                                                 /* +0x40 */
-    uint32_t   pad_44;                                                          /* +0x44 */
 } VuMp4PsshNode; /* 0x48 */
 
 typedef struct VuMp4MoovInfo {
@@ -552,11 +515,9 @@ typedef struct VuMp4MoovInfo {
     uint64_t       mvhd_creation_time;                                          /* +0x30 (init+0x60) */
     uint64_t       mvhd_modification_time;                                      /* +0x38 (init+0x68) */
     uint32_t       mvhd_timescale;                                              /* +0x40 (init+0x70) */
-    uint32_t       pad_44;                                                      /* +0x44 */
     uint64_t       mvhd_duration;                                               /* +0x48 (init+0x78) */
     uint32_t       mvhd_rate;                                                   /* +0x50 (init+0x80) */
     uint16_t       mvhd_volume;                                                 /* +0x54 (init+0x84) */
-    uint16_t       pad_56;                                                      /* +0x56 */
     uint32_t       mvhd_matrix[9];                                              /* +0x58 (init+0x88) */
     uint32_t       mvhd_next_track_id;                                          /* +0x7C (init+0xAC) */
     VuMp4Track    *trak_head;                                                   /* +0x80 (init+0xB0) */
@@ -578,14 +539,12 @@ typedef struct VuMp4InitBody {
     uint32_t       major_brand;                                                 /* +0x10 (init+0x18) */
     uint32_t       minor_version;                                               /* +0x14 (init+0x1C) */
     uint32_t      *compat_brands;                                               /* +0x18 (init+0x20) */
-    uint32_t       pad_1c;                                                      /* +0x1C */
     uint64_t       compat_brands_size;                                          /* +0x20 (init+0x28) */
     VuMp4MoovInfo  moov;                                                        /* +0x28 (init+0x30) */
 } VuMp4InitBody; /* 0x100 */
 
 typedef struct VuMp4InitSeg {
     void          *io_handle;                                                   /* +0x00 */
-    uint32_t       pad_04;                                                      /* +0x04 */
     VuMp4InitBody  body;                                                        /* +0x08 */
     uint32_t       id;                                                          /* +0x108 */
     struct VuMp4InitSeg *next;                                                  /* +0x10C */
@@ -609,10 +568,8 @@ typedef struct VuMp4SidxNode {
     uint64_t       earliest_presentation_time;                                  /* +0x28 */
     uint64_t       first_offset;                                                /* +0x30 */
     uint16_t       reference_count;                                             /* +0x38 */
-    uint16_t       pad_3a;                                                      /* +0x3A */
     VuMp4SidxRef  *references;                                                  /* +0x3C */
     struct VuMp4SidxNode *next;                                                 /* +0x40 */
-    uint32_t       pad_44;                                                      /* +0x44 */
 } VuMp4SidxNode; /* 0x48 */
 
 typedef struct VuMp4SsixSubseg {
@@ -651,15 +608,12 @@ typedef struct VuMp4TrunNode {
     uint32_t first_sample_flags;                                                /* +0x10 */
     uint32_t row_bytes;                                                         /* +0x14 */
     uint32_t start_sample_idx;                                                  /* +0x18 (1-based) */
-    uint32_t pad_1c;                                                            /* +0x1C */
     uint64_t start_data_offset;                                                 /* +0x20 */
     uint64_t start_decode_time;                                                 /* +0x28 */
     uint32_t end_sample_idx;                                                    /* +0x30 */
-    uint32_t pad_34;                                                            /* +0x34 */
     uint64_t end_data_offset;                                                   /* +0x38 */
     uint64_t end_decode_time;                                                   /* +0x40 */
     uint32_t cur_sample_idx;                                                    /* +0x48 */
-    uint32_t pad_4c;                                                            /* +0x4C */
     uint64_t cur_data_offset;                                                   /* +0x50 */
     uint64_t cur_decode_time;                                                   /* +0x58 */
     uint32_t *entries;                                                          /* +0x60 */
@@ -680,7 +634,6 @@ typedef struct VuMp4SaizNode {
     uint32_t aux_info_type;                                                     /* +0x04 */
     uint32_t aux_info_type_param;                                               /* +0x08 */
     uint8_t  default_sample_info_size;                                          /* +0x0C */
-    uint8_t  pad_0d[3];                                                         /* +0x0D */
     uint32_t sample_count;                                                      /* +0x10 */
     uint8_t *sample_info_sizes;                                                 /* +0x14 */
     VuMp4SaioNode *matched_saio;                                                /* +0x18 */
@@ -691,13 +644,11 @@ typedef struct VuMp4SubsSubsample {
     uint32_t subsample_size;                                                    /* +0x00 */
     uint8_t  subsample_priority;                                                /* +0x04 */
     uint8_t  discardable;                                                       /* +0x05 */
-    uint16_t pad_06;                                                            /* +0x06 */
 } VuMp4SubsSubsample; /* 0x08 */
 
 typedef struct VuMp4SubsEntry {
     uint32_t sample_delta;                                                      /* +0x00 */
     uint16_t subsample_count;                                                   /* +0x04 */
-    uint16_t pad_06;                                                            /* +0x06 */
     VuMp4SubsSubsample *subsamples;                                             /* +0x08 */
 } VuMp4SubsEntry; /* 0x0C */
 
@@ -721,7 +672,6 @@ typedef struct VuMp4TrafNode {
     VuMp4SubsBox  *subs;                                                        /* +0x40 */
     VuMp4TrunNode *cur_trun;                                                    /* +0x44 */
     struct VuMp4TrafNode *next;                                                 /* +0x48 */
-    uint32_t       pad_4c;                                                      /* +0x4C */
 } VuMp4TrafNode; /* 0x50 */
 
 typedef struct VuMp4MoofNode {
@@ -733,12 +683,10 @@ typedef struct VuMp4MoofNode {
 
 typedef struct VuMp4MediaSeg {
     void          *io_handle;                                                   /* +0x00 */
-    uint32_t       pad_04;                                                      /* +0x04 */
     VuMp4Range     styp_range;                                                  /* +0x08 */
     uint32_t       major_brand;                                                 /* +0x18 */
     uint32_t       minor_version;                                               /* +0x1C */
     uint32_t      *compat_brands;                                               /* +0x20 */
-    uint32_t       pad_24;                                                      /* +0x24 */
     uint64_t       compat_brands_size;                                          /* +0x28 */
     VuMp4SidxNode *sidx_head;                                                   /* +0x30 */
     VuMp4SsixNode *ssix_head;                                                   /* +0x34 */
@@ -752,11 +700,9 @@ typedef struct VuMp4MediaSeg {
 
 typedef struct VuMp4BoxListNode {
     uint32_t   type;                                                            /* +0x00 */
-    uint32_t   pad_04;                                                          /* +0x04 */
     VuMp4Range box_range;                                                       /* +0x08 */
     VuMp4Range payload_range;                                                   /* +0x18 */
     struct VuMp4BoxListNode *next;                                              /* +0x28 */
-    uint32_t   pad_2c;                                                          /* +0x2C */
 } VuMp4BoxListNode; /* 0x30 */
 
 typedef struct VuMp4BoxList {
@@ -789,18 +735,15 @@ typedef struct VuMp4TrunSampleInfo {
 
 typedef struct VuMp4SampleOut {
     uint32_t size;                                                              /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t data_offset;                                                       /* +0x08 */
     uint32_t duration;                                                          /* +0x10 */
     uint32_t is_sync;                                                           /* +0x14 */
     int32_t  composition_time_offset;                                           /* +0x18 */
     uint32_t is_signed_cto;                                                     /* +0x1C */
     uint32_t sample_desc_index;                                                 /* +0x20 */
-    uint32_t pad_24;                                                            /* +0x24 */
     uint64_t remaining_bytes;                                                   /* +0x28 */
     uint64_t remaining_duration;                                                /* +0x30 */
     uint32_t remaining_samples;                                                 /* +0x38 */
-    uint32_t pad_3c;                                                            /* +0x3C */
     uint64_t moof_payload_offset;                                               /* +0x40 */
     uint32_t aux_flags;                                                         /* +0x48 */
     uint32_t senc_flags;                                                        /* +0x4C */
@@ -808,7 +751,6 @@ typedef struct VuMp4SampleOut {
     uint32_t saiz_aux_type;                                                     /* +0x54 */
     uint32_t saiz_aux_param;                                                    /* +0x58 */
     uint8_t  saiz_entry_size;                                                   /* +0x5C */
-    uint8_t  pad_5d[3];                                                         /* +0x5D */
     uint64_t saio_offset;                                                       /* +0x60 */
     uint64_t saiz_remaining_bytes;                                              /* +0x68 */
 } VuMp4SampleOut; /* 0x70 */
@@ -817,14 +759,12 @@ typedef struct VuMp4SeigEntry {
     uint32_t is_encrypted;                                                      /* +0x00 */
     uint8_t  iv_size;                                                           /* +0x04 */
     uint8_t  kid[16];                                                           /* +0x05 */
-    uint8_t  pad_15[3];                                                         /* +0x15 */
 } VuMp4SeigEntry; /* 0x18 */
 
 typedef struct VuMp4SgpdEntryOut {
     uint32_t grouping_type;                                                     /* +0x00 */
     VuMp4SeigEntry seig;                                                        /* +0x04 */
     uint8_t  tele_level_independently_decodable;                                /* +0x1C */
-    uint8_t  pad_1d[3];                                                         /* +0x1D */
 } VuMp4SgpdEntryOut; /* 0x20 */
 
 typedef struct VuMp4SbgpOut {
@@ -838,7 +778,6 @@ typedef struct VuMp4SubsampleOut {
     uint32_t subsample_size;                                                    /* +0x00 */
     uint8_t  subsample_priority;                                                /* +0x04 */
     uint8_t  discardable;                                                       /* +0x05 */
-    uint16_t pad_06;                                                            /* +0x06 */
 } VuMp4SubsampleOut; /* 0x08 */
 
 /* Raw parsed box structs (stack temporaries) */
@@ -851,48 +790,39 @@ typedef struct VuMp4FtypRaw {
 
 typedef struct VuMp4MvhdRaw {
     uint32_t version_flags;                                                     /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t creation_time;                                                     /* +0x08 */
     uint64_t modification_time;                                                 /* +0x10 */
     uint32_t timescale;                                                         /* +0x18 */
-    uint32_t pad_1c;                                                            /* +0x1C */
     uint64_t duration;                                                          /* +0x20 */
     uint32_t rate;                                                              /* +0x28 */
     uint16_t volume;                                                            /* +0x2C */
-    uint16_t pad_2e;                                                            /* +0x2E */
     uint32_t matrix[9];                                                         /* +0x30 */
     uint32_t next_track_id;                                                     /* +0x54 */
 } VuMp4MvhdRaw; /* 0x58 */
 
 typedef struct VuMp4TkhdRaw {
     uint32_t version_flags;                                                     /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t creation_time;                                                     /* +0x08 */
     uint64_t modification_time;                                                 /* +0x10 */
     uint32_t track_id;                                                          /* +0x18 */
-    uint32_t pad_1c;                                                            /* +0x1C */
     uint64_t duration;                                                          /* +0x20 */
     uint16_t layer;                                                             /* +0x28 */
     uint16_t alternate_group;                                                   /* +0x2A */
     uint16_t volume;                                                            /* +0x2C */
-    uint16_t pad_2e;                                                            /* +0x2E */
     uint32_t matrix[9];                                                         /* +0x30 */
     uint32_t width;                                                             /* +0x54 */
     uint32_t height;                                                            /* +0x58 */
-    uint32_t pad_5c;                                                            /* +0x5C */
 } VuMp4TkhdRaw; /* 0x60 */
 
 typedef struct VuMp4PsshRaw {
     uint32_t version_flags;                                                     /* +0x00 */
     uint8_t  system_id[16];                                                     /* +0x04 */
-    uint32_t pad_14;                                                            /* +0x14 */
     uint64_t data_offset;                                                       /* +0x18 */
     uint64_t data_size;                                                         /* +0x20 */
 } VuMp4PsshRaw; /* 0x28 */
 
 typedef struct VuMp4MehdRaw {
     uint32_t version_flags;                                                     /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t fragment_duration;                                                 /* +0x08 */
 } VuMp4MehdRaw; /* 0x10 */
 
@@ -920,14 +850,11 @@ typedef struct VuMp4UuidRaw {
 
 typedef struct VuMp4MdhdRaw {
     uint32_t version_flags;                                                     /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t creation_time;                                                     /* +0x08 */
     uint64_t modification_time;                                                 /* +0x10 */
     uint32_t timescale;                                                         /* +0x18 */
-    uint32_t pad_1c;                                                            /* +0x1C */
     uint64_t duration;                                                          /* +0x20 */
     uint16_t language;                                                          /* +0x28 */
-    uint16_t pad_2a[3];                                                         /* +0x2A */
 } VuMp4MdhdRaw; /* 0x30 */
 
 typedef struct VuMp4HdlrRaw {
@@ -946,19 +873,16 @@ typedef struct VuMp4VmhdRaw {
 typedef struct VuMp4SmhdRaw {
     uint32_t version_flags;                                                     /* +0x00 */
     uint16_t balance;                                                           /* +0x04 */
-    uint16_t pad_06;                                                            /* +0x06 */
 } VuMp4SmhdRaw; /* 0x08 */
 
 typedef struct VuMp4UrlRaw {
     uint32_t version_flags;                                                     /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t location_offset;                                                   /* +0x08 */
     uint64_t location_size;                                                     /* +0x10 */
 } VuMp4UrlRaw; /* 0x18 */
 
 typedef struct VuMp4UrnRaw {
     uint32_t version_flags;                                                     /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t name_offset;                                                       /* +0x08 */
     uint64_t name_size;                                                         /* +0x10 */
     uint64_t location_offset;                                                   /* +0x18 */
@@ -969,13 +893,11 @@ typedef struct VuMp4VisualRaw {
     uint16_t data_ref_index;                                                    /* +0x00 */
     uint16_t width;                                                             /* +0x02 */
     uint16_t height;                                                            /* +0x04 */
-    uint16_t pad_06;                                                            /* +0x06 */
     uint32_t horiz_res;                                                         /* +0x08 */
     uint32_t vert_res;                                                          /* +0x0C */
     uint16_t frame_count;                                                       /* +0x10 */
     uint8_t  compressor_name[32];                                               /* +0x12 */
     uint16_t depth;                                                             /* +0x32 */
-    uint32_t pad_34;                                                            /* +0x34 */
     uint64_t child_offset;                                                      /* +0x38 */
     uint64_t child_size;                                                        /* +0x40 */
 } VuMp4VisualRaw; /* 0x48 */
@@ -984,9 +906,7 @@ typedef struct VuMp4AudioRaw {
     uint16_t data_ref_index;                                                    /* +0x00 */
     uint16_t channel_count;                                                     /* +0x02 */
     uint16_t sample_size;                                                       /* +0x04 */
-    uint16_t pad_06;                                                            /* +0x06 */
     uint32_t sample_rate;                                                       /* +0x08 */
-    uint32_t pad_0c;                                                            /* +0x0C */
     uint64_t child_offset;                                                      /* +0x10 */
     uint64_t child_size;                                                        /* +0x18 */
 } VuMp4AudioRaw; /* 0x20 */
@@ -1001,21 +921,18 @@ typedef struct VuMp4GrapRaw {
     uint16_t frame_count;                                                       /* +0x10 */
     uint16_t depth;                                                             /* +0x12 */
     uint8_t  flags;                                                             /* +0x14 */
-    uint8_t  pad_15[3];                                                         /* +0x15 */
     uint64_t child_offset;                                                      /* +0x18 */
     uint64_t child_size;                                                        /* +0x20 */
 } VuMp4GrapRaw; /* 0x28 */
 
 typedef struct VuMp4SimpleEntryRaw {
     uint16_t data_ref_index;                                                    /* +0x00 */
-    uint16_t pad_02[3];                                                         /* +0x02 */
     uint64_t child_offset;                                                      /* +0x08 */
     uint64_t child_size;                                                        /* +0x10 */
 } VuMp4SimpleEntryRaw; /* 0x18 */
 
 typedef struct VuMp4SubtRaw {
     uint16_t data_ref_index;                                                    /* +0x00 */
-    uint16_t pad_02[3];                                                         /* +0x02 */
     uint64_t ns_offset;                                                         /* +0x08 */
     uint64_t ns_size;                                                           /* +0x10 */
     uint64_t schema_offset;                                                     /* +0x18 */
@@ -1028,7 +945,6 @@ typedef struct VuMp4SubtRaw {
 
 typedef struct VuMp4EsdsRaw {
     uint32_t version_flags;                                                     /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t desc_offset;                                                       /* +0x08 */
     uint64_t desc_size;                                                         /* +0x10 */
 } VuMp4EsdsRaw; /* 0x18 */
@@ -1036,14 +952,10 @@ typedef struct VuMp4EsdsRaw {
 typedef struct VuMp4EsDescRaw {
     uint16_t es_id;                                                             /* +0x00 */
     uint8_t  flags;                                                             /* +0x02 */
-    uint8_t  pad_03;                                                            /* +0x03 */
     uint16_t depends_on_es_id;                                                  /* +0x04 */
-    uint16_t pad_06;                                                            /* +0x06 */
     void    *url_data;                                                          /* +0x08 */
-    uint32_t pad_0c;                                                            /* +0x0C */
     uint64_t url_len;                                                           /* +0x10 */
     uint16_t ocr_es_id;                                                         /* +0x18 */
-    uint16_t pad_1a[3];                                                         /* +0x1A */
     uint64_t child_offset;                                                      /* +0x20 */
     uint64_t child_size;                                                        /* +0x28 */
 } VuMp4EsDescRaw; /* 0x30 */
@@ -1051,7 +963,6 @@ typedef struct VuMp4EsDescRaw {
 typedef struct VuMp4DecCfgRaw {
     uint8_t  object_type_indication;                                            /* +0x00 */
     uint8_t  stream_type_byte;                                                  /* +0x01 */
-    uint16_t pad_02;                                                            /* +0x02 */
     uint32_t buffer_size_db;                                                    /* +0x04 */
     uint32_t max_bitrate;                                                       /* +0x08 */
     uint32_t avg_bitrate;                                                       /* +0x0C */
@@ -1073,11 +984,9 @@ typedef struct VuMp4AvccRaw {
     uint8_t  level_indication;                                                  /* +0x03 */
     uint8_t  length_size_byte;                                                  /* +0x04 */
     uint8_t  num_sps_byte;                                                      /* +0x05 */
-    uint16_t pad_06;                                                            /* +0x06 */
     VuMp4NaluNode *sps_head;                                                    /* +0x08 */
     VuMp4NaluNode *sps_tail;                                                    /* +0x0C */
     uint8_t  num_pps;                                                           /* +0x10 */
-    uint8_t  pad_11[3];                                                         /* +0x11 */
     VuMp4NaluNode *pps_head;                                                    /* +0x14 */
     VuMp4NaluNode *pps_tail;                                                    /* +0x18 */
     uint32_t has_ext;                                                           /* +0x1C */
@@ -1099,7 +1008,6 @@ typedef struct VuMp4Stp3Raw {
 
 typedef struct VuMp4FrmaRaw {
     uint32_t data_format;                                                       /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t next_offset;                                                       /* +0x08 */
     uint64_t remaining_size;                                                    /* +0x10 */
 } VuMp4FrmaRaw; /* 0x18 */
@@ -1109,7 +1017,6 @@ typedef struct VuMp4TencRaw {
     uint32_t is_encrypted;                                                      /* +0x04 */
     uint8_t  iv_size;                                                           /* +0x08 */
     uint8_t  kid[16];                                                           /* +0x09 */
-    uint8_t  pad_19[7];                                                         /* +0x19 */
     uint64_t next_offset;                                                       /* +0x20 */
     uint64_t remaining_size;                                                    /* +0x28 */
 } VuMp4TencRaw; /* 0x30 */
@@ -1118,10 +1025,7 @@ typedef struct VuMp4StviRaw {
     uint32_t version_flags;                                                     /* +0x00 */
     uint32_t single_view_allowed;                                               /* +0x04 */
     uint32_t stereo_scheme;                                                     /* +0x08 */
-    uint32_t pad_0c;                                                            /* +0x0C */
-    void    *ext_data;                                                          /* +0x10 */
-    uint32_t pad_14;                                                            /* +0x14 */
-    uint64_t ext_size;                                                          /* +0x18 */
+    VuMp4BufSlice ext;                                                          /* +0x10 */
     uint64_t next_offset;                                                       /* +0x20 */
     uint64_t remaining_size;                                                    /* +0x28 */
 } VuMp4StviRaw; /* 0x30 */
@@ -1130,7 +1034,6 @@ typedef struct VuMp4BtrtRaw {
     uint32_t buffer_size_db;                                                    /* +0x00 */
     uint32_t max_bitrate;                                                       /* +0x04 */
     uint32_t avg_bitrate;                                                       /* +0x08 */
-    uint32_t pad_0c;                                                            /* +0x0C */
     uint64_t next_offset;                                                       /* +0x10 */
     uint64_t remaining_size;                                                    /* +0x18 */
 } VuMp4BtrtRaw; /* 0x20 */
@@ -1141,26 +1044,22 @@ typedef struct VuMp4DdtsRaw {
     uint32_t avg_bitrate;                                                       /* +0x08 */
     uint8_t  pcm_sample_depth;                                                  /* +0x0C */
     uint8_t  frame_stream_byte;                                                 /* +0x0D */
-    uint16_t pad_0e;                                                            /* +0x0E */
     uint32_t layout_word;                                                       /* +0x10 */
     uint16_t channel_layout;                                                    /* +0x14 */
-    uint16_t pad_16;                                                            /* +0x16 */
     uint64_t next_offset;                                                       /* +0x18 */
     uint64_t remaining_size;                                                    /* +0x20 */
 } VuMp4DdtsRaw; /* 0x28 */
 
 typedef struct VuMp4Dac3Raw {
     uint32_t bits24;                                                            /* +0x00 */
-    uint32_t pad_04;                                                            /* +0x04 */
     uint64_t next_offset;                                                       /* +0x08 */
     uint64_t remaining_size;                                                    /* +0x10 */
 } VuMp4Dac3Raw; /* 0x18 */
 
 typedef struct VuMp4Dec3Raw {
-    uint16_t w0;                                                                /* +0x00 */
-    uint16_t w1;                                                                /* +0x02 */
-    uint16_t w2;                                                                /* +0x04 */
-    uint16_t pad_06;                                                            /* +0x06 */
+    uint16_t data_rate_info;                                                                /* +0x00 */
+    uint16_t substream_info;                                                                /* +0x02 */
+    uint16_t dep_substream_info;                                                                /* +0x04 */
     uint64_t next_offset;                                                       /* +0x08 */
     uint64_t remaining_size;                                                    /* +0x10 */
 } VuMp4Dec3Raw; /* 0x18 */

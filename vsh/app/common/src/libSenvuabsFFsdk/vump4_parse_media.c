@@ -1870,8 +1870,8 @@ int vump4_parse_schi(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uin
                         goto cleanup;
                     stvi->single_view_allowed = (uint8_t)(stvi_raw.single_view_allowed & 3);
                     stvi->stereo_scheme = stvi_raw.stereo_scheme;
-                    stvi->ext_data = stvi_raw.ext_data;
-                    stvi->ext_size = stvi_raw.ext_size;
+                    stvi->ext_data = stvi_raw.ext.data;
+                    stvi->ext_size = stvi_raw.ext.size;
                     rinf->stvi = stvi;
                     stvi = NULL;
                 }
@@ -1966,8 +1966,8 @@ int vump4_parse_dsi_desc(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
             ret = vump4_mem_dup_slice(ctx, buf, hdr.payload_offset, hdr.payload_size, 0, &slice);
             if (ret != VUMP4_OK)
                 return ret;
-            esds->dsi_data = slice.data;
-            esds->dsi_size = slice.size;
+            esds->dsi.data = slice.data;
+            esds->dsi.size = slice.size;
             dsi_seen = hdr.payload_offset;
         }
 

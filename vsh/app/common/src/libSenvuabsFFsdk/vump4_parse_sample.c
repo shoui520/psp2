@@ -171,15 +171,15 @@ int vump4_parse_sample_entry_children(VuMp4Context *ctx, const uint8_t *buf, uin
                     ret = VUMP4_ERR_NO_MEMORY;
                     goto fail;
                 }
-                cur_dec3->data_rate = draw.w0 >> 3;
-                cur_dec3->num_ind_sub = (uint8_t)(draw.w0 & 7);
-                cur_dec3->fscod = (uint8_t)(draw.w1 >> 14);
-                cur_dec3->bsid = (uint8_t)((draw.w1 >> 9) & 0x1F);
-                cur_dec3->bsmod = (uint8_t)((draw.w1 >> 4) & 0x1F);
-                cur_dec3->acmod = (uint8_t)((draw.w1 >> 1) & 7);
-                cur_dec3->lfeon = (uint8_t)(draw.w1 & 1);
-                cur_dec3->num_dep_sub = (uint8_t)((draw.w2 >> 9) & 0xF);
-                cur_dec3->chan_loc = draw.w2 & 0x1FF;
+                cur_dec3->data_rate = draw.data_rate_info >> 3;
+                cur_dec3->num_ind_sub = (uint8_t)(draw.data_rate_info & 7);
+                cur_dec3->fscod = (uint8_t)(draw.substream_info >> 14);
+                cur_dec3->bsid = (uint8_t)((draw.substream_info >> 9) & 0x1F);
+                cur_dec3->bsmod = (uint8_t)((draw.substream_info >> 4) & 0x1F);
+                cur_dec3->acmod = (uint8_t)((draw.substream_info >> 1) & 7);
+                cur_dec3->lfeon = (uint8_t)(draw.substream_info & 1);
+                cur_dec3->num_dep_sub = (uint8_t)((draw.dep_substream_info >> 9) & 0xF);
+                cur_dec3->chan_loc = draw.dep_substream_info & 0x1FF;
                 entry->u.audio.dec3 = cur_dec3;
                 cur_dec3 = NULL;
             }
@@ -1120,7 +1120,7 @@ int vump4_parse_3stp_raw(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
     const uint8_t *p;
     const uint8_t *end;
     const uint8_t *cur;
-    uint8_t b0;
+    uint8_t header;
     uint8_t mode;
     int32_t rem;
 
@@ -1131,13 +1131,13 @@ int vump4_parse_3stp_raw(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
 
     p = buf + (size_t)offset;
     end = p + (size_t)size;
-    b0 = p[0];
+    header = p[0];
     cur = p + 1;
     rem = (int32_t)(size - 1);
     vump4_memset(ctx, &tmp, 0, sizeof(tmp));
-    mode = b0 >> 5;
+    mode = header >> 5;
     tmp.version = mode;
-    tmp.flags = b0 & 0x1F;
+    tmp.flags = header & 0x1F;
     if (mode == 1 || mode == 2) {
         if (rem < 6)
             return VUMP4_ERR_FORMAT;
@@ -1250,16 +1250,16 @@ int vump4_parse_stvi_raw(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
         }
         vump4_memcpy(ctx, ext, ext_len, cur, ext_len);
         cur += ext_len;
-        tmp->ext_data = ext;
+        tmp->ext.data = ext;
         ext = NULL;
-        tmp->ext_size = ext_len;
+        tmp->ext.size = ext_len;
         rem = (int32_t)(end - cur);
     }
 
     tmp->next_offset = (uint64_t)(cur - buf);
     tmp->remaining_size = (uint64_t)rem;
     vump4_memcpy(ctx, out, sizeof(VuMp4StviRaw), tmp, sizeof(VuMp4StviRaw));
-    tmp->ext_data = NULL;
+    tmp->ext.data = NULL;
 
 cleanup:
     vump4_pool_free(ctx, ext);
@@ -1347,15 +1347,15 @@ int vump4_parse_dec3_raw(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
 
     p = buf + (size_t)offset;
     vump4_memset(ctx, &tmp, 0, sizeof(tmp));
-    tmp.w0 = vump4_be16(p);
-    tmp.w1 = vump4_be16(p + 2);
+    tmp.data_rate_info = vump4_be16(p);
+    tmp.substream_info = vump4_be16(p + 2);
     if (((p[4] >> 1) & 0xF) != 0) {
         if (size < 6)
             return VUMP4_ERR_FORMAT;
-        tmp.w2 = vump4_be16(p + 4);
+        tmp.dep_substream_info = vump4_be16(p + 4);
         consumed = 6;
     } else {
-        tmp.w2 = p[4];
+        tmp.dep_substream_info = p[4];
         consumed = 5;
     }
     tmp.next_offset = offset + consumed;

@@ -25,59 +25,58 @@ typedef struct VuMp4InitSegInfo {
     uint32_t ftyp_major_brand;          /* +0x04 */
     uint32_t ftyp_minor_version;        /* +0x08 */
     uint32_t ftyp_compat_count;         /* +0x0C */
-    uint64_t mvhd_creation_time;        /* +0x10 */
-    uint64_t mvhd_modification_time;    /* +0x18 */
-    uint32_t mvhd_timescale;            /* +0x20 */
-    uint32_t pad_24;                    /* +0x24 */
-    uint64_t mvhd_duration;             /* +0x28 */
-    uint16_t mvhd_rate_int;             /* +0x30 */
-    uint16_t mvhd_rate_frac;            /* +0x32 */
-    uint8_t  mvhd_volume_int;           /* +0x34 */
-    uint8_t  mvhd_volume_frac;          /* +0x35 */
-    uint16_t pad_36;                    /* +0x36 */
-    uint32_t mvhd_matrix[9];            /* +0x38 */
-    uint32_t mvhd_next_track_id;        /* +0x5C */
-    uint32_t tkhd_flags;                /* +0x60 */
-    uint32_t pad_64;                    /* +0x64 */
-    uint64_t tkhd_creation_time;        /* +0x68 */
-    uint64_t tkhd_modification_time;    /* +0x70 */
-    uint32_t tkhd_track_id;             /* +0x78 */
-    uint32_t pad_7c;                    /* +0x7C */
-    uint64_t tkhd_duration;             /* +0x80 */
-    int16_t  tkhd_layer;                /* +0x88 */
-    int16_t  tkhd_alternate_group;      /* +0x8A */
-    uint8_t  tkhd_volume_int;           /* +0x8C */
-    uint8_t  tkhd_volume_frac;          /* +0x8D */
-    uint16_t pad_8e;                    /* +0x8E */
-    uint32_t tkhd_matrix[9];            /* +0x90 */
-    uint16_t tkhd_width_int;            /* +0xB4 */
-    uint16_t tkhd_width_frac;           /* +0xB6 */
-    uint16_t tkhd_height_int;           /* +0xB8 */
-    uint16_t tkhd_height_frac;          /* +0xBA */
-    uint32_t pad_bc;                    /* +0xBC */
+    struct {
+        uint64_t creation_time;         /* +0x00 */
+        uint64_t modification_time;     /* +0x08 */
+        uint32_t timescale;             /* +0x10 */
+        uint64_t duration;              /* +0x18 */
+        uint16_t rate_int;              /* +0x20 */
+        uint16_t rate_frac;             /* +0x22 */
+        uint8_t  volume_int;            /* +0x24 */
+        uint8_t  volume_frac;           /* +0x25 */
+        uint32_t matrix[9];             /* +0x28 */
+        uint32_t next_track_id;         /* +0x4C */
+    } mvhd;                             /* +0x10 */
+    struct {
+        uint32_t flags;                 /* +0x00 */
+        uint64_t creation_time;         /* +0x08 */
+        uint64_t modification_time;     /* +0x10 */
+        uint32_t track_id;              /* +0x18 */
+        uint64_t duration;              /* +0x20 */
+        int16_t  layer;                 /* +0x28 */
+        int16_t  alternate_group;       /* +0x2A */
+        uint8_t  volume_int;            /* +0x2C */
+        uint8_t  volume_frac;           /* +0x2D */
+        uint32_t matrix[9];             /* +0x30 */
+        uint16_t width_int;             /* +0x54 */
+        uint16_t width_frac;            /* +0x56 */
+        uint16_t height_int;            /* +0x58 */
+        uint16_t height_frac;           /* +0x5A */
+    } tkhd;                             /* +0x60 */
     uint32_t elst_count;                /* +0xC0 */
-    uint32_t pad_c4;                    /* +0xC4 */
-    uint64_t mdhd_creation_time;        /* +0xC8 */
-    uint64_t mdhd_modification_time;    /* +0xD0 */
-    uint32_t mdhd_timescale;            /* +0xD8 */
-    uint32_t pad_dc;                    /* +0xDC */
-    uint64_t mdhd_duration;             /* +0xE0 */
-    uint16_t mdhd_language;             /* +0xE8 */
-    uint16_t pad_ea[3];                 /* +0xEA */
-    uint32_t handler_type;              /* +0xF0 */
-    uint32_t pad_f4;                    /* +0xF4 */
-    uint64_t hdlr_name_offset;          /* +0xF8 */
-    uint64_t hdlr_name_size;            /* +0x100 */
-    uint16_t vmhd_graphicsmode;         /* +0x108 */
-    uint16_t vmhd_opcolor[3];           /* +0x10A */
-    uint8_t  smhd_balance_int;          /* +0x110 */
-    uint8_t  smhd_balance_frac;         /* +0x111 */
-    uint16_t pad_112;                   /* +0x112 */
+    struct {
+        uint64_t creation_time;         /* +0x00 */
+        uint64_t modification_time;     /* +0x08 */
+        uint32_t timescale;             /* +0x10 */
+        uint64_t duration;              /* +0x18 */
+        uint16_t language;              /* +0x20 */
+    } mdhd;                             /* +0xC8 */
+    struct {
+        uint32_t handler_type;          /* +0x00 */
+        VuMp4Range name;                /* +0x08 */
+    } hdlr;                             /* +0xF0 */
+    struct {
+        uint16_t graphicsmode;          /* +0x00 */
+        uint16_t opcolor[3];            /* +0x02 */
+    } vmhd;                             /* +0x108 */
+    struct {
+        uint8_t  balance_int;           /* +0x00 */
+        uint8_t  balance_frac;          /* +0x01 */
+    } smhd;                             /* +0x110 */
     uint32_t dref_count;                /* +0x114 */
     uint32_t stsd_count;                /* +0x118 */
     uint32_t sbgp_count;                /* +0x11C */
     uint32_t sgpd_count;                /* +0x120 */
-    uint32_t pad_124;                   /* +0x124 */
     uint64_t mehd_duration;             /* +0x128 */
     uint32_t trex_track_id;             /* +0x130 */
     uint32_t trex_default_desc_idx;     /* +0x134 */
@@ -86,7 +85,6 @@ typedef struct VuMp4InitSegInfo {
     uint32_t trex_default_flags;        /* +0x140 */
     uint32_t leva_count;                /* +0x144 */
     uint32_t pssh_count;                /* +0x148 */
-    uint32_t pad_14c;                   /* +0x14C */
     uint64_t free_box_offset;           /* +0x150 */
     uint64_t free_box_size;             /* +0x158 */
     uint64_t free_payload_offset;       /* +0x160 */
@@ -98,7 +96,6 @@ typedef struct VuMp4ElstOut {
     int64_t  media_time;
     int16_t  media_rate_integer;
     int16_t  media_rate_fraction;
-    uint32_t pad_14;
 } VuMp4ElstOut; /* 0x18 */
 
 typedef struct VuMp4VideoEntryOut {
@@ -120,14 +117,12 @@ typedef struct VuMp4VideoEntryOut {
     uint8_t  avc_profile_compat;        /* +0x42 */
     uint8_t  avc_level;                 /* +0x43 */
     uint8_t  avc_len_size_minus1;       /* +0x44 */
-    uint8_t  pad_45[3];                 /* +0x45 */
     uint32_t avc_sps_count;             /* +0x48 */
     uint32_t avc_pps_count;             /* +0x4C */
     uint32_t avc_has_ext;               /* +0x50 */
     uint8_t  avc_chroma_format;         /* +0x54 */
     uint8_t  avc_bit_depth_luma;        /* +0x55 */
     uint8_t  avc_bit_depth_chroma;      /* +0x56 */
-    uint8_t  pad_57;                    /* +0x57 */
     uint32_t avc_sps_ext_count;         /* +0x58 */
     uint32_t sinf_count;                /* +0x5C */
     uint32_t rinf_raw_size;             /* +0x60 */
@@ -145,7 +140,6 @@ typedef struct VuMp4AudioEntryOut {
     uint8_t  object_type_indication;    /* +0x18 */
     uint8_t  stream_type;               /* +0x19 */
     uint8_t  up_stream;                 /* +0x1A */
-    uint8_t  pad_1b;                    /* +0x1B */
     uint32_t buffer_size_db;            /* +0x1C */
     uint32_t max_bitrate;               /* +0x20 */
     uint32_t avg_bitrate;               /* +0x24 */
@@ -174,7 +168,6 @@ typedef struct VuMp4SinfOut {
     uint32_t tenc_is_encrypted;         /* +0x08 */
     uint8_t  tenc_iv_size;              /* +0x0C */
     uint8_t  tenc_kid[16];              /* +0x0D */
-    uint8_t  pad_1d[3];                 /* +0x1D */
     uint64_t box_offset;                /* +0x20 */
     uint64_t box_size;                  /* +0x28 */
 } VuMp4SinfOut; /* 0x30 */
@@ -183,7 +176,6 @@ typedef struct VuMp4RinfOut {
     uint32_t flags;                     /* +0x00 */
     uint32_t frma;                      /* +0x04 */
     uint8_t  stvi_single_view_allowed;  /* +0x08 */
-    uint8_t  pad_09[3];                 /* +0x09 */
     uint32_t stvi_stereo_scheme;        /* +0x0C */
     uint32_t stvi_ext_size;             /* +0x10 */
 } VuMp4RinfOut; /* 0x14 */
@@ -192,7 +184,6 @@ typedef struct VuMp4LevaOut {
     uint32_t track_id;                  /* +0x00 */
     uint8_t  padding_flag;              /* +0x04 */
     uint8_t  assignment_type;           /* +0x05 */
-    uint16_t pad_06;                    /* +0x06 */
     uint32_t grouping_type;             /* +0x08 */
     uint32_t grouping_type_param;       /* +0x0C */
     uint32_t sub_track_id;              /* +0x10 */
@@ -224,26 +215,21 @@ typedef struct VuMp4SidxOut {
     uint64_t earliest_presentation_time;/* +0x18 */
     uint64_t first_offset;              /* +0x20 */
     uint16_t reference_count;           /* +0x28 */
-    uint16_t pad_2a;                    /* +0x2A */
     uint32_t has_ssix;                  /* +0x2C */
     uint32_t ssix_index;                /* +0x30 */
-    uint32_t pad_34;                    /* +0x34 */
 } VuMp4SidxOut; /* 0x38 */
 
 typedef struct VuMp4SidxRefOut {
     uint8_t  reference_type;            /* +0x00 */
-    uint8_t  pad_01[3];                 /* +0x01 */
     uint32_t referenced_size;           /* +0x04 */
     uint32_t subsegment_duration;       /* +0x08 */
     uint8_t  starts_with_sap;           /* +0x0C */
     uint8_t  sap_type;                  /* +0x0D */
-    uint16_t pad_0e;                    /* +0x0E */
     uint32_t sap_delta_time;            /* +0x10 */
 } VuMp4SidxRefOut; /* 0x14 */
 
 typedef struct VuMp4SsixRangeOut {
     uint8_t  level;                     /* +0x00 */
-    uint8_t  pad_01[3];                 /* +0x01 */
     uint32_t range_size;                /* +0x04 */
 } VuMp4SsixRangeOut; /* 0x08 */
 
@@ -588,17 +574,17 @@ int SceLibFflVuMp4_85737DF2(VuMp4Parser *parser, uint32_t init_id, VuMp4InitSegI
         VuMp4MoovInfo *moov = &seg->body.moov;
 
         if (moov->mvhd_range.offset != 0) {
-            info.mvhd_creation_time = moov->mvhd_creation_time;
-            info.mvhd_modification_time = moov->mvhd_modification_time;
-            info.mvhd_timescale = moov->mvhd_timescale;
-            info.mvhd_duration = moov->mvhd_duration;
-            info.mvhd_rate_int = (uint16_t)(moov->mvhd_rate >> 16);
-            info.mvhd_rate_frac = (uint16_t)(moov->mvhd_rate & 0xFFFF);
-            info.mvhd_volume_int = (uint8_t)(moov->mvhd_volume >> 8);
-            info.mvhd_volume_frac = (uint8_t)(moov->mvhd_volume & 0xFF);
-            vump4_memcpy(parser->ctx, info.mvhd_matrix, sizeof(info.mvhd_matrix),
+            info.mvhd.creation_time = moov->mvhd_creation_time;
+            info.mvhd.modification_time = moov->mvhd_modification_time;
+            info.mvhd.timescale = moov->mvhd_timescale;
+            info.mvhd.duration = moov->mvhd_duration;
+            info.mvhd.rate_int = (uint16_t)(moov->mvhd_rate >> 16);
+            info.mvhd.rate_frac = (uint16_t)(moov->mvhd_rate & 0xFFFF);
+            info.mvhd.volume_int = (uint8_t)(moov->mvhd_volume >> 8);
+            info.mvhd.volume_frac = (uint8_t)(moov->mvhd_volume & 0xFF);
+            vump4_memcpy(parser->ctx, info.mvhd.matrix, sizeof(info.mvhd.matrix),
                          moov->mvhd_matrix, sizeof(moov->mvhd_matrix));
-            info.mvhd_next_track_id = moov->mvhd_next_track_id;
+            info.mvhd.next_track_id = moov->mvhd_next_track_id;
             info.flags |= 0x02;
         }
 
@@ -606,21 +592,21 @@ int SceLibFflVuMp4_85737DF2(VuMp4Parser *parser, uint32_t init_id, VuMp4InitSegI
             VuMp4Track *trak = moov->trak_head;
 
             if (trak->tkhd_range.offset != 0) {
-                info.tkhd_flags = trak->tkhd_version_flags & 0xFFFFFF;
-                info.tkhd_creation_time = trak->tkhd_creation_time;
-                info.tkhd_modification_time = trak->tkhd_modification_time;
-                info.tkhd_track_id = trak->track_id;
-                info.tkhd_duration = trak->tkhd_duration;
-                info.tkhd_layer = trak->layer;
-                info.tkhd_alternate_group = trak->alternate_group;
-                info.tkhd_volume_int = (uint8_t)((uint16_t)trak->volume >> 8);
-                info.tkhd_volume_frac = (uint8_t)((uint16_t)trak->volume & 0xFF);
-                vump4_memcpy(parser->ctx, info.tkhd_matrix, sizeof(info.tkhd_matrix),
+                info.tkhd.flags = trak->tkhd_version_flags & 0xFFFFFF;
+                info.tkhd.creation_time = trak->tkhd_creation_time;
+                info.tkhd.modification_time = trak->tkhd_modification_time;
+                info.tkhd.track_id = trak->track_id;
+                info.tkhd.duration = trak->tkhd_duration;
+                info.tkhd.layer = trak->layer;
+                info.tkhd.alternate_group = trak->alternate_group;
+                info.tkhd.volume_int = (uint8_t)((uint16_t)trak->volume >> 8);
+                info.tkhd.volume_frac = (uint8_t)((uint16_t)trak->volume & 0xFF);
+                vump4_memcpy(parser->ctx, info.tkhd.matrix, sizeof(info.tkhd.matrix),
                              trak->matrix, sizeof(trak->matrix));
-                info.tkhd_width_int = (uint16_t)(trak->width >> 16);
-                info.tkhd_width_frac = (uint16_t)(trak->width & 0xFFFF);
-                info.tkhd_height_int = (uint16_t)(trak->height >> 16);
-                info.tkhd_height_frac = (uint16_t)(trak->height & 0xFFFF);
+                info.tkhd.width_int = (uint16_t)(trak->width >> 16);
+                info.tkhd.width_frac = (uint16_t)(trak->width & 0xFFFF);
+                info.tkhd.height_int = (uint16_t)(trak->height >> 16);
+                info.tkhd.height_frac = (uint16_t)(trak->height & 0xFFFF);
                 info.flags |= 0x04;
             }
 
@@ -633,30 +619,30 @@ int SceLibFflVuMp4_85737DF2(VuMp4Parser *parser, uint32_t init_id, VuMp4InitSegI
             }
 
             if (trak->mdhd_range.offset != 0) {
-                info.mdhd_creation_time = trak->mdhd_creation_time;
-                info.mdhd_modification_time = trak->mdhd_modification_time;
-                info.mdhd_timescale = trak->mdhd_timescale;
-                info.mdhd_duration = trak->mdhd_duration;
-                info.mdhd_language = trak->language;
+                info.mdhd.creation_time = trak->mdhd_creation_time;
+                info.mdhd.modification_time = trak->mdhd_modification_time;
+                info.mdhd.timescale = trak->mdhd_timescale;
+                info.mdhd.duration = trak->mdhd_duration;
+                info.mdhd.language = trak->language;
                 info.flags |= 0x10;
             }
 
             if (trak->hdlr_range.offset != 0) {
-                info.handler_type = trak->handler_type;
-                info.hdlr_name_offset = trak->hdlr_name_range.offset;
-                info.hdlr_name_size = trak->hdlr_name_range.size;
+                info.hdlr.handler_type = trak->handler_type;
+                info.hdlr.name.offset = trak->hdlr_name_range.offset;
+                info.hdlr.name.size = trak->hdlr_name_range.size;
                 info.flags |= 0x20;
             }
 
             if (trak->media_hdr_range.offset != 0) {
                 if (trak->media_hdr_type == FOURCC_VMHD) {
-                    info.vmhd_graphicsmode = trak->vmhd_graphicsmode_or_smhd_balance;
-                    vump4_memcpy(parser->ctx, info.vmhd_opcolor, sizeof(info.vmhd_opcolor),
+                    info.vmhd.graphicsmode = trak->vmhd_graphicsmode_or_smhd_balance;
+                    vump4_memcpy(parser->ctx, info.vmhd.opcolor, sizeof(info.vmhd.opcolor),
                                  trak->vmhd_opcolor, sizeof(trak->vmhd_opcolor));
                     info.flags |= 0x40;
                 } else if (trak->media_hdr_type == FOURCC_SMHD) {
-                    info.smhd_balance_int = (uint8_t)(trak->vmhd_graphicsmode_or_smhd_balance >> 8);
-                    info.smhd_balance_frac = (uint8_t)(trak->vmhd_graphicsmode_or_smhd_balance & 0xFF);
+                    info.smhd.balance_int = (uint8_t)(trak->vmhd_graphicsmode_or_smhd_balance >> 8);
+                    info.smhd.balance_frac = (uint8_t)(trak->vmhd_graphicsmode_or_smhd_balance & 0xFF);
                     info.flags |= 0x80;
                 }
             }
@@ -986,7 +972,7 @@ int SceLibFflVuMp4_9098F5CF(VuMp4Parser *parser, uint32_t init_id, uint32_t stsd
             info.buffer_size_db = esds->dec_cfg->buffer_size_db;
             info.max_bitrate = esds->dec_cfg->max_bitrate;
             info.avg_bitrate = esds->dec_cfg->avg_bitrate;
-            info.dsi_size = (uint32_t)esds->dsi_size;
+            info.dsi_size = (uint32_t)esds->dsi.size;
             info.flags |= 2;
         }
     }
@@ -1153,13 +1139,13 @@ int SceLibFflVuMp4_CC958054(VuMp4Parser *parser, uint32_t init_id, uint32_t stsd
         return VUMP4_ERR_UNSUPPORTED;
 
     esds = ent->u.audio.esds;
-    if (esds == NULL || esds->dsi_size == 0)
+    if (esds == NULL || esds->dsi.size == 0)
         return VUMP4_ERR_NOT_FOUND;
-    if ((uint64_t)buf_size < esds->dsi_size)
+    if ((uint64_t)buf_size < esds->dsi.size)
         return VUMP4_ERR_INVALID_ARG;
 
     vump4_memset(parser->ctx, buf, 0, (uint64_t)buf_size);
-    vump4_memcpy(parser->ctx, buf, (uint64_t)buf_size, esds->dsi_data, esds->dsi_size);
+    vump4_memcpy(parser->ctx, buf, (uint64_t)buf_size, esds->dsi.data, esds->dsi.size);
     return VUMP4_OK;
 }
 

@@ -1892,7 +1892,7 @@ int SceLibFflMp4_9D5FC5DA(FflMp4File *file, FflMp4MtsmList *list, uint32_t index
 						if (dec == NULL) {
 							ret = VUMP4_ERR_NOT_FOUND;
 						} else {
-							dsi_size = sample->u.video.config.esds.dsi_size;
+							dsi_size = sample->u.video.config.esds.dsi.size;
 							vump4_memset(file->ctx, out, 0, sizeof(*out));
 							out->object_type_indication = dec->object_type_indication;
 							out->stream_type = dec->stream_type;
@@ -1938,7 +1938,7 @@ int SceLibFflMp4_F0D67EDC(FflMp4File *file, FflMp4MtsmList *list, uint32_t index
 				ret = fflmp4_get_sample_entry(stsd->head, entry_index, &sample);
 				if (ret == VUMP4_OK) {
 					if (sample->kind == FFLMP4_ENTRY_VISUAL) {
-						size = sample->u.video.config.esds.dsi_size;
+						size = sample->u.video.config.esds.dsi.size;
 						if (size == 0) {
 							ret = VUMP4_ERR_NOT_FOUND;
 						} else if (buf_size < size) {
@@ -1946,7 +1946,7 @@ int SceLibFflMp4_F0D67EDC(FflMp4File *file, FflMp4MtsmList *list, uint32_t index
 						} else {
 							vump4_memset(file->ctx, buf, 0, buf_size);
 							vump4_memcpy(file->ctx, buf, buf_size,
-								     sample->u.video.config.esds.dsi_data, size);
+								     sample->u.video.config.esds.dsi.data, size);
 						}
 					} else {
 						ret = VUMP4_ERR_UNSUPPORTED;
@@ -2977,15 +2977,15 @@ int SceLibFflMp4_0881EF5C(FflMp4File *file, FflMp4SampleDescList *list, uint32_t
 		return VUMP4_ERR_UNSUPPORTED;
 	switch (sample->kind) {
 	case FFLMP4_ENTRY_VISUAL:
-		dsi_size = sample->u.video.config.esds.dsi_size;
+		dsi_size = sample->u.video.config.esds.dsi.size;
 		dec = sample->u.video.config.esds.dec_cfg;
 		break;
 	case FFLMP4_ENTRY_AUDIO:
-		dsi_size = sample->u.audio.esds.dsi_size;
+		dsi_size = sample->u.audio.esds.dsi.size;
 		dec = sample->u.audio.esds.dec_cfg;
 		break;
 	case FFLMP4_ENTRY_ODSM:
-		dsi_size = sample->u.odsm.esds.dsi_size;
+		dsi_size = sample->u.odsm.esds.dsi.size;
 		dec = sample->u.odsm.esds.dec_cfg;
 		break;
 	default:
@@ -3028,16 +3028,16 @@ int SceLibFflMp4_B7C8338D(FflMp4File *file, FflMp4SampleDescList *list, uint32_t
 		return VUMP4_ERR_UNSUPPORTED;
 	switch (sample->kind) {
 	case FFLMP4_ENTRY_VISUAL:
-		data = sample->u.video.config.esds.dsi_data;
-		size = sample->u.video.config.esds.dsi_size;
+		data = sample->u.video.config.esds.dsi.data;
+		size = sample->u.video.config.esds.dsi.size;
 		break;
 	case FFLMP4_ENTRY_AUDIO:
-		data = sample->u.audio.esds.dsi_data;
-		size = sample->u.audio.esds.dsi_size;
+		data = sample->u.audio.esds.dsi.data;
+		size = sample->u.audio.esds.dsi.size;
 		break;
 	case FFLMP4_ENTRY_ODSM:
-		data = sample->u.odsm.esds.dsi_data;
-		size = sample->u.odsm.esds.dsi_size;
+		data = sample->u.odsm.esds.dsi.data;
+		size = sample->u.odsm.esds.dsi.size;
 		break;
 	default:
 		data = NULL;
