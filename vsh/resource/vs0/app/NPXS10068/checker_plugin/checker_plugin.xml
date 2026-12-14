@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="checker_plugin">
+  <templatetable>
+    <template id="0x15761A08">
+      <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
+        <layout_box adjust="0, 1" size="736, 0" />
+        <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="0x4112D880" id="dialog_view" snap_anim_time="0">
+          <layout_hint adjust="0, 1" size="736, 0" />
+          <box style="_common_default_style_dialog_box" id="dialog_view_box">
+            <layout_box bottom_margin="26" space="10" align="0, 2" top_margin="26" adjust="1, 2" layout_type="1" />
+            <text style="0x67F05A01" id="dialog_text1">
+              <layout_hint adjust="0, 2" size="660, 0" />
+            </text>
+          </box>
+          <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+            <layout_hint size="5, 0" />
+          </scrollbar>
+        </scroll_view>
+        <plane style="0x583DC358" id="top_gradation" texture="0x8C8546BC">
+          <layout_hint align="0, 2" anchor="0, 2" size="660, 30" />
+        </plane>
+        <plane style="0x583DC358" id="bottom_gradation" texture="0x524141AC">
+          <layout_hint align="0, 1" size="660, 30" anchor="0, 1" pos="0, -1" />
+        </plane>
+      </box>
+    </template>
+    <template fast_open="1" id="0x8FF899E7">
+      <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
+        <layout_box adjust="0, 1" pos="100, -20" size="760, 500" />
+        <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_box">
+          <rich_text style="0x82FC18B0" w_sbar_v="scrollbar" id="0xF13AFDD0">
+            <layout_hint size="760, 500, 0" />
+            <scrollbar style="_common_default_style_scrollbar" id="scrollbar">
+              <layout_hint size="5, 0" />
+            </scrollbar>
+          </rich_text>
+        </box>
+        <plane style="0x583DC358" id="top_gradation" texture="0x8C8546BC">
+          <layout_hint align="0, 2" anchor="0, 2" size="760, 30" />
+        </plane>
+        <plane style="0x583DC358" id="bottom_gradation" texture="0x524141AC">
+          <layout_hint align="0, 1" anchor="0, 1" size="760, 30" />
+        </plane>
+      </box>
+    </template>
+    <template id="list_item_template">
+      <list_item style="list_item_style" id="list_item">
+        <layout_hint id="0x07B6BF73" />
+        <image_button style="style_basic_item_button" id="list_item_button">
+          <layout_hint origin="2, 0, 0" adjust="1, 1, 0" id="0x07B6BF73" />
+        </image_button>
+      </list_item>
+    </template>
+  </templatetable>
+  <pagetable>
+    <page id="page_main">
+      <list_view style="_common_style_list_view_transparent" id="list_view">
+        <layout_hint adjust="0, 0" pos="-385, -20" size="190, 500, 0" />
+      </list_view>
+      <template_ref id="0xAB394C0E" template="0x8FF899E7" />
+      <text style="text_style_title" id="title" label="0xF0595DD6">
+        <layout_hint align="1, 2, 0" pos="-480, 272, 0" adjust="0, 2" alpha="1" id="landscape" size="960, 0, 0" />
+      </text>
+      <text style="text_style_title" id="0xA11DE0F9" label="msg_wait">
+        <layout_hint size="960, 544, 0" alpha="1" adjust="2, 2" id="landscape" pos="0, 0, 0" />
+      </text>
+      <busyindicator style="0x7F5D82FB" id="busyindicator" texture="_common_texture_busy">
+        <layout_hint pos="0, 0, 0" size="32, 32, 0" />
+      </busyindicator>
+    </page>
+    <page id="page_error">
+      <template_ref id="dialog_item_box" template="0x15761A08" />
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane color="0, 0, 0, 1" id="0x583DC358" planeobj="planeobj">
+      <planeobj id="planeobj" />
+    </style_plane>
+    <style_text textobj="textobj_title" id="text_style_title">
+      <textobj color="1, 1, 1, 1" font_size="28" id="textobj_title" />
+    </style_text>
+    <style_busyindicator ball_size="8" id="0x7F5D82FB" />
+    <style_rich_text bg_obj="bg_obj" id="0x82FC18B0">
+      <planeobj color="0, 0, 0, 1" id="bg_obj" />
+    </style_rich_text>
+    <style_list_view color="1, 1, 1, 0.2" sbar_v_margin="16, 32, 100" bg_obj="bg_obj_style" id="list_view_style">
+      <planeobj id="bg_obj_style" />
+    </style_list_view>
+    <style_list_item color="1, 1, 1, 0" bg_obj="bg_obj_style" id="list_item_style">
+      <planeobj id="bg_obj_style" />
+    </style_list_item>
+    <style_button color="1, 1, 1, 0.5" label_obj="label_obj_style" bg_obj="bg_obj_style" id="list_item_button_style">
+      <planeobj id="bg_obj_style" />
+      <textobj font_size="31.5" id="label_obj_style" />
+    </style_button>
+    <style_image_button glow_obj="glowobj" layout_type_x="1" color="1, 1, 1, 1" right_margin="12" left_margin="12" label_obj="label_obj_style" bg_obj="style_basic_item_button_bg" id="style_basic_item_button">
+      <planeobj color="1, 1, 1, 1" texture0="_common_texture_button" id="style_basic_item_button_bg" />
+      <planeobj texture0="_common_texture_button_glow" id="glowobj" />
+      <textobj font_size="24" id="label_obj_style" />
+    </style_image_button>
+  </styletable>
+  <stringtable>
+    <locale origsize="240" src="locale/ja.xml" compress="on" id="ja" />
+    <locale origsize="240" src="locale/en.xml" compress="on" id="en" />
+    <locale origsize="240" src="locale/fr.xml" compress="on" id="fr" />
+    <locale origsize="240" src="locale/es.xml" compress="on" id="es" />
+    <locale origsize="240" src="locale/de.xml" compress="on" id="de" />
+    <locale origsize="240" src="locale/it.xml" compress="on" id="it" />
+    <locale origsize="240" src="locale/nl.xml" compress="on" id="nl" />
+    <locale origsize="240" src="locale/pt.xml" compress="on" id="pt" />
+    <locale origsize="240" src="locale/ru.xml" compress="on" id="ru" />
+    <locale origsize="240" src="locale/ko.xml" compress="on" id="ko" />
+    <locale origsize="240" src="locale/zh-t.xml" compress="on" id="zh-t" />
+    <locale origsize="240" src="locale/zh-s.xml" compress="on" id="zh-s" />
+    <locale origsize="240" src="locale/fi.xml" compress="on" id="fi" />
+    <locale origsize="240" src="locale/sv.xml" compress="on" id="sv" />
+    <locale origsize="240" src="locale/da.xml" compress="on" id="da" />
+    <locale origsize="240" src="locale/no.xml" compress="on" id="no" />
+    <locale origsize="240" src="locale/pl.xml" compress="on" id="pl" />
+    <locale origsize="240" src="locale/pt-br.xml" compress="on" id="pt-br" />
+    <locale origsize="240" src="locale/en-gb.xml" compress="on" id="en-gb" />
+  </stringtable>
+</resource>

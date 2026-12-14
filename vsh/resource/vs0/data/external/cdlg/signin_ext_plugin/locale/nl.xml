@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Accepteren" id="msg_accept" />
+  <string src="E-mailadres corrigeren" id="0x3887A5A3" />
+  <string src="Je kunt het e-mailadres corrigeren door de volgende stappen uit te voeren." id="0x976C1117" />
+  <string src="Bezoek de volgende website vanaf een pc." id="0xC0B25283" />
+  <string src="Meld je aan met &quot;%1&quot;." id="0xB956EA1F" />
+  <string src="Geboortedatum" id="msg_date_of_birth" />
+  <string src="DD" id="msg_dd" />
+  <string src="(E-mailadres)" id="0x7BDF597D" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="Een e-mailbericht is verzonden naar &quot;%1&quot;.&#xA;Volg de instructies in het e-mailbericht op en gebruik een PC om het wachtwoord te wijzigen." id="0xCFEF0105" />
+  <string src="Annuleer deze bewerking indien het e-mailadres niet geldig is." id="0x4CC124E8" />
+  <string src="In dit geval, heb een geldig e-mailadres klaar en contacteer de technische ondersteuning voor assistentie." id="0xAFA4C918" />
+  <string src="" id="0x128E2B03" />
+  <string src="Een e-mailbericht is verzonden naar &quot;%1&quot;.&#xA;Volg de instructies in het bericht om het proces te voltooien." id="0x353BC01D" />
+  <string src="Een bericht van PlayStation™Network wordt naar het volgende e-mailadres verzonden.&#xA;Volg de instructies in het e-mailbericht op en gebruik een PC om het wachtwoord te wijzigen." id="0x0966AF96" />
+  <string src="Voer een wachtwoord in en zorg ervoor dat het aan de volgende voorwaarden voldoet." id="0x21FE7D2C" />
+  <string src="De informatie die je hebt ingevoerd kan niet worden gebruikt." id="0x305E6DDF" />
+  <string src="Het e-mailadres is niet geverifieerd. Er is een e-mailbericht verzonden naar &quot;%1&quot;. Volg de instructies in het bericht om het proces te voltooien." id="0x3ACC69B1" />
+  <string src="Je hebt een ongeldig karakter ingegeven." id="0xD25537E8" />
+  <string src="De servicevoorwaarden/gebruikersovereenkomst en privacybeleid is gewijzigd.&#xA;Om aan te melden moet je de servicevoorwaarden / gebruikersovereenkomst en privacybeleid opnieuw accepteren." id="0x34055AB3" />
+  <string src="Je kunt deze bewerking niet uitvoeren met je account (sub-account). Vraag het aan de houder van de gekoppelde master-account.&#xA;&#xA;＜Melding aan ouder of voogd＞&#xA;Als je het wachtwoord voor de sub-account niet weet, gebruik dan je master-account om je via je PC aan te melden op de volgende site, of meld je aan via je PS3™-systeem, en reset het wachtwoord van de sub-account.&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
+  <string src="De aanmeldings-id (e-mailadres) is incorrect." id="0x462FD403" />
+  <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
+  <string src="Taal" id="msg_language" />
+  <string src="MM" id="msg_mm" />
+  <string src="Als je de Servicevoorwaarden / Gebruikersovereenkomst en Privacybeleid niet accepteert, kun je geen gebruik maken van PlayStation™Network.&#xA;&#xA;Wil je het aanmelden annuleren?" id="0x44BA1BEF" />
+  <string src="Volgende" id="msg_next" />
+  <string src="Niet accepteren" id="msg_not_accept" />
+  <string src="＜Let op＞" id="msg_notices" />
+  <string src="Als je [OK] selecteert op dit scherm, wordt een e-mailbericht verzonden naar &quot;%1&quot;.&#xA;Volg de instructies in het e-mailbericht op en gebruik een PC om het wachtwoord te wijzigen." id="0x8F322688" />
+  <string src="Wachtwoord opnieuw invoeren" id="msg_password_reenter" />
+  <string src="Voer tenminste acht karakters in." id="0xFE9BC4DB" />
+  <string src="* Gebruik tenminste acht karakters bestaande uit letters en cijfers" id="0x0D7F17E3" />
+  <string src="Voer tenminste een letter en een cijfer in." id="0xBDC9EA3D" />
+  <string src="Gebruik dezelfde letter of hetzelfde cijfer niet drie of meer keer achter elkaar." id="0x60695FB3" />
+  <string src="Je moet het wachtwoord tweemaal correct invullen." id="0x33750881" />
+  <string src="De letters zijn hoofdlettergevoelig." id="0x6C6D342D" />
+  <string src="Gebruik niet je aanmeldings-ID (e-mailadres) of online-id." id="0xA7DA53ED" />
+  <string src="Gebruik geen wachtwoord dat je al gebruikt voor andere accounts en services." id="0x9F38B5A5" />
+  <string src="Het nieuwe wachtwoord moet een ander zijn dan je vorig wachtwoord." id="0x9BF6DAD5" />
+  <string src="Voer je wachtwoord opnieuw in en zorg ervoor dat het aan de volgende voorwaarden voldoet:" id="0x970B278B" />
+  <string src="Vernieuwen" id="msg_refresh_vb" />
+  <string src="Je wachtwoord is gewijzigd." id="0x3D421641" />
+  <string src="Bericht opnieuw verzenden" id="msg_send_message_again" />
+  <string src="Stel een nieuw wachtwoord in." id="msg_set_new_password" />
+  <string src="Aanmeldings-ID" id="msg_signin_id" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="Servicevoorwaarden en gebruikersovereenkomst / Privacybeleid" id="msg_tosua_pp" />
+  <string src="JJJJ" id="msg_yyyy" />
+</stringset>

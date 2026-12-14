@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="다운로드를 취소하시겠습니까?" id="0x2F994F56" />
+  <string src="이 다운로드를 취소하시겠습니까?" id="0x8973C036" />
+  <string src="아래의 애플리케이션을 종료합니다." id="0xDBD996D0" />
+  <string src="다운로드하시려면 [다운로드 리스트]에서 실행해 주십시오." id="0x7F4A477F" />
+  <string src="이 콘텐츠를 다운로드하시려면 Wi-Fi로 접속해야 합니다." id="0x79FFD62E" />
+  <string src="다운로드 중입니다..." id="msg_downloading" />
+  <string src="다운로드 중입니다...&#xA;PS Vita 카드를 빼지 마십시오." id="msg_downloading_notice" />
+  <string src="다운로드하지 못했습니다.&#xA;PS Vita 카드를 넣은 후 다시 다운로드해 주십시오." id="0xC5A15D9D" />
+  <string src="다운로드하지 못했습니다.&#xA;이 콘텐츠를 다운로드하시려면 Wi-Fi로 접속해야 합니다." id="0xD09E6F9D" />
+  <string src="설치하지 못했습니다." id="0x77F396A2" />
+  <string src="설치하지 못했습니다.&#xA;이 추가 데이터의 애플리케이션이 검색되지 않습니다." id="0xBD7DC5C6" />
+  <string src="설치하지 못했습니다.&#xA;PS Vita 카드를 넣은 후 다시 다운로드해 주십시오." id="0xA07D67EF" />
+  <string src="홈 화면에서 [설정] &gt; [PlayStation™Network] &gt; [기기인증]을 선택하여 본 기기를 인증하신 후 업데이트해 주십시오. LiveArea™의 업데이트 아이콘으로 애플리케이션을 업데이트할 수 있습니다." id="0xB80E5DBE" />
+  <string src="애플리케이션이 검색되지 않습니다." id="0x351AC947" />
+  <string src="아래의 애플리케이션을 기동하여 추가 데이터를 설치합니다.&#xA;계속하시겠습니까?" id="0x1E313DB7" />
+  <string src="* 이 추가 데이터를 설치하면 이를 사용하는 다른 애플리케이션에서도 이용하실 수 있습니다." id="0x8548139A" />
+  <string src="설치중입니다..." id="msg_installing" />
+  <string src="남은 시간 %1 분" id="msg_minutes_left_variable" />
+  <string src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" id="0x07EBF66D" />
+  <string src="PSM 런타임 패키지" id="msg_psm_runtime" />
+  <string src="남은 시간 %1 초" id="0x95954687" />
+  <string src="추가 데이터를 다시 다운로드해 주십시오." id="0x6C570743" />
+  <string src="이 추가 데이터를 설치하시려면 애플리케이션의 LiveArea™를 열어 애플리케이션을 시작해 주십시오." id="0x6FC5BC4A" />
+  <string src="시스템 업데이트" id="msg_system_update" />
+  <string src="애플리케이션을 종료한 후 업데이트하시겠습니까?" id="0x7E5BFA07" />
+</stringset>

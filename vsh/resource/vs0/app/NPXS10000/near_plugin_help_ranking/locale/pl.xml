@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Pomoc" id="0x8C1E0C5C" />
+  <string src="Ptaszek" id="msg_near_check_mark" />
+  <string src="Znak &quot;!&quot;" id="0xF94F303E" />
+  <string src="Tabela znajomych" id="0x3F4EEDC6" />
+  <string src="Ikona gry" id="msg_near_game_icon" />
+  <string src="Znak serca" id="msg_near_heart_mark" />
+  <string src="Wyświetlany obok posiadanych gier." id="0x94F8FAC5" />
+  <string src="Wyświetlany obok gier, które odkryto po raz pierwszy." id="0x8E508330" />
+  <string src="Tabela pokazująca gry uruchamiane przez znajomych." id="0xDD88C089" />
+  <string src="Stuknij, aby wyświetlić ekran Głosu graczy." id="0x79CB3FA4" />
+  <string src="Wyświetlany obok gier z wysokim wskaźnikiem grywalności." id="0x6191C5C1" />
+  <string src="Tabela pokazująca gry uruchamiane w miejscach wyświetlonych na ekranie Radaru podróży." id="0xFEA5A8E2" />
+  <string src="Stuknij, aby zobaczyć listę aktualnie grających znajomych." id="0xD858E0CD" />
+  <string src="Tabela pokazująca gry uruchamiane w odwiedzonych miejscach." id="0xA7536C22" />
+  <string src="Stuknij, aby sortować gry według wskaźnika grywalności." id="0x41997C70" />
+  <string src="Stuknij, aby sortować gry według liczby graczy." id="0x8184DBD5" />
+  <string src="Stuknij, aby sortować według liczby grających znajomych." id="0x2E76C2BC" />
+  <string src="Wyświetlany obok gier, których liczba graczy znacząco wzrosła." id="0x4E1BE289" />
+  <string src="Wyświetlany obok gier, które awansowały w rankingu." id="0x3F408157" />
+  <string src="Grający znajomi" id="0x0F0966E7" />
+  <string src="Sortuj według wskaźnika grywalności" id="msg_near_sort_by_buzz_rating" />
+  <string src="Sortuj według popularności" id="0xB600331C" />
+  <string src="Sortuj według liczby grających znajomych" id="0xA8555522" />
+  <string src="Tabela lokalna" id="0x7DED3C32" />
+  <string src="Tabela podróży" id="0x23E569EF" />
+  <string src="Znak w górę" id="0x243F4F8D" />
+</stringset>

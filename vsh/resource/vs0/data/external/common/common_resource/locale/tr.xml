@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="PlayStation®Plus Hakkında" id="0x96DA3F40" />
+  <string src="Etkinlikler" id="msg_activities" />
+  <string src=", PlayStation®Store'dan &quot;%1&quot; satın aldı." id="0x0F573462" />
+  <string src=", &quot;%1&quot; oyununda bir platin kupa kazandı!" id="0xCFF033DD" />
+  <string src=", &quot;%1&quot; oyununda bir kupa kazandı!" id="0xC5CA08B9" />
+  <string src="Beğen" id="0x86001C94" />
+  <string src="%1 bunu beğendi." id="0x3B7FB379" />
+  <string src="%1 ve %2 bunu beğendi." id="0x93748B2C" />
+  <string src="%1 kişi bunu beğendi." id="0x26E19230" />
+  <string src=", ilk kez &quot;%1&quot; oynuyor." id="0xF3046794" />
+  <string src=", PlayStation®Store'dan &quot;%1&quot; için ön sipariş verdi." id="0x272A5FCD" />
+  <string src=", PlayStation®Plus indirimli fiyatıyla &quot;%1&quot; için ön sipariş verdi." id="0x12194889" />
+  <string src=", yalnızca PlayStation®Plus'ta bulabileceğiniz &quot;%1&quot; için ön sipariş verdi." id="0x0B682F67" />
+  <string src=", PlayStation®Plus indirimli fiyatıyla &quot;%1&quot; satın aldı." id="0x93A35CCD" />
+  <string src=", yalnızca PlayStation®Plus'ta bulabileceğiniz &quot;%1&quot; ürününü satın aldı." id="0x39B84BCB" />
+  <string src=", &quot;%1&quot; ürününü PlayStation®Store'da 1 yıldızla puanladı." id="0xBDEE67BA" />
+  <string src=", &quot;%1&quot; ürününü PlayStation®Store'da %2 yıldızla puanladı." id="0x65771825" />
+  <string src=", PlayStation®Store'dan ücretsiz &quot;%1&quot; aldı." id="0x9553B3F9" />
+  <string src=", PlayStation®Plus üyeliği avantajlarından yararlanarak &quot;%1&quot; aldı." id="0x9194BFEB" />
+  <string src=", yalnızca PlayStation®Plus'ta bulabileceğiniz &quot;%1&quot; ürününü aldı." id="0xD84B37B5" />
+  <string src="Tümüne Uygula" id="msg_apply_all" />
+  <string src="Pil seviyesi düşük.&#xA;AC adaptörünü bağlayın." id="0x64E52B14" />
+  <string src="Bu sayfa konum verileri kullanıyor.&#xA;Devam etmek istiyor musunuz?" id="0x47E9FB6A" />
+  <string src="・" id="0x2537055E" />
+  <string src="İptal" id="msg_cancel_vb" />
+  <string src="Sertifika" id="msg_certificate" />
+  <string src="Yorumlar %1" id="0x45285D4B" />
+  <string src="Onayla" id="0x38C3968C" />
+  <string src="Bilgisayarla Bağlan" id="0x9DCC19EB" />
+  <string src="Bağlanıyor...&#xA;Lütfen bekleyin." id="0xB9650C36" />
+  <string src="Kopyala" id="msg_copy_vb" />
+  <string src="Kes" id="msg_cut_vb" />
+  <string src="Nisan" id="msg_ddmm_april" />
+  <string src="Ağustos" id="msg_ddmm_august" />
+  <string src="%1" id="msg_ddmm_dd_variable" />
+  <string src="Aralık" id="msg_ddmm_december" />
+  <string src="Şubat" id="msg_ddmm_february" />
+  <string src="Ocak" id="msg_ddmm_january" />
+  <string src="Temmuz" id="msg_ddmm_july" />
+  <string src="Haziran" id="msg_ddmm_june" />
+  <string src="Mart" id="msg_ddmm_march" />
+  <string src="May" id="msg_ddmm_may" />
+  <string src="Kasım" id="msg_ddmm_november" />
+  <string src="Ekim" id="msg_ddmm_october" />
+  <string src="Eylül" id="msg_ddmm_september" />
+  <string src="Sil" id="msg_delete" />
+  <string src="Bu etkinlik silinecek." id="0xAE6156BD" />
+  <string src="Bu yorum silinecek." id="0xA4D8B748" />
+  <string src="Sertifikayı Görüntüle" id="msg_display_certificate" />
+  <string src="Kopyalama" id="msg_do_not_copy" />
+  <string src="İçerik Yöneticisi Asistanını şu web sitesinden de indirebilirsiniz:" id="0x306C5B4A" />
+  <string src=", &quot;%1&quot; oyununda PlayStation™Network'ten bir platin kupa kazandı!" id="0x073045E0" />
+  <string src=", &quot;%1&quot; oyununda PlayStation™Network'ten %2 kupa kazandı!" id="0xF5F2E472" />
+  <string src=", &quot;%1&quot; oyununda PlayStation™Network'ten bir kupa kazandı!" id="0x084C2F87" />
+  <string src="Bu sayfada gömülü eklentileri etkinleştirmek istiyor musunuz?" id="0x49E0F3AD" />
+  <string src="Giriş ekranına gidin, [Ayarlar] &gt; [PlayStation™Network] &gt; [Sistem Etkinleştirme] seçeneklerini belirleyin ve bu sistemi etkinleştirin." id="0xBB3E6D51" />
+  <string src="Bu etkinlik artık yok." id="0x1CC9D5B2" />
+  <string src="[Uçuş Modu] açık." id="0xA9FEC161" />
+  <string src="Bu hesaptan PlayStation™Network'e erişim yasaklandı ya da geçici olarak engellendi." id="0x6FF4BFE4" />
+  <string src="Bu sistemden PlayStation™Network'e erişim yasaklandı ya da geçici olarak engellendi." id="0x391BA5FA" />
+  <string src="Sayfanın güvenliği onaylanamıyor.&#xA;Sunucunun sağladığı sertifika CN, ana bilgisayar adıyla eşleşmiyor.&#xA;&#xA;Sayfayı görüntülemek istiyor musunuz?" id="0xFD293287" />
+  <string src="Sayfanın güvenliği onaylanamıyor.&#xA;&#xA;Sayfayı görüntülemek istiyor musunuz?" id="0xEABDF968" />
+  <string src="Sayfanın güvenliği onaylanamıyor.&#xA;Sunucu tarafından sağlanan sertifika geçersiz.&#xA;&#xA;Sayfayı görüntülemek istiyor musunuz?" id="0x482464CD" />
+  <string src="Sayfanın güvenliği onaylanamıyor.&#xA;Bu sistemde, sunucu tarafından sağlanan CA kök sertifikası bulunmuyor.&#xA;&#xA;Sayfayı görüntülemek istiyor musunuz?" id="0xEED49A5B" />
+  <string src="Sayfanın güvenliği onaylanamıyor.&#xA;Sunucu tarafından sağlanan sertifika sona erdi ya da geçersiz.&#xA;&#xA;Sayfayı görüntülemek istiyor musunuz?" id="0x279C428D" />
+  <string src="Cihaza bağlanılamadı." id="msg_error_connect_device" />
+  <string src="[İnternete Bağlan] kapatıldı." id="0x4ECF42BA" />
+  <string src="Bilgisayara bağlanılamadı.&#xA;Bilgisayarda bu sistem için veritabanı oluşturuluyor." id="0xEF8264A0" />
+  <string src="Bilgisayara bağlanılamadı.&#xA;İçerik Yöneticisi Asistanının bilgisayarda çalıştığından emin olun.&#xA;İçerik Yöneticisi Asistanı çalışırken, bildirim alanında bir simge görüntülenir." id="msg_error_connect_pc_start_cma_guide2" />
+  <string src="PS3™ sistemine bağlanılamadı." id="msg_error_connect_ps3" />
+  <string src="Sunucuya bağlanılamadı." id="msg_error_connect_server" />
+  <string src="Sunucuya bağlanılamadı.&#xA;Bir DNS ağ hatası oluştu." id="0x139C1684" />
+  <string src="Sunucuya ya da cihaza bağlanılamadı." id="0xF529C1FD" />
+  <string src="Sunucu ile bağlantı kaybedildi." id="0x5EB9A66F" />
+  <string src="Sunucu ya da cihaz bağlantısı kaybedildi." id="0x56911DD9" />
+  <string src="Dosya bozuk. Uygulamayı kullanmaya devam edemezsiniz.&#xA;Lütfen uygulamayı kapatın." id="0xC7A9289F" />
+  <string src="Veriler bozuk." id="0x0176210C" />
+  <string src="Veritabanı bozuk.&#xA;Sistem yeniden başlatılacak." id="0x7F37E762" />
+  <string src="Veritabanı bozuk.&#xA;Sistemi yeniden başlatın." id="msg_error_database_corrupted_restart_system_guide" />
+  <string src="DNS sunucusu kullanılamıyor.&#xA;DNS sunucusu kurulu değil. Bu sistem için İnternet bağlantısını kurarken [IP Adresi Ayarları] veya [DNS Ayarları] altından [Manuel] seçeneğini belirlediyseniz, [Birincil DNS] ve [İkincil DNS] seçeneklerinin doğru ayarlandığından emin olun. Aksi takdirde, sistem henüz bir IP adresi almamış olabilir." id="0x439A4511" />
+  <string src="DNS sunucusu kullanılamıyor.&#xA;DNS sunucusu, zaman sınırı içerisinde yanıt vermedi. Bu sistem için İnternet bağlantısını kurarken [IP Adresi Ayarları] veya [DNS Ayarları] altından [Manuel] seçeneğini belirlediyseniz, [Birincil DNS] ve [İkincil DNS] seçeneklerinin doğru ayarlandığından emin olun." id="0x95A908A1" />
+  <string src="İndirilemedi." id="0xE9FB03BC" />
+  <string src="Ciddi bir hata oluştu.&#xA;Yardım için teknik destek ekibiyle iletişime geçin." id="0x65E8C179" />
+  <string src="Bu özelliği kullanmak için PlayStation™Network'e giriş yapmanız gerekiyor." id="0x42D4C19B" />
+  <string src="Dosya bozuk." id="msg_error_file_corrupted" />
+  <string src="İnternete bağlanılamadı." id="0x929BA9CE" />
+  <string src="İnternete bağlanılamadı.&#xA;Sistem geçici modda bağlı." id="0x94802D34" />
+  <string src="Bir JavaScript hatası oluştu." id="msg_error_javascript" />
+  <string src="Dosya yüklenemedi." id="0x88A7E424" />
+  <string src="Yüklenemedi." id="0x963BE1C9" />
+  <string src="Giriş yapmak için Hizmet Koşulları / Kullanıcı Sözleşmesi ve Gizlilik İlkesi'ni kabul etmeniz gerekir." id="0xC1DCF0FA" />
+  <string src="İlişkilendirilmiş ana hesabın sahibinden giriş için yardım istemeniz gerekiyor.&#xA;&#xA;＜Ebeveyne ya da yasal vasiye not＞&#xA;Alt hesap sahibinin giriş yapabilmesi için ana hesabınızı kullanarak Hizmet Koşulları / Kullanıcı Sözleşmesi ve Gizlilik İlkesi'ni kabul etmeniz gerekir." id="0xFB8F2D1C" />
+  <string src="Ağa bağlanılamadı." id="msg_error_network_connection" />
+  <string src="Bir hata oluştu." id="msg_error_occurred" />
+  <string src="Bir hata oluştu.&#xA;Uygulamayı kapatın ve yeniden başlatın." id="0x62DB7093" />
+  <string src="Bilgisayarın bağlantısı kesildi." id="msg_error_pc_disconnected" />
+  <string src="PS3™ sisteminin bağlantısı kesildi." id="msg_error_ps3_disconnected" />
+  <string src="PS3™ sisteminde çalıştırdığınız tüm yazılımlardan çıkın." id="0x7EBE508C" />
+  <string src="PlayStation™Network meşgul." id="0x72A1B782" />
+  <string src="PlayStation™Network artık kullanılamıyor." id="0x31B24123" />
+  <string src="Zaman sınırı içerisinde PlayStation™Network'e bağlanılamadı." id="0xCBDA11BD" />
+  <string src="PlayStation™Network bakım aşamasında." id="msg_error_psn_maintenance" />
+  <string src="Dosya kaydedilemedi." id="0x5A036228" />
+  <string src="Zaman sınırı içerisinde sunucuya bağlanılamadı." id="msg_error_server_connect_timeout" />
+  <string src="Sunucu şu anda bakımda olduğu için çalışmıyor." id="msg_error_server_maintenance" />
+  <string src="Zaman sınırı içerisinde sunucuya ya da cihaza bağlanılamadı." id="0xA5412FDD" />
+  <string src="Bu sistemle ilişkilendirilmiş hesap ile giriş yapmanız gerekir." id="0xAFAAB7E2" />
+  <string src="SSL kullanılarak iletişim kurulamadı." id="0xDF801FBC" />
+  <string src="Sistem yazılımında ciddi bir hata oluştu.&#xA;Sistem yeniden başlatılacak." id="0xF91B07B7" />
+  <string src="Bu işlem geçici olarak yürütülemiyor." id="msg_error_this_operation_not_available_currently" />
+  <string src="Bu işlemi, hesabınızı (alt hesap) kullanarak gerçekleştiremezsiniz." id="0x7817BD17" />
+  <string src="Bu hizmet meşgul." id="0x77DF1981" />
+  <string src="Bu hizmet artık kullanılamıyor." id="0x57F1E4C6" />
+  <string src="Bu hizmet bakım aşamasında." id="0xD679B275" />
+  <string src="Bu hizmeti, hesabınızla (alt hesap) kullanamazsınız." id="msg_error_this_service_unavailable_subaccount" />
+  <string src="Bu hizmet, ülkenizde/bölgenizde kullanılamıyor." id="msg_error_this_service_unavailable_your_country" />
+  <string src="Sunucuya bağlanılamadı.&#xA;Çok fazla üst üste erişim yapıldığı için erişim kısıtlanıyor. Lütfen daha sonra tekrar deneyin." id="0x7D59BF0C" />
+  <string src="PlayStation™Network'e giriş yapmadınız." id="0x3893A86A" />
+  <string src="Hesabınızda etkinlikler özelliğinin kullanılmasına izin verilmiyor." id="0xC5199337" />
+  <string src="Bu özelliği yalnızca PlayStation®Plus üyeleri kullanabilir.&#xA;&#xA;PlayStation®Plus'a abone olun ve üyeliğin sağladığı sayısız fırsattan yararlanın." id="0xC85BE980" />
+  <string src="Ağ bağlantısı kaybedildi." id="msg_error_while_network_connection" />
+  <string src="PlayStation™Network bağlantısı kaybedildi." id="0x2657A2DC" />
+  <string src="[Wi-Fi] kapatıldı." id="0xFD709328" />
+  <string src="Giriş kimliği veya şifre yanlış.&#xA;&#xA;2 adımda doğrulama etkinse, [Şifre] alanına cihaz kurulum şifresi girmeniz gerekir. Sony Entertainment Network hesabınız hakkında bir metin mesajı için cep telefonunuzu kontrol edin." id="0xD7D2840B" />
+  <string src="Sona Erdi" id="msg_expired" />
+  <string src="Sona Erme Tarihi" id="msg_expires" />
+  <string src="Facebook'a giriş yapılamadı." id="0x048E6010" />
+  <string src="Şifrenizi mi unuttunuz?" id="msg_forgot_your_pw" />
+  <string src="Cuma" id="msg_friday" />
+  <string src="PlayStation®Store'a Git" id="0x2BD3B846" />
+  <string src="Gizli Kupalar: %1" id="0xD89D9FDF" />
+  <string src="Gizli Kupa" id="msg_hidden_trophy" />
+  <string src="İçerik Yöneticisi Asistanını Kur" id="0xE07E110A" />
+  <string src="Bilgisayarınıza İçerik Yöneticisi Asistanını kurun.&#xA;İçerik Yöneticisi Asistanını şu web sitesinden indirebilirsiniz." id="0xB8ED3566" />
+  <string src="Bilgisayarınızdaki İçerik Yöneticisi Asistanı kurulumunu tamamlayın." id="0xBB8E69D5" />
+  <string src="Verildiği Tarih" id="msg_issued" />
+  <string src="Veren Kurum" id="msg_issued_by" />
+  <string src="Verildiği Kişi" id="msg_issued_to" />
+  <string src="Yeni sayfa farklı bir pencerede açılacak.&#xA;Devam etmek istiyor musunuz?" id="0x3399C6FF" />
+  <string src="Yükleniyor..." id="0x7D0776AD" />
+  <string src="Nisan" id="msg_mmdd_april" />
+  <string src="Ağustos" id="msg_mmdd_august" />
+  <string src="%1" id="msg_mmdd_dd_variable" />
+  <string src="Aralık" id="msg_mmdd_december" />
+  <string src="Şubat" id="msg_mmdd_february" />
+  <string src="Ocak" id="msg_mmdd_january" />
+  <string src="Temmuz" id="msg_mmdd_july" />
+  <string src="Haziran" id="msg_mmdd_june" />
+  <string src="Mart" id="msg_mmdd_march" />
+  <string src="May" id="msg_mmdd_may" />
+  <string src="Kasım" id="msg_mmdd_november" />
+  <string src="Ekim" id="msg_mmdd_october" />
+  <string src="Eylül" id="msg_mmdd_september" />
+  <string src="Pazartesi" id="msg_monday" />
+  <string src="Diğer" id="msg_more" />
+  <string src="Hayır" id="msg_no" />
+  <string src="Henüz etkinlik yok." id="msg_no_activities" />
+  <string src="&quot;%1&quot; bulunamıyor.&#xA;PlayStation®Store'a bakmak ister misiniz?" id="0xEEA137F3" />
+  <string src="Bağlı değil.&#xA;Bir erişim noktası seçmeniz ya da kaydetmeniz gerekir." id="0x92232D9E" />
+  <string src="Mobil ağ özelliği bu uygulamanın kullanımı sırasında devre dışı bırakılabilir." id="msg_notification_mobile_network_feature_disabled_guide" />
+  <string src="Ağ özellikleri bu uygulamanın kullanımı sırasında devre dışı bırakılabilir." id="msg_notification_network_features_disabled_guide" />
+  <string src="Tamam" id="msg_ok" />
+  <string src="1 Saat Önce" id="0x0989E4AB" />
+  <string src="1 Dakika Önce" id="0x93D80BE7" />
+  <string src="Üzerine Yaz" id="msg_overwrite_save" />
+  <string src="Yapıştır" id="msg_paste_vb" />
+  <string src="PS3™ sisteminde çalıştırdığınız tüm yazılımlardan çıkın." id="0xE027C6B3" />
+  <string src="Şifreniz geçersiz.&#xA;Şifrenizi değiştirmeniz gerekiyor." id="0xEF8B3350" />
+  <string src="Şifre" id="msg_pw" />
+  <string src="Şifrelenmemiş bir sayfaya yeniden yönlendirileceksiniz.&#xA;Devam etmek istiyor musunuz?" id="0x29A8044E" />
+  <string src="Sayfayı görüntülemek için girdiğiniz bilgilerin yeniden gönderilmesi gerekiyor.&#xA;Devam etmek istiyor musunuz?" id="0xBC69061A" />
+  <string src="Cumartesi" id="msg_saturday" />
+  <string src="Yeni Kaydet" id="msg_save_new" />
+  <string src="Tümünü Seç" id="msg_select_all" />
+  <string src="Kurulum tamamlandığında, [Bilgisayarla Bağlan] seçeneğini belirleyin." id="0x7D946C1F" />
+  <string src="Seç" id="msg_select_vb" />
+  <string src="Gönder" id="msg_send_vb" />
+  <string src="Gönderiliyor..." id="msg_sending" />
+  <string src="Seri Numarası" id="msg_serial_number" />
+  <string src="PlayStation™Network'ten çıkış yaptınız." id="0xDB2420F4" />
+  <string src="Kaydol" id="msg_signup" />
+  <string src="İnternet bağlantınızın durumunu kontrol etmek için İnternet hizmet sağlayıcınıza danışın." id="0xBDCCFF2E" />
+  <string src="PlayStation™Network'e bağlanamıyorsanız, bölgenizin Sony Interactive Entertainment web sitesinden PlayStation™Network durumunu kontrol edin." id="0x67A9D53D" />
+  <string src="PlayStation™Network dışında bir sunucuya bağlanamıyorsanız, bu sunucunun durumunu kontrol edin." id="0x3D75D774" />
+  <string src="Uygulamayı [PS Store] içinde [İndirme Listesi] seçeneğinden tekrar indirmeniz gerekiyor." id="0x1DE6D678" />
+  <string src="Erişim noktanızı (kablosuz LAN yönlendirici) yeniden başlatın." id="0x0AA1805A" />
+  <string src="Sistemi yeniden başlatın." id="0x430C46AC" />
+  <string src="Erişim noktanızı sıfırlayın, ardından giriş ekranına gidin ve erişim noktasına yeniden bağlanmak için [Ayarlar] &gt; [Ağ] &gt; [Wi-Fi Ayarları] seçeneklerini belirleyin. Ayrıntılı bilgi için erişim noktasının yönerge el kitabına bakın." id="0x06C0A07A" />
+  <string src="Erişim noktanızı sıfırlayın, ardından giriş ekranına gidin ve erişim noktasına yeniden bağlanmak için [Ayarlar] &gt; [Ağ] &gt; [İnternet Bağlantısı Ayarları] seçeneklerini belirleyin. Ayrıntılı bilgi için erişim noktasının yönerge el kitabına bakın." id="0xEF8F2AD5" />
+  <string src="Giriş ekranına gidin ve İnternet bağlantınızın durumunu kontrol etmek için [Ayarlar] &gt; [Ağ] &gt; [İnternet Bağlantısı Testi] seçeneklerini belirleyin." id="0xBE3193AB" />
+  <string src="Erişim noktası sabit yazılımını en son sürümüne güncelleyin. Ayrıntılı bilgi için erişim noktasının yönerge el kitabına bakın." id="0xA1802098" />
+  <string src="İçerik Yöneticisi Asistanının çalıştığından emin olun.&#xA;İçerik Yöneticisi Asistanı çalışırken, bildirim alanında bir simge görüntülenir." id="0x970B3DDE" />
+  <string src="Bu sayfada JavaScript'i durdur" id="0xD5914D6C" />
+  <string src="Beğenmekten Vazgeç" id="0xB155EB5E" />
+  <string src="Raporla" id="0x5B1457AD" />
+  <string src="PlayStation®Plus'a Katıl" id="0x0D47D642" />
+  <string src="Eylem Önerileri" id="msg_suggested_actions" />
+  <string src="Eylem Önerileri (Bilgisayar)" id="msg_suggested_actions_pc" />
+  <string src="Eylem Önerileri (PS3™ Sistemi)" id="msg_suggested_actions_ps3" />
+  <string src="Pazar" id="msg_sunday" />
+  <string src="Sistem yazılımını güncellemeniz gerekir." id="0xE8E8C3D2" />
+  <string src="Bu sistemin sistem yazılımını güncellemeniz gerekir." id="0x6578516F" />
+  <string src="Perşembe" id="msg_thursday" />
+  <string src="Bronz" id="0xB6398A70" />
+  <string src="Altın" id="0x783FEE2E" />
+  <string src="Platin" id="0x73394904" />
+  <string src="Gümüş" id="0x9E13A191" />
+  <string src="Şunu deneyin." id="msg_try_followings" />
+  <string src="Bilgisayarınıza İçerik Yöneticisi Asistanını kurun.&#xA;[İçerik Yöneticisi Asistanını Kur] seçeneğini belirlediğinizde, bilgisayarınızda kurulum başlar." id="0xEEE47B91" />
+  <string src="Salı" id="msg_tuesday" />
+  <string src="Bu sistemde giriş ekranına gidin ve [Ayarlar] &gt; [Sistem] seçeneklerini belirleyin, ardından [USB Güç Kaynağı] seçeneğini kapatın." id="0x70B7CB99" />
+  <string src="Bilgisayarınızdaki İçerik Yöneticisi Asistanını güncelleyin." id="0x546D7C0E" />
+  <string src="PS3™ sisteminin sistem yazılımını güncelleyin." id="0x54B013F8" />
+  <string src="Sistem Yazılımını Güncelle" id="msg_update_system_software" />
+  <string src="Kullanıcı adı" id="msg_user_name" />
+  <string src="%1 Gün" id="msg_variable_days" />
+  <string src="%1 Gün Önce" id="msg_variable_days_ago" />
+  <string src="%1 Saat Önce" id="msg_variable_hours_ago" />
+  <string src="%1 Dakika Önce" id="msg_variable_minutes_ago" />
+  <string src="%1 Ay Önce" id="msg_variable_months_ago" />
+  <string src="%%%1" id="msg_variable_percent" />
+  <string src="%1" id="0xE46189C1" />
+  <string src="Lütfen bekleyin..." id="msg_wait" />
+  <string src="Çarşamba" id="msg_wednesday" />
+  <string src="Bu uygulamayı kullanmak için Wi-Fi kullanmanız gerekir." id="0xC29786D5" />
+  <string src="Bunun için Wi-Fi kullanmanız gerekir." id="0x43A87C3C" />
+  <string src="Yorum Yaz" id="msg_write_comment" />
+  <string src="Evet" id="msg_yes" />
+</stringset>

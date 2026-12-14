@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="La información de derechos de autor no es válida." id="msg_copyright_protection_information_invalid" />
+  <string src="Predeterminado" id="msg_default" />
+  <string src="Entrar en modo de edición" id="msg_enter_edit_mode" />
+  <string src="Este contenido no está disponible para usarse.&#xA;El propietario de este contenido es otro jugador." id="0x72D8731D" />
+  <string src="Queda poca memoria de sistema." id="0x07E31811" />
+  <string src="Este archivo no es compatible con este sistema." id="msg_error_unsupported_file" />
+  <string src="Fondos de la pantalla de inicio" id="msg_home_screen_backgrounds" />
+  <string src="Entra en el modo de edición en la pantalla de inicio para cambiar el fondo de cada página." id="0xC6ED3F28" />
+  <string src="Información" id="msg_information" />
+  <string src="Buscar en PlayStation®Store" id="0xC0C88A6D" />
+  <string src="Nombre" id="msg_name" />
+  <string src="Proveedor" id="msg_provider" />
+  <string src="Imagen" id="0xBD1E674B" />
+  <string src="Tamaño" id="msg_size" />
+  <string src="Pantalla inicial" id="msg_start_screen" />
+  <string src="Tema" id="msg_theme" />
+  <string src="Tema y Fondo" id="msg_theme_background" />
+  <string src="Este tema se eliminará." id="0xF45047E9" />
+  <string src="Actualizado" id="msg_updated" />
+  <string src="Versión" id="msg_version" />
+</stringset>

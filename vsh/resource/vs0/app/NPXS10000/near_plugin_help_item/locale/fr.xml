@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Aide" id="0x8C1E0C5C" />
+  <string src="Icône de téléchargement" id="msg_near_download_button" />
+  <string src="Signe &quot;!&quot;" id="0xF94F303E" />
+  <string src="Période de disponibilité" id="0xA2FA3BA9" />
+  <string src="Icône du jeu" id="msg_near_game_icon" />
+  <string src="Détails des éléments" id="0x52314B59" />
+  <string src="Cliquez pour télécharger des éléments." id="0x25185818" />
+  <string src="S'affiche à côté des éléments découverts pour la première fois." id="0x8C7F9F1E" />
+  <string src="Les éléments n'étant plus disponibles disparaissent." id="0xE0201FE0" />
+  <string src="Cliquez pour commencer à jouer." id="0x5D032341" />
+  <string src="Affiche des informations détaillées sur les éléments découverts." id="0x034ECD9D" />
+  <string src="Cliquez pour verrouiller des éléments.&#xA;Les éléments verrouillés ne seront pas effacés, même si vous dépassez le nombre maximum d'éléments." id="0x31E6AAE7" />
+  <string src="Cliquez pour voir l'écran de profil." id="0x6C21399C" />
+  <string src="Cliquez pour accéder à PlayStation®Store et afficher des informations sur le jeu." id="0x888B93C9" />
+  <string src="S'affichera dans la liste des éléments non envoyés." id="0xE8792704" />
+  <string src="S'affichera dans la liste des éléments non envoyés." id="0x28F180C8" />
+  <string src="S'affichera dans la liste des éléments envoyés." id="0x29E519FE" />
+  <string src="Cliquez pour voir la liste des jeux auxquels vous avez le plus joué récemment." id="0xC6696A9F" />
+  <string src="Verrouiller" id="0xF7C6DA9B" />
+  <string src="Avatar du joueur" id="msg_near_player_avatar" />
+  <string src="Icône Non envoyé" id="0xD01FA442" />
+  <string src="Non envoyé" id="0xA3BB4A51" />
+  <string src="Envoyé" id="0x83D47E19" />
+  <string src="Vous" id="0x96EDB0AE" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+</stringset>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Ändra" id="0xC42E7497" />
+  <string src="Kan inte komma åt minneskortet." id="0xC1DD3600" />
+  <string src="Hel" id="msg_full" />
+  <string src="Tips" id="msg_hint" />
+  <string src="Normal" id="msg_normal" />
+  <string src="Inte ansluten" id="0xF8D7E8CF" />
+  <string src="OK" id="msg_ok" />
+  <string src="" id="0x2BE32A35" />
+  <string src="" id="0xC1FD253D" />
+  <string src="" id="0x711EE443" />
+  <string src="" id="0xC1715468" />
+  <string src="" id="0x0AA4A52B" />
+  <string src="" id="0x31A96DFB" />
+  <string src="" id="0xA07D2D09" />
+  <string src="" id="0xAB324EE9" />
+  <string src="" id="0x7F29F148" />
+  <string src="" id="0x5B2BF717" />
+  <string src="" id="0x83FF4CED" />
+  <string src="" id="0x9F244717" />
+  <string src="" id="0xF4D26999" />
+  <string src="" id="0x6C32A953" />
+  <string src="" id="0x2C66955A" />
+  <string src="Vill du spara det här skärmklippet på minneskortet?" id="0xA797D183" />
+  <string src="Sparar...&#xA;Vänta." id="0x626B14CA" />
+  <string src="Skärmläge" id="msg_screen_mode" />
+  <string src="Skärmklipp" id="msg_screenshot" />
+  <string src="Inställningar" id="msg_settings" />
+</stringset>

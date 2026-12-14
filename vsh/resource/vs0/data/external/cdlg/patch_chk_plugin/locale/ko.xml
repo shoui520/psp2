@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="새 버전의 애플리케이션이 있습니다." id="0x92D8479C" />
+  <string src="새 버전의 애플리케이션이 있습니다.&#xA;LiveArea™로 돌아가 애플리케이션을 종료하신 후 업데이트해 주십시오.&#xA;LiveArea™의 업데이트 아이콘으로 애플리케이션을 업데이트할 수 있습니다." id="0x3B975349" />
+  <string src="최신 버전의 애플리케이션이 설치되어 있습니다." id="0xA7CA1358" />
+  <string src="애플리케이션 업데이트 파일을 다운로드 중입니다...&#xA;다운로드 진행상태는 알림 리스트에서 확인하실 수 있습니다." id="0x9DB77422" />
+  <string src="계속" id="0xE575FEFD" />
+  <string src="다운로드" id="0xA3C8EA77" />
+  <string src="애플리케이션 업데이트 파일을 다운로드 중입니다...&#xA;다운로드가 완료되면 LiveArea™로 돌아가 애플리케이션을 업데이트해 주십시오.&#xA;LiveArea™의 업데이트 아이콘으로 애플리케이션을 업데이트할 수 있습니다." id="0x16C20204" />
+  <string src="다운로드하지 못했습니다.&#xA;더 이상 다운로드할 수 없습니다. 잠시 후 다시 다운로드해 주십시오." id="0x162E8F16" />
+  <string src="다운로드하지 못했습니다.&#xA;메모리 카드의 빈 용량이 부족합니다. 메모리 스틱에 %1 이상의 빈 용량을 확보한 후 다시 다운로드해 주십시오." id="0x14CAE26F" />
+  <string src="PS Vita 카드가 들어있지 않습니다." id="0x45CEF25C" />
+  <string src="메모리 카드가 들어있지 않습니다." id="msg_error_no_mc" />
+  <string src="이 조작을 하시려면 플레이 중인 게임을 종료해 주십시오." id="0x26FCB046" />
+  <string src="재시도" id="msg_retry_vb" />
+  <string src="시작" id="0xDB6A2C26" />
+  <string src="이 애플리케이션을 업데이트하시려면 시스템 소프트웨어를 업데이트해야 합니다. 애플리케이션의 업데이트를 취소한 후 시스템 소프트웨어를 업데이트하시겠습니까?" id="0xAC710A16" />
+  <string src="이 애플리케이션의 업데이트 파일이 다운로드되어 있습니다.&#xA;애플리케이션을 종료한 후 업데이트하시겠습니까?" id="0x382B7C4E" />
+  <string src="업데이트" id="msg_update_vb" />
+  <string src="버전 %1" id="msg_version_variable" />
+</stringset>

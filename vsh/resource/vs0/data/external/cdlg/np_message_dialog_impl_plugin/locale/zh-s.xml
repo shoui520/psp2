@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="接收此游戏通知" id="0xF61D18D6" />
+  <string src="追加收件人" id="0xF92C8D5D" />
+  <string src="追加" id="msg_add_vb" />
+  <string src="已使用" id="msg_already_used" />
+  <string src="*" id="msg_asterisk" />
+  <string src="正在创建的信息将被删除。&#xA;要继续吗？" id="0x08502E93" />
+  <string src="从PS3™发送。" id="0x415CD0EE" />
+  <string src="编辑" id="msg_edit_vb" />
+  <string src="请输入在线ID。" id="0x5705C250" />
+  <string src="无法将封锁中的玩家添加为收件人。" id="0xB84276B7" />
+  <string src="无法显示所有内容。&#xA;信息过大。" id="0xF2EB0383" />
+  <string src="系统内存不足。" id="0x07E31811" />
+  <string src="最多只可在信息中附加%1个文件。" id="0x9A7FBA71" />
+  <string src="要发送的文件已被删除。" id="0x0FF29FE2" />
+  <string src="附件过大。" id="msg_error_message_file_size_over" />
+  <string src="下列在线ID没有登录。&#xA;请确认输入的在线ID是否正确。" id="0x74D14C19" />
+  <string src="无法更新。" id="0x5514BA2D" />
+  <string src="无法发送信息。" id="0x2C7000CB" />
+  <string src="无法发送信息。&#xA;[已发送邮件]文件夹已满。" id="0xA4C7852C" />
+  <string src="信息过大。" id="0x9D708FCB" />
+  <string src="这是此应用程序不支持的文件。" id="0xF98E171F" />
+  <string src="有效期限 %1" id="msg_expire_variable" />
+  <string src="朋友" id="msg_friends" />
+  <string src="寄件人" id="msg_from" />
+  <string src="此项目已无效。" id="0xD248462C" />
+  <string src="参加此游戏连线区" id="0x8B86CCB8" />
+  <string src="信息" id="msg_messages" />
+  <string src="请添加想发送信息的玩家。" id="0xB5723303" />
+  <string src="在线ID" id="msg_online_id" />
+  <string src="请输入3至16个字符。" id="0xE38ABDC6" />
+  <string src="可使用英文字母、数字、连字符（-）和下划线（_）。" id="0xF95C5E43" />
+  <string src="第一个字符必须为英文字母。" id="0x780F5C22" />
+  <string src="派对" id="msg_party_party" />
+  <string src="请重新输入在线ID，并确认其符合以下条件：" id="0x61E9A49C" />
+  <string src="一起游玩的历史记录" id="msg_shared_play_history" />
+  <string src="收件人" id="msg_to" />
+  <string src="升级日期" id="msg_updated" />
+</stringset>

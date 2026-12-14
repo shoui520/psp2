@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Copying...&#xA;After copying is complete, this system will restart automatically and install the new system software." id="msg_copying_updatefile" />
+  <string src="Downloading...&#xA;After the download is complete, this system will restart automatically and then install the new system software." id="0xBDB92A3B" />
+  <string src="%1 Minutes Left" id="msg_minutes_left_variable" />
+  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="System Update" id="msg_system_update" />
+  <string src="Please wait..." id="msg_wait" />
+</stringset>

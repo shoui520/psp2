@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="If you link the memory card with your account, you will only be able to use this memory card in a PS Vita system or PS TV system that is linked with your account.&#xA;Are you sure you want to continue?" id="0x7F1C4188" />
+  <string src="You cannot use this memory card with this system." id="0x2F0FDA04" />
+  <string src="The database is corrupt and will be rebuilt.&#xA;It may take a few hours to rebuild the database." id="0x4372F3E5" />
+  <string src="Cannot access the internal memory card.&#xA;Data transfer will be canceled and this system will restart." id="0xE1755737" />
+  <string src="Cannot access the removable memory card.&#xA;This system will restart." id="0xE31363FD" />
+  <string src="An error has occurred.&#xA;Cannot display some applications." id="0x6208FEB0" />
+  <string src="To use this memory card, you must update the system software.&#xA;&#xA;However, you can use this memory card with this system if you format it. To format the memory card, go to the home screen and select [Settings] &gt; [Format] &gt; [Format Memory Card]." id="0x1FE56E02" />
+  <string src="All data on the memory card will be deleted.&#xA;Are you sure you want to continue?" id="0xBFC9F606" />
+  <string src="Format" id="0x7C91B1AA" />
+  <string src="Formatting complete.&#xA;This system will restart." id="0xDBCD0C43" />
+  <string src="Formatting...&#xA;Do not remove the memory card or power off the system." id="0xA5B3C266" />
+  <string src="The location to save data for this system will be changed from the internal memory card to the removable memory card." id="0x57D86071" />
+  <string src="You cannot use the internal memory card while the removable memory card is inserted." id="0xEEFD752A" />
+  <string src="If you do not transfer it, the data on the internal memory card remains but you cannot use the internal memory card while the removable memory card is inserted." id="0x617C2203" />
+  <string src="Do you want to transfer the data on the internal memory card to the removable memory card?" id="0x81FAF791" />
+  <string src="If you transfer it, the data on the internal memory card will be deleted." id="0x682F4DDD" />
+  <string src="A new removable memory card is inserted.&#xA;The location to save data for this system will be changed from the internal memory card to the removable memory card." id="0x9D88B5C4" />
+  <string src="To link the account, go to the home screen and select [Settings] &gt; [PlayStation™Network].&#xA;You can also link the account by connecting this system to a PS3™ system or a PC. In this case, select [Content Manager] on the home screen." id="0x4598B9C1" />
+  <string src="The memory card inserted in your system is linked with a Sony Entertainment Network account.&#xA;Is this your memory card?" id="0x7CED4EC5" />
+  <string src="The memory card inserted in your system is linked with the following Sony Entertainment Network account." id="0xCE7F15F5" />
+  <string src="A memory card that has been used with another PS Vita system or PS TV system is inserted.&#xA;Do you want to link this memory card with your Sony Entertainment Network account?" id="0x142ED955" />
+  <string src="%1 Minutes Left" id="msg_minutes_left_variable" />
+  <string src="To use the memory card with this system, you must format the memory card.&#xA;If you format the memory card, all data on the memory card will be deleted." id="0xDAF4E0DA" />
+  <string src="The memory card inserted in this system is linked with a Sony Entertainment Network account.&#xA;To use this memory card with this system, you must format the memory card.&#xA;If you format the memory card, all data on the memory card will be deleted." id="0x75F9AFC4" />
+  <string src="To use this memory card with this system, link the following account with this system and then restart this system." id="0x89413B60" />
+  <string src="To use this memory card with this system, link this system with the account that is linked with the memory card and then restart this system." id="0x9B588507" />
+  <string src="Rebuilding database...&#xA;Do not power off the system." id="msg_rebuilding_database_do_not_power_off" />
+  <string src="To link the account, go to the home screen and select [Settings] &gt; [PlayStation™Network]." id="0xE9E96D14" />
+  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="Transferring data...&#xA;After the transfer is complete, this system will restart automatically." id="0xC26807BB" />
+  <string src="Updating database...&#xA;Do not power off the system." id="0xBD7F478E" />
+  <string src="Is this your account?" id="0xEA6B1DF5" />
+</stringset>

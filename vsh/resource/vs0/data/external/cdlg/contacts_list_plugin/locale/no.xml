@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Godta" id="0x3C990E33" />
+  <string src="Alle" id="msg_anyone" />
+  <string src="Blokkert." id="msg_blocked" />
+  <string src="Spillere blokkert" id="0xC00ED735" />
+  <string src="Slett historikk" id="msg_clear_history" />
+  <string src="Historikken vil bli slettet." id="msg_clear_history_conf" />
+  <string src="Slett alt" id="msg_delete_all" />
+  <string src="Detaljer" id="msg_details" />
+  <string src="Ingen" id="msg_do_not_share2" />
+  <string src="Du må logge på PlayStation™Network for å bruke dette programmet." id="0xF7B36199" />
+  <string src="Kan ikke vise flere sider." id="0x5B08C8FB" />
+  <string src="Venneforespørsler" id="msg_friend_requests" />
+  <string src="Venner" id="msg_friends" />
+  <string src="Venners venner" id="msg_friends_of_friends" />
+  <string src="Kun venner" id="msg_friends_only" />
+  <string src="Ved å legge til venner kan du spille spill med spillere uansett hvor de er. Venner kan sende meldinger og sammenligne trophies med hverandre.&#xA;Opprett en PlayStation™Network-konto for å bruke Venner-funksjonen." id="0x3A9E0B1C" />
+  <string src="Ingen venner ennå." id="msg_no_friends" />
+  <string src="Ved å legge til venner kan du spille spill med spillere uansett hvor de er. Venner kan sende meldinger og sammenligne trophies med hverandre." id="0xB43A8290" />
+  <string src="Det finnes ingen historikk." id="msg_no_history" />
+  <string src="Det er ingen spillere." id="0x53269E99" />
+  <string src="Det er ingen venner i din delte spillehistorikk." id="0x75F6D671" />
+  <string src="Åpne" id="0x113068C8" />
+  <string src="Spilt" id="msg_played" />
+  <string src="Opprett en PlayStation™Network-konto." id="0xA1C23453" />
+  <string src="Du kan velge opptil %1 spillere." id="0x59CAB969" />
+  <string src="Send venneforespørsel" id="msg_send_friend_request" />
+  <string src="Del med:" id="msg_share_range" />
+  <string src="Delt spillehistorikk" id="msg_shared_play_history" />
+  <string src="Logg på" id="msg_sign_in" />
+  <string src="-" id="msg_value_none" />
+  <string src="Venter på svar på venneforespørsel." id="msg_waiting_for_friend_response" />
+  <string src="Med merknad" id="msg_with_note" />
+  <string src="Du har venneforespørsler." id="msg_you_have_friend_requests" />
+</stringset>

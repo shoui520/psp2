@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="要取消创建全景图像吗？" id="0xDB8748F7" />
+  <string src="正在创建全景图像..." id="msg_creating_panoramic_image" />
+  <string src="无法创建全景图像。" id="0x0EA63FB7" />
+  <string src="系统内存不足。" id="0x07E31811" />
+  <string src="无法存取存储卡。" id="0xC1DD3600" />
+  <string src="若要使用此应用程序，需准备存储卡。&#xA;用存储卡即可使用本主机的相机照相，也可从PS3™或电脑输入图像。" id="0x0937BB56" />
+  <string src="无法获取位置数据。&#xA;请先让本主机与互联网连接，并选择[重试]。&#xA;&#xA;处于没有Wi-Fi位置服务的区域时，无法获取位置数据。" id="0x1F2B913E" />
+  <string src="无法获取位置数据。&#xA;请先让本主机与互联网连接，或移动至没有遮蔽物的室外，并选择[重试]。&#xA;若无法与互联网连接，获取位置数据可能需花费数分钟。" id="0xA249FC93" />
+  <string src="发生了错误。" id="msg_error_occurred" />
+  <string src="无法显示此图像。" id="0x35F8E580" />
+  <string src="无法保存图像。" id="0x640EE6A7" />
+  <string src="本主机的朝向错误。" id="0xEE40D220" />
+  <string src="自由形式" id="0x667764E6" />
+  <string src="最多可按喜好顺序拍摄%1张照片，创建全景图像。" id="0x8453D3DC" />
+  <string src="部分照片未与其他照片重迭，因此无法使用。" id="0x3C32F323" />
+  <string src="＜拍摄照片时的提示＞" id="0x05A18DB7" />
+  <string src="图像与边框重叠后，在照片拍摄完成前，不要移动本主机。" id="0x8892A798" />
+  <string src="让照片边缘各重叠1/3左右。" id="0x1B2BCD44" />
+  <string src="横 (360°)" id="msg_horizontal" />
+  <string src="最多可拍摄%1张照片，创建横向的全景图像。" id="msg_horizontal_info" />
+  <string src="进入主画面选择[设定] &gt; [位置数据]，即可变更此设定。" id="0xDF706CAA" />
+  <string src="若要获取位置数据，需进入主画面的[设定] &gt; [网络] &gt; [Wi-Fi设定]启用[Wi-Fi]。" id="0x7EBE715A" />
+  <string src="存储卡没有足够的空余容量。" id="msg_mc_full" />
+  <string src="没有图像。" id="msg_no_images" />
+  <string src="正在获取位置数据…&#xA;请稍等。" id="msg_obtaining_location_data" />
+  <string src="全向" id="msg_omnidirectional" />
+  <string src="最多可拍摄%1张照片，创建全方位的全景图像。" id="msg_omnidirectional_info" />
+  <string src="全景相机" id="msg_panoramic_camera" />
+  <string src="全景模式" id="msg_panoramic_modes" />
+  <string src="照片" id="msg_photos" />
+  <string src="可保存拍摄此图像的位置数据。&#xA;要允许此应用程序使用位置数据吗？" id="0x73360D7F" />
+  <string src="重试" id="msg_retry_vb" />
+  <string src="请按下R键。" id="0x3EBA78D2" />
+  <string src="让图像与边框重叠，按下R键。" id="0x9C264E13" />
+  <string src="让照片边缘各重叠1/3左右，再按下R键。" id="0x5F8198E0" />
+  <string src="请让图像与边框重叠。" id="0x682CAB4D" />
+  <string src="纵" id="msg_vertical" />
+  <string src="最多可拍摄%1张照片，创建纵向的全景图像。" id="0x7F406F43" />
+  <string src="广角" id="0x394E64BA" />
+  <string src="最多可拍摄%1张照片，创建纵横均宽广的全景图像。" id="0xEBB43374" />
+</stringset>

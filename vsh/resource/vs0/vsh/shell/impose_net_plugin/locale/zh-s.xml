@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="AOSS™" id="msg_aoss" />
+  <string src="请输入接入点的密码。" id="0x8C361518" />
+  <string src="若连接互联网，Ad Hoc模式的连接将会被切断。&#xA;要继续吗？" id="0xC42F213A" />
+  <string src="请将LAN连接线连接至本主机。" id="0x25D12C74" />
+  <string src="正在连接… (%1)" id="msg_connecting" />
+  <string src="无法与接入点连接。&#xA;加密方式可能错误。" id="0xB653A742" />
+  <string src="无法在限定时间内与接入点连接。" id="0x27E1BF18" />
+  <string src="无法与接入点连接。&#xA;接入点的信号可能过于微弱。" id="0x5D325893" />
+  <string src="无法与接入点连接。&#xA;WPA密码可能错误。" id="0x52D3CD67" />
+  <string src="最多只可将%1个接入点保存至本主机。" id="0x86672A8D" />
+  <string src="无法与DHCP服务器进行通信。" id="0x52FBEA92" />
+  <string src="输入的信息不正确。&#xA;密码必须为10或26个16进制字符(0～9、a～f、A～F)、或为5或13个ASCII字符(英文字母、数字、符号)。" id="0xEB96F41C" />
+  <string src="输入的信息不正确。&#xA;密码必须为64个16进制字符(0～9、a～f、A～F)、或为8到63个ASCII字符(英文字母、数字、符号)。" id="0xC3E0306A" />
+  <string src="您输入了无效的字符。" id="0xD25537E8" />
+  <string src="找不到接入点。&#xA;接入点的信号可能过于微弱，或输入的SSID可能错误。" id="0x10F96F60" />
+  <string src="无法与PPPoE服务器进行通信。" id="0x50C42E45" />
+  <string src="SSID包含了无效的字符。" id="0x97B84973" />
+  <string src="PPPoE的用户名或密码不正确。" id="0x3B7051CD" />
+  <string src="隐藏密码" id="msg_hide_pw" />
+  <string src="LAN连接线" id="msg_lan_cable" />
+  <string src="PlayStation®Spot" id="msg_psspot" />
+  <string src="Rakuraku WLAN Start" id="msg_rakurakuwlanstart" />
+  <string src="手动保存接入点" id="msg_save_ap_manually" />
+  <string src="加密方式:" id="0x0B265DA0" />
+  <string src="SSID:" id="0x36BBC887" />
+  <string src="WEP" id="msg_wep" />
+  <string src="要打开[Wi-Fi] 以使用网络功能吗？" id="0xDB05B3A9" />
+  <string src="Wi-Fi设定" id="msg_wifi_settings" />
+  <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
+  <string src="WPS" id="msg_wps" />
+</stringset>

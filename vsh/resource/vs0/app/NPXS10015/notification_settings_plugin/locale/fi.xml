@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Kopioi tila" id="msg_copy_status" />
+  <string src="Näytä näytöllä" id="msg_display_on_screen" />
+  <string src="Latauksen tila" id="msg_download_status" />
+  <string src="Ystäväpyynnöt" id="msg_friend_requests" />
+  <string src="Sytytä ilmoituksien merkkivalo" id="msg_light_up_notification_lamp" />
+  <string src="Sytytä PS-näppäimen valo" id="msg_light_up_psbutton" />
+  <string src="Anna äänimerkki" id="msg_make_sound" />
+  <string src="Ota ilmoitushälytykset käyttöön" id="msg_notification_alert" />
+  <string src="Ilmoitukset" id="msg_notifications" />
+  <string src="Ystävien online-tila" id="msg_online_status_friends" />
+  <string src="LiveArea™-näytön päivityksen tila" id="msg_update_status_livearea" />
+</stringset>

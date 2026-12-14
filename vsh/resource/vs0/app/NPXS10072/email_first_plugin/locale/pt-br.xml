@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Excluindo dados corrompidos no banco de dados do aplicativo Email..." id="0xB03CB216" />
+  <string src="Email" id="msg_email" />
+  <string src="Formatação do banco de dados do aplicativo Email concluída.&#xA;&#xA;Deseja excluir a lista de contatos?" id="0x1889AD91" />
+  <string src="O banco de dados do aplicativo Email está corrompido.&#xA;Deseja formatar o banco de dados?" id="0x1A959A70" />
+  <string src="É preciso ter um cartão de memória para usar esse aplicativo." id="0x5197ACEA" />
+  <string src="Formatar o banco de dados do aplicativo Email" id="0x80E88F53" />
+  <string src="Formatando banco de dados do aplicativo Email...&#xA;Não remova o cartão de memória nem desligue o sistema." id="0xC016CC1B" />
+  <string src="Está inserido um cartão de memória que contém um banco de dados do aplicativo Email de outro sistema PS Vita ou sistema PS TV.&#xA;Para utilizar [Email] com esse cartão de memória, será necessário formatar o banco de dados do aplicativo Email nesse cartão de memória.&#xA;Deseja formatar o banco de dados?" id="0xE27EAA78" />
+  <string src="Para utilizar [Email] com esse cartão de memória, será necessário formatar o banco de dados do aplicativo Email salvo no cartão de memória." id="0x10CBBDE6" />
+  <string src="Não há espaço livre suficiente no cartão de memória." id="msg_mc_full" />
+  <string src="Faltam %1 minutos" id="msg_minutes_left_variable" />
+  <string src="O banco de dados deve ser recriado.&#xA;Recriar o banco de dados poderá levar algum tempo." id="0x9BBC0F9E" />
+  <string src="Feche e reinicie o aplicativo." id="0xF0D8EAA1" />
+  <string src="Formate o banco de dados do aplicativo Email." id="0x89C2D46C" />
+  <string src="Faltam %1 segundos" id="0x95954687" />
+</stringset>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="同意" id="msg_accept" />
+  <string src="返回" id="msg_back" />
+  <string src="電池的剩餘充電量已減少。&#xA;請連接交流電轉換器。" id="0x64E52B14" />
+  <string src="電池的剩餘充電量已減少。&#xA;請連接交流電轉換器，等待電池充電。&#xA;&#xA;充電至更新所需的充電量後，即會自動開始更新。" id="0x341316A3" />
+  <string src="取消" id="msg_cancel_vb" />
+  <string src="請使用USB連接線連接無線控制器，並按下PS按鈕。" id="0xA3B857E9" />
+  <string src="請將個人電腦與網際網路連線。" id="msg_connect_pc_internet" />
+  <string src="請將PS3™與網際網路連線。" id="0xBBBB4C20" />
+  <string src="請使用USB連接線連接本主機與個人電腦。" id="0xF596DFBC" />
+  <string src="請使用USB連接線連接本主機與PS3™。" id="msg_connect_system_ps3_usb" />
+  <string src="正在複製更新檔案……" id="0x08760540" />
+  <string src="詳情請參閱各區域的Sony Interactive Entertainment網站。" id="msg_detailed_information_sce_site" />
+  <string src="" id="0xBCF367FF" />
+  <string src="" id="0x52611FF8" />
+  <string src="決定" id="msg_enter" />
+  <string src="電池的剩餘充電量已減少。&#xA;請連接交流電轉換器充電後，再進行更新。" id="0xC7E36C83" />
+  <string src="無法與個人電腦連線。&#xA;個人電腦正在建立本主機專用的資料庫。" id="0xEF8264A0" />
+  <string src="無法與個人電腦連線。&#xA;請確認個人電腦中的內容管理員是否已啟動。&#xA;若內容管理員已啟動，通知區域上會顯示圖示。" id="msg_error_connect_pc_start_cma_guide2" />
+  <string src="無法與PS3™連線。" id="msg_error_connect_ps3" />
+  <string src="無法與伺服器連線。" id="msg_error_connect_server" />
+  <string src="發生嚴重錯誤。&#xA;請聯絡消費者服務中心，以取得必要協助。" id="0x65E8C179" />
+  <string src="檔案已毀損。" id="msg_error_file_corrupted" />
+  <string src="找不到更新檔案。" id="0x1BC79B39" />
+  <string src="找不到%1版本以上的更新檔案。" id="0x3D51E1F3" />
+  <string src="無法存取PS Vita卡。" id="0x97F5C722" />
+  <string src="未插入PS Vita卡。" id="0x45CEF25C" />
+  <string src="未插入記憶卡。" id="msg_error_no_mc" />
+  <string src="發生錯誤。" id="msg_error_occurred" />
+  <string src="與個人電腦間的連線已被切斷。" id="msg_error_pc_disconnected" />
+  <string src="與PS3™間的連線已被切斷。" id="msg_error_ps3_disconnected" />
+  <string src="無法在限時內與伺服器連線。" id="msg_error_server_connect_timeout" />
+  <string src="目前伺服器正在維修中。" id="msg_error_server_maintenance" />
+  <string src="系統軟件發生嚴重錯誤。&#xA;即將重新啟動本主機。" id="0xF91B07B7" />
+  <string src="系統軟件發生錯誤。&#xA;系統已啟動安全模式。&#xA;&#xA;若要解決問題，請在下一個畫面顯示的選單選擇項目。" id="0x40A9F32D" />
+  <string src="此系統軟件無法用於本主機。" id="0x5E4B250A" />
+  <string src="替記憶卡格式化" id="msg_format_mc" />
+  <string src="完全刪除記憶卡內的所有資料。&#xA;確定要繼續嗎？" id="0xBFC9F606" />
+  <string src="完全刪除記憶卡（包含內置及外接式）內的所有資料。&#xA;確定要繼續嗎？" id="0xC6EEDE60" />
+  <string src="格式化進行中……&#xA;請勿拔除記憶卡或關閉電源。" id="0xA5B3C266" />
+  <string src="PS Vita卡已被取出。" id="0x96F41016" />
+  <string src="不同意使用承諾條款，即無法進行更新。&#xA;確定要取消更新嗎？" id="0x1B35862A" />
+  <string src="發現新版的系統軟件。" id="msg_new_updatefile_found" />
+  <string src="繼續" id="msg_next" />
+  <string src="否" id="msg_no" />
+  <string src="不同意" id="msg_not_accept" />
+  <string src="OK" id="msg_ok" />
+  <string src="準備中……" id="0x110D24DB" />
+  <string src="重新構築資料庫可能需要花費數小時。&#xA;確定要繼續嗎？" id="0x119D4699" />
+  <string src="需準備保存了%1以上版本更新檔案的PS Vita卡。" id="0x39497B68" />
+  <string src="替本主機格式化" id="msg_restore_system" />
+  <string src="將設定回復為初期設定，並完全刪除主機記憶體內的所有資料。&#xA;確定要繼續嗎？" id="msg_restore_system_conf" />
+  <string src="重設中……&#xA;請勿關閉電源。" id="msg_restoring_notice" />
+  <string src="安全模式" id="0x20E507D9" />
+  <string src="* 若要操作本選單，請使用本主機的按鈕。" id="0x206E7194" />
+  <string src="重新構築資料庫" id="0x277AF085" />
+  <string src="重新啟動本主機" id="0x41F07F84" />
+  <string src="系統更新" id="msg_system_update" />
+  <string src="One or more settings are not valid." id="0xCBCC509C" />
+  <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
+  <string src="Update Using Storage Media" id="msg_tool_update_using_storage_media" />
+  <string src="確定要更新系統軟件嗎？&#xA;&#xA;請絕對不要在安裝時關閉電源，否則可能會導致系統出現問題。&#xA;開始安裝後，即無法將系統軟件還原為原先的版本。" id="msg_update_conf" />
+  <string src="使用PS Vita卡更新" id="msg_update_gc" />
+  <string src="已安裝最新版本的系統軟件。" id="msg_update_latest_ver" />
+  <string src="%1版本的追加機能" id="msg_update_new_features" />
+  <string src="連接至個人電腦更新" id="msg_update_pc" />
+  <string src="連接至PS3™更新" id="msg_update_ps3" />
+  <string src="更新系統軟件" id="msg_update_system_software" />
+  <string src="使用USB儲存裝置更新" id="0xA71C4358" />
+  <string src="請連接保存了%1版本以上更新檔案的USB連接裝置。&#xA;可拔除無線控制器。&#xA;更新檔案可從Sony Interactive Entertainment的網站下載。" id="0xE6CF0DB6" />
+  <string src="更新" id="msg_update_vb" />
+  <string src="%1 版本" id="msg_version_variable" />
+  <string src="請稍候……" id="msg_wait" />
+  <string src="是" id="msg_yes" />
+</stringset>

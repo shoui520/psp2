@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Использование этой функции запрещено для вашей учетной записи Twitter." id="0x30064EF1" />
+  <string src="Использование этой функции запрещено для вашей учетной записи." id="msg_error_use_this_service_subaccount" />
+  <string src="Разрешить данному приложению доступ к Twitter?" id="msg_twi_allow_access_from_this_application_conf" />
+  <string src="Чтобы изменить этот параметр позже, перейдите на начальный экран и выберите [Настройки] &gt; [PlayStation™Network] &gt; [Twitter]." id="msg_twi_change_this_setting_later_guide" />
+  <string src="Неправильный псевдоним/адрес электронной почты или пароль." id="0xD191B101" />
+  <string src="Сохранив данные вашей учетной записи Twitter в этой системе, вы сможете посылать твиты из приложений, которые поддерживают Twitter.&#xA;Сохранить данные учетной записи Twitter в этой системе?" id="msg_twi_no_bind" />
+  <string src="Твитнуть" id="msg_twi_tweet" />
+  <string src="Нажмите здесь для создания твита" id="msg_twi_tweet_guide" />
+  <string src="Выберите для создания твита" id="msg_twi_tweet_guide_tv" />
+</stringset>

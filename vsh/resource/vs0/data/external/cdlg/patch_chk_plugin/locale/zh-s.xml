@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="检测到新版本的应用程序。" id="0x92D8479C" />
+  <string src="检测到新版本的应用程序。&#xA;请回到LiveArea™，并升级应用程序。&#xA;可使用LiveArea™上的升级图标升级应用程序。" id="0x3B975349" />
+  <string src="已安装最新版本的应用程序。" id="0xA7CA1358" />
+  <string src="正在下载应用程序的升级文件…&#xA;可进入最新资讯列表确认下载进度。" id="0x9DB77422" />
+  <string src="继续" id="0xE575FEFD" />
+  <string src="下载" id="0xA3C8EA77" />
+  <string src="正在下载应用程序的升级文件…&#xA;下载完毕后，请回到LiveArea™，并升级应用程序。&#xA;可使用LiveArea™上的升级图标升级应用程序。" id="0x16C20204" />
+  <string src="无法下载。&#xA;无法下载更多项目。请稍后再次下载。" id="0x162E8F16" />
+  <string src="无法下载。&#xA;存储卡的空余容量不足。请在存储卡准备%1以上的空余容量后再次下载。" id="0x14CAE26F" />
+  <string src="未插入PS Vita卡。" id="0x45CEF25C" />
+  <string src="没有插入存储卡。" id="msg_error_no_mc" />
+  <string src="若要执行此操作，需先结束正在游玩的游戏。" id="0x26FCB046" />
+  <string src="重试" id="msg_retry_vb" />
+  <string src="开始" id="0xDB6A2C26" />
+  <string src="若要升级本应用程序，需先进行系统软件的升级。要取消应用程序的升级，先升级系统软件吗？" id="0xAC710A16" />
+  <string src="已下载此应用程序的升级文件。&#xA;要关闭应用程序，并执行升级吗？" id="0x382B7C4E" />
+  <string src="升级" id="msg_update_vb" />
+  <string src="%1版本" id="msg_version_variable" />
+</stringset>

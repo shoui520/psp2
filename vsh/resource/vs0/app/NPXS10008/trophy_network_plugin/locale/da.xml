@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Sammenlign Trophies" id="msg_compare_trophies" />
+  <string src="Du kan sammenligne dine trophies med andre spillere.&#xA;Vælg en spiller fra [Venner] eller [Delt spilhistorik] for at sammenligne trophies." id="0x075FAD13" />
+  <string src="Kunne ikke oprette forbindelse til serveren.&#xA;De trophy-oplysninger, der er gemt på dette system, bliver vist. De trophy-oplysninger, der kan gemmes på systemet, er begrænsede. Det anbefales, at du regelmæssigt synkroniserer med serveren." id="0x3049C89F" />
+  <string src="Forbind til netværk" id="msg_connect_to_network" />
+  <string src="Detaljer" id="msg_details" />
+  <string src="Undlad at sammenligne" id="msg_do_not_compare" />
+  <string src="Opnået" id="msg_earned" />
+  <string src="Opnået (%1)" id="0xBC2AEDB6" />
+  <string src="Du skal oprette forbindelse til et netværk for at bruge denne funktion." id="0x2B35BA50" />
+  <string src="Format" id="msg_format" />
+  <string src="Venner" id="msg_friends" />
+  <string src="Vink" id="msg_hint" />
+  <string src="Navn" id="msg_name" />
+  <string src="Der er ingen trophies.&#xA;Du kan opnå trophies ved at bruge et program, der understøtter trophy-funktionen." id="0x6B60E9D1" />
+  <string src="Ikke opnået" id="msg_not_earned" />
+  <string src="Original" id="msg_original" />
+  <string src="Indstillinger for personlige oplysninger" id="msg_privacy_settings" />
+  <string src="Sjældenhed" id="msg_rarity" />
+  <string src="Opdater" id="msg_refresh_vb" />
+  <string src="Delt spilhistorik" id="msg_shared_play_history" />
+  <string src="Vis trophies for dette spil" id="0x894CC4FE" />
+  <string src="Hvis du aktiverer denne indstilling, kan dine trophies for dette program ses af den gruppe spillere, du har indstillet.&#xA;Du kan indstille gruppen ved at gå til hjemmeskærm og vælge [Indstillinger] &gt; [PlayStation™Network] &gt; [Indstillinger for personlige oplysninger]." id="0xF0FA389F" />
+  <string src="Sortér" id="msg_sort" />
+  <string src="Synkroniserer trophy-information med serveren..." id="0xFE3B7B44" />
+  <string src="Trophies" id="msg_trophies" />
+  <string src="Grade" id="msg_trophy_grade" />
+  <string src="Forløb" id="msg_trophy_progress" />
+  <string src="Forløb (%1)" id="0xC28A6974" />
+  <string src="Ultrasjælden" id="0xFDF2F069" />
+  <string src="Meget sjælden" id="0xB7122621" />
+  <string src="Sjælden" id="0x53BDEA68" />
+  <string src="Almindelig" id="0x6A401E17" />
+  <string src="Opdateret" id="msg_updated" />
+  <string src="-" id="msg_value_none" />
+</stringset>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="AM" id="msg_am" />
+  <string src="Olet nyt ryhmän omistaja." id="0x2B48489F" />
+  <string src="Tähän peli-istuntoon ei voida liittyä juuri nyt.&#xA;Yritä uudelleen myöhemmin." id="0xE5278FA5" />
+  <string src="Chat ja tapahtumat" id="msg_chat_events" />
+  <string src="Aseta tärkeimmäksi [Ryhmä]-toiminnon chat-ääni" id="msg_chat_prioritize_party" />
+  <string src="Jos kytket tämän asetuksen käyttöön, muiden sovellusten chat-äänitulo ja -äänilähtö poistetaan käytöstä, kun olet ryhmässä.&#xA;Kun käytät toista sovellusta, voit muuttaa tätä asetusta painamalla PS-näppäintä, kunnes valikko tulee näyttöön." id="0x5A221362" />
+  <string src="Tarkistetaan peli-istunnon tilaa...&#xA;Odota hetki." id="0x078246E7" />
+  <string src="Valitse, ketkä voivat liittyä tähän ryhmään." id="0xB750561C" />
+  <string src="Tyhjennä kaikki" id="msg_clear_all" />
+  <string src="Muodosta yhteys verkkoon" id="msg_connect_to_network" />
+  <string src="Luo ryhmä" id="msg_create_party" />
+  <string src="Haluatko luoda uuden ryhmän?&#xA;Jos luot ryhmän, sinun on poistuttava nykyisestä ryhmästä." id="0x18548E97" />
+  <string src="Anna ryhmällesi nimi." id="0x12F4D8E5" />
+  <string src="Sinun on muodostettava yhteys verkkoon, jotta voit käyttää tätä sovellusta." id="0x5F5F9E4B" />
+  <string src="Äänichat ei ole käytettävissä verkkoon liittyvän ongelman vuoksi.&#xA;Kun NAT-tyyppi on 3, tämän järjestelmän verkko-ominaisuudet saattavat olla rajoitettuja. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x17274BD4" />
+  <string src="Ei voitu luoda ryhmää.&#xA;Yritä uudelleen myöhemmin." id="0xED19AAB7" />
+  <string src="Et voi lisätä lisää suosikkeja." id="0x8DA1D0E0" />
+  <string src="Voit kutsua enintään %1 henkilöä yhdellä kertaa." id="0xC1886458" />
+  <string src="Ei voitu liittyä ryhmääne.&#xA;Estämäsi pelaaja on ryhmässä." id="0x0D3A6169" />
+  <string src="Ei voitu liittyä ryhmään.&#xA;Yritä uudelleen myöhemmin." id="0x97AE7AE0" />
+  <string src="Ei voitu liittyä peli-istuntoon." id="0x09D0B5B8" />
+  <string src="Ei voitu liittyä peli-istuntoon.&#xA;Peli-istunto on täynnä." id="0xA92391CF" />
+  <string src="Ei voitu liittyä peli-istuntoon.&#xA;Peli-istuntoa ei ole olemassa." id="0xC13237B6" />
+  <string src="Ei voitu liittyä peli-istuntoon aikarajan sisällä." id="0x4E07444B" />
+  <string src="Et saa liittyä tähän ryhmään." id="0xCF30AFED" />
+  <string src="Seuraavia pelaajia ei voitu heittää ulos, koska he ovat jo poistuneet." id="0x18DF17CE" />
+  <string src="Valitsemaasi ryhmää ei enää ole." id="0xC3B97034" />
+  <string src="Valitsemasi ryhmä on täynnä." id="0xC357A8F1" />
+  <string src="PlayStation™Network-verkkoon ei saatu yhteyttä." id="0xCFF4C187" />
+  <string src="Viestiä ei voitu lähettää." id="0x2C7000CB" />
+  <string src="Suosikit ja Historia" id="0xE455AED0" />
+  <string src="Ystävät" id="msg_friends" />
+  <string src="Ystävien ystävät" id="msg_friends_of_friends" />
+  <string src="Kutsut" id="msg_invitations" />
+  <string src="Kutsu" id="msg_invite" />
+  <string src="Vain kutsutut pelaajat" id="msg_invited_players_only" />
+  <string src="Haluatko liittyä tähän ryhmään?&#xA;Jos liityt ryhmään, sinun on poistuttava nykyisestä ryhmästä." id="0x91032E34" />
+  <string src="Haluatko liittyä tähän peliin?" id="0x9E2774FF" />
+  <string src="Liittynyt" id="msg_joined" />
+  <string src="Heitä ulos" id="msg_kick_out" />
+  <string src="Sinut on heitetty ulos ryhmästä." id="0x6F9403CF" />
+  <string src="Poistu" id="msg_leave" />
+  <string src="Haluatko poistua ryhmästä?" id="0x252B43B6" />
+  <string src="Lähetetty" id="0x33C6585F" />
+  <string src="Haluatko liittyä ryhmääni?" id="0xBB416404" />
+  <string src="Haluatko liittyä ryhmääni?&#xA;%1 ehdotti sinun kutsumistasi mukaan." id="0x7EAB2DBD" />
+  <string src="Viestit" id="msg_messages" />
+  <string src="Ei suosikkeja tai historiaa." id="0xD83B5CD7" />
+  <string src="Ei ystäviä, joita voit kutsua." id="0x2CAF8211" />
+  <string src="Ei ystäviä, joita voit suositella." id="0x8B4BF479" />
+  <string src="Ei kutsuja." id="0x6B0F130B" />
+  <string src="Et ole enää ryhmässä." id="0xA0900751" />
+  <string src="Ystäviäsi ei ole ryhmissä." id="0xF25D3FBB" />
+  <string src="Optimoi äänenvoimakkuus" id="msg_optimize_volume" />
+  <string src="Jos kytket tämän asetuksen käyttöön, muiden sovellusten chat-äänituloa ja -äänilähtöä vaimennetaan, kun olet ryhmässä." id="0x98719C9F" />
+  <string src="Ryhmä" id="msg_party" />
+  <string src="Luo ryhmä ja kutsu ystäviäsi.&#xA;Ryhmässä voit äänichattailla ja pelata pelejä jopa %1 ystävän kanssa." id="0x45B4D2F9" />
+  <string src="Käyttäjän %1 ryhmä" id="0x4288FBD6" />
+  <string src="PM" id="msg_pm" />
+  <string src="Asetukset" id="msg_settings" />
+  <string src="Kirjaudu sisään" id="msg_sign_in" />
+  <string src="Ehdota" id="msg_suggest" />
+  <string src="Vastaanottaja" id="msg_to" />
+  <string src="%1 on liittynyt peliin &quot;%2&quot; online-tilassa." id="0x44D6C624" />
+  <string src="%1 on liittynyt ryhmään." id="0x8027D6BB" />
+  <string src="%1 on poistunut ryhmästä." id="0xE1B8A3ED" />
+  <string src="(%1 pelaajaa)" id="0x435F2EBD" />
+  <string src="%1 on alkanut pelata peliä &quot;%2&quot;." id="0xB84D0612" />
+  <string src="%1 on ehdottanut käyttäjän %2 kutsumista." id="0xF7076EA5" />
+</stringset>

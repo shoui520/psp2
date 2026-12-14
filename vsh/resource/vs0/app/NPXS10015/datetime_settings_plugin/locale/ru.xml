@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Автоматически корректировать летнее время" id="msg_adjust_daylight_saving_automatically" />
+  <string src="AM" id="msg_am" />
+  <string src="Формат даты" id="msg_date_format" />
+  <string src="Дата и время" id="msg_date_time" />
+  <string src="Настройки даты и времени" id="msg_date_time_settings" />
+  <string src="ДД/ММ/ГГГГ" id="msg_dmy" />
+  <string src="ММ/ДД/ГГГГ" id="msg_mdy" />
+  <string src="PM" id="msg_pm" />
+  <string src="Установить автоматически" id="msg_set_automatically" />
+  <string src="Дата и время устанавливаются автоматически раз в день." id="msg_set_automatically_info2" />
+  <string src="Установить вручную" id="msg_set_manually" />
+  <string src="Установить сейчас" id="msg_set_now" />
+  <string src="Установить через Интернет" id="msg_set_via_internet" />
+  <string src="Формат времени" id="msg_time_format" />
+  <string src="12-часовой формат" id="msg_time_format_12" />
+  <string src="24-часовой формат" id="msg_time_format_24" />
+  <string src="Часовой пояс" id="msg_timezone" />
+  <string src="UTC+04:00 Абу-Даби" id="msg_tz_abu_dhabi" />
+  <string src="UTC+09:30 Аделаида" id="msg_tz_adelaide" />
+  <string src="UTC-09:00 Аляска" id="msg_tz_alaska" />
+  <string src="UTC+01:00 Алжир" id="msg_tz_algiers" />
+  <string src="UTC-11:00 Восточное (Американское) Самоа" id="msg_tz_american_samoa" />
+  <string src="UTC+02:00 Амман" id="msg_tz_amman" />
+  <string src="UTC+01:00 Амстердам" id="msg_tz_amsterdam" />
+  <string src="UTC+01:00 Андорpа-ла-Велья" id="msg_tz_andorra_la_vella" />
+  <string src="UTC-07:00 Аризона" id="msg_tz_arizona" />
+  <string src="UTC+06:00 Астана" id="msg_tz_astana" />
+  <string src="UTC+02:00 Афины" id="msg_tz_athens" />
+  <string src="UTC-04:00 Североатлантическая область (Канада)" id="msg_tz_atlantic_canada" />
+  <string src="UTC-01:00 Азорские о-ва" id="msg_tz_azores" />
+  <string src="UTC+03:00 Багдад" id="msg_tz_baghdad" />
+  <string src="UTC+04:00 Баку" id="msg_tz_baku" />
+  <string src="UTC+07:00 Бангкок" id="msg_tz_bangkok" />
+  <string src="UTC+08:00 Пекин" id="msg_tz_beijing" />
+  <string src="UTC+02:00 Бейрут" id="msg_tz_beirut" />
+  <string src="UTC+01:00 Белград" id="msg_tz_belgrade" />
+  <string src="UTC+01:00 Берлин" id="msg_tz_berlin" />
+  <string src="UTC+01:00 Берн" id="msg_tz_bern" />
+  <string src="UTC+06:00 Бишкек" id="msg_tz_bishkek" />
+  <string src="UTC-04:00 Бланк-Саблон" id="msg_tz_blanc_sablon" />
+  <string src="UTC-05:00 Богота" id="msg_tz_bogota" />
+  <string src="UTC+01:00 Братислава" id="msg_tz_bratislava" />
+  <string src="UTC+10:00 Брисбен" id="msg_tz_brisbane" />
+  <string src="UTC+01:00 Брюссель" id="msg_tz_brussels" />
+  <string src="UTC+02:00 Бухарест" id="msg_tz_bucharest" />
+  <string src="UTC+01:00 Будапешт" id="msg_tz_budapest" />
+  <string src="UTC-03:00 Буэнос-Айрес" id="msg_tz_buenos_aires" />
+  <string src="UTC+02:00 Каир" id="msg_tz_cairo" />
+  <string src="UTC+05:30 Калькутта" id="msg_tz_calcutta" />
+  <string src="UTC-04:30 Каракас" id="msg_tz_caracas" />
+  <string src="UTC+00:00 Касабланка" id="msg_tz_casablanca" />
+  <string src="UTC-06:00 Центральная Америка" id="msg_tz_central_america" />
+  <string src="UTC-06:00 Центральная область (США, Канада)" id="msg_tz_central_time_us_canada" />
+  <string src="UTC-07:00 Чиуауа" id="msg_tz_chihuahua" />
+  <string src="UTC-02:00 Скоординированное всемирное время-02" id="msg_tz_coordinated_universal_time_minus02" />
+  <string src="UTC+01:00 Копенгаген" id="msg_tz_copenhagen" />
+  <string src="UTC+02:00 Дамаск" id="msg_tz_damascus" />
+  <string src="UTC+09:30 Дарвин" id="msg_tz_darwin" />
+  <string src="UTC+06:00 Дакка" id="msg_tz_dhaka" />
+  <string src="UTC+00:00 Дублин" id="msg_tz_dublin" />
+  <string src="UTC-05:00 Восточная область (США, Канада)" id="msg_tz_eastern_time_us_canada" />
+  <string src="UTC-06:00 Гвадалахара" id="msg_tz_guadalajara" />
+  <string src="UTC-10:00 Гавайи" id="msg_tz_hawaii" />
+  <string src="UTC+02:00 Хельсинки" id="msg_tz_helsinki" />
+  <string src="UTC+08:00 Гонконг" id="msg_tz_hong_kong" />
+  <string src="UTC+13:00 Независимое государство Самоа" id="msg_tz_independent_state_of_samoa" />
+  <string src="UTC+02:00 Стамбул" id="msg_tz_istanbul" />
+  <string src="UTC+02:00 Иерусалим" id="msg_tz_jerusalem" />
+  <string src="UTC+02:00 Йоханнесбург" id="msg_tz_johannesburg" />
+  <string src="UTC+04:30 Кабул" id="msg_tz_kabul" />
+  <string src="UTC+05:00 Карачи" id="msg_tz_karachi" />
+  <string src="UTC+05:45 Катманду" id="msg_tz_kathmandu" />
+  <string src="UTC+02:00 Киев" id="msg_tz_kiev" />
+  <string src="UTC+08:00 Куала-Лумпур" id="msg_tz_kuala_lumpur" />
+  <string src="UTC+03:00 Эль-Кувейт" id="msg_tz_kuwait_city" />
+  <string src="UTC-04:00 Ла-Пас" id="msg_tz_la_paz" />
+  <string src="UTC-05:00 Лима" id="msg_tz_lima" />
+  <string src="UTC+00:00 Лиссабон" id="msg_tz_lisbon" />
+  <string src="UTC+01:00 Любляна" id="msg_tz_ljubljana" />
+  <string src="UTC+00:00 Лондон" id="msg_tz_london" />
+  <string src="UTC+01:00 Люксембург" id="msg_tz_luxembourg" />
+  <string src="UTC+01:00 Мадрид" id="msg_tz_madrid" />
+  <string src="UTC+03:00 Манама" id="msg_tz_manama" />
+  <string src="UTC-04:00 Манаус" id="msg_tz_manaus" />
+  <string src="UTC-06:00 Мехико" id="msg_tz_mexico_city" />
+  <string src="UTC-02:00 Среднеатлантическое время" id="msg_tz_mid_atlantic" />
+  <string src="UTC-11:00 О-ва Мидуэй" id="msg_tz_midway_islands" />
+  <string src="UTC+03:00 Минск" id="msg_tz_minsk" />
+  <string src="UTC+01:00 Монако" id="msg_tz_monaco" />
+  <string src="UTC-06:00 Монтеррей" id="msg_tz_monterrey" />
+  <string src="UTC+03:00 Москва" id="msg_tz_moscow" />
+  <string src="UTC-07:00 Горная область (США, Канада)" id="msg_tz_mountain_time_us_canada" />
+  <string src="UTC+04:00 Маскат" id="msg_tz_muscat" />
+  <string src="UTC-03:30 Ньюфаундленд" id="msg_tz_newfoundland" />
+  <string src="UTC+02:00 Никосия" id="msg_tz_nicosia" />
+  <string src="UTC+11:00 Нумеа" id="msg_tz_noumea" />
+  <string src="UTC+01:00 Осло" id="msg_tz_oslo" />
+  <string src="UTC-08:00 Тихоокеанское время (США, Канада)" id="msg_tz_pacific_time_us_canada" />
+  <string src="UTC-05:00 Панама" id="msg_tz_panama_city" />
+  <string src="UTC+01:00 Париж" id="msg_tz_paris" />
+  <string src="UTC+08:00 Перт" id="msg_tz_perth" />
+  <string src="UTC+01:00 Прага" id="msg_tz_prague" />
+  <string src="UTC-04:00 Пуэрто-Рико" id="msg_tz_puerto_rico" />
+  <string src="UTC-05:00 Кито" id="msg_tz_quito" />
+  <string src="UTC+00:00 Рейкьявик" id="msg_tz_reykjavik" />
+  <string src="UTC+02:00 Рига" id="msg_tz_riga" />
+  <string src="UTC-03:00 Рио-де-Жанейро" id="msg_tz_rio_de_janeiro" />
+  <string src="UTC+03:00 Эр-Рияд" id="msg_tz_riyadh" />
+  <string src="UTC+01:00 Рим" id="msg_tz_rome" />
+  <string src="UTC-06:00 Сан-Хосе (Коста-Рика)" id="msg_tz_san_jose" />
+  <string src="UTC+01:00 Сан-Марино" id="msg_tz_san_marino" />
+  <string src="UTC-04:00 Сантьяго" id="msg_tz_santiago" />
+  <string src="UTC-03:00 Сан-Паулу" id="msg_tz_sao_paulo" />
+  <string src="UTC+01:00 Сараево" id="msg_tz_sarajevo" />
+  <string src="UTC+09:00 Сеул" id="msg_tz_seoul" />
+  <string src="UTC+08:00 Сингапур" id="msg_tz_singapore" />
+  <string src="UTC+01:00 Скопье" id="msg_tz_skopje" />
+  <string src="UTC+02:00 София" id="msg_tz_sofia" />
+  <string src="UTC+01:00 Стокгольм" id="msg_tz_stockholm" />
+  <string src="UTC+12:00 Сува" id="msg_tz_suva" />
+  <string src="UTC+10:00 Сидней" id="msg_tz_sydney" />
+  <string src="UTC+08:00 Тайбэй" id="msg_tz_taipei" />
+  <string src="UTC+02:00 Таллин" id="msg_tz_tallinn" />
+  <string src="UTC+05:00 Ташкент" id="msg_tz_tashkent" />
+  <string src="UTC+04:00 Тбилиси" id="msg_tz_tbilisi" />
+  <string src="UTC+03:30 Тегеран" id="msg_tz_tehran" />
+  <string src="UTC-08:00 Тихуана" id="msg_tz_tijuana" />
+  <string src="UTC+01:00 Тирана" id="msg_tz_tirana" />
+  <string src="UTC+09:00 Токио" id="msg_tz_tokyo" />
+  <string src="UTC+01:00 Тунис" id="msg_tz_tunis" />
+  <string src="UTC+01:00 Вадуц" id="msg_tz_vaduz" />
+  <string src="UTC+01:00 Валетта" id="msg_tz_valletta" />
+  <string src="UTC+01:00 Вена" id="msg_tz_vienna" />
+  <string src="UTC+02:00 Вильнюс" id="msg_tz_vilnius" />
+  <string src="UTC+01:00 Варшава" id="msg_tz_warsaw" />
+  <string src="UTC+12:00 Веллингтон" id="msg_tz_wellington" />
+  <string src="UTC+01:00 Виндхук" id="msg_tz_windhoek" />
+  <string src="UTC+04:00 Ереван" id="msg_tz_yerevan" />
+  <string src="UTC+01:00 Загреб" id="msg_tz_zagreb" />
+  <string src="ГГГГ/ММ/ДД" id="msg_ymd" />
+</stringset>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Ohje" id="0x8C1E0C5C" />
+  <string src="Automaattiset jalanjäljet" id="0x9FC7D639" />
+  <string src="&quot;!&quot;  " id="0xF94F303E" />
+  <string src="Pelikuvake" id="msg_near_game_icon" />
+  <string src="Pelitavara-painike" id="0xB11B9144" />
+  <string src="Pelitavarat-kuvake" id="0x7621E389" />
+  <string src="Sydän" id="msg_near_heart_mark" />
+  <string src="Näyttää sijainnit, joissa &quot;near&quot; tallensi automaattisesti sijaintisi." id="0x09EAAE21" />
+  <string src="Näkyy sellaisten pelien vieressä, jotka olet löytänyt ensimmäistä kertaa." id="0x8E508330" />
+  <string src="Näkyy sellaisten pelitavaroiden vieressä, jotka olet löytänyt ensimmäistä kertaa." id="0x8C7F9F1E" />
+  <string src="Kosketa katsoaksesi &quot;near&quot;-sovelluksella löytämiäsi pelitavaroita." id="0x0EB792C9" />
+  <string src="Näkyy sellaisten pelien vieressä, joilla on korkea lämpöarvo." id="0x6191C5C1" />
+  <string src="Sijainnit, joissa painoit -sovelluksen Päivitä-painiketta." id="0x24D1A775" />
+  <string src="Näyttää kyseisessä sijainnissa kohdattujen ihmisten määrän." id="0x677DB0D7" />
+  <string src="Napauttamalla pääset Matkustelulista-näyttöön." id="0x8559D2E7" />
+  <string src="Tarkastele tietoja, joita &quot;near&quot; on löytänyt matkustellessasi." id="0xF2362BCD" />
+  <string src="Näkyy sellaisten pelien vieressä, joiden pelaajamäärät ovat nousseet rajusti." id="0x4E1BE289" />
+  <string src="Tämän painikkeen koskettaminen lataa palvelimelle tietoja nykyisestä sijainnistasi ja siitä, missä olet käynyt, ja päivittää kaikki &quot;near&quot;-näytöt.&#xA;Lisäksi se lataa palveluun pelitavaroita ja etsii pelitavaroita lähistöltä." id="0x24CECAFC" />
+  <string src="Sijainnit, joissa painoit -sovelluksen Päivitä-painiketta." id="0xF7D9AEB1" />
+  <string src="Manuaaliset jalanjäljet" id="0xF4702391" />
+  <string src="-sovelluksen Päivitä-painike" id="0x1BE5079B" />
+  <string src="Kohdattujen ihmisten määrä" id="0x2BBEEA28" />
+  <string src="Matkustelulista-painike" id="msg_near_out_and_about_chart_button" />
+  <string src="Matkusteluhistoria" id="0x4FD70370" />
+  <string src="Ylös-nuoli" id="0x243F4F8D" />
+  <string src="Päivitysleima" id="0x238C49E4" />
+</stringset>

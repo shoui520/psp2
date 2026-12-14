@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="更新できませんでした。" id="0x5514BA2D" />
+  <string src="メッセージを送信できませんでした。" id="0x2C7000CB" />
+  <string src="この操作をするには、Eメールアカウントを追加する必要があります。" id="0x4390F2F6" />
+  <string src="1通の未読のメッセージがあります。" id="0x13E4AE66" />
+  <string src="%1通の未読のメッセージがあります。" id="0x0A2ACC48" />
+  <string src="更新日" id="msg_updated" />
+</stringset>

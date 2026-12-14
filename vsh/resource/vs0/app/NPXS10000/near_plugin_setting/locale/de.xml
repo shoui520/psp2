@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Einstellungen für den automatischen Download von Spielobjekten" id="0x5BD44424" />
+  <string src="Die Einstellung für den automatischen Start ist ausgeschaltet. Du kannst diese Einstellung mit der &quot;Einstellungen&quot;-Option im Titelbildschirm aktivieren." id="0x0976BE9D" />
+  <string src="Wähle die Spiele aus, von denen keine Informationen veröffentlicht werden sollen." id="0x235C0A95" />
+  <string src="Entfernungseinheit" id="0xF8FB90F7" />
+  <string src="Spielobjekt-Einstellungen" id="0x03364294" />
+  <string src="Karte laden ..." id="msg_near_loading_map" />
+  <string src="Wenn du diese Option aktivierst, ruft &quot;near&quot; deine Standort-Daten in regelmäßigen Abständen automatisch ab. &quot;near&quot; erhält deine Standort-Daten selbst dann, wenn es nicht aktiv ist. Die abgerufenen Standort-Daten werden dann hochgeladen, wenn du die nächste Aktualisierung vornimmst." id="0x0D3EB8F0" />
+  <string src="Wenn du deine Online-ID sichtbar machst, können andere Spieler Informationen sehen wie z. B. deine Standort-Daten und die Spiele, die du gespielt hast. Außerdem kannst du in deiner Nähe befindliche Freunde finden und Spielobjekte mit anderen Spielern tauschen. Du kannst selbst entscheiden, welche Informationen unter [Private Spiele] und [Privatbereiche] nicht sichtbar sein sollen.&#xA;Wenn du diese Einstellung deaktivierst, werden Informationen wie z. B. deine Standort-Daten oder die Spiele, die du gespielt hast, zwar an den Server geschickt, aber deine Online-ID wird nicht sichtbar gemacht." id="0xCD672D3E" />
+  <string src="Reaktiviert das Tutorial für die einzelnen Bildschirme." id="0x1538D3C7" />
+  <string src="Wenn diese Einstellung aktiviert ist, kannst du nur Spielobjekte für Spiele entdecken, die du gespielt hast. &#xA;Du entdeckst dann keine Spielobjekte mehr für Spiele, die du noch nicht gespielt hast." id="0x88F290A1" />
+  <string src="Tutorial erneut zeigen" id="0x0AED6CB1" />
+  <string src="Entdecke nur Spielobjekte für Spiele, die du gespielt hast." id="0xED3F8418" />
+  <string src="Wenn du all deine &quot;near&quot;-Daten löschst, werden auch alle von dir gefundenen Spielobjekte, alle Daten von Leuten, die du getroffen hast, sowie die Tabellendaten gelöscht." id="0xE17AA1A5" />
+  <string src="Alle &quot;near&quot;-Daten löschen" id="0x78AC1514" />
+  <string src="Wähle die Titel aus, für die du automatisch Spielobjekte herunterladen möchtest." id="0x09FE0899" />
+  <string src="Bei der Reaktivierung des Tutorials ist ein Fehler aufgetreten. " id="0x6B897273" />
+  <string src="Das Tutorial wurde reaktiviert. " id="0x9C457994" />
+  <string src="Erlauben, dass &quot;near&quot; deine Standort-Daten verwendet" id="0x6E40B6FA" />
+  <string src="Erlauben, dass das PS Vita-System deine Standort-Daten verwendet" id="0x281682EC" />
+</stringset>

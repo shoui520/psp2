@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Accepter" id="0x3C990E33" />
+  <string src="Saisissez un nom d'utilisateur.&#xA;Le nom d'utilisateur peut s'afficher sur d'autres appareils lorsque vous utilisez certaines fonctionnalités, comme le jeu en ligne." id="0x39316037" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Joueurs bloqués" id="0xC00ED735" />
+  <string src="Modifier le nom d'utilisateur" id="msg_change_username" />
+  <string src="Décider plus tard" id="msg_decide_later" />
+  <string src="Supprimer toutes les demandes d'ami reçues" id="0x72C78A9E" />
+  <string src="Toutes les demandes d'ami que vous avez reçues vont être supprimées." id="0xB1EA63C2" />
+  <string src="Supprimer la demande" id="msg_delete_request" />
+  <string src="L'ajout d'ami a échoué." id="0x5BD2476A" />
+  <string src="Vous devez vous connecter à PlayStation™Network pour utiliser cette application." id="0xF7B36199" />
+  <string src="Certaines demandes d'ami n'ont pas pu être supprimées." id="0x381D49B7" />
+  <string src="Cette demande d'ami a déjà été annulée." id="0xF30D6AE0" />
+  <string src="Vous ne pouvez plus ajouter d'amis." id="0x42E7DEF4" />
+  <string src="Vous avez déjà ajouté ce joueur comme ami." id="0x09481E25" />
+  <string src="Rechercher un joueur PlayStation™Network et afficher son profil, ou envoyer une demande d'ami." id="0x16B2AB72" />
+  <string src="Demandes d'ami" id="msg_friend_requests" />
+  <string src="Amis" id="msg_friends" />
+  <string src="En ajoutant des amis, vous pouvez jouer avec eux où qu'ils se trouvent. Vous pouvez envoyer des messages à vos amis et comparer vos trophées avec les leurs.&#xA;Inscrivez-vous à PlayStation™Network pour profiter de la fonctionnalité Amis." id="0x3A9E0B1C" />
+  <string src="En ajoutant des amis, vous pouvez jouer avec eux où qu'ils se trouvent. Vous pouvez envoyer des messages à vos amis et comparer vos trophées avec les leurs." id="0xB43A8290" />
+  <string src="L'ID en ligne est introuvable." id="0xA1752B6E" />
+  <string src="Aucun joueur." id="0x53269E99" />
+  <string src="Aucun joueur trouvé." id="msg_no_players_found" />
+  <string src="Remarque :" id="0xD270FCA1" />
+  <string src="ID en ligne" id="msg_online_id" />
+  <string src="Saisissez entre 3 et 16 caractères." id="0xE38ABDC6" />
+  <string src="Vous pouvez utiliser des lettres, des chiffres, des tirets (-) et des traits de soulignement (_)." id="0xF95C5E43" />
+  <string src="Le premier caractère doit être une lettre." id="0x780F5C22" />
+  <string src="État en ligne" id="msg_online_status" />
+  <string src="Ouvrir" id="0x113068C8" />
+  <string src="Reçues" id="0x3504056F" />
+  <string src="Veuillez saisir à nouveau l'ID en ligne, en vous assurant qu'il réponde aux critères suivants :" id="0x61E9A49C" />
+  <string src="Veuillez saisir votre nom d'utilisateur à nouveau, en vous assurant qu'il réponde aux critères suivants :" id="0x9F2198F8" />
+  <string src="Recherche" id="msg_search" />
+  <string src="Envoyées" id="0x1C52B0F2" />
+  <string src="Connexion" id="msg_sign_in" />
+  <string src="-" id="msg_value_none" />
+  <string src="En attente d'une réponse d'un ami." id="msg_waiting_for_friend_response" />
+  <string src="Avec remarque" id="msg_with_note" />
+</stringset>

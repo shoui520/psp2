@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Applikationen har lagts till på hemskärmen." id="0xB769BD20" />
+  <string src="Chattljudet för [Party] har avaktiverats." id="0xC195603F" />
+  <string src="Chattljudet för [Party] har aktiverats." id="0x938A03B0" />
+  <string src="Batterinivån är låg." id="0x95C00005" />
+  <string src="Vill du avbryta kopieringen?" id="msg_cancel_copy_conf" />
+  <string src="Vill du avbryta den här nedladdningen?" id="0x8973C036" />
+  <string src="Vill du avbryta den här installationen?&#xA;Om du avbryter raderas också de filer som har laddats ned för den här installationen." id="0xA1F6B06B" />
+  <string src="Innehållet har lagts till i [%1]." id="0xDC0CC888" />
+  <string src="Kopieringen har slutförts." id="msg_copied" />
+  <string src="Radera alla" id="msg_delete_all" />
+  <string src="Notiserna raderas." id="0xAF9B2409" />
+  <string src="En Wi-Fi-anslutning krävs för att ladda ned det här innehållet." id="0x79FFD62E" />
+  <string src="Väntar på nedladdning..." id="0x3DAA9CBD" />
+  <string src="Nedladdning slutförd." id="0x431F4D56" />
+  <string src="Laddar ned..." id="msg_downloading" />
+  <string src="Kunde inte kopiera vissa innehållsobjekt." id="msg_error_copy_some_content_items" />
+  <string src="Kunde inte installera." id="0x77F396A2" />
+  <string src="%1 är nu online." id="0x806B7BB4" />
+  <string src="Tips" id="msg_hint" />
+  <string src="Väntar på installering..." id="0x501258E7" />
+  <string src="Installation slutförd." id="0x36328571" />
+  <string src="Installerar..." id="msg_installing" />
+  <string src="SIM ogiltigt" id="msg_invalid_sim" />
+  <string src="Gillar %1" id="0x45118BFD" />
+  <string src="LiveArea™-skärmen har uppdaterats." id="0xBB947386" />
+  <string src="SIM låst" id="msg_locked_sim" />
+  <string src="%1 minuter kvar" id="msg_minutes_left_variable" />
+  <string src="Musik" id="msg_music" />
+  <string src="Nätverk avaktiverat" id="0xA3C092EA" />
+  <string src="Det finns inga notiser." id="0x187DA0F4" />
+  <string src="Ingen signal" id="msg_no_signal" />
+  <string src="Inget SIM" id="msg_no_sim" />
+  <string src="Någon kommenterade %1s aktivitet." id="0x1FDD00D9" />
+  <string src="Någon kommenterade din aktivitet." id="0xC4466DF5" />
+  <string src="Någon kommenterade och gillade din aktivitet." id="0xF6E39738" />
+  <string src="Någon gillar din aktivitet." id="0xC9DAFF06" />
+  <string src="Pausa alla" id="msg_pause_all" />
+  <string src="Pausa" id="0x5E8BF0EA" />
+  <string src="Pausad" id="msg_paused" />
+  <string src="Foto" id="msg_photo" />
+  <string src="Återuppta alla" id="msg_resume_all" />
+  <string src="Återuppta" id="0xBFC5A69F" />
+  <string src="%1 sekunder kvar" id="0x95954687" />
+  <string src="Du har vunnit en trophy!" id="0x0C1F8D33" />
+  <string src="%1 vänner är på party." id="0x2EBF0133" />
+  <string src="%1 är på party." id="0x4B2101A3" />
+  <string src="%1 har anslutit till ett party." id="0x724C252A" />
+  <string src="Videor" id="msg_videos" />
+  <string src="Väntar på att kopiera..." id="msg_waiting_copy" />
+  <string src="Du har vänförfrågningar." id="msg_you_have_friend_requests" />
+</stringset>

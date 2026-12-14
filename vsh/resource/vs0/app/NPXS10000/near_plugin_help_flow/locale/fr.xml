@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Aide" id="0x8C1E0C5C" />
+  <string src="Empreintes automatiques" id="0x9FC7D639" />
+  <string src="Signe &quot;!&quot;" id="0xF94F303E" />
+  <string src="Icône du jeu" id="msg_near_game_icon" />
+  <string src="Icône Éléments" id="0xB11B9144" />
+  <string src="Icône Éléments" id="0x7621E389" />
+  <string src="Signe &quot;coeur&quot;" id="msg_near_heart_mark" />
+  <string src="Affiche les endroits enregistrés automatiquement par &quot;near&quot;." id="0x09EAAE21" />
+  <string src="S'affiche à côté des jeux découverts pour la première fois." id="0x8E508330" />
+  <string src="S'affiche à côté des éléments découverts pour la première fois." id="0x8C7F9F1E" />
+  <string src="Touchez cette icône pour voir les éléments de jeu trouvés avec &quot;near&quot;." id="0x0EB792C9" />
+  <string src="S'affiche à côté des jeux à l'indice d'attrait élevé." id="0x6191C5C1" />
+  <string src="Affiche les endroits où vous avez touché l'icône de mise à jour de ." id="0x24D1A775" />
+  <string src="Affiche le nombre de personnes rencontrées pour un lieu particulier." id="0x677DB0D7" />
+  <string src="Cliquez pour voir l'écran Classement déplacements." id="0x8559D2E7" />
+  <string src="Retrouvez toutes les données découvertes par &quot;near&quot; lors de vos déplacements." id="0xF2362BCD" />
+  <string src="S'affiche à côté des jeux ayant gagné de nombreux joueurs." id="0x4E1BE289" />
+  <string src="Touchez cette icône pour charger sur le serveur les données de votre emplacement actuel et de tous les lieux visités, et pour mettre à jour tous les écrans &quot;near&quot;.&#xA;Vous chargerez aussi tous vos éléments et découvrirez des éléments à proximité." id="0x24CECAFC" />
+  <string src="Affiche les endroits où vous avez touché l'icône de mise à jour de ." id="0xF7D9AEB1" />
+  <string src="Empreintes manuelles" id="0xF4702391" />
+  <string src=" Icône de mise à jour" id="0x1BE5079B" />
+  <string src="Nombre de personnes rencontrées" id="0x2BBEEA28" />
+  <string src="Icône du Classement déplacements" id="msg_near_out_and_about_chart_button" />
+  <string src="Historique des déplacements" id="0x4FD70370" />
+  <string src="Signe &quot;haut&quot;" id="0x243F4F8D" />
+  <string src="Cachet de mise à jour" id="0x238C49E4" />
+</stringset>

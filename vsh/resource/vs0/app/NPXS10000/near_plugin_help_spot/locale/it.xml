@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Guida" id="0x8C1E0C5C" />
+  <string src="Giocatori con ID online non condiviso" id="0x06E91980" />
+  <string src="Simbolo &quot;!&quot;" id="0xF94F303E" />
+  <string src="Icona del gioco" id="msg_near_game_icon" />
+  <string src="Icona oggetti di gioco" id="0x7621E389" />
+  <string src="Simbolo Cuore" id="msg_near_heart_mark" />
+  <string src="I giocatori che non hanno condiviso il loro ID online." id="0x3E2E7D86" />
+  <string src="È visualizzato accanto a giochi che hai scoperto per la prima volta." id="0x8E508330" />
+  <string src="È visualizzato accanto a oggetti di gioco che hai scoperto per la prima volta." id="0x8C7F9F1E" />
+  <string src="Tocca per visualizzare la schermata Voce dei giocatori." id="0x79CB3FA4" />
+  <string src="È visualizzato accanto ai giochi con alto Livello di gradimento." id="0x6191C5C1" />
+  <string src="Tocca per visualizzare la Classifica locale." id="0xE17E1C81" />
+  <string src="Tocca per visualizzare l'elenco dei giochi eseguiti di recente." id="0x334C0846" />
+  <string src="Permette di visualizzare gli utenti di &quot;near&quot; e gli oggetti di gioco nei dintorni." id="0xC8B9D48E" />
+  <string src="È visualizzato accanto ai giochi che hanno avuto un forte aumento nel numero di giocatori." id="0x4E1BE289" />
+  <string src="Tocca per visualizzare l'elenco degli ultimi giochi a cui hai giocato." id="0xC6696A9F" />
+  <string src="Se scegli di non condividere il tuo ID online, non potrai visualizzare informazioni su altri utenti nel Radar viaggi.&#xA;Inoltre, non potrai scoprire oggetti di gioco." id="0x9811BF6D" />
+  <string src="Pulsante Classifica locale" id="msg_near_local_chart_button" />
+  <string src="Giocatori con ID online condiviso" id="0x666FBEF1" />
+  <string src="Radar viaggi" id="0x33D08FCA" />
+  <string src="Simbolo Su" id="0x243F4F8D" />
+  <string src="Tu" id="0x96EDB0AE" />
+  <string src="Tu (se scegli di non condividere il tuo ID online)" id="0x9BC2C343" />
+</stringset>

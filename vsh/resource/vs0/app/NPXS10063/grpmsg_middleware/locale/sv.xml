@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Du har en inbjudan från %1." id="msg_invitaion_received" />
+  <string src="[Meddelanden] är en applikation som används för att skicka och ta emot meddelanden mellan spelare som använder PlayStation™Network.&#xA;Om du vill ta emot meddelanden automatiskt ställer du in intervallet för att ta emot dem på mellan 15 minuter och 1 timme i [Inställningar]." id="0xF38729BE" />
+  <string src="Du kan nu använda [Meddelanden]" id="0x81FD65CE" />
+  <string src="Du har nya meddelanden." id="msg_notification_new_message" />
+  <string src="Du har en partyinbjudan från %1." id="msg_party_invitaion_received" />
+  <string src="Det här systemet" id="msg_this_system" />
+</stringset>

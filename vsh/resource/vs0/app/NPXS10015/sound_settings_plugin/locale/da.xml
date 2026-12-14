@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="1080i" id="msg_1080i" />
+  <string src="480p" id="msg_480p" />
+  <string src="720p" id="msg_720p" />
+  <string src="Efter %1 minutter" id="0x190A08AC" />
+  <string src="Automatisk" id="msg_automatic" />
+  <string src="Automatisk (anbefales)" id="msg_automatic_recommended" />
+  <string src="AVLS" id="msg_avls" />
+  <string src="Begrænser den maksimale lydstyrke i hovedtelefoner. Dette kan hjælpe med at reducere støjen, der kommer fra dine hovedtelefoner og samtidig nedsætte risikoen for, at du ikke hører, hvad der foregår i dine umiddelbare omgivelser." id="msg_avls_info" />
+  <string src="[AVLS] vil blive slukket.&#xA;Undlad at lytte med høje lydstyrker i længere tid for at undgå mulig høreskade. [AVLS] bliver automatisk tændt efter %1 timers lydafspilning." id="0x081156BE" />
+  <string src="Lysstyrke" id="msg_brightness" />
+  <string src="Systemet lukker alle anvendte programmer for at afspejle ændringerne i dine indstillinger.&#xA;Ønsker du at fortsætte?" id="0xD9C87BDD" />
+  <string src="Indstillinger for displayområde" id="msg_display_area_settings" />
+  <string src="Skærmbilleder fra systemet vil blive vist i det indrammede område.&#xA;&#xA;Juster området, så det passer på TV-skærmen." id="msg_display_area_settings_guide" />
+  <string src="Udfør" id="msg_enter" />
+  <string src="Fuld" id="msg_full_rgb" />
+  <string src="Begrænset" id="msg_limited" />
+  <string src="Slå automatisk lyden fra" id="msg_mute_automatically" />
+  <string src="Slå lyden fra systemets højttalere, når hovedtelefonerne tages ud af headset-udgangen. Hvis du vil slå lyden til igen, skal du trykke på VOL-knappen." id="msg_mute_automatically_info" />
+  <string src="Sluk" id="msg_off" />
+  <string src="Opløsning" id="msg_resolution" />
+  <string src="RGB-område" id="msg_rgb_range" />
+  <string src="Indstil RGB-området. Dette skal kun ændres, når du bruger en HDMI-enhed, der ikke sender oplysninger om RGB-området korrekt." id="msg_rgb_range_info" />
+  <string src="Formindsk" id="0xEBC1859B" />
+  <string src="Forstør" id="0x496E7D63" />
+  <string src="Lyd og display" id="msg_sound_display" />
+  <string src="Start pauseskærm" id="msg_start_screensaver" />
+  <string src="Systemmusik" id="msg_system_music" />
+</stringset>

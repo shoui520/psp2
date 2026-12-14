@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Connettiti al sito Web dell'operatore" id="0x18CED72C" />
+  <string src="Impossibile connettersi alla rete.&#xA;Se ti iscrivi a un servizio di rete mobile, puoi connetterti a una rete anche se non è disponibile un punto di accesso Wi-Fi. Puoi trovare informazioni sui piani disponibili accedendo al sito Web dell'operatore in [Operatore di rete]." id="0x12690FE6" />
+  <string src="Si è verificato un problema con una funzione della rete mobile.&#xA;Contatta il supporto tecnico per ricevere assistenza." id="0x1A5F02E9" />
+  <string src="Sei stato disconnesso dalla rete mobile.&#xA;Puoi trovare informazioni sul tuo piano accedendo al sito Web dell'operatore in [Operatore di rete]." id="0x74A07C67" />
+  <string src="La scheda SIM è stata rimossa.&#xA;Prima di inserire o rimuovere la scheda SIM, devi spegnere il sistema.&#xA;&#xA;Per usare la rete mobile, spegni il sistema, inserisci la scheda SIM e quindi riavvia il sistema." id="0x4313D568" />
+  <string src="Il sistema si è scaldato. [Rete mobile] è stata disattivata." id="0xFD3F5273" />
+  <string src="Hai dei nuovi messaggi." id="msg_notification_new_message" />
+  <string src="Avvisi dell'operatore" id="msg_operator_notices" />
+  <string src="La scheda SIM è stata inserita.&#xA;Prima di inserire o rimuovere la scheda SIM, devi spegnere il sistema.&#xA;&#xA;Il sistema verrà riavviato." id="0x66BE45EC" />
+  <string src="Avvia [Operatore di rete]" id="msg_start_network_operator" />
+  <string src="Devi aggiornare il firmware della rete mobile." id="0x28EA9350" />
+</stringset>

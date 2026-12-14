@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Deze game-alert accepteren" id="0xF61D18D6" />
+  <string src="Ontvanger toevoegen" id="0xF92C8D5D" />
+  <string src="Toevoegen" id="msg_add_vb" />
+  <string src="Reeds gebruikt" id="msg_already_used" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Het bericht dat je maakt wordt verwijderd.&#xA;Wil je doorgaan?" id="0x08502E93" />
+  <string src="Verzonden vanaf een PS3™-systeem." id="0x415CD0EE" />
+  <string src="Bewerken" id="msg_edit_vb" />
+  <string src="Verstreken tijd: %1" id="0x8C111A52" />
+  <string src="Geef de online-id op." id="0x5705C250" />
+  <string src="Kan geen geblokkeerde speler aan ontvangers toevoegen." id="0xB84276B7" />
+  <string src="Kan niet alle informatie weergeven.&#xA;Het bericht is te groot." id="0xF2EB0383" />
+  <string src="Beschikbaar systeemgeheugen is laag." id="0x07E31811" />
+  <string src="Je kunt slechts %1 bestanden aan een bericht toevoegen." id="0x9A7FBA71" />
+  <string src="Het bestand dat je probeert te verzenden is verwijderd." id="0x0FF29FE2" />
+  <string src="Het bijgevoegde bestand is te groot." id="msg_error_message_file_size_over" />
+  <string src="De volgende online-id is niet geregistreerd.&#xA;Controleer of de ingevoerde online-id correct is." id="0x74D14C19" />
+  <string src="Kan niet vernieuwen." id="0x5514BA2D" />
+  <string src="Kan het bericht niet verzenden." id="0x2C7000CB" />
+  <string src="Kan het bericht niet verzenden.&#xA;Je map [Verzonden] is vol." id="0xA4C7852C" />
+  <string src="Het bericht is te groot." id="0x9D708FCB" />
+  <string src="Dit bestand is niet compatibel met deze applicatie." id="0xF98E171F" />
+  <string src="Verloopt op %1" id="msg_expire_variable" />
+  <string src="Vrienden" id="msg_friends" />
+  <string src="Vrienden van vrienden" id="msg_friends_of_friends" />
+  <string src="Van" id="msg_from" />
+  <string src="Deze game-alert kan niet worden geaccepteerd vanaf dit systeem." id="0xAAF5E15D" />
+  <string src="Dit item is niet langer beschikbaar." id="0xD248462C" />
+  <string src="Alleen uitgenodigde spelers" id="msg_invited_players_only" />
+  <string src="Meedoen met deze game" id="msg_join_this_game" />
+  <string src="Berichten" id="msg_messages" />
+  <string src="Je hebt een game-alert ontvangen." id="0x24DDE8F1" />
+  <string src="Online-id" id="msg_online_id" />
+  <string src="Voer tussen 3 en 16 karakters in." id="0xE38ABDC6" />
+  <string src="Je kunt letters, cijfers, koppeltekens (-) en liggende streepjes (_) gebruiken." id="0xF95C5E43" />
+  <string src="Het eerste karakter moet een letter zijn." id="0x780F5C22" />
+  <string src="Party" id="msg_party_party" />
+  <string src="Spelers: %1" id="0xAC30F199" />
+  <string src="Voer het online-id opnieuw in en zorg dat het aan de volgende voorwaarden voldoet:" id="0x61E9A49C" />
+  <string src="Gedeelde spelgeschiedenis" id="msg_shared_play_history" />
+  <string src="Er wordt een externe website weergegeven." id="0x6C471988" />
+  <string src="Aan" id="msg_to" />
+  <string src="Geüpdatet" id="msg_updated" />
+</stringset>

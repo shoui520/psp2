@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="1080i" id="msg_1080i" />
+  <string src="480p" id="msg_480p" />
+  <string src="720p" id="msg_720p" />
+  <string src="%1 Dakika Sonra" id="0x190A08AC" />
+  <string src="Otomatik" id="msg_automatic" />
+  <string src="Otomatik (Tavsiye Edilen)" id="msg_automatic_recommended" />
+  <string src="AVLS" id="msg_avls" />
+  <string src="Telefon kulaklığının maksimum ses düzeyini sınırlar. Bu sayede sesin kulaklığınızdan dışarı daha az çıkmasını sağlayabilirsiniz, ayrıca çevrenizde olan biteni de duymama riskini ortadan kaldırmış olursunuz." id="msg_avls_info" />
+  <string src="[AVLS] ayarı kapatılacak.&#xA;Olası bir işitme hasarını önlemek için içerikleri uzun süre boyunca yüksek ses düzeylerinde dinlemeyin. Sesli içerik çalınmaya başladıktan %1 saat sonra [AVLS] otomatik olarak açılacaktır." id="0x081156BE" />
+  <string src="Parlaklık" id="msg_brightness" />
+  <string src="Sistem, değişiklikleri ayarlarınıza uygulamak için kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" id="0xD9C87BDD" />
+  <string src="Alan Ayarlarını Görüntüle" id="msg_display_area_settings" />
+  <string src="Bu sistemden ekranlar, kutulu alanda görüntülenecek.&#xA;&#xA;Alanı TV ekranına uyum sağlayacak şekilde ayarlayın." id="msg_display_area_settings_guide" />
+  <string src="Giriş" id="msg_enter" />
+  <string src="Tam" id="msg_full_rgb" />
+  <string src="Sınırlı" id="msg_limited" />
+  <string src="Otomatik Olarak Sessize Al" id="msg_mute_automatically" />
+  <string src="Telefon kulaklıkları kulaklık jakından çıkarıldığında bu sistemin hoparlörlerini sessize alır. Sesi açmak için, VOL düğmesine basın." id="msg_mute_automatically_info" />
+  <string src="Kapalı" id="msg_off" />
+  <string src="Çözünürlük" id="msg_resolution" />
+  <string src="RGB Aralığı" id="msg_rgb_range" />
+  <string src="RGB aralığını belirleyin. Bu aralığı yalnızca RGB aralığı bilgilerini doğru göndermeyen bir HDMI cihazı kullanırken değiştirin." id="msg_rgb_range_info" />
+  <string src="Daralt" id="0xEBC1859B" />
+  <string src="Genişlet" id="0x496E7D63" />
+  <string src="Ses &amp; Görüntü" id="msg_sound_display" />
+  <string src="Ekran Koruyucusunu Başlat" id="msg_start_screensaver" />
+  <string src="Sistem Müziği" id="msg_system_music" />
+</stringset>

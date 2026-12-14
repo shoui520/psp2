@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tilgjengelighet" id="msg_accessibility" />
+  <string src="Enheter" id="msg_accessories" />
+  <string src="Tilbake" id="msg_back" />
+  <string src="Slett læringsordbok" id="msg_clear_learning_dictionary" />
+  <string src="Hvis du sletter læringsordboken, vil ord som ble lagt til automatisk av dette systemet mens du skriver bli slettet." id="0xD894E452" />
+  <string src="Slett" id="0xD33E7243" />
+  <string src="Systemet vil lukke alle programmer som er i bruk.&#xA;Vil du fortsette?" id="msg_close_applications_conf" />
+  <string src="Dato og tid" id="msg_date_time" />
+  <string src="Deaktivering fullført." id="0xE42FC6C5" />
+  <string src="Kunne ikke slette læreordboken." id="0xE9DE113C" />
+  <string src="Kunne ikke formatere." id="msg_error_format" />
+  <string src="Kunne ikke formatere.&#xA;Dette systemet vil starte på nytt." id="0xD74FBAA8" />
+  <string src="Det er ikke satt inn noe minnekort." id="msg_error_no_mc" />
+  <string src="Kunne ikke gjenopprette." id="msg_error_restore" />
+  <string src="Formater minnekort" id="msg_format_mc" />
+  <string src="All data på minnekortet vil bli slettet.&#xA;Er du sikker på at du vil fortsette?" id="0xBFC9F606" />
+  <string src="Hvis du formaterer minnekortet, vil alle data på minnekortet bli slettet." id="0x5246DD9E" />
+  <string src="Format" id="msg_format_restore" />
+  <string src="Format" id="0x7C91B1AA" />
+  <string src="Formatering fullført.&#xA;Dette systemet vil starte på nytt." id="0xDBCD0C43" />
+  <string src="Formatering...&#xA;Ikke fjern minnekortet eller slå av systemet." id="0xA5B3C266" />
+  <string src="Hjem-skjerm" id="msg_home_screen" />
+  <string src="Internt minnekort" id="msg_internal_memory_card" />
+  <string src="Språk" id="msg_language" />
+  <string src="Læringsordboken er slettet." id="0x736EBEF3" />
+  <string src="Posisjonsdata" id="msg_location_data" />
+  <string src="Nettverk" id="msg_network" />
+  <string src="Neste" id="msg_next" />
+  <string src="Varslinger" id="msg_notifications" />
+  <string src="Foreldrekontroll" id="msg_parental_controls" />
+  <string src="Sikkerhet" id="msg_pc_security" />
+  <string src="Strømsparingsinnstillinger" id="msg_power_saving_settings" />
+  <string src="Uttakbart minnekort" id="0x796596DB" />
+  <string src="Dette systemet vil starte på nytt." id="msg_restart_system" />
+  <string src="Gjenopprett innstillinger" id="msg_restore_settings" />
+  <string src="Innstillingene vil bli stilt tilbake til standardverdier.&#xA;Er du sikker på at du vil fortsette?" id="msg_restore_settings_conf" />
+  <string src="Hvis du gjenoppretter innstillinger, vil de følgende innstillingene nedenfor bli stilt tilbake til standardverdier." id="0x758DBD23" />
+  <string src="Gjenopprett dette systemet" id="msg_restore_system" />
+  <string src="Innstillingene vil bli gjenopprettet til standardverdier, og alle data i systemminnet vil bli slettet.&#xA;Er du sikker på at du vil fortsette?" id="msg_restore_system_conf" />
+  <string src="Dette systemet er aktivert med en Sony Entertainment Network-konto. Hvis du gjenoppretter dette systemet, vil du ikke kunne deaktivere det senere.&#xA;&#xA;Vil du deaktivere dette systemet før gjenoppretting?" id="0x36194D69" />
+  <string src="Hvis du gjenoppretter dette systemet, vil innstillingene bli gjenopprettet til standardverdier, og alle data i systemminnet vil bli slettet." id="0xF84A5CC3" />
+  <string src="Gjenopprett" id="0xC87291EE" />
+  <string src="Gjenoppretting fullført.&#xA;Vil du også formatere minnekortet?" id="0x635CAC6F" />
+  <string src="Gjenoppretting fullført.&#xA;Dette systemet vil starte på nytt." id="0x141C70C5" />
+  <string src="Gjenoppretter...&#xA;Slå ikke av systemet." id="msg_restoring_notice" />
+  <string src="Lyd og visning" id="msg_sound_display" />
+  <string src="Startskjerm" id="msg_start_screen" />
+  <string src="System" id="msg_system" />
+  <string src="Tema og bakgrunn" id="msg_theme_background" />
+</stringset>

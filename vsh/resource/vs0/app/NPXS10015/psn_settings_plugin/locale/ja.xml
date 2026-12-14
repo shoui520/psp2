@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="自己紹介" id="msg_about_me" />
+  <string src="年齢別レーティングについて" id="msg_about_ratings_pc" />
+  <string src="Storeについて" id="msg_about_us" />
+  <string src="同意する" id="msg_accept" />
+  <string src="アカウント情報" id="msg_account_information" />
+  <string src="認証する" id="msg_activate" />
+  <string src="認証しました。" id="0xD51567F8" />
+  <string src="認証中です...&#xA;しばらくお待ちください。" id="0x014471BD" />
+  <string src="アクティビティーは、PlayStation®製品であなたがしたこと(ゲームでのステージのクリアやトロフィーの獲得、商品の購入など)の記録です。" id="0xD2344581" />
+  <string src="住所と番地 1" id="msg_address1" />
+  <string src="住所と番地 2" id="msg_address2" />
+  <string src="" id="0x4DC129F7" />
+  <string src="ビル、マンション名" id="msg_address3" />
+  <string src="" id="0xE5318E62" />
+  <string src="許可する" id="msg_allow" />
+  <string src="アプリケーションからのアクセスを許可する" id="msg_allow_access_from_games" />
+  <string src="Facebook対応アプリケーションが、Facebookのプロフィールの基本情報にアクセスできるようになり、またこの情報をアプリケーション内で他のユーザーに見せることがあります。基本情報には、名前、プロフィール写真、性別、ネットワーク、ユーザーID、友達リスト、その他あなたが公開している情報が含まれます。" id="msg_allow_access_from_games_info" />
+  <string src="誰にでも" id="msg_anyone" />
+  <string src="*" id="msg_asterisk" />
+  <string src="自動アップデート設定" id="msg_automatic_update_settings" />
+  <string src="アバター" id="msg_avatar" />
+  <string src="サインインIDの変更後に、Eメールアドレスを確認するためにメッセージが送信されます。正しいEメールアドレスが入力されているか確認してください。" id="0xFF84CC98" />
+  <string src="このサブアカウントのパスワードを変更する" id="msg_change_subaccount_pw" />
+  <string src="チャット/ユーザー作成メディア" id="msg_chat_ugm" />
+  <string src="このサブアカウントに対して、チャット機能の利用およびユーザー作成メディアの閲覧を禁止するには、[許可しない]を選びます。" id="0xE1264A77" />
+  <string src="市区町村" id="msg_city" />
+  <string src="使用中のすべてのアプリケーションを終了します。&#xA;よろしいですか？" id="msg_close_applications_conf" />
+  <string src="確定" id="0x1D41314F" />
+  <string src="このEメールアドレスで正しいですか？" id="0xA1CEBB1B" />
+  <string src="" id="msg_content_restriction" />
+  <string src="この設定をオンにすると、PlayStation®Storeのゲームストアで、サブアカウントの年齢に応じて一部のコンテンツが表示されなくなります。&#xA;ただし、18歳未満のアカウントでは、この設定とは関係なくCERO「Z」および18歳以上対象のコンテンツは表示されません。この設定はアプリケーションのオンライン機能のご利用には影響しません。" id="msg_content_restriction_info_jp" />
+  <string src="PlayStation®Store利用年齢制限" id="msg_content_restriction_jp" />
+  <string src="著作権/商標について" id="msg_copyright_trademark_notice" />
+  <string src="お住まいの国/地域" id="msg_country_residence" />
+  <string src="認証解除する" id="msg_deactivate" />
+  <string src="本機の認証を解除します。&#xA;本機の認証を解除すると、このアカウントが所有者になっているコンテンツはご利用になれません。&#xA;よろしいですか？" id="0xFCEA0DF6" />
+  <string src="認証解除しました。" id="0xE42FC6C5" />
+  <string src="アカウント情報を削除する" id="msg_delete_account_information" />
+  <string src="本機に保存されたFacebookのアカウント情報を削除します。" id="0x21CB77A4" />
+  <string src="本機に保存されたTwitterのアカウント情報を削除します。" id="msg_delete_twitter_account_information_info" />
+  <string src="許可しない" id="msg_do_not_allow" />
+  <string src="受信しない" id="msg_do_not_receive" />
+  <string src="公開しない" id="msg_do_not_share2" />
+  <string src="アプリケーションのアップデートファイルをダウンロードする" id="msg_download_application_updatefile" />
+  <string src="システムソフトウェアのアップデートファイルをダウンロードする" id="msg_download_system_updatefile" />
+  <string src="" id="0x782AD116" />
+  <string src="(Eメールアドレス)" id="0x7BDF597D" />
+  <string src="&quot;%1&quot;へEメールのメッセージを送信しました。&#xA;メッセージに記載された指示に従って手続きしてください。" id="0x353BC01D" />
+  <string src="パスワードを入力してください。" id="msg_enter_password" />
+  <string src="以下の条件に合うことを確認して、パスワードを入力してください。" id="0x21FE7D2C" />
+  <string src="本機を認証できませんでした。&#xA;しばらくしてからもう一度試してください。" id="0xFE9FF86A" />
+  <string src="住所を正しく入力してください。" id="0x84A8F1B0" />
+  <string src="PS VitaまたはPS TVのFacebook機能はご利用いただけなくなりました。" id="0xB6EC6B9B" />
+  <string src="本機を認証できませんでした。&#xA;あなたのアカウントでは、ゲームについてすでに%1台のポータブル機器が認証されています。本機を認証するには、まず他のポータブル機器を認証解除する必要があります。詳しくはユーザーズガイドをご覧ください。" id="0x4F66B4F0" />
+  <string src="無効な文字が入力されています。" id="0xD25537E8" />
+  <string src="入力した内容は[自己紹介]としてご登録いただけません。&#xA;他の内容を入力してください。" id="0x07EB1F13" />
+  <string src="メモリーカードが入っていません。" id="msg_error_no_mc" />
+  <string src="パスワードが間違っています。" id="0x7398FC27" />
+  <string src="本機を認証できませんでした。&#xA;あなたのアカウントでは、PlayStation®Mobileについてすでに%1台の機器が認証されています。本機を認証するには、まず他の機器を認証解除する必要があります。詳しくはユーザーズガイドをご覧ください。" id="0x71FCAB00" />
+  <string src="サインインできません。" id="0xE642F89E" />
+  <string src="あなたのアカウントでは、この機能のご利用は許可されていません。" id="msg_error_use_this_service_subaccount" />
+  <string src="本機を認証できませんでした。&#xA;あなたのアカウントでは、ビデオ/ミュージックについてすでに%1台のポータブル機器が認証されています。本機を認証するには、まず他のポータブル機器を認証解除する必要があります。詳しくはユーザーズガイドをご覧ください。" id="0xED1F4838" />
+  <string src="本機を認証できませんでした。&#xA;あなたのアカウントでは、ビデオ/ミュージックについてすでに%1台の機器が認証されています。本機を認証するには、まず他の機器を認証解除する必要があります。詳しくはユーザーズガイドをご覧ください。" id="0x832354E8" />
+  <string src="サインインID(Eメールアドレス)が正しくありません。" id="0x462FD403" />
+  <string src="Facebook" id="msg_facebook" />
+  <string src="女性" id="msg_female" />
+  <string src="名" id="msg_first_name" />
+  <string src="フレンドのフレンドまで" id="msg_friends_of_friends" />
+  <string src="フレンドまで" id="msg_friends_only" />
+  <string src="誰からでも" id="msg_from_anyone" />
+  <string src="フレンドから" id="msg_from_friends" />
+  <string src="フレンドのフレンドから" id="msg_from_friends_of_friends" />
+  <string src="ゲーム" id="msg_game" />
+  <string src="性別(任意)" id="msg_gender_optional" />
+  <string src="健康のためのご注意" id="msg_health_warnings" />
+  <string src="言語" id="msg_language" />
+  <string src="アラビア語" id="0xB3AA9CC8" />
+  <string src="中国語 - 簡体字" id="msg_language_cn_s" />
+  <string src="中国語 - 繁体字" id="msg_language_cn_t" />
+  <string src="ドイツ語" id="msg_language_de" />
+  <string src="デンマーク語" id="msg_language_dk" />
+  <string src="英語 (イギリス)" id="msg_language_en_uk" />
+  <string src="英語 (アメリカ)" id="msg_language_en_us" />
+  <string src="スペイン語 (スペイン)" id="0x5369E4E9" />
+  <string src="スペイン語 (ラテンアメリカ)" id="0x2E6697B4" />
+  <string src="フィンランド語" id="msg_language_fi" />
+  <string src="フランス語 (カナダ)" id="msg_language_fr_ca" />
+  <string src="フランス語 (フランス)" id="msg_language_fr_fr" />
+  <string src="イタリア語" id="msg_language_it" />
+  <string src="日本語" id="msg_language_jp" />
+  <string src="韓国語" id="msg_language_kr" />
+  <string src="オランダ語" id="msg_language_nl" />
+  <string src="ノルウェー語" id="msg_language_no" />
+  <string src="ポーランド語" id="msg_language_pl" />
+  <string src="ポルトガル語 (ブラジル)" id="msg_language_pt_br" />
+  <string src="ポルトガル語 (ポルトガル)" id="msg_language_pt_pt" />
+  <string src="ロシア語" id="msg_language_ru" />
+  <string src="スウェーデン語" id="msg_language_se" />
+  <string src="トルコ語" id="msg_language_tr" />
+  <string src="姓" id="msg_last_name" />
+  <string src="住所検索" id="0xF8806339" />
+  <string src="男性" id="msg_male" />
+  <string src="" id="0x55A2615E" />
+  <string src="よく使う言語 %1" id="0x4CD46A36" />
+  <string src="PlayStation™Networkへようこそ！&#xA;PlayStation™Networkにサインアップしてください。" id="0x0D2B7C26" />
+  <string src="アバターがありません。&#xA;アバターはPlayStation®Storeから購入できます。" id="0x28CF3186" />
+  <string src="* ハイフン不要 例) 1010001" id="0xF4DC83C7" />
+  <string src="同意しない" id="msg_not_accept" />
+  <string src="サインインしていません。" id="msg_not_signed_in" />
+  <string src="お知らせはアカウントのEメールアドレスにお送りします。" id="0xCFC45A25" />
+  <string src="オンラインID" id="msg_online_id" />
+  <string src="" id="0x5AB351D2" />
+  <string src="" id="0xFF627BE7" />
+  <string src="PlayStation®関連の商品やサービスについて、ソニー・インタラクティブエンタテインメントからのお知らせを希望しますか？" id="0xB1425DE8" />
+  <string src="" id="0x78109AC9" />
+  <string src="" id="msg_optin_yes_psn" />
+  <string src="" id="0x14E19884" />
+  <string src="はい、希望します。" id="0x07E0C05F" />
+  <string src="" id="0x79A97571" />
+  <string src="" id="0xC0057794" />
+  <string src="" id="0x52FF29A9" />
+  <string src="" id="0xF77CE591" />
+  <string src="" id="0x5FEE70C5" />
+  <string src="" id="0xE4A56C8B" />
+  <string src="パネル" id="msg_panel" />
+  <string src="パスワードの再入力" id="msg_password_reenter" />
+  <string src="郵便番号" id="msg_postal_code" />
+  <string src="プライバシーポリシー" id="msg_pp" />
+  <string src="プライバシー設定" id="msg_privacy_settings" />
+  <string src="プロフィール" id="msg_profile" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="PlayStation™Network" id="msg_psn" />
+  <string src="購入情報を公開する" id="msg_publish_purchase_stories" />
+  <string src="PlayStation®Storeで購入した商品の情報をFacebookに公開します。いつも公開したくない場合はこの設定をオフにしてください。この設定をオンにすると、購入ごとに公開するかしないかを選べます。" id="msg_publish_purchase_stories_info" />
+  <string src="評価情報を公開する" id="msg_publish_rate_stories" />
+  <string src="PlayStation®Storeで評価したコンテンツの情報をFacebookに公開します。いつも公開したくない場合はこの設定をオフにしてください。この設定をオンにすると、評価ごとに公開するかしないかを選べます。" id="msg_publish_rate_stories_info" />
+  <string src="トロフィー情報を公開する" id="msg_publish_trophy_stories" />
+  <string src="この設定をオンにすると、獲得したトロフィーの情報をFacebookに公開します。" id="msg_publish_trophy_stories_info" />
+  <string src="8文字以上で入力してください。" id="0xFE9BC4DB" />
+  <string src="* 英字と数字を含む8文字以上" id="0x0D7F17E3" />
+  <string src="英字と数字を含めてください。" id="0xBDC9EA3D" />
+  <string src="同じ文字を3つ以上連続させることはできません。" id="0x60695FB3" />
+  <string src="パスワードは正しく2回入力してください。" id="0x33750881" />
+  <string src="英字の大文字と小文字は区別されます。" id="0x6C6D342D" />
+  <string src="* 英字の大文字と小文字は区別されます" id="0x48605CF3" />
+  <string src="サインインID(Eメールアドレス)やオンラインIDは使用できません。" id="0xA7DA53ED" />
+  <string src="他のアカウントやサービスで使用しているパスワードは使用しないでください。" id="0x9F38B5A5" />
+  <string src="新しいパスワードは前回のパスワードと違うものにしてください。" id="0x9BF6DAD5" />
+  <string src="フレンド依頼を受信する" id="msg_receive_friend_request" />
+  <string src="メッセージを受信する" id="msg_receive_message" />
+  <string src="あなたがメッセージを受信できるプレーヤーの範囲を制限します。" id="msg_receive_message_info" />
+  <string src="以下の条件に合うことを確認して、パスワードを入力し直してください。" id="0x970B278B" />
+  <string src="アクティビティーを公開する" id="msg_share_activities" />
+  <string src="フレンドリストを公開する" id="msg_share_friends_list" />
+  <string src="あなたのトロフィーを見ることができるプレーヤーの範囲を設定します。&#xA; トロフィーを公開するアプリケーションは[トロフィー]で選べます。" id="msg_share_trophies_info" />
+  <string src="トロフィーを公開する" id="msg_show_trophies" />
+  <string src="サインイン" id="msg_sign_in" />
+  <string src="サインアウト" id="msg_sign_out" />
+  <string src="サインインしています。" id="msg_signed_in" />
+  <string src="サインインID" id="msg_signin_id" />
+  <string src="入力したサインインID(Eメールアドレス)は使用できません。&#xA;他のEメールアドレスを入力してください。" id="0xDBE504BC" />
+  <string src="" id="msg_software_usage_terms_scee" />
+  <string src="利用限度額(月額)" id="msg_spending_limit_monthly" />
+  <string src="このサブアカウントがご利用になれる月額の上限を設定します。" id="msg_spending_limit_monthly_info" />
+  <string src="都道府県" id="msg_state" />
+  <string src="" id="0xCDBA8ADE" />
+  <string src="" id="0xA202F521" />
+  <string src="サブアカウント管理" id="msg_sub_account_management" />
+  <string src="トロフィー情報をサーバーと同期する" id="msg_sync_trophy_info_with_server" />
+  <string src="機器認証" id="msg_system_activation" />
+  <string src="PlayStation®Storeでご購入のコンテンツは、アカウントごとにご利用になれる機器の台数が制限されていることがあります。ご利用になれる機器の台数はコンテンツの種類により決まります。機器を認証または認証解除をすることによって、コンテンツをご利用になる機器を管理できます。" id="0x48EA3A73" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="利用規約" id="msg_tosua" />
+  <string src="利用規約/プライバシーポリシー" id="msg_tosua_pp" />
+  <string src="Twitter" id="msg_twitter" />
+  <string src="制限しない" id="msg_unlimited" />
+  <string src="自動でアップデートする" id="msg_update_automatically" />
+  <string src="セーブデータをオンラインストレージにアップロードする" id="msg_upload_saveddata_online_storage" />
+  <string src="1日に1回、更新されたセーブデータを自動でオンラインストレージにアップロードします。&#xA;それぞれのアプリケーションについてセーブデータを自動でアップロードするには、アプリケーションのLiveArea™でPlayStation®Plusアイコンを選んで、[セーブデータ自動アップロード]をオンにしてください。" id="msg_upload_saveddata_online_storage_info" />
+  <string src="-" id="msg_value_none" />
+  <string src="ビデオ / ミュージック" id="msg_video_music" />
+</stringset>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Uma nova versão do aplicativo está disponível." id="0x92D8479C" />
+  <string src="Uma nova versão do aplicativo está disponível.&#xA;Volte para a tela LiveArea™ e atualize o aplicativo.&#xA;Você pode atualizar o aplicativo usando o ícone de atualização na tela LiveArea™." id="0x3B975349" />
+  <string src="A versão mais recente do aplicativo já está instalada." id="0xA7CA1358" />
+  <string src="Fazendo download do arquivo de atualização do aplicativo...&#xA;Você pode verificar o progresso do download na lista de notificações." id="0x9DB77422" />
+  <string src="Continuar" id="0xE575FEFD" />
+  <string src="Fazer download" id="0xA3C8EA77" />
+  <string src="Fazendo download do arquivo de atualização do aplicativo...&#xA;Após o download terminar, volte para a tela LiveArea™ e atualize o aplicativo.&#xA;Você pode atualizar o aplicativo usando o ícone de atualização na tela LiveArea™." id="0x16C20204" />
+  <string src="Não foi possível fazer o download.&#xA;Você não pode fazer mais nenhum download agora. Aguarde um momento e tente fazer o download novamente." id="0x162E8F16" />
+  <string src="Não foi possível fazer o download.&#xA;Não há espaço livre suficiente no cartão de memória. Crie pelo menos %1 de espaço livre no cartão de memória e tente fazer o download novamente." id="0x14CAE26F" />
+  <string src="Não há um cartão PS Vita inserido." id="0x45CEF25C" />
+  <string src="Não há nenhum cartão de memória inserido." id="msg_error_no_mc" />
+  <string src="É preciso sair do jogo para fazer isso." id="0x26FCB046" />
+  <string src="Tentar novamente" id="msg_retry_vb" />
+  <string src="Iniciar" id="0xDB6A2C26" />
+  <string src="Para atualizar esse aplicativo, é necessário atualizar o software de sistema. Deseja cancelar a atualização do aplicativo e atualizar o software de sistema?" id="0xAC710A16" />
+  <string src="O arquivo de atualização desse aplicativo foi transferido por download.&#xA;Deseja fechar o aplicativo e executar a atualização?" id="0x382B7C4E" />
+  <string src="Atualizar" id="msg_update_vb" />
+  <string src="Versão %1" id="msg_version_variable" />
+</stringset>

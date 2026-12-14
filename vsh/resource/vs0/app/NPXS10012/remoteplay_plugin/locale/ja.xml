@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="ボタンを割り当てる" id="msg_assign_buttons" />
+  <string src="本機のボタンをPS3™のワイヤレスコントローラーとして使用するための設定です。" id="msg_assign_buttons_info" />
+  <string src="本機のボタンをPS3™のワイヤレスコントローラーのボタンと同じように使用できます。" id="0x9DE62EA9" />
+  <string src="本機のボタンをPS3™のワイヤレスコントローラーのボタンと同じように使用できます。また、表示された組み合わせの操作もできます。" id="0x6B637447" />
+  <string src="本機のボタンをPS3™のワイヤレスコントローラーのボタンと同じように使用できます。また、背面タッチパッドをL2/R2/L3/R3ボタンとして使用できます。" id="0x2E85623E" />
+  <string src="戻る" id="msg_back" />
+  <string src="キャンセル" id="msg_cancel_vb" />
+  <string src="接続するPS3™を変更する" id="msg_change_connected_ps3" />
+  <string src="インターネット経由で接続する" id="msg_connect_via_internet" />
+  <string src="家庭内で接続する" id="msg_connect_via_private_network" />
+  <string src="次回から表示しない" id="msg_do_not_display_again" />
+  <string src="PS3™と接続できませんでした。&#xA;他の機器がPS3™にリモートプレイで接続中です。" id="0x20B93829" />
+  <string src="PS3™と接続できませんでした。&#xA;PS3™で[ネットワーク] &gt; [リモートプレイ]を選んでいるかをご確認ください。" id="0x0B662775" />
+  <string src="PS3™と接続できませんでした。&#xA;本機に登録したアカウントで、PS3™からPlayStation™Networkにサインインしているかをご確認ください。" id="0x32DDC3E1" />
+  <string src="PS3™と接続できませんでした。&#xA;本機に登録したアカウントで、PS3™からPlayStation™Networkにサインインしているか、またPS3™で[ネットワーク] &gt; [リモートプレイ]を選んでいるかをご確認ください。" id="0x8AE94B2F" />
+  <string src="時間内にPS3™に接続できませんでした。" id="0x327A6CF6" />
+  <string src="接続するPS3™に本機が登録されていません。&#xA;[設定] &gt; [接続するPS3™を変更する]を選んで、本機をPS3™に登録し直してください。" id="0x32D232E4" />
+  <string src="本機を登録できませんでした。&#xA;PS3™に登録できる機器の数が上限に達しています。" id="0x7909D710" />
+  <string src="本機を登録できませんでした。&#xA;PS3™の[設定] &gt; [リモートプレイ設定] &gt; [機器登録]で[PS Vita]を選んでいるかを確認して、正しい番号を入力してください。" id="0x6FE8747C" />
+  <string src="リモートプレイの接続がPS3™から切断されました。" id="0x028620E4" />
+  <string src="PS3™のシステムソフトウェアのアップデートが必要です。" id="0x103D29BC" />
+  <string src="画質" id="msg_image_quality" />
+  <string src="画質を設定します。お使いのネットワーク環境により、画質を上げると映像や音声が途切れる場合があります。" id="msg_image_quality_info" />
+  <string src="-1" id="msg_minus1" />
+  <string src="次へ" id="msg_next" />
+  <string src="いいえ" id="msg_no" />
+  <string src="標準" id="msg_nrml" />
+  <string src="OK" id="msg_ok" />
+  <string src="+1" id="msg_plus1" />
+  <string src="登録" id="0x2225E0F2" />
+  <string src="登録しました。&#xA;&#xA;リモートプレイを始める前に、PS3™で[ネットワーク] &gt; [リモートプレイ]を選んでください。" id="0xBE277B1E" />
+  <string src="登録先:" id="0x422319B9" />
+  <string src="登録中です...&#xA;しばらくお待ちください。" id="msg_registering" />
+  <string src="リモートプレイの接続方法を選んでください。" id="0xC43A46D9" />
+  <string src="PS3™の画面に表示されている番号を以下のボックスに入力して、登録してください。" id="0x0144A1A5" />
+  <string src="リモートプレイは、離れたところにあるPS3™を本機を使って遊ぶ機能です。" id="0x82475C8B" />
+  <string src="はじめに本機をPS3™に登録する必要があります。&#xA;PS3™の[設定] &gt; [リモートプレイ設定] &gt; [機器登録]で、[PS Vita]を選んでください。" id="0xEE7EBEE3" />
+  <string src="リモートプレイ中は、本機のボタンを使ってください。" id="0x96381593" />
+  <string src="リモートプレイをするには、本機に登録したアカウントで、PS3™からPlayStation™Networkにサインインしてください。&#xA;また、PS3™で[ネットワーク] &gt; [リモートプレイ]を選んでください。&#xA;&#xA;PS3™で[設定] &gt; [リモートプレイ設定] &gt; [リモート起動]を[入]に設定している場合は、PS3™の電源を切った状態からでも接続できます。" id="0x54484EEC" />
+  <string src="リモートプレイをするには、PS3™で[ネットワーク] &gt; [リモートプレイ]を選んでください。&#xA;&#xA;PS3™で[設定] &gt; [リモートプレイ設定] &gt; [リモート起動]を[入]に設定している場合は、PS3™の電源を切った状態からでも接続できます。" id="0xA60E2F88" />
+  <string src="接続するPS3™の[設定] &gt; [リモートプレイ設定] &gt; [機器登録]で、[PS Vita]を選んでください。" id="0x9876C989" />
+  <string src="このボタンはPS3™のワイヤレスコントローラーのPSボタンと同じ動作をします。" id="0x92C46A49" />
+  <string src="このアプリケーションの設定が初期値に戻ります。&#xA;本当によろしいですか？" id="0x94F173D1" />
+  <string src="設定を初期化すると、このアプリケーションの設定が初期値に戻ります。" id="0xCD11DFE0" />
+  <string src="設定を初期化する" id="msg_restore_settings" />
+  <string src="本機を初期化する" id="msg_restore_system" />
+  <string src="本機を初期化すると、設定が初期値に戻り、本体メモリーのすべてのデータが削除されます。" id="0xF84A5CC3" />
+  <string src="初期化" id="0xC87291EE" />
+  <string src="初期化しました。" id="0xCC9C1DF9" />
+  <string src="設定" id="msg_settings" />
+  <string src="本機のシステムソフトウェアをアップデートしてください。" id="0x6578516F" />
+  <string src="タイプ" id="msg_type" />
+  <string src="システムソフトウェアをアップデートする" id="msg_update_system_software" />
+  <string src="しばらくお待ちください..." id="msg_wait" />
+  <string src="はい" id="msg_yes" />
+</stringset>

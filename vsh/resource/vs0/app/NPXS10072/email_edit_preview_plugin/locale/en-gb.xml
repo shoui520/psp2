@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Add to Existing Contact" id="0x50BD1388" />
+  <string src="Add New Contact" id="0xD5D93582" />
+  <string src="bcc" id="msg_bcc" />
+  <string src="* Could not receive some files." id="0x61730501" />
+  <string src="cc" id="msg_cc" />
+  <string src="Create Message" id="msg_create_message" />
+  <string src="Create Message in Email" id="0x5DBF3BA7" />
+  <string src="This message will be deleted." id="0xAE4AD722" />
+  <string src="Do Not Save" id="msg_do_not_save" />
+  <string src="Email" id="msg_email" />
+  <string src="Could not delete this message." id="0x3FFE70A6" />
+  <string src="Cannot display all information.&#xA;The message is too large." id="0xF2EB0383" />
+  <string src="The information entered is not correct.&#xA;Check that you have entered the correct email address." id="0x2C0753DA" />
+  <string src="You can only attach up to %1 files to a message." id="0x9A7FBA71" />
+  <string src="The attached file is too large." id="msg_error_message_file_size_over" />
+  <string src="Could not save." id="msg_error_save" />
+  <string src="This file is not compatible with this system." id="msg_error_unsupported_file" />
+  <string src="Forward" id="msg_forward" />
+  <string src="From" id="msg_from" />
+  <string src="This message will be moved to [Inbox].&#xA;Do you want to continue?" id="0xC05DFE5E" />
+  <string src="On %1, %2 wrote:" id="0x73692411" />
+  <string src="Reply" id="msg_reply" />
+  <string src="Reply All" id="msg_reply_all" />
+  <string src="Do you want to save the message you are creating?" id="0xC931136D" />
+  <string src="Save" id="msg_save_vb" />
+  <string src="Saving...&#xA;Please wait." id="0x626B14CA" />
+  <string src="Select Image" id="msg_select_image" />
+  <string src="Subject" id="msg_subject" />
+  <string src="Take Photo" id="msg_take_photo" />
+  <string src="To" id="msg_to" />
+  <string src="View" id="msg_view_vb" />
+</stringset>

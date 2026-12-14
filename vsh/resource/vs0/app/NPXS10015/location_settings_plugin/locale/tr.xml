@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Yaş kısıtlamaları nedeniyle bu konum verilerinin kullanımına izin verilmiyor." id="0x10601D30" />
+  <string src="Konum verilerinin kullanımına ülkenizde/bölgenizde izin verilmiyor." id="0x5AAF0082" />
+  <string src="Ebeveyn kontrolleri nedeniyle bu konum verilerinin kullanımına izin verilmiyor." id="0xE1FE3C09" />
+  <string src="Konum Verileri" id="msg_location_data" />
+  <string src="Bu seçeneği açık olarak ayarlarsanız, seçilen uygulamalarda konum verilerinin kullanılmasına izin verirsiniz. Konum verileri, GPS, Wi-Fi erişim noktaları ve mobil ağ baz istasyonlarından alınır." id="msg_location_data_info" />
+  <string src="Bu seçeneği açık olarak ayarlarsanız, seçilen uygulamalarda konum verilerinin kullanılmasına izin verirsiniz. Konum verileri, Wi-Fi erişim noktalarından alınır." id="msg_location_data_info_wifi" />
+  <string src="Konum Verilerini Kullan" id="msg_use_location_data" />
+</stringset>

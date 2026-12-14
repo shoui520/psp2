@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Du fant %1 spillgodsaker!" id="0x60E12F2C" />
+  <string src="Du fant en spillgodsak!" id="0xA24CFC43" />
+  <string src="Det har skjedd en stor endring på en lokal tabell på et eller flere steder." id="0x256945A7" />
+  <string src="%1 personer spiller i nærheten." id="0x27997546" />
+  <string src="1 person spiller i nærheten." id="0xEA34CC5E" />
+  <string src="Posisjonsdataene dine ble automatisk oppdatert ved hjelp av Online-ID-en din." id="0xE5DD9EFF" />
+  <string src="Posisjonsdataene ble automatisk oppdatert anonymt." id="0xEA26C46B" />
+  <string src="Automatisk oppdatering av &quot;near&quot; mislyktes." id="0x2FACB2E7" />
+  <string src="&quot;near&quot;-oppdateringen mislyktes." id="0x0EA4C2BA" />
+</stringset>

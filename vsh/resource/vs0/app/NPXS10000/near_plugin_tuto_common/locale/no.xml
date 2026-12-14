@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tilbake" id="msg_back" />
+  <string src=" Oppdateringsknapp" id="0x1BE5079B" />
+  <string src="Hopp over" id="msg_near_skip" />
+  <string src="Dette er listen over spill som spilles i området av spillere i nærheten." id="0x2C2620C3" />
+  <string src="Trykk for å få opp spillinformasjon." id="0x5E348B3E" />
+  <string src="Dette er listen over spill alle har spilt alle stedene du har vært. " id="0xF97FC646" />
+  <string src="Sjekk spillgodsakene du har funnet her." id="0x1B5870E1" />
+  <string src="Del online-ID-en din og trykk på  oppdateringsknappen for å oppdage spillgodsaker." id="0x6DA59F38" />
+  <string src="Finne spillgodsaker" id="0x3CA49D44" />
+  <string src="Ta en titt på spillgodsaken du har funnet." id="0xB323C1DC" />
+  <string src="Lås spillgodsaker du vil beholde, så ikke de slettes automatisk når du slipper opp for plass." id="0x263BD6D3" />
+  <string src="Låseknappen" id="0x9D4792F6" />
+  <string src="Trykk for å laste ned spillgodsak" id="0x9B6661CD" />
+  <string src="Du kan starte spillet når nedlastingen er fullført." id="0xE57FE17D" />
+  <string src="Starte spillet" id="0xAE26EB50" />
+  <string src="Finn ut mer om spill du er interessert i på PlayStation®Store" id="0xAA44D250" />
+  <string src="Gå til PlayStation®Store" id="0xF1FBF74F" />
+  <string src="Når du starter opp &quot;near&quot; for første gang, får du opp en opplæring. Trykk på Hopp over for å ignorere den." id="0xEE99288D" />
+  <string src="Instruksjoner for bruk av &quot;near&quot; " id="0x351D12AE" />
+  <string src="Trykk på  oppdateringsknappen for å sjekke profilene til spillere rundt deg og oppdage og laste opp spillgodsaker." id="0x0EB630B5" />
+  <string src="Trykk på  oppdateringsknappen for å prøve nå!" id="0x51559ADB" />
+  <string src="Spillgodsaker du finner i &quot;near&quot; lagres under Oppdagelser. Trykk på knappen for å ta en titt. " id="0x9D91EB61" />
+  <string src="Du har ikke funnet noen spillgodsaker ennå. Del Online-ID-en din og begynn å lete etter og laste opp spillgodsaker." id="0xB072E062" />
+  <string src="Del online-ID-en din med andre!" id="0x01DF75BC" />
+  <string src="Du kan velge å dele online-ID-en din ved å trykke her og gå til [Innstillinger &gt; Delingsinnstillinger &gt; Del online-ID]" id="0xA1D751A8" />
+  <string src="Du kan sjekke informasjon om hvor du har vært i Rundt omkring-loggen." id="0xB3F83351" />
+  <string src="Trykk for å se hvilke spillere og spill som finnes rundt deg." id="0x85D07688" />
+  <string src="I &quot;near&quot; kan du rangere spill du har spilt med smilefjes og se hvilke smilefjes andre har brukt. " id="0xD4A71F94" />
+  <string src="Del Online-ID-en din for å se hva andre spillere synes om forskjellige spill." id="0xD462BFC7" />
+  <string src="Sjekk hva andre synes" id="0x7C8E0033" />
+  <string src="Finn mer informasjon om spillene du er interessert i på PlayStation®Store eller på Internett." id="0x9983BCE0" />
+  <string src="Gå til PlayStation®Store" id="0xB33103F4" />
+  <string src="La andre få vite hva du synes om spillet ved å rangere det med smilefjes." id="0xB24C8334" />
+  <string src="Velg noen smilefjes!" id="0xADDF946C" />
+  <string src="Et spills Godt likt-rangering avhenger av hvor lenge og hvor mange ganger et spill er spilt." id="0xCBE3DABD" />
+  <string src="Du kan finne andre spillere og spillgodsaker i nærheten ved å dele online-ID-en din." id="0xA8B0FA5B" />
+  <string src="Trykk på listeknappen for å sjekke ut rangeringene i området." id="0x12A4C6F7" />
+  <string src="Vil du hoppe over denne opplæringen?" id="0x531EC8E7" />
+  <string src="Vil du hoppe over?" id="0x63975B5F" />
+  <string src="Hvis du vil se opplæringen på nytt, velger du &quot;Vis opplæringen på nytt&quot; fra &quot;near&quot;-innstillingene." id="0x467081A6" />
+  <string src="Se opplæringen på nytt" id="0x634BD152" />
+  <string src="Velkommen til &quot;near!&quot;" id="0x2EDC1DB8" />
+  <string src="&quot;near&quot; er et program som gir deg mulighet til å se hvilke spill folk rundt deg spiller." id="0xAE7F96D2" />
+  <string src="Hva er &quot;near?&quot;" id="0x594F5C2D" />
+  <string src="Du kan sjekke spillister, se hvem som spiller samme spill og finne spillgodsaker til spillene du spiller." id="0x64FBD016" />
+  <string src="Hva kan jeg gjøre med &quot;near?&quot;" id="0x8ECC7891" />
+  <string src="Når du er på farten, kan du sjekke ut hvilke spill som er populære i området der du befinner deg." id="0xD416B70A" />
+  <string src="Denne posisjonens liste" id="0x48B675A8" />
+  <string src="Du kan også sjekke profiler for spillere som er på samme sted." id="0xA232247B" />
+  <string src="I &quot;near&quot; kan du rangere spillene du har spilt med smilefjes. Sjekk ut hvilke smilefjes andre har brukt. " id="0x0B5714ED" />
+  <string src="Du kan også finne spillgodsaker som kan brukes i spillene." id="0x50B41EDE" />
+  <string src="Hvis du bruker &quot;near&quot; og treffer på noe du ikke skjønner, kan du gå til hjelpemenyen, der du finner en detaljert gjennomgang av programmet." id="0x989A4B36" />
+  <string src="Hjelpen er på vei!" id="0x31A38F22" />
+  <string src="Neste" id="msg_next" />
+</stringset>

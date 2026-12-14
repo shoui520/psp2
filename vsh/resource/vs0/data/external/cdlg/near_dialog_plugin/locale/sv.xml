@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Avbryt" id="msg_cancel_vb" />
+  <string src="Avbryter...&#xA;Vänta." id="msg_canceling" />
+  <string src="Data är skadade." id="0x0176210C" />
+  <string src="Kunde inte hämta platsdata.&#xA;Du måste ansluta PS Vita-systemet till Internet.&#xA;&#xA;Platsdata kan inte hämtas i områden utan Wi-Fi-platstjänster." id="0x1F2B913E" />
+  <string src="Kunde inte hämta platsdata.&#xA;Du måste ansluta PS Vita-systemet till Internet eller gå utomhus där störningen är minimal.&#xA;Det kan ta flera minuter att hämta platsdata utan en Internetanslutning." id="0xA249FC93" />
+  <string src="Ett fel har inträffat." id="msg_error_occurred" />
+  <string src="Den här tjänsten är inte längre tillgänglig." id="0x57F1E4C6" />
+  <string src="Denna tjänst underhålls för närvarande." id="0xD679B275" />
+  <string src="Platsdata" id="msg_location_data" />
+  <string src="För att hämta platsdata, gå till hemskärmen och välj [Inställningar] &gt; [Nätverk] &gt; [Wi-Fi-inställningar] och slå på [Wi-Fi]." id="0x7EBE715A" />
+  <string src="1 mile" id="msg_near_1_mile" />
+  <string src="Din data har laddats upp men uppdateringen av  är inte färdig än.&#xA;Är du säker på att du vill återvända till spelet?&#xA;Om du återgår till spelet innan uppdateringen av  är avslutad så kanske du inte kommer att kunna hitta nya spelgods eller få uppdaterad data." id="0x4B2F6059" />
+  <string src="Färdavstånd idag" id="0x4CE3D41C" />
+  <string src="Du har loggat ut från PSN℠.&#xA;Logga in på PSN℠ för att använda &quot;near&quot;." id="0xA1E6E987" />
+  <string src="Din &quot;near&quot;-data raderades inte. Starta &quot;near&quot; och radera all data. Starta &quot;near&quot;?" id="0xE0B6F62B" />
+  <string src="Du har inte gett &quot;near&quot; tillstånd att använda dina platsdata.&#xA;Om du vill använda funktionen ger du först &quot;near&quot; tillstånd att använda dina platsdata på menyn Inställningar&gt;Platsdata eller på skärmen Inställningar i &quot;near&quot;." id="0x8907CE0B" />
+  <string src="Ett problem uppstod under kommunikationen med servern." id="0xFAFF7775" />
+  <string src="Följande information skickades:" id="0x638B05B1" />
+  <string src="Föremålet är utgånget." id="0xE3B86E16" />
+  <string src="Spelgods nedladdat!" id="0x06F853EC" />
+  <string src="Mindre än 1 km" id="0x6CF9BAC8" />
+  <string src="Mindre än 1 mile" id="msg_near_less_than_1_mile" />
+  <string src="Det gick inte att skaffa data för din plats." id="0x7AC4BC69" />
+  <string src="Det gick inte att hämta platsdata. Information för den här platsen uppdateras nästa gång du ansluter till internet." id="0x3B1AD304" />
+  <string src="Kunde inte skaffa data för din plats.&#xA;&quot;near&quot; kommer att använda tidigare skaffade platsdata.&#xA;Skickar ..." id="0x200BC521" />
+  <string src="Platsdata skaffade!&#xA;Skickar ..." id="0x45089E5E" />
+  <string src="Det spelgodset finns inte tillgängligt längre. Försök leta efter mer spelgods." id="0x2095C0A6" />
+  <string src="Skaffar data för din plats ..." id="0x99B0916A" />
+  <string src="Laddar ned spelgods ..." id="0xC673D10D" />
+  <string src="Återvänd till spelet" id="msg_near_return_to_game" />
+  <string src="Uppdaterar … Vänta lite." id="0x2DE5514A" />
+  <string src="Vill du uppdatera &quot;near&quot;?" id="0x1E66B191" />
+  <string src="Ditt konto har föräldrakontroll aktiverat. Detta hindrar dig från att skicka spelgods som innehåller användargenererat innehåll." id="0xE3E3FE7D" />
+  <string src="Either you need to connect to the Host PC via a USB cable or no memory card is inserted." id="0x76040224" />
+  <string src="Användarvillkoren för &quot;near&quot; har uppdaterats. Starta &quot;near&quot; för att läsa dem. Starta  &#xA; &quot;near&quot; nu?" id="0xFDBFAA9A" />
+  <string src="Inget delbart innehåll är tillgängligt. Ändra inställningarna för privat spel eller spela ett spel som inte är ett privat spel" id="0x502E0C7F" />
+  <string src="Du har inte tillgång till spelgods eftersom du inte delar ditt Online-ID. Öppna &quot;near&quot; och gör ditt online-ID öppet. Starta  &#xA; &quot;near&quot; nu?" id="0x6238C2C8" />
+  <string src="Starta &quot;near&quot;" id="0xBED8E7AB" />
+  <string src="Tar emot information från &quot;near&quot; …" id="0x5D1410FF" />
+  <string src="Uppdateringen av &quot;near&quot; är klar." id="0xEFCC21CE" />
+  <string src="Du har inte använt &quot;near&quot; än. Starta &quot;near&quot; och läs användarvillkoren. Starta &quot;near&quot;?" id="0x690CFAB8" />
+  <string src="Du har inte tillgång till spelgods med den här delningsinställningen. Öppna &quot;Delningsinställningar&quot; i &quot;near&quot; och markera &quot;Kom ihåg mina inställningar&quot;. &#xA;Starta &quot;near&quot; nu?" id="0x03FC5E10" />
+  <string src="Laddar ner spelgods. Öppna &quot;near&quot; och vänta tills nedladdningen är klar. Starta  &#xA; &quot;near&quot;?" id="0xEC2103B6" />
+  <string src="Fortsätt spelet" id="0xD31A08E6" />
+  <string src="Fortsätt uppdatera &quot;near&quot;" id="0x5B1C22D8" />
+  <string src="Skickar ..." id="msg_near_sending" />
+  <string src="Färdavstånd" id="0xA115FDFE" />
+  <string src="%1 km" id="0x32C4E1C0" />
+  <string src="%1 miles" id="0x829F6675" />
+  <string src="OK" id="msg_ok" />
+  <string src="Försök igen" id="msg_retry_vb" />
+  <string src="Vänta..." id="msg_wait" />
+</stringset>

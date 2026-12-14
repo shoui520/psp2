@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Aktivera mikrofonen.&#xA;Håll PS-knappen intryck tills snabbmenyn visas och kontrollera att [Avaktivera mikrofon] är av.&#xA;Dessutom bör du sluta använda mikrofonfunktionen i andra applikationer." id="0x12D2FCCA" />
+  <string src="Mikrofonen har avaktiverats.&#xA;Om du vill använda mikrofonen håller du PS-knappen intryck tills snabbmenyn visas och kontrollerar att [Avaktivera mikrofon] är av.&#xA;Dessutom bör du sluta använda mikrofonfunktionen i andra applikationer." id="0x9E608CE0" />
+  <string src="En ny version av applikationen är tillgänglig.&#xA;Du måste gå tillbaka till LiveArea™-skärmen och därefter uppdatera applikationen.&#xA;Du kan uppdatera applikationen med hjälp av uppdateringsikonen på LiveArea™-skärmen." id="0x3B975349" />
+  <string src="Rör dig bort från störningskällan, eller justera kompassen genom att röra det här systemet enligt bilderna nedan." id="0xB639F7A7" />
+  <string src="Laddar ned applikationsuppdateringsfilen...&#xA;När nedladdningen har slutförts måste du gå tillbaka till LiveArea™-skärmen och därefter uppdatera applikationen.&#xA;Du kan uppdatera applikationen med hjälp av uppdateringsikonen på LiveArea™-skärmen." id="0x16C20204" />
+  <string src="Det går inte att fortsätta använda applikationen.&#xA;Det finns inget minneskort isatt." id="0x168C16F5" />
+  <string src="Kunde inte vinna trophies.&#xA;Du kan inte vinna trophies i den här applikationen." id="0x5C2163B5" />
+  <string src="Det finns inget minneskort isatt." id="msg_error_no_mc" />
+  <string src="Ingen mikrofon har anslutits." id="msg_error_no_microphone" />
+  <string src="Kunde inte hämta platsdata.&#xA;Anslut det här systemet till Internet och välj sedan [Försök igen].&#xA;&#xA;Platsdata kan inte hämtas i områden utan Wi-Fi-platstjänster." id="0x1F2B913E" />
+  <string src="Kunde inte hämta platsdata.&#xA;Anslut det här systemet till Internet eller gå utomhus där störningen är minimal, välj sedan [Försök igen].&#xA;Det kan ta flera minuter att hämta platsdata utan en Internetanslutning." id="0xA249FC93" />
+  <string src="Kunde inte hämta platsdata.&#xA;Du måste ansluta det här systemet till Internet eller gå utomhus där störningen är minimal.&#xA;Det kan ta flera minuter att hämta platsdata utan en Internetanslutning." id="0x8C381E9E" />
+  <string src="Kunde inte hämta platsdata.&#xA;Du måste ansluta det här systemet till Internet.&#xA;&#xA;Platsdata kan inte hämtas i områden utan Wi-Fi-platstjänster." id="0xA7BB34D9" />
+  <string src="Du kan inte spara mer innehåll i [%1]." id="msg_error_save_content_db_over" />
+  <string src="Kunde inte spara filen.&#xA;Det finns inte tillräckligt med ledigt utrymme på minneskortet. Du måste skapa minst %1 ledigt utrymme om du vill spara dina framsteg i den här applikationen.&#xA;&#xA;Skapa mer ledigt utrymme genom att trycka på PS-knappen för att pausa den här applikationen och radera sedan övriga applikationer eller data." id="0xF9106F83" />
+  <string src="Kan inte utföra den här åtgärden.&#xA;Det finns inget minneskort isatt." id="0x1AC16F95" />
+  <string src="För att hämta platsdata, gå till hemskärmen och välj [Inställningar] &gt; [Nätverk] &gt; [Wi-Fi-inställningar] och slå på [Wi-Fi]." id="0x7EBE715A" />
+  <string src="För att hämta platsdata, gå till hemskärmen och välj [Inställningar] &gt; [Nätverk] &gt; [Wi-Fi-inställningar], slå på [Wi-Fi] och välj sedan [Försök igen]." id="0xBCCBBDC5" />
+  <string src="Det finns inte tillräckligt med ledigt utrymme på minneskortet." id="msg_mc_full" />
+  <string src="Det finns inte tillräckligt med ledigt utrymme på minneskortet.&#xA;Du måste skapa minst %1 ledigt utrymme om du vill fortsätta använda applikationen.&#xA;&#xA;Tryck på PS-knappen för att pausa den här applikationen och radera sedan övriga applikationer eller innehåll." id="0x5BCB9248" />
+  <string src="Nätverksfunktionerna för den här applikationen är inte tillgängliga just nu.&#xA;&#xA;De blir tillgängliga igen följande datum:" id="0x6EBE5C6E" />
+  <string src="Nätverksfunktionerna för den här applikationen är inte tillgängliga just nu." id="msg_network_feature_suspended_short" />
+  <string src="Hämtar platsdata...&#xA;Vänta." id="msg_obtaining_location_data" />
+  <string src="Foton" id="msg_photos" />
+  <string src="Försök igen" id="msg_retry_vb" />
+  <string src="Ditt konto får inte använda den här applikationens funktioner för chatt och meddelanden." id="0xA1C22C6D" />
+  <string src="På grund av åldersbegränsningar får du inte använda PlayStation™Network-funktionerna i den här applikationen." id="0x8F07A8DC" />
+  <string src="Det finns inget innehåll tillgängligt ännu." id="0xE0B62D22" />
+</stringset>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Die Kopierschutz-Informationen sind ungültig." id="msg_copyright_protection_information_invalid" />
+  <string src="Standard" id="msg_default" />
+  <string src="In Bearbeitungsmodus wechseln" id="msg_enter_edit_mode" />
+  <string src="Dieser Inhalt ist nicht zur Verwendung verfügbar.&#xA;Der Besitzer dieses Inhalts ist ein anderer Spieler." id="0x72D8731D" />
+  <string src="Zu wenig Betriebsspeicher." id="0x07E31811" />
+  <string src="Diese Datei ist nicht mit diesem System kompatibel." id="msg_error_unsupported_file" />
+  <string src="Hintergründe für Home-Bildschirm" id="msg_home_screen_backgrounds" />
+  <string src="Wechsle auf dem Home-Bildschirm in den Bearbeitungsmodus und ändere den Hintergrund für jede Seite." id="0xC6ED3F28" />
+  <string src="Informationen" id="msg_information" />
+  <string src="In PlayStation®Store suchen" id="0xC0C88A6D" />
+  <string src="Name" id="msg_name" />
+  <string src="Anbieter" id="msg_provider" />
+  <string src="Bild" id="0xBD1E674B" />
+  <string src="Größe" id="msg_size" />
+  <string src="Startbildschirm" id="msg_start_screen" />
+  <string src="Design" id="msg_theme" />
+  <string src="Design und Hintergrund" id="msg_theme_background" />
+  <string src="Dieses Design wird gelöscht." id="0xF45047E9" />
+  <string src="Aktualisiert" id="msg_updated" />
+  <string src="Version" id="msg_version" />
+</stringset>

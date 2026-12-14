@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Detaljer" id="msg_details" />
+  <string src="Opnået" id="msg_earned" />
+  <string src="Navn" id="msg_name" />
+  <string src="Der er ingen trophies.&#xA;Du kan opnå trophies ved at bruge et program, der understøtter trophy-funktionen." id="0x6B60E9D1" />
+  <string src="Ikke opnået" id="msg_not_earned" />
+  <string src="Original" id="msg_original" />
+  <string src="Gendanner trophy-information...&#xA;Sluk venligst ikke for systemet." id="msg_restoring_trophy_information_notice" />
+  <string src="Sortér" id="msg_sort" />
+  <string src="Synkroniser med server" id="msg_sync_with_server" />
+  <string src="Corrupt Data" id="0xB26BE50D" />
+  <string src="★ Delete" id="0x5FB4E3B5" />
+  <string src="★ Delete All" id="0x63BC7D81" />
+  <string src="All trophy information saved on this system will be deleted." id="0x1D0A6783" />
+  <string src="This trophy information saved on this system will be deleted." id="0x53818ECA" />
+  <string src="You cannot perform this operation." id="0x691957A3" />
+  <string src="★ Lock" id="0x274DC355" />
+  <string src="★ Lock All" id="0xAE8F0C8E" />
+  <string src="★ Unlock" id="0x87BB69B7" />
+  <string src="★ Unlock All" id="0x959F71A9" />
+  <string src="Please wait..." id="0xC5D9579B" />
+  <string src="Trophies" id="msg_trophies" />
+  <string src="Grade" id="msg_trophy_grade" />
+  <string src="Forløb" id="msg_trophy_progress" />
+  <string src="Opdateret" id="msg_updated" />
+</stringset>

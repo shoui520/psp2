@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="五十音" id="msg_50on" />
+  <string src="Dodaj/Edytuj termin" id="msg_add_edit_term" />
+  <string src="Dodaj termin" id="msg_add_term" />
+  <string src="Automatyczne stosowanie wielkich liter" id="msg_auto_caps" />
+  <string src="倉頡" id="msg_cangjie" />
+  <string src="System zamknie wszystkie używane aplikacje w celu zastosowania zmian ustawień.&#xA;Czy chcesz kontynuować?" id="0xD9C87BDD" />
+  <string src="Wyczyść wszystko" id="msg_clear_all" />
+  <string src="Zaznaczone terminy zostaną usunięte." id="0xC499B57E" />
+  <string src="Wprowadź co najmniej 2 litery." id="0xDF0385D6" />
+  <string src="Nie można usunąć niektórych terminów." id="0x55820903" />
+  <string src="Brak terminów." id="0x8C66164B" />
+  <string src="Nie można dodać więcej terminów." id="0x95984587" />
+  <string src="[よみ]にはひらがなだけが登録できます。" id="0xA63FA44B" />
+  <string src="Języki wprowadzania" id="msg_input_languages" />
+  <string src="Klawiatury/dodawanie wyrazów" id="msg_keyboards_add_terms" />
+  <string src="Wybierz język (klawiaturę) dla wprowadzania tekstu. Można także dodawać do słownika często używane terminy.&#xA;* W przypadku niektórych języków nie można dodawać terminów." id="msg_keyboards_add_terms_info" />
+  <string src="Język" id="msg_language" />
+  <string src="Chiński - uproszczony" id="msg_language_cn_s" />
+  <string src="Chiński - tradycyjny (Hongkong)" id="msg_language_cn_t_hongkong" />
+  <string src="Chiński - tradycyjny (Tajwan)" id="msg_language_cn_t_taiwan" />
+  <string src="Niemiecki" id="msg_language_de" />
+  <string src="Duński" id="msg_language_dk" />
+  <string src="Angielski (Wielka Brytania)" id="msg_language_en_uk" />
+  <string src="Angielski (Stany Zjednoczone)" id="msg_language_en_us" />
+  <string src="Hiszpański" id="msg_language_es" />
+  <string src="Fiński" id="msg_language_fi" />
+  <string src="Francuski" id="msg_language_fr" />
+  <string src="Włoski" id="msg_language_it" />
+  <string src="Japoński" id="msg_language_jp" />
+  <string src="Koreański" id="msg_language_kr" />
+  <string src="Holenderski" id="msg_language_nl" />
+  <string src="Norweski" id="msg_language_no" />
+  <string src="Polski" id="msg_language_pl" />
+  <string src="Portugalski (Brazylia)" id="msg_language_pt_br" />
+  <string src="Portugalski (Portugalia)" id="msg_language_pt_pt" />
+  <string src="Rosyjski" id="msg_language_ru" />
+  <string src="Szwedzki" id="msg_language_se" />
+  <string src="Turecki" id="msg_language_tr" />
+  <string src="拼音" id="msg_pinyin" />
+  <string src="Przewidywanie wpisywanego tekstu" id="msg_predictive_text_entry" />
+  <string src="Standard (QWERTY)" id="msg_standard_qwerty" />
+  <string src="Język systemu" id="msg_system_language" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="単語" id="0x37B31096" />
+  <string src="よみ" id="0x013E66FF" />
+  <string src="注音" id="msg_zhuyin" />
+</stringset>

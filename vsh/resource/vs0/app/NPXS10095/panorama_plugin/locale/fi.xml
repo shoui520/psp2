@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Haluatko peruuttaa panoraamakuvan luomisen?" id="0xDB8748F7" />
+  <string src="Luodaan panoraamakuvaa..." id="msg_creating_panoramic_image" />
+  <string src="Panoraamakuvaa ei voitu luoda." id="0x0EA63FB7" />
+  <string src="Järjestelmän muisti on loppumassa." id="0x07E31811" />
+  <string src="Muistikorttia ei voida käyttää." id="0xC1DD3600" />
+  <string src="Tarvitset muistikortin tämän sovelluksen käyttämiseksi.&#xA;Voit ottaa valokuvia tämän järjestelmän kameralla muistikortille ja tuoda kuvat PS3™-järjestelmästä tai tietokoneelta." id="0x0937BB56" />
+  <string src="Sijaintitietojen hakeminen epäonnistui.&#xA;Yhdistä tämä järjestelmä Internetiin ja valitse sitten [Yritä uudelleen].&#xA;&#xA;Sijaintitietoja ei voida hakea alueilla, joissa ei ole Wi-Fi-sijaintipalveluja." id="0x1F2B913E" />
+  <string src="Sijaintitietojen hakeminen epäonnistui.&#xA;Yhdistä tämä järjestelmä Internetiin tai siirry ulkotiloihin, jossa häiriöitä on mahdollisimman vähän, ja valitse sitten [Yritä uudelleen].&#xA;Ilman Internet-yhteyttä sijaintitietojen hakeminen voi kestää useita minuutteja." id="0xA249FC93" />
+  <string src="Virhe on tapahtunut." id="msg_error_occurred" />
+  <string src="Tätä kuvaa ei voi näyttää." id="0x35F8E580" />
+  <string src="Kuvaa ei voitu tallentaa." id="0x640EE6A7" />
+  <string src="Tämä järjestelmä ei ole oikein päin." id="0xEE40D220" />
+  <string src="Vapaa muotoilu" id="0x667764E6" />
+  <string src="Luo panoraamakuva ottamalla enintään %1 kuvaa haluamassasi järjestyksessä." id="0x8453D3DC" />
+  <string src="Joitain kuvia ei käytetty, koska ne eivät menneet limittäin toisten kuvien kanssa." id="0x3C32F323" />
+  <string src="＜Vihjeitä kuvien ottamiseen＞" id="0x05A18DB7" />
+  <string src="Kohdista näkymä siten, että se sopii kehykseen, ja pidä tämä järjestelmä paikallaan, kunnes kuva on otettu." id="0x8892A798" />
+  <string src="Sommittele kuvien reunat päällekkäin noin 1/3 verran." id="0x1B2BCD44" />
+  <string src="Vaaka (360°)" id="msg_horizontal" />
+  <string src="Luo vaakasuuntainen panoraamakuva ottamalla enintään %1 kuvaa." id="msg_horizontal_info" />
+  <string src="Tämä asetus voidaan muuttaa siirtymällä aloitusnäyttöön ja valitsemalla [Asetukset] &gt; [Sijaintitiedot]." id="0xDF706CAA" />
+  <string src="Jos haluat hakea sijaintitiedot, sinun on siirryttävä aloitusnäyttöön ja valittava [Asetukset] &gt; [Verkko] &gt; [Wi-Fi-asetukset] ja kytkettävä sitten [Wi-Fi]-ominaisuus käyttöön." id="0x7EBE715A" />
+  <string src="Muistikortilla ei ole tarpeeksi vapaata tilaa." id="msg_mc_full" />
+  <string src="Ei kuvia." id="msg_no_images" />
+  <string src="Haetaan sijaintitietoja...&#xA;Odota hetki." id="msg_obtaining_location_data" />
+  <string src="Kaikki suunnat" id="msg_omnidirectional" />
+  <string src="Luo kaikki suunnat kattava panoraamakuva ottamalla enintään %1 kuvaa." id="msg_omnidirectional_info" />
+  <string src="Panoraamakamera" id="msg_panoramic_camera" />
+  <string src="Panoraamatilat" id="msg_panoramic_modes" />
+  <string src="Valokuvat" id="msg_photos" />
+  <string src="Voit tallentaa ottamiesi kuvien sijaintitiedot.&#xA;Haluatko sallia tämän sovelluksen käyttävän sijaintitietoja?" id="0x73360D7F" />
+  <string src="Yritä uudelleen" id="msg_retry_vb" />
+  <string src="Paina R-näppäintä." id="0x3EBA78D2" />
+  <string src="Kohdista näkymä siten, että se sopii kehykseen ja paina sitten R-näppäintä." id="0x9C264E13" />
+  <string src="Sommittele kuvien reunat päällekkäin noin 1/3 verran ja paina R-näppäintä." id="0x5F8198E0" />
+  <string src="Kohdista näkymä siten, että se sopii kehykseen." id="0x682CAB4D" />
+  <string src="Pysty" id="msg_vertical" />
+  <string src="Luo pystysuuntainen panoraamakuva ottamalla enintään %1 kuvaa." id="0x7F406F43" />
+  <string src="Korkea ja leveä" id="0x394E64BA" />
+  <string src="Luo korkea ja leveä panoraamakuva ottamalla enintään %1 kuvaa." id="0xEBB43374" />
+</stringset>

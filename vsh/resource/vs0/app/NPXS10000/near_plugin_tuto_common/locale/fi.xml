@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Takaisin" id="msg_back" />
+  <string src="-sovelluksen Päivitä-painike" id="0x1BE5079B" />
+  <string src="Ohita" id="msg_near_skip" />
+  <string src="Tämä on lista lähistön pelaajien alueellasi pelaamista peleistä." id="0x2C2620C3" />
+  <string src="Napauta nähdäksesi pelitiedot." id="0x5E348B3E" />
+  <string src="Tämä on lista peleistä, joita kaikki ovat pelanneet kaikilla vierailemillasi alueilla. " id="0xF97FC646" />
+  <string src="Katso täältä löytämiäsi pelitavaroita." id="0x1B5870E1" />
+  <string src="Jaa online-tunnuksesi ja napauta -sovelluksen Päivitä-painiketta  löytääksesi pelitavaroita." id="0x6DA59F38" />
+  <string src="Etsitään pelitavaroita" id="0x3CA49D44" />
+  <string src="Katso pelitavaraa, jonka löysit." id="0xB323C1DC" />
+  <string src="Lukitse pelitavarat, jotka haluat pitää, jotta niitä ei poistettaisi automaattisesti, kun tila loppuu." id="0x263BD6D3" />
+  <string src="Lukitus-painike" id="0x9D4792F6" />
+  <string src="Kosketa ladataksesi pelitavaran" id="0x9B6661CD" />
+  <string src="Voit käynnistää pelin, kunhan sen lataus on valmis." id="0xE57FE17D" />
+  <string src="Aloita peli" id="0xAE26EB50" />
+  <string src="Etsi lisätietoa peleistä, joista olet kiinnostunut, PlayStation®Store-kaupasta" id="0xAA44D250" />
+  <string src="Mene PlayStation®Store-kauppaan" id="0xF1FBF74F" />
+  <string src="Kun käynnistät &quot;near&quot;-sovelluksen ensimmäistä kertaa, automaattinen ohjeistus alkaa toimia. Paina &quot;Ohita&quot;, jos haluat jättää sen huomiotta." id="0xEE99288D" />
+  <string src="Ohjeita &quot;near&quot;-sovelluksen käyttämiseksi" id="0x351D12AE" />
+  <string src="Paina -sovelluksen Päivitä-painiketta tarkastellaksesi naapuriesi profiileja ja löytääksesi ja ladataksesi pelitavaroita palveluun." id="0x0EB630B5" />
+  <string src="Napauta -sovelluksen Päivitä-painiketta  kokeillaksesi sitä heti!" id="0x51559ADB" />
+  <string src="&quot;near&quot;-sovelluksella löydetyt pelitavarat tallennetaan &quot;Löytöihin&quot;. Napauta painiketta ja katso itse. " id="0x9D91EB61" />
+  <string src="Et ole vielä löytänyt yhtään pelitavaroita. Jaa online-tunnuksesi ja päivitä aloittaaksesi pelitavaroiden etsimisen ja lataamisen palveluun." id="0xB072E062" />
+  <string src="Jaa online-tunnuksesi muiden kanssa!" id="0x01DF75BC" />
+  <string src="Voit jakaa online-tunnuksesi napauttamalla tästä ja siirtymällä kohtaan [Asetukset &gt; Jakoasetukset &gt; Jaa online-tunnus]" id="0xA1D751A8" />
+  <string src="Matkusteluhistoriasta näet tietoa siitä, missä olet ollut." id="0xB3F83351" />
+  <string src="Napauta, niin näet, mitä pelaajia ja pelejä ympäriltäsi löytyy." id="0x85D07688" />
+  <string src="&quot;near&quot;-sovelluksella voit arvostella pelaamiasi pelejä hymiöiden avulla ja nähdä, mitä hymiöitä muut ovat käyttäneet. " id="0xD4A71F94" />
+  <string src="Jaa online-tunnuksesi, niin näet, mitä muut pelaajat ajattelevat eri peleistä." id="0xD462BFC7" />
+  <string src="Katso, mitä muut ajattelevat." id="0x7C8E0033" />
+  <string src="Hanki lisätietoa peleistä, joista olet kiinnostunut, PlayStation®Store-kaupasta tai Internetistä." id="0x9983BCE0" />
+  <string src="Mene PlayStation®Store-kauppaan" id="0xB33103F4" />
+  <string src="Anna muiden nähdä, mitä ajattelit pelistä arvostelemalla se hymiöillä." id="0xB24C8334" />
+  <string src="Valitse hymiöitä!" id="0xADDF946C" />
+  <string src="Pelin lämpöarvo muuttuu sen perusteella, miten pitkään ja miten monta kertaa sitä on pelattu." id="0xCBE3DABD" />
+  <string src="Voit löytää muita pelaajia ja pelitavaroita alueeltasi jakamalla online-tunnuksesi." id="0xA8B0FA5B" />
+  <string src="Napauta listat-painiketta nähdäksesi tämän alueen sijoituksen." id="0x12A4C6F7" />
+  <string src="Haluaisitko ohittaa tämän ohjeistuksen?" id="0x531EC8E7" />
+  <string src="Ohitetaanko?" id="0x63975B5F" />
+  <string src="Jos tahdot nähdä ohjeistuksen uudestaan, valitse &quot;near&quot;-asetuksista &quot;Näytä ohjeistus uudestaan&quot;." id="0x467081A6" />
+  <string src="Katsotaan ohjeistus uudestaan" id="0x634BD152" />
+  <string src="Tervetuloa &quot;near&quot;-sovellukseen!" id="0x2EDC1DB8" />
+  <string src="&quot;near&quot; on sovellus, jonka avulla näet, mitä pelejä ihmiset ympärilläsi pelaavat." id="0xAE7F96D2" />
+  <string src="Mikä on &quot;near&quot;?" id="0x594F5C2D" />
+  <string src="Voit katsella pelilistoja, nähdä kuka pelaa samaa peliä ja löytää pelitavaroita pelaamiisi peleihin." id="0x64FBD016" />
+  <string src="Mitä &quot;near&quot;-sovelluksella voi tehdä?" id="0x8ECC7891" />
+  <string src="Kun matkustelet, katso mitkä pelit ovat alueella suosittuja." id="0xD416B70A" />
+  <string src="Tämä on sijainnin lista" id="0x48B675A8" />
+  <string src="Voit myös katsoa samassa paikassa olleiden pelaajien profiileja." id="0xA232247B" />
+  <string src="&quot;near&quot;-sovelluksella voit arvostella pelaamiasi pelejä hymiöiden avulla. Katso, mitä hymiöitä muut ovat käyttäneet. " id="0x0B5714ED" />
+  <string src="Voit myös löytää pelitavaroita, joita voi käyttää peleissä." id="0x50B41EDE" />
+  <string src="Jos käytät &quot;near&quot;-sovellusta ja vastaan tulee jotain, mitä et ymmärrä, mene ohjevalikkoon. Sieltä löytyy yksityiskohtaisia selityksiä sovelluksen toiminnasta." id="0x989A4B36" />
+  <string src="Apu on lähellä!" id="0x31A38F22" />
+  <string src="Seuraava" id="msg_next" />
+</stringset>

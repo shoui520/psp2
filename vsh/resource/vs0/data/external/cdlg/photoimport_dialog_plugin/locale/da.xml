@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Alle" id="msg_all" />
+  <string src="Program" id="msg_application" />
+  <string src="Efter måned" id="msg_by_month" />
+  <string src="Kamerabilleder" id="msg_camera_images" />
+  <string src="Kan ikke få adgang til hukommelseskortet." id="0xC1DD3600" />
+  <string src="Intet hukommelseskort er indsat." id="msg_error_no_mc" />
+  <string src="Galleri" id="msg_gallery" />
+  <string src="%1. apr" id="msg_mmyyyy_apr_variable" />
+  <string src="%1. aug" id="msg_mmyyyy_aug_variable" />
+  <string src="%1. dec" id="msg_mmyyyy_dec_variable" />
+  <string src="%1. feb" id="msg_mmyyyy_feb_variable" />
+  <string src="%1. jan" id="msg_mmyyyy_jan_variable" />
+  <string src="%1. jul" id="msg_mmyyyy_jul_variable" />
+  <string src="%1. jun" id="msg_mmyyyy_jun_variable" />
+  <string src="%1. mar" id="msg_mmyyyy_mar_variable" />
+  <string src="%1. maj" id="msg_mmyyyy_may_variable" />
+  <string src="%1. nov" id="msg_mmyyyy_nov_variable" />
+  <string src="%1. okt" id="msg_mmyyyy_oct_variable" />
+  <string src="%1. sep" id="msg_mmyyyy_sep_variable" />
+  <string src="Der er ingen billeder." id="msg_no_images" />
+  <string src="Der er ingen spillelister." id="msg_no_playlists" />
+  <string src="Ingen" id="msg_none" />
+  <string src="Andet" id="msg_other" />
+  <string src="Billeder" id="msg_photos" />
+  <string src="Spillelister" id="msg_playlists" />
+  <string src="" id="0xBEFF62F3" />
+  <string src="Screenshot" id="msg_screenshot" />
+  <string src="Vent venligst..." id="msg_wait" />
+</stringset>

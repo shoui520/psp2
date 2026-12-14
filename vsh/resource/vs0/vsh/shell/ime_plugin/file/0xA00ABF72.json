@@ -1,0 +1,696 @@
+{
+  "format": "ime_symbols",
+  "entries": [
+    {
+      "ch": "!",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "\"",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "#",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "$",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "%",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "&",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "'",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "(",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": ")",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "*",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "+",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": ",",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": ";",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "<",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "=",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": ">",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "?",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "[",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "\\",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "]",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "^",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "_",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "`",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "{",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "|",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "}",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "~",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "¡",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "¢",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "£",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "¤",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "¥",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "¦",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "§",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "ª",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "«",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "¬",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "°",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "²",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "³",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "´",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "µ",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "·",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "¹",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "º",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "»",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "¼",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "½",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "¾",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "¿",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "×",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "÷",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "‘",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "’",
+      "flags": [
+        "full",
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "‚",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "“",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "”",
+      "flags": [
+        "full",
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "„",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "‹",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "›",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "₩",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "€",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "№",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "、",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "。",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "「",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "」",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "・",
+      "flags": [
+        "jp_full"
+      ]
+    },
+    {
+      "ch": "ー",
+      "flags": [
+        "jp_full"
+      ]
+    },
+    {
+      "ch": "！",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "＃",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "＄",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "％",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "＆",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "（",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "）",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "＊",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "＋",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "，",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "；",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "＜",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "＝",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "＞",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "？",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "［",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "＼",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "］",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "＾",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "＿",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "｀",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "｛",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "｜",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "｝",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "～",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "￥",
+      "flags": [
+        "jp_full"
+      ]
+    },
+    {
+      "ch": "¡!",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "()",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "¿?",
+      "flags": [
+        "full"
+      ]
+    },
+    {
+      "ch": "[]",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "{}",
+      "flags": [
+        "full",
+        "half"
+      ]
+    },
+    {
+      "ch": "「」",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "（）",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "［］",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    },
+    {
+      "ch": "｛｝",
+      "flags": [
+        "jp_full",
+        "zh_full"
+      ]
+    }
+  ]
+}

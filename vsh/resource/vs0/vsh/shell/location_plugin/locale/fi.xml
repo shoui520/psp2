@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Haluatko sallia tämän sovelluksen käyttävän sijaintitietoja?" id="0x914564A1" />
+  <string src="Sijaintitietojen käyttöä ei sallita ikärajoitusten vuoksi." id="0x10601D30" />
+  <string src="Sijaintitietojen käyttäminen ei ole sallittua maassasi/alueellasi." id="0x5AAF0082" />
+  <string src="Sijaintitietojen käyttöä ei sallita lapsilukkoasetusten vuoksi." id="0xE1FE3C09" />
+  <string src="Tätä ominaisuutta ei voi käyttää tämän järjestelmän kanssa." id="0x0D3148F7" />
+  <string src="Tämä palvelu ei ole saatavilla maassasi/alueellasi." id="msg_error_this_service_unavailable_your_country" />
+  <string src="Sijaintitiedot" id="msg_location_data" />
+  <string src="Jos haluat käyttää sijaintitietoja, siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [Sijaintitiedot] ja ota sitten [Käytä sijaintitietoja] -asetus käyttöön.&#xA;Haluatko muuttaa tämän asetuksen nyt?" id="0xA1D4342B" />
+  <string src="Tämä asetus voidaan muuttaa siirtymällä aloitusnäyttöön ja valitsemalla [Asetukset] &gt; [Sijaintitiedot]." id="0xDF706CAA" />
+  <string src="Ei" id="msg_no" />
+  <string src="OK" id="msg_ok" />
+  <string src="Tämä sovellus käyttää sijaintitietoja." id="0x01350D58" />
+  <string src="Kyllä" id="msg_yes" />
+</stringset>

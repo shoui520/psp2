@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="BACK" id="0x265DA6ED" />
+  <string src="切断与PS4™的连接。&#xA;要继续吗？" id="0x2FB5E079" />
+  <string src="无法与PS4™连接。" id="0xB52CBCF5" />
+  <string src="与PS4™的连接已被切断。" id="0xDC11191D" />
+  <string src="无法显示页面。&#xA;若要显示页面，可尝试关闭下列应用程序。" id="0x526227F6" />
+  <string src="现在未使用此画面。" id="0x319BD43B" />
+  <string src="无法显示PS4™的画面。" id="0x83E8E2F1" />
+  <string src="OPTIONS" id="0x2150A70F" />
+  <string src="重试" id="msg_retry_vb" />
+  <string src="滑动：移动" id="0x43EA310F" />
+  <string src="轻触：确定" id="0xB686DC24" />
+</stringset>

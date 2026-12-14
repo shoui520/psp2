@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Du har en invitasjon fra %1." id="msg_invitaion_received" />
+  <string src="[Meldinger] er et program for å sende og motta meldinger mellom spillere som bruker PlayStation™Network.&#xA;For å motta meldinger automatisk må du stille inn intervallet for å motta dem til mellom 15 minutter og 1 time i [Innstillinger]." id="0xF38729BE" />
+  <string src="Du kan nå bruke [Meldinger]" id="0x81FD65CE" />
+  <string src="Du har nye meldinger." id="msg_notification_new_message" />
+  <string src="Du har en gruppeinvitasjon fra %1." id="msg_party_invitaion_received" />
+  <string src="Dette systemet" id="msg_this_system" />
+</stringset>

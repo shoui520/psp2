@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="APN" id="msg_apn" />
+  <string src="Wstecz" id="msg_back" />
+  <string src="Anulowanie...&#xA;Czekaj." id="msg_canceling" />
+  <string src="Zamknij" id="msg_close_vb" />
+  <string src="Połącz się z witryną internetową operatora" id="0x18CED72C" />
+  <string src="Access to your account details" id="0x8847DEB2" />
+  <string src="Przejdź do witryny firmy AT&amp;T" id="0xE98E892B" />
+  <string src="Przejdź do witryny firmy Rogers" id="0xCBB24A2C" />
+  <string src="W celu nawiązania połączenia z witryną internetową operatora nastąpi rozłączenie z bieżącą siecią.&#xA;Czy chcesz kontynuować?" id="0x577EE702" />
+  <string src="Łączenie z witryną internetową operatora..." id="0x27BB2147" />
+  <string src="Wprowadź kod PIN." id="msg_enter_pin" />
+  <string src="Ta aplikacja nie jest zgodna z kartą SIM, która jest w tej chwili włożona do systemu.&#xA;Aby użyć tej karty SIM, przejdź do ekranu głównego i wybierz kolejno opcje [Ustawienia] &gt; [Sieć] &gt; [Ustawienia sieci telefonii komórkowej] &gt; [Ustawienia APN] &gt; [Ustaw ręcznie], a następnie wprowadź potrzebne dane." id="0xFBFBA8E3" />
+  <string src="Nie można odblokować kodu PIN.&#xA;Skontaktuj się z operatorem sieci telefonii komórkowej." id="msg_error_cannot_unlock_pin_contact_operator" />
+  <string src="Nie można nawiązać połączenia z witryną internetową operatora.&#xA;Możliwe, że minął termin odnowienia i przedpłacony plan taryfowy mógł zostać anulowany. Szczegóły znajdziesz w witrynie internetowej operatora przy użyciu komputera PC." id="0x93F3312B" />
+  <string src="Tryb [Sieć telefonii komórkowej] jest wyłączony." id="0x67BF8B17" />
+  <string src="Nie można znaleźć punktu dostępu." id="0x55BE9BF7" />
+  <string src="Nie włożono karty SIM.&#xA;Aby korzystać z sieci telefonii komórkowej, wyłącz ten system, włóż kartę SIM, a następnie uruchom ponownie system." id="0xA48B2F66" />
+  <string src="Kod PIN jest nieprawidłowy.&#xA;Wprowadź go ponownie." id="msg_error_pin_incorrect" />
+  <string src="Kod PIN jest zablokowany.&#xA;W celu odblokowania kodu PIN należy wprowadzić prywatny klucz odblokowania (kod PUK)." id="msg_error_pin_locked_need_puk" />
+  <string src="Nie można skonfigurować ustawień korzystania z sieci telefonii komórkowej.&#xA;Spróbuj ponownie w miejscu, do którego dociera sygnał sieci telefonii komórkowej." id="0xF46A65A9" />
+  <string src="Karta SIM włożona do tego systemu nie jest z nim zgodna.&#xA;&#xA;Aby korzystać z sieci telefonii komórkowej, wyłącz system, włóż zgodną kartę SIM, a następnie uruchom ponownie system." id="0xB903A54A" />
+  <string src="Select your connection:" id="0x8EB94336" />
+  <string src="Ustawienia sieci mobilnej można skonfigurować później." id="0x3EA0154A" />
+  <string src="Czy chcesz nawiązać połączenie z witryną internetową operatora sieci telefonii komórkowej, aby skonfigurować ustawienia korzystania z tej sieci?" id="0x44D0F983" />
+  <string src="Korzystając z systemu PlayStation®Vita, możesz uzyskać dostęp do sieci PlayStation™Network, rozszerzyć opcje gry, a także surfować po Internecie, wszystko to w sieci AT&amp;T Mobile Broadband Network.&#xA;Czy chcesz się teraz zapisać do usługi AT&amp;T Mobile Broadband?" id="0x3E4CE1D1" />
+  <string src="Wybierz nazwę punktu dostępu (APN) do sieci telefonii komórkowej, z której chcesz korzystać." id="0x33D0B25C" />
+  <string src="Połącz" id="0x79356603" />
+  <string src="Nie łącz" id="0xAF425C05" />
+  <string src="Zarejestruj się później / Mam już plan" id="0xFCAF8766" />
+  <string src="Zarejestruj się teraz" id="0x906A9696" />
+  <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
+  <string src="Nawiązując połączenie z witryną internetową operatora sieci telefonii komórkowej, można wywietlić status korzystania z sieci telefonii komórkowej oraz wyświetlić lub zmienić szczegółowe informacje o swoim planie usług." id="0x211FF518" />
+  <string src="Łącząc się z witryną firmy AT&amp;T, można zapisać się do sesji usługi AT&amp;T DataConnect Pass lub wyświetlić szczegóły taryfy." id="0xDF03EE7C" />
+  <string src="Nie trać połączenia.&#xA;Aktywuj łączność Rogers w systemie." id="0xEC186A3B" />
+  <string src="Operator sieci telefonii komórkowej" id="0xE7AABE22" />
+  <string src="Dalej" id="msg_next" />
+  <string src="Wyłącz" id="msg_power_off" />
+  <string src="Prepaid (FOMA High Speed)" id="msg_prepaid_hs_jp" />
+  <string src="Prepaid" id="msg_prepaid_jp" />
+  <string src="Dzięki systemowi PlayStation®Vita można przesyłać dane za pośrednictwem sieci telefonii komórkowej.&#xA;Wybierz opcję [Dalej], aby włączyć funkcję sieci telefonii komórkowej systemu PS Vita." id="0x87EC1EB4" />
+  <string src="Dzięki systemowi PlayStation®Vita można przesyłać dane za pośrednictwem sieci telefonii komórkowej.&#xA;Konfigurowanie ustawień korzystania z sieci telefonii komórkowej..." id="0xB4C8C319" />
+  <string src="Ustaw później" id="msg_set_later" />
+  <string src="Uaktywnienie sieci telefonii komórkowej może potrwać kilka minut.&#xA;Przed korzystaniem z sieci telefonii komórkowej poczekaj kilka minut." id="0x35F4C5F6" />
+  <string src="Pozostała liczba prób: %1" id="msg_times_left_variable" />
+  <string src="Nieznane" id="msg_unknown" />
+</stringset>

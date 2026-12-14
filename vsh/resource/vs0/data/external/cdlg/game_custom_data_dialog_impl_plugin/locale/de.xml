@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Diese Spielbenachrichtigung annehmen" id="0xF61D18D6" />
+  <string src="Empfänger hinzufügen" id="0xF92C8D5D" />
+  <string src="Hinzufügen" id="msg_add_vb" />
+  <string src="Bereits verwendet" id="msg_already_used" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Die Nachricht, die erstellt wird, wird gelöscht.&#xA;Möchtest du fortfahren?" id="0x08502E93" />
+  <string src="Von einem PS3™-System gesendet." id="0x415CD0EE" />
+  <string src="Bearbeiten" id="msg_edit_vb" />
+  <string src="Abgelaufene Zeit: %1" id="0x8C111A52" />
+  <string src="Online-ID eingeben." id="0x5705C250" />
+  <string src="Ein blockierter Spieler kann nicht den Empfängern hinzugefügt werden." id="0xB84276B7" />
+  <string src="Anzeigen aller Informationen nicht möglich.&#xA;Die Nachricht ist zu groß." id="0xF2EB0383" />
+  <string src="Zu wenig Betriebsspeicher." id="0x07E31811" />
+  <string src="Du kannst nur bis zu %1 Dateien an eine Nachricht anhängen." id="0x9A7FBA71" />
+  <string src="Die zu sendende Datei wurde gelöscht." id="0x0FF29FE2" />
+  <string src="Die angehängte Datei ist zu groß." id="msg_error_message_file_size_over" />
+  <string src="Die folgende Online-ID ist nicht registriert.&#xA;Bitte prüfe, dass die richtige Online-ID eingegeben wurde." id="0x74D14C19" />
+  <string src="Aktualisieren gescheitert." id="0x5514BA2D" />
+  <string src="Senden der Nachricht gescheitert." id="0x2C7000CB" />
+  <string src="Senden der Nachricht gescheitert.&#xA;Der [Gesendet]-Ordner ist voll." id="0xA4C7852C" />
+  <string src="Die Nachricht ist zu groß." id="0x9D708FCB" />
+  <string src="Die Datei ist mit dieser Anwendung nicht kompatibel." id="0xF98E171F" />
+  <string src="Läuft ab %1" id="msg_expire_variable" />
+  <string src="Freunde" id="msg_friends" />
+  <string src="Freunden von Freunden" id="msg_friends_of_friends" />
+  <string src="Von" id="msg_from" />
+  <string src="Diese Spielbenachrichtigung kann von diesem System nicht angenommen werden." id="0xAAF5E15D" />
+  <string src="Dieses Objekt ist nicht mehr verfügbar." id="0xD248462C" />
+  <string src="Nur eingeladene Spieler" id="msg_invited_players_only" />
+  <string src="Diesem Spiel beitreten" id="msg_join_this_game" />
+  <string src="Nachrichten" id="msg_messages" />
+  <string src="Du hast eine Spielbenachrichtigung erhalten." id="0x24DDE8F1" />
+  <string src="Online-ID" id="msg_online_id" />
+  <string src="Gib 3 bis 16 Zeichen ein." id="0xE38ABDC6" />
+  <string src="Du kannst Buchstaben, Ziffern, Bindestriche (-) und Unterstriche (_) verwenden." id="0xF95C5E43" />
+  <string src="Das erste Zeichen muss ein Buchstabe sein." id="0x780F5C22" />
+  <string src="Party" id="msg_party_party" />
+  <string src="Spieler: %1" id="0xAC30F199" />
+  <string src="Bitte gib die Online-ID erneut ein und achte darauf, dass folgende Bedingungen erfüllt sind:" id="0x61E9A49C" />
+  <string src="Gemeinsamer Spielverlauf" id="msg_shared_play_history" />
+  <string src="Eine externe Website wird angezeigt." id="0x6C471988" />
+  <string src="An" id="msg_to" />
+  <string src="Aktualisiert" id="msg_updated" />
+</stringset>

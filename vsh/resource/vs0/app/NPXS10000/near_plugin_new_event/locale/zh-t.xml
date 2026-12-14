@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="已找到%1個道具。" id="0x60E12F2C" />
+  <string src="已找到1個道具。" id="0xA24CFC43" />
+  <string src="找到排行榜發生大幅變動的地區。" id="0x256945A7" />
+  <string src="有%1個人在附近玩遊戲。" id="0x27997546" />
+  <string src="有1個人在附近玩遊戲。" id="0xEA34CC5E" />
+  <string src="已在公開線上ID下進行自動near更新。" id="0xE5DD9EFF" />
+  <string src="已匿名進行自動near更新。" id="0xEA26C46B" />
+  <string src="near自動更新失敗。" id="0x2FACB2E7" />
+  <string src="near更新失敗。" id="0x0EA4C2BA" />
+</stringset>

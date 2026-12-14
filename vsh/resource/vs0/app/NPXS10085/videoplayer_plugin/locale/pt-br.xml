@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Conectado usando uma rede móvel.&#xA;As informações podem demorar para serem carregadas e exibidas." id="0xD7857D27" />
+  <string src="Acessibilidade" id="msg_accessibility" />
+  <string src="Configurações avançadas" id="msg_advanced_settings" />
+  <string src="Idioma de áudio" id="msg_audio_language" />
+  <string src="Opções de áudio" id="msg_audio_options" />
+  <string src="Voltar" id="msg_back" />
+  <string src="Preto" id="msg_black" />
+  <string src="Azul" id="msg_blue" />
+  <string src="Legendas" id="msg_cc_captions" />
+  <string src="Cor do fundo" id="msg_cc_captions_background_color" />
+  <string src="Opacidade do fundo" id="msg_cc_captions_background_opacity" />
+  <string src="Cor da janela" id="msg_cc_captions_window_color" />
+  <string src="Opacidade da janela" id="msg_cc_captions_window_opacity" />
+  <string src="Caracteres" id="msg_cc_characters" />
+  <string src="Cor" id="msg_cc_characters_color" />
+  <string src="Bordas" id="msg_cc_characters_edge" />
+  <string src="Cor da borda" id="msg_cc_characters_edge_color" />
+  <string src="Fonte" id="msg_cc_characters_font" />
+  <string src="Opacidade" id="msg_cc_characters_opacity" />
+  <string src="Tamanho" id="msg_cc_characters_size" />
+  <string src="Baixo-relevo" id="msg_cc_edge_depressed" />
+  <string src="Com sombra" id="msg_cc_edge_drop_shadowed" />
+  <string src="Nenhuma" id="msg_cc_edge_none" />
+  <string src="Alto-relevo" id="msg_cc_edge_raised" />
+  <string src="Uniforme" id="msg_cc_edge_uniform" />
+  <string src="This is a sample of the text." id="msg_cc_sample" />
+  <string src="Alterar dispositivo" id="msg_change_device" />
+  <string src="Capítulo" id="msg_chapter" />
+  <string src="Capítulo %1" id="0x81B49FD7" />
+  <string src="Legendas ocultas" id="msg_closed_captioning" />
+  <string src="Reprodução contínua" id="msg_continuous_playback" />
+  <string src="Ciano" id="msg_cyan" />
+  <string src="Padrão" id="msg_default" />
+  <string src="Método de desentrelaçamento" id="msg_deinterlace_method" />
+  <string src="Exibir legendas ocultas conforme especificado pelo conteúdo" id="msg_display_cc_content_specified" />
+  <string src="Exibir legendas conforme especificado pelo conteúdo" id="msg_display_content_specified" />
+  <string src="Insira o código de acesso para permitir o encaminhamento de mídia para o sistema PS TV." id="msg_enter_passcode_media_forwarding" />
+  <string src="A conexão ao sistema PS TV foi perdida." id="msg_error_connection_systemtv_disconnect" />
+  <string src="Não é possível realizar o encaminhamento de mídia de vídeos protegidos por direitos autorais." id="0xC21E9549" />
+  <string src="Não há nenhum vídeo com esse endereço." id="0xAEBC67BB" />
+  <string src="Não há nenhum cartão de memória inserido." id="msg_error_no_mc" />
+  <string src="Não é possível encontrar o sistema PS TV." id="msg_error_no_systemtv_found" />
+  <string src="O código de acesso não está correto." id="msg_error_passcode_incorrect" />
+  <string src="Não há espaço livre suficiente no cartão de memória.&#xA;Para reproduzir este vídeo, crie pelo menos %1 de espaço livre.&#xA;&#xA;Entretanto, talvez seja possível reproduzir outros vídeos." id="0xF2A45467" />
+  <string src="Esse vídeo não pode ser reproduzido." id="0x8E752F7F" />
+  <string src="Não foi possível reproduzir no sistema PS TV." id="msg_error_transport_play" />
+  <string src="Não foi possível reproduzir no sistema PS TV.&#xA;Um aplicativo está em uso no sistema PS TV." id="msg_error_transport_play_application_in_use" />
+  <string src="Não foi possível reproduzir no sistema PS TV.&#xA;[%1] não está instalado no sistema PS TV." id="0x324089F4" />
+  <string src="Não foi possível reproduzir no sistema PS TV.&#xA;No sistema PS TV, é preciso registrar o dispositivo que está conectado a esse sistema. Inicie [Gerenciador de conteúdo] na tela principal do sistema PS TV e selecione o dispositivo que está conectado a esse sistema." id="msg_error_transport_play_not_registered" />
+  <string src="Atualize o [%1] no sistema PS TV." id="0x4DCE4F15" />
+  <string src="Atualize o software de sistema do sistema PS TV." id="msg_error_transport_update_system_software_necessary" />
+  <string src="Fonte %1" id="0x9DEBE345" />
+  <string src="Verde" id="msg_green" />
+  <string src="Intervalos de 1 minuto" id="msg_interval_1min" />
+  <string src="Intervalos de %1 minutos" id="msg_interval_min" />
+  <string src="Intervalos de %1 segundos" id="msg_interval_sec" />
+  <string src="Chinês" id="0x729AF59F" />
+  <string src="Alemão" id="msg_language_de" />
+  <string src="Dinamarquês" id="msg_language_dk" />
+  <string src="Inglês" id="0xA7E3318F" />
+  <string src="Espanhol" id="msg_language_es" />
+  <string src="Finlandês" id="msg_language_fi" />
+  <string src="Francês" id="msg_language_fr" />
+  <string src="Italiano" id="msg_language_it" />
+  <string src="Japonês" id="msg_language_jp" />
+  <string src="Coreano" id="msg_language_kr" />
+  <string src="Holandês" id="msg_language_nl" />
+  <string src="Norueguês" id="msg_language_no" />
+  <string src="Polaco" id="msg_language_pl" />
+  <string src="Português" id="msg_language_pt" />
+  <string src="Russo" id="msg_language_ru" />
+  <string src="Sueco" id="msg_language_se" />
+  <string src="Turco" id="msg_language_tr" />
+  <string src="Esquerdo" id="msg_left" />
+  <string src="Esquerdo + Direito" id="0x0B76E8C3" />
+  <string src="Magenta" id="msg_magenta" />
+  <string src="Minha preferência de idioma" id="msg_my_language_preference" />
+  <string src="Normal" id="msg_normal" />
+  <string src="Desativado" id="msg_off" />
+  <string src="Original" id="msg_original" />
+  <string src="Alguma mídia está sendo reproduzida no sistema PS TV." id="0x67E1BE95" />
+  <string src="Vermelho" id="msg_red" />
+  <string src="Repetir" id="msg_repeat" />
+  <string src="Redefinir" id="msg_reset_vb" />
+  <string src="Direito" id="msg_right" />
+  <string src="Busca de cena" id="msg_scene_search" />
+  <string src="Modo de tela" id="msg_screen_mode" />
+  <string src="Configurações" id="msg_settings" />
+  <string src="Mostrar legendas ocultas" id="msg_show_closed_captioning" />
+  <string src="Pular usando os botões L/R" id="msg_skip_lr_buttons" />
+  <string src="Idioma de legenda" id="msg_subtitle_language" />
+  <string src="Configurações de legendas" id="msg_subtitle_settings" />
+  <string src="Para realizar essa operação, o aplicativo a seguir, que está em uso no sistema PS TV, será fechado.&#xA;Deseja continuar?" id="msg_teleport_close_following_application_conf" />
+  <string src="Tipo %1" id="0xE1E9CDFA" />
+  <string src="%1%%" id="msg_variable_percent" />
+  <string src="%1 segundos" id="0xB48942BE" />
+  <string src="Se o seu idioma preferencial não estiver disponível no vídeo que está sendo usado, a reprodução será iniciada em um idioma que estiver disponível." id="msg_video_language_setting_info" />
+  <string src="Volume" id="msg_volume" />
+  <string src="Branco" id="msg_white" />
+  <string src="Amarelo" id="msg_yellow" />
+  <string src="Zoom" id="msg_zoom" />
+</stringset>

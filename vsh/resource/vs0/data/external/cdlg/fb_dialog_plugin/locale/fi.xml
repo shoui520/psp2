@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Salli" id="msg_allow" />
+  <string src="Älä salli" id="msg_do_not_allow" />
+  <string src="PS Vita- tai PS TV -järjestelmän Facebook-ominaisuudet eivät ole enää saatavana." id="0xB6EC6B9B" />
+  <string src="Tämän sovelluksen Facebook-ominaisuus ei ole enää saatavilla." id="0x550F495B" />
+  <string src="Facebook-palvelimeen ei saatu yhteyttä.&#xA;Yritä uudelleen myöhemmin." id="0xCB616026" />
+  <string src="Tilillesi ei sallita tämän ominaisuuden käyttöä." id="msg_error_use_this_service_subaccount" />
+  <string src="Facebook" id="msg_facebook" />
+  <string src="&quot;%1&quot; pyytää lupaa käyttää Facebook-profiilisi perustietoja. Haluatko sallia perustietojesi käytön?&#xA;Jos valitset [Salli], Facebookia tukevat sovellukset voivat hakea perustietosi ja näyttää ne muille käyttäjille kyseisissä sovelluksissa. Perustiedot käsittävät nimen, profiilikuvan, sukupuolen, verkostot, käyttäjätunnuksen, ystäväluettelon ja kaikki muut muiden kanssa jakamasi tiedot.&#xA;Jos haluat muuttaa tämän asetuksen myöhemmin, siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Salli pääsy sovelluksista]." id="0x9256C1F4" />
+  <string src="Sähköposti" id="msg_fb_email" />
+  <string src="Sähköpostiosoite tai salasana on virheellinen." id="0xFAC09E9B" />
+  <string src="Kirjaudu sisään" id="msg_fb_login" />
+  <string src="&quot;%1&quot; pyytää lupaa käyttää Facebook-profiilisi perustietoja.&#xA;Jos kirjaudut Facebookiin tästä näytöstä, Facebookia tukevat sovellukset voivat hakea perustietosi ja näyttää ne muille käyttäjille kyseisissä sovelluksissa. Perustiedot käsittävät nimen, profiilikuvan, sukupuolen, verkostot, käyttäjätunnuksen, ystäväluettelon ja kaikki muut muiden kanssa jakamasi tiedot.&#xA;Jos haluat muuttaa tämän asetuksen myöhemmin, siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Salli pääsy sovelluksista]." id="0xBC990EBE" />
+  <string src="Käyttöoikeuspyyntö" id="msg_fb_request_for_permission" />
+  <string src="&quot;%1&quot; pyytää lupaa seuraavaan:" id="0x1979F4A8" />
+  <string src="Jos sinulla ei ole Facebook-tiliä, luo tili osoitteessa www.facebook.com käyttäen tietokonetta." id="0x301B1E2A" />
+</stringset>

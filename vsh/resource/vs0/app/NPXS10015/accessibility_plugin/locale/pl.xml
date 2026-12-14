@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tekst pogrubiony" id="msg_acc_bold_text" />
+  <string src="Przypisanie przycisków" id="msg_acc_button_assign" />
+  <string src="Włącz niestandardowe przypisanie przycisków" id="msg_acc_button_assign_enable" />
+  <string src="Dostosuj przypisanie przycisków" id="msg_acc_button_change" />
+  <string src="Anuluj powiększenie" id="msg_acc_cancel_zoom" />
+  <string src="Wysoki kontrast" id="msg_acc_contrast" />
+  <string src="Dostosuj kolory tekstu i tła, by poprawić czytelność elementów na ekranie." id="msg_acc_contrast_info" />
+  <string src="Tej funkcji możesz użyć tylko z kontrolerem 1." id="0x4876DD81" />
+  <string src="Odwróć kolory" id="msg_acc_invert_colors" />
+  <string src="Większy tekst" id="msg_acc_larger_text" />
+  <string src="Dodaj do menu podręcznego" id="msg_acc_quick_menu" />
+  <string src="Dodaj ustawienia ułatwień dostępu do menu podręcznego. Aby wyświetlić menu podręczne, naciśnij i przytrzymaj przycisk PS." id="msg_acc_quick_menu_info" />
+  <string src=" + :" id="0x63A47EB9" />
+  <string src="Ułatwienia dostępu" id="msg_accessibility" />
+  <string src="Ustawienia zaawansowane" id="msg_advanced_settings" />
+  <string src="Czarny" id="msg_black" />
+  <string src="Niebieski" id="msg_blue" />
+  <string src="Napisy" id="msg_cc_captions" />
+  <string src="Kolor tła" id="msg_cc_captions_background_color" />
+  <string src="Nieprzezroczystość tła" id="msg_cc_captions_background_opacity" />
+  <string src="Kolor okien" id="msg_cc_captions_window_color" />
+  <string src="Nieprzezroczystość okien" id="msg_cc_captions_window_opacity" />
+  <string src="Znaki" id="msg_cc_characters" />
+  <string src="Kolor" id="msg_cc_characters_color" />
+  <string src="Kontury" id="msg_cc_characters_edge" />
+  <string src="Kolor konturów" id="msg_cc_characters_edge_color" />
+  <string src="Czcionka" id="msg_cc_characters_font" />
+  <string src="Nieprzezroczystość" id="msg_cc_characters_opacity" />
+  <string src="Rozmiar" id="msg_cc_characters_size" />
+  <string src="Obniżone" id="msg_cc_edge_depressed" />
+  <string src="Z cieniem" id="msg_cc_edge_drop_shadowed" />
+  <string src="Brak" id="msg_cc_edge_none" />
+  <string src="Podwyższone" id="msg_cc_edge_raised" />
+  <string src="Jednolite" id="msg_cc_edge_uniform" />
+  <string src="This is a sample of the text." id="msg_cc_sample" />
+  <string src="System zamknie wszystkie używane aplikacje w celu zastosowania zmian ustawień.&#xA;Czy chcesz kontynuować?" id="0xD9C87BDD" />
+  <string src="Napisy" id="msg_closed_captioning" />
+  <string src="Potwierdzaj" id="0x1D41314F" />
+  <string src="Niebieskozielony" id="msg_cyan" />
+  <string src="Wyświetlaj napisy zgodnie z ustawieniami zawartości" id="msg_display_cc_content_specified" />
+  <string src="Czcionka %1" id="0x9DEBE345" />
+  <string src="Zielony" id="msg_green" />
+  <string src="Magenta" id="msg_magenta" />
+  <string src="Przenieś" id="0x86D7A92C" />
+  <string src="Czerwony" id="msg_red" />
+  <string src="Zresetuj" id="msg_reset_vb" />
+  <string src="Wyświetl napisy" id="msg_show_closed_captioning" />
+  <string src="Biały" id="msg_white" />
+  <string src="Żółty" id="msg_yellow" />
+  <string src="Powiększenie" id="msg_zoom" />
+</stringset>

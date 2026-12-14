@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="繼續" id="0xE575FEFD" />
+  <string src="無法啟動應用程式。" id="0x78D452F9" />
+  <string src="載入中……" id="0x7D0776AD" />
+  <string src="無法刪除資料。&#xA;按下「OK」即可結束&quot;near&quot;和其LiveArea™。&#xA;請再次啟動&quot;near&quot;，重新執行資料刪除。" id="0x52920289" />
+  <string src="無法刪除。按下「OK」即可結束&quot;near&quot;和其LiveArea™。請先結束支援&quot;near&quot;道具的遊戲後，再重新啟動&quot;near&quot;。" id="0xE3E172C7" />
+  <string src="無法啟動應用程式。需先將&quot;near&quot;格式化。若刪除所有&quot;near&quot;的資料，你找到的道具、遇過的人和排行榜等記錄即會被刪除。" id="0x221A5284" />
+  <string src="無法啟動應用程式。請嘗試重新啟動PS Vita。" id="0x90BC03C2" />
+  <string src="自動設定" id="0x9CFC2D09" />
+  <string src="使用&quot;near&quot;看看您周圍的玩者&#xA;正在遊玩什麼遊戲。" id="0x87807EDC" />
+  <string src="已刪除所有資料。&#xA;按下「OK」即可結束&quot;near&quot;和其LiveArea™。&#xA;若要使用&quot;near&quot;，請再次啟動&quot;near&quot;。" id="0xA5B76643" />
+  <string src="刪除所有資料" id="0x1E535358" />
+  <string src="刪除所有資料中……&#xA;請勿關閉電源。" id="0xEE22330E" />
+  <string src="1分鐘後&#xA;即可再次進行更新。" id="0xA941CAAA" />
+  <string src="%1分鐘後&#xA;即可再次進行更新。" id="0x1B6607E5" />
+  <string src="啟動" id="0xDB6A2C26" />
+</stringset>

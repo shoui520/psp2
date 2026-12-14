@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Applikation" id="msg_application" />
+  <string src="Det här systemet är anslutet med ett mobilt nätverk.&#xA;Om du laddar ned mycket innehåll rekommenderar vi att du använder Wi-Fi." id="0xC3906886" />
+  <string src="Om du vill kontrollera nedladdningens status trycker du på PS-knappen och pekar därefter på notisindikator i skärmens övre högra hörn." id="0xF6F43670" />
+  <string src="Ladda ned" id="0xA3C8EA77" />
+  <string src="Laddar ned..." id="msg_downloading" />
+  <string src="Kunde inte ladda ned.&#xA;Du kan inte utföra fler nedladdningar nu. Vänta en stund och försök sedan ladda ned på nytt." id="0x162E8F16" />
+  <string src="Kunde inte ladda ned.&#xA;Det finns inte tillräckligt med ledigt utrymme på minneskortet. Frigör minst %1 ledigt utrymme på minneskortet och försök sedan ladda ned på nytt." id="0x14CAE26F" />
+  <string src="Kunde inte ladda ned.&#xA;Sätt i ett minneskort och försök sedan ladda ned på nytt." id="0xD86752E2" />
+  <string src="Kunde inte ladda ned.&#xA;En Wi-Fi-anslutning krävs för att ladda ned det här innehållet." id="0xD09E6F9D" />
+  <string src="Systemets arbetsminne är lågt." id="0x07E31811" />
+  <string src="Du kan inte spara mer innehåll i [%1]." id="msg_error_save_content_db_over" />
+  <string src="En Wi-Fi-anslutning krävs för att ladda upp innehåll på %1 eller mer." id="msg_error_wifi_connection_required_upload_over_variable" />
+  <string src="Det finns inte tillräckligt med ledigt utrymme på minneskortet." id="msg_mc_full" />
+  <string src="Musik" id="msg_music" />
+  <string src="Namn" id="msg_name" />
+  <string src="Kan inte ladda ned med det här systemet." id="0xB7548437" />
+  <string src="Foton" id="msg_photos" />
+  <string src="Nedladdning av innehåll på %1 eller mer startar automatiskt om du ansluter via Wi-Fi." id="0xDBF9FEB4" />
+  <string src="Spara" id="0xE27ED614" />
+  <string src="Storlek" id="msg_size" />
+  <string src="Okänd" id="msg_unknown" />
+  <string src="Videor" id="msg_videos" />
+</stringset>

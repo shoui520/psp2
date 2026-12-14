@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tümü" id="msg_all" />
+  <string src="Telif Hakkı" id="msg_copyright" />
+  <string src="Tarih" id="msg_date" />
+  <string src="Açıklama" id="msg_description" />
+  <string src="Hafıza kartına erişilemiyor." id="0xC1DD3600" />
+  <string src="Hafıza kartı takılı değil." id="msg_error_no_mc" />
+  <string src="Ebeveyn kontrolleri nedeniyle bu içeriğin kullanımına izin verilmiyor." id="0x0305CB59" />
+  <string src="Klasörler" id="msg_folders" />
+  <string src="Bilgi" id="msg_information" />
+  <string src="Seviye %1" id="msg_level_variable" />
+  <string src="Ad" id="msg_name" />
+  <string src="Çalma listesi yok." id="msg_no_playlists" />
+  <string src="Video yok." id="msg_no_videos" />
+  <string src="Yok" id="msg_none" />
+  <string src="Diğer" id="msg_other" />
+  <string src="Ebeveyn Kontrolleri" id="msg_parental_controls" />
+  <string src="Oynatma Zamanı" id="msg_playing_time" />
+  <string src="Çözünürlük" id="msg_resolution" />
+  <string src="Boyut" id="msg_size" />
+  <string src="Güncelleme Tarihi" id="msg_updated" />
+  <string src="Videolar" id="msg_videos" />
+  <string src="Lütfen bekleyin..." id="msg_wait" />
+</stringset>

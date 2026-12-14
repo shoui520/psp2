@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Ayuda" id="0x8C1E0C5C" />
+  <string src="Jugadores con ID online no compartida" id="0x06E91980" />
+  <string src="Exclamación" id="0xF94F303E" />
+  <string src="Icono del juego" id="msg_near_game_icon" />
+  <string src="Icono de Objetos" id="0x7621E389" />
+  <string src="Corazón" id="msg_near_heart_mark" />
+  <string src="Usuarios que no han compartido su ID online." id="0x3E2E7D86" />
+  <string src="Se muestra al lado de los juegos que has descubierto por primera vez." id="0x8E508330" />
+  <string src="Se muestra al lado de los Objetos que has descubierto por primera vez." id="0x8C7F9F1E" />
+  <string src="Toca para ver la pantalla de Voz de los jugadores." id="0x79CB3FA4" />
+  <string src="Se muestra al lado de juegos con Enganche alto." id="0x6191C5C1" />
+  <string src="Toca para ver la pantalla de Tabla local." id="0xE17E1C81" />
+  <string src="Toca para ver un listado de juegos recientes." id="0x334C0846" />
+  <string src="Te permite ver Objetos y usuarios de &quot;near&quot; cercanos." id="0xC8B9D48E" />
+  <string src="Se muestra al lado de juegos en los que el número de jugadores ha aumentado drásticamente." id="0x4E1BE289" />
+  <string src="Toca para ver un listado de tus juegos más recientes." id="0xC6696A9F" />
+  <string src="Si no compartes tu ID online, no podrás ver la información de otros usuarios en el radar de paseo.&#xA;Tampoco podrás conseguir Objetos." id="0x9811BF6D" />
+  <string src="Botón de la Tabla local" id="msg_near_local_chart_button" />
+  <string src="Jugadores con ID online compartida" id="0x666FBEF1" />
+  <string src="Radar de paseo" id="0x33D08FCA" />
+  <string src="Marca &quot;Arriba&quot;" id="0x243F4F8D" />
+  <string src="Tú" id="0x96EDB0AE" />
+  <string src="Usuario (cuando no compartes tu ID online) " id="0x9BC2C343" />
+</stringset>

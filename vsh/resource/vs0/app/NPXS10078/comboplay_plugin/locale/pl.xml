@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Wstecz" id="msg_back" />
+  <string src="Anuluj" id="msg_cancel_vb" />
+  <string src="Funkcja Cross-Controller umożliwia granie w gry na dwóch ekranach dzięki bezprzewodowemu połączeniu tego systemu i systemu PS3™. Ta aplikacja skonfiguruje ten system do używania funkcji Cross-Controller. Postępuj zgodnie z instrukcjami na ekranie, aby pobrać wymaganą aplikację do tego systemu." id="0x31F9D584" />
+  <string src="Pobieranie..." id="msg_downloading" />
+  <string src="Nie można pobrać zawartości." id="0xE9FB03BC" />
+  <string src="Nie można pobrać zawartości.&#xA;Nie można pobrać więcej zawartości. Poczekaj chwilę, a następnie spróbuj ponownie pobrać zawartość." id="0x162E8F16" />
+  <string src="Nie można pobrać zawartości.&#xA;Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca. Zwolnij co najmniej %1 wolnego miejsca na karcie pamięci, a następnie spróbuj ponownie pobrać zawartość." id="0x14CAE26F" />
+  <string src="Nie można pobrać zawartości.&#xA;Włóż kartę pamięci, a następnie spróbuj ponownie pobrać zawartość." id="0xD86752E2" />
+  <string src="Wystąpił błąd." id="msg_error_occurred" />
+  <string src="Należy zaktualizować oprogramowanie systemu PS3™." id="0x103D29BC" />
+  <string src="Następująca aplikacja jest już zainstalowana." id="0xF494395B" />
+  <string src="Dalej" id="msg_next" />
+  <string src="Przygotowywanie do pobierania...&#xA;Czekaj." id="0xF0C10BDE" />
+  <string src="Naciśnij przycisk PS. Po powrocie do ekranu LiveArea™ rozpocznie się instalacja aplikacji.&#xA;Aby grać z wykorzystanie funkcji Cross-Controller, wybierz zainstalowaną aplikację na ekranie głównym." id="0x662418BD" />
+  <string src="W systemie PS3™ uruchom oprogramowanie obsługujące funkcję Cross-Controller." id="0x2CB97886" />
+  <string src="Rozpocznij" id="0xDB6A2C26" />
+  <string src="Należy zaktualizować oprogramowanie tego systemu." id="0x6578516F" />
+  <string src="Aktualizuj oprogramowanie systemu" id="msg_update_system_software" />
+</stringset>

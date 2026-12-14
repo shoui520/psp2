@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Please enter PS4 IP Address" id="0x9473F9B2" />
+  <string src="★IP Direct Input" id="0xFFA0D209" />
+  <string src="★Disable PROHIBIT" id="0x4997CE2A" />
+  <string src="★Select Key Assign" id="0xC0463708" />
+  <string src="★3G network" id="0x85D3D778" />
+  <string src="★Show Connection Quality Graph" id="0xB822F334" />
+  <string src="Please select the key assign type" id="0x353CCC41" />
+  <string src="Pattern A" id="0x0AAE6C96" />
+  <string src="Pattern B" id="0x14DA8BB2" />
+  <string src="Pattern C" id="0x85516E44" />
+  <string src="Pattern D" id="0x859A109E" />
+  <string src="Pattern E" id="0x039420B6" />
+  <string src="Pattern F" id="0x65BD2889" />
+  <string src="Pattern G" id="0x5693A9F6" />
+  <string src="Pattern H" id="0xE104C0CA" />
+  <string src="1." id="0xBDF8F1E0" />
+  <string src="2." id="0xAC2FBF0A" />
+  <string src="XXXXXXXX" id="0x059C0C5B" />
+  <string src="PROHIBIT通知を無効にしますか？" id="0x2D32EA86" />
+  <string src="無効にしました" id="0xCA554191" />
+  <string src="" id="0x446010EA" />
+  <string src=" " id="0x7FC349CB" />
+  <string src="%1 / %2" id="msg_remoteplay_manual_page" />
+  <string src="Change 3G connection mode" id="0x1F04A43B" />
+  <string src="3G enabled" id="0x7DE471AF" />
+  <string src="3G disabled" id="0xA4953BD8" />
+  <string src="Show Connection Quality Graph" id="0x83B9F74E" />
+  <string src="enabled" id="0x24C03D2D" />
+  <string src="disabled" id="0xA09FCC1D" />
+  <string src="-" id="0xB17FD13F" />
+  <string src="★Dolce Streaming Resolution" id="0x107E8A6F" />
+  <string src="540p" id="0x8AFCCC9F" />
+  <string src="720p" id="0x43A6A669" />
+  <string src="360p" id="0x5ADFA7DF" />
+  <string src="★Band Width Limit" id="0x2FA6F86F" />
+  <string src="default" id="0x517F7AF1" />
+  <string src="12M" id="0xF655960F" />
+  <string src="10M" id="0xA777EC1C" />
+  <string src="8M" id="0x83A62DF3" />
+  <string src="6M" id="0x2A95C46A" />
+  <string src="4M" id="0xC94284DE" />
+  <string src="2M" id="0x7644149C" />
+  <string src="1M" id="0x90FA009F" />
+  <string src="★User Ephemeral Port" id="0x6A76695A" />
+  <string src="disabled" id="0x99EACD55" />
+  <string src="enabled" id="0x26AB34A1" />
+  <string src="★Streaming FPS" id="0x4156B33D" />
+  <string src="30fps" id="0x2D4AAC36" />
+  <string src="60fps" id="0x6881090F" />
+  <string src="PS4™で[設定] &gt; [リモートプレイ接続設定] &gt; [機器を登録する]を選んで、表示される番号を以下のボックスに入力してください。 " id="0xE992FEA6" />
+  <string src="1" id="0xFB8108B4" />
+  <string src="2" id="0x3F7D3232" />
+  <string src="3" id="0x4E36E4D6" />
+  <string src="4" id="0x69117A85" />
+  <string src="5" id="0x189663DB" />
+  <string src="6" id="0xC723A3E4" />
+  <string src="7" id="0xF7E34160" />
+  <string src="8" id="0x562B297D" />
+  <string src="9" id="0xD67D67F2" />
+  <string src="0" id="0x08B09508" />
+  <string src="L2" id="0x661657EE" />
+  <string src="R2" id="0x31CB3DDE" />
+  <string src="★Network Emulation" id="msg_network_emulation" />
+  <string src="Disabled" id="0x2B99C400" />
+  <string src="Delay" id="0x43B6AF58" />
+  <string src="[ms]" id="0xE565C341" />
+  <string src="Bandwidth Limit" id="0x0377EDA5" />
+  <string src="[kbps]" id="0x4AA9BEB2" />
+  <string src="Packet Loss" id="0xA807BB18" />
+  <string src="[%]" id="0x970E0BD7" />
+  <string src="Delay Time    [%1]ms&#xA;Bandwidth Limit    [%2]kbps&#xA;Packet Loss    [%3]%%" id="0xC4F0A410" />
+  <string src="Show ifconfig" id="0xA26DF650" />
+  <string src="DisconnectCause:%1&#xA;NetQualityParam [%2]&#xA;  bandWidth[%3:%4] loss[%5:%6] rtt[%7:%8]" id="0xC52EDD0C" />
+  <string src="[Client] WiFi Enable:%1 dBm:%2 percent:%3" id="0x4A3D2950" />
+  <string src="[Server] WiFi Enable:%1 dBm:%2 percent:%3" id="0x652C8827" />
+  <string src="connect error" id="0x965C439E" />
+  <string src="senkusha error" id="0x2011819C" />
+  <string src="gaikai error" id="0xD384E31A" />
+  <string src="quality error" id="0xD25703A6" />
+  <string src="invalid error" id="0xB6EF067D" />
+  <string src="normal terminate" id="0x472BC41B" />
+  <string src="enable" id="0x2C711254" />
+  <string src="disable" id="0xEAD8D4B0" />
+  <string src="valid" id="0x17917C21" />
+  <string src="invalid" id="0x14ECDC39" />
+  <string src="○" id="0x900779BC" />
+  <string src="×" id="0xBBF8899C" />
+  <string src="★Show Previous Connection Status" id="0x899ADED0" />
+  <string src="★リモートプレイの映像の解像度を設定します。&#xA;映像や音声が途切れる場合は、[低]をお試しください。" id="0xD7B5574D" />
+  <string src="★Low(360p)" id="0xB256FA30" />
+  <string src="戻る" id="msg_back" />
+  <string src="ボタンガイド" id="msg_button_guide" />
+  <string src="リモートプレイで接続するPS4™を変更する" id="0xE353EC32" />
+  <string src="通信環境を確認中です..." id="0x100DD3C1" />
+  <string src="PS4™との接続が途切れそうなときには、このアイコンが表示されます。" id="0xF39D4A5B" />
+  <string src="同じネットワークに接続している他の機器が大量の通信をしている可能性があります。他の機器をネットワークから切断するか、通信が終わるまでお待ちください。" id="0x35A04D38" />
+  <string src="LANケーブルを使って、PS4™をネットワークに接続してください。" id="0x4D747EDF" />
+  <string src="LANケーブルを使って、本機をネットワークに接続してください。" id="0x6CA0957C" />
+  <string src="ネットワークの接続速度が十分でない可能性があります。" id="0x85BF8B57" />
+  <string src="一時的にネットワークが混雑している可能性があります。" id="0xBE2B5918" />
+  <string src="本機とPS4™の間に障害物がないか確認してください。" id="0x152B02A3" />
+  <string src="本機とアクセスポイントの距離を近づけてください。" id="0x9A310D9E" />
+  <string src="本機とアクセスポイントの間に障害物がないか確認してください。" id="0xB25F2A56" />
+  <string src="本機とPS4™の距離を近づけてください。" id="0x6F24EE1E" />
+  <string src="PS4™が設置されている場所から遠く離れていると、接続できない可能性があります。" id="0xD676E0F2" />
+  <string src="閉じる" id="msg_close_vb" />
+  <string src="PS4™に直接接続する" id="msg_connect_directly_ps4" />
+  <string src="PS4™で[設定] &gt; [リモートプレイ接続設定] &gt; [PS Vita/PS TVと直接接続する]をオンにしてください。" id="0x6031D8E1" />
+  <string src="PS4™に接続中です..." id="msg_connecting_ps4" />
+  <string src="PS4™への接続を切断します。&#xA;よろしいですか？" id="0x2FB5E079" />
+  <string src="タッチフィードバックを表示する" id="0x0A09B87D" />
+  <string src="ツールバーを表示する" id="msg_display_toolbar" />
+  <string src="PS4™に接続できませんでした。" id="0xB52CBCF5" />
+  <string src="PS4™に接続できませんでした。&#xA;PS4™で[設定] &gt; [サウンドとスクリーン] &gt; [映像出力設定] &gt; [解像度]を[480p]よりも高画質に変更してください。" id="0x090911D8" />
+  <string src="PS4™に接続できませんでした。&#xA;PS4™で他のユーザーがリモートプレイを利用しています。" id="0x48BCB2D8" />
+  <string src="番号が正しい場合は、この方法では接続できません。[PS4™に直接接続する]を選んでください。" id="0x6085C5AB" />
+  <string src="PS4™に接続できませんでした。入力した番号が正しいか確認してください。" id="0xCA30F49E" />
+  <string src="PS4™に接続できませんでした。&#xA;PS4™で[設定] &gt; [リモートプレイ接続設定] &gt; [リモートプレイを有効にする]をオンにしてください。" id="0x333B0E52" />
+  <string src="番号が間違っている場合は、[戻る]を選んで、正しい番号を入力してください。" id="0xD590C428" />
+  <string src="PS4™への接続が切断されました。" id="0xDC11191D" />
+  <string src="入力した番号が間違っています。" id="0x47992A84" />
+  <string src="パスコードが間違っています。" id="msg_error_passcode_incorrect" />
+  <string src="時間内にPS4™に接続できませんでした。" id="0x6E34F330" />
+  <string src="PS4™でエラーが起きました。&#xA;PS4™を再起動してください。" id="0x227D1584" />
+  <string src="PS4™を登録できませんでした。" id="0x51BDE75D" />
+  <string src="PS4™に接続できませんでした。&#xA;PS4™に接続できるコントローラーの数が上限に達しています。" id="0x6055C967" />
+  <string src="初期化できませんでした。" id="msg_error_restore" />
+  <string src="現在、ネットワークの接続速度が十分でないため、リモートプレイを始められません。" id="0x46635CFD" />
+  <string src="番号が間違っています。" id="0xFAAB5B27" />
+  <string src="他のユーザーの番号が入力されています。&#xA;あなたがPS4™にログインして、[設定] &gt; [リモートプレイ接続設定] &gt; [機器を登録する]を選んで、PS4™の画面の番号を本機に入力してください。" id="0x8B81A07C" />
+  <string src="フレームレート" id="msg_frame_rate" />
+  <string src="＜ヒント＞" id="0x9F9F473C" />
+  <string src="LiveArea™" id="msg_livearea" />
+  <string src="PS4™にログインするパスコードを入力してください。" id="0x790CCC4F" />
+  <string src="PS4™にログインできませんでした。" id="0x8A5D28C3" />
+  <string src="PS4™にログインできませんでした。&#xA;同時にPS4™にログインできるのは4人だけです。" id="0x7315D978" />
+  <string src="PS4™に接続したあとに、コントローラーを%1台まで使うことができます。追加するコントローラーのPSボタンを押してください。" id="0x52B5A6F2" />
+  <string src="次へ" id="msg_next" />
+  <string src="標準" id="msg_nrml" />
+  <string src="あなたが入力した番号:" id="msg_number_entered" />
+  <string src="現在のPS4™からの画面は、リモートプレイでは表示できません。&#xA;PS4™のあなたのホーム画面を表示するには、ツールバーのPSボタンをタップしてください。" id="0x0EC554E3" />
+  <string src="現在のPS4™からの画面は、リモートプレイでは表示できません。&#xA;PS4™のあなたのホーム画面を表示するには、ツールバーのPSボタンを選んでください。" id="0x2430CF21" />
+  <string src="PS4™" id="msg_ps4" />
+  <string src="どの機能を使ってPS4™に接続しますか？" id="0x01373780" />
+  <string src="PS4™が見つかりませんでした。手動で本機にPS4™を登録する必要があります。&#xA;&#xA;PS4™で[設定] &gt; [リモートプレイ接続設定] &gt; [機器を登録する]を選んで、表示される番号を以下のボックスに入力してください。" id="0x6BA484AD" />
+  <string src="PS4™の[機器を登録する]に表示されている番号を以下のボックスに入力してください。" id="0xB4A10FED" />
+  <string src="[戻る]を選んでもう一度番号を入力するか、[PS4™に直接接続する]*を選んで本機とPS4™を直接接続してください。" id="0xBC87ED8A" />
+  <string src="* ルーターがなくても、Wi-Fiで本機とPS4™を直接接続することができます。" id="0xF1AC99A1" />
+  <string src="PS4™で[設定] &gt; [リモートプレイ接続設定] &gt; [機器を登録する]を選んで、表示される番号を以下のボックスに入力してください。" id="0x48C77813" />
+  <string src="高" id="msg_quality_high" />
+  <string src="背面タッチパッド" id="msg_rear_touch_pad" />
+  <string src="登録" id="0x2225E0F2" />
+  <string src="登録中です..." id="0xF83D2B89" />
+  <string src="リモートプレイ" id="msg_remote_play" />
+  <string src="PS4™に接続できませんでした。&#xA;リモートプレイを始めるには、リモートプレイで利用できないアプリケーションや機能をPS4™で終了する必要があります。" id="0x811AA9D3" />
+  <string src="リモートプレイの映像の滑らかさを設定します。&#xA;高速なネットワークをお使いの方は[高]をお試しください。ただし、[高]を選ぶと、リモートプレイ中はPS4™のゲームプレイの録画が一時停止されます。" id="0x1C85AF7F" />
+  <string src="リモートプレイのビデオ品質" id="0xE8B6F4FD" />
+  <string src="PS4™の画面を本機に表示して、PS4™を本機で操作します。" id="0x80474C3A" />
+  <string src="リモートプレイの映像の解像度を設定します。&#xA;映像や音声が途切れる場合は、[低(360p)]をお試しください。" id="0x37F2EABE" />
+  <string src="リモートプレイの映像の解像度を設定します。&#xA;映像や音声が途切れる場合は、[標準(540p)]をお試しください。" id="0xC35F8EDE" />
+  <string src="前回リモートプレイで接続したPS4™とは違うPS4™に接続するには、[リモートプレイで接続するPS4™を変更する]を選んでください。" id="0xFDD7CB70" />
+  <string src="PS4™の電源が切れているときには、接続できません。" id="0x6B00579A" />
+  <string src="PS4™がスタンバイモードのときでも接続できます。PS4™で[設定] &gt; [省電力設定] &gt; [スタンバイモード中の機能を設定する] &gt; [ネットワーク経由でPS4の電源を入れられる]をオンにしてください。" id="0x3135FECF" />
+  <string src="インターネット経由で接続するには、PS4™で[設定] &gt; [PlayStation™Network/アカウント管理] &gt; [いつも使うPS4として登録する] &gt; [登録する]を選んでください。" id="0xEB91D9B3" />
+  <string src="解像度" id="msg_resolution" />
+  <string src="高(720p)" id="0x24F1BCFB" />
+  <string src="低(360p)" id="0xA62E5364" />
+  <string src="標準(540p)" id="0xD33C9F72" />
+  <string src="設定を初期化すると、このアプリケーションの設定が初期値に戻ります。" id="0xCD11DFE0" />
+  <string src="設定を初期化する" id="msg_restore_settings" />
+  <string src="初期化" id="0xC87291EE" />
+  <string src="初期化しました。" id="0xCC9C1DF9" />
+  <string src="検索をスキップしました。手動で本機にPS4™を登録する必要があります。&#xA;&#xA;PS4™で[設定] &gt; [リモートプレイ接続設定] &gt; [機器を登録する]を選んで、表示される番号を以下のボックスに入力してください。" id="0x9ADC864B" />
+  <string src="PS4™を検索中です..." id="msg_searching_ps4" />
+  <string src="家の中を検索中です..." id="0x19551EC9" />
+  <string src="インターネット経由で検索中です..." id="0xB91F0AA8" />
+  <string src="PS4™が見つかるまでに、数分かかることがあります。" id="0xFD5BBC5D" />
+  <string src="セカンドスクリーン" id="msg_second_screen" />
+  <string src="PS4™でセカンドスクリーン対応のゲームをプレイするときに、本機をPS4™の2番目の画面として使います。" id="0xBEA9DA2D" />
+  <string src="設定" id="msg_settings" />
+  <string src="スキップ" id="msg_skip" />
+  <string src="標準" id="0x9918811E" />
+  <string src="タッチスクリーン" id="msg_touchscreen" />
+  <string src="PS4™の電源をオンにしています..." id="0xE5F5677C" />
+  <string src="PS4™のシステムソフトウェアをアップデートしてください。" id="0xE9742534" />
+</stringset>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="A eliminar dados corrompidos na base de dados da aplicação de correio eletrónico..." id="0xB03CB216" />
+  <string src="Correio eletrónico" id="msg_email" />
+  <string src="Formatação da base de dados da aplicação de correio eletrónico concluída.&#xA;&#xA;Pretende eliminar a lista de contactos?" id="0x1889AD91" />
+  <string src="A base de dados da aplicação de correio eletrónico está corrompida.&#xA;Pretende formatar a base de dados?" id="0x1A959A70" />
+  <string src="É necessário um cartão de memória para utilizar esta aplicação." id="0x5197ACEA" />
+  <string src="Formatar base de dados da aplicação de correio eletrónico" id="0x80E88F53" />
+  <string src="A formatar a base de dados da aplicação de correio eletrónico...&#xA;Não remova o cartão de memória ou desligue o sistema." id="0xC016CC1B" />
+  <string src="Está inserido um cartão de memória que contém uma base de dados de uma aplicação de correio eletrónico de outro sistema PS Vita ou sistema PS TV.&#xA;Para utilizar [Correio eletrónico] com este cartão de memória, tem de formatar a base de dados da aplicação de correio eletrónico neste cartão de memória.&#xA;Pretende formatar a base de dados?" id="0xE27EAA78" />
+  <string src="Para utilizar [Correio eletrónico] com este cartão de memória, tem de formatar a base de dados da aplicação de correio eletrónico gravada no cartão de memória." id="0x10CBBDE6" />
+  <string src="Não existe espaço livre suficiente no cartão de memória." id="msg_mc_full" />
+  <string src="Restam %1 minutos" id="msg_minutes_left_variable" />
+  <string src="É necessário reconstruir a base de dados.&#xA;Pode demorar algum tempo a reconstruir a base de dados." id="0x9BBC0F9E" />
+  <string src="Feche e reinicie a aplicação." id="0xF0D8EAA1" />
+  <string src="Formate a base de dados da aplicação de correio eletrónico." id="0x89C2D46C" />
+  <string src="Restam %1 segundos" id="0x95954687" />
+</stringset>

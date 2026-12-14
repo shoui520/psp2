@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="0x463A3B43">
+  <templatetable>
+    <template id="template_content_zone_layout">
+      <group id="gate">
+        <layout_hint pos="0, 80, 0" />
+      </group>
+      <group id="0x3E0B3474">
+        <layout_hint alpha="0" pos="0, -130, 0" />
+        <text style="0x4ABFE2F7" id="0x9D5A6E99">
+          <layout_hint adjust="2, 2" pos="0, 93" />
+        </text>
+        <plane style="style_plane_surface_size" id="plane_base" texture="0x78CF5E74">
+          <layout_hint adjust="2, 2" rot="0, 0, 0" pos="0, 0" />
+        </plane>
+        <plane style="style_plane_surface_size" id="0x1D7A663A" texture="0x1C05A0AF">
+          <layout_hint adjust="2, 2" rot="0, 3.1415927, 0" pos="0, 0" />
+        </plane>
+        <plane style="style_plane_surface_size" id="0x94C526C8" texture="0x1C05A0AF">
+          <layout_hint adjust="2, 2" rot="0, 0, 0" pos="0, 0" />
+        </plane>
+        <plane style="style_plane_surface_size" id="plane_bar" texture="0xCC982BB4">
+          <layout_hint adjust="2, 2" rot="0, 0, 3.1415927" pos="0, 0" />
+        </plane>
+        <plane style="style_plane_surface_size" id="0xE8C3041A" texture="0x1C05A0AF">
+          <layout_hint adjust="2, 2" rot="0, 3.1415927, 0" pos="0, 0" />
+        </plane>
+        <plane style="style_plane_surface_size" id="0xD631C3A7" texture="0xF69735A6">
+          <layout_hint adjust="2, 2" rot="0, 3.1415927, 0" pos="0, 0" />
+        </plane>
+        <button style="0xA32F9011" id="0xD6F86FD0">
+          <layout_hint pos="0, 0" size="110, 110" />
+        </button>
+        <text style="style_text_time" id="text_time">
+          <layout_hint adjust="2, 2" pos="0, -93" />
+        </text>
+      </group>
+      <group id="0xE846E153">
+        <layout_hint alpha="0" adjust="2, 2" pos="0, -206, 0" />
+        <text style="style_text_description" id="text_description">
+          <layout_hint size="760, 0" align="0, 1" adjust="0, 2" anchor="0, 1" pos="0, 0" />
+          <text style="0x3FF90377" id="0x60D793A2">
+            <layout_hint size="760, 0" align="0, 1" adjust="0, 2" anchor="0, 2" pos="0, 16" />
+          </text>
+        </text>
+      </group>
+    </template>
+  </templatetable>
+  <styletable>
+    <style_plane color="1, 1, 1, 1" id="style_plane_surface_size" planeobj="plane_obj">
+      <planeobj scale_mode_y="1" scale_mode_x="1" id="plane_obj" />
+    </style_plane>
+    <style_text textobj="textobj" id="0x4ABFE2F7">
+      <textobj font_size="28" bold="0" align_y="1" align_x="1" text_align="0" force_bold="0" color="0.988, 0.972, 0.925, 1" enlarge_font_size="0" id="textobj" deepen_color="0" />
+    </style_text>
+    <style_text textobj="textobj" id="style_text_time">
+      <textobj font_size="32" bold="1" align_y="1" align_x="1" text_align="0" force_bold="0" color="0.988, 0.972, 0.925, 1" enlarge_font_size="0" shadow="0" id="textobj" deepen_color="0" />
+    </style_text>
+    <style_text textobj="textobj" id="0x3FF90377">
+      <textobj font_size="26" bold="1" align_y="0" align_x="0" text_align="0" force_bold="0" color="0.988, 0.972, 0.925, 1" enlarge_font_size="0" id="textobj" deepen_color="0" />
+    </style_text>
+    <style_text textobj="textobj" id="style_text_description">
+      <textobj font_size="24" bold="0" align_y="0" align_x="0" text_align="0" force_bold="0" color="0.988, 0.972, 0.925, 1" enlarge_font_size="0" word_wrap="1" line_pitch="40" id="textobj" deepen_color="0" />
+    </style_text>
+    <style_button color="1, 1, 1, 1" sound="_common_sound_button_enter" id="0xA32F9011" bg_obj="bg_obj" glow_obj="glow_obj">
+      <planeobj scale_mode_y="1" scale_mode_x="1" texture0="0xE89F7E6B" id="bg_obj" />
+      <planeobj color="1, 1, 1, 1" texture0="0xB1EEC945" blend="2" id="glow_obj" />
+    </style_button>
+  </styletable>
+  <texturetable>
+    <texture origsize="21680" src="texture/0xCC982BB4.gim" compress="on" id="0xCC982BB4" type="texture/gim" />
+    <texture origsize="21680" src="texture/0xF69735A6.gim" compress="on" id="0xF69735A6" type="texture/gim" />
+    <texture origsize="21680" src="texture/0x78CF5E74.gim" compress="on" id="0x78CF5E74" type="texture/gim" />
+    <texture origsize="21680" src="texture/0x1C05A0AF.gim" compress="on" id="0x1C05A0AF" type="texture/gim" />
+    <texture origsize="49408" src="texture/0xE89F7E6B.gim" compress="on" id="0xE89F7E6B" type="texture/gim" />
+    <texture origsize="13552" src="texture/0xB1EEC945.gim" compress="on" id="0xB1EEC945" type="texture/gim" />
+  </texturetable>
+</resource>

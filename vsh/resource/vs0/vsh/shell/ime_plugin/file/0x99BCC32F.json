@@ -1,0 +1,37 @@
+{
+  "format": "iwnn_njdc",
+  "version": "0x20000",
+  "dic_type": 3,
+  "max_yomi_bytes": 24,
+  "max_cand_bytes": 24,
+  "entries": [
+    {
+      "yomi": "でぃーえすふぉー",
+      "cand": "DS4",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 3
+    },
+    {
+      "yomi": "でゅあるしょっくふぉー",
+      "cand": "DUALSHOCK4",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 3
+    },
+    {
+      "yomi": "ぴーえすふぉー",
+      "cand": "PS4",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 15
+    },
+    {
+      "yomi": "ぷれいすてーしょんふぉー",
+      "cand": "PlayStation4",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 15
+    }
+  ]
+}

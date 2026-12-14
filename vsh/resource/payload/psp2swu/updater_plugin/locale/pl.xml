@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Plik jest uszkodzony." id="msg_error_file_corrupted" />
+  <string src="Wystąpił błąd." id="msg_error_occurred" />
+  <string src="Wystąpił poważny błąd w oprogramowaniu systemowym.&#xA;System zostanie ponownie uruchomiony." id="0xF91B07B7" />
+  <string src="Nie można ukończyć aktualizacji." id="0xCC058FD1" />
+  <string src="Nie można ukończyć aktualizacji.&#xA;Gdy system zostanie automatycznie ponownie uruchomiony, spróbuj zaktualizować go ponownie." id="0xE5058F4E" />
+  <string src="Tej wersji oprogramowania systemu nie można używać z tym systemem." id="0x5E4B250A" />
+  <string src="Aktualizacja oprogramowania układowego" id="msg_firmware_update" />
+  <string src="Pozostało %1 min" id="msg_minutes_left_variable" />
+  <string src="OK" id="msg_ok" />
+  <string src="Naciśnij i przytrzymaj przycisk zasilania do momentu wyłączenia urządzenia, a następnie uruchom ponownie ten system.&#xA;Po uruchomieniu system automatycznie rozpocznie ponownie aktualizację." id="0xDE678A06" />
+  <string src="Pozostało %1 s" id="0x95954687" />
+  <string src="Aktualizacja systemu" id="msg_system_update" />
+  <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
+  <string src="Spróbuj wykonać następujące czynności." id="msg_try_followings" />
+  <string src="Najnowsza wersja oprogramowania systemu jest już zainstalowana." id="msg_update_latest_ver" />
+  <string src="Instalowanie oprogramowania układowego...&#xA;Podczas przeprowadzania instalacji nie należy wyłączać systemu.&#xA;Po ukończeniu instalacji system zostanie automatycznie ponownie uruchomiony w celu dokończenia aktualizacji." id="0x6DACBDA5" />
+  <string src="Instalowanie oprogramowania systemu...&#xA;Podczas przeprowadzania instalacji nie należy wyłączać systemu.&#xA;Po ukończeniu instalacji system zostanie automatycznie ponownie uruchomiony w celu dokończenia aktualizacji." id="msg_update_updating_auto_restart" />
+  <string src="Czekaj..." id="msg_wait" />
+</stringset>

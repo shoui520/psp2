@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Hvis du knytter hukommelseskortet til din konto, kan du kun bruge dette hukommelseskort i et PS Vita-system eller PS TV-system, der er knyttet til din konto.&#xA;Er du sikker på, at du ønsker at fortsætte?" id="0x7F1C4188" />
+  <string src="Du kan ikke bruge dette hukommelseskort sammen med dette system." id="0x2F0FDA04" />
+  <string src="Databasen er defekt og bliver gendannet.&#xA;Det kan tage nogle timer at gendanne databasen." id="0x4372F3E5" />
+  <string src="Kan ikke få adgang til det interne hukommelseskort.&#xA;Dataoverførsel vil blive annulleret, og systemet vil genstarte." id="0xE1755737" />
+  <string src="Kan ikke få adgang til det flytbare hukommelseskort.&#xA;Systemet vil genstarte." id="0xE31363FD" />
+  <string src="Der er opstået en fejl.&#xA;Kan ikke vise visse programmer." id="0x6208FEB0" />
+  <string src="Du skal opdatere systemsoftwaren for at bruge dette hukommelseskort.&#xA;&#xA;Du kan imidlertid bruge dette hukommelseskort sammen med systemet, hvis du formaterer det. For at formatere hukommelseskortet skal du gå til hjemmeskærm og vælg [Indstillinger] &gt; [Format] &gt; [Formater et hukommelseskort]." id="0x1FE56E02" />
+  <string src="Alle data på hukommelseskortet vil blive slettet.&#xA;Er du sikker på, at du ønsker at fortsætte?" id="0xBFC9F606" />
+  <string src="Format" id="0x7C91B1AA" />
+  <string src="Formatering udført.&#xA;Systemet genstartes." id="0xDBCD0C43" />
+  <string src="Formaterer...&#xA;Fjern ikke hukommelseskortet eller sluk for systemet." id="0xA5B3C266" />
+  <string src="Placeringen til at gemme data for dette system vil blive ændret fra det interne hukommelseskort til det flytbare hukommelseskort." id="0x57D86071" />
+  <string src="Du kan ikke bruge det interne hukommelseskort, mens det flytbare hukommelseskort er indsat." id="0xEEFD752A" />
+  <string src="Hvis du ikke overfører det, vil dataene på det interne hukommelseskort forblive der, men du kan ikke bruge det interne hukommelseskort, mens det flytbare hukommelseskort er indsat." id="0x617C2203" />
+  <string src="Ønsker du at overføre dataene på det interne hukommelseskort til det flytbare hukommelseskort?" id="0x81FAF791" />
+  <string src="Hvis du overfører det, vil dataene på det interne hukommelseskort blive slettet." id="0x682F4DDD" />
+  <string src="Et nyt hukommelseskort er indsat.&#xA;Placeringen til at gemme data for dette system vil blive ændret fra det interne hukommelseskort til det flytbare hukommelseskort." id="0x9D88B5C4" />
+  <string src="For at tilknytte kontoen skal du gå til hjemmeskærm og vælge [Indstillinger] &gt; [PlayStation™Network].&#xA;Du kan også tilknytte kontoen ved at forbinde dette system med et PS3™-system eller en PC. I dette tilfælde skal du vælge [Indholdsadministrator] på hjemmeskærmen." id="0x4598B9C1" />
+  <string src="Hukommelseskortet, der er indsat i systemet, er knyttet til en Sony Entertainment Network-konto.&#xA;Er det dit hukommelseskort?" id="0x7CED4EC5" />
+  <string src="Hukommelseskortet, der er indsat i systemet, er knyttet til følgende Sony Entertainment Network-konto." id="0xCE7F15F5" />
+  <string src="Et hukommelseskort, som er blevet brugt sammen med et andet PS Vita-system eller PS TV-system, er indsat.&#xA;Ønsker du at knytte dette hukommelseskort til din Sony Entertainment Network-konto?" id="0x142ED955" />
+  <string src="%1 minutter tilbage" id="msg_minutes_left_variable" />
+  <string src="For at bruge hukommelseskortet sammen med systemet skal du formatere hukommelseskortet.&#xA;Hvis du formaterer hukommelseskortet, vil alle data på hukommelseskortet blive slettet." id="0xDAF4E0DA" />
+  <string src="Hukommelseskortet, der er indsat i systemet, er knyttet til en Sony Entertainment Network-konto.&#xA;For at bruge hukommelseskortet sammen med systemet skal du formatere hukommelseskortet.&#xA;Hvis du formaterer hukommelseskortet, vil alle data på hukommelseskortet blive slettet." id="0x75F9AFC4" />
+  <string src="For at bruge dette hukommelseskort sammen med systemet skal du knytte følgende konto til systemet og derefter genstarte systemet." id="0x89413B60" />
+  <string src="For at bruge dette hukommelseskort sammen med systemet skal du knytte systemet til den konto, der er knyttet til hukommelseskortet, og derefter genstarte systemet." id="0x9B588507" />
+  <string src="Gendanner database...&#xA;Sluk venligst ikke for systemet." id="msg_rebuilding_database_do_not_power_off" />
+  <string src="For at tilknytte kontoen skal du gå til hjemmeskærm og vælge [Indstillinger] &gt; [PlayStation™Network]." id="0xE9E96D14" />
+  <string src="%1 sekunder tilbage" id="0x95954687" />
+  <string src="Overfører data...&#xA;Når overførslen er fuldført, vil systemet automatisk genstarte." id="0xC26807BB" />
+  <string src="Opdaterer database...&#xA;Sluk venligst ikke for systemet." id="0xBD7F478E" />
+  <string src="Er dette din konto?" id="0xEA6B1DF5" />
+</stringset>

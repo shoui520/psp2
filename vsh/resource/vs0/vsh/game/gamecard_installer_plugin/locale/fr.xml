@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Programme d'installation des applications" id="msg_application_installer" />
+  <string src="Pour afficher le programme d'installation des applications ultérieurement, passez en mode de modification sur l'écran d'accueil, puis activez [Afficher le programme d'installation des applications] depuis [Informations] pour l'application. Le programme d'installation s'affichera la prochaine fois que vous insérerez la carte PS Vita." id="0x9D6D3E2A" />
+  <string src="Ne plus afficher" id="msg_do_not_display_again" />
+  <string src="L'installation a échoué.&#xA;L'application liée à ces données d'extension est introuvable." id="0xBD7DC5C6" />
+  <string src="Pour effectuer cette opération, vous devez insérer une carte mémoire dans ce système." id="0xF022D7C1" />
+  <string src="Impossible d'effectuer cette opération.&#xA;Aucune carte mémoire insérée." id="0x1AC16F95" />
+  <string src="La carte PS Vita a été retirée." id="0x96F41016" />
+  <string src="Pour installer les données d'extension, l'application suivante va être fermée.&#xA;Continuer ?" id="0xD9B20643" />
+  <string src="Ces données d'extension sont déjà installées.&#xA;Les installer de nouveau ?" id="0x2118E71C" />
+  <string src="Installation en cours..." id="msg_installing" />
+  <string src="Espace libre insuffisant sur la carte mémoire.&#xA;Au moins %1 d'espace libre supplémentaire sont nécessaires." id="msg_mc_full_variable_freespace" />
+  <string src="Sélectionnez une application à installer sur ce système." id="msg_select_application_install" />
+  <string src="Merci de patienter..." id="msg_wait" />
+</stringset>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Yeni mesajlarınız var." id="msg_notification_new_message" />
+  <string src="1 okunmamış mesajınız var." id="0x13E4AE66" />
+  <string src="%1 okunmamış mesajınız var." id="0x0A2ACC48" />
+</stringset>

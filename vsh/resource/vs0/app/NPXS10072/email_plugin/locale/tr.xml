@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Yenilenemedi." id="0x5514BA2D" />
+  <string src="Mesaj gönderilemedi." id="0x2C7000CB" />
+  <string src="Bu işlemi gerçekleştirmek için bir e-posta hesabı eklemeniz gerekir." id="0x4390F2F6" />
+  <string src="1 okunmamış mesajınız var." id="0x13E4AE66" />
+  <string src="%1 okunmamış mesajınız var." id="0x0A2ACC48" />
+  <string src="Güncelleme Tarihi" id="msg_updated" />
+</stringset>

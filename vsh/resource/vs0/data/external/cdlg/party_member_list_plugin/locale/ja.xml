@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="プレーヤーがいません。" id="0x53269E99" />
+  <string src="プレーヤーがいません。&#xA;あなたはパーティーに参加していません。" id="0x6C37AFE5" />
+  <string src="パーティー" id="msg_party_party" />
+  <string src="選べるプレーヤーは%1人までです。" id="0x59CAB969" />
+</stringset>

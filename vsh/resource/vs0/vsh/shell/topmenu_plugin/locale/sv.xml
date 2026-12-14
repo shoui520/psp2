@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Den här applikationen går ut %1.&#xA;Men så fort du väljer [Använd nu] har du bara %2 minuter på dig att använda den här applikationen." id="0x196A8882" />
+  <string src="Använd nu" id="0x8A9C5A77" />
+  <string src="Applikationen har löpt ut och kan inte startas.&#xA;Vill du titta i PlayStation®Store?" id="0xF3FACBC8" />
+  <string src="Chattljud in och ut har aktiverats för [%1]." id="0xD61086CD" />
+  <string src="Systemet kommer att stänga alla aktiva applikationer för att uppdatera inställningarna.&#xA;Vill du fortsätta?" id="0xD9C87BDD" />
+  <string src="Följande applikation stängs." id="0xDBD996D0" />
+  <string src="Nätverkssessionen kommer att stängas och du kommer att gå tillbaka till LiveArea™-skärmen.&#xA;Vill du fortsätta?" id="0x3C7A21CB" />
+  <string src="Det här innehållet har inte nått sitt startdatum och är därför inte ännu tillgängligt." id="0xE1CCB7A5" />
+  <string src="Den här applikationen har inte nått sitt startdatum och är därför inte ännu tillgänglig." id="0xE4B54869" />
+  <string src="Innehållet har löpt ut och är inte tillgängligt." id="0xA963B33D" />
+  <string src="Applikationen har löpt ut och kan inte startas." id="0xE3A39BE7" />
+  <string src="Copyright-informationen är ogiltig." id="msg_copyright_protection_information_invalid" />
+  <string src="Applikationens sparade data är skadade.&#xA;Vill du återställa följande sparade data som har säkerhetskopierats av det här systemet och sedan starta applikationen?" id="0x1395DEC6" />
+  <string src="Ett problem uppstod när det här systemet senast användes, och systemet stängdes inte av på rätt sätt." id="0xC0B0D24C" />
+  <string src="Applikationens sparade data är skadade.&#xA;Du måste radera dina sparade data om du vill starta den här applikationen. Om du raderar dina sparade data måste du starta om applikationen från början.&#xA;Vill du radera dina sparade data?" id="0x65D76F91" />
+  <string src="Lägg till sidor" id="0x8A82F72A" />
+  <string src="Arrangera ikoner" id="0xE9848392" />
+  <string src="Välj bakgrund för sidor" id="0x4CFA990E" />
+  <string src="Radera applikationer" id="0x85A17602" />
+  <string src="Hantera applikationer i mappar" id="0xC0BAF022" />
+  <string src="Du är i redigeringsläge. Du kan utföra följande åtgärder:" id="0x4FAA26B5" />
+  <string src="Inställningen för [Upplösning] ändras till [%1] så att applikationen kan startas.&#xA;Vill du fortsätta?&#xA;&#xA;Om du vill ändra den här inställningen senare går du till hemskärmen och väljer [Inställningar] &gt; [Ljud och bildskärm]." id="0x8F6E1B40" />
+  <string src="Gå till hemskärmen, välj [Inställningar] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktivera det här systemet och installera sedan innehållet. Du kan installera det här innehållet genom att välja notisen för det i notislistan." id="0xBB293247" />
+  <string src="Kunde inte aktivera det här systemet.&#xA;Försök igen senare." id="0xFE9FF86A" />
+  <string src="Kan inte starta den här applikationen.&#xA;Du måste ladda ned applikationen på nytt via [Nedladdningslista] i [PS Store]." id="0x1DF465B7" />
+  <string src="Gå till hemskärmen, välj [Inställningar] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktivera det här systemet och installera därefter applikationen. Du kan installera applikationen genom att välja notisen för den här applikationen i notislistan." id="0xC1223B2B" />
+  <string src="Kan inte starta den här applikationen.&#xA;Den här applikationen ägs av en annan spelare." id="0x3CD248DC" />
+  <string src="Du måste logga in på PlayStation™Network för att använda den här applikationen." id="0xF7B36199" />
+  <string src="Det gick inte att återställa sparade data.&#xA;&#xA;Du måste radera dina sparade data om du vill starta den här applikationen. Om du raderar dina sparade data måste du starta om applikationen från början.&#xA;Vill du radera dina sparade data?" id="0x3367D528" />
+  <string src="En fil på PS Vita-kortet är skadad." id="0x33045A31" />
+  <string src="Kunde inte aktivera det här systemet.&#xA;Ditt konto har redan %1 bärbara enheter aktiverade för spelinnehåll. För att aktivera det här systemet måste du först avaktivera någon av dessa andra bärbara enheter. Mer information finns i användarhandboken." id="0x4F66B4F0" />
+  <string src="Du måste sätta i ett minneskort om du vill använda applikationen på det här PS Vita-kortet." id="0x338DFC50" />
+  <string src="Kunde inte installera." id="0x77F396A2" />
+  <string src="Stäng den här applikationen och installera sedan. Du kan installera applikationen genom att välja notisen för den här applikationen i notislistan." id="0xC29F0C5C" />
+  <string src="Gå till hemskärmen, välj [Inställningar] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktivera det här systemet och uppdatera därefter applikationen. Du kan uppdatera applikationen med hjälp av uppdateringsikonen på LiveArea™-skärmen." id="0xB80E5DBE" />
+  <string src="Kunde inte hitta applikationen." id="0x351AC947" />
+  <string src="Det finns inget minneskort isatt." id="msg_error_no_mc" />
+  <string src="Det finns inget minneskort isatt.&#xA;Ditt förlopp i den här applikationen sparas inte.&#xA;Du kan inte sätta i ett minneskort medan du använder en applikation.&#xA;&#xA;Vill du fortfarande starta den här applikationen?" id="0x93B8400D" />
+  <string src="Det har inträffat ett fel i följande applikation." id="0x6EC23E40" />
+  <string src="Det har inträffat ett fel i systemprogramvaran." id="0xBA7C7BCE" />
+  <string src="Den här applikationen kan inte användas på grund av föräldrakontroller." id="0x073B4655" />
+  <string src="Detta innehåll kan inte användas på grund av föräldrakontroller." id="0x0305CB59" />
+  <string src="Kunde inte aktivera det här systemet.&#xA;Ditt konto har redan %1 enheter aktiverade för PlayStation®Mobile. För att aktivera det här systemet måste du först avaktivera någon av dessa andra enheter. Mer information finns i användarhandboken." id="0x71FCAB00" />
+  <string src="Kunde inte starta applikationen." id="0x78D452F9" />
+  <string src="Kan inte starta applikationen på grund av regionsbegränsningar." id="0x33633CE3" />
+  <string src="Uppdatera applikationen om den stöds av PlayStation®TV-systemet." id="0x67FA8BCA" />
+  <string src="Det går inte att använda den här applikationen med det här systemet." id="0xAD0AFA76" />
+  <string src="Om du vill starta den här applikationen måste du ställa in datum och tid via Internet.&#xA;Gå till hemskärmen och välj [Inställningar] &gt; [Datum och tid] &gt; [Inställningar för datum och tid] &gt; [Ställ in via Internet] &gt; [Ställ in nu]." id="0xC8C5355C" />
+  <string src="Kunde inte aktivera det här systemet.&#xA;Ditt konto har redan %1 bärbara enheter aktiverade för video-/musikinnehåll. För att aktivera det här systemet måste du först avaktivera någon av dessa andra bärbara enheter. Mer information finns i användarhandboken." id="0xED1F4838" />
+  <string src="Tips" id="msg_hint" />
+  <string src="Hem" id="msg_home" />
+  <string src="Det här är hemskärmen. Från hemskärmen startar du dina applikationer.&#xA;Tryck på ikonen [Välkomsthallen] för att börja." id="0xCEEC77B3" />
+  <string src="Det här är hemskärmen. Från hemskärmen startar du dina applikationer.&#xA;Du kan lägga till flera applikationer på din hemskärm." id="0x9F7A6BF6" />
+  <string src="Du kan lägga till flera applikationer på din hemskärm.&#xA;Svep fingret över skärmen uppåt respektive nedåt för att gå från en sida till en annan." id="0xFAA62AAC" />
+  <string src="Det här är applikationens LiveArea™-skärm.&#xA;Tryck på [Starta] för att starta applikationen." id="0x9555B330" />
+  <string src="Det här är applikationens LiveArea™-skärm." id="0x3588A3F0" />
+  <string src="Tryck på PS-knappen om du vill gå tillbaka till LiveArea™-skärmen från applikationen." id="0xE43462E7" />
+  <string src="Välj [Starta] för att starta applikationen." id="0x1B9B561F" />
+  <string src="Det finns inte tillräckligt med ledigt utrymme på minneskortet.&#xA;Minst %1 mer ledigt utrymme behövs." id="msg_mc_full_variable_freespace" />
+  <string src="Du behöver följande applikation." id="msg_need_following_application" />
+  <string src="Kan inte hitta den här applikationen.&#xA;Vill du leta på PlayStation®Store?" id="0xE2E5C458" />
+  <string src="Sätt i ett PS Vita-kort som innehåller den här applikationen." id="0xF427480D" />
+  <string src="PSM exekveringspaketet krävs för att starta den här applikationen.&#xA;PSM exekveringspaketet installeras automatiskt." id="0xEFD369F5" />
+  <string src="PS TV-system" id="0x7A7A76A2" />
+  <string src="キャンセル" id="0x66A9010C" />
+  <string src="PocketStation™がインストールされていません。&#xA;PlayStation®Storeからダウンロードしてください。" id="0xDC7DFB0F" />
+  <string src="PlayStation®Storeへ" id="0x7C7429E5" />
+  <string src="Förbereder nedladdning...&#xA;Vänta." id="0xF0C10BDE" />
+  <string src="En ny version av PSM exekveringspaketet är tillgänglig.&#xA;Uppdateringen startar." id="0x4E499760" />
+  <string src="Uppdateringsfilen för PSM exekveringspaket har laddats ned.&#xA;Vill du stänga applikationen och installera uppdateringen?" id="0xF74289A3" />
+  <string src="Det här spelet direktuppspelas med tjänsten PlayStation™Now.&#xA;Ladda ned [PlayStation™Now] från PlayStation®Store." id="0x0F777502" />
+  <string src="Om du vill stänga en applikation drar du bort LiveArea™-skärmen genom att svepa från övre högra hörnet till det nedre vänstra." id="0x5A15F18F" />
+  <string src="Om du vill stänga en applikation trycker du ned %1-knappen tills LiveArea™-skärmen försvinner." id="0x91F58A2F" />
+  <string src="Rapportera det här problemet" id="msg_report_error" />
+  <string src="Logga in" id="msg_sign_in" />
+  <string src="Ladda ned dessa tilläggsdata på nytt." id="0x6C570743" />
+  <string src="Ladda ned applikationen på nytt." id="0xFAFC464F" />
+  <string src="Uppdatera applikationen." id="0x147BBE8C" />
+  <string src="Uppdatera applikationen på nytt." id="0x18ADB62B" />
+  <string src="Uppdatera systemprogramvaran." id="0x6787C895" />
+  <string src="Tryck på PS-knappen om du vill göra paus i en applikation och gå tillbaka till LiveArea™-skärmen." id="0xA55FB28E" />
+  <string src="För att starta [PlayStation™Now] kommer [Kontrollera med knappar på det här systemet] att aktiveras.&#xA;&#xA;Om du vill ändra den här inställningen senare går du till hemskärmen och väljer [Inställningar] &gt; [System]." id="0x922D915E" />
+  <string src="Ledigt utrymme på minneskortet är mindre än %1." id="0x69972FDC" />
+  <string src="Endast den första spelaren som använder en applikation kan vinna trophies.&#xA;Om du vill kunna vinna trophies måste du radera alla data som hör till den här applikationen och därefter starta om applikationen." id="0x211A328E" />
+  <string src="Endast den första spelaren som använder en applikation kan vinna trophies.&#xA;Om du vill kunna vinna trophies måste du länka Sony Entertainment Network-kontot för den första spelaren som använder den här applikationen till det här systemet." id="0x5123F49E" />
+  <string src="Du kan inte vinna trophies i den här applikationen.&#xA;Vill du fortfarande starta den här applikationen?" id="0x5766D57E" />
+  <string src="Uppdatera applikationen" id="msg_update_application" />
+  <string src="Uppdatera den här applikationen på nytt. Du kan uppdatera applikationen med hjälp av uppdateringsikonen på LiveArea™-skärmen." id="0xD7635F8F" />
+  <string src="Du måste uppdatera den här applikationen.&#xA;Du kan uppdatera applikationen med hjälp av uppdateringsikonen på LiveArea™-skärmen." id="0x8337B618" />
+  <string src="Om du vill använda den här funktionen måste följande applikation uppdateras." id="0xFC441CEF" />
+  <string src="Uppdateringsfilen för den här applikationen har laddats ned.&#xA;Vill du stänga applikationen och installera uppdateringen?" id="0x382B7C4E" />
+  <string src="Vill du uppdatera nu?" id="0x4FFE059F" />
+  <string src="Version %1" id="msg_version_variable" />
+</stringset>

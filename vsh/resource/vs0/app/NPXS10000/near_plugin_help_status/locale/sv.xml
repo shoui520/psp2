@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Hjälp" id="0x8C1E0C5C" />
+  <string src="Spelarmatchning" id="0xB44F45FD" />
+  <string src="Kråkmärke" id="msg_near_check_mark" />
+  <string src="Upptäckter" id="0x01989B72" />
+  <string src="Nedladdningsbar" id="0x28C83326" />
+  <string src="Antal möten:" id="0x3FCD675F" />
+  <string src="&quot;!&quot;-märke" id="0xF94F303E" />
+  <string src="Spelikon" id="msg_near_game_icon" />
+  <string src="Spelgodsikon" id="0x7621E389" />
+  <string src="Visar hur länge ni har spelat samma spel." id="0x661B7DCB" />
+  <string src="Visas bredvid spel du äger." id="0x94F8FAC5" />
+  <string src="Kolla vad för spelgods du har upptäckt här." id="0xE95D93EE" />
+  <string src="Visas bredvid spelgods som du inte har laddat ner än." id="0x5772927C" />
+  <string src="Visar antalet gånger du har varit nära den här spelaren." id="0x9AFFA710" />
+  <string src="Visas bredvid spel som du har upptäckt för första gången." id="0x8E508330" />
+  <string src="Visas bredvid spelgods som du har upptäckt för första gången." id="0x8C7F9F1E" />
+  <string src="Tryck för att se skärmen Spelarröster." id="0x79CB3FA4" />
+  <string src="Tryck för att se skärmen spelgodsdetaljer." id="0xFF4E7AAB" />
+  <string src="Visas bredvid låsta spelgods." id="0xDF1FF610" />
+  <string src="Visar det totala antalet spelgods som du har upptäckt hittills." id="0x33EC047E" />
+  <string src="Visar antalet spel som du har upptäckt hittills." id="0x2E07A0AD" />
+  <string src="Visar det totala antalet spelare som du har påträffat hittills." id="0xECCA2761" />
+  <string src="Visar den totala distansen som du har rest hittills." id="0xFCD67B78" />
+  <string src="Tryck för att se en lista på spel du nyligen har spelat." id="0xC6696A9F" />
+  <string src="Låsta spelgods" id="0xF8B57028" />
+  <string src="Antal spelgods" id="0xB831CC77" />
+  <string src="Antal spel" id="msg_near_number_of_games" />
+  <string src="Antal spelare" id="0xC61B7FD1" />
+  <string src="Färdavstånd" id="0xA115FDFE" />
+  <string src="Du" id="0x96EDB0AE" />
+</stringset>

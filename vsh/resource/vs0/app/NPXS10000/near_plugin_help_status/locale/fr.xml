@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Aide" id="0x8C1E0C5C" />
+  <string src="Compatibilité" id="0xB44F45FD" />
+  <string src="Signe &quot;validé&quot;" id="msg_near_check_mark" />
+  <string src="Découvertes" id="0x01989B72" />
+  <string src="Téléchargeable" id="0x28C83326" />
+  <string src="Nombre de rencontres :" id="0x3FCD675F" />
+  <string src="Signe &quot;!&quot;" id="0xF94F303E" />
+  <string src="Icône du jeu" id="msg_near_game_icon" />
+  <string src="Icône Éléments" id="0x7621E389" />
+  <string src="Indique combien de temps vous avez joué aux mêmes jeux." id="0x661B7DCB" />
+  <string src="S'affiche à côté des jeux que vous possédez." id="0x94F8FAC5" />
+  <string src="Voir les éléments de jeu trouvés dans ce lieu." id="0xE95D93EE" />
+  <string src="S'affiche à côté des éléments que vous n'avez pas encore téléchargés." id="0x5772927C" />
+  <string src="Indique combien de fois vous avez côtoyé ce joueur." id="0x9AFFA710" />
+  <string src="S'affiche à côté des jeux découverts pour la première fois." id="0x8E508330" />
+  <string src="S'affiche à côté des éléments découverts pour la première fois." id="0x8C7F9F1E" />
+  <string src="Cliquez pour voir l'écran Avis des joueurs." id="0x79CB3FA4" />
+  <string src="Cliquez pour voir l'écran Détails des éléments." id="0xFF4E7AAB" />
+  <string src="S'affiche à côté des éléments verrouillés." id="0xDF1FF610" />
+  <string src="Indique le nombre total d'éléments découverts à ce jour." id="0x33EC047E" />
+  <string src="Indique le nombre total de jeux découverts à ce jour." id="0x2E07A0AD" />
+  <string src="Indique le nombre total de joueurs rencontrés à ce jour." id="0xECCA2761" />
+  <string src="Indique la distance totale parcourue à ce jour." id="0xFCD67B78" />
+  <string src="Cliquez pour voir la liste des jeux auxquels vous avez le plus joué récemment." id="0xC6696A9F" />
+  <string src="Éléments verrouillés" id="0xF8B57028" />
+  <string src="Nombre d'éléments" id="0xB831CC77" />
+  <string src="Nombre de jeux" id="msg_near_number_of_games" />
+  <string src="Nombre de joueurs" id="0xC61B7FD1" />
+  <string src="Distance parcourue" id="0xA115FDFE" />
+  <string src="Vous" id="0x96EDB0AE" />
+</stringset>

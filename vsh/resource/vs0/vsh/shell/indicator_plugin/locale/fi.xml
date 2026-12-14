@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Sovellus on lisätty aloitusnäyttöön." id="0xB769BD20" />
+  <string src="[Ryhmä]-toiminnon chat-äänet on poistettu käytöstä." id="0xC195603F" />
+  <string src="[Ryhmä]-toiminnon chat-äänet on otettu käyttöön." id="0x938A03B0" />
+  <string src="Akun varaus on alhainen." id="0x95C00005" />
+  <string src="Haluatko peruuttaa kopioinnin?" id="msg_cancel_copy_conf" />
+  <string src="Haluatko peruuttaa tämän latauksen?" id="0x8973C036" />
+  <string src="Haluatko peruuttaa tämän asennuksen?&#xA;Jos peruutat, tälle asennukselle ladatut tiedostot poistetaan myös." id="0xA1F6B06B" />
+  <string src="Sisältö on lisätty kohteeseen [%1]." id="0xDC0CC888" />
+  <string src="Kopiointi suoritettu." id="msg_copied" />
+  <string src="Poista kaikki" id="msg_delete_all" />
+  <string src="Ilmoitukset poistetaan." id="0xAF9B2409" />
+  <string src="Tämän sisällön lataamiseen tarvitaan Wi-Fi-yhteys." id="0x79FFD62E" />
+  <string src="Odotetaan lataamista..." id="0x3DAA9CBD" />
+  <string src="Lataus suoritettu." id="0x431F4D56" />
+  <string src="Ladataan..." id="msg_downloading" />
+  <string src="Joitain sisältökohteita ei voitu kopioida." id="msg_error_copy_some_content_items" />
+  <string src="Ei voitu asentaa." id="0x77F396A2" />
+  <string src="%1 on nyt online-tilassa." id="0x806B7BB4" />
+  <string src="Vihje" id="msg_hint" />
+  <string src="Odotetaan asentamista..." id="0x501258E7" />
+  <string src="Asennus suoritettu." id="0x36328571" />
+  <string src="Asennetaan..." id="msg_installing" />
+  <string src="Virheellinen SIM" id="msg_invalid_sim" />
+  <string src="Tykkäyksiä %1" id="0x45118BFD" />
+  <string src="LiveArea™-näyttö on virkistetty." id="0xBB947386" />
+  <string src="Lukittu SIM" id="msg_locked_sim" />
+  <string src="%1 minuuttia jäljellä" id="msg_minutes_left_variable" />
+  <string src="Musiikki" id="msg_music" />
+  <string src="Verkko pois käytöstä" id="0xA3C092EA" />
+  <string src="Ei ilmoituksia." id="0x187DA0F4" />
+  <string src="Ei signaalia" id="msg_no_signal" />
+  <string src="Ei SIM-korttia" id="msg_no_sim" />
+  <string src="Joku kommentoi käyttäjän %1 tapahtumaa." id="0x1FDD00D9" />
+  <string src="Joku kommentoi tapahtumaasi." id="0xC4466DF5" />
+  <string src="Joku kommentoi tapahtumaasi ja tykkää siitä." id="0xF6E39738" />
+  <string src="Joku tykkää tapahtumastasi." id="0xC9DAFF06" />
+  <string src="Aseta kaikki tauolle" id="msg_pause_all" />
+  <string src="Aseta tauolle" id="0x5E8BF0EA" />
+  <string src="Tauotettu" id="msg_paused" />
+  <string src="Valokuva" id="msg_photo" />
+  <string src="Jatka kaikkia" id="msg_resume_all" />
+  <string src="Jatka" id="0xBFC5A69F" />
+  <string src="%1 sekuntia jäljellä" id="0x95954687" />
+  <string src="Olet ansainnut trophyn!" id="0x0C1F8D33" />
+  <string src="%1 ystävää on ryhmässä." id="0x2EBF0133" />
+  <string src="%1 on ryhmässä." id="0x4B2101A3" />
+  <string src="%1 on liittynyt ryhmään." id="0x724C252A" />
+  <string src="Videot" id="msg_videos" />
+  <string src="Odotetaan kopiointia..." id="msg_waiting_copy" />
+  <string src="Sinulla on ystäväpyyntöjä." id="msg_you_have_friend_requests" />
+</stringset>

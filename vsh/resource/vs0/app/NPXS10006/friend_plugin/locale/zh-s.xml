@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="接受" id="0x3C990E33" />
+  <string src="请输入用户名。&#xA;当您使用网络游戏等功能时，用户名可能会显示于其他设备上。" id="0x39316037" />
+  <string src="*" id="msg_asterisk" />
+  <string src="封锁中的玩家" id="0xC00ED735" />
+  <string src="变更用户名" id="msg_change_username" />
+  <string src="稍后再决定" id="msg_decide_later" />
+  <string src="删除所有已接收的加为朋友的请求" id="0x72C78A9E" />
+  <string src="删除所有已接收的加为朋友的请求。" id="0xB1EA63C2" />
+  <string src="删除请求" id="msg_delete_request" />
+  <string src="无法添加朋友。" id="0x5BD2476A" />
+  <string src="若要使用此应用程序，需登陆 PlayStation™Network。" id="0xF7B36199" />
+  <string src="无法删除部分加为朋友请求。" id="0x381D49B7" />
+  <string src="此加为朋友请求已被取消。" id="0xF30D6AE0" />
+  <string src="无法再添加更多朋友。" id="0x42E7DEF4" />
+  <string src="已将此玩家添加为朋友。" id="0x09481E25" />
+  <string src="可搜索PlayStation™Network玩家，查看简介或发送加为朋友请求。" id="0x16B2AB72" />
+  <string src="加为朋友请求" id="msg_friend_requests" />
+  <string src="朋友" id="msg_friends" />
+  <string src="添加为朋友后，可与任何地方的其他玩家一起游玩游戏。此外，朋友还可互相发送信息或比较奖杯。&#xA;注册PlayStation™Network尽享朋友功能。" id="0x3A9E0B1C" />
+  <string src="添加为朋友后，可与任何地方的其他玩家一起游玩游戏。此外，朋友还可互相发送信息或比较奖杯。" id="0xB43A8290" />
+  <string src="找不到在线ID。" id="0xA1752B6E" />
+  <string src="没有玩家。" id="0x53269E99" />
+  <string src="找不到玩家。" id="msg_no_players_found" />
+  <string src="留言：" id="0xD270FCA1" />
+  <string src="在线ID" id="msg_online_id" />
+  <string src="请输入3至16个字符。" id="0xE38ABDC6" />
+  <string src="可使用英文字母、数字、连字符（-）和下划线（_）。" id="0xF95C5E43" />
+  <string src="第一个字符必须为英文字母。" id="0x780F5C22" />
+  <string src="在线情况" id="msg_online_status" />
+  <string src="打开" id="0x113068C8" />
+  <string src="已接收" id="0x3504056F" />
+  <string src="请重新输入在线ID，并确认其符合以下条件：" id="0x61E9A49C" />
+  <string src="请重新输入用户名，并确认其符合以下条件：" id="0x9F2198F8" />
+  <string src="搜索" id="msg_search" />
+  <string src="已发送" id="0x1C52B0F2" />
+  <string src="登陆" id="msg_sign_in" />
+  <string src="-" id="msg_value_none" />
+  <string src="等待朋友回应。" id="msg_waiting_for_friend_response" />
+  <string src="附加留言" id="msg_with_note" />
+</stringset>

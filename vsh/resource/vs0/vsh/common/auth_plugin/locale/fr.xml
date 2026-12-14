@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Saisissez votre code actuel." id="msg_enter_current_passcode" />
+  <string src="Saisissez le code du contrôle parental." id="0x9259FDD8" />
+  <string src="Saisissez le code pour déverrouiller l'écran." id="0xBAAA38F8" />
+  <string src="Le code saisi n'est pas correct." id="msg_error_passcode_incorrect" />
+  <string src="Le code saisi n'est pas correct.&#xA;Saisissez-le à nouveau.&#xA;(Tentatives restantes : %1)" id="0xA07755BF" />
+  <string src="Vous devez patienter quelques instants avant de pouvoir déverrouiller l'écran.&#xA;Merci de réessayer ultérieurement." id="0x4BA5296B" />
+  <string src="Les codes ne correspondent pas." id="0xD7729D8F" />
+  <string src="Confirmez le nouveau code." id="0x03A07570" />
+  <string src="Saisissez à nouveau votre code." id="0x431E5B32" />
+  <string src="Définissez un nouveau code." id="msg_set_new_passcode" />
+  <string src="Définissez un code pour le contrôle parental." id="0x1DFC949B" />
+  <string src="Définissez un code pour déverrouiller l'écran." id="0x8BD6AFE9" />
+</stringset>

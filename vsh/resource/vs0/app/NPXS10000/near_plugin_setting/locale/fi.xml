@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Pelitavaroiden automaattisen latauksen asetukset" id="0x5BD44424" />
+  <string src="Käynnistä automaattisesti -asetus ei ole käytössä. Voit ottaa tämän asetuksen käyttöön aloitusnäytön asetuksista." id="0x0976BE9D" />
+  <string src="Valitse pelit, joiden tietoja et halua jakaa." id="0x235C0A95" />
+  <string src="Matkan mittayksikkö" id="0xF8FB90F7" />
+  <string src="Pelitavara-asetukset" id="0x03364294" />
+  <string src="Lataa karttaa..." id="msg_near_loading_map" />
+  <string src="Jos otat toiminnon käyttöön, &quot;near&quot; hakee sijaintitietosi automaattisesti säännöllisin väliajoin. &quot;near&quot; hakee sijaintitiedon silloinkin, kun se ei ole käynnissä. Saadut sijaintitiedot ladataan palveluun seuraavan päivityksen yhteydessä." id="0x0D3EB8F0" />
+  <string src="Jos jaat online-tunnuksesi, esimerkiksi sijaintitietosi ja tietoja pelaamistasi peleistä jaetaan muiden pelaajien kanssa. Voit myös löytää lähellä olevia ystäviä ja vaihtaa pelitavaroita muiden pelaajien kanssa. [Yksityiset pelit]- ja [Yksityiset vyöhykkeet]-kohdassa voit valita tiedot, joita ei jaeta.&#xA;Jos poistat asetuksen käytöstä, sijaintitietosi ja tiedot pelaamistasi peleistä lähetetään palvelimeen, mutta online-tunnustasi ei jaeta." id="0xCD672D3E" />
+  <string src="Ottaa ohjeistuksen uudelleen käyttöön jokaisessa näytössä." id="0x1538D3C7" />
+  <string src="Jos tämä asetus on valittu, voit löytää pelitavaroita vain niihin peleihin, joita olet pelannut. &#xA;Et enää löydä pelitavaroita peleihin, joita et vielä ole pelannut." id="0x88F290A1" />
+  <string src="Näytä ohjeistus uudestaan" id="0x0AED6CB1" />
+  <string src="Löydä pelitavaroita vain peleihin, joita olet pelannut." id="0xED3F8418" />
+  <string src="Jos poistat kaikki &quot;near&quot;-tietosi, löytämäsi pelitavarat, kohtaamiesi ihmisten tiedot sekä listatiedot poistetaan." id="0xE17AA1A5" />
+  <string src="Poista kaikki &quot;near&quot;-tieto" id="0x78AC1514" />
+  <string src="Valitse pelit, joihin haluat ladata pelitavaroita automaattisesti." id="0x09FE0899" />
+  <string src="Tapahtui virhe otettaessa ohjeistus uudelleen käyttöön. " id="0x6B897273" />
+  <string src="Ohjeistus on otettu uudelleen käyttöön. " id="0x9C457994" />
+  <string src="Anna &quot;near&quot;-sovelluksen käyttää sijaintitietojasi" id="0x6E40B6FA" />
+  <string src="Anna PS Vita -järjestelmän käyttää sijaintitietojasi" id="0x281682EC" />
+</stringset>

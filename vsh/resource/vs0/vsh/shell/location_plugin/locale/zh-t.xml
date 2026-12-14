@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="確定要允許此應用程式使用位置資料嗎？" id="0x914564A1" />
+  <string src="由於年齡限制，您不被允許使用位置資料。" id="0x10601D30" />
+  <string src="您所在的國家／地區不允許使用位置資料。" id="0x5AAF0082" />
+  <string src="由於已設定家長監控，因此不允許使用位置資料。" id="0xE1FE3C09" />
+  <string src="本主機無法使用此機能。" id="0x0D3148F7" />
+  <string src="您的國家／地區無法使用本服務。" id="msg_error_this_service_unavailable_your_country" />
+  <string src="位置資料" id="msg_location_data" />
+  <string src="若要使用位置資料，請進入主頁畫面選擇[設定] &gt; [位置資料]並啟用[使用位置資料]。&#xA;確定要立刻變更此設定嗎？" id="0xA1D4342B" />
+  <string src="進入主頁畫面選擇[設定] &gt; [位置資料]，即可變更此設定。" id="0xDF706CAA" />
+  <string src="否" id="msg_no" />
+  <string src="OK" id="msg_ok" />
+  <string src="此應用程式會使用位置資料。" id="0x01350D58" />
+  <string src="是" id="msg_yes" />
+</stringset>

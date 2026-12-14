@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="パスコードを変更する" id="msg_change_passcode" />
+  <string src="セキュリティー" id="msg_pc_security" />
+  <string src="ロック解除時にパスコードを確認する" id="msg_require_passcode_unlock" />
+  <string src="画面ロック" id="msg_screen_lock_passcode" />
+</stringset>

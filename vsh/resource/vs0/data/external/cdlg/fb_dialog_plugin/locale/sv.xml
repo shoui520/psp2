@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tillåt" id="msg_allow" />
+  <string src="Tillåt inte" id="msg_do_not_allow" />
+  <string src="Facebook-funktionerna på PS Vita-systemet eller PS TV-systemet är inte tillgängliga längre." id="0xB6EC6B9B" />
+  <string src="Facebook-funktionen för den här applikationen är inte längre tillgänglig." id="0x550F495B" />
+  <string src="Kunde inte ansluta till Facebook-servern.&#xA;Försök igen senare." id="0xCB616026" />
+  <string src="Ditt konto får inte använda den här funktionen." id="msg_error_use_this_service_subaccount" />
+  <string src="Facebook" id="msg_facebook" />
+  <string src="&quot;%1&quot; begär att få tillgång till basinformationen i din Facebook-profil. Vill du tillåta åtkomst till din basinformation?&#xA;Om du väljer [Tillåt] kan applikationer som har stöd för Facebook få tillgång till basinformation om dig och kan visa den för andra användare i dessa applikationer. Basinformationen inkluderar namn, profilbild, kön, nätverk, användar-ID, vänlista samt övriga uppgifter som du har valt att dela med alla.&#xA;Om du vill ändra den här inställningen senare går du till hemskärmen och väljer [Inställningar] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Tillåt åtkomst från applikationer]." id="0x9256C1F4" />
+  <string src="E-postadress" id="msg_fb_email" />
+  <string src="E-postadressen eller lösenordet är felaktigt." id="0xFAC09E9B" />
+  <string src="Logga in" id="msg_fb_login" />
+  <string src="&quot;%1&quot; begär att få tillgång till basinformationen i din Facebook-profil.&#xA;Om du loggar in på Facebook från den här skärmen kan applikationer som har stöd för Facebook få tillgång till basinformation om dig och kan visa den för andra användare i dessa applikationer. Basinformationen inkluderar namn, profilbild, kön, nätverk, användar-ID, vänlista samt övriga uppgifter som du har valt att dela med alla.&#xA;Om du vill ändra den här inställningen senare går du till hemskärmen och väljer [Inställningar] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Tillåt åtkomst från applikationer]." id="0xBC990EBE" />
+  <string src="Begäran om åtkomstbehörighet" id="msg_fb_request_for_permission" />
+  <string src="&quot;%1&quot; ber om tillåtelse att göra följande:" id="0x1979F4A8" />
+  <string src="Om du inte har ett Facebook-konto kan du anmäla dig via datorn på www.facebook.com med en PC." id="0x301B1E2A" />
+</stringset>

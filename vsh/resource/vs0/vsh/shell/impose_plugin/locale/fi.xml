@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Ota käyttöön mukautetut näppäinmääritykset" id="msg_acc_button_assign_enable" />
+  <string src="Käännä värit" id="msg_acc_invert_colors" />
+  <string src="Esteettömyys" id="msg_accessibility" />
+  <string src="Lentotila" id="msg_airplanemode" />
+  <string src="PS Vita -kortti on poistettu. Sovellus suljetaan.&#xA;Jos poistat PS Vita -kortin käyttäessäsi sovellusta kortilta, sovellukseen liittyvät tiedot voivat vioittua." id="0x417EA976" />
+  <string src="Kirkkaus" id="msg_brightness" />
+  <string src="Bluetooth®-ominaisuus" id="msg_bt" />
+  <string src="Voit lisätä lapsesi pelaamisaikaa tällä järjestelmällä tälle päivälle." id="0xA17CA3E1" />
+  <string src="Aseta tärkeimmäksi [Ryhmä]-toiminnon chat-ääni" id="msg_chat_prioritize_party" />
+  <string src="Jos otat tämän asetuksen käyttöön, pelien chat-äänet poistetaan käytöstä, kun käytät chat-ominaisuutta tietyissä sovelluksissa, kuten [Ryhmä]." id="msg_chat_prioritize_party_info" />
+  <string src="Ohjaimen numero" id="msg_controller_number" />
+  <string src="Poista mikrofoni käytöstä" id="msg_disable_microphone" />
+  <string src="Ota käyttöön värinä" id="msg_enable_vibration" />
+  <string src="Vahvista" id="msg_enter" />
+  <string src="Virhe on tapahtunut.&#xA;Tämän järjestelmän virta katkaistaan." id="0x2F35EFB3" />
+  <string src="Sinun on suljettava [Ryhmä]-sovellus, jotta voit soittaa kappaleita." id="msg_error_play_song_close_party_application" />
+  <string src="Et voi tallentaa enää lisää sisältökohteita sovellukseen [%1]." id="msg_error_save_content_db_over" />
+  <string src="Et voi ottaa kuvakaappausta tästä näytöstä." id="msg_error_screenshot_prohibited" />
+  <string src="Jos suoritat tämän toimenpiteen, näytössä näkyvä näppäimistö sulkeutuu.&#xA;Haluatko jatkaa?" id="0x4FD0C3A8" />
+  <string src="Pää-äänenvoimakkuus" id="msg_master_volume" />
+  <string src="Muistikortilla ei ole tarpeeksi vapaata tilaa." id="msg_mc_full" />
+  <string src="Jotta voit käyttää muistikorttia, sinun on käynnistettävä tämä järjestelmä uudelleen.&#xA;Sovelluksen tallentamaton edistyminen häviää.&#xA;Haluatko käynnistää uudelleen nyt?" id="0x12C27FEB" />
+  <string src="Muistikortti on poistettu.&#xA;Älä poista muistikorttia tämän järjestelmän ollessa käytössä. Muutoin tiedot voivat vioittua.&#xA;&#xA;Tämä järjestelmä käynnistyy uudelleen." id="0xB2D21358" />
+  <string src="Matkapuhelinverkko" id="msg_mobile_network" />
+  <string src="Siirrä" id="0x86D7A92C" />
+  <string src="Musiikki" id="msg_music" />
+  <string src="Verkko" id="msg_network" />
+  <string src="Tämän sovelluksen verkko-ominaisuudet ovat väliaikaisesti pois käytöstä." id="msg_network_feature_suspended_short" />
+  <string src="Ei kappaleita." id="msg_no_song" />
+  <string src="Tällä sovelluksella voit rajoittaa lapsesi pelaamisen kestoa ja käytettävissä olevia ominaisuuksia tässä järjestelmässä." id="0xE6D0BF6E" />
+  <string src="Vaihda tälle päivälle" id="0x8E1028D4" />
+  <string src="Valokuvat" id="msg_photos" />
+  <string src="Et voi enää pelata tänään." id="0x7F70126C" />
+  <string src="Et voi pelata tänään." id="0x3C9C49A1" />
+  <string src="Virta" id="msg_power" />
+  <string src="Katkaise virta" id="msg_power_off" />
+  <string src="Takakosketusalue" id="msg_rear_touch_pad" />
+  <string src="Jäljellä oleva pelaamisaika tänään" id="0x142EC76A" />
+  <string src="Tallennetaan...&#xA;Odota hetki." id="0x626B14CA" />
+  <string src="Tarvitset kuvakaappauksen ottamiseen muistikortin." id="msg_screenshot_no_mc" />
+  <string src="Asetukset" id="msg_settings" />
+  <string src="Kappaleen toisto on keskeytetty." id="0xA11603D2" />
+  <string src="Valmiustila" id="msg_standby" />
+  <string src="Voit pelata vielä %1 minuuttia." id="0x1CFA3ECA" />
+  <string src="[AVLS] on otettu käyttöön." id="0x81BCB60A" />
+  <string src="Vanhemmalle tai huoltajalle:" id="msg_to_parent" />
+  <string src="Kosketusnäyttö" id="msg_touchscreen" />
+  <string src="Molemmat" id="0xEFE71A68" />
+  <string src="Tuntematon" id="msg_unknown" />
+  <string src="Käytä peleissä kosketusosoitinta" id="msg_use_touch_pointer" />
+  <string src="Voit käyttää langatonta ohjainta kosketustoimintojen simulointiin, kun toistat PlayStation®Vita- tai PlayStation®Mobile-muodossa olevaa ohjelmistoa." id="0x269D7709" />
+  <string src="Wi-Fi" id="msg_wifi" />
+</stringset>

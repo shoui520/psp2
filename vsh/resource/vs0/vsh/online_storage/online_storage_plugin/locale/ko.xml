@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="저장 데이터 자동 업로드" id="msg_auto_upload" />
+  <string src="하루에 한 번, 갱신된 저장 데이터를 자동으로 온라인 스토리지에 업로드합니다. 온라인 스토리지와의 접속시에 애플리케이션을 사용하고 있으면 업로드할 수 없는 경우가 있습니다.&#xA;이 기능을 활성화하시려면 홈 화면의 [설정] &gt; [PlayStation™Network] &gt; [자동 업데이트 설정]에서 [저장 데이터를 온라인 스토리지에 업로드하기]를 켜기로 설정해 주십시오." id="msg_auto_upload_info" />
+  <string src="이 메모리 카드에 대해 [저장 데이터 자동 업로드]를 켜기로 설정하기 위해 지금 저장 데이터를 온라인 스토리지에 업로드합니다.&#xA;계속하시겠습니까?" id="0x54749B26" />
+  <string src="복사를 취소하시겠습니까?" id="msg_cancel_copy_conf" />
+  <string src="이동통신 네트워크 서비스로 접속하고 있습니다.&#xA;대용량 콘텐츠를 전송하시려면 Wi-Fi 사용을 권장합니다." id="0xEAC623C8" />
+  <string src="저장 데이터를 복사하시겠습니까?" id="0xC4E4056A" />
+  <string src="선택한 콘텐츠를 온라인 스토리지에 복사합니다." id="0xFA5A0133" />
+  <string src="선택한 콘텐츠를 본 기기에 복사합니다." id="0x1E07F787" />
+  <string src="복사중입니다..." id="msg_copying" />
+  <string src="저장 데이터 다운로드하기" id="0x2F2CEEC7" />
+  <string src="다운로드" id="0xA3C8EA77" />
+  <string src="권리 있음" id="msg_eligible" />
+  <string src="배터리 전력이 부족합니다.&#xA;AC 어댑터를 연결하여 충전하신 후 이 조작을 하시기를 권합니다." id="0x164188BF" />
+  <string src="온라인 스토리지와 접속하지 못했습니다." id="0xA56B2FDB" />
+  <string src="콘텐츠를 복사하지 못했습니다." id="0x7DB2ECAB" />
+  <string src="아래의 콘텐츠를 복사하지 못했습니다." id="0xDA61CA71" />
+  <string src="일부 콘텐츠를 복사하지 못했습니다." id="msg_error_copy_some_content_items" />
+  <string src="PS Vita 카드가 들어있지 않습니다." id="0x45CEF25C" />
+  <string src="온라인 스토리지의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." id="0xE4F4362F" />
+  <string src="복사할 수 없습니다.&#xA;온라인 스토리지에 저장할 수 있는 최대 콘텐츠 수를 넘었습니다." id="0x0F5F3AC8" />
+  <string src="이 조작을 하시려면 본 기기에 메모리 카드를 넣어야 합니다." id="0xF022D7C1" />
+  <string src="[저장 데이터 자동 업로드]를 켜기로 설정하지 못했습니다." id="0xEC1A6BD0" />
+  <string src="아래의 조작을 할 수 있습니다." id="0x78B7633F" />
+  <string src="PS Vita 카드" id="0xB6A0A693" />
+  <string src="알아두기" id="msg_hint" />
+  <string src="애플리케이션이 사용중입니다." id="msg_history_application_in_use" />
+  <string src="권리 없음" id="msg_ineligible" />
+  <string src="위치" id="msg_location" />
+  <string src="메모리 카드" id="msg_mc" />
+  <string src="메모리 카드의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." id="msg_mc_full_variable_freespace" />
+  <string src="남은 시간 %1 분" id="msg_minutes_left_variable" />
+  <string src="이 저장 데이터의 애플리케이션이 설치되어 있지 않거나 애플리케이션의 PS Vita 카드가 들어있지 않습니다." id="0x98F0A155" />
+  <string src="이 애플리케이션의 PS Vita 카드가 들어있지 않습니다." id="msg_no_gc_this_application" />
+  <string src="온라인 스토리지" id="msg_online_storage" />
+  <string src="저장 데이터를 덮어쓰시겠습니까?" id="0xBE40B4E8" />
+  <string src="본 기기의 저장 데이터가 손상되어 있을 가능성이 있습니다.&#xA;이 저장 데이터를 덮어쓰기 하시겠습니까?" id="0xA73DD8A2" />
+  <string src="이 조작을 하기 위해 애플리케이션을 종료합니다.&#xA;계속하시겠습니까?" id="0xFB153C13" />
+  <string src="PS Vita" id="0x75BC4D56" />
+  <string src="PS TV" id="0x7A7A76A2" />
+  <string src="여기서는 온라인 스토리지에 간단히 액세스할 수 있습니다. 온라인 스토리지의 기능은 PlayStation®Plus 회원 전용입니다." id="0xAA1E51B1" />
+  <string src="이 저장 데이터는 복사가 금지되어 있습니다." id="msg_saveddata_copy_not_allowed" />
+  <string src="다른 플레이어의 저장 데이터입니다." id="msg_saveddata_other_player_owns" />
+  <string src="이 저장 데이터는 아래의 애플리케이션에서 사용합니다. 복사하면 이들 애플리케이션의 저장 데이터에 덮어쓰기됩니다." id="0xAB1B87A7" />
+  <string src="남은 시간 %1 초" id="0x95954687" />
+  <string src="크기" id="msg_size" />
+  <string src="한번에 전송하는 콘텐츠의 합계가 %1 이상인 경우에는 Wi-Fi로 접속해야 합니다." id="0x2CA92B34" />
+  <string src="트로피 획득" id="msg_trophy_earning" />
+  <string src="[저장 데이터 자동 업로드] 켜기" id="0x3AEA820A" />
+  <string src="갱신일" id="msg_updated" />
+  <string src="업로드" id="msg_upload" />
+  <string src="저장 데이터 업로드하기" id="msg_upload_saveddata" />
+  <string src="업로드한 날짜" id="msg_uploaded" />
+</stringset>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="비밀번호 변경하기" id="msg_change_passcode" />
+  <string src="보안" id="msg_pc_security" />
+  <string src="잠금해제 시에 비밀번호 확인하기" id="msg_require_passcode_unlock" />
+  <string src="화면잠금" id="msg_screen_lock_passcode" />
+</stringset>

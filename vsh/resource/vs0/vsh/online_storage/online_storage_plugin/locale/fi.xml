@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tallennettujen tietojen automaattinen lähetys" id="msg_auto_upload" />
+  <string src="Päivitetyt tiedot ladataan automaattisesti verkkotallennustilaan kerran päivässä. Jos jokin sovellus on käytössä silloin, kun järjestelmä on yhdistetty verkkotallennustilaan, tallennettuja tietoja ei ehkä voida lähettää.&#xA;Voit käyttää tätä ominaisuutta siirtymällä aloitusnäyttöön ja valitsemalla [Asetukset] &gt; [PlayStation™Network] &gt; [Automaattiset päivitysasetukset] ja kytkemälle päälle asetus [Lataa tallennetut tiedot verkkotallennustilaan]." id="msg_auto_upload_info" />
+  <string src="Jos otat käyttöön [Tallennettujen tietojen automaattinen lähetys] -asetuksen tässä muistikortissa, tallennetut tiedot lähetetään nyt verkkotallennustilaan.&#xA;Haluatko jatkaa?" id="0x54749B26" />
+  <string src="Haluatko peruuttaa kopioinnin?" id="msg_cancel_copy_conf" />
+  <string src="Tämä järjestelmä on yhdistetty matkapuhelinverkon kautta.&#xA;Suurikokoisen sisällön siirtämiseen suosittelemme Wi-Fi-yhteyden käyttöä." id="0xEAC623C8" />
+  <string src="Haluatko kopioida tallennetut tiedot?" id="0xC4E4056A" />
+  <string src="Valitut sisältökohteet kopioidaan verkkotallennustilaan." id="0xFA5A0133" />
+  <string src="Valitut sisältökohteet kopioidaan tähän järjestelmään." id="0x1E07F787" />
+  <string src="Kopioidaan..." id="msg_copying" />
+  <string src="Lataa tallennetut tiedot" id="0x2F2CEEC7" />
+  <string src="Lataa" id="0xA3C8EA77" />
+  <string src="Kelpo" id="msg_eligible" />
+  <string src="Akun varaus on alhainen.&#xA;Suosittelemme, että yhdistät muuntajan akkuun ja lataat akun, ennen kuin suoritat tämän toimenpiteen." id="0x164188BF" />
+  <string src="Verkkotallennustilaan ei saatu yhteyttä." id="0xA56B2FDB" />
+  <string src="Sisältöä ei voitu kopioida." id="0x7DB2ECAB" />
+  <string src="Seuraavaa sisältöä ei voitu kopioida." id="0xDA61CA71" />
+  <string src="Joitain sisältökohteita ei voitu kopioida." id="msg_error_copy_some_content_items" />
+  <string src="PS Vita -korttia ei ole asetettu." id="0x45CEF25C" />
+  <string src="Verkkotallennustilassa ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." id="0xE4F4362F" />
+  <string src="Ei voi kopioida.&#xA;Verkkotallennustilaan tallennettavien sisältökohteiden enimmäismäärä ylittyy." id="0x0F5F3AC8" />
+  <string src="Jotta voit suorittaa tämän toimenpiteen, sinun on asetettava muistikortti tähän järjestelmään." id="0xF022D7C1" />
+  <string src="[Tallennettujen tietojen automaattinen lähetys]-asetusta ei voitu ottaa käyttöön." id="0xEC1A6BD0" />
+  <string src="Voit suorittaa seuraavat toimenpiteet." id="0x78B7633F" />
+  <string src="PS Vita -kortti" id="0xB6A0A693" />
+  <string src="Vihje" id="msg_hint" />
+  <string src="Sovellus oli käytössä." id="msg_history_application_in_use" />
+  <string src="Epäkelpo" id="msg_ineligible" />
+  <string src="Sijainti" id="msg_location" />
+  <string src="Muistikortti" id="msg_mc" />
+  <string src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." id="msg_mc_full_variable_freespace" />
+  <string src="%1 minuuttia jäljellä" id="msg_minutes_left_variable" />
+  <string src="Näiden tallennettujen tietojen sovellusta ei ole asennettu tai PS Vita -korttia ei ole asetettu tätä sovellusta varten." id="0x98F0A155" />
+  <string src="PS Vita -korttia ei ole asetettu tätä sovellusta varten." id="msg_no_gc_this_application" />
+  <string src="Verkkotallennustila" id="msg_online_storage" />
+  <string src="Haluatko kirjoittaa tallennetun tiedon päälle?" id="0xBE40B4E8" />
+  <string src="Tähän järjestelmään tallennetut tiedot voivat olla vioittuneet.&#xA;Haluatko kirjoittaa tallennettujen tietojen päälle?" id="0xA73DD8A2" />
+  <string src="Jos suoritat tämän toimenpiteen, sovellus sulkeutuu.&#xA;Haluatko jatkaa?" id="0xFB153C13" />
+  <string src="PS Vita -järjestelmä" id="0x75BC4D56" />
+  <string src="PS TV -järjestelmä" id="0x7A7A76A2" />
+  <string src="Pääset verkkotallennustilaan helposti täältä. Verkkotallennustilaominaisuus on ainoastaan PlayStation®Plus-jäsenten saatavissa." id="0xAA1E51B1" />
+  <string src="Näiden tallennettujen tietojen kopioiminen on kielletty." id="msg_saveddata_copy_not_allowed" />
+  <string src="Tallennetut tiedot kuuluvat toiselle pelaajalle." id="msg_saveddata_other_player_owns" />
+  <string src="Seuraavat sovellukset käyttävät näitä tallennettuja tietoja. Jos kopioit ne, näiden sovellusten tallennettujen tietojen päälle kirjoitetaan." id="0xAB1B87A7" />
+  <string src="%1 sekuntia jäljellä" id="0x95954687" />
+  <string src="Koko" id="msg_size" />
+  <string src="Sisältökohteiden, joiden koko on kerrallaan yhteensä %1 tai enemmän, lataamiseen tarvitaan Wi-Fi-yhteys." id="0x2CA92B34" />
+  <string src="Trophyjen ansaitseminen" id="msg_trophy_earning" />
+  <string src="Ota käyttöön [Tallennettujen tietojen automaattinen lähetys]" id="0x3AEA820A" />
+  <string src="Päivitetty" id="msg_updated" />
+  <string src="Lähetetty" id="msg_upload" />
+  <string src="Lähetä tallennetut tiedot" id="msg_upload_saveddata" />
+  <string src="Lähetetty" id="msg_uploaded" />
+</stringset>

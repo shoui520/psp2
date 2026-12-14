@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Kabul Et" id="msg_accept" />
+  <string src="%1 Faaliyetleri" id="0xB036D3DF" />
+  <string src="İptal Et" id="msg_cancel_vb" />
+  <string src="İptal ediliyor…&#xA;Lütfen bekle." id="msg_canceling" />
+  <string src="Hepsini Temizle" id="msg_clear_all" />
+  <string src="Devam" id="0xE575FEFD" />
+  <string src="%1 Oyun Eşyası buldun!" id="0xBBFBA77B" />
+  <string src="Veri bozuk." id="0x0176210C" />
+  <string src="Şu anki konumun tanımlanamıyor.&#xA;Lütfen daha sonra tekrar dene." id="0x2D81C553" />
+  <string src="Yüklenemedi." id="0x963BE1C9" />
+  <string src="Konum verisi alınamadı.&#xA;PS Vita sistemini İnternet'e bağlamalısın.&#xA;&#xA;Wi-Fi konum hizmetlerinin bulunmadığı yerlerde konum verisi alınamaz." id="0x1F2B913E" />
+  <string src="Konum verisi alınamadı.&#xA;PS Vita sistemini İnternet'e bağlamalı ya da parazitin en az olduğu bir dış mekana gitmelisin.&#xA;İnternet bağlantısı olmadan konum verisinin alınması birkaç dakika sürebilir." id="0xA249FC93" />
+  <string src="Bir hata meydana geldi." id="msg_error_occurred" />
+  <string src="Sunucu şu an bakım için kapalı." id="msg_error_server_maintenance" />
+  <string src="Bu hizmet şu an bakım altında." id="0xD679B275" />
+  <string src="Bu hizmet senin ülkende/bölgende mevcut değil." id="msg_error_this_service_unavailable_your_country" />
+  <string src="Yükleniyor…" id="0x7D0776AD" />
+  <string src="Konum Verisi" id="msg_location_data" />
+  <string src="Konum verisi almak için ana ekrana giderek [Ayarlar] &gt; [Ağ] &gt; [Wi-Fi Ayarları]'nı seçmeli ve [Wi-Fi]'yi açmalısın." id="0x7EBE715A" />
+  <string src="1 mil" id="msg_near_1_mile" />
+  <string src="Oyuncu Eşleştirme" id="0xB44F45FD" />
+  <string src="Düzenli aralıklarla konumu otomatik al" id="0x1E408E36" />
+  <string src=" otomatik konum güncellemelerini aç" id="0x6916D8F1" />
+  <string src="near Terms of Service ve near Terms of Service içinde belirtilen diğer tüm koşulları, ilkeleri ve/veya beyanları okuyup kabul ettiğinizi onaylamak için lütfen aşağıyı tıklayın." id="0x52CA78B8" />
+  <string src="Do you want to delete this Game Good?" id="0x38876342" />
+  <string src="Oyun ekranına geri dönmek ister misin?" id="0xDA2A0F9F" />
+  <string src="Güncelleniyor...&#xA;Oyun ekranına geri dönmek ister misin?" id="0x17CDD6E5" />
+  <string src="Verin yüklendi ancak  Güncellemesi henüz bitmedi.&#xA;Oyununa dönmek istediğine emin misin?&#xA; Güncellemesi bitmeden önce oyununa dönecek olursan yeni Oyun Eşyaları bulamayabilir veya güncellenmiş veri alamayabilirsin." id="0x4B2F6059" />
+  <string src="This Game Good is locked. Do you really want to delete it?" id="0xD2855526" />
+  <string src="PSN℠'ye yeniden bağlanmaya çalışmak ister misin?&#xA;&#xA;Hayırı seçecek olursan  Hizmet Kullanım Şartları görüntülenmeyecek." id="0x08D3D10D" />
+  <string src="Oyun Eşyası indirildi.&#xA;&#xA;Bu andan itibaren bu oyunla ilgili keşfedecek olduğun Oyun Eşyaları'nı  otomatik olarak indirmek ister misin?" id="0x598166F2" />
+  <string src="Güncellemeyi iptal et ve Ayarlar'a git." id="0x870CA2AF" />
+  <string src="Yaşın yeterli olmadığından ya da bölgende mevcut olmadığından dolayı şu an bu özelliğe erişimin yok." id="0x5554869B" />
+  <string src="%1. Kişisel Alan'ı bu konuma ata." id="0x65CD1B06" />
+  <string src="Ebeveyn kontrolleri sebebiyle bu eşya gönderilemiyor." id="0xACCB240E" />
+  <string src="Bu Oyun Eşyası'nı hangi oyunla kullanacaksın?" id="0x481F087E" />
+  <string src="Keşifler" id="0x01989B72" />
+  <string src="PSN℠'ye yeniden bağlanmaya çalışmak ister misin?&#xA; Hayırı seçecek olursan &quot;near&quot; Gizlilik İlkesi görüntülenmeyecek." id="0x586A3BBB" />
+  <string src="PSN℠'ye yeniden bağlanmaya çalışmak ister misin?&#xA; Hayırı seçecek olursan PSN℠ Hizmet Kullanım Şartları görüntülenmeyecek." id="0xC061DBB0" />
+  <string src="'a Devam Et" id="0x3B595276" />
+  <string src="Dolmasına kalan gün: %1" id="0x0806C5AD" />
+  <string src="Çevrimiçi ID'ni paylaş" id="0xC6D7DF26" />
+  <string src="Şimdiye kadar ki keşifler:" id="0x2127C128" />
+  <string src="Bugün Kat Edilen Mesafe" id="0x4CE3D41C" />
+  <string src="Ayarlarımı hatırla" id="0xC65D3972" />
+  <string src="Oyun Eşyası indirildi. Bu Oyun Eşyası'nı kullanabilmek için uyumlu bir oyun kurman gerekecek." id="0xBE7F073D" />
+  <string src="Komik" id="0xC1240EFD" />
+  <string src="Neşelendirici" id="0xB7865CAA" />
+  <string src="İlgi çekici" id="0xA5D53C3C" />
+  <string src="Baştan çıkartıcı" id="0x40D4AE93" />
+  <string src="Klas" id="0x054DAA89" />
+  <string src="Büyüleyici" id="0x5E1FC49D" />
+  <string src="Şaşırtıcı" id="0xDA963A1B" />
+  <string src="İç Açıcı" id="0x6032AA79" />
+  <string src="Duygulandırıcı" id="0x33EDCE11" />
+  <string src="İnsanlar Ne Düşünüyor" id="0x783607C6" />
+  <string src="Karşılaşma sayısı:" id="0x3FCD675F" />
+  <string src="Konum verin şu an otomatik olarak güncelleniyor.&#xA;Ayarlarını değiştirmeden önce lütfen otomatik güncellemenin bitmesini bekle." id="0x08E1F762" />
+  <string src=" konum verin şu an güncelleniyor. Herhangi bir ayarı değiştirmeden önce lütfen güncellemenin tamamlanmasını bekle." id="0x470DBE35" />
+  <string src="Maksimum Kişisel Alan sayısına zaten ulaştın.&#xA;Yeni bir Kişisel Alan atamak için öncelikle artık ihtiyacın olmayan bir tanesini sil." id="0x60A0250C" />
+  <string src="Tüm isimleri kişisel olarak atayamazsın." id="0x2675924A" />
+  <string src="PSN℠ oturumunu kapattın.&#xA;&quot;near&quot;ı kullanmak için lütfen PSN℠ oturumunu aç." id="0xA1E6E987" />
+  <string src="Herhangi bir oyuna sahip değilsin." id="0x94984C0B" />
+  <string src="Yaşının yetersiz olmasından ya da senin bölgende mevcut olmamasından dolayı şu an bu özelliğe erişimin yok." id="0xDA83D4E0" />
+  <string src="&quot;near&quot;a konum verini kullanması için izin vermedin.&#xA;Bu işlevi kullanmak için öncelikle, Ayarlar&gt;Konum Verisi menüsünden ya da &quot;near&quot; Ayarlar ekranından &quot;near&quot;a konum verini kullanması için izin vermelisin." id="0x8907CE0B" />
+  <string src="&quot;near&quot; şu an konum verisi alamıyor. Bu işlevi kullanmak için lütfen konum verisini etkinleştir." id="0xEC90C045" />
+  <string src="Sunucuyla iletişim kurmada bir sorun gerçekleşti." id="0xFAFF7775" />
+  <string src="Şu an güncelleme yapamazsın.&#xA;Lütfen iki güncelleme arasında en az 10 dakika bekle." id="0x0EFC20E9" />
+  <string src="Aynı konum içerisinde yeniden güncelleme yapmak için lütfen en az 1 saat bekle." id="0x48571ECC" />
+  <string src=" Hizmet Kullanım Şartları güncellendi." id="0xB9522BE4" />
+  <string src="Buradaki Yerel Çizelge kalabalık." id="0x1F6EC1DB" />
+  <string src="Buradaki Yerel Çizelge vızır vızır!" id="0x61270D4E" />
+  <string src="Çizelgede %1 insan var." id="0x9B23B7BD" />
+  <string src="Arkadaş listenden %1 ile karşılaştın!" id="0x361390CF" />
+  <string src="Bir Oyun Eşyası buldun!" id="0x725353A4" />
+  <string src="Yüksek Cazibe Seviyesi! %1 insan oynuyor!" id="0x3DD7E604" />
+  <string src="Yeni bir oyun keşfettin!" id="0xD18EA6C1" />
+  <string src="Hiç insan bulunmayan bir konum keşfedildi!" id="0x538574F0" />
+  <string src="Acayip popüler!" id="0x01755FA4" />
+  <string src="Arkadaş listenden %1 ile %2 kez karşılaştın!" id="0xD96C0512" />
+  <string src="%1 ile %2 kez karşılaştın." id="0x8AA8B4F1" />
+  <string src="Oynayan insan sayısıyla listeleri alt üst etmiş halde!" id="0xAEA79603" />
+  <string src="Yakın zamanda herhangi bir oyun oynamadığından güncellemen isimsiz muamelesi görecek.&#xA;&#xA;Etrafındaki insanların senin hangi oyunları oynadığını bilmesine izin ver, sen de onların hangi oyunları oynadıklarını göreceksin." id="0x6E985D79" />
+  <string src="Oyunların hakkında paylaşacağın herhangi bir bilgi yok. Ya Kişisel Oyunlar ayarlarını değiştir ya da Kişisel Oyun olarak atamadığın bir oyunu oyna." id="0x663B0683" />
+  <string src="Arkadaş Çizelgesi" id="0x3F4EEDC6" />
+  <string src="Bu Oyun Eşyasını görüntülemek için bir sistem yazılım güncellemesinin yapılması gerekmektedir." id="0xBFF8F955" />
+  <string src="Daha önce gönderildi" id="0xD9E559AD" />
+  <string src="Süresi Dolmuş Oyun Eşyaları kilidi kaldırıldı. Kefişler ekranından ayrıldığında bu Oyun Eşyaları silinecek." id="0xCEF399B2" />
+  <string src="Henüz gönderilmedi" id="0xD5D33BC7" />
+  <string src="Bu Oyun Eşyası'nı kullanabilmek için öncelikle oyunu güncellemelisin." id="0x50831C6D" />
+  <string src="Paylaşılan Oyunlar" id="0x3403A183" />
+  <string src="Yukarıdaki Google Hizmet Şartlarını okudum ve kabul ediyorum." id="0x6F50B4C3" />
+  <string src="Devam etmek için Google Maps : Terms of Use (Google Maps Terms of Service, Legal Notices, Acceptable Use Policy) sayfasını okuyup kabul etmeniz de gerekir." id="0x6747CB32" />
+  <string src="Bu koşullar [Ayarlar] &gt; [Sistem] &gt; [Google Maps : Terms of Use] altında yer almaktadır." id="0xB0A468C9" />
+  <string src="Google Maps : Terms of Use" id="0x79230A7A" />
+  <string src="Süresi Doldu" id="0x9453FBF2" />
+  <string src="Cazibe Seviyesi" id="0xCF1A4775" />
+  <string src="Yardım" id="msg_near_help" />
+  <string src="Dolmasına kalan saat: %1" id="0xBA850FDF" />
+  <string src="-" id="0x49DE6FFA" />
+  <string src="Çevrimiçi ID'ni paylaşmıyorsun." id="0x5C2A1184" />
+  <string src="---" id="0xE7FB7E8B" />
+  <string src="&quot;near&quot;ı kullanabilmek için hizmet kullanım şartlarını kabul etmelisin.&#xA;&#xA;Çıkmak ister misin?" id="0x15923729" />
+  <string src="…" id="0x464D9FD8" />
+  <string src="Aşağıdaki bilgi gönderildi:" id="0x638B05B1" />
+  <string src="Çevren hakkında veri almak için sağ üstteki güncelleme butonuna bas." id="0xB7EEBDE3" />
+  <string src="Arkadaşlarını &quot;near&quot;a davet et." id="0xD4D04964" />
+  <string src="Arkadaşlarla çok daha eğlenceli!" id="0xF2BAB300" />
+  <string src="Zaten maksimum miktarda Oyun Eşyası'na sahipsin. Yeni Oyun Eşyaları keşfetmek için artık ihtiyacın olmayanları aç." id="0x32886512" />
+  <string src="Bu eşyanın süresi dolmuş." id="0xE3B86E16" />
+  <string src="Oyun Eşyası başarıyla indirildi!" id="0x06F853EC" />
+  <string src="Oyun Eşyaları" id="0xA4088612" />
+  <string src="km" id="msg_near_km" />
+  <string src="En son karşılaşılan konum:" id="0x6B3C9232" />
+  <string src="Uygulamayı Çalıştır" id="msg_near_launch_app" />
+  <string src="Oyunu Çalıştır" id="msg_near_launch_game" />
+  <string src="1 km'den az" id="0x6CF9BAC8" />
+  <string src="1 milden az" id="msg_near_less_than_1_mile" />
+  <string src="Konumun için veri alınamadı." id="0x7AC4BC69" />
+  <string src="Konum verisi alınamadı. Bu konum hakkındaki bilgi internete yeniden bağlandığında güncellenecek." id="0x3B1AD304" />
+  <string src="Konum verisi alındı!" id="msg_near_location_data_obtained" />
+  <string src="Konumun için veri alınamadı.&#xA;&quot;near&quot; daha önce alınmış konum verisini kullanacak." id="0xE36A4BA1" />
+  <string src="Konumun için veri alınamadı.&#xA;&quot;near&quot; daha önce alınmış konum verisini kullanacak.&#xA;Gönderiliyor…" id="0x200BC521" />
+  <string src="Konum verisi alındı!&#xA;Gönderiliyor…" id="0x45089E5E" />
+  <string src="Konum %1'de" id="0x07D242F6" />
+  <string src="Paylaşılan Konumlar" id="0x240E5EF6" />
+  <string src="Harita şu an görüntülenemez" id="0x37A120E0" />
+  <string src="mil" id="msg_near_mile" />
+  <string src="mil" id="msg_near_miles" />
+  <string src="İlk Oyun Eşya'nı buldun (bakmak için tıkla!)" id="0xC90FF511" />
+  <string src="İlk konumunu sisteme kaydettin (bakmak için tıkla!)" id="0x075739A0" />
+  <string src="Başka bir oyuncu ile karşılaştın (bakmak için tıkla!)" id="0x24062D85" />
+  <string src=" Hizmet Kullanım Şartları" id="0x1D00D618" />
+  <string src="%1 Oyun Eşyası buldun!" id="0x60E12F2C" />
+  <string src="Bir Oyun Eşyası buldun!" id="0xA24CFC43" />
+  <string src="Bir veya daha fazla konumun Yerel Çizelge'sinde büyük bir değişiklik oldu." id="0x256945A7" />
+  <string src="Yakında oynayan %1 insan var." id="0x27997546" />
+  <string src="Yakında oynayan 1 insan var." id="0xEA34CC5E" />
+  <string src="Çevrimiçi ID'in kullanılarak konum verin otomatik olarak güncellendi." id="0xE5DD9EFF" />
+  <string src="Konum verin isimsiz bir şekilde otomatik olarak güncellendi." id="0xEA26C46B" />
+  <string src="Veri yok" id="msg_near_no_data" />
+  <string src="Yakın zamanda hiçbir oyun oynanmadı." id="0x7F63BA08" />
+  <string src="Çevrimiçi ID'ni paylaşmadığın sürece Oyun Eşyaları'nı keşfe çıkamazsın. Paylaşım tercihlerini &quot;near&quot; Ayarlar ekranından değiştirebilirsin." id="0x6B4EAD44" />
+  <string src="Bu Oyun Eşyası artık mevcut değil. Daha fazla Oyun Eşyası araştırmayı dene." id="0x2095C0A6" />
+  <string src="Çevrimiçi ID'ni paylaşıyorsan diğer oyuncuları bulabilirsin.&#xA;İstediğin zaman &quot;near&quot; ayarları ekranından çevrimiçi ID paylaşım ayarlarını değiştirebilirsin." id="0x06A1B1A6" />
+  <string src="Henüz atanmadı" id="0x708674AF" />
+  <string src="Şu an mevcut bir Çizelge verisi bulunmuyor." id="0xA3D5A208" />
+  <string src="Yaşının yetersiz olmasından ya da senin bölgende mevcut olmamasından dolayı bazı özellikler ya da verilere erişimin olmayabilir." id="msg_near_no_show_due_to_age" />
+  <string src="En son konum geçmişin boş. Şu anki konumunu kaydetmek için  güncelleme butonuna dokun." id="0x07C599F7" />
+  <string src="Şu an otomatik  güncellemeleri açık. Bu, manuel olarak güncellenmiyorsa &quot;near&quot;ın kendini otomatik güncelleyeceği anlamına gelir." id="0x435A53C1" />
+  <string src="Şu an otomatik konum güncellemeleri açık. Bu, &quot;near&quot; çalışıyor olmasa bile konumunun kaydedileceği anlamına gelir." id="0x79F631C7" />
+  <string src="Oynayan İnsan Sayısı" id="msg_near_number_of_people_playing" />
+  <string src="Yer alınıyor…" id="0x731172F4" />
+  <string src="Konumun için veri alınıyor…" id="0x99B0916A" />
+  <string src="Açık" id="msg_near_on" />
+  <string src="kez" id="0x6F56903F" />
+  <string src="Paylaşım Ayarları" id="0xEF4F066F" />
+  <string src="Oyuncular" id="msg_near_players" />
+  <string src="Kişisel Alanlar" id="0xCEADAC82" />
+  <string src="Kişisel Alan Ayarları" id="0xAFEB09E2" />
+  <string src="Kişisel Oyunlar" id="0x01D43F3E" />
+  <string src="%1. Kişisel Alan" id="0x216866B2" />
+  <string src="PSN℠ Hizmet Kullanım Şartları" id="0x5B9EA261" />
+  <string src="Yolda Geçmişi" id="0x4FD70370" />
+  <string src="&quot;near&quot;ın verini paylaşırken her defasında iznini istememesini seçebilirsin." id="0x71205B31" />
+  <string src="Diğer oyuncularla bilgilerini paylaşmak istemediğin konumları seç. Bu alanlardayken isimsiz bir oyuncu muamelesi göreceksin." id="0xB7D43212" />
+  <string src="Kişisel Alan olarak ayarladığın bir konumdayken, çevrimiçi ID'ni paylaşıyor olsan bile diğer insanlar tarafından isimsiz olarak görüleceksin. En fazla 5 adet Kişisel Alan tanımlayabilirsin." id="0xA734F6E4" />
+  <string src="Diğer oyuncularla bilgilerini paylaşmak istemediğin oyunları seç.&#xA;&#xA;Yaptığın değişiklikler yalnızca &quot;near&quot;a uygulanacak, PlayStation®Vita sisteminin Paylaşım Faaliyetleri ayarını etkilemeyecek." id="0xB7867CE3" />
+  <string src="Bunu açık hale getirdiğin takdirde, bir süredir 'dan elle güncelleme yapmamışsan,  konum verini otomatik olarak güncelleyecek." id="0x7FD68907" />
+  <string src="&quot;near&quot;ın konum verine erişmesine izin verirsen, yakındaki diğer PS Vita Sistemi sahipleriyle konumun ve  oynadığın oyunlar hakkında bilgi paylaşabileceksin.&#xA;&#xA;Ziyaret ettiğin yerlere ilişkin bilgiler internet üzerinden bir sunucuya gönderilecek. Çevrimiçi ID'ni insanlara açmayı seçersen, bu bilgiler diğer insanlar tarafından görülebilecek.&#xA;&#xA;Daha fazla bilgi için lütfen &quot;near&quot; Kullanıcı Rehberi'ne başvur." id="0x13A08638" />
+  <string src="Bu konumda isimsiz olarak güncelleme yaptın." id="0x46A4A0D3" />
+  <string src="Bu konum Kişisel Alan olarak atandığından isimsiz olarak güncelleme yaptın." id="0x72F1505B" />
+  <string src="Yakın zamanda herhangi bir oyun oynamadığından bu konumda isimsiz olarak güncelleme yaptın." id="0xC2AB272A" />
+  <string src="Yolda Radarı" id="0x33D08FCA" />
+  <string src="Oyun Eşyası indiriliyor…" id="0xC673D10D" />
+  <string src="Geçmişi Oynat" id="0xABB3B545" />
+  <string src="Oyuna Geri Dön" id="msg_near_return_to_game" />
+  <string src="Bu Oyun Eşyası'nı hangi oyunla kullanmak istersin?" id="0x2352111E" />
+  <string src="Gönderiliyor…" id="msg_near_sending" />
+  <string src="Bu konumu Kişisel Alan olarak ata" id="0x3422851E" />
+  <string src="Ayarlar" id="msg_near_settings" />
+  <string src="Neden çevrimiçi ID'ni paylaşmayı denemiyorsun?&#xA;Çevrimiçi ID'ni insanlara açtığında, çevrimiçi IDlerini paylaşan arkadaşların arasında hangi oyunların popüler olduğunu görebilirsin.&#xA;Çevrimiçi ID paylaşım ayarlarını &quot;near&quot; Ayarlar Ekranı'ndan değiştirebilirsin." id="0x8CBF996C" />
+  <string src="Neden çevrimiçi ID'ni paylaşmayı denemiyorsun?&#xA;&#xA;Oyunlar hakkındaki bilgileri görebilmek için Paylaşım Ayarları'ndan Çevrimiçi ID'ni Paylaş'ı &quot;Açık&quot;a getir." id="0xED9C52F0" />
+  <string src="Paylaşılan Konumlar" id="msg_near_shared_locations" />
+  <string src="Yakında Süresi Doluyor" id="0x15B9ECD1" />
+  <string src="Yerel Çizelge" id="0x7DED3C32" />
+  <string src="&quot;near&quot;ın konumu otomatik güncellemesine izin ver" id="0x4D3D0FBA" />
+  <string src="Henüz &quot;near&quot; Hizmet Kullanım Şartları'nı kabul etmedin. &quot;near&quot; aracılığıyla sağlanan bazı işlevleri kullanmak için PS butonuna basman ve LiveArea™'ya dönmen gerekecek." id="msg_near_tip_29" />
+  <string src="Oyuncuların Sesi" id="0xACA4E230" />
+  <string src="Kat Edilen Mesafe" id="0xA115FDFE" />
+  <string src="Yolda Çizelgesi" id="0x23E569EF" />
+  <string src="Başlangıç olarak, şu anki konumunu incelemek için neden sol alttaki yuvarlak butona basmayı denemiyorsun?" id="0x4BAC4B4D" />
+  <string src="Oyun Eşyası indirmek için sol altta İndir butonuna dokun." id="msg_near_touch_download_button" />
+  <string src=" güncelleme butonuna dokun." id="0xA258DC3A" />
+  <string src="Veri alınamıyor." id="0x4EAA0CBB" />
+  <string src="&quot;near&quot; Güncellemesi İptal Edildi." id="0x36A8C8F3" />
+  <string src="Geçerlilik süresi&#xA;%2&#xA;%1" id="0x47224A02" />
+  <string src="1 dakika içinde yeniden güncelleyebilirsin." id="0xA941CAAA" />
+  <string src="Aynı konumda hemen güncelleme yapamazsın.&#xA;1 dakika içerisinde yeniden güncelleme yapabilirsin." id="0x5FE079BA" />
+  <string src="%1 dakika sonra yeniden güncelleyebilirsin." id="0x1B6607E5" />
+  <string src="Aynı konumda hemen güncelleme yapamazsın.&#xA;%1 dakika içerisinde yeniden güncelleme yapabilirsin." id="0xE38C35C6" />
+  <string src="Öğrenmek için &quot;near&quot; ile çevrimiçi ID'ni paylaşmayı dene." id="0x194AADA7" />
+  <string src="Yakındaki insanların hangi oyunları oynadığını hiç merak ettin mi?" id="0x2668071E" />
+  <string src="&quot;near&quot; ile öğren." id="0xE1C44AFA" />
+  <string src="Yakındaki insanların hangi oyunları oynadığını hiç merak ettin mi?" id="0x1AADC511" />
+  <string src="Bu oyun hakkındaki fikrini paylaşmak için &quot;Birkaç Emotikon seç!&quot;e tıkla." id="0xC4CE6C64" />
+  <string src="%1 km" id="0x32C4E1C0" />
+  <string src="Yaklaşık %1km eriminde." id="0x62652E03" />
+  <string src="%1 mil" id="0x829F6675" />
+  <string src="kez" id="0x4302EB8F" />
+  <string src="Birkaç Emotikon seç!" id="0x837D91F2" />
+  <string src="En son keşifler:" id="0xBE9CB1A4" />
+  <string src="Hayır" id="msg_no" />
+  <string src="Bu içerik henüz satışa çıkarılmamış olabilir ya da artık satışta değil." id="0x0F4DD10B" />
+  <string src="Kabul Etme" id="msg_not_accept" />
+  <string src="Kapalı" id="msg_off" />
+  <string src="OK" id="msg_ok" />
+  <string src="Gizlilik İlkesi" id="msg_pp" />
+  <string src="Uygulamayı kapatın ve yeniden başlatın." id="0xF0D8EAA1" />
+  <string src="Yeniden Dene" id="msg_retry_vb" />
+  <string src="Başlat" id="0xDB6A2C26" />
+  <string src="Hesabının, bu uygulamanın sohbet ve mesajlaşma özelliklerini kullanmasına izin verilmiyor." id="0xA1C22C6D" />
+  <string src="[near] ekran düzeni gözden geçirildi ve kullanım deneyimi iyileştirildi.&#xA;Arkadaşların etkinlikler listesi, [Arkadaşlar] için LiveArea™ ekranına taşındı." id="0xD8971180" />
+  <string src="%1 Sürümündeki Yeni Özellikler" id="msg_update_new_features" />
+  <string src="Lütfen bekle…" id="msg_wait" />
+  <string src="Evet" id="msg_yes" />
+</stringset>

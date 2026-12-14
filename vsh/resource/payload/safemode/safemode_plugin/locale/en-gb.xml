@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Accept" id="msg_accept" />
+  <string src="Back" id="msg_back" />
+  <string src="The battery level is low.&#xA;Connect the AC adaptor." id="0x64E52B14" />
+  <string src="The battery level is low.&#xA;Connect the AC adaptor and then wait for the battery to charge.&#xA;&#xA;The update will start automatically when the charge level is high enough to perform the update." id="0x341316A3" />
+  <string src="Cancel" id="msg_cancel_vb" />
+  <string src="Connect the wireless controller using the USB cable, and then press the PS button." id="0xA3B857E9" />
+  <string src="Connect the PC to the Internet." id="msg_connect_pc_internet" />
+  <string src="Connect the PS3™ system to the Internet." id="0xBBBB4C20" />
+  <string src="Connect this system to a PC using a USB cable." id="0xF596DFBC" />
+  <string src="Connect this system to a PS3™ system using a USB cable." id="msg_connect_system_ps3_usb" />
+  <string src="Copying update file..." id="0x08760540" />
+  <string src="For details, visit the Sony Interactive Entertainment website for your region." id="msg_detailed_information_sce_site" />
+  <string src="" id="0xBCF367FF" />
+  <string src="" id="0x52611FF8" />
+  <string src="Enter" id="msg_enter" />
+  <string src="The battery level is low.&#xA;You must connect the AC adaptor and charge the battery before performing the update." id="0xC7E36C83" />
+  <string src="Could not connect to the PC.&#xA;The database for this system is being created on the PC." id="0xEF8264A0" />
+  <string src="Could not connect to the PC.&#xA;Check that Content Manager Assistant is running on the PC.&#xA;When Content Manager Assistant is running, an icon will be displayed in the notification area." id="msg_error_connect_pc_start_cma_guide2" />
+  <string src="Could not connect to the PS3™ system." id="msg_error_connect_ps3" />
+  <string src="Could not connect to the server." id="msg_error_connect_server" />
+  <string src="A serious error has occurred.&#xA;Contact technical support for assistance." id="0x65E8C179" />
+  <string src="The file is corrupt." id="msg_error_file_corrupted" />
+  <string src="Cannot find the update file." id="0x1BC79B39" />
+  <string src="Could not find an update file for version %1 or later." id="0x3D51E1F3" />
+  <string src="Cannot access the PS Vita card." id="0x97F5C722" />
+  <string src="No PS Vita card is inserted." id="0x45CEF25C" />
+  <string src="No memory card is inserted." id="msg_error_no_mc" />
+  <string src="An error has occurred." id="msg_error_occurred" />
+  <string src="The PC has been disconnected." id="msg_error_pc_disconnected" />
+  <string src="The PS3™ system has been disconnected." id="msg_error_ps3_disconnected" />
+  <string src="Could not connect to the server within the time limit." id="msg_error_server_connect_timeout" />
+  <string src="The server is currently down for maintenance." id="msg_error_server_maintenance" />
+  <string src="A serious error has occurred in the system software.&#xA;This system will restart." id="0xF91B07B7" />
+  <string src="A system software error has occurred.&#xA;The system has started in safe mode.&#xA;&#xA;To solve the problem, select an item from the menu displayed on the next screen." id="0x40A9F32D" />
+  <string src="This system software cannot be used with this system." id="0x5E4B250A" />
+  <string src="Format Memory Card" id="msg_format_mc" />
+  <string src="All data on the memory card will be deleted.&#xA;Are you sure you want to continue?" id="0xBFC9F606" />
+  <string src="All data on the memory cards (internal and removable) will be deleted.&#xA;Are you sure you want to continue?" id="0xC6EEDE60" />
+  <string src="Formatting...&#xA;Do not remove the memory card or power off the system." id="0xA5B3C266" />
+  <string src="The PS Vita card has been removed." id="0x96F41016" />
+  <string src="If you do not accept the user agreement, you cannot perform the update.&#xA;Do you want to cancel the update?" id="0x1B35862A" />
+  <string src="A new version of the system software is available." id="msg_new_updatefile_found" />
+  <string src="Next" id="msg_next" />
+  <string src="No" id="msg_no" />
+  <string src="Do Not Accept" id="msg_not_accept" />
+  <string src="OK" id="msg_ok" />
+  <string src="Preparing..." id="0x110D24DB" />
+  <string src="It may take a few hours to rebuild the database.&#xA;Are you sure you want to continue?" id="0x119D4699" />
+  <string src="A PS Vita card that contains an update file of version %1 or later is required." id="0x39497B68" />
+  <string src="Restore This System" id="msg_restore_system" />
+  <string src="Settings will be restored to default values, and all data in system storage will be deleted.&#xA;Are you sure you want to continue?" id="msg_restore_system_conf" />
+  <string src="Restoring...&#xA;Do not power off the system." id="msg_restoring_notice" />
+  <string src="Safe Mode" id="0x20E507D9" />
+  <string src="* You must use this system's buttons to operate this menu." id="0x206E7194" />
+  <string src="Rebuild Database" id="0x277AF085" />
+  <string src="Restart This System" id="0x41F07F84" />
+  <string src="System Update" id="msg_system_update" />
+  <string src="One or more settings are not valid." id="0xCBCC509C" />
+  <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
+  <string src="Update Using Storage Media" id="msg_tool_update_using_storage_media" />
+  <string src="Do you want to update the system software?&#xA;&#xA;Do not power off the system during installation. Doing so may cause damage to the system.&#xA;After the installation has started, you cannot go back to the previous version of the system software." id="msg_update_conf" />
+  <string src="Update from PS Vita Card" id="msg_update_gc" />
+  <string src="The latest version of the system software is already installed." id="msg_update_latest_ver" />
+  <string src="New Features in Version %1" id="msg_update_new_features" />
+  <string src="Update by Connecting to a PC" id="msg_update_pc" />
+  <string src="Update by Connecting to a PS3™ System" id="msg_update_ps3" />
+  <string src="Update System Software" id="msg_update_system_software" />
+  <string src="Update from USB Storage Device" id="0xA71C4358" />
+  <string src="Connect a USB storage device that contains an update file for version %1 or later.&#xA;The wireless controller can be removed.&#xA;You can download the update file from the Sony Interactive Entertainment website." id="0xE6CF0DB6" />
+  <string src="Update" id="msg_update_vb" />
+  <string src="Version %1" id="msg_version_variable" />
+  <string src="Please wait..." id="msg_wait" />
+  <string src="Yes" id="msg_yes" />
+</stringset>

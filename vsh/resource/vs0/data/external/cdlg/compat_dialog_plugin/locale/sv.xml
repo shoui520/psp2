@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Analogläge" id="msg_analog_mode" />
+  <string src="När programvaran som används inte stöder [Analogläge], välj [Digitalläge]." id="0x56B19917" />
+  <string src="Tilldela knappar" id="msg_assign_buttons" />
+  <string src="Välj handkontroller" id="msg_assign_controllers" />
+  <string src="Tilldela vänsterspak" id="msg_assign_left_stick" />
+  <string src="Tilldela bakre styrplatta" id="msg_assign_rear_touch_pad" />
+  <string src="Du kan använda de fyra hörnen på pekskärmen på samma sätt som knapparna L1/R1/L2/R2/L3/R3 på PlayStation®-systemets handkontroll.&#xA;Välj ett område som du vill använda som en knapp." id="0x4C8E569B" />
+  <string src="Du kan använda de fyra hörnen på pekskärmen på samma sätt som knapparna på en handkontroll för ett PlayStation®-system.&#xA;Välj ett hörn som du vill använda som en knapp." id="0x01C0F9D7" />
+  <string src="Tilldela pekskärm" id="0xD0ADBD4F" />
+  <string src="Du kan använda de fyra hörnen på pekskärmen på samma sätt som knapparna på ett PSP™-system.&#xA;Välj ett hörn som du vill använda som en knapp." id="0x4E12E3E6" />
+  <string src="Bilinjär filtrering" id="msg_bilinear_filtering" />
+  <string src="Kamera" id="msg_camera" />
+  <string src="Rensa" id="0x1FC6848D" />
+  <string src="Färgrymd (PSP™ System)" id="msg_color_space_psp" />
+  <string src="Handkontrollinställningar" id="msg_controller_settings" />
+  <string src="Du kan använda det här systemets knappar på samma sätt som knapparna på PlayStation®-systemets handkontroll. Du kan även använda den bakre styrplattan istället för knapparna L2/R2/L3/R3." id="0xE64A01AB" />
+  <string src="Handkontroll %1" id="0xC8DE6122" />
+  <string src="セーブデータをコピー中です..." id="msg_copying_saved_data" />
+  <string src="Anpassad" id="msg_custom" />
+  <string src="Låtar, bilder och videor som skapas av PSP™Game-programvaran sparas på minneskortet som data för alla PSP™Game-programvaror. Om du aktiverar den här inställningen raderas allt sådant innehåll varje gång du startar en PSP™Game-programvara.&#xA;* Observera att låtar, bilder och videor som sparas i [Musik], [Foton] och [Videor] inte raderas." id="0x2BD67D6B" />
+  <string src="Radera det lagrade innehållet i PSP™Game" id="msg_delete_pspgame_stored_content" />
+  <string src="Dessa sparade data raderas." id="0xEFD60057" />
+  <string src="Digitalläge" id="msg_digital_mode" />
+  <string src="Laddningshastighet för skiva" id="msg_disc_load_speed" />
+  <string src="I vissa spel kan det vara svårt att märka effekten av den här inställningen eller snabb laddning av skivor kanske inte stöds. Välj i så fall [Normal]." id="0xFC100BE4" />
+  <string src="Använd inte" id="msg_do_not_use" />
+  <string src="Kunde inte radera dessa sparade data." id="0x73F8B20B" />
+  <string src="Kunde inte importera dessa sparade data." id="0x20932BA7" />
+  <string src="Kan inte komma åt minneskortet." id="0xC1DD3600" />
+  <string src="Den här applikationen kan inte användas på grund av föräldrakontroller." id="0x073B4655" />
+  <string src="Det finns inga lediga minnesblock på virtuellt Memory Card." id="0x832192AF" />
+  <string src="Virtuellt Memory Card är skadat." id="0x70DF988C" />
+  <string src="Kan inte komma åt virtuellt Memory Card." id="0x18FFFC08" />
+  <string src="Snabb" id="msg_fast" />
+  <string src="Främre" id="msg_front" />
+  <string src="Hel" id="msg_full" />
+  <string src="Tips" id="msg_hint" />
+  <string src="Om du håller PS-knappen intryckt när du spelar program i PlayStation®-format visas en snabbmeny, där du kan ändra [Inställningar]." id="0x46394767" />
+  <string src="Om du håller PS-knappen intryckt när du spelar PSP™Game-program visas en snabbmeny, där du kan ändra [Inställningar]." id="0xAE65C7CD" />
+  <string src="Importera" id="0x6DA73638" />
+  <string src="Håll proportioner" id="msg_keep_proportions" />
+  <string src="Memory Card-verktyg" id="0xE7C17E0B" />
+  <string src="Detta Memory Card sitter nu i fack %1." id="0xD65F6E3D" />
+  <string src="Normal" id="msg_normal" />
+  <string src="Observera att knappar som tilldelas vänsterspaken avaktiveras i analogt läge." id="0xF35D0E8D" />
+  <string src="Observera att knappar som tilldelas vänster- och högerspaken avaktiveras i analogt läge." id="0xDD63221B" />
+  <string src="Normal" id="msg_nrml" />
+  <string src="Ursprunglig" id="msg_original" />
+  <string src="Övriga inställningar" id="msg_other_settings" />
+  <string src="+1" id="msg_plus1" />
+  <string src="+2" id="msg_plus2" />
+  <string src="この設定は、PSボタンを押し続けてクイックメニューを表示し、[Inställningar] &gt; [Memory Card-verktyg]であとで変更できます。" id="0xD50604BC" />
+  <string src="差込口1をメモリーカードからPocketStation™に変更しますか？&#xA;&#xA;PocketStation™に変更すると、以下のことができます。" id="0xCE4DEDE8" />
+  <string src="PlayStation®とPocketStation™でデータをやり取りする。" id="0x00631A41" />
+  <string src="ゲームをPocketStation™にダウンロードする。" id="0x14227099" />
+  <string src="PocketStation™をメモリーカードとして使う。" id="0x5D3813FE" />
+  <string src="差込口1をメモリーカードからPocketStation™に変更しました。&#xA;&#xA;差込口1のメモリーカードのセーブデータをPocketStation™にコピーしますか？&#xA;&#xA;セーブデータのコピーはあとでもできます。PSボタンを押し続けてクイックメニューを表示し、[設定] &gt; [メモリーカード管理]を選んでください。" id="0x006A5F82" />
+  <string src="PocketStation™を並べて表示する" id="0x3BEB9104" />
+  <string src="いいえ" id="0xC3426E99" />
+  <string src="差込口1のPocketStation™です。" id="0x16FE7B5E" />
+  <string src="メモリーカードに変更する" id="0xDC5D73BA" />
+  <string src="PocketStation™に変更する" id="0x0B8E9ABD" />
+  <string src="はい" id="0xB3756864" />
+  <string src="PocketStation™" id="msg_pocketstation" />
+  <string src="Bakre" id="msg_rear" />
+  <string src="Återställ spelet" id="msg_reset_game" />
+  <string src="Spelet kommer att återställas." id="0x39539A5B" />
+  <string src="Det aktuella spelet återställs och skiva %1 startar." id="0xE09DA907" />
+  <string src="Högerspak" id="msg_right_stick" />
+  <string src="Vill du spara det här skärmklippet på minneskortet?" id="0xA797D183" />
+  <string src="Sparar...&#xA;Vänta." id="0x626B14CA" />
+  <string src="Skärmläge" id="msg_screen_mode" />
+  <string src="Skärmklipp" id="msg_screenshot" />
+  <string src="Välj en knapp." id="msg_select_button" />
+  <string src="Nuvarande skiva är skiva %1.&#xA;Välj den skiva du vill använda när spelet har återställts." id="0x2BB38947" />
+  <string src="Nuvarande skiva är skiva %1.&#xA;Välj den skiva du vill byta till." id="0x2D5D9886" />
+  <string src="Byter till skiva %1.&#xA;Om spelet inte uppmanade dig att byta skivor kan du eventuellt inte fortsätta spela.&#xA;Vill du fortsätta?" id="0x745920F7" />
+  <string src="Inställningar" id="msg_settings" />
+  <string src="Standard" id="0x9918811E" />
+  <string src="Byt skivor" id="msg_switch_discs" />
+  <string src="Kan inte byta skivor.&#xA;Spelet uppmanade dig inte att byta skivor. Välj [Återställ spelet] om du vill starta ett spel på en annan skiva." id="0xC9FBAEA6" />
+  <string src="Kan inte byta skivor.&#xA;Välj [Återställ spelet] om du vill starta ett spel på en annan skiva." id="0xDC48BDF1" />
+  <string src="Växla läge" id="0xBA0FB414" />
+  <string src="Vill du skriva över dessa sparade data?" id="0x5DA6CA98" />
+  <string src="Volymjustering" id="msg_volume_adjustment" />
+  <string src="Zoom" id="msg_zoom" />
+  <string src="-" id="0xBA385291" />
+  <string src="" id="0x46C3F08C" />
+  <string src="" id="0x94E12371" />
+  <string src="" id="0xAE839285" />
+  <string src=" " id="0x13C6DBDA" />
+  <string src="&#xA;" id="0x035E6E92" />
+  <string src=" " id="0x6B46F095" />
+  <string src=" " id="0x63E6BB15" />
+  <string src="-" id="0xE605C570" />
+  <string src="" id="0x4B17F812" />
+  <string src="" id="0xAD402B43" />
+  <string src="" id="0x147AEFFB" />
+  <string src="" id="0xF48E0C1E" />
+  <string src="" id="0x07F40832" />
+  <string src="" id="0xDAE47455" />
+  <string src="" id="0x1D92234A" />
+  <string src="" id="0x1DB888B8" />
+  <string src="" id="0xF67ACA92" />
+  <string src="" id="0x74FB776D" />
+  <string src="" id="0xB8025C4F" />
+  <string src="" id="0x67EBEDB8" />
+  <string src="" id="0xDC2628F1" />
+  <string src="" id="0xBB46EE36" />
+  <string src="" id="0xD67F4B27" />
+  <string src="" id="0x2C0A39D3" />
+  <string src="" id="0xC7FAD127" />
+  <string src="" id="0x209E586F" />
+  <string src="" id="0xAD86EA1C" />
+  <string src="" id="0xA394A863" />
+  <string src="" id="0xEB5AD064" />
+  <string src="" id="0xB2161CF7" />
+  <string src="" id="0x45C0565B" />
+  <string src="" id="0x0A3AD465" />
+  <string src="" id="0xC6143009" />
+  <string src="" id="0xDE77A9AC" />
+  <string src="" id="0xE691B4BE" />
+  <string src="" id="0x9A537BAA" />
+  <string src="" id="0xC82DCC1A" />
+  <string src="" id="0xF0D12EE2" />
+  <string src="-" id="0xBE7E0B43" />
+  <string src=":" id="0xB4F2BB7C" />
+  <string src="" id="0xB7BCDBE6" />
+  <string src="Pocket Station" id="0x90AB32AC" />
+  <string src="PS画面に戻る" id="0xA958E04E" />
+  <string src="" id="0x6293972C" />
+</stringset>

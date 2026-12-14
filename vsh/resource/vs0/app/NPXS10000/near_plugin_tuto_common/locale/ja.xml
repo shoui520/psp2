@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="戻る" id="msg_back" />
+  <string src="更新ボタン" id="0x1BE5079B" />
+  <string src="スキップ" id="msg_near_skip" />
+  <string src="この場所の近くにいたプレーヤーが遊んでいたゲームのランキングです。" id="0x2C2620C3" />
+  <string src="どんなゲームかタップして見てみましょう。" id="0x5E348B3E" />
+  <string src="あなたが行った場所のすべてを統合した、みんなが遊んでいたゲームのランキングです。" id="0xF97FC646" />
+  <string src="あなたの見つけたゲームのアイテムを見ることができます。" id="0x1B5870E1" />
+  <string src="アイテムを見つけたい時は、オンラインIDを公開して更新ボタンをタップしてみましょう。" id="0x6DA59F38" />
+  <string src="アイテムを見つけるには" id="0x3CA49D44" />
+  <string src="どんなアイテムか見てみましょう。" id="0xB323C1DC" />
+  <string src="タップするとアイテムがいっぱいになっても削除されません。" id="0x263BD6D3" />
+  <string src="ロックボタン" id="0x9D4792F6" />
+  <string src="アイテムをダウンロードしてみましょう。" id="0x9B6661CD" />
+  <string src="ダウンロードが終わったら、ここからゲームを始めることができます。" id="0xE57FE17D" />
+  <string src="ゲームを始める" id="0xAE26EB50" />
+  <string src="気になったゲームはPlayStation®Storeで探してみましょう。" id="0xAA44D250" />
+  <string src="PlayStation®Storeへ移動する" id="0xF1FBF74F" />
+  <string src="初めて&quot;near”を使うときに、&quot;near”の使い方の説明が出てくる場合があります。[スキップ]を押すと、説明を中止します。" id="0xEE99288D" />
+  <string src="“near”の使い方の説明について" id="0x351D12AE" />
+  <string src="更新ボタンを押すことで、まわりのプレーヤーの情報を見たり、ゲームで使えるアイテムを送り合うことができます。" id="0x0EB630B5" />
+  <string src="それでは、実際に更新ボタンをタップしてみましょう。" id="0x51559ADB" />
+  <string src="アイテム一覧には&quot;near”で見つけたものが保存されています。”アイテム一覧”ボタンをタップしてみましょう。" id="0x9D91EB61" />
+  <string src="あなたはまだアイテムを発見していないようです。アイテムを発見したり送ったりするには、オンラインIDを公開して更新をしてみましょう。" id="0xB072E062" />
+  <string src="オンラインIDを公開してみましょう！" id="0x01DF75BC" />
+  <string src="オンラインIDの設定は、”オプション”ボタンをタップして[設定 &gt; 公開設定 &gt; オンラインIDを公開する]で変更できます。" id="0xA1D751A8" />
+  <string src="“あなたの出かけた場所”には、あなたがいた場所の情報が表示されます。" id="0xB3F83351" />
+  <string src="どんなプレーヤーやゲームが見つかるかタップして見てみましょう。" id="0x85D07688" />
+  <string src="&quot;near”では、あなたが遊んだゲームにキモチマークを付けることができます。みんなのキモチを見てみましょう。" id="0xD4A71F94" />
+  <string src="オンラインIDを公開していると、ゲームを遊んでいるみんなの気持ちを見ることができます。" id="0xD462BFC7" />
+  <string src="みんなのキモチを見てみましょう" id="0x7C8E0033" />
+  <string src="気になったゲームがあったらPlayStation®Storeやブラウザーで見てみましょう。" id="0x9983BCE0" />
+  <string src="PlayStation®Storeを見てみよう" id="0xB33103F4" />
+  <string src="あなたが遊んだゲームにキモチマークを付けてシェアしてみましょう。" id="0xB24C8334" />
+  <string src="キモチマークを付けてみよう" id="0xADDF946C" />
+  <string src="ゲームを遊んだ時間や回数によってお気に入り度が変化します。" id="0xCBE3DABD" />
+  <string src="オンラインIDを公開していると、まわりのプレーヤーやアイテムを見つけることができます。" id="0xA8B0FA5B" />
+  <string src="ランキングボタンをタップして、この場所のランキングを見てみましょう。" id="0x12A4C6F7" />
+  <string src="このチュートリアルをスキップしますか？" id="0x531EC8E7" />
+  <string src="スキップしますか？" id="0x63975B5F" />
+  <string src="チュートリアルをもう一度見るには[設定 &gt; チュートリアルをもう一度表示する]から見ることができます。" id="0x467081A6" />
+  <string src="もう一度見ることができます" id="0x634BD152" />
+  <string src="“near”へようこそ！" id="0x2EDC1DB8" />
+  <string src="“near”は、あなたのまわりで遊ばれているゲームを知ることができるアプリケーションです。" id="0xAE7F96D2" />
+  <string src="“near”って何？" id="0x594F5C2D" />
+  <string src="あなたのまわりで人気のあるゲームのランキングを調べたり、同じゲームにはまっている人や遊んでいるゲームのアイテムを発見することができます。" id="0x64FBD016" />
+  <string src="“near”で何ができるの？" id="0x8ECC7891" />
+  <string src="どこかにでかけたら、その場所で人気のあるゲームのランキングを調べてみましょう。" id="0xD416B70A" />
+  <string src="この場所のランキング" id="0x48B675A8" />
+  <string src="その近くにはどんなプレーヤーがいたのか、見てみましょう。" id="0xA232247B" />
+  <string src="“near”では、あなたが遊んだゲームにキモチマークを付けることができます。みんなのキモチを見てみましょう。" id="0x0B5714ED" />
+  <string src="ゲームで使うことができるアイテムを発見することもあります。" id="0x50B41EDE" />
+  <string src="“near”を使っていて、わからないことがあったらヘルプを見てみましょう。詳しい説明が表示されます。" id="0x989A4B36" />
+  <string src="ヘルプを見る" id="0x31A38F22" />
+  <string src="次へ" id="msg_next" />
+</stringset>

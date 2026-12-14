@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Game Good automatic download settings" id="0x5BD44424" />
+  <string src="The Launch Automatically setting is turned off. You can turn this setting on from the Settings option on the title screen." id="0x0976BE9D" />
+  <string src="Choose the games you don't want to share information about." id="0x235C0A95" />
+  <string src="Unit of Distance" id="0xF8FB90F7" />
+  <string src="Game Good Settings" id="0x03364294" />
+  <string src="Loading map..." id="msg_near_loading_map" />
+  <string src="If you switch this to On, &quot;near&quot; will obtain your location data automatically at regular intervals. &quot;near&quot; will obtain your location even when it's not running. The location data obtained will be uploaded when you next update." id="0x0D3EB8F0" />
+  <string src="If you share your online ID, information such as your location data and the games you have played will be shared with other players. You can also find Friends who are near you, and exchange Game Goods with other players. You can choose information not to share in [Private Games] and [Private Zones].&#xA;If you turn this setting off, information such as your location data and the games you have played will be sent to the server, but your online ID will not be shared." id="0xCD672D3E" />
+  <string src="Re-enables the tutorial for each screen again." id="0x1538D3C7" />
+  <string src="If this setting is enabled, you will only be able to discover Game Goods for games you have played. &#xA;You will no longer discover Game Goods for games you have not yet played." id="0x88F290A1" />
+  <string src="Show the Tutorial Again" id="0x0AED6CB1" />
+  <string src="Discover only Game Goods for games you have played." id="0xED3F8418" />
+  <string src="If you delete all your &quot;near&quot; data, Game Goods you have discovered, data on people you've encountered and chart data will be deleted." id="0xE17AA1A5" />
+  <string src="Delete All &quot;near&quot; Data" id="0x78AC1514" />
+  <string src="Choose the titles for which you would like to automatically download Game Goods." id="0x09FE0899" />
+  <string src="An error occurred while the tutorial was being re-enabled. " id="0x6B897273" />
+  <string src="The tutorial has been re-enabled. " id="0x9C457994" />
+  <string src="Allow &quot;near&quot; to use your location data" id="0x6E40B6FA" />
+  <string src="Allow this PS Vita System to use your location data" id="0x281682EC" />
+</stringset>

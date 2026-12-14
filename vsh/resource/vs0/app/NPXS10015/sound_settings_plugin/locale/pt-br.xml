@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="1080i" id="msg_1080i" />
+  <string src="480p" id="msg_480p" />
+  <string src="720p" id="msg_720p" />
+  <string src="Após %1 minutos" id="0x190A08AC" />
+  <string src="Automático" id="msg_automatic" />
+  <string src="Automática (recomendada)" id="msg_automatic_recommended" />
+  <string src="AVLS" id="msg_avls" />
+  <string src="Limita o volume máximo para fones de ouvido. Isso pode ajudar a reduzir o som que escapa dos fones de ouvido, assim como os riscos de não conseguir ouvir o que está acontecendo à sua volta." id="msg_avls_info" />
+  <string src="O [AVLS] será desativado.&#xA;Para evitar possíveis danos à audição, não escute áudio com níveis altos de volume por um período longo de tempo. Após %1 horas de reprodução de áudio, o [AVLS] será automaticamente ativado." id="0x081156BE" />
+  <string src="Brilho" id="msg_brightness" />
+  <string src="O sistema fechará todos os aplicativos que estão sendo usados para incorporar as alterações às suas configurações.&#xA;Deseja continuar?" id="0xD9C87BDD" />
+  <string src="Configurações de área de exibição" id="msg_display_area_settings" />
+  <string src="As telas desse sistema serão mostradas na área demarcada.&#xA;&#xA;Ajuste a área para que se enquadre à tela da TV." id="msg_display_area_settings_guide" />
+  <string src="Confirmar" id="msg_enter" />
+  <string src="Completa" id="msg_full_rgb" />
+  <string src="Limitada" id="msg_limited" />
+  <string src="Desativar som automaticamente" id="msg_mute_automatically" />
+  <string src="Desative o áudio dos alto-falantes desse sistema quando os fones de ouvido forem desconectados do conector de headset. Para ativar o áudio, pressione um botão VOL." id="msg_mute_automatically_info" />
+  <string src="Desativado" id="msg_off" />
+  <string src="Resolução" id="msg_resolution" />
+  <string src="Gama RGB" id="msg_rgb_range" />
+  <string src="Defina a gama RGB. Altere essa configuração somente se você usar um dispositivo HDMI que não envia informações de gama RGB corretamente." id="msg_rgb_range_info" />
+  <string src="Diminuir" id="0xEBC1859B" />
+  <string src="Aumentar" id="0x496E7D63" />
+  <string src="Som e imagem" id="msg_sound_display" />
+  <string src="Iniciar protetor de tela" id="msg_start_screensaver" />
+  <string src="Música do sistema" id="msg_system_music" />
+</stringset>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="ダウンロードをキャンセルしますか？" id="0x2F994F56" />
+  <string src="このダウンロードをキャンセルしますか？" id="0x8973C036" />
+  <string src="以下のアプリケーションを終了します。" id="0xDBD996D0" />
+  <string src="ダウンロードするには、[ダウンロードリスト]で行ってください。" id="0x7F4A477F" />
+  <string src="このコンテンツをダウンロードするには、Wi-Fiで接続する必要があります。" id="0x79FFD62E" />
+  <string src="ダウンロード中です..." id="msg_downloading" />
+  <string src="ダウンロード中です...&#xA;PS Vitaカードを抜かないでください。" id="msg_downloading_notice" />
+  <string src="ダウンロードできませんでした。&#xA;PS Vitaカードを入れてから、もう一度ダウンロードしてください。" id="0xC5A15D9D" />
+  <string src="ダウンロードできませんでした。&#xA;このコンテンツをダウンロードするには、Wi-Fiで接続する必要があります。" id="0xD09E6F9D" />
+  <string src="インストールできませんでした。" id="0x77F396A2" />
+  <string src="インストールできませんでした。&#xA;この追加データのアプリケーションが見つかりませんでした。" id="0xBD7DC5C6" />
+  <string src="インストールできませんでした。&#xA;PS Vitaカードを入れてから、もう一度ダウンロードしてください。" id="0xA07D67EF" />
+  <string src="ホーム画面で[設定] &gt; [PlayStation™Network] &gt; [機器認証]を選んで本機を認証してから、アップデートしてください。アプリケーションのアップデートはLiveArea™のアップデートアイコンからできます。" id="0xB80E5DBE" />
+  <string src="アプリケーションが見つかりませんでした。" id="0x351AC947" />
+  <string src="以下のアプリケーションを起動して、追加データをインストールします。&#xA;よろしいですか？" id="0x1E313DB7" />
+  <string src="* インストールをすると、この追加データを使う他のアプリケーションでもご利用になれます。" id="0x8548139A" />
+  <string src="インストール中です..." id="msg_installing" />
+  <string src="残り %1分" id="msg_minutes_left_variable" />
+  <string src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" id="0x07EBF66D" />
+  <string src="PSMランタイムパッケージ" id="msg_psm_runtime" />
+  <string src="残り %1秒" id="0x95954687" />
+  <string src="追加データをもう一度ダウンロードしてください。" id="0x6C570743" />
+  <string src="この追加データをインストールするには、アプリケーションのLiveArea™を開いて、アプリケーションを始めてください。" id="0x6FC5BC4A" />
+  <string src="システムアップデート" id="msg_system_update" />
+  <string src="アプリケーションを終了して、アップデートしますか？" id="0x7E5BFA07" />
+</stringset>

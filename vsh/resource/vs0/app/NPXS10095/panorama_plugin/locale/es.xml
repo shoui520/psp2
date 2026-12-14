@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="¿Quieres cancelar la creación de una imagen panorámica?" id="0xDB8748F7" />
+  <string src="Creando una imagen panorámica..." id="msg_creating_panoramic_image" />
+  <string src="No se ha podido crear una imagen panorámica." id="0x0EA63FB7" />
+  <string src="Queda poca memoria de sistema." id="0x07E31811" />
+  <string src="No se ha podido acceder a la tarjeta de memoria." id="0xC1DD3600" />
+  <string src="Necesitas una tarjeta de memoria para usar esta aplicación.&#xA;Con una tarjeta de memoria, podrás sacar fotos mediante la cámara de este sistema e importar imágenes desde un sistema PS3™ o un PC." id="0x0937BB56" />
+  <string src="No se pueden obtener los datos de ubicación.&#xA;Debes conectar el sistema a Internet y luego seleccionar [Reintentar].&#xA;&#xA;Los datos de ubicación no se podrán obtener en zonas sin servicios de ubicación Wi-Fi." id="0x1F2B913E" />
+  <string src="No se pueden obtener los datos de ubicación.&#xA;Debes conectar el sistema a Internet o salir al exterior donde las interferencias serán mínimas, y luego seleccionar [Reintentar].&#xA;La obtención de datos de ubicación sin conexión a Internet puede tardar varios minutos." id="0xA249FC93" />
+  <string src="Ha ocurrido un error." id="msg_error_occurred" />
+  <string src="No se puede mostrar esta imagen." id="0x35F8E580" />
+  <string src="No se ha podido guardar la imagen." id="0x640EE6A7" />
+  <string src="La orientación del sistema no es correcta." id="0xEE40D220" />
+  <string src="Formato libre" id="0x667764E6" />
+  <string src="Crea una imagen panorámica tomando hasta %1 fotos en el orden que quieras." id="0x8453D3DC" />
+  <string src="Algunas fotos no se utilizaron porque no estaban superpuestas a otras fotos." id="0x3C32F323" />
+  <string src="＜Sugerencias para tomar fotos＞" id="0x05A18DB7" />
+  <string src="Alinea la vista para que quepa en el marco y mantén firme el sistema hasta que hayas tomado la foto." id="0x8892A798" />
+  <string src="Superpón los bordes de las fotos aproximadamente 1/3." id="0x1B2BCD44" />
+  <string src="Horizontal (360°)" id="msg_horizontal" />
+  <string src="Crea una imagen panorámica horizontal tomando hasta %1 fotos." id="msg_horizontal_info" />
+  <string src="Puedes cambiar este ajuste si vas a la pantalla de inicio y seleccionas [Ajustes] &gt; [Datos de ubicación]." id="0xDF706CAA" />
+  <string src="Para obtener datos de ubicación ve a la pantalla de inicio y selecciona [Ajustes] &gt; [Red] &gt; [Ajustes Wi-Fi] y luego activa [Wi-Fi]." id="0x7EBE715A" />
+  <string src="No hay suficiente espacio libre en la tarjeta de memoria." id="msg_mc_full" />
+  <string src="No hay imágenes." id="msg_no_images" />
+  <string src="Obteniendo datos de ubicación...&#xA;Espera un momento." id="msg_obtaining_location_data" />
+  <string src="Todas las direcciones" id="msg_omnidirectional" />
+  <string src="Crea una imagen panorámica en todas las direcciones tomando hasta %1 fotos." id="msg_omnidirectional_info" />
+  <string src="Cámara panorámica" id="msg_panoramic_camera" />
+  <string src="Modos panorámicos" id="msg_panoramic_modes" />
+  <string src="Fotos" id="msg_photos" />
+  <string src="Puedes guardar los datos de ubicación al tomar una imagen.&#xA;¿Quieres permitir que esta aplicación use datos de ubicación?" id="0x73360D7F" />
+  <string src="Reintentar" id="msg_retry_vb" />
+  <string src="Pulsa el botón R." id="0x3EBA78D2" />
+  <string src="Alinea la vista para que quepa en el marco y pulsa el botón R." id="0x9C264E13" />
+  <string src="Superpón los bordes de las fotos aproximadamente 1/3 y pulsa el botón R." id="0x5F8198E0" />
+  <string src="Alinea la vista para que quepa en el marco." id="0x682CAB4D" />
+  <string src="Vertical" id="msg_vertical" />
+  <string src="Crea una imagen panorámica vertical tomando hasta %1 fotos." id="0x7F406F43" />
+  <string src="Alto y ancho" id="0x394E64BA" />
+  <string src="Crea una imagen panorámica alta y ancha tomando hasta %1 fotos." id="0xEBB43374" />
+</stringset>

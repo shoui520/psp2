@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Allow Media Forwarding from Other Devices" id="msg_allow_media_forwarding_other_devices" />
+  <string src="Application" id="msg_application" />
+  <string src="Application Update File Download" id="msg_application_update_file_download" />
+  <string src="Auto-Start Settings" id="msg_auto_start_settings" />
+  <string src="Sets which applications and features will start automatically. If you turn any of the displayed items off, those applications and features will not start automatically." id="msg_auto_start_settings_info" />
+  <string src="Capacity" id="msg_capacity" />
+  <string src="The system will close all applications in use to reflect the changes to your settings.&#xA;Do you want to continue?" id="0xD9C87BDD" />
+  <string src="Checking..." id="msg_checking" />
+  <string src="The system will close all applications in use.&#xA;Do you want to continue?" id="msg_close_applications_conf" />
+  <string src="Date" id="msg_date" />
+  <string src="Delete Passcode" id="msg_delete_passcode" />
+  <string src="The passcode will be deleted." id="msg_delete_passcode_conf" />
+  <string src="The PSM runtime package will be deleted." id="msg_delete_psm_runtime_conf" />
+  <string src="Download" id="msg_download" />
+  <string src="Error Code" id="msg_error_code" />
+  <string src="Could not download.&#xA;You cannot perform any more downloads now. Please wait a while and then try to download again." id="0x162E8F16" />
+  <string src="Could not download.&#xA;There is not enough free space on the memory card. Create at least %1 free space on the memory card, and then try to download again." id="0x14CAE26F" />
+  <string src="Error History" id="msg_error_history" />
+  <string src="No memory card is inserted." id="msg_error_no_mc" />
+  <string src="Failed" id="msg_failed" />
+  <string src="Free Space" id="msg_free_space" />
+  <string src="Enable HDMI Device Link" id="msg_hdmi_device_link" />
+  <string src="ICCID" id="msg_iccid" />
+  <string src="IMEI" id="msg_imei" />
+  <string src="Intellectual Property Notices" id="msg_intellectual_property_notices" />
+  <string src="MAC Address" id="msg_mac_address" />
+  <string src="MAC Address (LAN Cable)" id="msg_mac_address_lan" />
+  <string src="MAC Address (Wi-Fi)" id="0x88949CE2" />
+  <string src="Manage Content on Memory Card" id="0xF9149E84" />
+  <string src="Memory Card" id="msg_mc" />
+  <string src="Media Forwarding Settings" id="msg_media_forwarding_settings" />
+  <string src="Message" id="msg_message" />
+  <string src="1 Minute" id="0x7D9EEEB2" />
+  <string src="%1 Minutes" id="0x04A9BD22" />
+  <string src="Mobile Network" id="msg_mobile_network" />
+  <string src="NAT Type" id="msg_nat_type" />
+  <string src="There is no history." id="msg_no_history" />
+  <string src="Cannot download using this system." id="0xB7548437" />
+  <string src="1 Day" id="0xAF524F0E" />
+  <string src="1 Hour" id="0x3A1A5491" />
+  <string src="Passcode" id="msg_passcode" />
+  <string src="Phone Number" id="msg_phone_number" />
+  <string src="Preparing to download...&#xA;Please wait." id="0xF0C10BDE" />
+  <string src="PSM Runtime Package" id="msg_psm_runtime" />
+  <string src="Downloading the PSM runtime package update file...&#xA;You can check the progress of the download in the notification list." id="0x71577CCC" />
+  <string src="The latest version of PSM runtime package is already installed." id="0x86A9B626" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="A new version of the PSM runtime package is available.&#xA;The update will start." id="0x4E499760" />
+  <string src="The update file for the PSM runtime package has been downloaded." id="0x6E21B39D" />
+  <string src="Enable Turning On This System from Network" id="msg_remote_start" />
+  <string src="Last Reset" id="msg_reset_date" />
+  <string src="Reset" id="msg_reset_vb" />
+  <string src="PlayStation®4, PlayStation®3, PSP™ (PlayStation®Portable) and PlayStation®Vita Card are its product names." id="0x9276B07D" />
+  <string src="&quot;%1&quot; and &quot;PlayStation&quot; are registered trademarks of Sony Interactive Entertainment Inc." id="0xC7F4B209" />
+  <string src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot; and &quot;LIVEAREA&quot; are trademarks of the same company." id="0x824507B5" />
+  <string src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;PocketStation&quot;, &quot;nasne&quot; and &quot;LIVEAREA&quot; are trademarks of the same company." id="0xA885DCA2" />
+  <string src="Set a passcode to allow media forwarding from other devices." id="0xB51D6C4F" />
+  <string src="System" id="msg_system" />
+  <string src="System Information" id="msg_system_information" />
+  <string src="System Software" id="msg_system_software" />
+  <string src="Time" id="msg_time" />
+  <string src="Type %1" id="0xE1E9CDFA" />
+  <string src="Not Set" id="0x033882EE" />
+  <string src="Update" id="msg_update_vb" />
+  <string src="Upload" id="msg_upload" />
+  <string src="Usage" id="msg_usage" />
+  <string src="Usage data will be reset." id="msg_usage_reset_conf" />
+  <string src="USB Power Supply" id="msg_usb_power_supply" />
+  <string src="To change the setting, the USB connection will be terminated and then re-established.&#xA;Do you want to continue?" id="0xCFD0D2DC" />
+  <string src="Control with Buttons on This System" id="msg_use_system_button" />
+  <string src="The buttons on this system can also be used to control the home screen and applications. This setting works only with some features." id="msg_use_system_button_info" />
+  <string src="-" id="msg_value_none" />
+  <string src="%1 Hours" id="0x95E84DEB" />
+  <string src="Version %1" id="msg_version_variable" />
+</stringset>

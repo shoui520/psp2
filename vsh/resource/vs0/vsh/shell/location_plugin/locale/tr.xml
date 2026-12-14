@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Bu uygulamanın konum verilerini kullanmasına izin vermek istiyor musunuz?" id="0x914564A1" />
+  <string src="Yaş kısıtlamaları nedeniyle bu konum verilerinin kullanımına izin verilmiyor." id="0x10601D30" />
+  <string src="Konum verilerinin kullanımına ülkenizde/bölgenizde izin verilmiyor." id="0x5AAF0082" />
+  <string src="Ebeveyn kontrolleri nedeniyle bu konum verilerinin kullanımına izin verilmiyor." id="0xE1FE3C09" />
+  <string src="Bu özellik bu sistemle kullanılamaz." id="0x0D3148F7" />
+  <string src="Bu hizmet, ülkenizde/bölgenizde kullanılamıyor." id="msg_error_this_service_unavailable_your_country" />
+  <string src="Konum Verileri" id="msg_location_data" />
+  <string src="Konum verilerini kullanmak için giriş ekranına gidin ve [Ayarlar] &gt; [Konum Verileri] seçeneklerini belirleyin, ardından [Konum Verilerini Kullan] seçeneğini açık olarak ayarlayın.&#xA;Bu ayarı değiştirmek istiyor musunuz?" id="0xA1D4342B" />
+  <string src="Giriş ekranına gidip [Ayarlar] &gt; [Konum Verileri] seçeneklerini belirleyerek bu ayarı değiştirebilirsiniz." id="0xDF706CAA" />
+  <string src="Hayır" id="msg_no" />
+  <string src="Tamam" id="msg_ok" />
+  <string src="Bu uygulama konum verileri kullanıyor." id="0x01350D58" />
+  <string src="Evet" id="msg_yes" />
+</stringset>

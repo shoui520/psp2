@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="BACK" id="0x265DA6ED" />
+  <string src="Połączenie z systemem PS4™ zostanie przerwane.&#xA;Czy chcesz kontynuować?" id="0x2FB5E079" />
+  <string src="Nie można nawiązać połączenia z systemem PS4™." id="0xB52CBCF5" />
+  <string src="Połączenie z systemem PS4™ zostało przerwane." id="0xDC11191D" />
+  <string src="Nie można wyświetlić strony.&#xA;Aby wyświetlić tę stronę, spróbuj zamknąć następującą aplikację." id="0x526227F6" />
+  <string src="Ten ekran nie jest obecnie używany." id="0x319BD43B" />
+  <string src="Nie można wyświetlić ekranu z systemu PS4™." id="0x83E8E2F1" />
+  <string src="OPTIONS" id="0x2150A70F" />
+  <string src="Spróbuj ponownie" id="msg_retry_vb" />
+  <string src="Przesuwanie: nawigacja" id="0x43EA310F" />
+  <string src="Stuknięcie: wprowadzenie" id="0xB686DC24" />
+</stringset>

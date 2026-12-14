@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="BACK" id="0x265DA6ED" />
+  <string src="PS4™ sistemi ile bağlantı kaybedilecek.&#xA;Devam etmek istiyor musunuz?" id="0x2FB5E079" />
+  <string src="PS4™ sistemine bağlanılamadı." id="0xB52CBCF5" />
+  <string src="PS4™ sistemi ile bağlantı kaybedildi." id="0xDC11191D" />
+  <string src="Sayfa görüntülenemiyor.&#xA;Şu uygulamayı kapatarak sayfayı görüntülemeyi deneyin." id="0x526227F6" />
+  <string src="Bu ekran şu an kullanılmıyor." id="0x319BD43B" />
+  <string src="Ekran, PS4™ sisteminden görüntülenemiyor." id="0x83E8E2F1" />
+  <string src="OPTIONS" id="0x2150A70F" />
+  <string src="Tekrar Dene" id="msg_retry_vb" />
+  <string src="Kaydır: Dolaş" id="0x43EA310F" />
+  <string src="Hafifçe Dokun: Giriş" id="0xB686DC24" />
+</stringset>

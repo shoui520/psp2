@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="애플리케이션 업데이트 파일 다운로드" id="msg_application_update_file_download" />
+  <string src="시스템 소프트웨어의 업데이트 파일을 다운로드하기" id="msg_download_system_updatefile" />
+  <string src="이메일" id="msg_email" />
+  <string src="메시지" id="msg_messages" />
+  <string src="LiveArea™ 새로고침하기" id="msg_refresh_livearea" />
+  <string src="시스템 업데이트" id="msg_system_update" />
+  <string src="PlayStation™Network의 온라인 상태 갱신하기" id="msg_update_online_status" />
+</stringset>

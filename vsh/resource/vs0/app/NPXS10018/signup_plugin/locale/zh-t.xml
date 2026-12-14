@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="關於分級及視聽年齡限制" id="msg_about_ratings_pc" />
+  <string src="關於我們" id="msg_about_us" />
+  <string src="同意" id="msg_accept" />
+  <string src="確認帳戶資料" id="0xE11ED089" />
+  <string src="完成" id="0x61816B53" />
+  <string src="帳戶資料" id="msg_account_information" />
+  <string src="已更新帳戶資料。" id="0xE66F6E29" />
+  <string src="帳戶類型" id="msg_account_types" />
+  <string src="地址1" id="msg_address1" />
+  <string src="地址2" id="msg_address2" />
+  <string src="" id="0x4DC129F7" />
+  <string src="地址3" id="msg_address3" />
+  <string src="" id="0xE5318E62" />
+  <string src="地址" id="0x000D13B1" />
+  <string src="目前建立中的副帳戶將會登錄至主帳戶 &quot;%1&quot;。" id="0x955DB0B7" />
+  <string src="*" id="msg_asterisk" />
+  <string src="返回" id="msg_back" />
+  <string src="基本資料" id="msg_basic_information" />
+  <string src="信用卡資料" id="msg_billing_information" />
+  <string src="" id="0x21D433DE" />
+  <string src="" id="0x72A6A239" />
+  <string src="進入下一個畫面前，請先確認是否已輸入正確資料。標上星號(*)的項目無法在之後變更。" id="0xAB915F94" />
+  <string src="標上星號(*)的項目無法在建立帳戶後變更。" id="0x078E487F" />
+  <string src="地區／鄉鎮市" id="msg_city" />
+  <string src="建立帳戶後，系統會傳送確認電子郵件位址的通知郵件訊息。請確認輸入的電子郵件位址是否正確。" id="0x911265BD" />
+  <string src="使用以下的資料建立帳戶。&#xA;請確認資料無誤，再選擇[確定]。" id="0xF0C99E06" />
+  <string src="確定" id="0x1D41314F" />
+  <string src="電子郵件位址正確嗎？" id="0xA1CEBB1B" />
+  <string src="若輸入不正確的電子郵件位址，將不能接收PlayStation™Network的重要資訊。請確認輸入的電子郵件位址是否正確。" id="0x3B4523A4" />
+  <string src="著作權及商標通告" id="msg_copyright_trademark_notice" />
+  <string src="居住之國家／地區" id="msg_country_residence" />
+  <string src="建立新帳戶" id="msg_create_new_account" />
+  <string src="若您未持有Sony Entertainment Network帳戶，請選擇此選項。" id="0x48AD7969" />
+  <string src="建立副帳戶" id="0x497D8C1A" />
+  <string src="有效期限" id="0xB2652B02" />
+  <string src="持卡人姓名" id="0x01E16B30" />
+  <string src="" id="0x0A603F1E" />
+  <string src="信用卡卡號" id="0xED922D2E" />
+  <string src="信用卡安全碼" id="0xE7B3A25F" />
+  <string src="* 信用卡上3或4個數字的安全碼" id="0x600FCB50" />
+  <string src="" id="0x2D445884" />
+  <string src="信用卡類別" id="0x5A989DC1" />
+  <string src="出生日期" id="msg_date_of_birth" />
+  <string src="日" id="msg_dd" />
+  <string src="您並未符合建立帳戶的條件。" id="0xC359A210" />
+  <string src="（電子郵件位址）" id="0x7BDF597D" />
+  <string src="" id="0xC6386AD8" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="通知郵件已傳送至 &quot;%1&quot; 。&#xA;請遵循通知郵件上記載的指示，使用個人電腦建立副帳戶。" id="0x8AF5D54C" />
+  <string src="通知郵件已傳送至 &quot;%1&quot; 。&#xA;請遵循通知郵件上記載的指示，使用個人電腦變更密碼。" id="0xCFEF0105" />
+  <string src="若此電子郵件位址無效，請取消此項操作。" id="0x4CC124E8" />
+  <string src="遇此情形時，請準備有效的電子郵件位址，並聯絡消費者服務中心，以取得必要協助。" id="0xAFA4C918" />
+  <string src="" id="0x128E2B03" />
+  <string src="" id="0xAF6D17F8" />
+  <string src="주민등록상의 생년월일을 입력해 주십시오." id="0xAED623CB" />
+  <string src="請輸入監護人使用的帳戶（主帳戶）的資料。" id="0x77505F49" />
+  <string src="請確認符合以下條件，並輸入密碼。" id="0x21FE7D2C" />
+  <string src="請輸入正確住址。" id="0x84A8F1B0" />
+  <string src="您輸入的資料無法使用。" id="0x305E6DDF" />
+  <string src="선택된 국가/지역에서는 이 기기를 통해 신규 개정을 개설하실 수 없습니다.&#xA;PC에서 PlayStation™Network 공식 웹사이트를 통해 등록해 주십시오." id="0xEDDAFC59" />
+  <string src="此信用卡有效期限已過。&#xA;請使用其他信用卡。" id="0xD284CD71" />
+  <string src="您輸入了無效的文字。" id="0xD25537E8" />
+  <string src="信用卡資料無效。&#xA;請確認您輸入的內容是否正確。" id="0xDDB985B6" />
+  <string src="本主機已無法登錄更多Sony Entertainment Network帳戶。" id="0xCF31F8FD" />
+  <string src="您的帳戶無法利用PlayStation™Network。&#xA;詳情請透過個人電腦瀏覽以下網站。&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x079BB341" />
+  <string src="輸入的登入ID並非為主帳戶所有。" id="0xE214C7EA" />
+  <string src="此線上ID已被使用。" id="0x3031F7B0" />
+  <string src="主帳戶和副帳戶的國家／地區必須相同。" id="0x1DDCA272" />
+  <string src="此信用卡資料已無法登錄在更多帳戶。" id="0x3498373E" />
+  <string src="無法登錄信用卡資料。&#xA;請確認信用卡的登錄內容及使用狀況，數天後再嘗試登錄。" id="0x72A0AEA5" />
+  <string src="" id="0xDBBD3AB1" />
+  <string src="1個主帳戶最多僅可登錄6個副帳戶。" id="0x57C1B47D" />
+  <string src="輸入的登入ID（電子郵件位址）不正確。" id="0x462FD403" />
+  <string src="登入ID或密碼錯誤。" id="0x0DDF4EC9" />
+  <string src="女" id="msg_female" />
+  <string src="名字" id="msg_first_name" />
+  <string src="性別（可選擇填寫）" id="msg_gender_optional" />
+  <string src="고객님이 입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot;은 연령(만 20세 이상, 만 16세 이상 만 20세 미만) 및 거주국가에 따라 계정 작성 절차를 구분하기 위한 것이며, 계정 작성이 완료되기 전까지는 수집 및 저장되지 않습니다.&#xA;입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot; 및 이후 화면의 계정 작성 절차에서 입력하는 항목 중 &quot;(선택 사항)&quot;이라고 기재되어 있지 않은 모든 항목은 필수 입력 사항입니다. 만 16세 미만은 2011년 11월 20일부터 시행되는 &quot;청소년보호법&quot;(셧다운제도)에 따라 가입하실 수 없습니다." id="0x2DAE2CCB" />
+  <string src="健康警告" id="msg_health_warnings" />
+  <string src="您在這裡輸入的資料不會向其他玩者公開。" id="0x9490B308" />
+  <string src="語言" id="msg_language" />
+  <string src="姓氏" id="msg_last_name" />
+  <string src="若您現在沒有該信用卡，則可於刪除信用卡資料後，在本主機登錄此帳戶。您可在購物時再次登錄信用卡資料。&#xA;確定要刪除信用卡資料嗎？" id="0xC0EFD95D" />
+  <string src="若要延用已在其他裝置取得的帳戶，請選擇此選項。" id="0xA66BD934" />
+  <string src="" id="0xF8806339" />
+  <string src="若要使用此帳戶利用PlayStation™Network，需先登錄額外資訊。" id="0x65C951A3" />
+  <string src="若要使用此帳戶利用PlayStation™Network，需先登錄額外資訊。&#xA;請監護人協助進行申請手續。" id="0x51414B1B" />
+  <string src="男" id="msg_male" />
+  <string src="主帳戶" id="msg_master_account" />
+  <string src="主帳戶可使用PlayStation™Network的所有機能。%1歲以上的使用者始可建立主帳戶。" id="msg_master_account_guide" />
+  <string src="需先建立主帳戶" id="msg_master_account_required" />
+  <string src="主帳戶（監護人專用）" id="msg_master_account_title" />
+  <string src="月" id="msg_mm" />
+  <string src="" id="0x55A2615E" />
+  <string src="您必須同意使用條款／用戶合約及私隱政策才能開始利用PlayStation™Network的服務。&#xA;&#xA;確定要取消建立帳戶嗎？" id="0x5D911318" />
+  <string src="繼續" id="msg_next" />
+  <string src="我現在沒有該信用卡" id="0x39EAA48B" />
+  <string src="* 只需輸入數字" id="msg_no_hyphens_required" />
+  <string src="" id="0xF4DC83C7" />
+  <string src="不同意" id="msg_not_accept" />
+  <string src="不希望" id="0x32A8B2EB" />
+  <string src="＜監護人請注意＞" id="msg_note_to_parent" />
+  <string src="＜重要＞" id="msg_notices" />
+  <string src="若在此畫面選擇[OK]，將傳送通知郵件至&quot;%1&quot; 。&#xA;請遵循通知郵件上記載的指示，使用個人電腦變更密碼。" id="0x8F322688" />
+  <string src="線上ID" id="msg_online_id" />
+  <string src="線上ID是您在PlayStation™Network上公開的暱稱。遊玩網路遊戲或使用其他網路機能時會顯示。&#xA;請詳讀以下注意事項，建立線上ID。" id="msg_online_id_info" />
+  <string src="必須由3至16個字組成。" id="0xE38ABDC6" />
+  <string src="可使用英文字母、數字、連字號(-)或下劃線(_)。" id="0xF95C5E43" />
+  <string src="頭一個字請使用英文字母。" id="0x780F5C22" />
+  <string src="請勿在線上ID包含任何可識別身份的個人資料。" id="0xEA572953" />
+  <string src="線上ID於建立帳戶後即無法變更。" id="0x865218F6" />
+  <string src="英文字母沒有大小寫的區分。" id="0x17F8D7D0" />
+  <string src="線上ID不可與密碼相同。" id="0x27C40C12" />
+  <string src="無法使用您輸入的線上ID。&#xA;請輸入其他線上ID。" id="0x19FB97E6" />
+  <string src="" id="0x5AB351D2" />
+  <string src="是否希望通過電郵收到新作情報或優惠等資訊？" id="0xFF627BE7" />
+  <string src="" id="0xB1425DE8" />
+  <string src="" id="0x78109AC9" />
+  <string src="" id="msg_optin_yes_psn" />
+  <string src="是，我願意根據Sony Interactive Entertainment Hong Kong Limited的Sony Entertainment Network個人私隱政策收到有關 Sony Entertainment Network及PlayStation產品與服務的資訊。" id="0x14E19884" />
+  <string src="" id="0x07E0C05F" />
+  <string src="" id="0x79A97571" />
+  <string src="" id="0xC0057794" />
+  <string src="" id="0x52FF29A9" />
+  <string src="" id="0xF77CE591" />
+  <string src="" id="0x5FEE70C5" />
+  <string src="是，我願意根據Sony Interactive Entertainment Hong Kong Limited的Sony Entertainment Network個人私隱政策收到有關 Sony Corporation 電器及電子產品的資訊。" id="0xE4A56C8B" />
+  <string src="" id="0x09FBC721" />
+  <string src="" id="0xB3D46296" />
+  <string src="再輸入密碼" id="msg_password_reenter" />
+  <string src="必須使用個人電腦" id="msg_pc_required" />
+  <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xABF7442F" />
+  <string src="姓名" id="0x5231C770" />
+  <string src="郵遞區號" id="msg_postal_code" />
+  <string src="私隱政策" id="msg_pp" />
+  <string src="您的帳戶已登錄信用卡資料。&#xA;請準備該信用卡，以確認已登錄的信用卡資料。" id="0x7AE60324" />
+  <string src="PlayStation™Network" id="msg_psn" />
+  <string src="我們會根據私隱政策保有並使用您提供的個人資料。" id="0x8BCAF568" />
+  <string src="" id="0xAF642262" />
+  <string src="推廣資訊 (SEN, PlayStation®)" id="0x9345433C" />
+  <string src="來自 PlayStation™Network 的資訊" id="0x2DDB97A2" />
+  <string src="" id="0xFA0D0A82" />
+  <string src="" id="0x76535D57" />
+  <string src="此主帳戶的密碼已無法使用。&#xA;您必需變更密碼。" id="0xE28E2506" />
+  <string src="請輸入至少8字以上的密碼。" id="0xFE9BC4DB" />
+  <string src="* 同時包含英文字母和數字，最少8字以上" id="0x0D7F17E3" />
+  <string src="需同時包含英文字母和數字。" id="0xBDC9EA3D" />
+  <string src="請勿連續輸入3字以上的相同文字。" id="0x60695FB3" />
+  <string src="請於兩處正確輸入密碼。" id="0x33750881" />
+  <string src="英文字母有大小寫的區分。" id="0x6C6D342D" />
+  <string src="無法使用登入ID（電子郵件位址）或線上ID。" id="0xA7DA53ED" />
+  <string src="請勿使用其他帳戶或服務所使用的密碼。" id="0x9F38B5A5" />
+  <string src="希望" id="0x269D6E9A" />
+  <string src="輸入的資料錯誤。請重新輸入。" id="0xD95AAAA5" />
+  <string src="請確認已符合以下條件，並重新輸入線上ID。" id="0x61E9A49C" />
+  <string src="請確認已符合以下條件，並重新輸入密碼。" id="0x970B278B" />
+  <string src="更新" id="msg_refresh_vb" />
+  <string src="確定要再嘗試連線至PlayStation™Network嗎？&#xA;若選擇[否]，即會取消建立帳戶的操作。" id="0xC8515C03" />
+  <string src="" id="0x7CF8D9E6" />
+  <string src="您忘記密碼時所需的資料。" id="0x7E7224CE" />
+  <string src="登入ID" id="msg_signin_id" />
+  <string src="" id="0x00835562" />
+  <string src="不可使用已經登錄為其他登入ID的電子郵件位址。" id="0xA44AC362" />
+  <string src="登入ID（電子郵件位址）是使用PlayStation™Network時必需的ID。" id="0x2B5990C8" />
+  <string src="登入ID（電子郵件位址）不會向其他玩者公開。" id="0xBC394C98" />
+  <string src="輸入的登入ID（電子郵件位址）無法使用。&#xA;請輸入其他的電子郵件位址。" id="0xDBE504BC" />
+  <string src="登入資料" id="msg_signin_information" />
+  <string src="" id="msg_software_usage_terms_scee" />
+  <string src="推廣資訊 (Sony Corp)" id="0x98988AC0" />
+  <string src="區域／縣市" id="msg_state" />
+  <string src="區域／縣市" id="0xCDBA8ADE" />
+  <string src="區域／縣市" id="0xA202F521" />
+  <string src="" id="0x30DE7716" />
+  <string src="%1歲以下的使用者，需要監護人協助建立帳戶。" id="0xBBD1DFD4" />
+  <string src="要為兒童建立帳戶（副帳戶）時，必須提供其個人資料。PlayStation™Network的部分服務乃由遊戲軟件廠商等的服務供應商提供。兒童若利用該等服務，服務供應商即會取得其個人資料。若您同意向該等服務供應商提供其個人資料，請選擇[繼續]。" id="0xBF9A1DB7" />
+  <string src="通知郵件將由PlayStation™Network傳送至主帳戶的電子郵件位址。請遵循通知郵件上記載的指示，使用個人電腦建立副帳戶。" id="0x627B7B8B" />
+  <string src="" id="0x80F601A4" />
+  <string src="" id="0x57022B47" />
+  <string src="%1歲以下的使用者，需要監護人協助建立帳戶。" id="0x24EF2A85" />
+  <string src="副帳戶購物時，會由主帳戶的電子錢包付款。" id="0xBD209AFA" />
+  <string src="選擇主帳戶的[副帳戶管理]可設定已登錄之副帳戶的使用限額。" id="0xE105B700" />
+  <string src="使用條款／用戶合約及私隱政策亦適用於副帳戶。" id="0xAAD9B38F" />
+  <string src="" id="0x497E1F89" />
+  <string src="副帳戶是為%1歲以下的使用者而設。副帳戶會登錄在監護人的帳戶（主帳戶）之下。" id="0x9D6A33ED" />
+  <string src="使用副帳戶購物時，會由主帳戶的電子錢包付款。&#xA;* 電子錢包是在PlayStation®Store等使用的線上錢包，使用前需先透過信用卡等預付電子錢。只有主帳戶可預付電子錢包。" id="0x293F1978" />
+  <string src="副帳戶需受主帳戶管理。開始建立副帳戶前，請先建立主帳戶。" id="0xE1B6BC88" />
+  <string src="可透過個人電腦或PS3™等建立主帳戶。若要透過個人電腦建立主帳戶，請瀏覽以下網站：" id="0x8C569C67" />
+  <string src="副帳戶（兒童使用）" id="msg_sub_account_title" />
+  <string src="您需先建立監護人使用的帳戶（主帳戶），方可為兒童建立帳戶（副帳戶）。" id="0x24D8B314" />
+  <string src="主帳戶可設定所登錄之副帳戶的PlayStation™Network使用限制。" id="0xE1A3AEFE" />
+  <string src="若您尚未取得主帳戶，請先結束這項操作並先建立主帳戶。&#xA;若您已取得主帳戶，請進入下一個畫面。" id="0x38F32FE7" />
+  <string src="遵從畫面指示輸入主帳戶的資料後，通知郵件即會傳送至主帳戶的電子郵件位址。請遵循通知郵件上記載的指示，使用個人電腦建立副帳戶。" id="0x1CBC080D" />
+  <string src="使用個人電腦建立副帳戶後，請進入本主機的主頁畫面選擇[設定] &gt; [PlayStation™Network] &gt; [登錄] &gt; [延用既有帳戶]，將副帳戶登錄至本主機。" id="0x8319420B" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="%1，感謝您的登錄！&#xA;&#xA;請盡情享受PlayStation™Network帶給您的豐富娛樂體驗。" id="0x05885930" />
+  <string src="%1，感謝您的登錄！&#xA;&#xA;通知郵件已傳送至 &quot;%2&quot; 。&#xA;請遵循訊息內記載的指示完成手續。&#xA;&#xA;請盡情享受PlayStation™Network帶給您的豐富娛樂體驗。" id="0x34E93263" />
+  <string src="可使用此線上ID。" id="0x65F2F873" />
+  <string src="使用條款及用戶合約" id="msg_tosua" />
+  <string src="使用條款" id="msg_tosua_abbreviated" />
+  <string src="使用條款及用戶合約／私隱政策" id="msg_tosua_pp" />
+  <string src="若要使用已輸入的登入ID（電子郵件位址）利用PlayStation™Network，需追加登錄資訊。&#xA;請使用個人電腦登入以下網站，遵循指示進行手續。&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x5FF1D56C" />
+  <string src="延用既有帳戶" id="msg_use_existing_account" />
+  <string src="使用者資料" id="msg_user_information" />
+  <string src="-" id="msg_value_none" />
+  <string src="歡迎來到PlayStation™Network！&#xA;登錄PlayStation™Network後，即可享受遊玩線上遊戲、免費下載體驗版遊戲等樂趣。登錄PlayStation™Network無需支付任何費用。" id="0x80FBC971" />
+  <string src="年" id="msg_yyyy" />
+</stringset>

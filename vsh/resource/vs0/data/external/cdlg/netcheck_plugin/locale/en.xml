@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Connecting in ad hoc mode...&#xA;Please wait." id="0x4C07677E" />
+  <string src="If you connect in ad hoc mode, the internet connection will be lost.&#xA;Do you want to continue?" id="0x4F1234E4" />
+  <string src="If you connect to the Internet, the connection in ad hoc mode will be lost.&#xA;Do you want to continue?" id="0xC42F213A" />
+  <string src="Connecting to PlayStation™Network...&#xA;Please wait." id="0xCE443D25" />
+  <string src="This content is not available due to age restrictions." id="0xC5C27BF9" />
+  <string src="Sign up for PlayStation™Network." id="0xA1C23453" />
+  <string src="Do you want to turn [Wi-Fi] on to use network features?" id="0xDB05B3A9" />
+</stringset>

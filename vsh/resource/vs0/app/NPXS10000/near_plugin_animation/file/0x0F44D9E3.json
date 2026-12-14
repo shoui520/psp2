@@ -1,0 +1,30 @@
+{
+  "format": "pfpt",
+  "duplicate_table": true,
+  "entries": [
+    {
+      "op": "set_wrap_s",
+      "widget": "0xF1D5A085"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0xF1D5A085"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0xBF077F9E"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0xBF077F9E"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x79723DBD"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x79723DBD"
+    }
+  ]
+}

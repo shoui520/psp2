@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="%1 ila %2 karakter girmeniz gerekir." id="0x67B1AD0F" />
+  <string src="Sistem Güncelleme" id="msg_system_update" />
+</stringset>

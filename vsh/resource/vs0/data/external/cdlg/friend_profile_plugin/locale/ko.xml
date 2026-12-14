@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="자기소개" id="msg_about_me" />
+  <string src="수락" id="0x3C990E33" />
+  <string src="활동" id="msg_activity" />
+  <string src="누구나" id="msg_anyone" />
+  <string src="이 플레이어를 차단하면 이 플레이어로부터의 메시지를 받을 수 없게 됩니다.&#xA;계속하시겠습니까?" id="0x8E721668" />
+  <string src="이 플레이어를 차단하면 이 플레이어가 친구에서 제외됩니다. 또한 이 플레이어로부터의 메시지를 받을 수 없게 됩니다.&#xA;계속하시겠습니까?" id="0x0CF0F42C" />
+  <string src="차단하기" id="0xD3AC9C04" />
+  <string src="차단중입니다." id="msg_blocked" />
+  <string src="친구 요청 취소하기" id="msg_cancel_friend_request" />
+  <string src="친구 요청을 취소합니다." id="msg_cancel_friend_request_conf" />
+  <string src="현재, 이 게임 세션에는 참가할 수 없습니다.&#xA;잠시 후 다시 시도해 주십시오." id="0xE5278FA5" />
+  <string src="게임 세션의 상태를 확인중입니다...&#xA;잠시 기다려 주십시오." id="0x078246E7" />
+  <string src="이력 삭제하기" id="msg_clear_history" />
+  <string src="이력을 삭제합니다." id="msg_clear_history_conf" />
+  <string src="코멘트를 적어 주세요." id="0x83163A26" />
+  <string src="요청 삭제하기" id="msg_delete_request" />
+  <string src="상세" id="msg_details" />
+  <string src="공개하지 않음" id="msg_do_not_share2" />
+  <string src="프로필 편집하기" id="msg_edit_profile" />
+  <string src="경과 시간" id="msg_elapsed_time" />
+  <string src="친구를 추가하지 못했습니다." id="0x5BD2476A" />
+  <string src="차단하지 못했습니다." id="0x4B8DC85E" />
+  <string src="이 이상 플레이어를 차단할 수 없습니다." id="0x78A2D8E3" />
+  <string src="친구 요청을 취소하지 못했습니다." id="0xDF3A52EE" />
+  <string src="더 이상 페이지를 표시할 수 없습니다." id="0x5B08C8FB" />
+  <string src="이 친구 요청은 이미 취소되었습니다." id="0xF30D6AE0" />
+  <string src="이 친구 요청은 이미 삭제되었습니다." id="0xE26D5D0C" />
+  <string src="더 이상 친구를 추가할 수 없습니다." id="0x42E7DEF4" />
+  <string src="게임 세션에 참가하지 못했습니다." id="0x09D0B5B8" />
+  <string src="게임 세션에 참가하지 못했습니다.&#xA;게임 세션의 정원이 다 찼습니다." id="0xA92391CF" />
+  <string src="게임 세션에 참가하지 못했습니다.&#xA;게임 세션이 존재하지 않습니다." id="0xC13237B6" />
+  <string src="시간 내에 게임 세션에 참가하지 못했습니다." id="0x4E07444B" />
+  <string src="플레이어 차단을 해제하지 못했습니다." id="0x510F3268" />
+  <string src="플레이어를 친구에서 삭제하지 못했습니다." id="0xA636E532" />
+  <string src="이 플레이어는 차단되어 있습니다. 이 플레이어에게 친구 요청을 보내시려면 먼저 차단을 해제해 주십시오." id="0x1624167B" />
+  <string src="수신자의 설정에 의해 친구 요청을 보낼 수 없습니다." id="0xCBF5BE2B" />
+  <string src="수신자의 프라이버시 설정에 의해 친구 요청을 보낼 수 없습니다." id="0x97D915CF" />
+  <string src="해당 게임 세션 또는 파티가 종료되었습니다." id="0x469A788C" />
+  <string src="이 플레이어는 이미 친구로 추가되어 있습니다." id="0x09481E25" />
+  <string src="이 플레이어는 이미 친구에서 제외되었습니다." id="0x245E8B84" />
+  <string src="이 플레이어에게 이미 친구 요청을 했습니다." id="0xC90600C8" />
+  <string src="친구" id="msg_friends" />
+  <string src="친구의 친구" id="msg_friends_of_friends" />
+  <string src="%1님의 친구" id="0xBA872019" />
+  <string src="친구" id="msg_friends_only" />
+  <string src="알아두기" id="msg_hint" />
+  <string src="참가하기" id="msg_join" />
+  <string src="이 파티에 참가하기" id="msg_join_this_party" />
+  <string src="이 게임 세션에 참가하기" id="0x8B86CCB8" />
+  <string src="아랍어" id="0xB3AA9CC8" />
+  <string src="중국어 - 간체자" id="msg_language_cn_s" />
+  <string src="중국어 - 번체자" id="msg_language_cn_t" />
+  <string src="독일어" id="msg_language_de" />
+  <string src="덴마크어" id="msg_language_dk" />
+  <string src="영어" id="0xA7E3318F" />
+  <string src="영어 (영국)" id="msg_language_en_uk" />
+  <string src="영어 (미국)" id="msg_language_en_us" />
+  <string src="스페인어 (스페인)" id="0x5369E4E9" />
+  <string src="스페인어 (라틴 아메리카)" id="0x2E6697B4" />
+  <string src="핀란드어" id="msg_language_fi" />
+  <string src="프랑스어 (캐나다)" id="msg_language_fr_ca" />
+  <string src="프랑스어 (프랑스)" id="msg_language_fr_fr" />
+  <string src="이탈리아어" id="msg_language_it" />
+  <string src="일본어" id="msg_language_jp" />
+  <string src="한국어" id="msg_language_kr" />
+  <string src="네덜란드어" id="msg_language_nl" />
+  <string src="노르웨이어" id="msg_language_no" />
+  <string src="폴란드어" id="msg_language_pl" />
+  <string src="포르투갈어" id="msg_language_pt" />
+  <string src="포르투갈어 (브라질)" id="msg_language_pt_br" />
+  <string src="포르투갈어 (포르투갈)" id="msg_language_pt_pt" />
+  <string src="러시아어" id="msg_language_ru" />
+  <string src="스웨덴어" id="msg_language_se" />
+  <string src="터키어" id="msg_language_tr" />
+  <string src="레벨" id="msg_level" />
+  <string src="자주 사용하는 언어" id="msg_my_languages" />
+  <string src="친구가 없습니다." id="msg_no_friends" />
+  <string src="이력이 없습니다." id="msg_no_history" />
+  <string src="온라인 ID가 검색되지 않습니다." id="0xA1752B6E" />
+  <string src="아직 친구가 아닙니다." id="msg_not_friend_yet" />
+  <string src="(비공개)" id="msg_not_public" />
+  <string src="플레이어 수" id="msg_number_of_players" />
+  <string src="파티" id="msg_party" />
+  <string src="참가 하고 있는 파티" id="0xEFAA9D1C" />
+  <string src="플레이 일시" id="msg_played" />
+  <string src="플레이어: %1" id="0xAC30F199" />
+  <string src="게임 세션에 참가중인 플레이어" id="0x06FA09E9" />
+  <string src="파티에 참가중인 플레이어" id="0x9363C04A" />
+  <string src="친구에서 제외하기" id="msg_remove_from_friends" />
+  <string src="이 플레이어를 친구에서 제외합니다." id="0x421C8EAB" />
+  <string src="패널 선택" id="msg_select_panel" />
+  <string src="패널을 선택하면 본인 계정의 테마를 변경할 수 있습니다." id="0xBCB8906B" />
+  <string src="친구 요청 보내기" id="msg_send_friend_request" />
+  <string src="참가 하고 있는 게임 세션" id="0xA2FC2E2D" />
+  <string src="공개 범위:" id="msg_share_range" />
+  <string src="함께 게임한 이력" id="msg_shared_play_history" />
+  <string src="상태" id="msg_status" />
+  <string src="트로피 수" id="msg_trophies" />
+  <string src="차단 해제하기" id="msg_unblock" />
+  <string src="이 플레이어를 차단 해제합니다." id="msg_unblock_conf" />
+  <string src="-" id="msg_value_none" />
+  <string src="친구의 답을 기다리고 있습니다." id="msg_waiting_for_friend_response" />
+  <string src="이 플레이어로부터 친구 요청이 들어왔습니다." id="0xB3A3DFB4" />
+  <string src="친구 요청이 들어왔습니다." id="msg_you_have_friend_requests" />
+  <string src="코드가 맞아!" id="0xB44F45FD" />
+  <string src="나와 스쳐간 횟수" id="0x3FCD675F" />
+  <string src="친구를 &quot;near&quot;로 초대해 보세요." id="0xD4D04964" />
+  <string src="친구와 함께 하면 즐거움이 두 배!" id="0xF2BAB300" />
+  <string src="온라인 ID를 공개중인 정보를 확인할 수 있습니다." id="0xB16D951B" />
+  <string src="탭하면 공개하고 있는 정보를 확인할 수 있습니다." id="0x0B3A6339" />
+  <string src="온라인 ID를 비공개중인 정보를 확인할 수 있습니다." id="0x94DAF8E3" />
+  <string src="탭하면 비공개 정보를 확인할 수 있습니다." id="0xCE9D6A0C" />
+  <string src="회" id="0x6F56903F" />
+  <string src="?" id="0x8D1EC72B" />
+  <string src="&quot;near&quot;에서 온라인 ID를 공개 설정해 보세요" id="0x194AADA7" />
+  <string src="내 주변의 사람들은 어떤 게임을 즐기고 있을까요?" id="0x2668071E" />
+  <string src="친구가 즐기고 있는 게임을 확인해 보세요" id="0x915A7A5A" />
+  <string src="&quot;near&quot;를 이용하여 친구의 정보를 볼 수 있습니다" id="0x5C5B377D" />
+  <string src="&quot;near&quot;를 시작해 보세요" id="0xE1C44AFA" />
+  <string src="다른 사람들은 어떤 게임을 즐기고 있을까요?" id="0x1AADC511" />
+  <string src="회" id="0x4302EB8F" />
+</stringset>

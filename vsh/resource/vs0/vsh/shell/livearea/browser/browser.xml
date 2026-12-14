@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="0x25471F3F">
+  <templatetable>
+    <template id="template_content_zone_layout">
+      <group id="gate">
+        <layout_hint pos="240, 66, 0" />
+      </group>
+      <group id="frame1">
+        <layout_hint pos="-174, 130, 0" size="472, 50" />
+      </group>
+      <group id="frame2">
+        <layout_hint pos="-174, 80, 0" size="472, 50" />
+      </group>
+      <group id="frame3">
+        <layout_hint pos="-174, 30, 0" size="472, 50" />
+      </group>
+      <group id="frame4">
+        <layout_hint pos="-174, -20, 0" size="472, 50" />
+      </group>
+      <group id="frame5">
+        <layout_hint pos="-174, -70, 0" size="472, 50" />
+      </group>
+      <group id="frame6">
+        <layout_hint pos="-174, -120, 0" size="472, 50" />
+      </group>
+      <group id="frame7">
+        <layout_hint pos="-174, -170, 0" size="472, 50" />
+      </group>
+      <group id="frame8">
+        <layout_hint pos="-174, -220, 0" size="472, 50" />
+      </group>
+      <group id="frame9">
+        <layout_hint align="0, 0, 0" pos="240, -81, 0" size="282, 108" />
+      </group>
+      <group id="frame10">
+        <layout_hint align="0, 0, 0" pos="240, -191, 0" size="282, 108" />
+      </group>
+    </template>
+  </templatetable>
+</resource>

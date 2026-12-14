@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="grief_report_dialog_bg_plugin">
+  <pagetable>
+    <page id="0x6F2E098C">
+      <plane style="0xD067CE7B" id="0x09C12DA4">
+        <layout_hint alpha="1" size="960, 544, 0" id="0x11B9587D" pos="0, 0, 0" />
+      </plane>
+    </page>
+    <page id="0xCACFAA08">
+      <plane id="0x4CC80ABC">
+        <text style="default_text_style" id="0xFF5002A3">
+          <layout_hint align="0, 0, 0" pos="0, 0, 0" size="660, 280, 0" />
+        </text>
+        <button sound="sound_button_ok" style="0x8399D229" id="0xEFA93DFE">
+          <layout_hint align="0, 0, 0" pos="0, -164, 0" adjust="0, 0, 0" alpha="1" rot="0, 0, 0" id="type1" size="340, 46, 0" />
+        </button>
+      </plane>
+    </page>
+    <page id="0x86FEE6D7">
+      <plane id="0x3900606A" />
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane color="1, 1, 1, 1" id="0xD067CE7B" planeobj="0xE73B2E62">
+      <planeobj texture0="tex_bg" id="0xE73B2E62" />
+    </style_plane>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="default_text_style">
+      <textobj font_size="28" bold="1" align_y="1" align_x="1" text_align="0" color="1, 1, 1, 1" word_wrap="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x5966FADC">
+      <textobj font_size="28" bold="1" align_y="1" align_x="1" text_align="1" color="1, 1, 1, 1" word_wrap="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="title_text_style">
+      <textobj font_size="32" bold="1" align_y="0" align_x="1" text_align="0" color="1, 1, 1, 1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x6237231D">
+      <textobj font_size="26" bold="0" align_y="0" align_x="0" text_align="0" color="1, 1, 1, 1" word_wrap="1" id="textobj" />
+    </style_text>
+    <style_button bottom_margin="12" glow_obj="plane_obj2" right_margin="20" top_margin="12" left_margin="20" label_obj="text_obj1" bg_obj="plane_obj1" adjust_min_size="146, 54" id="0x8399D229">
+      <planeobj texture0="0xD33302D4" id="plane_obj1" />
+      <textobj font_size="28" bold="1" align_y="1" align_x="1" adjust_x="1" adjust_y="1" id="text_obj1" />
+      <planeobj texture0="_common_texture_button_glow" id="plane_obj2" />
+    </style_button>
+    <style_button bottom_margin="12" glow_obj="plane_obj2" right_margin="20" top_margin="12" left_margin="20" label_obj="text_obj1" bg_obj="plane_obj1" adjust_min_size="146, 54" id="text_button_style">
+      <planeobj texture0="0xD33302D4" id="plane_obj1" />
+      <textobj font_size="28" bold="1" align_y="1" align_x="1" adjust_x="1" adjust_y="1" id="text_obj1" />
+      <planeobj texture0="_common_texture_button_glow" id="plane_obj2" />
+    </style_button>
+    <style_button bottom_margin="12" glow_obj="plane_obj2" right_margin="20" top_margin="12" left_margin="20" label_obj="text_obj1" bg_obj="plane_obj1" adjust_min_size="146, 54" id="0xDFC82677">
+      <planeobj texture0="0xD33302D4" id="plane_obj1" />
+      <textobj font_size="28" bold="1" align_y="1" align_x="1" adjust_x="1" adjust_y="1" id="text_obj1" />
+      <planeobj texture0="_common_texture_button_glow" blend="2" id="plane_obj2" />
+    </style_button>
+    <style_image_button style_type="1" glow_obj="0xBB04C3C4" layout_type_x="0" color="1, 1, 1, 1" right_margin="-3" left_margin="20" label_obj="0x76D78E98" bg_obj="0xCC20C63D" image_obj="0x0A1E8E59" id="0x09760781">
+      <planeobj color="1, 1, 1, 1" scale_mode_x="0" scale_mode_y="0" texture0="0xD33302D4" id="0xCC20C63D" />
+      <textobj font_size="28" bold="1" text_align="0" adjust_x="0" adjust_y="1" visible_size="450, 0" ellipsis="1" font_color="1, 1, 1, 1" id="0x76D78E98" />
+      <planeobj scale_mode_y="1" align_x="2" texture0="0x75A4A998" id="0x0A1E8E59" scale_mode_x="1" />
+      <planeobj texture0="_common_texture_button_glow" blend="2" id="0xBB04C3C4" />
+    </style_image_button>
+    <style_text textobj="textobj" id="text_style_legal_notice">
+      <textobj font_size="20" bold="1" align_y="1" align_x="1" text_align="1" color="1, 0.9843137, 0.5058824, 1" word_wrap="1" ellipsis="0" id="textobj" />
+    </style_text>
+    <style_plane color="1, 1, 1, 1" id="plane_footer_style" planeobj="planeobj">
+      <planeobj id="planeobj" />
+    </style_plane>
+    <style_plane color="1, 1, 1, 1" id="plane_header_style" planeobj="planeobj">
+      <planeobj id="planeobj" />
+    </style_plane>
+    <style_text textobj="textobj" id="text_header_style">
+      <textobj font_size="32" bold="1" align_y="1" align_x="1" color="1, 1, 1, 1" id="textobj" />
+    </style_text>
+    <style_scroll_view color="0, 0, 0, 0" bg_obj="0x34BBC4AB" id="0x547118EC">
+      <planeobj id="0x34BBC4AB" />
+    </style_scroll_view>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x634D208A">
+      <textobj font_size="28" bold="1" align_y="1" align_x="1" text_align="0" color="1, 1, 1, 1" word_wrap="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x752E8BE1">
+      <textobj font_size="28" bold="1" text_align="0" adjust_x="0" adjust_y="1" ellipsis="1" font_color="1, 1, 1, 1" id="textobj" />
+    </style_text>
+  </styletable>
+  <texturetable>
+    <texture origsize="49519" src="texture/tex_bg.png" compress="on" id="tex_bg" type="texture/png" />
+  </texturetable>
+  <soundindextable>
+    <sound_button id="sound_button_ok" decide="_common_snd01" />
+    <sound_image_button id="sound_image_button_ok" decide="_common_snd01" />
+    <sound_button id="sound_button_cancel" decide="_common_snd02" />
+    <sound_button id="sound_button_back" decide="_common_snd03" />
+    <sound_button id="0x32A6785F" decide="_common_snd06" />
+  </soundindextable>
+</resource>

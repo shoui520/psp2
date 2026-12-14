@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="1 Saat Sonra" id="msg_after_1hour" />
+  <string src="2 Saat Sonra" id="msg_after_2hours" />
+  <string src="3 Saat Sonra" id="msg_after_3hours" />
+  <string src="4 Saat Sonra" id="msg_after_4hours" />
+  <string src="1 Dakika Sonra" id="0x8CDE6F08" />
+  <string src="%1 Dakika Sonra" id="0x190A08AC" />
+  <string src="Bekleme Moduna Otomatik Olarak Gir" id="msg_enter_standby_mode_automatically" />
+  <string src="Kapalı" id="msg_off" />
+  <string src="Güç Tasarrufu Ayarları" id="msg_power_saving_settings" />
+  <string src="Kablosuz Kontrol Cihazlarını Otomatik Olarak Kapat" id="msg_turn_off_wireless_controller_automatically" />
+  <string src="Güç Tasarrufu Modunda Wi-Fi Kullan" id="msg_wifi_power_save_mode" />
+</stringset>

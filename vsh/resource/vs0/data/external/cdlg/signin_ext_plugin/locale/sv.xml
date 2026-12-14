@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Acceptera" id="msg_accept" />
+  <string src="Korrigera e-postadressen" id="0x3887A5A3" />
+  <string src="Du kan korrigera e-postadressen genom att utföra följande steg." id="0x976C1117" />
+  <string src="Besök följande webbplats med en PC." id="0xC0B25283" />
+  <string src="Logga in med &quot;%1&quot;." id="0xB956EA1F" />
+  <string src="Födelsedatum" id="msg_date_of_birth" />
+  <string src="DD" id="msg_dd" />
+  <string src="(E-postadress)" id="0x7BDF597D" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="Ett e-postmeddelande har skickats till &quot;%1&quot;.&#xA;Följ anvisningarna i meddelandet för att ändra lösenordet via PC." id="0xCFEF0105" />
+  <string src="Avbryt den här åtgärden om den här e-postadressen inte är giltig." id="0x4CC124E8" />
+  <string src="Kontakta i så fall teknisk support för att få hjälp och ha en giltig e-postadress tillgänglig." id="0xAFA4C918" />
+  <string src="" id="0x128E2B03" />
+  <string src="Ett e-postmeddelande har skickats till &quot;%1&quot;.&#xA;Slutför processen genom att följa anvisningarna i meddelandet." id="0x353BC01D" />
+  <string src="Ett meddelande kommer att skickas från PlayStation™Network till följande e-postadress.&#xA;Följ anvisningarna i meddelandet för att ändra lösenordet via PC." id="0x0966AF96" />
+  <string src="Skriv in ett lösenord och kontrollera att det uppfyller följande krav." id="0x21FE7D2C" />
+  <string src="Informationen du angav kan inte användas." id="0x305E6DDF" />
+  <string src="E-postadressen har inte verifierats. Ett e-postmeddelande har skickats till &quot;%1&quot;. Slutför processen genom att följa anvisningarna i meddelandet." id="0x3ACC69B1" />
+  <string src="Du har skrivit in ett ogiltigt tecken." id="0xD25537E8" />
+  <string src="Tjänstevillkoren/Användaravtalet och Sekretesspolicyn har ändrats.&#xA;Du måste acceptera Tjänstevillkoren / Användaravtalet och Sekretesspolicyn på nytt för att logga in." id="0x34055AB3" />
+  <string src="Du kan inte utföra den här åtgärden med ditt konto (underkonto). Du måste fråga innehavaren av det kopplade huvudkontot.&#xA;&#xA;＜Till föräldern eller vårdnadshavaren＞&#xA;Om du inte känner till underkontots lösenord kan du logga in på ditt huvudkonto via ditt PS3™-system, eller på följande webbplats via PC, och därifrån återställa underkontots lösenord.&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
+  <string src="Detta inloggnings-ID (e-postadress) är felaktigt." id="0x462FD403" />
+  <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
+  <string src="Språk" id="msg_language" />
+  <string src="MM" id="msg_mm" />
+  <string src="Du kan inte använda PlayStation™Network om du inte accepterar Tjänstevillkoren / Användaravtalet och Sekretesspolicyn.&#xA;&#xA;Vill du avbryta inloggningen?" id="0x44BA1BEF" />
+  <string src="Nästa" id="msg_next" />
+  <string src="Acceptera inte" id="msg_not_accept" />
+  <string src="＜Viktig information＞" id="msg_notices" />
+  <string src="Om du väljer [OK] på den här skärmen skickas ett e-postmeddelande till &quot;%1&quot;.&#xA;Följ anvisningarna i meddelandet för att ändra lösenordet via PC." id="0x8F322688" />
+  <string src="Ange lösenordet på nytt" id="msg_password_reenter" />
+  <string src="Ange minst åtta tecken." id="0xFE9BC4DB" />
+  <string src="* Använd minst åtta tecken och kombinera siffror och bokstäver" id="0x0D7F17E3" />
+  <string src="Använd minst en bokstav och en siffra." id="0xBDC9EA3D" />
+  <string src="Använd inte samma bokstav eller siffra tre eller fler gånger i rad." id="0x60695FB3" />
+  <string src="Du måste ange det korrekta lösenordet två gånger." id="0x33750881" />
+  <string src="Det är skillnad på stora och små bokstäver." id="0x6C6D342D" />
+  <string src="Använd inte ditt inloggnings-ID (e-postadress) eller online-ID." id="0xA7DA53ED" />
+  <string src="Återanvänd inte ett lösenord som du använder för andra konton och tjänster." id="0x9F38B5A5" />
+  <string src="Det nya lösenordet måste skilja sig från ditt tidigare lösenord." id="0x9BF6DAD5" />
+  <string src="Skriv in ditt lösenord på nytt och kontrollera att det uppfyller följande krav:" id="0x970B278B" />
+  <string src="Uppdatera" id="msg_refresh_vb" />
+  <string src="Ditt lösenord har ändrats." id="0x3D421641" />
+  <string src="Skicka meddelandet igen" id="msg_send_message_again" />
+  <string src="Ställ in ett nytt lösenord." id="msg_set_new_password" />
+  <string src="Inloggnings-ID" id="msg_signin_id" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="Tjänstevillkor och Användaravtal / Sekretesspolicy" id="msg_tosua_pp" />
+  <string src="ÅÅÅÅ" id="msg_yyyy" />
+</stringset>

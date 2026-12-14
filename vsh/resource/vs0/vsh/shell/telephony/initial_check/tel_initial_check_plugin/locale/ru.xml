@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Введите PIN-код." id="msg_enter_pin" />
+  <string src="Введите личный код разблокирования (PUK)." id="msg_enter_puk" />
+  <string src="Не удалось разблокировать PIN-код.&#xA;Обратитесь к оператору сети мобильной связи." id="msg_error_cannot_unlock_pin_contact_operator" />
+  <string src="Неправильный PIN-код.&#xA;Повторите ввод." id="msg_error_pin_incorrect" />
+  <string src="PIN-код заблокирован.&#xA;Необходимо ввести личный код разблокирования (PUK), чтобы разблокировать PIN-код." id="msg_error_pin_locked_need_puk" />
+  <string src="Несоответствие PIN-кодов." id="msg_error_pin_mismatch" />
+  <string src="Неправильный личный код разблокирования (PUK). Повторите ввод." id="msg_error_puk_incorrect" />
+  <string src="Система PlayStation®Vita позволяет использовать сеть мобильной связи AT&amp;T Mobile Broadband Network для доступа к сети PlayStation™Network, улучшения игрового процесса и просмотра Интернета.&#xA;Зарегистрироваться в службе мобильной широкополосной связи AT&amp;T Mobile Broadband?" id="0x3E4CE1D1" />
+  <string src="Выберите имя точки доступа (APN) для используемой сети мобильной связи." id="0x33D0B25C" />
+  <string src="Зарегистрироваться позже / План уже имеется" id="0xFCAF8766" />
+  <string src="Зарегистрироваться сейчас" id="0x906A9696" />
+  <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
+  <string src="Prepaid (FOMA High Speed)" id="msg_prepaid_hs_jp" />
+  <string src="Prepaid" id="msg_prepaid_jp" />
+  <string src="С помощью системы PlayStation®Vita можно передавать данные по сети мобильной связи.&#xA;Настройка для использования сети мобильной связи..." id="0xB4C8C319" />
+  <string src="Повторно введите новый PIN-код." id="msg_reenter_new_pin" />
+  <string src="Указать позже" id="msg_set_later" />
+  <string src="Укажите новый PIN-код (4–8 цифр)." id="msg_set_new_pin" />
+  <string src="Осталось попыток: %1" id="msg_times_left_variable" />
+</stringset>

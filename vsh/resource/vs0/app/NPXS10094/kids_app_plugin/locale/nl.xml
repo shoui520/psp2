@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Meer details over PlayStation™Network" id="0xD9934F0C" />
+  <string src="PlayStation™Network is een online service om meer met PlayStation®-producten te doen.&#xA;&#xA;Door een Sony Entertainment Network-account te maken en je aan te melden bij PlayStation™Network kan de accounthouder de volgende acties uitvoeren:" id="0x93BF7876" />
+  <string src="Chatten of berichten uitwisselen met andere spelers" id="0x4184C1B6" />
+  <string src="Vrienden worden met andere spelers" id="0xB0EDC2CF" />
+  <string src="Online games spelen" id="0x3F6D80B4" />
+  <string src="Winkelen bij PlayStation®Store" id="0x05716C91" />
+  <string src="Je kunt voor de account van je kind (sub-account) een maandelijkse bestedingslimiet voor aankopen instellen en het gebruik van chatfuncties beperken." id="0x9BF6078B" />
+  <string src="Informatie over classificatie en ouderlijk toezicht" id="msg_about_ratings_pc" />
+  <string src="Niveau %1: Leeftijd %2 of ouder" id="0x165FC81E" />
+  <string src="De weergegeven leeftijden zijn enkel benaderingen. Wijzig de instelling naar een niveau dat geschikt is voor je kind." id="0xE2C12B9A" />
+  <string src="Terug" id="msg_back" />
+  <string src="Deze applicatie is bestemd voor het bekijken van websites op internet." id="0x92B38D91" />
+  <string src="Je kunt de duur verhogen of verlagen die je kind vandaag met dit systeem speelt." id="0xFAC97F49" />
+  <string src="Toegangscode wijzigen" id="msg_change_passcode" />
+  <string src="Het systeem zal alle applicaties die in gebruik zijn sluiten om de wijzigingen van je instellingen toe te passen.&#xA;Wil je doorgaan?" id="0xD9C87BDD" />
+  <string src="Niet beperken" id="msg_do_not_restrict" />
+  <string src="Deze applicatie is voor het bekijken, verzenden en ontvangen van e-mails via je e-mailaccount." id="0xFBFD1826" />
+  <string src="http://doc.dl.playstation.net/doc/legal/" id="0xC4661A3B" />
+  <string src="Functies" id="msg_features" />
+  <string src="Beperken per dag" id="0x8FEEBD4B" />
+  <string src="Vrijdag" id="msg_friday_cap" />
+  <string src="Games" id="msg_games" />
+  <string src="Hint" id="msg_hint" />
+  <string src="Uur" id="msg_hours" />
+  <string src="Niveau %1" id="msg_level_variable" />
+  <string src="Druk op de PS-toets om terug te keren naar het LiveArea™-scherm." id="0x4AEAF53B" />
+  <string src="Locatiedata" id="msg_location_data" />
+  <string src="Minuten" id="msg_minutes" />
+  <string src="Maandag" id="msg_monday_cap" />
+  <string src="Uit" id="msg_off" />
+  <string src="Per dag: maximaal %1" id="0x39CAF7B7" />
+  <string src="Ouderlijk toezicht" id="msg_parental_controls" />
+  <string src="Geblokkeerd" id="0x32400CCC" />
+  <string src="Gebruik van de functies van dit systeem beperken." id="0x029D5E3F" />
+  <string src="Games met de volgende beoordelingen mogen worden gespeeld." id="0xD096DC8A" />
+  <string src="Gebruik van games en video's beperken op basis van het volgende niveau." id="0xD2B0C909" />
+  <string src="Met deze applicatie kun je de speelduur van je kind beperken en bepalen welke functies van dit systeem je kind kan gebruiken." id="0xE6D0BF6E" />
+  <string src="Locatiedata worden verkregen van GPS, Wi-Fi-toegangspunten en basisstations van mobiele netwerken, en worden door bepaalde applicaties op verschillende manieren gebruikt. Als je het gebruik van locatiedata niet blokkeert, kunnen anderen mogelijk de locatie van je kind vaststellen." id="0xD043B4A2" />
+  <string src="Locatiedata worden verkregen van Wi-Fi-toegangspunten en worden door bepaalde applicaties op verschillende manieren gebruikt. Als je het gebruik van locatiedata niet blokkeert, kunnen anderen mogelijk de locatie van je kind vaststellen." id="0xBC0B7FC3" />
+  <string src="Niet geblokkeerd" id="0x803D03B1" />
+  <string src="Niet beperkt" id="0xB6D777DC" />
+  <string src="Gedeeltelijk geblokkeerd" id="0x0E688EA2" />
+  <string src="De speelduur op dit systeem beperken." id="0x012FE234" />
+  <string src="Beperkt per dag" id="0xD65B305D" />
+  <string src="Wijzigen voor vandaag" id="0x8E1028D4" />
+  <string src="Je kunt de duur verhogen of verlagen die je kind vandaag met dit systeem speelt. Deze instelling is geldig tot middernacht." id="0xC2BFDE31" />
+  <string src="* Je kunt je abonneren op een beveiligingsservice die voorkomt dat je kind toegang krijgt tot schadelijke websites." id="0x6C2BE848" />
+  <string src="Speelduur" id="0xD13E80E5" />
+  <string src="* Speelduur omvat niet de tijd dat deze applicatie wordt gebruikt of de systeemsoftware wordt geüpdate." id="0xFD88A493" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+  <string src="Deze applicatie is voor het online shoppen naar content zoals games en video's. Game demo's en promovideo's kunnen ook gratis worden gedownload." id="0xE7040418" />
+  <string src="Resterende duur" id="msg_remaining_duration" />
+  <string src="Je resterende speelduur vandaag" id="0x142EC76A" />
+  <string src="Dagtotaal beperken" id="0x5B99501D" />
+  <string src="Zaterdag" id="msg_saturday_cap" />
+  <string src="Zondag" id="msg_sunday_cap" />
+  <string src="Donderdag" id="msg_thursday_cap" />
+  <string src="Voor ouders of voogd:" id="msg_to_parent" />
+  <string src="Trend Micro Web Security" id="msg_trendmicro" />
+  <string src="Dinsdag" id="msg_tuesday_cap" />
+  <string src="Gebruikershandleiding" id="msg_users_guide" />
+  <string src="Woensdag" id="msg_wednesday_cap" />
+</stringset>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="CardDAVアカウントを追加する" id="msg_add_carddav_account" />
+  <string src="連絡先を追加する" id="msg_add_contact" />
+  <string src="CardDAVアカウントを登録する" id="0x7081C28A" />
+  <string src="アドレス" id="msg_address" />
+  <string src="詳細設定" id="msg_advanced_settings" />
+  <string src="戻る" id="msg_back" />
+  <string src="以下のアカウントのサーバーと連絡先を同期しますか？" id="0x9E3D5B48" />
+  <string src="CardDAV設定" id="msg_carddav_settings" />
+  <string src="確認中です..." id="msg_checking" />
+  <string src="連絡先リスト" id="msg_contact_list" />
+  <string src="このCardDAVアカウントを削除すると、このCardDAVアカウントに登録されている連絡先も本体メモリーから削除されます。&#xA;よろしいですか？" id="0x775DEEF8" />
+  <string src="選択した連絡先を削除します。&#xA;いくつかの連絡先はCardDAVアカウントのサーバーからも削除されます。" id="0xAE684A86" />
+  <string src="選択した連絡先を削除します。" id="0x689F4D1C" />
+  <string src="このCardDAVアカウントを削除する" id="msg_delete_this_carddav_account" />
+  <string src="あ,か,さ,た,な,は,ま,や,ら,わ,A,D,G,J,M,P,S,V,Z,#" id="msg_directbar" />
+  <string src="編集" id="msg_edit_vb" />
+  <string src="Eメールアカウントを追加しました。&#xA;&#xA;このアカウントのサーバーと連絡先を同期しますか？&#xA;この設定は、連絡先リストの[CardDAV設定]でいつでも変更できます。" id="0xED096C8B" />
+  <string src="Eメールアドレス" id="msg_email_address" />
+  <string src="これ以上のEメールアドレスは追加できません。" id="0x65455417" />
+  <string src="1つの連絡先に登録できるEメールアドレスは%1件までです。" id="0xC8F9E3BB" />
+  <string src="Eメールアドレス" id="msg_email_addresses" />
+  <string src="これ以上のCardDAVアカウントは追加できません。" id="0x193D6E5E" />
+  <string src="いくつかの連絡先を削除できませんでした。" id="0x9F737982" />
+  <string src="名前とEメールアドレスを入力してください。" id="0xE5A28731" />
+  <string src="更新できませんでした。" id="0x5514BA2D" />
+  <string src="このCardDAVアカウントはすでに追加されています。" id="0xA80498C0" />
+  <string src="サーバーの連絡先を更新できませんでした。" id="0x5186B12C" />
+  <string src="名" id="msg_first_name" />
+  <string src="連絡先データベースを初期化する" id="msg_format_contact_database" />
+  <string src="連絡先データベースを初期化すると、すべての連絡先が削除され、CardDAV設定が初期値に戻ります。&#xA;本当によろしいですか？" id="0x8463E056" />
+  <string src="姓" id="msg_last_name" />
+  <string src="場所" id="msg_location" />
+  <string src="最大で%1個のCardDAVアカウントを本機に登録し、連絡先をサーバーと同期することができます。&#xA;CardDAVアカウントを登録してください。" id="0x938DC0E8" />
+  <string src="連絡先がありません。" id="msg_no_contacts" />
+  <string src="このCardDAVアカウントでは連絡先の同期ができません。&#xA;このCardDAVアカウントを追加しますか？" id="0x5B99FF93" />
+  <string src="第1のCardDAVアカウント" id="msg_primary_carddav_account" />
+  <string src="サーバー名" id="msg_server_name" />
+  <string src="設定" id="msg_settings" />
+  <string src="サーバーと同期できませんでした。" id="0x9416F876" />
+  <string src="連絡先をサーバーと同期中です..." id="0x829E1871" />
+  <string src="このCardDAVアカウントの詳細設定を編集しますか？" id="0xBD83C0A0" />
+  <string src="本機" id="msg_this_system" />
+  <string src="よみ" id="0x013E66FF" />
+</stringset>

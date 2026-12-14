@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Todo" id="msg_all" />
+  <string src="Derechos de autor" id="msg_copyright" />
+  <string src="Fecha" id="msg_date" />
+  <string src="Descripción" id="msg_description" />
+  <string src="No se ha podido acceder a la tarjeta de memoria." id="0xC1DD3600" />
+  <string src="No hay ninguna tarjeta de memoria insertada." id="msg_error_no_mc" />
+  <string src="El control paterno no permite usar este contenido." id="0x0305CB59" />
+  <string src="Carpetas" id="msg_folders" />
+  <string src="Información" id="msg_information" />
+  <string src="Nivel %1" id="msg_level_variable" />
+  <string src="Nombre" id="msg_name" />
+  <string src="No hay listas de reproducción." id="msg_no_playlists" />
+  <string src="No hay vídeos." id="msg_no_videos" />
+  <string src="Ninguna" id="msg_none" />
+  <string src="Otro" id="msg_other" />
+  <string src="Control paterno" id="msg_parental_controls" />
+  <string src="Duración" id="msg_playing_time" />
+  <string src="Resolución" id="msg_resolution" />
+  <string src="Tamaño" id="msg_size" />
+  <string src="Actualizado" id="msg_updated" />
+  <string src="Vídeos" id="msg_videos" />
+  <string src="Espera un momento..." id="msg_wait" />
+</stringset>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Accepteren" id="0x3C990E33" />
+  <string src="Iedereen" id="msg_anyone" />
+  <string src="Geblokkeerd." id="msg_blocked" />
+  <string src="Spelers geblokkeerd" id="0xC00ED735" />
+  <string src="Geschiedenis wissen" id="msg_clear_history" />
+  <string src="De geschiedenis wordt gewist." id="msg_clear_history_conf" />
+  <string src="Alles verwijderen" id="msg_delete_all" />
+  <string src="Details" id="msg_details" />
+  <string src="Niemand" id="msg_do_not_share2" />
+  <string src="Je moet je aanmelden bij PlayStation™Network om deze applicatie te gebruiken." id="0xF7B36199" />
+  <string src="Kan niet meer pagina's weergeven." id="0x5B08C8FB" />
+  <string src="Vriendschapsverzoeken" id="msg_friend_requests" />
+  <string src="Vrienden" id="msg_friends" />
+  <string src="Vrienden van vrienden" id="msg_friends_of_friends" />
+  <string src="Alleen vrienden" id="msg_friends_only" />
+  <string src="Door vrienden toe te voegen, kun je games spelen met spelers, waar ze ook zijn. Vrienden kunnen ook berichten verzenden en trofeeën met elkaar vergelijken.&#xA;Inschrijven voor PlayStation™Network om te genieten van de Vrienden-functie." id="0x3A9E0B1C" />
+  <string src="Nog geen vrienden." id="msg_no_friends" />
+  <string src="Door vrienden toe te voegen, kun je games spelen met spelers, waar ze ook zijn. Vrienden kunnen ook berichten verzenden en trofeeën met elkaar vergelijken." id="0xB43A8290" />
+  <string src="Er is geen geschiedenis." id="msg_no_history" />
+  <string src="Er zijn geen spelers." id="0x53269E99" />
+  <string src="Er zijn geen spelers in je gedeelde spelgeschiedenis." id="0x75F6D671" />
+  <string src="Openen" id="0x113068C8" />
+  <string src="Gespeeld" id="msg_played" />
+  <string src="Inschrijven voor PlayStation™Network." id="0xA1C23453" />
+  <string src="Je kunt slechts %1 spelers selecteren." id="0x59CAB969" />
+  <string src="Vriendschapsverzoek verzenden" id="msg_send_friend_request" />
+  <string src="Deelbereik:" id="msg_share_range" />
+  <string src="Gedeelde spelgeschiedenis" id="msg_shared_play_history" />
+  <string src="Aanmelden" id="msg_sign_in" />
+  <string src="-" id="msg_value_none" />
+  <string src="Wachten op antwoord van vriend." id="msg_waiting_for_friend_response" />
+  <string src="Met opmerking" id="msg_with_note" />
+  <string src="Je hebt enkele vriendschapsverzoeken." id="msg_you_have_friend_requests" />
+</stringset>

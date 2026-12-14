@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="0xE2FAAEEE">
+  <templatetable>
+    <template id="template_content_zone_layout">
+      <group id="gate">
+        <layout_hint pos="0, 54, 0" />
+      </group>
+      <group id="frame1">
+        <layout_hint pos="0, -144, 0" size="668, 144" />
+      </group>
+    </template>
+  </templatetable>
+</resource>

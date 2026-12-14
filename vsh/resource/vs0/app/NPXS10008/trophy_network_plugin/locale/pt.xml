@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Comparar troféus" id="msg_compare_trophies" />
+  <string src="Pode comparar os seus troféus com outros jogadores.&#xA;Escolha um jogador a partir de [Amigos] ou [Histórico de jogos partilhados] para comparar os troféus." id="0x075FAD13" />
+  <string src="Não foi possível ligar ao servidor.&#xA;As informações do troféu guardadas neste sistema serão apresentadas. As informações de troféus que podem ser guardadas neste sistema são limitadas. Recomenda-se que sincronize regularmente com o servidor." id="0x3049C89F" />
+  <string src="Ligar à rede" id="msg_connect_to_network" />
+  <string src="Detalhes" id="msg_details" />
+  <string src="Não comparar" id="msg_do_not_compare" />
+  <string src="Ganho" id="msg_earned" />
+  <string src="Ganho (%1)" id="0xBC2AEDB6" />
+  <string src="Tem de ligar a uma rede para utilizar esta funcionalidade." id="0x2B35BA50" />
+  <string src="Formato" id="msg_format" />
+  <string src="Amigos" id="msg_friends" />
+  <string src="Nota" id="msg_hint" />
+  <string src="Nome" id="msg_name" />
+  <string src="Não existem troféus.&#xA;Pode ganhar troféus utilizando uma aplicação que suporte a funcionalidade de troféus." id="0x6B60E9D1" />
+  <string src="Sem ganhos" id="msg_not_earned" />
+  <string src="Original" id="msg_original" />
+  <string src="Definições de privacidade" id="msg_privacy_settings" />
+  <string src="Raridade" id="msg_rarity" />
+  <string src="Atualizar" id="msg_refresh_vb" />
+  <string src="Histórico de jogos partilhados" id="msg_shared_play_history" />
+  <string src="Mostrar troféus deste jogo" id="0x894CC4FE" />
+  <string src="Se ativar esta definição, os seus troféus desta aplicação podem ser vistos pelo grupo de jogadores que definiu.&#xA;Pode definir o grupo ao ir ao ecrã de início e selecionar [Definições] &gt; [PlayStation™Network] &gt; [Definições de privacidade]." id="0xF0FA389F" />
+  <string src="Ordenar" id="msg_sort" />
+  <string src="A sincronizar informações de troféus com o servidor..." id="0xFE3B7B44" />
+  <string src="Troféus" id="msg_trophies" />
+  <string src="Grau" id="msg_trophy_grade" />
+  <string src="Progresso" id="msg_trophy_progress" />
+  <string src="Progresso (%1)" id="0xC28A6974" />
+  <string src="Ultrarraro" id="0xFDF2F069" />
+  <string src="Muito raro" id="0xB7122621" />
+  <string src="Raro" id="0x53BDEA68" />
+  <string src="Comum" id="0x6A401E17" />
+  <string src="Atualizado" id="msg_updated" />
+  <string src="-" id="msg_value_none" />
+</stringset>

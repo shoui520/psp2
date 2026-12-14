@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Очистить все" id="msg_clear_all" />
+  <string src="Друзья" id="msg_friends" />
+  <string src="Друзей пока нет." id="msg_no_friends" />
+  <string src="Сетевой идентификатор" id="msg_online_id" />
+  <string src="Статус в сети" id="msg_online_status" />
+  <string src="Можно выбрать не более %1 игроков." id="0x59CAB969" />
+  <string src="-" id="msg_value_none" />
+</stringset>

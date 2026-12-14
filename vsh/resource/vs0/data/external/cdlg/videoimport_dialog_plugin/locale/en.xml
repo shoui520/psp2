@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="All" id="msg_all" />
+  <string src="Copyright" id="msg_copyright" />
+  <string src="Date" id="msg_date" />
+  <string src="Description" id="msg_description" />
+  <string src="Cannot access the memory card." id="0xC1DD3600" />
+  <string src="No memory card is inserted." id="msg_error_no_mc" />
+  <string src="The use of this content is not allowed due to parental controls." id="0x0305CB59" />
+  <string src="Folders" id="msg_folders" />
+  <string src="Information" id="msg_information" />
+  <string src="Level %1" id="msg_level_variable" />
+  <string src="Name" id="msg_name" />
+  <string src="There are no playlists." id="msg_no_playlists" />
+  <string src="There are no videos." id="msg_no_videos" />
+  <string src="None" id="msg_none" />
+  <string src="Other" id="msg_other" />
+  <string src="Parental Controls" id="msg_parental_controls" />
+  <string src="Playing Time" id="msg_playing_time" />
+  <string src="Resolution" id="msg_resolution" />
+  <string src="Size" id="msg_size" />
+  <string src="Updated" id="msg_updated" />
+  <string src="Videos" id="msg_videos" />
+  <string src="Please wait..." id="msg_wait" />
+</stringset>

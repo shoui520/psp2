@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Het bestand is beschadigd." id="msg_error_file_corrupted" />
+  <string src="Er is een fout opgetreden." id="msg_error_occurred" />
+  <string src="Er is een onherstelbare fout opgetreden in de systeemsoftware.&#xA;Dit systeem wordt opnieuw gestart." id="0xF91B07B7" />
+  <string src="Kan de update niet voltooien." id="0xCC058FD1" />
+  <string src="Kan de update niet voltooien.&#xA;Dit systeem wordt automatisch opnieuw gestart en probeer daarna het updaten opnieuw." id="0xE5058F4E" />
+  <string src="De software van dit systeem kan niet worden gebruikt met dit systeem." id="0x5E4B250A" />
+  <string src="Firmware-update" id="msg_firmware_update" />
+  <string src="%1 minuten resterend" id="msg_minutes_left_variable" />
+  <string src="OK" id="msg_ok" />
+  <string src="Houd de activeringstoets ingedrukt tot het systeem is uitgeschakeld en start dit systeem opnieuw.&#xA;Na het starten zal dit systeem de update automatisch opnieuw starten." id="0xDE678A06" />
+  <string src="%1 seconden resterend" id="0x95954687" />
+  <string src="Systeemupdate" id="msg_system_update" />
+  <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
+  <string src="Probeer het volgende." id="msg_try_followings" />
+  <string src="De meest recente versie van de systeemsoftware is al geïnstalleerd." id="msg_update_latest_ver" />
+  <string src="Bezig met installeren van de firmware...&#xA;Schakel dit systeem niet uit tijdens de installatie.&#xA;Nadat de installatie is voltooid, wordt dit systeem automatisch opnieuw gestart om de update te voltooien." id="0x6DACBDA5" />
+  <string src="Bezig met installeren van de systeemsoftware...&#xA;Schakel dit systeem niet uit tijdens de installatie.&#xA;Nadat de installatie is voltooid wordt dit systeem automatisch opnieuw gestart om de update te voltooien." id="msg_update_updating_auto_restart" />
+  <string src="Een ogenblik geduld..." id="msg_wait" />
+</stringset>

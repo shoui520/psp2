@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Spillerkompatibilitet" id="0xB44F45FD" />
+  <string src="Dine opdagelser indtil nu:" id="0x2127C128" />
+  <string src="Antal møder:" id="0x3FCD675F" />
+  <string src="Buzz-rang" id="0xCF1A4775" />
+  <string src="-" id="0x49DE6FFA" />
+  <string src="Dit online-ID er ikke offentligt i øjeblikket. &#xA;&#xA;Du kan finde spilgenstande og se andre spillere i nærheden, hvis du vælger, at dit online-ID skal være offentligt. &#xA;Du kan vælge at gøre dit online-ID offentligt i indstillingerne i &quot;near&quot;." id="0x95FCD201" />
+  <string src="---" id="0xE7FB7E8B" />
+  <string src="km" id="msg_near_km" />
+  <string src="Sted sidst set:" id="0x6B3C9232" />
+  <string src="Position kl. %1" id="0x07D242F6" />
+  <string src="mil" id="msg_near_mile" />
+  <string src="mil" id="msg_near_miles" />
+  <string src="gang" id="0x6F56903F" />
+  <string src="Spiloversigt" id="0xABB3B545" />
+  <string src="Nyligt sete positioner:" id="msg_near_recently_visited_locations" />
+  <string src="gange" id="0x4302EB8F" />
+</stringset>

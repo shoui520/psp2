@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="R2" id="0xBB6D6B9F" />
+  <string src="L2" id="0x1E4CC66E" />
+  <string src="1" id="0xFB8108B4" />
+  <string src="2" id="0x3F7D3232" />
+  <string src="3" id="0x4E36E4D6" />
+  <string src="4" id="0x69117A85" />
+  <string src="5" id="0x189663DB" />
+  <string src="6" id="0xC723A3E4" />
+  <string src="7" id="0xF7E34160" />
+  <string src="8" id="0x562B297D" />
+  <string src="9" id="0xD67D67F2" />
+  <string src="0" id="0x08B09508" />
+  <string src="Indietro" id="msg_back" />
+  <string src="Connessione al sistema PS4™ in corso..." id="msg_connecting_ps4" />
+  <string src="Il codice d'accesso non è corretto." id="msg_error_passcode_incorrect" />
+  <string src="Impossibile connettersi al sistema PS4™ nel tempo limite." id="0x6E34F330" />
+  <string src="Impossibile registrare il sistema PS4™." id="0x51BDE75D" />
+  <string src="Il numero non è corretto." id="0xFAAB5B27" />
+  <string src="È stato inserito il numero di un altro utente.&#xA;Effettua il login al tuoi account sul sistema PS4™, seleziona [Impostazioni] &gt; [Impostazioni della connessione di Riproduzione remota] &gt; [Aggiungi dispositivo], quindi inserisci in questo sistema il numero visualizzato nella schermata del sistema PS4™." id="0x8B81A07C" />
+  <string src="In modalità di attesa" id="msg_in_standby_mode" />
+  <string src="Inserisci il codice d'accesso per effettuare il login al sistema PS4™." id="0x790CCC4F" />
+  <string src="Impossibile effettuare il login al sistema PS4™." id="0x8A5D28C3" />
+  <string src="Impossibile effettuare il login al sistema PS4™.&#xA;Solo 4 utenti possono effettuare il login al sistema PS4™ contemporaneamente." id="0x7315D978" />
+  <string src="Attivato" id="msg_powered_on" />
+  <string src="Sul sistema PS4™, seleziona [Impostazioni] &gt; [Impostazioni della connessione di Riproduzione remota] &gt; [Aggiungi dispositivo], quindi inserisci il numero visualizzato nel campo seguente." id="0x48C77813" />
+  <string src="Registra" id="0x2225E0F2" />
+  <string src="Registrazione in corso..." id="0xF83D2B89" />
+  <string src="Ricerca del sistema PS4™ in corso..." id="msg_searching_ps4" />
+  <string src="Impossibile trovare un sistema PS4™." id="0x2042087F" />
+  <string src="Seleziona il sistema PS4™ a cui vuoi connetterti." id="0x4DDF4C2E" />
+  <string src="Accensione del sistema PS4™ in corso..." id="0xE5F5677C" />
+  <string src="Aggiorna il software di sistema del sistema PS4™." id="0xE9742534" />
+</stringset>

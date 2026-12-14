@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Asignar botones" id="msg_assign_buttons" />
+  <string src="Establece los botones de este sistema para usarlos como los del mando inalámbrico del sistema PS3™." id="msg_assign_buttons_info" />
+  <string src="Puedes usar los botones de este sistema del mismo modo que los del mando inalámbrico del sistema PS3™." id="0x9DE62EA9" />
+  <string src="Puedes usar los botones de este sistema del mismo modo que los del mando inalámbrico del sistema PS3™. También puedes usar las combinaciones que se muestran aquí." id="0x6B637447" />
+  <string src="Puedes usar los botones de este sistema del mismo modo que los del mando inalámbrico del sistema PS3™. Puedes usar el panel táctil trasero en vez de los botones L2/R2/L3/R3." id="0x2E85623E" />
+  <string src="Atrás" id="msg_back" />
+  <string src="Cancelar" id="msg_cancel_vb" />
+  <string src="Cambiar sistema PS3™ conectado" id="msg_change_connected_ps3" />
+  <string src="Conectarse mediante Internet" id="msg_connect_via_internet" />
+  <string src="Conectarse mediante una red privada" id="msg_connect_via_private_network" />
+  <string src="No mostrar otra vez" id="msg_do_not_display_again" />
+  <string src="No se ha podido conectar al sistema PS3™.&#xA;Otro dispositivo está conectado al sistema PS3™ mediante el Uso a distancia." id="0x20B93829" />
+  <string src="No se ha podido conectar al sistema PS3™.&#xA;Comprueba que has seleccionado [Red] &gt; [Uso a distancia] en tu sistema PS3™." id="0x0B662775" />
+  <string src="No se ha podido conectar al sistema PS3™.&#xA;Comprueba que has iniciado sesión en PlayStation™Network en el sistema PS3™ mediante la cuenta vinculada a este sistema." id="0x32DDC3E1" />
+  <string src="No se ha podido conectar al sistema PS3™.&#xA;Comprueba que has iniciado sesión en PlayStation™Network en el sistema PS3™ mediante la cuenta vinculada a este sistema y que has seleccionado [Red] &gt; [Uso a distancia] en tu sistema PS3™." id="0x8AE94B2F" />
+  <string src="No se ha podido conectar al sistema PS3™ dentro del tiempo límite." id="0x327A6CF6" />
+  <string src="Este sistema no está registrado con el sistema PS3™ al que te quieres conectarte.&#xA;Vuelve a registrar este sistema con tu sistema PS3™ en [Ajustes] &gt; [Cambiar sistema PS3™ conectado]." id="0x32D232E4" />
+  <string src="No se ha podido registrar este sistema.&#xA;Se ha alcanzado el máximo de dispositivos que pueden registrarse en el sistema PS3™." id="0x7909D710" />
+  <string src="No se ha podido registrar este sistema.&#xA;En tu sistema PS3™, ve a [Ajustes] &gt; [Ajustes de uso a distancia] &gt; [Registrar dispositivo], comprueba que has seleccionado [Sistema PS Vita] y después, escribe el número correcto." id="0x6FE8747C" />
+  <string src="La conexión de Uso a distancia se ha interrumpido desde el sistema PS3™." id="0x028620E4" />
+  <string src="Debes actualizar el software del sistema del sistema PS3™." id="0x103D29BC" />
+  <string src="Calidad de imagen" id="msg_image_quality" />
+  <string src="Establece la calidad de imagen. Si aumentas la calidad de imagen, puede ocurrir un salto de audio o vídeo, en algunos entornos de red." id="msg_image_quality_info" />
+  <string src="-1" id="msg_minus1" />
+  <string src="Siguiente" id="msg_next" />
+  <string src="No" id="msg_no" />
+  <string src="Normal" id="msg_nrml" />
+  <string src="OK" id="msg_ok" />
+  <string src="+1" id="msg_plus1" />
+  <string src="Registrar" id="0x2225E0F2" />
+  <string src="Registro completado.&#xA;&#xA;Antes de iniciar el Uso a distancia, selecciona [Red] &gt; [Uso a distancia] en tu sistema PS3™." id="0xBE277B1E" />
+  <string src="Registrado con:" id="0x422319B9" />
+  <string src="Registrando...&#xA;Espera un momento." id="msg_registering" />
+  <string src="Elige cómo quieres conectarte al Uso a distancia." id="0xC43A46D9" />
+  <string src="Introduce en el siguiente campo el número que aparece en tu sistema PS3™ para registrarlo." id="0x0144A1A5" />
+  <string src="El Uso a distancia es una función que te permite jugar con tu sistema PS3™ desde una ubicación alejada mediante este sistema." id="0x82475C8B" />
+  <string src="Debes registrar este sistema con el sistema PS3™.&#xA;En tu sistema PS3™, ve a [Ajustes] &gt; [Ajustes de uso a distancia] &gt; [Registrar dispositivo] y selecciona [Sistema PS Vita]." id="0xEE7EBEE3" />
+  <string src="Debes usar los botones de este sistema durante el Uso a distancia." id="0x96381593" />
+  <string src="Para disfrutar del Uso a distancia, debes iniciar sesión en PlayStation™Network con el sistema PS3™ usando la cuenta asociada con este sistema.&#xA;Además, debes seleccionar [Red] &gt; [Uso a distancia] en el sistema PS3™.&#xA;&#xA;Si [Ajustes] &gt; [Ajustes de uso a distancia] &gt; [Inicio a distancia] se ha ajustado en [Sí] en tu sistema PS3™, puede establecerse una conexión aun cuando el sistema PS3™ está apagado." id="0x54484EEC" />
+  <string src="Para disfrutar del Uso a distancia, debes seleccionar [Red] &gt; [Uso a distancia] en tu sistema PS3™.&#xA;&#xA;Si [Ajustes] &gt; [Ajustes de uso a distancia] &gt; [Inicio a distancia] se ha ajustado en [Sí] en tu sistema PS3™, el sistema puede establecer una conexión aun cuando el sistema PS3™ está apagado." id="0xA60E2F88" />
+  <string src="En el sistema PS3™ al que quieres conectarte, ve a [Ajustes] &gt; [Ajustes de uso a distancia] &gt; [Registrar dispositivo] y selecciona [Sistema PS Vita]." id="0x9876C989" />
+  <string src="Este botón funciona igual que el botón PS del mando inalámbrico del sistema PS3™." id="0x92C46A49" />
+  <string src="Los ajustes de esta aplicación volverán a sus valores predeterminados.&#xA;¿Seguro que quieres continuar?" id="0x94F173D1" />
+  <string src="Si restauras los ajustes, los ajustes de esta aplicación volverán a sus valores predeterminados." id="0xCD11DFE0" />
+  <string src="Restaurar ajustes" id="msg_restore_settings" />
+  <string src="Restaurar el sistema" id="msg_restore_system" />
+  <string src="Si restauras el sistema, los siguientes ajustes volverán a sus valores predeterminados y se eliminarán los datos del almacenamiento del sistema." id="0xF84A5CC3" />
+  <string src="Restaurar" id="0xC87291EE" />
+  <string src="Restauración completada." id="0xCC9C1DF9" />
+  <string src="Ajustes" id="msg_settings" />
+  <string src="Debes actualizar el software del sistema para este sistema." id="0x6578516F" />
+  <string src="Tipo" id="msg_type" />
+  <string src="Actualizar software del sistema" id="msg_update_system_software" />
+  <string src="Espera un momento..." id="msg_wait" />
+  <string src="Sí" id="msg_yes" />
+</stringset>

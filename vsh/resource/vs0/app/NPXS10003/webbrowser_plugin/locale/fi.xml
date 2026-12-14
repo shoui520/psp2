@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Lisää kirjanmerkki" id="msg_add_bookmark" />
+  <string src="Osoite" id="msg_address" />
+  <string src="Anna osoite napauttamalla tätä" id="0xEDE61DC4" />
+  <string src="Anna osoite valitsemalla tämä" id="0x1E9EDA3C" />
+  <string src="Salli evästeet" id="msg_allow_cookie" />
+  <string src="Takaisin" id="msg_back" />
+  <string src="Kirjanmerkit" id="msg_bookmarks" />
+  <string src="Sulje kaikki ikkunat" id="0x87001029" />
+  <string src="Kaikki ikkunat suljetaan." id="0xA012D3A5" />
+  <string src="Tyhjennä välimuisti" id="msg_clear_cache" />
+  <string src="Välimuisti tyhjennetään." id="msg_clear_cache_conf" />
+  <string src="Tyhjennä historia" id="msg_clear_history" />
+  <string src="Historia tyhjennetään." id="msg_clear_history_conf" />
+  <string src="Tyhjennä hakuhistoria" id="msg_clear_search_history" />
+  <string src="Hakuhistoria tyhjennetään." id="msg_clear_search_history_conf" />
+  <string src="Jatka" id="0xE575FEFD" />
+  <string src="Luo kansio" id="msg_create_folder" />
+  <string src="Valitut kirjanmerkit poistetaan." id="0x548E79E8" />
+  <string src="Poista evästeet" id="msg_delete_cookies" />
+  <string src="Kaikki evästeet poistetaan." id="0x9588C750" />
+  <string src="Muokkaa" id="msg_edit_vb" />
+  <string src="Ota käyttöön Flash® Player" id="msg_enable_flash_player" />
+  <string src="Ota käyttöön JavaScript" id="msg_enable_javascript" />
+  <string src="Kirjanmerkkejä ei voi enää lisätä." id="0x49A4C525" />
+  <string src="Historiaa ei voitu tyhjentää." id="0x9C88E2D7" />
+  <string src="Ei voi luoda lisää kansioita." id="0x1FB564E1" />
+  <string src="Joitain kirjanmerkkejä ei voitu poistaa." id="0x70D19287" />
+  <string src="Sivua ei voi näyttää." id="0xE31B13AA" />
+  <string src="Sivua ei voi näyttää.&#xA;Jos haluat näyttää sivun, kokeile sulkea seuraava sovellus." id="0x526227F6" />
+  <string src="Ei voitu tallentaa." id="msg_error_save" />
+  <string src="Historia" id="msg_history" />
+  <string src="Sijainti" id="msg_location" />
+  <string src="Nimi" id="msg_name" />
+  <string src="Jos suljet tämän sovelluksen ja käynnistät sen uudelleen, asetus muuttuu." id="0x46D592C4" />
+  <string src="Ei kirjanmerkkejä." id="0xB8AD56AB" />
+  <string src="Ei historiaa." id="msg_no_history" />
+  <string src="Avaa uudessa ikkunassa" id="msg_open_in_new_window" />
+  <string src="Avaa" id="0x113068C8" />
+  <string src="Tietoturva" id="msg_pc_security" />
+  <string src="Tallenna kuva" id="msg_save_image" />
+  <string src="Haku" id="msg_search" />
+  <string src="Käytössä" id="0x463731D1" />
+  <string src="Asetukset" id="msg_settings" />
+  <string src="Jaa Twitterissä" id="msg_share_on_twitter" />
+  <string src="Lajittele" id="msg_sort" />
+  <string src="Käynnistä" id="0xDB6A2C26" />
+  <string src="Trend Micro Web Security" id="msg_trendmicro" />
+  <string src="Käytä osoitinta" id="msg_use_pointer" />
+  <string src="Jos painat L- tai R-näppäintä samalla kun kosketat näyttöä, osoitin ilmestyy näkyviin sormesi alle. Kun nostat sormesi näytöltä, osoittimen alla oleva sijainti valitaan." id="0xB4A12CEE" />
+  <string src="Käytä takakosketuslevyä" id="msg_use_rear_touch_pad" />
+  <string src="Ikkuna" id="msg_window" />
+</stringset>

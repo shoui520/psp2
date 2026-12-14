@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Du bist mit folgendem Konto auf dem PS3™-System bei PlayStation™Network angemeldet." id="0x6C83B943" />
+  <string src="Anwendungen" id="msg_applications" />
+  <string src="Auto-Upload der gespeicherten Daten" id="msg_auto_upload" />
+  <string src="Die aktualisierten gespeicherten Daten werden automatisch einmal am Tag in den Online-Speicher hochgeladen. Werden Anwendungen gerade verwendet, wenn das System sich mit dem Online-Speicher verbindet, können die gespeicherten Daten nicht hochgeladen werden.&#xA;Um diese Funktion zu verwenden, gehe zu [Einstellungen] &gt; [PlayStation™Network] &gt; [Einstellungen für automatische Aktualisierung] auf dem Home-Bildschirm und schalte dann [Gespeicherte Daten in Online-Speicher hochladen] ein." id="msg_auto_upload_info" />
+  <string src="Sichert ...&#xA;Schalte während der Sicherung das System bitte nicht aus und entferne das USB-Kabel oder die Speicherkarte nicht." id="msg_backing_up" />
+  <string src="Sichert ...&#xA;Schalte das System während der Sicherung bitte nicht aus und entferne die Speicherkarte nicht. Trenne außerdem das System nicht vom Netzwerk." id="0x536ED3E9" />
+  <string src="Sichern" id="msg_backup" />
+  <string src="Sicherung abgeschlossen." id="0x8EA41287" />
+  <string src="Sicherung abgeschlossen.&#xA;Einige Dateien sind defekt und konnten nicht gesichert werden." id="0x5985F47A" />
+  <string src="Möchtest du die auf der Speicherkarte und im Systemspeicher dieses Systems gespeicherten Daten auf dem verbundenen Gerät sichern?" id="0x63B78BCE" />
+  <string src="Es können keine weiteren Sicherungsdateien gespeichert werden.&#xA;Das System überschreibt die folgende Datei.&#xA;Möchtest du fortfahren?" id="0x44106B8B" />
+  <string src="Datensicherungsprogramm" id="msg_backup_utility" />
+  <string src="Sichert die auf der Speicherkarte und im Systemspeicher dieses Systems gespeicherten Daten auf dem verbundenen Gerät. Wenn du die Sicherungsdatei auf einem anderen PS Vita-System oder PS TV-System wiederherstellst, ist die Verwendung einiger Inhalte möglicherweise eingeschränkt. Weitere Einzelheiten sind im Benutzerhandbuch zu finden." id="0xAEC7C430" />
+  <string src="Wenn du das angeschlossene Gerät wechselst, werden unvollständige Kopiervorgänge abgebrochen.&#xA;Möchtest du fortfahren?" id="msg_bg_copy_change_connecting_device" />
+  <string src="Wiederherstellung abgeschlossen." id="0xC18A4F19" />
+  <string src="Möchtest du die Sicherungsdatei wiederherstellen?&#xA;Wenn du die Sicherungsdatei wiederherstellst, werden die Speicherkarte und der Systemspeicher dieses Systems formatiert und alle Daten, auch die gespeicherten Daten, werden überschrieben.&#xA;&#xA;Du kannst die Wiederherstellung nicht rückgängig machen. Schalte während der Wiederherstellung das System bitte nicht aus und entferne das USB-Kabel oder die Speicherkarte nicht. Sonst könnte das System beschädigt werden." id="0xF0A5B781" />
+  <string src="Wähle die Sicherungsdatei für die Wiederherstellung." id="0x659237E2" />
+  <string src="Möchtest du die Sicherungsdatei wiederherstellen?&#xA;Wenn du die Sicherungsdatei wiederherstellst, werden die Speicherkarte und der Systemspeicher dieses Systems formatiert und alle Daten, auch die gespeicherten Daten, werden überschrieben.&#xA;&#xA;Du kannst die Wiederherstellung nicht rückgängig machen. Schalte das System während der Wiederherstellung bitte nicht aus und entferne die Speicherkarte nicht. Trenne außerdem das System nicht vom Netzwerk. Sonst könnte das System beschädigt werden." id="0xE5D08DD7" />
+  <string src="Wiederherstellung läuft ...&#xA;Schalte während der Wiederherstellung das System bitte nicht aus und entferne das USB-Kabel oder die Speicherkarte nicht." id="0xD0873A61" />
+  <string src="Wiederherstellung läuft ...&#xA;Schalte das System während der Wiederherstellung bitte nicht aus und entferne die Speicherkarte nicht. Trenne außerdem das System nicht vom Netzwerk." id="0xAAE791B5" />
+  <string src="Möchtest du die Sicherung abbrechen?" id="0x9F0E1923" />
+  <string src="Möchtest du die Wiederherstellung abbrechen?" id="0x699CB777" />
+  <string src="Ändern" id="0xC42E7497" />
+  <string src="Alles löschen" id="msg_clear_all" />
+  <string src="Das System schließt alle geöffneten Anwendungen.&#xA;Möchtest du fortfahren?" id="msg_close_applications_conf" />
+  <string src="Mit einem PC verbinden" id="msg_connect_pc" />
+  <string src="Mit einem PS3™-System verbinden" id="msg_connect_ps3" />
+  <string src="Verbinde dieses System über ein USB-Kabel mit einem PS3™-System." id="msg_connect_system_ps3_usb" />
+  <string src="Verbundenes Gerät" id="msg_connected_device" />
+  <string src="Inhaltsmanager" id="msg_content_manager" />
+  <string src="Inhalt kopieren" id="msg_copy_content" />
+  <string src="Übertrage Inhalte wie Anwendungen oder gespeicherte Daten, indem du dieses System mit einem anderen Gerät verbindest. Du kannst auf der Speicherkarte und im Systemspeicher gespeicherte Daten auch sichern." id="0x30BF6EE7" />
+  <string src="Gespeicherte Daten kopieren" id="msg_copy_saved_data" />
+  <string src="Möchtest du die Sicherungsdatei löschen?" id="0xA988949E" />
+  <string src="Sicherungsdateien löschen" id="msg_delete_backup_files" />
+  <string src="Die ausgewählten Sicherungsdateien werden gelöscht." id="0xD3390D86" />
+  <string src="Freier Speicherplatz auf Gerät" id="0x42BB2495" />
+  <string src="E-Mail" id="msg_email" />
+  <string src="Sichern der Daten gescheitert." id="0xCA5D7A4B" />
+  <string src="Sichern der Daten gescheitert.&#xA;Die Größe der Dateien, die auf dem verbundenen Datenträger gespeichert werden können, ist begrenzt." id="0x1757778A" />
+  <string src="Die Batterie ist fast leer.&#xA;Es wird empfohlen, vor dem Start dieses Vorgangs den Netzanschluss zu verbinden und den Akku aufzuladen." id="0x164188BF" />
+  <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
+  <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
+  <string src="Verbindung mit dem Datenträger des PCs gescheitert." id="0x4C221479" />
+  <string src="Verbinde den PC mit dem Internet, damit der Inhaltsmanager verwendet werden kann." id="msg_error_content_manager_connect_pc_internet" />
+  <string src="Verbinde das PS3™-System mit dem Internet, damit der Inhaltsmanager verwendet werden kann." id="msg_error_content_manager_connect_ps3_internet" />
+  <string src="Dieser Ordner ist schreibgeschützt." id="msg_error_copy_file_readonly" />
+  <string src="Löschen einiger Sicherungsdateien gescheitert." id="msg_error_delete_some_backup_files" />
+  <string src="Fehlerverlauf" id="msg_error_history" />
+  <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
+  <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
+  <string src="Für die Nutzung dieser Anwendung benötigst du eine Speicherkarte." id="0x5197ACEA" />
+  <string src="Das Passwort ist nicht richtig." id="0x7398FC27" />
+  <string src="Nicht genügend freier Speicherplatz auf dem PC." id="msg_error_pc_full" />
+  <string src="Nicht genügend freier Speicherplatz auf dem PS3™-System." id="msg_error_ps3_full" />
+  <string src="Wiederherstellen der Sicherungsdatei gescheitert." id="0x77F8EA0D" />
+  <string src="Dateigröße" id="0x2573F4EE" />
+  <string src="Freier Speicherplatz" id="msg_free_space" />
+  <string src="Inhalte auf Speicherkarte verwalten" id="0xF9149E84" />
+  <string src="Prüfe den freien Speicherplatz auf der Speicherkarte und lösche nicht benötigte Inhalte wie Anwendungen oder gespeicherte Daten." id="0xA7D9E261" />
+  <string src="Nicht genügend freier Speicherplatz auf der Speicherkarte." id="msg_mc_full" />
+  <string src="Noch %1 Minuten" id="msg_minutes_left_variable" />
+  <string src="Musik" id="msg_music" />
+  <string src="Name" id="msg_name" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="nasne™ System → This System" id="0x99118D6F" />
+  <string src="Weiter" id="msg_next" />
+  <string src="Es gibt keine Sicherungsdateien." id="0x7621820D" />
+  <string src="Online-Speicher" id="msg_online_storage" />
+  <string src="Andere" id="msg_other" />
+  <string src="PC" id="msg_pc" />
+  <string src="PC → Dieses System" id="0x3AB23104" />
+  <string src="Foto" id="msg_photo" />
+  <string src="PS Vita-System" id="0x75BC4D56" />
+  <string src="PS TV-System" id="0x7A7A76A2" />
+  <string src="PlayStation®" id="msg_playstation" />
+  <string src="PS3™-System" id="msg_ps3" />
+  <string src="Du bist von PlayStation™Network auf dem PS3™-System abgemeldet." id="msg_ps3_signed_out_psn" />
+  <string src="PS3™-System → Dieses System" id="0xD1B68A06" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="PSP™/Andere" id="msg_psp_other" />
+  <string src="PS Vita" id="msg_psvita" />
+  <string src="電子書籍データ" id="0x9789C77D" />
+  <string src="Dieses System wird neu gestartet." id="msg_restart_system" />
+  <string src="Wiederherstellen" id="msg_restore" />
+  <string src="Das System wurde anhand der Sicherungsdaten wiederhergestellt, doch einige Inhalte für die folgenden Anwendungen konnten möglicherweise nicht wiederhergestellt werden:" id="0xE1B8E5D3" />
+  <string src="Gespeicherte Daten" id="msg_saveddata" />
+  <string src="Noch %1 Sekunden" id="0x95954687" />
+  <string src="Gespeicherte Daten auswählen" id="0x093BE117" />
+  <string src="Anmelde-ID" id="msg_signin_id" />
+  <string src="Größe" id="msg_size" />
+  <string src="Video" id="msg_store_video" />
+  <string src="This System → nasne™ System" id="0x7D7F3541" />
+  <string src="Dieses System → PC" id="0x4BD8435A" />
+  <string src="Dieses System → PS3™-System" id="0x0AD0C22F" />
+  <string src="Verwendung durch System" id="0x75CA6EFC" />
+  <string src="Verwendung für Downloads" id="0xE809CC07" />
+  <string src="Design" id="msg_theme" />
+  <string src="テレビ録画保存領域" id="0x00940C25" />
+  <string src="Es gibt Trophäen-Informationen, die nicht auf dem Server gespeichert wurden. Trophäen-Informationen können nicht gesichert werden.&#xA;Es wird empfohlen, Trophäen-Informationen unter [Trophäen] mit dem Server zu synchronisieren." id="0xE1E984D7" />
+  <string src="Update the system software of the nasne™ system." id="0x590737FF" />
+  <string src="Um diese Funktion zu verwenden, gehe zu [Einstellungen] &gt; [PlayStation™Network] &gt; [Einstellungen für automatische Aktualisierung] auf dem Home-Bildschirm und schalte dann [Gespeicherte Daten in Online-Speicher hochladen] ein." id="0x721C5EFE" />
+</stringset>

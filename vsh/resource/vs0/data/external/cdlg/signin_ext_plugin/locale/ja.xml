@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="同意する" id="msg_accept" />
+  <string src="Eメールアドレスを修正する" id="0x3887A5A3" />
+  <string src="以下の手順でEメールアドレスを修正できます。" id="0x976C1117" />
+  <string src="パソコンで以下のWebサイトにアクセスする。" id="0xC0B25283" />
+  <string src="&quot;%1&quot;を使ってサインインする。" id="0xB956EA1F" />
+  <string src="生年月日" id="msg_date_of_birth" />
+  <string src="日" id="msg_dd" />
+  <string src="(Eメールアドレス)" id="0x7BDF597D" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="&quot;%1&quot; へEメールのメッセージを送信しました。&#xA;メッセージに記載された指示に従って、パソコンを使ってパスワードを変更してください。" id="0xCFEF0105" />
+  <string src="このEメールアドレスが無効な場合は、この操作をキャンセルしてください。" id="0x4CC124E8" />
+  <string src="" id="0xAFA4C918" />
+  <string src="その場合は、有効なEメールアドレス(携帯電話以外)を用意して、インフォメーションセンターにお問い合わせください。" id="0x128E2B03" />
+  <string src="&quot;%1&quot;へEメールのメッセージを送信しました。&#xA;メッセージに記載された指示に従って手続きしてください。" id="0x353BC01D" />
+  <string src="PlayStation™Networkより、以下のEメールアドレスへメッセージが送信されます。&#xA;メッセージに記載された指示に従って、パソコンを使ってパスワードを変更してください。" id="0x0966AF96" />
+  <string src="以下の条件に合うことを確認して、パスワードを入力してください。" id="0x21FE7D2C" />
+  <string src="入力した情報は使えません。" id="0x305E6DDF" />
+  <string src="Eメールアドレスの確認ができていません。&quot;%1&quot;へEメールのメッセージを送信済みです。メッセージに記載された指示に従って手続きしてください。" id="0x3ACC69B1" />
+  <string src="無効な文字が入力されています。" id="0xD25537E8" />
+  <string src="利用規約およびプライバシーポリシーが変更されています。&#xA;サインインするには、利用規約およびプライバシーポリシーにもう一度同意してください。" id="0x34055AB3" />
+  <string src="あなたのアカウント(サブアカウント)では、この操作はできません。マスターアカウント(ほごしゃ)に相談してください。&#xA;&#xA;＜保護者の方へ＞&#xA;サブアカウントのパスワードがわからない場合は、パソコンで以下のWebサイトから、もしくはPS3™から、マスターアカウントでサインインし、サブアカウントのパスワードを変更してください。&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
+  <string src="サインインID(Eメールアドレス)が正しくありません。" id="0x462FD403" />
+  <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
+  <string src="言語" id="msg_language" />
+  <string src="月" id="msg_mm" />
+  <string src="利用規約およびプライバシーポリシーに同意しないと、PlayStation™Networkをご利用になれません。&#xA;&#xA;サインインをキャンセルしますか？" id="0x44BA1BEF" />
+  <string src="次へ" id="msg_next" />
+  <string src="同意しない" id="msg_not_accept" />
+  <string src="＜重要＞" id="msg_notices" />
+  <string src="この画面で[OK]を選ぶと、&quot;%1&quot; へEメールのメッセージを送信します。&#xA;メッセージに記載された指示に従って、パソコンを使ってパスワードを変更してください。" id="0x8F322688" />
+  <string src="パスワードの再入力" id="msg_password_reenter" />
+  <string src="8文字以上で入力してください。" id="0xFE9BC4DB" />
+  <string src="* 英字と数字を含む8文字以上" id="0x0D7F17E3" />
+  <string src="英字と数字を含めてください。" id="0xBDC9EA3D" />
+  <string src="同じ文字を3つ以上連続させることはできません。" id="0x60695FB3" />
+  <string src="パスワードは正しく2回入力してください。" id="0x33750881" />
+  <string src="英字の大文字と小文字は区別されます。" id="0x6C6D342D" />
+  <string src="サインインID(Eメールアドレス)やオンラインIDは使用できません。" id="0xA7DA53ED" />
+  <string src="他のアカウントやサービスで使用しているパスワードは使用しないでください。" id="0x9F38B5A5" />
+  <string src="新しいパスワードは前回のパスワードと違うものにしてください。" id="0x9BF6DAD5" />
+  <string src="以下の条件に合うことを確認して、パスワードを入力し直してください。" id="0x970B278B" />
+  <string src="更新" id="msg_refresh_vb" />
+  <string src="パスワードを変更しました。" id="0x3D421641" />
+  <string src="もう一度メッセージを送信する" id="msg_send_message_again" />
+  <string src="新しいパスワードを設定してください。" id="msg_set_new_password" />
+  <string src="サインインID" id="msg_signin_id" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="利用規約/プライバシーポリシー" id="msg_tosua_pp" />
+  <string src="年" id="msg_yyyy" />
+</stringset>

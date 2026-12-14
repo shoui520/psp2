@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="AM" id="msg_am" />
+  <string src="Je bent nu eigenaar van de party." id="0x2B48489F" />
+  <string src="Kan niet nu niet toetreden tot deze gamesessie.&#xA;Probeer het later opnieuw." id="0xE5278FA5" />
+  <string src="Chat en gebeurtenissen" id="msg_chat_events" />
+  <string src="Prioriteren chataudio voor [Party]" id="msg_chat_prioritize_party" />
+  <string src="Als je deze instelling inschakelt, wordt chataudio in andere applicaties uitgeschakeld wanneer je je in een party bevindt.&#xA;Als je een andere applicatie gebruikt, kun je deze instelling wijzigen door op de PS-toets te drukken tot het menu wordt weergegeven." id="0x5A221362" />
+  <string src="Bezig met controleren gamesessiestatus...&#xA;Een ogenblik geduld." id="0x078246E7" />
+  <string src="Kies wie kan toetreden tot deze party." id="0xB750561C" />
+  <string src="Alles wissen" id="msg_clear_all" />
+  <string src="Verbinden met het netwerk" id="msg_connect_to_network" />
+  <string src="Party maken" id="msg_create_party" />
+  <string src="Wil je een nieuwe party maken?&#xA;Als je een party wilt maken, moet je je huidige party verlaten." id="0x18548E97" />
+  <string src="Voer een naam in voor je party." id="0x12F4D8E5" />
+  <string src="Je moet verbinding maken met een netwerk om deze applicatie te gebruiken." id="0x5F5F9E4B" />
+  <string src="Voicechat is niet beschikbaar vanwege een netwerkprobleem.&#xA;Wanneer het NAT-type type 3 is, kunnen er beperkingen zijn van de netwerkfuncties van dit systeem. Raadpleeg de gebruikershandleiding voor details." id="0x17274BD4" />
+  <string src="Kan de party niet maken.&#xA;Probeer het later opnieuw a.u.b." id="0xED19AAB7" />
+  <string src="Je kunt niet meer favorieten toevoegen." id="0x8DA1D0E0" />
+  <string src="Je kunt slechts %1 personen gelijktijdig uitnodigen." id="0xC1886458" />
+  <string src="Kan niet toetreden tot de party.&#xA;Een door jou geblokkeerde speler zit bij de party." id="0x0D3A6169" />
+  <string src="Kan niet toetreden tot de party.&#xA;Probeer het later opnieuw a.u.b." id="0x97AE7AE0" />
+  <string src="Kon niet toetreden tot de gamesessie." id="0x09D0B5B8" />
+  <string src="Kon niet toetreden tot de gamesessie.&#xA;De gamesessie is vol." id="0xA92391CF" />
+  <string src="Kon niet toetreden tot de gamesessie.&#xA;De gamesessie bestaat niet." id="0xC13237B6" />
+  <string src="Kon niet binnen de tijdslimiet toetreden tot de gamesessie." id="0x4E07444B" />
+  <string src="Je hebt geen toestemming om met deze party mee te doen." id="0xCF30AFED" />
+  <string src="De volgende spelers konden niet worden verwijderd omdat ze al hebben verlaten." id="0x18DF17CE" />
+  <string src="De party die je hebt gekozen bestaat niet langer." id="0xC3B97034" />
+  <string src="De party die je hebt gekozen is volledig bezet." id="0xC357A8F1" />
+  <string src="Kan niet met PlayStation™Network verbinden." id="0xCFF4C187" />
+  <string src="Kan het bericht niet verzenden." id="0x2C7000CB" />
+  <string src="Favorieten en geschiedenis" id="0xE455AED0" />
+  <string src="Vrienden" id="msg_friends" />
+  <string src="Vrienden van vrienden" id="msg_friends_of_friends" />
+  <string src="Uitnodigingen" id="msg_invitations" />
+  <string src="Uitnodigen" id="msg_invite" />
+  <string src="Alleen uitgenodigde spelers" id="msg_invited_players_only" />
+  <string src="Wil je toetreden tot deze party?&#xA;Als je wilt toetreden tot de party, moet je je huidige party verlaten." id="0x91032E34" />
+  <string src="Wil je meedoen met deze game?" id="0x9E2774FF" />
+  <string src="Toegetreden" id="msg_joined" />
+  <string src="Verwijderen" id="msg_kick_out" />
+  <string src="Je werd verwijderd uit de party ." id="0x6F9403CF" />
+  <string src="Verlaten" id="msg_leave" />
+  <string src="Wil je de party verlaten?" id="0x252B43B6" />
+  <string src="Verzonden" id="0x33C6585F" />
+  <string src="Wil je toetreden tot mijn party?" id="0xBB416404" />
+  <string src="Wil je toetreden tot mijn party?&#xA;%1 heeft voorgesteld om je uit te nodigen." id="0x7EAB2DBD" />
+  <string src="Berichten" id="msg_messages" />
+  <string src="Er zijn geen favorieten of geschiedenis." id="0xD83B5CD7" />
+  <string src="Er zijn geen vrienden om uit te nodigen." id="0x2CAF8211" />
+  <string src="Er zijn geen vrienden om voor te stellen." id="0x8B4BF479" />
+  <string src="Er zijn geen uitnodigingen." id="0x6B0F130B" />
+  <string src="Je maakt niet langer deel uit van de party." id="0xA0900751" />
+  <string src="Er zijn geen party's waar je vrienden in zijn." id="0xF25D3FBB" />
+  <string src="Volume optimaliseren" id="msg_optimize_volume" />
+  <string src="Als je deze instelling inschakelt, dan wordt chataudio in andere applicaties lager gezet wanneer je je in een party bevindt." id="0x98719C9F" />
+  <string src="Party" id="msg_party" />
+  <string src="Maak een party en nodig je vrienden uit.&#xA;In een party kun je genieten van voicechat en games spelen met maximaal %1 vrienden." id="0x45B4D2F9" />
+  <string src="%1's party" id="0x4288FBD6" />
+  <string src="PM" id="msg_pm" />
+  <string src="Instellingen" id="msg_settings" />
+  <string src="Aanmelden" id="msg_sign_in" />
+  <string src="Aanbevelen" id="msg_suggest" />
+  <string src="Aan" id="msg_to" />
+  <string src="%1 doet mee met de online game van &quot;%2&quot;." id="0x44D6C624" />
+  <string src="%1 is toegetreden tot de party." id="0x8027D6BB" />
+  <string src="%1 heeft de party verlaten." id="0xE1B8A3ED" />
+  <string src="(%1 spelers)" id="0x435F2EBD" />
+  <string src="%1 is &quot;%2&quot; beginnen spelen." id="0xB84D0612" />
+  <string src="%1 stelt voor om %2 uit te nodigen." id="0xF7076EA5" />
+</stringset>

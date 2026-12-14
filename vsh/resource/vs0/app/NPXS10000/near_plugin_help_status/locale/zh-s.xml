@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="关于此画面" id="0x8C1E0C5C" />
+  <string src="匹配度" id="0xB44F45FD" />
+  <string src="打勾符号" id="msg_near_check_mark" />
+  <string src="道具列表" id="0x01989B72" />
+  <string src="可下载" id="0x28C83326" />
+  <string src="擦身而过的次数" id="0x3FCD675F" />
+  <string src="「！」符号" id="0xF94F303E" />
+  <string src="游戏图标" id="msg_near_game_icon" />
+  <string src="道具图标" id="0x7621E389" />
+  <string src="显示与您游玩多少相同的游戏。" id="0x661B7DCB" />
+  <string src="显示于您持有的游戏。" id="0x94F8FAC5" />
+  <string src="可阅览所您找到的道具列表。" id="0xE95D93EE" />
+  <string src="显示于未下载的道具。" id="0x5772927C" />
+  <string src="显示该玩家曾在附近的次数。" id="0x9AFFA710" />
+  <string src="显示于第一次找到的游戏。" id="0x8E508330" />
+  <string src="显示新找到的道具。" id="0x8C7F9F1E" />
+  <string src="轻碰即可阅览[玩家之声]画面。" id="0x79CB3FA4" />
+  <string src="轻碰即可阅览[道具详细信息]画面。" id="0xFF4E7AAB" />
+  <string src="显示于锁定的道具。" id="0xDF1FF610" />
+  <string src="您到目前为止找到的道具总数。" id="0x33EC047E" />
+  <string src="您到目前为止找到的游戏总数。" id="0x2E07A0AD" />
+  <string src="您到目前为止擦身而过的玩家总数。" id="0xECCA2761" />
+  <string src="您到目前为止移动的总距离。" id="0xFCD67B78" />
+  <string src="轻碰即可阅览您最近游玩的游戏。" id="0xC6696A9F" />
+  <string src="道具锁定中" id="0xF8B57028" />
+  <string src="道具数量" id="0xB831CC77" />
+  <string src="游戏数量" id="msg_near_number_of_games" />
+  <string src="玩家人数" id="0xC61B7FD1" />
+  <string src="移动距离" id="0xA115FDFE" />
+  <string src="您" id="0x96EDB0AE" />
+</stringset>

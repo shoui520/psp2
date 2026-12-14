@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Clear All" id="msg_clear_all" />
+  <string src="Friends" id="msg_friends" />
+  <string src="No Friends yet." id="msg_no_friends" />
+  <string src="Online ID" id="msg_online_id" />
+  <string src="Online Status" id="msg_online_status" />
+  <string src="You can select up to %1 players." id="0x59CAB969" />
+  <string src="-" id="msg_value_none" />
+</stringset>

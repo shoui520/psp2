@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Du er logget inn på PlayStation™Network på PS3™-systemet ved bruk av følgende konto." id="0x6C83B943" />
+  <string src="Følgende konto er koblet med dette systemet." id="0xE7D5442E" />
+  <string src="For å koble denne kontoen, må du først logge på PlayStation™Network ved bruk av denne kontoen fra et PS3™-system, en PC eller en annen enhet.&#xA;&#xA;Hvis du bruker en PC kan du logge på fra følgende nettsted." id="0x5F75FF0D" />
+  <string src="Koble PC-en til Internettet." id="msg_connect_pc_internet" />
+  <string src="(E-postadresse)" id="0x7BDF597D" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="Skriv inn informasjonen for Sony Entertainment Network-kontoen som du skal koble til dette systemet." id="0xDD71D45A" />
+  <string src="Tilgang til PlayStation™Network fra denne enheten er forbudt eller midlertidig sperret." id="0xF3B1ACFE" />
+  <string src="Du kan ikke få tilgang til PlayStation™Network med denne kontoen.&#xA;For flere detaljer kan du gå til følgende nettsted på PC-en din.&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x079BB341" />
+  <string src="Feil passord." id="0x7398FC27" />
+  <string src="Koble til denne kontoen" id="msg_link_this_account" />
+  <string src="Koble denne kontoen til dette systemet." id="0x6D436732" />
+  <string src="For å bruke dette programmet, må du koble dette systemet til en Sony Entertainment Network-konto.&#xA;Logg på PlayStation™Network på PS3™-systemet ved bruk av kontoen som du ønsker å koble til dette systemet." id="0x30F128D7" />
+  <string src="Du må ha en Sony Entertainment Network-konto for å bruke dette programmet.&#xA;For å fortsette, må du opprette en konto for PlayStation™Network på ditt PS3™-system." id="0x0A34576C" />
+  <string src="Du må koble Sony Entertainment Network-kontoen med dette systemet.&#xA;Hvis du allerede har opprettet en konto, må du koble kontoen med dette systemet på den neste skjermen.&#xA;Hvis du ikke har en konto, må du gå til følgende nettsted på PC-en din, opprette en konto og deretter gå til den nærmeste skjermen." id="0x7C5F3473" />
+  <string src="Opprett en PlayStation™Network-konto." id="0xA1C23453" />
+  <string src="Logg på PlayStation™Network på PS3™-systemet." id="msg_ps3_sign_in" />
+  <string src="Logg på PlayStation™Network på PS3™-systemet via denne kontoen." id="0xC6DA8E3C" />
+  <string src="Du har blitt logget av PlayStation™Network på PS3™-systemet." id="msg_ps3_signed_out_psn" />
+  <string src="Påloggings-ID" id="msg_signin_id" />
+  <string src="Bruke" id="0x086B25D1" />
+  <string src="Vil du bruke denne kontoen på dette systemet?" id="0xABBB5D05" />
+</stringset>

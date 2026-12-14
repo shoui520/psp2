@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="system_settings_plugin">
+  <stringtable>
+    <locale origsize="1888" src="locale/ja.xml" compress="on" id="ja" />
+    <locale origsize="2336" src="locale/en-gb.xml" compress="on" id="en-gb" />
+    <locale origsize="2336" src="locale/en.xml" compress="on" id="en" />
+    <locale origsize="2432" src="locale/fr.xml" compress="on" id="fr" />
+    <locale origsize="2352" src="locale/es.xml" compress="on" id="es" />
+    <locale origsize="2464" src="locale/de.xml" compress="on" id="de" />
+    <locale origsize="2400" src="locale/it.xml" compress="on" id="it" />
+    <locale origsize="2432" src="locale/nl.xml" compress="on" id="nl" />
+    <locale origsize="2368" src="locale/pt-br.xml" compress="on" id="pt-br" />
+    <locale origsize="2416" src="locale/pt.xml" compress="on" id="pt" />
+    <locale origsize="2352" src="locale/ru.xml" compress="on" id="ru" />
+    <locale origsize="1904" src="locale/ko.xml" compress="on" id="ko" />
+    <locale origsize="1760" src="locale/zh-t.xml" compress="on" id="zh-t" />
+    <locale origsize="1760" src="locale/zh-s.xml" compress="on" id="zh-s" />
+    <locale origsize="2384" src="locale/fi.xml" compress="on" id="fi" />
+    <locale origsize="2368" src="locale/sv.xml" compress="on" id="sv" />
+    <locale origsize="2336" src="locale/da.xml" compress="on" id="da" />
+    <locale origsize="2336" src="locale/no.xml" compress="on" id="no" />
+    <locale origsize="2464" src="locale/pl.xml" compress="on" id="pl" />
+    <locale origsize="2288" src="locale/tr.xml" compress="on" id="tr" />
+  </stringtable>
+  <texturetable>
+    <texture origsize="7632" src="texture/tex_flight_mode.gim" compress="on" id="tex_flight_mode" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_system_update.gim" compress="on" id="tex_system_update" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_network.gim" compress="on" id="tex_network" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_psn.gim" compress="on" id="tex_psn" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_accessories.gim" compress="on" id="tex_accessories" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_application_data_management.gim" compress="on" id="tex_application_data_management" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_notification.gim" compress="on" id="tex_notification" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_sound_display.gim" compress="on" id="tex_sound_display" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_themes.gim" compress="on" id="tex_themes" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_location_information_service.gim" compress="on" id="tex_location_information_service" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_security.gim" compress="on" id="tex_security" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_time_date.gim" compress="on" id="tex_time_date" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_language.gim" compress="on" id="tex_language" type="texture/gim" />
+    <texture origsize="25728" src="texture/tex_accessibility.gim" compress="on" id="tex_accessibility" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_system.gim" compress="on" id="tex_system" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_format.gim" compress="on" id="tex_format" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_power_save.gim" compress="on" id="tex_power_save" type="texture/gim" />
+  </texturetable>
+</resource>

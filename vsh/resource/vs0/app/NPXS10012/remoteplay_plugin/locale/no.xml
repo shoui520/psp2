@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tildel knapper" id="msg_assign_buttons" />
+  <string src="Innstiller dette systemets knapper til å brukes på samme måten som den trådløse kontrollen på PS3™-systemet." id="msg_assign_buttons_info" />
+  <string src="Du kan bruke dette systemets knapper på samme måte som de trådløse kontrollerknappene på PS3™ systemet." id="0x9DE62EA9" />
+  <string src="Du kan bruke dette systemets knapper på samme måte som de trådløse kontrollerknappene på PS3™ systemet. Du kan også bruke kombinasjonene som vises her." id="0x6B637447" />
+  <string src="Du kan bruke dette systemets knapper på samme måte som de trådløse kontrollerknappene på PS3™-systemet. Du kan bruke styreplaten på baksiden i stedet for L2/R2/L3/R3-knappene." id="0x2E85623E" />
+  <string src="Tilbake" id="msg_back" />
+  <string src="Avbryt" id="msg_cancel_vb" />
+  <string src="Endre det tilkoblede PS3™ systemet" id="msg_change_connected_ps3" />
+  <string src="Koble til via Internett" id="msg_connect_via_internet" />
+  <string src="Koble til via privat nettverk" id="msg_connect_via_private_network" />
+  <string src="Ikke vis igjen" id="msg_do_not_display_again" />
+  <string src="Kan ikke koble til PS3™-systemet.&#xA;En annen enhet er tilkoblet PS3™-systemet ved bruk av avstandsspilling." id="0x20B93829" />
+  <string src="Kunne ikke koble til PS3™-systemet.&#xA;Kontroller at du har valgt [Nettverk] &gt; [Avstandsspill] på PS3™-systemet." id="0x0B662775" />
+  <string src="Kunne ikke koble til PS3™-systemet.&#xA;Kontroller at du er logget på PlayStation™Network på PS3™-systemet med samme konto som er koblet til dette systemet." id="0x32DDC3E1" />
+  <string src="Kunne ikke koble til PS3™-systemet.&#xA;Kontroller at du er logget på PlayStation™Network på PS3™-systemet med samme konto som er koblet til dette systemet, og at du har valgt [Nettverk] &gt; [Avstandsspill] på PS3™-systemet." id="0x8AE94B2F" />
+  <string src="Kunne ikke koble til PS3™-systemet innen tidsbegrensningen." id="0x327A6CF6" />
+  <string src="Dette systemet er ikke registrert med PS3™-systemet du ønsker å koble til.&#xA;Registrer dette systemet på PS3™-systemet på nytt under [Innstillinger] &gt; [Endre det tilkoblede PS3™ systemet]." id="0x32D232E4" />
+  <string src="Kan ikke registrere dette systemet.&#xA;Maksimalt antall enheter som kan registreres med PS3™-systemet er nådd." id="0x7909D710" />
+  <string src="Kan ikke registrere dette systemet.&#xA;På PS3™-systemet går du til [Innstillinger] &gt; [Innstillinger for avstandsspilling] &gt; [Registrer enhet], kontroller at du har valgt [PS Vita-system] og skriv deretter inn riktig nummer." id="0x6FE8747C" />
+  <string src="Avstandsspilltilkoblingen ble brutt fra PS3™-systemet." id="0x028620E4" />
+  <string src="Du må oppdatere systemprogramvaren for PS3™-systemet." id="0x103D29BC" />
+  <string src="Bildekvalitet" id="msg_image_quality" />
+  <string src="Innstiller bildekvaliteten. Hvis du øker responshastigheten, kan lyd-/video-hopping oppstå i enkelte nettverksmiljøer." id="msg_image_quality_info" />
+  <string src="-1" id="msg_minus1" />
+  <string src="Neste" id="msg_next" />
+  <string src="Nei" id="msg_no" />
+  <string src="Normal" id="msg_nrml" />
+  <string src="OK" id="msg_ok" />
+  <string src="+1" id="msg_plus1" />
+  <string src="Registrer" id="0x2225E0F2" />
+  <string src="Registreringen er fullført.&#xA;&#xA;Før du starter avstandsspilling, velger du [Nettverk] &gt; [Avstandsspill] på PS3™-systemet." id="0xBE277B1E" />
+  <string src="Registrert hos:" id="0x422319B9" />
+  <string src="Registrerer...&#xA;Vennligst vent." id="msg_registering" />
+  <string src="Velg hvordan du vil koble til for avstandsspilling." id="0xC43A46D9" />
+  <string src="For å registrere, taster du inn tallet som vises på PS3™-systemets skjerm, i følgende felt nedenfor." id="0x0144A1A5" />
+  <string src="Avstandsspilling er en funksjon som lar deg spille PS3™-systemet fra en ekstern posisjon ved bruk av dette systemet." id="0x82475C8B" />
+  <string src="Du må først registrere dette systemet på PS3™-systemet.&#xA;På PS3™-systemet går du til [Innstillinger] &gt; [Innstillinger for avstandsspilling] &gt; [Registrer enhet], og velger deretter [PS Vita-system]." id="0xEE7EBEE3" />
+  <string src="Du må bruke knappene på dette systemet under avstandsspilling." id="0x96381593" />
+  <string src="For å bruke avstandsspilling, må du logge på PlayStation™Network på PS3™-systemet med samme konto som du bruker på systemet ditt.&#xA;I tillegg må du velge [Nettverk] &gt; [Avstandsspill] på PS3™-systemet.&#xA;&#xA;Hvis [Innstillinger] &gt; [Innstillinger for avstandsspilling] &gt; [Fjernstart] er satt til [På] på PS3™-systemet, kan det opprettes en tilkobling selv når PS3™-systemet er slått av." id="0x54484EEC" />
+  <string src="Hvis du vil bruke avstandsspilling, må du velge [Nettverk] &gt; [Avstandsspill] på PS3™-systemet.&#xA;&#xA;Hvis [Innstillinger] &gt; [Innstillinger for avstandsspilling] &gt; [Fjernstart] er satt til [På] på PS3™-systemet, kan systemet opprette en tilkobling selv når PS3™-systemet er slått av." id="0xA60E2F88" />
+  <string src="På PS3™-systemet som du ønsker å koble til, går du til [Innstillinger] &gt; [Innstillinger for avstandsspilling] &gt; [Registrer enhet], og velger deretter [PS Vita-system]." id="0x9876C989" />
+  <string src="Denne knappen fungerer på samme måte som PS-knappen på den trådløse kontrolleren for PS3™-systemet." id="0x92C46A49" />
+  <string src="Innstillingene for dette programmet vil bli stilt tilbake til standardverdier.&#xA;Er du sikker på at du vil fortsette?" id="0x94F173D1" />
+  <string src="Hvis du gjenoppretter innstillinger, vil innstillingene for dette programmet bli stilt tilbake til standardverdier." id="0xCD11DFE0" />
+  <string src="Gjenopprett innstillinger" id="msg_restore_settings" />
+  <string src="Gjenopprett dette systemet" id="msg_restore_system" />
+  <string src="Hvis du gjenoppretter dette systemet, vil innstillingene bli gjenopprettet til standardverdier, og alle data i systemminnet vil bli slettet." id="0xF84A5CC3" />
+  <string src="Gjenopprett" id="0xC87291EE" />
+  <string src="Gjenoppretting fullført." id="0xCC9C1DF9" />
+  <string src="Innstillinger" id="msg_settings" />
+  <string src="Du må oppdatere systemprogramvaren for dette systemet." id="0x6578516F" />
+  <string src="Type" id="msg_type" />
+  <string src="Oppdater systemprogramvaren" id="msg_update_system_software" />
+  <string src="Vennligst vent..." id="msg_wait" />
+  <string src="Ja" id="msg_yes" />
+</stringset>

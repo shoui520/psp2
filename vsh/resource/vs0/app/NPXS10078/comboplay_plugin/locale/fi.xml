@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Takaisin" id="msg_back" />
+  <string src="Peruuta" id="msg_cancel_vb" />
+  <string src="Cross-Controller -ominaisuuden avulla voit nauttia pelaamisesta kahdella näytöllä, kun yhdistät langattomasti tämän ja PS3™ -järjestelmäsi. Sovellus tekee tarvittavat asetukset tähän järjestelmään Cross-Controller -ominaisuuden käyttöä varten. Noudata näytössä näkyviä ohjeita ladataksesi tarvittavan sovelluksen tähän järjestelmään." id="0x31F9D584" />
+  <string src="Ladataan..." id="msg_downloading" />
+  <string src="Ei voitu ladata." id="0xE9FB03BC" />
+  <string src="Ei voitu ladata.&#xA;Et voi suorittaa lisää latauksia nyt. Odota hetki ja yritä sitten ladata uudelleen." id="0x162E8F16" />
+  <string src="Ei voitu ladata.&#xA;Muistikortilla ei ole tarpeeksi vapaata tilaa. Vapauta vähintään %1 tilaa muistikortilta ja yritä ladata uudelleen." id="0x14CAE26F" />
+  <string src="Ei voitu ladata.&#xA;Aseta muistikortti ja yritä ladata uudelleen." id="0xD86752E2" />
+  <string src="Virhe on tapahtunut." id="msg_error_occurred" />
+  <string src="Sinun on päivitettävä PS3™-järjestelmän käyttöjärjestelmä." id="0x103D29BC" />
+  <string src="Seuraava sovellus on jo asennettu." id="0xF494395B" />
+  <string src="Seuraava" id="msg_next" />
+  <string src="Valmistellaan latausta...&#xA;Odota hetki." id="0xF0C10BDE" />
+  <string src="Paina PS-näppäintä. Sovelluksen asennus alkaa, kun palaat takaisin LiveArea™ -näyttöön.&#xA;Voit pelata peliä käyttämällä Cross-Controller -ominaisuutta valitsemalla asennetun sovelluksen aloitusnäytöltä." id="0x662418BD" />
+  <string src="Käynnistä PS3™ -järjestelmässäsi ohjelma, joka tukee Cross-Controller -ominaisuutta." id="0x2CB97886" />
+  <string src="Käynnistä" id="0xDB6A2C26" />
+  <string src="Sinun on päivitettävä tämän järjestelmän käyttöjärjestelmä." id="0x6578516F" />
+  <string src="Päivitä käyttöjärjestelmä" id="msg_update_system_software" />
+</stringset>

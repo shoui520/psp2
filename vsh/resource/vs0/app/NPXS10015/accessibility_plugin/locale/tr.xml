@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Koyu Metin" id="msg_acc_bold_text" />
+  <string src="Düğme Atamalar" id="msg_acc_button_assign" />
+  <string src="Özel Düğme Atamalarını Etkinleştir" id="msg_acc_button_assign_enable" />
+  <string src="Düğme Atamalarını Özelleştir" id="msg_acc_button_change" />
+  <string src="Yakınlaştırmayı İptal Et" id="msg_acc_cancel_zoom" />
+  <string src="Yüksek Kontrast" id="msg_acc_contrast" />
+  <string src="Ekrandakilerin netliğini arttırmak için metin ve arka planların renklerini ayarlayın." id="msg_acc_contrast_info" />
+  <string src="Bu özelliği yalnızca kontrol cihazı 1 ile kullanabilirsiniz." id="0x4876DD81" />
+  <string src="Renkleri Ters Çevir" id="msg_acc_invert_colors" />
+  <string src="Büyük Metin" id="msg_acc_larger_text" />
+  <string src="Hızlı Menüye Ekle" id="msg_acc_quick_menu" />
+  <string src="Hızlı menüye erişilebilirlik ayarlarını ekleyin. Hızlı menüyü görüntülemek için PS düğmesini basılı tutun." id="msg_acc_quick_menu_info" />
+  <string src=" + :" id="0x63A47EB9" />
+  <string src="Erişilebilirlik" id="msg_accessibility" />
+  <string src="Gelişmiş Ayarlar" id="msg_advanced_settings" />
+  <string src="Siyah" id="msg_black" />
+  <string src="Mavi" id="msg_blue" />
+  <string src="Altyazılar" id="msg_cc_captions" />
+  <string src="Arka Plan Rengi" id="msg_cc_captions_background_color" />
+  <string src="Arka Plan Saydamlığı" id="msg_cc_captions_background_opacity" />
+  <string src="Pencere Rengi" id="msg_cc_captions_window_color" />
+  <string src="Pencere Saydamlığı" id="msg_cc_captions_window_opacity" />
+  <string src="Karakterler" id="msg_cc_characters" />
+  <string src="Renk" id="msg_cc_characters_color" />
+  <string src="Kenarlar" id="msg_cc_characters_edge" />
+  <string src="Kenar Rengi" id="msg_cc_characters_edge_color" />
+  <string src="Yazı Tipi" id="msg_cc_characters_font" />
+  <string src="Saydamlık" id="msg_cc_characters_opacity" />
+  <string src="Boyut" id="msg_cc_characters_size" />
+  <string src="Bastırılmış" id="msg_cc_edge_depressed" />
+  <string src="Kabartı Gölgeli" id="msg_cc_edge_drop_shadowed" />
+  <string src="Yok" id="msg_cc_edge_none" />
+  <string src="Kabartılmış" id="msg_cc_edge_raised" />
+  <string src="Tek Tip" id="msg_cc_edge_uniform" />
+  <string src="This is a sample of the text." id="msg_cc_sample" />
+  <string src="Sistem, değişiklikleri ayarlarınıza uygulamak için kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" id="0xD9C87BDD" />
+  <string src="Altyazılar" id="msg_closed_captioning" />
+  <string src="Onayla" id="0x1D41314F" />
+  <string src="Camgöbeği" id="msg_cyan" />
+  <string src="Altyazıları İçerik Tarafından Belirlenmiş Olarak Görüntüle" id="msg_display_cc_content_specified" />
+  <string src="Yazı Tipi %1" id="0x9DEBE345" />
+  <string src="Yeşil" id="msg_green" />
+  <string src="Macenta" id="msg_magenta" />
+  <string src="Taşı" id="0x86D7A92C" />
+  <string src="Kırmızı" id="msg_red" />
+  <string src="Sıfırla" id="msg_reset_vb" />
+  <string src="Altyazıları Göster" id="msg_show_closed_captioning" />
+  <string src="Beyaz" id="msg_white" />
+  <string src="Sarı" id="msg_yellow" />
+  <string src="Yakınlaştırma" id="msg_zoom" />
+</stringset>

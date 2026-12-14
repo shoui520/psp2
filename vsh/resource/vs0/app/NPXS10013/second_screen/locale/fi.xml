@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="BACK" id="0x265DA6ED" />
+  <string src="Yhteys PS4™-järjestelmään katkeaa.&#xA;Haluatko jatkaa?" id="0x2FB5E079" />
+  <string src="PS4™-järjestelmään ei saatu yhteyttä." id="0xB52CBCF5" />
+  <string src="Yhteys PS4™-järjestelmään on katkaistu." id="0xDC11191D" />
+  <string src="Sivua ei voi näyttää.&#xA;Jos haluat näyttää sivun, kokeile sulkea seuraava sovellus." id="0x526227F6" />
+  <string src="Tämä näyttö ei ole tällä hetkellä käytössä." id="0x319BD43B" />
+  <string src="Tätä PS4™-järjestelmän näyttöä ei voida näyttää." id="0x83E8E2F1" />
+  <string src="OPTIONS" id="0x2150A70F" />
+  <string src="Yritä uudelleen" id="msg_retry_vb" />
+  <string src="Pyyhkäisy: Navigoi" id="0x43EA310F" />
+  <string src="Napautus: Vahvista" id="0xB686DC24" />
+</stringset>

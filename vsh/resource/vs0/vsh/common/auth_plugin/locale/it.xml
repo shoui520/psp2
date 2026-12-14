@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Inserisci il codice d'accesso attuale." id="msg_enter_current_passcode" />
+  <string src="Inserisci il codice d'accesso per il filtro contenuti." id="0x9259FDD8" />
+  <string src="Inserisci il codice d'accesso per sbloccare lo schermo." id="0xBAAA38F8" />
+  <string src="Il codice d'accesso non è corretto." id="msg_error_passcode_incorrect" />
+  <string src="Il codice d'accesso non è corretto.&#xA;Inseriscilo di nuovo.&#xA;(Tentativi rimasti: %1)" id="0xA07755BF" />
+  <string src="Puoi sbloccare la schermata solo dopo un determinato intervallo di tempo.&#xA;Riprova più tardi." id="0x4BA5296B" />
+  <string src="I codici d'accesso non corrispondono." id="0xD7729D8F" />
+  <string src="Reinserisci il nuovo codice d'accesso." id="0x03A07570" />
+  <string src="Inserisci di nuovo il codice d'accesso." id="0x431E5B32" />
+  <string src="Imposta un nuovo codice d'accesso." id="msg_set_new_passcode" />
+  <string src="Imposta un codice d'accesso per il filtro contenuti." id="0x1DFC949B" />
+  <string src="Imposta un codice d'accesso per sbloccare lo schermo." id="0x8BD6AFE9" />
+</stringset>

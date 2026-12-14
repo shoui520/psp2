@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Eklenti Verileri" id="msg_addondata" />
+  <string src="Başka Bir Oyuncunun Eklenti Verileri" id="0x05866819" />
+  <string src="Eklenti Verileri (PSP™)" id="0xB963894F" />
+  <string src="Eklenti Verileri (PS Vita)" id="0x10B4CDEE" />
+  <string src="Uygulamalar" id="msg_applications" />
+  <string src="Uygulamalar (PlayStation®)" id="msg_applications_ps" />
+  <string src="Uygulamalar (PlayStation®Mobile)" id="0xA1BABE73" />
+  <string src="Uygulamalar (PSP™/Diğer)" id="msg_applications_psp_other" />
+  <string src="Uygulamalar (PS Vita)" id="0x727A2558" />
+  <string src="Kaydedilmiş Verileri Otomatik Yükleme" id="msg_auto_upload" />
+  <string src="Bu hafıza kartında [Kaydedilmiş Verileri Otomatik Yükleme] özelliğini açmak için kayıtlı verileri çevrimiçi depolama alanına yüklemeniz gerekir." id="0x22CB7A83" />
+  <string src="Şu anda arka planda kopyalanamıyor." id="msg_bg_copy_fail_copy_continue" />
+  <string src="Kopyalama arka planda gerçekleşecek." id="msg_bg_copy_start" />
+  <string src="İndirmeyi iptal etmek istiyor musunuz?" id="0x2F994F56" />
+  <string src="Kopyalamayı iptal etmek istiyor musunuz?" id="msg_cancel_copy_conf" />
+  <string src="Silmeyi iptal etmek istiyor musunuz?" id="msg_cancel_delete_conf" />
+  <string src="Uygulama güncelleme dosyasının indirme işlemi iptal edildi.&#xA;Bu uygulamayı, PS3™ sisteminize tekrar kopyalayarak güncelleyebilirsiniz." id="0x5CC9B98E" />
+  <string src="Uygulama güncelleme dosyasını indirme işlemini iptal ederseniz, içerik öğelerini kopyalama işlemi iptal edilir.&#xA;Devam etmek istiyor musunuz?" id="0xD6F884FE" />
+  <string src="Kontrol ediliyor..." id="msg_checking" />
+  <string src="Tümünü Temizle" id="msg_clear_all" />
+  <string src="Şu uygulama kapatılacak." id="0xDBD996D0" />
+  <string src="Seçilen uygulamalar ve kayıtlı veriler dahil ilgili tüm veriler silinecek.&#xA;Ancak PS Vita kartlarındaki uygulamalar silinmeyecek." id="0xDB90F695" />
+  <string src="Seçilen uygulamalar ve ilgili tüm veriler silinecek." id="0x11126D51" />
+  <string src="テレビ録画保存領域も削除します。" id="0xC61971D6" />
+  <string src="Çevrimiçi depolama alanına bağlanılamadı.&#xA;Bu sistemde kayıtlı bilgiler görüntülenecek." id="0x9545EFCD" />
+  <string src="PS3™ sistemine ya da bilgisayara bağlanmanız gerekir." id="msg_connect_ps3_pc" />
+  <string src="Bu sistem, mobil ağ kullanılarak bağlandı.&#xA;Büyük içerik aktarmak için Wi-Fi kullanmanız önerilir." id="0xEAC623C8" />
+  <string src="Yalnızca hesabınıza ait uygulamaları kopyalayabilirsiniz." id="0x11855B63" />
+  <string src="Giriş ekranında bu içeriğin kopyalanması için hiç alan yok. Giriş ekranında alan açın ve ardından tekrar kopyalamayı deneyin." id="0x4AC0E11A" />
+  <string src="Arka Planda Kopyala" id="msg_copy_in_background" />
+  <string src="The selected content items will be copied to the nasne™ system." id="msg_copy_selected_content_items_nasne_conf" />
+  <string src="Seçilen içerik öğeleri çevrimiçi depolama alanına kopyalanacak." id="0xFA5A0133" />
+  <string src="Seçilen içerik öğeleri bilgisayara kopyalanacak." id="msg_copy_selected_content_items_pc_conf" />
+  <string src="Seçilen içerik öğeleri PS3™ sistemine kopyalanacak." id="msg_copy_selected_content_items_ps3_conf" />
+  <string src="Seçilen içerik öğeleri bu sisteme kopyalanacak." id="0x1E07F787" />
+  <string src="Seçilen içerik öğeleri, bu sisteme kopyalanacak.&#xA;Bazı uygulamaların sonraki sürümleri mevcutsa, güncelleme dosyaları indirilecek.&#xA;PS3™ sisteminde kayıtlı kaynak içerik öğeleri silinecek.&#xA;Devam etmek istiyor musunuz?" id="0xF3355ADD" />
+  <string src="Kopyalanıyor..." id="msg_copying" />
+  <string src="Bozuk Dosya" id="msg_corrupted_file" />
+  <string src="Seçilen eklenti verisi öğeleri silinecek." id="0x75D2699D" />
+  <string src="Seçilen kayıtlı veri öğeleri silinecek." id="0x386419E9" />
+  <string src="Seçilen içerik öğeleri silinecek." id="msg_delete_selected_items_conf" />
+  <string src="Bu kayıtlı verileri silmek istiyor musunuz?" id="0x6E27AEA7" />
+  <string src="Ayrıntılı Bilgi" id="msg_details" />
+  <string src="Silinecek Veriler:" id="0xC3AB7F4D" />
+  <string src="Uygulama güncelleme dosyası indiriliyor..." id="0xB45C649E" />
+  <string src="Uygun" id="msg_eligible" />
+  <string src="Aşağıdaki içerik öğeleri otomatik olarak yüklenemedi." id="0xCCA77B2E" />
+  <string src="Pil seviyesi düşük.&#xA;Bu işlemi gerçekleştirmeden önce AC adaptörünü bağlamanız ve pili şarj etmeniz tavsiye edilir." id="0x164188BF" />
+  <string src="Operatörün web sitesine bağlanılamadı.&#xA;Yenileme döneminiz geçmiş olabilir ve ön ödemeli veri planınız iptal edilmiş olabilir. Ayrıntılar için bilgisayar kullanarak operatörün web sitesine başvurun." id="0x93F3312B" />
+  <string src="Başlama tarihi henüz gelmemiş içerik öğeleri kopyalanamaz." id="0x312E0EA9" />
+  <string src="Bu içerik kopyalanamıyor." id="msg_error_copy_content_prohibited" />
+  <string src="Bu klasör salt okunur." id="msg_error_copy_file_readonly" />
+  <string src="Şu içerik kopyalanamadı." id="0xDA61CA71" />
+  <string src="Bazı içerik öğeleri kopyalanamadı." id="msg_error_copy_some_content_items" />
+  <string src="Kopyalanamadı.&#xA;Hesabınızda oyun içeriği için etkinleştirilmiş %1 taşınabilir cihaz zaten var. İçeriği kopyalamak için öncelikle diğer taşınabilir cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0x1D8E791B" />
+  <string src="Dosya bozuk.&#xA;Uygulamayı veya eklenti verilerini yeniden indirin." id="0xFD01DE21" />
+  <string src="Bazı eklenti verisi öğeleri silinemedi." id="0xD4FC9291" />
+  <string src="Bazı içerik öğeleri silinemedi." id="msg_error_delete_some_content_items" />
+  <string src="Bazı kayıtlı veri öğeleri silinemedi." id="0xF8ADC321" />
+  <string src="Bu cihaz şu anda başka bir PS Vita sistemine veya PS TV sistemine bağlı.&#xA;Diğer PS Vita sisteminin veya PS TV sisteminin bağlantısını kesin ve ardından tekrar deneyin." id="0x3C60BCA6" />
+  <string src="Bu uygulamanın güncelleme dosyası indirilemedi." id="0x8782A8C7" />
+  <string src="Bu uygulamayı, PS3™ sisteminize tekrar kopyalayarak güncelleyebilirsiniz." id="0x29A5C1C0" />
+  <string src="Bu uygulamanın güncelleme dosyası indirilemedi.&#xA;Bu uygulamayı güncellemek için hafıza kartınızda en az %1 daha boş alan oluşturun. Bu uygulamayı, PS3™ sisteminize tekrar kopyalayarak güncelleyebilirsiniz." id="0x87614938" />
+  <string src="Bağlı depolama ortamında kaydedilebilecek dosyaların boyutu sınırlıdır." id="0x169D5E9A" />
+  <string src="Hata Geçmişi" id="msg_error_history" />
+  <string src="Aynı uygulama için bir simge önceden kuruldu." id="0xCD0A3775" />
+  <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
+  <string src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." id="msg_error_nasne_full_variable_freespace" />
+  <string src="Eklenti verisi yok." id="0x8E675B5C" />
+  <string src="Kayıtlı veri yok." id="0x6C015092" />
+  <string src="Çevrimiçi depolama alanında yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." id="0xE4F4362F" />
+  <string src="Kopyalanamıyor.&#xA;Çevrimiçi depolama alanında kaydedebileceğiniz içerik öğesi sayısı üst sınırı aşılacak." id="0x0F5F3AC8" />
+  <string src="Bilgisayarda yeterli boş alan yok." id="msg_error_pc_full" />
+  <string src="Bilgisayarda yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." id="msg_error_pc_full_variable_freespace" />
+  <string src="Bilgisayarın depolama ortamının bağlantısı kesildi." id="msg_error_pc_storage_media_disconnected" />
+  <string src="PS3™ sisteminde yeterli boş alan yok." id="msg_error_ps3_full" />
+  <string src="PS3™ sisteminde yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." id="msg_error_ps3_full_variable_freespace" />
+  <string src="Daha fazla cihaz eklenemiyor." id="0x362E6447" />
+  <string src="Aynı uygulama, hafıza kartında var." id="0x8F30A2EE" />
+  <string src="The same application is on the nasne™ system." id="msg_error_same_application_nasne" />
+  <string src="Aynı uygulama, bilgisayarda var." id="msg_error_same_application_pc" />
+  <string src="Aynı uygulama, PS3™ sisteminde var." id="msg_error_same_application_ps3" />
+  <string src="Bazı kayıtlı veriler için [Kaydedilmiş Verileri Otomatik Yükleme] özelliği açılamadı." id="0x5BD3BA98" />
+  <string src="Bu hafıza kartı için [Kaydedilmiş Verileri Otomatik Yükleme] özelliği kapatıldı." id="msg_error_turned_off_auto_upload_mc" />
+  <string src="Zaman sınırı içerisinde yükleme tamamlanamadı." id="0xBAABDEEE" />
+  <string src="Sanal Memory Card'da boş blok yok." id="0x832192AF" />
+  <string src="Sanal Memory Card bozuk." id="0x70DF988C" />
+  <string src="%1 veya daha büyük boyuttaki içerikleri yüklemek için Wi-Fi bağlantısı gerekir." id="msg_error_wifi_connection_required_upload_over_variable" />
+  <string src="Sona Erme Tarihi: %1" id="msg_expire_variable" />
+  <string src="Boş Alan" id="msg_free_space" />
+  <string src="PS Vita Kartı" id="0xB6A0A693" />
+  <string src="Uygulama kullanımdaydı." id="msg_history_application_in_use" />
+  <string src="Çevrimiçi depolama alanında yeterli boş alan yoktu." id="msg_history_online_storage_full" />
+  <string src="Uygun değil" id="msg_ineligible" />
+  <string src="Seviye %1" id="msg_level_variable" />
+  <string src="Konum" id="msg_location" />
+  <string src="Hafıza Kartındaki İçeriği Yönet" id="0xF9149E84" />
+  <string src="Hafıza Kartı" id="msg_mc" />
+  <string src="Hafıza kartında yeterli boş alan yok." id="msg_mc_full" />
+  <string src="Hafıza kartında yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." id="msg_mc_full_variable_freespace" />
+  <string src="%1 Dakika Kaldı" id="msg_minutes_left_variable" />
+  <string src="%1 Dakika" id="0x04A9BD22" />
+  <string src="Ad" id="msg_name" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="nasne™ System → This System" id="0x99118D6F" />
+  <string src="Bu eklenti verisinin uygulaması, bu sistemde kurulu değil." id="0xE833E509" />
+  <string src="İçerik öğesi yok." id="0x86A8C1AB" />
+  <string src="Bu kayıtlı veriler için uygulama kurulu değil veya bu uygulama için PS Vita kartı takılı değil." id="0x98F0A155" />
+  <string src="Bu uygulama için PS Vita kartı takılı değil." id="msg_no_gc_this_application" />
+  <string src="Geçmiş bilgisi yok." id="msg_no_history" />
+  <string src="Zaman Sınırı Yok" id="msg_no_time_limit" />
+  <string src="PS3™ sisteminde dahili Memory Card oluşturulmamış.&#xA;Bu işlemi gerçekleştirmeden önce, [Oyun] &gt; [Memory Card Yardımcı Programı] &gt; [Yeni Dahili Memory Card Oluştur] adımlarını izleyin ve ardından PS3™ sisteminde dahili bir Memory Card oluşturun." id="0x543C30AF" />
+  <string src="Bu sistemde sanal Memory Card oluşturulmamış.&#xA;Bu işlemi gerçekleştirmeden önce sistemde sanal Memory Card oluşturmanız gerekir. Otomatik olarak sanal Memory Card oluşturmak için sistemde PlayStation® formatındaki yazılımları başlatın." id="0x68FC8DA9" />
+  <string src="Çevrimiçi Depolama Alanı" id="msg_online_storage" />
+  <string src="Çevrimiçi depolama alanında kaydedebileceğiniz içerik öğesi sayısı üst sınırı aşılacak." id="msg_online_storage_over" />
+  <string src="Bu sistemde kayıtlı veriler bozuk.&#xA;Kayıtlı veriler de dahil bu uygulamayla ilgili tüm verilerin üzerine yazmak istiyor musunuz?" id="0xC1DA3604" />
+  <string src="Bu sistemde kayıtlı veriler bozuk.&#xA;Bu uygulamanın ve kayıtlı veriler de dahil bu uygulamayla ilgili tüm verilerin üzerine yazmak istiyor musunuz?" id="0x4646D6BE" />
+  <string src="Bu uygulamanın ve ilgili tüm verilerinin üzerine yazmak istiyor musunuz?" id="0x3CF18238" />
+  <string src="Bu uygulamayla ilgili tüm verilerin üzerine yazmak istiyor musunuz?" id="0x03792579" />
+  <string src="Kaydedilen verilerin üzerine yazmak istiyor musunuz?" id="0xBE40B4E8" />
+  <string src="Bu sistemde kayıtlı veriler bozuk olabilir.&#xA;Bu kayıtlı verilerin üzerine yazmak istiyor musunuz?" id="0xA73DD8A2" />
+  <string src="Ebeveyn Kontrolleri" id="msg_parental_controls" />
+  <string src="Bilgisayar" id="msg_pc" />
+  <string src="Bilgisayar → Bu Sistem" id="0x3AB23104" />
+  <string src="PS Vita Sistemi" id="0x75BC4D56" />
+  <string src="PS TV Sistemi" id="0x7A7A76A2" />
+  <string src="PlayStation®" id="msg_playstation" />
+  <string src="PS3™ Sistemi" id="msg_ps3" />
+  <string src="PS3™ Sistemine İndirilen Uygulamalar" id="0x45FC6EF9" />
+  <string src="PS3™ Sistemi → Bu Sistem" id="0xD1B68A06" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="PSP™/Diğer" id="msg_psp_other" />
+  <string src="PS Vita" id="msg_psvita" />
+  <string src="Bunu yapmak için oynadığınız oyundan çıkmanız gerekir." id="0x26FCB046" />
+  <string src="電子書籍データ" id="0x9789C77D" />
+  <string src="Kalan Süre" id="msg_remaining_time" />
+  <string src="Kayıtlı Veriler" id="msg_saveddata" />
+  <string src="Bu kayıtlı verilerin kopyalanması yasak." id="msg_saveddata_copy_not_allowed" />
+  <string src="Kayıtlı veriler başka bir oyuncuya ait." id="msg_saveddata_other_player_owns" />
+  <string src="Kayıtlı Veriler (PlayStation®)" id="0x194EE2E4" />
+  <string src="Kayıtlı Veriler (PSP™/Diğer)" id="0xDD8CE5E8" />
+  <string src="Kayıtlı Veriler (PSP™/PlayStation®/Diğer)" id="0x6E6F6984" />
+  <string src="Kayıtlı Veriler (PS Vita)" id="0x69AA1E47" />
+  <string src="* Bu kayıtlı veriler aşağıdaki uygulamalarda kullanılıyor." id="0x961B23F2" />
+  <string src="Bu kayıtlı veriler aşağıdaki uygulamalarda kullanılıyor. Bunları kopyalarsanız, bu uygulamalar için kayıtlı verilerin üzerine yazılacak." id="0xAB1B87A7" />
+  <string src="%1 Saniye Kaldı" id="0x95954687" />
+  <string src="Boyut" id="msg_size" />
+  <string src="Başlama Tarihi" id="msg_starts" />
+  <string src="Başlama Tarihi: %1" id="0xE44D3DA0" />
+  <string src="PS Vita Sisteminden veya PS TV sisteminden Kopyalanan Uygulamalar" id="0xA67B438C" />
+  <string src="This System → nasne™ System" id="0x7D7F3541" />
+  <string src="Bu Sistem → Bilgisayar" id="0x4BD8435A" />
+  <string src="Bu Sistem → PS3™ Sistemi" id="0x0AD0C22F" />
+  <string src="Bu içerik sona erdi ya da içeriğin sahibi başka bir oyuncu." id="0x4DF49CA9" />
+  <string src="テレビ録画保存領域" id="0x00940C25" />
+  <string src="Toplam %1 ya da daha fazla içerik öğesini bir defada aktarmak için Wi-Fi bağlantısı gerekir." id="0x2CA92B34" />
+  <string src="Kupa Kazanma" id="msg_trophy_earning" />
+  <string src="Güncelleme Tarihi" id="msg_updated" />
+  <string src="Yüklendi" id="msg_uploaded" />
+  <string src="-" id="msg_value_none" />
+  <string src="%1 Saat" id="0x95E84DEB" />
+  <string src="Sürüm" id="msg_version" />
+</stringset>

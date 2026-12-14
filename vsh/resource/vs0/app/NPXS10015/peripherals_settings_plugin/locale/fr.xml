@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Périphériques" id="msg_accessories" />
+  <string src="La télécommande BD est enregistrée." id="0xBE4F2280" />
+  <string src="Périphériques Bluetooth®" id="msg_bt_devices" />
+  <string src="倉頡" id="msg_cangjie" />
+  <string src="Numéro de la manette" id="msg_controller_number" />
+  <string src="Activer les vibrations" id="msg_enable_vibration" />
+  <string src="La connexion au périphérique Bluetooth® a échoué." id="0x165439C8" />
+  <string src="La connexion au périphérique Bluetooth® a échoué.&#xA;Ce système ne peut sauvegarder que %1 périphériques Bluetooth®." id="0x240A5F0A" />
+  <string src="La connexion au périphérique Bluetooth® dans le temps imparti a échoué." id="0x2643FD75" />
+  <string src="Aucun profil compatible avec ce système trouvé." id="0x6D350B5E" />
+  <string src="Soit la clé d'identification saisie n'était pas correcte, soit le périphérique Bluetooth® a annulé la connexion." id="0xEC65CF7E" />
+  <string src="Clavier externe" id="msg_external_keyboard" />
+  <string src="Rapide" id="msg_fast" />
+  <string src="入力方式" id="msg_ja_input_method" />
+  <string src="かな" id="msg_ja_kana" />
+  <string src="ローマ字" id="msg_ja_romaji" />
+  <string src="Répétition de touches (intervalle)" id="msg_key_repeat_delay" />
+  <string src="Répétition de touches (cadence)" id="msg_key_repeat_rate" />
+  <string src="Chinois - simplifié" id="msg_language_cn_s" />
+  <string src="Chinois - traditionnel" id="msg_language_cn_t" />
+  <string src="Allemand (Suisse)" id="msg_language_de_ch" />
+  <string src="Allemand (Allemagne)" id="msg_language_de_de" />
+  <string src="Danois" id="msg_language_dk" />
+  <string src="Anglais (Royaume-Uni)" id="msg_language_en_uk" />
+  <string src="Anglais (États-Unis)" id="msg_language_en_us" />
+  <string src="Espagnol" id="msg_language_es" />
+  <string src="Finnois" id="msg_language_fi" />
+  <string src="Français (Belgique)" id="msg_language_fr_be" />
+  <string src="Français (Canada)" id="msg_language_fr_ca" />
+  <string src="Français (Suisse)" id="msg_language_fr_ch" />
+  <string src="Français (France)" id="msg_language_fr_fr" />
+  <string src="Italien" id="msg_language_it" />
+  <string src="Japonais" id="msg_language_jp" />
+  <string src="Coréen" id="msg_language_kr" />
+  <string src="Néerlandais" id="msg_language_nl" />
+  <string src="Norvégien" id="msg_language_no" />
+  <string src="Polonais" id="msg_language_pl" />
+  <string src="Portugais (Brésil)" id="msg_language_pt_br" />
+  <string src="Portugais (Portugal)" id="msg_language_pt_pt" />
+  <string src="Russe" id="msg_language_ru" />
+  <string src="Suédois" id="msg_language_se" />
+  <string src="Turc" id="msg_language_tr" />
+  <string src="Long" id="msg_long" />
+  <string src="Normal" id="msg_nrml" />
+  <string src="拼音（香港）" id="msg_pinyin_hongkong" />
+  <string src="拼音（台灣）" id="msg_pinyin_taiwan" />
+  <string src="Enregistrer la télécommande BD" id="msg_register_bd_remote_controller" />
+  <string src="Appuyer simultanément sur les touches START et ENTER de la télécommande BD et les maintenir enfoncées jusqu'à ce que l'écran change." id="0xCD9DDA5C" />
+  <string src="Court" id="msg_short" />
+  <string src="Lent" id="msg_slow" />
+  <string src="輸入法" id="msg_tc_input_method" />
+  <string src="Type" id="msg_type" />
+  <string src="Manettes sans fil" id="msg_wireless_controllers" />
+  <string src="注音" id="msg_zhuyin" />
+</stringset>

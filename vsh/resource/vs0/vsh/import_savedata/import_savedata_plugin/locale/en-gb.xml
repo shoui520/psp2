@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="The following application will close." id="0xDBD996D0" />
+  <string src="There is no saved data that can be used with this application.&#xA;If the saved data you want to use is on a PS Vita card, select the import saved data icon on the LiveArea™ screen." id="0x1B884F44" />
+  <string src="To perform this operation, you must insert a memory card in this system." id="0xF022D7C1" />
+  <string src="To use saved data from other applications, you must insert a memory card in this system." id="0x9A7F2947" />
+  <string src="The PS Vita card has been removed." id="0x96F41016" />
+  <string src="Imported:" id="0x11B4B2CB" />
+  <string src="There is previously imported saved data from another application on the memory card.&#xA;The system will overwrite the following saved data.&#xA;Do you want to continue?" id="0xE09B09FE" />
+  <string src="Importing...&#xA;Please wait." id="0xF5D58B09" />
+  <string src="There is not enough free space on the memory card.&#xA;At least %1 more space is needed." id="msg_mc_full_variable_freespace" />
+  <string src="Insert a PS Vita card that contains this application." id="0xF427480D" />
+  <string src="Could not find saved data on the PS Vita card that can be used with this application." id="0x6212544A" />
+  <string src="Saved data from another application can now be used.&#xA;Start this application." id="0xBEACCC29" />
+  <string src="Saved data that can be used with this application was found on the PS Vita card.&#xA;Do you want to import the saved data?" id="0xA32DECCC" />
+  <string src="This application can use saved data from other applications." id="0x9C9F529B" />
+  <string src="* If the saved data you want to use is on a PS Vita card, insert the PS Vita card and then select [OK]." id="0xD9D6CCDA" />
+</stringset>

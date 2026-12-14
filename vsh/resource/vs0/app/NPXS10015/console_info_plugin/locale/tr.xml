@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Diğer Cihazlardan Medya Yönlendirmeye İzin Ver" id="msg_allow_media_forwarding_other_devices" />
+  <string src="Uygulama" id="msg_application" />
+  <string src="Uygulama Güncelleme Dosyası İndir" id="msg_application_update_file_download" />
+  <string src="Otomatik Başlatma Ayarları" id="msg_auto_start_settings" />
+  <string src="Hangi uygulamaların ve özelliklerin otomatik olarak başlatılacağını belirler. Görüntülenen öğelerin birini kapalı olarak ayarlarsanız, o uygulama ve özellikler otomatik olarak başlatılmaz." id="msg_auto_start_settings_info" />
+  <string src="Kapasite" id="msg_capacity" />
+  <string src="Sistem, değişiklikleri ayarlarınıza uygulamak için kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" id="0xD9C87BDD" />
+  <string src="Kontrol ediliyor..." id="msg_checking" />
+  <string src="Sistem, kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" id="msg_close_applications_conf" />
+  <string src="Tarih" id="msg_date" />
+  <string src="Geçiş Kodunu Sil" id="msg_delete_passcode" />
+  <string src="Geçiş kodu silinecek." id="msg_delete_passcode_conf" />
+  <string src="PSM çalışma zamanı paketi silinecek." id="msg_delete_psm_runtime_conf" />
+  <string src="İndir" id="msg_download" />
+  <string src="Hata Kodu" id="msg_error_code" />
+  <string src="İndirilemedi.&#xA;Şu anda başka içerik indiremezsiniz. Lütfen biraz bekleyin ve indirmeyi tekrar deneyin." id="0x162E8F16" />
+  <string src="İndirilemedi.&#xA;Hafıza kartında yeterli boş alan yok. Hafıza kartında en az %1 boş alan oluşturun ve ardından tekrar indirmeyi deneyin." id="0x14CAE26F" />
+  <string src="Hata Geçmişi" id="msg_error_history" />
+  <string src="Hafıza kartı takılı değil." id="msg_error_no_mc" />
+  <string src="Başarısız" id="msg_failed" />
+  <string src="Boş Alan" id="msg_free_space" />
+  <string src="HDMI Cihazı Bağlantısını Etkinleştir" id="msg_hdmi_device_link" />
+  <string src="ICCID" id="msg_iccid" />
+  <string src="IMEI" id="msg_imei" />
+  <string src="Fikri Mülkiyet Bildirimleri" id="msg_intellectual_property_notices" />
+  <string src="MAC Adresi" id="msg_mac_address" />
+  <string src="MAC Adresi (LAN Ağ Kablosu)" id="msg_mac_address_lan" />
+  <string src="MAC Adresi (Wi-Fi)" id="0x88949CE2" />
+  <string src="Hafıza Kartındaki İçeriği Yönet" id="0xF9149E84" />
+  <string src="Hafıza Kartı" id="msg_mc" />
+  <string src="Medya Yönlendirme Ayarları" id="msg_media_forwarding_settings" />
+  <string src="Mesaj" id="msg_message" />
+  <string src="1 Dakika" id="0x7D9EEEB2" />
+  <string src="%1 Dakika" id="0x04A9BD22" />
+  <string src="Mobil Ağ" id="msg_mobile_network" />
+  <string src="NAT Tipi" id="msg_nat_type" />
+  <string src="Geçmiş bilgisi yok." id="msg_no_history" />
+  <string src="Bu sistem kullanılarak indirilemiyor." id="0xB7548437" />
+  <string src="1 Gün" id="0xAF524F0E" />
+  <string src="1 Saat" id="0x3A1A5491" />
+  <string src="Geçiş Kodu" id="msg_passcode" />
+  <string src="Telefon Numarası" id="msg_phone_number" />
+  <string src="İndirmeye hazırlanıyor...&#xA;Lütfen bekleyin." id="0xF0C10BDE" />
+  <string src="PSM Çalışma Zamanı Paketi" id="msg_psm_runtime" />
+  <string src="PSM çalışma zamanı paketi güncelleme dosyası indiriliyor...&#xA;İndirmenin ilerleyişini bildirim listesinden kontrol edebilirsiniz." id="0x71577CCC" />
+  <string src="PSM çalışma zamanı paketinin en son sürümü önceden kuruldu." id="0x86A9B626" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="PSM çalışma zamanı paketinin yeni bir sürümü mevcut.&#xA;Güncelleme başlayacak." id="0x4E499760" />
+  <string src="PSM çalışma zamanı paketi için güncelleme dosyası indirildi." id="0x6E21B39D" />
+  <string src="Sistemin Ağdan Açılmasını Etkinleştir" id="msg_remote_start" />
+  <string src="Son Sıfırlama Tarihi" id="msg_reset_date" />
+  <string src="Sıfırla" id="msg_reset_vb" />
+  <string src="PlayStation®4, PlayStation®3, PSP™ (PlayStation®Portable) ve PlayStation®Vita Kartı, bu şirketin ürün adlarıdır." id="0x9276B07D" />
+  <string src="&quot;%1&quot; ve &quot;PlayStation&quot;, Sony Interactive Entertainment Inc. şirketinin tescilli ticari markalarıdır." id="0xC7F4B209" />
+  <string src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot; ve &quot;LIVEAREA&quot; aynı şirketin ticari markalarıdır." id="0x824507B5" />
+  <string src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;PocketStation&quot;, &quot;nasne&quot; ve &quot;LIVEAREA&quot; aynı şirketin ticari markalarıdır." id="0xA885DCA2" />
+  <string src="Diğer cihazlardan medya yönlendirmeye izin vermek için bir geçiş kodu belirleyin." id="0xB51D6C4F" />
+  <string src="Sistem" id="msg_system" />
+  <string src="Sistem Bilgileri" id="msg_system_information" />
+  <string src="Sistem Yazılımı" id="msg_system_software" />
+  <string src="Saat" id="msg_time" />
+  <string src="Tip %1" id="0xE1E9CDFA" />
+  <string src="Belirlenmemiş" id="0x033882EE" />
+  <string src="Güncelle" id="msg_update_vb" />
+  <string src="Karşıya Yükle" id="msg_upload" />
+  <string src="Kullanım" id="msg_usage" />
+  <string src="Kullanım verileri sıfırlanacak." id="msg_usage_reset_conf" />
+  <string src="USB Güç Kaynağı" id="msg_usb_power_supply" />
+  <string src="Ayarın değişmesi için USB bağlantısı sonlandırılacak ve yeniden kurulacak.&#xA;Devam etmek istiyor musunuz?" id="0xCFD0D2DC" />
+  <string src="Sistemdeki Düğmelerle Kontrol Et" id="msg_use_system_button" />
+  <string src="Bu sistemdeki düğmeler, giriş ekranını ve uygulamaları kontrol etmek için de kullanılabilir. Bu ayar yalnızca bazı özelliklerle çalışır." id="msg_use_system_button_info" />
+  <string src="-" id="msg_value_none" />
+  <string src="%1 Saat" id="0x95E84DEB" />
+  <string src="Sürüm %1" id="msg_version_variable" />
+</stringset>

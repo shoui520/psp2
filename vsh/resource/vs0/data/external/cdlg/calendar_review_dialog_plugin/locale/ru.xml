@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Добавить в календарь" id="msg_add_to_calendar" />
+  <string src="Адрес" id="msg_address" />
+  <string src="Весь день" id="msg_all_day" />
+  <string src="Приложение" id="msg_application" />
+  <string src="Отмена" id="msg_cancel_vb" />
+  <string src="Раз в день" id="msg_daily" />
+  <string src="%1.%2.%3" id="0xB29010AF" />
+  <string src="Описание" id="0xDDF56E78" />
+  <string src="Конец" id="msg_ends" />
+  <string src="Не удалось добавить некоторые события." id="0xD3150B19" />
+  <string src="Приложенный файл поврежден." id="0x3FA09698" />
+  <string src="Начальная настройка [Календарь] не завершена. Перед выполнением данной операции выберите [Календарь] на начальном экране и проведите начальную настройку." id="0x6AAD8393" />
+  <string src="Добавление дополнительных событий невозможно." id="0x33E7232D" />
+  <string src="Слишком большой размер вложенного файла." id="msg_error_message_file_size_over" />
+  <string src="Не удалось открыть этот файл.&#xA;Количество событий в этом файле превышает %1." id="0x566D82DF" />
+  <string src="Событие" id="msg_event" />
+  <string src="События" id="msg_events" />
+  <string src="%1 - %2" id="0x0FA17713" />
+  <string src="На карте памяти недостаточно свободного места." id="msg_mc_full" />
+  <string src="Раз в месяц" id="msg_monthly" />
+  <string src="Уведомление" id="0xBA6188D7" />
+  <string src="Выключить" id="msg_off" />
+  <string src="OK" id="msg_ok" />
+  <string src="За 1 день" id="msg_one_day_before" />
+  <string src="За 1 час" id="msg_one_hour_before" />
+  <string src="Место" id="msg_place" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+  <string src="Повтор" id="0x1EB983BE" />
+  <string src="Выберите календарь." id="msg_select_calendar" />
+  <string src="По настройкам службы" id="msg_set_by_service" />
+  <string src="Начинается" id="msg_starts" />
+  <string src="Игрок" id="msg_title_player" />
+  <string src="За %1 мин" id="msg_variable_minutes_before" />
+  <string src="Подождите..." id="msg_wait" />
+  <string src="Раз в неделю" id="msg_weekly" />
+  <string src="Раз в год" id="msg_yearly" />
+</stringset>

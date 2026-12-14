@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Bozuk veriler e-posta uygulama veritabanından siliniyor..." id="0xB03CB216" />
+  <string src="E-posta" id="msg_email" />
+  <string src="E-posta uygulama veritabanı biçimlendirmesi tamamlandı.&#xA;&#xA;Kişi listesini silmek istiyor musunuz?" id="0x1889AD91" />
+  <string src="E-posta uygulama veritabanı bozuk.&#xA;Veritabanını biçimlendirmek istiyor musunuz?" id="0x1A959A70" />
+  <string src="Bu uygulamayı kullanmak için hafıza kartına ihtiyacınız var." id="0x5197ACEA" />
+  <string src="E-Posta Uygulama Veritabanını Biçimlendir" id="0x80E88F53" />
+  <string src="E-posta uygulama veritabanı biçimlendiriliyor...&#xA;Hafıza kartını çıkarmayın ya da sistemi kapatmayın." id="0xC016CC1B" />
+  <string src="Başka bir PS Vita sisteminin veya PS TV sisteminin e-posta uygulama veritabanını içeren bir hafıza kartı takılı.&#xA;Bu hafıza kartıyla [E-posta] kullanmak için e-posta uygulama veritabanını bu hafıza kartında biçimlendirmeniz gerekir.&#xA;Veritabanını biçimlendirmek istiyor musunuz?" id="0xE27EAA78" />
+  <string src="Bu hafıza kartıyla [E-posta] kullanmak için hafıza kartında kayıtlı e-posta uygulama veritabanını biçimlendirmeniz gerekir." id="0x10CBBDE6" />
+  <string src="Hafıza kartında yeterli boş alan yok." id="msg_mc_full" />
+  <string src="%1 Dakika Kaldı" id="msg_minutes_left_variable" />
+  <string src="Veritabanı yeniden oluşturulacak.&#xA;Veritabanının yeniden oluşturulması bir kaç saat sürebilir." id="0x9BBC0F9E" />
+  <string src="Uygulamayı kapatın ve yeniden başlatın." id="0xF0D8EAA1" />
+  <string src="E-posta uygulama veritabanını biçimlendirin." id="0x89C2D46C" />
+  <string src="%1 Saniye Kaldı" id="0x95954687" />
+</stringset>

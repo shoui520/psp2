@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="应用程序" id="msg_application" />
+  <string src="正在使用移动网络连接。&#xA;若要下载较大的内容，建议您使用Wi-Fi下载。" id="0xC3906886" />
+  <string src="若要确认下载进度，请按PS键，并轻触画面右上方的最新资讯指示灯。" id="0xF6F43670" />
+  <string src="下载" id="0xA3C8EA77" />
+  <string src="正在下载…" id="msg_downloading" />
+  <string src="无法下载。&#xA;无法下载更多项目。请稍后再次下载。" id="0x162E8F16" />
+  <string src="无法下载。&#xA;存储卡的空余容量不足。请在存储卡准备%1以上的空余容量后再次下载。" id="0x14CAE26F" />
+  <string src="无法下载。&#xA;请插入存储卡后再次下载。" id="0xD86752E2" />
+  <string src="无法下载。&#xA;若要下载此内容，需先连接Wi-Fi。" id="0xD09E6F9D" />
+  <string src="系统内存不足。" id="0x07E31811" />
+  <string src="无法在[%1]中保存更多内容。" id="msg_error_save_content_db_over" />
+  <string src="若要上传%1或以上的内容，需以Wi-Fi连接。" id="msg_error_wifi_connection_required_upload_over_variable" />
+  <string src="存储卡没有足够的空余容量。" id="msg_mc_full" />
+  <string src="音乐" id="msg_music" />
+  <string src="名称" id="msg_name" />
+  <string src="无法使用本主机下载。" id="0xB7548437" />
+  <string src="照片" id="msg_photos" />
+  <string src="%1或以上的内容，将于使用Wi-Fi连接后自动开始下载。" id="0xDBF9FEB4" />
+  <string src="保存" id="0xE27ED614" />
+  <string src="大小" id="msg_size" />
+  <string src="不明" id="msg_unknown" />
+  <string src="视频影像" id="msg_videos" />
+</stringset>

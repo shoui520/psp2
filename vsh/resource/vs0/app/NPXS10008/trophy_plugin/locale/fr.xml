@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="La restauration des informations de trophées a échoué." id="0x1A84FF81" />
+  <string src="Indice" id="msg_hint" />
+  <string src="Espace libre insuffisant sur la carte mémoire." id="msg_mc_full" />
+  <string src="Système&#xA;PS Vita" id="0xDB741A68" />
+  <string src="Système&#xA;PS TV" id="0x2EABC991" />
+  <string src="PlayStation™&#xA;Network" id="0xE084F6C4" />
+  <string src="La synchronisation au serveur a échoué." id="0x9416F876" />
+  <string src="Synchronisation des informations de trophées avec le serveur..." id="0xFE3B7B44" />
+  <string src="Synchronisation..." id="msg_syncing" />
+  <string src="You cannot perform this operation." id="0x691957A3" />
+  <string src="Les informations de trophées sauvegardées sur le serveur PlayStation™Network vont être affichées." id="0xA6ECB032" />
+  <string src="Les informations de trophées sauvegardées sur ce système vont être affichées." id="0x4D6AEC73" />
+</stringset>

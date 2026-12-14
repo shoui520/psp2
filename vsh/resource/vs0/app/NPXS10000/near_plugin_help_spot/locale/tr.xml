@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Yardım" id="0x8C1E0C5C" />
+  <string src="Paylaşılmayan Çevrimiçi ID'ye Sahip Oyuncular" id="0x06E91980" />
+  <string src="&quot;!&quot; İşareti" id="0xF94F303E" />
+  <string src="Oyun İkonu" id="msg_near_game_icon" />
+  <string src="Oyun Eşyaları İkonu" id="0x7621E389" />
+  <string src="Kalp İşareti" id="msg_near_heart_mark" />
+  <string src="Çevrimiçi ID'sini paylaşmamayı tercih eden insanlar." id="0x3E2E7D86" />
+  <string src="İlk kez keşfettiğin oyunların yanında görüntülenir." id="0x8E508330" />
+  <string src="İlk kez keşfettiğin Oyun Eşyaları'nın yanında görüntülenir." id="0x8C7F9F1E" />
+  <string src="Oyuncuların Sesi ekranını görmek için tıkla." id="0x79CB3FA4" />
+  <string src="Yüksek Cazibe Seviyesi'ne sahip oyunların yanında görüntülenir." id="0x6191C5C1" />
+  <string src="Yerel Çizelge ekranını görmek için tıkla." id="0xE17E1C81" />
+  <string src="Yakın zamanda oynanan oyunların listesini görmek için tıkla." id="0x334C0846" />
+  <string src="Yakındaki &quot;near&quot; kullanıcılarını ve Oyun Eşyalarını görmeni sağlar." id="0xC8B9D48E" />
+  <string src="Oyuncu sayısı önemli ölçüde artmış oyunların yanında görüntülenir." id="0x4E1BE289" />
+  <string src="Yakın zamanda oynadığın oyunların listesini görmek için tıkla." id="0xC6696A9F" />
+  <string src="Çevrimiçi ID'ni paylaşmamayı tercih edersen Yolda Radarı üzerinde diğer insanlara ilişkin bilgileri göremeyeceksin.&#xA;Aynı zamanda Oyun Eşyaları'nı keşfedemeyeceksin." id="0x9811BF6D" />
+  <string src="Yerel Çizelge Butonu" id="msg_near_local_chart_button" />
+  <string src="Paylaşılan Çevrimiçi ID'ye Sahip Oyuncular" id="0x666FBEF1" />
+  <string src="Yolda Radarı" id="0x33D08FCA" />
+  <string src="Yukarı İşareti" id="0x243F4F8D" />
+  <string src="Sen" id="0x96EDB0AE" />
+  <string src="Sen (çevrimiçi ID'ni paylaşmamayı seçtiğin zaman)" id="0x9BC2C343" />
+</stringset>

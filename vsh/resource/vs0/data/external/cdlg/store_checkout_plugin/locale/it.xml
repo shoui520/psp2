@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Informazioni su classificazioni e controllo genitori" id="msg_about_ratings_pc" />
+  <string src="Contatti" id="msg_about_us" />
+  <string src="Aggiungi fondi" id="msg_add_funds" />
+  <string src="Se si seleziona [Aggiungi fondi], si accetta di aggiungere fondi al portafoglio in conformità ai Termini di servizio/Condizioni d'uso. I fondi aggiunti al portafoglio non sono rimborsabili." id="0x807B0147" />
+  <string src="" id="0x66E36966" />
+  <string src="" id="0x0DE3FF85" />
+  <string src="Aggiungi fondi al portafoglio" id="msg_add_funds_wallet" />
+  <string src="Indirizzo stradale 1" id="msg_address1" />
+  <string src="Indirizzo stradale 2" id="msg_address2" />
+  <string src="Indirizzo stradale 3" id="msg_address3" />
+  <string src="Questo importo sarà detratto dal portafoglio dell'account master." id="0x38FA8C69" />
+  <string src="Se ti abboni a questo servizio, l'opzione [Aggiunta automatica di fondi] viene attivata. Se al momento del rinnovo automatico di un abbonamento il portafoglio non contiene fondi sufficienti, vi saranno aggiunti automaticamente dei fondi mediante la carta di credito indicata nell'account (verrà aggiunto per lo meno l'importo minimo di fondi previsto dall'opzione). Per informazioni dettagliate, consulta i Termini di servizio/Condizioni d'uso.&#xA;Per modificare questa impostazione, dopo aver completato l'acquisto, vai a [Gestione transazioni] &gt; [Impostazioni automatiche fondi]." id="0xB195D146" />
+  <string src="Il contenuto sarà automaticamente scaricato sul sistema dopo il %1.&#xA;&#xA;Se non desideri scaricarlo automaticamente, seleziona [Contenuto scaricato], quindi [Opzioni] per questo contenuto e disattiva [Scarica automaticamente]." id="0x02E16068" />
+  <string src="Il contenuto sarà automaticamente scaricato sul sistema dopo il %1." id="0x33EA8B31" />
+  <string src="Indietro" id="msg_back" />
+  <string src="Aggiungi, modifica o elimina le informazioni della tua carta di credito. Non puoi aggiungere o eliminare un account PayPal." id="0x590DB7A1" />
+  <string src="Estremi di fatturazione" id="msg_billing_information" />
+  <string src="" id="0x376AAC43" />
+  <string src="Scegli un metodo di aggiunta di fondi." id="0x39193667" />
+  <string src="Città" id="msg_city" />
+  <string src="Conferma" id="0x1D41314F" />
+  <string src="Pre-ordina &amp; Paga" id="0xA941BC32" />
+  <string src="Selezionando [Pre-ordina &amp; Paga] si acconsente a completare il pre-ordine in conformità ai Termini di servizio. Si prevede l'addebito sul portafoglio tra il %1 e il %2. Prima di usare il contenuto, consulta &quot;Avvertenze per la salute&quot;." id="0xBCCFF9A6" />
+  <string src="Ordina &amp; Paga" id="msg_confirm_purchase" />
+  <string src="Se si seleziona [Ordina &amp; Paga], si accetta di completare l'acquisto in conformità ai Termini del servizio/Condizioni d'uso. Prima di usare il contenuto, consulta &quot;Avvertenze per la salute&quot;." id="0x9C48BBF9" />
+  <string src="Il sistema è connesso tramite rete mobile.&#xA;Per scaricare contenuti di grandi dimensioni, ti consigliamo di usare la connessione Wi-Fi." id="0xC3906886" />
+  <string src="" id="0xF6302672" />
+  <string src="Il sistema è connesso tramite rete mobile.&#xA;Puoi acquistare il prodotto, ma non puoi scaricare contenuto di %1 o più fino a quando il sistema non disporrà di una connessione Wi-Fi. Se acquisti il prodotto, il download inizierà automaticamente non appena si stabilirà una connessione Wi-Fi.&#xA;&#xA;Vuoi acquistare il prodotto?" id="0x9DC6799F" />
+  <string src="Il periodo di noleggio per il contenuto è %1 giorni. Tuttavia, il contenuto può essere riprodotto solo per %2 ore dopo la prima riproduzione.&#xA;Per informazioni dettagliate, consultare i Termini di servizio/Condizioni d'uso." id="0x260BE884" />
+  <string src="Avvisi su copyright e marchi" id="msg_copyright_trademark_notice" />
+  <string src="Paese/Regione di residenza" id="msg_country_residence" />
+  <string src="" id="msg_cpf_number" />
+  <string src="Carta di credito" id="msg_credit_card" />
+  <string src="Per usare questo contenuto, devi prima salvare gli estremi di fatturazione nel tuo account.&#xA;Vuoi salvare gli estremi di fatturazione?" id="0xB245E547" />
+  <string src="La carta di credito fornita per l'account non è al momento disponibile.&#xA;Usa una PlayStation™Network Card o attendi circa un giorno." id="0x656B4005" />
+  <string src="Scadenza" id="0xB2652B02" />
+  <string src="Nome titolare" id="0x01E16B30" />
+  <string src="" id="0x0A603F1E" />
+  <string src="Numero carta" id="0xED922D2E" />
+  <string src="Codice CVC" id="0xE7B3A25F" />
+  <string src="* È il codice di 3 o 4 cifre riportato sulla carta di credito" id="0x600FCB50" />
+  <string src="" id="0x2D445884" />
+  <string src="Tipo di carta" id="0x5A989DC1" />
+  <string src="Saldo attuale portafoglio" id="0x7F836BAB" />
+  <string src="Cancella estremi di fatturazione" id="0xB657D9B4" />
+  <string src="Gli estremi di fatturazione saranno cancellati." id="0xB7BA60BA" />
+  <string src="Scarica automaticamente" id="msg_download_automatically" />
+  <string src="Per scaricare, seleziona [Contenuto scaricato]." id="0x7F4A477F" />
+  <string src="Contenuto scaricato" id="msg_download_list" />
+  <string src="Per verificare l'avanzamento del download, premi il tasto PS e quindi tocca la spia di notifica nell'angolo superiore destro della schermata." id="0xF6F43670" />
+  <string src="Per verificare l'avanzamento del download, premi il tasto PS, quindi seleziona la spia di notifica nell'angolo superiore destro della schermata." id="0xA58EFE2C" />
+  <string src="Scarica" id="0xA3C8EA77" />
+  <string src="Download in corso...&#xA;Non rimuovere la scheda PS Vita." id="msg_downloading_notice" />
+  <string src="Inserisci la password." id="msg_enter_password" />
+  <string src="Puntata %1" id="0x8800E40B" />
+  <string src="Impossibile attivare il sistema.&#xA;Riprova più tardi." id="0xFE9FF86A" />
+  <string src="Impossibile aggiungere fondi al portafoglio." id="0x3BB785E2" />
+  <string src="Devi inserire un indirizzo valido." id="0x84A8F1B0" />
+  <string src="Questo contenuto non è disponibile a causa dei limiti di età." id="0xC5C27BF9" />
+  <string src="Impossibile aggiungere fondi.&#xA;Sarà superato l'importo fondi massimo consentito." id="0x7626CC76" />
+  <string src="Impossibile scaricare di nuovo questo contenuto." id="0x69350AA6" />
+  <string src="Questa carta di credito non è più valida.&#xA;Usa un'altra carta di credito." id="0xD284CD71" />
+  <string src="Impossibile scaricare.&#xA;Impossibile attivare questo sistema. Riprova più tardi." id="0x2F91F6E4" />
+  <string src="Impossibile scaricare.&#xA;Attendi qualche minuto e quindi ritenta il download. Se ancora non riesci a scaricare, devi selezionare le notifiche nella lista delle notifiche relative agli elementi di contenuto che non sono stati scaricati o installati e completare i download o le installazioni." id="0x3D47B979" />
+  <string src="Impossibile scaricare.&#xA;Il tuo account ha già %1 dispositivi portatili attivati per il contenuto di gioco. Per scaricare questo contenuto, devi prima disattivare uno di questi altri dispositivi portatili. Per informazioni dettagliate, consulta la guida per l'utente." id="0xF454BE52" />
+  <string src="Impossibile scaricare.&#xA;Spazio libero insufficiente sulla scheda di memoria. Prova a liberare almeno %1 di spazio sulla scheda di memoria e quindi ritenta il download." id="0x14CAE26F" />
+  <string src="Impossibile scaricare.&#xA;Installa l'applicazione o inserisci una scheda PS Vita con l'applicazione per questo contenuto e quindi ritenta il download." id="0xA078FAF0" />
+  <string src="Impossibile scaricare.&#xA;Inserisci una scheda PS Vita e quindi ritenta il download." id="0xC5A15D9D" />
+  <string src="Impossibile scaricare.&#xA;Inserisci una scheda di memoria e quindi ritenta il download." id="0xD86752E2" />
+  <string src="Impossibile scaricare.&#xA;Aggiorna il software di sistema e quindi ritenta il download." id="0x2F828A7B" />
+  <string src="Impossibile scaricare.&#xA;Il tuo account ha già %1 dispositivi attivati per PlayStation®Mobile. Per scaricare questo contenuto, devi prima disattivare uno di questi altri dispositivi. Per informazioni dettagliate, consulta la guida per l'utente." id="0x05429023" />
+  <string src="Impossibile scaricare.&#xA;Il tuo account ha già %1 dispositivi portatili attivati per il contenuto video/musica. Per scaricare questo contenuto, devi prima disattivare uno di questi altri dispositivi portatili. Per informazioni dettagliate, consulta la guida per l'utente." id="0x6E0F89DD" />
+  <string src="Impossibile scaricare.&#xA;Il tuo account ha già %1 dispositivi attivati per il contenuto video/musica. Per scaricare questo contenuto, devi prima disattivare uno di questi altri dispositivi. Per informazioni dettagliate, consulta la guida per l'utente." id="0x83EC0C83" />
+  <string src="Impossibile scaricare.&#xA;Per scaricare questo contenuto, è necessaria una connessione Wi-Fi." id="0xD09E6F9D" />
+  <string src="Impossibile installare." id="0x77F396A2" />
+  <string src="Impossibile installare.&#xA;Inserisci una scheda PS Vita e quindi ritenta il download." id="0xA07D67EF" />
+  <string src="Le informazioni della carta di credito non sono valide.&#xA;Verifica di averle inserite correttamente." id="0xDDB985B6" />
+  <string src="Le informazioni della carta di credito salvate non sono valide.&#xA;Inserisci informazioni della carta di credito valide." id="0x6273DCDF" />
+  <string src="È possibile che il codice inserito sia errato o non sia valido.&#xA;Verifica di averlo inserito correttamente." id="0xDC2FE7CB" />
+  <string src="Nessuna scheda PS Vita inserita." id="0x45CEF25C" />
+  <string src="Nessuna scheda di memoria inserita.&#xA;Verifica che entro la data prevista per lo scaricamento automatico sia inserita una scheda di memoria." id="0x7C20382D" />
+  <string src="La password non è corretta." id="0x7398FC27" />
+  <string src="L'uso di questa applicazione non è consentito a causa del filtro contenuti." id="0x073B4655" />
+  <string src="Impossibile scaricare.&#xA;Il processo di pagamento per il pre-ordine non è completo. Riprova più tardi.&#xA;&#xA;Aggiungi fondi al tuo portafoglio se non ne contiene abbastanza." id="0x34931D1D" />
+  <string src="Il limite per un singolo acquisto è %1." id="0xD569869B" />
+  <string src="Impossibile completare l'acquisto.&#xA;Il tuo account ha già %1 dispositivi portatili attivati per il contenuto di gioco. Per acquistare questo contenuto, devi prima disattivare uno di questi altri dispositivi portatili. Per informazioni dettagliate, consulta la guida per l'utente." id="msg_error_purchase_game_activated_system_over" />
+  <string src="Impossibile completare l'acquisto.&#xA;Il portafoglio dell'account master non contiene abbastanza fondi." id="0x06B4C1E4" />
+  <string src="Impossibile completare l'acquisto.&#xA;Il tuo account ha già %1 dispositivi attivati per PlayStation®Mobile. Per acquistare questo contenuto, devi prima disattivare uno di questi altri dispositivi. Per informazioni dettagliate, consulta la guida per l'utente." id="0x0B9F6FA3" />
+  <string src="Impossibile completare l'acquisto.&#xA;Il tuo account ha già %1 dispositivi portatili attivati per il contenuto video/musica. Per acquistare questo contenuto, devi prima disattivare uno di questi altri dispositivi portatili. Per informazioni dettagliate, consulta la guida per l'utente." id="0xC0D2FA55" />
+  <string src="Impossibile completare l'acquisto.&#xA;Il tuo account ha già %1 dispositivi attivati per il contenuto video/musica. Per acquistare questo contenuto, devi prima disattivare uno di questi altri dispositivi. Per informazioni dettagliate, consulta la guida per l'utente." id="0x40299134" />
+  <string src="Non puoi usare queste informazioni della carta di credito per ulteriori account." id="0x3498373E" />
+  <string src="Impossibile aggiornare le informazioni della carta di credito.&#xA;Verifica i dati registrati e lo stato dell'utilizzo della carta di credito, quindi riprova tra qualche giorno." id="0x72A0AEA5" />
+  <string src="Non puoi selezionare questo contenuto." id="msg_error_select_content_eligibility" />
+  <string src="Impossibile completare l'acquisto.&#xA;È stato raggiunto il limite di spesa mensile di questo account.&#xA;&#xA;Limite di spesa: %1&#xA;Importo speso: %2" id="0xD6E95551" />
+  <string src="Questo contenuto non è disponibile per l'uso con il tuo account." id="0x435D36BE" />
+  <string src="Data prevista per lo scaricamento automatico:" id="0x5E3B4CBE" />
+  <string src="Data di gioco prevista:" id="0xC45CA07B" />
+  <string src="Non condividere" id="0x010D881C" />
+  <string src="Condividi" id="0x9EC72C80" />
+  <string src="Gratuito" id="msg_free" />
+  <string src="Importo fondi" id="msg_funding_amount" />
+  <string src="I fondi saranno aggiunti al portafoglio mediante la carta di credito fornita per l'account.&#xA;* L'importo minimo dei fondi da aggiungere è di %1. I fondi aggiunti al portafoglio non sono rimborsabili." id="0x7E8ED575" />
+  <string src="" id="0x17B23E48" />
+  <string src="" id="0x5D4B8CB4" />
+  <string src="Aggiungere %1 al portafoglio mediante la carta di credito?&#xA;&#xA;%2 %3" id="0x1F0C5D21" />
+  <string src="I fondi richiesti sono stati aggiunti." id="0x5A7F2138" />
+  <string src="HD" id="msg_hd" />
+  <string src="Avvertenze per la salute" id="msg_health_warnings" />
+  <string src="Non ci sono abbastanza fondi nel portafoglio.&#xA;Aggiungere fondi al portafoglio?" id="0x6C04DFF8" />
+  <string src="Contatti / Informativa sulla privacy / Termini di servizio / Avvertenze per la salute" id="0xB5E543A9" />
+  <string src="" id="0xF8806339" />
+  <string src="Spazio libero insufficiente sulla scheda di memoria.&#xA;Per scaricare questo contenuto, occorre avere almeno %1 di spazio in più.&#xA;&#xA;Se entri in modalità di modifica nella schermata principale, puoi eliminare le applicazioni non usate. Prima di eliminare le applicazioni, puoi copiarle in un sistema PS3™ o in un PC mediante [Gestione contenuto]." id="0xD5728300" />
+  <string src="Tempo rimanente: %1 minuti" id="msg_minutes_left_variable" />
+  <string src="MM" id="msg_mm" />
+  <string src="Seguente" id="msg_next" />
+  <string src="Inserisci una scheda PS Vita con l'applicazione per questo contenuto." id="0x3D2D1CD6" />
+  <string src="Nessun elemento di contenuto." id="0x86A8C1AB" />
+  <string src="* Non usare i trattini" id="msg_no_hyphens_required" />
+  <string src="" id="0xF4DC83C7" />
+  <string src="Impossibile scaricare." id="0x64B14CFF" />
+  <string src="Impossibile scaricare tramite il sistema." id="0xB7548437" />
+  <string src="" id="0x719E4273" />
+  <string src="" id="0x9CF72ABD" />
+  <string src="" id="0x2B54F0C3" />
+  <string src="" id="0x71D208BA" />
+  <string src="Opzioni" id="msg_options" />
+  <string src="Acquista" id="msg_own" />
+  <string src="Impossibile usare PayPal." id="0xA3AE0082" />
+  <string src="Numero di telefono" id="msg_phone_number" />
+  <string src="" id="0x8D4166C2" />
+  <string src="Codice postale" id="msg_postal_code" />
+  <string src="Informativa sulla privacy" id="msg_pp" />
+  <string src="Preparazione del download in corso...&#xA;Attendi." id="0xF0C10BDE" />
+  <string src="Quando ti connetti tramite Wi-Fi, sarà avviato automaticamente il download di un contenuto di %1 o più." id="0xDBF9FEB4" />
+  <string src="Pacchetto runtime PSM" id="msg_psm_runtime" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="PlayStation™Network Card" id="0x202DD141" />
+  <string src="Questa PlayStation™Network Card vale %1.&#xA;Aggiungere questi fondi al portafoglio?" id="0x6471E28F" />
+  <string src="Publish Story to Facebook?" id="msg_publish_story_to_facebook" />
+  <string src="Vuoi condividere su Facebook le informazioni sull'articolo acquistato?" id="0x20267A09" />
+  <string src="Vuoi pubblicare l'acquisto di questo prodotto in un'attività?&#xA;In tal caso, verrà condiviso con il gruppo di giocatori impostato in [Impostazioni] &gt; [PlayStation™Network] &gt; [Impostazioni privacy]." id="0x905DD1C4" />
+  <string src="Conferma dell'acquisto" id="msg_purchase_confirmation" />
+  <string src="* Usa almeno otto caratteri che comprendano sia numeri che lettere" id="0x0D7F17E3" />
+  <string src="Per effettuare questa operazione, devi uscire dal gioco in corso." id="0x26FCB046" />
+  <string src="Riscatta codici" id="msg_redeem_codes" />
+  <string src="Inserisci il numero della PlayStation™Network Card o un codice promozionale." id="0x8A5918D1" />
+  <string src="L'uso di questo oggetto è soggetto ai Termini di servizio e alle eventuali condizioni particolari previste dall'offerta promozionale.&#xA;Prima di usare il contenuto, consulta &quot;Avvertenze per la salute&quot;." id="0x0B97087B" />
+  <string src="Saldo del portafoglio dopo l'acquisto" id="0x0903F42B" />
+  <string src="Noleggia" id="msg_rent" />
+  <string src="SD" id="msg_sd" />
+  <string src="Cerca" id="msg_search" />
+  <string src="Stagione %1" id="0x9C496FAE" />
+  <string src="Scegli l'importo di fondi da aggiungere." id="0xD6AD5C0A" />
+  <string src="Condizioni di utilizzo del software" id="msg_software_usage_terms_scee" />
+  <string src="Stato/Provincia" id="msg_state" />
+  <string src="" id="0xCDBA8ADE" />
+  <string src="" id="0xA202F521" />
+  <string src="Gioco" id="msg_store_game" />
+  <string src="Video" id="msg_store_video" />
+  <string src="" id="0x5AC3451D" />
+  <string src="" id="0xC4DA12FC" />
+  <string src="Grazie. L'acquisto è stato completato." id="0x57DF2A07" />
+  <string src="Termini di servizio e Condizioni d'uso" id="msg_tosua" />
+  <string src="Prezzo totale di acquisto" id="msg_total_purchase_price" />
+  <string src="-" id="msg_value_none" />
+  <string src="%1 voti" id="msg_variable_ratings" />
+  <string src="Portafoglio" id="msg_wallet" />
+  <string src="AAAA" id="msg_yyyy" />
+</stringset>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Pomoc" id="0x8C1E0C5C" />
+  <string src="Automatyczne ślady" id="0x9FC7D639" />
+  <string src="Znak &quot;!&quot;" id="0xF94F303E" />
+  <string src="Ikona gry" id="msg_near_game_icon" />
+  <string src="Przycisk elementów gry" id="0xB11B9144" />
+  <string src="Ikona elementów gry" id="0x7621E389" />
+  <string src="Znak serca" id="msg_near_heart_mark" />
+  <string src="Pokazuje miejsca, w których &quot;near&quot; automatycznie zapisał Twoje położenie." id="0x09EAAE21" />
+  <string src="Wyświetlany obok gier, które odkryto po raz pierwszy." id="0x8E508330" />
+  <string src="Wyświetlany obok elementów gry, które odkryto po raz pierwszy." id="0x8C7F9F1E" />
+  <string src="Dotknij, aby przejrzeć elementy gry znalezione przy użyciu &quot;near&quot;." id="0x0EB792C9" />
+  <string src="Wyświetlany obok gier z wysokim wskaźnikiem grywalności." id="0x6191C5C1" />
+  <string src="Pokazuje miejsca, w których naciśnięto przycisk aktualizacji ." id="0x24D1A775" />
+  <string src="Wyświetla liczbę osób spotkanych w poszczególnych miejscach." id="0x677DB0D7" />
+  <string src="Stuknij, by wyświetlić ekran Tabeli podróży." id="0x8559D2E7" />
+  <string src="Sprawdź dane zebrane przez &quot;near&quot; podczas podróży." id="0xF2362BCD" />
+  <string src="Wyświetlany obok gier, których liczba graczy znacząco wzrosła." id="0x4E1BE289" />
+  <string src="Dotknięcie tego przycisku wyśle dane na temat Twojego obecnego położenia i odwiedzonych miejsc na serwer, a następnie zaktualizuje wszystkie ekrany &quot;near&quot;. &#xA;Wyśle także Twoje elementy gry oraz odkryje pobliskie elementy gry." id="0x24CECAFC" />
+  <string src="Pokazuje miejsca, w których naciśnięto przycisk aktualizacji ." id="0xF7D9AEB1" />
+  <string src="Ręczne ślady" id="0xF4702391" />
+  <string src="Przycisk aktualizacji " id="0x1BE5079B" />
+  <string src="Liczba spotkanych osób" id="0x2BBEEA28" />
+  <string src="Przycisk Tabeli podróży" id="msg_near_out_and_about_chart_button" />
+  <string src="Historia podróży" id="0x4FD70370" />
+  <string src="Znak w górę" id="0x243F4F8D" />
+  <string src="Stempel aktualizacji" id="0x238C49E4" />
+</stringset>

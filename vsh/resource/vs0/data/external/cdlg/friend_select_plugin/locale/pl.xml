@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Wyczyść wszystko" id="msg_clear_all" />
+  <string src="Znajomi" id="msg_friends" />
+  <string src="Na razie brak znajomych." id="msg_no_friends" />
+  <string src="Identyfikator internetowy" id="msg_online_id" />
+  <string src="Status online" id="msg_online_status" />
+  <string src="Można wybrać do %1 graczy." id="0x59CAB969" />
+  <string src="-" id="msg_value_none" />
+</stringset>

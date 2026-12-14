@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="BD遥控器" id="0xDE911D67" />
+  <string src="Bluetooth®功能" id="msg_bt" />
+  <string src="音频设备" id="msg_bt_audio_device" />
+  <string src="设备名称" id="msg_bt_device_name" />
+  <string src="设备名称: %1" id="0x17C963B8" />
+  <string src="Bluetooth®设备设定" id="msg_bt_device_settings" />
+  <string src="Bluetooth®设备" id="msg_bt_devices" />
+  <string src="人机界面设备" id="msg_bt_human_interface_device" />
+  <string src="简介" id="msg_bt_profile" />
+  <string src="A2DP" id="0x3FD1A2F2" />
+  <string src="AVRCP" id="0xAF247F9B" />
+  <string src="HID" id="0x29425383" />
+  <string src="HSP" id="0x9B55DA7E" />
+  <string src="若找不到想要连接的Bluetooth®设备，请参阅设备的使用说明书。" id="msg_bt_search_information" />
+  <string src="类型" id="msg_bt_type" />
+  <string src="请确认以下密钥是否显示在Bluetooth®设备上。" id="msg_confirm_bt_passkey_bt_device" />
+  <string src="要添加此Bluetooth®设备吗？" id="msg_connect_this_bt_device_conf" />
+  <string src="连接" id="msg_connect_vb" />
+  <string src="已连接。(%1)" id="msg_connected" />
+  <string src="正在连接… (%1)" id="msg_connecting" />
+  <string src="DUALSHOCK™4 无线控制器" id="0x41A5F13F" />
+  <string src="PS3™的无线控制器" id="0xD2362A12" />
+  <string src="切断" id="msg_disconnect" />
+  <string src="请输入Bluetooth®设备的密钥。" id="msg_enter_bt_passkey" />
+  <string src="请将以下密钥输入Bluetooth®设备，并在30秒内确认输入。" id="0xB4C9C269" />
+  <string src="无法连接Bluetooth®设备。" id="0x165439C8" />
+  <string src="无法连接Bluetooth®设备。&#xA;本主机最多只可添加%1台Bluetooth®设备。" id="0x240A5F0A" />
+  <string src="无法连接Bluetooth®设备。&#xA;最多只可同时连接%1台Bluetooth®设备。" id="0x2435EF48" />
+  <string src="无法连接Bluetooth®设备。&#xA;最多只可同时连接%1台此类型的Bluetooth®设备。" id="0x72D8ECB4" />
+  <string src="无法在限定时间内连接Bluetooth®设备。" id="0x2643FD75" />
+  <string src="找不到本主机支持的配置文件。" id="0x6D350B5E" />
+  <string src="密钥可能有误，或Bluetooth®设备已断开连接。" id="0xEC65CF7E" />
+  <string src="优先使用Bluetooth®设备的麦克风。" id="msg_mic_priority_bt" />
+  <string src="Bluetooth®设备的麦克风比本主机的麦克风优先使用。" id="msg_mic_priority_bt_info" />
+  <string src="网络" id="msg_network" />
+  <string src="未连接。" id="msg_not_connected" />
+  <string src="未连接。&#xA;正处于[飞行模式]。" id="0x72209FA4" />
+  <string src="未连接。&#xA;没有已添加的Bluetooth®设备。" id="0x3F059E52" />
+  <string src="若要连接，请按下Bluetooth®设备的任意一个键。" id="0x6CAFADE5" />
+  <string src="密钥: %1" id="0x39FABA98" />
+  <string src="正在搜索…" id="msg_searching" />
+  <string src="不明" id="msg_unknown" />
+  <string src="无线控制器" id="msg_wireless_controllers" />
+</stringset>

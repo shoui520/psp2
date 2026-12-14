@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Hjälp" id="0x8C1E0C5C" />
+  <string src="Spelare med odelade Online-ID" id="0x06E91980" />
+  <string src="&quot;!&quot;-märke" id="0xF94F303E" />
+  <string src="Spelikon" id="msg_near_game_icon" />
+  <string src="Spelgodsikon" id="0x7621E389" />
+  <string src="Hjärtmärke" id="msg_near_heart_mark" />
+  <string src="Användare som inte har delat sina Online-ID." id="0x3E2E7D86" />
+  <string src="Visas bredvid spel som du har upptäckt för första gången." id="0x8E508330" />
+  <string src="Visas bredvid spelgods som du har upptäckt för första gången." id="0x8C7F9F1E" />
+  <string src="Tryck för att se skärmen Spelarröster." id="0x79CB3FA4" />
+  <string src="Visas bredvid spel med hög aktivitetsrankning." id="0x6191C5C1" />
+  <string src="Tryck för att se den lokala tabellskärmen." id="0xE17E1C81" />
+  <string src="Tryck för att se en lista på nyligen spelade spel." id="0x334C0846" />
+  <string src="Låter dig se &quot;near&quot;-användare och spelgods i närheten." id="0xC8B9D48E" />
+  <string src="Visas bredvid spel vars spelarantal har ökat dramatiskt." id="0x4E1BE289" />
+  <string src="Tryck för att se en lista på spel du nyligen har spelat." id="0xC6696A9F" />
+  <string src="Om du väljer att inte dela ditt Online-ID kommer du inte att kunna se information om andra människor på ute någonstans-radarn.&#xA;Du kommer inte heller att kunna upptäcka spelgods." id="0x9811BF6D" />
+  <string src="Lokal tabell-knapp" id="msg_near_local_chart_button" />
+  <string src="Spelare med delade Online-ID" id="0x666FBEF1" />
+  <string src="Ute någonstans-radar" id="0x33D08FCA" />
+  <string src="Uppmärke" id="0x243F4F8D" />
+  <string src="Du" id="0x96EDB0AE" />
+  <string src="Du (när du väljer att inte dela ditt Online-ID)" id="0x9BC2C343" />
+</stringset>

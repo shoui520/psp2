@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Assign Buttons" id="msg_assign_buttons" />
+  <string src="Sets this system buttons to be used like the wireless controller of the PS3™ system." id="msg_assign_buttons_info" />
+  <string src="You can use this system's buttons in the same way as the wireless controller buttons of the PS3™ system." id="0x9DE62EA9" />
+  <string src="You can use this system's buttons in the same way as the wireless controller buttons of the PS3™ system. You can also use the combinations displayed here." id="0x6B637447" />
+  <string src="You can use this system's buttons in the same way as the wireless controller buttons of the PS3™ system. You can also use the rear touch pad in place of the L2/R2/L3/R3 buttons." id="0x2E85623E" />
+  <string src="Back" id="msg_back" />
+  <string src="Cancel" id="msg_cancel_vb" />
+  <string src="Change Connected PS3™ System" id="msg_change_connected_ps3" />
+  <string src="Connect via Internet" id="msg_connect_via_internet" />
+  <string src="Connect via Private Network" id="msg_connect_via_private_network" />
+  <string src="Do not display again" id="msg_do_not_display_again" />
+  <string src="Could not connect to the PS3™ system.&#xA;Another device is connected to the PS3™ system using Remote Play." id="0x20B93829" />
+  <string src="Could not connect to the PS3™ system.&#xA;Check that you have selected [Network] &gt; [Remote Play] on your PS3™ system." id="0x0B662775" />
+  <string src="Could not connect to the PS3™ system.&#xA;Check that you are signed in to PlayStation™Network on your PS3™ system using the account that is linked with this system." id="0x32DDC3E1" />
+  <string src="Could not connect to the PS3™ system.&#xA;Check that you are signed in to PlayStation™Network on your PS3™ system using the account that is linked with this system, and that you have selected [Network] &gt; [Remote Play] on your PS3™ system." id="0x8AE94B2F" />
+  <string src="Could not connect to the PS3™ system within the time limit." id="0x327A6CF6" />
+  <string src="This system is not registered with the PS3™ system you want to connect to.&#xA;Register this system with the PS3™ system again under [Settings] &gt; [Change Connected PS3™ System]." id="0x32D232E4" />
+  <string src="Could not register this system.&#xA;The maximum number of devices that can be registered with the PS3™ system has been reached." id="0x7909D710" />
+  <string src="Could not register this system.&#xA;On your PS3™ system, go to [Settings] &gt; [Remote Play Settings] &gt; [Register Device], check that you have selected [PS Vita System], and then enter the correct number." id="0x6FE8747C" />
+  <string src="The Remote Play connection was terminated from the PS3™ system." id="0x028620E4" />
+  <string src="You must update the system software of the PS3™ system." id="0x103D29BC" />
+  <string src="Image Quality" id="msg_image_quality" />
+  <string src="Sets the image quality. If you increase the image quality, audio / video skipping may occur in some network environments." id="msg_image_quality_info" />
+  <string src="-1" id="msg_minus1" />
+  <string src="Next" id="msg_next" />
+  <string src="No" id="msg_no" />
+  <string src="Normal" id="msg_nrml" />
+  <string src="OK" id="msg_ok" />
+  <string src="+1" id="msg_plus1" />
+  <string src="Register" id="0x2225E0F2" />
+  <string src="Registration is complete.&#xA;&#xA;Before you start Remote Play, select [Network] &gt; [Remote Play] on your PS3™ system." id="0xBE277B1E" />
+  <string src="Registered With:" id="0x422319B9" />
+  <string src="Registering...&#xA;Please wait." id="msg_registering" />
+  <string src="Choose how you want to connect for Remote Play." id="0xC43A46D9" />
+  <string src="To register, enter the number displayed on your PS3™ system's screen in the following field." id="0x0144A1A5" />
+  <string src="Remote Play is a feature that allows you to play your PS3™ system from a remote location using this system." id="0x82475C8B" />
+  <string src="You must first register this system with the PS3™ system.&#xA;On your PS3™ system, go to [Settings] &gt; [Remote Play Settings] &gt; [Register Device], and then select [PS Vita System]." id="0xEE7EBEE3" />
+  <string src="You must use this system's buttons during Remote Play." id="0x96381593" />
+  <string src="To use Remote Play, you must sign in to PlayStation™Network on your PS3™ system using the account that is linked with this system.&#xA;Furthermore, you must select [Network] &gt; [Remote Play] on your PS3™ system.&#xA;&#xA;If [Settings] &gt; [Remote Play Settings] &gt; [Remote Start] has been set to [On] on your PS3™ system, a connection can be established even when your PS3™ system is turned off." id="0x54484EEC" />
+  <string src="To use Remote Play, you must select [Network] &gt; [Remote Play] on your PS3™ system.&#xA;&#xA;If [Settings] &gt; [Remote Play Settings] &gt; [Remote Start] has been set to [On] on your PS3™ system, the system can establish a connection even when the PS3™ system is turned off." id="0xA60E2F88" />
+  <string src="On the PS3™ system that you want to connect to, go to [Settings] &gt; [Remote Play Settings] &gt; [Register Device], and then select [PS Vita System]." id="0x9876C989" />
+  <string src="This button works in the same way as the PS button on the wireless controller for the PS3™ system." id="0x92C46A49" />
+  <string src="The settings for this application will be returned to default values.&#xA;Are you sure you want to continue?" id="0x94F173D1" />
+  <string src="If you restore settings, the settings for this application will be returned to default values." id="0xCD11DFE0" />
+  <string src="Restore Settings" id="msg_restore_settings" />
+  <string src="Restore This System" id="msg_restore_system" />
+  <string src="If you restore this system, settings will be restored to default values, and all data in system storage will be deleted." id="0xF84A5CC3" />
+  <string src="Restore" id="0xC87291EE" />
+  <string src="Restoring complete." id="0xCC9C1DF9" />
+  <string src="Settings" id="msg_settings" />
+  <string src="You must update the system software of this system." id="0x6578516F" />
+  <string src="Type" id="msg_type" />
+  <string src="Update System Software" id="msg_update_system_software" />
+  <string src="Please wait..." id="msg_wait" />
+  <string src="Yes" id="msg_yes" />
+</stringset>

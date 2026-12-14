@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Puanlamalar ve Ebeveyn Kontrolleri" id="msg_about_ratings_pc" />
+  <string src="Bize Ulaşın" id="msg_about_us" />
+  <string src="Kabul Et" id="msg_accept" />
+  <string src="Hesap Bilgilerini Onayla" id="0xE11ED089" />
+  <string src="Son" id="0x61816B53" />
+  <string src="Hesap Bilgileri" id="msg_account_information" />
+  <string src="Hesap bilgileriniz güncellendi." id="0xE66F6E29" />
+  <string src="Hesap Tipleri" id="msg_account_types" />
+  <string src="Adres 1" id="msg_address1" />
+  <string src="Adres 2" id="msg_address2" />
+  <string src="" id="0x4DC129F7" />
+  <string src="Adres 3" id="msg_address3" />
+  <string src="" id="0xE5318E62" />
+  <string src="Adres" id="0x000D13B1" />
+  <string src="Oluşturmakta olduğunuz alt hesap &quot;%1&quot; adlı ana hesapla ilişkilendirilecek." id="0x955DB0B7" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Geri" id="msg_back" />
+  <string src="Temel Bilgiler" id="msg_basic_information" />
+  <string src="Fatura Bilgileri" id="msg_billing_information" />
+  <string src="" id="0x21D433DE" />
+  <string src="" id="0x72A6A239" />
+  <string src="Bir sonraki ekrana geçmeden önce doğru bilgileri girdiğinizden emin olun. Yıldız işareti (*) olan öğeleri daha sonra değiştiremezsiniz." id="0xAB915F94" />
+  <string src="Hesap oluşturulduktan sonra yıldız işareti (*) olan öğeleri değiştiremezsiniz." id="0x078E487F" />
+  <string src="İlçe" id="msg_city" />
+  <string src="Hesap oluşturulduktan sonra e-posta adresinizi doğrulamanız için bir mesaj gönderilir. Doğru e-posta adresini girdiğinizden emin olun." id="0x911265BD" />
+  <string src="Şu bilgilere göre bir hesap oluşturulacak.&#xA;Bilgilerin doğru olduğundan emin olun ve [Onayla] seçeneğini belirleyin." id="0xF0C99E06" />
+  <string src="Onayla" id="0x1D41314F" />
+  <string src="Bu e-posta adresi doğru mu?" id="0xA1CEBB1B" />
+  <string src="E-posta adresi yanlışsa, PlayStation™Network'ten önemli bilgileri alamazsınız. Doğru e-posta adresini girdiğinizden emin olun." id="0x3B4523A4" />
+  <string src="Telif Hakkı ve Ticari Marka Bildirimleri" id="msg_copyright_trademark_notice" />
+  <string src="Yaşadığınız Ülke/Bölge" id="msg_country_residence" />
+  <string src="Yeni Hesap Oluştur" id="msg_create_new_account" />
+  <string src="Sony Entertainment Network hesabınız yoksa bu seçeneği belirleyin." id="0x48AD7969" />
+  <string src="Alt Hesap Oluştur" id="0x497D8C1A" />
+  <string src="Sona Erme Tarihi" id="0xB2652B02" />
+  <string src="Kart Sahibinin Adı" id="0x01E16B30" />
+  <string src="" id="0x0A603F1E" />
+  <string src="Kart Numarası" id="0xED922D2E" />
+  <string src="Güvenlik Kodu" id="0xE7B3A25F" />
+  <string src="* Kartınızdaki 3 ya da 4 haneli kod" id="0x600FCB50" />
+  <string src="" id="0x2D445884" />
+  <string src="Kart Tipi" id="0x5A989DC1" />
+  <string src="Doğum Tarihi" id="msg_date_of_birth" />
+  <string src="GG" id="msg_dd" />
+  <string src="Hesap oluşturmak için aranan uygunluk şartlarını karşılamıyorsunuz." id="0xC359A210" />
+  <string src="(E-posta Adresi)" id="0x7BDF597D" />
+  <string src="" id="0xC6386AD8" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="&quot;%1&quot; adresine bir e-posta mesajı gönderildi.&#xA;Bilgisayarda alt hesap oluşturmak için mesajdaki talimatları izleyin." id="0x8AF5D54C" />
+  <string src="&quot;%1&quot; adresine bir e-posta mesajı gönderildi.&#xA;Şifrenizi bilgisayardan değiştirmek için mesajdaki talimatları izleyin." id="0xCFEF0105" />
+  <string src="Bu e-posta adresi geçersizse işlemi iptal edin." id="0x4CC124E8" />
+  <string src="Bu durumda, geçerli bir e-posta adresi edinin ve yardım için teknik destekle iletişime geçin." id="0xAFA4C918" />
+  <string src="" id="0x128E2B03" />
+  <string src="" id="0xAF6D17F8" />
+  <string src="주민등록상의 생년월일을 입력해 주십시오." id="0xAED623CB" />
+  <string src="Ebeveyn ya da vasi hesabının (ana hesap) hesap bilgilerini girin." id="0x77505F49" />
+  <string src="Lütfen şifreyi aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin." id="0x21FE7D2C" />
+  <string src="Geçerli bir adres girmeniz gerekiyor." id="0x84A8F1B0" />
+  <string src="Girdiğiniz bilgi kullanılamıyor." id="0x305E6DDF" />
+  <string src="선택된 국가/지역에서는 이 기기를 통해 신규 개정을 개설하실 수 없습니다.&#xA;PC에서 PlayStation™Network 공식 웹사이트를 통해 등록해 주십시오." id="0xEDDAFC59" />
+  <string src="Kredi kartı geçersiz.&#xA;Lütfen farklı bir kredi kartı kullanın." id="0xD284CD71" />
+  <string src="Geçersiz bir karakter girdiniz." id="0xD25537E8" />
+  <string src="Kredi kartı bilgileri geçersiz.&#xA;Lütfen bilgileri doğru girdiğinizden emin olun." id="0xDDB985B6" />
+  <string src="Bu sistemle daha fazla Sony Entertainment Network hesabını ilişkilendiremezsiniz." id="0xCF31F8FD" />
+  <string src="PlayStation™Network'ü hesabınızla birlikte kullanamazsınız.&#xA;Ayrıntılı bilgi için bilgisayarınızdan aşağıdaki web sitesini ziyaret edin.&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x079BB341" />
+  <string src="Girdiğiniz giriş kimliği bir ana hesaba ait değil." id="0xE214C7EA" />
+  <string src="Bu çevrimiçi kimlik zaten kullanımda." id="0x3031F7B0" />
+  <string src="Ana hesap ile alt hesabın ülke veya bölge bilgileri aynı olmalıdır." id="0x1DDCA272" />
+  <string src="Bu kredi kartı bilgilerini başka hesaplar için kullanamazsınız." id="0x3498373E" />
+  <string src="Kredi kartı bilgileri güncellenemiyor.&#xA;Lütfen kayıtlı bilgileri ve kredi kartınızın kullanım durumunu kontrol edin ve ardından bir kaç gün içerisinde tekrar deneyin." id="0x72A0AEA5" />
+  <string src="" id="0xDBBD3AB1" />
+  <string src="1 ana hesap ile en fazla 6 alt hesabı ilişkilendirebilirsiniz." id="0x57C1B47D" />
+  <string src="Giriş kimliği (e-posta adresi) yanlış." id="0x462FD403" />
+  <string src="Giriş kimliği veya şifre yanlış." id="0x0DDF4EC9" />
+  <string src="Kadın" id="msg_female" />
+  <string src="Adı" id="msg_first_name" />
+  <string src="Cinsiyet (İsteğe Bağlı)" id="msg_gender_optional" />
+  <string src="고객님이 입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot;은 연령(만 20세 이상, 만 16세 이상 만 20세 미만) 및 거주국가에 따라 계정 작성 절차를 구분하기 위한 것이며, 계정 작성이 완료되기 전까지는 수집 및 저장되지 않습니다.&#xA;입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot; 및 이후 화면의 계정 작성 절차에서 입력하는 항목 중 &quot;(선택 사항)&quot;이라고 기재되어 있지 않은 모든 항목은 필수 입력 사항입니다. 만 16세 미만은 2011년 11월 20일부터 시행되는 &quot;청소년보호법&quot;(셧다운제도)에 따라 가입하실 수 없습니다." id="0x2DAE2CCB" />
+  <string src="Sağlık Uyarıları" id="msg_health_warnings" />
+  <string src="Buraya girdiğiniz bilgileri diğer oyuncular göremez." id="0x9490B308" />
+  <string src="Dil" id="msg_language" />
+  <string src="Soyadı" id="msg_last_name" />
+  <string src="Kredi kartınız yanınızda değilse, bu hesabı bu sistemle ilişkilendirebilirsiniz, ancak bunun için fatura bilgilerinizi silmeniz gerekir. Alışveriş yaptığınızda fatura bilgilerini tekrar kaydetme seçeneğiniz vardır.&#xA;Fatura bilgilerinizi silmek istiyor musunuz?" id="0xC0EFD95D" />
+  <string src="Başka bir cihaz kullanılarak oluşturulmuş bir hesabı kullanmak için bu seçeneği belirleyin." id="0xA66BD934" />
+  <string src="" id="0xF8806339" />
+  <string src="Bu hesapla PlayStation™Network'ü kullanmak isterseniz ek bilgiler vermeniz gerekir." id="0x65C951A3" />
+  <string src="Bu hesapla PlayStation™Network'ü kullanmak isterseniz ek bilgiler vermeniz gerekir.&#xA;Bu işlemi ebeveyniniz veya yasal vasinizle tamamlayın." id="0x51414B1B" />
+  <string src="Erkek" id="msg_male" />
+  <string src="Ana Hesap" id="msg_master_account" />
+  <string src="Ana hesap sahibi, PlayStation™Network özelliklerinin tümünü kullanabilir. Ana hesap, %1 yaş ve üstü kullanıcılar içindir." id="msg_master_account_guide" />
+  <string src="Ana Hesap Gerekir" id="msg_master_account_required" />
+  <string src="Ana Hesap (Yetişkinler için)" id="msg_master_account_title" />
+  <string src="AA" id="msg_mm" />
+  <string src="" id="0x55A2615E" />
+  <string src="Hizmet Koşulları / Kullanıcı Sözleşmesi ve Gizlilik İlkesi'ni kabul etmezseniz, PlayStation™Network'ü kullanamazsınız.&#xA;&#xA;Hesap oluşturmayı iptal etmek istiyor musunuz?" id="0x5D911318" />
+  <string src="İleri" id="msg_next" />
+  <string src="Kredi kartım şu an yanımda değil" id="0x39EAA48B" />
+  <string src="* Kısa çizgi gerekmez" id="msg_no_hyphens_required" />
+  <string src="" id="0xF4DC83C7" />
+  <string src="Kabul Etme" id="msg_not_accept" />
+  <string src="Hayır" id="0x32A8B2EB" />
+  <string src="＜Ebeveyne ya da Yasal Vasiye Not＞" id="msg_note_to_parent" />
+  <string src="＜Uyarılar＞" id="msg_notices" />
+  <string src="Bu ekranda [Tamam] seçeneğini belirlerseniz, &quot;%1&quot; adresine bir e-posta mesajı gönderilecek.&#xA;Şifrenizi bilgisayardan değiştirmek için mesajdaki talimatları izleyin." id="0x8F322688" />
+  <string src="Çevrimiçi Kimlik" id="msg_online_id" />
+  <string src="Çevrimiçi kimliğiniz PlayStation™Network'te herkesin gördüğü adınızdır. Ağ oyunları oynadığınızda ve diğer ağ özelliklerini kullandığınızda görüntülenir.&#xA;Lütfen aşağıdaki bilgileri dikkatle okuyun ve ardından bir çevrimiçi kimlik oluşturun." id="msg_online_id_info" />
+  <string src="3 ila 16 karakter girin." id="0xE38ABDC6" />
+  <string src="Harf, rakam, kısa çizgi (-) ve alt çizgi (_) kullanabilirsiniz." id="0xF95C5E43" />
+  <string src="İlk karakter harf olmalıdır." id="0x780F5C22" />
+  <string src="Çevrimiçi kimliğinizde kimliğinizi tanımlayan bilgiler kullanmayın." id="0xEA572953" />
+  <string src="Çevrimiçi kimliğinizi oluşturduktan sonra değiştiremezsiniz." id="0x865218F6" />
+  <string src="Harfler, büyük-küçük harfe duyarlı değildir." id="0x17F8D7D0" />
+  <string src="Şifrenizi çevrimiçi kimlik olarak kullanmayın." id="0x27C40C12" />
+  <string src="Girdiğiniz çevrimiçi kimlik kullanılamıyor.&#xA;&#xA;Lütfen başka bir çevrimiçi kimlik girin." id="0x19FB97E6" />
+  <string src="" id="0x5AB351D2" />
+  <string src="" id="0xFF627BE7" />
+  <string src="" id="0xB1425DE8" />
+  <string src="Sony Interactive Entertainment Europe Limited, bağlı şirketleri ve bizim için çalışan şirketler, geniş bir yelpazedeki PlayStation® ürünleri ve hizmetlerinin yanı sıra belirli üçüncü taraf şirketlerinin teklifleri, ürünleri ve hizmetleri hakkında sizi bilgilendirmekten memnuniyet duyacaktır. Bu bilgileri posta ve e-posta yoluyla almak isterseniz, aşağıda ilgili kutuları işaretleyin." id="0x78109AC9" />
+  <string src="" id="msg_optin_yes_psn" />
+  <string src="" id="0x14E19884" />
+  <string src="" id="0x07E0C05F" />
+  <string src="" id="0x79A97571" />
+  <string src="Evet, PlayStation® ürünleri ve hizmetleri hakkında bilgi almak istiyorum." id="0xC0057794" />
+  <string src="" id="0x52FF29A9" />
+  <string src="" id="0xF77CE591" />
+  <string src="Evet, belirli üçüncü taraf şirketlerinden bilgi almak istiyorum." id="0x5FEE70C5" />
+  <string src="" id="0xE4A56C8B" />
+  <string src="" id="0x09FBC721" />
+  <string src="Pazarlama Materyalleri (İş Ortakları)" id="0xB3D46296" />
+  <string src="Şifreyi Yeniden Gir" id="msg_password_reenter" />
+  <string src="Bilgisayar Gerekir" id="msg_pc_required" />
+  <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xABF7442F" />
+  <string src="Ad" id="0x5231C770" />
+  <string src="Posta Kodu" id="msg_postal_code" />
+  <string src="Gizlilik İlkesi" id="msg_pp" />
+  <string src="Hesabınızda kayıtlı fatura bilgileri var.&#xA;Hesabınızda kayıtlı kredi kartı bilgilerini onaylamamız için lütfen kredi kartınızı hazır bulundurun." id="0x7AE60324" />
+  <string src="PlayStation™Network" id="msg_psn" />
+  <string src="Kişisel bilgileriniz saklanacak ve Gizlilik İlkesi'nin koşullarına göre kullanılacaktır." id="0x8BCAF568" />
+  <string src="" id="0xAF642262" />
+  <string src="" id="0x9345433C" />
+  <string src="" id="0x2DDB97A2" />
+  <string src="" id="0xFA0D0A82" />
+  <string src="Pazarlama Materyalleri (PlayStation®)" id="0x76535D57" />
+  <string src="Bu ana hesabın şifresi artık geçersiz.&#xA;Şifrenizi değiştirmeniz gerekiyor." id="0xE28E2506" />
+  <string src="En az 8 karakter girin." id="0xFE9BC4DB" />
+  <string src="* Harflerden ve rakamlardan oluşan en az 8 karakter kullanın" id="0x0D7F17E3" />
+  <string src="En az bir harf ve bir rakam kullanın." id="0xBDC9EA3D" />
+  <string src="Ayrı harf ya da rakamı art arda 3 ya da daha fazla kez kullanmayın." id="0x60695FB3" />
+  <string src="Şifreyi 2 kez doğru girmeniz gerekir." id="0x33750881" />
+  <string src="Harfler, büyük-küçük harfe duyarlıdır." id="0x6C6D342D" />
+  <string src="Giriş kimliğinizi (e-posta adresi) ya da çevrimiçi kimliğinizi kullanmayın." id="0xA7DA53ED" />
+  <string src="Diğer hesaplar ve hizmetler için kullandığınız bir şifreyi tekrar kullanmayın." id="0x9F38B5A5" />
+  <string src="Evet" id="0x269D6E9A" />
+  <string src="Girdiğiniz bilgilerde hatalar var. Lütfen tekrar girin." id="0xD95AAAA5" />
+  <string src="Lütfen çevrimiçi kimliği aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" id="0x61E9A49C" />
+  <string src="Lütfen şifrenizi aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" id="0x970B278B" />
+  <string src="Yenile" id="msg_refresh_vb" />
+  <string src="PlayStation™Network'e tekrar bağlanmayı denemek istiyor musunuz?&#xA;[Hayır] seçeneğini belirlerseniz, hesap oluşturma iptal edilir." id="0xC8515C03" />
+  <string src="" id="0x7CF8D9E6" />
+  <string src="Şifrenizi unuttuğunuzda bu bilgi gerekir." id="0x7E7224CE" />
+  <string src="Giriş Kimliği" id="msg_signin_id" />
+  <string src="" id="0x00835562" />
+  <string src="Zaten kullanımda olan bir e-posta adresini giriş kimliği olarak kullanamazsınız." id="0xA44AC362" />
+  <string src="Giriş kimliği (e-posta adresi) PlayStation™Network'ü kullanmanız için istenen kimliktir." id="0x2B5990C8" />
+  <string src="Giriş kimliğinizi (e-posta adresi) diğer oyuncular göremez." id="0xBC394C98" />
+  <string src="Girdiğiniz giriş kimliği (e-posta adresi) kullanılamıyor.&#xA;Lütfen başka bir e-posta adresi girin." id="0xDBE504BC" />
+  <string src="Giriş Bilgileri" id="msg_signin_information" />
+  <string src="Yazılım Kullanım Koşulları" id="msg_software_usage_terms_scee" />
+  <string src="" id="0x98988AC0" />
+  <string src="İl" id="msg_state" />
+  <string src="" id="0xCDBA8ADE" />
+  <string src="" id="0xA202F521" />
+  <string src="Hesap oluşturmak için aranan uygunluk şartlarını karşılamıyorsunuz. Sizin için ebeveyninizin ya da vasinizin hesap oluşturması gerekiyor." id="0x30DE7716" />
+  <string src="" id="0xBBD1DFD4" />
+  <string src="Çocuğunuz için bir hesap (alt hesap) oluşturmak için çocuğunuzun kişisel bilgilerini vermeniz gerekir. Bazı PlayStation™Network hizmetleri oyun yayıncıları gibi ortaklar tarafından sağlanır. Çocuğunuz bu tür hizmetlere erişirse, çocuğunuzun kişisel bilgileri bu şirketlere verilecektir. Çocuğunuzun kişisel bilgilerini vermeyi kabul ediyorsanız devam etmek için [İleri] seçeneğini tıklayın." id="0xBF9A1DB7" />
+  <string src="Ana hesabın e-posta adresine PlayStation™Network'ten bir mesaj gönderilecektir. Bilgisayarda alt hesap oluşturmak için mesajdaki talimatları izleyin." id="0x627B7B8B" />
+  <string src="" id="0x80F601A4" />
+  <string src="Hesap oluşturmak için aranan uygunluk şartlarını karşılamıyorsunuz. Lütfen ebeveyn ya da vasinizle bir hesap oluşturun." id="0x57022B47" />
+  <string src="" id="0x24EF2A85" />
+  <string src="Alt hesap ile yapılan alışverişler ana hesabın cüzdanından ödenir." id="0xBD209AFA" />
+  <string src="İlişkilendirilmiş alt hesabın aylık harcama limitini belirlemek için ana hesapta [Alt Hesap Yönetimi] alanından ayarları değiştirebilirsiniz." id="0xE105B700" />
+  <string src="Hizmet Koşulları / Kullanıcı Sözleşmesi ve Gizlilik İlkesi alt hesap için de geçerlidir." id="0xAAD9B38F" />
+  <string src="Alt hesap, yaşı tutmayan ve uygunluk şartlarını karşılamayan kullanıcılara yöneliktir. Alt hesap, ebeveynin veya yasal vasinin hesabıyla (ana hesap) ilişkilendirilir." id="0x497E1F89" />
+  <string src="" id="0x9D6A33ED" />
+  <string src="Bir alt hesap, ürün satın almak için kullanılırsa, ödeme ana hesabın cüzdanındaki paralardan yapılır.&#xA;* Cüzdan, PlayStation®Store'dan ürün satın almak için kullanılan bir çevrimiçi özelliktir. Paraların, kredi kartıyla ya da başka bir finansman seçeneğiyle önceden cüzdana eklenmesi gerekir. Yalnızca ana hesabın sahibi cüzdana para ekleyebilir." id="0x293F1978" />
+  <string src="Alt hesaplar ana hesaplar tarafından yönetilir. Alt hesap oluşturmadan önce ana hesap oluşturmanız gerekir." id="0xE1B6BC88" />
+  <string src="Ana hesap PS3™ sistemi, bilgisayar veya başka cihazlar kullanılarak oluşturulabilir. Bilgisayarda ana hesap oluşturmak için şu web sitesini ziyaret edin:" id="0x8C569C67" />
+  <string src="Alt Hesap (Çocuklar için)" id="msg_sub_account_title" />
+  <string src="Bir çocuğa hesap (alt hesap) oluşturmak için ebeveyn veya yasal vasi hesabınızın (ana hesap) olması gerekir." id="0x24D8B314" />
+  <string src="Ana hesap üzerinden, PlayStation™Network'ün ilişkilendirilmiş alt hesaplar tarafından kullanım sınırlarını belirleyebilirsiniz." id="0xE1A3AEFE" />
+  <string src="Henüz ana hesap oluşturmadıysanız, bu işlemden çıkın ve önce ana hesap oluşturun.&#xA;Zaten bir ana hesabınız varsa, bir sonraki ekrana gidin." id="0x38F32FE7" />
+  <string src="Ekrandaki talimatları izleyerek ana hesap bilgilerinizi girdikten sonra, e-posta adresinize ana hesapla ilgili bir mesaj gönderilir. Bilgisayarda alt hesap oluşturmak için mesajdaki talimatları izleyin." id="0x1CBC080D" />
+  <string src="Bilgisayarda alt hesap oluşturduktan sonra, bu sistemin giriş ekranına gidin ve [Ayarlar] &gt; [PlayStation™Network] &gt; [Kaydol] &gt; [Varolan Hesabı Kullan] seçeneklerini belirleyerek alt hesabı bu sistemle ilişkilendirin." id="0x8319420B" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="Teşekkürler, %1!&#xA;&#xA;Muhteşem oyunlara, demolara ve özel içeriklere erişebileceğiniz büyük PlayStation™Network topluluğuna hoş geldiniz. Keyfini çıkarın!" id="0x05885930" />
+  <string src="Teşekkürler, %1!&#xA;&#xA;&quot;%2&quot; adresine bir e-posta mesajı gönderildi.&#xA;İşlemi tamamlamak için mesajdaki talimatları izleyin.&#xA;&#xA;Muhteşem oyunlara, demolara ve özel içeriklere erişebileceğiniz büyük PlayStation™Network topluluğuna hoş geldiniz. Keyfini çıkarın!" id="0x34E93263" />
+  <string src="Bu çevrimiçi kimlik kullanılabilir." id="0x65F2F873" />
+  <string src="Hizmet Koşulları ve Kullanıcı Sözleşmesi" id="msg_tosua" />
+  <string src="Hizmet Koşulları" id="msg_tosua_abbreviated" />
+  <string src="Hizmet Koşulları ve Kullanıcı Sözleşmesi / Gizlilik İlkesi" id="msg_tosua_pp" />
+  <string src="Bu giriş kimliğiyle (e-posta adresi) PlayStation™Network'ü kullanmak istiyorsanız, ek bilgiler vermeniz gerekir.&#xA;Bilgisayarınız üzerinden şu web sitesine giriş yapın ve ardından talimatları izleyin.&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x5FF1D56C" />
+  <string src="Varolan Hesabı Kullan" id="msg_use_existing_account" />
+  <string src="Kullanıcı Bilgileri" id="msg_user_information" />
+  <string src="-" id="msg_value_none" />
+  <string src="PlayStation™Network'e Hoş Geldiniz!&#xA;Çevrimiçi oyunlar oynamak, oyun demoları indirmek ve daha fazlası için PlayStation™Network'e kaydolun. PlayStation™Network'e ücretsiz kaydolabilirsiniz." id="0x80FBC971" />
+  <string src="YYYY" id="msg_yyyy" />
+</stringset>

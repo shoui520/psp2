@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="无法更新。" id="0x5514BA2D" />
+  <string src="无法发送信息。" id="0x2C7000CB" />
+  <string src="若要执行此操作，需先添加Email账号。" id="0x4390F2F6" />
+  <string src="有1封未阅读信息。" id="0x13E4AE66" />
+  <string src="有%1封未阅读信息。" id="0x0A2ACC48" />
+  <string src="升级日期" id="msg_updated" />
+</stringset>

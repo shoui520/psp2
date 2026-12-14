@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tekijänoikeussuojatiedot ovat epäkelpoja." id="msg_copyright_protection_information_invalid" />
+  <string src="Oletus" id="msg_default" />
+  <string src="Siirry muokkaustilaan" id="msg_enter_edit_mode" />
+  <string src="Tämä sisältö ei ole käytettävissä.&#xA;Tämän sisällön omistaja on toinen pelaaja." id="0x72D8731D" />
+  <string src="Järjestelmän muisti on loppumassa." id="0x07E31811" />
+  <string src="Tämä tiedosto ei ole yhteensopiva tämän järjestelmän kanssa." id="msg_error_unsupported_file" />
+  <string src="Aloitusnäytön taustat" id="msg_home_screen_backgrounds" />
+  <string src="Voit muuttaa jokaisen sivun taustakuvaa siirtymällä aloitusnäytön muokkaustilaan." id="0xC6ED3F28" />
+  <string src="Info" id="msg_information" />
+  <string src="Etsi PlayStation®Store-kaupasta" id="0xC0C88A6D" />
+  <string src="Nimi" id="msg_name" />
+  <string src="Palveluntarjoaja" id="msg_provider" />
+  <string src="Kuva" id="0xBD1E674B" />
+  <string src="Koko" id="msg_size" />
+  <string src="Käynnistysnäyttö" id="msg_start_screen" />
+  <string src="Teema" id="msg_theme" />
+  <string src="Teema ja tausta" id="msg_theme_background" />
+  <string src="Tämä teema poistetaan." id="0xF45047E9" />
+  <string src="Päivitetty" id="msg_updated" />
+  <string src="Versio" id="msg_version" />
+</stringset>

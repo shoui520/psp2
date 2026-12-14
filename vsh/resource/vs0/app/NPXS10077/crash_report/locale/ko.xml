@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="문제를 설명해 주십시오.(선택 사항)" id="0xF0AAFC73" />
+  <string src="Sony Interactive Entertainment (&quot;SIE&quot;)는 본 기기 상에서 발생한 소프트웨어 문제에 관한 리포트를 수집하고 있습니다.&#xA;리포트에는 고객님의 이용 상황, 사용하시는 하드웨어 및 소프트웨어에 관한 정보가 포함됩니다. 또한 문제 발생시에 Sony Entertainment Network의 계정 정보나 본 기기에 저장된 콘텐츠, 이메일 주소 등의 개인정보가 사용되고 있는 경우, 이러한 정보도 리포트에 포함될 수 있습니다.&#xA;SIE 및 사용하시는 소프트웨어의 개발자는 이 리포트를 제품 및 서비스의 품질 향상 목적으로만 사용합니다." id="0x90AB7CD7" />
+  <string src="이 문제를 Sony Interactive Entertainment에 신고하실 경우에는 아래의 내용을 잘 읽어보신 후 [OK]를 선택해 주십시오." id="0x1DECDF47" />
+  <string src="이 문제를 Sony Interactive Entertainment에 신고하시겠습니까?" id="0xFD98F2D1" />
+  <string src="아래의 애플리케이션에서 에러가 발생했습니다." id="0x6EC23E40" />
+  <string src="시스템 소프트웨어에 에러가 발생했습니다." id="0xBA7C7BCE" />
+  <string src="남은 시간 %1 분" id="msg_minutes_left_variable" />
+  <string src="이 문제를 보고하기" id="msg_report_error" />
+  <string src="리포트 전송을 완료했습니다.&#xA;협조해 주셔서 감사합니다." id="0xBC4F1D39" />
+  <string src="남은 시간 %1 초" id="0x95954687" />
+</stringset>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="按鈕配置" id="msg_assign_buttons" />
+  <string src="這是讓本主機的按鈕代替PS3™無線控制器使用的設定。" id="msg_assign_buttons_info" />
+  <string src="能以和操作PS3™無線控制器之按鈕相同的方式來操作本主機的按鈕。" id="0x9DE62EA9" />
+  <string src="能以和操作PS3™無線控制器之按鈕相同的方式來操作本主機的按鈕。此外，也能使用顯示的按鈕組合進行操作。" id="0x6B637447" />
+  <string src="能以和操作PS3™無線控制器之按鈕相同的方式來操作本主機的按鈕。此外背面觸碰板可代替L2/R2/L3/R3按鈕使用。" id="0x2E85623E" />
+  <string src="返回" id="msg_back" />
+  <string src="取消" id="msg_cancel_vb" />
+  <string src="變更連線的PS3™" id="msg_change_connected_ps3" />
+  <string src="經由網際網路連線" id="msg_connect_via_internet" />
+  <string src="私人連線" id="msg_connect_via_private_network" />
+  <string src="下次起不再顯示" id="msg_do_not_display_again" />
+  <string src="無法與PS3™連線。&#xA;其他裝置正透過遙控遊玩與PS3™連線。" id="0x20B93829" />
+  <string src="無法與PS3™連線。&#xA;請確認是否已操作PS3™選擇[網路] &gt; [遙控遊玩]。" id="0x0B662775" />
+  <string src="無法與PS3™連線。&#xA;請確認是否已使用登錄至本主機的帳戶，從PS3™登入PlayStation™Network。" id="0x32DDC3E1" />
+  <string src="無法與PS3™連線。&#xA;請確認是否已使用登錄至本主機的帳戶，從PS3™登入PlayStation™Network，或是否已操作PS3™選擇[網路] &gt; [遙控遊玩]。" id="0x8AE94B2F" />
+  <string src="無法在限時內與PS3™連線。" id="0x327A6CF6" />
+  <string src="尚未將本主機登錄至要連線的PS3™。&#xA;請選擇[設定] &gt; [變更連線的PS3™]，重新將本主機登錄至PS3™。" id="0x32D232E4" />
+  <string src="無法登錄本主機。&#xA;可登錄至PS3™的裝置數量已達上限。" id="0x7909D710" />
+  <string src="無法登錄本主機。&#xA;請確認PS3™的[設定] &gt; [遙控遊玩設定] &gt; [登錄裝置]是否已選擇[PS Vita]，並輸入正確編號。" id="0x6FE8747C" />
+  <string src="PS3™已切斷遙控遊玩的連線。" id="0x028620E4" />
+  <string src="PS3™的系統軟件需要更新。" id="0x103D29BC" />
+  <string src="畫質" id="msg_image_quality" />
+  <string src="設定畫質。因您所使用的網路環境不同，提高畫質後影像或聲音可能會突然中斷。" id="msg_image_quality_info" />
+  <string src="-1" id="msg_minus1" />
+  <string src="繼續" id="msg_next" />
+  <string src="否" id="msg_no" />
+  <string src="標準" id="msg_nrml" />
+  <string src="OK" id="msg_ok" />
+  <string src="+1" id="msg_plus1" />
+  <string src="登錄" id="0x2225E0F2" />
+  <string src="已完成登錄。&#xA;&#xA;開始執行遙控遊玩前，請操作PS3™選擇[網路] &gt; [遙控遊玩]。" id="0xBE277B1E" />
+  <string src="登錄端：" id="0x422319B9" />
+  <string src="登錄中……&#xA;請稍候。" id="msg_registering" />
+  <string src="請選擇遙控遊玩的連線方式。" id="0xC43A46D9" />
+  <string src="請將顯示在PS3™畫面上的號碼輸入以下空格，以進行登錄。" id="0x0144A1A5" />
+  <string src="遙控遊玩是指使用本主機，操控在一段距離之外的PS3™遊玩的機能。" id="0x82475C8B" />
+  <string src="首先，您需先將本主機登錄至PS3™。&#xA;請操作PS3™進入[設定] &gt; [遙控遊玩設定] &gt; [登錄裝置]，再選擇[PS Vita]。" id="0xEE7EBEE3" />
+  <string src="遙控遊玩時，請使用本主機的按鈕。" id="0x96381593" />
+  <string src="若要執行遙控遊玩，請使用已登錄至本主機的帳戶，從PS3™登入PlayStation™Network。&#xA;此外，請操作PS3™選擇[網路] &gt; [遙控遊玩]。&#xA;&#xA;PS3™的[設定] &gt; [遙控遊玩設定] &gt; [遙控啟動]調整為[開]時，即使關閉PS3™的電源亦可連線。" id="0x54484EEC" />
+  <string src="若要執行遙控遊玩，請操作PS3™選擇[網路] &gt; [遙控遊玩]。&#xA;&#xA;PS3™的[設定] &gt; [遙控遊玩設定] &gt; [遙控啟動]調整為[開]時，即使關閉PS3™的電源亦可連線。" id="0xA60E2F88" />
+  <string src="請操作要連線的PS3™，進入[設定] &gt; [遙控遊玩設定] &gt; [登錄裝置]，再選擇[PS Vita]。" id="0x9876C989" />
+  <string src="此按鈕的機能與PS3™無線控制器的PS按鈕相同。" id="0x92C46A49" />
+  <string src="本應用程式的設定將回復為初期設定。&#xA;確定要繼續嗎？" id="0x94F173D1" />
+  <string src="若恢復預設，本應用程式的設定將回復為初期設定。" id="0xCD11DFE0" />
+  <string src="恢復預設" id="msg_restore_settings" />
+  <string src="替本主機格式化" id="msg_restore_system" />
+  <string src="替本主機格式化後，設定會回復為初期設定，主機記憶體內的所有資料也會完全被刪除。" id="0xF84A5CC3" />
+  <string src="恢復預設" id="0xC87291EE" />
+  <string src="已完成重設。" id="0xCC9C1DF9" />
+  <string src="設定" id="msg_settings" />
+  <string src="請更新本主機的系統軟件。" id="0x6578516F" />
+  <string src="類型" id="msg_type" />
+  <string src="更新系統軟件" id="msg_update_system_software" />
+  <string src="請稍候……" id="msg_wait" />
+  <string src="是" id="msg_yes" />
+</stringset>

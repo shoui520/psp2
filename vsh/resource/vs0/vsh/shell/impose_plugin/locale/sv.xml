@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Aktivera anpassade knapptilldelningar" id="msg_acc_button_assign_enable" />
+  <string src="Invertera färger" id="msg_acc_invert_colors" />
+  <string src="Hjälpmedel" id="msg_accessibility" />
+  <string src="Flygplansläge" id="msg_airplanemode" />
+  <string src="PS Vita-kortet har tagits bort. Applikationen stängs.&#xA;Om du tar bort PS Vita-kortet medan du använder en applikation på kortet kan de data som hör till applikationen skadas." id="0x417EA976" />
+  <string src="Ljusstyrka" id="msg_brightness" />
+  <string src="Bluetooth®-funktion" id="msg_bt" />
+  <string src="Du kan öka den tid som ditt barn kan spela på det här systemet idag." id="0xA17CA3E1" />
+  <string src="Prioritera chattljud för [Party]" id="msg_chat_prioritize_party" />
+  <string src="Om du aktiverar den här inställningen avaktiveras chattljud i spel när du använder chattfunktionen i vissa applikationer som [Party]." id="msg_chat_prioritize_party_info" />
+  <string src="Handkontrollnummer" id="msg_controller_number" />
+  <string src="Avaktivera mikrofon" id="msg_disable_microphone" />
+  <string src="Aktivera vibration" id="msg_enable_vibration" />
+  <string src="Bekräfta" id="msg_enter" />
+  <string src="Ett fel har inträffat.&#xA;Det här systemet kommer att stängas av." id="0x2F35EFB3" />
+  <string src="Du måste stänga applikationen [Party] om du vill spela låtar." id="msg_error_play_song_close_party_application" />
+  <string src="Du kan inte spara mer innehåll i [%1]." id="msg_error_save_content_db_over" />
+  <string src="Du kan inte ta ett skärmklipp på den här skärmen." id="msg_error_screenshot_prohibited" />
+  <string src="Skärmtangentbordet stängs så att den här åtgärden kan utföras.&#xA;Vill du fortsätta?" id="0x4FD0C3A8" />
+  <string src="Huvudvolym" id="msg_master_volume" />
+  <string src="Det finns inte tillräckligt med ledigt utrymme på minneskortet." id="msg_mc_full" />
+  <string src="Du måste starta om det här systemet för att använda minneskortet.&#xA;Osparat förlopp i en applikation kommer att förloras.&#xA;Vill du starta om nu?" id="0x12C27FEB" />
+  <string src="Minneskortet har tagits bort.&#xA;Ta inte bort minneskortet medan det här systemet används. Om du gör det kan dina data skadas.&#xA;&#xA;Det här systemet startar om." id="0xB2D21358" />
+  <string src="Mobilt nätverk" id="msg_mobile_network" />
+  <string src="Flytta" id="0x86D7A92C" />
+  <string src="Musik" id="msg_music" />
+  <string src="Nätverk" id="msg_network" />
+  <string src="Nätverksfunktionerna för den här applikationen är inte tillgängliga just nu." id="msg_network_feature_suspended_short" />
+  <string src="Det finns inga låtar." id="msg_no_song" />
+  <string src="Med den här applikationen kan du begränsa hur länge ditt barn kan spela och de funktioner som ditt barn kan använda på det här systemet." id="0xE6D0BF6E" />
+  <string src="Ändra för idag" id="0x8E1028D4" />
+  <string src="Foton" id="msg_photos" />
+  <string src="Du kan inte spela mer idag." id="0x7F70126C" />
+  <string src="Du kan inte spela idag." id="0x3C9C49A1" />
+  <string src="Ström" id="msg_power" />
+  <string src="Stäng av" id="msg_power_off" />
+  <string src="Bakre styrplatta" id="msg_rear_touch_pad" />
+  <string src="Återstående tid som du kan spela idag" id="0x142EC76A" />
+  <string src="Sparar...&#xA;Vänta." id="0x626B14CA" />
+  <string src="Du måste ha ett minneskort om du vill ta ett skärmklipp." id="msg_screenshot_no_mc" />
+  <string src="Inställningar" id="msg_settings" />
+  <string src="Den här låten är pausad." id="0xA11603D2" />
+  <string src="Standby" id="msg_standby" />
+  <string src="Du kan spela i ytterligare %1 minuter." id="0x1CFA3ECA" />
+  <string src="[AVLS] har aktiverats." id="0x81BCB60A" />
+  <string src="Till förälder eller vårdnadshavare:" id="msg_to_parent" />
+  <string src="Pekskärm" id="msg_touchscreen" />
+  <string src="Båda" id="0xEFE71A68" />
+  <string src="Okänd" id="msg_unknown" />
+  <string src="Använd beröringspekaren i spel" id="msg_use_touch_pointer" />
+  <string src="Du kan använda en trådlös handkontroll för att simulera beröringsåtgärder när du spelar programvara i PlayStation®Vita- och PlayStation®Mobile-format." id="0x269D7709" />
+  <string src="Wi-Fi" id="msg_wifi" />
+</stringset>

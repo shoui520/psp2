@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="封鎖此玩者後，會無法繼續接收此玩者發出的訊息。&#xA;確定要繼續嗎?" id="0x8E721668" />
+  <string src="封鎖此玩者後，會從好友中移除此玩者。而且將無法繼續接收此玩者發出的訊息。&#xA;確定要繼續嗎?" id="0x0CF0F42C" />
+  <string src="向Sony Interactive Entertainment舉報問題。&#xA;若您進行了虛假舉報，您的Sony Entertainment Network帳戶可能會被禁止或暫時停止存取PlayStation™Network。&#xA;&#xA;請仔細閱讀下列內容後，再選擇[OK]。" id="0x7ADF35E4" />
+  <string src="無法封鎖。" id="0x4B8DC85E" />
+  <string src="無法封鎖更多玩者。" id="0x78A2D8E3" />
+  <string src="寄件人" id="msg_from" />
+  <string src="您可向Sony Interactive Entertainment (&quot;SIE&quot;)舉報違反PlayStation™Network使用條款及用戶合約的行為不適切的使用者。若使用者並未違反PlayStation™Network使用條款及用戶合約所載之「社群的行為守則」，請勿進行舉報。若您進行了虛假舉報，可能會導致您的Sony Entertainment Network帳戶被禁止或暫時停止存取PlayStation™Network。SIE不會向個別使用者公開個別舉報的處理狀況或結果。" id="0xB332D6A7" />
+  <string src="* 訊息附加的檔案也會傳送至SIE。" id="0xE37B2EBD" />
+  <string src="暴力" id="0xE2971D26" />
+  <string src="冒充SIE職員／仲裁者" id="0x78063ED0" />
+  <string src="冒充其他使用者" id="0x9DE3773C" />
+  <string src="不適切的線上ID" id="0x87E6FAC1" />
+  <string src="索取Sony Entertainment Network資料或個人資料" id="0xAFC0895E" />
+  <string src="色情內容" id="0x5958D05D" />
+  <string src="藥物" id="0x4B48FADE" />
+  <string src="咒罵或粗俗字句" id="0x93EE28EE" />
+  <string src="歧視（性別、種族、人種、宗教）" id="0x0BC66AE0" />
+  <string src="欺負／騷擾" id="0x409EC58D" />
+  <string src="廣告宣傳" id="0x3C10B2CF" />
+  <string src="誹謗" id="0xE7954BD9" />
+  <string src="著作權" id="0x8AA9E346" />
+  <string src="已向Sony Interactive Entertainment舉報。" id="0xDDA742F6" />
+  <string src="已向Sony Interactive Entertainment舉報。&#xA;&#xA;確定要封鎖%1嗎？" id="0x130C411B" />
+  <string src="私隱政策 / 使用條款" id="0x55DCBF44" />
+  <string src="找不到線上ID。" id="0xA1752B6E" />
+  <string src="請選擇" id="0xB6B8BFBB" />
+  <string src="理由" id="msg_reason" />
+  <string src="接收日期" id="msg_received" />
+  <string src="報告" id="msg_report_vb" />
+  <string src="請選擇報告的理由。" id="0x77E106CA" />
+</stringset>

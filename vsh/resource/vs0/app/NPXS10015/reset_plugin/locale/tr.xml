@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Erişilebilirlik" id="msg_accessibility" />
+  <string src="Cihazlar" id="msg_accessories" />
+  <string src="Geri" id="msg_back" />
+  <string src="Öğrenen Sözlüğü Temizle" id="msg_clear_learning_dictionary" />
+  <string src="Öğrenen sözlüğü temizlerseniz, bu sistemin siz yazdıkça otomatik olarak eklediği terimler silinir." id="0xD894E452" />
+  <string src="Temizle" id="0xD33E7243" />
+  <string src="Sistem, kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" id="msg_close_applications_conf" />
+  <string src="Tarih &amp; Saat" id="msg_date_time" />
+  <string src="Devre dışı bırakma tamamlandı." id="0xE42FC6C5" />
+  <string src="Öğrenen sözlük temizlenemedi." id="0xE9DE113C" />
+  <string src="Biçimlendirilemedi." id="msg_error_format" />
+  <string src="Biçimlendirilemedi.&#xA;Sistem yeniden başlatılacak." id="0xD74FBAA8" />
+  <string src="Hafıza kartı takılı değil." id="msg_error_no_mc" />
+  <string src="Geri yüklenemedi." id="msg_error_restore" />
+  <string src="Hafıza Kartını Biçimlendir" id="msg_format_mc" />
+  <string src="Hafıza kartındaki tüm veriler silinecek.&#xA;Devam etmek istediğinizden emin misiniz?" id="0xBFC9F606" />
+  <string src="Hafıza kartını biçimlendirirseniz, hafıza kartındaki tüm veriler silinir." id="0x5246DD9E" />
+  <string src="Biçimlendir" id="msg_format_restore" />
+  <string src="Biçimlendir" id="0x7C91B1AA" />
+  <string src="Biçimlendirme tamamlandı.&#xA;Sistem yeniden başlatılacak." id="0xDBCD0C43" />
+  <string src="Biçimlendiriliyor...&#xA;Hafıza kartını çıkarmayın ya da sistemi kapatmayın." id="0xA5B3C266" />
+  <string src="Giriş Ekranı" id="msg_home_screen" />
+  <string src="Dahili Hafıza Kartı" id="msg_internal_memory_card" />
+  <string src="Dil" id="msg_language" />
+  <string src="Öğrenen sözlük temizlendi." id="0x736EBEF3" />
+  <string src="Konum Verileri" id="msg_location_data" />
+  <string src="Ağ" id="msg_network" />
+  <string src="İleri" id="msg_next" />
+  <string src="Bildirimler" id="msg_notifications" />
+  <string src="Ebeveyn Kontrolleri" id="msg_parental_controls" />
+  <string src="Güvenlik" id="msg_pc_security" />
+  <string src="Güç Tasarrufu Ayarları" id="msg_power_saving_settings" />
+  <string src="Çıkarılabilir Hafıza Kartı" id="0x796596DB" />
+  <string src="Sistem yeniden başlatılacak." id="msg_restart_system" />
+  <string src="Ayarları Geri Yükle" id="msg_restore_settings" />
+  <string src="Ayarlar varsayılan değerlerine geri döndürülecek.&#xA;Devam etmek istediğinizden emin misiniz?" id="msg_restore_settings_conf" />
+  <string src="Ayarları geri yüklerseniz, aşağıdaki ayarlar varsayılan değerlerine geri döndürülür." id="0x758DBD23" />
+  <string src="Sistemi Geri Yükle" id="msg_restore_system" />
+  <string src="Ayarlar, varsayılan ayarlarına geri yüklenecek ve sistem depolama alanındaki tüm veriler silinecek.&#xA;Devam etmek istediğinizden emin misiniz?" id="msg_restore_system_conf" />
+  <string src="Bu sistem bir Sony Entertainment Network hesabı ile etkinleştirildi. Sistemi geri yüklerseniz, daha sonra devre dışı bırakamazsınız.&#xA;&#xA;Geri yüklemeden önce sistemi devre dışı bırakmak istiyor musunuz?" id="0x36194D69" />
+  <string src="Bu sistemi geri yüklerseniz, ayarlarınız varsayılan değerlerine geri yüklenir ve sistem depolama alanındaki tüm veriler silinir." id="0xF84A5CC3" />
+  <string src="Geri Yükle" id="0xC87291EE" />
+  <string src="Geri yükleme tamamlandı.&#xA;Ayrıca hafıza kartını biçimlendirmek istiyor musunuz?" id="0x635CAC6F" />
+  <string src="Geri yükleme tamamlandı.&#xA;Sistem yeniden başlatılacak." id="0x141C70C5" />
+  <string src="Geri yükleniyor...&#xA;Sistemi kapatmayın." id="msg_restoring_notice" />
+  <string src="Ses &amp; Görüntü" id="msg_sound_display" />
+  <string src="Başlangıç Ekranı" id="msg_start_screen" />
+  <string src="Sistem" id="msg_system" />
+  <string src="Tema &amp; Arkaplan" id="msg_theme_background" />
+</stringset>

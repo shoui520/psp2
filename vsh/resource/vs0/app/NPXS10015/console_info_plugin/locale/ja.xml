@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="他の機器からのメディア転送を許可する" id="msg_allow_media_forwarding_other_devices" />
+  <string src="アプリケーション" id="msg_application" />
+  <string src="アプリケーションのアップデートファイルのダウンロード" id="msg_application_update_file_download" />
+  <string src="自動スタート設定" id="msg_auto_start_settings" />
+  <string src="自動で開始するアプリケーションや機能を設定します。表示された項目をオフにすると、そのアプリケーションや機能は自動では開始されません。" id="msg_auto_start_settings_info" />
+  <string src="容量" id="msg_capacity" />
+  <string src="設定を変更するために、使用中のすべてのアプリケーションを終了します。&#xA;よろしいですか？" id="0xD9C87BDD" />
+  <string src="確認中です..." id="msg_checking" />
+  <string src="使用中のすべてのアプリケーションを終了します。&#xA;よろしいですか？" id="msg_close_applications_conf" />
+  <string src="日付" id="msg_date" />
+  <string src="パスコードを削除する" id="msg_delete_passcode" />
+  <string src="パスコードを削除します。" id="msg_delete_passcode_conf" />
+  <string src="PSMランタイムパッケージを削除します。" id="msg_delete_psm_runtime_conf" />
+  <string src="ダウンロード" id="msg_download" />
+  <string src="エラーコード" id="msg_error_code" />
+  <string src="ダウンロードできませんでした。&#xA;これ以上のダウンロードはできません。しばらくしてからもう一度ダウンロードしてください。" id="0x162E8F16" />
+  <string src="ダウンロードできませんでした。&#xA;メモリーカードの空き容量が不足しています。メモリーカードに%1以上の空き容量を用意してからもう一度ダウンロードしてください。" id="0x14CAE26F" />
+  <string src="エラー履歴" id="msg_error_history" />
+  <string src="メモリーカードが入っていません。" id="msg_error_no_mc" />
+  <string src="失敗" id="msg_failed" />
+  <string src="空き容量" id="msg_free_space" />
+  <string src="HDMI機器リンクを有効にする" id="msg_hdmi_device_link" />
+  <string src="ICCID" id="msg_iccid" />
+  <string src="IMEI" id="msg_imei" />
+  <string src="知的財産の表記" id="msg_intellectual_property_notices" />
+  <string src="MACアドレス" id="msg_mac_address" />
+  <string src="MACアドレス (LANケーブル)" id="msg_mac_address_lan" />
+  <string src="MACアドレス (Wi-Fi)" id="0x88949CE2" />
+  <string src="メモリーカードのコンテンツを管理する" id="0xF9149E84" />
+  <string src="メモリーカード" id="msg_mc" />
+  <string src="メディア転送設定" id="msg_media_forwarding_settings" />
+  <string src="メッセージ" id="msg_message" />
+  <string src="1分" id="0x7D9EEEB2" />
+  <string src="%1分" id="0x04A9BD22" />
+  <string src="モバイルネットワーク" id="msg_mobile_network" />
+  <string src="NATタイプ" id="msg_nat_type" />
+  <string src="履歴はありません。" id="msg_no_history" />
+  <string src="本機ではダウンロードできません。" id="0xB7548437" />
+  <string src="1日" id="0xAF524F0E" />
+  <string src="1時間" id="0x3A1A5491" />
+  <string src="パスコード" id="msg_passcode" />
+  <string src="電話番号" id="msg_phone_number" />
+  <string src="ダウンロードの準備中です...&#xA;しばらくお待ちください。" id="0xF0C10BDE" />
+  <string src="PSMランタイムパッケージ" id="msg_psm_runtime" />
+  <string src="PSMランタイムパッケージのアップデートファイルをダウンロード中です...&#xA;ダウンロードの進み具合は、お知らせリストで確認できます。" id="0x71577CCC" />
+  <string src="最新のバージョンのPSMランタイムパッケージがインストールされています。" id="0x86A9B626" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="新しいバージョンのPSMランタイムパッケージがあります。&#xA;アップデートを始めます。" id="0x4E499760" />
+  <string src="PSMランタイムパッケージのアップデートファイルがダウンロードされています。" id="0x6E21B39D" />
+  <string src="ネットワーク経由で本機の電源を入れられる" id="msg_remote_start" />
+  <string src="前回リセットした日" id="msg_reset_date" />
+  <string src="リセット" id="msg_reset_vb" />
+  <string src="PlayStation®4、PlayStation®3、PSP™ (PlayStation®Portable)およびPlayStation®Vitaカードは同社の製品名称です。" id="0x9276B07D" />
+  <string src="&quot;%1&quot;および&quot;PlayStation&quot;は株式会社ソニー・インタラクティブエンタテインメントの登録商標です。" id="0xC7F4B209" />
+  <string src="また、&quot;%1&quot;、&quot;%2&quot;、&quot;%3&quot;、&quot;%4&quot;および&quot;LIVEAREA&quot;は同社の商標です。" id="0x824507B5" />
+  <string src="また、&quot;%1&quot;、&quot;%2&quot;、&quot;%3&quot;、&quot;%4&quot;、&quot;PocketStation&quot;、&quot;nasne(ナスネ)&quot;および&quot;LIVEAREA&quot;は同社の商標です。" id="0xA885DCA2" />
+  <string src="他の機器からのメディア転送を許可するためのパスコードを設定してください。" id="0xB51D6C4F" />
+  <string src="システム" id="msg_system" />
+  <string src="システム情報" id="msg_system_information" />
+  <string src="システムソフトウェア" id="msg_system_software" />
+  <string src="時間" id="msg_time" />
+  <string src="タイプ %1" id="0xE1E9CDFA" />
+  <string src="未設定" id="0x033882EE" />
+  <string src="アップデート" id="msg_update_vb" />
+  <string src="アップロード" id="msg_upload" />
+  <string src="使用量" id="msg_usage" />
+  <string src="使用量のデータをリセットします。" id="msg_usage_reset_conf" />
+  <string src="USB給電" id="msg_usb_power_supply" />
+  <string src="設定を変更するために、USB接続を一度切断してから、接続し直します。&#xA;よろしいですか？" id="0xCFD0D2DC" />
+  <string src="本機のボタンで操作する" id="msg_use_system_button" />
+  <string src="ホーム画面やアプリケーションを本機のボタンでも操作できるようになります。この設定は一部の機能でだけ有効です。" id="msg_use_system_button_info" />
+  <string src="-" id="msg_value_none" />
+  <string src="%1時間" id="0x95E84DEB" />
+  <string src="バージョン %1" id="msg_version_variable" />
+</stringset>

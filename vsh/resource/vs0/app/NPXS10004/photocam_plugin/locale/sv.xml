@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Alla" id="msg_all" />
+  <string src="Applikation" id="msg_application" />
+  <string src="Om du ändrar den enhet som är ansluten avbryts kopieringsåtgärder som inte har slutförts.&#xA;Vill du fortsätta?" id="msg_bg_copy_change_connecting_device" />
+  <string src="Det går inte att kopiera i bakgrunden just nu." id="msg_bg_copy_fail_copy_continue" />
+  <string src="Om det redan finns en identisk fil på målplatsen kopieras filen inte." id="0x19C3F1EE" />
+  <string src="Kopieringen utförs i bakgrunden." id="msg_bg_copy_start" />
+  <string src="Efter månad" id="msg_by_month" />
+  <string src="Kamera" id="msg_camera" />
+  <string src="Kamerabilder" id="msg_camera_images" />
+  <string src="Vill du avbryta kopieringen?" id="msg_cancel_copy_conf" />
+  <string src="Vill du avbryta raderingen?" id="msg_cancel_delete_conf" />
+  <string src="Byt enhet" id="msg_change_device" />
+  <string src="Ändra" id="0xC42E7497" />
+  <string src="Återställ alla" id="msg_clear_all" />
+  <string src="Du måste ansluta till ett PS3™-system eller en PC." id="msg_connect_ps3_pc" />
+  <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
+  <string src="You must connect to a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne_systemtv" />
+  <string src="Anslut till enhet" id="msg_connect_to_device" />
+  <string src="Kopiera i bakgrunden" id="msg_copy_in_background" />
+  <string src="De markerade innehållsobjekten kommer att kopieras till det här systemets minneskort." id="msg_copy_selected_content_items_mc_conf" />
+  <string src="The selected content items will be copied to the nasne™ system." id="msg_copy_selected_content_items_nasne_conf" />
+  <string src="De markerade innehållsobjekten kommer att kopieras till PC:n." id="msg_copy_selected_content_items_pc_conf" />
+  <string src="De markerade innehållsobjekten kommer att kopieras till PS3™-systemet." id="msg_copy_selected_content_items_ps3_conf" />
+  <string src="De markerade spellistorna kommer att kopieras till det här systemets minneskort." id="msg_copy_selected_playlists_mc_conf" />
+  <string src="För att spela upp en video måste du kopiera den till det här systemet." id="0x8E372052" />
+  <string src="De markerade spellistorna kommer att raderas." id="msg_delete_playlist_conf" />
+  <string src="De markerade innehållsobjekten kommer att raderas." id="msg_delete_selected_items_conf" />
+  <string src="Det här innehållet kommer att raderas." id="msg_delete_this_content_conf" />
+  <string src="Redigera namn" id="msg_edit_name" />
+  <string src="Ange säkerhetskoden för att tillåta vidarebefordran av media för PS TV-systemet." id="msg_enter_passcode_media_forwarding" />
+  <string src="Batterinivån är låg.&#xA;Vi rekommenderar att du ansluter AC-adaptern och laddar batteriet innan du utför den här åtgärden.&#xA;Vill du fortsätta den här åtgärden?" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
+  <string src="Kunde inte ansluta till enheten." id="msg_error_connect_device" />
+  <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
+  <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Innehållshanterare] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
+  <string src="Kunde inte ansluta till PC:n." id="0x23F0DAB8" />
+  <string src="Kunde inte ansluta till PC:n.&#xA;Kontrollera att du kan ansluta till PC:n i [Innehållshanterare] innan du utför den här åtgärden." id="msg_error_connect_pc_start_content_manager" />
+  <string src="Kunde inte ansluta till PC:ns lagringsmedium." id="0x4C221479" />
+  <string src="Kunde inte ansluta till PS3™-systemet." id="msg_error_connect_ps3" />
+  <string src="Kunde inte ansluta till PS3™-systemet.&#xA;Kontrollera att du kan ansluta till PS3™-systemet i [Innehållshanterare] innan du utför den här åtgärden." id="msg_error_connect_ps3_start_content_manager" />
+  <string src="Anslutningen till PS TV-systemet har kopplats från." id="msg_error_connection_systemtv_disconnect" />
+  <string src="Kan inte kopiera det här innehållet." id="msg_error_copy_content_prohibited" />
+  <string src="Det här innehållet är skrivskyddat." id="msg_error_copy_content_readonly" />
+  <string src="Den här mappen är skrivskyddad." id="msg_error_copy_file_readonly" />
+  <string src="Du kan bara välja högst %1 innehållsposter åt gången." id="msg_error_copy_select_variable_content_items" />
+  <string src="Kunde inte kopiera vissa innehållsobjekt." id="msg_error_copy_some_content_items" />
+  <string src="Kan inte kopiera vissa innehållsobjekt." id="msg_error_copy_some_content_items_prohibited" />
+  <string src="Kan inte kopiera.&#xA;Högsta tillåtna antal innehållsobjekt du kan spara på [%1] kommer att överskridas." id="msg_error_db_over" />
+  <string src="Kunde inte radera vissa innehållsobjekt." id="msg_error_delete_some_content_items" />
+  <string src="Kunde inte radera vissa spellistor." id="msg_error_delete_some_playlists" />
+  <string src="Kunde inte radera det här innehållet." id="0xD0F637B3" />
+  <string src="[Avaktivera mikrofon] är på." id="0x5E0A21CE" />
+  <string src="Systemets arbetsminne är lågt." id="0x07E31811" />
+  <string src="Kan inte komma åt minneskortet." id="0xC1DD3600" />
+  <string src="Kan inte spela in video.&#xA;Du deltar i ett party med [Party]." id="0x4BB08AF0" />
+  <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
+  <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
+  <string src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." id="msg_error_nasne_full_variable_freespace" />
+  <string src="Det finns inga innehållsobjekt att kopiera." id="0x9A23A9ED" />
+  <string src="Det finns inget minneskort isatt." id="msg_error_no_mc" />
+  <string src="Du måste ha ett minneskort om du vill använda den här applikationen.&#xA;Med ett minneskort kan du ta foton med det här systemets kamera och importera bilder från ett PS3™-system eller en PC." id="0x0937BB56" />
+  <string src="Det går inte att hitta PS TV-systemet." id="msg_error_no_systemtv_found" />
+  <string src="Kunde inte hämta platsdata.&#xA;Anslut det här systemet till Internet och välj sedan [Försök igen].&#xA;&#xA;Platsdata kan inte hämtas i områden utan Wi-Fi-platstjänster." id="0x1F2B913E" />
+  <string src="Kunde inte hämta platsdata.&#xA;Anslut det här systemet till Internet eller gå utomhus där störningen är minimal, välj sedan [Försök igen].&#xA;Det kan ta flera minuter att hämta platsdata utan en Internetanslutning." id="0xA249FC93" />
+  <string src="Säkerhetskoden är felaktig." id="msg_error_passcode_incorrect" />
+  <string src="Det finns inte tillräckligt med ledigt utrymme på PC:n." id="msg_error_pc_full" />
+  <string src="Det finns inte tillräckligt med ledigt utrymme på PC:n.&#xA;Minst %1 mer ledigt utrymme behövs." id="msg_error_pc_full_variable_freespace" />
+  <string src="PC:ns lagringsmedium har kopplats ifrån." id="msg_error_pc_storage_media_disconnected" />
+  <string src="Kan inte visa den här bilden." id="0x35F8E580" />
+  <string src="Det finns inte tillräckligt med ledigt utrymme på PS3™-systemet." id="msg_error_ps3_full" />
+  <string src="Det finns inte tillräckligt med ledigt utrymme på PS3™-systemet.&#xA;Minst %1 mer ledigt utrymme behövs." id="msg_error_ps3_full_variable_freespace" />
+  <string src="Det finns redan en mapp med samma namn." id="0x860651D7" />
+  <string src="Du kan inte spara mer innehåll i [%1]." id="msg_error_save_content_db_over" />
+  <string src="Kunde inte spara bilden." id="0x640EE6A7" />
+  <string src="Kunde inte spara videon." id="0xA8EC7AD5" />
+  <string src="Den här åtgärden är inte tillgänglig för närvarande.&#xA;Media spelas upp på PS TV-systemet." id="0xBEF4B7A4" />
+  <string src="Det gick inte att spela upp på PS TV-systemet." id="msg_error_transport_play" />
+  <string src="Det gick inte att spela upp på PS TV-systemet.&#xA;En applikation används på PS TV-systemet." id="msg_error_transport_play_application_in_use" />
+  <string src="Det gick inte att spela upp på PS TV-systemet.&#xA;Det finns inte tillräckligt mycket ledigt utrymme på PS TV-systemet." id="0xA9AACF57" />
+  <string src="Du måste uppdatera systemprogramvaran för PS TV-systemet." id="msg_error_transport_update_system_software_necessary" />
+  <string src="Den här filen är inte kompatibel med det här systemet." id="msg_error_unsupported_file" />
+  <string src="Videoinspelningen har slutat." id="0x86D1CD03" />
+  <string src="Videoinspelningen har slutat.&#xA;Du kan bara spela in högst %1 minuter video." id="0x1F20582E" />
+  <string src="Snabb" id="msg_fast" />
+  <string src="Mappar" id="msg_folders" />
+  <string src="Galleri" id="msg_gallery" />
+  <string src="Du kan ändra den här inställningen genom att gå till hemskärmen och välja [Inställningar] &gt; [Platsdata]." id="0xDF706CAA" />
+  <string src="För att hämta platsdata, gå till hemskärmen och välj [Inställningar] &gt; [Nätverk] &gt; [Wi-Fi-inställningar] och slå på [Wi-Fi]." id="0x7EBE715A" />
+  <string src="Sök på PlayStation®Store" id="0xC0C88A6D" />
+  <string src="Det finns inte tillräckligt med ledigt utrymme på minneskortet." id="msg_mc_full" />
+  <string src="Det finns inte tillräckligt med ledigt utrymme på minneskortet.&#xA;Minst %1 mer ledigt utrymme behövs." id="msg_mc_full_variable_freespace" />
+  <string src="%1 minuter kvar" id="msg_minutes_left_variable" />
+  <string src="Apr %1" id="msg_mmyyyy_apr_variable" />
+  <string src="Aug %1" id="msg_mmyyyy_aug_variable" />
+  <string src="Dec %1" id="msg_mmyyyy_dec_variable" />
+  <string src="Feb %1" id="msg_mmyyyy_feb_variable" />
+  <string src="Jan %1" id="msg_mmyyyy_jan_variable" />
+  <string src="Jul %1" id="msg_mmyyyy_jul_variable" />
+  <string src="Jun %1" id="msg_mmyyyy_jun_variable" />
+  <string src="Mar %1" id="msg_mmyyyy_mar_variable" />
+  <string src="Maj %1" id="msg_mmyyyy_may_variable" />
+  <string src="Nov %1" id="msg_mmyyyy_nov_variable" />
+  <string src="Okt %1" id="msg_mmyyyy_oct_variable" />
+  <string src="Sep %1" id="msg_mmyyyy_sep_variable" />
+  <string src="Mobilt nätverk" id="msg_mobile_network" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="Du kan kopiera innehåll från ett PS3™-system eller en PC genom att använda [Innehållshanterare]." id="msg_no_content_content_manager_guide" />
+  <string src="Du kan kopiera innehåll från en PC genom att använda [Innehållshanterare]." id="msg_no_content_content_manager_guide_systemtv" />
+  <string src="Det finns inga bilder." id="msg_no_images" />
+  <string src="Det finns inga spellistor." id="msg_no_playlists" />
+  <string src="Du kan ta ett skärmklipp genom att trycka på PS-knappen och START-knappen samtidigt." id="0xA0455A38" />
+  <string src="Ingen/inget" id="msg_none" />
+  <string src="Normal" id="msg_nrml" />
+  <string src="Hämtar platsdata...&#xA;Vänta." id="msg_obtaining_location_data" />
+  <string src="Övrigt" id="msg_other" />
+  <string src="Panoramakamera" id="msg_panoramic_camera" />
+  <string src="PC" id="msg_pc" />
+  <string src="Foton" id="msg_photos" />
+  <string src="Du kan spara platsdata för de bilder du tar.&#xA;Vill du tillåta att den här applikationen använder platsdata?" id="0x73360D7F" />
+  <string src="Media spelas upp på PS TV-systemet." id="0x67E1BE95" />
+  <string src="Spellistor" id="msg_playlists" />
+  <string src="PS3™-system" id="msg_ps3" />
+  <string src="Foto" id="0xE96EF50C" />
+  <string src="Uppdatera" id="msg_refresh_vb" />
+  <string src="Försök igen" id="msg_retry_vb" />
+  <string src="Rotera skärm automatiskt" id="msg_rotate_screen_automatically" />
+  <string src="De här filerna verkar vara identiska." id="msg_same_file_exists" />
+  <string src="Sparar...&#xA;Vänta." id="0x626B14CA" />
+  <string src="Skärmklipp" id="msg_screenshot" />
+  <string src="%1 sekunder kvar" id="0x95954687" />
+  <string src="Skicka via e-post" id="msg_send_by_email" />
+  <string src="Skicka med [Meddelanden]" id="0xCE463E1E" />
+  <string src="Sepia" id="msg_sepia" />
+  <string src="Startskärm har sparats." id="msg_set_as_start_screen" />
+  <string src="Inställningar" id="msg_settings" />
+  <string src="Dia" id="msg_slide" />
+  <string src="Bildspelshastighet" id="msg_slideshow_speed" />
+  <string src="Bildspelsformat" id="msg_slideshow_style" />
+  <string src="Långsam" id="msg_slow" />
+  <string src="Sortera" id="msg_sort" />
+  <string src="Starta [Innehållshanterare]" id="msg_start_content_manager" />
+  <string src="Leksakskamera" id="msg_toy_camera" />
+  <string src="Beskär och spara" id="0x6DFB625B" />
+  <string src="Okänd" id="msg_unknown" />
+  <string src="Använd som startskärm" id="msg_use_as_start_screen" />
+  <string src="Färgstark" id="msg_vivid" />
+  <string src="Vänta..." id="msg_wait" />
+</stringset>

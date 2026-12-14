@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="トロフィー情報を修復できませんでした。" id="0x1A84FF81" />
+  <string src="ヒント" id="msg_hint" />
+  <string src="メモリーカードの空き容量が不足しています。" id="msg_mc_full" />
+  <string src="PS Vita" id="0xDB741A68" />
+  <string src="PS TV" id="0x2EABC991" />
+  <string src="PlayStation™&#xA;Network" id="0xE084F6C4" />
+  <string src="サーバーと同期できませんでした。" id="0x9416F876" />
+  <string src="トロフィー情報をサーバーと同期中です..." id="0xFE3B7B44" />
+  <string src="同期中です..." id="msg_syncing" />
+  <string src="You cannot perform this operation." id="0x691957A3" />
+  <string src="PlayStation™Networkのサーバーに保存されているトロフィー情報を表示します。" id="0xA6ECB032" />
+  <string src="本機に保存されているトロフィー情報を表示します。" id="0x4D6AEC73" />
+</stringset>

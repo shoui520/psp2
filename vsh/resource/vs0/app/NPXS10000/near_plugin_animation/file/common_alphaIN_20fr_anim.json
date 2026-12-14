@@ -1,0 +1,51 @@
+{
+  "format": "near_anim",
+  "num_frames": 21,
+  "start_frame": 10,
+  "loop_frame": -1,
+  "frame_dt": "0.016666668",
+  "nodes": [
+    {
+      "type": 8,
+      "parent": -1,
+      "widget": "common_alphaIN_20fr_anim",
+      "channels": {
+        "vis": 1,
+        "scale_x": 1.0,
+        "scale_y": 1.0,
+        "scale_z": 1.0,
+        "pos_x": 0.0,
+        "pos_y": 0.0,
+        "pos_z": 2.0,
+        "rot_x": 0.0,
+        "rot_y": 0.0,
+        "rot_z": 0.0,
+        "rot_w": 0.0,
+        "color": [
+          "#FFFFFF0E",
+          "#FFFFFF1D",
+          "#FFFFFF2E",
+          "#FFFFFF3F",
+          "#FFFFFF50",
+          "#FFFFFF62",
+          "#FFFFFF74",
+          "#FFFFFF86",
+          "#FFFFFF97",
+          "#FFFFFFA8",
+          "#FFFFFFB8",
+          "#FFFFFFC7",
+          "#FFFFFFD4",
+          "#FFFFFFE0",
+          "#FFFFFFEB",
+          "#FFFFFFF3",
+          "#FFFFFFFA",
+          "#FFFFFFFE",
+          "#FFFFFFFF",
+          "#FFFFFFFF",
+          "#FFFFFFFF"
+        ]
+      },
+      "pad_hex": "0xBAADF00D"
+    }
+  ]
+}

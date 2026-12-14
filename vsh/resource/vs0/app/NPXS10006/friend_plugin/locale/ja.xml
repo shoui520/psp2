@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="許可" id="0x3C990E33" />
+  <string src="ユーザー名を入力してください。&#xA;ユーザー名は、ネットワークゲームなどの機能で他の機器に表示されることがあります。" id="0x39316037" />
+  <string src="*" id="msg_asterisk" />
+  <string src="ブロックしているプレーヤー" id="0xC00ED735" />
+  <string src="ユーザー名を変更する" id="msg_change_username" />
+  <string src="あとで決める" id="msg_decide_later" />
+  <string src="受信したすべてのフレンド依頼を削除する" id="0x72C78A9E" />
+  <string src="受信したすべてのフレンド依頼を削除します。" id="0xB1EA63C2" />
+  <string src="依頼を削除する" id="msg_delete_request" />
+  <string src="フレンドを追加できませんでした。" id="0x5BD2476A" />
+  <string src="このアプリケーションをご利用になるには、PlayStation™Networkにサインインする必要があります。" id="0xF7B36199" />
+  <string src="いくつかのフレンド依頼を削除できませんでした。" id="0x381D49B7" />
+  <string src="このフレンド依頼はすでにキャンセルされています。" id="0xF30D6AE0" />
+  <string src="これ以上のフレンドを追加できません。" id="0x42E7DEF4" />
+  <string src="このプレーヤーはすでにフレンドに追加されています。" id="0x09481E25" />
+  <string src="PlayStation™Networkのプレーヤーを検索して、プロフィールを見たりフレンド依頼を送ったりできます。" id="0x16B2AB72" />
+  <string src="フレンド依頼" id="msg_friend_requests" />
+  <string src="フレンド" id="msg_friends" />
+  <string src="フレンドになると、離れたところにいるプレーヤーと一緒にゲームをプレイできます。また、フレンドどうしでメッセージを送ったり、トロフィーを比べたりすることもできます。&#xA;フレンド機能を楽しむには、PlayStation™Networkにサインアップしてください。" id="0x3A9E0B1C" />
+  <string src="フレンドになると、離れたところにいるプレーヤーと一緒にゲームをプレイできます。また、フレンドどうしでメッセージを送ったり、トロフィーを比べたりすることもできます。" id="0xB43A8290" />
+  <string src="オンラインIDが見つかりませんでした。" id="0xA1752B6E" />
+  <string src="プレーヤーがいません。" id="0x53269E99" />
+  <string src="プレーヤーが見つかりません。" id="msg_no_players_found" />
+  <string src="コメント:" id="0xD270FCA1" />
+  <string src="オンラインID" id="msg_online_id" />
+  <string src="3～16文字で入力してください。" id="0xE38ABDC6" />
+  <string src="英字、数字、ハイフン(-)、アンダーバー(_)が使えます。" id="0xF95C5E43" />
+  <string src="初めの文字は英字にしてください。" id="0x780F5C22" />
+  <string src="オンライン状況" id="msg_online_status" />
+  <string src="開く" id="0x113068C8" />
+  <string src="受信済み" id="0x3504056F" />
+  <string src="以下の条件に合うことを確認して、オンラインIDを入力し直してください。" id="0x61E9A49C" />
+  <string src="以下の条件に合うことを確認して、ユーザー名を入力し直してください。" id="0x9F2198F8" />
+  <string src="検索" id="msg_search" />
+  <string src="送信済み" id="0x1C52B0F2" />
+  <string src="サインイン" id="msg_sign_in" />
+  <string src="-" id="msg_value_none" />
+  <string src="フレンドの対応を待っています。" id="msg_waiting_for_friend_response" />
+  <string src="コメント付き" id="msg_with_note" />
+</stringset>

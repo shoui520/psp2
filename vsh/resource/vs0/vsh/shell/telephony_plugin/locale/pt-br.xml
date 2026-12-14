@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Conectar-se ao site da operadora" id="0x18CED72C" />
+  <string src="Não foi possível conectar-se à rede.&#xA;Se você inscrever-se em um sistema de rede móvel, poderá conectar a uma rede mesmo quando não houver um ponto de acesso Wi-Fi disponível. Você pode encontrar informações sobre os planos disponíveis acessando o site da operadora em [Operadora de rede]." id="0x12690FE6" />
+  <string src="Ocorreu um problema com um recurso da rede móvel.&#xA;Entre em contato com o suporte técnico para obter assistência." id="0x1A5F02E9" />
+  <string src="Você foi desconectado da rede móvel.&#xA;Você pode encontrar informações sobre o seu plano acessando o site da operadora em [Operadora de rede]." id="0x74A07C67" />
+  <string src="O cartão SIM foi removido.&#xA;Você deve desligar esse sistema antes de inserir ou remover o cartão SIM.&#xA;&#xA;Para usar a rede móvel, desligue esse sistema, insira o cartão SIM e reinicie o sistema." id="0x4313D568" />
+  <string src="Esse sistema está quente. A [Rede móvel] foi desativada." id="0xFD3F5273" />
+  <string src="Você tem novas mensagens." id="msg_notification_new_message" />
+  <string src="Avisos da operadora" id="msg_operator_notices" />
+  <string src="O cartão SIM foi inserido.&#xA;Você deve desligar esse sistema antes de inserir ou remover o cartão SIM.&#xA;&#xA;Esse sistema será reiniciado." id="0x66BE45EC" />
+  <string src="Iniciar [Operadora de rede]" id="msg_start_network_operator" />
+  <string src="Você deve atualizar o firmware da rede móvel." id="0x28EA9350" />
+</stringset>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tilføj bogmærke" id="msg_add_bookmark" />
+  <string src="Adresse" id="msg_address" />
+  <string src="Tryk her for at indtaste en adresse" id="0xEDE61DC4" />
+  <string src="Vælg her for at indtaste en adresse" id="0x1E9EDA3C" />
+  <string src="Tillad cookies" id="msg_allow_cookie" />
+  <string src="Tilbage" id="msg_back" />
+  <string src="Bogmærker" id="msg_bookmarks" />
+  <string src="Luk alle vinduer" id="0x87001029" />
+  <string src="Alle vinduer vil blive lukket." id="0xA012D3A5" />
+  <string src="Ryd cache" id="msg_clear_cache" />
+  <string src="Cachehukommelsen vil blive ryddet." id="msg_clear_cache_conf" />
+  <string src="Ryd historik" id="msg_clear_history" />
+  <string src="Historikken vil blive ryddet." id="msg_clear_history_conf" />
+  <string src="Ryd søgehistorik" id="msg_clear_search_history" />
+  <string src="Søgehistorik vil blive ryddet." id="msg_clear_search_history_conf" />
+  <string src="Fortsæt" id="0xE575FEFD" />
+  <string src="Opret mappe" id="msg_create_folder" />
+  <string src="De valgte bogmærker vil blive slettede." id="0x548E79E8" />
+  <string src="Slet cookies" id="msg_delete_cookies" />
+  <string src="Alle cookies vil blive slettet." id="0x9588C750" />
+  <string src="Rediger" id="msg_edit_vb" />
+  <string src="Aktivér Flash® Player" id="msg_enable_flash_player" />
+  <string src="Aktivér JavaScript" id="msg_enable_javascript" />
+  <string src="Kan ikke tilføje flere bogmærker." id="0x49A4C525" />
+  <string src="Kunne ikke rydde historikken." id="0x9C88E2D7" />
+  <string src="Kan ikke oprette flere mapper." id="0x1FB564E1" />
+  <string src="Kunne ikke slette visse bogmærker." id="0x70D19287" />
+  <string src="Kan ikke vise denne side." id="0xE31B13AA" />
+  <string src="Kan ikke vise denne side.&#xA;Prøv at lukke følgende program for at vise siden." id="0x526227F6" />
+  <string src="Kunne ikke gemme." id="msg_error_save" />
+  <string src="Historik" id="msg_history" />
+  <string src="Lokation" id="msg_location" />
+  <string src="Navn" id="msg_name" />
+  <string src="Hvis du lukker dette program og derefter genstarter det, vil indstillingen blive ændret." id="0x46D592C4" />
+  <string src="Der er ingen bogmærker." id="0xB8AD56AB" />
+  <string src="Der findes ingen historik." id="msg_no_history" />
+  <string src="Åbn i nyt vindue" id="msg_open_in_new_window" />
+  <string src="Åbn" id="0x113068C8" />
+  <string src="Sikkerhed" id="msg_pc_security" />
+  <string src="Gem billede" id="msg_save_image" />
+  <string src="Søg" id="msg_search" />
+  <string src="I brug" id="0x463731D1" />
+  <string src="Indstillinger" id="msg_settings" />
+  <string src="Del på Twitter" id="msg_share_on_twitter" />
+  <string src="Sortér" id="msg_sort" />
+  <string src="Start" id="0xDB6A2C26" />
+  <string src="Trend Micro Web Security" id="msg_trendmicro" />
+  <string src="Anvend markør" id="msg_use_pointer" />
+  <string src="Hvis du trykker på L- eller R-knappen samtidig med at røre skærmen, vises en markør under din finger. Når du løfter fingeren fra skærmen, vælges placeringen under markøren." id="0xB4A12CEE" />
+  <string src="Brug bagside-touchpad" id="msg_use_rear_touch_pad" />
+  <string src="Vindue" id="msg_window" />
+</stringset>

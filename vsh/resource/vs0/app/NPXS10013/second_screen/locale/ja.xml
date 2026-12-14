@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="BACK" id="0x265DA6ED" />
+  <string src="PS4™への接続を切断します。&#xA;よろしいですか？" id="0x2FB5E079" />
+  <string src="PS4™に接続できませんでした。" id="0xB52CBCF5" />
+  <string src="PS4™への接続が切断されました。" id="0xDC11191D" />
+  <string src="ページを表示できません。&#xA;以下のアプリケーションを終了すると、表示できる場合があります。" id="0x526227F6" />
+  <string src="現在、この画面は使われていません。" id="0x319BD43B" />
+  <string src="PS4™からの画面を表示できません。" id="0x83E8E2F1" />
+  <string src="OPTIONS" id="0x2150A70F" />
+  <string src="リトライ" id="msg_retry_vb" />
+  <string src="スワイプ: 移動" id="0x43EA310F" />
+  <string src="タップ: 決定" id="0xB686DC24" />
+</stringset>

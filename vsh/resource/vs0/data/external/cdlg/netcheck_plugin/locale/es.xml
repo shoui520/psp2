@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Conectando en modo Ad hoc...&#xA;Espera un momento." id="0x4C07677E" />
+  <string src="Si te conectas en modo Ad hoc, se interrumpirá la conexión a Internet.&#xA;¿Quieres continuar?" id="0x4F1234E4" />
+  <string src="Si te conectas a Internet, se interrumpirá la conexión en modo Ad hoc.&#xA;¿Quieres continuar?" id="0xC42F213A" />
+  <string src="Conectando a PlayStation™Network...&#xA;Espera un momento." id="0xCE443D25" />
+  <string src="Este contenido no está disponible debido a restricciones de edad." id="0xC5C27BF9" />
+  <string src="Inscríbete en PlayStation™Network." id="0xA1C23453" />
+  <string src="¿Quieres activar [Wi-Fi] para usar las funciones de red?" id="0xDB05B3A9" />
+</stringset>

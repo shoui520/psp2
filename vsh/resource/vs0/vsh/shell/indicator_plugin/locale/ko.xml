@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="홈 화면에 애플리케이션이 추가되었습니다." id="0xB769BD20" />
+  <string src="[파티]에서의 대화 음성이 비활성화되었습니다." id="0xC195603F" />
+  <string src="[파티]에서의 대화 음성이 활성화되었습니다." id="0x938A03B0" />
+  <string src="배터리의 전력 레벨이 낮아졌습니다." id="0x95C00005" />
+  <string src="복사를 취소하시겠습니까?" id="msg_cancel_copy_conf" />
+  <string src="이 다운로드를 취소하시겠습니까?" id="0x8973C036" />
+  <string src="이 설치를 취소하시겠습니까?&#xA;취소하면 설치를 위해 다운로드한 파일도 삭제됩니다." id="0xA1F6B06B" />
+  <string src="[%1]에 콘텐츠가 추가되었습니다." id="0xDC0CC888" />
+  <string src="복사했습니다." id="msg_copied" />
+  <string src="모두 삭제" id="msg_delete_all" />
+  <string src="알림을 삭제합니다." id="0xAF9B2409" />
+  <string src="이 콘텐츠를 다운로드하시려면 Wi-Fi로 접속해야 합니다." id="0x79FFD62E" />
+  <string src="다운로드 대기중입니다..." id="0x3DAA9CBD" />
+  <string src="다운로드했습니다." id="0x431F4D56" />
+  <string src="다운로드 중입니다..." id="msg_downloading" />
+  <string src="일부 콘텐츠를 복사하지 못했습니다." id="msg_error_copy_some_content_items" />
+  <string src="설치하지 못했습니다." id="0x77F396A2" />
+  <string src="%1님이 로그인했습니다." id="0x806B7BB4" />
+  <string src="알아두기" id="msg_hint" />
+  <string src="설치 대기중입니다..." id="0x501258E7" />
+  <string src="설치했습니다." id="0x36328571" />
+  <string src="설치중입니다..." id="msg_installing" />
+  <string src="무효한 SIM" id="msg_invalid_sim" />
+  <string src="좋아요 %1" id="0x45118BFD" />
+  <string src="LiveArea™를 갱신했습니다." id="0xBB947386" />
+  <string src="잠금 상태의 SIM" id="msg_locked_sim" />
+  <string src="남은 시간 %1 분" id="msg_minutes_left_variable" />
+  <string src="음악" id="msg_music" />
+  <string src="네트워크 비활성화" id="0xA3C092EA" />
+  <string src="알림이 없습니다." id="0x187DA0F4" />
+  <string src="통화권 이탈" id="msg_no_signal" />
+  <string src="SIM 없음" id="msg_no_sim" />
+  <string src="%1님의 활동에 대해 코멘트가 있습니다." id="0x1FDD00D9" />
+  <string src="고객님의 활동에 대해 코멘트가 있습니다." id="0xC4466DF5" />
+  <string src="고객님의 활동에 대해 코멘트와 좋아요가 있습니다." id="0xF6E39738" />
+  <string src="고객님의 활동을 좋아합니다." id="0xC9DAFF06" />
+  <string src="모두 일시 정지" id="msg_pause_all" />
+  <string src="일시 정지" id="0x5E8BF0EA" />
+  <string src="일시 정지중" id="msg_paused" />
+  <string src="사진" id="msg_photo" />
+  <string src="모두 재개" id="msg_resume_all" />
+  <string src="재개" id="0xBFC5A69F" />
+  <string src="남은 시간 %1 초" id="0x95954687" />
+  <string src="트로피를 획득했습니다!" id="0x0C1F8D33" />
+  <string src="%1 명의 친구가 파티에 참가하고 있습니다." id="0x2EBF0133" />
+  <string src="%1님이 파티에 참가하고 있습니다." id="0x4B2101A3" />
+  <string src="%1님이 파티에 참가했습니다." id="0x724C252A" />
+  <string src="비디오" id="msg_videos" />
+  <string src="복사 대기중입니다..." id="msg_waiting_copy" />
+  <string src="친구 요청이 들어왔습니다." id="msg_you_have_friend_requests" />
+</stringset>

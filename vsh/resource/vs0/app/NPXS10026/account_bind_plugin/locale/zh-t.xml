@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="PS3™目前正使用以下PlayStation™Network帳戶登入。" id="0x6C83B943" />
+  <string src="本主機已登錄以下的帳戶。" id="0xE7D5442E" />
+  <string src="若要登錄此帳戶，需先使用此帳戶從PS3™或個人電腦等裝置登入PlayStation™Network。&#xA;&#xA;若使用個人電腦，可從以下網站登入。" id="0x5F75FF0D" />
+  <string src="請將個人電腦與網際網路連線。" id="msg_connect_pc_internet" />
+  <string src="（電子郵件位址）" id="0x7BDF597D" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="請輸入登錄至本主機的Sony Entertainment Network帳戶資料。" id="0xDD71D45A" />
+  <string src="連接的裝置之PlayStation™Network存取已被禁止或暫時停止。" id="0xF3B1ACFE" />
+  <string src="您的帳戶無法利用PlayStation™Network。&#xA;詳情請透過個人電腦瀏覽以下網站。&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x079BB341" />
+  <string src="密碼錯誤。" id="0x7398FC27" />
+  <string src="登錄此帳戶" id="msg_link_this_account" />
+  <string src="請將此帳戶登錄至本主機。" id="0x6D436732" />
+  <string src="若要使用此應用程式，需將Sony Entertainment Network的帳戶登錄至本主機。&#xA;請使用想登錄至本主機的帳戶，操作PS3™登入PlayStation™Network。" id="0x30F128D7" />
+  <string src="若要使用此應用程式，需持有Sony Entertainment Network帳戶。&#xA;若要繼續，請操作PS3™登錄PlayStation™Network。" id="0x0A34576C" />
+  <string src="需將Sony Entertainment Network的帳戶登錄至本主機。&#xA;若已持有帳戶，請在下一個畫面將帳戶登錄至本主機。&#xA;若未持有帳戶，請利用個人電腦進入以下網站建立帳戶，並進入下一個畫面。" id="0x7C5F3473" />
+  <string src="請登錄PlayStation™Network。" id="0xA1C23453" />
+  <string src="請操作PS3™登入PlayStation™Network。" id="msg_ps3_sign_in" />
+  <string src="請使用此帳戶，操作PS3™登入PlayStation™Network。" id="0xC6DA8E3C" />
+  <string src="PS3™主機已強制登出PlayStation™Network。" id="msg_ps3_signed_out_psn" />
+  <string src="登入ID" id="msg_signin_id" />
+  <string src="使用" id="0x086B25D1" />
+  <string src="確定要在本主機使用此帳戶嗎？" id="0xABBB5D05" />
+</stringset>

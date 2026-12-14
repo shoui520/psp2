@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="年齢制限により、位置データの利用は許可されていません。" id="0x10601D30" />
+  <string src="あなたの国/地域では、位置データの利用は許可されていません。" id="0x5AAF0082" />
+  <string src="ペアレンタルコントロールにより、位置データの利用は許可されていません。" id="0xE1FE3C09" />
+  <string src="位置データ" id="msg_location_data" />
+  <string src="この設定をオンにすると、選択したアプリケーションでの位置データの利用を許可します。位置データはGPSやWi-Fiアクセスポイント、モバイルネットワーク基地局から取得します。" id="msg_location_data_info" />
+  <string src="この設定をオンにすると、選択したアプリケーションでの位置データの利用を許可します。位置データはWi-Fiアクセスポイントから取得します。" id="msg_location_data_info_wifi" />
+  <string src="位置データを利用する" id="msg_use_location_data" />
+</stringset>

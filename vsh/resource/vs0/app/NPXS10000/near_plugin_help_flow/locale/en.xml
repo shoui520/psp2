@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Help" id="0x8C1E0C5C" />
+  <string src="Automatic Footprints" id="0x9FC7D639" />
+  <string src="&quot;!&quot; Mark" id="0xF94F303E" />
+  <string src="Game Icon" id="msg_near_game_icon" />
+  <string src="Game Good Button" id="0xB11B9144" />
+  <string src="Game Goods Icon" id="0x7621E389" />
+  <string src="Heart Mark" id="msg_near_heart_mark" />
+  <string src="Shows places where &quot;near&quot; automatically recorded your location." id="0x09EAAE21" />
+  <string src="Displayed next to games you have discovered for the first time." id="0x8E508330" />
+  <string src="Displayed next to Game Goods you have discovered for the first time." id="0x8C7F9F1E" />
+  <string src="Touch to view Game Goods you have found with &quot;near.&quot;" id="0x0EB792C9" />
+  <string src="Displayed next to games with high Buzz Ratings." id="0x6191C5C1" />
+  <string src="Places where you pressed the  update button." id="0x24D1A775" />
+  <string src="Displays the number of people encountered in that particular location." id="0x677DB0D7" />
+  <string src="Tap to view the Out-and-About Chart screen." id="0x8559D2E7" />
+  <string src="Look at the data discovered by &quot;near&quot; while traveling around." id="0xF2362BCD" />
+  <string src="Displayed next to games whose number of players has increased dramatically." id="0x4E1BE289" />
+  <string src="Touching this button will upload data about your current location and everywhere you have been to the server, and update all &quot;near&quot; screens.&#xA;It will also upload any Game Goods, and discover nearby Game Goods." id="0x24CECAFC" />
+  <string src="Places where you pressed the  update button." id="0xF7D9AEB1" />
+  <string src="Manual Footprints" id="0xF4702391" />
+  <string src=" Update Button" id="0x1BE5079B" />
+  <string src="Number of People Encountered" id="0x2BBEEA28" />
+  <string src="Out-and-About Chart Button" id="msg_near_out_and_about_chart_button" />
+  <string src="Out-and-About History" id="0x4FD70370" />
+  <string src="Up Mark" id="0x243F4F8D" />
+  <string src="Update Stamp" id="0x238C49E4" />
+</stringset>

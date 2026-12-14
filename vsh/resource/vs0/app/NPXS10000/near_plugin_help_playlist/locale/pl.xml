@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Pomoc" id="0x8C1E0C5C" />
+  <string src="Ptaszek" id="msg_near_check_mark" />
+  <string src="Znak &quot;!&quot;" id="0xF94F303E" />
+  <string src="Ikona gry" id="msg_near_game_icon" />
+  <string src="Ikona elementów gry" id="0x7621E389" />
+  <string src="Wyświetlany obok posiadanych gier." id="0x94F8FAC5" />
+  <string src="Wyświetlany obok gier, które odkryto po raz pierwszy." id="0x8E508330" />
+  <string src="Wyświetlany obok elementów gry, które odkryto po raz pierwszy." id="0x8C7F9F1E" />
+  <string src="Stuknij, aby wyświetlić ekran Głosu graczy." id="0x79CB3FA4" />
+  <string src="Stuknij, aby rozpocząć grę." id="0x5D032341" />
+  <string src="Stuknij, aby wyświetlić ekran Dane elementów gry." id="0xFF4E7AAB" />
+  <string src="Stuknij, aby wyświetlić ekran profilu." id="0x6C21399C" />
+  <string src="Wyświetla 5 ostatnio uruchamianych gier przez tego użytkownika." id="0xE8A036D4" />
+  <string src="Wyświetlany obok elementów gry, które zostały wysłane na serwer.&#xA;Stuknij, aby obejrzeć szczegóły na temat elementów gry." id="0xC53F4E61" />
+  <string src="Wyświetlane, gdy gracz ma Elementy Gry, których Ty jeszcze nie otrzymałeś. &#xA;Stuknij, by wyświetlić szczegóły dotyczące Elementów Gry." id="0x53C6D7E5" />
+  <string src="Wyświetlane obok elementów gry, które nie zostały jeszcze wysłane na serwer.&#xA;Stuknij, aby wyświetlić szczegóły elementów gry." id="0x26ADCA67" />
+  <string src="Stuknij, aby wyświetlić ekran Profilu." id="0x85308902" />
+  <string src="Awatar gracza" id="msg_near_player_avatar" />
+  <string src="Historia gier" id="0xABB3B545" />
+  <string src="Wysłane elementy gry" id="0xF6FD0F4F" />
+  <string src="Nieodkryte Elementy Gry" id="0xC319F0D3" />
+  <string src="Elementy gry" id="0x7911C42A" />
+  <string src="Ty" id="0x96EDB0AE" />
+</stringset>

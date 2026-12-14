@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Abbrechen" id="msg_cancel_vb" />
+  <string src="Bricht ab ...&#xA;Bitte warten." id="msg_canceling" />
+  <string src="Die Daten sind defekt." id="0x0176210C" />
+  <string src="Abrufen von Standortdaten gescheitert.&#xA;Sie müssen das PS Vita-System mit dem Internet verbinden.&#xA;&#xA;Standortdaten können in Gegenden ohne Wi-Fi-Standortdienste nicht abgerufen werden." id="0x1F2B913E" />
+  <string src="Abrufen von Standortdaten gescheitert.&#xA;Sie müssen das PS Vita-System mit dem Internet verbinden oder ins Freie gehen, wo nur minimale Störungen vorhanden sind.&#xA;Das Abrufen von Standortdaten ohne Internetverbindung kann einige Minuten dauern." id="0xA249FC93" />
+  <string src="Ein Fehler ist aufgetreten." id="msg_error_occurred" />
+  <string src="Dieser Service nicht mehr verfügbar." id="0x57F1E4C6" />
+  <string src="Dieser Service wird zurzeit gewartet." id="0xD679B275" />
+  <string src="Standortdaten" id="msg_location_data" />
+  <string src="Um Standortdaten abzurufen, müssen Sie im Home-Bildschirm [Einstellungen] &gt; [Netzwerk] &gt; [Wi-Fi-Einstellungen] auswählen und dann [Wi-Fi] einschalten." id="0x7EBE715A" />
+  <string src="1 Meile" id="msg_near_1_mile" />
+  <string src="Deine Daten wurden hochgeladen, aber das Update von  ist noch nicht abgeschlossen.&#xA;Möchtest du wirklich zu deinem Spiel zurückkehren?&#xA;Wenn du zu deinem Spiel zurückkehrst, bevor das Update von  abgeschlossen ist, könnte es sein, dass du keine neuen Spielobjekte mehr finden oder kein aktualisierten Daten mehr erhalten kannst." id="0x4B2F6059" />
+  <string src="Heute zurückgelegte Strecke" id="0x4CE3D41C" />
+  <string src="Du bist nicht im PSN℠ angemeldet.&#xA;Du musst beim PSN℠ angemeldet sein, um &quot;near&quot; zu benutzen." id="0xA1E6E987" />
+  <string src="Deine &quot;near&quot;-Daten wurden nicht gelöscht. Bitte starte &quot;near&quot; und lösche alle Daten. &quot;near&quot; starten?" id="0xE0B6F62B" />
+  <string src="Du hast &quot;near&quot; nicht erlaubt, deine Standortdaten zu verwenden.&#xA;Damit du diese Funktion benutzen kannst, musst du &quot;near&quot; zuvor über &quot;Einstellungen&quot; &gt; &quot;Standortdaten&quot; oder im &quot;near&quot;-Einstellungenmenü erlauben, deine Standortdaten zu verwenden." id="0x8907CE0B" />
+  <string src="Bei der Kommunikation mit dem Server ist ein Problem aufgetreten." id="0xFAFF7775" />
+  <string src="Die folgenden Informationen wurden gesendet:" id="0x638B05B1" />
+  <string src="Dieser Gegenstand ist abgelaufen." id="0xE3B86E16" />
+  <string src="Spielobjekt erfolgreich heruntergeladen!" id="0x06F853EC" />
+  <string src="Weniger als 1 km" id="0x6CF9BAC8" />
+  <string src="Weniger als 1 Meile" id="msg_near_less_than_1_mile" />
+  <string src="Deine Standortdaten konnten nicht abgerufen werden." id="0x7AC4BC69" />
+  <string src="Standort-Daten konnten nicht abgerufen werden. Informationen über diesen Standort werden aktualisiert, wenn du wieder ins Internet gehst. " id="0x3B1AD304" />
+  <string src="Deine Standort-Daten konnten nicht abgerufen werden.&#xA;&quot;near&quot;  verwendet die zuletzt abgerufenen Standort-Daten.&#xA;Senden ..." id="0x200BC521" />
+  <string src="Standort-Daten erhalten!&#xA;Senden ..." id="0x45089E5E" />
+  <string src="Dieses Spielobjekt ist nicht mehr verfügbar. Suche nach neuen Spielobjekten." id="0x2095C0A6" />
+  <string src="Deine Standortdaten werden abgerufen ..." id="0x99B0916A" />
+  <string src="Spielobjekt wird heruntergeladen ..." id="0xC673D10D" />
+  <string src="Zurück zum Spiel" id="msg_near_return_to_game" />
+  <string src="Aktualisierung läuft. Bitte warten." id="0x2DE5514A" />
+  <string src="Möchtest du &quot;near&quot; aktualisieren?" id="0x1E66B191" />
+  <string src="Für deinen Account wurde die Kindersicherung aktiviert, daher kannst du keine Spielobjekte mit nutzergeneriertem Inhalt versenden." id="0xE3E3FE7D" />
+  <string src="Either you need to connect to the Host PC via a USB cable or no memory card is inserted." id="0x76040224" />
+  <string src="Die Nutzungsbedingungen von &quot;near&quot; wurden aktualisiert. Bitte starte &quot;near&quot; und lies sie dir durch. &#xA;&quot;near&quot; jetzt starten?" id="0xFDBFAA9A" />
+  <string src="Kein Inhalt vorhanden, der sichtbar gemacht werden könnte. Du musst entweder deine &quot;Private Spiele&quot;-Einstellungen ändern oder ein Spiel spielen, das nicht als privates Spiel markiert ist." id="0x502E0C7F" />
+  <string src="Ein Zugriff auf Spielobjekte ist nicht möglich, weil du deine Online-ID nicht sichtbar gemacht hast. Bitte öffne &quot;near&quot; und mache deine ID sichtbar. &quot;near&quot; jetzt starten?" id="0x6238C2C8" />
+  <string src="&quot;near&quot; starten" id="0xBED8E7AB" />
+  <string src="Informationen von &quot;near&quot; treffen ein ..." id="0x5D1410FF" />
+  <string src="Die Aktualisierung von &quot;near&quot; ist abgeschlossen." id="0xEFCC21CE" />
+  <string src="Du hast &quot;near&quot; noch nicht benutzt. Bitte starte &quot;near&quot; und lies dir die Nutzungsbedingungen durch. &#xA;&quot;near&quot; starten?" id="0x690CFAB8" />
+  <string src="Unter den aktuellen Sichtbarkeit-Einstellungen ist ein Zugriff auf Spielobjekte nicht möglich. Öffne &quot;Sichtbarkeit-Einstellungen&quot; in &quot;near&quot; und markiere &quot;Einstellungen speichern&quot;. &#xA;&quot;near&quot; jetzt starten?" id="0x03FC5E10" />
+  <string src="Spielobjekte werden heruntergeladen. Bitte öffne &quot;near&quot; und warte, bis der Download abgeschlossen ist. &#xA;&quot;near&quot; starten?" id="0xEC2103B6" />
+  <string src="Spiel fortsetzen" id="0xD31A08E6" />
+  <string src="&quot;near&quot;-Aktualisierung fortsetzen" id="0x5B1C22D8" />
+  <string src="Senden ..." id="msg_near_sending" />
+  <string src="Zurückgelegte Strecke" id="0xA115FDFE" />
+  <string src="%1 km" id="0x32C4E1C0" />
+  <string src="%1 Meilen" id="0x829F6675" />
+  <string src="O. K." id="msg_ok" />
+  <string src="Wiederholen" id="msg_retry_vb" />
+  <string src="Bitte warten ..." id="msg_wait" />
+</stringset>

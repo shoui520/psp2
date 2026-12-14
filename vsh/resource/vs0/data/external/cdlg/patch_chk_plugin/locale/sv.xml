@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="En ny version av applikationen är tillgänglig." id="0x92D8479C" />
+  <string src="En ny version av applikationen är tillgänglig.&#xA;Du måste gå tillbaka till LiveArea™-skärmen och därefter uppdatera applikationen.&#xA;Du kan uppdatera applikationen med hjälp av uppdateringsikonen på LiveArea™-skärmen." id="0x3B975349" />
+  <string src="Den senaste versionen av applikationen har redan installerats." id="0xA7CA1358" />
+  <string src="Laddar ned applikationsuppdateringsfilen...&#xA;Du kan kontrollera nedladdningens status i notislistan." id="0x9DB77422" />
+  <string src="Fortsätt" id="0xE575FEFD" />
+  <string src="Ladda ned" id="0xA3C8EA77" />
+  <string src="Laddar ned applikationsuppdateringsfilen...&#xA;När nedladdningen har slutförts måste du gå tillbaka till LiveArea™-skärmen och därefter uppdatera applikationen.&#xA;Du kan uppdatera applikationen med hjälp av uppdateringsikonen på LiveArea™-skärmen." id="0x16C20204" />
+  <string src="Kunde inte ladda ned.&#xA;Du kan inte utföra fler nedladdningar nu. Vänta en stund och försök sedan ladda ned på nytt." id="0x162E8F16" />
+  <string src="Kunde inte ladda ned.&#xA;Det finns inte tillräckligt med ledigt utrymme på minneskortet. Frigör minst %1 ledigt utrymme på minneskortet och försök sedan ladda ned på nytt." id="0x14CAE26F" />
+  <string src="Det finns inget PS Vita-kort isatt." id="0x45CEF25C" />
+  <string src="Det finns inget minneskort isatt." id="msg_error_no_mc" />
+  <string src="Du måste avsluta spelet du spelar för att göra detta." id="0x26FCB046" />
+  <string src="Försök igen" id="msg_retry_vb" />
+  <string src="Starta" id="0xDB6A2C26" />
+  <string src="Om du vill uppdatera den här applikationen krävs en uppdatering av systemprogramvaran. Vill du avbryta uppdateringen av applikationen och istället uppdatera systemprogramvaran?" id="0xAC710A16" />
+  <string src="Uppdateringsfilen för den här applikationen har laddats ned.&#xA;Vill du stänga applikationen och installera uppdateringen?" id="0x382B7C4E" />
+  <string src="Uppdatera" id="msg_update_vb" />
+  <string src="Version %1" id="msg_version_variable" />
+</stringset>

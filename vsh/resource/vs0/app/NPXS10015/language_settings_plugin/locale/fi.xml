@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="五十音" id="msg_50on" />
+  <string src="Lisää/muokkaa termejä" id="msg_add_edit_term" />
+  <string src="Lisää termi" id="msg_add_term" />
+  <string src="Automaattiset isot kirjaimet" id="msg_auto_caps" />
+  <string src="倉頡" id="msg_cangjie" />
+  <string src="Järjestelmä sulkee kaikki käytössä olevat sovellukset ottaakseen käyttöön kaikki asetusten muutokset.&#xA;Haluatko jatkaa?" id="0xD9C87BDD" />
+  <string src="Tyhjennä kaikki" id="msg_clear_all" />
+  <string src="Valitut termit poistetaan." id="0xC499B57E" />
+  <string src="Anna vähintään 2 kirjainta." id="0xDF0385D6" />
+  <string src="Joitain termejä ei voitu poistaa." id="0x55820903" />
+  <string src="Ei termejä." id="0x8C66164B" />
+  <string src="Termejä ei voi enää lisätä." id="0x95984587" />
+  <string src="[よみ]にはひらがなだけが登録できます。" id="0xA63FA44B" />
+  <string src="Tekstinsyöttökielet" id="msg_input_languages" />
+  <string src="Näppäimistöt / lisää termejä" id="msg_keyboards_add_terms" />
+  <string src="Valitse tekstin syötössä käytettävä kieli (näppäimistö). Voit myös lisätä sanastoon usein käytettyjä termejä.&#xA;* Et voi lisätä termejä joillekin kielille." id="msg_keyboards_add_terms_info" />
+  <string src="Kieli" id="msg_language" />
+  <string src="Kiina - yksinkertaistettu" id="msg_language_cn_s" />
+  <string src="Kiina - perinteinen (Hong Kong)" id="msg_language_cn_t_hongkong" />
+  <string src="Kiina - perinteinen (Taiwan)" id="msg_language_cn_t_taiwan" />
+  <string src="Saksa" id="msg_language_de" />
+  <string src="Tanska" id="msg_language_dk" />
+  <string src="Englanti (Yhdistynyt kuningaskunta)" id="msg_language_en_uk" />
+  <string src="Englanti (Yhdysvallat)" id="msg_language_en_us" />
+  <string src="Espanja" id="msg_language_es" />
+  <string src="Suomi" id="msg_language_fi" />
+  <string src="Ranska" id="msg_language_fr" />
+  <string src="Italia" id="msg_language_it" />
+  <string src="Japani" id="msg_language_jp" />
+  <string src="Korea" id="msg_language_kr" />
+  <string src="Hollanti" id="msg_language_nl" />
+  <string src="Norja" id="msg_language_no" />
+  <string src="Puola" id="msg_language_pl" />
+  <string src="Portugali (Brasilia)" id="msg_language_pt_br" />
+  <string src="Portugali (Portugali)" id="msg_language_pt_pt" />
+  <string src="Venäjä" id="msg_language_ru" />
+  <string src="Ruotsi" id="msg_language_se" />
+  <string src="Turkki" id="msg_language_tr" />
+  <string src="拼音" id="msg_pinyin" />
+  <string src="Ennustava tekstinsyöttö" id="msg_predictive_text_entry" />
+  <string src="Vakio (QWERTY)" id="msg_standard_qwerty" />
+  <string src="Järjestelmän kieli" id="msg_system_language" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="単語" id="0x37B31096" />
+  <string src="よみ" id="0x013E66FF" />
+  <string src="注音" id="msg_zhuyin" />
+</stringset>

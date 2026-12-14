@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Düğmeleri Ata" id="msg_assign_buttons" />
+  <string src="Bu sistemin düğmelerini, PS3™ sisteminin kablosuz kontrol cihazının düğmeleri gibi kullanılacak şekilde ayarlar." id="msg_assign_buttons_info" />
+  <string src="Bu sistemin düğmelerini, PS3™ sisteminin kablosuz kontrol cihazının düğmeleri gibi kullanabilirsiniz." id="0x9DE62EA9" />
+  <string src="Bu sistemin düğmelerini, PS3™ sisteminin kablosuz kontrol cihazının düğmeleri gibi kullanabilirsiniz. Ayrıca burada gösterilen kombinasyonları da kullanabilirsiniz." id="0x6B637447" />
+  <string src="Bu sistemin düğmelerini, PS3™ sisteminin kablosuz kontrol cihazının düğmeleri gibi kullanabilirsiniz. Arka dokunmatik yüzeyi L2/R2/L3/R3 düğmelerinin yerine de kullanabilirsiniz." id="0x2E85623E" />
+  <string src="Geri" id="msg_back" />
+  <string src="İptal" id="msg_cancel_vb" />
+  <string src="Bağlı PS3™ Sistemini Değiştir" id="msg_change_connected_ps3" />
+  <string src="İnternet Üzerinden Bağlan" id="msg_connect_via_internet" />
+  <string src="Özel Ağ ile Bağlan" id="msg_connect_via_private_network" />
+  <string src="Tekrar gösterme" id="msg_do_not_display_again" />
+  <string src="PS3™ sistemine bağlanılamadı.&#xA;Başka bir cihaz, Uzaktan Oynatma özelliği kullanılarak PS3™ sistemine bağlanmış." id="0x20B93829" />
+  <string src="PS3™ sistemine bağlanılamadı.&#xA;PS3™ sisteminizde [Ağ] &gt; [Uzaktan Oynatma] seçeneklerini belirlediğinizden emin olun." id="0x0B662775" />
+  <string src="PS3™ sistemine bağlanılamadı.&#xA;PS3™ sisteminizde bu sistemle ilişkilendirilmiş hesabı kullanarak PlayStation™Network'e giriş yapıp yapmadığınızı kontrol edin." id="0x32DDC3E1" />
+  <string src="PS3™ sistemine bağlanılamadı.&#xA;PS3™ sisteminizde bu sistemle ilişkilendirilmiş hesabı kullanarak PlayStation™Network'e giriş yaptığınızdan ve PS3™ sisteminizde [Ağ] &gt; [Uzaktan Oynatma] seçeneklerini belirlediğinizden emin olun." id="0x8AE94B2F" />
+  <string src="Zaman sınırı içerisinde PS3™ sistemine bağlanılamadı." id="0x327A6CF6" />
+  <string src="Bu sistem, bağlanmak istediğiniz PS3™ sisteminde kayıtlı değil.&#xA;[Ayarlar] &gt; [Bağlı PS3™ Sistemini Değiştir] seçeneklerinden bu sistemi PS3™ sistemine kaydedin." id="0x32D232E4" />
+  <string src="Bu sistem kaydedilemedi.&#xA;PS3™ sistemine kaydedilebilecek cihaz sayısı üst sınırına erişildi." id="0x7909D710" />
+  <string src="Bu sistem kaydedilemedi.&#xA;PS3™ sisteminizde, [Ayarlar] &gt; [Uzaktan Oynatma Ayarları] &gt; [Cihazı Kaydet] seçeneklerine gidin ve [PS Vita Sistemi] seçeneğini belirlediğinizden emin olun." id="0x6FE8747C" />
+  <string src="Uzaktan Oynatma bağlantısı PS3™ sisteminden sona erdirildi." id="0x028620E4" />
+  <string src="PS3™ sisteminin sistem yazılımını güncellemeniz gerekir." id="0x103D29BC" />
+  <string src="Görüntü Kalitesi" id="msg_image_quality" />
+  <string src="Görüntü kalitesini ayarlar. Görüntü kalitesini arttırırsanız, bazı ortamlarda ses / video atlama söz konusu olabilir." id="msg_image_quality_info" />
+  <string src="-1" id="msg_minus1" />
+  <string src="İleri" id="msg_next" />
+  <string src="Hayır" id="msg_no" />
+  <string src="Normal" id="msg_nrml" />
+  <string src="Tamam" id="msg_ok" />
+  <string src="+1" id="msg_plus1" />
+  <string src="Kaydet" id="0x2225E0F2" />
+  <string src="Kayıt tamamlandı.&#xA;&#xA;Uzaktan Oynatmayı başlatmadan önce, PS3™ sisteminde [Ağ] &gt; [Uzaktan Oynatma] seçeneklerini belirleyin." id="0xBE277B1E" />
+  <string src="Kaydedildiği Sistem:" id="0x422319B9" />
+  <string src="Kaydediliyor...&#xA;Lütfen bekleyin." id="msg_registering" />
+  <string src="Uzaktan Oynatmaya nasıl bağlanmak istediğinizi seçin." id="0xC43A46D9" />
+  <string src="Kaydetmek için PS3™ sisteminizin ekranında aşağıdaki alanda görüntülenen numarayı girin." id="0x0144A1A5" />
+  <string src="Uzaktan Oynatma, bu sistemi kullanarak uzak bir konumdan PS3™ sisteminizde oyun oynamanıza olanak tanıyan bir özelliktir." id="0x82475C8B" />
+  <string src="Öncelikle bu sistemi PS3™ sistemine kaydetmeniz gerekir.&#xA;PS3™ sisteminizde, [Ayarlar] &gt; [Uzaktan Oynatma Ayarları] &gt; [Cihazı Kaydet] seçeneklerine gidin ve ardından [PS Vita Sistemi] seçeneğini belirleyin." id="0xEE7EBEE3" />
+  <string src="Uzaktan Oynatma sırasında bu sistemin düğmelerini kullanmanız gerekir." id="0x96381593" />
+  <string src="Uzaktan Oynatma özelliğini kullanmak için PS3™ sisteminizle ilişkilendirilmiş olan hesabı kullanarak PlayStation™Network'e giriş yapmanız gerekir.&#xA;Ayrıca, PS3™ sisteminizde [Ağ] &gt; [Uzaktan Oynatma] seçeneklerini belirlemeniz gerekir.&#xA;&#xA;PS3™ sisteminizde [Ayarlar] &gt; [Uzaktan Oynatma Ayarları] &gt; [Uzaktan Başlatma] seçeneği [Açık] olarak ayarlandıysa, PS3™ sisteminiz kapatılmış olsa da bağlantı kurulabilir." id="0x54484EEC" />
+  <string src="Uzaktan Oynatmayı başlatmayı kullanmak için PS3™ sisteminde [Ağ] &gt; [Uzaktan Oynatma] seçeneklerini belirlemeniz gerekir.&#xA;&#xA;PS3™ sisteminizde [Ayarlar] &gt; [Uzaktan Oynatma Ayarları] &gt; [Uzaktan Başlatma] seçeneği [Açık] olarak ayarlandıysa, PS3™ sistemi kapatılmış olsa da sistem bağlantı kurabilir." id="0xA60E2F88" />
+  <string src="Bağlanmak istediğiniz PS3™ sisteminde, [Ayarlar] &gt; [Uzaktan Oynatma Ayarları] &gt; [Cihazı Kaydet] seçeneklerine gidin ve [PS Vita Sistemi] seçeneğini belirleyin." id="0x9876C989" />
+  <string src="Bu düğme, PS3™ sisteminin kablosuz kontrol cihazındaki PS düğmesiyle aynı şekilde çalışır." id="0x92C46A49" />
+  <string src="Bu uygulamanın ayarları varsayılan değerlerine geri döndürülecek.&#xA;Devam etmek istediğinizden emin misiniz?" id="0x94F173D1" />
+  <string src="Ayarları geri yüklerseniz, bu uygulamanın ayarları varsayılan değerlerine geri döndürülür." id="0xCD11DFE0" />
+  <string src="Ayarları Geri Yükle" id="msg_restore_settings" />
+  <string src="Sistemi Geri Yükle" id="msg_restore_system" />
+  <string src="Bu sistemi geri yüklerseniz, ayarlarınız varsayılan değerlerine geri yüklenir ve sistem depolama alanındaki tüm veriler silinir." id="0xF84A5CC3" />
+  <string src="Geri Yükle" id="0xC87291EE" />
+  <string src="Geri yükleme tamamlandı." id="0xCC9C1DF9" />
+  <string src="Ayarlar" id="msg_settings" />
+  <string src="Bu sistemin sistem yazılımını güncellemeniz gerekir." id="0x6578516F" />
+  <string src="Tip" id="msg_type" />
+  <string src="Sistem Yazılımını Güncelle" id="msg_update_system_software" />
+  <string src="Lütfen bekleyin..." id="msg_wait" />
+  <string src="Evet" id="msg_yes" />
+</stringset>

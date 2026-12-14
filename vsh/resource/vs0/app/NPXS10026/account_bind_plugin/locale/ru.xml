@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Вы вошли в сеть PlayStation™Network с помощью системы PS3™ и следующей учетной записи." id="0x6C83B943" />
+  <string src="Следующая учетная запись связана с этой системой." id="0xE7D5442E" />
+  <string src="Чтобы связать эту учетную запись, сначала необходимо с ее помощью войти в сеть PlayStation™Network, воспользовавшись системой PS3™, компьютером или другим устройством.&#xA;&#xA;Если используется компьютер, можно войти в сеть на следующем веб-сайте." id="0x5F75FF0D" />
+  <string src="Подключите компьютер к Интернету." id="msg_connect_pc_internet" />
+  <string src="(Адрес электронной почты)" id="0x7BDF597D" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="Введите информацию об учетной записи Sony Entertainment Network, которая будет связана с этой системой." id="0xDD71D45A" />
+  <string src="Доступ в сеть PlayStation™Network с подключенного устройства запрещен или временно приостановлен." id="0xF3B1ACFE" />
+  <string src="Нельзя использовать PlayStation™Network с данной учетной записью.&#xA;Для получения подробных сведений посетите следующий веб-сайт на компьютере.&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x079BB341" />
+  <string src="Неправильный пароль." id="0x7398FC27" />
+  <string src="Связать учетную запись" id="msg_link_this_account" />
+  <string src="Свяжите эту учетную запись с этой системой." id="0x6D436732" />
+  <string src="Чтобы использовать данное приложение, необходимо связать эту систему с учетной записью Sony Entertainment Network.&#xA;Войдите в сеть PlayStation™Network, используя систему PS3™ и учетную запись, которую следует связать с этой системой." id="0x30F128D7" />
+  <string src="Для данного приложения требуется учетная запись Sony Entertainment Network.&#xA;Чтобы продолжить, войдите в сеть PlayStation™Network с помощью системы PS3™." id="0x0A34576C" />
+  <string src="Необходимо связать учетную запись Sony Entertainment Network с этой системой.&#xA;Если учетная запись уже создана, свяжите ее с этой системой на следующем экране.&#xA;Если учетная запись отсутствует, перейдите на указанный веб-сайт, создайте учетную запись, после чего перейдите на следующий экран." id="0x7C5F3473" />
+  <string src="Зарегистрироваться в PlayStation™Network." id="0xA1C23453" />
+  <string src="Войдите в сеть PlayStation™Network с помощью системы PS3™." id="msg_ps3_sign_in" />
+  <string src="Войдите в сеть PlayStation™Network в системе PS3™, используя эту учетную запись." id="0xC6DA8E3C" />
+  <string src="Вы вышли из сети PlayStation™Network в системе PS3™." id="msg_ps3_signed_out_psn" />
+  <string src="Идентификатор входа в сеть" id="msg_signin_id" />
+  <string src="Использовать" id="0x086B25D1" />
+  <string src="Использовать эту учетную запись в этой системе?" id="0xABBB5D05" />
+</stringset>

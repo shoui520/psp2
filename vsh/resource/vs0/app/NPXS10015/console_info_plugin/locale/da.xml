@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tillad videresendelse af medie fra andre enheder" id="msg_allow_media_forwarding_other_devices" />
+  <string src="Program" id="msg_application" />
+  <string src="Download programopdateringsfil" id="msg_application_update_file_download" />
+  <string src="Auto-start-indstillinger" id="msg_auto_start_settings" />
+  <string src="Indstiller hvilke programmer og funktioner, der starter automatisk. Hvis du deaktiverer nogle af de viste elementer, starter disse programmer og funktioner ikke automatisk." id="msg_auto_start_settings_info" />
+  <string src="Kapacitet" id="msg_capacity" />
+  <string src="Systemet lukker alle anvendte programmer for at afspejle ændringerne i dine indstillinger.&#xA;Ønsker du at fortsætte?" id="0xD9C87BDD" />
+  <string src="Kontrollerer..." id="msg_checking" />
+  <string src="Systemet vil lukke alle programmer, der er i brug.&#xA;Ønsker du at fortsætte?" id="msg_close_applications_conf" />
+  <string src="Dato" id="msg_date" />
+  <string src="Slet adgangskode" id="msg_delete_passcode" />
+  <string src="Adgangskoden vil blive slettet." id="msg_delete_passcode_conf" />
+  <string src="PSM kørselspakken vil blive slettet." id="msg_delete_psm_runtime_conf" />
+  <string src="Download" id="msg_download" />
+  <string src="Fejlkode" id="msg_error_code" />
+  <string src="Kunne ikke downloade.&#xA;Du kan ikke foretage flere downloads nu. Vent venligst et stykke tid, og prøv så at downloade igen." id="0x162E8F16" />
+  <string src="Kunne ikke downloade.&#xA;Der er ikke nok ledig plads på hukommelseskortet. Skab mindst %1 ledig plads på hukommelseskortet, og prøv derefter at downloade igen." id="0x14CAE26F" />
+  <string src="Fejlhistorik" id="msg_error_history" />
+  <string src="Intet hukommelseskort er indsat." id="msg_error_no_mc" />
+  <string src="Mislykkedes" id="msg_failed" />
+  <string src="Ledig plads" id="msg_free_space" />
+  <string src="Aktivér HDMI-enhedens link" id="msg_hdmi_device_link" />
+  <string src="ICCID" id="msg_iccid" />
+  <string src="IMEI" id="msg_imei" />
+  <string src="Meddelelser om immateriel ejendomsret" id="msg_intellectual_property_notices" />
+  <string src="MAC adresse" id="msg_mac_address" />
+  <string src="MAC-adresse (LAN-kabel)" id="msg_mac_address_lan" />
+  <string src="MAC-adresse (Wi-Fi)" id="0x88949CE2" />
+  <string src="Administrér indhold på hukommelseskort" id="0xF9149E84" />
+  <string src="Hukommelseskort" id="msg_mc" />
+  <string src="Indstillinger for videresendelse af medie" id="msg_media_forwarding_settings" />
+  <string src="Meddelelse" id="msg_message" />
+  <string src="1 minut" id="0x7D9EEEB2" />
+  <string src="%1 minutter" id="0x04A9BD22" />
+  <string src="Mobilt netværk" id="msg_mobile_network" />
+  <string src="NAT-type" id="msg_nat_type" />
+  <string src="Der findes ingen historik." id="msg_no_history" />
+  <string src="Kan ikke downloade ved hjælp af dette system." id="0xB7548437" />
+  <string src="1 dag" id="0xAF524F0E" />
+  <string src="1 time" id="0x3A1A5491" />
+  <string src="Adgangskode" id="msg_passcode" />
+  <string src="Telefonnummer" id="msg_phone_number" />
+  <string src="Forbereder download...&#xA;Vent venligst." id="0xF0C10BDE" />
+  <string src="PSM kørselspakke" id="msg_psm_runtime" />
+  <string src="Downloader PSM kørselspakkens opdateringsfil...&#xA;Du kan kontrollere downloadforløbet i meddelelseslisten." id="0x71577CCC" />
+  <string src="Den seneste version af PSM kørselspakke er allerede installeret." id="0x86A9B626" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="En ny version af PSM kørselspakken er tilgængelig.&#xA;Opdateringen vil starte." id="0x4E499760" />
+  <string src="Opdateringsfilen til PSM kørselspakken er blevet downloadet." id="0x6E21B39D" />
+  <string src="Aktiver tænding af systemet fra netværk" id="msg_remote_start" />
+  <string src="Seneste nulstilling" id="msg_reset_date" />
+  <string src="Nulstil" id="msg_reset_vb" />
+  <string src="PlayStation®4, PlayStation®3, PSP™ (PlayStation®Portable) og PlayStation®Vita-kort er dets produktnavne." id="0x9276B07D" />
+  <string src="&quot;%1&quot; og &quot;PlayStation&quot; er registrerede varemærker tilhørende Sony Interactive Entertainment Inc." id="0xC7F4B209" />
+  <string src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot; og &quot;LIVEAREA&quot; er varemærker tilhørende samme virksomhed." id="0x824507B5" />
+  <string src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;PocketStation&quot;, &quot;nasne&quot; og &quot;LIVEAREA&quot; er varemærker tilhørende samme virksomhed." id="0xA885DCA2" />
+  <string src="Indstil en adgangskode for at tillade videresendelse af medie fra andre enheder." id="0xB51D6C4F" />
+  <string src="System" id="msg_system" />
+  <string src="Systeminformation" id="msg_system_information" />
+  <string src="Systemsoftware" id="msg_system_software" />
+  <string src="Tid" id="msg_time" />
+  <string src="Type %1" id="0xE1E9CDFA" />
+  <string src="Ikke indstillet" id="0x033882EE" />
+  <string src="Opdater" id="msg_update_vb" />
+  <string src="Upload" id="msg_upload" />
+  <string src="Forbrug" id="msg_usage" />
+  <string src="Forbrugsdate vil blive nulstillet." id="msg_usage_reset_conf" />
+  <string src="USB-strømforsyning" id="msg_usb_power_supply" />
+  <string src="USB-forbindelsen vil blive afbrudt og derefter genoprettet for at ændre indstillingen.&#xA;Ønsker du at fortsætte?" id="0xCFD0D2DC" />
+  <string src="Betjen med systemets knapper" id="msg_use_system_button" />
+  <string src="Systemets knapper kan også bruges til at betjene hjemmeskærmen og programmer. Denne indstilling fungerer kun med visse funktioner." id="msg_use_system_button_info" />
+  <string src="-" id="msg_value_none" />
+  <string src="%1 timer" id="0x95E84DEB" />
+  <string src="Version %1" id="msg_version_variable" />
+</stringset>

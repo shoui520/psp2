@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="許可する" id="msg_allow" />
+  <string src="許可しない" id="msg_do_not_allow" />
+  <string src="PS VitaまたはPS TVのFacebook機能はご利用いただけなくなりました。" id="0xB6EC6B9B" />
+  <string src="このアプリケーションのFacebook機能はご利用になれなくなりました。" id="0x550F495B" />
+  <string src="Facebookのサーバーと接続できませんでした。&#xA;しばらくしてからもう一度試してください。" id="0xCB616026" />
+  <string src="あなたのアカウントでは、この機能のご利用は許可されていません。" id="msg_error_use_this_service_subaccount" />
+  <string src="Facebook" id="msg_facebook" />
+  <string src="&quot;%1&quot;が、Facebookのプロフィールの基本情報にアクセスすることをリクエストしています。基本情報へのアクセスを許可しますか？&#xA;[許可する]を選ぶと、Facebook対応アプリケーションが、あなたの基本情報にアクセスできるようになり、またこの情報をアプリケーション内で他のユーザーに見せることがあります。基本情報には、名前、プロフィール写真、性別、ネットワーク、ユーザーID、友達リスト、その他あなたが公開している情報が含まれます。&#xA;この設定は、ホーム画面で[設定] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [アプリケーションからのアクセスを許可する]であとで変更できます。" id="0x9256C1F4" />
+  <string src="メールアドレス" id="msg_fb_email" />
+  <string src="メールアドレスかパスワードが間違っています。" id="0xFAC09E9B" />
+  <string src="ログイン" id="msg_fb_login" />
+  <string src="&quot;%1&quot;が、Facebookのプロフィールの基本情報にアクセスすることをリクエストしています。&#xA;この画面でFacebookにログインすると、Facebook対応アプリケーションがあなたの基本情報にアクセスできるようになり、またこの情報をアプリケーション内で他のユーザーに見せることがあります。基本情報には、名前、プロフィール写真、性別、ネットワーク、ユーザーID、友達リスト、その他あなたが公開している情報が含まれます。&#xA;この設定は、ホーム画面で[設定] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [アプリケーションからのアクセスを許可する]であとで変更できます。" id="0xBC990EBE" />
+  <string src="アクセス許可の依頼" id="msg_fb_request_for_permission" />
+  <string src="&quot;%1&quot;が以下のことをするための許可をリクエストしています。" id="0x1979F4A8" />
+  <string src="Facebookのアカウントをお持ちでない場合は、パソコンでwww.facebook.com からアカウントを作成してください。" id="0x301B1E2A" />
+</stringset>

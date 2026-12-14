@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Aceptar" id="msg_accept" />
+  <string src="Atrás" id="msg_back" />
+  <string src="La carga de la batería está baja.&#xA;Conecta el adaptador AC." id="0x64E52B14" />
+  <string src="La carga de la batería está baja.&#xA;Conecta el adaptador AC y luego espera a que se cargue la batería.&#xA;&#xA;La actualización se iniciará automáticamente cuando el nivel de carga sea lo suficientemente alto para realizar la actualización." id="0x341316A3" />
+  <string src="Cancelar" id="msg_cancel_vb" />
+  <string src="Conecta el mando inalámbrico mediante un cable USB, y luego pulsa el botón PS." id="0xA3B857E9" />
+  <string src="Conecta el PC a Internet." id="msg_connect_pc_internet" />
+  <string src="Conecta el sistema PS3™ a Internet." id="0xBBBB4C20" />
+  <string src="Conecta el sistema a un PC usando un cable USB." id="0xF596DFBC" />
+  <string src="Conecta el sistema a un sistema PS3™ usando un cable USB." id="msg_connect_system_ps3_usb" />
+  <string src="Copiando archivo de actualización..." id="0x08760540" />
+  <string src="Para obtener más información, visita el sitio web de Sony Interactive Entertainment de tu región." id="msg_detailed_information_sce_site" />
+  <string src="" id="0xBCF367FF" />
+  <string src="" id="0x52611FF8" />
+  <string src="Aceptar" id="msg_enter" />
+  <string src="La carga de la batería está baja.&#xA;Debes conectar el adaptador AC y cargar la batería antes de realizar la actualización." id="0xC7E36C83" />
+  <string src="No se ha podido conectar al PC.&#xA;Se está creando en el PC la base de datos para este sistema." id="0xEF8264A0" />
+  <string src="No se ha podido conectar al PC.&#xA;Comprueba que el asistente del gestor de contenido está activo en el PC.&#xA;Cuando el asistente del gestor de contenido esté activo, aparecerá un icono en el área de notificación." id="msg_error_connect_pc_start_cma_guide2" />
+  <string src="No se ha podido conectar al sistema PS3™." id="msg_error_connect_ps3" />
+  <string src="No se ha podido conectar al servidor." id="msg_error_connect_server" />
+  <string src="Se ha producido un error grave.&#xA;Contacta a la asistencia técnica para obtener ayuda." id="0x65E8C179" />
+  <string src="El archivo está dañado." id="msg_error_file_corrupted" />
+  <string src="No se ha podido encontrar el archivo de actualización." id="0x1BC79B39" />
+  <string src="No se ha podido encontrar el archivo de actualización para la versión %1 o posterior." id="0x3D51E1F3" />
+  <string src="No se puede acceder a la tarjeta PS Vita." id="0x97F5C722" />
+  <string src="No se ha insertado ninguna tarjeta PS Vita." id="0x45CEF25C" />
+  <string src="No hay ninguna tarjeta de memoria insertada." id="msg_error_no_mc" />
+  <string src="Ha ocurrido un error." id="msg_error_occurred" />
+  <string src="El PC se ha desconectado." id="msg_error_pc_disconnected" />
+  <string src="El sistema PS3™ se ha desconectado." id="msg_error_ps3_disconnected" />
+  <string src="No se ha podido conectar al servidor dentro del tiempo límite." id="msg_error_server_connect_timeout" />
+  <string src="Este servidor se encuentra fuera de servicio por motivos de mantenimiento." id="msg_error_server_maintenance" />
+  <string src="Se ha producido un error grave en el software del sistema.&#xA;El sistema se reiniciará." id="0xF91B07B7" />
+  <string src="Se ha producido un error del software del sistema.&#xA;El sistema se ha iniciado en modo seguro.&#xA;&#xA;Para resolver el problema, selecciona un elemento en el menú de la siguiente pantalla." id="0x40A9F32D" />
+  <string src="Este software del sistema no puede usarse con este sistema." id="0x5E4B250A" />
+  <string src="Formatear tarjeta de memoria" id="msg_format_mc" />
+  <string src="Todos los datos de la tarjeta de memoria se eliminarán.&#xA;¿Seguro que quieres continuar?" id="0xBFC9F606" />
+  <string src="Todos los datos de las tarjetas de memoria (internas y extraíbles) se eliminarán.&#xA;¿Deseas continuar?" id="0xC6EEDE60" />
+  <string src="Formateando...&#xA;No extraigas la tarjeta de memoria ni apagues el sistema." id="0xA5B3C266" />
+  <string src="Se ha extraído la tarjeta PS Vita." id="0x96F41016" />
+  <string src="Si no aceptas el acuerdo de usuario, no podrás realizar la actualización.&#xA;¿Quieres cancelar la actualización?" id="0x1B35862A" />
+  <string src="Está disponible una nueva versión del software del sistema." id="msg_new_updatefile_found" />
+  <string src="Siguiente" id="msg_next" />
+  <string src="No" id="msg_no" />
+  <string src="No aceptar" id="msg_not_accept" />
+  <string src="OK" id="msg_ok" />
+  <string src="Preparando..." id="0x110D24DB" />
+  <string src="Reconstruir la base de datos puede tardar varias horas.&#xA;¿Seguro que quieres continuar?" id="0x119D4699" />
+  <string src="Se necesita una tarjeta PS Vita con la versión %1 o superior del archivo de actualización." id="0x39497B68" />
+  <string src="Restaurar el sistema" id="msg_restore_system" />
+  <string src="Los siguientes ajustes volverán a sus valores predeterminados y se eliminarán los datos del almacenamiento del sistema.&#xA;¿Seguro que quieres continuar?" id="msg_restore_system_conf" />
+  <string src="Restaurando...&#xA;No apagues el sistema." id="msg_restoring_notice" />
+  <string src="Modo seguro" id="0x20E507D9" />
+  <string src="* Debes usar los botones del sistema para navegar en este menú." id="0x206E7194" />
+  <string src="Reconstruye base de datos" id="0x277AF085" />
+  <string src="Reinicia el sistema" id="0x41F07F84" />
+  <string src="Actualización del sistema" id="msg_system_update" />
+  <string src="One or more settings are not valid." id="0xCBCC509C" />
+  <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
+  <string src="Update Using Storage Media" id="msg_tool_update_using_storage_media" />
+  <string src="¿Quieres actualizar el software del sistema?&#xA;&#xA;No apagues el sistema durante la instalación. De lo contrario, tu sistema podría verse dañado.&#xA;Una vez iniciada la actualización no podrás volver a la versión anterior del software del sistema." id="msg_update_conf" />
+  <string src="Actualizar desde la tarjeta PS Vita" id="msg_update_gc" />
+  <string src="Ya está instalada la versión más reciente del software del sistema." id="msg_update_latest_ver" />
+  <string src="Nuevas funciones de la versión %1" id="msg_update_new_features" />
+  <string src="Actualizar mediante una conexión a un PC" id="msg_update_pc" />
+  <string src="Actualizar mediante una conexión a un sistema PS3™" id="msg_update_ps3" />
+  <string src="Actualizar software del sistema" id="msg_update_system_software" />
+  <string src="Actualizar desde dispositivo de almacenamiento USB" id="0xA71C4358" />
+  <string src="Conecta un dispositivo de almacenamiento USB que contiene un archivo de actualización para la versión %1 o posterior.&#xA;Puede retirarse el mando inalámbrico.&#xA;Puedes descargar el archivo de actualización desde el sitio web de Sony Interactive Entertainment." id="0xE6CF0DB6" />
+  <string src="Actualizar" id="msg_update_vb" />
+  <string src="Versión %1" id="msg_version_variable" />
+  <string src="Espera un momento..." id="msg_wait" />
+  <string src="Sí" id="msg_yes" />
+</stringset>

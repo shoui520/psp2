@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tyhjennä kaikki" id="msg_clear_all" />
+  <string src="Ystävät" id="msg_friends" />
+  <string src="Ei vielä ystäviä." id="msg_no_friends" />
+  <string src="Online-tunnus" id="msg_online_id" />
+  <string src="Online-tila" id="msg_online_status" />
+  <string src="Voit valita enintään %1 pelaajaa." id="0x59CAB969" />
+  <string src="-" id="msg_value_none" />
+</stringset>

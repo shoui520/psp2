@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="store_checkout_dialog_plugin">
+  <pagetable>
+    <page id="page0">
+      <plane style="background_style" id="background">
+        <layout_hint alpha="1" size="960, 544, 0" id="background_layout" pos="0, 0, 0" />
+      </plane>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane color="0.5, 0.1, 0.1, 0.5" id="background_style" planeobj="background" />
+  </styletable>
+</resource>

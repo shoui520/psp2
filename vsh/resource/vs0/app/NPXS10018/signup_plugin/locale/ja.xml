@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="年齢別レーティングについて" id="msg_about_ratings_pc" />
+  <string src="Storeについて" id="msg_about_us" />
+  <string src="同意する" id="msg_accept" />
+  <string src="アカウント情報の確認" id="0xE11ED089" />
+  <string src="完了" id="0x61816B53" />
+  <string src="アカウント情報" id="msg_account_information" />
+  <string src="アカウント情報を更新しました。" id="0xE66F6E29" />
+  <string src="アカウントの種類" id="msg_account_types" />
+  <string src="住所と番地 1" id="msg_address1" />
+  <string src="住所と番地 2" id="msg_address2" />
+  <string src="" id="0x4DC129F7" />
+  <string src="ビル、マンション名" id="msg_address3" />
+  <string src="" id="0xE5318E62" />
+  <string src="住所" id="0x000D13B1" />
+  <string src="作成中のサブアカウントは、マスターアカウント &quot;%1&quot; に登録されます。" id="0x955DB0B7" />
+  <string src="*" id="msg_asterisk" />
+  <string src="戻る" id="msg_back" />
+  <string src="基本情報" id="msg_basic_information" />
+  <string src="クレジットカード情報" id="msg_billing_information" />
+  <string src="" id="0x21D433DE" />
+  <string src="" id="0x72A6A239" />
+  <string src="次の画面に進む前に正しい情報が入力されていることをご確認ください。アスタリスク(*)がついた項目はあとでは変更できません。" id="0xAB915F94" />
+  <string src="アスタリスク(*)がついた項目はアカウント作成後は変更できません。" id="0x078E487F" />
+  <string src="市区町村" id="msg_city" />
+  <string src="アカウントの作成後に、Eメールアドレスを確認するためにメッセージが送信されます。正しいEメールアドレスが入力されているか確認してください。" id="0x911265BD" />
+  <string src="以下の内容でアカウントを作成します。&#xA;情報が正しいことを確認して、[確定]を選んでください。" id="0xF0C99E06" />
+  <string src="確定" id="0x1D41314F" />
+  <string src="このEメールアドレスで正しいですか？" id="0xA1CEBB1B" />
+  <string src="Eメールアドレスを間違えると、PlayStation™Networkからの重要な情報をお届けできません。正しいEメールアドレスが入力されているか確認してください。" id="0x3B4523A4" />
+  <string src="著作権/商標について" id="msg_copyright_trademark_notice" />
+  <string src="お住まいの国/地域" id="msg_country_residence" />
+  <string src="新しいアカウントを作成する" id="msg_create_new_account" />
+  <string src="Sony Entertainment Networkのアカウントをお持ちでない方は、こちらを選んでください。" id="0x48AD7969" />
+  <string src="サブアカウントを作成する" id="0x497D8C1A" />
+  <string src="有効期限" id="0xB2652B02" />
+  <string src="名義人(ローマ字)" id="0x01E16B30" />
+  <string src="" id="0x0A603F1E" />
+  <string src="クレジットカード番号" id="0xED922D2E" />
+  <string src="セキュリティーコード" id="0xE7B3A25F" />
+  <string src="* クレジットカードの3桁または4桁の番号" id="0x600FCB50" />
+  <string src="" id="0x2D445884" />
+  <string src="クレジットカード種類" id="0x5A989DC1" />
+  <string src="生年月日" id="msg_date_of_birth" />
+  <string src="日" id="msg_dd" />
+  <string src="あなたはアカウントを作成するための条件を満たしていません。" id="0xC359A210" />
+  <string src="(Eメールアドレス)" id="0x7BDF597D" />
+  <string src="(携帯電話以外のEメールアドレス)" id="0xC6386AD8" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="&quot;%1&quot; へEメールのメッセージを送信しました。&#xA;メッセージに記載された指示に従って、パソコンを使ってサブアカウントを作成してください。" id="0x8AF5D54C" />
+  <string src="&quot;%1&quot; へEメールのメッセージを送信しました。&#xA;メッセージに記載された指示に従って、パソコンを使ってパスワードを変更してください。" id="0xCFEF0105" />
+  <string src="このEメールアドレスが無効な場合は、この操作をキャンセルしてください。" id="0x4CC124E8" />
+  <string src="" id="0xAFA4C918" />
+  <string src="その場合は、有効なEメールアドレス(携帯電話以外)を用意して、インフォメーションセンターにお問い合わせください。" id="0x128E2B03" />
+  <string src="" id="0xAF6D17F8" />
+  <string src="주민등록상의 생년월일을 입력해 주십시오." id="0xAED623CB" />
+  <string src="保護者のアカウント(マスターアカウント)の情報を入力してください。" id="0x77505F49" />
+  <string src="以下の条件に合うことを確認して、パスワードを入力してください。" id="0x21FE7D2C" />
+  <string src="住所を正しく入力してください。" id="0x84A8F1B0" />
+  <string src="入力した情報は使えません。" id="0x305E6DDF" />
+  <string src="선택된 국가/지역에서는 이 기기를 통해 신규 개정을 개설하실 수 없습니다.&#xA;PC에서 PlayStation™Network 공식 웹사이트를 통해 등록해 주십시오." id="0xEDDAFC59" />
+  <string src="クレジットカードの期限が切れています。&#xA;他のクレジットカードをご利用ください。" id="0xD284CD71" />
+  <string src="無効な文字が入力されています。" id="0xD25537E8" />
+  <string src="クレジットカード情報が無効です。&#xA;正しく入力されているか確認してください。" id="0xDDB985B6" />
+  <string src="これ以上のSony Entertainment Networkのアカウントを本機に登録することはできません。" id="0xCF31F8FD" />
+  <string src="あなたのアカウントではPlayStation™Networkがご利用になれません。&#xA;詳しくはパソコンで以下のWebサイトをご覧ください。&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x079BB341" />
+  <string src="入力したサインインIDはマスターアカウントのものではありません。" id="0xE214C7EA" />
+  <string src="このオンラインIDはすでに使われています。" id="0x3031F7B0" />
+  <string src="マスターアカウントとサブアカウントの国/地域は同じである必要があります。" id="0x1DDCA272" />
+  <string src="このクレジットカード情報はこれ以上のアカウントには登録できません。" id="0x3498373E" />
+  <string src="クレジットカード情報を登録できません。&#xA;クレジットカードの登録内容や利用状況を確認したうえで、数日経ってからもう一度試してください。" id="0x72A0AEA5" />
+  <string src="" id="0xDBBD3AB1" />
+  <string src="1つのマスターアカウントに登録できるサブアカウントは6件までです。" id="0x57C1B47D" />
+  <string src="サインインID(Eメールアドレス)が正しくありません。" id="0x462FD403" />
+  <string src="サインインIDかパスワードが間違っています。" id="0x0DDF4EC9" />
+  <string src="女性" id="msg_female" />
+  <string src="名" id="msg_first_name" />
+  <string src="性別(任意)" id="msg_gender_optional" />
+  <string src="고객님이 입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot;은 연령(만 20세 이상, 만 16세 이상 만 20세 미만) 및 거주국가에 따라 계정 작성 절차를 구분하기 위한 것이며, 계정 작성이 완료되기 전까지는 수집 및 저장되지 않습니다.&#xA;입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot; 및 이후 화면의 계정 작성 절차에서 입력하는 항목 중 &quot;(선택 사항)&quot;이라고 기재되어 있지 않은 모든 항목은 필수 입력 사항입니다. 만 16세 미만은 2011년 11월 20일부터 시행되는 &quot;청소년보호법&quot;(셧다운제도)에 따라 가입하실 수 없습니다." id="0x2DAE2CCB" />
+  <string src="健康のためのご注意" id="msg_health_warnings" />
+  <string src="ここで入力する情報は他のプレーヤーには公開されません。" id="0x9490B308" />
+  <string src="言語" id="msg_language" />
+  <string src="姓" id="msg_last_name" />
+  <string src="クレジットカードがお手元にない場合、クレジットカード情報を削除することでこのアカウントを本機に登録することができます。クレジットカード情報は、お買い物するときにまた登録できます。&#xA;クレジットカード情報を削除しますか？" id="0xC0EFD95D" />
+  <string src="他の機器で作成済みのアカウントをご利用になる場合は、こちらを選んでください。" id="0xA66BD934" />
+  <string src="住所検索" id="0xF8806339" />
+  <string src="このアカウントでPlayStation™Networkをご利用になるには、追加で情報の登録が必要です。" id="0x65C951A3" />
+  <string src="このアカウントでPlayStation™Networkをご利用になるには、追加で情報の登録が必要です。&#xA;保護者と一緒に手続きしてください。" id="0x51414B1B" />
+  <string src="男性" id="msg_male" />
+  <string src="マスターアカウント" id="msg_master_account" />
+  <string src="マスターアカウントではPlayStation™Networkのすべての機能をご利用になれます。%1歳以上の方が対象です。" id="msg_master_account_guide" />
+  <string src="マスターアカウントが必要です" id="msg_master_account_required" />
+  <string src="マスターアカウント(保護者用)" id="msg_master_account_title" />
+  <string src="月" id="msg_mm" />
+  <string src="" id="0x55A2615E" />
+  <string src="利用規約およびプライバシーポリシーに同意しないと、PlayStation™Networkをご利用になれません。&#xA;&#xA;アカウントの作成をキャンセルしますか？" id="0x5D911318" />
+  <string src="次へ" id="msg_next" />
+  <string src="今クレジットカードが手元にありません" id="0x39EAA48B" />
+  <string src="* ハイフン不要" id="msg_no_hyphens_required" />
+  <string src="* ハイフン不要 例) 1010001" id="0xF4DC83C7" />
+  <string src="同意しない" id="msg_not_accept" />
+  <string src="希望しない" id="0x32A8B2EB" />
+  <string src="＜保護者の方へ＞" id="msg_note_to_parent" />
+  <string src="＜重要＞" id="msg_notices" />
+  <string src="この画面で[OK]を選ぶと、&quot;%1&quot; へEメールのメッセージを送信します。&#xA;メッセージに記載された指示に従って、パソコンを使ってパスワードを変更してください。" id="0x8F322688" />
+  <string src="オンラインID" id="msg_online_id" />
+  <string src="オンラインIDはPlayStation™Network上に公開されるあなたの名前です。ネットワークゲームで遊ぶときや、その他のネットワーク機能を使用するときに表示されます。&#xA;以下の注意をよく読み、オンラインIDを作成してください。" id="msg_online_id_info" />
+  <string src="3～16文字で入力してください。" id="0xE38ABDC6" />
+  <string src="英字、数字、ハイフン(-)、アンダーバー(_)が使えます。" id="0xF95C5E43" />
+  <string src="初めの文字は英字にしてください。" id="0x780F5C22" />
+  <string src="オンラインIDには個人を特定できる情報は含めないでください。" id="0xEA572953" />
+  <string src="オンラインIDはアカウント作成後には変更できません。" id="0x865218F6" />
+  <string src="英字の大文字と小文字は区別されません。" id="0x17F8D7D0" />
+  <string src="オンラインIDにはパスワードと同じものは使用できません。" id="0x27C40C12" />
+  <string src="入力したオンラインIDは使用できません。&#xA;他のオンラインIDを入力してください。" id="0x19FB97E6" />
+  <string src="" id="0x5AB351D2" />
+  <string src="" id="0xFF627BE7" />
+  <string src="PlayStation®関連の商品やサービスについて、ソニー・インタラクティブエンタテインメントからのお知らせを希望しますか？" id="0xB1425DE8" />
+  <string src="" id="0x78109AC9" />
+  <string src="" id="msg_optin_yes_psn" />
+  <string src="" id="0x14E19884" />
+  <string src="はい、希望します。" id="0x07E0C05F" />
+  <string src="" id="0x79A97571" />
+  <string src="" id="0xC0057794" />
+  <string src="" id="0x52FF29A9" />
+  <string src="" id="0xF77CE591" />
+  <string src="" id="0x5FEE70C5" />
+  <string src="" id="0xE4A56C8B" />
+  <string src="" id="0x09FBC721" />
+  <string src="" id="0xB3D46296" />
+  <string src="パスワードの再入力" id="msg_password_reenter" />
+  <string src="パソコンが必要です" id="msg_pc_required" />
+  <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xABF7442F" />
+  <string src="名前" id="0x5231C770" />
+  <string src="郵便番号" id="msg_postal_code" />
+  <string src="プライバシーポリシー" id="msg_pp" />
+  <string src="あなたのアカウントにはクレジットカード情報が登録されています。&#xA;登録されたクレジットカード情報を確認するため、お手元にクレジットカードを用意してください。" id="0x7AE60324" />
+  <string src="PlayStation™Network" id="msg_psn" />
+  <string src="お預かりする個人情報はプライバシーポリシーに基づき保有および利用されます。" id="0x8BCAF568" />
+  <string src="" id="0xAF642262" />
+  <string src="" id="0x9345433C" />
+  <string src="PlayStation™Networkからのお知らせ" id="0x2DDB97A2" />
+  <string src="" id="0xFA0D0A82" />
+  <string src="" id="0x76535D57" />
+  <string src="このマスターアカウントのパスワードはもうご利用になれません。&#xA;パスワードを変更する必要があります。" id="0xE28E2506" />
+  <string src="8文字以上で入力してください。" id="0xFE9BC4DB" />
+  <string src="* 英字と数字を含む8文字以上" id="0x0D7F17E3" />
+  <string src="英字と数字を含めてください。" id="0xBDC9EA3D" />
+  <string src="同じ文字を3つ以上連続させることはできません。" id="0x60695FB3" />
+  <string src="パスワードは正しく2回入力してください。" id="0x33750881" />
+  <string src="英字の大文字と小文字は区別されます。" id="0x6C6D342D" />
+  <string src="サインインID(Eメールアドレス)やオンラインIDは使用できません。" id="0xA7DA53ED" />
+  <string src="他のアカウントやサービスで使用しているパスワードは使用しないでください。" id="0x9F38B5A5" />
+  <string src="希望する" id="0x269D6E9A" />
+  <string src="入力した情報に間違いがあります。入力し直してください。" id="0xD95AAAA5" />
+  <string src="以下の条件に合うことを確認して、オンラインIDを入力し直してください。" id="0x61E9A49C" />
+  <string src="以下の条件に合うことを確認して、パスワードを入力し直してください。" id="0x970B278B" />
+  <string src="更新" id="msg_refresh_vb" />
+  <string src="PlayStation™Networkへの接続をリトライしますか？&#xA;[いいえ]を選ぶとアカウントの作成がキャンセルされます。" id="0xC8515C03" />
+  <string src="" id="0x7CF8D9E6" />
+  <string src="パスワードを忘れた場合に必要になる情報です。" id="0x7E7224CE" />
+  <string src="サインインID" id="msg_signin_id" />
+  <string src="お送りするメールを受信または表示できない場合があるため、携帯電話のEメールアドレスは使用できません。" id="0x00835562" />
+  <string src="すでにサインインIDとして使用されているEメールアドレスは使用できません。" id="0xA44AC362" />
+  <string src="サインインID(Eメールアドレス)は、PlayStation™Networkをご利用になるために必要なIDです。" id="0x2B5990C8" />
+  <string src="サインインID(Eメールアドレス)は、他のプレーヤーには公開されません。" id="0xBC394C98" />
+  <string src="入力したサインインID(Eメールアドレス)は使用できません。&#xA;他のEメールアドレスを入力してください。" id="0xDBE504BC" />
+  <string src="サインイン情報" id="msg_signin_information" />
+  <string src="" id="msg_software_usage_terms_scee" />
+  <string src="" id="0x98988AC0" />
+  <string src="都道府県" id="msg_state" />
+  <string src="" id="0xCDBA8ADE" />
+  <string src="" id="0xA202F521" />
+  <string src="" id="0x30DE7716" />
+  <string src="%1さい以下の方は保護者(ほごしゃ)といっしょにアカウントをつくってください。" id="0xBBD1DFD4" />
+  <string src="お子様のアカウント(サブアカウント)を作成するには、お子様の個人情報を提供していただく必要があります。PlayStation™Networkのサービスには、ゲームソフト会社等のサービス運営会社によって運営されているものがあります。お子様がこのようなサービスにアクセスする場合には、お子様の個人情報がこれらのサービス運営会社へ提供されます。お子様の個人情報の提供に同意する場合は[次へ]を選んでください。" id="0xBF9A1DB7" />
+  <string src="PlayStation™Networkより、マスターアカウントのEメールアドレスへメッセージが送信されます。メッセージに記載された指示に従って、パソコンを使ってサブアカウントを作成してください。" id="0x627B7B8B" />
+  <string src="" id="0x80F601A4" />
+  <string src="" id="0x57022B47" />
+  <string src="%1歳以下の方は保護者と一緒にアカウントを作成してください。" id="0x24EF2A85" />
+  <string src="サブアカウントによるお買い物は、マスターアカウントのウォレットから支払われます。" id="0xBD209AFA" />
+  <string src="マスターアカウントの [サブアカウント管理]で登録されたサブアカウントの利用限度額を設定することができます。" id="0xE105B700" />
+  <string src="サブアカウントにも利用規約とプライバシーポリシーが適用されます。" id="0xAAD9B38F" />
+  <string src="" id="0x497E1F89" />
+  <string src="サブアカウントは%1歳以下の方のためのアカウントです。サブアカウントは保護者のアカウント(マスターアカウント)に登録されます。" id="0x9D6A33ED" />
+  <string src="サブアカウントでお買い物をしたときには、マスターアカウントのウォレットから支払われます。&#xA;* ウォレットはPlayStation®Storeなどで利用するオンライン上のお財布です。ウォレットにはクレジットカードなどからあらかじめチャージ(入金)しておく必要があります。ウォレットにチャージできるのはマスターアカウントだけです。" id="0x293F1978" />
+  <string src="サブアカウントはマスターアカウントによって管理されます。サブアカウントを作成する前に、マスターアカウントを作成してください。" id="0xE1B6BC88" />
+  <string src="マスターアカウントは、パソコンやPS3™などで作成できます。パソコンでマスターアカウントを作成するには、以下のWebサイトをご覧ください。" id="0x8C569C67" />
+  <string src="サブアカウント(お子様用)" id="msg_sub_account_title" />
+  <string src="お子様のアカウント(サブアカウント)を作成するには、保護者のアカウント(マスターアカウント)が必要です。" id="0x24D8B314" />
+  <string src="マスターアカウントでは、登録されたサブアカウントによるPlayStation™Networkの利用制限を設定することができます。" id="0xE1A3AEFE" />
+  <string src="マスターアカウントを作成していない場合、この操作を終了し、先にマスターアカウントを作成してください。&#xA;マスターアカウントをお持ちの場合は、次の画面に進んでください。" id="0x38F32FE7" />
+  <string src="画面の指示に従ってマスターアカウントの情報を入力すると、マスターアカウントのEメールアドレスへメッセージが送信されます。メッセージに記載された指示に従って、パソコンを使ってサブアカウントを作成してください。" id="0x1CBC080D" />
+  <string src="パソコンを使ってサブアカウントを作成したあと、本機のホーム画面で[設定] &gt; [PlayStation™Network] &gt; [サインアップ] &gt; [作成済みのアカウントを利用する]を選んで、サブアカウントを本機に登録してください。" id="0x8319420B" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="%1さん、ご登録ありがとうございました。&#xA;&#xA;PlayStation™Networkが提供する豊富なエンターテインメントをお楽しみください。" id="0x05885930" />
+  <string src="%1さん、ご登録ありがとうございました。&#xA;&#xA;&quot;%2&quot;へEメールのメッセージを送信しました。&#xA;メッセージに記載された指示に従って手続きしてください。&#xA;&#xA;PlayStation™Networkが提供する豊富なエンターテインメントをお楽しみください。" id="0x34E93263" />
+  <string src="このオンラインIDは使用できます。" id="0x65F2F873" />
+  <string src="利用規約" id="msg_tosua" />
+  <string src="利用規約" id="msg_tosua_abbreviated" />
+  <string src="利用規約/プライバシーポリシー" id="msg_tosua_pp" />
+  <string src="入力したサインインID(Eメールアドレス)でPlayStation™Networkをご利用になるには、追加で情報の登録が必要です。&#xA;パソコンで以下のWebサイトでサインインし、指示に従って手続きしてください。&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x5FF1D56C" />
+  <string src="作成済みのアカウントを利用する" id="msg_use_existing_account" />
+  <string src="お客様情報" id="msg_user_information" />
+  <string src="-" id="msg_value_none" />
+  <string src="PlayStation™Networkへようこそ！&#xA;PlayStation™Networkにサインアップすると、オンラインゲームで遊んだり、体験版ゲームをダウンロードしたりすることができます。PlayStation™Networkにサインアップするのは無料です。" id="0x80FBC971" />
+  <string src="年" id="msg_yyyy" />
+</stringset>

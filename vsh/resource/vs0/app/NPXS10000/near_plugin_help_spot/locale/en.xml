@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Help" id="0x8C1E0C5C" />
+  <string src="Players with Unshared Online IDs" id="0x06E91980" />
+  <string src="&quot;!&quot; Mark" id="0xF94F303E" />
+  <string src="Game Icon" id="msg_near_game_icon" />
+  <string src="Game Goods Icon" id="0x7621E389" />
+  <string src="Heart Mark" id="msg_near_heart_mark" />
+  <string src="People who have chosen not to share their online IDs." id="0x3E2E7D86" />
+  <string src="Displayed next to games you have discovered for the first time." id="0x8E508330" />
+  <string src="Displayed next to Game Goods you have discovered for the first time." id="0x8C7F9F1E" />
+  <string src="Tap to view the Players' Voice screen." id="0x79CB3FA4" />
+  <string src="Displayed next to games with high Buzz Ratings." id="0x6191C5C1" />
+  <string src="Tap to view the Local Chart screen." id="0xE17E1C81" />
+  <string src="Tap to see a list of recently played games." id="0x334C0846" />
+  <string src="Allows you to see nearby &quot;near&quot; users and Game Goods." id="0xC8B9D48E" />
+  <string src="Displayed next to games whose number of players has increased dramatically." id="0x4E1BE289" />
+  <string src="Tap to see a list of the games you've played most recently." id="0xC6696A9F" />
+  <string src="If you choose not to share your online ID, you won't be able to view information about other people on the Out-and-About Radar.&#xA;You also won't be able to discover Game Goods." id="0x9811BF6D" />
+  <string src="Local Chart Button" id="msg_near_local_chart_button" />
+  <string src="Players with Shared Online IDs" id="0x666FBEF1" />
+  <string src="Out-and-About Radar" id="0x33D08FCA" />
+  <string src="Up Mark" id="0x243F4F8D" />
+  <string src="You" id="0x96EDB0AE" />
+  <string src="You (when you choose not to share your online ID)" id="0x9BC2C343" />
+</stringset>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="若将您的账号关联至存储卡，此存储卡便只能用于已关联您账号的PS Vita或PS TV。&#xA;确定要继续吗？" id="0x7F1C4188" />
+  <string src="本主机无法使用此存储卡。" id="0x2F0FDA04" />
+  <string src="数据库已损坏，即将重新构筑。&#xA;重新构筑数据库可能需要花费数小时。" id="0x4372F3E5" />
+  <string src="无法存取内置存储卡。&#xA;将取消数据传输，并重新启动本主机。" id="0xE1755737" />
+  <string src="无法存取外接式存储卡。&#xA;本主机将重新启动。" id="0xE31363FD" />
+  <string src="发生了错误。&#xA;无法显示部分应用程序。" id="0x6208FEB0" />
+  <string src="若要使用此存储卡，需先升级系统软件。&#xA;&#xA;或者格式化存储卡，即可用于本主机。若要格式化存储卡，请进入主画面选择[设定] &gt; [格式化] &gt; [格式化存储卡]执行操作。" id="0x1FE56E02" />
+  <string src="删除存储卡上的所有数据。&#xA;要继续吗？" id="0xBFC9F606" />
+  <string src="格式化" id="0x7C91B1AA" />
+  <string src="格式化完毕。&#xA;本主机将重新启动。" id="0xDBCD0C43" />
+  <string src="正在格式化…&#xA;请勿拔取存储卡或关闭主机电源。" id="0xA5B3C266" />
+  <string src="本主机的数据保存位置已由内置存储卡变更为外接式存储卡。" id="0x57D86071" />
+  <string src="插入外接式存储卡时无法使用内置存储卡。" id="0xEEFD752A" />
+  <string src="若不移动数据，数据将保留在内置存储卡内，但插入外接式存储卡时将无法使用内置存储卡。" id="0x617C2203" />
+  <string src="要将内置存储卡的数据传输到外接式存储卡吗？" id="0x81FAF791" />
+  <string src="若移动数据，内置存储卡里的数据会被删除。" id="0x682F4DDD" />
+  <string src="已插入新的外接式存储卡。&#xA;本主机的数据保存位置已由内置存储卡变更为外接式存储卡。" id="0x9D88B5C4" />
+  <string src="若要关联账号，请进入主画面选择[设定] &gt; [PlayStation™Network]执行操作。&#xA;也可将本主机连接至PS3™或电脑，再关联账号。此时请进入主画面选择[内容管理]。" id="0x4598B9C1" />
+  <string src="插入主机的存储卡已关联至Sony Entertainment Network账号。&#xA;这是您的存储卡吗？" id="0x7CED4EC5" />
+  <string src="插入主机的存储卡已关联至以下Sony Entertainment Network账号。" id="0xCE7F15F5" />
+  <string src="插入主机的存储卡已被其它PS Vita或PS TV使用。&#xA;要将您的Sony Entertainment Network账号关联至此存储卡吗？" id="0x142ED955" />
+  <string src="剩余 %1分钟" id="msg_minutes_left_variable" />
+  <string src="若要在本主机使用此存储卡，需先格式化存储卡。&#xA;若格式化存储卡，存储卡上的所有数据将被删除。" id="0xDAF4E0DA" />
+  <string src="插入本主机的存储卡已关联至Sony Entertainment Network账号。&#xA;若要在本主机使用此存储卡，需先格式化存储卡。&#xA;若格式化存储卡，存储卡上的所有数据将被删除。" id="0x75F9AFC4" />
+  <string src="若要在本主机使用此存储卡，请将以下账号关联至主机后，再重新启动主机。" id="0x89413B60" />
+  <string src="若要在本主机使用此存储卡，请将关联至存储卡的账号关联至本主机后，再重新启动主机。" id="0x9B588507" />
+  <string src="正在重新构筑数据库…&#xA;请勿关闭主机电源。" id="msg_rebuilding_database_do_not_power_off" />
+  <string src="若要关联账号，请进入主画面选择[设定] &gt; [PlayStation™Network]执行操作。" id="0xE9E96D14" />
+  <string src="剩余 %1秒" id="0x95954687" />
+  <string src="正在传输数据...&#xA;传输完成后，本主机会自动重新启动。" id="0xC26807BB" />
+  <string src="正在升级数据库…&#xA;请勿关闭主机电源。" id="0xBD7F478E" />
+  <string src="这是您的账号吗？" id="0xEA6B1DF5" />
+</stringset>

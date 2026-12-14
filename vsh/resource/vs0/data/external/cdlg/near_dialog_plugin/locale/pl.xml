@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Anuluj" id="msg_cancel_vb" />
+  <string src="Anulowanie...&#xA;Czekaj." id="msg_canceling" />
+  <string src="Dane są uszkodzone." id="0x0176210C" />
+  <string src="Nie można uzyskać danych lokalizacji.&#xA;Należy podłączyć system PS Vita do Internetu.&#xA;&#xA;Nie można uzyskać danych lokalizacji w obszarach bez usług lokalizacji Wi-Fi." id="0x1F2B913E" />
+  <string src="Nie można uzyskać danych lokalizacji.&#xA;Należy podłączyć system PS Vita do Internetu lub wyjść na zewnątrz, gdzie zakłócenia będą minimalne.&#xA;Uzyskanie danych lokalizacji bez połączenia internetowego może zająć kilka minut." id="0xA249FC93" />
+  <string src="Wystąpił błąd." id="msg_error_occurred" />
+  <string src="Ta usługa jest już niedostępna." id="0x57F1E4C6" />
+  <string src="Obecnie trwa konserwacja tej usługi." id="0xD679B275" />
+  <string src="Dane lokalizacji" id="msg_location_data" />
+  <string src="Aby uzyskać dane lokalizacji, należy przejść do ekranu głównego i wybrać opcje [Ustawienia] &gt; [Sieć] &gt; [Ustawienia sieci Wi-Fi], a następnie włączyć opcję [Wi-Fi]." id="0x7EBE715A" />
+  <string src="1 mila" id="msg_near_1_mile" />
+  <string src="Dane zostały przesłane, ale aktualizacja  jeszcze się nie zakończyła.&#xA;Na pewno chcesz powrócić do gry?&#xA;Jeśli powrócisz do gry zanim zakończy się aktualizacja  znajdowanie nowych elementów gry i pobieranie uaktualnionych danych może być niemożliwe. " id="0x4B2F6059" />
+  <string src="Odległość pokonana dzisiaj" id="0x4CE3D41C" />
+  <string src="Zostałeś wylogowany z PSN℠.&#xA;Aby korzystać z &quot;near&quot;, zaloguj się do PSN℠." id="0xA1E6E987" />
+  <string src="Nie usunięto danych &quot;near&quot;. Uruchom &quot;near&quot; i usuń wszystkie dane. Uruchomić &quot;near&quot;?" id="0xE0B6F62B" />
+  <string src="Nie wyrażono zgody na wykorzystanie przez &quot;near&quot; Twoich danych lokalizacji.&#xA;Aby korzystać z tej funkcji, musisz zezwolić &quot;near&quot; na wykorzystanie danych lokalizacji w menu Ustawienia &gt; Dane lokalizacji lub na ekranie Ustawień &quot;near&quot;." id="0x8907CE0B" />
+  <string src="Podczas próby nawiązania łączności z serwerem wystąpił błąd." id="0xFAFF7775" />
+  <string src="Przesłano następujące informacje:" id="0x638B05B1" />
+  <string src="Ten obiekt wygasł." id="0xE3B86E16" />
+  <string src="Udało się pobrać element gry!" id="0x06F853EC" />
+  <string src="Mniej, niż 1 km" id="0x6CF9BAC8" />
+  <string src="Mniej, niż 1 mila" id="msg_near_less_than_1_mile" />
+  <string src="Nie udało się uzyskać danych o Twojej lokalizacji." id="0x7AC4BC69" />
+  <string src="Uzyskiwanie danych lokalizacji nie powiodło się. Informacje o lokalizacji zostaną zaktualizowane po ponownym połączeniu się z Internetem." id="0x3B1AD304" />
+  <string src="Nie udało się uzyskać danych o Twojej lokalizacji.&#xA;&quot;near&quot; skorzysta z poprzednio uzyskanych danych.&#xA;Wysyłanie..." id="0x200BC521" />
+  <string src="Uzyskano dane lokalizacji!&#xA;Wysyłanie..." id="0x45089E5E" />
+  <string src="Ten element gry nie jest już dostępny. Spróbuj poszukać innych." id="0x2095C0A6" />
+  <string src="Pobieranie danych o Twojej lokalizacji..." id="0x99B0916A" />
+  <string src="Pobieranie elementu gry..." id="0xC673D10D" />
+  <string src="Wróć do gry" id="msg_near_return_to_game" />
+  <string src="Trwa aktualizacja. Proszę czekać." id="0x2DE5514A" />
+  <string src="Czy chcesz dokonać aktualizacji &quot;near&quot;?" id="0x1E66B191" />
+  <string src="W przypadku konta użytkownika aktywne są ustawienia kontroli rodzicielskiej, które nie zezwalają na przesyłanie elementów gry zawierających treści stworzone przez użytkownika." id="0xE3E3FE7D" />
+  <string src="Either you need to connect to the Host PC via a USB cable or no memory card is inserted." id="0x76040224" />
+  <string src="Warunki świadczenia usługi &quot;near&quot; zostały zaktualizowane. Uruchom &quot;near&quot;, by się z nimi zapoznać. Uruchomić teraz &#xA; &quot;near&quot;?" id="0xFDBFAA9A" />
+  <string src="Brak zawartości do udostępnienia. Musisz zmienić ustawienia prywatnych gier lub zagrać w grę, która nie jest prywatna." id="0x502E0C7F" />
+  <string src="Brak dostępu do elementów gry, ponieważ nie udostępniasz swojego identyfikatora sieciowego. Otwórz &quot;near&quot; i upublicznij swój identyfikator. Uruchomić teraz &quot;near&quot;?" id="0x6238C2C8" />
+  <string src="Uruchom &quot;near&quot;" id="0xBED8E7AB" />
+  <string src="Otrzymywanie danych &quot;near&quot;…" id="0x5D1410FF" />
+  <string src="Zakończono aktualizację &quot;near&quot;." id="0xEFCC21CE" />
+  <string src="Nie korzystałeś jeszcze z &quot;near&quot;. Uruchom &quot;near&quot; i zapoznaj się z warunkami świadczenia usługi. Uruchomić &#xA; &quot;near&quot;?" id="0x690CFAB8" />
+  <string src="Obecne ustawienia udostępniania uniemożliwiają dostęp do elementów gry. Otwórz &quot;Ustawienia udostępniania&quot; w &quot;near&quot; i zaznacz opcję &quot;Zapamiętaj moje ustawienia&quot;. &#xA;Uruchomić teraz &quot;near&quot;?" id="0x03FC5E10" />
+  <string src="Pobieranie elementów gry. Otwórz &quot;near&quot; i zaczekaj na zakończenie pobierania. Uruchomić &#xA; &quot;near&quot;?" id="0xEC2103B6" />
+  <string src="Kontynuuj grę" id="0xD31A08E6" />
+  <string src="Kontynuuj aktualizację &quot;near&quot;" id="0x5B1C22D8" />
+  <string src="Wysyłanie..." id="msg_near_sending" />
+  <string src="Pokonana odległość" id="0xA115FDFE" />
+  <string src="%1 km" id="0x32C4E1C0" />
+  <string src="%1 mil(e) " id="0x829F6675" />
+  <string src="OK" id="msg_ok" />
+  <string src="Spróbuj ponownie" id="msg_retry_vb" />
+  <string src="Czekaj..." id="msg_wait" />
+</stringset>

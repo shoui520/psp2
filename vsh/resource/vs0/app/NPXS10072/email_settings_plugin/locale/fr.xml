@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Ajouter compte de messagerie" id="msg_add_email_account" />
+  <string src="Ajouter mon adresse e-mail en Cci" id="0x7EAF63E1" />
+  <string src="Paramètres avancés" id="msg_advanced_settings" />
+  <string src="APOP" id="msg_apop" />
+  <string src="Affecter dossiers" id="msg_assign_folders" />
+  <string src="Authentification" id="msg_authentication" />
+  <string src="Pour utiliser cette fonctionnalité, allez à [Paramètres] &gt; [Système] &gt; [Paramètres de démarrage automatique], puis activez le paramètre pour cette application." id="0x0B81414D" />
+  <string src="Précédent" id="msg_back" />
+  <string src="Vérification en cours..." id="msg_checking" />
+  <string src="CRAM-MD5" id="msg_cram_md5" />
+  <string src="Si vous supprimez ce compte de messagerie, les messages qui lui sont associés seront aussi supprimés de cette carte mémoire.&#xA;Continuer ?" id="0xC2FF2112" />
+  <string src="Supprimer sur le serveur lors de la suppression depuis la [Corbeille]" id="0x8A4DCEEB" />
+  <string src="Supprimer ce compte de messagerie" id="0xB46D9BCB" />
+  <string src="Si vous affectez le dossier sur le serveur, les messages stockés en tant que [%1] sur la carte mémoire seront supprimés.&#xA;Continuer ?" id="0x57761897" />
+  <string src="Suppression...&#xA;Ne pas retirer la carte mémoire ni éteindre le système." id="msg_deleting_notice" />
+  <string src="DIGEST-MD5" id="msg_digest_md5" />
+  <string src="Le compte de messagerie a été ajouté.&#xA;&#xA;Synchroniser les contacts avec le serveur de ce compte ?&#xA;Vous pouvez modifier ce paramètre à tout moment depuis la liste de contacts dans [Paramètres CardDAV]." id="0xED096C8B" />
+  <string src="Adresse e-mail" id="msg_email_address" />
+  <string src="Impossible d'ajouter d'autres comptes de messagerie." id="0xA7B8883B" />
+  <string src="Les informations saisies ne sont pas correctes.&#xA;Vérifiez que vous avez saisi l'adresse e-mail correcte." id="0x2C0753DA" />
+  <string src="Les informations saisies ne sont pas correctes." id="msg_error_information_incorrect" />
+  <string src="Ce compte CardDAV a déjà été ajouté." id="0xA80498C0" />
+  <string src="Ce compte de messagerie a déjà été ajouté." id="msg_error_this_email_account_already_added" />
+  <string src="Toutes les heures" id="msg_every_one_hour" />
+  <string src="Toutes les %1 minutes" id="msg_every_variable_minutes" />
+  <string src="Formater la base de données de l'application E-mail" id="0x80E88F53" />
+  <string src="Si vous formatez la base de données de l'application E-mail, toutes les informations et tous les messages du compte de messagerie seront supprimés.&#xA;Voulez-vous vraiment continuer ?" id="0xB0649DAC" />
+  <string src="Gmail™" id="msg_gmail" />
+  <string src="Google Mail™" id="msg_google_mail" />
+  <string src="Nom de l'hôte" id="msg_host_name" />
+  <string src="IMAP" id="msg_imap" />
+  <string src="IMAP before SMTP" id="msg_imap_before_smtp" />
+  <string src="LOGIN" id="0xA159A6E1" />
+  <string src="Paramètres courrier entrant" id="msg_incoming_mail_setting" />
+  <string src="Brouillons" id="0x0838241D" />
+  <string src="mail.example.com" id="msg_mail_example_com" />
+  <string src="Envoyés" id="0x33C6585F" />
+  <string src="Carte mémoire" id="msg_mc" />
+  <string src="%1 minutes restantes" id="msg_minutes_left_variable" />
+  <string src="Nom" id="msg_name" />
+  <string src="Votre nom tel qu'il apparaît aux destinataires" id="0xC89ADD37" />
+  <string src="Vous ne pouvez pas envoyer ou recevoir de messages avec ce compte de messagerie.&#xA;Ajouter ce compte de messagerie ?" id="msg_not_send_add_this_email_account_conf" />
+  <string src="Désactivé" id="msg_off" />
+  <string src="Autre" id="msg_other" />
+  <string src="Paramètres courrier sortant" id="msg_outgoing_mail_setting" />
+  <string src="PLAIN" id="msg_plain" />
+  <string src="POP" id="msg_pop" />
+  <string src="POP before SMTP" id="msg_pop_before_smtp" />
+  <string src="Port" id="msg_port" />
+  <string src="Compte de messagerie principal" id="msg_primary_email_account" />
+  <string src="Protocole" id="msg_protocol" />
+  <string src="Recevoir automatiquement" id="0x716CDCFA" />
+  <string src="%1 secondes restantes" id="0x95954687" />
+  <string src="Paramètres" id="msg_settings" />
+  <string src="Signature" id="msg_signature" />
+  <string src="smtp.example.com" id="msg_smtp_example_com" />
+  <string src="SSL" id="msg_ssl" />
+  <string src="STARTTLS" id="msg_starttls" />
+  <string src="La synchronisation au serveur a échoué." id="0x9416F876" />
+  <string src="Synchronisation des contacts avec le serveur..." id="0x829E1871" />
+  <string src="Voulez-vous modifier les paramètres avancés de ce compte de messagerie ?" id="0x729A2777" />
+  <string src="Corbeille" id="msg_trash" />
+  <string src="USER/PASS" id="msg_user_pass" />
+  <string src="-" id="msg_value_none" />
+  <string src="Yahoo!" id="msg_yahoo" />
+  <string src="Yahoo!® JAPAN" id="msg_yahoo_japan" />
+</stringset>

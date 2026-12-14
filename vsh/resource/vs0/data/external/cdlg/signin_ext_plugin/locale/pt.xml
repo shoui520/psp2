@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Aceitar" id="msg_accept" />
+  <string src="Corrigir endereço de correio eletrónico" id="0x3887A5A3" />
+  <string src="Pode corrigir o endereço de correio eletrónico ao efetuar as seguintes medidas." id="0x976C1117" />
+  <string src="Visite o seguinte site utilizando um PC." id="0xC0B25283" />
+  <string src="Inicie a sessão com &quot;%1&quot;." id="0xB956EA1F" />
+  <string src="Data de nascimento" id="msg_date_of_birth" />
+  <string src="DD" id="msg_dd" />
+  <string src="(Endereço de correio eletrónico)" id="0x7BDF597D" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="Foi enviada uma mensagem de correio eletrónico para &quot;%1&quot;.&#xA;Siga as instruções na mensagem para alterar a palavra-passe, utilizando um PC." id="0xCFEF0105" />
+  <string src="Se este endereço de correio eletrónico não for válido, cancele esta operação." id="0x4CC124E8" />
+  <string src="Neste caso, disponha de um endereço de correio eletrónico válido e contacte o apoio técnico para assistência." id="0xAFA4C918" />
+  <string src="" id="0x128E2B03" />
+  <string src="Foi enviada uma mensagem de correio eletrónico para &quot;%1&quot;.&#xA;Siga as instruções na mensagem para concluir o processo." id="0x353BC01D" />
+  <string src="Será enviada uma mensagem da PlayStation™Network para o endereço de correio eletrónico seguinte.&#xA;Siga as instruções na mensagem para alterar a palavra-passe, utilizando um PC." id="0x0966AF96" />
+  <string src="Introduza uma palavra-passe, certificando-se de que reúne os seguintes requisitos." id="0x21FE7D2C" />
+  <string src="Não é possível utilizar as informações que introduziu." id="0x305E6DDF" />
+  <string src="O endereço de correio eletrónico não foi confirmado. Foi enviada uma mensagem de correio eletrónico para &quot;%1&quot;. Siga as instruções na mensagem para concluir o processo." id="0x3ACC69B1" />
+  <string src="Introduziu um caráter inválido." id="0xD25537E8" />
+  <string src="Os Termos de Serviço/Acordo de Utilizador e Política de Privacidade foram alterados.&#xA;Para iniciar sessão, deve aceitar de novo os Termos de Serviço/Acordo de Utilizador e Política de Privacidade." id="0x34055AB3" />
+  <string src="Não é possível executar esta operação com a sua conta (subconta). Tem de contactar o titular da conta mestra associada.&#xA;&#xA;＜Nota para o pai ou a mãe ou tutor＞&#xA;Se não souber a palavra-passe da subconta, inicie a sessão na conta mestra a partir do sistema PS3™, ou do seguinte site se estiver a utilizar um PC, e, em seguida, reponha a palavra-passe da subconta.&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
+  <string src="A ID de início de sessão (endereço de correio eletrónico) não está correta." id="0x462FD403" />
+  <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
+  <string src="Idioma" id="msg_language" />
+  <string src="MM" id="msg_mm" />
+  <string src="Se não aceitar os Termos de Serviço/Acordo de Utilizador e Política de Privacidade, não poderá utilizar a PlayStation™Network.&#xA;&#xA;Pretende cancelar o início de sessão?" id="0x44BA1BEF" />
+  <string src="Seguinte" id="msg_next" />
+  <string src="Não aceitar" id="msg_not_accept" />
+  <string src="＜Atenção＞" id="msg_notices" />
+  <string src="Se selecionar [OK] neste ecrã, será enviada uma mensagem de correio eletrónico para &quot;%1&quot;.&#xA;Siga as instruções na mensagem para alterar a palavra-passe, utilizando um PC." id="0x8F322688" />
+  <string src="Introduzir novamente a palavra-passe" id="msg_password_reenter" />
+  <string src="Introduza, pelo menos, oito carateres." id="0xFE9BC4DB" />
+  <string src="* Utilize no mínimo oito carateres, incluindo números e letras" id="0x0D7F17E3" />
+  <string src="Utilize, pelo menos, uma letra e um número." id="0xBDC9EA3D" />
+  <string src="Não utilize a mesma letra ou número três ou mais vezes seguidas." id="0x60695FB3" />
+  <string src="Deverá introduzir a palavra-passe corretamente duas vezes." id="0x33750881" />
+  <string src="As letras são sensíveis a maiúsculas e minúsculas." id="0x6C6D342D" />
+  <string src="Não utilize a sua ID de início de sessão (endereço de correio eletrónico) nem o ID online." id="0xA7DA53ED" />
+  <string src="Não utilize a mesma palavra-passe que utiliza para as suas outras contas e serviços." id="0x9F38B5A5" />
+  <string src="A nova palavra-passe deve ser diferente da sua palavra-passe anterior." id="0x9BF6DAD5" />
+  <string src="Introduza novamente a palavra-passe, certificando-se de que cumpre os seguintes requisitos:" id="0x970B278B" />
+  <string src="Atualizar" id="msg_refresh_vb" />
+  <string src="A sua palavra-passe foi alterada." id="0x3D421641" />
+  <string src="Enviar mensagem novamente" id="msg_send_message_again" />
+  <string src="Defina uma nova palavra-passe." id="msg_set_new_password" />
+  <string src="ID de início de sessão" id="msg_signin_id" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="Termos de Serviço e Acordo de Utilizador / Política de Privacidade" id="msg_tosua_pp" />
+  <string src="AAAA" id="msg_yyyy" />
+</stringset>

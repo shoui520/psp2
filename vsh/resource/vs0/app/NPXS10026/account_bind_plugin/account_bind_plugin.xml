@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale origsize="3808" src="locale/ja.xml" compress="on" id="ja" />
+    <locale origsize="5184" src="locale/en-gb.xml" compress="on" id="en-gb" />
+    <locale origsize="5184" src="locale/en.xml" compress="on" id="en" />
+    <locale origsize="5472" src="locale/fr.xml" compress="on" id="fr" />
+    <locale origsize="5312" src="locale/es.xml" compress="on" id="es" />
+    <locale origsize="5584" src="locale/de.xml" compress="on" id="de" />
+    <locale origsize="5248" src="locale/it.xml" compress="on" id="it" />
+    <locale origsize="5440" src="locale/nl.xml" compress="on" id="nl" />
+    <locale origsize="5232" src="locale/pt-br.xml" compress="on" id="pt-br" />
+    <locale origsize="5328" src="locale/pt.xml" compress="on" id="pt" />
+    <locale origsize="5536" src="locale/ru.xml" compress="on" id="ru" />
+    <locale origsize="3776" src="locale/ko.xml" compress="on" id="ko" />
+    <locale origsize="3200" src="locale/zh-t.xml" compress="on" id="zh-t" />
+    <locale origsize="3168" src="locale/zh-s.xml" compress="on" id="zh-s" />
+    <locale origsize="5552" src="locale/fi.xml" compress="on" id="fi" />
+    <locale origsize="5264" src="locale/sv.xml" compress="on" id="sv" />
+    <locale origsize="5216" src="locale/da.xml" compress="on" id="da" />
+    <locale origsize="5232" src="locale/no.xml" compress="on" id="no" />
+    <locale origsize="5648" src="locale/pl.xml" compress="on" id="pl" />
+    <locale origsize="5232" src="locale/tr.xml" compress="on" id="tr" />
+  </stringtable>
+  <styletable>
+    <style_text textobj="textobj1" id="style_text_info" planeobj="planeobj1">
+      <planeobj color="0, 0, 0, 0" id="planeobj1" />
+      <textobj font_size="26" bold="0" align_y="6" align_x="0" color="1, 1, 1, 1" line_pitch="40" word_wrap="1" shadow="1" id="textobj1" />
+    </style_text>
+    <style_text textobj="textobj1" id="0x4540D406" planeobj="planeobj1">
+      <planeobj color="0, 0, 0, 0" id="planeobj1" />
+      <textobj font_size="26" bold="0" align_y="1" align_x="0" color="1, 1, 1, 1" word_wrap="1" shadow="1" id="textobj1" />
+    </style_text>
+    <style_text textobj="textobj1" id="style_text_label" planeobj="planeobj1">
+      <planeobj color="0, 0, 0, 0" id="planeobj1" />
+      <textobj font_size="26" bold="0" align_y="1" align_x="2" text_align="2" color="1, 1, 1, 1" word_wrap="1" shadow="1" id="textobj1" />
+    </style_text>
+    <style_text textobj="textobj1" id="0x444D0B5B" planeobj="planeobj1">
+      <planeobj color="0, 0, 0, 0" id="planeobj1" />
+      <textobj font_size="26" bold="0" align_y="1" align_x="2" text_align="2" color="1, 1, 1, 1" word_wrap="1" shadow="1" id="textobj1" />
+    </style_text>
+    <style_text textobj="textobj1" id="0xEC50B69F" planeobj="planeobj1">
+      <planeobj color="0, 0, 0, 0" id="planeobj1" />
+      <textobj font_size="20" bold="0" align_y="1" align_x="2" text_align="2" color="1, 1, 1, 1" word_wrap="1" shadow="1" id="textobj1" />
+    </style_text>
+    <style_text textobj="textobj1" id="style_text_label_wait" planeobj="planeobj1">
+      <planeobj color="0, 0, 0, 0" id="planeobj1" />
+      <textobj font_size="26" bold="0" align_y="4" align_x="1" color="1, 1, 1, 1" shadow="1" id="textobj1" />
+    </style_text>
+    <style_busyindicator ball_size="8" id="0xEE9F2593" />
+    <style_text_box sound="_common_sound_text_box" textobj="textobj1" glowobj="glowobj" right_margin="24" planeobj="planeobj1" left_margin="24" id="0xA6A7F0BD">
+      <planeobj texture0="0x760651FE" id="planeobj1" />
+      <planeobj texture0="0x5EFA3B44" blend="2" id="glowobj" />
+      <textobj font_size="26" bold="0" align_y="1" align_x="0" color="1, 1, 1, 1" word_wrap="0" ellipsis="1" shadow="1" id="textobj1" />
+    </style_text_box>
+    <style_text_box sound="_common_sound_text_box" textobj="textobj1" right_margin="24" planeobj="planeobj1" left_margin="24" id="0x39AE4D69">
+      <planeobj color="0, 0, 0, 0" id="planeobj1" />
+      <textobj font_size="26" bold="0" align_y="1" align_x="0" color="1, 1, 1, 1" word_wrap="1" ellipsis="0" shadow="1" id="textobj1" />
+    </style_text_box>
+    <style_plane id="style_footer" planeobj="planeobj">
+      <planeobj texture0="0x5D932FEE" id="planeobj" />
+    </style_plane>
+    <style_button glow_obj="glowobj" right_margin="10" left_margin="10" label_obj="labelobj" bg_obj="bgobj" adjust_min_size="205, 46" id="style_button_footer">
+      <planeobj texture0="_common_texture_button" id="bgobj" />
+      <planeobj texture0="_common_texture_button_glow" blend="2" id="glowobj" />
+      <textobj font_size="28" bold="1" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" word_wrap="0" ellipsis="0" shadow="1" id="labelobj" />
+    </style_button>
+  </styletable>
+  <texturetable>
+    <texture src="texture/0x5D932FEE.gim" origsize="4352" div_ratio_h="0.47" compress="on" div_mode="3x3" div_ratio_v="0.33" type="texture/gim" id="0x5D932FEE" />
+    <texture src="texture/0x760651FE.gim" origsize="4816" compress="on" margin_v="1" id="0x760651FE" margin_h="1" type="texture/gim" div_mode="3x3" />
+    <texture src="texture/0x5EFA3B44.gim" origsize="5328" div_ratio_h="0.49" compress="on" margin_v="9" div_mode="3x3" margin_h="9" div_ratio_v="0.49" type="texture/gim" id="0x5EFA3B44" />
+  </texturetable>
+  <pagetable>
+    <page id="page_wizard_bg" />
+    <page id="page_wizard_fg" />
+    <page id="0xDA5E8A96">
+      <box id="0x73DC31F5">
+        <layout_box space="40" align="0, 2" pos="0, -96" adjust="0, 2" layout_type="1" anchor="0, 2" size="832, 0" />
+        <text style="style_text_info" id="0xE9B53B9E" label="0x6C83B943">
+          <layout_hint adjust="1, 2" size="0, 0" />
+        </text>
+        <box id="signin_id_box">
+          <layout_box space="32" align="1, 0" pos="0, 0" adjust="2, 2" layout_type="2" size="0, 0" anchor="1, 0" children_align_y="2" />
+          <text style="style_text_label" id="0x7F577DF8" label="msg_signin_id">
+            <layout_hint adjust="2, 2" pos="0, 0" size="0, 0" />
+          </text>
+          <text style="0x4540D406" id="0xAE7C065C">
+            <layout_hint adjust="0, 2" pos="0, 0" size="0, 0" />
+          </text>
+        </box>
+        <text style="style_text_info" id="0xB32BC6B7" label="0xABBB5D05">
+          <layout_hint adjust="1, 2" size="0, 0" />
+        </text>
+      </box>
+    </page>
+    <page id="0x93983F54">
+      <box id="0x17FEB5E8">
+        <layout_box layout_type="1" adjust="2, 2" pos="0, 0" space="20" />
+        <box id="0x56C41E47">
+          <layout_box space="24" pos="0, 0" adjust="2, 2" layout_type="2" children_align_y="2" size="0, 0" />
+          <box id="0xD5830B6D">
+            <layout_box layout_type="1" adjust="2, 2" pos="0, 0" size="0, 0" />
+            <text style="0x444D0B5B" id="0xFECD56E7" label="msg_signin_id">
+              <layout_hint adjust="0, 2" size="370, 0" />
+            </text>
+            <text style="0xEC50B69F" id="0xB4262BD7" label="0x7BDF597D">
+              <layout_hint adjust="0, 2" size="370, 0" />
+            </text>
+          </box>
+          <text_box style="0x39AE4D69" id="signin_input_1">
+            <layout_hint adjust="0, 2" size="470, 0" />
+          </text_box>
+        </box>
+        <box id="0x521D3178">
+          <layout_box layout_type="2" adjust="2, 2" space="24" pos="0, 0" size="0, 0" />
+          <text style="style_text_label" id="0x4212B830" label="msg_pw">
+            <layout_hint adjust="0, 2" size="370, 0" />
+          </text>
+          <text_box ime_type="1" edit_mode="1" style="0xA6A7F0BD" max_length="30" edit_auto_transition_mode="1" ime_option="2" id="signin_input_2" password_mode="1">
+            <layout_hint adjust="0, 0" size="470, 54" />
+          </text_box>
+        </box>
+      </box>
+    </page>
+    <page id="0xE9D6D424">
+      <box id="0x73DC31F5">
+        <layout_box space="0" align="0, 2" pos="0, -96" adjust="0, 2" layout_type="1" anchor="0, 2" size="832, 0" />
+        <text style="style_text_info" id="0xE9B53B9E" label="0x7C5F3473">
+          <layout_hint adjust="1, 2" size="0, 0" />
+        </text>
+        <text style="style_text_info" id="0x7F577DF8">
+          <layout_hint adjust="1, 2" size="0, 0" />
+        </text>
+      </box>
+    </page>
+    <page id="0x26355D05">
+      <box id="0x17FEB5E8">
+        <layout_box space="40" align="0, 2" pos="0, -96" adjust="0, 2" layout_type="1" anchor="0, 2" size="832, 0" />
+        <text style="style_text_info" id="0xE9B53B9E" label="0xDD71D45A">
+          <layout_hint adjust="1, 2" size="0, 0" />
+        </text>
+        <box id="signin_box">
+          <layout_box layout_type="1" adjust="1, 2" space="20" pos="0, 0" size="0, 0" />
+          <box id="0x56C41E47">
+            <layout_box space="24" pos="0, 0" adjust="2, 2" layout_type="2" children_align_y="2" size="0, 0" />
+            <box id="0xD5830B6D">
+              <layout_box layout_type="1" adjust="2, 2" pos="0, 0" size="0, 0" />
+              <text style="0x444D0B5B" id="0xFECD56E7" label="msg_signin_id">
+                <layout_hint adjust="0, 2" size="370, 0" />
+              </text>
+              <text style="0xEC50B69F" id="0xB4262BD7" label="0x7BDF597D">
+                <layout_hint adjust="0, 2" size="370, 0" />
+              </text>
+            </box>
+            <text_box ime_type="4" edit_mode="1" style="0xA6A7F0BD" max_length="63" edit_auto_transition_mode="1" ime_option="2" placeholder="0xB459CB1F" id="signin_input_1">
+              <layout_hint adjust="0, 0" size="470, 54" />
+            </text_box>
+          </box>
+          <box id="0x521D3178">
+            <layout_box layout_type="2" adjust="2, 2" space="24" pos="0, 0" size="0, 0" />
+            <text style="style_text_label" id="0x4212B830" label="msg_pw">
+              <layout_hint adjust="0, 2" size="370, 0" />
+            </text>
+            <text_box ime_type="1" edit_mode="1" style="0xA6A7F0BD" max_length="30" edit_auto_transition_mode="1" ime_option="2" id="signin_input_2" password_mode="1">
+              <layout_hint adjust="0, 0" size="470, 54" />
+            </text_box>
+          </box>
+        </box>
+      </box>
+    </page>
+    <page id="page_wait">
+      <text style="style_text_label_wait" id="wait_label" label="msg_wait">
+        <layout_hint size="0, 0" align="0, 0" adjust="2, 2" anchor="0, 0" pos="0, 16" />
+        <busyindicator style="0xEE9F2593" id="busy" texture="_common_texture_busy">
+          <layout_hint align="0, 0" size="32, 32" anchor="1, 0" pos="-24, 0" />
+        </busyindicator>
+      </text>
+    </page>
+    <page id="page_signup">
+      <box id="0x3D9FF0C2">
+        <layout_box space="0" align="0, 2" pos="0, -192" adjust="0, 2" layout_type="1" anchor="0, 2" size="832, 0" />
+        <text style="style_text_info" id="0xE9B53B9E" label="0xA1C23453">
+          <layout_hint adjust="1, 2" size="0, 0" />
+        </text>
+      </box>
+    </page>
+    <page id="0x81C480D2">
+      <box id="0x73DC31F5">
+        <layout_box space="40" align="0, 2" pos="0, -96" adjust="0, 2" layout_type="1" anchor="0, 2" size="832, 0" />
+        <text style="style_text_info" id="0xE9B53B9E" label="0x6C83B943">
+          <layout_hint adjust="1, 2" size="0, 0" />
+        </text>
+        <box id="signin_id_box">
+          <layout_box space="32" align="1, 0" pos="0, 0" adjust="2, 2" layout_type="2" size="0, 0" anchor="1, 0" children_align_y="2" />
+          <text style="style_text_label" id="0x7F577DF8" label="msg_signin_id">
+            <layout_hint adjust="2, 2" pos="0, 0" size="0, 0" />
+          </text>
+          <text style="0x4540D406" id="0xAE7C065C">
+            <layout_hint adjust="0, 2" pos="0, 0" size="0, 0" />
+          </text>
+        </box>
+        <text style="style_text_info" id="0xB32BC6B7" label="0x6D436732">
+          <layout_hint adjust="1, 2" size="0, 0" />
+        </text>
+      </box>
+    </page>
+  </pagetable>
+  <templatetable>
+    <template id="0xF1B9232D">
+      <plane style="style_footer" id="0x772A9311">
+        <layout_hint align="0, 2" pos="0, -272" size="960, 64" />
+        <button sound="0xC17D7980" style="style_button_footer" id="0x227AC2B0" label="msg_cancel_vb">
+          <layout_hint size="0, 0" align="1, 0" adjust="2, 2" anchor="1, 0" pos="9, 0" />
+        </button>
+        <button sound="_common_sound_button_enter" style="style_button_footer" id="0x1049674C" label="0x086B25D1">
+          <layout_hint size="0, 0" align="2, 0" adjust="2, 2" anchor="2, 0" pos="-9, 0" />
+        </button>
+        <button sound="_common_sound_button_enter" style="style_button_footer" id="0x836D5F98" label="msg_ok">
+          <layout_hint size="0, 0" align="2, 0" adjust="2, 2" anchor="2, 0" pos="-9, 0" />
+        </button>
+        <button sound="_common_sound_button_enter" style="style_button_footer" id="0x0A282838" label="msg_signup">
+          <layout_hint size="0, 0" align="2, 0" adjust="2, 2" anchor="2, 0" pos="-9, 0" />
+        </button>
+      </plane>
+    </template>
+    <template id="0xD0231E20">
+      <box id="0x85AD8E99">
+        <layout_box space="40" align="0, 0" pos="0, 0" adjust="0, 2" layout_type="1" anchor="0, 0" size="0, 0" />
+        <text style="style_text_info" id="0xE9B53B9E" label="0xE7D5442E">
+          <layout_hint adjust="1, 2" size="0, 0" />
+        </text>
+        <box id="signin_id_box">
+          <layout_box space="32" align="1, 0" pos="0, 0" adjust="1, 2" layout_type="2" size="0, 0" anchor="1, 0" children_align_y="2" />
+          <text style="style_text_label" id="0x7F577DF8" label="msg_signin_id">
+            <layout_hint adjust="2, 2" pos="0, 0" size="0, 0" />
+          </text>
+          <text style="0x4540D406" id="0xAE7C065C">
+            <layout_hint adjust="0, 2" pos="0, 0" size="0, 0" />
+          </text>
+        </box>
+        <text style="style_text_info" id="0xB32BC6B7" label="0xC6DA8E3C">
+          <layout_hint adjust="1, 2" size="0, 0" />
+        </text>
+      </box>
+    </template>
+  </templatetable>
+</resource>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tilbage" id="msg_back" />
+  <string src="Afbryd" id="msg_cancel_vb" />
+  <string src="Cross-Controller-funktionen giver dig mulighed for at spille med to skærme ved at forbinde dette system og et PS3™-system trådløst. Dette program vil indstille systemet til brug for Cross-Controller-funktionen. Følg vejledningen på skærmen for at downloade det ønskede program til systemet." id="0x31F9D584" />
+  <string src="Downloader..." id="msg_downloading" />
+  <string src="Kunne ikke downloade." id="0xE9FB03BC" />
+  <string src="Kunne ikke downloade.&#xA;Du kan ikke foretage flere downloads nu. Vent venligst et stykke tid, og prøv så at downloade igen." id="0x162E8F16" />
+  <string src="Kunne ikke downloade.&#xA;Der er ikke nok ledig plads på hukommelseskortet. Skab mindst %1 ledig plads på hukommelseskortet, og prøv derefter at downloade igen." id="0x14CAE26F" />
+  <string src="Kunne ikke downloade.&#xA;Indsæt et hukommelseskort, og prøv derefter at downloade igen." id="0xD86752E2" />
+  <string src="Der er opstået en fejl." id="msg_error_occurred" />
+  <string src="Du skal opdatere systemsoftwaren til PS3™-systemet." id="0x103D29BC" />
+  <string src="Følgende program er allerede installeret." id="0xF494395B" />
+  <string src="Næste" id="msg_next" />
+  <string src="Forbereder download...&#xA;Vent venligst." id="0xF0C10BDE" />
+  <string src="Tryk på PS-knappen. Når du kommer tilbage til LiveArea™-skærmen vil programinstallationen begynde.&#xA;Du kan spille spillet ved brug af Cross-Controller-funktionen ved at vælge det installerede program på hjemmeskærmen." id="0x662418BD" />
+  <string src="På dit PS3™-system skal du starte softwaren, der understøtter Cross-Controller-funktionen." id="0x2CB97886" />
+  <string src="Start" id="0xDB6A2C26" />
+  <string src="Du skal opdatere systemsoftwaren til systemet." id="0x6578516F" />
+  <string src="Opdater systemsoftware" id="msg_update_system_software" />
+</stringset>

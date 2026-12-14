@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="同意" id="msg_accept" />
+  <string src="修改Email地址" id="0x3887A5A3" />
+  <string src="可按以下步骤修改Email地址 。" id="0x976C1117" />
+  <string src="使用电脑访问以下网站。" id="0xC0B25283" />
+  <string src="使用&quot;%1&quot;登陆。" id="0xB956EA1F" />
+  <string src="出生日期" id="msg_date_of_birth" />
+  <string src="日" id="msg_dd" />
+  <string src="(Email地址)" id="0x7BDF597D" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="已发送Email通知邮件至&quot;%1&quot;。&#xA;请遵从通知邮件的指示，使用电脑变更密码。" id="0xCFEF0105" />
+  <string src="若此Email地址无效，请取消此项操作。" id="0x4CC124E8" />
+  <string src="出现这种情况时，请准备有效的Email地址，并拨打服务热线寻求技术支持。" id="0xAFA4C918" />
+  <string src="" id="0x128E2B03" />
+  <string src="已发送Email通知邮件至&quot;%1&quot;。&#xA;请遵循信息指示进行操作。" id="0x353BC01D" />
+  <string src="通知邮件将由PlayStation™Network发送至以下Email地址。&#xA;请遵从通知邮件的指示，使用电脑变更密码。" id="0x0966AF96" />
+  <string src="请确认符合以下条件，并输入密码。" id="0x21FE7D2C" />
+  <string src="输入的信息无法使用。" id="0x305E6DDF" />
+  <string src="无法确认Email地址。已发送通知邮件至&quot;%1&quot;。请遵循信息指示进行操作。" id="0x3ACC69B1" />
+  <string src="您输入了无效的字符。" id="0xD25537E8" />
+  <string src="服务条款/使用协议及隐私政策已变更。&#xA;登陆前需先再次同意服务条款/使用协议及隐私政策。" id="0x34055AB3" />
+  <string src="您的账号（子账号）无法执行此操作。请向主账号（监护人）提出请求。&#xA;&#xA;＜监护人请注意＞&#xA;若不清楚子账号的密码，请使用PS3™登陆主账号，或使用电脑进入以下网站，并变更子账号的密码。&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
+  <string src="输入的登陆ID（Email地址）不正确。" id="0x462FD403" />
+  <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
+  <string src="语言" id="msg_language" />
+  <string src="月" id="msg_mm" />
+  <string src="您必须同意服务条款/使用协议及隐私政策才能开始使用PlayStation™Network。&#xA;&#xA;要取消登陆吗？" id="0x44BA1BEF" />
+  <string src="继续" id="msg_next" />
+  <string src="不同意" id="msg_not_accept" />
+  <string src="＜重要＞" id="msg_notices" />
+  <string src="若在此画面选择[OK]，将发送Email通知邮件至&quot;%1&quot;。&#xA;请遵从通知邮件的指示，使用电脑变更密码。" id="0x8F322688" />
+  <string src="再次输入密码" id="msg_password_reenter" />
+  <string src="请输入至少8位字符。" id="0xFE9BC4DB" />
+  <string src="* 使用至少8位由数字和字母组成的字符" id="0x0D7F17E3" />
+  <string src="须包含至少1个英文字母和1个数字。" id="0xBDC9EA3D" />
+  <string src="不能包含三个或以上相同的字符。" id="0x60695FB3" />
+  <string src="您必须在两处正确输入密码。" id="0x33750881" />
+  <string src="英文字母有大小写的区分。" id="0x6C6D342D" />
+  <string src="请勿使用登陆ID（Email地址）或在线ID。" id="0xA7DA53ED" />
+  <string src="请勿使用其它账号或服务所使用的密码。" id="0x9F38B5A5" />
+  <string src="新密码必须与您之前的密码不同。" id="0x9BF6DAD5" />
+  <string src="请重新输入密码，并确认其符合以下条件：" id="0x970B278B" />
+  <string src="刷新" id="msg_refresh_vb" />
+  <string src="您的密码已变更。" id="0x3D421641" />
+  <string src="再次发送信息" id="msg_send_message_again" />
+  <string src="设定新的密码。" id="msg_set_new_password" />
+  <string src="登陆ID" id="msg_signin_id" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="服务条款及使用协议／隐私政策" id="msg_tosua_pp" />
+  <string src="年" id="msg_yyyy" />
+</stringset>

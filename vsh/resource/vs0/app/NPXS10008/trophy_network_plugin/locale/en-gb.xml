@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Compare Trophies" id="msg_compare_trophies" />
+  <string src="You can compare your trophies with other players.&#xA;Choose a player from [Friends] or [Shared Play History] to compare trophies." id="0x075FAD13" />
+  <string src="Could not connect to the server.&#xA;The trophy information saved on this system will be displayed. The trophy information that can be saved on this system is limited. It is recommended that you sync with the server regularly." id="0x3049C89F" />
+  <string src="Connect to Network" id="msg_connect_to_network" />
+  <string src="Details" id="msg_details" />
+  <string src="Do Not Compare" id="msg_do_not_compare" />
+  <string src="Earned" id="msg_earned" />
+  <string src="Earned (%1)" id="0xBC2AEDB6" />
+  <string src="You must connect to a network to use this feature." id="0x2B35BA50" />
+  <string src="Format" id="msg_format" />
+  <string src="Friends" id="msg_friends" />
+  <string src="Hint" id="msg_hint" />
+  <string src="Name" id="msg_name" />
+  <string src="There are no trophies.&#xA;You can earn trophies by using an application that supports the trophy feature." id="0x6B60E9D1" />
+  <string src="Not Earned" id="msg_not_earned" />
+  <string src="Original" id="msg_original" />
+  <string src="Privacy Settings" id="msg_privacy_settings" />
+  <string src="Rarity" id="msg_rarity" />
+  <string src="Refresh" id="msg_refresh_vb" />
+  <string src="Shared Play History" id="msg_shared_play_history" />
+  <string src="Show Trophies for This Game" id="0x894CC4FE" />
+  <string src="If you turn this setting on, your trophies for this application can be seen by the group of players you set.&#xA;You can set the group by going to the home screen and selecting [Settings] &gt; [PlayStation™Network] &gt; [Privacy Settings]." id="0xF0FA389F" />
+  <string src="Sort" id="msg_sort" />
+  <string src="Syncing trophy information with the server..." id="0xFE3B7B44" />
+  <string src="Trophies" id="msg_trophies" />
+  <string src="Grade" id="msg_trophy_grade" />
+  <string src="Progress" id="msg_trophy_progress" />
+  <string src="Progress (%1)" id="0xC28A6974" />
+  <string src="Ultra Rare" id="0xFDF2F069" />
+  <string src="Very Rare" id="0xB7122621" />
+  <string src="Rare" id="0x53BDEA68" />
+  <string src="Common" id="0x6A401E17" />
+  <string src="Updated" id="msg_updated" />
+  <string src="-" id="msg_value_none" />
+</stringset>

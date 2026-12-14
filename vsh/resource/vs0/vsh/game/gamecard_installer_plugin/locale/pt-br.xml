@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Instalador de aplicativo" id="msg_application_installer" />
+  <string src="Para mostrar o instalador de aplicativo mais tarde, entre no modo de edição na tela principal e ative [Mostrar instalador de aplicativo] em [Informações] para o aplicativo. O instalador será mostrado na próxima vez em que você inserir o cartão PS Vita." id="0x9D6D3E2A" />
+  <string src="Não mostrar novamente" id="msg_do_not_display_again" />
+  <string src="Não foi possível instalar.&#xA;Não foi possível localizar o aplicativo para esses dados de expansão." id="0xBD7DC5C6" />
+  <string src="Para realizar essa operação, você deve inserir um cartão de memória nesse sistema." id="0xF022D7C1" />
+  <string src="Não é possível realizar essa operação.&#xA;Não há nenhum cartão de memória inserido." id="0x1AC16F95" />
+  <string src="O cartão PS Vita foi removido." id="0x96F41016" />
+  <string src="Para instalar os dados de expansão, o aplicativo a seguir será fechado.&#xA;Deseja continuar?" id="0xD9B20643" />
+  <string src="Esses dados de expansão já estão instalados.&#xA;Deseja instalá-los novamente?" id="0x2118E71C" />
+  <string src="Instalando..." id="msg_installing" />
+  <string src="Não há espaço livre suficiente no cartão de memória.&#xA;São necessários pelo menos mais %1 de espaço." id="msg_mc_full_variable_freespace" />
+  <string src="Selecione um aplicativo a ser instalado nesse sistema." id="msg_select_application_install" />
+  <string src="Aguarde..." id="msg_wait" />
+</stringset>

@@ -1,0 +1,14 @@
+{
+  "format": "pfpt",
+  "duplicate_table": true,
+  "entries": [
+    {
+      "op": "set_wrap_s",
+      "widget": "0x48E41239"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x48E41239"
+    }
+  ]
+}

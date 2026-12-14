@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="AOSS™" id="msg_aoss" />
+  <string src="Saisissez le mot de passe du point d'accès." id="0x8C361518" />
+  <string src="Si vous vous connectez à Internet, la connexion en mode ad hoc sera annulée.&#xA;Continuer ?" id="0xC42F213A" />
+  <string src="Branchez un câble réseau (LAN) à ce système." id="0x25D12C74" />
+  <string src="Connexion en cours... (%1)" id="msg_connecting" />
+  <string src="La connexion au point d'accès a échoué.&#xA;La méthode de sécurité n'est peut-être pas correcte." id="0xB653A742" />
+  <string src="La connexion au point d'accès dans le temps imparti a échoué." id="0x27E1BF18" />
+  <string src="La connexion au point d'accès a échoué.&#xA;Le signal du point d'accès est peut-être faible." id="0x5D325893" />
+  <string src="La connexion au point d'accès a échoué.&#xA;Le mot de passe WPA n'est peut-être pas correct." id="0x52D3CD67" />
+  <string src="Vous ne pouvez sauvegarder que %1 points d'accès sur ce système." id="0x86672A8D" />
+  <string src="Impossible de communiquer avec le serveur DHCP." id="0x52FBEA92" />
+  <string src="Les informations saisies ne sont pas correctes.&#xA;Le mot de passe doit contenir 10 ou 26 caractères hexadécimaux (0-9, a-f et A-F), ou bien 5 ou 13 caractères ASCII (lettres, chiffres et symboles)." id="0xEB96F41C" />
+  <string src="Les informations saisies ne sont pas correctes.&#xA;Le mot de passe doit contenir 64 caractères hexadécimaux (0-9, a-f et A-F), ou de 8 à 63 caractères ASCII (lettres, chiffres et symboles)." id="0xC3E0306A" />
+  <string src="Le caractère saisi n'est pas valide." id="0xD25537E8" />
+  <string src="Le point d'accès n'a pas été trouvé.&#xA;Le signal du point d'accès est peut-être faible ou le SSID n'est pas correct." id="0x10F96F60" />
+  <string src="Impossible de communiquer avec le serveur PPPoE." id="0x50C42E45" />
+  <string src="Le SSID contient des caractères non valides." id="0x97B84973" />
+  <string src="Le nom d'utilisateur ou le mot de passe PPPoE n'est pas correct." id="0x3B7051CD" />
+  <string src="Masquer le mot de passe" id="msg_hide_pw" />
+  <string src="Câble réseau (LAN)" id="msg_lan_cable" />
+  <string src="PlayStation®Spot" id="msg_psspot" />
+  <string src="Rakuraku WLAN Start" id="msg_rakurakuwlanstart" />
+  <string src="Sauvegarder les points d'accès manuellement" id="msg_save_ap_manually" />
+  <string src="Méthode de sécurité :" id="0x0B265DA0" />
+  <string src="SSID :" id="0x36BBC887" />
+  <string src="WEP" id="msg_wep" />
+  <string src="Activer le [Wi-Fi] pour utiliser les fonctionnalités de réseau ?" id="0xDB05B3A9" />
+  <string src="Paramètres Wi-Fi" id="msg_wifi_settings" />
+  <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
+  <string src="WPS" id="msg_wps" />
+</stringset>

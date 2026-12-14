@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="追加设备" id="msg_add_device" />
+  <string src="返回" id="msg_back" />
+  <string src="全部清除" id="msg_clear_all" />
+  <string src="请将PS3™的[设定] &gt; [主机设定] &gt; [通过网络与PS Vita连接]设定为[开]。" id="0xF32AE2F4" />
+  <string src="Connect to a nasne™ system" id="msg_connect_nasne" />
+  <string src="The nasne™ system and this system must be connected to the same local network." id="0xA1C0EF13" />
+  <string src="连接至电脑" id="msg_connect_pc" />
+  <string src="需进入内容管理助手的[网络连接设定]启用[使用网络连接PS Vita或PS TV]。" id="0x7FA80BEC" />
+  <string src="电脑与本主机需连接至相同的局域网。" id="0x1E7FE5F5" />
+  <string src="连接至PS3™" id="msg_connect_ps3" />
+  <string src="PS3™与本主机需连接至相同的局域网络。" id="0xAD17A28D" />
+  <string src="请使用USB连接线连接本主机与电脑。" id="0xF596DFBC" />
+  <string src="请使用USB连接线连接本主机与PS3™。" id="msg_connect_system_ps3_usb" />
+  <string src="删除设备" id="msg_delete_devices" />
+  <string src="选择的设备将被删除。" id="0xACF92773" />
+  <string src="已添加的设备" id="0x77A896E7" />
+  <string src="请输入要连接的设备上显示的号码。" id="0x6E965B76" />
+  <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
+  <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
+  <string src="无法连接电脑。" id="0x23F0DAB8" />
+  <string src="无法连接PS3™。&#xA;请关闭PS3™上正在使用的软件。" id="0x6EC6EF58" />
+  <string src="选择的设备已无法添加更多PS Vita或PS TV。&#xA;请删除选择的设备内不需要的PS Vita或PS TV，再重新添加。" id="0x3547FD1E" />
+  <string src="当前此设备正与其它PS Vita或PS TV连接。&#xA;请先切断与其它PS Vita或PS TV的连接，再重试一次。" id="0x3C60BCA6" />
+  <string src="If [Manual] is selected for [Media Server Settings] &gt; [Client Settings] &gt; [Register Clients] in nasne™ HOME, select [Allow] for this system under [Client Device Management]." id="0xA3D86968" />
+  <string src="无法添加设备。" id="0xE21D116C" />
+  <string src="无法添加更多设备。" id="0x362E6447" />
+  <string src="无法在限定时间内添加设备。" id="0x271A8E12" />
+  <string src="无法添加设备。&#xA;未输入正确号码。" id="0xFF33D064" />
+  <string src="输入的号码错误。&#xA;请重新输入号码。" id="0x2C8AC020" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="继续" id="msg_next" />
+  <string src="在线存储" id="msg_online_storage" />
+  <string src="电脑" id="msg_pc" />
+  <string src="与本主机连接的电脑内，是否已安装了内容管理助手？" id="0xFA9B1EF3" />
+  <string src="PS3™" id="msg_ps3" />
+  <string src="添加设备" id="msg_register_device" />
+  <string src="已添加设备。" id="0x1261602B" />
+  <string src="需将要连接的设备添加至本主机。" id="0x13F923AB" />
+  <string src="添加" id="0x2225E0F2" />
+  <string src="正在添加…&#xA;请稍等。" id="msg_registering" />
+  <string src="请选择要连接的设备。" id="msg_select_device" />
+  <string src="请选择连接设备的方法。" id="0x1A651D5E" />
+  <string src="请在电脑安装内容管理助手。&#xA;&#xA;使用USB连接线将本主机连接至电脑，选择[安装内容管理助手]后，电脑将开始执行安装。" id="0x1B8B3B10" />
+  <string src="Update the system software of the nasne™ system." id="0x590737FF" />
+  <string src="USB连接线" id="msg_usb_cable" />
+  <string src="Wi-Fi" id="msg_wifi" />
+</stringset>

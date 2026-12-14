@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Vous devez saisir entre %1 et %2 caractères." id="0x67B1AD0F" />
+  <string src="Mise à jour système" id="msg_system_update" />
+</stringset>

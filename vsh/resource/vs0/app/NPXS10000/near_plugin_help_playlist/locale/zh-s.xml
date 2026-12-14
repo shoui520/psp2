@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="关于此画面" id="0x8C1E0C5C" />
+  <string src="打勾符号" id="msg_near_check_mark" />
+  <string src="「！」符号" id="0xF94F303E" />
+  <string src="游戏图标" id="msg_near_game_icon" />
+  <string src="道具图标" id="0x7621E389" />
+  <string src="显示于您持有的游戏。" id="0x94F8FAC5" />
+  <string src="显示于第一次找到的游戏。" id="0x8E508330" />
+  <string src="显示新找到的道具。" id="0x8C7F9F1E" />
+  <string src="轻碰即可阅览[玩家之声]画面。" id="0x79CB3FA4" />
+  <string src="轻碰即可开始游玩游戏。" id="0x5D032341" />
+  <string src="轻碰即可阅览[道具详细信息]画面。" id="0xFF4E7AAB" />
+  <string src="轻碰即可阅览[简介]画面。" id="0x6C21399C" />
+  <string src="可阅览最多5个此玩家最近游玩的游戏。" id="0xE8A036D4" />
+  <string src="显示于您传送至服务器的道具。&#xA;轻碰即可阅览[道具详细信息]画面。" id="0xC53F4E61" />
+  <string src="会在仍有未从该玩家获得的道具时显示。&#xA;轻触可确认道具的内容。" id="0x53C6D7E5" />
+  <string src="显示于未传送至服务器的道具。轻碰即可阅览[道具详细信息]画面。" id="0x26ADCA67" />
+  <string src="轻碰即可阅览[简介]画面。" id="0x85308902" />
+  <string src="玩家的虚拟形象" id="msg_near_player_avatar" />
+  <string src="最近游玩的游戏" id="0xABB3B545" />
+  <string src="已传送的道具" id="0xF6FD0F4F" />
+  <string src="未发现的道具" id="0xC319F0D3" />
+  <string src="未传送的道具" id="0x7911C42A" />
+  <string src="您" id="0x96EDB0AE" />
+</stringset>

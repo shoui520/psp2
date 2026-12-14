@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="全部" id="msg_all" />
+  <string src="应用程序" id="msg_application" />
+  <string src="若变更连接中的设备，未完成的复制将被取消。&#xA;要继续吗？" id="msg_bg_copy_change_connecting_device" />
+  <string src="现在无法在后台复制。" id="msg_bg_copy_fail_copy_continue" />
+  <string src="保存位置若有类似的文件，会跳过文件的复制。" id="0x19C3F1EE" />
+  <string src="将在后台复制。" id="msg_bg_copy_start" />
+  <string src="按月" id="msg_by_month" />
+  <string src="相机" id="msg_camera" />
+  <string src="相机图像" id="msg_camera_images" />
+  <string src="要取消复制吗？" id="msg_cancel_copy_conf" />
+  <string src="要取消删除吗？" id="msg_cancel_delete_conf" />
+  <string src="变更设备" id="msg_change_device" />
+  <string src="变更" id="0xC42E7497" />
+  <string src="全部清除" id="msg_clear_all" />
+  <string src="需连接PS3™或电脑。" id="msg_connect_ps3_pc" />
+  <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
+  <string src="You must connect to a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne_systemtv" />
+  <string src="与设备连接" id="msg_connect_to_device" />
+  <string src="在后台复制" id="msg_copy_in_background" />
+  <string src="将选择的内容复制至本主机的存储卡。" id="msg_copy_selected_content_items_mc_conf" />
+  <string src="The selected content items will be copied to the nasne™ system." id="msg_copy_selected_content_items_nasne_conf" />
+  <string src="将选择的内容复制至电脑。" id="msg_copy_selected_content_items_pc_conf" />
+  <string src="将选择的内容复制至PS3™。" id="msg_copy_selected_content_items_ps3_conf" />
+  <string src="将选择的播放列表复制至本主机的存储卡。" id="msg_copy_selected_playlists_mc_conf" />
+  <string src="若要播放视频影像，需先将其复制至本主机。" id="0x8E372052" />
+  <string src="将删除所选择的播放列表。" id="msg_delete_playlist_conf" />
+  <string src="删除选择的内容项目。" id="msg_delete_selected_items_conf" />
+  <string src="将删除此内容。" id="msg_delete_this_content_conf" />
+  <string src="编辑名称" id="msg_edit_name" />
+  <string src="请输入允许媒体传输的PS TV的通行码。" id="msg_enter_passcode_media_forwarding" />
+  <string src="电池电量低。&#xA;建议连接交流电源转接器充电后，再进行此项操作。&#xA;要继续执行此项操作吗？" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
+  <string src="无法连接设备。" id="msg_error_connect_device" />
+  <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
+  <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [内容管理] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
+  <string src="无法连接电脑。" id="0x23F0DAB8" />
+  <string src="无法连接电脑。&#xA;执行此项操作前，请进入[内容管理]确认是否可与电脑连接。" id="msg_error_connect_pc_start_content_manager" />
+  <string src="无法与电脑的存储设备连接。" id="0x4C221479" />
+  <string src="无法连接PS3™。" id="msg_error_connect_ps3" />
+  <string src="无法连接PS3™。&#xA;执行此项操作前，请进入[内容管理]确认是否可与PS3™连接。" id="msg_error_connect_ps3_start_content_manager" />
+  <string src="与PS TV的连接已被切断。" id="msg_error_connection_systemtv_disconnect" />
+  <string src="无法复制此内容。" id="msg_error_copy_content_prohibited" />
+  <string src="此为只读内容。" id="msg_error_copy_content_readonly" />
+  <string src="此为只读文件夹。" id="msg_error_copy_file_readonly" />
+  <string src="一次最多仅能选择%1项内容。" id="msg_error_copy_select_variable_content_items" />
+  <string src="无法复制部分内容。" id="msg_error_copy_some_content_items" />
+  <string src="无法复制部分内容。" id="msg_error_copy_some_content_items_prohibited" />
+  <string src="无法复制。&#xA;已超过[%1]内可保存的内容数量上限。" id="msg_error_db_over" />
+  <string src="无法删除部分内容项目。" id="msg_error_delete_some_content_items" />
+  <string src="无法删除部分播放列表。" id="msg_error_delete_some_playlists" />
+  <string src="无法删除此内容。" id="0xD0F637B3" />
+  <string src="[停用麦克风]启用中。" id="0x5E0A21CE" />
+  <string src="系统内存不足。" id="0x07E31811" />
+  <string src="无法存取存储卡。" id="0xC1DD3600" />
+  <string src="无法拍摄视频影像。&#xA;您正在[派对]参加派对。" id="0x4BB08AF0" />
+  <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
+  <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
+  <string src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." id="msg_error_nasne_full_variable_freespace" />
+  <string src="没有可复制的内容。" id="0x9A23A9ED" />
+  <string src="没有插入存储卡。" id="msg_error_no_mc" />
+  <string src="若要使用此应用程序，需准备存储卡。&#xA;用存储卡即可使用本主机的相机照相，也可从PS3™或电脑输入图像。" id="0x0937BB56" />
+  <string src="找不到PS TV。" id="msg_error_no_systemtv_found" />
+  <string src="无法获取位置数据。&#xA;请先让本主机与互联网连接，并选择[重试]。&#xA;&#xA;处于没有Wi-Fi位置服务的区域时，无法获取位置数据。" id="0x1F2B913E" />
+  <string src="无法获取位置数据。&#xA;请先让本主机与互联网连接，或移动至没有遮蔽物的室外，并选择[重试]。&#xA;若无法与互联网连接，获取位置数据可能需花费数分钟。" id="0xA249FC93" />
+  <string src="通行码错误。" id="msg_error_passcode_incorrect" />
+  <string src="电脑的空余容量不足。" id="msg_error_pc_full" />
+  <string src="电脑的空余容量不足。&#xA;需要至少%1以上的空余容量。" id="msg_error_pc_full_variable_freespace" />
+  <string src="与电脑的存储设备间的连接已断开。" id="msg_error_pc_storage_media_disconnected" />
+  <string src="无法显示此图像。" id="0x35F8E580" />
+  <string src="PS3™的空余容量不足。" id="msg_error_ps3_full" />
+  <string src="PS3™的空余容量不足。&#xA;需要至少%1以上的空余容量。" id="msg_error_ps3_full_variable_freespace" />
+  <string src="已有相同名称的文件夹。" id="0x860651D7" />
+  <string src="无法在[%1]中保存更多内容。" id="msg_error_save_content_db_over" />
+  <string src="无法保存图像。" id="0x640EE6A7" />
+  <string src="无法保存视频影像。" id="0xA8EC7AD5" />
+  <string src="暂时无法进行此项操作。&#xA;使用PS TV播放媒体。" id="0xBEF4B7A4" />
+  <string src="无法使用PS TV播放。" id="msg_error_transport_play" />
+  <string src="无法使用PS TV播放。&#xA;PS TV正在使用应用程序。" id="msg_error_transport_play_application_in_use" />
+  <string src="无法使用PS TV播放。&#xA;PS TV的空余容量不足。" id="0xA9AACF57" />
+  <string src="请升级PS TV的系统软件。" id="msg_error_transport_update_system_software_necessary" />
+  <string src="这是本主机不支持的文件。" id="msg_error_unsupported_file" />
+  <string src="已停止拍摄视频影像。" id="0x86D1CD03" />
+  <string src="已停止拍摄视频影像。&#xA;最长仅可拍摄%1分钟的视频影像。" id="0x1F20582E" />
+  <string src="快" id="msg_fast" />
+  <string src="文件夹" id="msg_folders" />
+  <string src="相册" id="msg_gallery" />
+  <string src="进入主画面选择[设定] &gt; [位置数据]，即可变更此设定。" id="0xDF706CAA" />
+  <string src="若要获取位置数据，需进入主画面的[设定] &gt; [网络] &gt; [Wi-Fi设定]启用[Wi-Fi]。" id="0x7EBE715A" />
+  <string src="在PlayStation®Store中寻找" id="0xC0C88A6D" />
+  <string src="存储卡没有足够的空余容量。" id="msg_mc_full" />
+  <string src="存储卡没有足够的空余容量。&#xA;需要至少%1以上的空余容量。" id="msg_mc_full_variable_freespace" />
+  <string src="剩余 %1分钟" id="msg_minutes_left_variable" />
+  <string src="%1年 4月" id="msg_mmyyyy_apr_variable" />
+  <string src="%1年 8月" id="msg_mmyyyy_aug_variable" />
+  <string src="%1年 12月" id="msg_mmyyyy_dec_variable" />
+  <string src="%1年 2月" id="msg_mmyyyy_feb_variable" />
+  <string src="%1年 1月" id="msg_mmyyyy_jan_variable" />
+  <string src="%1年 7月" id="msg_mmyyyy_jul_variable" />
+  <string src="%1年 6月" id="msg_mmyyyy_jun_variable" />
+  <string src="%1年 3月" id="msg_mmyyyy_mar_variable" />
+  <string src="%1年 5月" id="msg_mmyyyy_may_variable" />
+  <string src="%1年 11月" id="msg_mmyyyy_nov_variable" />
+  <string src="%1年 10月" id="msg_mmyyyy_oct_variable" />
+  <string src="%1年 9月" id="msg_mmyyyy_sep_variable" />
+  <string src="移动网络" id="msg_mobile_network" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="可使用[内容管理]从PS3™或电脑复制内容。" id="msg_no_content_content_manager_guide" />
+  <string src="通过[内容管理]可从电脑复制内容。" id="msg_no_content_content_manager_guide_systemtv" />
+  <string src="没有图像。" id="msg_no_images" />
+  <string src="没有播放列表。" id="msg_no_playlists" />
+  <string src="同时按下PS键和START键即可拍摄画面截图。" id="0xA0455A38" />
+  <string src="没有" id="msg_none" />
+  <string src="标准" id="msg_nrml" />
+  <string src="正在获取位置数据…&#xA;请稍等。" id="msg_obtaining_location_data" />
+  <string src="其他" id="msg_other" />
+  <string src="全景相机" id="msg_panoramic_camera" />
+  <string src="电脑" id="msg_pc" />
+  <string src="照片" id="msg_photos" />
+  <string src="可保存拍摄此图像的位置数据。&#xA;要允许此应用程序使用位置数据吗？" id="0x73360D7F" />
+  <string src="使用PS TV播放媒体。" id="0x67E1BE95" />
+  <string src="播放列表" id="msg_playlists" />
+  <string src="PS3™" id="msg_ps3" />
+  <string src="照片" id="0xE96EF50C" />
+  <string src="刷新" id="msg_refresh_vb" />
+  <string src="重试" id="msg_retry_vb" />
+  <string src="自动旋转画面" id="msg_rotate_screen_automatically" />
+  <string src="找到类似文件。" id="msg_same_file_exists" />
+  <string src="正在保存…&#xA;请稍等。" id="0x626B14CA" />
+  <string src="画面截图" id="msg_screenshot" />
+  <string src="剩余 %1秒" id="0x95954687" />
+  <string src="以Email发送" id="msg_send_by_email" />
+  <string src="以[信息]发送" id="0xCE463E1E" />
+  <string src="深褐色" id="msg_sepia" />
+  <string src="已设为开始画面。" id="msg_set_as_start_screen" />
+  <string src="设定" id="msg_settings" />
+  <string src="滑动" id="msg_slide" />
+  <string src="幻灯片播放速度" id="msg_slideshow_speed" />
+  <string src="幻灯片播放方式" id="msg_slideshow_style" />
+  <string src="慢" id="msg_slow" />
+  <string src="排列" id="msg_sort" />
+  <string src="启动[内容管理]" id="msg_start_content_manager" />
+  <string src="玩具相机" id="msg_toy_camera" />
+  <string src="修剪并保存" id="0x6DFB625B" />
+  <string src="不明" id="msg_unknown" />
+  <string src="设为开始画面" id="msg_use_as_start_screen" />
+  <string src="鲜明" id="msg_vivid" />
+  <string src="请稍等…" id="msg_wait" />
+</stringset>

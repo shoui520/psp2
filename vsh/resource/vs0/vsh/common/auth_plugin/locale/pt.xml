@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Introduza o seu código de acesso atual." id="msg_enter_current_passcode" />
+  <string src="Introduza o código de acesso para o controlo parental." id="0x9259FDD8" />
+  <string src="Introduza o código de acesso para desbloquear o ecrã." id="0xBAAA38F8" />
+  <string src="O código de acesso não está correto." id="msg_error_passcode_incorrect" />
+  <string src="O código de acesso não está correto.&#xA;Introduza-o novamente.&#xA;(Tentativas restantes: %1)" id="0xA07755BF" />
+  <string src="O ecrã só pode ser desbloqueado após um determinado período de tempo.&#xA;Por favor, tente novamente mais tarde." id="0x4BA5296B" />
+  <string src="Os códigos de acesso não coincidem." id="0xD7729D8F" />
+  <string src="Introduza novamente o código de acesso novo." id="0x03A07570" />
+  <string src="Introduza novamente o código de acesso." id="0x431E5B32" />
+  <string src="Defina um novo código de acesso." id="msg_set_new_passcode" />
+  <string src="Defina um código de acesso para o controlo parental." id="0x1DFC949B" />
+  <string src="Defina um código de acesso para desbloquear o ecrã." id="0x8BD6AFE9" />
+</stringset>

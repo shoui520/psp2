@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Accessibilité" id="msg_accessibility" />
+  <string src="Périphériques" id="msg_accessories" />
+  <string src="Précédent" id="msg_back" />
+  <string src="Effacer le dictionnaire intelligent" id="msg_clear_learning_dictionary" />
+  <string src="Si vous effacez le dictionnaire intelligent, les mots ajoutés automatiquement par ce système en cours de frappe seront supprimés." id="0xD894E452" />
+  <string src="Effacer" id="0xD33E7243" />
+  <string src="Le système va fermer toutes les applications en cours d'utilisation.&#xA;Continuer ?" id="msg_close_applications_conf" />
+  <string src="Date et heure" id="msg_date_time" />
+  <string src="Désactivation terminée." id="0xE42FC6C5" />
+  <string src="Le dictionnaire intelligent n'a pas pu être effacé." id="0xE9DE113C" />
+  <string src="Le formatage a échoué." id="msg_error_format" />
+  <string src="Le formatage a échoué.&#xA;Ce système va redémarrer." id="0xD74FBAA8" />
+  <string src="Aucune carte mémoire insérée." id="msg_error_no_mc" />
+  <string src="La restauration a échoué." id="msg_error_restore" />
+  <string src="Formater la carte mémoire" id="msg_format_mc" />
+  <string src="Toutes les données de la carte mémoire vont être supprimées.&#xA;Voulez-vous vraiment continuer ?" id="0xBFC9F606" />
+  <string src="Si vous formatez une carte mémoire, toutes les données qu'elle contient seront supprimées." id="0x5246DD9E" />
+  <string src="Formater" id="msg_format_restore" />
+  <string src="Formater" id="0x7C91B1AA" />
+  <string src="Formatage terminé.&#xA;Ce système va redémarrer." id="0xDBCD0C43" />
+  <string src="Formatage en cours...&#xA;Ne pas retirer la carte mémoire ni éteindre le système." id="0xA5B3C266" />
+  <string src="Écran d'accueil" id="msg_home_screen" />
+  <string src="Carte mémoire interne" id="msg_internal_memory_card" />
+  <string src="Langue" id="msg_language" />
+  <string src="Le dictionnaire intelligent a été effacé." id="0x736EBEF3" />
+  <string src="Données géographiques" id="msg_location_data" />
+  <string src="Réseau" id="msg_network" />
+  <string src="Suivant" id="msg_next" />
+  <string src="Notifications" id="msg_notifications" />
+  <string src="Contrôle parental" id="msg_parental_controls" />
+  <string src="Sécurité" id="msg_pc_security" />
+  <string src="Paramètres de gestion de l'alimentation" id="msg_power_saving_settings" />
+  <string src="Carte mémoire amovible" id="0x796596DB" />
+  <string src="Ce système va redémarrer." id="msg_restart_system" />
+  <string src="Restaurer les paramètres" id="msg_restore_settings" />
+  <string src="Les paramètres vont retrouver leur valeur par défaut.&#xA;Voulez-vous vraiment continuer ?" id="msg_restore_settings_conf" />
+  <string src="Si vous restaurez les paramètres, les paramètres suivants retrouveront leur valeur par défaut." id="0x758DBD23" />
+  <string src="Restaurer ce système" id="msg_restore_system" />
+  <string src="Les paramètres vont retrouver leur valeur par défaut et toutes les données présentes dans le stockage système vont être supprimées.&#xA;Voulez-vous vraiment continuer ?" id="msg_restore_system_conf" />
+  <string src="Ce système est activé avec un compte Sony Entertainment Network. Si vous le restaurez, vous ne pourrez pas le désactiver par la suite.&#xA;&#xA;Désactiver ce système avant de le restaurer ?" id="0x36194D69" />
+  <string src="Si vous restaurez ce système, les paramètres retrouveront leur valeur par défaut et toutes les données présentes dans le stockage système seront supprimées." id="0xF84A5CC3" />
+  <string src="Restaurer" id="0xC87291EE" />
+  <string src="Restauration terminée.&#xA;Formater également la carte mémoire ?" id="0x635CAC6F" />
+  <string src="Restauration terminée.&#xA;Ce système va redémarrer." id="0x141C70C5" />
+  <string src="Restauration en cours...&#xA;Ne pas éteindre le système." id="msg_restoring_notice" />
+  <string src="Son et affichage" id="msg_sound_display" />
+  <string src="Écran de démarrage" id="msg_start_screen" />
+  <string src="Système" id="msg_system" />
+  <string src="Thème et Arrière-plan" id="msg_theme_background" />
+</stringset>

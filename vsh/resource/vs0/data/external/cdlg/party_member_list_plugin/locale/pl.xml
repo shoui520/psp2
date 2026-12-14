@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Nie ma graczy." id="0x53269E99" />
+  <string src="Nie ma graczy.&#xA;Nie można dołączyć do imprezy." id="0x6C37AFE5" />
+  <string src="Impreza" id="msg_party_party" />
+  <string src="Można wybrać do %1 graczy." id="0x59CAB969" />
+</stringset>

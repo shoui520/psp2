@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Hjelp" id="0x8C1E0C5C" />
+  <string src="Automatiske fotavtrykk" id="0x9FC7D639" />
+  <string src="&quot;!&quot;-ikon" id="0xF94F303E" />
+  <string src="Spill-ikon" id="msg_near_game_icon" />
+  <string src="Spillgodsakknapp" id="0xB11B9144" />
+  <string src="Spillgodsaker-ikon" id="0x7621E389" />
+  <string src="Hjerte-ikon" id="msg_near_heart_mark" />
+  <string src="Viser steder der posisjonen din har blitt registrert automatisk av &quot;near&quot;." id="0x09EAAE21" />
+  <string src="Vises ved siden av spill du har oppdaget for første gang." id="0x8E508330" />
+  <string src="Vises ved siden av spillgodsaker du har oppdaget for første gang." id="0x8C7F9F1E" />
+  <string src="Trykk for å se hvilke spillgodsaker du har funnet med &quot;near.&quot;" id="0x0EB792C9" />
+  <string src="Vises ved siden av spill med høy Godt likt-rangering." id="0x6191C5C1" />
+  <string src="Posisjoner der du har trykket på -oppdateringsknappen." id="0x24D1A775" />
+  <string src="Viser antall folk du har møtt på dette stedet." id="0x677DB0D7" />
+  <string src="Trykk for å se på Rundt omkring-listen." id="0x8559D2E7" />
+  <string src="Se på dataene som oppdages av &quot;near&quot; mens du er på farten." id="0xF2362BCD" />
+  <string src="Vises ved siden av spill der antall spillere har økt dramatisk." id="0x4E1BE289" />
+  <string src="Når du trykker på denne knappen, lastes det opp data om posisjonen din og alle stedene du har vært til serveren. Alle &quot;near&quot;-skjermene oppdateres.&#xA;Det lastes også opp spillgodsaker, og du oppdager spillgodsaker i nærheten." id="0x24CECAFC" />
+  <string src="Posisjoner der du har trykket på -oppdateringsknappen." id="0xF7D9AEB1" />
+  <string src="Manuelle fotavtrykk" id="0xF4702391" />
+  <string src=" Oppdateringsknapp" id="0x1BE5079B" />
+  <string src="Antall folk du har møtt" id="0x2BBEEA28" />
+  <string src="Rundt omkring-listeknapp" id="msg_near_out_and_about_chart_button" />
+  <string src="Rundt omkring-logg" id="0x4FD70370" />
+  <string src="Opp-ikon" id="0x243F4F8D" />
+  <string src="Oppdateringsstempel" id="0x238C49E4" />
+</stringset>

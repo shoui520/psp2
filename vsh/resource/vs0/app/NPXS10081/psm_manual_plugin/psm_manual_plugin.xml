@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="psm_manual_plugin">
+  <pagetable>
+    <page id="0x15A70CC4">
+      <plane style="0x0DC46A42" id="0x60CC74B0" texture="0x91685156">
+        <layout_hint pos="0, 177.5, 0" size="960, 4, 0" />
+      </plane>
+      <text style="style_text_32_bold" id="0x31237A64" label="msg_intellectual_property_notices">
+        <layout_hint align="0, 1, 0" adjust="2, 2, 0" pos="0, 188, 0" />
+      </text>
+      <scroll_view style="_common_style_scroll_view_transparent" id="0xEFB23258">
+        <layout_hint pos="0, -48, 0" size="960, 448, 0" />
+        <text scroll_view="0xEFB23258" style="0xFADDBECA" id="0x74F6C382">
+          <layout_hint align="0, 2, 0" adjust="0, 2, 0" pos="0, -48, 0" size="960, 448, 0" />
+        </text>
+      </scroll_view>
+      <corner_button style="_common_style_corner_bottom_left" id="0x321F336F" />
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane color="1, 1, 1, 1" id="0x0DC46A42" />
+    <style_text top_margin="100" right_margin="30" textobj="0xEE753A3D" id="0xFADDBECA" left_margin="30">
+      <textobj font_size="24" bold="0" word_wrap="1" id="0xEE753A3D" />
+    </style_text>
+    <style_text textobj="textobj_32_bold" id="style_text_32_bold">
+      <textobj font_size="32" bold="1" id="textobj_32_bold" />
+    </style_text>
+  </styletable>
+  <stringtable>
+    <locale origsize="240" src="locale/ja.xml" compress="on" id="ja" />
+    <locale origsize="288" src="locale/en.xml" compress="on" id="en" />
+    <locale origsize="304" src="locale/fr.xml" compress="on" id="fr" />
+    <locale origsize="304" src="locale/es.xml" compress="on" id="es" />
+    <locale origsize="272" src="locale/de.xml" compress="on" id="de" />
+    <locale origsize="304" src="locale/it.xml" compress="on" id="it" />
+    <locale origsize="304" src="locale/nl.xml" compress="on" id="nl" />
+    <locale origsize="304" src="locale/pt.xml" compress="on" id="pt" />
+    <locale origsize="320" src="locale/ru.xml" compress="on" id="ru" />
+    <locale origsize="256" src="locale/ko.xml" compress="on" id="ko" />
+    <locale origsize="240" src="locale/zh-t.xml" compress="on" id="zh-t" />
+    <locale origsize="240" src="locale/zh-s.xml" compress="on" id="zh-s" />
+    <locale origsize="304" src="locale/fi.xml" compress="on" id="fi" />
+    <locale origsize="288" src="locale/sv.xml" compress="on" id="sv" />
+    <locale origsize="304" src="locale/da.xml" compress="on" id="da" />
+    <locale origsize="272" src="locale/no.xml" compress="on" id="no" />
+    <locale origsize="320" src="locale/pl.xml" compress="on" id="pl" />
+    <locale origsize="304" src="locale/pt-br.xml" compress="on" id="pt-br" />
+    <locale origsize="288" src="locale/en-gb.xml" compress="on" id="en-gb" />
+    <locale origsize="288" src="locale/tr.xml" compress="on" id="tr" />
+  </stringtable>
+  <texturetable />
+</resource>

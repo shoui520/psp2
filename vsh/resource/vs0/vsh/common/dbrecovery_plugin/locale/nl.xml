@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Als je de geheugenkaart koppelt met je account, dan kun je deze geheugenkaart alleen gebruiken in een PS Vita-systeem of PS TV-systeem dat gekoppeld is met je account.&#xA;Weet je zeker dat je wilt doorgaan?" id="0x7F1C4188" />
+  <string src="Je kunt deze geheugenkaart niet gebruiken met dit systeem." id="0x2F0FDA04" />
+  <string src="De database is beschadigd en wordt gereconstrueerd.&#xA;Het kan enkele uren duren om het databestand te reconstrueren." id="0x4372F3E5" />
+  <string src="Geen toegang tot de interne geheugenkaart.&#xA;Overdracht van data wordt geannuleerd en dit systeem wordt opnieuw gestart." id="0xE1755737" />
+  <string src="Geen toegang tot de verwisselbare geheugenkaart.&#xA;Dit systeem wordt opnieuw gestart." id="0xE31363FD" />
+  <string src="Er is een fout opgetreden.&#xA;Kan sommige applicaties niet weergeven." id="0x6208FEB0" />
+  <string src="Om deze geheugenkaart te gebruiken, moet je de systeemsoftware updaten.&#xA;&#xA;Echter, je kunt deze geheugenkaart met dit systeem gebruiken als je deze formatteert. Ga naar het beginscherm om de geheugenkaart te formatteren en selecteer [Instellingen] &gt; [Formatteren] &gt; [Geheugenkaart formatteren]." id="0x1FE56E02" />
+  <string src="Alle data op de geheugenkaart worden verwijderd.&#xA;Weet je zeker dat je wilt doorgaan?" id="0xBFC9F606" />
+  <string src="Formatteren" id="0x7C91B1AA" />
+  <string src="Het formatteren is voltooid.&#xA;Dit systeem wordt opnieuw gestart." id="0xDBCD0C43" />
+  <string src="Bezig met formatteren...&#xA;Verwijder de geheugenkaart niet en schakel het systeem niet uit." id="0xA5B3C266" />
+  <string src="De locatie waar data voor dit systeem worden opgeslagen, wordt gewijzigd van het interne geheugen naar de verwisselbare geheugenkaart." id="0x57D86071" />
+  <string src="Je kunt de interne geheugenkaart niet gebruiken zolang de verwisselbare geheugenkaart is geplaatst." id="0xEEFD752A" />
+  <string src="Als je de data niet overdraagt, blijven de data op de interne geheugenkaart behouden maar kun je de interne geheugenkaart niet gebruiken zolang de verwisselbare geheugenkaart is geplaatst." id="0x617C2203" />
+  <string src="Wil je de data op de interne geheugenkaart overdragen naar de verwisselbare geheugenkaart?" id="0x81FAF791" />
+  <string src="Als je data overdraagt, worden de data op de interne geheugenkaart verwijderd." id="0x682F4DDD" />
+  <string src="Er wordt een nieuwe verwisselbare geheugenkaart geplaatst.&#xA;De locatie waar data voor dit systeem worden opgeslagen, wordt gewijzigd van het interne geheugen naar de verwisselbare geheugenkaart." id="0x9D88B5C4" />
+  <string src="Om de account te koppelen, ga naar het beginscherm en selecteer [Instellingen] &gt; [PlayStation™Network].&#xA;Je kunt de account ook koppelen door dit systeem te verbinden met een PS3™-systeem of een PC. Selecteer in dit geval [Content manager] op het beginscherm." id="0x4598B9C1" />
+  <string src="De geheugenkaart die in je systeem is ingevoerd is gekoppeld met een Sony Entertainment Network-account.&#xA;Is dit jouw geheugenkaart?" id="0x7CED4EC5" />
+  <string src="De geheugenkaart die in je systeem is ingevoerd is gekoppeld met de volgende Sony Entertainment Network-account." id="0xCE7F15F5" />
+  <string src="De geheugenkaart in dit systeem is gebruikt op een ander PS Vita-systeem of PS TV-systeem.&#xA;Wil je deze geheugenkaart koppelen met je Sony Entertainment Network-account?" id="0x142ED955" />
+  <string src="%1 minuten resterend" id="msg_minutes_left_variable" />
+  <string src="Om de geheugenkaart te gebruiken met dit systeem, moet je de geheugenkaart formatteren.&#xA;Bij het formatteren van de geheugenkaart worden alle data op de geheugenkaart verwijderd." id="0xDAF4E0DA" />
+  <string src="De geheugenkaart die in dit systeem is ingevoerd is gekoppeld met een Sony Entertainment Network-account.&#xA;Om deze geheugenkaart te gebruiken met dit systeem, moet je de geheugenkaart formatteren.&#xA;Bij het formatteren van de geheugenkaart worden alle data op de geheugenkaart verwijderd." id="0x75F9AFC4" />
+  <string src="Om deze geheugenkaart met dit systeem te gebruiken, koppel de volgende account met dit systeem en start dit systeem opnieuw." id="0x89413B60" />
+  <string src="Om deze geheugenkaart met dit systeem te gebruiken, koppel dit systeem met de account die al is gekoppeld met de geheugenkaart en start het systeem opnieuw." id="0x9B588507" />
+  <string src="Bezig met het reconstrueren van de database...&#xA;Schakel het systeem niet uit." id="msg_rebuilding_database_do_not_power_off" />
+  <string src="Om de account te koppelen, ga naar het beginscherm en selecteer [Instellingen] &gt; [PlayStation™Network]." id="0xE9E96D14" />
+  <string src="%1 seconden resterend" id="0x95954687" />
+  <string src="Bezig met het overdragen van data...&#xA;Nadat de overdracht is voltooid, wordt dit systeem automatisch opnieuw gestart." id="0xC26807BB" />
+  <string src="Bezig met updaten van de database...&#xA;Schakel het systeem niet uit." id="0xBD7F478E" />
+  <string src="Is dit jouw account?" id="0xEA6B1DF5" />
+</stringset>

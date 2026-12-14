@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="位址" id="msg_address" />
+  <string src="Ad Hoc模式的頻道" id="msg_adhoc_channel" />
+  <string src="設定Ad Hoc模式使用的頻道。請選擇和欲連線的對象相同的頻道。設為[自動]時，本主機會自動選擇頻道。" id="msg_adhoc_channel_info" />
+  <string src="詳細設定" id="msg_advanced_settings" />
+  <string src="AOSS™" id="msg_aoss" />
+  <string src="按住無線基地台的「AOSS 按鈕」，直到 AOSS 指示燈開始閃爍為止。&#xA;若在2分鐘內不按此按鈕，此項操作即會被取消。" id="0x04FCB32B" />
+  <string src="無線基地台" id="msg_ap" />
+  <string src="顯示登錄的無線基地台與附近的無線基地台。" id="msg_ap_info" />
+  <string src="請輸入無線基地台的密碼。" id="0x8C361518" />
+  <string src="已登錄。" id="0xA1A3E3D7" />
+  <string src="已登錄。&#xA;將重新啟動無線基地台。無線基地台可能需要較長時間才能準備就緒。" id="0xA99C2AAB" />
+  <string src="自動" id="msg_automatic" />
+  <string src="BSSID" id="msg_bssid" />
+  <string src="取消中……&#xA;請稍候。" id="msg_canceling" />
+  <string src="頻道" id="msg_channel" />
+  <string src="確認中……" id="msg_checking" />
+  <string src="正在確認網路環境……&#xA;請稍候。" id="0x66DD7E46" />
+  <string src="與網際網路連線" id="msg_connect_internet" />
+  <string src="請使用LAN連接線連接本主機。" id="0x25D12C74" />
+  <string src="連線" id="msg_connect_vb" />
+  <string src="已連接。(%1)" id="msg_connected" />
+  <string src="正使用Ad Hoc模式連線。" id="0xB067F014" />
+  <string src="連線中…… (%1)" id="msg_connecting" />
+  <string src="與無線基地台連線中……" id="0xC692B45C" />
+  <string src="連線方式" id="msg_connection_method" />
+  <string src="連線速度（下載）*" id="msg_connection_speed_download" />
+  <string src="* 連線速度的結果為預測數值。" id="0x5A46D2FC" />
+  <string src="連線速度（上傳）*" id="msg_connection_speed_upload" />
+  <string src="已完成連線測試。" id="0x648AF0AF" />
+  <string src="預設閘道" id="msg_default_gateway" />
+  <string src="刪除此無線基地台。" id="0xE34F6AFB" />
+  <string src="DHCP Host Name" id="msg_dhcp_host_name" />
+  <string src="DNS設定" id="msg_dns_settings" />
+  <string src="不自動連接至此無線基地台" id="msg_do_not_connect_ap_automatically" />
+  <string src="不使用" id="msg_do_not_use" />
+  <string src="簡易設定" id="msg_easy_settings" />
+  <string src="已更新使用LAN連接線進行的網路連線設定。" id="msg_easy_settings_complete" />
+  <string src="手動輸入" id="msg_enter_manually" />
+  <string src="無法與無線基地台連線。&#xA;加密方式可能錯誤。" id="0xB653A742" />
+  <string src="無法在限時內與無線基地台連線。" id="0x27E1BF18" />
+  <string src="無法與無線基地台連線。&#xA;無線基地台的訊號可能過度微弱。" id="0x5D325893" />
+  <string src="無法與無線基地台連線。&#xA;WPA密碼可能錯誤。" id="0x52D3CD67" />
+  <string src="最多只可登錄%1個無線基地台至本主機。" id="0x86672A8D" />
+  <string src="無法在限時內登錄無線基地台。" id="0x4D177A59" />
+  <string src="與無線基地台的連線已被切斷。" id="0xA4A07417" />
+  <string src="無法與DHCP伺服器進行通訊。" id="0x52FBEA92" />
+  <string src="輸入的內容不正確。&#xA;請輸入%1到%2之間的數字。" id="0x41AC2D86" />
+  <string src="輸入的內容不正確。&#xA;密碼為使用16進位（0～9、a～f、A～F）的10個字或26個字，或使用ASCII文字（英文字母、數字、符號）的5個字或13個字。" id="0xEB96F41C" />
+  <string src="輸入的內容不正確。&#xA;密碼為使用16進位（0～9、a～f、A～F）的64個字，或使用ASCII文字（英文字母、數字、符號）的8到63個字。" id="0xC3E0306A" />
+  <string src="您輸入了無效的文字。" id="0xD25537E8" />
+  <string src="輸入的文字無效。&#xA;請使用ASCII文字（英文字母、數字、符號）。" id="0xF28B37FB" />
+  <string src="輸入的文字無效。&#xA;請使用數字與點(.)。" id="0x8AEB7905" />
+  <string src="無法在限時內取得IP位址。" id="0xF2A5DACD" />
+  <string src="無法在限時內取得IP位址。&#xA;WEP密碼可能錯誤。" id="0xC6743586" />
+  <string src="找不到無線基地台。" id="0x55BE9BF7" />
+  <string src="找不到無線基地台。&#xA;無線基地台的訊號可能過度微弱，或輸入的SSID可能錯誤。" id="0x10F96F60" />
+  <string src="本主機不支援此無線基地台的加密方式。" id="0x875DCDE1" />
+  <string src="無法與PPPoE伺服器進行通訊。" id="0x50C42E45" />
+  <string src="附近有太多無線基地台，無法登錄無線基地台。&#xA;請稍後再試。" id="0x4C205C7A" />
+  <string src="無法與登錄的無線基地台連線。" id="0xAA56B0E2" />
+  <string src="若要登入，請進入主頁畫面選擇[設定] &gt; [PlayStation™Network] &gt; [登入]。" id="0xAF35D0AB" />
+  <string src="此SSID的無線基地台已被登錄。" id="0x97D0D495" />
+  <string src="您輸入的SSID中包含了無效的字元。" id="0x97B84973" />
+  <string src="PPPoE的使用者名稱或密碼錯誤。" id="0x3B7051CD" />
+  <string src="登入ID或密碼錯誤。" id="0x0DDF4EC9" />
+  <string src="失敗" id="msg_failed" />
+  <string src="不顯示密碼" id="msg_hide_pw" />
+  <string src="網際網路連線" id="msg_internet_connection" />
+  <string src="網路連線設定" id="msg_internet_connection_settings" />
+  <string src="網路連線狀態" id="msg_internet_connection_status" />
+  <string src="網路連線測試" id="msg_internet_connection_test" />
+  <string src="IP位址" id="msg_ip_address" />
+  <string src="IP位址設定" id="msg_ipaddress_settings" />
+  <string src="LAN連接線" id="msg_lan_cable" />
+  <string src="MAC位址" id="msg_mac_address" />
+  <string src="手動" id="msg_manual" />
+  <string src="行動網路" id="msg_mobile_network" />
+  <string src="MTU" id="msg_mtu" />
+  <string src="MTU設定" id="msg_mtu_settings" />
+  <string src="名稱" id="msg_name" />
+  <string src="名稱：" id="0x6CB9864E" />
+  <string src="NAT類型" id="msg_nat_type" />
+  <string src="NAT類型為類型3時，可能會限制本主機的網路機能。詳情請參閱用戶指南。" id="0xAC3B04D3" />
+  <string src="網路" id="msg_network" />
+  <string src="繼續" id="msg_next" />
+  <string src="無" id="msg_none" />
+  <string src="未連線。&#xA;[飛航模式]啟用中。" id="0x72209FA4" />
+  <string src="未連線。&#xA;無法與登錄的無線基地台連線。" id="0x2B061434" />
+  <string src="未連線" id="0xF8D7E8CF" />
+  <string src="取得IP位址" id="msg_obtain_ipaddress" />
+  <string src="IP位址取得中……" id="0xDF322BF4" />
+  <string src="關" id="msg_off" />
+  <string src="PIN碼：" id="0x2C798777" />
+  <string src="Port" id="msg_port" />
+  <string src="PPPoE" id="msg_pppoe" />
+  <string src="PPPoE密碼" id="msg_pppoe_pw" />
+  <string src="PPPoE使用者名稱" id="msg_pppoe_user_name" />
+  <string src="Primary DNS" id="msg_primedns" />
+  <string src="Proxy伺服器" id="msg_proxyserver" />
+  <string src="登入PlayStation™Network" id="msg_psn_signin" />
+  <string src="PlayStation®Spot" id="msg_psspot" />
+  <string src="Rakuraku WLAN Start" id="msg_rakurakuwlanstart" />
+  <string src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0x8EB2ABD7" />
+  <string src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0xEA9809F3" />
+  <string src="您所使用的路由器可能不支援IP碎片封包（IP fragment packet），本主機一部分的網路機能可能因此受限。詳細請聯絡路由器的銷售廠商。" id="0xC51B5D1B" />
+  <string src="自動登錄無線基地台" id="msg_save_ap_automatically" />
+  <string src="手動登錄無線基地台" id="msg_save_ap_manually" />
+  <string src="搜尋中……" id="msg_searching" />
+  <string src="Secondary DNS" id="msg_seconddns" />
+  <string src="加密方式" id="msg_security_method" />
+  <string src="加密方式：" id="0x0B265DA0" />
+  <string src="稍後再設定" id="msg_set_later" />
+  <string src="自動顯示Wi-Fi設定" id="msg_show_ap_settings2" />
+  <string src="無法與已登錄的無線基地台連接時，會自動顯示Wi-Fi設定。" id="msg_show_ap_settings_info2" />
+  <string src="訊號強度" id="msg_signal_strength" />
+  <string src="SSID" id="msg_ssid" />
+  <string src="SSID：" id="0x36BBC887" />
+  <string src="子網路遮罩" id="msg_subnetmask" />
+  <string src="成功" id="msg_successful" />
+  <string src="★ USB Ethernet" id="msg_tool_usb_ethernet" />
+  <string src="類型 %1" id="0xE1E9CDFA" />
+  <string src="%1 kbps" id="0x47630BD7" />
+  <string src="%1 Mbps" id="0x7D3C5C5A" />
+  <string src="使用" id="msg_use" />
+  <string src="使用LAN連接線" id="0x33403E53" />
+  <string src="使用Wi-Fi" id="msg_use_wifi" />
+  <string src="使用WPS PIN碼方式" id="msg_use_wps_pin_method" />
+  <string src="-" id="msg_value_none" />
+  <string src="WEP" id="msg_wep" />
+  <string src="Wi-Fi" id="msg_wifi" />
+  <string src="Wi-Fi設定" id="msg_wifi_settings" />
+  <string src="WPA2-PSK (AES)" id="0x4820E8AD" />
+  <string src="WPA2-PSK (TKIP)" id="0xCE8D3F9E" />
+  <string src="WPA-PSK (AES)" id="0x26D7BDCB" />
+  <string src="WPA-PSK (TKIP)" id="0xF3A9C70C" />
+  <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
+  <string src="WPS" id="msg_wps" />
+  <string src="請按下無線基地台的WPS按鈕。&#xA;若在2分鐘內不按此按鈕，登錄即會被取消。" id="0xE95A0234" />
+  <string src="請將以下PIN碼輸入至無線基地台。" id="0x46473F15" />
+</stringset>

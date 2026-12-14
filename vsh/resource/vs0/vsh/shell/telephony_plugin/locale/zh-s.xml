@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="连接至运营商的网站" id="0x18CED72C" />
+  <string src="无法连接网络。&#xA;若注册了移动网络服务，可在没有Wi-Fi接入点的场所与网络连接。可在[网络运营商]进入网络运营商的网站，确认可使用的服务计划的详细内容。" id="0x12690FE6" />
+  <string src="移动网络功能发生问题。&#xA;请拨打服务热线寻求技术支持。" id="0x1A5F02E9" />
+  <string src="移动网络已切断。&#xA;可在[网络运营商]进入网络运营商的网站，确认可使用的服务计划的详细内容。" id="0x74A07C67" />
+  <string src="SIM卡已被取出。&#xA;要插拔SIM卡时，请先关闭本主机的电源。&#xA;&#xA;若要使用移动网络，请先关闭本主机的电源再插入SIM卡，然后重新启动本主机。" id="0x4313D568" />
+  <string src="本主机温度较高。已关闭[移动网络]。" id="0xFD3F5273" />
+  <string src="有新信息。" id="msg_notification_new_message" />
+  <string src="运营商的通知" id="msg_operator_notices" />
+  <string src="已插入SIM卡。&#xA;要插拔SIM卡时，请先关闭本主机的电源。&#xA;&#xA;本主机将重新启动。" id="0x66BE45EC" />
+  <string src="启动[网络运营商]" id="msg_start_network_operator" />
+  <string src="请升级移动网络的固件。" id="0x28EA9350" />
+</stringset>

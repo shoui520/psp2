@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="將您的帳戶登錄至記憶卡後，此記憶卡便只能用於已登錄您帳戶的PS Vita或PS TV。&#xA;確定要繼續嗎？" id="0x7F1C4188" />
+  <string src="本主機無法使用此記憶卡。" id="0x2F0FDA04" />
+  <string src="資料庫已毀損，即將重新構築資料庫。&#xA;重新構築資料庫可能需要花費數小時。" id="0x4372F3E5" />
+  <string src="無法存取內置記憶卡。&#xA;即將取消資料移動，並重新啟動本主機。" id="0xE1755737" />
+  <string src="無法存取外接式記憶卡。&#xA;即將重新啟動本主機。" id="0xE31363FD" />
+  <string src="發生錯誤。&#xA;無法顯示部分應用程式。" id="0x6208FEB0" />
+  <string src="若要使用此記憶卡，需先更新系統軟件。&#xA;&#xA;或者替此記憶卡格式化後，即可用於本主機。若要替記憶卡格式化，請進入主頁畫面選擇[設定] &gt; [格式化] &gt; [替記憶卡格式化]。" id="0x1FE56E02" />
+  <string src="完全刪除記憶卡內的所有資料。&#xA;確定要繼續嗎？" id="0xBFC9F606" />
+  <string src="格式化" id="0x7C91B1AA" />
+  <string src="已完成格式化。&#xA;即將重新啟動本主機。" id="0xDBCD0C43" />
+  <string src="格式化進行中……&#xA;請勿拔除記憶卡或關閉電源。" id="0xA5B3C266" />
+  <string src="本主機的資料保存位置已由內置記憶卡變更為外接式記憶卡。" id="0x57D86071" />
+  <string src="插入外接式記憶卡時無法使用內置記憶卡。" id="0xEEFD752A" />
+  <string src="若不移動資料，資料將保留在內置記憶卡內，但插入外接式記憶卡時將無法使用內置記憶卡。" id="0x617C2203" />
+  <string src="確定要將內置記憶卡的資料移動至外接式記憶卡嗎？" id="0x81FAF791" />
+  <string src="若移動資料，內置記憶卡中的資料會被刪除。" id="0x682F4DDD" />
+  <string src="已插入新的外接式記憶卡。&#xA;本主機的資料保存位置已由內置記憶卡變更為外接式記憶卡。" id="0x9D88B5C4" />
+  <string src="若要登錄帳戶，請進入主頁畫面選擇[設定] &gt; [PlayStation™Network]。&#xA;亦可將本主機連接至PS3™或個人電腦，再登錄帳戶。此時請進入主頁畫面選擇[內容管理]。" id="0x4598B9C1" />
+  <string src="已插入登錄至Sony Entertainment Network帳戶的記憶卡。&#xA;這是您的記憶卡嗎？" id="0x7CED4EC5" />
+  <string src="已插入已登錄至以下Sony Entertainment Network帳戶的記憶卡。" id="0xCE7F15F5" />
+  <string src="已插入其他PS Vita或PS TV所使用的記憶卡。&#xA;確定要將您的Sony Entertainment Network帳戶登錄至此記憶卡嗎？" id="0x142ED955" />
+  <string src="剩下 %1分鐘" id="msg_minutes_left_variable" />
+  <string src="若要在本主機使用此記憶卡，需先替記憶卡格式化。&#xA;替記憶卡格式化後，會完全刪除記憶卡內的所有資料。" id="0xDAF4E0DA" />
+  <string src="本主機已插入登錄至Sony Entertainment Network帳戶的記憶卡。&#xA;若要在本主機使用此記憶卡，需先替記憶卡格式化。&#xA;替記憶卡格式化後，會完全刪除記憶卡內的所有資料。" id="0x75F9AFC4" />
+  <string src="若要在本主機使用此記憶卡，請將以下帳戶登錄至本主機後，再重新啟動本主機。" id="0x89413B60" />
+  <string src="若要在本主機使用此記憶卡，請將登錄至記憶卡的帳戶登錄至本主機後，再重新啟動本主機。" id="0x9B588507" />
+  <string src="資料庫重新構築中……&#xA;請勿關閉電源。" id="msg_rebuilding_database_do_not_power_off" />
+  <string src="若要登錄帳戶，請進入主頁畫面選擇[設定] &gt; [PlayStation™Network]。" id="0xE9E96D14" />
+  <string src="剩下 %1秒" id="0x95954687" />
+  <string src="資料移動中……&#xA;移動完成後，本主機會自動重新啟動。" id="0xC26807BB" />
+  <string src="資料庫更新中……&#xA;請勿關閉電源。" id="0xBD7F478E" />
+  <string src="這是您的帳戶嗎？" id="0xEA6B1DF5" />
+</stringset>

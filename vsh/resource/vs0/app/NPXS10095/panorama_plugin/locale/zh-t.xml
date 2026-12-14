@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="確定要取消建立全景圖像嗎？" id="0xDB8748F7" />
+  <string src="正在建立全景圖像……" id="msg_creating_panoramic_image" />
+  <string src="無法建立全景圖像。" id="0x0EA63FB7" />
+  <string src="系統記憶體不足。" id="0x07E31811" />
+  <string src="無法存取記憶卡。" id="0xC1DD3600" />
+  <string src="若要使用此應用程式，需準備記憶卡。&#xA;有記憶卡即可使用本主機的相機照相，也可從PS3™或個人電腦匯入圖像。" id="0x0937BB56" />
+  <string src="無法取得位置資料。&#xA;請先讓本主機與網際網路連線，並選擇[重試]。&#xA;&#xA;處於沒有Wi-Fi位置服務的區域時，無法取得位置資料。" id="0x1F2B913E" />
+  <string src="無法取得位置資料。&#xA;請先讓本主機與網際網路連線，或移動至沒有遮蔽物的室外，並選擇[重試]。&#xA;若無法與網際網路連線，取得位置資料可能需花費數分鐘。" id="0xA249FC93" />
+  <string src="發生錯誤。" id="msg_error_occurred" />
+  <string src="無法顯示圖像。" id="0x35F8E580" />
+  <string src="無法保存圖像。" id="0x640EE6A7" />
+  <string src="本主機的朝向不正確。" id="0xEE40D220" />
+  <string src="自由型式" id="0x667764E6" />
+  <string src="可依照喜愛的順序拍攝最多%1張相片，建立全景圖像。" id="0x8453D3DC" />
+  <string src="部分相片未與其他相片重疊，因此無法使用。" id="0x3C32F323" />
+  <string src="＜拍攝相片時的提示＞" id="0x05A18DB7" />
+  <string src="讓圖像與框線重疊，在相片拍攝完成前，不要移動本主機。" id="0x8892A798" />
+  <string src="讓相片邊緣各重疊1/3左右。" id="0x1B2BCD44" />
+  <string src="橫 (360°)" id="msg_horizontal" />
+  <string src="最多可拍攝%1張相片，建立橫向的全景圖像。" id="msg_horizontal_info" />
+  <string src="進入主頁畫面選擇[設定] &gt; [位置資料]，即可變更此設定。" id="0xDF706CAA" />
+  <string src="若要取得位置資料，需進入主頁畫面的[設定] &gt; [網路] &gt; [Wi-Fi設定]啟用[Wi-Fi]。" id="0x7EBE715A" />
+  <string src="記憶卡的可用容量不足。" id="msg_mc_full" />
+  <string src="找不到圖像。" id="msg_no_images" />
+  <string src="正在取得位置資料……&#xA;請稍候。" id="msg_obtaining_location_data" />
+  <string src="全向" id="msg_omnidirectional" />
+  <string src="可拍攝最多%1張相片，建立全方位的全景圖像。" id="msg_omnidirectional_info" />
+  <string src="全景相機" id="msg_panoramic_camera" />
+  <string src="全景模式" id="msg_panoramic_modes" />
+  <string src="相片" id="msg_photos" />
+  <string src="可記錄拍攝的圖像之位置資料。&#xA;確定要允許此應用程式使用位置資料嗎？" id="0x73360D7F" />
+  <string src="重試" id="msg_retry_vb" />
+  <string src="請按下R按鈕。" id="0x3EBA78D2" />
+  <string src="讓圖像與框線重疊後，請按下R按鈕。" id="0x9C264E13" />
+  <string src="請讓相片邊緣重疊1/3左右，再按下R按鈕。" id="0x5F8198E0" />
+  <string src="請讓圖像與框線重疊。" id="0x682CAB4D" />
+  <string src="縱" id="msg_vertical" />
+  <string src="最多可拍攝%1張相片，建立縱向的全景圖像。" id="0x7F406F43" />
+  <string src="廣角" id="0x394E64BA" />
+  <string src="最多可拍攝%1張相片，建立縱橫皆寬廣的全景圖像。" id="0xEBB43374" />
+</stringset>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Uygulama, giriş ekranına eklendi." id="0xB769BD20" />
+  <string src="[Grup] için sohbet sesi devre dışı bırakıldı." id="0xC195603F" />
+  <string src="[Grup] için sohbet sesi etkinleştirildi." id="0x938A03B0" />
+  <string src="Pil seviyesi düşük." id="0x95C00005" />
+  <string src="Kopyalamayı iptal etmek istiyor musunuz?" id="msg_cancel_copy_conf" />
+  <string src="Bu indirmeyi iptal etmek istiyor musunuz?" id="0x8973C036" />
+  <string src="Bu kurulumu iptal etmek istiyor musunuz?&#xA;İptal ederseniz, bu kurulum için indirilen dosyalar da silinecek." id="0xA1F6B06B" />
+  <string src="İçerik [%1] uygulamasına eklendi." id="0xDC0CC888" />
+  <string src="Kopyalama işlemi tamamlandı." id="msg_copied" />
+  <string src="Tümünü Sil" id="msg_delete_all" />
+  <string src="Bildirimler silinecek." id="0xAF9B2409" />
+  <string src="Bu içeriği indirmek için Wi-Fi bağlantısı gerekir." id="0x79FFD62E" />
+  <string src="İndirme bekleniyor..." id="0x3DAA9CBD" />
+  <string src="İndirme tamamlandı." id="0x431F4D56" />
+  <string src="İndiriliyor..." id="msg_downloading" />
+  <string src="Bazı içerik öğeleri kopyalanamadı." id="msg_error_copy_some_content_items" />
+  <string src="Kurulamadı." id="0x77F396A2" />
+  <string src="%1 şimdi çevrimiçi." id="0x806B7BB4" />
+  <string src="İpucu" id="msg_hint" />
+  <string src="Kurulum bekleniyor..." id="0x501258E7" />
+  <string src="Kurulum tamamlandı." id="0x36328571" />
+  <string src="Kuruluyor..." id="msg_installing" />
+  <string src="Geçersiz SIM" id="msg_invalid_sim" />
+  <string src="Beğenen %1" id="0x45118BFD" />
+  <string src="LiveArea™ ekranı yenilendi." id="0xBB947386" />
+  <string src="Kilitli SIM" id="msg_locked_sim" />
+  <string src="%1 Dakika Kaldı" id="msg_minutes_left_variable" />
+  <string src="Müzik" id="msg_music" />
+  <string src="Ağ Devre Dışı Bırakıldı" id="0xA3C092EA" />
+  <string src="Bildirim yok." id="0x187DA0F4" />
+  <string src="Sinyal Yok" id="msg_no_signal" />
+  <string src="SIM Yok" id="msg_no_sim" />
+  <string src="%1 kullanıcısının etkinliğine yorum yapanlar var." id="0x1FDD00D9" />
+  <string src="Etkinliğinize yorum yapanlar var." id="0xC4466DF5" />
+  <string src="Etkinliğinize yorum yapanlar ve beğenenler var." id="0xF6E39738" />
+  <string src="Etkinliğinizi beğenenler var." id="0xC9DAFF06" />
+  <string src="Tümünü Duraklat" id="msg_pause_all" />
+  <string src="Duraklat" id="0x5E8BF0EA" />
+  <string src="Duraklatıldı" id="msg_paused" />
+  <string src="Fotoğraf" id="msg_photo" />
+  <string src="Tümünü Sürdür" id="msg_resume_all" />
+  <string src="Sürdür" id="0xBFC5A69F" />
+  <string src="%1 Saniye Kaldı" id="0x95954687" />
+  <string src="Kupa kazandınız!" id="0x0C1F8D33" />
+  <string src="%1 Arkadaşınız grupta." id="0x2EBF0133" />
+  <string src="%1, bir grupta." id="0x4B2101A3" />
+  <string src="%1, bir gruba katıldı." id="0x724C252A" />
+  <string src="Videolar" id="msg_videos" />
+  <string src="Kopyalama bekleniyor..." id="msg_waiting_copy" />
+  <string src="Arkadaşlık istekleriniz var." id="msg_you_have_friend_requests" />
+</stringset>

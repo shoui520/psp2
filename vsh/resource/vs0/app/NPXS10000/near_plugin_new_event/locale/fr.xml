@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Vous avez trouvé %1 éléments de jeu !" id="0x60E12F2C" />
+  <string src="Vous avez trouvé un élément de jeu !" id="0xA24CFC43" />
+  <string src="Le classement local d'un ou plusieurs lieux a subi un important changement." id="0x256945A7" />
+  <string src=" %1 joueurs à proximité." id="0x27997546" />
+  <string src=" 1 joueur à proximité." id="0xEA34CC5E" />
+  <string src="Vos données géographiques ont été mises à jour automatiquement en utilisant votre ID en ligne." id="0xE5DD9EFF" />
+  <string src="Vos données géographiques ont été mises à jour automatiquement de manière anonyme." id="0xEA26C46B" />
+  <string src="La mise à jour automatique de &quot;near&quot; a échoué." id="0x2FACB2E7" />
+  <string src="La mise à jour de &quot;near&quot; a échoué." id="0x0EA4C2BA" />
+</stringset>

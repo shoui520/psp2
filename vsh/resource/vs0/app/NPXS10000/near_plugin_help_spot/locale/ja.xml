@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="この画面について" id="0x8C1E0C5C" />
+  <string src="オンラインID非公開プレーヤー" id="0x06E91980" />
+  <string src="「！」マーク" id="0xF94F303E" />
+  <string src="ゲームのアイコン" id="msg_near_game_icon" />
+  <string src="アイテムのアイコン" id="0x7621E389" />
+  <string src="ハートマーク" id="msg_near_heart_mark" />
+  <string src="オンラインIDを公開していないユーザーです。" id="0x3E2E7D86" />
+  <string src="初めて見つけたゲームに表示されます。" id="0x8E508330" />
+  <string src="新しく見つけたアイテムに表示されます。" id="0x8C7F9F1E" />
+  <string src="タップすると、[プレーヤーの声]を見ることができます。" id="0x79CB3FA4" />
+  <string src="お気に入り度が高いゲームに表示されます。" id="0x6191C5C1" />
+  <string src="タップすると、[この場所のランキング]を見ることができます。" id="0xE17E1C81" />
+  <string src="タップすると、最近遊んだゲームを表示します。" id="0x334C0846" />
+  <string src="あなたの近くで&quot;near&quot;を使っているプレーヤーやアイテムを見ることができます。" id="0xC8B9D48E" />
+  <string src="遊んでいる人数が大きく増えているゲームに表示されます。" id="0x4E1BE289" />
+  <string src="タップすると、あなたの最近遊んだゲームを見ることができます。" id="0xC6696A9F" />
+  <string src="オンラインIDを公開していないと、おでかけレーダーでは他のプレーヤーの情報を詳しく見ることができません。&#xA;また、アイテムも発見できません。" id="0x9811BF6D" />
+  <string src="この場所のランキングボタン" id="msg_near_local_chart_button" />
+  <string src="オンラインID公開プレーヤー" id="0x666FBEF1" />
+  <string src="おでかけレーダー" id="0x33D08FCA" />
+  <string src="アップマーク" id="0x243F4F8D" />
+  <string src="あなた" id="0x96EDB0AE" />
+  <string src="あなた(オンラインID非公開時)" id="0x9BC2C343" />
+</stringset>

@@ -1,0 +1,38 @@
+{
+  "format": "pfpt",
+  "duplicate_table": true,
+  "entries": [
+    {
+      "op": "set_wrap_s",
+      "widget": "0x4C8A1ABE"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x4C8A1ABE"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x532E78F7"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x532E78F7"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0xD931268C"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0xD931268C"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x20117F7B"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x20117F7B"
+    }
+  ]
+}

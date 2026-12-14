@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Die Datei ist defekt." id="msg_error_file_corrupted" />
+  <string src="Ein Fehler ist aufgetreten." id="msg_error_occurred" />
+  <string src="Ein schwerer Fehler in der System-Software ist aufgetreten.&#xA;Dieses System wird neu gestartet." id="0xF91B07B7" />
+  <string src="Aktualisierung konnte nicht abgeschlossen werden." id="0xCC058FD1" />
+  <string src="Aktualisierung konnte nicht abgeschlossen werden.&#xA;Dieses System wird automatisch neu gestartet, um die Aktualisierung erneut zu versuchen." id="0xE5058F4E" />
+  <string src="Diese System-Software kann mit diesem System nicht verwendet werden." id="0x5E4B250A" />
+  <string src="Firmware-Aktualisierung" id="msg_firmware_update" />
+  <string src="Noch %1 Minuten" id="msg_minutes_left_variable" />
+  <string src="OK" id="msg_ok" />
+  <string src="Bitte halte die Power-Taste gedrückt, bis das System ausgeschaltet ist, und starte dieses System anschließend neu.&#xA;Nach dem Start des Systems wird die Aktualisierung automatisch neu gestartet." id="0xDE678A06" />
+  <string src="Noch %1 Sekunden" id="0x95954687" />
+  <string src="System-Aktualisierung" id="msg_system_update" />
+  <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
+  <string src="Bitte Folgendes versuchen." id="msg_try_followings" />
+  <string src="Es ist bereits die aktuellste Version der System-Software installiert." id="msg_update_latest_ver" />
+  <string src="Installiert Firmware ...&#xA;Schalte dieses System während der Installation nicht aus.&#xA;Nach der Installation wird das System automatisch neu gestartet, um die Aktualisierung abzuschließen." id="0x6DACBDA5" />
+  <string src="Installiert System-Software ...&#xA;Schalte dieses System während der Installation nicht aus.&#xA;Nach der Installation wird das System automatisch neu gestartet, um die Aktualisierung abzuschließen." id="msg_update_updating_auto_restart" />
+  <string src="Warte bitte ..." id="msg_wait" />
+</stringset>

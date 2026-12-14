@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="APN" id="msg_apn" />
+  <string src="APN設定" id="msg_apn_settings" />
+  <string src="接続するネットワークのアクセスポイント名(APN)やユーザー名、パスワードを設定します。詳しくはご利用のモバイルネットワークオペレーターにお問い合わせください。" id="msg_apn_settings_info" />
+  <string src="自動" id="msg_automatic" />
+  <string src="削除をキャンセルしますか？" id="msg_cancel_delete_conf" />
+  <string src="PINを変更する" id="msg_change_pin" />
+  <string src="すべて解除" id="msg_clear_all" />
+  <string src="データローミング" id="msg_data_roaming" />
+  <string src="[データローミング]をオンにします。&#xA;&#xA;ご契約の内容により、ローミング料金が請求される場合があります。詳しくはご利用のモバイルネットワークオペレーターにお問い合わせください。" id="0xAE9D9440" />
+  <string src="APN設定を削除します。" id="0x226FFBE6" />
+  <string src="選択したお知らせを削除します。" id="0x563CED8E" />
+  <string src="現在のPINを入力してください。" id="msg_enter_current_pin" />
+  <string src="PINを入力してください。" id="msg_enter_pin" />
+  <string src="PINロック解除キー(PUK)を入力してください。" id="msg_enter_puk" />
+  <string src="SIMアンブロックコードを入力してください。" id="msg_enter_sim_unblock_code" />
+  <string src="SIMロック解除コードを入力してください。" id="msg_enter_sim_unlock_code" />
+  <string src="選択したオペレーターに接続できませんでした。" id="0xCE7F88BE" />
+  <string src="PINのロックを解除できませんでした。&#xA;ご利用のモバイルネットワークオペレーターにお問い合わせください。" id="msg_error_cannot_unlock_pin_contact_operator" />
+  <string src="いくつかのお知らせを削除できませんでした。" id="0x999697AE" />
+  <string src="この機能をご利用になるには、AT&amp;T DataConnect Passセッションへのお申し込みが必要です。&#xA;ホーム画面で[ネットワークオペレーター]を選んで、手続きしてください。" id="0x71633739" />
+  <string src="ご利用になれるオペレーターがありません。" id="0x517155E8" />
+  <string src="SIMカードが入っていません。&#xA;モバイルネットワークを使用するためには、本機の電源を切ってSIMカードを入れてから、本機を再起動してください。" id="0xA48B2F66" />
+  <string src="PINが間違っています。&#xA;入力し直してください。" id="msg_error_pin_incorrect" />
+  <string src="PINがロックされました。&#xA;ロックを解除するには、PINロック解除キー(PUK)の入力が必要です。" id="msg_error_pin_locked_need_puk" />
+  <string src="PINが一致しません。" id="msg_error_pin_mismatch" />
+  <string src="PINロック解除キー(PUK)が間違っています。入力し直してください。" id="msg_error_puk_incorrect" />
+  <string src="本機に対応していないSIMカードが入っています。&#xA;&#xA;モバイルネットワークを使用するためには、本機の電源を切って対応しているSIMカードを入れてから、本機を再起動してください。" id="0xB903A54A" />
+  <string src="SIMアンブロックコードが間違っています。&#xA;入力し直してください。" id="0xB724DB71" />
+  <string src="本機のSIMロックを解除できませんでした。&#xA;モバイルネットワーク機能は永久に無効になりました。" id="0x8B921BB8" />
+  <string src="SIMロック解除コードが間違っています。&#xA;入力し直してください。" id="0xDC4B45BA" />
+  <string src="モバイルネットワークがご利用になれなくなりました。&#xA;本機のSIMロックを解除するには、SIMアンブロックコードの入力が必要です。" id="0xDBE5717D" />
+  <string src="ファームウェアアップデート" id="msg_firmware_update" />
+  <string src="SIMカードをロックする" id="msg_lock_sim_card" />
+  <string src="この設定をオンにすると、SIMカードがロックされます。" id="msg_lock_sim_card_info" />
+  <string src="手動" id="msg_manual" />
+  <string src="モバイルネットワーク" id="msg_mobile_network" />
+  <string src="Wi-Fiが使用できない場合はモバイルネットワークで接続します。この設定をオフにするとモバイルネットワークで接続することはできません。" id="msg_mobile_network_info" />
+  <string src="モバイルネットワーク設定" id="msg_mobile_network_settings" />
+  <string src="mopera U(定額)" id="msg_moperau_flat_jp" />
+  <string src="お知らせはありません。" id="0xABBF7526" />
+  <string src="接続していません。&#xA;[機内モード]がオンになっています。" id="0x72209FA4" />
+  <string src="オペレーターからのお知らせ" id="msg_operator_notices" />
+  <string src="ご利用のオペレーターが、選択したオペレーターとローミング契約を結んでいる場合にだけ接続できます。&#xA;また、ご契約の内容により、ローミング料金が請求される場合があります。詳しくはご利用のモバイルネットワークオペレーターにお問い合わせください。" id="0x3AD1333A" />
+  <string src="オペレーター設定" id="msg_operator_settings" />
+  <string src="オペレーターに接続する方法を設定します。[自動]にすると、ご利用可能なオペレーターを本機が自動で選びます。[手動]にするとオペレーターを選ぶことができます。" id="msg_operator_settings_info" />
+  <string src="プリペイド(FOMAハイスピード)" id="msg_prepaid_hs_jp" />
+  <string src="プリペイド" id="msg_prepaid_jp" />
+  <string src="新しいPINをもう一度入力してください。" id="msg_reenter_new_pin" />
+  <string src="手動で設定する" id="msg_set_manually" />
+  <string src="新しいPIN(4～8桁)を設定してください。" id="msg_set_new_pin" />
+  <string src="SIMカード設定" id="msg_sim_card_settings" />
+  <string src="残り回数: %1" id="msg_times_left_variable" />
+  <string src="★ 本機のSIMロックを解除する" id="msg_unlock_system_simlock" />
+  <string src="SIMロックを解除しました。&#xA;モバイルネットワークを使うには、本機を再起動してください。" id="0x43691A5D" />
+</stringset>

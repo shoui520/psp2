@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Navegador de Internet" id="0x14258F7F" />
+  <string src="Ajuda" id="0x8C1E0C5C" />
+  <string src="Sinal de marcação" id="msg_near_check_mark" />
+  <string src="Ponto de &quot;!&quot;" id="0xF94F303E" />
+  <string src="Ícone do jogo" id="msg_near_game_icon" />
+  <string src="Classificação de emoção" id="0xCF1A4775" />
+  <string src="Esta é a média da classificação de emoção de todos. Essa classificação indica o nível de empolgação das pessoas em relação ao jogo." id="0x1CD51E94" />
+  <string src="Exibido ao lado dos jogos que você possui." id="0x94F8FAC5" />
+  <string src="Exibido ao lado dos jogos que você descobriu pela primeira vez." id="0x8E508330" />
+  <string src="Toque para iniciar o jogo." id="0x5D032341" />
+  <string src="Toque para abrir o navegador da Internet e fazer uma busca pelo título do jogo." id="0x13BD174B" />
+  <string src="Exibe o número de pessoas próximas que estão jogando o jogo." id="0xE6B159AF" />
+  <string src="Permite que você veja o que todo mundo que já jogou o jogo achou dele." id="0xD0BE1484" />
+  <string src="Toque para visualizar os emoticons das pessoas que você encontrou." id="0xBE8D3868" />
+  <string src="Toque para visualizar os emoticons das pessoas com quem você jogou na PlayStation®Network." id="0x538EE0C4" />
+  <string src="Toque para visualizar os emoticons de seus amigos." id="0xDEAD7FEB" />
+  <string src="Toque para acessar a PlayStation®Store e ver informações sobre o jogo." id="0x888B93C9" />
+  <string src="Núm. de pessoas jogando" id="msg_near_number_of_people_playing" />
+  <string src="Voz dos Jogadores" id="0xACA4E230" />
+  <string src="Amigos" id="0x09C00D56" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+</stringset>

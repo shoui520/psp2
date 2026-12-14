@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale origsize="5088" src="locale/ja.xml" compress="on" id="ja" />
+    <locale origsize="6032" src="locale/en-gb.xml" compress="on" id="en-gb" />
+    <locale origsize="6032" src="locale/en.xml" compress="on" id="en" />
+    <locale origsize="6208" src="locale/fr.xml" compress="on" id="fr" />
+    <locale origsize="6208" src="locale/es.xml" compress="on" id="es" />
+    <locale origsize="6368" src="locale/de.xml" compress="on" id="de" />
+    <locale origsize="6224" src="locale/it.xml" compress="on" id="it" />
+    <locale origsize="6192" src="locale/nl.xml" compress="on" id="nl" />
+    <locale origsize="6224" src="locale/pt-br.xml" compress="on" id="pt-br" />
+    <locale origsize="6304" src="locale/pt.xml" compress="on" id="pt" />
+    <locale origsize="6416" src="locale/ru.xml" compress="on" id="ru" />
+    <locale origsize="5008" src="locale/ko.xml" compress="on" id="ko" />
+    <locale origsize="4736" src="locale/zh-t.xml" compress="on" id="zh-t" />
+    <locale origsize="4688" src="locale/zh-s.xml" compress="on" id="zh-s" />
+    <locale origsize="6016" src="locale/fi.xml" compress="on" id="fi" />
+    <locale origsize="6064" src="locale/sv.xml" compress="on" id="sv" />
+    <locale origsize="6112" src="locale/da.xml" compress="on" id="da" />
+    <locale origsize="6032" src="locale/no.xml" compress="on" id="no" />
+    <locale origsize="6352" src="locale/pl.xml" compress="on" id="pl" />
+    <locale origsize="6064" src="locale/tr.xml" compress="on" id="tr" />
+  </stringtable>
+  <styletable />
+  <texturetable>
+    <texture origsize="5936" src="texture/0x08B70932.gim" compress="on" id="0x08B70932" type="texture/gim" />
+    <texture origsize="5936" src="texture/0x46757D64.gim" compress="on" id="0x46757D64" type="texture/gim" />
+  </texturetable>
+  <pagetable />
+  <templatetable />
+</resource>

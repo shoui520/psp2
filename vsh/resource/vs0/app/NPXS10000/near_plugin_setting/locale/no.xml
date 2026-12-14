@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Innstillinger for automatisk nedlasting av spillgodsaker" id="0x5BD44424" />
+  <string src="Kjør automatisk-innstillingen er skrudd av. Du kan skru denne på igjen fra innstillingene på tittelskjermen." id="0x0976BE9D" />
+  <string src="Velg spillene du ikke vil dele informasjon om." id="0x235C0A95" />
+  <string src="Distanseenhet" id="0xF8FB90F7" />
+  <string src="Innstillinger for spillgodsaker" id="0x03364294" />
+  <string src="Laster inn kart ..." id="msg_near_loading_map" />
+  <string src="Hvis du setter dette til På, henter &quot;near&quot; inn posisjonsdata automatisk med jevne mellomrom. &quot;near&quot; henter inn posisjonsdata selv når programmet ikke er på. Posisjonsdataene som innhentes lastes opp neste gang du oppdaterer." id="0x0D3EB8F0" />
+  <string src="Hvis du deler Online-ID-en din, vil informasjon som posisjonsdata og spill du har spilt deles med andre spillere. Du kan også finne venner som er i nærheten av deg og utveksle spillgodsaker med andre spillere. Du kan velge hva slags informasjon du ikke vil dele i [Private spill] og [Private soner].&#xA;Hvis du skrur denne innstillingen av, vil informasjon som posisjonsdata og spillene du har spilt sendes til serveren, men du vil ikke dele Online-ID-en." id="0xCD672D3E" />
+  <string src="Aktiverer opplæringen for hvert skjermbilde på nytt." id="0x1538D3C7" />
+  <string src="Hvis denne innstillingen er på, kan du bare oppdage spillgodsaker til spill du har spilt. &#xA;Du oppdager ikke lenger spillgodsaker til spill du ikke har spilt." id="0x88F290A1" />
+  <string src="Vis opplæringen på nytt" id="0x0AED6CB1" />
+  <string src="Oppdag bare spillgodsaker for spill du har spilt." id="0xED3F8418" />
+  <string src="Hvis du sletter alle &quot;near&quot;-data, blir spillgodsaker du har oppdaget, informasjon om folk du har møtt og listedata slettet." id="0xE17AA1A5" />
+  <string src="Slett alle &quot;near&quot;-data" id="0x78AC1514" />
+  <string src="Velg spillene du vil laste ned spillgodsaker automatisk for." id="0x09FE0899" />
+  <string src="Det skjedde en feil under aktivering av opplæringen. " id="0x6B897273" />
+  <string src="Opplæringen er aktivert på nytt. " id="0x9C457994" />
+  <string src="La &quot;near&quot; bruke posisjonsdataene dine" id="0x6E40B6FA" />
+  <string src="La PS Vita-systemet bruke posisjonsdataene dine." id="0x281682EC" />
+</stringset>

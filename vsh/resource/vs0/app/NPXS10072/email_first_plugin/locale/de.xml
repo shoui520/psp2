@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Löschen defekter Daten aus der E-Mail-Anwendungsdatenbank ..." id="0xB03CB216" />
+  <string src="E-Mail" id="msg_email" />
+  <string src="Formatierung der E-Mail-Anwendungsdatenbank abgeschlossen.&#xA;&#xA;Möchtest du die Kontaktliste löschen?" id="0x1889AD91" />
+  <string src="Die E-Mail-Anwendungsdatenbank ist defekt.&#xA;Möchtest du die Datenbank formatieren?" id="0x1A959A70" />
+  <string src="Für die Nutzung dieser Anwendung benötigst du eine Speicherkarte." id="0x5197ACEA" />
+  <string src="E-Mail-Anwendungsdatenbank formatieren" id="0x80E88F53" />
+  <string src="Die E-Mail-Anwendungsdatenbank wird formatiert ...&#xA;Bitte entferne die Speicherkarte nicht und schalte das System nicht aus." id="0xC016CC1B" />
+  <string src="Die eingesteckte Speicherkarte enthält eine E-Mail-Anwendungsdatenbank eines anderen PS Vita-Systems oder PS TV-Systems.&#xA;Um [E-Mail] mit dieser Speicherkarte zu nutzen, muss die E-Mail-Anwendungsdatenbank auf dieser Speicherkarte formatiert werden.&#xA;Soll die Datenbank formatiert werden?" id="0xE27EAA78" />
+  <string src="Um [E-Mail] mit dieser Speicherkarte zu verwenden, musst du die E-Mail-Anwendungsdatenbank, die auf dieser Speicherkarte gespeichert ist, formatieren." id="0x10CBBDE6" />
+  <string src="Nicht genügend freier Speicherplatz auf der Speicherkarte." id="msg_mc_full" />
+  <string src="Noch %1 Minuten" id="msg_minutes_left_variable" />
+  <string src="Die Datenbank muss neu aufgebaut werden.&#xA;Der Neuaufbau der Datenbank kann einige Zeit dauern." id="0x9BBC0F9E" />
+  <string src="Anwendung schließen und neu starten." id="0xF0D8EAA1" />
+  <string src="Die E-Mail-Anwendungsdatenbank formatieren." id="0x89C2D46C" />
+  <string src="Noch %1 Sekunden" id="0x95954687" />
+</stringset>

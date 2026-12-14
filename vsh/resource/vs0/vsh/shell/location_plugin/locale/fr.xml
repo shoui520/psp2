@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Autoriser cette application à utiliser les données géographiques ?" id="0x914564A1" />
+  <string src="L'utilisation des données géographiques n'est pas autorisée par les restrictions d'âge." id="0x10601D30" />
+  <string src="L'utilisation des données géographiques n'est pas autorisée dans votre pays/région." id="0x5AAF0082" />
+  <string src="L'utilisation des données géographiques n'est pas autorisée par le contrôle parental." id="0xE1FE3C09" />
+  <string src="Cette fonctionnalité ne peut pas être utilisée sur ce système." id="0x0D3148F7" />
+  <string src="Ce service n'est pas disponible dans ce pays ou dans cette région." id="msg_error_this_service_unavailable_your_country" />
+  <string src="Données géographiques" id="msg_location_data" />
+  <string src="Pour utiliser les données géographiques, allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Données géographiques], puis activez [Utiliser les données géographiques].&#xA;Modifier ce paramètre maintenant ?" id="0xA1D4342B" />
+  <string src="Pour modifier ce paramètre, allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Données géographiques]." id="0xDF706CAA" />
+  <string src="Non" id="msg_no" />
+  <string src="OK" id="msg_ok" />
+  <string src="Cette application utilise des données géographiques." id="0x01350D58" />
+  <string src="Oui" id="msg_yes" />
+</stringset>

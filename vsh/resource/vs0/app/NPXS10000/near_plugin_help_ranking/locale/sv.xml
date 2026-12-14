@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Hjälp" id="0x8C1E0C5C" />
+  <string src="Kråkmärke" id="msg_near_check_mark" />
+  <string src="&quot;!&quot;-märke" id="0xF94F303E" />
+  <string src="Kompistabell" id="0x3F4EEDC6" />
+  <string src="Spelikon" id="msg_near_game_icon" />
+  <string src="Hjärtmärke" id="msg_near_heart_mark" />
+  <string src="Visas bredvid spel du äger." id="0x94F8FAC5" />
+  <string src="Visas bredvid spel som du har upptäckt för första gången." id="0x8E508330" />
+  <string src="En tabell som visar vilka spel dina vänner spelar." id="0xDD88C089" />
+  <string src="Tryck för att se skärmen Spelarröster." id="0x79CB3FA4" />
+  <string src="Visas bredvid spel med hög aktivitetsrankning." id="0x6191C5C1" />
+  <string src="En tabell som visar vilka spel som spelas på platserna som visas på ute någonstans-radarskärmen." id="0xFEA5A8E2" />
+  <string src="Tryck för att se en lista på vänner som för tillfället spelar det spelet." id="0xD858E0CD" />
+  <string src="En tabell som visar vilka spel som spelades på platserna du har besökt." id="0xA7536C22" />
+  <string src="Tryck för att sortera spelen efter deras aktivitetsrankning." id="0x41997C70" />
+  <string src="Tryck för att sortera spelen efter hur många människor som spelar dem." id="0x8184DBD5" />
+  <string src="Tryck för att sortera spelen efter hur många av dina vänner som spelar dem." id="0x2E76C2BC" />
+  <string src="Visas bredvid spel vars spelarantal har ökat dramatiskt." id="0x4E1BE289" />
+  <string src="Visas bredvid spel som har stigit i rankningen." id="0x3F408157" />
+  <string src="Spelande vänner" id="0x0F0966E7" />
+  <string src="Sortera efter aktivitetsrankning" id="msg_near_sort_by_buzz_rating" />
+  <string src="Sortera efter popularitet" id="0xB600331C" />
+  <string src="Sortera efter antalet vänner som spelar" id="0xA8555522" />
+  <string src="Lokal tabell" id="0x7DED3C32" />
+  <string src="Tabell för Ute någonstans" id="0x23E569EF" />
+  <string src="Uppmärke" id="0x243F4F8D" />
+</stringset>

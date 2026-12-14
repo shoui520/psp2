@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="1080i" id="msg_1080i" />
+  <string src="480p" id="msg_480p" />
+  <string src="720p" id="msg_720p" />
+  <string src="Dopo %1 minuti" id="0x190A08AC" />
+  <string src="Automatico" id="msg_automatic" />
+  <string src="Automatica (consigliata)" id="msg_automatic_recommended" />
+  <string src="AVLS" id="msg_avls" />
+  <string src="Limita il livello massimo del volume per le cuffie. Contribuisce a ridurre la quantità di suono proveniente dalle cuffie come pure il rischio di non sentire quello che accade intorno." id="msg_avls_info" />
+  <string src="[AVLS] sarà spento.&#xA;Per evitare possibili danni all'udito, non ascoltare a livelli di volume elevato per periodi prolungati. Dopo %1 ore di riproduzione audio, [AVLS] verrà acceso automaticamente." id="0x081156BE" />
+  <string src="Luminosità" id="msg_brightness" />
+  <string src="Il sistema chiuderà tutte le applicazioni in uso per rispecchiare le modifiche apportate alle impostazioni.&#xA;Vuoi continuare?" id="0xD9C87BDD" />
+  <string src="Impostazioni area di visualizzazione" id="msg_display_area_settings" />
+  <string src="Le schermate del sistema saranno visualizzate nell'area all'interno del riquadro.&#xA;&#xA;Regola l'area per adattarla allo schermo della TV." id="msg_display_area_settings_guide" />
+  <string src="Invio" id="msg_enter" />
+  <string src="Completa" id="msg_full_rgb" />
+  <string src="Limitata" id="msg_limited" />
+  <string src="Disattiva audio automaticamente" id="msg_mute_automatically" />
+  <string src="Disattiva l'audio degli altoparlanti del sistema quando le cuffie sono disconnesse dal jack cuffie. Per riattivare l'audio, premi il tasto VOL." id="msg_mute_automatically_info" />
+  <string src="Disattivato" id="msg_off" />
+  <string src="Risoluzione" id="msg_resolution" />
+  <string src="Intervallo RGB" id="msg_rgb_range" />
+  <string src="Imposta l'intervallo RGB. Modifica questa impostazione solo quando usi un dispositivo HDMI che non invia correttamente le informazioni dell'intervallo RGB." id="msg_rgb_range_info" />
+  <string src="Riduci" id="0xEBC1859B" />
+  <string src="Ingrandisci" id="0x496E7D63" />
+  <string src="Audio e schermo" id="msg_sound_display" />
+  <string src="Avvia salvaschermo" id="msg_start_screensaver" />
+  <string src="Musica di sistema" id="msg_system_music" />
+</stringset>

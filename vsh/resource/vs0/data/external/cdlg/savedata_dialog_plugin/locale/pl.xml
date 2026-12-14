@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Czy chcesz anulować usunięcie?" id="msg_cancel_delete_conf" />
+  <string src="Czy chcesz anulować ładowanie?" id="msg_cancel_load_conf" />
+  <string src="Czy chcesz anulować zapis?" id="msg_cancel_save_conf" />
+  <string src="Usuwanie ukończone." id="0xC0DC8778" />
+  <string src="Czy chcesz usunąć te zapisane dane?" id="0x6E27AEA7" />
+  <string src="Szczegóły" id="msg_details" />
+  <string src="Nie można kontynuować używania aplikacji.&#xA;Nie włożono karty pamięci." id="0x168C16F5" />
+  <string src="Brak zapisanych danych." id="0x6C015092" />
+  <string src="Nie ma żadnych zapisanych danych, których można użyć w tej aplikacji.&#xA;Jeżeli zapisane dane, których chcesz użyć, znajdują się na karcie PS Vita, wybierz ikonę &quot;importuj zapisane dane&quot; na ekranie LiveArea™." id="0x1B884F44" />
+  <string src="Nie można zapisać pliku.&#xA;Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca. Aby zapisać postęp w aplikacji, należy uzyskać co najmniej %1 wolnego miejsca.&#xA;&#xA;Aby uzyskać wolne miejsce, naciśnij przycisk PS w celu wstrzymania działania tej aplikacji, a następnie usuń inne aplikacje lub zawartość." id="0xF9106F83" />
+  <string src="Nie można wykonać tej operacji.&#xA;Nie włożono karty pamięci." id="0x1AC16F95" />
+  <string src="Wolne miejsce" id="msg_free_space" />
+  <string src="Załaduj" id="msg_load" />
+  <string src="Ładowanie ukończone." id="0x1FA2F412" />
+  <string src="Ładowanie..." id="msg_loading" />
+  <string src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca.&#xA;Aby kontynuować korzystanie z tej aplikacji, należy uzyskać co najmniej %1 wolnego miejsca.&#xA;&#xA;Naciśnij przycisk PS, aby wstrzymać działanie tej aplikacji, a następnie usuń inne aplikacje lub zawartość." id="0x5BCB9248" />
+  <string src="Nazwa" id="msg_name" />
+  <string src="Nowe zapisane dane" id="0xB2B0E85F" />
+  <string src="Zapisz" id="msg_save" />
+  <string src="Zapis ukończony." id="0xD4124B4C" />
+  <string src="Czy chcesz zapisać te dane?" id="0xE385CA9B" />
+  <string src="Zapisywanie..." id="msg_saving" />
+  <string src="Zapisywanie...&#xA;Nie wyłączaj systemu ani nie zamykaj aplikacji." id="0x461CAB40" />
+  <string src="Rozmiar" id="msg_size" />
+  <string src="Czy chcesz załadować zapisane dane?" id="0xA87F8405" />
+  <string src="Czy chcesz zastąpić zapisane dane?" id="0x5DA6CA98" />
+  <string src="Zaktualizowano" id="msg_updated" />
+  <string src="-" id="msg_value_none" />
+</stringset>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Une nouvelle version de l'application est disponible." id="0x92D8479C" />
+  <string src="Une nouvelle version de l'application est disponible.&#xA;Vous devez retourner à l'écran LiveArea™ et effectuez la mise à jour de l'application.&#xA;Pour procéder à la mise à jour, utilisez l'icône correspondante sur l'écran LiveArea™." id="0x3B975349" />
+  <string src="La version la plus récente de l'application est déjà installée." id="0xA7CA1358" />
+  <string src="Téléchargement du fichier de mise à jour de l'application...&#xA;Vous pouvez vérifier la progression du téléchargement dans la liste des notifications." id="0x9DB77422" />
+  <string src="Continuer" id="0xE575FEFD" />
+  <string src="Télécharger" id="0xA3C8EA77" />
+  <string src="Téléchargement du fichier de mise à jour de l'application...&#xA;Une fois le téléchargement terminé, vous devez retourner à l'écran LiveArea™ et effectuez la mise à jour de l'application.&#xA;Pour procéder à la mise à jour, utilisez l'icône correspondante sur l'écran LiveArea™." id="0x16C20204" />
+  <string src="Le téléchargement a échoué.&#xA;Aucun téléchargement supplémentaire possible pour le moment. Veuillez patienter avant de réessayer." id="0x162E8F16" />
+  <string src="Le téléchargement a échoué.&#xA;Espace libre insuffisant sur la carte mémoire. Libérez au moins %1 sur la carte mémoire, puis essayez de relancer le téléchargement." id="0x14CAE26F" />
+  <string src="Aucune carte PS Vita insérée." id="0x45CEF25C" />
+  <string src="Aucune carte mémoire insérée." id="msg_error_no_mc" />
+  <string src="Vous devez quitter le jeu en cours pour effectuer cette opération." id="0x26FCB046" />
+  <string src="Réessayer" id="msg_retry_vb" />
+  <string src="Démarrer" id="0xDB6A2C26" />
+  <string src="Pour mettre à jour cette application, vous devez mettre à jour le logiciel système. Annuler la mise à jour de l'application et mettre à jour le logiciel système ?" id="0xAC710A16" />
+  <string src="Le fichier de mise à jour de cette application a été téléchargé.&#xA;Fermer l'application et effectuer la mise à jour ?" id="0x382B7C4E" />
+  <string src="Mettre à jour" id="msg_update_vb" />
+  <string src="Version %1" id="msg_version_variable" />
+</stringset>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="돌아가기" id="msg_back" />
+  <string src="취소" id="msg_cancel_vb" />
+  <string src="크로스 컨트롤러란 본 기기와 PS3™를 무선으로 접속하여 두 개의 화면으로 게임을 즐기는 기능입니다. 이 애플리케이션에서는 크로스 컨트롤러를 사용하기 위해 본 기기의 준비를 합니다. 화면의 지시에 따라 필요한 애플리케이션을 본 기기에 다운로드해 주십시오." id="0x31F9D584" />
+  <string src="다운로드 중입니다..." id="msg_downloading" />
+  <string src="다운로드하지 못했습니다." id="0xE9FB03BC" />
+  <string src="다운로드하지 못했습니다.&#xA;더 이상 다운로드할 수 없습니다. 잠시 후 다시 다운로드해 주십시오." id="0x162E8F16" />
+  <string src="다운로드하지 못했습니다.&#xA;메모리 카드의 빈 용량이 부족합니다. 메모리 스틱에 %1 이상의 빈 용량을 확보한 후 다시 다운로드해 주십시오." id="0x14CAE26F" />
+  <string src="다운로드하지 못했습니다.&#xA;메모리 카드를 넣은 후 다시 다운로드해 주십시오." id="0xD86752E2" />
+  <string src="에러가 발생했습니다." id="msg_error_occurred" />
+  <string src="PS3™의 시스템 소프트웨어를 업데이트해야 합니다." id="0x103D29BC" />
+  <string src="아래의 애플리케이션이 이미 설치되어 있습니다." id="0xF494395B" />
+  <string src="다음" id="msg_next" />
+  <string src="다운로드 준비중입니다...&#xA;잠시 기다려 주십시오." id="0xF0C10BDE" />
+  <string src="PS 버튼을 눌러 주십시오. LiveArea™로 돌아가면 애플리케이션의 설치가 시작됩니다.&#xA;홈 화면에서 설치된 애플리케이션을 선택하면 크로스 컨트롤러 기능을 사용하여 게임을 플레이할 수 있습니다." id="0x662418BD" />
+  <string src="PS3™에서 크로스 컨트롤러 대응 소프트웨어를 기동해 주십시오." id="0x2CB97886" />
+  <string src="시작" id="0xDB6A2C26" />
+  <string src="본 기기의 시스템 소프트웨어를 업데이트해 주십시오." id="0x6578516F" />
+  <string src="시스템 소프트웨어 업데이트하기" id="msg_update_system_software" />
+</stringset>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="PS3™では以下のアカウントでPlayStation™Networkにサインインしています。" id="0x6C83B943" />
+  <string src="本機に以下のアカウントが登録されています。" id="0xE7D5442E" />
+  <string src="このアカウントを登録するには、まずPS3™やパソコンなどの機器から、このアカウントでPlayStation™Networkにサインインする必要があります。&#xA;&#xA;パソコンをお使いの場合は、以下のWebサイトからサインインできます。" id="0x5F75FF0D" />
+  <string src="パソコンをインターネットに接続してください。" id="msg_connect_pc_internet" />
+  <string src="(Eメールアドレス)" id="0x7BDF597D" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="本機に登録するSony Entertainment Networkアカウントの情報を入力してください。" id="0xDD71D45A" />
+  <string src="接続した機器からのPlayStation™Networkへのアクセスは、禁止または一時停止されています。" id="0xF3B1ACFE" />
+  <string src="あなたのアカウントではPlayStation™Networkがご利用になれません。&#xA;詳しくはパソコンで以下のWebサイトをご覧ください。&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x079BB341" />
+  <string src="パスワードが間違っています。" id="0x7398FC27" />
+  <string src="このアカウントを登録する" id="msg_link_this_account" />
+  <string src="このアカウントを本機に登録してください。" id="0x6D436732" />
+  <string src="このアプリケーションをご利用になるには、Sony Entertainment Networkのアカウントを本機に登録する必要があります。&#xA;本機に登録したいアカウントで、PS3™でPlayStation™Networkにサインインしてください。" id="0x30F128D7" />
+  <string src="このアプリケーションをご利用になるには、Sony Entertainment Networkのアカウントが必要です。&#xA;続けるには、PS3™でPlayStation™Networkにサインアップしてください。" id="0x0A34576C" />
+  <string src="Sony Entertainment Networkのアカウントを本機に登録する必要があります。&#xA;作成済みのアカウントをお持ちの場合は、次の画面でアカウントを本機に登録してください。&#xA;アカウントをお持ちでない場合は、パソコンで以下のWebサイトからアカウントを作成して、次の画面へ進んでください。" id="0x7C5F3473" />
+  <string src="PlayStation™Networkにサインアップしてください。" id="0xA1C23453" />
+  <string src="PS3™でPlayStation™Networkにサインインしてください。" id="msg_ps3_sign_in" />
+  <string src="このアカウントで、PS3™でPlayStation™Networkにサインインしてください。" id="0xC6DA8E3C" />
+  <string src="PS3™でPlayStation™Networkからサインアウトしました。" id="msg_ps3_signed_out_psn" />
+  <string src="サインインID" id="msg_signin_id" />
+  <string src="利用する" id="0x086B25D1" />
+  <string src="このアカウントを本機でご利用になりますか？" id="0xABBB5D05" />
+</stringset>

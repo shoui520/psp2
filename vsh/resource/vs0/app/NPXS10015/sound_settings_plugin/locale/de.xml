@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="1080i" id="msg_1080i" />
+  <string src="480p" id="msg_480p" />
+  <string src="720p" id="msg_720p" />
+  <string src="Nach %1 Minuten" id="0x190A08AC" />
+  <string src="Automatisch" id="msg_automatic" />
+  <string src="Automatisch (empfohlen)" id="msg_automatic_recommended" />
+  <string src="AVLS" id="msg_avls" />
+  <string src="Begrenzt die maximale Lautstärke für Kopfhörer. Dadurch kann man vermeiden, dass zu viel Geräusch aus dem Kopfhörer austritt, und außerdem das Risiko vermindern, dass man nicht hören kann, was um einen herum vorgeht." id="msg_avls_info" />
+  <string src="[AVLS] wird ausgeschaltet.&#xA;Um einen möglichen Gehörschaden zu vermeiden, stelle die Lautstärke nicht über lange Zeiträume sehr hoch ein. Nach %1 Stunden Audiowiedergabe wird [AVLS] automatisch eingeschaltet." id="0x081156BE" />
+  <string src="Helligkeit" id="msg_brightness" />
+  <string src="Das System schließt alle geöffneten Anwendungen, um die geänderten Einstellungen zu übernehmen.&#xA;Möchtest du fortfahren?" id="0xD9C87BDD" />
+  <string src="Anzeigebereichs-Einstellungen" id="msg_display_area_settings" />
+  <string src="Bildschirme dieses Systems werden im umrandeten Bereich angezeigt.&#xA;&#xA;Passe den Bereich an die TV-Anzeige an." id="msg_display_area_settings_guide" />
+  <string src="Eingabe" id="msg_enter" />
+  <string src="Voll" id="msg_full_rgb" />
+  <string src="Begrenzt" id="msg_limited" />
+  <string src="Automatisch stummschalten" id="msg_mute_automatically" />
+  <string src="Schaltet das Audio von den Lautsprechern dieses Systems stumm, wenn die Kopfhörer vom Headset-Anschluss getrennt werden. Um das Audio wieder einzuschalten, drücke eine VOL-Taste." id="msg_mute_automatically_info" />
+  <string src="Aus" id="msg_off" />
+  <string src="Auflösung" id="msg_resolution" />
+  <string src="RGB-Bereich" id="msg_rgb_range" />
+  <string src="Stelle den RGB-Bereich ein. Ändere dies nur, wenn du ein HDMI-Gerät benutzt, das die RGB-Bereichsinformationen nicht korrekt sendet." id="msg_rgb_range_info" />
+  <string src="Verkleinern" id="0xEBC1859B" />
+  <string src="Vergrößern" id="0x496E7D63" />
+  <string src="Sound und Anzeige" id="msg_sound_display" />
+  <string src="Bildschirmschoner starten" id="msg_start_screensaver" />
+  <string src="Systemmusik" id="msg_system_music" />
+</stringset>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Help" id="0x8C1E0C5C" />
+  <string src="Check Mark" id="msg_near_check_mark" />
+  <string src="&quot;!&quot; Mark" id="0xF94F303E" />
+  <string src="Game Icon" id="msg_near_game_icon" />
+  <string src="Game Goods Icon" id="0x7621E389" />
+  <string src="Displayed next to games you own." id="0x94F8FAC5" />
+  <string src="Displayed next to games you have discovered for the first time." id="0x8E508330" />
+  <string src="Displayed next to Game Goods you have discovered for the first time." id="0x8C7F9F1E" />
+  <string src="Tap to view the Players' Voice screen." id="0x79CB3FA4" />
+  <string src="Tap to begin game." id="0x5D032341" />
+  <string src="Tap to view the Game Goods Details screen." id="0xFF4E7AAB" />
+  <string src="Tap to view the Profile screen." id="0x6C21399C" />
+  <string src="See the last 5 games this person has played." id="0xE8A036D4" />
+  <string src="Displayed next to Game Goods you have uploaded to the server.&#xA;Tap to view the Game Good's details." id="0xC53F4E61" />
+  <string src="Displayed when a player has Game Goods you have not yet received. &#xA;Tap to see details of the Game Goods." id="0x53C6D7E5" />
+  <string src="Displayed next to Game Goods you have not yet uploaded to the server.&#xA;Tap to view the Game Good's details." id="0x26ADCA67" />
+  <string src="Tap to view the Profile screen." id="0x85308902" />
+  <string src="Player Avatar" id="msg_near_player_avatar" />
+  <string src="Play History" id="0xABB3B545" />
+  <string src="Uploaded Game Goods" id="0xF6FD0F4F" />
+  <string src="Undiscovered Game Goods" id="0xC319F0D3" />
+  <string src="Game Goods" id="0x7911C42A" />
+  <string src="You" id="0x96EDB0AE" />
+</stringset>

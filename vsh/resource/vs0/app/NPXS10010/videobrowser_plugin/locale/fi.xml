@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Kaikki" id="msg_all" />
+  <string src="Jos vaihdat yhdistettyä laitetta, suorittamatta olevat kopiointitoiminnot peruutetaan.&#xA;Haluatko jatkaa?" id="msg_bg_copy_change_connecting_device" />
+  <string src="Kopiointia ei voida suorittaa taustalla juuri nyt." id="msg_bg_copy_fail_copy_continue" />
+  <string src="Jos tiedosto vaikuttaa samalta kuin kopiointikohteessa oleva tiedosto, se ohitetaan." id="0x19C3F1EE" />
+  <string src="Kopiointi suoritetaan taustalla." id="msg_bg_copy_start" />
+  <string src="Haluatko peruuttaa kopioinnin?" id="msg_cancel_copy_conf" />
+  <string src="Haluatko peruuttaa poistamisen?" id="msg_cancel_delete_conf" />
+  <string src="Muuta" id="0xC42E7497" />
+  <string src="Tyhjennä kaikki" id="msg_clear_all" />
+  <string src="Sinun on muodostettava yhteys PS3™-järjestelmään tai tietokoneeseen." id="msg_connect_ps3_pc" />
+  <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
+  <string src="You must connect to a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne_systemtv" />
+  <string src="Sinun on muodostettava yhteys tietokoneeseen." id="msg_connect_ps3_pc_systemtv" />
+  <string src="Yhdistä laitteeseen" id="msg_connect_to_device" />
+  <string src="Jotkin sisältökohteet poistetaan PS3™-järjestelmästä, kun ne kopioidaan tähän järjestelmään." id="0xF6791834" />
+  <string src="Jotkin sisältökohteet poistetaan tästä järjestelmästä, kun ne kopioidaan PS3™-järjestelmään." id="0x9B20EB2F" />
+  <string src="Jos kopioit tämän sisällön tähän järjestelmään, se poistetaan PS3™-järjestelmästä." id="0xFF270D8C" />
+  <string src="Jos kopioit tämän sisällön PS3™-järjestelmään, se poistetaan tästä järjestelmästä." id="0x2567B2C8" />
+  <string src="Tämä sisältö ei ole saavuttanut aloituspäiväänsä, eikä se ole vielä käytettävissä." id="0xE1CCB7A5" />
+  <string src="Tämä sisältö on vanhentunut eikä ole enää käytettävissä." id="0xA963B33D" />
+  <string src="Kopioi taustalla" id="msg_copy_in_background" />
+  <string src="Valitut sisältökohteet kopioidaan tämän järjestelmän muistikortille." id="msg_copy_selected_content_items_mc_conf" />
+  <string src="The selected content items will be copied to the nasne™ system." id="msg_copy_selected_content_items_nasne_conf" />
+  <string src="Valitut sisältökohteet kopioidaan tietokoneelle." id="msg_copy_selected_content_items_pc_conf" />
+  <string src="Valitut sisältökohteet kopioidaan PS3™-järjestelmään." id="msg_copy_selected_content_items_ps3_conf" />
+  <string src="Valitut soittolistat kopioidaan tämän järjestelmän muistikortille." id="msg_copy_selected_playlists_mc_conf" />
+  <string src="Kopioi" id="msg_copy_vb" />
+  <string src="Jotta voit toistaa videon, sinun on kopioitava se tähän järjestelmään." id="0x8E372052" />
+  <string src="Tekijänoikeudet" id="msg_copyright" />
+  <string src="Tekijänoikeussuojatiedot ovat epäkelpoja." id="msg_copyright_protection_information_invalid" />
+  <string src="Pvm" id="msg_date" />
+  <string src="Poista" id="msg_delete" />
+  <string src="Tämä sisältö poistetaan.&#xA;Et pysty lataamaan tätä sisältöä uudelleen PlayStation®Store-kaupasta.&#xA;Haluatko jatkaa?" id="0x4D610141" />
+  <string src="Valitut soittolistat poistetaan." id="msg_delete_playlist_conf" />
+  <string src="Valitut sisältökohteet poistetaan." id="msg_delete_selected_items_conf" />
+  <string src="Kuvaus" id="msg_description" />
+  <string src="Muokkaa nimeä" id="msg_edit_name" />
+  <string src="Siirry aloitusnäyttöön, valitse [Asetukset] &gt; [PlayStation™Network] &gt; [Järjestelmän aktivointi] ja aktivoi sitten tämä järjestelmä." id="0xBB3E6D51" />
+  <string src="Tämä sisältö ei ole käytettävissä.&#xA;Tämän sisällön omistaja on toinen pelaaja." id="0x72D8731D" />
+  <string src="Akun varaus on alhainen.&#xA;Suosittelemme, että yhdistät muuntajan akkuun ja lataat akun, ennen kuin suoritat tämän toimenpiteen.&#xA;Haluatko jatkaa tämän toimenpiteen suorittamista?" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
+  <string src="Laitteeseen ei saatu yhteyttä." id="msg_error_connect_device" />
+  <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Sisällönhallinta] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
+  <string src="Tietokoneeseen ei saatu yhteyttä.&#xA;Tarkista, että voit muodostaa yhteyden tietokoneeseen käyttämällä [Sisällönhallinta]-toimintoa, ennen kuin suoritat tämän toimenpiteen." id="msg_error_connect_pc_start_content_manager" />
+  <string src="PS3™-järjestelmään ei saatu yhteyttä.&#xA;Tarkista, että voit muodostaa yhteyden PS3™-järjestelmään käyttämällä [Sisällönhallinta]-toimintoa, ennen kuin suoritat tämän toimenpiteen." id="msg_error_connect_ps3_start_content_manager" />
+  <string src="Ei voi kopioida sisältökohteita, joiden aloituspäivä on tulevaisuudessa." id="0x312E0EA9" />
+  <string src="Ei voi kopioida sisältökohteita, jotka ovat vanhentuneet." id="0x507CA4BA" />
+  <string src="Sisältöä ei voitu kopioida." id="0x7DB2ECAB" />
+  <string src="Tätä sisältöä ei voi kopioida." id="msg_error_copy_content_prohibited" />
+  <string src="Tämä sisältö on kirjoitussuojattu." id="msg_error_copy_content_readonly" />
+  <string src="Tämä kansio on kirjoitussuojattu." id="msg_error_copy_file_readonly" />
+  <string src="Ei voi kopioida tiedostoja, jotka eivät ole yhteensopivia tämän järjestelmän kanssa." id="0xE85870A4" />
+  <string src="Ei voi kopioida PlayStation®Store-kaupasta ostettua HD-sisältöä." id="0x4B646F0C" />
+  <string src="Voit valita enintään %1 sisältökohdetta yhdellä kertaa." id="msg_error_copy_select_variable_content_items" />
+  <string src="Joitain sisältökohteita ei voitu kopioida." id="msg_error_copy_some_content_items" />
+  <string src="Joitain sisältökohteita ei voida kopioida." id="msg_error_copy_some_content_items_prohibited" />
+  <string src="Joitain sisältökohteita ei voitu kopioida.&#xA;Tililläsi on jo toinen PS3™-järjestelmä aktivoituna videosisältöä varten. Jotta voit kopioida nämä sisältökohteet, sinun on ensin poistettava toinen PS3™-järjestelmä käytöstä. Katso lisätietoja PS3™-järjestelmän online-käyttöoppaasta." id="0x6E553172" />
+  <string src="Joitain sisältökohteita ei voitu kopioida.&#xA;Tililläsi on jo %1 laitetta, jotka on aktivoitu video- ja musiikkisisältöä varten. Jotta voit kopioida nämä sisältökohteet PS3™-järjestelmään, sinun on ensin poistettava aktivointi jostakin näistä muista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x4991047B" />
+  <string src="Joitain sisältökohteita ei voitu kopioida.&#xA;Tililläsi on jo %1 kannettavaa laitetta, jotka on aktivoitu video- ja musiikkisisältöä varten. Jotta voit kopioida nämä sisältökohteet, sinun on ensin poistettava aktivointi jostakin näistä muista kannettavista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x094B19AA" />
+  <string src="Joitain sisältökohteita ei voitu kopioida.&#xA;Tililläsi on jo %1 laitetta, jotka on aktivoitu video- ja musiikkisisältöä varten. Jotta voit kopioida nämä sisältökohteet, sinun on ensin poistettava aktivointi jostakin näistä muista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x0DC93BBC" />
+  <string src="Joitain soittolistoja ei voitu kopioida." id="msg_error_copy_some_playlists" />
+  <string src="Ei voi kopioida.&#xA;Kohteeseen [%1] tallennettavien sisältökohteiden enimmäismäärä ylittyy." id="msg_error_db_over" />
+  <string src="Joitain sisältökohteita ei voitu poistaa." id="msg_error_delete_some_content_items" />
+  <string src="Tiedosto on vioittunut." id="msg_error_file_corrupted" />
+  <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
+  <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
+  <string src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." id="msg_error_nasne_full_variable_freespace" />
+  <string src="Ei ole sisältökohteita, joita voisi kopioida." id="0x9A23A9ED" />
+  <string src="Tarvitset muistikortin tämän sovelluksen käyttämiseksi.&#xA;Voit ostaa videoita PlayStation®Store-kaupasta muistikortille ja tuoda videot PS3™-järjestelmästä tai tietokoneelta." id="0x581EE332" />
+  <string src="Virhe on tapahtunut." id="msg_error_occurred" />
+  <string src="Yhteys tietokoneeseen on katkaistu." id="msg_error_pc_disconnected" />
+  <string src="Tietokoneella ei ole tarpeeksi vapaata tilaa." id="msg_error_pc_full" />
+  <string src="Tietokoneella ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." id="msg_error_pc_full_variable_freespace" />
+  <string src="Yhteys tietokoneen tallennusvälineeseen on katkaistu." id="msg_error_pc_storage_media_disconnected" />
+  <string src="Tämän sisällön käyttöä ei sallita lapsilukkoasetusten vuoksi." id="0x0305CB59" />
+  <string src="Tätä videota ei voi toistaa." id="0x8E752F7F" />
+  <string src="Yhteys PS3™-järjestelmään on katkaistu." id="msg_error_ps3_disconnected" />
+  <string src="PS3™-järjestelmässä ei ole tarpeeksi vapaata tilaa." id="msg_error_ps3_full" />
+  <string src="PS3™-järjestelmässä ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." id="msg_error_ps3_full_variable_freespace" />
+  <string src="Samanniminen kansio on jo olemassa." id="0x860651D7" />
+  <string src="Tämä tiedosto ei ole yhteensopiva tämän järjestelmän kanssa." id="msg_error_unsupported_file" />
+  <string src="Jotta voit käyttää tätä sisältöä, sinun on määritettävä päiväys ja aika Internetin kautta.&#xA;Siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [Päiväys ja aika] &gt; [Päivä- ja aika-asetukset] &gt; [Määritä Internetin kautta] &gt; [Määritä nyt]." id="0x2026FF58" />
+  <string src="Umpeutuu %1" id="msg_expire_variable" />
+  <string src="Umpeutunut" id="msg_expired" />
+  <string src="Umpeutuu" id="msg_expires" />
+  <string src="Kansiot" id="msg_folders" />
+  <string src="Info" id="msg_information" />
+  <string src="Taso %1" id="msg_level_variable" />
+  <string src="Muistikortilla ei ole tarpeeksi vapaata tilaa." id="msg_mc_full" />
+  <string src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." id="msg_mc_full_variable_freespace" />
+  <string src="%1 minuuttia jäljellä" id="msg_minutes_left_variable" />
+  <string src="Nimi" id="msg_name" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="Voit kopioida sisällön PS3™-järjestelmästä tai tietokoneelta [Sisällönhallinta]-työkalua käyttämällä." id="msg_no_content_content_manager_guide" />
+  <string src="Voit kopioida sisällön tietokoneelta [Sisällönhallinta]-työkalua käyttämällä." id="msg_no_content_content_manager_guide_systemtv" />
+  <string src="Täsmääviä tuloksia ei ole." id="msg_no_matching_results" />
+  <string src="Ei soittoluetteloja." id="msg_no_playlists" />
+  <string src="Ei aikarajoitusta" id="msg_no_time_limit" />
+  <string src="Ei videoita." id="msg_no_videos" />
+  <string src="OK" id="msg_ok" />
+  <string src="1 tulos" id="msg_one_result" />
+  <string src="Lapsilukko" id="msg_parental_controls" />
+  <string src="Tietokone" id="msg_pc" />
+  <string src="Pelaamisaika" id="msg_playing_time" />
+  <string src="Tuotettu" id="msg_produced" />
+  <string src="PS3™-järjestelmä" id="msg_ps3" />
+  <string src="Videot" id="0xA6E6914F" />
+  <string src="Tietokantaa rakennetaan uudelleen...&#xA;Älä sammuta järjestelmää." id="msg_rebuilding_database_do_not_power_off" />
+  <string src="Tallennetut ohjelmat" id="0x8270B8D2" />
+  <string src="Virkistä" id="msg_refresh_vb" />
+  <string src="Jäljellä oleva aika" id="msg_remaining_time" />
+  <string src="Vuokrattu" id="msg_rented" />
+  <string src="Resoluutio" id="msg_resolution" />
+  <string src="Nämä tiedostot vaikuttavat samoilta." id="msg_same_file_exists" />
+  <string src="%1 sekuntia jäljellä" id="0x95954687" />
+  <string src="Valitse kaikki" id="msg_select_all" />
+  <string src="Koko" id="msg_size" />
+  <string src="Lajittele" id="msg_sort" />
+  <string src="Käynnistä [Sisällönhallinta]" id="msg_start_content_manager" />
+  <string src="Alkaa" id="msg_starts" />
+  <string src="(tai %1 tuntia ensimmäisen toiston jälkeen)" id="0xD273FFF8" />
+  <string src="Tuntematon" id="msg_unknown" />
+  <string src="Päivitetty" id="msg_updated" />
+  <string src="-" id="msg_value_none" />
+  <string src="%1 päivää" id="msg_variable_days" />
+  <string src="%1 tulosta" id="msg_variable_results" />
+  <string src="Videot" id="msg_videos" />
+  <string src="Odota hetki..." id="msg_wait" />
+</stringset>

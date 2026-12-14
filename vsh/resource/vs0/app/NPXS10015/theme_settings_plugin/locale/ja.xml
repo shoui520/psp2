@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="著作権保護情報が不正です。" id="msg_copyright_protection_information_invalid" />
+  <string src="オリジナル" id="msg_default" />
+  <string src="編集モードに入る" id="msg_enter_edit_mode" />
+  <string src="このコンテンツはご利用になれません。&#xA;このコンテンツの所有者は他のプレーヤーです。" id="0x72D8731D" />
+  <string src="システムメモリーが不足しています。" id="0x07E31811" />
+  <string src="本機が対応していないファイルです。" id="msg_error_unsupported_file" />
+  <string src="ホーム画面の背景" id="msg_home_screen_backgrounds" />
+  <string src="ホーム画面で編集モードに入ると、それぞれのページの背景を変更できます。" id="0xC6ED3F28" />
+  <string src="情報" id="msg_information" />
+  <string src="PlayStation®Storeで探す" id="0xC0C88A6D" />
+  <string src="名前" id="msg_name" />
+  <string src="提供者" id="msg_provider" />
+  <string src="画像" id="0xBD1E674B" />
+  <string src="サイズ" id="msg_size" />
+  <string src="スタート画面" id="msg_start_screen" />
+  <string src="テーマ" id="msg_theme" />
+  <string src="テーマ&amp;背景" id="msg_theme_background" />
+  <string src="このテーマを削除します。" id="0xF45047E9" />
+  <string src="更新日" id="msg_updated" />
+  <string src="バージョン" id="msg_version" />
+</stringset>

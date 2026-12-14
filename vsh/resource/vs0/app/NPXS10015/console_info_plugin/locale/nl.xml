@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Mediadoorsturen vanaf andere apparaten toestaan" id="msg_allow_media_forwarding_other_devices" />
+  <string src="Applicatie" id="msg_application" />
+  <string src="Updatebestand van de applicatie downloaden" id="msg_application_update_file_download" />
+  <string src="Instellingen automatisch opstarten" id="msg_auto_start_settings" />
+  <string src="Stelt in welke applicaties en functies automatisch zullen starten. Als je één van de weergegeven items uitschakelt, zullen deze applicaties en functies niet automatisch starten." id="msg_auto_start_settings_info" />
+  <string src="Capaciteit" id="msg_capacity" />
+  <string src="Het systeem zal alle applicaties die in gebruik zijn sluiten om de wijzigingen van je instellingen toe te passen.&#xA;Wil je doorgaan?" id="0xD9C87BDD" />
+  <string src="Bezig met controleren..." id="msg_checking" />
+  <string src="Het systeem zal alle applicaties, die in gebruik zijn, sluiten.&#xA;Wil je doorgaan?" id="msg_close_applications_conf" />
+  <string src="Datum" id="msg_date" />
+  <string src="Toegangscode verwijderen" id="msg_delete_passcode" />
+  <string src="De toegangscode wordt verwijderd." id="msg_delete_passcode_conf" />
+  <string src="Het PSM-runtime-pakket wordt verwijderd." id="msg_delete_psm_runtime_conf" />
+  <string src="Downloaden" id="msg_download" />
+  <string src="Foutcode" id="msg_error_code" />
+  <string src="Kan niet downloaden.&#xA;Je kunt nu geen downloads meer uitvoeren. Wacht een ogenblik en probeer dan opnieuw te downloaden." id="0x162E8F16" />
+  <string src="Kan niet downloaden.&#xA;Er is onvoldoende vrije ruimte op de geheugenkaart. Maak tenminste %1 ruimte vrij op de geheugenkaart en probeer dan opnieuw te downloaden." id="0x14CAE26F" />
+  <string src="Foutgeschiedenis" id="msg_error_history" />
+  <string src="Geen geheugenkaart ingevoerd." id="msg_error_no_mc" />
+  <string src="Mislukt" id="msg_failed" />
+  <string src="Vrije ruimte" id="msg_free_space" />
+  <string src="HDMI-apparaatkoppeling inschakelen" id="msg_hdmi_device_link" />
+  <string src="ICCID" id="msg_iccid" />
+  <string src="IMEI" id="msg_imei" />
+  <string src="Intellectuele eigendomsmeldingen" id="msg_intellectual_property_notices" />
+  <string src="MAC-adres" id="msg_mac_address" />
+  <string src="MAC-adres (netwerkkabel)" id="msg_mac_address_lan" />
+  <string src="MAC-adres (Wi-Fi)" id="0x88949CE2" />
+  <string src="Content op geheugenkaart beheren" id="0xF9149E84" />
+  <string src="Geheugenkaart" id="msg_mc" />
+  <string src="Instellingen voor mediadoorsturen" id="msg_media_forwarding_settings" />
+  <string src="Bericht" id="msg_message" />
+  <string src="1 minuut" id="0x7D9EEEB2" />
+  <string src="%1 minuten" id="0x04A9BD22" />
+  <string src="Mobiel netwerk" id="msg_mobile_network" />
+  <string src="NAT-type" id="msg_nat_type" />
+  <string src="Er is geen geschiedenis." id="msg_no_history" />
+  <string src="Kan niet met dit systeem downloaden." id="0xB7548437" />
+  <string src="1 dag" id="0xAF524F0E" />
+  <string src="1 uur" id="0x3A1A5491" />
+  <string src="Toegangscode" id="msg_passcode" />
+  <string src="Telefoonnummer" id="msg_phone_number" />
+  <string src="Bezig met voorbereiden van het downloaden...&#xA;Een ogenblik geduld." id="0xF0C10BDE" />
+  <string src="PSM-runtime-pakket" id="msg_psm_runtime" />
+  <string src="Bezig met het downloaden van PSM-runtime-pakket-updatebestand...&#xA;Je kunt de voortgang van het downloaden volgen in de lijst met meldingen." id="0x71577CCC" />
+  <string src="De meest recente versie van PSM-runtime-pakket is al geïnstalleerd." id="0x86A9B626" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="Een nieuwe versie van het PSM-runtime-pakket is beschikbaar.&#xA;De update gaat beginnen." id="0x4E499760" />
+  <string src="Het updatebestand voor het PSM-runtime-pakket is gedownload." id="0x6E21B39D" />
+  <string src="Dit systeem vanuit netwerk inschakelen mogelijk maken" id="msg_remote_start" />
+  <string src="Laatste reset" id="msg_reset_date" />
+  <string src="Herstellen" id="msg_reset_vb" />
+  <string src="PlayStation®4, PlayStation®3, PSP™ (PlayStation®Portable) en PlayStation®Vita-kaart zijn z'n productnamen." id="0x9276B07D" />
+  <string src="&quot;%1&quot; en &quot;PlayStation&quot; zijn gedeponeerde handelsmerken van Sony Interactive Entertainment Inc." id="0xC7F4B209" />
+  <string src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot; en &quot;LIVEAREA&quot; zijn handelsmerken van hetzelfde bedrijf." id="0x824507B5" />
+  <string src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;PocketStation&quot;, &quot;nasne&quot; en &quot;LIVEAREA&quot; zijn handelsmerken van hetzelfde bedrijf." id="0xA885DCA2" />
+  <string src="Stel een toegangscode in om mediadoorsturen vanaf andere apparaten toe te staan." id="0xB51D6C4F" />
+  <string src="Systeem" id="msg_system" />
+  <string src="Systeeminformatie" id="msg_system_information" />
+  <string src="Systeemsoftware" id="msg_system_software" />
+  <string src="Tijd" id="msg_time" />
+  <string src="Type %1" id="0xE1E9CDFA" />
+  <string src="Niet ingesteld" id="0x033882EE" />
+  <string src="Update" id="msg_update_vb" />
+  <string src="Uploaden" id="msg_upload" />
+  <string src="Gebruik" id="msg_usage" />
+  <string src="Gebruiksdata worden hersteld." id="msg_usage_reset_conf" />
+  <string src="USB-stroomvoorziening" id="msg_usb_power_supply" />
+  <string src="Om de instelling te wijzigen, de USB-verbinding wordt verbroken en hierna hersteld.&#xA;Wil je doorgaan?" id="0xCFD0D2DC" />
+  <string src="Bediening via toetsen op dit systeem" id="msg_use_system_button" />
+  <string src="De toetsen op dit systeem kunnen ook worden gebruikt om het beginscherm en de applicaties te bedienen. Deze instelling werkt alleen bij bepaalde functies." id="msg_use_system_button_info" />
+  <string src="-" id="msg_value_none" />
+  <string src="%1 uren" id="0x95E84DEB" />
+  <string src="Versie %1" id="msg_version_variable" />
+</stringset>

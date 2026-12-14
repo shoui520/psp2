@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="追加裝置" id="msg_add_device" />
+  <string src="返回" id="msg_back" />
+  <string src="全解除" id="msg_clear_all" />
+  <string src="請將PS3™的[設定] &gt; [主機設定] &gt; [透過網路與PS Vita連線]設定為[開]。" id="0xF32AE2F4" />
+  <string src="Connect to a nasne™ system" id="msg_connect_nasne" />
+  <string src="The nasne™ system and this system must be connected to the same local network." id="0xA1C0EF13" />
+  <string src="連接至個人電腦" id="msg_connect_pc" />
+  <string src="需進入內容管理員的[網路連線設定]啟用[使用網路連線至PS Vita或PS TV]。" id="0x7FA80BEC" />
+  <string src="個人電腦與本主機需連線至相同的區域網路。" id="0x1E7FE5F5" />
+  <string src="連接至PS3™" id="msg_connect_ps3" />
+  <string src="PS3™與本主機需連線至相同的區域網路。" id="0xAD17A28D" />
+  <string src="請使用USB連接線連接本主機與個人電腦。" id="0xF596DFBC" />
+  <string src="請使用USB連接線連接本主機與PS3™。" id="msg_connect_system_ps3_usb" />
+  <string src="刪除裝置" id="msg_delete_devices" />
+  <string src="刪除目前選擇的裝置。" id="0xACF92773" />
+  <string src="已登錄的裝置" id="0x77A896E7" />
+  <string src="請輸入要連接的裝置上顯示的號碼。" id="0x6E965B76" />
+  <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
+  <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
+  <string src="無法與個人電腦連線。" id="0x23F0DAB8" />
+  <string src="無法與PS3™連線。&#xA;請結束您正在PS3™使用的軟件。" id="0x6EC6EF58" />
+  <string src="目前選擇的裝置已無法登錄更多PS Vita或PS TV。&#xA;請在目前選擇的裝置內刪除不需要的PS Vita或PS TV，再重新登錄。" id="0x3547FD1E" />
+  <string src="目前此裝置正與其他PS Vita或PS TV連線。&#xA;請先切斷與其他PS Vita或PS TV的連線，再重試一次。" id="0x3C60BCA6" />
+  <string src="If [Manual] is selected for [Media Server Settings] &gt; [Client Settings] &gt; [Register Clients] in nasne™ HOME, select [Allow] for this system under [Client Device Management]." id="0xA3D86968" />
+  <string src="無法登錄裝置。" id="0xE21D116C" />
+  <string src="無法登錄更多裝置。" id="0x362E6447" />
+  <string src="無法在限時內登錄裝置。" id="0x271A8E12" />
+  <string src="無法登錄裝置。&#xA;未輸入正確號碼。" id="0xFF33D064" />
+  <string src="輸入的號碼錯誤。&#xA;請重新輸入。" id="0x2C8AC020" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="繼續" id="msg_next" />
+  <string src="線上儲存空間" id="msg_online_storage" />
+  <string src="個人電腦" id="msg_pc" />
+  <string src="與本主機連線的個人電腦內，是否已安裝了內容管理員？" id="0xFA9B1EF3" />
+  <string src="PS3™" id="msg_ps3" />
+  <string src="登錄裝置" id="msg_register_device" />
+  <string src="已登錄裝置。" id="0x1261602B" />
+  <string src="需將要連線的裝置登錄至本主機。" id="0x13F923AB" />
+  <string src="登錄" id="0x2225E0F2" />
+  <string src="登錄中……&#xA;請稍候。" id="msg_registering" />
+  <string src="請選擇要連接的裝置。" id="msg_select_device" />
+  <string src="請選擇連接裝置的方法。" id="0x1A651D5E" />
+  <string src="請在個人電腦安裝內容管理員。&#xA;&#xA;使用USB連接線將本主機連接至個人電腦，選擇[安裝內容管理員]後，個人電腦即會開始執行安裝。" id="0x1B8B3B10" />
+  <string src="Update the system software of the nasne™ system." id="0x590737FF" />
+  <string src="USB連接線" id="msg_usb_cable" />
+  <string src="Wi-Fi" id="msg_wifi" />
+</stringset>

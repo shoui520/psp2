@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="正在连接Ad Hoc模式…&#xA;请稍等。" id="0x4C07677E" />
+  <string src="若以Ad Hoc模式连接，互联网的连接将会被切断。&#xA;要继续吗？" id="0x4F1234E4" />
+  <string src="若连接互联网，Ad Hoc模式的连接将会被切断。&#xA;要继续吗？" id="0xC42F213A" />
+  <string src="正在连接PlayStation™Network…&#xA;请稍等。" id="0xCE443D25" />
+  <string src="由于年龄限制，您无法使用此内容。" id="0xC5C27BF9" />
+  <string src="请注册PlayStation™Network。" id="0xA1C23453" />
+  <string src="要打开[Wi-Fi] 以使用网络功能吗？" id="0xDB05B3A9" />
+</stringset>

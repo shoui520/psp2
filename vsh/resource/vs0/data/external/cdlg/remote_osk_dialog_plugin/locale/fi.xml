@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Valmis" id="msg_osk_enter" />
+  <string src="Mene" id="msg_osk_go" />
+  <string src="Haku" id="msg_search" />
+  <string src="Kun saat kehotuksen kirjoittaa tekstiä PS4™-järjestelmään, voit käyttää tätä näyttöä." id="0x5B72C0D9" />
+</stringset>

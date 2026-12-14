@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Informatie over mij" id="msg_about_me" />
+  <string src="Informatie over classificatie en ouderlijk toezicht" id="msg_about_ratings_pc" />
+  <string src="Contact" id="msg_about_us" />
+  <string src="Accepteren" id="msg_accept" />
+  <string src="Accountgegevens" id="msg_account_information" />
+  <string src="Activeren" id="msg_activate" />
+  <string src="Activering voltooid." id="0xD51567F8" />
+  <string src="Bezig met activeren...&#xA;Een ogenblik geduld." id="0x014471BD" />
+  <string src="Activiteiten zijn records van dingen die je gedaan hebt op PlayStation®-producten (zoals het voltooien van stages in games, verdienen van trofeeën en aankopen van producten)." id="0xD2344581" />
+  <string src="Straatnaam 1" id="msg_address1" />
+  <string src="Straatnaam 2" id="msg_address2" />
+  <string src="" id="0x4DC129F7" />
+  <string src="Straatnaam 3" id="msg_address3" />
+  <string src="" id="0xE5318E62" />
+  <string src="Toestaan" id="msg_allow" />
+  <string src="Toegang vanuit applicaties toestaan" id="msg_allow_access_from_games" />
+  <string src="Applicaties die Facebook ondersteunen, hebben toegang tot de basisgegevens van je Facebook-profiel en kunnen dit weergeven aan andere gebruikers in die applicaties. De basisinformatie is je naam, profielfoto, geslacht, netwerken, gebruikersnaam, vriendenlijst en alle andere gegevens die je met iedereen hebt gedeeld." id="msg_allow_access_from_games_info" />
+  <string src="Iedereen" id="msg_anyone" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Instellingen voor automatisch updaten" id="msg_automatic_update_settings" />
+  <string src="Avatar" id="msg_avatar" />
+  <string src="Nadat de aanmeldings-id is gewijzigd, wordt er een bericht verzonden om je e-mailadres te verifiëren. Controleer of het ingevoerde e-mailadres correct is." id="0xFF84CC98" />
+  <string src="Wachtwoord voor deze sub-account wijzigen" id="msg_change_subaccount_pw" />
+  <string src="Chat/gebruikergegenereerde media" id="msg_chat_ugm" />
+  <string src="Om te voorkomen dat deze sub-account chatfuncties gebruikt en gebruikergegenereerde media bekijkt, selecteer je [Niet toestaan]." id="0xE1264A77" />
+  <string src="Plaats" id="msg_city" />
+  <string src="Het systeem zal alle applicaties, die in gebruik zijn, sluiten.&#xA;Wil je doorgaan?" id="msg_close_applications_conf" />
+  <string src="Bevestigen" id="0x1D41314F" />
+  <string src="Is dit e-mailadres correct?" id="0xA1CEBB1B" />
+  <string src="" id="msg_content_restriction" />
+  <string src="" id="msg_content_restriction_info_jp" />
+  <string src="" id="msg_content_restriction_jp" />
+  <string src="Opmerkingen omtrent auteursrecht en handelsmerk" id="msg_copyright_trademark_notice" />
+  <string src="Inwoner van land/regio" id="msg_country_residence" />
+  <string src="Deactiveren" id="msg_deactivate" />
+  <string src="Dit systeem wordt gedeactiveerd.&#xA;Wanneer je dit systeem deactiveert, kun je niet langer de content gebruiken waarvan deze account eigenaar is.&#xA;Wil je doorgaan?" id="0xFCEA0DF6" />
+  <string src="Deactivering voltooid." id="0xE42FC6C5" />
+  <string src="Accountgegevens verwijderen" id="msg_delete_account_information" />
+  <string src="Facebook-accountgegevens die op dit systeem zijn opgeslagen, worden verwijderd." id="0x21CB77A4" />
+  <string src="Twitter-accountgegevens die op dit systeem zijn opgeslagen, worden verwijderd." id="msg_delete_twitter_account_information_info" />
+  <string src="Niet toestaan" id="msg_do_not_allow" />
+  <string src="Niemand" id="msg_do_not_receive" />
+  <string src="Niemand" id="msg_do_not_share2" />
+  <string src="Updatebestanden voor applicaties downloaden" id="msg_download_application_updatefile" />
+  <string src="Updatebestand voor systeemsoftware downloaden" id="msg_download_system_updatefile" />
+  <string src="" id="0x782AD116" />
+  <string src="(E-mailadres)" id="0x7BDF597D" />
+  <string src="Een e-mailbericht is verzonden naar &quot;%1&quot;.&#xA;Volg de instructies in het bericht om het proces te voltooien." id="0x353BC01D" />
+  <string src="Voer je wachtwoord in." id="msg_enter_password" />
+  <string src="Voer een wachtwoord in en zorg ervoor dat het aan de volgende voorwaarden voldoet." id="0x21FE7D2C" />
+  <string src="Kan dit systeem niet activeren.&#xA;Probeer het later opnieuw." id="0xFE9FF86A" />
+  <string src="Je moet een geldig adres invoeren." id="0x84A8F1B0" />
+  <string src="De Facebook-functies op het PS Vita-systeem of PS TV-systeem zijn niet meer beschikbaar." id="0xB6EC6B9B" />
+  <string src="Kan dit systeem niet activeren.&#xA;Je account heeft al %1 draagbare apparaten geactiveerd voor game-content. Om dit systeem te activeren, moet je eerst één van de andere draagbare apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." id="0x4F66B4F0" />
+  <string src="Je hebt een ongeldig karakter ingegeven." id="0xD25537E8" />
+  <string src="De informatie die je hebt ingevoerd kan niet worden gebruikt voor [Informatie over mij].&#xA;Voer andere informatie in." id="0x07EB1F13" />
+  <string src="Geen geheugenkaart ingevoerd." id="msg_error_no_mc" />
+  <string src="Het wachtwoord is incorrect." id="0x7398FC27" />
+  <string src="Kan dit systeem niet activeren.&#xA;Op je account zijn al %1 apparaten geactiveerd voor PlayStation®Mobile. Als je dit systeem wilt activeren, moet je eerst één van deze andere apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." id="0x71FCAB00" />
+  <string src="Kan niet aanmelden." id="0xE642F89E" />
+  <string src="Het gebruik van deze functie is niet toegestaan voor je account." id="msg_error_use_this_service_subaccount" />
+  <string src="Kan dit systeem niet activeren.&#xA;Je account heeft al %1 draagbare apparaten geactiveerd voor video/muziek content. Om dit systeem te activeren, moet je eerst één van de andere draagbare apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." id="0xED1F4838" />
+  <string src="Kan dit systeem niet activeren.&#xA;Je account heeft al %1 apparaten geactiveerd voor video/muziek content. Als je dit systeem wilt activeren, moet je eerst één van deze andere apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." id="0x832354E8" />
+  <string src="De aanmeldings-id (e-mailadres) is incorrect." id="0x462FD403" />
+  <string src="Facebook" id="msg_facebook" />
+  <string src="Vrouwelijk" id="msg_female" />
+  <string src="Voornaam" id="msg_first_name" />
+  <string src="Vrienden van vrienden" id="msg_friends_of_friends" />
+  <string src="Alleen vrienden" id="msg_friends_only" />
+  <string src="Iedereen" id="msg_from_anyone" />
+  <string src="Alleen vrienden" id="msg_from_friends" />
+  <string src="Vrienden van vrienden" id="msg_from_friends_of_friends" />
+  <string src="Game" id="msg_game" />
+  <string src="Geslacht (Optioneel)" id="msg_gender_optional" />
+  <string src="Gezondheidswaarschuwing" id="msg_health_warnings" />
+  <string src="Taal" id="msg_language" />
+  <string src="Arabisch" id="0xB3AA9CC8" />
+  <string src="Chinees - Vereenvoudigd" id="msg_language_cn_s" />
+  <string src="Chinees - Traditioneel" id="msg_language_cn_t" />
+  <string src="Duits" id="msg_language_de" />
+  <string src="Deens" id="msg_language_dk" />
+  <string src="Engels (Verenigd Koninkrijk)" id="msg_language_en_uk" />
+  <string src="Engels (Verenigde Staten)" id="msg_language_en_us" />
+  <string src="Spaans (Spanje)" id="0x5369E4E9" />
+  <string src="Spaans (Latijns-Amerika)" id="0x2E6697B4" />
+  <string src="Fins" id="msg_language_fi" />
+  <string src="Frans (Canada)" id="msg_language_fr_ca" />
+  <string src="Frans (Frankrijk)" id="msg_language_fr_fr" />
+  <string src="Italiaans" id="msg_language_it" />
+  <string src="Japans" id="msg_language_jp" />
+  <string src="Koreaans" id="msg_language_kr" />
+  <string src="Nederlands" id="msg_language_nl" />
+  <string src="Noors" id="msg_language_no" />
+  <string src="Pools" id="msg_language_pl" />
+  <string src="Portugees (Brazilië)" id="msg_language_pt_br" />
+  <string src="Portugees (Portugal)" id="msg_language_pt_pt" />
+  <string src="Russisch" id="msg_language_ru" />
+  <string src="Zweeds" id="msg_language_se" />
+  <string src="Turks" id="msg_language_tr" />
+  <string src="Achternaam" id="msg_last_name" />
+  <string src="" id="0xF8806339" />
+  <string src="Mannelijk" id="msg_male" />
+  <string src="" id="0x55A2615E" />
+  <string src="Mijn talen %1" id="0x4CD46A36" />
+  <string src="Welkom bij PlayStation™Network!&#xA;Inschrijven voor PlayStation™Network." id="0x0D2B7C26" />
+  <string src="Er zijn geen avatars.&#xA;Je kunt avatars in de PlayStation®Store kopen." id="0x28CF3186" />
+  <string src="" id="0xF4DC83C7" />
+  <string src="Niet accepteren" id="msg_not_accept" />
+  <string src="Niet aangemeld." id="msg_not_signed_in" />
+  <string src="Er worden meldingen verstuurd naar het e-mailadres van je account." id="0xCFC45A25" />
+  <string src="Online-id" id="msg_online_id" />
+  <string src="" id="0x5AB351D2" />
+  <string src="" id="0xFF627BE7" />
+  <string src="" id="0xB1425DE8" />
+  <string src="Sony Interactive Entertainment Europe Limited, onze filialen en bedrijven die voor ons werken, willen je graag op de hoogte houden omtrent een uitgebreide sortering van PlayStation®-producten en -services, alsmede speciale aanbiedingen, producten en services van geselecteerde partners. Indien je graag deze informatie per post en e-mail wilt ontvangen, klik dan hieronder op de desbetreffende vakjes." id="0x78109AC9" />
+  <string src="Ja, ik ben geïnteresseerd in het ontvangen van marketingmateriaal van Sony Interactive Entertainment." id="msg_optin_yes_psn" />
+  <string src="" id="0x14E19884" />
+  <string src="" id="0x07E0C05F" />
+  <string src="" id="0x79A97571" />
+  <string src="Ja, ik ben geïnteresseerd om informatie te ontvangen omtrent PlayStation® producten en services." id="0xC0057794" />
+  <string src="" id="0x52FF29A9" />
+  <string src="" id="0xF77CE591" />
+  <string src="Ja, ik ben geïnteresseerd om informatie te ontvangen van geselecteerde partners." id="0x5FEE70C5" />
+  <string src="" id="0xE4A56C8B" />
+  <string src="Paneel" id="msg_panel" />
+  <string src="Wachtwoord opnieuw invoeren" id="msg_password_reenter" />
+  <string src="Postcode" id="msg_postal_code" />
+  <string src="Privacybeleid" id="msg_pp" />
+  <string src="Privacy-instellingen" id="msg_privacy_settings" />
+  <string src="Profiel" id="msg_profile" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="PlayStation™Network" id="msg_psn" />
+  <string src="Aankoopinformatie delen" id="msg_publish_purchase_stories" />
+  <string src="Hiermee wordt informatie over producten die in PlayStation®Store hebt gekocht gedeeld op Facebook. Als je geen informatie wilt delen, schakel je deze instelling uit. Als je deze instelling inschakelt, kun je de keuze maken om deze informatie te delen iedere keer dat je een aankoop doet." id="msg_publish_purchase_stories_info" />
+  <string src="Waarderingen delen" id="msg_publish_rate_stories" />
+  <string src="Hiermee wordt informatie over content-items die je hebt beoordeeld in PlayStation®Store gedeeld op Facebook. Als je geen informatie wilt delen, schakel je deze instelling uit. Als je deze instelling inschakelt, kun je de keuze maken om deze informatie te delen iedere keer dat je content beoordeelt." id="msg_publish_rate_stories_info" />
+  <string src="Trofee-informatie delen" id="msg_publish_trophy_stories" />
+  <string src="Als je deze instelling inschakelt, wordt informatie over door je gewonnen trofeeën op Facebook gedeeld." id="msg_publish_trophy_stories_info" />
+  <string src="Voer tenminste acht karakters in." id="0xFE9BC4DB" />
+  <string src="* Gebruik tenminste acht karakters bestaande uit letters en cijfers" id="0x0D7F17E3" />
+  <string src="Voer tenminste een letter en een cijfer in." id="0xBDC9EA3D" />
+  <string src="Gebruik dezelfde letter of hetzelfde cijfer niet drie of meer keer achter elkaar." id="0x60695FB3" />
+  <string src="Je moet het wachtwoord tweemaal correct invullen." id="0x33750881" />
+  <string src="De letters zijn hoofdlettergevoelig." id="0x6C6D342D" />
+  <string src="* De letters zijn hoofdlettergevoelig" id="0x48605CF3" />
+  <string src="Gebruik niet je aanmeldings-ID (e-mailadres) of online-id." id="0xA7DA53ED" />
+  <string src="Gebruik geen wachtwoord dat je al gebruikt voor andere accounts en services." id="0x9F38B5A5" />
+  <string src="Het nieuwe wachtwoord moet een ander zijn dan je vorig wachtwoord." id="0x9BF6DAD5" />
+  <string src="Vriendschapsverzoeken ontvangen" id="msg_receive_friend_request" />
+  <string src="Berichten ontvangen" id="msg_receive_message" />
+  <string src="Beperkt de groep van spelers van wie je berichten kunt ontvangen." id="msg_receive_message_info" />
+  <string src="Voer je wachtwoord opnieuw in en zorg ervoor dat het aan de volgende voorwaarden voldoet:" id="0x970B278B" />
+  <string src="Activiteiten delen" id="msg_share_activities" />
+  <string src="Deel vriendenlijst" id="msg_share_friends_list" />
+  <string src="Hiermee wordt de groep spelers ingesteld die je trofeeën kan zien.&#xA;Met [Trofeeën] kun je de applicaties selecteren waarvoor trofeeën zichtbaar zijn." id="msg_share_trophies_info" />
+  <string src="Trofeeën weergeven" id="msg_show_trophies" />
+  <string src="Aanmelden" id="msg_sign_in" />
+  <string src="Afmelden" id="msg_sign_out" />
+  <string src="Aangemeld." id="msg_signed_in" />
+  <string src="Aanmeldings-ID" id="msg_signin_id" />
+  <string src="Het aanmeldings-ID (e-mailadres) dat je hebt ingevoerd kan niet worden gebruikt.&#xA;Gelieve een ander e-mailadres in te voeren." id="0xDBE504BC" />
+  <string src="Voorwaarden voor softwaregebruik" id="msg_software_usage_terms_scee" />
+  <string src="Uitgavelimiet (Maandelijks)" id="msg_spending_limit_monthly" />
+  <string src="Stel het bedrag in dat maandelijks door deze sub-account kan worden uitgegeven." id="msg_spending_limit_monthly_info" />
+  <string src="Staat/Provincie" id="msg_state" />
+  <string src="" id="0xCDBA8ADE" />
+  <string src="" id="0xA202F521" />
+  <string src="Sub-accountbeheer" id="msg_sub_account_management" />
+  <string src="Trofee-informatie met de server synchroniseren" id="msg_sync_trophy_info_with_server" />
+  <string src="Systeemactivatie" id="msg_system_activation" />
+  <string src="Sommige contenttypes die beschikbaar zijn in de PlayStation®Store kunnen slechts een beperkt aantal keer per account op apparaten worden gebruikt. Het aantal apparaten dat kan worden gebruikt is afhankelijk van het contenttype. Je kunt apparaten waarop je de content gebruikt beheren door apparaten te activeren en te deactiveren." id="0x48EA3A73" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="Servicevoorwaarden en gebruikersovereenkomst" id="msg_tosua" />
+  <string src="Servicevoorwaarden en gebruikersovereenkomst / Privacybeleid" id="msg_tosua_pp" />
+  <string src="Twitter" id="msg_twitter" />
+  <string src="Geen limiet" id="msg_unlimited" />
+  <string src="Automatisch updaten" id="msg_update_automatically" />
+  <string src="Opgeslagen data uploaden naar de online opslag" id="msg_upload_saveddata_online_storage" />
+  <string src="De opgeslagen data worden eenmaal per dag automatisch geüpload naar de online opslag.&#xA;Om de opgeslagen data automatisch voor elke applicatie te uploaden, selecteer je het pictogram PlayStation®Plus in het LiveArea™-scherm van elke applicatie en zet je [Automatisch uploaden van opgeslagen data] aan." id="msg_upload_saveddata_online_storage_info" />
+  <string src="-" id="msg_value_none" />
+  <string src="Video / Muziek" id="msg_video_music" />
+</stringset>

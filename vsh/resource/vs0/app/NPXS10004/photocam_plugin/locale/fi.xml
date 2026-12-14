@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Kaikki" id="msg_all" />
+  <string src="Sovellus" id="msg_application" />
+  <string src="Jos vaihdat yhdistettyä laitetta, suorittamatta olevat kopiointitoiminnot peruutetaan.&#xA;Haluatko jatkaa?" id="msg_bg_copy_change_connecting_device" />
+  <string src="Kopiointia ei voida suorittaa taustalla juuri nyt." id="msg_bg_copy_fail_copy_continue" />
+  <string src="Jos tiedosto vaikuttaa samalta kuin kopiointikohteessa oleva tiedosto, se ohitetaan." id="0x19C3F1EE" />
+  <string src="Kopiointi suoritetaan taustalla." id="msg_bg_copy_start" />
+  <string src="Kuukauden mukaan" id="msg_by_month" />
+  <string src="Kamera" id="msg_camera" />
+  <string src="Kameran kuvat" id="msg_camera_images" />
+  <string src="Haluatko peruuttaa kopioinnin?" id="msg_cancel_copy_conf" />
+  <string src="Haluatko peruuttaa poistamisen?" id="msg_cancel_delete_conf" />
+  <string src="Vaihda laite" id="msg_change_device" />
+  <string src="Muuta" id="0xC42E7497" />
+  <string src="Tyhjennä kaikki" id="msg_clear_all" />
+  <string src="Sinun on muodostettava yhteys PS3™-järjestelmään tai tietokoneeseen." id="msg_connect_ps3_pc" />
+  <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
+  <string src="You must connect to a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne_systemtv" />
+  <string src="Yhdistä laitteeseen" id="msg_connect_to_device" />
+  <string src="Kopioi taustalla" id="msg_copy_in_background" />
+  <string src="Valitut sisältökohteet kopioidaan tämän järjestelmän muistikortille." id="msg_copy_selected_content_items_mc_conf" />
+  <string src="The selected content items will be copied to the nasne™ system." id="msg_copy_selected_content_items_nasne_conf" />
+  <string src="Valitut sisältökohteet kopioidaan tietokoneelle." id="msg_copy_selected_content_items_pc_conf" />
+  <string src="Valitut sisältökohteet kopioidaan PS3™-järjestelmään." id="msg_copy_selected_content_items_ps3_conf" />
+  <string src="Valitut soittolistat kopioidaan tämän järjestelmän muistikortille." id="msg_copy_selected_playlists_mc_conf" />
+  <string src="Jotta voit toistaa videon, sinun on kopioitava se tähän järjestelmään." id="0x8E372052" />
+  <string src="Valitut soittolistat poistetaan." id="msg_delete_playlist_conf" />
+  <string src="Valitut sisältökohteet poistetaan." id="msg_delete_selected_items_conf" />
+  <string src="Tämä sisältö poistetaan." id="msg_delete_this_content_conf" />
+  <string src="Muokkaa nimeä" id="msg_edit_name" />
+  <string src="Anna salakoodi median siirron sallimiseksi PS TV -järjestelmässä." id="msg_enter_passcode_media_forwarding" />
+  <string src="Akun varaus on alhainen.&#xA;Suosittelemme, että yhdistät muuntajan akkuun ja lataat akun, ennen kuin suoritat tämän toimenpiteen.&#xA;Haluatko jatkaa tämän toimenpiteen suorittamista?" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
+  <string src="Laitteeseen ei saatu yhteyttä." id="msg_error_connect_device" />
+  <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
+  <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Sisällönhallinta] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
+  <string src="Tietokoneeseen ei saatu yhteyttä." id="0x23F0DAB8" />
+  <string src="Tietokoneeseen ei saatu yhteyttä.&#xA;Tarkista, että voit muodostaa yhteyden tietokoneeseen käyttämällä [Sisällönhallinta]-toimintoa, ennen kuin suoritat tämän toimenpiteen." id="msg_error_connect_pc_start_content_manager" />
+  <string src="Ei saatu yhteyttä tietokoneella olevaan tallennusvälineeseen." id="0x4C221479" />
+  <string src="PS3™-järjestelmään ei saatu yhteyttä." id="msg_error_connect_ps3" />
+  <string src="PS3™-järjestelmään ei saatu yhteyttä.&#xA;Tarkista, että voit muodostaa yhteyden PS3™-järjestelmään käyttämällä [Sisällönhallinta]-toimintoa, ennen kuin suoritat tämän toimenpiteen." id="msg_error_connect_ps3_start_content_manager" />
+  <string src="Yhteys PS TV -järjestelmään on katkaistu." id="msg_error_connection_systemtv_disconnect" />
+  <string src="Tätä sisältöä ei voi kopioida." id="msg_error_copy_content_prohibited" />
+  <string src="Tämä sisältö on kirjoitussuojattu." id="msg_error_copy_content_readonly" />
+  <string src="Tämä kansio on kirjoitussuojattu." id="msg_error_copy_file_readonly" />
+  <string src="Voit valita enintään %1 sisältökohdetta yhdellä kertaa." id="msg_error_copy_select_variable_content_items" />
+  <string src="Joitain sisältökohteita ei voitu kopioida." id="msg_error_copy_some_content_items" />
+  <string src="Joitain sisältökohteita ei voida kopioida." id="msg_error_copy_some_content_items_prohibited" />
+  <string src="Ei voi kopioida.&#xA;Kohteeseen [%1] tallennettavien sisältökohteiden enimmäismäärä ylittyy." id="msg_error_db_over" />
+  <string src="Joitain sisältökohteita ei voitu poistaa." id="msg_error_delete_some_content_items" />
+  <string src="Joitain soittolistoja ei voitu poistaa." id="msg_error_delete_some_playlists" />
+  <string src="Tätä sisältöä ei voitu poistaa." id="0xD0F637B3" />
+  <string src="[Poista mikrofoni käytöstä] on käytössä." id="0x5E0A21CE" />
+  <string src="Järjestelmän muisti on loppumassa." id="0x07E31811" />
+  <string src="Muistikorttia ei voida käyttää." id="0xC1DD3600" />
+  <string src="Videokuvaa ei voi tallentaa.&#xA;Olet ryhmässä [Ryhmä]-sovellusta käyttäen." id="0x4BB08AF0" />
+  <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
+  <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
+  <string src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." id="msg_error_nasne_full_variable_freespace" />
+  <string src="Ei ole sisältökohteita, joita voisi kopioida." id="0x9A23A9ED" />
+  <string src="Muistikorttia ei ole asetettu." id="msg_error_no_mc" />
+  <string src="Tarvitset muistikortin tämän sovelluksen käyttämiseksi.&#xA;Voit ottaa valokuvia tämän järjestelmän kameralla muistikortille ja tuoda kuvat PS3™-järjestelmästä tai tietokoneelta." id="0x0937BB56" />
+  <string src="PS TV -järjestelmää ei löydy." id="msg_error_no_systemtv_found" />
+  <string src="Sijaintitietojen hakeminen epäonnistui.&#xA;Yhdistä tämä järjestelmä Internetiin ja valitse sitten [Yritä uudelleen].&#xA;&#xA;Sijaintitietoja ei voida hakea alueilla, joissa ei ole Wi-Fi-sijaintipalveluja." id="0x1F2B913E" />
+  <string src="Sijaintitietojen hakeminen epäonnistui.&#xA;Yhdistä tämä järjestelmä Internetiin tai siirry ulkotiloihin, jossa häiriöitä on mahdollisimman vähän, ja valitse sitten [Yritä uudelleen].&#xA;Ilman Internet-yhteyttä sijaintitietojen hakeminen voi kestää useita minuutteja." id="0xA249FC93" />
+  <string src="Salakoodi on virheellinen." id="msg_error_passcode_incorrect" />
+  <string src="Tietokoneella ei ole tarpeeksi vapaata tilaa." id="msg_error_pc_full" />
+  <string src="Tietokoneella ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." id="msg_error_pc_full_variable_freespace" />
+  <string src="Yhteys tietokoneen tallennusvälineeseen on katkaistu." id="msg_error_pc_storage_media_disconnected" />
+  <string src="Tätä kuvaa ei voi näyttää." id="0x35F8E580" />
+  <string src="PS3™-järjestelmässä ei ole tarpeeksi vapaata tilaa." id="msg_error_ps3_full" />
+  <string src="PS3™-järjestelmässä ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." id="msg_error_ps3_full_variable_freespace" />
+  <string src="Samanniminen kansio on jo olemassa." id="0x860651D7" />
+  <string src="Et voi tallentaa enää lisää sisältökohteita sovellukseen [%1]." id="msg_error_save_content_db_over" />
+  <string src="Kuvaa ei voitu tallentaa." id="0x640EE6A7" />
+  <string src="Videota ei voitu tallentaa." id="0xA8EC7AD5" />
+  <string src="Toimenpide on väliaikaisesti poissa käytöstä.&#xA;Mediaa toistetaan PS TV -järjestelmässä." id="0xBEF4B7A4" />
+  <string src="Ei voida toistaa PS TV -järjestelmässä." id="msg_error_transport_play" />
+  <string src="Ei voida toistaa PS TV -järjestelmässä.&#xA;Sovellus on käytössä PS TV -järjestelmässä." id="msg_error_transport_play_application_in_use" />
+  <string src="Ei voida toistaa PS TV -järjestelmässä.&#xA;PS TV -järjestelmässä ei ole tarpeeksi tilaa." id="0xA9AACF57" />
+  <string src="Sinun on päivitettävä PS TV -järjestelmän käyttöjärjestelmä." id="msg_error_transport_update_system_software_necessary" />
+  <string src="Tämä tiedosto ei ole yhteensopiva tämän järjestelmän kanssa." id="msg_error_unsupported_file" />
+  <string src="Videon tallennus on lopetettu." id="0x86D1CD03" />
+  <string src="Videon tallennus on lopetettu.&#xA;Voit tallentaa enintään %1 minuuttia videokuvaa." id="0x1F20582E" />
+  <string src="Nopea" id="msg_fast" />
+  <string src="Kansiot" id="msg_folders" />
+  <string src="Galleria" id="msg_gallery" />
+  <string src="Tämä asetus voidaan muuttaa siirtymällä aloitusnäyttöön ja valitsemalla [Asetukset] &gt; [Sijaintitiedot]." id="0xDF706CAA" />
+  <string src="Jos haluat hakea sijaintitiedot, sinun on siirryttävä aloitusnäyttöön ja valittava [Asetukset] &gt; [Verkko] &gt; [Wi-Fi-asetukset] ja kytkettävä sitten [Wi-Fi]-ominaisuus käyttöön." id="0x7EBE715A" />
+  <string src="Etsi PlayStation®Store-kaupasta" id="0xC0C88A6D" />
+  <string src="Muistikortilla ei ole tarpeeksi vapaata tilaa." id="msg_mc_full" />
+  <string src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." id="msg_mc_full_variable_freespace" />
+  <string src="%1 minuuttia jäljellä" id="msg_minutes_left_variable" />
+  <string src="Huhtikuu %1" id="msg_mmyyyy_apr_variable" />
+  <string src="Elokuu %1" id="msg_mmyyyy_aug_variable" />
+  <string src="Joulukuu %1" id="msg_mmyyyy_dec_variable" />
+  <string src="Helmikuu %1" id="msg_mmyyyy_feb_variable" />
+  <string src="Tammikuu %1" id="msg_mmyyyy_jan_variable" />
+  <string src="Heinäkuu %1" id="msg_mmyyyy_jul_variable" />
+  <string src="Kesäkuu %1" id="msg_mmyyyy_jun_variable" />
+  <string src="Maaliskuu %1" id="msg_mmyyyy_mar_variable" />
+  <string src="Toukokuu %1" id="msg_mmyyyy_may_variable" />
+  <string src="Marraskuu %1" id="msg_mmyyyy_nov_variable" />
+  <string src="Lokakuu %1" id="msg_mmyyyy_oct_variable" />
+  <string src="Syyskuu %1" id="msg_mmyyyy_sep_variable" />
+  <string src="Matkapuhelinverkko" id="msg_mobile_network" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="Voit kopioida sisällön PS3™-järjestelmästä tai tietokoneelta [Sisällönhallinta]-työkalua käyttämällä." id="msg_no_content_content_manager_guide" />
+  <string src="Voit kopioida sisällön tietokoneelta [Sisällönhallinta]-työkalua käyttämällä." id="msg_no_content_content_manager_guide_systemtv" />
+  <string src="Ei kuvia." id="msg_no_images" />
+  <string src="Ei soittoluetteloja." id="msg_no_playlists" />
+  <string src="Voit ottaa kuvakaappauksen painamalla samaan aikaan PS-näppäintä ja START-näppäintä." id="0xA0455A38" />
+  <string src="Ei" id="msg_none" />
+  <string src="Normaali" id="msg_nrml" />
+  <string src="Haetaan sijaintitietoja...&#xA;Odota hetki." id="msg_obtaining_location_data" />
+  <string src="Muu" id="msg_other" />
+  <string src="Panoraamakamera" id="msg_panoramic_camera" />
+  <string src="Tietokone" id="msg_pc" />
+  <string src="Valokuvat" id="msg_photos" />
+  <string src="Voit tallentaa ottamiesi kuvien sijaintitiedot.&#xA;Haluatko sallia tämän sovelluksen käyttävän sijaintitietoja?" id="0x73360D7F" />
+  <string src="Mediaa toistetaan PS TV -järjestelmässä." id="0x67E1BE95" />
+  <string src="Soittolistat" id="msg_playlists" />
+  <string src="PS3™-järjestelmä" id="msg_ps3" />
+  <string src="Kuvat" id="0xE96EF50C" />
+  <string src="Virkistä" id="msg_refresh_vb" />
+  <string src="Yritä uudelleen" id="msg_retry_vb" />
+  <string src="Käännä näyttöä automaattisesti" id="msg_rotate_screen_automatically" />
+  <string src="Nämä tiedostot vaikuttavat samoilta." id="msg_same_file_exists" />
+  <string src="Tallennetaan...&#xA;Odota hetki." id="0x626B14CA" />
+  <string src="Kuvakaappaus" id="msg_screenshot" />
+  <string src="%1 sekuntia jäljellä" id="0x95954687" />
+  <string src="Lähetä sähköpostilla" id="msg_send_by_email" />
+  <string src="Käytä lähetyksessä: [Viestit]" id="0xCE463E1E" />
+  <string src="Seepia" id="msg_sepia" />
+  <string src="Määritetty käynnistysnäytöksi." id="msg_set_as_start_screen" />
+  <string src="Asetukset" id="msg_settings" />
+  <string src="Dia" id="msg_slide" />
+  <string src="Kuvaesityksen nopeus" id="msg_slideshow_speed" />
+  <string src="Kuvaesityksen tyyli" id="msg_slideshow_style" />
+  <string src="Hidas" id="msg_slow" />
+  <string src="Lajittele" id="msg_sort" />
+  <string src="Käynnistä [Sisällönhallinta]" id="msg_start_content_manager" />
+  <string src="Leikkikamera" id="msg_toy_camera" />
+  <string src="Rajaa ja tallenna" id="0x6DFB625B" />
+  <string src="Tuntematon" id="msg_unknown" />
+  <string src="Käytä käynnistysnäyttönä" id="msg_use_as_start_screen" />
+  <string src="Värikäs" id="msg_vivid" />
+  <string src="Odota hetki..." id="msg_wait" />
+</stringset>

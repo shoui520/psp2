@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Ajuda" id="0x8C1E0C5C" />
+  <string src="Botão Transferir" id="msg_near_download_button" />
+  <string src="Ponto de &quot;!&quot;" id="0xF94F303E" />
+  <string src="Período de disponibilidade" id="0xA2FA3BA9" />
+  <string src="Ícone do Jogo" id="msg_near_game_icon" />
+  <string src="Detalhes dos Itens de Jogo" id="0x52314B59" />
+  <string src="Toca para transferir Itens de Jogo." id="0x25185818" />
+  <string src="É mostrado junto dos Itens de Jogo que descobriste pela primeira vez." id="0x8C7F9F1E" />
+  <string src="Itens de Jogo cujo período de disponibilidade já expirou, acabam por desaparecer." id="0xE0201FE0" />
+  <string src="Toca para iniciar o jogo." id="0x5D032341" />
+  <string src="Mostra informação detalhada sobre os Itens de Jogo que descobriste." id="0x034ECD9D" />
+  <string src="Toca para bloquear Itens de Jogo.&#xA;Os Itens de Jogo bloqueados não serão eliminados, mesmo que ultrapasses o número máximo permitido de Itens de Jogo." id="0x31E6AAE7" />
+  <string src="Toca para ver o ecrã de Perfil." id="0x6C21399C" />
+  <string src="Toca para ires até à PlayStation®Store e veres informações sobre o jogo." id="0x888B93C9" />
+  <string src="Será mostrado na lista de Itens de Jogo por enviar." id="0xE8792704" />
+  <string src="Será mostrado na lista de Itens de Jogo por enviar." id="0x28F180C8" />
+  <string src="Será mostrado na lista de Itens de Jogo enviados." id="0x29E519FE" />
+  <string src="Toca para veres uma lista com os jogos que jogaste recentemente." id="0xC6696A9F" />
+  <string src="Bloquear" id="0xF7C6DA9B" />
+  <string src="Avatar do Jogador" id="msg_near_player_avatar" />
+  <string src="Ícone Por Enviar" id="0xD01FA442" />
+  <string src="Por enviar" id="0xA3BB4A51" />
+  <string src="Enviado" id="0x83D47E19" />
+  <string src="Tu" id="0x96EDB0AE" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+</stringset>

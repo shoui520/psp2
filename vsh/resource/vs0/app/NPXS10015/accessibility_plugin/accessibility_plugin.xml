@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale origsize="4512" src="locale/ja.xml" compress="on" id="ja" />
+    <locale origsize="5408" src="locale/en-gb.xml" compress="on" id="en-gb" />
+    <locale origsize="5392" src="locale/en.xml" compress="on" id="en" />
+    <locale origsize="5792" src="locale/fr.xml" compress="on" id="fr" />
+    <locale origsize="5600" src="locale/es.xml" compress="on" id="es" />
+    <locale origsize="5584" src="locale/de.xml" compress="on" id="de" />
+    <locale origsize="5680" src="locale/it.xml" compress="on" id="it" />
+    <locale origsize="5888" src="locale/nl.xml" compress="on" id="nl" />
+    <locale origsize="5712" src="locale/pt.xml" compress="on" id="pt" />
+    <locale origsize="5664" src="locale/pt-br.xml" compress="on" id="pt-br" />
+    <locale origsize="5616" src="locale/ru.xml" compress="on" id="ru" />
+    <locale origsize="5600" src="locale/pl.xml" compress="on" id="pl" />
+    <locale origsize="5536" src="locale/fi.xml" compress="on" id="fi" />
+    <locale origsize="5520" src="locale/da.xml" compress="on" id="da" />
+    <locale origsize="5632" src="locale/no.xml" compress="on" id="no" />
+    <locale origsize="5520" src="locale/sv.xml" compress="on" id="sv" />
+    <locale origsize="5568" src="locale/tr.xml" compress="on" id="tr" />
+    <locale origsize="4400" src="locale/ko.xml" compress="on" id="ko" />
+    <locale origsize="4240" src="locale/zh-t.xml" compress="on" id="zh-t" />
+    <locale origsize="4240" src="locale/zh-s.xml" compress="on" id="zh-s" />
+  </stringtable>
+  <templatetable>
+    <template id="0x25344D12">
+      <plane style="_common_style_plane_transparent" id="0xFC077DFF" />
+      <text id="0xFF78B8F1" label="msg_cc_sample" />
+      <text id="0x3FA11F9D" label="msg_cc_sample" />
+    </template>
+  </templatetable>
+  <texturetable>
+    <texture origsize="149712" src="texture/0xCA3D9FCB.gim" compress="on" id="0xCA3D9FCB" type="texture/gim" />
+    <texture origsize="149712" src="texture/0x19FDE058.gim" compress="on" id="0x19FDE058" type="texture/gim" />
+    <texture origsize="144592" src="texture/0x1B668378.gim" compress="on" id="0x1B668378" type="texture/gim" />
+    <texture origsize="144592" src="texture/0x9432167A.gim" compress="on" id="0x9432167A" type="texture/gim" />
+    <texture origsize="154832" src="texture/0x3C579A48.gim" compress="on" id="0x3C579A48" type="texture/gim" />
+    <texture origsize="154832" src="texture/0xBBCC4DF7.gim" compress="on" id="0xBBCC4DF7" type="texture/gim" />
+    <texture origsize="3152" src="texture/tex_header_separator.gim" compress="on" id="tex_header_separator" type="texture/gim" />
+    <texture src="texture/tex_list_80px.gim" origsize="57648" div_ratio_h="0.49" compress="on" margin_v="1" id="tex_list_80px" margin_h="1" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/0xD0A272A1.gim" origsize="57648" div_ratio_h="0.49" compress="on" margin_v="1" id="0xD0A272A1" margin_h="1" type="texture/gim" div_mode="3x1" />
+    <texture origsize="4816" src="texture/color_fill.gim" compress="on" id="color_fill" type="texture/gim" />
+    <texture origsize="4816" src="texture/color_border.gim" compress="on" id="color_border" type="texture/gim" />
+    <texture origsize="3248" src="texture/0x5EC0F76A.gim" compress="on" id="0x5EC0F76A" type="texture/gim" />
+    <texture origsize="3248" src="texture/0x414DD89A.gim" compress="on" id="0x414DD89A" type="texture/gim" />
+    <texture origsize="3248" src="texture/edge_depressed.gim" compress="on" id="edge_depressed" type="texture/gim" />
+    <texture origsize="3248" src="texture/edge_uniform.gim" compress="on" id="edge_uniform" type="texture/gim" />
+    <texture origsize="3248" src="texture/0x2C05724A.gim" compress="on" id="0x2C05724A" type="texture/gim" />
+    <texture origsize="97232" src="texture/ds4.gim" compress="on" id="ds4" type="texture/gim" />
+    <texture origsize="10032" src="texture/0xD5AC810C.gim" compress="on" id="0xD5AC810C" type="texture/gim" />
+    <texture origsize="9552" src="texture/0x9EF301D8.gim" compress="on" id="0x9EF301D8" type="texture/gim" />
+    <texture origsize="7632" src="texture/0x3951AAF8.gim" compress="on" id="0x3951AAF8" type="texture/gim" />
+    <texture origsize="7632" src="texture/0x10C63BB6.gim" compress="on" id="0x10C63BB6" type="texture/gim" />
+    <texture origsize="7632" src="texture/0x582B191E.gim" compress="on" id="0x582B191E" type="texture/gim" />
+    <texture origsize="21392" src="texture/0x81921B8C.gim" compress="on" id="0x81921B8C" type="texture/gim" />
+    <texture origsize="25232" src="texture/0x3F847C9B.gim" compress="on" id="0x3F847C9B" type="texture/gim" />
+    <texture origsize="13712" src="texture/0xC51A29DC.gim" compress="on" id="0xC51A29DC" type="texture/gim" />
+    <texture origsize="7632" src="texture/0xF5B540AB.gim" compress="on" id="0xF5B540AB" type="texture/gim" />
+    <texture origsize="8272" src="texture/0x5DBA5DE5.gim" compress="on" id="0x5DBA5DE5" type="texture/gim" />
+    <texture origsize="7632" src="texture/0xB2282A18.gim" compress="on" id="0xB2282A18" type="texture/gim" />
+    <texture origsize="19152" src="texture/0x5CB88590.gim" compress="on" id="0x5CB88590" type="texture/gim" />
+    <texture origsize="130832" src="texture/ds3.gim" compress="on" id="ds3" type="texture/gim" />
+    <texture origsize="10832" src="texture/0x0DDAA1DF.gim" compress="on" id="0x0DDAA1DF" type="texture/gim" />
+    <texture origsize="8432" src="texture/0x3FA2B5A2.gim" compress="on" id="0x3FA2B5A2" type="texture/gim" />
+    <texture origsize="6832" src="texture/0xD9069C92.gim" compress="on" id="0xD9069C92" type="texture/gim" />
+    <texture origsize="6832" src="texture/0x5B4D8689.gim" compress="on" id="0x5B4D8689" type="texture/gim" />
+    <texture origsize="6832" src="texture/0xFCE9D312.gim" compress="on" id="0xFCE9D312" type="texture/gim" />
+    <texture origsize="21392" src="texture/0xB94FC11C.gim" compress="on" id="0xB94FC11C" type="texture/gim" />
+    <texture origsize="25232" src="texture/0xDF47E8D9.gim" compress="on" id="0xDF47E8D9" type="texture/gim" />
+    <texture origsize="13232" src="texture/0x4B26DD32.gim" compress="on" id="0x4B26DD32" type="texture/gim" />
+    <texture origsize="18170" src="texture/0x99C5BF90.png" compress="on" id="0x99C5BF90" type="texture/png" />
+    <texture origsize="8272" src="texture/0x4D838421.gim" compress="on" id="0x4D838421" type="texture/gim" />
+    <texture origsize="6032" src="texture/0x500529B0.gim" compress="on" id="0x500529B0" type="texture/gim" />
+    <texture origsize="19952" src="texture/0xC6E9141F.gim" compress="on" id="0xC6E9141F" type="texture/gim" />
+    <texture origsize="165232" src="texture/vita.gim" compress="on" id="vita" type="texture/gim" />
+    <texture origsize="9232" src="texture/0x2A724673.gim" compress="on" id="0x2A724673" type="texture/gim" />
+    <texture origsize="14032" src="texture/0xC43C363F.gim" compress="on" id="0xC43C363F" type="texture/gim" />
+    <texture origsize="4592" src="texture/0xBD9F8C0F.gim" compress="on" id="0xBD9F8C0F" type="texture/gim" />
+    <texture origsize="5072" src="texture/0x499AF9E8.gim" compress="on" id="0x499AF9E8" type="texture/gim" />
+    <texture origsize="4592" src="texture/0x53B6126C.gim" compress="on" id="0x53B6126C" type="texture/gim" />
+    <texture origsize="17072" src="texture/0x5A2658FA.gim" compress="on" id="0x5A2658FA" type="texture/gim" />
+    <texture origsize="12432" src="texture/0xD3B6D232.gim" compress="on" id="0xD3B6D232" type="texture/gim" />
+    <texture origsize="4592" src="texture/0x041F38DC.gim" compress="on" id="0x041F38DC" type="texture/gim" />
+    <texture origsize="5072" src="texture/0xF2863B16.gim" compress="on" id="0xF2863B16" type="texture/gim" />
+    <texture origsize="5712" src="texture/0x6EDFFD4C.gim" compress="on" id="0x6EDFFD4C" type="texture/gim" />
+    <texture origsize="976" src="texture/tex_arrow.gim" compress="on" id="tex_arrow" type="texture/gim" />
+    <texture origsize="6832" src="texture/0x943D4B80.gim" compress="on" id="0x943D4B80" type="texture/gim" />
+  </texturetable>
+</resource>

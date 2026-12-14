@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Специальные возможности" id="msg_accessibility" />
+  <string src="Устройства" id="msg_accessories" />
+  <string src="Назад" id="msg_back" />
+  <string src="Очистить обучающийся словарь" id="msg_clear_learning_dictionary" />
+  <string src="Если очистить обучающийся словарь, то будут удалены слова, автоматически добавленные этой системой во время ввода текста." id="0xD894E452" />
+  <string src="Очистить" id="0xD33E7243" />
+  <string src="Система закроет все используемые приложения.&#xA;Продолжить?" id="msg_close_applications_conf" />
+  <string src="Дата и время" id="msg_date_time" />
+  <string src="Деактивация завершена." id="0xE42FC6C5" />
+  <string src="Не удалось очистить обучающийся словарь." id="0xE9DE113C" />
+  <string src="Не удалось отформатировать." id="msg_error_format" />
+  <string src="Не удалось отформатировать.&#xA;Эта система перезапустится." id="0xD74FBAA8" />
+  <string src="Карта памяти не вставлена." id="msg_error_no_mc" />
+  <string src="Не удалось восстановить." id="msg_error_restore" />
+  <string src="Форматирование карты памяти" id="msg_format_mc" />
+  <string src="Все данные на карте памяти будут удалены.&#xA;Продолжить?" id="0xBFC9F606" />
+  <string src="При форматировании все данные на карте памяти будут удалены." id="0x5246DD9E" />
+  <string src="Формат" id="msg_format_restore" />
+  <string src="Формат" id="0x7C91B1AA" />
+  <string src="Форматирование завершено.&#xA;Эта система перезапустится." id="0xDBCD0C43" />
+  <string src="Идет форматирование...&#xA;Не извлекайте карту памяти и не выключайте питание системы." id="0xA5B3C266" />
+  <string src="Начальный экран" id="msg_home_screen" />
+  <string src="Внутренняя карта памяти" id="msg_internal_memory_card" />
+  <string src="Язык" id="msg_language" />
+  <string src="Обучающийся словарь очищен." id="0x736EBEF3" />
+  <string src="Данные о местоположении" id="msg_location_data" />
+  <string src="Сеть" id="msg_network" />
+  <string src="Далее" id="msg_next" />
+  <string src="Уведомления" id="msg_notifications" />
+  <string src="Родительский контроль" id="msg_parental_controls" />
+  <string src="Безопасность" id="msg_pc_security" />
+  <string src="Настройки энергосбережения" id="msg_power_saving_settings" />
+  <string src="Съемная карта памяти" id="0x796596DB" />
+  <string src="Эта система перезапустится." id="msg_restart_system" />
+  <string src="Восстановить настройки" id="msg_restore_settings" />
+  <string src="Для всех настроек будут возвращены значения по умолчанию.&#xA;Продолжить?" id="msg_restore_settings_conf" />
+  <string src="При восстановлении настроек для следующих параметров будут возвращены значения по умолчанию." id="0x758DBD23" />
+  <string src="Восстановить эту систему" id="msg_restore_system" />
+  <string src="Для всех настроек будут восстановлены значения по умолчанию, и все данные в системном накопителе будут удалены.&#xA;Продолжить?" id="msg_restore_system_conf" />
+  <string src="Эта система активирована для работы с учетной записью Sony Entertainment Network. В случае восстановления системы вы не сможете деактивировать ее в дальнейшем.&#xA;&#xA;Деактивировать эту систему перед восстановлением?" id="0x36194D69" />
+  <string src="При восстановлении этой системы для всех настроек будут возвращены значения по умолчанию, и все данные в системном накопителе будут удалены." id="0xF84A5CC3" />
+  <string src="Восстановить" id="0xC87291EE" />
+  <string src="Восстановление завершено.&#xA;Форматировать также карту памяти?" id="0x635CAC6F" />
+  <string src="Восстановление завершено.&#xA;Эта система перезапустится." id="0x141C70C5" />
+  <string src="Идет восстановление...&#xA;Не выключайте питание системы." id="msg_restoring_notice" />
+  <string src="Звук и изображение" id="msg_sound_display" />
+  <string src="Экран запуска" id="msg_start_screen" />
+  <string src="Система" id="msg_system" />
+  <string src="Тема и Фон" id="msg_theme_background" />
+</stringset>

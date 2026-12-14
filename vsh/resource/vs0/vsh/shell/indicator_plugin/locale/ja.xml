@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="ホーム画面にアプリケーションが追加されました。" id="0xB769BD20" />
+  <string src="[パーティー]でのチャット音声が無効になりました。" id="0xC195603F" />
+  <string src="[パーティー]でのチャット音声が有効になりました。" id="0x938A03B0" />
+  <string src="電池残量が少なくなっています。" id="0x95C00005" />
+  <string src="コピーをキャンセルしますか？" id="msg_cancel_copy_conf" />
+  <string src="このダウンロードをキャンセルしますか？" id="0x8973C036" />
+  <string src="このインストールをキャンセルしますか？&#xA;キャンセルすると、このインストールのためにダウンロードしたファイルも削除されます。" id="0xA1F6B06B" />
+  <string src="[%1]にコンテンツが追加されました。" id="0xDC0CC888" />
+  <string src="コピーしました。" id="msg_copied" />
+  <string src="すべて削除" id="msg_delete_all" />
+  <string src="お知らせを削除します。" id="0xAF9B2409" />
+  <string src="このコンテンツをダウンロードするには、Wi-Fiで接続する必要があります。" id="0x79FFD62E" />
+  <string src="ダウンロード待機中です..." id="0x3DAA9CBD" />
+  <string src="ダウンロードしました。" id="0x431F4D56" />
+  <string src="ダウンロード中です..." id="msg_downloading" />
+  <string src="いくつかのコンテンツをコピーできませんでした。" id="msg_error_copy_some_content_items" />
+  <string src="インストールできませんでした。" id="0x77F396A2" />
+  <string src="%1さんがオンラインになりました。" id="0x806B7BB4" />
+  <string src="ヒント" id="msg_hint" />
+  <string src="インストール待機中です..." id="0x501258E7" />
+  <string src="インストールしました。" id="0x36328571" />
+  <string src="インストール中です..." id="msg_installing" />
+  <string src="無効なSIM" id="msg_invalid_sim" />
+  <string src="いいね %1" id="0x45118BFD" />
+  <string src="LiveArea™を更新しました。" id="0xBB947386" />
+  <string src="ロックされたSIM" id="msg_locked_sim" />
+  <string src="残り %1分" id="msg_minutes_left_variable" />
+  <string src="ミュージック" id="msg_music" />
+  <string src="ネットワーク無効" id="0xA3C092EA" />
+  <string src="お知らせはありません。" id="0x187DA0F4" />
+  <string src="圏外" id="msg_no_signal" />
+  <string src="SIMなし" id="msg_no_sim" />
+  <string src="%1さんのアクティビティーにコメントが付きました。" id="0x1FDD00D9" />
+  <string src="あなたのアクティビティーにコメントが付きました。" id="0xC4466DF5" />
+  <string src="あなたのアクティビティーにコメントといいねが付きました。" id="0xF6E39738" />
+  <string src="あなたのアクティビティーにいいねが付きました。" id="0xC9DAFF06" />
+  <string src="すべて一時停止" id="msg_pause_all" />
+  <string src="一時停止" id="0x5E8BF0EA" />
+  <string src="一時停止中" id="msg_paused" />
+  <string src="フォト" id="msg_photo" />
+  <string src="すべて再開" id="msg_resume_all" />
+  <string src="再開" id="0xBFC5A69F" />
+  <string src="残り %1秒" id="0x95954687" />
+  <string src="トロフィーを獲得しました！" id="0x0C1F8D33" />
+  <string src="%1人のフレンドがパーティーに参加しています。" id="0x2EBF0133" />
+  <string src="%1さんがパーティーに参加しています。" id="0x4B2101A3" />
+  <string src="%1さんがパーティーに参加しました。" id="0x724C252A" />
+  <string src="ビデオ" id="msg_videos" />
+  <string src="コピー待機中です..." id="msg_waiting_copy" />
+  <string src="フレンド依頼が届いています。" id="msg_you_have_friend_requests" />
+</stringset>

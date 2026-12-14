@@ -20,6 +20,7 @@ project(psp2 C ASM)
 
 include(cmake/fw.cmake)
 include(cmake/psp2.cmake)
+include(cmake/rco.cmake)
 
 set(PSP2_ONLY "" CACHE STRING "build only modules whose rel or folder contains this text")
 
@@ -63,3 +64,7 @@ foreach(m IN LISTS modules)
 		add_subdirectory(${folder} ${m})
 	endif()
 endforeach()
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/vsh/resource/CMakeLists.txt")
+	add_subdirectory(vsh/resource)
+endif()

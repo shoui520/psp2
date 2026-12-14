@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Help" id="0x8C1E0C5C" />
+  <string src="Spelers met niet-gedeelde online-id's" id="0x06E91980" />
+  <string src="&quot;!&quot;-symbool" id="0xF94F303E" />
+  <string src="Spelicoontje" id="msg_near_game_icon" />
+  <string src="Game-goodies" id="0x7621E389" />
+  <string src="Hartje" id="msg_near_heart_mark" />
+  <string src="Spelers die hun online-id's niet hebben gedeeld." id="0x3E2E7D86" />
+  <string src="Wordt getoond naast games die je voor het eerst hebt ontdekt." id="0x8E508330" />
+  <string src="Wordt getoond naast game-goodies die je voor het eerst hebt ontdekt." id="0x8C7F9F1E" />
+  <string src="Tik om het scherm Spelersopinie te bekijken." id="0x79CB3FA4" />
+  <string src="Wordt getoond naast games met een hoge waardering." id="0x6191C5C1" />
+  <string src="Tik om het scherm Plaatselijke lijst te bekijken." id="0xE17E1C81" />
+  <string src="Tik voor een lijst met games die je recent hebt gespeeld." id="0x334C0846" />
+  <string src="Hiermee zie je &quot;near&quot;-gebruikers en game-goodies in je nabije omgeving." id="0xC8B9D48E" />
+  <string src="Wordt getoond naast games waarvan het aantal spelers flink is gestegen." id="0x4E1BE289" />
+  <string src="Tik voor een lijst met games die je recent hebt gespeeld." id="0xC6696A9F" />
+  <string src="Als je ervoor kiest je online-id niet te delen, krijg je geen info over andere mensen te zien in de Eropuit-radar.&#xA;Ook kun je geen game-goodies ontdekken." id="0x9811BF6D" />
+  <string src="Plaatselijke lijst" id="msg_near_local_chart_button" />
+  <string src="Spelers met gedeelde online-id's" id="0x666FBEF1" />
+  <string src="Eropuit-radar" id="0x33D08FCA" />
+  <string src="Omhoog" id="0x243F4F8D" />
+  <string src="Jij" id="0x96EDB0AE" />
+  <string src="Jij (als je ervoor kiest je online-id niet te delen)" id="0x9BC2C343" />
+</stringset>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Installationsprogram" id="msg_application_installer" />
+  <string src="Om du vill visa installationsprogrammet senare går du in i redigeringsläget på hemskärmen och aktiverar [Visa installationsprogram] från [Information] för applikationen. Installationsprogrammet visas nästa gång du sätter i PS Vita-kortet." id="0x9D6D3E2A" />
+  <string src="Visa inte igen" id="msg_do_not_display_again" />
+  <string src="Kunde inte installera.&#xA;Kunde inte hitta applikationen för dessa tilläggsdata." id="0xBD7DC5C6" />
+  <string src="Du måste sätta i ett minneskort i det här systemet om du vill utföra den här åtgärden." id="0xF022D7C1" />
+  <string src="Kan inte utföra den här åtgärden.&#xA;Det finns inget minneskort isatt." id="0x1AC16F95" />
+  <string src="PS Vita-kortet har tagits bort." id="0x96F41016" />
+  <string src="Följande applikation kommer att stängas för att installationen av tilläggsdata ska kunna genomföras.&#xA;Vill du fortsätta?" id="0xD9B20643" />
+  <string src="Dessa tilläggsdata har redan installerats.&#xA;Vill du installera dem igen?" id="0x2118E71C" />
+  <string src="Installerar..." id="msg_installing" />
+  <string src="Det finns inte tillräckligt med ledigt utrymme på minneskortet.&#xA;Minst %1 mer ledigt utrymme behövs." id="msg_mc_full_variable_freespace" />
+  <string src="Välj en applikation som du vill installera på det här systemet." id="msg_select_application_install" />
+  <string src="Vänta..." id="msg_wait" />
+</stringset>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Allow" id="msg_allow" />
+  <string src="Do Not Allow" id="msg_do_not_allow" />
+  <string src="The Facebook features on the PS Vita system or PS TV system are no longer available." id="0xB6EC6B9B" />
+  <string src="The Facebook feature for this application is no longer available." id="0x550F495B" />
+  <string src="Could not connect to the Facebook server.&#xA;Please try again later." id="0xCB616026" />
+  <string src="Use of this feature is not allowed for your account." id="msg_error_use_this_service_subaccount" />
+  <string src="Facebook" id="msg_facebook" />
+  <string src="&quot;%1&quot; is requesting permission to access the basic information in your Facebook profile. Do you want to allow access to your basic information?&#xA;If you select [Allow], applications that support Facebook will be able to access your basic information and may display it to other users in those applications. The basic information includes your name, profile picture, gender, networks, user ID, list of friends, and any other information you've shared with everyone.&#xA;To change this setting later, go to the home screen and select [Settings] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Allow Access from Applications]." id="0x9256C1F4" />
+  <string src="Email" id="msg_fb_email" />
+  <string src="The email address or password is not correct." id="0xFAC09E9B" />
+  <string src="Log in" id="msg_fb_login" />
+  <string src="&quot;%1&quot; is requesting permission to access the basic information in your Facebook profile.&#xA;If you log in to Facebook from this screen, applications that support Facebook will be able to access your basic information and may display it to other users in those applications. The basic information includes your name, profile picture, gender, networks, user ID, list of friends, and any other information you've shared with everyone.&#xA;To change this setting later, go to the home screen and select [Settings] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Allow Access from Applications]." id="0xBC990EBE" />
+  <string src="Request for Permission" id="msg_fb_request_for_permission" />
+  <string src="&quot;%1&quot; is requesting permission to do the following:" id="0x1979F4A8" />
+  <string src="If you do not have a Facebook account, sign up for an account at www.facebook.com using a PC." id="0x301B1E2A" />
+</stringset>

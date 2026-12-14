@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Você achou %1 produtos!" id="0x60E12F2C" />
+  <string src="Você achou um produto!" id="0xA24CFC43" />
+  <string src="Houve uma grande mudança num Quadro Local em uma ou mais localizações." id="0x256945A7" />
+  <string src="%1 pessoas próx. jogando." id="0x27997546" />
+  <string src="1 pessoa próx. jogando." id="0xEA34CC5E" />
+  <string src="Seus dados de localização foram atualizados automaticamente usando a ID Online." id="0xE5DD9EFF" />
+  <string src="Seus dados de localização foram atualizados automaticamente de forma autônoma." id="0xEA26C46B" />
+  <string src="Falha na atualização automática do &quot;near&quot;" id="0x2FACB2E7" />
+  <string src="Falha na atualização do &quot;near&quot;" id="0x0EA4C2BA" />
+</stringset>

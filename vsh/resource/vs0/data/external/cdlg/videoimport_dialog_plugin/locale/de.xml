@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Alle" id="msg_all" />
+  <string src="Copyright" id="msg_copyright" />
+  <string src="Datum" id="msg_date" />
+  <string src="Beschreibung" id="msg_description" />
+  <string src="Zugriff auf Speicherkarte gescheitert." id="0xC1DD3600" />
+  <string src="Keine Speicherkarte eingesteckt." id="msg_error_no_mc" />
+  <string src="Die Verwendung dieser Inhalte ist aufgrund der Kindersicherung nicht zulässig." id="0x0305CB59" />
+  <string src="Ordner" id="msg_folders" />
+  <string src="Informationen" id="msg_information" />
+  <string src="Stufe %1" id="msg_level_variable" />
+  <string src="Name" id="msg_name" />
+  <string src="Es gibt keine Wiedergabelisten." id="msg_no_playlists" />
+  <string src="Es gibt keine Videos." id="msg_no_videos" />
+  <string src="Keine" id="msg_none" />
+  <string src="Andere" id="msg_other" />
+  <string src="Kindersicherung" id="msg_parental_controls" />
+  <string src="Spielzeit" id="msg_playing_time" />
+  <string src="Auflösung" id="msg_resolution" />
+  <string src="Größe" id="msg_size" />
+  <string src="Aktualisiert" id="msg_updated" />
+  <string src="Videos" id="msg_videos" />
+  <string src="Warte bitte ..." id="msg_wait" />
+</stringset>

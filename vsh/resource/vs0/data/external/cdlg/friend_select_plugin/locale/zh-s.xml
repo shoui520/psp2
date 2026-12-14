@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="全部清除" id="msg_clear_all" />
+  <string src="朋友" id="msg_friends" />
+  <string src="没有任何朋友。" id="msg_no_friends" />
+  <string src="在线ID" id="msg_online_id" />
+  <string src="在线情况" id="msg_online_status" />
+  <string src="最多可选择%1名玩家。" id="0x59CAB969" />
+  <string src="-" id="msg_value_none" />
+</stringset>

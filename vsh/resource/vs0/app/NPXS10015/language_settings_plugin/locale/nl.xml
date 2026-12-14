@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="五十音" id="msg_50on" />
+  <string src="Term toevoegen/bewerken" id="msg_add_edit_term" />
+  <string src="Term toevoegen" id="msg_add_term" />
+  <string src="Automatisch hoofdletters" id="msg_auto_caps" />
+  <string src="倉頡" id="msg_cangjie" />
+  <string src="Het systeem zal alle applicaties die in gebruik zijn sluiten om de wijzigingen van je instellingen toe te passen.&#xA;Wil je doorgaan?" id="0xD9C87BDD" />
+  <string src="Alles wissen" id="msg_clear_all" />
+  <string src="De geselecteerde termen worden verwijderd." id="0xC499B57E" />
+  <string src="Voer a.u.b. tenminste 2 letters in." id="0xDF0385D6" />
+  <string src="Kan sommige termen niet verwijderen." id="0x55820903" />
+  <string src="Er zijn geen termen." id="0x8C66164B" />
+  <string src="Kan geen termen meer toevoegen." id="0x95984587" />
+  <string src="[よみ]にはひらがなだけが登録できます。" id="0xA63FA44B" />
+  <string src="Invoertalen" id="msg_input_languages" />
+  <string src="Toetsenborden / Termen toevoegen" id="msg_keyboards_add_terms" />
+  <string src="Kies de (toetsenbord)taal om tekst in te voeren. Je kunt vaak gebruikte termen ook aan het woordenboek toevoegen.&#xA;* Je kunt geen termen toevoegen voor sommige talen." id="msg_keyboards_add_terms_info" />
+  <string src="Taal" id="msg_language" />
+  <string src="Chinees - Vereenvoudigd" id="msg_language_cn_s" />
+  <string src="Chinees - Traditioneel (Hongkong)" id="msg_language_cn_t_hongkong" />
+  <string src="Chinees - Traditioneel (Taiwan)" id="msg_language_cn_t_taiwan" />
+  <string src="Duits" id="msg_language_de" />
+  <string src="Deens" id="msg_language_dk" />
+  <string src="Engels (Verenigd Koninkrijk)" id="msg_language_en_uk" />
+  <string src="Engels (Verenigde Staten)" id="msg_language_en_us" />
+  <string src="Spaans" id="msg_language_es" />
+  <string src="Fins" id="msg_language_fi" />
+  <string src="Frans" id="msg_language_fr" />
+  <string src="Italiaans" id="msg_language_it" />
+  <string src="Japans" id="msg_language_jp" />
+  <string src="Koreaans" id="msg_language_kr" />
+  <string src="Nederlands" id="msg_language_nl" />
+  <string src="Noors" id="msg_language_no" />
+  <string src="Pools" id="msg_language_pl" />
+  <string src="Portugees (Brazilië)" id="msg_language_pt_br" />
+  <string src="Portugees (Portugal)" id="msg_language_pt_pt" />
+  <string src="Russisch" id="msg_language_ru" />
+  <string src="Zweeds" id="msg_language_se" />
+  <string src="Turks" id="msg_language_tr" />
+  <string src="拼音" id="msg_pinyin" />
+  <string src="Voorspellende tekstinvoer" id="msg_predictive_text_entry" />
+  <string src="Standaard (QWERTY)" id="msg_standard_qwerty" />
+  <string src="Systeemtaal" id="msg_system_language" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="単語" id="0x37B31096" />
+  <string src="よみ" id="0x013E66FF" />
+  <string src="注音" id="msg_zhuyin" />
+</stringset>

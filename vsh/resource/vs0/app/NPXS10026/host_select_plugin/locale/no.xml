@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Legg til enhet" id="msg_add_device" />
+  <string src="Tilbake" id="msg_back" />
+  <string src="Slett alle" id="msg_clear_all" />
+  <string src="På PS3™-systemet, angir du [Innstillinger] &gt; [Systeminnstillinger] &gt; [Koble til PS Vita-systemet via nettverk] til [På]." id="0xF32AE2F4" />
+  <string src="Connect to a nasne™ system" id="msg_connect_nasne" />
+  <string src="The nasne™ system and this system must be connected to the same local network." id="0xA1C0EF13" />
+  <string src="Koble til en PC" id="msg_connect_pc" />
+  <string src="Du må slå på [Koble til PS Vita- eller PS TV-systemet via nettverk] under [Innstillinger for nettverkstilkobling] i Innholdsadministrator-assistent." id="0x7FA80BEC" />
+  <string src="PC-en og dette systemet må være koblet til det samme lokale nettverket." id="0x1E7FE5F5" />
+  <string src="Koble til et PS3™-system" id="msg_connect_ps3" />
+  <string src="PS3™-systemet og dette systemet må være koblet til det samme lokale nettverket." id="0xAD17A28D" />
+  <string src="Koble dette systemet til en PC ved bruk av en USB-kabel." id="0xF596DFBC" />
+  <string src="Koble dette systemet til et PS3™-system ved bruk av en USB-kabel." id="msg_connect_system_ps3_usb" />
+  <string src="Slett enheter" id="msg_delete_devices" />
+  <string src="De valgte enhetene vil bli slettet." id="0xACF92773" />
+  <string src="Registrerte enheter" id="0x77A896E7" />
+  <string src="Tast inn tallet som vises på enheten du kobler til." id="0x6E965B76" />
+  <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
+  <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
+  <string src="Kunne ikke koble til PC-en." id="0x23F0DAB8" />
+  <string src="Kunne ikke koble til PS3™-systemet.&#xA;Avslutt annen programvare du kjører på PS3™-systemet." id="0x6EC6EF58" />
+  <string src="Kan ikke registrere noen flere PS Vita- eller PS TV-systemer med den valgte enheten.&#xA;Slett unødvendige PS Vita- og PS TV-systemer fra den valgte enheten, og prøv deretter å registrere på nytt." id="0x3547FD1E" />
+  <string src="Denne enheten er for øyeblikket koblet til et annet PS Vita- eller PS TV-system.&#xA;Koble fra det andre PS Vita- eller PS TV-systemet, og prøv deretter på nytt." id="0x3C60BCA6" />
+  <string src="If [Manual] is selected for [Media Server Settings] &gt; [Client Settings] &gt; [Register Clients] in nasne™ HOME, select [Allow] for this system under [Client Device Management]." id="0xA3D86968" />
+  <string src="Kunne ikke registrere enheten." id="0xE21D116C" />
+  <string src="Kan ikke legge til flere enheter." id="0x362E6447" />
+  <string src="Kunne ikke registrere enheten innen tidsbegrensningen." id="0x271A8E12" />
+  <string src="Kunne ikke registrere enheten.&#xA;Det korrekte tallet ble ikke oppgitt." id="0xFF33D064" />
+  <string src="Tallet du har oppgitt, er ikke korrekt.&#xA;Vennligst oppgi tallet på nytt." id="0x2C8AC020" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="Neste" id="msg_next" />
+  <string src="Online lagring" id="msg_online_storage" />
+  <string src="PC" id="msg_pc" />
+  <string src="Er Innholdsadministrator-assistent allerede installert på den PC-en du vil koble dette systemet til?" id="0xFA9B1EF3" />
+  <string src="PS3™-system" id="msg_ps3" />
+  <string src="Registrer enhet" id="msg_register_device" />
+  <string src="Enheten er registrert." id="0x1261602B" />
+  <string src="Enheten du kobler til, må være registrert med dette systemet." id="0x13F923AB" />
+  <string src="Registrer" id="0x2225E0F2" />
+  <string src="Registrerer...&#xA;Vennligst vent." id="msg_registering" />
+  <string src="Velg enheten det skal kobles til." id="msg_select_device" />
+  <string src="Velger metoden for tilkobling til enheten." id="0x1A651D5E" />
+  <string src="Installer Innholdsadministrator-assistent på PC-en din.&#xA;&#xA;Når du kobler til dette systemet ved bruk av en USB-kabel og velger [Installer Innholdsadministrator-assistent], vil installasjonen starte på PC-en din." id="0x1B8B3B10" />
+  <string src="Update the system software of the nasne™ system." id="0x590737FF" />
+  <string src="USB-kabel" id="msg_usb_cable" />
+  <string src="Wi-Fi" id="msg_wifi" />
+</stringset>

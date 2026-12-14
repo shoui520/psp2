@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Continuar" id="0xE575FEFD" />
+  <string src="Não foi possível iniciar o aplicativo." id="0x78D452F9" />
+  <string src="Carregando..." id="0x7D0776AD" />
+  <string src="Ocorreu um erro ao tentar excluir os dados.&#xA;&#xA;Reinicie o &quot;near&quot; antes de tentar novamente." id="0x52920289" />
+  <string src="Falha ao excluir. Pressione &quot;OK&quot; para fechar o &quot;near&quot; e sua LiveArea™. Feche o jogo correspondente do produto do &quot;near&quot; e tente novamente. " id="0xE3E172C7" />
+  <string src="Não foi possível iniciar o aplicativo. É preciso excluir todos os dados do &quot;near&quot; antes de continuar. Todos os itens descobertos, pessoas próximas e classificações serão apagados quando os dados do &quot;near&quot; forem excluídos. " id="0x221A5284" />
+  <string src="Não foi possível iniciar o aplicativo. Reinicie o PS Vita e tente novamente. " id="0x90BC03C2" />
+  <string src="Iniciar automatic." id="0x9CFC2D09" />
+  <string src="Use o &quot;near&quot; para descobrir o que os jogadores à sua volta estão jogando." id="0x87807EDC" />
+  <string src="Todos os dados do &quot;near&quot; foram excluídos.&#xA;&#xA;O &quot;near&quot; deve ser reiniciado antes de usá-lo novamente." id="0xA5B76643" />
+  <string src="Excluir tudo" id="0x1E535358" />
+  <string src="Excluindo...&#xA;Não desligue o sistema." id="0xEE22330E" />
+  <string src="Você pode atualizar novamente em &#xA;1 minuto." id="0xA941CAAA" />
+  <string src="Você pode atualizar novamente após &#xA;%1 minutos." id="0x1B6607E5" />
+  <string src="Iniciar" id="0xDB6A2C26" />
+</stringset>

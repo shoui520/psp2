@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Om mig" id="msg_about_me" />
+  <string src="Acceptera" id="0x3C990E33" />
+  <string src="Aktivitet" id="msg_activity" />
+  <string src="Alla" id="msg_anyone" />
+  <string src="Om du blockerar den här spelaren kommer du inte längre att kunna ta emot meddelanden från den spelaren.&#xA;Vill du fortsätta?" id="0x8E721668" />
+  <string src="Om du blockerar den här spelaren tas spelaren också bort från vänner. Du kommer inte längre att kunna ta emot meddelanden från den här spelaren.&#xA;Vill du fortsätta?" id="0x0CF0F42C" />
+  <string src="Blockera" id="0xD3AC9C04" />
+  <string src="Blockerad." id="msg_blocked" />
+  <string src="Avbryt vänförfrågan" id="msg_cancel_friend_request" />
+  <string src="Vänförfrågan kommer att avbrytas." id="msg_cancel_friend_request_conf" />
+  <string src="Det går inte att ansluta till den här spelsessionen nu.&#xA;Försök igen senare." id="0xE5278FA5" />
+  <string src="Kontrollerar spelsessionsstatus...&#xA;Vänta." id="0x078246E7" />
+  <string src="Rensa historik" id="msg_clear_history" />
+  <string src="Historiken kommer att rensas." id="msg_clear_history_conf" />
+  <string src="Lägg till kommentar." id="0x83163A26" />
+  <string src="Radera förfrågan" id="msg_delete_request" />
+  <string src="Detaljer" id="msg_details" />
+  <string src="Ingen" id="msg_do_not_share2" />
+  <string src="Redigera profil" id="msg_edit_profile" />
+  <string src="Förfluten tid" id="msg_elapsed_time" />
+  <string src="Kunde inte lägga till vän." id="0x5BD2476A" />
+  <string src="Kunde inte blockera." id="0x4B8DC85E" />
+  <string src="Kan inte blockera fler spelare." id="0x78A2D8E3" />
+  <string src="Kunde inte avbryta vänförfrågan." id="0xDF3A52EE" />
+  <string src="Kunde inte visa fler sidor." id="0x5B08C8FB" />
+  <string src="Den här vänförfrågan har redan avbrutits." id="0xF30D6AE0" />
+  <string src="Den här vänförfrågan har redan raderats." id="0xE26D5D0C" />
+  <string src="Du kan inte lägga till fler vänner." id="0x42E7DEF4" />
+  <string src="Det gick inte att ansluta till spelsessionen." id="0x09D0B5B8" />
+  <string src="Det gick inte att ansluta till spelsessionen.&#xA;Alla platser i spelsessionen är upptagna." id="0xA92391CF" />
+  <string src="Det gick inte att ansluta till spelsessionen.&#xA;Spelsessionen finns inte." id="0xC13237B6" />
+  <string src="Det gick inte att ansluta till spelsessionen inom tidsgränsen." id="0x4E07444B" />
+  <string src="Kunde inte häva blockeringen för spelaren." id="0x510F3268" />
+  <string src="Kunde inte ta bort spelaren från vänner." id="0xA636E532" />
+  <string src="Den här spelaren är blockerad. För att skicka en vänförfrågan måste du först häva blockeringen för spelaren." id="0x1624167B" />
+  <string src="Vänförfrågan kunde inte skickas på grund av mottagarens inställningar." id="0xCBF5BE2B" />
+  <string src="Vänförfrågan kunde inte skickas på grund av mottagarens sekretessinställningar." id="0x97D915CF" />
+  <string src="Spelsessionen eller partyt är slut." id="0x469A788C" />
+  <string src="Du har redan lagt till den här spelaren som vän." id="0x09481E25" />
+  <string src="Du har redan tagit bort den här spelaren från vänner." id="0x245E8B84" />
+  <string src="Du har redan skickat en vänförfrågan till den här spelaren." id="0xC90600C8" />
+  <string src="Vänner" id="msg_friends" />
+  <string src="Vänners vänner" id="msg_friends_of_friends" />
+  <string src="%1s vänner" id="0xBA872019" />
+  <string src="Bara vänner" id="msg_friends_only" />
+  <string src="Tips" id="msg_hint" />
+  <string src="Anslut" id="msg_join" />
+  <string src="Anslut till det här partyt" id="msg_join_this_party" />
+  <string src="Anslut till den här spelsessionen" id="0x8B86CCB8" />
+  <string src="Arabiska" id="0xB3AA9CC8" />
+  <string src="Kinesiska - förenklad" id="msg_language_cn_s" />
+  <string src="Kinesiska - traditionell" id="msg_language_cn_t" />
+  <string src="Tyska" id="msg_language_de" />
+  <string src="Danska" id="msg_language_dk" />
+  <string src="Engelska" id="0xA7E3318F" />
+  <string src="Engelska (Storbritannien)" id="msg_language_en_uk" />
+  <string src="Engelska (USA)" id="msg_language_en_us" />
+  <string src="Spanska (Spanien)" id="0x5369E4E9" />
+  <string src="Spanska (Latinamerika)" id="0x2E6697B4" />
+  <string src="Finska" id="msg_language_fi" />
+  <string src="Franska (Kanada)" id="msg_language_fr_ca" />
+  <string src="Franska (Frankrike)" id="msg_language_fr_fr" />
+  <string src="Italienska" id="msg_language_it" />
+  <string src="Japanska" id="msg_language_jp" />
+  <string src="Koreanska" id="msg_language_kr" />
+  <string src="Holländska" id="msg_language_nl" />
+  <string src="Norska" id="msg_language_no" />
+  <string src="Polska" id="msg_language_pl" />
+  <string src="Portugisiska" id="msg_language_pt" />
+  <string src="Portugisiska (Brasilien)" id="msg_language_pt_br" />
+  <string src="Portugisiska (Portugal)" id="msg_language_pt_pt" />
+  <string src="Ryska" id="msg_language_ru" />
+  <string src="Svenska" id="msg_language_se" />
+  <string src="Turkiska" id="msg_language_tr" />
+  <string src="Nivå" id="msg_level" />
+  <string src="Mina språk" id="msg_my_languages" />
+  <string src="Inga vänner ännu." id="msg_no_friends" />
+  <string src="Det finns ingen historik." id="msg_no_history" />
+  <string src="Kunde inte hitta detta online-ID." id="0xA1752B6E" />
+  <string src="Inte en vän ännu." id="msg_not_friend_yet" />
+  <string src="(Inte publikt)" id="msg_not_public" />
+  <string src="Antal spelare" id="msg_number_of_players" />
+  <string src="Party" id="msg_party" />
+  <string src="Partyt du deltar i" id="0xEFAA9D1C" />
+  <string src="Spelat" id="msg_played" />
+  <string src="Spelare: %1" id="0xAC30F199" />
+  <string src="Spelare i spelsessionen" id="0x06FA09E9" />
+  <string src="Spelare på partyt" id="0x9363C04A" />
+  <string src="Ta bort från vänner" id="msg_remove_from_friends" />
+  <string src="Den här spelaren kommer att tas bort från vänner." id="0x421C8EAB" />
+  <string src="Välj en panel" id="msg_select_panel" />
+  <string src="Du kan ändra temat för ditt konto genom att välja en panel." id="0xBCB8906B" />
+  <string src="Skicka vänförfrågan" id="msg_send_friend_request" />
+  <string src="Din aktuella spelsession" id="0xA2FC2E2D" />
+  <string src="Delningsgränser:" id="msg_share_range" />
+  <string src="Delad spelhistorik" id="msg_shared_play_history" />
+  <string src="Status" id="msg_status" />
+  <string src="Trophies" id="msg_trophies" />
+  <string src="Häv blockering" id="msg_unblock" />
+  <string src="Häv blockeringen för den här spelaren." id="msg_unblock_conf" />
+  <string src="-" id="msg_value_none" />
+  <string src="Väntar på svar från vän." id="msg_waiting_for_friend_response" />
+  <string src="Du har en vänförfrågan från den här spelaren." id="0xB3A3DFB4" />
+  <string src="Du har vänförfrågningar." id="msg_you_have_friend_requests" />
+  <string src="Spelarmatchning" id="0xB44F45FD" />
+  <string src="Antal möten:" id="0x3FCD675F" />
+  <string src="Bjud in dina kompisar till &quot;near&quot;." id="0xD4D04964" />
+  <string src="Det är roligare med kompisar!" id="0xF2BAB300" />
+  <string src="Här kan du se vilken information du delar ut med ditt Online-ID." id="0xB16D951B" />
+  <string src="Tryck för att se vilken information du har ställt in som offentligt för ditt Online-ID." id="0x0B3A6339" />
+  <string src="Här kan du se information om ditt Online-ID som du har ställt in som privat." id="0x94DAF8E3" />
+  <string src="Tryck för att se vilken information du har ställt in som privat för ditt Online-ID." id="0xCE9D6A0C" />
+  <string src="gång" id="0x6F56903F" />
+  <string src="?" id="0x8D1EC72B" />
+  <string src="Försök dela ditt Online-ID med &quot;near&quot; så får du veta." id="0x194AADA7" />
+  <string src="Har du undrat vilka spel människor i närheten spelar? " id="0x2668071E" />
+  <string src="Se vilka spel dina vänner spelar." id="0x915A7A5A" />
+  <string src="Använd &quot;near&quot; för att se information om dina vänner." id="0x5C5B377D" />
+  <string src="Ta reda på det med &quot;near&quot;." id="0xE1C44AFA" />
+  <string src="Har du undrat vilka spel människor i närheten spelar? " id="0x1AADC511" />
+  <string src="gånger" id="0x4302EB8F" />
+</stringset>

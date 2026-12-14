@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Continuar" id="0xE575FEFD" />
+  <string src="No se ha podido iniciar la aplicación." id="0x78D452F9" />
+  <string src="Cargando..." id="0x7D0776AD" />
+  <string src="Se ha producido un error al intentar borrar los datos. &#xA;&#xA;Reinicia &quot;near&quot; antes de volver a intentarlo." id="0x52920289" />
+  <string src="Error al eliminar. Pulsa &quot;OK&quot; para cerrar &quot;near&quot; y su LiveArea™. Cierra el juego correspondiente al objeto de &quot;near&quot; y vuelve a intentarlo." id="0xE3E172C7" />
+  <string src="No se ha podido iniciar la aplicación. Tienes que eliminar todos los datos de &quot;near&quot; antes de continuar. Al eliminar los datos se borrarán los objetos, la gente cercana y las clasificaciones." id="0x221A5284" />
+  <string src="No se ha podido iniciar la aplicación. Reinicia el sistema PS Vita y vuelve a intentarlo." id="0x90BC03C2" />
+  <string src="Ejecución automática" id="0x9CFC2D09" />
+  <string src="Usa &quot;near&quot; para descubrir a qué juega la gente que te rodea." id="0x87807EDC" />
+  <string src="Se han borrado todos los datos de &quot;near&quot;.&#xA;&#xA;Hay que reiniciar &quot;near&quot; antes de volver a usarlo." id="0xA5B76643" />
+  <string src="Borrar todo" id="0x1E535358" />
+  <string src="Borrando...&#xA;No apagues el sistema." id="0xEE22330E" />
+  <string src="Puedes volver a actualizar en &#xA;1 minuto." id="0xA941CAAA" />
+  <string src="Puedes volver a actualizar en &#xA;%1 minutos." id="0x1B6607E5" />
+  <string src="Iniciar" id="0xDB6A2C26" />
+</stringset>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Følgende program bliver lukket." id="0xDBD996D0" />
+  <string src="Der er ingen gemte data, som kan bruges med dette program.&#xA;Hvis de gemte data, du vil bruge, findes på et PS Vita-kort, skal du vælge &quot;importer gemte data&quot;-ikonet på LiveArea™-skærmen." id="0x1B884F44" />
+  <string src="Du skal indsætte et hukommelseskort i dette system for at udføre denne handling." id="0xF022D7C1" />
+  <string src="Du skal indsætte et hukommelseskort i systemet for at bruge gemt data fra andre programmer." id="0x9A7F2947" />
+  <string src="PS Vita-kortet er blevet fjernet." id="0x96F41016" />
+  <string src="Importeret:" id="0x11B4B2CB" />
+  <string src="Der er tidligere importeret gemt data fra et andet program på dette hukommelseskort.&#xA;Systemet vil overskrive følgende gemte data.&#xA;Ønsker du at fortsætte?" id="0xE09B09FE" />
+  <string src="Importerer...&#xA;Vent venligst." id="0xF5D58B09" />
+  <string src="Der er ikke nok ledig plads på hukommelseskortet.&#xA;Der er behov for mindst %1 mere plads." id="msg_mc_full_variable_freespace" />
+  <string src="Indsæt et PS Vita-kort, der indeholder dette program." id="0xF427480D" />
+  <string src="Kunne ikke finde gemte data på PS Vita-kortet, som kan bruges med dette program." id="0x6212544A" />
+  <string src="Gemte data fra et andet program kan nu anvendes.&#xA;Start dette program." id="0xBEACCC29" />
+  <string src="Der blev fundet gemte data på PS Vita-kortet, som kan bruges med dette program.&#xA;Ønsker du at importere de gemte data?" id="0xA32DECCC" />
+  <string src="Dette program kan bruge gemte data fra andre programmer." id="0x9C9F529B" />
+  <string src="* Hvis de gemte data, som du ønsker at bruge, er på et PS Vita-kort, skal du indsætte PS Vita-kortet og derefter vælge [OK]." id="0xD9D6CCDA" />
+</stringset>

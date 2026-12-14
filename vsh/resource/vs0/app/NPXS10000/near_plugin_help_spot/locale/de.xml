@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Hilfe" id="0x8C1E0C5C" />
+  <string src="Spieler mit nicht sichtbaren Online-IDs" id="0x06E91980" />
+  <string src="&quot;!&quot;-Symbol" id="0xF94F303E" />
+  <string src="Spielsymbol" id="msg_near_game_icon" />
+  <string src="Spielobjekte-Symbol" id="0x7621E389" />
+  <string src="Herz-Symbol" id="msg_near_heart_mark" />
+  <string src="Spieler, die ihre Online-IDs nicht sichtbar gemacht haben." id="0x3E2E7D86" />
+  <string src="Wird neben Spielen angezeigt, die du zum ersten Mal entdeckt hast." id="0x8E508330" />
+  <string src="Wird neben Spielobjekten angezeigt, die du zum ersten Mal entdeckt hast." id="0x8C7F9F1E" />
+  <string src="Tippen bringt dich zum &quot;Spielermeinung&quot;-Bildschirm." id="0x79CB3FA4" />
+  <string src="Wird neben Spielen mit hoher Attraktivität angezeigt." id="0x6191C5C1" />
+  <string src="Tippen bringt dich zum Bildschirm der Lokalen Tabelle." id="0xE17E1C81" />
+  <string src="Tippen, um eine Liste der zuletzt gespielten Spiele aufzurufen." id="0x334C0846" />
+  <string src="Damit kannst du in der Nähe befindliche &quot;near&quot;-Benutzer und Spielobjekte sehen." id="0xC8B9D48E" />
+  <string src="Wird neben Spielen angezeigt, bei denen die Spielerzahl erheblich zugenommen hat." id="0x4E1BE289" />
+  <string src="Tippen, um eine Liste deiner zuletzt gespielten Spiele aufzurufen." id="0xC6696A9F" />
+  <string src="Wenn du deine Online-ID nicht sichtbar gemacht hast, kannst du auf dem &quot;Unterwegs-Radar&quot; auch keine Informationen über andere Leute finden.&#xA;Du kannst dann auch keine Spielobjekte finden." id="0x9811BF6D" />
+  <string src="&quot;Lokale Tabelle&quot;-Button" id="msg_near_local_chart_button" />
+  <string src="Spieler mit sichtbaren Online-IDs" id="0x666FBEF1" />
+  <string src="Unterwegs-Radar" id="0x33D08FCA" />
+  <string src="Aufwärts-Symbol" id="0x243F4F8D" />
+  <string src="Du" id="0x96EDB0AE" />
+  <string src="Du (wenn du deine Online-ID nicht sichtbar gemacht hast)" id="0x9BC2C343" />
+</stringset>

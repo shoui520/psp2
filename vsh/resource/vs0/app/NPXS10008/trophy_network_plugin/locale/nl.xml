@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Vergelijk trofeeën" id="msg_compare_trophies" />
+  <string src="Je kunt je trofeeën vergelijken met andere spelers.&#xA;Kies een speler uit [Vrienden] of [Gedeelde spelgeschiedenis] om trofeeën te vergelijken." id="0x075FAD13" />
+  <string src="Kan niet met de server verbinden.&#xA;De trofee-informatie, opgeslagen op dit systeem, wordt weergegeven. De trofee-informatie die op dit systeem kan worden opgeslagen is beperkt. Het wordt aangeraden dat je regelmatig met de server synchroniseert." id="0x3049C89F" />
+  <string src="Verbinden met het netwerk" id="msg_connect_to_network" />
+  <string src="Details" id="msg_details" />
+  <string src="Niet vergelijken" id="msg_do_not_compare" />
+  <string src="Gewonnen" id="msg_earned" />
+  <string src="Gewonnen (%1)" id="0xBC2AEDB6" />
+  <string src="Je moet verbinding maken met een netwerk om deze functie te gebruiken." id="0x2B35BA50" />
+  <string src="Formaat" id="msg_format" />
+  <string src="Vrienden" id="msg_friends" />
+  <string src="Hint" id="msg_hint" />
+  <string src="Naam" id="msg_name" />
+  <string src="Er zijn geen trofeeën.&#xA;Je kunt trofeeën verdienen door een applicatie te gebruiken die de trofeefunctie ondersteunt." id="0x6B60E9D1" />
+  <string src="Niet verdiend" id="msg_not_earned" />
+  <string src="Origineel" id="msg_original" />
+  <string src="Privacy-instellingen" id="msg_privacy_settings" />
+  <string src="Zeldzaamheid" id="msg_rarity" />
+  <string src="Vernieuwen" id="msg_refresh_vb" />
+  <string src="Gedeelde spelgeschiedenis" id="msg_shared_play_history" />
+  <string src="Trofeeën voor deze game weergeven" id="0x894CC4FE" />
+  <string src="Als je deze instelling inschakelt, zijn je trofeeën voor deze applicatie zichtbaar voor de groep spelers die je instelt.&#xA;Je kunt de groep instellen door naar het beginscherm te gaan en [Instellingen] &gt; [PlayStation™Network] &gt; [Privacy-instellingen] te selecteren." id="0xF0FA389F" />
+  <string src="Sorteren" id="msg_sort" />
+  <string src="Bezig met synchroniseren van trofee-informatie met de server..." id="0xFE3B7B44" />
+  <string src="Trofeeën" id="msg_trophies" />
+  <string src="Rang" id="msg_trophy_grade" />
+  <string src="Voortgang" id="msg_trophy_progress" />
+  <string src="Voortgang  (%1)" id="0xC28A6974" />
+  <string src="Ultra zeldzaam" id="0xFDF2F069" />
+  <string src="Zeer zeldzaam" id="0xB7122621" />
+  <string src="Zeldzaam" id="0x53BDEA68" />
+  <string src="Gewoon" id="0x6A401E17" />
+  <string src="Geüpdatet" id="msg_updated" />
+  <string src="-" id="msg_value_none" />
+</stringset>

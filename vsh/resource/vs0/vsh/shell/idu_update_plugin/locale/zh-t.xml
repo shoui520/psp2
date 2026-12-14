@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="複製中……&#xA;複製完成後，本主機會自動重新啟動，並安裝新的系統軟件。" id="msg_copying_updatefile" />
+  <string src="下載中……&#xA;下載完成後，本主機會自動重新啟動，並安裝新的系統軟件。" id="0xBDB92A3B" />
+  <string src="剩下 %1分鐘" id="msg_minutes_left_variable" />
+  <string src="剩下 %1秒" id="0x95954687" />
+  <string src="系統更新" id="msg_system_update" />
+  <string src="請稍候……" id="msg_wait" />
+</stringset>

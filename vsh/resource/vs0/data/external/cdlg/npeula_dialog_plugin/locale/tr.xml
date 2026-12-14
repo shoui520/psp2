@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Kabul Et" id="msg_accept" />
+  <string src="Kabul Etme" id="msg_not_accept" />
+  <string src="Hizmet Koşulları ve Kullanıcı Sözleşmesi / Gizlilik İlkesi" id="msg_tosua_pp" />
+</stringset>

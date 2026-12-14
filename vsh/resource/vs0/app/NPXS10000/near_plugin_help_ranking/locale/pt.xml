@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Ajuda" id="0x8C1E0C5C" />
+  <string src="Visto" id="msg_near_check_mark" />
+  <string src="Ponto de &quot;!&quot;" id="0xF94F303E" />
+  <string src="Tabela de Amigos" id="0x3F4EEDC6" />
+  <string src="Ícone do Jogo" id="msg_near_game_icon" />
+  <string src="Coração" id="msg_near_heart_mark" />
+  <string src="É mostrado junto dos jogos que tens." id="0x94F8FAC5" />
+  <string src="É mostrado junto dos jogos que descobriste pela primeira vez." id="0x8E508330" />
+  <string src="Uma tabela que mostra quais jogos estão a ser jogados pelos teus amigos." id="0xDD88C089" />
+  <string src="Toca para ver o ecrã da Opinião dos Jogadores." id="0x79CB3FA4" />
+  <string src="É mostrado junto dos jogos com o Termómetro em alta." id="0x6191C5C1" />
+  <string src="Tabela com os jogos a ser jogados nas geolocalizações mostradas no ecrã do Radar em Passeio." id="0xFEA5A8E2" />
+  <string src="Toca para veres uma lista com os amigos que estão atualmente a jogar esse jogo." id="0xD858E0CD" />
+  <string src="Tabela que mostra quais os jogos que estavam a ser jogados nas geolocalizações que visitaste." id="0xA7536C22" />
+  <string src="Toca para organizar os jogos conforme o valor do Termómetro." id="0x41997C70" />
+  <string src="Toca para organizar os jogos conforme o número de pessoas que os estão a jogar." id="0x8184DBD5" />
+  <string src="Toca para organizar os jogos conforme o número de amigos que os estão a jogar." id="0x2E76C2BC" />
+  <string src="É mostrado junto dos jogos cujo número de jogadores aumentou imenso." id="0x4E1BE289" />
+  <string src="É mostrado junto dos jogos que subiram na classificação." id="0x3F408157" />
+  <string src="Amigos a Jogar" id="0x0F0966E7" />
+  <string src="Organizar por Termómetro" id="msg_near_sort_by_buzz_rating" />
+  <string src="Organizar por Popularidade" id="0xB600331C" />
+  <string src="Organizar por N.º de Amigos a Jogar" id="0xA8555522" />
+  <string src="Tabela Local" id="0x7DED3C32" />
+  <string src="Tabela Em Passeio" id="0x23E569EF" />
+  <string src="Para Cima" id="0x243F4F8D" />
+</stringset>

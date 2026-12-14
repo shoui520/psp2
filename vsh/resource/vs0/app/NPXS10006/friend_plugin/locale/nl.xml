@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Accepteren" id="0x3C990E33" />
+  <string src="Voer een gebruikersnaam in.&#xA;De gebruikersnaam kan op andere apparaten weergegeven worden bij het gebruik van bepaalde functies zoals spelen over het netwerk." id="0x39316037" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Spelers geblokkeerd" id="0xC00ED735" />
+  <string src="Gebruikersnaam wijzigen" id="msg_change_username" />
+  <string src="Later beslissen" id="msg_decide_later" />
+  <string src="Alle ontvangen vriendschapsverzoeken verwijderen" id="0x72C78A9E" />
+  <string src="Alle vriendschapsverzoeken die je hebt ontvangen, worden verwijderd." id="0xB1EA63C2" />
+  <string src="Verzoek verwijderen" id="msg_delete_request" />
+  <string src="Kan geen vriend toevoegen." id="0x5BD2476A" />
+  <string src="Je moet je aanmelden bij PlayStation™Network om deze applicatie te gebruiken." id="0xF7B36199" />
+  <string src="Kan sommige vriendschapsverzoeken niet verwijderen." id="0x381D49B7" />
+  <string src="Het vriendschapsverzoek is al geannuleerd." id="0xF30D6AE0" />
+  <string src="Je kunt niet meer vrienden toevoegen." id="0x42E7DEF4" />
+  <string src="Je hebt deze speler al toegevoegd als vriend." id="0x09481E25" />
+  <string src="Zoeken naar een PlayStation™Network-speler en het profiel van de speler bekijken of een vriendschapsverzoek sturen." id="0x16B2AB72" />
+  <string src="Vriendschapsverzoeken" id="msg_friend_requests" />
+  <string src="Vrienden" id="msg_friends" />
+  <string src="Door vrienden toe te voegen, kun je games spelen met spelers, waar ze ook zijn. Vrienden kunnen ook berichten verzenden en trofeeën met elkaar vergelijken.&#xA;Inschrijven voor PlayStation™Network om te genieten van de Vrienden-functie." id="0x3A9E0B1C" />
+  <string src="Door vrienden toe te voegen, kun je games spelen met spelers, waar ze ook zijn. Vrienden kunnen ook berichten verzenden en trofeeën met elkaar vergelijken." id="0xB43A8290" />
+  <string src="Kan de online-id niet vinden." id="0xA1752B6E" />
+  <string src="Er zijn geen spelers." id="0x53269E99" />
+  <string src="Geen spelers gevonden." id="msg_no_players_found" />
+  <string src="Opmerking:" id="0xD270FCA1" />
+  <string src="Online-id" id="msg_online_id" />
+  <string src="Voer tussen 3 en 16 karakters in." id="0xE38ABDC6" />
+  <string src="Je kunt letters, cijfers, koppeltekens (-) en liggende streepjes (_) gebruiken." id="0xF95C5E43" />
+  <string src="Het eerste karakter moet een letter zijn." id="0x780F5C22" />
+  <string src="Onlinestatus" id="msg_online_status" />
+  <string src="Openen" id="0x113068C8" />
+  <string src="Ontvangen" id="0x3504056F" />
+  <string src="Voer het online-id opnieuw in en zorg dat het aan de volgende voorwaarden voldoet:" id="0x61E9A49C" />
+  <string src="Voer de gebruikersnaam opnieuw in en zorg dat hij aan de volgende voorwaarden voldoet:" id="0x9F2198F8" />
+  <string src="Zoeken" id="msg_search" />
+  <string src="Verzonden" id="0x1C52B0F2" />
+  <string src="Aanmelden" id="msg_sign_in" />
+  <string src="-" id="msg_value_none" />
+  <string src="Wachten op antwoord van vriend." id="msg_waiting_for_friend_response" />
+  <string src="Met opmerking" id="msg_with_note" />
+</stringset>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="인터넷 브라우저" id="0x14258F7F" />
+  <string src="도움말" id="0x8C1E0C5C" />
+  <string src="체크 표시" id="msg_near_check_mark" />
+  <string src="&quot;!&quot; 마크" id="0xF94F303E" />
+  <string src="게임 아이콘" id="msg_near_game_icon" />
+  <string src="몰입도" id="0xCF1A4775" />
+  <string src="모든 이의 몰입도 평균을 표시합니다.&#xA;몰입도는 게임을 얼마나 열심히 플레이하고 있는지를 나타냅니다." id="0x1CD51E94" />
+  <string src="자신이 가지고 있는 게임이 표시됩니다." id="0x94F8FAC5" />
+  <string src="처음 발견한 게임에 표시됩니다." id="0x8E508330" />
+  <string src="탭하면 해당 게임을 시작합니다." id="0x5D032341" />
+  <string src="탭하면 인터넷 브라우저를 열어 게임명으로 키워드 검색을 합니다." id="0x13BD174B" />
+  <string src="자기 주변에서 해당 게임을 플레이하고 있는 인원수가 표시됩니다." id="0xE6B159AF" />
+  <string src="게임을 플레이한 모든 이의 이모티콘을 볼 수 있습니다." id="0xD0BE1484" />
+  <string src="탭하면 스쳐간 사람들의 이모티콘을 볼 수 있습니다." id="0xBE8D3868" />
+  <string src="탭하면 PlayStation®Network에서 함께 플레이한 적이 있는 사람들의 이모티콘을 볼 수 있습니다." id="0x538EE0C4" />
+  <string src="탭하면 친구들의 이모티콘을 볼 수 있습니다." id="0xDEAD7FEB" />
+  <string src="탭하면 PlayStation®Store로 이동하여 해당 게임의 정보를 볼 수 있습니다." id="0x888B93C9" />
+  <string src="플레이 중인 인원수" id="msg_near_number_of_people_playing" />
+  <string src="플레이어의 목소리" id="0xACA4E230" />
+  <string src="친구들" id="0x09C00D56" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+</stringset>

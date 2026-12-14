@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Continuar" id="0xE575FEFD" />
+  <string src="Não foi possível iniciar a aplicação." id="0x78D452F9" />
+  <string src="A carregar..." id="0x7D0776AD" />
+  <string src="Aconteceu um erro ao tentar eliminar os dados.&#xA;&#xA;Reinicia o &quot;near&quot; antes de tentares de novo." id="0x52920289" />
+  <string src="Falha ao eliminar. Prime &quot;OK&quot; para fechar o &quot;near&quot; e a sua LiveArea™. Fecha o jogo do &quot;near&quot; que corresponde a esse Item de Jogo e tenta de novo. " id="0xE3E172C7" />
+  <string src="Não foi possível iniciar a aplicação. Tens de eliminar todos os dados do &quot;near&quot; antes de continuar. Todos os itens descobertos, pessoas nas proximidades e classificações serão apagados assim que eliminares os dados do &quot;near&quot;. " id="0x221A5284" />
+  <string src="Não foi possível iniciar a aplicação. Reinicia o teu sistema PS Vita e tenta de novo. " id="0x90BC03C2" />
+  <string src="Autoiniciar" id="0x9CFC2D09" />
+  <string src="Usa o &quot;near&quot; para descobrires o que os jogadores à tua volta estão a jogar. " id="0x87807EDC" />
+  <string src="Todos os dados &quot;near&quot; foram eliminados.&#xA;&#xA;É necessário reiniciar o &quot;near&quot; antes de usá-lo de novo." id="0xA5B76643" />
+  <string src="Eliminar tudo" id="0x1E535358" />
+  <string src="Eliminando...&#xA;Não desligue o sistema." id="0xEE22330E" />
+  <string src="Podes atualizar de novo dentro de &#xA;1 minuto." id="0xA941CAAA" />
+  <string src="Podes atualizar de novo após &#xA;%1 minutos." id="0x1B6607E5" />
+  <string src="Iniciar" id="0xDB6A2C26" />
+</stringset>

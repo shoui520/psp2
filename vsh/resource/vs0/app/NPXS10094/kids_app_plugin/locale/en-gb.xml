@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="About PlayStation™Network" id="0xD9934F0C" />
+  <string src="PlayStation™Network is an online service to get more for PlayStation® products.&#xA;&#xA;By creating a Sony Entertainment Network account and signing in to PlayStation™Network, the account holder can perform the following actions:" id="0x93BF7876" />
+  <string src="Chat or exchange messages with other players" id="0x4184C1B6" />
+  <string src="Make Friends with other players" id="0xB0EDC2CF" />
+  <string src="Play online games" id="0x3F6D80B4" />
+  <string src="Shop at PlayStation®Store" id="0x05716C91" />
+  <string src="For your child's account (sub account), you can set a monthly spending limit for shopping, and restrict the use of chat features." id="0x9BF6078B" />
+  <string src="Ratings and Parental Controls" id="msg_about_ratings_pc" />
+  <string src="Level %1: Age %2 or Older" id="0x165FC81E" />
+  <string src="The ages displayed are approximations only. Change the setting to a level appropriate for your child." id="0xE2C12B9A" />
+  <string src="Back" id="msg_back" />
+  <string src="This application is for viewing Internet websites." id="0x92B38D91" />
+  <string src="You can increase or decrease the duration your child can play on this system for today." id="0xFAC97F49" />
+  <string src="Change Passcode" id="msg_change_passcode" />
+  <string src="The system will close all applications in use to reflect the changes to your settings.&#xA;Do you want to continue?" id="0xD9C87BDD" />
+  <string src="Do Not Restrict" id="msg_do_not_restrict" />
+  <string src="This application is for viewing, sending and receiving emails using your email account." id="0xFBFD1826" />
+  <string src="http://doc.dl.playstation.net/doc/legal/" id="0xC4661A3B" />
+  <string src="Features" id="msg_features" />
+  <string src="Restrict per Day" id="0x8FEEBD4B" />
+  <string src="Friday" id="msg_friday_cap" />
+  <string src="Games" id="msg_games" />
+  <string src="Hint" id="msg_hint" />
+  <string src="Hours" id="msg_hours" />
+  <string src="Level %1" id="msg_level_variable" />
+  <string src="To go back to the LiveArea™ screen, press the PS button." id="0x4AEAF53B" />
+  <string src="Location Data" id="msg_location_data" />
+  <string src="Minutes" id="msg_minutes" />
+  <string src="Monday" id="msg_monday_cap" />
+  <string src="Off" id="msg_off" />
+  <string src="Per Day: Up to %1" id="0x39CAF7B7" />
+  <string src="Parental Controls" id="msg_parental_controls" />
+  <string src="Blocked" id="0x32400CCC" />
+  <string src="Restrict use of this system's features." id="0x029D5E3F" />
+  <string src="Games with the following ratings can be played." id="0xD096DC8A" />
+  <string src="Restrict use of games and videos based on the following level." id="0xD2B0C909" />
+  <string src="With this application, you can restrict the duration your child can play and the features your child can use on this system." id="0xE6D0BF6E" />
+  <string src="Location data is obtained from GPS, Wi-Fi access points, and mobile network base stations, and is used in different ways by some applications. If you do not block use of location data, your child's location might be discoverable by others." id="0xD043B4A2" />
+  <string src="Location data is obtained from Wi-Fi access points, and is used in different ways by some applications. If you do not block use of location data, your child's location might be discoverable by others." id="0xBC0B7FC3" />
+  <string src="Not Blocked" id="0x803D03B1" />
+  <string src="Not Restricted" id="0xB6D777DC" />
+  <string src="Partially Blocked" id="0x0E688EA2" />
+  <string src="Restrict the duration that this system can be played." id="0x012FE234" />
+  <string src="Restricted by Day" id="0xD65B305D" />
+  <string src="Change for Today" id="0x8E1028D4" />
+  <string src="You can increase or decrease the duration your child can play on this system for today. This setting is valid until midnight." id="0xC2BFDE31" />
+  <string src="* You can subscribe to a security service that prevents your child from accessing harmful websites." id="0x6C2BE848" />
+  <string src="Play Duration" id="0xD13E80E5" />
+  <string src="* Playing duration does not include the time while using this application or updating the system software." id="0xFD88A493" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+  <string src="This application is for shopping online for content such as games and videos. Game demos and promotional videos can also be downloaded for free." id="0xE7040418" />
+  <string src="Remaining Duration" id="msg_remaining_duration" />
+  <string src="Remaining Duration You Can Play Today" id="0x142EC76A" />
+  <string src="Restrict Daily Total" id="0x5B99501D" />
+  <string src="Saturday" id="msg_saturday_cap" />
+  <string src="Sunday" id="msg_sunday_cap" />
+  <string src="Thursday" id="msg_thursday_cap" />
+  <string src="To Parent or Guardian:" id="msg_to_parent" />
+  <string src="Trend Micro Web Security" id="msg_trendmicro" />
+  <string src="Tuesday" id="msg_tuesday_cap" />
+  <string src="User's Guide" id="msg_users_guide" />
+  <string src="Wednesday" id="msg_wednesday_cap" />
+</stringset>

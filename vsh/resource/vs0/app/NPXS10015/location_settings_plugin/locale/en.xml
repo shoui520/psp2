@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="The use of location data is not allowed due to age restrictions." id="0x10601D30" />
+  <string src="The use of location data is not allowed in your country/region." id="0x5AAF0082" />
+  <string src="The use of location data is not allowed due to parental controls." id="0xE1FE3C09" />
+  <string src="Location Data" id="msg_location_data" />
+  <string src="If you turn this setting on, you will allow the use of location data in the selected applications. The location data will be obtained from GPS, Wi-Fi access points, and mobile network base stations." id="msg_location_data_info" />
+  <string src="If you turn this setting on, you will allow the use of location data in the selected applications. The location data will be obtained from Wi-Fi access points." id="msg_location_data_info_wifi" />
+  <string src="Use Location Data" id="msg_use_location_data" />
+</stringset>

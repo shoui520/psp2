@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="關於PlayStation™Network" id="0xD9934F0C" />
+  <string src="PlayStation™Network是可為PlayStation®產品增添更多樂趣的線上服務。&#xA;&#xA;建立Sony Entertainment Network的帳戶，並登入PlayStation™Network，可進行以下動作。" id="0x93BF7876" />
+  <string src="和其他玩者聊天或交換訊息" id="0x4184C1B6" />
+  <string src="和其他玩者成為好友" id="0xB0EDC2CF" />
+  <string src="遊玩線上遊戲" id="0x3F6D80B4" />
+  <string src="在PlayStation®Store購物" id="0x05716C91" />
+  <string src="關於兒童的帳戶（副帳戶）方面，可設定購物的使用限額，或限制使用聊天機能。" id="0x9BF6078B" />
+  <string src="關於分級及視聽年齡限制" id="msg_about_ratings_pc" />
+  <string src="等級 %1：%2歲以上" id="0x165FC81E" />
+  <string src="顯示的年齡為參考數值。請為兒童設定為適當等級。" id="0xE2C12B9A" />
+  <string src="返回" id="msg_back" />
+  <string src="此應用程式可瀏覽網際網路的網站。" id="0x92B38D91" />
+  <string src="可增減今天兒童能遊玩本主機的時間。" id="0xFAC97F49" />
+  <string src="變更通行碼" id="msg_change_passcode" />
+  <string src="即將結束使用中的所有應用程式，以變更設定。&#xA;確定要繼續嗎？" id="0xD9C87BDD" />
+  <string src="不限制" id="msg_do_not_restrict" />
+  <string src="可透過此應用程式使用個人的電子郵件帳戶，瀏覽或收發電子郵件。" id="0xFBFD1826" />
+  <string src="http://doc.dl.playstation.net/doc/legal/" id="0xC4661A3B" />
+  <string src="機能" id="msg_features" />
+  <string src="限制1天可遊玩的時間" id="0x8FEEBD4B" />
+  <string src="星期五" id="msg_friday_cap" />
+  <string src="遊戲" id="msg_games" />
+  <string src="提示" id="msg_hint" />
+  <string src="小時" id="msg_hours" />
+  <string src="等級 %1" id="msg_level_variable" />
+  <string src="若要返回LiveArea™，請按下PS按鈕。" id="0x4AEAF53B" />
+  <string src="位置資料" id="msg_location_data" />
+  <string src="分鐘" id="msg_minutes" />
+  <string src="星期一" id="msg_monday_cap" />
+  <string src="關" id="msg_off" />
+  <string src="一天最多%1" id="0x39CAF7B7" />
+  <string src="家長監控" id="msg_parental_controls" />
+  <string src="已封鎖" id="0x32400CCC" />
+  <string src="限制使用本主機的機能。" id="0x029D5E3F" />
+  <string src="可遊玩以下分級的遊戲。" id="0xD096DC8A" />
+  <string src="以下列等級限制使用遊戲或影像。" id="0xD2B0C909" />
+  <string src="此應用程式可限制兒童遊玩本主機的時間或使用的機能。" id="0xE6D0BF6E" />
+  <string src="位置資料會透過GPS、Wi-Fi無線基地台或行動網路基地台取得，部分應用程式會將位置資料用作各種用途。若不封鎖位置資料的使用，兒童的身處位置有可能會被第三者知道。" id="0xD043B4A2" />
+  <string src="位置資料會透過Wi-Fi無線基地台取得，部分應用程式會將位置資料用作各種用途。若不封鎖位置資料的使用，兒童的身處位置有可能會被第三者知道。" id="0xBC0B7FC3" />
+  <string src="未封鎖" id="0x803D03B1" />
+  <string src="無限制" id="0xB6D777DC" />
+  <string src="部分封鎖" id="0x0E688EA2" />
+  <string src="限制遊玩本主機的時間。" id="0x012FE234" />
+  <string src="依日限制" id="0xD65B305D" />
+  <string src="僅變更今天的設定" id="0x8E1028D4" />
+  <string src="可增減今天兒童能遊玩本主機的時間。直到午夜前皆有效。" id="0xC2BFDE31" />
+  <string src="*可加入網路安全服務以避免兒童存取有害網站。" id="0x6C2BE848" />
+  <string src="遊玩時間" id="0xD13E80E5" />
+  <string src="*使用此應用程式的時間與更新系統軟件的時間，不包含在遊玩時間內。" id="0xFD88A493" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+  <string src="透過此應用程式，可在線上購買遊戲或影像等內容。亦可免費下載遊戲體驗版或宣傳影片。" id="0xE7040418" />
+  <string src="剩餘時間" id="msg_remaining_duration" />
+  <string src="今天剩餘的遊玩時間" id="0x142EC76A" />
+  <string src="限制每天可遊玩的時間" id="0x5B99501D" />
+  <string src="星期六" id="msg_saturday_cap" />
+  <string src="星期日" id="msg_sunday_cap" />
+  <string src="星期四" id="msg_thursday_cap" />
+  <string src="監護人請注意：" id="msg_to_parent" />
+  <string src="Trend Micro Web Security" id="msg_trendmicro" />
+  <string src="星期二" id="msg_tuesday_cap" />
+  <string src="用戶指南" id="msg_users_guide" />
+  <string src="星期三" id="msg_wednesday_cap" />
+</stringset>

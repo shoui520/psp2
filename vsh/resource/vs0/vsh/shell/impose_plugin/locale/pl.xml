@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Włącz niestandardowe przypisanie przycisków" id="msg_acc_button_assign_enable" />
+  <string src="Odwróć kolory" id="msg_acc_invert_colors" />
+  <string src="Ułatwienia dostępu" id="msg_accessibility" />
+  <string src="Tryb samolotowy" id="msg_airplanemode" />
+  <string src="Wyjęto kartę systemu PS Vita. Aplikacja zostanie zamknięta.&#xA;Jeśli karta PS Vita zostanie wyjęta podczas korzystania z aplikacji zapisanej na karcie, dane dotyczące aplikacji mogą zostać uszkodzone." id="0x417EA976" />
+  <string src="Jasność" id="msg_brightness" />
+  <string src="Funkcja Bluetooth®" id="msg_bt" />
+  <string src="Możesz wydłużyć czas, przez jaki dziecko będzie mogło dzisiaj grać w tym systemie." id="0xA17CA3E1" />
+  <string src="Wybierz, jako priorytetowy czat głosowy dla opcji [Impreza]" id="msg_chat_prioritize_party" />
+  <string src="Po włączeniu tego ustawienia czat głosowy w grach będzie wyłączany podczas używania funkcji czatu w określonych aplikacjach, takich jak [Impreza]." id="msg_chat_prioritize_party_info" />
+  <string src="Numer kontrolera" id="msg_controller_number" />
+  <string src="Wyłącz mikrofon" id="msg_disable_microphone" />
+  <string src="Włącz wibracje" id="msg_enable_vibration" />
+  <string src="Wejście" id="msg_enter" />
+  <string src="Wystąpił błąd.&#xA;System zostanie wyłączony." id="0x2F35EFB3" />
+  <string src="Aby móc odtwarzać utwory, należy zamknąć aplikację [Impreza]." id="msg_error_play_song_close_party_application" />
+  <string src="Nie można zapisać więcej elementów zawartości w obszarze [%1]." id="msg_error_save_content_db_over" />
+  <string src="Nie można zapisać zrzutu tego ekranu." id="msg_error_screenshot_prohibited" />
+  <string src="Aby wykonać tę operację, klawiatura ekranowa zostanie zamknięta.&#xA;Czy chcesz kontynuować?" id="0x4FD0C3A8" />
+  <string src="Głośność główna" id="msg_master_volume" />
+  <string src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca." id="msg_mc_full" />
+  <string src="Aby użyć karty pamięci, należy uruchomić ponownie system.&#xA;Niezapisany postęp w aplikacji zostanie utracony.&#xA;Czy chcesz uruchomić system ponownie teraz?" id="0x12C27FEB" />
+  <string src="Karta pamięci została wyjęta.&#xA;Nie należy wyjmować karty pamięci podczas korzystania z systemu. W przeciwnym wypadku może dojść do uszkodzenia danych.&#xA;&#xA;System zostanie uruchomiony ponownie." id="0xB2D21358" />
+  <string src="Sieć telefonii komórkowej" id="msg_mobile_network" />
+  <string src="Przenieś" id="0x86D7A92C" />
+  <string src="Muzyka" id="msg_music" />
+  <string src="Sieć" id="msg_network" />
+  <string src="Funkcje sieciowe tej aplikacji są tymczasowo niedostępne." id="msg_network_feature_suspended_short" />
+  <string src="Brak utworów." id="msg_no_song" />
+  <string src="Przy użyciu tej aplikacji można ograniczyć czas, przez jaki dziecko może grać, i funkcje, których może używać w tym systemie." id="0xE6D0BF6E" />
+  <string src="Zmień na dziś" id="0x8E1028D4" />
+  <string src="Zdjęcia" id="msg_photos" />
+  <string src="Nie możesz już dziś więcej grać." id="0x7F70126C" />
+  <string src="Nie możesz dziś grać." id="0x3C9C49A1" />
+  <string src="Zasilanie" id="msg_power" />
+  <string src="Wyłącz" id="msg_power_off" />
+  <string src="Tylny panel dotykowy" id="msg_rear_touch_pad" />
+  <string src="Pozostały czas, przez jaki możesz dzisiaj grać" id="0x142EC76A" />
+  <string src="Zapisywanie...&#xA;Czekaj." id="0x626B14CA" />
+  <string src="Aby wykonać zrzut z ekranu, konieczna jest karta pamięci." id="msg_screenshot_no_mc" />
+  <string src="Ustawienia" id="msg_settings" />
+  <string src="Utwór został wstrzymany." id="0xA11603D2" />
+  <string src="Tryb czuwania" id="msg_standby" />
+  <string src="Możesz dziś grać jeszcze przez %1 min." id="0x1CFA3ECA" />
+  <string src="Opcja [AVLS] została włączona." id="0x81BCB60A" />
+  <string src="Do rodzica lub opiekuna:" id="msg_to_parent" />
+  <string src="Ekran dotykowy" id="msg_touchscreen" />
+  <string src="Oba" id="0xEFE71A68" />
+  <string src="Nieznane" id="msg_unknown" />
+  <string src="Użyj wskaźnika dotykowego w grach" id="msg_use_touch_pointer" />
+  <string src="Do symulowania operacji dotykowych w oprogramowaniu w formacie PlayStation®Vita i PlayStation®Mobile można użyć kontrolera bezprzewodowego." id="0x269D7709" />
+  <string src="Wi-Fi" id="msg_wifi" />
+</stringset>

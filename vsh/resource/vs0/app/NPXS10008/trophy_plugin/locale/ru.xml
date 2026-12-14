@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Не удалось восстановить информацию о призах." id="0x1A84FF81" />
+  <string src="Подсказка" id="msg_hint" />
+  <string src="На карте памяти недостаточно свободного места." id="msg_mc_full" />
+  <string src="Система&#xA;PS Vita" id="0xDB741A68" />
+  <string src="Система&#xA;PS TV" id="0x2EABC991" />
+  <string src="PlayStation™&#xA;Network" id="0xE084F6C4" />
+  <string src="Не удалось синхронизироваться с сервером." id="0x9416F876" />
+  <string src="Синхронизация информации о призах с сервером..." id="0xFE3B7B44" />
+  <string src="Синхронизация..." id="msg_syncing" />
+  <string src="You cannot perform this operation." id="0x691957A3" />
+  <string src="Будут показаны данные о призах, сохраненные на сервере PlayStation™Network." id="0xA6ECB032" />
+  <string src="Будут показаны данные о призах, сохраненные в этой системе." id="0x4D6AEC73" />
+</stringset>

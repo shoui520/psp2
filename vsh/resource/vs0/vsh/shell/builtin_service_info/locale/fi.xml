@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Sovelluksen päivitystiedoston lataus" id="msg_application_update_file_download" />
+  <string src="Lataa käyttöjärjestelmän päivitystiedosto" id="msg_download_system_updatefile" />
+  <string src="Sähköposti" id="msg_email" />
+  <string src="Viestit" id="msg_messages" />
+  <string src="Virkistä LiveArea™-näyttö" id="msg_refresh_livearea" />
+  <string src="Järjestelmäpäivitys" id="msg_system_update" />
+  <string src="Päivitä PlayStation™Network-verkon online-tila" id="msg_update_online_status" />
+</stringset>

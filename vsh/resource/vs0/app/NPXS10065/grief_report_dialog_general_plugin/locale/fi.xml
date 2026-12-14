@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Jos estät tämän pelaajan, et pysty enää vastaanottamaan viestejä tältä pelaajalta.&#xA;Haluatko jatkaa?" id="0x8E721668" />
+  <string src="Jos estät tämän pelaajan, pelaaja poistetaan ystävistä. Et pysty enää vastaanottamaan viestejä tältä pelaajalta.&#xA;Haluatko jatkaa?" id="0x0CF0F42C" />
+  <string src="Asiasta tehdään ilmoitus Sony Interactive Entertainment -yhtiölle.&#xA;Huomaa, että jos teet väärän ilmoituksen, siitä voi seurata Sony Entertainment Network -tilisi estäminen tai väliaikaisesti pääsyn estäminen PlayStation™Network-verkkoon.&#xA;&#xA;Lue huolellisesti seuraavat tiedot ja valitse [OK]." id="0x7ADF35E4" />
+  <string src="Ei voitu estää." id="0x4B8DC85E" />
+  <string src="Ei voi estää enää useampia pelaajia." id="0x78A2D8E3" />
+  <string src="Lähettäjä" id="msg_from" />
+  <string src="Voit ilmoittaa Sony Interactive Entertainment -yhtiölle (&quot;SIE&quot;) käyttäjästä, joka toimii sopimattomasti rikkomalla PlayStation™Network -verkon palveluehtoja ja käyttösopimusta. Jos käyttäjä ei riko yhteisön sääntöjä PlayStation™Network -verkon palveluehdoissa ja käyttösopimuksessa määritellyllä tavalla, älä lähetä valitusta. Jos teet väärän ilmoituksen, siitä voi seurata Sony Entertainment Network -tilisi estäminen tai väliaikaisesti pääsyn estäminen PlayStation™Network-verkkoon. SIE ei paljasta yksittäisille käyttäjille yksittäisten valitusten tilaa tai tuloksia." id="0xB332D6A7" />
+  <string src="* Kaikki viestiin liitetyt tiedostot lähetetään myös SIE:lle." id="0xE37B2EBD" />
+  <string src="Aikuisille tarkoitettu sisältö - Väkivalta" id="0xE2971D26" />
+  <string src="SIE-toimihenkilöksi/-moderaattoriksi tekeytyminen" id="0x78063ED0" />
+  <string src="Toiseksi käyttäjäksi tekeytyminen" id="0x9DE3773C" />
+  <string src="Sopimaton online-tunnus" id="0x87E6FAC1" />
+  <string src="Sony Entertainment Network -tietojen tai henkilötietojen kerääminen" id="0xAFC0895E" />
+  <string src="Aikuisille tarkoitettu sisältö - Seksuaalinen sisältö" id="0x5958D05D" />
+  <string src="Aikuisille tarkoitettu sisältö - Huumeet" id="0x4B48FADE" />
+  <string src="Loukkaava - Kiroilu tai karkea kielenkäyttö" id="0x93EE28EE" />
+  <string src="Loukkaava - Syrjintä (sukupuoli, rotu, etnisyys, uskonto)" id="0x0BC66AE0" />
+  <string src="Kiusaaminen/häirintä" id="0x409EC58D" />
+  <string src="Mainonta" id="0x3C10B2CF" />
+  <string src="Herjaus" id="0xE7954BD9" />
+  <string src="Tekijänoikeus" id="0x8AA9E346" />
+  <string src="Ilmoitus tehty Sony Interactive Entertainment -yhtiölle." id="0xDDA742F6" />
+  <string src="Ilmoitus tehty Sony Interactive Entertainment -yhtiölle.&#xA;&#xA;Haluatko estää käyttäjän %1?" id="0x130C411B" />
+  <string src="Tietosuojakäytäntö / Palveluehdot" id="0x55DCBF44" />
+  <string src="Online-tunnusta ei löytynyt." id="0xA1752B6E" />
+  <string src="Valitse" id="0xB6B8BFBB" />
+  <string src="Syy" id="msg_reason" />
+  <string src="Vastaanotettu" id="msg_received" />
+  <string src="Ilmoita" id="msg_report_vb" />
+  <string src="Valitse raportoinnin syy." id="0x77E106CA" />
+</stringset>

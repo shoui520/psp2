@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Verwijderen van beschadigde data in de database van de e-mailapplicatie..." id="0xB03CB216" />
+  <string src="E-mail" id="msg_email" />
+  <string src="Het formatteren van de database van de e-mailapplicatie is voltooid.&#xA;&#xA;Wil je de lijst met contactpersonen verwijderen?" id="0x1889AD91" />
+  <string src="De database van de e-mailapplicatie is beschadigd.&#xA;Wil je de database formatteren?" id="0x1A959A70" />
+  <string src="Je hebt een geheugenkaart nodig om deze applicatie te gebruiken." id="0x5197ACEA" />
+  <string src="Database van de e-mailapplicatie formatteren" id="0x80E88F53" />
+  <string src="Bezig met het formatteren van de database van de e-mailapplicatie...&#xA;Verwijder de geheugenkaart niet en schakel het systeem niet uit." id="0xC016CC1B" />
+  <string src="Op de geheugenkaart die wordt geplaatst, bevindt zich een database van de e-mailapplicatie van een ander PS Vita-systeem of PS TV-systeem.&#xA;Als je [E-mail] met deze geheugenkaart wilt gebruiken, moet je de database van de e-mailappalicatie op deze geheugenkaart formatteren.&#xA;Wil je de database formatteren?" id="0xE27EAA78" />
+  <string src="Als je [E-mail] met deze geheugenkaart wilt gebruiken moet je de database van de e-mailapplicatie formatteren die op deze geheugenkaart is opgeslagen." id="0x10CBBDE6" />
+  <string src="Er is onvoldoende vrije ruimte op de geheugenkaart." id="msg_mc_full" />
+  <string src="%1 minuten resterend" id="msg_minutes_left_variable" />
+  <string src="De database moet worden gereconstrueerd.&#xA;Het kan even duren om de database te reconstrueren." id="0x9BBC0F9E" />
+  <string src="Sluit de applicatie en start deze opnieuw." id="0xF0D8EAA1" />
+  <string src="Formatteer de database van de e-mailapplicatie." id="0x89C2D46C" />
+  <string src="%1 seconden resterend" id="0x95954687" />
+</stringset>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="friendlist_dialog_plugin">
+  <pagetable>
+    <page id="page_bg">
+      <plane style="bg_style" id="bg">
+        <layout_hint alpha="1" size="960, 544, 0" id="bg_layout" pos="0, 0, 0" />
+        <plane style="0x7467F4CA" id="0xC98EE0CB">
+          <layout_hint alpha="1" size="400, 80, 0" id="0x8F5C621E" pos="280, 200, 0" />
+        </plane>
+      </plane>
+    </page>
+    <page id="0xC29ECEDC">
+      <corner_button style="_common_style_corner_bottom_left" id="button_back" />
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane color="0, 0, 0, 0.8" id="bg_style" planeobj="background" />
+    <style_plane color="1, 1, 1, 1" id="0x7467F4CA" planeobj="0x0DDD2E1E" />
+  </styletable>
+  <texturetable>
+    <texture origsize="33232" src="texture/0x4B5D8539.gim" compress="on" id="0x4B5D8539" type="texture/gim" />
+  </texturetable>
+</resource>

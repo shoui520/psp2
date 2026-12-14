@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Zurück" id="msg_back" />
+  <string src="Abbrechen" id="msg_cancel_vb" />
+  <string src="Mit der Cross-Controller-Funktion kannst du ein Spiel auf zwei Bildschirmen spielen, wenn du dieses System und ein PS3™-System drahtlos verbindest. Diese Anwendung richtet dieses System für die Nutzung der Cross-Controller-Funktion ein. Folge den Bildschirmanweisungen, um die erforderliche Anwendung auf das System herunterzuladen." id="0x31F9D584" />
+  <string src="Download läuft ..." id="msg_downloading" />
+  <string src="Herunterladen gescheitert." id="0xE9FB03BC" />
+  <string src="Herunterladen gescheitert.&#xA;Du kannst derzeit keine weiteren Downloads starten. Warte bitte und versuche das Herunterladen dann erneut." id="0x162E8F16" />
+  <string src="Herunterladen gescheitert.&#xA;Nicht genügend freier Speicherplatz auf der Speicherkarte. Bitte schaffe mindestens %1 freien Speicherplatz und versuche das Herunterladen dann erneut." id="0x14CAE26F" />
+  <string src="Herunterladen gescheitert.&#xA;Bitte stecke eine Speicherkarte ein und versuche das Herunterladen dann erneut." id="0xD86752E2" />
+  <string src="Ein Fehler ist aufgetreten." id="msg_error_occurred" />
+  <string src="Du musst die System-Software des PS3™-Systems aktualisieren." id="0x103D29BC" />
+  <string src="Die folgende Anwendung ist bereits installiert." id="0xF494395B" />
+  <string src="Weiter" id="msg_next" />
+  <string src="Herunterladen wird vorbereitet ...&#xA;Warte bitte." id="0xF0C10BDE" />
+  <string src="Drücke die PS-Taste. Nach deiner Rückkehr zum LiveArea™-Bildschirm beginnt die Installation der Anwendung.&#xA;Durch Auswählen der installierten Anwendung auf dem Home-Bildschirm kannst du das Spiel mit der Cross-Controller-Funktion spielen." id="0x662418BD" />
+  <string src="Starte auf deinem PS3™-System Software, die die Cross-Controller-Funktion unterstützt." id="0x2CB97886" />
+  <string src="Starten" id="0xDB6A2C26" />
+  <string src="Du musst die System-Software dieses Systems aktualisieren." id="0x6578516F" />
+  <string src="System-Software aktualisieren" id="msg_update_system_software" />
+</stringset>

@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Informações sobre as classificações etárias e o controlo parental" id="msg_about_ratings_pc" />
+  <string src="Contacte-nos" id="msg_about_us" />
+  <string src="Aceitar" id="msg_accept" />
+  <string src="Confirmar informações sobre a conta" id="0xE11ED089" />
+  <string src="Terminar" id="0x61816B53" />
+  <string src="Informações de conta" id="msg_account_information" />
+  <string src="As informações da sua conta foram atualizadas." id="0xE66F6E29" />
+  <string src="Tipos de conta" id="msg_account_types" />
+  <string src="Nome da rua 1" id="msg_address1" />
+  <string src="Nome da rua 2" id="msg_address2" />
+  <string src="" id="0x4DC129F7" />
+  <string src="Nome da rua 3" id="msg_address3" />
+  <string src="" id="0xE5318E62" />
+  <string src="Endereço" id="0x000D13B1" />
+  <string src="A subconta que está a criar ficará associada à conta mestra &quot;%1&quot;." id="0x955DB0B7" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Retroceder" id="msg_back" />
+  <string src="Informações básicas" id="msg_basic_information" />
+  <string src="Informações de faturação" id="msg_billing_information" />
+  <string src="" id="0x21D433DE" />
+  <string src="" id="0x72A6A239" />
+  <string src="Verifique se introduziu as informações corretas antes de passar ao ecrã seguinte. Não é possível alterar mais tarde os itens assinalados com asterisco (*)." id="0xAB915F94" />
+  <string src="Não é possível alterar os itens assinalados com asterisco (*) após criar a conta." id="0x078E487F" />
+  <string src="Cidade" id="msg_city" />
+  <string src="Após a criação da conta, será enviada uma mensagem para confirmar o seu endereço de correio eletrónico. Verifique se introduziu o endereço de correio eletrónico correto." id="0x911265BD" />
+  <string src="Será criada uma conta baseada nas informações seguintes.&#xA;Verifique se a informação está correta e, em seguida, selecione [Confirmar]." id="0xF0C99E06" />
+  <string src="Confirmar" id="0x1D41314F" />
+  <string src="Este endereço de correio eletrónico está correto?" id="0xA1CEBB1B" />
+  <string src="Se o endereço de correio eletrónico não estiver correto, não poderá receber informações importantes da PlayStation™Network. Verifique se introduziu o endereço de correio eletrónico correto." id="0x3B4523A4" />
+  <string src="Avisos de direitos de autor e de marcas comerciais" id="msg_copyright_trademark_notice" />
+  <string src="País/Região de residência" id="msg_country_residence" />
+  <string src="Criar uma conta nova" id="msg_create_new_account" />
+  <string src="Escolha esta opção se não tiver uma conta na Sony Entertainment Network." id="0x48AD7969" />
+  <string src="Criar uma subconta" id="0x497D8C1A" />
+  <string src="Caduca a" id="0xB2652B02" />
+  <string src="Nome do titular do cartão" id="0x01E16B30" />
+  <string src="" id="0x0A603F1E" />
+  <string src="Número do cartão" id="0xED922D2E" />
+  <string src="Código de segurança do cartão" id="0xE7B3A25F" />
+  <string src="* Trata-se do código de 3 ou 4 dígitos no seu cartão" id="0x600FCB50" />
+  <string src="" id="0x2D445884" />
+  <string src="Tipo de cartão" id="0x5A989DC1" />
+  <string src="Data de nascimento" id="msg_date_of_birth" />
+  <string src="DD" id="msg_dd" />
+  <string src="Não reúne os requisitos de elegibilidade necessários para criar uma conta." id="0xC359A210" />
+  <string src="(Endereço de correio eletrónico)" id="0x7BDF597D" />
+  <string src="" id="0xC6386AD8" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="Foi enviada uma mensagem de correio eletrónico para &quot;%1&quot;.&#xA;Siga as instruções na mensagem para criar uma subconta utilizando um PC." id="0x8AF5D54C" />
+  <string src="Foi enviada uma mensagem de correio eletrónico para &quot;%1&quot;.&#xA;Siga as instruções na mensagem para alterar a palavra-passe, utilizando um PC." id="0xCFEF0105" />
+  <string src="Se este endereço de correio eletrónico não for válido, cancele esta operação." id="0x4CC124E8" />
+  <string src="Neste caso, disponha de um endereço de correio eletrónico válido e contacte o apoio técnico para assistência." id="0xAFA4C918" />
+  <string src="" id="0x128E2B03" />
+  <string src="" id="0xAF6D17F8" />
+  <string src="주민등록상의 생년월일을 입력해 주십시오." id="0xAED623CB" />
+  <string src="Introduza as informações da conta dos pais ou tutor (conta mestra)." id="0x77505F49" />
+  <string src="Introduza uma palavra-passe, certificando-se de que reúne os seguintes requisitos." id="0x21FE7D2C" />
+  <string src="Deverá introduzir um endereço válido." id="0x84A8F1B0" />
+  <string src="Não é possível utilizar as informações que introduziu." id="0x305E6DDF" />
+  <string src="선택된 국가/지역에서는 이 기기를 통해 신규 개정을 개설하실 수 없습니다.&#xA;PC에서 PlayStation™Network 공식 웹사이트를 통해 등록해 주십시오." id="0xEDDAFC59" />
+  <string src="O cartão de crédito já não é válido.&#xA;Utilize um cartão de crédito diferente." id="0xD284CD71" />
+  <string src="Introduziu um caráter inválido." id="0xD25537E8" />
+  <string src="As informações do cartão de crédito não são válidas.&#xA;Verifique se foram introduzidas corretamente." id="0xDDB985B6" />
+  <string src="Não é possível vincular mais contas na Sony Entertainment Network a este sistema." id="0xCF31F8FD" />
+  <string src="Não é possível utilizar a PlayStation™Network com a sua conta.&#xA;Para obter detalhes, visite o seguinte site no seu PC.&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x079BB341" />
+  <string src="A ID de início de sessão introduzida não se destina a uma conta mestra." id="0xE214C7EA" />
+  <string src="Este ID online já está a ser utilizado." id="0x3031F7B0" />
+  <string src="As informações do país/região da conta mestra e da subconta têm de ser idênticas." id="0x1DDCA272" />
+  <string src="Não é possível utilizar as informações deste cartão de crédito para mais contas." id="0x3498373E" />
+  <string src="Não é possível atualizar as informações do cartão de crédito.&#xA;Verifique as informações registadas e o estado de utilização do cartão de crédito e, em seguida, tente novamente dentro de alguns dias." id="0x72A0AEA5" />
+  <string src="" id="0xDBBD3AB1" />
+  <string src="Só é possível associar um máximo de 6 subcontas a 1 conta mestra." id="0x57C1B47D" />
+  <string src="A ID de início de sessão (endereço de correio eletrónico) não está correta." id="0x462FD403" />
+  <string src="A ID de início de sessão ou a palavra-passe está incorreta." id="0x0DDF4EC9" />
+  <string src="Feminino" id="msg_female" />
+  <string src="Nome próprio" id="msg_first_name" />
+  <string src="Sexo (Opcional)" id="msg_gender_optional" />
+  <string src="고객님이 입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot;은 연령(만 20세 이상, 만 16세 이상 만 20세 미만) 및 거주국가에 따라 계정 작성 절차를 구분하기 위한 것이며, 계정 작성이 완료되기 전까지는 수집 및 저장되지 않습니다.&#xA;입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot; 및 이후 화면의 계정 작성 절차에서 입력하는 항목 중 &quot;(선택 사항)&quot;이라고 기재되어 있지 않은 모든 항목은 필수 입력 사항입니다. 만 16세 미만은 2011년 11월 20일부터 시행되는 &quot;청소년보호법&quot;(셧다운제도)에 따라 가입하실 수 없습니다." id="0x2DAE2CCB" />
+  <string src="Avisos de saúde" id="msg_health_warnings" />
+  <string src="As informações que introduzir aqui não são visíveis para os outros jogadores." id="0x9490B308" />
+  <string src="Idioma" id="msg_language" />
+  <string src="Apelido" id="msg_last_name" />
+  <string src="Se não tiver o cartão de crédito preparado, pode vincular esta conta a este sistema, mas, para tal, tem de eliminar primeiro as informações de faturação. Terá a opção de guardar novamente as informações de faturação quando efetuar uma aquisição.&#xA;Pretende eliminar as informações de faturação?" id="0xC0EFD95D" />
+  <string src="Escolha esta opção para utilizar uma conta que já tenha sido criada com outro dispositivo." id="0xA66BD934" />
+  <string src="" id="0xF8806339" />
+  <string src="Para utilizar a PlayStation™Network com esta conta, deverá fornecer informações adicionais." id="0x65C951A3" />
+  <string src="Para utilizar a PlayStation™Network com esta conta, deverá fornecer informações adicionais.&#xA;Conclua o processo com os seus pais ou o seu tutor." id="0x51414B1B" />
+  <string src="Masculino" id="msg_male" />
+  <string src="Conta mestra" id="msg_master_account" />
+  <string src="Um titular de conta mestra pode utilizar todas as funcionalidades da PlayStation™Network. Uma conta mestra destina-se a utilizadores com %1 anos ou mais de idade." id="msg_master_account_guide" />
+  <string src="É necessária uma conta mestra" id="msg_master_account_required" />
+  <string src="Conta mestra (para adultos)" id="msg_master_account_title" />
+  <string src="MM" id="msg_mm" />
+  <string src="" id="0x55A2615E" />
+  <string src="Se não aceitar os Termos de Serviço/Acordo de Utilizador e Política de Privacidade, não poderá utilizar a PlayStation™Network.&#xA;&#xA;Pretende cancelar a criação da conta?" id="0x5D911318" />
+  <string src="Seguinte" id="msg_next" />
+  <string src="Não tenho o cartão de crédito agora comigo" id="0x39EAA48B" />
+  <string src="* Não são necessários hífens" id="msg_no_hyphens_required" />
+  <string src="" id="0xF4DC83C7" />
+  <string src="Não aceitar" id="msg_not_accept" />
+  <string src="Não" id="0x32A8B2EB" />
+  <string src="＜Nota para o pai ou a mãe ou tutor＞" id="msg_note_to_parent" />
+  <string src="＜Atenção＞" id="msg_notices" />
+  <string src="Se selecionar [OK] neste ecrã, será enviada uma mensagem de correio eletrónico para &quot;%1&quot;.&#xA;Siga as instruções na mensagem para alterar a palavra-passe, utilizando um PC." id="0x8F322688" />
+  <string src="ID Online" id="msg_online_id" />
+  <string src="O seu ID online é o nome apresentado publicamente na PlayStation™Network. É apresentado quando joga jogos em rede e utiliza outras funcionalidades de rede.&#xA;Por favor, leia atentamente as seguintes informações e, em seguida, crie um ID online." id="msg_online_id_info" />
+  <string src="Introduza entre 3 a 16 carateres." id="0xE38ABDC6" />
+  <string src="É possível utilizar letras, números, hífens (-) e caráter de sublinhado (_)." id="0xF95C5E43" />
+  <string src="O primeiro caráter deve ser uma letra." id="0x780F5C22" />
+  <string src="Não utilize nenhumas informações de identificação pessoal no seu ID online." id="0xEA572953" />
+  <string src="Não é possível alterar o seu ID online após ter sido criado." id="0x865218F6" />
+  <string src="As letras não são sensíveis a maiúsculas nem minúsculas." id="0x17F8D7D0" />
+  <string src="Não utilize a sua palavra-passe como ID online." id="0x27C40C12" />
+  <string src="Não é possível utilizar o ID online que introduziu.&#xA;&#xA;Por favor, introduza outro ID online." id="0x19FB97E6" />
+  <string src="" id="0x5AB351D2" />
+  <string src="" id="0xFF627BE7" />
+  <string src="" id="0xB1425DE8" />
+  <string src="A Sony Interactive Entertainment Europe Limited, as nossas filiais e companhias que trabalham para nós, gostariam de o(a) manter informado(a) sobre uma vasta gama de produtos e serviços da PlayStation®, assim como ofertas, produtos e serviços de companhias de terceiros selecionadas. Se gostar de receber estas informações via correio postal e email, por favor marque os respetivos quadrados em baixo." id="0x78109AC9" />
+  <string src="" id="msg_optin_yes_psn" />
+  <string src="" id="0x14E19884" />
+  <string src="" id="0x07E0C05F" />
+  <string src="" id="0x79A97571" />
+  <string src="Sim, gostaria de receber informações acerca dos produtos e serviços da PlayStation®." id="0xC0057794" />
+  <string src="" id="0x52FF29A9" />
+  <string src="" id="0xF77CE591" />
+  <string src="Sim, gostaria de receber informações das companhias de terceiros selecionadas." id="0x5FEE70C5" />
+  <string src="" id="0xE4A56C8B" />
+  <string src="" id="0x09FBC721" />
+  <string src="Materiais de marketing (Parceiros)" id="0xB3D46296" />
+  <string src="Introduzir novamente a palavra-passe" id="msg_password_reenter" />
+  <string src="É necessário um PC" id="msg_pc_required" />
+  <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xABF7442F" />
+  <string src="Nome" id="0x5231C770" />
+  <string src="Código Postal" id="msg_postal_code" />
+  <string src="Política de Privacidade" id="msg_pp" />
+  <string src="A sua conta tem informação de faturação registada.&#xA;Por favor, tenha o seu cartão de crédito pronto para que possamos confirmar as informações do cartão de crédito registadas com a sua conta." id="0x7AE60324" />
+  <string src="PlayStation™Network" id="msg_psn" />
+  <string src="Os seus dados pessoais serão retidos e utilizados com base nos termos da nossa Política de Privacidade." id="0x8BCAF568" />
+  <string src="" id="0xAF642262" />
+  <string src="" id="0x9345433C" />
+  <string src="" id="0x2DDB97A2" />
+  <string src="" id="0xFA0D0A82" />
+  <string src="Materiais de marketing (PlayStation®)" id="0x76535D57" />
+  <string src="A palavra-passe desta conta mestra já não é válida.&#xA;É necessário alterar sua palavra-passe." id="0xE28E2506" />
+  <string src="Introduza, pelo menos, oito carateres." id="0xFE9BC4DB" />
+  <string src="* Utilize no mínimo oito carateres, incluindo números e letras" id="0x0D7F17E3" />
+  <string src="Utilize, pelo menos, uma letra e um número." id="0xBDC9EA3D" />
+  <string src="Não utilize a mesma letra ou número três ou mais vezes seguidas." id="0x60695FB3" />
+  <string src="Deverá introduzir a palavra-passe corretamente duas vezes." id="0x33750881" />
+  <string src="As letras são sensíveis a maiúsculas e minúsculas." id="0x6C6D342D" />
+  <string src="Não utilize a sua ID de início de sessão (endereço de correio eletrónico) nem o ID online." id="0xA7DA53ED" />
+  <string src="Não utilize a mesma palavra-passe que utiliza para as suas outras contas e serviços." id="0x9F38B5A5" />
+  <string src="Sim" id="0x269D6E9A" />
+  <string src="Existem erros nas informações introduzidas. Introduza-as novamente." id="0xD95AAAA5" />
+  <string src="Introduza novamente o ID online, certificando-se de que cumpre os seguintes requisitos:" id="0x61E9A49C" />
+  <string src="Introduza novamente a palavra-passe, certificando-se de que cumpre os seguintes requisitos:" id="0x970B278B" />
+  <string src="Atualizar" id="msg_refresh_vb" />
+  <string src="Pretende tentar ligar novamente à PlayStation™Network?&#xA;Se escolher [Não], a criação da conta será cancelada." id="0xC8515C03" />
+  <string src="" id="0x7CF8D9E6" />
+  <string src="Estas informações são necessárias se esquecer a sua palavra-passe." id="0x7E7224CE" />
+  <string src="ID de início de sessão" id="msg_signin_id" />
+  <string src="" id="0x00835562" />
+  <string src="Não é possível utilizar um endereço de correio eletrónico já a ser utilizado como ID de início de sessão." id="0xA44AC362" />
+  <string src="Uma ID de início de sessão (endereço de correio eletrónico) é uma ID que é necessária para utilizar a PlayStation™Network." id="0x2B5990C8" />
+  <string src="A ID de início de sessão (endereço de correio eletrónico) não está visível a outros jogadores." id="0xBC394C98" />
+  <string src="Não é possível utilizar a ID de início de sessão (endereço de correio eletrónico) introduzida.&#xA;Por favor, introduza outro endereço de correio eletrónico." id="0xDBE504BC" />
+  <string src="Informações de início de sessão" id="msg_signin_information" />
+  <string src="Termos de utilização do software" id="msg_software_usage_terms_scee" />
+  <string src="" id="0x98988AC0" />
+  <string src="Distrito/Concelho" id="msg_state" />
+  <string src="" id="0xCDBA8ADE" />
+  <string src="" id="0xA202F521" />
+  <string src="Não reúne os requisitos de elegibilidade necessários para criar uma conta. Necessitará da ajuda de um dos seus pais ou tutor para criar uma conta." id="0x30DE7716" />
+  <string src="" id="0xBBD1DFD4" />
+  <string src="Para criar uma conta para o seu filho (subconta), deve fornecer os dados pessoais do mesmo. Alguns serviços da PlayStation™Network são prestados por parceiros, como empresas de jogos eletrónicos. Se o seu filho aceder a estes serviços, as informações pessoais da criança serão divulgadas a estas empresas. Caso concorde em fornecer as informações pessoais do seu filho, selecione [Seguinte] para continuar." id="0xBF9A1DB7" />
+  <string src="Será enviada uma mensagem da PlayStation™Network para o endereço de correio eletrónico da conta mestra. Siga as instruções na mensagem para criar uma subconta utilizando um PC." id="0x627B7B8B" />
+  <string src="" id="0x80F601A4" />
+  <string src="Não reúne os requisitos de elegibilidade necessários para criar uma conta. Por favor, crie uma conta com os seus pais ou tutor." id="0x57022B47" />
+  <string src="" id="0x24EF2A85" />
+  <string src="As compras efetuadas pela subconta serão pagas pela carteira da conta mestra." id="0xBD209AFA" />
+  <string src="É possível ajustar as definições da conta mestra, em [Gestão da subconta], para definir um limite de gastos mensais para uma subconta associada." id="0xE105B700" />
+  <string src="Os Termos de Serviço/Acordo de Utilizador e Política de Privacidade aplicam-se à subconta." id="0xAAD9B38F" />
+  <string src="Uma subconta é uma conta para um utilizador menor de idade e que não reúne os requisitos de elegibilidade. Uma subconta está associada à conta dos pais ou do tutor (conta mestra)." id="0x497E1F89" />
+  <string src="" id="0x9D6A33ED" />
+  <string src="Quando é utilizada uma subconta para adquirir mercadorias, a compra é paga com os fundos da carteira da conta mestra.&#xA;* A carteira é uma funcionalidade online para fazer compras na PlayStation®Store. É necessário adicionar fundos à carteira antecipadamente utilizando um cartão de crédito ou outra opção de financiamento. Apenas o titular da conta mestra pode adicionar fundos à carteira." id="0x293F1978" />
+  <string src="As subcontas são geridas por contas mestras. Tem de criar uma conta mestra antes de poder criar uma subconta." id="0xE1B6BC88" />
+  <string src="É possível criar uma conta mestra utilizando um sistema PS3™, PC ou outro dispositivo. Para criar uma conta mestra num PC, visite o seguinte site:" id="0x8C569C67" />
+  <string src="Subconta (para crianças)" id="msg_sub_account_title" />
+  <string src="Deve ter uma conta para pai ou mãe ou tutor (conta mestra) para criar uma conta para uma criança (subconta)." id="0x24D8B314" />
+  <string src="Com uma conta mestra, é possível definir limites para a utilização da PlayStation™Network por subcontas associadas." id="0xE1A3AEFE" />
+  <string src="Se ainda não criou uma conta mestra, saia desta operação e crie primeiro uma conta mestra.&#xA;Se já possui uma conta mestra, passe ao ecrã seguinte." id="0x38F32FE7" />
+  <string src="Após ter introduzido as informações da conta mestra, seguindo as instruções no ecrã, será enviada uma mensagem para o endereço de correio eletrónico da conta mestra. Siga as instruções na mensagem para criar uma subconta num PC." id="0x1CBC080D" />
+  <string src="Após criar a subconta utilizando um PC, aceda ao ecrã de início deste sistema e selecione [Definições] &gt; [PlayStation™Network] &gt; [Inscrever-se] &gt; [Utilizar uma conta existente] para vincular a subconta a este sistema." id="0x8319420B" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="Obrigado, %1!&#xA;&#xA;Bem-vindo à vasta comunidade da PlayStation™Network com acesso a grandes jogos, demonstrações e conteúdo exclusivo. Divirta-se!" id="0x05885930" />
+  <string src="Obrigado, %1!&#xA;&#xA;Foi enviada uma mensagem de correio eletrónico para &quot;%2&quot;.&#xA;Siga as instruções na mensagem para concluir o processo.&#xA;&#xA;Bem-vindo à vasta comunidade da PlayStation™Network com acesso a grandes jogos, demonstrações e conteúdo exclusivo. Divirta-se!" id="0x34E93263" />
+  <string src="Este ID online está disponível." id="0x65F2F873" />
+  <string src="Termos de Serviço e Acordo de Utilizador" id="msg_tosua" />
+  <string src="Termos de Serviço" id="msg_tosua_abbreviated" />
+  <string src="Termos de Serviço e Acordo de Utilizador / Política de Privacidade" id="msg_tosua_pp" />
+  <string src="Para utilizar a PlayStation™Network com essa ID de início de sessão (endereço de correio eletrónico), tem de fornecer informações adicionais.&#xA;Inicie uma sessão no site a seguir no seu PC e, em seguida, siga as instruções.&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x5FF1D56C" />
+  <string src="Utilizar uma conta existente" id="msg_use_existing_account" />
+  <string src="Informações do utilizador" id="msg_user_information" />
+  <string src="-" id="msg_value_none" />
+  <string src="Bem-vindo à PlayStation™Network!&#xA;Inscreva-se numa conta na PlayStation™Network para jogar jogos online, transferir demonstrações de jogos e muito mais. É possível inscrever-se gratuitamente na PlayStation™Network." id="0x80FBC971" />
+  <string src="AAAA" id="msg_yyyy" />
+</stringset>

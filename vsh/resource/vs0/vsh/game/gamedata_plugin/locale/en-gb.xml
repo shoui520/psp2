@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Add-On Data" id="msg_addondata" />
+  <string src="Another Player's Add-on Data" id="0x05866819" />
+  <string src="Add-On Data (PSP™)" id="0xB963894F" />
+  <string src="Add-On Data (PS Vita)" id="0x10B4CDEE" />
+  <string src="Applications" id="msg_applications" />
+  <string src="Applications (PlayStation®)" id="msg_applications_ps" />
+  <string src="Applications (PlayStation®Mobile)" id="0xA1BABE73" />
+  <string src="Applications (PSP™/Other)" id="msg_applications_psp_other" />
+  <string src="Applications (PS Vita)" id="0x727A2558" />
+  <string src="Saved Data Auto-Upload" id="msg_auto_upload" />
+  <string src="To turn on [Saved Data Auto-Upload] for this memory card, you must upload the saved data to online storage now." id="0x22CB7A83" />
+  <string src="Cannot copy in the background now." id="msg_bg_copy_fail_copy_continue" />
+  <string src="Copying will be performed in the background." id="msg_bg_copy_start" />
+  <string src="Do you want to cancel downloading?" id="0x2F994F56" />
+  <string src="Do you want to cancel copying?" id="msg_cancel_copy_conf" />
+  <string src="Do you want to cancel deleting?" id="msg_cancel_delete_conf" />
+  <string src="The download of the application update file has been cancelled.&#xA;You can update this application by copying it from your PS3™ system again." id="0x5CC9B98E" />
+  <string src="If you cancel downloading the application update file, copying of content items will be cancelled.&#xA;Do you want to continue?" id="0xD6F884FE" />
+  <string src="Checking..." id="msg_checking" />
+  <string src="Clear All" id="msg_clear_all" />
+  <string src="The following application will close." id="0xDBD996D0" />
+  <string src="The selected applications and all related data, including saved data, will be deleted.&#xA;However, applications on PS Vita cards will not be deleted." id="0xDB90F695" />
+  <string src="The selected applications and all related data will be deleted." id="0x11126D51" />
+  <string src="テレビ録画保存領域も削除します。" id="0xC61971D6" />
+  <string src="Could not connect to online storage.&#xA;The information saved on this system will be displayed." id="0x9545EFCD" />
+  <string src="You must connect to a PS3™ system or a PC." id="msg_connect_ps3_pc" />
+  <string src="This system is connected using a mobile network.&#xA;For transferring large content, it is recommended that you use Wi-Fi." id="0xEAC623C8" />
+  <string src="You can only copy applications that your account is the owner of." id="0x11855B63" />
+  <string src="There is no space on the home screen to copy this content. Free up space on the home screen and then try copying it again." id="0x4AC0E11A" />
+  <string src="Copy in Background" id="msg_copy_in_background" />
+  <string src="The selected content items will be copied to the nasne™ system." id="msg_copy_selected_content_items_nasne_conf" />
+  <string src="The selected content items will be copied to online storage." id="0xFA5A0133" />
+  <string src="The selected content items will be copied to the PC." id="msg_copy_selected_content_items_pc_conf" />
+  <string src="The selected content items will be copied to the PS3™ system." id="msg_copy_selected_content_items_ps3_conf" />
+  <string src="The selected content items will be copied to this system." id="0x1E07F787" />
+  <string src="The selected content items will be copied to this system.&#xA;If there are later versions of some applications, their update files will be downloaded.&#xA;The source content items that are saved on the PS3™ system will be deleted.&#xA;Do you want to continue?" id="0xF3355ADD" />
+  <string src="Copying..." id="msg_copying" />
+  <string src="Corrupt File" id="msg_corrupted_file" />
+  <string src="The selected add-on data items will be deleted." id="0x75D2699D" />
+  <string src="The selected saved data items will be deleted." id="0x386419E9" />
+  <string src="The selected content items will be deleted." id="msg_delete_selected_items_conf" />
+  <string src="Do you want to delete this saved data?" id="0x6E27AEA7" />
+  <string src="Details" id="msg_details" />
+  <string src="Data to be Deleted:" id="0xC3AB7F4D" />
+  <string src="Downloading the application update file..." id="0xB45C649E" />
+  <string src="Eligible" id="msg_eligible" />
+  <string src="Could not upload the following content items automatically." id="0xCCA77B2E" />
+  <string src="The battery level is low.&#xA;It is recommended that you connect the AC adaptor and charge the battery before you perform this operation." id="0x164188BF" />
+  <string src="Could not connect to the operator's website.&#xA;Your renewal period may have been passed and your prepaid data plan may have been cancelled. For details, refer to the operator's website using a PC." id="0x93F3312B" />
+  <string src="Cannot copy content items that have not yet reached their start date." id="0x312E0EA9" />
+  <string src="Cannot copy this content." id="msg_error_copy_content_prohibited" />
+  <string src="This folder is read only." id="msg_error_copy_file_readonly" />
+  <string src="Could not copy the following content." id="0xDA61CA71" />
+  <string src="Could not copy some content items." id="msg_error_copy_some_content_items" />
+  <string src="Could not copy.&#xA;Your account already has %1 portable devices activated for game content. To copy content, you must first deactivate one of these other portable devices. For details, refer to the user's guide." id="0x1D8E791B" />
+  <string src="The file is corrupt.&#xA;Download the application or add-on data again." id="0xFD01DE21" />
+  <string src="Could not delete some add-on data items." id="0xD4FC9291" />
+  <string src="Could not delete some content items." id="msg_error_delete_some_content_items" />
+  <string src="Could not delete some saved data items." id="0xF8ADC321" />
+  <string src="This device is currently connected to another PS Vita system or PS TV system.&#xA;Disconnect the other PS Vita system or PS TV system, and then try again." id="0x3C60BCA6" />
+  <string src="Could not download the update file for this application." id="0x8782A8C7" />
+  <string src="You can update this application by copying it from your PS3™ system again." id="0x29A5C1C0" />
+  <string src="Could not download the update file for this application.&#xA;To update this application, create at least %1 of free space on the memory card. You can update this application by copying it from your PS3™ system again." id="0x87614938" />
+  <string src="There is a limit on the size of files that can be saved on the connected storage media." id="0x169D5E9A" />
+  <string src="Error History" id="msg_error_history" />
+  <string src="An icon for the same application is already installed." id="0xCD0A3775" />
+  <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
+  <string src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." id="msg_error_nasne_full_variable_freespace" />
+  <string src="There is no add-on data." id="0x8E675B5C" />
+  <string src="There is no saved data." id="0x6C015092" />
+  <string src="There is not enough free space in online storage.&#xA;At least %1 more space is needed." id="0xE4F4362F" />
+  <string src="Cannot copy.&#xA;The maximum number of content items you can save in online storage will be exceeded." id="0x0F5F3AC8" />
+  <string src="There is not enough free space on the PC." id="msg_error_pc_full" />
+  <string src="There is not enough free space on the PC.&#xA;At least %1 more space is needed." id="msg_error_pc_full_variable_freespace" />
+  <string src="The storage media of the PC has been disconnected." id="msg_error_pc_storage_media_disconnected" />
+  <string src="There is not enough free space on the PS3™ system." id="msg_error_ps3_full" />
+  <string src="There is not enough free space on the PS3™ system.&#xA;At least %1 more space is needed." id="msg_error_ps3_full_variable_freespace" />
+  <string src="Cannot add any more devices." id="0x362E6447" />
+  <string src="The same application is on the memory card." id="0x8F30A2EE" />
+  <string src="The same application is on the nasne™ system." id="msg_error_same_application_nasne" />
+  <string src="The same application is on the PC." id="msg_error_same_application_pc" />
+  <string src="The same application is on the PS3™ system." id="msg_error_same_application_ps3" />
+  <string src="Could not turn on [Saved Data Auto-Upload] for some saved data." id="0x5BD3BA98" />
+  <string src="[Saved Data Auto-Upload] was turned off for this memory card." id="msg_error_turned_off_auto_upload_mc" />
+  <string src="Could not complete uploading within the time limit." id="0xBAABDEEE" />
+  <string src="There are no free blocks on the virtual memory card." id="0x832192AF" />
+  <string src="The virtual memory card is corrupt." id="0x70DF988C" />
+  <string src="A Wi-Fi connection is required to upload content of %1 or more." id="msg_error_wifi_connection_required_upload_over_variable" />
+  <string src="Expires %1" id="msg_expire_variable" />
+  <string src="Free Space" id="msg_free_space" />
+  <string src="PS Vita Card" id="0xB6A0A693" />
+  <string src="The application was in use." id="msg_history_application_in_use" />
+  <string src="There was not enough space in online storage." id="msg_history_online_storage_full" />
+  <string src="Ineligible" id="msg_ineligible" />
+  <string src="Level %1" id="msg_level_variable" />
+  <string src="Location" id="msg_location" />
+  <string src="Manage Content on Memory Card" id="0xF9149E84" />
+  <string src="Memory Card" id="msg_mc" />
+  <string src="There is not enough free space on the memory card." id="msg_mc_full" />
+  <string src="There is not enough free space on the memory card.&#xA;At least %1 more space is needed." id="msg_mc_full_variable_freespace" />
+  <string src="%1 Minutes Left" id="msg_minutes_left_variable" />
+  <string src="%1 Minutes" id="0x04A9BD22" />
+  <string src="Name" id="msg_name" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="nasne™ System → This System" id="0x99118D6F" />
+  <string src="The application for this add-on data is not installed on this system." id="0xE833E509" />
+  <string src="There are no content items." id="0x86A8C1AB" />
+  <string src="The application for this saved data is not installed or the PS Vita card for this application is not inserted." id="0x98F0A155" />
+  <string src="The PS Vita card for this application is not inserted." id="msg_no_gc_this_application" />
+  <string src="There is no history." id="msg_no_history" />
+  <string src="No Time Limit" id="msg_no_time_limit" />
+  <string src="An internal memory card has not been created on the PS3™ system.&#xA;Go to [Game] &gt; [Memory Card Utility] &gt; [Create New Internal Memory Card] and then create an internal memory card on the PS3™ system before you perform this operation." id="0x543C30AF" />
+  <string src="A virtual memory card has not been created on this system.&#xA;You must create a virtual memory card on this system before you perform this operation. Start any PlayStation® format software on this system to automatically create a virtual memory card." id="0x68FC8DA9" />
+  <string src="Online Storage" id="msg_online_storage" />
+  <string src="The maximum number of content items you can save in online storage will be exceeded." id="msg_online_storage_over" />
+  <string src="The saved data on this system is corrupt.&#xA;Do you want to overwrite all data related to this application, including the saved data?" id="0xC1DA3604" />
+  <string src="The saved data on this system is corrupt.&#xA;Do you want to overwrite this application and all data related to this application, including the saved data?" id="0x4646D6BE" />
+  <string src="Do you want to overwrite this application and all of its related data?" id="0x3CF18238" />
+  <string src="Do you want to overwrite all of the data related to this application?" id="0x03792579" />
+  <string src="Do you want to overwrite the saved data?" id="0xBE40B4E8" />
+  <string src="The saved data on this system might be corrupt.&#xA;Do you want to overwrite with this saved data?" id="0xA73DD8A2" />
+  <string src="Parental Controls" id="msg_parental_controls" />
+  <string src="PC" id="msg_pc" />
+  <string src="PC → This System" id="0x3AB23104" />
+  <string src="PS Vita System" id="0x75BC4D56" />
+  <string src="PS TV System" id="0x7A7A76A2" />
+  <string src="PlayStation®" id="msg_playstation" />
+  <string src="PS3™ System" id="msg_ps3" />
+  <string src="Applications Downloaded on the PS3™ System" id="0x45FC6EF9" />
+  <string src="PS3™ System → This System" id="0xD1B68A06" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="PSP™/Other" id="msg_psp_other" />
+  <string src="PS Vita" id="msg_psvita" />
+  <string src="You must quit the game you are playing to do this." id="0x26FCB046" />
+  <string src="電子書籍データ" id="0x9789C77D" />
+  <string src="Remaining Time" id="msg_remaining_time" />
+  <string src="Saved Data" id="msg_saveddata" />
+  <string src="Copying this saved data is prohibited." id="msg_saveddata_copy_not_allowed" />
+  <string src="The saved data belongs to another player." id="msg_saveddata_other_player_owns" />
+  <string src="Saved Data (PlayStation®)" id="0x194EE2E4" />
+  <string src="Saved Data (PSP™/Other)" id="0xDD8CE5E8" />
+  <string src="Saved Data (PSP™/PlayStation®/Other)" id="0x6E6F6984" />
+  <string src="Saved Data (PS Vita)" id="0x69AA1E47" />
+  <string src="* This saved data is used in the following applications." id="0x961B23F2" />
+  <string src="This saved data is used by the following applications. If you copy it, the saved data for these applications will be overwritten." id="0xAB1B87A7" />
+  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="Size" id="msg_size" />
+  <string src="Starts" id="msg_starts" />
+  <string src="Starts %1" id="0xE44D3DA0" />
+  <string src="Applications Copied from the PS Vita System or PS TV system" id="0xA67B438C" />
+  <string src="This System → nasne™ System" id="0x7D7F3541" />
+  <string src="This System → PC" id="0x4BD8435A" />
+  <string src="This System → PS3™ System" id="0x0AD0C22F" />
+  <string src="This content has expired or the owner of this content is another player." id="0x4DF49CA9" />
+  <string src="テレビ録画保存領域" id="0x00940C25" />
+  <string src="A Wi-Fi connection is required to transfer content items that total %1 or more at one time." id="0x2CA92B34" />
+  <string src="Trophy Earning" id="msg_trophy_earning" />
+  <string src="Updated" id="msg_updated" />
+  <string src="Uploaded" id="msg_uploaded" />
+  <string src="-" id="msg_value_none" />
+  <string src="%1 Hours" id="0x95E84DEB" />
+  <string src="Version" id="msg_version" />
+</stringset>

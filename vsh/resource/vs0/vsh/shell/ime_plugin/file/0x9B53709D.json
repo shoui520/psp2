@@ -1,0 +1,1073 @@
+{
+  "format": "iwnn_njdc",
+  "version": "0x20000",
+  "dic_type": 3,
+  "max_yomi_bytes": 28,
+  "max_cand_bytes": 20,
+  "entries": [
+    {
+      "yomi": ".ae",
+      "cand": ".ae",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 59
+    },
+    {
+      "yomi": ".ae",
+      "cand": ".ae",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 59
+    },
+    {
+      "yomi": ".ar",
+      "cand": ".ar",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 58
+    },
+    {
+      "yomi": ".ar",
+      "cand": ".ar",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 58
+    },
+    {
+      "yomi": ".at",
+      "cand": ".at",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 59
+    },
+    {
+      "yomi": ".at",
+      "cand": ".at",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 59
+    },
+    {
+      "yomi": ".au",
+      "cand": ".au",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 58
+    },
+    {
+      "yomi": ".au",
+      "cand": ".au",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 58
+    },
+    {
+      "yomi": ".be",
+      "cand": ".be",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 57
+    },
+    {
+      "yomi": ".be",
+      "cand": ".be",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 57
+    },
+    {
+      "yomi": ".bg",
+      "cand": ".bg",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 57
+    },
+    {
+      "yomi": ".bg",
+      "cand": ".bg",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 57
+    },
+    {
+      "yomi": ".bh",
+      "cand": ".bh",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 51
+    },
+    {
+      "yomi": ".bh",
+      "cand": ".bh",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 51
+    },
+    {
+      "yomi": ".br",
+      "cand": ".br",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 57
+    },
+    {
+      "yomi": ".br",
+      "cand": ".br",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 57
+    },
+    {
+      "yomi": ".ca",
+      "cand": ".ca",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 55
+    },
+    {
+      "yomi": ".ca",
+      "cand": ".ca",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 55
+    },
+    {
+      "yomi": ".cgi",
+      "cand": ".cgi",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 45
+    },
+    {
+      "yomi": ".cgi",
+      "cand": ".cgi",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 45
+    },
+    {
+      "yomi": ".ch",
+      "cand": ".ch",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 54
+    },
+    {
+      "yomi": ".ch",
+      "cand": ".ch",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 54
+    },
+    {
+      "yomi": ".cl",
+      "cand": ".cl",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 55
+    },
+    {
+      "yomi": ".cl",
+      "cand": ".cl",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 55
+    },
+    {
+      "yomi": ".cn",
+      "cand": ".cn",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 54
+    },
+    {
+      "yomi": ".cn",
+      "cand": ".cn",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 54
+    },
+    {
+      "yomi": ".com",
+      "cand": ".com",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 63
+    },
+    {
+      "yomi": ".com",
+      "cand": ".com",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 63
+    },
+    {
+      "yomi": ".co",
+      "cand": ".co",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 56
+    },
+    {
+      "yomi": ".co",
+      "cand": ".co",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 56
+    },
+    {
+      "yomi": ".cy",
+      "cand": ".cy",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 53
+    },
+    {
+      "yomi": ".cy",
+      "cand": ".cy",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 53
+    },
+    {
+      "yomi": ".cz",
+      "cand": ".cz",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 53
+    },
+    {
+      "yomi": ".cz",
+      "cand": ".cz",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 53
+    },
+    {
+      "yomi": ".de",
+      "cand": ".de",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 52
+    },
+    {
+      "yomi": ".de",
+      "cand": ".de",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 52
+    },
+    {
+      "yomi": ".dk",
+      "cand": ".dk",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 52
+    },
+    {
+      "yomi": ".dk",
+      "cand": ".dk",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 52
+    },
+    {
+      "yomi": ".edu",
+      "cand": ".edu",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 60
+    },
+    {
+      "yomi": ".edu",
+      "cand": ".edu",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 60
+    },
+    {
+      "yomi": ".es",
+      "cand": ".es",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 52
+    },
+    {
+      "yomi": ".es",
+      "cand": ".es",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 52
+    },
+    {
+      "yomi": ".fi",
+      "cand": ".fi",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 52
+    },
+    {
+      "yomi": ".fi",
+      "cand": ".fi",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 52
+    },
+    {
+      "yomi": ".fr",
+      "cand": ".fr",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 52
+    },
+    {
+      "yomi": ".fr",
+      "cand": ".fr",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 52
+    },
+    {
+      "yomi": ".gif",
+      "cand": ".gif",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 42
+    },
+    {
+      "yomi": ".gif",
+      "cand": ".gif",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 42
+    },
+    {
+      "yomi": ".gr",
+      "cand": ".gr",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 51
+    },
+    {
+      "yomi": ".gr",
+      "cand": ".gr",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 51
+    },
+    {
+      "yomi": ".hk",
+      "cand": ".hk",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 51
+    },
+    {
+      "yomi": ".hk",
+      "cand": ".hk",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 51
+    },
+    {
+      "yomi": ".hr",
+      "cand": ".hr",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 51
+    },
+    {
+      "yomi": ".hr",
+      "cand": ".hr",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 51
+    },
+    {
+      "yomi": ".html",
+      "cand": ".html",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 44
+    },
+    {
+      "yomi": ".html",
+      "cand": ".html",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 44
+    },
+    {
+      "yomi": ".htm",
+      "cand": ".htm",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 43
+    },
+    {
+      "yomi": ".htm",
+      "cand": ".htm",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 43
+    },
+    {
+      "yomi": ".hu",
+      "cand": ".hu",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 51
+    },
+    {
+      "yomi": ".hu",
+      "cand": ".hu",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 51
+    },
+    {
+      "yomi": ".id",
+      "cand": ".id",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".id",
+      "cand": ".id",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".ie",
+      "cand": ".ie",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".ie",
+      "cand": ".ie",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".il",
+      "cand": ".il",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".il",
+      "cand": ".il",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".in",
+      "cand": ".in",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".in",
+      "cand": ".in",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".is",
+      "cand": ".is",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".is",
+      "cand": ".is",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".it",
+      "cand": ".it",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".it",
+      "cand": ".it",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".jpg",
+      "cand": ".jpg",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 43
+    },
+    {
+      "yomi": ".jpg",
+      "cand": ".jpg",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 43
+    },
+    {
+      "yomi": ".jp",
+      "cand": ".jp",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".jp",
+      "cand": ".jp",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".kr",
+      "cand": ".kr",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".kr",
+      "cand": ".kr",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".kw",
+      "cand": ".kw",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".kw",
+      "cand": ".kw",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".lb",
+      "cand": ".lb",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".lb",
+      "cand": ".lb",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".lu",
+      "cand": ".lu",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".lu",
+      "cand": ".lu",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".mt",
+      "cand": ".mt",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".mt",
+      "cand": ".mt",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 50
+    },
+    {
+      "yomi": ".mx",
+      "cand": ".mx",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".mx",
+      "cand": ".mx",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".my",
+      "cand": ".my",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 49
+    },
+    {
+      "yomi": ".my",
+      "cand": ".my",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 49
+    },
+    {
+      "yomi": ".net",
+      "cand": ".net",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 62
+    },
+    {
+      "yomi": ".net",
+      "cand": ".net",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 62
+    },
+    {
+      "yomi": ".nl",
+      "cand": ".nl",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".nl",
+      "cand": ".nl",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".no",
+      "cand": ".no",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".no",
+      "cand": ".no",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".nz",
+      "cand": ".nz",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".nz",
+      "cand": ".nz",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".om",
+      "cand": ".om",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".om",
+      "cand": ".om",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".org",
+      "cand": ".org",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 61
+    },
+    {
+      "yomi": ".org",
+      "cand": ".org",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 61
+    },
+    {
+      "yomi": ".pe",
+      "cand": ".pe",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".pe",
+      "cand": ".pe",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".php",
+      "cand": ".php",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 41
+    },
+    {
+      "yomi": ".php",
+      "cand": ".php",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 41
+    },
+    {
+      "yomi": ".pl",
+      "cand": ".pl",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".pl",
+      "cand": ".pl",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".png",
+      "cand": ".png",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 41
+    },
+    {
+      "yomi": ".png",
+      "cand": ".png",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 41
+    },
+    {
+      "yomi": ".pt",
+      "cand": ".pt",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".pt",
+      "cand": ".pt",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 48
+    },
+    {
+      "yomi": ".qa",
+      "cand": ".qa",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".qa",
+      "cand": ".qa",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".ro",
+      "cand": ".ro",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".ro",
+      "cand": ".ro",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".ru",
+      "cand": ".ru",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".ru",
+      "cand": ".ru",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".sa",
+      "cand": ".sa",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".sa",
+      "cand": ".sa",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".se",
+      "cand": ".se",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".se",
+      "cand": ".se",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".sg",
+      "cand": ".sg",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".sg",
+      "cand": ".sg",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".si",
+      "cand": ".si",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".si",
+      "cand": ".si",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 47
+    },
+    {
+      "yomi": ".sk",
+      "cand": ".sk",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".sk",
+      "cand": ".sk",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".th",
+      "cand": ".th",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".th",
+      "cand": ".th",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".tr",
+      "cand": ".tr",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".tr",
+      "cand": ".tr",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".tw",
+      "cand": ".tw",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".tw",
+      "cand": ".tw",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".txt",
+      "cand": ".txt",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 41
+    },
+    {
+      "yomi": ".txt",
+      "cand": ".txt",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 41
+    },
+    {
+      "yomi": ".uk",
+      "cand": ".uk",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".uk",
+      "cand": ".uk",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".us",
+      "cand": ".us",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".us",
+      "cand": ".us",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".za",
+      "cand": ".za",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": ".za",
+      "cand": ".za",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 46
+    },
+    {
+      "yomi": "http://",
+      "cand": "http://",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 37
+    },
+    {
+      "yomi": "http://",
+      "cand": "http://",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 37
+    },
+    {
+      "yomi": "https://",
+      "cand": "https://",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 36
+    },
+    {
+      "yomi": "https://",
+      "cand": "https://",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 36
+    },
+    {
+      "yomi": "index.html",
+      "cand": "index.html",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 40
+    },
+    {
+      "yomi": "index.html",
+      "cand": "index.html",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 40
+    },
+    {
+      "yomi": "index.htm",
+      "cand": "index.htm",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 39
+    },
+    {
+      "yomi": "index.htm",
+      "cand": "index.htm",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 39
+    },
+    {
+      "yomi": "www",
+      "cand": "www",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 38
+    },
+    {
+      "yomi": "www",
+      "cand": "www",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 38
+    }
+  ]
+}

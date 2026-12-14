@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Texte en gras" id="msg_acc_bold_text" />
+  <string src="Attribution des touches" id="msg_acc_button_assign" />
+  <string src="Activer l'attribution des touches personnalisées" id="msg_acc_button_assign_enable" />
+  <string src="Personnaliser l'attribution des touches" id="msg_acc_button_change" />
+  <string src="Annuler le zoom" id="msg_acc_cancel_zoom" />
+  <string src="Contraste élevé" id="msg_acc_contrast" />
+  <string src="Régler les couleurs du texte et de l'arrière-plan pour améliorer la clarté des éléments affichés à l'écran." id="msg_acc_contrast_info" />
+  <string src="Cette fonctionnalité ne peut être utilisée qu'avec la manette 1." id="0x4876DD81" />
+  <string src="Inverser les couleurs" id="msg_acc_invert_colors" />
+  <string src="Texte agrandi" id="msg_acc_larger_text" />
+  <string src="Ajouter au menu rapide" id="msg_acc_quick_menu" />
+  <string src="Ajouter des paramètres d'accessibilité au menu rapide. Pour afficher le menu rapide, maintenez la touche PS enfoncée." id="msg_acc_quick_menu_info" />
+  <string src=" + :" id="0x63A47EB9" />
+  <string src="Accessibilité" id="msg_accessibility" />
+  <string src="Paramètres avancés" id="msg_advanced_settings" />
+  <string src="Noir" id="msg_black" />
+  <string src="Bleu" id="msg_blue" />
+  <string src="Sous-titres" id="msg_cc_captions" />
+  <string src="Couleur d'arrière-plan" id="msg_cc_captions_background_color" />
+  <string src="Opacité d'arrière-plan" id="msg_cc_captions_background_opacity" />
+  <string src="Couleur de fenêtre" id="msg_cc_captions_window_color" />
+  <string src="Opacité de fenêtre" id="msg_cc_captions_window_opacity" />
+  <string src="Personnages" id="msg_cc_characters" />
+  <string src="Couleur" id="msg_cc_characters_color" />
+  <string src="Contours" id="msg_cc_characters_edge" />
+  <string src="Couleur de contour" id="msg_cc_characters_edge_color" />
+  <string src="Police" id="msg_cc_characters_font" />
+  <string src="Opacité" id="msg_cc_characters_opacity" />
+  <string src="Taille" id="msg_cc_characters_size" />
+  <string src="En retrait" id="msg_cc_edge_depressed" />
+  <string src="Ombre portée" id="msg_cc_edge_drop_shadowed" />
+  <string src="Aucun" id="msg_cc_edge_none" />
+  <string src="En relief" id="msg_cc_edge_raised" />
+  <string src="Uniforme" id="msg_cc_edge_uniform" />
+  <string src="This is a sample of the text." id="msg_cc_sample" />
+  <string src="Le système va fermer toutes les applications en cours d'utilisation afin de tenir compte des modifications apportées à vos paramètres.&#xA;Continuer ?" id="0xD9C87BDD" />
+  <string src="Sous-titres" id="msg_closed_captioning" />
+  <string src="Confirmer" id="0x1D41314F" />
+  <string src="Cyan" id="msg_cyan" />
+  <string src="Afficher les sous-titres tel que spécifié par le contenu" id="msg_display_cc_content_specified" />
+  <string src="Police %1" id="0x9DEBE345" />
+  <string src="Vert" id="msg_green" />
+  <string src="Magenta" id="msg_magenta" />
+  <string src="Déplacer" id="0x86D7A92C" />
+  <string src="Rouge" id="msg_red" />
+  <string src="Réinitialiser" id="msg_reset_vb" />
+  <string src="Afficher les sous-titres" id="msg_show_closed_captioning" />
+  <string src="Blanc" id="msg_white" />
+  <string src="Jaune" id="msg_yellow" />
+  <string src="Zoom" id="msg_zoom" />
+</stringset>

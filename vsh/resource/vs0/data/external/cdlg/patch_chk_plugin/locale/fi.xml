@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Sovelluksesta on saatavissa uusi versio." id="0x92D8479C" />
+  <string src="Sovelluksesta on saatavissa uusi versio.&#xA;Sinun on palattava takaisin LiveArea™-näytölle ja suoritettava päivitys.&#xA;Voit päivittää sovelluksen käyttämällä LiveArea™-näytön päivityskuvaketta." id="0x3B975349" />
+  <string src="Sovelluksen viimeisin versio on jo asennettu." id="0xA7CA1358" />
+  <string src="Ladataan sovelluksen päivitystiedostoa...&#xA;Voit tarkastaa latauksen edistymisen ilmoitusluettelosta." id="0x9DB77422" />
+  <string src="Jatka" id="0xE575FEFD" />
+  <string src="Lataa" id="0xA3C8EA77" />
+  <string src="Ladataan sovelluksen päivitystiedostoa...&#xA;Kun lataus on valmis, sinun on palattava takaisin LiveArea™-näytölle ja suoritettava päivitys.&#xA;Voit päivittää sovelluksen käyttämällä LiveArea™-näytön päivityskuvaketta." id="0x16C20204" />
+  <string src="Ei voitu ladata.&#xA;Et voi suorittaa lisää latauksia nyt. Odota hetki ja yritä sitten ladata uudelleen." id="0x162E8F16" />
+  <string src="Ei voitu ladata.&#xA;Muistikortilla ei ole tarpeeksi vapaata tilaa. Vapauta vähintään %1 tilaa muistikortilta ja yritä ladata uudelleen." id="0x14CAE26F" />
+  <string src="PS Vita -korttia ei ole asetettu." id="0x45CEF25C" />
+  <string src="Muistikorttia ei ole asetettu." id="msg_error_no_mc" />
+  <string src="Jotta voit tehdä tämän, sinun on suljettava pelaamasi peli." id="0x26FCB046" />
+  <string src="Yritä uudelleen" id="msg_retry_vb" />
+  <string src="Käynnistä" id="0xDB6A2C26" />
+  <string src="Tämän sovelluksen päivittämiseen tarvitaan käyttöjärjestelmän päivitys. Haluatko peruuttaa sovelluksen päivityksen ja päivittää käyttöjärjestelmän?" id="0xAC710A16" />
+  <string src="Tämän sovelluksen päivitystiedosto on ladattu.&#xA;Haluatko sulkea sovelluksen ja suorittaa päivityksen?" id="0x382B7C4E" />
+  <string src="Päivitä" id="msg_update_vb" />
+  <string src="Versio %1" id="msg_version_variable" />
+</stringset>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="APN" id="msg_apn" />
+  <string src="APN 설정" id="msg_apn_settings" />
+  <string src="접속할 네트워크의 액세스 포인트명(APN) 및 유저명, 비밀번호를 설정합니다. 자세한 사항은 이동통신 사업자에게 문의해 주십시오." id="msg_apn_settings_info" />
+  <string src="자동" id="msg_automatic" />
+  <string src="삭제를 취소하시겠습니까?" id="msg_cancel_delete_conf" />
+  <string src="PIN 변경하기" id="msg_change_pin" />
+  <string src="모두 해제" id="msg_clear_all" />
+  <string src="데이터 로밍" id="msg_data_roaming" />
+  <string src="[데이터 로밍]을 켜기로 설정합니다.&#xA;&#xA;계약 내용에 따라 로밍 요금이 청구되는 경우가 있습니다. 자세한 사항은 이용하시는 이동통신 사업자에게 문의해 주십시오." id="0xAE9D9440" />
+  <string src="APN 설정을 삭제합니다." id="0x226FFBE6" />
+  <string src="선택한 알림을 삭제합니다." id="0x563CED8E" />
+  <string src="현재의 PIN을 입력해 주십시오." id="msg_enter_current_pin" />
+  <string src="PIN을 입력해 주십시오." id="msg_enter_pin" />
+  <string src="PIN 잠금해제 키(PUK)를 입력해 주십시오." id="msg_enter_puk" />
+  <string src="Enter the SIM unblock code." id="msg_enter_sim_unblock_code" />
+  <string src="Enter the SIM unlock code." id="msg_enter_sim_unlock_code" />
+  <string src="선택하신 통신사에 접속하지 못했습니다." id="0xCE7F88BE" />
+  <string src="PIN 잠금을 해제하지 못했습니다.&#xA;이용하시는 이동통신 사업자에게 문의해 주십시오." id="msg_error_cannot_unlock_pin_contact_operator" />
+  <string src="일부 알림을 삭제하지 못했습니다." id="0x999697AE" />
+  <string src="이 기능을 이용하시려면 AT&amp;T DataConnect Pass 세션을 신청하셔야 합니다.&#xA;홈 화면에서 [이동통신사]를 선택하여 진행해 주십시오." id="0x71633739" />
+  <string src="이용할 수 있는 통신사가 없습니다." id="0x517155E8" />
+  <string src="SIM 카드가 들어있지 않습니다.&#xA;이동통신 네트워크 서비스를 사용하시려면 본 기기의 전원을 끄고 SIM 카드를 넣은 후 본 기기를 재기동해 주십시오." id="0xA48B2F66" />
+  <string src="PIN이 틀립니다.&#xA;다시 입력해 주십시오." id="msg_error_pin_incorrect" />
+  <string src="PIN이 잠겨 있습니다.&#xA;잠금을 해제하시려면 PIN 잠금해제 키(PUK)를 입력해야 합니다." id="msg_error_pin_locked_need_puk" />
+  <string src="PIN이 일치하지 않습니다." id="msg_error_pin_mismatch" />
+  <string src="PIN 잠금해제 키(PUK)가 틀립니다. 다시 입력해 주십시오." id="msg_error_puk_incorrect" />
+  <string src="본 기기에 대응하지 않는 SIM 카드가 들어 있습니다.&#xA;&#xA;이동통신 네트워크 서비스를 사용하시려면 본 기기의 전원을 끄고 대응하는 SIM 카드를 넣은 후 본 기기를 재기동해 주십시오." id="0xB903A54A" />
+  <string src="The SIM unblock code is not correct.&#xA;Enter it again." id="0xB724DB71" />
+  <string src="Could not clear this system's SIM lock.&#xA;The mobile network feature has been permanently disabled." id="0x8B921BB8" />
+  <string src="The SIM unlock code is not correct.&#xA;Enter it again." id="0xDC4B45BA" />
+  <string src="You are no longer able to use mobile networks.&#xA;You must enter the SIM unblock code to clear this system's SIM lock." id="0xDBE5717D" />
+  <string src="펌웨어 업데이트" id="msg_firmware_update" />
+  <string src="SIM 카드 잠금" id="msg_lock_sim_card" />
+  <string src="이 설정을 켜기로 하면 SIM 카드가 잠금상태로 설정됩니다." id="msg_lock_sim_card_info" />
+  <string src="수동" id="msg_manual" />
+  <string src="이동통신 네트워크 서비스" id="msg_mobile_network" />
+  <string src="Wi-Fi를 이용할 수 없을 때 이동통신 네트워크 서비스로 접속합니다. 이 설정을 끄기로 하면 이동통신 네트워크 서비스로 접속할 수 없습니다." id="msg_mobile_network_info" />
+  <string src="이동통신 네트워크 서비스 설정" id="msg_mobile_network_settings" />
+  <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
+  <string src="알림이 없습니다." id="0xABBF7526" />
+  <string src="접속되어 있지 않습니다.&#xA;[기내 모드]가 켜져 있습니다." id="0x72209FA4" />
+  <string src="이동통신 사업자로부터의 안내" id="msg_operator_notices" />
+  <string src="이용하시는 통신사가, 선택한 통신사와 로밍 계약을 체결한 경우에만 접속할 수 있습니다.&#xA;또한 계약 내용에 따라 로밍 요금이 청구되는 경우가 있습니다. 자세한 사항은 이용하시는 이동통신 사업자에게 문의해 주십시오." id="0x3AD1333A" />
+  <string src="통신사 설정" id="msg_operator_settings" />
+  <string src="통신사에 접속하는 방법을 설정합니다. [자동]으로 하면 이용 가능한 통신사를 본 기기가 자동으로 선택합니다. [수동]으로 하면 통신사를 선택할 수 있습니다." id="msg_operator_settings_info" />
+  <string src="Prepaid (FOMA High Speed)" id="msg_prepaid_hs_jp" />
+  <string src="Prepaid" id="msg_prepaid_jp" />
+  <string src="새 PIN을 다시 한번 입력해 주십시오." id="msg_reenter_new_pin" />
+  <string src="수동으로 설정하기" id="msg_set_manually" />
+  <string src="새 PIN(4~8 자리)을 설정해 주십시오." id="msg_set_new_pin" />
+  <string src="SIM 카드 설정" id="msg_sim_card_settings" />
+  <string src="남은 횟수: %1" id="msg_times_left_variable" />
+  <string src="★ Clear This System's SIM Lock" id="msg_unlock_system_simlock" />
+  <string src="SIM lock cleared.&#xA;To use a mobile network, restart this system." id="0x43691A5D" />
+</stringset>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Explique o problema (opcional)" id="0xF0AAFC73" />
+  <string src="Sony Interactive Entertainment (&quot;SIE&quot;) gostaria de obter um relatório sobre o problema de software que ocorreu neste sistema.&#xA;O relatório incluirá informações sobre a sua utilização do sistema, bem como informações sobre o seu hardware e software. Poderá ainda conter informações pessoais, tais como informações sobre a sua conta na Sony Entertainment Network, conteúdo guardado no sistema e o seu endereço de correio eletrónico, se estas informações estavam a ser utilizadas no sistema no momento em que ocorreu o problema.&#xA;O relatório será utilizado apenas pela SIE e pelo programador do software que estava a ser utilizado, para melhoramento da qualidade dos produtos e serviços." id="0x90AB7CD7" />
+  <string src="Se pretender comunicar este problema à Sony Interactive Entertainment, leia atentamente a seguinte informação e, em seguida, selecione [OK]." id="0x1DECDF47" />
+  <string src="Pretende comunicar este problema à Sony Interactive Entertainment?" id="0xFD98F2D1" />
+  <string src="Ocorreu um erro na seguinte aplicação." id="0x6EC23E40" />
+  <string src="Ocorreu um erro no software de sistema." id="0xBA7C7BCE" />
+  <string src="Restam %1 minutos" id="msg_minutes_left_variable" />
+  <string src="Comunique este problema" id="msg_report_error" />
+  <string src="O relatório foi enviado.&#xA;Obrigado pela sua cooperação." id="0xBC4F1D39" />
+  <string src="Restam %1 segundos" id="0x95954687" />
+</stringset>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Paramètres de téléchargement automatique des éléments" id="0x5BD44424" />
+  <string src="Le lancement automatique est désactivé. Vous pouvez l'activer dans les Paramètres à partir de l'écran de titre." id="0x0976BE9D" />
+  <string src="Choisissez les jeux dont les informations ne doivent pas être partagées." id="0x235C0A95" />
+  <string src="Unité de distance" id="0xF8FB90F7" />
+  <string src="Paramètres des éléments" id="0x03364294" />
+  <string src="Chargement de la carte..." id="msg_near_loading_map" />
+  <string src="Activez ce paramètre pour que &quot;near&quot; récupère vos données géographiques automatiquement à intervalles réguliers. &quot;near&quot; peut récupérer ces données même s'il n'est pas lancé. Les données géographiques obtenues seront chargées lors de la prochaine mise à jour." id="0x0D3EB8F0" />
+  <string src="Si vous partagez votre ID en ligne, des informations comme vos données géographiques et les jeux auxquels vous avez joué seront partagées avec d'autres joueurs. Vous pourrez ainsi trouver des amis près de vous et échanger des éléments de jeu avec d'autres joueurs. Vous pouvez définir les informations à ne pas partager dans [Jeux privés] et [Zones privées].&#xA;Si vous désactivez ce paramètre, des informations comme vos données géographiques et les jeux auxquels vous avez joué seront envoyées au serveur, mais votre ID en ligne ne sera pas publique." id="0xCD672D3E" />
+  <string src="Réactive l'affichage du didacticiel pour chaque écran." id="0x1538D3C7" />
+  <string src="Si ce paramètre est activé, vous ne pourrez découvrir que des éléments de jeux auxquels vous avez joué.&#xA;Vous ne pourrez plus découvrir d'éléments de jeux auxquels vous n'avez pas encore joué." id="0x88F290A1" />
+  <string src="Revoir le didacticiel" id="0x0AED6CB1" />
+  <string src="Découvrir uniquement des éléments de jeux auxquels j'ai joué." id="0xED3F8418" />
+  <string src="Si vous supprimez toutes vos données de &quot;near&quot;, les éléments de jeu que vous avez découverts, les données sur les personnes que vous avez rencontrées et les données de classement seront effacées. " id="0xE17AA1A5" />
+  <string src="Supprimer toutes les données de &quot;near&quot;" id="0x78AC1514" />
+  <string src="Choisissez les jeux pour lesquels vous souhaitez télécharger automatiquement les éléments." id="0x09FE0899" />
+  <string src="Une erreur est survenue pendant la réactivation du didacticiel." id="0x6B897273" />
+  <string src="Le didacticiel a été réactivé." id="0x9C457994" />
+  <string src="Autoriser &quot;near&quot; à utiliser vos données géographiques." id="0x6E40B6FA" />
+  <string src="Autoriser le système PS Vita à utiliser vos données géographiques." id="0x281682EC" />
+</stringset>

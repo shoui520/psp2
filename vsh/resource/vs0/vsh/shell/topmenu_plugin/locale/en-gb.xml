@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="This application expires on %1.&#xA;However, after you select [Use Now], you will have only %2 minutes to use this application." id="0x196A8882" />
+  <string src="Use Now" id="0x8A9C5A77" />
+  <string src="This application has expired and cannot be started.&#xA;Do you want to look in PlayStation®Store?" id="0xF3FACBC8" />
+  <string src="Chat audio input and output have been switched to [%1]." id="0xD61086CD" />
+  <string src="The system will close all applications in use to reflect the changes to your settings.&#xA;Do you want to continue?" id="0xD9C87BDD" />
+  <string src="The following application will close." id="0xDBD996D0" />
+  <string src="The network session will close and you will go back to the LiveArea™ screen.&#xA;Do you want to continue?" id="0x3C7A21CB" />
+  <string src="This content has not reached its start date and is not available yet." id="0xE1CCB7A5" />
+  <string src="This application has not reached its start date and is not available yet." id="0xE4B54869" />
+  <string src="This content has expired and is no longer available." id="0xA963B33D" />
+  <string src="This application has expired and cannot be started." id="0xE3A39BE7" />
+  <string src="The copyright protection information is not valid." id="msg_copyright_protection_information_invalid" />
+  <string src="The saved data for this application is corrupt.&#xA;Do you want to restore the following saved data that was backed up by this system and then start the application?" id="0x1395DEC6" />
+  <string src="A problem occurred the last time this system was used, and it did not power off correctly." id="0xC0B0D24C" />
+  <string src="The saved data for this application is corrupt.&#xA;To start this application, you must delete your saved data. If you delete your saved data, you will have to start the application from the beginning.&#xA;Do you want to delete the saved data?" id="0x65D76F91" />
+  <string src="Add pages" id="0x8A82F72A" />
+  <string src="Arrange icons" id="0xE9848392" />
+  <string src="Choose backgrounds for pages" id="0x4CFA990E" />
+  <string src="Delete applications" id="0x85A17602" />
+  <string src="Manage applications in folders" id="0xC0BAF022" />
+  <string src="You are in edit mode. You can perform the following actions:" id="0x4FAA26B5" />
+  <string src="To start the application, the setting for [Resolution] will be changed to [%1].&#xA;Do you want to continue?&#xA;&#xA;To change this setting later, go to the home screen and select [Settings] &gt; [Sound &amp; Display]." id="0x8F6E1B40" />
+  <string src="Go to the home screen, select [Settings] &gt; [PlayStation™Network] &gt; [System Activation], activate this system and then install this content. You can install this content by selecting the notification for it in the notification list." id="0xBB293247" />
+  <string src="Could not activate this system.&#xA;Please try again later." id="0xFE9FF86A" />
+  <string src="Cannot start this application.&#xA;You must download the application again from [Download List] in [PS Store]." id="0x1DF465B7" />
+  <string src="Go to the home screen, select [Settings] &gt; [PlayStation™Network] &gt; [System Activation], activate this system and then install the application. You can install the application by selecting the notification for this application in the notification list." id="0xC1223B2B" />
+  <string src="Cannot start this application.&#xA;The owner of this application is another player." id="0x3CD248DC" />
+  <string src="You must sign in to PlayStation™Network to use this application." id="0xF7B36199" />
+  <string src="Saved data could not be restored.&#xA;&#xA;To start this application, you must delete your saved data. If you delete your saved data, you will have to start the application from the beginning.&#xA;Do you want to delete the saved data?" id="0x3367D528" />
+  <string src="A file on the PS Vita card is corrupt." id="0x33045A31" />
+  <string src="Could not activate this system.&#xA;Your account already has %1 portable devices activated for game content. To activate this system, you must first deactivate one of these other portable devices. For details, refer to the user's guide." id="0x4F66B4F0" />
+  <string src="You must insert a memory card to use the application on this PS Vita card." id="0x338DFC50" />
+  <string src="Could not install." id="0x77F396A2" />
+  <string src="Close this application and then install. You can install the application by selecting the notification for this application in the notification list." id="0xC29F0C5C" />
+  <string src="Go to the home screen, select [Settings] &gt; [PlayStation™Network] &gt; [System Activation], activate this system and then update the application. You can update the application using the update icon on the LiveArea™ screen." id="0xB80E5DBE" />
+  <string src="Could not find the application." id="0x351AC947" />
+  <string src="No memory card is inserted." id="msg_error_no_mc" />
+  <string src="No memory card is inserted.&#xA;Your progress on this application will not be saved.&#xA;You cannot insert a memory card while using an application.&#xA;&#xA;Do you still want to start this application?" id="0x93B8400D" />
+  <string src="An error has occurred in the following application." id="0x6EC23E40" />
+  <string src="An error has occurred in the system software." id="0xBA7C7BCE" />
+  <string src="The use of this application is not allowed due to parental controls." id="0x073B4655" />
+  <string src="The use of this content is not allowed due to parental controls." id="0x0305CB59" />
+  <string src="Could not activate this system.&#xA;Your account already has %1 devices activated for PlayStation®Mobile. To activate this system, you must first deactivate one of these other devices. For details, refer to the user's guide." id="0x71FCAB00" />
+  <string src="Could not start the application." id="0x78D452F9" />
+  <string src="Cannot start the application due to region restrictions." id="0x33633CE3" />
+  <string src="If this application is supported by the PlayStation®TV system, update the application." id="0x67FA8BCA" />
+  <string src="This application cannot be used with this system." id="0xAD0AFA76" />
+  <string src="To start this application, you must set the date and time via the Internet.&#xA;Go to the home screen and select [Settings] &gt; [Date &amp; Time] &gt; [Date &amp; Time Settings] &gt; [Set via Internet] &gt; [Set Now]." id="0xC8C5355C" />
+  <string src="Could not activate this system.&#xA;Your account already has %1 portable devices activated for video/music content. To activate this system, you must first deactivate one of these other portable devices. For details, refer to the user's guide." id="0xED1F4838" />
+  <string src="Hint" id="msg_hint" />
+  <string src="Home" id="msg_home" />
+  <string src="This is the home screen. The home screen is where you start applications.&#xA;Tap the [Welcome Park] icon to begin." id="0xCEEC77B3" />
+  <string src="This is the home screen. The home screen is where you start applications.&#xA;You can put many applications on your home screen." id="0x9F7A6BF6" />
+  <string src="You can put many applications on your home screen.&#xA;Flick the screen up and down to move from page to page." id="0xFAA62AAC" />
+  <string src="This is the application's LiveArea™ screen.&#xA;To start the application, tap [Start]." id="0x9555B330" />
+  <string src="This is the application's LiveArea™ screen." id="0x3588A3F0" />
+  <string src="To go back to the LiveArea™ screen from the application, press the PS button." id="0xE43462E7" />
+  <string src="To start the application, select [Start]." id="0x1B9B561F" />
+  <string src="There is not enough free space on the memory card.&#xA;At least %1 more space is needed." id="msg_mc_full_variable_freespace" />
+  <string src="You need the following application." id="msg_need_following_application" />
+  <string src="Cannot find this application.&#xA;Do you want to look in PlayStation®Store?" id="0xE2E5C458" />
+  <string src="Insert a PS Vita card that contains this application." id="0xF427480D" />
+  <string src="To start this application, the PSM runtime package is required.&#xA;The system will install the PSM runtime package." id="0xEFD369F5" />
+  <string src="PS TV System" id="0x7A7A76A2" />
+  <string src="キャンセル" id="0x66A9010C" />
+  <string src="PocketStation™がインストールされていません。&#xA;PlayStation®Storeからダウンロードしてください。" id="0xDC7DFB0F" />
+  <string src="PlayStation®Storeへ" id="0x7C7429E5" />
+  <string src="Preparing to download...&#xA;Please wait." id="0xF0C10BDE" />
+  <string src="A new version of the PSM runtime package is available.&#xA;The update will start." id="0x4E499760" />
+  <string src="The update file for the PSM runtime package has been downloaded.&#xA;Do you want to close the application and perform the update?" id="0xF74289A3" />
+  <string src="This game is streamed using the PlayStation™Now service.&#xA;Download [PlayStation™Now] from PlayStation®Store." id="0x0F777502" />
+  <string src="To close an application, peel the LiveArea™ screen from the upper right to the lower left." id="0x5A15F18F" />
+  <string src="To close an application, press and hold the %1 button until the LiveArea™ screen is peeled." id="0x91F58A2F" />
+  <string src="Report This Problem" id="msg_report_error" />
+  <string src="Sign In" id="msg_sign_in" />
+  <string src="Download the add-on data again." id="0x6C570743" />
+  <string src="Download the application again." id="0xFAFC464F" />
+  <string src="Update the application." id="0x147BBE8C" />
+  <string src="Update the application again." id="0x18ADB62B" />
+  <string src="Update the system software." id="0x6787C895" />
+  <string src="To pause an application and go back to the LiveArea™ screen, press the PS button." id="0xA55FB28E" />
+  <string src="To start [PlayStation™Now], [Control with Buttons on This System] will be turned on.&#xA;&#xA;To change this setting later, go to the home screen and select [Settings] &gt; [System]." id="0x922D915E" />
+  <string src="Free space on the memory card is less than %1." id="0x69972FDC" />
+  <string src="Only the first player to use an application can earn trophies.&#xA;To earn trophies, you must delete all data related to this application and then start the application." id="0x211A328E" />
+  <string src="Only the first player to use an application can earn trophies.&#xA;To earn trophies, you must link the Sony Entertainment Network account of the first player to use this application with this system." id="0x5123F49E" />
+  <string src="You cannot earn trophies in this application.&#xA;Do you still want to start this application?" id="0x5766D57E" />
+  <string src="Update Application" id="msg_update_application" />
+  <string src="Update this application again. You can update the application using the update icon on the LiveArea™ screen." id="0xD7635F8F" />
+  <string src="You must update this application.&#xA;You can update the application using the update icon on the LiveArea™ screen." id="0x8337B618" />
+  <string src="To use this feature, the following application must be updated." id="0xFC441CEF" />
+  <string src="The update file for this application has been downloaded.&#xA;Do you want to close the application and perform the update?" id="0x382B7C4E" />
+  <string src="Do you want to update now?" id="0x4FFE059F" />
+  <string src="Version %1" id="msg_version_variable" />
+</stringset>

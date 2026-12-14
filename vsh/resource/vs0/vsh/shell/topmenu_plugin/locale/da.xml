@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Dette program udløber d. %1.&#xA;Efter du vælger [Brug nu], har du imidlertid kun %2 minutter til at bruge dette program." id="0x196A8882" />
+  <string src="Brug nu" id="0x8A9C5A77" />
+  <string src="Dette program er udløbet og kan ikke startes.&#xA;Ønsker du at kigge i PlayStation®Store?" id="0xF3FACBC8" />
+  <string src="Chatlyd input og output er blevet ændret til [%1]." id="0xD61086CD" />
+  <string src="Systemet lukker alle anvendte programmer for at afspejle ændringerne i dine indstillinger.&#xA;Ønsker du at fortsætte?" id="0xD9C87BDD" />
+  <string src="Følgende program bliver lukket." id="0xDBD996D0" />
+  <string src="Netværkssessionen vil lukke, og du vil vende tilbage til LiveArea™-skærmen.&#xA;Ønsker du at fortsætte?" id="0x3C7A21CB" />
+  <string src="Dette indhold har ikke nået sin startdato og er ikke tilgængeligt endnu." id="0xE1CCB7A5" />
+  <string src="Dette program har ikke nået sin startdato og er ikke tilgængeligt endnu." id="0xE4B54869" />
+  <string src="Dette indhold er udløbet og er ikke længere tilgængeligt." id="0xA963B33D" />
+  <string src="Dette program er udløbet og kan ikke startes." id="0xE3A39BE7" />
+  <string src="De copyright-beskyttelse informationer er ugyldige." id="msg_copyright_protection_information_invalid" />
+  <string src="De gemte data for dette program er defekte.&#xA;Vil du gendanne de følgende gemte data, som blev sikkerhedskopieret af dette system, og derefter starte programmet?" id="0x1395DEC6" />
+  <string src="Der opstod et problem sidste gang dette system blev brugt, og det blev ikke slukket korrekt." id="0xC0B0D24C" />
+  <string src="De gemte data for dette program er defekte.&#xA;Du skal slette dine gemte data for at starte dette program. Hvis du sletter dine gemte data, skal du starte programmet forfra.&#xA;Ønsker du at slette de gemte data?" id="0x65D76F91" />
+  <string src="Tilføje sider" id="0x8A82F72A" />
+  <string src="Arrangere ikoner" id="0xE9848392" />
+  <string src="Vælge baggrunde til sider" id="0x4CFA990E" />
+  <string src="Slette programmer" id="0x85A17602" />
+  <string src="Administrere programmer i mapper" id="0xC0BAF022" />
+  <string src="Du er i redigeringstilstand. Du kan udføre følgende handlinger:" id="0x4FAA26B5" />
+  <string src="For at starte programmet vil indstillingen for [Opløsning] blive ændret til [%1].&#xA;Ønsker du at fortsætte?&#xA;&#xA;For at ændre denne indstilling senere, skal du gå til hjemmeskærmen og vælge [Indstillinger] &gt; [Lyd og display]." id="0x8F6E1B40" />
+  <string src="Gå til hjemmeskærmen, vælg [Indstillinger] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktivér dette system, og installer derefter dette indhold. Du kan installere dette indhold ved at vælge meddelelsen for det i meddelelseslisten." id="0xBB293247" />
+  <string src="Kunne ikke aktivere dette system.&#xA;Prøv venligst igen senere." id="0xFE9FF86A" />
+  <string src="Kan ikke starte dette program.&#xA;Du skal downloade programmet igen fra [Downloadliste] i [PS Store]." id="0x1DF465B7" />
+  <string src="Gå til hjemmeskærmen, vælg [Indstillinger] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktivér dette system, og installer derefter programmet. Du kan installere programmet ved at vælge meddelelsen for dette program i meddelelseslisten." id="0xC1223B2B" />
+  <string src="Kan ikke starte dette program.&#xA;Ejeren af dette program er en anden spiller." id="0x3CD248DC" />
+  <string src="Du skal logge ind til PlayStation™Network for at kunne bruge programmet." id="0xF7B36199" />
+  <string src="Gemte data kunne ikke gendannes.&#xA;&#xA;Du skal slette dine gemte data for at starte dette program. Hvis du sletter dine gemte data, skal du starte programmet forfra.&#xA;Ønsker du at slette de gemte data?" id="0x3367D528" />
+  <string src="En fil på PS Vita-kortet er defekt." id="0x33045A31" />
+  <string src="Kunne ikke aktivere dette system.&#xA;Din konto har allerede %1 transportable enheder, der er aktiveret til spilindhold. For at aktivere systemet skal du først deaktivere en af de andre transportable enheder. Se i brugervejledningen for at få flere oplysninger." id="0x4F66B4F0" />
+  <string src="Du skal indsætte et hukommelseskort for at bruge programmet på dette PS Vita-kort." id="0x338DFC50" />
+  <string src="Kunne ikke installere." id="0x77F396A2" />
+  <string src="Luk dette program og installer derefter. Du kan installere programmet ved at vælge meddelelsen for dette program i meddelelseslisten." id="0xC29F0C5C" />
+  <string src="Gå til hjemmeskærmen, vælg [Indstillinger] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktivér dette system, og opdater derefter programmet. Du kan opdatere programmet ved hjælp af opdateringsikonet på LiveArea™-skærmen." id="0xB80E5DBE" />
+  <string src="Kunne ikke finde programmet." id="0x351AC947" />
+  <string src="Intet hukommelseskort er indsat." id="msg_error_no_mc" />
+  <string src="Intet hukommelseskort er indsat.&#xA;Dit forløb i dette program bliver ikke gemt.&#xA;Du kan ikke indsætte et hukommelsekort, mens et program er i brug.&#xA;&#xA;Ønsker du stadig at starte dette program?" id="0x93B8400D" />
+  <string src="Der er opstået en fejl i følgende program." id="0x6EC23E40" />
+  <string src="En fejl er opstået i systemsoftwaren." id="0xBA7C7BCE" />
+  <string src="Anvendelse af dette program er ikke tilladt på grund af forældrekontrol." id="0x073B4655" />
+  <string src="Anvendelse af dette indhold er ikke tilladt på grund af forældrekontrol." id="0x0305CB59" />
+  <string src="Kunne ikke aktivere dette system.&#xA;Din konto har allerede %1 enheder, der er aktiveret til PlayStation®Mobile. For at aktivere systemet skal du først deaktivere en af disse andre enheder. Se i brugervejledningen for at få flere oplysninger." id="0x71FCAB00" />
+  <string src="Kunne ikke starte programmet." id="0x78D452F9" />
+  <string src="Kan ikke starte programmet på grund af regionsbegrænsninger." id="0x33633CE3" />
+  <string src="Opdater programmet, hvis det understøttes af PlayStation®TV-systemet." id="0x67FA8BCA" />
+  <string src="Dette program kan ikke bruges med systemet." id="0xAD0AFA76" />
+  <string src="For at starte dette program skal du indstille dato og tid via internettet.&#xA;Gå til hjemmeskærm, og vælg [Indstillinger] &gt; [Dato og tid] &gt; [Dato- og tidsindstillinger] &gt; [Indstil via Internet] &gt; [Indstil nu]." id="0xC8C5355C" />
+  <string src="Kunne ikke aktivere dette system.&#xA;Din konto har allerede %1 transportable enheder, der er aktiverede til video- og musikindhold. For at aktivere systemet skal du først deaktivere en af de andre transportable enheder. Se i brugervejledningen for at få flere oplysninger." id="0xED1F4838" />
+  <string src="Vink" id="msg_hint" />
+  <string src="Hjem" id="msg_home" />
+  <string src="Dette er hjemmeskærm. På hjemmeskærm starter du programmer.&#xA;Tryk på ikonet [Velkomstområde] for at begynde." id="0xCEEC77B3" />
+  <string src="Dette er hjemmeskærm. På hjemmeskærm starter du programmer.&#xA;Du kan placere mange programmer på din hjemmeskærm." id="0x9F7A6BF6" />
+  <string src="Du kan placere mange programmer på din hjemmeskærm.&#xA;Rul skærmen op og ned for at gå fra side til side." id="0xFAA62AAC" />
+  <string src="Dette er programmets LiveArea™-skærm.&#xA;Tryk på [Start] for at starte programmet." id="0x9555B330" />
+  <string src="Dette er programmets LiveArea™-skærm." id="0x3588A3F0" />
+  <string src="Tryk på PS-knappen for at vende tilbage til LiveArea™-skærmen." id="0xE43462E7" />
+  <string src="Vælg [Start] for at starte programmet." id="0x1B9B561F" />
+  <string src="Der er ikke nok ledig plads på hukommelseskortet.&#xA;Der er behov for mindst %1 mere plads." id="msg_mc_full_variable_freespace" />
+  <string src="Du skal bruge følgende program." id="msg_need_following_application" />
+  <string src="Kan ikke finde dette program.&#xA;Ønsker du at søge i PlayStation®Store?" id="0xE2E5C458" />
+  <string src="Indsæt et PS Vita-kort, der indeholder dette program." id="0xF427480D" />
+  <string src="Der kræves en PSM kørselspakke for at starte dette program.&#xA;Systemet vil installere PSM kørselspakken." id="0xEFD369F5" />
+  <string src="PS TV-system" id="0x7A7A76A2" />
+  <string src="キャンセル" id="0x66A9010C" />
+  <string src="PocketStation™がインストールされていません。&#xA;PlayStation®Storeからダウンロードしてください。" id="0xDC7DFB0F" />
+  <string src="PlayStation®Storeへ" id="0x7C7429E5" />
+  <string src="Forbereder download...&#xA;Vent venligst." id="0xF0C10BDE" />
+  <string src="En ny version af PSM kørselspakken er tilgængelig.&#xA;Opdateringen vil starte." id="0x4E499760" />
+  <string src="Opdateringsfilen til PSM kørselspakken er blevet downloadet.&#xA;Ønsker du at lukke programmet og udføre opdateringen?" id="0xF74289A3" />
+  <string src="Dette spil bliver streamet ved hjælp af PlayStation™Now-tjenesten.&#xA;Download [PlayStation™Now] fra PlayStation®Store." id="0x0F777502" />
+  <string src="Træk LiveArea™-skærmen fra øverste højre til nederste venstre hjørne for at lukke et program." id="0x5A15F18F" />
+  <string src="Tryk og hold %1-knappen nede, til LiveArea™-skærmen er trukket for at lukke et program." id="0x91F58A2F" />
+  <string src="Rapporter dette problem" id="msg_report_error" />
+  <string src="Log ind" id="msg_sign_in" />
+  <string src="Download add-on dataene igen." id="0x6C570743" />
+  <string src="Download programmet igen." id="0xFAFC464F" />
+  <string src="Opdater programmet." id="0x147BBE8C" />
+  <string src="Opdater programmet igen." id="0x18ADB62B" />
+  <string src="Opdater systemsoftwaren." id="0x6787C895" />
+  <string src="Tryk på PS-knappen for at sætte et program på pause og vende tilbage til LiveArea™-skærmen." id="0xA55FB28E" />
+  <string src="[Betjen med systemets knapper] vil blive aktiveret for at starte [PlayStation™Now].&#xA;&#xA;For at ændre denne indstilling senere, skal du gå til hjemmeskærmen og vælge [Indstillinger] &gt; [System]." id="0x922D915E" />
+  <string src="Den ledige plads på hukommelseskortet er mindre end %1." id="0x69972FDC" />
+  <string src="Kun den første spiller, der anvender et program, kan opnå trophies.&#xA;For at opnå trophies skal du slette alle data relateret til dette program og derefter starte programmet." id="0x211A328E" />
+  <string src="Kun den første spiller, der anvender et program, kan opnå trophies.&#xA;For at opnå trophies skal du tilknytte Sony Entertainment Network-kontoen for den første spiller, der bruger dette program, til systemet." id="0x5123F49E" />
+  <string src="Du kan ikke opnå trophies i dette program.&#xA;Ønsker du stadig at starte dette program?" id="0x5766D57E" />
+  <string src="Opdater program" id="msg_update_application" />
+  <string src="Opdater dette program igen. Du kan opdatere programmet ved hjælp af opdateringsikonet på LiveArea™-skærmen." id="0xD7635F8F" />
+  <string src="Du skal opdatere dette program.&#xA;Du kan opdatere programmet ved hjælp af opdateringsikonet på LiveArea™-skærmen." id="0x8337B618" />
+  <string src="For at anvende denne funktion skal følgende program opdateres." id="0xFC441CEF" />
+  <string src="Opdateringsfilen til dette program er blevet downloadet.&#xA;Ønsker du at lukke programmet og udføre opdateringen?" id="0x382B7C4E" />
+  <string src="Ønsker du at opdatere nu?" id="0x4FFE059F" />
+  <string src="Version %1" id="msg_version_variable" />
+</stringset>

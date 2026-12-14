@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Controle remoto BD" id="0xDE911D67" />
+  <string src="Recurso Bluetooth®" id="msg_bt" />
+  <string src="Dispositivo de áudio" id="msg_bt_audio_device" />
+  <string src="Nome do dispositivo" id="msg_bt_device_name" />
+  <string src="Nome do dispositivo: %1" id="0x17C963B8" />
+  <string src="Configurações do dispositivo Bluetooth®" id="msg_bt_device_settings" />
+  <string src="Dispositivos Bluetooth®" id="msg_bt_devices" />
+  <string src="Dispositivo de interface humana" id="msg_bt_human_interface_device" />
+  <string src="Perfis" id="msg_bt_profile" />
+  <string src="A2DP" id="0x3FD1A2F2" />
+  <string src="AVRCP" id="0xAF247F9B" />
+  <string src="HID" id="0x29425383" />
+  <string src="HSP" id="0x9B55DA7E" />
+  <string src="Se o dispositivo Bluetooth® ao qual você deseja conectar-se não for localizado, consulte o manual de instruções do dispositivo." id="msg_bt_search_information" />
+  <string src="Tipo" id="msg_bt_type" />
+  <string src="Verifique se a seguinte chave de acesso está sendo mostrada no dispositivo Bluetooth®." id="msg_confirm_bt_passkey_bt_device" />
+  <string src="Deseja registrar esse dispositivo Bluetooth®?" id="msg_connect_this_bt_device_conf" />
+  <string src="Conectar" id="msg_connect_vb" />
+  <string src="Conectado. (%1)" id="msg_connected" />
+  <string src="Conectando-se... (%1)" id="msg_connecting" />
+  <string src="Controle sem fio DUALSHOCK™4" id="0x41A5F13F" />
+  <string src="Controle sem fio do sistema PS3™" id="0xD2362A12" />
+  <string src="Desconectar" id="msg_disconnect" />
+  <string src="Insira a chave de acesso do dispositivo Bluetooth®." id="msg_enter_bt_passkey" />
+  <string src="Insira a seguinte chave de acesso no dispositivo Bluetooth® e confirme dentro de 30 segundos." id="0xB4C9C269" />
+  <string src="Não foi possível conectar ao dispositivo Bluetooth®." id="0x165439C8" />
+  <string src="Não foi possível conectar-se ao dispositivo Bluetooth®.&#xA;Esse sistema salva apenas %1 dispositivos Bluetooth®." id="0x240A5F0A" />
+  <string src="Não foi possível conectar-se ao dispositivo Bluetooth®.&#xA;Você só pode conectar até %1 dispositivos Bluetooth® ao mesmo tempo." id="0x2435EF48" />
+  <string src="Não foi possível conectar-se ao dispositivo Bluetooth®.&#xA;Você só pode conectar até %1 dispositivos Bluetooth® desse tipo ao mesmo tempo." id="0x72D8ECB4" />
+  <string src="Não foi possível conectar-se ao dispositivo Bluetooth® dentro do limite de tempo." id="0x2643FD75" />
+  <string src="Não foi possível localizar um perfil compatível com esse sistema." id="0x6D350B5E" />
+  <string src="A chave de acesso pode não estar correta ou o dispositivo Bluetooth® pode ter cancelado a conexão." id="0xEC65CF7E" />
+  <string src="Prioridade do microfone do dispositivo Bluetooth®" id="msg_mic_priority_bt" />
+  <string src="O microfone do dispositivo Bluetooth® terá prioridade sobre o microfone desse sistema." id="msg_mic_priority_bt_info" />
+  <string src="Rede" id="msg_network" />
+  <string src="Não conectado." id="msg_not_connected" />
+  <string src="Não conectado.&#xA;O [Modo avião] está ativado." id="0x72209FA4" />
+  <string src="Não conectado.&#xA;Não há nenhum dispositivo Bluetooth® registrado." id="0x3F059E52" />
+  <string src="Para conectar-se, pressione qualquer botão no dispositivo Bluetooth®." id="0x6CAFADE5" />
+  <string src="Chave de acesso: %1" id="0x39FABA98" />
+  <string src="Pesquisando..." id="msg_searching" />
+  <string src="Desconhecido" id="msg_unknown" />
+  <string src="Controles sem fio" id="msg_wireless_controllers" />
+</stringset>

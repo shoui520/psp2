@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Vuoi consentire a questa applicazione di usare i dati sulla posizione?" id="0x914564A1" />
+  <string src="L'uso dei dati sulla posizione non è consentito a causa dei limiti di età." id="0x10601D30" />
+  <string src="L'uso dei dati sulla posizione non è consentito nel tuo paese/regione." id="0x5AAF0082" />
+  <string src="L'uso dei dati sulla posizione non è consentito a causa del filtro contenuti." id="0xE1FE3C09" />
+  <string src="Impossibile usare questa funzione con questo sistema." id="0x0D3148F7" />
+  <string src="Questo servizio non è disponibile in questo paese o in questa regione." id="msg_error_this_service_unavailable_your_country" />
+  <string src="Dati sulla posizione" id="msg_location_data" />
+  <string src="Per usare i dati sulla posizione, vai alla schermata principale e seleziona [Impostazioni] &gt; [Dati sulla posizione], quindi attiva [Usa dati sulla posizione].&#xA;Vuoi modificare questa impostazione adesso?" id="0xA1D4342B" />
+  <string src="Puoi modificare questa impostazione andando alla schermata principale e selezionando [Impostazioni] &gt; [Dati sulla posizione]." id="0xDF706CAA" />
+  <string src="No" id="msg_no" />
+  <string src="OK" id="msg_ok" />
+  <string src="Questa applicazione usa i dati sulla posizione." id="0x01350D58" />
+  <string src="Sì" id="msg_yes" />
+</stringset>

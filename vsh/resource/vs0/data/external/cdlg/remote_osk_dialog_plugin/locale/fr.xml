@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Terminé" id="msg_osk_enter" />
+  <string src="OK" id="msg_osk_go" />
+  <string src="Recherche" id="msg_search" />
+  <string src="Lorsque vous êtes invité à saisir du texte sur le système PS4™, vous pouvez utiliser cet écran." id="0x5B72C0D9" />
+</stringset>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Kopieringsstatus" id="msg_copy_status" />
+  <string src="Vis på skærm" id="msg_display_on_screen" />
+  <string src="Downloadstatus" id="msg_download_status" />
+  <string src="Venneanmodninger" id="msg_friend_requests" />
+  <string src="Oplyst meddelelsesindikator" id="msg_light_up_notification_lamp" />
+  <string src="Lys i PS-knap" id="msg_light_up_psbutton" />
+  <string src="Afspil lyd" id="msg_make_sound" />
+  <string src="Aktivér Meddelelsesalarm" id="msg_notification_alert" />
+  <string src="Meddelelsen" id="msg_notifications" />
+  <string src="Venners onlinestatus" id="msg_online_status_friends" />
+  <string src="Opdateringsstatus for LiveArea™-skærmen" id="msg_update_status_livearea" />
+</stringset>

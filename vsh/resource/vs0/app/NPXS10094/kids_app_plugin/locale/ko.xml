@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="PlayStation™Network에 대하여" id="0xD9934F0C" />
+  <string src="PlayStation™Network는 PlayStation® 제품의 즐거움을 한층 넓혀줄 온라인 서비스입니다.&#xA;&#xA;Sony Entertainment Network의 계정을 작성하여 PlayStation™Network에 로그인하면 아래의 일이 가능합니다." id="0x93BF7876" />
+  <string src="다른 플레이어와 대화하거나 메시지 교환하기" id="0x4184C1B6" />
+  <string src="다른 플레이어와 친구되기" id="0xB0EDC2CF" />
+  <string src="온라인 게임 플레이하기" id="0x3F6D80B4" />
+  <string src="PlayStation®Store에서 구매하기" id="0x05716C91" />
+  <string src="자녀의 계정(서브 계정)에 대해 구매시의 사용한도액을 설정하거나 대화 기능의 이용을 제한할 수 있습니다." id="0x9BF6078B" />
+  <string src="연령제한에 대하여" id="msg_about_ratings_pc" />
+  <string src="레벨 %1: %2 세 이상" id="0x165FC81E" />
+  <string src="표시된 연령은 참고를 위한 것입니다. 자녀에게 적절한 레벨로 설정을 변경해 주십시오." id="0xE2C12B9A" />
+  <string src="돌아가기" id="msg_back" />
+  <string src="이 애플리케이션으로 인터넷의 웹 사이트를 볼 수 있습니다." id="0x92B38D91" />
+  <string src="자녀가 본 기기로 플레이하는 시간을 오늘만 늘리거나 줄일 수 있습니다." id="0xFAC97F49" />
+  <string src="비밀번호 변경하기" id="msg_change_passcode" />
+  <string src="설정을 변경하기 위해 사용중인 모든 애플리케이션을 종료합니다.&#xA;계속하시겠습니까?" id="0xD9C87BDD" />
+  <string src="제한하지 않음" id="msg_do_not_restrict" />
+  <string src="이 애플리케이션으로 보유한 이메일 계정을 이용하여 이메일을 확인하거나 보내거나 받을 수 있습니다." id="0xFBFD1826" />
+  <string src="http://doc.dl.playstation.net/doc/legal/" id="0xC4661A3B" />
+  <string src="기능" id="msg_features" />
+  <string src="1 일당 플레이 시간 제한" id="0x8FEEBD4B" />
+  <string src="금요일" id="msg_friday_cap" />
+  <string src="게임" id="msg_games" />
+  <string src="알아두기" id="msg_hint" />
+  <string src="시간" id="msg_hours" />
+  <string src="레벨 %1" id="msg_level_variable" />
+  <string src="LiveArea™로 돌아오시려면 PS 버튼을 눌러 주십시오." id="0x4AEAF53B" />
+  <string src="위치 데이터" id="msg_location_data" />
+  <string src="분" id="msg_minutes" />
+  <string src="월요일" id="msg_monday_cap" />
+  <string src="끄기" id="msg_off" />
+  <string src="1일 %1까지" id="0x39CAF7B7" />
+  <string src="자녀보호 기능" id="msg_parental_controls" />
+  <string src="차단" id="0x32400CCC" />
+  <string src="본 기기의 기능 이용을 제한합니다." id="0x029D5E3F" />
+  <string src="아래 등급의 게임을 플레이할 수 있습니다." id="0xD096DC8A" />
+  <string src="아래의 레벨에 따라 게임 및 비디오의 이용을 제한합니다." id="0xD2B0C909" />
+  <string src="이 애플리케이션으로 자녀가 본 기기를 플레이하는 시간 및 이용 가능한 기능을 제한할 수 있습니다." id="0xE6D0BF6E" />
+  <string src="위치 데이터는 GPS 및 Wi-Fi 액세스 포인트, 모바일 네트워크 기지국으로부터 취득하여 일부 애플리케이션에서 다양한 목적으로 이용됩니다. 위치 데이터의 이용을 차단하지 않으면 자녀의 위치를 타인이 알 가능성이 있습니다." id="0xD043B4A2" />
+  <string src="위치 데이터는 Wi-Fi 액세스 포인트로부터 취득하여 일부 애플리케이션에서 다양한 목적으로 이용됩니다. 위치 데이터의 이용을 차단하지 않으면 자녀의 위치를 타인이 알 가능성이 있습니다." id="0xBC0B7FC3" />
+  <string src="차단하지 않음" id="0x803D03B1" />
+  <string src="제한 없음" id="0xB6D777DC" />
+  <string src="일부 차단" id="0x0E688EA2" />
+  <string src="본 기기에서 플레이 할 시간을 제한합니다." id="0x012FE234" />
+  <string src="요일별 제한" id="0xD65B305D" />
+  <string src="오늘만 변경하기" id="0x8E1028D4" />
+  <string src="자녀가 본 기기로 플레이하는 시간을 오늘만 늘리거나 줄일 수 있습니다. 이 설정은 날짜가 바뀔 때까지 유효합니다." id="0xC2BFDE31" />
+  <string src="* 자녀가 유해한 웹사이트에 접속하지 못하도록 하는 보안 서비스에 가입할 수 있습니다." id="0x6C2BE848" />
+  <string src="플레이 시간" id="0xD13E80E5" />
+  <string src="* 이 애플리케이션을 사용하는 시간과 시스템 소프트웨어를 업데이트하는 시간은 플레이 시간에 포함되지 않습니다." id="0xFD88A493" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+  <string src="이 애플리케이션에서 게임이나 비디오와 같은 콘텐츠의 온라인 쇼핑을 하실 수 있습니다. 게임 체험판이나 홍보 영상도 무료로 다운로드할 수 있습니다." id="0xE7040418" />
+  <string src="잔여 시간" id="msg_remaining_duration" />
+  <string src="오늘 플레이할 수 있는 잔여 시간" id="0x142EC76A" />
+  <string src="요일별 플레이 시간 제한" id="0x5B99501D" />
+  <string src="토요일" id="msg_saturday_cap" />
+  <string src="일요일" id="msg_sunday_cap" />
+  <string src="목요일" id="msg_thursday_cap" />
+  <string src="보호자님께:" id="msg_to_parent" />
+  <string src="Trend Micro Web Security" id="msg_trendmicro" />
+  <string src="화요일" id="msg_tuesday_cap" />
+  <string src="사용자 가이드" id="msg_users_guide" />
+  <string src="수요일" id="msg_wednesday_cap" />
+</stringset>

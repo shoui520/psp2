@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="컨트롤러 %1의 배터리 전력 레벨이 낮아져 있습니다." id="0x63D6EAFD" />
+  <string src="현재의 비밀번호를 입력해 주십시오." id="msg_enter_current_passcode" />
+  <string src="자녀보호 기능을 위한 비밀번호를 입력해 주십시오." id="0x9259FDD8" />
+  <string src="화면잠금 해제를 위한 비밀번호를 입력해 주십시오." id="0xBAAA38F8" />
+  <string src="비밀번호가 틀립니다." id="msg_error_passcode_incorrect" />
+  <string src="비밀번호가 틀립니다.&#xA;다시 입력해 주십시오.&#xA;(남은 횟수: %1)" id="0xA07755BF" />
+  <string src="일정 시간이 경과할 때까지 화면잠금을 해제할 수 없게 되었습니다.&#xA;나중에 다시 시도해 주십시오." id="0x4BA5296B" />
+  <string src="비밀번호가 일치하지 않습니다." id="0xD7729D8F" />
+  <string src="USB 기기에 더 이상 전력을 공급할 수 없습니다.&#xA;USB 기기를 분리해 주십시오." id="0x13BD7346" />
+  <string src="본 기기의 본체 온도가 매우 높습니다. 대기 모드에 들어갑니다." id="0x816BA07F" />
+  <string src="전원 끄기" id="msg_power_off" />
+  <string src="모든 애플리케이션을 종료한 후 본 기기의 전원을 끕니다. 전원 코드를 빼기 전에 이쪽을 선택해 주십시오.&#xA;&#xA;다음에 전원을 켤 때는 본체의 전원 버튼을 눌러 주십시오." id="0x544D19AA" />
+  <string src="PS 버튼을 눌러 주십시오." id="msg_press_ps_button" />
+  <string src="새 비밀번호를 다시 한번 입력해 주십시오." id="0x03A07570" />
+  <string src="비밀번호를 다시 한번 입력해 주십시오." id="0x431E5B32" />
+  <string src="새 비밀번호를 설정해 주십시오." id="msg_set_new_passcode" />
+  <string src="자녀보호 기능을 위한 비밀번호를 설정해 주십시오." id="0x1DFC949B" />
+  <string src="화면잠금 해제를 위한 비밀번호를 설정해 주십시오." id="0x8BD6AFE9" />
+  <string src="대기하기" id="msg_standby" />
+  <string src="다음에 사용할 때 빠르게 전원을 켤 수 있습니다. 또한 무선 컨트롤러를 충전할 수 있습니다. 대기 모드 중에는 전원 코드를 빼지 마십시오.&#xA;&#xA;다음에 전원을 켤 때는 무선 컨트롤러의 PS 버튼을 눌러 주십시오." id="0xB1894295" />
+  <string src="이 기기에는 대응하지 않습니다." id="0xD826FADB" />
+  <string src="더 이상 무선 컨트롤러를 접속할 수 없습니다." id="0xD38DFCDA" />
+</stringset>

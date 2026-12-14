@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Starten der Anwendung gescheitert." id="0xC67DC466" />
+  <string src="Nicht genügend freier Speicherplatz auf der Speicherkarte." id="msg_mc_full" />
+  <string src="Starten der Anwendung wird vorbereitet ..." id="msg_preparing_start_application" />
+  <string src="Nicht genügend Speicherplatz, um Trophäen-Informationen zu speichern.&#xA;Die Trophäen-Informationen der folgenden Anwendung werden gelöscht. Möchtest du fortfahren?" id="0x4B303AAB" />
+  <string src="* Diese Trophäen-Informationen sind nicht auf dem Server gespeichert." id="0xC667793A" />
+</stringset>

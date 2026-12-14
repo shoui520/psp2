@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Anslut till operatörens webbplats" id="0x18CED72C" />
+  <string src="Kunde inte ansluta till något nätverk.&#xA;Om du anmäler dig till en mobil nätverkstjänst kan du ansluta till ett nätverk även när du inte har tillgång till en åtkomstpunkt för Wi-Fi. Du hittar mer information om tillgängliga mobilabonnemang via operatörens webbplats under [Mobiloperatör]." id="0x12690FE6" />
+  <string src="Ett problem har inträffat med en funktion i det mobila nätverket.&#xA;Kontakta teknisk support om du vill ha hjälp." id="0x1A5F02E9" />
+  <string src="Din anslutning till det mobila nätverket har avbrutits.&#xA;Du hittar mer information om ditt mobilabonnemang via operatörens webbplats under [Mobiloperatör]." id="0x74A07C67" />
+  <string src="SIM-kortet har tagits bort.&#xA;Du måste stänga av det här systemet innan du sätter i eller tar bort SIM-kortet.&#xA;&#xA;Om du vill använda det mobila nätverket stänger du av det här systemet, sätter i SIM-kortet och startar sedan om det här systemet." id="0x4313D568" />
+  <string src="Det här systemet är varmt. [Mobilt nätverk] har stängts av." id="0xFD3F5273" />
+  <string src="Du har nya meddelanden." id="msg_notification_new_message" />
+  <string src="Operatörsmeddelande" id="msg_operator_notices" />
+  <string src="SIM-kortet har satts i.&#xA;Du måste stänga av det här systemet innan du sätter i eller tar bort SIM-kortet.&#xA;&#xA;Det här systemet startar om." id="0x66BE45EC" />
+  <string src="Starta [Mobiloperatör]" id="msg_start_network_operator" />
+  <string src="Du måste uppdatera den inbyggda programvaran för mobilt nätverk." id="0x28EA9350" />
+</stringset>

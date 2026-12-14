@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Ajuda" id="0x8C1E0C5C" />
+  <string src="Botão de Download" id="msg_near_download_button" />
+  <string src="Ponto de &quot;!&quot;" id="0xF94F303E" />
+  <string src="Período disponível" id="0xA2FA3BA9" />
+  <string src="Ícone do jogo" id="msg_near_game_icon" />
+  <string src="Detalhes dos produtos" id="0x52314B59" />
+  <string src="Toque para fazer o download de produtos." id="0x25185818" />
+  <string src="Exibido ao lado dos produtos que você descobriu pela primeira vez." id="0x8C7F9F1E" />
+  <string src="Os produtos cuja disponibilidade já venceu desaparecerão." id="0xE0201FE0" />
+  <string src="Toque para iniciar o jogo." id="0x5D032341" />
+  <string src="Mostra informações detalhadas sobre os produtos que você descobriu." id="0x034ECD9D" />
+  <string src="Toque para bloquear produtos. Os produtos bloqueados não serão deletados, mesmo que você exceda o número máximo de produtos." id="0x31E6AAE7" />
+  <string src="Toque para exibir a tela Perfil." id="0x6C21399C" />
+  <string src="Toque para acessar a PlayStation®Store e ver informações sobre o jogo." id="0x888B93C9" />
+  <string src="Aparecerá na lista de produtos não enviados." id="0xE8792704" />
+  <string src="Aparecerá na lista de produtos não enviados." id="0x28F180C8" />
+  <string src="Aparecerá na lista de produtos enviados." id="0x29E519FE" />
+  <string src="Toque para ver uma lista dos jogos que você jogou mais recentemente." id="0xC6696A9F" />
+  <string src="Bloquear" id="0xF7C6DA9B" />
+  <string src="Avatar do jogador" id="msg_near_player_avatar" />
+  <string src="Ícone de não enviados" id="0xD01FA442" />
+  <string src="Não enviados" id="0xA3BB4A51" />
+  <string src="Enviados" id="0x83D47E19" />
+  <string src="Você" id="0x96EDB0AE" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+</stringset>

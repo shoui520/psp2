@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Dispositivos" id="msg_accessories" />
+  <string src="Se ha registrado el mando a distancia de BD." id="0xBE4F2280" />
+  <string src="Dispositivos Bluetooth®" id="msg_bt_devices" />
+  <string src="倉頡" id="msg_cangjie" />
+  <string src="Número de mando" id="msg_controller_number" />
+  <string src="Activar vibración" id="msg_enable_vibration" />
+  <string src="No se ha podido conectar al dispositivo Bluetooth®." id="0x165439C8" />
+  <string src="No se ha podido conectar al dispositivo Bluetooth®.&#xA;El sistema puede guardar únicamente %1 dispositivos Bluetooth®." id="0x240A5F0A" />
+  <string src="No se ha podido conectar al dispositivo Bluetooth® dentro del tiempo límite." id="0x2643FD75" />
+  <string src="No se ha podido encontrar un perfil compatible con el sistema." id="0x6D350B5E" />
+  <string src="Puede que la clave de acceso no sea correcta, o que el dispositivo Bluetooth® haya cancelado la conexión." id="0xEC65CF7E" />
+  <string src="Teclado externo" id="msg_external_keyboard" />
+  <string src="Rápida" id="msg_fast" />
+  <string src="入力方式" id="msg_ja_input_method" />
+  <string src="かな" id="msg_ja_kana" />
+  <string src="ローマ字" id="msg_ja_romaji" />
+  <string src="Repetición de tecla (demora)" id="msg_key_repeat_delay" />
+  <string src="Repetición de tecla (velocidad)" id="msg_key_repeat_rate" />
+  <string src="Chino - Simplificado" id="msg_language_cn_s" />
+  <string src="Chino - Tradicional" id="msg_language_cn_t" />
+  <string src="Alemán (Suiza)" id="msg_language_de_ch" />
+  <string src="Alemán (Alemania)" id="msg_language_de_de" />
+  <string src="Danés" id="msg_language_dk" />
+  <string src="Inglés (Reino Unido)" id="msg_language_en_uk" />
+  <string src="Inglés (Estados Unidos)" id="msg_language_en_us" />
+  <string src="Español" id="msg_language_es" />
+  <string src="Finlandés" id="msg_language_fi" />
+  <string src="Francés (Bélgica)" id="msg_language_fr_be" />
+  <string src="Francés (Canadá)" id="msg_language_fr_ca" />
+  <string src="Francés (Suiza)" id="msg_language_fr_ch" />
+  <string src="Francés (Francia)" id="msg_language_fr_fr" />
+  <string src="Italiano" id="msg_language_it" />
+  <string src="Japonés" id="msg_language_jp" />
+  <string src="Coreano" id="msg_language_kr" />
+  <string src="Holandés" id="msg_language_nl" />
+  <string src="Noruego" id="msg_language_no" />
+  <string src="Polaco" id="msg_language_pl" />
+  <string src="Portugués (Brasil)" id="msg_language_pt_br" />
+  <string src="Portugués (Portugal)" id="msg_language_pt_pt" />
+  <string src="Ruso" id="msg_language_ru" />
+  <string src="Sueco" id="msg_language_se" />
+  <string src="Turco" id="msg_language_tr" />
+  <string src="Larga" id="msg_long" />
+  <string src="Normal" id="msg_nrml" />
+  <string src="拼音（香港）" id="msg_pinyin_hongkong" />
+  <string src="拼音（台灣）" id="msg_pinyin_taiwan" />
+  <string src="Registrar mando a distancia de BD" id="msg_register_bd_remote_controller" />
+  <string src="Mantén pulsados los botones START y ENTER del mando a distancia de BD y espera hasta que cambie la pantalla para soltar los botones." id="0xCD9DDA5C" />
+  <string src="Corta" id="msg_short" />
+  <string src="Lenta" id="msg_slow" />
+  <string src="輸入法" id="msg_tc_input_method" />
+  <string src="Tipo" id="msg_type" />
+  <string src="Mandos inalámbricos" id="msg_wireless_controllers" />
+  <string src="注音" id="msg_zhuyin" />
+</stringset>

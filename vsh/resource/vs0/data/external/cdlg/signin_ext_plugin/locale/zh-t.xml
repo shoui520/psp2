@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="同意" id="msg_accept" />
+  <string src="修正電子郵件位址" id="0x3887A5A3" />
+  <string src="可依照以下步驟修正電子郵件位址。" id="0x976C1117" />
+  <string src="使用個人電腦進入以下網站。" id="0xC0B25283" />
+  <string src="使用&quot;%1&quot;登入。" id="0xB956EA1F" />
+  <string src="出生日期" id="msg_date_of_birth" />
+  <string src="日" id="msg_dd" />
+  <string src="（電子郵件位址）" id="0x7BDF597D" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="通知郵件已傳送至 &quot;%1&quot; 。&#xA;請遵循通知郵件上記載的指示，使用個人電腦變更密碼。" id="0xCFEF0105" />
+  <string src="若此電子郵件位址無效，請取消此項操作。" id="0x4CC124E8" />
+  <string src="遇此情形時，請準備有效的電子郵件位址，並聯絡消費者服務中心，以取得必要協助。" id="0xAFA4C918" />
+  <string src="" id="0x128E2B03" />
+  <string src="通知郵件已傳送至 &quot;%1&quot; 。&#xA;請遵循訊息內記載的指示完成手續。" id="0x353BC01D" />
+  <string src="通知郵件將由PlayStation™Network傳送至以下的電子郵件位址。&#xA;請遵循通知郵件上記載的指示，使用個人電腦變更密碼。" id="0x0966AF96" />
+  <string src="請確認符合以下條件，並輸入密碼。" id="0x21FE7D2C" />
+  <string src="您輸入的資料無法使用。" id="0x305E6DDF" />
+  <string src="無法確認電子郵件位址。郵件訊息已傳送至&quot;%1&quot;。請遵循訊息內記載的指示完成手續。" id="0x3ACC69B1" />
+  <string src="您輸入了無效的文字。" id="0xD25537E8" />
+  <string src="使用條款／用戶合約與私隱政策已變更。&#xA;登入前需先再次同意使用條款／用戶合約及私隱政策。" id="0x34055AB3" />
+  <string src="您的帳戶（副帳戶）無法進行此項操作。請向主帳戶（監護人）提出執行此項操作的請求。&#xA;&#xA;＜監護人請注意＞&#xA;若不清楚副帳戶的密碼，請利用個人電腦進入以下網站並使用主帳戶登入，或透過PS3™進行登入，再變更副帳戶的密碼。&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
+  <string src="輸入的登入ID（電子郵件位址）不正確。" id="0x462FD403" />
+  <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
+  <string src="語言" id="msg_language" />
+  <string src="月" id="msg_mm" />
+  <string src="您必須同意使用條款／用戶合約及私隱政策才能開始利用PlayStation™Network的服務。&#xA;&#xA;確定要取消登入嗎？" id="0x44BA1BEF" />
+  <string src="繼續" id="msg_next" />
+  <string src="不同意" id="msg_not_accept" />
+  <string src="＜重要＞" id="msg_notices" />
+  <string src="若在此畫面選擇[OK]，將傳送通知郵件至&quot;%1&quot; 。&#xA;請遵循通知郵件上記載的指示，使用個人電腦變更密碼。" id="0x8F322688" />
+  <string src="再輸入密碼" id="msg_password_reenter" />
+  <string src="請輸入至少8字以上的密碼。" id="0xFE9BC4DB" />
+  <string src="* 同時包含英文字母和數字，最少8字以上" id="0x0D7F17E3" />
+  <string src="需同時包含英文字母和數字。" id="0xBDC9EA3D" />
+  <string src="請勿連續輸入3字以上的相同文字。" id="0x60695FB3" />
+  <string src="請於兩處正確輸入密碼。" id="0x33750881" />
+  <string src="英文字母有大小寫的區分。" id="0x6C6D342D" />
+  <string src="無法使用登入ID（電子郵件位址）或線上ID。" id="0xA7DA53ED" />
+  <string src="請勿使用其他帳戶或服務所使用的密碼。" id="0x9F38B5A5" />
+  <string src="請使用與之前不同的新密碼。" id="0x9BF6DAD5" />
+  <string src="請確認已符合以下條件，並重新輸入密碼。" id="0x970B278B" />
+  <string src="更新" id="msg_refresh_vb" />
+  <string src="已變更密碼。" id="0x3D421641" />
+  <string src="再次傳送訊息" id="msg_send_message_again" />
+  <string src="請設定新密碼。" id="msg_set_new_password" />
+  <string src="登入ID" id="msg_signin_id" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="使用條款及用戶合約／私隱政策" id="msg_tosua_pp" />
+  <string src="年" id="msg_yyyy" />
+</stringset>

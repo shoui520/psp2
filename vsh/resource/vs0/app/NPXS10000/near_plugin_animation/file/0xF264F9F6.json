@@ -1,0 +1,65 @@
+{
+  "format": "near_anim",
+  "num_frames": 11,
+  "start_frame": 10,
+  "loop_frame": -1,
+  "frame_dt": "0.016666668",
+  "nodes": [
+    {
+      "type": 8,
+      "parent": -1,
+      "widget": "0xF264F9F6",
+      "channels": {
+        "vis": 1,
+        "scale_x": [
+          1.04829,
+          1.04369,
+          1.03704,
+          1.02915,
+          1.02085,
+          1.01296,
+          1.00631,
+          1.00171,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "scale_y": [
+          1.04829,
+          1.04369,
+          1.03704,
+          1.02915,
+          1.02085,
+          1.01296,
+          1.00631,
+          1.00171,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "scale_z": 1.0,
+        "pos_x": 0.0,
+        "pos_y": 0.0,
+        "pos_z": 1.0,
+        "rot_x": 0.0,
+        "rot_y": 0.0,
+        "rot_z": 0.0,
+        "rot_w": 0.0,
+        "color": [
+          "#FFFFFF1C",
+          "#FFFFFF39",
+          "#FFFFFF55",
+          "#FFFFFF71",
+          "#FFFFFF8E",
+          "#FFFFFFAA",
+          "#FFFFFFC6",
+          "#FFFFFFE3",
+          "#FFFFFFFF",
+          "#FFFFFFFF",
+          "#FFFFFFFF"
+        ]
+      },
+      "pad_hex": "0x6F632068"
+    }
+  ]
+}

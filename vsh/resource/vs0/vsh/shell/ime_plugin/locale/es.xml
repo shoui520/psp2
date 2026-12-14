@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="五十音" id="msg_50on" />
+  <string src="倉頡" id="msg_cangjie" />
+  <string src="Introduce la clave para desbloquear la pantalla." id="0xBAAA38F8" />
+  <string src="Chino - Simplificado" id="msg_language_cn_s" />
+  <string src="Chino - Tradicional" id="msg_language_cn_t" />
+  <string src="Chino - Tradicional (Hong Kong)" id="msg_language_cn_t_hongkong" />
+  <string src="Chino - Tradicional (Taiwán)" id="msg_language_cn_t_taiwan" />
+  <string src="Alemán" id="msg_language_de" />
+  <string src="Danés" id="msg_language_dk" />
+  <string src="Inglés (Reino Unido)" id="msg_language_en_uk" />
+  <string src="Inglés (Estados Unidos)" id="msg_language_en_us" />
+  <string src="Español" id="msg_language_es" />
+  <string src="Finlandés" id="msg_language_fi" />
+  <string src="Francés" id="msg_language_fr" />
+  <string src="Italiano" id="msg_language_it" />
+  <string src="Japonés" id="msg_language_jp" />
+  <string src="Coreano" id="msg_language_kr" />
+  <string src="Holandés" id="msg_language_nl" />
+  <string src="Noruego" id="msg_language_no" />
+  <string src="Polaco" id="msg_language_pl" />
+  <string src="Portugués (Brasil)" id="msg_language_pt_br" />
+  <string src="Portugués (Portugal)" id="msg_language_pt_pt" />
+  <string src="Ruso" id="msg_language_ru" />
+  <string src="Sueco" id="msg_language_se" />
+  <string src="Turco" id="msg_language_tr" />
+  <string src="Alt + Intro: salto de línea" id="0xCC1F4158" />
+  <string src="拼音" id="msg_pinyin" />
+  <string src="Estándar (QWERTY)" id="msg_standard_qwerty" />
+  <string src="注音" id="msg_zhuyin" />
+</stringset>

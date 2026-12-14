@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Веб-браузер" id="0x14258F7F" />
+  <string src="Справка" id="0x8C1E0C5C" />
+  <string src="Знак &quot;Галочка&quot;" id="msg_near_check_mark" />
+  <string src="Знак &quot;!&quot; " id="0xF94F303E" />
+  <string src="Значок игры" id="msg_near_game_icon" />
+  <string src="Сила притяжения" id="0xCF1A4775" />
+  <string src="Это среднее значение рейтинга популярности. Рейтинг популярности игры показывает популярность этой игры." id="0x1CD51E94" />
+  <string src="Отображается рядом с вашими играми." id="0x94F8FAC5" />
+  <string src="Отображается рядом с играми, которые вы обнаружили впервые." id="0x8E508330" />
+  <string src="Нажать, чтобы начать игру." id="0x5D032341" />
+  <string src="Нажать, чтобы открыть веб-браузер и выполнить поиск по названию игры." id="0x13BD174B" />
+  <string src="Отображает число людей, играющих в игру." id="0xE6B159AF" />
+  <string src="Позволяет увидеть, что думают игроки об игре." id="0xD0BE1484" />
+  <string src="Нажать для отображения смайликов встреченных вами людей." id="0xBE8D3868" />
+  <string src="Нажать для отображения смайликов людей, с которыми вы играли через PlayStation®Network." id="0x538EE0C4" />
+  <string src="Нажать для отображения смайликов ваших друзей." id="0xDEAD7FEB" />
+  <string src="Нажать для перехода в PlayStation®Store и просмотра информации об игре." id="0x888B93C9" />
+  <string src="Количество игроков" id="msg_near_number_of_people_playing" />
+  <string src="Голос игроков" id="0xACA4E230" />
+  <string src="Друзья" id="0x09C00D56" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+</stringset>

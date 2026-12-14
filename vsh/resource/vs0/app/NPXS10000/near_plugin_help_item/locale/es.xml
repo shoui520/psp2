@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Ayuda" id="0x8C1E0C5C" />
+  <string src="Botón de descarga" id="msg_near_download_button" />
+  <string src="Exclamación" id="0xF94F303E" />
+  <string src="Periodo de disponibilidad" id="0xA2FA3BA9" />
+  <string src="Icono del juego" id="msg_near_game_icon" />
+  <string src="Detalles de Objetos" id="0x52314B59" />
+  <string src="Toca para descargar Objetos." id="0x25185818" />
+  <string src="Se muestra al lado de los Objetos que has descubierto por primera vez." id="0x8C7F9F1E" />
+  <string src="Una vez transcurrido el periodo de disponibilidad de un Objeto, este desaparecerá." id="0xE0201FE0" />
+  <string src="Toca para empezar a jugar." id="0x5D032341" />
+  <string src="Muestra información detallada sobre los Objetos que has descubierto." id="0x034ECD9D" />
+  <string src="Toca para bloquear Objetos. Los Objetos bloqueados no se eliminarán, incluso aunque superes el límite de Objetos." id="0x31E6AAE7" />
+  <string src="Toca para ver la pantalla de perfil." id="0x6C21399C" />
+  <string src="Toca para ir a PlayStation®Store y ver información sobre el juego." id="0x888B93C9" />
+  <string src="Aparecerá en la lista de Objetos no enviados." id="0xE8792704" />
+  <string src="Aparecerá en la lista de Objetos no enviados." id="0x28F180C8" />
+  <string src="Aparecerá en la lista de Objetos enviados." id="0x29E519FE" />
+  <string src="Toca para ver un listado de tus juegos más recientes." id="0xC6696A9F" />
+  <string src="Bloquear" id="0xF7C6DA9B" />
+  <string src="Avatar del jugador" id="msg_near_player_avatar" />
+  <string src="Icono no enviado" id="0xD01FA442" />
+  <string src="No enviado" id="0xA3BB4A51" />
+  <string src="Enviado" id="0x83D47E19" />
+  <string src="Tú" id="0x96EDB0AE" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+</stringset>

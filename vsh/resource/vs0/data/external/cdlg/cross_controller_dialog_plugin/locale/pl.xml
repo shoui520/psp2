@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Dostępna jest nowa wersja aplikacji.&#xA;Na ekranie głównym wybierz opcję [Cross-Controller] i ponownie pobierz aplikację w tym systemie." id="0x3F0957DC" />
+  <string src="Anuluj" id="msg_cancel_vb" />
+  <string src="Wystąpił błąd." id="msg_error_occurred" />
+  <string src="Należy zaktualizować oprogramowanie systemu PS3™." id="0x103D29BC" />
+  <string src="Należy zaktualizować oprogramowanie tego systemu." id="0x6578516F" />
+  <string src="Należy zaktualizować następujące oprogramowanie systemu PS3™." id="0x87C4F76C" />
+  <string src="Aktualizuj oprogramowanie systemu" id="msg_update_system_software" />
+  <string src="Czekaj..." id="msg_wait" />
+</stringset>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Toegankelijkheid" id="msg_accessibility" />
+  <string src="Apparaten" id="msg_accessories" />
+  <string src="Terug" id="msg_back" />
+  <string src="Lerend woordenboek wissen" id="msg_clear_learning_dictionary" />
+  <string src="Als je het lerend woordenboek wist, worden de woorden verwijderd die automatisch door dit systeem zijn toegevoegd." id="0xD894E452" />
+  <string src="Wissen" id="0xD33E7243" />
+  <string src="Het systeem zal alle applicaties, die in gebruik zijn, sluiten.&#xA;Wil je doorgaan?" id="msg_close_applications_conf" />
+  <string src="Datum en tijd" id="msg_date_time" />
+  <string src="Deactivering voltooid." id="0xE42FC6C5" />
+  <string src="Kan het lerende woordenboek niet wissen." id="0xE9DE113C" />
+  <string src="Kan niet formatteren." id="msg_error_format" />
+  <string src="Kan niet formatteren.&#xA;Dit systeem wordt opnieuw gestart." id="0xD74FBAA8" />
+  <string src="Geen geheugenkaart ingevoerd." id="msg_error_no_mc" />
+  <string src="Kan het niet herstellen." id="msg_error_restore" />
+  <string src="Geheugenkaart formatteren" id="msg_format_mc" />
+  <string src="Alle data op de geheugenkaart worden verwijderd.&#xA;Weet je zeker dat je wilt doorgaan?" id="0xBFC9F606" />
+  <string src="Bij het formatteren van een geheugenkaart worden alle data op de geheugenkaart verwijderd." id="0x5246DD9E" />
+  <string src="Formatteren" id="msg_format_restore" />
+  <string src="Formatteren" id="0x7C91B1AA" />
+  <string src="Het formatteren is voltooid.&#xA;Dit systeem wordt opnieuw gestart." id="0xDBCD0C43" />
+  <string src="Bezig met formatteren...&#xA;Verwijder de geheugenkaart niet en schakel het systeem niet uit." id="0xA5B3C266" />
+  <string src="Beginscherm" id="msg_home_screen" />
+  <string src="Interne geheugenkaart" id="msg_internal_memory_card" />
+  <string src="Taal" id="msg_language" />
+  <string src="Het lerend woordenboek is gewist." id="0x736EBEF3" />
+  <string src="Locatiedata" id="msg_location_data" />
+  <string src="Netwerk" id="msg_network" />
+  <string src="Volgende" id="msg_next" />
+  <string src="Meldingen" id="msg_notifications" />
+  <string src="Ouderlijk toezicht" id="msg_parental_controls" />
+  <string src="Beveiliging" id="msg_pc_security" />
+  <string src="Instellingen voor energiebesparing" id="msg_power_saving_settings" />
+  <string src="Verwisselbare geheugenkaart" id="0x796596DB" />
+  <string src="Dit systeem wordt opnieuw gestart." id="msg_restart_system" />
+  <string src="Instellingen herstellen" id="msg_restore_settings" />
+  <string src="De instellingen worden teruggezet naar de standaardwaarden.&#xA;Weet je zeker dat je wilt doorgaan?" id="msg_restore_settings_conf" />
+  <string src="Als je de instellingen herstelt, worden de volgende instellingen hersteld naar de standaardwaarden." id="0x758DBD23" />
+  <string src="Dit systeem herstellen" id="msg_restore_system" />
+  <string src="Instellingen worden hersteld naar standaardwaarden en alle data in de systeemopslag worden verwijderd.&#xA;Weet je zeker dat je wilt doorgaan?" id="msg_restore_system_conf" />
+  <string src="Dit systeem is geactiveerd met een Sony Entertainment Network-account. Als je dit systeem herstelt, kun je dit later niet meer deactiveren.&#xA;&#xA;Wil je dit systeem deactiveren voor het herstellen?" id="0x36194D69" />
+  <string src="Als je dit systeem herstelt, worden alle instellingen hersteld naar de standaardwaarden en worden alle data in de systeemopslag verwijderd." id="0xF84A5CC3" />
+  <string src="Herstellen" id="0xC87291EE" />
+  <string src="Herstellen voltooid.&#xA;Wil je de geheugenkaart ook formatteren?" id="0x635CAC6F" />
+  <string src="Herstellen voltooid.&#xA;Dit systeem wordt opnieuw gestart." id="0x141C70C5" />
+  <string src="Bezig met herstellen...&#xA;Schakel het systeem niet uit." id="msg_restoring_notice" />
+  <string src="Geluid en weergave" id="msg_sound_display" />
+  <string src="Startscherm" id="msg_start_screen" />
+  <string src="Systeem" id="msg_system" />
+  <string src="Thema en achtergrond" id="msg_theme_background" />
+</stringset>

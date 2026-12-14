@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="AM" id="msg_am" />
+  <string src="Jesteś teraz gospodarzem imprezy." id="0x2B48489F" />
+  <string src="Nie można teraz dołączyć do tej sesji gry.&#xA;Spróbuj ponownie później." id="0xE5278FA5" />
+  <string src="Czat i zdarzenia" id="msg_chat_events" />
+  <string src="Wybierz, jako priorytetowy czat głosowy dla opcji [Impreza]" id="msg_chat_prioritize_party" />
+  <string src="W przypadku wybrania tego ustawienia wejściowy i wyjściowy sygnał czatu głosowego zostanie wyłączony w innych aplikacjach, gdy będziesz na imprezie.&#xA;Podczas używania innej aplikacji można zmienić to ustawienie, naciskając przycisk PS, aż zostanie wyświetlone menu." id="0x5A221362" />
+  <string src="Sprawdzanie stanu sesji gry...&#xA;Czekaj." id="0x078246E7" />
+  <string src="Wybierz, kto będzie mógł dołączyć do imprezy." id="0xB750561C" />
+  <string src="Wyczyść wszystko" id="msg_clear_all" />
+  <string src="Połącz z siecią" id="msg_connect_to_network" />
+  <string src="Zorganizuj imprezę" id="msg_create_party" />
+  <string src="Czy chcesz zorganizować nową imprezę?&#xA;Jeśli zorganizujesz imprezę, opuścisz aktualną imprezę." id="0x18548E97" />
+  <string src="Wprowadź nazwę imprezy." id="0x12F4D8E5" />
+  <string src="Aby korzystać z tej aplikacji, należy nawiązać łączność z siecią." id="0x5F5F9E4B" />
+  <string src="Czat głosowy jest niedostępny z powodu problemu z siecią.&#xA;Jeżeli typ NAT to 3, dostęp do funkcji sieciowych tego systemu może być ograniczony. Informacje szczegółowe znajdują się w podręczniku użytkownika." id="0x17274BD4" />
+  <string src="Nie można zorganizować imprezy.&#xA;Spróbuj ponownie później." id="0xED19AAB7" />
+  <string src="Nie można dodać więcej ulubionych." id="0x8DA1D0E0" />
+  <string src="Jednocześnie możesz zaprosić maksymalnie następującą liczbę osób: %1." id="0xC1886458" />
+  <string src="Nie można dołączyć do imprezy.&#xA;W tej imprezie uczestniczy zablokowany przez Ciebie gracz." id="0x0D3A6169" />
+  <string src="Nie można dołączyć do imprezy.&#xA;Spróbuj ponownie później." id="0x97AE7AE0" />
+  <string src="Nie można dołączyć do sesji gry." id="0x09D0B5B8" />
+  <string src="Nie można dołączyć do sesji gry.&#xA;Sesja gry jest pełna." id="0xA92391CF" />
+  <string src="Nie można dołączyć do sesji gry.&#xA;Sesja gry nie istnieje." id="0xC13237B6" />
+  <string src="Nie można dołączyć do sesji gry w określonym czasie." id="0x4E07444B" />
+  <string src="Nie możesz dołączyć do tej imprezy." id="0xCF30AFED" />
+  <string src="Nie można wyrzucić następujących graczy, ponieważ już wyszli." id="0x18DF17CE" />
+  <string src="Wybrana impreza już nie istnieje." id="0xC3B97034" />
+  <string src="Brak wolnego miejsca na wybranej imprezie." id="0xC357A8F1" />
+  <string src="Nie można nawiązać połączenia z siecią PlayStation™Network." id="0xCFF4C187" />
+  <string src="Nie można wysłać wiadomości." id="0x2C7000CB" />
+  <string src="Ulubione i historia" id="0xE455AED0" />
+  <string src="Znajomi" id="msg_friends" />
+  <string src="Znajomi znajomych" id="msg_friends_of_friends" />
+  <string src="Zaproszenia" id="msg_invitations" />
+  <string src="Zaproś" id="msg_invite" />
+  <string src="Tylko zaproszeni gracze" id="msg_invited_players_only" />
+  <string src="Czy chcesz dołączyć do tej imprezy?&#xA;Jeśli dołączysz do imprezy, opuścisz aktualną imprezę." id="0x91032E34" />
+  <string src="Czy chcesz dołączyć do tej gry?" id="0x9E2774FF" />
+  <string src="Dołączono" id="msg_joined" />
+  <string src="Wyrzuć" id="msg_kick_out" />
+  <string src="Wyrzucono Cię z imprezy." id="0x6F9403CF" />
+  <string src="Wyjdź" id="msg_leave" />
+  <string src="Czy chcesz opuścić imprezę?" id="0x252B43B6" />
+  <string src="Wysłano" id="0x33C6585F" />
+  <string src="Czy chcesz dołączyć do mojej imprezy?" id="0xBB416404" />
+  <string src="Czy chcesz dołączyć do mojej imprezy?&#xA;Użytkownik %1 zaproponował, aby wysłać Ci zaproszenie." id="0x7EAB2DBD" />
+  <string src="Wiadomości" id="msg_messages" />
+  <string src="Nie ma ulubionych ani historii." id="0xD83B5CD7" />
+  <string src="Nie ma żadnych znajomych, których możesz zaprosić." id="0x2CAF8211" />
+  <string src="Nie ma żadnych znajomych, których możesz zasugerować." id="0x8B4BF479" />
+  <string src="Nie ma żadnych zaproszeń." id="0x6B0F130B" />
+  <string src="Nie jesteś już na imprezie." id="0xA0900751" />
+  <string src="Nie ma imprez z Twoimi znajomymi." id="0xF25D3FBB" />
+  <string src="Dostosowywanie natężenia dźwięku" id="msg_optimize_volume" />
+  <string src="W przypadku wybrania tego ustawienia wejściowy i wyjściowy sygnał czatu głosowego zostanie wyciszony w innych aplikacjach, gdy będziesz na imprezie." id="0x98719C9F" />
+  <string src="Impreza" id="msg_party" />
+  <string src="Zorganizuj imprezę i zaproś znajomych.&#xA;Podczas imprezy można rozmawiać na czacie głosowym i grać z nawet %1 znajomymi." id="0x45B4D2F9" />
+  <string src="Impreza użytkownika %1" id="0x4288FBD6" />
+  <string src="PM" id="msg_pm" />
+  <string src="Ustawienia" id="msg_settings" />
+  <string src="Wpisz się" id="msg_sign_in" />
+  <string src="Zasugeruj" id="msg_suggest" />
+  <string src="Do" id="msg_to" />
+  <string src="%1 dołączył(-a) do gry &quot;%2&quot; w trybie online." id="0x44D6C624" />
+  <string src="%1 dołączył(-a) do imprezy." id="0x8027D6BB" />
+  <string src="%1 opuścił(-a) imprezę." id="0xE1B8A3ED" />
+  <string src="(%1 graczy)" id="0x435F2EBD" />
+  <string src="%1 rozpoczął(-ęła) grę &quot;%2&quot;." id="0xB84D0612" />
+  <string src="%1 zasugerował(-a) zaproszenie użytkownika %2." id="0xF7076EA5" />
+</stringset>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Kan ikke gjenopprette trophy-informasjon." id="0x1A84FF81" />
+  <string src="Hint" id="msg_hint" />
+  <string src="Det er ikke nok ledig plass på minnekortet." id="msg_mc_full" />
+  <string src="PS Vita-&#xA;system" id="0xDB741A68" />
+  <string src="PS TV-&#xA;system" id="0x2EABC991" />
+  <string src="PlayStation™&#xA;Network" id="0xE084F6C4" />
+  <string src="Kunne ikke synkronisere med serveren." id="0x9416F876" />
+  <string src="Synkroniserer trophy-informasjon med serveren..." id="0xFE3B7B44" />
+  <string src="Synkroniserer..." id="msg_syncing" />
+  <string src="You cannot perform this operation." id="0x691957A3" />
+  <string src="Trophy-informasjonen som er lagret på PlayStation™Network-serveren vil bli vist." id="0xA6ECB032" />
+  <string src="Trophy-informasjon som er lagret på dette systemet vil bli vist." id="0x4D6AEC73" />
+</stringset>

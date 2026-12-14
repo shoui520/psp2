@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Şu hesabı kullanarak PS3™ sisteminde PlayStation™Network'e giriş yaptınız." id="0x6C83B943" />
+  <string src="Şu hesap, bu sistemle ilişkilendirilmiş." id="0xE7D5442E" />
+  <string src="Bu hesabı ilişkilendirmek için öncelikle bu hesabı kullanarak PS3™ sisteminden, bilgisayardan ya da başka bir cihazdan PlayStation™Network'e giriş yapmanız gerekir.&#xA;&#xA;Bilgisayar kullanıyorsanız, şu web sitesinden giriş yapabilirsiniz." id="0x5F75FF0D" />
+  <string src="Bilgisayarı İnternete bağlayın." id="msg_connect_pc_internet" />
+  <string src="(E-posta Adresi)" id="0x7BDF597D" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="Bu sistemle ilişkilendireceğiniz Sony Entertainment Network hesabının bilgilerini girin." id="0xDD71D45A" />
+  <string src="Bağlı cihazdan PlayStation™Network'e erişim yasaklandı ya da geçici olarak engellendi." id="0xF3B1ACFE" />
+  <string src="PlayStation™Network'ü hesabınızla birlikte kullanamazsınız.&#xA;Ayrıntılı bilgi için bilgisayarınızdan aşağıdaki web sitesini ziyaret edin.&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x079BB341" />
+  <string src="Şifre yanlış." id="0x7398FC27" />
+  <string src="Bu Hesabı İlişkilendir" id="msg_link_this_account" />
+  <string src="Bu hesabı bu sistem ile ilişkilendirin." id="0x6D436732" />
+  <string src="Bu uygulamayı kullanmak için bir Sony Entertainment Network hesabını bu sistem ile ilişkilendirmeniz gerekir.&#xA;Bu sistemle ilişkilendirmek istediğiniz hesabınızı kullanarak PS3™ sisteminde PlayStation™Network'e giriş yapın." id="0x30F128D7" />
+  <string src="Bu uygulamayı kullanmak için bir Sony Entertainment Network hesabınızın olması gerekir.&#xA;Devam etmek için PS3™ sisteminizde PlayStation™Network'e kaydolun." id="0x0A34576C" />
+  <string src="Sony Entertainment Network hesabınızı bu sistemle ilişkilendirmeniz gerekir.&#xA;Önceden bir hesap oluşturduysanız, bir sonraki ekranda hesabı bu sistemle ilişkilendirin.&#xA;Hesabınız yoksa, bilgisayarınızda şu web sitesine gidin, bir hesap oluşturun ve bir sonraki ekrana gidin." id="0x7C5F3473" />
+  <string src="PlayStation™Network'e kaydolun." id="0xA1C23453" />
+  <string src="PS3™ sisteminde PlayStation™Network'e giriş yapın." id="msg_ps3_sign_in" />
+  <string src="Bu hesabı kullanarak PS3™ sisteminde PlayStation™Network'e giriş yapın." id="0xC6DA8E3C" />
+  <string src="PS3™ sisteminde PlayStation™Network'ten çıkış yaptınız." id="msg_ps3_signed_out_psn" />
+  <string src="Giriş Kimliği" id="msg_signin_id" />
+  <string src="Kullan" id="0x086B25D1" />
+  <string src="Bu hesabı bu sistemde kullanmak istiyor musunuz?" id="0xABBB5D05" />
+</stringset>

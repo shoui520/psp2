@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Wprowadź kod PIN." id="msg_enter_pin" />
+  <string src="Wprowadź prywatny klucz odblokowania (kod PUK)." id="msg_enter_puk" />
+  <string src="Nie można odblokować kodu PIN.&#xA;Skontaktuj się z operatorem sieci telefonii komórkowej." id="msg_error_cannot_unlock_pin_contact_operator" />
+  <string src="Kod PIN jest nieprawidłowy.&#xA;Wprowadź go ponownie." id="msg_error_pin_incorrect" />
+  <string src="Kod PIN jest zablokowany.&#xA;W celu odblokowania kodu PIN należy wprowadzić prywatny klucz odblokowania (kod PUK)." id="msg_error_pin_locked_need_puk" />
+  <string src="Kod PIN jest niezgodny." id="msg_error_pin_mismatch" />
+  <string src="Prywatny klucz odblokowania (kod PUK) jest nieprawidłowy. Wprowadź go ponownie." id="msg_error_puk_incorrect" />
+  <string src="Korzystając z systemu PlayStation®Vita, możesz uzyskać dostęp do sieci PlayStation™Network, rozszerzyć opcje gry, a także surfować po Internecie, wszystko to w sieci AT&amp;T Mobile Broadband Network.&#xA;Czy chcesz się teraz zapisać do usługi AT&amp;T Mobile Broadband?" id="0x3E4CE1D1" />
+  <string src="Wybierz nazwę punktu dostępu (APN) do sieci telefonii komórkowej, z której chcesz korzystać." id="0x33D0B25C" />
+  <string src="Zarejestruj się później / Mam już plan" id="0xFCAF8766" />
+  <string src="Zarejestruj się teraz" id="0x906A9696" />
+  <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
+  <string src="Prepaid (FOMA High Speed)" id="msg_prepaid_hs_jp" />
+  <string src="Prepaid" id="msg_prepaid_jp" />
+  <string src="Dzięki systemowi PlayStation®Vita można przesyłać dane za pośrednictwem sieci telefonii komórkowej.&#xA;Konfigurowanie ustawień korzystania z sieci telefonii komórkowej..." id="0xB4C8C319" />
+  <string src="Wprowadź ponownie nowy kod PIN." id="msg_reenter_new_pin" />
+  <string src="Ustaw później" id="msg_set_later" />
+  <string src="Ustaw nowy kod PIN (4–8 znaków)." id="msg_set_new_pin" />
+  <string src="Pozostała liczba prób: %1" id="msg_times_left_variable" />
+</stringset>

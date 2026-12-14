@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="發現新版的應用程式。" id="0x92D8479C" />
+  <string src="發現新版的應用程式。&#xA;請回到LiveArea™，並更新應用程式。&#xA;應用程式的更新可從LiveArea™的更新圖示執行。" id="0x3B975349" />
+  <string src="已安裝最新版本的應用程式。" id="0xA7CA1358" />
+  <string src="應用程式的更新檔案下載中……&#xA;下載進度可進入最新資訊一覽確認。" id="0x9DB77422" />
+  <string src="繼續" id="0xE575FEFD" />
+  <string src="下載" id="0xA3C8EA77" />
+  <string src="應用程式的更新檔案下載中……&#xA;下載完成後，請回到LiveArea™，並更新應用程式。&#xA;應用程式的更新可從LiveArea™的更新圖示執行。" id="0x16C20204" />
+  <string src="無法下載。&#xA;無法下載更多項目。請稍後再次下載。" id="0x162E8F16" />
+  <string src="無法下載。&#xA;記憶卡的可用容量不足。請在記憶卡準備%1以上的可用容量後再次下載。" id="0x14CAE26F" />
+  <string src="未插入PS Vita卡。" id="0x45CEF25C" />
+  <string src="未插入記憶卡。" id="msg_error_no_mc" />
+  <string src="若要執行此操作，請先結束目前遊玩中的遊戲。" id="0x26FCB046" />
+  <string src="重試" id="msg_retry_vb" />
+  <string src="啟動" id="0xDB6A2C26" />
+  <string src="若要更新此應用程式，需先更新系統軟件。確定要取消應用程式的更新，先更新系統軟件嗎？" id="0xAC710A16" />
+  <string src="已下載此應用程式的更新檔案。&#xA;確定要結束應用程式，並執行更新嗎？" id="0x382B7C4E" />
+  <string src="更新" id="msg_update_vb" />
+  <string src="%1 版本" id="msg_version_variable" />
+</stringset>

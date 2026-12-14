@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Du bist mit folgendem Konto auf dem PS3™-System bei PlayStation™Network angemeldet." id="0x6C83B943" />
+  <string src="Das folgende Konto ist mit diesem System verknüpft." id="0xE7D5442E" />
+  <string src="Um dieses Konto zu verknüpfen, melde dich zunächst mit diesem Konto auf einem PS3™-System, einem PC oder einem anderen Gerät bei PlayStation™Network an.&#xA;&#xA;Mit einem PC erfolgt die Anmeldung auf folgender Website." id="0x5F75FF0D" />
+  <string src="Verbinde den PC mit dem Internet." id="msg_connect_pc_internet" />
+  <string src="(E-Mail-Adresse)" id="0x7BDF597D" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="Gib die Informationen für das Sony Entertainment Network-Konto ein, das mit diesem System verknüpft werden soll." id="0xDD71D45A" />
+  <string src="Der Zugriff auf das PlayStation™Network mit dem verbundenen Gerät wurde entzogen oder vorübergehend ausgesetzt." id="0xF3B1ACFE" />
+  <string src="PlayStation™Network kann nicht mit diesem Konto verwendet werden.&#xA;Folgende Website auf dem PC besuchen, um weitere Einzelheiten zu erhalten.&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x079BB341" />
+  <string src="Das Passwort ist nicht richtig." id="0x7398FC27" />
+  <string src="Dieses Konto verknüpfen" id="msg_link_this_account" />
+  <string src="Dieses Konto mit diesem System verknüpfen." id="0x6D436732" />
+  <string src="Für diese Anwendung musst du dieses System mit einem Sony Entertainment Network-Konto verknüpfen.&#xA;Bitte melde dich auf dem PS3™-System bei PlayStation™Network mit dem Konto an, das mit dem System verknüpft werden soll." id="0x30F128D7" />
+  <string src="Für die Verwendung dieser Anwendung benötigst du ein Sony Entertainment Network-Konto.&#xA;Bitte schreibe dich auf dem PS3™-System beim PlayStation™Network ein, um fortzufahren." id="0x0A34576C" />
+  <string src="Du musst das Sony Entertainment Network-Konto mit diesem System verknüpfen.&#xA;Wurde bereits ein Konto erstellt, muss es im nächsten Bildschirm mit dem System verknüpft werden.&#xA;Wurde noch kein Konto erstellt, erstelle bitte mit dem PC auf folgender Website ein Konto und rufe dann den nächsten Bildschirm auf." id="0x7C5F3473" />
+  <string src="Schreibe dich für das PlayStation™Network ein." id="0xA1C23453" />
+  <string src="Bitte melde dich auf dem PS3™-System bei PlayStation™Network an." id="msg_ps3_sign_in" />
+  <string src="Bitte melde dich auf dem PS3™-System bei PlayStation™Network mit diesem Konto an." id="0xC6DA8E3C" />
+  <string src="Du bist von PlayStation™Network auf dem PS3™-System abgemeldet." id="msg_ps3_signed_out_psn" />
+  <string src="Anmelde-ID" id="msg_signin_id" />
+  <string src="Verwenden" id="0x086B25D1" />
+  <string src="Möchtest du das Konto mit diesem System verwenden?" id="0xABBB5D05" />
+</stringset>

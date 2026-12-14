@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Alles wissen" id="msg_clear_all" />
+  <string src="Vrienden" id="msg_friends" />
+  <string src="Nog geen vrienden." id="msg_no_friends" />
+  <string src="Online-id" id="msg_online_id" />
+  <string src="Onlinestatus" id="msg_online_status" />
+  <string src="Je kunt slechts %1 spelers selecteren." id="0x59CAB969" />
+  <string src="-" id="msg_value_none" />
+</stringset>

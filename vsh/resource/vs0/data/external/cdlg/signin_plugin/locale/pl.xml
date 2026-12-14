@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Aktywności to zapisy działań w produktach PlayStation® (takich jak pokonywanie etapów w grach, zdobywanie trofeów czy kupowanie produktów)." id="0xD2344581" />
+  <string src="Każdy" id="msg_anyone" />
+  <string src="Nikt" id="msg_do_not_share2" />
+  <string src="(Adres e-mail)" id="0x7BDF597D" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="Aby wpisać się, należy skonfigurować ustawienia udostępniania informacji." id="0xE788934E" />
+  <string src="Znajomi znajomych" id="msg_friends_of_friends" />
+  <string src="Tylko znajomi" id="msg_friends_only" />
+  <string src="Ustawienia prywatności" id="msg_privacy_settings" />
+  <string src="Wprowadź informacje o wpisie" id="0xE2847E60" />
+  <string src="Udostępnij aktywności" id="msg_share_activities" />
+  <string src="Udostępnij listę znajomych" id="msg_share_friends_list" />
+  <string src="Identyfikator wpisu" id="msg_signin_id" />
+  <string src="Wpisz się do sieci PlayStation™Network" id="0x8C0EB764" />
+</stringset>

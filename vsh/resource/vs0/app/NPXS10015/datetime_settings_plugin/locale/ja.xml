@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="自動でサマータイムに設定する" id="msg_adjust_daylight_saving_automatically" />
+  <string src="AM" id="msg_am" />
+  <string src="日付表示" id="msg_date_format" />
+  <string src="日付&amp;時刻" id="msg_date_time" />
+  <string src="日付&amp;時刻設定" id="msg_date_time_settings" />
+  <string src="日/月/年" id="msg_dmy" />
+  <string src="月/日/年" id="msg_mdy" />
+  <string src="PM" id="msg_pm" />
+  <string src="自動で設定する" id="msg_set_automatically" />
+  <string src="1日に1回、日付と時刻を自動で設定します。" id="msg_set_automatically_info2" />
+  <string src="手動で設定する" id="msg_set_manually" />
+  <string src="今すぐ設定する" id="msg_set_now" />
+  <string src="インターネット経由で設定する" id="msg_set_via_internet" />
+  <string src="時間表示" id="msg_time_format" />
+  <string src="12時間" id="msg_time_format_12" />
+  <string src="24時間" id="msg_time_format_24" />
+  <string src="タイムゾーン" id="msg_timezone" />
+  <string src="UTC+04:00 アブダビ" id="msg_tz_abu_dhabi" />
+  <string src="UTC+09:30 アデレード" id="msg_tz_adelaide" />
+  <string src="UTC-09:00 アラスカ" id="msg_tz_alaska" />
+  <string src="UTC+01:00 アルジェ" id="msg_tz_algiers" />
+  <string src="UTC-11:00 アメリカ領サモア" id="msg_tz_american_samoa" />
+  <string src="UTC+02:00 アンマン" id="msg_tz_amman" />
+  <string src="UTC+01:00 アムステルダム" id="msg_tz_amsterdam" />
+  <string src="UTC+01:00 アンドラ・ラ・ベリャ" id="msg_tz_andorra_la_vella" />
+  <string src="UTC-07:00 アリゾナ" id="msg_tz_arizona" />
+  <string src="UTC+06:00 アスタナ" id="msg_tz_astana" />
+  <string src="UTC+02:00 アテネ" id="msg_tz_athens" />
+  <string src="UTC-04:00 大西洋標準時 (カナダ)" id="msg_tz_atlantic_canada" />
+  <string src="UTC-01:00 アゾレス諸島" id="msg_tz_azores" />
+  <string src="UTC+03:00 バグダッド" id="msg_tz_baghdad" />
+  <string src="UTC+04:00 バクー" id="msg_tz_baku" />
+  <string src="UTC+07:00 バンコク" id="msg_tz_bangkok" />
+  <string src="UTC+08:00 北京" id="msg_tz_beijing" />
+  <string src="UTC+02:00 ベイルート" id="msg_tz_beirut" />
+  <string src="UTC+01:00 ベオグラード" id="msg_tz_belgrade" />
+  <string src="UTC+01:00 ベルリン" id="msg_tz_berlin" />
+  <string src="UTC+01:00 ベルン" id="msg_tz_bern" />
+  <string src="UTC+06:00 ビシュケク" id="msg_tz_bishkek" />
+  <string src="UTC-04:00 ブラン・サブロン" id="msg_tz_blanc_sablon" />
+  <string src="UTC-05:00 ボゴタ" id="msg_tz_bogota" />
+  <string src="UTC+01:00 ブラチスラバ" id="msg_tz_bratislava" />
+  <string src="UTC+10:00 ブリスベン" id="msg_tz_brisbane" />
+  <string src="UTC+01:00 ブリュッセル" id="msg_tz_brussels" />
+  <string src="UTC+02:00 ブカレスト" id="msg_tz_bucharest" />
+  <string src="UTC+01:00 ブダペスト" id="msg_tz_budapest" />
+  <string src="UTC-03:00 ブエノスアイレス" id="msg_tz_buenos_aires" />
+  <string src="UTC+02:00 カイロ" id="msg_tz_cairo" />
+  <string src="UTC+05:30 カルカッタ" id="msg_tz_calcutta" />
+  <string src="UTC-04:30 カラカス" id="msg_tz_caracas" />
+  <string src="UTC+00:00 カサブランカ" id="msg_tz_casablanca" />
+  <string src="UTC-06:00 中央アメリカ" id="msg_tz_central_america" />
+  <string src="UTC-06:00 中央標準時 (米国およびカナダ)" id="msg_tz_central_time_us_canada" />
+  <string src="UTC-07:00 チワワ" id="msg_tz_chihuahua" />
+  <string src="UTC-02:00 協定世界時-02" id="msg_tz_coordinated_universal_time_minus02" />
+  <string src="UTC+01:00 コペンハーゲン" id="msg_tz_copenhagen" />
+  <string src="UTC+02:00 ダマスカス" id="msg_tz_damascus" />
+  <string src="UTC+09:30 ダーウィン" id="msg_tz_darwin" />
+  <string src="UTC+06:00 ダッカ" id="msg_tz_dhaka" />
+  <string src="UTC+00:00 ダブリン" id="msg_tz_dublin" />
+  <string src="UTC-05:00 東部標準時 (米国およびカナダ)" id="msg_tz_eastern_time_us_canada" />
+  <string src="UTC-06:00 グアダラハラ" id="msg_tz_guadalajara" />
+  <string src="UTC-10:00 ハワイ" id="msg_tz_hawaii" />
+  <string src="UTC+02:00 ヘルシンキ" id="msg_tz_helsinki" />
+  <string src="UTC+08:00 香港" id="msg_tz_hong_kong" />
+  <string src="UTC+13:00 サモア独立国" id="msg_tz_independent_state_of_samoa" />
+  <string src="UTC+02:00 イスタンブール" id="msg_tz_istanbul" />
+  <string src="UTC+02:00 エルサレム" id="msg_tz_jerusalem" />
+  <string src="UTC+02:00 ヨハネスブルグ" id="msg_tz_johannesburg" />
+  <string src="UTC+04:30 カブール" id="msg_tz_kabul" />
+  <string src="UTC+05:00 カラチ" id="msg_tz_karachi" />
+  <string src="UTC+05:45 カトマンズ" id="msg_tz_kathmandu" />
+  <string src="UTC+02:00 キエフ" id="msg_tz_kiev" />
+  <string src="UTC+08:00 クアラルンプール" id="msg_tz_kuala_lumpur" />
+  <string src="UTC+03:00 クウェート" id="msg_tz_kuwait_city" />
+  <string src="UTC-04:00 ラパス" id="msg_tz_la_paz" />
+  <string src="UTC-05:00 リマ" id="msg_tz_lima" />
+  <string src="UTC+00:00 リスボン" id="msg_tz_lisbon" />
+  <string src="UTC+01:00 リュブリャナ" id="msg_tz_ljubljana" />
+  <string src="UTC+00:00 ロンドン" id="msg_tz_london" />
+  <string src="UTC+01:00 ルクセンブルク" id="msg_tz_luxembourg" />
+  <string src="UTC+01:00 マドリード" id="msg_tz_madrid" />
+  <string src="UTC+03:00 マナーマ" id="msg_tz_manama" />
+  <string src="UTC-04:00 マナウス" id="msg_tz_manaus" />
+  <string src="UTC-06:00 メキシコシティ" id="msg_tz_mexico_city" />
+  <string src="UTC-02:00 中央大西洋" id="msg_tz_mid_atlantic" />
+  <string src="UTC-11:00 ミッドウェー諸島" id="msg_tz_midway_islands" />
+  <string src="UTC+03:00 ミンスク" id="msg_tz_minsk" />
+  <string src="UTC+01:00 モナコ" id="msg_tz_monaco" />
+  <string src="UTC-06:00 モンテレイ" id="msg_tz_monterrey" />
+  <string src="UTC+03:00 モスクワ" id="msg_tz_moscow" />
+  <string src="UTC-07:00 山地標準時 (米国およびカナダ)" id="msg_tz_mountain_time_us_canada" />
+  <string src="UTC+04:00 マスカット" id="msg_tz_muscat" />
+  <string src="UTC-03:30 ニューファンドランド" id="msg_tz_newfoundland" />
+  <string src="UTC+02:00 ニコシア" id="msg_tz_nicosia" />
+  <string src="UTC+11:00 ヌメア" id="msg_tz_noumea" />
+  <string src="UTC+01:00 オスロ" id="msg_tz_oslo" />
+  <string src="UTC-08:00 太平洋標準時 (米国およびカナダ)" id="msg_tz_pacific_time_us_canada" />
+  <string src="UTC-05:00 パナマシティ" id="msg_tz_panama_city" />
+  <string src="UTC+01:00 パリ" id="msg_tz_paris" />
+  <string src="UTC+08:00 パース" id="msg_tz_perth" />
+  <string src="UTC+01:00 プラハ" id="msg_tz_prague" />
+  <string src="UTC-04:00 プエルトリコ" id="msg_tz_puerto_rico" />
+  <string src="UTC-05:00 キト" id="msg_tz_quito" />
+  <string src="UTC+00:00 レイキャビク" id="msg_tz_reykjavik" />
+  <string src="UTC+02:00 リガ" id="msg_tz_riga" />
+  <string src="UTC-03:00 リオデジャネイロ" id="msg_tz_rio_de_janeiro" />
+  <string src="UTC+03:00 リヤド" id="msg_tz_riyadh" />
+  <string src="UTC+01:00 ローマ" id="msg_tz_rome" />
+  <string src="UTC-06:00 サンホセ (コスタリカ)" id="msg_tz_san_jose" />
+  <string src="UTC+01:00 サンマリノ" id="msg_tz_san_marino" />
+  <string src="UTC-04:00 サンティアゴ" id="msg_tz_santiago" />
+  <string src="UTC-03:00 サンパウロ" id="msg_tz_sao_paulo" />
+  <string src="UTC+01:00 サラエボ" id="msg_tz_sarajevo" />
+  <string src="UTC+09:00 ソウル" id="msg_tz_seoul" />
+  <string src="UTC+08:00 シンガポール" id="msg_tz_singapore" />
+  <string src="UTC+01:00 スコピエ" id="msg_tz_skopje" />
+  <string src="UTC+02:00 ソフィア" id="msg_tz_sofia" />
+  <string src="UTC+01:00 ストックホルム" id="msg_tz_stockholm" />
+  <string src="UTC+12:00 スバ" id="msg_tz_suva" />
+  <string src="UTC+10:00 シドニー" id="msg_tz_sydney" />
+  <string src="UTC+08:00 台北" id="msg_tz_taipei" />
+  <string src="UTC+02:00 タリン" id="msg_tz_tallinn" />
+  <string src="UTC+05:00 タシケント" id="msg_tz_tashkent" />
+  <string src="UTC+04:00 トビリシ" id="msg_tz_tbilisi" />
+  <string src="UTC+03:30 テヘラン" id="msg_tz_tehran" />
+  <string src="UTC-08:00 ティファナ" id="msg_tz_tijuana" />
+  <string src="UTC+01:00 ティラナ" id="msg_tz_tirana" />
+  <string src="UTC+09:00 東京" id="msg_tz_tokyo" />
+  <string src="UTC+01:00 チュニス" id="msg_tz_tunis" />
+  <string src="UTC+01:00 ファドゥーツ" id="msg_tz_vaduz" />
+  <string src="UTC+01:00 バレッタ" id="msg_tz_valletta" />
+  <string src="UTC+01:00 ウィーン" id="msg_tz_vienna" />
+  <string src="UTC+02:00 ビリニュス" id="msg_tz_vilnius" />
+  <string src="UTC+01:00 ワルシャワ" id="msg_tz_warsaw" />
+  <string src="UTC+12:00 ウェリントン" id="msg_tz_wellington" />
+  <string src="UTC+01:00 ウィントフック" id="msg_tz_windhoek" />
+  <string src="UTC+04:00 エレバン" id="msg_tz_yerevan" />
+  <string src="UTC+01:00 ザグレブ" id="msg_tz_zagreb" />
+  <string src="年/月/日" id="msg_ymd" />
+</stringset>

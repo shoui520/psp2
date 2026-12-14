@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Kabul Et" id="0x3C990E33" />
+  <string src="Kullanıcı adı girin.&#xA;Kullanıcı adı, ağ oyunları gibi özellikler kullandığınızda diğer cihazlarda görüntülenebilir." id="0x39316037" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Engellenen Oyuncular" id="0xC00ED735" />
+  <string src="Kullanıcı Adını Değiştir" id="msg_change_username" />
+  <string src="Sonra Karar Ver" id="msg_decide_later" />
+  <string src="Alınan Tüm Arkadaşlık İsteklerini Sil" id="0x72C78A9E" />
+  <string src="Aldığınız tüm Arkadaşlık istekleri silinecek." id="0xB1EA63C2" />
+  <string src="İsteği Sil" id="msg_delete_request" />
+  <string src="Arkadaş eklenemedi." id="0x5BD2476A" />
+  <string src="Bu uygulamayı kullanmak için PlayStation™Network'e giriş yapmanız gerekiyor." id="0xF7B36199" />
+  <string src="Bazı Arkadaşlık istekleri silinemedi." id="0x381D49B7" />
+  <string src="Bu Arkadaşlık isteği önceden iptal edildi." id="0xF30D6AE0" />
+  <string src="Daha fazla Arkadaş ekleyemezsiniz." id="0x42E7DEF4" />
+  <string src="Bu oyuncuyu önceden Arkadaş olarak eklediniz." id="0x09481E25" />
+  <string src="PlayStation™Network oyuncusu arayın ve oyuncunun profilini görüntüleyin veya Arkadaşlık isteği gönderin." id="0x16B2AB72" />
+  <string src="Arkadaşlık İstekleri" id="msg_friend_requests" />
+  <string src="Arkadaşlar" id="msg_friends" />
+  <string src="Arkadaşlar ekleyerek, farklı yerlerdeki oyuncularla oyun oynayabilirsiniz. Arkadaşlar aynı zamanda birbirlerine mesaj gönderebilir ve kupalarını karşılaştırabilirler.&#xA;PlayStation™Network'e kaydolun ve Arkadaşlar özelliğini kullanmanın keyfini yaşayın." id="0x3A9E0B1C" />
+  <string src="Arkadaşlar ekleyerek, farklı yerlerdeki oyuncularla oyun oynayabilirsiniz. Arkadaşlar aynı zamanda birbirlerine mesaj gönderebilir ve kupalarını karşılaştırabilirler." id="0xB43A8290" />
+  <string src="Çevrimiçi kimlik bulunamadı." id="0xA1752B6E" />
+  <string src="Oyuncu yok." id="0x53269E99" />
+  <string src="Oyuncu bulunamadı." id="msg_no_players_found" />
+  <string src="Not:" id="0xD270FCA1" />
+  <string src="Çevrimiçi Kimlik" id="msg_online_id" />
+  <string src="3 ila 16 karakter girin." id="0xE38ABDC6" />
+  <string src="Harf, rakam, kısa çizgi (-) ve alt çizgi (_) kullanabilirsiniz." id="0xF95C5E43" />
+  <string src="İlk karakter harf olmalıdır." id="0x780F5C22" />
+  <string src="Çevrimiçi Durum" id="msg_online_status" />
+  <string src="Aç" id="0x113068C8" />
+  <string src="Alınanlar" id="0x3504056F" />
+  <string src="Lütfen çevrimiçi kimliği aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" id="0x61E9A49C" />
+  <string src="Lütfen kullanıcı adını aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" id="0x9F2198F8" />
+  <string src="Arama" id="msg_search" />
+  <string src="Gönderilenler" id="0x1C52B0F2" />
+  <string src="Giriş" id="msg_sign_in" />
+  <string src="-" id="msg_value_none" />
+  <string src="Arkadaşlık isteğinize yanıt bekleniyor." id="msg_waiting_for_friend_response" />
+  <string src="Not ekle" id="msg_with_note" />
+</stringset>

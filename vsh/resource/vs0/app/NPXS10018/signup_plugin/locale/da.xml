@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Bedømmelser og forældrekontrol" id="msg_about_ratings_pc" />
+  <string src="Kontakt os" id="msg_about_us" />
+  <string src="Accepter" id="msg_accept" />
+  <string src="Bekræft kontoinformationer" id="0xE11ED089" />
+  <string src="Afslut" id="0x61816B53" />
+  <string src="Kontoinformation" id="msg_account_information" />
+  <string src="Dine kontooplysninger er blevet opdateret." id="0xE66F6E29" />
+  <string src="Kontotyper" id="msg_account_types" />
+  <string src="Gade/vej adresse 1" id="msg_address1" />
+  <string src="Gade/vej adresse 2" id="msg_address2" />
+  <string src="" id="0x4DC129F7" />
+  <string src="Gade/vej adresse 3" id="msg_address3" />
+  <string src="" id="0xE5318E62" />
+  <string src="Adresse" id="0x000D13B1" />
+  <string src="Underkontoen du opretter bliver sammenkædet med hovedkontoen &quot;%1&quot;." id="0x955DB0B7" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Tilbage" id="msg_back" />
+  <string src="Grundlæggende information" id="msg_basic_information" />
+  <string src="Faktureringsoplysninger" id="msg_billing_information" />
+  <string src="" id="0x21D433DE" />
+  <string src="" id="0x72A6A239" />
+  <string src="Kontroller at du har indtastet korrekte oplysninger, inden du fortsætter til næste skærm. Du kan ikke ændre punkterne, der er markerede med en stjerne (*) senere." id="0xAB915F94" />
+  <string src="Du kan ikke ændre punkterne, der er markerede med en stjerne (*), efter kontoen er blevet oprettet." id="0x078E487F" />
+  <string src="By" id="msg_city" />
+  <string src="Når kontoen er oprettet, vil en meddelelse blive sendt for at bekræfte din e-mailadresse. Kontroller at du har indtastet den korrekte e-mailadresse." id="0x911265BD" />
+  <string src="Der oprettes en konto baseret på følgende oplysninger.&#xA;Kontroller at oplysningerne er korrekte, og vælg derefter [Bekræft]." id="0xF0C99E06" />
+  <string src="Bekræft" id="0x1D41314F" />
+  <string src="Er e-mailadressen korrekt?" id="0xA1CEBB1B" />
+  <string src="Hvis e-mailadressen er forkert, vil du ikke kunne modtage vigtige informationer fra PlayStation™Network. Kontroller at du har indtastet den korrekte e-mailadresse." id="0x3B4523A4" />
+  <string src="Copyright- og varemærke noter" id="msg_copyright_trademark_notice" />
+  <string src="Land/område" id="msg_country_residence" />
+  <string src="Opret en ny konto" id="msg_create_new_account" />
+  <string src="Vælg denne indstilling, hvis du ikke har en Sony Entertainment Network konto." id="0x48AD7969" />
+  <string src="Opret en underkonto" id="0x497D8C1A" />
+  <string src="Udløbsdato" id="0xB2652B02" />
+  <string src="Kortindehavers navn" id="0x01E16B30" />
+  <string src="" id="0x0A603F1E" />
+  <string src="Kortnummer" id="0xED922D2E" />
+  <string src="Sikkerhedskode" id="0xE7B3A25F" />
+  <string src="* Den 3- eller 4-cifrede kode på dit kort" id="0x600FCB50" />
+  <string src="" id="0x2D445884" />
+  <string src="Korttype" id="0x5A989DC1" />
+  <string src="Fødselsdato" id="msg_date_of_birth" />
+  <string src="DD" id="msg_dd" />
+  <string src="Du opfylder ikke kvalifikationskravene for at oprette en konto." id="0xC359A210" />
+  <string src="(E-mailadresse)" id="0x7BDF597D" />
+  <string src="" id="0xC6386AD8" />
+  <string src="myname@example.com" id="0xB459CB1F" />
+  <string src="Der er sendt en e-mail til &quot;%1&quot;.&#xA;Følg vejledningen i meddelelsen for at oprette en underkonto ved brug af en PC." id="0x8AF5D54C" />
+  <string src="Der er sendt en e-mail til &quot;%1&quot;.&#xA;Følg vejledningen i meddelelsen for at ændre adgangskoden ved brug af en PC." id="0xCFEF0105" />
+  <string src="Afbryd denne handling, hvis denne e-mailadresse ikke er gyldig." id="0x4CC124E8" />
+  <string src="I dette tilfælde skal du have en gyldig e-mailadresse klar og kontakte teknisk support for at få hjælp." id="0xAFA4C918" />
+  <string src="" id="0x128E2B03" />
+  <string src="" id="0xAF6D17F8" />
+  <string src="주민등록상의 생년월일을 입력해 주십시오." id="0xAED623CB" />
+  <string src="Indtast oplysningerne gældende for kontoen, der tilhører en forælder eller værge (hovedkontoen)." id="0x77505F49" />
+  <string src="Vær venlig at indtaste en adgangskode og sørg for, at den opfylder følgende betingelser." id="0x21FE7D2C" />
+  <string src="Du skal indtaste en gyldig adresse." id="0x84A8F1B0" />
+  <string src="Oplysningerne du indtastede kan ikke bruges." id="0x305E6DDF" />
+  <string src="선택된 국가/지역에서는 이 기기를 통해 신규 개정을 개설하실 수 없습니다.&#xA;PC에서 PlayStation™Network 공식 웹사이트를 통해 등록해 주십시오." id="0xEDDAFC59" />
+  <string src="Kreditkortet er ikke længere gyldigt.&#xA;Brug venligst et andet kreditkort." id="0xD284CD71" />
+  <string src="Du har indtastet et ugyldigt tegn." id="0xD25537E8" />
+  <string src="Kreditkortoplysningerne er ugyldige.&#xA;Kontroller venligst at du indtastede den rigtigt." id="0xDDB985B6" />
+  <string src="Du kan ikke knytte flere Sony Entertainment Network konti til systemet." id="0xCF31F8FD" />
+  <string src="Du kan ikke bruge PlayStation™Network med din konto.&#xA;Besøg følgende websted på din PC for at få flere oplysninger.&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x079BB341" />
+  <string src="Det indtastede log ind-ID er ikke til en hovedkonto." id="0xE214C7EA" />
+  <string src="Dette online-ID bruges allerede." id="0x3031F7B0" />
+  <string src="Land/områdeoplysningerne for hovedkontoen og underkontoen skal være de samme." id="0x1DDCA272" />
+  <string src="Du kan ikke bruge disse kreditkortoplysninger til flere konti." id="0x3498373E" />
+  <string src="Kreditkortoplysningerne kan ikke opdateres.&#xA;Kontroller de registrerede oplysninger og kreditkortets anvendelsesstatus, og prøv derefter igen om nogle få dage." id="0x72A0AEA5" />
+  <string src="" id="0xDBBD3AB1" />
+  <string src="Du kan højst knytte 6 underkonti til 1 hovedkonto." id="0x57C1B47D" />
+  <string src="Log ind ID'et (e-mailadressen) er forkert." id="0x462FD403" />
+  <string src="Log ind-ID'et eller adgangskoden er ugyldig." id="0x0DDF4EC9" />
+  <string src="Kvinde" id="msg_female" />
+  <string src="Fornavn" id="msg_first_name" />
+  <string src="Køn (valgfrit)" id="msg_gender_optional" />
+  <string src="고객님이 입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot;은 연령(만 20세 이상, 만 16세 이상 만 20세 미만) 및 거주국가에 따라 계정 작성 절차를 구분하기 위한 것이며, 계정 작성이 완료되기 전까지는 수집 및 저장되지 않습니다.&#xA;입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot; 및 이후 화면의 계정 작성 절차에서 입력하는 항목 중 &quot;(선택 사항)&quot;이라고 기재되어 있지 않은 모든 항목은 필수 입력 사항입니다. 만 16세 미만은 2011년 11월 20일부터 시행되는 &quot;청소년보호법&quot;(셧다운제도)에 따라 가입하실 수 없습니다." id="0x2DAE2CCB" />
+  <string src="Helbredsadvarsler" id="msg_health_warnings" />
+  <string src="Oplysningerne du indtaster her er ikke synlige for andre spillere." id="0x9490B308" />
+  <string src="Sprog" id="msg_language" />
+  <string src="Efternavn" id="msg_last_name" />
+  <string src="Hvis du ikke har dit kreditkort ved hånden, kan du stadig knytte denne konto til systemet, men du skal slette dine faktureringsoplysninger for at gøre det. Du får mulighed for at gemme faktureringsoplysningerne igen, når du foretager et køb.&#xA;Ønsker du at slette dine faktureringsoplysninger?" id="0xC0EFD95D" />
+  <string src="Vælg denne mulighed for at benytte en konto, der allerede er blevet oprettet ved hjælp af en en anden enhed." id="0xA66BD934" />
+  <string src="" id="0xF8806339" />
+  <string src="Du skal angive yderligere oplysninger for at bruge PlayStation™Network med denne konto." id="0x65C951A3" />
+  <string src="Du skal angive yderligere oplysninger for at bruge PlayStation™Network med denne konto.&#xA;Du skal udføre processen med din forælder eller værge." id="0x51414B1B" />
+  <string src="Mand" id="msg_male" />
+  <string src="Hovedkonto" id="msg_master_account" />
+  <string src="En hovedkontoindehaver kan bruge alle funktioner på PlayStation™Network. En hovedkonto er for brugere på %1 år eller derover." id="msg_master_account_guide" />
+  <string src="Der kræves en hovedkonto" id="msg_master_account_required" />
+  <string src="Hovedkonto (for voksne)" id="msg_master_account_title" />
+  <string src="MM" id="msg_mm" />
+  <string src="" id="0x55A2615E" />
+  <string src="Hvis du ikke accepterer Ydelsesbetingelser / Brugeraftale og Fortrolighedspolitikken, kan du ikke bruge PlayStation™Network.&#xA;&#xA;Ønsker du at afbryde kontooprettelsen?" id="0x5D911318" />
+  <string src="Næste" id="msg_next" />
+  <string src="Jeg har ikke mit kreditkort på mig nu" id="0x39EAA48B" />
+  <string src="* Bindestreg er ikke nødvendig" id="msg_no_hyphens_required" />
+  <string src="" id="0xF4DC83C7" />
+  <string src="Accepter ikke" id="msg_not_accept" />
+  <string src="Nej" id="0x32A8B2EB" />
+  <string src="＜Til forælder eller ansvarshavende værge＞" id="msg_note_to_parent" />
+  <string src="＜Vigtigt＞" id="msg_notices" />
+  <string src="Hvis du vælger [OK] på denne skærm, bliver en e-mail-meddelelse sendt til &quot;%1&quot;.&#xA;Følg vejledningen i meddelelsen for at ændre adgangskoden ved brug af en PC." id="0x8F322688" />
+  <string src="Online ID" id="msg_online_id" />
+  <string src="Dit online ID er dit offentlige navn på PlayStation™Network. Det bliver vist, når du spiller netværksspil og bruger andre netværkfunktioner.&#xA;Læs venligst følgende oplysninger omhyggeligt og opret derefter et online-ID." id="msg_online_id_info" />
+  <string src="Indtast mellem 3 og 16 tegn." id="0xE38ABDC6" />
+  <string src="Du kan anvende bogstaver, tal, bindestreg og understregningstegn." id="0xF95C5E43" />
+  <string src="Det første tegn skal være et bogstav." id="0x780F5C22" />
+  <string src="Undlad at bruge personlige oplysninger, der kan afsløre din identitet i dit online ID." id="0xEA572953" />
+  <string src="Du kan ikke ændre dit online ID efter, det er blevet oprettet." id="0x865218F6" />
+  <string src="Der skelnes ikke mellem store og små bogstaver." id="0x17F8D7D0" />
+  <string src="Undlad at bruge din adgangskode som online ID." id="0x27C40C12" />
+  <string src="Det online ID du indtastede kan ikke anvendes.&#xA;&#xA;Indtast venligst et andet online ID." id="0x19FB97E6" />
+  <string src="" id="0x5AB351D2" />
+  <string src="" id="0xFF627BE7" />
+  <string src="" id="0xB1425DE8" />
+  <string src="Sony Interactive Entertainment Europe Limited, vores datterselskaber og virksomheder vi samarbejder med, ønsker at orientere dig om en bred vifte af PlayStation® produkter og tjenester, såvel som tilbud, produkter og tjenester fra udvalgte tredjepart virksomheder. Hvis du er interesseret i at modtage infomationer med post eller e-mail, så vær venlig at afkrydse de tilhørende felter nedenfor." id="0x78109AC9" />
+  <string src="" id="msg_optin_yes_psn" />
+  <string src="" id="0x14E19884" />
+  <string src="" id="0x07E0C05F" />
+  <string src="" id="0x79A97571" />
+  <string src="Ja, jeg vil gerne modtage informationer om PlayStation® produkter og tjenester." id="0xC0057794" />
+  <string src="" id="0x52FF29A9" />
+  <string src="" id="0xF77CE591" />
+  <string src="Ja, jeg vil gerne modtage informationer fra udvalgte tredjeparts-virksomheder." id="0x5FEE70C5" />
+  <string src="" id="0xE4A56C8B" />
+  <string src="" id="0x09FBC721" />
+  <string src="Marketingmateriale (Partnere)" id="0xB3D46296" />
+  <string src="Gentag indtastning af adgangskode" id="msg_password_reenter" />
+  <string src="En PC er påkrævet" id="msg_pc_required" />
+  <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xABF7442F" />
+  <string src="Navn" id="0x5231C770" />
+  <string src="Postnummer" id="msg_postal_code" />
+  <string src="Fortrolighedspolitik" id="msg_pp" />
+  <string src="Din konto har registrerede faktureringsoplysninger.&#xA;Hav venligst dit kreditkort ved hånden, så vi kan bekræfte de kreditkortoplysninger, der er registreret for din konto." id="0x7AE60324" />
+  <string src="PlayStation™Network" id="msg_psn" />
+  <string src="Dine personlige oplysninger vil blive opbevarede og anvendt i overensstemmelse med vores Fortrolighedspolitik." id="0x8BCAF568" />
+  <string src="" id="0xAF642262" />
+  <string src="" id="0x9345433C" />
+  <string src="" id="0x2DDB97A2" />
+  <string src="" id="0xFA0D0A82" />
+  <string src="Marketingmateriale (PlayStation®)" id="0x76535D57" />
+  <string src="Adgangskoden til denne hovedkonto er ikke længere gyldig.&#xA;Du skal ændre din adgangskode." id="0xE28E2506" />
+  <string src="Indtast mindst otte tegn." id="0xFE9BC4DB" />
+  <string src="* Brug mindst otte tegn bestående af både bogstaver og tal" id="0x0D7F17E3" />
+  <string src="Brug mindst et bogstav og et tal." id="0xBDC9EA3D" />
+  <string src="Undlad at bruge det samme bogstav eller tal tre eller flere gange efter hinanden." id="0x60695FB3" />
+  <string src="Du skal indtaste adgangskoden korrekt to gange." id="0x33750881" />
+  <string src="Der skelnes mellem store og små bogstaver." id="0x6C6D342D" />
+  <string src="Undlad at bruge dit log ind-ID (e-mailadresse) eller online ID." id="0xA7DA53ED" />
+  <string src="Genbrug ikke en adgangskode, som du bruger til dine andre konti og tjenester." id="0x9F38B5A5" />
+  <string src="Ja" id="0x269D6E9A" />
+  <string src="Der er fejl i de informationer, du har indtastet. Venligst indtast dem igen." id="0xD95AAAA5" />
+  <string src="Vær venlig at indtaste dit online ID igen og sørg for, at det opfylder følgende betingelser:" id="0x61E9A49C" />
+  <string src="Vær venlig at indtaste din adgangskode igen og sørg for, at den opfylder følgende betingelser:" id="0x970B278B" />
+  <string src="Opdater" id="msg_refresh_vb" />
+  <string src="Ønsker du at prøve at forbinde til PlayStation™Network igen?&#xA;Hvis du vælger [Nej], bliver kontooprettelsen afbrudt." id="0xC8515C03" />
+  <string src="" id="0x7CF8D9E6" />
+  <string src="Disse oplysninger er påkrævede, hvis du har glemt din adgangskode." id="0x7E7224CE" />
+  <string src="Log ind-ID" id="msg_signin_id" />
+  <string src="" id="0x00835562" />
+  <string src="Du kan ikke bruge en e-mailadresse, der allerede bruges som log ind-ID." id="0xA44AC362" />
+  <string src="Et log ind-ID (e-mailadresse) er et ID, der er påkrævet for at bruge PlayStation™Network." id="0x2B5990C8" />
+  <string src="Dit log ind-ID (e-mailadresse) er ikke synligt for andre spillere." id="0xBC394C98" />
+  <string src="Log ind-ID'et (e-mailadressen) du indtastede kan ikke anvendes.&#xA;Indtast venligst en anden e-mailadresse." id="0xDBE504BC" />
+  <string src="Log ind information" id="msg_signin_information" />
+  <string src="Betingelser for brug af software" id="msg_software_usage_terms_scee" />
+  <string src="" id="0x98988AC0" />
+  <string src="Land/provins" id="msg_state" />
+  <string src="" id="0xCDBA8ADE" />
+  <string src="" id="0xA202F521" />
+  <string src="Du opfylder ikke kvalifikationskravene for at oprette en konto. Du er nødt til at bede en forælder eller værge om at oprette en konto for dig." id="0x30DE7716" />
+  <string src="" id="0xBBD1DFD4" />
+  <string src="For at oprette en konto til dit barn (underkonto) skal du oplyse personlige oplysninger om barnet. Visse PlayStation™Network tjenester tilbydes af partnere, eksempelvis spilproducenter. Hvis dit barn benytter disse tjenester, vil de personlige oplysninger for dit barn være synlige for disse virksomheder. Hvis du accepterer at oplyse personlige oplysninger for dit barn, så vælg [Næste] for at fortsætte." id="0xBF9A1DB7" />
+  <string src="Der sendes en meddelelse fra PlayStation™Network til e-mailadressen, der er tilknyttet hovedkontoen. Følg vejledningen i meddelelsen for at oprette en underkonto ved brug af en PC." id="0x627B7B8B" />
+  <string src="" id="0x80F601A4" />
+  <string src="Du opfylder ikke kvalifikationskravene for at oprette en konto. Opret venligst en konto sammen med en forælder eller værge." id="0x57022B47" />
+  <string src="" id="0x24EF2A85" />
+  <string src="Køb foretaget fra underkontoen bliver fakturerede på hovedkontoens wallet." id="0xBD209AFA" />
+  <string src="Du kan tilpasse indstillinger i [Underkontohåndtering] for hovedkontoen og vælge en månedlig købsgrænse for den tilknyttede underkonto." id="0xE105B700" />
+  <string src="Ydelsesbetingelser og Brugeraftale og Fortrolighedspolitikken gælder for underkontoen." id="0xAAD9B38F" />
+  <string src="En underkonto er en konto for mindreårige brugere, der ikke opfylder kvalifikationsbetingelserne. En underkonto er knyttet til forældrenes eller værgens konto (hovedkonto)." id="0x497E1F89" />
+  <string src="" id="0x9D6A33ED" />
+  <string src="Når en underkonto bruges til at købe varer, betales købet med penge fra hovedkontoens wallet.&#xA;* Din wallet er en onlinefunktion til at foretage køb i PlayStation®Store. Der skal føjes et beløb til din wallet på forhånd ved hjælp af et kreditkort eller et andet betalingsmiddel. Det er kun hovedkontoindehaveren, der kan føje et beløb til sin wallet." id="0x293F1978" />
+  <string src="Underkonti administreres af hovedkonti. Du skal oprette en hovedkonto, før du kan oprette en underkonto." id="0xE1B6BC88" />
+  <string src="En hovedkonto kan oprettes ved hjælp af et PS3™-system, en PC eller en anden enhed. Besøg følgende websted for at oprette en hovedkonto på en PC:" id="0x8C569C67" />
+  <string src="Underkonto (for børn)" id="msg_sub_account_title" />
+  <string src="Du skal have en forælder eller værge til at oprette en konto (hovedkonto), inden du kan oprette en konto (underkonto) til et barn." id="0x24D8B314" />
+  <string src="Med en hovedkonto kan man sætte grænser for brugen af PlayStation™Network på de tilknyttede underkonti." id="0xE1A3AEFE" />
+  <string src="Hvis du endnu ikke har oprettet en hovedkonto, så afslut denne handling og opret først en hovedkonto.&#xA;Hvis du allerede har oprettet en hovedkonto, så fortsæt til næste skærm." id="0x38F32FE7" />
+  <string src="Efter du har indtastet hovedkonto-oplysningerne ved at følge vejledningen på skærmen, bliver der sendt en meddelelse til e-mailadressen, der er tilknyttet hovedkontoen. Følg vejledningen i meddelelsen for at oprette en underkonto ved brug af en PC." id="0x1CBC080D" />
+  <string src="Efter oprettelsen af underkontoen ved brug af PC'en, skal du gå til systemets hjemmeskærm og vælge [Indstillinger] &gt; [PlayStation™Network] &gt; [Opret en konto] &gt; [Brug en eksisterende konto] for at knytte underkontoen til systemet." id="0x8319420B" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="Mange tak %1!&#xA;&#xA;Velkommen til det kæmpestore PlayStation™Network fællesskab, hvor du har adgang til fede spil, demoer og eksklusivt indhold. God fornøjelse!" id="0x05885930" />
+  <string src="Mange tak %1!&#xA;&#xA;Der er sendt en e-mail til &quot;%2&quot;.&#xA;Følg instruktionerne i meddelelsen for at fuldføre processen.&#xA;&#xA;Velkommen til det kæmpestore PlayStation™Network fællesskab, hvor du har adgang til fede spil, demoer og eksklusivt indhold. God fornøjelse!" id="0x34E93263" />
+  <string src="Dette online ID er tilgængeligt." id="0x65F2F873" />
+  <string src="Ydelsesbetingelser og Brugeraftale" id="msg_tosua" />
+  <string src="Ydelsesbetingelser" id="msg_tosua_abbreviated" />
+  <string src="Ydelsesbetingelser og Brugeraftale / Fortrolighedspolitik" id="msg_tosua_pp" />
+  <string src="Du skal angive yderligere oplysninger for at bruge PlayStation™Network med det log ind-ID (e-mailadresse).&#xA;Log ind på det følgende websted på din PC og følg derefter instruktionerne.&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x5FF1D56C" />
+  <string src="Brug en eksisterende konto" id="msg_use_existing_account" />
+  <string src="Brugerinformation" id="msg_user_information" />
+  <string src="-" id="msg_value_none" />
+  <string src="Velkommen til PlayStation™Network!&#xA;Opret en PlayStation™Network konto, så kan du spille online spil, downloade spilledemoer m.m. Du kan oprette en PlayStation™Network konto gratis." id="0x80FBC971" />
+  <string src="ÅÅÅÅ" id="msg_yyyy" />
+</stringset>

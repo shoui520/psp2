@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="돌아가기" id="msg_back" />
+  <string src=" 갱신 버튼" id="0x1BE5079B" />
+  <string src="건너뛰기" id="msg_near_skip" />
+  <string src="이 장소의 가까이에 있는 플레이어가 즐기고 있는 게임의 순위입니다." id="0x2C2620C3" />
+  <string src="어떤 게임인지 탭해서 확인해 보세요." id="0x5E348B3E" />
+  <string src="자신이 갔던 장소를 모두 종합한, 모두가 플레이하고 있던 게임의 순위입니다." id="0xF97FC646" />
+  <string src="자신이 발견한 게임의 아이템을 볼 수 있습니다." id="0x1B5870E1" />
+  <string src="아이템을 찾고 싶을 때는 온라인 ID를 공개한 후 &quot;near&quot; 갱신 버튼을 눌러 보세요." id="0x6DA59F38" />
+  <string src="아이템을 발견하려면" id="0x3CA49D44" />
+  <string src="어떤 아이템인지 확인해 보세요." id="0xB323C1DC" />
+  <string src="탭하면 아이템이 가득 차더라도 삭제되지 않습니다." id="0x263BD6D3" />
+  <string src="잠금 버튼" id="0x9D4792F6" />
+  <string src="아이템을 다운로드해 보세요." id="0x9B6661CD" />
+  <string src="다운로드가 끝나면 여기에서 게임을 시작할 수 있습니다." id="0xE57FE17D" />
+  <string src="게임 시작하기" id="0xAE26EB50" />
+  <string src="관심이 가는 게임은 스토어에서 찾아 보세요." id="0xAA44D250" />
+  <string src="스토어로 이동하기" id="0xF1FBF74F" />
+  <string src="처음 &quot;near&quot;를 사용할 때 &quot;near&quot;의 사용 방법에 대한 설명이 나오는 경우가 있습니다. [건너뛰기]를 누르면 설명을 중지합니다. " id="0xEE99288D" />
+  <string src="&quot;near&quot;의 사용 방법 설명에 대하여" id="0x351D12AE" />
+  <string src=" 갱신 버튼을 누르면 주변의 플레이어 정보를 보거나 게임에서 사용할 수 있는 아이템을 송수신할 수 있습니다." id="0x0EB630B5" />
+  <string src="그럼 실제로 &quot;near&quot; 갱신 버튼을 눌러 보세요." id="0x51559ADB" />
+  <string src="게임 아이템에는 &quot;near&quot;에서 발견한 아이템이 저장되어 있습니다. &quot;게임 아이템&quot; 버튼을 탭해 보세요." id="0x9D91EB61" />
+  <string src="아직 아이템을 찾지 못한 것 같군요. 아이템을 발견하거나 전송하시려면 온라인 ID를 공개한 후 갱신해 보세요." id="0xB072E062" />
+  <string src="온라인 ID를 공개해 보세요!" id="0x01DF75BC" />
+  <string src="온라인 ID 설정은 &quot;옵션&quot; 버튼을 탭한 후 [설정 &gt; 공개 설정 &gt; 온라인 ID 공개하기]에서 변경하실 수 있습니다." id="0xA1D751A8" />
+  <string src="”갔던 장소&quot;에서는 자신이 갔던 장소의 정보가 표시됩니다." id="0xB3F83351" />
+  <string src="어떤 플레이어와 게임이 발견되었는지 탭해 보세요." id="0x85D07688" />
+  <string src="&quot;near&quot;에서는 자신이 플레이한 게임에 이모티콘을 붙일 수 있습니다. 다른 사람의 이모티콘을 확인해 보세요." id="0xD4A71F94" />
+  <string src="온라인 ID를 공개하면 게임을 플레이한 모두의 감상을 볼 수 있습니다." id="0xD462BFC7" />
+  <string src="다른 사람의 이모티콘을 확인해 보세요." id="0x7C8E0033" />
+  <string src="관심이 가는 게임이 있으면 PSN 스토어나 브라우저로 확인해 보세요." id="0x9983BCE0" />
+  <string src="스토어를 확인해 보세요." id="0xB33103F4" />
+  <string src="자신이 플레이한 게임에 이모티콘을 붙여 공유해 보세요." id="0xB24C8334" />
+  <string src="이모티콘을 붙여 보세요." id="0xADDF946C" />
+  <string src="게임을 플레이한 시간 및 횟수에 따라 몰입도가 바뀝니다." id="0xCBE3DABD" />
+  <string src="온라인 ID를 공개하면 주변의 플레이어 및 아이템을 발견할 수 있습니다." id="0xA8B0FA5B" />
+  <string src="순위 버튼을 탭하여 이 장소에서의 순위를 확인해 보세요." id="0x12A4C6F7" />
+  <string src="이 튜토리얼을 건너뛰시겠습니까? " id="0x531EC8E7" />
+  <string src="건너뛰시겠습니까?" id="0x63975B5F" />
+  <string src="튜토리얼을 다시 보시려면 [&quot;near&quot; 설정 &gt; 튜토리얼 다시 보기]에서 보실 수 있습니다." id="0x467081A6" />
+  <string src="다시 볼 수 있습니다." id="0x634BD152" />
+  <string src="&quot;near&quot;에 오신 것을 환영합니다." id="0x2EDC1DB8" />
+  <string src="&quot;near&quot;는 자기 주변에서 현재 플레이되고 있는 게임을 알 수 있는 애플리케이션입니다." id="0xAE7F96D2" />
+  <string src="&quot;near&quot;가 뭐죠?" id="0x594F5C2D" />
+  <string src="내 주변에서 인기 있는 게임의 순위를 알아보거나 같은 게임을 즐기고 있는 사람, 플레이하고 있는 게임의 아이템을 발견할 수 있습니다." id="0x64FBD016" />
+  <string src="&quot;near&quot;로 무엇을 할 수 있죠?" id="0x8ECC7891" />
+  <string src="외출했을 때 그 장소에서 인기있는 게임 순위를 알아 보세요." id="0xD416B70A" />
+  <string src="이 장소에서의 순위" id="0x48B675A8" />
+  <string src="주변에 어떤 플레이어가 있었는지 알아 보세요." id="0xA232247B" />
+  <string src="&quot;near&quot;에서는 자신이 플레이한 게임에 이모티콘을 붙일 수 있습니다. 다른 사람들의 이모티콘을 살펴 보세요." id="0x0B5714ED" />
+  <string src="게임에서 사용할 수 있는 아이템을 발견할 수도 있습니다." id="0x50B41EDE" />
+  <string src="&quot;near&quot;를 사용하다가 모르는 것이 있으면 도움말을 찾아 보세요. 상세한 설명이 표시됩니다." id="0x989A4B36" />
+  <string src="도움말 보기" id="0x31A38F22" />
+  <string src="다음" id="msg_next" />
+</stringset>

@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Add-on data" id="msg_addondata" />
+  <string src="Add-on data van een andere speler" id="0x05866819" />
+  <string src="Add-on data (PSP™)" id="0xB963894F" />
+  <string src="Add-on data (PS Vita)" id="0x10B4CDEE" />
+  <string src="Applicaties" id="msg_applications" />
+  <string src="Applicaties (PlayStation®)" id="msg_applications_ps" />
+  <string src="Applicaties (PlayStation®Mobile)" id="0xA1BABE73" />
+  <string src="Applicaties (PSP™/andere)" id="msg_applications_psp_other" />
+  <string src="Applicaties (PS Vita)" id="0x727A2558" />
+  <string src="Automatisch uploaden van opgeslagen data" id="msg_auto_upload" />
+  <string src="Om de [Automatisch uploaden van opgeslagen data] voor deze geheugenkaart aan te zetten, moet je de opgeslagen data nu naar de online opslag uploaden." id="0x22CB7A83" />
+  <string src="Kan nu niet op de achtergrond kopiëren." id="msg_bg_copy_fail_copy_continue" />
+  <string src="Het kopiëren wordt uitgevoerd op de achtergrond." id="msg_bg_copy_start" />
+  <string src="Wil je het downloaden annuleren?" id="0x2F994F56" />
+  <string src="Wil je het kopiëren annuleren?" id="msg_cancel_copy_conf" />
+  <string src="Wil je het verwijderen annuleren?" id="msg_cancel_delete_conf" />
+  <string src="Het downloaden van het updatebestand voor de applicatie is geannuleerd.&#xA;Je kunt deze applicatie updaten door het opnieuw vanaf je PS3™-systeem te kopiëren." id="0x5CC9B98E" />
+  <string src="Als je het downloaden van het applicatie-updatebestand annuleert, wordt het kopiëren van content-items geannuleerd.&#xA;Wil je doorgaan?" id="0xD6F884FE" />
+  <string src="Bezig met controleren..." id="msg_checking" />
+  <string src="Alles wissen" id="msg_clear_all" />
+  <string src="De volgende applicatie wordt gesloten." id="0xDBD996D0" />
+  <string src="De geselecteerde applicaties en alle gerelateerde data, inclusief opgeslagen data, worden verwijderd.&#xA;Applicaties op PS Vita-kaarten worden echter niet verwijderd." id="0xDB90F695" />
+  <string src="De geselecteerde applicaties en alle gerelateerde data worden verwijderd." id="0x11126D51" />
+  <string src="テレビ録画保存領域も削除します。" id="0xC61971D6" />
+  <string src="Kan geen verbinding maken met de online opslag.&#xA;De informatie, opgeslagen op dit systeem, wordt weergegeven." id="0x9545EFCD" />
+  <string src="Je moet verbinding maken met een PS3™-systeem of een PC." id="msg_connect_ps3_pc" />
+  <string src="Dit systeem is verbonden via een mobiel netwerk.&#xA;Voor het overzetten van grote content wordt het aangeraden dat je Wi-Fi gebruikt." id="0xEAC623C8" />
+  <string src="Je kunt alleen applicaties kopiëren waarvan je account eigenaar is." id="0x11855B63" />
+  <string src="Er is geen ruimte op het beginscherm om deze content te kopiëren. Maak ruimte vrij op het beginscherm en probeer het dan opnieuw te kopiëren." id="0x4AC0E11A" />
+  <string src="Kopiëren op achtergrond" id="msg_copy_in_background" />
+  <string src="The selected content items will be copied to the nasne™ system." id="msg_copy_selected_content_items_nasne_conf" />
+  <string src="De geselecteerde content-items worden naar de online opslag gekopieerd." id="0xFA5A0133" />
+  <string src="De geselecteerde content-items worden naar de PC gekopieerd." id="msg_copy_selected_content_items_pc_conf" />
+  <string src="De geselecteerde content-items worden naar het PS3™-systeem gekopieerd." id="msg_copy_selected_content_items_ps3_conf" />
+  <string src="De geselecteerde content-items worden naar dit systeem gekopieerd." id="0x1E07F787" />
+  <string src="De geselecteerde content-items worden naar dit systeem gekopieerd.&#xA;Als er latere versies van sommige applicaties zijn, worden de updatebestanden ervan gedownload.&#xA;De broncontent-items die zijn opgeslagen op het PS3™-systeem worden verwijderd.&#xA;Wil je doorgaan?" id="0xF3355ADD" />
+  <string src="Bezig met kopiëren..." id="msg_copying" />
+  <string src="Beschadigd bestand" id="msg_corrupted_file" />
+  <string src="De geselecteerde items uit de add-on data worden verwijderd." id="0x75D2699D" />
+  <string src="De geselecteerde opgeslagen data-items worden verwijderd." id="0x386419E9" />
+  <string src="De geselecteerde content-items worden verwijderd." id="msg_delete_selected_items_conf" />
+  <string src="Wil je deze opgeslagen data verwijderen?" id="0x6E27AEA7" />
+  <string src="Details" id="msg_details" />
+  <string src="Te verwijderen data:" id="0xC3AB7F4D" />
+  <string src="Bezig met het downloaden van applicatie-updatebestand..." id="0xB45C649E" />
+  <string src="Geschikt" id="msg_eligible" />
+  <string src="Kan de volgende content-items niet automatisch uploaden." id="0xCCA77B2E" />
+  <string src="Het batterij niveau is laag.&#xA;Het wordt aangeraden dat je de AC-adapter verbindt en de batterij oplaadt voordat je deze bewerking uitvoert." id="0x164188BF" />
+  <string src="Kon geen verbinding maken met de website van de operator.&#xA;Je verlengingsperiode is mogelijk voorbij en je vooruitbetaalde dataplan kan geannuleerd zijn. Voor meer bijzonderheden raadpleeg je de website van de operator met behulp van een PC." id="0x93F3312B" />
+  <string src="Kan niet content-items die hun startdatum nog niet hebben bereikt kopiëren." id="0x312E0EA9" />
+  <string src="Kan deze content niet kopiëren." id="msg_error_copy_content_prohibited" />
+  <string src="Deze map is alleen-lezen." id="msg_error_copy_file_readonly" />
+  <string src="Kan de volgende content niet kopiëren." id="0xDA61CA71" />
+  <string src="Kan sommige content-items niet kopiëren." id="msg_error_copy_some_content_items" />
+  <string src="Kan niet kopiëren.&#xA;Je account heeft al %1 draagbare apparaten geactiveerd voor game-content. Om content te kopiëren, moet je eerst één van de andere draagbare apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." id="0x1D8E791B" />
+  <string src="Het bestand is beschadigd.&#xA;Download de applicatie of add-on data opnieuw." id="0xFD01DE21" />
+  <string src="Kan sommige items van de add-on data niet verwijderen." id="0xD4FC9291" />
+  <string src="Kan sommige content-items niet verwijderen." id="msg_error_delete_some_content_items" />
+  <string src="Kan sommige items van de opgeslagen data niet verwijderen." id="0xF8ADC321" />
+  <string src="Dit apparaat is momenteel verbonden met een ander PS Vita-systeem of PS TV-systeem.&#xA;Verbreek de verbinding met het andere PS Vita-systeem of PS TV-systeem en probeer het dan opnieuw." id="0x3C60BCA6" />
+  <string src="Kan het updatebestand voor deze applicatie niet downloaden." id="0x8782A8C7" />
+  <string src="Je kunt deze applicatie updaten door het opnieuw vanaf je PS3™-systeem te kopiëren." id="0x29A5C1C0" />
+  <string src="Kan het updatebestand voor deze applicatie niet downloaden.&#xA;Als je deze applicatie wilt updaten, moet je minimaal %1 aan ruimte op de geheugenkaart vrijmaken. Je kunt deze applicatie updaten door het opnieuw vanaf je PS3™-systeem te kopiëren." id="0x87614938" />
+  <string src="Er is een limiet op de bestandsgrootte die kan worden opgeslagen op de aangesloten opslagmedia." id="0x169D5E9A" />
+  <string src="Foutgeschiedenis" id="msg_error_history" />
+  <string src="Een pictogram voor dezelfde applicatie is al geïnstalleerd." id="0xCD0A3775" />
+  <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
+  <string src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." id="msg_error_nasne_full_variable_freespace" />
+  <string src="Er zijn geen add-on data." id="0x8E675B5C" />
+  <string src="Er zijn geen opgeslagen data." id="0x6C015092" />
+  <string src="Er is onvoldoende vrije ruimte in de online opslag.&#xA;Er is minstens %1 meer ruimte nodig." id="0xE4F4362F" />
+  <string src="Kan niet kopiëren.&#xA;Het maximale aantal content-items dat je in de online opslag kunt opslaan, wordt overschreden." id="0x0F5F3AC8" />
+  <string src="Er is onvoldoende vrije ruimte op de PC." id="msg_error_pc_full" />
+  <string src="Er is onvoldoende vrije ruimte op de PC.&#xA;Er is minstens %1 meer ruimte nodig." id="msg_error_pc_full_variable_freespace" />
+  <string src="Het opgeslagen medium van de PC is niet meer verbonden." id="msg_error_pc_storage_media_disconnected" />
+  <string src="Er is onvoldoende vrije ruimte op het PS3™-systeem." id="msg_error_ps3_full" />
+  <string src="Er is onvoldoende vrije ruimte op het PS3™-systeem.&#xA;Er is minstens %1 meer ruimte nodig." id="msg_error_ps3_full_variable_freespace" />
+  <string src="Kan geen apparaten meer toevoegen." id="0x362E6447" />
+  <string src="Dezelfde applicatie staat op de geheugenkaart." id="0x8F30A2EE" />
+  <string src="The same application is on the nasne™ system." id="msg_error_same_application_nasne" />
+  <string src="Dezelfde applicatie staat op de PC." id="msg_error_same_application_pc" />
+  <string src="Dezelfde applicatie staat op het PS3™-systeem." id="msg_error_same_application_ps3" />
+  <string src="Kan [Automatisch uploaden van opgeslagen data] niet aanzetten voor bepaalde opgeslagen data." id="0x5BD3BA98" />
+  <string src="[Automatisch uploaden van opgeslagen data] is uitgeschakeld voor deze geheugenkaart." id="msg_error_turned_off_auto_upload_mc" />
+  <string src="Kan het uploaden niet afronden binnen de tijdslimiet." id="0xBAABDEEE" />
+  <string src="Er zijn onvoldoende vrije blokken op de virtuele Memory Card." id="0x832192AF" />
+  <string src="De virtuele Memory Card is beschadigd." id="0x70DF988C" />
+  <string src="Een Wi-Fi-verbinding is nodig om deze content van %1 of meer te uploaden." id="msg_error_wifi_connection_required_upload_over_variable" />
+  <string src="Verloopt op %1" id="msg_expire_variable" />
+  <string src="Vrije ruimte" id="msg_free_space" />
+  <string src="PS Vita-kaart" id="0xB6A0A693" />
+  <string src="De applicatie was in gebruik." id="msg_history_application_in_use" />
+  <string src="Er was onvoldoende vrije ruimte in de online opslag." id="msg_history_online_storage_full" />
+  <string src="Niet geschikt" id="msg_ineligible" />
+  <string src="Niveau %1" id="msg_level_variable" />
+  <string src="Locatie" id="msg_location" />
+  <string src="Content op geheugenkaart beheren" id="0xF9149E84" />
+  <string src="Geheugenkaart" id="msg_mc" />
+  <string src="Er is onvoldoende vrije ruimte op de geheugenkaart." id="msg_mc_full" />
+  <string src="Er is onvoldoende vrije ruimte op de geheugenkaart.&#xA;Er is minstens %1 meer ruimte nodig." id="msg_mc_full_variable_freespace" />
+  <string src="%1 minuten resterend" id="msg_minutes_left_variable" />
+  <string src="%1 minuten" id="0x04A9BD22" />
+  <string src="Naam" id="msg_name" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="nasne™ System → This System" id="0x99118D6F" />
+  <string src="De applicatie voor deze add-on data is niet geïnstalleerd op dit systeem." id="0xE833E509" />
+  <string src="Er zijn geen content-items." id="0x86A8C1AB" />
+  <string src="De applicatie voor deze opgeslagen data is niet geïnstalleerd of de PS Vita-kaart voor deze applicatie is niet ingevoerd." id="0x98F0A155" />
+  <string src="De PS Vita-kaart voor deze applicatie is niet ingevoerd." id="msg_no_gc_this_application" />
+  <string src="Er is geen geschiedenis." id="msg_no_history" />
+  <string src="Geen tijdslimiet" id="msg_no_time_limit" />
+  <string src="Er is geen interne geheugenkaart gemaakt op het PS3™-systeem.&#xA;Ga naar [Game] &gt; [Diensten voor Memory Card] &gt; [Maak een nieuwe interne Memory Card] en maak vervolgens een interne geheugenkaart op het PS3™-systeem alvorens deze bewerking uit te voeren." id="0x543C30AF" />
+  <string src="Er is geen virtuele geheugenkaart gemaakt op dit systeem.&#xA;Je moet een virtuele geheugenkaart op dit systeem maken alvorens deze bewerking kan worden uitgevoerd. Start een PlayStation®-formatteringsprogramma op dit systeem om automatisch een virtuele geheugenkaart te laten maken." id="0x68FC8DA9" />
+  <string src="Online opslag" id="msg_online_storage" />
+  <string src="Het maximale aantal content-items dat je in de online opslag kunt opslaan, wordt overschreden." id="msg_online_storage_over" />
+  <string src="De opgeslagen data op dit systeem zijn beschadigd.&#xA;Wil je alle data gerelateerd aan deze applicatie, inclusief opgeslagen data, overschrijven?" id="0xC1DA3604" />
+  <string src="De opgeslagen data op dit systeem zijn beschadigd.&#xA;Wil je deze applicatie en alle data gerelateerd aan deze applicatie, inclusief opgeslagen data, overschrijven?" id="0x4646D6BE" />
+  <string src="Wil je deze applicatie en alle gerelateerde data overschrijven?" id="0x3CF18238" />
+  <string src="Wil je alle data gerelateerde aan deze applicatie overschrijven?" id="0x03792579" />
+  <string src="Wil je de opgeslagen data overschrijven?" id="0xBE40B4E8" />
+  <string src="De opgeslagen data op dit systeem kunnen beschadigd zijn.&#xA;Wil je ze overschrijven met deze opgeslagen data?" id="0xA73DD8A2" />
+  <string src="Ouderlijk toezicht" id="msg_parental_controls" />
+  <string src="PC" id="msg_pc" />
+  <string src="PC → Dit systeem" id="0x3AB23104" />
+  <string src="PS Vita-systeem" id="0x75BC4D56" />
+  <string src="PS TV-systeem" id="0x7A7A76A2" />
+  <string src="PlayStation®" id="msg_playstation" />
+  <string src="PS3™-systeem" id="msg_ps3" />
+  <string src="Gedownloade applicaties op het PS3™-systeem" id="0x45FC6EF9" />
+  <string src="PS3™-systeem → Dit systeem" id="0xD1B68A06" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="PSP™/andere" id="msg_psp_other" />
+  <string src="PS Vita" id="msg_psvita" />
+  <string src="Als je aan het spelen bent moet je het spel beëindigen om dit te doen." id="0x26FCB046" />
+  <string src="電子書籍データ" id="0x9789C77D" />
+  <string src="Resterende tijd" id="msg_remaining_time" />
+  <string src="Opgeslagen data" id="msg_saveddata" />
+  <string src="Het kopiëren van deze opgeslagen data is verboden." id="msg_saveddata_copy_not_allowed" />
+  <string src="De opgeslagen data zijn van een andere speler." id="msg_saveddata_other_player_owns" />
+  <string src="Opgeslagen data (PlayStation®)" id="0x194EE2E4" />
+  <string src="Opgeslagen data (PSP™/andere)" id="0xDD8CE5E8" />
+  <string src="Opgeslagen data (PSP™/PlayStation®/andere)" id="0x6E6F6984" />
+  <string src="Opgeslagen data (PS Vita)" id="0x69AA1E47" />
+  <string src="* Deze opgeslagen data worden in de volgende applicaties gebruikt." id="0x961B23F2" />
+  <string src="Deze opgeslagen data worden door de volgende applicaties gebruikt. Als je ze kopieert, worden de opgeslagen data voor deze applicaties overschreven." id="0xAB1B87A7" />
+  <string src="%1 seconden resterend" id="0x95954687" />
+  <string src="Grootte" id="msg_size" />
+  <string src="Begint op" id="msg_starts" />
+  <string src="Begint op %1" id="0xE44D3DA0" />
+  <string src="Gekopieerde applicaties van het PS Vita-systeem of PS TV-systeem" id="0xA67B438C" />
+  <string src="This System → nasne™ System" id="0x7D7F3541" />
+  <string src="Dit systeem → PC" id="0x4BD8435A" />
+  <string src="Dit systeem → PS3™-systeem" id="0x0AD0C22F" />
+  <string src="Deze content is vervallen of een andere speler is eigenaar van deze content." id="0x4DF49CA9" />
+  <string src="テレビ録画保存領域" id="0x00940C25" />
+  <string src="Een Wi-Fi-verbinding is nodig om content-items die in totaal %1 of meer zijn tegelijk over te zetten." id="0x2CA92B34" />
+  <string src="Trofeeën verdienen" id="msg_trophy_earning" />
+  <string src="Geüpdatet" id="msg_updated" />
+  <string src="Geüpload" id="msg_uploaded" />
+  <string src="-" id="msg_value_none" />
+  <string src="%1 uren" id="0x95E84DEB" />
+  <string src="Versie" id="msg_version" />
+</stringset>

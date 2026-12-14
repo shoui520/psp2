@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="즐겨찾기에 추가하기" id="msg_add_bookmark" />
+  <string src="주소" id="msg_address" />
+  <string src="여기를 탭하여 주소 입력하기" id="0xEDE61DC4" />
+  <string src="여기를 선택하여 주소 입력하기" id="0x1E9EDA3C" />
+  <string src="Cookie 허용하기" id="msg_allow_cookie" />
+  <string src="돌아가기" id="msg_back" />
+  <string src="즐겨찾기" id="msg_bookmarks" />
+  <string src="모든 창 닫기" id="0x87001029" />
+  <string src="모든 창이 닫힙니다." id="0xA012D3A5" />
+  <string src="캐시 삭제하기" id="msg_clear_cache" />
+  <string src="캐시를 삭제합니다." id="msg_clear_cache_conf" />
+  <string src="이력 삭제하기" id="msg_clear_history" />
+  <string src="이력을 삭제합니다." id="msg_clear_history_conf" />
+  <string src="검색 기록 삭제하기" id="msg_clear_search_history" />
+  <string src="검색 기록을 삭제합니다." id="msg_clear_search_history_conf" />
+  <string src="계속" id="0xE575FEFD" />
+  <string src="폴더 작성하기" id="msg_create_folder" />
+  <string src="선택한 즐겨찾기를 삭제합니다." id="0x548E79E8" />
+  <string src="Cookie 삭제하기" id="msg_delete_cookies" />
+  <string src="모든 Cookie를 삭제합니다." id="0x9588C750" />
+  <string src="편집" id="msg_edit_vb" />
+  <string src="Flash® Player 활성화하기" id="msg_enable_flash_player" />
+  <string src="JavaScript 활성화하기" id="msg_enable_javascript" />
+  <string src="더 이상 즐겨찾기를 추가할 수 없습니다." id="0x49A4C525" />
+  <string src="이력을 삭제하지 못했습니다." id="0x9C88E2D7" />
+  <string src="더 이상 폴더를 만들 수 없습니다." id="0x1FB564E1" />
+  <string src="일부 즐겨찾기를 삭제하지 못했습니다." id="0x70D19287" />
+  <string src="페이지를 표시하지 못했습니다." id="0xE31B13AA" />
+  <string src="페이지를 표시하지 못했습니다.&#xA;아래의 애플리케이션을 종료하면 표시할 수 있는 경우가 있습니다." id="0x526227F6" />
+  <string src="저장하지 못했습니다." id="msg_error_save" />
+  <string src="이력" id="msg_history" />
+  <string src="위치" id="msg_location" />
+  <string src="이름" id="msg_name" />
+  <string src="이 애플리케이션을 종료한 후 다시 시작하면 설정이 변경됩니다." id="0x46D592C4" />
+  <string src="즐겨찾기가 없습니다." id="0xB8AD56AB" />
+  <string src="이력이 없습니다." id="msg_no_history" />
+  <string src="새 창에서 열기" id="msg_open_in_new_window" />
+  <string src="열기" id="0x113068C8" />
+  <string src="보안" id="msg_pc_security" />
+  <string src="이미지 저장하기" id="msg_save_image" />
+  <string src="검색" id="msg_search" />
+  <string src="이용중" id="0x463731D1" />
+  <string src="설정" id="msg_settings" />
+  <string src="Twitter로 공유하기" id="msg_share_on_twitter" />
+  <string src="정렬" id="msg_sort" />
+  <string src="시작" id="0xDB6A2C26" />
+  <string src="Trend Micro Web Security" id="msg_trendmicro" />
+  <string src="포인터 사용하기" id="msg_use_pointer" />
+  <string src="스크린을 터치하면서 L 또는 R 버튼을 누르면 손가락이 있는 곳에 포인터가 표시됩니다. 스크린에서 손가락을 떼면 포인터가 있는 곳이 선택됩니다." id="0xB4A12CEE" />
+  <string src="후면 터치패드 사용하기" id="msg_use_rear_touch_pad" />
+  <string src="윈도우" id="msg_window" />
+</stringset>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Voltar" id="msg_back" />
+  <string src="Botão Atualizar do " id="0x1BE5079B" />
+  <string src="Ignorar" id="msg_near_skip" />
+  <string src="Este é o quadro de jogos disputados na área por jogadores próximos." id="0x2C2620C3" />
+  <string src="Toque para ver informações sobre o jogo." id="0x5E348B3E" />
+  <string src="Este é o quadro de jogos que todos disputaram em todas as áreas que você visitou. " id="0xF97FC646" />
+  <string src="Confira os produtos que você encontrou aqui." id="0x1B5870E1" />
+  <string src="Compartilhe sua ID Online e toque no botão atualizar do  para descobrir produtos." id="0x6DA59F38" />
+  <string src="Procurando produtos" id="0x3CA49D44" />
+  <string src="Confira o produto que você encontrou." id="0xB323C1DC" />
+  <string src="Bloqueie os produtos que deseja manter para que não sejam excluídos automaticamente quando você ficar sem espaço." id="0x263BD6D3" />
+  <string src="Botão Bloquear" id="0x9D4792F6" />
+  <string src="Toque para fazer o download do produto" id="0x9B6661CD" />
+  <string src="Você pode iniciar o jogo quando o download for concluído." id="0xE57FE17D" />
+  <string src="Começar o jogo" id="0xAE26EB50" />
+  <string src="Saiba mais sobre os jogos do seu interesse na PlayStation®Store" id="0xAA44D250" />
+  <string src="Vá para a PlayStation®Store" id="0xF1FBF74F" />
+  <string src="Quando você abre o &quot;near&quot; pela primeira vez, um tutorial aparece. Pressione &quot;Ignorar&quot; para ignorá-lo." id="0xEE99288D" />
+  <string src="Instruções para usar o &quot;near&quot;" id="0x351D12AE" />
+  <string src="Pressione o botão de atualização do  para ver os perfis dos vizinhos e descobrir e fazer upload de produtos." id="0x0EB630B5" />
+  <string src="Toque no botão de atualização do  para testar agora!" id="0x51559ADB" />
+  <string src="Os produtos encontrados no &quot;near&quot; são armazenados em &quot;Produtos&quot;. Toque no botão para dar uma olhada. " id="0x9D91EB61" />
+  <string src="Você ainda não encontrou nenhum produto. Compartilhe sua ID Online e atualize para começar a procurar e fazer upload de produtos." id="0xB072E062" />
+  <string src="Compartilhe sua ID Online com outras pessoas!" id="0x01DF75BC" />
+  <string src="Você pode optar por compartilhar sua ID Online tocando aqui e indo para [Configurações &gt; Ajustes de compartilhamento &gt; Compartilhar ID Online]" id="0xA1D751A8" />
+  <string src="Você pode visualizar informações sobre onde você esteve e o Histórico do Passeando." id="0xB3F83351" />
+  <string src="Toque para ver os jogadores e jogos que estão perto de você." id="0x85D07688" />
+  <string src="No &quot;near&quot;, você pode classificar com emoticons os jogos que disputou e ver os emoticons que outras pessoas usaram. " id="0xD4A71F94" />
+  <string src="Compartilhe sua ID Online para ver o que outros jogadores pensam sobre vários jogos." id="0xD462BFC7" />
+  <string src="Veja o que os outros pensam." id="0x7C8E0033" />
+  <string src="Encontre mais informações sobre jogos nos quais você se interessa na PlayStation®Store ou na Internet." id="0x9983BCE0" />
+  <string src="Vá para a PlayStation®Store" id="0xB33103F4" />
+  <string src="Mostre às outras pessoas o que achou do jogo classificando-o com emoticons." id="0xB24C8334" />
+  <string src="Escolha alguns emoticons!" id="0xADDF946C" />
+  <string src="A classificação de emoção de um jogo muda dependendo de quantas vezes e por quanto tempo um jogo é jogado." id="0xCBE3DABD" />
+  <string src="Você pode encontrar outros jogadores e produtos na área compartilhando sua ID Online." id="0xA8B0FA5B" />
+  <string src="Toque no botão Quadros para conferir a classificação desta área." id="0x12A4C6F7" />
+  <string src="Você deseja ignorar este tutorial?" id="0x531EC8E7" />
+  <string src="Ignorar?" id="0x63975B5F" />
+  <string src="Para ver o tutorial de novo, selecione &quot;Mostrar o tutorial novamente&quot; nos ajustes do &quot;near&quot;." id="0x467081A6" />
+  <string src="Visualizando o tutorial novamente" id="0x634BD152" />
+  <string src="Bem-vindo ao &quot;near&quot;!" id="0x2EDC1DB8" />
+  <string src="O &quot;near&quot; é um aplicativo que permite que você veja quais jogos as pessoas estão disputando perto de você." id="0xAE7F96D2" />
+  <string src="O que é o &quot;near&quot;?" id="0x594F5C2D" />
+  <string src="Você pode visualizar quadros de jogos, ver quem está jogando o mesmo jogo e descobrir produtos dos jogos que você está jogando." id="0x64FBD016" />
+  <string src="O que eu posso fazer com o &quot;near&quot;?" id="0x8ECC7891" />
+  <string src="Quando você estiver passeando, confira os jogos que são populares na área." id="0xD416B70A" />
+  <string src="Quadro deste local" id="0x48B675A8" />
+  <string src="Você também pode visualizar perfis de jogadores que estiveram no mesmo lugar." id="0xA232247B" />
+  <string src="No &quot;near&quot;, você pode classificar com emoticons os jogos que disputou. Confira os emoticons que outros jogadores usaram. " id="0x0B5714ED" />
+  <string src="Também é possível descobrir produtos que podem ser usados nos jogos." id="0x50B41EDE" />
+  <string src="Se você estiver usando o &quot;near&quot; e encontrar algo que não entende, vá para o menu ajuda. Lá, você pode encontrar explicações detalhadas sobre o aplicativo." id="0x989A4B36" />
+  <string src="A ajuda está na mão!" id="0x31A38F22" />
+  <string src="Próximo" id="msg_next" />
+</stringset>

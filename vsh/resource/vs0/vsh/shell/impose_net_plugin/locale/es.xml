@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="AOSS™" id="msg_aoss" />
+  <string src="Introduce la contraseña del punto de acceso." id="0x8C361518" />
+  <string src="Si te conectas a Internet, se interrumpirá la conexión en modo Ad hoc.&#xA;¿Quieres continuar?" id="0xC42F213A" />
+  <string src="Conecta un cable de red LAN al sistema." id="0x25D12C74" />
+  <string src="Conectando... (%1)" id="msg_connecting" />
+  <string src="No se ha podido conectar al punto de acceso.&#xA;Puede que el método de seguridad no sea correcto." id="0xB653A742" />
+  <string src="No se ha podido conectar al punto de acceso dentro del tiempo límite." id="0x27E1BF18" />
+  <string src="No se ha podido conectar al punto de acceso.&#xA;La señal del punto de acceso puede ser débil." id="0x5D325893" />
+  <string src="No se ha podido conectar al punto de acceso.&#xA;Puede que la contraseña WPA no sea correcta." id="0x52D3CD67" />
+  <string src="Solo puedes guardar %1 puntos de acceso en el sistema." id="0x86672A8D" />
+  <string src="No se ha podido comunicar con el servidor DHCP." id="0x52FBEA92" />
+  <string src="La información introducida no es correcta.&#xA;La contraseña debe tener entre 10 y 26 caracteres hexadecimales (0-9, a-f y A-F), o entre 5 y 13 caracteres ASCII (letras, números y símbolos)." id="0xEB96F41C" />
+  <string src="La información introducida no es correcta.&#xA;La contraseña debe tener 64 caracteres hexadecimales (0-9, a-f y A-F), o bien entre 8 y 63 caracteres ASCII (letras, números y símbolos)." id="0xC3E0306A" />
+  <string src="Has introducido un carácter no válido." id="0xD25537E8" />
+  <string src="No se ha encontrado el punto de acceso.&#xA;La señal del punto de acceso puede ser débil o el SSID no es correcto." id="0x10F96F60" />
+  <string src="No se ha podido comunicar con el servidor PPPoE." id="0x50C42E45" />
+  <string src="El SSID contiene caracteres no válidos." id="0x97B84973" />
+  <string src="El nombre de usuario o la contraseña de PPPoE no son correctos." id="0x3B7051CD" />
+  <string src="Ocultar contraseña" id="msg_hide_pw" />
+  <string src="Cable de red LAN" id="msg_lan_cable" />
+  <string src="PlayStation®Spot" id="msg_psspot" />
+  <string src="Rakuraku WLAN Start" id="msg_rakurakuwlanstart" />
+  <string src="Guardar manualmente punto de acceso" id="msg_save_ap_manually" />
+  <string src="Método de seguridad:" id="0x0B265DA0" />
+  <string src="SSID:" id="0x36BBC887" />
+  <string src="WEP" id="msg_wep" />
+  <string src="¿Quieres activar [Wi-Fi] para usar las funciones de red?" id="0xDB05B3A9" />
+  <string src="Ajustes Wi-Fi" id="msg_wifi_settings" />
+  <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
+  <string src="WPS" id="msg_wps" />
+</stringset>

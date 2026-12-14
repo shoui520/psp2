@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="BACK" id="0x265DA6ED" />
+  <string src="Forbindelsen til PS4™-systemet vil blive afbrudt.&#xA;Ønsker du at fortsætte?" id="0x2FB5E079" />
+  <string src="Kunne ikke oprette forbindelse til PS4™-systemet." id="0xB52CBCF5" />
+  <string src="Forbindelsen til PS4™-systemet er blevet afbrudt." id="0xDC11191D" />
+  <string src="Kan ikke vise denne side.&#xA;Prøv at lukke følgende program for at vise siden." id="0x526227F6" />
+  <string src="Denne skærm er pt. ikke i brug." id="0x319BD43B" />
+  <string src="Kan ikke vise skærmen fra PS4™-systemet." id="0x83E8E2F1" />
+  <string src="OPTIONS" id="0x2150A70F" />
+  <string src="Prøv igen" id="msg_retry_vb" />
+  <string src="Træk med fingeren: Naviger" id="0x43EA310F" />
+  <string src="Tryk: Udfør" id="0xB686DC24" />
+</stringset>

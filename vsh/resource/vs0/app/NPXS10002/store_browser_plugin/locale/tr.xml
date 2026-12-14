@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="2 Kan." id="msg_2ch" />
+  <string src="5.1 Kan." id="msg_51ch" />
+  <string src="Puanlamalar ve Ebeveyn Kontrolleri" id="msg_about_ratings_pc" />
+  <string src="Bize Ulaşın" id="msg_about_us" />
+  <string src="Para Ekle" id="msg_add_funds" />
+  <string src="[Para Ekle] seçeneğini belirleyerek, cüzdanınıza para ekleme işlemini Hizmet Koşulları'na / Kullanıcı Sözleşmesi'ne uygun olarak yürütmeyi kabul ediyorsunuz. Cüzdana eklenen paralar iade edilmez." id="0x807B0147" />
+  <string src="" id="0x66E36966" />
+  <string src="" id="0x0DE3FF85" />
+  <string src="Otomatik Para Ekleme Ayarları" id="0x2DE1DBC3" />
+  <string src="Cüzdana Para Ekle" id="msg_add_funds_wallet" />
+  <string src="Adres 1" id="msg_address1" />
+  <string src="Adres 2" id="msg_address2" />
+  <string src="Adres 3" id="msg_address3" />
+  <string src="Yayın Tarihi" id="msg_aired" />
+  <string src="Tümü" id="msg_all" />
+  <string src="Miktar" id="msg_amount" />
+  <string src="(Çizen)" id="0xF8E4F3A1" />
+  <string src="En-Boy Oranı" id="msg_aspect_ratio" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Ses" id="msg_audio" />
+  <string src="(Yazan)" id="0x696C7EE8" />
+  <string src="Bu hizmete abone olduğunuzda, [Otomatik Para Ekle] seçeneği açık olarak ayarlanır. Otomatik abonelik yenilemesi gerektiğinde cüzdanda yeterli para yoksa, yenileme ücreti kayıtlı kredi kartından otomatik olarak karşılanır (en azından minimum ödeme tutarı cüzdana eklenir). Ayrıntılı bilgi için Hizmet Koşulları / Kullanıcı Sözleşmesi'ne bakın.&#xA;Bu ayarı değiştirmek için satın alma işlemini tamamladıktan sonra [İşlem Yönetimi] &gt; [Otomatik Para Ekleme Ayarları] adımlarını izleyin." id="0xB195D146" />
+  <string src="Otomatik Para Ekle" id="0x83E21783" />
+  <string src="Bu seçeneği açık olarak ayarladığınızda, cüzdanda aboneliği yenilemek veya ön sipariş ödemesi yapmak için yeterli para yoksa paralar kredi kartınızdan cüzdana otomatik olarak eklenir." id="0x9E0FFEE6" />
+  <string src="Otomatik yenileme iptal edildi.&#xA;(Bu hizmet, sona erme tarihine kadar kullanımda kalacaktır.)" id="0x1E9B278D" />
+  <string src="Otomatik yenileme yeniden başlatıldı." id="0x31B2B81E" />
+  <string src="Avatar" id="msg_avatar" />
+  <string src="Geri" id="msg_back" />
+  <string src="Fatura Bilgileri" id="msg_billing_information" />
+  <string src="Hemen Satın Al" id="msg_buy_now" />
+  <string src="Otomatik Yenilemeyi İptal Et" id="msg_cancel_automatic_renewal" />
+  <string src="Ön Siparişi İptal Et" id="0x4E103F32" />
+  <string src="Bu ön sipariş iptal edildi." id="0xD444A973" />
+  <string src="Bu ön siparişi iptal etmek istiyor musunuz?" id="0xF4F5C833" />
+  <string src="Oyuncular" id="msg_cast" />
+  <string src="Ücret" id="0x3E0CDFAF" />
+  <string src="" id="0x376AAC43" />
+  <string src="Nasıl para ekleyeceğinizi seçin." id="0x39193667" />
+  <string src="İlçe" id="msg_city" />
+  <string src="" id="0x078858ED" />
+  <string src="Onayla" id="0x1D41314F" />
+  <string src="Ağa Bağlan" id="msg_connect_to_network" />
+  <string src="" id="0xF6302672" />
+  <string src="İçerik çalışmıyor" id="msg_content_does_not_work" />
+  <string src="İçerik sakıncalı" id="msg_content_objectionable" />
+  <string src="Bu içeriğin kiralama süresi %1 gündür. Ancak içerik ilk oynatımdan sonra yalnızca %2 saat oynatılabilir.&#xA;Ayrıntılı bilgi için Hizmet Koşulları / Kullanıcı Sözleşmesi'ne bakın." id="0x260BE884" />
+  <string src="Devam" id="0xE575FEFD" />
+  <string src="Telif Hakkı ve Ticari Marka Bildirimleri" id="msg_copyright_trademark_notice" />
+  <string src="United Kingdom" id="0x2D573DE2" />
+  <string src="Hong Kong" id="0x2F720F1F" />
+  <string src="Ireland" id="0x3F8DA13C" />
+  <string src="Japan" id="0xB73DB4AD" />
+  <string src="Yaşadığınız Ülke/Bölge" id="msg_country_residence" />
+  <string src="Singapore" id="0x9CCC4EF8" />
+  <string src="Taiwan" id="0x2350C28E" />
+  <string src="United States" id="0xBF90EE87" />
+  <string src="Kredi Kartı" id="msg_credit_card" />
+  <string src="Bu içeriği kullanmak için öncelikle fatura bilgilerinizi hesabınıza kaydetmeniz gerekir.&#xA;Fatura bilgilerinizi kaydetmek istiyor musunuz?" id="0xB245E547" />
+  <string src="Sona Erme Tarihi" id="0xB2652B02" />
+  <string src="Kart Sahibinin Adı" id="0x01E16B30" />
+  <string src="" id="0x0A603F1E" />
+  <string src="Kart Numarası" id="0xED922D2E" />
+  <string src="Güvenlik Kodu" id="0xE7B3A25F" />
+  <string src="* Kartınızdaki 3 ya da 4 haneli kod" id="0x600FCB50" />
+  <string src="" id="0x2D445884" />
+  <string src="Kart Tipi" id="0x5A989DC1" />
+  <string src="Hazırlayanlar" id="msg_credits" />
+  <string src="Ekip" id="msg_crew" />
+  <string src="(Yönetmen)" id="0x9C634E21" />
+  <string src="(Yapımcı)" id="0x64B4C559" />
+  <string src="(Yazar)" id="0xB679DF99" />
+  <string src="Cüzdanda Mevcut Para Miktarı" id="0x7F836BAB" />
+  <string src="Tarih" id="msg_date" />
+  <string src="Doğum Tarihi" id="msg_date_of_birth" />
+  <string src="Fatura Bilgilerini Temizle" id="0xB657D9B4" />
+  <string src="Fatura bilgileriniz temizlenecek." id="0xB7BA60BA" />
+  <string src="Açıklama" id="msg_description" />
+  <string src="Ayrıntılı Bilgi" id="msg_details" />
+  <string src="Otomatik İndir" id="msg_download_automatically" />
+  <string src="İndirmek için [İndirme Listesi] seçeneğine gidin." id="0x7F4A477F" />
+  <string src="İndirme Listesi" id="msg_download_list" />
+  <string src="İndir" id="0xA3C8EA77" />
+  <string src="Bitiş" id="msg_end" />
+  <string src="Şifrenizi girin." id="msg_enter_password" />
+  <string src="Bölüm %1" id="0x8800E40B" />
+  <string src="Bu içerik yaş kısıtlamaları nedeniyle kullanılamıyor." id="0xC5C27BF9" />
+  <string src="Bu uygulamayı kullanmak için bir ağa bağlanmanız gerekir." id="0x5F5F9E4B" />
+  <string src="Bu uygulamayı kullanmak için PlayStation™Network'e giriş yapmanız gerekiyor." id="0xF7B36199" />
+  <string src="Para eklenemiyor.&#xA;Maksimum para ekleme miktarı aşılacak." id="0x7626CC76" />
+  <string src="Girdiğiniz bilgi kullanılamıyor." id="0x305E6DDF" />
+  <string src="Bu içerik tekrar indirilemiyor." id="0x69350AA6" />
+  <string src="Kredi kartı geçersiz.&#xA;Lütfen farklı bir kredi kartı kullanın." id="0xD284CD71" />
+  <string src="İndirilemedi.&#xA;Sistem etkinleştirilemedi. Lütfen daha sonra tekrar deneyin." id="0x2F91F6E4" />
+  <string src="İndirilemedi.&#xA;Lütfen biraz bekleyin ve indirmeyi tekrar deneyin. Hala indiremiyorsanız, indirilmemiş ya da kurulmamış olan içerik öğelerine ilişkin bildirim listesinde bildirimleri seçmeniz ve indirme ya da kurulum işlemlerini tamamlamanız gerekir." id="0x3D47B979" />
+  <string src="İndirilemedi.&#xA;Hesabınızda oyun içeriği için etkinleştirilmiş %1 taşınabilir cihaz zaten var. Bu içeriği indirmek için öncelikle diğer taşınabilir cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0xF454BE52" />
+  <string src="İndirilemedi.&#xA;Hafıza kartında yeterli boş alan yok. Hafıza kartında en az %1 boş alan oluşturun ve ardından tekrar indirmeyi deneyin." id="0x14CAE26F" />
+  <string src="İndirilemedi.&#xA;Uygulamayı kurun ya da bu içeriğe ait uygulamanın bulunduğu bir PS Vita kartı takın ve ardından tekrar indirmeyi deneyin." id="0xA078FAF0" />
+  <string src="İndirilemedi.&#xA;PS Vita kartı takın ve indirmeyi tekrar deneyin." id="0xC5A15D9D" />
+  <string src="İndirilemedi.&#xA;Bir hafıza kartı takın ve indirmeyi tekrar deneyin." id="0xD86752E2" />
+  <string src="İndirilemedi.&#xA;Sistem yazılımını güncelleyin ve ardından tekrar indirmeyi deneyin." id="0x2F828A7B" />
+  <string src="İndirilemedi.&#xA;Hesabınızda zaten PlayStation®Mobile için etkinleştirilmiş %1 cihaz var. Bu içeriği indirmek için öncelikle bu cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0x05429023" />
+  <string src="İndirilemedi.&#xA;Hesabınızda video/müzik içeriği için etkinleştirilmiş %1 taşınabilir cihaz zaten var. Bu içeriği indirmek için öncelikle diğer taşınabilir cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0x6E0F89DD" />
+  <string src="İndirilemedi.&#xA;Hesabınızda video/müzik içeriği için etkinleştirilmiş %1 cihaz zaten var. Bu içeriği indirmek için öncelikle bu cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0x83EC0C83" />
+  <string src="İndirilemedi.&#xA;Bu içeriği indirmek için Wi-Fi bağlantısı gerekir." id="0xD09E6F9D" />
+  <string src="Kurulamadı." id="0x77F396A2" />
+  <string src="Kurulamadı.&#xA;PS Vita kartı takın ve indirmeyi tekrar deneyin." id="0xA07D67EF" />
+  <string src="Kredi kartı bilgileri geçersiz.&#xA;Lütfen bilgileri doğru girdiğinizden emin olun." id="0xDDB985B6" />
+  <string src="Dosyadaki kredi kartı bilgileri geçersiz.&#xA;Geçerli kredi kartı bilgilerini girin." id="0x6273DCDF" />
+  <string src="Girdiğiniz kod hatalı ya da geçersiz olabilir.&#xA;Lütfen bilgileri doğru girdiğinizden emin olun." id="0xDC2FE7CB" />
+  <string src="Hesabınız, PlayStation™Network'ün kullanımı için aranan uygunluk şartlarını karşılamıyor." id="0xC4115AB1" />
+  <string src="PlayStation™Network'ü hesabınızla birlikte kullanamazsınız.&#xA;Ayrıntılı bilgi için bilgisayarınızdan aşağıdaki web sitesini ziyaret edin.&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x079BB341" />
+  <string src="Şifre yanlış." id="0x7398FC27" />
+  <string src="İndirilemedi.&#xA;Ön siparişin ödeme işlemi tamamlanmadı. Lütfen daha sonra tekrar deneyin.&#xA;&#xA;Cüzdanınızda yeterli para yoksa cüzdanınıza para ekleyin." id="0x34931D1D" />
+  <string src="Tek bir satın alma için sınır %1." id="0xD569869B" />
+  <string src="Satın alma işlemi tamamlanamadı.&#xA;Hesabınızda oyun içeriği için etkinleştirilmiş %1 taşınabilir cihaz zaten var. Bu içeriği satın almak için öncelikle diğer taşınabilir cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="msg_error_purchase_game_activated_system_over" />
+  <string src="Satın alma işlemi tamamlanamadı.&#xA;Hesabınızda zaten PlayStation®Mobile için etkinleştirilmiş %1 cihaz var. Bu içeriği satın almak için öncelikle bu cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0x0B9F6FA3" />
+  <string src="Satın alma işlemi tamamlanamadı.&#xA;Hesabınızda video/müzik içeriği için etkinleştirilmiş %1 taşınabilir cihaz zaten var. Bu içeriği satın almak için öncelikle bu taşınabilir cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0xC0D2FA55" />
+  <string src="Satın alma işlemi tamamlanamadı.&#xA;Hesabınızda video/müzik içeriği için etkinleştirilmiş %1 cihaz zaten var. Bu içeriği satın almak için öncelikle bu cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0x40299134" />
+  <string src="Bu kredi kartı bilgilerini başka hesaplar için kullanamazsınız." id="0x3498373E" />
+  <string src="Kredi kartı bilgileri güncellenemiyor.&#xA;Lütfen kayıtlı bilgileri ve kredi kartınızın kullanım durumunu kontrol edin ve ardından bir kaç gün içerisinde tekrar deneyin." id="0x72A0AEA5" />
+  <string src="Bu işlemi, hesabınızı (alt hesap) kullanarak gerçekleştiremezsiniz. İlişkilendirilmiş ana hesabın sahibine sormanız gerekir.&#xA;&#xA;＜Ebeveyne ya da yasal vasiye not＞&#xA;Alt hesabın şifresini bilmiyorsanız, PS3™ sisteminiz ya da bilgisayar ile şu web sitesinden ana hesabınıza giriş yapın ve alt hesabın şifresini sıfırlayın.&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
+  <string src="Bu içeriği seçemezsiniz." id="msg_error_select_content_eligibility" />
+  <string src="Satın alma işlemi tamamlanamıyor.&#xA;Bu hesap için aylık harcama limitine ulaşıldı.&#xA;&#xA;Harcama Limiti: %1&#xA;Harcanan Miktar: %2" id="0xD6E95551" />
+  <string src="1 ana hesap ile en fazla 6 alt hesabı ilişkilendirebilirsiniz." id="0x57C1B47D" />
+  <string src="Bu içerik hesabınızla kullanılamıyor." id="0x435D36BE" />
+  <string src="Yalnızca PlayStation®Plus üyeleri bu içeriği kullanabilir.&#xA;&#xA;PlayStation®Plus'a abone olun ve üyeliğin sağladığı sayısız fırsattan yararlanın." id="0x37764D74" />
+  <string src="Beklenen Otomatik İndirme Tarihi:" id="0x5E3B4CBE" />
+  <string src="Beklenen Cüzdandan Ödeme Tarihi:" id="0xBCE5BE8B" />
+  <string src="Beklenen Oynanabilirlik Tarihi:" id="0xC45CA07B" />
+  <string src="Paylaşma" id="0x010D881C" />
+  <string src="Paylaş" id="0x9EC72C80" />
+  <string src="Adı" id="msg_first_name" />
+  <string src="Ücretsiz" id="msg_free" />
+  <string src="Tam Ekran" id="msg_fullscreen" />
+  <string src="Para Ekleme Miktarı" id="msg_funding_amount" />
+  <string src="Kredi kartınızı kullanarak cüzdana %1 miktarında para eklemek istiyor musunuz?&#xA;&#xA;%2 %3" id="0x1F0C5D21" />
+  <string src="Paralar cüzdana eklendi." id="0x5A7F2138" />
+  <string src="Tür" id="msg_genre" />
+  <string src="Hemen Al" id="msg_get_now" />
+  <string src="Rapor göndermek için aşağıdaki koşulları okumanız ve kabul etmeniz gerekir." id="0x7BBA1B64" />
+  <string src="Yukarıdaki açıklamaları okudum ve bu uygulamada sakıncalı içerik olduğunu düşünüyorum." id="0x32A6B7E9" />
+  <string src="İçerik indirilemiyor" id="0x10580612" />
+  <string src="İçerik düzgün ilerlemiyor" id="0x228A3C83" />
+  <string src="Diğer" id="0x687DDEF0" />
+  <string src="İçerik kurulamıyor" id="0xBC6B4833" />
+  <string src="İçerik donuyor" id="0x8513F0CB" />
+  <string src="Eklenti içeriği indirilemiyor ya da kurulamıyor" id="0x8BF3B791" />
+  <string src="Eklenti içeriği donuyor" id="0x53F84741" />
+  <string src="Kullanıcı içeriği indirilemiyor" id="0xE1A6F49F" />
+  <string src="Kullanıcı içeriği donuyor" id="0xBE50095F" />
+  <string src="Ses işlevi düzgün çalışmıyor" id="0x32418721" />
+  <string src="İçerik düzgün çalışmıyor" id="0x745321F7" />
+  <string src="Sorunu bildirirken nasıl doğrulanacağını da belirtin." id="0x1389D0DF" />
+  <string src="Sakıncalı olduğunu düşündüğünüz içeriği bildirmek için bu formu kullanın." id="0x2C9347C4" />
+  <string src="Raporunuzda konunun nasıl doğrulanacağını da açıklayın." id="0xBF792AE6" />
+  <string src="İndirdiğiniz içeriğin çalışmadığını bildirmek için bu formu kullanmayın. Bunun yerine [İçerik çalışmıyor] formunu kullanın." id="0xC8C11892" />
+  <string src="İndirdiğiniz içerik hakkında genel yorumlarınızı ve görüşlerinizi bildirmek için bu formu kullanmayın." id="0xB5070030" />
+  <string src="Bu içeriğin yaş derecelendirmesinin uygun olmadığını bildirmek için bu formu kullanmayın. Doğrudan yayıncı ya da yaş derecelendirmesi yetkilisiyle iletişime geçin." id="0x6C96C9AB" />
+  <string src="Raporunuzda kişisel bilgiler vermeyin." id="0x830855FB" />
+  <string src="Sony Interactive Entertainment raporunuzu aldığında gerekli incelemeyi yapacak ve uygun işlemi yürütecektir. Sony Interactive Entertainment raporunuza ilişkin olarak sizinle iletişime geçmeyebilir." id="0x85E7CD36" />
+  <string src="Muziplik amaçlı raporlar göndermek ve bu formu amacı dışında kullanmak Hizmet Koşulları'nın ihlali anlamına gelir." id="0x5D007A47" />
+  <string src="Ayrıntılı bir neden seçin." id="0x9DADA390" />
+  <string src="HD" id="msg_hd" />
+  <string src="Sağlık Uyarıları" id="msg_health_warnings" />
+  <string src="Dil" id="msg_language" />
+  <string src="Çince" id="0x729AF59F" />
+  <string src="Çince - Basitleştirilmiş" id="msg_language_cn_s" />
+  <string src="Çince - Geleneksel" id="msg_language_cn_t" />
+  <string src="Almanca" id="msg_language_de" />
+  <string src="Danca" id="msg_language_dk" />
+  <string src="İngilizce" id="0xA7E3318F" />
+  <string src="İspanyolca" id="msg_language_es" />
+  <string src="Fince" id="msg_language_fi" />
+  <string src="Fransızca" id="msg_language_fr" />
+  <string src="İtalyanca" id="msg_language_it" />
+  <string src="Japonca" id="msg_language_jp" />
+  <string src="Korece" id="msg_language_kr" />
+  <string src="Flemenkçe" id="msg_language_nl" />
+  <string src="Norveççe" id="msg_language_no" />
+  <string src="Lehçe" id="msg_language_pl" />
+  <string src="Portekizce" id="msg_language_pt" />
+  <string src="Rusça" id="msg_language_ru" />
+  <string src="İsveççe" id="msg_language_se" />
+  <string src="Soyadı" id="msg_last_name" />
+  <string src="Hesap Düzeltmesi" id="0x2F4002D8" />
+  <string src="Cüzdana Transfer Et" id="0x357808F2" />
+  <string src="İptal Edildi" id="0x3959F2AD" />
+  <string src="Geri Ödeme" id="0xD1DABECE" />
+  <string src="Ücretlendirme" id="0xDD9BD11D" />
+  <string src="Kredi Kartına İade" id="0x00736CF7" />
+  <string src="Satın Alma Emri" id="0xE21B3FF3" />
+  <string src="Ön Sipariş Ver" id="0xC4C24965" />
+  <string src="Promosyon Kodu" id="0x73489B40" />
+  <string src="Tedarikçi Kredisi" id="0xC33B8749" />
+  <string src="PlayStation™Network Kartı" id="0xAFC20B03" />
+  <string src="Cüzdandan Ödeme" id="0x6BF16CC9" />
+  <string src="Cüzdana İade" id="0xD74D5D1F" />
+  <string src="Bize Ulaşın / Gizlilik İlkesi / Hizmet Koşulları / Sağlık Uyarıları" id="0xB5E543A9" />
+  <string src="Uzunluk" id="0xE7CA5B11" />
+  <string src="" id="0xF8806339" />
+  <string src="" id="0x85B820BB" />
+  <string src="Hafıza kartında yeterli boş alan yok.&#xA;Bu içeriği indirmek için en az %1 daha boş alan gerekli.&#xA;&#xA;Giriş ekranında düzenleme moduna girerseniz, kullanılmamış uygulamaları silebilirsiniz. Uygulamaları silmeden önce, [İçerik Yöneticisi] kullanarak bunları PS3™ sistemine ya da bilgisayara kopyalayabilirsiniz." id="0xD5728300" />
+  <string src="%1 Dakika" id="0x04A9BD22" />
+  <string src="Ad" id="msg_name" />
+  <string src="İleri" id="msg_next" />
+  <string src="Bir Sonraki Otomatik Yenileme Tarihi" id="0x24E19407" />
+  <string src="Bu içerik henüz satışa çıkarılmamış olabilir ya da artık satışta değil." id="0x0F4DD10B" />
+  <string src="İçerik öğesi yok." id="0x86A8C1AB" />
+  <string src="Geçmiş bilgisi yok." id="msg_no_history" />
+  <string src="* Kısa çizgi gerekmez" id="msg_no_hyphens_required" />
+  <string src="" id="0xF4DC83C7" />
+  <string src="Puanlama Yok" id="msg_no_ratings" />
+  <string src="İndirilemiyor." id="0x64B14CFF" />
+  <string src="Bu sistem kullanılarak indirilemiyor." id="0xB7548437" />
+  <string src="1 Puanlama" id="0x45CFEAE2" />
+  <string src="1 Sonuç" id="msg_one_result" />
+  <string src="" id="0x719E4273" />
+  <string src="" id="0x9CF72ABD" />
+  <string src="" id="0x2B54F0C3" />
+  <string src="" id="0x71D208BA" />
+  <string src="Şu anda yalnızca ön siparişleri kabul ediyoruz." id="0x26E1F733" />
+  <string src="Seçenekler" id="msg_options" />
+  <string src="Al" id="msg_own" />
+  <string src="Sayfa" id="msg_pages" />
+  <string src="Güvenlik" id="msg_pc_security" />
+  <string src="Oynatma Zamanı" id="msg_playing_time" />
+  <string src="Lütfen Seçin" id="0xB6B8BFBB" />
+  <string src="" id="0x8D4166C2" />
+  <string src="Posta Kodu" id="msg_postal_code" />
+  <string src="Gizlilik İlkesi" id="msg_pp" />
+  <string src="Ön Sipariş Ver" id="0x392F32DC" />
+  <string src="İndirmeye hazırlanıyor...&#xA;Lütfen bekleyin." id="0xF0C10BDE" />
+  <string src="PS Store" id="msg_ps_store" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="PlayStation™Network Kartı" id="0x202DD141" />
+  <string src="Bu PlayStation™Network kartında %1 miktarında para var.&#xA;Bu paraları cüzdana eklemek istiyor musunuz?" id="0x6471E28F" />
+  <string src="Şifreniz geçersiz.&#xA;Şifrenizi değiştirmeniz gerekiyor." id="0xEF8B3350" />
+  <string src="PlayStation®Plus" id="0x5B7A0FB6" />
+  <string src="PlayStation®Plus'a abone olduğunuzda bu içeriği aşağıdaki özel fiyat karşılığında kullanabilirsiniz." id="0x92C4ADAE" />
+  <string src="Publish Story to Facebook?" id="msg_publish_story_to_facebook" />
+  <string src="Puanladığınız içeriğe ilişkin bilgileri Facebook'ta paylaşmak ister misiniz?" id="0x5DFB7C26" />
+  <string src="Yayın Tarihi" id="msg_published" />
+  <string src="Perakende Fiyatına Satın Al" id="msg_purchase_at_retail_price" />
+  <string src="* Harflerden ve rakamlardan oluşan en az 8 karakter kullanın" id="0x0D7F17E3" />
+  <string src="İçeriği yıldızlarla puanlayın.&#xA;Daha çok yıldız, daha yüksek puan anlamına gelir." id="msg_rate_info" />
+  <string src="Bu içeriği satın alırsanız, sonrasında puanlayabilirsiniz." id="0x539B5795" />
+  <string src="Puan" id="0x855117E3" />
+  <string src="Bu içeriğin puanlamasını bir etkinlik olarak paylaşmak istiyor musunuz?&#xA;İstediğiniz takdirde bu, [Ayarlar] &gt; [PlayStation™Network] &gt; [Gizlilik Ayarları] seçenekleri altından belirlediğiniz oyuncular grubuyla paylaşılacak." id="0x9365FE29" />
+  <string src="Neden" id="msg_reason" />
+  <string src="Kodları Gir" id="msg_redeem_codes" />
+  <string src="Bu sistem, mobil ağ kullanılarak bağlandı.&#xA;Sistem Wi-Fi bağlantısı kurana kadar %1 ya da daha fazla içerik indiremezsiniz. Wi-Fi bağlantısı kurulduktan sonra indirme otomatik olarak başlayacak.&#xA;Devam etmek istiyor musunuz?" id="0x3ABC67C1" />
+  <string src="PlayStation™Network kart numarası ya da promosyon kodu girin." id="0x8A5918D1" />
+  <string src="Bu ürünün kullanımı Hizmet Koşulları'na ve promosyon için geçerli tüm özel koşullara tabidir.&#xA;Bu içeriği kullanmadan önce &quot;Sağlık Uyarıları&quot; bölümünü okuyun." id="0x0B97087B" />
+  <string src="Çıkış Yılı" id="msg_released" />
+  <string src="Kalan" id="msg_remaining" />
+  <string src="Kirala" id="msg_rent" />
+  <string src="Hemen Kirala" id="msg_rent_now" />
+  <string src="Uygunsuz İçerik Olarak Bildir" id="msg_report_inappropriate_content" />
+  <string src="Sony Interactive Entertainment'a bu içeriğin uygunsuz olduğunu bildireceksiniz." id="0xA9BB0109" />
+  <string src="Raporunuz Sony Interactive Entertainment'a gönderildi." id="0xD4A29472" />
+  <string src="Bildir" id="msg_report_vb" />
+  <string src="Ödeme için şifre iste" id="msg_require_password_at_checkout" />
+  <string src="Bu ayar yalnızca hesabınız (ana hesap) için geçerlidir." id="0x00ABEB1E" />
+  <string src="Otomatik Yenilemeyi Yeniden Başlat" id="msg_restart_automatic_renewal" />
+  <string src="Perakende Fiyatı" id="msg_retail_price" />
+  <string src="Tekrar Dene" id="msg_retry_vb" />
+  <string src="SD" id="msg_sd" />
+  <string src="Arama" id="msg_search" />
+  <string src="Sezon %1" id="0x9C496FAE" />
+  <string src="Eklenecek para miktarını seçin." id="0xD6AD5C0A" />
+  <string src="Ürünleri Seç" id="0xFE244A86" />
+  <string src="Ürün Seç" id="0x541FC4C4" />
+  <string src="Rapor gönderme nedeninizi seçin." id="0x77E106CA" />
+  <string src="Hizmetler Listesi" id="0x6E403FA0" />
+  <string src="Durum" id="0x01C19689" />
+  <string src="Sonlandırıldı" id="0x4463D98B" />
+  <string src="Kullanımda" id="0x463731D1" />
+  <string src="Kullanımda (Otomatik Yenileme İptal Edildi)" id="0xABBD2537" />
+  <string src="Tarih" id="0x1F7765CE" />
+  <string src="Açıklama" id="0x03906C9D" />
+  <string src="Giriş" id="msg_sign_in" />
+  <string src="Giriş Kimliği" id="msg_signin_id" />
+  <string src="Boyut" id="msg_size" />
+  <string src="Başlangıç" id="msg_start" />
+  <string src="Başlat" id="0xDB6A2C26" />
+  <string src="Başlama Tarihi" id="msg_starts" />
+  <string src="İl" id="msg_state" />
+  <string src="" id="0xCDBA8ADE" />
+  <string src="" id="0xA202F521" />
+  <string src="ÜCRETSİZ* erişebileceğiniz PlayStation®Store, yeni ve ayrıcalıklı oyunların, oyun eklentilerinin, tanıtım filmlerinin ve ÜCRETSİZ oyun demolarının indirilebildiği tek yerdir. PlayStation®Store'u bugün ziyaret edin, PS Vita sisteminiz için daha fazlasını alın.&#xA;* İnternet bağlantısı gerekir." id="0x62AE4001" />
+  <string src="" id="0x53D5C0D9" />
+  <string src="Oyun" id="msg_store_game" />
+  <string src="Video" id="msg_store_video" />
+  <string src="Abonelik" id="msg_subscription" />
+  <string src="Altyazılar" id="msg_subtitles" />
+  <string src="Sistem yazılımını güncellemeniz gerekir." id="0xE8E8C3D2" />
+  <string src="" id="0xC4DA12FC" />
+  <string src="Hizmet Koşulları ve Kullanıcı Sözleşmesi" id="msg_tosua" />
+  <string src="İşlem Geçmişi" id="msg_transaction_history" />
+  <string src="İşlem Yönetimi" id="msg_transaction_management" />
+  <string src="İşlem Numarası" id="msg_transaction_number" />
+  <string src="İşlem Tipi" id="msg_transaction_type" />
+  <string src="" id="0x200E802D" />
+  <string src="Sistem Yazılımını Güncelle" id="msg_update_system_software" />
+  <string src="-" id="msg_value_none" />
+  <string src="%1'a Özel" id="msg_variable_exclusive" />
+  <string src="%1 Puanlama" id="msg_variable_ratings" />
+  <string src="%1 Sonuç" id="msg_variable_results" />
+  <string src="Cüzdan" id="msg_wallet" />
+  <string src="Geniş Ekran" id="msg_widescreen" />
+  <string src="Bunlar da İlginizi Çekebilir" id="msg_you_may_like" />
+</stringset>

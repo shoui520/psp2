@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="A memória do sistema está baixa." id="0x07E31811" />
+  <string src="Não há nenhum cartão de memória inserido." id="msg_error_no_mc" />
+  <string src="Essa imagem não pode ser mostrada." id="0x35F8E580" />
+  <string src="Você não pode salvar mais itens de conteúdo em [%1]." id="msg_error_save_content_db_over" />
+  <string src="Não foi possível salvar a imagem." id="0x640EE6A7" />
+  <string src="Esse arquivo não é compatível com esse sistema." id="msg_error_unsupported_file" />
+  <string src="Não há espaço livre suficiente no cartão de memória." id="msg_mc_full" />
+  <string src="Fotos" id="msg_photos" />
+  <string src="Essa imagem será salva." id="0x13AFB3A4" />
+  <string src="Salvando...&#xA;Aguarde." id="0x626B14CA" />
+</stringset>

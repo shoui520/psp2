@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale origsize="8064" src="locale/ja.xml" compress="on" id="ja" />
+    <locale origsize="10352" src="locale/en.xml" compress="on" id="en" />
+    <locale origsize="10352" src="locale/en-gb.xml" compress="on" id="en-gb" />
+    <locale origsize="11280" src="locale/fr.xml" compress="on" id="fr" />
+    <locale origsize="11024" src="locale/es.xml" compress="on" id="es" />
+    <locale origsize="11072" src="locale/de.xml" compress="on" id="de" />
+    <locale origsize="11296" src="locale/it.xml" compress="on" id="it" />
+    <locale origsize="10928" src="locale/nl.xml" compress="on" id="nl" />
+    <locale origsize="11552" src="locale/pt.xml" compress="on" id="pt" />
+    <locale origsize="10672" src="locale/ru.xml" compress="on" id="ru" />
+    <locale origsize="8128" src="locale/ko.xml" compress="on" id="ko" />
+    <locale origsize="7120" src="locale/zh-t.xml" compress="on" id="zh-t" />
+    <locale origsize="7152" src="locale/zh-s.xml" compress="on" id="zh-s" />
+    <locale origsize="10624" src="locale/fi.xml" compress="on" id="fi" />
+    <locale origsize="10784" src="locale/sv.xml" compress="on" id="sv" />
+    <locale origsize="10624" src="locale/da.xml" compress="on" id="da" />
+    <locale origsize="10560" src="locale/no.xml" compress="on" id="no" />
+    <locale origsize="11056" src="locale/pl.xml" compress="on" id="pl" />
+    <locale origsize="11312" src="locale/pt-br.xml" compress="on" id="pt-br" />
+    <locale origsize="10528" src="locale/tr.xml" compress="on" id="tr" />
+  </stringtable>
+  <texturetable>
+    <texture origsize="3344" src="texture/tex_new.gim" compress="on" id="tex_new" type="texture/gim" />
+    <texture src="texture/0x3F4B5BD9.gim" origsize="5456" div_ratio_h="0.47" compress="on" div_mode="3x3" div_ratio_v="0.33" type="texture/gim" id="0x3F4B5BD9" />
+    <texture src="texture/tex_new_indicator.gim" origsize="15312" compress="on" margin_v="0, 32" margin_h="30, 0" type="texture/gim" id="tex_new_indicator" />
+    <texture origsize="12546" src="texture/tex_psm_runtime.png" type="texture/png" id="tex_psm_runtime" />
+    <texture origsize="2768" src="texture/tex_PSF_tm.gim" compress="on" id="tex_PSF_tm" type="texture/gim" />
+    <texture origsize="3696" src="texture/tex_PS4_tm.gim" compress="on" id="tex_PS4_tm" type="texture/gim" />
+    <texture origsize="3696" src="texture/tex_PS3_tm.gim" compress="on" id="tex_PS3_tm" type="texture/gim" />
+    <texture origsize="4400" src="texture/tex_PS_Vita_tm.gim" compress="on" id="tex_PS_Vita_tm" type="texture/gim" />
+    <texture origsize="4048" src="texture/tex_PSP_tm.gim" compress="on" id="tex_PSP_tm" type="texture/gim" />
+    <texture origsize="3696" src="texture/tex_PSN_tm.gim" compress="on" id="tex_PSN_tm" type="texture/gim" />
+    <texture origsize="24976" src="texture/tex_access_netfront_r.gim" compress="on" id="tex_access_netfront_r" type="texture/gim" />
+    <texture origsize="24976" src="texture/tex_access_netfront_tm.gim" compress="on" id="tex_access_netfront_tm" type="texture/gim" />
+    <texture origsize="15056" src="texture/tex_Asiasoft.gim" compress="on" id="tex_Asiasoft" type="texture/gim" />
+    <texture origsize="21584" src="texture/tex_Fontworks.gim" compress="on" id="tex_Fontworks" type="texture/gim" />
+    <texture origsize="13008" src="texture/0xEEB5CE84.gim" compress="on" id="0xEEB5CE84" type="texture/gim" />
+    <texture origsize="15824" src="texture/tex_iWnn.gim" compress="on" id="tex_iWnn" type="texture/gim" />
+    <texture origsize="22736" src="texture/tex_qualcomm.gim" compress="on" id="tex_qualcomm" type="texture/gim" />
+    <texture origsize="24560" src="texture/tex_RSA.gim" compress="on" id="tex_RSA" type="texture/gim" />
+    <texture origsize="5328" src="texture/tex_app_icon.gim" compress="on" id="tex_app_icon" type="texture/gim" />
+    <texture origsize="5328" src="texture/tex_parental_lock_icon.gim" compress="on" id="tex_parental_lock_icon" type="texture/gim" />
+    <texture origsize="7632" src="texture/0x8E189B8F.gim" compress="on" id="0x8E189B8F" type="texture/gim" />
+    <texture src="texture/tex_notice_line.gim" origsize="1744" div_ratio_h="0.49" compress="on" margin_v="1" id="tex_notice_line" margin_h="1" type="texture/gim" div_mode="3x3" />
+    <texture origsize="7632" src="texture/tex_updater.gim" compress="on" id="tex_updater" type="texture/gim" />
+    <texture origsize="6512" src="texture/0x5D38829E.gim" compress="on" id="0x5D38829E" type="texture/gim" />
+    <texture src="texture/0x5B04453F.gim" origsize="1312" div_ratio_h="0.49" compress="on" margin_v="1" id="0x5B04453F" margin_h="1" type="texture/gim" div_mode="3x3" />
+  </texturetable>
+  <templatetable>
+    <template id="0x333B4A9D">
+      <plane style="_common_default_style_plane" id="error_new">
+        <layout_hint size="44, 44" align="0, 0" adjust="0, 0" id="0xDA39A3EE" pos="-362, 0" />
+      </plane>
+      <text style="0x44638DAA" id="error_code">
+        <layout_hint size="0, 0" align="1, 4" adjust="2, 2" id="0xDA39A3EE" pos="-330, 13" />
+      </text>
+      <text style="0xE935A098" id="error_date">
+        <layout_hint size="0, 0" align="2, 4" adjust="2, 2" id="0xDA39A3EE" pos="330, 13" />
+      </text>
+      <text style="0xE935A098" id="error_msg">
+        <layout_hint size="660, 0" align="1, 4" adjust="0, 2" id="0xDA39A3EE" pos="-330, -16" />
+      </text>
+    </template>
+    <template fast_open="1" id="0xE572EED0">
+      <rich_text style="rich_text_style_base" id="0x1C527E36">
+        <layout_hint align="1, 2" adjust="2, 0" size="900, 448" />
+      </rich_text>
+    </template>
+    <template fast_open="1" id="0x326F3C8F">
+      <text style="0x9FE79DC1" id="0x1C527E36">
+        <layout_hint align="1, 4" adjust="0, 2" size="900, 0" />
+      </text>
+    </template>
+    <template fast_open="1" id="0xA14C1D2A">
+      <box style="_common_default_style_dialog_box" id="text_hbox">
+        <layout_box size="900" layout_type="2" adjust="0, 2" children_align_y="2" />
+        <text style="0x9FE79DC1" id="bullet">
+          <layout_hint adjust="2, 2" />
+        </text>
+        <text style="0x9FE79DC1" id="text">
+          <layout_hint adjust="1, 2" />
+        </text>
+      </box>
+    </template>
+    <template id="0xD64BB40A">
+      <box style="_common_default_style_box" id="0x2206C9B4">
+        <layout_box layout_type="2" space="10" id="0xDA39A3EE" children_align_y="2" />
+        <text style="0xE249B765" id="0x1AA0A6CC">
+          <layout_hint size="120, 60" />
+        </text>
+        <text style="0xE249B765" id="0x050B3AD8">
+          <layout_hint size="120, 60" />
+        </text>
+        <text style="0xE249B765" id="0xDE677C4C">
+          <layout_hint size="120, 60" />
+        </text>
+        <text style="0xE249B765" id="0x6AED886D">
+          <layout_hint size="120, 60" />
+        </text>
+      </box>
+    </template>
+  </templatetable>
+  <styletable>
+    <style_text textobj="textobj" id="0x44638DAA">
+      <textobj color="1, 1, 1, 1" font_size="28" bold="1" id="textobj" />
+    </style_text>
+    <style_text textobj="textobj" id="0xE935A098">
+      <textobj color="1, 1, 1, 1" ellipsis="1" font_size="20" id="textobj" />
+    </style_text>
+    <style_text textobj="textobj" id="0x2CCA1026">
+      <textobj color="1, 1, 1, 1" line_pitch="40" font_size="28" id="textobj" word_wrap="1" />
+    </style_text>
+    <style_rich_text bg_obj="bg_obj" id="rich_text_style_base">
+      <planeobj color="1, 1, 1, 0" id="bg_obj" />
+    </style_rich_text>
+    <style_text textobj="textobj" id="0x9FE79DC1">
+      <textobj color="1, 1, 1, 1" line_pitch="28" font_size="24" id="textobj" word_wrap="1" />
+    </style_text>
+    <style_text bottom_margin="3" right_margin="0" top_margin="3" left_margin="50" textobj="textobj" id="0xE249B765">
+      <textobj color="1, 1, 1, 1" font_size="34" id="textobj" />
+    </style_text>
+    <style_text textobj="textobj" id="0x22CE9D54">
+      <textobj font_size="20" color="1, 1, 1, 1" text_align="0" line_pitch="26" word_wrap="1" ellipsis="0" id="textobj" />
+    </style_text>
+  </styletable>
+</resource>

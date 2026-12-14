@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="接收此遊戲通知" id="0xF61D18D6" />
+  <string src="追加收件人" id="0xF92C8D5D" />
+  <string src="追加" id="msg_add_vb" />
+  <string src="已使用" id="msg_already_used" />
+  <string src="*" id="msg_asterisk" />
+  <string src="刪除建立中的訊息。&#xA;確定要繼續嗎?" id="0x08502E93" />
+  <string src="從PS3™送出。" id="0x415CD0EE" />
+  <string src="編輯" id="msg_edit_vb" />
+  <string src="請輸入線上ID。" id="0x5705C250" />
+  <string src="無法將封鎖中的玩者追加為收件人。" id="0xB84276B7" />
+  <string src="無法顯示所有內容。&#xA;訊息過大。" id="0xF2EB0383" />
+  <string src="系統記憶體不足。" id="0x07E31811" />
+  <string src="最多只可附加%1個檔案至訊息中。" id="0x9A7FBA71" />
+  <string src="要傳送的檔案已被刪除。" id="0x0FF29FE2" />
+  <string src="附件過大。" id="msg_error_message_file_size_over" />
+  <string src="下列線上ID未有登錄。&#xA;請確認輸入的線上ID是否正確。" id="0x74D14C19" />
+  <string src="無法更新。" id="0x5514BA2D" />
+  <string src="無法傳送訊息。" id="0x2C7000CB" />
+  <string src="無法傳送訊息。&#xA;[寄件備份]資料夾已滿。" id="0xA4C7852C" />
+  <string src="訊息過大。" id="0x9D708FCB" />
+  <string src="這是此應用程式無法支援的檔案。" id="0xF98E171F" />
+  <string src="期限 %1" id="msg_expire_variable" />
+  <string src="好友" id="msg_friends" />
+  <string src="寄件人" id="msg_from" />
+  <string src="此項目無效。" id="0xD248462C" />
+  <string src="參加此遊戲連線區" id="0x8B86CCB8" />
+  <string src="訊息" id="msg_messages" />
+  <string src="請追加您想傳送訊息的玩者。" id="0xB5723303" />
+  <string src="線上ID" id="msg_online_id" />
+  <string src="必須由3至16個字組成。" id="0xE38ABDC6" />
+  <string src="可使用英文字母、數字、連字號(-)或下劃線(_)。" id="0xF95C5E43" />
+  <string src="頭一個字請使用英文字母。" id="0x780F5C22" />
+  <string src="派對" id="msg_party_party" />
+  <string src="請確認已符合以下條件，並重新輸入線上ID。" id="0x61E9A49C" />
+  <string src="一起遊玩的履歷" id="msg_shared_play_history" />
+  <string src="收件人" id="msg_to" />
+  <string src="更新日" id="msg_updated" />
+</stringset>

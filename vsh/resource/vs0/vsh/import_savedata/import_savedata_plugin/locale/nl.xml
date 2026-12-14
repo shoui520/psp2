@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="De volgende applicatie wordt gesloten." id="0xDBD996D0" />
+  <string src="Er zijn geen opgeslagen data die met deze applicatie kunnen worden gebruikt.&#xA;Als de opgeslagen data die je wilt gebruiken zich op een PS Vita-kaart bevinden, selecteer dan het pictogram voor opgeslagen data importeren in het LiveArea™-scherm." id="0x1B884F44" />
+  <string src="Om deze bewerking te kunnen uitvoeren, moet je een geheugenkaart in dit systeem plaatsen." id="0xF022D7C1" />
+  <string src="Om opgeslagen data van andere applicaties te kunnen gebruiken, moet je een geheugenkaart in dit systeem plaatsen." id="0x9A7F2947" />
+  <string src="De PS Vita-kaart is verwijderd." id="0x96F41016" />
+  <string src="Geïmporteerd:" id="0x11B4B2CB" />
+  <string src="Er bevinden zich eerder geïmporteerde opgeslagen data van een andere applicatie op de geheugenkaart.&#xA;Het systeem zal de volgende opgeslagen data overschrijven.&#xA;Wil je doorgaan?" id="0xE09B09FE" />
+  <string src="Bezig met importeren...&#xA;Een ogenblik geduld." id="0xF5D58B09" />
+  <string src="Er is onvoldoende vrije ruimte op de geheugenkaart.&#xA;Er is minstens %1 meer ruimte nodig." id="msg_mc_full_variable_freespace" />
+  <string src="Voer een PS Vita-kaart in die deze applicatie bevat." id="0xF427480D" />
+  <string src="Kan geen opgeslagen data vinden op de PS Vita-kaart die met deze applicatie kunnen worden gebruikt." id="0x6212544A" />
+  <string src="Opgeslagen data van een andere applicatie kunnen nu worden gebruikt.&#xA;Start deze applicatie." id="0xBEACCC29" />
+  <string src="Er zijn opgeslagen data gevonden op de PS Vita-kaart die met deze applicatie kunnen worden gebruikt.&#xA;Wil je de opgeslagen data importeren?" id="0xA32DECCC" />
+  <string src="Deze applicatie kan opgeslagen data van andere applicaties gebruiken." id="0x9C9F529B" />
+  <string src="* Als de opgeslagen data die je wilt gebruiken zich op een PS Vita-kaart bevinden, plaats de PS Vita-kaart dan en selecteer [OK]." id="0xD9D6CCDA" />
+</stringset>

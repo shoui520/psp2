@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="由於年齡限制，您不被允許使用位置資料。" id="0x10601D30" />
+  <string src="您所在的國家／地區不允許使用位置資料。" id="0x5AAF0082" />
+  <string src="由於已設定家長監控，因此不允許使用位置資料。" id="0xE1FE3C09" />
+  <string src="位置資料" id="msg_location_data" />
+  <string src="若啟用此設定，即會允許目前選擇的應用程式使用位置資料。位置資料可透過GPS或Wi-Fi無線基地台、行動網路基地台取得。" id="msg_location_data_info" />
+  <string src="若啟用此設定，即會允許目前選擇的應用程式使用位置資料。位置資料可透過Wi-Fi無線基地台取得。" id="msg_location_data_info_wifi" />
+  <string src="使用位置資料" id="msg_use_location_data" />
+</stringset>

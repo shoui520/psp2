@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Accessibility" id="msg_accessibility" />
+  <string src="Devices" id="msg_accessories" />
+  <string src="Flight Mode" id="msg_airplanemode" />
+  <string src="Disables all the network features of this system.&#xA;Turn this setting on in places where the use of devices that generate radio waves is prohibited, such as inside an airplane." id="msg_airplanemode_info" />
+  <string src="Date &amp; Time" id="msg_date_time" />
+  <string src="An error has occurred.&#xA;This system will be powered off." id="0x2F35EFB3" />
+  <string src="Format" id="msg_format_restore" />
+  <string src="Language" id="msg_language" />
+  <string src="Location Data" id="msg_location_data" />
+  <string src="Network" id="msg_network" />
+  <string src="Notifications" id="msg_notifications" />
+  <string src="Security" id="msg_pc_security" />
+  <string src="Power Save Settings" id="msg_power_saving_settings" />
+  <string src="PlayStation™Network" id="msg_psn" />
+  <string src="Settings" id="msg_settings" />
+  <string src="Sound &amp; Display" id="msg_sound_display" />
+  <string src="System" id="msg_system" />
+  <string src="System Update" id="msg_system_update" />
+  <string src="Theme &amp; Background" id="msg_theme_background" />
+</stringset>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Retroceder" id="msg_back" />
+  <string src="Cancelar" id="msg_cancel_vb" />
+  <string src="Uma funcionalidade Cross-Controller permite-lhe desfrutar de um jogo utilizando ecrãs duplos com ligação sem fios deste sistema e de um sistema PS3™. Esta aplicação vai configurar este sistema para utilizar a funcionalidade Cross-Controller. Siga as instruções do ecrã para transferir a aplicação necessária para este sistema." id="0x31F9D584" />
+  <string src="A transferir..." id="msg_downloading" />
+  <string src="Não foi possível transferir." id="0xE9FB03BC" />
+  <string src="Não foi possível transferir.&#xA;De momento não é possível efetuar mais transferências. Aguarde uns minutos e, em seguida, tente transferir novamente." id="0x162E8F16" />
+  <string src="Não foi possível transferir.&#xA;Não existe espaço livre suficiente no cartão de memória. Crie, pelo menos, %1 de espaço livre no cartão de memória e, em seguida, tente transferir novamente." id="0x14CAE26F" />
+  <string src="Não foi possível transferir.&#xA;Insira um cartão de memória e, em seguida, tente transferir novamente." id="0xD86752E2" />
+  <string src="Ocorreu um erro." id="msg_error_occurred" />
+  <string src="Deverá atualizar o software de sistema do sistema PS3™." id="0x103D29BC" />
+  <string src="A seguinte aplicação já se encontra instalada." id="0xF494395B" />
+  <string src="Seguinte" id="msg_next" />
+  <string src="A preparar para transferir...&#xA;Por favor, aguarde." id="0xF0C10BDE" />
+  <string src="Prima o botão PS. Depois de regressar ao ecrã LiveArea™, a instalação da aplicação vai iniciar.&#xA;Pode jogar o jogo utilizando a funcionalidade Cross-Controller ao selecionar a aplicação instalada no ecrã de início." id="0x662418BD" />
+  <string src="No seu sistema PS3™, inicie o software que suporte a funcionalidade Cross-Controller." id="0x2CB97886" />
+  <string src="Iniciar" id="0xDB6A2C26" />
+  <string src="Deverá atualizar o software deste sistema." id="0x6578516F" />
+  <string src="Atualizar software de sistema" id="msg_update_system_software" />
+</stringset>

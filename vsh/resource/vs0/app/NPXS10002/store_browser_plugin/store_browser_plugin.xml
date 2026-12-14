@@ -1,0 +1,1553 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="store_browser_plugin">
+  <pagetable>
+    <page id="page_bg">
+      <plane style="style_plane_bg" id="0xD8C48AAC" texture="0x1E8EDF1B">
+        <layout_hint align="1, 1" pos="-480, -272" size="1024, 512" />
+      </plane>
+      <plane style="style_plane_bg" id="0x5D183D9E" texture="0xF8EA3B11">
+        <layout_hint align="1, 1" pos="-480, -272" size="1024, 512" />
+      </plane>
+      <plane style="style_plane_bg" id="0xAA6E3626" texture="0x7B19A44F">
+        <layout_hint align="1, 1" pos="-480, -272" size="1024, 512" />
+      </plane>
+    </page>
+    <page id="0x89217742">
+      <plane style="style_plane_bg" texture="0x1E8EDF1B">
+        <layout_hint align="1, 1" pos="-480, -272" size="1024, 512" />
+      </plane>
+    </page>
+    <page id="0x6DCD17C9">
+      <plane style="0x7BF6F75A">
+        <layout_hint origin="0, 2" align="0, 2" pos="0, 180" size="960, 452" />
+      </plane>
+      <plane style="style_plane_default" texture="0x24A814DA">
+        <layout_hint origin="0, 0" align="0, 2" pos="0, 240" size="960, 62" />
+        <plane style="style_plane_default" texture="0x1D653392">
+          <layout_hint adjust="0, 0" pos="-1, 1" size="201, 32" />
+        </plane>
+      </plane>
+    </page>
+    <page id="page_main">
+      <group id="main_base">
+        <layout_hint origin="0, 2" align="0, 2" pos="0, 188" size="960, 462" />
+      </group>
+    </page>
+    <page id="0x549AEC44">
+      <group id="0x13F9ECDE">
+        <layout_hint origin="0, 2" align="0, 2" pos="0, 240" size="960, 55" />
+        <box id="0xE0E9F5E3">
+          <layout_box origin="0, 2" boundary_mode_y="0" align="0, 2" right_margin="20" pos="0, 0" left_margin="16" space_adjust="1" adjust="0, 0" layout_type="2" size="960, 55" />
+          <plane style="style_plane_default" id="0x89A48E6F" texture="0x1D653392">
+            <layout_hint align="1, 2" pos="-468, -5" size="201, 32" />
+          </plane>
+          <radio_box id="0x77BA32C3">
+            <layout_hint adjust="2, 2" />
+            <box id="0x5C91F524">
+              <layout_box origin="0, 2" children_adjust_x="0" align="0, 2" pos="0, 0" adjust="2, 0" layout_type="2" size="0, 55" />
+            </box>
+          </radio_box>
+          <image_button sound="0x821EC887" style="style_image_button_search" id="search_button" label="msg_search">
+            <layout_hint align="2, 0" adjust="2, 0" pos="460, -24" size="2, 41" />
+          </image_button>
+        </box>
+      </group>
+    </page>
+    <page id="0xB9C5717F">
+      <corner_button style="_common_style_corner_bottom_left" id="back_button" />
+      <corner_button style="_common_style_corner_bottom_right" id="option_button" />
+    </page>
+    <page id="0xD6A41266">
+      <plane style="0x7BF6F75A" id="0xD3CE3094">
+        <layout_hint origin="0, 0" align="0, 2" size="960, 62" />
+        <text style="0xE6C80F65" id="title_bar_text">
+          <layout_hint align="0, 0" adjust="0, 2" pos="0, 0" size="800, 0" />
+        </text>
+        <plane_button sound="0xAB19D306" style="0xB032E738" id="0x5204364E">
+          <layout_hint align="1, 0" pos="-471, 0" size="46, 46" />
+        </plane_button>
+        <plane style="style_plane_header_separator" id="0x9C2056BD">
+          <layout_hint size="960, 2" anchor="0, 1" pos="0, 0" />
+        </plane>
+      </plane>
+    </page>
+    <page id="0xC636039A">
+      <plane style="0x7BF6F75A" id="0xB673D008">
+        <layout_hint origin="0, 2" align="0, 2" size="960, 452" />
+      </plane>
+    </page>
+    <page id="0xD90C38BE">
+      <plane style="0x7BF6F75A" id="0x4821651B" texture="0xBF9C3798">
+        <layout_hint align="0, 1" size="960, 64" />
+        <plane id="0x9871FBCB" texture="0xFDC14DE3">
+          <layout_hint origin="0, 1" adjust="1, 1" />
+        </plane>
+      </plane>
+    </page>
+    <page id="0x13C08590">
+      <plane id="0xB4D13C4D">
+        <layout_hint size="960, 544" />
+        <text style="0x7C796005" id="0x8C7B30E4">
+          <layout_hint origin="1, 2" align="1, 2" size="900, 400" />
+        </text>
+      </plane>
+      <scroll_view style="style_scroll_view_default" id="0x86E14428">
+        <layout_hint pos="0, -16" size="960, 512" />
+        <box style="style_box_default" id="0x01E93552">
+          <layout_box origin="1, 2" bottom_margin="20" right_margin="20" align="1, 2" space="3" top_margin="20" left_margin="20" min_size="960, 512" adjust="0, 2" layout_type="1" size="960, 512" />
+        </box>
+      </scroll_view>
+    </page>
+    <page id="0xF1855048">
+      <plane style="0x4285305D" id="0x01FF8AC6">
+        <layout_hint pos="0, -16" size="960, 512" />
+      </plane>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane color="1, 1, 1, 1" id="style_plane_default" />
+    <style_plane color="1, 0, 0, 0" id="0xC1B3B511" />
+    <style_plane color="0, 0, 0, 0.8" id="0x4285305D" />
+    <style_box color="0, 1, 1, 0" id="0xF2205F07" />
+    <style_plane color="1, 1, 1, 1" id="style_plane_bg" planeobj="planeobj">
+      <planeobj id="planeobj" />
+    </style_plane>
+    <style_plane color="1, 1, 1, 1" id="0x36B5DD09" planeobj="planeobj">
+      <planeobj scale_mode_y="1" scale_mode_x="1" id="planeobj" />
+    </style_plane>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0xBD4EF365">
+      <textobj font_size="28" bold="1" align_y="1" align_x="0" color="1, 1, 1, 1" id="textobj" />
+    </style_text>
+    <style_box color="1, 0, 0, 0" id="style_box_default" />
+    <style_scroll_view color="0, 1, 0, 0" id="style_scroll_view_default" />
+    <style_button color="1, 1, 1, 1" bg_obj="bg_obj" id="style_button_texture">
+      <planeobj color="1, 1, 1, 1" id="bg_obj" />
+    </style_button>
+    <style_rich_text bg_obj="bg_obj" id="style_rich_text_default">
+      <planeobj color="0, 0, 1, 0.3" id="bg_obj" />
+    </style_rich_text>
+    <style_radio_button sound="0xF39CE1FE" bottom_margin="0" right_margin="10" color="1, 1, 1, 1" top_margin="0" left_margin="10" focus_in_group="1" label_obj="textobj" frame_num="2" image_obj="planeobj" id="style_topmenu_button">
+      <planeobj color="1, 1, 1, 1" id="planeobj" />
+      <textobj condense_x="1" font_size="21" bold="1" align_y="1" align_x="1" adjust_x="0" adjust_y="1" id="textobj" />
+    </style_radio_button>
+    <style_plane color="1, 1, 1, 1" id="0x0C3E4082" planeobj="planeobj">
+      <planeobj color="1, 1, 1, 1" tex_region="0, 0, 1, 0.5" texture0="0xF4E58495" id="planeobj" />
+    </style_plane>
+    <style_button color="1, 1, 1, 1" id="0x1696AD75" />
+    <style_list_view color="1, 0, 0, 0" id="style_list_view_default" />
+    <style_list_item color="0, 1, 0, 0" id="style_list_item_default" />
+    <style_image_slidebar base_obj="base_obj" id="style_image_slidebar" bar_obj="bar_obj">
+      <planeobj color="1, 1, 1, 1" scale_mode_y="2" id="base_obj" scale_value="1, 40" />
+      <planeobj color="1, 1, 1, 1" scale_mode_y="2" id="bar_obj" scale_value="1, 40" />
+    </style_image_slidebar>
+    <style_box color="0.5, 0.5, 0.5, 1" id="0x84C963CE" />
+    <style_box color="1, 1, 1, 1" id="0x36C7E64F" />
+    <style_plane color="1, 1, 1, 1" id="style_plane_horizontal_rule" planeobj="planeobj">
+      <planeobj texture0="tex_horizontal_rule" id="planeobj" />
+    </style_plane>
+    <style_scroll_view bg_obj="planeobj" id="0xD728757F">
+      <planeobj texture0="_common_texture_text_box" id="planeobj" />
+    </style_scroll_view>
+    <style_button glow_obj="glowobj" id="0xE48BBEB5">
+      <planeobj texture0="_common_texture_checkbox_textbox_glow" blend="2" id="glowobj" />
+    </style_button>
+    <style_banner_button color="1, 1, 1, 1" sound="0x9BB2A328" id="style_banner_button" bg_obj="bg_obj" glow_obj="glow_obj">
+      <planeobj id="bg_obj" />
+      <planeobj texture0="tex_banner_glow" blend="2" id="glow_obj" />
+    </style_banner_button>
+    <style_browser_rich_text bg_obj="bg_obj" id="style_browser_rich_text">
+      <planeobj color="0, 0, 1, 0" id="bg_obj" />
+    </style_browser_rich_text>
+    <style_xm_list color="0, 0, 0, 0" id="style_xm_list" />
+    <style_five_star_plane color="1, 1, 1, 1" id="style_five_star_plane" planeobj="plane_obj">
+      <planeobj id="plane_obj" />
+    </style_five_star_plane>
+    <style_thumbnail_button color="1, 1, 1, 1" sound="0x6B7E4131" id="style_thumbnail_button" bg_obj="bg_obj" glow_obj="glow_obj">
+      <planeobj id="bg_obj" />
+      <planeobj texture0="tex_thumbnail_glow" blend="2" id="glow_obj" />
+    </style_thumbnail_button>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x7C796005">
+      <textobj font_size="17" align_y="0" align_x="0" adjust_x="2" adjust_y="2" id="textobj" />
+    </style_text>
+    <style_text bottom_margin="0" right_margin="20" color="1, 1, 1, 1" top_margin="0" left_margin="0" textobj="textobj" id="style_text_list_title">
+      <textobj font_size="22" bold="1" align_y="1" align_x="0" color="1, 1, 1, 1" ellipsis="0" id="textobj" />
+    </style_text>
+    <style_text sound="0x992730E4" bottom_margin="5" right_margin="0" color="1, 1, 1, 0.7" top_margin="5" left_margin="0" textobj="textobj" id="style_text_legal_notice">
+      <textobj font_size="18" bold="0" align_y="1" align_x="1" text_align="1" color="1, 1, 1, 1" word_wrap="1" ellipsis="0" id="textobj" />
+    </style_text>
+    <style_text bottom_margin="5" right_margin="20" color="1, 1, 1, 1" top_margin="5" left_margin="20" textobj="textobj" id="style_text_list_footer">
+      <textobj font_size="22" bold="0" align_y="1" align_x="1" color="1, 1, 1, 1" word_wrap="1" ellipsis="0" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x28725D90">
+      <textobj font_size="22" bold="1" color="1, 1, 1, 1" align_x="2" ellipsis="1" id="textobj" />
+    </style_text>
+    <style_text textobj="textobj" id="style_text_header">
+      <textobj font_size="32" bold="1" align_y="1" align_x="1" color="0.9, 0.9, 0.9, 1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="style_text_transaction_datetime">
+      <textobj font_size="22" align_y="1" align_x="0" adjust_x="1" adjust_y="1" word_wrap="0" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="style_text_transaction_title">
+      <textobj font_size="26" align_y="1" align_x="0" adjust_x="1" adjust_y="1" word_wrap="0" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 0.8" textobj="textobj" id="0xA550CCBA">
+      <textobj font_size="22" align_y="1" align_x="2" adjust_x="1" adjust_y="1" word_wrap="0" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="style_text_transaction_item">
+      <textobj font_size="22" align_y="1" align_x="0" adjust_x="1" adjust_y="1" word_wrap="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0xE6C80F65">
+      <textobj font_size="30" bold="1" align_y="1" align_x="1" ellipsis="1" id="textobj" />
+    </style_text>
+    <style_text textobj="textobj" id="style_text_label">
+      <textobj font_size="24" bold="1" align_y="1" color="1, 1, 1, 1" line_pitch="28" word_wrap="1" id="textobj" />
+    </style_text>
+    <style_text_box bottom_margin="5" glowobj="glowobj" right_margin="15" top_margin="10" planeobj="planeobj" left_margin="15" textobj="textobj" id="style_text_box_value">
+      <textobj font_size="24" bold="1" color="1, 1, 1, 1" align_x="0" word_wrap="0" ellipsis="1" id="textobj" />
+      <planeobj texture0="_common_texture_text_box" id="planeobj" />
+      <planeobj texture0="_common_texture_checkbox_textbox_glow" blend="2" id="glowobj" />
+    </style_text_box>
+    <style_text textobj="textobj" id="0x8A5F1136">
+      <textobj font_size="22" bold="0" align_y="1" align_x="1" text_align="0" color="1, 1, 1, 0.8" line_pitch="28" word_wrap="1" id="textobj" />
+    </style_text>
+    <style_text_box bottom_margin="5" right_margin="66" top_margin="5" planeobj="planeobj" left_margin="15" textobj="textobj" id="style_text_box_search">
+      <planeobj texture0="_common_texture_text_box" id="planeobj" />
+      <textobj align_y="1" font_size="24" id="textobj" word_wrap="1" />
+    </style_text_box>
+    <style_text textobj="textobj" id="0x6E431564">
+      <textobj align_y="5" font_size="22" id="textobj" word_wrap="1" text_align="0" />
+    </style_text>
+    <style_text_box sound="_common_sound_text_box" textobj="textobj" glowobj="glowobj" right_margin="20" planeobj="planeobj" left_margin="20" id="0xE5FBC2BB">
+      <planeobj texture0="_common_texture_text_box" id="planeobj" />
+      <textobj font_size="24" bold="1" align_y="1" word_wrap="0" ellipsis="1" shadow="1" id="textobj" />
+      <planeobj texture0="_common_texture_checkbox_textbox_glow" blend="2" id="glowobj" />
+    </style_text_box>
+    <style_text textobj="textobj" id="0x173394ED">
+      <textobj font_size="24" bold="1" align_y="1" word_wrap="0" ellipsis="1" shadow="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 0.9" textobj="text_obj1" id="0x8AF5A6D5">
+      <textobj font_size="26" align_y="1" align_x="1" text_align="0" word_wrap="1" id="text_obj1" />
+    </style_text>
+    <style_text textobj="textobj" id="0xA13D44BA">
+      <textobj align_y="5" font_size="22" id="textobj" word_wrap="1" text_align="0" />
+    </style_text>
+    <style_text_box sound="_common_sound_text_box" textobj="textobj" glowobj="glowobj" right_margin="20" planeobj="planeobj" left_margin="20" id="0x0670E7CA">
+      <planeobj texture0="_common_texture_text_box" id="planeobj" />
+      <textobj font_size="24" bold="1" align_y="1" word_wrap="0" ellipsis="1" shadow="1" id="textobj" />
+      <planeobj texture0="_common_texture_checkbox_textbox_glow" blend="2" id="glowobj" />
+    </style_text_box>
+    <style_text_box bottom_margin="0" right_margin="20" top_margin="0" left_margin="0" textobj="textobj" id="0x908D5EB3">
+      <textobj font_size="22" bold="0" align_y="0" line_pitch="40" word_wrap="1" ellipsis="0" shadow="0" id="textobj" />
+    </style_text_box>
+    <style_text_box sound="_common_sound_text_box" bottom_margin="7" right_margin="20" top_margin="7" left_margin="20" textobj="textobj" id="0x5C71E00F">
+      <textobj font_size="24" bold="1" align_y="0" word_wrap="1" ellipsis="0" shadow="1" id="textobj" />
+    </style_text_box>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x97DF8A9D">
+      <textobj font_size="26" align_y="1" align_x="1" text_align="2" line_pitch="40" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x883EE30C">
+      <textobj font_size="26" align_y="1" align_x="1" text_align="0" line_pitch="40" id="textobj" />
+    </style_text>
+    <style_button sound="0x953B23BC" bottom_margin="0" glow_obj="glow_obj" right_margin="12" color="1, 1, 1, 1" top_margin="0" left_margin="12" label_obj="label_obj" bg_obj="bg_obj" adjust_min_size="150, 42" id="0x784DD027">
+      <planeobj color="1, 1, 1, 1" texture0="0x1C70BB32" id="bg_obj" />
+      <planeobj color="1, 1, 1, 1" texture0="_common_texture_button_glow" blend="2" id="glow_obj" />
+      <textobj font_size="20" bold="1" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" emboss="1" id="label_obj" />
+    </style_button>
+    <style_button sound="0x953B23BC" bottom_margin="0" glow_obj="glow_obj" right_margin="12" color="1, 1, 1, 1" top_margin="0" left_margin="12" bg_obj="bg_obj" adjust_min_size="150, 42" id="0x761A0E87">
+      <planeobj color="1, 1, 1, 1" texture0="0x1C70BB32" id="bg_obj" />
+      <planeobj color="1, 1, 1, 1" texture0="_common_texture_button_glow" blend="2" id="glow_obj" />
+    </style_button>
+    <style_text textobj="textobj" id="0x9DCF408F">
+      <textobj color="1, 1, 1, 1" emboss="1" font_size="20" bold="1" id="textobj" />
+    </style_text>
+    <style_plane color="1, 1, 1, 1" id="0xA887BCFF" planeobj="planeobj">
+      <planeobj texture0="0x0F42D47C" id="planeobj" size="32, 32" />
+    </style_plane>
+    <style_button sound="0x953B23BC" bottom_margin="0" glow_obj="glow_obj" right_margin="12" color="1, 1, 1, 1" top_margin="0" left_margin="12" bg_obj="bg_obj" adjust_min_size="150, 42" id="0x735F260E">
+      <planeobj color="1, 1, 1, 1" texture0="_common_texture_button" id="bg_obj" />
+      <planeobj color="1, 1, 1, 1" texture0="_common_texture_button_glow" blend="2" id="glow_obj" />
+    </style_button>
+    <style_button sound="0x953B23BC" bottom_margin="0" glow_obj="glow_obj" right_margin="12" color="1, 1, 1, 1" top_margin="0" left_margin="12" label_obj="label_obj" bg_obj="bg_obj" adjust_min_size="150, 42" id="0x5C4E0CD4">
+      <planeobj color="1, 1, 1, 1" texture0="_common_texture_button" id="bg_obj" />
+      <planeobj color="1, 1, 1, 1" texture0="_common_texture_button_glow" blend="2" id="glow_obj" />
+      <textobj font_size="20" bold="1" align_y="1" align_x="1" adjust_x="1" adjust_y="1" shadow="1" id="label_obj" />
+    </style_button>
+    <style_button id="style_button_hint" bg_obj="bg_obj" glow_obj="glow_obj">
+      <planeobj texture0="tex_hint" id="bg_obj" />
+      <planeobj texture0="tex_hint_glow" blend="2" id="glow_obj" />
+    </style_button>
+    <style_button bg_obj="bg_obj" id="style_button_clear">
+      <planeobj texture0="tex_clear_button" id="bg_obj" />
+    </style_button>
+    <style_button sound="0x953B23BC" glow_obj="glow_obj" right_margin="27" color="1, 1, 1, 1" left_margin="27" label_obj="label_obj" bg_obj="bg_obj" adjust_min_size="316, 46" id="0xB13D00D3">
+      <planeobj color="1, 1, 1, 1" texture0="_common_texture_button" id="bg_obj" />
+      <textobj font_size="24" bold="1" color="1, 1, 1, 1" align_x="1" text_align="1" align_y="1" adjust_x="1" adjust_y="1" word_wrap="0" shadow="0" emboss="1" id="label_obj" />
+      <planeobj texture0="_common_texture_button_glow" blend="2" id="glow_obj" />
+    </style_button>
+    <style_button sound="0x953B23BC" bottom_margin="0" glow_obj="glow_obj" right_margin="0" color="1, 1, 1, 1" top_margin="0" left_margin="0" bg_obj="bg_obj" id="0xA0AF30D6">
+      <planeobj color="1, 1, 1, 1" scale_mode_x="3" scale_mode_y="3" id="bg_obj" />
+      <planeobj color="1, 1, 1, 1" texture0="tex_banner_glow" blend="2" id="glow_obj" />
+    </style_button>
+    <style_button bottom_margin="0" right_margin="0" color="1, 1, 1, 1" top_margin="0" left_margin="0" bg_obj="bg_obj" id="0x44C5B229">
+      <planeobj color="1, 1, 1, 1" scale_mode_x="3" scale_mode_y="3" id="bg_obj" />
+    </style_button>
+    <style_button glow_obj="glow_obj" right_margin="27" color="1, 1, 1, 1" left_margin="27" label_obj="label_obj" bg_obj="bg_obj" adjust_min_size="320, 46" id="0xF036D3A6">
+      <planeobj color="1, 1, 1, 1" texture0="_common_texture_button" id="bg_obj" />
+      <textobj font_size="22" bold="1" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="0" adjust_y="1" word_wrap="1" shadow="1" id="label_obj" />
+      <planeobj texture0="_common_texture_button_glow" blend="2" id="glow_obj" />
+    </style_button>
+    <style_text textobj="textobj" id="0x5F1C6389">
+      <textobj font_size="24" bold="1" align_y="1" align_x="1" adjust_x="1" adjust_y="1" id="textobj" />
+    </style_text>
+    <style_text textobj="textobj" id="0x56C73677">
+      <textobj font_size="20" bold="1" align_y="1" align_x="1" adjust_x="1" adjust_y="1" id="textobj" />
+    </style_text>
+    <style_text textobj="textobj" id="0xF0B85852">
+      <textobj font_size="11" bold="1" align_y="1" align_x="1" adjust_x="1" adjust_y="1" id="textobj" />
+    </style_text>
+    <style_radio_button sound="0xF39CE1FE" bottom_margin="0" glow_obj="glow_obj" right_margin="15" color="1, 1, 1, 1" top_margin="0" left_margin="15" focus_in_group="0" image_obj="planeobj" id="0x88382E8F">
+      <planeobj color="1, 1, 1, 1" texture0="0x63FEECEB" id="planeobj" />
+      <planeobj color="1, 1, 1, 1" texture0="0xA86BCA90" blend="2" id="glow_obj" />
+    </style_radio_button>
+    <style_image_button sound="0x953B23BC" bottom_margin="15" glow_obj="glow_obj" layout_type_x="1" color="1, 1, 1, 1" right_margin="15" top_margin="15" left_margin="15" focus_in_group="0" label_obj="textobj" bg_obj="planeobj" image_obj="imageobj" image_margin="2" id="style_image_button_search">
+      <planeobj color="1, 1, 1, 1" texture0="0xFF517E85" id="planeobj" />
+      <planeobj texture0="tex_search_icon" color="1, 1, 1, 1" scale_mode_x="1" scale_mode_y="1" id="imageobj" size="19, 19" />
+      <textobj font_size="20" bold="1" align_y="1" align_x="1" adjust_x="1" adjust_y="1" id="textobj" />
+      <planeobj color="1, 1, 1, 1" texture0="0x72A77A45" blend="2" id="glow_obj" />
+    </style_image_button>
+    <style_button id="0xDF1A4304" bg_obj="planeobj" glow_obj="glow_obj">
+      <planeobj texture0="tex_search_button" id="planeobj" />
+      <planeobj texture0="tex_search_icon_glow" blend="2" id="glow_obj" />
+    </style_button>
+    <style_box color="1, 1, 1, 1" id="0xCB795855" planeobj="planeobj">
+      <planeobj texture0="0x51274956" id="planeobj" />
+    </style_box>
+    <style_list_item color="1, 1, 1, 1" bg_obj="bg_obj" id="0x3EAC50F7">
+      <planeobj texture0="0x54B9022D" id="bg_obj" />
+    </style_list_item>
+    <style_button sound="0x953B23BC" bottom_margin="0" glow_obj="glow_obj" right_margin="0" color="1, 1, 1, 1" top_margin="0" left_margin="0" bg_obj="bg_obj" id="0x6A86EFB3">
+      <planeobj texture0="0x54B9022D" id="bg_obj" />
+      <planeobj texture0="0x8103307B" blend="2" id="glow_obj" />
+    </style_button>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="style_text_item_date">
+      <textobj color="1, 1, 1, 1" ellipsis="1" font_size="17" bold="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="style_text_item_title">
+      <textobj color="1, 1, 1, 1" ellipsis="1" font_size="27" bold="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x467AA5D6">
+      <textobj condense_x="1" font_size="19" color="1, 1, 1, 0.7" adjust_x="0" ellipsis="0" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0xA240AECB">
+      <textobj font_size="22" bold="1" color="1, 1, 1, 1" align_x="2" text_align="2" line_pitch="26" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0xB4AE53A8">
+      <textobj color="1, 1, 1, 0.9" ellipsis="1" font_size="16" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="style_text_item_size">
+      <textobj color="1, 1, 1, 1" ellipsis="1" font_size="17" id="textobj" />
+    </style_text>
+    <style_box color="0, 0, 0, 0" id="0xC4DBE528" />
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x2182972D">
+      <textobj font_size="30" bold="1" align_y="1" align_x="0" adjust_x="1" adjust_y="1" word_wrap="1" shadow="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0xAE4DE4DD">
+      <textobj condense_x="1" font_size="20" align_y="1" align_x="0" adjust_x="0" adjust_y="1" shadow="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" right_margin="0" textobj="textobj" id="0xA360D80C" left_margin="0">
+      <textobj font_size="20" align_y="1" align_x="0" adjust_x="1" adjust_y="1" shadow="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" right_margin="0" textobj="textobj" id="0x11D9DDEB" left_margin="0">
+      <textobj font_size="20" bold="1" align_y="1" align_x="0" adjust_x="1" adjust_y="1" line_pitch="28" shadow="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" right_margin="0" textobj="textobj" id="0x954D012A" left_margin="0">
+      <textobj font_size="20" bold="1" align_y="1" align_x="0" text_align="2" adjust_x="1" adjust_y="1" line_pitch="28" shadow="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x0F7905CF">
+      <textobj font_size="20" align_y="1" align_x="1" adjust_x="1" adjust_y="1" word_wrap="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x510C5E2C">
+      <textobj font_size="20" bold="1" align_y="1" align_x="1" adjust_x="1" adjust_y="1" shadow="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x6CC1B030">
+      <textobj font_size="17" bold="0" align_y="1" align_x="0" adjust_x="1" adjust_y="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x0733DBA3">
+      <textobj font_size="17" align_y="1" align_x="0" adjust_x="1" adjust_y="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" right_margin="5" textobj="textobj" id="0x9784AC06" left_margin="5">
+      <textobj line_space="0" font_size="13" color="1, 1, 1, 1" align_x="0" align_y="1" adjust_x="1" adjust_y="1" word_wrap="1" id="textobj" />
+    </style_text>
+    <style_text bottom_margin="8" right_margin="5" color="1, 1, 1, 1" top_margin="10" left_margin="5" textobj="textobj" id="0xD667F070">
+      <textobj font_size="18" bold="1" align_y="1" align_x="1" text_align="1" adjust_x="1" adjust_y="1" word_wrap="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="textobj" id="0x19BF0FFD">
+      <textobj font_size="16" bold="1" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" ellipsis="1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" right_margin="0" textobj="textobj" id="0x9E475670" left_margin="0">
+      <textobj font_size="20" align_y="1" align_x="0" adjust_x="1" adjust_y="1" shadow="0" id="textobj" />
+    </style_text>
+    <style_text sound="0x992730E4" textobj="textobj" right_margin="0" color="1, 1, 1, 1" left_margin="0" id="0x9391D24A">
+      <textobj font_size="20" bold="1" align_y="1" align_x="0" adjust_x="1" adjust_y="1" line_pitch="23" shadow="1" id="textobj" />
+    </style_text>
+    <style_text textobj="textobj" right_margin="12" color="1, 1, 1, 1" planeobj="planeobj" left_margin="12" id="0x5CFB72C7">
+      <textobj font_size="20" align_y="1" align_x="1" adjust_x="1" adjust_y="1" id="textobj" />
+      <planeobj texture0="tex_frame" id="planeobj" />
+    </style_text>
+    <style_box color="0, 0.21, 0.56, 1" id="0xC7136C86" />
+    <style_button sound="0x953B23BC" bottom_margin="0" glow_obj="glow_obj" right_margin="12" color="1, 1, 1, 1" top_margin="0" left_margin="12" label_obj="label_obj" bg_obj="bg_obj" adjust_min_size="150, 42" id="style_button_footer">
+      <planeobj color="1, 1, 1, 1" texture0="0x95BC3209" id="bg_obj" />
+      <planeobj color="1, 1, 1, 1" texture0="_common_texture_button_glow" blend="2" id="glow_obj" />
+      <textobj font_size="24" bold="1" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" emboss="1" id="label_obj" />
+    </style_button>
+    <style_plane color="0.149, 0.157, 0.18, 0.95" id="style_plane_background" planeobj="planeobj">
+      <planeobj blend="0" id="planeobj" />
+    </style_plane>
+    <style_plane color="0.149, 0.157, 0.18, 0.95" id="0x7BF6F75A" planeobj="planeobj">
+      <planeobj blend="0" id="planeobj" />
+    </style_plane>
+    <style_plane id="style_plane_header_separator" planeobj="planeobj">
+      <planeobj texture0="tex_header_separator" id="planeobj" />
+    </style_plane>
+    <style_box color="0, 0.216, 0.569, 1" id="style_box_psn" planeobj="planeobj">
+      <planeobj blend="0" id="planeobj" />
+    </style_box>
+  </styletable>
+  <templatetable>
+    <template id="template_list_view">
+      <list_view sbar_fadeout_time="-1" style="style_list_view_default" id="list_view">
+        <layout_hint align="0, 2" />
+      </list_view>
+    </template>
+    <template id="template_scroll_base">
+      <scroll_view sbar_fadeout_time="-1" style="style_scroll_view_default" id="scroll_base">
+        <layout_hint align="0, 2" />
+      </scroll_view>
+    </template>
+    <template id="0x0A60DDB6">
+      <text auto_scroll="1" style="style_text_list_title" id="list_title_text">
+        <layout_hint align="1, 0" />
+      </text>
+    </template>
+    <template id="0x79D591E5">
+      <box id="0x0A73988D">
+        <layout_box size="876, 0" align="1, 0" adjust="0, 2" layout_type="2" pos="43, 0" />
+        <text auto_scroll="1" style="style_text_list_title" id="0x47FB3D0F">
+          <layout_hint adjust="1, 2" />
+        </text>
+        <text style="style_text_list_title" id="0x10F523F5">
+          <layout_hint adjust="2, 2" />
+        </text>
+      </box>
+    </template>
+    <template id="0xCC304402">
+      <text auto_scroll="1" style="0x28725D90" id="0xCCD31506">
+        <layout_hint align="1, 0" adjust="0, 2" pos="43, 0" size="876" />
+      </text>
+    </template>
+    <template id="template_list_footer">
+      <box id="list_footer">
+        <layout_box bottom_margin="20" layout_type="1" adjust="1, 2" top_margin="22" />
+        <text style="style_text_legal_notice" id="legal_notice_text">
+          <layout_hint align="0, 0" adjust="0, 2" size="580, 0" />
+        </text>
+      </box>
+    </template>
+    <template id="template_list_footer_text">
+      <text style="style_text_list_footer" id="list_footer_text" label="0x86A8C1AB">
+        <layout_hint align="0, 0" adjust="1, 2" />
+      </text>
+    </template>
+    <template id="template_footer_box">
+      <box style="style_box_default" id="footer_box">
+        <layout_box origin="0, 0" right_margin="9" align="0, 1" space="10" pos="0, 0" left_margin="9" adjust="1, 0" layout_type="2" size="0, 60" />
+      </box>
+    </template>
+    <template id="template_footer_button">
+      <button style="style_button_footer" id="footer_button">
+        <layout_hint adjust="2, 0" pos="0, 0" size="0, 46" />
+      </button>
+    </template>
+    <template id="0x921EB521">
+      <list_item id="list_item">
+        <text style="style_text_legal_notice" id="legal_notice_text">
+          <layout_hint size="820, 90" />
+        </text>
+      </list_item>
+    </template>
+    <template id="0x7D3EBBB7">
+      <plane style="style_plane_default" id="0xC215090A" texture="0x1D653392">
+        <layout_hint adjust="0, 0" pos="-1, 1" size="201, 32" />
+      </plane>
+    </template>
+    <template id="0xFD0A3AD2">
+      <dialog style="_common_default_style_dialog" id="dialog_base">
+        <layout_dialog children_adjust_y="0" children_adjust_x="0" layout_type="0" adjust="0, 0" size="960, 512" />
+      </dialog>
+    </template>
+    <template fast_open="1" id="template_item_button">
+      <button style="0x6A86EFB3" enable_long_press_text_auto_scroll="1" id="button">
+        <layout_hint origin="1, 2" align="0, 0" />
+        <focus_hint focus_shape="3" />
+        <plane style="style_plane_default" id="thumbnail">
+          <layout_hint align="1, 2" />
+        </plane>
+      </button>
+    </template>
+    <template fast_open="1" id="0x49FBF76D">
+      <text style="style_text_item_title" id="title">
+        <layout_hint align="1, 5" adjust="0, 2" />
+      </text>
+    </template>
+    <template fast_open="1" id="0xA3AD7306">
+      <text style="0x467AA5D6" id="publisher">
+        <layout_hint align="1, 5" adjust="0, 2" />
+      </text>
+    </template>
+    <template fast_open="1" id="0xC454B8F3">
+      <text style="style_text_item_date" id="date">
+        <layout_hint align="1, 5" adjust="0, 2" />
+      </text>
+    </template>
+    <template fast_open="1" id="0x0AD702EF">
+      <text style="0xA240AECB" id="price">
+        <layout_hint align="2, 5" adjust="2, 2" />
+      </text>
+    </template>
+    <template fast_open="1" id="0x038963BC">
+      <text style="0xA240AECB" id="price">
+        <layout_hint align="2, 5" adjust="2, 2" />
+      </text>
+    </template>
+    <template fast_open="1" id="0x2DDABF54">
+      <plane style="style_plane_default" id="plus_icon" texture="tex_plus_icon">
+        <layout_hint align="1, 2" adjust="0, 0" />
+      </plane>
+    </template>
+    <template fast_open="1" id="0x29028ADC">
+      <plane style="style_plane_default" id="0x279641F5" texture="0x0F42D47C">
+        <layout_hint align="1, 2" adjust="0, 0" />
+      </plane>
+    </template>
+    <template fast_open="1" id="0x40C7865C">
+      <five_star_plane off_texture="0xE6E49680" style="style_five_star_plane" id="0x1A8A91F8" on_texture="0x74C9D870">
+        <layout_hint align="2, 1" adjust="0, 0" />
+      </five_star_plane>
+    </template>
+    <template fast_open="1" id="template_icon_item">
+      <thumbnail_button style="style_thumbnail_button" id="icon_item" />
+    </template>
+    <template id="template_icon_list">
+      <xm_list style="style_xm_list" id="icon_list" />
+    </template>
+    <template id="0xA91F1F0D">
+      <list_item style="0x3EAC50F7" id="0x3B8C77EC">
+        <layout_hint origin="1, 2" size="960, 90" />
+        <plane style="style_plane_default" id="0xFA7026E6" />
+        <text style="style_text_item_date" id="0x2F77CF77" />
+        <text style="style_text_item_title" id="0x900BE723" />
+        <text style="0x467AA5D6" id="0x49EFB595" />
+      </list_item>
+    </template>
+    <template id="0xF3D6F395">
+      <scroll_view style="style_scroll_view_default" id="0x6D4227E0" />
+    </template>
+    <template id="0xC3AD4782">
+      <box style="0xC4DBE528" id="0x1A8C68D6">
+        <layout_box origin="1, 2" bottom_margin="20" right_margin="10" align="1, 2" space="11" pos="0, 0" min_size="586, 460" adjust="0, 2" layout_type="1" size="586, 460" />
+        <box>
+          <layout_box origin="1, 2" align="1, 2" adjust="1, 2" top_margin="10" layout_type="1" />
+          <text style="0x2182972D" id="0x19F25C32">
+            <layout_hint origin="1, 2" align="1, 5" adjust="1, 2" size="0, 0" />
+          </text>
+          <text style="0xAE4DE4DD" id="0x1896153B">
+            <layout_hint origin="1, 2" align="1, 5" adjust="1, 2" size="0, 0" />
+          </text>
+        </box>
+        <plane style="style_plane_horizontal_rule">
+          <layout_hint align="1, 2" adjust="1, 0" size="0, 2" />
+        </plane>
+        <group id="0xFF1AD7B6">
+          <layout_hint origin="1, 2" align="1, 2" adjust="1, 0" size="100, 0" />
+        </group>
+        <group id="0xDCD75DBB">
+          <layout_hint origin="1, 2" align="1, 2" adjust="0, 0" size="0, 460" />
+          <browser_rich_text style="style_browser_rich_text" id="0x481DE7EE">
+            <layout_hint align="1, 2" adjust="0, 0" size="0, 460" />
+          </browser_rich_text>
+        </group>
+        <plane style="style_plane_horizontal_rule" id="0xC00FF76A">
+          <layout_hint align="1, 2" adjust="1, 0" size="0, 2" />
+        </plane>
+        <text style="style_text_legal_notice" id="0x1D2838F1">
+          <layout_hint align="1, 0" adjust="0, 2" size="554, 0" />
+        </text>
+      </box>
+    </template>
+    <template id="0x54D279BE">
+      <list_view style="style_list_view_default" id="0x25DA7C47">
+        <layout_hint align="1, 2" pos="0, 0" size="586, 120" />
+      </list_view>
+    </template>
+    <template id="0x212A3D5B">
+      <list_item style="style_list_item_default" id="0x5C9C29BA">
+        <button style="0xA0AF30D6" id="0x137FADD0">
+          <layout_hint adjust="0, 0" />
+        </button>
+      </list_item>
+    </template>
+    <template id="0x837093D7">
+      <list_item style="style_list_item_default" id="0x5C9C29BA">
+        <button style="0x44C5B229" id="0x137FADD0">
+          <layout_hint adjust="0, 0" />
+        </button>
+      </list_item>
+    </template>
+    <template id="0x8E688CFF">
+      <plane style="style_plane_default" id="0xB08D6766" texture="0xFB1BF14E">
+        <layout_hint align="0, 2" size="177, 30" />
+        <text style="0x9E475670" id="0x22C2C3E4">
+          <layout_hint align="0, 0" adjust="2, 2" />
+        </text>
+      </plane>
+    </template>
+    <template id="0xE0E68E22">
+      <group id="0xC48C1226">
+        <layout_hint origin="0, 2" align="1, 2" pos="586, 0" size="170, 460" />
+        <text style="0xD667F070" id="0xB8605414" label="msg_you_may_like">
+          <layout_hint align="0, 2" adjust="0, 2" pos="0, 0" size="170, 0" />
+        </text>
+        <group id="0xEAE06523">
+          <layout_hint origin="0, 2" align="0, 2" pos="0, 0" size="170, 460" />
+        </group>
+      </group>
+    </template>
+    <template id="0x34112E3B">
+      <plane style="style_plane_default" id="title_plus" texture="tex_plus_icon">
+        <layout_hint align="2, 0" pos="-4, -28" size="28, 28" />
+      </plane>
+    </template>
+    <template id="template_horizontal_rule">
+      <plane style="style_plane_horizontal_rule" id="horizontal_rule">
+        <layout_hint align="1, 2" adjust="1, 0" size="0, 2" />
+      </plane>
+    </template>
+    <template id="0xF831CC26">
+      <box style="style_box_default" id="0x73A337AA">
+        <layout_box origin="1, 2" align="1, 2" adjust="1, 2" layout_type="2" children_align_y="2" />
+      </box>
+    </template>
+    <template id="0xD1CB2503">
+      <text style="0x9784AC06" id="0x96200D3D">
+        <layout_hint align="1, 0" adjust="1, 2" />
+      </text>
+    </template>
+    <template id="template_five_star_group">
+      <group id="five_star_group">
+        <layout_hint origin="1, 2" align="1, 2" pos="0, 0" size="227, 50" />
+        <five_star_plane off_texture="0xE6E49680" style="style_five_star_plane" id="five_star_plane" on_texture="0x74C9D870">
+          <layout_hint align="1, 2" adjust="0, 0" size="125, 25" />
+        </five_star_plane>
+        <text style="0x6CC1B030" id="0xFBE7D618">
+          <layout_hint align="1, 0" pos="125, -15" size="120, 40" />
+        </text>
+        <text style="0x0733DBA3" id="0x601A079F">
+          <layout_hint align="1, 0" pos="0, -40" size="220, 40" />
+        </text>
+      </group>
+    </template>
+    <template id="0xF043D8FF">
+      <text style="0x0733DBA3" id="0x75102855" label="msg_no_ratings">
+        <layout_hint align="1, 0" pos="0, 0" size="220, 40" />
+      </text>
+    </template>
+    <template id="0xA991AC18">
+      <button style="0x735F260E" id="0xEA79EDFB">
+        <layout_hint origin="0, 0" align="1, 2" adjust="2, 0" size="0, 42" />
+        <box style="style_box_default">
+          <layout_box origin="0, 0" right_margin="19" align="0, 0" left_margin="19" min_size="0, 42" adjust="2, 2" layout_type="2" />
+          <text style="0x510C5E2C" id="0xB09C600F">
+            <layout_hint align="1, 4" adjust="2, 2" />
+          </text>
+          <five_star_plane off_texture="0xE6E49680" style="style_five_star_plane" id="0xA5ECCF71" on_texture="0x74C9D870">
+            <layout_hint align="1, 0" adjust="0, 0" size="125, 25" />
+          </five_star_plane>
+        </box>
+      </button>
+    </template>
+    <template id="0x16D24E48">
+      <button style="0x5C4E0CD4" id="0x537070DC" label="0x855117E3">
+        <layout_hint origin="0, 0" align="1, 2" adjust="2, 0" size="0, 42" />
+      </button>
+    </template>
+    <template id="0x61E9CA79">
+      <box style="0xF2205F07" id="0xF2D8AFE1">
+        <layout_box origin="1, 2" children_height="42" children_adjust_y="0" align="1, 0" adjust="2, 2" layout_type="1" />
+      </box>
+    </template>
+    <template id="0x3AC20AC6">
+      <box style="0xF2205F07" id="0xF41E8CC2">
+        <layout_box origin="1, 2" right_margin="10" children_adjust_y="0" children_adjust_x="0" align="1, 2" space="13" adjust="2, 2" layout_type="2" size="0, 0" />
+      </box>
+    </template>
+    <template id="0x360ADA6A">
+      <box style="0xF2205F07" id="0xE3EAF3AC">
+        <layout_box origin="1, 2" space="20" align="1, 2" right_margin="10" adjust="2, 2" layout_type="2" />
+        <box style="0xF2205F07" id="0x02E7CDB5">
+          <layout_box origin="1, 2" children_height="42" space="18" children_adjust_y="2" align="1, 0" adjust="2, 2" layout_type="1" children_align_x="1" children_align_y="0" />
+        </box>
+        <box style="0xF2205F07" id="0x6F5DB6B7">
+          <layout_box origin="1, 2" children_height="42" space="18" children_adjust_y="2" align="1, 0" adjust="2, 2" layout_type="1" children_align_y="0" />
+        </box>
+        <box style="0xF2205F07" id="0x281CE35A">
+          <layout_box origin="1, 2" children_height="42" space="18" children_adjust_y="2" align="1, 0" adjust="2, 2" layout_type="1" children_align_y="0" />
+        </box>
+      </box>
+    </template>
+    <template id="0x062BE4C2">
+      <box style="0xF2205F07" id="0x6529CC8A">
+        <layout_box origin="0, 0" align="0, 0" adjust="2, 2" layout_type="2" />
+      </box>
+    </template>
+    <template id="0xAD218145">
+      <text style="0xA360D80C" id="0x497D1193">
+        <layout_hint align="1, 0" adjust="2, 2" />
+      </text>
+    </template>
+    <template id="0xF94F7F68">
+      <box id="0x834E2AB5">
+        <layout_box origin="1, 2" align="1, 0" adjust="2, 2" layout_type="0" />
+        <text style="0x11D9DDEB" id="0xB38F4EAE">
+          <layout_hint align="1, 0" adjust="2, 2" pos="0, 0" />
+        </text>
+      </box>
+    </template>
+    <template id="0x5C35EC03">
+      <box id="0xCE233418">
+        <layout_box origin="1, 2" align="1, 0" adjust="2, 2" layout_type="0" />
+        <text style="0x954D012A" id="0xB38F4EAE">
+          <layout_hint align="1, 2" adjust="2, 2" pos="0, 12" />
+        </text>
+        <text style="0x11D9DDEB" id="plus_icon">
+          <layout_hint align="2, 2" adjust="2, 2" pos="-6, -14" />
+        </text>
+      </box>
+    </template>
+    <template id="0x4252BFB6">
+      <box id="0xCE233418">
+        <layout_box origin="1, 2" align="1, 0" adjust="2, 2" layout_type="0" />
+        <text style="0x11D9DDEB" id="0xEBD6F814">
+          <layout_hint align="1, 0" adjust="2, 2" pos="0, 31" />
+        </text>
+        <text style="0x11D9DDEB" id="plus_icon">
+          <layout_hint align="2, 0" adjust="2, 2" pos="-6, 31" />
+        </text>
+        <text style="0x11D9DDEB" id="0xB38F4EAE">
+          <layout_hint align="1, 0" adjust="2, 2" pos="0, 3" />
+        </text>
+      </box>
+    </template>
+    <template id="0xE8641BEC">
+      <box id="0x1207DB65">
+        <layout_box origin="1, 2" align="1, 0" adjust="2, 2" layout_type="0" />
+      </box>
+    </template>
+    <template id="0x4D035803">
+      <box style="0xF2205F07" id="0xB28296D7">
+        <layout_box origin="1, 2" space="10" align="1, 0" right_margin="10" adjust="2, 2" layout_type="2" />
+        <button style="0x784DD027" enable_long_press_text_auto_scroll="1" id="0x702E4D3F" texture="0xE123E13F">
+          <layout_hint origin="0, 0" align="1, 0" adjust="2, 2" />
+          <box style="0xF2205F07" id="0x753701B8">
+            <layout_box origin="0, 0" bottom_margin="0" right_margin="19" align="0, 0" space="30" top_margin="0" left_margin="19" min_size="0, 42" adjust="2, 2" layout_type="2" />
+          </box>
+        </button>
+      </box>
+    </template>
+    <template id="0xA9CD67D0">
+      <text style="0x11D9DDEB" id="0x1DCCF06F" label="0x541FC4C4">
+        <layout_hint adjust="2, 2" />
+      </text>
+    </template>
+    <template id="0x5685F4D9">
+      <button style="0x784DD027" id="button" texture="0x1C70BB32">
+        <layout_hint align="1, 0" adjust="2, 2" />
+      </button>
+    </template>
+    <template id="0x2DCC4FFF">
+      <button style="0x761A0E87" id="button" texture="0x1C70BB32">
+        <layout_hint origin="0, 0" align="1, 0" adjust="2, 2" />
+        <box style="0xF2205F07">
+          <layout_box origin="0, 0" bottom_margin="0" right_margin="19" align="0, 0" space="6" top_margin="0" left_margin="19" adjust="2, 2" layout_type="2" />
+          <plane style="0xA887BCFF">
+            <layout_hint adjust="2, 2" />
+          </plane>
+          <text style="0x9DCF408F" label="0x392F32DC">
+            <layout_hint adjust="2, 2" />
+          </text>
+        </box>
+      </button>
+    </template>
+    <template id="0x37A017AD">
+      <button style="0x784DD027" id="0xAD953A5C" texture="0xE123E13F" label="0xFE244A86">
+        <layout_hint align="1, 0" adjust="2, 2" />
+      </button>
+    </template>
+    <template id="0xDB322A18">
+      <list_item style="style_list_item_default" id="0x2BE74B6C" text_auto_scroll_target="0x02195EC0">
+        <button style="0x6A86EFB3" enable_long_press_text_auto_scroll="1" id="0x02195EC0">
+          <layout_hint align="0, 0" pos="0, 0" size="760, 90" />
+          <focus_hint focus_shape="3" />
+          <box id="0x9FA9BCFD">
+            <layout_box origin="0, 0" right_margin="34" align="0, 0" space="10" left_margin="34" adjust="2, 1" layout_type="2" />
+          </box>
+        </button>
+      </list_item>
+    </template>
+    <template id="0xC3FB2CEA">
+      <thumbnail_button style="style_thumbnail_button" id="0xF634D3F1">
+        <layout_hint align="0, 2" size="110, 110" />
+      </thumbnail_button>
+      <text style="0x19BF0FFD" id="0x79FEAE86">
+        <layout_hint align="0, 5" adjust="0, 2" size="158, 0" />
+      </text>
+    </template>
+    <template id="0x4626FF91">
+      <group id="0x3CF5EE07">
+        <layout_hint align="0, 0" size="0, 30" />
+        <plane texture="0xC8603628">
+          <layout_hint align="1, 0" size="28, 28" />
+        </plane>
+        <text style="0x9391D24A" id="0xAD18735B" label="msg_report_inappropriate_content">
+          <layout_hint align="1, 0" adjust="2, 2" pos="30, 0" />
+        </text>
+      </group>
+    </template>
+    <template id="0x59556B6A">
+      <group id="header">
+        <layout_hint size="960, 66" />
+      </group>
+    </template>
+    <template id="template_topmenu">
+      <plane style="style_plane_default" id="topmenu" texture="0x30DA2EEA">
+        <layout_hint align="0, 2" pos="0, 153" size="960, 187" />
+        <list_view style="style_list_view_default" id="banner_list">
+          <layout_hint align="1, 2" pos="-480, 90.5" size="960, 120" />
+        </list_view>
+        <radio_box id="0x4EEED661">
+          <plane style="0x0C3E4082" id="0xA28F4AB0" />
+        </radio_box>
+      </plane>
+    </template>
+    <template id="template_topmenu_button">
+      <radio_button style="style_topmenu_button" id="button_topmenu" tuck="1" />
+    </template>
+    <template id="template_banner_item">
+      <list_item style="style_list_item_default" id="banner_item">
+        <banner_button style="style_banner_button" id="button_banner_item" />
+      </list_item>
+    </template>
+    <template id="0x2580311E">
+      <plane style="_common_style_plane_transparent" id="0x86B955AB">
+        <layout_hint size="820, 50" />
+        <text style="style_text_transaction_item" id="label">
+          <layout_hint align="2, 0" adjust="2, 2" pos="-30, 0" />
+        </text>
+        <text_box selection_mode="0" edit_mode="0" style="style_text_box_value" id="value" paste_mode="0">
+          <layout_hint align="1, 0" pos="0, 0" size="410, 54" />
+        </text_box>
+      </plane>
+    </template>
+    <template id="0xAA42CAF2">
+      <box exclusive_list="legal_notice_text" id="0x29BE9D4F">
+        <layout_box bottom_margin="74" space="20" top_margin="22" adjust="0, 0" layout_type="1" size="820" />
+        <template_ref id="signin_id" template="0x2580311E" />
+        <template_ref id="begin_date" template="0x2580311E" />
+        <template_ref id="end_date" template="0x2580311E" />
+        <text style="style_text_legal_notice" id="legal_notice_text">
+          <layout_hint align="0, 1" adjust="1, 2" anchor="0, 1" />
+        </text>
+      </box>
+    </template>
+    <template id="template_transaction_list">
+      <box id="0x79702901">
+        <layout_box layout_type="1" adjust="0, 0" size="960, 389" />
+      </box>
+    </template>
+    <template id="0x48A10EED">
+      <list_view style="_common_style_list_view_transparent" w_sbar_v="0x4112D880" id="list_view">
+        <layout_hint size="960, 389" />
+        <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+          <layout_hint size="5, 0" />
+        </scrollbar>
+      </list_view>
+    </template>
+    <template id="0x66649EF1">
+      <text style="0x67F05A01" id="0x6B4D55E6" label="msg_no_history">
+        <layout_hint size="720, 380" />
+        <text style="style_text_legal_notice" id="legal_notice_text">
+          <layout_hint pos="0, -90" size="720, 90" />
+        </text>
+      </text>
+    </template>
+    <template id="template_transaction_item">
+      <list_item id="transaction_item">
+        <layout_hint size="960, 90" />
+        <button style="0x6A86EFB3" id="button">
+          <layout_hint origin="0, 2" adjust="1, 1" />
+          <focus_hint focus_shape="3" />
+          <text style="style_text_transaction_datetime" id="date">
+            <layout_hint align="1, 5" adjust="0, 2" pos="-350, -37" size="560" />
+          </text>
+          <text style="style_text_transaction_title" id="name">
+            <layout_hint align="1, 5" adjust="0, 2" pos="-350, -69" size="560" />
+          </text>
+          <text style="0xA550CCBA" id="price">
+            <layout_hint align="2" adjust="2, 2" pos="350, -45" />
+          </text>
+        </button>
+      </list_item>
+    </template>
+    <template id="0x9E7A808B">
+      <box id="0x87EF7ECE">
+        <layout_box layout_type="1" adjust="0, 0" size="960, 389" />
+        <list_view style="_common_style_list_view_transparent" w_sbar_v="0x4112D880" id="list_view">
+          <layout_hint size="960, 389" />
+          <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+            <layout_hint size="5, 0" />
+          </scrollbar>
+        </list_view>
+      </box>
+    </template>
+    <template id="0xEFEF05CF">
+      <list_item id="list_item">
+        <box id="box">
+          <layout_box layout_type="2" adjust="0, 2" size="820" />
+          <text style="style_text_transaction_item" id="label">
+            <layout_hint adjust="0, 2" size="220" />
+          </text>
+          <text style="style_text_transaction_item" id="value">
+            <layout_hint adjust="0, 2" size="600" />
+          </text>
+        </box>
+      </list_item>
+    </template>
+    <template id="0xE2717D91">
+      <list_item id="list_item">
+        <box>
+          <layout_box layout_type="0" adjust="0, 2" size="880, 0" />
+          <plane style="style_plane_horizontal_rule" id="horizontal_rule">
+            <layout_hint size="880, 2" />
+          </plane>
+        </box>
+      </list_item>
+    </template>
+    <template id="0xDA818F11">
+      <list_item id="list_item">
+        <box id="box">
+          <layout_box origin="2, 2" top_margin="10" left_margin="50" adjust="0, 2" layout_type="2" children_align_y="2" size="820, 0" />
+          <text style="style_text_transaction_item" id="date">
+            <layout_hint adjust="0, 2" size="200" />
+          </text>
+          <text style="style_text_transaction_item" id="type">
+            <layout_hint adjust="0, 2" size="410" />
+          </text>
+          <text style="0xA550CCBA" id="price">
+            <layout_hint adjust="0, 2" size="200" />
+          </text>
+        </box>
+        <plane style="style_plane_horizontal_rule" id="horizontal_rule">
+          <layout_hint anchor="0, 2" size="880, 2" />
+        </plane>
+      </list_item>
+    </template>
+    <template id="0x402598D5">
+      <list_item id="list_item">
+        <box exclusive_list="horizontal_rule" id="vbox">
+          <layout_box origin="2, 2" bottom_margin="6" top_margin="4" adjust="0, 2" layout_type="1" children_align_y="2" size="820" />
+          <box id="0x26B45FC3">
+            <layout_box layout_type="2" adjust="2, 2" />
+            <text style="style_text_transaction_item" id="description">
+              <layout_hint adjust="0, 2" size="600" />
+            </text>
+            <text style="0xA550CCBA" id="price">
+              <layout_hint adjust="0, 2" size="200" />
+            </text>
+          </box>
+          <box id="box_tax">
+            <layout_box layout_type="2" adjust="2, 2" />
+            <text style="style_text_transaction_item" id="label" label="0xC4DA12FC">
+              <layout_hint adjust="0, 2" size="600" />
+            </text>
+            <text style="0xA550CCBA" id="tax">
+              <layout_hint adjust="0, 2" size="200" />
+            </text>
+          </box>
+        </box>
+        <plane style="style_plane_horizontal_rule" id="horizontal_rule">
+          <layout_hint anchor="0, 2" size="880, 2" />
+        </plane>
+      </list_item>
+    </template>
+    <template id="0xD7DAA984">
+      <list_item id="list_item">
+        <box id="box">
+          <layout_box origin="1, 2" bottom_margin="26" top_margin="16" adjust="0, 2" layout_type="2" size="820" />
+          <button style="0xB13D00D3" id="button" label="0x4E103F32">
+            <layout_hint align="1, 0" adjust="2, 0" size="316, 46" />
+          </button>
+        </box>
+      </list_item>
+    </template>
+    <template id="0xCFBBA123">
+      <box id="top">
+        <layout_box layout_type="1" adjust="0, 0" size="960, 460" />
+      </box>
+    </template>
+    <template id="0xABE081F0">
+      <list_view style="_common_style_list_view_transparent" w_sbar_v="0x4112D880" id="0xF4614BB6">
+        <layout_hint size="960, 460" />
+        <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+          <layout_hint size="5, 0" />
+        </scrollbar>
+      </list_view>
+    </template>
+    <template id="0x6DD74586">
+      <text style="0x67F05A01" id="0x90215634" label="0x86A8C1AB">
+        <layout_hint adjust="2, 0" size="0, 300" />
+        <text style="style_text_legal_notice" id="legal_notice_text">
+          <layout_hint pos="0, -90" size="720, 90" />
+        </text>
+      </text>
+    </template>
+    <template id="0x50DBE32C">
+      <list_item id="list_item" text_auto_scroll_target="button">
+        <layout_hint size="960, 90" />
+        <button style="0x6A86EFB3" enable_long_press_text_auto_scroll="1" id="button">
+          <layout_hint origin="0, 2" adjust="1, 1" />
+          <focus_hint focus_shape="3" />
+          <plane style="style_plane_default" id="image">
+            <layout_hint align="1, 2" pos="-350, 0" size="90, 90" />
+          </plane>
+          <text style="style_text_item_title" id="title">
+            <layout_hint align="1, 5" adjust="0, 2" pos="-250, -43" size="600" />
+          </text>
+          <text style="0x467AA5D6" id="publisher">
+            <layout_hint align="1, 5" adjust="0, 2" pos="-250, -69" size="600" />
+          </text>
+        </button>
+      </list_item>
+    </template>
+    <template id="0x5FEDBE66">
+      <list_item id="list_item" text_auto_scroll_target="button">
+        <layout_hint size="960, 90" />
+        <button style="0x6A86EFB3" enable_long_press_text_auto_scroll="1" id="button">
+          <layout_hint adjust="1, 1" />
+          <focus_hint focus_shape="3" />
+          <box id="box">
+            <layout_box layout_type="2" adjust="0, 0" space="10" size="700, 90" />
+            <text style="style_text_item_title" id="title">
+              <layout_hint adjust="1, 2" size="560" />
+            </text>
+            <text style="0x5CFB72C7" id="0xFB3BF106" label="msg_subscription">
+              <layout_hint adjust="2, 0" size="0, 38" />
+            </text>
+          </box>
+        </button>
+      </list_item>
+    </template>
+    <template id="0x8856D3C0">
+      <list_item id="list_item">
+        <box id="box">
+          <layout_box origin="0, 2" bottom_margin="5" right_margin="10" top_margin="5" left_margin="10" adjust="0, 2" layout_type="2" size="700" children_align_y="2" />
+          <text style="style_text_transaction_item" id="label">
+            <layout_hint adjust="0, 2" size="300" />
+          </text>
+          <text style="style_text_transaction_item" id="value">
+            <layout_hint adjust="0, 2" size="400" />
+          </text>
+        </box>
+      </list_item>
+    </template>
+    <template id="0x0E34DD12">
+      <list_item id="list_item">
+        <box id="box">
+          <layout_box origin="1, 0" bottom_margin="6" top_margin="16" adjust="0, 2" layout_type="2" size="700" />
+          <button style="0xB13D00D3" id="button">
+            <layout_hint align="1, 0" adjust="2, 0" size="316, 46" />
+          </button>
+        </box>
+      </list_item>
+    </template>
+    <template id="template_five_star_dialog">
+      <box id="dialog_box1">
+        <layout_box layout_type="1" bottom_margin="24" />
+        <box id="0x26BB8E56">
+          <layout_box layout_type="1" adjust="1, 2" top_margin="19" right_margin="30" left_margin="30" />
+          <group>
+            <layout_hint origin="1, 2" size="708, 95" />
+            <plane style="style_plane_default" id="image">
+              <layout_hint align="1, 2" pos="5, -5" size="80, 80" />
+            </plane>
+            <text style="style_text_item_title" id="title">
+              <layout_hint align="1, 5" adjust="0, 2" pos="102, -43" size="600" />
+            </text>
+            <text style="0x467AA5D6" id="publisher">
+              <layout_hint align="1, 5" adjust="0, 2" pos="102, -69" size="600" />
+            </text>
+          </group>
+          <plane id="line" texture="0x91685156">
+            <layout_hint alpha="0.5" adjust="0, 0" size="704, 3" />
+          </plane>
+        </box>
+        <text style="0x0F7905CF" id="message" label="msg_rate_info">
+          <layout_hint adjust="0, 1" size="660, 0" />
+        </text>
+        <box>
+          <layout_box bottom_margin="66" adjust="0, 0" size="420, 106" />
+          <image_slidebar style="style_image_slidebar" base_mode="1" texture="0xBEEB92D0" texture_bar="0xB850DBE6" tex_mode="1" id="rating">
+            <layout_hint size="420, 120" />
+          </image_slidebar>
+        </box>
+        <template_ref id="dialog_button_box" template="0x85E95FEB" />
+      </box>
+    </template>
+    <template id="0x3EF42511">
+      <box id="0x469B97F4">
+        <layout_box layout_type="2" adjust="2, 2" space="10" />
+        <text style="0x97DF8A9D" id="0xD4036891">
+          <layout_hint adjust="2, 2" />
+        </text>
+        <text style="0x883EE30C" id="descs">
+          <layout_hint adjust="2, 2" />
+        </text>
+      </box>
+    </template>
+    <template id="template_date_dialog">
+      <box id="dialog_box1">
+        <layout_box layout_type="1" bottom_margin="24" />
+        <template_ref id="dialog_title" template="_common_template_dialog_title" />
+        <box>
+          <layout_box layout_type="0" adjust="1, 1" />
+          <plane id="0x23C8399F" texture="tex_spin_center">
+            <layout_hint size="662, 54" />
+          </plane>
+          <box id="spin_box">
+            <layout_box layout_type="2" adjust="2, 2" />
+            <plane style="_common_style_plane_transparent" id="left">
+              <layout_hint size="194, 228" />
+            </plane>
+            <text id="0xF93F1330">
+              <layout_hint adjust="0, 2" size="34" />
+              <plane id="0x47421BDA" texture="tex_spin_line_shadow">
+                <layout_hint align="2, 0" anchor="1, 0" size="1, 228" />
+              </plane>
+              <plane id="0x9331CE64" texture="tex_spin_line_highlight">
+                <layout_hint align="1, 0" anchor="2, 0" size="1, 228" />
+              </plane>
+            </text>
+            <plane style="_common_style_plane_transparent" id="center">
+              <layout_hint size="194, 228" />
+            </plane>
+            <text id="0x71D09514">
+              <layout_hint adjust="0, 2" size="34" />
+              <plane id="0x8908BDB0" texture="tex_spin_line_shadow">
+                <layout_hint align="2, 0" anchor="1, 0" size="1, 228" />
+              </plane>
+              <plane id="0xA445708D" texture="tex_spin_line_highlight">
+                <layout_hint align="1, 0" anchor="2, 0" size="1, 228" />
+              </plane>
+            </text>
+            <plane style="_common_style_plane_transparent" id="right">
+              <layout_hint size="194, 228" />
+            </plane>
+          </box>
+          <plane id="spin_base" texture="tex_spin_base">
+            <layout_hint size="662, 228" />
+          </plane>
+        </box>
+        <template_ref id="dialog_button_box" template="0x85E95FEB" />
+      </box>
+    </template>
+    <template id="0xC113AA99">
+      <box style="_common_default_style_dialog_box" id="dialog_box1">
+        <layout_box bottom_margin="57" top_margin="138" min_size="960, 512" layout_type="0" id="default" size="960, 512" />
+        <plane style="style_plane_default" texture="0xEFCF3986">
+          <layout_hint align="0, 1" pos="0, 42" size="286, 44" />
+        </plane>
+        <text style="0x8AF5A6D5" id="dialog_text1">
+          <layout_hint align="0, 6" adjust="0, 2" pos="0, -23" size="870, 0" />
+        </text>
+        <group>
+          <layout_hint size="0, 42" id="default" pos="0, -178" />
+        </group>
+      </box>
+    </template>
+    <template id="0x2CE70E1D">
+      <box style="_common_default_style_dialog_box" id="dialog_box1">
+        <layout_box bottom_margin="57" top_margin="138" min_size="960, 512" layout_type="0" id="default" size="960, 512" />
+        <plane style="style_plane_default" texture="0xEFCF3986">
+          <layout_hint align="0, 1" pos="0, 42" size="286, 44" />
+        </plane>
+        <text style="0x8AF5A6D5" id="dialog_text1">
+          <layout_hint align="0, 6" adjust="0, 2" pos="0, -23" size="870, 0" />
+        </text>
+        <button sound="0x953B23BC" style="_common_default_style_dialog_button" id="0x5049F5E4">
+          <layout_hint adjust="2, 2" id="default" pos="0, -178" />
+        </button>
+      </box>
+    </template>
+    <template id="0xB9B77EE7">
+      <box style="0xC7136C86" id="dialog_box1">
+        <layout_box min_size="960, 544" layout_type="0" id="default" size="960, 544" />
+      </box>
+    </template>
+    <template id="0x193FC755">
+      <box id="dialog_box1">
+        <layout_box layout_type="1" bottom_margin="24" top_margin="0" />
+        <box exclusive_list="dialog_title_line" id="dialog_title_box">
+          <layout_box layout_type="2" adjust="1, 0" top_margin="8" space="10" />
+          <plane id="image" texture="0xD60607BB">
+            <layout_hint size="60, 60" />
+          </plane>
+          <text style="_common_style_text_dialog_title" id="dialog_title">
+            <layout_hint adjust="2, 1" size="760" />
+          </text>
+          <plane style="_common_default_style_plane" id="dialog_title_line" texture="0x91685156">
+            <layout_hint adjust="0, 0" anchor="0, 1" size="760, 4" />
+          </plane>
+        </box>
+        <template_ref id="dialog_text" template="_common_template_dialog_text" />
+        <template_ref id="dialog_button_box" template="0x85E95FEB" />
+      </box>
+    </template>
+    <template id="0x9206A00A">
+      <dialog exclusive_list="base_frame,base_fill" id="dialog_base">
+        <layout_dialog layout_type="0" adjust="0, 0" pos="0, -15" size="870, 480" />
+        <plane id="base_frame" texture="0x60501E4B">
+          <layout_hint adjust="1, 1" />
+        </plane>
+        <plane style="_common_style_plane_dialog" id="base_fill" texture="0x65FE4933">
+          <layout_hint adjust="1, 1" />
+        </plane>
+        <box id="dialog_box1">
+          <layout_box bottom_margin="17" right_margin="24" top_margin="17" left_margin="24" adjust="1, 1" layout_type="1" />
+          <box exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
+            <layout_box adjust="0, 1" size="822, 0" />
+            <browser_rich_text style="style_browser_rich_text" w_sbar_v="rich_text_scrollbar" id="rich_text">
+              <layout_hint adjust="1, 1" size="822" />
+              <scrollbar id="rich_text_scrollbar">
+                <layout_hint size="8, 0" />
+              </scrollbar>
+            </browser_rich_text>
+            <plane style="_common_style_plane_dialog" id="top_gradation" texture="0x8C8546BC">
+              <layout_hint align="0, 2" anchor="0, 2" size="822, 30" />
+            </plane>
+            <plane style="_common_style_plane_dialog" id="bottom_gradation" texture="0x524141AC">
+              <layout_hint align="0, 1" size="822, 30" anchor="0, 1" pos="0, -1" />
+            </plane>
+          </box>
+          <box id="dialog_button_box">
+            <layout_box space="20" children_adjust_y="1" children_adjust_x="3" top_margin="16" adjust="1, 2" layout_type="2" />
+            <button style="0xF036D3A6" id="0x5049F5E4" />
+            <button style="0xF036D3A6" id="0xBD559A97" />
+          </box>
+        </box>
+      </dialog>
+    </template>
+    <template id="0xB3067B5B">
+      <box exclusive_list="legal_notice_text" id="0x03DDF415">
+        <layout_box bottom_margin="74" space="20" top_margin="22" adjust="0, 1" layout_type="1" size="820" />
+        <box id="option">
+          <layout_box space_adjust="1" layout_type="2" adjust="0, 0" size="820, 70" />
+          <text style="style_text_label" id="label">
+            <layout_hint adjust="2, 2" />
+          </text>
+          <check_box id="check_box">
+            <layout_hint pos="0, 6" size="46, 46" />
+          </check_box>
+        </box>
+        <text style="0x8A5F1136" id="option_info">
+          <layout_hint align="0, 0" adjust="0, 2" size="820" />
+        </text>
+        <text style="style_text_legal_notice" id="legal_notice_text">
+          <layout_hint align="0, 1" adjust="1, 2" anchor="0, 1" />
+        </text>
+      </box>
+    </template>
+    <template id="0xF830D8CC">
+      <box exclusive_list="legal_notice_text" id="0x293A6F89">
+        <layout_box bottom_margin="74" space="20" top_margin="22" adjust="0, 1" layout_type="1" size="820" />
+        <box id="option">
+          <layout_box space_adjust="1" layout_type="2" adjust="0, 0" size="820, 70" />
+          <text style="style_text_label" id="label">
+            <layout_hint adjust="2, 2" />
+            <button sound="_common_sound_button_enter" style="style_button_hint" id="hint">
+              <layout_hint size="64, 64" anchor="2, 5" pos="40, 0" />
+              <focus_hint focus_shape="5" focus_size="64, 64" />
+            </button>
+          </text>
+          <check_box id="check_box">
+            <layout_hint pos="0, 6" size="46, 46" />
+          </check_box>
+        </box>
+        <text style="style_text_legal_notice" id="legal_notice_text">
+          <layout_hint align="0, 1" adjust="1, 2" anchor="0, 1" />
+        </text>
+      </box>
+    </template>
+    <template id="0x96878D3A">
+      <box style="0xCB795855" id="0x1CD2BFC2">
+        <layout_box min_size="2, 50" max_size="2, 50" size="2, 50" />
+      </box>
+    </template>
+    <template id="0x384D86AD">
+      <radio_button style="0x88382E8F" id="0x1B4A2538">
+        <layout_hint align="0, 0" adjust="2, 0" pos="0, 0" size="0, 50" />
+        <box id="0xBA1DF837">
+          <layout_box boundary_mode_y="0" align="0, 0" right_margin="12" pos="0, 0" left_margin="10" min_size="150, 0" adjust="2, 2" layout_type="2" />
+          <plane id="0x4710C2BE" />
+          <box id="0x67B18BB8">
+            <layout_box origin="1, 0" boundary_mode_x="0" boundary_mode_y="0" align="1, 0" adjust="2, 2" layout_type="0" />
+          </box>
+        </box>
+      </radio_button>
+    </template>
+    <template id="0xAE5B2B64">
+      <text style="0x5F1C6389" label="msg_store_game">
+        <layout_hint origin="1, 0" align="1, 0" adjust="2, 2" pos="0, 0" />
+      </text>
+    </template>
+    <template id="0x4E659C48">
+      <text style="0x5F1C6389" label="msg_store_video">
+        <layout_hint origin="1, 0" align="1, 0" adjust="2, 2" pos="0, 0" />
+      </text>
+    </template>
+    <template id="0xF04A5389">
+      <text style="0x5F1C6389" id="text_psmobile" label="msg_psmobile">
+        <layout_hint origin="1, 0" align="1, 0" adjust="2, 2" pos="0, 0" />
+      </text>
+    </template>
+    <template id="0x6196E0DD">
+      <group id="0xB3449DEB">
+        <layout_hint align="0, 0" pos="0, -69" />
+        <text_box style="style_text_box_search" id="0xF0362A0A">
+          <layout_hint align="0, 0" pos="-28, 0" size="444, 48" />
+        </text_box>
+        <button sound="sound_button_back" style="style_button_clear" id="0x216F0AFD">
+          <layout_hint align="0, 0" pos="161, 0" size="50, 50" />
+        </button>
+        <button sound="0x953B23BC" style="0xDF1A4304" id="0xF98A498B">
+          <layout_hint align="0, 0" adjust="0, 0" pos="227, 0" size="46, 46" />
+        </button>
+      </group>
+    </template>
+    <template id="0x161AFEC1">
+      <group id="0x329ACA4E">
+        <text style="0x6E431564" id="guide" label="0x8A5918D1">
+          <layout_hint align="0, 2" adjust="0, 2" pos="0, -31" size="820, 0" />
+        </text>
+        <text_box style="0xE5FBC2BB" id="0xE1F36013">
+          <layout_hint pos="-210, -142" size="176, 46" />
+        </text_box>
+        <text style="0x173394ED" label="msg_value_none">
+          <layout_hint adjust="2, 2" pos="-105, -142" />
+        </text>
+        <text_box style="0xE5FBC2BB" id="0x7AACFBDD">
+          <layout_hint pos="0, -142" size="176, 46" />
+        </text_box>
+        <text style="0x173394ED" label="msg_value_none">
+          <layout_hint adjust="2, 2" pos="105, -142" />
+        </text>
+        <text_box style="0xE5FBC2BB" id="0x4165F3DB">
+          <layout_hint pos="210, -142" size="176, 46" />
+        </text_box>
+        <text style="style_text_legal_notice" id="legal_notice">
+          <layout_hint align="0, 2" adjust="0, 2" pos="0, -346" size="820, 0" />
+        </text>
+      </group>
+    </template>
+    <template id="0xB5B15147">
+      <group id="0x2098B068">
+        <text style="0x6E431564" id="guide">
+          <layout_hint align="0, 2" adjust="0, 2" pos="0, -31" size="820, 0" />
+        </text>
+        <text style="style_text_legal_notice" id="legal_notice">
+          <layout_hint align="0, 2" adjust="0, 2" pos="0, -346" size="820, 0" />
+        </text>
+      </group>
+    </template>
+    <template id="0x65324271">
+      <group id="0x5C29C0FF">
+        <group id="0x43E6F797">
+          <layout_hint align="0, 0" pos="0, 0" />
+          <text style="0xA13D44BA" label="0xA9BB0109">
+            <layout_hint align="0, 2" adjust="0, 2" pos="0, -33" size="820, 0" />
+          </text>
+          <text style="0xA13D44BA" label="msg_reason">
+            <layout_hint align="2, 0" adjust="2, 2" pos="-10, -155" />
+          </text>
+          <text_box style="0x0670E7CA" placeholder="0xB6B8BFBB" id="0xDD683271">
+            <layout_hint align="1, 0" pos="24, -155" size="382, 46" />
+          </text_box>
+          <text style="0xA13D44BA" id="0x51B73830" label="msg_details">
+            <layout_hint align="2, 0" adjust="2, 2" pos="-10, -225" />
+          </text>
+          <text_box style="0x0670E7CA" placeholder="0xB6B8BFBB" id="0xF7FF6223">
+            <layout_hint align="1, 0" pos="24, -225" size="382, 46" />
+          </text_box>
+        </group>
+        <group id="0xA17E2AFA">
+          <layout_hint align="0, 0" pos="0, 0" />
+          <text style="0xA13D44BA" label="0x7BBA1B64">
+            <layout_hint align="0, 2" adjust="0, 2" pos="0, -33" size="820, 0" />
+          </text>
+          <scroll_view sbar_fadeout_time="0" style="style_scroll_view_default" id="0xB3609658">
+            <layout_hint align="0, 2" adjust="0, 0" pos="0, -107" size="820, 185" />
+            <text_box scroll_view="0xB3609658" edit_mode="0" style="0x908D5EB3" id="0xC9AED9FF" edit_auto_transition_mode="0">
+              <layout_hint align="0, 2" adjust="1, 2" pos="0, 0" />
+            </text_box>
+          </scroll_view>
+          <text style="0xA13D44BA" label="0x32A6B7E9">
+            <layout_hint align="1, 2" adjust="0, 2" pos="-350, -312" size="760, 0" />
+          </text>
+          <check_box id="0x34BBBCDA">
+            <layout_hint align="1, 0" pos="-410, -338" size="46, 46" />
+          </check_box>
+        </group>
+        <group id="0x83CD375B">
+          <layout_hint align="0, 0" pos="0, 0" />
+          <text style="0xA13D44BA" label="0x1389D0DF">
+            <layout_hint align="0, 2" adjust="0, 2" pos="0, -33" size="820, 0" />
+          </text>
+          <scroll_view style="0xD728757F" id="0x49A9B5C8">
+            <layout_hint origin="0, 0" align="0, 2" pos="0, -95" size="820, 230" />
+            <group id="0x9B984C1E">
+              <layout_hint align="0, 2" pos="0, 0" size="820, 230" />
+            </group>
+            <text_box ime_type="0" edit_mode="1" scroll_view="0x49A9B5C8" style="0x5C71E00F" max_length="1000" edit_auto_transition_mode="0" ime_option="1" id="0x77C0A3C7">
+              <layout_hint align="0, 2" adjust="1, 2" pos="0, 0" />
+            </text_box>
+          </scroll_view>
+          <button style="0xE48BBEB5" id="button">
+            <layout_hint origin="0, 0" align="0, 2" pos="0, -95" size="820, 230" />
+          </button>
+        </group>
+        <group id="0x593F34D5">
+          <layout_hint align="0, 0" pos="0, -69" />
+          <text style="0xA13D44BA" label="0xD4A29472">
+            <layout_hint align="0, 2" adjust="0, 2" pos="0, -31" size="820, 0" />
+          </text>
+        </group>
+      </group>
+    </template>
+  </templatetable>
+  <texturetable>
+    <texture src="texture/0x54B9022D.gim" origsize="64528" div_ratio_h="0.49" compress="on" margin_v="1" id="0x54B9022D" margin_h="1" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/0x8103307B.gim" origsize="64528" div_ratio_h="0.49" compress="on" margin_v="1" id="0x8103307B" margin_h="1" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/tex_horizontal_rule.gim" origsize="2124" div_ratio_h="0.49" compress="on" margin_v="1, 1" id="tex_horizontal_rule" margin_h="7, 7" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/tex_thumbnail_glow.gim" origsize="65744" compress="on" margin_v="2, 2" margin_h="2, 2" type="texture/gim" id="tex_thumbnail_glow" />
+    <texture src="texture/tex_banner_glow.gim" origsize="3104" div_ratio_h="0.4" compress="on" margin_v="2, 2" div_mode="3x3" margin_h="2, 2" div_ratio_v="0.4" type="texture/gim" id="tex_banner_glow" />
+    <texture src="texture/tex_search_icon_glow.gim" origsize="5072" div_ratio_h="0.49" compress="on" margin_v="7, 7" div_mode="3x3" margin_h="7, 7" div_ratio_v="0.49" type="texture/gim" id="tex_search_icon_glow" />
+    <texture origsize="5328" src="texture/tex_hint.gim" compress="on" id="tex_hint" type="texture/gim" />
+    <texture origsize="5328" src="texture/tex_hint_glow.gim" compress="on" id="tex_hint_glow" type="texture/gim" />
+    <texture src="texture/tex_frame.gim" origsize="1616" div_ratio_h="0.48" compress="on" margin_v="1, 1" div_mode="3x3" margin_h="1, 1" div_ratio_v="0.48" type="texture/gim" id="tex_frame" />
+    <texture src="texture/tex_spin_base.gim" origsize="10832" div_ratio_h="0.4" compress="on" margin_v="2, 2" div_mode="3x3" margin_h="2, 2" div_ratio_v="0.43" type="texture/gim" id="tex_spin_base" />
+    <texture src="texture/tex_spin_center.gim" origsize="1712" div_ratio_h="0.33" compress="on" div_mode="3x3" div_ratio_v="0.4" type="texture/gim" id="tex_spin_center" />
+    <texture src="texture/tex_spin_line_highlight.gim" origsize="4432" compress="on" div_mode="1x3" div_ratio_v="0.43" type="texture/gim" id="tex_spin_line_highlight" />
+    <texture src="texture/tex_spin_line_shadow.gim" origsize="4432" compress="on" div_mode="1x3" div_ratio_v="0.43" type="texture/gim" id="tex_spin_line_shadow" />
+    <texture origsize="26916" src="texture/0x80412F2E.gim" type="texture/gim" id="0x80412F2E" compress="on" />
+    <texture origsize="26832" src="texture/0xD1117ADC.gim" type="texture/gim" id="0xD1117ADC" compress="on" />
+    <texture origsize="3152" src="texture/tex_header_separator.gim" compress="off" id="tex_header_separator" type="texture/gim" />
+    <texture src="texture/0xFDC14DE3.gim" origsize="1328" compress="on" margin_v="1, 1" type="texture/gim" id="0xFDC14DE3" />
+    <texture src="texture/0xBF9C3798.gim" origsize="1328" compress="on" margin_v="1, 1" type="texture/gim" id="0xBF9C3798" />
+    <texture src="texture/0x1C70BB32.gim" origsize="10192" div_ratio_h="0.49" compress="off" margin_v="7, 7" div_mode="3x3" margin_h="7, 7" div_ratio_v="0.49" type="texture/gim" id="0x1C70BB32" />
+    <texture src="texture/0x95BC3209.gim" origsize="7952" div_ratio_h="0.49" compress="off" margin_v="7, 7" div_mode="3x3" margin_h="7, 7" div_ratio_v="0.49" type="texture/gim" id="0x95BC3209" />
+    <texture src="texture/0xD60607BB.gim" origsize="4560" compress="off" margin_v="1, 1" margin_h="1, 1" type="texture/gim" id="0xD60607BB" />
+    <texture origsize="7888" src="texture/0x1D653392.gim" compress="off" id="0x1D653392" type="texture/gim" />
+    <texture origsize="13904" src="texture/0xEFCF3986.gim" compress="off" id="0xEFCF3986" type="texture/gim" />
+    <texture origsize="262208" src="texture/0x1E8EDF1B.gxt" compress="off" id="0x1E8EDF1B" type="texture/gxt" />
+    <texture origsize="262208" src="texture/0x1E8EDF1B.gxt" compress="off" id="0xF8EA3B11" type="texture/gxt" />
+    <texture origsize="262208" src="texture/0x1E8EDF1B.gxt" compress="off" id="0x7B19A44F" type="texture/gxt" />
+    <texture origsize="2192" src="texture/0xBA6D9997.gim" compress="off" id="0xBA6D9997" type="texture/gim" />
+    <texture origsize="2192" src="texture/0xE8F8D070.gim" compress="off" id="0xE8F8D070" type="texture/gim" />
+    <texture src="texture/tex_plus_icon.gim" origsize="3008" compress="off" margin_v="4, 6" margin_h="4, 6" type="texture/gim" id="tex_plus_icon" />
+    <texture origsize="2256" src="texture/0x0F42D47C.gim" compress="off" id="0x0F42D47C" type="texture/gim" />
+    <texture origsize="2112" src="texture/0xB29E7E0F.gim" compress="off" id="0xB29E7E0F" type="texture/gim" />
+    <texture src="texture/0x63FEECEB.gim" origsize="3632" div_ratio_h="0.49" compress="off" id="0x63FEECEB" type="texture/gim" div_mode="3x1" />
+    <texture origsize="2032" src="texture/0x51274956.gim" compress="off" id="0x51274956" type="texture/gim" />
+    <texture origsize="2112" src="texture/0xB29E7E0F.gim" compress="off" id="0xDAB27B8A" type="texture/gim" />
+    <texture src="texture/0x63FEECEB.gim" origsize="3632" div_ratio_h="0.49" compress="off" id="0xF1286E1A" type="texture/gim" div_mode="3x1" />
+    <texture origsize="2032" src="texture/0x51274956.gim" compress="off" id="0x411515D2" type="texture/gim" />
+    <texture origsize="2112" src="texture/0x85951883.gim" compress="off" id="0x85951883" type="texture/gim" />
+    <texture src="texture/0xC084D9BE.gim" origsize="3632" div_ratio_h="0.49" compress="off" id="0xC084D9BE" type="texture/gim" div_mode="3x1" />
+    <texture origsize="2032" src="texture/0x785AA852.gim" compress="off" id="0x785AA852" type="texture/gim" />
+    <texture src="texture/0xA86BCA90.gim" origsize="3584" div_ratio_h="0.49" compress="off" id="0xA86BCA90" type="texture/gim" div_mode="3x1" />
+    <texture origsize="2816" src="texture/0xB079E286.gim" compress="off" id="0xB079E286" type="texture/gim" />
+    <texture origsize="2816" src="texture/0x56AED982.gim" compress="off" id="0x56AED982" type="texture/gim" />
+    <texture origsize="2912" src="texture/0xA951472A.gim" compress="off" id="0xA951472A" type="texture/gim" />
+    <texture origsize="2816" src="texture/0xBBE8B31B.gim" compress="off" id="0xBBE8B31B" type="texture/gim" />
+    <texture origsize="2816" src="texture/0xB28E42C9.gim" compress="off" id="0xB28E42C9" type="texture/gim" />
+    <texture origsize="2912" src="texture/0xE8FEFBFD.gim" compress="off" id="0xE8FEFBFD" type="texture/gim" />
+    <texture src="texture/0xFF517E85.gim" origsize="3856" div_ratio_h="0.49" compress="off" id="0xFF517E85" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/0x72A77A45.gim" origsize="4192" div_ratio_h="0.49" compress="off" id="0x72A77A45" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/tex_search_icon.gim" origsize="1872" compress="off" margin_v="0, 0" margin_h="1, 0" type="texture/gim" id="tex_search_icon" />
+    <texture src="texture/tex_search_button.gim" origsize="4560" compress="off" margin_v="1, 5" margin_h="1, 5" type="texture/gim" id="tex_search_button" />
+    <texture origsize="4432" src="texture/tex_clear_button.gim" compress="off" id="tex_clear_button" type="texture/gim" />
+    <texture origsize="4224" src="texture/0x30DA2EEA.gim" compress="off" id="0x30DA2EEA" type="texture/gim" />
+    <texture src="texture/0xED4314EF.gim" origsize="4176" div_ratio_h="0.49" compress="off" id="0xED4314EF" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/0x810F5D43.gim" origsize="2704" div_ratio_h="0.49" compress="off" id="0x810F5D43" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/0xC9A875A8.gim" origsize="4176" div_ratio_h="0.49" compress="off" id="0xC9A875A8" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/0xF4E58495.gim" origsize="4176" div_ratio_h="0.49" compress="off" id="0xF4E58495" type="texture/gim" div_mode="3x1" />
+    <texture origsize="4224" src="texture/0x30DA2EEA.gim" compress="off" id="0x9EE6D1CC" type="texture/gim" />
+    <texture src="texture/0x5151BA68.gim" origsize="4176" div_ratio_h="0.49" compress="off" id="0x5151BA68" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/0xAF55630C.gim" origsize="2704" div_ratio_h="0.49" compress="off" id="0xAF55630C" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/0x45FCA403.gim" origsize="4176" div_ratio_h="0.49" compress="off" id="0x45FCA403" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/0x41164C0C.gim" origsize="4176" div_ratio_h="0.49" compress="off" id="0x41164C0C" type="texture/gim" div_mode="3x1" />
+    <texture origsize="4224" src="texture/0xB9BDC229.gim" compress="off" id="0xB9BDC229" type="texture/gim" />
+    <texture src="texture/0x18F2166D.gim" origsize="4176" div_ratio_h="0.49" compress="off" id="0x18F2166D" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/0x5283399E.gim" origsize="2704" div_ratio_h="0.49" compress="off" id="0x5283399E" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/0x806A82C7.gim" origsize="4176" div_ratio_h="0.49" compress="off" id="0x806A82C7" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/0x314BC4E1.gim" origsize="4176" div_ratio_h="0.49" compress="off" id="0x314BC4E1" type="texture/gim" div_mode="3x1" />
+    <texture origsize="5328" src="texture/0x74C9D870.gim" compress="off" id="0x74C9D870" type="texture/gim" />
+    <texture origsize="2320" src="texture/0xE6E49680.gim" compress="off" id="0xE6E49680" type="texture/gim" />
+    <texture origsize="9004" src="texture/0xB850DBE6.gim" compress="off" id="0xB850DBE6" type="texture/gim" />
+    <texture origsize="9004" src="texture/0xBEEB92D0.gim" compress="off" id="0xBEEB92D0" type="texture/gim" />
+    <texture src="texture/0xE123E13F.gim" origsize="10192" div_ratio_h="0.49" compress="off" margin_v="7, 7" div_mode="3x3" margin_h="7, 7" div_ratio_v="0.49" type="texture/gim" id="0xE123E13F" />
+    <texture origsize="2112" src="texture/0x2EDA4F5B.gim" compress="off" id="0x2EDA4F5B" type="texture/gim" />
+    <texture origsize="2128" src="texture/0xC8603628.gim" compress="off" id="0xC8603628" type="texture/gim" />
+    <texture origsize="6992" src="texture/0xFB1BF14E.gim" compress="off" id="0xFB1BF14E" type="texture/gim" />
+  </texturetable>
+  <stringtable>
+    <locale origsize="35456" src="locale/ja.xml" compress="on" id="ja" />
+    <locale origsize="46608" src="locale/en.xml" compress="on" id="en" />
+    <locale origsize="52096" src="locale/fr.xml" compress="on" id="fr" />
+    <locale origsize="49824" src="locale/es.xml" compress="on" id="es" />
+    <locale origsize="51296" src="locale/de.xml" compress="on" id="de" />
+    <locale origsize="50240" src="locale/it.xml" compress="on" id="it" />
+    <locale origsize="49376" src="locale/nl.xml" compress="on" id="nl" />
+    <locale origsize="50464" src="locale/pt.xml" compress="on" id="pt" />
+    <locale origsize="50576" src="locale/ru.xml" compress="on" id="ru" />
+    <locale origsize="34928" src="locale/ko.xml" compress="on" id="ko" />
+    <locale origsize="30304" src="locale/zh-t.xml" compress="on" id="zh-t" />
+    <locale origsize="29952" src="locale/zh-s.xml" compress="on" id="zh-s" />
+    <locale origsize="47760" src="locale/fi.xml" compress="on" id="fi" />
+    <locale origsize="48672" src="locale/sv.xml" compress="on" id="sv" />
+    <locale origsize="48320" src="locale/da.xml" compress="on" id="da" />
+    <locale origsize="47712" src="locale/no.xml" compress="on" id="no" />
+    <locale origsize="51552" src="locale/pl.xml" compress="on" id="pl" />
+    <locale origsize="50336" src="locale/pt-br.xml" compress="on" id="pt-br" />
+    <locale origsize="48992" src="locale/en-gb.xml" compress="on" id="en-gb" />
+    <locale origsize="47008" src="locale/tr.xml" compress="on" id="tr" />
+  </stringtable>
+  <soundindextable>
+    <sound_image_button id="0x821EC887" decide="_common_snd01" />
+    <sound_radio_button id="0xF39CE1FE" decide="_common_snd01" />
+    <sound_banner_button id="0x9BB2A328" decide="_common_snd01" />
+    <sound_thumbnail_button id="0x6B7E4131" decide="_common_snd01" />
+    <sound_button id="0x953B23BC" decide="_common_snd01" />
+    <sound_button id="sound_button_close" decide="_common_snd02" />
+    <sound_plane_button id="0xAB19D306" decide="_common_snd02" />
+    <sound_button id="sound_button_back" decide="_common_snd03" />
+    <sound_text id="0x992730E4" link_tapped="_common_snd01" />
+  </soundindextable>
+</resource>

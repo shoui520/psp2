@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Hele dagen" id="msg_all_day" />
+  <string src="AM" id="msg_am" />
+  <string src="%1.%2.%3" id="0xB29010AF" />
+  <string src="%1 - %2" id="0x0FA17713" />
+  <string src="Det er to eller flere kommende hendelser." id="0xEE610C0D" />
+  <string src="OK" id="msg_ok" />
+  <string src="PM" id="msg_pm" />
+  <string src="Hendelser forbundet med PlayStation®" id="0xE25F7403" />
+  <string src="Nytt!&#xA;Hendelser forbundet med PlayStation®" id="0xDE64C427" />
+  <string src="Vis i [Kalender]" id="0x7D9F4ABF" />
+</stringset>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Käyttäjän %1 tapahtumat" id="0xB036D3DF" />
+  <string src="Kuka tahansa" id="msg_anyone" />
+  <string src="Ei kukaan" id="msg_do_not_share2" />
+  <string src="Ei voi näyttää lisää sivuja." id="0x5B08C8FB" />
+  <string src="Ystävien ystävät" id="msg_friends_of_friends" />
+  <string src="Vain ystävät" id="msg_friends_only" />
+  <string src="Jakamisen laajuus:" id="msg_share_range" />
+  <string src="-" id="msg_value_none" />
+</stringset>

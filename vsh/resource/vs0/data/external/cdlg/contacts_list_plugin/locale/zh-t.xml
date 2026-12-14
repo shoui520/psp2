@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="接受" id="0x3C990E33" />
+  <string src="任何人" id="msg_anyone" />
+  <string src="已封鎖。" id="msg_blocked" />
+  <string src="封鎖中的玩者" id="0xC00ED735" />
+  <string src="刪除履歷" id="msg_clear_history" />
+  <string src="刪除履歷。" id="msg_clear_history_conf" />
+  <string src="全部刪除" id="msg_delete_all" />
+  <string src="詳細內容" id="msg_details" />
+  <string src="不公開" id="msg_do_not_share2" />
+  <string src="若要使用此應用程式，需先登入PlayStation™Network。" id="0xF7B36199" />
+  <string src="無法顯示更多網頁。" id="0x5B08C8FB" />
+  <string src="加入好友請求" id="msg_friend_requests" />
+  <string src="好友" id="msg_friends" />
+  <string src="好友的好友為止" id="msg_friends_of_friends" />
+  <string src="好友為止" id="msg_friends_only" />
+  <string src="成為好友後，可和身處異地的玩者一起遊玩遊戲。此外，也可與好友互相傳送訊息或比較獎盃。&#xA;若想享受好友機能的樂趣，請登錄PlayStation™Network。" id="0x3A9E0B1C" />
+  <string src="沒有任何好友。" id="msg_no_friends" />
+  <string src="成為好友後，可和身處異地的玩者一起遊玩遊戲。此外，也可與好友互相傳送訊息或比較獎盃。" id="0xB43A8290" />
+  <string src="找不到履歷。" id="msg_no_history" />
+  <string src="找不到玩者。" id="0x53269E99" />
+  <string src="一起遊玩的履歷中沒有任何玩者。" id="0x75F6D671" />
+  <string src="開啟" id="0x113068C8" />
+  <string src="遊玩日" id="msg_played" />
+  <string src="請登錄PlayStation™Network。" id="0xA1C23453" />
+  <string src="最多僅可選擇%1位玩者。" id="0x59CAB969" />
+  <string src="傳送加入好友請求" id="msg_send_friend_request" />
+  <string src="公開範圍：" id="msg_share_range" />
+  <string src="一起遊玩的履歷" id="msg_shared_play_history" />
+  <string src="登入" id="msg_sign_in" />
+  <string src="-" id="msg_value_none" />
+  <string src="正在等候好友回應。" id="msg_waiting_for_friend_response" />
+  <string src="附加留言" id="msg_with_note" />
+  <string src="收到加入好友的請求。" id="msg_you_have_friend_requests" />
+</stringset>

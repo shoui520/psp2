@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="1 tunnin kuluttua" id="msg_after_1hour" />
+  <string src="2 tunnin kuluttua" id="msg_after_2hours" />
+  <string src="3 tunnin kuluttua" id="msg_after_3hours" />
+  <string src="4 tunnin kuluttua" id="msg_after_4hours" />
+  <string src="1 minuutin kuluttua" id="0x8CDE6F08" />
+  <string src="%1 minuutin kuluttua" id="0x190A08AC" />
+  <string src="Siirry valmiustilaan automaattisesti" id="msg_enter_standby_mode_automatically" />
+  <string src="Pois päältä" id="msg_off" />
+  <string src="Virransäästöasetukset" id="msg_power_saving_settings" />
+  <string src="Kytke langattomat ohjaimet automaattisesti pois päältä" id="msg_turn_off_wireless_controller_automatically" />
+  <string src="Wi-Fi-yhteyden käyttäminen virransäästötilassa" id="msg_wifi_power_save_mode" />
+</stringset>

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Bedømmelser og forældrekontrol" id="msg_about_ratings_pc" />
+  <string src="Kontakt os" id="msg_about_us" />
+  <string src="Tilføj et beløb" id="msg_add_funds" />
+  <string src="Ved at vælge [Tilføj et beløb] accepterer du at tilføje et beløb til wallet i henhold til Ydelsesbetingelser / Brugeraftale. Beløb, der er tilføjet wallet, kan ikke refunderes." id="0x807B0147" />
+  <string src="" id="0x66E36966" />
+  <string src="" id="0x0DE3FF85" />
+  <string src="Tilføj et beløb til wallet" id="msg_add_funds_wallet" />
+  <string src="Gade/vej adresse 1" id="msg_address1" />
+  <string src="Gade/vej adresse 2" id="msg_address2" />
+  <string src="Gade/vej adresse 3" id="msg_address3" />
+  <string src="Dette beløb bliver fjernet fra hovedkontoens wallet." id="0x38FA8C69" />
+  <string src="Når du abonnerer på denne ydelse, bliver [Tilføj et beløb automatisk] aktiveret. Hvis beløbet i din wallet ikke er stort nok, når tiden er inde til en automatisk abonnementsfornyelse, bliver den automatisk betalt med det registrerede kreditkort (der tilføjes mindst det minimale finansieringsbeløb). Se Ydelsesbetingelser / Brugeraftale for at få flere oplysninger.&#xA;Gå til [Transaktionshåndtering] &gt; [Automatisk pengetilføjelse-indstillinger] efter gennemførsel af dit køb, for at ændre denne indstilling." id="0xB195D146" />
+  <string src="Dette indhold vil automatisk blive downloadet til systemet efter %1.&#xA;&#xA;Hvis du ikke ønsker at downloade det automatisk, skal du gå til [Downloadliste], vælge [Valgmuligheder] for dette indhold og deaktivere [Download automatisk]." id="0x02E16068" />
+  <string src="Dette indhold vil automatisk blive downloadet til systemet efter %1." id="0x33EA8B31" />
+  <string src="Tilbage" id="msg_back" />
+  <string src="Tilføj, rediger eller slet dine kreditkortoplysninger. Du kan ikke tilføje eller slette en PayPal-konto." id="0x590DB7A1" />
+  <string src="Faktureringsoplysninger" id="msg_billing_information" />
+  <string src="" id="0x376AAC43" />
+  <string src="Vælg, hvordan du vil tilføje et beløb." id="0x39193667" />
+  <string src="By" id="msg_city" />
+  <string src="Bekræft" id="0x1D41314F" />
+  <string src="Forudbestil og betal" id="0xA941BC32" />
+  <string src="Ved at vælge [Forudbestil og betal] accepterer du at gennemføre forudbestillingen i overensstemmelse med Ydelsesbetingelserne. Beløbet forventes at blive trukket fra din wallet mellem %1 og %2. Læs &quot;Helbredsadvarsler&quot;, før du bruger dette indhold." id="0xBCCFF9A6" />
+  <string src="Bestil og betal" id="msg_confirm_purchase" />
+  <string src="Ved at vælge [Bestil og betal] accepterer du at gennemføre købet i overensstemmelse med Ydelsesbetingelser / Brugeraftale. Læs &quot;Helbredsadvarsler&quot;, før du bruger dette indhold." id="0x9C48BBF9" />
+  <string src="Dette system er forbundet ved hjælp af et mobilt netværk.&#xA;Hvis du vil downloade en stor mængde indhold, anbefales det, at du bruger Wi-Fi." id="0xC3906886" />
+  <string src="" id="0xF6302672" />
+  <string src="Dette system er forbundet ved hjælp af et mobilt netværk.&#xA;Du kan købe dette produkt, men du kan ikke downloade indholdet på %1 eller mere, før systemet har en Wi-Fi-forbindelse. Hvis du køber dette produkt, vil download automatisk starte, når en Wi-Fi-forbindelse er oprettet.&#xA;&#xA;Ønsker du at købe dette produkt?" id="0x9DC6799F" />
+  <string src="Lejeperioden for dette indhold er %1 dage. Indholdet kan dog kun afspilles i %2 timer efter første afspilning.&#xA;Se Ydelsesbetingelser / Brugeraftale for at få flere oplysninger." id="0x260BE884" />
+  <string src="Copyright- og varemærke noter" id="msg_copyright_trademark_notice" />
+  <string src="Land/område" id="msg_country_residence" />
+  <string src="" id="msg_cpf_number" />
+  <string src="Kreditkort" id="msg_credit_card" />
+  <string src="For at bruge dette indhold skal du først gemme dine faktureringsoplysninger under din konto.&#xA;Ønsker du at gemme dine faktureringsoplysninger?" id="0xB245E547" />
+  <string src="Det kreditkort, der er registreret for din konto, er i øjeblikket utilgængeligt.&#xA;Brug et PlayStation™Network Card eller vent omkring en dag." id="0x656B4005" />
+  <string src="Udløbsdato" id="0xB2652B02" />
+  <string src="Kortindehavers navn" id="0x01E16B30" />
+  <string src="" id="0x0A603F1E" />
+  <string src="Kortnummer" id="0xED922D2E" />
+  <string src="Sikkerhedskode" id="0xE7B3A25F" />
+  <string src="* Den 3- eller 4-cifrede kode på dit kort" id="0x600FCB50" />
+  <string src="" id="0x2D445884" />
+  <string src="Korttype" id="0x5A989DC1" />
+  <string src="Aktuelt beløb i wallet" id="0x7F836BAB" />
+  <string src="Ryd faktureringsoplysninger" id="0xB657D9B4" />
+  <string src="Dine faktureringsoplysninger vil blive ryddet." id="0xB7BA60BA" />
+  <string src="Download automatisk" id="msg_download_automatically" />
+  <string src="Gå til [Downloadliste] for at downloade." id="0x7F4A477F" />
+  <string src="Downloadliste" id="msg_download_list" />
+  <string src="For at kontrollere downloadforløbet skal du trykke på PS-knappen og derefter trykke på meddelelsesindikatoren i øverste højre hjørne af skærmen." id="0xF6F43670" />
+  <string src="For at kontrollere downloadforløbet skal du trykke på PS-knappen og derefter vælge meddelelsesindikatoren i øverste højre hjørne af skærmen." id="0xA58EFE2C" />
+  <string src="Download" id="0xA3C8EA77" />
+  <string src="Downloader...&#xA;Fjern ikke PS Vita-kortet." id="msg_downloading_notice" />
+  <string src="Indtast din adgangskode." id="msg_enter_password" />
+  <string src="Episode %1" id="0x8800E40B" />
+  <string src="Kunne ikke aktivere dette system.&#xA;Prøv venligst igen senere." id="0xFE9FF86A" />
+  <string src="Kunne ikke tilføje et beløb til din wallet." id="0x3BB785E2" />
+  <string src="Du skal indtaste en gyldig adresse." id="0x84A8F1B0" />
+  <string src="Dette indhold er ikke tilgængeligt på grund af aldersbegrænsninger." id="0xC5C27BF9" />
+  <string src="Kan ikke tilføje et beløb.&#xA;Det maksimale finansieringsbeløb vil blive overskredet." id="0x7626CC76" />
+  <string src="Dette indhold kan ikke downloades igen." id="0x69350AA6" />
+  <string src="Kreditkortet er ikke længere gyldigt.&#xA;Brug venligst et andet kreditkort." id="0xD284CD71" />
+  <string src="Kunne ikke downloade.&#xA;Kunne ikke aktivere systemet. Prøv venligst igen senere." id="0x2F91F6E4" />
+  <string src="Kunne ikke downloade.&#xA;Vent venligst et stykke tid, og prøv så at downloade igen. Hvis du stadig ikke kan downloade, skal du vælge meddelelser i meddelelseslisten over indholdselementer, der ikke er downloadet eller installeret, og udføre downloads eller installationer." id="0x3D47B979" />
+  <string src="Kunne ikke downloade.&#xA;Din konto har allerede %1 transportable enheder, der er aktiveret til spilindhold. For at downloade dette indhold skal du først deaktivere en af de andre transportable enheder. Se i brugervejledningen for at få flere oplysninger." id="0xF454BE52" />
+  <string src="Kunne ikke downloade.&#xA;Der er ikke nok ledig plads på hukommelseskortet. Skab mindst %1 ledig plads på hukommelseskortet, og prøv derefter at downloade igen." id="0x14CAE26F" />
+  <string src="Kunne ikke downloade.&#xA;Installer programmet, eller indsæt et PS Vita-kort med programmet til dette indhold, og prøv derefter at downloade igen." id="0xA078FAF0" />
+  <string src="Kunne ikke downloade.&#xA;Indsæt et PS Vita-kort, og prøv derefter at downloade igen." id="0xC5A15D9D" />
+  <string src="Kunne ikke downloade.&#xA;Indsæt et hukommelseskort, og prøv derefter at downloade igen." id="0xD86752E2" />
+  <string src="Kunne ikke downloade.&#xA;Opdatere systemsoftwaren, og prøv derefter at downloade igen." id="0x2F828A7B" />
+  <string src="Kunne ikke downloade.&#xA;Din konto har allerede %1 enheder, der er aktiveret til PlayStation®Mobile. For at downloade dette indhold skal du først deaktivere en af de disse andre enheder. Se i brugervejledningen for at få flere oplysninger." id="0x05429023" />
+  <string src="Kunne ikke downloade.&#xA;Din konto har allerede %1 transportable enheder, der er aktiverede til video- og musikindhold. For at downloade dette indhold skal du først deaktivere en af de andre transportable enheder. Se i brugervejledningen for at få flere oplysninger." id="0x6E0F89DD" />
+  <string src="Kunne ikke downloade.&#xA;Din konto har allerede %1 enheder, der er aktiverede til video- og musikindhold. For at downloade dette indhold skal du først deaktivere en af de andre enheder. Se i brugervejledningen for at få flere oplysninger." id="0x83EC0C83" />
+  <string src="Kunne ikke downloade.&#xA;En Wi-Fi-forbindelse er påkrævet for at downloade dette indhold." id="0xD09E6F9D" />
+  <string src="Kunne ikke installere." id="0x77F396A2" />
+  <string src="Kunne ikke installere.&#xA;Indsæt et PS Vita-kort, og prøv derefter at downloade igen." id="0xA07D67EF" />
+  <string src="Kreditkortoplysningerne er ugyldige.&#xA;Kontroller venligst at du indtastede den rigtigt." id="0xDDB985B6" />
+  <string src="De registrerede kreditkortoplysninger er ugyldige.&#xA;Indtast gyldige kreditkortoplysninger." id="0x6273DCDF" />
+  <string src="Den indtastede kode er muligvis ikke korrekt eller er ugyldig.&#xA;Kontroller venligst at du indtastede den rigtigt." id="0xDC2FE7CB" />
+  <string src="Intet PS Vita-kort indsat." id="0x45CEF25C" />
+  <string src="Intet hukommelseskort er indsat.&#xA;Sørg venligst for, at et hukommelseskort er indsat før den forventede automatiske download-dato." id="0x7C20382D" />
+  <string src="Adgangskoden er ikke korrekt." id="0x7398FC27" />
+  <string src="Anvendelse af dette program er ikke tilladt på grund af forældrekontrol." id="0x073B4655" />
+  <string src="Kunne ikke downloade.&#xA;Betalingsprocessen for forudbestillingen er ikke gennemført. Prøv venligst igen senere.&#xA;&#xA;Tilføj et beløb til din wallet, hvis der ikke er penge nok i din wallet." id="0x34931D1D" />
+  <string src="Grænsen for et enkelt køb er %1." id="0xD569869B" />
+  <string src="Kunne ikke fuldføre købet.&#xA;Din konto har allerede %1 transportable enheder, der er aktiveret til spilindhold. For at købe dette indhold skal du først deaktivere en af de andre transportable enheder. Se i brugervejledningen for at få flere oplysninger." id="msg_error_purchase_game_activated_system_over" />
+  <string src="Kan ikke gennemføre købet.&#xA;Der er ikke penge nok i hovedkontoens wallet." id="0x06B4C1E4" />
+  <string src="Kunne ikke fuldføre købet.&#xA;Din konto har allerede %1 enheder, der er aktiveret til PlayStation®Mobile. For at købe dette indhold skal du først deaktivere en af de disse andre enheder. Se i brugervejledningen for at få flere oplysninger." id="0x0B9F6FA3" />
+  <string src="Kunne ikke fuldføre købet.&#xA;Din konto har allerede %1 transportable enheder, der er aktiverede til video- og musikindhold. For at købe dette indhold skal du først deaktivere en af de andre transportable enheder. Se i brugervejledningen for at få flere oplysninger." id="0xC0D2FA55" />
+  <string src="Kunne ikke fuldføre købet.&#xA;Din konto har allerede %1 enheder, der er aktiverede til video- og musikindhold. For at købe dette indhold skal du først deaktivere en af de andre enheder. Se i brugervejledningen for at få flere oplysninger." id="0x40299134" />
+  <string src="Du kan ikke bruge disse kreditkortoplysninger til flere konti." id="0x3498373E" />
+  <string src="Kreditkortoplysningerne kan ikke opdateres.&#xA;Kontroller de registrerede oplysninger og kreditkortets anvendelsesstatus, og prøv derefter igen om nogle få dage." id="0x72A0AEA5" />
+  <string src="Du kan ikke vælge dette indhold." id="msg_error_select_content_eligibility" />
+  <string src="Kan ikke gennemføre købet.&#xA;Den månedlige forbrugsgrænse for denne konto er nået.&#xA;&#xA;Forbrugsgrænse: %1&#xA;Brugt beløb: %2" id="0xD6E95551" />
+  <string src="Dette indhold er ikke tilgængeligt til brug med din konto." id="0x435D36BE" />
+  <string src="Forventet dato for automatisk download:" id="0x5E3B4CBE" />
+  <string src="Forventet dato for afspilning:" id="0xC45CA07B" />
+  <string src="Ikke del" id="0x010D881C" />
+  <string src="Del" id="0x9EC72C80" />
+  <string src="Gratis" id="msg_free" />
+  <string src="Finansieringsbeløb" id="msg_funding_amount" />
+  <string src="Der bliver tilføjet et beløb til wallet ved hjælp af det kreditkort, der er registreret for din konto.&#xA;* Det mindste finansieringsbeløb er %1. Beløb, der er tilføjet wallet, kan ikke refunderes." id="0x7E8ED575" />
+  <string src="" id="0x17B23E48" />
+  <string src="" id="0x5D4B8CB4" />
+  <string src="Ønsker du at føje %1 til din wallet ved hjælp af dit kreditkort?&#xA;&#xA;%2 %3" id="0x1F0C5D21" />
+  <string src="Beløbet er blevet føjet til wallet." id="0x5A7F2138" />
+  <string src="HD" id="msg_hd" />
+  <string src="Helbredsadvarsler" id="msg_health_warnings" />
+  <string src="Beløbet i din wallet er ikke nok.&#xA;Ønsker du at tilføje et beløb?" id="0x6C04DFF8" />
+  <string src="Kontakt os / Fortrolighedspolitik / Ydelsesbetingelser / Helbredsadvarsler" id="0xB5E543A9" />
+  <string src="" id="0xF8806339" />
+  <string src="Der er ikke nok ledig plads på hukommelseskortet.&#xA;Der kræves mindst %1 mere plads for at downloade dette indhold.&#xA;&#xA;Hvis du går ind i redigeringstilstand på hjemmeskærmen, kan du slette ubrugte programmer. Før du sletter programmer, kan du kopiere dem til et PS3™-system eller en PC ved hjælp af [Indholdsadministrator]." id="0xD5728300" />
+  <string src="%1 minutter tilbage" id="msg_minutes_left_variable" />
+  <string src="MM" id="msg_mm" />
+  <string src="Næste" id="msg_next" />
+  <string src="Indsæt et PS Vita-kort med programmet til dette indhold." id="0x3D2D1CD6" />
+  <string src="Der er ingen indholdsenheder." id="0x86A8C1AB" />
+  <string src="* Bindestreg er ikke nødvendig" id="msg_no_hyphens_required" />
+  <string src="" id="0xF4DC83C7" />
+  <string src="Kan ikke downloade." id="0x64B14CFF" />
+  <string src="Kan ikke downloade ved hjælp af dette system." id="0xB7548437" />
+  <string src="" id="0x719E4273" />
+  <string src="" id="0x9CF72ABD" />
+  <string src="" id="0x2B54F0C3" />
+  <string src="" id="0x71D208BA" />
+  <string src="Valgmuligheder" id="msg_options" />
+  <string src="Eje" id="msg_own" />
+  <string src="PayPal kan ikke anvendes." id="0xA3AE0082" />
+  <string src="Telefonnummer" id="msg_phone_number" />
+  <string src="" id="0x8D4166C2" />
+  <string src="Postnummer" id="msg_postal_code" />
+  <string src="Fortrolighedspolitik" id="msg_pp" />
+  <string src="Forbereder download...&#xA;Vent venligst." id="0xF0C10BDE" />
+  <string src="%1 indhold eller mere vil blive downloadet automatisk, når du opretter forbindelse ved hjælp af Wi-Fi." id="0xDBF9FEB4" />
+  <string src="PSM kørselspakke" id="msg_psm_runtime" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="PlayStation™Network Card" id="0x202DD141" />
+  <string src="Dette PlayStation™Network Card har en værdi på %1.&#xA;Ønsker du at tilføje dette beløb til din wallet?" id="0x6471E28F" />
+  <string src="Publish Story to Facebook?" id="msg_publish_story_to_facebook" />
+  <string src="Ønsker du at dele en historie på Facebook om det produkt, du købte?" id="0x20267A09" />
+  <string src="Ønsker du at inkludere dit køb af dette produkt som en aktivitet?&#xA;Hvis du gør det, vil den blive delt med den gruppe spillere, som du valgte under [Indstillinger] &gt; [PlayStation™Network] &gt; [Indstillinger for personlige oplysninger]." id="0x905DD1C4" />
+  <string src="Købsbekræftelse" id="msg_purchase_confirmation" />
+  <string src="* Brug mindst otte tegn bestående af både bogstaver og tal" id="0x0D7F17E3" />
+  <string src="Du skal afslutte spillet, du spiller, for at gøre dette." id="0x26FCB046" />
+  <string src="Indløs koder" id="msg_redeem_codes" />
+  <string src="Indtast PlayStation™Network Card-nummeret eller promotion-koden." id="0x8A5918D1" />
+  <string src="Brug af dette element er underlagt Ydelsesbetingelser og evt. specifikke betingelser, der gælder for denne promotion.&#xA;Læs &quot;Helbredsadvarsler&quot;, før du bruger dette indhold." id="0x0B97087B" />
+  <string src="Beløb i wallet efter køb" id="0x0903F42B" />
+  <string src="Leje" id="msg_rent" />
+  <string src="SD" id="msg_sd" />
+  <string src="Søg" id="msg_search" />
+  <string src="Sæson %1" id="0x9C496FAE" />
+  <string src="Vælg det pengebeløb, der skal tilføjes." id="0xD6AD5C0A" />
+  <string src="Betingelser for brug af software" id="msg_software_usage_terms_scee" />
+  <string src="Land/provins" id="msg_state" />
+  <string src="" id="0xCDBA8ADE" />
+  <string src="" id="0xA202F521" />
+  <string src="Spil" id="msg_store_game" />
+  <string src="Video" id="msg_store_video" />
+  <string src="" id="0x5AC3451D" />
+  <string src="" id="0xC4DA12FC" />
+  <string src="Mange tak. Dit køb er blevet gennemført." id="0x57DF2A07" />
+  <string src="Ydelsesbetingelser og Brugeraftale" id="msg_tosua" />
+  <string src="Købspris i alt" id="msg_total_purchase_price" />
+  <string src="-" id="msg_value_none" />
+  <string src="%1 bedømmelser" id="msg_variable_ratings" />
+  <string src="Wallet" id="msg_wallet" />
+  <string src="ÅÅÅÅ" id="msg_yyyy" />
+</stringset>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Bold Text" id="msg_acc_bold_text" />
+  <string src="Button Assignments" id="msg_acc_button_assign" />
+  <string src="Enable Custom Button Assignments" id="msg_acc_button_assign_enable" />
+  <string src="Customize Button Assignments" id="msg_acc_button_change" />
+  <string src="Cancel Zoom" id="msg_acc_cancel_zoom" />
+  <string src="High Contrast" id="msg_acc_contrast" />
+  <string src="Adjust the colors of text and backgrounds to improve the clarity of things on the screen." id="msg_acc_contrast_info" />
+  <string src="You can use this feature only with controller 1." id="0x4876DD81" />
+  <string src="Invert Colors" id="msg_acc_invert_colors" />
+  <string src="Larger Text" id="msg_acc_larger_text" />
+  <string src="Add to Quick Menu" id="msg_acc_quick_menu" />
+  <string src="Add accessibility settings to the quick menu. To display the quick menu, press and hold the PS button." id="msg_acc_quick_menu_info" />
+  <string src=" + :" id="0x63A47EB9" />
+  <string src="Accessibility" id="msg_accessibility" />
+  <string src="Advanced Settings" id="msg_advanced_settings" />
+  <string src="Black" id="msg_black" />
+  <string src="Blue" id="msg_blue" />
+  <string src="Captions" id="msg_cc_captions" />
+  <string src="Background Color" id="msg_cc_captions_background_color" />
+  <string src="Background Opacity" id="msg_cc_captions_background_opacity" />
+  <string src="Window Color" id="msg_cc_captions_window_color" />
+  <string src="Window Opacity" id="msg_cc_captions_window_opacity" />
+  <string src="Characters" id="msg_cc_characters" />
+  <string src="Color" id="msg_cc_characters_color" />
+  <string src="Edges" id="msg_cc_characters_edge" />
+  <string src="Edge Color" id="msg_cc_characters_edge_color" />
+  <string src="Font" id="msg_cc_characters_font" />
+  <string src="Opacity" id="msg_cc_characters_opacity" />
+  <string src="Size" id="msg_cc_characters_size" />
+  <string src="Depressed" id="msg_cc_edge_depressed" />
+  <string src="Drop Shadowed" id="msg_cc_edge_drop_shadowed" />
+  <string src="None" id="msg_cc_edge_none" />
+  <string src="Raised" id="msg_cc_edge_raised" />
+  <string src="Uniform" id="msg_cc_edge_uniform" />
+  <string src="This is a sample of the text." id="msg_cc_sample" />
+  <string src="The system will close all applications in use to reflect the changes to your settings.&#xA;Do you want to continue?" id="0xD9C87BDD" />
+  <string src="Closed Captions" id="msg_closed_captioning" />
+  <string src="Confirm" id="0x1D41314F" />
+  <string src="Cyan" id="msg_cyan" />
+  <string src="Display Closed Captions as Specified by Content" id="msg_display_cc_content_specified" />
+  <string src="Font %1" id="0x9DEBE345" />
+  <string src="Green" id="msg_green" />
+  <string src="Magenta" id="msg_magenta" />
+  <string src="Move" id="0x86D7A92C" />
+  <string src="Red" id="msg_red" />
+  <string src="Reset" id="msg_reset_vb" />
+  <string src="Display Closed Captions" id="msg_show_closed_captioning" />
+  <string src="White" id="msg_white" />
+  <string src="Yellow" id="msg_yellow" />
+  <string src="Zoom" id="msg_zoom" />
+</stringset>

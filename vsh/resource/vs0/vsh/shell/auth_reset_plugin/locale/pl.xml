@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Nie pamiętasz kodu dostępu?" id="msg_forgot_your_passcode" />
+  <string src="Przywróć system" id="msg_restore_system" />
+  <string src="Zostaną przywrócone wartości domyślne ustawień, a wszystkie dane przechowywane w pamięci masowej systemu zostaną usunięte.&#xA;Czy na pewno chcesz kontynuować?" id="msg_restore_system_conf" />
+  <string src="Przywracanie ukończone.&#xA;System zostanie ponownie uruchomiony." id="0x141C70C5" />
+  <string src="Przywracanie...&#xA;Nie wyłączaj systemu." id="msg_restoring_notice" />
+  <string src="Jeśli nie pamiętasz kodu dostępu, do odblokowania ekranu jest wymagane przywrócenie systemu." id="0x2EFA0C22" />
+  <string src="Nie można odblokować ekranu.&#xA;Spróbuj ponownie później." id="0xAD2E8AB4" />
+</stringset>

@@ -1,0 +1,158 @@
+{
+  "format": "pfpt",
+  "duplicate_table": true,
+  "entries": [
+    {
+      "op": "set_wrap_s",
+      "widget": "0x733BB5D5"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x733BB5D5"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x1CEEC560"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x1CEEC560"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x05A2617F"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x05A2617F"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0xD16B3A2B"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0xD16B3A2B"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x4A468A81"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x4A468A81"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0xE7737BBD"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0xE7737BBD"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x1F0708B7"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x1F0708B7"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0xF6988AE4"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0xF6988AE4"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x0A4D9654"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x0A4D9654"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x48B5809C"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x48B5809C"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0xF9F34D05"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0xF9F34D05"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x0BF19C16"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x0BF19C16"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x57EDC505"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x57EDC505"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x3392E5A2"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x3392E5A2"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x1D376238"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x1D376238"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x21538376"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x21538376"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x815A3175"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x815A3175"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0xD6BDDC3C"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0xD6BDDC3C"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x7087E490"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x7087E490"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="musiccore_plugin">
+  <stringtable>
+    <locale origsize="384" src="locale/en.xml" compress="on" id="en" />
+    <locale origsize="448" src="locale/ja.xml" compress="on" id="ja" />
+  </stringtable>
+  <pagetable>
+    <page id="page_main" />
+  </pagetable>
+</resource>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="도움말" id="0x8C1E0C5C" />
+  <string src="코드가 맞아!" id="0xB44F45FD" />
+  <string src="체크 표시" id="msg_near_check_mark" />
+  <string src="아이템 목록" id="0x01989B72" />
+  <string src="다운로드 가능" id="0x28C83326" />
+  <string src="나와 스쳐간 횟수" id="0x3FCD675F" />
+  <string src="&quot;!&quot; 마크" id="0xF94F303E" />
+  <string src="게임 아이콘" id="msg_near_game_icon" />
+  <string src="아이템의 아이콘" id="0x7621E389" />
+  <string src="자신이 플레이한 것과 같은 게임을 얼마나 플레이했는지를 표시합니다." id="0x661B7DCB" />
+  <string src="자신이 가지고 있는 게임이 표시됩니다." id="0x94F8FAC5" />
+  <string src="발견한 아이템 및 스쳐간 사람들의 리스트를 볼 수 있습니다." id="0xE95D93EE" />
+  <string src="아직 다운로드하지 않은 아이템에 표시됩니다." id="0x5772927C" />
+  <string src="해당 플레이어와 가까이 있었던 횟수가 표시됩니다." id="0x9AFFA710" />
+  <string src="처음 발견한 게임에 표시됩니다." id="0x8E508330" />
+  <string src="새로이 발견한 아이템에 표시됩니다." id="0x8C7F9F1E" />
+  <string src="탭하면 [플레이어의 목소리]를 볼 수 있습니다." id="0x79CB3FA4" />
+  <string src="탭하면 [아이템 상세]를 볼 수 있습니다." id="0xFF4E7AAB" />
+  <string src="잠금 상태인 아이템에 표시됩니다." id="0xDF1FF610" />
+  <string src="이때까지 발견한 아이템의 총 수입니다." id="0x33EC047E" />
+  <string src="이때까지 발견한 게임의 총 수입니다." id="0x2E07A0AD" />
+  <string src="이때까지 스쳐간 플레이어의 총 수입니다." id="0xECCA2761" />
+  <string src="이때까지 이동한 총 거리입니다." id="0xFCD67B78" />
+  <string src="탭하면 본인이 최근에 플레이한 게임을 볼 수 있니다." id="0xC6696A9F" />
+  <string src="아이템 잠금" id="0xF8B57028" />
+  <string src="아이템 수" id="0xB831CC77" />
+  <string src="게임 수" id="msg_near_number_of_games" />
+  <string src="플레이어 수" id="0xC61B7FD1" />
+  <string src="이동거리" id="0xA115FDFE" />
+  <string src="본인" id="0x96EDB0AE" />
+</stringset>

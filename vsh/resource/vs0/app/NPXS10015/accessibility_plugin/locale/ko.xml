@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="굵은 문자" id="msg_acc_bold_text" />
+  <string src="버튼 할당" id="msg_acc_button_assign" />
+  <string src="버튼 할당 활성화하기" id="msg_acc_button_assign_enable" />
+  <string src="버튼 할당 변경하기" id="msg_acc_button_change" />
+  <string src="줌 해제" id="msg_acc_cancel_zoom" />
+  <string src="하이 콘트라스트" id="msg_acc_contrast" />
+  <string src="문자 및 배경 색을 조정하여 화면 표시를 보기 쉽게 합니다." id="msg_acc_contrast_info" />
+  <string src="이 기능은 컨트롤러 1에서만 이용할 수 있습니다." id="0x4876DD81" />
+  <string src="색 반전하기" id="msg_acc_invert_colors" />
+  <string src="큰 문자" id="msg_acc_larger_text" />
+  <string src="빠른 메뉴에 추가하기" id="msg_acc_quick_menu" />
+  <string src="PS 버튼을 계속 누르고 있으면 표시되는 빠른 메뉴에, 접근성 설정 항목이 추가됩니다." id="msg_acc_quick_menu_info" />
+  <string src=" + :" id="0x63A47EB9" />
+  <string src="접근성" id="msg_accessibility" />
+  <string src="상세 설정" id="msg_advanced_settings" />
+  <string src="검정" id="msg_black" />
+  <string src="파랑" id="msg_blue" />
+  <string src="캡션" id="msg_cc_captions" />
+  <string src="배경색" id="msg_cc_captions_background_color" />
+  <string src="배경의 불투명도" id="msg_cc_captions_background_opacity" />
+  <string src="창의 색" id="msg_cc_captions_window_color" />
+  <string src="창의 불투명도" id="msg_cc_captions_window_opacity" />
+  <string src="문자" id="msg_cc_characters" />
+  <string src="색" id="msg_cc_characters_color" />
+  <string src="윤곽" id="msg_cc_characters_edge" />
+  <string src="윤곽색" id="msg_cc_characters_edge_color" />
+  <string src="폰트" id="msg_cc_characters_font" />
+  <string src="불투명도" id="msg_cc_characters_opacity" />
+  <string src="크기" id="msg_cc_characters_size" />
+  <string src="오목한" id="msg_cc_edge_depressed" />
+  <string src="그림자" id="msg_cc_edge_drop_shadowed" />
+  <string src="없음" id="msg_cc_edge_none" />
+  <string src="볼록한" id="msg_cc_edge_raised" />
+  <string src="평면" id="msg_cc_edge_uniform" />
+  <string src="This is a sample of the text." id="msg_cc_sample" />
+  <string src="설정을 변경하기 위해 사용중인 모든 애플리케이션을 종료합니다.&#xA;계속하시겠습니까?" id="0xD9C87BDD" />
+  <string src="캡션" id="msg_closed_captioning" />
+  <string src="확인" id="0x1D41314F" />
+  <string src="사이언" id="msg_cyan" />
+  <string src="콘텐츠에서 지정한대로 캡션 표시하기" id="msg_display_cc_content_specified" />
+  <string src="폰트 %1" id="0x9DEBE345" />
+  <string src="초록" id="msg_green" />
+  <string src="마젠타" id="msg_magenta" />
+  <string src="이동" id="0x86D7A92C" />
+  <string src="빨강" id="msg_red" />
+  <string src="리셋" id="msg_reset_vb" />
+  <string src="캡션 표시하기" id="msg_show_closed_captioning" />
+  <string src="흰색" id="msg_white" />
+  <string src="노랑" id="msg_yellow" />
+  <string src="줌" id="msg_zoom" />
+</stringset>

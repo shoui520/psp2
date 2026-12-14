@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="R2" id="0xBB6D6B9F" />
+  <string src="L2" id="0x1E4CC66E" />
+  <string src="1" id="0xFB8108B4" />
+  <string src="2" id="0x3F7D3232" />
+  <string src="3" id="0x4E36E4D6" />
+  <string src="4" id="0x69117A85" />
+  <string src="5" id="0x189663DB" />
+  <string src="6" id="0xC723A3E4" />
+  <string src="7" id="0xF7E34160" />
+  <string src="8" id="0x562B297D" />
+  <string src="9" id="0xD67D67F2" />
+  <string src="0" id="0x08B09508" />
+  <string src="Tilbake" id="msg_back" />
+  <string src="Kobler til PS4™-systemet..." id="msg_connecting_ps4" />
+  <string src="Feil sikkerhetskode." id="msg_error_passcode_incorrect" />
+  <string src="Kunne ikke koble til PS4™-systemet innen tidsbegrensningen." id="0x6E34F330" />
+  <string src="Kunne ikke registrere PS4™-systemet." id="0x51BDE75D" />
+  <string src="Tallet er ikke korrekt." id="0xFAAB5B27" />
+  <string src="Nummeret til en annen bruker ble angitt.&#xA;Logg på PS4™-systemet som deg, velg [Innstillinger] &gt; [Tilkoblingsinnstillinger for Avstandsspill] &gt; [Legg til enhet] og skriv deretter inn nummeret på skjermen til PS4™-systemet på dette systemet." id="0x8B81A07C" />
+  <string src="I standby-modus" id="msg_in_standby_mode" />
+  <string src="Tast inn sikkerhetskoden for å logge på PS4™-systemet." id="0x790CCC4F" />
+  <string src="Kunne ikke logge på PS4™-systemet." id="0x8A5D28C3" />
+  <string src="Kunne ikke logge på PS4™-systemet.&#xA;Bare 4 personer kan være pålogget PS4™-systemet samtidig." id="0x7315D978" />
+  <string src="Slått på" id="msg_powered_on" />
+  <string src="På PS4™-systemet velger du [Innstillinger] &gt; [Tilkoblingsinnstillinger for Avstandsspill] &gt; [Legg til enhet], og skriver deretter inn tallet som vises i det følgende feltet." id="0x48C77813" />
+  <string src="Registrer" id="0x2225E0F2" />
+  <string src="Registrerer..." id="0xF83D2B89" />
+  <string src="Søker etter PS4™-systemet..." id="msg_searching_ps4" />
+  <string src="Finner ikke et PS4™-system." id="0x2042087F" />
+  <string src="Velg PS4™-systemet du vil koble deg til." id="0x4DDF4C2E" />
+  <string src="Slår på PS4™-systemet..." id="0xE5F5677C" />
+  <string src="Oppdater systemprogramvaren for PS4™-systemet." id="0xE9742534" />
+</stringset>

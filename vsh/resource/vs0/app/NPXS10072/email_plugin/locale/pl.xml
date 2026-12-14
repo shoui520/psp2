@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Nie można odświeżyć." id="0x5514BA2D" />
+  <string src="Nie można wysłać wiadomości." id="0x2C7000CB" />
+  <string src="Aby wykonać tę operację, dodaj konto e-mail." id="0x4390F2F6" />
+  <string src="Masz 1 nieprzeczytaną wiadomość." id="0x13E4AE66" />
+  <string src="Masz nieprzeczytane wiadomości: %1." id="0x0A2ACC48" />
+  <string src="Zaktualizowano" id="msg_updated" />
+</stringset>

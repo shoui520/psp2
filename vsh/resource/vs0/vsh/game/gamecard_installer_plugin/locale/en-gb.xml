@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Application Installer" id="msg_application_installer" />
+  <string src="To display the application installer later, enter edit mode on the home screen and then turn on [Display Application Installer] from [Information] for the application. The installer will be displayed the next time you insert the PS Vita card." id="0x9D6D3E2A" />
+  <string src="Do not display again" id="msg_do_not_display_again" />
+  <string src="Could not install.&#xA;Could not find the application for this add-on data." id="0xBD7DC5C6" />
+  <string src="To perform this operation, you must insert a memory card in this system." id="0xF022D7C1" />
+  <string src="Cannot perform this operation.&#xA;No memory card is inserted." id="0x1AC16F95" />
+  <string src="The PS Vita card has been removed." id="0x96F41016" />
+  <string src="To install the add-on data, the following application will be closed.&#xA;Do you want to continue?" id="0xD9B20643" />
+  <string src="This add-on data is already installed.&#xA;Do you want to install it again?" id="0x2118E71C" />
+  <string src="Installing..." id="msg_installing" />
+  <string src="There is not enough free space on the memory card.&#xA;At least %1 more space is needed." id="msg_mc_full_variable_freespace" />
+  <string src="Select an application to install on this system." id="msg_select_application_install" />
+  <string src="Please wait..." id="msg_wait" />
+</stringset>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Raderar skadade data i e-postapplikationens databas..." id="0xB03CB216" />
+  <string src="E-post" id="msg_email" />
+  <string src="Formateringen av e-postapplikationens databas är klar.&#xA;&#xA;Vill du radera kontaktlistan?" id="0x1889AD91" />
+  <string src="E-postapplikationens databas är skadad.&#xA;Vill du formatera databasen?" id="0x1A959A70" />
+  <string src="Du måste ha ett minneskort om du vill använda den här applikationen." id="0x5197ACEA" />
+  <string src="Formatera e-postapplikationens databas" id="0x80E88F53" />
+  <string src="Formaterar e-postapplikationsdatabas...&#xA;Ta inte ut minneskortet och stäng inte av systemet." id="0xC016CC1B" />
+  <string src="Minneskortet som sitter i det här systemet innehåller en e-postapplikationsdatabas från ett annat PS Vita- eller PS TV-system.&#xA;För att använda [E-post] med det här minneskortet måste du formatera e-postapplikationsdatabasen på det här minneskortet.&#xA;Vill du formatera databasen?" id="0xE27EAA78" />
+  <string src="För att använda [E-post] med det här minneskortet måste du formatera e-postapplikationsdatabasen som har sparats på det här minneskortet." id="0x10CBBDE6" />
+  <string src="Det finns inte tillräckligt med ledigt utrymme på minneskortet." id="msg_mc_full" />
+  <string src="%1 minuter kvar" id="msg_minutes_left_variable" />
+  <string src="Databasen måste byggas upp på nytt.&#xA;Det kan ta några minuter att bygga upp databasen på nytt." id="0x9BBC0F9E" />
+  <string src="Stäng och starta om applikationen." id="0xF0D8EAA1" />
+  <string src="Formatera e-postapplikationens databas." id="0x89C2D46C" />
+  <string src="%1 sekunder kvar" id="0x95954687" />
+</stringset>

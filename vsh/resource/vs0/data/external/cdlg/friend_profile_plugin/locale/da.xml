@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Om mig" id="msg_about_me" />
+  <string src="Accepter" id="0x3C990E33" />
+  <string src="Aktivitet" id="msg_activity" />
+  <string src="Alle" id="msg_anyone" />
+  <string src="Hvis du blokerer denne spiller, vil du ikke længere kunne modtage meddelelser fra denne spiller.&#xA;Ønsker du at fortsætte?" id="0x8E721668" />
+  <string src="Hvis du blokerer denne spiller, vil vedkommende blive fjernet fra venner. Du vil ikke længere kunne modtage meddelelser fra denne spiller.&#xA;Ønsker du at fortsætte?" id="0x0CF0F42C" />
+  <string src="Bloker" id="0xD3AC9C04" />
+  <string src="Blokeret." id="msg_blocked" />
+  <string src="Annuller venneanmodning" id="msg_cancel_friend_request" />
+  <string src="Venneanmodningen bliver annulleret." id="msg_cancel_friend_request_conf" />
+  <string src="Kan ikke deltage i denne spilsession nu.&#xA;Prøv venligst igen senere." id="0xE5278FA5" />
+  <string src="Kontrollerer spilsessionens status...&#xA;Vent venligst." id="0x078246E7" />
+  <string src="Ryd historik" id="msg_clear_history" />
+  <string src="Historikken vil blive ryddet." id="msg_clear_history_conf" />
+  <string src="Tilføj en bemærkning." id="0x83163A26" />
+  <string src="Slet anmodning" id="msg_delete_request" />
+  <string src="Detaljer" id="msg_details" />
+  <string src="Ingen" id="msg_do_not_share2" />
+  <string src="Rediger profil" id="msg_edit_profile" />
+  <string src="Forløbet tid" id="msg_elapsed_time" />
+  <string src="Kunne ikke tilføje ven." id="0x5BD2476A" />
+  <string src="Kunne ikke blokere." id="0x4B8DC85E" />
+  <string src="Kan ikke blokere flere spillere." id="0x78A2D8E3" />
+  <string src="Kunne ikke annullere venneanmodningen." id="0xDF3A52EE" />
+  <string src="Kan ikke vise flere sider." id="0x5B08C8FB" />
+  <string src="Denne venneanmodning er allerede blevet annulleret." id="0xF30D6AE0" />
+  <string src="Denne venneanmodning er allerede blevet slettet." id="0xE26D5D0C" />
+  <string src="Du kan ikke tilføje flere venner." id="0x42E7DEF4" />
+  <string src="Kunne ikke deltage i spilsessionen." id="0x09D0B5B8" />
+  <string src="Kunne ikke deltage i spilsessionen.&#xA;Spilsessionen er fuld." id="0xA92391CF" />
+  <string src="Kunne ikke deltage i spilsessionen.&#xA;Spilsessionen findes ikke." id="0xC13237B6" />
+  <string src="Kunne ikke deltage i spilsessionen inden for tidsgrænsen." id="0x4E07444B" />
+  <string src="Kunne ikke fjerne blokeringen af spilleren." id="0x510F3268" />
+  <string src="Kunne ikke fjerne spilleren fra venner." id="0xA636E532" />
+  <string src="Denne spiller er blokeret. For at sende en venneanmodning skal du først fjerne blokeringen." id="0x1624167B" />
+  <string src="Venneanmodningen kunne ikke leveres på grund af modtagerens indstillinger." id="0xCBF5BE2B" />
+  <string src="Venneanmodningen kunne ikke leveres på grund af modtagerens indstillinger for personlige oplysninger." id="0x97D915CF" />
+  <string src="Spilsessionen eller partyet er slut." id="0x469A788C" />
+  <string src="Du har allerede tilføjet denne spiller som en ven." id="0x09481E25" />
+  <string src="Du har allerede fjernet denne spiller fra venner." id="0x245E8B84" />
+  <string src="Du har allerede sendt en venneanmodning til denne spiller." id="0xC90600C8" />
+  <string src="Venner" id="msg_friends" />
+  <string src="Venners venner" id="msg_friends_of_friends" />
+  <string src="%1s venner" id="0xBA872019" />
+  <string src="Kun venner" id="msg_friends_only" />
+  <string src="Vink" id="msg_hint" />
+  <string src="Deltag" id="msg_join" />
+  <string src="Deltag i dette party" id="msg_join_this_party" />
+  <string src="Deltag i denne spilsession" id="0x8B86CCB8" />
+  <string src="Arabisk" id="0xB3AA9CC8" />
+  <string src="Kinesisk - forenklet" id="msg_language_cn_s" />
+  <string src="Kinesisk - traditionelt" id="msg_language_cn_t" />
+  <string src="Tysk" id="msg_language_de" />
+  <string src="Dansk" id="msg_language_dk" />
+  <string src="Engelsk" id="0xA7E3318F" />
+  <string src="Engelsk (Storbritannien)" id="msg_language_en_uk" />
+  <string src="Engelsk (USA)" id="msg_language_en_us" />
+  <string src="Spansk (Spanien)" id="0x5369E4E9" />
+  <string src="Spansk (Latinamerika)" id="0x2E6697B4" />
+  <string src="Finsk" id="msg_language_fi" />
+  <string src="Fransk (Canada)" id="msg_language_fr_ca" />
+  <string src="Fransk (Frankrig)" id="msg_language_fr_fr" />
+  <string src="Italiensk" id="msg_language_it" />
+  <string src="Japansk" id="msg_language_jp" />
+  <string src="Koreansk" id="msg_language_kr" />
+  <string src="Hollandsk" id="msg_language_nl" />
+  <string src="Norsk" id="msg_language_no" />
+  <string src="Polsk" id="msg_language_pl" />
+  <string src="Portugisisk" id="msg_language_pt" />
+  <string src="Portugisisk (Brasilien)" id="msg_language_pt_br" />
+  <string src="Portugisisk (Portugal)" id="msg_language_pt_pt" />
+  <string src="Russisk" id="msg_language_ru" />
+  <string src="Svensk" id="msg_language_se" />
+  <string src="Tyrkisk" id="msg_language_tr" />
+  <string src="Niveau" id="msg_level" />
+  <string src="Mine sprog" id="msg_my_languages" />
+  <string src="Ingen venner endnu." id="msg_no_friends" />
+  <string src="Der findes ingen historik." id="msg_no_history" />
+  <string src="Kunne ikke finde online ID'et." id="0xA1752B6E" />
+  <string src="Ikke en ven endnu." id="msg_not_friend_yet" />
+  <string src="(Ikke offentlig)" id="msg_not_public" />
+  <string src="Antal spillere" id="msg_number_of_players" />
+  <string src="Party" id="msg_party" />
+  <string src="Partyet, som du er med i" id="0xEFAA9D1C" />
+  <string src="Spillet" id="msg_played" />
+  <string src="Spillere: %1" id="0xAC30F199" />
+  <string src="Spillere i spilsession" id="0x06FA09E9" />
+  <string src="Spillere i party" id="0x9363C04A" />
+  <string src="Fjern fra venner" id="msg_remove_from_friends" />
+  <string src="Denne spiller bliver fjernet fra venner." id="0x421C8EAB" />
+  <string src="Vælg et panel" id="msg_select_panel" />
+  <string src="Du kan ændre temaet for din konto ved at vælge et panel." id="0xBCB8906B" />
+  <string src="Send venneanmodning" id="msg_send_friend_request" />
+  <string src="Din nuværende spilsession" id="0xA2FC2E2D" />
+  <string src="Dele-omfang:" id="msg_share_range" />
+  <string src="Delt spilhistorik" id="msg_shared_play_history" />
+  <string src="Status" id="msg_status" />
+  <string src="Trophies" id="msg_trophies" />
+  <string src="Fjern blokering" id="msg_unblock" />
+  <string src="Fjern blokering af denne spiller." id="msg_unblock_conf" />
+  <string src="-" id="msg_value_none" />
+  <string src="Afventer svar fra ven." id="msg_waiting_for_friend_response" />
+  <string src="Du har modtaget en venneanmodning fra denne spiller." id="0xB3A3DFB4" />
+  <string src="Du har modtaget venneanmodninger." id="msg_you_have_friend_requests" />
+  <string src="Spillerkompatibilitet" id="0xB44F45FD" />
+  <string src="Antal møder:" id="0x3FCD675F" />
+  <string src="Invitér dine venner til &quot;near&quot;." id="0xD4D04964" />
+  <string src="Det er sjovere med venner!" id="0xF2BAB300" />
+  <string src="Her kan du se, hvilke informationer du deler om dit online-ID." id="0xB16D951B" />
+  <string src="Tap for at se, hvilke informationer du deler om dit online-ID." id="0x0B3A6339" />
+  <string src="Her kan du se, hvilke informationer om dit online-ID, som du har valgt skal være private." id="0x94DAF8E3" />
+  <string src="Tap for at se, hvilke informationer om dit online-ID, du har valgt skal være private." id="0xCE9D6A0C" />
+  <string src="gang" id="0x6F56903F" />
+  <string src="?" id="0x8D1EC72B" />
+  <string src="Prøv at dele dit online-ID med &quot;near&quot; for at finde ud af det." id="0x194AADA7" />
+  <string src="Spekulerer du nogle gange på, hvad folk i nærheden spiller?" id="0x2668071E" />
+  <string src="Se hvilke spil, dine venner spiller." id="0x915A7A5A" />
+  <string src="Se oplysninger om dine venners aktiviteter med &quot;near&quot;." id="0x5C5B377D" />
+  <string src="Find ud af det med &quot;near&quot;." id="0xE1C44AFA" />
+  <string src="Spekulerer du nogle gange på, hvad folk i nærheden spiller?" id="0x1AADC511" />
+  <string src="gange" id="0x4302EB8F" />
+</stringset>

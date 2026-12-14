@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="確定" id="msg_osk_enter" />
+  <string src="執行" id="msg_osk_go" />
+  <string src="搜尋" id="msg_search" />
+  <string src="在PS4™需輸入文字時，可使用此畫面。" id="0x5B72C0D9" />
+</stringset>

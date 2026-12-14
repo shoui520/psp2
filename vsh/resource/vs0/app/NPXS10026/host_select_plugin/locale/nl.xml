@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Apparaat toevoegen" id="msg_add_device" />
+  <string src="Terug" id="msg_back" />
+  <string src="Alles wissen" id="msg_clear_all" />
+  <string src="Stel op je PS3™-systeem [Instellingen] &gt; [Systeeminstellingen] &gt; [Verbind het PS Vita-systeem via netwerk] in op [Aan]." id="0xF32AE2F4" />
+  <string src="Connect to a nasne™ system" id="msg_connect_nasne" />
+  <string src="The nasne™ system and this system must be connected to the same local network." id="0xA1C0EF13" />
+  <string src="Verbinden met een PC" id="msg_connect_pc" />
+  <string src="Je moet [PS Vita-systeem of PS TV-systeem verbinden met behulp van netwerk] aanzetten onder [Netwerkverbindingsinstellingen] in assistent content manager." id="0x7FA80BEC" />
+  <string src="De PC en dit systeem moeten verbonden zijn met hetzelfde lokale netwerk." id="0x1E7FE5F5" />
+  <string src="Verbinden met een PS3™-systeem" id="msg_connect_ps3" />
+  <string src="Het PS3™-systeem en dit systeem moeten zijn verbonden met hetzelfde lokale netwerk." id="0xAD17A28D" />
+  <string src="Verbind dit systeem met een PC via een USB-kabel." id="0xF596DFBC" />
+  <string src="Verbind dit systeem met een PS3™-systeem via een USB-kabel." id="msg_connect_system_ps3_usb" />
+  <string src="Apparaten verwijderen" id="msg_delete_devices" />
+  <string src="De geselecteerde apparaten worden verwijderd." id="0xACF92773" />
+  <string src="Geregistreerde apparaten" id="0x77A896E7" />
+  <string src="Voer het nummer in dat weergegeven wordt op het apparaat waarmee je verbinding maakt." id="0x6E965B76" />
+  <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
+  <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
+  <string src="Kan niet met de PC verbinden." id="0x23F0DAB8" />
+  <string src="Kan niet met het PS3™-systeem verbinden.&#xA;Sluit alle software die wordt uitgevoerd op het PS3™-systeem." id="0x6EC6EF58" />
+  <string src="Kan geen PS Vita-systemen of PS TV-systemen meer registreren met het geselecteerde apparaat.&#xA;Verwijder PS Vita-systemen en PS TV-systemen die niet meer nodig zijn van het geselecteerde apparaat en probeer dan opnieuw te registreren." id="0x3547FD1E" />
+  <string src="Dit apparaat is momenteel verbonden met een ander PS Vita-systeem of PS TV-systeem.&#xA;Verbreek de verbinding met het andere PS Vita-systeem of PS TV-systeem en probeer het dan opnieuw." id="0x3C60BCA6" />
+  <string src="If [Manual] is selected for [Media Server Settings] &gt; [Client Settings] &gt; [Register Clients] in nasne™ HOME, select [Allow] for this system under [Client Device Management]." id="0xA3D86968" />
+  <string src="Kan het apparaat niet registreren." id="0xE21D116C" />
+  <string src="Kan geen apparaten meer toevoegen." id="0x362E6447" />
+  <string src="Kan het apparaat niet binnen de tijdslimiet registreren." id="0x271A8E12" />
+  <string src="Kan het apparaat niet registreren.&#xA;Het juiste nummer werd niet ingevoerd." id="0xFF33D064" />
+  <string src="Het door je ingevoerde nummer is incorrect.&#xA;Voer het nummer nogmaals in." id="0x2C8AC020" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="Volgende" id="msg_next" />
+  <string src="Online opslag" id="msg_online_storage" />
+  <string src="PC" id="msg_pc" />
+  <string src="Is assistent content manager al op de PC geïnstalleerd waarmee je dit systeem wilt verbinden?" id="0xFA9B1EF3" />
+  <string src="PS3™-systeem" id="msg_ps3" />
+  <string src="Apparaat registreren" id="msg_register_device" />
+  <string src="Het apparaat is geregistreerd." id="0x1261602B" />
+  <string src="Het apparaat dat je verbindt, moet geregistreerd zijn op dit systeem." id="0x13F923AB" />
+  <string src="Registreren" id="0x2225E0F2" />
+  <string src="Bezig met registreren...&#xA;Een ogenblik geduld." id="msg_registering" />
+  <string src="Selecteer het apparaat waarmee verbinding gemaakt moet worden." id="msg_select_device" />
+  <string src="Selecteer de methode om verbinding met het apparaat te maken." id="0x1A651D5E" />
+  <string src="Installeer assistent content manager op je PC.&#xA;&#xA;Verbind dit systeem met behulp van een USB-kabel met je PC en selecteer [Assistent content manager installeren], daarna zal de installatie op je PC beginnen." id="0x1B8B3B10" />
+  <string src="Update the system software of the nasne™ system." id="0x590737FF" />
+  <string src="USB-kabel" id="msg_usb_cable" />
+  <string src="Wi-Fi" id="msg_wifi" />
+</stringset>

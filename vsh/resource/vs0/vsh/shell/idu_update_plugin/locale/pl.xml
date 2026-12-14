@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Kopiowanie...&#xA;Po ukończeniu kopiowania system zostanie automatycznie uruchomiony ponownie, a następnie zostanie zainstalowane nowe oprogramowanie systemu." id="msg_copying_updatefile" />
+  <string src="Pobieranie...&#xA;Po ukończeniu pobierania system zostanie automatycznie ponownie uruchomiony, a następnie zostanie zainstalowane nowe oprogramowanie systemu." id="0xBDB92A3B" />
+  <string src="Pozostało %1 min" id="msg_minutes_left_variable" />
+  <string src="Pozostało %1 s" id="0x95954687" />
+  <string src="Aktualizacja systemu" id="msg_system_update" />
+  <string src="Czekaj..." id="msg_wait" />
+</stringset>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Não foi possível preparar o aplicativo para iniciar." id="0xC67DC466" />
+  <string src="Não há espaço livre suficiente no cartão de memória." id="msg_mc_full" />
+  <string src="Preparando para iniciar o aplicativo..." id="msg_preparing_start_application" />
+  <string src="Não há espaço suficiente para salvar as informações de troféu.&#xA;As informações de troféu do aplicativo a seguir serão excluídas. Deseja continuar?" id="0x4B303AAB" />
+  <string src="* Essas informações de troféu não serão salvas no servidor." id="0xC667793A" />
+</stringset>

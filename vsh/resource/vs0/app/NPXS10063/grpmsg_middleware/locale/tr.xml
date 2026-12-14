@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="%1 sizi davet etti." id="msg_invitaion_received" />
+  <string src="[Mesajlar], PlayStation™Network kullanan oyunculara mesaj göndermenizi ve onlardan mesaj almanızı sağlayan bir uygulamadır.&#xA;Mesajları otomatik olarak almak için mesaj alma aralığını [Ayarlar] altında 15 dakika ve 1 saat arasında ayarlayın." id="0xF38729BE" />
+  <string src="[Mesajlar] Özelliğini Artık Kullanabilirsiniz" id="0x81FD65CE" />
+  <string src="Yeni mesajlarınız var." id="msg_notification_new_message" />
+  <string src="%1 sizi gruba davet etti." id="msg_party_invitaion_received" />
+  <string src="Bu Sistem" id="msg_this_system" />
+</stringset>

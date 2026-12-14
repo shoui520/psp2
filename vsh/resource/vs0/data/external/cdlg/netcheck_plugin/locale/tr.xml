@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Geçici modda bağlanıyor...&#xA;Lütfen bekleyin." id="0x4C07677E" />
+  <string src="Geçici modda bağlanırsanız, internet bağlantısı kesilecek.&#xA;Devam etmek istiyor musunuz?" id="0x4F1234E4" />
+  <string src="İnternete bağlanırsanız, geçici moddaki bağlantı kesilecek.&#xA;Devam etmek istiyor musunuz?" id="0xC42F213A" />
+  <string src="PlayStation™Network'e bağlanıyor...&#xA;Lütfen bekleyin." id="0xCE443D25" />
+  <string src="Bu içerik yaş kısıtlamaları nedeniyle kullanılamıyor." id="0xC5C27BF9" />
+  <string src="PlayStation™Network'e kaydolun." id="0xA1C23453" />
+  <string src="Ağ özelliklerini kullanmak için [Wi-Fi] özelliğini açmak istiyor musunuz?" id="0xDB05B3A9" />
+</stringset>

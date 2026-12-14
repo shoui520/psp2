@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Code oublié ?" id="msg_forgot_your_passcode" />
+  <string src="Restaurer ce système" id="msg_restore_system" />
+  <string src="Les paramètres vont retrouver leur valeur par défaut et toutes les données présentes dans le stockage système vont être supprimées.&#xA;Voulez-vous vraiment continuer ?" id="msg_restore_system_conf" />
+  <string src="Restauration terminée.&#xA;Ce système va redémarrer." id="0x141C70C5" />
+  <string src="Restauration en cours...&#xA;Ne pas éteindre le système." id="msg_restoring_notice" />
+  <string src="Si vous oubliez votre code, vous devrez restaurer ce système pour déverrouiller l'écran." id="0x2EFA0C22" />
+  <string src="Impossible de déverrouiller l'écran.&#xA;Merci de réessayer ultérieurement." id="0xAD2E8AB4" />
+</stringset>

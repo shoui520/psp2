@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Se blocchi questo giocatore, non potrai più ricevere messaggi da questo giocatore.&#xA;Vuoi continuare?" id="0x8E721668" />
+  <string src="Se blocchi questo giocatore, sarà rimosso dagli amici. Non potrai più ricevere messaggi da questo giocatore.&#xA;Vuoi continuare?" id="0x0CF0F42C" />
+  <string src="Il problema sarà segnalato a Sony Interactive Entertainment.&#xA;Se invii una segnalazione falsa, il tuo account Sony Entertainment Network potrebbe venire bloccato o temporaneamente sospeso, impedendoti di accedere a PlayStation™Network.&#xA;&#xA;Leggi attentamente le seguenti informazioni, quindi seleziona [OK]." id="0x7ADF35E4" />
+  <string src="Impossibile bloccare." id="0x4B8DC85E" />
+  <string src="Impossibile bloccare ulteriori giocatori." id="0x78A2D8E3" />
+  <string src="Da" id="msg_from" />
+  <string src="È possibile segnalare a Sony Interactive Entertainment (&quot;SIE&quot;) il comportamento inappropriato di un utente in violazione dei Termini di servizio e Condizioni d'uso di PlayStation™Network. Se un utente non viola il Codice di condotta della community definito in Termini di servizio e Condizioni d'uso di PlayStation™Network, non sporgere reclamo. L'inoltro di una falsa segnalazione può comportare il blocco o la temporanea sospensione dell'account Sony Entertainment Network dall'accesso a PlayStation™Network. SIE non divulga ai singoli utenti né lo stato né i risultati dei reclami." id="0xB332D6A7" />
+  <string src="* Gli eventuali file allegati al messaggio saranno anche inviati a SIE." id="0xE37B2EBD" />
+  <string src="Contenuto per adulti - Violenza" id="0xE2971D26" />
+  <string src="Impersonificazione di un funzionario/moderatore di SIE" id="0x78063ED0" />
+  <string src="Impersonificazione di un altro utente" id="0x9DE3773C" />
+  <string src="ID online non appropriato" id="0x87E6FAC1" />
+  <string src="Sollecitazione di dati personali o informazioni su Sony Entertainment Network" id="0xAFC0895E" />
+  <string src="Contenuto per adulti - Sfondo sessuale" id="0x5958D05D" />
+  <string src="Contenuto per adulti - Droghe" id="0x4B48FADE" />
+  <string src="Offensivo - Imprecazioni o linguaggio volgare" id="0x93EE28EE" />
+  <string src="Offensivo - Discriminazione (sesso, razza, etnia, religione)" id="0x0BC66AE0" />
+  <string src="Bullismo/Molestie" id="0x409EC58D" />
+  <string src="Pubblicità" id="0x3C10B2CF" />
+  <string src="Diffamazione" id="0xE7954BD9" />
+  <string src="Copyright" id="0x8AA9E346" />
+  <string src="Segnalato a Sony Interactive Entertainment." id="0xDDA742F6" />
+  <string src="Segnalato a Sony Interactive Entertainment.&#xA;&#xA;Vuoi bloccare %1?" id="0x130C411B" />
+  <string src="Informativa sulla privacy / Termini di servizio" id="0x55DCBF44" />
+  <string src="Impossibile trovare l'ID online." id="0xA1752B6E" />
+  <string src="Seleziona" id="0xB6B8BFBB" />
+  <string src="Motivo" id="msg_reason" />
+  <string src="Ricevuto" id="msg_received" />
+  <string src="Segnala" id="msg_report_vb" />
+  <string src="Seleziona il motivo della segnalazione." id="0x77E106CA" />
+</stringset>

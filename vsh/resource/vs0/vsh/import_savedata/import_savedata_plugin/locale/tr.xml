@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Şu uygulama kapatılacak." id="0xDBD996D0" />
+  <string src="Bu uygulamayla kullanılabilecek kayıtlı veri yok.&#xA;Kullanmak istediğiniz kayıtlı veri PS Vita kartındaysa, LiveArea™ ekranındaki &quot;kayıtlı verileri içe aktar&quot; simgesini seçin." id="0x1B884F44" />
+  <string src="Bu işlemi yapmak için bu sisteme hafıza kartı takmanız gerekir." id="0xF022D7C1" />
+  <string src="Diğer uygulamalara ait kayıtlı verileri kullanmak için bu sisteme hafıza kartı takmanız gerekir." id="0x9A7F2947" />
+  <string src="PS Vita kartı çıkarıldı." id="0x96F41016" />
+  <string src="İçe Aktarıldığı Tarih:" id="0x11B4B2CB" />
+  <string src="Hafıza kartında daha önce başka bir uygulamadan içe aktarılmış kayıtlı veriler var.&#xA;Sistem aşağıdaki kayıtlı bilgilerin üzerine yazacak.&#xA;Devam etmek istiyor musunuz?" id="0xE09B09FE" />
+  <string src="İçe aktarılıyor...&#xA;Lütfen bekleyin." id="0xF5D58B09" />
+  <string src="Hafıza kartında yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." id="msg_mc_full_variable_freespace" />
+  <string src="Bu uygulamayı içeren bir PS Vita kartı takın." id="0xF427480D" />
+  <string src="PS Vita kartında, bu uygulamayla kullanılabilecek kayıtlı veriler bulunamadı." id="0x6212544A" />
+  <string src="Başka bir uygulamadan kayıtlı veriler artık kullanılabilir.&#xA;Bu uygulamayı başlatın." id="0xBEACCC29" />
+  <string src="PS Vita kartında, bu uygulamayla kullanılabilecek kayıtlı veriler bulundu.&#xA;Kayıtlı verileri içe aktarmak istiyor musunuz?" id="0xA32DECCC" />
+  <string src="Bu uygulama, diğer uygulamalardan kayıtlı verileri kullanabilir." id="0x9C9F529B" />
+  <string src="* Kullanmak istediğiniz kayıtlı veriler bir PS Vita kartındaysa, PS Vita kartını takın ve ardından [Tamam] seçeneğini belirleyin." id="0xD9D6CCDA" />
+</stringset>

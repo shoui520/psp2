@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Acessibilidade" id="msg_accessibility" />
+  <string src="Dispositivos" id="msg_accessories" />
+  <string src="Voltar" id="msg_back" />
+  <string src="Limpar dicionário de aprendizagem" id="msg_clear_learning_dictionary" />
+  <string src="Se você limpar o dicionário de aprendizagem, os verbetes adicionados automaticamente por esse sistema durante a digitação serão excluídos." id="0xD894E452" />
+  <string src="Limpar" id="0xD33E7243" />
+  <string src="O sistema fechará todos os aplicativos em uso.&#xA;Deseja continuar?" id="msg_close_applications_conf" />
+  <string src="Data e hora" id="msg_date_time" />
+  <string src="Desativação concluída." id="0xE42FC6C5" />
+  <string src="Não foi possível limpar o dicionário de aprendizagem." id="0xE9DE113C" />
+  <string src="Não foi possível formatar." id="msg_error_format" />
+  <string src="Não foi possível formatar.&#xA;Esse sistema será reiniciado." id="0xD74FBAA8" />
+  <string src="Não há nenhum cartão de memória inserido." id="msg_error_no_mc" />
+  <string src="Não foi possível restaurar." id="msg_error_restore" />
+  <string src="Formatar cartão de memória" id="msg_format_mc" />
+  <string src="Todos os dados no cartão de memória serão excluídos.&#xA;Tem certeza de que deseja continuar?" id="0xBFC9F606" />
+  <string src="Se você formatar um cartão de memória, todos os dados no cartão de memória serão excluídos." id="0x5246DD9E" />
+  <string src="Formatar" id="msg_format_restore" />
+  <string src="Formatar" id="0x7C91B1AA" />
+  <string src="Formatação concluída.&#xA;Esse sistema será reiniciado." id="0xDBCD0C43" />
+  <string src="Formatando...&#xA;Não remova o cartão de memória nem desligue o sistema." id="0xA5B3C266" />
+  <string src="Tela principal" id="msg_home_screen" />
+  <string src="Cartão de memória interno" id="msg_internal_memory_card" />
+  <string src="Idioma" id="msg_language" />
+  <string src="O dicionário de aprendizagem foi limpo." id="0x736EBEF3" />
+  <string src="Dados de localização" id="msg_location_data" />
+  <string src="Rede" id="msg_network" />
+  <string src="Próximo" id="msg_next" />
+  <string src="Notificações" id="msg_notifications" />
+  <string src="Controle parental" id="msg_parental_controls" />
+  <string src="Segurança" id="msg_pc_security" />
+  <string src="Configurações de economia de energia" id="msg_power_saving_settings" />
+  <string src="Cartão de memória removível" id="0x796596DB" />
+  <string src="Esse sistema será reiniciado." id="msg_restart_system" />
+  <string src="Restaurar configurações" id="msg_restore_settings" />
+  <string src="As configurações voltarão aos valores padrão.&#xA;Tem certeza de que deseja continuar?" id="msg_restore_settings_conf" />
+  <string src="Se você restaurar as configurações, as seguintes configurações voltarão aos valores padrão." id="0x758DBD23" />
+  <string src="Restaurar esse sistema" id="msg_restore_system" />
+  <string src="As configurações serão restauradas com os valores padrão e todos os dados armazenados no sistema serão excluídos.&#xA;Tem certeza de que deseja continuar?" id="msg_restore_system_conf" />
+  <string src="Esse sistema está ativado com uma conta da Sony Entertainment Network. Se você restaurar esse sistema, não poderá desativá-lo mais tarde.&#xA;&#xA;Deseja desativar esse sistema antes da restauração?" id="0x36194D69" />
+  <string src="Se você restaurar esse sistema, as configurações serão restauradas com os valores padrão e todos os dados armazenados no sistema serão excluídos." id="0xF84A5CC3" />
+  <string src="Restaurar" id="0xC87291EE" />
+  <string src="Restauração concluída.&#xA;Deseja formatar o cartão de memória também?" id="0x635CAC6F" />
+  <string src="Restauração concluída.&#xA;Esse sistema será reiniciado." id="0x141C70C5" />
+  <string src="Restaurando...&#xA;Não desligue o sistema." id="msg_restoring_notice" />
+  <string src="Som e imagem" id="msg_sound_display" />
+  <string src="Tela inicial" id="msg_start_screen" />
+  <string src="Sistema" id="msg_system" />
+  <string src="Tema e fundo" id="msg_theme_background" />
+</stringset>

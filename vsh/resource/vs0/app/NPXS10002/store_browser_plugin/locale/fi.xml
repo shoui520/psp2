@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="2 kan." id="msg_2ch" />
+  <string src="5.1 kan." id="msg_51ch" />
+  <string src="Luokitukset ja lapsilukko" id="msg_about_ratings_pc" />
+  <string src="Yhteystiedot" id="msg_about_us" />
+  <string src="Lisää rahaa" id="msg_add_funds" />
+  <string src="Kun valitset [Lisää rahaa], suostut siirtämään rahaa lompakkoon palveluehtojen/käyttösopimuksen mukaisesti. Lompakkoon lisättyä summaa ei voi palauttaa." id="0x807B0147" />
+  <string src="" id="0x66E36966" />
+  <string src="" id="0x0DE3FF85" />
+  <string src="Automaattisen rahoituksen asetukset" id="0x2DE1DBC3" />
+  <string src="Lisää rahaa lompakkoon" id="msg_add_funds_wallet" />
+  <string src="Katuosoite 1" id="msg_address1" />
+  <string src="Katuosoite 2" id="msg_address2" />
+  <string src="Katuosoite 3" id="msg_address3" />
+  <string src="Lähetetty julkisesti" id="msg_aired" />
+  <string src="Kaikki" id="msg_all" />
+  <string src="Summa" id="msg_amount" />
+  <string src="(Artisti)" id="0xF8E4F3A1" />
+  <string src="Kuvasuhde" id="msg_aspect_ratio" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Ääni" id="msg_audio" />
+  <string src="(Tekijä)" id="0x696C7EE8" />
+  <string src="Kun tilaat tämän palvelun, [Lisää automaattisesti rahaa] otetaan käyttöön. Jos lompakossa ei ole tarpeeksi rahaa, kun automaattinen tilauksen uusiminen on ajankohtaista, puuttuva summa lisätään automaattisesti rekisteröidyltä luottokortilta (vähintään pienin tarvittava lisäyssumma lisätään). Jos haluat lisätietoja, tutustu palveluehtoihin ja käyttösopimukseen.&#xA;Jos haluat muuttaa tämän asetuksen, valitse [Tapahtumien hallinta] &gt; [Automaattisen rahoituksen asetukset], kun ostos on tehty." id="0xB195D146" />
+  <string src="Lisää automaattisesti rahaa" id="0x83E21783" />
+  <string src="Jos otat tämän asetuksen käyttöön, lompakkoon lisätään automaattisesti rahaa luottokortiltasi, kun lompakossa ei ole tarpeeksi rahaa tilauksen uusimista tai ennakkotilauksen maksamista varten." id="0x9E0FFEE6" />
+  <string src="Automaattinen uusiminen on peruutettu.&#xA;(Palvelu on käytettävissä, kunnes se umpeutuu.)" id="0x1E9B278D" />
+  <string src="Automaattinen uusiminen on käynnistetty uudelleen." id="0x31B2B81E" />
+  <string src="Avatar" id="msg_avatar" />
+  <string src="Takaisin" id="msg_back" />
+  <string src="Laskutustiedot" id="msg_billing_information" />
+  <string src="Osta nyt" id="msg_buy_now" />
+  <string src="Peruuta automaattinen uusiminen" id="msg_cancel_automatic_renewal" />
+  <string src="Peruuta ennakkotilaus" id="0x4E103F32" />
+  <string src="Tämä ennakkotilaus on peruutettu." id="0xD444A973" />
+  <string src="Haluatko peruuttaa tämän ennakkotilauksen?" id="0xF4F5C833" />
+  <string src="Näyttelijät" id="msg_cast" />
+  <string src="Maksu" id="0x3E0CDFAF" />
+  <string src="" id="0x376AAC43" />
+  <string src="Valitse, kuinka lisäät rahaa." id="0x39193667" />
+  <string src="Paikkakunta" id="msg_city" />
+  <string src="" id="0x078858ED" />
+  <string src="Vahvista" id="0x1D41314F" />
+  <string src="Muodosta yhteys verkkoon" id="msg_connect_to_network" />
+  <string src="" id="0xF6302672" />
+  <string src="Sisältö ei toimi" id="msg_content_does_not_work" />
+  <string src="Sisältö on kyseenalaista" id="msg_content_objectionable" />
+  <string src="Tämän sisällön vuokra-aika on %1 päivää. Sisältöä voi kuitenkin toistaa vain %2 tunnin ajan ensimmäisen toiston jälkeen.&#xA;Jos haluat lisätietoja, tutustu palveluehtoihin ja käyttösopimukseen." id="0x260BE884" />
+  <string src="Jatka" id="0xE575FEFD" />
+  <string src="Tekijänoikeus- ja tavaramerkki-ilmoitukset" id="msg_copyright_trademark_notice" />
+  <string src="United Kingdom" id="0x2D573DE2" />
+  <string src="Hong Kong" id="0x2F720F1F" />
+  <string src="Ireland" id="0x3F8DA13C" />
+  <string src="Japan" id="0xB73DB4AD" />
+  <string src="Maa/asuinalue" id="msg_country_residence" />
+  <string src="Singapore" id="0x9CCC4EF8" />
+  <string src="Taiwan" id="0x2350C28E" />
+  <string src="United States" id="0xBF90EE87" />
+  <string src="Luottokortti" id="msg_credit_card" />
+  <string src="Jotta voit käyttää tätä sisältöä, sinun on ensin tallennettava laskutustietosi tilillesi.&#xA;Haluatko tallentaa laskutustietosi?" id="0xB245E547" />
+  <string src="Vanhentumispäivämäärä" id="0xB2652B02" />
+  <string src="Kortinhaltijan nimi" id="0x01E16B30" />
+  <string src="" id="0x0A603F1E" />
+  <string src="Kortin numero" id="0xED922D2E" />
+  <string src="Kortin turvakoodi" id="0xE7B3A25F" />
+  <string src="* Kortissa näkyvä 3- tai 4-numeroinen koodi" id="0x600FCB50" />
+  <string src="" id="0x2D445884" />
+  <string src="Korttityyppi" id="0x5A989DC1" />
+  <string src="Lopputekstit" id="msg_credits" />
+  <string src="Henkilökunta" id="msg_crew" />
+  <string src="(Ohjaaja)" id="0x9C634E21" />
+  <string src="(Tuottaja)" id="0x64B4C559" />
+  <string src="(Käsikirjoittaja)" id="0xB679DF99" />
+  <string src="Lompakon nykyinen saldo" id="0x7F836BAB" />
+  <string src="Pvm" id="msg_date" />
+  <string src="Syntymäpäivämäärä" id="msg_date_of_birth" />
+  <string src="Tyhjennä laskutustiedot" id="0xB657D9B4" />
+  <string src="Laskutustietosi tyhjennetään." id="0xB7BA60BA" />
+  <string src="Kuvaus" id="msg_description" />
+  <string src="Lisätiedot" id="msg_details" />
+  <string src="Lataa automaattisesti" id="msg_download_automatically" />
+  <string src="Lataa valitsemalla [Latauslista]." id="0x7F4A477F" />
+  <string src="Latauslista" id="msg_download_list" />
+  <string src="Lataa" id="0xA3C8EA77" />
+  <string src="Lopetus" id="msg_end" />
+  <string src="Anna salasanasi." id="msg_enter_password" />
+  <string src="Jakso %1" id="0x8800E40B" />
+  <string src="Tämä sisältö ei ole käytettävissä ikärajoituksista johtuen." id="0xC5C27BF9" />
+  <string src="Sinun on muodostettava yhteys verkkoon, jotta voit käyttää tätä sovellusta." id="0x5F5F9E4B" />
+  <string src="Sinun on kirjauduttava PlayStation™Network-verkkoon, jotta voit käyttää tätä sovellusta." id="0xF7B36199" />
+  <string src="Ei voi lisätä rahaa.&#xA;Suurin lisäyssumma on ylitetty." id="0x7626CC76" />
+  <string src="Syöttämiäsi tietoja ei voi käyttää." id="0x305E6DDF" />
+  <string src="Tätä sisältöä ei voida ladata uudelleen." id="0x69350AA6" />
+  <string src="Luottokortti ei ole enää voimassa.&#xA;Käytä jotain muuta luottokorttia." id="0xD284CD71" />
+  <string src="Ei voitu ladata.&#xA;Tätä järjestelmää ei voitu aktivoida. Yritä uudelleen myöhemmin." id="0x2F91F6E4" />
+  <string src="Ei voitu ladata.&#xA;Odota hetki ja yritä sitten ladata uudelleen. Jos lataus ei vieläkään onnistu, valitse ilmoitusluettelosta ilmoitukset sisältökohteista, joita ei ole ladattu tai asennettu, ja suorita lataukset tai asennukset loppuun." id="0x3D47B979" />
+  <string src="Ei voitu ladata.&#xA;Tililläsi on jo %1 kannettavaa laitetta, jotka on aktivoitu pelisisältöä varten. Jotta voit ladata tämän sisällön, sinun on ensin poistettava aktivointi jostakin näistä muista kannettavista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0xF454BE52" />
+  <string src="Ei voitu ladata.&#xA;Muistikortilla ei ole tarpeeksi vapaata tilaa. Vapauta vähintään %1 tilaa muistikortilta ja yritä ladata uudelleen." id="0x14CAE26F" />
+  <string src="Ei voitu ladata.&#xA;Asenna sovellus tai aseta sovelluksen sisältävä PS Vita -kortti paikalleen tätä sisältöä varten ja yritä ladata uudelleen." id="0xA078FAF0" />
+  <string src="Ei voitu ladata.&#xA;Aseta PS Vita -kortti ja yritä ladata uudelleen." id="0xC5A15D9D" />
+  <string src="Ei voitu ladata.&#xA;Aseta muistikortti ja yritä ladata uudelleen." id="0xD86752E2" />
+  <string src="Ei voitu ladata.&#xA;Päivitä käyttöjärjestelmä ja yritä ladata uudelleen." id="0x2F828A7B" />
+  <string src="Ei voitu ladata.&#xA;Tililläsi on jo %1 laitetta, jotka on aktivoitu PlayStation®Mobile-sisältöä varten. Jotta voit ladata tämän sisällön, sinun on ensin poistettava aktivointi jostakin näistä muista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x05429023" />
+  <string src="Ei voitu ladata.&#xA;Tililläsi on jo %1 kannettavaa laitetta, jotka on aktivoitu video- ja musiikkisisältöä varten. Jotta voit ladata tämän sisällön, sinun on ensin poistettava aktivointi jostakin näistä muista kannettavista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x6E0F89DD" />
+  <string src="Ei voitu ladata.&#xA;Tililläsi on jo %1 laitetta, jotka on aktivoitu video- ja musiikkisisältöä varten. Jotta voit ladata tämän sisällön, sinun on ensin poistettava aktivointi jostakin näistä muista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x83EC0C83" />
+  <string src="Ei voitu ladata.&#xA;Tämän sisällön lataamiseen tarvitaan Wi-Fi-yhteys." id="0xD09E6F9D" />
+  <string src="Ei voitu asentaa." id="0x77F396A2" />
+  <string src="Ei voitu asentaa.&#xA;Aseta PS Vita -kortti ja yritä ladata uudelleen." id="0xA07D67EF" />
+  <string src="Luottokortin tiedot ovat epäkelpoja.&#xA;Tarkasta, että syötit ne oikein." id="0xDDB985B6" />
+  <string src="Rekisteröidyn luottokorttin tiedot eivät ole voimassa.&#xA;Syötä voimassa olevan luottokortin tiedot." id="0x6273DCDF" />
+  <string src="Syöttämäsi koodi on ehkä väärä tai epäkelpo.&#xA;Tarkasta, että syötit sen oikein." id="0xDC2FE7CB" />
+  <string src="Tilisi ei täytä PlayStation™Network-verkon käytön kelpoisuusvaatimuksia." id="0xC4115AB1" />
+  <string src="Et voi käyttää PlayStation™Network-verkkoa tililläsi.&#xA;Jos haluat lisätietoja, käy tietokoneellasi seuraavassa verkkosivustossa.&#xA;http://account.sonyentertainmentnetwork.com/psn" id="0x079BB341" />
+  <string src="Salasana on virheellinen." id="0x7398FC27" />
+  <string src="Ei voitu ladata.&#xA;Ennakkotilauksen maksuprosessia ei suoritettu loppuun. Yritä uudelleen myöhemmin.&#xA;&#xA;Jos lompakossasi ei ole tarpeeksi rahaa, lisää rahaa lompakkoosi." id="0x34931D1D" />
+  <string src="Yhden ostoksen raja on %1." id="0xD569869B" />
+  <string src="Ostoa ei voitu suorittaa.&#xA;Tililläsi on jo %1 kannettavaa laitetta, jotka on aktivoitu pelisisältöä varten. Jotta voit ostaa tämän sisällön, sinun on ensin poistettava aktivointi jostakin näistä muista kannettavista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="msg_error_purchase_game_activated_system_over" />
+  <string src="Ostoa ei voitu suorittaa.&#xA;Tililläsi on jo %1 laitetta, jotka on aktivoitu PlayStation®Mobile-sisältöä varten. Jotta voit ostaa tämän sisällön, sinun on ensin poistettava aktivointi jostakin näistä muista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x0B9F6FA3" />
+  <string src="Ostoa ei voitu suorittaa.&#xA;Tililläsi on jo %1 kannettavaa laitetta, jotka on aktivoitu video- ja musiikkisisältöä varten. Jotta voit ostaa tämän sisällön, sinun on ensin poistettava aktivointi jostakin näistä muista kannettavista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0xC0D2FA55" />
+  <string src="Ostoa ei voitu suorittaa.&#xA;Tililläsi on jo %1 laitetta, jotka on aktivoitu video- ja musiikkisisältöä varten. Jotta voit ostaa tämän sisällön, sinun on ensin poistettava aktivointi jostakin näistä muista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x40299134" />
+  <string src="Et voi käyttää tämän luottokortin tietoja enää ylimääräisille tileille." id="0x3498373E" />
+  <string src="Luottokortin tietoja ei voi päivittää.&#xA;Tarkasta luottokorttisi rekisteröidyt tiedot ja käyttötila ja yritä uudelleen muutaman päivän kuluttua." id="0x72A0AEA5" />
+  <string src="Et voi suorittaa tätä toimenpidettä käyttäjätililläsi (alatili). Sinun pyydettävä alatiliisi yhdistetyn päätilin haltijaa suorittamaan nollaus.&#xA;&#xA;＜Huomautus vanhemmalle tai huoltajalle＞&#xA;Jos et tiedä alatilin salasanaa, kirjaudu sisään päätilillesi PS3™-järjestelmästäsi tai seuraavasta verkkosivustosta, jos käytät tietokonetta, ja nollaa sitten alatilin salasana.&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
+  <string src="Et voi valita tätä sisältöä." id="msg_error_select_content_eligibility" />
+  <string src="Ostoa ei voi suorittaa.&#xA;Tämän tilin kuukausittainen käyttöraja on saavutettu.&#xA;&#xA;Käyttöraja: %1&#xA;Käytetty summa: %2" id="0xD6E95551" />
+  <string src="Voit yhdistää yhteen päätiliin enintään kuusi alatiliä." id="0x57C1B47D" />
+  <string src="Et voi käyttää tätä sisältöä tililläsi." id="0x435D36BE" />
+  <string src="Tämä sisältö on vain PlayStation®Plus-jäsenille.&#xA;&#xA;Liity PlayStation®Plus-jäseneksi päästäksesi nauttimaan monista jäsenyyden mukana tulevista eduista." id="0x37764D74" />
+  <string src="Suunniteltu automaattinen lataus:" id="0x5E3B4CBE" />
+  <string src="Suunniteltu maksettavaksi lompakosta:" id="0xBCE5BE8B" />
+  <string src="Suunniteltu tulevaksi käyttöön:" id="0xC45CA07B" />
+  <string src="Älä jaa" id="0x010D881C" />
+  <string src="Jaa" id="0x9EC72C80" />
+  <string src="Etunimi" id="msg_first_name" />
+  <string src="Ilmainen" id="msg_free" />
+  <string src="Koko näyttö" id="msg_fullscreen" />
+  <string src="Lisäyssumma" id="msg_funding_amount" />
+  <string src="Haluatko lisätä %1 lompakkoon luottokortiltasi?&#xA;&#xA;%2 %3" id="0x1F0C5D21" />
+  <string src="Rahat on siirretty lompakkoon." id="0x5A7F2138" />
+  <string src="Tyylilaji" id="msg_genre" />
+  <string src="Hanki nyt" id="msg_get_now" />
+  <string src="Lähettääksesi ilmoituksen sinun täytyy lukea ja hyväksyä seuraavat ehdot." id="0x7BBA1B64" />
+  <string src="Olen lukenut yllä olevan ja mielestäni tässä sovelluksessa on kyseenalaista sisältöä." id="0x32A6B7E9" />
+  <string src="Sisältöä ei voi ladata" id="0x10580612" />
+  <string src="Sisällön läpi ei voi edetä kunnolla" id="0x228A3C83" />
+  <string src="Muu" id="0x687DDEF0" />
+  <string src="Sisältöä ei voi asentaa" id="0xBC6B4833" />
+  <string src="Sisältö jumittuu" id="0x8513F0CB" />
+  <string src="Lisäsisältöä ei voi ladata tai asentaa" id="0x8BF3B791" />
+  <string src="Lisäsisältö jumittuu" id="0x53F84741" />
+  <string src="Käyttäjäsisältöä ei voi ladata" id="0xE1A6F49F" />
+  <string src="Käyttäjäsisältö jumittuu" id="0xBE50095F" />
+  <string src="Ääni ei toimi kunnolla" id="0x32418721" />
+  <string src="Sisältöä ei voi käyttää kunnolla" id="0x745321F7" />
+  <string src="Ilmoita ongelma sekä kuinka ongelma voidaan vahvistaa." id="0x1389D0DF" />
+  <string src="Käytä tätä lomaketta ilmoittaaksesi sisällöstä, jota pidät kyseenalaisena." id="0x2C9347C4" />
+  <string src="Kuvaa ilmoituksessasi, kuinka ongelma voidaan vahvistaa." id="0xBF792AE6" />
+  <string src="Älä käytä tätä lomaketta ilmoittaaksesi lataamastasi sisällöstä, joka ei toimi. Käytä sen sijaan lomaketta [Sisältö ei toimi]." id="0xC8C11892" />
+  <string src="Älä käytä tätä lomaketta lataamaasi sisältöä koskevien yleisten kommenttien tai mielipiteiden lähettämiseen." id="0xB5070030" />
+  <string src="Älä käytä tätä lomaketta ilmoittaaksesi, että tämän sisällön ikäraja on sopimaton. Ota yhteyttä suoraan julkaisijaan tai ikärajoista vastaavaan tahoon." id="0x6C96C9AB" />
+  <string src="Älä anna ilmoituksessasi mitään henkilötietoja." id="0x830855FB" />
+  <string src="Ilmoituksen saatuaan Sony Interactive Entertainment tutkii sen ja suorittaa asianmukaiset toimenpiteet. Sony Interactive Entertainment ei välttämättä ota sinuun yhteyttä ilmoituksesi johdosta." id="0x85E7CD36" />
+  <string src="Huijausilmoitukset sekä tämän lomakkeen väärinkäyttö rikkovat palveluehtoja." id="0x5D007A47" />
+  <string src="Valitse tarkka syy." id="0x9DADA390" />
+  <string src="HD" id="msg_hd" />
+  <string src="Terveysvaroitukset" id="msg_health_warnings" />
+  <string src="Kieli" id="msg_language" />
+  <string src="Kiina" id="0x729AF59F" />
+  <string src="Kiina - yksinkertaistettu" id="msg_language_cn_s" />
+  <string src="Kiina - perinteinen" id="msg_language_cn_t" />
+  <string src="Saksa" id="msg_language_de" />
+  <string src="Tanska" id="msg_language_dk" />
+  <string src="Englanti" id="0xA7E3318F" />
+  <string src="Espanja" id="msg_language_es" />
+  <string src="Suomi" id="msg_language_fi" />
+  <string src="Ranska" id="msg_language_fr" />
+  <string src="Italia" id="msg_language_it" />
+  <string src="Japani" id="msg_language_jp" />
+  <string src="Korea" id="msg_language_kr" />
+  <string src="Hollanti" id="msg_language_nl" />
+  <string src="Norja" id="msg_language_no" />
+  <string src="Puola" id="msg_language_pl" />
+  <string src="Portugali" id="msg_language_pt" />
+  <string src="Venäjä" id="msg_language_ru" />
+  <string src="Ruotsi" id="msg_language_se" />
+  <string src="Sukunimi" id="msg_last_name" />
+  <string src="Saldon oikaisu" id="0x2F4002D8" />
+  <string src="Siirto lompakkoon" id="0x357808F2" />
+  <string src="Peruutettu" id="0x3959F2AD" />
+  <string src="Takaisinveloitus" id="0xD1DABECE" />
+  <string src="Veloitus" id="0xDD9BD11D" />
+  <string src="Veloituksen hyvitys" id="0x00736CF7" />
+  <string src="Ostotilaus" id="0xE21B3FF3" />
+  <string src="Ennakkotilaus" id="0xC4C24965" />
+  <string src="Promokoodi" id="0x73489B40" />
+  <string src="Palveluntarjoajan luotto" id="0xC33B8749" />
+  <string src="PlayStation™Network-kortti" id="0xAFC20B03" />
+  <string src="Maksu lompakosta" id="0x6BF16CC9" />
+  <string src="Hyvitys lompakkoon" id="0xD74D5D1F" />
+  <string src="Yhteystiedot / Tietosuojakäytäntö / Palveluehdot / Terveysvaroitukset" id="0xB5E543A9" />
+  <string src="Kesto" id="0xE7CA5B11" />
+  <string src="" id="0xF8806339" />
+  <string src="" id="0x85B820BB" />
+  <string src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Tämän sisällön lataamiseen tarvitaan vähintään %1 lisää vapaata tilaa.&#xA;&#xA;Jos menet aloitusnäytössä muokkaustilaan, voit poistaa käyttämättömiä sovelluksia. Ennen sovellusten poistamista voit kopioida ne PS3™-järjestelmään tai tietokoneelle käyttämällä [Sisällönhallinta]-työkalua." id="0xD5728300" />
+  <string src="%1 minuuttia" id="0x04A9BD22" />
+  <string src="Nimi" id="msg_name" />
+  <string src="Seuraava" id="msg_next" />
+  <string src="Seuraavan automaattisen uusimisen päivämäärä" id="0x24E19407" />
+  <string src="Tämä sisältö ei ole vielä myynnissä tai enää myytävänä." id="0x0F4DD10B" />
+  <string src="Sisältökohteita ei ole." id="0x86A8C1AB" />
+  <string src="Ei historiaa." id="msg_no_history" />
+  <string src="* Väliviivaa ei tarvita" id="msg_no_hyphens_required" />
+  <string src="" id="0xF4DC83C7" />
+  <string src="Ei arvosteluja" id="msg_no_ratings" />
+  <string src="Ei voi ladata." id="0x64B14CFF" />
+  <string src="Ei voi ladata tätä järjestelmää käyttämällä." id="0xB7548437" />
+  <string src="1 arvostelu" id="0x45CFEAE2" />
+  <string src="1 tulos" id="msg_one_result" />
+  <string src="" id="0x719E4273" />
+  <string src="" id="0x9CF72ABD" />
+  <string src="" id="0x2B54F0C3" />
+  <string src="" id="0x71D208BA" />
+  <string src="Hyväksymme tällä hetkellä vain ennakkotilauksia." id="0x26E1F733" />
+  <string src="Valinnat" id="msg_options" />
+  <string src="Osta" id="msg_own" />
+  <string src="Sivuja" id="msg_pages" />
+  <string src="Tietoturva" id="msg_pc_security" />
+  <string src="Pelaamisaika" id="msg_playing_time" />
+  <string src="Valitse" id="0xB6B8BFBB" />
+  <string src="" id="0x8D4166C2" />
+  <string src="Postinumero" id="msg_postal_code" />
+  <string src="Tietosuojakäytäntö" id="msg_pp" />
+  <string src="Ennakkotilaus" id="0x392F32DC" />
+  <string src="Valmistellaan latausta...&#xA;Odota hetki." id="0xF0C10BDE" />
+  <string src="PS Store" id="msg_ps_store" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="PlayStation™Network-kortti" id="0x202DD141" />
+  <string src="Tämän PlayStation™Network-kortin arvo on %1.&#xA;Haluatko lisätä tämän summan lompakkoon?" id="0x6471E28F" />
+  <string src="Salasanasi ei ole enää voimassa.&#xA;Sinun on vaihdettava salasanasi." id="0xEF8B3350" />
+  <string src="PlayStation®Plus" id="0x5B7A0FB6" />
+  <string src="Jos liityt PlayStation®Plus-jäseneksi, voit ostaa tämän sisällön seuraavaan erikoishintaan." id="0x92C4ADAE" />
+  <string src="Publish Story to Facebook?" id="msg_publish_story_to_facebook" />
+  <string src="Haluatko jakaa arvostelemaasi sisältöä koskevan tiedon Facebookissa?" id="0x5DFB7C26" />
+  <string src="Julkaistu" id="msg_published" />
+  <string src="Osta jälleenmyyntihintaan" id="msg_purchase_at_retail_price" />
+  <string src="* Käytä vähintään kahdeksaa merkkiä niin, että käytät sekä kirjaimia että numeroita" id="0x0D7F17E3" />
+  <string src="Arvostele sisältö antamalla sille haluamasi määrä tähtiä.&#xA;Mitä enemmän tähtiä annat, sitä parempi luokitus on." id="msg_rate_info" />
+  <string src="Jos ostat tämän sisällön, voit arvostella sen." id="0x539B5795" />
+  <string src="Arvostele" id="0x855117E3" />
+  <string src="Haluatko lähettää tämän sisällön arvostelun tapahtumana?&#xA;Jos haluat, se jaetaan pelaajaryhmälle, joka on määritetty kohdassa [Asetukset] &gt; [PlayStation™Network] &gt; [Tietosuoja-asetukset]." id="0x9365FE29" />
+  <string src="Syy" id="msg_reason" />
+  <string src="Lunasta koodit" id="msg_redeem_codes" />
+  <string src="Tämä järjestelmä on yhdistetty matkapuhelinverkon kautta.&#xA;Et voi ladata sisältöä, jonka koko on %1 tai suurempi, ennen kuin järjestelmästä on muodostettu Wi-Fi-yhteys. Lataus alkaa automaattisesti, kun Wi-Fi-yhteys on muodostettu.&#xA;Haluatko jatkaa?" id="0x3ABC67C1" />
+  <string src="Anna PlayStation™Network-kortin numero tai promokoodi." id="0x8A5918D1" />
+  <string src="Tämän kohteen käyttöä koskevat palveluehdot ja kaikki kampanjaa koskevat erityisehdot.&#xA;Lue &quot;Terveysvaroitukset&quot; ennen tämän sisällön käyttämistä." id="0x0B97087B" />
+  <string src="Julkaistu" id="msg_released" />
+  <string src="Jäljellä" id="msg_remaining" />
+  <string src="Vuokraa" id="msg_rent" />
+  <string src="Vuokraa nyt" id="msg_rent_now" />
+  <string src="Ilmoita sopimattomaksi sisällöksi" id="msg_report_inappropriate_content" />
+  <string src="Ilmoitat tämän sisällön sopimattomaksi Sony Interactive Entertainmentille." id="0xA9BB0109" />
+  <string src="Raporttisi on lähetetty Sony Interactive Entertainmentille." id="0xD4A29472" />
+  <string src="Ilmoita" id="msg_report_vb" />
+  <string src="Vaadi salasana ostosten maksun yhteydessä" id="msg_require_password_at_checkout" />
+  <string src="Tämä asetus koskee vain sinun tiliäsi (päätiliä)." id="0x00ABEB1E" />
+  <string src="Käynnistä automaattinen uusiminen uudestaan" id="msg_restart_automatic_renewal" />
+  <string src="Jälleenmyyntihinta" id="msg_retail_price" />
+  <string src="Yritä uudelleen" id="msg_retry_vb" />
+  <string src="SD" id="msg_sd" />
+  <string src="Haku" id="msg_search" />
+  <string src="Kausi %1" id="0x9C496FAE" />
+  <string src="Valitse lisättävä rahasumma." id="0xD6AD5C0A" />
+  <string src="Valitse tuotteet" id="0xFE244A86" />
+  <string src="Valitse tuote" id="0x541FC4C4" />
+  <string src="Valitse raportoinnin syy." id="0x77E106CA" />
+  <string src="Palvelut-lista" id="0x6E403FA0" />
+  <string src="Tila" id="0x01C19689" />
+  <string src="Lopetettu" id="0x4463D98B" />
+  <string src="Käytössä" id="0x463731D1" />
+  <string src="Käytössä (automaattinen uusiminen peruutettu)" id="0xABBD2537" />
+  <string src="Päivämäärä" id="0x1F7765CE" />
+  <string src="Kuvaus" id="0x03906C9D" />
+  <string src="Kirjaudu sisään" id="msg_sign_in" />
+  <string src="Sisäänkirjautumistunnus" id="msg_signin_id" />
+  <string src="Koko" id="msg_size" />
+  <string src="Aloitus" id="msg_start" />
+  <string src="Käynnistä" id="0xDB6A2C26" />
+  <string src="Alkaa" id="msg_starts" />
+  <string src="Osavaltio/lääni" id="msg_state" />
+  <string src="" id="0xCDBA8ADE" />
+  <string src="" id="0xA202F521" />
+  <string src="PlayStation®Store, jota voi käyttää ILMAISEKSI*, on ainoa paikka, josta voit ladata uudet ja yksinoikeudelliset pelit, pelien lisäosat, ennakkomainokset ja ILMAISEKSI pelattavat esittelyversiot. Hyödynnä paremmin PS Vita -järjestelmääsi ja käy PlayStation®Store-kaupassa jo tänään.&#xA;* Internet-yhteys vaaditaan." id="0x62AE4001" />
+  <string src="" id="0x53D5C0D9" />
+  <string src="Pelit" id="msg_store_game" />
+  <string src="Videot" id="msg_store_video" />
+  <string src="Tilaus" id="msg_subscription" />
+  <string src="Tekstitys" id="msg_subtitles" />
+  <string src="Sinun on päivitettävä käyttöjärjestelmä." id="0xE8E8C3D2" />
+  <string src="" id="0xC4DA12FC" />
+  <string src="Palveluehdot ja käyttösopimus" id="msg_tosua" />
+  <string src="Tapahtumahistoria" id="msg_transaction_history" />
+  <string src="Tapahtumien hallinta" id="msg_transaction_management" />
+  <string src="Tapahtuman numero" id="msg_transaction_number" />
+  <string src="Tapahtumatyyppi" id="msg_transaction_type" />
+  <string src="" id="0x200E802D" />
+  <string src="Päivitä käyttöjärjestelmä" id="msg_update_system_software" />
+  <string src="-" id="msg_value_none" />
+  <string src="Vain %1-jäsenille" id="msg_variable_exclusive" />
+  <string src="%1 arvostelua" id="msg_variable_ratings" />
+  <string src="%1 tulosta" id="msg_variable_results" />
+  <string src="Lompakko" id="msg_wallet" />
+  <string src="Laajakuva" id="msg_widescreen" />
+  <string src="Voit pitää tästä" id="msg_you_may_like" />
+</stringset>

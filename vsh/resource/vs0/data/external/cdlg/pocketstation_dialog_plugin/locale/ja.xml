@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="変更" id="0xC42E7497" />
+  <string src="メモリーカードにアクセスできません。" id="0xC1DD3600" />
+  <string src="フル" id="msg_full" />
+  <string src="ヒント" id="msg_hint" />
+  <string src="ノーマル" id="msg_normal" />
+  <string src="接続していません" id="0xF8D7E8CF" />
+  <string src="OK" id="msg_ok" />
+  <string src="接続しています" id="0x2BE32A35" />
+  <string src="(接続しています)" id="0xC1FD253D" />
+  <string src="PocketStation™でゲームを始めるには、LiveArea™で[PlayStation®]を選んで、ゲームをダウンロードしてください。詳しくは解説書をご覧ください。" id="0x711EE443" />
+  <string src="%1さんと接続できませんでした。" id="0xC1715468" />
+  <string src="PocketStation™のID" id="0x0AA4A52B" />
+  <string src="画像" id="0x31A96DFB" />
+  <string src="光通信(アドホックモード)" id="0xA07D2D09" />
+  <string src="光通信(アドホックモード)で接続する相手を設定します。" id="0xAB324EE9" />
+  <string src="この設定はあとでも変更できます。PSボタンを押し続けてクイックメニューを表示し、[設定] &gt; [光通信(アドホックモード)]を選んでください。" id="0x7F29F148" />
+  <string src="PocketStation™の取扱説明書" id="0x5B2BF717" />
+  <string src="接続する相手を選んでください。" id="0x83FF4CED" />
+  <string src="%1さんが接続をリクエストしています。&#xA;接続を許可しますか？" id="0x9F244717" />
+  <string src="%1さんに接続をリクエスト中です..." id="0xF4D26999" />
+  <string src="%1さんとの接続が切断されました。" id="0x6C32A953" />
+  <string src="%1さんとの接続を切断中です..." id="0x2C66955A" />
+  <string src="このスクリーンショットをメモリーカードに保存しますか？" id="0xA797D183" />
+  <string src="保存中です...&#xA;しばらくお待ちください。" id="0x626B14CA" />
+  <string src="画面モード" id="msg_screen_mode" />
+  <string src="スクリーンショット" id="msg_screenshot" />
+  <string src="設定" id="msg_settings" />
+</stringset>

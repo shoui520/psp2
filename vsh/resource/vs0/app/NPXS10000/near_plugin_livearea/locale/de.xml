@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Fortfahren" id="0xE575FEFD" />
+  <string src="Starten der Anwendung gescheitert." id="0x78D452F9" />
+  <string src="Lädt ..." id="0x7D0776AD" />
+  <string src="Bei dem Versuch, Daten zu löschen, ist ein Fehler aufgetreten.&#xA;&#xA;Bitte starte &quot;near&quot; neu, bevor du es noch mal versuchst." id="0x52920289" />
+  <string src="Löschen fehlgeschlagen. Berühre OK, um &quot;near&quot; und seine LiveArea™ zu schließen. Bitte schließe das Spiel, das zu dem &quot;near&quot;-Spielobjekt gehört, und versuche es noch mal. " id="0xE3E172C7" />
+  <string src="Die Anwendung konnte nicht gestartet werden. Du musst alle &quot;near&quot;-Daten löschen, bevor du weitermachst. Alle entdeckten Objekte, Leute und Ränge sind gelöscht, sobald die Daten von &quot;near&quot; gelöscht wurden. " id="0x221A5284" />
+  <string src="Die Anwendung konnte nicht gestartet werden. Bitte starte die PS Vita neu und versuche es noch mal. " id="0x90BC03C2" />
+  <string src="Automatisch starten" id="0x9CFC2D09" />
+  <string src="Finde mit &quot;near&quot; heraus, was die Spieler in deiner Nähe spielen." id="0x87807EDC" />
+  <string src="Alle &quot;near&quot;-Daten wurden gelöscht.&#xA;&#xA;&quot;near&quot; muss neu gestartet werden, bevor du es wieder benutzen kannst." id="0xA5B76643" />
+  <string src="Alle löschen" id="0x1E535358" />
+  <string src="Es wird gelöscht ...&#xA;Bitte schalte das System nicht aus." id="0xEE22330E" />
+  <string src="Du kannst in 1 Minute wieder &#xA;aktualisieren." id="0xA941CAAA" />
+  <string src="Du kannst in %1 Minuten wieder aktualisieren." id="0x1B6607E5" />
+  <string src="Starten" id="0xDB6A2C26" />
+</stringset>

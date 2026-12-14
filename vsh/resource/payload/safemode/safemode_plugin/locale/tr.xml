@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Kabul Et" id="msg_accept" />
+  <string src="Geri" id="msg_back" />
+  <string src="Pil seviyesi düşük.&#xA;AC adaptörünü bağlayın." id="0x64E52B14" />
+  <string src="Pil seviyesi düşük.&#xA;AC adaptörünü bağlayın ve pilin şarj edilmesini bekleyin.&#xA;&#xA;Pil seviyesi güncelleme işlemi için yeterli olduğunda güncelleme otomatik olarak başlatılacak." id="0x341316A3" />
+  <string src="İptal" id="msg_cancel_vb" />
+  <string src="USB kablosu kullanarak kablosuz kontrol cihazını bağlayın ve ardından PS düğmesine basın." id="0xA3B857E9" />
+  <string src="Bilgisayarı İnternete bağlayın." id="msg_connect_pc_internet" />
+  <string src="PS3™ sistemini İnternete bağlayın." id="0xBBBB4C20" />
+  <string src="Bu sistemi bilgisayarınıza USB kablosuyla bağlayın." id="0xF596DFBC" />
+  <string src="Bu sistemi PS3™ sisteminize USB kablosuyla bağlayın." id="msg_connect_system_ps3_usb" />
+  <string src="Güncelleme dosyası kopyalanıyor..." id="0x08760540" />
+  <string src="Ayrıntılı bilgi için bölgenizin Sony Interactive Entertainment web sitesini ziyaret edin." id="msg_detailed_information_sce_site" />
+  <string src="" id="0xBCF367FF" />
+  <string src="" id="0x52611FF8" />
+  <string src="Giriş" id="msg_enter" />
+  <string src="Pil seviyesi düşük.&#xA;AC adaptörünü bağlamanız ve güncellemeyi gerçekleştirmeden önce pili şarj etmeniz gerekir." id="0xC7E36C83" />
+  <string src="Bilgisayara bağlanılamadı.&#xA;Bilgisayarda bu sistem için veritabanı oluşturuluyor." id="0xEF8264A0" />
+  <string src="Bilgisayara bağlanılamadı.&#xA;İçerik Yöneticisi Asistanının bilgisayarda çalıştığından emin olun.&#xA;İçerik Yöneticisi Asistanı çalışırken, bildirim alanında bir simge görüntülenir." id="msg_error_connect_pc_start_cma_guide2" />
+  <string src="PS3™ sistemine bağlanılamadı." id="msg_error_connect_ps3" />
+  <string src="Sunucuya bağlanılamadı." id="msg_error_connect_server" />
+  <string src="Ciddi bir hata oluştu.&#xA;Yardım için teknik destek ekibiyle iletişime geçin." id="0x65E8C179" />
+  <string src="Dosya bozuk." id="msg_error_file_corrupted" />
+  <string src="Güncelleme dosyası bulunamıyor." id="0x1BC79B39" />
+  <string src="%1 ya da daha sonraki bir sürüm için güncelleme dosyası bulunamadı." id="0x3D51E1F3" />
+  <string src="PS Vita kartına erişilemiyor." id="0x97F5C722" />
+  <string src="PS Vita kartı takılı değil." id="0x45CEF25C" />
+  <string src="Hafıza kartı takılı değil." id="msg_error_no_mc" />
+  <string src="Bir hata oluştu." id="msg_error_occurred" />
+  <string src="Bilgisayarın bağlantısı kesildi." id="msg_error_pc_disconnected" />
+  <string src="PS3™ sisteminin bağlantısı kesildi." id="msg_error_ps3_disconnected" />
+  <string src="Zaman sınırı içerisinde sunucuya bağlanılamadı." id="msg_error_server_connect_timeout" />
+  <string src="Sunucu şu anda bakımda olduğu için çalışmıyor." id="msg_error_server_maintenance" />
+  <string src="Sistem yazılımında ciddi bir hata oluştu.&#xA;Sistem yeniden başlatılacak." id="0xF91B07B7" />
+  <string src="Bir sistem yazılımı hatası oluştu.&#xA;Sistem güvenli modda başlatıldı.&#xA;&#xA;Sorunu çözmek için bir sonraki ekranda görüntülenen menüden bir öğe seçin." id="0x40A9F32D" />
+  <string src="Bu sistem yazılımı bu sistemle birlikte kullanılamaz." id="0x5E4B250A" />
+  <string src="Hafıza Kartını Biçimlendir" id="msg_format_mc" />
+  <string src="Hafıza kartındaki tüm veriler silinecek.&#xA;Devam etmek istediğinizden emin misiniz?" id="0xBFC9F606" />
+  <string src="Hafıza kartlarındaki (dahili ve çıkarılabilir) tüm veriler silinecek.&#xA;Devam etmek istediğinizden emin misiniz?" id="0xC6EEDE60" />
+  <string src="Biçimlendiriliyor...&#xA;Hafıza kartını çıkarmayın ya da sistemi kapatmayın." id="0xA5B3C266" />
+  <string src="PS Vita kartı çıkarıldı." id="0x96F41016" />
+  <string src="Kullanıcı sözleşmesini kabul etmezseniz, güncellemeyi gerçekleştiremezsiniz.&#xA;Güncelleme işlemini iptal etmek istiyor musunuz?" id="0x1B35862A" />
+  <string src="Sistem yazılımının yeni bir sürümü mevcut." id="msg_new_updatefile_found" />
+  <string src="İleri" id="msg_next" />
+  <string src="Hayır" id="msg_no" />
+  <string src="Kabul Etme" id="msg_not_accept" />
+  <string src="Tamam" id="msg_ok" />
+  <string src="Hazırlanıyor..." id="0x110D24DB" />
+  <string src="Veritabanının yeniden oluşturulması bir kaç saat sürebilir.&#xA;Devam etmek istediğinizden emin misiniz?" id="0x119D4699" />
+  <string src="%1 sürümünün ya da daha sonraki bir sürümün güncelleme dosyasını içeren bir PS Vita kartı gerekir." id="0x39497B68" />
+  <string src="Sistemi Geri Yükle" id="msg_restore_system" />
+  <string src="Ayarlar, varsayılan ayarlarına geri yüklenecek ve sistem depolama alanındaki tüm veriler silinecek.&#xA;Devam etmek istediğinizden emin misiniz?" id="msg_restore_system_conf" />
+  <string src="Geri yükleniyor...&#xA;Sistemi kapatmayın." id="msg_restoring_notice" />
+  <string src="Güvenli Mod" id="0x20E507D9" />
+  <string src="* Bu menüyü çalıştırmak için bu sistemin düğmelerini kullanmanız gerekir." id="0x206E7194" />
+  <string src="Veritabanını Yeniden Oluştur" id="0x277AF085" />
+  <string src="Sistemi Yeniden Başlat" id="0x41F07F84" />
+  <string src="Sistem Güncelleme" id="msg_system_update" />
+  <string src="One or more settings are not valid." id="0xCBCC509C" />
+  <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
+  <string src="Update Using Storage Media" id="msg_tool_update_using_storage_media" />
+  <string src="Sistem yazılımını güncellemek istiyor musunuz?&#xA;&#xA;Kurulum sırasında sistemi kapatmayın. Yoksa sistem zarar görebilir.&#xA;Kurulum başladığında, sistem yazılımının önceki sürümüne geri dönemezsiniz." id="msg_update_conf" />
+  <string src="PS Vita Kartından Güncelle" id="msg_update_gc" />
+  <string src="Sistem yazılımının en son sürümü önceden kuruldu." id="msg_update_latest_ver" />
+  <string src="%1 Sürümündeki Yeni Özellikler" id="msg_update_new_features" />
+  <string src="Bilgisayara Bağlanarak Güncelle" id="msg_update_pc" />
+  <string src="PS3™ Sistemine Bağlanarak Güncelle" id="msg_update_ps3" />
+  <string src="Sistem Yazılımını Güncelle" id="msg_update_system_software" />
+  <string src="USB Depolama Cihazından Güncelle" id="0xA71C4358" />
+  <string src="%1 ya da daha sonraki bir sürüm için güncelleme dosyası içeren bir USB depolama cihazı bağlayın.&#xA;Kablosuz kontrol cihazı çıkarılabilir.&#xA;Güncelleme dosyasını Sony Interactive Entertainment web sitesinden indirebilirsiniz." id="0xE6CF0DB6" />
+  <string src="Güncelle" id="msg_update_vb" />
+  <string src="Sürüm %1" id="msg_version_variable" />
+  <string src="Lütfen bekleyin..." id="msg_wait" />
+  <string src="Evet" id="msg_yes" />
+</stringset>

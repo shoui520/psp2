@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Vil du avbryte nedlastingen?" id="0x2F994F56" />
+  <string src="Vil du avbryte nedlastingen?" id="0x8973C036" />
+  <string src="Følgende program vil lukkes." id="0xDBD996D0" />
+  <string src="For å laste ned kan du gå til [Nedlastingsliste]." id="0x7F4A477F" />
+  <string src="Du må ha en Wi-Fi-tilkobling for å laste ned dette innholdet." id="0x79FFD62E" />
+  <string src="Laster ned..." id="msg_downloading" />
+  <string src="Laster ned...&#xA;Ikke fjern PS Vita-kortet." id="msg_downloading_notice" />
+  <string src="Kunne ikke laste ned.&#xA;Sett inn et PS Vita-kort og prøv å laste ned på nytt." id="0xC5A15D9D" />
+  <string src="Kunne ikke laste ned.&#xA;Du må ha en Wi-Fi-tilkobling for å laste ned dette innholdet." id="0xD09E6F9D" />
+  <string src="Kunne ikke installere." id="0x77F396A2" />
+  <string src="Kunne ikke installere.&#xA;Fant ikke programmet for disse tilleggsdataene." id="0xBD7DC5C6" />
+  <string src="Kunne ikke installere.&#xA;Sett inn et PS Vita-kort og prøv å laste ned på nytt." id="0xA07D67EF" />
+  <string src="Gå til hjem-skjermen, velg [Innstillinger] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktiver dette systemet og oppdater deretter programmet. Du kan oppdatere programmet ved bruk av oppdateringsikonet på LiveArea™-skjermen." id="0xB80E5DBE" />
+  <string src="Kunne ikke finne programmet." id="0x351AC947" />
+  <string src="Følgende program vil starte og tilleggsdata vil bli installert.&#xA;Vil du fortsette?" id="0x1E313DB7" />
+  <string src="* Når tilleggsdata er installert, er de også tilgjengelig for andre programmer som bruker den." id="0x8548139A" />
+  <string src="Installerer..." id="msg_installing" />
+  <string src="%1 minutter gjenstår" id="msg_minutes_left_variable" />
+  <string src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" id="0x07EBF66D" />
+  <string src="PSM runtime-pakke" id="msg_psm_runtime" />
+  <string src="%1 sekunder gjenstår" id="0x95954687" />
+  <string src="Last ned tilleggsdataene på nytt." id="0x6C570743" />
+  <string src="For å installere disse tilleggsdataene, må du åpne LiveArea™-skjermen for dette programmet og deretter starte programmet." id="0x6FC5BC4A" />
+  <string src="Systemoppdatering" id="msg_system_update" />
+  <string src="Vil du lukke programmet og utføre oppdateringen?" id="0x7E5BFA07" />
+</stringset>

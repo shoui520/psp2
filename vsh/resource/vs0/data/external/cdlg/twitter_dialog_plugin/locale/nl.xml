@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Het gebruik van deze functie is niet toegestaan voor je Twitter-account." id="0x30064EF1" />
+  <string src="Het gebruik van deze functie is niet toegestaan voor je account." id="msg_error_use_this_service_subaccount" />
+  <string src="Wil je deze applicatie toegang geven tot Twitter?" id="msg_twi_allow_access_from_this_application_conf" />
+  <string src="Als je deze instelling later wilt wijzigen, ga je naar het beginscherm en selecteer je [Instellingen] &gt; [PlayStation™Network] &gt; [Twitter]." id="msg_twi_change_this_setting_later_guide" />
+  <string src="De gebruikersnaam/e-mailadres of wachtwoord is incorrect." id="0xD191B101" />
+  <string src="Als je je Twitter-accountgegevens op dit systeem opslaat, kun je tweeten vanaf applicaties die Twitter ondersteunen.&#xA;Wil je je Twitter-accountgegevens op dit systeem opslaan?" id="msg_twi_no_bind" />
+  <string src="Tweeten" id="msg_twi_tweet" />
+  <string src="Tik hier om een tweet te maken" id="msg_twi_tweet_guide" />
+  <string src="Selecteer hier om een tweet te maken" id="msg_twi_tweet_guide_tv" />
+</stringset>

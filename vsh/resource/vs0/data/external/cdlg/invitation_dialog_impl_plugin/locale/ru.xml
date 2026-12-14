@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Добавить получателя" id="0xF92C8D5D" />
+  <string src="Добавить" id="msg_add_vb" />
+  <string src="Уже используется" id="msg_already_used" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Сейчас нельзя присоединиться к этому сеансу игры.&#xA;Повторите попытку позже." id="0xE5278FA5" />
+  <string src="Сообщение, которое вы создаете, будет удалено.&#xA;Продолжить?" id="0x08502E93" />
+  <string src="Отправлено из системы PS3™." id="0x415CD0EE" />
+  <string src="Изменить" id="msg_edit_vb" />
+  <string src="Прошло времени" id="msg_elapsed_time" />
+  <string src="Прошло времени: %1" id="0x8C111A52" />
+  <string src="Введите сетевой идентификатор." id="0x5705C250" />
+  <string src="Невозможно добавить заблокированного игрока в число получателей." id="0xB84276B7" />
+  <string src="Невозможно пригласить игроков – сеанс игры уже закончился." id="0x1DD3CE6E" />
+  <string src="Не удалось отобразить всю информацию.&#xA;Сообщение слишком велико." id="0xF2EB0383" />
+  <string src="Не удалось присоединиться к сеансу игры.&#xA;Сеанс игры не существует." id="0xC13237B6" />
+  <string src="Недостаточно оперативной памяти." id="0x07E31811" />
+  <string src="Максимальное количество файлов, которые можно вложить в сообщение: %1." id="0x9A7FBA71" />
+  <string src="Файл, который вы пытались отправить, был удален." id="0x0FF29FE2" />
+  <string src="Слишком большой размер вложенного файла." id="msg_error_message_file_size_over" />
+  <string src="Следующий сетевой идентификатор не зарегистрирован.&#xA;Убедитесь, что введен правильный сетевой идентификатор." id="0x74D14C19" />
+  <string src="Не удалось обновить." id="0x5514BA2D" />
+  <string src="Не удалось отправить сообщение." id="0x2C7000CB" />
+  <string src="Не удалось отправить сообщение.&#xA;Ваша папка [Отправленные] заполнена." id="0xA4C7852C" />
+  <string src="Сообщение слишком велико." id="0x9D708FCB" />
+  <string src="Этот файл несовместим с данным приложением." id="0xF98E171F" />
+  <string src="Истекает %1" id="msg_expire_variable" />
+  <string src="Друзья" id="msg_friends" />
+  <string src="Друзья Друзей" id="msg_friends_of_friends" />
+  <string src="От кого" id="msg_from" />
+  <string src="Этот объект больше недоступен." id="0xD248462C" />
+  <string src="Только приглашенные игроки" id="msg_invited_players_only" />
+  <string src="Присоединиться к сеансу игры" id="0x8B86CCB8" />
+  <string src="Сообщения" id="msg_messages" />
+  <string src="Вы получили приглашение." id="0x8CEF111B" />
+  <string src="Сетевой идентификатор" id="msg_online_id" />
+  <string src="Введите от 3 до 16 символов." id="0xE38ABDC6" />
+  <string src="Можно использовать буквы и цифры, а также знаки дефиса (-) и подчеркивания (_)." id="0xF95C5E43" />
+  <string src="Первым символом должна быть буква." id="0x780F5C22" />
+  <string src="Тусовка" id="msg_party_party" />
+  <string src="Игроки: %1" id="0xAC30F199" />
+  <string src="Игроки в сеансе игры" id="0x06FA09E9" />
+  <string src="В этом сеансе игры можно участвовать только на данной системе." id="0xCDB7ACFA" />
+  <string src="Повторно введите сетевой идентификатор и убедитесь, что он соответствует следующим условиям:" id="0x61E9A49C" />
+  <string src="Хронология общих игр" id="msg_shared_play_history" />
+  <string src="Запустить эту игру" id="msg_start_this_game" />
+  <string src="Статус" id="msg_status" />
+  <string src="Игрок" id="msg_title_player" />
+  <string src="Кому" id="msg_to" />
+  <string src="Обновлен" id="msg_updated" />
+  <string src="Посмотреть все" id="msg_view_all" />
+</stringset>

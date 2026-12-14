@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Lägg till CardDAV-konto" id="msg_add_carddav_account" />
+  <string src="Lägg till kontakt" id="msg_add_contact" />
+  <string src="Lägg till CardDAV-konto" id="0x7081C28A" />
+  <string src="Adress" id="msg_address" />
+  <string src="Avancerade inställningar" id="msg_advanced_settings" />
+  <string src="Tillbaka" id="msg_back" />
+  <string src="Vill du synkronisera kontakterna med följande kontos server?" id="0x9E3D5B48" />
+  <string src="CardDAV-inställningar" id="msg_carddav_settings" />
+  <string src="Kontrollerar..." id="msg_checking" />
+  <string src="Kontaktlista" id="msg_contact_list" />
+  <string src="Om du raderar det här CardDAV-kontot kommer alla kontakter som har lagts till det här CardDAV-kontot också att raderas från lagringsminnet.&#xA;Vill du fortsätta?" id="0x775DEEF8" />
+  <string src="De markerade kontakterna kommer att raderas.&#xA;Vissa av kontakterna kommer också att raderas från CardDAV-kontots server." id="0xAE684A86" />
+  <string src="De markerade kontakterna kommer att raderas." id="0x689F4D1C" />
+  <string src="Radera det här CardDAV-kontot" id="msg_delete_this_carddav_account" />
+  <string src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" id="msg_directbar" />
+  <string src="Redigera" id="msg_edit_vb" />
+  <string src="E-postkontot har lagts till.&#xA;&#xA;Vill du synkronisera kontakterna med det här kontots server?&#xA;Du kan ändra den här inställningen i [CardDAV-inställningar] från kontaktlistan när som helst." id="0xED096C8B" />
+  <string src="E-postadress" id="msg_email_address" />
+  <string src="Du kan inte lägga till fler e-postadresser." id="0x65455417" />
+  <string src="Du kan lägga till upp till %1 e-postadresser i en kontakt." id="0xC8F9E3BB" />
+  <string src="E-postadresser" id="msg_email_addresses" />
+  <string src="Kan inte lägga till fler CardDAV-konton." id="0x193D6E5E" />
+  <string src="Kunde inte radera vissa kontakter." id="0x9F737982" />
+  <string src="Du måste ange ett namn och en e-postadress." id="0xE5A28731" />
+  <string src="Kunde inte uppdatera." id="0x5514BA2D" />
+  <string src="Det här CardDAV-kontot har redan lagts till." id="0xA80498C0" />
+  <string src="Kunde inte uppdatera kontakten på servern." id="0x5186B12C" />
+  <string src="Förnamn" id="msg_first_name" />
+  <string src="Formatera kontaktdatabasen" id="msg_format_contact_database" />
+  <string src="Om du formaterar kontaktdatabasen kommer alla kontakter att raderas och CardDAV-inställningarna kommer att återställas till standardvärden.&#xA;Är du säker på att du vill fortsätta?" id="0x8463E056" />
+  <string src="Efternamn" id="msg_last_name" />
+  <string src="Sökväg" id="msg_location" />
+  <string src="Du kan lägga till upp till %1 CardDAV-konton i det här systemet och synkronisera dina kontakter med servern.&#xA;Lägg till ett CardDAV-konto." id="0x938DC0E8" />
+  <string src="Du har inga kontakter." id="msg_no_contacts" />
+  <string src="Du kan inte synkronisera kontakter med det här CardDAV-kontot.&#xA;Vill du lägga till det här CardDAV-kontot?" id="0x5B99FF93" />
+  <string src="Primärt CardDAV-konto" id="msg_primary_carddav_account" />
+  <string src="Servernamn" id="msg_server_name" />
+  <string src="Inställningar" id="msg_settings" />
+  <string src="Kunde inte synkronisera med servern." id="0x9416F876" />
+  <string src="Synkroniserar kontakter med servern..." id="0x829E1871" />
+  <string src="Vill du redigera de avancerade inställningarna för det här CardDAV-kontot?" id="0xBD83C0A0" />
+  <string src="Det här systemet" id="msg_this_system" />
+  <string src="よみ" id="0x013E66FF" />
+</stringset>

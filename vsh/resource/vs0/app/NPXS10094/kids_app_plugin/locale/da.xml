@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Om PlayStation™Network" id="0xD9934F0C" />
+  <string src="PlayStation™Network er en online-service til at få mere til PlayStation®-produkter.&#xA;&#xA;Ved at oprette Sony Entertainment Network-konto og logge ind på PlayStation™Network, kan kontoindehaveren foretage følgende handlinger:" id="0x93BF7876" />
+  <string src="Chatte eller udveksle meddelelser med andre spillere" id="0x4184C1B6" />
+  <string src="Blive venner med andre spillere" id="0xB0EDC2CF" />
+  <string src="Spille online spil" id="0x3F6D80B4" />
+  <string src="Handl i PlayStation®Store" id="0x05716C91" />
+  <string src="Du kan for dit barns konto (underkonto) indstille en månedlig forbrugsgrænse og begrænse brugen af chat-funktioner." id="0x9BF6078B" />
+  <string src="Bedømmelser og forældrekontrol" id="msg_about_ratings_pc" />
+  <string src="Niveau %1: %2 år eller ældre" id="0x165FC81E" />
+  <string src="De viste aldre er kun omtrentlige. Skift indstillingen til et niveau, der egner sig til dit barn." id="0xE2C12B9A" />
+  <string src="Tilbage" id="msg_back" />
+  <string src="Dette program er til visning af internethjemmesider." id="0x92B38D91" />
+  <string src="Du kan forlænge eller reducere, hvor lang tid dit barn kan spille på systemet i dag." id="0xFAC97F49" />
+  <string src="Skift adgangskode" id="msg_change_passcode" />
+  <string src="Systemet lukker alle anvendte programmer for at afspejle ændringerne i dine indstillinger.&#xA;Ønsker du at fortsætte?" id="0xD9C87BDD" />
+  <string src="Begræns ikke" id="msg_do_not_restrict" />
+  <string src="Dette program er til visning, afsendelse og modtagelse af e-mails med din e-mail-konto." id="0xFBFD1826" />
+  <string src="http://doc.dl.playstation.net/doc/legal/" id="0xC4661A3B" />
+  <string src="Funktioner" id="msg_features" />
+  <string src="Begræns pr. dag" id="0x8FEEBD4B" />
+  <string src="Fredag" id="msg_friday_cap" />
+  <string src="Spil" id="msg_games" />
+  <string src="Vink" id="msg_hint" />
+  <string src="Timer" id="msg_hours" />
+  <string src="Niveau %1" id="msg_level_variable" />
+  <string src="Tryk på PS-knappen for at gå tilbage til LiveArea™-skærmen." id="0x4AEAF53B" />
+  <string src="Positionsdata" id="msg_location_data" />
+  <string src="Minutter" id="msg_minutes" />
+  <string src="Mandag" id="msg_monday_cap" />
+  <string src="Sluk" id="msg_off" />
+  <string src="Pr. dag: Op til %1" id="0x39CAF7B7" />
+  <string src="Forældrekontrol" id="msg_parental_controls" />
+  <string src="Blokeret" id="0x32400CCC" />
+  <string src="Begræns brug af systemets funktioner." id="0x029D5E3F" />
+  <string src="Spil med de følgende bedømmelser kan spilles." id="0xD096DC8A" />
+  <string src="Begrænse brugen af spil og videoer baseret på det følgende niveau." id="0xD2B0C909" />
+  <string src="Med dette program kan du begrænse hvor længe dit barn kan spille, og hvilke funktioner dit barn kan bruge på systemet." id="0xE6D0BF6E" />
+  <string src="Positionsdata hentes fra GPS, Wi-Fi-adgangspunkter og mobilnetværksantenner og bruges på forskellige måder af visse programmer. Hvis du ikke blokerer brugen af positionsdata, kan dit barns position opdages af andre." id="0xD043B4A2" />
+  <string src="Positionsdata hentes fra Wi-Fi-adgangspunkter og bruges på forskellige måder af visse programmer. Hvis du ikke blokerer brugen af positionsdata, kan dit barns position opdages af andre." id="0xBC0B7FC3" />
+  <string src="Ikke blokeret" id="0x803D03B1" />
+  <string src="Ikke begrænset" id="0xB6D777DC" />
+  <string src="Delvis blokeret" id="0x0E688EA2" />
+  <string src="Begræns, hvor længe der kan spilles på systemet." id="0x012FE234" />
+  <string src="Begrænset iflg. dag" id="0xD65B305D" />
+  <string src="Ændr for i dag" id="0x8E1028D4" />
+  <string src="Du kan forlænge eller reducere, hvor lang tid dit barn kan spille på systemet i dag. Denne indstilling gælder til midnat." id="0xC2BFDE31" />
+  <string src="* Du kan abonnere på en sikkerhedstjeneste, der forhindrer dit barn i at få adgang til skadelige websteder." id="0x6C2BE848" />
+  <string src="Spillevarighed" id="0xD13E80E5" />
+  <string src="* Spillevarighed inkluderer ikke tiden, når dette program bruges, eller når systemsoftwaren opdateres." id="0xFD88A493" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+  <string src="Dette program er beregnet til online-køb af indhold såsom spil og videoer. Der kan også downloades gratis spildemoer og kampagnevideoer." id="0xE7040418" />
+  <string src="Resterende tid" id="msg_remaining_duration" />
+  <string src="Resterende tid, hvor du kan spille i dag" id="0x142EC76A" />
+  <string src="Begræns i alt pr. dag" id="0x5B99501D" />
+  <string src="Lørdag" id="msg_saturday_cap" />
+  <string src="Søndag" id="msg_sunday_cap" />
+  <string src="Torsdag" id="msg_thursday_cap" />
+  <string src="Til forælder eller værge" id="msg_to_parent" />
+  <string src="Trend Micro Web Security" id="msg_trendmicro" />
+  <string src="Tirsdag" id="msg_tuesday_cap" />
+  <string src="Brugervejledning" id="msg_users_guide" />
+  <string src="Onsdag" id="msg_wednesday_cap" />
+</stringset>

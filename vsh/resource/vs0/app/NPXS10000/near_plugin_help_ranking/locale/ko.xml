@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="도움말" id="0x8C1E0C5C" />
+  <string src="체크 표시" id="msg_near_check_mark" />
+  <string src="&quot;!&quot; 마크" id="0xF94F303E" />
+  <string src="친구 순위" id="0x3F4EEDC6" />
+  <string src="게임 아이콘" id="msg_near_game_icon" />
+  <string src="하트 마크" id="msg_near_heart_mark" />
+  <string src="자신이 가지고 있는 게임이 표시됩니다." id="0x94F8FAC5" />
+  <string src="처음 발견한 게임에 표시됩니다." id="0x8E508330" />
+  <string src="친구들이 어떤 게임을 플레이하고 있는지에 대한 순위입니다." id="0xDD88C089" />
+  <string src="탭하면 [플레이어의 목소리]를 볼 수 있습니다." id="0x79CB3FA4" />
+  <string src="몰입도가 높은 게임에 표시됩니다." id="0x6191C5C1" />
+  <string src="[레이더] 화면에서 표시된 장소에서 어떤 게임을 플레이하고 있는지에 대한 순위입니다." id="0xFEA5A8E2" />
+  <string src="탭하면 해당 게임을 플레이하고 있는 친구의 리스트를 볼 수 있습니다." id="0xD858E0CD" />
+  <string src="지금까지의 이동해온 장소에서 어떤 게임이 플레이되고 있는지에 대한 순위입니다." id="0xA7536C22" />
+  <string src="탭하면 몰입도가 높은 순으로 게임을 정렬합니다." id="0x41997C70" />
+  <string src="탭하면 플레이하고 있는 인원수가 많은 순으로 게임을 정렬합니다." id="0x8184DBD5" />
+  <string src="탭하면 플레이하고 있는 친구의 수가 많은 순으로 게임을 정렬합니다." id="0x2E76C2BC" />
+  <string src="플레이하고 있는 인원수가 크게 증가한 게임에 표시됩니다." id="0x4E1BE289" />
+  <string src="이전보다순위가 오른 게임에 표시됩니다." id="0x3F408157" />
+  <string src="플레이하고 있는 친구의 인원수" id="0x0F0966E7" />
+  <string src="몰입도로 정렬하기" id="msg_near_sort_by_buzz_rating" />
+  <string src="인원수로 정렬하기" id="0xB600331C" />
+  <string src="친구 인원수로 정렬하기" id="0xA8555522" />
+  <string src="이 장소에서의 순위" id="0x7DED3C32" />
+  <string src="종합 순위" id="0x23E569EF" />
+  <string src="업 마크" id="0x243F4F8D" />
+</stringset>

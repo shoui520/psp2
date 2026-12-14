@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="0x108685D1">
+  <templatetable>
+    <template id="template_content_zone_layout">
+      <group id="gate">
+        <layout_hint pos="240, 16, 0" />
+      </group>
+      <group id="frame1">
+        <layout_hint pos="-163, 87, 0" size="446, 154" />
+      </group>
+      <group id="frame2">
+        <layout_hint pos="-163, -55, 0" size="446, 109" />
+      </group>
+      <group id="frame3">
+        <layout_hint pos="-288, -160, 0" size="196, 58" />
+      </group>
+      <group id="frame4">
+        <layout_hint pos="0, -231, 0" size="772, 30" />
+      </group>
+    </template>
+  </templatetable>
+</resource>

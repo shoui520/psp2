@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Internet-Browser" id="0x14258F7F" />
+  <string src="Hilfe" id="0x8C1E0C5C" />
+  <string src="Häkchen-Symbol" id="msg_near_check_mark" />
+  <string src="&quot;!&quot;-Symbol" id="0xF94F303E" />
+  <string src="Spielsymbol" id="msg_near_game_icon" />
+  <string src="Attraktivität" id="0xCF1A4775" />
+  <string src="Das ist die durchschnittliche Attraktivitätswertung. Die Attraktivität eines Spiels sagt dir, wie toll die Leute das Spiel finden." id="0x1CD51E94" />
+  <string src="Wird neben Spielen angezeigt, die du besitzt." id="0x94F8FAC5" />
+  <string src="Wird neben Spielen angezeigt, die du zum ersten Mal entdeckt hast." id="0x8E508330" />
+  <string src="Tippen, um das Spiel zu beginnen." id="0x5D032341" />
+  <string src="Tippen, um den Internet-Browser zu öffnen und nach dem Spieltitel zu suchen." id="0x13BD174B" />
+  <string src="Zeigt die Anzahl der in der Nähe befindlichen Leute an, die das Spiel spielen." id="0xE6B159AF" />
+  <string src="Damit kannst du sehen, was die Leute, die das Spiel gespielt haben, darüber denken." id="0xD0BE1484" />
+  <string src="Tippen zeigt dir die Emoticons von Leuten, die du getroffen hast." id="0xBE8D3868" />
+  <string src="Tippen zeigt dir die Emoticons von Leuten, mit denen du im PlayStation®Network gespielt hast." id="0x538EE0C4" />
+  <string src="Tippen zeigt dir die Emoticons deiner Freunde." id="0xDEAD7FEB" />
+  <string src="Tippen, um zum PlayStation®Store zu gehen und Informationen über das Spiel zu erhalten." id="0x888B93C9" />
+  <string src="Anzahl spielender Leute" id="msg_near_number_of_people_playing" />
+  <string src="Spielermeinung" id="0xACA4E230" />
+  <string src="Freunde" id="0x09C00D56" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+</stringset>

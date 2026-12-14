@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="연령제한에 의해 위치 데이터의 이용이 허용되지 않습니다." id="0x10601D30" />
+  <string src="고객님의 국가/지역에서는 위치 데이터의 이용이 허용되지 않습니다." id="0x5AAF0082" />
+  <string src="자녀보호 기능에 의해 위치 데이터의 이용이 허용되지 않습니다." id="0xE1FE3C09" />
+  <string src="위치 데이터" id="msg_location_data" />
+  <string src="이 설정을 켜기로 하면 선택한 애플리케이션에서의 위치 데이터 이용을 허용하게 됩니다. 위치 데이터는 GPS, Wi-Fi 액세스 포인트 및 이동통신 네트워크 기지국에서 취득합니다." id="msg_location_data_info" />
+  <string src="이 설정을 켜기로 하면 선택한 애플리케이션에서의 위치 데이터 이용을 허용하게 됩니다. 위치 데이터는 Wi-Fi 액세스 포인트에서 취득합니다." id="msg_location_data_info_wifi" />
+  <string src="위치 데이터 이용하기" id="msg_use_location_data" />
+</stringset>

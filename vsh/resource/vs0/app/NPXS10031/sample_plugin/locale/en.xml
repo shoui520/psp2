@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Connect your &quot;VITA&quot; system to a PC using a USB cable." id="msg_guide" />
+  <string src="Install [Content Manager Assistant] on your PC, and only then connect the &quot;VITA&quot; system to a PC with a USB cable.&#xA;You can download [Content Manager Assistant] from the following website." id="msg_connect_pc_install_cma_guide" />
+  <string src="No memory card is inserted.&#xA;You must insert a memory card before starting this application." id="0x4DF6D49E" />
+  <string src="Could not find the application." id="0x351AC947" />
+  <string src="Exit" id="msg_exit" />
+  <string src="File Receive.." id="0x75E1D4F9" />
+  <string src="Expand Package.." id="msg_state_exec_expand" />
+  <string src="Promoting.." id="msg_state_exec_promote" />
+  <string src="failed.." id="0xC76783C3" />
+  <string src="failed (Invalid File)" id="0x078DE111" />
+  <string src="Succeeded!" id="0x1A12CE52" />
+  <string src="OK" id="msg_ok" />
+  <string src="The selected package will be installed." id="0x246A0EB9" />
+  <string src="The following package will be installed." id="msg_conf_install_pkg" />
+  <string src="Successful" id="msg_successful" />
+  <string src="Failed" id="msg_failed" />
+  <string src="Do you want to cancel this installation?" id="msg_conf_cancel_install_pkg" />
+  <string src="There are no packae files." id="msg_no_pkg_file" />
+  <string src="Clear All" id="msg_clear_all" />
+  <string src="Copying the saved data.." id="msg_copying_saved_data" />
+  <string src="Deleting the saved data.." id="msg_deleting_saved_data" />
+  <string src="Executing.." id="msg_executing" />
+  <string src="Savedata was not found." id="0x01EB4F15" />
+  <string src="Invalid savedata format." id="0xF6D3D8AE" />
+  <string src="User %1 does not exist." id="0x2236C9A4" />
+  <string src="Application %1 is not installed." id="0x53B46102" />
+  <string src="No application using savedata %1 is installed." id="0xDF546EB4" />
+  <string src="There is not enough free space on the memory card." id="0x2C5F1D5E" />
+  <string src="Could not delete some savedata." id="0x9D777676" />
+</stringset>

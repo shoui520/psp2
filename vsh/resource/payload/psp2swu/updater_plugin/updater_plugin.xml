@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="updater_plugin">
+  <pagetable>
+    <page id="page_bg">
+      <plane style="plane_style1" id="plane_bg" texture="tex_settings_bg">
+        <layout_hint alpha="1" align="0, 2, 0" size="960, 544, 0" id="landscape" pos="0, 272, 0" />
+      </plane>
+      <plane style="plane_style1" id="header" texture="tex_header_separator">
+        <layout_hint alpha="1" align="0, 2, 0" size="960, 2, 0" id="landscape" pos="0, 208, 0" />
+      </plane>
+    </page>
+    <page id="0x443F6BEE">
+      <text selection_mode="0" style="text_title" id="0x35E86C67" label="msg_system_update">
+        <layout_hint align="0, 2, 0" pos="0, 272, 0" adjust="0, 0, 0" alpha="1" id="type1" size="780, 64, 0" />
+      </text>
+      <box id="0xB4144FD3">
+        <layout_box space="8" pos="0, 8" space_adjust="0" adjust="0, 0, 0" layout_type="2" id="0x7261693A" children_align_x="2" size="780, 64, 0" />
+        <busyindicator style="style_busyindicator" id="0xC2D50EE4" texture="_common_texture_busy">
+          <layout_hint size="32, 32, 0" />
+        </busyindicator>
+        <text style="0x7FFAF11D" id="0x135F08CF" label="msg_wait">
+          <layout_hint align="1, 0, 0" adjust="2, 2, 0" size="780, 80" />
+        </text>
+      </box>
+    </page>
+    <page id="0x2F3A480D">
+      <text selection_mode="0" style="text_title" id="0xE25D8102" label="msg_system_update">
+        <layout_hint align="0, 2, 0" pos="0, 272, 0" adjust="0, 0, 0" alpha="1" id="type1" size="780, 64, 0" />
+      </text>
+      <box id="0xA6B045A1">
+        <layout_box origin="0, 2" bottom_margin="0" boundary_mode_y="1" align="0, 2, 0" space="50" top_margin="0" pos="0, 178" space_adjust="0" adjust="0, 0, 0" layout_type="1" size="780, 356, 0" id="0x5B63469B" children_align_y="2" />
+        <text style="0x236E9CEB" id="0x236E9CEB" label="msg_update_updating_auto_restart">
+          <layout_hint align="0, 2, 0" adjust="2, 2, 0" size="780, 156, 0" />
+        </text>
+        <progressbar style="_common_default_style_progressbar" label_pos_mode="4" w_label="text_label" label_mode="0" id="progressbar" signal_anim="1">
+          <layout_hint id="0x07B6BF73" size="780, 44, 0" />
+          <text style="0x23F46CEE" id="text_label">
+            <layout_hint adjust="2, 2, 2" id="0x07B6BF73" />
+          </text>
+          <text style="0xD309E5F1" id="0x6A203912" label="msg_minutes_left_variable">
+            <layout_hint size="0, 0, 0" align="2, 1, 0" adjust="2, 2, 0" anchor="2, 2" id="0xDA39A3EE" />
+          </text>
+        </progressbar>
+      </box>
+    </page>
+    <page id="page_wizard_bg" template="0x332962AF" />
+    <page id="page_wizard_fg" />
+  </pagetable>
+  <styletable>
+    <style_plane color="1, 1, 1, 1" id="plane_style1" planeobj="plane_obj1">
+      <planeobj id="plane_obj1" />
+    </style_plane>
+    <style_text textobj="textobj" id="text_title">
+      <textobj font_size="32" bold="1" align_y="1" align_x="1" back_color="1, 1, 0, 0" color="1, 1, 1, 1" id="textobj" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="0x1DB2FFDC" id="0x7FFAF11D">
+      <textobj font_size="28" align_y="1" align_x="0" color="1, 1, 1, 1" word_wrap="1" id="0x1DB2FFDC" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="0x1DB2FFDC" id="0x236E9CEB">
+      <textobj font_size="28" align_y="1" align_x="0" color="1, 1, 1, 1" line_pitch="40" word_wrap="1" id="0x1DB2FFDC" />
+    </style_text>
+    <style_progressbar base_obj="base_obj_style" bar_fore_obj="0x582BB3CA" id="0x0EE98F6D">
+      <planeobj color="1, 1, 1, 1" id="base_obj_style" />
+      <planeobj color="0, 0.8, 0.3, 1" id="0x582BB3CA" />
+    </style_progressbar>
+    <style_text textobj="textobj_style" id="0x23F46CEE">
+      <textobj font_size="24" id="textobj_style" />
+    </style_text>
+    <style_text textobj="textobj" id="0xD309E5F1">
+      <textobj color="1, 1, 1, 1" align_x="1" font_size="24" id="textobj" text_align="0" />
+    </style_text>
+    <style_busyindicator ball_size="8" id="style_busyindicator" />
+  </styletable>
+  <texturetable>
+    <texture origsize="106988" src="texture/tex_settings_bg.png" type="texture/png" id="tex_settings_bg" />
+    <texture origsize="3152" src="texture/tex_header_separator.gim" type="texture/gim" id="tex_header_separator" />
+  </texturetable>
+  <stringtable>
+    <locale origsize="3456" src="locale/en.xml" id="en" />
+    <locale origsize="3456" src="locale/en-gb.xml" id="en-gb" />
+    <locale origsize="2905" src="locale/ja.xml" id="ja" />
+    <locale origsize="3648" src="locale/fr.xml" id="fr" />
+    <locale origsize="3744" src="locale/es.xml" id="es" />
+    <locale origsize="3824" src="locale/de.xml" id="de" />
+    <locale origsize="3760" src="locale/it.xml" id="it" />
+    <locale origsize="3760" src="locale/nl.xml" id="nl" />
+    <locale origsize="3648" src="locale/pt-br.xml" id="pt-br" />
+    <locale origsize="3632" src="locale/pt.xml" id="pt" />
+    <locale origsize="3600" src="locale/ru.xml" id="ru" />
+    <locale origsize="2718" src="locale/ko.xml" id="ko" />
+    <locale origsize="2302" src="locale/zh-t.xml" id="zh-t" />
+    <locale origsize="2308" src="locale/zh-s.xml" id="zh-s" />
+    <locale origsize="3760" src="locale/fi.xml" id="fi" />
+    <locale origsize="3712" src="locale/sv.xml" id="sv" />
+    <locale origsize="3488" src="locale/da.xml" id="da" />
+    <locale origsize="3680" src="locale/no.xml" id="no" />
+    <locale origsize="3840" src="locale/pl.xml" id="pl" />
+    <locale origsize="3360" src="locale/tr.xml" id="tr" />
+  </stringtable>
+</resource>

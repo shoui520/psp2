@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Kopyalama Durumu" id="msg_copy_status" />
+  <string src="Ekranda Göster" id="msg_display_on_screen" />
+  <string src="İndirme Durumu" id="msg_download_status" />
+  <string src="Arkadaşlık İstekleri" id="msg_friend_requests" />
+  <string src="Bildirim Göstergesini Işıklandır" id="msg_light_up_notification_lamp" />
+  <string src="PS Düğmesini Işıklandır" id="msg_light_up_psbutton" />
+  <string src="Sesle Uyar" id="msg_make_sound" />
+  <string src="Bildirim Uyarılarını Etkinleştir" id="msg_notification_alert" />
+  <string src="Bildirimler" id="msg_notifications" />
+  <string src="Arkadaşların Çevrimiçi Durumu" id="msg_online_status_friends" />
+  <string src="LiveArea™ Ekranı Yenileme Durumu" id="msg_update_status_livearea" />
+</stringset>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Lisää CardDAV-tili" id="msg_add_carddav_account" />
+  <string src="Lisää yhteystieto" id="msg_add_contact" />
+  <string src="Lisää CardDAV-tili" id="0x7081C28A" />
+  <string src="Osoite" id="msg_address" />
+  <string src="Lisäasetukset" id="msg_advanced_settings" />
+  <string src="Takaisin" id="msg_back" />
+  <string src="Haluatko synkronoida yhteystiedot seuraavan tilin palvelimen kanssa?" id="0x9E3D5B48" />
+  <string src="CardDAV-asetukset" id="msg_carddav_settings" />
+  <string src="Tarkistetaan..." id="msg_checking" />
+  <string src="Yhteystietoluettelo" id="msg_contact_list" />
+  <string src="Jos poistat tämän CardDAV-tilin, myös kyseiselle CardDAV-tilille lisätyt yhteystiedot poistetaan järjestelmän tallennustilasta.&#xA;Haluatko jatkaa?" id="0x775DEEF8" />
+  <string src="Valitut yhteystiedot poistetaan.&#xA;Osa yhteystiedoista poistetaan myös CardDAV-tilin palvelimelta." id="0xAE684A86" />
+  <string src="Valitut yhteystiedot poistetaan." id="0x689F4D1C" />
+  <string src="Poista tämä CardDAV-tili" id="msg_delete_this_carddav_account" />
+  <string src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" id="msg_directbar" />
+  <string src="Muokkaa" id="msg_edit_vb" />
+  <string src="Sähköpostitili on lisätty.&#xA;&#xA;Haluatko synkronoida yhteystiedot tämän tilin palvelimen kanssa?&#xA;Voit muuttaa tätä asetusta milloin tahansa yhteystietoluettelon kohdassa [CardDAV-asetukset]." id="0xED096C8B" />
+  <string src="Sähköpostiosoite" id="msg_email_address" />
+  <string src="Et voi lisätä enempää sähköpostiosoitteita." id="0x65455417" />
+  <string src="Voit lisätä yhteystietoon enintään %1 sähköpostiosoitetta." id="0xC8F9E3BB" />
+  <string src="Sähköpostiosoitteet" id="msg_email_addresses" />
+  <string src="CardDAV-tilejä ei voida enää lisätä." id="0x193D6E5E" />
+  <string src="Joitain yhteystietoja ei voitu poistaa." id="0x9F737982" />
+  <string src="Sinun on annettava nimesi ja sähköpostiosoitteesi." id="0xE5A28731" />
+  <string src="Virkistys epäonnistui." id="0x5514BA2D" />
+  <string src="Tämä CardDAV-tili on jo lisätty." id="0xA80498C0" />
+  <string src="Palvelimella olevaa yhteystietoa ei voitu päivittää." id="0x5186B12C" />
+  <string src="Etunimi" id="msg_first_name" />
+  <string src="Alusta yhteystietojen tietokanta" id="msg_format_contact_database" />
+  <string src="Jos alustat yhteystietojen tietokannan, kaikki yhteystiedot poistetaan ja CardDAV-asetukset palautetaan oletusarvoihin.&#xA;Oletko varma, että haluat jatkaa?" id="0x8463E056" />
+  <string src="Sukunimi" id="msg_last_name" />
+  <string src="Sijainti" id="msg_location" />
+  <string src="Voit lisätä enintään %1 CardDAV-tiliä tähän järjestelmään ja synkronoida yhteystietosi palvelimen kanssa.&#xA;Lisää CardDAV-tili." id="0x938DC0E8" />
+  <string src="Sinulla ei ole yhteystietoja." id="msg_no_contacts" />
+  <string src="Et voi synkronoida yhteystietoja tämän CardDAV-tilin kanssa.&#xA;Haluatko lisätä tämän CardDAV-tilin?" id="0x5B99FF93" />
+  <string src="Ensisijainen CardDAV-tili" id="msg_primary_carddav_account" />
+  <string src="Palvelimen nimi" id="msg_server_name" />
+  <string src="Asetukset" id="msg_settings" />
+  <string src="Palvelimen kanssa ei voitu synkronoida." id="0x9416F876" />
+  <string src="Synkronoidaan yhteystietoja palvelimen kanssa..." id="0x829E1871" />
+  <string src="Haluatko muokata tämän CardDAV-tilin lisäasetuksia?" id="0xBD83C0A0" />
+  <string src="Tämä järjestelmä" id="msg_this_system" />
+  <string src="よみ" id="0x013E66FF" />
+</stringset>

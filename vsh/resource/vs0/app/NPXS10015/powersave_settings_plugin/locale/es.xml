@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tras 1 hora" id="msg_after_1hour" />
+  <string src="Tras 2 horas" id="msg_after_2hours" />
+  <string src="Tras 3 horas" id="msg_after_3hours" />
+  <string src="Tras 4 horas" id="msg_after_4hours" />
+  <string src="Tras 1 minuto" id="0x8CDE6F08" />
+  <string src="Tras %1 minutos" id="0x190A08AC" />
+  <string src="Entrar en modo de espera automáticamente" id="msg_enter_standby_mode_automatically" />
+  <string src="Apagado" id="msg_off" />
+  <string src="Ajustes de ahorro de energía" id="msg_power_saving_settings" />
+  <string src="Desactivar mandos inalámbricos automáticamente" id="msg_turn_off_wireless_controller_automatically" />
+  <string src="Usar Wi-Fi en modo de ahorro de energía" id="msg_wifi_power_save_mode" />
+</stringset>

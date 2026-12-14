@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Zu wenig Betriebsspeicher." id="0x07E31811" />
+  <string src="Keine Speicherkarte eingesteckt." id="msg_error_no_mc" />
+  <string src="Anzeigen dieses Bildes nicht möglich." id="0x35F8E580" />
+  <string src="Du kannst keine weiteren Inhaltsobjekte in [%1] speichern." id="msg_error_save_content_db_over" />
+  <string src="Speichern des Bildes gescheitert." id="0x640EE6A7" />
+  <string src="Diese Datei ist nicht mit diesem System kompatibel." id="msg_error_unsupported_file" />
+  <string src="Nicht genügend freier Speicherplatz auf der Speicherkarte." id="msg_mc_full" />
+  <string src="Fotos" id="msg_photos" />
+  <string src="Dieses Bild wird gespeichert." id="0x13AFB3A4" />
+  <string src="Speichert ...&#xA;Warte bitte." id="0x626B14CA" />
+</stringset>

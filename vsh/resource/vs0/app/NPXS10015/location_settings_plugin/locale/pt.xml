@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="A utilização dos dados geográficos não é permitida devido a restrições de idade." id="0x10601D30" />
+  <string src="A utilização de dados geográficos não é permitida no seu país/região." id="0x5AAF0082" />
+  <string src="A utilização dos dados geográficos não é permitida devido a controlos parentais." id="0xE1FE3C09" />
+  <string src="Dados geográficos" id="msg_location_data" />
+  <string src="Se ativar esta definição, permitirá a utilização dos dados geográficos nas aplicações selecionadas. Os dados geográficos serão obtidos a partir de GPS, pontos de acesso Wi-Fi e estações base da rede móvel." id="msg_location_data_info" />
+  <string src="Se ativar esta definição, permitirá a utilização dos dados geográficos nas aplicações selecionadas. Os dados geográficos serão obtidos a partir de pontos de acesso Wi-Fi." id="msg_location_data_info_wifi" />
+  <string src="Utilizar dados geográficos" id="msg_use_location_data" />
+</stringset>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Vous êtes connecté à PlayStation™Network sur le système PS3™ avec le compte suivant." id="0x6C83B943" />
+  <string src="Applications" id="msg_applications" />
+  <string src="Téléchargement en amont automatique des données sauvegardées" id="msg_auto_upload" />
+  <string src="Les données sauvegardées mises à jour sont automatiquement téléchargées en amont sur le stockage en ligne une fois par jour. Si des applications sont utilisées lorsque le système est connecté au stockage en ligne, le téléchargement en amont des données sauvegardées risque de ne pas pouvoir s'effectuer.&#xA;Pour utiliser cette fonctionnalité, allez à l'écran d'accueil et sélectionnez [Paramètres] &gt; [PlayStation™Network] &gt; [Paramètres de mise à jour automatique], puis activez [Télécharger en amont les données sauvegardées sur le stockage en ligne]." id="msg_auto_upload_info" />
+  <string src="Copie de sauvegarde en cours...&#xA;Ne pas éteindre le système, ni retirer le câble USB ou la carte mémoire pendant la copie de sauvegarde." id="msg_backing_up" />
+  <string src="Copie de sauvegarde en cours...&#xA;Ne pas éteindre le système, ni retirer la carte mémoire pendant la copie de sauvegarde. En outre, veillez à ne pas déconnecter le système du réseau." id="0x536ED3E9" />
+  <string src="Sauvegarder" id="msg_backup" />
+  <string src="Copie de sauvegarde terminée." id="0x8EA41287" />
+  <string src="Copie de sauvegarde terminée.&#xA;Certains fichiers sont corrompus et n'ont pas pu être copiés." id="0x5985F47A" />
+  <string src="Effectuer une copie de sauvegarde des données sauvegardées sur la carte mémoire et dans le stockage système de ce système sur le périphérique connecté ?" id="0x63B78BCE" />
+  <string src="Impossible de sauvegarder plus de copies de sauvegarde.&#xA;Le système va écraser le fichier suivant.&#xA;Continuer ?" id="0x44106B8B" />
+  <string src="Utilitaire de sauvegarde" id="msg_backup_utility" />
+  <string src="Effectue une copie de sauvegarde des données sauvegardées sur la carte mémoire et dans le stockage système de ce système sur le périphérique connecté. Si vous restaurez la copie de sauvegarde sur un autre système PS Vita ou sur un système PS TV, l'utilisation de certains éléments de contenu pourra être restreinte. Pour plus de détails, consultez le guide de l'utilisateur." id="0xAEC7C430" />
+  <string src="Si vous modifiez le périphérique connecté, les opérations de copie non terminées seront annulées.&#xA;Continuer ?" id="msg_bg_copy_change_connecting_device" />
+  <string src="Restauration terminée." id="0xC18A4F19" />
+  <string src="Restaurer la copie de sauvegarde ?&#xA;Si vous restaurez la copie de sauvegarde, la carte mémoire et le stockage système de ce système seront formatés, et toutes les données, dont celles sauvegardées, seront écrasées.&#xA;&#xA;Une fois la restauration commencée, l'opération ne peut pas être annulée. Ne pas éteindre ce système, ni retirer le câble USB ou la carte mémoire pendant la restauration. Cela risquerait d'endommager le système." id="0xF0A5B781" />
+  <string src="Choisissez la copie de sauvegarde à restaurer." id="0x659237E2" />
+  <string src="Restaurer la copie de sauvegarde ?&#xA;Si vous restaurez la copie de sauvegarde, la carte mémoire et le stockage système de ce système seront formatés, et toutes les données, dont celles sauvegardées, seront écrasées.&#xA;&#xA;Une fois la restauration commencée, l'opération ne peut pas être annulée. Ne pas éteindre ce système, ni retirer la carte mémoire pendant la restauration. En outre, veillez à ne pas déconnecter ce système du réseau. Cela risquerait d'endommager le système." id="0xE5D08DD7" />
+  <string src="Restauration en cours...&#xA;Ne pas éteindre le système, ni retirer le câble USB ou la carte mémoire pendant la restauration." id="0xD0873A61" />
+  <string src="Restauration en cours...&#xA;Ne pas éteindre le système, ni retirer la carte mémoire pendant la restauration. En outre, veillez à ne pas déconnecter le système du réseau." id="0xAAE791B5" />
+  <string src="Annuler la copie de sauvegarde ?" id="0x9F0E1923" />
+  <string src="Annuler la restauration ?" id="0x699CB777" />
+  <string src="Modifier" id="0xC42E7497" />
+  <string src="Décocher tout" id="msg_clear_all" />
+  <string src="Le système va fermer toutes les applications en cours d'utilisation.&#xA;Continuer ?" id="msg_close_applications_conf" />
+  <string src="Connecter à un PC" id="msg_connect_pc" />
+  <string src="Connecter à un système PS3™" id="msg_connect_ps3" />
+  <string src="Connectez ce système à un système PS3™ à l'aide d'un câble USB." id="msg_connect_system_ps3_usb" />
+  <string src="Périphérique connecté" id="msg_connected_device" />
+  <string src="Gestionnaire de contenu" id="msg_content_manager" />
+  <string src="Copier du contenu" id="msg_copy_content" />
+  <string src="Transférez du contenu, tel qu'applications ou données sauvegardées, en connectant ce système à un autre périphérique. Vous pouvez aussi sauvegarder des données sauvegardées sur la carte mémoire et dans le stockage système." id="0x30BF6EE7" />
+  <string src="Copier les données sauvegardées" id="msg_copy_saved_data" />
+  <string src="Supprimer la copie de sauvegarde ?" id="0xA988949E" />
+  <string src="Supprimer les copies de sauvegarde" id="msg_delete_backup_files" />
+  <string src="Les copies de sauvegarde sélectionnées vont être supprimées." id="0xD3390D86" />
+  <string src="Espace libre sur le périphérique" id="0x42BB2495" />
+  <string src="E-mail" id="msg_email" />
+  <string src="La copie de sauvegarde des données a échoué." id="0xCA5D7A4B" />
+  <string src="La copie de sauvegarde des données a échoué.&#xA;La taille des fichiers que vous pouvez sauvegarder sur le support de stockage connecté est limitée." id="0x1757778A" />
+  <string src="Le niveau de batterie est faible.&#xA;Il est recommandé de brancher l'adaptateur AC et de charger la batterie avant d'effectuer cette opération." id="0x164188BF" />
+  <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
+  <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
+  <string src="La connexion au support de stockage du PC a échoué." id="0x4C221479" />
+  <string src="Vous devez connecter le PC à Internet pour utiliser le gestionnaire de contenu." id="msg_error_content_manager_connect_pc_internet" />
+  <string src="Vous devez connecter le système PS3™ à Internet pour utiliser le gestionnaire de contenu." id="msg_error_content_manager_connect_ps3_internet" />
+  <string src="Ce dossier est en lecture seule." id="msg_error_copy_file_readonly" />
+  <string src="Certaines copies de sauvegarde n'ont pas pu être supprimées." id="msg_error_delete_some_backup_files" />
+  <string src="Historique des erreurs" id="msg_error_history" />
+  <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
+  <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
+  <string src="Vous avez besoin d'une carte mémoire pour utiliser cette application." id="0x5197ACEA" />
+  <string src="Le mot de passe saisi n'est pas correct." id="0x7398FC27" />
+  <string src="Espace libre insuffisant sur le PC." id="msg_error_pc_full" />
+  <string src="Espace libre insuffisant sur le système PS3™." id="msg_error_ps3_full" />
+  <string src="La restauration de la copie de sauvegarde a échoué." id="0x77F8EA0D" />
+  <string src="Taille du fichier" id="0x2573F4EE" />
+  <string src="Espace libre" id="msg_free_space" />
+  <string src="Gestion du contenu sur carte mémoire" id="0xF9149E84" />
+  <string src="Vérifiez l'espace disponible sur la carte mémoire et supprimez le contenu inutile, comme des applications ou des données sauvegardées." id="0xA7D9E261" />
+  <string src="Espace libre insuffisant sur la carte mémoire." id="msg_mc_full" />
+  <string src="%1 minutes restantes" id="msg_minutes_left_variable" />
+  <string src="Musique" id="msg_music" />
+  <string src="Nom" id="msg_name" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="nasne™ System → This System" id="0x99118D6F" />
+  <string src="Suivant" id="msg_next" />
+  <string src="Aucune copie de sauvegarde." id="0x7621820D" />
+  <string src="Stockage en ligne" id="msg_online_storage" />
+  <string src="Autre" id="msg_other" />
+  <string src="PC" id="msg_pc" />
+  <string src="PC → Ce système" id="0x3AB23104" />
+  <string src="Photo" id="msg_photo" />
+  <string src="Système PS Vita" id="0x75BC4D56" />
+  <string src="Système PS TV" id="0x7A7A76A2" />
+  <string src="PlayStation®" id="msg_playstation" />
+  <string src="Système PS3™" id="msg_ps3" />
+  <string src="Vous avez été déconnecté de PlayStation™Network sur le système PS3™." id="msg_ps3_signed_out_psn" />
+  <string src="Système PS3™ → Ce système" id="0xD1B68A06" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="PSP™/autres" id="msg_psp_other" />
+  <string src="PS Vita" id="msg_psvita" />
+  <string src="電子書籍データ" id="0x9789C77D" />
+  <string src="Ce système va redémarrer." id="msg_restart_system" />
+  <string src="Restaurer" id="msg_restore" />
+  <string src="Le système a été restauré à partir des données sauvegardées, mais une partie du contenu des applications suivantes n'a pas pu être restauré." id="0xE1B8E5D3" />
+  <string src="Données sauvegardées" id="msg_saveddata" />
+  <string src="%1 secondes restantes" id="0x95954687" />
+  <string src="Sélectionnez les données sauvegardées" id="0x093BE117" />
+  <string src="ID de connexion" id="msg_signin_id" />
+  <string src="Taille" id="msg_size" />
+  <string src="Vidéo" id="msg_store_video" />
+  <string src="This System → nasne™ System" id="0x7D7F3541" />
+  <string src="Ce système → PC" id="0x4BD8435A" />
+  <string src="Ce système → Système PS3™" id="0x0AD0C22F" />
+  <string src="Utilisé par le système" id="0x75CA6EFC" />
+  <string src="Utilisé par le téléchargement" id="0xE809CC07" />
+  <string src="Thème" id="msg_theme" />
+  <string src="テレビ録画保存領域" id="0x00940C25" />
+  <string src="Certaines informations de trophées n'ont pas été sauvegardées sur le serveur. Vous ne pouvez pas effectuer de copie de sauvegarde des informations de trophées.&#xA;Il est recommandé de synchroniser vos informations de trophées avec le serveur sous [Trophées]." id="0xE1E984D7" />
+  <string src="Update the system software of the nasne™ system." id="0x590737FF" />
+  <string src="Pour utiliser cette fonctionnalité, allez sur [Paramètres] &gt; [PlayStation™Network] &gt; [Paramètres de mise à jour automatique] sur l'écran d'accueil, puis activez [Télécharger en amont les données sauvegardées sur le stockage en ligne]." id="0x721C5EFE" />
+</stringset>

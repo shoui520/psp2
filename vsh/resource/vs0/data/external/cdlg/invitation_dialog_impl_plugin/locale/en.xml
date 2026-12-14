@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Add Recipient" id="0xF92C8D5D" />
+  <string src="Add" id="msg_add_vb" />
+  <string src="Already Used" id="msg_already_used" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Cannot join this game session now.&#xA;Please try again later." id="0xE5278FA5" />
+  <string src="The message you are creating will be deleted.&#xA;Do you want to continue?" id="0x08502E93" />
+  <string src="Sent from a PS3™ system." id="0x415CD0EE" />
+  <string src="Edit" id="msg_edit_vb" />
+  <string src="Elapsed Time" id="msg_elapsed_time" />
+  <string src="Elapsed Time: %1" id="0x8C111A52" />
+  <string src="Enter the online ID." id="0x5705C250" />
+  <string src="Cannot add a blocked player to recipients." id="0xB84276B7" />
+  <string src="Cannot invite players because the game session has ended." id="0x1DD3CE6E" />
+  <string src="Cannot display all information.&#xA;The message is too large." id="0xF2EB0383" />
+  <string src="Could not join the game session.&#xA;The game session does not exist." id="0xC13237B6" />
+  <string src="System memory is low." id="0x07E31811" />
+  <string src="You can only attach up to %1 files to a message." id="0x9A7FBA71" />
+  <string src="The file you are trying to send has been deleted." id="0x0FF29FE2" />
+  <string src="The attached file is too large." id="msg_error_message_file_size_over" />
+  <string src="The following online ID is not registered.&#xA;Check that you have entered the correct online ID." id="0x74D14C19" />
+  <string src="Could not refresh." id="0x5514BA2D" />
+  <string src="Could not send the message." id="0x2C7000CB" />
+  <string src="Could not send the message.&#xA;Your [Sent] folder is full." id="0xA4C7852C" />
+  <string src="The message is too large." id="0x9D708FCB" />
+  <string src="The file is not compatible with this application." id="0xF98E171F" />
+  <string src="Expires %1" id="msg_expire_variable" />
+  <string src="Friends" id="msg_friends" />
+  <string src="Friends of Friends" id="msg_friends_of_friends" />
+  <string src="From" id="msg_from" />
+  <string src="This item is no longer available." id="0xD248462C" />
+  <string src="Invited Players Only" id="msg_invited_players_only" />
+  <string src="Join This Game Session" id="0x8B86CCB8" />
+  <string src="Messages" id="msg_messages" />
+  <string src="You received an invitation." id="0x8CEF111B" />
+  <string src="Online ID" id="msg_online_id" />
+  <string src="Enter from 3 to 16 characters." id="0xE38ABDC6" />
+  <string src="You can use letters, numbers, hyphens (-) and underscores (_)." id="0xF95C5E43" />
+  <string src="The first character must be a letter." id="0x780F5C22" />
+  <string src="Party" id="msg_party_party" />
+  <string src="Players: %1" id="0xAC30F199" />
+  <string src="Players in Game Session" id="0x06FA09E9" />
+  <string src="This game session cannot be joined from this system." id="0xCDB7ACFA" />
+  <string src="Please enter the online ID again, making sure it meets the following conditions:" id="0x61E9A49C" />
+  <string src="Shared Play History" id="msg_shared_play_history" />
+  <string src="Start This Game" id="msg_start_this_game" />
+  <string src="Status" id="msg_status" />
+  <string src="Player" id="msg_title_player" />
+  <string src="To" id="msg_to" />
+  <string src="Updated" id="msg_updated" />
+  <string src="View All" id="msg_view_all" />
+</stringset>

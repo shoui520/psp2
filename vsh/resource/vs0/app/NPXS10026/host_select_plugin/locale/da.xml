@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Tilføj enhed" id="msg_add_device" />
+  <string src="Tilbage" id="msg_back" />
+  <string src="Ryd alle" id="msg_clear_all" />
+  <string src="På dit PS3™-system skal du indstille [Indstillinger] &gt; [Systemindstillinger] &gt; [Forbind PS Vita-systemet ved hjælp af netværk] til [Aktivér]." id="0xF32AE2F4" />
+  <string src="Connect to a nasne™ system" id="msg_connect_nasne" />
+  <string src="The nasne™ system and this system must be connected to the same local network." id="0xA1C0EF13" />
+  <string src="Forbind til en PC" id="msg_connect_pc" />
+  <string src="Du skal tænde [Opret forbindelse til PS Vita-system eller PS TV-system ved hjælp af netværk] i [Netværksforbindelsesindstillinger] i Indholdsadministrator assistent." id="0x7FA80BEC" />
+  <string src="PC'en og systemet skal forbindes til samme lokale netværk." id="0x1E7FE5F5" />
+  <string src="Forbind til et PS3™-system" id="msg_connect_ps3" />
+  <string src="PS3™-systemet og systemet skal være forbundet til det samme lokale netværk." id="0xAD17A28D" />
+  <string src="Forbind systemet til en PC ved hjælp af et USB-kabel." id="0xF596DFBC" />
+  <string src="Forbind systemet til et PS3™-system ved hjælp af et USB-kabel." id="msg_connect_system_ps3_usb" />
+  <string src="Slet enheder" id="msg_delete_devices" />
+  <string src="De valgte enheder vil blive slettet." id="0xACF92773" />
+  <string src="Registrerede enheder" id="0x77A896E7" />
+  <string src="Indtast nummeret, der vises på enheden, som du forbinder." id="0x6E965B76" />
+  <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
+  <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
+  <string src="Kunne ikke oprette forbindelse til PC'en." id="0x23F0DAB8" />
+  <string src="Kunne ikke oprette forbindelse til PS3™-systemet.&#xA;Afslut evt. software, du kører på PS3™-systemet." id="0x6EC6EF58" />
+  <string src="Kan ikke registrere flere PS Vita-systemer eller PS TV-systemer med den valgte enhed.&#xA;Slet unødvendige PS Vita-systemer og PS TV-systemer fra den valgte enhed, og prøv derefter at registrere igen." id="0x3547FD1E" />
+  <string src="Denne enhed er i øjeblikket forbundet til et andet PS Vita-system eller PS TV-system.&#xA;Afbryd det andet PS Vita-system eller PS TV-system, og prøv så igen." id="0x3C60BCA6" />
+  <string src="If [Manual] is selected for [Media Server Settings] &gt; [Client Settings] &gt; [Register Clients] in nasne™ HOME, select [Allow] for this system under [Client Device Management]." id="0xA3D86968" />
+  <string src="Kunne ikke registrere enheden." id="0xE21D116C" />
+  <string src="Kan ikke tilføje flere enheder." id="0x362E6447" />
+  <string src="Kunne ikke registrere enheden inden for tidsgrænsen." id="0x271A8E12" />
+  <string src="Kunne ikke registrere enheden.&#xA;Det korrekte nummer blev ikke indtastet." id="0xFF33D064" />
+  <string src="Nummeret, du indtastede, er ikke korrekt.&#xA;Indtast nummeret igen." id="0x2C8AC020" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="Næste" id="msg_next" />
+  <string src="Online lager" id="msg_online_storage" />
+  <string src="PC" id="msg_pc" />
+  <string src="Er Indholdsadministrator assistent allerede installeret på den PC, som du ønsker at forbinde systemet til?" id="0xFA9B1EF3" />
+  <string src="PS3™-system" id="msg_ps3" />
+  <string src="Registrér enhed" id="msg_register_device" />
+  <string src="Enheden er registreret." id="0x1261602B" />
+  <string src="Enheden, som du forbinder, skal være registreret med systemet." id="0x13F923AB" />
+  <string src="Registrer" id="0x2225E0F2" />
+  <string src="Registrerer...&#xA;Vent venligst." id="msg_registering" />
+  <string src="Vælg enheden, der skal forbindes til." id="msg_select_device" />
+  <string src="Vælg metoden til at oprette forbindelse til enheden." id="0x1A651D5E" />
+  <string src="Installer Indholdsadministrator assistent på din PC.&#xA;&#xA;Forbind systemet til PC'en ved hjælp af et USB-kabel og vælg [Installer Indholdsadministrator assistent], hvorefter installationen begynder på din PC." id="0x1B8B3B10" />
+  <string src="Update the system software of the nasne™ system." id="0x590737FF" />
+  <string src="USB-kabel" id="msg_usb_cable" />
+  <string src="Wi-Fi" id="msg_wifi" />
+</stringset>

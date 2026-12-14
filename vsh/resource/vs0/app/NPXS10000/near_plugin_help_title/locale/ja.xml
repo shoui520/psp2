@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="インターネットブラウザー" id="0x14258F7F" />
+  <string src="この画面について" id="0x8C1E0C5C" />
+  <string src="チェックマーク" id="msg_near_check_mark" />
+  <string src="「！」マーク" id="0xF94F303E" />
+  <string src="ゲームのアイコン" id="msg_near_game_icon" />
+  <string src="お気に入り度" id="0xCF1A4775" />
+  <string src="みんなのお気に入り度の平均です。&#xA;お気に入り度とは、ゲームをどれぐらい熱心に遊んでいるかを表します。" id="0x1CD51E94" />
+  <string src="あなたが持っているゲームに表示されます。" id="0x94F8FAC5" />
+  <string src="初めて見つけたゲームに表示されます。" id="0x8E508330" />
+  <string src="タップすると、そのゲームを始めます。" id="0x5D032341" />
+  <string src="タップすると、インターネットブラウザーを始めて、ゲーム名でキーワード検索します。" id="0x13BD174B" />
+  <string src="あなたの身の回りで、そのゲームを遊んでいる人数を表示します。" id="0xE6B159AF" />
+  <string src="ゲームを遊んだみんなのキモチを見ることができます。" id="0xD0BE1484" />
+  <string src="タップすると、すれ違った人たちのキモチを見ることができます。" id="0xBE8D3868" />
+  <string src="タップすると、PlayStation®Networkで一緒に遊んだことのある人たちのキモチを見ることができます。" id="0x538EE0C4" />
+  <string src="タップすると、フレンドたちのキモチを見ることができます。" id="0xDEAD7FEB" />
+  <string src="タップすると、PlayStation®Storeに移動して、そのゲームの情報を見ることができます。" id="0x888B93C9" />
+  <string src="遊んでいる人数" id="msg_near_number_of_people_playing" />
+  <string src="プレーヤーの声" id="0xACA4E230" />
+  <string src="フレンドたち" id="0x09C00D56" />
+  <string src="PlayStation®Store" id="0x444B9D9F" />
+</stringset>

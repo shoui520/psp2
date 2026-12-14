@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="AM" id="msg_am" />
+  <string src="Ora sei il proprietario del party." id="0x2B48489F" />
+  <string src="Impossibile partecipare a questa sessione di gioco ora.&#xA;Riprova più tardi." id="0xE5278FA5" />
+  <string src="Chat ed eventi" id="msg_chat_events" />
+  <string src="Priorità audio della chat per [Party]" id="msg_chat_prioritize_party" />
+  <string src="Se attivi questa impostazione, quando ti trovi in un party l'audio della chat in ingresso e uscita viene disattivato nelle altre applicazioni.&#xA;Quando usi un'altra applicazione, puoi modificare questa impostazione premendo il tasto PS fino a visualizzare il menu." id="0x5A221362" />
+  <string src="Verifica stato della sessione di gioco in corso...&#xA;Attendi." id="0x078246E7" />
+  <string src="Scegli chi può partecipare al party." id="0xB750561C" />
+  <string src="Cancella tutto" id="msg_clear_all" />
+  <string src="Connettiti alla rete" id="msg_connect_to_network" />
+  <string src="Crea party" id="msg_create_party" />
+  <string src="Vuoi creare un nuovo party?&#xA;Per creare un party, devi abbandonare quello a cui stai partecipando." id="0x18548E97" />
+  <string src="Inserisci un nome per il party." id="0x12F4D8E5" />
+  <string src="Per poter usare questa applicazione, devi connetterti a una rete." id="0x5F5F9E4B" />
+  <string src="La chat vocale non è disponibile a causa di un problema di rete.&#xA;Se il tipo di NAT è tipo 3, la funzionalità di rete di questo sistema potrebbe essere limitata. Per informazioni dettagliate, consulta la guida per l'utente." id="0x17274BD4" />
+  <string src="Impossibile creare il party.&#xA;Riprova più tardi." id="0xED19AAB7" />
+  <string src="Non puoi aggiungere altri preferiti." id="0x8DA1D0E0" />
+  <string src="Puoi invitare solo fino a %1 persone alla volta." id="0xC1886458" />
+  <string src="Impossibile partecipare al party.&#xA;Nel party è presente un giocatore che hai bloccato." id="0x0D3A6169" />
+  <string src="Impossibile partecipare al party.&#xA;Riprova più tardi." id="0x97AE7AE0" />
+  <string src="Impossibile partecipare alla sessione di gioco." id="0x09D0B5B8" />
+  <string src="Impossibile partecipare alla sessione di gioco.&#xA;La sessione di gioco è piena." id="0xA92391CF" />
+  <string src="Impossibile partecipare alla sessione di gioco.&#xA;La sessione di gioco non esiste." id="0xC13237B6" />
+  <string src="Impossibile partecipare alla sessione di gioco entro il tempo limite." id="0x4E07444B" />
+  <string src="Non ti è consentito partecipare a questo party." id="0xCF30AFED" />
+  <string src="Impossibile espellere i seguenti giocatori perché sono già usciti." id="0x18DF17CE" />
+  <string src="Il party che hai scelto non esiste più." id="0xC3B97034" />
+  <string src="Il party che hai scelto è pieno." id="0xC357A8F1" />
+  <string src="Impossibile connettersi a PlayStation™Network." id="0xCFF4C187" />
+  <string src="Impossibile inviare il messaggio." id="0x2C7000CB" />
+  <string src="Preferiti e cronologia" id="0xE455AED0" />
+  <string src="Amici" id="msg_friends" />
+  <string src="Amici di amici" id="msg_friends_of_friends" />
+  <string src="Inviti" id="msg_invitations" />
+  <string src="Invita" id="msg_invite" />
+  <string src="Solo giocatori invitati" id="msg_invited_players_only" />
+  <string src="Vuoi partecipare a questo party?&#xA;Per partecipare a questo party, devi abbandonare quello a cui partecipando." id="0x91032E34" />
+  <string src="Vuoi partecipare a questa sessione di gioco?" id="0x9E2774FF" />
+  <string src="Partecipato" id="msg_joined" />
+  <string src="Espelli" id="msg_kick_out" />
+  <string src="Sei stato espulso dal party." id="0x6F9403CF" />
+  <string src="Abbandona" id="msg_leave" />
+  <string src="Vuoi abbandonare il party?" id="0x252B43B6" />
+  <string src="Inviati" id="0x33C6585F" />
+  <string src="Vuoi partecipare al mio party?" id="0xBB416404" />
+  <string src="Vuoi partecipare al mio party?&#xA;%1 ha consigliato di invitarti." id="0x7EAB2DBD" />
+  <string src="Messaggi" id="msg_messages" />
+  <string src="Nessun preferito o cronologia." id="0xD83B5CD7" />
+  <string src="Non ci sono amici che puoi invitare." id="0x2CAF8211" />
+  <string src="Non ci sono amici che puoi suggerire." id="0x8B4BF479" />
+  <string src="Nessun invito." id="0x6B0F130B" />
+  <string src="Non sei più nel party." id="0xA0900751" />
+  <string src="Non ci sono party con i tuoi amici." id="0xF25D3FBB" />
+  <string src="Ottimizza volume" id="msg_optimize_volume" />
+  <string src="Se attivi questa impostazione, quando ti trovi in un party il volume dell'audio della chat in ingresso e uscita viene abbassato nelle altre applicazioni." id="0x98719C9F" />
+  <string src="Party" id="msg_party" />
+  <string src="Crea un party e invita gli amici.&#xA;In un party, puoi usare la chat vocale e giocare con un massimo di %1 amici." id="0x45B4D2F9" />
+  <string src="Party di %1" id="0x4288FBD6" />
+  <string src="PM" id="msg_pm" />
+  <string src="Impostazioni" id="msg_settings" />
+  <string src="Accedi" id="msg_sign_in" />
+  <string src="Suggerisci" id="msg_suggest" />
+  <string src="A" id="msg_to" />
+  <string src="%1 si è unito a una sessione di gioco di &quot;%2&quot; online." id="0x44D6C624" />
+  <string src="%1 si è unito al party." id="0x8027D6BB" />
+  <string src="%1 ha abbandonato il party." id="0xE1B8A3ED" />
+  <string src="(%1 giocatori)" id="0x435F2EBD" />
+  <string src="%1 ha iniziato il gioco &quot;%2&quot;." id="0xB84D0612" />
+  <string src="%1 ha suggerito di invitare %2." id="0xF7076EA5" />
+</stringset>

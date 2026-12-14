@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Do you want to cancel downloading?" id="0x2F994F56" />
+  <string src="Do you want to cancel this download?" id="0x8973C036" />
+  <string src="The following application will close." id="0xDBD996D0" />
+  <string src="To download, go to [Download List]." id="0x7F4A477F" />
+  <string src="A Wi-Fi connection is required to download this content." id="0x79FFD62E" />
+  <string src="Downloading..." id="msg_downloading" />
+  <string src="Downloading...&#xA;Do not remove the PS Vita card." id="msg_downloading_notice" />
+  <string src="Could not download.&#xA;Insert a PS Vita card, and then try to download again." id="0xC5A15D9D" />
+  <string src="Could not download.&#xA;A Wi-Fi connection is required to download this content." id="0xD09E6F9D" />
+  <string src="Could not install." id="0x77F396A2" />
+  <string src="Could not install.&#xA;Could not find the application for this add-on data." id="0xBD7DC5C6" />
+  <string src="Could not install.&#xA;Insert a PS Vita card, and then try to download again." id="0xA07D67EF" />
+  <string src="Go to the home screen, select [Settings] &gt; [PlayStation™Network] &gt; [System Activation], activate this system and then update the application. You can update the application using the update icon on the LiveArea™ screen." id="0xB80E5DBE" />
+  <string src="Could not find the application." id="0x351AC947" />
+  <string src="The following application will start and the add-on data will be installed.&#xA;Do you want to continue?" id="0x1E313DB7" />
+  <string src="* When the add-on data is installed, it is also available to other applications that use it." id="0x8548139A" />
+  <string src="Installing..." id="msg_installing" />
+  <string src="%1 Minutes Left" id="msg_minutes_left_variable" />
+  <string src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" id="0x07EBF66D" />
+  <string src="PSM Runtime Package" id="msg_psm_runtime" />
+  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="Download the add-on data again." id="0x6C570743" />
+  <string src="To install this add-on data, open the LiveArea™ screen for this application and then start the application." id="0x6FC5BC4A" />
+  <string src="System Update" id="msg_system_update" />
+  <string src="Do you want to close the application and perform the update?" id="0x7E5BFA07" />
+</stringset>

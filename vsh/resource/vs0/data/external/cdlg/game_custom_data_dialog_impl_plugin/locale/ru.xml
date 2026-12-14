@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Принять это игровое извещение" id="0xF61D18D6" />
+  <string src="Добавить получателя" id="0xF92C8D5D" />
+  <string src="Добавить" id="msg_add_vb" />
+  <string src="Уже используется" id="msg_already_used" />
+  <string src="*" id="msg_asterisk" />
+  <string src="Сообщение, которое вы создаете, будет удалено.&#xA;Продолжить?" id="0x08502E93" />
+  <string src="Отправлено из системы PS3™." id="0x415CD0EE" />
+  <string src="Изменить" id="msg_edit_vb" />
+  <string src="Прошло времени: %1" id="0x8C111A52" />
+  <string src="Введите сетевой идентификатор." id="0x5705C250" />
+  <string src="Невозможно добавить заблокированного игрока в число получателей." id="0xB84276B7" />
+  <string src="Не удалось отобразить всю информацию.&#xA;Сообщение слишком велико." id="0xF2EB0383" />
+  <string src="Недостаточно оперативной памяти." id="0x07E31811" />
+  <string src="Максимальное количество файлов, которые можно вложить в сообщение: %1." id="0x9A7FBA71" />
+  <string src="Файл, который вы пытались отправить, был удален." id="0x0FF29FE2" />
+  <string src="Слишком большой размер вложенного файла." id="msg_error_message_file_size_over" />
+  <string src="Следующий сетевой идентификатор не зарегистрирован.&#xA;Убедитесь, что введен правильный сетевой идентификатор." id="0x74D14C19" />
+  <string src="Не удалось обновить." id="0x5514BA2D" />
+  <string src="Не удалось отправить сообщение." id="0x2C7000CB" />
+  <string src="Не удалось отправить сообщение.&#xA;Ваша папка [Отправленные] заполнена." id="0xA4C7852C" />
+  <string src="Сообщение слишком велико." id="0x9D708FCB" />
+  <string src="Этот файл несовместим с данным приложением." id="0xF98E171F" />
+  <string src="Истекает %1" id="msg_expire_variable" />
+  <string src="Друзья" id="msg_friends" />
+  <string src="Друзья Друзей" id="msg_friends_of_friends" />
+  <string src="От кого" id="msg_from" />
+  <string src="Это игровое извещение нельзя принять с данной системы." id="0xAAF5E15D" />
+  <string src="Этот объект больше недоступен." id="0xD248462C" />
+  <string src="Только приглашенные игроки" id="msg_invited_players_only" />
+  <string src="Присоединиться к игре" id="msg_join_this_game" />
+  <string src="Сообщения" id="msg_messages" />
+  <string src="Вы получили игровое извещение." id="0x24DDE8F1" />
+  <string src="Сетевой идентификатор" id="msg_online_id" />
+  <string src="Введите от 3 до 16 символов." id="0xE38ABDC6" />
+  <string src="Можно использовать буквы и цифры, а также знаки дефиса (-) и подчеркивания (_)." id="0xF95C5E43" />
+  <string src="Первым символом должна быть буква." id="0x780F5C22" />
+  <string src="Тусовка" id="msg_party_party" />
+  <string src="Игроки: %1" id="0xAC30F199" />
+  <string src="Повторно введите сетевой идентификатор и убедитесь, что он соответствует следующим условиям:" id="0x61E9A49C" />
+  <string src="Хронология общих игр" id="msg_shared_play_history" />
+  <string src="Будет отображен внешний веб-сайт." id="0x6C471988" />
+  <string src="Кому" id="msg_to" />
+  <string src="Обновлен" id="msg_updated" />
+</stringset>

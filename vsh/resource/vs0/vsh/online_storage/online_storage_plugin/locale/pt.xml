@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Carregamento automático dos dados guardados" id="msg_auto_upload" />
+  <string src="Os dados guardados atualizados são carregados automaticamente para o armazenamento online uma vez por dia. Se estiverem a ser utilizadas quaisquer aplicações quando o sistema for ligado ao armazenamento online, poderá não ser possível carregar os dados guardados.&#xA;Para utilizar esta funcionalidade, vá ao ecrã de início, selecione [Definições] &gt; [PlayStation™Network] &gt; [Definições de atualização automática] e, em seguida, ative a opção [Carregar dados guardados para armazenamento online]." id="msg_auto_upload_info" />
+  <string src="Para ativar o [Carregamento automático dos dados guardados] neste cartão de memória, os dados guardados serão carregados para o armazenamento online agora.&#xA;Pretende continuar?" id="0x54749B26" />
+  <string src="Pretende cancelar a cópia?" id="msg_cancel_copy_conf" />
+  <string src="Este sistema liga-se através de uma rede móvel.&#xA;Para transferir conteúdo de tamanho grande, recomenda-se que utilize uma ligação Wi-Fi." id="0xEAC623C8" />
+  <string src="Pretende copiar os dados guardados?" id="0xC4E4056A" />
+  <string src="Os itens de conteúdo selecionados serão copiados para o armazenamento online." id="0xFA5A0133" />
+  <string src="Os itens de conteúdo selecionados serão copiados para este sistema." id="0x1E07F787" />
+  <string src="A copiar..." id="msg_copying" />
+  <string src="Transferir dados guardados" id="0x2F2CEEC7" />
+  <string src="Transferir" id="0xA3C8EA77" />
+  <string src="Elegível" id="msg_eligible" />
+  <string src="O nível da bateria está baixo.&#xA;Recomenda-se que ligue o adaptador de CA e carregue a bateria antes de efetuar esta operação." id="0x164188BF" />
+  <string src="Não foi possível ligar ao armazenamento online." id="0xA56B2FDB" />
+  <string src="Não foi possível copiar o conteúdo." id="0x7DB2ECAB" />
+  <string src="Não foi possível copiar o seguinte conteúdo." id="0xDA61CA71" />
+  <string src="Não foi possível copiar alguns itens de conteúdo." id="msg_error_copy_some_content_items" />
+  <string src="Não existe nenhum cartão PS Vita inserido." id="0x45CEF25C" />
+  <string src="Não há espaço livre suficiente no armazenamento online.&#xA;São necessários, pelo menos, mais %1 de espaço." id="0xE4F4362F" />
+  <string src="Não é possível copiar.&#xA;O número máximo de itens de conteúdo que pode guardar no armazenamento online será ultrapassado." id="0x0F5F3AC8" />
+  <string src="Para executar esta operação, tem de inserir um cartão de memória neste sistema." id="0xF022D7C1" />
+  <string src="Não foi possível ativar o [Carregamento automático dos dados guardados]." id="0xEC1A6BD0" />
+  <string src="Pode efetuar as seguintes ações." id="0x78B7633F" />
+  <string src="Cartão PS Vita" id="0xB6A0A693" />
+  <string src="Nota" id="msg_hint" />
+  <string src="A aplicação estava a ser utilizada." id="msg_history_application_in_use" />
+  <string src="Inelegível" id="msg_ineligible" />
+  <string src="Local" id="msg_location" />
+  <string src="Cartão de memória" id="msg_mc" />
+  <string src="Não existe espaço livre suficiente no cartão de memória.&#xA;São necessários, pelo menos, mais %1 de espaço." id="msg_mc_full_variable_freespace" />
+  <string src="Restam %1 minutos" id="msg_minutes_left_variable" />
+  <string src="A aplicação destes dados guardados não está instalada ou o cartão PS Vita desta aplicação não está inserido." id="0x98F0A155" />
+  <string src="O cartão PS Vita desta aplicação não está inserido." id="msg_no_gc_this_application" />
+  <string src="Armazenamento online" id="msg_online_storage" />
+  <string src="Pretende gravar por cima dos dados guardados?" id="0xBE40B4E8" />
+  <string src="Os dados guardados neste sistema poderão estar corrompidos.&#xA;Pretende substituir por estes dados guardados?" id="0xA73DD8A2" />
+  <string src="Para efetuar esta operação, a aplicação será fechada.&#xA;Pretende continuar?" id="0xFB153C13" />
+  <string src="Sistema PS Vita" id="0x75BC4D56" />
+  <string src="Sistema PS TV" id="0x7A7A76A2" />
+  <string src="Pode aceder facilmente ao armazenamento online a partir daqui. A funcionalidade de armazenamento online está disponível exclusivamente para membros da PlayStation®Plus." id="0xAA1E51B1" />
+  <string src="É proibido copiar estes dados guardados." id="msg_saveddata_copy_not_allowed" />
+  <string src="Os dados guardados pertencem a outro jogador." id="msg_saveddata_other_player_owns" />
+  <string src="Estes dados guardados são utilizados pelas seguintes aplicações. Se os copiar, os dados guardados destas aplicações serão substituídos." id="0xAB1B87A7" />
+  <string src="Restam %1 segundos" id="0x95954687" />
+  <string src="Tamanho" id="msg_size" />
+  <string src="É necessária uma ligação Wi-Fi para transferir itens de conteúdo que totalizem %1 ou mais de uma só vez." id="0x2CA92B34" />
+  <string src="Ganho de troféus" id="msg_trophy_earning" />
+  <string src="Ativar o [Carregamento automático dos dados guardados]" id="0x3AEA820A" />
+  <string src="Atualizado" id="msg_updated" />
+  <string src="Envio" id="msg_upload" />
+  <string src="Carregar dados guardados" id="msg_upload_saveddata" />
+  <string src="Carregado" id="msg_uploaded" />
+</stringset>

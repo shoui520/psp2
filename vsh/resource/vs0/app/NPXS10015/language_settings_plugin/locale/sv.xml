@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="五十音" id="msg_50on" />
+  <string src="Lägg till/redigera term" id="msg_add_edit_term" />
+  <string src="Lägg till term" id="msg_add_term" />
+  <string src="Stor bokstav automatiskt" id="msg_auto_caps" />
+  <string src="倉頡" id="msg_cangjie" />
+  <string src="Systemet kommer att stänga alla aktiva applikationer för att uppdatera inställningarna.&#xA;Vill du fortsätta?" id="0xD9C87BDD" />
+  <string src="Återställ alla" id="msg_clear_all" />
+  <string src="De markerade orden kommer att raderas." id="0xC499B57E" />
+  <string src="Skriv in minst 2 bokstäver." id="0xDF0385D6" />
+  <string src="Kunde inte radera vissa termer." id="0x55820903" />
+  <string src="Det finns inga termer." id="0x8C66164B" />
+  <string src="Kan inte lägga till fler termer." id="0x95984587" />
+  <string src="[よみ]にはひらがなだけが登録できます。" id="0xA63FA44B" />
+  <string src="Inmatningsspråk" id="msg_input_languages" />
+  <string src="Tangentbord / lägg till term" id="msg_keyboards_add_terms" />
+  <string src="Välj språk (tangentbordslayout) för textinmatning. Du kan även lägga till termer du använder ofta i ordlistan.&#xA;* Du kan inte lägga till termer för vissa språk." id="msg_keyboards_add_terms_info" />
+  <string src="Språk" id="msg_language" />
+  <string src="Kinesiska - förenklad" id="msg_language_cn_s" />
+  <string src="Kinesiska - traditionell (Hongkong)" id="msg_language_cn_t_hongkong" />
+  <string src="Kinesiska - traditionell (Taiwan)" id="msg_language_cn_t_taiwan" />
+  <string src="Tyska" id="msg_language_de" />
+  <string src="Danska" id="msg_language_dk" />
+  <string src="Engelska (Storbritannien)" id="msg_language_en_uk" />
+  <string src="Engelska (USA)" id="msg_language_en_us" />
+  <string src="Spanska" id="msg_language_es" />
+  <string src="Finska" id="msg_language_fi" />
+  <string src="Franska" id="msg_language_fr" />
+  <string src="Italienska" id="msg_language_it" />
+  <string src="Japanska" id="msg_language_jp" />
+  <string src="Koreanska" id="msg_language_kr" />
+  <string src="Holländska" id="msg_language_nl" />
+  <string src="Norska" id="msg_language_no" />
+  <string src="Polska" id="msg_language_pl" />
+  <string src="Portugisiska (Brasilien)" id="msg_language_pt_br" />
+  <string src="Portugisiska (Portugal)" id="msg_language_pt_pt" />
+  <string src="Ryska" id="msg_language_ru" />
+  <string src="Svenska" id="msg_language_se" />
+  <string src="Turkiska" id="msg_language_tr" />
+  <string src="拼音" id="msg_pinyin" />
+  <string src="Använd intelligent ordlista" id="msg_predictive_text_entry" />
+  <string src="Standard (QWERTY)" id="msg_standard_qwerty" />
+  <string src="Systemspråk" id="msg_system_language" />
+  <string src="简体中文" id="msg_system_language_cn_s" />
+  <string src="繁體中文" id="msg_system_language_cn_t" />
+  <string src="Deutsch" id="msg_system_language_de" />
+  <string src="Dansk" id="msg_system_language_dk" />
+  <string src="English (United Kingdom)" id="msg_system_language_en_uk" />
+  <string src="English (United States)" id="msg_system_language_en_us" />
+  <string src="Español" id="msg_system_language_es" />
+  <string src="Suomi" id="msg_system_language_fi" />
+  <string src="Français" id="msg_system_language_fr" />
+  <string src="Italiano" id="msg_system_language_it" />
+  <string src="日本語" id="msg_system_language_jp" />
+  <string src="한국어" id="msg_system_language_kr" />
+  <string src="Nederlands" id="msg_system_language_nl" />
+  <string src="Norsk" id="msg_system_language_no" />
+  <string src="Polski" id="msg_system_language_pl" />
+  <string src="Português (Brasil)" id="msg_system_language_pt_br" />
+  <string src="Português (Portugal)" id="msg_system_language_pt_pt" />
+  <string src="Русский" id="msg_system_language_ru" />
+  <string src="Svenska" id="msg_system_language_se" />
+  <string src="Türkçe" id="msg_system_language_tr" />
+  <string src="単語" id="0x37B31096" />
+  <string src="よみ" id="0x013E66FF" />
+  <string src="注音" id="msg_zhuyin" />
+</stringset>

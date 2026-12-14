@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="全部" id="msg_all" />
+  <string src="应用程序" id="msg_application" />
+  <string src="按月" id="msg_by_month" />
+  <string src="相机图像" id="msg_camera_images" />
+  <string src="无法存取存储卡。" id="0xC1DD3600" />
+  <string src="没有插入存储卡。" id="msg_error_no_mc" />
+  <string src="相册" id="msg_gallery" />
+  <string src="%1年 4月" id="msg_mmyyyy_apr_variable" />
+  <string src="%1年 8月" id="msg_mmyyyy_aug_variable" />
+  <string src="%1年 12月" id="msg_mmyyyy_dec_variable" />
+  <string src="%1年 2月" id="msg_mmyyyy_feb_variable" />
+  <string src="%1年 1月" id="msg_mmyyyy_jan_variable" />
+  <string src="%1年 7月" id="msg_mmyyyy_jul_variable" />
+  <string src="%1年 6月" id="msg_mmyyyy_jun_variable" />
+  <string src="%1年 3月" id="msg_mmyyyy_mar_variable" />
+  <string src="%1年 5月" id="msg_mmyyyy_may_variable" />
+  <string src="%1年 11月" id="msg_mmyyyy_nov_variable" />
+  <string src="%1年 10月" id="msg_mmyyyy_oct_variable" />
+  <string src="%1年 9月" id="msg_mmyyyy_sep_variable" />
+  <string src="没有图像。" id="msg_no_images" />
+  <string src="没有播放列表。" id="msg_no_playlists" />
+  <string src="没有" id="msg_none" />
+  <string src="其他" id="msg_other" />
+  <string src="照片" id="msg_photos" />
+  <string src="播放列表" id="msg_playlists" />
+  <string src="" id="0xBEFF62F3" />
+  <string src="画面截图" id="msg_screenshot" />
+  <string src="请稍等…" id="msg_wait" />
+</stringset>

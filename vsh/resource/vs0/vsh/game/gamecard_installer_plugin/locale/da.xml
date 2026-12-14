@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Installationsprogram" id="msg_application_installer" />
+  <string src="Du kan vise installationsprogrammet senere ved at åbne redigeringstilstand på hjemmeskærmen og derefter starte [Vis installationsprogram] fra [Information] til programmet. Installationsprogrammet vil blive vist næste gang du indsætter PS Vita-kortet." id="0x9D6D3E2A" />
+  <string src="Vis ikke igen" id="msg_do_not_display_again" />
+  <string src="Kunne ikke installere.&#xA;Kan ikke finde programmet til disse add-on data." id="0xBD7DC5C6" />
+  <string src="Du skal indsætte et hukommelseskort i dette system for at udføre denne handling." id="0xF022D7C1" />
+  <string src="Kan ikke udføre denne handling.&#xA;Intet hukommelseskort er indsat." id="0x1AC16F95" />
+  <string src="PS Vita-kortet er blevet fjernet." id="0x96F41016" />
+  <string src="Det følgende program vil blive lukket, så add-on dataet kan installeres.&#xA;Ønsker du at fortsætte?" id="0xD9B20643" />
+  <string src="Disse add-on data er allerede installeret.&#xA;Ønsker du at installere det igen?" id="0x2118E71C" />
+  <string src="Installerer..." id="msg_installing" />
+  <string src="Der er ikke nok ledig plads på hukommelseskortet.&#xA;Der er behov for mindst %1 mere plads." id="msg_mc_full_variable_freespace" />
+  <string src="Vælg et program til at installere på systemet." id="msg_select_application_install" />
+  <string src="Vent venligst..." id="msg_wait" />
+</stringset>

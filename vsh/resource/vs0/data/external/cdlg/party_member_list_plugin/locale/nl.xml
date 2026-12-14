@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Er zijn geen spelers." id="0x53269E99" />
+  <string src="Er zijn geen spelers.&#xA;Je doet niet mee met de party." id="0x6C37AFE5" />
+  <string src="Party" id="msg_party_party" />
+  <string src="Je kunt slechts %1 spelers selecteren." id="0x59CAB969" />
+</stringset>

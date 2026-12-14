@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="請啟用麥克風。&#xA;請持續按住PS按鈕直到快捷選單顯示，並確認[停用麥克風]目前是否設為停用。&#xA;此外，請勿在其他應用程式使用麥克風機能。" id="0x12D2FCCA" />
+  <string src="麥克風停用中。&#xA;請持續按住PS按鈕直到快捷選單顯示，並確認[停用麥克風]目前是否設為停用。&#xA;此外，請勿在其他應用程式使用麥克風機能。" id="0x9E608CE0" />
+  <string src="發現新版的應用程式。&#xA;請回到LiveArea™，並更新應用程式。&#xA;應用程式的更新可從LiveArea™的更新圖示執行。" id="0x3B975349" />
+  <string src="請遠離干擾物，或依照下列指示操作本主機調整指南針。" id="0xB639F7A7" />
+  <string src="應用程式的更新檔案下載中……&#xA;下載完成後，請回到LiveArea™，並更新應用程式。&#xA;應用程式的更新可從LiveArea™的更新圖示執行。" id="0x16C20204" />
+  <string src="無法繼續進行應用程式。&#xA;未插入記憶卡。" id="0x168C16F5" />
+  <string src="無法獲得獎盃。&#xA;您無法獲得此應用程式的獎盃。" id="0x5C2163B5" />
+  <string src="未插入記憶卡。" id="msg_error_no_mc" />
+  <string src="未連接麥克風。" id="msg_error_no_microphone" />
+  <string src="無法取得位置資料。&#xA;請先讓本主機與網際網路連線，並選擇[重試]。&#xA;&#xA;處於沒有Wi-Fi位置服務的區域時，無法取得位置資料。" id="0x1F2B913E" />
+  <string src="無法取得位置資料。&#xA;請先讓本主機與網際網路連線，或移動至沒有遮蔽物的室外，並選擇[重試]。&#xA;若無法與網際網路連線，取得位置資料可能需花費數分鐘。" id="0xA249FC93" />
+  <string src="無法取得位置資料。&#xA;需先讓本主機與網際網路連線，或移動至沒有遮蔽物的室外。&#xA;若無法與網際網路連線，取得位置資料可能需花費數分鐘。" id="0x8C381E9E" />
+  <string src="無法取得位置資料。&#xA;需先讓本主機與網際網路連線。&#xA;&#xA;處於沒有Wi-Fi位置服務的區域時，無法取得位置資料。" id="0xA7BB34D9" />
+  <string src="無法保存更多內容至[%1]。" id="msg_error_save_content_db_over" />
+  <string src="無法保存。&#xA;記憶卡的可用容量不足。若要保存應用程式的進度，需準備%1以上的可用容量。&#xA;&#xA;若要準備可用容量，請按下PS按鈕暫停此應用程式，並刪除其他應用程式或內容。" id="0xF9106F83" />
+  <string src="無法執行此操作。&#xA;未插入記憶卡。" id="0x1AC16F95" />
+  <string src="若要取得位置資料，需進入主頁畫面的[設定] &gt; [網路] &gt; [Wi-Fi設定]啟用[Wi-Fi]。" id="0x7EBE715A" />
+  <string src="若要取得位置資料，請進入主頁畫面的[設定] &gt; [網路] &gt; [Wi-Fi設定]啟用[Wi-Fi]，再選擇[重試]。" id="0xBCCBBDC5" />
+  <string src="記憶卡的可用容量不足。" id="msg_mc_full" />
+  <string src="記憶卡的可用容量不足。&#xA;若要繼續執行應用程式，請準備%1以上的可用容量。&#xA;&#xA;請按下PS按鈕暫停此應用程式，並刪除其他應用程式或內容。" id="0x5BCB9248" />
+  <string src="暫時無法使用此應用程式的網路機能。&#xA;&#xA;預計於以下日期將可再次使用。" id="0x6EBE5C6E" />
+  <string src="暫時無法使用此應用程式的網路機能。" id="msg_network_feature_suspended_short" />
+  <string src="正在取得位置資料……&#xA;請稍候。" id="msg_obtaining_location_data" />
+  <string src="相片" id="msg_photos" />
+  <string src="重試" id="msg_retry_vb" />
+  <string src="您的帳戶不允許使用此應用程式的聊天或訊息功能。" id="0xA1C22C6D" />
+  <string src="由於年齡限制，您無法在此應用程式使用PlayStation™Network的機能。" id="0x8F07A8DC" />
+  <string src="尚未有任何內容。" id="0xE0B62D22" />
+</stringset>

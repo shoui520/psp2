@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Anna nykyinen salakoodisi." id="msg_enter_current_passcode" />
+  <string src="Anna lapsilukon salakoodi." id="0x9259FDD8" />
+  <string src="Anna salakoodi näytön lukituksen poistamista varten." id="0xBAAA38F8" />
+  <string src="Salakoodi on virheellinen." id="msg_error_passcode_incorrect" />
+  <string src="Salakoodi on virheellinen.&#xA;Anna se uudelleen.&#xA;(Kertoja jäljellä: %1)" id="0xA07755BF" />
+  <string src="Et voi poistaa näytön lukitusta, ennen kuin tietty aika on kulunut.&#xA;Yritä uudelleen myöhemmin." id="0x4BA5296B" />
+  <string src="Salakoodit eivät täsmää." id="0xD7729D8F" />
+  <string src="Anna uusi salakoodisi uudelleen." id="0x03A07570" />
+  <string src="Anna salakoodisi uudelleen." id="0x431E5B32" />
+  <string src="Määritä uusi salakoodi." id="msg_set_new_passcode" />
+  <string src="Määritä lapsilukkorajoituksen salakoodi." id="0x1DFC949B" />
+  <string src="Määritä salakoodi näytön lukituksen poistamista varten." id="0x8BD6AFE9" />
+</stringset>

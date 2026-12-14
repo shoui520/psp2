@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Om du länkar minneskortet till ditt konto kommer du endast att kunna använda det här minneskortet tillsammans med ett PS Vita- eller PS TV-system som är länkat till ditt konto.&#xA;Är du säker på att du vill fortsätta?" id="0x7F1C4188" />
+  <string src="Du kan inte använda det här minneskortet på det här systemet." id="0x2F0FDA04" />
+  <string src="Databasen är skadad och kommer att byggas upp på nytt.&#xA;Det kan ta några timmar att bygga upp databasen på nytt." id="0x4372F3E5" />
+  <string src="Det går inte att komma åt det interna minneskortet.&#xA;Dataöverföringen avbryts och det här systemet startas om." id="0xE1755737" />
+  <string src="Det går inte att komma åt det flyttbara minneskortet.&#xA;Det här systemet startas om." id="0xE31363FD" />
+  <string src="Ett fel har inträffat.&#xA;Kan inte visa vissa applikationer." id="0x6208FEB0" />
+  <string src="Om du vill använda det här minneskortet måste du uppdatera systemprogramvaran.&#xA;&#xA;Du kan dock använda det här minneskortet tillsammans med det här systemet om du formaterar det. Om du vill formatera minneskortet går du till hemskärmen och väljer [Inställningar] &gt; [Formatera] &gt; [Formatera minneskortet]." id="0x1FE56E02" />
+  <string src="Alla data på minneskortet kommer att raderas.&#xA;Är du säker på att du vill fortsätta?" id="0xBFC9F606" />
+  <string src="Format" id="0x7C91B1AA" />
+  <string src="Formatering slutförd.&#xA;Det här systemet startas om." id="0xDBCD0C43" />
+  <string src="Formaterar...&#xA;Ta inte ut minneskortet och stäng inte av systemet." id="0xA5B3C266" />
+  <string src="Platsen för sparade data för det här systemet ändras från det interna minneskortet till det flyttbara minneskortet." id="0x57D86071" />
+  <string src="Du kan inte använda det interna minneskortet så länge det flyttbara minneskortet sitter i." id="0xEEFD752A" />
+  <string src="Om du inte överför dem finns data på det interna minneskortet kvar, men du kan inte använda det interna minneskortet så länge det flyttbara minneskortet sitter i." id="0x617C2203" />
+  <string src="Vill du överföra data på det interna minneskortet till det flyttbara minneskortet?" id="0x81FAF791" />
+  <string src="Om du överför dem raderas data på det interna minneskortet." id="0x682F4DDD" />
+  <string src="Ett nytt flyttbart minneskort har satts i.&#xA;Platsen för sparade data för det här systemet ändras från det interna minneskortet till det flyttbara minneskortet." id="0x9D88B5C4" />
+  <string src="För att länka kontot går du till hemskärmen och väljer [Inställningar] &gt; [PlayStation™Network].&#xA;Du kan även länka kontot genom att ansluta det här systemet till ett PS3™-system eller en PC. Välj i så fall [Innehållshanterare] på hemskärmen." id="0x4598B9C1" />
+  <string src="Minneskortet som är anslutet till ditt system är länkat till ett Sony Entertainment Network-konto.&#xA;Är det här ditt minneskort?" id="0x7CED4EC5" />
+  <string src="Minneskortet som är anslutet till ditt system är länkat till följande Sony Entertainment Network-konto." id="0xCE7F15F5" />
+  <string src="Minneskortet som är anslutet till ditt system har använts på ett annat PS Vita- eller PS TV-system.&#xA;Vill du länka det här minneskortet till ditt Sony Entertainment Network-konto?" id="0x142ED955" />
+  <string src="%1 minuter kvar" id="msg_minutes_left_variable" />
+  <string src="Du måste formatera minneskortet om du vill använda det tillsammans med det här systemet.&#xA;Om du formaterar minneskortet raderas alla data på minneskortet." id="0xDAF4E0DA" />
+  <string src="Minneskortet som är anslutet till ditt system är länkat till ett Sony Entertainment Network-konto.&#xA;Du måste formatera det här minneskortet om du vill använda det tillsammans med det här systemet.&#xA;Om du formaterar minneskortet raderas alla data på minneskortet." id="0x75F9AFC4" />
+  <string src="Om du vill använda det här minneskortet tillsammans med det här systemet måste du länka följande konto till systemet och därefter starta om systemet." id="0x89413B60" />
+  <string src="Om du vill använda det här minneskortet tillsammans med det här systemet måste du länka det här systemet till kontot som redan är länkat till minneskortet och därefter starta om systemet." id="0x9B588507" />
+  <string src="Bygger om databas...&#xA;Stäng inte av systemet." id="msg_rebuilding_database_do_not_power_off" />
+  <string src="För att länka kontot går du till hemskärmen och väljer [Inställningar] &gt; [PlayStation™Network]." id="0xE9E96D14" />
+  <string src="%1 sekunder kvar" id="0x95954687" />
+  <string src="Överför data...&#xA;När överföringen är klar startas det här systemet om automatiskt." id="0xC26807BB" />
+  <string src="Uppdaterar databas...&#xA;Stäng inte av systemet." id="0xBD7F478E" />
+  <string src="Är det här ditt konto?" id="0xEA6B1DF5" />
+</stringset>

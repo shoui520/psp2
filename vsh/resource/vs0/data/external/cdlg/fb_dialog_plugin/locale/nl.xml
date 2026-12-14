@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Toestaan" id="msg_allow" />
+  <string src="Niet toestaan" id="msg_do_not_allow" />
+  <string src="De Facebook-functies op het PS Vita-systeem of PS TV-systeem zijn niet meer beschikbaar." id="0xB6EC6B9B" />
+  <string src="De Facebook-functie voor deze applicatie is niet meer beschikbaar." id="0x550F495B" />
+  <string src="Kan niet met de Facebook-server verbinden.&#xA;Probeer het later opnieuw a.u.b." id="0xCB616026" />
+  <string src="Het gebruik van deze functie is niet toegestaan voor je account." id="msg_error_use_this_service_subaccount" />
+  <string src="Facebook" id="msg_facebook" />
+  <string src="&quot;%1&quot; vraagt om toestemming om toegang te krijgen tot de basisinformatie in je Facebook-profiel. Wil je toegang tot je basisgegevens toestaan?&#xA;Als je [Toestaan] selecteert, zullen applicaties die door Facebook worden ondersteund toegang krijgen tot je basisinformatie en kunnen deze je basisinformatie weergeven aan andere gebruikers in die applicaties. De basisinformatie is je naam, profielfoto, geslacht, netwerken, gebruikersnaam, vriendenlijst en alle andere gegevens die je met iedereen hebt gedeeld.&#xA;Als je deze instelling later wilt wijzigen, ga je naar het beginscherm en selecteer je [Instellingen] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Toegang vanuit applicaties toestaan]." id="0x9256C1F4" />
+  <string src="E-mailadres" id="msg_fb_email" />
+  <string src="Het e-mailadres of het wachtwoord is incorrect." id="0xFAC09E9B" />
+  <string src="Aanmelden" id="msg_fb_login" />
+  <string src="&quot;%1&quot; vraagt om toestemming om toegang te krijgen tot de basisinformatie in je Facebook-profiel.&#xA;Als je je vanaf dit scherm aanmeldt bij Facebook, zullen applicaties die door Facebook worden ondersteund toegang krijgen tot je basisinformatie en kunnen deze je basisinformatie weergeven aan andere gebruikers in die applicaties. De basisinformatie is je naam, profielfoto, geslacht, netwerken, gebruikersnaam, vriendenlijst en alle andere gegevens die je met iedereen hebt gedeeld.&#xA;Als je deze instelling later wilt wijzigen, ga je naar het beginscherm en selecteer je [Instellingen] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Toegang vanuit applicaties toestaan]." id="0xBC990EBE" />
+  <string src="Verzoek om toegang te verkrijgen" id="msg_fb_request_for_permission" />
+  <string src="&quot;%1&quot; vraagt toestemming om het volgende te doen:" id="0x1979F4A8" />
+  <string src="Als je geen Facebook-account hebt, kun je je inschrijven voor een account op www.facebook.com door gebruik te maken van een PC." id="0x301B1E2A" />
+</stringset>

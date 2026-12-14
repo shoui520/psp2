@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="%1~%2 글자로 입력해 주십시오." id="0x67B1AD0F" />
+  <string src="시스템 업데이트" id="msg_system_update" />
+</stringset>

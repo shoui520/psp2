@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal" id="near_dialog_plugin">
+  <pagetable>
+    <page id="page_bg" />
+  </pagetable>
+  <styletable>
+    <style_plane color="1, 1, 1, 1" id="0x3F62AE5E" planeobj="0xCF074B58">
+      <planeobj id="0xCF074B58" />
+    </style_plane>
+    <style_plane color="1, 1, 1, 1" id="0xE54656D1" planeobj="0x2B4807F8">
+      <planeobj id="0x2B4807F8" />
+    </style_plane>
+    <style_plane color="1, 1, 1, 1" id="0x37B8719D" planeobj="0xEF0C4F4E">
+      <planeobj id="0xEF0C4F4E" />
+    </style_plane>
+    <style_text color="1, 1, 1, 1" textobj="0x1EB1FF8A" id="0x9D1D1068">
+      <textobj visible_size="0, 0" line_space="0" font_size="31.9" bold="0" family="0" align_y="0" align_x="0" oblique="0" back_color="0, 0, 0, 0" text_align="0" word_wrap="0" kinsoku="0" adjust_x="0" adjust_y="1" visible_pos="0, 0" ellipsis="1" underline="0" id="0x1EB1FF8A" color="1, 1, 1, 1" size="0, 0" />
+    </style_text>
+    <style_text color="1, 1, 1, 1" textobj="0x8F7BF1EB" id="0xC3B479C6">
+      <textobj visible_size="0, 0" line_space="0" font_size="21.9" bold="0" family="0" align_y="0" align_x="0" oblique="0" back_color="0, 0, 0, 0" text_align="0" word_wrap="0" kinsoku="0" adjust_x="0" adjust_y="1" visible_pos="0, 0" ellipsis="1" underline="0" id="0x8F7BF1EB" color="1, 1, 1, 1" size="0, 0" />
+    </style_text>
+    <style_box color="0, 0, 0, 0" id="style_box" />
+    <style_plane color="0, 0, 0, 0" id="0xE01DDDF3" planeobj="0x8CD2C239">
+      <planeobj id="0x8CD2C239" />
+    </style_plane>
+    <style_text textobj="textobj" id="0x0C5B61F5">
+      <textobj bold="1" color="1, 1, 1, 1" align_x="1" text_align="1" word_wrap="1" id="textobj" />
+    </style_text>
+    <style_text textobj="textobj" id="0x13A35C9D">
+      <textobj color="1, 1, 1, 1" align_x="2" id="textobj" word_wrap="1" text_align="2" />
+    </style_text>
+    <style_text textobj="textobj" id="0xB5BD9C9B">
+      <textobj color="1, 1, 1, 1" align_x="0" id="textobj" word_wrap="1" text_align="0" />
+    </style_text>
+  </styletable>
+  <templatetable>
+    <template id="0x49C090FD">
+      <dialog style="_common_default_style_dialog" id="0x4DD3F804">
+        <layout_dialog layout_type="0" id="default" pos="0, 0, 0" />
+        <box style="_common_default_style_dialog_box" id="0xE6ADDC3D">
+          <layout_box bottom_margin="20" right_margin="20" space="20" top_margin="20" pos="0, 0, 0" left_margin="20" layout_type="1" id="default" max_size="600, 200, 0" />
+          <text_box style="0xE6EA7D34" id="0x38E27A53" v_scrollbar="0x980811E8">
+            <layout_hint adjust="0, 2, 0" id="default" size="500, 100, 0" />
+            <scrollbar_touch style="_common_default_style_scrollbar_touch" id="0x980811E8">
+              <layout_hint id="default" size="20, 100, 0" />
+            </scrollbar_touch>
+          </text_box>
+        </box>
+      </dialog>
+    </template>
+    <template id="0x3E8E9BAC">
+      <dialog style="_common_default_style_dialog" id="0x56F61279">
+        <layout_dialog layout_type="0" id="default" pos="0, 0, 0" />
+        <box style="_common_default_style_dialog_box" id="0xDB059B1C">
+          <layout_box bottom_margin="20" right_margin="20" children_adjust_y="0" children_adjust_x="0" space="20" top_margin="20" pos="0, 0, 0" left_margin="20" layout_type="1" id="default" max_size="600, 200, 0" />
+          <text_box style="0xE6EA7D34" id="0xAA13DC14" v_scrollbar="0x55219D22">
+            <layout_hint adjust="0, 2, 0" id="default" size="500, 100, 0" />
+            <scrollbar_touch style="_common_default_style_scrollbar_touch" id="0x55219D22">
+              <layout_hint id="default" size="20, 100, 0" />
+            </scrollbar_touch>
+          </text_box>
+          <button style="_common_default_style_dialog_button" id="0x8C0077B1" label="msg_ok">
+            <layout_hint adjust="0, 0, 0" id="default" size="200, 72, 0" />
+          </button>
+        </box>
+      </dialog>
+    </template>
+    <template id="0x988B5551">
+      <dialog style="_common_default_style_dialog" id="0xA432AF40">
+        <layout_dialog layout_type="0" id="default" pos="0, 0, 0" />
+        <box style="_common_default_style_dialog_box" id="0x6D0686E2">
+          <layout_box bottom_margin="20" right_margin="20" space="20" top_margin="20" pos="0, 0, 0" left_margin="20" layout_type="1" id="default" max_size="600, 200, 0" />
+          <text_box style="0xE6EA7D34" id="0x2C214ACC" v_scrollbar="0x9A6B1BA2">
+            <layout_hint adjust="0, 2, 0" id="default" size="500, 100, 0" />
+            <scrollbar_touch style="_common_default_style_scrollbar_touch" id="0x9A6B1BA2">
+              <layout_hint id="default" size="20, 100, 0" />
+            </scrollbar_touch>
+          </text_box>
+          <box style="_common_default_style_dialog_box" id="0xD428D3C7">
+            <layout_box space="112" children_adjust_y="0" children_adjust_x="0" adjust="2, 2, 0" layout_type="2" id="default" children_align_x="0" />
+            <button style="_common_default_style_dialog_button" id="0x8CAC6653" label="msg_ok">
+              <layout_hint adjust="0, 0, 0" id="default" size="200, 72, 0" />
+            </button>
+            <button style="_common_default_style_dialog_button" id="0xBAE3A99C" label="msg_cancel_vb">
+              <layout_hint adjust="0, 0, 0" id="default" size="200, 72, 0" />
+            </button>
+          </box>
+        </box>
+      </dialog>
+    </template>
+    <template id="0xABC820FB">
+      <dialog style="_common_default_style_dialog" id="0x548C2E7A">
+        <layout_dialog layout_type="0" id="default" pos="0, 0, 0" />
+        <box style="_common_default_style_dialog_box" id="0x7EED5900">
+          <layout_box bottom_margin="20" right_margin="20" space="20" top_margin="20" pos="0, 0, 0" left_margin="20" layout_type="1" id="default" max_size="600, 300, 0" />
+          <text_box style="0xE6EA7D34" id="0x322CD4C6" v_scrollbar="0x054DFA94">
+            <layout_hint id="default" size="500, 100, 0" />
+            <scrollbar_touch style="_common_default_style_scrollbar_touch" id="0x054DFA94">
+              <layout_hint id="default" size="20, 100, 0" />
+            </scrollbar_touch>
+          </text_box>
+          <box style="_common_default_style_dialog_box" id="0x4404228E">
+            <layout_box layout_type="1" id="default" children_align_x="0" />
+            <text style="_common_style_text_progressbar_label" id="0x9F22FA77">
+              <layout_hint adjust="2, 2, 0" id="default" />
+            </text>
+            <progressbar style="_common_default_style_progressbar" w_label="0x4408800E" id="0x295CF6FA">
+              <layout_hint size="500, 30, 0, 0" />
+              <text style="_common_default_style_text" id="0x4408800E">
+                <layout_hint adjust="2, 2, 0" id="default" />
+              </text>
+            </progressbar>
+          </box>
+          <button style="_common_default_style_dialog_button" id="0x9B7EF7E0" label="msg_ok">
+            <layout_hint adjust="0, 0, 0" id="default" size="200, 72, 0" />
+          </button>
+        </box>
+      </dialog>
+    </template>
+    <template id="0xFF95C07D">
+      <box style="style_box" id="0x43F18209">
+        <layout_box bottom_margin="20" space="24" align="0, 0" top_margin="20" adjust="1, 2" layout_type="1" id="landscape" />
+      </box>
+    </template>
+    <template id="0x2A8A77C3">
+      <box style="style_box" id="0x4AFBE713">
+        <layout_box space="24" align="0, 2" adjust="2, 2" layout_type="1" id="landscape" children_align_y="2" />
+        <plane style="0xE01DDDF3" id="0x39A7A419">
+          <layout_hint alpha="1" align="0, 0, 0" size="660, 40, 0" id="type1" pos="0, 0, 0" />
+          <text style="0x0C5B61F5" id="0xC6FC31BE">
+            <layout_hint size="320, 0" align="0, 0" adjust="0, 2" id="0xDA39A3EE" pos="0, 0" />
+          </text>
+        </plane>
+      </box>
+    </template>
+    <template id="0xF4A6636F">
+      <box style="style_box" id="0xF06A6B9E">
+        <layout_box space="24" align="0, 2" adjust="2, 2" layout_type="2" id="landscape" children_align_y="2" />
+        <text style="0x13A35C9D" id="0xF2D1053D">
+          <layout_hint size="520, 0" align="2, 8" adjust="2, 2" id="0xDA39A3EE" pos="-10, 0" />
+        </text>
+        <text style="0xB5BD9C9B" id="0xD13759CC">
+          <layout_hint size="220, 0" align="1, 0" adjust="2, 2" id="0xDA39A3EE" pos="10, 0" />
+        </text>
+      </box>
+    </template>
+  </templatetable>
+  <stringtable>
+    <locale origsize="9984" src="locale/en.xml" compress="on" id="en" />
+    <locale origsize="7911" src="locale/ja.xml" compress="on" id="ja" />
+    <locale origsize="11328" src="locale/fr.xml" compress="on" id="fr" />
+    <locale origsize="10448" src="locale/es.xml" compress="on" id="es" />
+    <locale origsize="11232" src="locale/de.xml" compress="on" id="de" />
+    <locale origsize="10688" src="locale/it.xml" compress="on" id="it" />
+    <locale origsize="10368" src="locale/nl.xml" compress="on" id="nl" />
+    <locale origsize="10528" src="locale/pt.xml" compress="on" id="pt" />
+    <locale origsize="10560" src="locale/pt-br.xml" compress="on" id="pt-br" />
+    <locale origsize="10736" src="locale/ru.xml" compress="on" id="ru" />
+    <locale origsize="7687" src="locale/ko.xml" compress="on" id="ko" />
+    <locale origsize="6239" src="locale/zh-t.xml" compress="on" id="zh-t" />
+    <locale origsize="6221" src="locale/zh-s.xml" compress="on" id="zh-s" />
+    <locale origsize="10336" src="locale/fi.xml" compress="on" id="fi" />
+    <locale origsize="9856" src="locale/sv.xml" compress="on" id="sv" />
+    <locale origsize="10448" src="locale/da.xml" compress="on" id="da" />
+    <locale origsize="10256" src="locale/no.xml" compress="on" id="no" />
+    <locale origsize="10496" src="locale/pl.xml" compress="on" id="pl" />
+    <locale origsize="10000" src="locale/en-gb.xml" compress="on" id="en-gb" />
+    <locale origsize="9952" src="locale/tr.xml" compress="on" id="tr" />
+  </stringtable>
+  <texturetable>
+    <texture origsize="16512" src="texture/0x4CF7846B.gim" type="texture/gim" id="0x4CF7846B" compress="on" />
+  </texturetable>
+</resource>

@@ -1,0 +1,46 @@
+{
+  "format": "pfpt",
+  "duplicate_table": true,
+  "entries": [
+    {
+      "op": "set_wrap_s",
+      "widget": "0xA270FB68"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0xA270FB68"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x194213FF"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x194213FF"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x10AD5970"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x10AD5970"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0x70A76A82"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0x70A76A82"
+    },
+    {
+      "op": "set_wrap_s",
+      "widget": "0xA609176B"
+    },
+    {
+      "op": "set_wrap_t",
+      "widget": "0xA609176B"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "format": "iwnn_njdc",
+  "version": "0x20000",
+  "dic_type": 3,
+  "max_yomi_bytes": 24,
+  "max_cand_bytes": 24,
+  "entries": [
+    {
+      "yomi": "DS4",
+      "cand": "DS4",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 3,
+      "same_as_yomi": true
+    },
+    {
+      "yomi": "DUALSHOCK4",
+      "cand": "DUALSHOCK4",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 3,
+      "same_as_yomi": true
+    },
+    {
+      "yomi": "PS4",
+      "cand": "PS4",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 15,
+      "same_as_yomi": true
+    },
+    {
+      "yomi": "PlayStation4",
+      "cand": "PlayStation4",
+      "fore_hinsi": 8,
+      "back_hinsi": 6,
+      "score": 15,
+      "same_as_yomi": true
+    }
+  ]
+}

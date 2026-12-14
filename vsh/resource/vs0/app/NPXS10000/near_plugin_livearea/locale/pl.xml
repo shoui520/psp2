@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Kontynuuj" id="0xE575FEFD" />
+  <string src="Nie udało się uruchomić aplikacji." id="0x78D452F9" />
+  <string src="Ładowanie..." id="0x7D0776AD" />
+  <string src="W trakcie próby usunięcia danych wystąpił błąd.&#xA;&#xA;Przed kolejną próbą uruchom &quot;near&quot; ponownie." id="0x52920289" />
+  <string src="Usuwanie nie powiodło się. Naciśnij przycisk &quot;OK&quot;, aby zamknąć &quot;near&quot; i jego LiveArea™. Zamknij grę związaną z elementem gry &quot;near&quot; i spróbuj ponownie." id="0xE3E172C7" />
+  <string src="Nie udało się uruchomić aplikacji. Przed kontynuacją musisz usunąć wszystkie dane &quot;near&quot;. Po usunięciu danych &quot;near&quot; skasowane zostaną wszystkie odkryte przedmioty, ludzie w pobliżu oraz rankingi." id="0x221A5284" />
+  <string src="Uruchomienia aplikacji nie powiodło się. Zrestartuj PS Vita i spróbuj ponownie." id="0x90BC03C2" />
+  <string src="Uruchamiaj automatycznie" id="0x9CFC2D09" />
+  <string src="Użyj &quot;near&quot;, aby dowiedzieć się, w co grają ludzie wokół Ciebie." id="0x87807EDC" />
+  <string src="Wszystkie dane &quot;near&quot; zostały usunięte.&#xA;&#xA;&quot;near&quot; musi zostać uruchomione ponownie przed kolejnym użyciem." id="0xA5B76643" />
+  <string src="Usuń wszystko" id="0x1E535358" />
+  <string src="Usuwanie...&#xA;Nie wyłączaj systemu." id="0xEE22330E" />
+  <string src="Możesz aktualizować ponownie za  &#xA;1 minutę." id="0xA941CAAA" />
+  <string src="Możesz spróbować ponownej aktualizacji za &#xA;%1 min." id="0x1B6607E5" />
+  <string src="Rozpocznij" id="0xDB6A2C26" />
+</stringset>

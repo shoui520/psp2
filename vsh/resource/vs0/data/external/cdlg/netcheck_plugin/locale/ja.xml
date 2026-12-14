@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="アドホックモードで接続中です...&#xA;しばらくお待ちください。" id="0x4C07677E" />
+  <string src="アドホックモードで接続すると、インターネットへの接続が切断されます。&#xA;よろしいですか？" id="0x4F1234E4" />
+  <string src="インターネットに接続すると、アドホックモードでの接続が切断されます。&#xA;よろしいですか？" id="0xC42F213A" />
+  <string src="PlayStation™Networkに接続中です...&#xA;しばらくお待ちください。" id="0xCE443D25" />
+  <string src="年齢制限により、このコンテンツはご利用になれません。" id="0xC5C27BF9" />
+  <string src="PlayStation™Networkにサインアップしてください。" id="0xA1C23453" />
+  <string src="ネットワーク機能を使うために、[Wi-Fi]をオンにしますか？" id="0xDB05B3A9" />
+</stringset>

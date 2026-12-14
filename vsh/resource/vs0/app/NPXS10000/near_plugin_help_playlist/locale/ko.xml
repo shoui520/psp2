@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="도움말" id="0x8C1E0C5C" />
+  <string src="체크 표시" id="msg_near_check_mark" />
+  <string src="&quot;!&quot; 마크" id="0xF94F303E" />
+  <string src="게임 아이콘" id="msg_near_game_icon" />
+  <string src="아이템의 아이콘" id="0x7621E389" />
+  <string src="자신이 가지고 있는 게임이 표시됩니다." id="0x94F8FAC5" />
+  <string src="처음 발견한 게임에 표시됩니다." id="0x8E508330" />
+  <string src="새로이 발견한 아이템에 표시됩니다." id="0x8C7F9F1E" />
+  <string src="탭하면 [플레이어의 목소리]를 볼 수 있습니다." id="0x79CB3FA4" />
+  <string src="탭하면 해당 게임을 시작합니다." id="0x5D032341" />
+  <string src="탭하면 [아이템 상세]를 볼 수 있습니다." id="0xFF4E7AAB" />
+  <string src="탭하면 [프로필]을 볼 수 있습니다." id="0x6C21399C" />
+  <string src="최근 플레이한 게임을 최대 5 개 볼 수 있습니다." id="0xE8A036D4" />
+  <string src="서버에 전송한 아이템에 표시됩니다.&#xA;탭하면 [아이템 상세]를 볼 수 있습니다." id="0xC53F4E61" />
+  <string src="해당 플레이어로부터 아직 받지 않은 아이템이 있는 경우에 표시됩니다.&#xA;탭하면 아이템의 내용을 확인할 수 있습니다." id="0x53C6D7E5" />
+  <string src="서버에 전송하지 않은 아이템에 표시됩니다.&#xA;탭하면 [아이템 상세]를 볼 수 있습니다." id="0x26ADCA67" />
+  <string src="탭하면 [프로필]을 볼 수 있습니다." id="0x85308902" />
+  <string src="플레이어 아바타" id="msg_near_player_avatar" />
+  <string src="최근 플레이한 게임" id="0xABB3B545" />
+  <string src="전송한 아이템" id="0xF6FD0F4F" />
+  <string src="미발견 아이템" id="0xC319F0D3" />
+  <string src="미전송 아이템" id="0x7911C42A" />
+  <string src="본인" id="0x96EDB0AE" />
+</stringset>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Anwendungs-Installer" id="msg_application_installer" />
+  <string src="Um den Anwendungs-Installer später anzuzeigen, gib den Bearbeitungsmodus auf dem Home-Bildschirm ein und schalte dann [Anwendungs-Installer anzeigen] in [Informationen] für die Anwendung ein. Der Installer wird angezeigt, wenn du das nächste Mal die PS Vita-Karte einsteckst." id="0x9D6D3E2A" />
+  <string src="Nicht wieder anzeigen" id="msg_do_not_display_again" />
+  <string src="Installieren gescheitert.&#xA;Anwendung für diese Addon-Daten nicht gefunden." id="0xBD7DC5C6" />
+  <string src="Um diesen Vorgang auszuführen, stecke eine Speicherkarte in dieses System ein." id="0xF022D7C1" />
+  <string src="Dieser Vorgang kann nicht ausgeführt werden.&#xA;Keine Speicherkarte eingesteckt." id="0x1AC16F95" />
+  <string src="Die PS Vita-Karte wurde entfernt." id="0x96F41016" />
+  <string src="Zum Installieren der Addon-Daten wird die folgende Anwendung geschlossen.&#xA;Möchtest du fortfahren?" id="0xD9B20643" />
+  <string src="Diese Addon-Daten sind bereits installiert.&#xA;Möchtest du sie erneut installieren?" id="0x2118E71C" />
+  <string src="Installiert ..." id="msg_installing" />
+  <string src="Nicht genügend freier Speicherplatz auf der Speicherkarte.&#xA;Es werden mindestens %1 mehr Speicherplatz benötigt." id="msg_mc_full_variable_freespace" />
+  <string src="Wähle eine Anwendung zur Installation auf diesem System." id="msg_select_application_install" />
+  <string src="Warte bitte ..." id="msg_wait" />
+</stringset>

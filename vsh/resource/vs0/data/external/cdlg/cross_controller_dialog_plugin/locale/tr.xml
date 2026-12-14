@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Uygulamanın yeni bir sürümü mevcut.&#xA;Giriş ekranından [Cross-Controller] seçeneğini belirleyin ve uygulamayı sisteme tekrar indirin." id="0x3F0957DC" />
+  <string src="İptal" id="msg_cancel_vb" />
+  <string src="Bir hata oluştu." id="msg_error_occurred" />
+  <string src="PS3™ sisteminin sistem yazılımını güncellemeniz gerekir." id="0x103D29BC" />
+  <string src="Bu sistemin sistem yazılımını güncellemeniz gerekir." id="0x6578516F" />
+  <string src="PS3™ sistemindeki şu yazılımı güncellemeniz gerekir." id="0x87C4F76C" />
+  <string src="Sistem Yazılımını Güncelle" id="msg_update_system_software" />
+  <string src="Lütfen bekleyin..." id="msg_wait" />
+</stringset>

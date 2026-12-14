@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="添加Email账号" id="0xEFD884C5" />
+  <string src="全部" id="msg_all" />
+  <string src="指定文件夹" id="msg_assign_folders" />
+  <string src="正文" id="msg_body_text" />
+  <string src="全部清除" id="msg_clear_all" />
+  <string src="选择的信息将被删除。" id="0x7179714B" />
+  <string src="正在删除...&#xA;请勿拔取存储卡或关闭主机电源。" id="msg_deleting_notice" />
+  <string src="Email账号" id="msg_email_accounts" />
+  <string src="无法删除部分信息。" id="0xA98137E7" />
+  <string src="无法加载更多信息。" id="0x74B88089" />
+  <string src="寄件人" id="msg_from" />
+  <string src="收件箱" id="msg_inbox" />
+  <string src="草稿" id="0x0838241D" />
+  <string src="已发送邮件" id="0x33C6585F" />
+  <string src="存储卡" id="msg_mc" />
+  <string src="剩余 %1分钟" id="msg_minutes_left_variable" />
+  <string src="移动至[收件箱]" id="msg_move_to_inbox" />
+  <string src="可通过本主机收发Email。&#xA;请添加Email账号以使用Email功能。" id="0xB75AC37F" />
+  <string src="没有匹配的结果。" id="msg_no_matching_results" />
+  <string src="没有信息。" id="msg_no_message" />
+  <string src="没有发送中的信息。" id="0xA38F1291" />
+  <string src="已没有更多信息。" id="0x2D833E2C" />
+  <string src="发件箱" id="msg_outbox" />
+  <string src="搜索" id="msg_search" />
+  <string src="剩余 %1秒" id="0x95954687" />
+  <string src="移动至" id="0x0A644EE1" />
+  <string src="服务器" id="msg_server" />
+  <string src="设定" id="msg_settings" />
+  <string src="标题" id="msg_subject" />
+  <string src="收件人" id="msg_to" />
+  <string src="垃圾桶" id="msg_trash" />
+</stringset>

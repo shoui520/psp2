@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Kopyalanıyor...&#xA;Kopyalama tamamlandığında, sistem otomatik olarak yeniden başlatılacak ve yeni sistem yazılımı kurulacak." id="msg_copying_updatefile" />
+  <string src="İndiriliyor...&#xA;İndirme tamamlandığında, sistem otomatik olarak yeniden başlatılacak ve yeni sistem yazılımı kurulacak." id="0xBDB92A3B" />
+  <string src="%1 Dakika Kaldı" id="msg_minutes_left_variable" />
+  <string src="%1 Saniye Kaldı" id="0x95954687" />
+  <string src="Sistem Güncelleme" id="msg_system_update" />
+  <string src="Lütfen bekleyin..." id="msg_wait" />
+</stringset>

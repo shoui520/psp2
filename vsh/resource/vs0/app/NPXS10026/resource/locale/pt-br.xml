@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string src="Você iniciou uma sessão na PlayStation™Network pelo sistema PS3™ usando a seguinte conta." id="0x6C83B943" />
+  <string src="Aplicativos" id="msg_applications" />
+  <string src="Upload automático de dados salvos" id="msg_auto_upload" />
+  <string src="Uma vez por dia, é feito o upload automático dos dados salvos no armazenamento online. Se algum aplicativo estiver em uso quando o sistema se conectar ao armazenamento online, talvez não seja possível fazer o upload dos dados salvos.&#xA;Para usar esse recurso, vá até a tela principal e selecione [Configurações] &gt; [PlayStation™Network] &gt; [Configurações de atualização automática] e ative [Fazer upload dos dados salvos no armazenamento online]." id="msg_auto_upload_info" />
+  <string src="Fazendo backup...&#xA;Não desligue o sistema nem remova o cabo USB ou o cartão de memória durante o backup." id="msg_backing_up" />
+  <string src="Fazendo backup...&#xA;Não desligue o sistema nem remova o cartão de memória durante o backup. Além disso, não desconecte o sistema da rede." id="0x536ED3E9" />
+  <string src="Fazer backup" id="msg_backup" />
+  <string src="Backup concluído." id="0x8EA41287" />
+  <string src="Backup concluído.&#xA;Alguns arquivos estão corrompidos, não foi possível fazer o backup deles." id="0x5985F47A" />
+  <string src="Deseja fazer backup dos dados salvos no cartão de memória e no armazenamento desse sistema no dispositivo conectado?" id="0x63B78BCE" />
+  <string src="Não é possível salvar mais arquivos de backup.&#xA;O sistema substituirá o seguinte arquivo.&#xA;Deseja continuar?" id="0x44106B8B" />
+  <string src="Utilitário de backup" id="msg_backup_utility" />
+  <string src="Faz backup dos dados salvos no cartão de memória e no armazenamento desse sistema no dispositivo conectado. Se você restaurar o arquivo de backup em outro sistema PS Vita ou sistema PS TV, o uso de alguns itens de conteúdo poderá ser restringido. Para saber detalhes, consulte o guia do usuário." id="0xAEC7C430" />
+  <string src="Se você alterar o dispositivo conectado, as operações de cópia que não tiverem sido concluídas serão canceladas.&#xA;Deseja continuar?" id="msg_bg_copy_change_connecting_device" />
+  <string src="Restauração concluída." id="0xC18A4F19" />
+  <string src="Deseja restaurar o arquivo de backup?&#xA;Se você restaurar o arquivo de backup, o cartão de memória e o armazenamento desse sistema serão formatados e todos os dados, como dados salvos, serão substituídos.&#xA;&#xA;Após ser iniciada, a restauração não pode ser cancelada. Não desligue o sistema nem remova o cabo USB ou o cartão de memória durante a restauração. Isso pode causar danos ao sistema." id="0xF0A5B781" />
+  <string src="Escolha o arquivo de backup a ser restaurado." id="0x659237E2" />
+  <string src="Deseja restaurar o arquivo de backup?&#xA;Se você restaurar o arquivo de backup, o cartão de memória e o armazenamento desse sistema serão formatados e todos os dados, como dados salvos, serão substituídos.&#xA;&#xA;Após ser iniciada, a restauração não pode ser cancelada. Não desligue o sistema nem remova o cartão de memória durante a restauração. Além disso, não desconecte o sistema da rede. Isso pode causar danos ao sistema." id="0xE5D08DD7" />
+  <string src="Restaurando...&#xA;Não desligue o sistema nem remova o cabo USB ou o cartão de memória durante a restauração." id="0xD0873A61" />
+  <string src="Restaurando...&#xA;Não desligue o sistema nem remova o cartão de memória durante a restauração. Além disso, não desconecte o sistema da rede." id="0xAAE791B5" />
+  <string src="Deseja cancelar o backup?" id="0x9F0E1923" />
+  <string src="Deseja cancelar a restauração?" id="0x699CB777" />
+  <string src="Alterar" id="0xC42E7497" />
+  <string src="Limpar tudo" id="msg_clear_all" />
+  <string src="O sistema fechará todos os aplicativos em uso.&#xA;Deseja continuar?" id="msg_close_applications_conf" />
+  <string src="Conectar a um PC" id="msg_connect_pc" />
+  <string src="Conectar a um sistema PS3™" id="msg_connect_ps3" />
+  <string src="Conecte esse sistema a um sistema PS3™ usando um cabo USB." id="msg_connect_system_ps3_usb" />
+  <string src="Dispositivo conectado" id="msg_connected_device" />
+  <string src="Gerenciador de conteúdo" id="msg_content_manager" />
+  <string src="Copiar conteúdo" id="msg_copy_content" />
+  <string src="Transfira conteúdos, como aplicativos ou dados salvos, conectando esse sistema a outro dispositivo. Você também pode fazer backup de dados salvos no cartão de memória e no armazenamento do sistema." id="0x30BF6EE7" />
+  <string src="Copiar dados salvos" id="msg_copy_saved_data" />
+  <string src="Deseja excluir o arquivo de backup?" id="0xA988949E" />
+  <string src="Excluir arquivos de backup" id="msg_delete_backup_files" />
+  <string src="Os arquivos de backup selecionados serão excluídos." id="0xD3390D86" />
+  <string src="Espaço livre no dispositivo" id="0x42BB2495" />
+  <string src="Email" id="msg_email" />
+  <string src="Não foi possível fazer backup dos dados." id="0xCA5D7A4B" />
+  <string src="Não foi possível fazer backup dos dados.&#xA;Há um limite para o tamanho dos arquivos que podem ser salvos na mídia de armazenamento conectada." id="0x1757778A" />
+  <string src="O nível da bateria está baixo.&#xA;É recomendável conectar o adaptador CA e carregar a bateria antes de realizar essa operação." id="0x164188BF" />
+  <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
+  <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
+  <string src="Não foi possível conectar-se à mídia de armazenamento do PC." id="0x4C221479" />
+  <string src="Você deve conectar o PC à Internet para usar o Gerenciador de conteúdo." id="msg_error_content_manager_connect_pc_internet" />
+  <string src="Você deve conectar o sistema PS3™ à Internet para usar o Gerenciador de conteúdo." id="msg_error_content_manager_connect_ps3_internet" />
+  <string src="Essa pasta é somente leitura." id="msg_error_copy_file_readonly" />
+  <string src="Não foi possível excluir alguns arquivos de backup." id="msg_error_delete_some_backup_files" />
+  <string src="Histórico de erros" id="msg_error_history" />
+  <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
+  <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
+  <string src="É preciso ter um cartão de memória para usar esse aplicativo." id="0x5197ACEA" />
+  <string src="A senha não está correta." id="0x7398FC27" />
+  <string src="Não há espaço livre suficiente no PC." id="msg_error_pc_full" />
+  <string src="Não há espaço livre suficiente no sistema PS3™." id="msg_error_ps3_full" />
+  <string src="Não foi possível restaurar o arquivo de backup." id="0x77F8EA0D" />
+  <string src="Tamanho do arquivo" id="0x2573F4EE" />
+  <string src="Espaço livre" id="msg_free_space" />
+  <string src="Gerenciar conteúdo no cartão de memória" id="0xF9149E84" />
+  <string src="Verifique a quantidade de espaço livre no cartão de memória e exclua conteúdos desnecessários, como aplicativos ou dados salvos." id="0xA7D9E261" />
+  <string src="Não há espaço livre suficiente no cartão de memória." id="msg_mc_full" />
+  <string src="Faltam %1 minutos" id="msg_minutes_left_variable" />
+  <string src="Música" id="msg_music" />
+  <string src="Nome" id="msg_name" />
+  <string src="nasne™ System" id="msg_nasne" />
+  <string src="nasne™ System → This System" id="0x99118D6F" />
+  <string src="Próximo" id="msg_next" />
+  <string src="Não há arquivos de backup." id="0x7621820D" />
+  <string src="Armazenamento online" id="msg_online_storage" />
+  <string src="Outros" id="msg_other" />
+  <string src="PC" id="msg_pc" />
+  <string src="PC → Esse sistema" id="0x3AB23104" />
+  <string src="Foto" id="msg_photo" />
+  <string src="Sistema PS Vita" id="0x75BC4D56" />
+  <string src="Sistema PS TV" id="0x7A7A76A2" />
+  <string src="PlayStation®" id="msg_playstation" />
+  <string src="Sistema PS3™" id="msg_ps3" />
+  <string src="A sua sessão da PlayStation™Network foi finalizada no sistema PS3™." id="msg_ps3_signed_out_psn" />
+  <string src="Sistema PS3™ → Esse sistema" id="0xD1B68A06" />
+  <string src="PlayStation®Mobile" id="msg_psmobile" />
+  <string src="PSP™/outro" id="msg_psp_other" />
+  <string src="PS Vita" id="msg_psvita" />
+  <string src="電子書籍データ" id="0x9789C77D" />
+  <string src="Esse sistema será reiniciado." id="msg_restart_system" />
+  <string src="Restaurar" id="msg_restore" />
+  <string src="O sistema foi restaurado a partir dos dados de backup, mas alguns conteúdos dos aplicativos a seguir podem não ter sido restaurados." id="0xE1B8E5D3" />
+  <string src="Dados salvos" id="msg_saveddata" />
+  <string src="Faltam %1 segundos" id="0x95954687" />
+  <string src="Selecionar dados salvos" id="0x093BE117" />
+  <string src="ID de início de sessão" id="msg_signin_id" />
+  <string src="Tamanho" id="msg_size" />
+  <string src="Vídeo" id="msg_store_video" />
+  <string src="This System → nasne™ System" id="0x7D7F3541" />
+  <string src="Esse sistema → PC" id="0x4BD8435A" />
+  <string src="Esse sistema → Sistema PS3™" id="0x0AD0C22F" />
+  <string src="Uso do sistema" id="0x75CA6EFC" />
+  <string src="Uso de download" id="0xE809CC07" />
+  <string src="Tema" id="msg_theme" />
+  <string src="テレビ録画保存領域" id="0x00940C25" />
+  <string src="Há informações de troféu que não foram salvas no servidor. Não é possível fazer backup de informações de troféu.&#xA;É recomendável sincronizar suas informações de troféu com o servidor em [Troféus]." id="0xE1E984D7" />
+  <string src="Update the system software of the nasne™ system." id="0x590737FF" />
+  <string src="Para usar esse recurso, vá até [Configurações] &gt; [PlayStation™Network] &gt; [Configurações de atualização automática] na tela principal e ative [Fazer upload dos dados salvos no armazenamento online]." id="0x721C5EFE" />
+</stringset>
