@@ -3,6 +3,7 @@
  * PopupListView engine ("page_popup_list_view", "popup_list_view_list_item",
  * "popup_list_view_sub_menu_mark") and SceRtc network-tick helper.
  */
+#define PAF_IDPARAM_INLINE_COPY_DTOR
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
@@ -161,12 +162,8 @@ int32_t FriendLibGetCurrentNetworkTick(SceRtcTick *outTick)
 }
 
 /* ========================================================================= */
-/* PopupListViewConfig & static placement tables                             */
+/* Static placement tables                                                   */
 /* ========================================================================= */
-
-PopupListViewConfig::~PopupListViewConfig()
-{
-}
 
 struct PopupAngleRule {
 	float maxAngle;
@@ -229,20 +226,6 @@ struct PopupSubMenuAnchor {
 	v2 pos;
 };
 
-struct PopupThemeInfo {
-	PopupThemeInfo() : colorMask(0), bgColor(0), customRules()
-	{
-		sce_paf_memset(itemTexHashes, 0, sizeof(itemTexHashes));
-	}
-
-	void ApplyDefaultTextures(int32_t style);
-
-	uint32_t colorMask;
-	uint32_t bgColor;
-	uint32_t itemTexHashes[8];
-	vector<PopupListPlacementRule> customRules;
-};
-
 void PopupThemeInfo::ApplyDefaultTextures(int32_t style)
 {
 	switch (style) {
@@ -282,6 +265,12 @@ void PopupThemeInfo::ApplyDefaultTextures(int32_t style)
 }
 
 namespace paf {
+template<>
+__attribute__((noinline)) vector<PopupColumnMetric, allocator<PopupColumnMetric> >::vector()
+	: ptr(NULL), count(0), limit(0)
+{
+}
+
 template<>
 int vector<ui::FocusShape>::push_back(const ui::FocusShape &val)
 {
@@ -664,6 +653,7 @@ static void OnPopupScrollFocusTimer(int32_t type, Handler *self, Event *e, void 
 /* PopupListViewInstance implementation                                      */
 /* ========================================================================= */
 
+#pragma control inlinemaxsize=1612
 PopupListViewInstance::PopupListViewInstance(const IDParam &pageId,
 					     const PopupListViewConfig &cfg,
 					     const PopupSubMenuAnchor &subAnchor,
@@ -704,16 +694,12 @@ PopupListViewInstance::PopupListViewInstance(const IDParam &pageId,
 	if (m_initialSelectIndex >= m_itemCount)
 		m_initialSelectIndex = -1;
 
-	m_theme.colorMask = cfg.colorMask;
-	m_theme.bgColor = cfg.bgColor;
-	m_theme.customRules = cfg.customRules;
-	if (cfg.itemTexHashes[0] != 0 || cfg.itemTexHashes[1] != 0) {
-		for (int32_t i = 0; i < 8; ++i)
-			m_theme.itemTexHashes[i] = cfg.itemTexHashes[i];
-	} else if (m_style != 0 || m_transparentBg) {
-		m_theme.ApplyDefaultTextures(m_style);
-	} else {
-		sce_paf_memset(m_theme.itemTexHashes, 0, sizeof(m_theme.itemTexHashes));
+	m_theme = cfg.theme;
+	if (cfg.theme.itemTexHashes[0] == 0 && cfg.theme.itemTexHashes[1] == 0) {
+		if (m_style != 0 || m_transparentBg)
+			m_theme.ApplyDefaultTextures(m_style);
+		else
+			sce_paf_memset(m_theme.itemTexHashes, 0, sizeof(m_theme.itemTexHashes));
 	}
 
 	if (!m_items.empty()) {
@@ -814,7 +800,7 @@ PopupListViewInstance::PopupListViewInstance(const IDParam &pageId,
 		if (cfg.anchorWidget != NULL) {
 			if ((cfg.anchorWidget->m_update_flag & 7U) != 0)
 				cfg.anchorWidget->UpdateMatrix();
-			v4 worldPos = cfg.anchorWidget->m_world_matrix.w();
+			v4 worldPos(cfg.anchorWidget->m_world_matrix.getImpl().getCol3());
 
 			if (worldPos.extract_z() != 0.0f) {
 				Camera *cam = cfg.anchorWidget->m_scene->m_camera;
@@ -1040,6 +1026,7 @@ PopupListViewInstance::PopupListViewInstance(const IDParam &pageId,
 	}
 }
 
+#pragma control inlinemaxsize=2000
 v2 PopupListViewInstance::GetSubMenuAnchorPos(int32_t itemIndex)
 {
 	v2 result(0.0f, 0.0f);
@@ -1716,6 +1703,11 @@ int32_t PopupListViewPush(const PopupListViewConfig &cfg, uint32_t depth, int32_
 
 	s_popupStack.push_back(inst);
 	return 0;
+}
+
+void PopupListViewOpen(const PopupListViewConfig &cfg, uint32_t depth, int32_t parentItemIdx)
+{
+	PopupListViewPush(cfg, depth, parentItemIdx);
 }
 
 void PopupListViewPopTo(int32_t depth)

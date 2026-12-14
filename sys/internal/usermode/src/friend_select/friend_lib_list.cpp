@@ -181,10 +181,6 @@ FriendUserProfile::FriendUserProfile()
 	sce_paf_memset(&m_npId, 0, sizeof(m_npId));
 }
 
-FriendUserProfile::~FriendUserProfile()
-{
-}
-
 void FriendUserProfile::Reset()
 {
 	m_relation = FRIEND_RELATION_NONE;
@@ -246,19 +242,12 @@ void FriendUserProfile::SetOnlineStatusFromString(const string &statusStr)
 		m_onlineStatus = FRIEND_STATUS_UNKNOWN;
 }
 
+#ifndef FRIEND_SELECT_USE_SHELL_POPUP_LIST
 /* FriendListPageCache */
-#ifdef FRIEND_SELECT_INLINE_PAGE_CACHE
-__attribute__((always_inline))
-#endif
-FriendListPageCache::FriendListPageCache()
-	: m_defaultRelation(FRIEND_RELATION_FRIEND), m_startOffset(-1), m_profiles(),
-	  m_totalResults(-1)
-{
-}
-
 FriendListPageCache::~FriendListPageCache()
 {
 }
+#endif
 
 namespace paf {
 template <>

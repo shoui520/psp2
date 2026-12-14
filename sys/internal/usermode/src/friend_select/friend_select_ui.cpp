@@ -78,8 +78,8 @@ void FriendSelectBackground::SetVisible(int32_t mode)
 		m_scene->Show(0xFF, NULL, NULL, 0.0f);
 		ScePafCommon_6CF3A3C8(0.0f, m_scene, (transition::Type)3, false, false);
 	} else if (mode == 1) {
-		ScePafCommon_B48C9BDC(0.0f, m_scene, (transition::Type)3, false, false);
-		m_scene->Hide(0xFF, NULL, NULL, 0.0f);
+		float delay = ScePafCommon_B48C9BDC(0.0f, m_scene, (transition::Type)3, false, false);
+		m_scene->Hide(0.0f, delay);
 	}
 }
 
@@ -180,6 +180,8 @@ public:
 	Method m_method;
 	void *m_arg;
 };
+
+PAF_VECTOR_INLINE_DTOR(uint32_t)
 
 struct CommonGuiDialogParam {
 	Plugin *plugin;
@@ -396,7 +398,7 @@ int32_t FriendSelectErrorShow(int32_t errorCode, Callback0 *onDismiss)
 }
 
 /* Header bar controller */
-static FriendSelectHeader *s_activeHeader = NULL;
+FriendSelectHeader *g_friendSelectActiveHeader = NULL;
 static Scene *s_headerScene = NULL;
 static Widget *s_headerCancelBtn = NULL;
 static Widget *s_headerSortBtn = NULL;
@@ -415,8 +417,8 @@ static void OnHeaderButtonDecide(int32_t type, Handler *self, Event *e, void *us
 	(void)type;
 	(void)self;
 	(void)e;
-	if (s_activeHeader != NULL && s_activeHeader->m_callback != NULL)
-		s_activeHeader->m_callback->Invoke((int32_t)(intptr_t)userData);
+	if (g_friendSelectActiveHeader != NULL && g_friendSelectActiveHeader->m_callback != NULL)
+		g_friendSelectActiveHeader->m_callback->Invoke((int32_t)(intptr_t)userData);
 }
 
 void FriendSelectHeaderBarInit(void)
@@ -477,7 +479,7 @@ void FriendSelectHeaderBarInit(void)
 void FriendSelectHeaderBarTerm(void)
 {
 	FriendSelectPageClose(IDParam(RCO_PAGE_HEADER));
-	s_activeHeader = NULL;
+	g_friendSelectActiveHeader = NULL;
 	s_headerScene = NULL;
 	s_headerCancelBtn = NULL;
 	s_headerSortBtn = NULL;
@@ -502,8 +504,9 @@ void FriendSelectHeaderBarShow(int32_t transitionMode)
 void FriendSelectHeaderBarHide(int32_t transitionMode)
 {
 	if (s_headerScene != NULL && transitionMode == 2) {
-		ScePafCommon_B48C9BDC(0.0f, s_headerScene, (transition::Type)3, false, false);
-		s_headerScene->Hide(0xFF, NULL, NULL, 0.0f);
+		float delay = ScePafCommon_B48C9BDC(0.0f, s_headerScene, (transition::Type)3, false,
+						    false);
+		s_headerScene->Hide(0.0f, delay);
 	}
 }
 
@@ -528,25 +531,27 @@ Widget *FriendSelectHeaderGetButton(int32_t buttonId)
 /* FriendSelectHeader */
 FriendSelectHeader::FriendSelectHeader() : m_callback(NULL)
 {
-	s_activeHeader = this;
+	g_friendSelectActiveHeader = this;
 }
 
+#pragma control autoinlinesize=256
 FriendSelectHeader::~FriendSelectHeader()
 {
 	if (m_callback != NULL) {
 		delete m_callback;
 		m_callback = NULL;
 	}
-	if (s_activeHeader == this)
-		s_activeHeader = NULL;
+	if (g_friendSelectActiveHeader == this)
+		g_friendSelectActiveHeader = NULL;
 }
+#pragma control autoinlinesize=0
 
 void FriendSelectHeader::Configure(const FriendSelectHeaderParam &param)
 {
 	if (m_callback != NULL)
 		delete m_callback;
 	m_callback = param.actionCallback;
-	if (s_activeHeader == this) {
+	if (g_friendSelectActiveHeader == this) {
 		if (param.showMultiControls) {
 			if (!s_headerMultiVisible) {
 				s_headerMultiVisible = true;
@@ -565,7 +570,7 @@ void FriendSelectHeader::Configure(const FriendSelectHeaderParam &param)
 
 void FriendSelectHeader::SetSortMode(int32_t sortMode)
 {
-	if (s_activeHeader == this && s_headerSortBtn != NULL) {
+	if (g_friendSelectActiveHeader == this && s_headerSortBtn != NULL) {
 		IDParam strId;
 		strId.m_idhash = (sortMode != 0) ? RCO_STR_SORT_BY_STATUS : RCO_STR_SORT_BY_ID;
 		const wchar_t *label = FriendSelectGetString(strId);
@@ -575,7 +580,7 @@ void FriendSelectHeader::SetSortMode(int32_t sortMode)
 
 void FriendSelectHeader::SetUpdating(bool updating)
 {
-	if (s_activeHeader == this && s_headerUpdateBtn != NULL) {
+	if (g_friendSelectActiveHeader == this && s_headerUpdateBtn != NULL) {
 		if (updating)
 			s_headerUpdateBtn->StartSpin();
 		else
@@ -585,14 +590,14 @@ void FriendSelectHeader::SetUpdating(bool updating)
 
 bool FriendSelectHeader::IsUpdating(void)
 {
-	if (s_activeHeader == this && s_headerUpdateBtn != NULL)
+	if (g_friendSelectActiveHeader == this && s_headerUpdateBtn != NULL)
 		return s_headerUpdateBtn->m_spinning;
 	return false;
 }
 
 void FriendSelectHeader::SetClearEnabled(bool enabled, bool animate)
 {
-	if (s_activeHeader == this && s_headerClearBtn != NULL) {
+	if (g_friendSelectActiveHeader == this && s_headerClearBtn != NULL) {
 		if (enabled)
 			s_headerClearBtn->Enable(animate);
 		else
@@ -602,13 +607,13 @@ void FriendSelectHeader::SetClearEnabled(bool enabled, bool animate)
 
 void FriendSelectHeader::SetSelectedCount(int32_t count)
 {
-	if (s_activeHeader == this && s_headerCurrentText != NULL)
+	if (g_friendSelectActiveHeader == this && s_headerCurrentText != NULL)
 		FriendLibSetNumberText(s_headerCurrentText, count, 9);
 }
 
 void FriendSelectHeader::SetMaxCount(int32_t maxCount)
 {
-	if (s_activeHeader == this && s_headerMaxText != NULL) {
+	if (g_friendSelectActiveHeader == this && s_headerMaxText != NULL) {
 		FriendLibSetNumberText(s_headerMaxText, maxCount, 9);
 		if (s_headerCountGroup != NULL) {
 			int32_t digits = 0;
@@ -629,7 +634,7 @@ void FriendSelectHeader::SetMaxCount(int32_t maxCount)
 
 void FriendSelectHeader::SetOkEnabled(bool enabled, bool animate)
 {
-	if (s_activeHeader == this && s_headerOkBtn != NULL) {
+	if (g_friendSelectActiveHeader == this && s_headerOkBtn != NULL) {
 		if (enabled)
 			s_headerOkBtn->Enable(animate);
 		else

@@ -16,6 +16,9 @@
 #include <std/vector>
 #include <buffer/buffer.h>
 #include <common/shared_ptr.h>
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+#include <common/main_thread_call_list.h>
+#endif
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_pool.h>
 #include <image/image.h>
@@ -177,6 +180,19 @@ public:
 	Obj *m_obj;
 	Method m_method;
 	Arg m_arg;
+};
+
+template <typename Obj, typename A1, typename Arg = void *>
+class PopupMemberCallback1 : public MemberCallback1<Obj, A1, Arg> {
+public:
+	typedef typename MemberCallback1<Obj, A1, Arg>::Method Method;
+
+	PopupMemberCallback1(Obj *obj, Method method, Arg arg = (Arg)0)
+		: MemberCallback1<Obj, A1, Arg>(obj, method, arg)
+	{
+	}
+
+	virtual ~PopupMemberCallback1() {}
 };
 
 template <typename Obj, typename A1, typename Arg = void *>
@@ -405,9 +421,7 @@ public:
 	virtual ~FriendSelectItemFactory();
 
 	virtual paf::ui::ListItem *Create(paf::ui::listview::ItemFactory::CreateParam &param);
-	virtual void Start(paf::ui::listview::ItemFactory::StartParam &param) { (void)param; }
-	virtual void Stop(paf::ui::listview::ItemFactory::StopParam &param);
-	virtual void Dispose(paf::ui::listview::ItemFactory::DisposeParam &param) { (void)param; }
+	virtual void Dispose(paf::ui::listview::ItemFactory::DisposeParam &param);
 
 	void DetachCallbacks(void);
 	void OnItemDecide(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
@@ -475,7 +489,11 @@ enum FriendPlatform {
 class FriendUserProfile {
 public:
 	FriendUserProfile();
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
 	virtual ~FriendUserProfile();
+#else
+	virtual ~FriendUserProfile() {}
+#endif
 	virtual void Reset();
 
 	bool MatchesNpId(const SceNpId &other) const;
@@ -497,10 +515,22 @@ public:
 	bool m_hasRequestMessage;
 };
 
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+PAF_VECTOR_INLINE_DTOR(FriendUserProfile)
+#endif
+
 class FriendListPageCache {
 public:
-	FriendListPageCache();
+	inline __attribute__((always_inline)) FriendListPageCache()
+		: m_defaultRelation(FRIEND_RELATION_FRIEND), m_startOffset(-1), m_profiles(),
+		  m_totalResults(-1)
+	{
+	}
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+	virtual ~FriendListPageCache() {}
+#else
 	virtual ~FriendListPageCache();
+#endif
 
 	int32_t InitJsonParser(void *parserCtx, uint32_t reserveCount);
 	int32_t HandleJsonEvent(int32_t parserHandle, int32_t eventType, int32_t depth,
@@ -531,6 +561,15 @@ public:
 	bool m_invalidated;
 };
 
+namespace paf {
+template <>
+inline __attribute__((always_inline))
+list<SceNpId, allocator<SceNpId> >::~list()
+{
+	PAF_LIST_DESTROY_ALL
+}
+}
+
 class FriendSelectMultiData {
 public:
 	inline __attribute__((always_inline)) FriendSelectMultiData()
@@ -538,7 +577,7 @@ public:
 		  m_selected(), m_maxSelectable(0)
 	{
 	}
-	virtual ~FriendSelectMultiData();
+	virtual ~FriendSelectMultiData() {}
 
 	void SetExternalParam(FriendSelectMultiExternalParam *param);
 	int32_t ToggleAt(int32_t index);
@@ -601,7 +640,17 @@ public:
 class FriendLibAsyncTask {
 public:
 	explicit FriendLibAsyncTask(Callback1<int32_t> *callback) : m_callback(callback) {}
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
 	virtual ~FriendLibAsyncTask();
+#else
+	virtual ~FriendLibAsyncTask()
+	{
+		if (m_callback != NULL) {
+			delete m_callback;
+			m_callback = NULL;
+		}
+	}
+#endif
 
 	virtual void Start() = 0;
 	virtual void RequestCancel() = 0;
@@ -647,8 +696,11 @@ public:
 void FriendLibCoreInit(paf::memory::HeapAllocator *allocator,
 		       paf::graph::SurfacePool *surfacePool);
 void FriendLibCoreTerm(void);
-paf::common::SharedPtr<paf::Buffer> FriendLibAllocBuffer(size_t size);
+paf::common::SharedPtr<paf::HeapAllocBuffer> FriendLibAllocBuffer(size_t size);
 paf::graph::SurfacePool *FriendLibGetSurfacePool(void);
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+paf::graph::SurfacePool *FriendLibImageManagerGetSurfacePool(void);
+#endif
 paf::job::JobQueue *FriendLibGetJobQueue(void);
 
 bool FriendLibIsTaskRunning(void);
@@ -704,7 +756,18 @@ public:
 class FriendLibPowerTickGuard {
 public:
 	FriendLibPowerTickGuard();
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+	virtual ~FriendLibPowerTickGuard()
+	{
+		if (m_active) {
+			paf::common::MainThreadCallList::Unregister(PowerTickCallback, this);
+			m_active = false;
+		}
+	}
+	static void PowerTickCallback(void *userData);
+#else
 	virtual ~FriendLibPowerTickGuard();
+#endif
 
 	void Start();
 
@@ -738,7 +801,10 @@ void FriendSelectWebApiFree(void *ptr);
 
 class FriendSelectWebApiJob : public FriendLibQueuedTask {
 public:
-	explicit FriendSelectWebApiJob(Callback1<int32_t> *callback);
+	inline __attribute__((noinline)) explicit FriendSelectWebApiJob(Callback1<int32_t> *callback)
+		: FriendLibQueuedTask(NULL, callback, "SceFriendSelectWebApi"), m_requestId(-1)
+	{
+	}
 	virtual ~FriendSelectWebApiJob();
 	virtual int32_t Run() = 0;
 	virtual void Cancel();
@@ -787,7 +853,16 @@ extern paf::ui::FactoryFuncTable g_updateButtonFactoryTable;
 typedef ShellPopupListItem PopupListItemData;
 #else
 struct PopupListItemData {
-	PopupListItemData() : label(), icon(), disabled(false), hasSubMenu(false), userValue(0) {}
+	inline __attribute__((always_inline)) PopupListItemData()
+		: label(), icon(), disabled(false), hasSubMenu(false), userValue(0)
+	{
+	}
+	inline __attribute__((always_inline)) PopupListItemData(const PopupListItemData &other)
+		: label(other.label), icon(other.icon), disabled(other.disabled),
+		  hasSubMenu(other.hasSubMenu), userValue(other.userValue)
+	{
+	}
+	inline __attribute__((always_inline)) ~PopupListItemData() {}
 
 	paf::wstring label;
 	paf::intrusive_ptr<paf::graph::Surface> icon;
@@ -839,15 +914,46 @@ struct FriendLibImageLoadOption {
 void FriendLibHttpInit(void);
 void FriendLibHttpTerm(void);
 
+extern "C" int sceHttpDeleteConnection(int connId);
+
 class FriendLibHttpConnection {
 public:
 	FriendLibHttpConnection(int32_t templateId, const paf::Url &url);
-	virtual ~FriendLibHttpConnection();
+	virtual ~FriendLibHttpConnection()
+	{
+		if (m_connId >= 0)
+			sceHttpDeleteConnection(m_connId);
+	}
 
 	paf::string m_baseUrl;
 	int32_t m_connId;
 	bool m_isHttps;
 };
+
+namespace paf {
+template <>
+inline __attribute__((noinline)) void
+list<common::SharedPtr<FriendLibHttpConnection>,
+     allocator<common::SharedPtr<FriendLibHttpConnection> > >::clear()
+{
+	if (head != NULL) {
+		_Node *node = head->next;
+
+		if (node != head) {
+			do {
+				_Node *next = node->next;
+
+				destroy(&node->value);
+				operator delete(node);
+				node = next;
+			} while (node != head);
+		}
+		head->prev = head;
+		head->next = head;
+		count = 0;
+	}
+}
+}
 
 class FriendLibHttpManager;
 
@@ -887,7 +993,17 @@ public:
 	void CancelAllJobs();
 	void CancelJobByUrl(const char *url);
 	paf::list<paf::common::SharedPtr<paf::job::JobItem> >::iterator FindJob(const char *url);
-	void RemoveJob(FriendLibHttpJob *job);
+	inline __attribute__((always_inline)) void RemoveJob(FriendLibHttpJob *job)
+	{
+		for (paf::list<paf::common::SharedPtr<paf::job::JobItem> >::iterator it =
+			     m_activeJobs.begin();
+		     it != m_activeJobs.end(); ++it) {
+			if (it->get() == job) {
+				m_activeJobs.erase(it);
+				break;
+			}
+		}
+	}
 
 	paf::job::JobQueue *m_jobQueue;
 	paf::list<paf::common::SharedPtr<paf::job::JobItem> > m_activeJobs;
@@ -983,6 +1099,30 @@ public:
 	void *m_arg;
 };
 
+struct PopupThemeInfo {
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+	inline PopupThemeInfo() : colorMask(0), customRules() {}
+#else
+	inline __attribute__((noinline)) PopupThemeInfo() : colorMask(0), customRules() {}
+#endif
+	inline __attribute__((noinline)) PopupThemeInfo &operator=(const PopupThemeInfo &other)
+	{
+		colorMask = other.colorMask;
+		bgColor = other.bgColor;
+		for (int32_t i = 0; i < 8; ++i)
+			itemTexHashes[i] = other.itemTexHashes[i];
+		customRules = other.customRules;
+		return *this;
+	}
+
+	void ApplyDefaultTextures(int32_t style);
+
+	uint32_t colorMask;
+	uint32_t bgColor;
+	uint32_t itemTexHashes[8];
+	paf::vector<PopupListPlacementRule> customRules;
+};
+
 struct PopupListViewConfig {
 	inline __attribute__((always_inline)) PopupListViewConfig()
 		: style(0), plugin(NULL), pagePriority(0), titleText(), itemCount(0),
@@ -994,12 +1134,12 @@ struct PopupListViewConfig {
 		  anchorWidget(NULL), anchorRadius(0.0f), dirMask(0),
 		  topLimit(272.0f), bottomLimit(-272.0f), leftLimit(-480.0f), rightLimit(480.0f),
 		  autoClose(true), transparentBg(true), playSe(true), wrapText(true),
-		  titleMinFontSize(0.0f), itemMinFontSize(0.0f), colorMask(0), bgColor(0),
-		  customRules()
+		  titleMinFontSize(0.0f), itemMinFontSize(0.0f), theme()
 	{
-		sce_paf_memset(itemTexHashes, 0, sizeof(itemTexHashes));
+		theme.bgColor = 0;
+		sce_paf_memset(theme.itemTexHashes, 0, sizeof(theme.itemTexHashes));
 	}
-	~PopupListViewConfig();
+	inline __attribute__((always_inline)) ~PopupListViewConfig() {}
 
 	int32_t style;
 	paf::Plugin *plugin;
@@ -1039,13 +1179,11 @@ struct PopupListViewConfig {
 	bool wrapText;
 	float titleMinFontSize;
 	float itemMinFontSize;
-	uint32_t colorMask;
-	uint32_t bgColor;
-	uint32_t itemTexHashes[8];
-	paf::vector<PopupListPlacementRule> customRules;
+	PopupThemeInfo theme;
 };
 
 int32_t PopupListViewPush(const PopupListViewConfig &cfg, uint32_t depth, int32_t parentItemIdx);
+void PopupListViewOpen(const PopupListViewConfig &cfg, uint32_t depth, int32_t parentItemIdx);
 void PopupListViewPopTo(int32_t depth);
 
 #endif /* SYS_USERMODE_FRIEND_SELECT_INTERNAL_H */

@@ -22,15 +22,6 @@
 #include <widget/w_scene.h>
 #include "friend_select_internal.h"
 
-namespace paf {
-template <>
-inline __attribute__((always_inline))
-list<SceNpId, allocator<SceNpId> >::~list()
-{
-	PAF_LIST_DESTROY_ALL
-}
-}
-
 using namespace paf;
 using namespace paf::common;
 using namespace paf::graph;
@@ -126,7 +117,7 @@ public:
 class FriendSelectSinglePage : public FriendSelectPageBase {
 public:
 	FriendSelectSinglePage();
-	virtual ~FriendSelectSinglePage();
+	virtual ~FriendSelectSinglePage() {}
 
 	virtual void OnPageCreated();
 	virtual void OnPageDestroyed();
@@ -151,7 +142,7 @@ public:
 class FriendSelectMultiPage : public FriendSelectPageBase {
 public:
 	FriendSelectMultiPage();
-	virtual ~FriendSelectMultiPage();
+	virtual ~FriendSelectMultiPage() {}
 
 	virtual void OnPageCreated();
 	virtual void OnPageDestroyed();
@@ -176,13 +167,7 @@ public:
 class FriendSelectStateHolderBase {
 public:
 	FriendSelectStateHolderBase() : m_task(NULL) {}
-	virtual ~FriendSelectStateHolderBase()
-	{
-		if (m_task != NULL) {
-			delete m_task;
-			m_task = NULL;
-		}
-	}
+	virtual ~FriendSelectStateHolderBase() {}
 
 	virtual void Create() = 0;
 	virtual FriendSelectStateHolderBase *Next(int32_t *result) = 0;
@@ -665,10 +650,6 @@ FriendSelectSinglePage::FriendSelectSinglePage()
 {
 }
 
-FriendSelectSinglePage::~FriendSelectSinglePage()
-{
-}
-
 void FriendSelectSinglePage::OnPageCreated()
 {
 	FriendSelectHeaderParam hparam;
@@ -756,7 +737,7 @@ void FriendSelectSinglePage::OnHeaderAction(int32_t action, void *arg)
 		const wchar_t *sortByStatusStr = FriendSelectGetString(IDParam(RCO_STR_SORT_BY_STATUS));
 		openArg.items[1].label = (sortByStatusStr != NULL) ? sortByStatusStr : L"";
 		openArg.selectedIndex = (s_singleData->m_listCache.m_sortMode != 0) ? 1 : 0;
-		openArg.callback = new MemberCallback1<FriendSelectSinglePage, int32_t>(
+		openArg.callback = new PopupMemberCallback1<FriendSelectSinglePage, int32_t>(
 			this, &FriendSelectSinglePage::OnSortMenuSelected);
 		FriendLibPopupOpen(openArg);
 		return;
@@ -893,10 +874,6 @@ void FriendSelectSinglePage::OnSortMenuSelected(int32_t choice, void *arg)
 FriendSelectMultiPage::FriendSelectMultiPage()
 	: FriendSelectPageBase(IDParam(RCO_PAGE_MULTI)), m_header(), m_listView(NULL),
 	  m_emptyText(NULL), m_restoreIndex(-1), m_itemFactory(NULL)
-{
-}
-
-FriendSelectMultiPage::~FriendSelectMultiPage()
 {
 }
 
@@ -1196,10 +1173,6 @@ int32_t FriendSelectSingleData::SelectAt(int32_t index)
 	if (m_outputNpId != NULL)
 		sce_paf_memcpy(m_outputNpId, &prof.m_npId, sizeof(SceNpId));
 	return 0;
-}
-
-FriendSelectMultiData::~FriendSelectMultiData()
-{
 }
 
 void FriendSelectMultiData::SetExternalParam(FriendSelectMultiExternalParam *param)

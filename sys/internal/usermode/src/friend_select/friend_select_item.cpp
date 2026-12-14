@@ -138,6 +138,8 @@ static const LocaleSeparatorEntry s_localeSeparators[79] = {
 /* FriendSelectItemFactory                                                   */
 /* ========================================================================= */
 
+PAF_LIST_INLINE_DTOR(paf::ui::ListItem *)
+
 FriendSelectItemFactory::FriendSelectItemFactory(
 	FuncCallback1<ListItem *, Widget *> *createCb, Callback2<Widget *, int32_t> *bindCb,
 	Callback2<Widget *, int32_t> *unbindCb, Callback1<int32_t> *selectCb)
@@ -249,7 +251,7 @@ ListItem *FriendSelectItemFactory::Create(listview::ItemFactory::CreateParam &pa
 	return item;
 }
 
-void FriendSelectItemFactory::Stop(listview::ItemFactory::StopParam &param)
+void FriendSelectItemFactory::Dispose(listview::ItemFactory::DisposeParam &param)
 {
 	if (m_detached)
 		return;

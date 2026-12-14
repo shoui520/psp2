@@ -119,14 +119,11 @@ void FriendSelectWebApiFree(void *ptr)
 }
 
 /* FriendSelectWebApiJob */
-FriendSelectWebApiJob::FriendSelectWebApiJob(Callback1<int32_t> *callback)
-	: FriendLibQueuedTask(NULL, callback, "SceFriendSelectWebApi"), m_requestId(-1)
-{
-}
-
+#pragma control autoinlinesize=256
 FriendSelectWebApiJob::~FriendSelectWebApiJob()
 {
 }
+#pragma control autoinlinesize=0
 
 void FriendSelectWebApiJob::Cancel()
 {

@@ -48,6 +48,24 @@ using namespace paf::job;
 #define SCE_HTTP_ERROR_NO_CONTENT_LEN	(-2143088527)
 #define SCE_HTTP_ERROR_CHUNK_ENC	(-2143088526)
 
+namespace paf {
+template <>
+__attribute__((noinline)) int
+vector<common::SharedPtr<Buffer>, allocator<common::SharedPtr<Buffer> > >::push_back(
+	const common::SharedPtr<Buffer> &val)
+{
+	int res = 1;
+
+	if (count + 1 > limit)
+		res = reserve(limit + 10);
+	if (res != 0) {
+		new (&ptr[count]) common::SharedPtr<Buffer>(val);
+		res = ++count;
+	}
+	return res;
+}
+}
+
 static int32_t s_httpTemplateId = -1;
 
 /* ========================================================================= */
@@ -96,12 +114,6 @@ FriendLibHttpConnection::FriendLibHttpConnection(int32_t templateId, const Url &
 
 	m_connId = sceHttpCreateConnection(s_httpTemplateId, host.c_str(), schemeStr.c_str(),
 					   port, 1);
-}
-
-FriendLibHttpConnection::~FriendLibHttpConnection()
-{
-	if (m_connId >= 0)
-		sceHttpDeleteConnection(m_connId);
 }
 
 /* ========================================================================= */
@@ -311,11 +323,13 @@ FriendLibHttpManager::FriendLibHttpManager(JobQueue *jobQueue)
 		m_jobQueue = FriendLibGetJobQueue();
 }
 
+#pragma control autoinlinesize=256
 FriendLibHttpManager::~FriendLibHttpManager()
 {
 	m_httpConns.clear();
 	m_httpsConns.clear();
 }
+#pragma control autoinlinesize=0
 
 SharedPtr<FriendLibHttpConnection> FriendLibHttpManager::AcquireConnection(const Url &url)
 {
@@ -372,17 +386,6 @@ void FriendLibHttpManager::CancelJobByUrl(const char *url)
 
 	if (it != m_activeJobs.end())
 		(*it)->Cancel();
-}
-
-void FriendLibHttpManager::RemoveJob(FriendLibHttpJob *job)
-{
-	for (list<SharedPtr<JobItem> >::iterator it = m_activeJobs.begin();
-	     it != m_activeJobs.end(); ++it) {
-		if (it->get() == job) {
-			m_activeJobs.erase(it);
-			break;
-		}
-	}
 }
 
 /* ========================================================================= */

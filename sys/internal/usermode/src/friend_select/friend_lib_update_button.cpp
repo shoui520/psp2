@@ -9,6 +9,7 @@
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/string>
+#define PAF_VECTOR_INLINE_WSTRING_DTOR
 #include <std/vector>
 #include <common/shared_ptr.h>
 #include <graphics/drawobj/draw_obj.h>
@@ -348,7 +349,11 @@ void FriendLibPopupSession::Open(const PopupListOpenArg &arg)
 
 	cfg.items = arg.items;
 	cfg.itemCount = (int32_t)arg.items.size();
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
 	PopupListViewPush(cfg, 0, 0);
+#else
+	PopupListViewOpen(cfg, 0, 0);
+#endif
 	m_depth = 0;
 }
 

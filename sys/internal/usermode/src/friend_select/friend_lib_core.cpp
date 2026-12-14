@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
+#define PAF_LIST_ITERATOR_DTOR
 #include <std/list>
 #include <std/string.h>
 #include <std/string>
@@ -43,6 +44,56 @@ using namespace paf::memory;
 using namespace paf::thread;
 using namespace paf::ui;
 
+struct ImageCacheEntry;
+
+#ifndef VSH_CDLG_NPP2_FRIEND_DTORS_H
+namespace paf {
+template <>
+inline __attribute__((always_inline))
+list<ImageCacheEntry *, allocator<ImageCacheEntry *> >::iterator
+list<ImageCacheEntry *, allocator<ImageCacheEntry *> >::erase(iterator where)
+{
+	_Node *node = where.node;
+	_Node *next = node->next;
+	node->next->prev = node->prev;
+	node->prev->next = node->next;
+	destroy(&node->value);
+	operator delete(node);
+	--count;
+	return iterator(next);
+}
+
+template <>
+inline __attribute__((always_inline)) void
+list<ImageCacheEntry *, allocator<ImageCacheEntry *> >::pop_front()
+{
+	if (count != 0 && head != NULL) {
+		_Node *node = head->next;
+		node->next->prev = node->prev;
+		node->prev->next = node->next;
+		destroy(&node->value);
+		operator delete(node);
+		--count;
+	}
+}
+
+template <>
+inline __attribute__((always_inline))
+list<FriendLibImageReceiver *, allocator<FriendLibImageReceiver *> >::iterator
+list<FriendLibImageReceiver *, allocator<FriendLibImageReceiver *> >::erase(iterator where)
+{
+	_Node *node = where.node;
+	_Node *next = node->next;
+	node->next->prev = node->prev;
+	node->prev->next = node->next;
+	destroy(&node->value);
+	operator delete(node);
+	--count;
+	return iterator(next);
+}
+}
+#endif
+
 /* FriendLibNpTaskBase & FriendLibGetSelfNpIdTask */
 FriendLibNpTaskBase::FriendLibNpTaskBase(Callback1<int32_t> *callback)
 	: FriendLibQueuedTask(FriendLibGetJobQueue(), callback, "SceFriendLibNp")
@@ -63,17 +114,26 @@ int32_t FriendLibGetSelfNpIdTask::Run()
 }
 
 #ifdef FRIEND_SELECT_EMBEDDED
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+void FriendLibPowerTickGuard::PowerTickCallback(void *userData)
+{
+	(void)userData;
+	sceKernelPowerTick(1);
+}
+#else
 static void PowerTickCallback(void *userData)
 {
 	(void)userData;
 	sceKernelPowerTick(1);
 }
+#endif
 
 FriendLibPowerTickGuard::FriendLibPowerTickGuard()
 	: m_active(false)
 {
 }
 
+#ifndef FRIEND_SELECT_USE_SHELL_POPUP_LIST
 FriendLibPowerTickGuard::~FriendLibPowerTickGuard()
 {
 	if (m_active) {
@@ -81,6 +141,7 @@ FriendLibPowerTickGuard::~FriendLibPowerTickGuard()
 		m_active = false;
 	}
 }
+#endif
 
 void FriendLibPowerTickGuard::Start()
 {
@@ -261,14 +322,6 @@ void FriendLibStartTask(FriendLibAsyncTask *task)
 	task->Start();
 }
 
-FriendLibAsyncTask::~FriendLibAsyncTask()
-{
-	if (m_callback != NULL) {
-		delete m_callback;
-		m_callback = NULL;
-	}
-}
-
 void FriendLibAsyncTask::OnComplete(int32_t result)
 {
 	FriendLibAsyncTask *finished = s_activeTask;
@@ -296,9 +349,11 @@ FriendLibQueuedTask::FriendLibQueuedTask(JobQueue *queue, Callback1<int32_t> *ca
 		m_queue = FriendLibGetJobQueue();
 }
 
+#pragma control autoinlinesize=256
 FriendLibQueuedTask::~FriendLibQueuedTask()
 {
 }
+#pragma control autoinlinesize=0
 
 void FriendLibQueuedTask::Start()
 {
@@ -349,7 +404,7 @@ void FriendLibCoreTerm(void)
 	s_coreAllocator = NULL;
 }
 
-SharedPtr<Buffer> FriendLibAllocBuffer(size_t size)
+SharedPtr<HeapAllocBuffer> FriendLibAllocBuffer(size_t size)
 {
 	return HeapAllocBuffer::Allocate(size, s_coreAllocator);
 }
@@ -710,6 +765,16 @@ void FriendLibRequestWidgetImage(const char *url, Widget *widget)
 	else
 		delete recv;
 }
+
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+/* 0x81057386 */
+SurfacePool *FriendLibImageManagerGetSurfacePool(void)
+{
+	if (s_imageManager != NULL)
+		return s_imageManager->m_surfacePool;
+	return NULL;
+}
+#endif
 
 void FriendLibCancelAllImages(Callback0 *onDone)
 {
