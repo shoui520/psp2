@@ -17,7 +17,12 @@ psp2_module(vs0_vsh_common_libFflMp4 KIND user COMPILER snc SOURCES
 	fflmp4_list.c
 	fflmp4_parse.c
 	../libSenvuabsFFsdk/vump4_util.c
+	../libSenvuabsFFsdk/vump4_sgpd.c
+	../libSenvuabsFFsdk/vump4_free.c
+	../libSenvuabsFFsdk/vump4_list.c
 	../libSenvuabsFFsdk/vump4_parse_top.c
+	../libSenvuabsFFsdk/vump4_seg.c
+	../libSenvuabsFFsdk/vump4_free_box.c
 	../libSenvuabsFFsdk/vump4_parse_media.c
 	../libSenvuabsFFsdk/vump4_parse_sample.c
 	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/ff4/ff4_session.c
@@ -46,10 +51,18 @@ set_source_files_properties(
 	fflmp4_parse.c
 	fflmp4_frag.c
 	../libSenvuabsFFsdk/vump4_util.c
+	../libSenvuabsFFsdk/vump4_sgpd.c
+	../libSenvuabsFFsdk/vump4_list.c
 	../libSenvuabsFFsdk/vump4_parse_top.c
 	../libSenvuabsFFsdk/vump4_parse_media.c
 	../libSenvuabsFFsdk/vump4_parse_sample.c
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0
+)
+set_source_files_properties(
+	../libSenvuabsFFsdk/vump4_free.c
+	../libSenvuabsFFsdk/vump4_seg.c
+	../libSenvuabsFFsdk/vump4_free_box.c
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=16
 )
 target_include_directories(vs0_vsh_common_libFflMp4 PRIVATE
 	"${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/ff4"

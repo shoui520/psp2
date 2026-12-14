@@ -1,7 +1,13 @@
 psp2_module(vs0_vsh_common_libSenvuabsFFsdk KIND user COMPILER snc SOURCES
 	vump4_api.c
 	vump4_util.c
+	vump4_mem.c
+	vump4_sgpd.c
+	vump4_free.c
+	vump4_list.c
 	vump4_parse_top.c
+	vump4_seg.c
+	vump4_free_box.c
 	vump4_parse_media.c
 	vump4_parse_sample.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
@@ -16,10 +22,20 @@ target_link_options(vs0_vsh_common_libSenvuabsFFsdk PRIVATE -Wl,--gc-sections
 set_source_files_properties(
 	vump4_api.c
 	vump4_util.c
+	vump4_mem.c
+	vump4_sgpd.c
+	vump4_list.c
 	vump4_parse_top.c
 	vump4_parse_media.c
 	vump4_parse_sample.c
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0
+)
+# The destructor files inline their own small list destructors (and only those)
+set_source_files_properties(
+	vump4_free.c
+	vump4_seg.c
+	vump4_free_box.c
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=16
 )
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
