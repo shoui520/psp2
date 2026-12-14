@@ -82,6 +82,9 @@ public:
 	   names them (names after ScePaf-RE and the SDK's) */
 	class ImeParam {
 	public:
+#ifdef PAF_TEXTBOX_NOINLINE_IMEPARAM
+		__attribute__((noinline))
+#endif
 		ImeParam()
 			: supportedLanguages(0), languagesForced(false), type(0), option(0),
 #ifndef PAF_BUILD_2014

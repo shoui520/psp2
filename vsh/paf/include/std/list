@@ -10,6 +10,14 @@
 #include <std/allocator>
 #include <std/stdlib.h>
 
+#ifndef PAF_NODE_ALLOC
+#define PAF_NODE_ALLOC(size)	operator new(size)
+#define PAF_NODE_FREE(ptr)	operator delete(ptr)
+#endif
+#ifndef PAF_NODE_REPORT_FAILURE
+#define PAF_NODE_REPORT_FAILURE()	ScePafStdc_D608246A()
+#endif
+
 namespace paf {
 
 /* a node of the ring: the head node's value is never constructed */
@@ -32,6 +40,12 @@ public:
 	_list_iterator(_Node *where) : node(where)
 	{
 	}
+
+#ifdef PAF_LIST_ITERATOR_DTOR
+	~_list_iterator()
+	{
+	}
+#endif
 
 	_list_iterator(const _list_iterator &other) : node(other.node)
 	{
@@ -112,7 +126,7 @@ public:
 	{
 		count = 0;
 
-		_Node *node = (_Node *)operator new(sizeof(_Node));
+		_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 		head = node;
 		head->prev = head;
@@ -123,7 +137,7 @@ public:
 	{
 		count = 0;
 
-		_Node *node = (_Node *)operator new(sizeof(_Node));
+		_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 		head = node;
 		head->prev = head;
@@ -134,10 +148,10 @@ public:
 	{
 		count = 0;
 
-		_Node *node = (_Node *)operator new(sizeof(_Node));
+		_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 		if (node == NULL)
-			ScePafStdc_D608246A();
+			PAF_NODE_REPORT_FAILURE();
 		head = node;
 		if (head != NULL) {
 			head->prev = head;
@@ -233,7 +247,11 @@ public:
 
 	void remove(const _Ty &val);
 
+#ifdef PAF_LIST_NOINLINE_POP_FRONT
+	__attribute__((noinline)) void pop_front();
+#else
 	void pop_front();
+#endif
 
 	/* the node at first moved from right to before where */
 	void splice(iterator where, _Myt &right, iterator first)
@@ -268,14 +286,18 @@ public:
 			node->next->prev = node->prev;
 			node->prev->next = node->next;
 			destroy(&node->value);
-			operator delete(node);
+			PAF_NODE_FREE(node);
 			--count;
 #ifndef PAF_BUILD_2014
 		}
 #endif
 	}
 
+#ifdef PAF_LIST_NOINLINE_CLEAR
+	__attribute__((noinline)) void clear()
+#else
 	void clear()
+#endif
 	{
 #ifndef PAF_BUILD_2014
 		if (head != NULL) {
@@ -287,7 +309,7 @@ public:
 					_Node *next = node->next;
 
 					destroy(&node->value);
-					operator delete(node);
+					PAF_NODE_FREE(node);
 					node = next;
 				} while (node != head);
 			}
@@ -317,7 +339,7 @@ list<_Ty, _Ax>::list(const list &other)
 {
 	count = 0;
 
-	_Node *node = (_Node *)operator new(sizeof(_Node));
+	_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 #ifdef PAF_BUILD_2014
 	head = node;
@@ -326,7 +348,7 @@ list<_Ty, _Ax>::list(const list &other)
 	_Node *src = other.head->next;
 
 	while (src != other.head) {
-		_Node *copy = (_Node *)operator new(sizeof(_Node));
+		_Node *copy = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 		PAF_PLACEMENT_NEW_COPY(&copy->value, _Ty, src->value);
 		copy->prev = tail;
@@ -339,19 +361,23 @@ list<_Ty, _Ax>::list(const list &other)
 	head->prev = tail;
 #else
 	if (node == NULL)
-		ScePafStdc_D608246A();
+		PAF_NODE_REPORT_FAILURE();
 	head = node;
 	if (node != NULL) {
 		_Node *tail = node;
 		_Node *src = other.head != NULL ? other.head->next : NULL;
 
 		while (src != other.head) {
-			_Node *copy = (_Node *)operator new(sizeof(_Node));
+			_Node *copy = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 			if (copy == NULL)
-				ScePafStdc_D608246A();
+				PAF_NODE_REPORT_FAILURE();
 			if (copy != NULL)
+#ifdef PAF_LIST_USE_ALLOC_CONSTRUCT
+				alloc.construct(&copy->value, src->value);
+#else
 				PAF_PLACEMENT_NEW_COPY(&copy->value, _Ty, src->value);
+#endif
 			else
 				copy = head;
 			if (copy == head)
@@ -381,11 +407,11 @@ list<_Ty, _Ax>::list(const list &other)
 				_Node *next = node->next; \
  \
 				destroy(&node->value); \
-				operator delete(node); \
+				PAF_NODE_FREE(node); \
 				node = next; \
 			} while (node != head); \
 		} \
-		operator delete(head); \
+		PAF_NODE_FREE(head); \
 	}
 #else
 #define PAF_LIST_DESTROY_ALL \
@@ -397,11 +423,11 @@ list<_Ty, _Ax>::list(const list &other)
 				_Node *next = node->next; \
  \
 				destroy(&node->value); \
-				operator delete(node); \
+				PAF_NODE_FREE(node); \
 				node = next; \
 			} while (node != head); \
 		} \
-		operator delete(head); \
+		PAF_NODE_FREE(head); \
 	} \
 	head = (_Node *)-1; \
 	count = (size_type)-1;
@@ -414,7 +440,11 @@ list<_Ty, _Ax>::~list()
 }
 
 template<class _Ty, class _Ax>
+#ifdef PAF_LIST_NOINLINE_POP_FRONT
+__attribute__((noinline)) void
+#else
 void
+#endif
 list<_Ty, _Ax>::pop_front()
 {
 #ifdef PAF_BUILD_2014
@@ -427,7 +457,7 @@ list<_Ty, _Ax>::pop_front()
 		node->next->prev = node->prev;
 		node->prev->next = node->next;
 		destroy(&node->value);
-		operator delete(node);
+		PAF_NODE_FREE(node);
 		--count;
 	}
 }
@@ -441,7 +471,7 @@ inline void
 #endif
 list<_Ty, _Ax>::push_front(const _Ty &val)
 {
-	_Node *node = (_Node *)operator new(sizeof(_Node));
+	_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 	PAF_PLACEMENT_NEW_COPY(&node->value, _Ty, val);
 	node->prev = head;
@@ -459,7 +489,7 @@ inline void
 #endif
 list<_Ty, _Ax>::push_back(const _Ty &val)
 {
-	_Node *node = (_Node *)operator new(sizeof(_Node));
+	_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 	PAF_PLACEMENT_NEW_COPY(&node->value, _Ty, val);
 	node->prev = head->prev;
@@ -476,10 +506,10 @@ list<_Ty, _Ax>::push_front(const _Ty &val)
 	if (head == NULL)
 		return;
 
-	_Node *node = (_Node *)operator new(sizeof(_Node));
+	_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 	if (node == NULL)
-		ScePafStdc_D608246A();
+		PAF_NODE_REPORT_FAILURE();
 	if (node != NULL)
 		PAF_PLACEMENT_NEW_COPY(&node->value, _Ty, val);
 	else
@@ -504,10 +534,10 @@ list<_Ty, _Ax>::push_back(const _Ty &val)
 	if (head == NULL)
 		return;
 
-	_Node *node = (_Node *)operator new(sizeof(_Node));
+	_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 	if (node == NULL)
-		ScePafStdc_D608246A();
+		PAF_NODE_REPORT_FAILURE();
 	if (node != NULL)
 		PAF_PLACEMENT_NEW_COPY(&node->value, _Ty, val);
 	else
@@ -558,7 +588,7 @@ inline typename list<_Ty, _Ax>::iterator
 list<_Ty, _Ax>::insert(iterator where, const _Ty &val)
 {
 	_Node *next = where.node;
-	_Node *node = (_Node *)operator new(sizeof(_Node));
+	_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 	PAF_PLACEMENT_NEW_COPY(&node->value, _Ty, val);
 	node->prev = next->prev;
@@ -583,7 +613,7 @@ list<_Ty, _Ax>::erase(iterator where)
 	node->next->prev = node->prev;
 	node->prev->next = node->next;
 	destroy(&node->value);
-	operator delete(node);
+	PAF_NODE_FREE(node);
 	--count;
 	return iterator(next);
 }
@@ -602,7 +632,7 @@ list<_Ty, _Ax>::remove(const _Ty &val)
 			next->prev = prev;
 			prev->next = node->next;
 			destroy(&node->value);
-			operator delete(node);
+			PAF_NODE_FREE(node);
 			--count;
 			node = next;
 		} else {
@@ -617,12 +647,12 @@ __attribute__((noinline)) typename list<_Ty, _Ax>::iterator
 list<_Ty, _Ax>::insert(iterator where, const _Ty &val)
 {
 	_Node *next = where.node;
-	_Node *node = (_Node *)operator new(sizeof(_Node));
+	_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 	if (node != NULL) {
 		PAF_PLACEMENT_NEW_COPY(&node->value, _Ty, val);
 	} else {
-		ScePafStdc_D608246A();
+		PAF_NODE_REPORT_FAILURE();
 		node = head;
 	}
 	if (node != head) {
@@ -648,7 +678,7 @@ list<_Ty, _Ax>::erase(iterator where)
 	node->next->prev = node->prev;
 	node->prev->next = node->next;
 	destroy(&node->value);
-	operator delete(node);
+	PAF_NODE_FREE(node);
 	--count;
 	return iterator(next);
 }
@@ -671,7 +701,7 @@ list<_Ty, _Ax>::remove(const _Ty &val)
 			next->prev = prev;
 			prev->next = node->next;
 			destroy(&node->value);
-			operator delete(node);
+			PAF_NODE_FREE(node);
 			--count;
 			node = next;
 #endif
@@ -698,7 +728,7 @@ list<_Ty, _Ax>::remove(const _Ty &val)
 	namespace paf { \
 	template<> __attribute__((noinline)) void list<T, allocator<T> >::push_back(const T &val) \
 	{ \
-		_Node *node = (_Node *)operator new(sizeof(_Node)); \
+		_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node)); \
 		PAF_PLACEMENT_NEW_COPY(&node->value, T, val); \
 		node->prev = head->prev; \
 		node->next = head; \

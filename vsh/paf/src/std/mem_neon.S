@@ -7,6 +7,9 @@
 	.fpu neon
 	.text
 
+#ifdef PAF_MEM_NEON_SPLIT_SECTIONS
+	.section .text.sce_paf_memcpy_neon,"ax",%progbits
+#endif
 	.global sce_paf_memcpy_neon
 	.type sce_paf_memcpy_neon, %function
 	.thumb_func
@@ -121,6 +124,9 @@ sce_paf_memcpy_neon:
 	.fnend
 	.size sce_paf_memcpy_neon, . - sce_paf_memcpy_neon
 
+#ifdef PAF_MEM_NEON_SPLIT_SECTIONS
+	.section .text.sce_paf_memmove_neon,"ax",%progbits
+#endif
 	.global sce_paf_memmove_neon
 	.type sce_paf_memmove_neon, %function
 	.thumb_func
@@ -245,6 +251,9 @@ sce_paf_memmove_neon:
 	.fnend
 	.size sce_paf_memmove_neon, . - sce_paf_memmove_neon
 
+#ifdef PAF_MEM_NEON_SPLIT_SECTIONS
+	.section .text.sce_paf_memset_neon,"ax",%progbits
+#endif
 	.global sce_paf_memset_neon
 	.type sce_paf_memset_neon, %function
 	.thumb_func
@@ -294,6 +303,9 @@ sce_paf_memset_neon:
 	.fnend
 	.size sce_paf_memset_neon, . - sce_paf_memset_neon
 
+#ifdef PAF_MEM_NEON_SPLIT_SECTIONS
+	.section .text.sce_paf_memfill32,"ax",%progbits
+#endif
 	.global sce_paf_memfill32
 	.type sce_paf_memfill32, %function
 	.thumb_func

@@ -134,6 +134,12 @@ public:
 		return m_layout_vars;
 	}
 
+	/* whether it shows itself when it first goes to state 0 (name ours) */
+	void SetAutoShow(bool on)
+	{
+		m_auto_show = on;
+	}
+
 	/* a child it lays out: not in its exclusive list, not held (name ours) */
 	static bool IsLayoutChild(const Widget *w)
 	{

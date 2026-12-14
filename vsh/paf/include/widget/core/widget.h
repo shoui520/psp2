@@ -1877,6 +1877,7 @@ public:
 	   only (mode 2) or below them too; mode 0 returns the one found deepest, else the child
 	   it is under (0x81152902 TOOL; name after FindChild) */
 	Widget *FindChild(const char *type, int32_t mode, bool (*check)(Widget *));
+#ifndef PAF_BUILD_2014
 #ifdef PAF_WIDGET_NOINLINE_SETFOCUSDIROFF
 	__attribute__((noinline))
 #endif
@@ -1890,6 +1891,7 @@ public:
 	{
 		m_focus_in_group = on;
 	}
+#endif
 
 	/* its clip and scissor rectangles pushed around its children (names ours) */
 #ifdef PAF_WIDGET_NOINLINE_SETCLIPCHILDREN

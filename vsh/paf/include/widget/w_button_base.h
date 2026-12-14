@@ -143,6 +143,17 @@ public:
 		return DoEvent(type, &ev);
 	}
 
+#ifdef PAF_BUTTON_NOINLINE_LONGPRESS
+	__attribute__((noinline))
+#endif
+	void EnableLongPress(uint16_t msec, bool flag)
+	{
+		m_enable_long_press = true;
+		m_long_press_flag = flag;
+		m_long_press_msec = msec;
+		SetGestureMask(m_touch_gesture_mask | 4, false);
+	}
+
 	/* a long press of msec scrolls its text (Button's "enable_long_press_text_auto_scroll") */
 	virtual void EnableLongPressTextAutoScroll(uint32_t msec)
 	{
@@ -249,6 +260,15 @@ public:
 	/* the fade to or from the disable color done at once with immediate */
 	void Enable(bool immediate);
 	void Disable(bool immediate);
+
+	/* the colour it is drawn with while disabled (inline in app_settings; name ours) */
+	void SetDisableColor(const math::v4 &color)
+	{
+		if (m_disable_color != NULL)
+			*m_disable_color = color;
+		else
+			m_disable_color = new math::v4(color);
+	}
 	/* the draw object that glows when it is focused, -1 for none (export F02C5605) */
 	void SetGlowObj(int32_t obj);
 	/* the glow's animation of the type started, kept to restart once it ends with store
