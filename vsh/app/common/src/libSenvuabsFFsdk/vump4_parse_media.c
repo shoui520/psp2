@@ -290,39 +290,41 @@ int vump4_parse_pssh(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size
     VuMp4PsshRaw raw;
     uint32_t data_size;
     int i;
-    int ret;
+    int ret = VUMP4_OK;
 
-    if (ctx == NULL || io == NULL || out == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-    if (size < 24)
-        return VUMP4_ERR_FORMAT;
+    if (ctx == NULL || io == NULL || out == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else if (size < 24) {
+        ret = VUMP4_ERR_FORMAT;
+    } else {
+        ret = vump4_io_seek(ctx, io, (int64_t)offset, 0);
+        if (ret == VUMP4_OK) {
+            ret = vump4_io_read(ctx, io, hdr, 24, &bytes_read);
+            if (ret == VUMP4_OK) {
+                if (bytes_read != 24) {
+                    ret = VUMP4_ERR_IO;
+                } else {
+                    vump4_memset(ctx, &raw, 0, sizeof(raw));
+                    raw.version_flags = vump4_be32(hdr);
+                    for (i = 0; i < 16; i++)
+                        raw.system_id[i] = hdr[4 + i];
+                    data_size = vump4_be32(hdr + 20);
 
-    ret = vump4_io_seek(ctx, io, (int64_t)offset, 0);
-    if (ret != VUMP4_OK)
-        return ret;
+                    if (((raw.version_flags >> 24) & 0xFF) != 0) {
+                        ret = VUMP4_ERR_FORMAT;
+                    } else {
+                        if ((uint64_t)data_size > size - 24)
+                            data_size = (uint32_t)(size - 24);
 
-    ret = vump4_io_read(ctx, io, hdr, 24, &bytes_read);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (bytes_read != 24)
-        return VUMP4_ERR_IO;
-
-    vump4_memset(ctx, &raw, 0, sizeof(raw));
-    raw.version_flags = vump4_be32(hdr);
-    for (i = 0; i < 16; i++)
-        raw.system_id[i] = hdr[4 + i];
-    data_size = vump4_be32(hdr + 20);
-
-    if (((raw.version_flags >> 24) & 0xFF) != 0)
-        return VUMP4_ERR_FORMAT;
-
-    if ((uint64_t)data_size > size - 24)
-        data_size = (uint32_t)(size - 24);
-
-    raw.data_offset = offset + 24;
-    raw.data_size = data_size;
-    vump4_memcpy(ctx, out, sizeof(raw), &raw, sizeof(raw));
-    return VUMP4_OK;
+                        raw.data_offset = offset + 24;
+                        raw.data_size = data_size;
+                        vump4_memcpy(ctx, out, sizeof(raw), &raw, sizeof(raw));
+                    }
+                }
+            }
+        }
+    }
+    return ret;
 }
 
 /* 0x8100ad10 */
@@ -437,31 +439,32 @@ int vump4_parse_ftyp(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size
     uint8_t hdr[8];
     uint64_t bytes_read = 0;
     VuMp4FtypRaw raw;
-    int ret;
+    int ret = VUMP4_OK;
 
-    if (ctx == NULL || io == NULL || out == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-    if (size < 8)
-        return VUMP4_ERR_FORMAT;
+    if (ctx == NULL || io == NULL || out == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else if (size < 8) {
+        ret = VUMP4_ERR_FORMAT;
+    } else {
+        ret = vump4_io_seek(ctx, io, (int64_t)offset, 0);
+        if (ret == VUMP4_OK) {
+            ret = vump4_io_read(ctx, io, hdr, 8, &bytes_read);
+            if (ret == VUMP4_OK) {
+                if (bytes_read != 8) {
+                    ret = VUMP4_ERR_IO;
+                } else {
+                    vump4_memset(ctx, &raw, 0, sizeof(raw));
+                    raw.major_brand = vump4_be32(hdr);
+                    raw.minor_version = vump4_be32(hdr + 4);
+                    raw.compat_offset = offset + 8;
+                    raw.compat_size = size - 8;
 
-    ret = vump4_io_seek(ctx, io, (int64_t)offset, 0);
-    if (ret != VUMP4_OK)
-        return ret;
-
-    ret = vump4_io_read(ctx, io, hdr, 8, &bytes_read);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (bytes_read != 8)
-        return VUMP4_ERR_IO;
-
-    vump4_memset(ctx, &raw, 0, sizeof(raw));
-    raw.major_brand = vump4_be32(hdr);
-    raw.minor_version = vump4_be32(hdr + 4);
-    raw.compat_offset = offset + 8;
-    raw.compat_size = size - 8;
-
-    vump4_memcpy(ctx, out, sizeof(raw), &raw, sizeof(raw));
-    return VUMP4_OK;
+                    vump4_memcpy(ctx, out, sizeof(raw), &raw, sizeof(raw));
+                }
+            }
+        }
+    }
+    return ret;
 }
 
 /* 0x8100b22c */
@@ -599,37 +602,38 @@ int vump4_parse_uuid_io(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t s
     uint64_t bytes_read = 0;
     VuMp4UuidRaw raw;
     int is_dece = 1;
-    int ret;
+    int ret = VUMP4_OK;
 
-    if (ctx == NULL || io == NULL || out_is_dece == NULL || out == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-    if (size < 16)
-        return VUMP4_ERR_FORMAT;
+    if (ctx == NULL || io == NULL || out_is_dece == NULL || out == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else if (size < 16) {
+        ret = VUMP4_ERR_FORMAT;
+    } else {
+        ret = vump4_io_seek(ctx, io, (int64_t)offset, 0);
+        if (ret == VUMP4_OK) {
+            ret = vump4_io_read(ctx, io, hdr, 16, &bytes_read);
+            if (ret == VUMP4_OK) {
+                if (bytes_read != 16) {
+                    ret = VUMP4_ERR_IO;
+                } else {
+                    vump4_memset(ctx, &raw, 0, sizeof(raw));
+                    raw.usertype[0] = vump4_be32(hdr);
+                    raw.usertype[1] = vump4_be32(hdr + 4);
+                    raw.usertype[2] = vump4_be32(hdr + 8);
+                    raw.usertype[3] = vump4_be32(hdr + 12);
+                    raw.payload_offset = offset + 16;
+                    raw.payload_size = size - 16;
 
-    ret = vump4_io_seek(ctx, io, (int64_t)offset, 0);
-    if (ret != VUMP4_OK)
-        return ret;
+                    if (raw.usertype[1] != 0x21D24FCEu || raw.usertype[2] != 0xBB88695Cu || raw.usertype[3] != 0xFAC9C740u)
+                        is_dece = 0;
 
-    ret = vump4_io_read(ctx, io, hdr, 16, &bytes_read);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (bytes_read != 16)
-        return VUMP4_ERR_IO;
-
-    vump4_memset(ctx, &raw, 0, sizeof(raw));
-    raw.usertype[0] = vump4_be32(hdr);
-    raw.usertype[1] = vump4_be32(hdr + 4);
-    raw.usertype[2] = vump4_be32(hdr + 8);
-    raw.usertype[3] = vump4_be32(hdr + 12);
-    raw.payload_offset = offset + 16;
-    raw.payload_size = size - 16;
-
-    if (raw.usertype[1] != 0x21D24FCEu || raw.usertype[2] != 0xBB88695Cu || raw.usertype[3] != 0xFAC9C740u)
-        is_dece = 0;
-
-    vump4_memcpy(ctx, out, sizeof(raw), &raw, sizeof(raw));
-    *out_is_dece = is_dece;
-    return VUMP4_OK;
+                    vump4_memcpy(ctx, out, sizeof(raw), &raw, sizeof(raw));
+                    *out_is_dece = is_dece;
+                }
+            }
+        }
+    }
+    return ret;
 }
 
 /* 0x8100ba52 */
@@ -841,29 +845,30 @@ int vump4_parse_desc_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
     uint8_t tag = 0;
     uint32_t hdr_len = 0;
     uint64_t desc_size = 0;
-    int ret;
+    int ret = VUMP4_OK;
 
-    if (ctx == NULL || buf == NULL || out == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-    if (avail < 2)
-        return VUMP4_ERR_FORMAT;
-
-    ret = vump4_read_desc_hdr_mem(ctx, buf, offset, avail, &tag, &desc_size, &hdr_len);
-    if (ret != VUMP4_OK)
-        return ret;
-
-    if (desc_size > avail)
-        desc_size = avail;
-    if (hdr_len > 5 || desc_size < hdr_len)
-        return VUMP4_ERR_FORMAT;
-
-    vump4_memset(ctx, out, 0, sizeof(VuMp4BoxHeader));
-    out->type = tag;
-    out->box_offset = offset;
-    out->box_size = desc_size;
-    out->payload_offset = offset + hdr_len;
-    out->payload_size = desc_size - hdr_len;
-    return VUMP4_OK;
+    if (ctx == NULL || buf == NULL || out == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else if (avail < 2) {
+        ret = VUMP4_ERR_FORMAT;
+    } else {
+        ret = vump4_read_desc_hdr_mem(ctx, buf, offset, avail, &tag, &desc_size, &hdr_len);
+        if (ret == VUMP4_OK) {
+            if (desc_size > avail)
+                desc_size = avail;
+            if (hdr_len > 5 || desc_size < hdr_len) {
+                ret = VUMP4_ERR_FORMAT;
+            } else {
+                vump4_memset(ctx, out, 0, sizeof(VuMp4BoxHeader));
+                out->type = tag;
+                out->box_offset = offset;
+                out->box_size = desc_size;
+                out->payload_offset = offset + hdr_len;
+                out->payload_size = desc_size - hdr_len;
+            }
+        }
+    }
+    return ret;
 }
 
 /* 0x8100c154 */

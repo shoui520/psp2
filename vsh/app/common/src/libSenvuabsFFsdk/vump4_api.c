@@ -1518,39 +1518,45 @@ int SceLibFflVuMp4_53B969F1(VuMp4Parser *parser, uint32_t init_id, uint32_t stsd
     VuMp4SampleEntry *ent = NULL;
     VuMp4RinfInfo *rinf;
     VuMp4StviInfo *stvi;
-    int ret;
+    int ret = VUMP4_OK;
 
-    if (parser == NULL || init_id == 0 || stsd_idx == 0 || buf == NULL)
-        return VUMP4_ERR_INVALID_ARG;
-
-    ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (seg == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (seg->body.moov.trak_head == NULL)
-        return VUMP4_ERR_NOT_FOUND;
-
-    ret = vump4_get_stsd_nth(seg->body.moov.trak_head->stsd_head, stsd_idx, &ent);
-    if (ret != VUMP4_OK)
-        return ret;
-    if (ent == NULL)
-        return VUMP4_ERR_INTERNAL;
-    if (ent->kind != VUMP4_ENTRY_VIDEO_AVC)
-        return VUMP4_ERR_UNSUPPORTED;
-
-    rinf = ent->u.video.rinf;
-    if (rinf == NULL)
-        return VUMP4_ERR_NOT_FOUND;
-    stvi = rinf->stvi;
-    if (stvi == NULL || stvi->ext_size == 0)
-        return VUMP4_ERR_NOT_FOUND;
-    if ((uint64_t)buf_size < stvi->ext_size)
-        return VUMP4_ERR_INVALID_ARG;
-
-    vump4_memset(parser->ctx, buf, 0, (uint64_t)buf_size);
-    vump4_memcpy(parser->ctx, buf, (uint64_t)buf_size, stvi->ext_data, stvi->ext_size);
-    return VUMP4_OK;
+    if (parser == NULL || init_id == 0 || stsd_idx == 0 || buf == NULL) {
+        ret = VUMP4_ERR_INVALID_ARG;
+    } else {
+        ret = vump4_find_init_seg(parser->init_head, init_id, &seg);
+        if (ret == VUMP4_OK) {
+            if (seg == NULL) {
+                ret = VUMP4_ERR_INTERNAL;
+            } else if (seg->body.moov.trak_head == NULL) {
+                ret = VUMP4_ERR_NOT_FOUND;
+            } else {
+                ret = vump4_get_stsd_nth(seg->body.moov.trak_head->stsd_head, stsd_idx, &ent);
+                if (ret == VUMP4_OK) {
+                    if (ent == NULL) {
+                        ret = VUMP4_ERR_INTERNAL;
+                    } else if (ent->kind != VUMP4_ENTRY_VIDEO_AVC) {
+                        ret = VUMP4_ERR_UNSUPPORTED;
+                    } else {
+                        rinf = ent->u.video.rinf;
+                        if (rinf == NULL) {
+                            ret = VUMP4_ERR_NOT_FOUND;
+                        } else {
+                            stvi = rinf->stvi;
+                            if (stvi == NULL || stvi->ext_size == 0) {
+                                ret = VUMP4_ERR_NOT_FOUND;
+                            } else if ((uint64_t)buf_size < stvi->ext_size) {
+                                ret = VUMP4_ERR_INVALID_ARG;
+                            } else {
+                                vump4_memset(parser->ctx, buf, 0, (uint64_t)buf_size);
+                                vump4_memcpy(parser->ctx, buf, (uint64_t)buf_size, stvi->ext_data, stvi->ext_size);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return ret;
 }
 
 /* 0x81001fd0 */
