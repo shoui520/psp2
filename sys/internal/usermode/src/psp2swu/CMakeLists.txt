@@ -246,6 +246,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 
 	# PageWizard, common_gui_dialog, msg_dialog_util, dbgfont
 	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_wizard.cpp
+	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_base.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/common_gui_dialog.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/dialog.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/layouts.cpp
@@ -852,6 +853,7 @@ set_property(SOURCE
 	APPEND PROPERTY COMPILE_DEFINITIONS PAF_LIST_NOINLINE_PUSH_FRONT)
 set_property(SOURCE
 	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_wizard.cpp
+	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_base.cpp
 	APPEND PROPERTY COMPILE_DEFINITIONS PAF_LIST_NOINLINE_COPY)
 set_property(SOURCE
 	${PAF}/src/plugin.cpp
@@ -871,6 +873,7 @@ set_property(SOURCE
 	${PAF}/src/graphics/text/text_graphics.cpp
 	APPEND PROPERTY COMPILE_DEFINITIONS PAF_MATRIX_STACK_NOINLINE_LOAD PAF_LIST_NOINLINE_BEGIN_END)
 set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/page_wizard/page_wizard.cpp
+	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_base.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=4)
 set_source_files_properties(${PAF}/src/graphics/text/text_layout.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_shader.cpp ${PAF}/src/common/property_list.cpp

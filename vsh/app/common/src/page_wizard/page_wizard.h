@@ -158,7 +158,18 @@ public:
 	int Finalize();
 	int RegisterPage(WizardPage *page);
 	int ClearPages();
+#ifdef PAF_BUILD_2014
+	inline __attribute__((always_inline)) WizardPage *FindPage(const paf::IDParam &pageId)
+	{
+		paf::map<paf::IDParam, WizardPage *>::iterator it = m_pages.find(pageId);
+
+		if (it == m_pages.end())
+			return NULL;
+		return it->second;
+	}
+#else
 	WizardPage *FindPage(const paf::IDParam &pageId);
+#endif
 	WizardPage *GetCurrentPage();
 	int PushPage(const paf::IDParam &pageId, int32_t transitionKind);
 	int PopPage(int32_t transitionKind);
