@@ -18,53 +18,58 @@ typedef char assert_mdat_off[(offsetof(AACPromoter, m_mdatBox) == 1312) ? 1 : -1
 typedef char assert_id3_off[(offsetof(AACPromoter, m_id3Parser) == 1384) ? 1 : -1];
 typedef char assert_aac_size[(sizeof(AACPromoter) == 1392) ? 1 : -1];
 
+struct ThreeGpText {
+	uint8_t version;
+	uint8_t flags[3];
+	uint16_t language;
+	uint16_t firstCodeUnit;
+};
+
 struct Mp4MetaTagDef {
 	int32_t slot;
 	const char *name;
 	int32_t kind;
 	uint32_t flags;
 	const char *atom3gp;
-	uint32_t reserved14;
 	uint64_t ilstAtomShifted;
-	uint32_t reserved20;
-	uint32_t reserved24;
+	uint64_t reserved;
 };
 
 static const Mp4MetaTagDef s_mp4TagTable[] = {
-	{  8, "Music:Common.title",               9, 0x0c, "titl", 0, 0x0000000152DCC2DAULL, 0, 0 },
-	{  7, "Music:Common.timeCreated",         5, 0x24, "yrrc", 0, 0x0000000152C8C2F2ULL, 0, 0 },
-	{  1, "Music:Common.copyright",          10, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{  2, "Music:Common.thumbnail",           9, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{  3, "Music:Common.thumbnailOffset",     4, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{  4, "Music:Common.thumbnailSize",       4, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{  5, "Music:Common.thumbnailCodec",      6, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{  6, "Music:Common.thumbnailOption",     9, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{  9, "Music:Common.stat.contentsStatus", 6, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 10, "Music:Common.stat.playCount",      2, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 11, "Music:Common.stat.rating",         6, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 12, "Music:Music.codec",                6, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 13, "Music:Music.bitrate",              2, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 14, "Music:MusicServed.genre",          9, 0x0e, "gnre", 0, 0x0000000000000000ULL, 0, 0 },
-	{ 15, "Music:MusicServed.duration",       4, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 16, "Music:MusicServed.trackNumber",    2, 0x44, "albm", 0, 0x00000000E8E4D6DCULL, 0, 0 },
-	{ 18, "Music:MusicServed.player",         9, 0x0c, "perf", 0, 0x000000015282A4A8ULL, 0, 0 },
-	{ 19, "Music:MusicServed.listTitle",      9, 0x14, "albm", 0, 0x0000000152C2D8C4ULL, 0, 0 },
-	{ 20, "Music:MusicServed_Ex.label",      10, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 23, "Music:MusicServed_Ex.subtitle",   10, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 24, "Music:MusicServed_Ex.language",    9, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 25, "Music:MusicServed_Ex.country",    10, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 26, "Music:MusicServed_Ex.description",10, 0x0c, "dscp", 0, 0x0000000000000000ULL, 0, 0 },
-	{ 17, "Music:MusicServerd.numOfTracks",   2, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 28, "Music:MusicServed.diskId",         9, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 29, "Music:Music.stat.albumId",         4, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 30, "Music:MusicServed.discNumber",     9, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 31, "Music:Music.samplingRate",         2, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 32, "Music:Music.quantizationBitRate",  2, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 33, "Music:Music.channelType",          6, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 46, "Music:Common.altThumbnailCodec",   6, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 47, "Music:Common.altThumbnailOption",  9, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
-	{ 48, "Music:Common.altThumbnail",        9, 0x2084, NULL, 0, 0x0000000000000000ULL, 0, 0 },
-	{  0, NULL,                               0, 0x00, NULL,   0, 0x0000000000000000ULL, 0, 0 },
+	{  8, "Music:Common.title",               9, 0x0c, "titl", 0x0000000152DCC2DAULL, 0 },
+	{  7, "Music:Common.timeCreated",         5, 0x24, "yrrc", 0x0000000152C8C2F2ULL, 0 },
+	{  1, "Music:Common.copyright",          10, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{  2, "Music:Common.thumbnail",           9, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{  3, "Music:Common.thumbnailOffset",     4, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{  4, "Music:Common.thumbnailSize",       4, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{  5, "Music:Common.thumbnailCodec",      6, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{  6, "Music:Common.thumbnailOption",     9, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{  9, "Music:Common.stat.contentsStatus", 6, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 10, "Music:Common.stat.playCount",      2, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 11, "Music:Common.stat.rating",         6, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 12, "Music:Music.codec",                6, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 13, "Music:Music.bitrate",              2, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 14, "Music:MusicServed.genre",          9, 0x0e, "gnre", 0x0000000000000000ULL, 0 },
+	{ 15, "Music:MusicServed.duration",       4, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 16, "Music:MusicServed.trackNumber",    2, 0x44, "albm", 0x00000000E8E4D6DCULL, 0 },
+	{ 18, "Music:MusicServed.player",         9, 0x0c, "perf", 0x000000015282A4A8ULL, 0 },
+	{ 19, "Music:MusicServed.listTitle",      9, 0x14, "albm", 0x0000000152C2D8C4ULL, 0 },
+	{ 20, "Music:MusicServed_Ex.label",      10, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 23, "Music:MusicServed_Ex.subtitle",   10, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 24, "Music:MusicServed_Ex.language",    9, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 25, "Music:MusicServed_Ex.country",    10, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 26, "Music:MusicServed_Ex.description",10, 0x0c, "dscp", 0x0000000000000000ULL, 0 },
+	{ 17, "Music:MusicServerd.numOfTracks",   2, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 28, "Music:MusicServed.diskId",         9, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 29, "Music:Music.stat.albumId",         4, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 30, "Music:MusicServed.discNumber",     9, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 31, "Music:Music.samplingRate",         2, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 32, "Music:Music.quantizationBitRate",  2, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 33, "Music:Music.channelType",          6, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 46, "Music:Common.altThumbnailCodec",   6, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 47, "Music:Common.altThumbnailOption",  9, 0x00, NULL, 0x0000000000000000ULL, 0 },
+	{ 48, "Music:Common.altThumbnail",        9, 0x2084, NULL, 0x0000000000000000ULL, 0 },
+	{  0, NULL,                               0, 0x00, NULL, 0x0000000000000000ULL, 0 },
 };
 
 static const uint32_t s_uuidSonyMeta1[4] = {
@@ -106,7 +111,7 @@ static inline uint64_t LoadU64BE(const uint8_t *p)
 Mp4Box::Mp4Box()
 {
 	m_size = 0;
-	m_field42 = false;
+	m_reservedFlag = false;
 	m_is64BitSize = false;
 	m_version = 0;
 	m_data = NULL;
@@ -126,15 +131,14 @@ int32_t Mp4Box::Reset()
 	*(uint32_t *)m_type = 0;
 	m_size = 0;
 	m_offset = 0;
-	*(uint64_t *)(m_uuid + 8) = 0;
-	*(uint64_t *)(m_uuid + 0) = 0;
+	__builtin_memset(m_uuid, 0, sizeof(m_uuid));
 	if (m_ownsData && m_data != NULL) {
 		sce_paf_free(m_data);
 		m_ownsData = false;
 	}
 	m_data = NULL;
 	m_is64BitSize = false;
-	m_field42 = false;
+	m_reservedFlag = false;
 	return 0;
 }
 
@@ -307,7 +311,11 @@ int32_t Mp4ParserBase::ReadBoxHeader()
 	if (bytesRead != 8)
 		return -1;
 
-	uint32_t fourcc = *(const uint32_t *)(m_buf + 4);
+	struct Mp4BoxHeader {
+		uint8_t size[4];
+		uint32_t type;
+	};
+	uint32_t fourcc = reinterpret_cast<const Mp4BoxHeader *>(m_buf)->type;
 	*(uint32_t *)m_box.m_type = fourcc;
 	uint64_t boxSize = LoadU32BE(m_buf);
 	uint32_t hdrSize = 8;
@@ -472,7 +480,7 @@ int32_t Mp4ParserBase::ParseMvhd()
 	m_slots[15].present = true;
 	uint64_t durationMs = durTicks / (uint64_t)timescale;
 	m_meta.duration = (int64_t)durationMs;
-	m_slots[15].value.u64 = durationMs;
+	m_slots[15].value.durationMs = durationMs;
 	return SeekEndOfBox();
 }
 
@@ -603,7 +611,7 @@ int32_t Mp4ParserBase::ParseMdhd()
 	}
 
 	if (valid && timescale != 0) {
-		m_slots[15].value.u64 = (dur * 1000ULL) / (uint64_t)timescale;
+		m_slots[15].value.durationMs = (dur * 1000ULL) / (uint64_t)timescale;
 		m_slots[15].present = true;
 	}
 	return SeekEndOfBox();
@@ -663,11 +671,11 @@ int32_t Mp4ParserBase::ParseStbl()
 
 uint32_t __attribute__((noinline)) ReadU16Endian(const char *p, uint8_t bigEndian)
 {
-	uint8_t b0 = (uint8_t)p[0];
-	uint8_t b1 = (uint8_t)p[1];
+	uint8_t firstByte = (uint8_t)p[0];
+	uint8_t secondByte = (uint8_t)p[1];
 	if (bigEndian == 1)
-		return (uint32_t)b1 | ((uint32_t)b0 << 8);
-	return (uint32_t)b0 | ((uint32_t)b1 << 8);
+		return (uint32_t)secondByte | ((uint32_t)firstByte << 8);
+	return (uint32_t)firstByte | ((uint32_t)secondByte << 8);
 }
 
 int32_t Mp4ParserBase::ParseStsd()
@@ -698,7 +706,7 @@ int32_t Mp4ParserBase::ParseStsd()
 			m_meta.containerType = 4;
 			m_meta.codecType = 13;
 			m_slots[12].present = true;
-			m_slots[12].value.u32 = 13;
+			m_slots[12].value.number = 13;
 
 			int32_t entryRead = 0;
 			Read(m_buf, 28, &entryRead);
@@ -723,13 +731,13 @@ int32_t Mp4ParserBase::ParseStsd()
 				case 7: chType = 11; break;
 				default: break;
 				}
-				m_slots[33].value.u32 = (uint32_t)chType;
+				m_slots[33].value.number = (uint32_t)chType;
 				m_slots[33].present = true;
 			}
 			m_meta.channelType = chType;
 
 			if (sampleRate != 0) {
-				m_slots[31].value.u32 = sampleRate;
+				m_slots[31].value.number = sampleRate;
 				m_slots[31].present = true;
 			}
 
@@ -749,7 +757,7 @@ int32_t Mp4ParserBase::ParseStsd()
 			m_box = mp4aSaved;
 			m_box.m_bytesRead += subRead;
 		} else if (fourcc == *(const uint32_t *)"alac") {
-			m_slots[12].value.u32 = 0;
+			m_slots[12].value.number = 0;
 			m_slots[12].present = true;
 			m_meta.codecType = 0;
 			m_meta.containerType = 4;
@@ -844,7 +852,7 @@ int32_t Mp4ParserBase::ParseEsdsDescriptor(uint8_t **inOutPtr, int32_t size, int
 			p = lenPtr + 14;
 			depth++;
 			if (avgBitrate != 0) {
-				m_slots[13].value.u32 = avgBitrate;
+				m_slots[13].value.number = avgBitrate;
 				m_slots[13].present = true;
 				m_meta.bitrate = (int32_t)avgBitrate;
 			}
@@ -853,7 +861,9 @@ int32_t Mp4ParserBase::ParseEsdsDescriptor(uint8_t **inOutPtr, int32_t size, int
 			uint32_t sr = 0;
 			uint32_t srIdx = (*(const uint16_t *)p >> 7) & 0xFU;
 			if (srIdx == 15) {
-				sr = (*(const uint32_t *)(lenPtr + 2) >> 7) & 0xFFFFFFU;
+				uint32_t packed = (uint32_t)payloadStart[1] | ((uint32_t)payloadStart[2] << 8) |
+					((uint32_t)payloadStart[3] << 16) | ((uint32_t)payloadStart[4] << 24);
+				sr = (packed >> 7) & 0xFFFFFFU;
 				p = lenPtr + lenByte + 1;
 			} else {
 				if (srIdx <= 12)
@@ -861,7 +871,7 @@ int32_t Mp4ParserBase::ParseEsdsDescriptor(uint8_t **inOutPtr, int32_t size, int
 				p = payloadStart + lenByte;
 			}
 			if (sr != 0) {
-				m_slots[31].value.u32 = sr;
+				m_slots[31].value.number = sr;
 				m_slots[31].present = true;
 			}
 		} else {
@@ -956,9 +966,9 @@ int32_t Mp4ParserBase::ParseIlst()
 						}
 					}
 				} else if (def->kind == 2) {
-					m_slots[def->slot].value.u32 = m_buf[11];
+					m_slots[def->slot].value.number = m_buf[11];
 					m_slots[def->slot].present = true;
-					m_slots[def->slot + 1].value.u32 = m_buf[13];
+					m_slots[def->slot + 1].value.number = m_buf[13];
 					m_slots[def->slot + 1].present = true;
 				}
 			}
@@ -1047,7 +1057,7 @@ int32_t Mp4ParserBase::ParseAlbm()
 
 			paf::string decoded;
 			paf::string raw(copy + 6);
-			if (*(const uint16_t *)(copy + 6) == 0xFFFE) {
+			if (reinterpret_cast<const ThreeGpText *>(copy)->firstCodeUnit == 0xFFFE) {
 				TextEncodingConverter conv;
 				if (conv.SjisToUtf8(&raw, &decoded) != 0)
 					decoded = raw;
@@ -1066,7 +1076,7 @@ int32_t Mp4ParserBase::ParseAlbm()
 	if (rem > textBytes + 6) {
 		uint8_t track = buf[textBytes + 6];
 		if (track != 0) {
-			m_slots[16].value.u32 = track;
+			m_slots[16].value.number = track;
 			m_slots[16].present = true;
 			m_meta.trackNum = track;
 		}
@@ -1151,7 +1161,7 @@ int32_t Mp4ParserBase::Decode3gpText(size_t size, const void *buf, paf::string *
 		sce_paf_memcpy(copy, buf, size);
 		copy[size] = 0;
 
-		if (*(const uint16_t *)(copy + 6) == 0xFFFE) {
+		if (reinterpret_cast<const ThreeGpText *>(copy)->firstCodeUnit == 0xFFFE) {
 			TextEncodingConverter conv;
 			paf::string raw(copy + 6);
 			if (conv.SjisToUtf8(&raw, out) != 0)
@@ -1188,7 +1198,7 @@ int32_t Mp4ParserBase::StoreRawTagSlot(size_t size, const void *data)
 	return 0;
 }
 
-int32_t Mp4ParserBase::UnusedSlot32()
+int32_t Mp4ParserBase::DefaultTagStatus()
 {
 	return 0;
 }

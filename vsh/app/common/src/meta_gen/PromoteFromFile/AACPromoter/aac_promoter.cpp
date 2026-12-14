@@ -54,9 +54,9 @@ int32_t AACPromoter::Parse(const char *path, MusicMetadata *outMeta)
 		m_id3Parser = NULL;
 	}
 
-	if (!m_slots[13].present && m_slots[15].present && m_slots[15].value.u64 != 0) {
+	if (!m_slots[13].present && m_slots[15].present && m_slots[15].value.durationMs != 0) {
 		if (m_mdatBox.m_size != 0) {
-			uint64_t avgBitrate = (m_mdatBox.m_size * 8000ULL) / m_slots[15].value.u64;
+			uint64_t avgBitrate = (m_mdatBox.m_size * 8000ULL) / m_slots[15].value.durationMs;
 			m_slots[13].present = true;
 			m_meta.bitrate = (int32_t)avgBitrate;
 		}
@@ -110,14 +110,20 @@ int32_t AACPromoter::ParseUuidPayload()
 	int64_t payloadPos = m_pos;
 	int32_t ret = ReadBoxData(rem, buf);
 	if ((uint32_t)ret == rem) {
-		uint32_t frameId = *(const uint32_t *)buf;
-		uint16_t frameFlags = *(const uint16_t *)(buf + 4);
+		struct Id3FrameHeader {
+			char id[4];
+			uint16_t flags;
+		};
+		const Id3FrameHeader *header = reinterpret_cast<const Id3FrameHeader *>(buf);
+		uint32_t frameId;
+		__builtin_memcpy(&frameId, header->id, sizeof(frameId));
+		uint16_t frameFlags = header->flags;
 		Id3Frame *frame = new Id3Frame(NULL);
 		if (frame != NULL) {
-			*(uint32_t *)frame->m_id = frameId;
+			__builtin_memcpy(frame->m_id, &frameId, sizeof(frameId));
 			frame->m_flags = frameFlags;
-			frame->m_data = buf + 6;
-			frame->m_size = rem - 6;
+			frame->m_data = buf + sizeof(Id3FrameHeader);
+			frame->m_size = rem - sizeof(Id3FrameHeader);
 			m_id3Parser->SetOffset((uint32_t)(payloadPos - 4));
 			ret = m_id3Parser->ApplyFrame(frame);
 			frame->m_data = NULL;

@@ -15,8 +15,8 @@ struct Mp4TagSlot {
 	uint32_t size;			/* +0x04 */
 	union {
 		void *ptr;
-		uint32_t u32;
-		uint64_t u64;
+		uint32_t number;
+		uint64_t durationMs;
 	} value;			/* +0x08 */
 };
 
@@ -26,7 +26,7 @@ public:
 	Mp4Box();
 	virtual ~Mp4Box();
 
-	int32_t Reset();
+	int32_t __attribute__((noinline)) Reset();
 	bool __attribute__((noinline)) TypeNotEquals(const char *fourcc) const;
 	bool __attribute__((noinline)) TypeNotEqualsShifted(uint64_t packed, uint32_t shift) const;
 	int32_t __attribute__((noinline)) CompareUuid(const uint32_t *uuid4) const;
@@ -42,7 +42,7 @@ public:
 	uint64_t m_offset;		/* +0x38 */
 	bool m_is64BitSize;		/* +0x40 */
 	bool m_ownsData;		/* +0x41 */
-	bool m_field42;			/* +0x42 */
+	bool m_reservedFlag;			/* +0x42 */
 };
 
 /* Base MP4/M4A/3GP container parser (1312 bytes) */
@@ -89,12 +89,12 @@ public:
 	virtual int32_t Decode3gpText(size_t size, const void *buf, paf::string *out);
 	virtual int32_t ParseEsdsDescriptor(uint8_t **inOutPtr, int32_t size, int32_t depth);
 	virtual int32_t StoreRawTagSlot(size_t size, const void *data);
-	virtual int32_t UnusedSlot32();
+	virtual int32_t DefaultTagStatus();
 	virtual int32_t ConvertSjisBuffer(const void *src, size_t size, char *outBuf, int32_t retVal);
 
-	uint64_t m_reserved40;		/* +0x040 */
+	uint64_t m_reservedBeforeTags;		/* +0x040 */
 	Mp4TagSlot m_slots[51];		/* +0x048..+0x377 */
-	uint64_t m_reserved378;		/* +0x378 */
+	uint64_t m_reservedAfterTags;		/* +0x378 */
 	Mp4Box m_box;			/* +0x380..+0x3C7 */
 	int32_t m_parseMode;		/* +0x3C8 */
 	MusicMetadata m_meta;		/* +0x3D0..+0x517 */
