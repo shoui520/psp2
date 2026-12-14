@@ -238,17 +238,36 @@ SceProcessParam __sce_process_param = {
 
 void _initialize(SceSize args, char *argp);
 
+/* the 3.65 SDK's _start is assembly (crt0_start.S) */
+#if !SCE_CRT0_SDK_365
 void _start(SceSize args, char *argp)
 {
 	_initialize(args, argp);
 }
+#endif
 
 #if SCE_CRT0_SDK_365
+/* load and start the modules the program lists to preload */
+static void __do_preload_module(void)
+{
+	unsigned int i;
+
+	if (_sceUserModuleList != NULL) {
+		for (i = 0; i < _sceUserModuleListSize; i++) {
+			SceUID ret = sceKernelLoadStartModule(_sceUserModuleList[i], 0, NULL, 0, NULL, NULL);
+
+			if (ret < 0) {
+				sceClibPrintf("Preload module failed 0x%08x : %s\n", ret, _sceUserModuleList[i]);
+				abort();
+			}
+		}
+	}
+}
+
 void _initialize(SceSize args, char *argp)
 {
 	SceCrt0InitFunc *init;
 	char *arg = argp;
-	unsigned int i;
 	int argc, length;
 
 	__dso_handle = &__dso_handle;
@@ -270,16 +289,7 @@ void _initialize(SceSize args, char *argp)
 	}
 	__argv[argc] = NULL;
 
-	if (_sceUserModuleList != NULL) {
-		for (i = 0; i < _sceUserModuleListSize; i++) {
-			SceUID ret = sceKernelLoadStartModule(_sceUserModuleList[i], 0, NULL, 0, NULL, NULL);
-
-			if (ret < 0) {
-				sceClibPrintf("Preload module failed 0x%08x : %s\n", ret, _sceUserModuleList[i]);
-				abort();
-			}
-		}
-	}
+	__do_preload_module();
 
 	for (init = __start__Zpreinit_array; init < __stop__Zpreinit_array; init++) {
 		if (*init != NULL)

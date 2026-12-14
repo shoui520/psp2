@@ -10,6 +10,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	bg_dialog_mgr.cpp
 	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE

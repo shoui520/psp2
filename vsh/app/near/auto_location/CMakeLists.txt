@@ -9,6 +9,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	location_recorder.cpp
 	main.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 	trigger_util.cpp
 	../near_common/near_common_util.cpp
 	../near_common/near_common_ext.cpp

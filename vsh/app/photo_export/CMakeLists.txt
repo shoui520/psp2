@@ -12,6 +12,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	mpo_parser.c
 	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c

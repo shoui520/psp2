@@ -18,6 +18,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	marlin_bg_mtp.cpp
 	mtp_marlin_client.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 	${PSP2_SRC}/vsh/paf/src/std/static_runtime.c
 	${PSP2_SRC}/vsh/paf/src/std/global_heap.c
 	${PSP2_SRC}/vsh/paf/src/std/stdlib.c

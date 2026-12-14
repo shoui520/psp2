@@ -19,6 +19,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	music_promote.cpp
 	ipmi_handler.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 	${PSP2_SRC}/vsh/app/common/src/mpo/mpo.c
 	${PSP2_SRC}/sys/internal/usermode/src/fsutil/fs_util.c
 	${PSP2_SRC}/vsh/app/common/src/dbsetup/dbsetup.cpp

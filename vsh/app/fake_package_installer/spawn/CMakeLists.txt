@@ -4,10 +4,22 @@ enable_language(CXX)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	spawn.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
 )
 target_include_directories(${PSP2_TARGET} BEFORE PRIVATE $ENV{PSP2_SDK}/target/include)
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections -Wl,--defsym=sceProcessParam=__sce_process_param)
+# The original carries spawnNoop, the crt0 helpers _stop/getargc/getargv and SNC's weak-call
+# forwarding function although nothing calls them (only _start is exported); root them at link
+# time so --gc-sections keeps them, as in grief_report_dialog/bg and system_settings_core.
+target_link_options(${PSP2_TARGET} PRIVATE
+	-Wl,--gc-sections
+	-Wl,--defsym=sceProcessParam=__sce_process_param
+	-Wl,--undefined=_Z9spawnNoopv
+	-Wl,--undefined=_stop
+	-Wl,--undefined=getargc
+	-Wl,--undefined=getargv
+	-Wl,--undefined=screenShotForwardOff
+)
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS "SCE_CRT0_SDK_VERSION=0x03650011")

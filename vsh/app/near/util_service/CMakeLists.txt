@@ -10,6 +10,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	near_util_service_impl.cpp
 	near_util_ipmi_server.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 	../near_common/near_gift_path.cpp
 	../near_common/title_app_data_mount.cpp
 	../near_common/near_common_util.cpp

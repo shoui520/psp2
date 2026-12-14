@@ -468,10 +468,10 @@ __attribute__((noinline)) int GriefReportUriParam::ParseKey(const char *key, str
 	if (eqPos != string::npos) {
 		size_t valStart = eqPos + 1;
 		size_t ampPos = m_rawParam.find(s_paramSep, valStart);
-		if (ampPos != string::npos)
-			*outValue = m_rawParam.substr(valStart, ampPos - valStart);
-		else
+		if (ampPos == string::npos)
 			*outValue = m_rawParam.substr(valStart, string::npos);
+		else
+			*outValue = m_rawParam.substr(valStart, ampPos - valStart);
 	}
 	return 0;
 }

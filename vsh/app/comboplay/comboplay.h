@@ -57,16 +57,24 @@ struct ComboPlayBgdlConnectParam {
 	int budgetMode;
 };
 
+/* the bgdl library's task record (the shell reads it back as BgdlTaskDetail); comboplay sets
+   the type, the package and icon paths, the title and the signature path, the rest stays zero */
 struct ComboPlayBgdlRequest {
 	SceUInt32 type;
 	SceUInt32 flags;
-	SceUInt32 reserved0[26];
+	SceUInt32 attributes[6];
+	SceInt64 offset;
+	SceInt64 size;
+	SceInt64 times[8];
 	char url[2048];
 	char iconPath[256];
 	char titleName[257];
-	char reserved1[569];
+	char fileName[193];
+	char dir[256];
+	char contentType[13];
+	char options[107];
 	char sigPath[128];
-	char reserved2[150];
+	char trailer[150];
 };
 
 typedef char ComboPlayBgdlRequestSize[sizeof(ComboPlayBgdlRequest) == 3520 ? 1 : -1];
@@ -83,7 +91,6 @@ typedef char ComboPlayBgdlContentInfoSize[sizeof(ComboPlayBgdlContentInfo) == 73
 
 struct ComboPlayBgdlProgress {
 	SceUInt32 taskId;
-	SceInt32 reserved0;
 	SceUInt64 totalBytes;
 	SceUInt64 downloadedBytes;
 	SceUInt64 filesTotal;

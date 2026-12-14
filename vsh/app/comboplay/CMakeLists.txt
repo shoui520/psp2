@@ -9,11 +9,14 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	comboplay_net.cpp
 	main.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 	comboplay_bgdl.cpp
 	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_wizard.cpp
+	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_base.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_impl_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appdb.cpp
+	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_listener.cpp
 	${PSP2_SRC}/vsh/app/shell/shell_text_util.cpp
 	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
@@ -33,7 +36,8 @@ target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED PAF_V3_ALWAYS_INLINE)
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections -Wl,--defsym=sceProcessParam=__sce_process_param
-	-Wl,--undefined=sceSysmoduleUnloadModuleInternalWithArgUser)
+	-Wl,--undefined=sceSysmoduleUnloadModuleInternalWithArgUser -Wl,--undefined=_stop -Wl,--undefined=getargc
+	-Wl,--undefined=getargv)
 set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x300000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )

@@ -8,6 +8,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	ds4_pairing.cpp
 	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/vsh/paf/include" "${PSP2_SRC}/vsh/paf")
