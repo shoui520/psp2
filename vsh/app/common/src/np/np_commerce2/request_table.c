@@ -7,23 +7,25 @@
 /* finds a request of a context and takes a reference on it */
 int npCommerce2GetRequest(SceKernelLwMutexWork *lock, SceUInt32 reqId, NpCommerce2Request **req)
 {
-	NpCommerce2Context *ctx = NULL;
-	NpCommerce2Request *found = NULL;
+	NpCommerce2Context *ctx;
+	NpCommerce2Request *found;
 	NpCommerce2Request *it;
 	int ret;
 	int locked;
 
 	locked = sceKernelLockLwMutex(lock, 1, NULL);
+	found = NULL;
+	ctx = NULL;
 	ret = npCommerce2GetContext(lock, reqId >> 16, &ctx, 0);
 	if (ret >= 0) {
 		for (it = ctx->requests; it != NULL; it = it->next) {
 			if ((SceUInt16)it->id == (SceUInt16)reqId)
 				break;
 		}
-		if (it != NULL)
-			found = it;
-		else
+		if (it == NULL)
 			ret = SCE_NP_COMMERCE2_ERROR_REQ_NOT_FOUND;
+		else
+			found = it;
 	}
 	if (ctx != NULL)
 		npCommerce2ReleaseContext(lock, ctx);
@@ -66,12 +68,10 @@ int npCommerce2RemoveRequest(SceKernelLwMutexWork *lock, SceUInt32 reqId)
 	locked = sceKernelLockLwMutex(lock, 1, NULL);
 	ret = npCommerce2GetContext(lock, reqId >> 16, &ctx, 0);
 	if (ret >= 0) {
-		NpCommerce2Context *c = ctx;
-
-		req = c->requests;
+		req = ctx->requests;
 		if (req != NULL) {
 			prev = NULL;
-			for (;;) {
+			do {
 				NpCommerce2Request *next = req->next;
 
 				if (req->id == reqId) {
@@ -80,17 +80,16 @@ int npCommerce2RemoveRequest(SceKernelLwMutexWork *lock, SceUInt32 reqId)
 					else
 						ctx->requests = next;
 					req->next = NULL;
-					c = ctx;
 					break;
 				}
 				prev = req;
-				req = req->next;
-				if (next == NULL)
-					break;
-			}
+				req = next;
+			} while (req != NULL);
 		}
-		npCommerce2ReleaseContext(lock, c);
-		if (req != NULL) {
+		npCommerce2ReleaseContext(lock, ctx);
+		if (req == NULL) {
+			ret = SCE_NP_COMMERCE2_ERROR_REQ_NOT_FOUND;
+		} else {
 			SceUInt32 flags = req->flags;
 
 			if (req->httpRequest != 0) {
@@ -108,8 +107,6 @@ int npCommerce2RemoveRequest(SceKernelLwMutexWork *lock, SceUInt32 reqId)
 				npCommerce2Free(req);
 			}
 			ret = 0;
-		} else {
-			ret = SCE_NP_COMMERCE2_ERROR_REQ_NOT_FOUND;
 		}
 	}
 	if (locked == 0)
