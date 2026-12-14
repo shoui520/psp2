@@ -122,6 +122,28 @@ typedef struct BxceDomNode {
 	struct BxceDomNode *sibling;
 } BxceDomNode;
 
+/*
+ * A bX form node in the document's node table: its token, then what the token says. Multi-byte
+ * values are stored most significant byte first, lengths in the encoded length form.
+ */
+typedef union BxceBinaryNode {
+	SceUInt8 token;
+	struct {
+		SceUInt8 token;
+		SceUInt8 length;	/* a text's or attribute's encoded length: its first byte */
+	} value;
+	struct {
+		SceUInt8 token;
+		SceUInt8 kind;		/* an entity reference's kind */
+	} entity;
+	struct {
+		SceUInt8 token;
+		SceUInt8 name[2];	/* offset in the element names */
+		SceUInt8 sibling[4];	/* the sibling's distance from the name's end */
+		SceUInt8 childLength;	/* an element with a child: its encoded length's first byte */
+	} element;
+} BxceBinaryNode;
+
 /* the interned-name hash tables */
 #define BXCE_NAME_HASH_SIZE		211
 

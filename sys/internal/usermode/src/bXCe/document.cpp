@@ -80,7 +80,7 @@ void ScebXCe_6E809E76(void)
 
 BxceNodeId ScebXCe_6FC9DC3F(const BxceDocument *doc, BxceNodeId node)
 {
-	const SceUInt8 *u;
+	const BxceBinaryNode *bn;
 	const char *p;
 	BxceBytes distance;
 	int token;
@@ -102,7 +102,7 @@ BxceNodeId ScebXCe_6FC9DC3F(const BxceDocument *doc, BxceNodeId node)
 	case SCE_XML_TOKEN_DOM_SKIP_TEXT_SIB_DTD:
 	case SCE_XML_TOKEN_DOM_SKIP_TEXT_SIB_PI:
 		/* the sibling follows the node */
-		return node + 2 + bxceLengthSize(((const SceUInt8 *)p)[1]);
+		return node + 2 + bxceLengthSize(((const BxceBinaryNode *)p)->value.length);
 	case SCE_XML_TOKEN_DOM_ELEMENT_SIB:
 	case SCE_XML_TOKEN_DOM_ELEM_SIBL:
 	case SCE_XML_TOKEN_DOM_ELEMENT_SIB_CHILD:
@@ -111,11 +111,11 @@ BxceNodeId ScebXCe_6FC9DC3F(const BxceDocument *doc, BxceNodeId node)
 	case SCE_XML_TOKEN_DOM_ELEMENT_ATTR_SIB_CHILD:
 	case SCE_XML_TOKEN_DOM_RWELEMENT_ATTR_SIB_CHILD:
 		/* an element gives its sibling's distance */
-		u = (const SceUInt8 *)p;
-		distance.byte[0] = u[6];
-		distance.byte[1] = u[5];
-		distance.byte[2] = u[4];
-		distance.byte[3] = u[3];
+		bn = (const BxceBinaryNode *)p;
+		distance.byte[0] = bn->element.sibling[3];
+		distance.byte[1] = bn->element.sibling[2];
+		distance.byte[2] = bn->element.sibling[1];
+		distance.byte[3] = bn->element.sibling[0];
 		return node + 3 + distance.value;
 	default:
 		return 0;
@@ -343,7 +343,8 @@ const char *ScebXCe_1189A2B1(const BxceDocument *doc, BxceNodeId node)
 		return ScebXCe_B4989A58(doc, node);	/* never taken, as above */
 	case SCE_XML_TOKEN_DOM_ELEMENT:
 	case SCE_XML_TOKEN_DOM_COMPACT_ELEMENT:
-		return doc->elementNames + (((const SceUInt8 *)p)[2] | ((const SceUInt8 *)p)[1] << 8);
+		return doc->elementNames + (((const BxceBinaryNode *)p)->element.name[1] |
+					     ((const BxceBinaryNode *)p)->element.name[0] << 8);
 	case SCE_XML_TOKEN_DOM_SKIP_TEXT_CDATA:
 		return ScebXCe_2FAD3DFA(doc, node);
 	case SCE_XML_TOKEN_DOM_TEXT:
@@ -1111,7 +1112,7 @@ BxceNodeId ScebXCe_B034C595(const BxceDocument *doc, BxceNodeId node)
 		/* past the token, the name, the sibling offset and a child's length */
 		size = 0;
 		if (p[0] & SCE_XML_TOKEN_DOM_HAS_CHILD)
-			size = bxceLengthSize(((const SceUInt8 *)p)[7]);
+			size = bxceLengthSize(((const BxceBinaryNode *)p)->element.childLength);
 		return node + size + 7;
 	default:
 		return 0;
@@ -1627,7 +1628,7 @@ int ScebXCe_35CDE77C(const BxceDocument *doc, BxceNodeId node)
 		return 5;
 	if (p[0] & 0x40)
 		return 6;
-	return ((const SceUInt8 *)p)[1];
+	return ((const BxceBinaryNode *)p)->entity.kind;
 }
 
 /* the text of a bX entity node marked 0x12 or 0x42, else NULL */
