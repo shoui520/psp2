@@ -69,19 +69,19 @@ int ComponentUtility::IsValidStaticResource(const char *data, SceSize size, cons
 		if (line[0] == '\r' && size > 2 && line[1] == '\n') {
 			body = line + 2;
 			bodySize = remaining - 2;
-			goto found;
+			break;
 		}
 		if (line[0] == '\n') {
 			body = line + 1;
 			bodySize = remaining - 1;
-			goto found;
+			break;
 		}
 		line++;
 		remaining--;
 	}
-	return 0;
+	if (i == size)
+		return 0;
 
-found:
 	for (j = 0; j < STATIC_RESOURCE_KEY_SIZE; j++)
 		key[j] = s_staticResourceKey[j] ^ STATIC_RESOURCE_KEY_MASK;
 	sceClibMemset(hmac, 0, sizeof(hmac));
