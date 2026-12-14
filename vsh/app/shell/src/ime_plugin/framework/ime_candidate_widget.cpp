@@ -1115,7 +1115,6 @@ ImeCandidatePanel::ImeCandidatePanel(paf::ui::Widget *parent, paf::ui::Widget *t
 				     uint16_t candCap, uint16_t symCap)
 	: paf::ui::Plane(parent, NULL),
 	  m_listener(NULL),
-	  m_buttonsContainer(NULL),
 	  m_scrollView(NULL),
 	  m_expandButton(NULL),
 	  m_collapseButton(NULL),
@@ -1138,7 +1137,6 @@ ImeCandidatePanel::ImeCandidatePanel(paf::ui::Widget *parent, paf::ui::Widget *t
 	  m_selectedIndex(-1),
 	  m_candCap(candCap),
 	  m_symCap(symCap),
-	  m_focusHighlightBtn(NULL),
 	  m_focusIndex(0),
 	  m_moreScrollBtn(NULL)
 {

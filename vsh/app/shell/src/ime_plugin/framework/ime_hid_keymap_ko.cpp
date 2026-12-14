@@ -98,7 +98,7 @@ inline uint16_t JamoToCompatibility(uint16_t jamo)
 			0x3131, 0x3132, 0x3134, 0x3137, 0x3138, 0x3139, 0x3141, 0x3142, 0x3143, 0x3145,
 			0x3146, 0x3147, 0x3148, 0x3149, 0x314A, 0x314B, 0x314C, 0x314D, 0x314E
 		};
-		return static_cast<uint16_t>(choseong[jamo - 0x1100U]);
+		return static_cast<uint16_t>(choseong[static_cast<int>(jamo) - 0x1100]);
 	}
 	if (jamo >= 0x1161U && jamo <= 0x1175U)
 		return static_cast<uint16_t>(jamo + (0x314F - 0x1161U));
@@ -108,7 +108,7 @@ inline uint16_t JamoToCompatibility(uint16_t jamo)
 			0x313C, 0x313D, 0x313E, 0x313F, 0x3140, 0x3141, 0x3142, 0x3144, 0x3145, 0x3146,
 			0x3147, 0x3148, 0x314A, 0x314B, 0x314C, 0x314D, 0x314E
 		};
-		return static_cast<uint16_t>(jongseong[jamo - 0x11A8U]);
+		return static_cast<uint16_t>(jongseong[static_cast<int>(jamo) - 0x11A8]);
 	}
 	return 0;
 }
@@ -117,7 +117,7 @@ inline uint16_t JamoToCompatibility(uint16_t jamo)
 inline uint16_t ComposeSyllable(const ImeHangulAutomaton *automaton)
 {
 	uint16_t jongseong = automaton->jamo[IME_HANGUL_JONGSEONG];
-	if (jongseong < 0x11A7U || jongseong > 0x11C2U)
+	if (jongseong < 0x11A7U || automaton->jamo[IME_HANGUL_JONGSEONG] > 0x11C2U)
 		jongseong = 0x11A7U;
 
 	uint16_t syllable = 0;
@@ -785,7 +785,7 @@ int ImeHidKoKeymap::Translate(int keyboard, ImeHidTranslateResult *result, int *
 	if (key == 0 && shifted) {
 		for (int i = 0; i < IME_HID_KEYMAP_KEYBOARDS; i++) {
 			if (m_entries[i].keyboard == keyboard) {
-				m_entries[i].lastChar = static_cast<uint16_t>(key);
+				m_entries[i].lastChar = static_cast<uint16_t>(result->imeKeyCode);
 				break;
 			}
 		}

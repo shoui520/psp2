@@ -61,15 +61,6 @@ static inline void LearnCopyQueueAttrRaw(const uint32_t *dicHdr, uint16_t wordId
 	dst[3] = p[3];
 }
 
-static inline void LearnCopyQueueAttrToStem(const uint32_t *dicHdr, uint16_t wordIdx,
-					    struct IwnnWordStem *stem)
-{
-	uint32_t dicVer = IwnnSwap32(dicHdr[1]);
-
-	if (dicVer == 0x30000u || dicVer == 0x40000u)
-		LearnCopyQueueAttrRaw(dicHdr, wordIdx, stem);
-}
-
 static inline int LearnEvalWordScore(struct IwnnClassState *state, const uint32_t *dicHdr,
 			      struct IwnnWordStem *stem, uint16_t wordIdx)
 {
@@ -980,7 +971,7 @@ static int LearnSequentialStep(struct IwnnClassState *state, const struct IwnnSe
 					stem->stemOpFlags = 2;
 					stem->loc.range.score = (uint16_t)LearnReadSlotScore(state, stem, op);
 					if (dicVer == 0x30000u || dicVer == 0x40000u)
-						LearnCopyQueueAttrToStem(dicHdr, wordIdx, stem);
+						LearnCopyQueueAttrRaw(dicHdr, wordIdx, stem);
 					return 1;
 				}
 			} else if (LearnCheckWordHinsi(state, key, dicHdr, wordIdx) != 0) {
@@ -1041,7 +1032,7 @@ static int LearnSequentialStep(struct IwnnClassState *state, const struct IwnnSe
 				stem->depth = (uint8_t)(16u * (extCount & 0x0Fu));
 				stem->loc.range.score = (uint16_t)LearnReadSlotScore(state, stem, op);
 				if (dicVer == 0x30000u || dicVer == 0x40000u)
-					LearnCopyQueueAttrToStem(dicHdr, wordIdx, stem);
+					LearnCopyQueueAttrRaw(dicHdr, wordIdx, stem);
 				return 1;
 			}
 		}
@@ -1340,7 +1331,6 @@ static int LearnSearchNoCache(struct IwnnClassState *state, const struct IwnnSea
 				    LearnCheckWordHinsi(state, key, (const uint32_t *)stem->dicData, w) != 0) {
 					bestScore = sc;
 					hit = 1;
-					depthVal = 16;
 					bestPos = idx;
 				}
 			}
@@ -1352,9 +1342,6 @@ static int LearnSearchNoCache(struct IwnnClassState *state, const struct IwnnSea
 			state, key, stem, op, dicHdr, queueBase,
 			&stem->entryOffset, stem->matchPos, stem->subOffset,
 			&bestScore, &depthVal);
-	} else {
-		stem->stemOpFlags = 3;
-		return 0;
 	}
 
 	if (hit == 0) {
@@ -1369,7 +1356,7 @@ static int LearnSearchNoCache(struct IwnnClassState *state, const struct IwnnSea
 		uint16_t k;
 		for (k = 0; k < stepCount; ++k)
 			w = LearnNextActiveSlot(curHdr, w);
-		LearnCopyQueueAttrToStem(curHdr, w, stem);
+		LearnCopyQueueAttrRaw(curHdr, w, stem);
 		stem->stemOpFlags = 2;
 		stem->loc.range.score = LearnScaleStemScore(stem, curHdr, bestScore);
 	}
@@ -1919,7 +1906,7 @@ static __attribute__((noinline)) int LearnSearchWithCache(
 	{
 		const uint32_t *curHdr = (const uint32_t *)stem->dicData;
 		uint16_t w = IwnnReadBe16(&queueBase[2u * bestPos]);
-		LearnCopyQueueAttrToStem(curHdr, w, stem);
+		LearnCopyQueueAttrRaw(curHdr, w, stem);
 		stem->curLen = (uint16_t)bestSlot;
 		stem->stemOpFlags = 2;
 		stem->loc.range.score = LearnScaleStemScore(stem, curHdr, bestScore);
@@ -1992,7 +1979,7 @@ static __attribute__((noinline)) int LearnPopulatePredictCache(
 						stem->depth = 16;
 						stem->entryOffset = p;
 						if (dicVer == 0x30000u || dicVer == 0x40000u)
-							LearnCopyQueueAttrToStem(
+							LearnCopyQueueAttrRaw(
 								(const uint32_t *)stem->dicData, w, stem);
 						bestRank = rank;
 						found = 1;

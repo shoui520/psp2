@@ -131,7 +131,7 @@ struct ImeJpKanaConverter {
 		uint32_t srcLen = src->Length();
 		upper.Assign(src->Data());
 		for (int i = 0; src->Data()[i] != 0; ++i)
-			upper.Data()[i] = static_cast<uint16_t>(sce_paf_toupper(src->Data()[i]));
+			upper.Data()[i] = static_cast<uint16_t>(sce_paf_toupper(ImeStrBuf(src)[i]));
 
 		int ruleIdx = 0;
 
@@ -242,7 +242,7 @@ struct ImeJpKanaConverter {
 				}
 			}
 			if (!fullPrefixMatch && !prefixMatch) {
-				dst->InsertChar(static_cast<int>(dst->Length()), src->Data()[0]);
+				dst->InsertChar(static_cast<int>(dst->Length()), ImeStrBuf(src)[0]);
 				src->EraseRange(0, 1);
 			}
 		}
@@ -344,7 +344,7 @@ struct ImeJpKanaConverter {
 
 		if (!romajiEnabled) {
 			if (pending.Length() != 0u) {
-				const uint16_t *p = pending.Data();
+				const uint16_t *p = ImeStrBuf(&pending);
 				for (unsigned int i = 0; i < pending.Length(); ++i)
 					InsertSimpleSegment(static_cast<int>(cursorSeg) + static_cast<int>(i), p[i]);
 				cursorSeg = static_cast<uint8_t>(cursorSeg + pendingCaret);
@@ -385,8 +385,8 @@ struct ImeJpKanaConverter {
 						   reinterpret_cast<const wchar_t *>(segments[cur - 1].romaji),
 						   reinterpret_cast<const wchar_t *>(segments[cur - 1].kana), 3) == 0 &&
 					   sce_paf_wcsncmp(
-						   reinterpret_cast<const wchar_t *>(segments[cursorSeg - 2].romaji),
-						   reinterpret_cast<const wchar_t *>(segments[cursorSeg - 2].kana), 3) == 0) {
+						   reinterpret_cast<const wchar_t *>(segments[cur - 2].romaji),
+						   reinterpret_cast<const wchar_t *>(segments[cur - 2].kana), 3) == 0) {
 					int cur2 = cursorSeg;
 					ImeJpSegment *prev2 = &segments[cur2 - 2];
 					ImeJpSegment *prev1 = &segments[cur2 - 1];
@@ -425,7 +425,7 @@ struct ImeJpKanaConverter {
 							pendingCaret = 0;
 							return 1;
 						}
-						if (!out.IsEmpty() && work.Length() == 1u && work.Data()[0] == ch)
+						if (!out.IsEmpty() && work.Length() == 1u && ImeStrBuf(&work)[0] == ch)
 							out.CopyTo(prev->kana, 2);
 					}
 				}
@@ -456,7 +456,7 @@ struct ImeJpKanaConverter {
 					++cursorSeg;
 				} else {
 					for (int i = 0; i < matchedLen; ++i) {
-						InsertSimpleSegment(cursorSeg, out.Data()[i]);
+						InsertSimpleSegment(cursorSeg, ImeStrBuf(&out)[i]);
 						++cursorSeg;
 					}
 				}

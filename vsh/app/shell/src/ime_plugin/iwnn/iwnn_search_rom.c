@@ -813,44 +813,45 @@ static int IwnnRomPredictGetScore(const uint8_t *candBase, uint32_t areaEndAbs,
 	uint8_t wrapped = 0;
 	int ret = -1;
 
-	if (rel == 0xFFFFFFFFu)
-		return ret;
-	curNode = candBase + slot->candStart + rel;
-	startNode = curNode;
-	leafEnd = candBase + slot->candEnd;
-	dicBytes = (const uint8_t *)stem->dicData;
-	while ((uintptr_t)curNode < areaEndAbs) {
-		int step = IwnnRomCalcNodeSize(dicBytes, curNode);
-		int16_t sc;
-
+	if (rel != 0xFFFFFFFFu) {
+		curNode = candBase + slot->candStart + rel;
+		startNode = curNode;
+		leafEnd = candBase + slot->candEnd;
 		dicBytes = (const uint8_t *)stem->dicData;
-		curNode += step;
-		rel += (uint32_t)step;
-		if (curNode > leafEnd) {
-			if (targetScore == 0 || wrapped == 1u) {
-				slot->candBest = 0xFFFFFFFFu;
-				return ret;
+		while ((uintptr_t)curNode < areaEndAbs) {
+			int step = IwnnRomCalcNodeSize(dicBytes, curNode);
+			int16_t sc;
+
+			dicBytes = (const uint8_t *)stem->dicData;
+			curNode += step;
+			rel += (uint32_t)step;
+			if (curNode > leafEnd) {
+				if (targetScore == 0 || wrapped == 1u) {
+					slot->candBest = 0xFFFFFFFFu;
+					return -1;
+				}
+				targetScore = (int16_t)(targetScore - 1);
+				rel = 0;
+				wrapped = 1u;
+				curNode = candBase + slot->candStart;
 			}
-			--targetScore;
-			rel = 0;
-			wrapped = 1u;
-			curNode = candBase + slot->candStart;
+			if (bestScore != -1 && curNode == startNode) {
+				slot->candBest = bestRel;
+				return bestScore;
+			}
+			sc = (int16_t)ScaleRomScore(stem, ReadRomNodeScoreByte(dicBytes, curNode));
+			if (sc == targetScore) {
+				slot->candBest = rel;
+				return sc;
+			}
+			if (sc < targetScore && (sc > bestScore || (sc == bestScore && rel < bestRel))) {
+				bestScore = sc;
+				bestRel = rel;
+			}
 		}
-		if (bestScore != -1 && curNode == startNode) {
-			slot->candBest = bestRel;
-			return bestScore;
-		}
-		sc = (int16_t)ScaleRomScore(stem, ReadRomNodeScoreByte(dicBytes, curNode));
-		if (sc == targetScore) {
-			slot->candBest = rel;
-			return sc;
-		}
-		if (sc < targetScore && (sc > bestScore || (sc == bestScore && rel < bestRel))) {
-			bestScore = sc;
-			bestRel = rel;
-		}
+		slot->candBest = 0xFFFFFFFFu;
+		return -1;
 	}
-	slot->candBest = 0xFFFFFFFFu;
 	return ret;
 }
 
@@ -1788,7 +1789,7 @@ int IwnnRomSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dstWord)
 
 	dicBytes = (const uint8_t *)src->dicData;
 	candBase = &dicBytes[IwnnReadBe32(&dicBytes[43])];
-	opMode = (uint8_t)(opFlags >> 4);
+	opMode = (uint8_t)((opFlags >> 4) & 0x0Fu);
 	if (opMode == 3u) {
 		nodeOff = ReadRomRevEntryOff(dicBytes, src->entryOffset);
 		kind = 1u;
@@ -1865,7 +1866,7 @@ int IwnnRomSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dstWord)
 		if ((dicBytes[28] & 0x80u) != 0) {
 			if ((candBase[nodeOff] & 0x80u) != 0) {
 				yomiByteLen = ReadBitShort(node, (uint16_t)bitPos, dicBytes[53]);
-				metaWords[6] = yomiByteLen;
+				metaWords[6] = ReadBitShort(node, (uint16_t)bitPos, dicBytes[53]);
 			} else {
 				const uint8_t *leaf = node;
 				do {
@@ -1873,7 +1874,7 @@ int IwnnRomSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dstWord)
 				} while ((leaf[0] & 0x80u) == 0);
 				IwnnRomReadCandLen(dicBytes, leaf, &meta);
 				opFlags = src->stemOpFlags;
-				opMode = (uint8_t)(opFlags >> 4);
+				opMode = (uint8_t)((opFlags >> 4) & 0x0Fu);
 				yomiByteLen = metaWords[6];
 				foreHinsi = metaWords[9];
 				backHinsi = metaWords[10];
@@ -1881,10 +1882,11 @@ int IwnnRomSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dstWord)
 			}
 		}
 		if (yomiByteLen != 0 && dicBytes[70] != 0) {
+			int8_t enc = (int8_t)dicBytes[71];
 			uint16_t k;
 			int16_t cnt = 0;
 			for (k = 0; (int)k < (int)yomiByteLen; ++k) {
-				if (dicBytes[71] == 2u)
+				if (enc == 2)
 					++cnt;
 				else
 					++cnt;
@@ -1901,7 +1903,7 @@ int IwnnRomSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dstWord)
 		if (kind != 1u) {
 			if (metaWords[5] != 0)
 				stemLen = (uint16_t)(metaWords[5] >> 1);
-			else if ((opFlags >> 4) == 1u)
+			else if (((opFlags >> 4) & 0x0Fu) == 1u)
 				stemLen = (uint16_t)(yomiByteLen >> 1);
 		}
 		dst->stemInfo = (uint16_t)((stemLen & 0x7Fu) | (backHinsi << 7));
@@ -2395,7 +2397,7 @@ int IwnnGijiSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dstWord
 			candLen = (int16_t)yLen;
 		dst->stemInfo |= (uint16_t)candLen;
 
-		freq = (int16_t)(entry[2] & 0x3F);
+		freq = (int16_t)(uint16_t)(entry[2] & 0x3Fu);
 		scaledScore = (uint16_t)(
 			((int)freq * ((int)src->yomiInfo - (int)src->loc.range.minScore)) / 63 +
 			(int)src->loc.range.minScore);

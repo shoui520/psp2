@@ -104,19 +104,17 @@ void OskChineseUi::UpdateSpaceButtonTexture()
 		return;
 
 	uint32_t texId = 0x03694E0Eu;
-	if (m_predictionActive) {
-		if (!m_framework->GetPreedit()->IsEmpty()) {
-			if (m_lang.GetSubMode() == 2 && m_mode == 2) {
-				texId = 0;
-			} else if (m_lang.GetLanguageId() == 16) {
-				texId = (m_shift.state != 0) ? 0x3059916Au : 0xBD6C7EFAu;
-			} else {
-				texId = (m_shift.state != 0) ? 0x784765C8u : 0x4D6D1EA7u;
-			}
-		}
-	} else {
-		if (!m_framework->GetPreedit()->IsEmpty() && m_lang.GetSubMode() == 2 && m_mode == 2)
+	ImeFramework *fw = m_framework;
+	if (m_predictionActive && !fw->GetPreedit()->IsEmpty()) {
+		if (m_lang.GetSubMode() == 2 && m_mode == 2) {
 			texId = 0;
+		} else if (m_lang.GetLanguageId() == 16) {
+			texId = (m_shift.state != 0) ? 0x3059916Au : 0xBD6C7EFAu;
+		} else {
+			texId = (m_shift.state != 0) ? 0x784765C8u : 0x4D6D1EA7u;
+		}
+	} else if (!fw->GetPreedit()->IsEmpty() && m_lang.GetSubMode() == 2 && m_mode == 2) {
+		texId = 0;
 	}
 	ImeSetPanelButtonTexId(m_panel, ' ', texId);
 }
@@ -958,15 +956,15 @@ void OskChineseUi::HandleChineseKeyRelease(const ImeUnitEvent *ev)
 			m_numberOverlay->Toggle(0xBC3B3817u);
 			break;
 		}
-		if (m_numberOverlay->m_active) {
-			/* overlay active: keep candidates hidden */
-		} else if (m_keyHandler->IsPredictionReady()) {
-			StartPrediction();
-		} else if (active) {
-			ImeGetCandidateView()->SetSourceList(
-				m_framework->SetActiveCandidateList(1));
-		} else {
-			ClearCandidates();
+		if (!m_numberOverlay->m_active) {
+			if (m_keyHandler->IsPredictionReady()) {
+				StartPrediction();
+			} else if (active) {
+				ImeGetCandidateView()->SetSourceList(
+					m_framework->SetActiveCandidateList(1));
+			} else {
+				ClearCandidates();
+			}
 		}
 		m_shift.UpdateAutoCaps(m_framework->GetVisible());
 		m_shift.state = 0;

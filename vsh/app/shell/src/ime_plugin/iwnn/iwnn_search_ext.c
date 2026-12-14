@@ -16,7 +16,7 @@ struct IwnnExtStemMeta {
 
 static uint32_t ReadBe24(const uint8_t *p)
 {
-	return ((uint32_t)p[0] << 16) | ((uint32_t)p[1] << 8) | (uint32_t)p[2];
+	return (((uint32_t)(uint16_t)(((uint32_t)p[0] << 8) | (uint32_t)p[1])) << 8) | (uint32_t)p[2];
 }
 
 static inline uint32_t ReadBe24Word(const void *p)
@@ -278,7 +278,7 @@ static int IwnnExtFindRelationMatches(struct IwnnClassState *state,
 	hi = relCount;
 	do {
 		uint32_t mid = lo + ((hi - lo) >> 1);
-		const uint8_t *relIdxRec = &relIdxSec[6u * mid - 6u];
+		const uint8_t *relIdxRec = &relIdxSec[6u * (mid - 1u)];
 		uint32_t recIdx = ReadBe24(relIdxRec);
 		uint8_t *recBytes;
 		uint8_t *strPtr;
@@ -1037,7 +1037,7 @@ static int IwnnExtMatchCompound(struct IwnnDicFileHandle *handle, uint32_t entry
 
 		while (lo <= hi) {
 			uint32_t mid = lo + ((hi - lo) >> 1);
-			const uint8_t *relIdxRec = &relIdxSec[6u * mid - 6u];
+			const uint8_t *relIdxRec = &relIdxSec[6u * (mid - 1u)];
 			uint32_t recEntry = ReadBe24(relIdxRec);
 
 			if (recEntry == curEntry) {
@@ -1085,7 +1085,7 @@ static int IwnnExtMatchCompound(struct IwnnDicFileHandle *handle, uint32_t entry
 		if (relStart == 0) {
 			uint32_t scan;
 			for (scan = lo; scan < relCount; ++scan) {
-				const uint8_t *relIdxRec = &relIdxSec[6u * scan - 6u];
+				const uint8_t *relIdxRec = &relIdxSec[6u * (scan - 1u)];
 				uint32_t recEntry = ReadBe24(relIdxRec);
 				uint8_t *rec = NULL;
 				if (recEntry == curEntry) {
@@ -3569,7 +3569,7 @@ int IwnnExtAddWord(struct IwnnClassState *state, struct IwnnWordStem *stem,
 	hdrWords = (const uint32_t *)handle->sections[0];
 
 	if ((struct IwnnDicFileHandle *)stem->dicData == handle && stem->dicHandle != NULL) {
-		int opMode = (int)(stem->stemOpFlags >> 4);
+		int opMode = (int)((stem->stemOpFlags >> 4) & 0x0Fu);
 		addTarget = (uint8_t *)stem->dicHandle;
 		switch (opMode) {
 		case 0:

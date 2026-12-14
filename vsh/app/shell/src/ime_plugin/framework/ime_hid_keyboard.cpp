@@ -681,8 +681,8 @@ void ImeHidKeyboard::ProcessReports()
 
 	paf::list<ImeHidKeyEvent> reportEvents;
 	reportEvents.clear();
-	bool sawReport = false;
 	for (int dev = 0; dev < m_numKeyboards; ++dev) {
+		bool sawReport = false;
 		SceHidKeyboardReport reports[16];
 		sce_paf_memset(reports, 0, sizeof(reports));
 		int n = sceHidKeyboardPeek(m_handles[dev], reports, 16);
