@@ -951,45 +951,20 @@ int IwnnFetchNextWord(struct IwnnClassState *state, struct IwnnSearchKey *key,
 	return 1;
 }
 
-static inline int IwnnPrepareWordFilter(struct IwnnClassState *state, struct IwnnSearchKey *key,
-				      struct IwnnWordResult *word, struct IwnnWordFilterItem *item,
-				      uint16_t *yomi, uint16_t *candidate, uint16_t *subInfo)
-{
-	uint32_t type;
-
-	item->candidateLen = (int16_t)IwnnGetWordCandidateInternal(state, word, candidate, 82);
-	if (item->candidateLen <= 0)
-		return item->candidateLen;
-	type = IwnnGetDicType(&word->stem);
-	if (word->stem.addInfo[0] != NULL || type == IWNN_DIC_TYPE_COMPRESSED ||
-	    type == IWNN_DIC_TYPE_COMPRESSED_LEARN || type == 0xE0000u || type == 0xE0001u) {
-		item->subInfoLen = IwnnGetWordSubInfo(state, word, -1, subInfo, 82);
-		if (item->subInfoLen < 0)
-			return (int16_t)item->subInfoLen;
-	} else {
-		item->subInfoLen = 0;
-		subInfo[0] = 0;
-	}
-	item->key = key;
-	item->yomi = yomi;
-	item->candidate = candidate;
-	item->subInfo = subInfo;
-	item->word = word;
-	item->ctx = state->filter.wordCtx;
-	return 1;
-}
-
 int IwnnNextWordSearch(struct IwnnClassState *state, struct IwnnSearchKey *key,
 		       struct IwnnWordResult *outRes, uint8_t opFlag)
 {
-	uint16_t candStr[41];
-	uint16_t yomiStr[41];
-	uint16_t subStr[41];
+	int16_t scoreRange[2];
 	struct IwnnWordFilterItem item;
+	struct IwnnWordResult current;
+	struct IwnnWordResult next;
+	uint16_t yomiStr[41];
+	uint16_t candStr[41];
+	uint16_t subStr[41];
 	int remain = 1000000;
 
 	for (;;) {
-		int err;
+		uint32_t type;
 		int16_t hit = (int16_t)IwnnFetchNextWord(state, key, outRes, opFlag);
 		if (hit <= 0)
 			return hit;
@@ -1017,9 +992,25 @@ int IwnnNextWordSearch(struct IwnnClassState *state, struct IwnnSearchKey *key,
 			if (item.yomiLen <= 0)
 				return item.yomiLen;
 		}
-		err = IwnnPrepareWordFilter(state, key, outRes, &item, yomiStr, candStr, subStr);
-		if (err <= 0)
-			return err;
+		item.candidateLen = (int16_t)IwnnGetWordCandidateInternal(state, outRes, candStr, 82);
+		if (item.candidateLen <= 0)
+			return item.candidateLen;
+		type = IwnnGetDicType(&outRes->stem);
+		if (outRes->stem.addInfo[0] != NULL || type == IWNN_DIC_TYPE_COMPRESSED ||
+		    type == IWNN_DIC_TYPE_COMPRESSED_LEARN || type == 0xE0000u || type == 0xE0001u) {
+			item.subInfoLen = IwnnGetWordSubInfo(state, outRes, -1, subStr, 82);
+			if (item.subInfoLen < 0)
+				return (int16_t)item.subInfoLen;
+		} else {
+			item.subInfoLen = 0;
+			subStr[0] = 0;
+		}
+		item.key = key;
+		item.yomi = yomiStr;
+		item.candidate = candStr;
+		item.subInfo = subStr;
+		item.word = outRes;
+		item.ctx = state->filter.wordCtx;
 		if (!state->filter.wordFilter(state, &item))
 			continue;
 
@@ -1028,12 +1019,12 @@ int IwnnNextWordSearch(struct IwnnClassState *state, struct IwnnSearchKey *key,
 		     ((outRes->stem.stemOpFlags >> 4) & 0xFu) == 1u) &&
 		    (int)((outRes->stem.depth >> 4) & 0xFu) > 1) {
 			int count = (int)((outRes->stem.depth >> 4) & 0xFu);
-			int16_t scoreRange[2] = { 0, 0 };
-			struct IwnnWordResult current = *outRes;
 			uint8_t index;
 
+			scoreRange[0] = 0;
+			scoreRange[1] = 0;
+			current = *outRes;
 			for (index = 1; index < count; ++index) {
-				struct IwnnWordResult next;
 				hit = (int16_t)IwnnBuildSubResult(state, &current, &next, scoreRange);
 				if (hit < 0)
 					return hit;
@@ -1043,9 +1034,26 @@ int IwnnNextWordSearch(struct IwnnClassState *state, struct IwnnSearchKey *key,
 										 sizeof(yomiStr));
 				if (item.yomiLen <= 0)
 					return item.yomiLen;
-				err = IwnnPrepareWordFilter(state, key, &next, &item, yomiStr, candStr, subStr);
-				if (err <= 0)
-					return err;
+				item.candidateLen = (int16_t)IwnnGetWordCandidateInternal(state, &next, candStr, 82);
+				if (item.candidateLen <= 0)
+					return item.candidateLen;
+				type = IwnnGetDicType(&next.stem);
+				if (next.stem.addInfo[0] != NULL || type == IWNN_DIC_TYPE_COMPRESSED ||
+				    type == IWNN_DIC_TYPE_COMPRESSED_LEARN || type == 0xE0000u ||
+				    type == 0xE0001u) {
+					item.subInfoLen = IwnnGetWordSubInfo(state, &next, -1, subStr, 82);
+					if (item.subInfoLen < 0)
+						return (int16_t)item.subInfoLen;
+				} else {
+					item.subInfoLen = 0;
+					subStr[0] = 0;
+				}
+				item.key = key;
+				item.yomi = yomiStr;
+				item.candidate = candStr;
+				item.subInfo = subStr;
+				item.word = &next;
+				item.ctx = state->filter.wordCtx;
 				if (!state->filter.wordFilter(state, &item)) {
 					outRes->stem.depth = (uint8_t)((index & 0xFu) << 4);
 					break;

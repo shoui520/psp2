@@ -305,43 +305,51 @@ static int FillLearnParam(struct IwnnClassState *state, struct IwnnLearnAddParam
 static void UpdateAttrWeightsOnLearn(struct IwnnClassState *state, uint32_t subInfoBits)
 {
 	const struct IwnnScoreTable *tbl = state->scoreTable;
+	uint32_t maskWord = subInfoBits;
+	const uint8_t *maskPtr = (const uint8_t *)(const void *)&maskWord;
+	const int16_t *basePtr = tbl->baseMax;
+	int16_t *wtPtr = state->attrWeights;
 	uint8_t byteIdx;
-	uint16_t attrIdx;
+	int attrIdx;
 
-	for (attrIdx = 0; attrIdx < 16u; ++attrIdx) {
-		int16_t penalty = tbl->penalty[attrIdx];
-		if (penalty != 0 && state->attrWeights[attrIdx] < 0) {
-			int32_t adj = (int32_t)state->attrWeights[attrIdx] + penalty;
+	for (attrIdx = 0; attrIdx < 16; ++attrIdx, ++basePtr, ++wtPtr) {
+		if (basePtr[32] != 0 && *wtPtr < 0) {
+			int32_t adj = (int32_t)*wtPtr + basePtr[32];
 			if (adj > 0)
 				adj = 0;
-			state->attrWeights[attrIdx] = (int16_t)adj;
+			*wtPtr = (int16_t)adj;
 		}
 	}
 
-	for (byteIdx = 0; byteIdx < 4u; ++byteIdx) {
-		uint8_t bits = (uint8_t)(subInfoBits >> (8u * byteIdx));
-		uint8_t bitPos;
-		uint16_t mask = 0x80u;
-		uint16_t baseAttr = (uint16_t)(8u * (byteIdx & 0x1Fu));
+	for (byteIdx = 0; byteIdx < 4u; ++byteIdx, ++maskPtr) {
+		uint8_t bits = *maskPtr;
+		if (bits != 0) {
+			uint8_t mask = 0x80u;
+			uint8_t row = (uint8_t)(8u * (byteIdx & 0x1Fu));
+			uint8_t bitPos;
 
-		if (bits == 0)
-			continue;
-		for (bitPos = 0; bitPos < 8u; ++bitPos) {
-			uint16_t row = (uint16_t)(baseAttr + bitPos);
-			if (row >= 16u)
-				break;
-			if ((bits & mask) != 0) {
-				for (attrIdx = 0; attrIdx < 16u; ++attrIdx) {
-					int32_t sum = (int32_t)state->attrWeights[attrIdx] +
-						      tbl->stemConnect[row][attrIdx];
-					if (sum > tbl->baseMax[attrIdx])
-						sum = tbl->baseMax[attrIdx];
-					else if (sum < tbl->baseMin[attrIdx])
-						sum = tbl->baseMin[attrIdx];
-					state->attrWeights[attrIdx] = (int16_t)sum;
+			for (bitPos = 0; bitPos < 8u; ++bitPos) {
+				if (row >= 16u)
+					break;
+				if ((bits & mask) != 0) {
+					const int16_t *maxPtr = tbl->baseMax;
+					const int16_t *connPtr = &tbl->baseMax[16 * row];
+					int16_t *dstPtr = state->attrWeights;
+
+					for (attrIdx = 0; attrIdx < 16; ++attrIdx) {
+						int32_t sum = (int32_t)*dstPtr + connPtr[64];
+						if (sum > maxPtr[0])
+							sum = maxPtr[0];
+						else if (sum < maxPtr[16])
+							sum = maxPtr[16];
+						*dstPtr++ = (int16_t)sum;
+						++connPtr;
+						++maxPtr;
+					}
 				}
+				mask = (uint8_t)(mask >> 1);
+				row = (uint8_t)(row + 1u);
 			}
-			mask >>= 1;
 		}
 	}
 }
@@ -641,17 +649,42 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 	return ret;
 }
 
+static int PushRecentLearnWord(struct IwnnClassState *state, struct IwnnWordResult *word)
+{
+	struct IwnnLearnWork *lw = &state->arena.conv.learn;
+	uint8_t nextIdx;
+	int ret;
+
+	if (word == NULL) {
+		ClearLearnAssocCursors(state);
+		return 0;
+	}
+	nextIdx = (uint8_t)(lw->ringHead + 1u);
+	lw->ringHead = nextIdx;
+	if (nextIdx >= 5u) {
+		lw->ringHead = 0u;
+		nextIdx = 0u;
+	}
+	ret = FillLearnParam(state,
+			     (struct IwnnLearnAddParam *)(void *)&lw->recent[nextIdx], word);
+	if (ret < 0)
+		return ret;
+	if (lw->ringCount < 5u)
+		lw->ringCount++;
+	return 0;
+}
+
 int ImeIwnnLearnWord(struct IwnnClassWork *work, struct IwnnWordResult *cursorRes,
 		     struct IwnnWordResult *targetRes, int learnFlag)
 {
 	struct IwnnClassState *state = IwnnGetState(work);
-	struct IwnnLearnAddParam addParam;
-	struct IwnnLearnAddParam dupParam;
 	struct IwnnWordResult *curPtr = cursorRes;
 	struct IwnnWordResult *tgtPtr = targetRes;
+	struct IwnnLearnAddParam addParam;
+	struct IwnnLearnAddParam dupParam;
 	uint16_t count;
 	uint16_t wordType = 0;
-	uint8_t curLearn;
+	uint8_t curLearn = (uint8_t)learnFlag;
 	int firstFlag = 1;
 	int16_t i;
 	int ret;
@@ -675,7 +708,6 @@ int ImeIwnnLearnWord(struct IwnnClassWork *work, struct IwnnWordResult *cursorRe
 	if (ret < 0)
 		return ret;
 
-	curLearn = (uint8_t)learnFlag;
 	if (curPtr != NULL) {
 		count = 1u;
 		wordType = curPtr->wordIdx & 0xFu;
@@ -687,29 +719,30 @@ int ImeIwnnLearnWord(struct IwnnClassWork *work, struct IwnnWordResult *cursorRe
 					IwnnGetResultPool(state, 1u, &curPtr);
 				count = (uint16_t)cnt;
 				for (i = 0; i < (int16_t)cnt; ++i) {
-					curPtr[i].wordIdx &= 0xFFF0u;
+					curPtr[i].wordIdx &= ~0xFu;
 					curPtr[i].wordIdx |= 1u;
 				}
 			}
 		}
 
-		for (i = 0; i < (int16_t)count; ++i) {
-			struct IwnnWordResult *item = &curPtr[i];
-
-			ret = FillLearnParam(state, &addParam, item);
+		while (count-- != 0u) {
+			ret = FillLearnParam(state, &addParam, curPtr);
 			if (ret < 0)
 				return ret;
-			if (state->attrWeights[2] <= 0)
-				addParam.subInfo &= ~0x20u;
-			else
-				addParam.subInfo |= 0x20u;
+			{
+				uint8_t *subByte = (uint8_t *)(void *)&addParam.subInfo;
+				if (state->attrWeights[2] <= 0)
+					*subByte &= 0xDFu;
+				else
+					*subByte |= 0x20u;
+			}
 			dupParam = addParam;
 
 			ret = IwnnLearnAddWordEntry(state, &addParam, curLearn, 0u, firstFlag, 1);
 			if (ret < 0 && (ret & 0x7F00) != 0x1800)
 				return ret;
 
-			ret = IwnnEnumSameDicWords(state, item, &dupParam, curLearn,
+			ret = IwnnEnumSameDicWords(state, curPtr, &dupParam, curLearn,
 						   (uint8_t)firstFlag, 1);
 			if (ret < 0)
 				return ret;
@@ -718,6 +751,7 @@ int ImeIwnnLearnWord(struct IwnnClassWork *work, struct IwnnWordResult *cursorRe
 			firstFlag = 0;
 			curLearn = 1u;
 			state->attrWeights[2] = 0;
+			++curPtr;
 		}
 
 		if (wordType == 0u) {
@@ -737,27 +771,17 @@ int ImeIwnnLearnWord(struct IwnnClassWork *work, struct IwnnWordResult *cursorRe
 					IwnnGetResultPool(state, 1u, &tgtPtr);
 				count = (uint16_t)cnt;
 				for (i = 0; i < (int16_t)cnt; ++i) {
-					tgtPtr[i].wordIdx &= 0xFFF0u;
+					tgtPtr[i].wordIdx &= ~0xFu;
 					tgtPtr[i].wordIdx |= 1u;
 				}
 			}
 		}
 
-		for (i = 0; i < (int16_t)count; ++i) {
-			struct IwnnLearnWork *lw = &state->arena.conv.learn;
-			uint8_t nextIdx;
-
-			nextIdx = (uint8_t)(lw->ringHead + 1u);
-			if (nextIdx >= 5u)
-				nextIdx = 0u;
-			lw->ringHead = nextIdx;
-			ret = FillLearnParam(state,
-					     (struct IwnnLearnAddParam *)(void *)&lw->recent[nextIdx],
-					     &tgtPtr[i]);
+		while (count-- != 0u) {
+			ret = PushRecentLearnWord(state, tgtPtr);
 			if (ret < 0)
 				return ret;
-			if (lw->ringCount < 5u)
-				lw->ringCount++;
+			++tgtPtr;
 		}
 	} else {
 		ClearLearnAssocCursors(state);

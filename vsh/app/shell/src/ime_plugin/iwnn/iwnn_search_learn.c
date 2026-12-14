@@ -374,7 +374,7 @@ struct IwnnLearnQueueMeta *IwnnLearnReadQueueMeta(struct IwnnClassState *state,
 }
 
 static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *dicHdr,
-				  uint8_t op, const uint16_t *targetStr, uint16_t targetLen,
+				  int op, const uint16_t *targetStr, uint16_t targetLen,
 				  uint16_t *outStart, uint16_t *outEnd, uint8_t *outExactSeen)
 {
 	const uint8_t *dicBytes = (const uint8_t *)dicHdr;
@@ -387,7 +387,7 @@ static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *
 	int mid;
 
 	*outExactSeen = 0;
-	if (op != 0u && op != 1u && op > 3u)
+	if (op < 0 || (op != 0 && op != 1 && op > 3))
 		return IWNN_MAKE_ERR(0x09, 0x20);
 
 	while (lo <= hi) {
@@ -413,7 +413,7 @@ static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *
 				cmp = -1;
 		}
 		if (cmp == 0) {
-			uint16_t right;
+			int right;
 			if (mid == 0) {
 				right = 1;
 				*outStart = 0;
@@ -450,13 +450,14 @@ static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *
 					*outStart = (uint16_t)(left + 1);
 				else
 					*outStart = 0u;
-				right = (uint16_t)(mid + 1);
+				right = mid + 1;
 			}
-			if (right >= usedCount) {
+			if (right >= (int)usedCount) {
 				*outEnd = (uint16_t)mid;
 			} else {
+				uint16_t r = (uint16_t)right;
 				const uint8_t *qPtr = &queueBytes[2u * mid + 2u];
-				while (right < usedCount) {
+				while (r < usedCount) {
 					const uint16_t *rStr;
 					uint16_t w = IwnnReadBe16(qPtr);
 					if (op == 3u)
@@ -475,7 +476,7 @@ static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *
 								if (targetLen < entryLen)
 									rcmp = -1;
 							} else {
-								++right;
+								++r;
 								qPtr += 2;
 								continue;
 							}
@@ -483,10 +484,10 @@ static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *
 						if (rcmp < 0)
 							break;
 					}
-					++right;
+					++r;
 					qPtr += 2;
 				}
-				*outEnd = (uint16_t)(right - 1u);
+				*outEnd = (uint16_t)(r - 1u);
 			}
 			return 1;
 		}
@@ -903,19 +904,19 @@ static int LearnReadSlotScore(struct IwnnClassState *state, struct IwnnWordStem 
 static int LearnSequentialStep(struct IwnnClassState *state, const struct IwnnSearchKey *key,
 			       struct IwnnWordStem *stem, uint8_t op, uint8_t chainFlag)
 {
-	const uint32_t *dicHdr = (const uint32_t *)stem->dicData;
-	const uint8_t *dicBytes = (const uint8_t *)dicHdr;
-	uint32_t dicVer = IwnnSwap32(dicHdr[1]);
-	uint32_t queueOff = (op == 3u) ? IwnnSwap32(dicHdr[16]) : IwnnSwap32(dicHdr[15]);
+	const uint32_t *dicHdr;
+	uint32_t dicVer;
+	uint32_t queueOff;
+	const uint8_t *qPtr;
 	uint16_t curPos;
-	uint16_t endPos;
+	uint32_t endPos;
 	uint8_t exactSeen = 0;
 
 	if ((stem->stemOpFlags & 0x0Fu) == 1u) {
 		uint16_t startIdx = 0;
 		uint16_t endIdx = 0;
 		int found = LearnBinarySearchRange(
-			state, dicHdr, op, key->reading, key->readingLen,
+			state, (const uint32_t *)stem->dicData, op, key->reading, key->readingLen,
 			&startIdx, &endIdx, &exactSeen);
 		if (found < 0)
 			return found;
@@ -927,94 +928,132 @@ static int LearnSequentialStep(struct IwnnClassState *state, const struct IwnnSe
 		stem->subOffset = endIdx;
 		curPos = startIdx;
 		endPos = endIdx;
+		dicHdr = (const uint32_t *)stem->dicData;
+		dicVer = IwnnSwap32(dicHdr[1]);
 	} else if ((stem->stemOpFlags & 0x0Fu) == 2u) {
 		curPos = (uint16_t)(stem->entryOffset + 1u);
-		endPos = (uint16_t)stem->subOffset;
+		dicHdr = (const uint32_t *)stem->dicData;
+		dicVer = IwnnSwap32(dicHdr[1]);
+		endPos = stem->subOffset;
 	} else {
 		stem->stemOpFlags = 3;
 		return 0;
 	}
 
+	queueOff = (key->operation == 3u) ? IwnnSwap32(dicHdr[16]) : IwnnSwap32(dicHdr[15]);
+	qPtr = &((const uint8_t *)dicHdr)[queueOff + 2u * curPos];
+
 	while (curPos <= endPos) {
-		uint16_t wordIdx = IwnnReadBe16(&dicBytes[queueOff + 2u * curPos]);
+		const uint32_t *curHdr = (const uint32_t *)stem->dicData;
+		uint16_t wordIdx = IwnnReadBe16(qPtr);
 		int cmpRes;
 
-		if (op == 1u)
-			cmpRes = LearnCheckSlotPrefix(state, dicHdr, key->reading, key->readingLen, wordIdx, 2u, 0);
-		else if (op == 2u)
-			cmpRes = LearnMatchChainWords(state, dicHdr, wordIdx, key->reading, key->readingLen, key->kanji, 0);
-		else if (op == 3u)
-			cmpRes = LearnCheckSlotPrefix(state, dicHdr, key->reading, key->readingLen, wordIdx, 1u, 1u);
-		else
-			cmpRes = LearnCheckSlotPrefix(state, dicHdr, key->reading, key->readingLen, wordIdx, 1u, 0);
+		if (op == 0u) {
+			cmpRes = LearnCheckSlotPrefix(state, curHdr, key->reading, key->readingLen, wordIdx, 1u, 0);
+			if (cmpRes == 2) {
+				++curPos;
+				qPtr += 2;
+				continue;
+			}
+		} else if (op == 1u) {
+			cmpRes = LearnCheckSlotPrefix(state, curHdr, key->reading, key->readingLen, wordIdx, 2u, 0);
+			if (cmpRes == 2) {
+				++curPos;
+				qPtr += 2;
+				continue;
+			}
+		} else if (op == 2u) {
+			cmpRes = LearnMatchChainWords(state, curHdr, wordIdx, key->reading, key->readingLen, key->kanji, 0);
+		} else {
+			cmpRes = LearnCheckSlotPrefix(state, curHdr, key->reading, key->readingLen, wordIdx, 1u, 1u);
+			if (cmpRes == 2) {
+				++curPos;
+				qPtr += 2;
+				continue;
+			}
+		}
 
 		if (cmpRes < 0)
 			return cmpRes;
-		if (op != 2u && cmpRes == 2)
-			cmpRes = 0;
 
 		if (cmpRes > 0) {
+			const uint32_t *hitHdr = (const uint32_t *)stem->dicData;
 			if (op == 2u) {
-				int chainLen = LearnCountSameYomiChain(state, dicHdr, wordIdx);
+				int chainLen = LearnCountSameYomiChain(state, hitHdr, wordIdx);
 				if (chainLen < 0)
-					return (int16_t)chainLen;
+					return chainLen;
 				if (chainLen >= cmpRes) {
-					stem->depth = (uint8_t)(cmpRes | (16 * (chainLen + 1)));
+					stem->depth = (uint8_t)(cmpRes | (((uint8_t)(chainLen + 1)) << 4));
 					stem->entryOffset = curPos;
 					stem->stemOpFlags = 2;
 					stem->loc.range.score = (uint16_t)LearnReadSlotScore(state, stem, op);
 					if (dicVer == 0x30000u || dicVer == 0x40000u)
-						LearnCopyQueueAttrRaw(dicHdr, wordIdx, stem);
+						LearnCopyQueueAttrRaw((const uint32_t *)stem->dicData, wordIdx, stem);
 					return 1;
 				}
-			} else if (LearnCheckWordHinsi(state, key, dicHdr, wordIdx) != 0) {
+			} else if (op == 3u) {
+				if (LearnCheckWordHinsi(state, key, hitHdr, wordIdx) != 0) {
+					stem->entryOffset = curPos;
+					stem->stemOpFlags = 2;
+					stem->depth = 16;
+					stem->loc.range.score = (uint16_t)LearnReadSlotScore(state, stem, op);
+					if (dicVer == 0x30000u || dicVer == 0x40000u)
+						LearnCopyQueueAttrRaw((const uint32_t *)stem->dicData, wordIdx, stem);
+					return 1;
+				}
+			} else if (LearnCheckWordHinsi(state, key, hitHdr, wordIdx) != 0) {
 				int extCount = 1;
-				if (op == 0 && chainFlag == 1u) {
-					uint32_t dType = IwnnGetDicType(stem);
-					if (dType == IWNN_DIC_TYPE_AI_YOSOKU ||
-					    dType == IWNN_DIC_TYPE_TAN_YOSOKU ||
-					    dType == IWNN_DIC_TYPE_COMPRESSED) {
-						const uint16_t *tailYomi = &key->reading[key->readingLen];
-						uint16_t tailLen = (uint16_t)sce_paf_wcslen((const wchar_t *)tailYomi);
-						if (tailLen != 0) {
-							uint16_t usedCount = (uint16_t)IwnnSwap32(dicHdr[9]);
-							uint16_t lim = (usedCount > 0) ? (uint16_t)(usedCount - 1u) : 0u;
-							uint16_t cIdx = wordIdx;
-							uint16_t sumLen = 0;
-							if (IwnnSwap32(dicHdr[2]) == IWNN_DIC_TYPE_COMPRESSED && dicVer == 0x40000u)
-								sumLen = (uint16_t)(dicBytes[82u * cIdx + IwnnSwap32(dicHdr[14])] >> 1);
-							while (lim > 0) {
-								int av = LearnCheckChainAvail(state, dicHdr, cIdx);
-								uint8_t nextYomiLen = 0;
-								const uint16_t *nextYomi;
-								if (av < 0) {
-									extCount = av;
-									break;
-								}
-								if (av == 0)
-									break;
-								cIdx = LearnNextActiveSlot(dicHdr, cIdx);
-								if (IwnnSwap32(dicHdr[2]) == IWNN_DIC_TYPE_COMPRESSED && dicVer == 0x40000u) {
-									uint16_t segLen = (uint16_t)(dicBytes[82u * cIdx + IwnnSwap32(dicHdr[14])] >> 1);
-									if (sumLen + segLen > 40u)
-										break;
-									sumLen = (uint16_t)(sumLen + segLen);
-								}
-								nextYomi = (const uint16_t *)IwnnLearnGetQueueSlot(
-									state, dicHdr, cIdx, &nextYomiLen);
-								if (nextYomi == NULL) {
-									extCount = IWNN_MAKE_ERR(0x22, 0x56);
-									break;
-								}
-								if (nextYomiLen > tailLen || IwnnStrNCmp(tailYomi, nextYomi, nextYomiLen) != 0)
-									break;
-								++extCount;
-								if (nextYomiLen == tailLen || extCount >= 6)
-									break;
-								tailYomi += nextYomiLen;
-								tailLen = (uint16_t)(tailLen - nextYomiLen);
-								--lim;
+				uint32_t dType = IwnnGetDicType(stem);
+				if ((dType == IWNN_DIC_TYPE_TAN_YOSOKU ||
+				     dType == 0x00020003u ||
+				     dType == IWNN_DIC_TYPE_COMPRESSED) &&
+				    op == 0 && chainFlag == 1u) {
+					const uint32_t *chHdr = (const uint32_t *)stem->dicData;
+					const uint8_t *chBytes = (const uint8_t *)chHdr;
+					const uint16_t *tailYomi = &key->reading[key->readingLen];
+					uint16_t tailLen = (uint16_t)sce_paf_wcslen((const wchar_t *)tailYomi);
+					if (tailLen != 0) {
+						uint16_t usedCount = (uint16_t)IwnnSwap32(chHdr[9]);
+						uint16_t lim = (uint16_t)(usedCount - 1u);
+						uint16_t cIdx = wordIdx;
+						const uint8_t *v4Ptr = NULL;
+						uint16_t sumLen = 0;
+						if (IwnnSwap32(chHdr[2]) == IWNN_DIC_TYPE_COMPRESSED &&
+						    IwnnSwap32(chHdr[1]) == 0x40000u) {
+							v4Ptr = &chBytes[82u * cIdx + IwnnSwap32(chHdr[14])];
+							sumLen = (uint16_t)(*v4Ptr >> 1);
+						}
+						while (lim != 0) {
+							int av = LearnCheckChainAvail(state, chHdr, cIdx);
+							uint8_t nextYomiLen = 0;
+							const uint16_t *nextYomi;
+							if (av < 0) {
+								extCount = av;
+								break;
 							}
+							if (av == 0)
+								break;
+							cIdx = LearnNextActiveSlot(chHdr, cIdx);
+							if (v4Ptr != NULL) {
+								v4Ptr = &chBytes[82u * cIdx + IwnnSwap32(chHdr[14])];
+								if (sumLen + (*v4Ptr >> 1) > 40u)
+									break;
+								sumLen = (uint16_t)(sumLen + (*v4Ptr >> 1));
+							}
+							nextYomi = (const uint16_t *)IwnnLearnGetQueueSlot(
+								state, chHdr, cIdx, &nextYomiLen);
+							if (nextYomi == NULL) {
+								extCount = IWNN_MAKE_ERR(0x22, 0x56);
+								break;
+							}
+							if (nextYomiLen > tailLen || IwnnStrNCmp(tailYomi, nextYomi, nextYomiLen) != 0)
+								break;
+							++extCount;
+							if (nextYomiLen == tailLen || extCount >= 6)
+								break;
+							tailYomi += nextYomiLen;
+							tailLen = (uint16_t)(tailLen - nextYomiLen);
+							--lim;
 						}
 					}
 				}
@@ -1025,11 +1064,12 @@ static int LearnSequentialStep(struct IwnnClassState *state, const struct IwnnSe
 				stem->depth = (uint8_t)(16u * (extCount & 0x0Fu));
 				stem->loc.range.score = (uint16_t)LearnReadSlotScore(state, stem, op);
 				if (dicVer == 0x30000u || dicVer == 0x40000u)
-					LearnCopyQueueAttrRaw(dicHdr, wordIdx, stem);
+					LearnCopyQueueAttrRaw((const uint32_t *)stem->dicData, wordIdx, stem);
 				return 1;
 			}
 		}
 		++curPos;
+		qPtr += 2;
 	}
 	stem->stemOpFlags = 3;
 	return 0;
@@ -1096,42 +1136,47 @@ static int LearnPredictBinaryRange(struct IwnnClassState *state, const uint32_t 
 	if (!hit)
 		return 0;
 
-	if (mid == 0) {
-		*outStart = 0u;
-	} else {
-		int left = mid - 1;
-		const uint8_t *q = &queueBytes[2 * mid - 2];
-		while (left >= 0) {
-			uint16_t w = IwnnReadBe16(q);
-			int cmp = LearnCheckSlotPrefix(state, dicHdr, prefixBuf, prefixLen, w, 1u, 0);
-			if (cmp < 0)
-				return IWNN_MAKE_ERR(0x22, 0x54);
-			if (cmp == 2)
-				break;
-			q -= 2;
-			--left;
-		}
-		if (left >= 0)
-			*outStart = (uint16_t)(left + 1);
-		else
+	{
+		int right;
+		if (mid == 0) {
+			right = 1;
 			*outStart = 0u;
-	}
-	if (mid + 1 < (int)usedCount) {
-		uint16_t right = (uint16_t)(mid + 1);
-		const uint8_t *q = &queueBytes[2 * mid + 2];
-		while (right < usedCount) {
-			uint16_t w = IwnnReadBe16(q);
-			int cmp = LearnCheckSlotPrefix(state, dicHdr, reading, readingLen, w, 1u, 0);
-			if (cmp < 0)
-				return IWNN_MAKE_ERR(0x22, 0x54);
-			if (cmp == 0)
-				break;
-			q += 2;
-			++right;
+		} else {
+			int left = mid - 1;
+			const uint8_t *q = &queueBytes[2 * mid - 2];
+			while (left >= 0) {
+				uint16_t w = IwnnReadBe16(q);
+				int cmp = LearnCheckSlotPrefix(state, dicHdr, prefixBuf, prefixLen, w, 1u, 0);
+				if (cmp < 0)
+					return IWNN_MAKE_ERR(0x22, 0x54);
+				if (cmp == 2)
+					break;
+				q -= 2;
+				--left;
+			}
+			if (left >= 0)
+				*outStart = (uint16_t)(left + 1);
+			else
+				*outStart = 0u;
+			right = mid + 1;
 		}
-		*outEnd = (uint16_t)(right - 1u);
-	} else {
-		*outEnd = (uint16_t)mid;
+		if (right < (int)usedCount) {
+			uint16_t r = (uint16_t)right;
+			const uint8_t *q = &queueBytes[2 * mid + 2];
+			while ((int)r < (int)usedCount) {
+				uint16_t w = IwnnReadBe16(q);
+				int cmp = LearnCheckSlotPrefix(state, dicHdr, reading, readingLen, w, 1u, 0);
+				if (cmp < 0)
+					return IWNN_MAKE_ERR(0x22, 0x54);
+				if (cmp == 0)
+					break;
+				q += 2;
+				++r;
+			}
+			*outEnd = (uint16_t)(r - 1u);
+		} else {
+			*outEnd = (uint16_t)mid;
+		}
 	}
 	return 1;
 }
@@ -1422,20 +1467,24 @@ static int LearnSearchBasic(struct IwnnClassState *state, const struct IwnnSearc
 		bestRank += (uint16_t)IwnnSwap32(((const uint32_t *)stem->dicData)[10]);
 	qPtr = &queueBase[2u * startIdx];
 	if (startIdx <= endIdx) {
-		for (idx = startIdx; idx <= (uint16_t)stem->subOffset;
-		     qPtr += 2, idx = (uint16_t)(idx + 1u)) {
+		idx = startIdx;
+		do {
 			uint16_t w = IwnnReadBe16(qPtr);
 			uint32_t rank = w;
-			int cmpOk = 0;
+			int cmpOk;
 
 			if (rank < baseHead)
 				rank += (uint16_t)IwnnSwap32(((const uint32_t *)stem->dicData)[10]);
 			if (key->mode == 2u) {
 				if (rank <= bestRank && (firstPass || prevRank < rank))
 					cmpOk = 1;
+				else
+					cmpOk = 0;
 			} else {
 				if (rank >= bestRank && (firstPass || prevRank > rank))
 					cmpOk = 1;
+				else
+					cmpOk = 0;
 			}
 			if (cmpOk) {
 				const uint32_t *curHdr = (const uint32_t *)stem->dicData;
@@ -1448,12 +1497,12 @@ static int LearnSearchBasic(struct IwnnClassState *state, const struct IwnnSearc
 					mRes = LearnCheckSlotPrefix(state, curHdr, key->reading, key->readingLen,
 								    IwnnReadBe16(qPtr), 1u, 1u);
 					if (mRes == 2)
-						continue;
+						mRes = 0;
 				} else {
 					mRes = LearnCheckSlotPrefix(state, curHdr, key->reading, key->readingLen,
 								    IwnnReadBe16(qPtr), 2u, 0);
 					if (mRes == 2)
-						continue;
+						mRes = 0;
 				}
 				if (mRes < 0)
 					return mRes;
@@ -1492,7 +1541,9 @@ static int LearnSearchBasic(struct IwnnClassState *state, const struct IwnnSearc
 					}
 				}
 			}
-		}
+			qPtr += 2;
+			idx = (uint16_t)(idx + 1u);
+		} while (idx <= (uint16_t)stem->subOffset);
 	}
 
 	if (!found) {
@@ -2596,7 +2647,7 @@ int IwnnLearnAddWordEntry(struct IwnnClassState *state, const void *wordInfo,
 	}
 
 	err = LearnInsertSlotData(
-		state, dicBytes, wordIdx, param, addFlag, dupMode, subMode, compressedMask);
+		state, dicBytes, wordIdx, param, addFlag, dupMode, (uint8_t)subMode, compressedMask);
 	if (err >= 0) {
 		if (IwnnSwap32(dicHdr[2]) == IWNN_DIC_TYPE_COMPRESSED) {
 			struct IwnnSearchCache *cache =

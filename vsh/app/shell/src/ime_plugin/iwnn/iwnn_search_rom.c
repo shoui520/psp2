@@ -858,7 +858,7 @@ static int IwnnRomPredictGetScore(const uint8_t *candBase, uint32_t areaEndAbs,
 static int IwnnRomPredictProbe(uint8_t op, const uint8_t *prevLeaf, const uint8_t *curNode,
 			       uint16_t prefixPos, const uint8_t *keyBytes, int16_t keyCharBytes,
 			       const uint8_t *trieRoot, const uint8_t *trieStart,
-			       uint8_t childBits, uint8_t leafBits, uint32_t candBaseAbs,
+			       uint16_t childBits, uint16_t leafBits, uint32_t candBaseAbs,
 			       int16_t charCount, uint16_t charWidth,
 			       const uint8_t *charTbl, struct IwnnSearchCacheSlot *outSlot,
 			       const uint8_t **outLeaf, uint32_t *outCandOff)
@@ -893,7 +893,7 @@ static int IwnnRomPredictProbe(uint8_t op, const uint8_t *prevLeaf, const uint8_
 			}
 
 			while ((uintptr_t)curNode < candBaseAbs) {
-				uint32_t bitPos = 4u;
+				uint16_t bitPos = 4u;
 				uint8_t nodeSym;
 
 				span = 1u;
@@ -902,9 +902,9 @@ static int IwnnRomPredictProbe(uint8_t op, const uint8_t *prevLeaf, const uint8_
 					bitPos = 8u;
 				}
 				if ((curNode[0] & 0x40u) != 0)
-					bitPos += childBits;
+					bitPos = (uint16_t)(bitPos + childBits);
 				if ((curNode[0] & 0x20u) != 0)
-					bitPos += leafBits;
+					bitPos = (uint16_t)(bitPos + leafBits);
 				nodeSym = ReadTrieSymbolByte(curNode, bitPos + 8u * (uint32_t)symIdx);
 				if (symByte == nodeSym)
 					break;

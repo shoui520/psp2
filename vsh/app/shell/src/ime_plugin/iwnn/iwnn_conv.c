@@ -2070,11 +2070,10 @@ static int ConvEmitClauses(struct IwnnClassState *state, struct IwnnConvWork *co
 				const uint16_t *scanP = (const uint16_t *)w->stem.loc.wordPtr;
 				int curType = IwnnClassifyCharType(scanP);
 				int prevType = curType;
-				uint16_t step = StepUtf16Units(scanP);
 				const uint16_t *segStart = scanP;
 
-				remUnits = (uint16_t)(remUnits - step);
-				scanP += step;
+				remUnits = (uint16_t)(remUnits - StepUtf16Units(scanP));
+				scanP += StepUtf16Units(scanP);
 				while (remUnits > 0u) {
 					int nextType = IwnnClassifyCharType(scanP);
 					if (nextType != prevType) {
@@ -2152,9 +2151,8 @@ static int ConvEmitClauses(struct IwnnClassState *state, struct IwnnConvWork *co
 						}
 					}
 					prevType = nextType;
-					step = StepUtf16Units(scanP);
-					remUnits = (uint16_t)(remUnits - step);
-					scanP += step;
+					remUnits = (uint16_t)(remUnits - StepUtf16Units(scanP));
+					scanP += StepUtf16Units(scanP);
 				}
 				if ((curType == 0 && prevType != 1) ||
 				    (curType == 2 && prevType != 3)) {

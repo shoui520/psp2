@@ -212,27 +212,30 @@ int IwnnUserDicGetCand(struct IwnnClassState *state, const struct IwnnWordStem *
 	return (int16_t)candLen;
 }
 
-static inline void ShiftQueueLeftCount(uint16_t *q, uint16_t startPos, uint16_t shiftCount)
+static inline void ShiftQueuePtrLeft(uint8_t *dstBytes, const uint8_t *srcBytes, uint16_t count)
 {
-	uint16_t i;
+	uint16_t *dst = (uint16_t *)(void *)dstBytes;
+	const uint16_t *src = (const uint16_t *)(const void *)srcBytes;
+	uint16_t j;
 
-	for (i = 0; i < shiftCount; ++i)
-		q[startPos + i] = q[startPos + i + 1u];
+	for (j = 0; j < count; ++j)
+		*dst++ = *src++;
 }
 
 int IwnnRamDicVerifyAndRepair(struct IwnnClassState *state, uint8_t *dicData, uint8_t canRepair)
 {
 	uint32_t *hdr = (uint32_t *)(void *)dicData;
+	uint16_t *hdr16 = (uint16_t *)(void *)dicData;
 	uint32_t dicType = IwnnSwap32(hdr[2]);
 	uint16_t usedCount;
 	uint16_t maxEntries;
 	uint8_t *yomiQ;
 	uint8_t *candQ;
+	uint8_t *p;
 	uint16_t pendingCount;
 	uint16_t tailIdx;
 	uint16_t i;
 	uint16_t prevVal = 0;
-	int dupErr = canRepair ? IWNN_MAKE_ERR(0x23, 0x1F) : IWNN_MAKE_ERR(0x22, 0x1F);
 	uint8_t tmpMeta[4];
 
 	if (dicType != IWNN_DIC_TYPE_COMPRESSED && dicType != IWNN_DIC_TYPE_COMPRESSED_LEARN)
@@ -241,20 +244,20 @@ int IwnnRamDicVerifyAndRepair(struct IwnnClassState *state, uint8_t *dicData, ui
 	usedCount = (uint16_t)IwnnSwap32(hdr[9]);
 	maxEntries = (uint16_t)IwnnSwap32(hdr[10]);
 	if (usedCount > maxEntries)
-		return dupErr;
+		return canRepair ? IWNN_MAKE_ERR(0x23, 0x1F) : IWNN_MAKE_ERR(0x22, 0x1F);
 
 	yomiQ = &dicData[IwnnSwap32(hdr[15])];
-	for (i = 0; i < usedCount; ++i) {
-		prevVal = IwnnReadBe16(&yomiQ[2u * i]);
-		if (prevVal >= maxEntries)
-			return dupErr;
+	p = yomiQ;
+	for (i = 0; i < usedCount; ++i, p += 2) {
+		if (IwnnReadBe16(p) >= maxEntries)
+			return canRepair ? IWNN_MAKE_ERR(0x23, 0x1F) : IWNN_MAKE_ERR(0x22, 0x1F);
 	}
 
 	candQ = &dicData[IwnnSwap32(hdr[16])];
-	for (i = 0; i < usedCount; ++i) {
-		prevVal = IwnnReadBe16(&candQ[2u * i]);
-		if (prevVal >= maxEntries)
-			return dupErr;
+	p = candQ;
+	for (i = 0; i < usedCount; ++i, p += 2) {
+		if (IwnnReadBe16(p) >= maxEntries)
+			return canRepair ? IWNN_MAKE_ERR(0x23, 0x1F) : IWNN_MAKE_ERR(0x22, 0x1F);
 	}
 
 	pendingCount = IwnnReadBe16(&dicData[52]);
@@ -263,20 +266,53 @@ int IwnnRamDicVerifyAndRepair(struct IwnnClassState *state, uint8_t *dicData, ui
 	     pendingCount != (uint16_t)(usedCount + 1u) &&
 	     pendingCount != (uint16_t)(usedCount - 1u)) ||
 	    tailIdx >= maxEntries) {
-		return dupErr;
+		return canRepair ? IWNN_MAKE_ERR(0x23, 0x1F) : IWNN_MAKE_ERR(0x22, 0x1F);
 	}
 
 	if (pendingCount == (uint16_t)(usedCount + 1u)) {
 		uint16_t dupPos = 0xFFFFu;
-		int foundTailYomi = 0;
 
 		if (!canRepair)
 			return IWNN_MAKE_ERR(0x22, 0x1F);
 
-		for (i = 0; i < usedCount; ++i) {
-			uint16_t v = IwnnReadBe16(&yomiQ[2u * i]);
+		p = yomiQ;
+		for (i = 0; i < usedCount; ++i, p += 2) {
+			uint16_t v = IwnnReadBe16(p);
 			if (v == tailIdx) {
-				foundTailYomi = 1;
+				uint16_t dupCandPos = 0xFFFFu;
+				uint8_t *cp = candQ;
+				uint16_t j;
+
+				for (j = 0; j < usedCount; ++j, cp += 2) {
+					uint16_t cv = IwnnReadBe16(cp);
+					if (cv == tailIdx) {
+						hdr16[19] = hdr16[26];
+						break;
+					}
+					if (j > 0 && prevVal == cv) {
+						dupCandPos = (uint16_t)(j - 1u);
+						break;
+					}
+					prevVal = cv;
+				}
+				if (j >= usedCount || dupCandPos != 0xFFFFu) {
+					uint8_t *entryTbl = &dicData[IwnnSwap32(hdr[8])];
+					uint16_t stride = (uint16_t)IwnnSwap32(hdr[11]);
+
+					if (dupCandPos != 0xFFFFu)
+						ShiftQueuePtrLeft(cp - 2, cp,
+								  (uint16_t)(usedCount - dupCandPos));
+					p = yomiQ;
+					for (j = 0; j < usedCount; ++j, p += 2) {
+						if (IwnnReadBe16(p) == tailIdx)
+							ShiftQueuePtrLeft(p, p + 2,
+									  (uint16_t)(usedCount - j));
+					}
+					*(entryTbl + (uint32_t)stride * tailIdx) = 0;
+					hdr16[26] = hdr16[19];
+					yomiQ = &dicData[IwnnSwap32(hdr[15])];
+					usedCount = (uint16_t)IwnnSwap32(hdr[9]);
+				}
 				break;
 			}
 			if (i > 0 && prevVal == v) {
@@ -286,91 +322,52 @@ int IwnnRamDicVerifyAndRepair(struct IwnnClassState *state, uint8_t *dicData, ui
 			prevVal = v;
 		}
 
-		if (foundTailYomi) {
-			uint16_t dupCandPos = 0xFFFFu;
-			int foundTailCand = 0;
-
-			for (i = 0; i < usedCount; ++i) {
-				uint16_t v = IwnnReadBe16(&candQ[2u * i]);
-				if (v == tailIdx) {
-					foundTailCand = 1;
-					break;
-				}
-				if (i > 0 && prevVal == v) {
-					dupCandPos = (uint16_t)(i - 1u);
-					break;
-				}
-				prevVal = v;
-			}
-
-			if (foundTailCand) {
-				dicData[38] = dicData[52];
-				dicData[39] = dicData[53];
-			} else {
-				uint32_t entryTableOff = IwnnSwap32(hdr[8]);
-				uint16_t stride = (uint16_t)IwnnSwap32(hdr[11]);
-
-				if (dupCandPos != 0xFFFFu)
-					ShiftQueueLeftCount((uint16_t *)(void *)candQ, dupCandPos,
-							    (uint16_t)(usedCount - dupCandPos));
-				for (i = 0; i < usedCount; ++i) {
-					if (IwnnReadBe16(&yomiQ[2u * i]) == tailIdx)
-						ShiftQueueLeftCount((uint16_t *)(void *)yomiQ, i,
-								    (uint16_t)(usedCount - i));
-				}
-				dicData[entryTableOff + (uint32_t)stride * tailIdx] = 0;
-				dicData[52] = dicData[38];
-				dicData[53] = dicData[39];
-				yomiQ = &dicData[IwnnSwap32(hdr[15])];
-				usedCount = (uint16_t)IwnnSwap32(hdr[9]);
-			}
-		} else {
-			uint32_t entryTableOff = IwnnSwap32(hdr[8]);
+		if (i >= usedCount || dupPos != 0xFFFFu) {
+			uint8_t *entryTbl = &dicData[IwnnSwap32(hdr[8])];
 			uint16_t stride = (uint16_t)IwnnSwap32(hdr[11]);
 
 			if (dupPos != 0xFFFFu) {
-				ShiftQueueLeftCount((uint16_t *)(void *)yomiQ, dupPos,
-						    (uint16_t)(usedCount - dupPos));
+				ShiftQueuePtrLeft(p - 2, p, (uint16_t)(usedCount - dupPos));
 			} else {
-				uint16_t dupCandPos = 0xFFFFu;
-				int foundTailCand = 0;
+				uint8_t *cp = candQ;
+				uint16_t j;
 
-				for (i = 0; i < usedCount; ++i) {
-					uint16_t v = IwnnReadBe16(&candQ[2u * i]);
-					if (v == tailIdx) {
-						foundTailCand = 1;
-						ShiftQueueLeftCount((uint16_t *)(void *)candQ, i,
-								    (uint16_t)(usedCount - i));
+				for (j = 0; j < usedCount; ++j, cp += 2) {
+					uint16_t cv = IwnnReadBe16(cp);
+					if (cv == tailIdx) {
+						ShiftQueuePtrLeft(cp, cp + 2,
+								  (uint16_t)(usedCount - j));
 						break;
 					}
-					if (i > 0 && prevVal == v) {
-						dupCandPos = (uint16_t)(i - 1u);
+					if (j > 0 && prevVal == cv) {
+						dupPos = (uint16_t)(j - 1u);
 						break;
 					}
-					prevVal = v;
+					prevVal = cv;
 				}
-				if (!foundTailCand && dupCandPos != 0xFFFFu)
-					ShiftQueueLeftCount((uint16_t *)(void *)candQ, dupCandPos,
-							    (uint16_t)(usedCount - dupCandPos));
+				if (dupPos != 0xFFFFu)
+					ShiftQueuePtrLeft(cp - 2, cp,
+							  (uint16_t)(usedCount - dupPos));
 			}
-			dicData[entryTableOff + (uint32_t)stride * tailIdx] = 0;
-			dicData[52] = dicData[38];
-			dicData[53] = dicData[39];
+			*(entryTbl + (uint32_t)stride * tailIdx) = 0;
+			hdr16[26] = hdr16[19];
 			yomiQ = &dicData[IwnnSwap32(hdr[15])];
 			usedCount = (uint16_t)IwnnSwap32(hdr[9]);
 		}
 	} else if (pendingCount == (uint16_t)(usedCount - 1u)) {
-		uint32_t entryTableOff = IwnnSwap32(hdr[8]);
+		uint8_t *entryTbl = &dicData[IwnnSwap32(hdr[8])];
 		uint16_t stride = (uint16_t)IwnnSwap32(hdr[11]);
 		uint16_t holePos = 0xFFFFu;
 
 		if (!canRepair)
 			return IWNN_MAKE_ERR(0x22, 0x1F);
 
-		for (i = 0; i < usedCount; ++i) {
-			uint16_t v = IwnnReadBe16(&yomiQ[2u * i]);
+		p = yomiQ;
+		for (i = 0; i < usedCount; ++i, p += 2) {
+			uint16_t v = IwnnReadBe16(p);
 			if (v == tailIdx) {
 				holePos = i;
+				p += 2;
 				break;
 			}
 			if (i > 0 && prevVal == v) {
@@ -382,15 +379,16 @@ int IwnnRamDicVerifyAndRepair(struct IwnnClassState *state, uint8_t *dicData, ui
 		if (holePos != 0xFFFFu) {
 			uint16_t rem = (uint16_t)(usedCount - holePos);
 			if (rem != 1u)
-				ShiftQueueLeftCount((uint16_t *)(void *)yomiQ, holePos,
-						    (uint16_t)(rem - 1u));
+				ShiftQueuePtrLeft(p - 2, p, (uint16_t)(rem - 1u));
 		}
 
 		holePos = 0xFFFFu;
-		for (i = 0; i < usedCount; ++i) {
-			uint16_t v = IwnnReadBe16(&candQ[2u * i]);
+		p = candQ;
+		for (i = 0; i < usedCount; ++i, p += 2) {
+			uint16_t v = IwnnReadBe16(p);
 			if (v == tailIdx) {
 				holePos = i;
+				p += 2;
 				break;
 			}
 			if (i > 0 && prevVal == v) {
@@ -402,26 +400,26 @@ int IwnnRamDicVerifyAndRepair(struct IwnnClassState *state, uint8_t *dicData, ui
 		if (holePos != 0xFFFFu) {
 			uint16_t rem = (uint16_t)(usedCount - holePos);
 			if (rem != 1u)
-				ShiftQueueLeftCount((uint16_t *)(void *)candQ, holePos,
-						    (uint16_t)(rem - 1u));
+				ShiftQueuePtrLeft(p - 2, p, (uint16_t)(rem - 1u));
 		}
 
-		dicData[entryTableOff + (uint32_t)stride * tailIdx] = 0;
-		dicData[38] = dicData[52];
-		dicData[39] = dicData[53];
+		*(entryTbl + (uint32_t)stride * tailIdx) = 0;
+		hdr16[19] = hdr16[26];
 		yomiQ = &dicData[IwnnSwap32(hdr[15])];
 		usedCount = (uint16_t)IwnnSwap32(hdr[9]);
 	}
 
-	for (i = 0; i < usedCount; ++i) {
-		uint16_t yIdx = IwnnReadBe16(&yomiQ[2u * i]);
+	p = yomiQ;
+	for (i = 0; i < usedCount; ++i, p += 2) {
+		uint16_t yIdx = IwnnReadBe16(p);
 		if (IwnnLearnGetQueueCand(state, hdr, yIdx, tmpMeta) == NULL)
-			return dupErr;
+			return canRepair ? IWNN_MAKE_ERR(0x23, 0x1F) : IWNN_MAKE_ERR(0x22, 0x1F);
 	}
 	candQ = &dicData[IwnnSwap32(hdr[16])];
-	for (i = 0; i < usedCount; ++i) {
-		if (IwnnReadBe16(&candQ[2u * i]) >= maxEntries)
-			return dupErr;
+	p = candQ;
+	for (i = 0; i < usedCount; ++i, p += 2) {
+		if (IwnnReadBe16(p) >= maxEntries)
+			return canRepair ? IWNN_MAKE_ERR(0x23, 0x1F) : IWNN_MAKE_ERR(0x22, 0x1F);
 	}
 	return 0;
 }
