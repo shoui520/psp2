@@ -1089,22 +1089,18 @@ static int UpdatePinchOutInRecognizer(GestureRecognizer *pRecognizer)
 		}
 	}
 	if (pRecognizer->parameters.pair.paired == 0) {
-		int searching = 0;
 
-		for (i = 0; i < 16 && searching == 0; i++) {
-			
+		for (i = 0; i < 16 && found == 0; i++) {
 			if (pRecognizer->slots[slotIndex].property.pinchOutIn.present[0] == 0 || pRecognizer->slots[slotIndex].property.pinchOutIn.present[1] == 0) {
-				searching = 1;
+				found = 1;
 				slotIndex = i;
 			}
 		}
-		if (i >= 16 && searching == 0)
-			goto release;
-		for (pNode = pBeginList; pNode != NULL; pNode = pNode->pNext) {
+		for (pNode = found ? pBeginList : NULL; pNode != NULL; pNode = pNode->pNext) {
 			if (!IsOnPort(pNode, pRecognizer))
-				goto release;
+				break;
 			if (CheckPositionInRectangle(&pNode->currentPosition, &pRecognizer->rectangle) <= 0)
-				goto release;
+				break;
 			k = pRecognizer->slots[slotIndex].property.pinchOutIn.present[0];
 			if (k != 0) {
 				if (pRecognizer->slots[slotIndex].property.pinchOutIn.present[1] == 0) {
@@ -1143,79 +1139,77 @@ static int UpdatePinchOutInRecognizer(GestureRecognizer *pRecognizer)
 				}
 			}
 			if (pRecognizer->parameters.pair.paired != 0)
-				goto release;
+				break;
 		}
-		goto release;
-	}
-	found = 0;
-	for (slotIndex = 0; slotIndex < 16; slotIndex++) {
-		if (pRecognizer->slots[slotIndex].eventID == 0)
-			continue;
-		found = 1;
-		for (k = 0; k < 2; k++) {
-			result[k] = sceSystemGestureGetPrimitiveTouchEventByPrimitiveID(pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[k].primitiveID,
-				&event[k]);
-			if (result[k] >= 0) {
-				pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[k].currentPosition.x = event[k].currentPosition.x;
-				pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[k].currentPosition.y = event[k].currentPosition.y;
-				pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[k].deltaVector.x = event[k].deltaVector.x;
-				pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[k].deltaVector.y = event[k].deltaVector.y;
-			} else {
-				pRecognizer->slots[slotIndex].property.pinchOutIn.present[k] = 0;
+	} else {
+		for (slotIndex = 0; slotIndex < 16; slotIndex++) {
+			if (pRecognizer->slots[slotIndex].eventID == 0)
+				continue;
+			found = 1;
+			for (k = 0; k < 2; k++) {
+				result[k] = sceSystemGestureGetPrimitiveTouchEventByPrimitiveID(pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[k].primitiveID,
+					&event[k]);
+				if (result[k] >= 0) {
+					pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[k].currentPosition.x = event[k].currentPosition.x;
+					pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[k].currentPosition.y = event[k].currentPosition.y;
+					pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[k].deltaVector.x = event[k].deltaVector.x;
+					pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[k].deltaVector.y = event[k].deltaVector.y;
+				} else {
+					pRecognizer->slots[slotIndex].property.pinchOutIn.present[k] = 0;
+				}
 			}
-		}
-		if (result[0] >= 0 && result[1] >= 0) {
-			if (event[0].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_END
-			    || event[0].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED
-			    || CheckPositionInRectangle(&event[0].currentPosition, &pRecognizer->rectangle) <= 0
-			    || event[1].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_END
-			    || event[1].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED
-			    || CheckPositionInRectangle(&event[1].currentPosition, &pRecognizer->rectangle) <= 0) {
-				cancelled = 0;
-				for (k = 0; k < 2; k++) {
+			if (result[0] >= 0 && result[1] >= 0) {
+				if (event[0].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_END
+				    || event[0].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED
+				    || CheckPositionInRectangle(&event[0].currentPosition, &pRecognizer->rectangle) <= 0
+				    || event[1].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_END
+				    || event[1].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED
+				    || CheckPositionInRectangle(&event[1].currentPosition, &pRecognizer->rectangle) <= 0) {
 					cancelled = 0;
-					if (event[k].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED)
-						cancelled = found;
-					if (event[k].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_END || cancelled != 0)
+					for (k = 0; k < 2; k++) {
+						cancelled = 0;
+						if (event[k].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED)
+							cancelled = found;
+						if (event[k].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_END || cancelled != 0)
+							pRecognizer->slots[slotIndex].property.pinchOutIn.present[k] = 0;
+					}
+					if (pRecognizer->slots[slotIndex].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_ACTIVE) {
+						if (cancelled != 0)
+							pRecognizer->slots[slotIndex].eventState = SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED;
+						else
+							pRecognizer->slots[slotIndex].eventState = SCE_SYSTEM_GESTURE_TOUCH_STATE_END;
+					}
+				} else {
+					port = pRecognizer->touchPanelPortID & 0xFFFF;
+					densityX = PixelDensityX(port);
+					densityY = PixelDensityY(port);
+					dy = (float)(pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[0].pairedPosition.y - pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[1].pairedPosition.y)
+						/ densityY;
+					dx = (float)(pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[0].pairedPosition.x - pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[1].pairedPosition.x)
+						/ densityX;
+					pairedDistance = dy * dy + dx * dx;
+					if (pairedDistance > 0.0f) {
+						dy = (float)(pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[0].currentPosition.y - pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[1].currentPosition.y)
+							/ densityY;
+						dx = (float)(pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[0].currentPosition.x - pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[1].currentPosition.x)
+							/ densityX;
+						distance = (dy * dy + dx * dx) / pairedDistance;
+						pRecognizer->slots[slotIndex].property.pinchOutIn.scale = sqrt((double)distance);
+						pRecognizer->slots[slotIndex].updatedTime = g_state.current[pRecognizer->touchPanelPortID].timeStamp;
+					}
+				}
+			} else {
+				pRecognizer->slots[slotIndex].eventState = SCE_SYSTEM_GESTURE_TOUCH_STATE_END;
+				for (k = 0; k < 2; k++) {
+					if (result[k] < 0)
 						pRecognizer->slots[slotIndex].property.pinchOutIn.present[k] = 0;
 				}
-				if (pRecognizer->slots[slotIndex].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_ACTIVE) {
-					if (cancelled != 0)
-						pRecognizer->slots[slotIndex].eventState = SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED;
-					else
-						pRecognizer->slots[slotIndex].eventState = SCE_SYSTEM_GESTURE_TOUCH_STATE_END;
-				}
-			} else {
-				port = pRecognizer->touchPanelPortID & 0xFFFF;
-				densityX = PixelDensityX(port);
-				densityY = PixelDensityY(port);
-				dy = (float)(pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[0].pairedPosition.y - pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[1].pairedPosition.y)
-					/ densityY;
-				dx = (float)(pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[0].pairedPosition.x - pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[1].pairedPosition.x)
-					/ densityX;
-				pairedDistance = dy * dy + dx * dx;
-				if (pairedDistance > 0.0f) {
-					dy = (float)(pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[0].currentPosition.y - pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[1].currentPosition.y)
-						/ densityY;
-					dx = (float)(pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[0].currentPosition.x - pRecognizer->slots[slotIndex].property.pinchOutIn.primitive[1].currentPosition.x)
-						/ densityX;
-					distance = (dy * dy + dx * dx) / pairedDistance;
-					pRecognizer->slots[slotIndex].property.pinchOutIn.scale = sqrt((double)distance);
-					pRecognizer->slots[slotIndex].updatedTime = g_state.current[pRecognizer->touchPanelPortID].timeStamp;
-				}
 			}
-		} else {
-			pRecognizer->slots[slotIndex].eventState = SCE_SYSTEM_GESTURE_TOUCH_STATE_END;
-			for (k = 0; k < 2; k++) {
-				if (result[k] < 0)
-					pRecognizer->slots[slotIndex].property.pinchOutIn.present[k] = 0;
-			}
+			break;
 		}
-		break;
+		if (found == 0 && pRecognizer != NULL && pRecognizer->initialized != 0)
+			ResetRecognizer(pRecognizer);
 	}
-	if (found == 0 && pRecognizer != NULL && pRecognizer->initialized != 0)
-		ResetRecognizer(pRecognizer);
-release:
 	ReleasePairedPrimitives(pRecognizer, g_state.pEnd);
 	ReleasePairedPrimitives(pRecognizer, g_state.pCancelled);
 	pRecognizer->numEvents = 0;
@@ -1272,22 +1266,18 @@ static int UpdateRotationRecognizer(GestureRecognizer *pRecognizer)
 		}
 	}
 	if (pRecognizer->parameters.pair.paired == 0) {
-		int searching = 0;
 
-		for (i = 0; i < 16 && searching == 0; i++) {
-			
+		for (i = 0; i < 16 && found == 0; i++) {
 			if (pRecognizer->slots[slotIndex].property.rotation.present[0] == 0 || pRecognizer->slots[slotIndex].property.rotation.present[1] == 0) {
-				searching = 1;
+				found = 1;
 				slotIndex = i;
 			}
 		}
-		if (i >= 16 && searching == 0)
-			goto release;
-		for (pNode = pBeginList; pNode != NULL; pNode = pNode->pNext) {
+		for (pNode = found ? pBeginList : NULL; pNode != NULL; pNode = pNode->pNext) {
 			if (!IsOnPort(pNode, pRecognizer))
-				goto release;
+				break;
 			if (CheckPositionInRectangle(&pNode->currentPosition, &pRecognizer->rectangle) <= 0)
-				goto release;
+				break;
 			k = pRecognizer->slots[slotIndex].property.rotation.present[0];
 			if (k != 0) {
 				if (pRecognizer->slots[slotIndex].property.rotation.present[1] == 0) {
@@ -1328,130 +1318,128 @@ static int UpdateRotationRecognizer(GestureRecognizer *pRecognizer)
 				}
 			}
 			if (pRecognizer->parameters.pair.paired != 0)
-				goto release;
+				break;
 		}
-		goto release;
-	}
-	found = 0;
-	for (slotIndex = 0; slotIndex < 16; slotIndex++) {
-		if (pRecognizer->slots[slotIndex].eventID == 0)
-			continue;
-		found = 1;
-		for (k = 0; k < 2; k++) {
-			result[k] = sceSystemGestureGetPrimitiveTouchEventByPrimitiveID(pRecognizer->slots[slotIndex].property.rotation.primitive[k].primitiveID,
-				&event[k]);
-			if (result[k] >= 0) {
-				pRecognizer->slots[slotIndex].property.rotation.primitive[k].currentPosition.x = event[k].currentPosition.x;
-				pRecognizer->slots[slotIndex].property.rotation.primitive[k].currentPosition.y = event[k].currentPosition.y;
-				pRecognizer->slots[slotIndex].property.rotation.primitive[k].deltaVector.x = event[k].deltaVector.x;
-				pRecognizer->slots[slotIndex].property.rotation.primitive[k].deltaVector.y = event[k].deltaVector.y;
-			} else {
-				pRecognizer->slots[slotIndex].property.rotation.present[k] = 0;
+	} else {
+		for (slotIndex = 0; slotIndex < 16; slotIndex++) {
+			if (pRecognizer->slots[slotIndex].eventID == 0)
+				continue;
+			found = 1;
+			for (k = 0; k < 2; k++) {
+				result[k] = sceSystemGestureGetPrimitiveTouchEventByPrimitiveID(pRecognizer->slots[slotIndex].property.rotation.primitive[k].primitiveID,
+					&event[k]);
+				if (result[k] >= 0) {
+					pRecognizer->slots[slotIndex].property.rotation.primitive[k].currentPosition.x = event[k].currentPosition.x;
+					pRecognizer->slots[slotIndex].property.rotation.primitive[k].currentPosition.y = event[k].currentPosition.y;
+					pRecognizer->slots[slotIndex].property.rotation.primitive[k].deltaVector.x = event[k].deltaVector.x;
+					pRecognizer->slots[slotIndex].property.rotation.primitive[k].deltaVector.y = event[k].deltaVector.y;
+				} else {
+					pRecognizer->slots[slotIndex].property.rotation.present[k] = 0;
+				}
 			}
-		}
-		if (result[0] >= 0 && result[1] >= 0) {
-			if (event[0].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_END
-			    || event[0].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED
-			    || CheckPositionInRectangle(&event[0].currentPosition, &pRecognizer->rectangle) <= 0
-			    || event[1].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_END
-			    || event[1].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED
-			    || CheckPositionInRectangle(&event[1].currentPosition, &pRecognizer->rectangle) <= 0) {
-				cancelled = 0;
-				for (k = 0; k < 2; k++) {
+			if (result[0] >= 0 && result[1] >= 0) {
+				if (event[0].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_END
+				    || event[0].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED
+				    || CheckPositionInRectangle(&event[0].currentPosition, &pRecognizer->rectangle) <= 0
+				    || event[1].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_END
+				    || event[1].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED
+				    || CheckPositionInRectangle(&event[1].currentPosition, &pRecognizer->rectangle) <= 0) {
 					cancelled = 0;
-					if (event[k].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED)
-						cancelled = found;
-					if (event[k].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_END || cancelled != 0)
-						pRecognizer->slots[slotIndex].property.rotation.present[k] = 0;
-				}
-				if (pRecognizer->slots[slotIndex].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_ACTIVE) {
-					if (cancelled != 0)
-						pRecognizer->slots[slotIndex].eventState = SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED;
-					else
-						pRecognizer->slots[slotIndex].eventState = SCE_SYSTEM_GESTURE_TOUCH_STATE_END;
-				}
-			} else {
-				port = pRecognizer->touchPanelPortID & 0xFFFF;
-				densityX = PixelDensityX(port);
-				densityY = PixelDensityY(port);
-				pairedY = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].pairedPosition.y - pRecognizer->slots[slotIndex].property.rotation.primitive[1].pairedPosition.y)
-					/ densityY;
-				pairedX = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].pairedPosition.x - pRecognizer->slots[slotIndex].property.rotation.primitive[1].pairedPosition.x)
-					/ densityX;
-				if (pairedY * pairedY + pairedX * pairedX > 0.0f) {
-					port = (SceUInt8)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].primitiveID >> 8);
+					for (k = 0; k < 2; k++) {
+						cancelled = 0;
+						if (event[k].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED)
+							cancelled = found;
+						if (event[k].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_END || cancelled != 0)
+							pRecognizer->slots[slotIndex].property.rotation.present[k] = 0;
+					}
+					if (pRecognizer->slots[slotIndex].eventState == SCE_SYSTEM_GESTURE_TOUCH_STATE_ACTIVE) {
+						if (cancelled != 0)
+							pRecognizer->slots[slotIndex].eventState = SCE_SYSTEM_GESTURE_TOUCH_STATE_CANCELLED;
+						else
+							pRecognizer->slots[slotIndex].eventState = SCE_SYSTEM_GESTURE_TOUCH_STATE_END;
+					}
+				} else {
+					port = pRecognizer->touchPanelPortID & 0xFFFF;
 					densityX = PixelDensityX(port);
 					densityY = PixelDensityY(port);
-					pairedY = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].pairedPosition.y
-						- pRecognizer->slots[slotIndex].property.rotation.primitive[1].pairedPosition.y) / densityY;
-					pairedX = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].pairedPosition.x
-						- pRecognizer->slots[slotIndex].property.rotation.primitive[1].pairedPosition.x) / densityX;
-					pairedLength = sqrtf(pairedY * pairedY + pairedX * pairedX);
-					densityX = PixelDensityX(port);
-					densityY = PixelDensityY(port);
-					currentY = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].currentPosition.y
-						- pRecognizer->slots[slotIndex].property.rotation.primitive[1].currentPosition.y) / densityY;
-					currentX = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].currentPosition.x
-						- pRecognizer->slots[slotIndex].property.rotation.primitive[1].currentPosition.x) / densityX;
-					currentLength = sqrtf(currentY * currentY + currentX * currentX);
-					lengths = currentLength * pairedLength;
-					currentY = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].currentPosition.y
-						- pRecognizer->slots[slotIndex].property.rotation.primitive[1].currentPosition.y);
-					currentX = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].currentPosition.x
-						- pRecognizer->slots[slotIndex].property.rotation.primitive[1].currentPosition.x);
-					densityX = PixelDensityX(port);
-					densityY = PixelDensityY(port);
-					pairedX = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].pairedPosition.x
-						- pRecognizer->slots[slotIndex].property.rotation.primitive[1].pairedPosition.x) / densityX;
-					pairedY = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].pairedPosition.y
-						- pRecognizer->slots[slotIndex].property.rotation.primitive[1].pairedPosition.y) / densityY;
-					dot = (pairedX * currentX) / densityX + (pairedY * currentY) / densityY;
-					cross = (pairedX * currentY) / densityY - (pairedY * currentX) / densityX;
-					if (lengths == 0.0f) {
-						rotation = 0.0f;
-					} else {
-						angle = dot / lengths;
-						if (angle > 1.0f)
-							angle = 1.0f;
-						if (angle < -1.0f)
-							angle = -1.0f;
-						angle = acosf(angle);
-						sign = -1.0f;
-						turns = pRecognizer->slots[slotIndex].property.rotation.turns;
-						if (cross > 0.0f)
-							sign = 1.0f;
-						angle = angle * sign;
-						if (angle > 1.57079632675) {
-							lastAngle = pRecognizer->slots[slotIndex].property.rotation.lastAngle;
-							if (lastAngle <= 0.0f || angle >= 0.0f) {
-								if (lastAngle < 0.0f && angle > 0.0f) {
-									pRecognizer->slots[slotIndex].property.rotation.turns = turns - 1;
+					pairedY = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].pairedPosition.y - pRecognizer->slots[slotIndex].property.rotation.primitive[1].pairedPosition.y)
+						/ densityY;
+					pairedX = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].pairedPosition.x - pRecognizer->slots[slotIndex].property.rotation.primitive[1].pairedPosition.x)
+						/ densityX;
+					if (pairedY * pairedY + pairedX * pairedX > 0.0f) {
+						port = (SceUInt8)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].primitiveID >> 8);
+						densityX = PixelDensityX(port);
+						densityY = PixelDensityY(port);
+						pairedY = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].pairedPosition.y
+							- pRecognizer->slots[slotIndex].property.rotation.primitive[1].pairedPosition.y) / densityY;
+						pairedX = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].pairedPosition.x
+							- pRecognizer->slots[slotIndex].property.rotation.primitive[1].pairedPosition.x) / densityX;
+						pairedLength = sqrtf(pairedY * pairedY + pairedX * pairedX);
+						densityX = PixelDensityX(port);
+						densityY = PixelDensityY(port);
+						currentY = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].currentPosition.y
+							- pRecognizer->slots[slotIndex].property.rotation.primitive[1].currentPosition.y) / densityY;
+						currentX = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].currentPosition.x
+							- pRecognizer->slots[slotIndex].property.rotation.primitive[1].currentPosition.x) / densityX;
+						currentLength = sqrtf(currentY * currentY + currentX * currentX);
+						lengths = currentLength * pairedLength;
+						currentY = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].currentPosition.y
+							- pRecognizer->slots[slotIndex].property.rotation.primitive[1].currentPosition.y);
+						currentX = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].currentPosition.x
+							- pRecognizer->slots[slotIndex].property.rotation.primitive[1].currentPosition.x);
+						densityX = PixelDensityX(port);
+						densityY = PixelDensityY(port);
+						pairedX = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].pairedPosition.x
+							- pRecognizer->slots[slotIndex].property.rotation.primitive[1].pairedPosition.x) / densityX;
+						pairedY = (float)(pRecognizer->slots[slotIndex].property.rotation.primitive[0].pairedPosition.y
+							- pRecognizer->slots[slotIndex].property.rotation.primitive[1].pairedPosition.y) / densityY;
+						dot = (pairedX * currentX) / densityX + (pairedY * currentY) / densityY;
+						cross = (pairedX * currentY) / densityY - (pairedY * currentX) / densityX;
+						if (lengths == 0.0f) {
+							rotation = 0.0f;
+						} else {
+							angle = dot / lengths;
+							if (angle > 1.0f)
+								angle = 1.0f;
+							if (angle < -1.0f)
+								angle = -1.0f;
+							angle = acosf(angle);
+							sign = -1.0f;
+							turns = pRecognizer->slots[slotIndex].property.rotation.turns;
+							if (cross > 0.0f)
+								sign = 1.0f;
+							angle = angle * sign;
+							if (angle > 1.57079632675) {
+								lastAngle = pRecognizer->slots[slotIndex].property.rotation.lastAngle;
+								if (lastAngle <= 0.0f || angle >= 0.0f) {
+									if (lastAngle < 0.0f && angle > 0.0f) {
+										pRecognizer->slots[slotIndex].property.rotation.turns = turns - 1;
+										turns = pRecognizer->slots[slotIndex].property.rotation.turns;
+									}
+								} else {
+									pRecognizer->slots[slotIndex].property.rotation.turns = turns + 1;
 									turns = pRecognizer->slots[slotIndex].property.rotation.turns;
 								}
-							} else {
-								pRecognizer->slots[slotIndex].property.rotation.turns = turns + 1;
-								turns = pRecognizer->slots[slotIndex].property.rotation.turns;
 							}
+							pRecognizer->slots[slotIndex].property.rotation.lastAngle = angle;
+							rotation = angle + (double)turns * 6.283185307;
 						}
-						pRecognizer->slots[slotIndex].property.rotation.lastAngle = angle;
-						rotation = angle + (double)turns * 6.283185307;
+						pRecognizer->slots[slotIndex].property.rotation.scale = rotation;
+						pRecognizer->slots[slotIndex].updatedTime = g_state.current[pRecognizer->touchPanelPortID].timeStamp;
 					}
-					pRecognizer->slots[slotIndex].property.rotation.scale = rotation;
-					pRecognizer->slots[slotIndex].updatedTime = g_state.current[pRecognizer->touchPanelPortID].timeStamp;
+				}
+			} else {
+				pRecognizer->slots[slotIndex].eventState = SCE_SYSTEM_GESTURE_TOUCH_STATE_END;
+				for (k = 0; k < 2; k++) {
+					if (result[k] < 0)
+						pRecognizer->slots[slotIndex].property.rotation.present[k] = 0;
 				}
 			}
-		} else {
-			pRecognizer->slots[slotIndex].eventState = SCE_SYSTEM_GESTURE_TOUCH_STATE_END;
-			for (k = 0; k < 2; k++) {
-				if (result[k] < 0)
-					pRecognizer->slots[slotIndex].property.rotation.present[k] = 0;
-			}
+			break;
 		}
-		break;
+		if (found == 0 && pRecognizer != NULL && pRecognizer->initialized != 0)
+			ResetRecognizer(pRecognizer);
 	}
-	if (found == 0 && pRecognizer != NULL && pRecognizer->initialized != 0)
-		ResetRecognizer(pRecognizer);
-release:
 	ReleasePairedPrimitives(pRecognizer, g_state.pEnd);
 	ReleasePairedPrimitives(pRecognizer, g_state.pCancelled);
 	pRecognizer->numEvents = 0;
