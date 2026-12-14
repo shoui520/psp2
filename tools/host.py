@@ -32,6 +32,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import threading
 
 ROOT = Path(__file__).resolve().parents[1]
 SYSTEM = {'linux': 'linux', 'darwin': 'macos', 'win32': 'windows', 'cygwin': 'windows',
@@ -59,24 +60,26 @@ def sdk():
 # --- Linux programs -------------------------------------------------------------------
 
 _checked = {}
+_checked_lock = threading.Lock()
 
 
 def _lima_instance():
-	if 'lima' in _checked:
-		return _checked['lima']
-	if not shutil.which('limactl'):
-		raise HostError('macOS runs the project\'s Linux toolchains in a Lima VM, and limactl '
-				'is not installed (https://lima-vm.io)')
-	name = os.environ.get('PSP2_LIMA', 'psp2')
-	status = subprocess.run(['limactl', 'list', name, '--format', '{{.Status}}'],
-				capture_output=True, text=True).stdout.strip()
-	if not status:
-		raise HostError(f'the Lima instance "{name}" does not exist: create one that mounts '
-				f'{ROOT} at the same path (or set PSP2_LIMA)')
-	if status != 'Running':
-		raise HostError(f'the Lima instance "{name}" is {status.lower()}: limactl start {name}')
-	_checked['lima'] = name
-	return name
+	with _checked_lock:
+		if 'lima' in _checked:
+			return _checked['lima']
+		if not shutil.which('limactl'):
+			raise HostError('macOS runs the project\'s Linux toolchains in a Lima VM, and limactl '
+					'is not installed (https://lima-vm.io)')
+		name = os.environ.get('PSP2_LIMA', 'psp2')
+		status = subprocess.run(['limactl', 'list', name, '--format', '{{.Status}}'],
+					capture_output=True, text=True).stdout.strip()
+		if not status:
+			raise HostError(f'the Lima instance "{name}" does not exist: create one that mounts '
+					f'{ROOT} at the same path (or set PSP2_LIMA)')
+		if status != 'Running':
+			raise HostError(f'the Lima instance "{name}" is {status.lower()}: limactl start {name}')
+		_checked['lima'] = name
+		return name
 
 
 def _wsl():
@@ -102,20 +105,24 @@ def wsl_path(text):
 
 def _lima_ssh():
 	"""(ssh_exe, ssh_config, host) when Lima's ControlMaster SSH socket is live, else None."""
-	if 'lima_ssh' in _checked:
-		return _checked['lima_ssh']
-	inst = _lima_instance()
-	ssh = shutil.which('ssh')
-	lima_dir = Path.home() / '.lima' / inst
-	cfg, sock = lima_dir / 'ssh.config', lima_dir / 'ssh.sock'
-	if ssh and cfg.is_file() and sock.exists():
-		r = subprocess.run([ssh, '-F', str(cfg), '-o', 'BatchMode=yes', f'lima-{inst}', 'true'],
-				   capture_output=True)
-		if r.returncode == 0:
-			_checked['lima_ssh'] = (ssh, str(cfg), f'lima-{inst}')
+	with _checked_lock:
+		if 'lima_ssh' in _checked:
 			return _checked['lima_ssh']
-	_checked['lima_ssh'] = None
-	return None
+	inst = _lima_instance()
+	with _checked_lock:
+		if 'lima_ssh' in _checked:
+			return _checked['lima_ssh']
+		ssh = shutil.which('ssh')
+		lima_dir = Path.home() / '.lima' / inst
+		cfg, sock = lima_dir / 'ssh.config', lima_dir / 'ssh.sock'
+		if ssh and cfg.is_file() and sock.exists():
+			r = subprocess.run([ssh, '-F', str(cfg), '-o', 'BatchMode=yes', f'lima-{inst}', 'true'],
+					   capture_output=True)
+			if r.returncode == 0:
+				_checked['lima_ssh'] = (ssh, str(cfg), f'lima-{inst}')
+				return _checked['lima_ssh']
+		_checked['lima_ssh'] = None
+		return None
 
 
 def linux_command(argv, cwd=None):
@@ -231,23 +238,32 @@ def linux_wrapper(program, path):
 
 # --- Windows programs (psp2snc.exe, CA78K0R) -------------------------------------------
 
+_WINE_DISABLED_SERVICES = (
+	'winemenubuilder.exe,services.exe,plugplay.exe,winedevice.exe,'
+	'explorer.exe,svchost.exe,rpcss.exe=d'
+)
+
+
 def _wine():
-	if 'wine' in _checked:
-		return _checked['wine']
-	wine = os.environ.get('WINE') or shutil.which('wine64') or shutil.which('wine')
-	if not wine or not Path(wine).exists():
-		raise HostError('psp2snc.exe and CA78K0R are Windows programs, and Wine is not '
-				'installed (or set WINE to the wine program)')
-	# Keep a wineserver and the booted prefix alive between compiles (a cold prefix costs
-	# seconds per compile); both start detached from our stdio, or the caller would wait
-	# for Wine to exit.
-	server = Path(wine).with_name('wineserver')
-	quiet = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-	if server.exists() and subprocess.run([str(server), '-p'], **quiet).returncode == 0:
-		subprocess.run([wine, 'wineboot'], **quiet)
-	os.environ.setdefault('WINEDEBUG', '-all')
-	_checked['wine'] = wine
-	return wine
+	with _checked_lock:
+		if 'wine' in _checked:
+			return _checked['wine']
+		wine = os.environ.get('WINE') or shutil.which('wine64') or shutil.which('wine')
+		if not wine or not Path(wine).exists():
+			raise HostError('psp2snc.exe and CA78K0R are Windows programs, and Wine is not '
+					'installed (or set WINE to the wine program)')
+		os.environ.setdefault('WINEDEBUG', '-all')
+		os.environ.setdefault('WINEDLLOVERRIDES', _WINE_DISABLED_SERVICES)
+		# Keep a persistent wineserver alive between compiles, and only run wineboot when
+		# the prefix has never been initialized (avoiding repeated winedevice/services spawns).
+		server = Path(wine).with_name('wineserver')
+		quiet = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+		pfx = Path(os.environ.get('WINEPREFIX') or (Path.home() / '.wine'))
+		if server.exists() and subprocess.run([str(server), '-p'], **quiet).returncode == 0:
+			if not (pfx / 'system.reg').is_file():
+				subprocess.run([wine, 'wineboot'], **quiet)
+		_checked['wine'] = wine
+		return wine
 
 
 def windows_path(p):
