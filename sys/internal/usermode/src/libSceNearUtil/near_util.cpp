@@ -799,7 +799,7 @@ SceInt32 NEAR_API(DeleteGift)(SceNearGiftId giftId)
 	return 0;
 }
 
-SceInt32 NEAR_API(GetDiscoveredGifts)(SceUInt32 *pArraySize,
+__attribute__((noinline)) SceInt32 NEAR_API(GetDiscoveredGifts)(SceUInt32 *pArraySize,
 				      SceNearGiftDiscoveringId **ppGiftDiscoveringIdArray)
 {
 	if (!g_initialized)
@@ -961,7 +961,7 @@ SceInt32 NEAR_API(OpenDiscoveredGiftImage)(SceNearGiftDiscoveringId giftDiscover
 	return SCE_NEAR_ERROR_FILE_OPEN_NUM;
 }
 
-SceInt32 NEAR_API(ReadDiscoveredGiftImage)(SceNearGiftDiscoveringId giftDiscoveringId,
+__attribute__((noinline)) SceInt32 NEAR_API(ReadDiscoveredGiftImage)(SceNearGiftDiscoveringId giftDiscoveringId,
 					   void *pBuf, SceSize length, SceOff offset)
 {
 	if (!g_initialized)
@@ -1024,7 +1024,7 @@ SceInt32 NEAR_API(OpenReceivedGiftData)(SceNearGiftDiscoveringId giftDiscovering
 	return SCE_NEAR_ERROR_FILE_OPEN_NUM;
 }
 
-SceInt32 NEAR_API(ReadReceivedGiftData)(SceNearGiftDiscoveringId giftDiscoveringId,
+__attribute__((noinline)) SceInt32 NEAR_API(ReadReceivedGiftData)(SceNearGiftDiscoveringId giftDiscoveringId,
 					void *pBuf, SceSize length, SceOff offset)
 {
 	if (!g_initialized)
