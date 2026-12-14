@@ -40,8 +40,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/ces_context.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/ces_ucs_callback.c
 	${PSP2_SRC}/vsh/app/shell/src/filelist/basic_visualizer.cpp
-	${PSP2_SRC}/vsh/app/shell/console_info/console_info_store.cpp
-	${PSP2_SRC}/vsh/app/shell/console_info/console_info_file.cpp
+	${PSP2_SRC}/vsh/app/shell/src/console_info/console_info_store.cpp
+	${PSP2_SRC}/vsh/app/shell/src/console_info/console_info_file.cpp
 	src/avch_module.cpp
 	${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	${PSP2_SRC}/toolchains/libsnc/i32ops.c

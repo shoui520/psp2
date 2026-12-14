@@ -13,7 +13,7 @@
 #include <dbutil/connection.h>
 #include <dbutil/statement.h>
 #include "console_info.h"
-#include "../src/livespace_db/livespace_db_internal.h"
+#include "../livespace_db/livespace_db_internal.h"
 
 PAF_VECTOR_NOINLINE_PUSH_BACK(LsdbValue, paf::allocator<LsdbValue>)
 

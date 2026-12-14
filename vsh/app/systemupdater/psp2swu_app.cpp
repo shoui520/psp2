@@ -1,6 +1,6 @@
 /*
  * SwuApplication and entry point main() for pup:psp2swu.self
- * (sys/internal/usermode/src/psp2swu/psp2swu_app.cpp).
+ * (vsh/app/systemupdater/psp2swu_app.cpp).
  */
 #include <stddef.h>
 #include <scetypes.h>

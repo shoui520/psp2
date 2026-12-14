@@ -16,7 +16,7 @@
 #include <common/main_thread_call_list.h>
 #include <inputdevice/inputdevice.h>
 #include <kernel/threadmgr.h>
-#include "shell.h"
+#include "../../shell.h"
 #include "ime_service.h"
 
 using namespace paf;

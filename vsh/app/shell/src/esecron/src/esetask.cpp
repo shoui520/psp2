@@ -31,7 +31,7 @@
 #include "../include/esehttp.hpp"
 
 #include "shell.h"
-#include "console_info/console_info.h"
+#include "src/console_info/console_info.h"
 #include "src/livespace_db/lsdb_keys.h"
 #include "src/livespace_db/livespace_db_internal.h"
 #include "bgdl_api.h"

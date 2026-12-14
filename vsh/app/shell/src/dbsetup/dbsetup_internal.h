@@ -7,7 +7,7 @@
 
 #include <scetypes.h>
 #include <std/string>
-#include "../../console_info/console_info.h"
+#include "../console_info/console_info.h"
 #include "../np/manager/np_manager_core.h"
 
 namespace dbutil {

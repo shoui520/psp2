@@ -4,7 +4,7 @@
  * SceShellTeleport (0x813A1E34..0x813A6123).
  */
 #include "teleport_internal.h"
-#include "../../console_info/console_info.h"
+#include "../console_info/console_info.h"
 #include <bXCe/bxce_internal.h>
 #include <kernel/iofilemgr.h>
 #include <std/ctype.h>

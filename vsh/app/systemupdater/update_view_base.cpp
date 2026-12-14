@@ -1,5 +1,5 @@
 /*
- * UpdateViewBase (sys/internal/usermode/src/psp2swu/update_view_base.cpp).
+ * UpdateViewBase (vsh/app/systemupdater/update_view_base.cpp).
  */
 #include <scetypes.h>
 #include "cui/cui_view.h"

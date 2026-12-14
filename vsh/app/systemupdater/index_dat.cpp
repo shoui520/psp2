@@ -1,6 +1,6 @@
 /*
  * vs0:vsh/etc/index.dat reader and build-number verification
- * (sys/internal/usermode/src/psp2swu/index_dat.cpp).
+ * (vsh/app/systemupdater/index_dat.cpp).
  */
 #include <stddef.h>
 #include <scetypes.h>

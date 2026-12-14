@@ -1,5 +1,5 @@
 /*
- * UpdateCuiView (sys/internal/usermode/src/psp2swu/update_cui_view.cpp):
+ * UpdateCuiView (vsh/app/systemupdater/update_cui_view.cpp):
  * double-buffered CDRAM framebuffer and libdbgfont console output for CUI-mode
  * system software updates.
  */

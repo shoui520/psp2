@@ -27,9 +27,9 @@
 #include <driver/bt_registered.h>
 #include "shell.h"
 #include "plugins.h"
-#include "../theme.h"
+#include "../../theme.h"
 #include "console_info.h"
-#include "../src/livespace_db/livespace_db_internal.h"
+#include "../livespace_db/livespace_db_internal.h"
 
 using namespace paf;
 

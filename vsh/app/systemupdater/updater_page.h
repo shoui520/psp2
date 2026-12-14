@@ -1,6 +1,6 @@
 /*
  * Updater GUI pages and wizard controller
- * (sys/internal/usermode/src/psp2swu/updater_page.h):
+ * (vsh/app/systemupdater/updater_page.h):
  * ProgressPage, UpdaterMessagePage, and UpdaterGuiController managing the
  * PageWizard stack for updater_plugin.
  */

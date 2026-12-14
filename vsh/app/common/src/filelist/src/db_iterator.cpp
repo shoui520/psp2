@@ -2,7 +2,7 @@
  * DBConnectionHolder, DBIterator, DBListControlIterator, DBResultIterator,
  * DBBasicResultIterator, DBIteratorFactory, DBBasicIteratorFactory, DBRecordAccessor.
  */
-#include "db_filelist.h"
+#include "../db_filelist.h"
 
 #include <sce_atomic.h>
 #include <sqlite3.h>

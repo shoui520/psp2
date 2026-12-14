@@ -10,7 +10,7 @@
 #include <np/np_common.h>
 #include <std/string>
 #include "../ipc/np_ipc_internal.h"
-#include "../../../console_info/console_info.h"
+#include "../../console_info/console_info.h"
 
 /* SceNpManager internal error codes */
 #define NP_MGR_ERR_ALREADY_INIT		-2141911807	/* 0x80550501 */

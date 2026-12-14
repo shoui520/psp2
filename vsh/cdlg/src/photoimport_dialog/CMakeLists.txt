@@ -20,12 +20,12 @@ psp2_module(vs0_sys_external_libcdlg_photoimport KIND user COMPILER snc SOURCES
 	../photoreview_dialog/src/plugin_app.cpp
 	../savedata_dialog/basic_segment_source.cpp
 	../savedata_dialog/basic_visualizer.cpp
-	../../../app/common/src/filelist/db_manager.cpp
-	../../../app/common/src/filelist/db_iterator.cpp
-	../../../app/common/src/filelist/db_cell_source.cpp
-	../../../app/common/src/filelist/db_result_iterator32.cpp
-	../../../app/common/src/filelist/db_visualizer.cpp
-	../../../app/common/src/filelist/basic_selection_manager.cpp
+	../../../app/common/src/filelist/src/db_manager.cpp
+	../../../app/common/src/filelist/src/db_iterator.cpp
+	../../../app/common/src/filelist/src/db_cell_source.cpp
+	../../../app/common/src/filelist/src/db_result_iterator32.cpp
+	../../../app/common/src/filelist/src/db_visualizer.cpp
+	../../../app/common/src/filelist/src/basic_selection_manager.cpp
 	../companion_dialog/src/furl_stack.cpp
 	../../../app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
 	../../../../sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c

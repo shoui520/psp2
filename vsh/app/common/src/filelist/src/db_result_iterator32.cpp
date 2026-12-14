@@ -1,7 +1,7 @@
 /*
  * DBResultIterator32, DBDCNDelegator32, and DBMultistageIteratorFactory32.
  */
-#include "db_filelist.h"
+#include "../db_filelist.h"
 
 #include <sce_atomic.h>
 #include <common/shared_string.h>

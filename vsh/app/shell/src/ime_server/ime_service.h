@@ -21,7 +21,7 @@
 #include <ipmi/server.h>
 #include <ipmi/session.h>
 #include <std/string.h>
-#include "exclusive_func.h"
+#include "../../exclusive_func.h"
 
 /* the service's errors (PLACEHOLDER names) */
 #define IME_SERVICE_ERROR_INVALID_PARAM		(-2146433136)	/* 0x80100790 */

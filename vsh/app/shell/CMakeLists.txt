@@ -340,24 +340,24 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/coldboot_plugin/src/coldboot_plugin.cpp
 	src/coldboot_plugin/src/coldboot_interface.cpp
 	src/coldboot_plugin/src/coldboot.cpp
-	console_info/console_info_init.cpp
-	console_info/console_info.cpp
-	console_info/console_info_record.cpp
-	console_info/console_info_entries.cpp
-	console_info/console_info_mi.cpp
-	console_info/console_info_mi_proc.cpp
-	console_info/console_info_proc_file.cpp
-	console_info/console_info_ns.cpp
-	console_info/console_info_ci_fields.cpp
-	console_info/console_info_ci_media.cpp
-	console_info/console_info_sender.cpp
-	console_info/console_info_send_data_job.cpp
-	console_info/console_info_proc_log.cpp
-	console_info/console_info_media_info_writer_job.cpp
-	console_info/console_info_ci.cpp
-	console_info/console_info_ci_values.cpp
-	console_info/console_info_ci_files.cpp
-	console_info/console_info_uc.cpp
+	src/console_info/console_info_init.cpp
+	src/console_info/console_info.cpp
+	src/console_info/console_info_record.cpp
+	src/console_info/console_info_entries.cpp
+	src/console_info/console_info_mi.cpp
+	src/console_info/console_info_mi_proc.cpp
+	src/console_info/console_info_proc_file.cpp
+	src/console_info/console_info_ns.cpp
+	src/console_info/console_info_ci_fields.cpp
+	src/console_info/console_info_ci_media.cpp
+	src/console_info/console_info_sender.cpp
+	src/console_info/console_info_send_data_job.cpp
+	src/console_info/console_info_proc_log.cpp
+	src/console_info/console_info_media_info_writer_job.cpp
+	src/console_info/console_info_ci.cpp
+	src/console_info/console_info_ci_values.cpp
+	src/console_info/console_info_ci_files.cpp
+	src/console_info/console_info_uc.cpp
 	np_friend.cpp
 	np_friend_storage.cpp
 	np_friend_storage_heap.cpp
@@ -397,9 +397,9 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/download_plugin/src/download_service.cpp
 	src/download_plugin/src/download_service_drm.cpp
 	src/download_plugin/src/podl_cache.cpp
-	ime_service.cpp
+	src/ime_server/ime_service.cpp
 	exclusive_func_ime.cpp
-	ime_config.cpp
+	src/ime_server/ime_config.cpp
 	src/impose_plugin/src/impose_plugin.cpp
 	src/impose_plugin/src/impose.cpp
 	src/impose_plugin/src/impose_parental_control.cpp
@@ -832,8 +832,8 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/livespace_db/theme_param.cpp
 	src/remotedownload/remote_download_lib.cpp
 	src/liblocation/src/location_service/gps_emulator.cpp
-	console_info/console_info_store.cpp
-	console_info/console_info_file.cpp
+	src/console_info/console_info_store.cpp
+	src/console_info/console_info_file.cpp
 	${PSP2_SRC}/sys/internal/kernel/src/gcauthmgr/rsa_verify.c
 	${PSP2_SRC}/sys/internal/kernel/src/gcauthmgr/rsa_digest.c
 	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_public_operation.c

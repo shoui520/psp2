@@ -1,5 +1,5 @@
 /*
- * SwuApplication (sys/internal/usermode/src/psp2swu/psp2swu_app.h):
+ * SwuApplication (vsh/app/systemupdater/psp2swu_app.h):
  * main controller for pup:psp2swu.self. Manages updater_core initialization,
  * view selection (GUI vs CUI), PUP verification and flashing, update mode flag
  * transitions, and SwInfo reporting.

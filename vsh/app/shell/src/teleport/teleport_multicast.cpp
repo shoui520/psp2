@@ -15,7 +15,7 @@
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <timer/timerlistenerlist.h>
-#include "../../console_info/console_info.h"
+#include "../console_info/console_info.h"
 
 extern "C" {
 int SceShell_2E0B6FA6(void (*callback)(SceInt32, SceInt32, SceInt32, SceInt32, SceInt32, void *),

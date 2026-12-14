@@ -57,7 +57,7 @@
 #include "../../../boot.h"
 #include "../../../plugins.h"
 #include "../../../bgdl_api.h"
-#include "../../../console_info/console_info.h"
+#include "../../console_info/console_info.h"
 #include "../../nsx/nsx_internal.h"
 #include "../../esecron/include/eseutil.hpp"
 #include "../../indicator_plugin/src/indicator_interface.h"

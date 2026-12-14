@@ -1,6 +1,6 @@
 /*
  * vs0:vsh/etc/index.dat reader and build-number verification
- * (sys/internal/usermode/src/psp2swu/index_dat.h):
+ * (vsh/app/systemupdater/index_dat.h):
  * decrypts and authenticates vs0:vsh/etc/index.dat, parses its key/value
  * rows, verifies the release version against SceSblSsUpdateMgr, and reads the
  * installed device version and VSH build number.

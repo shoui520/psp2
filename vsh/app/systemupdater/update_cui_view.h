@@ -1,5 +1,5 @@
 /*
- * UpdateCuiView (sys/internal/usermode/src/psp2swu/update_cui_view.h):
+ * UpdateCuiView (vsh/app/systemupdater/update_cui_view.h):
  * text-mode system updater view rendered to CDRAM framebuffers via libdbgfont
  * when psp2swu runs in non-GUI mode.
  */

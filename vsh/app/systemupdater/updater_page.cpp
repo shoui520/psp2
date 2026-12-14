@@ -1,6 +1,6 @@
 /*
  * Updater GUI pages and wizard controller
- * (sys/internal/usermode/src/psp2swu/updater_page.cpp).
+ * (vsh/app/systemupdater/updater_page.cpp).
  */
 #include <stddef.h>
 #include <std/new>

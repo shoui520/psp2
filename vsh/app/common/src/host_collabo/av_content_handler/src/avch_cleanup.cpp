@@ -15,7 +15,7 @@
 #include <kernel/sysmodule.h>
 #include <kernel/sysmodule_ids.h>
 #include "avch_internal.h"
-#include "../../../../../shell/console_info/console_info.h"
+#include "../../../../../shell/src/console_info/console_info.h"
 
 /* the cleanup context's magic ("50") */
 #define HOST_AVCH_CLEANUP_MAGIC		0x3035

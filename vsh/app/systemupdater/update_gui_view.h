@@ -1,5 +1,5 @@
 /*
- * UpdateGuiView (sys/internal/usermode/src/psp2swu/update_gui_view.h):
+ * UpdateGuiView (vsh/app/systemupdater/update_gui_view.h):
  * PAF-based GUI system updater view hosting common_resource.rco and
  * updater_plugin.rco.
  */

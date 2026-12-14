@@ -1,5 +1,5 @@
 /*
- * UpdateGuiView (sys/internal/usermode/src/psp2swu/update_gui_view.cpp).
+ * UpdateGuiView (vsh/app/systemupdater/update_gui_view.cpp).
  */
 #include <stddef.h>
 #include <scetypes.h>

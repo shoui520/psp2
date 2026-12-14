@@ -1,6 +1,6 @@
 /*
  * updater_plugin callbacks, error dialog presentation, progress bar updates,
- * and remaining-time display (sys/internal/usermode/src/psp2swu/updater_plugin.cpp).
+ * and remaining-time display (vsh/app/systemupdater/updater_plugin.cpp).
  */
 #include <stddef.h>
 #include <scetypes.h>

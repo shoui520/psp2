@@ -4,7 +4,7 @@ enable_language(CXX)
 set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml vsh/app/common/src/dbutil/exports.yml)
 psp2_module(vs0_sys_external_libcdlg_videoimport KIND user COMPILER snc SOURCES
 	src/videoimport_dialog_plugin.cpp
-	../../../app/common/src/filelist/db_manager.cpp
+	../../../app/common/src/filelist/src/db_manager.cpp
 	../photoreview_dialog/src/gui_dialog.cpp
 	../photoreview_dialog/src/event_dispatcher.cpp
 	../photoreview_dialog/src/dialog_page.cpp
@@ -19,11 +19,11 @@ psp2_module(vs0_sys_external_libcdlg_videoimport KIND user COMPILER snc SOURCES
 	../near_dialog/near_dialog_util.cpp
 	../savedata_dialog/basic_segment_source.cpp
 	../savedata_dialog/basic_visualizer.cpp
-	../../../app/common/src/filelist/db_iterator.cpp
-	../../../app/common/src/filelist/db_cell_source.cpp
-	../../../app/common/src/filelist/db_result_iterator32.cpp
-	../../../app/common/src/filelist/db_visualizer.cpp
-	../../../app/common/src/filelist/basic_selection_manager.cpp
+	../../../app/common/src/filelist/src/db_iterator.cpp
+	../../../app/common/src/filelist/src/db_cell_source.cpp
+	../../../app/common/src/filelist/src/db_result_iterator32.cpp
+	../../../app/common/src/filelist/src/db_visualizer.cpp
+	../../../app/common/src/filelist/src/basic_selection_manager.cpp
 	src/video_cell_source.cpp
 	src/video_visualizer.cpp
 	../../../app/common/src/dbutil/collator.cpp

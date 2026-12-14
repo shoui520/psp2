@@ -11,7 +11,7 @@
 #include <graphics/surface/surface_pool.h>
 #include <plugin.h>
 #include "exclusive_func.h"
-#include "ime_service.h"
+#include "src/ime_server/ime_service.h"
 
 using namespace paf;
 

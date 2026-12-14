@@ -57,10 +57,10 @@ psp2_module(vs0_sys_external_np_message_contacts KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/shell/shell_text_util.cpp
 	${PSP2_SRC}/vsh/cdlg/src/savedata_dialog/basic_segment_source.cpp
 	${PSP2_SRC}/vsh/cdlg/src/savedata_dialog/basic_visualizer.cpp
-	${PSP2_SRC}/vsh/app/common/src/filelist/db_iterator.cpp
-	${PSP2_SRC}/vsh/app/common/src/filelist/db_result_iterator32.cpp
-	${PSP2_SRC}/vsh/app/common/src/filelist/db_cell_source.cpp
-	${PSP2_SRC}/vsh/app/common/src/filelist/db_visualizer.cpp
+	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_iterator.cpp
+	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_result_iterator32.cpp
+	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_cell_source.cpp
+	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_visualizer.cpp
 	${PSP2_SRC}/vsh/cdlg/src/savedata_dialog/null_cell_source.cpp
 	${FL_DLG}/fl_image_cache.cpp
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c

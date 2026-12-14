@@ -1,7 +1,7 @@
 /*
  * Shared SQLite/dbutil connection manager implementation (DBManager).
  */
-#include "db_manager.h"
+#include "../db_manager.h"
 
 #include <sqlite3.h>
 

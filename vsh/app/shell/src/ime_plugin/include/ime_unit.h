@@ -39,7 +39,7 @@ paf::memory::HeapAllocator *ImeGetStringHeap(void);
 class ImeFramework;
 ImeFramework *ImeGetFramework(void);
 
-/* Same layout as vsh/app/shell/ime_service.h */
+/* Same layout as vsh/app/shell/src/ime_server/ime_service.h */
 class ImeConfigInterface {
 public:
 	virtual int SetValue(SceUInt64 language, SceUInt32 key, int value) = 0;

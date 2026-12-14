@@ -1,5 +1,5 @@
 /*
- * UpdateViewBase (sys/internal/usermode/src/psp2swu/update_view_base.h):
+ * UpdateViewBase (vsh/app/systemupdater/update_view_base.h):
  * abstract interface shared by the CUI (dbgfont) and GUI (PAF) system updater
  * views, plus the common ExecuteUpdate sequence that verifies, updates, and
  * finalizes the update mode flag.

@@ -1,6 +1,6 @@
 /*
  * updater_plugin callbacks and progress/error UI
- * (sys/internal/usermode/src/psp2swu/updater_plugin.h).
+ * (vsh/app/systemupdater/updater_plugin.h).
  */
 #ifndef PSP2SWU_UPDATER_PLUGIN_H
 #define PSP2SWU_UPDATER_PLUGIN_H

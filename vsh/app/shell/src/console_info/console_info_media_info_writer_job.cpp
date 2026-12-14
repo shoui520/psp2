@@ -15,8 +15,8 @@
 #include "shell.h"
 #include "plugins.h"
 #include "console_info.h"
-#include "../src/applauncher_plugin/src/applauncher.h"
-#include "../src/livespace_db/livespace_db_internal.h"
+#include "../applauncher_plugin/src/applauncher.h"
+#include "../livespace_db/livespace_db_internal.h"
 
 using namespace paf;
 
