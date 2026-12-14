@@ -10,29 +10,30 @@ set(MODULE_IMPORT_NAMES
 	vsh/app/common/src/bXCe/exports.yml
 	vsh/lowlayer/src/shell_svc/exports.yml
 )
+set(settings_core ${PSP2_SRC}/vsh/app/settings/core)
 psp2_module(vs0_vsh_common_app_settings KIND user COMPILER snc SOURCES
 	app_settings_plugin.cpp
 	app_settings_xml_parser.cpp
-	xml_parser.cpp
-	element.cpp
-	element_schema.cpp
-	list_item_element.cpp
-	inifile_accessor.cpp
-	ui_manager.cpp
+	${settings_core}/generic_page/xml_parser.cpp
+	${settings_core}/generic_page/element.cpp
+	${settings_core}/generic_page/element_schema.cpp
+	${settings_core}/generic_page/list_item_element.cpp
+	${settings_core}/data_accessor/inifile_accessor.cpp
+	${settings_core}/ui_manager/ui_manager.cpp
 	${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
 	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
 	${PSP2_SRC}/vsh/app/common/src/auth_plugin/module.cpp
 	${PSP2_SRC}/vsh/cdlg/src/companion_dialog/src/furl_stack.cpp
 	app_settings_data_accessor.cpp
 	app_settings_xml_handler.cpp
-	xml_handler.cpp
-	settings_xml_parser.cpp
-	setting_list_element.cpp
-	page_stack.cpp
-	list_item_widget_factory.cpp
-	generic_page.cpp
-	page_frame.cpp
-	widget_factory.cpp
+	${settings_core}/generic_page/xml_handler.cpp
+	${settings_core}/generic_page/settings_xml_parser.cpp
+	${settings_core}/generic_page/setting_list_element.cpp
+	${settings_core}/ui_manager/page_stack.cpp
+	${settings_core}/generic_page/list_item_widget_factory.cpp
+	${settings_core}/generic_page/generic_page.cpp
+	${settings_core}/generic_page/page_frame.cpp
+	${settings_core}/generic_page/widget_factory.cpp
 	${PSP2_SRC}/vsh/app/common/src/auth_plugin/auth_plugin.cpp
 	${PSP2_SRC}/vsh/app/common/src/auth_plugin/auth_controller.cpp
 	${PSP2_SRC}/vsh/app/common/src/auth_plugin/change_passcode_controller.cpp
@@ -43,17 +44,17 @@ psp2_module(vs0_vsh_common_app_settings KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/common/src/auth_plugin/auth_view.cpp
 	${PSP2_SRC}/vsh/app/common/src/auth_plugin/dialog_auth_view.cpp
 	${PSP2_SRC}/vsh/app/common/src/auth_plugin/page_auth_view.cpp
-	settings_xml_handler.cpp
+	${settings_core}/generic_page/settings_xml_handler.cpp
 	${PSP2_SRC}/vsh/app/common/src/auth_plugin/passcode_model.cpp
 	${PSP2_SRC}/vsh/app/shell/shell_regmgr_error.cpp
-	element_factory.cpp
-	button_element.cpp
-	label_element.cpp
-	list_element.cpp
-	spacer_element.cpp
-	text_field_element.cpp
-	toggle_switch_element.cpp
-	user_custom_element.cpp
+	${settings_core}/generic_page/element_factory.cpp
+	${settings_core}/generic_page/button_element.cpp
+	${settings_core}/generic_page/label_element.cpp
+	${settings_core}/generic_page/list_element.cpp
+	${settings_core}/generic_page/spacer_element.cpp
+	${settings_core}/generic_page/text_field_element.cpp
+	${settings_core}/generic_page/toggle_switch_element.cpp
+	${settings_core}/generic_page/user_custom_element.cpp
 	${PSP2_SRC}/toolchains/libsnc/weak_calls.c
 	${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	${PSP2_SRC}/toolchains/libsnc/i32ops.c
@@ -61,6 +62,11 @@ psp2_module(vs0_vsh_common_app_settings KIND user COMPILER snc SOURCES
 	app_settings_init_array.cpp
 )
 target_include_directories(vs0_vsh_common_app_settings BEFORE PRIVATE
+	"${CMAKE_CURRENT_SOURCE_DIR}"
+	"${settings_core}"
+	"${settings_core}/data_accessor"
+	"${settings_core}/ui_manager"
+	"${settings_core}/generic_page"
 	"${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf"
 	"${PSP2_SRC}/sys/internal/usermode/src"
@@ -79,15 +85,15 @@ set_source_files_properties(${PSP2_SRC}/vsh/cdlg/src/companion_dialog/src/furl_s
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=28" COMPILE_DEFINITIONS FURL_STACK_REMOVE)
 # Sony's calls to same-file helpers stay out of line there (IniFileAccessor::parseBool,
 # AppSettings::initialize): only what is declared inline is inlined
-set_source_files_properties(app_settings_plugin.cpp inifile_accessor.cpp
+set_source_files_properties(app_settings_plugin.cpp ${settings_core}/data_accessor/inifile_accessor.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0")
 # Sony's element code calls map::operator[] out of line
-set_source_files_properties(element.cpp PROPERTIES COMPILE_DEFINITIONS "PAF_MAP_NOINLINE_INDEX")
-set_source_files_properties(element_schema.cpp PROPERTIES COMPILE_DEFINITIONS "PAF_SET_ALLOCATOR_CTOR;PAF_TREE_ERASE_KEY_UNCHECKED")
+set_source_files_properties(${settings_core}/generic_page/element.cpp PROPERTIES COMPILE_DEFINITIONS "PAF_MAP_NOINLINE_INDEX")
+set_source_files_properties(${settings_core}/generic_page/element_schema.cpp PROPERTIES COMPILE_DEFINITIONS "PAF_SET_ALLOCATOR_CTOR;PAF_TREE_ERASE_KEY_UNCHECKED")
 # the settings XML handler calls placement new out of line
-set_source_files_properties(settings_xml_handler.cpp PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0")
+set_source_files_properties(${settings_core}/generic_page/settings_xml_handler.cpp PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0")
 # the list's loops copy their vector iterators; the parser compares with string::compare
-set_source_files_properties(list_element.cpp settings_xml_parser.cpp
+set_source_files_properties(${settings_core}/generic_page/list_element.cpp ${settings_core}/generic_page/settings_xml_parser.cpp
 	PROPERTIES COMPILE_DEFINITIONS "PAF_VECTOR_EXACT_ITERATOR")
 # the parental control and screen lock passcode pages: auth_plugin.suprx's sources, as it builds them
 set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/auth_plugin/auth_plugin.cpp
@@ -95,7 +101,7 @@ set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/auth_plugin/auth_plug
 set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/auth_plugin/module.cpp
 	PROPERTIES COMPILE_DEFINITIONS AUTH_PLUGIN_LINKED_IN)
 # the UI loads the passcode plugin with its callbacks, and opens the popup lists as they are built
-set_source_files_properties(ui_manager.cpp
+set_source_files_properties(${settings_core}/ui_manager/ui_manager.cpp
 	PROPERTIES COMPILE_DEFINITIONS "AUTH_PLUGIN_LINKED_IN;POPUP_LIST_VIEW_INLINE_DTOR;POPUP_LIST_VIEW_INLINE_VECTOR_DTORS;PAF_STRING_ASSIGN_CSTR_ALWAYS_INLINE;PAF_STRING_ALWAYS_INLINE_CTOR_CSTR;PAF_WIDGET_NOINLINE_SETCLIPCHILDREN")
 # Sony linked with psp2ld --strip-unused: a section per SNC function, and --gc-sections
 target_compile_definitions(vs0_vsh_common_app_settings PRIVATE PSP2_STRIP_UNUSED)
