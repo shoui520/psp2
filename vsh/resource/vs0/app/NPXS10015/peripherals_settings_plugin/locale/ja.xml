@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="コントローラー番号" id="msg_controller_number" />
   <string src="振動を有効にする" id="msg_enable_vibration" />
-  <string src="Bluetooth®機器に接続できませんでした。" id="0x165439C8" />
-  <string src="Bluetooth®機器に接続できませんでした。&#xA;Bluetooth®機器は%1台までしか本機に登録できません。" id="0x240A5F0A" />
-  <string src="時間内にBluetooth®機器に接続できませんでした。" id="0x2643FD75" />
-  <string src="本機が対応しているプロファイルが見つかりませんでした。" id="0x6D350B5E" />
-  <string src="パスキーが間違っているか、Bluetooth®機器から接続をキャンセルされました。" id="0xEC65CF7E" />
+  <string src="Bluetooth®機器に接続できませんでした。" id="msg_error_bt_device_connect" />
+  <string src="Bluetooth®機器に接続できませんでした。&#xA;Bluetooth®機器は%1台までしか本機に登録できません。" id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="時間内にBluetooth®機器に接続できませんでした。" id="msg_error_bt_device_connect_timeout" />
+  <string src="本機が対応しているプロファイルが見つかりませんでした。" id="msg_error_connect_no_supported_profile" />
+  <string src="パスキーが間違っているか、Bluetooth®機器から接続をキャンセルされました。" id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="外付けキーボード" id="msg_external_keyboard" />
   <string src="速い" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Şu uygulama kapatılacak." id="0xDBD996D0" />
+  <string src="Şu uygulama kapatılacak." id="msg_close_following_application" />
   <string src="Bu uygulamayla kullanılabilecek kayıtlı veri yok.&#xA;Kullanmak istediğiniz kayıtlı veri PS Vita kartındaysa, LiveArea™ ekranındaki &quot;kayıtlı verileri içe aktar&quot; simgesini seçin." id="0x1B884F44" />
   <string src="Bu işlemi yapmak için bu sisteme hafıza kartı takmanız gerekir." id="0xF022D7C1" />
   <string src="Diğer uygulamalara ait kayıtlı verileri kullanmak için bu sisteme hafıza kartı takmanız gerekir." id="0x9A7F2947" />

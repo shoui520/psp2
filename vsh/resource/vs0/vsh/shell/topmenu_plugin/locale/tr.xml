@@ -5,7 +5,7 @@
   <string src="Bu uygulama sona erdi ve başlatılamıyor.&#xA;PlayStation®Store'a bakmak istiyor musunuz?" id="0xF3FACBC8" />
   <string src="Sohbet ses girişi ve çıkışı [%1] uygulamasına geçiş yaptı." id="0xD61086CD" />
   <string src="Sistem, değişiklikleri ayarlarınıza uygulamak için kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" id="0xD9C87BDD" />
-  <string src="Şu uygulama kapatılacak." id="0xDBD996D0" />
+  <string src="Şu uygulama kapatılacak." id="msg_close_following_application" />
   <string src="Ağ oturumu kapatılacak; LiveArea™ ekranına geri döneceksiniz.&#xA;Devam etmek istiyor musunuz?" id="0x3C7A21CB" />
   <string src="Bu içeriğin başlama tarihi henüz gelmedi ve kullanılamıyor." id="0xE1CCB7A5" />
   <string src="Bu uygulamanın başlama tarihi henüz gelmedi ve kullanılamıyor." id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="Bu uygulama başlatılamıyor.&#xA;Uygulamayı [PS Store] içinde [İndirme Listesi] seçeneğinden tekrar indirmeniz gerekiyor." id="0x1DF465B7" />
   <string src="Giriş ekranına gidin, [Ayarlar] &gt; [PlayStation™Network] &gt; [Sistem Etkinleştirme] seçeneklerini belirleyin, bu sistemi etkinleştirin, ardından uygulamanın kurulumunu yapın. Bildirim listesinden bu uygulamanın bildirimini seçerek uygulamanın kurulumunu yapabilirsiniz." id="0xC1223B2B" />
   <string src="Bu uygulama başlatılamıyor.&#xA;Bu uygulamanın sahibi başka bir oyuncu." id="0x3CD248DC" />
-  <string src="Bu uygulamayı kullanmak için PlayStation™Network'e giriş yapmanız gerekiyor." id="0xF7B36199" />
+  <string src="Bu uygulamayı kullanmak için PlayStation™Network'e giriş yapmanız gerekiyor." id="msg_error_application_signin_required" />
   <string src="Kayıtlı veriler geri yüklenemedi.&#xA;&#xA;Bu uygulamayı başlatmak için kayıtlı verilerinizi silmeniz gerekir. Kayıtlı verilerinizi silerseniz, uygulamayı baştan başlatmanız gerekecek.&#xA;Kayıtlı verileri silmek istiyor musunuz?" id="0x3367D528" />
   <string src="PS Vita kartındaki bir dosya bozuk." id="0x33045A31" />
   <string src="Sistem etkinleştirilemedi.&#xA;Hesabınızda oyun içeriği için etkinleştirilmiş %1 taşınabilir cihaz zaten var. Bu sistemi etkinleştirmek için öncelikle diğer taşınabilir cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="Uygulama bulunamadı." id="0x351AC947" />
   <string src="Hafıza kartı takılı değil." id="msg_error_no_mc" />
   <string src="Hafıza kartı takılı değil.&#xA;Bu uygulamadaki ilerlemeniz kaydedilmeyecek.&#xA;Bir uygulama kullanırken hafıza kartı takamazsınız.&#xA;&#xA;Bu uygulamayı yine de başlatmak istiyor musunuz?" id="0x93B8400D" />
-  <string src="Şu uygulamada bir hata oluştu." id="0x6EC23E40" />
-  <string src="Sistem yazılımında bir hata oluştu." id="0xBA7C7BCE" />
+  <string src="Şu uygulamada bir hata oluştu." id="msg_error_occurred_following_application" />
+  <string src="Sistem yazılımında bir hata oluştu." id="msg_error_occurred_system_software" />
   <string src="Ebeveyn kontrolleri nedeniyle bu uygulamanın kullanımına izin verilmiyor." id="0x073B4655" />
   <string src="Ebeveyn kontrolleri nedeniyle bu içeriğin kullanımına izin verilmiyor." id="0x0305CB59" />
   <string src="Sistem etkinleştirilemedi.&#xA;Hesabınızda zaten PlayStation®Mobile için etkinleştirilmiş %1 cihaz var. Bu sistemi etkinleştirmek için öncelikle bu cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0x71FCAB00" />

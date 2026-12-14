@@ -70,7 +70,7 @@
   <string src="Det aktuella spelet återställs och skiva %1 startar." id="0xE09DA907" />
   <string src="Högerspak" id="msg_right_stick" />
   <string src="Vill du spara det här skärmklippet på minneskortet?" id="0xA797D183" />
-  <string src="Sparar...&#xA;Vänta." id="0x626B14CA" />
+  <string src="Sparar...&#xA;Vänta." id="msg_saving_pls_wait" />
   <string src="Skärmläge" id="msg_screen_mode" />
   <string src="Skärmklipp" id="msg_screenshot" />
   <string src="Välj en knapp." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="Kan inte byta skivor.&#xA;Spelet uppmanade dig inte att byta skivor. Välj [Återställ spelet] om du vill starta ett spel på en annan skiva." id="0xC9FBAEA6" />
   <string src="Kan inte byta skivor.&#xA;Välj [Återställ spelet] om du vill starta ett spel på en annan skiva." id="0xDC48BDF1" />
   <string src="Växla läge" id="0xBA0FB414" />
-  <string src="Vill du skriva över dessa sparade data?" id="0x5DA6CA98" />
+  <string src="Vill du skriva över dessa sparade data?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Volymjustering" id="msg_volume_adjustment" />
   <string src="Zoom" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

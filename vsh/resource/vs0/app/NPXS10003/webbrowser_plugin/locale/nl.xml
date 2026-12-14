@@ -19,7 +19,7 @@
   <string src="Map maken" id="msg_create_folder" />
   <string src="De geselecteerde bladwijzers worden verwijderd." id="0x548E79E8" />
   <string src="Cookies verwijderen" id="msg_delete_cookies" />
-  <string src="Alle cookies worden verwijderd." id="0x9588C750" />
+  <string src="Alle cookies worden verwijderd." id="msg_delete_cookies_conf" />
   <string src="Bewerken" id="msg_edit_vb" />
   <string src="Flash® Player inschakelen" id="msg_enable_flash_player" />
   <string src="JavaScript inschakelen" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="Kan de geschiedenis niet wissen." id="0x9C88E2D7" />
   <string src="Kan niet meer mappen maken." id="0x1FB564E1" />
   <string src="Kan sommige bladwijzers niet verwijderen." id="0x70D19287" />
-  <string src="Kan de pagina niet weergeven." id="0xE31B13AA" />
+  <string src="Kan de pagina niet weergeven." id="msg_error_display_page" />
   <string src="Kan de pagina niet weergeven.&#xA;Probeer de volgende applicatie te sluiten als je de pagina wilt weergeven." id="0x526227F6" />
   <string src="Kan niet opslaan." id="msg_error_save" />
   <string src="Geschiedenis" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="Er zijn geen bladwijzers." id="0xB8AD56AB" />
   <string src="Er is geen geschiedenis." id="msg_no_history" />
   <string src="Openen in een nieuw venster" id="msg_open_in_new_window" />
-  <string src="Openen" id="0x113068C8" />
+  <string src="Openen" id="msg_open_vb" />
   <string src="Beveiliging" id="msg_pc_security" />
   <string src="Afbeelding opslaan" id="msg_save_image" />
   <string src="Zoeken" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="Instellingen" id="msg_settings" />
   <string src="Delen op Twitter" id="msg_share_on_twitter" />
   <string src="Sorteren" id="msg_sort" />
-  <string src="Starten" id="0xDB6A2C26" />
+  <string src="Starten" id="msg_start_vb" />
   <string src="Trend Micro Web Security" id="msg_trendmicro" />
   <string src="Aanwijzer gebruiken" id="msg_use_pointer" />
   <string src="Als je op de L- of R-toets terwijl je het scherm aanraakt, wordt er een aanwijzer weergegeven onder je vinger. Wanneer je je vinger optilt van het scherm, wordt de locatie onder de aanwijzer geselecteerd." id="0xB4A12CEE" />

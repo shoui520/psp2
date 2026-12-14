@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Dette programmet vil bli avsluttet etter %1 minutter." id="0x6F6BB579" />
-  <string src="Programmet er oppdatert." id="0xB64C92FB" />
+  <string src="Programmet er oppdatert." id="msg_application_updated" />
   <string src="Tilbake" id="msg_back" />
   <string src="Velg bakgrunn for siden." id="msg_choose_background_page" />
   <string src="Opprett mappe" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="Det finnes ingen historikk." id="msg_no_history" />
   <string src="Ingen tidsgrense" id="msg_no_time_limit" />
   <string src="Ingen" id="msg_none" />
-  <string src="Åpne" id="0x113068C8" />
+  <string src="Åpne" id="msg_open_vb" />
   <string src="Foreldrekontroll" id="msg_parental_controls" />
   <string src="Strøm" id="msg_power" />
   <string src="PSM runtime-pakke" id="msg_psm_runtime" />

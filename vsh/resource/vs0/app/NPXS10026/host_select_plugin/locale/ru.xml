@@ -38,7 +38,7 @@
   <string src="Регистрация устройства" id="msg_register_device" />
   <string src="Устройство зарегистрировано." id="0x1261602B" />
   <string src="Подключаемое устройство должно быть зарегистрировано в этой системе." id="0x13F923AB" />
-  <string src="Зарегистрировать" id="0x2225E0F2" />
+  <string src="Зарегистрировать" id="msg_register_vb" />
   <string src="Идет регистрация...&#xA;Подождите." id="msg_registering" />
   <string src="Выберите устройство для подключения." id="msg_select_device" />
   <string src="Выберите способ подключения к устройству." id="0x1A651D5E" />

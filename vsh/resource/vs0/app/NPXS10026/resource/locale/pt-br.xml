@@ -9,7 +9,7 @@
   <string src="Fazer backup" id="msg_backup" />
   <string src="Backup concluído." id="0x8EA41287" />
   <string src="Backup concluído.&#xA;Alguns arquivos estão corrompidos, não foi possível fazer o backup deles." id="0x5985F47A" />
-  <string src="Deseja fazer backup dos dados salvos no cartão de memória e no armazenamento desse sistema no dispositivo conectado?" id="0x63B78BCE" />
+  <string src="Deseja fazer backup dos dados salvos no cartão de memória e no armazenamento desse sistema no dispositivo conectado?" id="msg_backup_conf" />
   <string src="Não é possível salvar mais arquivos de backup.&#xA;O sistema substituirá o seguinte arquivo.&#xA;Deseja continuar?" id="0x44106B8B" />
   <string src="Utilitário de backup" id="msg_backup_utility" />
   <string src="Faz backup dos dados salvos no cartão de memória e no armazenamento desse sistema no dispositivo conectado. Se você restaurar o arquivo de backup em outro sistema PS Vita ou sistema PS TV, o uso de alguns itens de conteúdo poderá ser restringido. Para saber detalhes, consulte o guia do usuário." id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="Restaurando...&#xA;Não desligue o sistema nem remova o cartão de memória durante a restauração. Além disso, não desconecte o sistema da rede." id="0xAAE791B5" />
   <string src="Deseja cancelar o backup?" id="0x9F0E1923" />
   <string src="Deseja cancelar a restauração?" id="0x699CB777" />
-  <string src="Alterar" id="0xC42E7497" />
+  <string src="Alterar" id="msg_change_vb" />
   <string src="Limpar tudo" id="msg_clear_all" />
   <string src="O sistema fechará todos os aplicativos em uso.&#xA;Deseja continuar?" id="msg_close_applications_conf" />
   <string src="Conectar a um PC" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="Email" id="msg_email" />
   <string src="Não foi possível fazer backup dos dados." id="0xCA5D7A4B" />
   <string src="Não foi possível fazer backup dos dados.&#xA;Há um limite para o tamanho dos arquivos que podem ser salvos na mídia de armazenamento conectada." id="0x1757778A" />
-  <string src="O nível da bateria está baixo.&#xA;É recomendável conectar o adaptador CA e carregar a bateria antes de realizar essa operação." id="0x164188BF" />
+  <string src="O nível da bateria está baixo.&#xA;É recomendável conectar o adaptador CA e carregar a bateria antes de realizar essa operação." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="Não foi possível conectar-se à mídia de armazenamento do PC." id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="Restaurar" id="msg_restore" />
   <string src="O sistema foi restaurado a partir dos dados de backup, mas alguns conteúdos dos aplicativos a seguir podem não ter sido restaurados." id="0xE1B8E5D3" />
   <string src="Dados salvos" id="msg_saveddata" />
-  <string src="Faltam %1 segundos" id="0x95954687" />
+  <string src="Faltam %1 segundos" id="msg_seconds_left_variable" />
   <string src="Selecionar dados salvos" id="0x093BE117" />
   <string src="ID de início de sessão" id="msg_signin_id" />
   <string src="Tamanho" id="msg_size" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Följande applikation stängs." id="0xDBD996D0" />
+  <string src="Följande applikation stängs." id="msg_close_following_application" />
   <string src="Det finns inga sparade data som kan användas med den här applikationen.&#xA;Om du vill använda sparade data från ett PS Vita-kort väljer du ikonen &quot;importera sparade data&quot; på LiveArea™-skärmen." id="0x1B884F44" />
   <string src="Du måste sätta i ett minneskort i det här systemet om du vill utföra den här åtgärden." id="0xF022D7C1" />
   <string src="Om du vill använda sparade data från andra applikationer måste du sätta i ett minneskort i det här systemet." id="0x9A7F2947" />

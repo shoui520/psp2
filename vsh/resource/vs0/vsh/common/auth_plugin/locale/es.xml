@@ -6,10 +6,10 @@
   <string src="La clave no es correcta." id="msg_error_passcode_incorrect" />
   <string src="La clave no es correcta.&#xA;Vuelve a introducirla.&#xA;(Veces restantes: %1)" id="0xA07755BF" />
   <string src="No puedes desbloquear la pantalla hasta que no pase determinado tiempo.&#xA;Por favor, inténtalo más tarde." id="0x4BA5296B" />
-  <string src="Las claves no coinciden." id="0xD7729D8F" />
-  <string src="Vuelve a introducir tu nueva clave." id="0x03A07570" />
-  <string src="Vuelve a introducir tu clave." id="0x431E5B32" />
+  <string src="Las claves no coinciden." id="msg_error_passcode_mismatch" />
+  <string src="Vuelve a introducir tu nueva clave." id="msg_reenter_new_passcode" />
+  <string src="Vuelve a introducir tu clave." id="msg_reenter_passcode" />
   <string src="Establece una nueva clave." id="msg_set_new_passcode" />
-  <string src="Establece una clave para el control paterno." id="0x1DFC949B" />
-  <string src="Establece una clave para desbloquear la pantalla." id="0x8BD6AFE9" />
+  <string src="Establece una clave para el control paterno." id="msg_set_pc_passcode" />
+  <string src="Establece una clave para desbloquear la pantalla." id="msg_set_unlock_screen_passcode" />
 </stringset>

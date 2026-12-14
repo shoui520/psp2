@@ -9,7 +9,7 @@
         </group>
       </plane>
     </page>
-    <page id="0xDEDA8F16">
+    <page id="page_auth_pw">
       <layout_hint pos="0, 0, 0" size="960, 544, 0" />
       <group id="0x0ECCF792">
         <layout_hint pos="0, 0, 0" size="960, 544, 0" />
@@ -139,17 +139,17 @@
         <layout_hint align="0, 1" adjust="0, 0" pos="0, -272" size="960, 64" />
         <plane style="plane_style_footer">
           <layout_hint adjust="1, 1" />
-          <button sound="0xC17D7980" style="0x2596C484" id="0xE0922C87" label="msg_cancel_vb">
+          <button sound="_common_sound_button_cancel" style="0x2596C484" id="0xE0922C87" label="msg_cancel_vb">
             <layout_hint size="0, 46, 0" align="1, 0, 0" adjust="2, 0, 0" anchor="1, 0, 0" pos="9, 0, 0" />
           </button>
         </plane>
       </plane>
     </page>
-    <page id="0xE88F81C4">
+    <page id="devreg_input_page">
       <layout_hint pos="0, 0, 0" size="960, 544, 0" />
       <group id="0x59F07363">
         <layout_hint pos="0, 0, 0" size="960, 544, 0" />
-        <scroll_view style="0x719E3E57" id="0x3E441BC1">
+        <scroll_view style="devreg_input_page_scroll_view_style" id="devreg_input_page_scroll_view">
           <layout_hint pos="0, 16, 0" size="960, 448, 0" />
           <plane style="transparent_plane_style">
             <layout_hint align="0, 2, 0" pos="0, 224, 0" size="960, 16, 0" />
@@ -157,10 +157,10 @@
           <plane style="transparent_plane_style">
             <layout_hint align="0, 1, 0" pos="0, -224, 0" size="960, 16, 0" />
           </plane>
-          <text style="0xD3AED852" id="0x62CC2DBA" label="0x48C77813">
+          <text style="0xD3AED852" id="devreg_input_text" label="0x48C77813">
             <layout_hint align="0, 2, 0" pos="0, 166, 0" size="832, 280, 0" />
           </text>
-          <text_box style="text_box_style1" id="0x57B86A9D">
+          <text_box style="text_box_style1" id="devreg_input_text_box">
             <layout_hint pos="-171, -86, 0" size="490, 54, 0" />
           </text_box>
           <plane style="_common_default_style_plane" id="0x2A2B3BFC" texture="tex_connect_passcode">
@@ -172,20 +172,20 @@
         <layout_hint align="0, 1" adjust="0, 0" pos="0, -272" size="960, 64" />
         <plane style="plane_style_footer">
           <layout_hint adjust="1, 1" />
-          <button sound="0xC17D7980" style="0x2596C484" id="0x85180BC1" label="msg_back">
+          <button sound="_common_sound_button_cancel" style="0x2596C484" id="devreg_input_button_back" label="msg_back">
             <layout_hint size="0, 46, 0" align="1, 0, 0" adjust="2, 0, 0" anchor="1, 0, 0" pos="9, 0, 0" />
           </button>
-          <button sound="_common_sound_button_enter" style="0x2596C484" id="0x961AD6DC" label="0x2225E0F2">
+          <button sound="_common_sound_button_enter" style="0x2596C484" id="devreg_input_button_register" label="msg_register_vb">
             <layout_hint size="0, 46, 0" align="2, 0, 0" adjust="2, 0, 0" anchor="2, 0, 0" pos="-9, 0, 0" />
           </button>
         </plane>
       </plane>
     </page>
-    <page id="0xF6AB0C4B">
+    <page id="devreg_registering_page">
       <layout_hint pos="0, 0, 0" size="960, 544, 0" />
       <group id="0xADB91232">
         <layout_hint pos="0, 0, 0" size="960, 544, 0" />
-        <text style="text_style_26pt_left" id="0x44633565" label="0xF83D2B89">
+        <text style="text_style_26pt_left" id="devreg_registering_text" label="0xF83D2B89">
           <layout_hint align="1, 0, 0" pos="-416, 208, 0" size="832, 64, 0" />
         </text>
         <plane style="_common_default_style_plane" id="registing_dot0" texture="tex_connect_dot">
@@ -389,7 +389,7 @@
         <plane style="_common_default_style_plane" id="connecting_plane2" texture="0xC4F1DE20">
           <layout_hint pos="-288, 12, 0" size="164, 168, 0" />
         </plane>
-        <plane style="_common_default_style_plane" id="0x89969A67" texture="tex_connect_ps4">
+        <plane style="_common_default_style_plane" id="devreg_opening_plane3" texture="tex_connect_ps4">
           <layout_hint pos="308, 12, 0" size="206, 168, 0" />
         </plane>
       </group>
@@ -397,7 +397,7 @@
         <layout_hint align="0, 1" adjust="0, 0" pos="0, -272" size="960, 64" />
         <plane style="plane_style_footer">
           <layout_hint adjust="1, 1" />
-          <button sound="0xC17D7980" style="0x2596C484" id="0x084D2561" label="msg_cancel_vb">
+          <button sound="_common_sound_button_cancel" style="0x2596C484" id="devreg_registering_button_cancel" label="msg_cancel_vb">
             <layout_hint size="0, 46, 0" align="1, 0, 0" adjust="2, 0, 0" anchor="1, 0, 0" pos="9, 0, 0" />
           </button>
         </plane>
@@ -451,7 +451,7 @@
     <style_text color="0.9, 0.9, 0.9, 1" textobj="textobj" id="0x95DB3196">
       <textobj size="0, 0" font_size="22" bold="0" id="textobj" />
     </style_text>
-    <style_scroll_view color="1, 1, 1, 0" id="0x719E3E57" />
+    <style_scroll_view color="1, 1, 1, 0" id="devreg_input_page_scroll_view_style" />
     <style_list_view color="0.5, 0.5, 0.5, 0" id="list_view_style" />
     <style_list_item color="0, 0, 0, 0" id="list_item_style" />
     <style_busyindicator color="0.78, 0.8, 0.85, 1" ball_color="0.78, 0.8, 0.85, 1" ball_size="32" id="style_busyindicator" />
@@ -508,7 +508,7 @@
       <planeobj color="0.046, 0.101, 0.5, 1" id="planeobj1" />
     </style_plane>
     <style_button bottom_margin="12" glow_obj="glow" right_margin="20" highlight_obj="highlight" top_margin="12" left_margin="20" label_obj="text_obj1" bg_obj="plane_obj1" adjust_min_size="146, 54" id="0x58D7394C">
-      <planeobj color="0.42, 0.8, 0.53, 1" texture0="0x3D132ED4" id="plane_obj1" />
+      <planeobj color="0.42, 0.8, 0.53, 1" texture0="_common_texture_button_white" id="plane_obj1" />
       <textobj font_size="28" bold="1" color="0, 0, 0, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" id="text_obj1" />
       <planeobj color="1, 1, 1, 1" texture0="_common_texture_button" id="highlight" />
       <planeobj texture0="_common_texture_button_glow" blend="2" id="glow" />
@@ -615,7 +615,7 @@
           <layout_hint align="0, 1, 0" adjust="0, 0, 0" pos="0, -544" size="960, 64" />
           <plane style="plane_style_footer">
             <layout_hint adjust="1, 1, 0" />
-            <button sound="0xC17D7980" style="0x2596C484" id="0x560074F8" label="msg_back">
+            <button sound="_common_sound_button_cancel" style="0x2596C484" id="0x560074F8" label="msg_back">
               <layout_hint size="0, 46, 0" align="1, 0, 0" adjust="2, 0, 0" anchor="1, 0, 0" pos="9, 0, 0" />
             </button>
           </plane>
@@ -652,7 +652,7 @@
           <layout_hint align="0, 1" adjust="0, 0" pos="0, -272" size="960, 64" />
           <plane style="plane_style_footer">
             <layout_hint adjust="1, 1, 0" />
-            <button sound="0xC17D7980" style="0x2596C484" id="0x560074F8" label="msg_back">
+            <button sound="_common_sound_button_cancel" style="0x2596C484" id="0x560074F8" label="msg_back">
               <layout_hint size="0, 46, 0" align="1, 0, 0" adjust="2, 0, 0" anchor="1, 0, 0" pos="9, 0, 0" />
             </button>
           </plane>
@@ -691,7 +691,7 @@
           <layout_hint align="0, 1, 0" adjust="0, 0" pos="0, -272" size="960, 64" />
           <plane style="plane_style_footer">
             <layout_hint adjust="1, 1, 0" />
-            <button sound="0xC17D7980" style="0x2596C484" id="0x560074F8" label="msg_cancel_vb">
+            <button sound="_common_sound_button_cancel" style="0x2596C484" id="0x560074F8" label="msg_cancel_vb">
               <layout_hint size="0, 46, 0" align="1, 0, 0" adjust="2, 0, 0" anchor="1, 0, 0" pos="9, 0, 0" />
             </button>
           </plane>
@@ -912,7 +912,7 @@
           <plane style="_common_default_style_plane" id="connecting_plane2" texture="0xC4F1DE20">
             <layout_hint pos="-288, 12, 0" size="164, 168, 0" />
           </plane>
-          <plane style="_common_default_style_plane" id="0x89969A67" texture="tex_connect_ps4">
+          <plane style="_common_default_style_plane" id="devreg_opening_plane3" texture="tex_connect_ps4">
             <layout_hint pos="308, 12, 0" size="206, 168, 0" />
           </plane>
           <text style="text_style_24pt_center_wrap" id="power_on_ps4_text" label="0xE5F5677C">
@@ -923,7 +923,7 @@
           <layout_hint size="960, 64" align="0, 1" adjust="0, 0" id="0xDA39A3EE" pos="0, -272" />
           <plane style="plane_style_footer">
             <layout_hint adjust="1, 1, 0" id="0xDA39A3EE" />
-            <button sound="0xC17D7980" style="0x2596C484" id="0x560074F8" label="msg_cancel_vb">
+            <button sound="_common_sound_button_cancel" style="0x2596C484" id="0x560074F8" label="msg_cancel_vb">
               <layout_hint size="0, 46, 0" align="1, 0, 0" adjust="2, 0, 0" anchor="1, 0, 0" pos="9, 0, 0" />
             </button>
           </plane>

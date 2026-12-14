@@ -5,26 +5,26 @@
   <string src="フォルダーを割り当てる" id="msg_assign_folders" />
   <string src="本文" id="msg_body_text" />
   <string src="すべて解除" id="msg_clear_all" />
-  <string src="選択したメッセージを削除します。" id="0x7179714B" />
+  <string src="選択したメッセージを削除します。" id="msg_delete_message_conf" />
   <string src="削除中です...&#xA;メモリーカードを抜いたり、電源を切ったりしないでください。" id="msg_deleting_notice" />
   <string src="Eメールアカウント" id="msg_email_accounts" />
-  <string src="いくつかのメッセージを削除できませんでした。" id="0xA98137E7" />
+  <string src="いくつかのメッセージを削除できませんでした。" id="msg_error_delete_some_messages" />
   <string src="これ以上のメッセージは読み込めません。" id="0x74B88089" />
   <string src="差出人" id="msg_from" />
   <string src="受信ボックス" id="msg_inbox" />
-  <string src="下書き" id="0x0838241D" />
-  <string src="送信済み" id="0x33C6585F" />
+  <string src="下書き" id="msg_mail_drafts" />
+  <string src="送信済み" id="msg_mail_sent" />
   <string src="メモリーカード" id="msg_mc" />
   <string src="残り %1分" id="msg_minutes_left_variable" />
   <string src="[受信ボックス]に移動" id="msg_move_to_inbox" />
-  <string src="本機でEメールを送受信することができます。&#xA;Eメールの機能を使うにはEメールアカウントを登録してください。" id="0xB75AC37F" />
+  <string src="本機でEメールを送受信することができます。&#xA;Eメールの機能を使うにはEメールアカウントを登録してください。" id="msg_no_email_account_add_email_account" />
   <string src="一致する結果はありませんでした。" id="msg_no_matching_results" />
   <string src="メッセージがありません。" id="msg_no_message" />
   <string src="送信中のメッセージはありません。" id="0xA38F1291" />
   <string src="これ以上のメッセージはありません。" id="0x2D833E2C" />
   <string src="送信ボックス" id="msg_outbox" />
   <string src="検索" id="msg_search" />
-  <string src="残り %1秒" id="0x95954687" />
+  <string src="残り %1秒" id="msg_seconds_left_variable" />
   <string src="移動先" id="0x0A644EE1" />
   <string src="サーバー" id="msg_server" />
   <string src="設定" id="msg_settings" />

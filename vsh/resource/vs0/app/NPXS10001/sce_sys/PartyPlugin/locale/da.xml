@@ -7,7 +7,7 @@
   <string src="Prioriter chatlyd for [Party]" id="msg_chat_prioritize_party" />
   <string src="Hvis du aktiverer denne indstilling, bliver chatlyd til og fra andre programmer deaktiveret, når du er med i et party.&#xA;Mens du bruger et andet program, kan du ændre denne indstilling ved at trykke på PS-knappen, til menuen bliver vist." id="0x5A221362" />
   <string src="Kontrollerer spilsessionens status...&#xA;Vent venligst." id="0x078246E7" />
-  <string src="Vælg hvem, der kan deltage i dette party." id="0xB750561C" />
+  <string src="Vælg hvem, der kan deltage i dette party." id="msg_choose_who_join_party" />
   <string src="Ryd alle" id="msg_clear_all" />
   <string src="Forbind til netværk" id="msg_connect_to_network" />
   <string src="Opret party" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="Det valgte party findes ikke længere." id="0xC3B97034" />
   <string src="Det valgte party er fuldt." id="0xC357A8F1" />
   <string src="Kunne ikke forbinde til PlayStation™Network." id="0xCFF4C187" />
-  <string src="Kunne ikke sende meddelelsen." id="0x2C7000CB" />
+  <string src="Kunne ikke sende meddelelsen." id="msg_error_send_message" />
   <string src="Favoritter og historik" id="0xE455AED0" />
   <string src="Venner" id="msg_friends" />
   <string src="Venners venner" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="Inviter" id="msg_invite" />
   <string src="Kun inviterede spillere" id="msg_invited_players_only" />
   <string src="Ønsker du at deltage i dette party?&#xA;Hvis du deltager i dette party, bliver du nødt til at forlade dit nuværende party." id="0x91032E34" />
-  <string src="Ønsker du at deltage i dette spil?" id="0x9E2774FF" />
+  <string src="Ønsker du at deltage i dette spil?" id="msg_join_this_game_conf" />
   <string src="Deltog" id="msg_joined" />
   <string src="Spark ud" id="msg_kick_out" />
-  <string src="Du er blevet sparket ud af dette party." id="0x6F9403CF" />
+  <string src="Du er blevet sparket ud af dette party." id="msg_kicked_out_party" />
   <string src="Forlad" id="msg_leave" />
   <string src="Ønsker du at forlade dette party?" id="0x252B43B6" />
-  <string src="Sendt" id="0x33C6585F" />
+  <string src="Sendt" id="msg_mail_sent" />
   <string src="Ønsker du at deltage i mit party?" id="0xBB416404" />
   <string src="Ønsker du at deltage i mit party?&#xA;%1 foreslog at invitere dig." id="0x7EAB2DBD" />
   <string src="Meddelelser" id="msg_messages" />

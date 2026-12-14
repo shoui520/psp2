@@ -33,7 +33,7 @@
   <string src="Medienweiterleitungseinstellungen" id="msg_media_forwarding_settings" />
   <string src="Nachricht" id="msg_message" />
   <string src="1 Minute" id="0x7D9EEEB2" />
-  <string src="%1 Minuten" id="0x04A9BD22" />
+  <string src="%1 Minuten" id="msg_minutes_variable" />
   <string src="Mobiles Netzwerk" id="msg_mobile_network" />
   <string src="NAT-Typ" id="msg_nat_type" />
   <string src="Es gibt keinen Verlauf." id="msg_no_history" />
@@ -61,7 +61,7 @@
   <string src="Systeminformationen" id="msg_system_information" />
   <string src="System-Software" id="msg_system_software" />
   <string src="Zeit" id="msg_time" />
-  <string src="Typ %1" id="0xE1E9CDFA" />
+  <string src="Typ %1" id="msg_type_variable" />
   <string src="Nicht eingegeben" id="0x033882EE" />
   <string src="Aktualisieren" id="msg_update_vb" />
   <string src="Upload" id="msg_upload" />

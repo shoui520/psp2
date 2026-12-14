@@ -12,7 +12,7 @@
   <string src="連絡先リスト" id="msg_contact_list" />
   <string src="このCardDAVアカウントを削除すると、このCardDAVアカウントに登録されている連絡先も本体メモリーから削除されます。&#xA;よろしいですか？" id="0x775DEEF8" />
   <string src="選択した連絡先を削除します。&#xA;いくつかの連絡先はCardDAVアカウントのサーバーからも削除されます。" id="0xAE684A86" />
-  <string src="選択した連絡先を削除します。" id="0x689F4D1C" />
+  <string src="選択した連絡先を削除します。" id="msg_delete_contact_conf" />
   <string src="このCardDAVアカウントを削除する" id="msg_delete_this_carddav_account" />
   <string src="あ,か,さ,た,な,は,ま,や,ら,わ,A,D,G,J,M,P,S,V,Z,#" id="msg_directbar" />
   <string src="編集" id="msg_edit_vb" />
@@ -22,9 +22,9 @@
   <string src="1つの連絡先に登録できるEメールアドレスは%1件までです。" id="0xC8F9E3BB" />
   <string src="Eメールアドレス" id="msg_email_addresses" />
   <string src="これ以上のCardDAVアカウントは追加できません。" id="0x193D6E5E" />
-  <string src="いくつかの連絡先を削除できませんでした。" id="0x9F737982" />
-  <string src="名前とEメールアドレスを入力してください。" id="0xE5A28731" />
-  <string src="更新できませんでした。" id="0x5514BA2D" />
+  <string src="いくつかの連絡先を削除できませんでした。" id="msg_error_delete_some_contacts" />
+  <string src="名前とEメールアドレスを入力してください。" id="msg_error_enter_name_mailaddress" />
+  <string src="更新できませんでした。" id="msg_error_refresh_failed" />
   <string src="このCardDAVアカウントはすでに追加されています。" id="0xA80498C0" />
   <string src="サーバーの連絡先を更新できませんでした。" id="0x5186B12C" />
   <string src="名" id="msg_first_name" />
@@ -42,5 +42,5 @@
   <string src="連絡先をサーバーと同期中です..." id="0x829E1871" />
   <string src="このCardDAVアカウントの詳細設定を編集しますか？" id="0xBD83C0A0" />
   <string src="本機" id="msg_this_system" />
-  <string src="よみ" id="0x013E66FF" />
+  <string src="よみ" id="msg_yomi" />
 </stringset>

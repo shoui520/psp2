@@ -49,7 +49,7 @@
     <texture origsize="523472" src="texture/0x0F579D0C.gim" type="texture/gim" id="0x0F579D0C" compress="on" />
     <texture origsize="17616" src="texture/0xFD6371BE.gim" compress="on" id="0xFD6371BE" type="texture/gim" />
     <texture origsize="41552" src="texture/0x0CD96B8D.gim" compress="on" id="0x0CD96B8D" type="texture/gim" />
-    <texture origsize="80432" src="texture/0x6A783433.gim" compress="on" id="0x6A783433" type="texture/gim" />
+    <texture origsize="80432" src="texture/tex_controller.gim" compress="on" id="tex_controller" type="texture/gim" />
     <texture origsize="2960" src="texture/tex_guide_cross.gim" compress="on" id="tex_guide_cross" type="texture/gim" />
     <texture origsize="2960" src="texture/tex_guide_circle.gim" compress="on" id="tex_guide_circle" type="texture/gim" />
     <texture origsize="2960" src="texture/0xADEA3C87.gim" compress="on" id="0xADEA3C87" type="texture/gim" />
@@ -61,8 +61,8 @@
   </texturetable>
   <pagetable />
   <templatetable>
-    <template id="0x6FF8C7D6">
-      <plane id="guide_texture" texture="0x6A783433">
+    <template id="template_controller">
+      <plane id="guide_texture" texture="tex_controller">
         <layout_hint align="1, 2" size="170, 450" pos="102, -47" anchor="1, 2" id="0xDA39A3EE" />
       </plane>
     </template>
@@ -84,7 +84,7 @@
       </box>
     </template>
     <template id="0xA37E6A3C">
-      <text style="style_title_text" id="0x30919161" label="0x693724D1">
+      <text style="style_title_text" id="0x30919161" label="msg_lang_select">
         <layout_hint align="0, 6" pos="0, -100" id="0xDA39A3EE" adjust="2, 2" anchor="0, 2" size="0, 0" />
       </text>
       <plane style="_common_style_plane_transparent" id="0xBE11B28C">

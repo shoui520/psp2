@@ -25,7 +25,7 @@
   <string src="Aggiunta automatica di fondi" id="0x83E21783" />
   <string src="Se attivi questa impostazione, i fondi verranno aggiunti automaticamente al portafoglio dalla carta di credito qualora nel portafoglio non vi siano fondi sufficienti per il rinnovo dell'abbonamento o per pagare un pre-ordine." id="0x9E0FFEE6" />
   <string src="Il rinnovo automatico è stato annullato.&#xA;(Il servizio potrà essere utilizzato fino alla scadenza.)" id="0x1E9B278D" />
-  <string src="Il rinnovo automatico è stato riavviato." id="0x31B2B81E" />
+  <string src="Il rinnovo automatico è stato riavviato." id="msg_automatic_renewal_restarted" />
   <string src="Avatar" id="msg_avatar" />
   <string src="Indietro" id="msg_back" />
   <string src="Estremi di fatturazione" id="msg_billing_information" />
@@ -40,7 +40,7 @@
   <string src="Scegli un metodo di aggiunta di fondi." id="0x39193667" />
   <string src="Città" id="msg_city" />
   <string src="" id="0x078858ED" />
-  <string src="Conferma" id="0x1D41314F" />
+  <string src="Conferma" id="msg_confirm_kakutei" />
   <string src="Connettiti alla rete" id="msg_connect_to_network" />
   <string src="" id="0xF6302672" />
   <string src="Il contenuto non funziona" id="msg_content_does_not_work" />
@@ -48,14 +48,14 @@
   <string src="Il periodo di noleggio per il contenuto è %1 giorni. Tuttavia, il contenuto può essere riprodotto solo per %2 ore dopo la prima riproduzione.&#xA;Per informazioni dettagliate, consultare i Termini di servizio/Condizioni d'uso." id="0x260BE884" />
   <string src="Continua" id="0xE575FEFD" />
   <string src="Avvisi su copyright e marchi" id="msg_copyright_trademark_notice" />
-  <string src="United Kingdom" id="0x2D573DE2" />
-  <string src="Hong Kong" id="0x2F720F1F" />
-  <string src="Ireland" id="0x3F8DA13C" />
-  <string src="Japan" id="0xB73DB4AD" />
+  <string src="United Kingdom" id="msg_country_gb_psn" />
+  <string src="Hong Kong" id="msg_country_hk_psn" />
+  <string src="Ireland" id="msg_country_ie_psn" />
+  <string src="Japan" id="msg_country_jp_psn" />
   <string src="Paese/Regione di residenza" id="msg_country_residence" />
-  <string src="Singapore" id="0x9CCC4EF8" />
-  <string src="Taiwan" id="0x2350C28E" />
-  <string src="United States" id="0xBF90EE87" />
+  <string src="Singapore" id="msg_country_sg_psn" />
+  <string src="Taiwan" id="msg_country_tw_psn" />
+  <string src="United States" id="msg_country_us_psn" />
   <string src="Carta di credito" id="msg_credit_card" />
   <string src="Per usare questo contenuto, devi prima salvare gli estremi di fatturazione nel tuo account.&#xA;Vuoi salvare gli estremi di fatturazione?" id="0xB245E547" />
   <string src="Scadenza" id="0xB2652B02" />
@@ -81,15 +81,15 @@
   <string src="Scarica automaticamente" id="msg_download_automatically" />
   <string src="Per scaricare, seleziona [Contenuto scaricato]." id="0x7F4A477F" />
   <string src="Contenuto scaricato" id="msg_download_list" />
-  <string src="Scarica" id="0xA3C8EA77" />
+  <string src="Scarica" id="msg_download_vb" />
   <string src="Fine" id="msg_end" />
   <string src="Inserisci la password." id="msg_enter_password" />
   <string src="Puntata %1" id="0x8800E40B" />
   <string src="Questo contenuto non è disponibile a causa dei limiti di età." id="0xC5C27BF9" />
   <string src="Per poter usare questa applicazione, devi connetterti a una rete." id="0x5F5F9E4B" />
-  <string src="Per usare questa applicazione, devi eseguire l'accesso a PlayStation™Network." id="0xF7B36199" />
+  <string src="Per usare questa applicazione, devi eseguire l'accesso a PlayStation™Network." id="msg_error_application_signin_required" />
   <string src="Impossibile aggiungere fondi.&#xA;Sarà superato l'importo fondi massimo consentito." id="0x7626CC76" />
-  <string src="Le informazioni inserite non possono essere usate." id="0x305E6DDF" />
+  <string src="Le informazioni inserite non possono essere usate." id="msg_error_cannot_use_information" />
   <string src="Impossibile scaricare di nuovo questo contenuto." id="0x69350AA6" />
   <string src="Questa carta di credito non è più valida.&#xA;Usa un'altra carta di credito." id="0xD284CD71" />
   <string src="Impossibile scaricare.&#xA;Impossibile attivare questo sistema. Riprova più tardi." id="0x2F91F6E4" />
@@ -165,12 +165,12 @@
   <string src="HD" id="msg_hd" />
   <string src="Avvertenze per la salute" id="msg_health_warnings" />
   <string src="Lingua" id="msg_language" />
-  <string src="Cinese" id="0x729AF59F" />
+  <string src="Cinese" id="msg_language_cn" />
   <string src="Cinese - semplificato" id="msg_language_cn_s" />
   <string src="Cinese - tradizionale" id="msg_language_cn_t" />
   <string src="Tedesco" id="msg_language_de" />
   <string src="Danese" id="msg_language_dk" />
-  <string src="Inglese" id="0xA7E3318F" />
+  <string src="Inglese" id="msg_language_en" />
   <string src="Spagnolo" id="msg_language_es" />
   <string src="Finlandese" id="msg_language_fi" />
   <string src="Francese" id="msg_language_fr" />
@@ -199,10 +199,10 @@
   <string src="Rimborso al portafoglio" id="0xD74D5D1F" />
   <string src="Contatti / Informativa sulla privacy / Termini di servizio / Avvertenze per la salute" id="0xB5E543A9" />
   <string src="Durata" id="0xE7CA5B11" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="" id="0x85B820BB" />
   <string src="Spazio libero insufficiente sulla scheda di memoria.&#xA;Per scaricare questo contenuto, occorre avere almeno %1 di spazio in più.&#xA;&#xA;Se entri in modalità di modifica nella schermata principale, puoi eliminare le applicazioni non usate. Prima di eliminare le applicazioni, puoi copiarle in un sistema PS3™ o in un PC mediante [Gestione contenuto]." id="0xD5728300" />
-  <string src="%1 minuti" id="0x04A9BD22" />
+  <string src="%1 minuti" id="msg_minutes_variable" />
   <string src="Nome" id="msg_name" />
   <string src="Seguente" id="msg_next" />
   <string src="Prossima data di rinnovo" id="0x24E19407" />
@@ -244,7 +244,7 @@
   <string src="Vuoi condividere su Facebook le informazioni sul contenuto classificato?" id="0x5DFB7C26" />
   <string src="Pubblicato" id="msg_published" />
   <string src="Acquista a prezzo normale" id="msg_purchase_at_retail_price" />
-  <string src="* Usa almeno otto caratteri che comprendano sia numeri che lettere" id="0x0D7F17E3" />
+  <string src="* Usa almeno otto caratteri che comprendano sia numeri che lettere" id="msg_pw_notice12_short" />
   <string src="Dai un voto al contenuto assegnando una o più stelle.&#xA;Maggiore è il numero di stelle, migliore è il voto." id="msg_rate_info" />
   <string src="Se acquisti questo contenuto, puoi votarlo." id="0x539B5795" />
   <string src="Dai un voto" id="0x855117E3" />
@@ -285,18 +285,18 @@
   <string src="ID di accesso" id="msg_signin_id" />
   <string src="Dimensione" id="msg_size" />
   <string src="Avvia" id="msg_start" />
-  <string src="Avvia" id="0xDB6A2C26" />
+  <string src="Avvia" id="msg_start_vb" />
   <string src="Inizio" id="msg_starts" />
   <string src="Stato/Provincia" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="PlayStation®Store, con accesso GRATUITO*, è l'unico posto da cui puoi scaricare giochi nuovi ed esclusivi, componenti aggiuntivi dei giochi, trailer e demo giocabili GRATUITE. Per espandere la tua esperienza con il sistema PS Vita, visita subito PlayStation®Store.&#xA;* È richiesta una connessione Internet." id="0x62AE4001" />
   <string src="" id="0x53D5C0D9" />
   <string src="Gioco" id="msg_store_game" />
   <string src="Video" id="msg_store_video" />
   <string src="Abbonamento" id="msg_subscription" />
   <string src="Sottotitoli" id="msg_subtitles" />
-  <string src="Devi aggiornare il software di sistema." id="0xE8E8C3D2" />
+  <string src="Devi aggiornare il software di sistema." id="msg_system_software_update_required" />
   <string src="" id="0xC4DA12FC" />
   <string src="Termini di servizio e Condizioni d'uso" id="msg_tosua" />
   <string src="Cronologia transazioni" id="msg_transaction_history" />

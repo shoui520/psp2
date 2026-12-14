@@ -25,7 +25,7 @@
   <string src="位置データを取得中です...&#xA;しばらくお待ちください。" id="msg_obtaining_location_data" />
   <string src="フォト" id="msg_photos" />
   <string src="リトライ" id="msg_retry_vb" />
-  <string src="あなたのアカウントでは、このアプリケーションのチャットやメッセージの機能のご利用が許可されていません。" id="0xA1C22C6D" />
+  <string src="あなたのアカウントでは、このアプリケーションのチャットやメッセージの機能のご利用が許可されていません。" id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="年齢制限により、あなたはこのアプリケーションではPlayStation™Networkを使った機能をご利用になれません。" id="0x8F07A8DC" />
   <string src="コンテンツはまだありません。" id="0xE0B62D22" />
 </stringset>

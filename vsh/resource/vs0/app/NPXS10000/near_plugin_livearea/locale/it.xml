@@ -14,5 +14,5 @@
   <string src="Eliminazione in corso...&#xA;Non spegnere il sistema." id="0xEE22330E" />
   <string src="Potrai eseguire un nuovo aggiornamento fra &#xA;1 minuto." id="0xA941CAAA" />
   <string src="Puoi eseguire un nuovo aggiornamento fra &#xA;%1 minuti." id="0x1B6607E5" />
-  <string src="Avvia" id="0xDB6A2C26" />
+  <string src="Avvia" id="msg_start_vb" />
 </stringset>

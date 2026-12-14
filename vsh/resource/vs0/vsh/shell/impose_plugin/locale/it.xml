@@ -24,7 +24,7 @@
   <string src="Per usare la scheda di memoria devi riavviare il sistema.&#xA;L'attività svolta e non salvata in un'applicazione andrà persa.&#xA;Vuoi riavviarlo adesso?" id="0x12C27FEB" />
   <string src="La scheda di memoria è stata rimossa.&#xA;Non rimuovere la scheda di memoria mentre il sistema è in uso. Se lo fai, i dati potrebbero danneggiarsi.&#xA;&#xA;Il sistema verrà riavviato." id="0xB2D21358" />
   <string src="Rete mobile" id="msg_mobile_network" />
-  <string src="Sposta" id="0x86D7A92C" />
+  <string src="Sposta" id="msg_move_vb" />
   <string src="Musica" id="msg_music" />
   <string src="Rete" id="msg_network" />
   <string src="Le funzioni di rete per questa applicazione sono temporaneamente non disponibili." id="msg_network_feature_suspended_short" />
@@ -38,10 +38,10 @@
   <string src="Spegni" id="msg_power_off" />
   <string src="Touch pad posteriore" id="msg_rear_touch_pad" />
   <string src="Durata di gioco residua per oggi" id="0x142EC76A" />
-  <string src="Salvataggio in corso...&#xA;Attendi." id="0x626B14CA" />
+  <string src="Salvataggio in corso...&#xA;Attendi." id="msg_saving_pls_wait" />
   <string src="Per scattare un'istantanea della schermata, occorre una scheda di memoria." id="msg_screenshot_no_mc" />
   <string src="Impostazioni" id="msg_settings" />
-  <string src="Il brano è stato messo in pausa." id="0xA11603D2" />
+  <string src="Il brano è stato messo in pausa." id="msg_song_paused" />
   <string src="Entra in modalità di attesa" id="msg_standby" />
   <string src="Puoi giocare ancora per %1 minuti." id="0x1CFA3ECA" />
   <string src="[AVLS] è stato attivato." id="0x81BCB60A" />

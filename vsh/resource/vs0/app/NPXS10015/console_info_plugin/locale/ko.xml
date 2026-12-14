@@ -33,7 +33,7 @@
   <string src="미디어 전송 설정" id="msg_media_forwarding_settings" />
   <string src="메시지" id="msg_message" />
   <string src="1 분" id="0x7D9EEEB2" />
-  <string src="%1 분" id="0x04A9BD22" />
+  <string src="%1 분" id="msg_minutes_variable" />
   <string src="이동통신 네트워크 서비스" id="msg_mobile_network" />
   <string src="NAT 타입" id="msg_nat_type" />
   <string src="이력이 없습니다." id="msg_no_history" />
@@ -61,7 +61,7 @@
   <string src="시스템 정보" id="msg_system_information" />
   <string src="시스템 소프트웨어" id="msg_system_software" />
   <string src="시간" id="msg_time" />
-  <string src="타입 %1" id="0xE1E9CDFA" />
+  <string src="타입 %1" id="msg_type_variable" />
   <string src="미설정" id="0x033882EE" />
   <string src="업데이트" id="msg_update_vb" />
   <string src="업로드" id="msg_upload" />

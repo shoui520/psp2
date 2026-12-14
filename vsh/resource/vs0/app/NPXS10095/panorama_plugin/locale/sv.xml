@@ -3,13 +3,13 @@
   <string src="Vill du avbryta skapandet av en panoramabild?" id="0xDB8748F7" />
   <string src="Skapar en panoramabild..." id="msg_creating_panoramic_image" />
   <string src="Kunde inte skapa en panoramabild." id="0x0EA63FB7" />
-  <string src="Systemets arbetsminne är lågt." id="0x07E31811" />
+  <string src="Systemets arbetsminne är lågt." id="msg_error_low_system_memory" />
   <string src="Kan inte komma åt minneskortet." id="0xC1DD3600" />
   <string src="Du måste ha ett minneskort om du vill använda den här applikationen.&#xA;Med ett minneskort kan du ta foton med det här systemets kamera och importera bilder från ett PS3™-system eller en PC." id="0x0937BB56" />
   <string src="Kunde inte hämta platsdata.&#xA;Anslut det här systemet till Internet och välj sedan [Försök igen].&#xA;&#xA;Platsdata kan inte hämtas i områden utan Wi-Fi-platstjänster." id="0x1F2B913E" />
   <string src="Kunde inte hämta platsdata.&#xA;Anslut det här systemet till Internet eller gå utomhus där störningen är minimal, välj sedan [Försök igen].&#xA;Det kan ta flera minuter att hämta platsdata utan en Internetanslutning." id="0xA249FC93" />
   <string src="Ett fel har inträffat." id="msg_error_occurred" />
-  <string src="Kan inte visa den här bilden." id="0x35F8E580" />
+  <string src="Kan inte visa den här bilden." id="msg_error_play_this_image" />
   <string src="Kunde inte spara bilden." id="0x640EE6A7" />
   <string src="Det här systemets riktning är inte korrekt." id="0xEE40D220" />
   <string src="Frihandsform" id="0x667764E6" />
@@ -37,7 +37,7 @@
   <string src="Överlappa fotonas kanter med cirka en tredjedel och tryck på R-knappen." id="0x5F8198E0" />
   <string src="Justera vyn så att den passar i ramen." id="0x682CAB4D" />
   <string src="Lodrätt" id="msg_vertical" />
-  <string src="Skapa en lodrätt panoramabild genom att ta upp till %1 foton." id="0x7F406F43" />
+  <string src="Skapa en lodrätt panoramabild genom att ta upp till %1 foton." id="msg_vertical_info" />
   <string src="Hög och bred" id="0x394E64BA" />
   <string src="Skapa en hög och bred panoramabild genom att ta upp till %1 foton." id="0xEBB43374" />
 </stringset>

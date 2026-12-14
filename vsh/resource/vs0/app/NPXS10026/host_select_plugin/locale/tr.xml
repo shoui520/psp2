@@ -38,7 +38,7 @@
   <string src="Cihazı Kaydet" id="msg_register_device" />
   <string src="Cihaz kaydedildi." id="0x1261602B" />
   <string src="Bağlandığınız cihaz, bu sistemde kayıtlı olmalıdır." id="0x13F923AB" />
-  <string src="Kaydet" id="0x2225E0F2" />
+  <string src="Kaydet" id="msg_register_vb" />
   <string src="Kaydediliyor...&#xA;Lütfen bekleyin." id="msg_registering" />
   <string src="Bağlanacak cihazı seçin." id="msg_select_device" />
   <string src="Cihaza bağlanma yöntemini seçin." id="0x1A651D5E" />

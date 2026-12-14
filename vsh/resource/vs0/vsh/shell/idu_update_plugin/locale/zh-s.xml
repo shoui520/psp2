@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="正在复制…&#xA;复制完毕后，本主机将会自动重新启动，并安装新的系统软件。" id="msg_copying_updatefile" />
-  <string src="正在下载…&#xA;下载完毕后，本主机将会自动重新启动，并安装新的系统软件。" id="0xBDB92A3B" />
+  <string src="正在下载…&#xA;下载完毕后，本主机将会自动重新启动，并安装新的系统软件。" id="msg_downloading_updatefile" />
   <string src="剩余 %1分钟" id="msg_minutes_left_variable" />
-  <string src="剩余 %1秒" id="0x95954687" />
+  <string src="剩余 %1秒" id="msg_seconds_left_variable" />
   <string src="系统升级" id="msg_system_update" />
   <string src="请稍等…" id="msg_wait" />
 </stringset>

@@ -33,7 +33,7 @@
   <string src="Instellingen voor mediadoorsturen" id="msg_media_forwarding_settings" />
   <string src="Bericht" id="msg_message" />
   <string src="1 minuut" id="0x7D9EEEB2" />
-  <string src="%1 minuten" id="0x04A9BD22" />
+  <string src="%1 minuten" id="msg_minutes_variable" />
   <string src="Mobiel netwerk" id="msg_mobile_network" />
   <string src="NAT-type" id="msg_nat_type" />
   <string src="Er is geen geschiedenis." id="msg_no_history" />
@@ -61,7 +61,7 @@
   <string src="Systeeminformatie" id="msg_system_information" />
   <string src="Systeemsoftware" id="msg_system_software" />
   <string src="Tijd" id="msg_time" />
-  <string src="Type %1" id="0xE1E9CDFA" />
+  <string src="Type %1" id="msg_type_variable" />
   <string src="Niet ingesteld" id="0x033882EE" />
   <string src="Update" id="msg_update_vb" />
   <string src="Uploaden" id="msg_upload" />

@@ -19,7 +19,7 @@
   <string src="Создать папку" id="msg_create_folder" />
   <string src="Выбранные закладки будут удалены." id="0x548E79E8" />
   <string src="Удалить cookies" id="msg_delete_cookies" />
-  <string src="Все cookies будут удалены." id="0x9588C750" />
+  <string src="Все cookies будут удалены." id="msg_delete_cookies_conf" />
   <string src="Изменить" id="msg_edit_vb" />
   <string src="Включить Flash® Player" id="msg_enable_flash_player" />
   <string src="Включить JavaScript" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="Не удалось очистить хронологию." id="0x9C88E2D7" />
   <string src="Невозможно создать дополнительные папки." id="0x1FB564E1" />
   <string src="Не удалось удалить некоторые закладки." id="0x70D19287" />
-  <string src="Не удалось отобразить страницу." id="0xE31B13AA" />
+  <string src="Не удалось отобразить страницу." id="msg_error_display_page" />
   <string src="Не удалось отобразить страницу.&#xA;Чтобы отобразить страницу, попробуйте закрыть следующее приложение." id="0x526227F6" />
   <string src="Не удалось сохранить." id="msg_error_save" />
   <string src="Хронология" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="Закладки отсутствуют." id="0xB8AD56AB" />
   <string src="Хронология отсутствует." id="msg_no_history" />
   <string src="Открыть в новом окне" id="msg_open_in_new_window" />
-  <string src="Открыть" id="0x113068C8" />
+  <string src="Открыть" id="msg_open_vb" />
   <string src="Безопасность" id="msg_pc_security" />
   <string src="Сохранить изображение" id="msg_save_image" />
   <string src="Поиск" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="Настройки" id="msg_settings" />
   <string src="Опубликовать в Twitter" id="msg_share_on_twitter" />
   <string src="Сортировка" id="msg_sort" />
-  <string src="Запуск" id="0xDB6A2C26" />
+  <string src="Запуск" id="msg_start_vb" />
   <string src="Trend Micro Web Security" id="msg_trendmicro" />
   <string src="Использовать курсор" id="msg_use_pointer" />
   <string src="Если нажать кнопку L или R, касаясь экрана, под вашим пальцем будет отображен указатель. Когда вы отведете палец от экрана, место под указателем будет выбрано." id="0xB4A12CEE" />

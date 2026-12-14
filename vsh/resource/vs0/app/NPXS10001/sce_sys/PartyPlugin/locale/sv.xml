@@ -7,7 +7,7 @@
   <string src="Prioritera chattljud för [Party]" id="msg_chat_prioritize_party" />
   <string src="Om du aktiverar det här alternativet avaktiveras chattljud in och ut i andra applikationer när du deltar i ett party.&#xA;När du använder en annan applikation kan du ändra den här inställningen genom att trycka på PS-knappen tills menyn visas." id="0x5A221362" />
   <string src="Kontrollerar spelsessionsstatus...&#xA;Vänta." id="0x078246E7" />
-  <string src="Välj vilka som får ansluta till det här partyt." id="0xB750561C" />
+  <string src="Välj vilka som får ansluta till det här partyt." id="msg_choose_who_join_party" />
   <string src="Återställ alla" id="msg_clear_all" />
   <string src="Anslut till ett nätverk" id="msg_connect_to_network" />
   <string src="Skapa party" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="Partyt du har valt finns inte längre." id="0xC3B97034" />
   <string src="Partyt du har valt är fullt." id="0xC357A8F1" />
   <string src="Kunde inte ansluta till PlayStation™Network." id="0xCFF4C187" />
-  <string src="Kunde inte skicka meddelandet." id="0x2C7000CB" />
+  <string src="Kunde inte skicka meddelandet." id="msg_error_send_message" />
   <string src="Favoriter och historik" id="0xE455AED0" />
   <string src="Vänner" id="msg_friends" />
   <string src="Vänners vänner" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="Bjud in" id="msg_invite" />
   <string src="Endast inbjudna spelare" id="msg_invited_players_only" />
   <string src="Vill du ansluta till det här partyt?&#xA;Om du ansluter till ett party måste du lämna det party du redan är ansluten till." id="0x91032E34" />
-  <string src="Vill du ansluta till det här spelet?" id="0x9E2774FF" />
+  <string src="Vill du ansluta till det här spelet?" id="msg_join_this_game_conf" />
   <string src="Anslöt" id="msg_joined" />
   <string src="Utestäng" id="msg_kick_out" />
-  <string src="Du har blivit utestängd från partyt." id="0x6F9403CF" />
+  <string src="Du har blivit utestängd från partyt." id="msg_kicked_out_party" />
   <string src="Lämna" id="msg_leave" />
   <string src="Vill du lämna partyt?" id="0x252B43B6" />
-  <string src="Skickat" id="0x33C6585F" />
+  <string src="Skickat" id="msg_mail_sent" />
   <string src="Vill du ansluta till mitt party?" id="0xBB416404" />
   <string src="Vill du ansluta till mitt party?&#xA;%1 föreslog att bjuda in dig." id="0x7EAB2DBD" />
   <string src="Meddelanden" id="msg_messages" />

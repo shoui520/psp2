@@ -9,7 +9,7 @@
   <string src="Effettua backup" id="msg_backup" />
   <string src="Backup completato." id="0x8EA41287" />
   <string src="Backup completato.&#xA;Alcuni file sono danneggiati e non è stato possibile includerli nel backup." id="0x5985F47A" />
-  <string src="Vuoi usare il dispositivo connesso per il backup dei dati salvati sulla scheda di memoria e nella memoria di archiviazione del sistema?" id="0x63B78BCE" />
+  <string src="Vuoi usare il dispositivo connesso per il backup dei dati salvati sulla scheda di memoria e nella memoria di archiviazione del sistema?" id="msg_backup_conf" />
   <string src="Impossibile salvare altri file di backup.&#xA;Il sistema sovrascriverà il seguente file.&#xA;Vuoi continuare?" id="0x44106B8B" />
   <string src="Utilità di backup" id="msg_backup_utility" />
   <string src="Usa il dispositivo connesso per il backup dei dati salvati sulla scheda di memoria e nella memoria di archiviazione del sistema. Se ripristini il file di backup su un altro sistema PS Vita o sistema PS TV, potresti non avere accesso ad alcuni contenuti. Per informazioni dettagliate, consulta la guida per l'utente." id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="Ripristino in corso...&#xA;Non spegnere il sistema e non rimuovere la scheda di memoria durante il ripristino. Inoltre, assicurati di non disconnettere il sistema dalla rete." id="0xAAE791B5" />
   <string src="Vuoi annullare il backup?" id="0x9F0E1923" />
   <string src="Vuoi annullare il ripristino?" id="0x699CB777" />
-  <string src="Modifica" id="0xC42E7497" />
+  <string src="Modifica" id="msg_change_vb" />
   <string src="Cancella tutto" id="msg_clear_all" />
   <string src="Il sistema chiuderà tutte le applicazioni in uso.&#xA;Vuoi continuare?" id="msg_close_applications_conf" />
   <string src="Connettiti a un PC" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="Email" id="msg_email" />
   <string src="Impossibile effettuare il backup dei dati." id="0xCA5D7A4B" />
   <string src="Impossibile effettuare il backup dei dati.&#xA;C'è un limite alla dimensione dei file che è possibile salvare sul supporto di memorizzazione connesso." id="0x1757778A" />
-  <string src="La batteria è quasi scarica.&#xA;Ti consigliamo di connettere l'adattatore AC e di caricare la batteria prima di effettuare questa operazione." id="0x164188BF" />
+  <string src="La batteria è quasi scarica.&#xA;Ti consigliamo di connettere l'adattatore AC e di caricare la batteria prima di effettuare questa operazione." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="Impossibile connettersi al supporto di memorizzazione sul PC." id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="Ripristina" id="msg_restore" />
   <string src="Il sistema è stato ripristinato a partire dai dati di backup, tuttavia, alcuni contenuti delle seguenti applicazioni potrebbero non essere stati ripristinati." id="0xE1B8E5D3" />
   <string src="Dati salvati" id="msg_saveddata" />
-  <string src="Tempo rimanente: %1 secondi" id="0x95954687" />
+  <string src="Tempo rimanente: %1 secondi" id="msg_seconds_left_variable" />
   <string src="Seleziona dati salvati" id="0x093BE117" />
   <string src="ID di accesso" id="msg_signin_id" />
   <string src="Dimensione" id="msg_size" />

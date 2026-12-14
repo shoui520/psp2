@@ -5,7 +5,7 @@
   <string src="%1 album" id="msg_albums_variable" />
   <string src="Tutto" id="msg_all" />
   <string src="Artisti" id="msg_artists" />
-  <string src="La batteria è quasi scarica.&#xA;Connetti l'adattatore AC." id="0x64E52B14" />
+  <string src="La batteria è quasi scarica.&#xA;Connetti l'adattatore AC." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Se modifichi il dispositivo connesso, le operazioni di copia che non sono state completate verranno annullate.&#xA;Vuoi continuare?" id="msg_bg_copy_change_connecting_device" />
   <string src="Impossibile copiare in background ora." id="msg_bg_copy_fail_copy_continue" />
   <string src="I file che sembrano uguali ai file presenti nella posizione di destinazione non verranno copiati. Analogamente, gli elenchi di riproduzione con lo stesso nome di elenchi di riproduzione presenti nella posizione di destinazione non verranno copiati." id="msg_bg_copy_file_playlist" />
@@ -13,7 +13,7 @@
   <string src="Vuoi annullare la copia?" id="msg_cancel_copy_conf" />
   <string src="Vuoi annullare l'eliminazione?" id="msg_cancel_delete_conf" />
   <string src="Annulla" id="msg_cancel_vb" />
-  <string src="Modifica" id="0xC42E7497" />
+  <string src="Modifica" id="msg_change_vb" />
   <string src="Cancella tutto" id="msg_clear_all" />
   <string src="Devi connetterti a un sistema PS3™ o a un PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -38,7 +38,7 @@
   <string src="Pop" id="msg_eq_pops" />
   <string src="Unico" id="msg_eq_unique" />
   <string src="Equalizzatore" id="msg_equalizer" />
-  <string src="La batteria è quasi scarica.&#xA;Ti consigliamo di connettere l'adattatore AC e di caricare la batteria prima di effettuare questa operazione." id="0x164188BF" />
+  <string src="La batteria è quasi scarica.&#xA;Ti consigliamo di connettere l'adattatore AC e di caricare la batteria prima di effettuare questa operazione." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="La batteria è quasi scarica.&#xA;Ti consigliamo di connettere l'adattatore AC e di caricare la batteria prima di effettuare questa operazione.&#xA;Vuoi continuare l'operazione?" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
   <string src="Impossibile connettersi al dispositivo." id="msg_error_connect_device" />
   <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Gestione contenuto] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
@@ -107,7 +107,7 @@
   <string src="Aggiorna" id="msg_refresh_vb" />
   <string src="Ripeti" id="msg_repeat" />
   <string src="Questi file sembrano uguali." id="msg_same_file_exists" />
-  <string src="Tempo rimanente: %1 secondi" id="0x95954687" />
+  <string src="Tempo rimanente: %1 secondi" id="msg_seconds_left_variable" />
   <string src="Seleziona tutto" id="msg_select_all" />
   <string src="Casuale" id="msg_shuffle" />
   <string src="Riproduzione casuale (tutti)" id="msg_shuffle_play_all" />

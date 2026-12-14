@@ -7,14 +7,14 @@
   <string src="全部清除" id="msg_clear_all" />
   <string src="继续" id="0xE575FEFD" />
   <string src="发现%1个道具！" id="0xBBFBA77B" />
-  <string src="数据已损坏。" id="0x0176210C" />
+  <string src="数据已损坏。" id="msg_error_data_corrupted" />
   <string src="无法确定您的当前位置。&#xA;请稍候再试。" id="0x2D81C553" />
   <string src="无法读取。" id="0x963BE1C9" />
   <string src="无法获取位置数据。&#xA;需先让PS Vita与互联网连接。&#xA;&#xA;处于没有Wi-Fi位置服务的区域时，无法获取位置数据。" id="0x1F2B913E" />
   <string src="无法获取位置数据。&#xA;需先让PS Vita与互联网连接，或移动至没有遮蔽物的室外。&#xA;若无法与互联网连接，获取位置数据可能需花费数分钟。" id="0xA249FC93" />
   <string src="发生了错误。" id="msg_error_occurred" />
   <string src="当前服务器正在维护中。" id="msg_error_server_maintenance" />
-  <string src="本服务维修中。" id="0xD679B275" />
+  <string src="本服务维修中。" id="msg_error_this_service_maintenance" />
   <string src="您的国家／地区无法使用本服务。" id="msg_error_this_service_unavailable_your_country" />
   <string src="正在读取…" id="0x7D0776AD" />
   <string src="位置数据" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="隐私政策" id="msg_pp" />
   <string src="请先关闭应用程序后再重新启动。" id="0xF0D8EAA1" />
   <string src="重试" id="msg_retry_vb" />
-  <string src="开始" id="0xDB6A2C26" />
-  <string src="您的账号不允许使用此应用程序的聊天或信息功能。" id="0xA1C22C6D" />
+  <string src="开始" id="msg_start_vb" />
+  <string src="您的账号不允许使用此应用程序的聊天或信息功能。" id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="[near]的画面布局已改变，变得更易于操作。&#xA;已将朋友的活动列表移动至[朋友]的LiveArea™。" id="0xD8971180" />
   <string src="%1版本的追加功能" id="msg_update_new_features" />
   <string src="请稍等…" id="msg_wait" />

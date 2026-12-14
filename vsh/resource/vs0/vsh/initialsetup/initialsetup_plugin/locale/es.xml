@@ -2,81 +2,81 @@
 <stringset>
   <string src="Información sobre clasificación y control paterno" id="msg_about_ratings_pc" />
   <string src="Contáctanos" id="msg_about_us" />
-  <string src="Introduce un nombre de usuario.&#xA;Puede que tu nombre de usuario aparezca en otros dispositivos cuando uses funciones como los juegos en red." id="0x39316037" />
+  <string src="Introduce un nombre de usuario.&#xA;Puede que tu nombre de usuario aparezca en otros dispositivos cuando uses funciones como los juegos en red." id="msg_adhoc_name" />
   <string src="AM" id="msg_am" />
   <string src="Atrás" id="msg_back" />
   <string src="Información de cobro" id="msg_billing_information" />
   <string src="Avisos sobre derechos de autor y marcas comerciales" id="msg_copyright_trademark_notice" />
-  <string src="United Arab Emirates" id="0x4138EABD" />
-  <string src="Argentina" id="0x0350E055" />
-  <string src="Austria" id="0xEB01EC83" />
-  <string src="Australia" id="0x35BB6578" />
-  <string src="Belgium" id="0x9755202F" />
-  <string src="Bulgaria" id="0x7BA133A9" />
-  <string src="Bahrain" id="0x5F4F60CA" />
+  <string src="United Arab Emirates" id="msg_country_ae_psn" />
+  <string src="Argentina" id="msg_country_ar_psn" />
+  <string src="Austria" id="msg_country_at_psn" />
+  <string src="Australia" id="msg_country_au_psn" />
+  <string src="Belgium" id="msg_country_be_psn" />
+  <string src="Bulgaria" id="msg_country_bg_psn" />
+  <string src="Bahrain" id="msg_country_bh_psn" />
   <string src="Bolivia" id="0x416E50B3" />
-  <string src="Brazil" id="0xC0BF696B" />
-  <string src="Canada" id="0xCB883F13" />
-  <string src="Switzerland" id="0x9330772B" />
-  <string src="Chile" id="0x01C2E309" />
+  <string src="Brazil" id="msg_country_br_psn" />
+  <string src="Canada" id="msg_country_ca_psn" />
+  <string src="Switzerland" id="msg_country_ch_psn" />
+  <string src="Chile" id="msg_country_cl_psn" />
   <string src="China" id="0xE810C856" />
-  <string src="Colombia" id="0xC4144E6C" />
+  <string src="Colombia" id="msg_country_co_psn" />
   <string src="Costa Rica" id="0x1A6B8F92" />
-  <string src="Cyprus" id="0x66609CBF" />
-  <string src="Czech Republic" id="0xBB5E7430" />
-  <string src="Germany" id="0x5D015BB8" />
-  <string src="Denmark" id="0x216B69D7" />
+  <string src="Cyprus" id="msg_country_cy_psn" />
+  <string src="Czech Republic" id="msg_country_cz_psn" />
+  <string src="Germany" id="msg_country_de_psn" />
+  <string src="Denmark" id="msg_country_dk_psn" />
   <string src="Ecuador" id="0xE7C0279E" />
-  <string src="España" id="0x87A6562E" />
-  <string src="Finland" id="0x4224ACAC" />
-  <string src="France" id="0x631CBC6F" />
-  <string src="United Kingdom" id="0x2D573DE2" />
-  <string src="Greece" id="0xA502C59B" />
+  <string src="España" id="msg_country_es_psn" />
+  <string src="Finland" id="msg_country_fi_psn" />
+  <string src="France" id="msg_country_fr_psn" />
+  <string src="United Kingdom" id="msg_country_gb_psn" />
+  <string src="Greece" id="msg_country_gr_psn" />
   <string src="Guatemala" id="0xE6660E41" />
-  <string src="Hong Kong" id="0x2F720F1F" />
+  <string src="Hong Kong" id="msg_country_hk_psn" />
   <string src="Honduras" id="0x7E698B3E" />
-  <string src="Croatia" id="0xA5142A51" />
-  <string src="Hungary" id="0x8CCC81DC" />
-  <string src="Indonesia" id="0xA0A16603" />
-  <string src="Ireland" id="0x3F8DA13C" />
-  <string src="Israel" id="0x3FADFE26" />
-  <string src="India" id="0xF9792DBA" />
-  <string src="Iceland" id="0x392587D7" />
-  <string src="Italy" id="0x98F2666C" />
-  <string src="Japan" id="0xB73DB4AD" />
-  <string src="Korea" id="0x7A6BE65D" />
-  <string src="Kuwait" id="0x441FBDA6" />
-  <string src="Lebanon" id="0xB1E69283" />
-  <string src="Luxembourg" id="0x712066F6" />
-  <string src="Malta" id="0xCEDA2219" />
-  <string src="México" id="0xC5196748" />
-  <string src="Malaysia" id="0xF00C7A2C" />
+  <string src="Croatia" id="msg_country_hr_psn" />
+  <string src="Hungary" id="msg_country_hu_psn" />
+  <string src="Indonesia" id="msg_country_id_psn" />
+  <string src="Ireland" id="msg_country_ie_psn" />
+  <string src="Israel" id="msg_country_il_psn" />
+  <string src="India" id="msg_country_in_psn" />
+  <string src="Iceland" id="msg_country_is_psn" />
+  <string src="Italy" id="msg_country_it_psn" />
+  <string src="Japan" id="msg_country_jp_psn" />
+  <string src="Korea" id="msg_country_kr_psn" />
+  <string src="Kuwait" id="msg_country_kw_psn" />
+  <string src="Lebanon" id="msg_country_lb_psn" />
+  <string src="Luxembourg" id="msg_country_lu_psn" />
+  <string src="Malta" id="msg_country_mt_psn" />
+  <string src="México" id="msg_country_mx_psn" />
+  <string src="Malaysia" id="msg_country_my_psn" />
   <string src="Nicaragua" id="0xCE6FEFB7" />
-  <string src="Netherlands" id="0x8D315A9A" />
-  <string src="Norway" id="0xA590262F" />
-  <string src="New Zealand" id="0x8DB472A1" />
-  <string src="Oman" id="0xA8E6164A" />
+  <string src="Netherlands" id="msg_country_nl_psn" />
+  <string src="Norway" id="msg_country_no_psn" />
+  <string src="New Zealand" id="msg_country_nz_psn" />
+  <string src="Oman" id="msg_country_om_psn" />
   <string src="Panamá" id="0x1A95CA95" />
-  <string src="Perú" id="0xB75AB452" />
-  <string src="Poland" id="0xCAD46D00" />
-  <string src="Portugal" id="0xA05E408E" />
+  <string src="Perú" id="msg_country_pe_psn" />
+  <string src="Poland" id="msg_country_pl_psn" />
+  <string src="Portugal" id="msg_country_pt_psn" />
   <string src="Paraguay" id="0x2D4EF694" />
-  <string src="Qatar" id="0xBC7AE8DF" />
-  <string src="Romania" id="0xCB855BC0" />
-  <string src="Russia" id="0x67742BE7" />
-  <string src="Saudi Arabia" id="0x59FAF143" />
-  <string src="Sweden" id="0xB6B3A978" />
-  <string src="Singapore" id="0x9CCC4EF8" />
-  <string src="Slovenia" id="0x90FB2365" />
-  <string src="Slovakia" id="0x7206635B" />
+  <string src="Qatar" id="msg_country_qa_psn" />
+  <string src="Romania" id="msg_country_ro_psn" />
+  <string src="Russia" id="msg_country_ru_psn" />
+  <string src="Saudi Arabia" id="msg_country_sa_psn" />
+  <string src="Sweden" id="msg_country_se_psn" />
+  <string src="Singapore" id="msg_country_sg_psn" />
+  <string src="Slovenia" id="msg_country_si_psn" />
+  <string src="Slovakia" id="msg_country_sk_psn" />
   <string src="El Salvador" id="0x08898835" />
-  <string src="Thailand" id="0x7AB54CDF" />
-  <string src="Turkey" id="0x36531FFE" />
-  <string src="Taiwan" id="0x2350C28E" />
+  <string src="Thailand" id="msg_country_th_psn" />
+  <string src="Turkey" id="msg_country_tr_psn" />
+  <string src="Taiwan" id="msg_country_tw_psn" />
   <string src="Ukraine" id="0xC4BB4828" />
-  <string src="United States" id="0xBF90EE87" />
+  <string src="United States" id="msg_country_us_psn" />
   <string src="Uruguay" id="0x85E0707E" />
-  <string src="South Africa" id="0x43C498E9" />
+  <string src="South Africa" id="msg_country_za_psn" />
   <string src="Caduca en" id="0xB2652B02" />
   <string src="Titular de la tarjeta" id="0x01E16B30" />
   <string src="" id="0x0A603F1E" />
@@ -103,9 +103,9 @@
   <string src="A continuación, debes configurar los ajustes de uso de PlayStation™Network." id="0xBE1BD7DC" />
   <string src="El sistema PlayStation®Vita tiene una aplicación que permite restringir la duración de juego y las funciones que puede usar tu hijo/a.&#xA;Toca en [Control paterno] cuando aparezca la pantalla de inicio." id="0x3156AF36" />
   <string src="El sistema PlayStation®TV tiene una aplicación que permite restringir la duración de juego y las funciones que puede usar tu hijo/a.&#xA;Selecciona [Control paterno] cuando aparezca la pantalla de inicio." id="0x5A75F68B" />
-  <string src="Completaste la configuración inicial.&#xA;¡Tu sistema PlayStation®Vita está listo!" id="0xD8F2623F" />
+  <string src="Completaste la configuración inicial.&#xA;¡Tu sistema PlayStation®Vita está listo!" id="msg_initsetup_completed" />
   <string src="Completaste la configuración inicial.&#xA;¡Tu sistema PlayStation®TV está listo!" id="0xD6B4C821" />
-  <string src="Selecciona un idioma." id="0x693724D1" />
+  <string src="Selecciona un idioma." id="msg_lang_select" />
   <string src="Si no tienes preparada tu tarjeta de crédito, aún puedes vincular esta cuenta con este sistema, pero debes eliminar tu información de cobro. Tendrás la opción de guardar de nuevo la información de cobro cuando realices una compra.&#xA;¿Quieres eliminar tu información de cobro?" id="0xC0EFD95D" />
   <string src="Para utilizar PlayStation™Network con esta cuenta, deberás proporcionar información adicional.&#xA;Completa la configuración inicial y luego vincula tu cuenta con el sistema PlayStation®Vita." id="0xB20B33B7" />
   <string src="Para utilizar PlayStation™Network con esta cuenta, deberás proporcionar información adicional.&#xA;Completa la configuración inicial y luego vincula tu cuenta con el sistema PlayStation®TV." id="0x16542DEC" />

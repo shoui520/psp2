@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Kunne ikke laste ned." id="0xE9FB03BC" />
+  <string src="Kunne ikke laste ned." id="msg_error_download" />
   <string src="Du kan nå laste ned innholdet du forhåndsbestilte." id="0x1783055C" />
   <string src="Trophy-informasjon har blitt synkronisert med serveren." id="0x4352A51B" />
   <string src="De lagrede dataene har blitt lastet opp til online lagring." id="0xA3417EFA" />

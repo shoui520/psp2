@@ -14,5 +14,5 @@
   <string src="Borrando...&#xA;No apagues el sistema." id="0xEE22330E" />
   <string src="Puedes volver a actualizar en &#xA;1 minuto." id="0xA941CAAA" />
   <string src="Puedes volver a actualizar en &#xA;%1 minutos." id="0x1B6607E5" />
-  <string src="Iniciar" id="0xDB6A2C26" />
+  <string src="Iniciar" id="msg_start_vb" />
 </stringset>

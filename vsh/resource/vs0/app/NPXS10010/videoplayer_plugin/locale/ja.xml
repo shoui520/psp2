@@ -28,7 +28,7 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="機器を変更する" id="msg_change_device" />
   <string src="チャプター" id="msg_chapter" />
-  <string src="チャプター %1" id="0x81B49FD7" />
+  <string src="チャプター %1" id="msg_chapter_variable" />
   <string src="クローズドキャプション" id="msg_closed_captioning" />
   <string src="連続再生" id="msg_continuous_playback" />
   <string src="シアン" id="msg_cyan" />
@@ -56,10 +56,10 @@
   <string src="1分間隔" id="msg_interval_1min" />
   <string src="%1分間隔" id="msg_interval_min" />
   <string src="%1秒間隔" id="msg_interval_sec" />
-  <string src="中国語" id="0x729AF59F" />
+  <string src="中国語" id="msg_language_cn" />
   <string src="ドイツ語" id="msg_language_de" />
   <string src="デンマーク語" id="msg_language_dk" />
-  <string src="英語" id="0xA7E3318F" />
+  <string src="英語" id="msg_language_en" />
   <string src="スペイン語" id="msg_language_es" />
   <string src="フィンランド語" id="msg_language_fi" />
   <string src="フランス語" id="msg_language_fr" />
@@ -93,7 +93,7 @@
   <string src="字幕言語" id="msg_subtitle_language" />
   <string src="字幕設定" id="msg_subtitle_settings" />
   <string src="この操作をするために、PS TVで使用中の以下のアプリケーションを終了します。&#xA;よろしいですか？" id="msg_teleport_close_following_application_conf" />
-  <string src="タイプ %1" id="0xE1E9CDFA" />
+  <string src="タイプ %1" id="msg_type_variable" />
   <string src="%1%%" id="msg_variable_percent" />
   <string src="%1 秒" id="0xB48942BE" />
   <string src="設定した言語がビデオにない場合は、そのビデオにある言語で再生を始めます。" id="msg_video_language_setting_info" />

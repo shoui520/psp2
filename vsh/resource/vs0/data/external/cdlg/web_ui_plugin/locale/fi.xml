@@ -3,13 +3,13 @@
   <string src="Sovellus" id="msg_application" />
   <string src="Tämä järjestelmä on yhdistetty matkapuhelinverkon kautta.&#xA;Suurikokoisen sisällön lataamiseen suosittelemme Wi-Fi-yhteyden käyttöä." id="0xC3906886" />
   <string src="Tarkasta latauksen edistyminen painamalla PS-näppäintä ja napauta sitten näytön oikean yläkulman ilmoitusilmaisinta." id="0xF6F43670" />
-  <string src="Lataa" id="0xA3C8EA77" />
+  <string src="Lataa" id="msg_download_vb" />
   <string src="Ladataan..." id="msg_downloading" />
   <string src="Ei voitu ladata.&#xA;Et voi suorittaa lisää latauksia nyt. Odota hetki ja yritä sitten ladata uudelleen." id="0x162E8F16" />
   <string src="Ei voitu ladata.&#xA;Muistikortilla ei ole tarpeeksi vapaata tilaa. Vapauta vähintään %1 tilaa muistikortilta ja yritä ladata uudelleen." id="0x14CAE26F" />
   <string src="Ei voitu ladata.&#xA;Aseta muistikortti ja yritä ladata uudelleen." id="0xD86752E2" />
   <string src="Ei voitu ladata.&#xA;Tämän sisällön lataamiseen tarvitaan Wi-Fi-yhteys." id="0xD09E6F9D" />
-  <string src="Järjestelmän muisti on loppumassa." id="0x07E31811" />
+  <string src="Järjestelmän muisti on loppumassa." id="msg_error_low_system_memory" />
   <string src="Et voi tallentaa enää lisää sisältökohteita sovellukseen [%1]." id="msg_error_save_content_db_over" />
   <string src="Sisällön, jonka koko on %1 tai enemmän, lähettämiseen tarvitaan Wi-Fi-yhteys." id="msg_error_wifi_connection_required_upload_over_variable" />
   <string src="Muistikortilla ei ole tarpeeksi vapaata tilaa." id="msg_mc_full" />

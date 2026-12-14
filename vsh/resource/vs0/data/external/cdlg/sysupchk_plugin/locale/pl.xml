@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Bieżąca wersja:" id="0xE279F399" />
-  <string src="Należy zaktualizować oprogramowanie systemu." id="0xE8E8C3D2" />
+  <string src="Należy zaktualizować oprogramowanie systemu." id="msg_system_software_update_required" />
   <string src="Należy zaktualizować oprogramowanie systemu do wersji %1 lub nowszej." id="0x6B6BD4E3" />
-  <string src="Należy zaktualizować oprogramowanie tego systemu." id="0x6578516F" />
+  <string src="Należy zaktualizować oprogramowanie tego systemu." id="msg_system_system_software_update_required" />
   <string src="Aktualizuj oprogramowanie systemu" id="msg_update_system_software" />
 </stringset>

@@ -14,5 +14,5 @@
   <string src="Es wird gelöscht ...&#xA;Bitte schalte das System nicht aus." id="0xEE22330E" />
   <string src="Du kannst in 1 Minute wieder &#xA;aktualisieren." id="0xA941CAAA" />
   <string src="Du kannst in %1 Minuten wieder aktualisieren." id="0x1B6607E5" />
-  <string src="Starten" id="0xDB6A2C26" />
+  <string src="Starten" id="msg_start_vb" />
 </stringset>

@@ -1,29 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resource version="0.1" type="normal" id="ime_dialog_plugin">
   <pagetable>
-    <page id="0x4EB6378F" template="0xAC758634" />
+    <page id="page_osk" template="0xAC758634" />
   </pagetable>
   <styletable>
     <style_plane color="1, 0, 0, 1" id="0x0FEDFA98" />
     <style_plane color="0.157, 0.149, 0.216, 1" id="0xAE7E84AB" planeobj="0xFF43F52B">
       <planeobj id="0xFF43F52B" />
     </style_plane>
-    <style_text color="1, 1, 1, 1" bottom_margin="13" textobj="0x1EB1FF8A" id="0xB5F71E6A">
-      <textobj visible_size="0, 0" line_space="0" font_size="32" bold="0" family="0" align_y="1" align_x="1" oblique="0" back_color="0, 0, 0, 0" text_align="0" word_wrap="0" kinsoku="0" adjust_x="0" adjust_y="1" visible_pos="0, 0" ellipsis="1" underline="0" id="0x1EB1FF8A" color="0, 0, 0, 1" size="0, 0" />
+    <style_text color="1, 1, 1, 1" bottom_margin="13" textobj="textobj_item_title" id="0xB5F71E6A">
+      <textobj visible_size="0, 0" line_space="0" font_size="32" bold="0" family="0" align_y="1" align_x="1" oblique="0" back_color="0, 0, 0, 0" text_align="0" word_wrap="0" kinsoku="0" adjust_x="0" adjust_y="1" visible_pos="0, 0" ellipsis="1" underline="0" id="textobj_item_title" color="0, 0, 0, 1" size="0, 0" />
     </style_text>
     <style_text color="1, 1, 1, 1" textobj="textobj" id="0x4E32B147">
       <textobj size="0, 0" font_size="26" bold="0" word_wrap="1" id="textobj" />
     </style_text>
     <style_scroll_view color="1, 1, 1, 1" id="0x59693013" />
-    <style_text_box color="1, 1, 1, 1" textobj="0x36D2EEA1" id="0x4A143BCB">
-      <textobj family="0" align_y="0" align_x="0" oblique="0" word_wrap="1" underline="0" size="0, 0" back_color="0, 0, 0, 0" text_align="0" id="0x36D2EEA1" adjust_x="0" adjust_y="0" visible_pos="0, 0" ellipsis="1" line_space="0" bold="0" line_pitch="36" color="1, 1, 1, 1" font_size="29" kinsoku="0" visible_size="0, 0" font_color="1, 1, 1, 1" />
+    <style_text_box color="1, 1, 1, 1" textobj="textobj_ime_text_box" id="0x4A143BCB">
+      <textobj family="0" align_y="0" align_x="0" oblique="0" word_wrap="1" underline="0" size="0, 0" back_color="0, 0, 0, 0" text_align="0" id="textobj_ime_text_box" adjust_x="0" adjust_y="0" visible_pos="0, 0" ellipsis="1" line_space="0" bold="0" line_pitch="36" color="1, 1, 1, 1" font_size="29" kinsoku="0" visible_size="0, 0" font_color="1, 1, 1, 1" />
     </style_text_box>
   </styletable>
   <templatetable>
     <template id="0xAC758634">
       <plane style="0xAE7E84AB" id="0x50A93CFD">
         <layout_hint alpha="0" pos="0, -544, 0" size="960, 544, 0" />
-        <text selection_mode="0" style="0xB5F71E6A" id="0x0A106C44" texture="0x9C40C65F">
+        <text selection_mode="0" style="0xB5F71E6A" id="0x0A106C44" texture="title_texbase">
           <layout_hint align="1, 0, 0" pos="-480, -311, 0" adjust="0, 0, 0" alpha="0" rot="0, 0, 0" size="960, 78, 0" />
         </text>
         <button sound="_common_sound_button_enter" style="_common_default_style_button" id="0x92CE62B5" label="msg_send_vb">
@@ -32,7 +32,7 @@
         <text style="0x4E32B147" id="0x6EFDDF67" label="0x5B72C0D9">
           <layout_hint alpha="0" align="1, 1, 0" adjust="2, 2, 0" pos="-400, 53, 0" size="800, 80, 0" />
         </text>
-        <plane id="0x2D9F3541" texture="0x05E4CD5D">
+        <plane id="0x2D9F3541" texture="text_box_texbase">
           <layout_hint pos="-90, 127, 0" size="624, 174, 0" />
         </plane>
       </plane>
@@ -41,16 +41,16 @@
       <scroll_view style="0x59693013" id="0xEF5D982C">
         <layout_hint origin="0, 0, 0" alpha="0" pos="-90, 127, 0" size="624, 174, 0" />
         <text_box style="0x4A143BCB" id="0x5F1B9A2E">
-          <layout_hint align="0, 2, 0" pos="0, 0, 0" adjust="0, 0, 0" alpha="1" id="0xBC88B09A" size="624, 174, 0" />
+          <layout_hint align="0, 2, 0" pos="0, 0, 0" adjust="0, 0, 0" alpha="1" id="osk_type1" size="624, 174, 0" />
         </text_box>
       </scroll_view>
     </template>
   </templatetable>
   <texturetable>
-    <texture origsize="2560" src="texture/0x9C40C65F.gim" type="texture/gim" id="0x9C40C65F" compress="on" />
-    <texture src="texture/0x05E4CD5D.gim" origsize="4816" div_ratio_h="0.33" compress="on" div_mode="3x3" div_ratio_v="0.33" type="texture/gim" id="0x05E4CD5D" />
+    <texture origsize="2560" src="texture/title_texbase.gim" type="texture/gim" id="title_texbase" compress="on" />
+    <texture src="texture/text_box_texbase.gim" origsize="4816" div_ratio_h="0.33" compress="on" div_mode="3x3" div_ratio_v="0.33" type="texture/gim" id="text_box_texbase" />
     <texture src="texture/cancel_button.gim" origsize="5164" compress="on" id="cancel_button" type="texture/gim" div_mode="3x3" />
-    <texture src="texture/0x22A33E51.gim" origsize="5164" compress="on" id="0x22A33E51" type="texture/gim" div_mode="3x3" />
+    <texture src="texture/cancel_button_base.gim" origsize="5164" compress="on" id="cancel_button_base" type="texture/gim" div_mode="3x3" />
     <texture src="texture/clear_button.gim" origsize="2256" compress="on" id="clear_button" type="texture/gim" div_mode="3x3" />
   </texturetable>
   <stringtable>

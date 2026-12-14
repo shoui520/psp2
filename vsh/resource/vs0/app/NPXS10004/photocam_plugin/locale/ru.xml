@@ -12,7 +12,7 @@
   <string src="Отменить копирование?" id="msg_cancel_copy_conf" />
   <string src="Отменить удаление?" id="msg_cancel_delete_conf" />
   <string src="Сменить устройство" id="msg_change_device" />
-  <string src="Изменить" id="0xC42E7497" />
+  <string src="Изменить" id="msg_change_vb" />
   <string src="Очистить все" id="msg_clear_all" />
   <string src="Необходимо подключиться к системе PS3™ или к компьютеру." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -51,7 +51,7 @@
   <string src="Не удалось удалить некоторые списки воспроизведения." id="msg_error_delete_some_playlists" />
   <string src="Не удалось удалить эти данные." id="0xD0F637B3" />
   <string src="Параметр [Отключить микрофон] включен." id="0x5E0A21CE" />
-  <string src="Недостаточно оперативной памяти." id="0x07E31811" />
+  <string src="Недостаточно оперативной памяти." id="msg_error_low_system_memory" />
   <string src="Нет доступа к карте памяти." id="0xC1DD3600" />
   <string src="Не удалось записать видео.&#xA;Вы присоединились к тусовке с помощью элемента [Тусовка]." id="0x4BB08AF0" />
   <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
@@ -67,7 +67,7 @@
   <string src="На компьютере недостаточно свободного места." id="msg_error_pc_full" />
   <string src="На компьютере недостаточно свободного места.&#xA;Требуется еще как минимум %1 свободного места." id="msg_error_pc_full_variable_freespace" />
   <string src="Носитель информации компьютера был отключен." id="msg_error_pc_storage_media_disconnected" />
-  <string src="Не удается отобразить это изображение." id="0x35F8E580" />
+  <string src="Не удается отобразить это изображение." id="msg_error_play_this_image" />
   <string src="В системе PS3™ недостаточно свободного места." id="msg_error_ps3_full" />
   <string src="В системе PS3™ недостаточно свободного места.&#xA;Требуется еще как минимум %1 свободного места." id="msg_error_ps3_full_variable_freespace" />
   <string src="Папка с таким именем уже существует." id="0x860651D7" />
@@ -80,7 +80,7 @@
   <string src="Не удалось воспроизвести в системе PS TV.&#xA;В системе PS TV недостаточно свободного места." id="0xA9AACF57" />
   <string src="Необходимо обновить системное программное обеспечение системы PS TV." id="msg_error_transport_update_system_software_necessary" />
   <string src="Этот файл несовместим с этой системой." id="msg_error_unsupported_file" />
-  <string src="Запись видео остановлена." id="0x86D1CD03" />
+  <string src="Запись видео остановлена." id="msg_error_video_recording_stopped" />
   <string src="Запись видео остановлена.&#xA;Можно записать не более %1 мин. видео." id="0x1F20582E" />
   <string src="Высокая" id="msg_fast" />
   <string src="Папки" id="msg_folders" />
@@ -126,9 +126,9 @@
   <string src="Повторить" id="msg_retry_vb" />
   <string src="Автоматически поворачивать экран" id="msg_rotate_screen_automatically" />
   <string src="Эти файлы одинаковы." id="msg_same_file_exists" />
-  <string src="Идет сохранение...&#xA;Подождите." id="0x626B14CA" />
+  <string src="Идет сохранение...&#xA;Подождите." id="msg_saving_pls_wait" />
   <string src="Снимок экрана" id="msg_screenshot" />
-  <string src="Осталось секунд: %1" id="0x95954687" />
+  <string src="Осталось секунд: %1" id="msg_seconds_left_variable" />
   <string src="Отправить по электронной почте" id="msg_send_by_email" />
   <string src="Отправить с помощью [Сообщения]" id="0xCE463E1E" />
   <string src="Сепия" id="msg_sepia" />

@@ -5,7 +5,7 @@
   <string src="%1 Albüm" id="msg_albums_variable" />
   <string src="Tümü" id="msg_all" />
   <string src="Sanatçılar" id="msg_artists" />
-  <string src="Pil seviyesi düşük.&#xA;AC adaptörünü bağlayın." id="0x64E52B14" />
+  <string src="Pil seviyesi düşük.&#xA;AC adaptörünü bağlayın." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Bağlı cihazı değiştirirseniz, tamamlanmayan kopyalama işlemleri iptal edilecek.&#xA;Devam etmek istiyor musunuz?" id="msg_bg_copy_change_connecting_device" />
   <string src="Şu anda arka planda kopyalanamıyor." id="msg_bg_copy_fail_copy_continue" />
   <string src="Dosya, kopyalama hedefindeki dosya ile aynı görünüyorsa, o dosya atlanır. Ayrıca, kopyalama hedefindeki bir çalma listesi ile aynı adı taşıyan bir çalma listesi varsa, bu liste kopyalanmaz." id="msg_bg_copy_file_playlist" />
@@ -13,7 +13,7 @@
   <string src="Kopyalamayı iptal etmek istiyor musunuz?" id="msg_cancel_copy_conf" />
   <string src="Silmeyi iptal etmek istiyor musunuz?" id="msg_cancel_delete_conf" />
   <string src="İptal" id="msg_cancel_vb" />
-  <string src="Değiştir" id="0xC42E7497" />
+  <string src="Değiştir" id="msg_change_vb" />
   <string src="Tümünü Temizle" id="msg_clear_all" />
   <string src="PS3™ sistemine ya da bilgisayara bağlanmanız gerekir." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -38,7 +38,7 @@
   <string src="Pop" id="msg_eq_pops" />
   <string src="Benzersiz" id="msg_eq_unique" />
   <string src="Ekolayzer" id="msg_equalizer" />
-  <string src="Pil seviyesi düşük.&#xA;Bu işlemi gerçekleştirmeden önce AC adaptörünü bağlamanız ve pili şarj etmeniz tavsiye edilir." id="0x164188BF" />
+  <string src="Pil seviyesi düşük.&#xA;Bu işlemi gerçekleştirmeden önce AC adaptörünü bağlamanız ve pili şarj etmeniz tavsiye edilir." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Pil seviyesi düşük.&#xA;Bu işlemi gerçekleştirmeden önce AC adaptörünü bağlamanız ve pili şarj etmeniz tavsiye edilir.&#xA;Bu işleme devam etmek istiyor musunuz?" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
   <string src="Cihaza bağlanılamadı." id="msg_error_connect_device" />
   <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [İçerik Yöneticisi] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
@@ -107,7 +107,7 @@
   <string src="Yenile" id="msg_refresh_vb" />
   <string src="Tekrarla" id="msg_repeat" />
   <string src="Bu dosyalar aynı görünüyor." id="msg_same_file_exists" />
-  <string src="%1 Saniye Kaldı" id="0x95954687" />
+  <string src="%1 Saniye Kaldı" id="msg_seconds_left_variable" />
   <string src="Tümünü Seç" id="msg_select_all" />
   <string src="Karıştır" id="msg_shuffle" />
   <string src="Karışık Çal (Tümü)" id="msg_shuffle_play_all" />

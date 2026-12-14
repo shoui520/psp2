@@ -2,7 +2,7 @@
 <stringset>
   <string src="アカウント" id="msg_account" />
   <string src="CalDAVアカウントを登録してください。" id="msg_add_caldav_account" />
-  <string src="カレンダーを追加する" id="0x8117D1CC" />
+  <string src="カレンダーを追加する" id="msg_add_calender" />
   <string src="予定を追加するには、その枠をタッチし続けてください。" id="0xDEBE7753" />
   <string src="予定を追加するには、その枠を選んで%1ボタンを押し続けてください。" id="0x1AE65E2F" />
   <string src="お気に入りから削除する" id="0xB97FED8B" />
@@ -15,15 +15,15 @@
   <string src="アプリケーション" id="msg_application" />
   <string src="認証をやり直す" id="0xA6FD1D6D" />
   <string src="戻る" id="msg_back" />
-  <string src="・" id="0x2537055E" />
+  <string src="・" id="msg_bullet" />
   <string src="提供者がサービスを終了したため、以下のカレンダーを削除しました。" id="0x3AFE7DC3" />
-  <string src="カレンダー" id="0xA7FFF65F" />
+  <string src="カレンダー" id="msg_calender" />
   <string src="カレンダーの色" id="0x2E1DB659" />
   <string src="本機にカレンダーを保存して、管理する。" id="0x745CC50A" />
   <string src="PlayStation®に関連するおすすめをカレンダーに表示する。" id="0x2B4B0E29" />
   <string src="お使いのカレンダーサービスと同期する。" id="0x0D0202D2" />
   <string src="カレンダーを管理する" id="0x1569EBCF" />
-  <string src="カレンダーサービス" id="0xD36DCC00" />
+  <string src="カレンダーサービス" id="msg_calender_services" />
   <string src="カレンダーサービス(Google)" id="0xE21F95C2" />
   <string src="カレンダーサービス(その他)" id="0x33786187" />
   <string src="本機に保存するカレンダー" id="0xE29970D6" />
@@ -50,7 +50,7 @@
   <string src="編集" id="msg_edit_vb" />
   <string src="終了" id="msg_ends" />
   <string src="本機に保存するカレンダーの名前を入力してください。(プライベート、仕事、遊びなど)" id="0x370C09F6" />
-  <string src="オンラインIDを入力してください。" id="0x5705C250" />
+  <string src="オンラインIDを入力してください。" id="msg_enter_onlineid" />
   <string src="CalDAVアカウントのパスワードを入力してください。" id="msg_enter_password_caldav" />
   <string src="カレンダーアプリケーションデータベースが壊れています。&#xA;データベースを初期化しますか？" id="0x90EB8549" />
   <string src="同じ名前のカレンダーがあります。" id="0x7C6117D9" />
@@ -61,7 +61,7 @@
   <string src="この予定はもうありません。" id="0x9868C67E" />
   <string src="これ以上の予定は追加できません。" id="0x33E7232D" />
   <string src="入力した情報が間違っています。" id="msg_error_information_incorrect" />
-  <string src="以下のオンラインIDは登録されていません。&#xA;正しいオンラインIDが入力されているか確認してください。" id="0x74D14C19" />
+  <string src="以下のオンラインIDは登録されていません。&#xA;正しいオンラインIDが入力されているか確認してください。" id="msg_error_message_wrong_online_id" />
   <string src="このアプリケーションをご利用になるには、メモリーカードが必要です。" id="0x5197ACEA" />
   <string src="エラーが起きました。" id="msg_error_occurred" />
   <string src="以下のカレンダーサービスと同期できませんでした。" id="0xB80B2EA0" />
@@ -88,7 +88,7 @@
   <string src="Google" id="msg_google" />
   <string src="情報" id="msg_information" />
   <string src="はじめの設定" id="msg_initial_setup" />
-  <string src="初めの設定が完了しました。" id="0xA8AEBA2F" />
+  <string src="初めの設定が完了しました。" id="msg_initial_setup_completed" />
   <string src="メモリーカードに他のPS VitaまたはPS TVのカレンダーアプリケーションデータベースが保存されています。&#xA;このメモリーカードで[カレンダー]を使うには、このメモリーカードのカレンダーアプリケーションデータベースを初期化する必要があります。&#xA;データベースを初期化しますか？" id="0xF12FEFAE" />
   <string src="メモリーカードの空き容量が不足しています。" id="msg_mc_full" />
   <string src="残り %1分" id="msg_minutes_left_variable" />
@@ -115,8 +115,8 @@
   <string src="New" id="msg_new" />
   <string src="次へ" id="msg_next" />
   <string src="いいえ" id="msg_no" />
-  <string src="カレンダーはありません。" id="0x5DD71CE2" />
-  <string src="予定はありません。" id="0x61A2FCDD" />
+  <string src="カレンダーはありません。" id="msg_no_calendar" />
+  <string src="予定はありません。" id="msg_no_events" />
   <string src="一致する結果はありませんでした。" id="msg_no_matching_results" />
   <string src="なし" id="msg_none" />
   <string src="通知" id="0xBA6188D7" />
@@ -126,10 +126,10 @@
   <string src="1時間前" id="0x0989E4AB" />
   <string src="1時間前" id="msg_one_hour_before" />
   <string src="オンラインID" id="msg_online_id" />
-  <string src="3～16文字で入力してください。" id="0xE38ABDC6" />
-  <string src="英字、数字、ハイフン(-)、アンダーバー(_)が使えます。" id="0xF95C5E43" />
-  <string src="初めの文字は英字にしてください。" id="0x780F5C22" />
-  <string src="オンラインIDにはパスワードと同じものは使用できません。" id="0x27C40C12" />
+  <string src="3～16文字で入力してください。" id="msg_online_id_notice12" />
+  <string src="英字、数字、ハイフン(-)、アンダーバー(_)が使えます。" id="msg_online_id_notice2" />
+  <string src="初めの文字は英字にしてください。" id="msg_online_id_notice3" />
+  <string src="オンラインIDにはパスワードと同じものは使用できません。" id="msg_online_id_notice7" />
   <string src="その他" id="msg_other" />
   <string src="パーティー" id="msg_party_party" />
   <string src="場所" id="msg_place" />
@@ -141,7 +141,7 @@
   <string src="New!&#xA;PlayStation®に関連するおすすめ" id="0xDE64C427" />
   <string src="PlayStation®Store" id="0x444B9D9F" />
   <string src="パスワード" id="msg_pw" />
-  <string src="以下の条件に合うことを確認して、オンラインIDを入力し直してください。" id="0x61E9A49C" />
+  <string src="以下の条件に合うことを確認して、オンラインIDを入力し直してください。" id="msg_reenter_online_id_conditions" />
   <string src="この予定の繰り返しも削除しますか？" id="0x5B00DD35" />
   <string src="繰り返し" id="0x1EB983BE" />
   <string src="土" id="msg_saturday_1letter" />
@@ -165,7 +165,7 @@
   <string src="日" id="msg_sunday_1letter" />
   <string src="日" id="msg_sunday_3letters" />
   <string src="日曜日" id="msg_sunday_cap" />
-  <string src="カレンダーサービスと同期する" id="0x738EE19E" />
+  <string src="カレンダーサービスと同期する" id="msg_sync_with_calender_services" />
   <string src="自動でカレンダーサービスと同期する" id="msg_sync_with_calender_services_automatically" />
   <string src="同期中です..." id="msg_syncing" />
   <string src="このアプリケーションでは以下のことができます。" id="0xCEB795D7" />

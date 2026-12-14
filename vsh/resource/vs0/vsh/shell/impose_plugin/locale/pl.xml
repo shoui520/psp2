@@ -24,7 +24,7 @@
   <string src="Aby użyć karty pamięci, należy uruchomić ponownie system.&#xA;Niezapisany postęp w aplikacji zostanie utracony.&#xA;Czy chcesz uruchomić system ponownie teraz?" id="0x12C27FEB" />
   <string src="Karta pamięci została wyjęta.&#xA;Nie należy wyjmować karty pamięci podczas korzystania z systemu. W przeciwnym wypadku może dojść do uszkodzenia danych.&#xA;&#xA;System zostanie uruchomiony ponownie." id="0xB2D21358" />
   <string src="Sieć telefonii komórkowej" id="msg_mobile_network" />
-  <string src="Przenieś" id="0x86D7A92C" />
+  <string src="Przenieś" id="msg_move_vb" />
   <string src="Muzyka" id="msg_music" />
   <string src="Sieć" id="msg_network" />
   <string src="Funkcje sieciowe tej aplikacji są tymczasowo niedostępne." id="msg_network_feature_suspended_short" />
@@ -38,10 +38,10 @@
   <string src="Wyłącz" id="msg_power_off" />
   <string src="Tylny panel dotykowy" id="msg_rear_touch_pad" />
   <string src="Pozostały czas, przez jaki możesz dzisiaj grać" id="0x142EC76A" />
-  <string src="Zapisywanie...&#xA;Czekaj." id="0x626B14CA" />
+  <string src="Zapisywanie...&#xA;Czekaj." id="msg_saving_pls_wait" />
   <string src="Aby wykonać zrzut z ekranu, konieczna jest karta pamięci." id="msg_screenshot_no_mc" />
   <string src="Ustawienia" id="msg_settings" />
-  <string src="Utwór został wstrzymany." id="0xA11603D2" />
+  <string src="Utwór został wstrzymany." id="msg_song_paused" />
   <string src="Tryb czuwania" id="msg_standby" />
   <string src="Możesz dziś grać jeszcze przez %1 min." id="0x1CFA3ECA" />
   <string src="Opcja [AVLS] została włączona." id="0x81BCB60A" />

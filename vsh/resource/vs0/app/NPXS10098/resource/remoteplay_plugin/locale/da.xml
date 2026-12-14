@@ -151,7 +151,7 @@
   <string src="På PS4™-systemet vælger du [Indstillinger] &gt; [Indstillinger for Remote Play-forbindelse] &gt; [Tilføj enhed], og derefter indtaster du det viste tal i det følgende felt." id="0x48C77813" />
   <string src="Høj" id="msg_quality_high" />
   <string src="Bagside-touchpad" id="msg_rear_touch_pad" />
-  <string src="Registrer" id="0x2225E0F2" />
+  <string src="Registrer" id="msg_register_vb" />
   <string src="Registrerer..." id="0xF83D2B89" />
   <string src="Remote Play" id="msg_remote_play" />
   <string src="Kunne ikke oprette forbindelse til PS4™-systemet.&#xA;For at starte Remote Play lukkes de programmer og funktioner på PS4™-systemet, som ikke kan bruges med Remote Play." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="Høj (720p)" id="0x24F1BCFB" />
   <string src="Lav (360p)" id="0xA62E5364" />
   <string src="Standard (540p)" id="0xD33C9F72" />
-  <string src="Hvis du gendanner indstillinger, bliver indstillingerne for dette program ændrede til standardværdier." id="0xCD11DFE0" />
+  <string src="Hvis du gendanner indstillinger, bliver indstillingerne for dette program ændrede til standardværdier." id="msg_restore_application_settings_info" />
   <string src="Gendan indstillinger" id="msg_restore_settings" />
-  <string src="Gendan" id="0xC87291EE" />
-  <string src="Gendanning udført." id="0xCC9C1DF9" />
+  <string src="Gendan" id="msg_restore_vb" />
+  <string src="Gendanning udført." id="msg_restored" />
   <string src="Søgningen blev sprunget over. Du skal registrere PS4™-systemet manuelt på dette system.&#xA;&#xA;På PS4™-systemet vælger du [Indstillinger] &gt; [Indstillinger for Remote Play-forbindelse] &gt; [Tilføj enhed], og derefter indtaster du det viste tal i det følgende felt." id="0x9ADC864B" />
   <string src="Søger efter PS4™-systemet..." id="msg_searching_ps4" />
   <string src="Søger i nærheden..." id="0x19551EC9" />

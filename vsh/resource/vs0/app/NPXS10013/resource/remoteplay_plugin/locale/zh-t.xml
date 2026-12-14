@@ -151,7 +151,7 @@
   <string src="請在PS4™選擇[設定] &gt; [遙控遊玩連線設定] &gt; [登錄裝置]，並將顯示的號碼輸入以下空格內。" id="0x48C77813" />
   <string src="高" id="msg_quality_high" />
   <string src="背面觸碰板" id="msg_rear_touch_pad" />
-  <string src="登錄" id="0x2225E0F2" />
+  <string src="登錄" id="msg_register_vb" />
   <string src="正在登錄……" id="0xF83D2B89" />
   <string src="遙控遊玩" id="msg_remote_play" />
   <string src="無法連接PS4™。&#xA;若要開始遙控遊玩，需先在PS4™結束遙控遊玩無法使用的應用程式或機能。" id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="高（720p）" id="0x24F1BCFB" />
   <string src="低（360p）" id="0xA62E5364" />
   <string src="標準（540p）" id="0xD33C9F72" />
-  <string src="若恢復預設，本應用程式的設定將回復為初期設定。" id="0xCD11DFE0" />
+  <string src="若恢復預設，本應用程式的設定將回復為初期設定。" id="msg_restore_application_settings_info" />
   <string src="恢復預設" id="msg_restore_settings" />
-  <string src="恢復預設" id="0xC87291EE" />
-  <string src="已完成重設。" id="0xCC9C1DF9" />
+  <string src="恢復預設" id="msg_restore_vb" />
+  <string src="已完成重設。" id="msg_restored" />
   <string src="已略過搜尋。需手動將PS4™登錄至本主機。&#xA;&#xA;請在PS4™選擇[設定] &gt; [遙控遊玩連線設定] &gt; [登錄裝置]，並將顯示的號碼輸入以下空格內。" id="0x9ADC864B" />
   <string src="正在搜尋PS4™……" id="msg_searching_ps4" />
   <string src="正在搜尋附近……" id="0x19551EC9" />

@@ -3,8 +3,8 @@
   <string src="Une nouvelle version de l'application est disponible.&#xA;Sélectionnez [Cross-Controller] sur l'écran d'accueil et téléchargez à nouveau l'application sur ce système." id="0x3F0957DC" />
   <string src="Annuler" id="msg_cancel_vb" />
   <string src="Une erreur est survenue." id="msg_error_occurred" />
-  <string src="Une mise à jour du logiciel système du système PS3™ est nécessaire." id="0x103D29BC" />
-  <string src="Vous devez mettre à jour le logiciel système de ce système." id="0x6578516F" />
+  <string src="Une mise à jour du logiciel système du système PS3™ est nécessaire." id="msg_error_update_ps3" />
+  <string src="Vous devez mettre à jour le logiciel système de ce système." id="msg_system_system_software_update_required" />
   <string src="Vous devez mettre à jour le logiciel suivant sur le système PS3™." id="0x87C4F76C" />
   <string src="Mettre à jour le logiciel système" id="msg_update_system_software" />
   <string src="Merci de patienter..." id="msg_wait" />

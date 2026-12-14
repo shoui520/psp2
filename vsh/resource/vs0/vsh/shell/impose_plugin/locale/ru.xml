@@ -24,7 +24,7 @@
   <string src="Чтобы использовать карту памяти, необходимо перезапустить эту систему.&#xA;Несохраненные результаты работы приложения будут утрачены.&#xA;Перезапустить сейчас?" id="0x12C27FEB" />
   <string src="Карта памяти извлечена.&#xA;Не извлекайте карту памяти во время использования этой системы. Если это сделать, то данные могут повредиться.&#xA;&#xA;Эта система будет перезапущена." id="0xB2D21358" />
   <string src="Сеть мобильной связи" id="msg_mobile_network" />
-  <string src="Переместить" id="0x86D7A92C" />
+  <string src="Переместить" id="msg_move_vb" />
   <string src="Музыка" id="msg_music" />
   <string src="Сеть" id="msg_network" />
   <string src="Сетевые функции этого приложения временно недоступны." id="msg_network_feature_suspended_short" />
@@ -38,10 +38,10 @@
   <string src="Выключить" id="msg_power_off" />
   <string src="Задняя сенсорная панель" id="msg_rear_touch_pad" />
   <string src="Сколько вам осталось играть сегодня" id="0x142EC76A" />
-  <string src="Идет сохранение...&#xA;Подождите." id="0x626B14CA" />
+  <string src="Идет сохранение...&#xA;Подождите." id="msg_saving_pls_wait" />
   <string src="Чтобы сделать снимок экрана, необходима карта памяти." id="msg_screenshot_no_mc" />
   <string src="Настройки" id="msg_settings" />
-  <string src="Воспроизведение песни приостановлено." id="0xA11603D2" />
+  <string src="Воспроизведение песни приостановлено." id="msg_song_paused" />
   <string src="Ожидание" id="msg_standby" />
   <string src="Вы можете играть еще %1 мин." id="0x1CFA3ECA" />
   <string src="Система [AVLS] включена." id="0x81BCB60A" />

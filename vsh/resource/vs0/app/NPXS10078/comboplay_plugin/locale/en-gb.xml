@@ -4,18 +4,18 @@
   <string src="Cancel" id="msg_cancel_vb" />
   <string src="The Cross-Controller feature enables you to enjoy a game using dual screens by wirelessly connecting this system and a PS3™ system. This application will set up this system for use of the Cross-Controller feature. Follow the on-screen instructions to download the required application to this system." id="0x31F9D584" />
   <string src="Downloading..." id="msg_downloading" />
-  <string src="Could not download." id="0xE9FB03BC" />
+  <string src="Could not download." id="msg_error_download" />
   <string src="Could not download.&#xA;You cannot perform any more downloads now. Please wait a while and then try to download again." id="0x162E8F16" />
   <string src="Could not download.&#xA;There is not enough free space on the memory card. Create at least %1 free space on the memory card, and then try to download again." id="0x14CAE26F" />
   <string src="Could not download.&#xA;Insert a memory card, and then try to download again." id="0xD86752E2" />
   <string src="An error has occurred." id="msg_error_occurred" />
-  <string src="You must update the system software of the PS3™ system." id="0x103D29BC" />
-  <string src="The following application is already installed." id="0xF494395B" />
+  <string src="You must update the system software of the PS3™ system." id="msg_error_update_ps3" />
+  <string src="The following application is already installed." id="msg_following_application_installed" />
   <string src="Next" id="msg_next" />
   <string src="Preparing to download...&#xA;Please wait." id="0xF0C10BDE" />
   <string src="Press the PS button. After you go back to the LiveArea™ screen, installation of the application will start.&#xA;You can play the game using the Cross-Controller feature by selecting the installed application on the home screen." id="0x662418BD" />
   <string src="On your PS3™ system, start software that supports the Cross-Controller feature." id="0x2CB97886" />
-  <string src="Start" id="0xDB6A2C26" />
-  <string src="You must update the system software of this system." id="0x6578516F" />
+  <string src="Start" id="msg_start_vb" />
+  <string src="You must update the system software of this system." id="msg_system_system_software_update_required" />
   <string src="Update System Software" id="msg_update_system_software" />
 </stringset>

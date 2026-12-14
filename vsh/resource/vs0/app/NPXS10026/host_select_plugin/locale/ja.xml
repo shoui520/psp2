@@ -38,7 +38,7 @@
   <string src="機器を登録する" id="msg_register_device" />
   <string src="機器を登録しました。" id="0x1261602B" />
   <string src="接続する機器を本機に登録する必要があります。" id="0x13F923AB" />
-  <string src="登録" id="0x2225E0F2" />
+  <string src="登録" id="msg_register_vb" />
   <string src="登録中です...&#xA;しばらくお待ちください。" id="msg_registering" />
   <string src="接続する機器を選んでください。" id="msg_select_device" />
   <string src="機器と接続する方法を選んでください。" id="0x1A651D5E" />

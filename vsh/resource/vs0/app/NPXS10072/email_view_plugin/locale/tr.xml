@@ -5,26 +5,26 @@
   <string src="Klasör Ata" id="msg_assign_folders" />
   <string src="Metin Gövdesi" id="msg_body_text" />
   <string src="Tümünü Temizle" id="msg_clear_all" />
-  <string src="Seçilen mesajlar silinecek." id="0x7179714B" />
+  <string src="Seçilen mesajlar silinecek." id="msg_delete_message_conf" />
   <string src="Siliniyor...&#xA;Hafıza kartını çıkarmayın ya da sistemi kapatmayın." id="msg_deleting_notice" />
   <string src="E-posta Hesapları" id="msg_email_accounts" />
-  <string src="Bazı mesajlar silinemedi." id="0xA98137E7" />
+  <string src="Bazı mesajlar silinemedi." id="msg_error_delete_some_messages" />
   <string src="Daha fazla mesaj yüklenemiyor." id="0x74B88089" />
   <string src="Kimden" id="msg_from" />
   <string src="Gelen Kutusu" id="msg_inbox" />
-  <string src="Taslaklar" id="0x0838241D" />
-  <string src="Gönderilenler" id="0x33C6585F" />
+  <string src="Taslaklar" id="msg_mail_drafts" />
+  <string src="Gönderilenler" id="msg_mail_sent" />
   <string src="Hafıza Kartı" id="msg_mc" />
   <string src="%1 Dakika Kaldı" id="msg_minutes_left_variable" />
   <string src="[Gelen Kutusu]'na Taşı" id="msg_move_to_inbox" />
-  <string src="Bu sistemden e-posta mesajları gönderebilir ve alabilirsiniz.&#xA;E-posta özelliğini kullanmak için e-posta hesabı ekleyin." id="0xB75AC37F" />
+  <string src="Bu sistemden e-posta mesajları gönderebilir ve alabilirsiniz.&#xA;E-posta özelliğini kullanmak için e-posta hesabı ekleyin." id="msg_no_email_account_add_email_account" />
   <string src="Eşleşen sonuç yok." id="msg_no_matching_results" />
   <string src="Mesaj yok." id="msg_no_message" />
   <string src="Gönderilen mesaj yok." id="0xA38F1291" />
   <string src="Başka mesaj yok." id="0x2D833E2C" />
   <string src="Giden Kutusu" id="msg_outbox" />
   <string src="Arama" id="msg_search" />
-  <string src="%1 Saniye Kaldı" id="0x95954687" />
+  <string src="%1 Saniye Kaldı" id="msg_seconds_left_variable" />
   <string src="Buraya Taşı" id="0x0A644EE1" />
   <string src="Sunucu" id="msg_server" />
   <string src="Ayarlar" id="msg_settings" />

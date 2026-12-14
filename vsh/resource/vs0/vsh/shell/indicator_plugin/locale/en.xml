@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="The application has been added to the home screen." id="0xB769BD20" />
+  <string src="The application has been added to the home screen." id="msg_application_added_home" />
   <string src="The chat audio for [Party] has been disabled." id="0xC195603F" />
   <string src="The chat audio for [Party] has been enabled." id="0x938A03B0" />
   <string src="The battery level is low." id="0x95C00005" />
   <string src="Do you want to cancel copying?" id="msg_cancel_copy_conf" />
-  <string src="Do you want to cancel this download?" id="0x8973C036" />
+  <string src="Do you want to cancel this download?" id="msg_cancel_download_conf" />
   <string src="Do you want to cancel this installation?&#xA;If you cancel, the files downloaded for this installation will also be deleted." id="0xA1F6B06B" />
   <string src="The content has been added to [%1]." id="0xDC0CC888" />
   <string src="Copying complete." id="msg_copied" />
   <string src="Delete All" id="msg_delete_all" />
   <string src="The notifications will be deleted." id="0xAF9B2409" />
   <string src="A Wi-Fi connection is required to download this content." id="0x79FFD62E" />
-  <string src="Waiting to download..." id="0x3DAA9CBD" />
-  <string src="Downloading complete." id="0x431F4D56" />
+  <string src="Waiting to download..." id="msg_download_waiting" />
+  <string src="Downloading complete." id="msg_downloaded" />
   <string src="Downloading..." id="msg_downloading" />
   <string src="Could not copy some content items." id="msg_error_copy_some_content_items" />
   <string src="Could not install." id="0x77F396A2" />
   <string src="%1 is now online." id="0x806B7BB4" />
   <string src="Hint" id="msg_hint" />
   <string src="Waiting to install..." id="0x501258E7" />
-  <string src="Installation complete." id="0x36328571" />
+  <string src="Installation complete." id="msg_installed" />
   <string src="Installing..." id="msg_installing" />
   <string src="Invalid SIM" id="msg_invalid_sim" />
   <string src="Likes %1" id="0x45118BFD" />
@@ -29,7 +29,7 @@
   <string src="%1 Minutes Left" id="msg_minutes_left_variable" />
   <string src="Music" id="msg_music" />
   <string src="Network Disabled" id="0xA3C092EA" />
-  <string src="There are no notifications." id="0x187DA0F4" />
+  <string src="There are no notifications." id="msg_no_notifications" />
   <string src="No Signal" id="msg_no_signal" />
   <string src="No SIM" id="msg_no_sim" />
   <string src="Someone commented on %1's activity." id="0x1FDD00D9" />
@@ -42,7 +42,7 @@
   <string src="Photo" id="msg_photo" />
   <string src="Resume All" id="msg_resume_all" />
   <string src="Resume" id="0xBFC5A69F" />
-  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="%1 Seconds Left" id="msg_seconds_left_variable" />
   <string src="You have earned a trophy!" id="0x0C1F8D33" />
   <string src="%1 Friends are in a party." id="0x2EBF0133" />
   <string src="%1 is in a party." id="0x4B2101A3" />

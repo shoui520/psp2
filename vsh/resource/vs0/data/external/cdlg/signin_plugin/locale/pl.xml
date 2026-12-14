@@ -13,5 +13,5 @@
   <string src="Udostępnij aktywności" id="msg_share_activities" />
   <string src="Udostępnij listę znajomych" id="msg_share_friends_list" />
   <string src="Identyfikator wpisu" id="msg_signin_id" />
-  <string src="Wpisz się do sieci PlayStation™Network" id="0x8C0EB764" />
+  <string src="Wpisz się do sieci PlayStation™Network" id="msg_signin_psn" />
 </stringset>

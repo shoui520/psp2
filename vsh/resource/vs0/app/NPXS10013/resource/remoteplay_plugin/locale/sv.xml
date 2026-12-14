@@ -151,7 +151,7 @@
   <string src="Välj [Inställningar] &gt; [Inställningar för anslutning till fjärrspel] &gt; [Lägg till enhet] på PS4™-systemet och ange sedan det nummer som visas i följande fält:" id="0x48C77813" />
   <string src="Hög" id="msg_quality_high" />
   <string src="Bakre styrplatta" id="msg_rear_touch_pad" />
-  <string src="Registrera" id="0x2225E0F2" />
+  <string src="Registrera" id="msg_register_vb" />
   <string src="Registrerar..." id="0xF83D2B89" />
   <string src="Fjärrspel" id="msg_remote_play" />
   <string src="Det gick inte att ansluta till PS4™-systemet.&#xA;Om du vill starta fjärrspel stänger du applikationer och funktioner på det PS4™-system som inte kan användas med fjärrspel." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="Hög (720p)" id="0x24F1BCFB" />
   <string src="Låg (360p)" id="0xA62E5364" />
   <string src="Standard (540p)" id="0xD33C9F72" />
-  <string src="Om du återställer inställningarna återgår inställningarna för den här applikationen till standardvärdena." id="0xCD11DFE0" />
+  <string src="Om du återställer inställningarna återgår inställningarna för den här applikationen till standardvärdena." id="msg_restore_application_settings_info" />
   <string src="Återställ inställningarna" id="msg_restore_settings" />
-  <string src="Återställ" id="0xC87291EE" />
-  <string src="Återställningen slutförd." id="0xCC9C1DF9" />
+  <string src="Återställ" id="msg_restore_vb" />
+  <string src="Återställningen slutförd." id="msg_restored" />
   <string src="Sökningen har hoppats över. Du måste registrera PS4™-systemet manuellt på det här systemet.&#xA;&#xA;Välj [Inställningar] &gt; [Inställningar för anslutning till fjärrspel] &gt; [Lägg till enhet] på PS4™-systemet och ange sedan det nummer som visas i följande fält." id="0x9ADC864B" />
   <string src="Söker efter PS4™-systemet..." id="msg_searching_ps4" />
   <string src="Söker i närheten..." id="0x19551EC9" />

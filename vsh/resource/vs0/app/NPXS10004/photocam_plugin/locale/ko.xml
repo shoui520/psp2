@@ -12,7 +12,7 @@
   <string src="복사를 취소하시겠습니까?" id="msg_cancel_copy_conf" />
   <string src="삭제를 취소하시겠습니까?" id="msg_cancel_delete_conf" />
   <string src="기기 변경하기" id="msg_change_device" />
-  <string src="변경" id="0xC42E7497" />
+  <string src="변경" id="msg_change_vb" />
   <string src="모두 해제" id="msg_clear_all" />
   <string src="PS3™ 또는 PC와 접속해야 합니다." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -51,7 +51,7 @@
   <string src="일부 재생 목록을 삭제하지 못했습니다." id="msg_error_delete_some_playlists" />
   <string src="이 콘텐츠를 삭제하지 못했습니다." id="0xD0F637B3" />
   <string src="[마이크를 무효화하기]가 켜기로 설정되어 있습니다." id="0x5E0A21CE" />
-  <string src="시스템 메모리가 부족합니다." id="0x07E31811" />
+  <string src="시스템 메모리가 부족합니다." id="msg_error_low_system_memory" />
   <string src="메모리 카드에 액세스할 수 없습니다." id="0xC1DD3600" />
   <string src="비디오를 촬영할 수 없습니다.&#xA;[파티]에서 파티에 참가하고 있습니다." id="0x4BB08AF0" />
   <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
@@ -67,7 +67,7 @@
   <string src="PC의 빈 용량이 부족합니다." id="msg_error_pc_full" />
   <string src="PC의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." id="msg_error_pc_full_variable_freespace" />
   <string src="PC의 기록 미디어의 접속이 끊어졌습니다." id="msg_error_pc_storage_media_disconnected" />
-  <string src="이 이미지는 표시할 수 없습니다." id="0x35F8E580" />
+  <string src="이 이미지는 표시할 수 없습니다." id="msg_error_play_this_image" />
   <string src="PS3™의 빈 용량이 부족합니다." id="msg_error_ps3_full" />
   <string src="PS3™의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." id="msg_error_ps3_full_variable_freespace" />
   <string src="같은 이름의 폴더가 이미 있습니다." id="0x860651D7" />
@@ -80,7 +80,7 @@
   <string src="PS TV에서 재생하지 못했습니다.&#xA;PS TV의 빈 용량이 부족합니다." id="0xA9AACF57" />
   <string src="PS TV의 시스템 소프트웨어를 업데이트해 주십시오." id="msg_error_transport_update_system_software_necessary" />
   <string src="본 기기가 대응하지 않는 파일입니다." id="msg_error_unsupported_file" />
-  <string src="비디오 촬영을 정지했습니다." id="0x86D1CD03" />
+  <string src="비디오 촬영을 정지했습니다." id="msg_error_video_recording_stopped" />
   <string src="비디오 촬영을 정지했습니다.&#xA;%1 분까지만 촬영할 수 있습니다." id="0x1F20582E" />
   <string src="빠르게" id="msg_fast" />
   <string src="폴더" id="msg_folders" />
@@ -126,9 +126,9 @@
   <string src="재시도" id="msg_retry_vb" />
   <string src="자동으로 스크린 회전하기" id="msg_rotate_screen_automatically" />
   <string src="유사한 파일이 있습니다." id="msg_same_file_exists" />
-  <string src="저장중입니다...&#xA;잠시 기다려 주십시오." id="0x626B14CA" />
+  <string src="저장중입니다...&#xA;잠시 기다려 주십시오." id="msg_saving_pls_wait" />
   <string src="스크린샷" id="msg_screenshot" />
-  <string src="남은 시간 %1 초" id="0x95954687" />
+  <string src="남은 시간 %1 초" id="msg_seconds_left_variable" />
   <string src="이메일로 보내기" id="msg_send_by_email" />
   <string src="[메시지]로 보내기" id="0xCE463E1E" />
   <string src="세피아" id="msg_sepia" />

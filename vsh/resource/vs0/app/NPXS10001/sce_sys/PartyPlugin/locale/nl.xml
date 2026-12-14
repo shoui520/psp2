@@ -7,7 +7,7 @@
   <string src="Prioriteren chataudio voor [Party]" id="msg_chat_prioritize_party" />
   <string src="Als je deze instelling inschakelt, wordt chataudio in andere applicaties uitgeschakeld wanneer je je in een party bevindt.&#xA;Als je een andere applicatie gebruikt, kun je deze instelling wijzigen door op de PS-toets te drukken tot het menu wordt weergegeven." id="0x5A221362" />
   <string src="Bezig met controleren gamesessiestatus...&#xA;Een ogenblik geduld." id="0x078246E7" />
-  <string src="Kies wie kan toetreden tot deze party." id="0xB750561C" />
+  <string src="Kies wie kan toetreden tot deze party." id="msg_choose_who_join_party" />
   <string src="Alles wissen" id="msg_clear_all" />
   <string src="Verbinden met het netwerk" id="msg_connect_to_network" />
   <string src="Party maken" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="De party die je hebt gekozen bestaat niet langer." id="0xC3B97034" />
   <string src="De party die je hebt gekozen is volledig bezet." id="0xC357A8F1" />
   <string src="Kan niet met PlayStation™Network verbinden." id="0xCFF4C187" />
-  <string src="Kan het bericht niet verzenden." id="0x2C7000CB" />
+  <string src="Kan het bericht niet verzenden." id="msg_error_send_message" />
   <string src="Favorieten en geschiedenis" id="0xE455AED0" />
   <string src="Vrienden" id="msg_friends" />
   <string src="Vrienden van vrienden" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="Uitnodigen" id="msg_invite" />
   <string src="Alleen uitgenodigde spelers" id="msg_invited_players_only" />
   <string src="Wil je toetreden tot deze party?&#xA;Als je wilt toetreden tot de party, moet je je huidige party verlaten." id="0x91032E34" />
-  <string src="Wil je meedoen met deze game?" id="0x9E2774FF" />
+  <string src="Wil je meedoen met deze game?" id="msg_join_this_game_conf" />
   <string src="Toegetreden" id="msg_joined" />
   <string src="Verwijderen" id="msg_kick_out" />
-  <string src="Je werd verwijderd uit de party ." id="0x6F9403CF" />
+  <string src="Je werd verwijderd uit de party ." id="msg_kicked_out_party" />
   <string src="Verlaten" id="msg_leave" />
   <string src="Wil je de party verlaten?" id="0x252B43B6" />
-  <string src="Verzonden" id="0x33C6585F" />
+  <string src="Verzonden" id="msg_mail_sent" />
   <string src="Wil je toetreden tot mijn party?" id="0xBB416404" />
   <string src="Wil je toetreden tot mijn party?&#xA;%1 heeft voorgesteld om je uit te nodigen." id="0x7EAB2DBD" />
   <string src="Berichten" id="msg_messages" />

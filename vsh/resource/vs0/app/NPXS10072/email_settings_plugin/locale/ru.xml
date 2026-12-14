@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Добавить учетную запись электронной почты" id="msg_add_email_account" />
-  <string src="Добавлять мой адрес электронной почты в скрытую копию" id="0x7EAF63E1" />
+  <string src="Добавлять мой адрес электронной почты в скрытую копию" id="msg_add_email_as_bcc" />
   <string src="Дополнительные настройки" id="msg_advanced_settings" />
   <string src="APOP" id="msg_apop" />
   <string src="Назначить папки" id="msg_assign_folders" />
@@ -12,14 +12,14 @@
   <string src="CRAM-MD5" id="msg_cram_md5" />
   <string src="В случае удаления данной учетной записи электронной почты все сообщения, связанные с этой учетной записью электронной почты, также будут удалены с карты памяти.&#xA;Продолжить?" id="0xC2FF2112" />
   <string src="При удалении из [Корзина] также удалять на сервере" id="0x8A4DCEEB" />
-  <string src="Удалить эту учетную запись электронной почты" id="0xB46D9BCB" />
+  <string src="Удалить эту учетную запись электронной почты" id="msg_delete_this_account" />
   <string src="Если назначить папку на сервере, сообщения, хранящиеся для [%1] на карте памяти, будут удалены.&#xA;Продолжить?" id="0x57761897" />
   <string src="Идет удаление...&#xA;Не извлекайте карту памяти и не выключайте питание системы." id="msg_deleting_notice" />
   <string src="DIGEST-MD5" id="msg_digest_md5" />
   <string src="Учетная запись электронной почты добавлена.&#xA;&#xA;Синхронизировать контакты с сервером этой учетной записи?&#xA;Эту настройку можно в любое время изменить в меню [Настройки CardDAV] из списка контактов." id="0xED096C8B" />
   <string src="Адрес электронной почты" id="msg_email_address" />
-  <string src="Не удалось добавить другие адреса электронной почты." id="0xA7B8883B" />
-  <string src="Введена неверная информация.&#xA;Убедитесь, что введен правильный адрес электронной почты." id="0x2C0753DA" />
+  <string src="Не удалось добавить другие адреса электронной почты." id="msg_error_email_account_over" />
+  <string src="Введена неверная информация.&#xA;Убедитесь, что введен правильный адрес электронной почты." id="msg_error_incorrect_information_email_address" />
   <string src="Введена неверная информация." id="msg_error_information_incorrect" />
   <string src="Эта учетная запись CardDAV уже добавлена." id="0xA80498C0" />
   <string src="Эта учетная запись электронной почты уже добавлена." id="msg_error_this_email_account_already_added" />
@@ -34,9 +34,9 @@
   <string src="IMAP before SMTP" id="msg_imap_before_smtp" />
   <string src="LOGIN" id="0xA159A6E1" />
   <string src="Настройки входящей почты" id="msg_incoming_mail_setting" />
-  <string src="Черновики" id="0x0838241D" />
+  <string src="Черновики" id="msg_mail_drafts" />
   <string src="mail.example.com" id="msg_mail_example_com" />
-  <string src="Отправленные" id="0x33C6585F" />
+  <string src="Отправленные" id="msg_mail_sent" />
   <string src="Карта памяти" id="msg_mc" />
   <string src="Осталось минут: %1" id="msg_minutes_left_variable" />
   <string src="Название" id="msg_name" />
@@ -51,8 +51,8 @@
   <string src="Порт" id="msg_port" />
   <string src="Основная учетная запись электронной почты" id="msg_primary_email_account" />
   <string src="Протокол" id="msg_protocol" />
-  <string src="Получать автоматически" id="0x716CDCFA" />
-  <string src="Осталось секунд: %1" id="0x95954687" />
+  <string src="Получать автоматически" id="msg_recieve_automatically" />
+  <string src="Осталось секунд: %1" id="msg_seconds_left_variable" />
   <string src="Настройки" id="msg_settings" />
   <string src="Подпись" id="msg_signature" />
   <string src="smtp.example.com" id="msg_smtp_example_com" />

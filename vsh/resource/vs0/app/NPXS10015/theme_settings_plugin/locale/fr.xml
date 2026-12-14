@@ -4,7 +4,7 @@
   <string src="Par défaut" id="msg_default" />
   <string src="Passez en mode de modification" id="msg_enter_edit_mode" />
   <string src="Ce contenu n'est pas utilisable.&#xA;Ce contenu appartient à un autre joueur." id="0x72D8731D" />
-  <string src="Mémoire système insuffisante." id="0x07E31811" />
+  <string src="Mémoire système insuffisante." id="msg_error_low_system_memory" />
   <string src="Ce fichier n'est pas compatible avec ce système." id="msg_error_unsupported_file" />
   <string src="Arrière-plans d'écran d'accueil" id="msg_home_screen_backgrounds" />
   <string src="Passez en mode de modification sur l'écran d'accueil pour modifier l'arrière-plan de chaque page." id="0xC6ED3F28" />

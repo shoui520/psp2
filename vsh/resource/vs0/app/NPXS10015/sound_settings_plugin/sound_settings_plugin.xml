@@ -23,11 +23,11 @@
     <locale origsize="4320" src="locale/tr.xml" compress="on" id="tr" />
   </stringtable>
   <styletable>
-    <style_slidebar base_obj="baseobj" slider_obj="0xA5FBFA5B" slider_glow_obj="0x7CC6955B" id="0x80AB5016" bar_obj="0x158D23BE">
+    <style_slidebar base_obj="baseobj" slider_obj="0xA5FBFA5B" slider_glow_obj="0x7CC6955B" id="style_slider" bar_obj="0x158D23BE">
       <planeobj scale_mode_y="1" texture0="_common_texture_progressbar_base" id="baseobj" />
       <planeobj color="0, 0, 0, 0" id="0x158D23BE" />
-      <planeobj scale_mode_y="1" scale_mode_x="1" texture0="0xFD5CBB73" id="0xA5FBFA5B" />
-      <planeobj scale_mode_y="1" scale_mode_x="1" texture0="0x0DEFB7F6" id="0x7CC6955B" scale_value="2, 2" />
+      <planeobj scale_mode_y="1" scale_mode_x="1" texture0="_common_texture_progressbar_slider" id="0xA5FBFA5B" />
+      <planeobj scale_mode_y="1" scale_mode_x="1" texture0="_common_texture_progressbar_slider_glow" id="0x7CC6955B" scale_value="2, 2" />
     </style_slidebar>
     <style_text textobj="textobj" id="0x2C35122D">
       <textobj font_size="28" bold="0" color="1, 1, 1, 1" align_x="1" text_align="0" line_pitch="40" word_wrap="1" ellipsis="0" id="textobj" />
@@ -51,7 +51,7 @@
     <template id="brightness">
       <plane style="_common_style_plane_transparent" id="brightness_plane">
         <layout_hint size="960, 384" id="0xDA39A3EE" pos="0, 0" />
-        <slidebar style="0x80AB5016" touch_mode="0" id="0xF6367B8F" slider_size="60, 60">
+        <slidebar style="style_slider" touch_mode="0" id="brightness_slider" slider_size="60, 60">
           <layout_hint size="520, 12" id="0xDA39A3EE" pos="0, 24" />
           <plane hit_ignore="1" id="0x75284726" texture="0xD51A8F65">
             <layout_hint size="56, 56" id="0xDA39A3EE" pos="-310, 0" />

@@ -5,14 +5,14 @@
   <string src="Para ativar [Upload automático de dados salvos] para esse cartão de memória, será feito o upload dos dados salvos no armazenamento online agora.&#xA;Deseja continuar?" id="0x54749B26" />
   <string src="Deseja cancelar a cópia?" id="msg_cancel_copy_conf" />
   <string src="Esse sistema está conectado usando uma rede móvel.&#xA;Para transferir conteúdos grandes, recomenda-se que você use Wi-Fi." id="0xEAC623C8" />
-  <string src="Deseja copiar os dados salvos?" id="0xC4E4056A" />
+  <string src="Deseja copiar os dados salvos?" id="msg_copy_conf" />
   <string src="Os itens de conteúdo selecionados serão copiados no armazenamento online." id="0xFA5A0133" />
   <string src="Os itens de conteúdo selecionados serão copiados nesse sistema." id="0x1E07F787" />
   <string src="Copiando..." id="msg_copying" />
   <string src="Fazer download de dados salvos" id="0x2F2CEEC7" />
-  <string src="Fazer download" id="0xA3C8EA77" />
+  <string src="Fazer download" id="msg_download_vb" />
   <string src="Qualificado" id="msg_eligible" />
-  <string src="O nível da bateria está baixo.&#xA;É recomendável conectar o adaptador CA e carregar a bateria antes de realizar essa operação." id="0x164188BF" />
+  <string src="O nível da bateria está baixo.&#xA;É recomendável conectar o adaptador CA e carregar a bateria antes de realizar essa operação." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Não foi possível conectar-se ao armazenamento online." id="0xA56B2FDB" />
   <string src="Não foi possível copiar o conteúdo." id="0x7DB2ECAB" />
   <string src="Não foi possível copiar o seguinte conteúdo." id="0xDA61CA71" />
@@ -43,7 +43,7 @@
   <string src="É proibido copiar esses dados salvos." id="msg_saveddata_copy_not_allowed" />
   <string src="Os dados salvos pertencem a outro jogador." id="msg_saveddata_other_player_owns" />
   <string src="Esses dados salvos são usados pelos aplicativos a seguir. Se você copiá-los, os dados salvos para esses aplicativos serão substituídos." id="0xAB1B87A7" />
-  <string src="Faltam %1 segundos" id="0x95954687" />
+  <string src="Faltam %1 segundos" id="msg_seconds_left_variable" />
   <string src="Tamanho" id="msg_size" />
   <string src="Uma conexão Wi-Fi é necessária para transferir itens de conteúdo que totalizem %1 ou mais de uma só vez." id="0x2CA92B34" />
   <string src="Conquista de troféus" id="msg_trophy_earning" />

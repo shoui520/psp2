@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="Número de mando" id="msg_controller_number" />
   <string src="Activar vibración" id="msg_enable_vibration" />
-  <string src="No se ha podido conectar al dispositivo Bluetooth®." id="0x165439C8" />
-  <string src="No se ha podido conectar al dispositivo Bluetooth®.&#xA;El sistema puede guardar únicamente %1 dispositivos Bluetooth®." id="0x240A5F0A" />
-  <string src="No se ha podido conectar al dispositivo Bluetooth® dentro del tiempo límite." id="0x2643FD75" />
-  <string src="No se ha podido encontrar un perfil compatible con el sistema." id="0x6D350B5E" />
-  <string src="Puede que la clave de acceso no sea correcta, o que el dispositivo Bluetooth® haya cancelado la conexión." id="0xEC65CF7E" />
+  <string src="No se ha podido conectar al dispositivo Bluetooth®." id="msg_error_bt_device_connect" />
+  <string src="No se ha podido conectar al dispositivo Bluetooth®.&#xA;El sistema puede guardar únicamente %1 dispositivos Bluetooth®." id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="No se ha podido conectar al dispositivo Bluetooth® dentro del tiempo límite." id="msg_error_bt_device_connect_timeout" />
+  <string src="No se ha podido encontrar un perfil compatible con el sistema." id="msg_error_connect_no_supported_profile" />
+  <string src="Puede que la clave de acceso no sea correcta, o que el dispositivo Bluetooth® haya cancelado la conexión." id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="Teclado externo" id="msg_external_keyboard" />
   <string src="Rápida" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

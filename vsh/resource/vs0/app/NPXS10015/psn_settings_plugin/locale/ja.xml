@@ -27,8 +27,8 @@
   <string src="このサブアカウントに対して、チャット機能の利用およびユーザー作成メディアの閲覧を禁止するには、[許可しない]を選びます。" id="0xE1264A77" />
   <string src="市区町村" id="msg_city" />
   <string src="使用中のすべてのアプリケーションを終了します。&#xA;よろしいですか？" id="msg_close_applications_conf" />
-  <string src="確定" id="0x1D41314F" />
-  <string src="このEメールアドレスで正しいですか？" id="0xA1CEBB1B" />
+  <string src="確定" id="msg_confirm_kakutei" />
+  <string src="このEメールアドレスで正しいですか？" id="msg_confirm_this_email_address" />
   <string src="" id="msg_content_restriction" />
   <string src="この設定をオンにすると、PlayStation®Storeのゲームストアで、サブアカウントの年齢に応じて一部のコンテンツが表示されなくなります。&#xA;ただし、18歳未満のアカウントでは、この設定とは関係なくCERO「Z」および18歳以上対象のコンテンツは表示されません。この設定はアプリケーションのオンライン機能のご利用には影響しません。" id="msg_content_restriction_info_jp" />
   <string src="PlayStation®Store利用年齢制限" id="msg_content_restriction_jp" />
@@ -38,7 +38,7 @@
   <string src="本機の認証を解除します。&#xA;本機の認証を解除すると、このアカウントが所有者になっているコンテンツはご利用になれません。&#xA;よろしいですか？" id="0xFCEA0DF6" />
   <string src="認証解除しました。" id="0xE42FC6C5" />
   <string src="アカウント情報を削除する" id="msg_delete_account_information" />
-  <string src="本機に保存されたFacebookのアカウント情報を削除します。" id="0x21CB77A4" />
+  <string src="本機に保存されたFacebookのアカウント情報を削除します。" id="msg_delete_account_information_info" />
   <string src="本機に保存されたTwitterのアカウント情報を削除します。" id="msg_delete_twitter_account_information_info" />
   <string src="許可しない" id="msg_do_not_allow" />
   <string src="受信しない" id="msg_do_not_receive" />
@@ -51,19 +51,19 @@
   <string src="パスワードを入力してください。" id="msg_enter_password" />
   <string src="以下の条件に合うことを確認して、パスワードを入力してください。" id="0x21FE7D2C" />
   <string src="本機を認証できませんでした。&#xA;しばらくしてからもう一度試してください。" id="0xFE9FF86A" />
-  <string src="住所を正しく入力してください。" id="0x84A8F1B0" />
+  <string src="住所を正しく入力してください。" id="msg_error_address_invalid" />
   <string src="PS VitaまたはPS TVのFacebook機能はご利用いただけなくなりました。" id="0xB6EC6B9B" />
   <string src="本機を認証できませんでした。&#xA;あなたのアカウントでは、ゲームについてすでに%1台のポータブル機器が認証されています。本機を認証するには、まず他のポータブル機器を認証解除する必要があります。詳しくはユーザーズガイドをご覧ください。" id="0x4F66B4F0" />
-  <string src="無効な文字が入力されています。" id="0xD25537E8" />
+  <string src="無効な文字が入力されています。" id="msg_error_invalid_character" />
   <string src="入力した内容は[自己紹介]としてご登録いただけません。&#xA;他の内容を入力してください。" id="0x07EB1F13" />
   <string src="メモリーカードが入っていません。" id="msg_error_no_mc" />
   <string src="パスワードが間違っています。" id="0x7398FC27" />
   <string src="本機を認証できませんでした。&#xA;あなたのアカウントでは、PlayStation®Mobileについてすでに%1台の機器が認証されています。本機を認証するには、まず他の機器を認証解除する必要があります。詳しくはユーザーズガイドをご覧ください。" id="0x71FCAB00" />
-  <string src="サインインできません。" id="0xE642F89E" />
+  <string src="サインインできません。" id="msg_error_sign_in" />
   <string src="あなたのアカウントでは、この機能のご利用は許可されていません。" id="msg_error_use_this_service_subaccount" />
   <string src="本機を認証できませんでした。&#xA;あなたのアカウントでは、ビデオ/ミュージックについてすでに%1台のポータブル機器が認証されています。本機を認証するには、まず他のポータブル機器を認証解除する必要があります。詳しくはユーザーズガイドをご覧ください。" id="0xED1F4838" />
   <string src="本機を認証できませんでした。&#xA;あなたのアカウントでは、ビデオ/ミュージックについてすでに%1台の機器が認証されています。本機を認証するには、まず他の機器を認証解除する必要があります。詳しくはユーザーズガイドをご覧ください。" id="0x832354E8" />
-  <string src="サインインID(Eメールアドレス)が正しくありません。" id="0x462FD403" />
+  <string src="サインインID(Eメールアドレス)が正しくありません。" id="msg_error_wrong_email_address" />
   <string src="Facebook" id="msg_facebook" />
   <string src="女性" id="msg_female" />
   <string src="名" id="msg_first_name" />
@@ -100,29 +100,29 @@
   <string src="スウェーデン語" id="msg_language_se" />
   <string src="トルコ語" id="msg_language_tr" />
   <string src="姓" id="msg_last_name" />
-  <string src="住所検索" id="0xF8806339" />
+  <string src="住所検索" id="msg_lookup_postal_code_jp_kr" />
   <string src="男性" id="msg_male" />
   <string src="" id="0x55A2615E" />
   <string src="よく使う言語 %1" id="0x4CD46A36" />
-  <string src="PlayStation™Networkへようこそ！&#xA;PlayStation™Networkにサインアップしてください。" id="0x0D2B7C26" />
+  <string src="PlayStation™Networkへようこそ！&#xA;PlayStation™Networkにサインアップしてください。" id="msg_no_account_signup" />
   <string src="アバターがありません。&#xA;アバターはPlayStation®Storeから購入できます。" id="0x28CF3186" />
   <string src="* ハイフン不要 例) 1010001" id="0xF4DC83C7" />
   <string src="同意しない" id="msg_not_accept" />
   <string src="サインインしていません。" id="msg_not_signed_in" />
   <string src="お知らせはアカウントのEメールアドレスにお送りします。" id="0xCFC45A25" />
   <string src="オンラインID" id="msg_online_id" />
-  <string src="" id="0x5AB351D2" />
+  <string src="" id="msg_optin" />
   <string src="" id="0xFF627BE7" />
-  <string src="PlayStation®関連の商品やサービスについて、ソニー・インタラクティブエンタテインメントからのお知らせを希望しますか？" id="0xB1425DE8" />
-  <string src="" id="0x78109AC9" />
+  <string src="PlayStation®関連の商品やサービスについて、ソニー・インタラクティブエンタテインメントからのお知らせを希望しますか？" id="msg_optin_jp" />
+  <string src="" id="msg_optin_scee" />
   <string src="" id="msg_optin_yes_psn" />
   <string src="" id="0x14E19884" />
   <string src="はい、希望します。" id="0x07E0C05F" />
   <string src="" id="0x79A97571" />
-  <string src="" id="0xC0057794" />
+  <string src="" id="msg_optin_yes_psn_scee" />
   <string src="" id="0x52FF29A9" />
   <string src="" id="0xF77CE591" />
-  <string src="" id="0x5FEE70C5" />
+  <string src="" id="msg_optin_yes_psnpartner_scee" />
   <string src="" id="0xE4A56C8B" />
   <string src="パネル" id="msg_panel" />
   <string src="パスワードの再入力" id="msg_password_reenter" />
@@ -138,20 +138,20 @@
   <string src="PlayStation®Storeで評価したコンテンツの情報をFacebookに公開します。いつも公開したくない場合はこの設定をオフにしてください。この設定をオンにすると、評価ごとに公開するかしないかを選べます。" id="msg_publish_rate_stories_info" />
   <string src="トロフィー情報を公開する" id="msg_publish_trophy_stories" />
   <string src="この設定をオンにすると、獲得したトロフィーの情報をFacebookに公開します。" id="msg_publish_trophy_stories_info" />
-  <string src="8文字以上で入力してください。" id="0xFE9BC4DB" />
-  <string src="* 英字と数字を含む8文字以上" id="0x0D7F17E3" />
-  <string src="英字と数字を含めてください。" id="0xBDC9EA3D" />
-  <string src="同じ文字を3つ以上連続させることはできません。" id="0x60695FB3" />
-  <string src="パスワードは正しく2回入力してください。" id="0x33750881" />
-  <string src="英字の大文字と小文字は区別されます。" id="0x6C6D342D" />
-  <string src="* 英字の大文字と小文字は区別されます" id="0x48605CF3" />
-  <string src="サインインID(Eメールアドレス)やオンラインIDは使用できません。" id="0xA7DA53ED" />
-  <string src="他のアカウントやサービスで使用しているパスワードは使用しないでください。" id="0x9F38B5A5" />
+  <string src="8文字以上で入力してください。" id="msg_pw_notice1" />
+  <string src="* 英字と数字を含む8文字以上" id="msg_pw_notice12_short" />
+  <string src="英字と数字を含めてください。" id="msg_pw_notice2" />
+  <string src="同じ文字を3つ以上連続させることはできません。" id="msg_pw_notice3" />
+  <string src="パスワードは正しく2回入力してください。" id="msg_pw_notice4" />
+  <string src="英字の大文字と小文字は区別されます。" id="msg_pw_notice5" />
+  <string src="* 英字の大文字と小文字は区別されます" id="msg_pw_notice5_short" />
+  <string src="サインインID(Eメールアドレス)やオンラインIDは使用できません。" id="msg_pw_notice6" />
+  <string src="他のアカウントやサービスで使用しているパスワードは使用しないでください。" id="msg_pw_notice7" />
   <string src="新しいパスワードは前回のパスワードと違うものにしてください。" id="0x9BF6DAD5" />
   <string src="フレンド依頼を受信する" id="msg_receive_friend_request" />
   <string src="メッセージを受信する" id="msg_receive_message" />
   <string src="あなたがメッセージを受信できるプレーヤーの範囲を制限します。" id="msg_receive_message_info" />
-  <string src="以下の条件に合うことを確認して、パスワードを入力し直してください。" id="0x970B278B" />
+  <string src="以下の条件に合うことを確認して、パスワードを入力し直してください。" id="msg_reenter_pw_conditions" />
   <string src="アクティビティーを公開する" id="msg_share_activities" />
   <string src="フレンドリストを公開する" id="msg_share_friends_list" />
   <string src="あなたのトロフィーを見ることができるプレーヤーの範囲を設定します。&#xA; トロフィーを公開するアプリケーションは[トロフィー]で選べます。" id="msg_share_trophies_info" />
@@ -160,13 +160,13 @@
   <string src="サインアウト" id="msg_sign_out" />
   <string src="サインインしています。" id="msg_signed_in" />
   <string src="サインインID" id="msg_signin_id" />
-  <string src="入力したサインインID(Eメールアドレス)は使用できません。&#xA;他のEメールアドレスを入力してください。" id="0xDBE504BC" />
+  <string src="入力したサインインID(Eメールアドレス)は使用できません。&#xA;他のEメールアドレスを入力してください。" id="msg_signin_id_unavailable" />
   <string src="" id="msg_software_usage_terms_scee" />
   <string src="利用限度額(月額)" id="msg_spending_limit_monthly" />
   <string src="このサブアカウントがご利用になれる月額の上限を設定します。" id="msg_spending_limit_monthly_info" />
   <string src="都道府県" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="サブアカウント管理" id="msg_sub_account_management" />
   <string src="トロフィー情報をサーバーと同期する" id="msg_sync_trophy_info_with_server" />
   <string src="機器認証" id="msg_system_activation" />

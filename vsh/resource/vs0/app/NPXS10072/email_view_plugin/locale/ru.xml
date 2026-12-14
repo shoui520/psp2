@@ -5,26 +5,26 @@
   <string src="Назначить папки" id="msg_assign_folders" />
   <string src="Текст" id="msg_body_text" />
   <string src="Очистить все" id="msg_clear_all" />
-  <string src="Выбранные сообщения будут удалены." id="0x7179714B" />
+  <string src="Выбранные сообщения будут удалены." id="msg_delete_message_conf" />
   <string src="Идет удаление...&#xA;Не извлекайте карту памяти и не выключайте питание системы." id="msg_deleting_notice" />
   <string src="Учетные записи электронной почты" id="msg_email_accounts" />
-  <string src="Не удалось удалить некоторые сообщения." id="0xA98137E7" />
+  <string src="Не удалось удалить некоторые сообщения." id="msg_error_delete_some_messages" />
   <string src="Загрузка дополнительных сообщений невозможна." id="0x74B88089" />
   <string src="От кого" id="msg_from" />
   <string src="Входящие" id="msg_inbox" />
-  <string src="Черновики" id="0x0838241D" />
-  <string src="Отправленные" id="0x33C6585F" />
+  <string src="Черновики" id="msg_mail_drafts" />
+  <string src="Отправленные" id="msg_mail_sent" />
   <string src="Карта памяти" id="msg_mc" />
   <string src="Осталось минут: %1" id="msg_minutes_left_variable" />
   <string src="Переместить во [Входящие]" id="msg_move_to_inbox" />
-  <string src="В этой системе можно отправлять и получать сообщения электронной почты.&#xA;Чтобы использовать функцию электронной почты, необходимо добавить учетную запись электронной почты." id="0xB75AC37F" />
+  <string src="В этой системе можно отправлять и получать сообщения электронной почты.&#xA;Чтобы использовать функцию электронной почты, необходимо добавить учетную запись электронной почты." id="msg_no_email_account_add_email_account" />
   <string src="Нет подходящих результатов." id="msg_no_matching_results" />
   <string src="Сообщения отсутствуют." id="msg_no_message" />
   <string src="Отправляемые сообщения отсутствуют." id="0xA38F1291" />
   <string src="Больше нет сообщений." id="0x2D833E2C" />
   <string src="Исходящие" id="msg_outbox" />
   <string src="Поиск" id="msg_search" />
-  <string src="Осталось секунд: %1" id="0x95954687" />
+  <string src="Осталось секунд: %1" id="msg_seconds_left_variable" />
   <string src="Переместить в" id="0x0A644EE1" />
   <string src="Сервер" id="msg_server" />
   <string src="Настройки" id="msg_settings" />

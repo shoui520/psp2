@@ -25,7 +25,7 @@
   <string src="正在获取位置数据…&#xA;请稍等。" id="msg_obtaining_location_data" />
   <string src="照片" id="msg_photos" />
   <string src="重试" id="msg_retry_vb" />
-  <string src="您的账号不允许使用此应用程序的聊天或信息功能。" id="0xA1C22C6D" />
+  <string src="您的账号不允许使用此应用程序的聊天或信息功能。" id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="由于年龄限制，您无法在此应用程序中使用PlayStation™Network功能。" id="0x8F07A8DC" />
   <string src="尚未有任何内容。" id="0xE0B62D22" />
 </stringset>

@@ -5,14 +5,14 @@
   <string src="Pour activer [Téléchargement en amont automatique des données sauvegardées] pour cette carte mémoire, les données sauvegardées vont maintenant être téléchargées en amont sur le stockage en ligne.&#xA;Continuer ?" id="0x54749B26" />
   <string src="Annuler la copie ?" id="msg_cancel_copy_conf" />
   <string src="Ce système est connecté via un réseau mobile.&#xA;Pour transférer du contenu volumineux, il est recommandé d'utiliser une connexion Wi-Fi." id="0xEAC623C8" />
-  <string src="Copier les données sauvegardées ?" id="0xC4E4056A" />
+  <string src="Copier les données sauvegardées ?" id="msg_copy_conf" />
   <string src="Les éléments de contenu sélectionnés vont être copiés sur le stockage en ligne." id="0xFA5A0133" />
   <string src="Les éléments de contenu sélectionnés vont être copiés sur ce système." id="0x1E07F787" />
   <string src="Copie en cours..." id="msg_copying" />
   <string src="Télécharger les données sauvegardées" id="0x2F2CEEC7" />
-  <string src="Télécharger" id="0xA3C8EA77" />
+  <string src="Télécharger" id="msg_download_vb" />
   <string src="Autorisé" id="msg_eligible" />
-  <string src="Le niveau de batterie est faible.&#xA;Il est recommandé de brancher l'adaptateur AC et de charger la batterie avant d'effectuer cette opération." id="0x164188BF" />
+  <string src="Le niveau de batterie est faible.&#xA;Il est recommandé de brancher l'adaptateur AC et de charger la batterie avant d'effectuer cette opération." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="La connexion au stockage en ligne a échoué." id="0xA56B2FDB" />
   <string src="La copie du contenu a échoué." id="0x7DB2ECAB" />
   <string src="La copie du contenu suivant a échoué." id="0xDA61CA71" />
@@ -43,7 +43,7 @@
   <string src="La copie de ces données sauvegardées est interdite." id="msg_saveddata_copy_not_allowed" />
   <string src="Les données sauvegardées appartiennent à un autre joueur." id="msg_saveddata_other_player_owns" />
   <string src="Ces données sauvegardées sont utilisées par les applications suivantes. Si vous les copiez, les données sauvegardées pour ces applications seront écrasées." id="0xAB1B87A7" />
-  <string src="%1 secondes restantes" id="0x95954687" />
+  <string src="%1 secondes restantes" id="msg_seconds_left_variable" />
   <string src="Taille" id="msg_size" />
   <string src="Une connexion Wi-Fi est nécessaire pour transférer des éléments de contenu d'un total de %1 ou plus à la fois." id="0x2CA92B34" />
   <string src="Obtention de trophées" id="msg_trophy_earning" />

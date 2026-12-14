@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="下列应用程序即将关闭。" id="0xDBD996D0" />
+  <string src="下列应用程序即将关闭。" id="msg_close_following_application" />
   <string src="没有此应用程序可使用的保存数据。&#xA;要使用的保存数据若保存于PS Vita卡内，请选择LiveArea™的&quot;输入保存数据&quot;图标。" id="0x1B884F44" />
   <string src="若要执行此操作，需先将存储卡插入本主机。" id="0xF022D7C1" />
   <string src="若要使用其他应用程序的保存数据，需先将存储卡插入本主机。" id="0x9A7F2947" />

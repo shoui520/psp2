@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="AOSS™" id="msg_aoss" />
-  <string src="Syötä tukiaseman salasana." id="0x8C361518" />
-  <string src="Jos muodostat yhteyden Internetiin, Ad hoc -tilassa oleva yhteys katkaistaan.&#xA;Haluatko jatkaa?" id="0xC42F213A" />
+  <string src="Syötä tukiaseman salasana." id="msg_ap_password_enter" />
+  <string src="Jos muodostat yhteyden Internetiin, Ad hoc -tilassa oleva yhteys katkaistaan.&#xA;Haluatko jatkaa?" id="msg_connect_internet_conf" />
   <string src="Yhdistä LAN-kaapeli tähän järjestelmään." id="0x25D12C74" />
   <string src="Luodaan yhteyttä... (%1)" id="msg_connecting" />
   <string src="Tukiasemaan ei saatu yhteyttä.&#xA;Suojausmenetelmä on ehkä virheellinen." id="0xB653A742" />
@@ -13,7 +13,7 @@
   <string src="DHCP-palvelimen kanssa ei voitu siirtää tietoja." id="0x52FBEA92" />
   <string src="Syötetyt tiedot ovat virheellisiä.&#xA;Salasanan on sisällettävä joko 10 tai 26 heksadesimaalista merkkiä (0-9, a-f ja A-F) tai 5 tai 13 ASCII-merkkiä (kirjainta, numeroa ja symbolia)." id="0xEB96F41C" />
   <string src="Syötetyt tiedot ovat virheellisiä.&#xA;Salasanan on sisällettävä joko 64 heksadesimaalista merkkiä (0-9, a-f ja A-F) tai 8-63 ASCII-merkkiä (kirjainta, numeroa ja symbolia)." id="0xC3E0306A" />
-  <string src="Olet syöttänyt virheellisen merkin." id="0xD25537E8" />
+  <string src="Olet syöttänyt virheellisen merkin." id="msg_error_invalid_character" />
   <string src="Tukiasemaa ei löytynyt.&#xA;Tukiaseman signaali voi olla heikko tai SSID voi olla väärä." id="0x10F96F60" />
   <string src="PPPoE-palvelimen kanssa ei voitu siirtää tietoja." id="0x50C42E45" />
   <string src="SSID sisältää virheellisiä merkkejä." id="0x97B84973" />
@@ -26,7 +26,7 @@
   <string src="Suojausmenetelmä:" id="0x0B265DA0" />
   <string src="SSID:" id="0x36BBC887" />
   <string src="WEP" id="msg_wep" />
-  <string src="Haluatko kytkeä [Wi-Fi]-ominaisuuden käyttöön käyttääksesi verkko-ominaisuuksia?" id="0xDB05B3A9" />
+  <string src="Haluatko kytkeä [Wi-Fi]-ominaisuuden käyttöön käyttääksesi verkko-ominaisuuksia?" id="msg_wifi_on_conf" />
   <string src="Wi-Fi-asetukset" id="msg_wifi_settings" />
   <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
   <string src="WPS" id="msg_wps" />

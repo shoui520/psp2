@@ -7,7 +7,7 @@
   <string src="Kopyalama arka planda gerçekleşecek." id="msg_bg_copy_start" />
   <string src="Kopyalamayı iptal etmek istiyor musunuz?" id="msg_cancel_copy_conf" />
   <string src="Silmeyi iptal etmek istiyor musunuz?" id="msg_cancel_delete_conf" />
-  <string src="Değiştir" id="0xC42E7497" />
+  <string src="Değiştir" id="msg_change_vb" />
   <string src="Tümünü Temizle" id="msg_clear_all" />
   <string src="PS3™ sistemine ya da bilgisayara bağlanmanız gerekir." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -113,13 +113,13 @@
   <string src="Kiralananlar" id="msg_rented" />
   <string src="Çözünürlük" id="msg_resolution" />
   <string src="Bu dosyalar aynı görünüyor." id="msg_same_file_exists" />
-  <string src="%1 Saniye Kaldı" id="0x95954687" />
+  <string src="%1 Saniye Kaldı" id="msg_seconds_left_variable" />
   <string src="Tümünü Seç" id="msg_select_all" />
   <string src="Boyut" id="msg_size" />
   <string src="Sırala" id="msg_sort" />
   <string src="[İçerik Yöneticisi]'ni Başlat" id="msg_start_content_manager" />
   <string src="Başlama Tarihi" id="msg_starts" />
-  <string src="(Ya da İlk Oynatımdan Sonra %1 Saat)" id="0xD273FFF8" />
+  <string src="(Ya da İlk Oynatımdan Sonra %1 Saat)" id="msg_time_limit_after_playback" />
   <string src="Bilinmiyor" id="msg_unknown" />
   <string src="Güncelleme Tarihi" id="msg_updated" />
   <string src="-" id="msg_value_none" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Om PlayStation™Network" id="0xD9934F0C" />
+  <string src="Om PlayStation™Network" id="msg_about_psn" />
   <string src="PlayStation™Network er en online-service til at få mere til PlayStation®-produkter.&#xA;&#xA;Ved at oprette Sony Entertainment Network-konto og logge ind på PlayStation™Network, kan kontoindehaveren foretage følgende handlinger:" id="0x93BF7876" />
   <string src="Chatte eller udveksle meddelelser med andre spillere" id="0x4184C1B6" />
   <string src="Blive venner med andre spillere" id="0xB0EDC2CF" />

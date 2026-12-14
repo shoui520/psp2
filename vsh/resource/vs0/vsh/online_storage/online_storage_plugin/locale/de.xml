@@ -5,14 +5,14 @@
   <string src="Um [Auto-Upload der gespeicherten Daten] für diese Speicherkarte einzuschalten, werden die gespeicherten Daten jetzt in den Online-Speicher hochgeladen.&#xA;Möchtest du fortfahren?" id="0x54749B26" />
   <string src="Möchtest du den Kopiervorgang abbrechen?" id="msg_cancel_copy_conf" />
   <string src="Dieses System ist über ein mobiles Netzwerk verbunden.&#xA;Um umfangreiche Inhalte zu übertragen, wird empfohlen, Wi-Fi zu verwenden." id="0xEAC623C8" />
-  <string src="Möchtest du die gespeicherten Daten kopieren?" id="0xC4E4056A" />
+  <string src="Möchtest du die gespeicherten Daten kopieren?" id="msg_copy_conf" />
   <string src="Die ausgewählten Inhaltsobjekte werden in den Online-Speicher kopiert." id="0xFA5A0133" />
   <string src="Die ausgewählten Inhaltsobjekte werden auf dieses System kopiert." id="0x1E07F787" />
   <string src="Kopiert ..." id="msg_copying" />
   <string src="Gespeicherte Daten herunterladen" id="0x2F2CEEC7" />
-  <string src="Herunterladen" id="0xA3C8EA77" />
+  <string src="Herunterladen" id="msg_download_vb" />
   <string src="Berechtigt" id="msg_eligible" />
-  <string src="Die Batterie ist fast leer.&#xA;Es wird empfohlen, vor dem Start dieses Vorgangs den Netzanschluss zu verbinden und den Akku aufzuladen." id="0x164188BF" />
+  <string src="Die Batterie ist fast leer.&#xA;Es wird empfohlen, vor dem Start dieses Vorgangs den Netzanschluss zu verbinden und den Akku aufzuladen." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Verbindung mit dem Online-Speicher gescheitert." id="0xA56B2FDB" />
   <string src="Kopieren des Inhalts gescheitert." id="0x7DB2ECAB" />
   <string src="Kopieren folgender Inhalte gescheitert." id="0xDA61CA71" />
@@ -43,7 +43,7 @@
   <string src="Kopieren dieser gespeicherten Daten ist verboten." id="msg_saveddata_copy_not_allowed" />
   <string src="Die gespeicherten Daten gehören einem anderen Spieler." id="msg_saveddata_other_player_owns" />
   <string src="Diese gespeicherten Daten werden in den unten aufgeführten Anwendungen verwendet. Wenn du sie kopierst, werden die gespeicherten Daten für diese Anwendungen überschrieben." id="0xAB1B87A7" />
-  <string src="Noch %1 Sekunden" id="0x95954687" />
+  <string src="Noch %1 Sekunden" id="msg_seconds_left_variable" />
   <string src="Größe" id="msg_size" />
   <string src="Es ist eine Wi-Fi-Verbindung erforderlich, um mehr als %1 Inhaltsobjekte gleichzeitig zu übertragen." id="0x2CA92B34" />
   <string src="Verdienen von Trophäen" id="msg_trophy_earning" />

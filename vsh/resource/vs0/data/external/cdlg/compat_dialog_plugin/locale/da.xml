@@ -70,7 +70,7 @@
   <string src="Det nuværende spil vil blive genopsat, og Disk %1 vil starte." id="0xE09DA907" />
   <string src="Højre pind" id="msg_right_stick" />
   <string src="Ønsker du at gemme dette screenshot på dette hukommelseskort?" id="0xA797D183" />
-  <string src="Gemmer...&#xA;Vent venligst." id="0x626B14CA" />
+  <string src="Gemmer...&#xA;Vent venligst." id="msg_saving_pls_wait" />
   <string src="Skærmtilstand" id="msg_screen_mode" />
   <string src="Screenshot" id="msg_screenshot" />
   <string src="Vælg en knap." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="Kan ikke skifte diske.&#xA;Spillet bad dig ikke om at skifte diske. Vælg [Genopsæt spil] for at starte et spil på en anden disk." id="0xC9FBAEA6" />
   <string src="Kan ikke skifte diske.&#xA;Vælg [Genopsæt spil] for at starte et spil på en anden disk." id="0xDC48BDF1" />
   <string src="Skift tilstande" id="0xBA0FB414" />
-  <string src="Ønsker du at overskrive disse gemte data?" id="0x5DA6CA98" />
+  <string src="Ønsker du at overskrive disse gemte data?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Justering af lydstyrke" id="msg_volume_adjustment" />
   <string src="Zoom" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

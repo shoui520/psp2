@@ -14,5 +14,5 @@
   <string src="Poistetaan...&#xA;Älä sammuta järjestelmää." id="0xEE22330E" />
   <string src="Voit päivittää uudestaan &#xA;1 minuutin kuluttua." id="0xA941CAAA" />
   <string src="Voit päivittää uudestaan &#xA;%1 minuutin kuluttua." id="0x1B6607E5" />
-  <string src="Käynnistä" id="0xDB6A2C26" />
+  <string src="Käynnistä" id="msg_start_vb" />
 </stringset>

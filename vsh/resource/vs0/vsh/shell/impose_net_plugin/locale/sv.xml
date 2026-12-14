@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="AOSS™" id="msg_aoss" />
-  <string src="Ange lösenordet för åtkomstpunkten." id="0x8C361518" />
-  <string src="Om du ansluter till Internet kopplas anslutningen i ad hoc-läge ifrån.&#xA;Vill du fortsätta?" id="0xC42F213A" />
+  <string src="Ange lösenordet för åtkomstpunkten." id="msg_ap_password_enter" />
+  <string src="Om du ansluter till Internet kopplas anslutningen i ad hoc-läge ifrån.&#xA;Vill du fortsätta?" id="msg_connect_internet_conf" />
   <string src="Anslut en LAN-kabel till det här systemet." id="0x25D12C74" />
   <string src="Ansluter... (%1)" id="msg_connecting" />
   <string src="Kunde inte ansluta till åtkomstpunkten.&#xA;Säkerhetsmetoden kan vara felaktig." id="0xB653A742" />
@@ -13,7 +13,7 @@
   <string src="Kunde inte kommunicera med DHCP-servern." id="0x52FBEA92" />
   <string src="Informationen som angavs är felaktig.&#xA;Lösenordet måste innehålla antingen 10 eller 26 hexadecimala tecken (0–9, a–f och A–F), eller 5 eller 13 ASCII-tecken (bokstäver, siffror och symboler)." id="0xEB96F41C" />
   <string src="Informationen som angavs är felaktig.&#xA;Lösenordet måste innehålla antingen 64 hexadecimala tecken (0–9, a–f och A–F), eller mellan 8 och 63 ASCII-tecken (bokstäver, siffror och symboler)." id="0xC3E0306A" />
-  <string src="Du har skrivit in ett ogiltigt tecken." id="0xD25537E8" />
+  <string src="Du har skrivit in ett ogiltigt tecken." id="msg_error_invalid_character" />
   <string src="Kunde inte hitta åtkomstpunkten.&#xA;Åtkomstpunkten kan ha svag signal eller SSID kan vara felaktigt." id="0x10F96F60" />
   <string src="Kunde inte kommunicera med PPPoE-servern." id="0x50C42E45" />
   <string src="SSID-namnet innehåller ogiltiga tecken." id="0x97B84973" />
@@ -26,7 +26,7 @@
   <string src="Säkerhetsmetod:" id="0x0B265DA0" />
   <string src="SSID:" id="0x36BBC887" />
   <string src="WEP" id="msg_wep" />
-  <string src="Vill du aktivera [Wi-Fi] och använda nätverksfunktionerna?" id="0xDB05B3A9" />
+  <string src="Vill du aktivera [Wi-Fi] och använda nätverksfunktionerna?" id="msg_wifi_on_conf" />
   <string src="Wi-Fi-inställningar" id="msg_wifi_settings" />
   <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
   <string src="WPS" id="msg_wps" />

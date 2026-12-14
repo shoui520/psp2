@@ -7,7 +7,7 @@
   <string src="将聊天语音设为[派对]优先" id="msg_chat_prioritize_party" />
   <string src="若启用此设定，正在参加派对时，将停用其它应用程序的聊天语音输入和输出。&#xA;正在使用其它应用程序时，持续按住PS键直到菜单显示，即可变更此设定。" id="0x5A221362" />
   <string src="正在确认游戏连线区的状态…&#xA;请稍等。" id="0x078246E7" />
-  <string src="请选择参加这个派对的成员。" id="0xB750561C" />
+  <string src="请选择参加这个派对的成员。" id="msg_choose_who_join_party" />
   <string src="全部清除" id="msg_clear_all" />
   <string src="连接网络" id="msg_connect_to_network" />
   <string src="举办派对" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="您选择的派对已不存在。" id="0xC3B97034" />
   <string src="您选择的派对已满。" id="0xC357A8F1" />
   <string src="无法连接PlayStation™Network。" id="0xCFF4C187" />
-  <string src="无法发送信息。" id="0x2C7000CB" />
+  <string src="无法发送信息。" id="msg_error_send_message" />
   <string src="我的最爱&amp;历史记录" id="0xE455AED0" />
   <string src="朋友" id="msg_friends" />
   <string src="朋友的朋友" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="邀请" id="msg_invite" />
   <string src="仅限被邀请的玩家" id="msg_invited_players_only" />
   <string src="要参加此派对吗？&#xA;若要参加此派对，需先离开当前参加的派对。" id="0x91032E34" />
-  <string src="要参加此游戏吗？" id="0x9E2774FF" />
+  <string src="要参加此游戏吗？" id="msg_join_this_game_conf" />
   <string src="参加日期" id="msg_joined" />
   <string src="踢出派对" id="msg_kick_out" />
-  <string src="已被踢出派对。" id="0x6F9403CF" />
+  <string src="已被踢出派对。" id="msg_kicked_out_party" />
   <string src="离开" id="msg_leave" />
   <string src="要离开派对吗？" id="0x252B43B6" />
-  <string src="已发送邮件" id="0x33C6585F" />
+  <string src="已发送邮件" id="msg_mail_sent" />
   <string src="要参加我的派对吗？" id="0xBB416404" />
   <string src="要参加我的派对吗？&#xA;%1推荐邀请您。" id="0x7EAB2DBD" />
   <string src="信息" id="msg_messages" />

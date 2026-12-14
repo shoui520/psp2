@@ -3,29 +3,29 @@
   <string src="削除をキャンセルしますか？" id="msg_cancel_delete_conf" />
   <string src="ロードをキャンセルしますか？" id="msg_cancel_load_conf" />
   <string src="セーブをキャンセルしますか？" id="msg_cancel_save_conf" />
-  <string src="削除しました。" id="0xC0DC8778" />
+  <string src="削除しました。" id="msg_delete_completed" />
   <string src="このセーブデータを削除しますか？" id="0x6E27AEA7" />
   <string src="詳細" id="msg_details" />
   <string src="アプリケーションを続けられません。&#xA;メモリーカードが入っていません。" id="0x168C16F5" />
-  <string src="セーブデータがありません。" id="0x6C015092" />
+  <string src="セーブデータがありません。" id="msg_error_no_saveddata" />
   <string src="このアプリケーションで利用できるセーブデータがありません。&#xA;利用するセーブデータがPS Vitaカードにある場合は、LiveArea™のセーブデータ取り込みアイコンを選んでください。" id="0x1B884F44" />
   <string src="セーブできませんでした。&#xA;メモリーカードの空き容量が不足しています。アプリケーションの進み具合をセーブするには、%1以上の空き容量を用意する必要があります。&#xA;&#xA;空き容量を用意するには、PSボタンを押してこのアプリケーションを一時停止し、他のアプリケーションやコンテンツを削除してください。" id="0xF9106F83" />
   <string src="この操作はできません。&#xA;メモリーカードが入っていません。" id="0x1AC16F95" />
   <string src="空き容量" id="msg_free_space" />
   <string src="ロード" id="msg_load" />
-  <string src="ロードしました。" id="0x1FA2F412" />
+  <string src="ロードしました。" id="msg_load_completed" />
   <string src="ロード中です..." id="msg_loading" />
   <string src="メモリーカードの空き容量が不足しています。&#xA;アプリケーションを続けるには、%1以上の空き容量を用意する必要があります。&#xA;&#xA;PSボタンを押してこのアプリケーションを一時停止し、他のアプリケーションやコンテンツを削除してください。" id="0x5BCB9248" />
   <string src="名前" id="msg_name" />
-  <string src="新しいセーブデータ" id="0xB2B0E85F" />
+  <string src="新しいセーブデータ" id="msg_new_saveddata" />
   <string src="セーブ" id="msg_save" />
-  <string src="セーブしました。" id="0xD4124B4C" />
-  <string src="データをセーブしますか？" id="0xE385CA9B" />
+  <string src="セーブしました。" id="msg_save_completed" />
+  <string src="データをセーブしますか？" id="msg_save_data_conf" />
   <string src="セーブ中です..." id="msg_saving" />
   <string src="セーブ中です...&#xA;電源を切ったり、アプリケーションを終了したりしないでください。" id="0x461CAB40" />
   <string src="サイズ" id="msg_size" />
-  <string src="このセーブデータをロードしますか？" id="0xA87F8405" />
-  <string src="このセーブデータを上書きしますか？" id="0x5DA6CA98" />
+  <string src="このセーブデータをロードしますか？" id="msg_this_saveddata_load_conf" />
+  <string src="このセーブデータを上書きしますか？" id="msg_this_saveddata_overwrite_conf" />
   <string src="更新日" id="msg_updated" />
   <string src="-" id="msg_value_none" />
 </stringset>

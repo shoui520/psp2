@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="新しいメッセージがあります。" id="msg_notification_new_message" />
-  <string src="1通の未読のメッセージがあります。" id="0x13E4AE66" />
-  <string src="%1通の未読のメッセージがあります。" id="0x0A2ACC48" />
+  <string src="1通の未読のメッセージがあります。" id="msg_unread_message_one" />
+  <string src="%1通の未読のメッセージがあります。" id="msg_unread_message_variable" />
 </stringset>

@@ -151,7 +151,7 @@
   <string src="请在PS4™选择[设定] &gt; [遥控操作连接设定] &gt; [添加设备]，将显示的号码输入以下空格内。" id="0x48C77813" />
   <string src="高" id="msg_quality_high" />
   <string src="背面触摸板" id="msg_rear_touch_pad" />
-  <string src="添加" id="0x2225E0F2" />
+  <string src="添加" id="msg_register_vb" />
   <string src="正在添加…" id="0xF83D2B89" />
   <string src="遥控操作" id="msg_remote_play" />
   <string src="无法连接PS4™。&#xA;若要开始遥控操作，需关闭PS4™上无法使用遥控操作的应用程序或功能。" id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="高（720p）" id="0x24F1BCFB" />
   <string src="低（360p）" id="0xA62E5364" />
   <string src="标准（540p）" id="0xD33C9F72" />
-  <string src="若将设定初始化，应用程序的设定将恢复到初始状态。" id="0xCD11DFE0" />
+  <string src="若将设定初始化，应用程序的设定将恢复到初始状态。" id="msg_restore_application_settings_info" />
   <string src="初始化设定" id="msg_restore_settings" />
-  <string src="初始化" id="0xC87291EE" />
-  <string src="初始化完毕。" id="0xCC9C1DF9" />
+  <string src="初始化" id="msg_restore_vb" />
+  <string src="初始化完毕。" id="msg_restored" />
   <string src="已跳过搜索。需手动将PS4™添加至本主机。&#xA;&#xA;请在PS4™选择[设定] &gt; [遥控操作连接设定] &gt; [添加设备]，将显示的号码输入以下空格内。" id="0x9ADC864B" />
   <string src="正在搜索PS4™..." id="msg_searching_ps4" />
   <string src="正在搜索附近..." id="0x19551EC9" />

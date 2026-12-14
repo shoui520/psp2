@@ -4,15 +4,15 @@
     <template id="0x15761A08">
       <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
         <layout_box adjust="0, 1" size="736, 0" />
-        <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="0x4112D880" id="dialog_view" snap_anim_time="0">
+        <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="vertical_scroll_bar" id="dialog_view" snap_anim_time="0">
           <layout_hint adjust="0, 1" size="736, 0" />
           <box style="_common_default_style_dialog_box" id="dialog_view_box">
             <layout_box bottom_margin="26" space="10" align="0, 2" top_margin="26" adjust="1, 2" layout_type="1" />
-            <text style="0x67F05A01" id="dialog_text1">
+            <text style="_common_style_dialog_text" id="dialog_text1">
               <layout_hint adjust="0, 2" size="660, 0" />
             </text>
           </box>
-          <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+          <scrollbar style="_common_default_style_scrollbar" id="vertical_scroll_bar" scroll_type="0">
             <layout_hint size="5, 0" />
           </scrollbar>
         </scroll_view>
@@ -45,9 +45,9 @@
     </template>
     <template id="list_item_template">
       <list_item style="list_item_style" id="list_item">
-        <layout_hint id="0x07B6BF73" />
+        <layout_hint id="tate" />
         <image_button style="style_basic_item_button" id="list_item_button">
-          <layout_hint origin="2, 0, 0" adjust="1, 1, 0" id="0x07B6BF73" />
+          <layout_hint origin="2, 0, 0" adjust="1, 1, 0" id="tate" />
         </image_button>
       </list_item>
     </template>

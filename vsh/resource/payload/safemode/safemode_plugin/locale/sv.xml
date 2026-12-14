@@ -2,7 +2,7 @@
 <stringset>
   <string src="Acceptera" id="msg_accept" />
   <string src="Tillbaka" id="msg_back" />
-  <string src="Batterinivån är låg.&#xA;Anslut AC-adaptern." id="0x64E52B14" />
+  <string src="Batterinivån är låg.&#xA;Anslut AC-adaptern." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Batterinivån är låg.&#xA;Anslut AC-adaptern och vänta tills batteriet är laddat.&#xA;&#xA;Uppdateringen startar automatiskt när batteriet har laddats tillräckligt för att kunna utföra uppdateringen." id="0x341316A3" />
   <string src="Avbryt" id="msg_cancel_vb" />
   <string src="Anslut den trådlösa handkontrollen med en USB-kabel och tryck sedan på PS-knappen." id="0xA3B857E9" />
@@ -22,7 +22,7 @@
   <string src="Kunde inte ansluta till servern." id="msg_error_connect_server" />
   <string src="Ett allvarligt fel har uppstått.&#xA;Kontakta teknisk support om du vill ha hjälp." id="0x65E8C179" />
   <string src="Filen är skadad." id="msg_error_file_corrupted" />
-  <string src="Det går inte att hitta uppdateringsfilen." id="0x1BC79B39" />
+  <string src="Det går inte att hitta uppdateringsfilen." id="msg_error_find_update_file" />
   <string src="Det gick inte att hitta en uppdateringsfil för version %1 eller senare." id="0x3D51E1F3" />
   <string src="Kan inte komma åt PS Vita-kortet." id="0x97F5C722" />
   <string src="Det finns inget PS Vita-kort isatt." id="0x45CEF25C" />
@@ -34,7 +34,7 @@
   <string src="Servern är inte tillgänglig på grund av underhåll." id="msg_error_server_maintenance" />
   <string src="Det har inträffat ett allvarligt fel i systemprogramvaran.&#xA;Det här systemet startar om." id="0xF91B07B7" />
   <string src="Det har inträffat ett fel i systemprogramvaran.&#xA;Systemet har startat i felsäkert läge.&#xA;&#xA;Du kan lösa problemet genom att välja ett alternativ på menyn som visas på nästa skärm." id="0x40A9F32D" />
-  <string src="Den här systemprogramvaran kan inte användas tillsammans med det här systemet." id="0x5E4B250A" />
+  <string src="Den här systemprogramvaran kan inte användas tillsammans med det här systemet." id="msg_error_updatefile_wrong_region" />
   <string src="Formatera minneskortet" id="msg_format_mc" />
   <string src="Alla data på minneskortet kommer att raderas.&#xA;Är du säker på att du vill fortsätta?" id="0xBFC9F606" />
   <string src="Alla data på minneskorten (det interna och det flyttbara) kommer att raderas.&#xA;Är du säker på att du vill fortsätta?" id="0xC6EEDE60" />
@@ -46,16 +46,16 @@
   <string src="Nej" id="msg_no" />
   <string src="Acceptera inte" id="msg_not_accept" />
   <string src="OK" id="msg_ok" />
-  <string src="Förbereder..." id="0x110D24DB" />
+  <string src="Förbereder..." id="msg_preparing" />
   <string src="Det kan ta några timmar att bygga upp databasen på nytt.&#xA;Är du säker på att du vill fortsätta?" id="0x119D4699" />
   <string src="Ett PS Vita-kort som innehåller en uppdateringsfil med version %1 eller senare krävs." id="0x39497B68" />
   <string src="Återställ det här systemet" id="msg_restore_system" />
   <string src="Inställningarna kommer att återställas till standardvärdena och alla data i lagringsminnet raderas.&#xA;Är du säker på att du vill fortsätta?" id="msg_restore_system_conf" />
   <string src="Återställer...&#xA;Stäng inte av systemet." id="msg_restoring_notice" />
-  <string src="Felsäkert läge" id="0x20E507D9" />
+  <string src="Felsäkert läge" id="msg_safe_mode" />
   <string src="* Du måste använda det här systemets knappar för att använda den här menyn." id="0x206E7194" />
-  <string src="Bygg upp databas på nytt" id="0x277AF085" />
-  <string src="Starta om det här systemet" id="0x41F07F84" />
+  <string src="Bygg upp databas på nytt" id="msg_safemode_rebuild_database" />
+  <string src="Starta om det här systemet" id="msg_safemode_restart_system" />
   <string src="Systemuppdatering" id="msg_system_update" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
@@ -67,8 +67,8 @@
   <string src="Uppdatera genom att ansluta till en PC" id="msg_update_pc" />
   <string src="Uppdatera genom att ansluta till ett PS3™-system" id="msg_update_ps3" />
   <string src="Uppdatera systemprogramvaran" id="msg_update_system_software" />
-  <string src="Uppdatera från USB-lagringsenhet" id="0xA71C4358" />
-  <string src="Anslut en USB-lagringsenhet som innehåller en uppdateringsfil för version %1 eller senare.&#xA;Du kan ta bort den trådlösa handkontrollen.&#xA;Du kan ladda ner uppdateringsfilen från Sony Interactive Entertainments webbplats." id="0xE6CF0DB6" />
+  <string src="Uppdatera från USB-lagringsenhet" id="msg_update_usb_storage" />
+  <string src="Anslut en USB-lagringsenhet som innehåller en uppdateringsfil för version %1 eller senare.&#xA;Du kan ta bort den trådlösa handkontrollen.&#xA;Du kan ladda ner uppdateringsfilen från Sony Interactive Entertainments webbplats." id="msg_update_usb_storage_guide" />
   <string src="Uppdatera" id="msg_update_vb" />
   <string src="Version %1" id="msg_version_variable" />
   <string src="Vänta..." id="msg_wait" />

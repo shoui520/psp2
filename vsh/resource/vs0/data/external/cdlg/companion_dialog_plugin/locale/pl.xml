@@ -25,7 +25,7 @@
   <string src="Nie można zalogować się do systemu PS4™.&#xA;Tylko 4 osoby mogą zalogować się jednocześnie do systemu PS4™." id="0x7315D978" />
   <string src="Włączone" id="msg_powered_on" />
   <string src="W systemie PS4™ wybierz [Ustawienia] &gt; [Ustawienia połączenia gry zdalnej] &gt; [Dodaj urządzenie], a następnie wprowadź numer wyświetlany w następującym polu." id="0x48C77813" />
-  <string src="Zarejestruj" id="0x2225E0F2" />
+  <string src="Zarejestruj" id="msg_register_vb" />
   <string src="Rejestrowanie..." id="0xF83D2B89" />
   <string src="Wyszukiwanie systemu PS4™..." id="msg_searching_ps4" />
   <string src="Nie można znaleźć systemu PS4™." id="0x2042087F" />

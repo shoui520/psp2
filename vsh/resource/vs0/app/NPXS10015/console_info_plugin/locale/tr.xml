@@ -33,7 +33,7 @@
   <string src="Medya Yönlendirme Ayarları" id="msg_media_forwarding_settings" />
   <string src="Mesaj" id="msg_message" />
   <string src="1 Dakika" id="0x7D9EEEB2" />
-  <string src="%1 Dakika" id="0x04A9BD22" />
+  <string src="%1 Dakika" id="msg_minutes_variable" />
   <string src="Mobil Ağ" id="msg_mobile_network" />
   <string src="NAT Tipi" id="msg_nat_type" />
   <string src="Geçmiş bilgisi yok." id="msg_no_history" />
@@ -61,7 +61,7 @@
   <string src="Sistem Bilgileri" id="msg_system_information" />
   <string src="Sistem Yazılımı" id="msg_system_software" />
   <string src="Saat" id="msg_time" />
-  <string src="Tip %1" id="0xE1E9CDFA" />
+  <string src="Tip %1" id="msg_type_variable" />
   <string src="Belirlenmemiş" id="0x033882EE" />
   <string src="Güncelle" id="msg_update_vb" />
   <string src="Karşıya Yükle" id="msg_upload" />

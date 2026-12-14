@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="O seguinte aplicativo será fechado." id="0xDBD996D0" />
+  <string src="O seguinte aplicativo será fechado." id="msg_close_following_application" />
   <string src="Não há dados salvos que podem ser usados com este aplicativo.&#xA;Se os dados salvos que você deseja usar estiverem em um cartão PS Vita, selecione o ícone &quot;importar dados salvos&quot; na tela LiveArea™." id="0x1B884F44" />
   <string src="Para realizar essa operação, você deve inserir um cartão de memória nesse sistema." id="0xF022D7C1" />
   <string src="Para usar dados salvos de outros aplicativos, você deve inserir um cartão de memória nesse sistema." id="0x9A7F2947" />

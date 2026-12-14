@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resource version="0.1" type="normal" id="videoplayer_plugin">
   <pagetable>
-    <page id="0xA228A533">
-      <plane style="0xB6F4489D" id="0x29FBC89B">
+    <page id="page_videoplane">
+      <plane style="plane_style_black_plane" id="draw_plane">
         <layout_hint alpha="1" adjust="4, 4" id="landscape960x544" />
       </plane>
       <text style="0x0AC66D59" id="videoplane_gesture_guide_text">
         <layout_hint adjust="2, 2" id="landscape960x544" pos="0, 100, 0" />
       </text>
-      <plane style="0x1A610925" id="0xDB1BAF8F" texture="0x44866D85">
+      <plane style="plane_style_tex_plane" id="0xDB1BAF8F" texture="0x44866D85">
         <layout_hint align="1, 1" pos="100, 64" id="landscape960x544" alpha="1" anchor="1, 1" size="16, 16" />
       </plane>
-      <plane style="0x1A610925" id="0xF981E5CA" texture="0x44866D85">
+      <plane style="plane_style_tex_plane" id="0xF981E5CA" texture="0x44866D85">
         <layout_hint align="1, 1" pos="100, 16" id="landscape960x544" alpha="1" anchor="1, 1" size="16, 16" />
       </plane>
       <text style="0x86CFE447" id="0x2D2AFD8A">
@@ -41,13 +41,13 @@
       <text style="0x991F7605" id="0xA3F24950" texture="0x3ECBA374">
         <layout_hint alpha="1" align="1, 2" id="landscape960x544" />
       </text>
-      <plane style="0x1A610925" id="0x78C3C57D" texture="0x85064648">
+      <plane style="plane_style_tex_plane" id="0x78C3C57D" texture="0x85064648">
         <layout_hint align="0, 0" size="960, 544" id="landscape960x544" pos="0, 0" />
         <text style="0xC635AC92" id="0xAA9A3CF6" label="0x67E1BE95">
           <layout_hint align="0, 0" size="960, 544" id="landscape960x544" pos="0, 104" />
         </text>
       </plane>
-      <plane style="0x1A610925" id="videoplane_command" texture="0x44866D85">
+      <plane style="plane_style_tex_plane" id="videoplane_command" texture="0x44866D85">
         <layout_hint alpha="1" align="1, 1" size="1, 1" anchor="1, 1" id="landscape960x544" />
       </plane>
     </page>
@@ -66,7 +66,7 @@
       </text>
     </page>
     <page id="0x24416A9B">
-      <plane style="0x1A610925" id="0xCFCA31B5" texture="0x44866D85">
+      <plane style="plane_style_tex_plane" id="0xCFCA31B5" texture="0x44866D85">
         <layout_hint alpha="1" align="1, 1" size="100, 56" anchor="1, 1" id="landscape960x544" />
       </plane>
       <box id="0x10F5F8E5">
@@ -74,7 +74,7 @@
         <text style="0x8DE52C01" id="0x2D2AFD8A">
           <layout_hint align="1, 0" id="landscape960x544" adjust="2, 2" alpha="1" anchor="1, 0" size="0, 0" />
         </text>
-        <plane style="0x1A610925" id="0x12D597E3" texture="0x44866D85">
+        <plane style="plane_style_tex_plane" id="0x12D597E3" texture="0x44866D85">
           <layout_hint alpha="1" size="24, 56" anchor="1, 1" id="landscape960x544" />
           <plane_button style="0x4D6D7CF3" id="0xCAFE036B">
             <layout_hint alpha="1" size="24, 20" pos="0, 8" anchor="0, 0" id="landscape960x544" />
@@ -85,17 +85,17 @@
         </plane>
       </box>
     </page>
-    <page id="0xB54CF846">
-      <group id="0x194DBDE1">
+    <page id="page_overlay_parts">
+      <group id="overlay_parts_plane_control_panel">
         <layout_hint align="0, 2" id="landscape960x544" size="754, 226" />
-        <plane style="0x929D2BDB" id="0x26ED2705" texture="0x4D21C158">
+        <plane style="0x929D2BDB" id="overlay_parts_plane_control_panel2" texture="0x4D21C158">
           <layout_hint id="landscape960x544" size="754, 226">
             <resolution id="landscape" pos="0, 22" />
             <resolution id="half_hd" pos="0, -8" />
           </layout_hint>
-          <plane style="0x1A610925" id="0xAF854534" texture="0x2F67CFCB">
+          <plane style="plane_style_tex_plane" id="overlay_parts_plane_control_panel_frame" texture="0x2F67CFCB">
             <layout_hint id="landscape960x544" size="754, 226" />
-            <text style="0xE5DC703E" id="0xD038CE11">
+            <text style="0xE5DC703E" id="overlay_parts_text_title">
               <layout_hint align="1, 2" size="512, 60" id="landscape960x544" pos="-340, 92" />
             </text>
             <plane style="0xF10DA4B0" id="0xD2BC2BE8" texture="0xC01A975D">
@@ -110,10 +110,10 @@
             <text style="0x86CFE447" id="0x57781BBF">
               <layout_hint align="1, 0" size="550, 34" id="landscape960x544" pos="-341, 24" />
             </text>
-            <text style="text_style_20pt_bold_left" id="0x00AD7447">
+            <text style="text_style_20pt_bold_left" id="overlay_parts_text_chapter">
               <layout_hint align="1, 0" size="200, 34" id="landscape960x544" pos="-220, 24" />
             </text>
-            <progressbar_touch style="0x95A710D3" label_pos_mode="7" w_label="text_label" label_mode="2" label_margin="4" id="0xA4288464">
+            <progressbar_touch style="0x95A710D3" label_pos_mode="7" w_label="text_label" label_mode="2" label_margin="4" id="overlay_parts_progressbar">
               <layout_hint id="landscape960x544" size="680, 10" />
               <text style="text_style_20pt" id="text_label">
                 <layout_hint adjust="2, 2" id="landscape960x544" />
@@ -124,41 +124,41 @@
             </text>
             <button style="icon_button_style" id="0x45E30633" texture="0x40E1A5C0">
               <layout_hint align="2, 2" size="64, 64" id="landscape960x544" pos="240, 96" />
-              <focus_hint direct_key="128" left_id="0x45E30633" up_id="0x45E30633" right_id="0x37B4FB1D" />
+              <focus_hint direct_key="128" left_id="0x45E30633" up_id="0x45E30633" right_id="overlay_parts_scnsch" />
             </button>
             <button style="icon_button_style" id="0xDA92B770" texture="0x1342FB31">
               <layout_hint align="1, 2" size="50, 50" id="landscape960x544" pos="234, 90" />
-              <focus_hint direct_key="128" left_id="0xDA92B770" up_id="0xDA92B770" right_id="0x37B4FB1D" />
+              <focus_hint direct_key="128" left_id="0xDA92B770" up_id="0xDA92B770" right_id="overlay_parts_scnsch" />
             </button>
-            <button style="icon_button_style" id="0x37B4FB1D" texture="0xF73FB578">
+            <button style="icon_button_style" id="overlay_parts_scnsch" texture="0xF73FB578">
               <layout_hint align="1, 2" size="50, 50" id="landscape960x544" pos="294, 90" />
-              <focus_hint direct_key="128" left_id="0xDA92B770" up_id="0x37B4FB1D" right_id="0x58DA74B7" />
+              <focus_hint direct_key="128" left_id="0xDA92B770" up_id="overlay_parts_scnsch" right_id="0x58DA74B7" />
             </button>
-            <button style="icon_button_style" id="0x540B53BF" texture="0x17B699DC">
+            <button style="icon_button_style" id="overlay_parts_pause" texture="0x17B699DC">
               <layout_hint align="1, 1" size="64, 64" id="landscape960x544" pos="-340, -96" />
-              <focus_hint left_id="0xD7442CDF" down_id="0x540B53BF" up_id="0x37B4FB1D" />
+              <focus_hint left_id="overlay_parts_back" down_id="overlay_parts_pause" up_id="overlay_parts_scnsch" />
             </button>
-            <button style="icon_button_style" id="0xB214971C" texture="0xE8326A74">
+            <button style="icon_button_style" id="overlay_parts_prev" texture="0xE8326A74">
               <layout_hint align="1, 1" size="64, 64" id="landscape960x544" pos="-236, -96" />
-              <focus_hint down_id="0xB214971C" up_id="0x37B4FB1D" />
+              <focus_hint down_id="overlay_parts_prev" up_id="overlay_parts_scnsch" />
             </button>
-            <button style="icon_button_style" id="0x67C50DA7" texture="0x6B7D5E38">
+            <button style="icon_button_style" id="overlay_parts_next" texture="0x6B7D5E38">
               <layout_hint align="1, 1" size="64, 64" id="landscape960x544" pos="-132, -96" />
-              <focus_hint down_id="0x67C50DA7" up_id="0x37B4FB1D" />
+              <focus_hint down_id="overlay_parts_next" up_id="overlay_parts_scnsch" />
             </button>
             <button style="icon_button_style" id="0x20CB8315" texture="0xA710BC15">
               <layout_hint align="2, 1" size="64, 64" id="landscape960x544" pos="132, -96" />
-              <focus_hint down_id="0x20CB8315" up_id="0x37B4FB1D" />
+              <focus_hint down_id="0x20CB8315" up_id="overlay_parts_scnsch" />
             </button>
             <button style="icon_button_style" id="0xFDE53612" texture="0xE9DBB4C9">
               <layout_hint align="2, 1" size="64, 64" id="landscape960x544" pos="236, -96" />
-              <focus_hint down_id="0xFDE53612" up_id="0x37B4FB1D" />
+              <focus_hint down_id="0xFDE53612" up_id="overlay_parts_scnsch" />
             </button>
             <button style="icon_button_style" id="0x9CD245E8" texture="0x9E11676B">
               <layout_hint align="2, 1" size="64, 64" id="landscape960x544" pos="340, -96" />
-              <focus_hint down_id="0x9CD245E8" up_id="0x37B4FB1D" right_id="0xA454EA8D" />
+              <focus_hint down_id="0x9CD245E8" up_id="overlay_parts_scnsch" right_id="0xA454EA8D" />
             </button>
-            <button style="icon_button_style" id="0x3765C96F" texture="0x44866D85">
+            <button style="icon_button_style" id="overlay_parts_hide" texture="0x44866D85">
               <layout_hint align="2, 2" size="64, 64" id="landscape960x544" pos="170, 96" />
             </button>
           </plane>
@@ -171,7 +171,7 @@
       <busyindicator style="0x0EBB0964" id="0xB246F0C3" texture="_common_texture_busy">
         <layout_hint size="75, 75" />
       </busyindicator>
-      <corner_button style="_common_style_corner_bottom_left" id="0xD7442CDF" />
+      <corner_button style="_common_style_corner_bottom_left" id="overlay_parts_back" />
       <plane style="0x191BB2B7" id="0xDE217C96" texture="0xCE1B1484">
         <layout_hint size="960, 56" id="landscape960x544" pos="0, -244" />
         <progressbar style="0xE6E31632" label_pos_mode="2" w_label="0x6D3CC3D5" label_mode="2" label_margin="12" id="0x71EB968B">
@@ -188,7 +188,7 @@
             <resolution id="landscape" pos="0, 22" />
             <resolution id="half_hd" pos="0, -8" />
           </layout_hint>
-          <plane style="0x1A610925" id="0xE473B222" texture="0x2F67CFCB">
+          <plane style="plane_style_tex_plane" id="0xE473B222" texture="0x2F67CFCB">
             <layout_hint id="landscape960x544" size="754, 226" />
             <plane style="0xF10DA4B0" id="0xC389F45E" texture="0x40E1A5C0">
               <layout_hint align="1, 2" size="60, 60" id="landscape960x544" pos="-350, 92" />
@@ -224,11 +224,11 @@
           <plane style="0xF10DA4B0" id="0x3E3C35B9" texture="0xED165853">
             <layout_hint align="0, 0" size="60, 60" id="landscape960x544" pos="-140, 10" />
           </plane>
-          <plane style="0xD03FE56B" id="0xCB80D02E" texture="tex_volume">
-            <layout_hint alpha="1" align="1, 0, 0" size="240, 32, 0" id="0xD97527FC" pos="-120, 8, 0" />
+          <plane style="style_plane_volume_value" id="0xCB80D02E" texture="tex_volume">
+            <layout_hint alpha="1" align="1, 0, 0" size="240, 32, 0" id="layout_horizontal" pos="-120, 8, 0" />
           </plane>
-          <plane style="0xD03FE56B" id="0x9FF22737" texture="tex_volume_base">
-            <layout_hint alpha="1" align="2, 0, 0" size="240, 16, 0" id="0xD97527FC" pos="120, 8, 0" />
+          <plane style="style_plane_volume_value" id="0x9FF22737" texture="tex_volume_base">
+            <layout_hint alpha="1" align="2, 0, 0" size="240, 16, 0" id="layout_horizontal" pos="120, 8, 0" />
           </plane>
           <plane style="0xF10DA4B0" id="0xD54833E9" texture="0x1687712D">
             <layout_hint align="0, 0" size="60, 60" id="landscape960x544" pos="140, 10" />
@@ -242,29 +242,29 @@
         </plane>
       </group>
     </page>
-    <button id="0x815CCE1E" />
+    <button id="overlay_parts_close" />
     <plane id="0x326C3F6F" />
     <plane id="0x11986B10" />
-    <page id="0x461C502B">
-      <plane style="0xC84A3BD6" id="0x364204F7">
+    <page id="page_scenesearch">
+      <plane style="0xC84A3BD6" id="scnsch_base_plane">
         <layout_hint size="0, 396" align="0, 1" adjust="4, 0" anchor="0, 1" id="landscape960x544" />
-        <button style="0xF605951B" id="0xDA92FC9D">
+        <button style="0xF605951B" id="scnsch_cancel_button">
           <layout_hint align="1, 2" size="64, 64" pos="0, -8" anchor="1, 2" id="landscape960x544" />
         </button>
-        <text style="0x586B64FE" id="0x190F6E4E" label="msg_scene_search">
+        <text style="0x586B64FE" id="scnsch_title_text" label="msg_scene_search">
           <layout_hint align="0, 2" size="448, 64" pos="0, -8" anchor="0, 2" id="landscape960x544" />
         </text>
         <list_view style="0x6319F8FC" id="0xC773AC6E">
           <layout_hint size="0, 228" adjust="4, 0" pos="0, 168" anchor="0, 1" id="landscape960x544" />
-          <focus_hint down_id="0xF56E07F6" up_id="0xF56E07F6" />
+          <focus_hint down_id="scnsch_list" up_id="scnsch_list" />
         </list_view>
-        <progressbar style="0xF4D4C42E" label_pos_mode="9" id="0xD3A8426A" label_mode="3" bar_mode="0">
+        <progressbar style="scnsch_progressbar_style" label_pos_mode="9" id="0xD3A8426A" label_mode="3" bar_mode="0">
           <layout_hint pos="0, -83" anchor="0, 2" id="landscape960x544">
             <resolution id="landscape" size="938, 2" />
             <resolution id="half_hd" size="1258, 2" />
           </layout_hint>
         </progressbar>
-        <progressbar style="0xF4D4C42E" label_pos_mode="9" id="0xF1715AA4" label_mode="3" bar_mode="0">
+        <progressbar style="scnsch_progressbar_style" label_pos_mode="9" id="scnsch_progressbar" label_mode="3" bar_mode="0">
           <layout_hint pos="0, -83" anchor="0, 2" id="landscape960x544">
             <resolution id="landscape" size="938, 2" />
             <resolution id="half_hd" size="1258, 2" />
@@ -273,9 +273,9 @@
         <text style="text_style_20pt_bold_left" id="0x9B15F8D2">
           <layout_hint align="0, 1" adjust="2, 2" pos="0, 270" anchor="0, 1" id="landscape960x544" />
         </text>
-        <list_view style="0x6319F8FC" id="0xF56E07F6">
+        <list_view style="0x6319F8FC" id="scnsch_list">
           <layout_hint size="0, 228" adjust="4, 0" pos="0, 168" anchor="0, 1" id="landscape960x544" />
-          <focus_hint down_id="0xF56E07F6" up_id="0xF56E07F6" />
+          <focus_hint down_id="scnsch_list" up_id="scnsch_list" />
         </list_view>
         <plane style="0xC3DF6F70" id="0x65A9C69F" texture="0x44866D85">
           <layout_hint size="262, 148" pos="0, 183" anchor="0, 1" id="landscape960x544" />
@@ -290,24 +290,24 @@
         <text style="0x880A1D72" id="0x0ED00740">
           <layout_hint align="1, 2" adjust="2, 2" pos="10, 100" anchor="0, 1" id="landscape960x544" />
         </text>
-        <plane style="0xB55C8A75" id="0x047FA47F" texture="0x2ED9F186">
+        <plane style="0xB55C8A75" id="scnsch_interval_base" texture="0x2ED9F186">
           <layout_hint size="500, 48" adjust="2, 2" pos="0, 33" anchor="0, 1" id="landscape960x544" />
         </plane>
-        <plane style="0x1A610925" id="0xE2CCF001" texture="0xEEA89472">
+        <plane style="plane_style_tex_plane" id="0xE2CCF001" texture="0xEEA89472">
           <layout_hint size="64, 64" adjust="2, 2" pos="-226, 32" anchor="0, 1" id="landscape960x544" />
         </plane>
         <button style="0x3E160C75" id="0xF99E686D" texture="0x3259058B">
           <layout_hint size="64, 64" adjust="2, 2" pos="-226, 32" anchor="0, 1" id="landscape960x544" />
           <focus_hint right_id="0x08644272" />
         </button>
-        <plane style="0x1A610925" id="0xE4AEF8AF" texture="0x4BCF878E">
+        <plane style="plane_style_tex_plane" id="0xE4AEF8AF" texture="0x4BCF878E">
           <layout_hint size="64, 64" adjust="2, 2" pos="226, 32" anchor="0, 1" id="landscape960x544" />
         </plane>
         <button style="0x3E160C75" id="0x08644272" texture="0x941A35DB">
           <layout_hint size="64, 64" adjust="2, 2" pos="226, 32" anchor="0, 1" id="landscape960x544" />
           <focus_hint left_id="0xF99E686D" />
         </button>
-        <text style="text_style_24pt_bold_shadow" id="0xA3430A82">
+        <text style="text_style_24pt_bold_shadow" id="scnsch_interval_text">
           <layout_hint adjust="2, 2" pos="0, 32" anchor="0, 1" id="landscape960x544" />
         </text>
         <text style="text_style_24pt_bold_shadow" id="0xED0E5C2C">
@@ -316,14 +316,14 @@
       </plane>
     </page>
     <page id="0xEB8DC45A">
-      <plane style="0xB6F4489D" id="0x0D9FB4BD">
+      <plane style="plane_style_black_plane" id="0x0D9FB4BD">
         <layout_hint alpha="0.5" adjust="4, 4" id="landscape960x544" />
       </plane>
       <button style="0x6DBFE1C8" id="0x2FA109FA">
         <layout_hint id="landscape960x544" size="70, 70" />
         <focus_hint up_id="0x548FD3DC" />
       </button>
-      <plane_button style="0xB032E738" id="0x548FD3DC">
+      <plane_button style="_common_style_close_button" id="0x548FD3DC">
         <layout_hint align="1, 2" size="46, 46" id="landscape960x544" pos="-470, 230" />
         <focus_hint down_id="0x2FA109FA" />
       </plane_button>
@@ -402,13 +402,13 @@
     <style_plane color="0, 0, 0, 0" id="plane_style_transparent" planeobj="plane_obj1">
       <planeobj id="plane_obj1" />
     </style_plane>
-    <style_plane color="0.3, 0.3, 0.3, 0.5" id="0x5958B95B" planeobj="plane_obj1">
+    <style_plane color="0.3, 0.3, 0.3, 0.5" id="plane_style_black_transparent" planeobj="plane_obj1">
       <planeobj id="plane_obj1" />
     </style_plane>
-    <style_plane color="0, 0, 0, 1" id="0xB6F4489D" planeobj="plane_obj1">
+    <style_plane color="0, 0, 0, 1" id="plane_style_black_plane" planeobj="plane_obj1">
       <planeobj id="plane_obj1" />
     </style_plane>
-    <style_plane color="1, 1, 1, 1" id="0x1A610925" planeobj="plane_obj1">
+    <style_plane color="1, 1, 1, 1" id="plane_style_tex_plane" planeobj="plane_obj1">
       <planeobj scale_mode_y="0" scale_mode_x="0" id="plane_obj1" />
     </style_plane>
     <style_plane color="1, 1, 1, 1" id="0x191BB2B7" planeobj="plane_obj1">
@@ -438,7 +438,7 @@
     <style_plane id="0xA586F61B" planeobj="plane_obj1">
       <planeobj color="0.09, 0.08, 0.13, 0.6" scale_mode_x="0" scale_mode_y="0" id="plane_obj1" />
     </style_plane>
-    <style_button color="0, 0, 0, 0.5" label_obj="menu_text_obj" bg_obj="menu_plane_obj" id="0xC2408B8C">
+    <style_button color="0, 0, 0, 0.5" label_obj="menu_text_obj" bg_obj="menu_plane_obj" id="bg_button_style_transparent">
       <planeobj id="menu_plane_obj" />
       <textobj color="1, 1, 1, 1" font_size="32" id="menu_text_obj" />
     </style_button>
@@ -455,12 +455,12 @@
       <planeobj texture0="0x886ECB91" scale_mode_y="2" scale_mode_x="2" blend="2" id="icon_glow_obj" scale_value="72, 72" />
     </style_button>
     <style_button key_focus="1" glow_obj="icon_glow_obj" color="1, 1, 1, 1" direct_key="1" bg_obj="icon_plane_obj" id="0xF605951B">
-      <planeobj scale_mode_y="1" scale_mode_x="1" texture0="0x11C027F5" id="icon_plane_obj" />
-      <planeobj scale_mode_y="1" scale_mode_x="1" texture0="0xF5B88E4A" blend="2" id="icon_glow_obj" />
+      <planeobj scale_mode_y="1" scale_mode_x="1" texture0="_common_texture_close_button" id="icon_plane_obj" />
+      <planeobj scale_mode_y="1" scale_mode_x="1" texture0="_common_texture_close_button_glow" blend="2" id="icon_glow_obj" />
     </style_button>
-    <style_button color="1, 1, 1, 1" label_obj="0x76D78E98" bg_obj="0x64206EDD" id="0x65547D31">
-      <planeobj color="1, 1, 1, 1" scale_mode_x="0" scale_mode_y="0" id="0x64206EDD" />
-      <textobj align_y="1" align_x="1" font_size="20" id="0x76D78E98" font_color="1, 1, 1, 1" />
+    <style_button color="1, 1, 1, 1" label_obj="pulldown_label_obj" bg_obj="pulldown_plane_obj" id="pulldown_button_style">
+      <planeobj color="1, 1, 1, 1" scale_mode_x="0" scale_mode_y="0" id="pulldown_plane_obj" />
+      <textobj align_y="1" align_x="1" font_size="20" id="pulldown_label_obj" font_color="1, 1, 1, 1" />
     </style_button>
     <style_button color="1, 1, 1, 1" label_obj="menu_text_obj" bg_obj="menu_plane_obj" id="menu_button_style">
       <planeobj color="0.3, 0.3, 0.3, 0.5" id="menu_plane_obj" />
@@ -474,38 +474,38 @@
       <planeobj scale_mode_y="1" scale_mode_x="1" texture0="0x2AF0AC00" id="icon_plane_obj" />
       <planeobj scale_mode_y="1" scale_mode_x="1" texture0="0xAFA49315" blend="2" id="icon_glow_obj" />
     </style_button>
-    <style_box color="0, 0, 0, 0" id="0xA0A879FD" />
-    <style_progressbar shadow_margin="0, 0" base_obj="base_obj" bar_fore_obj="bar_fore_obj" id="0xF4D4C42E" shadow_offset="0, 0">
+    <style_box color="0, 0, 0, 0" id="box_style1" />
+    <style_progressbar shadow_margin="0, 0" base_obj="base_obj" bar_fore_obj="bar_fore_obj" id="scnsch_progressbar_style" shadow_offset="0, 0">
       <planeobj scale_mode_y="1" texture0="0x4B32EBE0" id="base_obj" />
       <planeobj color="1, 1, 1, 1" scale_mode_y="1" texture0="0xEDBBF9FE" id="bar_fore_obj" />
     </style_progressbar>
     <style_progressbar_touch base_obj="base_obj" slider_obj="slider_obj" slider_glow_obj="slider_glow_obj" glow_obj="glow_obj" bar_shadow_obj="bar_shadow_obj" shadow_margin="0, 0" bar_fore_obj="bar_fore_obj" shadow_offset="0, -5" bar_back_obj="bar_back_obj" signal_obj="signal_obj" base_shadow_obj="base_shadow_obj" id="0x95A710D3">
       <planeobj scale_mode_y="1" texture0="_common_texture_progressbar_base" id="base_obj" />
       <planeobj color="0.6, 1, 0, 1" scale_mode_y="1" texture0="_common_texture_progressbar_bar" id="bar_fore_obj" />
-      <planeobj scale_mode_y="1" texture0="0x3315B17B" id="bar_back_obj" />
-      <planeobj scale_mode_y="1" texture0="0xA9315C75" id="signal_obj" />
+      <planeobj scale_mode_y="1" texture0="_common_texture_progressbar_bar_back" id="bar_back_obj" />
+      <planeobj scale_mode_y="1" texture0="_common_texture_progressbar_signal" id="signal_obj" />
       <planeobj texture0="_common_texture_progressbar_glow" color="0.75, 1, 0, 1" scale_mode_x="1" scale_mode_y="1" blend="2" id="glow_obj" scale_value="2.5" />
       <planeobj color="1, 1, 1, 0.7" scale_mode_y="1" texture0="_common_texture_progressbar_shadow" id="base_shadow_obj" />
       <planeobj color="0.6, 1, 0, 0.7" scale_mode_y="1" texture0="_common_texture_progressbar_shadow" id="bar_shadow_obj" />
-      <planeobj scale_mode_y="2" scale_mode_x="2" texture0="0xFD5CBB73" id="slider_obj" scale_value="24, 24" />
-      <planeobj texture0="0x0DEFB7F6" color="0.6, 1, 0, 1" scale_mode_x="2" scale_mode_y="2" id="slider_glow_obj" scale_value="24, 24" />
+      <planeobj scale_mode_y="2" scale_mode_x="2" texture0="_common_texture_progressbar_slider" id="slider_obj" scale_value="24, 24" />
+      <planeobj texture0="_common_texture_progressbar_slider_glow" color="0.6, 1, 0, 1" scale_mode_x="2" scale_mode_y="2" id="slider_glow_obj" scale_value="24, 24" />
     </style_progressbar_touch>
     <style_progressbar base_obj="base_obj" glow_obj="glow_obj" bar_shadow_obj="bar_shadow_obj" shadow_margin="0, 0" bar_fore_obj="bar_fore_obj" shadow_offset="0, -5" bar_back_obj="bar_back_obj" signal_obj="signal_obj" base_shadow_obj="base_shadow_obj" id="0xE6E31632">
       <planeobj scale_mode_y="1" texture0="_common_texture_progressbar_base" id="base_obj" />
       <planeobj color="0.6, 1, 0, 1" scale_mode_y="1" texture0="_common_texture_progressbar_bar" id="bar_fore_obj" />
-      <planeobj scale_mode_y="1" texture0="0x3315B17B" id="bar_back_obj" />
-      <planeobj scale_mode_y="1" texture0="0xA9315C75" id="signal_obj" />
+      <planeobj scale_mode_y="1" texture0="_common_texture_progressbar_bar_back" id="bar_back_obj" />
+      <planeobj scale_mode_y="1" texture0="_common_texture_progressbar_signal" id="signal_obj" />
       <planeobj texture0="_common_texture_progressbar_glow" color="0.75, 1, 0, 1" scale_mode_x="1" scale_mode_y="1" blend="2" id="glow_obj" scale_value="2.5" />
       <planeobj color="1, 1, 1, 0.7" scale_mode_y="1" texture0="_common_texture_progressbar_shadow" id="base_shadow_obj" />
       <planeobj color="0.6, 1, 0, 0.7" scale_mode_y="1" texture0="_common_texture_progressbar_shadow" id="bar_shadow_obj" />
     </style_progressbar>
-    <style_plane color="1, 1, 1, 1" id="0xD03FE56B" planeobj="planeobj">
+    <style_plane color="1, 1, 1, 1" id="style_plane_volume_value" planeobj="planeobj">
       <planeobj id="planeobj" />
     </style_plane>
     <style_list_view color="0, 0, 0, 1" bg_obj="bg_obj_style" id="0x6319F8FC">
       <planeobj id="bg_obj_style" />
     </style_list_view>
-    <style_list_view bg_obj="bg_obj_style" id="0xE9E1DD38">
+    <style_list_view bg_obj="bg_obj_style" id="list_view_pulldown_style">
       <planeobj color="0.3, 0.3, 0.3, 1" id="bg_obj_style" />
     </style_list_view>
     <style_plane_button image_obj="image_obj" glow_obj="glow_obj" id="0x4D6D7CF3">
@@ -767,8 +767,8 @@
     <texture src="texture/0xD0A272A1.gim" origsize="57648" div_ratio_h="0.49" compress="on" margin_v="1" id="0xD0A272A1" margin_h="1" type="texture/gim" div_mode="3x1" />
     <texture origsize="4816" src="texture/color_fill.gim" compress="on" id="color_fill" type="texture/gim" />
     <texture origsize="4816" src="texture/color_border.gim" compress="on" id="color_border" type="texture/gim" />
-    <texture origsize="3248" src="texture/0x5EC0F76A.gim" compress="on" id="0x5EC0F76A" type="texture/gim" />
-    <texture origsize="3248" src="texture/0x414DD89A.gim" compress="on" id="0x414DD89A" type="texture/gim" />
+    <texture origsize="3248" src="texture/edge_none.gim" compress="on" id="edge_none" type="texture/gim" />
+    <texture origsize="3248" src="texture/edge_raised.gim" compress="on" id="edge_raised" type="texture/gim" />
     <texture origsize="3248" src="texture/edge_depressed.gim" compress="on" id="edge_depressed" type="texture/gim" />
     <texture origsize="3248" src="texture/edge_uniform.gim" compress="on" id="edge_uniform" type="texture/gim" />
     <texture origsize="3248" src="texture/0x2C05724A.gim" compress="on" id="0x2C05724A" type="texture/gim" />

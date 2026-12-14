@@ -13,14 +13,14 @@
   <string src="Um [Auto-Upload der gespeicherten Daten] für diese Speicherkarte einzuschalten, musst du die gespeicherten Daten jetzt in den Online-Speicher hochladen." id="0x22CB7A83" />
   <string src="Es kann jetzt nicht im Hintergrund kopiert werden." id="msg_bg_copy_fail_copy_continue" />
   <string src="Der Kopiervorgang wird im Hintergrund durchgeführt." id="msg_bg_copy_start" />
-  <string src="Möchtest du den Download abbrechen?" id="0x2F994F56" />
+  <string src="Möchtest du den Download abbrechen?" id="msg_cancel_content_download_conf" />
   <string src="Möchtest du den Kopiervorgang abbrechen?" id="msg_cancel_copy_conf" />
   <string src="Möchtest du den Löschvorgang abbrechen?" id="msg_cancel_delete_conf" />
   <string src="Das Herunterladen der Aktualisierungsdatei der Anwendung wurde abgebrochen.&#xA;Du kannst diese Anwendung aktualisieren, indem du sie erneut aus dem PS3™-System kopierst." id="0x5CC9B98E" />
   <string src="Wenn du das Herunterladen der Anwendungsaktualisierungsdatei abbrichst, wird das Kopieren der Inhaltsobjekte abgebrochen.&#xA;Möchtest du fortfahren?" id="0xD6F884FE" />
   <string src="Überprüft ..." id="msg_checking" />
   <string src="Alles löschen" id="msg_clear_all" />
-  <string src="Folgende Anwendung wird geschlossen." id="0xDBD996D0" />
+  <string src="Folgende Anwendung wird geschlossen." id="msg_close_following_application" />
   <string src="Die ausgewählten Anwendungen und alle dazugehörigen Daten, einschließlich gespeicherter Daten, werden gelöscht.&#xA;Anwendungen auf PS Vita-Karten werden jedoch nicht gelöscht." id="0xDB90F695" />
   <string src="Die ausgewählten Anwendungen und alle dazugehörigen Daten werden gelöscht." id="0x11126D51" />
   <string src="テレビ録画保存領域も削除します。" id="0xC61971D6" />
@@ -47,7 +47,7 @@
   <string src="Download der Anwendungs-Aktualisierungsdatei läuft ..." id="0xB45C649E" />
   <string src="Berechtigt" id="msg_eligible" />
   <string src="Automatisches Hochladen der folgenden Inhaltsobjekte gescheitert." id="0xCCA77B2E" />
-  <string src="Die Batterie ist fast leer.&#xA;Es wird empfohlen, vor dem Start dieses Vorgangs den Netzanschluss zu verbinden und den Akku aufzuladen." id="0x164188BF" />
+  <string src="Die Batterie ist fast leer.&#xA;Es wird empfohlen, vor dem Start dieses Vorgangs den Netzanschluss zu verbinden und den Akku aufzuladen." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Verbindung zur Website des Anbieters gescheitert.&#xA;Möglicherweise ist dein Verlängerungszeitraum abgelaufen und dein Prepaid-Datenvertrag wurde beendet. Weitere Einzelheiten findest du auf der Website des Anbieters mithilfe eines PCs." id="0x93F3312B" />
   <string src="Inhaltsobjekte, die ihr Startdatum noch nicht erreicht haben, können nicht kopiert werden." id="0x312E0EA9" />
   <string src="Kopieren des Inhalts gescheitert." id="msg_error_copy_content_prohibited" />
@@ -69,7 +69,7 @@
   <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
   <string src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." id="msg_error_nasne_full_variable_freespace" />
   <string src="Es gibt keine Addon- Daten." id="0x8E675B5C" />
-  <string src="Es gibt keine gespeicherten Daten." id="0x6C015092" />
+  <string src="Es gibt keine gespeicherten Daten." id="msg_error_no_saveddata" />
   <string src="Nicht genügend freier Speicherplatz im Online-Speicher.&#xA;Es werden mindestens %1 mehr Speicherplatz benötigt." id="0xE4F4362F" />
   <string src="Kopieren nicht möglich.&#xA;Die maximale Anzahl an Inhaltsobjekten, die im Online-Speicher gespeichert werden können, wird überschritten." id="0x0F5F3AC8" />
   <string src="Nicht genügend freier Speicherplatz auf dem PC." id="msg_error_pc_full" />
@@ -101,7 +101,7 @@
   <string src="Nicht genügend freier Speicherplatz auf der Speicherkarte." id="msg_mc_full" />
   <string src="Nicht genügend freier Speicherplatz auf der Speicherkarte.&#xA;Es werden mindestens %1 mehr Speicherplatz benötigt." id="msg_mc_full_variable_freespace" />
   <string src="Noch %1 Minuten" id="msg_minutes_left_variable" />
-  <string src="%1 Minuten" id="0x04A9BD22" />
+  <string src="%1 Minuten" id="msg_minutes_variable" />
   <string src="Name" id="msg_name" />
   <string src="nasne™ System" id="msg_nasne" />
   <string src="nasne™ System → This System" id="0x99118D6F" />
@@ -145,7 +145,7 @@
   <string src="Gespeicherte Daten (PS Vita)" id="0x69AA1E47" />
   <string src="* Diese gespeicherten Daten werden in den folgenden Anwendungen verwendet." id="0x961B23F2" />
   <string src="Diese gespeicherten Daten werden in den unten aufgeführten Anwendungen verwendet. Wenn du sie kopierst, werden die gespeicherten Daten für diese Anwendungen überschrieben." id="0xAB1B87A7" />
-  <string src="Noch %1 Sekunden" id="0x95954687" />
+  <string src="Noch %1 Sekunden" id="msg_seconds_left_variable" />
   <string src="Größe" id="msg_size" />
   <string src="Startet" id="msg_starts" />
   <string src="Startet %1" id="0xE44D3DA0" />

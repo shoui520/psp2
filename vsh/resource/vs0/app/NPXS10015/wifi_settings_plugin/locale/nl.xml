@@ -8,7 +8,7 @@
   <string src="Houd de &quot;knop AOSS&quot; van het toegangspunt ingedrukt tot de AOSS-indicator begint te knipperen.&#xA;Als u de knop niet binnen 2 minuten indrukt, wordt de bewerking geannuleerd." id="0x04FCB32B" />
   <string src="Toegangspunten" id="msg_ap" />
   <string src="Geeft opgeslagen toegangspunten en nabijgelegen toegangspunten weer." id="msg_ap_info" />
-  <string src="Voer het wachtwoord voor het toegangspunt in." id="0x8C361518" />
+  <string src="Voer het wachtwoord voor het toegangspunt in." id="msg_ap_password_enter" />
   <string src="Opslaan voltooid." id="0xA1A3E3D7" />
   <string src="Opslaan voltooid.&#xA;Het toegangspunt wordt opnieuw gestart. Het kan even duren voordat het toegangspunt gereed is." id="0xA99C2AAB" />
   <string src="Automatisch" id="msg_automatic" />
@@ -21,16 +21,16 @@
   <string src="Verbind een netwerkkabel met dit systeem." id="0x25D12C74" />
   <string src="Verbinding maken" id="msg_connect_vb" />
   <string src="Verbonden. (%1)" id="msg_connected" />
-  <string src="Verbonden in ad-hocmodus." id="0xB067F014" />
+  <string src="Verbonden in ad-hocmodus." id="msg_connected_adhoc" />
   <string src="Bezig met verbinden... (%1)" id="msg_connecting" />
-  <string src="Bezig met verbinding maken met toegangspunt..." id="0xC692B45C" />
+  <string src="Bezig met verbinding maken met toegangspunt..." id="msg_connecting_ap" />
   <string src="Verbindingsmethode" id="msg_connection_method" />
   <string src="Verbindingssnelheid (Downloaden)*" id="msg_connection_speed_download" />
-  <string src="* Verbindingssnelheden zijn enkel schattingen." id="0x5A46D2FC" />
+  <string src="* Verbindingssnelheden zijn enkel schattingen." id="msg_connection_speed_indemnity" />
   <string src="Verbindingssnelheid (Uploaden)*" id="msg_connection_speed_upload" />
-  <string src="De verbindingstest is voltooid." id="0x648AF0AF" />
+  <string src="De verbindingstest is voltooid." id="msg_connection_test_completed" />
   <string src="Standaard gateway" id="msg_default_gateway" />
-  <string src="Dit toegangspunt wordt verwijderd." id="0xE34F6AFB" />
+  <string src="Dit toegangspunt wordt verwijderd." id="msg_delete_this_ap_conf" />
   <string src="DHCP-hostnaam" id="msg_dhcp_host_name" />
   <string src="DNS-instellingen" id="msg_dns_settings" />
   <string src="Niet automatisch verbinden met dit toegangspunt" id="msg_do_not_connect_ap_automatically" />
@@ -49,7 +49,7 @@
   <string src="De ingevoerde informatie is incorrect.&#xA;Je moet een getal ingeven tussen %1 en %2." id="0x41AC2D86" />
   <string src="De ingevoerde informatie is incorrect.&#xA;Het wachtwoord moet 10 of 26 hexadecimale tekens (0-9, a-f en A-F) of 5 of 13 ASCII karakters (letters, cijfers en symbolen) bevatten." id="0xEB96F41C" />
   <string src="De ingevoerde informatie is incorrect.&#xA;Het wachtwoord moet 64 hexadecimale cijfers (0-9, a-f en A-F) of van 8 tot 63 ASCII karakters (letters, cijfers en symbolen) bevatten." id="0xC3E0306A" />
-  <string src="Je hebt een ongeldig karakter ingegeven." id="0xD25537E8" />
+  <string src="Je hebt een ongeldig karakter ingegeven." id="msg_error_invalid_character" />
   <string src="Je hebt een ongeldig karakter ingegeven.&#xA;Je moet ASCII karakters gebruiken (letters, cijfers en symbolen)." id="0xF28B37FB" />
   <string src="Je hebt een ongeldig karakter ingegeven.&#xA;Je moet cijfers en punten (.) gebruiken." id="0x8AEB7905" />
   <string src="Kan geen IP-adres verkrijgen binnen de tijdslimiet." id="0xF2A5DACD" />
@@ -82,15 +82,15 @@
   <string src="Naam" id="msg_name" />
   <string src="Naam:" id="0x6CB9864E" />
   <string src="NAT-type" id="msg_nat_type" />
-  <string src="Wanneer het NAT-type type 3 is, kunnen er beperkingen zijn van de netwerkfuncties van dit systeem. Raadpleeg de gebruikershandleiding voor details." id="0xAC3B04D3" />
+  <string src="Wanneer het NAT-type type 3 is, kunnen er beperkingen zijn van de netwerkfuncties van dit systeem. Raadpleeg de gebruikershandleiding voor details." id="msg_nat_type3_info" />
   <string src="Netwerk" id="msg_network" />
   <string src="Volgende" id="msg_next" />
   <string src="Geen" id="msg_none" />
-  <string src="Geen verbinding.&#xA;[Vliegtuigmodus] is ingeschakeld." id="0x72209FA4" />
-  <string src="Geen verbinding.&#xA;Kan niet verbinden met één van je opgeslagen toegangspunten." id="0x2B061434" />
+  <string src="Geen verbinding.&#xA;[Vliegtuigmodus] is ingeschakeld." id="msg_not_connected_airplanemode" />
+  <string src="Geen verbinding.&#xA;Kan niet verbinden met één van je opgeslagen toegangspunten." id="msg_not_connected_ap_not_found" />
   <string src="Geen verbinding" id="0xF8D7E8CF" />
   <string src="IP-adres ophalen" id="msg_obtain_ipaddress" />
-  <string src="Bezig met ophalen van IP-adres..." id="0xDF322BF4" />
+  <string src="Bezig met ophalen van IP-adres..." id="msg_obtaining_ipaddress" />
   <string src="Uit" id="msg_off" />
   <string src="PIN:" id="0x2C798777" />
   <string src="Poort" id="msg_port" />
@@ -104,7 +104,7 @@
   <string src="Rakuraku WLAN Start" id="msg_rakurakuwlanstart" />
   <string src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0x8EB2ABD7" />
   <string src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0xEA9809F3" />
-  <string src="De gebruikte router ondersteunt mogelijkerwijs geen IP-fragmentatie en er kunnen beperkingen zijn van de netwerkfuncties van dit systeem. Voor details neem je contact op met de routerfabrikant." id="0xC51B5D1B" />
+  <string src="De gebruikte router ondersteunt mogelijkerwijs geen IP-fragmentatie en er kunnen beperkingen zijn van de netwerkfuncties van dit systeem. Voor details neem je contact op met de routerfabrikant." id="msg_router_no_ipfragments_info" />
   <string src="Toegangspunt automatisch opslaan" id="msg_save_ap_automatically" />
   <string src="Toegangspunt handmatig opslaan" id="msg_save_ap_manually" />
   <string src="Bezig met zoeken..." id="msg_searching" />
@@ -120,7 +120,7 @@
   <string src="Subnetmasker" id="msg_subnetmask" />
   <string src="Succesvol" id="msg_successful" />
   <string src="★ USB Ethernet" id="msg_tool_usb_ethernet" />
-  <string src="Type %1" id="0xE1E9CDFA" />
+  <string src="Type %1" id="msg_type_variable" />
   <string src="%1 kbps" id="0x47630BD7" />
   <string src="%1 Mbps" id="0x7D3C5C5A" />
   <string src="Gebruiken" id="msg_use" />
@@ -131,10 +131,10 @@
   <string src="WEP" id="msg_wep" />
   <string src="Wi-Fi" id="msg_wifi" />
   <string src="Wi-Fi-instellingen" id="msg_wifi_settings" />
-  <string src="WPA2-PSK (AES)" id="0x4820E8AD" />
-  <string src="WPA2-PSK (TKIP)" id="0xCE8D3F9E" />
-  <string src="WPA-PSK (AES)" id="0x26D7BDCB" />
-  <string src="WPA-PSK (TKIP)" id="0xF3A9C70C" />
+  <string src="WPA2-PSK (AES)" id="msg_wpa2psk_aes" />
+  <string src="WPA2-PSK (TKIP)" id="msg_wpa2psk_tkip" />
+  <string src="WPA-PSK (AES)" id="msg_wpapsk_aes" />
+  <string src="WPA-PSK (TKIP)" id="msg_wpapsk_tkip" />
   <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
   <string src="WPS" id="msg_wps" />
   <string src="Druk op de WPS-toets van het toegangspunt.&#xA;Als je de toets niet binnen 2 minuten indrukt, wordt het opslaan geannuleerd." id="0xE95A0234" />

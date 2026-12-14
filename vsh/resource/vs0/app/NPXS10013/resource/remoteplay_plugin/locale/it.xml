@@ -151,7 +151,7 @@
   <string src="Sul sistema PS4™, seleziona [Impostazioni] &gt; [Impostazioni della connessione di Riproduzione remota] &gt; [Aggiungi dispositivo], quindi inserisci il numero visualizzato nel campo seguente." id="0x48C77813" />
   <string src="Elevata" id="msg_quality_high" />
   <string src="Touch pad posteriore" id="msg_rear_touch_pad" />
-  <string src="Registra" id="0x2225E0F2" />
+  <string src="Registra" id="msg_register_vb" />
   <string src="Registrazione in corso..." id="0xF83D2B89" />
   <string src="Riproduzione remota" id="msg_remote_play" />
   <string src="Impossibile connettersi al sistema PS4™.&#xA;Per avviare la riproduzione remota, chiudi le applicazioni e le funzioni del sistema PS4™ che non possono essere utilizzate con Riproduzione remota." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="Elevata (720 p)" id="0x24F1BCFB" />
   <string src="Bassa (360 p)" id="0xA62E5364" />
   <string src="Standard (540 p)" id="0xD33C9F72" />
-  <string src="Se esegui il ripristino, le impostazioni di questa applicazione saranno riportate ai valori predefiniti." id="0xCD11DFE0" />
+  <string src="Se esegui il ripristino, le impostazioni di questa applicazione saranno riportate ai valori predefiniti." id="msg_restore_application_settings_info" />
   <string src="Ripristina impostazioni" id="msg_restore_settings" />
-  <string src="Ripristina" id="0xC87291EE" />
-  <string src="Ripristino completato." id="0xCC9C1DF9" />
+  <string src="Ripristina" id="msg_restore_vb" />
+  <string src="Ripristino completato." id="msg_restored" />
   <string src="La ricerca è stata ignorata. Devi registrare manualmente il sistema PS4™ su questo sistema.&#xA;&#xA;Sul sistema PS4™, seleziona [Impostazioni] &gt; [Impostazioni della connessione di Riproduzione remota] &gt; [Aggiungi dispositivo], quindi inserisci il numero visualizzato sullo schermo nel seguente campo." id="0x9ADC864B" />
   <string src="Ricerca del sistema PS4™ in corso..." id="msg_searching_ps4" />
   <string src="Ricerca nelle vicinanze in corso..." id="0x19551EC9" />

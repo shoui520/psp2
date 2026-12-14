@@ -70,7 +70,7 @@
   <string src="Il gioco corrente sarà ripristinato e il Disco %1 sarà avviato." id="0xE09DA907" />
   <string src="Levetta destra" id="msg_right_stick" />
   <string src="Salva questa istantanea della schermata sulla scheda di memoria?" id="0xA797D183" />
-  <string src="Salvataggio in corso...&#xA;Attendi." id="0x626B14CA" />
+  <string src="Salvataggio in corso...&#xA;Attendi." id="msg_saving_pls_wait" />
   <string src="Modalità dello schermo" id="msg_screen_mode" />
   <string src="Istantanea della schermata" id="msg_screenshot" />
   <string src="Seleziona un tasto." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="Impossibile cambiare disco.&#xA;Il gioco non ti ha chiesto di cambiare disco. Per iniziare un gioco su un disco diverso, seleziona [Ripristina gioco]." id="0xC9FBAEA6" />
   <string src="Impossibile cambiare disco.&#xA;Per iniziare un gioco su un disco diverso, seleziona [Ripristina gioco]." id="0xDC48BDF1" />
   <string src="Cambia modalità" id="0xBA0FB414" />
-  <string src="Vuoi sovrascrivere questi dati salvati?" id="0x5DA6CA98" />
+  <string src="Vuoi sovrascrivere questi dati salvati?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Regolazione del volume" id="msg_volume_adjustment" />
   <string src="Zoom" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

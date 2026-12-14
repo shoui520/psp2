@@ -10,5 +10,5 @@
   <string src="Operatör Uyarıları" id="msg_operator_notices" />
   <string src="SIM kart takıldı.&#xA;SIM kartı takmadan ya da çıkarmadan önce sistemi kapatmanız gerekir.&#xA;&#xA;Sistem yeniden başlatılacak." id="0x66BE45EC" />
   <string src="[Ağ Operatörü] Seçeneğini Başlat" id="msg_start_network_operator" />
-  <string src="Mobil ağ sabit yazılımını güncellemeniz gerekir." id="0x28EA9350" />
+  <string src="Mobil ağ sabit yazılımını güncellemeniz gerekir." id="msg_update_mobile_network_firmware" />
 </stringset>

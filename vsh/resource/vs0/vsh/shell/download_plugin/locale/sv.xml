@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Vill du avbryta nedladdningen?" id="0x2F994F56" />
-  <string src="Vill du avbryta den här nedladdningen?" id="0x8973C036" />
-  <string src="Följande applikation stängs." id="0xDBD996D0" />
+  <string src="Vill du avbryta nedladdningen?" id="msg_cancel_content_download_conf" />
+  <string src="Vill du avbryta den här nedladdningen?" id="msg_cancel_download_conf" />
+  <string src="Följande applikation stängs." id="msg_close_following_application" />
   <string src="Gå till [Nedladdningslista] för att ladda ned." id="0x7F4A477F" />
   <string src="En Wi-Fi-anslutning krävs för att ladda ned det här innehållet." id="0x79FFD62E" />
   <string src="Laddar ned..." id="msg_downloading" />
@@ -20,9 +20,9 @@
   <string src="%1 minuter kvar" id="msg_minutes_left_variable" />
   <string src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" id="0x07EBF66D" />
   <string src="PSM exekveringspaket" id="msg_psm_runtime" />
-  <string src="%1 sekunder kvar" id="0x95954687" />
+  <string src="%1 sekunder kvar" id="msg_seconds_left_variable" />
   <string src="Ladda ned dessa tilläggsdata på nytt." id="0x6C570743" />
   <string src="Om du vill installera dessa tilläggsdata öppnar du LiveArea™-skärmen för den här applikationen och startar sedan applikationen." id="0x6FC5BC4A" />
   <string src="Systemuppdatering" id="msg_system_update" />
-  <string src="Vill du stänga applikationen och installera uppdateringen?" id="0x7E5BFA07" />
+  <string src="Vill du stänga applikationen och installera uppdateringen?" id="msg_update_close_application_conf" />
 </stringset>

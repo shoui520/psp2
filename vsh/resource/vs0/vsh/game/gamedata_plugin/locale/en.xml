@@ -13,14 +13,14 @@
   <string src="To turn on [Saved Data Auto-Upload] for this memory card, you must upload the saved data to online storage now." id="0x22CB7A83" />
   <string src="Cannot copy in the background now." id="msg_bg_copy_fail_copy_continue" />
   <string src="Copying will be performed in the background." id="msg_bg_copy_start" />
-  <string src="Do you want to cancel downloading?" id="0x2F994F56" />
+  <string src="Do you want to cancel downloading?" id="msg_cancel_content_download_conf" />
   <string src="Do you want to cancel copying?" id="msg_cancel_copy_conf" />
   <string src="Do you want to cancel deleting?" id="msg_cancel_delete_conf" />
   <string src="The download of the application update file has been canceled.&#xA;You can update this application by copying it from your PS3™ system again." id="0x5CC9B98E" />
   <string src="If you cancel downloading the application update file, copying of content items will be canceled.&#xA;Do you want to continue?" id="0xD6F884FE" />
   <string src="Checking..." id="msg_checking" />
   <string src="Clear All" id="msg_clear_all" />
-  <string src="The following application will close." id="0xDBD996D0" />
+  <string src="The following application will close." id="msg_close_following_application" />
   <string src="The selected applications and all related data, including saved data, will be deleted.&#xA;However, applications on PS Vita cards will not be deleted." id="0xDB90F695" />
   <string src="The selected applications and all related data will be deleted." id="0x11126D51" />
   <string src="テレビ録画保存領域も削除します。" id="0xC61971D6" />
@@ -47,7 +47,7 @@
   <string src="Downloading the application update file..." id="0xB45C649E" />
   <string src="Eligible" id="msg_eligible" />
   <string src="Could not upload the following content items automatically." id="0xCCA77B2E" />
-  <string src="The battery level is low.&#xA;It is recommended that you connect the AC adaptor and charge the battery before you perform this operation." id="0x164188BF" />
+  <string src="The battery level is low.&#xA;It is recommended that you connect the AC adaptor and charge the battery before you perform this operation." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the operator's website.&#xA;Your renewal period may have been passed and your prepaid data plan may have been canceled. For details, refer to the operator's website using a PC." id="0x93F3312B" />
   <string src="Cannot copy content items that have not yet reached their start date." id="0x312E0EA9" />
   <string src="Cannot copy this content." id="msg_error_copy_content_prohibited" />
@@ -69,7 +69,7 @@
   <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
   <string src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." id="msg_error_nasne_full_variable_freespace" />
   <string src="There is no add-on data." id="0x8E675B5C" />
-  <string src="There is no saved data." id="0x6C015092" />
+  <string src="There is no saved data." id="msg_error_no_saveddata" />
   <string src="There is not enough free space in online storage.&#xA;At least %1 more space is needed." id="0xE4F4362F" />
   <string src="Cannot copy.&#xA;The maximum number of content items you can save in online storage will be exceeded." id="0x0F5F3AC8" />
   <string src="There is not enough free space on the PC." id="msg_error_pc_full" />
@@ -101,7 +101,7 @@
   <string src="There is not enough free space on the memory card." id="msg_mc_full" />
   <string src="There is not enough free space on the memory card.&#xA;At least %1 more space is needed." id="msg_mc_full_variable_freespace" />
   <string src="%1 Minutes Left" id="msg_minutes_left_variable" />
-  <string src="%1 Minutes" id="0x04A9BD22" />
+  <string src="%1 Minutes" id="msg_minutes_variable" />
   <string src="Name" id="msg_name" />
   <string src="nasne™ System" id="msg_nasne" />
   <string src="nasne™ System → This System" id="0x99118D6F" />
@@ -145,7 +145,7 @@
   <string src="Saved Data (PS Vita)" id="0x69AA1E47" />
   <string src="* This saved data is used in the following applications." id="0x961B23F2" />
   <string src="This saved data is used by the following applications. If you copy it, the saved data for these applications will be overwritten." id="0xAB1B87A7" />
-  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="%1 Seconds Left" id="msg_seconds_left_variable" />
   <string src="Size" id="msg_size" />
   <string src="Starts" id="msg_starts" />
   <string src="Starts %1" id="0xE44D3DA0" />

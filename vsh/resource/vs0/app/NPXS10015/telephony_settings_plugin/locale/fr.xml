@@ -40,7 +40,7 @@
   <string src="Paramètres réseau mobile" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="Aucune note." id="0xABBF7526" />
-  <string src="Non connecté.&#xA;[Mode avion] activé." id="0x72209FA4" />
+  <string src="Non connecté.&#xA;[Mode avion] activé." id="msg_not_connected_airplanemode" />
   <string src="Notes de l'opérateur" id="msg_operator_notices" />
   <string src="Pour pouvoir vous connecter, votre opérateur doit avoir conclu un contrat d'itinérance avec l'opérateur sélectionné.&#xA;Des frais d'itinérance pourront vous être facturés en fonction de votre contrat de service. Pour plus de détails, contactez votre opérateur de réseau mobile." id="0x3AD1333A" />
   <string src="Paramètres opérateur" id="msg_operator_settings" />

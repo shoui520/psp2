@@ -25,7 +25,7 @@
   <string src="Получение данных о местоположении...&#xA;Подождите." id="msg_obtaining_location_data" />
   <string src="Фотографии" id="msg_photos" />
   <string src="Повторить" id="msg_retry_vb" />
-  <string src="Использование функций чата и обмена сообщениями в приложении запрещено для вашей учетной записи." id="0xA1C22C6D" />
+  <string src="Использование функций чата и обмена сообщениями в приложении запрещено для вашей учетной записи." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Из-за возрастных ограничений использование функций сети PlayStation™Network в данном приложении невозможно." id="0x8F07A8DC" />
   <string src="Данные пока не доступны." id="0xE0B62D22" />
 </stringset>

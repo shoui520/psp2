@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Muuta" id="0xC42E7497" />
+  <string src="Muuta" id="msg_change_vb" />
   <string src="Muistikorttia ei voida käyttää." id="0xC1DD3600" />
   <string src="Täysi" id="msg_full" />
   <string src="Vihje" id="msg_hint" />
@@ -23,7 +23,7 @@
   <string src="" id="0x6C32A953" />
   <string src="" id="0x2C66955A" />
   <string src="Haluatko tallentaa tämän kuvakaappauksen muistikortille?" id="0xA797D183" />
-  <string src="Tallennetaan...&#xA;Odota hetki." id="0x626B14CA" />
+  <string src="Tallennetaan...&#xA;Odota hetki." id="msg_saving_pls_wait" />
   <string src="Näyttötapa" id="msg_screen_mode" />
   <string src="Kuvakaappaus" id="msg_screenshot" />
   <string src="Asetukset" id="msg_settings" />

@@ -10,7 +10,7 @@
   <string src="Adres 1" id="msg_address1" />
   <string src="Adres 2" id="msg_address2" />
   <string src="Adres 3" id="msg_address3" />
-  <string src="Ta kwota zostanie usunięta z portfela konta głównego." id="0x38FA8C69" />
+  <string src="Ta kwota zostanie usunięta z portfela konta głównego." id="msg_amount_removed_master_account_wallet" />
   <string src="W przypadku subskrypcji tej usługi zostanie włączona opcja [Automatycznie dodaj fundusze]. Jeśli w terminie odnowienia w portfelu nie będzie kwoty wystarczającej na opłacanie subskrypcji, do portfela zostaną automatycznie dodane fundusze za pośrednictwem karty kredytowej przypisanej do konta (zostanie dodana minimalna kwota funduszy). Informacje szczegółowe znajdują się w Warunkach świadczenia usługi/Umowie użytkownika.&#xA;Aby zmienić to ustawienie, wybierz opcje [Zarządzanie transakcjami] &gt; [Ustawienia automatycznego dodawania funduszy] po ukończeniu zakupu." id="0xB195D146" />
   <string src="Zawartość zostanie automatycznie pobrana do tego systemu po %1.&#xA;&#xA;Jeżeli nie chcesz pobrać jej automatycznie, przejdź do obszaru [Lista pobierania], wybierz dla tej zawartości pozycję [Opcje] i wyłącz opcję [Pobierz automatycznie]." id="0x02E16068" />
   <string src="Zawartość zostanie automatycznie pobrana do tego systemu po %1." id="0x33EA8B31" />
@@ -20,7 +20,7 @@
   <string src="" id="0x376AAC43" />
   <string src="Wybierz sposób dodania funduszy." id="0x39193667" />
   <string src="Miejscowość" id="msg_city" />
-  <string src="Potwierdzaj" id="0x1D41314F" />
+  <string src="Potwierdzaj" id="msg_confirm_kakutei" />
   <string src="Zamów przedpremierowo i zapłać" id="0xA941BC32" />
   <string src="Wybierając opcję [Zamów przedpremierowo i zapłać], użytkownik zgadza się na przesłanie zamówienia przedpremierowego zgodnie z warunkami określonymi w dokumencie Warunki świadczenia usługi. Z portfela zostanie pobrana kwota pomiędzy %1 i %2. Przed rozpoczęciem korzystania z zawartości należy przeczytać &quot;Ostrzeżenia dotyczące zdrowia&quot;." id="0xBCCFF9A6" />
   <string src="Zamów i zapłać" id="msg_confirm_purchase" />
@@ -51,13 +51,13 @@
   <string src="Lista pobierania" id="msg_download_list" />
   <string src="Aby sprawdzić postęp pobierania, naciśnij przycisk PS, a następnie stuknij wskaźnik powiadomienia w prawym górnym rogu ekranu." id="0xF6F43670" />
   <string src="Aby sprawdzić postęp pobierania, naciśnij przycisk PS, a następnie wybierz wskaźnik powiadomienia w prawym górnym rogu ekranu." id="0xA58EFE2C" />
-  <string src="Pobierz" id="0xA3C8EA77" />
+  <string src="Pobierz" id="msg_download_vb" />
   <string src="Pobieranie...&#xA;Nie wyjmuj karty PS Vita." id="msg_downloading_notice" />
   <string src="Wprowadź hasło." id="msg_enter_password" />
   <string src="Odcinek %1" id="0x8800E40B" />
   <string src="Nie można aktywować systemu.&#xA;Spróbuj ponownie później." id="0xFE9FF86A" />
   <string src="Nie można dodać funduszy do portfela." id="0x3BB785E2" />
-  <string src="Należy wprowadzić prawidłowy adres." id="0x84A8F1B0" />
+  <string src="Należy wprowadzić prawidłowy adres." id="msg_error_address_invalid" />
   <string src="Zawartość jest niedostępna ze względu na ograniczenia wiekowe." id="0xC5C27BF9" />
   <string src="Nie można dodać funduszy.&#xA;Zostanie przekroczona maksymalna kwota funduszy." id="0x7626CC76" />
   <string src="Nie można pobrać ponownie tej zawartości." id="0x69350AA6" />
@@ -110,7 +110,7 @@
   <string src="Ostrzeżenia dotyczące zdrowia" id="msg_health_warnings" />
   <string src="W portfelu nie ma wystarczającej kwoty.&#xA;Czy chcesz dodać fundusze?" id="0x6C04DFF8" />
   <string src="Skontaktuj się z nami/Polityka prywatności/Warunki świadczenia usługi/Ostrzeżenia dotyczące zdrowia" id="0xB5E543A9" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca.&#xA;Aby pobrać tę zawartość, potrzeba co najmniej %1 więcej miejsca.&#xA;&#xA;Jeśli przejdziesz do trybu edycji na ekranie głównym, możesz usunąć nieużywane aplikacje. Przed usunięciem aplikacji można skopiować je do systemu PS3™ lub komputera PC przy użyciu programu [Menedżer zawartości]." id="0xD5728300" />
   <string src="Pozostało %1 min" id="msg_minutes_left_variable" />
   <string src="MM" id="msg_mm" />
@@ -142,7 +142,7 @@
   <string src="Czy chcesz opublikować na Facebooku informację o zakupionym produkcie?" id="0x20267A09" />
   <string src="Czy chcesz opublikować informację o zakupie tego produktu jako aktywność?&#xA;Jeśli tak, zostanie ona udostępniona grupie graczy ustawionej w obszarze [Ustawienia] &gt; [PlayStation™Network] &gt; [Ustawienia prywatności]." id="0x905DD1C4" />
   <string src="Potwierdzenie zakupu" id="msg_purchase_confirmation" />
-  <string src="* Powinno zawierać co najmniej osiem znaków, w tym litery i cyfry" id="0x0D7F17E3" />
+  <string src="* Powinno zawierać co najmniej osiem znaków, w tym litery i cyfry" id="msg_pw_notice12_short" />
   <string src="Aby to zrobić, musisz zakończyć grę, w którą grasz." id="0x26FCB046" />
   <string src="Realizacja kodów" id="msg_redeem_codes" />
   <string src="Wprowadź numer karty do PlayStation™Network lub kod promocyjny." id="0x8A5918D1" />
@@ -155,8 +155,8 @@
   <string src="Wybierz kwotę funduszy do dodania." id="0xD6AD5C0A" />
   <string src="Warunki użytkowania oprogramowania" id="msg_software_usage_terms_scee" />
   <string src="Stan/Województwo" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="Gra" id="msg_store_game" />
   <string src="Wideo" id="msg_store_video" />
   <string src="" id="0x5AC3451D" />

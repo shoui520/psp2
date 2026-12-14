@@ -4,18 +4,18 @@
   <string src="İptal" id="msg_cancel_vb" />
   <string src="Cross-Controller özelliği, bu sistemi ve bir PS3™ sistemini kablosuz bağlayarak çift ekran kullanıp bir oyundan daha çok keyif almanızı sağlar. Bu uygulama, bu sistemi Cross-Controller özelliğini kullanacak şekilde ayarlayacak. Gereken uygulamayı sisteme indirmek için ekrandaki talimatları izleyin." id="0x31F9D584" />
   <string src="İndiriliyor..." id="msg_downloading" />
-  <string src="İndirilemedi." id="0xE9FB03BC" />
+  <string src="İndirilemedi." id="msg_error_download" />
   <string src="İndirilemedi.&#xA;Şu anda başka içerik indiremezsiniz. Lütfen biraz bekleyin ve indirmeyi tekrar deneyin." id="0x162E8F16" />
   <string src="İndirilemedi.&#xA;Hafıza kartında yeterli boş alan yok. Hafıza kartında en az %1 boş alan oluşturun ve ardından tekrar indirmeyi deneyin." id="0x14CAE26F" />
   <string src="İndirilemedi.&#xA;Bir hafıza kartı takın ve indirmeyi tekrar deneyin." id="0xD86752E2" />
   <string src="Bir hata oluştu." id="msg_error_occurred" />
-  <string src="PS3™ sisteminin sistem yazılımını güncellemeniz gerekir." id="0x103D29BC" />
-  <string src="Şu uygulama önceden kuruldu." id="0xF494395B" />
+  <string src="PS3™ sisteminin sistem yazılımını güncellemeniz gerekir." id="msg_error_update_ps3" />
+  <string src="Şu uygulama önceden kuruldu." id="msg_following_application_installed" />
   <string src="İleri" id="msg_next" />
   <string src="İndirmeye hazırlanıyor...&#xA;Lütfen bekleyin." id="0xF0C10BDE" />
   <string src="PS düğmesine basın. LiveArea™ ekranına geri döndükten sonra uygulamanın kurulumu başlayacak.&#xA;Giriş ekranından kurulu uygulamayı seçerek oyunu Cross-Controller özelliğiyle oynayabilirsiniz." id="0x662418BD" />
   <string src="PS3™ sisteminizde Cross-Controller özelliğini destekleyen yazılımı başlatın." id="0x2CB97886" />
-  <string src="Başlat" id="0xDB6A2C26" />
-  <string src="Bu sistemin sistem yazılımını güncellemeniz gerekir." id="0x6578516F" />
+  <string src="Başlat" id="msg_start_vb" />
+  <string src="Bu sistemin sistem yazılımını güncellemeniz gerekir." id="msg_system_system_software_update_required" />
   <string src="Sistem Yazılımını Güncelle" id="msg_update_system_software" />
 </stringset>

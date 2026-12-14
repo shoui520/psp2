@@ -16,12 +16,12 @@
   <string src="Sähköpostiviesti on lähetetty vastaanottajalle &quot;%1&quot;.&#xA;Suorita prosessi noudattamalla viestin ohjeita." id="0x353BC01D" />
   <string src="PlayStation™Network-verkosta lähetetään viesti seuraavaan sähköpostiosoitteeseen.&#xA;Vaihda salasana tietokonetta käyttäen noudattamalla viestin ohjeita." id="0x0966AF96" />
   <string src="Anna salasanasi uudelleen ja varmista, että se täyttää seuraavat ehdot." id="0x21FE7D2C" />
-  <string src="Syöttämiäsi tietoja ei voi käyttää." id="0x305E6DDF" />
+  <string src="Syöttämiäsi tietoja ei voi käyttää." id="msg_error_cannot_use_information" />
   <string src="Sähköpostiosoitetta ei ole vahvistettu. Sähköpostiviesti lähetettiin osoitteeseen %1. Suorita prosessi noudattamalla viestin ohjeita." id="0x3ACC69B1" />
-  <string src="Olet syöttänyt virheellisen merkin." id="0xD25537E8" />
+  <string src="Olet syöttänyt virheellisen merkin." id="msg_error_invalid_character" />
   <string src="Palveluehdot/käyttösopimus ja tietosuojakäytäntö ovat muuttuneet.&#xA;Jotta voit kirjautua sisään, sinun on hyväksyttävä uudelleen palveluehdot/käyttösopimus sekä tietosuojakäytäntö." id="0x34055AB3" />
   <string src="Et voi suorittaa tätä toimenpidettä käyttäjätililläsi (alatili). Sinun pyydettävä alatiliisi yhdistetyn päätilin haltijaa suorittamaan nollaus.&#xA;&#xA;＜Huomautus vanhemmalle tai huoltajalle＞&#xA;Jos et tiedä alatilin salasanaa, kirjaudu sisään päätilillesi PS3™-järjestelmästäsi tai seuraavasta verkkosivustosta, jos käytät tietokonetta, ja nollaa sitten alatilin salasana.&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
-  <string src="Sisäänkirjautumistunnus (sähköpostiosoite) on virheellinen." id="0x462FD403" />
+  <string src="Sisäänkirjautumistunnus (sähköpostiosoite) on virheellinen." id="msg_error_wrong_email_address" />
   <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
   <string src="Kieli" id="msg_language" />
   <string src="KK" id="msg_mm" />
@@ -31,16 +31,16 @@
   <string src="＜Huomautukset＞" id="msg_notices" />
   <string src="Jos valitset [OK] tässä näytössä, sähköpostiviesti lähetetään vastaanottajalle &quot;%1&quot;.&#xA;Vaihda salasana tietokonetta käyttäen noudattamalla viestin ohjeita." id="0x8F322688" />
   <string src="Anna salasana uudelleen" id="msg_password_reenter" />
-  <string src="Syötä vähintään kahdeksan merkkiä." id="0xFE9BC4DB" />
-  <string src="* Käytä vähintään kahdeksaa merkkiä niin, että käytät sekä kirjaimia että numeroita" id="0x0D7F17E3" />
-  <string src="Käytä vähintään yhtä kirjainta ja yhtä numeroa." id="0xBDC9EA3D" />
-  <string src="Älä käytä kolmea tai useampaa samaa kirjainta tai numeroa peräkkäin." id="0x60695FB3" />
-  <string src="Sinun on annettava salasana oikein kaksi kertaa." id="0x33750881" />
-  <string src="Kirjainkoko huomioidaan." id="0x6C6D342D" />
-  <string src="Älä käytä sisäänkirjautumistunnustasi (sähköpostiosoitettasi) tai online-tunnustasi." id="0xA7DA53ED" />
-  <string src="Älä käytä samaa salasanaa kuin muilla tileilläsi tai muissa palveluissa." id="0x9F38B5A5" />
+  <string src="Syötä vähintään kahdeksan merkkiä." id="msg_pw_notice1" />
+  <string src="* Käytä vähintään kahdeksaa merkkiä niin, että käytät sekä kirjaimia että numeroita" id="msg_pw_notice12_short" />
+  <string src="Käytä vähintään yhtä kirjainta ja yhtä numeroa." id="msg_pw_notice2" />
+  <string src="Älä käytä kolmea tai useampaa samaa kirjainta tai numeroa peräkkäin." id="msg_pw_notice3" />
+  <string src="Sinun on annettava salasana oikein kaksi kertaa." id="msg_pw_notice4" />
+  <string src="Kirjainkoko huomioidaan." id="msg_pw_notice5" />
+  <string src="Älä käytä sisäänkirjautumistunnustasi (sähköpostiosoitettasi) tai online-tunnustasi." id="msg_pw_notice6" />
+  <string src="Älä käytä samaa salasanaa kuin muilla tileilläsi tai muissa palveluissa." id="msg_pw_notice7" />
   <string src="Uuden salasanan on oltava eri kuin edellinen salasanasi." id="0x9BF6DAD5" />
-  <string src="Anna salasanasi uudelleen ja varmista, että se täyttää seuraavat ehdot:" id="0x970B278B" />
+  <string src="Anna salasanasi uudelleen ja varmista, että se täyttää seuraavat ehdot:" id="msg_reenter_pw_conditions" />
   <string src="Virkistä" id="msg_refresh_vb" />
   <string src="Salasanasi on vaihdettu." id="0x3D421641" />
   <string src="Lähetä viesti uudelleen" id="msg_send_message_again" />

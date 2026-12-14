@@ -3,7 +3,7 @@
   <string src="Esqueceu o seu código de acesso?" id="msg_forgot_your_passcode" />
   <string src="Restaurar esse sistema" id="msg_restore_system" />
   <string src="As configurações serão restauradas com os valores padrão e todos os dados armazenados no sistema serão excluídos.&#xA;Tem certeza de que deseja continuar?" id="msg_restore_system_conf" />
-  <string src="Restauração concluída.&#xA;Esse sistema será reiniciado." id="0x141C70C5" />
+  <string src="Restauração concluída.&#xA;Esse sistema será reiniciado." id="msg_restored_restart_system" />
   <string src="Restaurando...&#xA;Não desligue o sistema." id="msg_restoring_notice" />
   <string src="Se você esquecer o seu código de acesso, será preciso restaurar esse sistema para desbloquear a tela." id="0x2EFA0C22" />
   <string src="Não é possível desbloquear a tela.&#xA;Tente novamente mais tarde." id="0xAD2E8AB4" />

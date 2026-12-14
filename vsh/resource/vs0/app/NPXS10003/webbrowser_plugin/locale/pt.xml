@@ -19,7 +19,7 @@
   <string src="Criar pasta" id="msg_create_folder" />
   <string src="Os marcadores selecionados serão eliminados." id="0x548E79E8" />
   <string src="Eliminar cookies" id="msg_delete_cookies" />
-  <string src="Todas as cookies serão eliminadas." id="0x9588C750" />
+  <string src="Todas as cookies serão eliminadas." id="msg_delete_cookies_conf" />
   <string src="Editar" id="msg_edit_vb" />
   <string src="Ativar Flash® Player" id="msg_enable_flash_player" />
   <string src="Ativar JavaScript" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="Não foi possível limpar o histórico." id="0x9C88E2D7" />
   <string src="Não é possível criar mais pastas." id="0x1FB564E1" />
   <string src="Não foi possível eliminar alguns marcadores." id="0x70D19287" />
-  <string src="Não é possível apresentar a página." id="0xE31B13AA" />
+  <string src="Não é possível apresentar a página." id="msg_error_display_page" />
   <string src="Não é possível apresentar a página.&#xA;Para apresentar a página, tente fechar a seguinte aplicação." id="0x526227F6" />
   <string src="Não foi possível guardar." id="msg_error_save" />
   <string src="Histórico" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="Não existem marcadores." id="0xB8AD56AB" />
   <string src="Não existe nenhum histórico." id="msg_no_history" />
   <string src="Abrir numa nova janela" id="msg_open_in_new_window" />
-  <string src="Abrir" id="0x113068C8" />
+  <string src="Abrir" id="msg_open_vb" />
   <string src="Segurança" id="msg_pc_security" />
   <string src="Guardar imagem" id="msg_save_image" />
   <string src="Pesquisa" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="Definições" id="msg_settings" />
   <string src="Partilhar no Twitter" id="msg_share_on_twitter" />
   <string src="Ordenar" id="msg_sort" />
-  <string src="Iniciar" id="0xDB6A2C26" />
+  <string src="Iniciar" id="msg_start_vb" />
   <string src="Trend Micro Web Security" id="msg_trendmicro" />
   <string src="Utilizar cursor" id="msg_use_pointer" />
   <string src="Se premir o botão L ou R enquanto estiver a tocar no ecrã, é apresentado um cursor por baixo do seu dedo. Quando levantar o seu dedo do ecrã, é selecionada a localização por baixo do cursor." id="0xB4A12CEE" />

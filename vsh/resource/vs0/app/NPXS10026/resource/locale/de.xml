@@ -9,7 +9,7 @@
   <string src="Sichern" id="msg_backup" />
   <string src="Sicherung abgeschlossen." id="0x8EA41287" />
   <string src="Sicherung abgeschlossen.&#xA;Einige Dateien sind defekt und konnten nicht gesichert werden." id="0x5985F47A" />
-  <string src="Möchtest du die auf der Speicherkarte und im Systemspeicher dieses Systems gespeicherten Daten auf dem verbundenen Gerät sichern?" id="0x63B78BCE" />
+  <string src="Möchtest du die auf der Speicherkarte und im Systemspeicher dieses Systems gespeicherten Daten auf dem verbundenen Gerät sichern?" id="msg_backup_conf" />
   <string src="Es können keine weiteren Sicherungsdateien gespeichert werden.&#xA;Das System überschreibt die folgende Datei.&#xA;Möchtest du fortfahren?" id="0x44106B8B" />
   <string src="Datensicherungsprogramm" id="msg_backup_utility" />
   <string src="Sichert die auf der Speicherkarte und im Systemspeicher dieses Systems gespeicherten Daten auf dem verbundenen Gerät. Wenn du die Sicherungsdatei auf einem anderen PS Vita-System oder PS TV-System wiederherstellst, ist die Verwendung einiger Inhalte möglicherweise eingeschränkt. Weitere Einzelheiten sind im Benutzerhandbuch zu finden." id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="Wiederherstellung läuft ...&#xA;Schalte das System während der Wiederherstellung bitte nicht aus und entferne die Speicherkarte nicht. Trenne außerdem das System nicht vom Netzwerk." id="0xAAE791B5" />
   <string src="Möchtest du die Sicherung abbrechen?" id="0x9F0E1923" />
   <string src="Möchtest du die Wiederherstellung abbrechen?" id="0x699CB777" />
-  <string src="Ändern" id="0xC42E7497" />
+  <string src="Ändern" id="msg_change_vb" />
   <string src="Alles löschen" id="msg_clear_all" />
   <string src="Das System schließt alle geöffneten Anwendungen.&#xA;Möchtest du fortfahren?" id="msg_close_applications_conf" />
   <string src="Mit einem PC verbinden" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="E-Mail" id="msg_email" />
   <string src="Sichern der Daten gescheitert." id="0xCA5D7A4B" />
   <string src="Sichern der Daten gescheitert.&#xA;Die Größe der Dateien, die auf dem verbundenen Datenträger gespeichert werden können, ist begrenzt." id="0x1757778A" />
-  <string src="Die Batterie ist fast leer.&#xA;Es wird empfohlen, vor dem Start dieses Vorgangs den Netzanschluss zu verbinden und den Akku aufzuladen." id="0x164188BF" />
+  <string src="Die Batterie ist fast leer.&#xA;Es wird empfohlen, vor dem Start dieses Vorgangs den Netzanschluss zu verbinden und den Akku aufzuladen." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="Verbindung mit dem Datenträger des PCs gescheitert." id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="Wiederherstellen" id="msg_restore" />
   <string src="Das System wurde anhand der Sicherungsdaten wiederhergestellt, doch einige Inhalte für die folgenden Anwendungen konnten möglicherweise nicht wiederhergestellt werden:" id="0xE1B8E5D3" />
   <string src="Gespeicherte Daten" id="msg_saveddata" />
-  <string src="Noch %1 Sekunden" id="0x95954687" />
+  <string src="Noch %1 Sekunden" id="msg_seconds_left_variable" />
   <string src="Gespeicherte Daten auswählen" id="0x093BE117" />
   <string src="Anmelde-ID" id="msg_signin_id" />
   <string src="Größe" id="msg_size" />

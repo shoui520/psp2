@@ -12,7 +12,7 @@
   <string src="Wil je het kopiëren annuleren?" id="msg_cancel_copy_conf" />
   <string src="Wil je het verwijderen annuleren?" id="msg_cancel_delete_conf" />
   <string src="Apparaat wijzigen" id="msg_change_device" />
-  <string src="Wijzigen" id="0xC42E7497" />
+  <string src="Wijzigen" id="msg_change_vb" />
   <string src="Alles wissen" id="msg_clear_all" />
   <string src="Je moet verbinding maken met een PS3™-systeem of een PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -51,7 +51,7 @@
   <string src="Kan sommige afspeellijsten niet verwijderen." id="msg_error_delete_some_playlists" />
   <string src="Kan deze content niet verwijderen." id="0xD0F637B3" />
   <string src="[Microfoon uitschakelen] staat aan." id="0x5E0A21CE" />
-  <string src="Beschikbaar systeemgeheugen is laag." id="0x07E31811" />
+  <string src="Beschikbaar systeemgeheugen is laag." id="msg_error_low_system_memory" />
   <string src="Geen toegang tot de geheugenkaart." id="0xC1DD3600" />
   <string src="Kan video niet opnemen.&#xA;Je bevindt je in een party die [Party] gebruikt." id="0x4BB08AF0" />
   <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
@@ -67,7 +67,7 @@
   <string src="Er is onvoldoende vrije ruimte op de PC." id="msg_error_pc_full" />
   <string src="Er is onvoldoende vrije ruimte op de PC.&#xA;Er is minstens %1 meer ruimte nodig." id="msg_error_pc_full_variable_freespace" />
   <string src="Het opgeslagen medium van de PC is niet meer verbonden." id="msg_error_pc_storage_media_disconnected" />
-  <string src="Kan deze afbeelding niet weergeven." id="0x35F8E580" />
+  <string src="Kan deze afbeelding niet weergeven." id="msg_error_play_this_image" />
   <string src="Er is onvoldoende vrije ruimte op het PS3™-systeem." id="msg_error_ps3_full" />
   <string src="Er is onvoldoende vrije ruimte op het PS3™-systeem.&#xA;Er is minstens %1 meer ruimte nodig." id="msg_error_ps3_full_variable_freespace" />
   <string src="Er bestaat al een map met dezelfde naam." id="0x860651D7" />
@@ -80,7 +80,7 @@
   <string src="Kan niet afspelen op het PS TV-systeem.&#xA;Er is onvoldoende vrije ruimte op het PS TV-systeem." id="0xA9AACF57" />
   <string src="Je moet de systeemsoftware van het PS TV-systeem updaten." id="msg_error_transport_update_system_software_necessary" />
   <string src="Dit bestand is niet compatibel met dit systeem." id="msg_error_unsupported_file" />
-  <string src="Het opnemen van video is gestopt." id="0x86D1CD03" />
+  <string src="Het opnemen van video is gestopt." id="msg_error_video_recording_stopped" />
   <string src="Het opnemen van video is gestopt.&#xA;Je kunt slechts %1 minuten video opnemen." id="0x1F20582E" />
   <string src="Snel" id="msg_fast" />
   <string src="Mappen" id="msg_folders" />
@@ -126,9 +126,9 @@
   <string src="Opnieuw" id="msg_retry_vb" />
   <string src="Scherm automatisch draaien" id="msg_rotate_screen_automatically" />
   <string src="Deze bestanden zijn erg gelijkaardig." id="msg_same_file_exists" />
-  <string src="Bezig met opslaan...&#xA;Een ogenblik geduld." id="0x626B14CA" />
+  <string src="Bezig met opslaan...&#xA;Een ogenblik geduld." id="msg_saving_pls_wait" />
   <string src="Screenshot" id="msg_screenshot" />
-  <string src="%1 seconden resterend" id="0x95954687" />
+  <string src="%1 seconden resterend" id="msg_seconds_left_variable" />
   <string src="Verzenden per e-mail" id="msg_send_by_email" />
   <string src="Verzenden per [Berichten]" id="0xCE463E1E" />
   <string src="Sepia" id="msg_sepia" />

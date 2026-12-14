@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Pretende cancelar a transferência?" id="0x2F994F56" />
-  <string src="Pretende cancelar esta transferência?" id="0x8973C036" />
-  <string src="A seguinte aplicação será fechada." id="0xDBD996D0" />
+  <string src="Pretende cancelar a transferência?" id="msg_cancel_content_download_conf" />
+  <string src="Pretende cancelar esta transferência?" id="msg_cancel_download_conf" />
+  <string src="A seguinte aplicação será fechada." id="msg_close_following_application" />
   <string src="Para transferir, vá até [Transferências]." id="0x7F4A477F" />
   <string src="É necessária uma ligação Wi-Fi para transferir este conteúdo." id="0x79FFD62E" />
   <string src="A transferir..." id="msg_downloading" />
@@ -20,9 +20,9 @@
   <string src="Restam %1 minutos" id="msg_minutes_left_variable" />
   <string src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" id="0x07EBF66D" />
   <string src="Pacote de tempo de execução da PSM" id="msg_psm_runtime" />
-  <string src="Restam %1 segundos" id="0x95954687" />
+  <string src="Restam %1 segundos" id="msg_seconds_left_variable" />
   <string src="Transfira novamente os dados de suplemento." id="0x6C570743" />
   <string src="Para instalar estes dados de suplemento, abra o ecrã LiveArea™ desta aplicação e, em seguida, inicie a aplicação." id="0x6FC5BC4A" />
   <string src="Atualização do sistema" id="msg_system_update" />
-  <string src="Pretende fechar a aplicação e efetuar a atualização?" id="0x7E5BFA07" />
+  <string src="Pretende fechar a aplicação e efetuar a atualização?" id="msg_update_close_application_conf" />
 </stringset>

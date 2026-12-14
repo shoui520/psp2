@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="控制器編號" id="msg_controller_number" />
   <string src="啟用震動機能" id="msg_enable_vibration" />
-  <string src="無法與Bluetooth®裝置連線。" id="0x165439C8" />
-  <string src="無法與Bluetooth®裝置連線。&#xA;最多只可登錄%1台Bluetooth®裝置至本主機。" id="0x240A5F0A" />
-  <string src="無法在限時內與Bluetooth®裝置連線。" id="0x2643FD75" />
-  <string src="找不到本主機支援的設定檔（Profile）。" id="0x6D350B5E" />
-  <string src="通行鑰可能錯誤，或Bluetooth®裝置已取消連線。" id="0xEC65CF7E" />
+  <string src="無法與Bluetooth®裝置連線。" id="msg_error_bt_device_connect" />
+  <string src="無法與Bluetooth®裝置連線。&#xA;最多只可登錄%1台Bluetooth®裝置至本主機。" id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="無法在限時內與Bluetooth®裝置連線。" id="msg_error_bt_device_connect_timeout" />
+  <string src="找不到本主機支援的設定檔（Profile）。" id="msg_error_connect_no_supported_profile" />
+  <string src="通行鑰可能錯誤，或Bluetooth®裝置已取消連線。" id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="外接式鍵盤" id="msg_external_keyboard" />
   <string src="快" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

@@ -8,7 +8,7 @@
   <string src="Ocorreu um erro.&#xA;Não é possível mostrar alguns aplicativos." id="0x6208FEB0" />
   <string src="Para usar esse cartão de memória, é preciso atualizar o software de sistema.&#xA;&#xA;Entretanto, se você formatar esse cartão de memória, poderá usá-lo com esse sistema. Para formatar o cartão de memória, vá até a tela principal e selecione [Configurações] &gt; [Formatar] &gt; [Formatar cartão de memória]." id="0x1FE56E02" />
   <string src="Todos os dados no cartão de memória serão excluídos.&#xA;Tem certeza de que deseja continuar?" id="0xBFC9F606" />
-  <string src="Formatar" id="0x7C91B1AA" />
+  <string src="Formatar" id="msg_format_vb" />
   <string src="Formatação concluída.&#xA;Esse sistema será reiniciado." id="0xDBCD0C43" />
   <string src="Formatando...&#xA;Não remova o cartão de memória nem desligue o sistema." id="0xA5B3C266" />
   <string src="O local para salvar dados para esse sistema será alterado do cartão de memória interno para o cartão de memória removível." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="Para usar esse cartão de memória com esse sistema, vincule esse sistema à conta que está vinculada ao cartão de memória e reinicie-o." id="0x9B588507" />
   <string src="Recriando banco de dados...&#xA;Não desligue o sistema." id="msg_rebuilding_database_do_not_power_off" />
   <string src="Para vincular a conta, vá até a tela principal e selecione [Configurações] &gt; [PlayStation™Network]." id="0xE9E96D14" />
-  <string src="Faltam %1 segundos" id="0x95954687" />
+  <string src="Faltam %1 segundos" id="msg_seconds_left_variable" />
   <string src="Transferindo dados...&#xA;Após a conclusão da transferência, esse sistema será reiniciado automaticamente." id="0xC26807BB" />
   <string src="Atualizando o banco de dados...&#xA;Não desligue o sistema." id="0xBD7F478E" />
-  <string src="Essa é a sua conta?" id="0xEA6B1DF5" />
+  <string src="Essa é a sua conta?" id="msg_your_account_conf" />
 </stringset>

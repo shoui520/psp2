@@ -38,7 +38,7 @@
   <string src="登錄裝置" id="msg_register_device" />
   <string src="已登錄裝置。" id="0x1261602B" />
   <string src="需將要連線的裝置登錄至本主機。" id="0x13F923AB" />
-  <string src="登錄" id="0x2225E0F2" />
+  <string src="登錄" id="msg_register_vb" />
   <string src="登錄中……&#xA;請稍候。" id="msg_registering" />
   <string src="請選擇要連接的裝置。" id="msg_select_device" />
   <string src="請選擇連接裝置的方法。" id="0x1A651D5E" />

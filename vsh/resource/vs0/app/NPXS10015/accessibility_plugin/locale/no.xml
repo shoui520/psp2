@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Systemet vil lukke alle programmer som er i bruk for å reflektere endringene på innstillingene dine.&#xA;Vil du fortsette?" id="0xD9C87BDD" />
   <string src="Undertekster for hørselshemmede" id="msg_closed_captioning" />
-  <string src="Bekreft" id="0x1D41314F" />
+  <string src="Bekreft" id="msg_confirm_kakutei" />
   <string src="Cyan" id="msg_cyan" />
   <string src="Vis undertekster for hørselshemmede som spesifisert etter innhold" id="msg_display_cc_content_specified" />
   <string src="Skrifttype %1" id="0x9DEBE345" />
   <string src="Grønn" id="msg_green" />
   <string src="Magenta" id="msg_magenta" />
-  <string src="Flytt" id="0x86D7A92C" />
+  <string src="Flytt" id="msg_move_vb" />
   <string src="Rød" id="msg_red" />
   <string src="Nullstill" id="msg_reset_vb" />
   <string src="Vis undertekster for hørselshemmede" id="msg_show_closed_captioning" />

@@ -2,12 +2,12 @@
 <stringset>
   <string src="취소" id="msg_cancel_vb" />
   <string src="취소중입니다...&#xA;잠시 기다려 주십시오." id="msg_canceling" />
-  <string src="데이터가 손상되어 있습니다." id="0x0176210C" />
+  <string src="데이터가 손상되어 있습니다." id="msg_error_data_corrupted" />
   <string src="위치 데이터를 취득하지 못했습니다.&#xA;PS Vita를 인터넷에 접속해야 합니다.&#xA;&#xA;Wi-Fi 로케이션 서비스가 지원되지 않는 지역에서는 위치 데이터를 취득할 수 없습니다." id="0x1F2B913E" />
   <string src="위치 데이터를 취득하지 못했습니다.&#xA;PS Vita를 인터넷에 접속하거나 장애물이 없는 야외로 이동해야 합니다.&#xA;인터넷에 접속할 수 없을 때는 위치 데이터 취득에 몇 분이 걸리는 경우가 있습니다." id="0xA249FC93" />
   <string src="에러가 발생했습니다." id="msg_error_occurred" />
-  <string src="이 서비스는 종료되었습니다." id="0x57F1E4C6" />
-  <string src="현재 이 서비스는 점검중입니다." id="0xD679B275" />
+  <string src="이 서비스는 종료되었습니다." id="msg_error_this_service_closed" />
+  <string src="현재 이 서비스는 점검중입니다." id="msg_error_this_service_maintenance" />
   <string src="위치 데이터" id="msg_location_data" />
   <string src="위치 데이터를 취득하시려면 홈 화면에서 [설정] &gt; [네트워크] &gt; [Wi-Fi 설정]에서 [Wi-Fi]를 켜기로 해야합니다." id="0x7EBE715A" />
   <string src="1 마일" id="msg_near_1_mile" />

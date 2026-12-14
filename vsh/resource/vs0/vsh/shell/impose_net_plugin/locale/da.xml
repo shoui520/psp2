@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="AOSS™" id="msg_aoss" />
-  <string src="Indtast adgangskoden til adgangspunktet." id="0x8C361518" />
-  <string src="Hvis du opretter forbindelse til internettet, vil forbindelsen i ad hoc tilstand blive afbrudt.&#xA;Ønsker du at fortsætte?" id="0xC42F213A" />
+  <string src="Indtast adgangskoden til adgangspunktet." id="msg_ap_password_enter" />
+  <string src="Hvis du opretter forbindelse til internettet, vil forbindelsen i ad hoc tilstand blive afbrudt.&#xA;Ønsker du at fortsætte?" id="msg_connect_internet_conf" />
   <string src="Slut et LAN-kabel til systemet." id="0x25D12C74" />
   <string src="Forbinder... (%1)" id="msg_connecting" />
   <string src="Kunne ikke forbinde til adgangspunktet.&#xA;Sikkerhedsmetoden er muligvis ikke korrekt." id="0xB653A742" />
@@ -13,7 +13,7 @@
   <string src="Kunne ikke kommunikere med DHCP-serveren." id="0x52FBEA92" />
   <string src="De indtastede oplysninger er ikke korrekte.&#xA;Adgangskoden skal indeholde enten 10 eller 26 hexadecimale cifre (0-9, a-f og A-F) eller 5 eller 13 ASCII-tegn (bogstaver, tal og symboler)." id="0xEB96F41C" />
   <string src="De indtastede oplysninger er ikke korrekte.&#xA;Adgangskoden skal indeholde enten 64 hexadecimale cifre (0-9, a-f og A-F) eller fra 8 til 63 ASCII-tegn (bogstaver, tal og symboler)." id="0xC3E0306A" />
-  <string src="Du har indtastet et ugyldigt tegn." id="0xD25537E8" />
+  <string src="Du har indtastet et ugyldigt tegn." id="msg_error_invalid_character" />
   <string src="Kunne ikke finde adgangspunktet.&#xA;Adgangspunktets signal er muligvis svagt, eller SSID'et er muligvis ikke korrekt." id="0x10F96F60" />
   <string src="Kunne ikke kommunikere med PPPoE-serveren." id="0x50C42E45" />
   <string src="SSID'et indeholder ugyldige tegn." id="0x97B84973" />
@@ -26,7 +26,7 @@
   <string src="Sikkerhedsmetode:" id="0x0B265DA0" />
   <string src="SSID:" id="0x36BBC887" />
   <string src="WEP" id="msg_wep" />
-  <string src="Ønsker du at aktivere [Wi-Fi] for at bruge netværksfunktioner?" id="0xDB05B3A9" />
+  <string src="Ønsker du at aktivere [Wi-Fi] for at bruge netværksfunktioner?" id="msg_wifi_on_conf" />
   <string src="Wi-Fi indstillinger" id="msg_wifi_settings" />
   <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
   <string src="WPS" id="msg_wps" />

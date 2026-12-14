@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Esta aplicación caducará tras %1 minutos." id="0x6F6BB579" />
-  <string src="Se ha actualizado la aplicación." id="0xB64C92FB" />
+  <string src="Se ha actualizado la aplicación." id="msg_application_updated" />
   <string src="Atrás" id="msg_back" />
   <string src="Elige el fondo de pantalla para la página." id="msg_choose_background_page" />
   <string src="Crear carpeta" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="No hay historial." id="msg_no_history" />
   <string src="Sin límite de tiempo" id="msg_no_time_limit" />
   <string src="Ninguna" id="msg_none" />
-  <string src="Abrir" id="0x113068C8" />
+  <string src="Abrir" id="msg_open_vb" />
   <string src="Control paterno" id="msg_parental_controls" />
   <string src="Alimentación" id="msg_power" />
   <string src="Paquete runtime de PSM" id="msg_psm_runtime" />

@@ -295,8 +295,8 @@
       <planeobj scale_mode_y="0" scale_mode_x="0" tex_region="0.5, 0, 0.25, 1" blend="1" id="0x0D0991BB" scale_value="1, 1, 1" />
     </style_plane>
     <style_button color="1, 1, 1, 1" id="0x8F266C2D" bg_obj="0xAF39563C" glow_obj="0xDAB29FB4">
-      <planeobj texture0="0x11C027F5" scale_mode_y="0" scale_mode_x="0" tex_region="0, 0, 1, 1" blend="1" id="0xAF39563C" scale_value="1, 1, 1" />
-      <planeobj texture0="0xF5B88E4A" scale_mode_y="0" scale_mode_x="0" tex_region="0, 0, 1, 1" blend="2" id="0xDAB29FB4" scale_value="1, 1, 1" />
+      <planeobj texture0="_common_texture_close_button" scale_mode_y="0" scale_mode_x="0" tex_region="0, 0, 1, 1" blend="1" id="0xAF39563C" scale_value="1, 1, 1" />
+      <planeobj texture0="_common_texture_close_button_glow" scale_mode_y="0" scale_mode_x="0" tex_region="0, 0, 1, 1" blend="2" id="0xDAB29FB4" scale_value="1, 1, 1" />
     </style_button>
     <style_text bottom_margin="0" right_margin="0" color="1, 1, 1, 1" top_margin="0" left_margin="0" textobj="0xBE11A1EE" id="0x69B35164">
       <textobj shadow_color="0, 0, 0, 0.4" align_y="1" align_x="0" oblique="0" underline_color="0, 0, 0, 0" word_wrap="0" emboss="0" underline="0" strike_color="0, 0, 0, 0" back_color="0, 0, 0, 0" id="0xBE11A1EE" adjust_x="0" adjust_y="0" strike="0" ellipsis="0" line_space="0" bold="1" line_pitch="0" shadow="0" font_size="32" mask="0" font_color="0.215686, 0.0901961, 0, 1" />

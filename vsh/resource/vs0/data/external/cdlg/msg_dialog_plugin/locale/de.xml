@@ -25,7 +25,7 @@
   <string src="Ruft Standortdaten ab ...&#xA;Warte bitte." id="msg_obtaining_location_data" />
   <string src="Fotos" id="msg_photos" />
   <string src="Wiederholen" id="msg_retry_vb" />
-  <string src="Die Verwendung der Chat- und Messaging-Funktionen dieser Anwendung ist mit deinem Konto nicht erlaubt." id="0xA1C22C6D" />
+  <string src="Die Verwendung der Chat- und Messaging-Funktionen dieser Anwendung ist mit deinem Konto nicht erlaubt." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Aufgrund einer Altersbeschränkung kannst du PlayStation™Network-Funktionen dieser Anwendung nicht verwenden." id="0x8F07A8DC" />
   <string src="Es sind noch keine Inhalte verfügbar." id="0xE0B62D22" />
 </stringset>

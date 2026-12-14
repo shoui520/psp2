@@ -2,7 +2,7 @@
 <stringset>
   <string src="계정" id="msg_account" />
   <string src="CalDAV 계정을 등록해 주십시오." id="msg_add_caldav_account" />
-  <string src="캘린더 추가하기" id="0x8117D1CC" />
+  <string src="캘린더 추가하기" id="msg_add_calender" />
   <string src="일정을 추가하시려면 해당 일을 터치한 후 유지해 주십시오." id="0xDEBE7753" />
   <string src="일정을 추가하시려면 해당 일을 선택한 후 %1 버튼을 계속 눌러 주십시오." id="0x1AE65E2F" />
   <string src="즐겨찾기에서 삭제하기" id="0xB97FED8B" />
@@ -15,15 +15,15 @@
   <string src="애플리케이션" id="msg_application" />
   <string src="다시 인증하기" id="0xA6FD1D6D" />
   <string src="돌아가기" id="msg_back" />
-  <string src="・" id="0x2537055E" />
+  <string src="・" id="msg_bullet" />
   <string src="제공자가 서비스를 종료한 관계로 아래의 캘린더를 삭제했습니다." id="0x3AFE7DC3" />
-  <string src="캘린더" id="0xA7FFF65F" />
+  <string src="캘린더" id="msg_calender" />
   <string src="캘린더 색" id="0x2E1DB659" />
   <string src="본 기기에 캘린더를 저장하고 관리하기." id="0x745CC50A" />
   <string src="PlayStation®에 관련된 이벤트를 캘린더에 표시하기." id="0x2B4B0E29" />
   <string src="사용중인 캘린더 서비스와 동기화하기." id="0x0D0202D2" />
   <string src="캘린더 관리하기" id="0x1569EBCF" />
-  <string src="캘린더 서비스" id="0xD36DCC00" />
+  <string src="캘린더 서비스" id="msg_calender_services" />
   <string src="캘린더 서비스 (Google)" id="0xE21F95C2" />
   <string src="캘린더 서비스 (기타)" id="0x33786187" />
   <string src="본 기기에 저장할 캘린더" id="0xE29970D6" />
@@ -50,7 +50,7 @@
   <string src="편집" id="msg_edit_vb" />
   <string src="종료" id="msg_ends" />
   <string src="본 기기에 저장할 캘린더명을 입력해 주십시오.(개인, 업무, 놀이 등)" id="0x370C09F6" />
-  <string src="온라인 ID를 입력해 주십시오." id="0x5705C250" />
+  <string src="온라인 ID를 입력해 주십시오." id="msg_enter_onlineid" />
   <string src="CalDAV 계정의 비밀번호를 입력해 주십시오." id="msg_enter_password_caldav" />
   <string src="캘린더 애플리케이션의 데이터베이스가 손상되어 있습니다.&#xA;데이터베이스를 초기화하시겠습니까?" id="0x90EB8549" />
   <string src="같은 이름의 캘린더가 이미 있습니다." id="0x7C6117D9" />
@@ -61,7 +61,7 @@
   <string src="이 일정은 존재하지 않습니다." id="0x9868C67E" />
   <string src="더 이상 일정을 추가할 수 없습니다." id="0x33E7232D" />
   <string src="입력한 정보가 틀립니다." id="msg_error_information_incorrect" />
-  <string src="아래의 온라인 ID는 등록되어 있지 않습니다.&#xA;온라인 ID가 바르게 입력되어 있는지 확인해 주십시오." id="0x74D14C19" />
+  <string src="아래의 온라인 ID는 등록되어 있지 않습니다.&#xA;온라인 ID가 바르게 입력되어 있는지 확인해 주십시오." id="msg_error_message_wrong_online_id" />
   <string src="이 애플리케이션을 이용하시려면 메모리 카드가 필요합니다." id="0x5197ACEA" />
   <string src="에러가 발생했습니다." id="msg_error_occurred" />
   <string src="아래의 캘린더 서비스와 동기화하지 못했습니다." id="0xB80B2EA0" />
@@ -88,7 +88,7 @@
   <string src="Google" id="msg_google" />
   <string src="정보" id="msg_information" />
   <string src="초기 설정" id="msg_initial_setup" />
-  <string src="초기 설정이 완료되었습니다." id="0xA8AEBA2F" />
+  <string src="초기 설정이 완료되었습니다." id="msg_initial_setup_completed" />
   <string src="메모리 카드에 다른 PS Vita 또는 PS TV의 캘린더 애플리케이션 데이터베이스가 저장되어 있습니다.&#xA;이 메모리 카드로 [캘린더]를 사용하시려면 이 메모리 카드의 캘린더 애플리케이션 데이터베이스를 초기화해야 합니다.&#xA;데이터베이스를 초기화하시겠습니까?" id="0xF12FEFAE" />
   <string src="메모리 카드의 빈 용량이 부족합니다." id="msg_mc_full" />
   <string src="남은 시간 %1 분" id="msg_minutes_left_variable" />
@@ -115,8 +115,8 @@
   <string src="NEW" id="msg_new" />
   <string src="다음" id="msg_next" />
   <string src="아니요" id="msg_no" />
-  <string src="캘린더가 없습니다." id="0x5DD71CE2" />
-  <string src="일정이 없습니다." id="0x61A2FCDD" />
+  <string src="캘린더가 없습니다." id="msg_no_calendar" />
+  <string src="일정이 없습니다." id="msg_no_events" />
   <string src="일치하는 결과가 없습니다." id="msg_no_matching_results" />
   <string src="없음" id="msg_none" />
   <string src="알림" id="0xBA6188D7" />
@@ -126,10 +126,10 @@
   <string src="1 시간 전" id="0x0989E4AB" />
   <string src="1 시간 전" id="msg_one_hour_before" />
   <string src="온라인 ID" id="msg_online_id" />
-  <string src="3~16 문자 이내로 입력해 주십시오." id="0xE38ABDC6" />
-  <string src="영문, 숫자, 하이픈(-), 언더바(_)를 사용할 수 있습니다." id="0xF95C5E43" />
-  <string src="첫 글자는 영문으로 입력해 주십시오." id="0x780F5C22" />
-  <string src="온라인 ID와 같은 비밀번호를 사용할 수 없습니다." id="0x27C40C12" />
+  <string src="3~16 문자 이내로 입력해 주십시오." id="msg_online_id_notice12" />
+  <string src="영문, 숫자, 하이픈(-), 언더바(_)를 사용할 수 있습니다." id="msg_online_id_notice2" />
+  <string src="첫 글자는 영문으로 입력해 주십시오." id="msg_online_id_notice3" />
+  <string src="온라인 ID와 같은 비밀번호를 사용할 수 없습니다." id="msg_online_id_notice7" />
   <string src="기타" id="msg_other" />
   <string src="파티" id="msg_party_party" />
   <string src="장소" id="msg_place" />
@@ -141,7 +141,7 @@
   <string src="New!&#xA;PlayStation® 관련 추천" id="0xDE64C427" />
   <string src="PlayStation®Store" id="0x444B9D9F" />
   <string src="비밀번호" id="msg_pw" />
-  <string src="아래의 조건에 맞는지 확인하신 후 온라인 ID를 다시 입력해 주십시오." id="0x61E9A49C" />
+  <string src="아래의 조건에 맞는지 확인하신 후 온라인 ID를 다시 입력해 주십시오." id="msg_reenter_online_id_conditions" />
   <string src="이 일정의 반복도 삭제하시겠습니까?" id="0x5B00DD35" />
   <string src="반복" id="0x1EB983BE" />
   <string src="토" id="msg_saturday_1letter" />
@@ -165,7 +165,7 @@
   <string src="일" id="msg_sunday_1letter" />
   <string src="일" id="msg_sunday_3letters" />
   <string src="일요일" id="msg_sunday_cap" />
-  <string src="캘린더 서비스와 동기화하기" id="0x738EE19E" />
+  <string src="캘린더 서비스와 동기화하기" id="msg_sync_with_calender_services" />
   <string src="자동으로 캘린더 서비스와 동기화하기" id="msg_sync_with_calender_services_automatically" />
   <string src="동기화 중입니다..." id="msg_syncing" />
   <string src="이 애플리케이션으로 아래의 일을 할 수 있습니다." id="0xCEB795D7" />

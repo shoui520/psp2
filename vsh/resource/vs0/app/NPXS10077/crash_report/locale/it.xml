@@ -4,10 +4,10 @@
   <string src="Sony Interactive Entertainment (&quot;SIE&quot;) desidera ottenere un resoconto del problema software che si è verificato sul sistema.&#xA;Nel resoconto saranno incluse informazioni sull'uso di questo sistema e informazioni sull'hardware e sul software. È possibile che vengano inclusi anche dati personali quali le informazioni sull'account Sony Entertainment Network, il contenuto salvato sul sistema e l'indirizzo di e-mail dell'utente, se tali informazioni erano in uso sul sistema nel momento in cui si è verificato il problema.&#xA;Questo resoconto verrà usato esclusivamente da SIE e dallo sviluppatore del software in esecuzione, al fine di migliorare la qualità dei prodotti e dei servizi." id="0x90AB7CD7" />
   <string src="Se si desidera segnalare il problema a Sony Interactive Entertainment, leggere attentamente le seguenti informazioni, quindi selezionare [OK]." id="0x1DECDF47" />
   <string src="Segnalare il problema a Sony Interactive Entertainment?" id="0xFD98F2D1" />
-  <string src="Si è verificato un errore nella seguente applicazione." id="0x6EC23E40" />
-  <string src="Si è verificato un errore nel software di sistema." id="0xBA7C7BCE" />
+  <string src="Si è verificato un errore nella seguente applicazione." id="msg_error_occurred_following_application" />
+  <string src="Si è verificato un errore nel software di sistema." id="msg_error_occurred_system_software" />
   <string src="Tempo rimanente: %1 minuti" id="msg_minutes_left_variable" />
   <string src="Segnala questo problema" id="msg_report_error" />
   <string src="Il resoconto è stato inviato.&#xA;Grazie della collaborazione." id="0xBC4F1D39" />
-  <string src="Tempo rimanente: %1 secondi" id="0x95954687" />
+  <string src="Tempo rimanente: %1 secondi" id="msg_seconds_left_variable" />
 </stringset>

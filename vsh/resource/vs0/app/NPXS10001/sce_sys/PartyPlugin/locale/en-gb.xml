@@ -7,7 +7,7 @@
   <string src="Prioritise Chat Audio for [Party]" id="msg_chat_prioritize_party" />
   <string src="If you turn this setting on, chat audio input and output in other applications will be disabled when you are in a party.&#xA;While you are using another application, you can change this setting by pressing the PS button until the menu is displayed." id="0x5A221362" />
   <string src="Checking game session status...&#xA;Please wait." id="0x078246E7" />
-  <string src="Choose who can join this party." id="0xB750561C" />
+  <string src="Choose who can join this party." id="msg_choose_who_join_party" />
   <string src="Clear All" id="msg_clear_all" />
   <string src="Connect to Network" id="msg_connect_to_network" />
   <string src="Create Party" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="The party you have chosen no longer exists." id="0xC3B97034" />
   <string src="The party you have chosen is full." id="0xC357A8F1" />
   <string src="Could not connect to PlayStation™Network." id="0xCFF4C187" />
-  <string src="Could not send the message." id="0x2C7000CB" />
+  <string src="Could not send the message." id="msg_error_send_message" />
   <string src="Favourites &amp; History" id="0xE455AED0" />
   <string src="Friends" id="msg_friends" />
   <string src="Friends of Friends" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="Invite" id="msg_invite" />
   <string src="Invited Players Only" id="msg_invited_players_only" />
   <string src="Do you want to join this party?&#xA;If you join the party, you will have to leave your current party." id="0x91032E34" />
-  <string src="Do you want to join this game?" id="0x9E2774FF" />
+  <string src="Do you want to join this game?" id="msg_join_this_game_conf" />
   <string src="Joined" id="msg_joined" />
   <string src="Remove" id="msg_kick_out" />
-  <string src="You have been removed from the party." id="0x6F9403CF" />
+  <string src="You have been removed from the party." id="msg_kicked_out_party" />
   <string src="Leave" id="msg_leave" />
   <string src="Do you want to leave the party?" id="0x252B43B6" />
-  <string src="Sent" id="0x33C6585F" />
+  <string src="Sent" id="msg_mail_sent" />
   <string src="Do you want to join my party?" id="0xBB416404" />
   <string src="Do you want to join my party?&#xA;%1 suggested inviting you." id="0x7EAB2DBD" />
   <string src="Messages" id="msg_messages" />

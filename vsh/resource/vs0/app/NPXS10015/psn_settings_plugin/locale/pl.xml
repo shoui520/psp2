@@ -27,8 +27,8 @@
   <string src="Aby uniemożliwić na tym koncie podrzędnym korzystanie z funkcji czatu i wyświetlanie multimediów generowanych przez użytkowników, wybierz [Nie zezwalaj]." id="0xE1264A77" />
   <string src="Miejscowość" id="msg_city" />
   <string src="System zamknie wszystkie używane aplikacje.&#xA;Czy chcesz kontynuować?" id="msg_close_applications_conf" />
-  <string src="Potwierdzaj" id="0x1D41314F" />
-  <string src="Czy ten adres e-mail jest prawidłowy?" id="0xA1CEBB1B" />
+  <string src="Potwierdzaj" id="msg_confirm_kakutei" />
+  <string src="Czy ten adres e-mail jest prawidłowy?" id="msg_confirm_this_email_address" />
   <string src="" id="msg_content_restriction" />
   <string src="" id="msg_content_restriction_info_jp" />
   <string src="" id="msg_content_restriction_jp" />
@@ -38,7 +38,7 @@
   <string src="System zostanie deaktywowany.&#xA;Po deaktywacji systemu nie będzie można używać zawartości, której właścicielem jest użytkownik tego konta.&#xA;Czy chcesz kontynuować?" id="0xFCEA0DF6" />
   <string src="Deaktywacja ukończona." id="0xE42FC6C5" />
   <string src="Usuń informacje o koncie" id="msg_delete_account_information" />
-  <string src="Powoduje usunięcie zapisanych w tym systemie informacji o koncie w witrynie Facebook." id="0x21CB77A4" />
+  <string src="Powoduje usunięcie zapisanych w tym systemie informacji o koncie w witrynie Facebook." id="msg_delete_account_information_info" />
   <string src="Powoduje usunięcie zapisanych w tym systemie informacji o koncie w witrynie Twitter." id="msg_delete_twitter_account_information_info" />
   <string src="Nie zezwalaj" id="msg_do_not_allow" />
   <string src="Nikt" id="msg_do_not_receive" />
@@ -51,19 +51,19 @@
   <string src="Wprowadź hasło." id="msg_enter_password" />
   <string src="Wprowadź hasło, upewniając się, że spełnia ono następujące warunki." id="0x21FE7D2C" />
   <string src="Nie można aktywować systemu.&#xA;Spróbuj ponownie później." id="0xFE9FF86A" />
-  <string src="Należy wprowadzić prawidłowy adres." id="0x84A8F1B0" />
+  <string src="Należy wprowadzić prawidłowy adres." id="msg_error_address_invalid" />
   <string src="Funkcje serwisu Facebook w systemach PS Vita i PS TV nie są już dostępne." id="0xB6EC6B9B" />
   <string src="Nie można aktywować tego systemu.&#xA;Następująca liczba urządzeń przenośnych obsługujących gry została już aktywowana dla tego konta: %1. Aby aktywować system, należy najpierw deaktywować jedno z urządzeń przenośnych. Informacje szczegółowe znajdują się w podręczniku użytkownika." id="0x4F66B4F0" />
-  <string src="Wprowadzono nieprawidłowy znak." id="0xD25537E8" />
+  <string src="Wprowadzono nieprawidłowy znak." id="msg_error_invalid_character" />
   <string src="Wprowadzonych informacji nie można użyć w obszarze [O sobie].&#xA;Wprowadź inne informacje." id="0x07EB1F13" />
   <string src="Nie włożono karty pamięci." id="msg_error_no_mc" />
   <string src="Hasło jest nieprawidłowe." id="0x7398FC27" />
   <string src="Nie można aktywować tego systemu.&#xA;Następująca liczba urządzeń obsługujących PlayStation®Mobile została już aktywowana dla tego konta: %1. Aby aktywować system, należy najpierw deaktywować jedno z urządzeń. Informacje szczegółowe znajdują się w podręczniku użytkownika." id="0x71FCAB00" />
-  <string src="Nie można wpisać się." id="0xE642F89E" />
+  <string src="Nie można wpisać się." id="msg_error_sign_in" />
   <string src="W przypadku tego konta użytkownika nie jest dozwolone użycie tej funkcji." id="msg_error_use_this_service_subaccount" />
   <string src="Nie można aktywować tego systemu.&#xA;Następująca liczba urządzeń przenośnych obsługujących filmy wideo/muzykę została już aktywowana dla tego konta: %1. Aby aktywować system, należy najpierw deaktywować jedno z urządzeń przenośnych. Informacje szczegółowe znajdują się w podręczniku użytkownika." id="0xED1F4838" />
   <string src="Nie można aktywować tego systemu.&#xA;Następująca liczba urządzeń obsługujących filmy wideo/muzykę została już aktywowana dla tego konta: %1. Aby aktywować system, należy najpierw deaktywować jedno z urządzeń. Informacje szczegółowe znajdują się w podręczniku użytkownika." id="0x832354E8" />
-  <string src="Nieprawidłowy identyfikator wpisu (adres e-mail)." id="0x462FD403" />
+  <string src="Nieprawidłowy identyfikator wpisu (adres e-mail)." id="msg_error_wrong_email_address" />
   <string src="Facebook" id="msg_facebook" />
   <string src="Kobieta" id="msg_female" />
   <string src="Imię" id="msg_first_name" />
@@ -100,29 +100,29 @@
   <string src="Szwedzki" id="msg_language_se" />
   <string src="Turecki" id="msg_language_tr" />
   <string src="Nazwisko" id="msg_last_name" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="Mężczyzna" id="msg_male" />
   <string src="" id="0x55A2615E" />
   <string src="Moje języki %1" id="0x4CD46A36" />
-  <string src="Witamy w sieci PlayStation™Network!&#xA;Zapisz się do sieci PlayStation™Network." id="0x0D2B7C26" />
+  <string src="Witamy w sieci PlayStation™Network!&#xA;Zapisz się do sieci PlayStation™Network." id="msg_no_account_signup" />
   <string src="Nie ma żadnych awatarów.&#xA;Awatary można kupić w sklepie PlayStation®Store." id="0x28CF3186" />
   <string src="" id="0xF4DC83C7" />
   <string src="Nie akceptuję" id="msg_not_accept" />
   <string src="Niewpisany." id="msg_not_signed_in" />
   <string src="Powiadomienia będą wysyłane na adres e-mail konta." id="0xCFC45A25" />
   <string src="Identyfikator internetowy" id="msg_online_id" />
-  <string src="" id="0x5AB351D2" />
+  <string src="" id="msg_optin" />
   <string src="" id="0xFF627BE7" />
-  <string src="" id="0xB1425DE8" />
-  <string src="Firma Sony Interactive Entertainment Europe Limited, nasze oddziały i firmy współpracujące chcą informować użytkowników o szerokiej gamie produktów i usług PlayStation®, a także o ofertach, produktach i usługach wybranych firm. Jeśli zgadzasz się na otrzymywanie takich informacji pocztą tradycyjną lub elektroniczną, zaznacz odpowiednie pola poniżej." id="0x78109AC9" />
+  <string src="" id="msg_optin_jp" />
+  <string src="Firma Sony Interactive Entertainment Europe Limited, nasze oddziały i firmy współpracujące chcą informować użytkowników o szerokiej gamie produktów i usług PlayStation®, a także o ofertach, produktach i usługach wybranych firm. Jeśli zgadzasz się na otrzymywanie takich informacji pocztą tradycyjną lub elektroniczną, zaznacz odpowiednie pola poniżej." id="msg_optin_scee" />
   <string src="" id="msg_optin_yes_psn" />
   <string src="" id="0x14E19884" />
   <string src="" id="0x07E0C05F" />
   <string src="" id="0x79A97571" />
-  <string src="Chcę otrzymywać informacje na temat produktów i usług PlayStation®." id="0xC0057794" />
+  <string src="Chcę otrzymywać informacje na temat produktów i usług PlayStation®." id="msg_optin_yes_psn_scee" />
   <string src="" id="0x52FF29A9" />
   <string src="" id="0xF77CE591" />
-  <string src="Chcę otrzymywać informacje od wybranych firm." id="0x5FEE70C5" />
+  <string src="Chcę otrzymywać informacje od wybranych firm." id="msg_optin_yes_psnpartner_scee" />
   <string src="" id="0xE4A56C8B" />
   <string src="Panel" id="msg_panel" />
   <string src="Wprowadź ponownie hasło" id="msg_password_reenter" />
@@ -138,20 +138,20 @@
   <string src="Udostępniaj na Facebooku informacje o elementach zawartości ocenionych w PlayStation®Store. Jeśli nie chcesz publikować żadnych historii, wyłącz to ustawienie. Jeśli włączysz to ustawienie, będziesz mieć możliwość decydowania o udostępnianiu przy każdej ocenie zawartości." id="msg_publish_rate_stories_info" />
   <string src="Udostępnij informacje o trofeach" id="msg_publish_trophy_stories" />
   <string src="Po włączeniu tego ustawienia informacje o zdobytych trofeach będą wyświetlane w witrynie Facebook." id="msg_publish_trophy_stories_info" />
-  <string src="Wprowadź co najmniej osiem znaków." id="0xFE9BC4DB" />
-  <string src="* Powinno zawierać co najmniej osiem znaków, w tym litery i cyfry" id="0x0D7F17E3" />
-  <string src="Powinno zawierać co najmniej jedną literę i jedną cyfrę." id="0xBDC9EA3D" />
-  <string src="Nie może zawierać litery ani cyfry użytej trzy razy pod rząd." id="0x60695FB3" />
-  <string src="Hasło należy wprowadzić prawidłowo dwukrotnie." id="0x33750881" />
-  <string src="Uwzględniana jest wielkość liter." id="0x6C6D342D" />
-  <string src="* Uwzględniana jest wielkość liter" id="0x48605CF3" />
-  <string src="Nie można używać identyfikatora wpisu (adres e-mail) ani identyfikator internetowego." id="0xA7DA53ED" />
-  <string src="Nie używaj ponownie hasła, którego używasz do innych kont i usług." id="0x9F38B5A5" />
+  <string src="Wprowadź co najmniej osiem znaków." id="msg_pw_notice1" />
+  <string src="* Powinno zawierać co najmniej osiem znaków, w tym litery i cyfry" id="msg_pw_notice12_short" />
+  <string src="Powinno zawierać co najmniej jedną literę i jedną cyfrę." id="msg_pw_notice2" />
+  <string src="Nie może zawierać litery ani cyfry użytej trzy razy pod rząd." id="msg_pw_notice3" />
+  <string src="Hasło należy wprowadzić prawidłowo dwukrotnie." id="msg_pw_notice4" />
+  <string src="Uwzględniana jest wielkość liter." id="msg_pw_notice5" />
+  <string src="* Uwzględniana jest wielkość liter" id="msg_pw_notice5_short" />
+  <string src="Nie można używać identyfikatora wpisu (adres e-mail) ani identyfikator internetowego." id="msg_pw_notice6" />
+  <string src="Nie używaj ponownie hasła, którego używasz do innych kont i usług." id="msg_pw_notice7" />
   <string src="Nowe hasło musi być inne niż poprzednie." id="0x9BF6DAD5" />
   <string src="Odbieraj prośby o dodanie znajomego" id="msg_receive_friend_request" />
   <string src="Odbierz wiadomości" id="msg_receive_message" />
   <string src="Umożliwia ograniczenie grupy graczy, od których użytkownik może odbierać wiadomości." id="msg_receive_message_info" />
-  <string src="Wprowadź ponownie hasło, upewniając się, że spełnia ono następujące warunki:" id="0x970B278B" />
+  <string src="Wprowadź ponownie hasło, upewniając się, że spełnia ono następujące warunki:" id="msg_reenter_pw_conditions" />
   <string src="Udostępnij aktywności" id="msg_share_activities" />
   <string src="Udostępnij listę znajomych" id="msg_share_friends_list" />
   <string src="Ustawia grupę graczy, którzy mogą zobaczyć Twoje trofea.&#xA;Aplikacje, których trofea można zobaczyć, można wybrać przy użyciu opcji [Trofea]." id="msg_share_trophies_info" />
@@ -160,13 +160,13 @@
   <string src="Wypisz się" id="msg_sign_out" />
   <string src="Wpisany." id="msg_signed_in" />
   <string src="Identyfikator wpisu" id="msg_signin_id" />
-  <string src="Nie można użyć wprowadzonego identyfikatora wpisu (adresu e-mail).&#xA;Wprowadź inny adres e-mail." id="0xDBE504BC" />
+  <string src="Nie można użyć wprowadzonego identyfikatora wpisu (adresu e-mail).&#xA;Wprowadź inny adres e-mail." id="msg_signin_id_unavailable" />
   <string src="Warunki użytkowania oprogramowania" id="msg_software_usage_terms_scee" />
   <string src="Limit wydatków (miesięczny)" id="msg_spending_limit_monthly" />
   <string src="Ustawienie kwoty do wykorzystania w każdym miesiącu na tym koncie podrzędnym." id="msg_spending_limit_monthly_info" />
   <string src="Stan/Województwo" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="Zarządzanie kontem podrzędnym" id="msg_sub_account_management" />
   <string src="Synchronizacja informacji o trofeach z serwerem" id="msg_sync_trophy_info_with_server" />
   <string src="Aktywacja systemu" id="msg_system_activation" />

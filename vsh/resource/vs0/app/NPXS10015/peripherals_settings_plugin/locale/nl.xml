@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="Controllernummer" id="msg_controller_number" />
   <string src="Trillen inschakelen" id="msg_enable_vibration" />
-  <string src="Kan geen verbinding maken met het Bluetooth®-apparaat." id="0x165439C8" />
-  <string src="Kan geen verbinding maken met het Bluetooth®-apparaat.&#xA;Dit systeem kan slechts %1 Bluetooth®-apparaten opslaan." id="0x240A5F0A" />
-  <string src="Kan geen verbinding maken met het Bluetooth®-apparaat binnen de tijdslimiet." id="0x2643FD75" />
-  <string src="Kan geen profiel vinden dat door dit systeem wordt ondersteund." id="0x6D350B5E" />
-  <string src="De pincode is niet correct of je Bluetooth®-apparaat heeft de verbinding geannuleerd." id="0xEC65CF7E" />
+  <string src="Kan geen verbinding maken met het Bluetooth®-apparaat." id="msg_error_bt_device_connect" />
+  <string src="Kan geen verbinding maken met het Bluetooth®-apparaat.&#xA;Dit systeem kan slechts %1 Bluetooth®-apparaten opslaan." id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="Kan geen verbinding maken met het Bluetooth®-apparaat binnen de tijdslimiet." id="msg_error_bt_device_connect_timeout" />
+  <string src="Kan geen profiel vinden dat door dit systeem wordt ondersteund." id="msg_error_connect_no_supported_profile" />
+  <string src="De pincode is niet correct of je Bluetooth®-apparaat heeft de verbinding geannuleerd." id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="Extern toetsenbord" id="msg_external_keyboard" />
   <string src="Snel" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

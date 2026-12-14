@@ -12,7 +12,7 @@
   <string src="Annuler la copie ?" id="msg_cancel_copy_conf" />
   <string src="Annuler la suppression ?" id="msg_cancel_delete_conf" />
   <string src="Changer de périphérique" id="msg_change_device" />
-  <string src="Modifier" id="0xC42E7497" />
+  <string src="Modifier" id="msg_change_vb" />
   <string src="Décocher tout" id="msg_clear_all" />
   <string src="Vous devez vous connecter à un système PS3™ ou à un PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -51,7 +51,7 @@
   <string src="Certaines listes de lecture n'ont pas pu être supprimées." id="msg_error_delete_some_playlists" />
   <string src="Ce contenu n'a pas pu être supprimé." id="0xD0F637B3" />
   <string src="L'option [Désactiver microphone] est activée." id="0x5E0A21CE" />
-  <string src="Mémoire système insuffisante." id="0x07E31811" />
+  <string src="Mémoire système insuffisante." id="msg_error_low_system_memory" />
   <string src="Impossible d'accéder à la carte mémoire." id="0xC1DD3600" />
   <string src="Impossible d'enregistrer la vidéo.&#xA;Vous êtes dans une Party via [Party]." id="0x4BB08AF0" />
   <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
@@ -67,7 +67,7 @@
   <string src="Espace libre insuffisant sur le PC." id="msg_error_pc_full" />
   <string src="Espace libre insuffisant sur le PC.&#xA;Au moins %1 d'espace libre supplémentaire sont nécessaires." id="msg_error_pc_full_variable_freespace" />
   <string src="Le support de stockage du PC a été déconnecté." id="msg_error_pc_storage_media_disconnected" />
-  <string src="Impossible d'afficher cette image." id="0x35F8E580" />
+  <string src="Impossible d'afficher cette image." id="msg_error_play_this_image" />
   <string src="Espace libre insuffisant sur le système PS3™." id="msg_error_ps3_full" />
   <string src="Espace libre insuffisant sur le système PS3™.&#xA;Au moins %1 d'espace libre supplémentaire sont nécessaires." id="msg_error_ps3_full_variable_freespace" />
   <string src="Un dossier du même nom existe déjà." id="0x860651D7" />
@@ -80,7 +80,7 @@
   <string src="Lecture impossible sur le système PS TV.&#xA;Espace libre insuffisant sur le système PS TV." id="0xA9AACF57" />
   <string src="Vous devez mettre à jour le logiciel système du système PS TV." id="msg_error_transport_update_system_software_necessary" />
   <string src="Ce fichier n'est pas compatible avec ce système." id="msg_error_unsupported_file" />
-  <string src="L'enregistrement de la vidéo est arrêté." id="0x86D1CD03" />
+  <string src="L'enregistrement de la vidéo est arrêté." id="msg_error_video_recording_stopped" />
   <string src="L'enregistrement de la vidéo est arrêté.&#xA;Vous ne pouvez enregistrer que %1 minutes de vidéo." id="0x1F20582E" />
   <string src="Rapide" id="msg_fast" />
   <string src="Dossiers" id="msg_folders" />
@@ -126,9 +126,9 @@
   <string src="Réessayer" id="msg_retry_vb" />
   <string src="Rotation automatique de l'écran" id="msg_rotate_screen_automatically" />
   <string src="Ces fichiers semblent être identiques." id="msg_same_file_exists" />
-  <string src="Sauvegarde en cours...&#xA;Merci de patienter." id="0x626B14CA" />
+  <string src="Sauvegarde en cours...&#xA;Merci de patienter." id="msg_saving_pls_wait" />
   <string src="Capture d'écran" id="msg_screenshot" />
-  <string src="%1 secondes restantes" id="0x95954687" />
+  <string src="%1 secondes restantes" id="msg_seconds_left_variable" />
   <string src="Envoyer par e-mail" id="msg_send_by_email" />
   <string src="Envoyer par [Messages]" id="0xCE463E1E" />
   <string src="Sépia" id="msg_sepia" />

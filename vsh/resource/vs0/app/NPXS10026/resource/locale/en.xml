@@ -9,7 +9,7 @@
   <string src="Back Up" id="msg_backup" />
   <string src="Backup complete." id="0x8EA41287" />
   <string src="Backup complete.&#xA;Some files are corrupt, and could not be backed up." id="0x5985F47A" />
-  <string src="Do you want to back up the data saved on the memory card and in the system storage of this system to the connected device?" id="0x63B78BCE" />
+  <string src="Do you want to back up the data saved on the memory card and in the system storage of this system to the connected device?" id="msg_backup_conf" />
   <string src="Cannot save any more backup files.&#xA;The system will overwrite the following file.&#xA;Do you want to continue?" id="0x44106B8B" />
   <string src="Backup Utility" id="msg_backup_utility" />
   <string src="Backs up the data saved on the memory card and in the system storage of this system to the connected device. If you restore the backup file to another PS Vita system or PS TV system, the use of some content may be restricted. For details, refer to the user's guide." id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="Restoring...&#xA;Do not power off the system, or remove the memory card during restoration. Also, make sure not to disconnect the system from the network." id="0xAAE791B5" />
   <string src="Do you want to cancel backing up?" id="0x9F0E1923" />
   <string src="Do you want to cancel restoring?" id="0x699CB777" />
-  <string src="Change" id="0xC42E7497" />
+  <string src="Change" id="msg_change_vb" />
   <string src="Clear All" id="msg_clear_all" />
   <string src="The system will close all applications in use.&#xA;Do you want to continue?" id="msg_close_applications_conf" />
   <string src="Connect to a PC" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="Email" id="msg_email" />
   <string src="Could not back up the data." id="0xCA5D7A4B" />
   <string src="Could not back up the data.&#xA;There is a limit on the size of files that can be saved on the connected storage media." id="0x1757778A" />
-  <string src="The battery level is low.&#xA;It is recommended that you connect the AC adaptor and charge the battery before you perform this operation." id="0x164188BF" />
+  <string src="The battery level is low.&#xA;It is recommended that you connect the AC adaptor and charge the battery before you perform this operation." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="Could not connect to the storage media of the PC." id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="Restore" id="msg_restore" />
   <string src="The system was restored from the backup data, but some content for the following applications might not have been restored." id="0xE1B8E5D3" />
   <string src="Saved Data" id="msg_saveddata" />
-  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="%1 Seconds Left" id="msg_seconds_left_variable" />
   <string src="Select Saved Data" id="0x093BE117" />
   <string src="Sign-In ID" id="msg_signin_id" />
   <string src="Size" id="msg_size" />

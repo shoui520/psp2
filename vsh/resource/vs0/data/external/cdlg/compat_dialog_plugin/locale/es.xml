@@ -70,7 +70,7 @@
   <string src="El juego actual se reiniciará y el disco %1 se iniciará." id="0xE09DA907" />
   <string src="Joystick derecho" id="msg_right_stick" />
   <string src="¿Quieres guardar esta captura de pantalla en la tarjeta de memoria?" id="0xA797D183" />
-  <string src="Guardando...&#xA;Espera un momento." id="0x626B14CA" />
+  <string src="Guardando...&#xA;Espera un momento." id="msg_saving_pls_wait" />
   <string src="Modo de pantalla" id="msg_screen_mode" />
   <string src="Captura de pantalla" id="msg_screenshot" />
   <string src="Selecciona un botón." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="No se puede cambiar el disco.&#xA;El juego no te ha pedido cambiar el disco. Para iniciar un juego con un disco diferente, selecciona [Reiniciar juego]." id="0xC9FBAEA6" />
   <string src="No se puede cambiar el disco.&#xA;Para iniciar un juego con un disco diferente, selecciona [Reiniciar juego]." id="0xDC48BDF1" />
   <string src="Cambiar modo" id="0xBA0FB414" />
-  <string src="¿Quieres sobrescribir estos datos guardados?" id="0x5DA6CA98" />
+  <string src="¿Quieres sobrescribir estos datos guardados?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Ajuste del volumen" id="msg_volume_adjustment" />
   <string src="Zoom" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

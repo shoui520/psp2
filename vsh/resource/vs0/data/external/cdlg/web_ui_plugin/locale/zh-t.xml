@@ -3,13 +3,13 @@
   <string src="應用程式" id="msg_application" />
   <string src="正使用行動網路連線。&#xA;若要下載檔案較大的內容，建議您使用Wi-Fi下載。" id="0xC3906886" />
   <string src="若要確認下載進度，請按下PS按鈕，並輕碰畫面右上方的最新資訊指示燈。" id="0xF6F43670" />
-  <string src="下載" id="0xA3C8EA77" />
+  <string src="下載" id="msg_download_vb" />
   <string src="下載中……" id="msg_downloading" />
   <string src="無法下載。&#xA;無法下載更多項目。請稍後再次下載。" id="0x162E8F16" />
   <string src="無法下載。&#xA;記憶卡的可用容量不足。請在記憶卡準備%1以上的可用容量後再次下載。" id="0x14CAE26F" />
   <string src="無法下載。&#xA;請插入記憶卡後再次下載。" id="0xD86752E2" />
   <string src="無法下載。&#xA;若要下載此內容，需以Wi-Fi連線。" id="0xD09E6F9D" />
-  <string src="系統記憶體不足。" id="0x07E31811" />
+  <string src="系統記憶體不足。" id="msg_error_low_system_memory" />
   <string src="無法保存更多內容至[%1]。" id="msg_error_save_content_db_over" />
   <string src="若要上傳%1以上的內容，需以Wi-Fi連線。" id="msg_error_wifi_connection_required_upload_over_variable" />
   <string src="記憶卡的可用容量不足。" id="msg_mc_full" />

@@ -41,8 +41,8 @@
     <texture src="texture/0xD0A272A1.gim" origsize="57648" div_ratio_h="0.49" compress="on" margin_v="1" id="0xD0A272A1" margin_h="1" type="texture/gim" div_mode="3x1" />
     <texture origsize="4816" src="texture/color_fill.gim" compress="on" id="color_fill" type="texture/gim" />
     <texture origsize="4816" src="texture/color_border.gim" compress="on" id="color_border" type="texture/gim" />
-    <texture origsize="3248" src="texture/0x5EC0F76A.gim" compress="on" id="0x5EC0F76A" type="texture/gim" />
-    <texture origsize="3248" src="texture/0x414DD89A.gim" compress="on" id="0x414DD89A" type="texture/gim" />
+    <texture origsize="3248" src="texture/edge_none.gim" compress="on" id="edge_none" type="texture/gim" />
+    <texture origsize="3248" src="texture/edge_raised.gim" compress="on" id="edge_raised" type="texture/gim" />
     <texture origsize="3248" src="texture/edge_depressed.gim" compress="on" id="edge_depressed" type="texture/gim" />
     <texture origsize="3248" src="texture/edge_uniform.gim" compress="on" id="edge_uniform" type="texture/gim" />
     <texture origsize="3248" src="texture/0x2C05724A.gim" compress="on" id="0x2C05724A" type="texture/gim" />

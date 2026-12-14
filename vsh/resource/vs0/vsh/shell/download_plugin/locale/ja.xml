@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="ダウンロードをキャンセルしますか？" id="0x2F994F56" />
-  <string src="このダウンロードをキャンセルしますか？" id="0x8973C036" />
-  <string src="以下のアプリケーションを終了します。" id="0xDBD996D0" />
+  <string src="ダウンロードをキャンセルしますか？" id="msg_cancel_content_download_conf" />
+  <string src="このダウンロードをキャンセルしますか？" id="msg_cancel_download_conf" />
+  <string src="以下のアプリケーションを終了します。" id="msg_close_following_application" />
   <string src="ダウンロードするには、[ダウンロードリスト]で行ってください。" id="0x7F4A477F" />
   <string src="このコンテンツをダウンロードするには、Wi-Fiで接続する必要があります。" id="0x79FFD62E" />
   <string src="ダウンロード中です..." id="msg_downloading" />
@@ -20,9 +20,9 @@
   <string src="残り %1分" id="msg_minutes_left_variable" />
   <string src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" id="0x07EBF66D" />
   <string src="PSMランタイムパッケージ" id="msg_psm_runtime" />
-  <string src="残り %1秒" id="0x95954687" />
+  <string src="残り %1秒" id="msg_seconds_left_variable" />
   <string src="追加データをもう一度ダウンロードしてください。" id="0x6C570743" />
   <string src="この追加データをインストールするには、アプリケーションのLiveArea™を開いて、アプリケーションを始めてください。" id="0x6FC5BC4A" />
   <string src="システムアップデート" id="msg_system_update" />
-  <string src="アプリケーションを終了して、アップデートしますか？" id="0x7E5BFA07" />
+  <string src="アプリケーションを終了して、アップデートしますか？" id="msg_update_close_application_conf" />
 </stringset>

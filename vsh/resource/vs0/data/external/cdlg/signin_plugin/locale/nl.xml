@@ -13,5 +13,5 @@
   <string src="Activiteiten delen" id="msg_share_activities" />
   <string src="Deel vriendenlijst" id="msg_share_friends_list" />
   <string src="Aanmeldings-ID" id="msg_signin_id" />
-  <string src="Aanmelden bij PlayStation™Network" id="0x8C0EB764" />
+  <string src="Aanmelden bij PlayStation™Network" id="msg_signin_psn" />
 </stringset>

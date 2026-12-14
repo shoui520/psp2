@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="О сети PlayStation™Network" id="0xD9934F0C" />
+  <string src="О сети PlayStation™Network" id="msg_about_psn" />
   <string src="PlayStation™Network – это сетевая служба, которая расширяет возможности продуктов PlayStation®.&#xA;&#xA;Создав учетную запись Sony Entertainment Network и войдя в сеть PlayStation™Network, владелец учетной записи может выполнять следующие действия:" id="0x93BF7876" />
   <string src="Беседовать в чате или обмениваться сообщениями с другими игроками" id="0x4184C1B6" />
   <string src="Завязывать дружбу с другими игроками" id="0xB0EDC2CF" />

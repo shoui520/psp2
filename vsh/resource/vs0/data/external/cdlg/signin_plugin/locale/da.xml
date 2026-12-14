@@ -13,5 +13,5 @@
   <string src="Del aktiviteter" id="msg_share_activities" />
   <string src="Del venneliste" id="msg_share_friends_list" />
   <string src="Log ind-ID" id="msg_signin_id" />
-  <string src="Log ind på PlayStation™Network" id="0x8C0EB764" />
+  <string src="Log ind på PlayStation™Network" id="msg_signin_psn" />
 </stringset>

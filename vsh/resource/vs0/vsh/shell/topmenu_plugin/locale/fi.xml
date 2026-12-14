@@ -5,7 +5,7 @@
   <string src="Tämä sovellus on vanhentunut, eikä sitä voida käynnistää.&#xA;Haluatko etsiä PlayStation®Store-kaupasta?" id="0xF3FACBC8" />
   <string src="Chat-äänitulo ja -äänilähtö on kytketty tilaan [%1]." id="0xD61086CD" />
   <string src="Järjestelmä sulkee kaikki käytössä olevat sovellukset ottaakseen käyttöön kaikki asetusten muutokset.&#xA;Haluatko jatkaa?" id="0xD9C87BDD" />
-  <string src="Seuraava sovellus suljetaan." id="0xDBD996D0" />
+  <string src="Seuraava sovellus suljetaan." id="msg_close_following_application" />
   <string src="Verkkoistunto suljetaan ja palaat LiveArea™-näyttöön.&#xA;Haluatko jatkaa?" id="0x3C7A21CB" />
   <string src="Tämä sisältö ei ole saavuttanut aloituspäiväänsä, eikä se ole vielä käytettävissä." id="0xE1CCB7A5" />
   <string src="Tämä sovellus ei ole saavuttanut aloituspäiväänsä, eikä se ole vielä käytettävissä." id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="Tätä sovellusta ei voi käynnistää.&#xA;Sinun on ladattava sovellus uudelleen [PS Store] -kaupan [Latauslista]-luettelosta." id="0x1DF465B7" />
   <string src="Siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [PlayStation™Network] &gt; [Järjestelmän aktivointi], aktivoi tämä järjestelmä ja asenna sovellus. Voit asentaa sovelluksen valitsemalla tämän sovelluksen ilmoituksen ilmoitusluettelosta." id="0xC1223B2B" />
   <string src="Tätä sovellusta ei voi käynnistää.&#xA;Tämän sovelluksen omistaja on toinen pelaaja." id="0x3CD248DC" />
-  <string src="Sinun on kirjauduttava PlayStation™Network-verkkoon, jotta voit käyttää tätä sovellusta." id="0xF7B36199" />
+  <string src="Sinun on kirjauduttava PlayStation™Network-verkkoon, jotta voit käyttää tätä sovellusta." id="msg_error_application_signin_required" />
   <string src="Tallennettuja tietoja ei voitu palauttaa.&#xA;&#xA;Jotta voit käynnistää tämän sovelluksen, sinun on poistettava tallennetut tiedot. Jos poistat tallennetut tietosi, sinun on käynnistettävä sovellus alusta alkaen.&#xA;Haluatko poistaa tallennetut tiedot?" id="0x3367D528" />
   <string src="PS Vita -kortilla oleva tiedosto on vioittunut." id="0x33045A31" />
   <string src="Tätä järjestelmää ei voitu aktivoida.&#xA;Tililläsi on jo %1 kannettavaa laitetta, jotka on aktivoitu pelisisältöä varten. Jotta voit aktivoida tämän järjestelmän, sinun on ensin poistettava aktivointi jostakin näistä muista kannettavista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="Sovellusta ei löytynyt." id="0x351AC947" />
   <string src="Muistikorttia ei ole asetettu." id="msg_error_no_mc" />
   <string src="Muistikorttia ei ole asetettu.&#xA;Edistymistäsi tässä sovelluksessa ei tallenneta.&#xA;Et voi asettaa muistikorttia sovelluksen ollessa käytössä.&#xA;&#xA;Haluatko silti käynnistää tämän sovelluksen?" id="0x93B8400D" />
-  <string src="Seuraavassa sovelluksessa on tapahtunut virhe." id="0x6EC23E40" />
-  <string src="Käyttöjärjestelmässä on tapahtunut virhe." id="0xBA7C7BCE" />
+  <string src="Seuraavassa sovelluksessa on tapahtunut virhe." id="msg_error_occurred_following_application" />
+  <string src="Käyttöjärjestelmässä on tapahtunut virhe." id="msg_error_occurred_system_software" />
   <string src="Tämän sovelluksen käyttöä ei sallita lapsilukkoasetusten vuoksi." id="0x073B4655" />
   <string src="Tämän sisällön käyttöä ei sallita lapsilukkoasetusten vuoksi." id="0x0305CB59" />
   <string src="Tätä järjestelmää ei voitu aktivoida.&#xA;Tililläsi on jo %1 laitetta, jotka on aktivoitu PlayStation®Mobile-sisältöä varten. Jotta voit aktivoida tämän järjestelmän, sinun on ensin poistettava aktivointi jostakin näistä muista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x71FCAB00" />

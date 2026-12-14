@@ -33,7 +33,7 @@
   <string src="媒體傳送設定" id="msg_media_forwarding_settings" />
   <string src="訊息" id="msg_message" />
   <string src="1分鐘" id="0x7D9EEEB2" />
-  <string src="%1分鐘" id="0x04A9BD22" />
+  <string src="%1分鐘" id="msg_minutes_variable" />
   <string src="行動網路" id="msg_mobile_network" />
   <string src="NAT類型" id="msg_nat_type" />
   <string src="找不到履歷。" id="msg_no_history" />
@@ -61,7 +61,7 @@
   <string src="系統資訊" id="msg_system_information" />
   <string src="系統軟件" id="msg_system_software" />
   <string src="時間" id="msg_time" />
-  <string src="類型 %1" id="0xE1E9CDFA" />
+  <string src="類型 %1" id="msg_type_variable" />
   <string src="未設定" id="0x033882EE" />
   <string src="更新" id="msg_update_vb" />
   <string src="上傳" id="msg_upload" />

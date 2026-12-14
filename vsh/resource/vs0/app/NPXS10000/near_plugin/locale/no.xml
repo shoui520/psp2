@@ -7,14 +7,14 @@
   <string src="Slett alle" id="msg_clear_all" />
   <string src="Fortsett" id="0xE575FEFD" />
   <string src="Du fant %1 spillgodsaker!" id="0xBBFBA77B" />
-  <string src="Dataen er korrupt." id="0x0176210C" />
+  <string src="Dataen er korrupt." id="msg_error_data_corrupted" />
   <string src="Kunne ikke identifisere din nåværende posisjon.&#xA;Vennligst prøv igjen senere." id="0x2D81C553" />
   <string src="Kunne ikke laste." id="0x963BE1C9" />
   <string src="Kunne ikke hente posisjonsdata.&#xA;Du må koble PS Vita-systemet til Internett.&#xA;&#xA;Posisjonsdata kan ikke hentes i områder uten Wi-Fi-baserte posisjonstjenester." id="0x1F2B913E" />
   <string src="Kunne ikke hente posisjonsdata.&#xA;Du må koble PS Vita-systemet til Internett eller gå utendørs der forstyrrelsene vil være minimale.&#xA;Det kan ta flere minutter å hente posisjonsdata uten en internett-tilkobling." id="0xA249FC93" />
   <string src="Det har oppstått en feil." id="msg_error_occurred" />
   <string src="Serveren er for tiden nede grunnet vedlikehold." id="msg_error_server_maintenance" />
-  <string src="Denne tjenesten blir for øyeblikket vedlikeholdt." id="0xD679B275" />
+  <string src="Denne tjenesten blir for øyeblikket vedlikeholdt." id="msg_error_this_service_maintenance" />
   <string src="Denne tjenesten er ikke tilgjengelig i ditt land/region." id="msg_error_this_service_unavailable_your_country" />
   <string src="Laster..." id="0x7D0776AD" />
   <string src="Posisjonsdata" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="Personvernerklæring" id="msg_pp" />
   <string src="Lukk og start programmet på nytt." id="0xF0D8EAA1" />
   <string src="Prøv på nytt" id="msg_retry_vb" />
-  <string src="Start" id="0xDB6A2C26" />
-  <string src="Bruk av dette programmets chat- og meldingsfunksjoner er ikke tillatt for din konto." id="0xA1C22C6D" />
+  <string src="Start" id="msg_start_vb" />
+  <string src="Bruk av dette programmets chat- og meldingsfunksjoner er ikke tillatt for din konto." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Skjermoppsettet til [near] har blitt revidert, og brukervennligheten har blitt forbedret.&#xA;Aktivitetslisten for venner har blitt flyttet til LiveArea™-skjermen til [Venner]." id="0xD8971180" />
   <string src="Nye funksjoner i versjon %1" id="msg_update_new_features" />
   <string src="Vennligst vent..." id="msg_wait" />

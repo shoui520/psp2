@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="已追加應用程式至主頁畫面。" id="0xB769BD20" />
+  <string src="已追加應用程式至主頁畫面。" id="msg_application_added_home" />
   <string src="已停用[Party]的聊天語音。" id="0xC195603F" />
   <string src="已啟用[Party]的聊天語音。" id="0x938A03B0" />
   <string src="電池的剩餘充電量已減少。" id="0x95C00005" />
   <string src="確定要取消複製嗎？" id="msg_cancel_copy_conf" />
-  <string src="確定要取消下載嗎？" id="0x8973C036" />
+  <string src="確定要取消下載嗎？" id="msg_cancel_download_conf" />
   <string src="確定要取消安裝嗎?&#xA;若取消安裝，為了執行安裝而下載的檔案也會被刪除。" id="0xA1F6B06B" />
   <string src="已追加內容至[%1]。" id="0xDC0CC888" />
   <string src="已複製。" id="msg_copied" />
   <string src="全部刪除" id="msg_delete_all" />
   <string src="刪除最新資訊。" id="0xAF9B2409" />
   <string src="若要下載此內容，需以Wi-Fi連線。" id="0x79FFD62E" />
-  <string src="下載等候中……" id="0x3DAA9CBD" />
-  <string src="已下載。" id="0x431F4D56" />
+  <string src="下載等候中……" id="msg_download_waiting" />
+  <string src="已下載。" id="msg_downloaded" />
   <string src="下載中……" id="msg_downloading" />
   <string src="無法複製部分內容。" id="msg_error_copy_some_content_items" />
   <string src="無法安裝。" id="0x77F396A2" />
   <string src="%1已在線上。" id="0x806B7BB4" />
   <string src="提示" id="msg_hint" />
   <string src="安裝等候中……" id="0x501258E7" />
-  <string src="已安裝。" id="0x36328571" />
+  <string src="已安裝。" id="msg_installed" />
   <string src="安裝中……" id="msg_installing" />
   <string src="無效的SIM" id="msg_invalid_sim" />
   <string src="喜歡 %1" id="0x45118BFD" />
@@ -29,7 +29,7 @@
   <string src="剩下 %1分鐘" id="msg_minutes_left_variable" />
   <string src="音樂" id="msg_music" />
   <string src="網路已停用" id="0xA3C092EA" />
-  <string src="找不到最新資訊。" id="0x187DA0F4" />
+  <string src="找不到最新資訊。" id="msg_no_notifications" />
   <string src="無訊號" id="msg_no_signal" />
   <string src="找不到SIM" id="msg_no_sim" />
   <string src="有人對%1的行動留言。" id="0x1FDD00D9" />
@@ -42,7 +42,7 @@
   <string src="相片" id="msg_photo" />
   <string src="全部繼續" id="msg_resume_all" />
   <string src="繼續" id="0xBFC5A69F" />
-  <string src="剩下 %1秒" id="0x95954687" />
+  <string src="剩下 %1秒" id="msg_seconds_left_variable" />
   <string src="已獲得獎盃！" id="0x0C1F8D33" />
   <string src="%1位好友正在參加派對。" id="0x2EBF0133" />
   <string src="%1正在參加派對。" id="0x4B2101A3" />

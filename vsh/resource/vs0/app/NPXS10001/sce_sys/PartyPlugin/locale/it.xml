@@ -7,7 +7,7 @@
   <string src="Priorità audio della chat per [Party]" id="msg_chat_prioritize_party" />
   <string src="Se attivi questa impostazione, quando ti trovi in un party l'audio della chat in ingresso e uscita viene disattivato nelle altre applicazioni.&#xA;Quando usi un'altra applicazione, puoi modificare questa impostazione premendo il tasto PS fino a visualizzare il menu." id="0x5A221362" />
   <string src="Verifica stato della sessione di gioco in corso...&#xA;Attendi." id="0x078246E7" />
-  <string src="Scegli chi può partecipare al party." id="0xB750561C" />
+  <string src="Scegli chi può partecipare al party." id="msg_choose_who_join_party" />
   <string src="Cancella tutto" id="msg_clear_all" />
   <string src="Connettiti alla rete" id="msg_connect_to_network" />
   <string src="Crea party" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="Il party che hai scelto non esiste più." id="0xC3B97034" />
   <string src="Il party che hai scelto è pieno." id="0xC357A8F1" />
   <string src="Impossibile connettersi a PlayStation™Network." id="0xCFF4C187" />
-  <string src="Impossibile inviare il messaggio." id="0x2C7000CB" />
+  <string src="Impossibile inviare il messaggio." id="msg_error_send_message" />
   <string src="Preferiti e cronologia" id="0xE455AED0" />
   <string src="Amici" id="msg_friends" />
   <string src="Amici di amici" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="Invita" id="msg_invite" />
   <string src="Solo giocatori invitati" id="msg_invited_players_only" />
   <string src="Vuoi partecipare a questo party?&#xA;Per partecipare a questo party, devi abbandonare quello a cui partecipando." id="0x91032E34" />
-  <string src="Vuoi partecipare a questa sessione di gioco?" id="0x9E2774FF" />
+  <string src="Vuoi partecipare a questa sessione di gioco?" id="msg_join_this_game_conf" />
   <string src="Partecipato" id="msg_joined" />
   <string src="Espelli" id="msg_kick_out" />
-  <string src="Sei stato espulso dal party." id="0x6F9403CF" />
+  <string src="Sei stato espulso dal party." id="msg_kicked_out_party" />
   <string src="Abbandona" id="msg_leave" />
   <string src="Vuoi abbandonare il party?" id="0x252B43B6" />
-  <string src="Inviati" id="0x33C6585F" />
+  <string src="Inviati" id="msg_mail_sent" />
   <string src="Vuoi partecipare al mio party?" id="0xBB416404" />
   <string src="Vuoi partecipare al mio party?&#xA;%1 ha consigliato di invitarti." id="0x7EAB2DBD" />
   <string src="Messaggi" id="msg_messages" />

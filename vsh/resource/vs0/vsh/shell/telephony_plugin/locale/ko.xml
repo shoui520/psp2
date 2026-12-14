@@ -10,5 +10,5 @@
   <string src="이동통신 사업자로부터의 안내" id="msg_operator_notices" />
   <string src="SIM 카드가 삽입되었습니다.&#xA;SIM 카드는 본 기기의 전원을 끈 상태에서 넣거나 빼주십시오.&#xA;&#xA;본 기기를 재기동합니다." id="0x66BE45EC" />
   <string src="[이동통신사] 시작하기" id="msg_start_network_operator" />
-  <string src="이동통신 네트워크 서비스의 펌웨어를 업데이트해 주십시오." id="0x28EA9350" />
+  <string src="이동통신 네트워크 서비스의 펌웨어를 업데이트해 주십시오." id="msg_update_mobile_network_firmware" />
 </stringset>

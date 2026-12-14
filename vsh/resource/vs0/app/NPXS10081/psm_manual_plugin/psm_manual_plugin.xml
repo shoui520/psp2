@@ -2,7 +2,7 @@
 <resource version="0.1" type="normal" id="psm_manual_plugin">
   <pagetable>
     <page id="0x15A70CC4">
-      <plane style="0x0DC46A42" id="0x60CC74B0" texture="0x91685156">
+      <plane style="0x0DC46A42" id="0x60CC74B0" texture="_common_texture_ruled_line">
         <layout_hint pos="0, 177.5, 0" size="960, 4, 0" />
       </plane>
       <text style="style_text_32_bold" id="0x31237A64" label="msg_intellectual_property_notices">

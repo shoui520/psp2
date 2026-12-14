@@ -25,7 +25,7 @@
   <string src="Kan niet inloggen bij het PS4™-systeem.&#xA;Er kunnen slechts 4 mensen tegelijk bij het PS4™-systeem zijn ingelogd." id="0x7315D978" />
   <string src="Ingeschakeld" id="msg_powered_on" />
   <string src="Selecteer op het PS4™-systeem [Instellingen] &gt; [Verbindingsinstellingen voor Remote Play] &gt; [Apparaat toevoegen] en voer in het volgende veld het nummer in dat wordt weergegeven:" id="0x48C77813" />
-  <string src="Registreren" id="0x2225E0F2" />
+  <string src="Registreren" id="msg_register_vb" />
   <string src="Bezig met registreren..." id="0xF83D2B89" />
   <string src="Bezig met zoeken naar het PS4™-systeem..." id="msg_searching_ps4" />
   <string src="Geen PS4™-systeem gevonden." id="0x2042087F" />

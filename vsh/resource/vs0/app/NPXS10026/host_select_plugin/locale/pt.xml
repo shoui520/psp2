@@ -38,7 +38,7 @@
   <string src="Registar dispositivo" id="msg_register_device" />
   <string src="O dispositivo está registado." id="0x1261602B" />
   <string src="É necessário que o dispositivo que está a ligar esteja registado neste sistema." id="0x13F923AB" />
-  <string src="Registar" id="0x2225E0F2" />
+  <string src="Registar" id="msg_register_vb" />
   <string src="A registar...&#xA;Por favor, aguarde." id="msg_registering" />
   <string src="Selecione o dispositivo ao qual ligar." id="msg_select_device" />
   <string src="Selecione o método de ligação ao dispositivo." id="0x1A651D5E" />

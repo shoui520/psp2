@@ -2,12 +2,12 @@
 <stringset>
   <string src="Annuler" id="msg_cancel_vb" />
   <string src="Annulation en cours...&#xA;Merci de patienter." id="msg_canceling" />
-  <string src="Les données sont corrompues." id="0x0176210C" />
+  <string src="Les données sont corrompues." id="msg_error_data_corrupted" />
   <string src="La réception des données géographiques a échoué.&#xA;Vous devez connecter le système PS Vita à Internet.&#xA;&#xA;La réception des données géographiques ne peut s'effectuer dans les zones non couvertes par les services de localisation Wi-Fi." id="0x1F2B913E" />
   <string src="La réception des données géographiques a échoué.&#xA;Vous devez connecter le système PS Vita à Internet ou vous déplacer à l'extérieur, où les interférences seront réduites.&#xA;Sans connexion Internet, la réception des données géographiques peut prendre plusieurs minutes." id="0xA249FC93" />
   <string src="Une erreur est survenue." id="msg_error_occurred" />
-  <string src="Ce service n'est plus disponible." id="0x57F1E4C6" />
-  <string src="Ce service est actuellement en cours de maintenance." id="0xD679B275" />
+  <string src="Ce service n'est plus disponible." id="msg_error_this_service_closed" />
+  <string src="Ce service est actuellement en cours de maintenance." id="msg_error_this_service_maintenance" />
   <string src="Données géographiques" id="msg_location_data" />
   <string src="Pour recevoir les données géographiques, vous devez accéder à l'écran d'accueil et sélectionner [Paramètres] &gt; [Réseau] &gt; [Paramètres Wi-Fi] et activer [Wi-Fi]." id="0x7EBE715A" />
   <string src="1 mile" id="msg_near_1_mile" />

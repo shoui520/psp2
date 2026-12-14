@@ -151,7 +151,7 @@
   <string src="W systemie PS4™ wybierz [Ustawienia] &gt; [Ustawienia połączenia gry zdalnej] &gt; [Dodaj urządzenie], a następnie wprowadź numer wyświetlany w następującym polu." id="0x48C77813" />
   <string src="Wysoka" id="msg_quality_high" />
   <string src="Tylny panel dotykowy" id="msg_rear_touch_pad" />
-  <string src="Zarejestruj" id="0x2225E0F2" />
+  <string src="Zarejestruj" id="msg_register_vb" />
   <string src="Rejestrowanie..." id="0xF83D2B89" />
   <string src="Gra zdalna" id="msg_remote_play" />
   <string src="Nie można nawiązać połączenia z systemem PS4™.&#xA;Aby rozpocząć grę zdalną, zamknij w systemie PS4™ aplikacje i funkcje, których nie można użyć z grą zdalną." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="Wysoka (720p)" id="0x24F1BCFB" />
   <string src="Niska (360p)" id="0xA62E5364" />
   <string src="Standardowa (540p)" id="0xD33C9F72" />
-  <string src="Jeśli przywrócisz ustawienia, zostaną przywrócone wartości domyślne tej aplikacji." id="0xCD11DFE0" />
+  <string src="Jeśli przywrócisz ustawienia, zostaną przywrócone wartości domyślne tej aplikacji." id="msg_restore_application_settings_info" />
   <string src="Przywróć ustawienia" id="msg_restore_settings" />
-  <string src="Przywróć" id="0xC87291EE" />
-  <string src="Przywracanie ukończone." id="0xCC9C1DF9" />
+  <string src="Przywróć" id="msg_restore_vb" />
+  <string src="Przywracanie ukończone." id="msg_restored" />
   <string src="Wyszukiwanie zostało pominięte. Należy ręcznie zarejestrować system PS4™ w tym systemie.&#xA;&#xA;W systemie PS4™ wybierz [Ustawienia] &gt; [Ustawienia połączenia gry zdalnej] &gt; [Dodaj urządzenie], a następnie wprowadź numer wyświetlany w następującym polu." id="0x9ADC864B" />
   <string src="Wyszukiwanie systemu PS4™..." id="msg_searching_ps4" />
   <string src="Wyszukiwanie w pobliżu..." id="0x19551EC9" />

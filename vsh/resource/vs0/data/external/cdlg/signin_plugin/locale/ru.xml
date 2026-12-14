@@ -13,5 +13,5 @@
   <string src="Доступ к событиям" id="msg_share_activities" />
   <string src="Опубликовать список Друзей" id="msg_share_friends_list" />
   <string src="Идентификатор входа в сеть" id="msg_signin_id" />
-  <string src="Войти в сеть PlayStation™Network" id="0x8C0EB764" />
+  <string src="Войти в сеть PlayStation™Network" id="msg_signin_psn" />
 </stringset>

@@ -33,7 +33,7 @@
   <string src="メディア転送設定" id="msg_media_forwarding_settings" />
   <string src="メッセージ" id="msg_message" />
   <string src="1分" id="0x7D9EEEB2" />
-  <string src="%1分" id="0x04A9BD22" />
+  <string src="%1分" id="msg_minutes_variable" />
   <string src="モバイルネットワーク" id="msg_mobile_network" />
   <string src="NATタイプ" id="msg_nat_type" />
   <string src="履歴はありません。" id="msg_no_history" />
@@ -61,7 +61,7 @@
   <string src="システム情報" id="msg_system_information" />
   <string src="システムソフトウェア" id="msg_system_software" />
   <string src="時間" id="msg_time" />
-  <string src="タイプ %1" id="0xE1E9CDFA" />
+  <string src="タイプ %1" id="msg_type_variable" />
   <string src="未設定" id="0x033882EE" />
   <string src="アップデート" id="msg_update_vb" />
   <string src="アップロード" id="msg_upload" />

@@ -151,7 +151,7 @@
   <string src="Valitse PS4™-järjestelmässä [Asetukset] &gt; [Etäkäyttöyhteyden asetukset] &gt; [Lisää laite] ja anna sitten näytössä näkyvä numero seuraavaan kenttään." id="0x48C77813" />
   <string src="Hyvä" id="msg_quality_high" />
   <string src="Takakosketusalue" id="msg_rear_touch_pad" />
-  <string src="Rekisteröi" id="0x2225E0F2" />
+  <string src="Rekisteröi" id="msg_register_vb" />
   <string src="Rekisteröidään..." id="0xF83D2B89" />
   <string src="Etäkäyttö" id="msg_remote_play" />
   <string src="PS4™-järjestelmään ei saatu yhteyttä.&#xA;Aloita etäkäyttö sulkemalla sellaiset PS4™-järjestelmän sovellukset ja ominaisuudet, joita ei voida käyttää etäkäytön kanssa." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="Suuri (720p)" id="0x24F1BCFB" />
   <string src="Pieni (360p)" id="0xA62E5364" />
   <string src="Vakio (540p)" id="0xD33C9F72" />
-  <string src="Jos palautat asetukset, tämän sovelluksen asetukset palautetaan oletusarvoihinsa." id="0xCD11DFE0" />
+  <string src="Jos palautat asetukset, tämän sovelluksen asetukset palautetaan oletusarvoihinsa." id="msg_restore_application_settings_info" />
   <string src="Palauta asetukset" id="msg_restore_settings" />
-  <string src="Palauta" id="0xC87291EE" />
-  <string src="Palautus valmis." id="0xCC9C1DF9" />
+  <string src="Palauta" id="msg_restore_vb" />
+  <string src="Palautus valmis." id="msg_restored" />
   <string src="Haku on ohitettu. Sinun on rekisteröitävä PS4™-järjestelmä tähän järjestelmään manuaalisesti.&#xA;&#xA;Valitse PS4™-järjestelmässä [Asetukset] &gt; [Etäkäyttöyhteyden asetukset] &gt; [Lisää laite] ja anna sitten näytössä näkyvä numero seuraavaan kenttään." id="0x9ADC864B" />
   <string src="Etsitään PS4™-järjestelmää..." id="msg_searching_ps4" />
   <string src="Etsitään läheltä..." id="0x19551EC9" />

@@ -2,7 +2,7 @@
 <stringset>
   <string src="Aceptar" id="msg_accept" />
   <string src="Atrás" id="msg_back" />
-  <string src="La carga de la batería está baja.&#xA;Conecta el adaptador AC." id="0x64E52B14" />
+  <string src="La carga de la batería está baja.&#xA;Conecta el adaptador AC." id="msg_battlevel_low_connect_acadaptor" />
   <string src="La carga de la batería está baja.&#xA;Conecta el adaptador AC y luego espera a que se cargue la batería.&#xA;&#xA;La actualización se iniciará automáticamente cuando el nivel de carga sea lo suficientemente alto para realizar la actualización." id="0x341316A3" />
   <string src="Cancelar" id="msg_cancel_vb" />
   <string src="Conecta el mando inalámbrico mediante un cable USB, y luego pulsa el botón PS." id="0xA3B857E9" />
@@ -22,7 +22,7 @@
   <string src="No se ha podido conectar al servidor." id="msg_error_connect_server" />
   <string src="Se ha producido un error grave.&#xA;Contacta a la asistencia técnica para obtener ayuda." id="0x65E8C179" />
   <string src="El archivo está dañado." id="msg_error_file_corrupted" />
-  <string src="No se ha podido encontrar el archivo de actualización." id="0x1BC79B39" />
+  <string src="No se ha podido encontrar el archivo de actualización." id="msg_error_find_update_file" />
   <string src="No se ha podido encontrar el archivo de actualización para la versión %1 o posterior." id="0x3D51E1F3" />
   <string src="No se puede acceder a la tarjeta PS Vita." id="0x97F5C722" />
   <string src="No se ha insertado ninguna tarjeta PS Vita." id="0x45CEF25C" />
@@ -34,7 +34,7 @@
   <string src="Este servidor se encuentra fuera de servicio por motivos de mantenimiento." id="msg_error_server_maintenance" />
   <string src="Se ha producido un error grave en el software del sistema.&#xA;El sistema se reiniciará." id="0xF91B07B7" />
   <string src="Se ha producido un error del software del sistema.&#xA;El sistema se ha iniciado en modo seguro.&#xA;&#xA;Para resolver el problema, selecciona un elemento en el menú de la siguiente pantalla." id="0x40A9F32D" />
-  <string src="Este software del sistema no puede usarse con este sistema." id="0x5E4B250A" />
+  <string src="Este software del sistema no puede usarse con este sistema." id="msg_error_updatefile_wrong_region" />
   <string src="Formatear tarjeta de memoria" id="msg_format_mc" />
   <string src="Todos los datos de la tarjeta de memoria se eliminarán.&#xA;¿Seguro que quieres continuar?" id="0xBFC9F606" />
   <string src="Todos los datos de las tarjetas de memoria (internas y extraíbles) se eliminarán.&#xA;¿Deseas continuar?" id="0xC6EEDE60" />
@@ -46,16 +46,16 @@
   <string src="No" id="msg_no" />
   <string src="No aceptar" id="msg_not_accept" />
   <string src="OK" id="msg_ok" />
-  <string src="Preparando..." id="0x110D24DB" />
+  <string src="Preparando..." id="msg_preparing" />
   <string src="Reconstruir la base de datos puede tardar varias horas.&#xA;¿Seguro que quieres continuar?" id="0x119D4699" />
   <string src="Se necesita una tarjeta PS Vita con la versión %1 o superior del archivo de actualización." id="0x39497B68" />
   <string src="Restaurar el sistema" id="msg_restore_system" />
   <string src="Los siguientes ajustes volverán a sus valores predeterminados y se eliminarán los datos del almacenamiento del sistema.&#xA;¿Seguro que quieres continuar?" id="msg_restore_system_conf" />
   <string src="Restaurando...&#xA;No apagues el sistema." id="msg_restoring_notice" />
-  <string src="Modo seguro" id="0x20E507D9" />
+  <string src="Modo seguro" id="msg_safe_mode" />
   <string src="* Debes usar los botones del sistema para navegar en este menú." id="0x206E7194" />
-  <string src="Reconstruye base de datos" id="0x277AF085" />
-  <string src="Reinicia el sistema" id="0x41F07F84" />
+  <string src="Reconstruye base de datos" id="msg_safemode_rebuild_database" />
+  <string src="Reinicia el sistema" id="msg_safemode_restart_system" />
   <string src="Actualización del sistema" id="msg_system_update" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
@@ -67,8 +67,8 @@
   <string src="Actualizar mediante una conexión a un PC" id="msg_update_pc" />
   <string src="Actualizar mediante una conexión a un sistema PS3™" id="msg_update_ps3" />
   <string src="Actualizar software del sistema" id="msg_update_system_software" />
-  <string src="Actualizar desde dispositivo de almacenamiento USB" id="0xA71C4358" />
-  <string src="Conecta un dispositivo de almacenamiento USB que contiene un archivo de actualización para la versión %1 o posterior.&#xA;Puede retirarse el mando inalámbrico.&#xA;Puedes descargar el archivo de actualización desde el sitio web de Sony Interactive Entertainment." id="0xE6CF0DB6" />
+  <string src="Actualizar desde dispositivo de almacenamiento USB" id="msg_update_usb_storage" />
+  <string src="Conecta un dispositivo de almacenamiento USB que contiene un archivo de actualización para la versión %1 o posterior.&#xA;Puede retirarse el mando inalámbrico.&#xA;Puedes descargar el archivo de actualización desde el sitio web de Sony Interactive Entertainment." id="msg_update_usb_storage_guide" />
   <string src="Actualizar" id="msg_update_vb" />
   <string src="Versión %1" id="msg_version_variable" />
   <string src="Espera un momento..." id="msg_wait" />

@@ -3,13 +3,13 @@
   <string src="Haluatko peruuttaa panoraamakuvan luomisen?" id="0xDB8748F7" />
   <string src="Luodaan panoraamakuvaa..." id="msg_creating_panoramic_image" />
   <string src="Panoraamakuvaa ei voitu luoda." id="0x0EA63FB7" />
-  <string src="Järjestelmän muisti on loppumassa." id="0x07E31811" />
+  <string src="Järjestelmän muisti on loppumassa." id="msg_error_low_system_memory" />
   <string src="Muistikorttia ei voida käyttää." id="0xC1DD3600" />
   <string src="Tarvitset muistikortin tämän sovelluksen käyttämiseksi.&#xA;Voit ottaa valokuvia tämän järjestelmän kameralla muistikortille ja tuoda kuvat PS3™-järjestelmästä tai tietokoneelta." id="0x0937BB56" />
   <string src="Sijaintitietojen hakeminen epäonnistui.&#xA;Yhdistä tämä järjestelmä Internetiin ja valitse sitten [Yritä uudelleen].&#xA;&#xA;Sijaintitietoja ei voida hakea alueilla, joissa ei ole Wi-Fi-sijaintipalveluja." id="0x1F2B913E" />
   <string src="Sijaintitietojen hakeminen epäonnistui.&#xA;Yhdistä tämä järjestelmä Internetiin tai siirry ulkotiloihin, jossa häiriöitä on mahdollisimman vähän, ja valitse sitten [Yritä uudelleen].&#xA;Ilman Internet-yhteyttä sijaintitietojen hakeminen voi kestää useita minuutteja." id="0xA249FC93" />
   <string src="Virhe on tapahtunut." id="msg_error_occurred" />
-  <string src="Tätä kuvaa ei voi näyttää." id="0x35F8E580" />
+  <string src="Tätä kuvaa ei voi näyttää." id="msg_error_play_this_image" />
   <string src="Kuvaa ei voitu tallentaa." id="0x640EE6A7" />
   <string src="Tämä järjestelmä ei ole oikein päin." id="0xEE40D220" />
   <string src="Vapaa muotoilu" id="0x667764E6" />
@@ -37,7 +37,7 @@
   <string src="Sommittele kuvien reunat päällekkäin noin 1/3 verran ja paina R-näppäintä." id="0x5F8198E0" />
   <string src="Kohdista näkymä siten, että se sopii kehykseen." id="0x682CAB4D" />
   <string src="Pysty" id="msg_vertical" />
-  <string src="Luo pystysuuntainen panoraamakuva ottamalla enintään %1 kuvaa." id="0x7F406F43" />
+  <string src="Luo pystysuuntainen panoraamakuva ottamalla enintään %1 kuvaa." id="msg_vertical_info" />
   <string src="Korkea ja leveä" id="0x394E64BA" />
   <string src="Luo korkea ja leveä panoraamakuva ottamalla enintään %1 kuvaa." id="0xEBB43374" />
 </stringset>

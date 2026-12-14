@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Tietoja PlayStation™Network-verkosta" id="0xD9934F0C" />
+  <string src="Tietoja PlayStation™Network-verkosta" id="msg_about_psn" />
   <string src="PlayStation™Network on verkkopalvelu, jolla saat lisää sisältöä PlayStation®-tuotteisiin.&#xA;&#xA;Luomalla Sony Entertainment Network -tilin ja kirjautumalla sisään PlayStation™Network-verkkoon tilin haltija voi suorittaa seuraavia toimenpiteitä:" id="0x93BF7876" />
   <string src="Chattailla tai vaihtaa viestejä muiden pelaajien kanssa" id="0x4184C1B6" />
   <string src="Ystävystyä muihin pelaajiin" id="0xB0EDC2CF" />

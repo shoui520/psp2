@@ -25,7 +25,7 @@
   <string src="Obtendo dados de localização...&#xA;Aguarde." id="msg_obtaining_location_data" />
   <string src="Fotos" id="msg_photos" />
   <string src="Tentar novamente" id="msg_retry_vb" />
-  <string src="O uso dos recursos de bate-papo e mensagem desse aplicativo não é permitido na sua conta." id="0xA1C22C6D" />
+  <string src="O uso dos recursos de bate-papo e mensagem desse aplicativo não é permitido na sua conta." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Devido a restrições de idade, você não pode usar os recursos da PlayStation™Network nesse aplicativo." id="0x8F07A8DC" />
   <string src="Ainda não há conteúdo disponível." id="0xE0B62D22" />
 </stringset>

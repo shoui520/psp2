@@ -16,12 +16,12 @@
   <string src="Se ha enviado un mensaje de correo electrónico a &quot;%1&quot;.&#xA;Sigue las instrucciones del mensaje para completar el proceso." id="0x353BC01D" />
   <string src="Se enviará un mensaje desde PlayStation™Network a la siguiente dirección de correo electrónico.&#xA;Sigue las instrucciones del mensaje para cambiar la contraseña usando un PC." id="0x0966AF96" />
   <string src="Introduce una contraseña y asegúrate de que cumple los siguientes requisitos." id="0x21FE7D2C" />
-  <string src="La información que has introducido no se puede usar." id="0x305E6DDF" />
+  <string src="La información que has introducido no se puede usar." id="msg_error_cannot_use_information" />
   <string src="No se ha verificado la dirección de correo electrónico. Se ha enviado un mensaje de correo electrónico a &quot;%1&quot;. Sigue las instrucciones del mensaje para completar el proceso." id="0x3ACC69B1" />
-  <string src="Has introducido un carácter no válido." id="0xD25537E8" />
+  <string src="Has introducido un carácter no válido." id="msg_error_invalid_character" />
   <string src="Se han modificado los Términos de servicio, el Acuerdo de usuario y la Política de privacidad.&#xA;Para iniciar sesión, debes aceptar nuevamente los Términos de servicio, el Acuerdo de usuario y la Política de privacidad." id="0x34055AB3" />
   <string src="No puedes realizar esta operación con tu cuenta (subcuenta). Debes pedirle al titular de la cuenta principal asociada.&#xA;&#xA;＜Nota para el padre o tutor＞&#xA;Si no sabes la contraseña de la subcuenta, inicia sesión con la cuenta principal desde tu sistema PS3™ o bien en este sitio web desde un PC, y luego restablece la contraseña de la subcuenta.&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
-  <string src="El ID de inicio de sesión (dirección de correo electrónico) no es correcto." id="0x462FD403" />
+  <string src="El ID de inicio de sesión (dirección de correo electrónico) no es correcto." id="msg_error_wrong_email_address" />
   <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
   <string src="Idioma" id="msg_language" />
   <string src="MM" id="msg_mm" />
@@ -31,16 +31,16 @@
   <string src="＜Avisos＞" id="msg_notices" />
   <string src="Si seleccionas [OK] en esta pantalla, se enviará un mensaje de correo electrónico a &quot;%1&quot;.&#xA;Sigue las instrucciones del mensaje para cambiar la contraseña usando un PC." id="0x8F322688" />
   <string src="Vuelve a introducir la contraseña" id="msg_password_reenter" />
-  <string src="Introduce al menos ocho caracteres." id="0xFE9BC4DB" />
-  <string src="* Usa al menos ocho caracteres que contengan tanto números como letras" id="0x0D7F17E3" />
-  <string src="Usa al menos una letra y un número." id="0xBDC9EA3D" />
-  <string src="No uses la misma letra o el mismo número tres veces seguidas." id="0x60695FB3" />
-  <string src="Debes introducir la contraseña correctamente dos veces." id="0x33750881" />
-  <string src="Se distingue entre las letras mayúsculas y minúsculas." id="0x6C6D342D" />
-  <string src="No uses tu ID de inicio de sesión (dirección de correo electrónico) o ID online." id="0xA7DA53ED" />
-  <string src="No reutilice ninguna contraseña que esté usando en otras cuentas y servicios." id="0x9F38B5A5" />
+  <string src="Introduce al menos ocho caracteres." id="msg_pw_notice1" />
+  <string src="* Usa al menos ocho caracteres que contengan tanto números como letras" id="msg_pw_notice12_short" />
+  <string src="Usa al menos una letra y un número." id="msg_pw_notice2" />
+  <string src="No uses la misma letra o el mismo número tres veces seguidas." id="msg_pw_notice3" />
+  <string src="Debes introducir la contraseña correctamente dos veces." id="msg_pw_notice4" />
+  <string src="Se distingue entre las letras mayúsculas y minúsculas." id="msg_pw_notice5" />
+  <string src="No uses tu ID de inicio de sesión (dirección de correo electrónico) o ID online." id="msg_pw_notice6" />
+  <string src="No reutilice ninguna contraseña que esté usando en otras cuentas y servicios." id="msg_pw_notice7" />
   <string src="La nueva contraseña debe ser diferente a tu contraseña anterior." id="0x9BF6DAD5" />
-  <string src="Vuelve a introducir tu contraseña y asegúrate de que cumple los siguientes requisitos:" id="0x970B278B" />
+  <string src="Vuelve a introducir tu contraseña y asegúrate de que cumple los siguientes requisitos:" id="msg_reenter_pw_conditions" />
   <string src="Actualizar" id="msg_refresh_vb" />
   <string src="Se ha cambiado tu contraseña." id="0x3D421641" />
   <string src="Enviar de nuevo el mensaje" id="msg_send_message_again" />

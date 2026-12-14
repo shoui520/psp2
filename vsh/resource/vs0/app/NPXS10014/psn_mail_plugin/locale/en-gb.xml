@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Accept This Game Alert" id="0xF61D18D6" />
-  <string src="Add Recipient" id="0xF92C8D5D" />
+  <string src="Add Recipient" id="msg_add_to" />
   <string src="Add" id="msg_add_vb" />
   <string src="Press and hold the PS button until the quick menu is displayed, and then turn off [Disable Microphone]." id="0xC6846CC4" />
   <string src="*" id="msg_asterisk" />
@@ -10,69 +10,69 @@
   <string src="Change Title" id="msg_change_title" />
   <string src="Clear All" id="msg_clear_all" />
   <string src="Create Message" id="msg_create_message" />
-  <string src="The selected messages will be deleted." id="0x7179714B" />
-  <string src="This message will be deleted." id="0xAE4AD722" />
+  <string src="The selected messages will be deleted." id="msg_delete_message_conf" />
+  <string src="This message will be deleted." id="msg_delete_this_message_conf" />
   <string src="Sent from a PS3™ system." id="0x415CD0EE" />
   <string src="Downloading..." id="msg_downloading" />
   <string src="Elapsed Time" id="msg_elapsed_time" />
-  <string src="Enter the online ID." id="0x5705C250" />
+  <string src="Enter the online ID." id="msg_enter_onlineid" />
   <string src="Enter a title." id="msg_enter_title" />
   <string src="Cannot add a blocked player to recipients." id="0xB84276B7" />
   <string src="Could not add recipients." id="0x10285DAD" />
-  <string src="You must sign in to PlayStation™Network to use this application." id="0xF7B36199" />
+  <string src="You must sign in to PlayStation™Network to use this application." id="msg_error_application_signin_required" />
   <string src="Could not change the title." id="0xA4C20057" />
-  <string src="Could not delete some messages." id="0xA98137E7" />
-  <string src="Could not delete this message." id="0x3FFE70A6" />
+  <string src="Could not delete some messages." id="msg_error_delete_some_messages" />
+  <string src="Could not delete this message." id="msg_error_delete_this_message" />
   <string src="Could not join the game session.&#xA;The game session does not exist." id="0xC13237B6" />
-  <string src="System memory is low." id="0x07E31811" />
-  <string src="The file you are trying to send has been deleted." id="0x0FF29FE2" />
+  <string src="System memory is low." id="msg_error_low_system_memory" />
+  <string src="The file you are trying to send has been deleted." id="msg_error_message_file_deleted" />
   <string src="The attached file is too large." id="msg_error_message_file_size_over" />
-  <string src="The following online ID is not registered.&#xA;Check that you have entered the correct online ID." id="0x74D14C19" />
+  <string src="The following online ID is not registered.&#xA;Check that you have entered the correct online ID." id="msg_error_message_wrong_online_id" />
   <string src="No memory card is inserted." id="msg_error_no_mc" />
   <string src="No microphone connected." id="msg_error_no_microphone" />
-  <string src="An error has occurred in the following application." id="0x6EC23E40" />
-  <string src="An error has occurred.&#xA;Restart this system." id="0xC632C7BA" />
+  <string src="An error has occurred in the following application." id="msg_error_occurred_following_application" />
+  <string src="An error has occurred.&#xA;Restart this system." id="msg_error_occurred_restart_system" />
   <string src="To record a voice message, you must close the [Party] application." id="0x99B38383" />
   <string src="To play the voice message, you must close the [Party] application." id="0x34E0C5B7" />
   <string src="The party you have chosen no longer exists." id="0xC3B97034" />
-  <string src="Cannot display this image." id="0x35F8E580" />
-  <string src="Could not refresh." id="0x5514BA2D" />
+  <string src="Cannot display this image." id="msg_error_play_this_image" />
+  <string src="Could not refresh." id="msg_error_refresh_failed" />
   <string src="Could not save the image." id="0x640EE6A7" />
-  <string src="Could not send the message." id="0x2C7000CB" />
+  <string src="Could not send the message." id="msg_error_send_message" />
   <string src="The file is not compatible with this application." id="0xF98E171F" />
   <string src="Every Hour" id="msg_every_one_hour" />
   <string src="Every %1 Minutes" id="msg_every_variable_minutes" />
   <string src="Expires %1" id="msg_expire_variable" />
-  <string src="Important Notifications" id="0x72B55952" />
+  <string src="Important Notifications" id="msg_folder_imporatant_notices" />
   <string src="Friends" id="msg_friends" />
   <string src="This game alert cannot be accepted from this system." id="0xAAF5E15D" />
-  <string src="This item is no longer available." id="0xD248462C" />
+  <string src="This item is no longer available." id="msg_invalid_this_file" />
   <string src="Invitations" id="msg_invitations" />
   <string src="Join This Party" id="msg_join_this_party" />
   <string src="Join This Game Session" id="0x8B86CCB8" />
   <string src="Messages" id="msg_messages" />
   <string src="The microphone is disabled." id="0xFFE1B931" />
-  <string src="You can send messages to other players who are using PlayStation™Network.&#xA;Sign up for PlayStation™Network to use [Messages]." id="0x85F15F9A" />
-  <string src="Add the players you want to send the message to." id="0xB5723303" />
+  <string src="You can send messages to other players who are using PlayStation™Network.&#xA;Sign up for PlayStation™Network to use [Messages]." id="msg_no_account_signup_messages" />
+  <string src="Add the players you want to send the message to." id="msg_no_destination_address" />
   <string src="There are no messages." id="msg_no_message" />
   <string src="Notifications from This System" id="0x64C716E0" />
   <string src="Off" id="msg_off" />
   <string src="Game Alerts" id="0xC554D33C" />
   <string src="Online ID" id="msg_online_id" />
-  <string src="Enter from 3 to 16 characters." id="0xE38ABDC6" />
-  <string src="You can use letters, numbers, hyphens (-) and underscores (_)." id="0xF95C5E43" />
-  <string src="The first character must be a letter." id="0x780F5C22" />
+  <string src="Enter from 3 to 16 characters." id="msg_online_id_notice12" />
+  <string src="You can use letters, numbers, hyphens (-) and underscores (_)." id="msg_online_id_notice2" />
+  <string src="The first character must be a letter." id="msg_online_id_notice3" />
   <string src="Party" id="msg_party_party" />
   <string src="Play" id="msg_play" />
   <string src="Play Voice Message" id="msg_play_voice" />
   <string src="Players in Game Session" id="0x06FA09E9" />
   <string src="Players in Party" id="0x9363C04A" />
   <string src="This game session cannot be joined from this system." id="0xCDB7ACFA" />
-  <string src="Receive Automatically" id="0x716CDCFA" />
+  <string src="Receive Automatically" id="msg_recieve_automatically" />
   <string src="Record" id="msg_record" />
   <string src="Record Voice Message" id="msg_record_voice" />
-  <string src="Please enter the online ID again, making sure it meets the following conditions:" id="0x61E9A49C" />
-  <string src="Saving...&#xA;Please wait." id="0x626B14CA" />
+  <string src="Please enter the online ID again, making sure it meets the following conditions:" id="msg_reenter_online_id_conditions" />
+  <string src="Saving...&#xA;Please wait." id="msg_saving_pls_wait" />
   <string src="%1 sec" id="0xD956A0D8" />
   <string src="Select Image" id="msg_select_image" />
   <string src="You can select up to %1 players." id="0x59CAB969" />
@@ -85,9 +85,9 @@
   <string src="Take Photo" id="msg_take_photo" />
   <string src="Player" id="msg_title_player" />
   <string src="To" id="msg_to" />
-  <string src="Use of this application's chat and messaging features is not allowed for your account." id="0xA1C22C6D" />
+  <string src="Use of this application's chat and messaging features is not allowed for your account." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Updated" id="msg_updated" />
   <string src="View All" id="msg_view_all" />
   <string src="View" id="msg_view_vb" />
-  <string src="Create Message" id="0x5FCEE72E" />
+  <string src="Create Message" id="msg_write_message" />
 </stringset>

@@ -25,7 +25,7 @@
   <string src="Hämtar platsdata...&#xA;Vänta." id="msg_obtaining_location_data" />
   <string src="Foton" id="msg_photos" />
   <string src="Försök igen" id="msg_retry_vb" />
-  <string src="Ditt konto får inte använda den här applikationens funktioner för chatt och meddelanden." id="0xA1C22C6D" />
+  <string src="Ditt konto får inte använda den här applikationens funktioner för chatt och meddelanden." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="På grund av åldersbegränsningar får du inte använda PlayStation™Network-funktionerna i den här applikationen." id="0x8F07A8DC" />
   <string src="Det finns inget innehåll tillgängligt ännu." id="0xE0B62D22" />
 </stringset>

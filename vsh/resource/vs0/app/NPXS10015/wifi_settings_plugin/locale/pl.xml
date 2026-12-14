@@ -8,7 +8,7 @@
   <string src="Naciśnij i przytrzymaj &quot;przycisk AOSS&quot; punktu dostępu, dopóki wskaźnik AOSS nie zacznie migać.&#xA;Jeżeli przycisk nie zostanie naciśnięty w ciągu 2 min, nastąpi anulowanie operacji." id="0x04FCB32B" />
   <string src="Punkty dostępu" id="msg_ap" />
   <string src="Wyświetla zapisane i znajdujące się w pobliżu punkty dostępu." id="msg_ap_info" />
-  <string src="Wprowadź hasło punktu dostępu." id="0x8C361518" />
+  <string src="Wprowadź hasło punktu dostępu." id="msg_ap_password_enter" />
   <string src="Zapisywanie ukończone." id="0xA1A3E3D7" />
   <string src="Zapisywanie ukończone.&#xA;Punkt dostępu zostanie ponownie uruchomiony. Przygotowanie punktu dostępu do pracy może potrwać chwilę." id="0xA99C2AAB" />
   <string src="Automatyczne" id="msg_automatic" />
@@ -21,16 +21,16 @@
   <string src="Podłącz kabel sieciowy do tego systemu." id="0x25D12C74" />
   <string src="Połącz" id="msg_connect_vb" />
   <string src="Połączono. (%1)" id="msg_connected" />
-  <string src="Połączono w trybie ad hoc." id="0xB067F014" />
+  <string src="Połączono w trybie ad hoc." id="msg_connected_adhoc" />
   <string src="Łączenie...(%1)" id="msg_connecting" />
-  <string src="Łączenie z punktem dostępu..." id="0xC692B45C" />
+  <string src="Łączenie z punktem dostępu..." id="msg_connecting_ap" />
   <string src="Metoda połączenia" id="msg_connection_method" />
   <string src="Szybkość połączenia (pobieranie)*" id="msg_connection_speed_download" />
-  <string src="* Szybkości połączenia są wielkościami szacunkowymi." id="0x5A46D2FC" />
+  <string src="* Szybkości połączenia są wielkościami szacunkowymi." id="msg_connection_speed_indemnity" />
   <string src="Szybkość połączenia (przesyłanie)*" id="msg_connection_speed_upload" />
-  <string src="Testowanie połączenia ukończone." id="0x648AF0AF" />
+  <string src="Testowanie połączenia ukończone." id="msg_connection_test_completed" />
   <string src="Brama domyślna" id="msg_default_gateway" />
-  <string src="Ten punkt dostępu zostanie usunięty." id="0xE34F6AFB" />
+  <string src="Ten punkt dostępu zostanie usunięty." id="msg_delete_this_ap_conf" />
   <string src="Nazwa hosta DHCP" id="msg_dhcp_host_name" />
   <string src="Ustawienia serwera DNS" id="msg_dns_settings" />
   <string src="Nie łącz się automatycznie z tym punktem dostępu" id="msg_do_not_connect_ap_automatically" />
@@ -49,7 +49,7 @@
   <string src="Wprowadzone informacje są nieprawidłowe.&#xA;Należy wprowadzić liczbę od %1 do %2." id="0x41AC2D86" />
   <string src="Wprowadzone informacje są nieprawidłowe.&#xA;Hasło musi zawierać 10 lub 26 cyfr szesnastkowych (0–9, a–f i A–F), albo 5 lub 13 znaków w formacie ASCII (litery, cyfry i symbole)." id="0xEB96F41C" />
   <string src="Wprowadzone informacje są nieprawidłowe.&#xA;Hasło musi zawierać 64 cyfry szesnastkowe (0–9, a–f i A–F), albo od 8 do 63 znaków w formacie ASCII (litery, cyfry i symbole)." id="0xC3E0306A" />
-  <string src="Wprowadzono nieprawidłowy znak." id="0xD25537E8" />
+  <string src="Wprowadzono nieprawidłowy znak." id="msg_error_invalid_character" />
   <string src="Wprowadzono nieprawidłowy znak.&#xA;Należy użyć znaków w formacie ASCII (litery, cyfry i symbole)." id="0xF28B37FB" />
   <string src="Wprowadzono nieprawidłowy znak.&#xA;Należy użyć cyfr i kropek (.)." id="0x8AEB7905" />
   <string src="Nie można uzyskać adresu IP w określonym czasie." id="0xF2A5DACD" />
@@ -82,15 +82,15 @@
   <string src="Nazwa" id="msg_name" />
   <string src="Nazwa:" id="0x6CB9864E" />
   <string src="Typ NAT" id="msg_nat_type" />
-  <string src="Jeżeli typ NAT to 3, dostęp do funkcji sieciowych systemu może być ograniczony. Informacje szczegółowe znajdują się w podręczniku użytkownika." id="0xAC3B04D3" />
+  <string src="Jeżeli typ NAT to 3, dostęp do funkcji sieciowych systemu może być ograniczony. Informacje szczegółowe znajdują się w podręczniku użytkownika." id="msg_nat_type3_info" />
   <string src="Sieć" id="msg_network" />
   <string src="Dalej" id="msg_next" />
   <string src="Brak" id="msg_none" />
-  <string src="Nie połączono.&#xA;[Tryb samolotowy] jest włączony." id="0x72209FA4" />
-  <string src="Nie połączono.&#xA;Nie można połączyć się z żadnym z zapisanych punktów dostępu." id="0x2B061434" />
+  <string src="Nie połączono.&#xA;[Tryb samolotowy] jest włączony." id="msg_not_connected_airplanemode" />
+  <string src="Nie połączono.&#xA;Nie można połączyć się z żadnym z zapisanych punktów dostępu." id="msg_not_connected_ap_not_found" />
   <string src="Nie połączono" id="0xF8D7E8CF" />
   <string src="Uzyskaj adres IP" id="msg_obtain_ipaddress" />
-  <string src="Uzyskiwanie adresu IP..." id="0xDF322BF4" />
+  <string src="Uzyskiwanie adresu IP..." id="msg_obtaining_ipaddress" />
   <string src="Wył." id="msg_off" />
   <string src="Kod PIN:" id="0x2C798777" />
   <string src="Port" id="msg_port" />
@@ -104,7 +104,7 @@
   <string src="Rakuraku WLAN Start" id="msg_rakurakuwlanstart" />
   <string src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0x8EB2ABD7" />
   <string src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0xEA9809F3" />
-  <string src="Używany router może nie obsługiwać częściowych adresów IP i dostęp do niektórych funkcji sieciowych systemu może być ograniczony. Aby uzyskać szczegółowe informacje, skontaktuj się z producentem routera." id="0xC51B5D1B" />
+  <string src="Używany router może nie obsługiwać częściowych adresów IP i dostęp do niektórych funkcji sieciowych systemu może być ograniczony. Aby uzyskać szczegółowe informacje, skontaktuj się z producentem routera." id="msg_router_no_ipfragments_info" />
   <string src="Zapisz automatycznie punkt dostępu" id="msg_save_ap_automatically" />
   <string src="Zapisz ręcznie punkt dostępu" id="msg_save_ap_manually" />
   <string src="Wyszukiwanie..." id="msg_searching" />
@@ -120,7 +120,7 @@
   <string src="Maska podsieci" id="msg_subnetmask" />
   <string src="Sukces" id="msg_successful" />
   <string src="★ USB Ethernet" id="msg_tool_usb_ethernet" />
-  <string src="Typ %1" id="0xE1E9CDFA" />
+  <string src="Typ %1" id="msg_type_variable" />
   <string src="%1 kb/s" id="0x47630BD7" />
   <string src="%1 Mb/s" id="0x7D3C5C5A" />
   <string src="Używaj" id="msg_use" />
@@ -131,10 +131,10 @@
   <string src="WEP" id="msg_wep" />
   <string src="Wi-Fi" id="msg_wifi" />
   <string src="Ustawienia sieci Wi-Fi" id="msg_wifi_settings" />
-  <string src="WPA2-PSK (AES)" id="0x4820E8AD" />
-  <string src="WPA2-PSK (TKIP)" id="0xCE8D3F9E" />
-  <string src="WPA-PSK (AES)" id="0x26D7BDCB" />
-  <string src="WPA-PSK (TKIP)" id="0xF3A9C70C" />
+  <string src="WPA2-PSK (AES)" id="msg_wpa2psk_aes" />
+  <string src="WPA2-PSK (TKIP)" id="msg_wpa2psk_tkip" />
+  <string src="WPA-PSK (AES)" id="msg_wpapsk_aes" />
+  <string src="WPA-PSK (TKIP)" id="msg_wpapsk_tkip" />
   <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
   <string src="WPS" id="msg_wps" />
   <string src="Naciśnij przycisk WPS punktu dostępu.&#xA;Jeśli przycisk nie zostanie naciśnięty w ciągu 2 min, zapisywanie zostanie anulowane." id="0xE95A0234" />

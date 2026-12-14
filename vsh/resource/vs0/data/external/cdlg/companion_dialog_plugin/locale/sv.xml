@@ -25,7 +25,7 @@
   <string src="Det går inte att logga in på PS4™-systemet.&#xA;Högst 4 personer kan vara inloggade på PS4™-systemet samtidigt." id="0x7315D978" />
   <string src="Igång" id="msg_powered_on" />
   <string src="Välj [Inställningar] &gt; [Inställningar för anslutning till fjärrspel] &gt; [Lägg till enhet] på PS4™-systemet och ange sedan det nummer som visas i följande fält:" id="0x48C77813" />
-  <string src="Registrera" id="0x2225E0F2" />
+  <string src="Registrera" id="msg_register_vb" />
   <string src="Registrerar..." id="0xF83D2B89" />
   <string src="Söker efter PS4™-systemet..." id="msg_searching_ps4" />
   <string src="Kan inte hitta något PS4™-system." id="0x2042087F" />

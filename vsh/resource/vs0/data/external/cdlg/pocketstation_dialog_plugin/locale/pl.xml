@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Zmień" id="0xC42E7497" />
+  <string src="Zmień" id="msg_change_vb" />
   <string src="Nie można uzyskać dostępu do karty pamięci." id="0xC1DD3600" />
   <string src="Pełny" id="msg_full" />
   <string src="Wskazówka" id="msg_hint" />
@@ -23,7 +23,7 @@
   <string src="" id="0x6C32A953" />
   <string src="" id="0x2C66955A" />
   <string src="Czy chcesz zapisać ten zrzut ekranu na karcie pamięci?" id="0xA797D183" />
-  <string src="Zapisywanie...&#xA;Czekaj." id="0x626B14CA" />
+  <string src="Zapisywanie...&#xA;Czekaj." id="msg_saving_pls_wait" />
   <string src="Tryb ekranu" id="msg_screen_mode" />
   <string src="Zrzut ekranu" id="msg_screenshot" />
   <string src="Ustawienia" id="msg_settings" />

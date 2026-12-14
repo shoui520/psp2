@@ -16,12 +16,12 @@
   <string src="An email message has been sent to &quot;%1&quot;.&#xA;Follow the instructions in the message to complete the process." id="0x353BC01D" />
   <string src="A message will be sent from PlayStation™Network to the following email address.&#xA;Follow the instructions in the message to change the password using a PC." id="0x0966AF96" />
   <string src="Please enter a password, making sure it meets the following conditions." id="0x21FE7D2C" />
-  <string src="The information you entered cannot be used." id="0x305E6DDF" />
+  <string src="The information you entered cannot be used." id="msg_error_cannot_use_information" />
   <string src="The email address has not been verified. An email message was sent to &quot;%1&quot;. Follow the instructions in the message to complete the process." id="0x3ACC69B1" />
-  <string src="You have entered an invalid character." id="0xD25537E8" />
+  <string src="You have entered an invalid character." id="msg_error_invalid_character" />
   <string src="Terms of Service / User Agreement and Privacy Policy has been changed.&#xA;To sign in, you must accept the Terms of Service / User Agreement and Privacy Policy again." id="0x34055AB3" />
   <string src="You cannot perform this operation with your account (sub account). You must ask the holder of the associated master account.&#xA;&#xA;＜Note to parent or guardian＞&#xA;If you do not know the password for the sub account, sign in to your master account from your PS3™ system, or from the following website if using a PC, and then reset the sub account password.&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
-  <string src="The sign-in ID (email address) is not correct." id="0x462FD403" />
+  <string src="The sign-in ID (email address) is not correct." id="msg_error_wrong_email_address" />
   <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
   <string src="Language" id="msg_language" />
   <string src="MM" id="msg_mm" />
@@ -31,16 +31,16 @@
   <string src="＜Notices＞" id="msg_notices" />
   <string src="If you select [OK] on this screen, an email message will be sent to &quot;%1&quot;.&#xA;Follow the instructions in the message to change the password using a PC." id="0x8F322688" />
   <string src="Re-Enter Password" id="msg_password_reenter" />
-  <string src="Enter at least eight characters." id="0xFE9BC4DB" />
-  <string src="* Use at least eight characters consisting of both letters and numbers" id="0x0D7F17E3" />
-  <string src="Use at least one letter and one number." id="0xBDC9EA3D" />
-  <string src="Do not use the same letter or number three or more times in a row." id="0x60695FB3" />
-  <string src="You must enter the password correctly two times." id="0x33750881" />
-  <string src="Letters are case-sensitive." id="0x6C6D342D" />
-  <string src="Do not use your sign-in ID (email address) or online ID." id="0xA7DA53ED" />
-  <string src="Do not reuse a password that you are using for your other accounts and services." id="0x9F38B5A5" />
+  <string src="Enter at least eight characters." id="msg_pw_notice1" />
+  <string src="* Use at least eight characters consisting of both letters and numbers" id="msg_pw_notice12_short" />
+  <string src="Use at least one letter and one number." id="msg_pw_notice2" />
+  <string src="Do not use the same letter or number three or more times in a row." id="msg_pw_notice3" />
+  <string src="You must enter the password correctly two times." id="msg_pw_notice4" />
+  <string src="Letters are case-sensitive." id="msg_pw_notice5" />
+  <string src="Do not use your sign-in ID (email address) or online ID." id="msg_pw_notice6" />
+  <string src="Do not reuse a password that you are using for your other accounts and services." id="msg_pw_notice7" />
   <string src="The new password must be different from your previous password." id="0x9BF6DAD5" />
-  <string src="Please enter your password again, making sure it meets the following conditions:" id="0x970B278B" />
+  <string src="Please enter your password again, making sure it meets the following conditions:" id="msg_reenter_pw_conditions" />
   <string src="Refresh" id="msg_refresh_vb" />
   <string src="Your password has been changed." id="0x3D421641" />
   <string src="Send Message Again" id="msg_send_message_again" />

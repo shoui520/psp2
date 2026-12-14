@@ -36,11 +36,11 @@
     <texture origsize="31952" src="texture/0xB76FB04F.gim" compress="on" id="0xB76FB04F" type="texture/gim" />
   </texturetable>
   <styletable>
-    <style_button color="1, 1, 1, 1" id="0xF2752A93" bg_obj="button_obj" glow_obj="glow_obj">
+    <style_button color="1, 1, 1, 1" id="style_button_theme_data" bg_obj="button_obj" glow_obj="glow_obj">
       <planeobj texture0="0xA6B4269E" id="button_obj" />
       <planeobj texture0="0xECB8EAA5" blend="2" id="glow_obj" />
     </style_button>
-    <style_text textobj="textobj" id="0x8283E5EF">
+    <style_text textobj="textobj" id="style_text_theme_data">
       <textobj enlarge_font_size="0" font_size="22" color="1, 1, 1, 1" max_line_count="2" line_pitch="26" word_wrap="1" ellipsis="1" id="textobj" />
     </style_text>
     <style_plane color="1, 1, 1, 1" id="0x559E19AD" planeobj="plane_obj">
@@ -76,21 +76,21 @@
     <template fast_open="1" id="0xC5591F0D">
       <box style="_common_default_style_box" id="0xE7C2E4B3">
         <layout_box layout_type="2" adjust="0, 0" top_margin="110" space="18" size="820, 304" />
-        <group id="0x924617CB">
+        <group id="group_theme_data_0">
           <layout_hint align="0, 2" adjust="0, 1" anchor="0, 2" size="240, 0" />
-          <template_ref template="0xA3DEB845" />
+          <template_ref template="template_theme_data" />
         </group>
-        <group id="0xBFF29A68">
+        <group id="group_theme_data_1">
           <layout_hint align="0, 2" adjust="0, 1" anchor="0, 2" size="240, 0" />
-          <template_ref template="0xA3DEB845" />
+          <template_ref template="template_theme_data" />
         </group>
-        <group id="0xC4D94024">
+        <group id="group_theme_data_2">
           <layout_hint align="0, 2" adjust="0, 1" anchor="0, 2" size="240, 0" />
-          <template_ref template="0xA3DEB845" />
+          <template_ref template="template_theme_data" />
         </group>
       </box>
     </template>
-    <template fast_open="1" id="0xA3DEB845">
+    <template fast_open="1" id="template_theme_data">
       <group id="0x539B97DE">
         <layout_hint align="0, 2" anchor="0, 2" size="240, 142" />
         <plane style="0x559E19AD" id="0xD4D9295C">
@@ -102,18 +102,18 @@
         <plane style="0xA90BC37F" id="0xCB07092B">
           <layout_hint alpha="0" size="88, 72" />
         </plane>
-        <button sound="_common_sound_button_enter" style="0xF2752A93" id="0xE5F00D8C">
+        <button sound="_common_sound_button_enter" style="style_button_theme_data" id="button_theme_data">
           <layout_hint adjust="1, 1" />
         </button>
       </group>
-      <text style="0x8283E5EF" id="0x9CCA1A2F">
+      <text style="style_text_theme_data" id="text_theme_data">
         <layout_hint size="238, 0" align="0, 6" adjust="0, 2" anchor="0, 2" pos="0, -168" />
       </text>
     </template>
     <template fast_open="1" id="template_theme_list">
       <plane style="_common_style_plane_transparent" id="plane_theme_list">
         <layout_hint size="960, 448" />
-        <file_list style="0x7038364B" id="file_list_theme_list">
+        <file_list style="_common_style_file_list_transparent" id="file_list_theme_list">
           <layout_hint adjust="1, 1" />
         </file_list>
       </plane>
@@ -125,15 +125,15 @@
           <layout_box layout_type="2" adjust="0, 1" top_margin="12" space="18" size="820, 0" />
           <group id="group_theme_list_item_0">
             <layout_hint align="0, 2" adjust="0, 1" anchor="0, 2" size="240, 0" />
-            <template_ref template="0xA3DEB845" />
+            <template_ref template="template_theme_data" />
           </group>
           <group id="group_theme_list_item_1">
             <layout_hint align="0, 2" adjust="0, 1" anchor="0, 2" size="240, 0" />
-            <template_ref template="0xA3DEB845" />
+            <template_ref template="template_theme_data" />
           </group>
           <group id="group_theme_list_item_2">
             <layout_hint align="0, 2" adjust="0, 1" anchor="0, 2" size="240, 0" />
-            <template_ref template="0xA3DEB845" />
+            <template_ref template="template_theme_data" />
           </group>
         </box>
       </list_item>
@@ -212,7 +212,7 @@
         <text style="0x4CFAF662" id="0x5F62EDDF">
           <layout_hint size="470, 0" align="1, 6" adjust="0, 2" anchor="1, 2" pos="190, -63" />
         </text>
-        <text style="0x67F05A01" id="0xCE3BA39C">
+        <text style="_common_style_dialog_text" id="0xCE3BA39C">
           <layout_hint size="660, 0" align="0, 6" adjust="0, 2" anchor="0, 2" pos="0, -213" />
         </text>
       </group>

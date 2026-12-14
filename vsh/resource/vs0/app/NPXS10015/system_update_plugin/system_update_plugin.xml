@@ -4,44 +4,44 @@
     <page id="page_wizard_bg" />
     <page id="page_wizard_fg" />
     <page id="page_main">
-      <list_view style="style_list_view" id="0x45A27B38">
+      <list_view style="style_list_view" id="list_view_menu">
         <layout_hint alpha="1" align="0, 2, 0" size="960, 384, 0" id="landscape" pos="0, 176, 0" />
       </list_view>
     </page>
-    <page id="0x43BF9D88">
-      <text style="style_text_generic_page" id="0xA073F686" label="msg_wait">
+    <page id="page_checking_pup">
+      <text style="style_text_generic_page" id="text_checking_pup" label="msg_wait">
         <layout_hint size="780, 0, 0" align="0, 0, 0" adjust="2, 2, 0" id="0xDA39A3EE" pos="0, 8, 0" />
         <busyindicator style="_common_style_busyindicator_8" id="0x27779BD6" texture="_common_texture_busy">
           <layout_hint size="32, 32, 0" anchor="1, 5" pos="-24, 0, 0" />
         </busyindicator>
       </text>
     </page>
-    <page id="0xD1EB3E67">
-      <text style="style_text_generic_page" id="0x3E39BD88" label="msg_new_updatefile_found">
+    <page id="page_detected">
+      <text style="style_text_generic_page" id="text_detected" label="msg_new_updatefile_found">
         <layout_hint size="780, 0, 0" align="0, 1, 0" adjust="2, 2, 0" id="text_box_layout" pos="0, 8, 0" />
       </text>
-      <text style="style_text_generic_page" id="0x51245ADB" label="msg_version_variable">
+      <text style="style_text_generic_page" id="text_detected_pup_version" label="msg_version_variable">
         <layout_hint size="780, 0, 0" align="0, 2, 0" adjust="2, 2, 0" id="0xDA39A3EE" pos="0, -27, 0" />
       </text>
     </page>
-    <page id="0xEED3A907">
-      <text selection_mode="0" style="style_text_generic_page" id="0xF189211B" label="msg_wait">
+    <page id="page_checking_segment">
+      <text selection_mode="0" style="style_text_generic_page" id="text_checking_segment" label="msg_wait">
         <layout_hint size="780, 0, 0" align="0, 0, 0" adjust="2, 2, 0" id="0xDA39A3EE" pos="0, 8, 0" />
         <busyindicator style="_common_style_busyindicator_8" id="0xD64804C1" texture="_common_texture_busy">
           <layout_hint size="32, 32, 0" anchor="1, 5" pos="-24, 0, 0" />
         </busyindicator>
       </text>
     </page>
-    <page id="0xC3C7A681">
-      <rich_text style="0x44918D34" w_sbar_v="0x3C661BF9" id="0x00932326">
+    <page id="page_eula">
+      <rich_text style="rich_text_style_eula" w_sbar_v="scrollbar_eula" id="text_box_eula">
         <layout_hint align="0, 2" pos="0, 176" size="920, 448" />
-        <button style="style_button_footer" id="0x6A924E8D" label="msg_not_accept">
+        <button style="style_button_footer" id="button_eula_back" label="msg_not_accept">
           <layout_hint align="1, 1" adjust="2, 2" anchor="1, 2" />
         </button>
-        <button sound="_common_sound_button_enter" style="style_button_footer" id="0x02B5CB45" label="msg_accept">
+        <button sound="_common_sound_button_enter" style="style_button_footer" id="button_eula_next" label="msg_accept">
           <layout_hint align="2, 1" adjust="2, 2" anchor="2, 2" />
         </button>
-        <scrollbar_touch sound="sound_scrollbar_touch" style="0xF4A9A88F" id="0x3C661BF9">
+        <scrollbar_touch sound="sound_scrollbar_touch" style="0xF4A9A88F" id="scrollbar_eula">
           <layout_hint size="44, 0, 0" />
         </scrollbar_touch>
       </rich_text>
@@ -50,7 +50,7 @@
       <text style="style_text_generic_page" id="text_functionlist">
         <layout_hint size="960, 64, 0" align="0, 1, 0" adjust="2, 2, 0" id="type1" pos="0, 133, 0" />
       </text>
-      <plane style="0x7A10136A" id="0xFDACE89E">
+      <plane style="edge_style" id="0xFDACE89E">
         <layout_hint align="0, 2, 0" pos="0, 113, 0" size="834, 258, 0" />
       </plane>
       <scroll_view style="scroll_view_style" id="scroll_view_functionlist">
@@ -62,42 +62,42 @@
           </text>
         </box>
       </scroll_view>
-      <text style="0xAD0853BF" id="0x3497371D" label="msg_detailed_information_sce_site">
+      <text style="0xAD0853BF" id="text_box_detailed_site" label="msg_detailed_information_sce_site">
         <layout_hint size="830, 64, 0" align="0, 2, 0" adjust="0, 0, 0" id="0xDA39A3EE" pos="0, -144, 0" />
       </text>
     </page>
-    <page id="0x06E921FA">
-      <text style="style_text_generic_page" id="0x7AA84EF4" label="msg_update_conf">
+    <page id="page_start_update">
+      <text style="style_text_generic_page" id="text_start_update" label="msg_update_conf">
         <layout_hint size="780, 352, 0" align="0, 2, 0" adjust="0, 0, 0" id="text_box_layout" pos="0, 144, 0" />
       </text>
     </page>
-    <page id="0x2F3A480D">
-      <box id="0xA6B045A1">
-        <layout_box space="72" align="0, 2, 0" pos="0, 144, 0" adjust="2, 2, 0" layout_type="1" id="0x5B63469B" size="780, 352, 0" />
-        <text style="style_text_generic_page" id="0x236E9CEB">
+    <page id="page_updating">
+      <box id="box_updating">
+        <layout_box space="72" align="0, 2, 0" pos="0, 144, 0" adjust="2, 2, 0" layout_type="1" id="layout_updating" size="780, 352, 0" />
+        <text style="style_text_generic_page" id="text_updating">
           <layout_hint align="0, 0, 0" adjust="0, 2, 0" id="text_box_layout" size="780, 0, 0" />
         </text>
-        <progressbar style="_common_default_style_progressbar" label_pos_mode="4" w_label="0xA2EA0D13" label_mode="0" id="0x81F6AA13" signal_anim="1">
-          <layout_hint id="0x07B6BF73" size="780, 20, 0" />
-          <text style="0xD309E5F1" id="0xA2EA0D13">
-            <layout_hint adjust="2, 2, 2" id="0x07B6BF73" />
+        <progressbar style="_common_default_style_progressbar" label_pos_mode="4" w_label="progressbar_updating_label" label_mode="0" id="progressbar_updating" signal_anim="1">
+          <layout_hint id="tate" size="780, 20, 0" />
+          <text style="text_style_progress" id="progressbar_updating_label">
+            <layout_hint adjust="2, 2, 2" id="tate" />
           </text>
-          <text style="0xD309E5F1" id="0x6A203912" label="0xDA39A3EE">
+          <text style="text_style_progress" id="text_minutes" label="0xDA39A3EE">
             <layout_hint size="0, 0, 0" align="2, 1, 0" adjust="2, 2, 0" anchor="2, 2" id="0xDA39A3EE" />
           </text>
         </progressbar>
       </box>
     </page>
-    <page id="0x7ED44596">
-      <text style="style_text_generic_page" id="0x92A7C191" label="msg_wait">
+    <page id="page_debug_checking_pup">
+      <text style="style_text_generic_page" id="text_debug_checking_pup" label="msg_wait">
         <layout_hint size="780, 0, 0" align="0, 0, 0" adjust="2, 2, 0" id="0xDA39A3EE" pos="0, 8, 0" />
         <busyindicator style="_common_style_busyindicator_8" id="0xA877688A" texture="_common_texture_busy">
           <layout_hint size="32, 32, 0" anchor="1, 5" pos="-24, 0, 0" />
         </busyindicator>
       </text>
     </page>
-    <page id="0xE040FEA5">
-      <list_view style="style_list_view" id="0xBB61FCDA">
+    <page id="page_debug_detecting">
+      <list_view style="style_list_view" id="list_view_debug_menu">
         <layout_hint alpha="1" align="0, 2, 0" size="960, 384, 0" id="landscape" pos="0, 176, 0" />
       </list_view>
     </page>
@@ -122,22 +122,22 @@
         </button>
       </list_item>
     </template>
-    <template id="0xF1B9232D">
-      <plane style="_common_default_style_plane" id="0x772A9311" texture="0xCC2EA246">
+    <template id="template_toolbar">
+      <plane style="_common_default_style_plane" id="plane_toolbar" texture="tex_toolbar">
         <layout_hint align="0, 2, 0" size="960, 64, 0" id="landscape960x544" pos="0, -272, 0" />
         <box id="0x98D7AA9D">
           <layout_box space="10" align="1, 0, 0" pos="-471, 0, 0" adjust="2, 2, 0" layout_type="2" id="0xEE6A1266" />
-          <button style="style_button_footer" id="0x227AC2B0" label="msg_cancel_vb">
+          <button style="style_button_footer" id="button_toolbar_cancel" label="msg_cancel_vb">
             <layout_hint align="1, 0, 0" adjust="2, 2" />
           </button>
-          <button sound="0x25D6D211" style="style_button_footer" id="0xCCFA8CBA" label="msg_back">
+          <button sound="_common_sound_button_back" style="style_button_footer" id="button_toolbar_back" label="msg_back">
             <layout_hint align="1, 0, 0" adjust="2, 2" />
           </button>
         </box>
-        <button style="style_button_footer" id="0x836D5F98" label="msg_next">
+        <button style="style_button_footer" id="button_toolbar_next" label="msg_next">
           <layout_hint align="2, 0, 0" adjust="2, 2" pos="471, 0" />
         </button>
-        <button sound="_common_sound_button_enter" style="style_button_footer" id="0xD4A660F6" label="msg_update_vb">
+        <button sound="_common_sound_button_enter" style="style_button_footer" id="button_toolbar_enter" label="msg_update_vb">
           <layout_hint align="2, 0, 0" adjust="2, 2" pos="471, 0" />
         </button>
       </plane>
@@ -154,17 +154,17 @@
       <planeobj id="bg_obj_style" />
       <textobj font_size="113.8" id="label_obj_style" />
     </style_button>
-    <style_text_box textobj="textobj" id="0x0AF6B7AD">
+    <style_text_box textobj="textobj" id="text_box1_style">
       <textobj font_size="26" align_y="0" align_x="0" text_align="0" word_wrap="1" id="textobj" />
     </style_text_box>
     <style_scrollbar base_obj="base_obj" slider_obj="slider_obj" id="scrollbar_style">
       <planeobj color="1, 1, 1, 1" id="base_obj" />
       <planeobj color="0.5, 0.5, 0.5, 1" id="slider_obj" />
     </style_scrollbar>
-    <style_list_item color="1, 1, 1, 1" bg_obj="0x87CC245F" id="style_list_item">
-      <planeobj id="0x87CC245F" />
+    <style_list_item color="1, 1, 1, 1" bg_obj="obj_plane_listitem" id="style_list_item">
+      <planeobj id="obj_plane_listitem" />
     </style_list_item>
-    <style_rich_text bg_obj="bg_obj" id="0x44918D34">
+    <style_rich_text bg_obj="bg_obj" id="rich_text_style_eula">
       <planeobj color="0, 0, 0, 0" id="bg_obj" />
     </style_rich_text>
     <style_text textobj="textobj" id="0xAD0853BF">
@@ -173,7 +173,7 @@
     <style_text textobj="textobj" id="0xE0B0A5E8">
       <textobj font_size="26" color="1, 1, 1, 1" align_x="0" text_align="0" word_wrap="1" id="textobj" />
     </style_text>
-    <style_text textobj="textobj" id="0xD309E5F1">
+    <style_text textobj="textobj" id="text_style_progress">
       <textobj color="1, 1, 1, 1" align_x="1" font_size="24" id="textobj" text_align="0" />
     </style_text>
     <style_scrollbar_touch sound="sound_scrollbar_touch" base_obj="base_obj" slider_obj="slider_obj" slider_glow_obj="slider_glow_obj" min_size="90" id="0xF4A9A88F">
@@ -200,8 +200,8 @@
     <style_scroll_view color="1, 1, 1, 0" bg_obj="planeobj" id="scroll_view_style">
       <planeobj id="planeobj" />
     </style_scroll_view>
-    <style_plane id="0x7A10136A" planeobj="0x6DC51FDE">
-      <planeobj texture0="0x870009D6" id="0x6DC51FDE" />
+    <style_plane id="edge_style" planeobj="0x6DC51FDE">
+      <planeobj texture0="tex_edge" id="0x6DC51FDE" />
     </style_plane>
   </styletable>
   <stringtable>
@@ -229,8 +229,8 @@
   <texturetable>
     <texture src="texture/tex_list_80px.gim" origsize="57648" div_ratio_h="0.49" compress="on" margin_v="1" id="tex_list_80px" margin_h="1" type="texture/gim" div_mode="3x1" />
     <texture src="texture/0xD0A272A1.gim" origsize="57648" div_ratio_h="0.49" compress="on" margin_v="1" id="0xD0A272A1" margin_h="1" type="texture/gim" div_mode="3x1" />
-    <texture src="texture/0xCC2EA246.gim" origsize="4352" div_ratio_h="0.4772" compress="on" margin_v="1" id="0xCC2EA246" type="texture/gim" div_mode="3x3" />
-    <texture src="texture/0x870009D6.gim" origsize="3536" compress="on" id="0x870009D6" type="texture/gim" div_mode="3x3" />
+    <texture src="texture/tex_toolbar.gim" origsize="4352" div_ratio_h="0.4772" compress="on" margin_v="1" id="tex_toolbar" type="texture/gim" div_mode="3x3" />
+    <texture src="texture/tex_edge.gim" origsize="3536" compress="on" id="tex_edge" type="texture/gim" div_mode="3x3" />
     <texture src="texture/tex_scrollbar_base.gim" origsize="3344" compress="on" div_mode="1x3" div_ratio_v="0.4772" type="texture/gim" id="tex_scrollbar_base" />
     <texture src="texture/tex_scrollbar_slider.gim" origsize="3344" compress="on" div_mode="1x3" div_ratio_v="0.4772" type="texture/gim" id="tex_scrollbar_slider" />
     <texture src="texture/tex_scrollbar_glow.gim" origsize="3344" compress="on" div_mode="1x3" div_ratio_v="0.4772" type="texture/gim" id="tex_scrollbar_glow" />

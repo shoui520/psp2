@@ -25,7 +25,7 @@
   <string src="Henter positionsdata...&#xA;Vent venligst." id="msg_obtaining_location_data" />
   <string src="Billeder" id="msg_photos" />
   <string src="Prøv igen" id="msg_retry_vb" />
-  <string src="Brug af chat- og meddelelsefunktionerne i dette program er ikke tilladt for din konto." id="0xA1C22C6D" />
+  <string src="Brug af chat- og meddelelsefunktionerne i dette program er ikke tilladt for din konto." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="På grund af aldersbegrænsninger kan du ikke bruge PlayStation™Network-funktioner i dette program." id="0x8F07A8DC" />
   <string src="Intet indhold tilgængeligt endnu." id="0xE0B62D22" />
 </stringset>

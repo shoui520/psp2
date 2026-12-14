@@ -70,7 +70,7 @@
   <string src="将重启当前的游戏，启动光碟%1。" id="0xE09DA907" />
   <string src="右操作杆" id="msg_right_stick" />
   <string src="要将此画面截图保存至存储卡吗？" id="0xA797D183" />
-  <string src="正在保存…&#xA;请稍等。" id="0x626B14CA" />
+  <string src="正在保存…&#xA;请稍等。" id="msg_saving_pls_wait" />
   <string src="屏幕模式" id="msg_screen_mode" />
   <string src="画面截图" id="msg_screenshot" />
   <string src="请选择键。" id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="无法更换光碟。&#xA;游戏尚未出现更换光碟的指示。若要游玩其它光碟的游戏，请选择[重启游戏]。" id="0xC9FBAEA6" />
   <string src="无法更换光碟。&#xA;若要游玩其它光碟的游戏，请选择[重启游戏]。" id="0xDC48BDF1" />
   <string src="切换模式" id="0xBA0FB414" />
-  <string src="要覆盖此保存数据吗？" id="0x5DA6CA98" />
+  <string src="要覆盖此保存数据吗？" id="msg_this_saveddata_overwrite_conf" />
   <string src="音量调整" id="msg_volume_adjustment" />
   <string src="缩放" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

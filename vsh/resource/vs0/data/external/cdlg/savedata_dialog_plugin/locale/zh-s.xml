@@ -3,29 +3,29 @@
   <string src="要取消删除吗？" id="msg_cancel_delete_conf" />
   <string src="要取消读取吗？" id="msg_cancel_load_conf" />
   <string src="要取消保存吗？" id="msg_cancel_save_conf" />
-  <string src="删除完毕。" id="0xC0DC8778" />
+  <string src="删除完毕。" id="msg_delete_completed" />
   <string src="要删除此保存数据吗？" id="0x6E27AEA7" />
   <string src="详细信息" id="msg_details" />
   <string src="无法继续使用应用程序。&#xA;没有插入存储卡。" id="0x168C16F5" />
-  <string src="保存数据不存在。" id="0x6C015092" />
+  <string src="保存数据不存在。" id="msg_error_no_saveddata" />
   <string src="没有此应用程序可使用的保存数据。&#xA;要使用的保存数据若保存于PS Vita卡内，请选择LiveArea™的&quot;输入保存数据&quot;图标。" id="0x1B884F44" />
   <string src="无法保存文件。&#xA;存储卡没有足够的空余容量。若要保存应用程序的进度，需准备%1以上的空余容量。&#xA;&#xA;若要准备空余容量，请按下PS键暂停此应用程序，并删除其它应用程序或内容。" id="0xF9106F83" />
   <string src="无法执行此操作。&#xA;没有插入存储卡。" id="0x1AC16F95" />
   <string src="空余容量" id="msg_free_space" />
   <string src="读取" id="msg_load" />
-  <string src="读取完毕。" id="0x1FA2F412" />
+  <string src="读取完毕。" id="msg_load_completed" />
   <string src="正在读取…" id="msg_loading" />
   <string src="存储卡没有足够的空余容量。&#xA;若要继续执行应用程序，请准备%1以上的空余容量。&#xA;&#xA;请按下PS键暂停此应用程序，并删除其它应用程序或内容。" id="0x5BCB9248" />
   <string src="名称" id="msg_name" />
-  <string src="新建保存数据" id="0xB2B0E85F" />
+  <string src="新建保存数据" id="msg_new_saveddata" />
   <string src="保存" id="msg_save" />
-  <string src="保存完毕。" id="0xD4124B4C" />
-  <string src="要保存数据吗？" id="0xE385CA9B" />
+  <string src="保存完毕。" id="msg_save_completed" />
+  <string src="要保存数据吗？" id="msg_save_data_conf" />
   <string src="正在保存…" id="msg_saving" />
   <string src="正在保存…&#xA;请勿关闭电源或关闭应用程序。" id="0x461CAB40" />
   <string src="大小" id="msg_size" />
-  <string src="要读取此保存数据吗？" id="0xA87F8405" />
-  <string src="要覆盖此保存数据吗？" id="0x5DA6CA98" />
+  <string src="要读取此保存数据吗？" id="msg_this_saveddata_load_conf" />
+  <string src="要覆盖此保存数据吗？" id="msg_this_saveddata_overwrite_conf" />
   <string src="升级日期" id="msg_updated" />
   <string src="-" id="msg_value_none" />
 </stringset>

@@ -19,7 +19,7 @@
   <string src="Utwórz katalog" id="msg_create_folder" />
   <string src="Zaznaczone zakładki zostaną usunięte." id="0x548E79E8" />
   <string src="Usuń pliki cookie" id="msg_delete_cookies" />
-  <string src="Wszystkie pliki cookie zostaną usunięte." id="0x9588C750" />
+  <string src="Wszystkie pliki cookie zostaną usunięte." id="msg_delete_cookies_conf" />
   <string src="Edytuj" id="msg_edit_vb" />
   <string src="Włącz odtwarzacz Flash® Player" id="msg_enable_flash_player" />
   <string src="Włącz język JavaScript" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="Nie można wyczyścić historii." id="0x9C88E2D7" />
   <string src="Nie można utworzyć większej liczby folderów." id="0x1FB564E1" />
   <string src="Nie można usunąć niektórych zakładek." id="0x70D19287" />
-  <string src="Nie można wyświetlić strony." id="0xE31B13AA" />
+  <string src="Nie można wyświetlić strony." id="msg_error_display_page" />
   <string src="Nie można wyświetlić strony.&#xA;Aby wyświetlić tę stronę, spróbuj zamknąć następującą aplikację." id="0x526227F6" />
   <string src="Nie można zapisać." id="msg_error_save" />
   <string src="Historia" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="Brak zakładek." id="0xB8AD56AB" />
   <string src="Brak historii." id="msg_no_history" />
   <string src="Otwórz w nowym oknie" id="msg_open_in_new_window" />
-  <string src="Otwórz" id="0x113068C8" />
+  <string src="Otwórz" id="msg_open_vb" />
   <string src="Zabezpieczenia" id="msg_pc_security" />
   <string src="Zapisz obraz" id="msg_save_image" />
   <string src="Wyszukaj" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="Ustawienia" id="msg_settings" />
   <string src="Udostępnij na Twitterze" id="msg_share_on_twitter" />
   <string src="Sortuj" id="msg_sort" />
-  <string src="Rozpocznij" id="0xDB6A2C26" />
+  <string src="Rozpocznij" id="msg_start_vb" />
   <string src="Trend Micro Web Security" id="msg_trendmicro" />
   <string src="Użyj wskaźnika" id="msg_use_pointer" />
   <string src="Jeśli naciśniesz przycisk L lub R, dotykając ekranu, pod palcem zostanie wyświetlony wskaźnik. Gdy uniesiesz palec znad ekranu, lokalizacja pod wskaźnikiem zostanie wybrana." id="0xB4A12CEE" />

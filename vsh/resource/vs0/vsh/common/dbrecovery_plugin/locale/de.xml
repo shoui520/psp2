@@ -8,7 +8,7 @@
   <string src="Ein Fehler ist aufgetreten.&#xA;Einige Anwendungen können nicht angezeigt werden." id="0x6208FEB0" />
   <string src="Um diese Speicherkarte verwenden zu können, muss die System-Software aktualisiert werden.&#xA;&#xA;Diese Speicherkarte kann jedoch mit diesem System verwendet werden, wenn sie formatiert wird. Zum Formatieren der Speicherkarte wähle bitte im Home-Bildschirm [Einstellungen] &gt; [Formatieren] &gt; [Speicherkarte formatieren] aus." id="0x1FE56E02" />
   <string src="Alle Daten auf der Speicherkarte werden gelöscht.&#xA;Möchtest du wirklich fortfahren?" id="0xBFC9F606" />
-  <string src="Formatieren" id="0x7C91B1AA" />
+  <string src="Formatieren" id="msg_format_vb" />
   <string src="Formatieren abgeschlossen.&#xA;Dieses System wird neu gestartet." id="0xDBCD0C43" />
   <string src="Formatiert ...&#xA;Bitte entferne die Speicherkarte nicht und schalte das System nicht aus." id="0xA5B3C266" />
   <string src="Der Ort zur Datenspeicherung für dieses System wird von der internen Speicherkarte auf die austauschbare Speicherkarte geändert." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="Um diese Speicherkarte mit diesem System zu verwenden, verknüpfe bitte das System mit dem Konto, das mit der Speicherkarte verknüpft ist, und starte das System dann neu." id="0x9B588507" />
   <string src="Die Datenbank wird neu aufgebaut ...&#xA;Bitte schalte das System nicht aus." id="msg_rebuilding_database_do_not_power_off" />
   <string src="Um das Konto zu verknüpfen, wähle im Home-Bildschirm [Einstellungen] &gt; [PlayStation™Network] aus." id="0xE9E96D14" />
-  <string src="Noch %1 Sekunden" id="0x95954687" />
+  <string src="Noch %1 Sekunden" id="msg_seconds_left_variable" />
   <string src="Daten werden übertragen ...&#xA;Nach der Übertragung wird dieses System automatisch neu gestartet." id="0xC26807BB" />
   <string src="Die Datenbank wird aktualisiert ...&#xA;Bitte schalte das System nicht aus." id="0xBD7F478E" />
-  <string src="Ist dies dein Konto?" id="0xEA6B1DF5" />
+  <string src="Ist dies dein Konto?" id="msg_your_account_conf" />
 </stringset>

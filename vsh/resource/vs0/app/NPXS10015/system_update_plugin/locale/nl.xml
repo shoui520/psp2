@@ -5,7 +5,7 @@
   <string src="Terug" id="msg_back" />
   <string src="Het batterij niveau is laag.&#xA;Verbind de AC-adapter en wacht tot de batterij is opgeladen.&#xA;&#xA;De update start automatisch wanneer het oplaadniveau voldoende is om de update uit te voeren." id="0x341316A3" />
   <string src="Wil je de update annuleren?" id="msg_cancel_update_conf" />
-  <string src="Wil je de update annuleren?&#xA;Als je annuleert zet het systeem bij de volgende update het downloaden verder vanaf dit punt." id="0xCBDE9351" />
+  <string src="Wil je de update annuleren?&#xA;Als je annuleert zet het systeem bij de volgende update het downloaden verder vanaf dit punt." id="msg_cancel_update_conf_next_time" />
   <string src="Het systeem zal alle applicaties, die in gebruik zijn, sluiten.&#xA;Wil je doorgaan?" id="msg_close_applications_conf" />
   <string src="Verbind de PC met het internet." id="msg_connect_pc_internet" />
   <string src="Verbind het PS3™-systeem met het internet." id="0xBBBB4C20" />
@@ -14,16 +14,16 @@
   <string src="Dit systeem is verbonden via een mobiel netwerk.&#xA;Voor het downloaden van grote content wordt het aangeraden dat je Wi-Fi gebruikt." id="0xC3906886" />
   <string src="Bezig met kopiëren...&#xA;Nadat het kopiëren is voltooid, wordt dit systeem automatisch opnieuw gestart en wordt de nieuwe systeemsoftware geïnstalleerd." id="msg_copying_updatefile" />
   <string src="Voor details, bezoek de Sony Interactive Entertainment website voor je regio." id="msg_detailed_information_sce_site" />
-  <string src="Bezig met downloaden...&#xA;Nadat het downloaden is voltooid, wordt dit systeem automatisch opnieuw gestart en wordt de nieuwe systeemsoftware geïnstalleerd." id="0xBDB92A3B" />
+  <string src="Bezig met downloaden...&#xA;Nadat het downloaden is voltooid, wordt dit systeem automatisch opnieuw gestart en wordt de nieuwe systeemsoftware geïnstalleerd." id="msg_downloading_updatefile" />
   <string src="Het batterij niveau is laag.&#xA;Je moet de AC-adapter verbinden en de batterij opladen voor het uitvoeren van de update." id="0xC7E36C83" />
   <string src="Een bestand op de PS Vita-kaart is beschadigd." id="0x33045A31" />
   <string src="Geen toegang tot de PS Vita-kaart." id="0x97F5C722" />
   <string src="De PS Vita-kaart is niet correct ingevoerd.&#xA;Voer de PS Vita-kaart opnieuw in." id="0xF1032ABE" />
   <string src="Geen PS Vita-kaart ingevoerd." id="0x45CEF25C" />
   <string src="Installeer de volgende applicatie op de PC." id="0xACC0CCC8" />
-  <string src="Kan de update niet voltooien." id="0xCC058FD1" />
-  <string src="Kan de update niet voltooien.&#xA;Dit systeem wordt automatisch opnieuw gestart en probeer daarna het updaten opnieuw." id="0xE5058F4E" />
-  <string src="De software van dit systeem kan niet worden gebruikt met dit systeem." id="0x5E4B250A" />
+  <string src="Kan de update niet voltooien." id="msg_error_update_failed" />
+  <string src="Kan de update niet voltooien.&#xA;Dit systeem wordt automatisch opnieuw gestart en probeer daarna het updaten opnieuw." id="msg_error_update_failed_try_again" />
+  <string src="De software van dit systeem kan niet worden gebruikt met dit systeem." id="msg_error_updatefile_wrong_region" />
   <string src="Firmware-update" id="msg_firmware_update" />
   <string src="De PS Vita-kaart is verwijderd." id="0x96F41016" />
   <string src="%1 minuten resterend" id="msg_minutes_left_variable" />
@@ -32,7 +32,7 @@
   <string src="Volgende" id="msg_next" />
   <string src="Niet accepteren" id="msg_not_accept" />
   <string src="Een PS Vita-kaart met een updatebestand met versie %1 of hoger is vereist." id="0x39497B68" />
-  <string src="%1 seconden resterend" id="0x95954687" />
+  <string src="%1 seconden resterend" id="msg_seconds_left_variable" />
   <string src="Systeemupdate" id="msg_system_update" />
   <string src="Cannot find the file." id="0x435B898B" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
@@ -42,7 +42,7 @@
   <string src="Update Using Storage Media" id="msg_tool_update_using_storage_media" />
   <string src="Wil je de systeemsoftware updaten?&#xA;&#xA;Schakel het systeem niet uit tijdens de installatie. Door dit te doen kun je het systeem beschadigen.&#xA;Nadat de installatie is gestart, kan de vorige versie van de systeemsoftware niet meer worden teruggezet." id="msg_update_conf" />
   <string src="Update van PS Vita-kaart" id="msg_update_gc" />
-  <string src="Een recentere versie van de systeemsoftware is al geïnstalleerd." id="0xB9D7EBB1" />
+  <string src="Een recentere versie van de systeemsoftware is al geïnstalleerd." id="msg_update_later_ver" />
   <string src="De meest recente versie van de systeemsoftware is al geïnstalleerd." id="msg_update_latest_ver" />
   <string src="Wil je de firmware van het mobiele netwerk updaten?" id="0xF68F828D" />
   <string src="Bezig met downloaden...&#xA;Nadat het downloaden is voltooid, wordt dit systeem automatisch opnieuw gestart en wordt de nieuwe firmware geïnstalleerd." id="0x22CE828A" />
@@ -59,5 +59,5 @@
   <string src="Update via Wi-Fi/Mobiel netwerk" id="msg_update_wifi_mn_jp" />
   <string src="Het volgende updatebestand is gedownload.&#xA;Wil je de systeemsoftware updaten met dit updatebestand?" id="0x1F1A3C4E" />
   <string src="Versie %1" id="msg_version_variable" />
-  <string src="Wil je [Wi-Fi] inschakelen om de netwerkfuncties te gebruiken?" id="0xDB05B3A9" />
+  <string src="Wil je [Wi-Fi] inschakelen om de netwerkfuncties te gebruiken?" id="msg_wifi_on_conf" />
 </stringset>

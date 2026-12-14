@@ -7,10 +7,10 @@
     <template id="_common_template_dialog_base">
       <dialog style="_common_default_style_dialog" exclusive_list="base_frame,base_fill" id="dialog_base">
         <layout_dialog children_adjust_y="3" children_adjust_x="3" layout_type="0" adjust="0, 0" size="760, 440" />
-        <plane id="base_frame" texture="0x60501E4B">
+        <plane id="base_frame" texture="_common_texture_dialog_frame">
           <layout_hint adjust="1, 1" />
         </plane>
-        <plane style="0xF53CD47B" id="base_fill" texture="0x65FE4933">
+        <plane style="0xF53CD47B" id="base_fill" texture="_common_texture_dialog_fill_white">
           <layout_hint adjust="1, 1" />
         </plane>
       </dialog>
@@ -20,15 +20,15 @@
         <layout_box layout_type="1" bottom_margin="24" top_margin="0" id="default" />
         <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
           <layout_box adjust="0, 1" top_margin="12" pos="0, 32" size="736, 300" />
-          <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="0x4112D880" id="dialog_view" snap_anim_time="0">
+          <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="vertical_scroll_bar" id="dialog_view" snap_anim_time="0">
             <layout_hint adjust="0, 1" size="736, 0" />
             <box style="_common_default_style_dialog_box" id="dialog_view_box">
               <layout_box bottom_margin="26" space="30" align="0, 2" top_margin="26" adjust="1, 2" layout_type="1" />
-              <text style="0x67F05A01" id="0x3DA4F292" label="0x5AAF0082">
+              <text style="_common_style_dialog_text" id="0x3DA4F292" label="0x5AAF0082">
                 <layout_hint adjust="0, 2" size="660, 0" />
               </text>
             </box>
-            <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+            <scrollbar style="_common_default_style_scrollbar" id="vertical_scroll_bar" scroll_type="0">
               <layout_hint size="5, 0" />
             </scrollbar>
           </scroll_view>
@@ -44,20 +44,20 @@
         </button>
       </box>
     </template>
-    <template id="0xD3AA1490">
-      <box style="_common_default_style_dialog_box" id="0x179635B1">
+    <template id="_common_template_t1b1_dialog">
+      <box style="_common_default_style_dialog_box" id="t1b1_dialog_box">
         <layout_box layout_type="1" bottom_margin="24" top_margin="0" id="default" />
         <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
           <layout_box adjust="0, 1" top_margin="12" pos="0, 32" size="736, 300" />
-          <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="0x4112D880" id="dialog_view" snap_anim_time="0">
+          <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="vertical_scroll_bar" id="dialog_view" snap_anim_time="0">
             <layout_hint adjust="0, 1" size="736, 0" />
             <box style="_common_default_style_dialog_box" id="dialog_view_box">
               <layout_box bottom_margin="26" space="10" align="0, 2" top_margin="26" adjust="1, 2" layout_type="1" />
-              <text style="0x67F05A01" id="dialog_text1" label="0xE1FE3C09">
+              <text style="_common_style_dialog_text" id="dialog_text1" label="0xE1FE3C09">
                 <layout_hint adjust="0, 2" size="660, 0" />
               </text>
             </box>
-            <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+            <scrollbar style="_common_default_style_scrollbar" id="vertical_scroll_bar" scroll_type="0">
               <layout_hint size="5, 0" />
             </scrollbar>
           </scroll_view>
@@ -68,25 +68,25 @@
             <layout_hint align="0, 1" size="660, 30" anchor="0, 1" pos="0, -1" />
           </plane>
         </box>
-        <button sound="0x953B23BC" style="_common_default_style_dialog_button" id="0x8C0077B1" label="msg_ok">
+        <button sound="0x953B23BC" style="_common_default_style_dialog_button" id="t1b1_dialog_button1" label="msg_ok">
           <layout_hint adjust="2, 2" id="default" size="320, 0" />
         </button>
       </box>
     </template>
-    <template id="0x72F4CDB2">
-      <box style="_common_default_style_dialog_box" id="0x05F49341">
+    <template id="_common_template_t1b2_dialog">
+      <box style="_common_default_style_dialog_box" id="t1b2_dialog_box">
         <layout_box layout_type="1" bottom_margin="24" top_margin="0" id="default" />
         <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
           <layout_box adjust="0, 1" top_margin="12" pos="0, 32" size="736, 300" />
-          <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="0x4112D880" id="dialog_view" snap_anim_time="0">
+          <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="vertical_scroll_bar" id="dialog_view" snap_anim_time="0">
             <layout_hint adjust="0, 1" pos="0, 32" size="736, 300" />
             <box style="_common_default_style_dialog_box" id="dialog_view_box">
               <layout_box bottom_margin="26" space="10" align="0, 2" top_margin="26" adjust="1, 2" layout_type="1" />
-              <text style="0x67F05A01" id="0x2C214ACC" label="0xA1D4342B">
+              <text style="_common_style_dialog_text" id="t1b2_dialog_text1" label="0xA1D4342B">
                 <layout_hint adjust="0, 2" size="660, 300, 0" />
               </text>
             </box>
-            <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+            <scrollbar style="_common_default_style_scrollbar" id="vertical_scroll_bar" scroll_type="0">
               <layout_hint size="5, 0" />
             </scrollbar>
           </scroll_view>
@@ -99,10 +99,10 @@
         </box>
         <box style="_common_default_style_dialog_box" id="0xA27AEFBE">
           <layout_box space="40" children_adjust_y="1" top_margin="7" adjust="2, 2" layout_type="2" id="default" children_align_x="0" />
-          <button sound="sound_button_cancel" style="_common_default_style_dialog_button" id="0x8CAC6653" label="msg_no">
+          <button sound="sound_button_cancel" style="_common_default_style_dialog_button" id="t1b2_dialog_button1" label="msg_no">
             <layout_hint adjust="0, 2" id="default" size="310, 0" />
           </button>
-          <button sound="0x953B23BC" style="_common_default_style_dialog_button" id="0xBAE3A99C" label="msg_yes">
+          <button sound="0x953B23BC" style="_common_default_style_dialog_button" id="t1b2_dialog_button2" label="msg_yes">
             <layout_hint adjust="0, 2" id="default" size="310, 0" />
           </button>
         </box>
@@ -113,15 +113,15 @@
         <layout_box layout_type="1" bottom_margin="24" top_margin="0" id="default" />
         <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
           <layout_box adjust="0, 1" top_margin="12" pos="0, 32" size="736, 300" />
-          <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="0x4112D880" id="dialog_view" snap_anim_time="0">
+          <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="vertical_scroll_bar" id="dialog_view" snap_anim_time="0">
             <layout_hint adjust="0, 1" pos="0, 32" size="736, 300" />
             <box style="_common_default_style_dialog_box" id="dialog_view_box">
               <layout_box bottom_margin="26" space="10" align="0, 2" top_margin="26" adjust="1, 2" layout_type="1" />
-              <text style="0x67F05A01" id="0xE2EFCEAC">
+              <text style="_common_style_dialog_text" id="0xE2EFCEAC">
                 <layout_hint adjust="0, 2" size="660, 300, 0" />
               </text>
             </box>
-            <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+            <scrollbar style="_common_default_style_scrollbar" id="vertical_scroll_bar" scroll_type="0">
               <layout_hint size="5, 0" />
             </scrollbar>
           </scroll_view>

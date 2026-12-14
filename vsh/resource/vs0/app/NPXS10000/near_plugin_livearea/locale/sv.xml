@@ -14,5 +14,5 @@
   <string src="Raderar ... &#xA;Stäng inte av systemet." id="0xEE22330E" />
   <string src="Du kan uppdatera igen om &#xA;1 minut." id="0xA941CAAA" />
   <string src="Du kan uppdatera igen efter &#xA;%1 minuter." id="0x1B6607E5" />
-  <string src="Starta" id="0xDB6A2C26" />
+  <string src="Starta" id="msg_start_vb" />
 </stringset>

@@ -7,7 +7,7 @@
   <string src="Kopiointi suoritetaan taustalla." id="msg_bg_copy_start" />
   <string src="Haluatko peruuttaa kopioinnin?" id="msg_cancel_copy_conf" />
   <string src="Haluatko peruuttaa poistamisen?" id="msg_cancel_delete_conf" />
-  <string src="Muuta" id="0xC42E7497" />
+  <string src="Muuta" id="msg_change_vb" />
   <string src="Tyhjennä kaikki" id="msg_clear_all" />
   <string src="Sinun on muodostettava yhteys PS3™-järjestelmään tai tietokoneeseen." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -113,13 +113,13 @@
   <string src="Vuokrattu" id="msg_rented" />
   <string src="Resoluutio" id="msg_resolution" />
   <string src="Nämä tiedostot vaikuttavat samoilta." id="msg_same_file_exists" />
-  <string src="%1 sekuntia jäljellä" id="0x95954687" />
+  <string src="%1 sekuntia jäljellä" id="msg_seconds_left_variable" />
   <string src="Valitse kaikki" id="msg_select_all" />
   <string src="Koko" id="msg_size" />
   <string src="Lajittele" id="msg_sort" />
   <string src="Käynnistä [Sisällönhallinta]" id="msg_start_content_manager" />
   <string src="Alkaa" id="msg_starts" />
-  <string src="(tai %1 tuntia ensimmäisen toiston jälkeen)" id="0xD273FFF8" />
+  <string src="(tai %1 tuntia ensimmäisen toiston jälkeen)" id="msg_time_limit_after_playback" />
   <string src="Tuntematon" id="msg_unknown" />
   <string src="Päivitetty" id="msg_updated" />
   <string src="-" id="msg_value_none" />

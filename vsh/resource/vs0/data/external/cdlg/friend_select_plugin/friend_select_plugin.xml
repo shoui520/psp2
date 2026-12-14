@@ -9,7 +9,7 @@
     <page id="0x8E7551EC">
       <plane id="header" texture="tex_header">
         <layout_hint align="0, 2" pos="0, 240" size="960, 64" />
-        <plane_button sound="0x20EF7A84" style="0xB032E738" id="header_close">
+        <plane_button sound="_common_sound_plane_button_cancel" style="_common_style_close_button" id="header_close">
           <layout_hint size="46, 46" anchor="1, 0" pos="32, 0" />
           <focus_hint direct_key="32" right_id="0x970705A2" />
         </plane_button>
@@ -34,12 +34,12 @@
         <plane id="0x5005C793" texture="0x95377B95">
           <layout_hint size="36, 36" />
         </plane>
-        <text style="0xBBB69462" id="0xE91916EB">
+        <text style="text_style_footer_desc" id="0xE91916EB">
           <layout_hint align="0, 4" adjust="2, 2" />
-          <text style="0xBBB69462" id="0x2A69FBD5">
+          <text style="text_style_footer_desc" id="0x2A69FBD5">
             <layout_hint align="2, 0" adjust="2, 2" anchor="1, 0" pos="-6, 0" />
           </text>
-          <text style="0xBBB69462" id="0x27668AA2">
+          <text style="text_style_footer_desc" id="0x27668AA2">
             <layout_hint align="1, 0" adjust="2, 2" anchor="2, 0" pos="4, 0" />
           </text>
         </text>
@@ -94,10 +94,10 @@
     <style_text textobj="textobj" id="0x16A1BFA6">
       <textobj font_size="28" align_y="1" align_x="1" word_wrap="1" shadow="1" id="textobj" />
     </style_text>
-    <style_text textobj="textobj" id="0xBBB69462">
+    <style_text textobj="textobj" id="text_style_footer_desc">
       <textobj align_x="1" font_size="24" bold="1" id="textobj" />
     </style_text>
-    <style_text textobj="textobj" id="0x6F815BCE">
+    <style_text textobj="textobj" id="text_style_list_desc">
       <textobj ellipsis="1" shadow="1" font_size="20" bold="1" id="textobj" />
     </style_text>
     <style_text textobj="textobj" id="0x2E5880A4">
@@ -123,8 +123,8 @@
       <planeobj texture0="tex_update_button_arrow" id="arrow_obj" />
       <planeobj texture0="tex_update_button_glow" blend="2" id="glow_obj" />
     </style_update_button>
-    <style_list_view color="0, 0, 0, 0" sound="0x48919590" cell_size_initial_default="960, 80" id="0x13473D8A" sbar_v_margin="6, 24, 8" />
-    <style_list_view color="0, 0, 0, 0" sound="0x48919590" cell_size_initial_default="960, 80" id="0x7FE17438" sbar_v_margin="6, 6, 8" />
+    <style_list_view color="0, 0, 0, 0" sound="_common_sound_list_view" cell_size_initial_default="960, 80" id="0x13473D8A" sbar_v_margin="6, 24, 8" />
+    <style_list_view color="0, 0, 0, 0" sound="_common_sound_list_view" cell_size_initial_default="960, 80" id="0x7FE17438" sbar_v_margin="6, 6, 8" />
     <style_scrollbar_touch min_size="90" base_obj="base_obj" slider_obj="slider_obj" slider_glow_obj="slider_glow_obj" id="0xF4A9A88F">
       <planeobj scale_mode_x="1" texture0="tex_scrollbar_base" id="base_obj" />
       <planeobj scale_mode_x="1" texture0="tex_scrollbar_slider" id="slider_obj" />
@@ -188,7 +188,7 @@
           <plane style="plane_style_panel" id="list_panel">
             <layout_hint align="2, 2" pos="420, 40" size="400, 80" />
           </plane>
-          <plane id="0xDFC31E9C" texture="0x94A74EDF">
+          <plane id="list_plus" texture="0x94A74EDF">
             <layout_hint pos="-360, 0" size="40, 40" />
           </plane>
           <plane id="list_avatar">
@@ -200,7 +200,7 @@
               <layout_hint size="23, 23" anchor="1, 5" pos="-25, 0" />
             </plane>
           </text>
-          <text disable_auto_scroll="1" style="0x6F815BCE" id="0x52DA255E">
+          <text disable_auto_scroll="1" style="text_style_list_desc" id="0x52DA255E">
             <layout_hint align="1, 7" adjust="0, 2" pos="-210, -9" size="350, 0" />
             <plane id="0x1C7FA71D" texture="0xB48901E2">
               <layout_hint size="34, 23" anchor="1, 5" pos="-25, 0" />
@@ -231,7 +231,7 @@
             <layout_hint pos="-373, 0" size="64, 64" />
             <focus_hint enable="0" />
           </check_box>
-          <plane id="0xDFC31E9C" texture="0x94A74EDF">
+          <plane id="list_plus" texture="0x94A74EDF">
             <layout_hint pos="-323, 0" size="40, 40" />
           </plane>
           <plane id="list_avatar">
@@ -243,7 +243,7 @@
               <layout_hint size="23, 23" anchor="1, 5" pos="-25, 0" />
             </plane>
           </text>
-          <text disable_auto_scroll="1" style="0x6F815BCE" id="0x52DA255E">
+          <text disable_auto_scroll="1" style="text_style_list_desc" id="0x52DA255E">
             <layout_hint align="1, 7" adjust="0, 2" pos="-176, -9" size="316, 0" />
             <plane id="0x1C7FA71D" texture="0xB48901E2">
               <layout_hint size="34, 23" anchor="1, 5" pos="-25, 0" />

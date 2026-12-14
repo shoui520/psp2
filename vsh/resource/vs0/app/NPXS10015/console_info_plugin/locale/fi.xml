@@ -33,7 +33,7 @@
   <string src="Median siirtoasetukset" id="msg_media_forwarding_settings" />
   <string src="Viesti" id="msg_message" />
   <string src="1 minuutti" id="0x7D9EEEB2" />
-  <string src="%1 minuuttia" id="0x04A9BD22" />
+  <string src="%1 minuuttia" id="msg_minutes_variable" />
   <string src="Matkapuhelinverkko" id="msg_mobile_network" />
   <string src="NAT-tyyppi" id="msg_nat_type" />
   <string src="Ei historiaa." id="msg_no_history" />
@@ -61,7 +61,7 @@
   <string src="Järjestelmätiedot" id="msg_system_information" />
   <string src="Käyttöjärjestelmä" id="msg_system_software" />
   <string src="Aika" id="msg_time" />
-  <string src="Tyyppi %1" id="0xE1E9CDFA" />
+  <string src="Tyyppi %1" id="msg_type_variable" />
   <string src="Ei määritetty" id="0x033882EE" />
   <string src="Päivitä" id="msg_update_vb" />
   <string src="Lähetetty" id="msg_upload" />

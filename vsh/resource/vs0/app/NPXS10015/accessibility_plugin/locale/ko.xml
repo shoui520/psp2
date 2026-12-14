@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="설정을 변경하기 위해 사용중인 모든 애플리케이션을 종료합니다.&#xA;계속하시겠습니까?" id="0xD9C87BDD" />
   <string src="캡션" id="msg_closed_captioning" />
-  <string src="확인" id="0x1D41314F" />
+  <string src="확인" id="msg_confirm_kakutei" />
   <string src="사이언" id="msg_cyan" />
   <string src="콘텐츠에서 지정한대로 캡션 표시하기" id="msg_display_cc_content_specified" />
   <string src="폰트 %1" id="0x9DEBE345" />
   <string src="초록" id="msg_green" />
   <string src="마젠타" id="msg_magenta" />
-  <string src="이동" id="0x86D7A92C" />
+  <string src="이동" id="msg_move_vb" />
   <string src="빨강" id="msg_red" />
   <string src="리셋" id="msg_reset_vb" />
   <string src="캡션 표시하기" id="msg_show_closed_captioning" />

@@ -11,6 +11,6 @@
   <string src="Du kan endre denne innstillingen ved å gå til hjem-skjermen og velge [Innstillinger] &gt; [Posisjonsdata]." id="0xDF706CAA" />
   <string src="Nei" id="msg_no" />
   <string src="OK" id="msg_ok" />
-  <string src="Dette programmet bruker posisjonsdata." id="0x01350D58" />
+  <string src="Dette programmet bruker posisjonsdata." id="msg_this_application_location_data_guide" />
   <string src="Ja" id="msg_yes" />
 </stringset>

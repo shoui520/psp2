@@ -10,5 +10,5 @@
   <string src="營運商的通知" id="msg_operator_notices" />
   <string src="已插入SIM卡。&#xA;若要插拔SIM卡，請先關閉本主機的電源。&#xA;&#xA;即將重新啟動本主機。" id="0x66BE45EC" />
   <string src="開始使用[網路營運商]" id="msg_start_network_operator" />
-  <string src="請更新行動網路的軔體。" id="0x28EA9350" />
+  <string src="請更新行動網路的軔體。" id="msg_update_mobile_network_firmware" />
 </stringset>

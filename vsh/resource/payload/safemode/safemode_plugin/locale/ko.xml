@@ -2,7 +2,7 @@
 <stringset>
   <string src="동의" id="msg_accept" />
   <string src="돌아가기" id="msg_back" />
-  <string src="배터리의 전력 레벨이 낮아졌습니다.&#xA;AC 어댑터를 연결해 주십시오." id="0x64E52B14" />
+  <string src="배터리의 전력 레벨이 낮아졌습니다.&#xA;AC 어댑터를 연결해 주십시오." id="msg_battlevel_low_connect_acadaptor" />
   <string src="배터리의 전력 레벨이 낮아졌습니다.&#xA;AC 어댑터를 연결한 후 배터리가 충전되도록 기다려 주십시오.&#xA;&#xA;업데이트에 필요한 레벨 이상 충전되면 자동으로 업데이트가 시작됩니다." id="0x341316A3" />
   <string src="취소" id="msg_cancel_vb" />
   <string src="무선 컨트롤러를 USB 케이블로 연결한 후 PS 버튼을 눌러 주십시오." id="0xA3B857E9" />
@@ -22,7 +22,7 @@
   <string src="서버에 접속하지 못했습니다." id="msg_error_connect_server" />
   <string src="심각한 에러가 발생했습니다.&#xA;인포메이션 센터로 문의해 주십시오." id="0x65E8C179" />
   <string src="파일이 손상되어 있습니다." id="msg_error_file_corrupted" />
-  <string src="업데이트 파일이 검색되지 않습니다." id="0x1BC79B39" />
+  <string src="업데이트 파일이 검색되지 않습니다." id="msg_error_find_update_file" />
   <string src="버전 %1 이상의 업데이트 파일이 검색되지 않습니다." id="0x3D51E1F3" />
   <string src="PS Vita 카드에 액세스할 수 없습니다." id="0x97F5C722" />
   <string src="PS Vita 카드가 들어있지 않습니다." id="0x45CEF25C" />
@@ -34,7 +34,7 @@
   <string src="현재, 서버를 점검중입니다." id="msg_error_server_maintenance" />
   <string src="시스템 소프트웨어에 심각한 에러가 발생했습니다.&#xA;본 기기를 재기동합니다." id="0xF91B07B7" />
   <string src="시스템 소프트웨어의 에러가 발생했습니다.&#xA;시스템은 안전 모드로 기동되었습니다.&#xA;&#xA;문제를 해결하기 위해 다음 화면에 표시되는 메뉴에서 항목을 선택해 주십시오." id="0x40A9F32D" />
-  <string src="이 시스템 소프트웨어는 본 기기에는 이용하실 수 없습니다." id="0x5E4B250A" />
+  <string src="이 시스템 소프트웨어는 본 기기에는 이용하실 수 없습니다." id="msg_error_updatefile_wrong_region" />
   <string src="메모리 카드 포맷하기" id="msg_format_mc" />
   <string src="메모리 카드의 모든 데이터가 삭제됩니다.&#xA;정말 계속하시겠습니까?" id="0xBFC9F606" />
   <string src="메모리 카드(내장 및 외부)의 모든 데이터가 삭제됩니다.&#xA;정말 계속하시겠습니까?" id="0xC6EEDE60" />
@@ -46,16 +46,16 @@
   <string src="아니요" id="msg_no" />
   <string src="동의하지 않음" id="msg_not_accept" />
   <string src="OK" id="msg_ok" />
-  <string src="준비중입니다..." id="0x110D24DB" />
+  <string src="준비중입니다..." id="msg_preparing" />
   <string src="데이터베이스 재구축에는 여러 시간이 걸릴 수도 있습니다.&#xA;정말 계속하시겠습니까?" id="0x119D4699" />
   <string src="버전 %1 이상의 업데이트 파일이 들어있는 PS Vita 카드가 필요합니다." id="0x39497B68" />
   <string src="본 기기를 초기화하기" id="msg_restore_system" />
   <string src="설정이 초기값으로 돌아가고 본체 메모리의 모든 데이터가 삭제됩니다.&#xA;정말 계속하시겠습니까?" id="msg_restore_system_conf" />
   <string src="초기화 중입니다...&#xA;전원을 끄지 마십시오." id="msg_restoring_notice" />
-  <string src="안전 모드" id="0x20E507D9" />
+  <string src="안전 모드" id="msg_safe_mode" />
   <string src="* 이 메뉴를 조작하시려면 본 기기의 버튼을 사용해 주십시오." id="0x206E7194" />
-  <string src="데이터베이스 재구축하기" id="0x277AF085" />
-  <string src="본 기기를 재기동하기" id="0x41F07F84" />
+  <string src="데이터베이스 재구축하기" id="msg_safemode_rebuild_database" />
+  <string src="본 기기를 재기동하기" id="msg_safemode_restart_system" />
   <string src="시스템 업데이트" id="msg_system_update" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
@@ -67,8 +67,8 @@
   <string src="PC에 연결하여 업데이트하기" id="msg_update_pc" />
   <string src="PS3™에 연결하여 업데이트하기" id="msg_update_ps3" />
   <string src="시스템 소프트웨어 업데이트하기" id="msg_update_system_software" />
-  <string src="USB 저장 장치에서 업데이트하기" id="0xA71C4358" />
-  <string src="버전 %1 이상의 업데이트 파일이 저장된 USB 저장 장치를 연결해 주십시오.&#xA;무선 컨트롤러는 빼셔도 됩니다.&#xA;업데이트 파일은 Sony Interactive Entertainment의 웹 사이트에서 다운로드할 수 있습니다." id="0xE6CF0DB6" />
+  <string src="USB 저장 장치에서 업데이트하기" id="msg_update_usb_storage" />
+  <string src="버전 %1 이상의 업데이트 파일이 저장된 USB 저장 장치를 연결해 주십시오.&#xA;무선 컨트롤러는 빼셔도 됩니다.&#xA;업데이트 파일은 Sony Interactive Entertainment의 웹 사이트에서 다운로드할 수 있습니다." id="msg_update_usb_storage_guide" />
   <string src="업데이트" id="msg_update_vb" />
   <string src="버전 %1" id="msg_version_variable" />
   <string src="잠시 기다려 주십시오..." id="msg_wait" />

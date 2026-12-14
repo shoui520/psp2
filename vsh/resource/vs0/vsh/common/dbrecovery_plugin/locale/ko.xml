@@ -8,7 +8,7 @@
   <string src="에러가 발생했습니다.&#xA;일부 애플리케이션을 표시할 수 없습니다." id="0x6208FEB0" />
   <string src="이 메모리 카드를 사용하시려면 시스템 소프트웨어를 업데이트해야 합니다.&#xA;&#xA;또는 이 메모리 카드를 포맷하면 본 기기에서도 사용할 수 있습니다. 메모리 카드를 포맷하시려면 홈 화면에서 [설정] &gt; [초기화] &gt; [메모리 카드 포맷하기]를 선택해 주십시오." id="0x1FE56E02" />
   <string src="메모리 카드의 모든 데이터가 삭제됩니다.&#xA;정말 계속하시겠습니까?" id="0xBFC9F606" />
-  <string src="포맷" id="0x7C91B1AA" />
+  <string src="포맷" id="msg_format_vb" />
   <string src="포맷했습니다.&#xA;본 기기를 재기동합니다." id="0xDBCD0C43" />
   <string src="포맷중입니다...&#xA;메모리 카드를 빼거나 전원을 끄지 마십시오." id="0xA5B3C266" />
   <string src="본 기기의 데이터 저장 위치를 내장 메모리 카드에서 외부 메모리 카드로 변경했습니다." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="이 메모리 카드를 본 기기에서 사용하시려면 메모리 카드에 등록되어 있는 계정을 본 기기에 등록하신 후 본 기기를 재기동해 주십시오." id="0x9B588507" />
   <string src="데이터베이스를 재구축 중입니다...&#xA;전원을 끄지 마십시오." id="msg_rebuilding_database_do_not_power_off" />
   <string src="계정을 등록하시려면 홈 화면에서 [설정] &gt; [PlayStation™Network]를 선택해 주십시오." id="0xE9E96D14" />
-  <string src="남은 시간 %1 초" id="0x95954687" />
+  <string src="남은 시간 %1 초" id="msg_seconds_left_variable" />
   <string src="데이터 이동중입니다...&#xA;이동이 완료되면 본 기기가 자동으로 재기동됩니다." id="0xC26807BB" />
   <string src="데이터베이스를 갱신중입니다...&#xA;전원을 끄지 마십시오." id="0xBD7F478E" />
-  <string src="고객님의 계정입니까?" id="0xEA6B1DF5" />
+  <string src="고객님의 계정입니까?" id="msg_your_account_conf" />
 </stringset>

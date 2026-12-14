@@ -4,7 +4,7 @@
   <string src="Padrão" id="msg_default" />
   <string src="Entrar no modo de edição" id="msg_enter_edit_mode" />
   <string src="Esse conteúdo não está disponível para ser usado.&#xA;Outro jogador é proprietário desse conteúdo." id="0x72D8731D" />
-  <string src="A memória do sistema está baixa." id="0x07E31811" />
+  <string src="A memória do sistema está baixa." id="msg_error_low_system_memory" />
   <string src="Esse arquivo não é compatível com esse sistema." id="msg_error_unsupported_file" />
   <string src="Planos de fundo da tela principal" id="msg_home_screen_backgrounds" />
   <string src="Entre no modo de edição na tela principal para alterar o plano de fundo de cada página." id="0xC6ED3F28" />

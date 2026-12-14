@@ -43,7 +43,7 @@
       <planeobj scale_mode_x="1" texture0="tex_scrollbar_slider" id="slider_obj" />
       <planeobj scale_mode_x="1" texture0="tex_scrollbar_glow" id="slider_glow_obj" />
     </style_scrollbar_touch>
-    <style_busyindicator ball_size="15" id="0x9F184521" />
+    <style_busyindicator ball_size="15" id="style_busyindicator_large" />
   </styletable>
   <texturetable>
     <texture src="texture/tex_scrollbar_base.gim" origsize="3344" compress="on" div_mode="1x3" div_ratio_v="0.4772" type="texture/gim" id="tex_scrollbar_base" />
@@ -54,7 +54,7 @@
     <page id="0xF7E05328">
       <plane style="style_plane_opaque" id="plane_header">
         <layout_hint size="960, 64" id="0xDA39A3EE" pos="0, 208" />
-        <button style="style_button_base" id="0xBFD1E2A7" texture="0x11C027F5">
+        <button style="style_button_base" id="0xBFD1E2A7" texture="_common_texture_close_button">
           <layout_hint size="48, 48" id="0xDA39A3EE" pos="-447, 0" />
         </button>
         <text style="style_text_title" id="0xCCD5386F" label="msg_tosua_pp">
@@ -76,7 +76,7 @@
           </button>
         </group>
       </rich_text>
-      <busyindicator style="0x9F184521" id="0x60332A73" texture="_common_texture_busy">
+      <busyindicator style="style_busyindicator_large" id="busyindicator_dialog" texture="_common_texture_busy">
         <layout_hint anchor="0, 0" size="60, 60" />
       </busyindicator>
     </page>

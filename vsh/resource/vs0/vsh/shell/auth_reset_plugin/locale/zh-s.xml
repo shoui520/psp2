@@ -3,7 +3,7 @@
   <string src="忘记通行码？" id="msg_forgot_your_passcode" />
   <string src="初始化本主机" id="msg_restore_system" />
   <string src="设定将恢复到初始状态，主机内存中的所有数据将被删除。&#xA;确定要继续吗？" id="msg_restore_system_conf" />
-  <string src="初始化完毕。&#xA;本主机将重新启动。" id="0x141C70C5" />
+  <string src="初始化完毕。&#xA;本主机将重新启动。" id="msg_restored_restart_system" />
   <string src="正在初始化…&#xA;请勿关闭主机电源。" id="msg_restoring_notice" />
   <string src="若忘记通行码，需格式化本主机才能解除画面锁定。" id="0x2EFA0C22" />
   <string src="无法解除画面锁定。&#xA;请稍后再试。" id="0xAD2E8AB4" />

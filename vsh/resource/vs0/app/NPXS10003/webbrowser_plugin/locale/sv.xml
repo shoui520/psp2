@@ -19,7 +19,7 @@
   <string src="Skapa en mapp" id="msg_create_folder" />
   <string src="De markerade bokmärkena kommer att raderas." id="0x548E79E8" />
   <string src="Radera cookies" id="msg_delete_cookies" />
-  <string src="Alla cookies kommer att raderas." id="0x9588C750" />
+  <string src="Alla cookies kommer att raderas." id="msg_delete_cookies_conf" />
   <string src="Redigera" id="msg_edit_vb" />
   <string src="Aktivera Flash® Player" id="msg_enable_flash_player" />
   <string src="Aktivera JavaScript" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="Kunde inte rensa historiken." id="0x9C88E2D7" />
   <string src="Kan inte skapa fler mappar." id="0x1FB564E1" />
   <string src="Kunde inte radera vissa bokmärken." id="0x70D19287" />
-  <string src="Kan inte visa sidan." id="0xE31B13AA" />
+  <string src="Kan inte visa sidan." id="msg_error_display_page" />
   <string src="Kan inte visa sidan.&#xA;Om du vill visa sidan kan du prova att stänga följande applikation." id="0x526227F6" />
   <string src="Kunde inte spara." id="msg_error_save" />
   <string src="Historik" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="Det finns inga bokmärken." id="0xB8AD56AB" />
   <string src="Det finns ingen historik." id="msg_no_history" />
   <string src="Öppna i nytt fönster" id="msg_open_in_new_window" />
-  <string src="Öppna" id="0x113068C8" />
+  <string src="Öppna" id="msg_open_vb" />
   <string src="Säkerhet" id="msg_pc_security" />
   <string src="Spara bild" id="msg_save_image" />
   <string src="Sök" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="Inställningar" id="msg_settings" />
   <string src="Dela på Twitter" id="msg_share_on_twitter" />
   <string src="Sortera" id="msg_sort" />
-  <string src="Starta" id="0xDB6A2C26" />
+  <string src="Starta" id="msg_start_vb" />
   <string src="Trend Micro Web Security" id="msg_trendmicro" />
   <string src="Använd pekaren" id="msg_use_pointer" />
   <string src="Om du trycker på L- eller R-knappen samtidigt som du trycker på skärmen visas en pekare under ditt finger. När du lyfter fingret från skärmen markeras platsen under pekaren." id="0xB4A12CEE" />

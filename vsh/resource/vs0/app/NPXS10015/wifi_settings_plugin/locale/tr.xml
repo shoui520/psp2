@@ -8,7 +8,7 @@
   <string src="Erişim noktasının &quot;AOSS&quot; düğmesine basın ve AOSS göstergesi yanıp sönmeye başlayıncaya kadar basılı tutun.&#xA;Düğmeye 2 dakika içinde basmazsanız, işlem iptal edilir." id="0x04FCB32B" />
   <string src="Erişim Noktaları" id="msg_ap" />
   <string src="Kayıtlı erişim noktaları ile yakınlardaki erişim noktalarını gösterir." id="msg_ap_info" />
-  <string src="Erişim noktasının şifresini girin." id="0x8C361518" />
+  <string src="Erişim noktasının şifresini girin." id="msg_ap_password_enter" />
   <string src="Kaydetme tamamlandı." id="0xA1A3E3D7" />
   <string src="Kaydetme tamamlandı.&#xA;Erişim noktası yeniden başlatılacak. Erişim noktasının hazır olması biraz zaman alabilir." id="0xA99C2AAB" />
   <string src="Otomatik" id="msg_automatic" />
@@ -21,16 +21,16 @@
   <string src="Bu sisteme LAN ağ kablosu bağlayın." id="0x25D12C74" />
   <string src="Bağlan" id="msg_connect_vb" />
   <string src="Bağlı. (%1)" id="msg_connected" />
-  <string src="Geçici modda bağlı." id="0xB067F014" />
+  <string src="Geçici modda bağlı." id="msg_connected_adhoc" />
   <string src="Bağlanıyor... (%1)" id="msg_connecting" />
-  <string src="Erişim noktasına bağlanıyor..." id="0xC692B45C" />
+  <string src="Erişim noktasına bağlanıyor..." id="msg_connecting_ap" />
   <string src="Bağlantı Yöntemi" id="msg_connection_method" />
   <string src="Bağlantı Hızı (İndirme)*" id="msg_connection_speed_download" />
-  <string src="* Bağlantı hızları tahmini olarak verilmiştir." id="0x5A46D2FC" />
+  <string src="* Bağlantı hızları tahmini olarak verilmiştir." id="msg_connection_speed_indemnity" />
   <string src="Bağlantı Hızı (Yükleme)*" id="msg_connection_speed_upload" />
-  <string src="Bağlantı testi tamamlandı." id="0x648AF0AF" />
+  <string src="Bağlantı testi tamamlandı." id="msg_connection_test_completed" />
   <string src="Varsayılan Ağ Geçidi" id="msg_default_gateway" />
-  <string src="Bu erişim noktası silinecek." id="0xE34F6AFB" />
+  <string src="Bu erişim noktası silinecek." id="msg_delete_this_ap_conf" />
   <string src="DHCP Ana Bilgisayar Adı" id="msg_dhcp_host_name" />
   <string src="DNS Ayarları" id="msg_dns_settings" />
   <string src="Bu erişim noktasına otomatik olarak bağlanma" id="msg_do_not_connect_ap_automatically" />
@@ -49,7 +49,7 @@
   <string src="Girilen bilgiler hatalı.&#xA;%1 ile %2 arasında bir sayı girmeniz gerekir." id="0x41AC2D86" />
   <string src="Girilen bilgiler hatalı.&#xA;Şifre, 16'lık düzende 10 veya 26 haneden (0-9, a-f ve A-F) ya da 5 veya 13 ASCII karakterinden (harfler, sayılar ve semboller) oluşmalıdır." id="0xEB96F41C" />
   <string src="Girilen bilgiler hatalı.&#xA;Şifre, 16'lık düzende 64 haneden (0-9, a-f ve A-F) ya da 8 ila 63 ASCII karakterinden (harfler, rakamlar ve semboller) oluşmalıdır." id="0xC3E0306A" />
-  <string src="Geçersiz bir karakter girdiniz." id="0xD25537E8" />
+  <string src="Geçersiz bir karakter girdiniz." id="msg_error_invalid_character" />
   <string src="Geçersiz bir karakter girdiniz.&#xA;ASCII karakterleri (harfler, rakamlar ve semboller) kullanmanız gerekir." id="0xF28B37FB" />
   <string src="Geçersiz bir karakter girdiniz.&#xA;Rakam ve nokta (.) kullanmanız gerekir." id="0x8AEB7905" />
   <string src="Zaman sınırı içerisinde IP adresi alınamadı." id="0xF2A5DACD" />
@@ -82,15 +82,15 @@
   <string src="Ad" id="msg_name" />
   <string src="Ad:" id="0x6CB9864E" />
   <string src="NAT Tipi" id="msg_nat_type" />
-  <string src="NAT tipi, tip 3 olarak ayarlıysa, bu sistemin ağ özellikleri sınırlı olabilir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0xAC3B04D3" />
+  <string src="NAT tipi, tip 3 olarak ayarlıysa, bu sistemin ağ özellikleri sınırlı olabilir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="msg_nat_type3_info" />
   <string src="Ağ" id="msg_network" />
   <string src="İleri" id="msg_next" />
   <string src="Yok" id="msg_none" />
-  <string src="Bağlı değil.&#xA;[Uçuş Modu] açık." id="0x72209FA4" />
-  <string src="Bağlı değil.&#xA;Kayıtlı erişim noktalarınızdan hiçbirine bağlanılamıyor." id="0x2B061434" />
+  <string src="Bağlı değil.&#xA;[Uçuş Modu] açık." id="msg_not_connected_airplanemode" />
+  <string src="Bağlı değil.&#xA;Kayıtlı erişim noktalarınızdan hiçbirine bağlanılamıyor." id="msg_not_connected_ap_not_found" />
   <string src="Bağlı Değil" id="0xF8D7E8CF" />
   <string src="IP Adresi Al" id="msg_obtain_ipaddress" />
-  <string src="IP Adresi alınıyor..." id="0xDF322BF4" />
+  <string src="IP Adresi alınıyor..." id="msg_obtaining_ipaddress" />
   <string src="Kapalı" id="msg_off" />
   <string src="PIN:" id="0x2C798777" />
   <string src="Bağlantı Noktası" id="msg_port" />
@@ -104,7 +104,7 @@
   <string src="Rakuraku WLAN Start" id="msg_rakurakuwlanstart" />
   <string src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0x8EB2ABD7" />
   <string src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0xEA9809F3" />
-  <string src="Kullanılan yönlendirici, IP parçası paketlerini desteklemiyor olabilir ve bu sistemin bazı ağ özellikleri sınırlı olabilir. Ayrıntılı bilgi için yönlendirici üreticisiyle iletişime geçin." id="0xC51B5D1B" />
+  <string src="Kullanılan yönlendirici, IP parçası paketlerini desteklemiyor olabilir ve bu sistemin bazı ağ özellikleri sınırlı olabilir. Ayrıntılı bilgi için yönlendirici üreticisiyle iletişime geçin." id="msg_router_no_ipfragments_info" />
   <string src="Erişim Noktasını Otomatik Kaydet" id="msg_save_ap_automatically" />
   <string src="Erişim Noktasını Manuel Kaydet" id="msg_save_ap_manually" />
   <string src="Arıyor..." id="msg_searching" />
@@ -120,7 +120,7 @@
   <string src="Alt Ağ Maskesi" id="msg_subnetmask" />
   <string src="Başarılı" id="msg_successful" />
   <string src="★ USB Ethernet" id="msg_tool_usb_ethernet" />
-  <string src="Tip %1" id="0xE1E9CDFA" />
+  <string src="Tip %1" id="msg_type_variable" />
   <string src="%1 kb/s" id="0x47630BD7" />
   <string src="%1 Mb/s" id="0x7D3C5C5A" />
   <string src="Kullan" id="msg_use" />
@@ -131,10 +131,10 @@
   <string src="WEP" id="msg_wep" />
   <string src="Wi-Fi" id="msg_wifi" />
   <string src="Wi-Fi Ayarları" id="msg_wifi_settings" />
-  <string src="WPA2-PSK (AES)" id="0x4820E8AD" />
-  <string src="WPA2-PSK (TKIP)" id="0xCE8D3F9E" />
-  <string src="WPA-PSK (AES)" id="0x26D7BDCB" />
-  <string src="WPA-PSK (TKIP)" id="0xF3A9C70C" />
+  <string src="WPA2-PSK (AES)" id="msg_wpa2psk_aes" />
+  <string src="WPA2-PSK (TKIP)" id="msg_wpa2psk_tkip" />
+  <string src="WPA-PSK (AES)" id="msg_wpapsk_aes" />
+  <string src="WPA-PSK (TKIP)" id="msg_wpapsk_tkip" />
   <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
   <string src="WPS" id="msg_wps" />
   <string src="Erişim noktasının WPS düğmesine basın.&#xA;Düğmeye 2 dakika içinde basmazsanız, kaydetme iptal edilir." id="0xE95A0234" />

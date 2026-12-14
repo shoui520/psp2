@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Срок действия этого приложения истекает через %1 мин." id="0x6F6BB579" />
-  <string src="Приложение обновлено." id="0xB64C92FB" />
+  <string src="Приложение обновлено." id="msg_application_updated" />
   <string src="Назад" id="msg_back" />
   <string src="Выберите фон для страницы." id="msg_choose_background_page" />
   <string src="Создать папку" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="Хронология отсутствует." id="msg_no_history" />
   <string src="Нет ограничений" id="msg_no_time_limit" />
   <string src="Отсутствует" id="msg_none" />
-  <string src="Открыть" id="0x113068C8" />
+  <string src="Открыть" id="msg_open_vb" />
   <string src="Родительский контроль" id="msg_parental_controls" />
   <string src="Питание" id="msg_power" />
   <string src="Библиотека PSM" id="msg_psm_runtime" />

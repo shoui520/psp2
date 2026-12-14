@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resource version="0.1" type="normal" id="trophy_plugin">
   <pagetable>
-    <page id="0xBA1DB53C">
+    <page id="page_block">
       <plane style="_common_style_plane_transparent" id="0xBA587D96">
         <layout_hint size="960, 544, 0" id="type1" pos="0, 0, 0" />
       </plane>
@@ -13,10 +13,10 @@
       <plane id="plane_header" texture="tex_header">
         <layout_hint size="960, 96, 0" id="type1" pos="0, 192, 0" />
       </plane>
-      <button style="0xD236632E" id="0xCCAF766C">
+      <button style="0xD236632E" id="button_to_local">
         <layout_hint align="1, 2, 0" size="172, 48, 0" id="type1" pos="-472, 232, 0" />
         <focus_hint focus_shape="6" />
-        <text style="0xD3DA8AD9" id="0xC82457BF" label="0xDB741A68">
+        <text style="0xD3DA8AD9" id="text_to_local" label="0xDB741A68">
           <layout_hint size="102, 0, 0" align="1, 0, 0" adjust="0, 2, 0" id="type1" pos="-16, -2, 0" />
         </text>
       </button>
@@ -47,16 +47,16 @@
       <planeobj texture0="0xAE6173D4" id="bg_obj" />
       <planeobj texture0="0x2CB4DBE7" blend="2" id="glow_obj" />
     </style_button>
-    <style_text color="1, 1, 1, 1" textobj="text_obj1" id="0xC24653E1">
+    <style_text color="1, 1, 1, 1" textobj="text_obj1" id="style_text_dialog">
       <textobj font_size="26" align_y="1" align_x="0" text_align="0" line_pitch="40" word_wrap="1" id="text_obj1" />
     </style_text>
   </styletable>
   <texturetable>
     <texture origsize="523472" src="texture/tex_background.gim" compress="on" id="tex_background" type="texture/gim" />
-    <texture origsize="2064" src="texture/0xABDF7C9D.gim" compress="on" id="0xABDF7C9D" type="texture/gim" />
-    <texture origsize="2064" src="texture/0xDF6D6000.gim" compress="on" id="0xDF6D6000" type="texture/gim" />
-    <texture origsize="2064" src="texture/0xB99D971A.gim" compress="on" id="0xB99D971A" type="texture/gim" />
-    <texture origsize="2064" src="texture/0x31A2B441.gim" compress="on" id="0x31A2B441" type="texture/gim" />
+    <texture origsize="2064" src="texture/tex_trophy_platinum26.gim" compress="on" id="tex_trophy_platinum26" type="texture/gim" />
+    <texture origsize="2064" src="texture/tex_trophy_gold26.gim" compress="on" id="tex_trophy_gold26" type="texture/gim" />
+    <texture origsize="2064" src="texture/tex_trophy_silver26.gim" compress="on" id="tex_trophy_silver26" type="texture/gim" />
+    <texture origsize="2064" src="texture/tex_trophy_bronze26.gim" compress="on" id="tex_trophy_bronze26" type="texture/gim" />
     <texture origsize="2064" src="texture/0xC28AA591.gim" compress="on" id="0xC28AA591" type="texture/gim" />
     <texture origsize="15632" src="texture/0x359271B8.gim" compress="on" id="0x359271B8" type="texture/gim" />
     <texture origsize="5328" src="texture/0x8F397158.gim" compress="on" id="0x8F397158" type="texture/gim" />
@@ -119,11 +119,11 @@
           <check_box style="_common_default_style_check_box" id="0xD965F4FE">
             <layout_hint align="0, 0, 0" adjust="0, 0, 0" pos="0, 0, 0" size="64, 64, 0" />
           </check_box>
-          <text style="0xC24653E1" id="0x8698051C">
+          <text style="style_text_dialog" id="0x8698051C">
             <layout_hint align="0, 0, 0" adjust="2, 2, 0" pos="0, 0, 0" size="0, 0, 0" />
           </text>
         </box>
-        <text style="0x67F05A01" id="0xD90A4E28">
+        <text style="_common_style_dialog_text" id="0xD90A4E28">
           <layout_hint align="0, 0, 0" adjust="0, 2, 0" pos="0, 0, 0" size="660, 0, 0" />
         </text>
       </box>

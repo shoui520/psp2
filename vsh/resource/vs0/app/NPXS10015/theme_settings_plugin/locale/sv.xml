@@ -4,7 +4,7 @@
   <string src="Standardinställning" id="msg_default" />
   <string src="Gå in i redigeringsläget" id="msg_enter_edit_mode" />
   <string src="Det här innehållet är inte tillgängligt för användning.&#xA;Det här innehållet ägs av en annan spelare." id="0x72D8731D" />
-  <string src="Systemets arbetsminne är lågt." id="0x07E31811" />
+  <string src="Systemets arbetsminne är lågt." id="msg_error_low_system_memory" />
   <string src="Den här filen är inte kompatibel med det här systemet." id="msg_error_unsupported_file" />
   <string src="Bakgrunder för hemskärmen" id="msg_home_screen_backgrounds" />
   <string src="Gå in i redigeringsläget på hemskärmen om du vill ändra bakgrunden för varje sida." id="0xC6ED3F28" />

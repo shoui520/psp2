@@ -24,7 +24,7 @@
   <string src="Para utilizar o cartão de memória, tem de reiniciar este sistema.&#xA;O trabalho não guardado de uma aplicação será perdido.&#xA;Pretende reiniciar agora?" id="0x12C27FEB" />
   <string src="O cartão de memória foi removido.&#xA;Não remova o cartão de memória enquanto este sistema estiver em utilização. Caso contrário, os dados podem ficar danificados.&#xA;&#xA;Este sistema irá reiniciar." id="0xB2D21358" />
   <string src="Rede móvel" id="msg_mobile_network" />
-  <string src="Mover" id="0x86D7A92C" />
+  <string src="Mover" id="msg_move_vb" />
   <string src="Música" id="msg_music" />
   <string src="Rede" id="msg_network" />
   <string src="As funcionalidades de rede desta aplicação estão temporariamente indisponíveis." id="msg_network_feature_suspended_short" />
@@ -38,10 +38,10 @@
   <string src="Desligar" id="msg_power_off" />
   <string src="Painel tátil traseiro" id="msg_rear_touch_pad" />
   <string src="Tempo restante de jogo hoje" id="0x142EC76A" />
-  <string src="A guardar...&#xA;Por favor, aguarde." id="0x626B14CA" />
+  <string src="A guardar...&#xA;Por favor, aguarde." id="msg_saving_pls_wait" />
   <string src="É necessário um cartão de memória para criar uma captura de ecrã." id="msg_screenshot_no_mc" />
   <string src="Definições" id="msg_settings" />
-  <string src="A canção foi pausada." id="0xA11603D2" />
+  <string src="A canção foi pausada." id="msg_song_paused" />
   <string src="Colocar no modo de espera" id="msg_standby" />
   <string src="É possível jogar durante mais %1 minutos." id="0x1CFA3ECA" />
   <string src="O [AVLS] foi ativado." id="0x81BCB60A" />

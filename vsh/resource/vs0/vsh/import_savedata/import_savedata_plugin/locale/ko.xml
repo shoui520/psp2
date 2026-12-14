@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="아래의 애플리케이션을 종료합니다." id="0xDBD996D0" />
+  <string src="아래의 애플리케이션을 종료합니다." id="msg_close_following_application" />
   <string src="이 애플리케이션에서 이용할 수 있는 저장 데이터가 없습니다.&#xA;이용할 저장 데이터가 PS Vita 카드에 있는 경우에는 LiveArea™의 저장 데이터 가져오기 아이콘을 선택해 주십시오." id="0x1B884F44" />
   <string src="이 조작을 하시려면 본 기기에 메모리 카드를 넣어야 합니다." id="0xF022D7C1" />
   <string src="다른 애플리케이션의 저장 데이터를 이용하시려면 본 기기에 메모리 카드를 넣어야 합니다." id="0x9A7F2947" />

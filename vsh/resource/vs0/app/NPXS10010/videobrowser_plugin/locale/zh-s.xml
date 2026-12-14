@@ -7,7 +7,7 @@
   <string src="将在后台复制。" id="msg_bg_copy_start" />
   <string src="要取消复制吗？" id="msg_cancel_copy_conf" />
   <string src="要取消删除吗？" id="msg_cancel_delete_conf" />
-  <string src="变更" id="0xC42E7497" />
+  <string src="变更" id="msg_change_vb" />
   <string src="全部清除" id="msg_clear_all" />
   <string src="需连接PS3™或电脑。" id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -113,13 +113,13 @@
   <string src="租赁" id="msg_rented" />
   <string src="分辨率" id="msg_resolution" />
   <string src="找到类似文件。" id="msg_same_file_exists" />
-  <string src="剩余 %1秒" id="0x95954687" />
+  <string src="剩余 %1秒" id="msg_seconds_left_variable" />
   <string src="全部选择" id="msg_select_all" />
   <string src="大小" id="msg_size" />
   <string src="排列" id="msg_sort" />
   <string src="启动[内容管理]" id="msg_start_content_manager" />
   <string src="开始" id="msg_starts" />
-  <string src="（或初次播放开始%1小时內）" id="0xD273FFF8" />
+  <string src="（或初次播放开始%1小时內）" id="msg_time_limit_after_playback" />
   <string src="不明" id="msg_unknown" />
   <string src="升级日期" id="msg_updated" />
   <string src="-" id="msg_value_none" />

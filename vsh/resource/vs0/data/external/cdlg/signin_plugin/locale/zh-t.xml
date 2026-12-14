@@ -13,5 +13,5 @@
   <string src="公開行動" id="msg_share_activities" />
   <string src="公開好友名單" id="msg_share_friends_list" />
   <string src="登入ID" id="msg_signin_id" />
-  <string src="登入PlayStation™Network" id="0x8C0EB764" />
+  <string src="登入PlayStation™Network" id="msg_signin_psn" />
 </stringset>

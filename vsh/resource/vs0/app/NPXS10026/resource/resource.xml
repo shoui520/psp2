@@ -53,7 +53,7 @@
       <text style="0xA0FD78C6" id="0x48FB2AA8" label="msg_restart_system">
         <layout_hint adjust="1, 1" pos="64, 0" size="0, 0" />
       </text>
-      <box style="0x3EB6BAE8" id="0xA6B045A1">
+      <box style="0x3EB6BAE8" id="box_updating">
         <layout_box align="0, 2" pos="0, -300" adjust="2, 0" layout_type="1" anchor="0, 2" size="780, 0" />
         <progressbar style="_common_default_style_progressbar" label_pos_mode="4" id="progressbar" label_mode="0" signal_anim="1">
           <layout_hint size="780, 22" />
@@ -68,7 +68,7 @@
     </page>
     <page id="0x6562D2C6">
       <plane style="style_plane_bg" id="plane_bg" texture="tex_bg">
-        <layout_hint alpha="1" align="0, 0, 0" adjust="1, 1" id="0x07B6BF73" />
+        <layout_hint alpha="1" align="0, 0, 0" adjust="1, 1" id="tate" />
       </plane>
       <plane style="0x8197456E" id="0x809B8743" texture="0x04FDF7FA">
         <layout_hint align="0, 0" adjust="2, 2" pos="0, 108" size="0, 0" />
@@ -85,7 +85,7 @@
           <button style="style_button_menu" id="0x86F363C5">
             <layout_hint size="840, 104" adjust="0, 0" anchor="0, 0" pos="0, 0" />
             <focus_hint focus_shape="3" focus_size="960, 104, 0" />
-            <plane style="0x8197456E" id="game_bar" texture="0x3AE6535C">
+            <plane style="0x8197456E" id="game_bar" texture="tex_bar_game">
               <layout_hint align="1, 0" adjust="2, 2" pos="-309, 0" size="0, 0" />
             </plane>
             <text style="0xA0FD78C6" id="game_text" label="msg_applications">
@@ -111,7 +111,7 @@
           <button style="style_button_menu" id="0x502C3EB9">
             <layout_hint size="840, 104" adjust="0, 0" anchor="0, 0" pos="0, 0" />
             <focus_hint focus_shape="3" focus_size="960, 104, 0" />
-            <plane style="0x8197456E" id="music_bar" texture="0xBE0C0037">
+            <plane style="0x8197456E" id="music_bar" texture="tex_bar_music">
               <layout_hint align="1, 0" adjust="2, 2" pos="-309, 0" size="0, 0" />
             </plane>
             <text style="0xA0FD78C6" id="music_text" label="msg_music">
@@ -124,7 +124,7 @@
           <button style="style_button_menu" id="0xCFBE99C0">
             <layout_hint size="840, 104" adjust="0, 0" anchor="0, 0" pos="0, 0" />
             <focus_hint focus_shape="3" focus_size="960, 104, 0" />
-            <plane style="0x8197456E" id="photo_bar" texture="0x205E7BEA">
+            <plane style="0x8197456E" id="photo_bar" texture="tex_bar_photo">
               <layout_hint align="1, 0" adjust="2, 2" pos="-309, 0" size="0, 0" />
             </plane>
             <text style="0xA0FD78C6" id="photo_text" label="msg_photo">
@@ -159,7 +159,7 @@
             <plane style="0x91565D5B" id="0xC4A5BC7F" texture="0x96839F13">
               <layout_hint adjust="2, 2" pos="160, 0" size="64, 32" />
             </plane>
-            <button sound="_common_sound_button_enter" style="0xF4E05C68" id="0x054C2DA8" label="0xC42E7497">
+            <button sound="_common_sound_button_enter" style="0xF4E05C68" id="0x054C2DA8" label="msg_change_vb">
               <layout_hint size="80, 46" align="2, 0" adjust="2, 2" anchor="2, 0" pos="-2, 0" />
               <focus_hint right_id="0x054C2DA8" />
             </button>
@@ -188,7 +188,7 @@
             <text style="0xA683612E" label_alias="0xC9B3DAC0" id="0xF9BE0F8A">
               <layout_hint size="200, 0" align="1, 0" adjust="0, 2" anchor="0, 0" pos="160, 0" />
             </text>
-            <text style="0x747F0F62" id="0x67A0BF77" label="0x3AB23104">
+            <text style="0x747F0F62" id="import_ps3" label="0x3AB23104">
               <layout_hint adjust="0, 0" pos="0, 0" size="0, 0" />
             </text>
             <plane style="0x8197456E" texture="0xCA3CB8E0">
@@ -213,7 +213,7 @@
             <text style="0xA683612E" id="0x01CB3BBF">
               <layout_hint size="200, 0" align="1, 0" adjust="0, 2" anchor="0, 0" pos="160, 0" />
             </text>
-            <text style="0x747F0F62" id="0x142DDFCE" label="0x4BD8435A">
+            <text style="0x747F0F62" id="export_ps3" label="0x4BD8435A">
               <layout_hint adjust="0, 0" pos="0, 0" size="0, 0" />
             </text>
             <plane style="0x8197456E" texture="0xCA3CB8E0">
@@ -306,12 +306,12 @@
     <page id="0xC9C8D9C4" />
     <page id="page_bg">
       <plane style="style_plane_bg" id="plane_bg" texture="tex_bg">
-        <layout_hint alpha="1" align="0, 0, 0" adjust="1, 1" id="0x07B6BF73" />
+        <layout_hint alpha="1" align="0, 0, 0" adjust="1, 1" id="tate" />
       </plane>
     </page>
-    <page id="0x5E9535B3">
+    <page id="page_top">
       <corner_button style="_common_style_corner_bottom_left" id="button_back" />
-      <plane style="0x57D06E4B" id="plane_bg">
+      <plane style="style_plane_fill" id="plane_bg">
         <layout_hint adjust="1, 0" pos="0, 208" size="0, 64" />
       </plane>
       <text style="style_text_header" id="title_text">
@@ -340,7 +340,7 @@
             <text style="0xA683612E" id="0xE8F16E8B" label="msg_online_storage">
               <layout_hint size="480, 0" align="1, 0" adjust="0, 2" anchor="0, 0" pos="-237, 0" />
             </text>
-            <button sound="_common_sound_button_enter" style="0xF4E05C68" id="0x054C2DA8" label="0xC42E7497">
+            <button sound="_common_sound_button_enter" style="0xF4E05C68" id="0x054C2DA8" label="msg_change_vb">
               <layout_hint size="80, 46" align="2, 0" adjust="2, 2" anchor="2, 0" pos="-2, 0" />
               <focus_hint right_id="0x054C2DA8" />
             </button>
@@ -447,7 +447,7 @@
     </style_image_button>
     <style_scroll_view color="0, 0, 0, 0" id="0x8AF61983" />
     <style_scroll_view color="1, 1, 1, 0" id="style_scroll_view_normal" />
-    <style_plane color="0, 0, 0, 1" id="0x57D06E4B" />
+    <style_plane color="0, 0, 0, 1" id="style_plane_fill" />
     <style_plane id="style_plane_icon" planeobj="planeobj">
       <planeobj color="0, 0, 0, 0" scale_mode_x="3" scale_mode_y="3" id="planeobj" />
     </style_plane>
@@ -600,15 +600,15 @@
     <texture src="texture/0x8E317427.gim" origsize="64528" div_ratio_h="0.49" compress="on" margin_v="1" id="0x8E317427" margin_h="1" type="texture/gim" div_mode="3x1" />
     <texture src="texture/0xDAD079F6.gim" origsize="64528" div_ratio_h="0.49" compress="on" margin_v="1" id="0xDAD079F6" margin_h="1" type="texture/gim" div_mode="3x1" />
     <texture origsize="5072" src="texture/tex_storage.gim" compress="on" id="tex_storage" type="texture/gim" />
-    <texture origsize="1298" src="texture/0x3AE6535C.png" type="texture/png" id="0x3AE6535C" />
-    <texture origsize="1297" src="texture/0x205E7BEA.png" type="texture/png" id="0x205E7BEA" />
-    <texture origsize="1302" src="texture/0xBE0C0037.png" type="texture/png" id="0xBE0C0037" />
+    <texture origsize="1298" src="texture/tex_bar_game.png" type="texture/png" id="tex_bar_game" />
+    <texture origsize="1297" src="texture/tex_bar_photo.png" type="texture/png" id="tex_bar_photo" />
+    <texture origsize="1302" src="texture/tex_bar_music.png" type="texture/png" id="tex_bar_music" />
     <texture origsize="1295" src="texture/0xB123641B.png" type="texture/png" id="0xB123641B" />
-    <texture origsize="1297" src="texture/0xE1F20141.png" type="texture/png" id="0xE1F20141" />
-    <texture origsize="1297" src="texture/0x3790B87B.png" type="texture/png" id="0x3790B87B" />
+    <texture origsize="1297" src="texture/tex_bar_email.png" type="texture/png" id="tex_bar_email" />
+    <texture origsize="1297" src="texture/tex_bar_other.png" type="texture/png" id="tex_bar_other" />
     <texture origsize="1297" src="texture/0xCD2A27B9.png" type="texture/png" id="0xCD2A27B9" />
     <texture origsize="1191" src="texture/0x3537826C.png" type="texture/png" id="0x3537826C" />
-    <texture origsize="1297" src="texture/0xD3D6E79E.png" type="texture/png" id="0xD3D6E79E" />
+    <texture origsize="1297" src="texture/tex_bar_theme.png" type="texture/png" id="tex_bar_theme" />
     <texture origsize="865" src="texture/0x70243D61.png" type="texture/png" id="0x70243D61" />
     <texture origsize="865" src="texture/0x21A71F84.png" type="texture/png" id="0x21A71F84" />
     <texture origsize="865" src="texture/0xC3614DD8.png" type="texture/png" id="0xC3614DD8" />
@@ -647,7 +647,7 @@
     <template id="0x93870A66">
       <box style="_common_default_style_dialog_box" id="dialog_box1">
         <layout_box layout_type="0" id="default" size="736, 0" />
-        <template_ref id="0x2482E538" template="_common_template_dialog_title" />
+        <template_ref id="t1i1b2_dialog_text1" template="_common_template_dialog_title" />
         <text style="0xCB0DC68E" id="0x153EB3E9" label="0x44106B8B">
           <layout_hint align="1, 2" adjust="0, 2" pos="-330, 170" size="660, 0" />
         </text>
@@ -656,10 +656,10 @@
         </text>
         <box style="_common_default_style_dialog_box" id="dialog_button_box">
           <layout_box space="40" children_adjust_y="1" children_adjust_x="1" top_margin="346" adjust="2, 2" layout_type="2" id="default" children_align_x="0" />
-          <button sound="0xC17D7980" style="_common_default_style_dialog_button" id="0x5049F5E4" label="msg_no">
+          <button sound="_common_sound_button_cancel" style="_common_default_style_dialog_button" id="dialog_button1" label="msg_no">
             <layout_hint adjust="2, 2" id="default" />
           </button>
-          <button sound="_common_sound_button_enter" style="_common_default_style_dialog_button" id="0xBD559A97" label="msg_yes">
+          <button sound="_common_sound_button_enter" style="_common_default_style_dialog_button" id="dialog_button2" label="msg_yes">
             <layout_hint adjust="2, 2" id="default" />
           </button>
         </box>
@@ -670,7 +670,7 @@
         <layout_hint align="0, 1" adjust="1, 0" anchor="0, 1" size="960, 64" />
         <plane style="plane_style_bg" id="0x3F380872" texture="0x2AEAC2D4">
           <layout_hint size="960, 64" />
-          <button sound="0xC17D7980" style="0xA2179B4F" id="button_footer_cancel" label="msg_cancel_vb">
+          <button sound="_common_sound_button_cancel" style="0xA2179B4F" id="button_footer_cancel" label="msg_cancel_vb">
             <layout_hint size="205, 46" align="1, 0" adjust="0, 0" anchor="1, 0" pos="9, 0" />
           </button>
           <button style="0x82AB96F2" id="0x2FFB9B42">

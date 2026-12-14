@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="Номер контроллера" id="msg_controller_number" />
   <string src="Разрешить вибрацию" id="msg_enable_vibration" />
-  <string src="Не удалось установить соединение с устройством Bluetooth®." id="0x165439C8" />
-  <string src="Не удалось установить соединение с устройством Bluetooth®.&#xA;Эта система может сохранять не более %1 устройств Bluetooth®." id="0x240A5F0A" />
-  <string src="Не удалось установить соединение с устройством Bluetooth® в пределах заданного времени." id="0x2643FD75" />
-  <string src="Не удалось найти профиль, поддерживаемый этой системой." id="0x6D350B5E" />
-  <string src="Мог быть указан неправильный код доступа, или устройство Bluetooth® отменило соединение." id="0xEC65CF7E" />
+  <string src="Не удалось установить соединение с устройством Bluetooth®." id="msg_error_bt_device_connect" />
+  <string src="Не удалось установить соединение с устройством Bluetooth®.&#xA;Эта система может сохранять не более %1 устройств Bluetooth®." id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="Не удалось установить соединение с устройством Bluetooth® в пределах заданного времени." id="msg_error_bt_device_connect_timeout" />
+  <string src="Не удалось найти профиль, поддерживаемый этой системой." id="msg_error_connect_no_supported_profile" />
+  <string src="Мог быть указан неправильный код доступа, или устройство Bluetooth® отменило соединение." id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="Внешняя клавиатура" id="msg_external_keyboard" />
   <string src="Высокая" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

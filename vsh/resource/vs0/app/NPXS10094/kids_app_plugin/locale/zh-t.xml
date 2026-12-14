@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="關於PlayStation™Network" id="0xD9934F0C" />
+  <string src="關於PlayStation™Network" id="msg_about_psn" />
   <string src="PlayStation™Network是可為PlayStation®產品增添更多樂趣的線上服務。&#xA;&#xA;建立Sony Entertainment Network的帳戶，並登入PlayStation™Network，可進行以下動作。" id="0x93BF7876" />
   <string src="和其他玩者聊天或交換訊息" id="0x4184C1B6" />
   <string src="和其他玩者成為好友" id="0xB0EDC2CF" />

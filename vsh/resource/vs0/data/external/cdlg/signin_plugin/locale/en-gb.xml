@@ -13,5 +13,5 @@
   <string src="Share Activities" id="msg_share_activities" />
   <string src="Share Friends List" id="msg_share_friends_list" />
   <string src="Sign-In ID" id="msg_signin_id" />
-  <string src="Sign In to PlayStation™Network" id="0x8C0EB764" />
+  <string src="Sign In to PlayStation™Network" id="msg_signin_psn" />
 </stringset>

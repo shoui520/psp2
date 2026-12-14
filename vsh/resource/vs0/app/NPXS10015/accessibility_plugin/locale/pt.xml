@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="O sistema irá fechar todas as aplicações em utilização para refletir as alterações efetuadas às definições.&#xA;Pretende continuar?" id="0xD9C87BDD" />
   <string src="Legendas fechadas" id="msg_closed_captioning" />
-  <string src="Confirmar" id="0x1D41314F" />
+  <string src="Confirmar" id="msg_confirm_kakutei" />
   <string src="Ciano" id="msg_cyan" />
   <string src="Apresentar as legendas fechadas conforme especificado pelo conteúdo" id="msg_display_cc_content_specified" />
   <string src="Tipo de letra %1" id="0x9DEBE345" />
   <string src="Verde" id="msg_green" />
   <string src="Magenta" id="msg_magenta" />
-  <string src="Mover" id="0x86D7A92C" />
+  <string src="Mover" id="msg_move_vb" />
   <string src="Vermelho" id="msg_red" />
   <string src="Repor" id="msg_reset_vb" />
   <string src="Apresentar legendas fechadas" id="msg_show_closed_captioning" />

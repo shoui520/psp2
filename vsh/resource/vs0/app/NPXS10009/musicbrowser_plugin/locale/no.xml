@@ -5,7 +5,7 @@
   <string src="%1 Albumer" id="msg_albums_variable" />
   <string src="Alle" id="msg_all" />
   <string src="Artister" id="msg_artists" />
-  <string src="Batterinivået er lavt.&#xA;Koble til strømforsyningen." id="0x64E52B14" />
+  <string src="Batterinivået er lavt.&#xA;Koble til strømforsyningen." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Hvis du bytter den tilkoblede enheten, vil kopiering, som ikke er fullført, bli avbrutt.&#xA;Vil du fortsette?" id="msg_bg_copy_change_connecting_device" />
   <string src="Kan ikke kopiere i bakgrunnen nå." id="msg_bg_copy_fail_copy_continue" />
   <string src="Hvis en fil synes å være den samme som en fil på kopieringsdestinasjonen, blir den hoppet over. Det samme gjelder hvis det er en spilleliste med samme navn som en spilleliste i kopieringsdestinasjonen, denne vil ikke blir kopiert." id="msg_bg_copy_file_playlist" />
@@ -13,7 +13,7 @@
   <string src="Vil du avbryte kopieringen?" id="msg_cancel_copy_conf" />
   <string src="Vil du avbryte slettingen?" id="msg_cancel_delete_conf" />
   <string src="Avbryt" id="msg_cancel_vb" />
-  <string src="Endre" id="0xC42E7497" />
+  <string src="Endre" id="msg_change_vb" />
   <string src="Slett alle" id="msg_clear_all" />
   <string src="Du må koble til et PS3™-system eller en PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -38,7 +38,7 @@
   <string src="Pop" id="msg_eq_pops" />
   <string src="Unik" id="msg_eq_unique" />
   <string src="Utjevning" id="msg_equalizer" />
-  <string src="Batterinivået er lavt.&#xA;Det anbefales at du kobler til en AC-adapter og lader batteriet før du utfører denne operasjonen." id="0x164188BF" />
+  <string src="Batterinivået er lavt.&#xA;Det anbefales at du kobler til en AC-adapter og lader batteriet før du utfører denne operasjonen." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Batterinivået er lavt.&#xA;Det anbefales at du kobler til en AC-adapter og lader batteriet før du utfører denne operasjonen.&#xA;Vil du fortsette med denne operasjonen?" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
   <string src="Kunne ikke koble til enheten." id="msg_error_connect_device" />
   <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Innholdsadministrator] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
@@ -107,7 +107,7 @@
   <string src="Forny" id="msg_refresh_vb" />
   <string src="Gjenta" id="msg_repeat" />
   <string src="Disse filene synes å være like." id="msg_same_file_exists" />
-  <string src="%1 sekunder gjenstår" id="0x95954687" />
+  <string src="%1 sekunder gjenstår" id="msg_seconds_left_variable" />
   <string src="Velg alle" id="msg_select_all" />
   <string src="Blande" id="msg_shuffle" />
   <string src="Blandet avspilling (Alle)" id="msg_shuffle_play_all" />

@@ -33,7 +33,7 @@
   <string src="Media Forwarding Settings" id="msg_media_forwarding_settings" />
   <string src="Message" id="msg_message" />
   <string src="1 Minute" id="0x7D9EEEB2" />
-  <string src="%1 Minutes" id="0x04A9BD22" />
+  <string src="%1 Minutes" id="msg_minutes_variable" />
   <string src="Mobile Network" id="msg_mobile_network" />
   <string src="NAT Type" id="msg_nat_type" />
   <string src="There is no history." id="msg_no_history" />
@@ -61,7 +61,7 @@
   <string src="System Information" id="msg_system_information" />
   <string src="System Software" id="msg_system_software" />
   <string src="Time" id="msg_time" />
-  <string src="Type %1" id="0xE1E9CDFA" />
+  <string src="Type %1" id="msg_type_variable" />
   <string src="Not Set" id="0x033882EE" />
   <string src="Update" id="msg_update_vb" />
   <string src="Upload" id="msg_upload" />

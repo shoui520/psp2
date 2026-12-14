@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="設定を変更するために、使用中のすべてのアプリケーションを終了します。&#xA;よろしいですか？" id="0xD9C87BDD" />
   <string src="クローズドキャプション" id="msg_closed_captioning" />
-  <string src="確定" id="0x1D41314F" />
+  <string src="確定" id="msg_confirm_kakutei" />
   <string src="シアン" id="msg_cyan" />
   <string src="コンテンツが指定したとおりにクローズドキャプションを表示する" id="msg_display_cc_content_specified" />
   <string src="フォント %1" id="0x9DEBE345" />
   <string src="緑" id="msg_green" />
   <string src="マゼンタ" id="msg_magenta" />
-  <string src="移動" id="0x86D7A92C" />
+  <string src="移動" id="msg_move_vb" />
   <string src="赤" id="msg_red" />
   <string src="リセット" id="msg_reset_vb" />
   <string src="クローズドキャプションを表示する" id="msg_show_closed_captioning" />

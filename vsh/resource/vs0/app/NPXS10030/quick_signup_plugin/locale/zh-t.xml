@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="完成" id="0x61816B53" />
+  <string src="完成" id="msg_account_creation_steps_finish" />
   <string src="聊天" id="msg_chat" />
-  <string src="確定" id="0x1D41314F" />
+  <string src="確定" id="msg_confirm_kakutei" />
   <string src="內容限制" id="msg_content_restriction" />
   <string src="" id="msg_content_restriction_jp" />
   <string src="居住之國家／地區" id="msg_country_residence" />
@@ -33,7 +33,7 @@
   <string src="Русский" id="msg_system_language_ru" />
   <string src="Svenska" id="msg_system_language_se" />
   <string src="Türkçe" id="msg_system_language_tr" />
-  <string src="%1，感謝您的登錄！&#xA;&#xA;請盡情享受PlayStation™Network帶給您的豐富娛樂體驗。" id="0x05885930" />
+  <string src="%1，感謝您的登錄！&#xA;&#xA;請盡情享受PlayStation™Network帶給您的豐富娛樂體驗。" id="msg_thanks_variable_enjoy" />
   <string src="-" id="msg_value_none" />
   <string src="年" id="msg_yyyy" />
 </stringset>

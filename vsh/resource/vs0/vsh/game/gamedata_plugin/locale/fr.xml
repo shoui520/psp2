@@ -13,14 +13,14 @@
   <string src="Pour activer [Téléchargement en amont automatique des données sauvegardées] pour cette carte mémoire, vous devez maintenant télécharger en amont les données sauvegardées sur le stockage en ligne." id="0x22CB7A83" />
   <string src="Impossible d'effectuer la copie en arrière-plan pour le moment." id="msg_bg_copy_fail_copy_continue" />
   <string src="La copie va se faire en arrière-plan." id="msg_bg_copy_start" />
-  <string src="Annuler le téléchargement ?" id="0x2F994F56" />
+  <string src="Annuler le téléchargement ?" id="msg_cancel_content_download_conf" />
   <string src="Annuler la copie ?" id="msg_cancel_copy_conf" />
   <string src="Annuler la suppression ?" id="msg_cancel_delete_conf" />
   <string src="Le téléchargement du fichier de mise à jour de l'application a été annulé.&#xA;Vous pouvez mettre à jour cette application en la copiant de nouveau depuis votre système PS3™." id="0x5CC9B98E" />
   <string src="Si vous annulez le téléchargement du fichier de mise à jour de l'application, la copie des éléments de contenu sera annulée.&#xA;Continuer ?" id="0xD6F884FE" />
   <string src="Vérification en cours..." id="msg_checking" />
   <string src="Décocher tout" id="msg_clear_all" />
-  <string src="L'application suivante va être fermée." id="0xDBD996D0" />
+  <string src="L'application suivante va être fermée." id="msg_close_following_application" />
   <string src="Les applications sélectionnées et toutes les données associées, y compris les données sauvegardées, vont être supprimées.&#xA;Cependant, les applications présentes sur les cartes PS Vita ne seront pas supprimées." id="0xDB90F695" />
   <string src="Les applications sélectionnées et toutes les données associées vont être supprimées." id="0x11126D51" />
   <string src="テレビ録画保存領域も削除します。" id="0xC61971D6" />
@@ -47,7 +47,7 @@
   <string src="Téléchargement du fichier de mise à jour de l'application..." id="0xB45C649E" />
   <string src="Autorisé" id="msg_eligible" />
   <string src="Le téléchargement en amont automatique des éléments de contenu suivants a échoué." id="0xCCA77B2E" />
-  <string src="Le niveau de batterie est faible.&#xA;Il est recommandé de brancher l'adaptateur AC et de charger la batterie avant d'effectuer cette opération." id="0x164188BF" />
+  <string src="Le niveau de batterie est faible.&#xA;Il est recommandé de brancher l'adaptateur AC et de charger la batterie avant d'effectuer cette opération." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="La connexion au site Web de l'opérateur a échoué.&#xA;Votre période de renouvellement a peut-être expiré et votre plan de données prépayées a peut-être été annulé. Pour plus de détails, consultez le site Web de l'opérateur à l'aide d'un PC." id="0x93F3312B" />
   <string src="Impossible de copier des éléments de contenu n'ayant pas encore atteint leur date de début." id="0x312E0EA9" />
   <string src="Impossible de copier ce contenu." id="msg_error_copy_content_prohibited" />
@@ -69,7 +69,7 @@
   <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
   <string src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." id="msg_error_nasne_full_variable_freespace" />
   <string src="Aucune donnée d'extension." id="0x8E675B5C" />
-  <string src="Aucune donnée sauvegardée." id="0x6C015092" />
+  <string src="Aucune donnée sauvegardée." id="msg_error_no_saveddata" />
   <string src="Espace libre insuffisant sur le stockage en ligne.&#xA;Au moins %1 d'espace libre supplémentaire sont nécessaires." id="0xE4F4362F" />
   <string src="Impossible de copier.&#xA;Le nombre maximal d'éléments de contenu que vous pouvez sauvegarder sur le stockage en ligne sera dépassé." id="0x0F5F3AC8" />
   <string src="Espace libre insuffisant sur le PC." id="msg_error_pc_full" />
@@ -101,7 +101,7 @@
   <string src="Espace libre insuffisant sur la carte mémoire." id="msg_mc_full" />
   <string src="Espace libre insuffisant sur la carte mémoire.&#xA;Au moins %1 d'espace libre supplémentaire sont nécessaires." id="msg_mc_full_variable_freespace" />
   <string src="%1 minutes restantes" id="msg_minutes_left_variable" />
-  <string src="%1 minutes" id="0x04A9BD22" />
+  <string src="%1 minutes" id="msg_minutes_variable" />
   <string src="Nom" id="msg_name" />
   <string src="nasne™ System" id="msg_nasne" />
   <string src="nasne™ System → This System" id="0x99118D6F" />
@@ -145,7 +145,7 @@
   <string src="Données sauvegardées (PS Vita)" id="0x69AA1E47" />
   <string src="* Ces données sauvegardées sont utilisées dans les applications suivantes." id="0x961B23F2" />
   <string src="Ces données sauvegardées sont utilisées par les applications suivantes. Si vous les copiez, les données sauvegardées pour ces applications seront écrasées." id="0xAB1B87A7" />
-  <string src="%1 secondes restantes" id="0x95954687" />
+  <string src="%1 secondes restantes" id="msg_seconds_left_variable" />
   <string src="Taille" id="msg_size" />
   <string src="Début" id="msg_starts" />
   <string src="Démarre le %1" id="0xE44D3DA0" />

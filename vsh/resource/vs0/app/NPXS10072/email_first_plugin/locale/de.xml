@@ -14,5 +14,5 @@
   <string src="Die Datenbank muss neu aufgebaut werden.&#xA;Der Neuaufbau der Datenbank kann einige Zeit dauern." id="0x9BBC0F9E" />
   <string src="Anwendung schließen und neu starten." id="0xF0D8EAA1" />
   <string src="Die E-Mail-Anwendungsdatenbank formatieren." id="0x89C2D46C" />
-  <string src="Noch %1 Sekunden" id="0x95954687" />
+  <string src="Noch %1 Sekunden" id="msg_seconds_left_variable" />
 </stringset>

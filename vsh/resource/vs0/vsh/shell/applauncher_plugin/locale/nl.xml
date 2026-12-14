@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Deze applicatie verloopt na %1 minuten." id="0x6F6BB579" />
-  <string src="De applicatie is geüpdatet." id="0xB64C92FB" />
+  <string src="De applicatie is geüpdatet." id="msg_application_updated" />
   <string src="Terug" id="msg_back" />
   <string src="Kies de achtergrond voor de pagina." id="msg_choose_background_page" />
   <string src="Map maken" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="Er is geen geschiedenis." id="msg_no_history" />
   <string src="Geen tijdslimiet" id="msg_no_time_limit" />
   <string src="Geen" id="msg_none" />
-  <string src="Openen" id="0x113068C8" />
+  <string src="Openen" id="msg_open_vb" />
   <string src="Ouderlijk toezicht" id="msg_parental_controls" />
   <string src="Stroom" id="msg_power" />
   <string src="PSM-runtime-pakket" id="msg_psm_runtime" />

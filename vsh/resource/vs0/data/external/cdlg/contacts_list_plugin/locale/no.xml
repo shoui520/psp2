@@ -9,7 +9,7 @@
   <string src="Slett alt" id="msg_delete_all" />
   <string src="Detaljer" id="msg_details" />
   <string src="Ingen" id="msg_do_not_share2" />
-  <string src="Du må logge på PlayStation™Network for å bruke dette programmet." id="0xF7B36199" />
+  <string src="Du må logge på PlayStation™Network for å bruke dette programmet." id="msg_error_application_signin_required" />
   <string src="Kan ikke vise flere sider." id="0x5B08C8FB" />
   <string src="Venneforespørsler" id="msg_friend_requests" />
   <string src="Venner" id="msg_friends" />
@@ -19,9 +19,9 @@
   <string src="Ingen venner ennå." id="msg_no_friends" />
   <string src="Ved å legge til venner kan du spille spill med spillere uansett hvor de er. Venner kan sende meldinger og sammenligne trophies med hverandre." id="0xB43A8290" />
   <string src="Det finnes ingen historikk." id="msg_no_history" />
-  <string src="Det er ingen spillere." id="0x53269E99" />
+  <string src="Det er ingen spillere." id="msg_no_players" />
   <string src="Det er ingen venner i din delte spillehistorikk." id="0x75F6D671" />
-  <string src="Åpne" id="0x113068C8" />
+  <string src="Åpne" id="msg_open_vb" />
   <string src="Spilt" id="msg_played" />
   <string src="Opprett en PlayStation™Network-konto." id="0xA1C23453" />
   <string src="Du kan velge opptil %1 spillere." id="0x59CAB969" />

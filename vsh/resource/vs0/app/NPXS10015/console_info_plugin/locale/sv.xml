@@ -33,7 +33,7 @@
   <string src="Inställningar för vidarebefordran av media" id="msg_media_forwarding_settings" />
   <string src="Meddelande" id="msg_message" />
   <string src="1 minut" id="0x7D9EEEB2" />
-  <string src="%1 minuter" id="0x04A9BD22" />
+  <string src="%1 minuter" id="msg_minutes_variable" />
   <string src="Mobilt nätverk" id="msg_mobile_network" />
   <string src="NAT-typ" id="msg_nat_type" />
   <string src="Det finns ingen historik." id="msg_no_history" />
@@ -61,7 +61,7 @@
   <string src="Systeminformation" id="msg_system_information" />
   <string src="Systemprogramvara" id="msg_system_software" />
   <string src="Tid" id="msg_time" />
-  <string src="Typ %1" id="0xE1E9CDFA" />
+  <string src="Typ %1" id="msg_type_variable" />
   <string src="Inte angett" id="0x033882EE" />
   <string src="Uppdatera" id="msg_update_vb" />
   <string src="Uppladdning" id="msg_upload" />

@@ -40,7 +40,7 @@
   <string src="Ajustes de red móvil" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="No hay avisos." id="0xABBF7526" />
-  <string src="Sin conexión.&#xA;[Modo avión] está encendido." id="0x72209FA4" />
+  <string src="Sin conexión.&#xA;[Modo avión] está encendido." id="msg_not_connected_airplanemode" />
   <string src="Avisos del operador" id="msg_operator_notices" />
   <string src="Solo podrás conectarte si tu operador posee un acuerdo de itinerancia con el operador seleccionado.&#xA;Puede que se facturen tarifas de itinerancia según los detalles de tu contrato de servicio. Para obtener más información, contacta a tu operador de red." id="0x3AD1333A" />
   <string src="Ajustes de operador" id="msg_operator_settings" />

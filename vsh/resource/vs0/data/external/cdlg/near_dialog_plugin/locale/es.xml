@@ -2,12 +2,12 @@
 <stringset>
   <string src="Cancelar" id="msg_cancel_vb" />
   <string src="Cancelando...&#xA;Espera un momento." id="msg_canceling" />
-  <string src="Los datos están dañados." id="0x0176210C" />
+  <string src="Los datos están dañados." id="msg_error_data_corrupted" />
   <string src="No se han podido obtener datos de ubicación.&#xA;Debes conectar el sistema PS Vita a Internet.&#xA;&#xA;Los datos de ubicación no se podrán obtener en zonas sin servicios de ubicación Wi-Fi." id="0x1F2B913E" />
   <string src="No se han podido obtener datos de ubicación.&#xA;Debes conectar el sistema PS Vita a Internet o salir al exterior donde las interferencias serán mínimas.&#xA;La obtención de datos de ubicación sin conexión a Internet puede tardar varios minutos." id="0xA249FC93" />
   <string src="Ha ocurrido un error." id="msg_error_occurred" />
-  <string src="Ya no está disponible este servicio." id="0x57F1E4C6" />
-  <string src="Este servicio está actualmente en proceso de mantenimiento." id="0xD679B275" />
+  <string src="Ya no está disponible este servicio." id="msg_error_this_service_closed" />
+  <string src="Este servicio está actualmente en proceso de mantenimiento." id="msg_error_this_service_maintenance" />
   <string src="Datos de ubicación" id="msg_location_data" />
   <string src="Para obtener datos de ubicación ve a la pantalla de inicio y selecciona [Ajustes] &gt; [Red] &gt; [Ajustes Wi-Fi] y luego activa [Wi-Fi]." id="0x7EBE715A" />
   <string src="1 milla" id="msg_near_1_mile" />

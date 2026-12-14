@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Modifier" id="0xC42E7497" />
+  <string src="Modifier" id="msg_change_vb" />
   <string src="Impossible d'accéder à la carte mémoire." id="0xC1DD3600" />
   <string src="Plein écran" id="msg_full" />
   <string src="Indice" id="msg_hint" />
@@ -23,7 +23,7 @@
   <string src="" id="0x6C32A953" />
   <string src="" id="0x2C66955A" />
   <string src="Voulez-vous sauvegarder cette capture d'écran sur la carte mémoire ?" id="0xA797D183" />
-  <string src="Sauvegarde en cours...&#xA;Merci de patienter." id="0x626B14CA" />
+  <string src="Sauvegarde en cours...&#xA;Merci de patienter." id="msg_saving_pls_wait" />
   <string src="Mode écran" id="msg_screen_mode" />
   <string src="Capture d'écran" id="msg_screenshot" />
   <string src="Paramètres" id="msg_settings" />

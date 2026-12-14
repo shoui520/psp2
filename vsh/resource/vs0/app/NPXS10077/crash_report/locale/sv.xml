@@ -4,10 +4,10 @@
   <string src="Sony Interactive Entertainment (&quot;SIE&quot;) vill sammanställa en rapport om det programvaruproblem som uppstod på det här systemet.&#xA;Rapporten innehåller information om hur du använder detta system samt information om din maskinvara och programvara. Den kan även innehålla personlig information, t.ex. din Sony Entertainment Network-kontoinformation, innehåll som sparats på det här systemet samt din e-postadress, om den typen av information användes på det här systemet då problemet uppstod.&#xA;Rapporten kommer endast att användas av SIE samt utvecklaren av den programvara som användes, i syfte att förbättra kvaliteten på produkter och tjänster." id="0x90AB7CD7" />
   <string src="Om du vill rapportera detta problem till Sony Interactive Entertainment läser du igenom följande information noggrant och klickar därefter på [OK]." id="0x1DECDF47" />
   <string src="Vill du rapportera det här problemet till Sony Interactive Entertainment?" id="0xFD98F2D1" />
-  <string src="Det har inträffat ett fel i följande applikation." id="0x6EC23E40" />
-  <string src="Det har inträffat ett fel i systemprogramvaran." id="0xBA7C7BCE" />
+  <string src="Det har inträffat ett fel i följande applikation." id="msg_error_occurred_following_application" />
+  <string src="Det har inträffat ett fel i systemprogramvaran." id="msg_error_occurred_system_software" />
   <string src="%1 minuter kvar" id="msg_minutes_left_variable" />
   <string src="Rapportera det här problemet" id="msg_report_error" />
   <string src="Rapporten har skickats.&#xA;Tack för din medverkan." id="0xBC4F1D39" />
-  <string src="%1 sekunder kvar" id="0x95954687" />
+  <string src="%1 sekunder kvar" id="msg_seconds_left_variable" />
 </stringset>

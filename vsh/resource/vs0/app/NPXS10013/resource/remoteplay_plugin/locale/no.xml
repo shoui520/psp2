@@ -151,7 +151,7 @@
   <string src="På PS4™-systemet velger du [Innstillinger] &gt; [Tilkoblingsinnstillinger for Avstandsspill] &gt; [Legg til enhet], og skriver deretter inn tallet som vises i det følgende feltet." id="0x48C77813" />
   <string src="Høy" id="msg_quality_high" />
   <string src="Styreplate på baksiden" id="msg_rear_touch_pad" />
-  <string src="Registrer" id="0x2225E0F2" />
+  <string src="Registrer" id="msg_register_vb" />
   <string src="Registrerer..." id="0xF83D2B89" />
   <string src="Avstandsspill" id="msg_remote_play" />
   <string src="Kan ikke koble til PS4™-systemet.&#xA;Hvis du vil starte avstandsspilling, lukker du programmene og funksjonene på PS4™-systemet som ikke kan brukes med avstandsspilling." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="Høy (720p)" id="0x24F1BCFB" />
   <string src="Lav (360p)" id="0xA62E5364" />
   <string src="Standard (540p)" id="0xD33C9F72" />
-  <string src="Hvis du gjenoppretter innstillinger, vil innstillingene for dette programmet bli stilt tilbake til standardverdier." id="0xCD11DFE0" />
+  <string src="Hvis du gjenoppretter innstillinger, vil innstillingene for dette programmet bli stilt tilbake til standardverdier." id="msg_restore_application_settings_info" />
   <string src="Gjenopprett innstillinger" id="msg_restore_settings" />
-  <string src="Gjenopprett" id="0xC87291EE" />
-  <string src="Gjenoppretting fullført." id="0xCC9C1DF9" />
+  <string src="Gjenopprett" id="msg_restore_vb" />
+  <string src="Gjenoppretting fullført." id="msg_restored" />
   <string src="Søket er hoppet over. Du må registrere PS4™-systemet manuelt på dette systemet.&#xA;&#xA;På PS4™-systemet velger du [Innstillinger] &gt; [Tilkoblingsinnstillinger for Avstandsspill] &gt; [Legg til enhet], og skriver deretter inn nummeret som vises i det følgende feltet." id="0x9ADC864B" />
   <string src="Søker etter PS4™-systemet..." id="msg_searching_ps4" />
   <string src="Søker i nærheten..." id="0x19551EC9" />

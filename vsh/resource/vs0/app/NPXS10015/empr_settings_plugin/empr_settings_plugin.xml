@@ -7,11 +7,11 @@
     <style_plane id="0x1DC86AAC" planeobj="planeobj">
       <planeobj color="0, 0, 0, 0" id="planeobj" />
     </style_plane>
-    <style_progressbar base_obj="base_obj_style" bar_fore_obj="0x582BB3CA" id="0x0EE98F6D">
+    <style_progressbar base_obj="base_obj_style" bar_fore_obj="bar_fore_obj_style" id="progressbar_style">
       <planeobj color="1, 1, 1, 1" texture0="0xC664945F" id="base_obj_style" />
-      <planeobj color="0, 0.8, 0.3, 1" texture0="0x0D50A229" id="0x582BB3CA" />
+      <planeobj color="0, 0.8, 0.3, 1" texture0="0x0D50A229" id="bar_fore_obj_style" />
     </style_progressbar>
-    <style_text textobj="textobj" id="0xD309E5F1">
+    <style_text textobj="textobj" id="text_style_progress">
       <textobj color="1, 1, 1, 1" align_x="1" font_size="28" id="textobj" text_align="0" />
     </style_text>
     <style_plane id="style_plane_footer" planeobj="planeobj">
@@ -35,16 +35,16 @@
         <layout_hint id="0xDA39A3EE">
           <resolution size="960, 352" id="landscape" pos="0, 0" />
         </layout_hint>
-        <progressbar style="0x0EE98F6D" label_pos_mode="4" id="0x0B3E885A" label_mode="0" w_label="0xA0EC6277">
+        <progressbar style="progressbar_style" label_pos_mode="4" id="0x0B3E885A" label_mode="0" w_label="0xA0EC6277">
           <layout_hint id="0xDA39A3EE" size="780, 20, 0" />
-          <text style="0xD309E5F1" id="0xA0EC6277">
+          <text style="text_style_progress" id="0xA0EC6277">
             <layout_hint adjust="2, 2, 2" id="0xDA39A3EE" />
           </text>
-          <text style="0xD309E5F1" id="0x15D4FD70">
+          <text style="text_style_progress" id="0x15D4FD70">
             <layout_hint adjust="2, 2, 0" id="0xDA39A3EE" pos="0, 50" />
           </text>
         </progressbar>
-        <text style="0xD309E5F1" id="0xFA3688AB">
+        <text style="text_style_progress" id="0xFA3688AB">
           <layout_hint adjust="2, 2, 0" id="0xDA39A3EE" pos="0, 0" />
         </text>
       </plane>

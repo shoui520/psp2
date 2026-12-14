@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resource version="0.1" type="normal" id="ime_plugin">
   <pagetable>
-    <page id="0x9917A0AB" />
+    <page id="ime_page_top" />
   </pagetable>
   <stringtable>
     <locale origsize="2624" src="locale/ja.xml" compress="on" id="ja" />
@@ -102,15 +102,15 @@
     <texture origsize="4016" src="texture/0xA5310870.gim" compress="on" id="0xA5310870" type="texture/gim" />
     <texture origsize="5456" src="texture/0x26FA9831.gim" compress="on" id="0x26FA9831" type="texture/gim" />
     <texture origsize="4016" src="texture/0x6327AB35.gim" compress="on" id="0x6327AB35" type="texture/gim" />
-    <texture origsize="2320" src="texture/0xE2909835.gim" compress="on" id="0xE2909835" type="texture/gim" />
+    <texture origsize="2320" src="texture/tex_id_candidate_bar_base.gim" compress="on" id="tex_id_candidate_bar_base" type="texture/gim" />
     <texture origsize="2320" src="texture/0x1042E6BF.gim" compress="on" id="0x1042E6BF" type="texture/gim" />
     <texture origsize="1392" src="texture/0x4ED2C25F.gim" compress="on" id="0x4ED2C25F" type="texture/gim" />
     <texture origsize="2192" src="texture/0xB99AA8D0.gim" compress="on" id="0xB99AA8D0" type="texture/gim" />
-    <texture origsize="6144" src="texture/0x0EA1292D.gim" compress="on" id="0x0EA1292D" type="texture/gim" />
+    <texture origsize="6144" src="texture/tex_id_candidate_base.gim" compress="on" id="tex_id_candidate_base" type="texture/gim" />
     <texture src="texture/0x2F51D711.gim" origsize="5072" div_ratio_h="0.49" compress="on" id="0x2F51D711" type="texture/gim" div_mode="3x1" />
-    <texture origsize="6032" src="texture/0x15A4A3D4.gim" compress="on" id="0x15A4A3D4" type="texture/gim" />
-    <texture origsize="6032" src="texture/0xB3D24CC2.gim" compress="on" id="0xB3D24CC2" type="texture/gim" />
-    <texture origsize="3152" src="texture/0x8D5FE1BA.gim" compress="on" id="0x8D5FE1BA" type="texture/gim" />
+    <texture origsize="6032" src="texture/tex_id_candidate_more_close.gim" compress="on" id="tex_id_candidate_more_close" type="texture/gim" />
+    <texture origsize="6032" src="texture/tex_id_candidate_more_open.gim" compress="on" id="tex_id_candidate_more_open" type="texture/gim" />
+    <texture origsize="3152" src="texture/tex_id_candidate_separator.gim" compress="on" id="tex_id_candidate_separator" type="texture/gim" />
     <texture src="texture/0xAB004490.gim" origsize="1456" compress="on" div_mode="1x3" div_ratio_v="0.43" type="texture/gim" id="0xAB004490" />
     <texture src="texture/0x8A226854.gim" origsize="2352" compress="on" div_mode="1x3" div_ratio_v="0.43" type="texture/gim" id="0x8A226854" />
     <texture origsize="3280" src="texture/0xE4134E49.gim" compress="on" id="0xE4134E49" type="texture/gim" />
@@ -184,36 +184,36 @@
     <texture origsize="1744" src="texture/0xDACD56D1.gim" compress="on" id="0xDACD56D1" type="texture/gim" />
     <texture origsize="3632" src="texture/0x260C7C79.gim" compress="on" id="0x260C7C79" type="texture/gim" />
     <texture origsize="3536" src="texture/0x1331E98A.gim" compress="on" id="0x1331E98A" type="texture/gim" />
-    <texture origsize="2192" src="texture/0xBC3B3817.gim" compress="on" id="0xBC3B3817" type="texture/gim" />
+    <texture origsize="2192" src="texture/tex_id_abc.gim" compress="on" id="tex_id_abc" type="texture/gim" />
     <texture origsize="2864" src="texture/0x796AABF4.gim" compress="on" id="0x796AABF4" type="texture/gim" />
-    <texture origsize="3792" src="texture/0xEC38E541.gim" compress="on" id="0xEC38E541" type="texture/gim" />
+    <texture origsize="3792" src="texture/tex_id_abc_aiu.gim" compress="on" id="tex_id_abc_aiu" type="texture/gim" />
     <texture origsize="3536" src="texture/0x1396A3BB.gim" compress="on" id="0x1396A3BB" type="texture/gim" />
-    <texture origsize="3792" src="texture/0x3669A442.gim" compress="on" id="0x3669A442" type="texture/gim" />
+    <texture origsize="3792" src="texture/tex_id_abc_cangjie.gim" compress="on" id="tex_id_abc_cangjie" type="texture/gim" />
     <texture origsize="3536" src="texture/0xC4F881F7.gim" compress="on" id="0xC4F881F7" type="texture/gim" />
     <texture origsize="3792" src="texture/0x107DB51E.gim" compress="on" id="0x107DB51E" type="texture/gim" />
     <texture origsize="3632" src="texture/0x4EFE2410.gim" compress="on" id="0x4EFE2410" type="texture/gim" />
-    <texture origsize="3792" src="texture/0xDEEAC2A7.gim" compress="on" id="0xDEEAC2A7" type="texture/gim" />
+    <texture origsize="3792" src="texture/tex_id_abc_pinyin.gim" compress="on" id="tex_id_abc_pinyin" type="texture/gim" />
     <texture origsize="3536" src="texture/0xB8F5D9A7.gim" compress="on" id="0xB8F5D9A7" type="texture/gim" />
-    <texture origsize="3792" src="texture/0x6168DF6B.gim" compress="on" id="0x6168DF6B" type="texture/gim" />
+    <texture origsize="3792" src="texture/tex_id_abc_ru.gim" compress="on" id="tex_id_abc_ru" type="texture/gim" />
     <texture origsize="3440" src="texture/0xCC24024B.gim" compress="on" id="0xCC24024B" type="texture/gim" />
-    <texture origsize="3792" src="texture/0x7968B19C.gim" compress="on" id="0x7968B19C" type="texture/gim" />
+    <texture origsize="3792" src="texture/tex_id_abc_zhuyin.gim" compress="on" id="tex_id_abc_zhuyin" type="texture/gim" />
     <texture origsize="3536" src="texture/0x2A6C32FF.gim" compress="on" id="0x2A6C32FF" type="texture/gim" />
-    <texture origsize="2192" src="texture/0xF0173BB6.gim" compress="on" id="0xF0173BB6" type="texture/gim" />
+    <texture origsize="2192" src="texture/tex_id_accent.gim" compress="on" id="tex_id_accent" type="texture/gim" />
     <texture origsize="2256" src="texture/0xBF8E3318.gim" compress="on" id="0xBF8E3318" type="texture/gim" />
     <texture origsize="2288" src="texture/0x79929909.gim" compress="on" id="0x79929909" type="texture/gim" />
     <texture origsize="2000" src="texture/0xAEF6B643.gim" compress="on" id="0xAEF6B643" type="texture/gim" />
     <texture origsize="2288" src="texture/0x205E0769.gim" compress="on" id="0x205E0769" type="texture/gim" />
     <texture origsize="1872" src="texture/0x814300A6.gim" compress="on" id="0x814300A6" type="texture/gim" />
     <texture origsize="2288" src="texture/0xF86E8E76.gim" compress="on" id="0xF86E8E76" type="texture/gim" />
-    <texture origsize="2512" src="texture/0xE31E45F3.gim" compress="on" id="0xE31E45F3" type="texture/gim" />
+    <texture origsize="2512" src="texture/tex_id_aiu.gim" compress="on" id="tex_id_aiu" type="texture/gim" />
     <texture origsize="3664" src="texture/0xB757D0BB.gim" compress="on" id="0xB757D0BB" type="texture/gim" />
     <texture origsize="3440" src="texture/0xE770B9DE.gim" compress="on" id="0xE770B9DE" type="texture/gim" />
-    <texture origsize="2896" src="texture/0xFFA22400.gim" compress="on" id="0xFFA22400" type="texture/gim" />
+    <texture origsize="2896" src="texture/tex_id_backspace.gim" compress="on" id="tex_id_backspace" type="texture/gim" />
     <texture origsize="3664" src="texture/0x1ED252F5.gim" compress="on" id="0x1ED252F5" type="texture/gim" />
     <texture origsize="3536" src="texture/0xFCBFFD72.gim" compress="on" id="0xFCBFFD72" type="texture/gim" />
-    <texture origsize="2064" src="texture/0x65CED674.gim" compress="on" id="0x65CED674" type="texture/gim" />
-    <texture origsize="2064" src="texture/0xDFA536E1.gim" compress="on" id="0xDFA536E1" type="texture/gim" />
-    <texture origsize="2320" src="texture/0xB1B8E234.gim" compress="on" id="0xB1B8E234" type="texture/gim" />
+    <texture origsize="2064" src="texture/tex_id_caret_left.gim" compress="on" id="tex_id_caret_left" type="texture/gim" />
+    <texture origsize="2064" src="texture/tex_id_caret_right.gim" compress="on" id="tex_id_caret_right" type="texture/gim" />
+    <texture origsize="2320" src="texture/tex_id_close.gim" compress="on" id="tex_id_close" type="texture/gim" />
     <texture origsize="1744" src="texture/0x8D11333F.gim" compress="on" id="0x8D11333F" type="texture/gim" />
     <texture origsize="1744" src="texture/0xA97841DE.gim" compress="on" id="0xA97841DE" type="texture/gim" />
     <texture origsize="2768" src="texture/0x475A748F.gim" compress="on" id="0x475A748F" type="texture/gim" />
@@ -222,12 +222,12 @@
     <texture origsize="1744" src="texture/0x733C2E42.gim" compress="on" id="0x733C2E42" type="texture/gim" />
     <texture origsize="1840" src="texture/0xCF9AF846.gim" compress="on" id="0xCF9AF846" type="texture/gim" />
     <texture origsize="1840" src="texture/0xF24482B6.gim" compress="on" id="0xF24482B6" type="texture/gim" />
-    <texture origsize="3152" src="texture/0x1740BF10.gim" compress="on" id="0x1740BF10" type="texture/gim" />
+    <texture origsize="3152" src="texture/tex_id_enter.gim" compress="on" id="tex_id_enter" type="texture/gim" />
     <texture origsize="3792" src="texture/0xFCC9401F.gim" compress="on" id="0xFCC9401F" type="texture/gim" />
     <texture origsize="3664" src="texture/0x55887C89.gim" compress="on" id="0x55887C89" type="texture/gim" />
     <texture origsize="3792" src="texture/0x620ADCB4.gim" compress="on" id="0x620ADCB4" type="texture/gim" />
     <texture origsize="3664" src="texture/0x729EE93F.gim" compress="on" id="0x729EE93F" type="texture/gim" />
-    <texture origsize="2480" src="texture/0xEE822AD9.gim" compress="on" id="0xEE822AD9" type="texture/gim" />
+    <texture origsize="2480" src="texture/tex_id_kb_off.gim" compress="on" id="tex_id_kb_off" type="texture/gim" />
     <texture origsize="3664" src="texture/0x69A15D93.gim" compress="on" id="0x69A15D93" type="texture/gim" />
     <texture origsize="3632" src="texture/0x1FDCA7C1.gim" compress="on" id="0x1FDCA7C1" type="texture/gim" />
     <texture origsize="4112" src="texture/0x8D13C55E.gim" compress="on" id="0x8D13C55E" type="texture/gim" />
@@ -240,20 +240,20 @@
     <texture origsize="3920" src="texture/0x784765C8.gim" compress="on" id="0x784765C8" type="texture/gim" />
     <texture origsize="3664" src="texture/0x212CF740.gim" compress="on" id="0x212CF740" type="texture/gim" />
     <texture origsize="3536" src="texture/0xDB6629A7.gim" compress="on" id="0xDB6629A7" type="texture/gim" />
-    <texture origsize="12224" src="texture/0x9CF06C18.gim" compress="on" id="0x9CF06C18" type="texture/gim" />
-    <texture origsize="12224" src="texture/0xE19358AF.gim" compress="on" id="0xE19358AF" type="texture/gim" />
+    <texture origsize="12224" src="texture/tex_id_shift_off.gim" compress="on" id="tex_id_shift_off" type="texture/gim" />
+    <texture origsize="12224" src="texture/tex_id_shift_on.gim" compress="on" id="tex_id_shift_on" type="texture/gim" />
     <texture origsize="12224" src="texture/0x3C7F7530.gim" compress="on" id="0x3C7F7530" type="texture/gim" />
-    <texture origsize="3728" src="texture/0x74620B3D.gim" compress="on" id="0x74620B3D" type="texture/gim" />
+    <texture origsize="3728" src="texture/tex_id_space.gim" compress="on" id="tex_id_space" type="texture/gim" />
     <texture origsize="2832" src="texture/0x53D08007.gim" compress="on" id="0x53D08007" type="texture/gim" />
     <texture origsize="3024" src="texture/0x03694E0E.gim" compress="on" id="0x03694E0E" type="texture/gim" />
     <texture origsize="5392" src="texture/0x01CF101F.gim" compress="on" id="0x01CF101F" type="texture/gim" />
     <texture origsize="4976" src="texture/0xD37BB3B4.gim" compress="on" id="0xD37BB3B4" type="texture/gim" />
-    <texture origsize="4496" src="texture/0xB8C4BE95.gim" compress="on" id="0xB8C4BE95" type="texture/gim" />
+    <texture origsize="4496" src="texture/tex_id_space_en.gim" compress="on" id="tex_id_space_en" type="texture/gim" />
     <texture origsize="5264" src="texture/0x3DA5790C.gim" compress="on" id="0x3DA5790C" type="texture/gim" />
     <texture origsize="5840" src="texture/0x984A8D24.gim" compress="on" id="0x984A8D24" type="texture/gim" />
     <texture origsize="5264" src="texture/0x93FFC01A.gim" compress="on" id="0x93FFC01A" type="texture/gim" />
     <texture origsize="4688" src="texture/0x7C5DFA28.gim" compress="on" id="0x7C5DFA28" type="texture/gim" />
-    <texture origsize="4816" src="texture/0x1CF9DBF7.gim" compress="on" id="0x1CF9DBF7" type="texture/gim" />
+    <texture origsize="4816" src="texture/tex_id_space_jp.gim" compress="on" id="tex_id_space_jp" type="texture/gim" />
     <texture origsize="4368" src="texture/0x680629D2.gim" compress="on" id="0x680629D2" type="texture/gim" />
     <texture origsize="4688" src="texture/0xE52AB0BB.gim" compress="on" id="0xE52AB0BB" type="texture/gim" />
     <texture origsize="5392" src="texture/0x528F9ED1.gim" compress="on" id="0x528F9ED1" type="texture/gim" />
@@ -262,7 +262,7 @@
     <texture origsize="6672" src="texture/0xD30B5BC1.gim" compress="on" id="0xD30B5BC1" type="texture/gim" />
     <texture origsize="6416" src="texture/0x1D91295C.gim" compress="on" id="0x1D91295C" type="texture/gim" />
     <texture origsize="4496" src="texture/0xD9D6B887.gim" compress="on" id="0xD9D6B887" type="texture/gim" />
-    <texture origsize="2512" src="texture/0x3D0A2CE4.gim" compress="on" id="0x3D0A2CE4" type="texture/gim" />
+    <texture origsize="2512" src="texture/tex_id_symbols.gim" compress="on" id="tex_id_symbols" type="texture/gim" />
     <texture origsize="2768" src="texture/0x0CD786F6.gim" compress="on" id="0x0CD786F6" type="texture/gim" />
     <texture origsize="1488" src="texture/0x499C8072.gim" compress="on" id="0x499C8072" type="texture/gim" />
     <texture origsize="1936" src="texture/0xEB4DC73C.gim" compress="on" id="0xEB4DC73C" type="texture/gim" />
@@ -488,7 +488,7 @@
     <texture origsize="5456" src="texture/0x460E5CC6.gim" compress="on" id="0x460E5CC6" type="texture/gim" />
     <texture origsize="6992" src="texture/0xB8DE60A8.gim" compress="on" id="0xB8DE60A8" type="texture/gim" />
     <texture origsize="6672" src="texture/0xE8915B98.gim" compress="on" id="0xE8915B98" type="texture/gim" />
-    <texture origsize="5456" src="texture/0xCC14CFE7.gim" compress="on" id="0xCC14CFE7" type="texture/gim" />
+    <texture origsize="5456" src="texture/_common_style_shift_jp.gim" compress="on" id="_common_style_shift_jp" type="texture/gim" />
     <texture origsize="5328" src="texture/0xB9487043.gim" compress="on" id="0xB9487043" type="texture/gim" />
     <texture origsize="5328" src="texture/0x26554DCB.gim" compress="on" id="0x26554DCB" type="texture/gim" />
     <texture origsize="5328" src="texture/0x12A797F8.gim" compress="on" id="0x12A797F8" type="texture/gim" />
@@ -498,16 +498,16 @@
     <texture origsize="6512" src="texture/0x4AF1194A.gim" compress="on" id="0x4AF1194A" type="texture/gim" />
     <texture origsize="6352" src="texture/0x6DF66B7F.gim" compress="on" id="0x6DF66B7F" type="texture/gim" />
     <texture origsize="8176" src="texture/0x73B1FF31.gim" compress="on" id="0x73B1FF31" type="texture/gim" />
-    <texture src="texture/0x4BDAA672.gim" origsize="4176" div_ratio_h="0.1" compress="on" id="0x4BDAA672" type="texture/gim" div_mode="1x3_opaque" />
-    <texture src="texture/0xA5E52B9C.gim" origsize="4016" div_ratio_h="0.49" compress="on" id="0xA5E52B9C" type="texture/gim" div_mode="3x1" />
-    <texture origsize="13120" src="texture/0x25EC1567.gim" compress="on" id="0x25EC1567" type="texture/gim" />
-    <texture src="texture/0x26AB1F0D.gim" origsize="4016" div_ratio_h="0.49" compress="on" id="0x26AB1F0D" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/tex_id_keyboard_base.gim" origsize="4176" div_ratio_h="0.1" compress="on" id="tex_id_keyboard_base" type="texture/gim" div_mode="1x3_opaque" />
+    <texture src="texture/tex_id_black_keytop.gim" origsize="4016" div_ratio_h="0.49" compress="on" id="tex_id_black_keytop" type="texture/gim" div_mode="3x1" />
+    <texture origsize="13120" src="texture/tex_id_close_glow.gim" compress="on" id="tex_id_close_glow" type="texture/gim" />
+    <texture src="texture/tex_id_gray_keytop.gim" origsize="4016" div_ratio_h="0.49" compress="on" id="tex_id_gray_keytop" type="texture/gim" div_mode="3x1" />
     <texture src="texture/0x011A9F18.gim" origsize="4016" div_ratio_h="0.49" compress="on" id="0x011A9F18" type="texture/gim" div_mode="3x1" />
-    <texture src="texture/0xD3A7C15B.gim" origsize="4016" div_ratio_h="0.49" compress="on" id="0xD3A7C15B" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/tex_id_green_keytop.gim" origsize="4016" div_ratio_h="0.49" compress="on" id="tex_id_green_keytop" type="texture/gim" div_mode="3x1" />
     <texture src="texture/0xD1B8DD29.gim" origsize="4016" div_ratio_h="0.49" compress="on" id="0xD1B8DD29" type="texture/gim" div_mode="3x1" />
-    <texture origsize="6416" src="texture/0x737C4A1B.gim" compress="on" id="0x737C4A1B" type="texture/gim" />
+    <texture origsize="6416" src="texture/tex_id_keytop.gim" compress="on" id="tex_id_keytop" type="texture/gim" />
     <texture src="texture/0xC4C098E0.gim" origsize="4016" div_ratio_h="0.49" compress="on" id="0xC4C098E0" type="texture/gim" div_mode="3x1" />
-    <texture src="texture/0x98BD035C.gim" origsize="4016" div_ratio_h="0.49" compress="on" id="0x98BD035C" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/tex_id_white_keytop.gim" origsize="4016" div_ratio_h="0.49" compress="on" id="tex_id_white_keytop" type="texture/gim" div_mode="3x1" />
     <texture src="texture/0x1CEBB6F5.gim" origsize="4016" div_ratio_h="0.49" compress="on" id="0x1CEBB6F5" type="texture/gim" div_mode="3x1" />
     <texture origsize="2896" src="texture/0xF609D132.gim" compress="on" id="0xF609D132" type="texture/gim" />
     <texture src="texture/0x7F1FDEDA.gim" origsize="4016" div_ratio_h="0.49" compress="on" div_mode="3x3" div_ratio_v="0.49" type="texture/gim" id="0x7F1FDEDA" />
@@ -603,21 +603,21 @@
     <texture src="texture/0x9C5E1CFC.gim" origsize="3440" div_ratio_h="0.49" compress="on" div_mode="3x3" div_ratio_v="0.49" type="texture/gim" id="0x9C5E1CFC" />
     <texture src="texture/0xF2B44458.gim" origsize="1456" compress="on" div_mode="1x3" div_ratio_v="0.49" type="texture/gim" id="0xF2B44458" />
     <texture src="texture/0xA1524EAE.gim" origsize="1456" compress="on" div_mode="1x3" div_ratio_v="0.49" type="texture/gim" id="0xA1524EAE" />
-    <texture src="texture/0xC5225EBC.gim" origsize="5280" div_ratio_h="0.1" compress="on" id="0xC5225EBC" type="texture/gim" div_mode="1x3_opaque" />
+    <texture src="texture/tex_id_symbols_base.gim" origsize="5280" div_ratio_h="0.1" compress="on" id="tex_id_symbols_base" type="texture/gim" div_mode="1x3_opaque" />
     <texture src="texture/0x35035496.gim" origsize="1936" div_ratio_h="0.49" compress="on" id="0x35035496" type="texture/gim" div_mode="3x1" />
     <texture src="texture/0xA1B97E43.gim" origsize="1360" div_ratio_h="0.49" compress="on" id="0xA1B97E43" type="texture/gim" div_mode="3x1" />
     <texture origsize="1520" src="texture/0x7DA767EF.gim" compress="on" id="0x7DA767EF" type="texture/gim" />
-    <texture origsize="5312" src="texture/0x7FAE9132.gim" compress="on" id="0x7FAE9132" type="texture/gim" />
-    <texture src="texture/0xE67DAF48.gim" origsize="7632" div_ratio_h="0.49" compress="on" id="0xE67DAF48" type="texture/gim" div_mode="3x1" />
-    <texture src="texture/0x9A7C387B.gim" origsize="7632" div_ratio_h="0.49" compress="on" id="0x9A7C387B" type="texture/gim" div_mode="3x1" />
-    <texture src="texture/0x056AB7D0.gim" origsize="12432" div_ratio_h="0.49" compress="on" id="0x056AB7D0" type="texture/gim" div_mode="3x1" />
-    <texture src="texture/0x7CE71C88.gim" origsize="7632" div_ratio_h="0.49" compress="on" id="0x7CE71C88" type="texture/gim" div_mode="3x1" />
-    <texture src="texture/0xEE9B9654.gim" origsize="12432" div_ratio_h="0.49" compress="on" id="0xEE9B9654" type="texture/gim" div_mode="3x1" />
-    <texture src="texture/0x5FD2B4D9.gim" origsize="12432" div_ratio_h="0.49" compress="on" id="0x5FD2B4D9" type="texture/gim" div_mode="3x1" />
-    <texture src="texture/0xF239E45C.gim" origsize="12432" div_ratio_h="0.49" compress="on" id="0xF239E45C" type="texture/gim" div_mode="3x1" />
+    <texture origsize="5312" src="texture/tex_id_symbols_numbers_base.gim" compress="on" id="tex_id_symbols_numbers_base" type="texture/gim" />
+    <texture src="texture/tex_id_base.gim" origsize="7632" div_ratio_h="0.49" compress="on" id="tex_id_base" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/tex_id_base_backspace.gim" origsize="7632" div_ratio_h="0.49" compress="on" id="tex_id_base_backspace" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/tex_id_base_backspace_glow.gim" origsize="12432" div_ratio_h="0.49" compress="on" id="tex_id_base_backspace_glow" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/tex_id_base_close.gim" origsize="7632" div_ratio_h="0.49" compress="on" id="tex_id_base_close" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/tex_id_base_close_glow.gim" origsize="12432" div_ratio_h="0.49" compress="on" id="tex_id_base_close_glow" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/tex_id_base_glow.gim" origsize="12432" div_ratio_h="0.49" compress="on" id="tex_id_base_glow" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/tex_id_base_shadow.gim" origsize="12432" div_ratio_h="0.49" compress="on" id="tex_id_base_shadow" type="texture/gim" div_mode="3x1" />
     <texture origsize="5328" src="texture/0xB8A10D0D.gim" compress="on" id="0xB8A10D0D" type="texture/gim" />
     <texture origsize="5328" src="texture/0xA76581FD.gim" compress="on" id="0xA76581FD" type="texture/gim" />
-    <texture origsize="62672" src="texture/0xBDED84DD.gim" compress="on" id="0xBDED84DD" type="texture/gim" />
+    <texture origsize="62672" src="texture/tex_id_header.gim" compress="on" id="tex_id_header" type="texture/gim" />
     <texture origsize="5072" src="texture/0xF3EC391A.gim" compress="on" id="0xF3EC391A" type="texture/gim" />
     <texture origsize="5072" src="texture/0xBAD2EE55.gim" compress="on" id="0xBAD2EE55" type="texture/gim" />
     <texture origsize="5072" src="texture/0xD11A6C6A.gim" compress="on" id="0xD11A6C6A" type="texture/gim" />

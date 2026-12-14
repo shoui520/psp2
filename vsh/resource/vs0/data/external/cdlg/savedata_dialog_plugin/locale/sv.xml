@@ -3,29 +3,29 @@
   <string src="Vill du avbryta raderingen?" id="msg_cancel_delete_conf" />
   <string src="Vill du avbryta laddningen?" id="msg_cancel_load_conf" />
   <string src="Vill du avbryta sparningen?" id="msg_cancel_save_conf" />
-  <string src="Radering slutförd." id="0xC0DC8778" />
+  <string src="Radering slutförd." id="msg_delete_completed" />
   <string src="Vill du radera dessa sparade data?" id="0x6E27AEA7" />
   <string src="Detaljer" id="msg_details" />
   <string src="Det går inte att fortsätta använda applikationen.&#xA;Det finns inget minneskort isatt." id="0x168C16F5" />
-  <string src="Det finns inga sparade data." id="0x6C015092" />
+  <string src="Det finns inga sparade data." id="msg_error_no_saveddata" />
   <string src="Det finns inga sparade data som kan användas med den här applikationen.&#xA;Om du vill använda sparade data från ett PS Vita-kort väljer du ikonen &quot;importera sparade data&quot; på LiveArea™-skärmen." id="0x1B884F44" />
   <string src="Kunde inte spara filen.&#xA;Det finns inte tillräckligt med ledigt utrymme på minneskortet. Du måste skapa minst %1 ledigt utrymme om du vill spara dina framsteg i den här applikationen.&#xA;&#xA;Skapa mer ledigt utrymme genom att trycka på PS-knappen för att pausa den här applikationen och radera sedan övriga applikationer eller data." id="0xF9106F83" />
   <string src="Kan inte utföra den här åtgärden.&#xA;Det finns inget minneskort isatt." id="0x1AC16F95" />
   <string src="Ledigt utrymme" id="msg_free_space" />
   <string src="Ladda" id="msg_load" />
-  <string src="Laddning slutförd." id="0x1FA2F412" />
+  <string src="Laddning slutförd." id="msg_load_completed" />
   <string src="Laddar..." id="msg_loading" />
   <string src="Det finns inte tillräckligt med ledigt utrymme på minneskortet.&#xA;Du måste skapa minst %1 ledigt utrymme om du vill fortsätta använda applikationen.&#xA;&#xA;Tryck på PS-knappen för att pausa den här applikationen och radera sedan övriga applikationer eller innehåll." id="0x5BCB9248" />
   <string src="Namn" id="msg_name" />
-  <string src="Nya sparade data" id="0xB2B0E85F" />
+  <string src="Nya sparade data" id="msg_new_saveddata" />
   <string src="Spara" id="msg_save" />
-  <string src="Sparning slutförd." id="0xD4124B4C" />
-  <string src="Vill du spara datan?" id="0xE385CA9B" />
+  <string src="Sparning slutförd." id="msg_save_completed" />
+  <string src="Vill du spara datan?" id="msg_save_data_conf" />
   <string src="Sparar..." id="msg_saving" />
   <string src="Sparar...&#xA;Stäng inte av systemet och stäng inte applikationen." id="0x461CAB40" />
   <string src="Storlek" id="msg_size" />
-  <string src="Vill du ladda in dessa sparade data?" id="0xA87F8405" />
-  <string src="Vill du skriva över dessa sparade data?" id="0x5DA6CA98" />
+  <string src="Vill du ladda in dessa sparade data?" id="msg_this_saveddata_load_conf" />
+  <string src="Vill du skriva över dessa sparade data?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Uppdaterat" id="msg_updated" />
   <string src="-" id="msg_value_none" />
 </stringset>

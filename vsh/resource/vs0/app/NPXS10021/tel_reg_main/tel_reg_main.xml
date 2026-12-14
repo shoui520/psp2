@@ -2,13 +2,13 @@
 <resource version="0.1" type="normal" id="tel_reg_main">
   <pagetable>
     <page id="page_bg">
-      <plane style="0x28D16A42" id="0xD04059F9">
+      <plane style="style_plane_filled_bg" id="0xD04059F9">
         <layout_hint adjust="0, 0" pos="0, 0" size="960, 544" />
       </plane>
     </page>
   </pagetable>
   <styletable>
-    <style_plane color="1, 1, 1, 1" id="0x28D16A42" planeobj="planeobj">
+    <style_plane color="1, 1, 1, 1" id="style_plane_filled_bg" planeobj="planeobj">
       <planeobj texture0="tex_bg" id="planeobj" />
     </style_plane>
   </styletable>

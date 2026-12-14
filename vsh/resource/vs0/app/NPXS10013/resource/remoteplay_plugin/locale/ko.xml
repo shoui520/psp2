@@ -151,7 +151,7 @@
   <string src="PS4™에서 [설정] &gt; [리모트 플레이 접속 설정] &gt; [기기 등록하기]를 선택한 후 표시되는 번호를 아래의 공란에 입력해 주십시오." id="0x48C77813" />
   <string src="높음" id="msg_quality_high" />
   <string src="후면 터치패드" id="msg_rear_touch_pad" />
-  <string src="등록" id="0x2225E0F2" />
+  <string src="등록" id="msg_register_vb" />
   <string src="등록중입니다..." id="0xF83D2B89" />
   <string src="리모트 플레이" id="msg_remote_play" />
   <string src="PS4™에 접속하지 못했습니다.&#xA;리모트 플레이를 시작하려면 리모트 플레이에서 이용할 수 없는 애플리케이션 및 기능을 PS4™에서 종료해야 합니다." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="높음(720p)" id="0x24F1BCFB" />
   <string src="낮음(360p)" id="0xA62E5364" />
   <string src="표준(540p)" id="0xD33C9F72" />
-  <string src="설정을 초기화하면 이 애플리케이션의 설정이 초기값으로 돌아갑니다." id="0xCD11DFE0" />
+  <string src="설정을 초기화하면 이 애플리케이션의 설정이 초기값으로 돌아갑니다." id="msg_restore_application_settings_info" />
   <string src="설정 초기화하기" id="msg_restore_settings" />
-  <string src="초기화" id="0xC87291EE" />
-  <string src="초기화했습니다." id="0xCC9C1DF9" />
+  <string src="초기화" id="msg_restore_vb" />
+  <string src="초기화했습니다." id="msg_restored" />
   <string src="검색을 생략했습니다.수동으로 본 기기에 PS4™를 등록해야 합니다.&#xA;&#xA;PS4™에서 [설정] &gt; [리모트 플레이 접속 설정] &gt; [기기 등록하기]를 선택한 후 표시되는 번호를 아래의 공란에 입력해 주십시오." id="0x9ADC864B" />
   <string src="PS4™를 검색중입니다..." id="msg_searching_ps4" />
   <string src="주변 검색중입니다..." id="0x19551EC9" />

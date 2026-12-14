@@ -7,7 +7,7 @@
   <string src="Приоритет звука чата для [Тусовка]" id="msg_chat_prioritize_party" />
   <string src="Если включить этот параметр, то пока вы в тусовке, звук чата (ввод и вывод) в других приложениях будет отключен.&#xA;При использовании другого приложения эту настройку можно изменить, нажимая кнопку PS, пока не отобразится меню." id="0x5A221362" />
   <string src="Проверка статуса сеанса игры...&#xA;Подождите." id="0x078246E7" />
-  <string src="Определите, кто может присоединиться к тусовке." id="0xB750561C" />
+  <string src="Определите, кто может присоединиться к тусовке." id="msg_choose_who_join_party" />
   <string src="Очистить все" id="msg_clear_all" />
   <string src="Подключиться к сети" id="msg_connect_to_network" />
   <string src="Создать тусовку" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="Выбранная тусовка больше не существует." id="0xC3B97034" />
   <string src="Выбранная тусовка заполнена." id="0xC357A8F1" />
   <string src="Не удалось подключиться к сети PlayStation™Network." id="0xCFF4C187" />
-  <string src="Не удалось отправить сообщение." id="0x2C7000CB" />
+  <string src="Не удалось отправить сообщение." id="msg_error_send_message" />
   <string src="Избранное и хронология" id="0xE455AED0" />
   <string src="Друзья" id="msg_friends" />
   <string src="Друзья Друзей" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="Пригласить" id="msg_invite" />
   <string src="Только приглашенные игроки" id="msg_invited_players_only" />
   <string src="Присоединиться к этой тусовке?&#xA;Чтобы присоединиться к тусовке, необходимо выйти из текущей тусовки." id="0x91032E34" />
-  <string src="Присоединиться к этой игре?" id="0x9E2774FF" />
+  <string src="Присоединиться к этой игре?" id="msg_join_this_game_conf" />
   <string src="Присоединились" id="msg_joined" />
   <string src="Исключить" id="msg_kick_out" />
-  <string src="Вас исключили из тусовки." id="0x6F9403CF" />
+  <string src="Вас исключили из тусовки." id="msg_kicked_out_party" />
   <string src="Покинуть" id="msg_leave" />
   <string src="Покинуть эту тусовку?" id="0x252B43B6" />
-  <string src="Отправленные" id="0x33C6585F" />
+  <string src="Отправленные" id="msg_mail_sent" />
   <string src="Присоединитесь к моей тусовке?" id="0xBB416404" />
   <string src="Присоединитесь к моей тусовке?&#xA;%1 предложил(а) пригласить вас." id="0x7EAB2DBD" />
   <string src="Сообщения" id="msg_messages" />

@@ -8,7 +8,7 @@
   <string src="Det har oppstått en feil.&#xA;Kan ikke vise enkelte programmer." id="0x6208FEB0" />
   <string src="For å bruke dette minnekortet, må du oppdatere systemprogramvaren.&#xA;&#xA;Du kan imidlertid bruke dette minnekortet med dette systemet hvis du formaterer det. For å formatere minnekortet, går du til hjem-skjermen og velger [Innstillinger] &gt; [Format] &gt; [Formater minnekort]." id="0x1FE56E02" />
   <string src="All data på minnekortet vil bli slettet.&#xA;Er du sikker på at du vil fortsette?" id="0xBFC9F606" />
-  <string src="Format" id="0x7C91B1AA" />
+  <string src="Format" id="msg_format_vb" />
   <string src="Formatering fullført.&#xA;Dette systemet vil starte på nytt." id="0xDBCD0C43" />
   <string src="Formatering...&#xA;Ikke fjern minnekortet eller slå av systemet." id="0xA5B3C266" />
   <string src="Plasseringen for lagring av data for dette systemet vil bli endret fra det interne minnekortet til det uttakbare minnekortet." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="For å bruke dette minnekortet med dette systemet, må du koble dette systemet med den kontoen som allerede er koblet med minnekortet og deretter starte systemet på nytt." id="0x9B588507" />
   <string src="Gjenoppretter database...&#xA;Slå ikke av systemet." id="msg_rebuilding_database_do_not_power_off" />
   <string src="For å koble kontoen, gå til på hjem-skjermen og velg [Innstillinger] &gt; [PlayStation™Network]." id="0xE9E96D14" />
-  <string src="%1 sekunder gjenstår" id="0x95954687" />
+  <string src="%1 sekunder gjenstår" id="msg_seconds_left_variable" />
   <string src="Overfører data...&#xA;Når overføringen er fullført, vil dette systemet starte på nytt automatisk." id="0xC26807BB" />
   <string src="Oppdaterer database...&#xA;Slå ikke av systemet." id="0xBD7F478E" />
-  <string src="Er dette din konto?" id="0xEA6B1DF5" />
+  <string src="Er dette din konto?" id="msg_your_account_conf" />
 </stringset>

@@ -25,7 +25,7 @@
   <string src="Kunne ikke logge på PS4™-systemet.&#xA;Der kan kun være 4 personer logget på PS4™-systemet på samme tid." id="0x7315D978" />
   <string src="Tændt" id="msg_powered_on" />
   <string src="På PS4™-systemet vælger du [Indstillinger] &gt; [Indstillinger for Remote Play-forbindelse] &gt; [Tilføj enhed], og derefter indtaster du det viste tal i det følgende felt." id="0x48C77813" />
-  <string src="Registrer" id="0x2225E0F2" />
+  <string src="Registrer" id="msg_register_vb" />
   <string src="Registrerer..." id="0xF83D2B89" />
   <string src="Søger efter PS4™-systemet..." id="msg_searching_ps4" />
   <string src="Kan et ikke et PS4™-system." id="0x2042087F" />

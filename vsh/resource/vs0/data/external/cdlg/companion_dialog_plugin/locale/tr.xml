@@ -25,7 +25,7 @@
   <string src="PS4™ sisteminde oturum açılamadı.&#xA;PS4™ sisteminde aynı anda yalnızca 4 kişiye oturum açılabilir." id="0x7315D978" />
   <string src="Açık" id="msg_powered_on" />
   <string src="PS4™ sisteminde, [Ayarlar] &gt; [Uzaktan Oynatma Bağlantı Ayarları] &gt; [Cihaz Ekle] seçeneğini belirleyin ve ardından ekranda gösterilen rakamı şu alana girin." id="0x48C77813" />
-  <string src="Kaydet" id="0x2225E0F2" />
+  <string src="Kaydet" id="msg_register_vb" />
   <string src="Kaydediliyor..." id="0xF83D2B89" />
   <string src="PS4™ sistemi aranıyor..." id="msg_searching_ps4" />
   <string src="PS4™ sistemi bulunamıyor." id="0x2042087F" />

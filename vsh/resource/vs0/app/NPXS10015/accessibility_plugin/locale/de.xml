@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Das System schließt alle geöffneten Anwendungen, um die geänderten Einstellungen zu übernehmen.&#xA;Möchtest du fortfahren?" id="0xD9C87BDD" />
   <string src="Untertitel" id="msg_closed_captioning" />
-  <string src="Bestätigen" id="0x1D41314F" />
+  <string src="Bestätigen" id="msg_confirm_kakutei" />
   <string src="Cyan" id="msg_cyan" />
   <string src="Untertitel wie vom Inhalt angegeben anzeigen" id="msg_display_cc_content_specified" />
   <string src="Schriftart %1" id="0x9DEBE345" />
   <string src="Grün" id="msg_green" />
   <string src="Magenta" id="msg_magenta" />
-  <string src="Verschieben" id="0x86D7A92C" />
+  <string src="Verschieben" id="msg_move_vb" />
   <string src="Rot" id="msg_red" />
   <string src="Zurücksetzen" id="msg_reset_vb" />
   <string src="Untertitel anzeigen" id="msg_show_closed_captioning" />

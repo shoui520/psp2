@@ -7,14 +7,14 @@
   <string src="Återställ alla" id="msg_clear_all" />
   <string src="Fortsätt" id="0xE575FEFD" />
   <string src="Du hittade %1 spelgods!" id="0xBBFBA77B" />
-  <string src="Data är skadade." id="0x0176210C" />
+  <string src="Data är skadade." id="msg_error_data_corrupted" />
   <string src="Kunde inte identifiera din aktuella position.&#xA;Försök igen senare." id="0x2D81C553" />
   <string src="Kunde inte laddas." id="0x963BE1C9" />
   <string src="Kunde inte hämta platsdata.&#xA;Du måste ansluta PS Vita-systemet till Internet.&#xA;&#xA;Platsdata kan inte hämtas i områden utan Wi-Fi-platstjänster." id="0x1F2B913E" />
   <string src="Kunde inte hämta platsdata.&#xA;Du måste ansluta PS Vita-systemet till Internet eller gå utomhus där störningen är minimal.&#xA;Det kan ta flera minuter att hämta platsdata utan en Internetanslutning." id="0xA249FC93" />
   <string src="Ett fel har inträffat." id="msg_error_occurred" />
   <string src="Servern är inte tillgänglig på grund av underhåll." id="msg_error_server_maintenance" />
-  <string src="Denna tjänst underhålls för närvarande." id="0xD679B275" />
+  <string src="Denna tjänst underhålls för närvarande." id="msg_error_this_service_maintenance" />
   <string src="Denna tjänst är inte tillgänglig i ditt land/din region." id="msg_error_this_service_unavailable_your_country" />
   <string src="Laddar..." id="0x7D0776AD" />
   <string src="Platsdata" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="Sekretesspolicy" id="msg_pp" />
   <string src="Stäng och starta om applikationen." id="0xF0D8EAA1" />
   <string src="Försök igen" id="msg_retry_vb" />
-  <string src="Starta" id="0xDB6A2C26" />
-  <string src="Ditt konto får inte använda den här applikationens funktioner för chatt och meddelanden." id="0xA1C22C6D" />
+  <string src="Starta" id="msg_start_vb" />
+  <string src="Ditt konto får inte använda den här applikationens funktioner för chatt och meddelanden." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Skärmlayouten i [near] har gjorts om och användbarheten har förbättrats.&#xA;Aktivitetslistan för vänner har flyttats till LiveArea™-skärmen i [Vänner]." id="0xD8971180" />
   <string src="Nya funktioner i version %1" id="msg_update_new_features" />
   <string src="Vänta..." id="msg_wait" />

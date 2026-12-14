@@ -5,7 +5,7 @@
   <string src="Précédent" id="msg_back" />
   <string src="Le niveau de batterie est faible.&#xA;Connectez l'adaptateur AC pour recharger la batterie.&#xA;&#xA;La mise à jour démarrera automatiquement quand le niveau de batterie sera suffisant." id="0x341316A3" />
   <string src="Annuler la mise à jour ?" id="msg_cancel_update_conf" />
-  <string src="Annuler la mise à jour ?&#xA;Si vous annulez, le système reprendra le téléchargement à ce point lors de la prochaine mise à jour." id="0xCBDE9351" />
+  <string src="Annuler la mise à jour ?&#xA;Si vous annulez, le système reprendra le téléchargement à ce point lors de la prochaine mise à jour." id="msg_cancel_update_conf_next_time" />
   <string src="Le système va fermer toutes les applications en cours d'utilisation.&#xA;Continuer ?" id="msg_close_applications_conf" />
   <string src="Connectez le PC à Internet." id="msg_connect_pc_internet" />
   <string src="Connectez le système PS3™ à Internet." id="0xBBBB4C20" />
@@ -14,16 +14,16 @@
   <string src="Ce système est connecté via un réseau mobile.&#xA;Pour télécharger du contenu volumineux, il est recommandé d'utiliser une connexion Wi-Fi." id="0xC3906886" />
   <string src="Copie en cours...&#xA;Une fois la copie terminée, ce système redémarrera automatiquement et installera le nouveau logiciel système." id="msg_copying_updatefile" />
   <string src="Pour plus de détails, consultez le site Web de Sony Interactive Entertainment pour votre région." id="msg_detailed_information_sce_site" />
-  <string src="Téléchargement en cours...&#xA;Une fois le téléchargement terminé, ce système redémarrera automatiquement et installera le nouveau logiciel système." id="0xBDB92A3B" />
+  <string src="Téléchargement en cours...&#xA;Une fois le téléchargement terminé, ce système redémarrera automatiquement et installera le nouveau logiciel système." id="msg_downloading_updatefile" />
   <string src="Le niveau de batterie est faible.&#xA;Vous devez connecter l'adaptateur AC et charger la batterie avant d'effectuer la mise à jour." id="0xC7E36C83" />
   <string src="Un fichier présent sur la carte PS Vita est corrompu." id="0x33045A31" />
   <string src="Impossible d'accéder à la carte PS Vita." id="0x97F5C722" />
   <string src="La carte PS Vita n'est pas insérée correctement.&#xA;Veuillez réinsérer la carte PS Vita." id="0xF1032ABE" />
   <string src="Aucune carte PS Vita insérée." id="0x45CEF25C" />
   <string src="Veuillez installer l'application suivante sur le PC." id="0xACC0CCC8" />
-  <string src="La mise à jour n'a pas pu être terminée." id="0xCC058FD1" />
-  <string src="La mise à jour n'a pas pu être terminée.&#xA;Ce système va redémarrer automatiquement et essayer de recommencer." id="0xE5058F4E" />
-  <string src="Ce logiciel système est incompatible avec ce système." id="0x5E4B250A" />
+  <string src="La mise à jour n'a pas pu être terminée." id="msg_error_update_failed" />
+  <string src="La mise à jour n'a pas pu être terminée.&#xA;Ce système va redémarrer automatiquement et essayer de recommencer." id="msg_error_update_failed_try_again" />
+  <string src="Ce logiciel système est incompatible avec ce système." id="msg_error_updatefile_wrong_region" />
   <string src="Mise à jour du micrologiciel" id="msg_firmware_update" />
   <string src="La carte PS Vita a été retirée." id="0x96F41016" />
   <string src="%1 minutes restantes" id="msg_minutes_left_variable" />
@@ -32,7 +32,7 @@
   <string src="Suivant" id="msg_next" />
   <string src="Ne pas accepter" id="msg_not_accept" />
   <string src="Une carte PS Vita contenant un fichier de mise à jour à la version %1 ou supérieure est nécessaire." id="0x39497B68" />
-  <string src="%1 secondes restantes" id="0x95954687" />
+  <string src="%1 secondes restantes" id="msg_seconds_left_variable" />
   <string src="Mise à jour système" id="msg_system_update" />
   <string src="Cannot find the file." id="0x435B898B" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
@@ -42,7 +42,7 @@
   <string src="Update Using Storage Media" id="msg_tool_update_using_storage_media" />
   <string src="Mettre à jour le logiciel système ?&#xA;&#xA;Ne pas éteindre le système lors de l'installation. Vous risqueriez de l'endommager.&#xA;Une fois l'installation commencée, il sera impossible de revenir à la version antérieure du logiciel système." id="msg_update_conf" />
   <string src="Mettre à jour depuis une carte PS Vita" id="msg_update_gc" />
-  <string src="Une version plus récente du logiciel système est déjà installée." id="0xB9D7EBB1" />
+  <string src="Une version plus récente du logiciel système est déjà installée." id="msg_update_later_ver" />
   <string src="La dernière version du logiciel système est déjà installée." id="msg_update_latest_ver" />
   <string src="Mettre à jour le micrologiciel du réseau mobile ?" id="0xF68F828D" />
   <string src="Téléchargement en cours...&#xA;Une fois le téléchargement terminé, ce système redémarrera automatiquement et installera le nouveau micrologiciel." id="0x22CE828A" />
@@ -59,5 +59,5 @@
   <string src="Mise à jour via Wi-Fi/Réseau mobile" id="msg_update_wifi_mn_jp" />
   <string src="Le fichier de mise à jour suivant a été téléchargé.&#xA;Mettre à jour le logiciel système avec ce fichier ?" id="0x1F1A3C4E" />
   <string src="Version %1" id="msg_version_variable" />
-  <string src="Activer le [Wi-Fi] pour utiliser les fonctionnalités de réseau ?" id="0xDB05B3A9" />
+  <string src="Activer le [Wi-Fi] pour utiliser les fonctionnalités de réseau ?" id="msg_wifi_on_conf" />
 </stringset>

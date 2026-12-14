@@ -14,5 +14,5 @@
   <string src="需重新构筑数据库。&#xA;重新构筑数据库可能需要较长时间。" id="0x9BBC0F9E" />
   <string src="请先关闭应用程序后再重新启动。" id="0xF0D8EAA1" />
   <string src="格式化Email应用程序数据库。" id="0x89C2D46C" />
-  <string src="剩余 %1秒" id="0x95954687" />
+  <string src="剩余 %1秒" id="msg_seconds_left_variable" />
 </stringset>

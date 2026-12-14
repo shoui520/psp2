@@ -7,7 +7,7 @@
   <string src="Dar prioridad al audio de chat para [Grupos]" id="msg_chat_prioritize_party" />
   <string src="Si activas este ajuste, se desactivarán la entrada y salida de audio de chat en otras aplicaciones cuando estés en un grupo.&#xA;Para cambiar esta configuración, cuando estés usando otra aplicación, pulsa el botón PS hasta que aparezca el menú." id="0x5A221362" />
   <string src="Comprobando el estado de la sesión de juego...&#xA;Espera un momento." id="0x078246E7" />
-  <string src="Selecciona quién puede unirse al grupo." id="0xB750561C" />
+  <string src="Selecciona quién puede unirse al grupo." id="msg_choose_who_join_party" />
   <string src="Borrar todo" id="msg_clear_all" />
   <string src="Conectar a la red" id="msg_connect_to_network" />
   <string src="Crear grupo" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="El grupo que has seleccionado ya no existe." id="0xC3B97034" />
   <string src="El grupo que has seleccionado ya está lleno." id="0xC357A8F1" />
   <string src="No se ha podido conectar a PlayStation™Network." id="0xCFF4C187" />
-  <string src="No se ha podido enviar el mensaje." id="0x2C7000CB" />
+  <string src="No se ha podido enviar el mensaje." id="msg_error_send_message" />
   <string src="Favoritos e Historial" id="0xE455AED0" />
   <string src="Amigos" id="msg_friends" />
   <string src="Amigos de amigos" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="Invitar" id="msg_invite" />
   <string src="Solo los jugadores invitados" id="msg_invited_players_only" />
   <string src="¿Quieres unirte a este grupo?&#xA;Si te unes al grupo, tendrás que abandonar el grupo en el que te encuentras." id="0x91032E34" />
-  <string src="¿Quieres unirte a este juego?" id="0x9E2774FF" />
+  <string src="¿Quieres unirte a este juego?" id="msg_join_this_game_conf" />
   <string src="Te uniste el" id="msg_joined" />
   <string src="Expulsar" id="msg_kick_out" />
-  <string src="Te han expulsado del grupo." id="0x6F9403CF" />
+  <string src="Te han expulsado del grupo." id="msg_kicked_out_party" />
   <string src="Abandonar" id="msg_leave" />
   <string src="¿Quieres abandonar el grupo?" id="0x252B43B6" />
-  <string src="Enviados" id="0x33C6585F" />
+  <string src="Enviados" id="msg_mail_sent" />
   <string src="¿Quieres unirte a mi grupo?" id="0xBB416404" />
   <string src="¿Quieres unirte a mi grupo?&#xA;%1 ha recomendado invitarte." id="0x7EAB2DBD" />
   <string src="Mensajes" id="msg_messages" />

@@ -8,7 +8,7 @@
   <string src="Si è verificato un errore.&#xA;Impossibile visualizzare alcune applicazioni." id="0x6208FEB0" />
   <string src="Per usare questa scheda di memoria, devi aggiornare il software di sistema.&#xA;&#xA;Tuttavia puoi usare questa scheda di memoria con questo sistema se la formatti. Per formattare la scheda di memoria, vai alla schermata principale e seleziona [Impostazioni] &gt; [Formattazione] &gt; [Formatta scheda di memoria]." id="0x1FE56E02" />
   <string src="Tutti i dati sulla scheda di memoria saranno eliminati.&#xA;Vuoi davvero continuare?" id="0xBFC9F606" />
-  <string src="Formatta" id="0x7C91B1AA" />
+  <string src="Formatta" id="msg_format_vb" />
   <string src="Formattazione completata.&#xA;Il sistema verrà riavviato." id="0xDBCD0C43" />
   <string src="Formattazione in corso...&#xA;Non rimuovere la scheda di memoria né spegnere il sistema." id="0xA5B3C266" />
   <string src="La posizione in cui salvare i dati di questo sistema cambierà dalla scheda di memoria interna alla scheda di memoria rimovibile." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="Per usare questa scheda di memoria con questo sistema, collega questo sistema all'account collegato alla scheda di memoria e quindi riavvia il sistema." id="0x9B588507" />
   <string src="Ricostruzione del database in corso...&#xA;Non spegnere il sistema." id="msg_rebuilding_database_do_not_power_off" />
   <string src="Per collegare l'account, vai alla schermata principale e seleziona [Impostazioni] &gt; [PlayStation™Network]." id="0xE9E96D14" />
-  <string src="Tempo rimanente: %1 secondi" id="0x95954687" />
+  <string src="Tempo rimanente: %1 secondi" id="msg_seconds_left_variable" />
   <string src="Trasferimento dati in corso...&#xA;Al termine del trasferimento, il sistema sarà riavviato automaticamente." id="0xC26807BB" />
   <string src="Aggiornamento del database in corso...&#xA;Non spegnere il sistema." id="0xBD7F478E" />
-  <string src="Questo è il tuo account?" id="0xEA6B1DF5" />
+  <string src="Questo è il tuo account?" id="msg_your_account_conf" />
 </stringset>

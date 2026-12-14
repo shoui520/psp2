@@ -3,6 +3,6 @@
   <string src="Continuar" id="0xE575FEFD" />
   <string src="Las actividades registran lo que tú y tus amigos hacéis con los productos PlayStation® (por ejemplo, superar fases de juegos, ganar trofeos y comprar productos). Puedes pasarlo genial hablando de estas actividades con tus amigos.&#xA;Inscríbete en PlayStation™Network para disfrutar de la función Actividad." id="0x4AF406C4" />
   <string src="Inserta una tarjeta PS Vita que contenga esta aplicación." id="0xF427480D" />
-  <string src="Iniciar" id="0xDB6A2C26" />
+  <string src="Iniciar" id="msg_start_vb" />
   <string src="Actualizado" id="msg_updated" />
 </stringset>

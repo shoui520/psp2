@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="比較獎盃" id="msg_compare_trophies" />
-  <string src="可以比較您和其他玩者的獎盃。&#xA;請進入[好友]或[一起遊玩的履歷]選擇玩者，比較一下獎盃吧。" id="0x075FAD13" />
+  <string src="可以比較您和其他玩者的獎盃。&#xA;請進入[好友]或[一起遊玩的履歷]選擇玩者，比較一下獎盃吧。" id="msg_compare_trophies_info" />
   <string src="無法與伺服器連線。&#xA;將顯示保存於本主機的獎盃資訊。可保存於本主機的獎盃有限。建議定期與伺服器同步。" id="0x3049C89F" />
   <string src="與網路連線" id="msg_connect_to_network" />
   <string src="詳細內容" id="msg_details" />

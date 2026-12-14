@@ -7,14 +7,14 @@
   <string src="Limpar tudo" id="msg_clear_all" />
   <string src="Continuar" id="0xE575FEFD" />
   <string src="Você encontrou %1 produtos!" id="0xBBFBA77B" />
-  <string src="Os dados estão corrompidos." id="0x0176210C" />
+  <string src="Os dados estão corrompidos." id="msg_error_data_corrupted" />
   <string src="Não foi possível identificar a sua localização atual.&#xA;Tente novamente mais tarde." id="0x2D81C553" />
   <string src="Não foi possível carregar." id="0x963BE1C9" />
   <string src="Não foi possível obter dados do localização.&#xA;Você deve conectar o sistema PS Vita à Internet.&#xA;&#xA;Não é possível obter os dados de localização em áreas sem serviços de Wi-Fi no local." id="0x1F2B913E" />
   <string src="Não foi possível obter dados de localização.&#xA;Você deve conectar o sistema PS Vita à Internet ou sair ao ar livre, onde a interferência será mínima.&#xA;Pode levar vários minutos para obter os dados de localização sem uma conexão à Internet." id="0xA249FC93" />
   <string src="Ocorreu um erro." id="msg_error_occurred" />
   <string src="No momento, o servidor está fora do ar para manutenção." id="msg_error_server_maintenance" />
-  <string src="Esse serviço está em manutenção no momento." id="0xD679B275" />
+  <string src="Esse serviço está em manutenção no momento." id="msg_error_this_service_maintenance" />
   <string src="Esse serviço não está disponível no seu país/região." id="msg_error_this_service_unavailable_your_country" />
   <string src="Carregando..." id="0x7D0776AD" />
   <string src="Dados do local" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="Política de privacidade" id="msg_pp" />
   <string src="Feche e reinicie o aplicativo." id="0xF0D8EAA1" />
   <string src="Tentar novamente" id="msg_retry_vb" />
-  <string src="Iniciar" id="0xDB6A2C26" />
-  <string src="O uso dos recursos de bate-papo e mensagem desse aplicativo não é permitido na sua conta." id="0xA1C22C6D" />
+  <string src="Iniciar" id="msg_start_vb" />
+  <string src="O uso dos recursos de bate-papo e mensagem desse aplicativo não é permitido na sua conta." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="O layout de tela do [near] foi revisado e a usabilidade melhorou.&#xA;A lista de atividades de amigos foi movida da tela LiveArea™ de [Amigos]." id="0xD8971180" />
   <string src="Novos recursos da versão %1" id="msg_update_new_features" />
   <string src="Aguarde..." id="msg_wait" />

@@ -11,6 +11,6 @@
   <string src="Pour modifier ce paramètre, allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Données géographiques]." id="0xDF706CAA" />
   <string src="Non" id="msg_no" />
   <string src="OK" id="msg_ok" />
-  <string src="Cette application utilise des données géographiques." id="0x01350D58" />
+  <string src="Cette application utilise des données géographiques." id="msg_this_application_location_data_guide" />
   <string src="Oui" id="msg_yes" />
 </stringset>

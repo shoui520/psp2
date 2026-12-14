@@ -1046,23 +1046,53 @@ def parse_cxml_bytes(data: bytes, strict_paf: bool = True) -> CxmlDoc:
 # Hash dictionary loader (.rcd / TSV / plaintext wordlists)
 # ---------------------------------------------------------------------------
 
+_RCD_ID_RE = re.compile(r"\bid:([^\s,]+)")
+_XML_ID_ATTR_RE = re.compile(
+    r'\b(?:id|style|label|texture\d*|focus_texture|template|sounddata|[a-z0-9_]+_obj)="([^"]+)"'
+)
+
+
 def load_hash_map(paths: Sequence[Path]) -> Dict[int, str]:
-    """Load optional hash -> plaintext name mappings from .rcd, TSV, or wordlists."""
-    hmap: Dict[int, str] = {}
+    """Load optional hash -> plaintext name mappings from .rcd, .xml, TSV, or wordlists.
+
+    Directories passed in ``paths`` are walked recursively for ``*.rcd`` files.
+    """
+    expanded: List[Path] = []
     for p in paths:
+        if p.is_dir():
+            expanded.extend(sorted(p.rglob("*.rcd")))
+        else:
+            expanded.append(p)
+
+    hmap: Dict[int, str] = {}
+    for p in expanded:
+        ext = p.suffix.lower()
         with p.open("r", encoding="utf-8", errors="ignore") as f:
+            if ext == ".xml":
+                text = f.read()
+                for m in _XML_ID_ATTR_RE.finditer(text):
+                    name = m.group(1).strip()
+                    if (
+                        name
+                        and not _HEX_HASH_RE.match(name)
+                        and not name.startswith("#")
+                        and not name.startswith("0x")
+                    ):
+                        hmap[sha1_idhash(name)] = name
+                continue
             for raw_line in f:
                 line = raw_line.strip()
                 if not line or line.startswith("#"):
                     continue
-                # Sony .rcd format (vsh/paf/src/resource/resource_obj.cpp:1230)
-                if line.startswith("k") and len(line) > 16 and "id:" in line:
-                    for part in line[16:].split(","):
-                        if part.startswith("id:"):
-                            name = part[3:].strip()
-                            if name:
-                                hmap[sha1_idhash(name)] = name
-                            break
+                # Sony .rcd format (vsh/paf/src/resource/resource_obj.cpp:1230):
+                #   key:ccd335ef(0) id:_common_default_style_page
+                #   key:0a287afb(10) id:_common_light_obj
+                if line.startswith("key:") and "id:" in line:
+                    m = _RCD_ID_RE.search(line)
+                    if m:
+                        name = m.group(1).strip()
+                        if name:
+                            hmap[sha1_idhash(name)] = name
                     continue
                 parts = line.split()
                 if len(parts) >= 2 and _HEX_HASH_RE.match(parts[0]):
@@ -2864,11 +2894,23 @@ def _cmd_roundtrip(args: argparse.Namespace) -> int:
 _MINE_HASH_TYPES = (ATTR_IDHASH, ATTR_IDHASHREF, ATTR_HASH)
 _MINE_TOK_RE = re.compile(rb"[A-Za-z_][A-Za-z0-9_]{2,95}")
 _MINE_TOK2_RE = re.compile(rb"[A-Za-z_][A-Za-z0-9_.\-]{3,95}")
+_MINE_UTF16_RE = re.compile(rb"(?:[A-Za-z_]\x00)(?:[A-Za-z0-9_]\x00){3,80}")
 _MINE_FMT_RE = re.compile(rb"\x00([A-Za-z_][A-Za-z0-9_]{1,50}%(?:0?\d*[dux])[A-Za-z0-9_]*)\x00")
+_MINE_FMT_S_RE = re.compile(rb"\x00([A-Za-z_][A-Za-z0-9_]{1,40}%s[A-Za-z0-9_]{0,40}|%s_[A-Za-z0-9_]{2,40})\x00")
 _MINE_SANE_SHORT_RE = re.compile(r"^[a-z][a-z0-9_]*$|^[A-Z][A-Z0-9_]*$|^[A-Z][a-z0-9_]+$")
-_MINE_HEX_ADDR_RE = re.compile(r"^x[0-9a-fA-F]{6,8}$")
+_MINE_HEX_ADDR_RE = re.compile(r"^x[0-9a-fA-F]{4,8}$")
+_MINE_BAD_CONS_RE = re.compile(r"[bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ]{6,}")
+_MINE_SHORT_OK = frozenset({
+    "bg", "btn", "grp", "msg", "str", "txt", "img", "icn", "snd", "dlg", "hdr", "ftr",
+    "idx", "cnt", "num", "vol", "ds3", "ds4", "ps1", "ps2", "ps3", "ps4", "psp", "psn",
+    "url", "ok", "no", "up", "id", "x", "y", "z", "l", "r", "se", "tv", "3g", "bt",
+    "wifi", "wlan", "ctrl", "sync", "vbox", "hbox", "sbar", "trp", "frd", "fav", "cfg",
+    "err", "cfm", "sel", "dir", "upd", "dev", "sec", "dtl", "disp", "loc", "scr", "sub",
+    "cap", "sys", "mem", "mc", "nw", "pw", "pwd", "acc", "app", "del", "src", "dst",
+})
 _MINE_SKIP_EXTS = frozenset({
-    ".pup", ".zip", ".gz", ".xz", ".bz2", ".tar", ".7z", ".iso", ".img", ".dmg",
+    ".pup", ".zip", ".rar", ".gz", ".xz", ".bz2", ".tar", ".7z", ".iso", ".img", ".dmg",
+    ".cab", ".msi", ".trf", ".bsf", ".yuv", ".es", ".rco", ".rcs",
     ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".gim", ".gxt", ".dds", ".webp",
     ".vag", ".at9", ".mp3", ".mp4", ".ogg", ".wav", ".ttf", ".otf", ".pgf",
     ".i64", ".idb", ".pyc", ".o", ".a", ".db", ".sqlite", ".sqlite3",
@@ -2881,8 +2923,31 @@ def _is_sane_rco_id(s: str) -> bool:
         return False
     if _MINE_HEX_ADDR_RE.match(s):
         return False
+    if s.startswith(("_ZN", "_ZT", "_ZTV", "_ZTI", "_ZTS", "__cxa_", "__aeabi_")):
+        return False
+    if s.lower().endswith((".htm", ".html", ".chm", ".pdf", ".cpp", ".hpp", ".obj", ".lib")):
+        return False
     if len(s) <= 5:
-        return bool(_MINE_SANE_SHORT_RE.match(s))
+        if not _MINE_SANE_SHORT_RE.match(s):
+            return False
+        lo = s.lower()
+        if lo not in _MINE_SHORT_OK and not any(c in "aeiouy0123456789_" for c in lo):
+            return False
+        if len(s) in (4, 5) and "_" not in s and not any(c.isdigit() for c in s):
+            if sum(1 for c in lo if c in "aeiouy") == 0:
+                return False
+            if lo[0] == lo[1] and lo[0] not in ("a", "e", "o"):
+                return False
+            if len(set(lo)) <= 2:
+                return False
+        return True
+    if "-" in s and any(c.isupper() for c in s) and any(c.islower() for c in s):
+        return False
+    if "_" not in s and "-" not in s and "." not in s:
+        if _MINE_BAD_CONS_RE.search(s):
+            return False
+        if len(s) >= 10 and len(set(s.lower())) <= 5:
+            return False
     if "_" in s or "-" in s or "." in s:
         if s.startswith(".") or s.endswith(".") or ".." in s:
             return False
@@ -2906,10 +2971,11 @@ def _sha1_bytes_u32(b: bytes) -> int:
 
 def _mine_scan_corpus_chunk(
     args: Tuple[List[str], frozenset],
-) -> Tuple[Dict[int, str], Set[str]]:
+) -> Tuple[Dict[int, str], Set[str], Set[str]]:
     paths, target_set = args
     hits: Dict[int, str] = {}
     fmts: Set[str] = set()
+    fmts_s: Set[str] = set()
     sha1 = hashlib.sha1
     from_bytes = int.from_bytes
     for p in paths:
@@ -2918,6 +2984,24 @@ def _mine_scan_corpus_chunk(
                 blob = f.read()
         except OSError:
             continue
+        ext = os.path.splitext(p)[1].lower()
+        if ext == ".rcd":
+            txt = blob.decode("utf-8", errors="ignore")
+            for m in _RCD_ID_RE.finditer(txt):
+                st = m.group(1).strip()
+                if st:
+                    h = from_bytes(sha1(st.encode("utf-8")).digest()[:4], "big")
+                    if h in target_set and h not in hits:
+                        hits[h] = st
+            continue
+        if ext == ".xml":
+            txt = blob.decode("utf-8", errors="ignore")
+            for m in _XML_ID_ATTR_RE.finditer(txt):
+                st = m.group(1).strip()
+                if st and not st.startswith(("0x", "#")):
+                    h = from_bytes(sha1(st.encode("utf-8")).digest()[:4], "big")
+                    if h in target_set and h not in hits:
+                        hits[h] = st
         for s in set(_MINE_TOK_RE.findall(blob)):
             h = from_bytes(sha1(s).digest()[:4], "big")
             if h in target_set and h not in hits:
@@ -2931,28 +3015,48 @@ def _mine_scan_corpus_chunk(
                     st = s.decode("ascii")
                     if _is_sane_rco_id(st):
                         hits[h] = st
+        if ext in (".elf", ".bin", ".exe", ".dll", ""):
+            for raw_u16 in set(_MINE_UTF16_RE.findall(blob)):
+                s = raw_u16[::2]
+                h = from_bytes(sha1(s).digest()[:4], "big")
+                if h in target_set and h not in hits:
+                    st = s.decode("ascii")
+                    if _is_sane_rco_id(st):
+                        hits[h] = st
         for m in _MINE_FMT_RE.finditer(blob):
             fmts.add(m.group(1).decode("ascii"))
-    return hits, fmts
+        for m in _MINE_FMT_S_RE.finditer(blob):
+            fmts_s.add(m.group(1).decode("ascii"))
+    return hits, fmts, fmts_s
 
 
 def _strip_rco_affixes(name: str) -> Set[str]:
     stems: Set[str] = {name}
     prefixes = (
-        "_common_default_style_", "_common_style_", "_common_template_", "_common_texture_",
+        "_common_default_style_", "_common_style_composite_button_",
+        "_common_style_composite_drawer_", "_common_style_plane_button_",
+        "_common_style_check_box_", "_common_style_file_list_",
+        "_common_style_text_box_", "_common_style_text_", "_common_style_plane_",
+        "_common_style_button_", "_common_style_box_", "_common_style_",
+        "_common_template_", "_common_texture_", "_common_sound_",
         "_common_plane_", "_common_",
         "style_image_button_", "style_composite_button_", "style_composite_drawer_",
-        "style_busyindicator_", "style_progressbar_", "style_scrollbar_", "style_check_box_",
-        "style_radio_button_", "style_slidebar_", "style_list_item_", "style_text_box_",
+        "style_plane_button_", "style_corner_button_", "style_busyindicator_",
+        "style_progressbar_touch_", "style_progressbar_", "style_scrollbar_",
+        "style_check_box_", "style_radio_button_", "style_slidebar_touch_",
+        "style_slidebar_", "style_list_item_", "style_list_view_",
+        "style_scroll_view_", "style_file_list_", "style_text_box_",
+        "style_rich_text_", "style_speech_balloon_", "style_drop_shadow_",
         "style_plane_", "style_text_", "style_button_", "style_box_", "style_",
         "plane_style_", "text_style_", "button_style_", "image_button_style_",
         "template_", "layout_hint_", "layout_", "planeobj_", "textobj_",
-        "image_button_", "composite_button_", "composite_drawer_", "busyindicator_",
-        "progressbar_", "scrollbar_", "check_box_", "radio_button_", "slidebar_",
-        "list_item_", "list_view_", "scroll_view_", "text_box_",
+        "image_button_", "composite_button_", "composite_drawer_", "plane_button_",
+        "corner_button_", "busyindicator_", "progressbar_", "scrollbar_",
+        "check_box_", "radio_button_", "slidebar_", "list_item_", "list_view_",
+        "scroll_view_", "file_list_", "text_box_", "rich_text_", "speech_balloon_",
         "plane_", "text_", "button_", "btn_", "box_", "page_", "group_", "grp_",
         "tex_", "texture_", "icon_", "img_", "bg_", "glow_", "shadow_", "frame_",
-        "msg_", "str_", "id_", "snd_", "se_",
+        "msg_", "str_", "id_", "snd_", "se_", "sound_",
     )
     suffixes = (
         "_style_plane", "_style_text", "_style_button", "_style_image_button", "_style",
@@ -2964,6 +3068,10 @@ def _strip_rco_affixes(name: str) -> Set[str]:
         "_pressed", "_press", "_disable", "_disabled", "_active", "_selected",
         "_on", "_off", "_up", "_down", "_left", "_right", "_top", "_bottom", "_center",
         "_middle", "_start", "_end", "_in", "_out", "_open", "_close", "_show", "_hide",
+        "_with_shadow", "_transparent", "_opaque", "_fullscreen", "_single", "_fix",
+        "_left_top", "_type2", "_1st", "_2nd", "_3rd", "_root", "_header", "_footer",
+        "_base", "_desc", "_check", "_checkbox", "_mask", "_highlight", "_new",
+        "_option", "_back", "_enter", "_cancel",
     )
     for p in prefixes:
         if name.startswith(p) and len(name) > len(p) + 1:
@@ -2988,6 +3096,8 @@ def _mine_english_strings(
     stop = frozenset({
         "the", "a", "an", "to", "of", "in", "for", "on", "is", "are", "be",
         "you", "your", "this", "that", "it", "or", "and", "with", "from", "by", "at", "as",
+        "running", "already", "please", "cannot", "would", "will", "has", "have", "been",
+        "not", "do", "does", "did", "can", "may", "must",
     })
     abbr_map: Dict[str, Sequence[str]] = {
         "playstation": ("ps", "psn"),
@@ -3136,8 +3246,12 @@ def _mine_recombine_rco_worker(
     sha1 = hashlib.sha1
     from_bytes = int.from_bytes
     pfxs = (
-        "", "style_plane_", "style_text_", "style_button_", "plane_",
-        "text_", "button_", "tex_", "template_", "msg_", "layout_",
+        "", "style_plane_", "style_text_", "style_button_", "style_plane_button_",
+        "style_image_button_", "style_composite_button_", "plane_", "text_",
+        "button_", "tex_", "template_", "msg_", "layout_",
+        "_common_texture_", "_common_template_", "_common_style_",
+        "_common_style_text_", "_common_style_plane_", "_common_style_button_",
+        "_common_default_style_", "_common_sound_",
     )
     for a in top_toks:
         for b in top_toks:
@@ -3215,12 +3329,25 @@ def _mine_propagate_graph(
         "planeobj": ("planeobj", "plane_obj", "bg_obj", "glow_obj", "image_obj", "base_obj", "obj"),
         "textobj": ("textobj", "text_obj", "label_obj", "obj"),
         "layout_hint": ("layout_hint", "layout", "hint"),
-        "sounddata": ("snd", "se", "_common_snd", "sound"),
+        "sounddata": ("snd", "se", "_common_snd", "_common_sound", "sound"),
+        "sound": ("_common_sound", "sound", "snd", "se"),
+        "style_file_list": ("style_file_list", "_common_style_file_list", "style"),
+        "style_rich_text": ("style_rich_text", "_common_style_rich_text", "style"),
+        "style_speech_balloon": ("style_speech_balloon", "_common_style_speech_balloon", "style"),
+        "style_corner_button": ("style_corner_button", "_common_style_corner_button", "style"),
+        "style_drop_shadow": ("style_drop_shadow", "style"),
+        "style_progressbar_touch": ("style_progressbar_touch", "style_progressbar", "style"),
+        "style_slidebar_touch": ("style_slidebar_touch", "style_slidebar", "style"),
+        "style_spin_button": ("style_spin_button", "style"),
+        "style_num_spin": ("style_num_spin", "style"),
+        "style_text_spin": ("style_text_spin", "style"),
+        "style_appicon_simple": ("style_appicon_simple", "style"),
     }
     swap_groups: Sequence[Sequence[str]] = (
-        ("left", "right", "top", "bottom", "center", "middle", "up", "down", "prev", "next", "back", "fore", "front"),
+        ("left", "right", "top", "bottom", "center", "middle", "single", "side", "up", "down", "prev", "next", "back", "fore", "front"),
+        ("horizontal", "vertical", "h", "v"),
         ("normal", "focus", "push", "press", "pressed", "disable", "disabled", "active", "inactive", "selected", "hover", "glow", "highlight", "default", "over", "down", "up", "on", "off"),
-        ("bg", "base", "frame", "glow", "shadow", "icon", "img", "image", "text", "txt", "label", "title", "desc", "info", "msg", "btn", "button", "plane", "box", "grp", "group", "bar", "line", "mask", "cursor", "arrow", "mark", "check", "badge", "thumb", "thumbnail", "photo", "avatar", "banner", "header", "footer", "body", "area", "panel", "list", "item", "scroll", "clip", "clipper", "root", "main", "sub", "menu", "dialog", "popup", "overlay", "guide", "hint", "key", "slot", "tab", "page", "view"),
+        ("bg", "base", "frame", "glow", "shadow", "highlight", "icon", "img", "image", "text", "txt", "label", "title", "desc", "info", "msg", "btn", "button", "plane", "box", "grp", "group", "bar", "bar_back", "slider", "line", "mask", "cursor", "arrow", "mark", "check", "badge", "thumb", "thumbnail", "photo", "avatar", "avator", "banner", "header", "footer", "body", "area", "panel", "list", "item", "scroll", "clip", "clipper", "root", "main", "sub", "menu", "dialog", "popup", "overlay", "guide", "hint", "key", "slot", "tab", "page", "view", "fill", "gradation"),
         ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"),
         ("00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"),
         ("a", "b", "c", "d", "e", "f", "l", "r", "s", "m", "xl", "xs", "h", "v", "w", "x", "y", "z"),
@@ -3267,6 +3394,15 @@ def _mine_propagate_graph(
             snd_names.append(f"{pfx}{i}")
             snd_names.append(f"{pfx}{i:02d}")
             snd_names.append(f"{pfx}{i:03d}")
+    for w in (
+        "button", "composite_button", "plane_button", "image_button", "corner_button",
+        "check_box", "radio_button", "file_list", "list_item", "list_view",
+        "scroll_view", "mapview", "webview", "rich_text", "slidebar", "progressbar",
+        "text_box", "spin_button", "speech_balloon", "dialog", "page", "plane",
+    ):
+        for suf in ("", "_enter", "_cancel", "_back", "_menu", "_focus", "_push", "_option", "_decision"):
+            snd_names.append(f"_common_sound_{w}{suf}")
+            snd_names.append(f"sound_{w}{suf}")
     snd_map = {sha1_idhash(c): c for c in snd_names}
 
     def lookup_map(h: int, hmap: Dict[int, str], label: str) -> None:
@@ -3298,8 +3434,10 @@ def _mine_propagate_graph(
                 lookup_map(ah["id"], layout_map, "prop:common_layout")
             if tag == "style_text" and "id" in ah:
                 lookup_map(ah["id"], pt_map, "prop:pt_style")
-            if tag == "sounddata" and "id" in ah:
+            if tag in ("sounddata", "sound") and "id" in ah:
                 lookup_map(ah["id"], snd_map, "prop:common_snd")
+            if "sound" in ah:
+                lookup_map(ah["sound"], snd_map, "prop:common_snd")
             if tag.startswith("style_") and "id" in ah:
                 test_one(
                     ah["id"],
@@ -3429,6 +3567,20 @@ def _mine_propagate_graph(
                                         p2 = list(parts)
                                         p2[idx] = alt
                                         cands.add("_".join(p2))
+                    if len(parts) >= 3:
+                        for idx in range(1, len(parts)):
+                            m_tail = re.match(r"^[a-zA-Z]+(\d+)$", parts[idx])
+                            if m_tail and idx == len(parts) - 1:
+                                p2 = list(parts[:-1])
+                                p2[-1] = p2[-1] + m_tail.group(1)
+                                cands.add("_".join(p2))
+                            p2 = parts[:idx] + parts[idx + 1:]
+                            if len(p2) >= 2:
+                                cands.add("_".join(p2))
+                    if len(parts) >= 2:
+                        for ins in ("horizontal", "vertical", "black", "white", "small", "large", "single", "type2", "back"):
+                            cands.add("_".join(parts[:-1] + [ins, parts[-1]]))
+                            cands.add(f"{nm}_{ins}")
                     for st in _strip_rco_affixes(nm):
                         cands.add(st)
                         for afx in affix_list:
@@ -3461,7 +3613,7 @@ def _mine_propagate_graph(
                         for w in st.split("_"):
                             if 2 <= len(w) <= 20 and not w.isdigit():
                                 tok_counts[w] += 1
-            top_toks = [t for t, _ in tok_counts.most_common(55)]
+            top_toks = [t for t, _ in tok_counts.most_common(95)]
             if len(top_toks) >= 2:
                 work_items.append((rel, top_toks, frozenset(rem)))
 
@@ -3503,12 +3655,11 @@ def _collect_corpus_files(paths: Sequence[Path]) -> List[str]:
                         continue
                     if sz == 0 or sz > 200 * 1024 * 1024:
                         continue
-                    # Dedup identical XML/text files across multiple firmware trees by (name, size)
-                    if ext in (".xml", ".txt", ".md", ".h", ".c", ".cpp", ".tsv"):
-                        key = (fn, sz)
-                        if key in seen_key:
-                            continue
-                        seen_key.add(key)
+                    # Dedup identical files across multiple firmware trees by (name, size)
+                    key = (fn, sz)
+                    if key in seen_key:
+                        continue
+                    seen_key.add(key)
                     out.append(fp)
         else:
             raise FileNotFoundError(f"Corpus path not found: {root}")
@@ -3526,6 +3677,7 @@ def _cmd_mine_hashes(args: argparse.Namespace) -> int:
     rco_hashes: Dict[str, Set[int]] = defaultdict(set)
     rco_nodes: Dict[str, List[Tuple[str, Dict[str, int], Optional[int], List[Tuple[str, int]]]]] = defaultdict(list)
     rcsf_en: Dict[int, Set[Tuple[str, str]]] = defaultdict(set)
+    rco_inline_strings: Set[str] = set()
 
     seen_rco_sha: Set[bytes] = set()
     for p in rco_files:
@@ -3547,6 +3699,9 @@ def _cmd_mine_hashes(args: argparse.Namespace) -> int:
                     comp = True
                 if at.name == "id" and isinstance(at.value, str):
                     loc_id = at.value
+                if at.atype in (ATTR_STRING, ATTR_ID, ATTR_IDREF) and isinstance(at.value, str):
+                    for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_.\-]{1,95}", at.value):
+                        rco_inline_strings.add(tok)
                 if at.atype in _MINE_HASH_TYPES:
                     hv = at.value[0] if isinstance(at.value, tuple) else at.value
                     if isinstance(hv, int):
@@ -3587,18 +3742,31 @@ def _cmd_mine_hashes(args: argparse.Namespace) -> int:
         f"{len(target_set)} unique hashes ({len(rcsf_en)} EN strings) in {time.perf_counter()-t0:.2f}s"
     )
 
-    # 1. Seed maps
+    # 0. Inline plaintext ATTR_STRING / ATTR_ID / ATTR_IDREF tokens from the RCOs themselves
+    n_inline = 0
+    for tok in sorted(rco_inline_strings):
+        h = sha1_idhash(tok)
+        if h in target_set and h not in found and _is_sane_rco_id(tok):
+            found[h] = (tok, "rco_str")
+            n_inline += 1
+    if n_inline:
+        print(f"  [rco inline strings] +{n_inline} ({len(found)}/{len(target_set)} = {100*len(found)/len(target_set):.1f}%)")
+
+    # 1. Seed maps (and .rcd directories)
     if args.seed:
-        seeded = load_hash_map(args.seed)
-        n_seed = 0
-        for h, nm in seeded.items():
-            if h in target_set and h not in found:
-                found[h] = (nm, "seed")
-                n_seed += 1
-        print(f"  [seed maps] +{n_seed} ({len(found)}/{len(target_set)} = {100*len(found)/len(target_set):.1f}%)")
+        for sp in args.seed:
+            seeded = load_hash_map([sp])
+            label = "rcd" if (sp.is_dir() or sp.suffix.lower() == ".rcd") else "seed"
+            n_seed = 0
+            for h, nm in seeded.items():
+                if h in target_set and h not in found:
+                    found[h] = (nm, label)
+                    n_seed += 1
+            print(f"  [{label} {sp.name}] +{n_seed} ({len(found)}/{len(target_set)} = {100*len(found)/len(target_set):.1f}%)")
 
     # 2. Corpus scan + format-string expansion
     all_fmts: Set[str] = set()
+    all_fmts_s: Set[str] = set()
     if args.corpus:
         t1 = time.perf_counter()
         corpus_files = _collect_corpus_files(args.corpus)
@@ -3612,8 +3780,9 @@ def _cmd_mine_hashes(args: argparse.Namespace) -> int:
         else:
             with concurrent.futures.ProcessPoolExecutor(max_workers=n_workers) as ex:
                 results = list(ex.map(_mine_scan_corpus_chunk, [(ch, rem) for ch in chunks]))
-        for res, fmts in results:
+        for res, fmts, fmts_s in results:
             all_fmts.update(fmts)
+            all_fmts_s.update(fmts_s)
             for h, nm in res.items():
                 if h not in found:
                     found[h] = (nm, "corpus")
@@ -3623,7 +3792,7 @@ def _cmd_mine_hashes(args: argparse.Namespace) -> int:
             f"({len(found)}/{len(target_set)} = {100*len(found)/len(target_set):.1f}%) [{time.perf_counter()-t1:.1f}s]"
         )
 
-        # Format-string expansion
+        # Format-string expansion (%d/%u/%x)
         rem = target_set - found.keys()
         n_fmt = 0
         for fmt in all_fmts:
@@ -3642,6 +3811,35 @@ def _cmd_mine_hashes(args: argparse.Namespace) -> int:
                 f"  [format-string expand ({len(all_fmts)} fmts)] +{n_fmt} "
                 f"({len(found)}/{len(target_set)} = {100*len(found)/len(target_set):.1f}%)"
             )
+
+        # %s format-string expansion scoped per-RCO using known stems in that RCO
+        if all_fmts_s:
+            n_fmts = 0
+            clean_fmts_s = [f for f in all_fmts_s if f.count("%s") == 1 and f.count("%") == 1]
+            for rel, hset in rco_hashes.items():
+                rem_rco = hset - found.keys()
+                if not rem_rco:
+                    continue
+                stems: Set[str] = set()
+                for h in hset:
+                    if h in found:
+                        stems |= _strip_rco_affixes(found[h][0])
+                if not stems:
+                    continue
+                for fmt in clean_fmts_s:
+                    for st in stems:
+                        cand = fmt % st
+                        if len(cand) > 96:
+                            continue
+                        h = sha1_idhash(cand)
+                        if h in rem_rco and h not in found:
+                            found[h] = (cand, "fmt_s_expand")
+                            n_fmts += 1
+            if n_fmts:
+                print(
+                    f"  [%s format expand ({len(clean_fmts_s)} fmts)] +{n_fmts} "
+                    f"({len(found)}/{len(target_set)} = {100*len(found)/len(target_set):.1f}%)"
+                )
 
     # 3. English RCSF -> msg_* M=1 targeted cracking
     if not args.no_english and rcsf_en:

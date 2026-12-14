@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Esse aplicativo irá expirar após %1 minutos." id="0x6F6BB579" />
-  <string src="O aplicativo foi atualizado." id="0xB64C92FB" />
+  <string src="O aplicativo foi atualizado." id="msg_application_updated" />
   <string src="Voltar" id="msg_back" />
   <string src="Escolha o plano de fundo da página." id="msg_choose_background_page" />
   <string src="Criar pasta" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="Não há histórico." id="msg_no_history" />
   <string src="Não há limite de tempo" id="msg_no_time_limit" />
   <string src="Nenhum" id="msg_none" />
-  <string src="Abrir" id="0x113068C8" />
+  <string src="Abrir" id="msg_open_vb" />
   <string src="Controle parental" id="msg_parental_controls" />
   <string src="Energia" id="msg_power" />
   <string src="Tempo de execução do pacote do PSM" id="msg_psm_runtime" />

@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Il sistema chiuderà tutte le applicazioni in uso per rispecchiare le modifiche apportate alle impostazioni.&#xA;Vuoi continuare?" id="0xD9C87BDD" />
   <string src="Sottotitoli" id="msg_closed_captioning" />
-  <string src="Conferma" id="0x1D41314F" />
+  <string src="Conferma" id="msg_confirm_kakutei" />
   <string src="Ciano" id="msg_cyan" />
   <string src="Visualizza sottotitoli per non udenti previsti dal contenuto" id="msg_display_cc_content_specified" />
   <string src="Carattere %1" id="0x9DEBE345" />
   <string src="Verde" id="msg_green" />
   <string src="Magenta" id="msg_magenta" />
-  <string src="Sposta" id="0x86D7A92C" />
+  <string src="Sposta" id="msg_move_vb" />
   <string src="Rosso" id="msg_red" />
   <string src="Ripristina" id="msg_reset_vb" />
   <string src="Visualizza sottotitoli" id="msg_show_closed_captioning" />

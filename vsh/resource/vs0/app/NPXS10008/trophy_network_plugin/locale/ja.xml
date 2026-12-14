@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="トロフィーを比較する" id="msg_compare_trophies" />
-  <string src="あなたのトロフィーを他のプレーヤーと比べてみることができます。&#xA;[フレンド]か[一緒に遊んだ履歴]からプレーヤーを選んで、トロフィーを比べてみましょう。" id="0x075FAD13" />
+  <string src="あなたのトロフィーを他のプレーヤーと比べてみることができます。&#xA;[フレンド]か[一緒に遊んだ履歴]からプレーヤーを選んで、トロフィーを比べてみましょう。" id="msg_compare_trophies_info" />
   <string src="サーバーと接続できませんでした。&#xA;本機に保存されているトロフィー情報を表示します。本機に保存できるトロフィーには限りがあります。サーバーと定期的に同期することをおすすめします。" id="0x3049C89F" />
   <string src="ネットワークに接続する" id="msg_connect_to_network" />
   <string src="詳細" id="msg_details" />

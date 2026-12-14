@@ -5,7 +5,7 @@
   <string src="This application has expired and cannot be started.&#xA;Do you want to look in PlayStation®Store?" id="0xF3FACBC8" />
   <string src="Chat audio input and output have been switched to [%1]." id="0xD61086CD" />
   <string src="The system will close all applications in use to reflect the changes to your settings.&#xA;Do you want to continue?" id="0xD9C87BDD" />
-  <string src="The following application will close." id="0xDBD996D0" />
+  <string src="The following application will close." id="msg_close_following_application" />
   <string src="The network session will close and you will go back to the LiveArea™ screen.&#xA;Do you want to continue?" id="0x3C7A21CB" />
   <string src="This content has not reached its start date and is not available yet." id="0xE1CCB7A5" />
   <string src="This application has not reached its start date and is not available yet." id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="Cannot start this application.&#xA;You must download the application again from [Download List] in [PS Store]." id="0x1DF465B7" />
   <string src="Go to the home screen, select [Settings] &gt; [PlayStation™Network] &gt; [System Activation], activate this system and then install the application. You can install the application by selecting the notification for this application in the notification list." id="0xC1223B2B" />
   <string src="Cannot start this application.&#xA;The owner of this application is another player." id="0x3CD248DC" />
-  <string src="You must sign in to PlayStation™Network to use this application." id="0xF7B36199" />
+  <string src="You must sign in to PlayStation™Network to use this application." id="msg_error_application_signin_required" />
   <string src="Saved data could not be restored.&#xA;&#xA;To start this application, you must delete your saved data. If you delete your saved data, you will have to start the application from the beginning.&#xA;Do you want to delete the saved data?" id="0x3367D528" />
   <string src="A file on the PS Vita card is corrupt." id="0x33045A31" />
   <string src="Could not activate this system.&#xA;Your account already has %1 portable devices activated for game content. To activate this system, you must first deactivate one of these other portable devices. For details, refer to the user's guide." id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="Could not find the application." id="0x351AC947" />
   <string src="No memory card is inserted." id="msg_error_no_mc" />
   <string src="No memory card is inserted.&#xA;Your progress on this application will not be saved.&#xA;You cannot insert a memory card while using an application.&#xA;&#xA;Do you still want to start this application?" id="0x93B8400D" />
-  <string src="An error has occurred in the following application." id="0x6EC23E40" />
-  <string src="An error has occurred in the system software." id="0xBA7C7BCE" />
+  <string src="An error has occurred in the following application." id="msg_error_occurred_following_application" />
+  <string src="An error has occurred in the system software." id="msg_error_occurred_system_software" />
   <string src="The use of this application is not allowed due to parental controls." id="0x073B4655" />
   <string src="The use of this content is not allowed due to parental controls." id="0x0305CB59" />
   <string src="Could not activate this system.&#xA;Your account already has %1 devices activated for PlayStation®Mobile. To activate this system, you must first deactivate one of these other devices. For details, refer to the user's guide." id="0x71FCAB00" />

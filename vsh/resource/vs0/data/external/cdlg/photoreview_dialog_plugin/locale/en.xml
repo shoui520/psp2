@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="System memory is low." id="0x07E31811" />
+  <string src="System memory is low." id="msg_error_low_system_memory" />
   <string src="No memory card is inserted." id="msg_error_no_mc" />
-  <string src="Cannot display this image." id="0x35F8E580" />
+  <string src="Cannot display this image." id="msg_error_play_this_image" />
   <string src="You cannot save any more content items in [%1]." id="msg_error_save_content_db_over" />
   <string src="Could not save the image." id="0x640EE6A7" />
   <string src="This file is not compatible with this system." id="msg_error_unsupported_file" />
   <string src="There is not enough free space on the memory card." id="msg_mc_full" />
   <string src="Photos" id="msg_photos" />
   <string src="This image will be saved." id="0x13AFB3A4" />
-  <string src="Saving...&#xA;Please wait." id="0x626B14CA" />
+  <string src="Saving...&#xA;Please wait." id="msg_saving_pls_wait" />
 </stringset>

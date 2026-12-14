@@ -4,7 +4,7 @@
   <string src="Domyślnie" id="msg_default" />
   <string src="Przejdź do trybu edycji" id="msg_enter_edit_mode" />
   <string src="Nie można korzystać z tej zawartości.&#xA;Właścicielem tej zawartości jest inny gracz." id="0x72D8731D" />
-  <string src="Mało wolnej pamięci systemu." id="0x07E31811" />
+  <string src="Mało wolnej pamięci systemu." id="msg_error_low_system_memory" />
   <string src="Ten plik jest niezgodny z tym systemem." id="msg_error_unsupported_file" />
   <string src="Tła ekranu głównego" id="msg_home_screen_backgrounds" />
   <string src="Aby zmienić tło stron, przejdź do trybu edycji na ekranie głównym." id="0xC6ED3F28" />

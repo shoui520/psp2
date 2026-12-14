@@ -28,7 +28,7 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Endre enhet" id="msg_change_device" />
   <string src="Kapittel" id="msg_chapter" />
-  <string src="Kapittel %1" id="0x81B49FD7" />
+  <string src="Kapittel %1" id="msg_chapter_variable" />
   <string src="Undertekster for hørselshemmede" id="msg_closed_captioning" />
   <string src="Kontinuerlig avspilling" id="msg_continuous_playback" />
   <string src="Cyan" id="msg_cyan" />
@@ -56,10 +56,10 @@
   <string src="Intervaller på 1 minutt" id="msg_interval_1min" />
   <string src="Intervaller på %1 minutter" id="msg_interval_min" />
   <string src="Intervaller på %1 sekunder" id="msg_interval_sec" />
-  <string src="Kinesisk" id="0x729AF59F" />
+  <string src="Kinesisk" id="msg_language_cn" />
   <string src="Tysk" id="msg_language_de" />
   <string src="Dansk" id="msg_language_dk" />
-  <string src="Engelsk" id="0xA7E3318F" />
+  <string src="Engelsk" id="msg_language_en" />
   <string src="Spansk" id="msg_language_es" />
   <string src="Finsk" id="msg_language_fi" />
   <string src="Fransk" id="msg_language_fr" />
@@ -93,7 +93,7 @@
   <string src="Undertekstspråk" id="msg_subtitle_language" />
   <string src="Innstillinger for undertekster" id="msg_subtitle_settings" />
   <string src="Hvis du vil utføre denne handlingen, vil følgende program som brukes på PS TV-systemet, bli lukket.&#xA;Vil du fortsette?" id="msg_teleport_close_following_application_conf" />
-  <string src="Type %1" id="0xE1E9CDFA" />
+  <string src="Type %1" id="msg_type_variable" />
   <string src="%1%%" id="msg_variable_percent" />
   <string src="%1 sekunder" id="0xB48942BE" />
   <string src="Hvis ditt språkvalg ikke er tilgjengelig på videoen som er i bruk, vil avspillingen starte på et språk som er tilgjengelig." id="msg_video_language_setting_info" />

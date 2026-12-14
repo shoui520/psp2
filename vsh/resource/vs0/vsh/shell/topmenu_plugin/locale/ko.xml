@@ -5,7 +5,7 @@
   <string src="이 애플리케이션은 기한이 만료되어 시작하실 수 없습니다.&#xA;PlayStation®Store에서 찾아보시겠습니까?" id="0xF3FACBC8" />
   <string src="대화 음성의 입력과 출력을 [%1](으)로 전환했습니다." id="0xD61086CD" />
   <string src="설정을 변경하기 위해 사용중인 모든 애플리케이션을 종료합니다.&#xA;계속하시겠습니까?" id="0xD9C87BDD" />
-  <string src="아래의 애플리케이션을 종료합니다." id="0xDBD996D0" />
+  <string src="아래의 애플리케이션을 종료합니다." id="msg_close_following_application" />
   <string src="네트워크 세션을 종료한 후 LiveArea™로 돌아갑니다.&#xA;계속하시겠습니까?" id="0x3C7A21CB" />
   <string src="이 콘텐츠는 개시일 전이므로 이용하실 수 없습니다." id="0xE1CCB7A5" />
   <string src="이 애플리케이션은 개시일 전이므로 이용하실 수 없습니다." id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="이 애플리케이션을 시작할 수 없습니다.&#xA;[PS Store]의 [다운로드 리스트]에서 이 애플리케이션을 다시 한번 다운로드해 주십시오." id="0x1DF465B7" />
   <string src="홈 화면에서 [설정] &gt; [PlayStation™Network] &gt; [기기인증]을 선택하여 본 기기를 인증하신 후 설치해 주십시오. 알림 리스트에서 이 애플리케이션의 알림을 선택하면 애플리케이션을 설치할 수 있습니다." id="0xC1223B2B" />
   <string src="이 애플리케이션을 시작할 수 없습니다.&#xA;이 콘텐츠의 소유자는 다른 플레이어입니다." id="0x3CD248DC" />
-  <string src="이 애플리케이션을 이용하시려면 PlayStation™Network에 로그인해야 합니다." id="0xF7B36199" />
+  <string src="이 애플리케이션을 이용하시려면 PlayStation™Network에 로그인해야 합니다." id="msg_error_application_signin_required" />
   <string src="저장 데이터를 복원하지 못했습니다.&#xA;&#xA;이 애플리케이션을 시작하시려면 저장 데이터를 삭제해야 합니다. 저장 데이터를 삭제하면 애플리케이션을 처음부터 시작하게 됩니다.&#xA;저장 데이터를 삭제하시겠습니까?" id="0x3367D528" />
   <string src="PS Vita 카드의 파일이 손상되어 있습니다." id="0x33045A31" />
   <string src="본 기기를 인증하지 못했습니다.&#xA;고객님의 계정에는 게임에 대해 이미 %1 대의 휴대용 기기가 인증되어 있습니다. 본 기기를 인증하시려면 먼저 다른 휴대용 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="애플리케이션이 검색되지 않습니다." id="0x351AC947" />
   <string src="메모리 카드가 들어있지 않습니다." id="msg_error_no_mc" />
   <string src="메모리 카드가 들어있지 않습니다.&#xA;이 애플리케이션에서의 진척이 저장되지 않습니다.&#xA;애플리케이션 사용중에는 메모리 카드를 넣을 수 없습니다.&#xA;&#xA;이 애플리케이션을 시작하시겠습니까?" id="0x93B8400D" />
-  <string src="아래의 애플리케이션에서 에러가 발생했습니다." id="0x6EC23E40" />
-  <string src="시스템 소프트웨어에 에러가 발생했습니다." id="0xBA7C7BCE" />
+  <string src="아래의 애플리케이션에서 에러가 발생했습니다." id="msg_error_occurred_following_application" />
+  <string src="시스템 소프트웨어에 에러가 발생했습니다." id="msg_error_occurred_system_software" />
   <string src="자녀보호 기능에 의해 이 애플리케이션의 이용이 허용되지 않습니다." id="0x073B4655" />
   <string src="자녀보호 기능에 의해 이 콘텐츠의 이용이 허용되지 않습니다." id="0x0305CB59" />
   <string src="본 기기를 인증하지 못했습니다.&#xA;고객님의 계정에는 PlayStation®Mobile에 대해 이미 %1 대의 기기가 인증되어 있습니다. 본 기기를 인증하시려면 먼저 다른 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." id="0x71FCAB00" />

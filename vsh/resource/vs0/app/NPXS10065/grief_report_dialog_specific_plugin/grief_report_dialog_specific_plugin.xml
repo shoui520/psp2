@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resource version="0.1" type="normal" id="0x609149DC">
+<resource version="0.1" type="normal" id="grief_report_dialog_specific_plugin">
   <pagetable>
     <page id="0xB0D306BC">
       <plane id="0x484E5D7D">
@@ -38,8 +38,8 @@
       <textobj font_size="32" bold="1" align_y="0" align_x="1" text_align="0" color="1, 1, 1, 1" id="textobj" />
     </style_text>
     <style_button id="button_style_close" bg_obj="bg_obj" glow_obj="glow_obj">
-      <planeobj texture0="0x11C027F5" id="bg_obj" />
-      <planeobj texture0="0xF5B88E4A" blend="2" id="glow_obj" />
+      <planeobj texture0="_common_texture_close_button" id="bg_obj" />
+      <planeobj texture0="_common_texture_close_button_glow" blend="2" id="glow_obj" />
     </style_button>
   </styletable>
   <texturetable>

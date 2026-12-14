@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="Numéro de la manette" id="msg_controller_number" />
   <string src="Activer les vibrations" id="msg_enable_vibration" />
-  <string src="La connexion au périphérique Bluetooth® a échoué." id="0x165439C8" />
-  <string src="La connexion au périphérique Bluetooth® a échoué.&#xA;Ce système ne peut sauvegarder que %1 périphériques Bluetooth®." id="0x240A5F0A" />
-  <string src="La connexion au périphérique Bluetooth® dans le temps imparti a échoué." id="0x2643FD75" />
-  <string src="Aucun profil compatible avec ce système trouvé." id="0x6D350B5E" />
-  <string src="Soit la clé d'identification saisie n'était pas correcte, soit le périphérique Bluetooth® a annulé la connexion." id="0xEC65CF7E" />
+  <string src="La connexion au périphérique Bluetooth® a échoué." id="msg_error_bt_device_connect" />
+  <string src="La connexion au périphérique Bluetooth® a échoué.&#xA;Ce système ne peut sauvegarder que %1 périphériques Bluetooth®." id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="La connexion au périphérique Bluetooth® dans le temps imparti a échoué." id="msg_error_bt_device_connect_timeout" />
+  <string src="Aucun profil compatible avec ce système trouvé." id="msg_error_connect_no_supported_profile" />
+  <string src="Soit la clé d'identification saisie n'était pas correcte, soit le périphérique Bluetooth® a annulé la connexion." id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="Clavier externe" id="msg_external_keyboard" />
   <string src="Rapide" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

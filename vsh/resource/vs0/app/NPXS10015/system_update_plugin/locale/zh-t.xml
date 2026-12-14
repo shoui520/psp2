@@ -5,7 +5,7 @@
   <string src="返回" id="msg_back" />
   <string src="電池的剩餘充電量已減少。&#xA;請連接交流電轉換器，等待電池充電。&#xA;&#xA;充電至更新所需的充電量後，即會自動開始更新。" id="0x341316A3" />
   <string src="確定要取消更新嗎？" id="msg_cancel_update_conf" />
-  <string src="確定要取消更新嗎？&#xA;選擇取消後，下次會從中斷處開始下載。" id="0xCBDE9351" />
+  <string src="確定要取消更新嗎？&#xA;選擇取消後，下次會從中斷處開始下載。" id="msg_cancel_update_conf_next_time" />
   <string src="結束所有使用中的應用程式。&#xA;確定要繼續嗎？" id="msg_close_applications_conf" />
   <string src="請將個人電腦與網際網路連線。" id="msg_connect_pc_internet" />
   <string src="請將PS3™與網際網路連線。" id="0xBBBB4C20" />
@@ -14,16 +14,16 @@
   <string src="正使用行動網路連線。&#xA;若要下載檔案較大的內容，建議您使用Wi-Fi下載。" id="0xC3906886" />
   <string src="複製中……&#xA;複製完成後，本主機會自動重新啟動，並安裝新的系統軟件。" id="msg_copying_updatefile" />
   <string src="詳情請參閱各區域的Sony Interactive Entertainment網站。" id="msg_detailed_information_sce_site" />
-  <string src="下載中……&#xA;下載完成後，本主機會自動重新啟動，並安裝新的系統軟件。" id="0xBDB92A3B" />
+  <string src="下載中……&#xA;下載完成後，本主機會自動重新啟動，並安裝新的系統軟件。" id="msg_downloading_updatefile" />
   <string src="電池的剩餘充電量已減少。&#xA;請連接交流電轉換器充電後，再進行更新。" id="0xC7E36C83" />
   <string src="PS Vita卡的檔案已毀損。" id="0x33045A31" />
   <string src="無法存取PS Vita卡。" id="0x97F5C722" />
   <string src="未正確插入PS Vita卡。&#xA;請重新插入PS Vita卡。" id="0xF1032ABE" />
   <string src="未插入PS Vita卡。" id="0x45CEF25C" />
   <string src="請將以下的應用程式安裝至個人電腦。" id="0xACC0CCC8" />
-  <string src="無法更新。" id="0xCC058FD1" />
-  <string src="無法更新。&#xA;本主機將自動重新啟動，再次進行更新。" id="0xE5058F4E" />
-  <string src="此系統軟件無法用於本主機。" id="0x5E4B250A" />
+  <string src="無法更新。" id="msg_error_update_failed" />
+  <string src="無法更新。&#xA;本主機將自動重新啟動，再次進行更新。" id="msg_error_update_failed_try_again" />
+  <string src="此系統軟件無法用於本主機。" id="msg_error_updatefile_wrong_region" />
   <string src="更新軔體" id="msg_firmware_update" />
   <string src="PS Vita卡已被取出。" id="0x96F41016" />
   <string src="剩下 %1分鐘" id="msg_minutes_left_variable" />
@@ -32,7 +32,7 @@
   <string src="繼續" id="msg_next" />
   <string src="不同意" id="msg_not_accept" />
   <string src="需準備保存了%1以上版本更新檔案的PS Vita卡。" id="0x39497B68" />
-  <string src="剩下 %1秒" id="0x95954687" />
+  <string src="剩下 %1秒" id="msg_seconds_left_variable" />
   <string src="系統更新" id="msg_system_update" />
   <string src="Cannot find the file." id="0x435B898B" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
@@ -42,7 +42,7 @@
   <string src="Update Using Storage Media" id="msg_tool_update_using_storage_media" />
   <string src="確定要更新系統軟件嗎？&#xA;&#xA;請絕對不要在安裝時關閉電源，否則可能會導致系統出現問題。&#xA;開始安裝後，即無法將系統軟件還原為原先的版本。" id="msg_update_conf" />
   <string src="使用PS Vita卡更新" id="msg_update_gc" />
-  <string src="已安裝新版的系統軟件。" id="0xB9D7EBB1" />
+  <string src="已安裝新版的系統軟件。" id="msg_update_later_ver" />
   <string src="已安裝最新版本的系統軟件。" id="msg_update_latest_ver" />
   <string src="確定要更新行動網路的軔體嗎？" id="0xF68F828D" />
   <string src="下載中……&#xA;下載完成後，本主機會自動重新啟動，並安裝新的軔體。" id="0x22CE828A" />
@@ -59,5 +59,5 @@
   <string src="使用Wi-Fi／行動網路更新" id="msg_update_wifi_mn_jp" />
   <string src="已下載以下的更新檔案。&#xA;確定要使用此更新檔案來更新系統軟件嗎？" id="0x1F1A3C4E" />
   <string src="%1 版本" id="msg_version_variable" />
-  <string src="確定要啟用[Wi-Fi]，以使用網路機能嗎？" id="0xDB05B3A9" />
+  <string src="確定要啟用[Wi-Fi]，以使用網路機能嗎？" id="msg_wifi_on_conf" />
 </stringset>

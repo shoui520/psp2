@@ -2,7 +2,7 @@
 <stringset>
   <string src="Accept" id="msg_accept" />
   <string src="Back" id="msg_back" />
-  <string src="The battery level is low.&#xA;Connect the AC adaptor." id="0x64E52B14" />
+  <string src="The battery level is low.&#xA;Connect the AC adaptor." id="msg_battlevel_low_connect_acadaptor" />
   <string src="The battery level is low.&#xA;Connect the AC adaptor and then wait for the battery to charge.&#xA;&#xA;The update will start automatically when the charge level is high enough to perform the update." id="0x341316A3" />
   <string src="Cancel" id="msg_cancel_vb" />
   <string src="Connect the wireless controller using the USB cable, and then press the PS button." id="0xA3B857E9" />
@@ -22,7 +22,7 @@
   <string src="Could not connect to the server." id="msg_error_connect_server" />
   <string src="A serious error has occurred.&#xA;Contact technical support for assistance." id="0x65E8C179" />
   <string src="The file is corrupt." id="msg_error_file_corrupted" />
-  <string src="Cannot find the update file." id="0x1BC79B39" />
+  <string src="Cannot find the update file." id="msg_error_find_update_file" />
   <string src="Could not find an update file for version %1 or later." id="0x3D51E1F3" />
   <string src="Cannot access the PS Vita card." id="0x97F5C722" />
   <string src="No PS Vita card is inserted." id="0x45CEF25C" />
@@ -34,7 +34,7 @@
   <string src="The server is currently down for maintenance." id="msg_error_server_maintenance" />
   <string src="A serious error has occurred in the system software.&#xA;This system will restart." id="0xF91B07B7" />
   <string src="A system software error has occurred.&#xA;The system has started in safe mode.&#xA;&#xA;To solve the problem, select an item from the menu displayed on the next screen." id="0x40A9F32D" />
-  <string src="This system software cannot be used with this system." id="0x5E4B250A" />
+  <string src="This system software cannot be used with this system." id="msg_error_updatefile_wrong_region" />
   <string src="Format Memory Card" id="msg_format_mc" />
   <string src="All data on the memory card will be deleted.&#xA;Are you sure you want to continue?" id="0xBFC9F606" />
   <string src="All data on the memory cards (internal and removable) will be deleted.&#xA;Are you sure you want to continue?" id="0xC6EEDE60" />
@@ -46,16 +46,16 @@
   <string src="No" id="msg_no" />
   <string src="Do Not Accept" id="msg_not_accept" />
   <string src="OK" id="msg_ok" />
-  <string src="Preparing..." id="0x110D24DB" />
+  <string src="Preparing..." id="msg_preparing" />
   <string src="It may take a few hours to rebuild the database.&#xA;Are you sure you want to continue?" id="0x119D4699" />
   <string src="A PS Vita card that contains an update file of version %1 or later is required." id="0x39497B68" />
   <string src="Restore This System" id="msg_restore_system" />
   <string src="Settings will be restored to default values, and all data in system storage will be deleted.&#xA;Are you sure you want to continue?" id="msg_restore_system_conf" />
   <string src="Restoring...&#xA;Do not power off the system." id="msg_restoring_notice" />
-  <string src="Safe Mode" id="0x20E507D9" />
+  <string src="Safe Mode" id="msg_safe_mode" />
   <string src="* You must use this system's buttons to operate this menu." id="0x206E7194" />
-  <string src="Rebuild Database" id="0x277AF085" />
-  <string src="Restart This System" id="0x41F07F84" />
+  <string src="Rebuild Database" id="msg_safemode_rebuild_database" />
+  <string src="Restart This System" id="msg_safemode_restart_system" />
   <string src="System Update" id="msg_system_update" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
@@ -67,8 +67,8 @@
   <string src="Update by Connecting to a PC" id="msg_update_pc" />
   <string src="Update by Connecting to a PS3™ System" id="msg_update_ps3" />
   <string src="Update System Software" id="msg_update_system_software" />
-  <string src="Update from USB Storage Device" id="0xA71C4358" />
-  <string src="Connect a USB storage device that contains an update file for version %1 or later.&#xA;The wireless controller can be removed.&#xA;You can download the update file from the Sony Interactive Entertainment website." id="0xE6CF0DB6" />
+  <string src="Update from USB Storage Device" id="msg_update_usb_storage" />
+  <string src="Connect a USB storage device that contains an update file for version %1 or later.&#xA;The wireless controller can be removed.&#xA;You can download the update file from the Sony Interactive Entertainment website." id="msg_update_usb_storage_guide" />
   <string src="Update" id="msg_update_vb" />
   <string src="Version %1" id="msg_version_variable" />
   <string src="Please wait..." id="msg_wait" />

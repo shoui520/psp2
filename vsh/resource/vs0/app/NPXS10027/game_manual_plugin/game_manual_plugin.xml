@@ -4,15 +4,15 @@
     <template id="0x15761A08">
       <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
         <layout_box adjust="0, 1" size="736, 0" />
-        <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="0x4112D880" id="dialog_view" snap_anim_time="0">
+        <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="vertical_scroll_bar" id="dialog_view" snap_anim_time="0">
           <layout_hint adjust="0, 1" size="736, 0" />
           <box style="_common_default_style_dialog_box" id="dialog_view_box">
             <layout_box bottom_margin="26" space="10" align="0, 2" top_margin="26" adjust="1, 2" layout_type="1" />
-            <text style="0x67F05A01" id="dialog_text1">
+            <text style="_common_style_dialog_text" id="dialog_text1">
               <layout_hint adjust="0, 2" size="660, 0" />
             </text>
           </box>
-          <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+          <scrollbar style="_common_default_style_scrollbar" id="vertical_scroll_bar" scroll_type="0">
             <layout_hint size="5, 0" />
           </scrollbar>
         </scroll_view>
@@ -120,8 +120,8 @@
     <style_plane color="0.2, 0.2, 0.2, 0.8" id="style_footer" planeobj="obj_plane">
       <planeobj id="obj_plane" />
     </style_plane>
-    <style_image_button id="style_button_prev" image_obj="0x0495392F" bg_obj="r.size" glow_obj="0xEAC47692" adjust_min_size="64, 64, 0">
-      <planeobj color="1, 1, 1, 0" id="r.size" />
+    <style_image_button id="style_button_prev" image_obj="0x0495392F" bg_obj="planeobj_style" glow_obj="0xEAC47692" adjust_min_size="64, 64, 0">
+      <planeobj color="1, 1, 1, 0" id="planeobj_style" />
       <planeobj texture0="texture_glow" scale_mode_y="2" scale_mode_x="2" blend="2" id="0xEAC47692" scale_value="50, 54, 0" />
       <planeobj scale_mode_y="3" scale_mode_x="3" texture0="texture_prev" id="0x0495392F" size="60, 60, 0" />
     </style_image_button>
@@ -130,13 +130,13 @@
       <textobj font_size="24" bold="1" align_y="1" align_x="1" adjust_x="1" adjust_y="1" id="text_obj1" />
       <planeobj texture0="_common_texture_button_glow" blend="2" id="plane_obj2" />
     </style_button>
-    <style_image_button id="0x45E4A2E1" image_obj="0x822529EF" bg_obj="r.size" glow_obj="0x0EEA8087" adjust_min_size="64, 64, 0">
-      <planeobj color="1, 1, 1, 0" id="r.size" />
+    <style_image_button id="0x45E4A2E1" image_obj="0x822529EF" bg_obj="planeobj_style" glow_obj="0x0EEA8087" adjust_min_size="64, 64, 0">
+      <planeobj color="1, 1, 1, 0" id="planeobj_style" />
       <planeobj texture0="texture_glow" scale_mode_y="2" scale_mode_x="2" blend="2" id="0x0EEA8087" scale_value="50, 54, 0" />
       <planeobj scale_mode_y="3" scale_mode_x="3" texture0="0x3AFADF3A" id="0x822529EF" size="60, 60, 0" />
     </style_image_button>
-    <style_image_button id="style_button_next" image_obj="0xB1BC8464" bg_obj="r.size" glow_obj="0x66DBF3F4" adjust_min_size="64, 64, 0">
-      <planeobj color="1, 1, 1, 0" id="r.size" />
+    <style_image_button id="style_button_next" image_obj="0xB1BC8464" bg_obj="planeobj_style" glow_obj="0x66DBF3F4" adjust_min_size="64, 64, 0">
+      <planeobj color="1, 1, 1, 0" id="planeobj_style" />
       <planeobj texture0="texture_glow" scale_mode_y="2" scale_mode_x="2" blend="2" id="0x66DBF3F4" scale_value="50, 54, 0" />
       <planeobj scale_mode_y="3" scale_mode_x="3" texture0="texture_next" id="0xB1BC8464" size="60, 60, 0" />
     </style_image_button>

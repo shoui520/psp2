@@ -10,5 +10,5 @@
   <string src="Hinweise des Netzanbieters" id="msg_operator_notices" />
   <string src="Die SIM-Karte wurde eingesteckt.&#xA;Du musst dieses System vor dem Einstecken oder Entfernen der SIM-Karte ausschalten.&#xA;&#xA;Das System wird neu gestartet." id="0x66BE45EC" />
   <string src="[Netzanbieter] starten" id="msg_start_network_operator" />
-  <string src="Du musst die Firmware des mobilen Netzwerks aktualisieren." id="0x28EA9350" />
+  <string src="Du musst die Firmware des mobilen Netzwerks aktualisieren." id="msg_update_mobile_network_firmware" />
 </stringset>

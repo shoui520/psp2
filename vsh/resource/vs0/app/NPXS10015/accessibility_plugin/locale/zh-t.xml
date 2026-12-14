@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="即將結束使用中的所有應用程式，以變更設定。&#xA;確定要繼續嗎？" id="0xD9C87BDD" />
   <string src="隱藏式字幕" id="msg_closed_captioning" />
-  <string src="確定" id="0x1D41314F" />
+  <string src="確定" id="msg_confirm_kakutei" />
   <string src="青色" id="msg_cyan" />
   <string src="依內容所指定顯示隱藏式字幕" id="msg_display_cc_content_specified" />
   <string src="字型 %1" id="0x9DEBE345" />
   <string src="綠色" id="msg_green" />
   <string src="洋紅色" id="msg_magenta" />
-  <string src="移動" id="0x86D7A92C" />
+  <string src="移動" id="msg_move_vb" />
   <string src="紅色" id="msg_red" />
   <string src="重設" id="msg_reset_vb" />
   <string src="顯示隱藏式字幕" id="msg_show_closed_captioning" />

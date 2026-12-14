@@ -3,14 +3,14 @@
   <string src="Het bestand is beschadigd." id="msg_error_file_corrupted" />
   <string src="Er is een fout opgetreden." id="msg_error_occurred" />
   <string src="Er is een onherstelbare fout opgetreden in de systeemsoftware.&#xA;Dit systeem wordt opnieuw gestart." id="0xF91B07B7" />
-  <string src="Kan de update niet voltooien." id="0xCC058FD1" />
-  <string src="Kan de update niet voltooien.&#xA;Dit systeem wordt automatisch opnieuw gestart en probeer daarna het updaten opnieuw." id="0xE5058F4E" />
-  <string src="De software van dit systeem kan niet worden gebruikt met dit systeem." id="0x5E4B250A" />
+  <string src="Kan de update niet voltooien." id="msg_error_update_failed" />
+  <string src="Kan de update niet voltooien.&#xA;Dit systeem wordt automatisch opnieuw gestart en probeer daarna het updaten opnieuw." id="msg_error_update_failed_try_again" />
+  <string src="De software van dit systeem kan niet worden gebruikt met dit systeem." id="msg_error_updatefile_wrong_region" />
   <string src="Firmware-update" id="msg_firmware_update" />
   <string src="%1 minuten resterend" id="msg_minutes_left_variable" />
   <string src="OK" id="msg_ok" />
   <string src="Houd de activeringstoets ingedrukt tot het systeem is uitgeschakeld en start dit systeem opnieuw.&#xA;Na het starten zal dit systeem de update automatisch opnieuw starten." id="0xDE678A06" />
-  <string src="%1 seconden resterend" id="0x95954687" />
+  <string src="%1 seconden resterend" id="msg_seconds_left_variable" />
   <string src="Systeemupdate" id="msg_system_update" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
   <string src="Probeer het volgende." id="msg_try_followings" />

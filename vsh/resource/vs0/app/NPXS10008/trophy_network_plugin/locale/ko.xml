@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="트로피 비교하기" id="msg_compare_trophies" />
-  <string src="고객님의 트로피를 다른 플레이어와 비교하여 볼 수 있습니다.&#xA;[친구]나 [함께 게임한 이력]에서 플레이어를 선택하여 트로피를 비교해 보세요." id="0x075FAD13" />
+  <string src="고객님의 트로피를 다른 플레이어와 비교하여 볼 수 있습니다.&#xA;[친구]나 [함께 게임한 이력]에서 플레이어를 선택하여 트로피를 비교해 보세요." id="msg_compare_trophies_info" />
   <string src="서버에 접속하지 못했습니다.&#xA;본 기기에 저장되어 있는 트로피 정보를 표시합니다. 본 기기에 저장할 수 있는 트로피에는 제한이 있습니다. 서버와 정기적으로 동기화하시기를 권합니다." id="0x3049C89F" />
   <string src="네트워크에 접속하기" id="msg_connect_to_network" />
   <string src="상세" id="msg_details" />

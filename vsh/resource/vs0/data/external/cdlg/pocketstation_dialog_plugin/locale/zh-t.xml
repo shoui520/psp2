@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="變更" id="0xC42E7497" />
+  <string src="變更" id="msg_change_vb" />
   <string src="無法存取記憶卡。" id="0xC1DD3600" />
   <string src="全景" id="msg_full" />
   <string src="提示" id="msg_hint" />
@@ -23,7 +23,7 @@
   <string src="" id="0x6C32A953" />
   <string src="" id="0x2C66955A" />
   <string src="確定要將此螢幕截圖保存至記憶卡嗎？" id="0xA797D183" />
-  <string src="保存中……&#xA;請稍候。" id="0x626B14CA" />
+  <string src="保存中……&#xA;請稍候。" id="msg_saving_pls_wait" />
   <string src="螢幕模式" id="msg_screen_mode" />
   <string src="螢幕截圖" id="msg_screenshot" />
   <string src="設定" id="msg_settings" />

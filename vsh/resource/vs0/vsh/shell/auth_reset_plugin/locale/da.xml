@@ -3,7 +3,7 @@
   <string src="Har du glemt din adgangskode?" id="msg_forgot_your_passcode" />
   <string src="Gendan systemet" id="msg_restore_system" />
   <string src="Indstillinger bliver gendannede til standardværdier og alle data i systemlageret bliver slettede.&#xA;Er du sikker på, at du ønsker at fortsætte?" id="msg_restore_system_conf" />
-  <string src="Gendanning udført.&#xA;Systemet genstartes." id="0x141C70C5" />
+  <string src="Gendanning udført.&#xA;Systemet genstartes." id="msg_restored_restart_system" />
   <string src="Gendanner...&#xA;Sluk venligst ikke for systemet." id="msg_restoring_notice" />
   <string src="Hvis du glemmer din adgangskode, skal du gendanne systemet for at låse skærmen op." id="0x2EFA0C22" />
   <string src="Kan ikke låse skærmen op.&#xA;Prøv venligst igen senere." id="0xAD2E8AB4" />

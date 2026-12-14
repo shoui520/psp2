@@ -38,7 +38,7 @@
   <string src="Register Device" id="msg_register_device" />
   <string src="The device is registered." id="0x1261602B" />
   <string src="The device you are connecting must be registered with this system." id="0x13F923AB" />
-  <string src="Register" id="0x2225E0F2" />
+  <string src="Register" id="msg_register_vb" />
   <string src="Registering...&#xA;Please wait." id="msg_registering" />
   <string src="Select the device to connect to." id="msg_select_device" />
   <string src="Select the method for connecting to the device." id="0x1A651D5E" />

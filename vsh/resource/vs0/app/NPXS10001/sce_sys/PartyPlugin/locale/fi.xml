@@ -7,7 +7,7 @@
   <string src="Aseta tärkeimmäksi [Ryhmä]-toiminnon chat-ääni" id="msg_chat_prioritize_party" />
   <string src="Jos kytket tämän asetuksen käyttöön, muiden sovellusten chat-äänitulo ja -äänilähtö poistetaan käytöstä, kun olet ryhmässä.&#xA;Kun käytät toista sovellusta, voit muuttaa tätä asetusta painamalla PS-näppäintä, kunnes valikko tulee näyttöön." id="0x5A221362" />
   <string src="Tarkistetaan peli-istunnon tilaa...&#xA;Odota hetki." id="0x078246E7" />
-  <string src="Valitse, ketkä voivat liittyä tähän ryhmään." id="0xB750561C" />
+  <string src="Valitse, ketkä voivat liittyä tähän ryhmään." id="msg_choose_who_join_party" />
   <string src="Tyhjennä kaikki" id="msg_clear_all" />
   <string src="Muodosta yhteys verkkoon" id="msg_connect_to_network" />
   <string src="Luo ryhmä" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="Valitsemaasi ryhmää ei enää ole." id="0xC3B97034" />
   <string src="Valitsemasi ryhmä on täynnä." id="0xC357A8F1" />
   <string src="PlayStation™Network-verkkoon ei saatu yhteyttä." id="0xCFF4C187" />
-  <string src="Viestiä ei voitu lähettää." id="0x2C7000CB" />
+  <string src="Viestiä ei voitu lähettää." id="msg_error_send_message" />
   <string src="Suosikit ja Historia" id="0xE455AED0" />
   <string src="Ystävät" id="msg_friends" />
   <string src="Ystävien ystävät" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="Kutsu" id="msg_invite" />
   <string src="Vain kutsutut pelaajat" id="msg_invited_players_only" />
   <string src="Haluatko liittyä tähän ryhmään?&#xA;Jos liityt ryhmään, sinun on poistuttava nykyisestä ryhmästä." id="0x91032E34" />
-  <string src="Haluatko liittyä tähän peliin?" id="0x9E2774FF" />
+  <string src="Haluatko liittyä tähän peliin?" id="msg_join_this_game_conf" />
   <string src="Liittynyt" id="msg_joined" />
   <string src="Heitä ulos" id="msg_kick_out" />
-  <string src="Sinut on heitetty ulos ryhmästä." id="0x6F9403CF" />
+  <string src="Sinut on heitetty ulos ryhmästä." id="msg_kicked_out_party" />
   <string src="Poistu" id="msg_leave" />
   <string src="Haluatko poistua ryhmästä?" id="0x252B43B6" />
-  <string src="Lähetetty" id="0x33C6585F" />
+  <string src="Lähetetty" id="msg_mail_sent" />
   <string src="Haluatko liittyä ryhmääni?" id="0xBB416404" />
   <string src="Haluatko liittyä ryhmääni?&#xA;%1 ehdotti sinun kutsumistasi mukaan." id="0x7EAB2DBD" />
   <string src="Viestit" id="msg_messages" />

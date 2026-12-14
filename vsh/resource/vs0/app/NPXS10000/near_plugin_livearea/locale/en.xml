@@ -14,5 +14,5 @@
   <string src="Deleting...&#xA;Do not power off the system." id="0xEE22330E" />
   <string src="You can update again in &#xA;1 minute." id="0xA941CAAA" />
   <string src="You can update again after &#xA;%1 minutes." id="0x1B6607E5" />
-  <string src="Start" id="0xDB6A2C26" />
+  <string src="Start" id="msg_start_vb" />
 </stringset>

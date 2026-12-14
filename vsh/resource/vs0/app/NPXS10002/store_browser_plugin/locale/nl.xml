@@ -25,7 +25,7 @@
   <string src="Automatisch geld toevoegen" id="0x83E21783" />
   <string src="Als je deze instelling inschakelt, wordt er automatisch geld vanaf je creditcard aan de portemonnee toegevoegd als de portemonnee onvoldoende geld heeft om een abonnement te verlengen of een vooruitbestelling te betalen." id="0x9E0FFEE6" />
   <string src="Automatisch verlengen is geannuleerd.&#xA;(De service blijft beschikbaar voor gebruik tot deze verloopt.)" id="0x1E9B278D" />
-  <string src="Automatisch verlengen is opnieuw gestart." id="0x31B2B81E" />
+  <string src="Automatisch verlengen is opnieuw gestart." id="msg_automatic_renewal_restarted" />
   <string src="Avatar" id="msg_avatar" />
   <string src="Terug" id="msg_back" />
   <string src="Factuurgegevens" id="msg_billing_information" />
@@ -40,7 +40,7 @@
   <string src="Kies op welke manier je geld wilt toevoegen." id="0x39193667" />
   <string src="Plaats" id="msg_city" />
   <string src="" id="0x078858ED" />
-  <string src="Bevestigen" id="0x1D41314F" />
+  <string src="Bevestigen" id="msg_confirm_kakutei" />
   <string src="Verbinden met het netwerk" id="msg_connect_to_network" />
   <string src="" id="0xF6302672" />
   <string src="Content werkt niet" id="msg_content_does_not_work" />
@@ -48,14 +48,14 @@
   <string src="De huurperiode van deze content is %1 dagen. Maar de content kan slechts %2 uren afgespeeld worden na de eerste keer afspelen.&#xA;Voor details, raadpleeg de servicevoorwaarden / gebruikersovereenkomst." id="0x260BE884" />
   <string src="Doorgaan" id="0xE575FEFD" />
   <string src="Opmerkingen omtrent auteursrecht en handelsmerk" id="msg_copyright_trademark_notice" />
-  <string src="United Kingdom" id="0x2D573DE2" />
-  <string src="Hong Kong" id="0x2F720F1F" />
-  <string src="Ireland" id="0x3F8DA13C" />
-  <string src="Japan" id="0xB73DB4AD" />
+  <string src="United Kingdom" id="msg_country_gb_psn" />
+  <string src="Hong Kong" id="msg_country_hk_psn" />
+  <string src="Ireland" id="msg_country_ie_psn" />
+  <string src="Japan" id="msg_country_jp_psn" />
   <string src="Inwoner van land/regio" id="msg_country_residence" />
-  <string src="Singapore" id="0x9CCC4EF8" />
-  <string src="Taiwan" id="0x2350C28E" />
-  <string src="United States" id="0xBF90EE87" />
+  <string src="Singapore" id="msg_country_sg_psn" />
+  <string src="Taiwan" id="msg_country_tw_psn" />
+  <string src="United States" id="msg_country_us_psn" />
   <string src="Creditcard" id="msg_credit_card" />
   <string src="Om deze content te gebruiken moet je eerst je factuurgegevens op je account opslaan.&#xA;Wil je je factuurgegevens opslaan?" id="0xB245E547" />
   <string src="Geldig tot" id="0xB2652B02" />
@@ -81,15 +81,15 @@
   <string src="Automatisch downloaden" id="msg_download_automatically" />
   <string src="Ga naar [Downloadlijst] om te downloaden." id="0x7F4A477F" />
   <string src="Downloadlijst" id="msg_download_list" />
-  <string src="Downloaden" id="0xA3C8EA77" />
+  <string src="Downloaden" id="msg_download_vb" />
   <string src="Einde" id="msg_end" />
   <string src="Voer je wachtwoord in." id="msg_enter_password" />
   <string src="Aflevering %1" id="0x8800E40B" />
   <string src="Deze content is niet beschikbaar omwille van leeftijdsbeperkingen." id="0xC5C27BF9" />
   <string src="Je moet verbinding maken met een netwerk om deze applicatie te gebruiken." id="0x5F5F9E4B" />
-  <string src="Je moet je aanmelden bij PlayStation™Network om deze applicatie te gebruiken." id="0xF7B36199" />
+  <string src="Je moet je aanmelden bij PlayStation™Network om deze applicatie te gebruiken." id="msg_error_application_signin_required" />
   <string src="Kan geen geld toevoegen.&#xA;Het maximale toevoegbedrag wordt overschreden." id="0x7626CC76" />
-  <string src="De informatie die je hebt ingevoerd kan niet worden gebruikt." id="0x305E6DDF" />
+  <string src="De informatie die je hebt ingevoerd kan niet worden gebruikt." id="msg_error_cannot_use_information" />
   <string src="Deze content kan niet opnieuw worden gedownload." id="0x69350AA6" />
   <string src="De creditcard is niet langer geldig.&#xA;Gebruik een andere creditcard." id="0xD284CD71" />
   <string src="Kan niet downloaden.&#xA;Kan dit systeem niet activeren. Probeer het later opnieuw." id="0x2F91F6E4" />
@@ -165,12 +165,12 @@
   <string src="HD" id="msg_hd" />
   <string src="Gezondheidswaarschuwing" id="msg_health_warnings" />
   <string src="Taal" id="msg_language" />
-  <string src="Chinees" id="0x729AF59F" />
+  <string src="Chinees" id="msg_language_cn" />
   <string src="Chinees - Vereenvoudigd" id="msg_language_cn_s" />
   <string src="Chinees - Traditioneel" id="msg_language_cn_t" />
   <string src="Duits" id="msg_language_de" />
   <string src="Deens" id="msg_language_dk" />
-  <string src="Engels" id="0xA7E3318F" />
+  <string src="Engels" id="msg_language_en" />
   <string src="Spaans" id="msg_language_es" />
   <string src="Fins" id="msg_language_fi" />
   <string src="Frans" id="msg_language_fr" />
@@ -199,10 +199,10 @@
   <string src="Terugbetaling naar portemonnee" id="0xD74D5D1F" />
   <string src="Contact / Privacybeleid / Servicevoorwaarden / Gezondheidswaarschuwing" id="0xB5E543A9" />
   <string src="Duur" id="0xE7CA5B11" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="" id="0x85B820BB" />
   <string src="Er is onvoldoende vrije ruimte op de geheugenkaart.&#xA;Om deze content te downloaden is er minstens %1 meer ruimte nodig.&#xA;&#xA;Als je de bewerken-modus opent op het beginscherm, kun je ongebruikte applicaties verwijderen. Voordat je applicaties verwijdert, kun je ze kopiëren naar een PS3™-systeem of PC met [Content manager]." id="0xD5728300" />
-  <string src="%1 minuten" id="0x04A9BD22" />
+  <string src="%1 minuten" id="msg_minutes_variable" />
   <string src="Naam" id="msg_name" />
   <string src="Volgende" id="msg_next" />
   <string src="Volgende verlengingsdatum" id="0x24E19407" />
@@ -244,7 +244,7 @@
   <string src="Wil je informatie op Facebook delen over de content die je hebt beoordeeld?" id="0x5DFB7C26" />
   <string src="Uitgegeven" id="msg_published" />
   <string src="Aankopen met verkoopprijs" id="msg_purchase_at_retail_price" />
-  <string src="* Gebruik tenminste acht karakters bestaande uit letters en cijfers" id="0x0D7F17E3" />
+  <string src="* Gebruik tenminste acht karakters bestaande uit letters en cijfers" id="msg_pw_notice12_short" />
   <string src="Stem op de inhoud door een aantal sterren aan de duiden.&#xA;Hoe meer sterren, hoe beter de beoordeling." id="msg_rate_info" />
   <string src="Als je deze content koopt, kun je erop stemmen." id="0x539B5795" />
   <string src="Stem" id="0x855117E3" />
@@ -285,18 +285,18 @@
   <string src="Aanmeldings-ID" id="msg_signin_id" />
   <string src="Grootte" id="msg_size" />
   <string src="Start" id="msg_start" />
-  <string src="Starten" id="0xDB6A2C26" />
+  <string src="Starten" id="msg_start_vb" />
   <string src="Begint op" id="msg_starts" />
   <string src="Staat/Provincie" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="GRATIS* toegang, PlayStation®Store is de enige plaats waar je nieuwe en exclusieve games, game add-ons, trailers en GRATIS speelbare demo's kunt downloaden. Haal meer uit je PS Vita-systeem en bezoek PlayStation®Store vandaag.&#xA;* Verbinding met internet vereist." id="0x62AE4001" />
   <string src="" id="0x53D5C0D9" />
   <string src="Game" id="msg_store_game" />
   <string src="Video" id="msg_store_video" />
   <string src="Abonnement" id="msg_subscription" />
   <string src="Ondertiteling" id="msg_subtitles" />
-  <string src="Je moet de systeemsoftware updaten." id="0xE8E8C3D2" />
+  <string src="Je moet de systeemsoftware updaten." id="msg_system_software_update_required" />
   <string src="" id="0xC4DA12FC" />
   <string src="Servicevoorwaarden en gebruikersovereenkomst" id="msg_tosua" />
   <string src="Transactie-overzicht" id="msg_transaction_history" />

@@ -10,5 +10,5 @@
   <string src="Notes de l'opérateur" id="msg_operator_notices" />
   <string src="La carte SIM a été insérée.&#xA;Vous devez éteindre ce système avant d'insérer ou de retirer la carte SIM.&#xA;&#xA;Ce système va redémarrer." id="0x66BE45EC" />
   <string src="Lancer l'[Opérateur de réseau]" id="msg_start_network_operator" />
-  <string src="Vous devez mettre à jour le micrologiciel du réseau mobile." id="0x28EA9350" />
+  <string src="Vous devez mettre à jour le micrologiciel du réseau mobile." id="msg_update_mobile_network_firmware" />
 </stringset>

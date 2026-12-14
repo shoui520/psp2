@@ -23,7 +23,7 @@
   <string src="USB kablosu kullanarak kablosuz kontrol cihazını bağlayın ve ardından PS düğmesine basın." id="0x53FEF4C8" />
   <string src="Skærmbilleder fra PlayStation®TV-systemet vil blive vist i det indrammede område.&#xA;&#xA;Juster området, så det passer på TV-skærmen." id="msg_display_area_settings_guide_systemtv_ae" />
   <string src="Udfør" id="msg_enter" />
-  <string src="Vælg et sprog." id="0x693724D1" />
+  <string src="Vælg et sprog." id="msg_lang_select" />
   <string src="Næste" id="msg_next" />
   <string src="Formindsk" id="0xEBC1859B" />
   <string src="Forstør" id="0x496E7D63" />

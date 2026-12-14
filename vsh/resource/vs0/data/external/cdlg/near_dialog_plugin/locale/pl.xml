@@ -2,12 +2,12 @@
 <stringset>
   <string src="Anuluj" id="msg_cancel_vb" />
   <string src="Anulowanie...&#xA;Czekaj." id="msg_canceling" />
-  <string src="Dane są uszkodzone." id="0x0176210C" />
+  <string src="Dane są uszkodzone." id="msg_error_data_corrupted" />
   <string src="Nie można uzyskać danych lokalizacji.&#xA;Należy podłączyć system PS Vita do Internetu.&#xA;&#xA;Nie można uzyskać danych lokalizacji w obszarach bez usług lokalizacji Wi-Fi." id="0x1F2B913E" />
   <string src="Nie można uzyskać danych lokalizacji.&#xA;Należy podłączyć system PS Vita do Internetu lub wyjść na zewnątrz, gdzie zakłócenia będą minimalne.&#xA;Uzyskanie danych lokalizacji bez połączenia internetowego może zająć kilka minut." id="0xA249FC93" />
   <string src="Wystąpił błąd." id="msg_error_occurred" />
-  <string src="Ta usługa jest już niedostępna." id="0x57F1E4C6" />
-  <string src="Obecnie trwa konserwacja tej usługi." id="0xD679B275" />
+  <string src="Ta usługa jest już niedostępna." id="msg_error_this_service_closed" />
+  <string src="Obecnie trwa konserwacja tej usługi." id="msg_error_this_service_maintenance" />
   <string src="Dane lokalizacji" id="msg_location_data" />
   <string src="Aby uzyskać dane lokalizacji, należy przejść do ekranu głównego i wybrać opcje [Ustawienia] &gt; [Sieć] &gt; [Ustawienia sieci Wi-Fi], a następnie włączyć opcję [Wi-Fi]." id="0x7EBE715A" />
   <string src="1 mila" id="msg_near_1_mile" />

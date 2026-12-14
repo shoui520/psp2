@@ -70,7 +70,7 @@
   <string src="現在のゲームをリセットして、ディスク%1を始めます。" id="0xE09DA907" />
   <string src="右スティック" id="msg_right_stick" />
   <string src="このスクリーンショットをメモリーカードに保存しますか？" id="0xA797D183" />
-  <string src="保存中です...&#xA;しばらくお待ちください。" id="0x626B14CA" />
+  <string src="保存中です...&#xA;しばらくお待ちください。" id="msg_saving_pls_wait" />
   <string src="画面モード" id="msg_screen_mode" />
   <string src="スクリーンショット" id="msg_screenshot" />
   <string src="ボタンを選んでください。" id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="ディスクを入れ替えられません。&#xA;ゲームからのディスク入れ替えの指示がありません。別のディスクのゲームを始めるには[ゲームをリセットする]を選んでください。" id="0xC9FBAEA6" />
   <string src="ディスクを入れ替えられません。&#xA;別のディスクのゲームを始めるには[ゲームをリセットする]を選んでください。" id="0xDC48BDF1" />
   <string src="モードを切り替える" id="0xBA0FB414" />
-  <string src="このセーブデータを上書きしますか？" id="0x5DA6CA98" />
+  <string src="このセーブデータを上書きしますか？" id="msg_this_saveddata_overwrite_conf" />
   <string src="音量調整" id="msg_volume_adjustment" />
   <string src="ズーム" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="De volgende applicatie wordt gesloten." id="0xDBD996D0" />
+  <string src="De volgende applicatie wordt gesloten." id="msg_close_following_application" />
   <string src="Er zijn geen opgeslagen data die met deze applicatie kunnen worden gebruikt.&#xA;Als de opgeslagen data die je wilt gebruiken zich op een PS Vita-kaart bevinden, selecteer dan het pictogram voor opgeslagen data importeren in het LiveArea™-scherm." id="0x1B884F44" />
   <string src="Om deze bewerking te kunnen uitvoeren, moet je een geheugenkaart in dit systeem plaatsen." id="0xF022D7C1" />
   <string src="Om opgeslagen data van andere applicaties te kunnen gebruiken, moet je een geheugenkaart in dit systeem plaatsen." id="0x9A7F2947" />

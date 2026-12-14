@@ -12,7 +12,7 @@
   <string src="確定要取消複製嗎？" id="msg_cancel_copy_conf" />
   <string src="確定要取消刪除嗎？" id="msg_cancel_delete_conf" />
   <string src="變更裝置" id="msg_change_device" />
-  <string src="變更" id="0xC42E7497" />
+  <string src="變更" id="msg_change_vb" />
   <string src="全解除" id="msg_clear_all" />
   <string src="需連接PS3™或個人電腦。" id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -51,7 +51,7 @@
   <string src="無法刪除部分播放目錄。" id="msg_error_delete_some_playlists" />
   <string src="無法刪除此內容。" id="0xD0F637B3" />
   <string src="[停用麥克風]啟用中。" id="0x5E0A21CE" />
-  <string src="系統記憶體不足。" id="0x07E31811" />
+  <string src="系統記憶體不足。" id="msg_error_low_system_memory" />
   <string src="無法存取記憶卡。" id="0xC1DD3600" />
   <string src="無法拍攝影像。&#xA;您正在[Party]參加派對。" id="0x4BB08AF0" />
   <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
@@ -67,7 +67,7 @@
   <string src="個人電腦的可用容量不足。" id="msg_error_pc_full" />
   <string src="個人電腦的可用容量不足。&#xA;尚需準備%1以上的可用容量。" id="msg_error_pc_full_variable_freespace" />
   <string src="與個人電腦的儲存媒體間之連線已被切斷。" id="msg_error_pc_storage_media_disconnected" />
-  <string src="無法顯示圖像。" id="0x35F8E580" />
+  <string src="無法顯示圖像。" id="msg_error_play_this_image" />
   <string src="PS3™的可用容量不足。" id="msg_error_ps3_full" />
   <string src="PS3™的可用容量不足。&#xA;尚需準備%1以上的可用容量。" id="msg_error_ps3_full_variable_freespace" />
   <string src="已有相同名稱的資料夾。" id="0x860651D7" />
@@ -80,7 +80,7 @@
   <string src="無法使用PS TV播放。&#xA;PS TV的可用容量不足。" id="0xA9AACF57" />
   <string src="請更新PS TV的系統軟件。" id="msg_error_transport_update_system_software_necessary" />
   <string src="這是本主機無法支援的檔案。" id="msg_error_unsupported_file" />
-  <string src="已停止拍攝影像。" id="0x86D1CD03" />
+  <string src="已停止拍攝影像。" id="msg_error_video_recording_stopped" />
   <string src="已停止拍攝影像。&#xA;最長僅可拍攝%1分鐘的影像。" id="0x1F20582E" />
   <string src="快" id="msg_fast" />
   <string src="資料夾" id="msg_folders" />
@@ -126,9 +126,9 @@
   <string src="重試" id="msg_retry_vb" />
   <string src="自動旋轉畫面" id="msg_rotate_screen_automatically" />
   <string src="已找到類似檔案。" id="msg_same_file_exists" />
-  <string src="保存中……&#xA;請稍候。" id="0x626B14CA" />
+  <string src="保存中……&#xA;請稍候。" id="msg_saving_pls_wait" />
   <string src="螢幕截圖" id="msg_screenshot" />
-  <string src="剩下 %1秒" id="0x95954687" />
+  <string src="剩下 %1秒" id="msg_seconds_left_variable" />
   <string src="以電子郵件傳送" id="msg_send_by_email" />
   <string src="以[訊息]傳送" id="0xCE463E1E" />
   <string src="深褐色" id="msg_sepia" />

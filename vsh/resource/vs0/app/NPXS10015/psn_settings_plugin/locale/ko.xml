@@ -27,8 +27,8 @@
   <string src="이 서브 계정에 대해 대화 기능의 이용 및 유저 생성 미디어의 열람을 금지하려면 [허용하지 않음]을 선택합니다." id="0xE1264A77" />
   <string src="시" id="msg_city" />
   <string src="사용중인 모든 애플리케이션을 종료합니다.&#xA;계속하시겠습니까" id="msg_close_applications_conf" />
-  <string src="확인" id="0x1D41314F" />
-  <string src="아래의 이메일 주소가 바르게 입력되었는지 확인해 주십시오." id="0xA1CEBB1B" />
+  <string src="확인" id="msg_confirm_kakutei" />
+  <string src="아래의 이메일 주소가 바르게 입력되었는지 확인해 주십시오." id="msg_confirm_this_email_address" />
   <string src="연령제한 콘텐츠" id="msg_content_restriction" />
   <string src="" id="msg_content_restriction_info_jp" />
   <string src="" id="msg_content_restriction_jp" />
@@ -38,7 +38,7 @@
   <string src="본 기기의 인증을 해제합니다.&#xA;인증을 해제하면 이 계정이 소유자로 되어 있는 콘텐츠를 이용하실 수 없게 됩니다.&#xA;계속하시겠습니까?" id="0xFCEA0DF6" />
   <string src="인증 해제를 완료했습니다." id="0xE42FC6C5" />
   <string src="계정 정보 삭제하기" id="msg_delete_account_information" />
-  <string src="본 기기에 저장한 Facebook의 계정 정보를 삭제합니다." id="0x21CB77A4" />
+  <string src="본 기기에 저장한 Facebook의 계정 정보를 삭제합니다." id="msg_delete_account_information_info" />
   <string src="본 기기에 저장한 Twitter의 계정 정보를 삭제합니다." id="msg_delete_twitter_account_information_info" />
   <string src="허용하지 않음" id="msg_do_not_allow" />
   <string src="받지 않음" id="msg_do_not_receive" />
@@ -51,19 +51,19 @@
   <string src="비밀번호를 입력해 주십시오." id="msg_enter_password" />
   <string src="아래의 조건에 맞는지 확인하신 후 비밀번호를 입력해 주십시오." id="0x21FE7D2C" />
   <string src="본 기기를 인증하지 못했습니다.&#xA;잠시 후 다시 시도해 주십시오." id="0xFE9FF86A" />
-  <string src="주소를 바르게 입력해 주십시오." id="0x84A8F1B0" />
+  <string src="주소를 바르게 입력해 주십시오." id="msg_error_address_invalid" />
   <string src="PS Vita 또는 PS TV의 Facebook 기능은 이용하실 수 없게 되었습니다." id="0xB6EC6B9B" />
   <string src="본 기기를 인증하지 못했습니다.&#xA;고객님의 계정에는 게임에 대해 이미 %1 대의 휴대용 기기가 인증되어 있습니다. 본 기기를 인증하시려면 먼저 다른 휴대용 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." id="0x4F66B4F0" />
-  <string src="사용할 수 없는 문자가 입력되었습니다." id="0xD25537E8" />
+  <string src="사용할 수 없는 문자가 입력되었습니다." id="msg_error_invalid_character" />
   <string src="입력한 내용은 [자기소개]로 등록할 수 없습니다.&#xA;다른 내용을 입력해 주십시오." id="0x07EB1F13" />
   <string src="메모리 카드가 들어있지 않습니다." id="msg_error_no_mc" />
   <string src="비밀번호가 틀립니다." id="0x7398FC27" />
   <string src="본 기기를 인증하지 못했습니다.&#xA;고객님의 계정에는 PlayStation®Mobile에 대해 이미 %1 대의 기기가 인증되어 있습니다. 본 기기를 인증하시려면 먼저 다른 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." id="0x71FCAB00" />
-  <string src="로그인할 수 없습니다." id="0xE642F89E" />
+  <string src="로그인할 수 없습니다." id="msg_error_sign_in" />
   <string src="고객님의 계정은 이 기능의 이용이 허용되어 있지 않습니다." id="msg_error_use_this_service_subaccount" />
   <string src="본 기기를 인증하지 못했습니다.&#xA;고객님의 계정에는 비디오/음악에 대해 이미 %1 대의 휴대용 기기가 인증되어 있습니다. 본 기기를 인증하시려면 먼저 다른 휴대용 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." id="0xED1F4838" />
   <string src="본 기기를 인증하지 못했습니다.&#xA;고객님의 계정에는 비디오/음악에 대해 이미 %1 대의 기기가 인증되어 있습니다. 본 기기를 인증하시려면 먼저 다른 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." id="0x832354E8" />
-  <string src="로그인 ID (이메일 주소)가 바르지 않습니다." id="0x462FD403" />
+  <string src="로그인 ID (이메일 주소)가 바르지 않습니다." id="msg_error_wrong_email_address" />
   <string src="Facebook" id="msg_facebook" />
   <string src="여" id="msg_female" />
   <string src="이름" id="msg_first_name" />
@@ -100,29 +100,29 @@
   <string src="스웨덴어" id="msg_language_se" />
   <string src="터키어" id="msg_language_tr" />
   <string src="성" id="msg_last_name" />
-  <string src="주소 검색" id="0xF8806339" />
+  <string src="주소 검색" id="msg_lookup_postal_code_jp_kr" />
   <string src="남" id="msg_male" />
   <string src="" id="0x55A2615E" />
   <string src="자주 사용하는 언어 %1" id="0x4CD46A36" />
-  <string src="PlayStation™Network에 오신 것을 환영합니다.&#xA;PlayStation™Network에 등록해 주세요." id="0x0D2B7C26" />
+  <string src="PlayStation™Network에 오신 것을 환영합니다.&#xA;PlayStation™Network에 등록해 주세요." id="msg_no_account_signup" />
   <string src="아바타가 없습니다.&#xA;아바타는 PlayStation®Store에서 구입할 수 있습니다." id="0x28CF3186" />
   <string src="* 숫자만 입력" id="0xF4DC83C7" />
   <string src="동의하지 않음" id="msg_not_accept" />
   <string src="로그인하지 않았습니다." id="msg_not_signed_in" />
   <string src="공지는 계정의 이메일 주소로 전송됩니다." id="0xCFC45A25" />
   <string src="온라인 ID" id="msg_online_id" />
-  <string src="신작 정보나 프로모션 정보에 대한 뉴스레터를 수신하시겠습니까?" id="0x5AB351D2" />
+  <string src="신작 정보나 프로모션 정보에 대한 뉴스레터를 수신하시겠습니까?" id="msg_optin" />
   <string src="" id="0xFF627BE7" />
-  <string src="" id="0xB1425DE8" />
-  <string src="" id="0x78109AC9" />
+  <string src="" id="msg_optin_jp" />
+  <string src="" id="msg_optin_scee" />
   <string src="" id="msg_optin_yes_psn" />
   <string src="" id="0x14E19884" />
   <string src="" id="0x07E0C05F" />
   <string src="예, PlayStation™Network의 뉴스레터를 받겠습니다." id="0x79A97571" />
-  <string src="" id="0xC0057794" />
+  <string src="" id="msg_optin_yes_psn_scee" />
   <string src="" id="0x52FF29A9" />
   <string src="" id="0xF77CE591" />
-  <string src="" id="0x5FEE70C5" />
+  <string src="" id="msg_optin_yes_psnpartner_scee" />
   <string src="" id="0xE4A56C8B" />
   <string src="패널" id="msg_panel" />
   <string src="비밀번호 재입력" id="msg_password_reenter" />
@@ -138,20 +138,20 @@
   <string src="PlayStation®Store에서 평가한 상품의 정보를 Facebook에 공개합니다. 항상 공개하지 않을 경우에는 이 설정을 끄기로 설정해 주십시오. 이 설정을 켜기로 하면 평가할 때마다 공개 여부를 선택할 수 있습니다." id="msg_publish_rate_stories_info" />
   <string src="트로피 정보 공개하기" id="msg_publish_trophy_stories" />
   <string src="이 설정을 켜기로 설정하면 획득한 트로피 정보를 Facebook에 공개합니다." id="msg_publish_trophy_stories_info" />
-  <string src="8 글자 이상 입력해 주십시오." id="0xFE9BC4DB" />
-  <string src="* 영문자와 숫자 포함, 최소 8 자리 이상" id="0x0D7F17E3" />
-  <string src="1 글자 이상의 영문자와 숫자를 넣어 주십시오." id="0xBDC9EA3D" />
-  <string src="같은 문자를 3 개 이상 연속하여 사용할 수 없습니다." id="0x60695FB3" />
-  <string src="비밀번호를 바르게 두 번 입력해 주십시오." id="0x33750881" />
-  <string src="영문 대소문자를 구별합니다." id="0x6C6D342D" />
-  <string src="* 영문 대소문자를 구별합니다" id="0x48605CF3" />
-  <string src="로그인 ID(이메일 주소) 및 온라인 ID는 사용할 수 없습니다." id="0xA7DA53ED" />
-  <string src="다른 계정 및 서비스에서 사용하고 있는 비밀번호는 사용하지 마십시오." id="0x9F38B5A5" />
+  <string src="8 글자 이상 입력해 주십시오." id="msg_pw_notice1" />
+  <string src="* 영문자와 숫자 포함, 최소 8 자리 이상" id="msg_pw_notice12_short" />
+  <string src="1 글자 이상의 영문자와 숫자를 넣어 주십시오." id="msg_pw_notice2" />
+  <string src="같은 문자를 3 개 이상 연속하여 사용할 수 없습니다." id="msg_pw_notice3" />
+  <string src="비밀번호를 바르게 두 번 입력해 주십시오." id="msg_pw_notice4" />
+  <string src="영문 대소문자를 구별합니다." id="msg_pw_notice5" />
+  <string src="* 영문 대소문자를 구별합니다" id="msg_pw_notice5_short" />
+  <string src="로그인 ID(이메일 주소) 및 온라인 ID는 사용할 수 없습니다." id="msg_pw_notice6" />
+  <string src="다른 계정 및 서비스에서 사용하고 있는 비밀번호는 사용하지 마십시오." id="msg_pw_notice7" />
   <string src="새 비밀번호는 이전 비밀번호와 같은 것을 사용하실 수 없습니다." id="0x9BF6DAD5" />
   <string src="친구 요청 받기" id="msg_receive_friend_request" />
   <string src="메시지 받기" id="msg_receive_message" />
   <string src="메시지를 받을 플레이어의 범위를 제한합니다." id="msg_receive_message_info" />
-  <string src="아래의 조건에 맞는지 확인하신 후 비밀번호를 다시 입력해 주십시오." id="0x970B278B" />
+  <string src="아래의 조건에 맞는지 확인하신 후 비밀번호를 다시 입력해 주십시오." id="msg_reenter_pw_conditions" />
   <string src="활동 공개하기" id="msg_share_activities" />
   <string src="친구 리스트 공개하기" id="msg_share_friends_list" />
   <string src="고객님의 트로피를 볼 수 있는 플레이어의 범위를 설정합니다.&#xA;트로피를 공개할 애플리케이션은 [트로피]에서 선택할 수 있습니다." id="msg_share_trophies_info" />
@@ -160,13 +160,13 @@
   <string src="로그아웃" id="msg_sign_out" />
   <string src="로그인 상태입니다." id="msg_signed_in" />
   <string src="로그인 ID" id="msg_signin_id" />
-  <string src="입력하신 로그인 ID(이메일 주소)는 사용하실 수 없습니다.&#xA;다른 이메일 주소를 입력해 주십시오." id="0xDBE504BC" />
+  <string src="입력하신 로그인 ID(이메일 주소)는 사용하실 수 없습니다.&#xA;다른 이메일 주소를 입력해 주십시오." id="msg_signin_id_unavailable" />
   <string src="" id="msg_software_usage_terms_scee" />
   <string src="월 사용한도액" id="msg_spending_limit_monthly" />
   <string src="이 서브 계정이 이용할 수 있는 월 사용액의 상한을 설정합니다." id="msg_spending_limit_monthly_info" />
   <string src="도" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="서브 계정 관리" id="msg_sub_account_management" />
   <string src="트로피 정보를 서버와 동기화하기" id="msg_sync_trophy_info_with_server" />
   <string src="기기인증" id="msg_system_activation" />

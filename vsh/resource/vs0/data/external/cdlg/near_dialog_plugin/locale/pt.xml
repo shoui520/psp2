@@ -2,12 +2,12 @@
 <stringset>
   <string src="Cancelar" id="msg_cancel_vb" />
   <string src="A cancelar...&#xA;Por favor, aguarde." id="msg_canceling" />
-  <string src="Os dados estão corrompidos." id="0x0176210C" />
+  <string src="Os dados estão corrompidos." id="msg_error_data_corrupted" />
   <string src="Não foi possível obter dados locais.&#xA;Deverá ligar o sistema PS Vita à Internet.&#xA;&#xA;Os dados locais não podem ser obtidos em zonas sem serviços locais Wi-Fi." id="0x1F2B913E" />
   <string src="Não foi possível obter dados locais.&#xA;Tem de ligar o sistema PS Vita à Internet ou ir para o exterior onde a interferência será mínima.&#xA;Pode demorar alguns minutos a obter os dados locais sem uma ligação à Internet." id="0xA249FC93" />
   <string src="Ocorreu um erro." id="msg_error_occurred" />
-  <string src="Este serviço já não está disponível." id="0x57F1E4C6" />
-  <string src="Este serviço está presentemente em manutenção." id="0xD679B275" />
+  <string src="Este serviço já não está disponível." id="msg_error_this_service_closed" />
+  <string src="Este serviço está presentemente em manutenção." id="msg_error_this_service_maintenance" />
   <string src="Dados geográficos" id="msg_location_data" />
   <string src="Para obter dados locais, deverá aceder ao ecrã de início e seleccionar [Definições] &gt; [Rede] &gt; [Definições Wi-Fi] e, em seguida, ligar [Wi-Fi]." id="0x7EBE715A" />
   <string src="1 Milha" id="msg_near_1_mile" />

@@ -12,7 +12,7 @@
   <string src="Список контактов" id="msg_contact_list" />
   <string src="При удалении этой учетной записи CardDAV все контакты, внесенные в учетную запись CardDAV, также будут удалены из памяти системы.&#xA;Продолжить?" id="0x775DEEF8" />
   <string src="Выбранные контакты будут удалены.&#xA;Некоторые контакты также будут удалены с сервера учетной записи CardDAV." id="0xAE684A86" />
-  <string src="Выбранные контакты будут удалены." id="0x689F4D1C" />
+  <string src="Выбранные контакты будут удалены." id="msg_delete_contact_conf" />
   <string src="Удалить эту учетную запись CardDAV" id="msg_delete_this_carddav_account" />
   <string src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" id="msg_directbar" />
   <string src="Изменить" id="msg_edit_vb" />
@@ -22,9 +22,9 @@
   <string src="Максимальное количество адресов электронной почты, которые можно добавить в контакт: %1." id="0xC8F9E3BB" />
   <string src="Адреса электронной почты" id="msg_email_addresses" />
   <string src="Не удалось добавить другие учетные записи CardDAV." id="0x193D6E5E" />
-  <string src="Не удалось удалить некоторые контакты." id="0x9F737982" />
-  <string src="Необходимо ввести имя и адрес электронной почты." id="0xE5A28731" />
-  <string src="Не удалось обновить." id="0x5514BA2D" />
+  <string src="Не удалось удалить некоторые контакты." id="msg_error_delete_some_contacts" />
+  <string src="Необходимо ввести имя и адрес электронной почты." id="msg_error_enter_name_mailaddress" />
+  <string src="Не удалось обновить." id="msg_error_refresh_failed" />
   <string src="Эта учетная запись CardDAV уже добавлена." id="0xA80498C0" />
   <string src="Не удалось обновить контакт на сервере." id="0x5186B12C" />
   <string src="Имя" id="msg_first_name" />
@@ -42,5 +42,5 @@
   <string src="Синхронизация контактов с сервером..." id="0x829E1871" />
   <string src="Изменить дополнительные настройки этой учетной записи CardDAV?" id="0xBD83C0A0" />
   <string src="Эта система" id="msg_this_system" />
-  <string src="よみ" id="0x013E66FF" />
+  <string src="よみ" id="msg_yomi" />
 </stringset>

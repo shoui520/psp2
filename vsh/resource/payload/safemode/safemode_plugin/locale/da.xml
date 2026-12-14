@@ -2,7 +2,7 @@
 <stringset>
   <string src="Accepter" id="msg_accept" />
   <string src="Tilbage" id="msg_back" />
-  <string src="Batteriniveauet er lavt.&#xA;Forbind AC adapteren." id="0x64E52B14" />
+  <string src="Batteriniveauet er lavt.&#xA;Forbind AC adapteren." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Batteriniveauet er lavt.&#xA;Forbind AC-adapteren, og vent på, at batteriet lades op.&#xA;&#xA;Opdateringen starter automatisk, når opladningsniveauet er højt nok til at foretage opdateringen." id="0x341316A3" />
   <string src="Afbryd" id="msg_cancel_vb" />
   <string src="Tilslut den trådløse controller ved hjælp af USB-kablet og tryk derefter på PS-knappen." id="0xA3B857E9" />
@@ -22,7 +22,7 @@
   <string src="Kunne ikke oprette forbindelse til serveren." id="msg_error_connect_server" />
   <string src="En alvorlig fejl er opstået.&#xA;Kontakt venligst teknisk support for at få hjælp." id="0x65E8C179" />
   <string src="Filen er defekt." id="msg_error_file_corrupted" />
-  <string src="Kan ikke finde opdateringsfilen." id="0x1BC79B39" />
+  <string src="Kan ikke finde opdateringsfilen." id="msg_error_find_update_file" />
   <string src="Kunne ikke finde en opdateringsfil for version %1 eller nyere." id="0x3D51E1F3" />
   <string src="Kan ikke få adgang til PS Vita-kortet." id="0x97F5C722" />
   <string src="Intet PS Vita-kort indsat." id="0x45CEF25C" />
@@ -34,7 +34,7 @@
   <string src="Serveren er nede i øjeblikket for vedligeholdelse." id="msg_error_server_maintenance" />
   <string src="En alvorlig fejl er opstået i systemsoftwaren.&#xA;Systemet genstartes." id="0xF91B07B7" />
   <string src="Der er opstået en systemsoftwarefejl.&#xA;Systemet er startet i fejlsikret tilstand.&#xA;&#xA;Vælg et element fra menuen, der vises på næste skærm, for at løse problemet." id="0x40A9F32D" />
-  <string src="Denne systemsoftware kan ikke bruges sammen med systemet." id="0x5E4B250A" />
+  <string src="Denne systemsoftware kan ikke bruges sammen med systemet." id="msg_error_updatefile_wrong_region" />
   <string src="Formater et hukommelseskort" id="msg_format_mc" />
   <string src="Alle data på hukommelseskortet vil blive slettet.&#xA;Er du sikker på, at du ønsker at fortsætte?" id="0xBFC9F606" />
   <string src="Alle data på hukommelseskortene (interne og flytbare) vil blive slettet.&#xA;Er du sikker på, at du ønsker at fortsætte?" id="0xC6EEDE60" />
@@ -46,16 +46,16 @@
   <string src="Nej" id="msg_no" />
   <string src="Accepter ikke" id="msg_not_accept" />
   <string src="OK" id="msg_ok" />
-  <string src="Forbereder..." id="0x110D24DB" />
+  <string src="Forbereder..." id="msg_preparing" />
   <string src="Det kan tage nogle timer at gendanne databasen.&#xA;Er du sikker på, at du ønsker at fortsætte?" id="0x119D4699" />
   <string src="Et PS Vita-kort, der indeholder en opdateringsfil med version %1 eller nyere, er påkrævet." id="0x39497B68" />
   <string src="Gendan systemet" id="msg_restore_system" />
   <string src="Indstillinger bliver gendannede til standardværdier og alle data i systemlageret bliver slettede.&#xA;Er du sikker på, at du ønsker at fortsætte?" id="msg_restore_system_conf" />
   <string src="Gendanner...&#xA;Sluk venligst ikke for systemet." id="msg_restoring_notice" />
-  <string src="Fejlsikret tilstand" id="0x20E507D9" />
+  <string src="Fejlsikret tilstand" id="msg_safe_mode" />
   <string src="* Du skal bruge systemets knapper til at betjene denne menu." id="0x206E7194" />
-  <string src="Gendan database" id="0x277AF085" />
-  <string src="Genstart systemet" id="0x41F07F84" />
+  <string src="Gendan database" id="msg_safemode_rebuild_database" />
+  <string src="Genstart systemet" id="msg_safemode_restart_system" />
   <string src="Systemopdatering" id="msg_system_update" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
@@ -67,8 +67,8 @@
   <string src="Opdater ved at forbinde til en PC" id="msg_update_pc" />
   <string src="Opdater ved at oprette forbindelse til et PS3™-System" id="msg_update_ps3" />
   <string src="Opdater systemsoftware" id="msg_update_system_software" />
-  <string src="Opdater fra USB-lagerenhed" id="0xA71C4358" />
-  <string src="Forbind en USB-lagerenhed, som indeholder en opdateringsfil til version %1 eller senere.&#xA;Den trådløse controller kan fjernes.&#xA;Du kan downloade opdateringsfilen fra Sony Interactive Entertainment-webstedet." id="0xE6CF0DB6" />
+  <string src="Opdater fra USB-lagerenhed" id="msg_update_usb_storage" />
+  <string src="Forbind en USB-lagerenhed, som indeholder en opdateringsfil til version %1 eller senere.&#xA;Den trådløse controller kan fjernes.&#xA;Du kan downloade opdateringsfilen fra Sony Interactive Entertainment-webstedet." id="msg_update_usb_storage_guide" />
   <string src="Opdater" id="msg_update_vb" />
   <string src="Version %1" id="msg_version_variable" />
   <string src="Vent venligst..." id="msg_wait" />

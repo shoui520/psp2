@@ -12,7 +12,7 @@
   <string src="Contact List" id="msg_contact_list" />
   <string src="If you delete this CardDAV account, any contact that has been added to this CardDAV account will also be deleted from system storage.&#xA;Do you want to continue?" id="0x775DEEF8" />
   <string src="The selected contacts will be deleted.&#xA;Some of the contacts will also be deleted from the server of the CardDAV account." id="0xAE684A86" />
-  <string src="The selected contacts will be deleted." id="0x689F4D1C" />
+  <string src="The selected contacts will be deleted." id="msg_delete_contact_conf" />
   <string src="Delete this CardDAV Account" id="msg_delete_this_carddav_account" />
   <string src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" id="msg_directbar" />
   <string src="Edit" id="msg_edit_vb" />
@@ -22,9 +22,9 @@
   <string src="You can only add up to %1 email addresses to a contact." id="0xC8F9E3BB" />
   <string src="Email Addresses" id="msg_email_addresses" />
   <string src="Cannot add any more CardDAV accounts." id="0x193D6E5E" />
-  <string src="Could not delete some contacts." id="0x9F737982" />
-  <string src="You must enter a name and an email address." id="0xE5A28731" />
-  <string src="Could not refresh." id="0x5514BA2D" />
+  <string src="Could not delete some contacts." id="msg_error_delete_some_contacts" />
+  <string src="You must enter a name and an email address." id="msg_error_enter_name_mailaddress" />
+  <string src="Could not refresh." id="msg_error_refresh_failed" />
   <string src="This CardDAV account has already been added." id="0xA80498C0" />
   <string src="Could not update the contact on the server." id="0x5186B12C" />
   <string src="First Name" id="msg_first_name" />
@@ -42,5 +42,5 @@
   <string src="Syncing contacts with the server..." id="0x829E1871" />
   <string src="Do you want to edit the advanced settings for this CardDAV account?" id="0xBD83C0A0" />
   <string src="This System" id="msg_this_system" />
-  <string src="よみ" id="0x013E66FF" />
+  <string src="よみ" id="msg_yomi" />
 </stringset>

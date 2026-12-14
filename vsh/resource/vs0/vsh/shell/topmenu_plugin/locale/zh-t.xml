@@ -5,7 +5,7 @@
   <string src="此應用程式已逾期，無法啟動。&#xA;要在PlayStation®Store搜尋嗎？" id="0xF3FACBC8" />
   <string src="已將聊天語音的輸入與輸出切換至[%1]。" id="0xD61086CD" />
   <string src="即將結束使用中的所有應用程式，以變更設定。&#xA;確定要繼續嗎？" id="0xD9C87BDD" />
-  <string src="結束下列應用程式。" id="0xDBD996D0" />
+  <string src="結束下列應用程式。" id="msg_close_following_application" />
   <string src="結束連線遊玩，回到LiveArea™。&#xA;確定要繼續嗎？" id="0x3C7A21CB" />
   <string src="本內容尚未開始提供，因此無法使用。" id="0xE1CCB7A5" />
   <string src="本應用程式尚未開始提供，因此無法使用。" id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="無法啟動此應用程式。&#xA;請進入[PS Store]的[下載一覽]再次下載此應用程式。" id="0x1DF465B7" />
   <string src="請進入主頁畫面選擇[設定] &gt; [PlayStation™Network] &gt; [機器驗證]替本主機進行驗證，再進行安裝。在最新資訊一覽選擇此應用程式的最新資訊，即可安裝應用程式。" id="0xC1223B2B" />
   <string src="無法啟動此應用程式。&#xA;此應用程式之所有者為其他玩者。" id="0x3CD248DC" />
-  <string src="若要使用此應用程式，需先登入PlayStation™Network。" id="0xF7B36199" />
+  <string src="若要使用此應用程式，需先登入PlayStation™Network。" id="msg_error_application_signin_required" />
   <string src="無法復原保存資料。&#xA;&#xA;若要啟動此應用程式，需先刪除保存資料。若刪除保存資料，需從頭開始應用程式。&#xA;確定要刪除保存資料嗎？" id="0x3367D528" />
   <string src="PS Vita卡的檔案已毀損。" id="0x33045A31" />
   <string src="無法驗證本主機。&#xA;您的帳戶已驗證%1台攜帶型主機以使用遊戲內容。若要驗證本主機，需先解除其他攜帶型主機的驗證。詳情請參閱用戶指南。" id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="找不到應用程式。" id="0x351AC947" />
   <string src="未插入記憶卡。" id="msg_error_no_mc" />
   <string src="未插入記憶卡。&#xA;尚未保存此應用程式的進度。&#xA;使用應用程式時無法插入記憶卡。&#xA;&#xA;確定要啟動此應用程式嗎？" id="0x93B8400D" />
-  <string src="以下的應用程式發生錯誤。" id="0x6EC23E40" />
-  <string src="系統軟件發生錯誤。" id="0xBA7C7BCE" />
+  <string src="以下的應用程式發生錯誤。" id="msg_error_occurred_following_application" />
+  <string src="系統軟件發生錯誤。" id="msg_error_occurred_system_software" />
   <string src="由於已設定家長監控，因此不允許使用此應用程式。" id="0x073B4655" />
   <string src="由於已設定家長監控，因此不允許使用此內容。" id="0x0305CB59" />
   <string src="無法驗證本主機。&#xA;您的帳戶已驗證%1台裝置以使用PlayStation®Mobile。若要驗證本主機，需先解除其他裝置的驗證。詳情請參閱用戶指南。" id="0x71FCAB00" />

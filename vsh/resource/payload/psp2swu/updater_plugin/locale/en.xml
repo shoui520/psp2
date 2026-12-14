@@ -3,14 +3,14 @@
   <string src="The file is corrupt." id="msg_error_file_corrupted" />
   <string src="An error has occurred." id="msg_error_occurred" />
   <string src="A serious error has occurred in the system software.&#xA;This system will restart." id="0xF91B07B7" />
-  <string src="Could not complete the update." id="0xCC058FD1" />
-  <string src="Could not complete the update.&#xA;This system will restart automatically and try to update again." id="0xE5058F4E" />
-  <string src="This system software cannot be used with this system." id="0x5E4B250A" />
+  <string src="Could not complete the update." id="msg_error_update_failed" />
+  <string src="Could not complete the update.&#xA;This system will restart automatically and try to update again." id="msg_error_update_failed_try_again" />
+  <string src="This system software cannot be used with this system." id="msg_error_updatefile_wrong_region" />
   <string src="Firmware Update" id="msg_firmware_update" />
   <string src="%1 Minutes Left" id="msg_minutes_left_variable" />
   <string src="OK" id="msg_ok" />
   <string src="Press and hold the power button until the power is off, and then restart this system.&#xA;After starting, this system will automatically start the update again." id="0xDE678A06" />
-  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="%1 Seconds Left" id="msg_seconds_left_variable" />
   <string src="System Update" id="msg_system_update" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
   <string src="Try the following." id="msg_try_followings" />

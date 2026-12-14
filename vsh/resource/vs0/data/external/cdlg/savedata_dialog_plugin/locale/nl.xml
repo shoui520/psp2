@@ -3,29 +3,29 @@
   <string src="Wil je het verwijderen annuleren?" id="msg_cancel_delete_conf" />
   <string src="Wil je het laden annuleren?" id="msg_cancel_load_conf" />
   <string src="Wil je het opslaan annuleren?" id="msg_cancel_save_conf" />
-  <string src="Het verwijderen is voltooid." id="0xC0DC8778" />
+  <string src="Het verwijderen is voltooid." id="msg_delete_completed" />
   <string src="Wil je deze opgeslagen data verwijderen?" id="0x6E27AEA7" />
   <string src="Details" id="msg_details" />
   <string src="Kan de applicatie niet langer gebruiken.&#xA;Geen geheugenkaart ingevoerd." id="0x168C16F5" />
-  <string src="Er zijn geen opgeslagen data." id="0x6C015092" />
+  <string src="Er zijn geen opgeslagen data." id="msg_error_no_saveddata" />
   <string src="Er zijn geen opgeslagen data die met deze applicatie kunnen worden gebruikt.&#xA;Als de opgeslagen data die je wilt gebruiken zich op een PS Vita-kaart bevinden, selecteer dan het pictogram voor opgeslagen data importeren in het LiveArea™-scherm." id="0x1B884F44" />
   <string src="Kan het bestand niet opslaan.&#xA;Er is onvoldoende vrije ruimte op de geheugenkaart. Om je voortgang in de applicatie te kunnen opslaan, moet je tenminste %1 vrije ruimte maken.&#xA;&#xA;Om vrije ruimte te maken, druk je op de PS-toets om deze applicatie te pauzeren en verwijder je vervolgens andere applicaties of content." id="0xF9106F83" />
   <string src="Deze handeling kan niet worden uitgevoerd.&#xA;Geen geheugenkaart ingevoerd." id="0x1AC16F95" />
   <string src="Vrije ruimte" id="msg_free_space" />
   <string src="Laden" id="msg_load" />
-  <string src="Het laden is voltooid." id="0x1FA2F412" />
+  <string src="Het laden is voltooid." id="msg_load_completed" />
   <string src="Bezig met laden..." id="msg_loading" />
   <string src="Er is onvoldoende vrije ruimte op de geheugenkaart.&#xA;Om de applicatie te kunnen blijven gebruiken, moet je tenminste %1 vrije ruimte maken.&#xA;&#xA;Druk op de PS-toets om deze applicatie te pauzeren en verwijder andere applicaties of content." id="0x5BCB9248" />
   <string src="Naam" id="msg_name" />
-  <string src="Nieuwe opgeslagen data" id="0xB2B0E85F" />
+  <string src="Nieuwe opgeslagen data" id="msg_new_saveddata" />
   <string src="Opslaan" id="msg_save" />
-  <string src="Opslaan voltooid." id="0xD4124B4C" />
-  <string src="Wil je de data opslaan?" id="0xE385CA9B" />
+  <string src="Opslaan voltooid." id="msg_save_completed" />
+  <string src="Wil je de data opslaan?" id="msg_save_data_conf" />
   <string src="Bezig met opslaan..." id="msg_saving" />
   <string src="Bezig met opslaan...&#xA;Schakel het systeem niet uit en sluit de applicatie niet." id="0x461CAB40" />
   <string src="Grootte" id="msg_size" />
-  <string src="Wil je deze opgeslagen data laden?" id="0xA87F8405" />
-  <string src="Wil je deze opgeslagen data overschrijven?" id="0x5DA6CA98" />
+  <string src="Wil je deze opgeslagen data laden?" id="msg_this_saveddata_load_conf" />
+  <string src="Wil je deze opgeslagen data overschrijven?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Geüpdatet" id="msg_updated" />
   <string src="-" id="msg_value_none" />
 </stringset>

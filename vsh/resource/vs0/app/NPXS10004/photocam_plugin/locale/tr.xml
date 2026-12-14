@@ -12,7 +12,7 @@
   <string src="Kopyalamayı iptal etmek istiyor musunuz?" id="msg_cancel_copy_conf" />
   <string src="Silmeyi iptal etmek istiyor musunuz?" id="msg_cancel_delete_conf" />
   <string src="Cihazı Değiştir" id="msg_change_device" />
-  <string src="Değiştir" id="0xC42E7497" />
+  <string src="Değiştir" id="msg_change_vb" />
   <string src="Tümünü Temizle" id="msg_clear_all" />
   <string src="PS3™ sistemine ya da bilgisayara bağlanmanız gerekir." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -51,7 +51,7 @@
   <string src="Bazı çalma listeleri silinemedi." id="msg_error_delete_some_playlists" />
   <string src="Bu içerik silinemedi." id="0xD0F637B3" />
   <string src="[Mikrofonu Devre Dışı Bırak] seçeneği açık." id="0x5E0A21CE" />
-  <string src="Sistem hafızası düşük." id="0x07E31811" />
+  <string src="Sistem hafızası düşük." id="msg_error_low_system_memory" />
   <string src="Hafıza kartına erişilemiyor." id="0xC1DD3600" />
   <string src="Video kaydedilemiyor.&#xA;[Grup] seçeneğini kullanarak bir gruba katıldınız." id="0x4BB08AF0" />
   <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
@@ -67,7 +67,7 @@
   <string src="Bilgisayarda yeterli boş alan yok." id="msg_error_pc_full" />
   <string src="Bilgisayarda yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." id="msg_error_pc_full_variable_freespace" />
   <string src="Bilgisayarın depolama ortamının bağlantısı kesildi." id="msg_error_pc_storage_media_disconnected" />
-  <string src="Bu görüntü gösterilemiyor." id="0x35F8E580" />
+  <string src="Bu görüntü gösterilemiyor." id="msg_error_play_this_image" />
   <string src="PS3™ sisteminde yeterli boş alan yok." id="msg_error_ps3_full" />
   <string src="PS3™ sisteminde yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." id="msg_error_ps3_full_variable_freespace" />
   <string src="Aynı adı taşıyan bir klasör zaten var." id="0x860651D7" />
@@ -80,7 +80,7 @@
   <string src="PS TV sisteminde oynatılamadı.&#xA;PS TV sisteminde yeterli boş alan yok." id="0xA9AACF57" />
   <string src="PS TV sisteminin sistem yazılımını güncellemeniz gerekir." id="msg_error_transport_update_system_software_necessary" />
   <string src="Bu dosya, bu sistemle uyumlu değil." id="msg_error_unsupported_file" />
-  <string src="Video kaydı durduruldu." id="0x86D1CD03" />
+  <string src="Video kaydı durduruldu." id="msg_error_video_recording_stopped" />
   <string src="Video kaydı durduruldu.&#xA;Videonun en fazla %1 dakikasını kaydedebilirsiniz." id="0x1F20582E" />
   <string src="Hızlı" id="msg_fast" />
   <string src="Klasörler" id="msg_folders" />
@@ -126,9 +126,9 @@
   <string src="Tekrar Dene" id="msg_retry_vb" />
   <string src="Ekranı Otomatik Olarak Döndür" id="msg_rotate_screen_automatically" />
   <string src="Bu dosyalar aynı görünüyor." id="msg_same_file_exists" />
-  <string src="Kaydediliyor...&#xA;Lütfen bekleyin." id="0x626B14CA" />
+  <string src="Kaydediliyor...&#xA;Lütfen bekleyin." id="msg_saving_pls_wait" />
   <string src="Ekran Görüntüsü" id="msg_screenshot" />
-  <string src="%1 Saniye Kaldı" id="0x95954687" />
+  <string src="%1 Saniye Kaldı" id="msg_seconds_left_variable" />
   <string src="E-posta ile Gönder" id="msg_send_by_email" />
   <string src="[Mesajlar] ile Gönder" id="0xCE463E1E" />
   <string src="Sepya" id="msg_sepia" />

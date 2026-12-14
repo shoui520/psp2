@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Bu uygulama %1 dakika sonra sona erecek." id="0x6F6BB579" />
-  <string src="Uygulama güncellendi." id="0xB64C92FB" />
+  <string src="Uygulama güncellendi." id="msg_application_updated" />
   <string src="Geri" id="msg_back" />
   <string src="Sayfa için arka plan seçin." id="msg_choose_background_page" />
   <string src="Klasör Oluştur" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="Geçmiş bilgisi yok." id="msg_no_history" />
   <string src="Zaman Sınırı Yok" id="msg_no_time_limit" />
   <string src="Yok" id="msg_none" />
-  <string src="Aç" id="0x113068C8" />
+  <string src="Aç" id="msg_open_vb" />
   <string src="Ebeveyn Kontrolleri" id="msg_parental_controls" />
   <string src="Güç" id="msg_power" />
   <string src="PSM Çalışma Zamanı Paketi" id="msg_psm_runtime" />

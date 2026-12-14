@@ -14,5 +14,5 @@
   <string src="É necessário reconstruir a base de dados.&#xA;Pode demorar algum tempo a reconstruir a base de dados." id="0x9BBC0F9E" />
   <string src="Feche e reinicie a aplicação." id="0xF0D8EAA1" />
   <string src="Formate a base de dados da aplicação de correio eletrónico." id="0x89C2D46C" />
-  <string src="Restam %1 segundos" id="0x95954687" />
+  <string src="Restam %1 segundos" id="msg_seconds_left_variable" />
 </stringset>

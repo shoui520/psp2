@@ -38,7 +38,7 @@
   <string src="Enregistrer le périphérique" id="msg_register_device" />
   <string src="Le périphérique est enregistré." id="0x1261602B" />
   <string src="Le périphérique que vous connectez doit être enregistré avec ce système." id="0x13F923AB" />
-  <string src="Enregistrer" id="0x2225E0F2" />
+  <string src="Enregistrer" id="msg_register_vb" />
   <string src="Enregistrement en cours...&#xA;Merci de patienter." id="msg_registering" />
   <string src="Sélectionner le périphérique auquel se connecter." id="msg_select_device" />
   <string src="Sélectionner la méthode de connexion au périphérique." id="0x1A651D5E" />

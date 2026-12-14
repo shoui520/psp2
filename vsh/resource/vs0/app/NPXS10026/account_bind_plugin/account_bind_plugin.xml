@@ -27,7 +27,7 @@
       <planeobj color="0, 0, 0, 0" id="planeobj1" />
       <textobj font_size="26" bold="0" align_y="6" align_x="0" color="1, 1, 1, 1" line_pitch="40" word_wrap="1" shadow="1" id="textobj1" />
     </style_text>
-    <style_text textobj="textobj1" id="0x4540D406" planeobj="planeobj1">
+    <style_text textobj="textobj1" id="style_text_label_left" planeobj="planeobj1">
       <planeobj color="0, 0, 0, 0" id="planeobj1" />
       <textobj font_size="26" bold="0" align_y="1" align_x="0" color="1, 1, 1, 1" word_wrap="1" shadow="1" id="textobj1" />
     </style_text>
@@ -49,7 +49,7 @@
     </style_text>
     <style_busyindicator ball_size="8" id="0xEE9F2593" />
     <style_text_box sound="_common_sound_text_box" textobj="textobj1" glowobj="glowobj" right_margin="24" planeobj="planeobj1" left_margin="24" id="0xA6A7F0BD">
-      <planeobj texture0="0x760651FE" id="planeobj1" />
+      <planeobj texture0="texture_text_box" id="planeobj1" />
       <planeobj texture0="0x5EFA3B44" blend="2" id="glowobj" />
       <textobj font_size="26" bold="0" align_y="1" align_x="0" color="1, 1, 1, 1" word_wrap="0" ellipsis="1" shadow="1" id="textobj1" />
     </style_text_box>
@@ -68,7 +68,7 @@
   </styletable>
   <texturetable>
     <texture src="texture/0x5D932FEE.gim" origsize="4352" div_ratio_h="0.47" compress="on" div_mode="3x3" div_ratio_v="0.33" type="texture/gim" id="0x5D932FEE" />
-    <texture src="texture/0x760651FE.gim" origsize="4816" compress="on" margin_v="1" id="0x760651FE" margin_h="1" type="texture/gim" div_mode="3x3" />
+    <texture src="texture/texture_text_box.gim" origsize="4816" compress="on" margin_v="1" id="texture_text_box" margin_h="1" type="texture/gim" div_mode="3x3" />
     <texture src="texture/0x5EFA3B44.gim" origsize="5328" div_ratio_h="0.49" compress="on" margin_v="9" div_mode="3x3" margin_h="9" div_ratio_v="0.49" type="texture/gim" id="0x5EFA3B44" />
   </texturetable>
   <pagetable>
@@ -85,7 +85,7 @@
           <text style="style_text_label" id="0x7F577DF8" label="msg_signin_id">
             <layout_hint adjust="2, 2" pos="0, 0" size="0, 0" />
           </text>
-          <text style="0x4540D406" id="0xAE7C065C">
+          <text style="style_text_label_left" id="0xAE7C065C">
             <layout_hint adjust="0, 2" pos="0, 0" size="0, 0" />
           </text>
         </box>
@@ -185,7 +185,7 @@
         </text>
       </box>
     </page>
-    <page id="0x81C480D2">
+    <page id="page_signup_ps3">
       <box id="0x73DC31F5">
         <layout_box space="40" align="0, 2" pos="0, -96" adjust="0, 2" layout_type="1" anchor="0, 2" size="832, 0" />
         <text style="style_text_info" id="0xE9B53B9E" label="0x6C83B943">
@@ -196,7 +196,7 @@
           <text style="style_text_label" id="0x7F577DF8" label="msg_signin_id">
             <layout_hint adjust="2, 2" pos="0, 0" size="0, 0" />
           </text>
-          <text style="0x4540D406" id="0xAE7C065C">
+          <text style="style_text_label_left" id="0xAE7C065C">
             <layout_hint adjust="0, 2" pos="0, 0" size="0, 0" />
           </text>
         </box>
@@ -207,19 +207,19 @@
     </page>
   </pagetable>
   <templatetable>
-    <template id="0xF1B9232D">
-      <plane style="style_footer" id="0x772A9311">
+    <template id="template_toolbar">
+      <plane style="style_footer" id="plane_toolbar">
         <layout_hint align="0, 2" pos="0, -272" size="960, 64" />
-        <button sound="0xC17D7980" style="style_button_footer" id="0x227AC2B0" label="msg_cancel_vb">
+        <button sound="_common_sound_button_cancel" style="style_button_footer" id="button_toolbar_cancel" label="msg_cancel_vb">
           <layout_hint size="0, 0" align="1, 0" adjust="2, 2" anchor="1, 0" pos="9, 0" />
         </button>
-        <button sound="_common_sound_button_enter" style="style_button_footer" id="0x1049674C" label="0x086B25D1">
+        <button sound="_common_sound_button_enter" style="style_button_footer" id="button_toolbar_link" label="0x086B25D1">
           <layout_hint size="0, 0" align="2, 0" adjust="2, 2" anchor="2, 0" pos="-9, 0" />
         </button>
-        <button sound="_common_sound_button_enter" style="style_button_footer" id="0x836D5F98" label="msg_ok">
+        <button sound="_common_sound_button_enter" style="style_button_footer" id="button_toolbar_next" label="msg_ok">
           <layout_hint size="0, 0" align="2, 0" adjust="2, 2" anchor="2, 0" pos="-9, 0" />
         </button>
-        <button sound="_common_sound_button_enter" style="style_button_footer" id="0x0A282838" label="msg_signup">
+        <button sound="_common_sound_button_enter" style="style_button_footer" id="button_toolbar_signup" label="msg_signup">
           <layout_hint size="0, 0" align="2, 0" adjust="2, 2" anchor="2, 0" pos="-9, 0" />
         </button>
       </plane>
@@ -235,7 +235,7 @@
           <text style="style_text_label" id="0x7F577DF8" label="msg_signin_id">
             <layout_hint adjust="2, 2" pos="0, 0" size="0, 0" />
           </text>
-          <text style="0x4540D406" id="0xAE7C065C">
+          <text style="style_text_label_left" id="0xAE7C065C">
             <layout_hint adjust="0, 2" pos="0, 0" size="0, 0" />
           </text>
         </box>

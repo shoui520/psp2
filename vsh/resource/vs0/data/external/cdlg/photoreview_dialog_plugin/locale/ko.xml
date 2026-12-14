@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="시스템 메모리가 부족합니다." id="0x07E31811" />
+  <string src="시스템 메모리가 부족합니다." id="msg_error_low_system_memory" />
   <string src="메모리 카드가 들어있지 않습니다." id="msg_error_no_mc" />
-  <string src="이 이미지는 표시할 수 없습니다." id="0x35F8E580" />
+  <string src="이 이미지는 표시할 수 없습니다." id="msg_error_play_this_image" />
   <string src="더 이상 콘텐츠를 [%1]에 저장할 수 없습니다." id="msg_error_save_content_db_over" />
   <string src="이미지를 저장하지 못했습니다." id="0x640EE6A7" />
   <string src="본 기기가 대응하지 않는 파일입니다." id="msg_error_unsupported_file" />
   <string src="메모리 카드의 빈 용량이 부족합니다." id="msg_mc_full" />
   <string src="사진" id="msg_photos" />
   <string src="이 이미지를 저장합니다." id="0x13AFB3A4" />
-  <string src="저장중입니다...&#xA;잠시 기다려 주십시오." id="0x626B14CA" />
+  <string src="저장중입니다...&#xA;잠시 기다려 주십시오." id="msg_saving_pls_wait" />
 </stringset>

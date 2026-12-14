@@ -3,29 +3,29 @@
   <string src="¿Quieres cancelar la eliminación?" id="msg_cancel_delete_conf" />
   <string src="¿Quieres cancelar la carga?" id="msg_cancel_load_conf" />
   <string src="¿Quieres cancelar el guardado?" id="msg_cancel_save_conf" />
-  <string src="Eliminación completada." id="0xC0DC8778" />
+  <string src="Eliminación completada." id="msg_delete_completed" />
   <string src="¿Quieres eliminar estos datos guardados?" id="0x6E27AEA7" />
   <string src="Detalles" id="msg_details" />
   <string src="No puedes seguir usando la aplicación.&#xA;No hay ninguna tarjeta de memoria insertada." id="0x168C16F5" />
-  <string src="No hay datos guardados." id="0x6C015092" />
+  <string src="No hay datos guardados." id="msg_error_no_saveddata" />
   <string src="No hay datos guardados que se puedan usar con esta aplicación.&#xA;Si los datos guardados que quieres usar se encuentran en una tarjeta PS Vita, selecciona el icono para importar datos guardados en la pantalla LiveArea™." id="0x1B884F44" />
   <string src="No se ha podido guardar el archivo.&#xA;No hay suficiente espacio libre en la tarjeta de memoria. Para guardar tu progreso en la aplicación, tienes que crear al menos %1 de espacio libre.&#xA;&#xA;Para crear espacio libre, pulsa el botón PS para poner la aplicación en pausa, y luego elimina otras aplicaciones o contenido." id="0xF9106F83" />
   <string src="No se puede realizar esta operación.&#xA;No hay ninguna tarjeta de memoria insertada." id="0x1AC16F95" />
   <string src="Espacio libre" id="msg_free_space" />
   <string src="Cargar" id="msg_load" />
-  <string src="Carga completada." id="0x1FA2F412" />
+  <string src="Carga completada." id="msg_load_completed" />
   <string src="Cargando..." id="msg_loading" />
   <string src="No hay suficiente espacio libre en la tarjeta de memoria.&#xA;Para seguir usando la aplicación, tienes que crear al menos %1 de espacio libre.&#xA;&#xA;Pulsa el botón PS para poner la aplicación en pausa y borrar otras aplicaciones o contenido." id="0x5BCB9248" />
   <string src="Nombre" id="msg_name" />
-  <string src="Nuevos datos guardados" id="0xB2B0E85F" />
+  <string src="Nuevos datos guardados" id="msg_new_saveddata" />
   <string src="Guardar" id="msg_save" />
-  <string src="Guardado." id="0xD4124B4C" />
-  <string src="¿Quieres guardar los datos?" id="0xE385CA9B" />
+  <string src="Guardado." id="msg_save_completed" />
+  <string src="¿Quieres guardar los datos?" id="msg_save_data_conf" />
   <string src="Guardando..." id="msg_saving" />
   <string src="Guardando...&#xA;No apagues el sistema ni cierres la aplicación." id="0x461CAB40" />
   <string src="Tamaño" id="msg_size" />
-  <string src="¿Quieres cargar estos datos guardados?" id="0xA87F8405" />
-  <string src="¿Quieres sobrescribir estos datos guardados?" id="0x5DA6CA98" />
+  <string src="¿Quieres cargar estos datos guardados?" id="msg_this_saveddata_load_conf" />
+  <string src="¿Quieres sobrescribir estos datos guardados?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Actualizado" id="msg_updated" />
   <string src="-" id="msg_value_none" />
 </stringset>

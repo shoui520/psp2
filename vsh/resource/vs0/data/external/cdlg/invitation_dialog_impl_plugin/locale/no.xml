@@ -1,48 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Legg til mottaker" id="0xF92C8D5D" />
+  <string src="Legg til mottaker" id="msg_add_to" />
   <string src="Legg til" id="msg_add_vb" />
   <string src="Allerede brukt" id="msg_already_used" />
   <string src="*" id="msg_asterisk" />
   <string src="Kan ikke bli med i denne spilløkten nå.&#xA;Vennligst prøv igjen senere." id="0xE5278FA5" />
-  <string src="Meldingen du oppretter vil bli slettet.&#xA;Vil du fortsette?" id="0x08502E93" />
+  <string src="Meldingen du oppretter vil bli slettet.&#xA;Vil du fortsette?" id="msg_delete_draft_message_conf" />
   <string src="Sendt fra et PS3™-system." id="0x415CD0EE" />
   <string src="Rediger" id="msg_edit_vb" />
   <string src="Forløpt tid" id="msg_elapsed_time" />
   <string src="Forløpt tid: %1" id="0x8C111A52" />
-  <string src="Tast inn online-ID-en." id="0x5705C250" />
+  <string src="Tast inn online-ID-en." id="msg_enter_onlineid" />
   <string src="Kan ikke legge til en blokkert spiller til mottakere." id="0xB84276B7" />
   <string src="Kan ikke invitere spillere fordi spilløkten er avsluttet." id="0x1DD3CE6E" />
-  <string src="Kan ikke vise all informasjon.&#xA;Denne meldingen er for stor." id="0xF2EB0383" />
+  <string src="Kan ikke vise all informasjon.&#xA;Denne meldingen er for stor." id="msg_error_display_message_size_over" />
   <string src="Kunne ikke bli med i spilløkten.&#xA;Spilløkten eksisterer ikke." id="0xC13237B6" />
-  <string src="Lite arbeidsminne er ledig." id="0x07E31811" />
-  <string src="Du kan bare legge ved opptil %1 filer i en melding." id="0x9A7FBA71" />
-  <string src="Filene du prøver å sende har blitt slettet." id="0x0FF29FE2" />
+  <string src="Lite arbeidsminne er ledig." id="msg_error_low_system_memory" />
+  <string src="Du kan bare legge ved opptil %1 filer i en melding." id="msg_error_message_attachment_number_over" />
+  <string src="Filene du prøver å sende har blitt slettet." id="msg_error_message_file_deleted" />
   <string src="Den vedlagte filen er for stor." id="msg_error_message_file_size_over" />
-  <string src="Følgende online-ID er ikke registrert.&#xA;Kontroller at du har skrevet inn riktig online-ID." id="0x74D14C19" />
-  <string src="Kunne ikke oppdatere." id="0x5514BA2D" />
-  <string src="Kunne ikke sende meldingen." id="0x2C7000CB" />
-  <string src="Kunne ikke sende meldingen.&#xA;Din [Sendt]-mappe er full." id="0xA4C7852C" />
-  <string src="Denne meldingen er for stor." id="0x9D708FCB" />
+  <string src="Følgende online-ID er ikke registrert.&#xA;Kontroller at du har skrevet inn riktig online-ID." id="msg_error_message_wrong_online_id" />
+  <string src="Kunne ikke oppdatere." id="msg_error_refresh_failed" />
+  <string src="Kunne ikke sende meldingen." id="msg_error_send_message" />
+  <string src="Kunne ikke sende meldingen.&#xA;Din [Sendt]-mappe er full." id="msg_error_send_message_sent_full" />
+  <string src="Denne meldingen er for stor." id="msg_error_send_message_size_over" />
   <string src="Denne filen er ikke kompatibel med programmet." id="0xF98E171F" />
   <string src="Utløper %1" id="msg_expire_variable" />
   <string src="Venner" id="msg_friends" />
   <string src="Venners venner" id="msg_friends_of_friends" />
   <string src="Fra" id="msg_from" />
-  <string src="Dette elementet er ikke lenger tilgjengelig." id="0xD248462C" />
+  <string src="Dette elementet er ikke lenger tilgjengelig." id="msg_invalid_this_file" />
   <string src="Kun inviterte spillere" id="msg_invited_players_only" />
   <string src="Bli med i denne spilløkten" id="0x8B86CCB8" />
   <string src="Meldinger" id="msg_messages" />
   <string src="Du har mottatt en invitasjon." id="0x8CEF111B" />
   <string src="Online-ID" id="msg_online_id" />
-  <string src="Skriv inn mellom 3 og 16 tegn." id="0xE38ABDC6" />
-  <string src="Du kan bruke bokstaver, tall, bindestrek (-) og understrek (_)." id="0xF95C5E43" />
-  <string src="Det første tegnet må være en bokstav." id="0x780F5C22" />
+  <string src="Skriv inn mellom 3 og 16 tegn." id="msg_online_id_notice12" />
+  <string src="Du kan bruke bokstaver, tall, bindestrek (-) og understrek (_)." id="msg_online_id_notice2" />
+  <string src="Det første tegnet må være en bokstav." id="msg_online_id_notice3" />
   <string src="Gruppe" id="msg_party_party" />
   <string src="Spillere: %1" id="0xAC30F199" />
   <string src="Spillere i spilløkten" id="0x06FA09E9" />
   <string src="Du kan ikke bli med i denne spilløkten fra dette systemet." id="0xCDB7ACFA" />
-  <string src="Vennligst skriv inn online-IDen på nytt, og sørg for at den tilfredsstiller følgende krav:" id="0x61E9A49C" />
+  <string src="Vennligst skriv inn online-IDen på nytt, og sørg for at den tilfredsstiller følgende krav:" id="msg_reenter_online_id_conditions" />
   <string src="Delt spillehistorikk" id="msg_shared_play_history" />
   <string src="Start dette spillet" id="msg_start_this_game" />
   <string src="Status" id="msg_status" />

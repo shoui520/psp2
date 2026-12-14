@@ -5,14 +5,14 @@
   <string src="為了啟用此記憶卡的[自動上傳保存資料]，需立即將保存資料上傳至線上儲存空間。&#xA;確定要繼續嗎？" id="0x54749B26" />
   <string src="確定要取消複製嗎？" id="msg_cancel_copy_conf" />
   <string src="正使用行動網路連線。&#xA;若要傳送檔案較大的內容，建議您使用Wi-Fi傳送。" id="0xEAC623C8" />
-  <string src="確定要複製保存資料嗎？" id="0xC4E4056A" />
+  <string src="確定要複製保存資料嗎？" id="msg_copy_conf" />
   <string src="將目前選擇的內容複製至線上儲存空間。" id="0xFA5A0133" />
   <string src="將目前選擇的內容複製至本主機。" id="0x1E07F787" />
   <string src="複製中……" id="msg_copying" />
   <string src="下載保存資料" id="0x2F2CEEC7" />
-  <string src="下載" id="0xA3C8EA77" />
+  <string src="下載" id="msg_download_vb" />
   <string src="有權" id="msg_eligible" />
-  <string src="電池的剩餘充電量已逐漸降低。&#xA;建議連接交流電轉換器充電後，再進行此項操作。" id="0x164188BF" />
+  <string src="電池的剩餘充電量已逐漸降低。&#xA;建議連接交流電轉換器充電後，再進行此項操作。" id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="無法與線上儲存空間連線。" id="0xA56B2FDB" />
   <string src="無法複製內容。" id="0x7DB2ECAB" />
   <string src="無法複製以下內容。" id="0xDA61CA71" />
@@ -43,7 +43,7 @@
   <string src="此保存資料禁止複製。" id="msg_saveddata_copy_not_allowed" />
   <string src="此為其他玩者的保存資料。" id="msg_saveddata_other_player_owns" />
   <string src="此保存資料為以下的應用程式所使用。一旦複製，即會覆寫這些應用程式的保存資料。" id="0xAB1B87A7" />
-  <string src="剩下 %1秒" id="0x95954687" />
+  <string src="剩下 %1秒" id="msg_seconds_left_variable" />
   <string src="檔案大小" id="msg_size" />
   <string src="一次傳送的內容若合計大小在%1以上，需以Wi-Fi連線。" id="0x2CA92B34" />
   <string src="獲得獎盃" id="msg_trophy_earning" />

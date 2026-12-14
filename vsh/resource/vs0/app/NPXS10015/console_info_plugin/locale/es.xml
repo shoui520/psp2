@@ -33,7 +33,7 @@
   <string src="Ajustes de reenvío de contenido" id="msg_media_forwarding_settings" />
   <string src="Mensaje" id="msg_message" />
   <string src="1 minuto" id="0x7D9EEEB2" />
-  <string src="%1 minutos" id="0x04A9BD22" />
+  <string src="%1 minutos" id="msg_minutes_variable" />
   <string src="Red móvil" id="msg_mobile_network" />
   <string src="Tipo de NAT" id="msg_nat_type" />
   <string src="No hay historial." id="msg_no_history" />
@@ -61,7 +61,7 @@
   <string src="Información del sistema" id="msg_system_information" />
   <string src="Software del sistema" id="msg_system_software" />
   <string src="Tiempo" id="msg_time" />
-  <string src="Tipo %1" id="0xE1E9CDFA" />
+  <string src="Tipo %1" id="msg_type_variable" />
   <string src="No establecida" id="0x033882EE" />
   <string src="Actualizar" id="msg_update_vb" />
   <string src="Subida" id="msg_upload" />

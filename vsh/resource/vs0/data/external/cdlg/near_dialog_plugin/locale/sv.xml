@@ -2,12 +2,12 @@
 <stringset>
   <string src="Avbryt" id="msg_cancel_vb" />
   <string src="Avbryter...&#xA;Vänta." id="msg_canceling" />
-  <string src="Data är skadade." id="0x0176210C" />
+  <string src="Data är skadade." id="msg_error_data_corrupted" />
   <string src="Kunde inte hämta platsdata.&#xA;Du måste ansluta PS Vita-systemet till Internet.&#xA;&#xA;Platsdata kan inte hämtas i områden utan Wi-Fi-platstjänster." id="0x1F2B913E" />
   <string src="Kunde inte hämta platsdata.&#xA;Du måste ansluta PS Vita-systemet till Internet eller gå utomhus där störningen är minimal.&#xA;Det kan ta flera minuter att hämta platsdata utan en Internetanslutning." id="0xA249FC93" />
   <string src="Ett fel har inträffat." id="msg_error_occurred" />
-  <string src="Den här tjänsten är inte längre tillgänglig." id="0x57F1E4C6" />
-  <string src="Denna tjänst underhålls för närvarande." id="0xD679B275" />
+  <string src="Den här tjänsten är inte längre tillgänglig." id="msg_error_this_service_closed" />
+  <string src="Denna tjänst underhålls för närvarande." id="msg_error_this_service_maintenance" />
   <string src="Platsdata" id="msg_location_data" />
   <string src="För att hämta platsdata, gå till hemskärmen och välj [Inställningar] &gt; [Nätverk] &gt; [Wi-Fi-inställningar] och slå på [Wi-Fi]." id="0x7EBE715A" />
   <string src="1 mile" id="msg_near_1_mile" />

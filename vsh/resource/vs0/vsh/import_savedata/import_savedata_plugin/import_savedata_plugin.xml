@@ -41,18 +41,18 @@
     <template id="0x19012C58">
       <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
         <layout_box adjust="0, 1" size="736, 0" />
-        <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="0x4112D880" id="dialog_view" snap_anim_time="0">
+        <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="vertical_scroll_bar" id="dialog_view" snap_anim_time="0">
           <layout_hint adjust="0, 1" size="736, 0" />
           <box style="_common_default_style_dialog_box" id="dialog_view_box">
             <layout_box bottom_margin="26" space="16" align="0, 2" top_margin="26" adjust="1, 2" layout_type="1" />
-            <text style="0x67F05A01" id="dialog_text1">
+            <text style="_common_style_dialog_text" id="dialog_text1">
               <layout_hint adjust="0, 2" size="660, 0" />
             </text>
-            <text style="0x67F05A01" id="dialog_text2">
+            <text style="_common_style_dialog_text" id="dialog_text2">
               <layout_hint adjust="0, 2" size="596, 0" />
             </text>
           </box>
-          <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+          <scrollbar style="_common_default_style_scrollbar" id="vertical_scroll_bar" scroll_type="0">
             <layout_hint size="5, 0" />
           </scrollbar>
         </scroll_view>
@@ -67,7 +67,7 @@
     <template id="0xE109A2AF">
       <box style="_common_default_style_dialog_box" id="0xA540DE34">
         <layout_box bottom_margin="12" space="16" top_margin="12" adjust="2, 2" layout_type="1" id="default" />
-        <button style="_common_default_style_dialog_button" id="0x5049F5E4">
+        <button style="_common_default_style_dialog_button" id="dialog_button1">
           <layout_hint adjust="2, 2" id="default" />
         </button>
         <text style="0x7103D7EE" id="0x54ED69CB">
@@ -84,12 +84,12 @@
       </box>
     </template>
     <template fast_open="1" id="0x0DF26202">
-      <group id="0x3F523875">
+      <group id="widget_group_apptitle">
         <layout_hint size="660, 124, 0" />
-        <plane style="0xB2CE9442" id="0x08CBD18B">
+        <plane style="0xB2CE9442" id="widget_plane_app_icon">
           <layout_hint align="1, 0, 0" pos="-330, 0, 0" size="64, 64, 0" />
         </plane>
-        <text style="0xDDED4061" id="0x6D547DEE">
+        <text style="0xDDED4061" id="widget_text_apptitle">
           <layout_hint align="1, 0, 0" adjust="0, 2, 0" pos="-266, 0, 0" size="532, 0, 0" />
         </text>
       </group>
@@ -113,7 +113,7 @@
           <plane style="0xB2CE9442" id="0x654F723C">
             <layout_hint align="1, 0, 0" pos="-330, 0, 0" size="64, 64, 0" />
           </plane>
-          <text style="0xDDED4061" id="0x6D547DEE">
+          <text style="0xDDED4061" id="widget_text_apptitle">
             <layout_hint align="1, 0, 0" pos="-266, 0, 0" size="532, 0, 0" />
           </text>
         </box>
@@ -122,9 +122,9 @@
     <template id="template_dialog_list_view">
       <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
         <layout_box bottom_margin="12" layout_type="2" adjust="0, 1" top_margin="0" size="736, 0" />
-        <list_view style="_common_style_list_view_transparent" w_sbar_v="0x4112D880" id="dialog_list_view">
+        <list_view style="_common_style_list_view_transparent" w_sbar_v="vertical_scroll_bar" id="dialog_list_view">
           <layout_hint adjust="0, 1" size="736, 0" />
-          <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+          <scrollbar style="_common_default_style_scrollbar" id="vertical_scroll_bar" scroll_type="0">
             <layout_hint adjust="0, 1" size="5, 0" />
           </scrollbar>
         </list_view>
@@ -145,12 +145,12 @@
       </box>
     </template>
     <template id="0x1E585E49">
-      <group id="0x3F523875">
+      <group id="widget_group_apptitle">
         <layout_hint align="0, 0, 0" size="596, 96, 0" />
-        <plane style="0xB2CE9442" id="0x08CBD18B">
+        <plane style="0xB2CE9442" id="widget_plane_app_icon">
           <layout_hint align="1, 0, 0" pos="-330, 0, 0" size="64, 64, 0" />
         </plane>
-        <text style="0xDDED4061" id="0x6D547DEE">
+        <text style="0xDDED4061" id="widget_text_apptitle">
           <layout_hint align="1, 0, 0" adjust="0, 2, 0" pos="-266, 0, 0" size="532, 0, 0" />
         </text>
       </group>

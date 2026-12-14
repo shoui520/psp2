@@ -19,7 +19,7 @@
   <string src="Criar pasta" id="msg_create_folder" />
   <string src="Os marcadores selecionados serão excluídos." id="0x548E79E8" />
   <string src="Excluir cookies" id="msg_delete_cookies" />
-  <string src="Todos os cookies serão excluídos." id="0x9588C750" />
+  <string src="Todos os cookies serão excluídos." id="msg_delete_cookies_conf" />
   <string src="Editar" id="msg_edit_vb" />
   <string src="Habilitar Flash® Player" id="msg_enable_flash_player" />
   <string src="Habilitar JavaScript" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="Não foi possível limpar o histórico." id="0x9C88E2D7" />
   <string src="Não é possível criar mais pastas." id="0x1FB564E1" />
   <string src="Não foi possível excluir alguns marcadores." id="0x70D19287" />
-  <string src="Não é possível mostrar a página." id="0xE31B13AA" />
+  <string src="Não é possível mostrar a página." id="msg_error_display_page" />
   <string src="Não é possível mostrar a página.&#xA;Para mostrar a página, tente fechar o seguinte aplicativo." id="0x526227F6" />
   <string src="Não foi possível salvar." id="msg_error_save" />
   <string src="Histórico" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="Não há nenhum marcador." id="0xB8AD56AB" />
   <string src="Não há histórico." id="msg_no_history" />
   <string src="Abrir em uma nova janela" id="msg_open_in_new_window" />
-  <string src="Abrir" id="0x113068C8" />
+  <string src="Abrir" id="msg_open_vb" />
   <string src="Segurança" id="msg_pc_security" />
   <string src="Salvar imagem" id="msg_save_image" />
   <string src="Pesquisar" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="Configurações" id="msg_settings" />
   <string src="Compartilhar no Twitter" id="msg_share_on_twitter" />
   <string src="Classificar" id="msg_sort" />
-  <string src="Iniciar" id="0xDB6A2C26" />
+  <string src="Iniciar" id="msg_start_vb" />
   <string src="Trend Micro Web Security" id="msg_trendmicro" />
   <string src="Usar ponteiro" id="msg_use_pointer" />
   <string src="Se você pressionar os botões L ou R enquanto toca na tela, será exibido um ponteiro sob o seu dedo. Quando você tirar seu dedo da tela, o local que estiver sob o ponteiro será selecionado." id="0xB4A12CEE" />

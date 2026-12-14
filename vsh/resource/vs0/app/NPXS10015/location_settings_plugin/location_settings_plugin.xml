@@ -30,7 +30,7 @@
   </texturetable>
   <templatetable>
     <template id="template_list">
-      <file_list style="0x7038364B" id="list">
+      <file_list style="_common_style_file_list_transparent" id="list">
         <layout_hint align="0, 0" size="960, 448" id="landscape" pos="0, 0" />
       </file_list>
     </template>

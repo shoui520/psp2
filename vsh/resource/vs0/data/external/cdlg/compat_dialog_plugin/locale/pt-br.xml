@@ -70,7 +70,7 @@
   <string src="O jogo atual será reiniciado e o disco %1 será iniciado." id="0xE09DA907" />
   <string src="Controle direito" id="msg_right_stick" />
   <string src="Deseja salvar esta captura de tela no cartão de memória?" id="0xA797D183" />
-  <string src="Salvando...&#xA;Aguarde." id="0x626B14CA" />
+  <string src="Salvando...&#xA;Aguarde." id="msg_saving_pls_wait" />
   <string src="Modo de tela" id="msg_screen_mode" />
   <string src="Captura de tela" id="msg_screenshot" />
   <string src="Selecione um botão." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="Não é possível trocar o disco.&#xA;O jogo não pediu para você trocar o disco. Para iniciar o jogo em um disco diferente, selecione [Reiniciar jogo]." id="0xC9FBAEA6" />
   <string src="Não é possível trocar o disco.&#xA;Para iniciar o jogo em um disco diferente, selecione [Reiniciar jogo]." id="0xDC48BDF1" />
   <string src="Trocar modos" id="0xBA0FB414" />
-  <string src="Deseja substituir esses dados salvos?" id="0x5DA6CA98" />
+  <string src="Deseja substituir esses dados salvos?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Ajuste de volume" id="msg_volume_adjustment" />
   <string src="Zoom" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

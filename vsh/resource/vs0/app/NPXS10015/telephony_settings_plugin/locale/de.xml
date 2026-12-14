@@ -40,7 +40,7 @@
   <string src="Einstellungen Mobiles Netzwerk" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="Es gibt keine Hinweise." id="0xABBF7526" />
-  <string src="Nicht verbunden.&#xA;[Flugmodus] ist eingeschaltet." id="0x72209FA4" />
+  <string src="Nicht verbunden.&#xA;[Flugmodus] ist eingeschaltet." id="msg_not_connected_airplanemode" />
   <string src="Hinweise des Netzanbieters" id="msg_operator_notices" />
   <string src="Du kannst eine Verbindung nur dann herstellen, wenn der Anbieter eine Roaming-Vereinbarung mit dem ausgewählten Anbieter hat.&#xA;Abhängig von dem betreffenden Vertrag fallen möglicherweise Roaming-Gebühren an. Weitere Informationen sind vom Mobilfunkanbieter erhältlich." id="0x3AD1333A" />
   <string src="Anbieter-Einstellungen" id="msg_operator_settings" />

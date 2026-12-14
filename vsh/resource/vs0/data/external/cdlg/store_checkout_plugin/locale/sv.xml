@@ -10,7 +10,7 @@
   <string src="Adress 1" id="msg_address1" />
   <string src="Adress 2" id="msg_address2" />
   <string src="Adress 3" id="msg_address3" />
-  <string src="Det här beloppet kommer att dras från huvudkontots plånbok." id="0x38FA8C69" />
+  <string src="Det här beloppet kommer att dras från huvudkontots plånbok." id="msg_amount_removed_master_account_wallet" />
   <string src="När du prenumererar på den här tjänsten aktiveras alternativet [Lägg till pengar automatiskt]. Om det inte finns tillräckligt med pengar i din plånbok när prenumerationen ska förnyas automatiskt överförs pengar automatiskt från kreditkortet som är kopplat till kontot (åtminstone den lägsta tilläggssumman överförs). Mer information finns i Tjänstevillkoren/Användaravtalet.&#xA;Du kan ändra den här inställningen genom att gå till [Hantering av transaktioner] &gt; [Inställningar för automatisk överföring av pengar] när köpet har slutförts." id="0xB195D146" />
   <string src="Det här innehållet laddas automatiskt ned till det här systemet efter %1.&#xA;&#xA;Om du inte vill ladda ned det automatiskt går du till [Nedladdningslista], väljer [Alternativ] för det här innehållet och stänger av [Ladda ned automatiskt]." id="0x02E16068" />
   <string src="Det här innehållet laddas automatiskt ned till det här systemet efter %1." id="0x33EA8B31" />
@@ -20,7 +20,7 @@
   <string src="" id="0x376AAC43" />
   <string src="Välj hur du vill lägga till pengar." id="0x39193667" />
   <string src="Stad" id="msg_city" />
-  <string src="Bekräfta" id="0x1D41314F" />
+  <string src="Bekräfta" id="msg_confirm_kakutei" />
   <string src="Förbeställ och betala" id="0xA941BC32" />
   <string src="Genom att välja [Förbeställ och betala] godkänner du att förbeställningen genomförs i enlighet med Tjänstevillkoren. Din plånbok kommer att debiteras mellan %1 och %2. Läs avsnittet &quot;Hälsovarningar&quot; innan du använder det här innehållet." id="0xBCCFF9A6" />
   <string src="Beställ och betala" id="msg_confirm_purchase" />
@@ -51,13 +51,13 @@
   <string src="Nedladdningslista" id="msg_download_list" />
   <string src="Om du vill kontrollera nedladdningens status trycker du på PS-knappen och pekar därefter på notisindikator i skärmens övre högra hörn." id="0xF6F43670" />
   <string src="Om du vill kontrollera nedladdningens status trycker du på PS-knappen och väljer sedan notisindikatorn i skärmens övre högra hörn." id="0xA58EFE2C" />
-  <string src="Ladda ned" id="0xA3C8EA77" />
+  <string src="Ladda ned" id="msg_download_vb" />
   <string src="Laddar ned...&#xA;Ta inte ut PS Vita-kortet." id="msg_downloading_notice" />
   <string src="Skriv in ditt lösenord." id="msg_enter_password" />
   <string src="Avsnitt %1" id="0x8800E40B" />
   <string src="Kunde inte aktivera det här systemet.&#xA;Försök igen senare." id="0xFE9FF86A" />
   <string src="Kunde inte lägga till pengar i plånboken." id="0x3BB785E2" />
-  <string src="Du måste ange en giltig e-postadress." id="0x84A8F1B0" />
+  <string src="Du måste ange en giltig e-postadress." id="msg_error_address_invalid" />
   <string src="Det här innehållet är inte tillgängligt på grund av åldersbegränsningar." id="0xC5C27BF9" />
   <string src="Kan inte lägga till pengar.&#xA;Högsta tillåtna tilläggssumma kommer att överskridas." id="0x7626CC76" />
   <string src="Det här innehållet kan inte laddas ned på nytt." id="0x69350AA6" />
@@ -110,7 +110,7 @@
   <string src="Hälsovarningar" id="msg_health_warnings" />
   <string src="Det finns inte tillräckligt med pengar i plånboken.&#xA;Vill du lägga till pengar i plånboken?" id="0x6C04DFF8" />
   <string src="Kontakta oss / Sekretesspolicy / Tjänstevillkor / Hälsovarningar" id="0xB5E543A9" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="Det finns inte tillräckligt med ledigt utrymme på minneskortet.&#xA;Du behöver minst %1 mer utrymme för att ladda ner det här innehållet.&#xA;&#xA;Om du går in i redigeringsläget på hemskärmen kan du ta bort oanvända applikationer. Innan du tar bort applikationer kan du kopiera dem till ett PS3™-system eller en PC med [Innehållshanterare]." id="0xD5728300" />
   <string src="%1 minuter kvar" id="msg_minutes_left_variable" />
   <string src="MM" id="msg_mm" />
@@ -142,7 +142,7 @@
   <string src="Vill du dela ett meddelande på Facebook om den produkt du har köpt?" id="0x20267A09" />
   <string src="Vill du lägga upp ditt köp av den här produkten som en aktivitet?&#xA;Om du gör det kommer det att delas med den grupp med spelare du har ställt in i [Inställningar] &gt; [PlayStation™Network] &gt; [Sekretessinställningar]." id="0x905DD1C4" />
   <string src="Köpbekräftelse" id="msg_purchase_confirmation" />
-  <string src="* Använd minst åtta tecken och kombinera siffror och bokstäver" id="0x0D7F17E3" />
+  <string src="* Använd minst åtta tecken och kombinera siffror och bokstäver" id="msg_pw_notice12_short" />
   <string src="Du måste avsluta spelet du spelar för att göra detta." id="0x26FCB046" />
   <string src="Lös in koder" id="msg_redeem_codes" />
   <string src="Skriv in PlayStation™Network Card-numret eller kampanjkoden." id="0x8A5918D1" />
@@ -155,8 +155,8 @@
   <string src="Välj vilket belopp som ska läggas till." id="0xD6AD5C0A" />
   <string src="Villkor för användning av programvaran" id="msg_software_usage_terms_scee" />
   <string src="Delstat/provins" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="Spel" id="msg_store_game" />
   <string src="Video" id="msg_store_video" />
   <string src="" id="0x5AC3451D" />

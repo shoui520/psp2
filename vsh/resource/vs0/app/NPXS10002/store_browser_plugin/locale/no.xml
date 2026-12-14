@@ -25,7 +25,7 @@
   <string src="Legg til beløp automatisk" id="0x83E21783" />
   <string src="Hvis du slår på denne innstillingen, vil beløp bli lagt til lommeboken automatisk fra kredittkortet ditt når lommeboken ikke har stort nok beløp for å fornye et abonnement eller betale for en forhåndsbestilling." id="0x9E0FFEE6" />
   <string src="Automatisk fornyelse har blitt avbrutt.&#xA;(Tjenesten vil være tilgjengelig for bruk til den utløper.)" id="0x1E9B278D" />
-  <string src="Automatisk fornyelse har blitt startet på nytt." id="0x31B2B81E" />
+  <string src="Automatisk fornyelse har blitt startet på nytt." id="msg_automatic_renewal_restarted" />
   <string src="Avatar" id="msg_avatar" />
   <string src="Tilbake" id="msg_back" />
   <string src="Faktureringsinformasjon" id="msg_billing_information" />
@@ -40,7 +40,7 @@
   <string src="Velg hvordan du vil legge til beløp." id="0x39193667" />
   <string src="By" id="msg_city" />
   <string src="" id="0x078858ED" />
-  <string src="Bekreft" id="0x1D41314F" />
+  <string src="Bekreft" id="msg_confirm_kakutei" />
   <string src="Koble til nettverk" id="msg_connect_to_network" />
   <string src="" id="0xF6302672" />
   <string src="Innholdet fungerer ikke" id="msg_content_does_not_work" />
@@ -48,14 +48,14 @@
   <string src="Leieperioden for dette produktet er %1 dager. Innholdet kan imidlertid kun spilles i %2 timer etter den første avspillingen.&#xA;For detaljer kan du se Tjenestevilkår/Brukeravtale." id="0x260BE884" />
   <string src="Fortsett" id="0xE575FEFD" />
   <string src="Meldinger om opphavsrett og varemerke" id="msg_copyright_trademark_notice" />
-  <string src="United Kingdom" id="0x2D573DE2" />
-  <string src="Hong Kong" id="0x2F720F1F" />
-  <string src="Ireland" id="0x3F8DA13C" />
-  <string src="Japan" id="0xB73DB4AD" />
+  <string src="United Kingdom" id="msg_country_gb_psn" />
+  <string src="Hong Kong" id="msg_country_hk_psn" />
+  <string src="Ireland" id="msg_country_ie_psn" />
+  <string src="Japan" id="msg_country_jp_psn" />
   <string src="Bostedsland/-område" id="msg_country_residence" />
-  <string src="Singapore" id="0x9CCC4EF8" />
-  <string src="Taiwan" id="0x2350C28E" />
-  <string src="United States" id="0xBF90EE87" />
+  <string src="Singapore" id="msg_country_sg_psn" />
+  <string src="Taiwan" id="msg_country_tw_psn" />
+  <string src="United States" id="msg_country_us_psn" />
   <string src="Kredittkort" id="msg_credit_card" />
   <string src="For å bruke dette innholdet må du først lagre faktureringsinformasjonen i kontoen din.&#xA;Vil du lagre faktureringsinformasjonen?" id="0xB245E547" />
   <string src="Utløpsdato" id="0xB2652B02" />
@@ -81,15 +81,15 @@
   <string src="Last ned automatisk" id="msg_download_automatically" />
   <string src="For å laste ned kan du gå til [Nedlastingsliste]." id="0x7F4A477F" />
   <string src="Nedlastingsliste" id="msg_download_list" />
-  <string src="Nedlast" id="0xA3C8EA77" />
+  <string src="Nedlast" id="msg_download_vb" />
   <string src="Avslutt" id="msg_end" />
   <string src="Skriv inn passordet ditt." id="msg_enter_password" />
   <string src="Episode %1" id="0x8800E40B" />
   <string src="Dette innholdet er ikke tilgjengelig på grunn av aldersgrense." id="0xC5C27BF9" />
   <string src="Du må koble til et nettverk for å bruke dette programmet." id="0x5F5F9E4B" />
-  <string src="Du må logge på PlayStation™Network for å bruke dette programmet." id="0xF7B36199" />
+  <string src="Du må logge på PlayStation™Network for å bruke dette programmet." id="msg_error_application_signin_required" />
   <string src="Kan ikke legge til beløp.&#xA;Maksimum beløp vil bli overskredet." id="0x7626CC76" />
-  <string src="Informasjonen du tastet inn kan ikke brukes." id="0x305E6DDF" />
+  <string src="Informasjonen du tastet inn kan ikke brukes." id="msg_error_cannot_use_information" />
   <string src="Dette innholdet kan ikke nedlastes igjen." id="0x69350AA6" />
   <string src="Kredittkortet er ikke lenger gyldig.&#xA;Vennligst bruk et annet kredittkort." id="0xD284CD71" />
   <string src="Kunne ikke laste ned.&#xA;Kunne ikke aktivere dette systemet. Vennligst prøv igjen senere." id="0x2F91F6E4" />
@@ -165,12 +165,12 @@
   <string src="HD" id="msg_hd" />
   <string src="Helseadvarsler" id="msg_health_warnings" />
   <string src="Språk" id="msg_language" />
-  <string src="Kinesisk" id="0x729AF59F" />
+  <string src="Kinesisk" id="msg_language_cn" />
   <string src="Kinesisk - Forenklet" id="msg_language_cn_s" />
   <string src="Kinesisk - Tradisjonell" id="msg_language_cn_t" />
   <string src="Tysk" id="msg_language_de" />
   <string src="Dansk" id="msg_language_dk" />
-  <string src="Engelsk" id="0xA7E3318F" />
+  <string src="Engelsk" id="msg_language_en" />
   <string src="Spansk" id="msg_language_es" />
   <string src="Finsk" id="msg_language_fi" />
   <string src="Fransk" id="msg_language_fr" />
@@ -199,10 +199,10 @@
   <string src="Tilbakebetaling til lommebok" id="0xD74D5D1F" />
   <string src="Kontakt oss / Personvernerklæring / Tjenestevilkår / Helseadvarsler" id="0xB5E543A9" />
   <string src="Lengde" id="0xE7CA5B11" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="" id="0x85B820BB" />
   <string src="Det er ikke nok ledig plass på minnekortet.&#xA;Hvis du vil laste ned dette innholdet, behøves det minst %1 mer ledig plass.&#xA;&#xA;Med redigeringsmodus på hjem-skjermen, kan du slette ubrukte programmer. Før du sletter programmer, kan du kopiere dem til et PS3™-system eller en PC som bruker [Innholdsadministrator]." id="0xD5728300" />
-  <string src="%1 minutter" id="0x04A9BD22" />
+  <string src="%1 minutter" id="msg_minutes_variable" />
   <string src="Navn" id="msg_name" />
   <string src="Neste" id="msg_next" />
   <string src="Neste fornyelsesdato" id="0x24E19407" />
@@ -244,7 +244,7 @@
   <string src="Vil du dele en artikkel på Facebook om innholdet du vurderte?" id="0x5DFB7C26" />
   <string src="Publisert" id="msg_published" />
   <string src="Kjøp til utsalgspris" id="msg_purchase_at_retail_price" />
-  <string src="* Bruk minst åtte tegn som består av både bokstaver og tall" id="0x0D7F17E3" />
+  <string src="* Bruk minst åtte tegn som består av både bokstaver og tall" id="msg_pw_notice12_short" />
   <string src="Bedøm innholdet ved å tildele et antall stjerner.&#xA;Jo flere stjerner, jo høyere bedømming." id="msg_rate_info" />
   <string src="Hvis du kjøper dette innholdet, kan du vurdere det." id="0x539B5795" />
   <string src="Vurder" id="0x855117E3" />
@@ -285,18 +285,18 @@
   <string src="Påloggings-ID" id="msg_signin_id" />
   <string src="Størrelse" id="msg_size" />
   <string src="Start" id="msg_start" />
-  <string src="Start" id="0xDB6A2C26" />
+  <string src="Start" id="msg_start_vb" />
   <string src="Begynner" id="msg_starts" />
   <string src="Delstat/Fylke" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="PlayStation®Store er GRATIS* å besøke og er det eneste stedet du kan laste ned nye og eksklusive spill, spilltillegg, trailere og GRATIS avspillbare demoer. Få mer for ditt PS Vita-system og besøk PlayStation®Store i dag.&#xA;* Internett-forbindelse nødvendig." id="0x62AE4001" />
   <string src="" id="0x53D5C0D9" />
   <string src="Spill" id="msg_store_game" />
   <string src="Video" id="msg_store_video" />
   <string src="Abonnement" id="msg_subscription" />
   <string src="Tekster" id="msg_subtitles" />
-  <string src="Du må oppdatere systemprogramvaren." id="0xE8E8C3D2" />
+  <string src="Du må oppdatere systemprogramvaren." id="msg_system_software_update_required" />
   <string src="" id="0xC4DA12FC" />
   <string src="Tjenestevilkår og Brukeravtale" id="msg_tosua" />
   <string src="Transaksjonshistorikk" id="msg_transaction_history" />

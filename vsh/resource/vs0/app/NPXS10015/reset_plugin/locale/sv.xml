@@ -4,12 +4,12 @@
   <string src="Enheter" id="msg_accessories" />
   <string src="Tillbaka" id="msg_back" />
   <string src="Rensa dynamisk ordlista" id="msg_clear_learning_dictionary" />
-  <string src="Om du rensar den dynamiska ordlistan kommer ord som lagts till automatiskt av det här systemet medan du skriver att raderas." id="0xD894E452" />
-  <string src="Rensa" id="0xD33E7243" />
+  <string src="Om du rensar den dynamiska ordlistan kommer ord som lagts till automatiskt av det här systemet medan du skriver att raderas." id="msg_clear_learning_dictionary_conf" />
+  <string src="Rensa" id="msg_clear_vb" />
   <string src="Systemet kommer att stänga alla aktiva applikationer.&#xA;Vill du fortsätta?" id="msg_close_applications_conf" />
   <string src="Datum och tid" id="msg_date_time" />
   <string src="Avaktivering slutförd." id="0xE42FC6C5" />
-  <string src="Kunde inte rensa den dynamiska ordlistan." id="0xE9DE113C" />
+  <string src="Kunde inte rensa den dynamiska ordlistan." id="msg_error_clear_learning_dictionary" />
   <string src="Kunde inte formatera." id="msg_error_format" />
   <string src="Kunde inte formatera.&#xA;Det här systemet startar om." id="0xD74FBAA8" />
   <string src="Det finns inget minneskort isatt." id="msg_error_no_mc" />
@@ -18,13 +18,13 @@
   <string src="Alla data på minneskortet kommer att raderas.&#xA;Är du säker på att du vill fortsätta?" id="0xBFC9F606" />
   <string src="Om du formaterar ett minneskort raderas alla data på minneskortet." id="0x5246DD9E" />
   <string src="Formatera" id="msg_format_restore" />
-  <string src="Format" id="0x7C91B1AA" />
+  <string src="Format" id="msg_format_vb" />
   <string src="Formatering slutförd.&#xA;Det här systemet startas om." id="0xDBCD0C43" />
   <string src="Formaterar...&#xA;Ta inte ut minneskortet och stäng inte av systemet." id="0xA5B3C266" />
   <string src="Hemskärm" id="msg_home_screen" />
   <string src="Internt minneskort" id="msg_internal_memory_card" />
   <string src="Språk" id="msg_language" />
-  <string src="Den dynamiska ordlistan har rensats." id="0x736EBEF3" />
+  <string src="Den dynamiska ordlistan har rensats." id="msg_learning_dictionary_cleared" />
   <string src="Platsdata" id="msg_location_data" />
   <string src="Nätverk" id="msg_network" />
   <string src="Nästa" id="msg_next" />
@@ -36,14 +36,14 @@
   <string src="Det här systemet startas om." id="msg_restart_system" />
   <string src="Återställ inställningarna" id="msg_restore_settings" />
   <string src="Inställningarna kommer att återställas till standardvärdena.&#xA;Är du säker på att du vill fortsätta?" id="msg_restore_settings_conf" />
-  <string src="Om du återställer inställningarna återställs följande inställningar till standardvärdena." id="0x758DBD23" />
+  <string src="Om du återställer inställningarna återställs följande inställningar till standardvärdena." id="msg_restore_settings_info" />
   <string src="Återställ det här systemet" id="msg_restore_system" />
   <string src="Inställningarna kommer att återställas till standardvärdena och alla data i lagringsminnet raderas.&#xA;Är du säker på att du vill fortsätta?" id="msg_restore_system_conf" />
   <string src="Det här systemet är aktiverat med ett Sony Entertainment Network-konto. Om du återställer det här systemet kommer du inte att kunna avaktivera det senare.&#xA;&#xA;Vill du avaktivera det här systemet innan du återställer?" id="0x36194D69" />
-  <string src="Om du återställer det här systemet återställs inställningarna till standardvärdena och alla data i lagringsminnet raderas." id="0xF84A5CC3" />
-  <string src="Återställ" id="0xC87291EE" />
+  <string src="Om du återställer det här systemet återställs inställningarna till standardvärdena och alla data i lagringsminnet raderas." id="msg_restore_system_info" />
+  <string src="Återställ" id="msg_restore_vb" />
   <string src="Återställningen slutförd.&#xA;Vill du formatera minneskortet också?" id="0x635CAC6F" />
-  <string src="Återställningen slutförd.&#xA;Det här systemet startas om." id="0x141C70C5" />
+  <string src="Återställningen slutförd.&#xA;Det här systemet startas om." id="msg_restored_restart_system" />
   <string src="Återställer...&#xA;Stäng inte av systemet." id="msg_restoring_notice" />
   <string src="Ljud och bildskärm" id="msg_sound_display" />
   <string src="Startskärm" id="msg_start_screen" />

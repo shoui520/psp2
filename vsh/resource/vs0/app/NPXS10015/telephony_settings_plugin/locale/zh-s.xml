@@ -40,7 +40,7 @@
   <string src="移动网络设定" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="没有最新资讯。" id="0xABBF7526" />
-  <string src="未连接。&#xA;正处于[飞行模式]。" id="0x72209FA4" />
+  <string src="未连接。&#xA;正处于[飞行模式]。" id="msg_not_connected_airplanemode" />
   <string src="运营商的通知" id="msg_operator_notices" />
   <string src="您的运营商与所选择的运营商之间必须已签订漫游协议，方可进行连接。&#xA;此外，根据您的服务合约规定，可能需支付漫游费用。详情请联系您的移动网络运营商。" id="0x3AD1333A" />
   <string src="运营商设定" id="msg_operator_settings" />

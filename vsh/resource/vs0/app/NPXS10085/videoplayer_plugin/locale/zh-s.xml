@@ -28,7 +28,7 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="变更设备" id="msg_change_device" />
   <string src="章节" id="msg_chapter" />
-  <string src="章节 %1" id="0x81B49FD7" />
+  <string src="章节 %1" id="msg_chapter_variable" />
   <string src="隐藏式字幕" id="msg_closed_captioning" />
   <string src="连续播放" id="msg_continuous_playback" />
   <string src="青色" id="msg_cyan" />
@@ -56,10 +56,10 @@
   <string src="1分钟间隔" id="msg_interval_1min" />
   <string src="%1分钟间隔" id="msg_interval_min" />
   <string src="%1秒钟间隔" id="msg_interval_sec" />
-  <string src="中文" id="0x729AF59F" />
+  <string src="中文" id="msg_language_cn" />
   <string src="德语" id="msg_language_de" />
   <string src="丹麦语" id="msg_language_dk" />
-  <string src="英语" id="0xA7E3318F" />
+  <string src="英语" id="msg_language_en" />
   <string src="西班牙语" id="msg_language_es" />
   <string src="芬兰语" id="msg_language_fi" />
   <string src="法语" id="msg_language_fr" />
@@ -93,7 +93,7 @@
   <string src="字幕语言" id="msg_subtitle_language" />
   <string src="字幕设定" id="msg_subtitle_settings" />
   <string src="进行此操作将结束以下PS TV正在使用的应用程序。&#xA;要继续吗？" id="msg_teleport_close_following_application_conf" />
-  <string src="类型 %1" id="0xE1E9CDFA" />
+  <string src="类型 %1" id="msg_type_variable" />
   <string src="%1%%" id="msg_variable_percent" />
   <string src="%1秒" id="0xB48942BE" />
   <string src="若视频影像中没有常用语言，将以既有的原始语言开始播放。" id="msg_video_language_setting_info" />

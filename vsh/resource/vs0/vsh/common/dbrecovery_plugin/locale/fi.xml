@@ -8,7 +8,7 @@
   <string src="Virhe on tapahtunut.&#xA;Joitain sovelluksia ei voi näyttää." id="0x6208FEB0" />
   <string src="Jotta voit käyttää tätä muistikorttia, sinun on päivitettävä käyttöjärjestelmä.&#xA;&#xA;Voit käyttää tätä muistikorttia tässä järjestelmässä kuitenkin vain, jos alustat sen. Alusta muistikortti siirtymällä aloitusnäyttöön ja valitsemalla [Asetukset] &gt; [Alusta] &gt; [Alusta muistikortti]." id="0x1FE56E02" />
   <string src="Kaikki muistikortin tiedot poistetaan.&#xA;Oletko varma, että haluat jatkaa?" id="0xBFC9F606" />
-  <string src="Alusta" id="0x7C91B1AA" />
+  <string src="Alusta" id="msg_format_vb" />
   <string src="Alustus suoritettu.&#xA;Tämä järjestelmä käynnistyy uudelleen." id="0xDBCD0C43" />
   <string src="Alustetaan...&#xA;Älä poista muistikorttia tai sammuta järjestelmää." id="0xA5B3C266" />
   <string src="Tämän järjestelmän tietojen tallennussijainti vaihtuu sisäisestä muistikortista irrotettavaksi muistikortiksi." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="Jotta voit käyttää tätä muistikorttia tässä järjestelmässä, yhdistä järjestelmä tiliin, joka on yhdistetty muistikorttiin, ja käynnistä sitten tämä järjestelmä uudelleen." id="0x9B588507" />
   <string src="Tietokantaa rakennetaan uudelleen...&#xA;Älä sammuta järjestelmää." id="msg_rebuilding_database_do_not_power_off" />
   <string src="Tili voidaan yhdistää siirtymällä aloitusnäyttöön ja valitsemalla [Asetukset] &gt; [PlayStation™Network]." id="0xE9E96D14" />
-  <string src="%1 sekuntia jäljellä" id="0x95954687" />
+  <string src="%1 sekuntia jäljellä" id="msg_seconds_left_variable" />
   <string src="Siirretään tietoja...&#xA;Kun siirto on valmis, tämä järjestelmä käynnistyy automaattisesti uudelleen." id="0xC26807BB" />
   <string src="Päivitetään tietokantaa...&#xA;Älä sammuta järjestelmää." id="0xBD7F478E" />
-  <string src="Onko tämä tilisi?" id="0xEA6B1DF5" />
+  <string src="Onko tämä tilisi?" id="msg_your_account_conf" />
 </stringset>

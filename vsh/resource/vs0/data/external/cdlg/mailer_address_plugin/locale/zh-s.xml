@@ -12,7 +12,7 @@
   <string src="联系人列表" id="msg_contact_list" />
   <string src="若删除此CardDAV账号，添加在此CardDAV账号上的联系人也将从主机内存中被删除。&#xA;要继续吗？" id="0x775DEEF8" />
   <string src="删除所选联系人。&#xA;部分联系人也会从CardDAV账号的服务器上被删除。" id="0xAE684A86" />
-  <string src="删除选择的联系人。" id="0x689F4D1C" />
+  <string src="删除选择的联系人。" id="msg_delete_contact_conf" />
   <string src="删除此CardDAV账号" id="msg_delete_this_carddav_account" />
   <string src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" id="msg_directbar" />
   <string src="编辑" id="msg_edit_vb" />
@@ -22,9 +22,9 @@
   <string src="1个联系人最多可添加%1个Email地址。" id="0xC8F9E3BB" />
   <string src="Email地址" id="msg_email_addresses" />
   <string src="无法添加更多CardDAV账号。" id="0x193D6E5E" />
-  <string src="无法删除部分联系人。" id="0x9F737982" />
-  <string src="请输入姓名和Email地址。" id="0xE5A28731" />
-  <string src="无法更新。" id="0x5514BA2D" />
+  <string src="无法删除部分联系人。" id="msg_error_delete_some_contacts" />
+  <string src="请输入姓名和Email地址。" id="msg_error_enter_name_mailaddress" />
+  <string src="无法更新。" id="msg_error_refresh_failed" />
   <string src="此CardDAV账号已被添加。" id="0xA80498C0" />
   <string src="无法更新服务器上的联系人。" id="0x5186B12C" />
   <string src="名" id="msg_first_name" />
@@ -42,5 +42,5 @@
   <string src="联系人正在与服务器同步…" id="0x829E1871" />
   <string src="要编辑此CardDAV账号的详细设定吗？" id="0xBD83C0A0" />
   <string src="本主机" id="msg_this_system" />
-  <string src="よみ" id="0x013E66FF" />
+  <string src="よみ" id="msg_yomi" />
 </stringset>

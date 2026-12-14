@@ -23,7 +23,7 @@
   <string src="USB kablosu kullanarak kablosuz kontrol cihazını bağlayın ve ardından PS düğmesine basın." id="0x53FEF4C8" />
   <string src="PlayStation®TV -järjestelmän näytöt näkyvät rajatulla alueella.&#xA;&#xA;Säädä aluetta niin, että se sopii TV-ruudulle." id="msg_display_area_settings_guide_systemtv_ae" />
   <string src="Vahvista" id="msg_enter" />
-  <string src="Valitse kieli." id="0x693724D1" />
+  <string src="Valitse kieli." id="msg_lang_select" />
   <string src="Seuraava" id="msg_next" />
   <string src="Pienennä" id="0xEBC1859B" />
   <string src="Suurenna" id="0x496E7D63" />

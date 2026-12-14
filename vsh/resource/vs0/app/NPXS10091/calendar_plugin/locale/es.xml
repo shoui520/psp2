@@ -2,7 +2,7 @@
 <stringset>
   <string src="Cuenta" id="msg_account" />
   <string src="Agrega una cuenta de CalDAV." id="msg_add_caldav_account" />
-  <string src="Agregar un calendario" id="0x8117D1CC" />
+  <string src="Agregar un calendario" id="msg_add_calender" />
   <string src="Toca y mantén el dedo en una franja horaria para añadir un evento allí." id="0xDEBE7753" />
   <string src="Selecciona una franja horaria y mantén pulsado el botón %1 para agregar un evento allí." id="0x1AE65E2F" />
   <string src="Eliminar de Favoritos" id="0xB97FED8B" />
@@ -15,15 +15,15 @@
   <string src="Aplicación" id="msg_application" />
   <string src="Autorizar de nuevo" id="0xA6FD1D6D" />
   <string src="Atrás" id="msg_back" />
-  <string src="・" id="0x2537055E" />
+  <string src="・" id="msg_bullet" />
   <string src="Se han eliminado los siguientes calendarios porque sus proveedores cancelaron esos servicios." id="0x3AFE7DC3" />
-  <string src="Calendario" id="0xA7FFF65F" />
+  <string src="Calendario" id="msg_calender" />
   <string src="Color del calendario" id="0x2E1DB659" />
   <string src="Guardar y gestionar los calendarios en el sistema." id="0x745CC50A" />
   <string src="Mostrar los eventos relacionados con PlayStation® en tu calendario." id="0x2B4B0E29" />
   <string src="Sincronizar con los servicios de calendario que estás usando." id="0x0D0202D2" />
   <string src="Gestionar calendarios" id="0x1569EBCF" />
-  <string src="Servicios de calendario" id="0xD36DCC00" />
+  <string src="Servicios de calendario" id="msg_calender_services" />
   <string src="Servicios de calendario (Google)" id="0xE21F95C2" />
   <string src="Servicios de calendario (otro)" id="0x33786187" />
   <string src="Calendario para guardar en el sistema" id="0xE29970D6" />
@@ -50,7 +50,7 @@
   <string src="Editar" id="msg_edit_vb" />
   <string src="Termina" id="msg_ends" />
   <string src="Introduce un nombre para el calendario que se guardará en el sistema, por ejemplo Privado, Trabajo o Personal." id="0x370C09F6" />
-  <string src="Introduce el ID online." id="0x5705C250" />
+  <string src="Introduce el ID online." id="msg_enter_onlineid" />
   <string src="Introduce la contraseña de la cuenta de CalDAV." id="msg_enter_password_caldav" />
   <string src="La base de datos de la aplicación de calendario está dañada.&#xA;¿Quieres formatear la base de datos?" id="0x90EB8549" />
   <string src="Ya hay un calendario con el mismo nombre." id="0x7C6117D9" />
@@ -61,7 +61,7 @@
   <string src="Este evento ya no existe." id="0x9868C67E" />
   <string src="No se pueden agregar más eventos." id="0x33E7232D" />
   <string src="La información introducida no es correcta." id="msg_error_information_incorrect" />
-  <string src="El siguiente ID online no está registrado.&#xA;Comprueba que el ID online que has introducido es correcto." id="0x74D14C19" />
+  <string src="El siguiente ID online no está registrado.&#xA;Comprueba que el ID online que has introducido es correcto." id="msg_error_message_wrong_online_id" />
   <string src="Necesitas una tarjeta de memoria para usar esta aplicación." id="0x5197ACEA" />
   <string src="Ha ocurrido un error." id="msg_error_occurred" />
   <string src="No se ha podido sincronizar con los siguientes servicios de calendario:" id="0xB80B2EA0" />
@@ -88,7 +88,7 @@
   <string src="Google" id="msg_google" />
   <string src="Información" id="msg_information" />
   <string src="Configuración inicial" id="msg_initial_setup" />
-  <string src="La configuración inicial ha finalizado." id="0xA8AEBA2F" />
+  <string src="La configuración inicial ha finalizado." id="msg_initial_setup_completed" />
   <string src="Hay una base de datos de la aplicación de calendario de otro sistema PS Vita o sistema PS TV guardada en la tarjeta de memoria.&#xA;Para usar [Calendario] con esta tarjeta de memoria, debes formatear la base de datos de la aplicación de calendario en esta tarjeta de memoria.&#xA;¿Quieres formatear la base de datos?" id="0xF12FEFAE" />
   <string src="No hay suficiente espacio libre en la tarjeta de memoria." id="msg_mc_full" />
   <string src="%1 minutos restantes" id="msg_minutes_left_variable" />
@@ -115,8 +115,8 @@
   <string src="Nuevo" id="msg_new" />
   <string src="Siguiente" id="msg_next" />
   <string src="No" id="msg_no" />
-  <string src="No hay calendarios." id="0x5DD71CE2" />
-  <string src="No hay eventos." id="0x61A2FCDD" />
+  <string src="No hay calendarios." id="msg_no_calendar" />
+  <string src="No hay eventos." id="msg_no_events" />
   <string src="No hay resultados de la búsqueda." id="msg_no_matching_results" />
   <string src="Ninguna" id="msg_none" />
   <string src="Notificación" id="0xBA6188D7" />
@@ -126,10 +126,10 @@
   <string src="Hace 1 hora" id="0x0989E4AB" />
   <string src="1 hora antes" id="msg_one_hour_before" />
   <string src="ID online" id="msg_online_id" />
-  <string src="Introduce entre 3 y 16 caracteres." id="0xE38ABDC6" />
-  <string src="Puedes usar letras, números, guiones (-) y guiones bajos (_)." id="0xF95C5E43" />
-  <string src="El primer carácter debe ser una letra." id="0x780F5C22" />
-  <string src="No uses tu contraseña como ID online." id="0x27C40C12" />
+  <string src="Introduce entre 3 y 16 caracteres." id="msg_online_id_notice12" />
+  <string src="Puedes usar letras, números, guiones (-) y guiones bajos (_)." id="msg_online_id_notice2" />
+  <string src="El primer carácter debe ser una letra." id="msg_online_id_notice3" />
+  <string src="No uses tu contraseña como ID online." id="msg_online_id_notice7" />
   <string src="Otro" id="msg_other" />
   <string src="Grupo" id="msg_party_party" />
   <string src="Lugar" id="msg_place" />
@@ -141,7 +141,7 @@
   <string src="¡Nuevo!&#xA;Eventos relacionados con PlayStation®" id="0xDE64C427" />
   <string src="PlayStation®Store" id="0x444B9D9F" />
   <string src="Contraseña" id="msg_pw" />
-  <string src="Vuelve a introducir el ID online y asegúrate de que cumple los siguientes requisitos:" id="0x61E9A49C" />
+  <string src="Vuelve a introducir el ID online y asegúrate de que cumple los siguientes requisitos:" id="msg_reenter_online_id_conditions" />
   <string src="¿Quieres eliminar también las repeticiones de este evento?" id="0x5B00DD35" />
   <string src="Se repite" id="0x1EB983BE" />
   <string src="S" id="msg_saturday_1letter" />
@@ -165,7 +165,7 @@
   <string src="D" id="msg_sunday_1letter" />
   <string src="Dom" id="msg_sunday_3letters" />
   <string src="Domingo" id="msg_sunday_cap" />
-  <string src="Sincronizar con los servicios de calendario" id="0x738EE19E" />
+  <string src="Sincronizar con los servicios de calendario" id="msg_sync_with_calender_services" />
   <string src="Sincronizar automáticamente con los servicios de calendario" id="msg_sync_with_calender_services_automatically" />
   <string src="Sincronizando..." id="msg_syncing" />
   <string src="Con esta aplicación puedes realizar las siguientes acciones:" id="0xCEB795D7" />

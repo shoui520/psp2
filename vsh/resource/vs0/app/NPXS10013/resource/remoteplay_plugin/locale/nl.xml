@@ -151,7 +151,7 @@
   <string src="Selecteer op het PS4™-systeem [Instellingen] &gt; [Verbindingsinstellingen voor Remote Play] &gt; [Apparaat toevoegen] en voer in het volgende veld het nummer in dat wordt weergegeven:" id="0x48C77813" />
   <string src="Hoog" id="msg_quality_high" />
   <string src="Achter-touchpad" id="msg_rear_touch_pad" />
-  <string src="Registreren" id="0x2225E0F2" />
+  <string src="Registreren" id="msg_register_vb" />
   <string src="Bezig met registreren..." id="0xF83D2B89" />
   <string src="Remote Play" id="msg_remote_play" />
   <string src="Kon niet met het PS4™-systeem verbinden.&#xA;Als je Remote Play wilt starten, sluit dan applicaties en functies op het PS4™-systeem die niet met Remote Play kunnen worden gebruikt." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="Hoog (720p)" id="0x24F1BCFB" />
   <string src="Laag (360p)" id="0xA62E5364" />
   <string src="Standaard (540p)" id="0xD33C9F72" />
-  <string src="Als je de instellingen herstelt worden de instellingen voor deze applicatie teruggezet naar de standaardwaarden." id="0xCD11DFE0" />
+  <string src="Als je de instellingen herstelt worden de instellingen voor deze applicatie teruggezet naar de standaardwaarden." id="msg_restore_application_settings_info" />
   <string src="Instellingen herstellen" id="msg_restore_settings" />
-  <string src="Herstellen" id="0xC87291EE" />
-  <string src="Herstellen voltooid." id="0xCC9C1DF9" />
+  <string src="Herstellen" id="msg_restore_vb" />
+  <string src="Herstellen voltooid." id="msg_restored" />
   <string src="Het zoeken is overgeslagen. Je moet het PS4™-systeem handmatig registreren op dit systeem.&#xA;&#xA;Selecteer op het PS4™-systeem [Instellingen] &gt; [Verbindingsinstellingen voor Remote Play] &gt; [Apparaat toevoegen] en voer in het volgende veld het nummer in dat wordt weergegeven." id="0x9ADC864B" />
   <string src="Bezig met zoeken naar het PS4™-systeem..." id="msg_searching_ps4" />
   <string src="Bezig met zoeken in de buurt..." id="0x19551EC9" />

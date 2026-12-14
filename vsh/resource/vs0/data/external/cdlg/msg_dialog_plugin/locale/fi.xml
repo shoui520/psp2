@@ -25,7 +25,7 @@
   <string src="Haetaan sijaintitietoja...&#xA;Odota hetki." id="msg_obtaining_location_data" />
   <string src="Valokuvat" id="msg_photos" />
   <string src="Yritä uudelleen" id="msg_retry_vb" />
-  <string src="Tämän sovelluksen chat- ja viestitysominaisuuksien käyttöä ei sallita tilillesi." id="0xA1C22C6D" />
+  <string src="Tämän sovelluksen chat- ja viestitysominaisuuksien käyttöä ei sallita tilillesi." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Et voi käyttää PlayStation™Network-verkon ominaisuuksia tässä sovelluksessa ikärajoitusten vuoksi." id="0x8F07A8DC" />
   <string src="Sisältöä ei ole vielä saatavilla." id="0xE0B62D22" />
 </stringset>

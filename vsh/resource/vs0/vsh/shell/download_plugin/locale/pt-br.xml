@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Deseja cancelar o download?" id="0x2F994F56" />
-  <string src="Deseja cancelar esse download?" id="0x8973C036" />
-  <string src="O seguinte aplicativo será fechado." id="0xDBD996D0" />
+  <string src="Deseja cancelar o download?" id="msg_cancel_content_download_conf" />
+  <string src="Deseja cancelar esse download?" id="msg_cancel_download_conf" />
+  <string src="O seguinte aplicativo será fechado." id="msg_close_following_application" />
   <string src="Para fazer o download, vá até a [Lista de downloads]." id="0x7F4A477F" />
   <string src="Uma conexão Wi-Fi é necessária para fazer o download desse conteúdo." id="0x79FFD62E" />
   <string src="Fazendo download..." id="msg_downloading" />
@@ -20,9 +20,9 @@
   <string src="Faltam %1 minutos" id="msg_minutes_left_variable" />
   <string src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" id="0x07EBF66D" />
   <string src="Tempo de execução do pacote do PSM" id="msg_psm_runtime" />
-  <string src="Faltam %1 segundos" id="0x95954687" />
+  <string src="Faltam %1 segundos" id="msg_seconds_left_variable" />
   <string src="Faça o download dos dados de expansão novamente." id="0x6C570743" />
   <string src="Para instalar esses dados de expansão, abra a tela LiveArea™ desse aplicativo e inicie o aplicativo." id="0x6FC5BC4A" />
   <string src="Atualização do sistema" id="msg_system_update" />
-  <string src="Deseja fechar o aplicativo e executar a atualização?" id="0x7E5BFA07" />
+  <string src="Deseja fechar o aplicativo e executar a atualização?" id="msg_update_close_application_conf" />
 </stringset>

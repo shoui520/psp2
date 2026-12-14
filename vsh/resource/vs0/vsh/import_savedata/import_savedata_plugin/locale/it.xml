@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="La seguente applicazione sarà chiusa." id="0xDBD996D0" />
+  <string src="La seguente applicazione sarà chiusa." id="msg_close_following_application" />
   <string src="Non esistono dati salvati utilizzabili con questa applicazione.&#xA;Se i dati salvati che vuoi usare si trovano su una scheda PS Vita, seleziona l'icona &quot;importa dati salvati&quot; nella schermata LiveArea™." id="0x1B884F44" />
   <string src="Per eseguire questa operazione, devi inserire una scheda di memoria in questo sistema." id="0xF022D7C1" />
   <string src="Per utilizzare dati salvati da altre applicazioni, devi inserire una scheda di memoria in questo sistema." id="0x9A7F2947" />

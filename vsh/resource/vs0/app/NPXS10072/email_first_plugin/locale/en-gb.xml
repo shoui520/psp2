@@ -14,5 +14,5 @@
   <string src="The database must be rebuilt.&#xA;It may take some time to rebuild the database." id="0x9BBC0F9E" />
   <string src="Close and restart the application." id="0xF0D8EAA1" />
   <string src="Format the email application database." id="0x89C2D46C" />
-  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="%1 Seconds Left" id="msg_seconds_left_variable" />
 </stringset>

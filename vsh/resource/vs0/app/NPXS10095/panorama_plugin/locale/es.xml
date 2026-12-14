@@ -3,13 +3,13 @@
   <string src="¿Quieres cancelar la creación de una imagen panorámica?" id="0xDB8748F7" />
   <string src="Creando una imagen panorámica..." id="msg_creating_panoramic_image" />
   <string src="No se ha podido crear una imagen panorámica." id="0x0EA63FB7" />
-  <string src="Queda poca memoria de sistema." id="0x07E31811" />
+  <string src="Queda poca memoria de sistema." id="msg_error_low_system_memory" />
   <string src="No se ha podido acceder a la tarjeta de memoria." id="0xC1DD3600" />
   <string src="Necesitas una tarjeta de memoria para usar esta aplicación.&#xA;Con una tarjeta de memoria, podrás sacar fotos mediante la cámara de este sistema e importar imágenes desde un sistema PS3™ o un PC." id="0x0937BB56" />
   <string src="No se pueden obtener los datos de ubicación.&#xA;Debes conectar el sistema a Internet y luego seleccionar [Reintentar].&#xA;&#xA;Los datos de ubicación no se podrán obtener en zonas sin servicios de ubicación Wi-Fi." id="0x1F2B913E" />
   <string src="No se pueden obtener los datos de ubicación.&#xA;Debes conectar el sistema a Internet o salir al exterior donde las interferencias serán mínimas, y luego seleccionar [Reintentar].&#xA;La obtención de datos de ubicación sin conexión a Internet puede tardar varios minutos." id="0xA249FC93" />
   <string src="Ha ocurrido un error." id="msg_error_occurred" />
-  <string src="No se puede mostrar esta imagen." id="0x35F8E580" />
+  <string src="No se puede mostrar esta imagen." id="msg_error_play_this_image" />
   <string src="No se ha podido guardar la imagen." id="0x640EE6A7" />
   <string src="La orientación del sistema no es correcta." id="0xEE40D220" />
   <string src="Formato libre" id="0x667764E6" />
@@ -37,7 +37,7 @@
   <string src="Superpón los bordes de las fotos aproximadamente 1/3 y pulsa el botón R." id="0x5F8198E0" />
   <string src="Alinea la vista para que quepa en el marco." id="0x682CAB4D" />
   <string src="Vertical" id="msg_vertical" />
-  <string src="Crea una imagen panorámica vertical tomando hasta %1 fotos." id="0x7F406F43" />
+  <string src="Crea una imagen panorámica vertical tomando hasta %1 fotos." id="msg_vertical_info" />
   <string src="Alto y ancho" id="0x394E64BA" />
   <string src="Crea una imagen panorámica alta y ancha tomando hasta %1 fotos." id="0xEBB43374" />
 </stringset>

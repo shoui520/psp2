@@ -16,7 +16,7 @@
           </text>
         </box>
       </plane>
-      <plane_button sound="0x20EF7A84" style="0xB032E738" id="button_close_menu">
+      <plane_button sound="_common_sound_plane_button_cancel" style="_common_style_close_button" id="button_close_menu">
         <layout_hint align="1, 2" size="46, 46" pos="7, -7" anchor="1, 2" id="0xDA39A3EE" />
       </plane_button>
     </template>
@@ -26,7 +26,7 @@
     <template fast_open="1" id="list_view_top_menu_template">
       <plane style="_common_style_plane_transparent" id="list_view_clip_area">
         <layout_hint size="0, 480, 0" align="0, 1, 0" adjust="1, 0" id="landscape" pos="0, -272, 0" />
-        <list_view sound="0x48919590" style="list_view_style" id="list_view_top_menu">
+        <list_view sound="_common_sound_list_view" style="list_view_style" id="list_view_top_menu">
           <layout_hint align="0, 2, 0" pos="0, 0, 0" id="0xDA39A3EE" adjust="1, 0" anchor="0, 2, 0" size="0, 480, 0" />
         </list_view>
       </plane>
@@ -56,7 +56,7 @@
           <text style="style_text_list_item_2nd" id="list_item_2nd_text">
             <layout_hint align="2, 0, 0" pos="-95, 0, 0" id="0xDA39A3EE" adjust="2, 2, 0" anchor="2, 0" size="250, 40, 0" />
           </text>
-          <plane style="0xC72CF1D7" id="0xF190F14C">
+          <plane style="style_plane_triangle" id="list_item_triangle">
             <layout_hint align="2, 0, 0" pos="-95, 0, 0" id="0xDA39A3EE" adjust="2, 2, 0" anchor="2, 0" size="50, 50, 0" />
           </plane>
         </button>
@@ -131,14 +131,14 @@
           </busyindicator>
         </box>
       </plane>
-      <plane_button sound="0x20EF7A84" style="0xB032E738" id="button_close_menu">
+      <plane_button sound="_common_sound_plane_button_cancel" style="_common_style_close_button" id="button_close_menu">
         <layout_hint align="1, 2" size="46, 46" pos="7, -7" anchor="1, 2" id="0xDA39A3EE" />
       </plane_button>
     </template>
     <template fast_open="1" id="list_view_correspondent_list_template">
       <plane style="_common_style_plane_transparent" id="list_view_clip_area">
         <layout_hint size="0, 480, 0" align="0, 1, 0" adjust="1, 0" id="landscape" pos="0, -272, 0" />
-        <list_view sound="0x48919590" style="list_view_style" id="list_view_top_menu">
+        <list_view sound="_common_sound_list_view" style="list_view_style" id="list_view_top_menu">
           <layout_hint align="0, 2, 0" pos="0, 0, 0" id="0xDA39A3EE" adjust="1, 0" anchor="0, 2, 0" size="0, 480, 0" />
         </list_view>
         <text style="style_text_header" id="text_list_view_correspondent_list_title">
@@ -147,7 +147,7 @@
       </plane>
     </template>
     <template fast_open="1" id="read_manual_page_template">
-      <list_view sound="0x48919590" style="list_view_style" id="list_view_top_menu">
+      <list_view sound="_common_sound_list_view" style="list_view_style" id="list_view_top_menu">
         <layout_hint adjust="1, 1" id="0xDA39A3EE" pos="0, 0, 0" />
       </list_view>
       <plane style="style_manual_bg" id="manual_bg">
@@ -253,7 +253,7 @@
     <style_plane color="1, 1, 1, 1" id="style_list_indicator" planeobj="obj_plane">
       <planeobj id="obj_plane" />
     </style_plane>
-    <style_plane id="0xC72CF1D7" planeobj="plane_obj">
+    <style_plane id="style_plane_triangle" planeobj="plane_obj">
       <planeobj texture0="0x1845D10D" id="plane_obj" />
     </style_plane>
   </styletable>

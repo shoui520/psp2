@@ -38,7 +38,7 @@
   <string src="Rekisteröi laite" id="msg_register_device" />
   <string src="Laite on rekisteröity." id="0x1261602B" />
   <string src="Laitteen, jota olet yhdistämässä, on oltava rekisteröity tämän järjestelmän kanssa." id="0x13F923AB" />
-  <string src="Rekisteröi" id="0x2225E0F2" />
+  <string src="Rekisteröi" id="msg_register_vb" />
   <string src="Rekisteröidään...&#xA;Odota hetki." id="msg_registering" />
   <string src="Valitse laite, johon yhteys muodostetaan." id="msg_select_device" />
   <string src="Valitse menetelmä, jolla yhteys muodostetaan laitteeseen." id="0x1A651D5E" />

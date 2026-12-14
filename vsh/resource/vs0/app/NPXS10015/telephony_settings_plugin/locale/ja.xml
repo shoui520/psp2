@@ -40,7 +40,7 @@
   <string src="モバイルネットワーク設定" id="msg_mobile_network_settings" />
   <string src="mopera U(定額)" id="msg_moperau_flat_jp" />
   <string src="お知らせはありません。" id="0xABBF7526" />
-  <string src="接続していません。&#xA;[機内モード]がオンになっています。" id="0x72209FA4" />
+  <string src="接続していません。&#xA;[機内モード]がオンになっています。" id="msg_not_connected_airplanemode" />
   <string src="オペレーターからのお知らせ" id="msg_operator_notices" />
   <string src="ご利用のオペレーターが、選択したオペレーターとローミング契約を結んでいる場合にだけ接続できます。&#xA;また、ご契約の内容により、ローミング料金が請求される場合があります。詳しくはご利用のモバイルネットワークオペレーターにお問い合わせください。" id="0x3AD1333A" />
   <string src="オペレーター設定" id="msg_operator_settings" />

@@ -5,7 +5,7 @@
   <string src="%1 アルバム" id="msg_albums_variable" />
   <string src="すべて" id="msg_all" />
   <string src="アーティスト" id="msg_artists" />
-  <string src="電池残量が少なくなっています。&#xA;ACアダプターを接続してください。" id="0x64E52B14" />
+  <string src="電池残量が少なくなっています。&#xA;ACアダプターを接続してください。" id="msg_battlevel_low_connect_acadaptor" />
   <string src="接続している機器を変更すると、完了していないコピーはキャンセルされます。&#xA;よろしいですか？" id="msg_bg_copy_change_connecting_device" />
   <string src="ただいまバックグラウンドでコピーできません。" id="msg_bg_copy_fail_copy_continue" />
   <string src="コピー先に類似したファイルがある場合、ファイルのコピーはスキップされます。また、同じ名前のプレイリストがある場合も、プレイリストのコピーはスキップされます。" id="msg_bg_copy_file_playlist" />
@@ -13,7 +13,7 @@
   <string src="コピーをキャンセルしますか？" id="msg_cancel_copy_conf" />
   <string src="削除をキャンセルしますか？" id="msg_cancel_delete_conf" />
   <string src="キャンセル" id="msg_cancel_vb" />
-  <string src="変更" id="0xC42E7497" />
+  <string src="変更" id="msg_change_vb" />
   <string src="すべて解除" id="msg_clear_all" />
   <string src="PS3™またはパソコンと接続する必要があります。" id="msg_connect_ps3_pc" />
   <string src="PS3™、nasne™、またはパソコンと接続する必要があります。" id="msg_connect_ps3_pc_nasne" />
@@ -38,7 +38,7 @@
   <string src="ポップス" id="msg_eq_pops" />
   <string src="ユニーク" id="msg_eq_unique" />
   <string src="イコライザー" id="msg_equalizer" />
-  <string src="電池残量が少なくなっています。&#xA;ACアダプターを接続して充電してから、この操作をすることをおすすめします。" id="0x164188BF" />
+  <string src="電池残量が少なくなっています。&#xA;ACアダプターを接続して充電してから、この操作をすることをおすすめします。" id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="電池残量が少なくなっています。&#xA;ACアダプターを接続して充電してから、この操作をすることをおすすめします。&#xA;この操作を続けますか？" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
   <string src="機器と接続できませんでした。" id="msg_error_connect_device" />
   <string src="nasne™と接続できませんでした。&#xA;この操作をする前に、[コンテンツ管理]でnasne™と接続できることを確認してください。" id="msg_error_connect_nasne_start_content_manager" />
@@ -107,7 +107,7 @@
   <string src="更新" id="msg_refresh_vb" />
   <string src="リピート" id="msg_repeat" />
   <string src="類似したファイルがあります。" id="msg_same_file_exists" />
-  <string src="残り %1秒" id="0x95954687" />
+  <string src="残り %1秒" id="msg_seconds_left_variable" />
   <string src="すべて選択" id="msg_select_all" />
   <string src="シャッフル" id="msg_shuffle" />
   <string src="シャッフルして再生 (すべて)" id="msg_shuffle_play_all" />

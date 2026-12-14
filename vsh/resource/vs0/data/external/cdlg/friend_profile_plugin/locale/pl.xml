@@ -26,7 +26,7 @@
   <string src="Nie można anulować prośby o dodanie do znajomych." id="0xDF3A52EE" />
   <string src="Nie można wyświetlić więcej stron." id="0x5B08C8FB" />
   <string src="Prośba o dodanie tego znajomego została już anulowana." id="0xF30D6AE0" />
-  <string src="Prośba o dodanie do znajomych została już usunięta." id="0xE26D5D0C" />
+  <string src="Prośba o dodanie do znajomych została już usunięta." id="msg_error_friend_request_deleted" />
   <string src="Nie można dodać więcej znajomych." id="0x42E7DEF4" />
   <string src="Nie można dołączyć do sesji gry." id="0x09D0B5B8" />
   <string src="Nie można dołączyć do sesji gry.&#xA;Sesja gry jest pełna." id="0xA92391CF" />
@@ -54,7 +54,7 @@
   <string src="Chiński - tradycyjny" id="msg_language_cn_t" />
   <string src="Niemiecki" id="msg_language_de" />
   <string src="Duński" id="msg_language_dk" />
-  <string src="Angielski" id="0xA7E3318F" />
+  <string src="Angielski" id="msg_language_en" />
   <string src="Angielski (Wielka Brytania)" id="msg_language_en_uk" />
   <string src="Angielski (Stany Zjednoczone)" id="msg_language_en_us" />
   <string src="Hiszpański (Hiszpania)" id="0x5369E4E9" />

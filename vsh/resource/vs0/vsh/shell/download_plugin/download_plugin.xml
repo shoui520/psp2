@@ -8,7 +8,7 @@
         <group>
           <layout_hint size="0, 6" />
         </group>
-        <button style="_common_default_style_dialog_button" id="0x5049F5E4">
+        <button style="_common_default_style_dialog_button" id="dialog_button1">
           <layout_hint adjust="2, 2" />
         </button>
       </box>
@@ -16,16 +16,16 @@
     <template id="0xF760C804">
       <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
         <layout_box adjust="0, 1" size="736, 0" />
-        <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="0x4112D880" id="dialog_view" snap_anim_time="0">
+        <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="vertical_scroll_bar" id="dialog_view" snap_anim_time="0">
           <layout_hint adjust="0, 1" size="736, 0" />
           <box style="_common_default_style_dialog_box" id="dialog_view_box">
             <layout_box bottom_margin="23" align="0, 2" adjust="1, 2" top_margin="23" layout_type="1" />
-            <text style="0x67F05A01" id="dialog_text1">
+            <text style="_common_style_dialog_text" id="dialog_text1">
               <layout_hint adjust="0, 2" size="660, 0" />
             </text>
             <template_ref id="image" template="0x186409DF" />
           </box>
-          <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+          <scrollbar style="_common_default_style_scrollbar" id="vertical_scroll_bar" scroll_type="0">
             <layout_hint size="5, 0" />
           </scrollbar>
         </scroll_view>

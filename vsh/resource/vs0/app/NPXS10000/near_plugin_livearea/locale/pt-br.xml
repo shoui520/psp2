@@ -14,5 +14,5 @@
   <string src="Excluindo...&#xA;Não desligue o sistema." id="0xEE22330E" />
   <string src="Você pode atualizar novamente em &#xA;1 minuto." id="0xA941CAAA" />
   <string src="Você pode atualizar novamente após &#xA;%1 minutos." id="0x1B6607E5" />
-  <string src="Iniciar" id="0xDB6A2C26" />
+  <string src="Iniciar" id="msg_start_vb" />
 </stringset>

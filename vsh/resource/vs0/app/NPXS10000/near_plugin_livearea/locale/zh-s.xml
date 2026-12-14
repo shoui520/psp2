@@ -14,5 +14,5 @@
   <string src="正在删除所有数据…&#xA;请勿关闭主机电源。" id="0xEE22330E" />
   <string src="还要1分钟&#xA;才能再次进行更新。" id="0xA941CAAA" />
   <string src="还要%1分钟&#xA;才能再次进行更新。" id="0x1B6607E5" />
-  <string src="开始" id="0xDB6A2C26" />
+  <string src="开始" id="msg_start_vb" />
 </stringset>

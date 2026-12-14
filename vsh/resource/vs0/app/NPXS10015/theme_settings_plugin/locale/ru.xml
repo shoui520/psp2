@@ -4,7 +4,7 @@
   <string src="По умолчанию" id="msg_default" />
   <string src="Перейти в режим редактирования" id="msg_enter_edit_mode" />
   <string src="Эти данные не доступны для использования.&#xA;Эти данные принадлежат другому игроку." id="0x72D8731D" />
-  <string src="Недостаточно оперативной памяти." id="0x07E31811" />
+  <string src="Недостаточно оперативной памяти." id="msg_error_low_system_memory" />
   <string src="Этот файл несовместим с этой системой." id="msg_error_unsupported_file" />
   <string src="Фон начального экрана" id="msg_home_screen_backgrounds" />
   <string src="Перейдите в режим редактирования на главном экране, чтобы изменить фон для каждой страницы." id="0xC6ED3F28" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="以下のアプリケーションを終了します。" id="0xDBD996D0" />
+  <string src="以下のアプリケーションを終了します。" id="msg_close_following_application" />
   <string src="このアプリケーションで利用できるセーブデータがありません。&#xA;利用するセーブデータがPS Vitaカードにある場合は、LiveArea™のセーブデータ取り込みアイコンを選んでください。" id="0x1B884F44" />
   <string src="この操作をするには、本機にメモリーカードを入れる必要があります。" id="0xF022D7C1" />
   <string src="他のアプリケーションのセーブデータを利用するには、本機にメモリーカードを入れる必要があります。" id="0x9A7F2947" />

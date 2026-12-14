@@ -12,7 +12,7 @@
   <string src="Vill du avbryta kopieringen?" id="msg_cancel_copy_conf" />
   <string src="Vill du avbryta raderingen?" id="msg_cancel_delete_conf" />
   <string src="Byt enhet" id="msg_change_device" />
-  <string src="Ändra" id="0xC42E7497" />
+  <string src="Ändra" id="msg_change_vb" />
   <string src="Återställ alla" id="msg_clear_all" />
   <string src="Du måste ansluta till ett PS3™-system eller en PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -51,7 +51,7 @@
   <string src="Kunde inte radera vissa spellistor." id="msg_error_delete_some_playlists" />
   <string src="Kunde inte radera det här innehållet." id="0xD0F637B3" />
   <string src="[Avaktivera mikrofon] är på." id="0x5E0A21CE" />
-  <string src="Systemets arbetsminne är lågt." id="0x07E31811" />
+  <string src="Systemets arbetsminne är lågt." id="msg_error_low_system_memory" />
   <string src="Kan inte komma åt minneskortet." id="0xC1DD3600" />
   <string src="Kan inte spela in video.&#xA;Du deltar i ett party med [Party]." id="0x4BB08AF0" />
   <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
@@ -67,7 +67,7 @@
   <string src="Det finns inte tillräckligt med ledigt utrymme på PC:n." id="msg_error_pc_full" />
   <string src="Det finns inte tillräckligt med ledigt utrymme på PC:n.&#xA;Minst %1 mer ledigt utrymme behövs." id="msg_error_pc_full_variable_freespace" />
   <string src="PC:ns lagringsmedium har kopplats ifrån." id="msg_error_pc_storage_media_disconnected" />
-  <string src="Kan inte visa den här bilden." id="0x35F8E580" />
+  <string src="Kan inte visa den här bilden." id="msg_error_play_this_image" />
   <string src="Det finns inte tillräckligt med ledigt utrymme på PS3™-systemet." id="msg_error_ps3_full" />
   <string src="Det finns inte tillräckligt med ledigt utrymme på PS3™-systemet.&#xA;Minst %1 mer ledigt utrymme behövs." id="msg_error_ps3_full_variable_freespace" />
   <string src="Det finns redan en mapp med samma namn." id="0x860651D7" />
@@ -80,7 +80,7 @@
   <string src="Det gick inte att spela upp på PS TV-systemet.&#xA;Det finns inte tillräckligt mycket ledigt utrymme på PS TV-systemet." id="0xA9AACF57" />
   <string src="Du måste uppdatera systemprogramvaran för PS TV-systemet." id="msg_error_transport_update_system_software_necessary" />
   <string src="Den här filen är inte kompatibel med det här systemet." id="msg_error_unsupported_file" />
-  <string src="Videoinspelningen har slutat." id="0x86D1CD03" />
+  <string src="Videoinspelningen har slutat." id="msg_error_video_recording_stopped" />
   <string src="Videoinspelningen har slutat.&#xA;Du kan bara spela in högst %1 minuter video." id="0x1F20582E" />
   <string src="Snabb" id="msg_fast" />
   <string src="Mappar" id="msg_folders" />
@@ -126,9 +126,9 @@
   <string src="Försök igen" id="msg_retry_vb" />
   <string src="Rotera skärm automatiskt" id="msg_rotate_screen_automatically" />
   <string src="De här filerna verkar vara identiska." id="msg_same_file_exists" />
-  <string src="Sparar...&#xA;Vänta." id="0x626B14CA" />
+  <string src="Sparar...&#xA;Vänta." id="msg_saving_pls_wait" />
   <string src="Skärmklipp" id="msg_screenshot" />
-  <string src="%1 sekunder kvar" id="0x95954687" />
+  <string src="%1 sekunder kvar" id="msg_seconds_left_variable" />
   <string src="Skicka via e-post" id="msg_send_by_email" />
   <string src="Skicka med [Meddelanden]" id="0xCE463E1E" />
   <string src="Sepia" id="msg_sepia" />

@@ -5,7 +5,7 @@
   <string src="%1 albums" id="msg_albums_variable" />
   <string src="Tout" id="msg_all" />
   <string src="Artistes" id="msg_artists" />
-  <string src="Le niveau de batterie est faible.&#xA;Connectez l'adaptateur AC." id="0x64E52B14" />
+  <string src="Le niveau de batterie est faible.&#xA;Connectez l'adaptateur AC." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Si vous modifiez le périphérique connecté, les opérations de copie non terminées seront annulées.&#xA;Continuer ?" id="msg_bg_copy_change_connecting_device" />
   <string src="Impossible d'effectuer la copie en arrière-plan pour le moment." id="msg_bg_copy_fail_copy_continue" />
   <string src="Dans le cas d'une copie, si un fichier paraît identique au fichier de destination, il sera ignoré. De même, s'il existe une liste de lecture du même nom que la liste de lecture de destination, elle ne sera pas copiée." id="msg_bg_copy_file_playlist" />
@@ -13,7 +13,7 @@
   <string src="Annuler la copie ?" id="msg_cancel_copy_conf" />
   <string src="Annuler la suppression ?" id="msg_cancel_delete_conf" />
   <string src="Annuler" id="msg_cancel_vb" />
-  <string src="Modifier" id="0xC42E7497" />
+  <string src="Modifier" id="msg_change_vb" />
   <string src="Décocher tout" id="msg_clear_all" />
   <string src="Vous devez vous connecter à un système PS3™ ou à un PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -38,7 +38,7 @@
   <string src="Pop" id="msg_eq_pops" />
   <string src="Unique" id="msg_eq_unique" />
   <string src="Égaliseur" id="msg_equalizer" />
-  <string src="Le niveau de batterie est faible.&#xA;Il est recommandé de brancher l'adaptateur AC et de charger la batterie avant d'effectuer cette opération." id="0x164188BF" />
+  <string src="Le niveau de batterie est faible.&#xA;Il est recommandé de brancher l'adaptateur AC et de charger la batterie avant d'effectuer cette opération." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Le niveau de batterie est faible.&#xA;Il est recommandé de brancher l'adaptateur AC et de charger la batterie avant d'effectuer cette opération.&#xA;Continuer cette opération ?" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
   <string src="La connexion au périphérique a échoué." id="msg_error_connect_device" />
   <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Gestionnaire de contenu] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
@@ -107,7 +107,7 @@
   <string src="Actualiser" id="msg_refresh_vb" />
   <string src="Répétition" id="msg_repeat" />
   <string src="Ces fichiers semblent être identiques." id="msg_same_file_exists" />
-  <string src="%1 secondes restantes" id="0x95954687" />
+  <string src="%1 secondes restantes" id="msg_seconds_left_variable" />
   <string src="Sélectionner tout" id="msg_select_all" />
   <string src="Lecture aléatoire" id="msg_shuffle" />
   <string src="Lecture aléatoire (tout)" id="msg_shuffle_play_all" />

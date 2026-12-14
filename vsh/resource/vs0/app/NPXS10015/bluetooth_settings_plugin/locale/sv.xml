@@ -4,7 +4,7 @@
   <string src="Bluetooth®-funktion" id="msg_bt" />
   <string src="Ljudenhet" id="msg_bt_audio_device" />
   <string src="Enhetens namn" id="msg_bt_device_name" />
-  <string src="Enhetens namn: %1" id="0x17C963B8" />
+  <string src="Enhetens namn: %1" id="msg_bt_device_name_variable" />
   <string src="Inställningar för Bluetooth®-enhet" id="msg_bt_device_settings" />
   <string src="Bluetooth®-enheter" id="msg_bt_devices" />
   <string src="Enhet för mänskligt gränssnitt" id="msg_bt_human_interface_device" />
@@ -24,22 +24,22 @@
   <string src="Trådlös handkontroll för PS3™-system" id="0xD2362A12" />
   <string src="Avbryt anslutning" id="msg_disconnect" />
   <string src="Ange lösennyckel för Bluetooth®-enheten." id="msg_enter_bt_passkey" />
-  <string src="Ange följande lösennyckel på Bluetooth®-enheten och bekräfta din inmatning inom 30 sekunder." id="0xB4C9C269" />
-  <string src="Kunde inte ansluta till Bluetooth®-enheten." id="0x165439C8" />
-  <string src="Kunde inte ansluta till Bluetooth®-enheten.&#xA;Det här systemet kan endast spara %1 Bluetooth®-enheter." id="0x240A5F0A" />
+  <string src="Ange följande lösennyckel på Bluetooth®-enheten och bekräfta din inmatning inom 30 sekunder." id="msg_enter_bt_passkey_bt_device" />
+  <string src="Kunde inte ansluta till Bluetooth®-enheten." id="msg_error_bt_device_connect" />
+  <string src="Kunde inte ansluta till Bluetooth®-enheten.&#xA;Det här systemet kan endast spara %1 Bluetooth®-enheter." id="msg_error_bt_device_connect_bt_device_over" />
   <string src="Kunde inte ansluta till Bluetooth®-enheten.&#xA;Du kan ansluta högst %1 Bluetooth®-enheter samtidigt." id="0x2435EF48" />
   <string src="Kunde inte att ansluta till Bluetooth®-enheten.&#xA;Du kan ansluta högst %1 Bluetooth®-enheter av den typen samtidigt." id="0x72D8ECB4" />
-  <string src="Kunde inte ansluta till Bluetooth®-enheten inom angiven tidsgräns." id="0x2643FD75" />
-  <string src="Kunde inte hitta någon profil som stöds av det här systemet." id="0x6D350B5E" />
-  <string src="Lösennyckeln kan vara felaktig eller din Bluetooth®-enhet kan ha avbrutit anslutningen." id="0xEC65CF7E" />
+  <string src="Kunde inte ansluta till Bluetooth®-enheten inom angiven tidsgräns." id="msg_error_bt_device_connect_timeout" />
+  <string src="Kunde inte hitta någon profil som stöds av det här systemet." id="msg_error_connect_no_supported_profile" />
+  <string src="Lösennyckeln kan vara felaktig eller din Bluetooth®-enhet kan ha avbrutit anslutningen." id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="Prioritera Bluetooth®-enhetens mikrofon" id="msg_mic_priority_bt" />
   <string src="Bluetooth®-enhetens mikrofon kommer att prioriteras framför det här systemets mikrofon." id="msg_mic_priority_bt_info" />
   <string src="Nätverk" id="msg_network" />
   <string src="Inte ansluten." id="msg_not_connected" />
-  <string src="Inte ansluten.&#xA;[Flygplansläge] är aktiverat." id="0x72209FA4" />
+  <string src="Inte ansluten.&#xA;[Flygplansläge] är aktiverat." id="msg_not_connected_airplanemode" />
   <string src="Inte ansluten.&#xA;Det finns inga registrerade Bluetooth®-enheter." id="0x3F059E52" />
-  <string src="För att ansluta trycker du på valfri knapp på Bluetooth®-enheten." id="0x6CAFADE5" />
-  <string src="Lösennyckel: %1" id="0x39FABA98" />
+  <string src="För att ansluta trycker du på valfri knapp på Bluetooth®-enheten." id="msg_operate_bt_device_to_connect" />
+  <string src="Lösennyckel: %1" id="msg_passkey_variable" />
   <string src="Söker..." id="msg_searching" />
   <string src="Okänd" id="msg_unknown" />
   <string src="Trådlösa handkontroller" id="msg_wireless_controllers" />

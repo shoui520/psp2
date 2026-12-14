@@ -24,7 +24,7 @@
   </stringtable>
   <texturetable>
     <texture origsize="3344" src="texture/tex_new.gim" compress="on" id="tex_new" type="texture/gim" />
-    <texture src="texture/0x3F4B5BD9.gim" origsize="5456" div_ratio_h="0.47" compress="on" div_mode="3x3" div_ratio_v="0.33" type="texture/gim" id="0x3F4B5BD9" />
+    <texture src="texture/tex_title_bar.gim" origsize="5456" div_ratio_h="0.47" compress="on" div_mode="3x3" div_ratio_v="0.33" type="texture/gim" id="tex_title_bar" />
     <texture src="texture/tex_new_indicator.gim" origsize="15312" compress="on" margin_v="0, 32" margin_h="30, 0" type="texture/gim" id="tex_new_indicator" />
     <texture origsize="12546" src="texture/tex_psm_runtime.png" type="texture/png" id="tex_psm_runtime" />
     <texture origsize="2768" src="texture/tex_PSF_tm.gim" compress="on" id="tex_PSF_tm" type="texture/gim" />
@@ -43,7 +43,7 @@
     <texture origsize="24560" src="texture/tex_RSA.gim" compress="on" id="tex_RSA" type="texture/gim" />
     <texture origsize="5328" src="texture/tex_app_icon.gim" compress="on" id="tex_app_icon" type="texture/gim" />
     <texture origsize="5328" src="texture/tex_parental_lock_icon.gim" compress="on" id="tex_parental_lock_icon" type="texture/gim" />
-    <texture origsize="7632" src="texture/0x8E189B8F.gim" compress="on" id="0x8E189B8F" type="texture/gim" />
+    <texture origsize="7632" src="texture/tex_refresh.gim" compress="on" id="tex_refresh" type="texture/gim" />
     <texture src="texture/tex_notice_line.gim" origsize="1744" div_ratio_h="0.49" compress="on" margin_v="1" id="tex_notice_line" margin_h="1" type="texture/gim" div_mode="3x3" />
     <texture origsize="7632" src="texture/tex_updater.gim" compress="on" id="tex_updater" type="texture/gim" />
     <texture origsize="6512" src="texture/0x5D38829E.gim" compress="on" id="0x5D38829E" type="texture/gim" />
@@ -70,17 +70,17 @@
       </rich_text>
     </template>
     <template fast_open="1" id="0x326F3C8F">
-      <text style="0x9FE79DC1" id="0x1C527E36">
+      <text style="text_style_base" id="0x1C527E36">
         <layout_hint align="1, 4" adjust="0, 2" size="900, 0" />
       </text>
     </template>
     <template fast_open="1" id="0xA14C1D2A">
       <box style="_common_default_style_dialog_box" id="text_hbox">
         <layout_box size="900" layout_type="2" adjust="0, 2" children_align_y="2" />
-        <text style="0x9FE79DC1" id="bullet">
+        <text style="text_style_base" id="bullet">
           <layout_hint adjust="2, 2" />
         </text>
-        <text style="0x9FE79DC1" id="text">
+        <text style="text_style_base" id="text">
           <layout_hint adjust="1, 2" />
         </text>
       </box>
@@ -116,7 +116,7 @@
     <style_rich_text bg_obj="bg_obj" id="rich_text_style_base">
       <planeobj color="1, 1, 1, 0" id="bg_obj" />
     </style_rich_text>
-    <style_text textobj="textobj" id="0x9FE79DC1">
+    <style_text textobj="textobj" id="text_style_base">
       <textobj color="1, 1, 1, 1" line_pitch="28" font_size="24" id="textobj" word_wrap="1" />
     </style_text>
     <style_text bottom_margin="3" right_margin="0" top_margin="3" left_margin="50" textobj="textobj" id="0xE249B765">

@@ -7,7 +7,7 @@
   <string src="Wybierz, jako priorytetowy czat głosowy dla opcji [Impreza]" id="msg_chat_prioritize_party" />
   <string src="W przypadku wybrania tego ustawienia wejściowy i wyjściowy sygnał czatu głosowego zostanie wyłączony w innych aplikacjach, gdy będziesz na imprezie.&#xA;Podczas używania innej aplikacji można zmienić to ustawienie, naciskając przycisk PS, aż zostanie wyświetlone menu." id="0x5A221362" />
   <string src="Sprawdzanie stanu sesji gry...&#xA;Czekaj." id="0x078246E7" />
-  <string src="Wybierz, kto będzie mógł dołączyć do imprezy." id="0xB750561C" />
+  <string src="Wybierz, kto będzie mógł dołączyć do imprezy." id="msg_choose_who_join_party" />
   <string src="Wyczyść wszystko" id="msg_clear_all" />
   <string src="Połącz z siecią" id="msg_connect_to_network" />
   <string src="Zorganizuj imprezę" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="Wybrana impreza już nie istnieje." id="0xC3B97034" />
   <string src="Brak wolnego miejsca na wybranej imprezie." id="0xC357A8F1" />
   <string src="Nie można nawiązać połączenia z siecią PlayStation™Network." id="0xCFF4C187" />
-  <string src="Nie można wysłać wiadomości." id="0x2C7000CB" />
+  <string src="Nie można wysłać wiadomości." id="msg_error_send_message" />
   <string src="Ulubione i historia" id="0xE455AED0" />
   <string src="Znajomi" id="msg_friends" />
   <string src="Znajomi znajomych" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="Zaproś" id="msg_invite" />
   <string src="Tylko zaproszeni gracze" id="msg_invited_players_only" />
   <string src="Czy chcesz dołączyć do tej imprezy?&#xA;Jeśli dołączysz do imprezy, opuścisz aktualną imprezę." id="0x91032E34" />
-  <string src="Czy chcesz dołączyć do tej gry?" id="0x9E2774FF" />
+  <string src="Czy chcesz dołączyć do tej gry?" id="msg_join_this_game_conf" />
   <string src="Dołączono" id="msg_joined" />
   <string src="Wyrzuć" id="msg_kick_out" />
-  <string src="Wyrzucono Cię z imprezy." id="0x6F9403CF" />
+  <string src="Wyrzucono Cię z imprezy." id="msg_kicked_out_party" />
   <string src="Wyjdź" id="msg_leave" />
   <string src="Czy chcesz opuścić imprezę?" id="0x252B43B6" />
-  <string src="Wysłano" id="0x33C6585F" />
+  <string src="Wysłano" id="msg_mail_sent" />
   <string src="Czy chcesz dołączyć do mojej imprezy?" id="0xBB416404" />
   <string src="Czy chcesz dołączyć do mojej imprezy?&#xA;Użytkownik %1 zaproponował, aby wysłać Ci zaproszenie." id="0x7EAB2DBD" />
   <string src="Wiadomości" id="msg_messages" />

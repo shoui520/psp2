@@ -2,12 +2,12 @@
 <stringset>
   <string src="İptal Et" id="msg_cancel_vb" />
   <string src="İptal ediliyor…&#xA;Lütfen bekle." id="msg_canceling" />
-  <string src="Veri bozuk." id="0x0176210C" />
+  <string src="Veri bozuk." id="msg_error_data_corrupted" />
   <string src="Konum verisi alınamadı.&#xA;PS Vita sistemini İnternet'e bağlamalısın.&#xA;&#xA;Wi-Fi konum hizmetlerinin bulunmadığı yerlerde konum verisi alınamaz." id="0x1F2B913E" />
   <string src="Konum verisi alınamadı.&#xA;PS Vita sistemini İnternet'e bağlamalı ya da parazitin en az olduğu bir dış mekana gitmelisin.&#xA;İnternet bağlantısı olmadan konum verisinin alınması birkaç dakika sürebilir." id="0xA249FC93" />
   <string src="Bir hata meydana geldi." id="msg_error_occurred" />
-  <string src="Bu hizmet artık kullanılamıyor." id="0x57F1E4C6" />
-  <string src="Bu hizmet şu an bakım altında." id="0xD679B275" />
+  <string src="Bu hizmet artık kullanılamıyor." id="msg_error_this_service_closed" />
+  <string src="Bu hizmet şu an bakım altında." id="msg_error_this_service_maintenance" />
   <string src="Konum Verisi" id="msg_location_data" />
   <string src="Konum verisi almak için ana ekrana giderek [Ayarlar] &gt; [Ağ] &gt; [Wi-Fi Ayarları]'nı seçmeli ve [Wi-Fi]'yi açmalısın." id="0x7EBE715A" />
   <string src="1 mil" id="msg_near_1_mile" />

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Sistem hafızası düşük." id="0x07E31811" />
+  <string src="Sistem hafızası düşük." id="msg_error_low_system_memory" />
   <string src="Hafıza kartı takılı değil." id="msg_error_no_mc" />
-  <string src="Bu görüntü gösterilemiyor." id="0x35F8E580" />
+  <string src="Bu görüntü gösterilemiyor." id="msg_error_play_this_image" />
   <string src="[%1] uygulamasına daha fazla içerik öğesi kaydedemezsiniz." id="msg_error_save_content_db_over" />
   <string src="Görüntü kaydedilemedi." id="0x640EE6A7" />
   <string src="Bu dosya, bu sistemle uyumlu değil." id="msg_error_unsupported_file" />
   <string src="Hafıza kartında yeterli boş alan yok." id="msg_mc_full" />
   <string src="Fotoğraflar" id="msg_photos" />
   <string src="Bu görüntü kaydedilecek." id="0x13AFB3A4" />
-  <string src="Kaydediliyor...&#xA;Lütfen bekleyin." id="0x626B14CA" />
+  <string src="Kaydediliyor...&#xA;Lütfen bekleyin." id="msg_saving_pls_wait" />
 </stringset>

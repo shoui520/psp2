@@ -5,7 +5,7 @@
   <string src="此应用程序的有效期已过，无法启动。&#xA;要在PlayStation®Store查看吗？" id="0xF3FACBC8" />
   <string src="已将聊天语音的输入和输出切换至[%1]。" id="0xD61086CD" />
   <string src="即将关闭所有使用中的应用程序，以变更设定。&#xA;要继续吗？" id="0xD9C87BDD" />
-  <string src="下列应用程序即将关闭。" id="0xDBD996D0" />
+  <string src="下列应用程序即将关闭。" id="msg_close_following_application" />
   <string src="关闭在线游玩，回到LiveArea™。&#xA;要继续吗？" id="0x3C7A21CB" />
   <string src="本内容尚未开始提供，因此无法使用。" id="0xE1CCB7A5" />
   <string src="本应用程序尚未开始提供，因此无法使用。" id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="无法启动此应用程序。&#xA;需进入[PS Store]的[下载列表]再次下载此应用程序。" id="0x1DF465B7" />
   <string src="请进入主画面选择[设定] &gt; [PlayStation™Network] &gt; [设备认证] 为本主机进行认证，再进行安装。在最新资讯列表选择此应用程序的最新资讯，即可安装应用程序。" id="0xC1223B2B" />
   <string src="无法启动此应用程序。&#xA;此应用程序的所有者为其它玩家。" id="0x3CD248DC" />
-  <string src="若要使用此应用程序，需登陆 PlayStation™Network。" id="0xF7B36199" />
+  <string src="若要使用此应用程序，需登陆 PlayStation™Network。" id="msg_error_application_signin_required" />
   <string src="无法还原保存数据。&#xA;&#xA;若要启动此应用程序，需先删除保存数据。若删除保存数据，需从头开始应用程序。&#xA;要删除保存数据吗？" id="0x3367D528" />
   <string src="PS Vita卡的文件已毁损。" id="0x33045A31" />
   <string src="无法认证本主机。&#xA;您的账号已认证%1台便携设备以使用游戏内容。若要认证本主机，需先解除其他便携设备的认证。详情请参阅用户指南。" id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="找不到应用程序。" id="0x351AC947" />
   <string src="没有插入存储卡。" id="msg_error_no_mc" />
   <string src="未插入存储卡。&#xA;您在本应用程序上的进度将不会保存。&#xA;使用应用程序中无法插入存储卡。&#xA;&#xA;仍要启动此应用程序吗？" id="0x93B8400D" />
-  <string src="以下应用程序发生了错误。" id="0x6EC23E40" />
-  <string src="系统软件发生了错误。" id="0xBA7C7BCE" />
+  <string src="以下应用程序发生了错误。" id="msg_error_occurred_following_application" />
+  <string src="系统软件发生了错误。" id="msg_error_occurred_system_software" />
   <string src="由于已设定视听者限制，因此不允许使用此应用程序。" id="0x073B4655" />
   <string src="由于已设定视听者限制，因此不允许使用此内容。" id="0x0305CB59" />
   <string src="无法认证本主机。&#xA;您的账号已认证%1台设备以使用PlayStation®Mobile。若要认证本主机，需先解除其他设备的认证。详情请参阅用户指南。" id="0x71FCAB00" />

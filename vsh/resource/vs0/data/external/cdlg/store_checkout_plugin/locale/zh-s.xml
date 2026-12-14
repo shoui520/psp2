@@ -10,7 +10,7 @@
   <string src="街道地址1" id="msg_address1" />
   <string src="街道地址2" id="msg_address2" />
   <string src="街道地址3" id="msg_address3" />
-  <string src="将从您主账号的电子钱包中扣除此金额。" id="0x38FA8C69" />
+  <string src="将从您主账号的电子钱包中扣除此金额。" id="msg_amount_removed_master_account_wallet" />
   <string src="若加入定期服务，[自动充值]即会启动。在执行自动更新而电子钱包余额不足时，将自动从信用卡中充值（至少为充值金额下限）。详情请参阅服务条款及使用协议。&#xA;若要变更此设定，请在完成本次购物后，进入[交易管理] &gt; [自动充值设定]执行操作。" id="0xB195D146" />
   <string src="此内容会于%1以后自动下载至本主机。&#xA;&#xA;若想设为不自动下载，请于[下载列表]选择此内容的[选项]，并将[自动下载]设为停用。" id="0x02E16068" />
   <string src="此内容会于%1以后自动下载至本主机。" id="0x33EA8B31" />
@@ -20,7 +20,7 @@
   <string src="" id="0x376AAC43" />
   <string src="请选择充值方法。" id="0x39193667" />
   <string src="城市/乡镇市/区" id="msg_city" />
-  <string src="确定" id="0x1D41314F" />
+  <string src="确定" id="msg_confirm_kakutei" />
   <string src="确定预购" id="0xA941BC32" />
   <string src="若选择[确定预购]后，即代表您已同意服务条款，并决定预购商品。费用预定于%1～%2从电子钱包扣除。开始使用本内容前，请先阅读&quot;健康警告&quot;。" id="0xBCCFF9A6" />
   <string src="确定购买" id="msg_confirm_purchase" />
@@ -51,13 +51,13 @@
   <string src="下载列表" id="msg_download_list" />
   <string src="若要确认下载进度，请按PS键，并轻触画面右上方的最新资讯指示灯。" id="0xF6F43670" />
   <string src="若要确认下载进度，请按PS键，并选择画面右上方的最新资讯指示灯。" id="0xA58EFE2C" />
-  <string src="下载" id="0xA3C8EA77" />
+  <string src="下载" id="msg_download_vb" />
   <string src="正在下载…&#xA;请不要拔除PS Vita卡。" id="msg_downloading_notice" />
   <string src="请输入密码。" id="msg_enter_password" />
   <string src="第%1集" id="0x8800E40B" />
   <string src="无法认证本主机。&#xA;请稍后再试。" id="0xFE9FF86A" />
   <string src="电子钱包充值失败。" id="0x3BB785E2" />
-  <string src="您必须输入一个有效地址。" id="0x84A8F1B0" />
+  <string src="您必须输入一个有效地址。" id="msg_error_address_invalid" />
   <string src="由于年龄限制，您无法使用此内容。" id="0xC5C27BF9" />
   <string src="无法充值。&#xA;将超过充值额上限。" id="0x7626CC76" />
   <string src="无法再次下载此内容。" id="0x69350AA6" />
@@ -110,7 +110,7 @@
   <string src="健康警告" id="msg_health_warnings" />
   <string src="电子钱包余额不足&#xA;要充值吗？" id="0x6C04DFF8" />
   <string src="关于我们 / 隐私政策 / 服务条款 / 健康警告" id="0xB5E543A9" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="存储卡没有足够的空余容量。&#xA;若要下载此内容，存储卡需准备%1以上的空余容量。&#xA;&#xA;在主画面进入编辑模式，即可删除已不使用的应用程序。此外，删除应用程序前，也可使用[内容管理]将应用程序复制至PS3™或电脑。" id="0xD5728300" />
   <string src="剩余 %1分钟" id="msg_minutes_left_variable" />
   <string src="月" id="msg_mm" />
@@ -142,7 +142,7 @@
   <string src="要在Facebook公开已购买的商品信息吗？" id="0x20267A09" />
   <string src="要将此商品的购买作为活动发布吗？&#xA;发布后将会公开给您在[设定] &gt; [PlayStation™Network] &gt; [隐私设定]设定的公开范围的玩家。" id="0x905DD1C4" />
   <string src="购物确认" id="msg_purchase_confirmation" />
-  <string src="* 使用至少8位由数字和字母组成的字符" id="0x0D7F17E3" />
+  <string src="* 使用至少8位由数字和字母组成的字符" id="msg_pw_notice12_short" />
   <string src="若要执行此操作，需先结束正在游玩的游戏。" id="0x26FCB046" />
   <string src="代码输入" id="msg_redeem_codes" />
   <string src="请输入PlayStation™Network Card卡号或促销代码。" id="0x8A5918D1" />
@@ -155,8 +155,8 @@
   <string src="请选择充值金额。" id="0xD6AD5C0A" />
   <string src="" id="msg_software_usage_terms_scee" />
   <string src="州/省/区域" id="msg_state" />
-  <string src="州/省/区域" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="州/省/区域" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="游戏" id="msg_store_game" />
   <string src="视频影像" id="msg_store_video" />
   <string src="" id="0x5AC3451D" />

@@ -3,16 +3,16 @@
   <pagetable>
     <page id="0x9910C239">
       <plane style="style_plane_bg" id="0xDC4832AC">
-        <layout_hint id="0xD97527FC" size="960, 544, 0" />
+        <layout_hint id="layout_horizontal" size="960, 544, 0" />
       </plane>
       <plane style="0xE75AAC25" id="0x72492203" texture="0x8CAD0F1F">
-        <layout_hint adjust="2, 2, 0" id="0xD97527FC" />
+        <layout_hint adjust="2, 2, 0" id="layout_horizontal" />
       </plane>
       <plane style="0xE75AAC25" id="0x189D8E1A" texture="0x4B8EB767">
-        <layout_hint adjust="2, 2, 0" id="0xD97527FC" />
+        <layout_hint adjust="2, 2, 0" id="layout_horizontal" />
       </plane>
       <text style="0xDE775259" id="0x493F5E3A">
-        <layout_hint adjust="0, 2, 0" id="0xD97527FC" size="720, 0, 0" />
+        <layout_hint adjust="0, 2, 0" id="layout_horizontal" size="720, 0, 0" />
       </text>
     </page>
   </pagetable>

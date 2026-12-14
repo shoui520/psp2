@@ -24,7 +24,7 @@
   <string src="메모리 카드를 사용하시려면 본 기기를 재기동해야 합니다.&#xA;저장하지 않은 애플리케이션 진척 내용은 잃게 됩니다.&#xA;지금 바로 재기동하시겠습니까?" id="0x12C27FEB" />
   <string src="메모리 카드가 빠졌습니다.&#xA;본 기기 사용중에는 메모리 카드를 빼지 마십시오. 데이터가 손상될 수 있습니다.&#xA;&#xA;본 기기를 재기동합니다." id="0xB2D21358" />
   <string src="이동통신 네트워크 서비스" id="msg_mobile_network" />
-  <string src="이동" id="0x86D7A92C" />
+  <string src="이동" id="msg_move_vb" />
   <string src="음악" id="msg_music" />
   <string src="네트워크" id="msg_network" />
   <string src="이 애플리케이션의 네트워크 기능을 일시적으로 이용할 수 없습니다." id="msg_network_feature_suspended_short" />
@@ -38,10 +38,10 @@
   <string src="전원 끄기" id="msg_power_off" />
   <string src="후면 터치패드" id="msg_rear_touch_pad" />
   <string src="오늘 플레이할 수 있는 잔여 시간" id="0x142EC76A" />
-  <string src="저장중입니다...&#xA;잠시 기다려 주십시오." id="0x626B14CA" />
+  <string src="저장중입니다...&#xA;잠시 기다려 주십시오." id="msg_saving_pls_wait" />
   <string src="스크린샷을 찍으시려면 메모리 카드가 필요합니다." id="msg_screenshot_no_mc" />
   <string src="설정" id="msg_settings" />
-  <string src="곡을 일시 정지했습니다." id="0xA11603D2" />
+  <string src="곡을 일시 정지했습니다." id="msg_song_paused" />
   <string src="대기하기" id="msg_standby" />
   <string src="%1 분 더 플레이할 수 있습니다." id="0x1CFA3ECA" />
   <string src="[AVLS]가 켜졌습니다." id="0x81BCB60A" />

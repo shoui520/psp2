@@ -5,7 +5,7 @@
   <string src="%1 albums" id="msg_albums_variable" />
   <string src="Alles" id="msg_all" />
   <string src="Artiesten" id="msg_artists" />
-  <string src="Het batterij niveau is laag.&#xA;Verbind de wisselstroomadapter." id="0x64E52B14" />
+  <string src="Het batterij niveau is laag.&#xA;Verbind de wisselstroomadapter." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Als je het verbonden apparaat wijzigt, worden de kopieerbewerkingen die niet zijn afgerond, geannuleerd.&#xA;Wil je doorgaan?" id="msg_bg_copy_change_connecting_device" />
   <string src="Kan nu niet op de achtergrond kopiëren." id="msg_bg_copy_fail_copy_continue" />
   <string src="Als een bestand hetzelfde lijkt als een bestand op de kopieerbestemming, wordt het overgeslagen. Bovendien, als er een afspeellijst is met dezelfde naam als een afspeellijst op de kopieerbestemming, wordt deze niet gekopieerd." id="msg_bg_copy_file_playlist" />
@@ -13,7 +13,7 @@
   <string src="Wil je het kopiëren annuleren?" id="msg_cancel_copy_conf" />
   <string src="Wil je het verwijderen annuleren?" id="msg_cancel_delete_conf" />
   <string src="Annuleren" id="msg_cancel_vb" />
-  <string src="Wijzigen" id="0xC42E7497" />
+  <string src="Wijzigen" id="msg_change_vb" />
   <string src="Alles wissen" id="msg_clear_all" />
   <string src="Je moet verbinding maken met een PS3™-systeem of een PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -38,7 +38,7 @@
   <string src="Pop" id="msg_eq_pops" />
   <string src="Uniek" id="msg_eq_unique" />
   <string src="Equalizer" id="msg_equalizer" />
-  <string src="Het batterij niveau is laag.&#xA;Het wordt aangeraden dat je de AC-adapter verbindt en de batterij oplaadt voordat je deze bewerking uitvoert." id="0x164188BF" />
+  <string src="Het batterij niveau is laag.&#xA;Het wordt aangeraden dat je de AC-adapter verbindt en de batterij oplaadt voordat je deze bewerking uitvoert." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Het batterij niveau is laag.&#xA;Het wordt aangeraden dat je de AC-adapter verbindt en de batterij oplaadt voordat je deze bewerking uitvoert.&#xA;Wil je doorgaan met deze bewerking?" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
   <string src="Kan niet met het apparaat verbinden." id="msg_error_connect_device" />
   <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Content manager] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
@@ -107,7 +107,7 @@
   <string src="Vernieuwen" id="msg_refresh_vb" />
   <string src="Herhalen" id="msg_repeat" />
   <string src="Deze bestanden zijn erg gelijkaardig." id="msg_same_file_exists" />
-  <string src="%1 seconden resterend" id="0x95954687" />
+  <string src="%1 seconden resterend" id="msg_seconds_left_variable" />
   <string src="Alles selecteren" id="msg_select_all" />
   <string src="Willekeurig" id="msg_shuffle" />
   <string src="Willekeurig afspelen (Alles)" id="msg_shuffle_play_all" />

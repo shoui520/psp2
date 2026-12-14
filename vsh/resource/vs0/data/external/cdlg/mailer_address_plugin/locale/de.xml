@@ -12,7 +12,7 @@
   <string src="Kontaktliste" id="msg_contact_list" />
   <string src="Wenn du dieses CardDAV-Konto löschst, werden alle Kontakte, die diesem CardDAV-Konto hinzugefügt wurden, auch aus dem Systemspeicher gelöscht.&#xA;Möchtest du fortfahren?" id="0x775DEEF8" />
   <string src="Die ausgewählten Kontakte werden gelöscht.&#xA;Einige der Kontakte werden auch vom Server des CardDAV-Kontos gelöscht." id="0xAE684A86" />
-  <string src="Die ausgewählten Kontakte werden gelöscht." id="0x689F4D1C" />
+  <string src="Die ausgewählten Kontakte werden gelöscht." id="msg_delete_contact_conf" />
   <string src="Dieses CardDAV-Konto löschen" id="msg_delete_this_carddav_account" />
   <string src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" id="msg_directbar" />
   <string src="Bearbeiten" id="msg_edit_vb" />
@@ -22,9 +22,9 @@
   <string src="Du kannst einem Kontakt nur bis zu %1 E-Mail-Adressen hinzufügen." id="0xC8F9E3BB" />
   <string src="E-Mail-Adressen" id="msg_email_addresses" />
   <string src="Es können keine weiteren CardDAV-Konten hinzugefügt werden." id="0x193D6E5E" />
-  <string src="Löschen einiger Kontakte gescheitert." id="0x9F737982" />
-  <string src="Du musst einen Namen und eine E-Mail-Adresse eingeben." id="0xE5A28731" />
-  <string src="Aktualisieren gescheitert." id="0x5514BA2D" />
+  <string src="Löschen einiger Kontakte gescheitert." id="msg_error_delete_some_contacts" />
+  <string src="Du musst einen Namen und eine E-Mail-Adresse eingeben." id="msg_error_enter_name_mailaddress" />
+  <string src="Aktualisieren gescheitert." id="msg_error_refresh_failed" />
   <string src="Dieses CardDAV-Konto wurde bereits hinzugefügt." id="0xA80498C0" />
   <string src="Der Kontakt konnte auf dem Server nicht aktualisiert werden." id="0x5186B12C" />
   <string src="Vorname" id="msg_first_name" />
@@ -42,5 +42,5 @@
   <string src="Kontakte werden mit dem Server synchronisiert ..." id="0x829E1871" />
   <string src="Möchtest du die erweiterten Einstellungen für dieses CardDAV-Konto bearbeiten?" id="0xBD83C0A0" />
   <string src="Dieses System" id="msg_this_system" />
-  <string src="よみ" id="0x013E66FF" />
+  <string src="よみ" id="msg_yomi" />
 </stringset>

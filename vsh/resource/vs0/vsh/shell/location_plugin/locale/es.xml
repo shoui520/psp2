@@ -11,6 +11,6 @@
   <string src="Puedes cambiar este ajuste si vas a la pantalla de inicio y seleccionas [Ajustes] &gt; [Datos de ubicación]." id="0xDF706CAA" />
   <string src="No" id="msg_no" />
   <string src="OK" id="msg_ok" />
-  <string src="Esta aplicación usa datos de ubicación." id="0x01350D58" />
+  <string src="Esta aplicación usa datos de ubicación." id="msg_this_application_location_data_guide" />
   <string src="Sí" id="msg_yes" />
 </stringset>

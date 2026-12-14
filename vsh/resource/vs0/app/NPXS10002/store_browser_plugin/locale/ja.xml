@@ -25,7 +25,7 @@
   <string src="自動でチャージ(入金)する" id="0x83E21783" />
   <string src="この設定をオンにすると、定額サービスの自動更新時または予約注文のお支払い時にウォレット残高が不足したときに、クレジットカードからウォレットに自動的にチャージ(入金)されます。" id="0x9E0FFEE6" />
   <string src="自動更新を停止しました。&#xA;(サービスは期限までご利用になれます。)" id="0x1E9B278D" />
-  <string src="自動更新を再開しました。" id="0x31B2B81E" />
+  <string src="自動更新を再開しました。" id="msg_automatic_renewal_restarted" />
   <string src="アバター" id="msg_avatar" />
   <string src="戻る" id="msg_back" />
   <string src="クレジットカード情報" id="msg_billing_information" />
@@ -40,7 +40,7 @@
   <string src="チャージする方法を選んでください。" id="0x39193667" />
   <string src="市区町村" id="msg_city" />
   <string src="(原案/監修)" id="0x078858ED" />
-  <string src="確定" id="0x1D41314F" />
+  <string src="確定" id="msg_confirm_kakutei" />
   <string src="ネットワークに接続する" id="msg_connect_to_network" />
   <string src="" id="0xF6302672" />
   <string src="コンテンツが動作しない" id="msg_content_does_not_work" />
@@ -48,14 +48,14 @@
   <string src="このコンテンツのレンタル期間は%1日間です。ただし再生できるのは最初の再生開始から%2時間以内です。&#xA;詳しくは利用規約をご覧ください。" id="0x260BE884" />
   <string src="つづける" id="0xE575FEFD" />
   <string src="著作権/商標について" id="msg_copyright_trademark_notice" />
-  <string src="United Kingdom" id="0x2D573DE2" />
-  <string src="Hong Kong" id="0x2F720F1F" />
-  <string src="Ireland" id="0x3F8DA13C" />
-  <string src="日本" id="0xB73DB4AD" />
+  <string src="United Kingdom" id="msg_country_gb_psn" />
+  <string src="Hong Kong" id="msg_country_hk_psn" />
+  <string src="Ireland" id="msg_country_ie_psn" />
+  <string src="日本" id="msg_country_jp_psn" />
   <string src="お住まいの国/地域" id="msg_country_residence" />
-  <string src="Singapore" id="0x9CCC4EF8" />
-  <string src="Taiwan" id="0x2350C28E" />
-  <string src="United States" id="0xBF90EE87" />
+  <string src="Singapore" id="msg_country_sg_psn" />
+  <string src="Taiwan" id="msg_country_tw_psn" />
+  <string src="United States" id="msg_country_us_psn" />
   <string src="クレジットカード" id="msg_credit_card" />
   <string src="このコンテンツをご利用になるには、アカウントにクレジットカード情報を登録する必要があります。&#xA;クレジットカード情報を登録しますか？" id="0xB245E547" />
   <string src="有効期限" id="0xB2652B02" />
@@ -81,15 +81,15 @@
   <string src="自動でダウンロードする" id="msg_download_automatically" />
   <string src="ダウンロードするには、[ダウンロードリスト]で行ってください。" id="0x7F4A477F" />
   <string src="ダウンロードリスト" id="msg_download_list" />
-  <string src="ダウンロード" id="0xA3C8EA77" />
+  <string src="ダウンロード" id="msg_download_vb" />
   <string src="終了" id="msg_end" />
   <string src="パスワードを入力してください。" id="msg_enter_password" />
   <string src="第%1話" id="0x8800E40B" />
   <string src="年齢制限により、このコンテンツはご利用になれません。" id="0xC5C27BF9" />
   <string src="このアプリケーションをご利用になるには、ネットワークに接続する必要があります。" id="0x5F5F9E4B" />
-  <string src="このアプリケーションをご利用になるには、PlayStation™Networkにサインインする必要があります。" id="0xF7B36199" />
+  <string src="このアプリケーションをご利用になるには、PlayStation™Networkにサインインする必要があります。" id="msg_error_application_signin_required" />
   <string src="チャージ(入金)できません。&#xA;ウォレットの上限額を超えます。" id="0x7626CC76" />
-  <string src="入力した情報は使えません。" id="0x305E6DDF" />
+  <string src="入力した情報は使えません。" id="msg_error_cannot_use_information" />
   <string src="このコンテンツをもう一度ダウンロードすることはできません。" id="0x69350AA6" />
   <string src="クレジットカードの期限が切れています。&#xA;他のクレジットカードをご利用ください。" id="0xD284CD71" />
   <string src="ダウンロードできませんでした。&#xA;本機を認証できませんでした。しばらくしてからもう一度試してください。" id="0x2F91F6E4" />
@@ -165,12 +165,12 @@
   <string src="HD" id="msg_hd" />
   <string src="健康のためのご注意" id="msg_health_warnings" />
   <string src="言語" id="msg_language" />
-  <string src="中国語" id="0x729AF59F" />
+  <string src="中国語" id="msg_language_cn" />
   <string src="中国語 - 簡体字" id="msg_language_cn_s" />
   <string src="中国語 - 繁体字" id="msg_language_cn_t" />
   <string src="ドイツ語" id="msg_language_de" />
   <string src="デンマーク語" id="msg_language_dk" />
-  <string src="英語" id="0xA7E3318F" />
+  <string src="英語" id="msg_language_en" />
   <string src="スペイン語" id="msg_language_es" />
   <string src="フィンランド語" id="msg_language_fi" />
   <string src="フランス語" id="msg_language_fr" />
@@ -199,10 +199,10 @@
   <string src="ウォレットへの返金" id="0xD74D5D1F" />
   <string src="Storeについて / プライバシーポリシー / 利用規約 / 健康のためのご注意" id="0xB5E543A9" />
   <string src="再生時間" id="0xE7CA5B11" />
-  <string src="住所検索" id="0xF8806339" />
+  <string src="住所検索" id="msg_lookup_postal_code_jp_kr" />
   <string src="掲載誌" id="0x85B820BB" />
   <string src="メモリーカードの空き容量が不足しています。&#xA;このコンテンツをダウンロードにするには、メモリーカードに%1以上の空き容量が必要です。&#xA;&#xA;ホーム画面で編集モードにすると、使わないアプリケーションを削除できます。また、アプリケーションを削除する前に、[コンテンツ管理]でアプリケーションをPS3™やパソコンにコピーすることもできます。" id="0xD5728300" />
-  <string src="%1分" id="0x04A9BD22" />
+  <string src="%1分" id="msg_minutes_variable" />
   <string src="名前" id="msg_name" />
   <string src="次へ" id="msg_next" />
   <string src="次回の自動更新日" id="0x24E19407" />
@@ -244,7 +244,7 @@
   <string src="評価したコンテンツの情報をFacebookに公開しますか？" id="0x5DFB7C26" />
   <string src="配信日" id="msg_published" />
   <string src="通常価格で購入する" id="msg_purchase_at_retail_price" />
-  <string src="* 英字と数字を含む8文字以上" id="0x0D7F17E3" />
+  <string src="* 英字と数字を含む8文字以上" id="msg_pw_notice12_short" />
   <string src="星の数でコンテンツを評価してください。&#xA;星が多いほど、良い評価です。" id="msg_rate_info" />
   <string src="このコンテンツを購入すると、評価できます。" id="0x539B5795" />
   <string src="評価する" id="0x855117E3" />
@@ -285,18 +285,18 @@
   <string src="サインインID" id="msg_signin_id" />
   <string src="サイズ" id="msg_size" />
   <string src="開始" id="msg_start" />
-  <string src="はじめる" id="0xDB6A2C26" />
+  <string src="はじめる" id="msg_start_vb" />
   <string src="開始" id="msg_starts" />
   <string src="都道府県" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="" id="0x62AE4001" />
   <string src="PlayStation®Storeでは最新作の無料体験版やプロモーションビデオをはじめ、ダウンロード専用ゲームやパッケージでも販売されているゲームのダウンロード版、ゲーム内で使用できる追加アイテム、ビデオコンテンツなどを提供・販売しております。" id="0x53D5C0D9" />
   <string src="ゲーム" id="msg_store_game" />
   <string src="ビデオ" id="msg_store_video" />
   <string src="定額サービス" id="msg_subscription" />
   <string src="字幕" id="msg_subtitles" />
-  <string src="システムソフトウェアをアップデートしてください。" id="0xE8E8C3D2" />
+  <string src="システムソフトウェアをアップデートしてください。" id="msg_system_software_update_required" />
   <string src="" id="0xC4DA12FC" />
   <string src="利用規約" id="msg_tosua" />
   <string src="利用履歴" id="msg_transaction_history" />

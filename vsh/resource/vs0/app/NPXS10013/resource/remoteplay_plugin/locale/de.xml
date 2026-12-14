@@ -151,7 +151,7 @@
   <string src="Wähle auf dem PS4™-System [Einstellungen] &gt; [Remote-Play-Verbindungseinstellungen] &gt; [Gerät hinzufügen] aus und gib dann die angezeigte Nummer in das nachfolgende Feld ein." id="0x48C77813" />
   <string src="Hoch" id="msg_quality_high" />
   <string src="Rückseiten-Touchpad" id="msg_rear_touch_pad" />
-  <string src="Registrieren" id="0x2225E0F2" />
+  <string src="Registrieren" id="msg_register_vb" />
   <string src="Registrierung läuft ..." id="0xF83D2B89" />
   <string src="Remote Play" id="msg_remote_play" />
   <string src="Verbindung mit dem PS4™-System gescheitert.&#xA;Um Remote Play zu starten, schließe Anwendungen und Funktionen auf dem PS4™-System, die nicht mit Remote Play verwendet werden können." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="Hoch (720 p)" id="0x24F1BCFB" />
   <string src="Niedrig (360 p)" id="0xA62E5364" />
   <string src="Standard (540 p)" id="0xD33C9F72" />
-  <string src="Wenn du die Einstellungen wiederherstellst, werden die Standardwerte der Einstellungen dieser Anwendung wiederhergestellt." id="0xCD11DFE0" />
+  <string src="Wenn du die Einstellungen wiederherstellst, werden die Standardwerte der Einstellungen dieser Anwendung wiederhergestellt." id="msg_restore_application_settings_info" />
   <string src="Einstellungen wiederherstellen" id="msg_restore_settings" />
-  <string src="Wiederherstellen" id="0xC87291EE" />
-  <string src="Wiederherstellung abgeschlossen." id="0xCC9C1DF9" />
+  <string src="Wiederherstellen" id="msg_restore_vb" />
+  <string src="Wiederherstellung abgeschlossen." id="msg_restored" />
   <string src="Die Suche wurde übersprungen. Du musst das PS4™-System manuell auf diesem System registrieren.&#xA;&#xA;Wähle auf dem PS4™-System [Einstellungen] &gt; [Remote Play-Verbindungseinstellungen] &gt; [Gerät hinzufügen] aus und gib dann die angezeigte Nummer in das nachfolgende Feld ein." id="0x9ADC864B" />
   <string src="PS4™-System wird gesucht ..." id="msg_searching_ps4" />
   <string src="Suche in der Nähe ..." id="0x19551EC9" />

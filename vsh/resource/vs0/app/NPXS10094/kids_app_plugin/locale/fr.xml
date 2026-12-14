@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="À propos de PlayStation™Network" id="0xD9934F0C" />
+  <string src="À propos de PlayStation™Network" id="msg_about_psn" />
   <string src="PlayStation™Network est un service en ligne vous permettant de bénéficier d'avantages supplémentaires liés aux produits PlayStation®.&#xA;&#xA;En créant un compte Sony Entertainment Network et en s'enregistrant sur PlayStation™Network, le détenteur du compte peut effectuer les actions suivantes :" id="0x93BF7876" />
   <string src="Échanger des chats ou des messages avec les autres joueurs" id="0x4184C1B6" />
   <string src="Se faire des amis parmi les autres joueurs" id="0xB0EDC2CF" />

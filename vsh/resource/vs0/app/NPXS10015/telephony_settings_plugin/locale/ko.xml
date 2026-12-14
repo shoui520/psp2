@@ -40,7 +40,7 @@
   <string src="이동통신 네트워크 서비스 설정" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="알림이 없습니다." id="0xABBF7526" />
-  <string src="접속되어 있지 않습니다.&#xA;[기내 모드]가 켜져 있습니다." id="0x72209FA4" />
+  <string src="접속되어 있지 않습니다.&#xA;[기내 모드]가 켜져 있습니다." id="msg_not_connected_airplanemode" />
   <string src="이동통신 사업자로부터의 안내" id="msg_operator_notices" />
   <string src="이용하시는 통신사가, 선택한 통신사와 로밍 계약을 체결한 경우에만 접속할 수 있습니다.&#xA;또한 계약 내용에 따라 로밍 요금이 청구되는 경우가 있습니다. 자세한 사항은 이용하시는 이동통신 사업자에게 문의해 주십시오." id="0x3AD1333A" />
   <string src="통신사 설정" id="msg_operator_settings" />

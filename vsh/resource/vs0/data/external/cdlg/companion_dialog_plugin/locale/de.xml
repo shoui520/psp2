@@ -25,7 +25,7 @@
   <string src="Einloggen beim PS4™-System nicht möglich.&#xA;Es können nur 4 Personen gleichzeitig bei dem PS4™-System eingeloggt sein." id="0x7315D978" />
   <string src="Eingeschaltet" id="msg_powered_on" />
   <string src="Wähle auf dem PS4™-System [Einstellungen] &gt; [Remote-Play-Verbindungseinstellungen] &gt; [Gerät hinzufügen] aus und gib dann die angezeigte Nummer in das nachfolgende Feld ein." id="0x48C77813" />
-  <string src="Registrieren" id="0x2225E0F2" />
+  <string src="Registrieren" id="msg_register_vb" />
   <string src="Registrierung läuft ..." id="0xF83D2B89" />
   <string src="PS4™-System wird gesucht ..." id="msg_searching_ps4" />
   <string src="Kein PS4™-System gefunden." id="0x2042087F" />

@@ -16,12 +16,12 @@
   <string src="已发送Email通知邮件至&quot;%1&quot;。&#xA;请遵循信息指示进行操作。" id="0x353BC01D" />
   <string src="通知邮件将由PlayStation™Network发送至以下Email地址。&#xA;请遵从通知邮件的指示，使用电脑变更密码。" id="0x0966AF96" />
   <string src="请确认符合以下条件，并输入密码。" id="0x21FE7D2C" />
-  <string src="输入的信息无法使用。" id="0x305E6DDF" />
+  <string src="输入的信息无法使用。" id="msg_error_cannot_use_information" />
   <string src="无法确认Email地址。已发送通知邮件至&quot;%1&quot;。请遵循信息指示进行操作。" id="0x3ACC69B1" />
-  <string src="您输入了无效的字符。" id="0xD25537E8" />
+  <string src="您输入了无效的字符。" id="msg_error_invalid_character" />
   <string src="服务条款/使用协议及隐私政策已变更。&#xA;登陆前需先再次同意服务条款/使用协议及隐私政策。" id="0x34055AB3" />
   <string src="您的账号（子账号）无法执行此操作。请向主账号（监护人）提出请求。&#xA;&#xA;＜监护人请注意＞&#xA;若不清楚子账号的密码，请使用PS3™登陆主账号，或使用电脑进入以下网站，并变更子账号的密码。&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
-  <string src="输入的登陆ID（Email地址）不正确。" id="0x462FD403" />
+  <string src="输入的登陆ID（Email地址）不正确。" id="msg_error_wrong_email_address" />
   <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
   <string src="语言" id="msg_language" />
   <string src="月" id="msg_mm" />
@@ -31,16 +31,16 @@
   <string src="＜重要＞" id="msg_notices" />
   <string src="若在此画面选择[OK]，将发送Email通知邮件至&quot;%1&quot;。&#xA;请遵从通知邮件的指示，使用电脑变更密码。" id="0x8F322688" />
   <string src="再次输入密码" id="msg_password_reenter" />
-  <string src="请输入至少8位字符。" id="0xFE9BC4DB" />
-  <string src="* 使用至少8位由数字和字母组成的字符" id="0x0D7F17E3" />
-  <string src="须包含至少1个英文字母和1个数字。" id="0xBDC9EA3D" />
-  <string src="不能包含三个或以上相同的字符。" id="0x60695FB3" />
-  <string src="您必须在两处正确输入密码。" id="0x33750881" />
-  <string src="英文字母有大小写的区分。" id="0x6C6D342D" />
-  <string src="请勿使用登陆ID（Email地址）或在线ID。" id="0xA7DA53ED" />
-  <string src="请勿使用其它账号或服务所使用的密码。" id="0x9F38B5A5" />
+  <string src="请输入至少8位字符。" id="msg_pw_notice1" />
+  <string src="* 使用至少8位由数字和字母组成的字符" id="msg_pw_notice12_short" />
+  <string src="须包含至少1个英文字母和1个数字。" id="msg_pw_notice2" />
+  <string src="不能包含三个或以上相同的字符。" id="msg_pw_notice3" />
+  <string src="您必须在两处正确输入密码。" id="msg_pw_notice4" />
+  <string src="英文字母有大小写的区分。" id="msg_pw_notice5" />
+  <string src="请勿使用登陆ID（Email地址）或在线ID。" id="msg_pw_notice6" />
+  <string src="请勿使用其它账号或服务所使用的密码。" id="msg_pw_notice7" />
   <string src="新密码必须与您之前的密码不同。" id="0x9BF6DAD5" />
-  <string src="请重新输入密码，并确认其符合以下条件：" id="0x970B278B" />
+  <string src="请重新输入密码，并确认其符合以下条件：" id="msg_reenter_pw_conditions" />
   <string src="刷新" id="msg_refresh_vb" />
   <string src="您的密码已变更。" id="0x3D421641" />
   <string src="再次发送信息" id="msg_send_message_again" />

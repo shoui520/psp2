@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resource version="0.1" type="normal" id="kids_app_plugin">
   <pagetable>
-    <page id="0xA72F5C9B">
+    <page id="page_photo_browser">
       <plane style="style_plane_bg" id="plane_base">
         <layout_hint adjust="4, 4" />
-        <plane style="0x2FE7E8CC" id="0x974C632D">
+        <plane style="_common_style_plane_aspect_size" id="0x974C632D">
           <layout_hint adjust="4, 4" />
         </plane>
       </plane>
@@ -16,7 +16,7 @@
         <plane>
           <layout_hint alpha="0" adjust="1, 0" size="0, 64" />
         </plane>
-        <plane style="0x2FE7E8CC" id="plane_filelist_base">
+        <plane style="_common_style_plane_aspect_size" id="plane_filelist_base">
           <layout_hint adjust="1, 1" />
         </plane>
       </box>
@@ -37,7 +37,7 @@
     </style_image_button>
     <style_box color="0, 0, 0, 0" id="style_box_common" />
     <style_box color="1, 0, 0, 0" id="style_box_application" />
-    <style_scroll_view bg_obj="bg_obj" id="0x088E32C2">
+    <style_scroll_view bg_obj="bg_obj" id="style_scroll_view_common">
       <planeobj color="1, 1, 1, 0" id="bg_obj" />
     </style_scroll_view>
     <style_scroll_view bg_obj="bg_obj" id="0x713B43D9">
@@ -85,14 +85,14 @@
     <style_plane color="1, 1, 1, 1" id="0x25A62075" planeobj="planeobj">
       <planeobj scale_mode_y="1" scale_mode_x="1" texture0="0x2C59A485" id="planeobj" />
     </style_plane>
-    <style_plane color="0.55, 0.53, 0.52, 1" id="0x23E791DC" planeobj="planeobj">
-      <planeobj scale_mode_y="1" scale_mode_x="1" texture0="0xD4EAEE22" id="planeobj" />
+    <style_plane color="0.55, 0.53, 0.52, 1" id="style_plane_psn_logo" planeobj="planeobj">
+      <planeobj scale_mode_y="1" scale_mode_x="1" texture0="tex_psn_logo" id="planeobj" />
     </style_plane>
     <style_plane color="1, 1, 1, 1" id="style_plane_check" planeobj="planeobj">
       <planeobj scale_mode_y="1" scale_mode_x="1" texture0="tex_check" id="planeobj" />
     </style_plane>
     <style_plane color="0, 0, 0, 0.56" id="style_plane_spin_base" planeobj="planeobj">
-      <planeobj texture0="0x4D10CB56" id="planeobj" />
+      <planeobj texture0="tex_spin_base_white" id="planeobj" />
     </style_plane>
     <style_button sound="_common_sound_button_enter" bottom_margin="109" glow_obj="glow_obj" color="1, 1, 1, 1" left_margin="33" label_obj="label_obj" bg_obj="bg_obj" id="0xC5795F7B">
       <planeobj color="1, 1, 1, 1" id="bg_obj" />
@@ -130,13 +130,13 @@
       <planeobj texture0="0xE26BE4C4" blend="2" id="glow_obj" />
     </style_button>
     <style_button sound="_common_sound_button_enter" glow_obj="glow" right_margin="20" highlight_obj="highlight" left_margin="20" label_obj="label" bg_obj="bg" id="0x5EFAB4FB">
-      <planeobj color="0.478, 0.722, 0.302, 1" texture0="0x3D132ED4" id="bg" />
+      <planeobj color="0.478, 0.722, 0.302, 1" texture0="_common_texture_button_white" id="bg" />
       <planeobj texture0="_common_texture_button" id="highlight" />
       <planeobj texture0="_common_texture_button_glow" blend="2" id="glow" />
       <textobj font_size="28" bold="1" color="1, 1, 1, 1" adjust_x="1" adjust_y="1" shadow="1" id="label" />
     </style_button>
     <style_button sound="_common_sound_button_enter" glow_obj="glow" right_margin="20" highlight_obj="highlight" left_margin="20" label_obj="label" bg_obj="bg" id="0xC690DE45">
-      <planeobj color="0.553, 0.529, 0.522, 1" texture0="0x3D132ED4" id="bg" />
+      <planeobj color="0.553, 0.529, 0.522, 1" texture0="_common_texture_button_white" id="bg" />
       <planeobj texture0="_common_texture_button" id="highlight" />
       <planeobj texture0="_common_texture_button_glow" blend="2" id="glow" />
       <textobj font_size="24" bold="1" color="1, 1, 1, 1" adjust_x="1" adjust_y="1" shadow="1" id="label" />
@@ -146,12 +146,12 @@
       <planeobj texture0="_common_texture_button_glow" blend="2" id="glow_obj" />
       <textobj font_size="24" bold="1" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="0" adjust_y="1" shadow="1" id="label_obj" />
     </style_button>
-    <style_button sound="0xC17D7980" glow_obj="glow_obj" label_obj="label_obj" focus_in_group="0" direct_key="1" bg_obj="bg_obj" id="0xEA173E62">
+    <style_button sound="_common_sound_button_cancel" glow_obj="glow_obj" label_obj="label_obj" focus_in_group="0" direct_key="1" bg_obj="bg_obj" id="0xEA173E62">
       <planeobj texture0="_common_texture_button" id="bg_obj" />
       <planeobj texture0="_common_texture_button_glow" blend="2" id="glow_obj" />
       <textobj font_size="24" bold="1" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="0" adjust_y="1" shadow="1" id="label_obj" />
     </style_button>
-    <style_plane_button image_obj="imageobj" sound="0x243E9955" glow_obj="glowobj" id="style_button_hint">
+    <style_plane_button image_obj="imageobj" sound="_common_sound_plane_button_enter" glow_obj="glowobj" id="style_button_hint">
       <planeobj texture0="tex_hint" id="imageobj" />
       <planeobj texture0="tex_hint_glow" blend="2" id="glowobj" />
     </style_plane_button>
@@ -218,7 +218,7 @@
     <style_text textobj="textobj" id="0xE5A7FAE2">
       <textobj font_size="26" bold="0" align_y="1" align_x="0" text_align="0" color="0.55, 0.53, 0.52, 1" line_pitch="40" word_wrap="1" ellipsis="0" shadow="0" id="textobj" />
     </style_text>
-    <style_text textobj="textobj" id="0x0D6CEA07">
+    <style_text textobj="textobj" id="style_text_description_psn">
       <textobj font_size="26" bold="0" align_y="1" align_x="0" text_align="0" color="0.55, 0.53, 0.52, 1" line_pitch="40" word_wrap="1" ellipsis="0" shadow="0" id="textobj" />
     </style_text>
     <style_text textobj="textobj" id="0x7C46EABE">
@@ -232,7 +232,7 @@
       <planeobj color="1, 1, 1, 0" id="baseobj" />
       <planeobj color="1, 1, 1, 0" id="0x158D23BE" />
       <planeobj color="1, 1, 1, 1" texture0="0xABD065DB" id="0xA5FBFA5B" />
-      <planeobj scale_mode_y="1" scale_mode_x="1" texture0="0x0DEFB7F6" id="glowobj" scale_value="2, 2" />
+      <planeobj scale_mode_y="1" scale_mode_x="1" texture0="_common_texture_progressbar_slider_glow" id="glowobj" scale_value="2, 2" />
     </style_slidebar>
   </styletable>
   <stringtable>
@@ -290,7 +290,7 @@
       <corner_button style="_common_style_corner_bottom_right" id="button_option" />
     </template>
     <template id="0xFDC6EE5B">
-      <plane style="0x4A20D416" id="0x98BDDAF7">
+      <plane style="0x4A20D416" id="top_base">
         <layout_hint adjust="4, 4" />
         <group id="clipper">
           <layout_hint adjust="1, 0" pos="0, -48" size="0, 448" />
@@ -318,7 +318,7 @@
                 <image_button style="0xB1936CAF" id="0x92C756BD" texture="0x652DC638" label="msg_change_passcode">
                   <layout_hint size="434, 78" />
                 </image_button>
-                <image_button style="0xB1936CAF" id="0x5509A4A0" texture="0xA9DC8818" label="0xD9934F0C">
+                <image_button style="0xB1936CAF" id="0x5509A4A0" texture="0xA9DC8818" label="msg_about_psn">
                   <layout_hint size="434, 78" />
                 </image_button>
               </box>
@@ -556,23 +556,23 @@
       </button>
     </template>
     <template id="0x18C02388">
-      <plane style="0x4A20D416" id="0x5C59D696">
+      <plane style="0x4A20D416" id="psn_base">
         <layout_hint adjust="4, 4" />
         <group id="clipper">
           <layout_hint adjust="1, 0" pos="0, -16" size="0, 384" />
-          <group id="0x731B4419">
+          <group id="psn_body">
             <layout_hint adjust="1, 1" />
             <scroll_view style="0x713B43D9" id="0xC776B5F3">
               <layout_hint adjust="1, 1" size="0, 0" />
               <box id="0x54B7D140">
                 <layout_box bottom_margin="40" right_margin="124" align="0, 2" top_margin="24" left_margin="124" adjust="1, 2" layout_type="1" size="0, 384" />
-                <plane style="0x23E791DC" id="0xEDE1F81A">
+                <plane style="style_plane_psn_logo" id="psn_logo_plane">
                   <layout_hint align="1, 0" adjust="2, 2" anchor="1, 0" pos="0, 0" />
                 </plane>
                 <group>
                   <layout_hint adjust="1, 0" size="0, 30" />
                 </group>
-                <text style="0x0D6CEA07" id="0x3F923763" label="0x93BF7876">
+                <text style="style_text_description_psn" id="0x3F923763" label="0x93BF7876">
                   <layout_hint adjust="1, 2" pos="0, 0" size="0, 0" />
                 </text>
                 <group>
@@ -580,7 +580,7 @@
                 </group>
                 <text style="0x7C46EABE" id="0x5517685F" label="0xB0EDC2CF">
                   <layout_hint size="0, 0" align="1, 0" adjust="2, 2" anchor="1, 0" pos="46, 0" />
-                  <text style="0x7C46EABE" id="0x4FBC471F" label="0x2537055E">
+                  <text style="0x7C46EABE" id="0x4FBC471F" label="msg_bullet">
                     <layout_hint size="0, 0" align="2, 2" adjust="2, 2" anchor="1, 2" pos="-6, 0" />
                   </text>
                 </text>
@@ -589,7 +589,7 @@
                 </group>
                 <text style="0x7C46EABE" id="0x84FA1229" label="0x4184C1B6">
                   <layout_hint size="750, 0" align="1, 0" adjust="0, 2" anchor="1, 9" pos="46, 0" />
-                  <text style="0x7C46EABE" id="0x9C3153F7" label="0x2537055E">
+                  <text style="0x7C46EABE" id="0x9C3153F7" label="msg_bullet">
                     <layout_hint size="0, 0" align="2, 0" adjust="2, 2" anchor="1, 0" pos="-6, 0" />
                   </text>
                 </text>
@@ -598,7 +598,7 @@
                 </group>
                 <text style="0x7C46EABE" id="0x96C8E956" label="0x3F6D80B4">
                   <layout_hint size="0, 0" align="1, 0" adjust="2, 2" anchor="1, 0" pos="46, 0" />
-                  <text style="0x7C46EABE" id="0x387FC3DF" label="0x2537055E">
+                  <text style="0x7C46EABE" id="0x387FC3DF" label="msg_bullet">
                     <layout_hint size="0, 0" align="2, 0" adjust="2, 2" anchor="1, 0" pos="-6, 0" />
                   </text>
                 </text>
@@ -607,14 +607,14 @@
                 </group>
                 <text style="0x7C46EABE" id="0x6887A7DB" label="0x05716C91">
                   <layout_hint size="0, 0" align="1, 0" adjust="2, 2" anchor="1, 0" pos="46, 0" />
-                  <text style="0x7C46EABE" id="0x48DF6F96" label="0x2537055E">
+                  <text style="0x7C46EABE" id="0x48DF6F96" label="msg_bullet">
                     <layout_hint size="0, 0" align="2, 0" adjust="2, 2" anchor="1, 0" pos="-6, 0" />
                   </text>
                 </text>
                 <group>
                   <layout_hint adjust="1, 0" size="0, 60" />
                 </group>
-                <text style="0x0D6CEA07" id="0x7C0111FD" label="0x9BF6078B">
+                <text style="style_text_description_psn" id="0x7C0111FD" label="0x9BF6078B">
                   <layout_hint adjust="1, 2" pos="0, 0" size="0, 0" />
                 </text>
               </box>
@@ -874,7 +874,7 @@
     <texture origsize="3344" src="texture/0xB1812B03.gim" compress="on" id="0xB1812B03" type="texture/gim" />
     <texture origsize="3344" src="texture/0x9EE807EC.gim" compress="on" id="0x9EE807EC" type="texture/gim" />
     <texture origsize="6224" src="texture/0x519A015C.gim" compress="on" id="0x519A015C" type="texture/gim" />
-    <texture origsize="24528" src="texture/0xD4EAEE22.gim" compress="on" id="0xD4EAEE22" type="texture/gim" />
+    <texture origsize="24528" src="texture/tex_psn_logo.gim" compress="on" id="tex_psn_logo" type="texture/gim" />
     <texture origsize="3920" src="texture/tex_check.gim" compress="on" id="tex_check" type="texture/gim" />
     <texture origsize="5328" src="texture/tex_hint.gim" compress="on" id="tex_hint" type="texture/gim" />
     <texture origsize="5328" src="texture/tex_hint_glow.gim" compress="on" id="tex_hint_glow" type="texture/gim" />
@@ -885,7 +885,7 @@
     <texture src="texture/tex_spin_center.gim" origsize="1712" div_ratio_h="0.33" compress="on" div_mode="3x3" div_ratio_v="0.4" type="texture/gim" id="tex_spin_center" />
     <texture origsize="5840" src="texture/tex_spin_line_highlight.gim" compress="on" id="tex_spin_line_highlight" type="texture/gim" />
     <texture origsize="5840" src="texture/tex_spin_line_shadow.gim" compress="on" id="tex_spin_line_shadow" type="texture/gim" />
-    <texture src="texture/0x4D10CB56.gim" origsize="3056" div_ratio_h="0.49" compress="on" margin_v="2, 2" div_mode="3x3" margin_h="2, 2" div_ratio_v="0.49" type="texture/gim" id="0x4D10CB56" />
+    <texture src="texture/tex_spin_base_white.gim" origsize="3056" div_ratio_h="0.49" compress="on" margin_v="2, 2" div_mode="3x3" margin_h="2, 2" div_ratio_v="0.49" type="texture/gim" id="tex_spin_base_white" />
     <texture src="texture/0x336C7396.gim" origsize="4112" div_ratio_h="0.49" compress="on" margin_v="2, 2" id="0x336C7396" margin_h="2, 2" type="texture/gim" div_mode="3x1" />
     <texture origsize="10448" src="texture/0x13C82D0A.gim" compress="on" id="0x13C82D0A" type="texture/gim" />
     <texture origsize="10448" src="texture/0x0E6E3B82.gim" compress="on" id="0x0E6E3B82" type="texture/gim" />

@@ -21,15 +21,15 @@
   <string src="heeft &quot;%1&quot; ontvangen als een voordeel van het PlayStation®Plus-lidmaatschap." id="0x9194BFEB" />
   <string src="heeft &quot;%1&quot; exclusief ontvangen via PlayStation®Plus." id="0xD84B37B5" />
   <string src="Overal toepassen" id="msg_apply_all" />
-  <string src="Het batterij niveau is laag.&#xA;Verbind de wisselstroomadapter." id="0x64E52B14" />
+  <string src="Het batterij niveau is laag.&#xA;Verbind de wisselstroomadapter." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Deze pagina maakt gebruik van locatiedata.&#xA;Wil je doorgaan?" id="0x47E9FB6A" />
-  <string src="・" id="0x2537055E" />
+  <string src="・" id="msg_bullet" />
   <string src="Annuleren" id="msg_cancel_vb" />
   <string src="Certificaat" id="msg_certificate" />
   <string src="Opmerkingen %1" id="0x45285D4B" />
   <string src="Bevestigen" id="0x38C3968C" />
   <string src="Verbinding maken met PC" id="0x9DCC19EB" />
-  <string src="Bezig met verbinden...&#xA;Een ogenblik geduld." id="0xB9650C36" />
+  <string src="Bezig met verbinden...&#xA;Een ogenblik geduld." id="msg_connecting_wait" />
   <string src="Kopiëren" id="msg_copy_vb" />
   <string src="Knippen" id="msg_cut_vb" />
   <string src="april" id="msg_ddmm_april" />
@@ -73,34 +73,34 @@
   <string src="Kan niet met de server verbinden." id="msg_error_connect_server" />
   <string src="Kan niet met de server verbinden.&#xA;Een DNS-fout is opgetreden." id="0x139C1684" />
   <string src="Kan geen verbinding maken met de server of het apparaat." id="0xF529C1FD" />
-  <string src="De verbinding met de server is verbroken." id="0x5EB9A66F" />
+  <string src="De verbinding met de server is verbroken." id="msg_error_connection_server_disconnect" />
   <string src="De verbinding met de server of het apparaat is verbroken." id="0x56911DD9" />
-  <string src="Het bestand is beschadigd. Je kunt de applicatie niet langer gebruiken.&#xA;Sluit de applicatie a.u.b." id="0xC7A9289F" />
-  <string src="De data zijn beschadigd." id="0x0176210C" />
-  <string src="De database is beschadigd.&#xA;Dit systeem wordt opnieuw gestart." id="0x7F37E762" />
+  <string src="Het bestand is beschadigd. Je kunt de applicatie niet langer gebruiken.&#xA;Sluit de applicatie a.u.b." id="msg_error_continue_file_corrupted" />
+  <string src="De data zijn beschadigd." id="msg_error_data_corrupted" />
+  <string src="De database is beschadigd.&#xA;Dit systeem wordt opnieuw gestart." id="msg_error_database_corrupted_restart_system" />
   <string src="De database is beschadigd.&#xA;Start dit systeem opnieuw." id="msg_error_database_corrupted_restart_system_guide" />
   <string src="Een DNS-server kan niet worden gebruikt.&#xA;Een DNS-server is niet ingesteld. Als je [Handmatig] hebt geselecteerd onder [Instellingen IP-adres] of [DNS-instellingen] toen je de internetverbinding instelde voor dit systeem, verifieer dan dat [Primaire DNS] en [Secundaire DNS] correct zijn ingesteld. In andere gevallen heeft het systeem mogelijk nog geen IP-adres gekregen." id="0x439A4511" />
   <string src="Een DNS-server kan niet worden gebruikt.&#xA;De DNS-server reageerde niet binnen de tijdslimiet. Als je [Handmatig] hebt geselecteerd onder [Instellingen IP-adres] of [DNS-instellingen] toen je de internetverbinding instelde voor dit systeem, verifieer dan dat [Primaire DNS] en [Secundaire DNS] correct zijn ingesteld." id="0x95A908A1" />
-  <string src="Kan niet downloaden." id="0xE9FB03BC" />
+  <string src="Kan niet downloaden." id="msg_error_download" />
   <string src="Er is een onherstelbare fout opgetreden.&#xA;Neem contact op met de technische ondersteuningslijn voor assistentie." id="0x65E8C179" />
   <string src="Je moet je aanmelden bij PlayStation™Network om deze functie te gebruiken." id="0x42D4C19B" />
   <string src="Het bestand is beschadigd." id="msg_error_file_corrupted" />
-  <string src="Kan niet met het internet verbinden." id="0x929BA9CE" />
+  <string src="Kan niet met het internet verbinden." id="msg_error_internet_connection" />
   <string src="Kan niet met het internet verbinden.&#xA;Het systeem is verbonden in ad-hocmodus." id="0x94802D34" />
   <string src="Er is een JavaScript-fout opgetreden." id="msg_error_javascript" />
   <string src="Kan het bestand niet laden." id="0x88A7E424" />
   <string src="Kan niet laden." id="0x963BE1C9" />
   <string src="Om aan te melden moet je de servicevoorwaarden / gebruikersovereenkomst en privacybeleid opnieuw accepteren." id="0xC1DCF0FA" />
-  <string src="Vraag aan de houder van de bijbehorende master-account om je te helpen bij het aanmelden.&#xA;&#xA;＜Melding aan ouder of voogd＞&#xA;Indien de houder van de sub-account zich wil aanmelden, moet je de servicevoorwaarden / gebruikersovereenkomst en privacybeleid opnieuw accepteren via je master-account." id="0xFB8F2D1C" />
+  <string src="Vraag aan de houder van de bijbehorende master-account om je te helpen bij het aanmelden.&#xA;&#xA;＜Melding aan ouder of voogd＞&#xA;Indien de houder van de sub-account zich wil aanmelden, moet je de servicevoorwaarden / gebruikersovereenkomst en privacybeleid opnieuw accepteren via je master-account." id="msg_error_need_tosua_subaccount" />
   <string src="Kan niet met het netwerk verbinden." id="msg_error_network_connection" />
   <string src="Er is een fout opgetreden." id="msg_error_occurred" />
   <string src="Er is een fout opgetreden.&#xA;Sluit de applicatie en start deze opnieuw." id="0x62DB7093" />
   <string src="De PC is niet meer verbonden." id="msg_error_pc_disconnected" />
   <string src="Het PS3™-systeem is niet meer verbonden." id="msg_error_ps3_disconnected" />
   <string src="Sluit alle software die wordt uitgevoerd op het PS3™-systeem." id="0x7EBE508C" />
-  <string src="PlayStation™Network is overbelast." id="0x72A1B782" />
-  <string src="PlayStation™Network is niet meer beschikbaar." id="0x31B24123" />
-  <string src="Kan niet met PlayStation™Network verbinden binnen de tijdslimiet." id="0xCBDA11BD" />
+  <string src="PlayStation™Network is overbelast." id="msg_error_psn_busy" />
+  <string src="PlayStation™Network is niet meer beschikbaar." id="msg_error_psn_closed" />
+  <string src="Kan niet met PlayStation™Network verbinden binnen de tijdslimiet." id="msg_error_psn_connect_timeout" />
   <string src="Momenteel vindt onderhoud plaats op het PlayStation™Network." id="msg_error_psn_maintenance" />
   <string src="Kan het bestand niet opslaan." id="0x5A036228" />
   <string src="Kan niet met de server verbinden binnen de tijdslimiet." id="msg_error_server_connect_timeout" />
@@ -110,10 +110,10 @@
   <string src="Kan niet via SSL communiceren." id="0xDF801FBC" />
   <string src="Er is een onherstelbare fout opgetreden in de systeemsoftware.&#xA;Dit systeem wordt opnieuw gestart." id="0xF91B07B7" />
   <string src="Deze bewerking is tijdelijk niet beschikbaar." id="msg_error_this_operation_not_available_currently" />
-  <string src="Je kunt deze bewerking niet uitvoeren met je account (sub-account)." id="0x7817BD17" />
-  <string src="Deze service is overbelast." id="0x77DF1981" />
-  <string src="Deze service is niet meer beschikbaar." id="0x57F1E4C6" />
-  <string src="Momenteel vindt onderhoud plaats op deze service." id="0xD679B275" />
+  <string src="Je kunt deze bewerking niet uitvoeren met je account (sub-account)." id="msg_error_this_operation_unavailable_subaccount" />
+  <string src="Deze service is overbelast." id="msg_error_this_service_busy" />
+  <string src="Deze service is niet meer beschikbaar." id="msg_error_this_service_closed" />
+  <string src="Momenteel vindt onderhoud plaats op deze service." id="msg_error_this_service_maintenance" />
   <string src="Je kunt deze service niet gebruiken met je account (sub-account)." id="msg_error_this_service_unavailable_subaccount" />
   <string src="Deze service is niet beschikbaar in je land/regio." id="msg_error_this_service_unavailable_your_country" />
   <string src="Kon niet met de server verbinden.&#xA;Je hebt er te vaak toegang toe gehad, dus de toegang wordt beperkt. Probeer het later opnieuw." id="0x7D59BF0C" />
@@ -123,7 +123,7 @@
   <string src="De netwerkverbinding is verbroken." id="msg_error_while_network_connection" />
   <string src="De verbinding met PlayStation™Network is verbroken." id="0x2657A2DC" />
   <string src="[Wi-Fi] is uitgeschakeld." id="0xFD709328" />
-  <string src="De aanmeldings-id of het wachtwoord is incorrect.&#xA;&#xA;Als 2-stapsverificatie actief is, moet je een wachtwoord voor apparaatinstallatie invoeren in het veld [Wachtwoord]. Controleer je mobiele telefoon op een sms over je Sony Entertainment Network-account." id="0xD7D2840B" />
+  <string src="De aanmeldings-id of het wachtwoord is incorrect.&#xA;&#xA;Als 2-stapsverificatie actief is, moet je een wachtwoord voor apparaatinstallatie invoeren in het veld [Wachtwoord]. Controleer je mobiele telefoon op een sms over je Sony Entertainment Network-account." id="msg_error_wrong_signin_id_pw" />
   <string src="Verlopen" id="msg_expired" />
   <string src="Verloopt op" id="msg_expires" />
   <string src="Aanmelden bij Facebook is mislukt." id="0x048E6010" />
@@ -158,7 +158,7 @@
   <string src="Nee" id="msg_no" />
   <string src="Nog geen activiteiten." id="msg_no_activities" />
   <string src="Kan &quot;%1&quot; niet vinden.&#xA;Wil je zoeken in de PlayStation®Store?" id="0xEEA137F3" />
-  <string src="Geen verbinding.&#xA;Je moet een toegangspunt selecteren of opslaan." id="0x92232D9E" />
+  <string src="Geen verbinding.&#xA;Je moet een toegangspunt selecteren of opslaan." id="msg_not_connected_no_ap" />
   <string src="Tijdens het gebruik van deze applicatie kan het mobiele netwerk mogelijk uitgeschakeld zijn." id="msg_notification_mobile_network_feature_disabled_guide" />
   <string src="Tijdens het gebruik van deze applicatie kunnen de netwerkfuncties uitgeschakeld zijn." id="msg_notification_network_features_disabled_guide" />
   <string src="OK" id="msg_ok" />
@@ -179,18 +179,18 @@
   <string src="Verzenden" id="msg_send_vb" />
   <string src="Bezig met verzenden..." id="msg_sending" />
   <string src="Serienummer" id="msg_serial_number" />
-  <string src="Je bent afgemeld bij PlayStation™Network." id="0xDB2420F4" />
+  <string src="Je bent afgemeld bij PlayStation™Network." id="msg_signed_out_psn" />
   <string src="Inschrijven" id="msg_signup" />
-  <string src="Raadpleeg je internet service provider om de status van je internetverbinding te controleren." id="0xBDCCFF2E" />
-  <string src="Als je geen verbinding kunt maken met het PlayStation™Network, controleer dan de status van het PlayStation™Network op de Sony Interactive Entertainment-website voor je regio." id="0x67A9D53D" />
-  <string src="Als je geen verbinding kunt maken met een server buiten het PlayStation™Network, controleer dan de status van deze server." id="0x3D75D774" />
-  <string src="Je moet de applicatie opnieuw downloaden van [Downloadlijst] in [PS Store]." id="0x1DE6D678" />
-  <string src="Start je toegangspunt (draadloze LAN-router) opnieuw." id="0x0AA1805A" />
-  <string src="Start dit systeem opnieuw." id="0x430C46AC" />
-  <string src="Start je toegangspunt opnieuw en ga dan naar het beginscherm en selecteer [Instellingen] &gt; [Netwerk] &gt; [Wi-Fi-instellingen] om opnieuw met het toegangspunt te verbinden. Raadpleeg de handleiding van het toegangspunt voor meer details." id="0x06C0A07A" />
+  <string src="Raadpleeg je internet service provider om de status van je internetverbinding te controleren." id="msg_solution_check_isp" />
+  <string src="Als je geen verbinding kunt maken met het PlayStation™Network, controleer dan de status van het PlayStation™Network op de Sony Interactive Entertainment-website voor je regio." id="msg_solution_check_psn_status" />
+  <string src="Als je geen verbinding kunt maken met een server buiten het PlayStation™Network, controleer dan de status van deze server." id="msg_solution_check_server_status" />
+  <string src="Je moet de applicatie opnieuw downloaden van [Downloadlijst] in [PS Store]." id="msg_solution_download_content_again" />
+  <string src="Start je toegangspunt (draadloze LAN-router) opnieuw." id="msg_solution_restart_ap" />
+  <string src="Start dit systeem opnieuw." id="msg_solution_restart_system" />
+  <string src="Start je toegangspunt opnieuw en ga dan naar het beginscherm en selecteer [Instellingen] &gt; [Netwerk] &gt; [Wi-Fi-instellingen] om opnieuw met het toegangspunt te verbinden. Raadpleeg de handleiding van het toegangspunt voor meer details." id="msg_solution_restore_ap" />
   <string src="Start je toegangspunt opnieuw en ga naar het beginscherm en selecteer [Instellingen] &gt; [Netwerk] &gt; [Instellingen internetverbinding] om opnieuw verbinding met het toegangspunt te maken. Raadpleeg de handleiding van het toegangspunt voor meer details." id="0xEF8F2AD5" />
-  <string src="Ga naar het beginscherm en selecteer [Instellingen] &gt; [Netwerk] &gt; [Internetverbindingstest] om de status van je internetverbinding te testen." id="0xBE3193AB" />
-  <string src="Update de firmware van het toegangspunt naar de recentste versie. Raadpleeg de handleiding van het toegangspunt voor meer details." id="0xA1802098" />
+  <string src="Ga naar het beginscherm en selecteer [Instellingen] &gt; [Netwerk] &gt; [Internetverbindingstest] om de status van je internetverbinding te testen." id="msg_solution_try_connection_test" />
+  <string src="Update de firmware van het toegangspunt naar de recentste versie. Raadpleeg de handleiding van het toegangspunt voor meer details." id="msg_solution_update_ap" />
   <string src="Controleer of de assistent content manager wordt uitgevoerd.&#xA;Als assistent content manager wordt uitgevoerd, verschijnt er een pictogram in het systeemvak." id="0x970B3DDE" />
   <string src="Stop JavaScript op deze pagina" id="0xD5914D6C" />
   <string src="Vind ik niet leuk" id="0xB155EB5E" />
@@ -200,8 +200,8 @@
   <string src="Voorgestelde acties (PC)" id="msg_suggested_actions_pc" />
   <string src="Voorgestelde acties (PS3™-systeem)" id="msg_suggested_actions_ps3" />
   <string src="zondag" id="msg_sunday" />
-  <string src="Je moet de systeemsoftware updaten." id="0xE8E8C3D2" />
-  <string src="Je moet de systeemsoftware van dit systeem updaten." id="0x6578516F" />
+  <string src="Je moet de systeemsoftware updaten." id="msg_system_software_update_required" />
+  <string src="Je moet de systeemsoftware van dit systeem updaten." id="msg_system_system_software_update_required" />
   <string src="donderdag" id="msg_thursday" />
   <string src="Brons" id="0xB6398A70" />
   <string src="Goud" id="0x783FEE2E" />
@@ -224,8 +224,8 @@
   <string src="%1" id="0xE46189C1" />
   <string src="Een ogenblik geduld..." id="msg_wait" />
   <string src="woensdag" id="msg_wednesday" />
-  <string src="Voor het gebruik van deze applicatie moet je Wi-Fi gebruiken." id="0xC29786D5" />
-  <string src="Je moet Wi-Fi gebruiken om dit te doen." id="0x43A87C3C" />
+  <string src="Voor het gebruik van deze applicatie moet je Wi-Fi gebruiken." id="msg_wifi_connection_required_application" />
+  <string src="Je moet Wi-Fi gebruiken om dit te doen." id="msg_wifi_connection_required_operation" />
   <string src="Geef hier je opmerkingen" id="msg_write_comment" />
   <string src="Ja" id="msg_yes" />
 </stringset>

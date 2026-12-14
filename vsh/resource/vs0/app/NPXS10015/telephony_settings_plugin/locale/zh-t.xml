@@ -40,7 +40,7 @@
   <string src="行動網路設定" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="找不到最新資訊。" id="0xABBF7526" />
-  <string src="未連線。&#xA;[飛航模式]啟用中。" id="0x72209FA4" />
+  <string src="未連線。&#xA;[飛航模式]啟用中。" id="msg_not_connected_airplanemode" />
   <string src="營運商的通知" id="msg_operator_notices" />
   <string src="您使用的營運商和目前選擇的營運商之間必需已簽定漫遊服務契約，才能進行連線。&#xA;此外，因您的服務契約而定，可能需支付漫遊費用。詳情請聯絡您的行動網路營運商。" id="0x3AD1333A" />
   <string src="設定營運商" id="msg_operator_settings" />

@@ -70,7 +70,7 @@
   <string src="Nykyinen peli nollataan ja levy %1 käynnistetään." id="0xE09DA907" />
   <string src="Oikea sauva" id="msg_right_stick" />
   <string src="Haluatko tallentaa tämän kuvakaappauksen muistikortille?" id="0xA797D183" />
-  <string src="Tallennetaan...&#xA;Odota hetki." id="0x626B14CA" />
+  <string src="Tallennetaan...&#xA;Odota hetki." id="msg_saving_pls_wait" />
   <string src="Näyttötapa" id="msg_screen_mode" />
   <string src="Kuvakaappaus" id="msg_screenshot" />
   <string src="Valitse näppäin." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="Ei voi vaihtaa levyä.&#xA;Peli ei kehottanut vaihtamaan levyä. Jos haluat käynnistää pelin eri levyllä, valitse [Nollaa peli]." id="0xC9FBAEA6" />
   <string src="Ei voi vaihtaa levyä.&#xA;Jos haluat käynnistää pelin eri levyllä, valitse [Nollaa peli]." id="0xDC48BDF1" />
   <string src="Vaihda tilaa" id="0xBA0FB414" />
-  <string src="Haluatko kirjoittaa tallennetun tiedon päälle?" id="0x5DA6CA98" />
+  <string src="Haluatko kirjoittaa tallennetun tiedon päälle?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Äänenvoimakkuuden säätö" id="msg_volume_adjustment" />
   <string src="Suurennos" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

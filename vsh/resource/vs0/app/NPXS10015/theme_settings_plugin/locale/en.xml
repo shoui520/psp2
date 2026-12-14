@@ -4,7 +4,7 @@
   <string src="Default" id="msg_default" />
   <string src="Enter Edit Mode" id="msg_enter_edit_mode" />
   <string src="This content is not available for use.&#xA;The owner of this content is another player." id="0x72D8731D" />
-  <string src="System memory is low." id="0x07E31811" />
+  <string src="System memory is low." id="msg_error_low_system_memory" />
   <string src="This file is not compatible with this system." id="msg_error_unsupported_file" />
   <string src="Home Screen Backgrounds" id="msg_home_screen_backgrounds" />
   <string src="Enter edit mode on the home screen to change the background for each page." id="0xC6ED3F28" />

@@ -7,14 +7,14 @@
   <string src="Wyczyść wszystko" id="msg_clear_all" />
   <string src="Kontynuuj" id="0xE575FEFD" />
   <string src="Udało Ci się znaleźć elementy gry (%1)!" id="0xBBFBA77B" />
-  <string src="Dane są uszkodzone." id="0x0176210C" />
+  <string src="Dane są uszkodzone." id="msg_error_data_corrupted" />
   <string src="Nie można określić bieżącej lokalizacji.&#xA;Spróbuj ponownie później." id="0x2D81C553" />
   <string src="Nie można załadować." id="0x963BE1C9" />
   <string src="Nie można uzyskać danych lokalizacji.&#xA;Należy podłączyć system PS Vita do Internetu.&#xA;&#xA;Nie można uzyskać danych lokalizacji w obszarach bez usług lokalizacji Wi-Fi." id="0x1F2B913E" />
   <string src="Nie można uzyskać danych lokalizacji.&#xA;Należy podłączyć system PS Vita do Internetu lub wyjść na zewnątrz, gdzie zakłócenia będą minimalne.&#xA;Uzyskanie danych lokalizacji bez połączenia internetowego może zająć kilka minut." id="0xA249FC93" />
   <string src="Wystąpił błąd." id="msg_error_occurred" />
   <string src="Serwer jest obecnie wyłączony z powodu prac konserwacyjnych." id="msg_error_server_maintenance" />
-  <string src="Obecnie trwa konserwacja tej usługi." id="0xD679B275" />
+  <string src="Obecnie trwa konserwacja tej usługi." id="msg_error_this_service_maintenance" />
   <string src="Ta usługa jest niedostępna w Twoim kraju/regionie." id="msg_error_this_service_unavailable_your_country" />
   <string src="Ładowanie..." id="0x7D0776AD" />
   <string src="Dane lokalizacji" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="Polityka prywatności" id="msg_pp" />
   <string src="Zamknij i uruchom ponownie aplikację." id="0xF0D8EAA1" />
   <string src="Spróbuj ponownie" id="msg_retry_vb" />
-  <string src="Rozpocznij" id="0xDB6A2C26" />
-  <string src="W przypadku konta użytkownika nie jest dozwolone użycie funkcji czatu i przesyłania wiadomości w aplikacji." id="0xA1C22C6D" />
+  <string src="Rozpocznij" id="msg_start_vb" />
+  <string src="W przypadku konta użytkownika nie jest dozwolone użycie funkcji czatu i przesyłania wiadomości w aplikacji." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Układ ekranu aplikacji [near] został zmieniony i znacznie poprawiła się jej użyteczność.&#xA;Lista aktywności znajomych została przeniesiona na ekran LiveArea™ aplikacji [Znajomi]." id="0xD8971180" />
   <string src="Nowe funkcje w wersji %1" id="msg_update_new_features" />
   <string src="Czekaj..." id="msg_wait" />

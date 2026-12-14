@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Systemet lukker alle anvendte programmer for at afspejle ændringerne i dine indstillinger.&#xA;Ønsker du at fortsætte?" id="0xD9C87BDD" />
   <string src="Undertekster" id="msg_closed_captioning" />
-  <string src="Bekræft" id="0x1D41314F" />
+  <string src="Bekræft" id="msg_confirm_kakutei" />
   <string src="Cyan" id="msg_cyan" />
   <string src="Vis undertekster som angivet ifølge indhold" id="msg_display_cc_content_specified" />
   <string src="Skrifttype %1" id="0x9DEBE345" />
   <string src="Grøn" id="msg_green" />
   <string src="Magenta" id="msg_magenta" />
-  <string src="Flyt" id="0x86D7A92C" />
+  <string src="Flyt" id="msg_move_vb" />
   <string src="Rød" id="msg_red" />
   <string src="Nulstil" id="msg_reset_vb" />
   <string src="Vis undertekster" id="msg_show_closed_captioning" />

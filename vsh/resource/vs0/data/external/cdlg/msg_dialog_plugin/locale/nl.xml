@@ -25,7 +25,7 @@
   <string src="Bezig met ophalen van locatiedata...&#xA;Een ogenblik geduld." id="msg_obtaining_location_data" />
   <string src="Foto's" id="msg_photos" />
   <string src="Opnieuw" id="msg_retry_vb" />
-  <string src="Het gebruik van het chat en berichten functies is niet toegestaan voor je account." id="0xA1C22C6D" />
+  <string src="Het gebruik van het chat en berichten functies is niet toegestaan voor je account." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Omwille van leeftijdsbeperkingen kun je PlayStation™Network niet gebruiken in deze applicatie." id="0x8F07A8DC" />
   <string src="Er is nog geen content beschikbaar." id="0xE0B62D22" />
 </stringset>

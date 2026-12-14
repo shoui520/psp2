@@ -40,7 +40,7 @@
   <string src="Innstillinger for mobilnettverk" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="Det er ingen beskjeder." id="0xABBF7526" />
-  <string src="Ikke tilkoblet.&#xA;[Flymodus] er på." id="0x72209FA4" />
+  <string src="Ikke tilkoblet.&#xA;[Flymodus] er på." id="msg_not_connected_airplanemode" />
   <string src="Beskjeder fra operatør" id="msg_operator_notices" />
   <string src="Du kan kun koble til hvis operatøren din har en roaming-avtale med den valgte operatøren.&#xA;Du kan bli belastet roaming-avgifter avhengig av detaljene i serviceavtalen. For detaljer, kontakt din mobiloperatør." id="0x3AD1333A" />
   <string src="Operatørinnstillinger" id="msg_operator_settings" />

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Jämför trophies" id="msg_compare_trophies" />
-  <string src="Du kan jämföra dina trophies med andra spelares.&#xA;Välj en spelare från [Vänner] eller [Delad spelhistorik] om du vill jämföra trophies." id="0x075FAD13" />
+  <string src="Du kan jämföra dina trophies med andra spelares.&#xA;Välj en spelare från [Vänner] eller [Delad spelhistorik] om du vill jämföra trophies." id="msg_compare_trophies_info" />
   <string src="Kunde inte ansluta till servern.&#xA;Trophy-informationen som sparats på det här systemet kommer att visas. Mängden trophy-information som kan sparas på det här systemet är begränsad. Vi rekommenderar att du regelbundet synkroniserar med servern." id="0x3049C89F" />
   <string src="Anslut till ett nätverk" id="msg_connect_to_network" />
   <string src="Detaljer" id="msg_details" />

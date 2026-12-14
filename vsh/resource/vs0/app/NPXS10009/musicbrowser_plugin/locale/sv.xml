@@ -5,7 +5,7 @@
   <string src="%1 album" id="msg_albums_variable" />
   <string src="Alla" id="msg_all" />
   <string src="Artister" id="msg_artists" />
-  <string src="Batterinivån är låg.&#xA;Anslut AC-adaptern." id="0x64E52B14" />
+  <string src="Batterinivån är låg.&#xA;Anslut AC-adaptern." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Om du ändrar den enhet som är ansluten avbryts kopieringsåtgärder som inte har slutförts.&#xA;Vill du fortsätta?" id="msg_bg_copy_change_connecting_device" />
   <string src="Det går inte att kopiera i bakgrunden just nu." id="msg_bg_copy_fail_copy_continue" />
   <string src="Om det redan finns en identisk fil på målplatsen kopieras filen inte. Om det på målplatsen redan finns en spellista med samma namn som den spellista som ska kopieras hoppas den spellistan över." id="msg_bg_copy_file_playlist" />
@@ -13,7 +13,7 @@
   <string src="Vill du avbryta kopieringen?" id="msg_cancel_copy_conf" />
   <string src="Vill du avbryta raderingen?" id="msg_cancel_delete_conf" />
   <string src="Avbryt" id="msg_cancel_vb" />
-  <string src="Ändra" id="0xC42E7497" />
+  <string src="Ändra" id="msg_change_vb" />
   <string src="Återställ alla" id="msg_clear_all" />
   <string src="Du måste ansluta till ett PS3™-system eller en PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -38,7 +38,7 @@
   <string src="Pop" id="msg_eq_pops" />
   <string src="Unik" id="msg_eq_unique" />
   <string src="Utjämnare" id="msg_equalizer" />
-  <string src="Batterinivån är låg.&#xA;Vi rekommenderar att du ansluter AC-adaptern och laddar batteriet innan du utför den här åtgärden." id="0x164188BF" />
+  <string src="Batterinivån är låg.&#xA;Vi rekommenderar att du ansluter AC-adaptern och laddar batteriet innan du utför den här åtgärden." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Batterinivån är låg.&#xA;Vi rekommenderar att du ansluter AC-adaptern och laddar batteriet innan du utför den här åtgärden.&#xA;Vill du fortsätta den här åtgärden?" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
   <string src="Kunde inte ansluta till enheten." id="msg_error_connect_device" />
   <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Innehållshanterare] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
@@ -107,7 +107,7 @@
   <string src="Uppdatera" id="msg_refresh_vb" />
   <string src="Upprepa" id="msg_repeat" />
   <string src="De här filerna verkar vara identiska." id="msg_same_file_exists" />
-  <string src="%1 sekunder kvar" id="0x95954687" />
+  <string src="%1 sekunder kvar" id="msg_seconds_left_variable" />
   <string src="Välj alla" id="msg_select_all" />
   <string src="Blanda" id="msg_shuffle" />
   <string src="Spela upp blandat (Alla)" id="msg_shuffle_play_all" />

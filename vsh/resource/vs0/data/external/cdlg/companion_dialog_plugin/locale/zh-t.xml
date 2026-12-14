@@ -25,7 +25,7 @@
   <string src="無法登入PS4™。&#xA;最多僅限4人同時登入PS4™。" id="0x7315D978" />
   <string src="電源已啟動" id="msg_powered_on" />
   <string src="請在PS4™選擇[設定] &gt; [遙控遊玩連線設定] &gt; [登錄裝置]，並將顯示的號碼輸入以下空格內。" id="0x48C77813" />
-  <string src="登錄" id="0x2225E0F2" />
+  <string src="登錄" id="msg_register_vb" />
   <string src="正在登錄……" id="0xF83D2B89" />
   <string src="正在搜尋PS4™……" id="msg_searching_ps4" />
   <string src="找不到PS4™。" id="0x2042087F" />

@@ -2,7 +2,7 @@
 <stringset>
   <string src="帳戶" id="msg_account" />
   <string src="請登錄CalDAV帳戶。" id="msg_add_caldav_account" />
-  <string src="追加日曆" id="0x8117D1CC" />
+  <string src="追加日曆" id="msg_add_calender" />
   <string src="若要追加活動，請長碰框格。" id="0xDEBE7753" />
   <string src="若要追加活動，請選擇框格並按住%1按鈕。" id="0x1AE65E2F" />
   <string src="從我的最愛刪除" id="0xB97FED8B" />
@@ -15,15 +15,15 @@
   <string src="應用程式" id="msg_application" />
   <string src="重新進行驗證" id="0xA6FD1D6D" />
   <string src="返回" id="msg_back" />
-  <string src="・" id="0x2537055E" />
+  <string src="・" id="msg_bullet" />
   <string src="由於提供者已結束此服務，已刪除以下日曆。" id="0x3AFE7DC3" />
-  <string src="日曆" id="0xA7FFF65F" />
+  <string src="日曆" id="msg_calender" />
   <string src="日曆顏色" id="0x2E1DB659" />
   <string src="將日曆保存至本主機並進行管理。" id="0x745CC50A" />
   <string src="在日曆上顯示PlayStation®的相關推薦。" id="0x2B4B0E29" />
   <string src="與您使用的日曆服務同步。" id="0x0D0202D2" />
   <string src="管理日曆" id="0x1569EBCF" />
-  <string src="日曆服務" id="0xD36DCC00" />
+  <string src="日曆服務" id="msg_calender_services" />
   <string src="日曆服務（Google）" id="0xE21F95C2" />
   <string src="日曆服務（其他）" id="0x33786187" />
   <string src="保存於本主機的日曆" id="0xE29970D6" />
@@ -50,7 +50,7 @@
   <string src="編輯" id="msg_edit_vb" />
   <string src="結束" id="msg_ends" />
   <string src="請輸入保存於本主機的日曆名稱。（私人、工作、遊玩等等）" id="0x370C09F6" />
-  <string src="請輸入線上ID。" id="0x5705C250" />
+  <string src="請輸入線上ID。" id="msg_enter_onlineid" />
   <string src="請輸入CalDAV帳戶的密碼。" id="msg_enter_password_caldav" />
   <string src="日曆應用程式資料庫已毀損。&#xA;確定要替資料庫格式化嗎？" id="0x90EB8549" />
   <string src="已有相同名稱的日曆。" id="0x7C6117D9" />
@@ -61,7 +61,7 @@
   <string src="已找不到此活動。" id="0x9868C67E" />
   <string src="無法追加更多活動。" id="0x33E7232D" />
   <string src="輸入的資訊錯誤。" id="msg_error_information_incorrect" />
-  <string src="下列線上ID未有登錄。&#xA;請確認輸入的線上ID是否正確。" id="0x74D14C19" />
+  <string src="下列線上ID未有登錄。&#xA;請確認輸入的線上ID是否正確。" id="msg_error_message_wrong_online_id" />
   <string src="若要使用此應用程式，需準備記憶卡。" id="0x5197ACEA" />
   <string src="發生錯誤。" id="msg_error_occurred" />
   <string src="無法與以下的日曆服務同步。" id="0xB80B2EA0" />
@@ -88,7 +88,7 @@
   <string src="Google" id="msg_google" />
   <string src="資訊" id="msg_information" />
   <string src="初期設定" id="msg_initial_setup" />
-  <string src="已完成初期設定。" id="0xA8AEBA2F" />
+  <string src="已完成初期設定。" id="msg_initial_setup_completed" />
   <string src="記憶卡內保存了其他PS Vita或PS TV的日曆應用程式資料庫。&#xA;若要透過此記憶卡使用[日曆]，需先替此記憶卡的日曆應用程式資料庫格式化。&#xA;確定要替資料庫格式化嗎？" id="0xF12FEFAE" />
   <string src="記憶卡的可用容量不足。" id="msg_mc_full" />
   <string src="剩下 %1分鐘" id="msg_minutes_left_variable" />
@@ -115,8 +115,8 @@
   <string src="New" id="msg_new" />
   <string src="繼續" id="msg_next" />
   <string src="否" id="msg_no" />
-  <string src="找不到日曆。" id="0x5DD71CE2" />
-  <string src="找不到活動。" id="0x61A2FCDD" />
+  <string src="找不到日曆。" id="msg_no_calendar" />
+  <string src="找不到活動。" id="msg_no_events" />
   <string src="找不到相符的結果。" id="msg_no_matching_results" />
   <string src="無" id="msg_none" />
   <string src="通知" id="0xBA6188D7" />
@@ -126,10 +126,10 @@
   <string src="1小時前" id="0x0989E4AB" />
   <string src="1小時前" id="msg_one_hour_before" />
   <string src="線上ID" id="msg_online_id" />
-  <string src="必須由3至16個字組成。" id="0xE38ABDC6" />
-  <string src="可使用英文字母、數字、連字號(-)或下劃線(_)。" id="0xF95C5E43" />
-  <string src="頭一個字請使用英文字母。" id="0x780F5C22" />
-  <string src="線上ID不可與密碼相同。" id="0x27C40C12" />
+  <string src="必須由3至16個字組成。" id="msg_online_id_notice12" />
+  <string src="可使用英文字母、數字、連字號(-)或下劃線(_)。" id="msg_online_id_notice2" />
+  <string src="頭一個字請使用英文字母。" id="msg_online_id_notice3" />
+  <string src="線上ID不可與密碼相同。" id="msg_online_id_notice7" />
   <string src="其他" id="msg_other" />
   <string src="派對" id="msg_party_party" />
   <string src="地點" id="msg_place" />
@@ -141,7 +141,7 @@
   <string src="New!&#xA;PlayStation®的相關推薦" id="0xDE64C427" />
   <string src="PlayStation®Store" id="0x444B9D9F" />
   <string src="密碼" id="msg_pw" />
-  <string src="請確認已符合以下條件，並重新輸入線上ID。" id="0x61E9A49C" />
+  <string src="請確認已符合以下條件，並重新輸入線上ID。" id="msg_reenter_online_id_conditions" />
   <string src="也要刪除此活動的重複設定嗎？" id="0x5B00DD35" />
   <string src="重複" id="0x1EB983BE" />
   <string src="六" id="msg_saturday_1letter" />
@@ -165,7 +165,7 @@
   <string src="日" id="msg_sunday_1letter" />
   <string src="日" id="msg_sunday_3letters" />
   <string src="星期日" id="msg_sunday_cap" />
-  <string src="與日曆服務同步" id="0x738EE19E" />
+  <string src="與日曆服務同步" id="msg_sync_with_calender_services" />
   <string src="自動與日曆服務同步" id="msg_sync_with_calender_services_automatically" />
   <string src="同步中……" id="msg_syncing" />
   <string src="此應用程式可進行以下動作。" id="0xCEB795D7" />

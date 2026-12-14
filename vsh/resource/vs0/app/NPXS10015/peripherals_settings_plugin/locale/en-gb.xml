@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="Controller Number" id="msg_controller_number" />
   <string src="Enable Vibration" id="msg_enable_vibration" />
-  <string src="Could not connect with the Bluetooth® device." id="0x165439C8" />
-  <string src="Could not connect with the Bluetooth® device.&#xA;This system can only save %1 Bluetooth® devices." id="0x240A5F0A" />
-  <string src="Could not connect with the Bluetooth® device within the time limit." id="0x2643FD75" />
-  <string src="Could not find a profile supported by this system." id="0x6D350B5E" />
-  <string src="The pass key may not be correct, or your Bluetooth® device may have cancelled the connection." id="0xEC65CF7E" />
+  <string src="Could not connect with the Bluetooth® device." id="msg_error_bt_device_connect" />
+  <string src="Could not connect with the Bluetooth® device.&#xA;This system can only save %1 Bluetooth® devices." id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="Could not connect with the Bluetooth® device within the time limit." id="msg_error_bt_device_connect_timeout" />
+  <string src="Could not find a profile supported by this system." id="msg_error_connect_no_supported_profile" />
+  <string src="The pass key may not be correct, or your Bluetooth® device may have cancelled the connection." id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="External Keyboard" id="msg_external_keyboard" />
   <string src="Fast" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

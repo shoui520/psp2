@@ -8,7 +8,7 @@
   <string src="Er is een fout opgetreden.&#xA;Kan sommige applicaties niet weergeven." id="0x6208FEB0" />
   <string src="Om deze geheugenkaart te gebruiken, moet je de systeemsoftware updaten.&#xA;&#xA;Echter, je kunt deze geheugenkaart met dit systeem gebruiken als je deze formatteert. Ga naar het beginscherm om de geheugenkaart te formatteren en selecteer [Instellingen] &gt; [Formatteren] &gt; [Geheugenkaart formatteren]." id="0x1FE56E02" />
   <string src="Alle data op de geheugenkaart worden verwijderd.&#xA;Weet je zeker dat je wilt doorgaan?" id="0xBFC9F606" />
-  <string src="Formatteren" id="0x7C91B1AA" />
+  <string src="Formatteren" id="msg_format_vb" />
   <string src="Het formatteren is voltooid.&#xA;Dit systeem wordt opnieuw gestart." id="0xDBCD0C43" />
   <string src="Bezig met formatteren...&#xA;Verwijder de geheugenkaart niet en schakel het systeem niet uit." id="0xA5B3C266" />
   <string src="De locatie waar data voor dit systeem worden opgeslagen, wordt gewijzigd van het interne geheugen naar de verwisselbare geheugenkaart." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="Om deze geheugenkaart met dit systeem te gebruiken, koppel dit systeem met de account die al is gekoppeld met de geheugenkaart en start het systeem opnieuw." id="0x9B588507" />
   <string src="Bezig met het reconstrueren van de database...&#xA;Schakel het systeem niet uit." id="msg_rebuilding_database_do_not_power_off" />
   <string src="Om de account te koppelen, ga naar het beginscherm en selecteer [Instellingen] &gt; [PlayStation™Network]." id="0xE9E96D14" />
-  <string src="%1 seconden resterend" id="0x95954687" />
+  <string src="%1 seconden resterend" id="msg_seconds_left_variable" />
   <string src="Bezig met het overdragen van data...&#xA;Nadat de overdracht is voltooid, wordt dit systeem automatisch opnieuw gestart." id="0xC26807BB" />
   <string src="Bezig met updaten van de database...&#xA;Schakel het systeem niet uit." id="0xBD7F478E" />
-  <string src="Is dit jouw account?" id="0xEA6B1DF5" />
+  <string src="Is dit jouw account?" id="msg_your_account_conf" />
 </stringset>

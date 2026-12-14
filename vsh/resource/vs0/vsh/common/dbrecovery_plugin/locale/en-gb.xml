@@ -8,7 +8,7 @@
   <string src="An error has occurred.&#xA;Cannot display some applications." id="0x6208FEB0" />
   <string src="To use this memory card, you must update the system software.&#xA;&#xA;However, you can use this memory card with this system if you format it. To format the memory card, go to the home screen and select [Settings] &gt; [Format] &gt; [Format Memory Card]." id="0x1FE56E02" />
   <string src="All data on the memory card will be deleted.&#xA;Are you sure you want to continue?" id="0xBFC9F606" />
-  <string src="Format" id="0x7C91B1AA" />
+  <string src="Format" id="msg_format_vb" />
   <string src="Formatting complete.&#xA;This system will restart." id="0xDBCD0C43" />
   <string src="Formatting...&#xA;Do not remove the memory card or power off the system." id="0xA5B3C266" />
   <string src="The location to save data for this system will be changed from the internal memory card to the removable memory card." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="To use this memory card with this system, link this system with the account that is linked with the memory card and then restart this system." id="0x9B588507" />
   <string src="Rebuilding database...&#xA;Do not power off the system." id="msg_rebuilding_database_do_not_power_off" />
   <string src="To link the account, go to the home screen and select [Settings] &gt; [PlayStation™Network]." id="0xE9E96D14" />
-  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="%1 Seconds Left" id="msg_seconds_left_variable" />
   <string src="Transferring data...&#xA;After the transfer is complete, this system will restart automatically." id="0xC26807BB" />
   <string src="Updating database...&#xA;Do not power off the system." id="0xBD7F478E" />
-  <string src="Is this your account?" id="0xEA6B1DF5" />
+  <string src="Is this your account?" id="msg_your_account_conf" />
 </stringset>

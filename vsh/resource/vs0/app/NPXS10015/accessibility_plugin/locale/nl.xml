@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Het systeem zal alle applicaties die in gebruik zijn sluiten om de wijzigingen van je instellingen toe te passen.&#xA;Wil je doorgaan?" id="0xD9C87BDD" />
   <string src="Ondertitels voor slechthorenden" id="msg_closed_captioning" />
-  <string src="Bevestigen" id="0x1D41314F" />
+  <string src="Bevestigen" id="msg_confirm_kakutei" />
   <string src="Cyaan" id="msg_cyan" />
   <string src="Ondertitels voor slechthorenden weergeven zoals aangegeven door content" id="msg_display_cc_content_specified" />
   <string src="Lettertype %1" id="0x9DEBE345" />
   <string src="Groen" id="msg_green" />
   <string src="Magenta" id="msg_magenta" />
-  <string src="Verplaatsen" id="0x86D7A92C" />
+  <string src="Verplaatsen" id="msg_move_vb" />
   <string src="Rood" id="msg_red" />
   <string src="Herstellen" id="msg_reset_vb" />
   <string src="Ondertitels voor slechthorenden weergeven" id="msg_show_closed_captioning" />

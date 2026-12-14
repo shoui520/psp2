@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="This application will expire after %1 minutes." id="0x6F6BB579" />
-  <string src="The application has been updated." id="0xB64C92FB" />
+  <string src="The application has been updated." id="msg_application_updated" />
   <string src="Back" id="msg_back" />
   <string src="Choose the background for the page." id="msg_choose_background_page" />
   <string src="Create Folder" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="There is no history." id="msg_no_history" />
   <string src="No Time Limit" id="msg_no_time_limit" />
   <string src="None" id="msg_none" />
-  <string src="Open" id="0x113068C8" />
+  <string src="Open" id="msg_open_vb" />
   <string src="Parental Controls" id="msg_parental_controls" />
   <string src="Power" id="msg_power" />
   <string src="PSM Runtime Package" id="msg_psm_runtime" />

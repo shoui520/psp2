@@ -24,7 +24,7 @@
   <string src="For å bruke et minnekort, må du starte dette systemet på nytt.&#xA;Ulagret fremdrift i et program vil gå tapt.&#xA;Ønsker du å starte på nytt nå?" id="0x12C27FEB" />
   <string src="Minnekortet har blitt fjernet.&#xA;Fjern ikke minnekortet mens dette systemet er i bruk. Hvis du gjør det, kan dataene bli skadet.&#xA;&#xA;Dette systemet vil starte på nytt." id="0xB2D21358" />
   <string src="Mobilt nettverk" id="msg_mobile_network" />
-  <string src="Flytt" id="0x86D7A92C" />
+  <string src="Flytt" id="msg_move_vb" />
   <string src="Musikk" id="msg_music" />
   <string src="Nettverk" id="msg_network" />
   <string src="Nettverksfunksjonene for dette programmet er midlertidig utilgjengelige." id="msg_network_feature_suspended_short" />
@@ -38,10 +38,10 @@
   <string src="Slå av" id="msg_power_off" />
   <string src="Styreplate på baksiden" id="msg_rear_touch_pad" />
   <string src="Gjenværende tid du kan spille i dag" id="0x142EC76A" />
-  <string src="Lagrer...&#xA;Vennligst vent." id="0x626B14CA" />
+  <string src="Lagrer...&#xA;Vennligst vent." id="msg_saving_pls_wait" />
   <string src="Et minnekort er nødvendig for å ta et skjermbilde." id="msg_screenshot_no_mc" />
   <string src="Innstillinger" id="msg_settings" />
-  <string src="Sangen er satt på pause." id="0xA11603D2" />
+  <string src="Sangen er satt på pause." id="msg_song_paused" />
   <string src="Standby" id="msg_standby" />
   <string src="Du kan spille i %1 minutter til." id="0x1CFA3ECA" />
   <string src="[AVLS] har blitt slått på." id="0x81BCB60A" />

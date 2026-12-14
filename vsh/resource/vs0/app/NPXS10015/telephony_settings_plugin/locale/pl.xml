@@ -40,7 +40,7 @@
   <string src="Ustawienia sieci telefonii komórkowej" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="Brak powiadomień." id="0xABBF7526" />
-  <string src="Nie połączono.&#xA;[Tryb samolotowy] jest włączony." id="0x72209FA4" />
+  <string src="Nie połączono.&#xA;[Tryb samolotowy] jest włączony." id="msg_not_connected_airplanemode" />
   <string src="Powiadomienia od operatora" id="msg_operator_notices" />
   <string src="Połączenie można nawiązać tylko wtedy, gdy operator ma umowę roamingu z wybranym operatorem.&#xA;W zależności od umowy świadczenia usług mogą zostać naliczone opłaty za roaming. W celu uzyskania szczegółowych informacji skontaktuj się z operatorem sieci telefonii komórkowej." id="0x3AD1333A" />
   <string src="Ustawienia operatora" id="msg_operator_settings" />

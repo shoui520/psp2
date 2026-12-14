@@ -70,7 +70,7 @@
   <string src="Le jeu en cours va être réinitialisé et le disque %1 lancé." id="0xE09DA907" />
   <string src="Joystick droit" id="msg_right_stick" />
   <string src="Voulez-vous sauvegarder cette capture d'écran sur la carte mémoire ?" id="0xA797D183" />
-  <string src="Sauvegarde en cours...&#xA;Merci de patienter." id="0x626B14CA" />
+  <string src="Sauvegarde en cours...&#xA;Merci de patienter." id="msg_saving_pls_wait" />
   <string src="Mode écran" id="msg_screen_mode" />
   <string src="Capture d'écran" id="msg_screenshot" />
   <string src="Sélectionner une touche." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="Impossible de changer de disque.&#xA;Le jeu ne vous a pas demandé de changer de disque. Pour lancer une partie sur un disque différent, sélectionnez [Réinitialiser le jeu]." id="0xC9FBAEA6" />
   <string src="Impossible de changer de disque.&#xA;Pour lancer une partie sur un disque différent, sélectionnez [Réinitialiser le jeu]." id="0xDC48BDF1" />
   <string src="Changer de mode" id="0xBA0FB414" />
-  <string src="Écraser ces données sauvegardées ?" id="0x5DA6CA98" />
+  <string src="Écraser ces données sauvegardées ?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Réglage du volume" id="msg_volume_adjustment" />
   <string src="Zoom" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

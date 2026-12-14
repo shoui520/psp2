@@ -19,7 +19,7 @@
   <string src="Klasör Oluştur" id="msg_create_folder" />
   <string src="Seçilen yer imleri silinecek." id="0x548E79E8" />
   <string src="Çerezleri Sil" id="msg_delete_cookies" />
-  <string src="Tüm çerezler silinecek." id="0x9588C750" />
+  <string src="Tüm çerezler silinecek." id="msg_delete_cookies_conf" />
   <string src="Düzenle" id="msg_edit_vb" />
   <string src="Flash® Player'ı Etkinleştir" id="msg_enable_flash_player" />
   <string src="JavaScript'i Etkinleştir" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="Geçmiş temizlenemedi." id="0x9C88E2D7" />
   <string src="Daha fazla klasör oluşturulamaz." id="0x1FB564E1" />
   <string src="Bazı yer imleri silinemedi." id="0x70D19287" />
-  <string src="Sayfa görüntülenemiyor." id="0xE31B13AA" />
+  <string src="Sayfa görüntülenemiyor." id="msg_error_display_page" />
   <string src="Sayfa görüntülenemiyor.&#xA;Şu uygulamayı kapatarak sayfayı görüntülemeyi deneyin." id="0x526227F6" />
   <string src="Kaydedilemedi." id="msg_error_save" />
   <string src="Geçmiş" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="Yer imi yok." id="0xB8AD56AB" />
   <string src="Geçmiş bilgisi yok." id="msg_no_history" />
   <string src="Yeni Pencerede Aç" id="msg_open_in_new_window" />
-  <string src="Aç" id="0x113068C8" />
+  <string src="Aç" id="msg_open_vb" />
   <string src="Güvenlik" id="msg_pc_security" />
   <string src="Görüntüyü Kaydet" id="msg_save_image" />
   <string src="Arama" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="Ayarlar" id="msg_settings" />
   <string src="Twitter'da Paylaş" id="msg_share_on_twitter" />
   <string src="Sırala" id="msg_sort" />
-  <string src="Başlat" id="0xDB6A2C26" />
+  <string src="Başlat" id="msg_start_vb" />
   <string src="Trend Micro Web Security" id="msg_trendmicro" />
   <string src="İmleç Kullan" id="msg_use_pointer" />
   <string src="Ekrana dokunurken L ya da R düğmesine basarsanız, parmağınızın altında bir imleç görüntülenir. Parmağınızı ekrandan kaldırdığınızda, imlecin altındaki konum seçilir." id="0xB4A12CEE" />

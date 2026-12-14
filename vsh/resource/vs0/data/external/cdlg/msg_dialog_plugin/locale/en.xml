@@ -25,7 +25,7 @@
   <string src="Obtaining location data...&#xA;Please wait." id="msg_obtaining_location_data" />
   <string src="Photos" id="msg_photos" />
   <string src="Retry" id="msg_retry_vb" />
-  <string src="Use of this application's chat and messaging features is not allowed for your account." id="0xA1C22C6D" />
+  <string src="Use of this application's chat and messaging features is not allowed for your account." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="You cannot use PlayStation™Network features in this application due to age restrictions." id="0x8F07A8DC" />
   <string src="No content is available yet." id="0xE0B62D22" />
 </stringset>

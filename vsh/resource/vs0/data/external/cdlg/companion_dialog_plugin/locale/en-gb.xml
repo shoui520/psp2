@@ -25,7 +25,7 @@
   <string src="Could not log in to the PS4™ system.&#xA;Only 4 people can be logged in to the PS4™ system at the same time." id="0x7315D978" />
   <string src="Powered On" id="msg_powered_on" />
   <string src="On the PS4™ system, select [Settings] &gt; [Remote Play Connection Settings] &gt; [Add Device], and then enter the number displayed in the following field." id="0x48C77813" />
-  <string src="Register" id="0x2225E0F2" />
+  <string src="Register" id="msg_register_vb" />
   <string src="Registering..." id="0xF83D2B89" />
   <string src="Searching for the PS4™ system..." id="msg_searching_ps4" />
   <string src="Cannot find a PS4™ system." id="0x2042087F" />

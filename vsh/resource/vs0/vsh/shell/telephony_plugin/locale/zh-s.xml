@@ -10,5 +10,5 @@
   <string src="运营商的通知" id="msg_operator_notices" />
   <string src="已插入SIM卡。&#xA;要插拔SIM卡时，请先关闭本主机的电源。&#xA;&#xA;本主机将重新启动。" id="0x66BE45EC" />
   <string src="启动[网络运营商]" id="msg_start_network_operator" />
-  <string src="请升级移动网络的固件。" id="0x28EA9350" />
+  <string src="请升级移动网络的固件。" id="msg_update_mobile_network_firmware" />
 </stringset>

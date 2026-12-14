@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Virkistys epäonnistui." id="0x5514BA2D" />
-  <string src="Viestiä ei voitu lähettää." id="0x2C7000CB" />
-  <string src="Jotta voit suorittaa tämän toimenpiteen, sinun on lisättävä sähköpostitili." id="0x4390F2F6" />
-  <string src="Sinulla on 1 lukematon viesti." id="0x13E4AE66" />
-  <string src="Sinulla on %1 lukematonta viestiä." id="0x0A2ACC48" />
+  <string src="Virkistys epäonnistui." id="msg_error_refresh_failed" />
+  <string src="Viestiä ei voitu lähettää." id="msg_error_send_message" />
+  <string src="Jotta voit suorittaa tämän toimenpiteen, sinun on lisättävä sähköpostitili." id="msg_error_this_operation_no_email_account" />
+  <string src="Sinulla on 1 lukematon viesti." id="msg_unread_message_one" />
+  <string src="Sinulla on %1 lukematonta viestiä." id="msg_unread_message_variable" />
   <string src="Päivitetty" id="msg_updated" />
 </stringset>

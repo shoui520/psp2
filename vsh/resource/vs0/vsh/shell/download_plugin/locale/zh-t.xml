@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="確定要取消下載嗎？" id="0x2F994F56" />
-  <string src="確定要取消下載嗎？" id="0x8973C036" />
-  <string src="結束下列應用程式。" id="0xDBD996D0" />
+  <string src="確定要取消下載嗎？" id="msg_cancel_content_download_conf" />
+  <string src="確定要取消下載嗎？" id="msg_cancel_download_conf" />
+  <string src="結束下列應用程式。" id="msg_close_following_application" />
   <string src="若要進行下載，請進入[下載一覽]執行操作。" id="0x7F4A477F" />
   <string src="若要下載此內容，需以Wi-Fi連線。" id="0x79FFD62E" />
   <string src="下載中……" id="msg_downloading" />
@@ -20,9 +20,9 @@
   <string src="剩下 %1分鐘" id="msg_minutes_left_variable" />
   <string src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" id="0x07EBF66D" />
   <string src="PSM運行包" id="msg_psm_runtime" />
-  <string src="剩下 %1秒" id="0x95954687" />
+  <string src="剩下 %1秒" id="msg_seconds_left_variable" />
   <string src="請再次下載追加資料。" id="0x6C570743" />
   <string src="若要安裝此追加資料，請先開啟應用程式的LiveArea™，啟動應用程式。" id="0x6FC5BC4A" />
   <string src="系統更新" id="msg_system_update" />
-  <string src="確定要結束應用程式，並執行更新嗎？" id="0x7E5BFA07" />
+  <string src="確定要結束應用程式，並執行更新嗎？" id="msg_update_close_application_conf" />
 </stringset>

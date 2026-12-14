@@ -25,7 +25,7 @@
   <string src="No se ha podido entrar en el sistema PS4™.&#xA;Solo 4 personas pueden entrar en el sistema PS4™ al mismo tiempo." id="0x7315D978" />
   <string src="Encendido" id="msg_powered_on" />
   <string src="En el sistema PS4™, selecciona [Ajustes] &gt; [Ajustes de conexión del Uso a distancia] &gt; [Añadir dispositivo] e introduce el número mostrado en la pantalla en el campo siguiente:" id="0x48C77813" />
-  <string src="Registrar" id="0x2225E0F2" />
+  <string src="Registrar" id="msg_register_vb" />
   <string src="Registrando..." id="0xF83D2B89" />
   <string src="Buscando el sistema PS4™..." id="msg_searching_ps4" />
   <string src="No se ha encontrado un sistema PS4™." id="0x2042087F" />

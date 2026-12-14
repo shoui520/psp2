@@ -3,20 +3,20 @@
   <pagetable>
     <page id="0x42AD35CF">
       <plane style="0xF1A1C4D6" id="0x7C40DCBD">
-        <layout_hint id="0xD97527FC" size="960, 544, 0" />
+        <layout_hint id="layout_horizontal" size="960, 544, 0" />
         <group id="0xE09DDA68">
-          <layout_hint id="0xD97527FC" size="960, 544, 0" />
-          <plane_button style="0xB032E738" id="0xC0099932">
+          <layout_hint id="layout_horizontal" size="960, 544, 0" />
+          <plane_button style="_common_style_close_button" id="widget_button_close">
             <layout_hint pos="-442, 236, 0" size="46, 46, 0" />
-            <focus_hint left_id="0xC0099932" up_id="0xC0099932" />
+            <focus_hint left_id="widget_button_close" up_id="widget_button_close" />
           </plane_button>
-          <text style="style_text_title" id="0xE152927B">
+          <text style="style_text_title" id="widget_text_title">
             <layout_hint align="0, 5, 0" pos="0, 224" size="816, 48" />
           </text>
           <list_view style="list_view_style" id="0x705146E9" w_sbar_h="sbar_h">
             <layout_hint pos="0, -32, 0" size="816, 480" />
-            <focus_hint up_id="0xC0099932" />
-            <scrollbar_touch style="0x12B74067" id="sbar_h" scroll_type="1">
+            <focus_hint up_id="widget_button_close" />
+            <scrollbar_touch style="scrollbar_touch_style" id="sbar_h" scroll_type="1">
               <layout_hint size="0, 14" />
             </scrollbar_touch>
           </list_view>
@@ -48,9 +48,9 @@
     <style_list_view color="0, 0, 0, 0" bg_obj="obj_bg" id="list_view_style">
       <planeobj id="obj_bg" />
     </style_list_view>
-    <style_scrollbar_touch min_size="14" base_obj="base_obj" slider_obj="slider_obj" id="0x12B74067">
-      <planeobj scale_mode_y="1" texture0="0x6EC95CE2" id="base_obj" />
-      <planeobj scale_mode_y="1" texture0="0x447350AA" id="slider_obj" />
+    <style_scrollbar_touch min_size="14" base_obj="base_obj" slider_obj="slider_obj" id="scrollbar_touch_style">
+      <planeobj scale_mode_y="1" texture0="_common_texture_scrollbar_base" id="base_obj" />
+      <planeobj scale_mode_y="1" texture0="_common_texture_scrollbar_slider" id="slider_obj" />
     </style_scrollbar_touch>
     <style_plane color="0, 0, 0, 0.7" id="0xF1A1C4D6" planeobj="obj_plane">
       <planeobj id="obj_plane" />

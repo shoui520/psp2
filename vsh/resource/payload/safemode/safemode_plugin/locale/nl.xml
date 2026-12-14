@@ -2,7 +2,7 @@
 <stringset>
   <string src="Accepteren" id="msg_accept" />
   <string src="Terug" id="msg_back" />
-  <string src="Het batterij niveau is laag.&#xA;Verbind de wisselstroomadapter." id="0x64E52B14" />
+  <string src="Het batterij niveau is laag.&#xA;Verbind de wisselstroomadapter." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Het batterij niveau is laag.&#xA;Verbind de AC-adapter en wacht tot de batterij is opgeladen.&#xA;&#xA;De update start automatisch wanneer het oplaadniveau voldoende is om de update uit te voeren." id="0x341316A3" />
   <string src="Annuleren" id="msg_cancel_vb" />
   <string src="Verbind de draadloze controller met de USB-kabel en druk vervolgens op de PS-toets." id="0xA3B857E9" />
@@ -22,7 +22,7 @@
   <string src="Kan niet met de server verbinden." id="msg_error_connect_server" />
   <string src="Er is een onherstelbare fout opgetreden.&#xA;Neem contact op met de technische ondersteuningslijn voor assistentie." id="0x65E8C179" />
   <string src="Het bestand is beschadigd." id="msg_error_file_corrupted" />
-  <string src="Kan het updatebestand niet vinden." id="0x1BC79B39" />
+  <string src="Kan het updatebestand niet vinden." id="msg_error_find_update_file" />
   <string src="Kan geen updatebestand voor versie %1 of later vinden." id="0x3D51E1F3" />
   <string src="Geen toegang tot de PS Vita-kaart." id="0x97F5C722" />
   <string src="Geen PS Vita-kaart ingevoerd." id="0x45CEF25C" />
@@ -34,7 +34,7 @@
   <string src="De server is op dit moment niet beschikbaar vanwege onderhoud." id="msg_error_server_maintenance" />
   <string src="Er is een onherstelbare fout opgetreden in de systeemsoftware.&#xA;Dit systeem wordt opnieuw gestart." id="0xF91B07B7" />
   <string src="Een systeemsoftwarefout is opgetreden .&#xA;Het systeem is gestart in veilige modus.&#xA;&#xA;Selecteer een item in het menu dat op het volgende scherm wordt weergegeven om het probleem op te lossen." id="0x40A9F32D" />
-  <string src="De software van dit systeem kan niet worden gebruikt met dit systeem." id="0x5E4B250A" />
+  <string src="De software van dit systeem kan niet worden gebruikt met dit systeem." id="msg_error_updatefile_wrong_region" />
   <string src="Geheugenkaart formatteren" id="msg_format_mc" />
   <string src="Alle data op de geheugenkaart worden verwijderd.&#xA;Weet je zeker dat je wilt doorgaan?" id="0xBFC9F606" />
   <string src="Alle data op de geheugenkaarten (intern en verwisselbaar) worden verwijderd.&#xA;Weet je zeker dat je wilt doorgaan?" id="0xC6EEDE60" />
@@ -46,16 +46,16 @@
   <string src="Nee" id="msg_no" />
   <string src="Niet accepteren" id="msg_not_accept" />
   <string src="OK" id="msg_ok" />
-  <string src="Bezig met voorbereiden..." id="0x110D24DB" />
+  <string src="Bezig met voorbereiden..." id="msg_preparing" />
   <string src="Het kan enkele uren duren om de database te reconstrueren.&#xA;Weet je zeker dat je wilt doorgaan?" id="0x119D4699" />
   <string src="Een PS Vita-kaart met een updatebestand met versie %1 of hoger is vereist." id="0x39497B68" />
   <string src="Dit systeem herstellen" id="msg_restore_system" />
   <string src="Instellingen worden hersteld naar standaardwaarden en alle data in de systeemopslag worden verwijderd.&#xA;Weet je zeker dat je wilt doorgaan?" id="msg_restore_system_conf" />
   <string src="Bezig met herstellen...&#xA;Schakel het systeem niet uit." id="msg_restoring_notice" />
-  <string src="Veilige modus" id="0x20E507D9" />
+  <string src="Veilige modus" id="msg_safe_mode" />
   <string src="* Je moet de toetsen van dit systeem gebruiken om dit menu te bedienen." id="0x206E7194" />
-  <string src="Database reconstrueren" id="0x277AF085" />
-  <string src="Start dit systeem opnieuw" id="0x41F07F84" />
+  <string src="Database reconstrueren" id="msg_safemode_rebuild_database" />
+  <string src="Start dit systeem opnieuw" id="msg_safemode_restart_system" />
   <string src="Systeemupdate" id="msg_system_update" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
@@ -67,8 +67,8 @@
   <string src="Update met behulp van verbinding met PC" id="msg_update_pc" />
   <string src="Update door te verbinden met een PS3™-systeem" id="msg_update_ps3" />
   <string src="De systeemsoftware updaten" id="msg_update_system_software" />
-  <string src="Updaten vanaf USB-opslagapparaat" id="0xA71C4358" />
-  <string src="Maak verbinding met een USB-opslagapparaat waarop zich een updatebestand bevindt voor versie %1 of later.&#xA;De draadloze controller kan worden verwijderd.&#xA;Je kunt het updatebestand downloaden op de website van Sony Interactive Entertainment." id="0xE6CF0DB6" />
+  <string src="Updaten vanaf USB-opslagapparaat" id="msg_update_usb_storage" />
+  <string src="Maak verbinding met een USB-opslagapparaat waarop zich een updatebestand bevindt voor versie %1 of later.&#xA;De draadloze controller kan worden verwijderd.&#xA;Je kunt het updatebestand downloaden op de website van Sony Interactive Entertainment." id="msg_update_usb_storage_guide" />
   <string src="Update" id="msg_update_vb" />
   <string src="Versie %1" id="msg_version_variable" />
   <string src="Een ogenblik geduld..." id="msg_wait" />

@@ -16,12 +16,12 @@
   <string src="Do użytkownika &quot;%1&quot; została wysłana wiadomość e-mail.&#xA;Aby dokończyć proces, postępuj zgodnie z instrukcjami w wiadomości." id="0x353BC01D" />
   <string src="Z sieci PlayStation™Network zostanie wysłana wiadomość na następujący adres e-mail.&#xA;W celu zmiany hasła na komputerze PC należy postępować zgodnie z instrukcjami podanymi w tej wiadomości." id="0x0966AF96" />
   <string src="Wprowadź hasło, upewniając się, że spełnia ono następujące warunki." id="0x21FE7D2C" />
-  <string src="Nie można użyć wprowadzonych informacji." id="0x305E6DDF" />
+  <string src="Nie można użyć wprowadzonych informacji." id="msg_error_cannot_use_information" />
   <string src="Ten adres e-mail nie został jeszcze zweryfikowany. Do użytkownika &quot;%1&quot; została wysłana wiadomość e-mail. Aby dokończyć proces, postępuj zgodnie z instrukcjami w wiadomości." id="0x3ACC69B1" />
-  <string src="Wprowadzono nieprawidłowy znak." id="0xD25537E8" />
+  <string src="Wprowadzono nieprawidłowy znak." id="msg_error_invalid_character" />
   <string src="Warunki świadczenia usługi/Umowa użytkownika i Polityka prywatności zostały zmienione.&#xA;Aby wpisać się, należy ponownie zaakceptować Warunki świadczenia usługi/Umowę użytkownika i Politykę prywatności." id="0x34055AB3" />
   <string src="Nie można wykonać operacji za pomocą tego konta (konta podrzędnego). Należy poprosić o to właściciela powiązanego konta głównego.&#xA;&#xA;＜Uwaga dla rodzica lub opiekuna＞&#xA;Jeśli nie znasz hasła do konta podrzędnego, zapisz się do konta głównego z systemu PS3™ lub następującej witryny internetowej z komputera PC, a następnie zresetuj hasło konta podrzędnego.&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
-  <string src="Nieprawidłowy identyfikator wpisu (adres e-mail)." id="0x462FD403" />
+  <string src="Nieprawidłowy identyfikator wpisu (adres e-mail)." id="msg_error_wrong_email_address" />
   <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
   <string src="Język" id="msg_language" />
   <string src="MM" id="msg_mm" />
@@ -31,16 +31,16 @@
   <string src="＜Uwagi＞" id="msg_notices" />
   <string src="Jeśli wybierzesz opcję [OK] na tym ekranie, wiadomość e-mail zostanie wysłana do użytkownika &quot;%1&quot;.&#xA;W celu zmiany hasła na komputerze PC należy postępować zgodnie z instrukcjami podanymi w tej wiadomości." id="0x8F322688" />
   <string src="Wprowadź ponownie hasło" id="msg_password_reenter" />
-  <string src="Wprowadź co najmniej osiem znaków." id="0xFE9BC4DB" />
-  <string src="* Powinno zawierać co najmniej osiem znaków, w tym litery i cyfry" id="0x0D7F17E3" />
-  <string src="Powinno zawierać co najmniej jedną literę i jedną cyfrę." id="0xBDC9EA3D" />
-  <string src="Nie może zawierać litery ani cyfry użytej trzy razy pod rząd." id="0x60695FB3" />
-  <string src="Hasło należy wprowadzić prawidłowo dwukrotnie." id="0x33750881" />
-  <string src="Uwzględniana jest wielkość liter." id="0x6C6D342D" />
-  <string src="Nie można używać identyfikatora wpisu (adres e-mail) ani identyfikator internetowego." id="0xA7DA53ED" />
-  <string src="Nie używaj ponownie hasła, którego używasz do innych kont i usług." id="0x9F38B5A5" />
+  <string src="Wprowadź co najmniej osiem znaków." id="msg_pw_notice1" />
+  <string src="* Powinno zawierać co najmniej osiem znaków, w tym litery i cyfry" id="msg_pw_notice12_short" />
+  <string src="Powinno zawierać co najmniej jedną literę i jedną cyfrę." id="msg_pw_notice2" />
+  <string src="Nie może zawierać litery ani cyfry użytej trzy razy pod rząd." id="msg_pw_notice3" />
+  <string src="Hasło należy wprowadzić prawidłowo dwukrotnie." id="msg_pw_notice4" />
+  <string src="Uwzględniana jest wielkość liter." id="msg_pw_notice5" />
+  <string src="Nie można używać identyfikatora wpisu (adres e-mail) ani identyfikator internetowego." id="msg_pw_notice6" />
+  <string src="Nie używaj ponownie hasła, którego używasz do innych kont i usług." id="msg_pw_notice7" />
   <string src="Nowe hasło musi być inne niż poprzednie." id="0x9BF6DAD5" />
-  <string src="Wprowadź ponownie hasło, upewniając się, że spełnia ono następujące warunki:" id="0x970B278B" />
+  <string src="Wprowadź ponownie hasło, upewniając się, że spełnia ono następujące warunki:" id="msg_reenter_pw_conditions" />
   <string src="Odśwież" id="msg_refresh_vb" />
   <string src="Twoje hasło zostało zmienione." id="0x3D421641" />
   <string src="Wyślij ponownie wiadomość" id="msg_send_message_again" />

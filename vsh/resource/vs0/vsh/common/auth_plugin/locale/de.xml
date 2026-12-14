@@ -6,10 +6,10 @@
   <string src="Der Passcode ist nicht richtig." id="msg_error_passcode_incorrect" />
   <string src="Der Passcode ist nicht richtig.&#xA;Bitte gib ihn erneut ein.&#xA;(Verbleibende Versuche: %1)" id="0xA07755BF" />
   <string src="Die Freischaltung des Bildschirms ist erst nach einer bestimmten Zeit möglich.&#xA;Bitte versuche es später erneut." id="0x4BA5296B" />
-  <string src="Die Passcodes stimmen nicht überein." id="0xD7729D8F" />
-  <string src="Gib den neuen Passcode erneut ein." id="0x03A07570" />
-  <string src="Gib den Passcode erneut ein." id="0x431E5B32" />
+  <string src="Die Passcodes stimmen nicht überein." id="msg_error_passcode_mismatch" />
+  <string src="Gib den neuen Passcode erneut ein." id="msg_reenter_new_passcode" />
+  <string src="Gib den Passcode erneut ein." id="msg_reenter_passcode" />
   <string src="Bestimme einen neuen Passcode." id="msg_set_new_passcode" />
-  <string src="Bestimme einen Passcode für die Kindersicherung." id="0x1DFC949B" />
-  <string src="Gib einen Passcode ein, um den Bildschirm zu entsperren." id="0x8BD6AFE9" />
+  <string src="Bestimme einen Passcode für die Kindersicherung." id="msg_set_pc_passcode" />
+  <string src="Gib einen Passcode ein, um den Bildschirm zu entsperren." id="msg_set_unlock_screen_passcode" />
 </stringset>

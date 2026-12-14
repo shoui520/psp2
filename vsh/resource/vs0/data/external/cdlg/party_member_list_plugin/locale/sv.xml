@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Det finns inga spelare." id="0x53269E99" />
-  <string src="Det finns inga spelare.&#xA;Du har inte anslutit till festen." id="0x6C37AFE5" />
+  <string src="Det finns inga spelare." id="msg_no_players" />
+  <string src="Det finns inga spelare.&#xA;Du har inte anslutit till festen." id="msg_no_players_party" />
   <string src="Fest" id="msg_party_party" />
   <string src="Du kan välja upp till %1 spelare." id="0x59CAB969" />
 </stringset>

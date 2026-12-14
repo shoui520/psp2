@@ -14,5 +14,5 @@
   <string src="Suppression en cours... &#xA;Ne pas éteindre le système." id="0xEE22330E" />
   <string src="Vous pourrez lancer une nouvelle mise à jour dans &#xA;1 minute." id="0xA941CAAA" />
   <string src="Vous pourrez lancer une nouvelle mise à jour dans &#xA;%1 minutes." id="0x1B6607E5" />
-  <string src="Démarrer" id="0xDB6A2C26" />
+  <string src="Démarrer" id="msg_start_vb" />
 </stringset>

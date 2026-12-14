@@ -70,7 +70,7 @@
   <string src="현재의 게임을 리셋하고 디스크 %1(을)를 시작합니다." id="0xE09DA907" />
   <string src="오른쪽 스틱" id="msg_right_stick" />
   <string src="이 스크린샷을 메모리 카드에 저장하시겠습니까?" id="0xA797D183" />
-  <string src="저장중입니다...&#xA;잠시 기다려 주십시오." id="0x626B14CA" />
+  <string src="저장중입니다...&#xA;잠시 기다려 주십시오." id="msg_saving_pls_wait" />
   <string src="스크린 모드" id="msg_screen_mode" />
   <string src="스크린샷" id="msg_screenshot" />
   <string src="버튼을 선택해 주십시오." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="디스크를 교체할 수 없습니다.&#xA;게임에서 디스크 교체 지시가 없습니다. 다른 디스크의 게임을 시작하시려면 [게임 리셋하기]를 선택해 주십시오." id="0xC9FBAEA6" />
   <string src="디스크를 교체할 수 없습니다.&#xA;다른 디스크의 게임을 시작하시려면 [게임 리셋하기]를 선택해 주십시오." id="0xDC48BDF1" />
   <string src="모드 전환" id="0xBA0FB414" />
-  <string src="이 저장 데이터를 덮어쓰시겠습니까?" id="0x5DA6CA98" />
+  <string src="이 저장 데이터를 덮어쓰시겠습니까?" id="msg_this_saveddata_overwrite_conf" />
   <string src="음량 조정" id="msg_volume_adjustment" />
   <string src="줌" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

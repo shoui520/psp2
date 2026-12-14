@@ -5,7 +5,7 @@
   <string src="Dette programmet har utløpt og kan ikke startes.&#xA;Vil du ta en titt i PlayStation®Store?" id="0xF3FACBC8" />
   <string src="Chat-lyd inngang og utgang er innstilt på [%1]." id="0xD61086CD" />
   <string src="Systemet vil lukke alle programmer som er i bruk for å reflektere endringene på innstillingene dine.&#xA;Vil du fortsette?" id="0xD9C87BDD" />
-  <string src="Følgende program vil lukkes." id="0xDBD996D0" />
+  <string src="Følgende program vil lukkes." id="msg_close_following_application" />
   <string src="Nettverksøkten vil lukkes, og du vil gå tilbake til LiveArea™-skjermen.&#xA;Vil du fortsette?" id="0x3C7A21CB" />
   <string src="Dette innholdet har ikke nådd sin startdato og er ikke tilgjengelig ennå." id="0xE1CCB7A5" />
   <string src="Dette programmet har ikke nådd sin startdato og er ikke tilgjengelig ennå." id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="Kan ikke starte dette programmet.&#xA;Du må laste ned programmet på nytt fra [Nedlastingsliste] i [PS Store]." id="0x1DF465B7" />
   <string src="Gå til hjem-skjermen, velg [Innstillinger] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktiver dette systemet og installer deretter programmet. Du kan installere programmet ved å velge varslingen for dette programmet i varslingslisten." id="0xC1223B2B" />
   <string src="Kan ikke starte dette programmet.&#xA;Eieren av dette programmet er en annen spiller." id="0x3CD248DC" />
-  <string src="Du må logge på PlayStation™Network for å bruke dette programmet." id="0xF7B36199" />
+  <string src="Du må logge på PlayStation™Network for å bruke dette programmet." id="msg_error_application_signin_required" />
   <string src="Kan ikke gjenopprette lagret data.&#xA;&#xA;For å starte dette programmet, må du slette de lagrede dataene. Hvis du sletter de lagrede dataene, må du starte programmet fra begynnelsen.&#xA;Vil du slette de lagrede dataene?" id="0x3367D528" />
   <string src="En fil på PS Vita-kortet er korrupt." id="0x33045A31" />
   <string src="Kunne ikke aktivere dette systemet.&#xA;Kontoen din har allerede %1 bærbare enheter som er aktivert for spillinnhold. For å aktivere dette systemet må du først deaktivere en av disse andre bærbare enhetene. Se brukerhåndboken for detaljer." id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="Kunne ikke finne programmet." id="0x351AC947" />
   <string src="Det er ikke satt inn noe minnekort." id="msg_error_no_mc" />
   <string src="Det er ikke satt inn noe minnekort.&#xA;Fremdriften din på dette programmet vil ikke bli lagret.&#xA;Du kan ikke sette inn et minnekort mens du bruker et program.&#xA;&#xA;Vil du fortsatt starte dette programmet?" id="0x93B8400D" />
-  <string src="Det har oppstått en feil i det følgende programmet." id="0x6EC23E40" />
-  <string src="Det har oppstått en feil i systemprogramvaren." id="0xBA7C7BCE" />
+  <string src="Det har oppstått en feil i det følgende programmet." id="msg_error_occurred_following_application" />
+  <string src="Det har oppstått en feil i systemprogramvaren." id="msg_error_occurred_system_software" />
   <string src="Bruken av dette programmet er ikke tillatt på grunn av foreldrekontroll." id="0x073B4655" />
   <string src="Bruken av dette innholdet er ikke tillatt på grunn av foreldrekontroll." id="0x0305CB59" />
   <string src="Kunne ikke aktivere dette systemet.&#xA;Kontoen har allerede %1 enheter aktivert for PlayStation®Mobile. Hvis du vil aktivere dette systemet, må du først deaktivere én av disse andre enhetene. Se brukerhåndboken for detaljer." id="0x71FCAB00" />

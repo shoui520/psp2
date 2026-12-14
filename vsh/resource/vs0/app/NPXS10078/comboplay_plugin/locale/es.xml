@@ -4,18 +4,18 @@
   <string src="Cancelar" id="msg_cancel_vb" />
   <string src="La función Cross-Controller te permite disfrutar de juegos en pantallas duales conectando de forma inalámbrica este sistema y el sistema PS3™. Esta aplicación configurará este sistema para usar la función Cross-Controller. Sigue las instrucciones en pantalla para descargar la aplicación requerida a este sistema." id="0x31F9D584" />
   <string src="Descargando..." id="msg_downloading" />
-  <string src="No se ha podido descargar." id="0xE9FB03BC" />
+  <string src="No se ha podido descargar." id="msg_error_download" />
   <string src="No se ha podido descargar.&#xA;No puedes hacer más descargas ahora. Espera un tiempo e intenta descargar de nuevo más tarde." id="0x162E8F16" />
   <string src="No se ha podido descargar.&#xA;No hay suficiente espacio libre en la tarjeta de memoria. Crea al menos %1 en la tarjeta de memoria e intenta descargar de nuevo." id="0x14CAE26F" />
   <string src="No se ha podido descargar.&#xA;Inserta una tarjeta de memoria y luego intenta descargar de nuevo." id="0xD86752E2" />
   <string src="Ha ocurrido un error." id="msg_error_occurred" />
-  <string src="Debes actualizar el software del sistema del sistema PS3™." id="0x103D29BC" />
-  <string src="La siguiente aplicación ya está instalada." id="0xF494395B" />
+  <string src="Debes actualizar el software del sistema del sistema PS3™." id="msg_error_update_ps3" />
+  <string src="La siguiente aplicación ya está instalada." id="msg_following_application_installed" />
   <string src="Siguiente" id="msg_next" />
   <string src="Preparando para descargar...&#xA;Espera un momento." id="0xF0C10BDE" />
   <string src="Pulsa el botón PS. Cuando hayas vuelto a la pantalla LiveArea™, se iniciará la instalación de la aplicación.&#xA;Puedes jugar el juego usando la función Cross-Controller seleccionando la aplicación instalada en la página de inicio." id="0x662418BD" />
   <string src="En tu sistema PS3™ inicia el software compatible con la función Cross-Controller." id="0x2CB97886" />
-  <string src="Iniciar" id="0xDB6A2C26" />
-  <string src="Debes actualizar el software del sistema para este sistema." id="0x6578516F" />
+  <string src="Iniciar" id="msg_start_vb" />
+  <string src="Debes actualizar el software del sistema para este sistema." id="msg_system_system_software_update_required" />
   <string src="Actualizar software del sistema" id="msg_update_system_software" />
 </stringset>

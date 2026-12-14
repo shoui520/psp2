@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Current Version:" id="0xE279F399" />
-  <string src="You must update the system software." id="0xE8E8C3D2" />
+  <string src="You must update the system software." id="msg_system_software_update_required" />
   <string src="You must update the system software to version %1 or later." id="0x6B6BD4E3" />
-  <string src="You must update the system software of this system." id="0x6578516F" />
+  <string src="You must update the system software of this system." id="msg_system_system_software_update_required" />
   <string src="Update System Software" id="msg_update_system_software" />
 </stringset>

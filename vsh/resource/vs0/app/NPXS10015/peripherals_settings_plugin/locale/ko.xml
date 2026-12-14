@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="컨트롤러 번호" id="msg_controller_number" />
   <string src="진동 활성화하기" id="msg_enable_vibration" />
-  <string src="Bluetooth® 기기에 접속하지 못했습니다." id="0x165439C8" />
-  <string src="Bluetooth® 기기에 접속하지 못했습니다.&#xA;Bluetooth® 기기는 %1 대까지만 본 기기에 등록할 수 있습니다." id="0x240A5F0A" />
-  <string src="시간 내에 Bluetooth® 기기에 접속하지 못했습니다." id="0x2643FD75" />
-  <string src="본 기기가 대응하는 프로파일이 검색되지 않습니다." id="0x6D350B5E" />
-  <string src="패스 키가 틀리거나 Bluetooth® 기기에서 접속을 취소했습니다." id="0xEC65CF7E" />
+  <string src="Bluetooth® 기기에 접속하지 못했습니다." id="msg_error_bt_device_connect" />
+  <string src="Bluetooth® 기기에 접속하지 못했습니다.&#xA;Bluetooth® 기기는 %1 대까지만 본 기기에 등록할 수 있습니다." id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="시간 내에 Bluetooth® 기기에 접속하지 못했습니다." id="msg_error_bt_device_connect_timeout" />
+  <string src="본 기기가 대응하는 프로파일이 검색되지 않습니다." id="msg_error_connect_no_supported_profile" />
+  <string src="패스 키가 틀리거나 Bluetooth® 기기에서 접속을 취소했습니다." id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="외부 키보드" id="msg_external_keyboard" />
   <string src="빠르게" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

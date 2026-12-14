@@ -4,10 +4,10 @@
   <string src="Sony Interactive Entertainment (&quot;SIE&quot;) would like to collect a report about the software problem that occurred on this system.&#xA;The report will include information about your use of this system as well as information about your hardware and software. It may also include personal information such as your Sony Entertainment Network account information, content saved on this system and your e-mail address, if this information was being used on this system at the time of the problem.&#xA;The report will only be used by SIE and by the developer of the software that was in use to improve the quality of products and services." id="0x90AB7CD7" />
   <string src="If you want to report this problem to Sony Interactive Entertainment, carefully read the following information and then select [OK]." id="0x1DECDF47" />
   <string src="Do you want to report this problem to Sony Interactive Entertainment?" id="0xFD98F2D1" />
-  <string src="An error has occurred in the following application." id="0x6EC23E40" />
-  <string src="An error has occurred in the system software." id="0xBA7C7BCE" />
+  <string src="An error has occurred in the following application." id="msg_error_occurred_following_application" />
+  <string src="An error has occurred in the system software." id="msg_error_occurred_system_software" />
   <string src="%1 Minutes Left" id="msg_minutes_left_variable" />
   <string src="Report This Problem" id="msg_report_error" />
   <string src="The report has been sent.&#xA;Thank you for your cooperation." id="0xBC4F1D39" />
-  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="%1 Seconds Left" id="msg_seconds_left_variable" />
 </stringset>

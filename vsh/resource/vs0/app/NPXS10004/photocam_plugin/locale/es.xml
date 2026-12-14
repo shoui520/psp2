@@ -12,7 +12,7 @@
   <string src="¿Quieres cancelar la copia?" id="msg_cancel_copy_conf" />
   <string src="¿Quieres cancelar la eliminación?" id="msg_cancel_delete_conf" />
   <string src="Cambiar dispositivo" id="msg_change_device" />
-  <string src="Cambiar" id="0xC42E7497" />
+  <string src="Cambiar" id="msg_change_vb" />
   <string src="Borrar todo" id="msg_clear_all" />
   <string src="Debes conectarte a un sistema PS3™ o PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -51,7 +51,7 @@
   <string src="No se han podido eliminar algunas listas de reproducción." id="msg_error_delete_some_playlists" />
   <string src="No se ha podido eliminar este contenido." id="0xD0F637B3" />
   <string src="[Desactivar micrófono] está encendido." id="0x5E0A21CE" />
-  <string src="Queda poca memoria de sistema." id="0x07E31811" />
+  <string src="Queda poca memoria de sistema." id="msg_error_low_system_memory" />
   <string src="No se ha podido acceder a la tarjeta de memoria." id="0xC1DD3600" />
   <string src="No se puede grabar vídeo.&#xA;Estás en un grupo usando [Grupos]." id="0x4BB08AF0" />
   <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
@@ -67,7 +67,7 @@
   <string src="No hay suficiente espacio libre en el PC." id="msg_error_pc_full" />
   <string src="No hay suficiente espacio libre en el PC.&#xA;Se necesita al menos %1 de espacio adicional." id="msg_error_pc_full_variable_freespace" />
   <string src="La unidad de almacenamiento del PC se ha desconectado." id="msg_error_pc_storage_media_disconnected" />
-  <string src="No se puede mostrar esta imagen." id="0x35F8E580" />
+  <string src="No se puede mostrar esta imagen." id="msg_error_play_this_image" />
   <string src="No hay suficiente espacio libre en el sistema PS3™." id="msg_error_ps3_full" />
   <string src="No hay suficiente espacio libre en el sistema PS3™.&#xA;Se necesita al menos %1 de espacio adicional." id="msg_error_ps3_full_variable_freespace" />
   <string src="Ya hay una carpeta con el mismo nombre." id="0x860651D7" />
@@ -80,7 +80,7 @@
   <string src="No se puede reproducir en el sistema PS TV.&#xA;No hay suficiente espacio libre en el sistema PS TV." id="0xA9AACF57" />
   <string src="Debes actualizar el software de sistema del sistema PS TV." id="msg_error_transport_update_system_software_necessary" />
   <string src="Este archivo no es compatible con este sistema." id="msg_error_unsupported_file" />
-  <string src="Se ha detenido la grabación de vídeo." id="0x86D1CD03" />
+  <string src="Se ha detenido la grabación de vídeo." id="msg_error_video_recording_stopped" />
   <string src="Se ha detenido la grabación de vídeo.&#xA;Solo puedes grabar un máximo de %1 minutos de vídeo." id="0x1F20582E" />
   <string src="Rápida" id="msg_fast" />
   <string src="Carpetas" id="msg_folders" />
@@ -126,9 +126,9 @@
   <string src="Reintentar" id="msg_retry_vb" />
   <string src="Rotar pantalla automáticamente" id="msg_rotate_screen_automatically" />
   <string src="Estos archivos parecen ser idénticos." id="msg_same_file_exists" />
-  <string src="Guardando...&#xA;Espera un momento." id="0x626B14CA" />
+  <string src="Guardando...&#xA;Espera un momento." id="msg_saving_pls_wait" />
   <string src="Captura de pantalla" id="msg_screenshot" />
-  <string src="%1 segundos restantes" id="0x95954687" />
+  <string src="%1 segundos restantes" id="msg_seconds_left_variable" />
   <string src="Enviar por correo electrónico" id="msg_send_by_email" />
   <string src="Enviar con [Mensajes]" id="0xCE463E1E" />
   <string src="Sepia" id="msg_sepia" />

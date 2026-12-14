@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Haluatko peruuttaa lataamisen?" id="0x2F994F56" />
-  <string src="Haluatko peruuttaa tämän latauksen?" id="0x8973C036" />
-  <string src="Seuraava sovellus suljetaan." id="0xDBD996D0" />
+  <string src="Haluatko peruuttaa lataamisen?" id="msg_cancel_content_download_conf" />
+  <string src="Haluatko peruuttaa tämän latauksen?" id="msg_cancel_download_conf" />
+  <string src="Seuraava sovellus suljetaan." id="msg_close_following_application" />
   <string src="Lataa valitsemalla [Latauslista]." id="0x7F4A477F" />
   <string src="Tämän sisällön lataamiseen tarvitaan Wi-Fi-yhteys." id="0x79FFD62E" />
   <string src="Ladataan..." id="msg_downloading" />
@@ -20,9 +20,9 @@
   <string src="%1 minuuttia jäljellä" id="msg_minutes_left_variable" />
   <string src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" id="0x07EBF66D" />
   <string src="PSM:n suorituksenaikainen paketti" id="msg_psm_runtime" />
-  <string src="%1 sekuntia jäljellä" id="0x95954687" />
+  <string src="%1 sekuntia jäljellä" id="msg_seconds_left_variable" />
   <string src="Lataa lisätiedot uudelleen." id="0x6C570743" />
   <string src="Jotta voit asentaa nämä lisätiedot, avaa tämän sovelluksen LiveArea™-näyttö ja käynnistä sitten sovellus uudelleen." id="0x6FC5BC4A" />
   <string src="Järjestelmäpäivitys" id="msg_system_update" />
-  <string src="Haluatko sulkea sovelluksen ja suorittaa päivityksen?" id="0x7E5BFA07" />
+  <string src="Haluatko sulkea sovelluksen ja suorittaa päivityksen?" id="msg_update_close_application_conf" />
 </stringset>

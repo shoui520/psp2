@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="Controller-Nummer" id="msg_controller_number" />
   <string src="Vibration aktivieren" id="msg_enable_vibration" />
-  <string src="Verbindung mit dem Bluetooth®-Gerät gescheitert." id="0x165439C8" />
-  <string src="Verbindung mit dem Bluetooth®-Gerät gescheitert.&#xA;Dieses System kann nur %1 Bluetooth®-Geräte speichern." id="0x240A5F0A" />
-  <string src="Es konnte innerhalb der erlaubten Zeit keine Verbindung mit dem Bluetooth®-Gerät hergestellt werden." id="0x2643FD75" />
-  <string src="Es wurde kein von diesem System unterstütztes Profil gefunden." id="0x6D350B5E" />
-  <string src="Der Pass-Key ist möglicherweise falsch oder dein Bluetooth®-Gerät hat die Verbindung abgebrochen." id="0xEC65CF7E" />
+  <string src="Verbindung mit dem Bluetooth®-Gerät gescheitert." id="msg_error_bt_device_connect" />
+  <string src="Verbindung mit dem Bluetooth®-Gerät gescheitert.&#xA;Dieses System kann nur %1 Bluetooth®-Geräte speichern." id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="Es konnte innerhalb der erlaubten Zeit keine Verbindung mit dem Bluetooth®-Gerät hergestellt werden." id="msg_error_bt_device_connect_timeout" />
+  <string src="Es wurde kein von diesem System unterstütztes Profil gefunden." id="msg_error_connect_no_supported_profile" />
+  <string src="Der Pass-Key ist möglicherweise falsch oder dein Bluetooth®-Gerät hat die Verbindung abgebrochen." id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="Externe Tastatur" id="msg_external_keyboard" />
   <string src="Schnell" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

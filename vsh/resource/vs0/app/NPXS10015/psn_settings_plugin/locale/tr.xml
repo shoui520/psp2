@@ -27,8 +27,8 @@
   <string src="Bu alt hesabın, sohbet özelliklerini kullanmasını ve kullanıcının oluşturduğu medyayı görüntülemesini engellemek için [İzin Verme] seçeneğini belirleyin." id="0xE1264A77" />
   <string src="İlçe" id="msg_city" />
   <string src="Sistem, kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" id="msg_close_applications_conf" />
-  <string src="Onayla" id="0x1D41314F" />
-  <string src="Bu e-posta adresi doğru mu?" id="0xA1CEBB1B" />
+  <string src="Onayla" id="msg_confirm_kakutei" />
+  <string src="Bu e-posta adresi doğru mu?" id="msg_confirm_this_email_address" />
   <string src="" id="msg_content_restriction" />
   <string src="" id="msg_content_restriction_info_jp" />
   <string src="" id="msg_content_restriction_jp" />
@@ -38,7 +38,7 @@
   <string src="Bu sistem devre dışı bırakılacak.&#xA;Sistem devre dışı bırakıldığında, bu hesaba ait içerikleri kullanamayacaksınız.&#xA;Devam etmek istiyor musunuz?" id="0xFCEA0DF6" />
   <string src="Devre dışı bırakma tamamlandı." id="0xE42FC6C5" />
   <string src="Hesap Bilgilerini Sil" id="msg_delete_account_information" />
-  <string src="Bu sistemde kayıtlı Facebook hesap bilgileri silinecek." id="0x21CB77A4" />
+  <string src="Bu sistemde kayıtlı Facebook hesap bilgileri silinecek." id="msg_delete_account_information_info" />
   <string src="Bu sistemde kayıtlı Twitter hesap bilgileri silinecek." id="msg_delete_twitter_account_information_info" />
   <string src="İzin Verme" id="msg_do_not_allow" />
   <string src="Hiç Kimse" id="msg_do_not_receive" />
@@ -51,19 +51,19 @@
   <string src="Şifrenizi girin." id="msg_enter_password" />
   <string src="Lütfen şifreyi aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin." id="0x21FE7D2C" />
   <string src="Sistem etkinleştirilemedi.&#xA;Lütfen daha sonra tekrar deneyin." id="0xFE9FF86A" />
-  <string src="Geçerli bir adres girmeniz gerekiyor." id="0x84A8F1B0" />
+  <string src="Geçerli bir adres girmeniz gerekiyor." id="msg_error_address_invalid" />
   <string src="PS Vita sistemi ya da PS TV sistemindeki Facebook özellikleri artık kullanılamıyor." id="0xB6EC6B9B" />
   <string src="Sistem etkinleştirilemedi.&#xA;Hesabınızda oyun içeriği için etkinleştirilmiş %1 taşınabilir cihaz zaten var. Bu sistemi etkinleştirmek için öncelikle diğer taşınabilir cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0x4F66B4F0" />
-  <string src="Geçersiz bir karakter girdiniz." id="0xD25537E8" />
+  <string src="Geçersiz bir karakter girdiniz." id="msg_error_invalid_character" />
   <string src="Girdiğiniz bilgiler [Hakkımda] bölümü için kullanılamıyor.&#xA;Lütfen farklı bilgiler girin." id="0x07EB1F13" />
   <string src="Hafıza kartı takılı değil." id="msg_error_no_mc" />
   <string src="Şifre yanlış." id="0x7398FC27" />
   <string src="Sistem etkinleştirilemedi.&#xA;Hesabınızda zaten PlayStation®Mobile için etkinleştirilmiş %1 cihaz var. Bu sistemi etkinleştirmek için öncelikle bu cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0x71FCAB00" />
-  <string src="Giriş yapılamıyor." id="0xE642F89E" />
+  <string src="Giriş yapılamıyor." id="msg_error_sign_in" />
   <string src="Hesabınızda bu özelliğin kullanılmasına izin verilmiyor." id="msg_error_use_this_service_subaccount" />
   <string src="Sistem etkinleştirilemedi.&#xA;Hesabınızda video/müzik içeriği için etkinleştirilmiş %1 taşınabilir cihaz zaten var. Bu sistemi etkinleştirmek için öncelikle diğer taşınabilir cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0xED1F4838" />
   <string src="Sistem etkinleştirilemedi.&#xA;Hesabınızda video/müzik içeriği için etkinleştirilmiş %1 cihaz zaten var. Bu sistemi etkinleştirmek için öncelikle bu cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0x832354E8" />
-  <string src="Giriş kimliği (e-posta adresi) yanlış." id="0x462FD403" />
+  <string src="Giriş kimliği (e-posta adresi) yanlış." id="msg_error_wrong_email_address" />
   <string src="Facebook" id="msg_facebook" />
   <string src="Kadın" id="msg_female" />
   <string src="Adı" id="msg_first_name" />
@@ -100,29 +100,29 @@
   <string src="İsveççe" id="msg_language_se" />
   <string src="Türkçe" id="msg_language_tr" />
   <string src="Soyadı" id="msg_last_name" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="Erkek" id="msg_male" />
   <string src="" id="0x55A2615E" />
   <string src="Dillerim %1" id="0x4CD46A36" />
-  <string src="PlayStation™Network'e Hoş Geldiniz!&#xA;PlayStation™Network'e kaydolun." id="0x0D2B7C26" />
+  <string src="PlayStation™Network'e Hoş Geldiniz!&#xA;PlayStation™Network'e kaydolun." id="msg_no_account_signup" />
   <string src="Avatar yok.&#xA;PlayStation®Store'dan avatar satın alabilirsiniz." id="0x28CF3186" />
   <string src="" id="0xF4DC83C7" />
   <string src="Kabul Etme" id="msg_not_accept" />
   <string src="Giriş yapılmadı." id="msg_not_signed_in" />
   <string src="Bildirimler hesabınızın e-posta adresine gönderilecek." id="0xCFC45A25" />
   <string src="Çevrimiçi Kimlik" id="msg_online_id" />
-  <string src="" id="0x5AB351D2" />
+  <string src="" id="msg_optin" />
   <string src="" id="0xFF627BE7" />
-  <string src="" id="0xB1425DE8" />
-  <string src="Sony Interactive Entertainment Europe Limited, bağlı şirketleri ve bizim için çalışan şirketler, geniş bir yelpazedeki PlayStation® ürünleri ve hizmetlerinin yanı sıra belirli üçüncü taraf şirketlerinin teklifleri, ürünleri ve hizmetleri hakkında sizi bilgilendirmekten memnuniyet duyacaktır. Bu bilgileri posta ve e-posta yoluyla almak isterseniz, aşağıda ilgili kutuları işaretleyin." id="0x78109AC9" />
+  <string src="" id="msg_optin_jp" />
+  <string src="Sony Interactive Entertainment Europe Limited, bağlı şirketleri ve bizim için çalışan şirketler, geniş bir yelpazedeki PlayStation® ürünleri ve hizmetlerinin yanı sıra belirli üçüncü taraf şirketlerinin teklifleri, ürünleri ve hizmetleri hakkında sizi bilgilendirmekten memnuniyet duyacaktır. Bu bilgileri posta ve e-posta yoluyla almak isterseniz, aşağıda ilgili kutuları işaretleyin." id="msg_optin_scee" />
   <string src="" id="msg_optin_yes_psn" />
   <string src="" id="0x14E19884" />
   <string src="" id="0x07E0C05F" />
   <string src="" id="0x79A97571" />
-  <string src="Evet, PlayStation® ürünleri ve hizmetleri hakkında bilgi almak istiyorum." id="0xC0057794" />
+  <string src="Evet, PlayStation® ürünleri ve hizmetleri hakkında bilgi almak istiyorum." id="msg_optin_yes_psn_scee" />
   <string src="" id="0x52FF29A9" />
   <string src="" id="0xF77CE591" />
-  <string src="Evet, belirli üçüncü taraf şirketlerinden bilgi almak istiyorum." id="0x5FEE70C5" />
+  <string src="Evet, belirli üçüncü taraf şirketlerinden bilgi almak istiyorum." id="msg_optin_yes_psnpartner_scee" />
   <string src="" id="0xE4A56C8B" />
   <string src="Panel" id="msg_panel" />
   <string src="Şifreyi Yeniden Gir" id="msg_password_reenter" />
@@ -138,20 +138,20 @@
   <string src="PlayStation®Store'da puanladığınız içerik öğelerine ilişkin bilgileri Facebook'ta paylaşır. Hiçbir bilgiyi paylaşmak istemiyorsanız, bu seçeneği kapalı olarak ayarlayın. Bu seçeneği açık olarak ayarlarsanız, her içerik puanlamanızda bunu paylaşıp paylaşmayacağınızı belirleyebilirsiniz." id="msg_publish_rate_stories_info" />
   <string src="Kupa Bilgilerini Paylaş" id="msg_publish_trophy_stories" />
   <string src="Bu seçeneği açık olarak ayarlarsanız, kazandığınız kupalara ilişkin bilgiler Facebook'ta paylaşılacak." id="msg_publish_trophy_stories_info" />
-  <string src="En az 8 karakter girin." id="0xFE9BC4DB" />
-  <string src="* Harflerden ve rakamlardan oluşan en az 8 karakter kullanın" id="0x0D7F17E3" />
-  <string src="En az bir harf ve bir rakam kullanın." id="0xBDC9EA3D" />
-  <string src="Ayrı harf ya da rakamı art arda 3 ya da daha fazla kez kullanmayın." id="0x60695FB3" />
-  <string src="Şifreyi 2 kez doğru girmeniz gerekir." id="0x33750881" />
-  <string src="Harfler, büyük-küçük harfe duyarlıdır." id="0x6C6D342D" />
-  <string src="* Harfler, büyük-küçük harfe duyarlıdır" id="0x48605CF3" />
-  <string src="Giriş kimliğinizi (e-posta adresi) ya da çevrimiçi kimliğinizi kullanmayın." id="0xA7DA53ED" />
-  <string src="Diğer hesaplar ve hizmetler için kullandığınız bir şifreyi tekrar kullanmayın." id="0x9F38B5A5" />
+  <string src="En az 8 karakter girin." id="msg_pw_notice1" />
+  <string src="* Harflerden ve rakamlardan oluşan en az 8 karakter kullanın" id="msg_pw_notice12_short" />
+  <string src="En az bir harf ve bir rakam kullanın." id="msg_pw_notice2" />
+  <string src="Ayrı harf ya da rakamı art arda 3 ya da daha fazla kez kullanmayın." id="msg_pw_notice3" />
+  <string src="Şifreyi 2 kez doğru girmeniz gerekir." id="msg_pw_notice4" />
+  <string src="Harfler, büyük-küçük harfe duyarlıdır." id="msg_pw_notice5" />
+  <string src="* Harfler, büyük-küçük harfe duyarlıdır" id="msg_pw_notice5_short" />
+  <string src="Giriş kimliğinizi (e-posta adresi) ya da çevrimiçi kimliğinizi kullanmayın." id="msg_pw_notice6" />
+  <string src="Diğer hesaplar ve hizmetler için kullandığınız bir şifreyi tekrar kullanmayın." id="msg_pw_notice7" />
   <string src="Yeni şifre, önceki şifrenizden farklı olmalıdır." id="0x9BF6DAD5" />
   <string src="Arkadaşlık İsteklerini Al" id="msg_receive_friend_request" />
   <string src="Kimler Mesaj Gönderebilir" id="msg_receive_message" />
   <string src="Mesaj alabildiğiniz oyuncu grubunu sınırlar." id="msg_receive_message_info" />
-  <string src="Lütfen şifrenizi aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" id="0x970B278B" />
+  <string src="Lütfen şifrenizi aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" id="msg_reenter_pw_conditions" />
   <string src="Etkinlikleri Paylaş" id="msg_share_activities" />
   <string src="Arkadaşlar Listesini Paylaş" id="msg_share_friends_list" />
   <string src="Kupalarınızı görebilecek oyuncular grubunu ayarlar.&#xA;[Kupalar] ile kupaların görülebileceği uygulamaları seçebilirsiniz." id="msg_share_trophies_info" />
@@ -160,13 +160,13 @@
   <string src="Çıkış" id="msg_sign_out" />
   <string src="Giriş yapıldı." id="msg_signed_in" />
   <string src="Giriş Kimliği" id="msg_signin_id" />
-  <string src="Girdiğiniz giriş kimliği (e-posta adresi) kullanılamıyor.&#xA;Lütfen başka bir e-posta adresi girin." id="0xDBE504BC" />
+  <string src="Girdiğiniz giriş kimliği (e-posta adresi) kullanılamıyor.&#xA;Lütfen başka bir e-posta adresi girin." id="msg_signin_id_unavailable" />
   <string src="Yazılım Kullanım Koşulları" id="msg_software_usage_terms_scee" />
   <string src="Harcama Limiti (Aylık)" id="msg_spending_limit_monthly" />
   <string src="Bu alt hesap kullanılarak her ay harcanabilecek para miktarını ayarlayın." id="msg_spending_limit_monthly_info" />
   <string src="İl" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="Alt Hesap Yönetimi" id="msg_sub_account_management" />
   <string src="Kupa Bilgilerini Sunucu ile Senkronize Et" id="msg_sync_trophy_info_with_server" />
   <string src="Sistem Etkinleştirme" id="msg_system_activation" />

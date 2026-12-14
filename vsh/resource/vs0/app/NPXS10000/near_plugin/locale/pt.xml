@@ -7,14 +7,14 @@
   <string src="Limpar todos" id="msg_clear_all" />
   <string src="Continuar" id="0xE575FEFD" />
   <string src="Encontraste %1 Itens de Jogo!" id="0xBBFBA77B" />
-  <string src="Os dados estão corrompidos." id="0x0176210C" />
+  <string src="Os dados estão corrompidos." id="msg_error_data_corrupted" />
   <string src="Não foi possível identificar a sua localização actual.&#xA;Por favor, tente novamente mais tarde." id="0x2D81C553" />
   <string src="Não foi possível carregar." id="0x963BE1C9" />
   <string src="Não foi possível obter dados locais.&#xA;Deverá ligar o sistema PS Vita à Internet.&#xA;&#xA;Os dados locais não podem ser obtidos em zonas sem serviços locais Wi-Fi." id="0x1F2B913E" />
   <string src="Não foi possível obter dados locais.&#xA;Tem de ligar o sistema PS Vita à Internet ou ir para o exterior onde a interferência será mínima.&#xA;Pode demorar alguns minutos a obter os dados locais sem uma ligação à Internet." id="0xA249FC93" />
   <string src="Ocorreu um erro." id="msg_error_occurred" />
   <string src="Actualmente, o servidor está desligado para manutenção." id="msg_error_server_maintenance" />
-  <string src="Este serviço está presentemente em manutenção." id="0xD679B275" />
+  <string src="Este serviço está presentemente em manutenção." id="msg_error_this_service_maintenance" />
   <string src="Este serviço não se encontra disponível no seu país/região." id="msg_error_this_service_unavailable_your_country" />
   <string src="A carregar..." id="0x7D0776AD" />
   <string src="Dados geográficos" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="Política de Privacidade" id="msg_pp" />
   <string src="Feche e reinicie a aplicação." id="0xF0D8EAA1" />
   <string src="Repetir" id="msg_retry_vb" />
-  <string src="Iniciar" id="0xDB6A2C26" />
-  <string src="A sua conta não permite a utilização das funcionalidades de conversação e mensagens desta aplicação." id="0xA1C22C6D" />
+  <string src="Iniciar" id="msg_start_vb" />
+  <string src="A sua conta não permite a utilização das funcionalidades de conversação e mensagens desta aplicação." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="O esquema de ecrã de [near] foi revisto e a utilização foi melhorada.&#xA;A lista de actividades dos Amigos foi movida para o ecrã LiveArea™ de [Amigos]." id="0xD8971180" />
   <string src="Novas funcionalidades na versão %1" id="msg_update_new_features" />
   <string src="Por favor, aguarde..." id="msg_wait" />

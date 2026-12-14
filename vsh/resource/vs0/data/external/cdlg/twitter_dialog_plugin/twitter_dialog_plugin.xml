@@ -51,21 +51,21 @@
   </pagetable>
   <styletable>
     <style_button sound="sound_button_ok" glow_obj="glow_obj" highlight_obj="highlight_obj" label_obj="label_obj" bg_obj="bg_obj" id="0x469D31AA">
-      <planeobj color="0, 0, 0, 0" texture0="0x3D132ED4" id="bg_obj" />
+      <planeobj color="0, 0, 0, 0" texture0="_common_texture_button_white" id="bg_obj" />
       <textobj font_size="28" bold="1" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" id="label_obj" />
       <planeobj texture0="_common_texture_button" id="highlight_obj" />
       <planeobj texture0="_common_texture_button_glow" blend="2" id="glow_obj" />
     </style_button>
     <style_button id="0x4C2E0FBF" sound="sound_button_back" highlight_obj="highlight_obj" bg_obj="bg_obj" glow_obj="glow_obj">
-      <planeobj color="0, 0, 0, 0" texture0="0x508EBB89" id="bg_obj" />
-      <planeobj texture0="0x11C027F5" id="highlight_obj" />
-      <planeobj texture0="0xF5B88E4A" blend="2" id="glow_obj" />
+      <planeobj color="0, 0, 0, 0" texture0="tex_close_button_white" id="bg_obj" />
+      <planeobj texture0="_common_texture_close_button" id="highlight_obj" />
+      <planeobj texture0="_common_texture_close_button_glow" blend="2" id="glow_obj" />
     </style_button>
     <style_text_box bottom_margin="14" right_margin="16" top_margin="3" planeobj="planeobj" left_margin="16" textobj="textobj" id="0xA22C7CB4">
       <textobj font_size="20" bold="1" align_y="0" align_x="0" color="0.38, 0.38, 0.38, 1" word_wrap="1" ellipsis="0" id="textobj" />
       <planeobj color="0, 0, 0, 0" id="planeobj" />
     </style_text_box>
-    <style_plane_button image_obj="planeobj0" sound="0xB1A4211E" id="0xA04ED81B">
+    <style_plane_button image_obj="planeobj0" sound="_common_sound_plane_button_back" id="0xA04ED81B">
       <planeobj color="0, 0, 0, 0" id="planeobj0" />
     </style_plane_button>
     <style_text textobj="textobj" top_margin="3" id="0x47AC6CA9">
@@ -119,7 +119,7 @@
     <texture origsize="7632" src="texture/0x52677372.gim" compress="on" id="0x52677372" type="texture/gim" />
     <texture origsize="7632" src="texture/0x57E702A4.gim" compress="on" id="0x57E702A4" type="texture/gim" />
     <texture origsize="7632" src="texture/0x5A717368.gim" compress="on" id="0x5A717368" type="texture/gim" />
-    <texture src="texture/0x508EBB89.gim" origsize="5072" compress="on" margin_v="7, 7" margin_h="7, 7" type="texture/gim" id="0x508EBB89" />
+    <texture src="texture/tex_close_button_white.gim" origsize="5072" compress="on" margin_v="7, 7" margin_h="7, 7" type="texture/gim" id="tex_close_button_white" />
   </texturetable>
   <soundindextable>
     <sound_button id="sound_button_ok" decide="_common_snd01" />

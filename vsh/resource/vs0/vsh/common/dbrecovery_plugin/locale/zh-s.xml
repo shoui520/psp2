@@ -8,7 +8,7 @@
   <string src="发生了错误。&#xA;无法显示部分应用程序。" id="0x6208FEB0" />
   <string src="若要使用此存储卡，需先升级系统软件。&#xA;&#xA;或者格式化存储卡，即可用于本主机。若要格式化存储卡，请进入主画面选择[设定] &gt; [格式化] &gt; [格式化存储卡]执行操作。" id="0x1FE56E02" />
   <string src="删除存储卡上的所有数据。&#xA;要继续吗？" id="0xBFC9F606" />
-  <string src="格式化" id="0x7C91B1AA" />
+  <string src="格式化" id="msg_format_vb" />
   <string src="格式化完毕。&#xA;本主机将重新启动。" id="0xDBCD0C43" />
   <string src="正在格式化…&#xA;请勿拔取存储卡或关闭主机电源。" id="0xA5B3C266" />
   <string src="本主机的数据保存位置已由内置存储卡变更为外接式存储卡。" id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="若要在本主机使用此存储卡，请将关联至存储卡的账号关联至本主机后，再重新启动主机。" id="0x9B588507" />
   <string src="正在重新构筑数据库…&#xA;请勿关闭主机电源。" id="msg_rebuilding_database_do_not_power_off" />
   <string src="若要关联账号，请进入主画面选择[设定] &gt; [PlayStation™Network]执行操作。" id="0xE9E96D14" />
-  <string src="剩余 %1秒" id="0x95954687" />
+  <string src="剩余 %1秒" id="msg_seconds_left_variable" />
   <string src="正在传输数据...&#xA;传输完成后，本主机会自动重新启动。" id="0xC26807BB" />
   <string src="正在升级数据库…&#xA;请勿关闭主机电源。" id="0xBD7F478E" />
-  <string src="这是您的账号吗？" id="0xEA6B1DF5" />
+  <string src="这是您的账号吗？" id="msg_your_account_conf" />
 </stringset>

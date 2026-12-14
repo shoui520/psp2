@@ -28,7 +28,7 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Changer de périphérique" id="msg_change_device" />
   <string src="Chapitre" id="msg_chapter" />
-  <string src="Chapitre %1" id="0x81B49FD7" />
+  <string src="Chapitre %1" id="msg_chapter_variable" />
   <string src="Sous-titres" id="msg_closed_captioning" />
   <string src="Lecture continue" id="msg_continuous_playback" />
   <string src="Cyan" id="msg_cyan" />
@@ -56,10 +56,10 @@
   <string src="Intervalles de 1 minute" id="msg_interval_1min" />
   <string src="Intervalles de %1 minutes" id="msg_interval_min" />
   <string src="Intervalles de %1 secondes" id="msg_interval_sec" />
-  <string src="Chinois" id="0x729AF59F" />
+  <string src="Chinois" id="msg_language_cn" />
   <string src="Allemand" id="msg_language_de" />
   <string src="Danois" id="msg_language_dk" />
-  <string src="Anglais" id="0xA7E3318F" />
+  <string src="Anglais" id="msg_language_en" />
   <string src="Espagnol" id="msg_language_es" />
   <string src="Finnois" id="msg_language_fi" />
   <string src="Français" id="msg_language_fr" />
@@ -93,7 +93,7 @@
   <string src="Langue sous-titres" id="msg_subtitle_language" />
   <string src="Paramètres de sous-titres" id="msg_subtitle_settings" />
   <string src="Pour effectuer cette opération, l'application suivante utilisée sur le système PS TV va être fermée.&#xA;Continuer ?" id="msg_teleport_close_following_application_conf" />
-  <string src="Type %1" id="0xE1E9CDFA" />
+  <string src="Type %1" id="msg_type_variable" />
   <string src="%1%%" id="msg_variable_percent" />
   <string src="%1 secondes" id="0xB48942BE" />
   <string src="Si votre langue n'est pas disponible pour la vidéo sélectionnée, la lecture commencera dans une langue disponible." id="msg_video_language_setting_info" />

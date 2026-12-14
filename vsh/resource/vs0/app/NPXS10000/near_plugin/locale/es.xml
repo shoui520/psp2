@@ -7,14 +7,14 @@
   <string src="Borrar todo" id="msg_clear_all" />
   <string src="Continuar" id="0xE575FEFD" />
   <string src="¡Has encontrado %1 Objetos!" id="0xBBFBA77B" />
-  <string src="Los datos están dañados." id="0x0176210C" />
+  <string src="Los datos están dañados." id="msg_error_data_corrupted" />
   <string src="No se ha podido identificar tu ubicación actual.&#xA;Por favor, inténtalo más tarde." id="0x2D81C553" />
   <string src="No se ha podido cargar." id="0x963BE1C9" />
   <string src="No se han podido obtener datos de ubicación.&#xA;Debes conectar el sistema PS Vita a Internet.&#xA;&#xA;Los datos de ubicación no se podrán obtener en zonas sin servicios de ubicación Wi-Fi." id="0x1F2B913E" />
   <string src="No se han podido obtener datos de ubicación.&#xA;Debes conectar el sistema PS Vita a Internet o salir al exterior donde las interferencias serán mínimas.&#xA;La obtención de datos de ubicación sin conexión a Internet puede tardar varios minutos." id="0xA249FC93" />
   <string src="Ha ocurrido un error." id="msg_error_occurred" />
   <string src="Este servidor se encuentra fuera de servicio por motivos de mantenimiento." id="msg_error_server_maintenance" />
-  <string src="Este servicio está actualmente en proceso de mantenimiento." id="0xD679B275" />
+  <string src="Este servicio está actualmente en proceso de mantenimiento." id="msg_error_this_service_maintenance" />
   <string src="El servicio no está disponible en tu país/región." id="msg_error_this_service_unavailable_your_country" />
   <string src="Cargando..." id="0x7D0776AD" />
   <string src="Datos de ubicación" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="Política de Privacidad" id="msg_pp" />
   <string src="Cierra y reinicia la aplicación." id="0xF0D8EAA1" />
   <string src="Reintentar" id="msg_retry_vb" />
-  <string src="Iniciar" id="0xDB6A2C26" />
-  <string src="Esta cuenta no tiene permitido el acceso a las funciones de chat y mensajería de la aplicación." id="0xA1C22C6D" />
+  <string src="Iniciar" id="msg_start_vb" />
+  <string src="Esta cuenta no tiene permitido el acceso a las funciones de chat y mensajería de la aplicación." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Se ha revisado el diseño de pantalla de [near], así como su usabilidad.&#xA;La lista de actividades de Amigos se ha movido a la pantalla LiveArea™ de [Amigos]." id="0xD8971180" />
   <string src="Nuevas funciones de la versión %1" id="msg_update_new_features" />
   <string src="Espera un momento..." id="msg_wait" />

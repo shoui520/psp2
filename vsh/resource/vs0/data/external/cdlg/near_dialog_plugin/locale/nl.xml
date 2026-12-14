@@ -2,12 +2,12 @@
 <stringset>
   <string src="Annuleren" id="msg_cancel_vb" />
   <string src="Bezig met annuleren...&#xA;Een ogenblik geduld." id="msg_canceling" />
-  <string src="De data zijn beschadigd." id="0x0176210C" />
+  <string src="De data zijn beschadigd." id="msg_error_data_corrupted" />
   <string src="Kan geen locatiedata verkrijgen.&#xA;U moet het PS Vita-systeem verbinden met internet.&#xA;&#xA;Het is niet mogelijk locatiedata te verkrijgen in gebieden zonder Wi-Fi-locatieservices." id="0x1F2B913E" />
   <string src="Kan geen locatiedata verkrijgen.&#xA;U moet het PS Vita-systeem verbinden met internet of ga naar buiten waar minimale interferentie is.&#xA;Zonder internetverbinding kan het enkele minuten duren tot er locatiedata zijn verkregen." id="0xA249FC93" />
   <string src="Er is een fout opgetreden." id="msg_error_occurred" />
-  <string src="Deze service is niet meer beschikbaar." id="0x57F1E4C6" />
-  <string src="Momenteel vindt onderhoud plaats op deze service." id="0xD679B275" />
+  <string src="Deze service is niet meer beschikbaar." id="msg_error_this_service_closed" />
+  <string src="Momenteel vindt onderhoud plaats op deze service." id="msg_error_this_service_maintenance" />
   <string src="Locatiedata" id="msg_location_data" />
   <string src="Om locatiedata te verkrijgen moet u naar het beginscherm gaan en [Instellingen] &gt; [Netwerk] &gt; [Wi-Fi-instellingen] selecteren en [Wi-Fi] inschakelen." id="0x7EBE715A" />
   <string src="1 mijl" id="msg_near_1_mile" />

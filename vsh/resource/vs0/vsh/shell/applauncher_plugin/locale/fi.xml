@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Sovelluksen käyttöoikeus umpeutuu %1 minuutin kuluttua." id="0x6F6BB579" />
-  <string src="Sovellus on päivitetty." id="0xB64C92FB" />
+  <string src="Sovellus on päivitetty." id="msg_application_updated" />
   <string src="Takaisin" id="msg_back" />
   <string src="Valitse sivun tausta." id="msg_choose_background_page" />
   <string src="Luo kansio" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="Ei historiaa." id="msg_no_history" />
   <string src="Ei aikarajoitusta" id="msg_no_time_limit" />
   <string src="Ei" id="msg_none" />
-  <string src="Avaa" id="0x113068C8" />
+  <string src="Avaa" id="msg_open_vb" />
   <string src="Lapsilukko" id="msg_parental_controls" />
   <string src="Virta" id="msg_power" />
   <string src="PSM:n suorituksenaikainen paketti" id="msg_psm_runtime" />

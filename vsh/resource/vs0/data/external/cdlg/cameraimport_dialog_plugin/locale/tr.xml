@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Kaydediliyor...&#xA;Lütfen bekleyin." id="0x626B14CA" />
+  <string src="Kaydediliyor...&#xA;Lütfen bekleyin." id="msg_saving_pls_wait" />
   <string src="Bu görüntüyü kullanmak istiyor musunuz?" id="0x8D5A87E3" />
 </stringset>

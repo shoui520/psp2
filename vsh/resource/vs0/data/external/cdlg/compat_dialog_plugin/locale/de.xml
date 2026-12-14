@@ -70,7 +70,7 @@
   <string src="Das derzeitige Spiel wird zurückgesetzt und Disc %1 wird gestartet." id="0xE09DA907" />
   <string src="Rechter Stick" id="msg_right_stick" />
   <string src="Möchtest du diesen Screenshot auf der Speicherkarte speichern?" id="0xA797D183" />
-  <string src="Speichert ...&#xA;Warte bitte." id="0x626B14CA" />
+  <string src="Speichert ...&#xA;Warte bitte." id="msg_saving_pls_wait" />
   <string src="Bildschirmmodus" id="msg_screen_mode" />
   <string src="Screenshot" id="msg_screenshot" />
   <string src="Wähle eine Taste aus." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="Disc-Wechsel gescheitert.&#xA;Das Spiel hat nicht zum Disc-Wechsel aufgefordert. Um ein Spiel auf einer anderen Disc zu starten, wähle bitte [Spiel zurücksetzen] aus." id="0xC9FBAEA6" />
   <string src="Disc-Wechsel gescheitert.&#xA;Um ein Spiel auf einer anderen Disc zu starten, wähle bitte [Spiel zurücksetzen] aus." id="0xDC48BDF1" />
   <string src="Modus umschalten" id="0xBA0FB414" />
-  <string src="Möchtest du diese gespeicherten Daten überschreiben?" id="0x5DA6CA98" />
+  <string src="Möchtest du diese gespeicherten Daten überschreiben?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Lautstärke anpassen" id="msg_volume_adjustment" />
   <string src="Zoomen" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

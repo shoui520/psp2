@@ -19,7 +19,7 @@
   <string src="フォルダーを作成する" id="msg_create_folder" />
   <string src="選択したブックマークを削除します。" id="0x548E79E8" />
   <string src="Cookieを削除する" id="msg_delete_cookies" />
-  <string src="すべてのCookieを削除します。" id="0x9588C750" />
+  <string src="すべてのCookieを削除します。" id="msg_delete_cookies_conf" />
   <string src="編集" id="msg_edit_vb" />
   <string src="Flash® Playerを有効にする" id="msg_enable_flash_player" />
   <string src="JavaScriptを有効にする" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="履歴を消去できませんでした。" id="0x9C88E2D7" />
   <string src="これ以上のフォルダーは作成できません。" id="0x1FB564E1" />
   <string src="いくつかのブックマークを削除できませんでした。" id="0x70D19287" />
-  <string src="ページを表示できません。" id="0xE31B13AA" />
+  <string src="ページを表示できません。" id="msg_error_display_page" />
   <string src="ページを表示できません。&#xA;以下のアプリケーションを終了すると、表示できる場合があります。" id="0x526227F6" />
   <string src="保存できませんでした。" id="msg_error_save" />
   <string src="履歴" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="ブックマークがありません。" id="0xB8AD56AB" />
   <string src="履歴はありません。" id="msg_no_history" />
   <string src="新しいウィンドウで開く" id="msg_open_in_new_window" />
-  <string src="開く" id="0x113068C8" />
+  <string src="開く" id="msg_open_vb" />
   <string src="セキュリティー" id="msg_pc_security" />
   <string src="画像を保存する" id="msg_save_image" />
   <string src="検索" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="設定" id="msg_settings" />
   <string src="Twitterで共有する" id="msg_share_on_twitter" />
   <string src="並べ替え" id="msg_sort" />
-  <string src="はじめる" id="0xDB6A2C26" />
+  <string src="はじめる" id="msg_start_vb" />
   <string src="トレンドマイクロ ウェブセキュリティ" id="msg_trendmicro" />
   <string src="ポインターを使う" id="msg_use_pointer" />
   <string src="スクリーンをタッチしながらLまたはRボタンを押すと、指のある場所にポインターが表示されます。スクリーンから指を離すと、ポインターのある場所が選択されます。" id="0xB4A12CEE" />

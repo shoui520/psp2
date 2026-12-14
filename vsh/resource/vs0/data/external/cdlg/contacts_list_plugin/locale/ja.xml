@@ -9,7 +9,7 @@
   <string src="すべて削除" id="msg_delete_all" />
   <string src="詳細" id="msg_details" />
   <string src="公開しない" id="msg_do_not_share2" />
-  <string src="このアプリケーションをご利用になるには、PlayStation™Networkにサインインする必要があります。" id="0xF7B36199" />
+  <string src="このアプリケーションをご利用になるには、PlayStation™Networkにサインインする必要があります。" id="msg_error_application_signin_required" />
   <string src="これ以上のページは表示できません。" id="0x5B08C8FB" />
   <string src="フレンド依頼" id="msg_friend_requests" />
   <string src="フレンド" id="msg_friends" />
@@ -19,9 +19,9 @@
   <string src="フレンドがいません。" id="msg_no_friends" />
   <string src="フレンドになると、離れたところにいるプレーヤーと一緒にゲームをプレイできます。また、フレンドどうしでメッセージを送ったり、トロフィーを比べたりすることもできます。" id="0xB43A8290" />
   <string src="履歴はありません。" id="msg_no_history" />
-  <string src="プレーヤーがいません。" id="0x53269E99" />
+  <string src="プレーヤーがいません。" id="msg_no_players" />
   <string src="一緒に遊んだ履歴にプレーヤーがいません。" id="0x75F6D671" />
-  <string src="開く" id="0x113068C8" />
+  <string src="開く" id="msg_open_vb" />
   <string src="遊んだ日" id="msg_played" />
   <string src="PlayStation™Networkにサインアップしてください。" id="0xA1C23453" />
   <string src="選べるプレーヤーは%1人までです。" id="0x59CAB969" />

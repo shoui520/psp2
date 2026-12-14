@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Kan niet downloaden." id="0xE9FB03BC" />
+  <string src="Kan niet downloaden." id="msg_error_download" />
   <string src="Je kunt de door jou vooruitbestelde content nu downloaden." id="0x1783055C" />
   <string src="Trofee-informatie is met de server gesynchroniseerd." id="0x4352A51B" />
   <string src="De opgeslagen data zijn geüpload naar de online opslag." id="0xA3417EFA" />

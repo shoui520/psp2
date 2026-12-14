@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Alterar" id="0xC42E7497" />
+  <string src="Alterar" id="msg_change_vb" />
   <string src="Não é possível aceder ao cartão de memória." id="0xC1DD3600" />
   <string src="Total" id="msg_full" />
   <string src="Nota" id="msg_hint" />
@@ -23,7 +23,7 @@
   <string src="" id="0x6C32A953" />
   <string src="" id="0x2C66955A" />
   <string src="Pretende guardar esta captura de ecrã no cartão de memória?" id="0xA797D183" />
-  <string src="A guardar...&#xA;Por favor, aguarde." id="0x626B14CA" />
+  <string src="A guardar...&#xA;Por favor, aguarde." id="msg_saving_pls_wait" />
   <string src="Modo de ecrã" id="msg_screen_mode" />
   <string src="Captura de ecrã" id="msg_screenshot" />
   <string src="Definições" id="msg_settings" />

@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="Kontrollernummer" id="msg_controller_number" />
   <string src="Aktiver vibrering" id="msg_enable_vibration" />
-  <string src="Kunne ikke koble til Bluetooth®-enheten." id="0x165439C8" />
-  <string src="Kunne ikke koble til Bluetooth®-enheten.&#xA;dette systemet kan kun lagre %1 Bluetooth®-enheter." id="0x240A5F0A" />
-  <string src="Kunne ikke koble til Bluetooth®-enheten innen tidsbegrensningen." id="0x2643FD75" />
-  <string src="Fant ikke en profil som støttes av dette systemet." id="0x6D350B5E" />
-  <string src="Det kan være at passkoden ikke er riktig, eller at Bluetooth®-enheten har avbrutt operasjonen." id="0xEC65CF7E" />
+  <string src="Kunne ikke koble til Bluetooth®-enheten." id="msg_error_bt_device_connect" />
+  <string src="Kunne ikke koble til Bluetooth®-enheten.&#xA;dette systemet kan kun lagre %1 Bluetooth®-enheter." id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="Kunne ikke koble til Bluetooth®-enheten innen tidsbegrensningen." id="msg_error_bt_device_connect_timeout" />
+  <string src="Fant ikke en profil som støttes av dette systemet." id="msg_error_connect_no_supported_profile" />
+  <string src="Det kan være at passkoden ikke er riktig, eller at Bluetooth®-enheten har avbrutt operasjonen." id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="Eksternt tastatur" id="msg_external_keyboard" />
   <string src="Hurtig" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

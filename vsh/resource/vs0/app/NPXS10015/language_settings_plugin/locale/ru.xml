@@ -7,7 +7,7 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="Система закроет все запущенные приложения, чтобы внесенные изменения вступили в силу.&#xA;Продолжить?" id="0xD9C87BDD" />
   <string src="Очистить все" id="msg_clear_all" />
-  <string src="Выбранные термины будут удалены." id="0xC499B57E" />
+  <string src="Выбранные термины будут удалены." id="msg_delete_term_conf" />
   <string src="Введите не менее 2 букв." id="0xDF0385D6" />
   <string src="Не удалось удалить некоторые термины." id="0x55820903" />
   <string src="Термины отсутствуют." id="0x8C66164B" />
@@ -62,7 +62,7 @@
   <string src="Русский" id="msg_system_language_ru" />
   <string src="Svenska" id="msg_system_language_se" />
   <string src="Türkçe" id="msg_system_language_tr" />
-  <string src="単語" id="0x37B31096" />
-  <string src="よみ" id="0x013E66FF" />
+  <string src="単語" id="msg_tango" />
+  <string src="よみ" id="msg_yomi" />
   <string src="注音" id="msg_zhuyin" />
 </stringset>

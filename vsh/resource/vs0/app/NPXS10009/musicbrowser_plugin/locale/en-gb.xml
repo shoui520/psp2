@@ -5,7 +5,7 @@
   <string src="%1 Albums" id="msg_albums_variable" />
   <string src="All" id="msg_all" />
   <string src="Artists" id="msg_artists" />
-  <string src="The battery level is low.&#xA;Connect the AC adaptor." id="0x64E52B14" />
+  <string src="The battery level is low.&#xA;Connect the AC adaptor." id="msg_battlevel_low_connect_acadaptor" />
   <string src="If you change the connected device, copy operations that have not completed will be canceled.&#xA;Do you want to continue?" id="msg_bg_copy_change_connecting_device" />
   <string src="Cannot copy in the background now." id="msg_bg_copy_fail_copy_continue" />
   <string src="Files that seem the same and playlists with the same name will not be copied." id="msg_bg_copy_file_playlist" />
@@ -13,7 +13,7 @@
   <string src="Do you want to cancel copying?" id="msg_cancel_copy_conf" />
   <string src="Do you want to cancel deleting?" id="msg_cancel_delete_conf" />
   <string src="Cancel" id="msg_cancel_vb" />
-  <string src="Change" id="0xC42E7497" />
+  <string src="Change" id="msg_change_vb" />
   <string src="Clear All" id="msg_clear_all" />
   <string src="You must connect to a PS3™ system or a PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -38,7 +38,7 @@
   <string src="Pop" id="msg_eq_pops" />
   <string src="Unique" id="msg_eq_unique" />
   <string src="Equaliser" id="msg_equalizer" />
-  <string src="The battery level is low.&#xA;It is recommended that you connect the AC adaptor and charge the battery before you perform this operation." id="0x164188BF" />
+  <string src="The battery level is low.&#xA;It is recommended that you connect the AC adaptor and charge the battery before you perform this operation." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="The battery level is low.&#xA;It is recommended that you connect the AC adaptor and charge the battery before you perform this operation.&#xA;Do you want to continue with this operation?" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
   <string src="Could not connect to the device." id="msg_error_connect_device" />
   <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Content Manager] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
@@ -107,7 +107,7 @@
   <string src="Refresh" id="msg_refresh_vb" />
   <string src="Repeat" id="msg_repeat" />
   <string src="These files seem the same." id="msg_same_file_exists" />
-  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="%1 Seconds Left" id="msg_seconds_left_variable" />
   <string src="Select All" id="msg_select_all" />
   <string src="Shuffle" id="msg_shuffle" />
   <string src="Shuffle Play (All)" id="msg_shuffle_play_all" />

@@ -40,7 +40,7 @@
   <string src="Matkapuhelinverkon asetukset" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="Ei ilmoituksia." id="0xABBF7526" />
-  <string src="Ei yhteyttä.&#xA;[Lentotila] on käytössä." id="0x72209FA4" />
+  <string src="Ei yhteyttä.&#xA;[Lentotila] on käytössä." id="msg_not_connected_airplanemode" />
   <string src="Operaattorin ilmoitukset" id="msg_operator_notices" />
   <string src="Voit muodostaa yhteyden vain, jos operaattorillasi on yhteiskäyttösopimus valitun operaattorin kanssa.&#xA;Sinulta voidaan veloittaa verkkovierailumaksuja palvelusopimuksesi mukaisesti. Jos haluat lisätietoja, ota yhteys matkapuhelinverkko-operaattoriisi." id="0x3AD1333A" />
   <string src="Operaattorin asetukset" id="msg_operator_settings" />

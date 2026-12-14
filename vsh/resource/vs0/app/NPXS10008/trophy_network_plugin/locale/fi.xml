@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Vertaa trophyjä" id="msg_compare_trophies" />
-  <string src="Voit vertailla trophyja muiden pelaajien kanssa.&#xA;Valitse pelaaja [Ystävät]- tai [Yhteinen pelihistoria] -kohdasta, kun haluat vertailla trophyja." id="0x075FAD13" />
+  <string src="Voit vertailla trophyja muiden pelaajien kanssa.&#xA;Valitse pelaaja [Ystävät]- tai [Yhteinen pelihistoria] -kohdasta, kun haluat vertailla trophyja." id="msg_compare_trophies_info" />
   <string src="Palvelimeen ei saatu yhteyttä.&#xA;Tähän järjestelmään tallennetut trophy-tiedot näytetään. Tähän järjestelmään tallennettavien trophy-tietojen määrää on rajoitettu. On suositeltavaa synkronoida palvelimen kanssa säännöllisesti." id="0x3049C89F" />
   <string src="Muodosta yhteys verkkoon" id="msg_connect_to_network" />
   <string src="Lisätiedot" id="msg_details" />

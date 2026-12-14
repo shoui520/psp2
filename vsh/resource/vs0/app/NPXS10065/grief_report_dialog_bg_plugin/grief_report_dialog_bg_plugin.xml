@@ -11,7 +11,7 @@
         <text style="default_text_style" id="0xFF5002A3">
           <layout_hint align="0, 0, 0" pos="0, 0, 0" size="660, 280, 0" />
         </text>
-        <button sound="sound_button_ok" style="0x8399D229" id="0xEFA93DFE">
+        <button sound="sound_button_ok" style="0x8399D229" id="button_signin">
           <layout_hint align="0, 0, 0" pos="0, -164, 0" adjust="0, 0, 0" alpha="1" rot="0, 0, 0" id="type1" size="340, 46, 0" />
         </button>
       </plane>
@@ -51,11 +51,11 @@
       <textobj font_size="28" bold="1" align_y="1" align_x="1" adjust_x="1" adjust_y="1" id="text_obj1" />
       <planeobj texture0="_common_texture_button_glow" blend="2" id="plane_obj2" />
     </style_button>
-    <style_image_button style_type="1" glow_obj="0xBB04C3C4" layout_type_x="0" color="1, 1, 1, 1" right_margin="-3" left_margin="20" label_obj="0x76D78E98" bg_obj="0xCC20C63D" image_obj="0x0A1E8E59" id="0x09760781">
-      <planeobj color="1, 1, 1, 1" scale_mode_x="0" scale_mode_y="0" texture0="0xD33302D4" id="0xCC20C63D" />
-      <textobj font_size="28" bold="1" text_align="0" adjust_x="0" adjust_y="1" visible_size="450, 0" ellipsis="1" font_color="1, 1, 1, 1" id="0x76D78E98" />
-      <planeobj scale_mode_y="1" align_x="2" texture0="0x75A4A998" id="0x0A1E8E59" scale_mode_x="1" />
-      <planeobj texture0="_common_texture_button_glow" blend="2" id="0xBB04C3C4" />
+    <style_image_button style_type="1" glow_obj="pulldown_glow_obj" layout_type_x="0" color="1, 1, 1, 1" right_margin="-3" left_margin="20" label_obj="pulldown_label_obj" bg_obj="pulldown_bg_obj" image_obj="pulldown_image_obj" id="0x09760781">
+      <planeobj color="1, 1, 1, 1" scale_mode_x="0" scale_mode_y="0" texture0="0xD33302D4" id="pulldown_bg_obj" />
+      <textobj font_size="28" bold="1" text_align="0" adjust_x="0" adjust_y="1" visible_size="450, 0" ellipsis="1" font_color="1, 1, 1, 1" id="pulldown_label_obj" />
+      <planeobj scale_mode_y="1" align_x="2" texture0="0x75A4A998" id="pulldown_image_obj" scale_mode_x="1" />
+      <planeobj texture0="_common_texture_button_glow" blend="2" id="pulldown_glow_obj" />
     </style_image_button>
     <style_text textobj="textobj" id="text_style_legal_notice">
       <textobj font_size="20" bold="1" align_y="1" align_x="1" text_align="1" color="1, 0.9843137, 0.5058824, 1" word_wrap="1" ellipsis="0" id="textobj" />
@@ -69,8 +69,8 @@
     <style_text textobj="textobj" id="text_header_style">
       <textobj font_size="32" bold="1" align_y="1" align_x="1" color="1, 1, 1, 1" id="textobj" />
     </style_text>
-    <style_scroll_view color="0, 0, 0, 0" bg_obj="0x34BBC4AB" id="0x547118EC">
-      <planeobj id="0x34BBC4AB" />
+    <style_scroll_view color="0, 0, 0, 0" bg_obj="obj_plane_top_tab" id="style_scroll_view_top_tab">
+      <planeobj id="obj_plane_top_tab" />
     </style_scroll_view>
     <style_text color="1, 1, 1, 1" textobj="textobj" id="0x634D208A">
       <textobj font_size="28" bold="1" align_y="1" align_x="1" text_align="0" color="1, 1, 1, 1" word_wrap="1" id="textobj" />

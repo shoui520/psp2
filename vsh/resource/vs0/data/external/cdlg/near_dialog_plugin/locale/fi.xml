@@ -2,12 +2,12 @@
 <stringset>
   <string src="Peruuta" id="msg_cancel_vb" />
   <string src="Peruutetaan...&#xA;Odota hetki." id="msg_canceling" />
-  <string src="Tieto on vioittunut." id="0x0176210C" />
+  <string src="Tieto on vioittunut." id="msg_error_data_corrupted" />
   <string src="Sijaintitietojen hakeminen epäonnistui.&#xA;Sinun on yhdistettävä PS Vita -järjestelmä Internetiin.&#xA;&#xA;Sijaintitietoja ei voida hakea alueilla, joissa ei ole Wi-Fi-sijaintipalveluja." id="0x1F2B913E" />
   <string src="Sijaintitietojen hakeminen epäonnistui.&#xA;Sinun on yhdistettävä PS Vita -järjestelmä Internetiin tai siirryttävä ulkotiloihin, jossa häiriöitä on mahdollisimman vähän.&#xA;Ilman Internet-yhteyttä sijaintitietojen hakeminen voi kestää useita minuutteja." id="0xA249FC93" />
   <string src="Virhe on tapahtunut." id="msg_error_occurred" />
-  <string src="Tämä palvelu ei ole enää käytettävissä." id="0x57F1E4C6" />
-  <string src="Palvelua huolletaan parhaillaan." id="0xD679B275" />
+  <string src="Tämä palvelu ei ole enää käytettävissä." id="msg_error_this_service_closed" />
+  <string src="Palvelua huolletaan parhaillaan." id="msg_error_this_service_maintenance" />
   <string src="Sijaintitiedot" id="msg_location_data" />
   <string src="Jos haluat hakea sijaintitiedot, sinun on siirryttävä aloitusnäyttöön ja valittava [Asetukset] &gt; [Verkko] &gt; [Wi-Fi-asetukset] ja kytkettävä sitten [Wi-Fi]-ominaisuus käyttöön." id="0x7EBE715A" />
   <string src="1 maili" id="msg_near_1_mile" />

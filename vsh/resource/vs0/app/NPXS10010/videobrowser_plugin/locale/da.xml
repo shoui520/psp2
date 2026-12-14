@@ -7,7 +7,7 @@
   <string src="Kopiering vil blive foretaget i baggrunden." id="msg_bg_copy_start" />
   <string src="Ønsker du at afbryde kopieringen?" id="msg_cancel_copy_conf" />
   <string src="Ønsker du at afbryde sletningen?" id="msg_cancel_delete_conf" />
-  <string src="Skift" id="0xC42E7497" />
+  <string src="Skift" id="msg_change_vb" />
   <string src="Ryd alle" id="msg_clear_all" />
   <string src="Du skal forbinde til et PS3™-system eller en PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -113,13 +113,13 @@
   <string src="Lejet" id="msg_rented" />
   <string src="Opløsning" id="msg_resolution" />
   <string src="Disse filer synes at være identiske." id="msg_same_file_exists" />
-  <string src="%1 sekunder tilbage" id="0x95954687" />
+  <string src="%1 sekunder tilbage" id="msg_seconds_left_variable" />
   <string src="Vælg alle" id="msg_select_all" />
   <string src="Størrelse" id="msg_size" />
   <string src="Sortér" id="msg_sort" />
   <string src="Start [Indholdsadministrator]" id="msg_start_content_manager" />
   <string src="Begynder" id="msg_starts" />
-  <string src="(eller %1 timer efter første afspilning)" id="0xD273FFF8" />
+  <string src="(eller %1 timer efter første afspilning)" id="msg_time_limit_after_playback" />
   <string src="Ukendt" id="msg_unknown" />
   <string src="Opdateret" id="msg_updated" />
   <string src="-" id="msg_value_none" />

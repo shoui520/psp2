@@ -40,7 +40,7 @@
   <string src="Configurações de rede móvel" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="Não há avisos." id="0xABBF7526" />
-  <string src="Não conectado.&#xA;O [Modo avião] está ativado." id="0x72209FA4" />
+  <string src="Não conectado.&#xA;O [Modo avião] está ativado." id="msg_not_connected_airplanemode" />
   <string src="Avisos da operadora" id="msg_operator_notices" />
   <string src="Você só poderá conectar-se se a sua operadora tiver um contrato de roaming com a operadora selecionada.&#xA;Taxas de roaming poderão ser cobradas, dependendo das condições do seu contrato de serviço. Para saber detalhes, entre em contato com a sua operadora de rede móvel." id="0x3AD1333A" />
   <string src="Configurações da operadora" id="msg_operator_settings" />

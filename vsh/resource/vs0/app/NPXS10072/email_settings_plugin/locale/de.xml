@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="E-Mail-Konto hinzufügen" id="msg_add_email_account" />
-  <string src="Meine E-Mail-Adresse als bcc hinzufügen" id="0x7EAF63E1" />
+  <string src="Meine E-Mail-Adresse als bcc hinzufügen" id="msg_add_email_as_bcc" />
   <string src="Erweiterte Einstellungen" id="msg_advanced_settings" />
   <string src="APOP" id="msg_apop" />
   <string src="Ordner zuweisen" id="msg_assign_folders" />
@@ -12,14 +12,14 @@
   <string src="CRAM-MD5" id="msg_cram_md5" />
   <string src="Wird dieses E-Mail-Konto gelöscht, werden sämtliche mit diesem E-Mail-Konto verknüpften Nachrichten ebenfalls von dieser Speicherkarte gelöscht.&#xA;Möchtest du fortfahren?" id="0xC2FF2112" />
   <string src="Beim Löschen aus dem [Papierkorb] auch vom Server löschen" id="0x8A4DCEEB" />
-  <string src="Dieses E-Mail-Konto löschen" id="0xB46D9BCB" />
+  <string src="Dieses E-Mail-Konto löschen" id="msg_delete_this_account" />
   <string src="Wenn du den Ordner auf dem Server zuweist, werden die für [%1] auf der Speicherkarte gespeicherten Nachrichten gelöscht.&#xA;Möchtest du fortfahren?" id="0x57761897" />
   <string src="Löschen ...&#xA;Bitte entferne die Speicherkarte nicht und schalte das System nicht aus." id="msg_deleting_notice" />
   <string src="DIGEST-MD5" id="msg_digest_md5" />
   <string src="Das E-Mail-Konto wurde hinzugefügt.&#xA;&#xA;Möchtest du die Kontakte mit dem Server dieses Kontos synchronisieren?&#xA;Du kannst diese Einstellung jederzeit in [CardDAV-Einstellungen] in der Kontaktliste ändern." id="0xED096C8B" />
   <string src="E-Mail-Adresse" id="msg_email_address" />
-  <string src="Es können keine weiteren E-Mail-Konten hinzugefügt werden." id="0xA7B8883B" />
-  <string src="Die eingegebenen Informationen sind nicht richtig.&#xA;Bitte prüfe, dass die richtige E-Mail-Adresse eingegeben wurde." id="0x2C0753DA" />
+  <string src="Es können keine weiteren E-Mail-Konten hinzugefügt werden." id="msg_error_email_account_over" />
+  <string src="Die eingegebenen Informationen sind nicht richtig.&#xA;Bitte prüfe, dass die richtige E-Mail-Adresse eingegeben wurde." id="msg_error_incorrect_information_email_address" />
   <string src="Die eingegebenen Informationen sind nicht richtig." id="msg_error_information_incorrect" />
   <string src="Dieses CardDAV-Konto wurde bereits hinzugefügt." id="0xA80498C0" />
   <string src="Dieses E-Mail-Konto wurde bereits hinzugefügt." id="msg_error_this_email_account_already_added" />
@@ -34,9 +34,9 @@
   <string src="IMAP before SMTP" id="msg_imap_before_smtp" />
   <string src="LOGIN" id="0xA159A6E1" />
   <string src="Posteingang-Einstellungen" id="msg_incoming_mail_setting" />
-  <string src="Entwürfe" id="0x0838241D" />
+  <string src="Entwürfe" id="msg_mail_drafts" />
   <string src="mail.example.com" id="msg_mail_example_com" />
-  <string src="Gesendet" id="0x33C6585F" />
+  <string src="Gesendet" id="msg_mail_sent" />
   <string src="Speicherkarte" id="msg_mc" />
   <string src="Noch %1 Minuten" id="msg_minutes_left_variable" />
   <string src="Name" id="msg_name" />
@@ -51,8 +51,8 @@
   <string src="Port" id="msg_port" />
   <string src="Primäres E-Mail-Konto" id="msg_primary_email_account" />
   <string src="Protokoll" id="msg_protocol" />
-  <string src="Automatisch empfangen" id="0x716CDCFA" />
-  <string src="Noch %1 Sekunden" id="0x95954687" />
+  <string src="Automatisch empfangen" id="msg_recieve_automatically" />
+  <string src="Noch %1 Sekunden" id="msg_seconds_left_variable" />
   <string src="Einstellungen" id="msg_settings" />
   <string src="Signatur" id="msg_signature" />
   <string src="smtp.example.com" id="msg_smtp_example_com" />

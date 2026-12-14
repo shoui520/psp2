@@ -14,5 +14,5 @@
   <string src="Należy odbudować bazę danych.&#xA;Odbudowywanie bazy danych może długo potrwać." id="0x9BBC0F9E" />
   <string src="Zamknij i uruchom ponownie aplikację." id="0xF0D8EAA1" />
   <string src="Sformatuj bazę danych aplikacji poczty e-mail." id="0x89C2D46C" />
-  <string src="Pozostało %1 s" id="0x95954687" />
+  <string src="Pozostało %1 s" id="msg_seconds_left_variable" />
 </stringset>

@@ -2,25 +2,25 @@
 <stringset>
   <string src="Määrityspainikkeet" id="msg_assign_buttons" />
   <string src="Määrittää, että tämän järjestelmän painikkeita käytetään samoin kuin PS3™-järjestelmän langatonta ohjainta." id="msg_assign_buttons_info" />
-  <string src="Voit tämän järjestelmän painikkeita samalla tavalla kuin PS3™-järjestelmän langattoman ohjaimen painikkeita." id="0x9DE62EA9" />
-  <string src="Voit tämän järjestelmän painikkeita samalla tavalla kuin PS3™-järjestelmän langattoman ohjaimen painikkeita. Voit käyttää myös tässä näkyviä yhdistelmiä." id="0x6B637447" />
-  <string src="Voit tämän järjestelmän painikkeita samalla tavalla kuin PS3™-järjestelmän langattoman ohjaimen painikkeita. Voit käyttää myös takakosketuslevyä L2-, R2-, L3- ja R3-näppäimien sijaan." id="0x2E85623E" />
+  <string src="Voit tämän järjestelmän painikkeita samalla tavalla kuin PS3™-järjestelmän langattoman ohjaimen painikkeita." id="msg_assign_buttons_type1_info" />
+  <string src="Voit tämän järjestelmän painikkeita samalla tavalla kuin PS3™-järjestelmän langattoman ohjaimen painikkeita. Voit käyttää myös tässä näkyviä yhdistelmiä." id="msg_assign_buttons_type2_info" />
+  <string src="Voit tämän järjestelmän painikkeita samalla tavalla kuin PS3™-järjestelmän langattoman ohjaimen painikkeita. Voit käyttää myös takakosketuslevyä L2-, R2-, L3- ja R3-näppäimien sijaan." id="msg_assign_buttons_type3_info" />
   <string src="Takaisin" id="msg_back" />
   <string src="Peruuta" id="msg_cancel_vb" />
   <string src="Vaihda yhdistetty PS3™-järjestelmä" id="msg_change_connected_ps3" />
   <string src="Muodosta yhteys Internetin kautta" id="msg_connect_via_internet" />
   <string src="Muodosta yhteys yksityisverkon kautta" id="msg_connect_via_private_network" />
   <string src="Älä näytä uudestaan" id="msg_do_not_display_again" />
-  <string src="PS3™-järjestelmään ei saatu yhteyttä.&#xA;Toinen laite on yhdistetty PS3™-järjestelmään etäkäytöllä." id="0x20B93829" />
-  <string src="PS3™-järjestelmään ei saatu yhteyttä.&#xA;Tarkista, että olet valinnut [Verkko] &gt; [Etäkäyttö] PS3™-järjestelmässäsi." id="0x0B662775" />
-  <string src="PS3™-järjestelmään ei saatu yhteyttä.&#xA;Tarkista, että olet kirjautunut sisään PlayStation™Network-verkkoon PS3™-järjestelmästä käyttämällä tähän järjestelmään yhdistettyä tiliä." id="0x32DDC3E1" />
-  <string src="PS3™-järjestelmään ei saatu yhteyttä.&#xA;Tarkista, että olet kirjautunut sisään PlayStation™Network-verkkoon PS3™-järjestelmästä käyttämällä tähän järjestelmään yhdistettyä tiliä, ja että olet valinnut [Verkko] &gt; [Etäkäyttö] PS3™-järjestelmässäsi." id="0x8AE94B2F" />
-  <string src="PS3™-järjestelmään ei saatu yhteyttä aikarajan sisällä." id="0x327A6CF6" />
-  <string src="Tätä järjestelmää ei ole rekisteröity sen PS3™-järjestelmän kanssa, johon haluat muodostaa yhteyden.&#xA;Rekisteröi tämä järjestelmä uudelleen PS3™-järjestelmän kanssa kohdassa [Asetukset] &gt; [Vaihda yhdistetty PS3™-järjestelmä]." id="0x32D232E4" />
+  <string src="PS3™-järjestelmään ei saatu yhteyttä.&#xA;Toinen laite on yhdistetty PS3™-järjestelmään etäkäytöllä." id="msg_error_connection_ps3_another_device" />
+  <string src="PS3™-järjestelmään ei saatu yhteyttä.&#xA;Tarkista, että olet valinnut [Verkko] &gt; [Etäkäyttö] PS3™-järjestelmässäsi." id="msg_error_connection_ps3_remoteplay" />
+  <string src="PS3™-järjestelmään ei saatu yhteyttä.&#xA;Tarkista, että olet kirjautunut sisään PlayStation™Network-verkkoon PS3™-järjestelmästä käyttämällä tähän järjestelmään yhdistettyä tiliä." id="msg_error_connection_ps3_signin" />
+  <string src="PS3™-järjestelmään ei saatu yhteyttä.&#xA;Tarkista, että olet kirjautunut sisään PlayStation™Network-verkkoon PS3™-järjestelmästä käyttämällä tähän järjestelmään yhdistettyä tiliä, ja että olet valinnut [Verkko] &gt; [Etäkäyttö] PS3™-järjestelmässäsi." id="msg_error_connection_ps3_signin_remoteplay" />
+  <string src="PS3™-järjestelmään ei saatu yhteyttä aikarajan sisällä." id="msg_error_ps3_connect_timeout" />
+  <string src="Tätä järjestelmää ei ole rekisteröity sen PS3™-järjestelmän kanssa, johon haluat muodostaa yhteyden.&#xA;Rekisteröi tämä järjestelmä uudelleen PS3™-järjestelmän kanssa kohdassa [Asetukset] &gt; [Vaihda yhdistetty PS3™-järjestelmä]." id="msg_error_ps3_no_registration" />
   <string src="Tätä järjestelmää ei voitu rekisteröidä.&#xA;PS3™-järjestelmään rekisteröitävien laitteiden enimmäismäärä on saavutettu." id="0x7909D710" />
   <string src="Tätä järjestelmää ei voitu rekisteröidä.&#xA;Valitse PS3™-järjestelmässäsi [Asetukset] &gt; [Etäkäyttöasetukset] &gt; [Rekisteröi laite], tarkista, että olet valinnut [PS Vita -järjestelmä]-valinnan, ja anna sitten oikea numero." id="0x6FE8747C" />
-  <string src="Etäkäyttöyhteys katkaistiin PS3™-järjestelmästä." id="0x028620E4" />
-  <string src="Sinun on päivitettävä PS3™-järjestelmän käyttöjärjestelmä." id="0x103D29BC" />
+  <string src="Etäkäyttöyhteys katkaistiin PS3™-järjestelmästä." id="msg_error_remoteplay_terminated_ps3" />
+  <string src="Sinun on päivitettävä PS3™-järjestelmän käyttöjärjestelmä." id="msg_error_update_ps3" />
   <string src="Kuvanlaatu" id="msg_image_quality" />
   <string src="Määrittää kuvanlaadun. Jos lisäät kuvanlaatua, joissain verkkoympäristöissä ääni tai video voi jäädä toistamatta." id="msg_image_quality_info" />
   <string src="-1" id="msg_minus1" />
@@ -29,28 +29,28 @@
   <string src="Normaali" id="msg_nrml" />
   <string src="OK" id="msg_ok" />
   <string src="+1" id="msg_plus1" />
-  <string src="Rekisteröi" id="0x2225E0F2" />
-  <string src="Rekisteröinti on valmis.&#xA;&#xA;Valitse ennen etäkäytön aloittamista [Verkko] &gt; [Etäkäyttö] PS3™-järjestelmässäsi." id="0xBE277B1E" />
+  <string src="Rekisteröi" id="msg_register_vb" />
+  <string src="Rekisteröinti on valmis.&#xA;&#xA;Valitse ennen etäkäytön aloittamista [Verkko] &gt; [Etäkäyttö] PS3™-järjestelmässäsi." id="msg_registered_remoteplay_preparation_private" />
   <string src="Rekisteröitynyt laitteella:" id="0x422319B9" />
   <string src="Rekisteröidään...&#xA;Odota hetki." id="msg_registering" />
-  <string src="Valitse, miten haluat muodostaa yhteyden etäkäyttöä varten." id="0xC43A46D9" />
-  <string src="Rekisteröi laite syöttämällä PS3™-järjestelmäsi näytössä näkyvä numero seuraavaan kenttään." id="0x0144A1A5" />
+  <string src="Valitse, miten haluat muodostaa yhteyden etäkäyttöä varten." id="msg_remoteplay_connection_method_select" />
+  <string src="Rekisteröi laite syöttämällä PS3™-järjestelmäsi näytössä näkyvä numero seuraavaan kenttään." id="msg_remoteplay_enter_number" />
   <string src="Etäkäyttöominaisuuden avulla voit pelata PS3™-järjestelmälläsi etäsijainnista tätä järjestelmää käyttäen." id="0x82475C8B" />
-  <string src="Sinun on ensin rekisteröitävä tämä järjestelmä PS3™-järjestelmän kanssa.&#xA;Siirry PS3™-järjestelmässäsi kohtaan [Asetukset] &gt; [Etäkäyttöasetukset] &gt; [Rekisteröi laite] ja valitse sitten [PS Vita -järjestelmä]." id="0xEE7EBEE3" />
+  <string src="Sinun on ensin rekisteröitävä tämä järjestelmä PS3™-järjestelmän kanssa.&#xA;Siirry PS3™-järjestelmässäsi kohtaan [Asetukset] &gt; [Etäkäyttöasetukset] &gt; [Rekisteröi laite] ja valitse sitten [PS Vita -järjestelmä]." id="msg_remoteplay_need_registration_ps3_preperation" />
   <string src="Etäkäytön aikana on käytettävä tämän järjestelmän painikkeita." id="0x96381593" />
-  <string src="Jotta voit käyttää etäkäyttöä, sinun on kirjauduttava PlayStation™Network-verkkoon PS3™-järjestelmästä käyttämällä tähän järjestelmään yhdistettyä tiliä.&#xA;Lisäksi sinun on valittava [Verkko] &gt; [Etäkäyttö] PS3™-järjestelmässäsi.&#xA;&#xA;Jos [Asetukset] &gt; [Etäkäyttöasetukset] &gt; [Etäkäynnistys] on asetettu arvoon [Päällä] PS3™-järjestelmässäsi, yhteys voidaan muodostaa, vaikka PS3™-järjestelmä olisi sammutettu." id="0x54484EEC" />
-  <string src="Jotta voit käyttää etäkäyttöä, sinun on valittava [Verkko] &gt; [Etäkäyttö] PS3™-järjestelmässäsi.&#xA;&#xA;Jos [Asetukset] &gt; [Etäkäyttöasetukset] &gt; [Etäkäynnistys] on asetettu arvoon [Päällä] PS3™-järjestelmässäsi, järjestelmä voi muodostaa yhteyden, vaikka PS3™-järjestelmä olisi sammutettu." id="0xA60E2F88" />
-  <string src="Siirry PS3™-järjestelmässä, johon haluat muodostaa yhteyden, kohtaan [Asetukset] &gt; [Etäkäyttöasetukset] &gt; [Rekisteröi laite] ja valitse sitten [PS Vita -järjestelmä]." id="0x9876C989" />
+  <string src="Jotta voit käyttää etäkäyttöä, sinun on kirjauduttava PlayStation™Network-verkkoon PS3™-järjestelmästä käyttämällä tähän järjestelmään yhdistettyä tiliä.&#xA;Lisäksi sinun on valittava [Verkko] &gt; [Etäkäyttö] PS3™-järjestelmässäsi.&#xA;&#xA;Jos [Asetukset] &gt; [Etäkäyttöasetukset] &gt; [Etäkäynnistys] on asetettu arvoon [Päällä] PS3™-järjestelmässäsi, yhteys voidaan muodostaa, vaikka PS3™-järjestelmä olisi sammutettu." id="msg_remoteplay_preparation_internet" />
+  <string src="Jotta voit käyttää etäkäyttöä, sinun on valittava [Verkko] &gt; [Etäkäyttö] PS3™-järjestelmässäsi.&#xA;&#xA;Jos [Asetukset] &gt; [Etäkäyttöasetukset] &gt; [Etäkäynnistys] on asetettu arvoon [Päällä] PS3™-järjestelmässäsi, järjestelmä voi muodostaa yhteyden, vaikka PS3™-järjestelmä olisi sammutettu." id="msg_remoteplay_preparation_private" />
+  <string src="Siirry PS3™-järjestelmässä, johon haluat muodostaa yhteyden, kohtaan [Asetukset] &gt; [Etäkäyttöasetukset] &gt; [Rekisteröi laite] ja valitse sitten [PS Vita -järjestelmä]." id="msg_remoteplay_ps3_preparation_overwrite" />
   <string src="Tämä painike toimii samalla tavalla kuin PS3™-järjestelmän langattoman ohjaimen PS-näppäin." id="0x92C46A49" />
-  <string src="Tämän sovelluksen asetukset palautetaan oletusarvoihinsa.&#xA;Oletko varma, että haluat jatkaa?" id="0x94F173D1" />
-  <string src="Jos palautat asetukset, tämän sovelluksen asetukset palautetaan oletusarvoihinsa." id="0xCD11DFE0" />
+  <string src="Tämän sovelluksen asetukset palautetaan oletusarvoihinsa.&#xA;Oletko varma, että haluat jatkaa?" id="msg_restore_application_settings_conf" />
+  <string src="Jos palautat asetukset, tämän sovelluksen asetukset palautetaan oletusarvoihinsa." id="msg_restore_application_settings_info" />
   <string src="Palauta asetukset" id="msg_restore_settings" />
   <string src="Palauta tämä järjestelmä" id="msg_restore_system" />
-  <string src="Jos palautat tämän järjestelmän, asetukset palautetaan oletusarvoihinsa ja kaikki tiedot järjestelmän tallennustilassa poistetaan." id="0xF84A5CC3" />
-  <string src="Palauta" id="0xC87291EE" />
-  <string src="Palautus valmis." id="0xCC9C1DF9" />
+  <string src="Jos palautat tämän järjestelmän, asetukset palautetaan oletusarvoihinsa ja kaikki tiedot järjestelmän tallennustilassa poistetaan." id="msg_restore_system_info" />
+  <string src="Palauta" id="msg_restore_vb" />
+  <string src="Palautus valmis." id="msg_restored" />
   <string src="Asetukset" id="msg_settings" />
-  <string src="Sinun on päivitettävä tämän järjestelmän käyttöjärjestelmä." id="0x6578516F" />
+  <string src="Sinun on päivitettävä tämän järjestelmän käyttöjärjestelmä." id="msg_system_system_software_update_required" />
   <string src="Tyyppi" id="msg_type" />
   <string src="Päivitä käyttöjärjestelmä" id="msg_update_system_software" />
   <string src="Odota hetki..." id="msg_wait" />

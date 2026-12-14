@@ -9,7 +9,7 @@
         </box>
       </plane>
     </page>
-    <page id="0x7072B302">
+    <page id="page_setting_top">
       <plane style="style_plane_setting_bg" id="0x36B7138E">
         <layout_hint alpha="1" align="0, 2, 0" size="960, 544, 0" id="0xDA39A3EE" pos="0, 232, 0" />
         <box style="style_box" id="0xE96FED75">
@@ -126,7 +126,7 @@
       <planeobj texture0="texture_setting_arrow" id="0x8CD2C239" />
     </style_plane>
     <style_plane id="style_plane_header" planeobj="planeobj">
-      <planeobj texture0="0x06EFCFDC" id="planeobj" />
+      <planeobj texture0="tex_header_h48" id="planeobj" />
     </style_plane>
     <style_text textobj="textobj" id="style_text_header">
       <textobj line_space="0" font_size="32" bold="1" align_y="1" align_x="1" color="0.9, 0.9, 0.9, 1" word_wrap="1" id="textobj" />
@@ -155,12 +155,12 @@
     <style_text textobj="textobj" id="message_text_style">
       <textobj font_size="28" bold="0" align_y="1" align_x="1" text_align="0" color="1, 1, 1, 1" line_pitch="40" word_wrap="1" id="textobj" />
     </style_text>
-    <style_button color="1, 1, 1, 1" label_obj="menu_text_obj" bg_obj="menu_plane_obj" id="0xF12AA862">
+    <style_button color="1, 1, 1, 1" label_obj="menu_text_obj" bg_obj="menu_plane_obj" id="decide_button_style">
       <planeobj texture0="tex_button" id="menu_plane_obj" />
       <textobj visible_size="330, 45" line_space="0" font_size="28.4" bold="0" family="0" align_y="0" align_x="0" oblique="0" back_color="0, 0, 0, 0" text_align="0" word_wrap="0" kinsoku="0" adjust_x="0" adjust_y="0" visible_pos="0, 0" ellipsis="0" underline="0" id="menu_text_obj" color="1, 1, 1, 1" size="0, 0" />
     </style_button>
     <style_button color="1, 1, 1, 1" label_obj="menu_text_obj" bg_obj="menu_plane_obj" id="0x62909EC7">
-      <planeobj texture0="0x8920CCAE" id="menu_plane_obj" />
+      <planeobj texture0="tex_exit" id="menu_plane_obj" />
       <textobj visible_size="330, 45" line_space="0" font_size="85.3" bold="0" family="0" align_y="0" align_x="0" oblique="0" back_color="0, 0, 0, 0" text_align="0" word_wrap="0" kinsoku="0" adjust_x="0" adjust_y="0" visible_pos="0, 0" ellipsis="0" underline="0" id="menu_text_obj" color="1, 1, 1, 1" size="0, 0" />
     </style_button>
     <style_button bg_obj="hint_obj" id="0x56BAA0F1">
@@ -171,13 +171,13 @@
     <texture origsize="3440" src="texture/texture_setting_arrow.gim" compress="on" id="texture_setting_arrow" type="texture/gim" />
     <texture origsize="9344" src="texture/texture_setting_button.gim" compress="on" id="texture_setting_button" type="texture/gim" />
     <texture origsize="5072" src="texture/0xEFBA0B9B.gim" compress="on" id="0xEFBA0B9B" type="texture/gim" />
-    <texture origsize="144128" src="texture/0x06EFCFDC.gim" compress="on" id="0x06EFCFDC" type="texture/gim" />
+    <texture origsize="144128" src="texture/tex_header_h48.gim" compress="on" id="tex_header_h48" type="texture/gim" />
     <texture src="texture/texture_footer.gim" origsize="1328" compress="on" margin_v="1, 1" type="texture/gim" id="texture_footer" />
-    <texture src="texture/0x5771C1E7.gim" origsize="1328" compress="on" margin_v="1, 1" type="texture/gim" id="0x5771C1E7" />
+    <texture src="texture/texture_footer_white.gim" origsize="1328" compress="on" margin_v="1, 1" type="texture/gim" id="texture_footer_white" />
   </texturetable>
   <templatetable>
     <template id="template_main_page_title">
-      <plane style="0xE95E2C6F" id="0x0AB56F5A">
+      <plane style="0xE95E2C6F" id="main_page_title_dummybg">
         <layout_hint alpha="1" align="0, 2" id="0xDA39A3EE">
           <resolution size="960, 64" id="landscape" pos="0, 240" />
           <resolution size="544, 64" id="portrait" pos="0, 464" />
@@ -205,11 +205,11 @@
       <corner_button style="_common_style_corner_bottom_left" id="main_page_button_back" />
     </template>
     <template fast_open="1" id="0xE934A86A">
-      <plane style="0xBF78F667" id="0x54411DBA" texture="0x5771C1E7">
+      <plane style="0xBF78F667" id="0x54411DBA" texture="texture_footer_white">
         <layout_hint size="960, 64, 0" id="landscape960x544" pos="0, -240, 0" />
         <plane style="0xBF78F667" id="0x3186EC89" texture="texture_footer">
           <layout_hint size="960, 64, 0" id="landscape960x544" pos="0, 0, 0" />
-          <button sound="0xC17D7980" style="style_button_footer" id="0xC8F00D6D">
+          <button sound="_common_sound_button_cancel" style="style_button_footer" id="0xC8F00D6D">
             <layout_hint align="1, 0" adjust="2, 0" pos="-470, 0" size="200, 46" />
           </button>
           <button sound="_common_sound_button_enter" style="style_button_footer" id="0xE37C96A6">

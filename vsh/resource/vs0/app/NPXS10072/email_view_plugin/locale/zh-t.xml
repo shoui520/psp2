@@ -5,26 +5,26 @@
   <string src="指定資料夾" id="msg_assign_folders" />
   <string src="內文" id="msg_body_text" />
   <string src="全解除" id="msg_clear_all" />
-  <string src="刪除目前選擇的訊息。" id="0x7179714B" />
+  <string src="刪除目前選擇的訊息。" id="msg_delete_message_conf" />
   <string src="刪除中……&#xA;請勿拔除記憶卡或關閉電源。" id="msg_deleting_notice" />
   <string src="電子郵件帳戶" id="msg_email_accounts" />
-  <string src="無法刪除部分訊息。" id="0xA98137E7" />
+  <string src="無法刪除部分訊息。" id="msg_error_delete_some_messages" />
   <string src="無法載入更多訊息。" id="0x74B88089" />
   <string src="寄件人" id="msg_from" />
   <string src="收件箱" id="msg_inbox" />
-  <string src="草稿" id="0x0838241D" />
-  <string src="寄件備份" id="0x33C6585F" />
+  <string src="草稿" id="msg_mail_drafts" />
+  <string src="寄件備份" id="msg_mail_sent" />
   <string src="記憶卡" id="msg_mc" />
   <string src="剩下 %1分鐘" id="msg_minutes_left_variable" />
   <string src="移動至[收件箱]" id="msg_move_to_inbox" />
-  <string src="可透過本主機收發電子郵件。&#xA;若要使用電子郵件的機能，請登錄電子郵件帳戶。" id="0xB75AC37F" />
+  <string src="可透過本主機收發電子郵件。&#xA;若要使用電子郵件的機能，請登錄電子郵件帳戶。" id="msg_no_email_account_add_email_account" />
   <string src="找不到相符的結果。" id="msg_no_matching_results" />
   <string src="找不到訊息。" id="msg_no_message" />
   <string src="找不到傳送中的訊息。" id="0xA38F1291" />
   <string src="找不到更多的訊息。" id="0x2D833E2C" />
   <string src="送件箱" id="msg_outbox" />
   <string src="搜尋" id="msg_search" />
-  <string src="剩下 %1秒" id="0x95954687" />
+  <string src="剩下 %1秒" id="msg_seconds_left_variable" />
   <string src="移動位置" id="0x0A644EE1" />
   <string src="伺服器" id="msg_server" />
   <string src="設定" id="msg_settings" />

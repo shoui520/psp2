@@ -5,26 +5,26 @@
   <string src="Assegna cartelle" id="msg_assign_folders" />
   <string src="Corpo del messaggio" id="msg_body_text" />
   <string src="Cancella tutto" id="msg_clear_all" />
-  <string src="I messaggi selezionati saranno eliminati." id="0x7179714B" />
+  <string src="I messaggi selezionati saranno eliminati." id="msg_delete_message_conf" />
   <string src="Eliminazione in corso...&#xA;Non rimuovere la scheda di memoria né spegnere il sistema." id="msg_deleting_notice" />
   <string src="Account di email" id="msg_email_accounts" />
-  <string src="Impossibile eliminare dei messaggi." id="0xA98137E7" />
+  <string src="Impossibile eliminare dei messaggi." id="msg_error_delete_some_messages" />
   <string src="Impossibile caricare altri messaggi." id="0x74B88089" />
   <string src="Da" id="msg_from" />
   <string src="In arrivo" id="msg_inbox" />
-  <string src="Bozze" id="0x0838241D" />
-  <string src="Inviati" id="0x33C6585F" />
+  <string src="Bozze" id="msg_mail_drafts" />
+  <string src="Inviati" id="msg_mail_sent" />
   <string src="Scheda di memoria" id="msg_mc" />
   <string src="Tempo rimanente: %1 minuti" id="msg_minutes_left_variable" />
   <string src="Sposta in [In arrivo]" id="msg_move_to_inbox" />
-  <string src="Puoi inviare e ricevere messaggi di email su questo sistema.&#xA;Per usare la funzione di email, aggiungi un account di email." id="0xB75AC37F" />
+  <string src="Puoi inviare e ricevere messaggi di email su questo sistema.&#xA;Per usare la funzione di email, aggiungi un account di email." id="msg_no_email_account_add_email_account" />
   <string src="Non ci sono risultati che soddisfino i criteri." id="msg_no_matching_results" />
   <string src="Non ci sono messaggi." id="msg_no_message" />
   <string src="Non ci sono messaggi in corso di invio." id="0xA38F1291" />
   <string src="Non ci sono altri messaggi." id="0x2D833E2C" />
   <string src="In uscita" id="msg_outbox" />
   <string src="Cerca" id="msg_search" />
-  <string src="Tempo rimanente: %1 secondi" id="0x95954687" />
+  <string src="Tempo rimanente: %1 secondi" id="msg_seconds_left_variable" />
   <string src="Sposta in" id="0x0A644EE1" />
   <string src="Server" id="msg_server" />
   <string src="Impostazioni" id="msg_settings" />

@@ -28,7 +28,7 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Cihazı Değiştir" id="msg_change_device" />
   <string src="Bölüm" id="msg_chapter" />
-  <string src="Bölüm %1" id="0x81B49FD7" />
+  <string src="Bölüm %1" id="msg_chapter_variable" />
   <string src="Altyazılar" id="msg_closed_captioning" />
   <string src="Sürekli Oynatma" id="msg_continuous_playback" />
   <string src="Camgöbeği" id="msg_cyan" />
@@ -56,10 +56,10 @@
   <string src="1 Dakikalık Aralıklar" id="msg_interval_1min" />
   <string src="%1 Dakikalık Aralıklar" id="msg_interval_min" />
   <string src="%1 Saniyelik Aralıklar" id="msg_interval_sec" />
-  <string src="Çince" id="0x729AF59F" />
+  <string src="Çince" id="msg_language_cn" />
   <string src="Almanca" id="msg_language_de" />
   <string src="Danca" id="msg_language_dk" />
-  <string src="İngilizce" id="0xA7E3318F" />
+  <string src="İngilizce" id="msg_language_en" />
   <string src="İspanyolca" id="msg_language_es" />
   <string src="Fince" id="msg_language_fi" />
   <string src="Fransızca" id="msg_language_fr" />
@@ -93,7 +93,7 @@
   <string src="Altyazı Dili" id="msg_subtitle_language" />
   <string src="Altyazı Ayarları" id="msg_subtitle_settings" />
   <string src="Bu işlemi gerçekleştirmek için PS TV sisteminde kullanımda olan şu uygulama kapatılacak.&#xA;Devam etmek istiyor musunuz?" id="msg_teleport_close_following_application_conf" />
-  <string src="Tip %1" id="0xE1E9CDFA" />
+  <string src="Tip %1" id="msg_type_variable" />
   <string src="%%%1" id="msg_variable_percent" />
   <string src="%1 Saniye" id="0xB48942BE" />
   <string src="Tercih ettiğiniz dil bu videoda kullanılamıyorsa, oynatma mevcut bir dilde başlayacaktır." id="msg_video_language_setting_info" />

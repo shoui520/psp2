@@ -19,7 +19,7 @@
             <box id="country_base">
               <layout_box adjust="1, 2" boundary_mode_x="0" />
             </box>
-            <box id="0x00900E9A">
+            <box id="lang_base">
               <layout_box adjust="1, 2" boundary_mode_x="0" />
             </box>
             <box id="0x68BB246C">
@@ -29,13 +29,13 @@
               </box>
               <box id="0xF722DC9A">
                 <layout_box layout_type="1" adjust="1, 2" boundary_mode_x="0" space="20" />
-                <box id="0x801E7179">
+                <box id="dob_base">
                   <layout_box adjust="1, 2" boundary_mode_x="0" />
                 </box>
-                <box id="0x549022B4">
+                <box id="chat_base">
                   <layout_box adjust="1, 2" boundary_mode_x="0" />
                 </box>
-                <box id="0xA405781E">
+                <box id="content_restriction_base">
                   <layout_box adjust="1, 2" boundary_mode_x="0" />
                 </box>
               </box>
@@ -45,7 +45,7 @@
       </scroll_view>
     </page>
     <page id="page_complete">
-      <text style="0xD7600998" id="msg">
+      <text style="text_style_item_center" id="msg">
         <layout_hint adjust="0, 2" size="864, 0" />
       </text>
     </page>
@@ -83,7 +83,7 @@
           <layout_hint size="662, 224" />
           <box style="0x3FBB9209" id="date_box">
             <layout_box layout_type="2" adjust="1, 0" size="0, 54" />
-            <num_spin id="0x80099D52" loop="1">
+            <num_spin id="date_left" loop="1">
               <layout_hint size="194, 240" />
               <focus_hint left_id="cancel_button" />
             </num_spin>
@@ -96,7 +96,7 @@
                 <layout_hint align="1, 0" anchor="2, 0" size="1, 228" />
               </plane>
             </text>
-            <num_spin id="0xECA4B275" loop="1">
+            <num_spin id="date_center" loop="1">
               <layout_hint size="194, 240" />
             </num_spin>
             <text style="0x05F30816" id="0x81F08705">
@@ -108,7 +108,7 @@
                 <layout_hint align="1, 0" anchor="2, 0" size="1, 228" />
               </plane>
             </text>
-            <num_spin id="0x97911E76" loop="1">
+            <num_spin id="date_right" loop="1">
               <layout_hint size="194, 240" />
               <focus_hint right_id="ok_button" />
             </num_spin>
@@ -144,7 +144,7 @@
         </button>
       </plane_shadow>
     </page>
-    <page id="0xE6DE5320">
+    <page id="page_dialog_wait">
       <box exclusive_list="bg" id="base">
         <layout_box bottom_margin="24" right_margin="24" space="24" top_margin="24" pos="0, -16" left_margin="24" min_size="380, 210" adjust="2, 2" layout_type="2" max_size="760, 420" />
         <plane_shadow style="0x7D361522" id="bg">
@@ -176,8 +176,8 @@
       <planeobj texture0="tex_footer" id="planeobj" />
     </style_plane>
     <style_plane_shadow shadow_obj="shadow_obj" id="0x7D361522" planeobj="planeobj">
-      <planeobj color="0.051, 0.051, 0.259, 1" texture0="0x65FE4933" id="planeobj" />
-      <planeobj texture0="0x60501E4B" id="shadow_obj" />
+      <planeobj color="0.051, 0.051, 0.259, 1" texture0="_common_texture_dialog_fill_white" id="planeobj" />
+      <planeobj texture0="_common_texture_dialog_frame" id="shadow_obj" />
     </style_plane_shadow>
     <style_plane id="plane_style_line" planeobj="planeobj">
       <planeobj texture0="tex_line" id="planeobj" />
@@ -197,10 +197,10 @@
     <style_text textobj="textobj" id="0xCF77ED2E">
       <textobj font_size="32" bold="1" align_y="1" align_x="1" line_pitch="24" word_wrap="1" emboss="1" id="textobj" />
     </style_text>
-    <style_text textobj="textobj" id="0xD7600998">
+    <style_text textobj="textobj" id="text_style_item_center">
       <textobj font_size="28" bold="1" align_y="1" align_x="1" word_wrap="1" id="textobj" />
     </style_text>
-    <style_text textobj="textobj" id="0xBA968828">
+    <style_text textobj="textobj" id="text_style_item_right">
       <textobj font_size="28" bold="1" align_y="1" align_x="2" text_align="2" word_wrap="1" id="textobj" />
     </style_text>
     <style_text textobj="textobj" id="0x47560187">
@@ -209,7 +209,7 @@
     <style_text textobj="textobj" id="text_style_desc">
       <textobj align_y="1" font_size="24" id="textobj" word_wrap="1" />
     </style_text>
-    <style_text textobj="textobj" id="0xA31B4B65">
+    <style_text textobj="textobj" id="text_style_desc_center">
       <textobj align_y="1" align_x="1" font_size="24" id="textobj" word_wrap="1" />
     </style_text>
     <style_text textobj="textobj" id="0x05F30816">
@@ -221,32 +221,32 @@
       <textobj font_size="28" bold="1" align_y="1" align_x="1" adjust_x="1" shadow="1" id="label_obj" />
     </style_button>
     <style_button glow_obj="glow_obj" right_margin="20" highlight_obj="highlight_obj" left_margin="20" label_obj="label_obj" bg_obj="bg_obj" adjust_min_size="146, 0" id="button_style_footer">
-      <planeobj color="0, 0.235, 0.694, 1" texture0="0x3D132ED4" id="bg_obj" />
+      <planeobj color="0, 0.235, 0.694, 1" texture0="_common_texture_button_white" id="bg_obj" />
       <planeobj texture0="_common_texture_button" id="highlight_obj" />
       <planeobj texture0="_common_texture_button_glow" blend="2" id="glow_obj" />
       <textobj font_size="28" bold="1" align_y="1" align_x="1" adjust_x="1" shadow="1" id="label_obj" />
     </style_button>
     <style_button glow_obj="glow_obj" right_margin="20" highlight_obj="highlight_obj" left_margin="20" label_obj="label_obj" bg_obj="bg_obj" adjust_min_size="146, 0" id="0xF0F5076E">
-      <planeobj color="0, 0.467, 0.863, 1" texture0="0x3D132ED4" id="bg_obj" />
+      <planeobj color="0, 0.467, 0.863, 1" texture0="_common_texture_button_white" id="bg_obj" />
       <planeobj texture0="_common_texture_button" id="highlight_obj" />
       <planeobj texture0="_common_texture_button_glow" blend="2" id="glow_obj" />
       <textobj font_size="28" bold="1" align_y="1" align_x="1" adjust_x="1" shadow="1" id="label_obj" />
     </style_button>
-    <style_button glow_obj="glow_obj" right_margin="24" left_margin="24" label_obj="0x787FA287" bg_obj="bg_obj" id="0x90998453">
+    <style_button glow_obj="glow_obj" right_margin="24" left_margin="24" label_obj="lable_obj" bg_obj="bg_obj" id="button_style_input">
       <planeobj texture0="_common_texture_text_box" id="bg_obj" />
       <planeobj texture0="_common_texture_checkbox_textbox_glow" blend="2" id="glow_obj" />
-      <textobj font_size="28" bold="1" align_y="1" ellipsis="1" shadow="1" id="0x787FA287" />
+      <textobj font_size="28" bold="1" align_y="1" ellipsis="1" shadow="1" id="lable_obj" />
     </style_button>
     <style_button id="button_style_close" bg_obj="bg_obj" glow_obj="glow_obj">
-      <planeobj texture0="0x11C027F5" id="bg_obj" />
-      <planeobj texture0="0xF5B88E4A" blend="2" id="glow_obj" />
+      <planeobj texture0="_common_texture_close_button" id="bg_obj" />
+      <planeobj texture0="_common_texture_close_button_glow" blend="2" id="glow_obj" />
     </style_button>
-    <style_button glow_obj="glow_obj" right_margin="70" left_margin="70" label_obj="0x787FA287" bg_obj="bg_obj" id="button_style_list_item">
+    <style_button glow_obj="glow_obj" right_margin="70" left_margin="70" label_obj="lable_obj" bg_obj="bg_obj" id="button_style_list_item">
       <planeobj texture0="_common_texture_list_70px" id="bg_obj" />
       <planeobj texture0="_common_texture_list_glow_70px" blend="2" id="glow_obj" />
-      <textobj font_size="28" bold="1" align_y="1" adjust_y="1" line_pitch="26" word_wrap="1" shadow="1" id="0x787FA287" />
+      <textobj font_size="28" bold="1" align_y="1" adjust_y="1" line_pitch="26" word_wrap="1" shadow="1" id="lable_obj" />
     </style_button>
-    <style_scroll_view color="0, 0, 0, 0" sound="0x4A150E89" id="0xA77DB986" sbar_v_margin="6, 70" />
+    <style_scroll_view color="0, 0, 0, 0" sound="_common_sound_scroll_view" id="0xA77DB986" sbar_v_margin="6, 70" />
     <style_list_edge bottom_margin="30" top_margin="30" id="0x029DCE97" />
     <style_list_edge bottom_margin="30" top_margin="10" id="0x2F02B8C7" />
     <style_list_edge bottom_margin="12" top_margin="12" id="0x976AC506" />
@@ -306,7 +306,7 @@
             <layout_hint size="0, 46" align="1, 0" adjust="2, 0" anchor="1, 0" pos="9, 0" />
             <focus_hint direct_key="32" right_id="navi_next" />
           </button>
-          <button style="0xF0F5076E" id="navi_next" label="0x1D41314F">
+          <button style="0xF0F5076E" id="navi_next" label="msg_confirm_kakutei">
             <layout_hint size="0, 46" align="2, 0" adjust="2, 0" anchor="2, 0" pos="-9, 0" />
             <focus_hint left_id="navi_back" />
           </button>
@@ -341,19 +341,19 @@
         <layout_box adjust="1, 2" boundary_mode_x="0" />
       </box>
     </template>
-    <template fast_open="1" id="0xA23E30E9">
-      <text style="0xBA968828" id="0x1F717488">
+    <template fast_open="1" id="template_input_item">
+      <text style="text_style_item_right" id="input_item_name">
         <layout_hint align="2, 0" adjust="2, 2" pos="-62, 0" size="370, 0" />
       </text>
-      <button style="0x90998453" id="0x77CBEFD6">
+      <button style="button_style_input" id="input_item_button">
         <layout_hint align="1, 0" pos="-38, 0" size="470, 54" />
       </button>
     </template>
     <template fast_open="1" id="template_check_item">
-      <text style="0xBA968828" id="0xF02A2C58">
+      <text style="text_style_item_right" id="0xF02A2C58">
         <layout_hint align="2, 0" adjust="2, 2" pos="-62, 0" size="370, 0" />
       </text>
-      <check_box style="0x4CBEA67A" id="0xB7CE8F76">
+      <check_box style="_common_style_check_box_scalable" id="check_item_checkbox">
         <layout_hint align="1, 0" pos="-38, 0" size="54, 54" />
         <focus_hint focus_size="54, 54" />
       </check_box>

@@ -7,17 +7,17 @@
   <string src="Säkerhetskoden är felaktig." id="msg_error_passcode_incorrect" />
   <string src="Säkerhetskoden är felaktig.&#xA;Ange den på nytt.&#xA;(Försök kvar: %1)" id="0xA07755BF" />
   <string src="Du måste vänta en liten stund innan du kan låsa upp skärmen.&#xA;Försök igen senare." id="0x4BA5296B" />
-  <string src="Säkerhetskoderna överensstämmer inte." id="0xD7729D8F" />
+  <string src="Säkerhetskoderna överensstämmer inte." id="msg_error_passcode_mismatch" />
   <string src="USB-enheten får inte längre någon ström.&#xA;Koppla från USB-enheten." id="0x13BD7346" />
   <string src="Det här systemet är för varmt och går därför in i standbyläge." id="0x816BA07F" />
   <string src="Stäng av" id="msg_power_off" />
   <string src="Alla applikationer kommer att stängas och systemet stängs av. Välj det här innan du drar ur strömsladden.&#xA;&#xA;Tryck på strömknappen på det här systemet om du vill aktivera det här systemet nästa gång du använder det." id="0x544D19AA" />
   <string src="Tryck på PS-knappen." id="msg_press_ps_button" />
-  <string src="Skriv in din nya säkerhetskod på nytt." id="0x03A07570" />
-  <string src="Skriv in din säkerhetskod på nytt." id="0x431E5B32" />
+  <string src="Skriv in din nya säkerhetskod på nytt." id="msg_reenter_new_passcode" />
+  <string src="Skriv in din säkerhetskod på nytt." id="msg_reenter_passcode" />
   <string src="Ställ in en ny säkerhetskod." id="msg_set_new_passcode" />
-  <string src="Ställ in en säkerhetskod för föräldrakontroll." id="0x1DFC949B" />
-  <string src="Ställ in en säkerhetskod för att låsa upp skärmen." id="0x8BD6AFE9" />
+  <string src="Ställ in en säkerhetskod för föräldrakontroll." id="msg_set_pc_passcode" />
+  <string src="Ställ in en säkerhetskod för att låsa upp skärmen." id="msg_set_unlock_screen_passcode" />
   <string src="Standby" id="msg_standby" />
   <string src="Du kan snabbt aktivera det här systemet nästa gång du använder det. Du kan också ladda en trådlös handkontroll. Dra inte ur strömsladden medan systemet är i standbyläget.&#xA;&#xA;Om du vill aktivera det här systemet igen trycker du på PS-knappen på den trådlösa handkontrollen." id="0xB1894295" />
   <string src="Den här enheten stöds inte." id="0xD826FADB" />

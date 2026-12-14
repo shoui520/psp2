@@ -5,7 +5,7 @@
   <string src="%1 albumia" id="msg_albums_variable" />
   <string src="Kaikki" id="msg_all" />
   <string src="Artistit" id="msg_artists" />
-  <string src="Akun varaus on alhainen.&#xA;Kytke verkkolaite." id="0x64E52B14" />
+  <string src="Akun varaus on alhainen.&#xA;Kytke verkkolaite." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Jos vaihdat yhdistettyä laitetta, suorittamatta olevat kopiointitoiminnot peruutetaan.&#xA;Haluatko jatkaa?" id="msg_bg_copy_change_connecting_device" />
   <string src="Kopiointia ei voida suorittaa taustalla juuri nyt." id="msg_bg_copy_fail_copy_continue" />
   <string src="Jos tiedosto vaikuttaa samalta kuin kopiointikohteessa oleva tiedosto, se ohitetaan. Lisäksi jos on olemassa soittolista, jonka nimi on sama kuin kopiointikohteessa olevan soittolistan, sitä ei kopioida." id="msg_bg_copy_file_playlist" />
@@ -13,7 +13,7 @@
   <string src="Haluatko peruuttaa kopioinnin?" id="msg_cancel_copy_conf" />
   <string src="Haluatko peruuttaa poistamisen?" id="msg_cancel_delete_conf" />
   <string src="Peruuta" id="msg_cancel_vb" />
-  <string src="Muuta" id="0xC42E7497" />
+  <string src="Muuta" id="msg_change_vb" />
   <string src="Tyhjennä kaikki" id="msg_clear_all" />
   <string src="Sinun on muodostettava yhteys PS3™-järjestelmään tai tietokoneeseen." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -38,7 +38,7 @@
   <string src="Pop" id="msg_eq_pops" />
   <string src="Uniikki" id="msg_eq_unique" />
   <string src="Taajuuskorjain" id="msg_equalizer" />
-  <string src="Akun varaus on alhainen.&#xA;Suosittelemme, että yhdistät muuntajan akkuun ja lataat akun, ennen kuin suoritat tämän toimenpiteen." id="0x164188BF" />
+  <string src="Akun varaus on alhainen.&#xA;Suosittelemme, että yhdistät muuntajan akkuun ja lataat akun, ennen kuin suoritat tämän toimenpiteen." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Akun varaus on alhainen.&#xA;Suosittelemme, että yhdistät muuntajan akkuun ja lataat akun, ennen kuin suoritat tämän toimenpiteen.&#xA;Haluatko jatkaa tämän toimenpiteen suorittamista?" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
   <string src="Laitteeseen ei saatu yhteyttä." id="msg_error_connect_device" />
   <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Sisällönhallinta] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
@@ -107,7 +107,7 @@
   <string src="Virkistä" id="msg_refresh_vb" />
   <string src="Kertaus" id="msg_repeat" />
   <string src="Nämä tiedostot vaikuttavat samoilta." id="msg_same_file_exists" />
-  <string src="%1 sekuntia jäljellä" id="0x95954687" />
+  <string src="%1 sekuntia jäljellä" id="msg_seconds_left_variable" />
   <string src="Valitse kaikki" id="msg_select_all" />
   <string src="Satunnaistoisto" id="msg_shuffle" />
   <string src="Satunnaissoitto (kaikki)" id="msg_shuffle_play_all" />

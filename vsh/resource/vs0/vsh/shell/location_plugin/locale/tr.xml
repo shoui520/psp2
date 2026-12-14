@@ -11,6 +11,6 @@
   <string src="Giriş ekranına gidip [Ayarlar] &gt; [Konum Verileri] seçeneklerini belirleyerek bu ayarı değiştirebilirsiniz." id="0xDF706CAA" />
   <string src="Hayır" id="msg_no" />
   <string src="Tamam" id="msg_ok" />
-  <string src="Bu uygulama konum verileri kullanıyor." id="0x01350D58" />
+  <string src="Bu uygulama konum verileri kullanıyor." id="msg_this_application_location_data_guide" />
   <string src="Evet" id="msg_yes" />
 </stringset>

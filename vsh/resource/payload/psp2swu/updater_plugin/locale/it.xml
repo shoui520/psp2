@@ -3,14 +3,14 @@
   <string src="Il file è danneggiato." id="msg_error_file_corrupted" />
   <string src="Si è verificato un errore." id="msg_error_occurred" />
   <string src="Si è verificato un errore grave nel software di sistema.&#xA;Il sistema verrà riavviato." id="0xF91B07B7" />
-  <string src="Impossibile completare l'aggiornamento." id="0xCC058FD1" />
-  <string src="Impossibile completare l'aggiornamento.&#xA;Il sistema si riavvierà automaticamente e proverà di nuovo ad eseguire l'aggiornamento." id="0xE5058F4E" />
-  <string src="Impossibile usare questo software di sistema con questo sistema." id="0x5E4B250A" />
+  <string src="Impossibile completare l'aggiornamento." id="msg_error_update_failed" />
+  <string src="Impossibile completare l'aggiornamento.&#xA;Il sistema si riavvierà automaticamente e proverà di nuovo ad eseguire l'aggiornamento." id="msg_error_update_failed_try_again" />
+  <string src="Impossibile usare questo software di sistema con questo sistema." id="msg_error_updatefile_wrong_region" />
   <string src="Aggiornamento del firmware" id="msg_firmware_update" />
   <string src="Tempo rimanente: %1 minuti" id="msg_minutes_left_variable" />
   <string src="OK" id="msg_ok" />
   <string src="Tieni premuto il tasto di accensione finché il sistema non si spenga, quindi riavvia il sistema.&#xA;Al riavvio, il sistema ricomincerà automaticamente l'aggiornamento." id="0xDE678A06" />
-  <string src="Tempo rimanente: %1 secondi" id="0x95954687" />
+  <string src="Tempo rimanente: %1 secondi" id="msg_seconds_left_variable" />
   <string src="Aggiornamento del sistema" id="msg_system_update" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
   <string src="Prova a fare così." id="msg_try_followings" />

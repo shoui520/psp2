@@ -70,7 +70,7 @@
   <string src="Geçerli oyun sıfırlanacak ve Disk %1 başlatılacak." id="0xE09DA907" />
   <string src="Sağ Çubuk" id="msg_right_stick" />
   <string src="Bu ekran görüntüsünü hafıza kartına kaydetmek istiyor musunuz?" id="0xA797D183" />
-  <string src="Kaydediliyor...&#xA;Lütfen bekleyin." id="0x626B14CA" />
+  <string src="Kaydediliyor...&#xA;Lütfen bekleyin." id="msg_saving_pls_wait" />
   <string src="Ekran Modu" id="msg_screen_mode" />
   <string src="Ekran Görüntüsü" id="msg_screenshot" />
   <string src="Düğme seçin." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="Disk geçişi yapılamıyor.&#xA;Oyun disk geçişi yapmanızı istemedi. Oyunu farklı bir diskte başlatmak için [Oyunu Sıfırla] seçeneğini belirleyin." id="0xC9FBAEA6" />
   <string src="Disk geçişi yapılamıyor.&#xA;Oyunu farklı bir diskte başlatmak için [Oyunu Sıfırla] seçeneğini belirleyin." id="0xDC48BDF1" />
   <string src="Modu Değiştir" id="0xBA0FB414" />
-  <string src="Bu kayıtlı verilerin üzerine yazmak istiyor musunuz?" id="0x5DA6CA98" />
+  <string src="Bu kayıtlı verilerin üzerine yazmak istiyor musunuz?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Ses Ayarı" id="msg_volume_adjustment" />
   <string src="Yakınlaştırma" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

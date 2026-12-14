@@ -26,7 +26,7 @@
   <string src="La demande d'ami n'a pas pu être annulée." id="0xDF3A52EE" />
   <string src="Impossible d'afficher plus de pages." id="0x5B08C8FB" />
   <string src="Cette demande d'ami a déjà été annulée." id="0xF30D6AE0" />
-  <string src="Cette demande d'ami a déjà été supprimée." id="0xE26D5D0C" />
+  <string src="Cette demande d'ami a déjà été supprimée." id="msg_error_friend_request_deleted" />
   <string src="Vous ne pouvez plus ajouter d'amis." id="0x42E7DEF4" />
   <string src="Impossible de rejoindre la session de jeu." id="0x09D0B5B8" />
   <string src="Impossible de rejoindre la session de jeu.&#xA;La session de jeu est complète." id="0xA92391CF" />
@@ -54,7 +54,7 @@
   <string src="Chinois - traditionnel" id="msg_language_cn_t" />
   <string src="Allemand" id="msg_language_de" />
   <string src="Danois" id="msg_language_dk" />
-  <string src="Anglais" id="0xA7E3318F" />
+  <string src="Anglais" id="msg_language_en" />
   <string src="Anglais (Royaume-Uni)" id="msg_language_en_uk" />
   <string src="Anglais (États-Unis)" id="msg_language_en_us" />
   <string src="Espagnol (Espagne)" id="0x5369E4E9" />

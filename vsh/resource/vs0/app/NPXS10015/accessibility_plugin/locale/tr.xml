@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Sistem, değişiklikleri ayarlarınıza uygulamak için kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" id="0xD9C87BDD" />
   <string src="Altyazılar" id="msg_closed_captioning" />
-  <string src="Onayla" id="0x1D41314F" />
+  <string src="Onayla" id="msg_confirm_kakutei" />
   <string src="Camgöbeği" id="msg_cyan" />
   <string src="Altyazıları İçerik Tarafından Belirlenmiş Olarak Görüntüle" id="msg_display_cc_content_specified" />
   <string src="Yazı Tipi %1" id="0x9DEBE345" />
   <string src="Yeşil" id="msg_green" />
   <string src="Macenta" id="msg_magenta" />
-  <string src="Taşı" id="0x86D7A92C" />
+  <string src="Taşı" id="msg_move_vb" />
   <string src="Kırmızı" id="msg_red" />
   <string src="Sıfırla" id="msg_reset_vb" />
   <string src="Altyazıları Göster" id="msg_show_closed_captioning" />

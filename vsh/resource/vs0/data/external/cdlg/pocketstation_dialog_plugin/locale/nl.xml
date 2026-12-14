@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Wijzigen" id="0xC42E7497" />
+  <string src="Wijzigen" id="msg_change_vb" />
   <string src="Geen toegang tot de geheugenkaart." id="0xC1DD3600" />
   <string src="Volledig" id="msg_full" />
   <string src="Hint" id="msg_hint" />
@@ -23,7 +23,7 @@
   <string src="" id="0x6C32A953" />
   <string src="" id="0x2C66955A" />
   <string src="Wil je dit screenshot op de geheugenkaart opslaan?" id="0xA797D183" />
-  <string src="Bezig met opslaan...&#xA;Een ogenblik geduld." id="0x626B14CA" />
+  <string src="Bezig met opslaan...&#xA;Een ogenblik geduld." id="msg_saving_pls_wait" />
   <string src="Schermmodus" id="msg_screen_mode" />
   <string src="Screenshot" id="msg_screenshot" />
   <string src="Instellingen" id="msg_settings" />

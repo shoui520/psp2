@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Ønsker du at afbryde download af filen?" id="0x2F994F56" />
-  <string src="Ønsker du at afbryde denne download?" id="0x8973C036" />
-  <string src="Følgende program bliver lukket." id="0xDBD996D0" />
+  <string src="Ønsker du at afbryde download af filen?" id="msg_cancel_content_download_conf" />
+  <string src="Ønsker du at afbryde denne download?" id="msg_cancel_download_conf" />
+  <string src="Følgende program bliver lukket." id="msg_close_following_application" />
   <string src="Gå til [Downloadliste] for at downloade." id="0x7F4A477F" />
   <string src="En Wi-Fi-forbindelse er påkrævet for at downloade dette indhold." id="0x79FFD62E" />
   <string src="Downloader..." id="msg_downloading" />
@@ -20,9 +20,9 @@
   <string src="%1 minutter tilbage" id="msg_minutes_left_variable" />
   <string src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" id="0x07EBF66D" />
   <string src="PSM kørselspakke" id="msg_psm_runtime" />
-  <string src="%1 sekunder tilbage" id="0x95954687" />
+  <string src="%1 sekunder tilbage" id="msg_seconds_left_variable" />
   <string src="Download add-on dataene igen." id="0x6C570743" />
   <string src="For at installere disse add-on data skal du åbne LiveArea™-skærmen for dette program og derefter starte programmet." id="0x6FC5BC4A" />
   <string src="Systemopdatering" id="msg_system_update" />
-  <string src="Ønsker du at lukke programmet og udføre opdateringen?" id="0x7E5BFA07" />
+  <string src="Ønsker du at lukke programmet og udføre opdateringen?" id="msg_update_close_application_conf" />
 </stringset>

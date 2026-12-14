@@ -8,15 +8,15 @@
     </template>
     <template fast_open="1" id="0x786866B1">
       <list_item style="0x0707D3D6" id="0x4508FFC1">
-        <layout_hint id="0xD97527FC" size="840, 512, 0" />
+        <layout_hint id="layout_horizontal" size="840, 512, 0" />
         <group id="0xFCD08166">
-          <layout_hint id="0xD97527FC" size="840, 512, 0" />
+          <layout_hint id="layout_horizontal" size="840, 512, 0" />
           <group id="0x67050B98">
             <layout_hint pos="0, 216, 0" size="0, 76" />
           </group>
         </group>
         <group id="0x8166F4BA">
-          <layout_hint id="0xD97527FC" size="840, 512, 0" />
+          <layout_hint id="layout_horizontal" size="840, 512, 0" />
         </group>
       </list_item>
     </template>
@@ -220,7 +220,7 @@
       <planeobj texture0="_common_texture_icon_glow" blend="2" id="glow_obj2" scale_value="1.2, 1.2" />
     </style_plane_button>
     <style_plane_button image_obj="image_obj1" id="0x468CDBDC">
-      <planeobj texture0="0xAFDEF9D0" id="image_obj1" />
+      <planeobj texture0="_common_texture_transparent" id="image_obj1" />
     </style_plane_button>
     <style_text color="1, 1, 1, 1" textobj="text_obj" id="style_text_more_header">
       <textobj font_size="20" bold="1" align_y="1" align_x="1" enlarge_font_size="0" word_wrap="0" ellipsis="0" shadow="1" id="text_obj" />
@@ -240,17 +240,17 @@
       <textobj font_size="36" bold="1" align_y="1" align_x="0" back_color="0, 0, 0, 0" pos="-203, 0, 0" color="1, 1, 1, 1" enlarge_font_size="0" shadow="1" size="406, 72, 0" />
       <textobj font_size="16" bold="1" align_y="1" align_x="2" back_color="0, 0, 0, 0" pos="151, 0, 0" text_align="2" color="1, 1, 1, 1" enlarge_font_size="0" shadow="1" size="302, 72, 0" />
     </style_composite_drawer>
-    <style_corner_button sound="0x7D112423" key_focus="0" corner_obj="plane_obj2" glow_obj="plane_obj4" color="1, 1, 1, 1" highlight_obj="plane_obj3" direct_key="1" bg_obj="plane_obj1" layout_type="2" id="0x390B8923">
-      <planeobj color="1, 1, 1, 0.8" texture0="0xFB2979D5" id="plane_obj1" />
-      <planeobj size="64, 64, 0" texture0="0x2CAC72E8" id="plane_obj2" pos="-13, -11, 0" />
-      <planeobj texture0="0xC903FEEC" id="plane_obj3" />
-      <planeobj texture0="0x60A6DC16" blend="2" id="plane_obj4" />
+    <style_corner_button sound="_common_sound_corner_button_back" key_focus="0" corner_obj="plane_obj2" glow_obj="plane_obj4" color="1, 1, 1, 1" highlight_obj="plane_obj3" direct_key="1" bg_obj="plane_obj1" layout_type="2" id="0x390B8923">
+      <planeobj color="1, 1, 1, 0.8" texture0="_common_texture_corner_button_base" id="plane_obj1" />
+      <planeobj size="64, 64, 0" texture0="tex_back_icon" id="plane_obj2" pos="-13, -11, 0" />
+      <planeobj texture0="_common_texture_corner_button_highlight" id="plane_obj3" />
+      <planeobj texture0="_common_texture_corner_button_glow" blend="2" id="plane_obj4" />
     </style_corner_button>
-    <style_corner_button sound="0x6B56CAF8" key_focus="0" corner_obj="plane_obj2" glow_obj="plane_obj4" color="1, 1, 1, 1" highlight_obj="plane_obj3" direct_key="2" bg_obj="plane_obj1" layout_type="3" id="0xD1453422">
-      <planeobj color="1, 1, 1, 0.8" texture0="0xFB2979D5" id="plane_obj1" />
-      <planeobj size="64, 64, 0" texture0="0xFEDE49BF" id="plane_obj2" pos="13, -11, 0" />
-      <planeobj texture0="0xC903FEEC" id="plane_obj3" />
-      <planeobj texture0="0x60A6DC16" blend="2" id="plane_obj4" />
+    <style_corner_button sound="_common_sound_corner_button_menu" key_focus="0" corner_obj="plane_obj2" glow_obj="plane_obj4" color="1, 1, 1, 1" highlight_obj="plane_obj3" direct_key="2" bg_obj="plane_obj1" layout_type="3" id="0xD1453422">
+      <planeobj color="1, 1, 1, 0.8" texture0="_common_texture_corner_button_base" id="plane_obj1" />
+      <planeobj size="64, 64, 0" texture0="tex_option_icon" id="plane_obj2" pos="13, -11, 0" />
+      <planeobj texture0="_common_texture_corner_button_highlight" id="plane_obj3" />
+      <planeobj texture0="_common_texture_corner_button_glow" blend="2" id="plane_obj4" />
     </style_corner_button>
     <style_plane color="1, 1, 1, 1" id="0xEFD03180" planeobj="obj_plane">
       <planeobj id="obj_plane" />
@@ -289,9 +289,9 @@
     <locale origsize="1280" src="locale/tr.xml" compress="on" id="tr" />
   </stringtable>
   <texturetable>
-    <texture origsize="7632" src="texture/0x2F88F589.gim" compress="on" id="0x2F88F589" type="texture/gim" />
-    <texture origsize="7632" src="texture/0x6DF5C7C2.gim" compress="on" id="0x6DF5C7C2" type="texture/gim" />
-    <texture origsize="7632" src="texture/0x3CAD5A6F.gim" compress="on" id="0x3CAD5A6F" type="texture/gim" />
+    <texture origsize="7632" src="texture/header_manual.gim" compress="on" id="header_manual" type="texture/gim" />
+    <texture origsize="7632" src="texture/header_search.gim" compress="on" id="header_search" type="texture/gim" />
+    <texture origsize="7632" src="texture/header_patch.gim" compress="on" id="header_patch" type="texture/gim" />
     <texture origsize="7632" src="texture/0xE766F27F.gim" compress="on" id="0xE766F27F" type="texture/gim" />
     <texture origsize="7632" src="texture/0x1448AC9B.gim" compress="on" id="0x1448AC9B" type="texture/gim" />
     <texture origsize="5328" src="texture/0x4D4D9CA0.gim" compress="on" id="0x4D4D9CA0" type="texture/gim" />
@@ -306,7 +306,7 @@
     <texture src="texture/0x182F095F.gim" origsize="5328" compress="on" id="0x182F095F" type="texture/gim" div_mode="3x3" />
     <texture src="texture/0xA9FE1E81.gim" origsize="6352" compress="on" id="0xA9FE1E81" type="texture/gim" div_mode="3x3" />
     <texture origsize="5328" src="texture/0xD8146AE7.gim" compress="on" id="0xD8146AE7" type="texture/gim" />
-    <texture origsize="5328" src="texture/0x2CAC72E8.gim" compress="on" id="0x2CAC72E8" type="texture/gim" />
-    <texture origsize="5328" src="texture/0xFEDE49BF.gim" compress="on" id="0xFEDE49BF" type="texture/gim" />
+    <texture origsize="5328" src="texture/tex_back_icon.gim" compress="on" id="tex_back_icon" type="texture/gim" />
+    <texture origsize="5328" src="texture/tex_option_icon.gim" compress="on" id="tex_option_icon" type="texture/gim" />
   </texturetable>
 </resource>

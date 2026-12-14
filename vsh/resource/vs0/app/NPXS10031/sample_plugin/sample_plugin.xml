@@ -3,13 +3,13 @@
   <pagetable>
     <page id="page_bg">
       <plane style="style_bg" id="plane_bg" texture="tex_bg">
-        <layout_hint alpha="1" align="0, 0, 0" adjust="1, 1" id="0x07B6BF73" />
+        <layout_hint alpha="1" align="0, 0, 0" adjust="1, 1" id="tate" />
       </plane>
     </page>
     <page id="page_main">
       <corner_button style="_common_style_corner_bottom_left" id="back_button" />
       <corner_button style="_common_style_corner_bottom_right" id="option_button" />
-      <text style="style_text_title" id="0xB0BD2AB4">
+      <text style="style_text_title" id="title_bar">
         <layout_hint adjust="1, 1, 1" pos="0, 224, 0" />
       </text>
     </page>
@@ -38,7 +38,7 @@
       <progressbar style="_common_default_style_progressbar" id="progressbar">
         <layout_hint pos="0, -32" size="640, 22" />
       </progressbar>
-      <text style="0x7C796005" id="0xE42D506F">
+      <text style="style_text_small" id="0xE42D506F">
         <layout_hint adjust="1, 1" pos="0, -112" />
       </text>
       <busyindicator style="_common_style_busyindicator_8" id="0xFE1DAB09" texture="_common_texture_busy">
@@ -48,7 +48,7 @@
     <page id="page_footer">
       <plane style="style_plane_footer">
         <layout_hint size="0, 64" align="0, 1" adjust="1, 0" anchor="0, 1" pos="0, 0" />
-        <button sound="0xC17D7980" style="style_button_footer" id="button_footer_cancel" label="msg_cancel_vb">
+        <button sound="_common_sound_button_cancel" style="style_button_footer" id="button_footer_cancel" label="msg_cancel_vb">
           <layout_hint size="80, 46" align="1, 0" adjust="2, 2" anchor="1, 0" pos="9, 0" />
         </button>
         <button style="style_button_footer" id="0x2FFB9B42" label="msg_select_all">
@@ -146,8 +146,8 @@
       <planeobj texture0="_common_texture_button_glow" blend="2" id="glow" />
     </style_button>
     <style_corner_button color="1, 1, 1, 1" layout_type="2" corner_obj="plane_obj2" bg_obj="plane_obj1" id="button_style_corner">
-      <planeobj texture0="0xFB2979D5" id="plane_obj1" />
-      <planeobj texture0="0x352FFDE1" id="plane_obj2" />
+      <planeobj texture0="_common_texture_corner_button_base" id="plane_obj1" />
+      <planeobj texture0="_common_texture_corner_back" id="plane_obj2" />
     </style_corner_button>
     <style_list_item color="1, 1, 1, 0" bg_obj="bgobj" id="style_basic_item">
       <planeobj id="bgobj" />
@@ -175,7 +175,7 @@
     <style_text textobj="textobj" id="style_text_state">
       <textobj font_size="28" bold="1" align_y="1" align_x="1" color="1, 1, 1, 1" id="textobj" />
     </style_text>
-    <style_text textobj="textobj" id="0x7C796005">
+    <style_text textobj="textobj" id="style_text_small">
       <textobj font_size="22" bold="0" align_y="1" align_x="1" color="1, 1, 1, 1" id="textobj" />
     </style_text>
     <style_text bottom_margin="64" right_margin="64" color="1, 1, 1, 1" top_margin="64" left_margin="64" textobj="textobj" id="style_text_guide">

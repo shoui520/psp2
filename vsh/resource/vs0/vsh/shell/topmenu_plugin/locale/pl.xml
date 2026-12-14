@@ -5,7 +5,7 @@
   <string src="Ważność tej aplikacji wygasła i nie można jej uruchomić.&#xA;Czy chcesz przeszukać sklep PlayStation®Store?" id="0xF3FACBC8" />
   <string src="Sygnał wejściowy i wyjściowy czatu głosowego przełączono do aplikacji [%1]." id="0xD61086CD" />
   <string src="System zamknie wszystkie używane aplikacje w celu zastosowania zmian ustawień.&#xA;Czy chcesz kontynuować?" id="0xD9C87BDD" />
-  <string src="Następująca aplikacja zostanie zamknięta." id="0xDBD996D0" />
+  <string src="Następująca aplikacja zostanie zamknięta." id="msg_close_following_application" />
   <string src="Sesja sieci zostanie zamknięta i wrócisz do ekranu LiveArea™.&#xA;Czy chcesz kontynuować?" id="0x3C7A21CB" />
   <string src="Ta zawartość jest jeszcze niedostępna — nie nadszedł jeszcze dzień wprowadzenia jej na rynek." id="0xE1CCB7A5" />
   <string src="Ta aplikacja jest jeszcze niedostępna — nie nadszedł jeszcze dzień wprowadzenia jej na rynek." id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="Nie można uruchomić tej aplikacji.&#xA;Aplikację należy pobrać ponownie z kategorii [Lista pobierania] w sklepie [PS Store]." id="0x1DF465B7" />
   <string src="Przejdź do ekranu głównego, wybierz opcje [Ustawienia] &gt; [PlayStation™Network] &gt; [Aktywacja systemu], aktywuj ten system, a następnie zainstaluj aplikację. Aplikację można zainstalować, wybierając powiadomienie dla tej aplikacji z listy powiadomień." id="0xC1223B2B" />
   <string src="Nie można uruchomić tej aplikacji.&#xA;Właścicielem tej aplikacji jest inny gracz." id="0x3CD248DC" />
-  <string src="Aby korzystać z tej aplikacji, należy wpisać się do sieci PlayStation™Network." id="0xF7B36199" />
+  <string src="Aby korzystać z tej aplikacji, należy wpisać się do sieci PlayStation™Network." id="msg_error_application_signin_required" />
   <string src="Zapisanych danych nie udało się przywrócić.&#xA;&#xA;Aby uruchomić tę aplikację, należy usunąć zapisane dane. Jeśli zapisane dane zostaną usunięte, konieczne będzie ponowne uruchomienie aplikacji.&#xA;Czy chcesz usunąć zapisane dane?" id="0x3367D528" />
   <string src="Plik na karcie PS Vita jest uszkodzony." id="0x33045A31" />
   <string src="Nie można aktywować tego systemu.&#xA;Następująca liczba urządzeń przenośnych obsługujących gry została już aktywowana dla tego konta: %1. Aby aktywować system, należy najpierw deaktywować jedno z urządzeń przenośnych. Informacje szczegółowe znajdują się w podręczniku użytkownika." id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="Nie można znaleźć aplikacji." id="0x351AC947" />
   <string src="Nie włożono karty pamięci." id="msg_error_no_mc" />
   <string src="Nie włożono karty pamięci.&#xA;Twój postęp w tej aplikacji nie zostanie zapisany.&#xA;Nie można włożyć karty pamięci podczas używania aplikacji.&#xA;&#xA;Czy nadal chcesz uruchomić tę aplikację?" id="0x93B8400D" />
-  <string src="Wystąpił błąd w poniższej aplikacja." id="0x6EC23E40" />
-  <string src="Wystąpił błąd w oprogramowaniu systemu." id="0xBA7C7BCE" />
+  <string src="Wystąpił błąd w poniższej aplikacja." id="msg_error_occurred_following_application" />
+  <string src="Wystąpił błąd w oprogramowaniu systemu." id="msg_error_occurred_system_software" />
   <string src="Ustawienia kontroli rodzicielskiej nie pozwalają na korzystanie z tej aplikacji." id="0x073B4655" />
   <string src="Ustawienia kontroli rodzicielskiej nie pozwalają na korzystanie z tej zawartości." id="0x0305CB59" />
   <string src="Nie można aktywować tego systemu.&#xA;Następująca liczba urządzeń obsługujących PlayStation®Mobile została już aktywowana dla tego konta: %1. Aby aktywować system, należy najpierw deaktywować jedno z urządzeń. Informacje szczegółowe znajdują się w podręczniku użytkownika." id="0x71FCAB00" />

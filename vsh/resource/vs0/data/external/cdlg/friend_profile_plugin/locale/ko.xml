@@ -26,7 +26,7 @@
   <string src="친구 요청을 취소하지 못했습니다." id="0xDF3A52EE" />
   <string src="더 이상 페이지를 표시할 수 없습니다." id="0x5B08C8FB" />
   <string src="이 친구 요청은 이미 취소되었습니다." id="0xF30D6AE0" />
-  <string src="이 친구 요청은 이미 삭제되었습니다." id="0xE26D5D0C" />
+  <string src="이 친구 요청은 이미 삭제되었습니다." id="msg_error_friend_request_deleted" />
   <string src="더 이상 친구를 추가할 수 없습니다." id="0x42E7DEF4" />
   <string src="게임 세션에 참가하지 못했습니다." id="0x09D0B5B8" />
   <string src="게임 세션에 참가하지 못했습니다.&#xA;게임 세션의 정원이 다 찼습니다." id="0xA92391CF" />
@@ -54,7 +54,7 @@
   <string src="중국어 - 번체자" id="msg_language_cn_t" />
   <string src="독일어" id="msg_language_de" />
   <string src="덴마크어" id="msg_language_dk" />
-  <string src="영어" id="0xA7E3318F" />
+  <string src="영어" id="msg_language_en" />
   <string src="영어 (영국)" id="msg_language_en_uk" />
   <string src="영어 (미국)" id="msg_language_en_us" />
   <string src="스페인어 (스페인)" id="0x5369E4E9" />

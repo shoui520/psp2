@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="Kontrol Cihazı Numarası" id="msg_controller_number" />
   <string src="Titreşimi Etkinleştir" id="msg_enable_vibration" />
-  <string src="Bluetooth® cihazı bulunamadı." id="0x165439C8" />
-  <string src="Bluetooth® cihazı bulunamadı.&#xA;Bu sistem en fazla %1 Bluetooth® cihazı kaydedebilir." id="0x240A5F0A" />
-  <string src="Zaman sınırı içerisinde Bluetooth® cihazına bağlanılamadı." id="0x2643FD75" />
-  <string src="Bu sistem tarafından desteklenen bir profil bulunamadı." id="0x6D350B5E" />
-  <string src="Geçiş anahtarı yanlış olabilir ya da Bluetooth® cihazı bağlantıyı iptal etmiş olabilir." id="0xEC65CF7E" />
+  <string src="Bluetooth® cihazı bulunamadı." id="msg_error_bt_device_connect" />
+  <string src="Bluetooth® cihazı bulunamadı.&#xA;Bu sistem en fazla %1 Bluetooth® cihazı kaydedebilir." id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="Zaman sınırı içerisinde Bluetooth® cihazına bağlanılamadı." id="msg_error_bt_device_connect_timeout" />
+  <string src="Bu sistem tarafından desteklenen bir profil bulunamadı." id="msg_error_connect_no_supported_profile" />
+  <string src="Geçiş anahtarı yanlış olabilir ya da Bluetooth® cihazı bağlantıyı iptal etmiş olabilir." id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="Harici Klavye" id="msg_external_keyboard" />
   <string src="Hızlı" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

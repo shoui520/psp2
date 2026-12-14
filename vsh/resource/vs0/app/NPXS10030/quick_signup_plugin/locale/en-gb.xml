@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Finish" id="0x61816B53" />
+  <string src="Finish" id="msg_account_creation_steps_finish" />
   <string src="Chat" id="msg_chat" />
-  <string src="Confirm" id="0x1D41314F" />
+  <string src="Confirm" id="msg_confirm_kakutei" />
   <string src="Content Restriction" id="msg_content_restriction" />
   <string src="" id="msg_content_restriction_jp" />
   <string src="Country/Region of Residence" id="msg_country_residence" />
@@ -33,7 +33,7 @@
   <string src="Русский" id="msg_system_language_ru" />
   <string src="Svenska" id="msg_system_language_se" />
   <string src="Türkçe" id="msg_system_language_tr" />
-  <string src="Thank you, %1!&#xA;&#xA;Welcome to the vast PlayStation™Network community with access to great games, demos and exclusive content. Enjoy!" id="0x05885930" />
+  <string src="Thank you, %1!&#xA;&#xA;Welcome to the vast PlayStation™Network community with access to great games, demos and exclusive content. Enjoy!" id="msg_thanks_variable_enjoy" />
   <string src="-" id="msg_value_none" />
   <string src="YYYY" id="msg_yyyy" />
 </stringset>

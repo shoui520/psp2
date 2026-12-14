@@ -25,7 +25,7 @@
   <string src="Não foi possível iniciar uma sessão no sistema PS4™.&#xA;Apenas pode haver 4 pessoas com uma sessão iniciada no sistema PS4™ ao mesmo tempo." id="0x7315D978" />
   <string src="Ligado" id="msg_powered_on" />
   <string src="No sistema PS4™, selecione [Definições] &gt; [Definições de ligação da Reprodução remota] &gt; [Adicionar dispositivo] e introduza o número apresentado no campo a seguir." id="0x48C77813" />
-  <string src="Registar" id="0x2225E0F2" />
+  <string src="Registar" id="msg_register_vb" />
   <string src="A registar..." id="0xF83D2B89" />
   <string src="A pesquisar o sistema PS4™..." id="msg_searching_ps4" />
   <string src="Não é possível localizar um sistema PS4™." id="0x2042087F" />

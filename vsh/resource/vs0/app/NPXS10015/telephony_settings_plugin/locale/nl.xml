@@ -40,7 +40,7 @@
   <string src="Mobiele netwerkinstellingen" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="Er zijn geen berichten." id="0xABBF7526" />
-  <string src="Geen verbinding.&#xA;[Vliegtuigmodus] is ingeschakeld." id="0x72209FA4" />
+  <string src="Geen verbinding.&#xA;[Vliegtuigmodus] is ingeschakeld." id="msg_not_connected_airplanemode" />
   <string src="Berichten van de operator" id="msg_operator_notices" />
   <string src="Je kunt enkel verbinding maken als je operator een roamingovereenkomst heeft met de geselecteerde operator.&#xA;Er kunnen roamingkosten aangerekend worden afhankelijk van de details van je servicecontract. Raadpleeg je mobiele netwerkoperator voor meer details." id="0x3AD1333A" />
   <string src="Operatorinstellingen" id="msg_operator_settings" />

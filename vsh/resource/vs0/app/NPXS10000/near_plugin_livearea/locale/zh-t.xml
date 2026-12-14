@@ -14,5 +14,5 @@
   <string src="刪除所有資料中……&#xA;請勿關閉電源。" id="0xEE22330E" />
   <string src="1分鐘後&#xA;即可再次進行更新。" id="0xA941CAAA" />
   <string src="%1分鐘後&#xA;即可再次進行更新。" id="0x1B6607E5" />
-  <string src="啟動" id="0xDB6A2C26" />
+  <string src="啟動" id="msg_start_vb" />
 </stringset>

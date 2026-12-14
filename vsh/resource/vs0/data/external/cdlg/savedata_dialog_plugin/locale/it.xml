@@ -3,29 +3,29 @@
   <string src="Vuoi annullare l'eliminazione?" id="msg_cancel_delete_conf" />
   <string src="Vuoi annullare il caricamento?" id="msg_cancel_load_conf" />
   <string src="Vuoi annullare il salvataggio?" id="msg_cancel_save_conf" />
-  <string src="Eliminazione completata." id="0xC0DC8778" />
+  <string src="Eliminazione completata." id="msg_delete_completed" />
   <string src="Vuoi eliminare questi dati salvati?" id="0x6E27AEA7" />
   <string src="Dettagli" id="msg_details" />
   <string src="Impossibile continuare a usare l'applicazione.&#xA;Nessuna scheda di memoria inserita." id="0x168C16F5" />
-  <string src="Non ci sono dati salvati." id="0x6C015092" />
+  <string src="Non ci sono dati salvati." id="msg_error_no_saveddata" />
   <string src="Non esistono dati salvati utilizzabili con questa applicazione.&#xA;Se i dati salvati che vuoi usare si trovano su una scheda PS Vita, seleziona l'icona &quot;importa dati salvati&quot; nella schermata LiveArea™." id="0x1B884F44" />
   <string src="Impossibile salvare il file.&#xA;Spazio libero insufficiente sulla scheda di memoria. Per potere salvare l'avanzamento dell'applicazione, devono essere disponibili almeno %1 di spazio libero.&#xA;&#xA;Per creare spazio libero, premi il tasto PS per mettere in pausa l'applicazione, quindi elimina altre applicazioni o del contenuto." id="0xF9106F83" />
   <string src="Impossibile eseguire questa operazione.&#xA;Nessuna scheda di memoria inserita." id="0x1AC16F95" />
   <string src="Spazio libero" id="msg_free_space" />
   <string src="Carica" id="msg_load" />
-  <string src="Caricamento completato." id="0x1FA2F412" />
+  <string src="Caricamento completato." id="msg_load_completed" />
   <string src="Caricamento in corso..." id="msg_loading" />
   <string src="Spazio libero insufficiente sulla scheda di memoria.&#xA;Per continuare a usare l'applicazione, devono essere disponibili almeno %1 di spazio libero.&#xA;&#xA;Premi il tasto PS per mettere in pausa l'applicazione, quindi elimina altre applicazioni o del contenuto." id="0x5BCB9248" />
   <string src="Nome" id="msg_name" />
-  <string src="Nuovi dati salvati" id="0xB2B0E85F" />
+  <string src="Nuovi dati salvati" id="msg_new_saveddata" />
   <string src="Salva" id="msg_save" />
-  <string src="Salvataggio completato." id="0xD4124B4C" />
-  <string src="Vuoi salvare i dati?" id="0xE385CA9B" />
+  <string src="Salvataggio completato." id="msg_save_completed" />
+  <string src="Vuoi salvare i dati?" id="msg_save_data_conf" />
   <string src="Salvataggio in corso..." id="msg_saving" />
   <string src="Salvataggio in corso...&#xA;Non spegnere il sistema né chiudere l'applicazione." id="0x461CAB40" />
   <string src="Dimensione" id="msg_size" />
-  <string src="Vuoi caricare questi dati salvati?" id="0xA87F8405" />
-  <string src="Vuoi sovrascrivere questi dati salvati?" id="0x5DA6CA98" />
+  <string src="Vuoi caricare questi dati salvati?" id="msg_this_saveddata_load_conf" />
+  <string src="Vuoi sovrascrivere questi dati salvati?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Aggiornato" id="msg_updated" />
   <string src="-" id="msg_value_none" />
 </stringset>

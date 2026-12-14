@@ -9,7 +9,7 @@
   <string src="Utwórz kopię zapasową" id="msg_backup" />
   <string src="Ukończono wykonywanie kopii zapasowej." id="0x8EA41287" />
   <string src="Ukończono wykonywanie kopii zapasowej.&#xA;Niektóre pliki są uszkodzone i nie można wykonać ich kopii zapasowej." id="0x5985F47A" />
-  <string src="Czy chcesz wykonać kopię zapasową danych zapisanych na karcie pamięci i w pamięci masowej tego systemu na podłączonym urządzeniu?" id="0x63B78BCE" />
+  <string src="Czy chcesz wykonać kopię zapasową danych zapisanych na karcie pamięci i w pamięci masowej tego systemu na podłączonym urządzeniu?" id="msg_backup_conf" />
   <string src="Nie można zapisać więcej plików kopii zapasowej.&#xA;System zastąpi poniższy plik.&#xA;Czy chcesz kontynuować?" id="0x44106B8B" />
   <string src="Narzędzie do kopii zapasowych" id="msg_backup_utility" />
   <string src="Wykonywanie kopii zapasowej danych zapisanych na karcie pamięci i w pamięci masowej tego systemu na podłączonym urządzeniu. W przypadku przywrócenia pliku kopii zapasowej w innym systemie PS Vita lub PS TV korzystanie z zawartości może podlegać ograniczeniom. Informacje szczegółowe znajdują się w podręczniku użytkownika." id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="Trwa przywracanie...&#xA;Podczas przywracania nie wyłączaj systemu ani nie wyjmuj karty pamięci. Uważaj także, aby nie odłączyć systemu od sieci." id="0xAAE791B5" />
   <string src="Czy chcesz anulować operację tworzenia kopii zapasowej?" id="0x9F0E1923" />
   <string src="Czy chcesz anulować operację przywracania?" id="0x699CB777" />
-  <string src="Zmień" id="0xC42E7497" />
+  <string src="Zmień" id="msg_change_vb" />
   <string src="Wyczyść wszystko" id="msg_clear_all" />
   <string src="System zamknie wszystkie używane aplikacje.&#xA;Czy chcesz kontynuować?" id="msg_close_applications_conf" />
   <string src="Połącz z komputerem PC" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="Poczta e-mail" id="msg_email" />
   <string src="Nie można utworzyć kopii zapasowej danych." id="0xCA5D7A4B" />
   <string src="Nie można utworzyć kopii zapasowej danych.&#xA;Rozmiar plików, które można zapisać na podłączanym nośniku pamięci, jest ograniczony." id="0x1757778A" />
-  <string src="Niski poziom naładowania baterii.&#xA;Przed rozpoczęciem tej operacji zalecane jest podłączenie zasilacza prądu zmiennego i naładowanie baterii." id="0x164188BF" />
+  <string src="Niski poziom naładowania baterii.&#xA;Przed rozpoczęciem tej operacji zalecane jest podłączenie zasilacza prądu zmiennego i naładowanie baterii." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="Nie udało się nawiązać połączenia z nośnikiem pamięci lub komputerem PC." id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="Przywróć" id="msg_restore" />
   <string src="System został przywrócony z danych kopii zapasowej, ale nie udało się przywrócić części zawartości dla następujących aplikacji." id="0xE1B8E5D3" />
   <string src="Zapisane dane" id="msg_saveddata" />
-  <string src="Pozostało %1 s" id="0x95954687" />
+  <string src="Pozostało %1 s" id="msg_seconds_left_variable" />
   <string src="Wybierz zapisane dane" id="0x093BE117" />
   <string src="Identyfikator wpisu" id="msg_signin_id" />
   <string src="Rozmiar" id="msg_size" />

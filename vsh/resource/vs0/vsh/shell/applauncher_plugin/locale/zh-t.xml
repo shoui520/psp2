@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="此應用程式將於%1分鐘後逾期。" id="0x6F6BB579" />
-  <string src="已更新應用程式。" id="0xB64C92FB" />
+  <string src="已更新應用程式。" id="msg_application_updated" />
   <string src="返回" id="msg_back" />
   <string src="請選擇頁面的背景。" id="msg_choose_background_page" />
   <string src="新增資料夾" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="找不到履歷。" id="msg_no_history" />
   <string src="無期限" id="msg_no_time_limit" />
   <string src="無" id="msg_none" />
-  <string src="開啟" id="0x113068C8" />
+  <string src="開啟" id="msg_open_vb" />
   <string src="家長監控" id="msg_parental_controls" />
   <string src="電源" id="msg_power" />
   <string src="PSM運行包" id="msg_psm_runtime" />

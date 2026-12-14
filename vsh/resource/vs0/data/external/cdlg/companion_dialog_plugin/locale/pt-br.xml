@@ -25,7 +25,7 @@
   <string src="Não foi possível fazer login no sistema PS4™.&#xA;Pode ser feito login de apenas 4 pessoas no sistema PS4™ ao mesmo tempo." id="0x7315D978" />
   <string src="Ligado" id="msg_powered_on" />
   <string src="No sistema PS4™, selecione [Configurações] &gt; [Configurações de conexão para o Uso remoto] &gt; [Adicionar dispositivo] e insira o número mostrado no campo a seguir." id="0x48C77813" />
-  <string src="Registrar" id="0x2225E0F2" />
+  <string src="Registrar" id="msg_register_vb" />
   <string src="Registrando..." id="0xF83D2B89" />
   <string src="Procurando sistema PS4™..." id="msg_searching_ps4" />
   <string src="Não é possível encontrar um sistema PS4™." id="0x2042087F" />

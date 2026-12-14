@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Le système va fermer toutes les applications en cours d'utilisation afin de tenir compte des modifications apportées à vos paramètres.&#xA;Continuer ?" id="0xD9C87BDD" />
   <string src="Sous-titres" id="msg_closed_captioning" />
-  <string src="Confirmer" id="0x1D41314F" />
+  <string src="Confirmer" id="msg_confirm_kakutei" />
   <string src="Cyan" id="msg_cyan" />
   <string src="Afficher les sous-titres tel que spécifié par le contenu" id="msg_display_cc_content_specified" />
   <string src="Police %1" id="0x9DEBE345" />
   <string src="Vert" id="msg_green" />
   <string src="Magenta" id="msg_magenta" />
-  <string src="Déplacer" id="0x86D7A92C" />
+  <string src="Déplacer" id="msg_move_vb" />
   <string src="Rouge" id="msg_red" />
   <string src="Réinitialiser" id="msg_reset_vb" />
   <string src="Afficher les sous-titres" id="msg_show_closed_captioning" />

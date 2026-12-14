@@ -1,39 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Zaakceptuj alert gry" id="0xF61D18D6" />
-  <string src="Dodaj odbiorcę" id="0xF92C8D5D" />
+  <string src="Dodaj odbiorcę" id="msg_add_to" />
   <string src="Dodaj" id="msg_add_vb" />
   <string src="Już używane" id="msg_already_used" />
   <string src="*" id="msg_asterisk" />
-  <string src="Tworzona wiadomość zostanie usunięta.&#xA;Czy chcesz kontynuować?" id="0x08502E93" />
+  <string src="Tworzona wiadomość zostanie usunięta.&#xA;Czy chcesz kontynuować?" id="msg_delete_draft_message_conf" />
   <string src="Wysłano z systemu PS3™." id="0x415CD0EE" />
   <string src="Edytuj" id="msg_edit_vb" />
-  <string src="Wprowadź identyfikator internetowy." id="0x5705C250" />
+  <string src="Wprowadź identyfikator internetowy." id="msg_enter_onlineid" />
   <string src="Nie można dodać zablokowanego gracza do odbiorców." id="0xB84276B7" />
-  <string src="Nie można wyświetlić wszystkich informacji.&#xA;Wiadomość jest za długa." id="0xF2EB0383" />
-  <string src="Mało wolnej pamięci systemu." id="0x07E31811" />
-  <string src="Można dołączyć maksymalnie %1 plików do wiadomości." id="0x9A7FBA71" />
-  <string src="Plik, który próbujesz wysłać, został usunięty." id="0x0FF29FE2" />
+  <string src="Nie można wyświetlić wszystkich informacji.&#xA;Wiadomość jest za długa." id="msg_error_display_message_size_over" />
+  <string src="Mało wolnej pamięci systemu." id="msg_error_low_system_memory" />
+  <string src="Można dołączyć maksymalnie %1 plików do wiadomości." id="msg_error_message_attachment_number_over" />
+  <string src="Plik, który próbujesz wysłać, został usunięty." id="msg_error_message_file_deleted" />
   <string src="Dołączony plik jest zbyt duży." id="msg_error_message_file_size_over" />
-  <string src="Następujący identyfikator internetowy nie jest zarejestrowany.&#xA;Sprawdź, czy wprowadzono prawidłowy identyfikator internetowy." id="0x74D14C19" />
-  <string src="Nie można odświeżyć." id="0x5514BA2D" />
-  <string src="Nie można wysłać wiadomości." id="0x2C7000CB" />
-  <string src="Nie można wysłać wiadomości.&#xA;Folder [Wysłano] jest pełny." id="0xA4C7852C" />
-  <string src="Wiadomość jest za długa." id="0x9D708FCB" />
+  <string src="Następujący identyfikator internetowy nie jest zarejestrowany.&#xA;Sprawdź, czy wprowadzono prawidłowy identyfikator internetowy." id="msg_error_message_wrong_online_id" />
+  <string src="Nie można odświeżyć." id="msg_error_refresh_failed" />
+  <string src="Nie można wysłać wiadomości." id="msg_error_send_message" />
+  <string src="Nie można wysłać wiadomości.&#xA;Folder [Wysłano] jest pełny." id="msg_error_send_message_sent_full" />
+  <string src="Wiadomość jest za długa." id="msg_error_send_message_size_over" />
   <string src="Ten plik jest niezgodny z tą aplikacją." id="0xF98E171F" />
   <string src="Traci ważność %1" id="msg_expire_variable" />
   <string src="Znajomi" id="msg_friends" />
   <string src="Od" id="msg_from" />
-  <string src="Ten element jest już niedostępny." id="0xD248462C" />
+  <string src="Ten element jest już niedostępny." id="msg_invalid_this_file" />
   <string src="Dołącz do tej sesji gry" id="0x8B86CCB8" />
   <string src="Wiadomości" id="msg_messages" />
-  <string src="Dodaj graczy, do których chcesz wysłać wiadomość." id="0xB5723303" />
+  <string src="Dodaj graczy, do których chcesz wysłać wiadomość." id="msg_no_destination_address" />
   <string src="Identyfikator internetowy" id="msg_online_id" />
-  <string src="Wprowadź od 3 do 16 znaków." id="0xE38ABDC6" />
-  <string src="Można użyć liter, cyfr, łączników (-) i znaków podkreślenia (_)." id="0xF95C5E43" />
-  <string src="Pierwszy znak musi być literą." id="0x780F5C22" />
+  <string src="Wprowadź od 3 do 16 znaków." id="msg_online_id_notice12" />
+  <string src="Można użyć liter, cyfr, łączników (-) i znaków podkreślenia (_)." id="msg_online_id_notice2" />
+  <string src="Pierwszy znak musi być literą." id="msg_online_id_notice3" />
   <string src="Impreza" id="msg_party_party" />
-  <string src="Wprowadź ponownie identyfikator internetowy, upewniając się, że spełnia on następujące warunki:" id="0x61E9A49C" />
+  <string src="Wprowadź ponownie identyfikator internetowy, upewniając się, że spełnia on następujące warunki:" id="msg_reenter_online_id_conditions" />
   <string src="Udostępniona historia gier sieciowych" id="msg_shared_play_history" />
   <string src="Do" id="msg_to" />
   <string src="Zaktualizowano" id="msg_updated" />

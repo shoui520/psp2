@@ -14,5 +14,5 @@
   <string src="Siliniyor…&#xA;Sistemini kapatma." id="0xEE22330E" />
   <string src="1 dakika içinde yeniden güncelleyebilirsin." id="0xA941CAAA" />
   <string src="%1 dakika sonra yeniden güncelleyebilirsin." id="0x1B6607E5" />
-  <string src="Başlat" id="0xDB6A2C26" />
+  <string src="Başlat" id="msg_start_vb" />
 </stringset>

@@ -25,7 +25,7 @@
   <string src="Réception des données géographiques...&#xA;Merci de patienter." id="msg_obtaining_location_data" />
   <string src="Photos" id="msg_photos" />
   <string src="Réessayer" id="msg_retry_vb" />
-  <string src="Votre compte n'est pas autorisé à utiliser le chat et la messagerie de cette application." id="0xA1C22C6D" />
+  <string src="Votre compte n'est pas autorisé à utiliser le chat et la messagerie de cette application." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Les restrictions liées à l'âge ne vous autorisent pas à utiliser les fonctionnalités PlayStation™Network de cette application." id="0x8F07A8DC" />
   <string src="Aucun contenu disponible." id="0xE0B62D22" />
 </stringset>

@@ -8,7 +8,7 @@
   <string src="Wystąpił błąd.&#xA;Nie można wyświetlić niektórych aplikacji." id="0x6208FEB0" />
   <string src="Aby korzystać z tej karty pamięci, należy zaktualizować oprogramowanie systemowe.&#xA;&#xA;Jednak po sformatowaniu można używać tej karty pamięci z tym systemem. Aby sformatować kartę pamięci, przejdź do ekranu głównego i wybierz opcje [Ustawienia] &gt; [Format] &gt; [Formatuj kartę pamięci]." id="0x1FE56E02" />
   <string src="Wszystkie dane na karcie pamięci zostaną usunięte.&#xA;Czy na pewno chcesz kontynuować?" id="0xBFC9F606" />
-  <string src="Format" id="0x7C91B1AA" />
+  <string src="Format" id="msg_format_vb" />
   <string src="Formatowanie ukończone.&#xA;System zostanie ponownie uruchomiony." id="0xDBCD0C43" />
   <string src="Formatowanie...&#xA;Nie wyjmuj karty pamięci ani nie wyłączaj systemu." id="0xA5B3C266" />
   <string src="Lokalizacja zapisu danych tego systemu zostanie zmieniona z wewnętrznej karty pamięci na wymienną kartę pamięci." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="Aby korzystać z tej karty pamięci z tym systemem, połącz ten system z kontem połączonym z kartą pamięci, a następnie uruchom ponownie system." id="0x9B588507" />
   <string src="Odbudowywanie bazy danych...&#xA;Nie wyłączaj systemu." id="msg_rebuilding_database_do_not_power_off" />
   <string src="Aby połączyć konto, przejdź do ekranu głównego i wybierz opcje [Ustawienia] &gt; [PlayStation™Network]." id="0xE9E96D14" />
-  <string src="Pozostało %1 s" id="0x95954687" />
+  <string src="Pozostało %1 s" id="msg_seconds_left_variable" />
   <string src="Przenoszenie danych...&#xA;Po zakończeniu przenoszenia system automatycznie uruchomi się ponownie." id="0xC26807BB" />
   <string src="Aktualizowanie bazy danych...&#xA;Nie wyłączaj systemu." id="0xBD7F478E" />
-  <string src="Czy to Twoje konto?" id="0xEA6B1DF5" />
+  <string src="Czy to Twoje konto?" id="msg_your_account_conf" />
 </stringset>

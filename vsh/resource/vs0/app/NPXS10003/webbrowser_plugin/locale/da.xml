@@ -19,7 +19,7 @@
   <string src="Opret mappe" id="msg_create_folder" />
   <string src="De valgte bogmærker vil blive slettede." id="0x548E79E8" />
   <string src="Slet cookies" id="msg_delete_cookies" />
-  <string src="Alle cookies vil blive slettet." id="0x9588C750" />
+  <string src="Alle cookies vil blive slettet." id="msg_delete_cookies_conf" />
   <string src="Rediger" id="msg_edit_vb" />
   <string src="Aktivér Flash® Player" id="msg_enable_flash_player" />
   <string src="Aktivér JavaScript" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="Kunne ikke rydde historikken." id="0x9C88E2D7" />
   <string src="Kan ikke oprette flere mapper." id="0x1FB564E1" />
   <string src="Kunne ikke slette visse bogmærker." id="0x70D19287" />
-  <string src="Kan ikke vise denne side." id="0xE31B13AA" />
+  <string src="Kan ikke vise denne side." id="msg_error_display_page" />
   <string src="Kan ikke vise denne side.&#xA;Prøv at lukke følgende program for at vise siden." id="0x526227F6" />
   <string src="Kunne ikke gemme." id="msg_error_save" />
   <string src="Historik" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="Der er ingen bogmærker." id="0xB8AD56AB" />
   <string src="Der findes ingen historik." id="msg_no_history" />
   <string src="Åbn i nyt vindue" id="msg_open_in_new_window" />
-  <string src="Åbn" id="0x113068C8" />
+  <string src="Åbn" id="msg_open_vb" />
   <string src="Sikkerhed" id="msg_pc_security" />
   <string src="Gem billede" id="msg_save_image" />
   <string src="Søg" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="Indstillinger" id="msg_settings" />
   <string src="Del på Twitter" id="msg_share_on_twitter" />
   <string src="Sortér" id="msg_sort" />
-  <string src="Start" id="0xDB6A2C26" />
+  <string src="Start" id="msg_start_vb" />
   <string src="Trend Micro Web Security" id="msg_trendmicro" />
   <string src="Anvend markør" id="msg_use_pointer" />
   <string src="Hvis du trykker på L- eller R-knappen samtidig med at røre skærmen, vises en markør under din finger. Når du løfter fingeren fra skærmen, vælges placeringen under markøren." id="0xB4A12CEE" />

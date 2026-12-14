@@ -25,7 +25,7 @@
         </plane>
       </button>
     </template>
-    <template id="0x24AA56D2">
+    <template id="template_top_panel">
       <plane id="panel_image">
         <layout_hint align="2, 2" anchor="2, 2" size="400, 80" />
       </plane>
@@ -86,14 +86,14 @@
       </box>
     </template>
     <template id="0xD7F3E0DC">
-      <button style="0x0361FBEF" id="0x131CE6FC" label="0xF8806339">
+      <button style="0x0361FBEF" id="0x131CE6FC" label="msg_lookup_postal_code_jp_kr">
         <layout_hint align="1, 2" adjust="0, 2" anchor="0, 2" />
       </button>
     </template>
     <template id="template_avatar_list">
-      <list_view style="_common_style_list_view_transparent" w_sbar_v="0x4112D880" id="0x2CBC58BA">
+      <list_view style="_common_style_list_view_transparent" w_sbar_v="vertical_scroll_bar" id="0x2CBC58BA">
         <layout_hint adjust="0, 0" size="940, 350" />
-        <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+        <scrollbar style="_common_default_style_scrollbar" id="vertical_scroll_bar" scroll_type="0">
           <layout_hint size="5, 0" />
         </scrollbar>
       </list_view>
@@ -105,9 +105,9 @@
       </image_button>
     </template>
     <template id="template_panel_list">
-      <list_view style="_common_style_list_view_transparent" w_sbar_v="0x4112D880" id="0x6E794CA8">
+      <list_view style="_common_style_list_view_transparent" w_sbar_v="vertical_scroll_bar" id="0x6E794CA8">
         <layout_hint adjust="0, 0" size="940, 400" />
-        <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+        <scrollbar style="_common_default_style_scrollbar" id="vertical_scroll_bar" scroll_type="0">
           <layout_hint size="5, 0" />
         </scrollbar>
       </list_view>
@@ -135,18 +135,18 @@
     <template id="0xB1987A73">
       <rich_text style="rich_text_style_base" w_sbar_v="scrollbar" id="rich_text">
         <layout_hint align="0, 2" pos="-34, 176" size="844, 448" />
-        <group id="0x00900E9A">
+        <group id="lang_base">
           <layout_hint align="0, 2" adjust="1, 0" anchor="0, 2" size="0, 74" />
-          <text style="0xBA968828" id="0x04D5D3A9" label="msg_language">
+          <text style="text_style_item_right" id="lang_name" label="msg_language">
             <layout_hint size="402, 0" align="2, 0" adjust="0, 2" anchor="2, 0" pos="-450, 0" />
           </text>
-          <button style="0xC9A804AC" id="0x4A406452">
+          <button style="button_style_select" id="lang_button">
             <layout_hint align="2, 0" anchor="2, 0" size="430, 50" />
           </button>
         </group>
         <group id="button_base">
           <layout_hint align="0, 1" adjust="1, 0" anchor="0, 2" size="0, 94" />
-          <button sound="0xC17D7980" style="button_style_base" id="not_accept_button" label="msg_not_accept">
+          <button sound="_common_sound_button_cancel" style="button_style_base" id="not_accept_button" label="msg_not_accept">
             <layout_hint align="1, 0" adjust="2, 0" anchor="1, 0" size="0, 46" />
           </button>
           <button style="0xF0F5076E" id="accept_button" label="msg_accept">
@@ -161,8 +161,8 @@
         <layout_hint anchor="0, 0" size="60, 60" />
       </busyindicator>
     </template>
-    <template id="0xDF6AE57D">
-      <file_list style="0x7038364B" id="list">
+    <template id="template_twitter_list">
+      <file_list style="_common_style_file_list_transparent" id="list">
         <layout_hint align="0, 0" size="960, 448" id="landscape" pos="0, 0" />
       </file_list>
     </template>
@@ -193,7 +193,7 @@
               <layout_hint pos="-30, 0" id="0xDA39A3EE" adjust="0, 0" alpha="0" anchor="1, 5" size="60, 60" />
             </plane>
           </text>
-          <plane style="0xC72CF1D7" id="menuitem_triangle">
+          <plane style="style_plane_triangle" id="menuitem_triangle">
             <layout_hint size="46, 46" align="2, 0" adjust="0, 0" id="0xDA39A3EE" pos="330, 0" />
           </plane>
         </button>
@@ -258,13 +258,13 @@
       <planeobj color="1, 1, 1, 0" id="bg_obj" />
     </style_rich_text>
     <style_busyindicator ball_size="15" id="0xCE15A052" />
-    <style_text textobj="textobj" id="0xBA968828">
+    <style_text textobj="textobj" id="text_style_item_right">
       <textobj font_size="28" bold="0" align_y="1" align_x="2" text_align="2" word_wrap="1" id="textobj" />
     </style_text>
-    <style_button glow_obj="glow_obj" right_margin="20" left_margin="20" label_obj="0x787FA287" bg_obj="bg_obj" id="0xC9A804AC">
+    <style_button glow_obj="glow_obj" right_margin="20" left_margin="20" label_obj="lable_obj" bg_obj="bg_obj" id="button_style_select">
       <planeobj texture0="_common_texture_text_box" id="bg_obj" />
       <planeobj texture0="_common_texture_checkbox_textbox_glow" blend="2" id="glow_obj" />
-      <textobj font_size="28" bold="0" align_y="1" ellipsis="1" shadow="1" id="0x787FA287" />
+      <textobj font_size="28" bold="0" align_y="1" ellipsis="1" shadow="1" id="lable_obj" />
     </style_button>
     <style_button glow_obj="glow_obj" right_margin="20" left_margin="20" label_obj="label_obj" bg_obj="bg_obj" adjust_min_size="146, 0" id="button_style_base">
       <planeobj texture0="_common_texture_button" id="bg_obj" />
@@ -272,7 +272,7 @@
       <textobj font_size="28" bold="1" align_y="1" align_x="1" adjust_x="1" shadow="1" id="label_obj" />
     </style_button>
     <style_button glow_obj="glow_obj" right_margin="20" highlight_obj="highlight_obj" left_margin="20" label_obj="label_obj" bg_obj="bg_obj" adjust_min_size="146, 0" id="0xF0F5076E">
-      <planeobj color="0.196, 0.729, 0.98, 0.5" texture0="0x3D132ED4" id="bg_obj" />
+      <planeobj color="0.196, 0.729, 0.98, 0.5" texture0="_common_texture_button_white" id="bg_obj" />
       <planeobj texture0="_common_texture_button" id="highlight_obj" />
       <planeobj texture0="_common_texture_button_glow" blend="2" id="glow_obj" />
       <textobj font_size="28" bold="1" align_y="1" align_x="1" adjust_x="1" shadow="1" id="label_obj" />
@@ -292,7 +292,7 @@
     <style_text textobj="textobj" id="0x5D025C6E">
       <textobj font_size="28" bold="1" color="1, 1, 1, 1" max_line_count="2" line_pitch="28" word_wrap="1" ellipsis="1" id="textobj" />
     </style_text>
-    <style_plane id="0xC72CF1D7" planeobj="planeobj">
+    <style_plane id="style_plane_triangle" planeobj="planeobj">
       <planeobj texture0="0x1845D10D" id="planeobj" />
     </style_plane>
   </styletable>

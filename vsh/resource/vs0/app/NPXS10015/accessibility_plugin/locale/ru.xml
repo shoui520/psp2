@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Система закроет все запущенные приложения, чтобы внесенные изменения вступили в силу.&#xA;Продолжить?" id="0xD9C87BDD" />
   <string src="Скрытые субтитры" id="msg_closed_captioning" />
-  <string src="Подтвердить" id="0x1D41314F" />
+  <string src="Подтвердить" id="msg_confirm_kakutei" />
   <string src="Голубой" id="msg_cyan" />
   <string src="Показывать скрытые субтитры согласно данным" id="msg_display_cc_content_specified" />
   <string src="Шрифт %1" id="0x9DEBE345" />
   <string src="Зеленый" id="msg_green" />
   <string src="Пурпурный" id="msg_magenta" />
-  <string src="Переместить" id="0x86D7A92C" />
+  <string src="Переместить" id="msg_move_vb" />
   <string src="Красный" id="msg_red" />
   <string src="Сбросить" id="msg_reset_vb" />
   <string src="Показывать скрытые субтитры" id="msg_show_closed_captioning" />

@@ -10,5 +10,5 @@
   <string src="Operatörsmeddelande" id="msg_operator_notices" />
   <string src="SIM-kortet har satts i.&#xA;Du måste stänga av det här systemet innan du sätter i eller tar bort SIM-kortet.&#xA;&#xA;Det här systemet startar om." id="0x66BE45EC" />
   <string src="Starta [Mobiloperatör]" id="msg_start_network_operator" />
-  <string src="Du måste uppdatera den inbyggda programvaran för mobilt nätverk." id="0x28EA9350" />
+  <string src="Du måste uppdatera den inbyggda programvaran för mobilt nätverk." id="msg_update_mobile_network_firmware" />
 </stringset>

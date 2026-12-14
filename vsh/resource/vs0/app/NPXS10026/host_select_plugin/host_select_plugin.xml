@@ -4,7 +4,7 @@
     <page id="0x8E7551EC">
       <plane id="header" texture="tex_header">
         <layout_hint align="0, 2" pos="0, 240" size="960, 64" />
-        <group id="0x41F9F0F9">
+        <group id="header_title_base">
           <layout_hint size="960, 64" />
           <text style="text_style_title" id="header_title">
             <layout_hint align="0, 4" adjust="2, 2" size="820, 0" />
@@ -90,13 +90,13 @@
         <text style="text_style_desc" id="desc" label="0x6E965B76">
           <layout_hint adjust="0, 2" size="832, 0" />
         </text>
-        <text_box style="0x9E2EB08C" edit_mode="1" id="pin_code" edit_auto_transition_mode="1">
+        <text_box style="text_box_style_ime" edit_mode="1" id="pin_code" edit_auto_transition_mode="1">
           <layout_hint adjust="0, 2" size="470, 0" />
         </text_box>
       </box>
     </page>
     <page id="page_complete">
-      <text style="0xA31B4B65" id="msg">
+      <text style="text_style_desc_center" id="msg">
         <layout_hint adjust="0, 2" size="780, 0" />
       </text>
     </page>
@@ -132,7 +132,7 @@
           <text style="text_style_desc" id="appendix" label="0x306C5B4A">
             <layout_hint adjust="0, 2" size="832, 0" />
           </text>
-          <text style="0xA31B4B65" id="url">
+          <text style="text_style_desc_center" id="url">
             <layout_hint adjust="0, 2" size="832, 0" />
           </text>
         </box>
@@ -167,19 +167,19 @@
           <layout_box bottom_margin="12" space="40" align="0, 2" top_margin="12" min_size="0, 384" adjust="0, 2" layout_type="1" size="912, 0" />
           <text style="text_style_desc" id="guide1" label="0x970B3DDE">
             <layout_hint origin="1, 7" adjust="0, 2" size="832, 0" />
-            <text style="0xA31B4B65" id="dot1" label="0x2537055E">
+            <text style="text_style_desc_center" id="dot1" label="msg_bullet">
               <layout_hint align="0, 7" adjust="2, 2" pos="-12, 0" />
             </text>
           </text>
           <text style="text_style_desc" id="guide2" label="0x1E7FE5F5">
             <layout_hint origin="1, 7" adjust="0, 2" size="832, 0" />
-            <text style="0xA31B4B65" id="dot2" label="0x2537055E">
+            <text style="text_style_desc_center" id="dot2" label="msg_bullet">
               <layout_hint align="0, 7" adjust="2, 2" pos="-12, 0" />
             </text>
           </text>
           <text style="text_style_desc" id="guide3" label="0x7FA80BEC">
             <layout_hint origin="1, 7" adjust="0, 2" size="832, 0" />
-            <text style="0xA31B4B65" id="dot3" label="0x2537055E">
+            <text style="text_style_desc_center" id="dot3" label="msg_bullet">
               <layout_hint align="0, 7" adjust="2, 2" pos="-12, 0" />
             </text>
           </text>
@@ -193,19 +193,19 @@
           <layout_box bottom_margin="12" space="40" align="0, 2" top_margin="12" min_size="0, 384" adjust="0, 2" layout_type="1" size="912, 0" />
           <text style="text_style_desc" id="guide1" label="0x970B3DDE">
             <layout_hint origin="1, 7" adjust="0, 2" size="832, 0" />
-            <text style="0xA31B4B65" id="dot1" label="0x2537055E">
+            <text style="text_style_desc_center" id="dot1" label="msg_bullet">
               <layout_hint align="0, 7" adjust="2, 2" pos="-12, 0" />
             </text>
           </text>
           <text style="text_style_desc" id="guide2" label="0xF596DFBC">
             <layout_hint origin="1, 7" adjust="0, 2" size="832, 0" />
-            <text style="0xA31B4B65" id="dot2" label="0x2537055E">
+            <text style="text_style_desc_center" id="dot2" label="msg_bullet">
               <layout_hint align="0, 7" adjust="2, 2" pos="-12, 0" />
             </text>
           </text>
           <text style="text_style_desc" id="guide3" label="0x70B7CB99">
             <layout_hint origin="1, 7" adjust="0, 2" size="832, 0" />
-            <text style="0xA31B4B65" id="dot3" label="0x2537055E">
+            <text style="text_style_desc_center" id="dot3" label="msg_bullet">
               <layout_hint align="0, 7" adjust="2, 2" pos="-12, 0" />
             </text>
           </text>
@@ -222,19 +222,19 @@
           <layout_box bottom_margin="12" space="40" align="0, 2" top_margin="12" min_size="0, 384" adjust="0, 2" layout_type="1" size="912, 0" />
           <text style="text_style_desc" id="guide1" label="0xA1C0EF13">
             <layout_hint origin="1, 7" adjust="0, 2" size="832, 0" />
-            <text style="0xA31B4B65" id="dot1" label="0x2537055E">
+            <text style="text_style_desc_center" id="dot1" label="msg_bullet">
               <layout_hint align="0, 7" adjust="2, 2" pos="-12, 0" />
             </text>
           </text>
           <text style="text_style_desc" id="guide2" label="0x590737FF">
             <layout_hint origin="1, 7" adjust="0, 2" size="832, 0" />
-            <text style="0xA31B4B65" id="dot2" label="0x2537055E">
+            <text style="text_style_desc_center" id="dot2" label="msg_bullet">
               <layout_hint align="0, 7" adjust="2, 2" pos="-12, 0" />
             </text>
           </text>
           <text style="text_style_desc" id="guide3" label="0xA3D86968">
             <layout_hint origin="1, 7" adjust="0, 2" size="832, 0" />
-            <text style="0xA31B4B65" id="dot3" label="0x2537055E">
+            <text style="text_style_desc_center" id="dot3" label="msg_bullet">
               <layout_hint align="0, 7" adjust="2, 2" pos="-12, 0" />
             </text>
           </text>
@@ -248,25 +248,25 @@
           <layout_box bottom_margin="12" space="40" align="0, 2" top_margin="12" min_size="0, 384" adjust="0, 2" layout_type="1" size="912, 0" />
           <text style="text_style_desc" id="guide1" label="0x7EBE508C">
             <layout_hint origin="1, 7" adjust="0, 2" size="832, 0" />
-            <text style="0xA31B4B65" id="dot1" label="0x2537055E">
+            <text style="text_style_desc_center" id="dot1" label="msg_bullet">
               <layout_hint align="0, 7" adjust="2, 2" pos="-12, 0" />
             </text>
           </text>
           <text style="text_style_desc" id="guide2" label="0x54B013F8">
             <layout_hint origin="1, 7" adjust="0, 2" size="832, 0" />
-            <text style="0xA31B4B65" id="dot2" label="0x2537055E">
+            <text style="text_style_desc_center" id="dot2" label="msg_bullet">
               <layout_hint align="0, 7" adjust="2, 2" pos="-12, 0" />
             </text>
           </text>
           <text style="text_style_desc" id="guide3" label="0xAD17A28D">
             <layout_hint origin="1, 7" adjust="0, 2" size="832, 0" />
-            <text style="0xA31B4B65" id="dot3" label="0x2537055E">
+            <text style="text_style_desc_center" id="dot3" label="msg_bullet">
               <layout_hint align="0, 7" adjust="2, 2" pos="-12, 0" />
             </text>
           </text>
           <text style="text_style_desc" id="guide4" label="0xF32AE2F4">
             <layout_hint origin="1, 7" adjust="0, 2" size="832, 0" />
-            <text style="0xA31B4B65" id="dot4" label="0x2537055E">
+            <text style="text_style_desc_center" id="dot4" label="msg_bullet">
               <layout_hint align="0, 7" adjust="2, 2" pos="-12, 0" />
             </text>
           </text>
@@ -281,7 +281,7 @@
           <text style="text_style_desc" id="msg" label="0xB8ED3566">
             <layout_hint adjust="0, 2" size="832, 0" />
           </text>
-          <text style="0xA31B4B65" id="url">
+          <text style="text_style_desc_center" id="url">
             <layout_hint adjust="0, 2" size="832, 0" />
           </text>
         </box>
@@ -304,7 +304,7 @@
     <style_text textobj="textobj" id="text_style_desc">
       <textobj align_y="1" font_size="26" id="textobj" word_wrap="1" />
     </style_text>
-    <style_text textobj="textobj" id="0xA31B4B65">
+    <style_text textobj="textobj" id="text_style_desc_center">
       <textobj align_y="1" align_x="1" font_size="26" id="textobj" word_wrap="1" />
     </style_text>
     <style_text textobj="textobj" id="0x0F5DA4C4">
@@ -313,7 +313,7 @@
     <style_text textobj="textobj" id="text_style_menu">
       <textobj align_y="1" align_x="1" font_size="18" id="textobj" />
     </style_text>
-    <style_text_box bottom_margin="9" glowobj="glowobj" right_margin="24" top_margin="9" planeobj="planeobj" left_margin="24" textobj="textobj" id="0x9E2EB08C">
+    <style_text_box bottom_margin="9" glowobj="glowobj" right_margin="24" top_margin="9" planeobj="planeobj" left_margin="24" textobj="textobj" id="text_box_style_ime">
       <planeobj texture0="_common_texture_text_box" id="planeobj" />
       <planeobj texture0="_common_texture_checkbox_textbox_glow" blend="2" id="glowobj" />
       <textobj font_size="28" bold="1" align_y="1" align_x="1" word_wrap="1" shadow="1" id="textobj" />
@@ -324,8 +324,8 @@
       <textobj font_size="28" bold="1" align_y="1" align_x="1" adjust_x="1" shadow="1" id="label_obj" />
     </style_button>
     <style_button id="button_style_close" bg_obj="bg_obj" glow_obj="glow_obj">
-      <planeobj texture0="0x11C027F5" id="bg_obj" />
-      <planeobj texture0="0xF5B88E4A" blend="2" id="glow_obj" />
+      <planeobj texture0="_common_texture_close_button" id="bg_obj" />
+      <planeobj texture0="_common_texture_close_button_glow" blend="2" id="glow_obj" />
     </style_button>
     <style_image_button glow_obj="glow_obj" layout_type_x="1" right_margin="24" left_margin="80" label_obj="label_obj" bg_obj="bg_obj" image_obj="image_obj" image_margin="14" id="image_button_style_list">
       <planeobj texture0="_common_texture_list_70px" id="bg_obj" />

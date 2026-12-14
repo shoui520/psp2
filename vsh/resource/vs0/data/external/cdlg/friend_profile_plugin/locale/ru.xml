@@ -26,7 +26,7 @@
   <string src="Не удалось отменить запрос на добавление Друга." id="0xDF3A52EE" />
   <string src="Невозможно отобразить дополнительные страницы." id="0x5B08C8FB" />
   <string src="Запрос на добавление Друга уже отменен." id="0xF30D6AE0" />
-  <string src="Запрос на добавление Друга уже удален." id="0xE26D5D0C" />
+  <string src="Запрос на добавление Друга уже удален." id="msg_error_friend_request_deleted" />
   <string src="Добавление дополнительных Друзей невозможно." id="0x42E7DEF4" />
   <string src="Не удалось присоединиться к сеансу игры." id="0x09D0B5B8" />
   <string src="Не удалось присоединиться к сеансу игры.&#xA;Сеанс игры заполнен." id="0xA92391CF" />
@@ -54,7 +54,7 @@
   <string src="Китайский -традиционное письмо" id="msg_language_cn_t" />
   <string src="Немецкий" id="msg_language_de" />
   <string src="Датский" id="msg_language_dk" />
-  <string src="Английский" id="0xA7E3318F" />
+  <string src="Английский" id="msg_language_en" />
   <string src="Английский (Великобритания)" id="msg_language_en_uk" />
   <string src="Английский (США)" id="msg_language_en_us" />
   <string src="Испанский (Испания)" id="0x5369E4E9" />

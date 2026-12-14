@@ -38,7 +38,7 @@
   <string src="Registrer enhet" id="msg_register_device" />
   <string src="Enheten er registrert." id="0x1261602B" />
   <string src="Enheten du kobler til, må være registrert med dette systemet." id="0x13F923AB" />
-  <string src="Registrer" id="0x2225E0F2" />
+  <string src="Registrer" id="msg_register_vb" />
   <string src="Registrerer...&#xA;Vennligst vent." id="msg_registering" />
   <string src="Velg enheten det skal kobles til." id="msg_select_device" />
   <string src="Velger metoden for tilkobling til enheten." id="0x1A651D5E" />

@@ -11,6 +11,6 @@
   <string src="進入主頁畫面選擇[設定] &gt; [位置資料]，即可變更此設定。" id="0xDF706CAA" />
   <string src="否" id="msg_no" />
   <string src="OK" id="msg_ok" />
-  <string src="此應用程式會使用位置資料。" id="0x01350D58" />
+  <string src="此應用程式會使用位置資料。" id="msg_this_application_location_data_guide" />
   <string src="是" id="msg_yes" />
 </stringset>

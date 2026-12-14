@@ -16,7 +16,7 @@
           </text>
         </box>
       </plane>
-      <plane_button sound="0x20EF7A84" style="0xB032E738" id="button_close_psp_menu">
+      <plane_button sound="_common_sound_plane_button_cancel" style="_common_style_close_button" id="button_close_psp_menu">
         <layout_hint align="1, 2" size="46, 46" pos="7, -7" anchor="1, 2" id="0xDA39A3EE" />
       </plane_button>
     </template>
@@ -26,7 +26,7 @@
     <template fast_open="1" id="list_view_top_menu_template">
       <plane style="_common_style_plane_transparent" id="list_view_clip_area">
         <layout_hint size="0, 480, 0" align="0, 1, 0" adjust="1, 0" id="landscape" pos="0, -272, 0" />
-        <list_view sound="0x48919590" style="list_view_style" id="list_view_top_menu">
+        <list_view sound="_common_sound_list_view" style="list_view_style" id="list_view_top_menu">
           <layout_hint align="0, 2, 0" pos="0, 0, 0" id="0xDA39A3EE" adjust="1, 0" anchor="0, 2, 0" size="0, 480, 0" />
         </list_view>
       </plane>
@@ -92,7 +92,7 @@
           <text style="style_text_list_item_1st" id="list_item_1st_text">
             <layout_hint align="1, 0, 0" adjust="2, 2, 0" pos="95, 0, 0" anchor="1, 0" id="0xDA39A3EE" />
           </text>
-          <plane style="0xC72CF1D7" id="0xF190F14C">
+          <plane style="style_plane_triangle" id="list_item_triangle">
             <layout_hint align="2, 0, 0" pos="-95, 0, 0" id="0xDA39A3EE" adjust="2, 2, 0" anchor="2, 0" size="50, 50, 0" />
           </plane>
         </button>
@@ -191,7 +191,7 @@
     <template fast_open="1" id="disc_select_menu_template">
       <plane style="_common_style_plane_transparent" id="0x64F6557D">
         <layout_hint align="0, 1, 0" size="960, 448, 0" id="landscape" pos="0, -272, 0" />
-        <list_view sound="0x48919590" style="list_view_style" id="list_view_top_menu">
+        <list_view sound="_common_sound_list_view" style="list_view_style" id="list_view_top_menu">
           <layout_hint align="0, 2, 0" size="960, 448, 0" pos="0, 0, 0" anchor="0, 2, 0" id="0xDA39A3EE" />
         </list_view>
         <text style="0x6CDE000C" id="disc_select_desc_text">
@@ -208,7 +208,7 @@
         <plane style="style_plane_vita_hw" id="plane_vita_hw">
           <layout_hint size="400, 200" adjust="0, 0" id="0xDA39A3EE" pos="-230, -80" />
         </plane>
-        <list_view sound="0x48919590" style="list_view_style" id="list_view_top_menu">
+        <list_view sound="_common_sound_list_view" style="list_view_style" id="list_view_top_menu">
           <layout_hint align="0, 0, 0" size="960, 358, 0" pos="0, -100, 0" anchor="0, 0, 0" id="0xDA39A3EE" />
         </list_view>
         <text style="0x6CDE000C" id="button_assign_desc_text" label="0xE64A01AB">
@@ -484,13 +484,13 @@
         </plane>
         <button sound="_common_sound_button_enter" style="style_button_screen_mode" id="button_screen_mode_clear">
           <layout_hint size="240, 60" id="0xDA39A3EE" pos="-230, -200" />
-          <text style="style_text_screen_mode_custom" id="0xEA31766E" label="0x1FC6848D">
+          <text style="style_text_screen_mode_custom" id="text_screen_mode_custom_clear" label="0x1FC6848D">
             <layout_hint align="0, 0, 0" size="200, 60, 0" id="0xDA39A3EE" pos="0, 0, 0" />
           </text>
         </button>
         <button sound="_common_sound_button_enter" style="style_button_screen_mode" id="button_screen_mode_ok">
           <layout_hint size="240, 60" id="0xDA39A3EE" pos="230, -200" />
-          <text style="style_text_screen_mode_custom" id="0xAC79F9B6" label="msg_ok">
+          <text style="style_text_screen_mode_custom" id="text_screen_mode_custom_ok" label="msg_ok">
             <layout_hint align="0, 0, 0" size="200, 60, 0" id="0xDA39A3EE" pos="0, 0, 0" />
           </text>
         </button>
@@ -1013,11 +1013,11 @@
         </plane>
         <plane style="0xE8333D9D" id="ps1mc_big_stage_shadow_l_base" texture="0xE2F6B1D9">
           <layout_hint align="0, 1, 0" pos="-48, -94" id="0xC18989EE" adjust="0, 0, 0" alpha="1" anchor="0, 0, 0" size="58, 32, 0" />
-          <plane style="0x57765A45" id="0x54C2BAE7" texture="0x94360749">
+          <plane style="0x57765A45" id="ps1mc_big_stage_shadow_l" texture="0x94360749">
             <layout_hint align="0, 1, 0" pos="0, 0" id="0xC18989EE" adjust="0, 0, 0" alpha="1" anchor="0, 1, 0" size="58, 32, 0" />
           </plane>
         </plane>
-        <plane style="0x57765A45" id="0xB29DBF35" texture="0x94360749">
+        <plane style="0x57765A45" id="ps1mc_big_stage_shadow_r" texture="0x94360749">
           <layout_hint align="0, 1, 0" pos="48, -94" id="0xC18989EE" adjust="0, 0, 0" alpha="1" anchor="0, 0, 0" size="52, 32, 0" />
         </plane>
       </group>
@@ -1117,14 +1117,14 @@
     <style_text color="1, 1, 1, 1" textobj="text_obj" id="style_text_svn_info">
       <textobj color="1, 1, 1, 1" font_size="20" id="text_obj" />
     </style_text>
-    <style_plane id="0xC72CF1D7" planeobj="plane_obj">
+    <style_plane id="style_plane_triangle" planeobj="plane_obj">
       <planeobj texture0="0x1845D10D" id="plane_obj" />
     </style_plane>
     <style_plane id="style_plane_disc_active" planeobj="plane_obj">
       <planeobj texture0="0x1845D10D" id="plane_obj" />
     </style_plane>
     <style_plane id="style_plane_disc_negative" planeobj="plane_obj">
-      <planeobj texture0="0x11C027F5" id="plane_obj" />
+      <planeobj texture0="_common_texture_close_button" id="plane_obj" />
     </style_plane>
     <style_button color="1, 1, 1, 1" label_obj="label_obj_style" id="style_button_disc_active" bg_obj="bg_obj_style" glow_obj="glow_obj">
       <planeobj texture0="tex_disc_active_1" id="bg_obj_style" size="70, 70, 0" />
@@ -1173,7 +1173,7 @@
     </style_button>
     <style_button color="1, 1, 1, 1" id="style_button_screen_mode" highlight_obj="highlight_obj_style" bg_obj="bg_obj_style" glow_obj="glow_obj_style">
       <planeobj texture0="_common_texture_button" scale_mode_y="0" scale_mode_x="0" tex_region="0, 0, 1, 1" id="highlight_obj_style" scale_value="1, 1, 1" />
-      <planeobj texture0="0x3D132ED4" color="1, 1, 1, 0.25" scale_mode_x="0" tex_region="0, 0, 1, 1" scale_mode_y="0" id="bg_obj_style" scale_value="1, 1, 1" />
+      <planeobj texture0="_common_texture_button_white" color="1, 1, 1, 0.25" scale_mode_x="0" tex_region="0, 0, 1, 1" scale_mode_y="0" id="bg_obj_style" scale_value="1, 1, 1" />
       <planeobj texture0="_common_texture_button_glow" scale_mode_y="0" scale_mode_x="0" tex_region="0, 0, 1, 1" id="glow_obj_style" scale_value="1, 1, 1" />
     </style_button>
     <style_text color="1, 1, 1, 1" textobj="text_obj" id="style_text_screen_mode_custom">
@@ -1626,7 +1626,7 @@
       <planeobj texture0="_common_texture_button_glow" scale_mode_y="0" scale_mode_x="0" tex_region="0, 0, 1, 1" blend="2" id="0x2DF8D1AF" scale_value="1, 1, 1" />
     </style_button>
     <style_plane color="1, 1, 1, 1" id="ps1mc_pocket_pocket_bg_style" planeobj="0xB3B1D1CD">
-      <planeobj texture0="0x3D132ED4" color="1, 1, 1, 0.25" scale_mode_x="0" tex_region="0, 0, 1, 1" scale_mode_y="0" id="0xB3B1D1CD" scale_value="1, 1, 1" />
+      <planeobj texture0="_common_texture_button_white" color="1, 1, 1, 0.25" scale_mode_x="0" tex_region="0, 0, 1, 1" scale_mode_y="0" id="0xB3B1D1CD" scale_value="1, 1, 1" />
     </style_plane>
     <style_button color="1, 1, 1, 1" id="ps1mc_pocket_pocket_btn_style" bg_obj="0x64BF1979" glow_obj="0x659554F6">
       <planeobj texture0="_common_texture_button" scale_mode_y="0" scale_mode_x="0" tex_region="0, 0, 1, 1" blend="1" id="0x64BF1979" scale_value="1, 1, 1" />

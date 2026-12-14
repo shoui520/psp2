@@ -16,12 +16,12 @@
   <string src="&quot;%1&quot; adresine bir e-posta mesajı gönderildi.&#xA;İşlemi tamamlamak için mesajdaki talimatları izleyin." id="0x353BC01D" />
   <string src="PlayStation™Network, şu e-posta adresine mesaj gönderecek.&#xA;Şifrenizi bilgisayardan değiştirmek için mesajdaki talimatları izleyin." id="0x0966AF96" />
   <string src="Lütfen şifreyi aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin." id="0x21FE7D2C" />
-  <string src="Girdiğiniz bilgi kullanılamıyor." id="0x305E6DDF" />
+  <string src="Girdiğiniz bilgi kullanılamıyor." id="msg_error_cannot_use_information" />
   <string src="E-posta adresi doğrulanmadı. &quot;%1&quot; adresine e-posta mesajı gönderildi. İşlemi tamamlamak için mesajdaki talimatları izleyin." id="0x3ACC69B1" />
-  <string src="Geçersiz bir karakter girdiniz." id="0xD25537E8" />
+  <string src="Geçersiz bir karakter girdiniz." id="msg_error_invalid_character" />
   <string src="Hizmet Koşulları / Kullanıcı Sözleşmesi ve Gizlilik İlkesi'nde değişiklik yapıldı.&#xA;Giriş yapmak için Hizmet Koşulları / Kullanıcı Sözleşmesi ve Gizlilik İlkesi'ni kabul etmeniz gerekir." id="0x34055AB3" />
   <string src="Bu işlemi, hesabınızı (alt hesap) kullanarak gerçekleştiremezsiniz. İlişkilendirilmiş ana hesabın sahibine sormanız gerekir.&#xA;&#xA;＜Ebeveyne ya da yasal vasiye not＞&#xA;Alt hesabın şifresini bilmiyorsanız, PS3™ sisteminiz ya da bilgisayar ile şu web sitesinden ana hesabınıza giriş yapın ve alt hesabın şifresini sıfırlayın.&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
-  <string src="Giriş kimliği (e-posta adresi) yanlış." id="0x462FD403" />
+  <string src="Giriş kimliği (e-posta adresi) yanlış." id="msg_error_wrong_email_address" />
   <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
   <string src="Dil" id="msg_language" />
   <string src="AA" id="msg_mm" />
@@ -31,16 +31,16 @@
   <string src="＜Uyarılar＞" id="msg_notices" />
   <string src="Bu ekranda [Tamam] seçeneğini belirlerseniz, &quot;%1&quot; adresine bir e-posta mesajı gönderilecek.&#xA;Şifrenizi bilgisayardan değiştirmek için mesajdaki talimatları izleyin." id="0x8F322688" />
   <string src="Şifreyi Yeniden Gir" id="msg_password_reenter" />
-  <string src="En az 8 karakter girin." id="0xFE9BC4DB" />
-  <string src="* Harflerden ve rakamlardan oluşan en az 8 karakter kullanın" id="0x0D7F17E3" />
-  <string src="En az bir harf ve bir rakam kullanın." id="0xBDC9EA3D" />
-  <string src="Ayrı harf ya da rakamı art arda 3 ya da daha fazla kez kullanmayın." id="0x60695FB3" />
-  <string src="Şifreyi 2 kez doğru girmeniz gerekir." id="0x33750881" />
-  <string src="Harfler, büyük-küçük harfe duyarlıdır." id="0x6C6D342D" />
-  <string src="Giriş kimliğinizi (e-posta adresi) ya da çevrimiçi kimliğinizi kullanmayın." id="0xA7DA53ED" />
-  <string src="Diğer hesaplar ve hizmetler için kullandığınız bir şifreyi tekrar kullanmayın." id="0x9F38B5A5" />
+  <string src="En az 8 karakter girin." id="msg_pw_notice1" />
+  <string src="* Harflerden ve rakamlardan oluşan en az 8 karakter kullanın" id="msg_pw_notice12_short" />
+  <string src="En az bir harf ve bir rakam kullanın." id="msg_pw_notice2" />
+  <string src="Ayrı harf ya da rakamı art arda 3 ya da daha fazla kez kullanmayın." id="msg_pw_notice3" />
+  <string src="Şifreyi 2 kez doğru girmeniz gerekir." id="msg_pw_notice4" />
+  <string src="Harfler, büyük-küçük harfe duyarlıdır." id="msg_pw_notice5" />
+  <string src="Giriş kimliğinizi (e-posta adresi) ya da çevrimiçi kimliğinizi kullanmayın." id="msg_pw_notice6" />
+  <string src="Diğer hesaplar ve hizmetler için kullandığınız bir şifreyi tekrar kullanmayın." id="msg_pw_notice7" />
   <string src="Yeni şifre, önceki şifrenizden farklı olmalıdır." id="0x9BF6DAD5" />
-  <string src="Lütfen şifrenizi aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" id="0x970B278B" />
+  <string src="Lütfen şifrenizi aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" id="msg_reenter_pw_conditions" />
   <string src="Yenile" id="msg_refresh_vb" />
   <string src="Şifreniz değiştirildi." id="0x3D421641" />
   <string src="Mesajı Tekrar Gönder" id="msg_send_message_again" />

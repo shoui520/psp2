@@ -9,7 +9,7 @@
   <string src="Back-up maken" id="msg_backup" />
   <string src="Back-up voltooid." id="0x8EA41287" />
   <string src="Back-up voltooid.&#xA;Sommige bestanden zijn beschadigd en er kan geen back-up van worden gemaakt." id="0x5985F47A" />
-  <string src="Wil je een back-up maken van de opgeslagen data op de geheugenkaart en de systeemopslag van dit systeem naar het verbonden apparaat?" id="0x63B78BCE" />
+  <string src="Wil je een back-up maken van de opgeslagen data op de geheugenkaart en de systeemopslag van dit systeem naar het verbonden apparaat?" id="msg_backup_conf" />
   <string src="Kan geen back-upbestanden meer opslaan.&#xA;Het systeem zal het volgende bestand overschrijven.&#xA;Wil je doorgaan?" id="0x44106B8B" />
   <string src="Back-uphulpprogramma" id="msg_backup_utility" />
   <string src="Maakt een back-up van de opgeslagen data op de geheugenkaart en de systeemopslag van dit systeem naar het verbonden apparaat. Als je het back-upbestand op een ander PS Vita-systeem of PS TV-systeem wilt herstellen, dan kan het gebruik van sommige content beperkt blijven. Raadpleeg de gebruikershandleiding voor details." id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="Bezig met herstellen...&#xA;Schakel het systeem niet uit en verwijder de geheugenkaart niet tijdens het herstellen. Zorg er ook voor dat de verbinding van het systeem met het netwerk niet verbroken wordt." id="0xAAE791B5" />
   <string src="Wil je het maken van een back-up annuleren?" id="0x9F0E1923" />
   <string src="Wil je het herstellen annuleren?" id="0x699CB777" />
-  <string src="Wijzigen" id="0xC42E7497" />
+  <string src="Wijzigen" id="msg_change_vb" />
   <string src="Alles wissen" id="msg_clear_all" />
   <string src="Het systeem zal alle applicaties, die in gebruik zijn, sluiten.&#xA;Wil je doorgaan?" id="msg_close_applications_conf" />
   <string src="Verbinden met een PC" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="E-mail" id="msg_email" />
   <string src="Kan geen back-up maken van de data." id="0xCA5D7A4B" />
   <string src="Kan geen back-up maken van de data.&#xA;Er is een limiet op de bestandsgrootte die kan worden opgeslagen op de aangesloten opslagmedia." id="0x1757778A" />
-  <string src="Het batterij niveau is laag.&#xA;Het wordt aangeraden dat je de AC-adapter verbindt en de batterij oplaadt voordat je deze bewerking uitvoert." id="0x164188BF" />
+  <string src="Het batterij niveau is laag.&#xA;Het wordt aangeraden dat je de AC-adapter verbindt en de batterij oplaadt voordat je deze bewerking uitvoert." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="Kan niet met het opslagen medium van de PC verbinden." id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="Herstellen" id="msg_restore" />
   <string src="Het systeem is hersteld van de back-upgegevens, maar sommige content voor de volgende applicaties kon niet worden hersteld." id="0xE1B8E5D3" />
   <string src="Opgeslagen data" id="msg_saveddata" />
-  <string src="%1 seconden resterend" id="0x95954687" />
+  <string src="%1 seconden resterend" id="msg_seconds_left_variable" />
   <string src="Selecteer opgeslagen data" id="0x093BE117" />
   <string src="Aanmeldings-ID" id="msg_signin_id" />
   <string src="Grootte" id="msg_size" />

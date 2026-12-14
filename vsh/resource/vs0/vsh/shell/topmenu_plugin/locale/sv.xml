@@ -5,7 +5,7 @@
   <string src="Applikationen har löpt ut och kan inte startas.&#xA;Vill du titta i PlayStation®Store?" id="0xF3FACBC8" />
   <string src="Chattljud in och ut har aktiverats för [%1]." id="0xD61086CD" />
   <string src="Systemet kommer att stänga alla aktiva applikationer för att uppdatera inställningarna.&#xA;Vill du fortsätta?" id="0xD9C87BDD" />
-  <string src="Följande applikation stängs." id="0xDBD996D0" />
+  <string src="Följande applikation stängs." id="msg_close_following_application" />
   <string src="Nätverkssessionen kommer att stängas och du kommer att gå tillbaka till LiveArea™-skärmen.&#xA;Vill du fortsätta?" id="0x3C7A21CB" />
   <string src="Det här innehållet har inte nått sitt startdatum och är därför inte ännu tillgängligt." id="0xE1CCB7A5" />
   <string src="Den här applikationen har inte nått sitt startdatum och är därför inte ännu tillgänglig." id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="Kan inte starta den här applikationen.&#xA;Du måste ladda ned applikationen på nytt via [Nedladdningslista] i [PS Store]." id="0x1DF465B7" />
   <string src="Gå till hemskärmen, välj [Inställningar] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktivera det här systemet och installera därefter applikationen. Du kan installera applikationen genom att välja notisen för den här applikationen i notislistan." id="0xC1223B2B" />
   <string src="Kan inte starta den här applikationen.&#xA;Den här applikationen ägs av en annan spelare." id="0x3CD248DC" />
-  <string src="Du måste logga in på PlayStation™Network för att använda den här applikationen." id="0xF7B36199" />
+  <string src="Du måste logga in på PlayStation™Network för att använda den här applikationen." id="msg_error_application_signin_required" />
   <string src="Det gick inte att återställa sparade data.&#xA;&#xA;Du måste radera dina sparade data om du vill starta den här applikationen. Om du raderar dina sparade data måste du starta om applikationen från början.&#xA;Vill du radera dina sparade data?" id="0x3367D528" />
   <string src="En fil på PS Vita-kortet är skadad." id="0x33045A31" />
   <string src="Kunde inte aktivera det här systemet.&#xA;Ditt konto har redan %1 bärbara enheter aktiverade för spelinnehåll. För att aktivera det här systemet måste du först avaktivera någon av dessa andra bärbara enheter. Mer information finns i användarhandboken." id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="Kunde inte hitta applikationen." id="0x351AC947" />
   <string src="Det finns inget minneskort isatt." id="msg_error_no_mc" />
   <string src="Det finns inget minneskort isatt.&#xA;Ditt förlopp i den här applikationen sparas inte.&#xA;Du kan inte sätta i ett minneskort medan du använder en applikation.&#xA;&#xA;Vill du fortfarande starta den här applikationen?" id="0x93B8400D" />
-  <string src="Det har inträffat ett fel i följande applikation." id="0x6EC23E40" />
-  <string src="Det har inträffat ett fel i systemprogramvaran." id="0xBA7C7BCE" />
+  <string src="Det har inträffat ett fel i följande applikation." id="msg_error_occurred_following_application" />
+  <string src="Det har inträffat ett fel i systemprogramvaran." id="msg_error_occurred_system_software" />
   <string src="Den här applikationen kan inte användas på grund av föräldrakontroller." id="0x073B4655" />
   <string src="Detta innehåll kan inte användas på grund av föräldrakontroller." id="0x0305CB59" />
   <string src="Kunde inte aktivera det här systemet.&#xA;Ditt konto har redan %1 enheter aktiverade för PlayStation®Mobile. För att aktivera det här systemet måste du först avaktivera någon av dessa andra enheter. Mer information finns i användarhandboken." id="0x71FCAB00" />

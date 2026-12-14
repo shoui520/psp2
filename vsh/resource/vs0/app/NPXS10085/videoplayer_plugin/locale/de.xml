@@ -28,7 +28,7 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Gerät wechseln" id="msg_change_device" />
   <string src="Kapitel" id="msg_chapter" />
-  <string src="Kapitel %1" id="0x81B49FD7" />
+  <string src="Kapitel %1" id="msg_chapter_variable" />
   <string src="Untertitel" id="msg_closed_captioning" />
   <string src="Endloswiedergabe" id="msg_continuous_playback" />
   <string src="Cyan" id="msg_cyan" />
@@ -56,10 +56,10 @@
   <string src="1-Minutenintervall" id="msg_interval_1min" />
   <string src="%1-Minutenintervall" id="msg_interval_min" />
   <string src="%1-Sekundenintervall" id="msg_interval_sec" />
-  <string src="Chinesisch" id="0x729AF59F" />
+  <string src="Chinesisch" id="msg_language_cn" />
   <string src="Deutsch" id="msg_language_de" />
   <string src="Dänisch" id="msg_language_dk" />
-  <string src="Englisch" id="0xA7E3318F" />
+  <string src="Englisch" id="msg_language_en" />
   <string src="Spanisch" id="msg_language_es" />
   <string src="Finnisch" id="msg_language_fi" />
   <string src="Französisch" id="msg_language_fr" />
@@ -93,7 +93,7 @@
   <string src="Untertitelsprache" id="msg_subtitle_language" />
   <string src="Untertiteleinstellungen" id="msg_subtitle_settings" />
   <string src="Zur Ausführung dieses Vorgangs wird die folgende Anwendung, die auf dem PS TV-System geöffnet ist, geschlossen.&#xA;Möchtest du fortfahren?" id="msg_teleport_close_following_application_conf" />
-  <string src="Typ %1" id="0xE1E9CDFA" />
+  <string src="Typ %1" id="msg_type_variable" />
   <string src="%1%%" id="msg_variable_percent" />
   <string src="%1 Sekunden" id="0xB48942BE" />
   <string src="Ist deine bevorzugte Sprache für das aktuelle Video nicht verfügbar, beginnt die Wiedergabe in einer verfügbaren Sprache." id="msg_video_language_setting_info" />

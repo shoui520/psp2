@@ -5,7 +5,7 @@
   <string src="Den siste versjonen av programmet er allerede installert." id="0xA7CA1358" />
   <string src="Laster ned programoppdateringsfilen...&#xA;Du kan kontrollere nedlastingsfremdriften på varslingslisten." id="0x9DB77422" />
   <string src="Fortsett" id="0xE575FEFD" />
-  <string src="Nedlast" id="0xA3C8EA77" />
+  <string src="Nedlast" id="msg_download_vb" />
   <string src="Laster ned programoppdateringsfilen...&#xA;Etter at nedlastingen er fullført må du gå tilbake til LiveArea™-skjermen og deretter oppdatere programmet.&#xA;Du kan oppdatere programmet ved bruk av oppdateringsikonet på LiveArea™-skjermen." id="0x16C20204" />
   <string src="Kunne ikke laste ned.&#xA;Du kan ikke utføre flere nedlastinger nå. Vennligst vent en stund og prøv deretter å laste ned på nytt." id="0x162E8F16" />
   <string src="Kunne ikke laste ned.&#xA;Det er ikke nok ledig plass på minnekortet. Opprett minst %1 ledig plass på minnekortet, og prøv deretter å laste ned på nytt." id="0x14CAE26F" />
@@ -13,7 +13,7 @@
   <string src="Det er ikke satt inn noe minnekort." id="msg_error_no_mc" />
   <string src="Du må avslutte spillet du spiller for å gjøre dette." id="0x26FCB046" />
   <string src="Prøv på nytt" id="msg_retry_vb" />
-  <string src="Start" id="0xDB6A2C26" />
+  <string src="Start" id="msg_start_vb" />
   <string src="For å oppdatere dette programmet, må du oppdatere systemprogramvaren. Vil du avbryte oppdateringen av programmet og oppdatere systemprogramvaren?" id="0xAC710A16" />
   <string src="Oppdateringsfilen for dette programmet er lastet ned.&#xA;Vil du lukke programmet og utføre oppdateringen?" id="0x382B7C4E" />
   <string src="Oppdater" id="msg_update_vb" />

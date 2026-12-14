@@ -7,14 +7,14 @@
   <string src="Hepsini Temizle" id="msg_clear_all" />
   <string src="Devam" id="0xE575FEFD" />
   <string src="%1 Oyun Eşyası buldun!" id="0xBBFBA77B" />
-  <string src="Veri bozuk." id="0x0176210C" />
+  <string src="Veri bozuk." id="msg_error_data_corrupted" />
   <string src="Şu anki konumun tanımlanamıyor.&#xA;Lütfen daha sonra tekrar dene." id="0x2D81C553" />
   <string src="Yüklenemedi." id="0x963BE1C9" />
   <string src="Konum verisi alınamadı.&#xA;PS Vita sistemini İnternet'e bağlamalısın.&#xA;&#xA;Wi-Fi konum hizmetlerinin bulunmadığı yerlerde konum verisi alınamaz." id="0x1F2B913E" />
   <string src="Konum verisi alınamadı.&#xA;PS Vita sistemini İnternet'e bağlamalı ya da parazitin en az olduğu bir dış mekana gitmelisin.&#xA;İnternet bağlantısı olmadan konum verisinin alınması birkaç dakika sürebilir." id="0xA249FC93" />
   <string src="Bir hata meydana geldi." id="msg_error_occurred" />
   <string src="Sunucu şu an bakım için kapalı." id="msg_error_server_maintenance" />
-  <string src="Bu hizmet şu an bakım altında." id="0xD679B275" />
+  <string src="Bu hizmet şu an bakım altında." id="msg_error_this_service_maintenance" />
   <string src="Bu hizmet senin ülkende/bölgende mevcut değil." id="msg_error_this_service_unavailable_your_country" />
   <string src="Yükleniyor…" id="0x7D0776AD" />
   <string src="Konum Verisi" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="Gizlilik İlkesi" id="msg_pp" />
   <string src="Uygulamayı kapatın ve yeniden başlatın." id="0xF0D8EAA1" />
   <string src="Yeniden Dene" id="msg_retry_vb" />
-  <string src="Başlat" id="0xDB6A2C26" />
-  <string src="Hesabının, bu uygulamanın sohbet ve mesajlaşma özelliklerini kullanmasına izin verilmiyor." id="0xA1C22C6D" />
+  <string src="Başlat" id="msg_start_vb" />
+  <string src="Hesabının, bu uygulamanın sohbet ve mesajlaşma özelliklerini kullanmasına izin verilmiyor." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="[near] ekran düzeni gözden geçirildi ve kullanım deneyimi iyileştirildi.&#xA;Arkadaşların etkinlikler listesi, [Arkadaşlar] için LiveArea™ ekranına taşındı." id="0xD8971180" />
   <string src="%1 Sürümündeki Yeni Özellikler" id="msg_update_new_features" />
   <string src="Lütfen bekle…" id="msg_wait" />

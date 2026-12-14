@@ -26,7 +26,7 @@
   <string src="Ystäväpyyntöä ei voitu peruuttaa." id="0xDF3A52EE" />
   <string src="Ei voi näyttää lisää sivuja." id="0x5B08C8FB" />
   <string src="Ystäväpyyntö on jo peruutettu." id="0xF30D6AE0" />
-  <string src="Tämä ystäväpyyntö on jo poistettu." id="0xE26D5D0C" />
+  <string src="Tämä ystäväpyyntö on jo poistettu." id="msg_error_friend_request_deleted" />
   <string src="Et voi lisätä lisää ystäviä." id="0x42E7DEF4" />
   <string src="Ei voitu liittyä peli-istuntoon." id="0x09D0B5B8" />
   <string src="Ei voitu liittyä peli-istuntoon.&#xA;Peli-istunto on täynnä." id="0xA92391CF" />
@@ -54,7 +54,7 @@
   <string src="Kiina - perinteinen" id="msg_language_cn_t" />
   <string src="Saksa" id="msg_language_de" />
   <string src="Tanska" id="msg_language_dk" />
-  <string src="Englanti" id="0xA7E3318F" />
+  <string src="Englanti" id="msg_language_en" />
   <string src="Englanti (Yhdistynyt kuningaskunta)" id="msg_language_en_uk" />
   <string src="Englanti (Yhdysvallat)" id="msg_language_en_us" />
   <string src="Espanja (Espanja)" id="0x5369E4E9" />

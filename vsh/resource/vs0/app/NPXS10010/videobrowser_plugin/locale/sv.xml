@@ -7,7 +7,7 @@
   <string src="Kopieringen utförs i bakgrunden." id="msg_bg_copy_start" />
   <string src="Vill du avbryta kopieringen?" id="msg_cancel_copy_conf" />
   <string src="Vill du avbryta raderingen?" id="msg_cancel_delete_conf" />
-  <string src="Ändra" id="0xC42E7497" />
+  <string src="Ändra" id="msg_change_vb" />
   <string src="Återställ alla" id="msg_clear_all" />
   <string src="Du måste ansluta till ett PS3™-system eller en PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -113,13 +113,13 @@
   <string src="Hyrda" id="msg_rented" />
   <string src="Upplösning" id="msg_resolution" />
   <string src="De här filerna verkar vara identiska." id="msg_same_file_exists" />
-  <string src="%1 sekunder kvar" id="0x95954687" />
+  <string src="%1 sekunder kvar" id="msg_seconds_left_variable" />
   <string src="Välj alla" id="msg_select_all" />
   <string src="Storlek" id="msg_size" />
   <string src="Sortera" id="msg_sort" />
   <string src="Starta [Innehållshanterare]" id="msg_start_content_manager" />
   <string src="Börjar" id="msg_starts" />
-  <string src="(eller %1 timmar efter första uppspelning)" id="0xD273FFF8" />
+  <string src="(eller %1 timmar efter första uppspelning)" id="msg_time_limit_after_playback" />
   <string src="Okänd" id="msg_unknown" />
   <string src="Uppdaterat" id="msg_updated" />
   <string src="-" id="msg_value_none" />

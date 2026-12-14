@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Diese Anwendung läuft in %1 Minuten aus." id="0x6F6BB579" />
-  <string src="Die Anwendung wurde aktualisiert." id="0xB64C92FB" />
+  <string src="Die Anwendung wurde aktualisiert." id="msg_application_updated" />
   <string src="Zurück" id="msg_back" />
   <string src="Hintergrund für die Seite auswählen." id="msg_choose_background_page" />
   <string src="Ordner erstellen" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="Es gibt keinen Verlauf." id="msg_no_history" />
   <string src="Keine Zeitbeschränkung" id="msg_no_time_limit" />
   <string src="Keine" id="msg_none" />
-  <string src="Öffnen" id="0x113068C8" />
+  <string src="Öffnen" id="msg_open_vb" />
   <string src="Kindersicherung" id="msg_parental_controls" />
   <string src="Power" id="msg_power" />
   <string src="PSM-Runtime-Paket" id="msg_psm_runtime" />

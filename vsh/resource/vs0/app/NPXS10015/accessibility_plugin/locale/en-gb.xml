@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="The system will close all applications in use to reflect the changes to your settings.&#xA;Do you want to continue?" id="0xD9C87BDD" />
   <string src="Closed Captions" id="msg_closed_captioning" />
-  <string src="Confirm" id="0x1D41314F" />
+  <string src="Confirm" id="msg_confirm_kakutei" />
   <string src="Cyan" id="msg_cyan" />
   <string src="Display Closed Captions as Specified by Content" id="msg_display_cc_content_specified" />
   <string src="Font %1" id="0x9DEBE345" />
   <string src="Green" id="msg_green" />
   <string src="Magenta" id="msg_magenta" />
-  <string src="Move" id="0x86D7A92C" />
+  <string src="Move" id="msg_move_vb" />
   <string src="Red" id="msg_red" />
   <string src="Reset" id="msg_reset_vb" />
   <string src="Display Closed Captions" id="msg_show_closed_captioning" />

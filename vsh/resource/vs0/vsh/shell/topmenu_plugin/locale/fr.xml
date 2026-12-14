@@ -5,7 +5,7 @@
   <string src="Cette application a expiré et ne peut pas être utilisée.&#xA;Regarder dans le PlayStation®Store ?" id="0xF3FACBC8" />
   <string src="L'entrée et la sortie du chat audio ont été modifiées : [%1]." id="0xD61086CD" />
   <string src="Le système va fermer toutes les applications en cours d'utilisation afin de tenir compte des modifications apportées à vos paramètres.&#xA;Continuer ?" id="0xD9C87BDD" />
-  <string src="L'application suivante va être fermée." id="0xDBD996D0" />
+  <string src="L'application suivante va être fermée." id="msg_close_following_application" />
   <string src="La session réseau va se fermer et vous reviendrez à l'écran LiveArea™.&#xA;Continuer ?" id="0x3C7A21CB" />
   <string src="Ce contenu n'a pas atteint sa date de début et n'est pas encore disponible." id="0xE1CCB7A5" />
   <string src="Cette application n'a pas atteint sa date de début et n'est pas encore disponible." id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="Impossible de lancer cette application.&#xA;Vous devez télécharger à nouveau l'application depuis [Liste de téléchargements] dans [PS Store]." id="0x1DF465B7" />
   <string src="Allez sur l'écran d'accueil, sélectionnez [Paramètres] &gt; [PlayStation™Network] &gt; [Activation du système], activez ce système, puis installez l'application. Pour installer l'application, sélectionnez sa notification dans la liste des notifications." id="0xC1223B2B" />
   <string src="Impossible de lancer cette application.&#xA;Cette application appartient à un autre joueur." id="0x3CD248DC" />
-  <string src="Vous devez vous connecter à PlayStation™Network pour utiliser cette application." id="0xF7B36199" />
+  <string src="Vous devez vous connecter à PlayStation™Network pour utiliser cette application." id="msg_error_application_signin_required" />
   <string src="Les données sauvegardées n'ont pas pu être restaurées.&#xA;&#xA;Pour lancer cette application, vous devez supprimer vos données sauvegardées. Si vous supprimez vos données sauvegardées, vous devrez recommencer l'application depuis le début.&#xA;Supprimer les données sauvegardées ?" id="0x3367D528" />
   <string src="Un fichier présent sur la carte PS Vita est corrompu." id="0x33045A31" />
   <string src="Ce système n'a pas pu être activé.&#xA;%1 périphériques portables sont déjà activés pour un contenu de jeu sur votre compte. Pour pouvoir activer ce système, vous devez d'abord désactiver l'un des autres périphériques portables. Pour plus de détails, consultez le guide de l'utilisateur." id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="L'application n'a pas pu être trouvée." id="0x351AC947" />
   <string src="Aucune carte mémoire insérée." id="msg_error_no_mc" />
   <string src="Aucune carte mémoire insérée.&#xA;Votre progression pour cette application ne sera pas sauvegardée.&#xA;Vous ne pouvez pas insérer une carte mémoire lorsque vous êtes en train d'utiliser une application.&#xA;&#xA;Lancer cette application malgré tout ?" id="0x93B8400D" />
-  <string src="Une erreur est survenue dans l'application suivante." id="0x6EC23E40" />
-  <string src="Le logiciel système a rencontré une erreur." id="0xBA7C7BCE" />
+  <string src="Une erreur est survenue dans l'application suivante." id="msg_error_occurred_following_application" />
+  <string src="Le logiciel système a rencontré une erreur." id="msg_error_occurred_system_software" />
   <string src="Le contrôle parental n'autorise pas l'utilisation de cette application." id="0x073B4655" />
   <string src="Le contrôle parental n'autorise pas l'utilisation de ce contenu." id="0x0305CB59" />
   <string src="Ce système n'a pas pu être activé.&#xA;%1 périphériques sont déjà activés pour PlayStation®Mobile sur votre compte. Pour pouvoir activer ce système, vous devez d'abord désactiver l'un des autres périphériques. Pour plus de détails, consultez le guide de l'utilisateur." id="0x71FCAB00" />

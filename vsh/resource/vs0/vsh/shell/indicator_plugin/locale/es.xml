@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="La aplicación se ha agregado a la pantalla de inicio." id="0xB769BD20" />
+  <string src="La aplicación se ha agregado a la pantalla de inicio." id="msg_application_added_home" />
   <string src="El audio de chat para [Grupos] se ha desactivado." id="0xC195603F" />
   <string src="El audio de chat para [Grupos] se ha activado." id="0x938A03B0" />
   <string src="La carga de la batería está baja." id="0x95C00005" />
   <string src="¿Quieres cancelar la copia?" id="msg_cancel_copy_conf" />
-  <string src="¿Quieres cancelar la operación de descarga?" id="0x8973C036" />
+  <string src="¿Quieres cancelar la operación de descarga?" id="msg_cancel_download_conf" />
   <string src="¿Quieres cancelar la operación de instalación?&#xA;Si cancelas, también se eliminarán los archivos descargados para esta instalación." id="0xA1F6B06B" />
   <string src="El contenido se ha agregado a [%1]." id="0xDC0CC888" />
   <string src="Copia completada." id="msg_copied" />
   <string src="Eliminar todo" id="msg_delete_all" />
   <string src="Se eliminarán las notificaciones." id="0xAF9B2409" />
   <string src="Se necesita una conexión Wi-Fi para descargar este contenido." id="0x79FFD62E" />
-  <string src="Esperando para descargar..." id="0x3DAA9CBD" />
-  <string src="Descarga completada." id="0x431F4D56" />
+  <string src="Esperando para descargar..." id="msg_download_waiting" />
+  <string src="Descarga completada." id="msg_downloaded" />
   <string src="Descargando..." id="msg_downloading" />
   <string src="No se han podido copiar algunos elementos de contenido." id="msg_error_copy_some_content_items" />
   <string src="No se ha podido instalar." id="0x77F396A2" />
   <string src="%1 se ha conectado." id="0x806B7BB4" />
   <string src="Sugerencia" id="msg_hint" />
   <string src="Esperando para instalar..." id="0x501258E7" />
-  <string src="Instalación completada." id="0x36328571" />
+  <string src="Instalación completada." id="msg_installed" />
   <string src="Instalando..." id="msg_installing" />
   <string src="SIM no válida" id="msg_invalid_sim" />
   <string src="Me gusta %1" id="0x45118BFD" />
@@ -29,7 +29,7 @@
   <string src="%1 minutos restantes" id="msg_minutes_left_variable" />
   <string src="Música" id="msg_music" />
   <string src="Red desactivada" id="0xA3C092EA" />
-  <string src="No hay notificaciones." id="0x187DA0F4" />
+  <string src="No hay notificaciones." id="msg_no_notifications" />
   <string src="Sin señal" id="msg_no_signal" />
   <string src="Ninguna SIM" id="msg_no_sim" />
   <string src="Alguien ha comentado la actividad de %1." id="0x1FDD00D9" />
@@ -42,7 +42,7 @@
   <string src="Foto" id="msg_photo" />
   <string src="Reanudar todo" id="msg_resume_all" />
   <string src="Reanudar" id="0xBFC5A69F" />
-  <string src="%1 segundos restantes" id="0x95954687" />
+  <string src="%1 segundos restantes" id="msg_seconds_left_variable" />
   <string src="¡Has ganado un trofeo!" id="0x0C1F8D33" />
   <string src="%1 amigos están en un grupo." id="0x2EBF0133" />
   <string src="%1 está en un grupo." id="0x4B2101A3" />

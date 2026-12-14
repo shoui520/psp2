@@ -3,8 +3,8 @@
   <string src="發現新版的應用程式。&#xA;請在主頁畫面選擇[Cross-Controller]，再次將應用程式下載至本主機。" id="0x3F0957DC" />
   <string src="取消" id="msg_cancel_vb" />
   <string src="發生錯誤。" id="msg_error_occurred" />
-  <string src="PS3™的系統軟件需要更新。" id="0x103D29BC" />
-  <string src="請更新本主機的系統軟件。" id="0x6578516F" />
+  <string src="PS3™的系統軟件需要更新。" id="msg_error_update_ps3" />
+  <string src="請更新本主機的系統軟件。" id="msg_system_system_software_update_required" />
   <string src="以下的PS3™軟件需要更新。" id="0x87C4F76C" />
   <string src="更新系統軟件" id="msg_update_system_software" />
   <string src="請稍候……" id="msg_wait" />

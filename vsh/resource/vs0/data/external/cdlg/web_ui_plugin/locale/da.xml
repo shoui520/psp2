@@ -3,13 +3,13 @@
   <string src="Program" id="msg_application" />
   <string src="Dette system er forbundet ved hjælp af et mobilt netværk.&#xA;Hvis du vil downloade en stor mængde indhold, anbefales det, at du bruger Wi-Fi." id="0xC3906886" />
   <string src="For at kontrollere downloadforløbet skal du trykke på PS-knappen og derefter trykke på meddelelsesindikatoren i øverste højre hjørne af skærmen." id="0xF6F43670" />
-  <string src="Download" id="0xA3C8EA77" />
+  <string src="Download" id="msg_download_vb" />
   <string src="Downloader..." id="msg_downloading" />
   <string src="Kunne ikke downloade.&#xA;Du kan ikke foretage flere downloads nu. Vent venligst et stykke tid, og prøv så at downloade igen." id="0x162E8F16" />
   <string src="Kunne ikke downloade.&#xA;Der er ikke nok ledig plads på hukommelseskortet. Skab mindst %1 ledig plads på hukommelseskortet, og prøv derefter at downloade igen." id="0x14CAE26F" />
   <string src="Kunne ikke downloade.&#xA;Indsæt et hukommelseskort, og prøv derefter at downloade igen." id="0xD86752E2" />
   <string src="Kunne ikke downloade.&#xA;En Wi-Fi-forbindelse er påkrævet for at downloade dette indhold." id="0xD09E6F9D" />
-  <string src="Systemhukommelsen er lav." id="0x07E31811" />
+  <string src="Systemhukommelsen er lav." id="msg_error_low_system_memory" />
   <string src="Du kan ikke gemme flere indholdselementer i [%1]." id="msg_error_save_content_db_over" />
   <string src="En Wi-Fi-forbindelse er påkrævet for at uploade %1 indhold eller derover." id="msg_error_wifi_connection_required_upload_over_variable" />
   <string src="Der er ikke nok ledig plads på hukommelseskortet." id="msg_mc_full" />

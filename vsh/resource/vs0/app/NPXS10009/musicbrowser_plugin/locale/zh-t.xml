@@ -5,7 +5,7 @@
   <string src="%1 張專輯" id="msg_albums_variable" />
   <string src="全部" id="msg_all" />
   <string src="演唱／演奏者" id="msg_artists" />
-  <string src="電池的剩餘充電量已減少。&#xA;請連接交流電轉換器。" id="0x64E52B14" />
+  <string src="電池的剩餘充電量已減少。&#xA;請連接交流電轉換器。" id="msg_battlevel_low_connect_acadaptor" />
   <string src="若變更連接中的裝置，未完成的複製會被取消。&#xA;確定要繼續嗎？" id="msg_bg_copy_change_connecting_device" />
   <string src="目前無法在底層複製。" id="msg_bg_copy_fail_copy_continue" />
   <string src="保存位置若有類似的檔案，會略過複製檔案。此外，若有相同名稱的播放清單存在，也會略過複製播放清單。" id="msg_bg_copy_file_playlist" />
@@ -13,7 +13,7 @@
   <string src="確定要取消複製嗎？" id="msg_cancel_copy_conf" />
   <string src="確定要取消刪除嗎？" id="msg_cancel_delete_conf" />
   <string src="取消" id="msg_cancel_vb" />
-  <string src="變更" id="0xC42E7497" />
+  <string src="變更" id="msg_change_vb" />
   <string src="全解除" id="msg_clear_all" />
   <string src="需連接PS3™或個人電腦。" id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -38,7 +38,7 @@
   <string src="流行" id="msg_eq_pops" />
   <string src="獨特" id="msg_eq_unique" />
   <string src="等化器" id="msg_equalizer" />
-  <string src="電池的剩餘充電量已逐漸降低。&#xA;建議連接交流電轉換器充電後，再進行此項操作。" id="0x164188BF" />
+  <string src="電池的剩餘充電量已逐漸降低。&#xA;建議連接交流電轉換器充電後，再進行此項操作。" id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="電池的剩餘充電量已逐漸降低。&#xA;建議連接交流電轉換器充電後，再進行此項操作。&#xA;確定要繼續執行此項操作嗎？" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
   <string src="無法與裝置連線。" id="msg_error_connect_device" />
   <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [內容管理] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
@@ -107,7 +107,7 @@
   <string src="更新" id="msg_refresh_vb" />
   <string src="重複" id="msg_repeat" />
   <string src="已找到類似檔案。" id="msg_same_file_exists" />
-  <string src="剩下 %1秒" id="0x95954687" />
+  <string src="剩下 %1秒" id="msg_seconds_left_variable" />
   <string src="全選" id="msg_select_all" />
   <string src="隨機" id="msg_shuffle" />
   <string src="隨機播放（全部）" id="msg_shuffle_play_all" />

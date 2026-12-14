@@ -70,7 +70,7 @@
   <string src="Det nåværende spillet vil bli nullstilt og Disk %1 vil starte." id="0xE09DA907" />
   <string src="Høyre spak" id="msg_right_stick" />
   <string src="Vil du lagre dette skjermbildet på minnekortet?" id="0xA797D183" />
-  <string src="Lagrer...&#xA;Vennligst vent." id="0x626B14CA" />
+  <string src="Lagrer...&#xA;Vennligst vent." id="msg_saving_pls_wait" />
   <string src="Skjermmodus" id="msg_screen_mode" />
   <string src="Skjermbilde" id="msg_screenshot" />
   <string src="Velg en knapp." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="Kan ikke skifte disk.&#xA;Spillet ba deg ikke skifte disker. For å starte et spill på en annen disk, velger du [Nullstill spill]." id="0xC9FBAEA6" />
   <string src="Kan ikke skifte disk.&#xA;For å starte et spill på en annen disk, velger du [Nullstill spill]." id="0xDC48BDF1" />
   <string src="Skift modus" id="0xBA0FB414" />
-  <string src="Vil du overskrive disse lagrede dataene?" id="0x5DA6CA98" />
+  <string src="Vil du overskrive disse lagrede dataene?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Volumjustering" id="msg_volume_adjustment" />
   <string src="Zoom" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

@@ -40,7 +40,7 @@
   <string src="Mobil Ağ Ayarları" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="Uyarı yok." id="0xABBF7526" />
-  <string src="Bağlı değil.&#xA;[Uçuş Modu] açık." id="0x72209FA4" />
+  <string src="Bağlı değil.&#xA;[Uçuş Modu] açık." id="msg_not_connected_airplanemode" />
   <string src="Operatör Uyarıları" id="msg_operator_notices" />
   <string src="Yalnızca operatörünüzün seçilen operatör ile dolaşım anlaşması varsa bağlanabilirsiniz.&#xA;Hizmet sözleşmenizin ayrıntılarına bağlı olarak dolaşım ücretleri ödemeniz gerekebilir. Ayrıntılı bilgi için mobil ağ operatörünüze danışın." id="0x3AD1333A" />
   <string src="Operatör Ayarları" id="msg_operator_settings" />

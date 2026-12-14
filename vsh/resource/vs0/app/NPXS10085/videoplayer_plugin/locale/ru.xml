@@ -28,7 +28,7 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Сменить устройство" id="msg_change_device" />
   <string src="Раздел" id="msg_chapter" />
-  <string src="Раздел %1" id="0x81B49FD7" />
+  <string src="Раздел %1" id="msg_chapter_variable" />
   <string src="Скрытые субтитры" id="msg_closed_captioning" />
   <string src="Непрерывное воспроизведение" id="msg_continuous_playback" />
   <string src="Голубой" id="msg_cyan" />
@@ -56,10 +56,10 @@
   <string src="Интервал в 1 минуту" id="msg_interval_1min" />
   <string src="Интервал в %1 минуты" id="msg_interval_min" />
   <string src="Интервал в %1 секунды" id="msg_interval_sec" />
-  <string src="Китайский" id="0x729AF59F" />
+  <string src="Китайский" id="msg_language_cn" />
   <string src="Немецкий" id="msg_language_de" />
   <string src="Датский" id="msg_language_dk" />
-  <string src="Английский" id="0xA7E3318F" />
+  <string src="Английский" id="msg_language_en" />
   <string src="Испанский" id="msg_language_es" />
   <string src="Финский" id="msg_language_fi" />
   <string src="Французский" id="msg_language_fr" />
@@ -93,7 +93,7 @@
   <string src="Язык субтитров" id="msg_subtitle_language" />
   <string src="Настройки субтитров" id="msg_subtitle_settings" />
   <string src="Для выполнения этого действия будет закрыто следующее используемое в системе PS TV приложение.&#xA;Продолжить?" id="msg_teleport_close_following_application_conf" />
-  <string src="Тип %1" id="0xE1E9CDFA" />
+  <string src="Тип %1" id="msg_type_variable" />
   <string src="%1%%" id="msg_variable_percent" />
   <string src="Секунд: %1" id="0xB48942BE" />
   <string src="Если в используемом видеоматериале предпочтительный язык недоступен, то воспроизведение начнется на доступном языке." id="msg_video_language_setting_info" />

@@ -2,12 +2,12 @@
 <stringset>
   <string src="Abbrechen" id="msg_cancel_vb" />
   <string src="Bricht ab ...&#xA;Bitte warten." id="msg_canceling" />
-  <string src="Die Daten sind defekt." id="0x0176210C" />
+  <string src="Die Daten sind defekt." id="msg_error_data_corrupted" />
   <string src="Abrufen von Standortdaten gescheitert.&#xA;Sie müssen das PS Vita-System mit dem Internet verbinden.&#xA;&#xA;Standortdaten können in Gegenden ohne Wi-Fi-Standortdienste nicht abgerufen werden." id="0x1F2B913E" />
   <string src="Abrufen von Standortdaten gescheitert.&#xA;Sie müssen das PS Vita-System mit dem Internet verbinden oder ins Freie gehen, wo nur minimale Störungen vorhanden sind.&#xA;Das Abrufen von Standortdaten ohne Internetverbindung kann einige Minuten dauern." id="0xA249FC93" />
   <string src="Ein Fehler ist aufgetreten." id="msg_error_occurred" />
-  <string src="Dieser Service nicht mehr verfügbar." id="0x57F1E4C6" />
-  <string src="Dieser Service wird zurzeit gewartet." id="0xD679B275" />
+  <string src="Dieser Service nicht mehr verfügbar." id="msg_error_this_service_closed" />
+  <string src="Dieser Service wird zurzeit gewartet." id="msg_error_this_service_maintenance" />
   <string src="Standortdaten" id="msg_location_data" />
   <string src="Um Standortdaten abzurufen, müssen Sie im Home-Bildschirm [Einstellungen] &gt; [Netzwerk] &gt; [Wi-Fi-Einstellungen] auswählen und dann [Wi-Fi] einschalten." id="0x7EBE715A" />
   <string src="1 Meile" id="msg_near_1_mile" />

@@ -3,14 +3,14 @@
   <string src="Le fichier est corrompu." id="msg_error_file_corrupted" />
   <string src="Une erreur est survenue." id="msg_error_occurred" />
   <string src="Le logiciel système a rencontré une erreur sérieuse.&#xA;Ce système va redémarrer." id="0xF91B07B7" />
-  <string src="La mise à jour n'a pas pu être terminée." id="0xCC058FD1" />
-  <string src="La mise à jour n'a pas pu être terminée.&#xA;Ce système va redémarrer automatiquement et essayer de recommencer." id="0xE5058F4E" />
-  <string src="Ce logiciel système est incompatible avec ce système." id="0x5E4B250A" />
+  <string src="La mise à jour n'a pas pu être terminée." id="msg_error_update_failed" />
+  <string src="La mise à jour n'a pas pu être terminée.&#xA;Ce système va redémarrer automatiquement et essayer de recommencer." id="msg_error_update_failed_try_again" />
+  <string src="Ce logiciel système est incompatible avec ce système." id="msg_error_updatefile_wrong_region" />
   <string src="Mise à jour du micrologiciel" id="msg_firmware_update" />
   <string src="%1 minutes restantes" id="msg_minutes_left_variable" />
   <string src="OK" id="msg_ok" />
   <string src="Maintenez la touche d'alimentation appuyée jusqu'à extinction de ce système, puis redémarrez-le.&#xA;Une fois initialisé, ce système recommencera automatiquement la mise à jour." id="0xDE678A06" />
-  <string src="%1 secondes restantes" id="0x95954687" />
+  <string src="%1 secondes restantes" id="msg_seconds_left_variable" />
   <string src="Mise à jour système" id="msg_system_update" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
   <string src="Essayez ce qui suit." id="msg_try_followings" />

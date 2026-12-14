@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Guardando...&#xA;Espera un momento." id="0x626B14CA" />
+  <string src="Guardando...&#xA;Espera un momento." id="msg_saving_pls_wait" />
   <string src="¿Quieres usar esta imagen?" id="0x8D5A87E3" />
 </stringset>

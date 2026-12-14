@@ -4,12 +4,12 @@
   <string src="Devices" id="msg_accessories" />
   <string src="Back" id="msg_back" />
   <string src="Clear Learning Dictionary" id="msg_clear_learning_dictionary" />
-  <string src="If you clear the learning dictionary, terms that were added automatically by this system as you type will be deleted." id="0xD894E452" />
-  <string src="Clear" id="0xD33E7243" />
+  <string src="If you clear the learning dictionary, terms that were added automatically by this system as you type will be deleted." id="msg_clear_learning_dictionary_conf" />
+  <string src="Clear" id="msg_clear_vb" />
   <string src="The system will close all applications in use.&#xA;Do you want to continue?" id="msg_close_applications_conf" />
   <string src="Date &amp; Time" id="msg_date_time" />
   <string src="Deactivating complete." id="0xE42FC6C5" />
-  <string src="Could not clear the learning dictionary." id="0xE9DE113C" />
+  <string src="Could not clear the learning dictionary." id="msg_error_clear_learning_dictionary" />
   <string src="Could not format." id="msg_error_format" />
   <string src="Could not format.&#xA;This system will restart." id="0xD74FBAA8" />
   <string src="No memory card is inserted." id="msg_error_no_mc" />
@@ -18,13 +18,13 @@
   <string src="All data on the memory card will be deleted.&#xA;Are you sure you want to continue?" id="0xBFC9F606" />
   <string src="If you format a memory card, all data on the memory card will be deleted." id="0x5246DD9E" />
   <string src="Format" id="msg_format_restore" />
-  <string src="Format" id="0x7C91B1AA" />
+  <string src="Format" id="msg_format_vb" />
   <string src="Formatting complete.&#xA;This system will restart." id="0xDBCD0C43" />
   <string src="Formatting...&#xA;Do not remove the memory card or power off the system." id="0xA5B3C266" />
   <string src="Home Screen" id="msg_home_screen" />
   <string src="Internal Memory Card" id="msg_internal_memory_card" />
   <string src="Language" id="msg_language" />
-  <string src="The learning dictionary has been cleared." id="0x736EBEF3" />
+  <string src="The learning dictionary has been cleared." id="msg_learning_dictionary_cleared" />
   <string src="Location Data" id="msg_location_data" />
   <string src="Network" id="msg_network" />
   <string src="Next" id="msg_next" />
@@ -36,14 +36,14 @@
   <string src="This system will restart." id="msg_restart_system" />
   <string src="Restore Settings" id="msg_restore_settings" />
   <string src="The settings will be returned to default values.&#xA;Are you sure you want to continue?" id="msg_restore_settings_conf" />
-  <string src="If you restore settings, the following settings will be returned to default values." id="0x758DBD23" />
+  <string src="If you restore settings, the following settings will be returned to default values." id="msg_restore_settings_info" />
   <string src="Restore This System" id="msg_restore_system" />
   <string src="Settings will be restored to default values, and all data in system storage will be deleted.&#xA;Are you sure you want to continue?" id="msg_restore_system_conf" />
   <string src="This system is activated with a Sony Entertainment Network account. If you restore this system, you will not be able to deactivate it later.&#xA;&#xA;Do you want to deactivate this system before restoring?" id="0x36194D69" />
-  <string src="If you restore this system, settings will be restored to default values, and all data in system storage will be deleted." id="0xF84A5CC3" />
-  <string src="Restore" id="0xC87291EE" />
+  <string src="If you restore this system, settings will be restored to default values, and all data in system storage will be deleted." id="msg_restore_system_info" />
+  <string src="Restore" id="msg_restore_vb" />
   <string src="Restoring complete.&#xA;Do you want to format the memory card also?" id="0x635CAC6F" />
-  <string src="Restoring complete.&#xA;This system will restart." id="0x141C70C5" />
+  <string src="Restoring complete.&#xA;This system will restart." id="msg_restored_restart_system" />
   <string src="Restoring...&#xA;Do not power off the system." id="msg_restoring_notice" />
   <string src="Sound &amp; Display" id="msg_sound_display" />
   <string src="Start Screen" id="msg_start_screen" />

@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="控制器编号" id="msg_controller_number" />
   <string src="启动震动" id="msg_enable_vibration" />
-  <string src="无法连接Bluetooth®设备。" id="0x165439C8" />
-  <string src="无法连接Bluetooth®设备。&#xA;本主机最多只可添加%1台Bluetooth®设备。" id="0x240A5F0A" />
-  <string src="无法在限定时间内连接Bluetooth®设备。" id="0x2643FD75" />
-  <string src="找不到本主机支持的配置文件。" id="0x6D350B5E" />
-  <string src="密钥可能有误，或Bluetooth®设备已断开连接。" id="0xEC65CF7E" />
+  <string src="无法连接Bluetooth®设备。" id="msg_error_bt_device_connect" />
+  <string src="无法连接Bluetooth®设备。&#xA;本主机最多只可添加%1台Bluetooth®设备。" id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="无法在限定时间内连接Bluetooth®设备。" id="msg_error_bt_device_connect_timeout" />
+  <string src="找不到本主机支持的配置文件。" id="msg_error_connect_no_supported_profile" />
+  <string src="密钥可能有误，或Bluetooth®设备已断开连接。" id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="外接键盘" id="msg_external_keyboard" />
   <string src="快" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

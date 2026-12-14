@@ -21,15 +21,15 @@
   <string src="har fått &quot;%1&quot; som en PlayStation®Plus-medlemskapsfordel." id="0x9194BFEB" />
   <string src="har fått &quot;%1&quot; som kun er tilgjengelig fra PlayStation®Plus." id="0xD84B37B5" />
   <string src="Gjelder for alle" id="msg_apply_all" />
-  <string src="Batterinivået er lavt.&#xA;Koble til strømforsyningen." id="0x64E52B14" />
+  <string src="Batterinivået er lavt.&#xA;Koble til strømforsyningen." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Denne siden bruker posisjonsdata.&#xA;Vil du fortsette?" id="0x47E9FB6A" />
-  <string src="・" id="0x2537055E" />
+  <string src="・" id="msg_bullet" />
   <string src="Avbryt" id="msg_cancel_vb" />
   <string src="Sertifikat" id="msg_certificate" />
   <string src="Kommentarer %1" id="0x45285D4B" />
   <string src="Bekreft" id="0x38C3968C" />
   <string src="Koble til PC" id="0x9DCC19EB" />
-  <string src="Kobler til...&#xA;Vennligst vent." id="0xB9650C36" />
+  <string src="Kobler til...&#xA;Vennligst vent." id="msg_connecting_wait" />
   <string src="Kopier" id="msg_copy_vb" />
   <string src="Klipp ut" id="msg_cut_vb" />
   <string src="april" id="msg_ddmm_april" />
@@ -73,34 +73,34 @@
   <string src="Kunne ikke koble til serveren." id="msg_error_connect_server" />
   <string src="Kunne ikke koble til serveren.&#xA;Det har oppstått en DNS-feil." id="0x139C1684" />
   <string src="Kunne ikke koble til serveren eller enheten." id="0xF529C1FD" />
-  <string src="Tilkoblingen til serveren er brutt." id="0x5EB9A66F" />
+  <string src="Tilkoblingen til serveren er brutt." id="msg_error_connection_server_disconnect" />
   <string src="Tilkoblingen til serveren eller enheten er brutt." id="0x56911DD9" />
-  <string src="Filen er korrupt. Du kan ikke fortsette å bruke programmet.&#xA;Vennligst lukk programmet." id="0xC7A9289F" />
-  <string src="Dataene er korrupte." id="0x0176210C" />
-  <string src="Databasen er korrupt.&#xA;Dette systemet vil starte på nytt." id="0x7F37E762" />
+  <string src="Filen er korrupt. Du kan ikke fortsette å bruke programmet.&#xA;Vennligst lukk programmet." id="msg_error_continue_file_corrupted" />
+  <string src="Dataene er korrupte." id="msg_error_data_corrupted" />
+  <string src="Databasen er korrupt.&#xA;Dette systemet vil starte på nytt." id="msg_error_database_corrupted_restart_system" />
   <string src="Databasen er korrupt.&#xA;Start dette systemet på nytt." id="msg_error_database_corrupted_restart_system_guide" />
   <string src="Kan ikke bruke en DNS-server.&#xA;En DNS-server er ikke angitt. Hvis du valgte [Manuell] under [IP-adresseinnstillinger] eller [DNS-innstillinger] da du innstilte Internett-tilkoblingen for dette systemet, må du bekrefte at [Primær DNS] og [Sekundær DNS] er riktig innstilt. I andre tilfeller er det mulig at systemet ikke har fått en IP-adresse ennå." id="0x439A4511" />
   <string src="Kan ikke bruke en DNS-server.&#xA;DNS-serveren svarte ikke innen tidsbegrensningen. Hvis du valgte [Manuell] under [IP-adresseinnstillinger] eller [DNS-innstillinger] da du innstilte Internett-tilkoblingen for dette systemet, må du bekrefte at [Primær DNS] og [Sekundær DNS] er riktig innstilt." id="0x95A908A1" />
-  <string src="Kunne ikke laste ned." id="0xE9FB03BC" />
+  <string src="Kunne ikke laste ned." id="msg_error_download" />
   <string src="Det har oppstått en alvorlig feil.&#xA;Kontakt teknisk støtte for hjelp." id="0x65E8C179" />
   <string src="Du må logge på PlayStation™Network for å bruke denne funksjonen." id="0x42D4C19B" />
   <string src="Filen er korrupt." id="msg_error_file_corrupted" />
-  <string src="Kunne ikke koble til Internett." id="0x929BA9CE" />
+  <string src="Kunne ikke koble til Internett." id="msg_error_internet_connection" />
   <string src="Kunne ikke koble til Internett.&#xA;Systemet er tilkoblet i ad hoc-modus." id="0x94802D34" />
   <string src="Det har oppstått en JavaScript-feil." id="msg_error_javascript" />
   <string src="Kunne ikke laste filen." id="0x88A7E424" />
   <string src="Kunne ikke laste." id="0x963BE1C9" />
   <string src="For å logge på må du godta tjenestevilkårene/brukeravtalen og personvererklæringen på nytt." id="0xC1DCF0FA" />
-  <string src="Du må spørre innehaveren av hovedkontoen om hjelp til å logge på.&#xA;&#xA;＜Beskjed til foreldre eller foresatte＞&#xA;Hvis innehaveren av bikontoen skal logge på, må du godta tjenestevilkårene og brukeravtalen og personvernerklæringen for hovedkontoen igjen." id="0xFB8F2D1C" />
+  <string src="Du må spørre innehaveren av hovedkontoen om hjelp til å logge på.&#xA;&#xA;＜Beskjed til foreldre eller foresatte＞&#xA;Hvis innehaveren av bikontoen skal logge på, må du godta tjenestevilkårene og brukeravtalen og personvernerklæringen for hovedkontoen igjen." id="msg_error_need_tosua_subaccount" />
   <string src="Kunne ikke koble til nettverket." id="msg_error_network_connection" />
   <string src="Det har oppstått en feil." id="msg_error_occurred" />
   <string src="Det har oppstått en feil.&#xA;Lukk og start programmet på nytt." id="0x62DB7093" />
   <string src="PC-en har blitt frakoblet." id="msg_error_pc_disconnected" />
   <string src="PS3™-systemet har blitt frakoblet." id="msg_error_ps3_disconnected" />
   <string src="Avslutt all programvare du kjører på PS3™-systemet." id="0x7EBE508C" />
-  <string src="PlayStation™Network er opptatt." id="0x72A1B782" />
-  <string src="PlayStation™Network er ikke lenger tilgjengelig." id="0x31B24123" />
-  <string src="Kunne ikke koble til PlayStation™Network innen tidsbegrensningen." id="0xCBDA11BD" />
+  <string src="PlayStation™Network er opptatt." id="msg_error_psn_busy" />
+  <string src="PlayStation™Network er ikke lenger tilgjengelig." id="msg_error_psn_closed" />
+  <string src="Kunne ikke koble til PlayStation™Network innen tidsbegrensningen." id="msg_error_psn_connect_timeout" />
   <string src="Vedlikehold pågår på PlayStation™Network." id="msg_error_psn_maintenance" />
   <string src="Kunne ikke lagre filen." id="0x5A036228" />
   <string src="Kunne ikke koble til serveren innen tidsbegrensningen." id="msg_error_server_connect_timeout" />
@@ -110,10 +110,10 @@
   <string src="Kunne ikke kommunisere ved bruk av SSL." id="0xDF801FBC" />
   <string src="Det har oppstått en alvorlig feil på systemprogramvaren.&#xA;Dette systemet vil starte på nytt." id="0xF91B07B7" />
   <string src="Denne funksjonen er midlertidig utilgjengelig." id="msg_error_this_operation_not_available_currently" />
-  <string src="Du kan ikke utføre denne operasjonen med kontoen din (bikonto)." id="0x7817BD17" />
-  <string src="Denne tjenesten er opptatt." id="0x77DF1981" />
-  <string src="Denne tjenesten er ikke lenger tilgjengelig." id="0x57F1E4C6" />
-  <string src="Denne tjenesten blir for øyeblikket vedlikeholdt." id="0xD679B275" />
+  <string src="Du kan ikke utføre denne operasjonen med kontoen din (bikonto)." id="msg_error_this_operation_unavailable_subaccount" />
+  <string src="Denne tjenesten er opptatt." id="msg_error_this_service_busy" />
+  <string src="Denne tjenesten er ikke lenger tilgjengelig." id="msg_error_this_service_closed" />
+  <string src="Denne tjenesten blir for øyeblikket vedlikeholdt." id="msg_error_this_service_maintenance" />
   <string src="Du kan ikke bruke denne tjenesten med kontoen din (bikonto)." id="msg_error_this_service_unavailable_subaccount" />
   <string src="Denne tjenesten er ikke tilgjengelig i ditt land/område." id="msg_error_this_service_unavailable_your_country" />
   <string src="Kunne ikke koble til serveren.&#xA;Du har hatt for hyppig tilgang til den, slik at tilgangen er blitt begrenset. Vennligst prøv igjen senere." id="0x7D59BF0C" />
@@ -123,7 +123,7 @@
   <string src="Nettverksforbindelsen har blitt brutt." id="msg_error_while_network_connection" />
   <string src="Tilkoblingen til PlayStation™Network har blitt brutt." id="0x2657A2DC" />
   <string src="[Wi-Fi] er slått av." id="0xFD709328" />
-  <string src="Påloggings-ID-en eller passordet er ikke gyldig.&#xA;&#xA;Hvis to-trinns bekreftelse er aktivert, må du angi et passord for innstilling av enheten i feltet [Passord]. Se etter om du har mottatt en SMS på mobiltelefonen om Sony Entertainment Network-kontoen." id="0xD7D2840B" />
+  <string src="Påloggings-ID-en eller passordet er ikke gyldig.&#xA;&#xA;Hvis to-trinns bekreftelse er aktivert, må du angi et passord for innstilling av enheten i feltet [Passord]. Se etter om du har mottatt en SMS på mobiltelefonen om Sony Entertainment Network-kontoen." id="msg_error_wrong_signin_id_pw" />
   <string src="Utløpt" id="msg_expired" />
   <string src="Utløper" id="msg_expires" />
   <string src="Kunne ikke logge på Facebook." id="0x048E6010" />
@@ -158,7 +158,7 @@
   <string src="Nei" id="msg_no" />
   <string src="Ingen aktiviteter ennå." id="msg_no_activities" />
   <string src="Kan ikke finne &quot;%1&quot;.&#xA;Vil du lete i PlayStation®Store?" id="0xEEA137F3" />
-  <string src="Ikke tilkoblet.&#xA;Du må velge eller lagre et tilgangspunkt." id="0x92232D9E" />
+  <string src="Ikke tilkoblet.&#xA;Du må velge eller lagre et tilgangspunkt." id="msg_not_connected_no_ap" />
   <string src="Mobilnettverksfunksjonen kan bli deaktivert under bruk av dette programmet." id="msg_notification_mobile_network_feature_disabled_guide" />
   <string src="Nettverksfunksjoner kan ha blitt deaktivert under bruken av dette programmet." id="msg_notification_network_features_disabled_guide" />
   <string src="OK" id="msg_ok" />
@@ -179,18 +179,18 @@
   <string src="Send" id="msg_send_vb" />
   <string src="Sender..." id="msg_sending" />
   <string src="Serienummer" id="msg_serial_number" />
-  <string src="Du har blitt logget av PlayStation™Network." id="0xDB2420F4" />
+  <string src="Du har blitt logget av PlayStation™Network." id="msg_signed_out_psn" />
   <string src="Opprett en konto" id="msg_signup" />
-  <string src="Kontakt din Internett-tjenesteleverandør for å kontrollere statusen for din Internett-forbindelse." id="0xBDCCFF2E" />
-  <string src="Hvis du ikke kan koble til PlayStation™Network, må du kontrollere statusen til PlayStation™Network på Sony Interactive Entertainment-nettstedet for ditt område." id="0x67A9D53D" />
-  <string src="Hvis du ikke kan koble til en server utenfor PlayStation™Network, må du kontrollere statusen til den aktuelle serveren." id="0x3D75D774" />
-  <string src="Du må laste ned programmet på nytt fra [Nedlastingsliste] i [PS Store]." id="0x1DE6D678" />
-  <string src="Start tilgangspunktet på nytt (trådløs LAN-ruter)." id="0x0AA1805A" />
-  <string src="Start dette systemet på nytt." id="0x430C46AC" />
-  <string src="Nullstill tilgangspunktet og gå deretter til hjem-skjermen og velg [Innstillinger] &gt; [Nettverk] &gt; [Wi-Fi-innstillinger] for å koble til tilgangspunktet på nytt. For mer informasjon kan du se tilgangspunktets bruksanvisning." id="0x06C0A07A" />
+  <string src="Kontakt din Internett-tjenesteleverandør for å kontrollere statusen for din Internett-forbindelse." id="msg_solution_check_isp" />
+  <string src="Hvis du ikke kan koble til PlayStation™Network, må du kontrollere statusen til PlayStation™Network på Sony Interactive Entertainment-nettstedet for ditt område." id="msg_solution_check_psn_status" />
+  <string src="Hvis du ikke kan koble til en server utenfor PlayStation™Network, må du kontrollere statusen til den aktuelle serveren." id="msg_solution_check_server_status" />
+  <string src="Du må laste ned programmet på nytt fra [Nedlastingsliste] i [PS Store]." id="msg_solution_download_content_again" />
+  <string src="Start tilgangspunktet på nytt (trådløs LAN-ruter)." id="msg_solution_restart_ap" />
+  <string src="Start dette systemet på nytt." id="msg_solution_restart_system" />
+  <string src="Nullstill tilgangspunktet og gå deretter til hjem-skjermen og velg [Innstillinger] &gt; [Nettverk] &gt; [Wi-Fi-innstillinger] for å koble til tilgangspunktet på nytt. For mer informasjon kan du se tilgangspunktets bruksanvisning." id="msg_solution_restore_ap" />
   <string src="Nullstill tilgangspunktet og gå deretter til hjem-skjermen og velg [Innstillinger] &gt; [Nettverk] &gt; [Innstilling for Internettforbindelse] for å koble til tilgangspunktet på nytt. For detaljer kan du se tilgangspunktets bruksanvisning." id="0xEF8F2AD5" />
-  <string src="Gå til hjem-skjermen og velg [Innstillinger] &gt; [Nettverk] &gt; [Test for Internett-forbindelse] for å kontrollere status for Internett-forbindelse." id="0xBE3193AB" />
-  <string src="Oppdater tilgangspunktets maskinvare til siste versjon. For mer informasjon kan du se tilgangspunktets bruksanvisning." id="0xA1802098" />
+  <string src="Gå til hjem-skjermen og velg [Innstillinger] &gt; [Nettverk] &gt; [Test for Internett-forbindelse] for å kontrollere status for Internett-forbindelse." id="msg_solution_try_connection_test" />
+  <string src="Oppdater tilgangspunktets maskinvare til siste versjon. For mer informasjon kan du se tilgangspunktets bruksanvisning." id="msg_solution_update_ap" />
   <string src="Kontroller at Innholdsadministrator-assistent kjører.&#xA;Hvis Innholdsadministrator-assistent kjører, vil et ikon vises i varslingsområdet." id="0x970B3DDE" />
   <string src="Stopp JavaScript på denne siden" id="0xD5914D6C" />
   <string src="Liker ikke" id="0xB155EB5E" />
@@ -200,8 +200,8 @@
   <string src="Foreslåtte handlinger (PC)" id="msg_suggested_actions_pc" />
   <string src="Foreslåtte handlinger (PS3™-system)" id="msg_suggested_actions_ps3" />
   <string src="søndag" id="msg_sunday" />
-  <string src="Du må oppdatere systemprogramvaren." id="0xE8E8C3D2" />
-  <string src="Du må oppdatere systemprogramvaren for dette systemet." id="0x6578516F" />
+  <string src="Du må oppdatere systemprogramvaren." id="msg_system_software_update_required" />
+  <string src="Du må oppdatere systemprogramvaren for dette systemet." id="msg_system_system_software_update_required" />
   <string src="torsdag" id="msg_thursday" />
   <string src="Bronse" id="0xB6398A70" />
   <string src="Gull" id="0x783FEE2E" />
@@ -224,8 +224,8 @@
   <string src="%1" id="0xE46189C1" />
   <string src="Vennligst vent..." id="msg_wait" />
   <string src="onsdag" id="msg_wednesday" />
-  <string src="Du må bruke Wi-Fi for å bruke dette programmet." id="0xC29786D5" />
-  <string src="Du må bruke Wi-Fi for å gjøre dette." id="0x43A87C3C" />
+  <string src="Du må bruke Wi-Fi for å bruke dette programmet." id="msg_wifi_connection_required_application" />
+  <string src="Du må bruke Wi-Fi for å gjøre dette." id="msg_wifi_connection_required_operation" />
   <string src="Skriv kommentar" id="msg_write_comment" />
   <string src="Ja" id="msg_yes" />
 </stringset>

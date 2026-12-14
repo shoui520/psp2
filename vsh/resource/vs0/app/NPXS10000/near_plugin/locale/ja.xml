@@ -7,14 +7,14 @@
   <string src="すべて解除" id="msg_clear_all" />
   <string src="つづける" id="0xE575FEFD" />
   <string src="アイテムを%1個発見！" id="0xBBFBA77B" />
-  <string src="データが壊れています。" id="0x0176210C" />
+  <string src="データが壊れています。" id="msg_error_data_corrupted" />
   <string src="現在地を測定できませんでした。&#xA;しばらくしてからもう一度試してください。" id="0x2D81C553" />
   <string src="読み込みできませんでした。" id="0x963BE1C9" />
   <string src="位置データを取得できませんでした。&#xA;PS Vitaをインターネットに接続して、[リトライ]を選んでください。&#xA;&#xA;Wi-Fiロケーションサービスがないエリアにいるときには、位置データは取得できません。" id="0x1F2B913E" />
   <string src="位置データを取得できませんでした。&#xA;PS Vitaをインターネットに接続するか、遮蔽物のない屋外に移動して、[リトライ]を選んでください。&#xA;インターネットに接続できない場合は、位置データの取得に数分かかることがあります。" id="0xA249FC93" />
   <string src="エラーが起きました。" id="msg_error_occurred" />
   <string src="現在、サーバーはメンテナンス中です。" id="msg_error_server_maintenance" />
-  <string src="現在、このサービスはメンテナンス中です。" id="0xD679B275" />
+  <string src="現在、このサービスはメンテナンス中です。" id="msg_error_this_service_maintenance" />
   <string src="このサービスはあなたの国/地域ではご利用になれません。" id="msg_error_this_service_unavailable_your_country" />
   <string src="読み込み中です..." id="0x7D0776AD" />
   <string src="位置データ" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="プライバシーポリシー" id="msg_pp" />
   <string src="アプリケーションを終了し、もう一度始めてください。" id="0xF0D8EAA1" />
   <string src="リトライ" id="msg_retry_vb" />
-  <string src="はじめる" id="0xDB6A2C26" />
-  <string src="あなたのアカウントでは、このアプリケーションのチャットやメッセージの機能のご利用が許可されていません。" id="0xA1C22C6D" />
+  <string src="はじめる" id="msg_start_vb" />
+  <string src="あなたのアカウントでは、このアプリケーションのチャットやメッセージの機能のご利用が許可されていません。" id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="[near]の画面構成を変更し、使い勝手を向上させました。&#xA;フレンドのアクティビティー一覧を[フレンド]のLiveArea™に移動しました。" id="0xD8971180" />
   <string src="バージョン%1の新しい機能" id="msg_update_new_features" />
   <string src="しばらくお待ちください..." id="msg_wait" />

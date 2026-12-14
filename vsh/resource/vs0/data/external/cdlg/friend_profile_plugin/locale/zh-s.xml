@@ -26,7 +26,7 @@
   <string src="无法取消加为朋友请求。" id="0xDF3A52EE" />
   <string src="无法显示更多页面。" id="0x5B08C8FB" />
   <string src="此加为朋友请求已被取消。" id="0xF30D6AE0" />
-  <string src="此加为朋友的请求已被删除。" id="0xE26D5D0C" />
+  <string src="此加为朋友的请求已被删除。" id="msg_error_friend_request_deleted" />
   <string src="无法再添加更多朋友。" id="0x42E7DEF4" />
   <string src="无法参加游戏连线区。" id="0x09D0B5B8" />
   <string src="无法参加游戏连线区。&#xA;游戏连线区参加人数已满。" id="0xA92391CF" />
@@ -54,7 +54,7 @@
   <string src="繁体中文" id="msg_language_cn_t" />
   <string src="德语" id="msg_language_de" />
   <string src="丹麦语" id="msg_language_dk" />
-  <string src="英语" id="0xA7E3318F" />
+  <string src="英语" id="msg_language_en" />
   <string src="英语(英国)" id="msg_language_en_uk" />
   <string src="英语(美国)" id="msg_language_en_us" />
   <string src="西班牙语（西班牙）" id="0x5369E4E9" />

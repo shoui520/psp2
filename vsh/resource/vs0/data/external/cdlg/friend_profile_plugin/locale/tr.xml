@@ -26,7 +26,7 @@
   <string src="Arkadaşlık isteği iptal edilemedi." id="0xDF3A52EE" />
   <string src="Daha fazla sayfa görüntülenemiyor." id="0x5B08C8FB" />
   <string src="Bu Arkadaşlık isteği önceden iptal edildi." id="0xF30D6AE0" />
-  <string src="Bu Arkadaşlık isteği önceden silindi." id="0xE26D5D0C" />
+  <string src="Bu Arkadaşlık isteği önceden silindi." id="msg_error_friend_request_deleted" />
   <string src="Daha fazla Arkadaş ekleyemezsiniz." id="0x42E7DEF4" />
   <string src="Oyun oturumuna katılamadınız." id="0x09D0B5B8" />
   <string src="Oyun oturumuna katılamadınız.&#xA;Oyun oturumunda yer yok." id="0xA92391CF" />
@@ -54,7 +54,7 @@
   <string src="Çince - Geleneksel" id="msg_language_cn_t" />
   <string src="Almanca" id="msg_language_de" />
   <string src="Danca" id="msg_language_dk" />
-  <string src="İngilizce" id="0xA7E3318F" />
+  <string src="İngilizce" id="msg_language_en" />
   <string src="İngilizce (Birleşik Krallık)" id="msg_language_en_uk" />
   <string src="İngilizce (Amerika Birleşik Devletleri)" id="msg_language_en_us" />
   <string src="İspanyolca (İspanya)" id="0x5369E4E9" />

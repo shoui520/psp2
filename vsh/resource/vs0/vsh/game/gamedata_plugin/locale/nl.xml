@@ -13,14 +13,14 @@
   <string src="Om de [Automatisch uploaden van opgeslagen data] voor deze geheugenkaart aan te zetten, moet je de opgeslagen data nu naar de online opslag uploaden." id="0x22CB7A83" />
   <string src="Kan nu niet op de achtergrond kopiëren." id="msg_bg_copy_fail_copy_continue" />
   <string src="Het kopiëren wordt uitgevoerd op de achtergrond." id="msg_bg_copy_start" />
-  <string src="Wil je het downloaden annuleren?" id="0x2F994F56" />
+  <string src="Wil je het downloaden annuleren?" id="msg_cancel_content_download_conf" />
   <string src="Wil je het kopiëren annuleren?" id="msg_cancel_copy_conf" />
   <string src="Wil je het verwijderen annuleren?" id="msg_cancel_delete_conf" />
   <string src="Het downloaden van het updatebestand voor de applicatie is geannuleerd.&#xA;Je kunt deze applicatie updaten door het opnieuw vanaf je PS3™-systeem te kopiëren." id="0x5CC9B98E" />
   <string src="Als je het downloaden van het applicatie-updatebestand annuleert, wordt het kopiëren van content-items geannuleerd.&#xA;Wil je doorgaan?" id="0xD6F884FE" />
   <string src="Bezig met controleren..." id="msg_checking" />
   <string src="Alles wissen" id="msg_clear_all" />
-  <string src="De volgende applicatie wordt gesloten." id="0xDBD996D0" />
+  <string src="De volgende applicatie wordt gesloten." id="msg_close_following_application" />
   <string src="De geselecteerde applicaties en alle gerelateerde data, inclusief opgeslagen data, worden verwijderd.&#xA;Applicaties op PS Vita-kaarten worden echter niet verwijderd." id="0xDB90F695" />
   <string src="De geselecteerde applicaties en alle gerelateerde data worden verwijderd." id="0x11126D51" />
   <string src="テレビ録画保存領域も削除します。" id="0xC61971D6" />
@@ -47,7 +47,7 @@
   <string src="Bezig met het downloaden van applicatie-updatebestand..." id="0xB45C649E" />
   <string src="Geschikt" id="msg_eligible" />
   <string src="Kan de volgende content-items niet automatisch uploaden." id="0xCCA77B2E" />
-  <string src="Het batterij niveau is laag.&#xA;Het wordt aangeraden dat je de AC-adapter verbindt en de batterij oplaadt voordat je deze bewerking uitvoert." id="0x164188BF" />
+  <string src="Het batterij niveau is laag.&#xA;Het wordt aangeraden dat je de AC-adapter verbindt en de batterij oplaadt voordat je deze bewerking uitvoert." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Kon geen verbinding maken met de website van de operator.&#xA;Je verlengingsperiode is mogelijk voorbij en je vooruitbetaalde dataplan kan geannuleerd zijn. Voor meer bijzonderheden raadpleeg je de website van de operator met behulp van een PC." id="0x93F3312B" />
   <string src="Kan niet content-items die hun startdatum nog niet hebben bereikt kopiëren." id="0x312E0EA9" />
   <string src="Kan deze content niet kopiëren." id="msg_error_copy_content_prohibited" />
@@ -69,7 +69,7 @@
   <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
   <string src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." id="msg_error_nasne_full_variable_freespace" />
   <string src="Er zijn geen add-on data." id="0x8E675B5C" />
-  <string src="Er zijn geen opgeslagen data." id="0x6C015092" />
+  <string src="Er zijn geen opgeslagen data." id="msg_error_no_saveddata" />
   <string src="Er is onvoldoende vrije ruimte in de online opslag.&#xA;Er is minstens %1 meer ruimte nodig." id="0xE4F4362F" />
   <string src="Kan niet kopiëren.&#xA;Het maximale aantal content-items dat je in de online opslag kunt opslaan, wordt overschreden." id="0x0F5F3AC8" />
   <string src="Er is onvoldoende vrije ruimte op de PC." id="msg_error_pc_full" />
@@ -101,7 +101,7 @@
   <string src="Er is onvoldoende vrije ruimte op de geheugenkaart." id="msg_mc_full" />
   <string src="Er is onvoldoende vrije ruimte op de geheugenkaart.&#xA;Er is minstens %1 meer ruimte nodig." id="msg_mc_full_variable_freespace" />
   <string src="%1 minuten resterend" id="msg_minutes_left_variable" />
-  <string src="%1 minuten" id="0x04A9BD22" />
+  <string src="%1 minuten" id="msg_minutes_variable" />
   <string src="Naam" id="msg_name" />
   <string src="nasne™ System" id="msg_nasne" />
   <string src="nasne™ System → This System" id="0x99118D6F" />
@@ -145,7 +145,7 @@
   <string src="Opgeslagen data (PS Vita)" id="0x69AA1E47" />
   <string src="* Deze opgeslagen data worden in de volgende applicaties gebruikt." id="0x961B23F2" />
   <string src="Deze opgeslagen data worden door de volgende applicaties gebruikt. Als je ze kopieert, worden de opgeslagen data voor deze applicaties overschreven." id="0xAB1B87A7" />
-  <string src="%1 seconden resterend" id="0x95954687" />
+  <string src="%1 seconden resterend" id="msg_seconds_left_variable" />
   <string src="Grootte" id="msg_size" />
   <string src="Begint op" id="msg_starts" />
   <string src="Begint op %1" id="0xE44D3DA0" />

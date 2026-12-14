@@ -10,7 +10,7 @@
   <string src="住所と番地 1" id="msg_address1" />
   <string src="住所と番地 2" id="msg_address2" />
   <string src="ビル、マンション名" id="msg_address3" />
-  <string src="この合計額はマスターアカウントのウォレットから差し引かれます。" id="0x38FA8C69" />
+  <string src="この合計額はマスターアカウントのウォレットから差し引かれます。" id="msg_amount_removed_master_account_wallet" />
   <string src="定額サービスに加入すると、[自動でチャージ(入金)する]がオンになります。もし自動更新時にウォレット残高が不足した場合には、登録されたクレジットカードからウォレットに不足分(チャージ可能な最小金額以上)が自動的にチャージ(入金)されるようになります。詳しくは利用規約をご覧ください。&#xA;この設定を変更するには、購入が完了したあとに[購入管理] &gt; [自動チャージ(入金)設定]で行ってください。" id="0xB195D146" />
   <string src="このコンテンツは、%1以降に本機に自動でダウンロードされます。&#xA;&#xA;自動でダウンロードしないようにするには、[ダウンロードリスト]でこのコンテンツの[オプション]を選んで、[自動でダウンロードする]をオフにしてください。" id="0x02E16068" />
   <string src="このコンテンツは、%1以降に本機に自動でダウンロードされます。" id="0x33EA8B31" />
@@ -20,7 +20,7 @@
   <string src="このコンテンツは18歳以上のみが対象です。購入するには、クレジットカードが必要です。&#xA;コンテンツを購入するときに、ウォレットの残高にかかわらず、コンテンツの価格と同額がクレジットカードからウォレットにチャージ(入金)されます。 その後、ウォレットからその金額が支払われます。" id="0x376AAC43" />
   <string src="チャージする方法を選んでください。" id="0x39193667" />
   <string src="市区町村" id="msg_city" />
-  <string src="確定" id="0x1D41314F" />
+  <string src="確定" id="msg_confirm_kakutei" />
   <string src="予約注文を確定する" id="0xA941BC32" />
   <string src="[予約注文を確定する]を選ぶことで、お客様は利用規約に同意して、商品を予約注文されたことになります。料金は、%1～%2の間にウォレットから支払われる予定です。このコンテンツのご利用前に&quot;健康のためのご注意&quot;をご覧ください。" id="0xBCCFF9A6" />
   <string src="購入する" id="msg_confirm_purchase" />
@@ -51,13 +51,13 @@
   <string src="ダウンロードリスト" id="msg_download_list" />
   <string src="ダウンロードの進み具合を確認するには、PSボタンを押して画面右上のお知らせインジケーターをタップしてください。" id="0xF6F43670" />
   <string src="ダウンロードの進み具合を確認するには、PSボタンを押して画面右上のお知らせインジケーターを選んでください。" id="0xA58EFE2C" />
-  <string src="ダウンロード" id="0xA3C8EA77" />
+  <string src="ダウンロード" id="msg_download_vb" />
   <string src="ダウンロード中です...&#xA;PS Vitaカードを抜かないでください。" id="msg_downloading_notice" />
   <string src="パスワードを入力してください。" id="msg_enter_password" />
   <string src="第%1話" id="0x8800E40B" />
   <string src="本機を認証できませんでした。&#xA;しばらくしてからもう一度試してください。" id="0xFE9FF86A" />
   <string src="ウォレットにチャージ(入金)できませんでした。" id="0x3BB785E2" />
-  <string src="住所を正しく入力してください。" id="0x84A8F1B0" />
+  <string src="住所を正しく入力してください。" id="msg_error_address_invalid" />
   <string src="年齢制限により、このコンテンツはご利用になれません。" id="0xC5C27BF9" />
   <string src="チャージ(入金)できません。&#xA;ウォレットの上限額を超えます。" id="0x7626CC76" />
   <string src="このコンテンツをもう一度ダウンロードすることはできません。" id="0x69350AA6" />
@@ -110,7 +110,7 @@
   <string src="健康のためのご注意" id="msg_health_warnings" />
   <string src="ウォレット額が不足しています。&#xA;チャージしますか？" id="0x6C04DFF8" />
   <string src="Storeについて / プライバシーポリシー / 利用規約 / 健康のためのご注意" id="0xB5E543A9" />
-  <string src="住所検索" id="0xF8806339" />
+  <string src="住所検索" id="msg_lookup_postal_code_jp_kr" />
   <string src="メモリーカードの空き容量が不足しています。&#xA;このコンテンツをダウンロードにするには、メモリーカードに%1以上の空き容量が必要です。&#xA;&#xA;ホーム画面で編集モードにすると、使わないアプリケーションを削除できます。また、アプリケーションを削除する前に、[コンテンツ管理]でアプリケーションをPS3™やパソコンにコピーすることもできます。" id="0xD5728300" />
   <string src="残り %1分" id="msg_minutes_left_variable" />
   <string src="月" id="msg_mm" />
@@ -142,7 +142,7 @@
   <string src="購入した商品の情報をFacebookに公開しますか？" id="0x20267A09" />
   <string src="この商品の購入をアクティビティーとして投稿しますか？&#xA;投稿すると、あなたが[設定] &gt; [PlayStation™Network] &gt; [プライバシー設定]で設定した公開範囲のプレーヤーに公開されます。" id="0x905DD1C4" />
   <string src="お買い物のご確認" id="msg_purchase_confirmation" />
-  <string src="* 英字と数字を含む8文字以上" id="0x0D7F17E3" />
+  <string src="* 英字と数字を含む8文字以上" id="msg_pw_notice12_short" />
   <string src="この操作をするには、プレイ中のゲームを終了してください。" id="0x26FCB046" />
   <string src="コード番号を入力する" id="msg_redeem_codes" />
   <string src="PlayStation™Networkカード/チケットまたはプロダクトコードの番号を入力してください。" id="0x8A5918D1" />
@@ -155,8 +155,8 @@
   <string src="チャージ額を選んでください。" id="0xD6AD5C0A" />
   <string src="" id="msg_software_usage_terms_scee" />
   <string src="都道府県" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="ゲーム" id="msg_store_game" />
   <string src="ビデオ" id="msg_store_video" />
   <string src="" id="0x5AC3451D" />

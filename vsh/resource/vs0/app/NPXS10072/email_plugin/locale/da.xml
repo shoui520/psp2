@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Kunne ikke opdatere." id="0x5514BA2D" />
-  <string src="Kunne ikke sende meddelelsen." id="0x2C7000CB" />
-  <string src="Du skal tilføje en e-mail-konto for at udføre denne handling." id="0x4390F2F6" />
-  <string src="Du har 1 ulæst besked." id="0x13E4AE66" />
-  <string src="Du har %1 ulæste beskeder." id="0x0A2ACC48" />
+  <string src="Kunne ikke opdatere." id="msg_error_refresh_failed" />
+  <string src="Kunne ikke sende meddelelsen." id="msg_error_send_message" />
+  <string src="Du skal tilføje en e-mail-konto for at udføre denne handling." id="msg_error_this_operation_no_email_account" />
+  <string src="Du har 1 ulæst besked." id="msg_unread_message_one" />
+  <string src="Du har %1 ulæste beskeder." id="msg_unread_message_variable" />
   <string src="Opdateret" id="msg_updated" />
 </stringset>

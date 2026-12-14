@@ -14,5 +14,5 @@
   <string src="データベースの再構築が必要です。&#xA;データベースの再構築には時間がかかることがあります。" id="0x9BBC0F9E" />
   <string src="アプリケーションを終了し、もう一度始めてください。" id="0xF0D8EAA1" />
   <string src="Eメールアプリケーションデータベースを初期化してください。" id="0x89C2D46C" />
-  <string src="残り %1秒" id="0x95954687" />
+  <string src="残り %1秒" id="msg_seconds_left_variable" />
 </stringset>

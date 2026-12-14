@@ -38,7 +38,7 @@
   <string src="Registrér enhed" id="msg_register_device" />
   <string src="Enheden er registreret." id="0x1261602B" />
   <string src="Enheden, som du forbinder, skal være registreret med systemet." id="0x13F923AB" />
-  <string src="Registrer" id="0x2225E0F2" />
+  <string src="Registrer" id="msg_register_vb" />
   <string src="Registrerer...&#xA;Vent venligst." id="msg_registering" />
   <string src="Vælg enheden, der skal forbindes til." id="msg_select_device" />
   <string src="Vælg metoden til at oprette forbindelse til enheden." id="0x1A651D5E" />

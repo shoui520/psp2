@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="此应用程序将于%1分钟后过期。" id="0x6F6BB579" />
-  <string src="已升级应用程序。" id="0xB64C92FB" />
+  <string src="已升级应用程序。" id="msg_application_updated" />
   <string src="返回" id="msg_back" />
   <string src="请选择页面的背景。" id="msg_choose_background_page" />
   <string src="创建文件夹" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="没有历史记录。" id="msg_no_history" />
   <string src="没有时间限制" id="msg_no_time_limit" />
   <string src="没有" id="msg_none" />
-  <string src="打开" id="0x113068C8" />
+  <string src="打开" id="msg_open_vb" />
   <string src="视听者限制" id="msg_parental_controls" />
   <string src="电源" id="msg_power" />
   <string src="PSM运行时间包" id="msg_psm_runtime" />

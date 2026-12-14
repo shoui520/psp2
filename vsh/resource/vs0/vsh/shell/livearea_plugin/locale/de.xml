@@ -3,6 +3,6 @@
   <string src="Fortfahren" id="0xE575FEFD" />
   <string src="Aktivitäten sind Aufzeichnungen sämtlicher Aktivitäten von dir und deinen Freunden auf PlayStation®-Produkten (wie das Absolvieren von Spiel-Levels, das Erhalten von Trophäen und der Kauf von Produkten). Über diese Aktivitäten kannst du mit deinen Freunden reden.&#xA;Schreibe dich beim PlayStation™Network ein, um die Aktivitäten-Funktion zu nutzen." id="0x4AF406C4" />
   <string src="Bitte stecke die PS Vita-Karte mit dieser Anwendung ein." id="0xF427480D" />
-  <string src="Starten" id="0xDB6A2C26" />
+  <string src="Starten" id="msg_start_vb" />
   <string src="Aktualisiert" id="msg_updated" />
 </stringset>

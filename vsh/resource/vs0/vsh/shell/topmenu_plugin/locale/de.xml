@@ -5,7 +5,7 @@
   <string src="Die Anwendung ist abgelaufen und kann nicht gestartet werden.&#xA;Möchtest du im PlayStation®Store suchen?" id="0xF3FACBC8" />
   <string src="Chat-Audio-Eingabe und -Ausgabe wurden auf [%1] umgestellt." id="0xD61086CD" />
   <string src="Das System schließt alle geöffneten Anwendungen, um die geänderten Einstellungen zu übernehmen.&#xA;Möchtest du fortfahren?" id="0xD9C87BDD" />
-  <string src="Folgende Anwendung wird geschlossen." id="0xDBD996D0" />
+  <string src="Folgende Anwendung wird geschlossen." id="msg_close_following_application" />
   <string src="Die Netzwerksitzung wird geschlossen und du kehrst zum LiveArea™-Bildschirm zurück.&#xA;Möchtest du fortfahren?" id="0x3C7A21CB" />
   <string src="Dieser Inhalt hat sein Startdatum nicht erreicht und ist noch nicht verfügbar." id="0xE1CCB7A5" />
   <string src="Die Anwendung hat ihr Startdatum nicht erreicht und ist noch nicht verfügbar." id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="Diese Anwendung kann nicht gestartet werden.&#xA;Bitte lade die Anwendung über die Option [Download-Liste] unter [PS Store] erneut herunter." id="0x1DF465B7" />
   <string src="Bitte wähle im Home-Bildschirm [Einstellungen] &gt; [PlayStation™Network] &gt; [Systemaktivierung] aus, aktiviere dieses System und installiere dann die Anwendung. Die Anwendung kann installiert werden, indem die Mitteilung für die Anwendung in der Mitteilungsliste ausgewählt wird." id="0xC1223B2B" />
   <string src="Diese Anwendung kann nicht gestartet werden.&#xA;Der Besitzer dieser Anwendung ist ein anderer Spieler." id="0x3CD248DC" />
-  <string src="Bitte melde dich bei PlayStation™Network an, um diese Anwendung zu verwenden." id="0xF7B36199" />
+  <string src="Bitte melde dich bei PlayStation™Network an, um diese Anwendung zu verwenden." id="msg_error_application_signin_required" />
   <string src="Gespeicherte Daten konnten nicht wiederhergestellt werden.&#xA;&#xA;Um diese Anwendung zu starten, musst du die gespeicherten Daten löschen. Wenn du die gespeicherten Daten löscht, musst du die Anwendung neu starten.&#xA;Sollen die gespeicherten Daten gelöscht werden?" id="0x3367D528" />
   <string src="Eine Datei auf der PS Vita-Karte ist defekt." id="0x33045A31" />
   <string src="Aktivierung dieses Systems gescheitert.&#xA;Es sind bereits %1 Mobilgeräte für Spielinhalte mit deinem Konto aktiviert. Um das System zu aktivieren, musst du zunächst ein anderes Mobilgerät deaktivieren. Weitere Einzelheiten sind im Benutzerhandbuch zu finden." id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="Anwendung nicht gefunden." id="0x351AC947" />
   <string src="Keine Speicherkarte eingesteckt." id="msg_error_no_mc" />
   <string src="Keine Speicherkarte eingesteckt.&#xA;Die Fortschritte in dieser Anwendung werden nicht gespeichert.&#xA;Ist eine Anwendung in Benutzung, kann keine Speicherkarte eingesteckt werden.&#xA;&#xA;Möchtest du die Anwendung dennoch starten?" id="0x93B8400D" />
-  <string src="In der folgenden Anwendung ist ein Fehler aufgetreten." id="0x6EC23E40" />
-  <string src="Ein Fehler in der System-Software ist aufgetreten." id="0xBA7C7BCE" />
+  <string src="In der folgenden Anwendung ist ein Fehler aufgetreten." id="msg_error_occurred_following_application" />
+  <string src="Ein Fehler in der System-Software ist aufgetreten." id="msg_error_occurred_system_software" />
   <string src="Die Verwendung dieser Anwendung ist aufgrund der Kindersicherung nicht zulässig." id="0x073B4655" />
   <string src="Die Verwendung dieser Inhalte ist aufgrund der Kindersicherung nicht zulässig." id="0x0305CB59" />
   <string src="Aktivierung dieses Systems gescheitert.&#xA;Es sind bereits %1 Geräte für PlayStation®Mobile mit deinem Konto aktiviert. Um das System zu aktivieren, musst du zunächst ein anderes Gerät deaktivieren. Weitere Einzelheiten sind im Benutzerhandbuch zu finden." id="0x71FCAB00" />

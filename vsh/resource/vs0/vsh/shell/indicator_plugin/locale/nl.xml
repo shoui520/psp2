@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="De applicatie is toegevoegd aan het beginscherm." id="0xB769BD20" />
+  <string src="De applicatie is toegevoegd aan het beginscherm." id="msg_application_added_home" />
   <string src="Chataudio voor [Party] is uitgeschakeld." id="0xC195603F" />
   <string src="Chataudio voor [Party] is ingeschakeld." id="0x938A03B0" />
   <string src="Het batterij niveau is laag." id="0x95C00005" />
   <string src="Wil je het kopiëren annuleren?" id="msg_cancel_copy_conf" />
-  <string src="Wil je deze download annuleren?" id="0x8973C036" />
+  <string src="Wil je deze download annuleren?" id="msg_cancel_download_conf" />
   <string src="Wil je deze installatie annuleren?&#xA;Als je annuleert worden de bestanden, gedownload voor deze installatie, ook verwijderd." id="0xA1F6B06B" />
   <string src="De content is toegevoegd aan [%1]." id="0xDC0CC888" />
   <string src="Kopiëren voltooid." id="msg_copied" />
   <string src="Alles verwijderen" id="msg_delete_all" />
   <string src="De meldingen worden verwijderd." id="0xAF9B2409" />
   <string src="Een Wi-Fi-verbinding is nodig om deze content te downloaden." id="0x79FFD62E" />
-  <string src="Bezig met wachten om te downloaden..." id="0x3DAA9CBD" />
-  <string src="Het downloaden is voltooid." id="0x431F4D56" />
+  <string src="Bezig met wachten om te downloaden..." id="msg_download_waiting" />
+  <string src="Het downloaden is voltooid." id="msg_downloaded" />
   <string src="Bezig met downloaden..." id="msg_downloading" />
   <string src="Kan sommige content-items niet kopiëren." id="msg_error_copy_some_content_items" />
   <string src="Kan niet installeren." id="0x77F396A2" />
   <string src="%1 is nu online." id="0x806B7BB4" />
   <string src="Hint" id="msg_hint" />
   <string src="Bezig met wachten op installeren..." id="0x501258E7" />
-  <string src="De installatie is voltooid." id="0x36328571" />
+  <string src="De installatie is voltooid." id="msg_installed" />
   <string src="Bezig met installeren..." id="msg_installing" />
   <string src="Ongeldige SIM" id="msg_invalid_sim" />
   <string src="Likes %1" id="0x45118BFD" />
@@ -29,7 +29,7 @@
   <string src="%1 minuten resterend" id="msg_minutes_left_variable" />
   <string src="Muziek" id="msg_music" />
   <string src="Netwerk uitgeschakeld" id="0xA3C092EA" />
-  <string src="Er zijn geen meldingen." id="0x187DA0F4" />
+  <string src="Er zijn geen meldingen." id="msg_no_notifications" />
   <string src="Geen signaal" id="msg_no_signal" />
   <string src="Geen SIM" id="msg_no_sim" />
   <string src="Iemand heeft een opmerking over de activiteit van %1 gemaakt." id="0x1FDD00D9" />
@@ -42,7 +42,7 @@
   <string src="Foto" id="msg_photo" />
   <string src="Alles hervatten" id="msg_resume_all" />
   <string src="Hervatten" id="0xBFC5A69F" />
-  <string src="%1 seconden resterend" id="0x95954687" />
+  <string src="%1 seconden resterend" id="msg_seconds_left_variable" />
   <string src="Je hebt een trofee gewonnen!" id="0x0C1F8D33" />
   <string src="%1 vrienden zijn in een party." id="0x2EBF0133" />
   <string src="%1 is in een party." id="0x4B2101A3" />

@@ -27,8 +27,8 @@
   <string src="若要禁止此副帳戶使用聊天機能或使用者建立的媒體內容，請選擇[不允許]。" id="0xE1264A77" />
   <string src="地區／鄉鎮市" id="msg_city" />
   <string src="結束所有使用中的應用程式。&#xA;確定要繼續嗎？" id="msg_close_applications_conf" />
-  <string src="確定" id="0x1D41314F" />
-  <string src="電子郵件位址正確嗎？" id="0xA1CEBB1B" />
+  <string src="確定" id="msg_confirm_kakutei" />
+  <string src="電子郵件位址正確嗎？" id="msg_confirm_this_email_address" />
   <string src="內容限制" id="msg_content_restriction" />
   <string src="" id="msg_content_restriction_info_jp" />
   <string src="" id="msg_content_restriction_jp" />
@@ -38,7 +38,7 @@
   <string src="解除本主機的驗證。&#xA;一旦解除驗證，即無法使用所有者為此帳戶的內容。&#xA;確定要繼續嗎?" id="0xFCEA0DF6" />
   <string src="已解除驗證。" id="0xE42FC6C5" />
   <string src="刪除帳戶資訊" id="msg_delete_account_information" />
-  <string src="刪除保存於本主機的Facebook帳戶資訊。" id="0x21CB77A4" />
+  <string src="刪除保存於本主機的Facebook帳戶資訊。" id="msg_delete_account_information_info" />
   <string src="刪除保存於本主機的Twitter帳戶資訊。" id="msg_delete_twitter_account_information_info" />
   <string src="不允許" id="msg_do_not_allow" />
   <string src="不接收" id="msg_do_not_receive" />
@@ -51,19 +51,19 @@
   <string src="請輸入密碼。" id="msg_enter_password" />
   <string src="請確認符合以下條件，並輸入密碼。" id="0x21FE7D2C" />
   <string src="無法驗證本主機。&#xA;請稍後再試。" id="0xFE9FF86A" />
-  <string src="請輸入正確住址。" id="0x84A8F1B0" />
+  <string src="請輸入正確住址。" id="msg_error_address_invalid" />
   <string src="已無法使用PS Vita或PS TV的Facebook機能。" id="0xB6EC6B9B" />
   <string src="無法驗證本主機。&#xA;您的帳戶已驗證%1台攜帶型主機以使用遊戲內容。若要驗證本主機，需先解除其他攜帶型主機的驗證。詳情請參閱用戶指南。" id="0x4F66B4F0" />
-  <string src="您輸入了無效的文字。" id="0xD25537E8" />
+  <string src="您輸入了無效的文字。" id="msg_error_invalid_character" />
   <string src="您輸入的內容無法登錄為[自我介紹]。&#xA;請輸入其他內容。" id="0x07EB1F13" />
   <string src="未插入記憶卡。" id="msg_error_no_mc" />
   <string src="密碼錯誤。" id="0x7398FC27" />
   <string src="無法驗證本主機。&#xA;您的帳戶已驗證%1台裝置以使用PlayStation®Mobile。若要驗證本主機，需先解除其他裝置的驗證。詳情請參閱用戶指南。" id="0x71FCAB00" />
-  <string src="無法登入。" id="0xE642F89E" />
+  <string src="無法登入。" id="msg_error_sign_in" />
   <string src="您的帳戶不允許使用此機能。" id="msg_error_use_this_service_subaccount" />
   <string src="無法驗證本主機。&#xA;您的帳戶已驗證%1台攜帶型主機以使用影像／音樂。若要驗證本主機，需先解除其他攜帶型主機的驗證。詳情請參閱用戶指南。" id="0xED1F4838" />
   <string src="無法驗證本主機。&#xA;您的帳戶已驗證%1台裝置以使用影像／音樂。若要驗證本主機，需先解除其他裝置的驗證。詳情請參閱用戶指南。" id="0x832354E8" />
-  <string src="輸入的登入ID（電子郵件位址）不正確。" id="0x462FD403" />
+  <string src="輸入的登入ID（電子郵件位址）不正確。" id="msg_error_wrong_email_address" />
   <string src="Facebook" id="msg_facebook" />
   <string src="女" id="msg_female" />
   <string src="名字" id="msg_first_name" />
@@ -100,29 +100,29 @@
   <string src="瑞典文" id="msg_language_se" />
   <string src="土耳其文" id="msg_language_tr" />
   <string src="姓氏" id="msg_last_name" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="男" id="msg_male" />
   <string src="" id="0x55A2615E" />
   <string src="我經常使用的語言 %1" id="0x4CD46A36" />
-  <string src="歡迎來到PlayStation™Network！&#xA;請登錄PlayStation™Network。" id="0x0D2B7C26" />
+  <string src="歡迎來到PlayStation™Network！&#xA;請登錄PlayStation™Network。" id="msg_no_account_signup" />
   <string src="找不到個人造型。&#xA;個人造型可於PlayStation®Store購買。" id="0x28CF3186" />
   <string src="" id="0xF4DC83C7" />
   <string src="不同意" id="msg_not_accept" />
   <string src="未登入。" id="msg_not_signed_in" />
   <string src="最新資訊會傳送至帳戶的電子郵件位址。" id="0xCFC45A25" />
   <string src="線上ID" id="msg_online_id" />
-  <string src="" id="0x5AB351D2" />
+  <string src="" id="msg_optin" />
   <string src="是否希望通過電郵收到新作情報或優惠等資訊？" id="0xFF627BE7" />
-  <string src="" id="0xB1425DE8" />
-  <string src="" id="0x78109AC9" />
+  <string src="" id="msg_optin_jp" />
+  <string src="" id="msg_optin_scee" />
   <string src="" id="msg_optin_yes_psn" />
   <string src="是，我願意根據Sony Interactive Entertainment Hong Kong Limited的Sony Entertainment Network個人私隱政策收到有關 Sony Entertainment Network及PlayStation產品與服務的資訊。" id="0x14E19884" />
   <string src="" id="0x07E0C05F" />
   <string src="" id="0x79A97571" />
-  <string src="" id="0xC0057794" />
+  <string src="" id="msg_optin_yes_psn_scee" />
   <string src="" id="0x52FF29A9" />
   <string src="" id="0xF77CE591" />
-  <string src="" id="0x5FEE70C5" />
+  <string src="" id="msg_optin_yes_psnpartner_scee" />
   <string src="是，我願意根據Sony Interactive Entertainment Hong Kong Limited的Sony Entertainment Network個人私隱政策收到有關 Sony Corporation 電器及電子產品的資訊。" id="0xE4A56C8B" />
   <string src="介面" id="msg_panel" />
   <string src="再輸入密碼" id="msg_password_reenter" />
@@ -138,20 +138,20 @@
   <string src="將在PlayStation®Store評價的內容情報在Facebook公開。若不想隨時公開，請停用此設定。若啟用此設定，每次評價時可選擇是否公開。" id="msg_publish_rate_stories_info" />
   <string src="公開獎盃資訊" id="msg_publish_trophy_stories" />
   <string src="若啟用此設定，可將已獲得的獎盃資訊在Facebook公開。" id="msg_publish_trophy_stories_info" />
-  <string src="請輸入至少8字以上的密碼。" id="0xFE9BC4DB" />
-  <string src="* 同時包含英文字母和數字，最少8字以上" id="0x0D7F17E3" />
-  <string src="需同時包含英文字母和數字。" id="0xBDC9EA3D" />
-  <string src="請勿連續輸入3字以上的相同文字。" id="0x60695FB3" />
-  <string src="請於兩處正確輸入密碼。" id="0x33750881" />
-  <string src="英文字母有大小寫的區分。" id="0x6C6D342D" />
-  <string src="* 英文字母有大小寫的區分" id="0x48605CF3" />
-  <string src="無法使用登入ID（電子郵件位址）或線上ID。" id="0xA7DA53ED" />
-  <string src="請勿使用其他帳戶或服務所使用的密碼。" id="0x9F38B5A5" />
+  <string src="請輸入至少8字以上的密碼。" id="msg_pw_notice1" />
+  <string src="* 同時包含英文字母和數字，最少8字以上" id="msg_pw_notice12_short" />
+  <string src="需同時包含英文字母和數字。" id="msg_pw_notice2" />
+  <string src="請勿連續輸入3字以上的相同文字。" id="msg_pw_notice3" />
+  <string src="請於兩處正確輸入密碼。" id="msg_pw_notice4" />
+  <string src="英文字母有大小寫的區分。" id="msg_pw_notice5" />
+  <string src="* 英文字母有大小寫的區分" id="msg_pw_notice5_short" />
+  <string src="無法使用登入ID（電子郵件位址）或線上ID。" id="msg_pw_notice6" />
+  <string src="請勿使用其他帳戶或服務所使用的密碼。" id="msg_pw_notice7" />
   <string src="請使用與之前不同的新密碼。" id="0x9BF6DAD5" />
   <string src="接收加入好友請求" id="msg_receive_friend_request" />
   <string src="接收訊息" id="msg_receive_message" />
   <string src="限制您可接收訊息的玩者範圍。" id="msg_receive_message_info" />
-  <string src="請確認已符合以下條件，並重新輸入密碼。" id="0x970B278B" />
+  <string src="請確認已符合以下條件，並重新輸入密碼。" id="msg_reenter_pw_conditions" />
   <string src="公開行動" id="msg_share_activities" />
   <string src="公開好友名單" id="msg_share_friends_list" />
   <string src="設定可看見您獎盃的玩者範圍。&#xA;可進入[獎盃]選擇公開獎盃的應用程式。" id="msg_share_trophies_info" />
@@ -160,13 +160,13 @@
   <string src="登出" id="msg_sign_out" />
   <string src="已登入。" id="msg_signed_in" />
   <string src="登入ID" id="msg_signin_id" />
-  <string src="輸入的登入ID（電子郵件位址）無法使用。&#xA;請輸入其他的電子郵件位址。" id="0xDBE504BC" />
+  <string src="輸入的登入ID（電子郵件位址）無法使用。&#xA;請輸入其他的電子郵件位址。" id="msg_signin_id_unavailable" />
   <string src="" id="msg_software_usage_terms_scee" />
   <string src="使用限額（每月）" id="msg_spending_limit_monthly" />
   <string src="設定此副帳戶每月可使用的限額。" id="msg_spending_limit_monthly_info" />
   <string src="區域／縣市" id="msg_state" />
-  <string src="區域／縣市" id="0xCDBA8ADE" />
-  <string src="區域／縣市" id="0xA202F521" />
+  <string src="區域／縣市" id="msg_state_hk" />
+  <string src="區域／縣市" id="msg_state_tw" />
   <string src="副帳戶管理" id="msg_sub_account_management" />
   <string src="讓獎盃資訊與伺服器同步" id="msg_sync_trophy_info_with_server" />
   <string src="機器驗證" id="msg_system_activation" />

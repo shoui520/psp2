@@ -5,26 +5,26 @@
   <string src="Ordner zuweisen" id="msg_assign_folders" />
   <string src="Text" id="msg_body_text" />
   <string src="Alles löschen" id="msg_clear_all" />
-  <string src="Die ausgewählten Nachrichten werden gelöscht." id="0x7179714B" />
+  <string src="Die ausgewählten Nachrichten werden gelöscht." id="msg_delete_message_conf" />
   <string src="Löschen ...&#xA;Bitte entferne die Speicherkarte nicht und schalte das System nicht aus." id="msg_deleting_notice" />
   <string src="E-Mail-Konten" id="msg_email_accounts" />
-  <string src="Löschen einiger Nachrichten gescheitert." id="0xA98137E7" />
+  <string src="Löschen einiger Nachrichten gescheitert." id="msg_error_delete_some_messages" />
   <string src="Es können keine weiteren Nachrichten geladen werden." id="0x74B88089" />
   <string src="Von" id="msg_from" />
   <string src="Posteingang" id="msg_inbox" />
-  <string src="Entwürfe" id="0x0838241D" />
-  <string src="Gesendet" id="0x33C6585F" />
+  <string src="Entwürfe" id="msg_mail_drafts" />
+  <string src="Gesendet" id="msg_mail_sent" />
   <string src="Speicherkarte" id="msg_mc" />
   <string src="Noch %1 Minuten" id="msg_minutes_left_variable" />
   <string src="Verschieben in Ordner [Posteingang]" id="msg_move_to_inbox" />
-  <string src="Auf diesem System kannst du E-Mail-Nachrichten senden und empfangen.&#xA;Bitte füge ein E-Mail-Konto hinzu, um die E-Mail-Funktion verwenden zu können." id="0xB75AC37F" />
+  <string src="Auf diesem System kannst du E-Mail-Nachrichten senden und empfangen.&#xA;Bitte füge ein E-Mail-Konto hinzu, um die E-Mail-Funktion verwenden zu können." id="msg_no_email_account_add_email_account" />
   <string src="Keine passenden Ergebnisse gefunden." id="msg_no_matching_results" />
   <string src="Keine Nachrichten vorhanden." id="msg_no_message" />
   <string src="Keine Nachrichten werden gesendet." id="0xA38F1291" />
   <string src="Keine weiteren Nachrichten vorhanden." id="0x2D833E2C" />
   <string src="Postausgang" id="msg_outbox" />
   <string src="Suchen" id="msg_search" />
-  <string src="Noch %1 Sekunden" id="0x95954687" />
+  <string src="Noch %1 Sekunden" id="msg_seconds_left_variable" />
   <string src="Verschieben in" id="0x0A644EE1" />
   <string src="Server" id="msg_server" />
   <string src="Einstellungen" id="msg_settings" />

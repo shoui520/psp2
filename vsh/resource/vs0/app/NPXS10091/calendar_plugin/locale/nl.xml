@@ -2,7 +2,7 @@
 <stringset>
   <string src="Account" id="msg_account" />
   <string src="Een CalDAV-account toevoegen." id="msg_add_caldav_account" />
-  <string src="Agenda toevoegen" id="0x8117D1CC" />
+  <string src="Agenda toevoegen" id="msg_add_calender" />
   <string src="Houd een periode ingedrukt om daar een gebeurtenis toe te voegen." id="0xDEBE7753" />
   <string src="Selecteer een periode en houd de %1-toets ingedrukt om daar een gebeurtenis toe te voegen." id="0x1AE65E2F" />
   <string src="Verwijderen uit Favorieten" id="0xB97FED8B" />
@@ -15,15 +15,15 @@
   <string src="Applicatie" id="msg_application" />
   <string src="Opnieuw autoriseren" id="0xA6FD1D6D" />
   <string src="Terug" id="msg_back" />
-  <string src="・" id="0x2537055E" />
+  <string src="・" id="msg_bullet" />
   <string src="De volgende agenda's zijn verwijderd omdat hun providers deze services hebben beëindigd." id="0x3AFE7DC3" />
-  <string src="Agenda" id="0xA7FFF65F" />
+  <string src="Agenda" id="msg_calender" />
   <string src="Agendakleur" id="0x2E1DB659" />
   <string src="Agenda's opslaan en beheren op dit systeem." id="0x745CC50A" />
   <string src="Gebeurtenissen met betrekking tot PlayStation® in je agenda weergeven." id="0x2B4B0E29" />
   <string src="Synchroniseren met de agendaservices die je gebruikt." id="0x0D0202D2" />
   <string src="Agenda's beheren" id="0x1569EBCF" />
-  <string src="Agendaservices" id="0xD36DCC00" />
+  <string src="Agendaservices" id="msg_calender_services" />
   <string src="Agendaservices (Google)" id="0xE21F95C2" />
   <string src="Agendaservices (Andere)" id="0x33786187" />
   <string src="Agenda om op dit systeem op te slaan" id="0xE29970D6" />
@@ -50,7 +50,7 @@
   <string src="Bewerken" id="msg_edit_vb" />
   <string src="Eindigt op" id="msg_ends" />
   <string src="Voer een naam in voor een agenda die op dit systeem wordt opgeslagen, zoals Privé, Werk of Persoonlijk." id="0x370C09F6" />
-  <string src="Geef de online-id op." id="0x5705C250" />
+  <string src="Geef de online-id op." id="msg_enter_onlineid" />
   <string src="Voer het wachtwoord voor de CalDAV-account in." id="msg_enter_password_caldav" />
   <string src="De database van de agenda-applicatie is beschadigd.&#xA;Wil je de database formatteren?" id="0x90EB8549" />
   <string src="Er bestaat al een agenda met dezelfde naam." id="0x7C6117D9" />
@@ -61,7 +61,7 @@
   <string src="Deze activiteit bestaat niet meer." id="0x9868C67E" />
   <string src="Kan geen gebeurtenissen meer toevoegen." id="0x33E7232D" />
   <string src="De informatie die je hebt ingevoerd is incorrect." id="msg_error_information_incorrect" />
-  <string src="De volgende online-id is niet geregistreerd.&#xA;Controleer of de ingevoerde online-id correct is." id="0x74D14C19" />
+  <string src="De volgende online-id is niet geregistreerd.&#xA;Controleer of de ingevoerde online-id correct is." id="msg_error_message_wrong_online_id" />
   <string src="Je hebt een geheugenkaart nodig om deze applicatie te gebruiken." id="0x5197ACEA" />
   <string src="Er is een fout opgetreden." id="msg_error_occurred" />
   <string src="Kan niet synchroniseren met de volgende agendaservices:" id="0xB80B2EA0" />
@@ -88,7 +88,7 @@
   <string src="Google" id="msg_google" />
   <string src="Informatie" id="msg_information" />
   <string src="Initiële setup" id="msg_initial_setup" />
-  <string src="De initiële setup is voltooid." id="0xA8AEBA2F" />
+  <string src="De initiële setup is voltooid." id="msg_initial_setup_completed" />
   <string src="Er is een database van een agenda-applicatie van een ander PS Vita-systeem of PS TV-systeem op de geheugenkaart opgeslagen.&#xA;Als je [Agenda] met deze geheugenkaart wilt gebruiken, moet je de database van de agenda-applicatie op de geheugenkaart formatteren.&#xA;Wil je de database formatteren?" id="0xF12FEFAE" />
   <string src="Er is onvoldoende vrije ruimte op de geheugenkaart." id="msg_mc_full" />
   <string src="%1 minuten resterend" id="msg_minutes_left_variable" />
@@ -115,8 +115,8 @@
   <string src="Nieuw" id="msg_new" />
   <string src="Volgende" id="msg_next" />
   <string src="Nee" id="msg_no" />
-  <string src="Er zijn geen agenda's." id="0x5DD71CE2" />
-  <string src="Er zijn geen gebeurtenissen." id="0x61A2FCDD" />
+  <string src="Er zijn geen agenda's." id="msg_no_calendar" />
+  <string src="Er zijn geen gebeurtenissen." id="msg_no_events" />
   <string src="Er zijn geen overeenkomende resultaten." id="msg_no_matching_results" />
   <string src="Geen" id="msg_none" />
   <string src="Melding" id="0xBA6188D7" />
@@ -126,10 +126,10 @@
   <string src="1 uur geleden" id="0x0989E4AB" />
   <string src="1 uur van tevoren" id="msg_one_hour_before" />
   <string src="Online-id" id="msg_online_id" />
-  <string src="Voer tussen 3 en 16 karakters in." id="0xE38ABDC6" />
-  <string src="Je kunt letters, cijfers, koppeltekens (-) en liggende streepjes (_) gebruiken." id="0xF95C5E43" />
-  <string src="Het eerste karakter moet een letter zijn." id="0x780F5C22" />
-  <string src="Gebruik je wachtwoord niet als online-id." id="0x27C40C12" />
+  <string src="Voer tussen 3 en 16 karakters in." id="msg_online_id_notice12" />
+  <string src="Je kunt letters, cijfers, koppeltekens (-) en liggende streepjes (_) gebruiken." id="msg_online_id_notice2" />
+  <string src="Het eerste karakter moet een letter zijn." id="msg_online_id_notice3" />
+  <string src="Gebruik je wachtwoord niet als online-id." id="msg_online_id_notice7" />
   <string src="Andere" id="msg_other" />
   <string src="Party" id="msg_party_party" />
   <string src="Plaats" id="msg_place" />
@@ -141,7 +141,7 @@
   <string src="Nieuw!&#xA;Gebeurtenissen met betrekking tot PlayStation®" id="0xDE64C427" />
   <string src="PlayStation®Store" id="0x444B9D9F" />
   <string src="Wachtwoord" id="msg_pw" />
-  <string src="Voer het online-id opnieuw in en zorg dat het aan de volgende voorwaarden voldoet:" id="0x61E9A49C" />
+  <string src="Voer het online-id opnieuw in en zorg dat het aan de volgende voorwaarden voldoet:" id="msg_reenter_online_id_conditions" />
   <string src="Wil je ook de terugkerende gebeurtenissen van deze gebeurtenis verwijderen?" id="0x5B00DD35" />
   <string src="Terugkeerpatroon" id="0x1EB983BE" />
   <string src="Z" id="msg_saturday_1letter" />
@@ -165,7 +165,7 @@
   <string src="Z" id="msg_sunday_1letter" />
   <string src="Zo" id="msg_sunday_3letters" />
   <string src="Zondag" id="msg_sunday_cap" />
-  <string src="Synchroniseren met agendaservices" id="0x738EE19E" />
+  <string src="Synchroniseren met agendaservices" id="msg_sync_with_calender_services" />
   <string src="Automatisch synchroniseren met agendaservices" id="msg_sync_with_calender_services_automatically" />
   <string src="Synchroniseren..." id="msg_syncing" />
   <string src="Met deze applicatie kun je de volgende acties uitvoeren:" id="0xCEB795D7" />

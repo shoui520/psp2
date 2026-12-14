@@ -5,7 +5,7 @@
   <string src="Esse aplicativo expirou e não pode ser iniciado.&#xA;Deseja procurar na PlayStation®Store?" id="0xF3FACBC8" />
   <string src="A entrada e a saída de áudio de bate-papo passaram para [%1]." id="0xD61086CD" />
   <string src="O sistema fechará todos os aplicativos que estão sendo usados para incorporar as alterações às suas configurações.&#xA;Deseja continuar?" id="0xD9C87BDD" />
-  <string src="O seguinte aplicativo será fechado." id="0xDBD996D0" />
+  <string src="O seguinte aplicativo será fechado." id="msg_close_following_application" />
   <string src="A sessão de rede será fechada e você retornará à tela LiveArea™.&#xA;Deseja continuar?" id="0x3C7A21CB" />
   <string src="Esse conteúdo não atingiu a data de início e ainda não está disponível." id="0xE1CCB7A5" />
   <string src="Esse aplicativo não atingiu a data de início e ainda não está disponível." id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="Não é possível iniciar esse aplicativo.&#xA;Faça o download do aplicativo novamente da [PS Store] na [Lista de downloads]." id="0x1DF465B7" />
   <string src="Vá até a tela principal, selecione [Configurações] &gt; [PlayStation™Network] &gt; [Ativação do sistema], ative esse sistema e instale o aplicativo. Você pode instalar o aplicativo selecionando a notificação desse aplicativo na lista de notificações." id="0xC1223B2B" />
   <string src="Não é possível iniciar esse aplicativo.&#xA;Outro jogador é proprietário desse aplicativo." id="0x3CD248DC" />
-  <string src="Inicie uma sessão na PlayStation™Network para usar esse aplicativo." id="0xF7B36199" />
+  <string src="Inicie uma sessão na PlayStation™Network para usar esse aplicativo." id="msg_error_application_signin_required" />
   <string src="Não foi possível restaurar os dados salvos.&#xA;&#xA;Para iniciar esse aplicativo, exclua seus dados salvos. Se você excluir os dados salvos, terá que iniciar o aplicativo desde o começo.&#xA;Deseja excluir os dados salvos?" id="0x3367D528" />
   <string src="Um arquivo no cartão PS Vita está corrompido." id="0x33045A31" />
   <string src="Não foi possível ativar esse sistema.&#xA;A sua conta já tem %1 dispositivos portáteis ativados para conteúdos de jogo. Para ativar esse sistema, primeiro é preciso desativar um desses outros dispositivos portáteis. Para saber detalhes, consulte o guia do usuário." id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="Não foi possível localizar o aplicativo." id="0x351AC947" />
   <string src="Não há nenhum cartão de memória inserido." id="msg_error_no_mc" />
   <string src="Não há cartão de memória inserido.&#xA;O seu progresso nesse aplicativo não será salvo.&#xA;Você não pode inserir um cartão de memória enquanto estiver usando um aplicativo.&#xA;&#xA;Deseja iniciar esse aplicativo mesmo assim?" id="0x93B8400D" />
-  <string src="Ocorreu um erro no seguinte aplicativo." id="0x6EC23E40" />
-  <string src="Ocorreu um erro no software de sistema." id="0xBA7C7BCE" />
+  <string src="Ocorreu um erro no seguinte aplicativo." id="msg_error_occurred_following_application" />
+  <string src="Ocorreu um erro no software de sistema." id="msg_error_occurred_system_software" />
   <string src="O uso desse aplicativo não é permitido devido ao controle parental." id="0x073B4655" />
   <string src="O uso desse conteúdo não é permitido devido ao controle parental." id="0x0305CB59" />
   <string src="Não foi possível ativar esse sistema.&#xA;A sua conta já tem %1 dispositivos ativados para PlayStation®Mobile. Para ativar esse sistema, primeiro é preciso desativar um desses outros dispositivos. Para saber detalhes, consulte o guia do usuário." id="0x71FCAB00" />

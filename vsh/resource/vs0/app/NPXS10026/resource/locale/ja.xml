@@ -9,7 +9,7 @@
   <string src="バックアップ" id="msg_backup" />
   <string src="バックアップしました。" id="0x8EA41287" />
   <string src="バックアップしました。&#xA;一部のファイルは壊れていたため、バックアップできませんでした。" id="0x5985F47A" />
-  <string src="本機のメモリーカードや本体メモリーに保存されたデータを、接続した機器にバックアップしますか？" id="0x63B78BCE" />
+  <string src="本機のメモリーカードや本体メモリーに保存されたデータを、接続した機器にバックアップしますか？" id="msg_backup_conf" />
   <string src="これ以上のバックアップファイルは保存できません。&#xA;以下のファイルを上書きします。&#xA;よろしいですか？" id="0x44106B8B" />
   <string src="バックアップユーティリティー" id="msg_backup_utility" />
   <string src="本機のメモリーカードや本体メモリーに保存されたデータを、接続した機器にバックアップします。バックアップファイルを他のPS VitaまたはPS TVにリストアした場合には、一部のコンテンツのご利用が制限される場合があります。詳しくはユーザーズガイドをご覧ください。" id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="リストア中です...&#xA;リストア中は絶対に電源を切ったり、メモリーカードを抜いたりしないでください。また、ネットワーク接続が切断されないように注意してください。" id="0xAAE791B5" />
   <string src="バックアップをキャンセルしますか？" id="0x9F0E1923" />
   <string src="リストアをキャンセルしますか？" id="0x699CB777" />
-  <string src="変更" id="0xC42E7497" />
+  <string src="変更" id="msg_change_vb" />
   <string src="すべて解除" id="msg_clear_all" />
   <string src="使用中のすべてのアプリケーションを終了します。&#xA;よろしいですか？" id="msg_close_applications_conf" />
   <string src="パソコンと接続する" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="Eメール" id="msg_email" />
   <string src="データをバックアップできませんでした。" id="0xCA5D7A4B" />
   <string src="データをバックアップできませんでした。&#xA;接続された記録メディアに保存できるファイルのサイズに上限があります。" id="0x1757778A" />
-  <string src="電池残量が少なくなっています。&#xA;ACアダプターを接続して充電してから、この操作をすることをおすすめします。" id="0x164188BF" />
+  <string src="電池残量が少なくなっています。&#xA;ACアダプターを接続して充電してから、この操作をすることをおすすめします。" id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="nasne™と接続できませんでした。" id="0xA10A32B5" />
   <string src="nasne™と接続できませんでした。&#xA;nasne™で本機のためのデータベースを作成中です。" id="0x8ACFBFAA" />
   <string src="パソコンの記録メディアと接続できませんでした。" id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="リストア(復元)" id="msg_restore" />
   <string src="バックアップファイルをリストアしましたが、以下のアプリケーションでいくつかのコンテンツをリストアできなかった可能性があります。" id="0xE1B8E5D3" />
   <string src="セーブデータ" id="msg_saveddata" />
-  <string src="残り %1秒" id="0x95954687" />
+  <string src="残り %1秒" id="msg_seconds_left_variable" />
   <string src="セーブデータを選ぶ" id="0x093BE117" />
   <string src="サインインID" id="msg_signin_id" />
   <string src="サイズ" id="msg_size" />

@@ -38,7 +38,7 @@
   <string src="Apparaat registreren" id="msg_register_device" />
   <string src="Het apparaat is geregistreerd." id="0x1261602B" />
   <string src="Het apparaat dat je verbindt, moet geregistreerd zijn op dit systeem." id="0x13F923AB" />
-  <string src="Registreren" id="0x2225E0F2" />
+  <string src="Registreren" id="msg_register_vb" />
   <string src="Bezig met registreren...&#xA;Een ogenblik geduld." id="msg_registering" />
   <string src="Selecteer het apparaat waarmee verbinding gemaakt moet worden." id="msg_select_device" />
   <string src="Selecteer de methode om verbinding met het apparaat te maken." id="0x1A651D5E" />

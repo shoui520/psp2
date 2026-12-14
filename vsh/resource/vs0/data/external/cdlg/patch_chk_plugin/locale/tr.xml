@@ -5,7 +5,7 @@
   <string src="Bu uygulamanın en son sürümü önceden kuruldu." id="0xA7CA1358" />
   <string src="Uygulama güncelleme dosyası indiriliyor...&#xA;İndirmenin ilerleyişini bildirim listesinden kontrol edebilirsiniz." id="0x9DB77422" />
   <string src="Devam" id="0xE575FEFD" />
-  <string src="İndir" id="0xA3C8EA77" />
+  <string src="İndir" id="msg_download_vb" />
   <string src="Uygulama güncelleme dosyası indiriliyor...&#xA;İndirme tamamlandıktan sonra, LiveArea™ ekranına geri dönmeniz ve uygulamayı güncellemeniz gerekir.&#xA;LiveArea™ ekranındaki güncelleme simgesini kullanarak uygulamayı güncelleyebilirsiniz." id="0x16C20204" />
   <string src="İndirilemedi.&#xA;Şu anda başka içerik indiremezsiniz. Lütfen biraz bekleyin ve indirmeyi tekrar deneyin." id="0x162E8F16" />
   <string src="İndirilemedi.&#xA;Hafıza kartında yeterli boş alan yok. Hafıza kartında en az %1 boş alan oluşturun ve ardından tekrar indirmeyi deneyin." id="0x14CAE26F" />
@@ -13,7 +13,7 @@
   <string src="Hafıza kartı takılı değil." id="msg_error_no_mc" />
   <string src="Bunu yapmak için oynadığınız oyundan çıkmanız gerekir." id="0x26FCB046" />
   <string src="Tekrar Dene" id="msg_retry_vb" />
-  <string src="Başlat" id="0xDB6A2C26" />
+  <string src="Başlat" id="msg_start_vb" />
   <string src="Bu uygulamayı güncellemek için sistem yazılım güncellemesi gerekir. Uygulamayı güncellemeyi iptal etmek ve sistem yazılımını güncellemek istiyor musunuz?" id="0xAC710A16" />
   <string src="Bu uygulama için güncelleme dosyası indirildi.&#xA;Uygulamayı kapatarak güncelleme yapmak istiyor musunuz?" id="0x382B7C4E" />
   <string src="Güncelle" id="msg_update_vb" />

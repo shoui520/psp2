@@ -4,12 +4,12 @@
   <string src="Dispositivos" id="msg_accessories" />
   <string src="Atrás" id="msg_back" />
   <string src="Eliminar diccionario de aprendizaje automático" id="msg_clear_learning_dictionary" />
-  <string src="Si eliminas el diccionario de aprendizaje automático, se perderán las palabras que fueron añadidas de manera automática por el sistema." id="0xD894E452" />
-  <string src="Eliminar" id="0xD33E7243" />
+  <string src="Si eliminas el diccionario de aprendizaje automático, se perderán las palabras que fueron añadidas de manera automática por el sistema." id="msg_clear_learning_dictionary_conf" />
+  <string src="Eliminar" id="msg_clear_vb" />
   <string src="El sistema cerrará todas las aplicaciones en uso.&#xA;¿Quieres continuar?" id="msg_close_applications_conf" />
   <string src="Fecha y hora" id="msg_date_time" />
   <string src="Desactivación completada." id="0xE42FC6C5" />
-  <string src="No se ha podido limpiar diccionario de aprendizaje automático." id="0xE9DE113C" />
+  <string src="No se ha podido limpiar diccionario de aprendizaje automático." id="msg_error_clear_learning_dictionary" />
   <string src="No se ha podido formatear." id="msg_error_format" />
   <string src="No se ha podido formatear.&#xA;El sistema se reiniciará." id="0xD74FBAA8" />
   <string src="No hay ninguna tarjeta de memoria insertada." id="msg_error_no_mc" />
@@ -18,13 +18,13 @@
   <string src="Todos los datos de la tarjeta de memoria se eliminarán.&#xA;¿Seguro que quieres continuar?" id="0xBFC9F606" />
   <string src="Si formateas una tarjeta de memoria, se eliminarán todos los datos de la tarjeta de memoria." id="0x5246DD9E" />
   <string src="Formatear" id="msg_format_restore" />
-  <string src="Formatear" id="0x7C91B1AA" />
+  <string src="Formatear" id="msg_format_vb" />
   <string src="Formato completado.&#xA;El sistema se reiniciará." id="0xDBCD0C43" />
   <string src="Formateando...&#xA;No extraigas la tarjeta de memoria ni apagues el sistema." id="0xA5B3C266" />
   <string src="Pantalla de inicio" id="msg_home_screen" />
   <string src="Tarjeta de memoria interna" id="msg_internal_memory_card" />
   <string src="Idioma" id="msg_language" />
-  <string src="Se ha eliminado el diccionario de aprendizaje automático." id="0x736EBEF3" />
+  <string src="Se ha eliminado el diccionario de aprendizaje automático." id="msg_learning_dictionary_cleared" />
   <string src="Datos de ubicación" id="msg_location_data" />
   <string src="Red" id="msg_network" />
   <string src="Siguiente" id="msg_next" />
@@ -36,14 +36,14 @@
   <string src="El sistema se reiniciará." id="msg_restart_system" />
   <string src="Restaurar ajustes" id="msg_restore_settings" />
   <string src="Los ajustes volverán a sus valores predeterminados.&#xA;¿Seguro que quieres continuar?" id="msg_restore_settings_conf" />
-  <string src="Si restauras los ajustes, las siguientes opciones volverán a sus valores predeterminados." id="0x758DBD23" />
+  <string src="Si restauras los ajustes, las siguientes opciones volverán a sus valores predeterminados." id="msg_restore_settings_info" />
   <string src="Restaurar el sistema" id="msg_restore_system" />
   <string src="Los siguientes ajustes volverán a sus valores predeterminados y se eliminarán los datos del almacenamiento del sistema.&#xA;¿Seguro que quieres continuar?" id="msg_restore_system_conf" />
   <string src="El sistema está activado con una cuenta Sony Entertainment Network. Si restauras el sistema, no podrás desactivarlo más tarde.&#xA;&#xA;¿Quieres desactivar el sistema antes de restaurarlo?" id="0x36194D69" />
-  <string src="Si restauras el sistema, los siguientes ajustes volverán a sus valores predeterminados y se eliminarán los datos del almacenamiento del sistema." id="0xF84A5CC3" />
-  <string src="Restaurar" id="0xC87291EE" />
+  <string src="Si restauras el sistema, los siguientes ajustes volverán a sus valores predeterminados y se eliminarán los datos del almacenamiento del sistema." id="msg_restore_system_info" />
+  <string src="Restaurar" id="msg_restore_vb" />
   <string src="Restauración completada.&#xA;¿Quieres formatear también la tarjeta de memoria?" id="0x635CAC6F" />
-  <string src="Restauración completada.&#xA;El sistema se reiniciará." id="0x141C70C5" />
+  <string src="Restauración completada.&#xA;El sistema se reiniciará." id="msg_restored_restart_system" />
   <string src="Restaurando...&#xA;No apagues el sistema." id="msg_restoring_notice" />
   <string src="Sonido y pantalla" id="msg_sound_display" />
   <string src="Pantalla inicial" id="msg_start_screen" />

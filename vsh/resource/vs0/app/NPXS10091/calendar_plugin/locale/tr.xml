@@ -2,7 +2,7 @@
 <stringset>
   <string src="Hesap" id="msg_account" />
   <string src="Bir CalDAV hesabı ekleyin." id="msg_add_caldav_account" />
-  <string src="Takvim Ekle" id="0x8117D1CC" />
+  <string src="Takvim Ekle" id="msg_add_calender" />
   <string src="Etkinlik ekleyeceğiniz kutuya basılı tutun." id="0xDEBE7753" />
   <string src="Etkinlik ekleyeceğiniz kutuyu seçin ve eklemek için %1 düğmesine basılı tutun." id="0x1AE65E2F" />
   <string src="Favorilerden Sil" id="0xB97FED8B" />
@@ -15,15 +15,15 @@
   <string src="Uygulama" id="msg_application" />
   <string src="Tekrar İzin Ver" id="0xA6FD1D6D" />
   <string src="Geri" id="msg_back" />
-  <string src="・" id="0x2537055E" />
+  <string src="・" id="msg_bullet" />
   <string src="Sağlayıcıları bu hizmetleri sonlandırdığı için aşağıdaki takvimler silindi." id="0x3AFE7DC3" />
-  <string src="Takvim" id="0xA7FFF65F" />
+  <string src="Takvim" id="msg_calender" />
   <string src="Takvim Rengi" id="0x2E1DB659" />
   <string src="Bu sistemde takvimler kaydedin ve yönetin." id="0x745CC50A" />
   <string src="PlayStation® ile ilgili etkinlikleri takviminizde görüntüleyin." id="0x2B4B0E29" />
   <string src="Kullandığınız takvim hizmetleri ile senkronize edin." id="0x0D0202D2" />
   <string src="Takvimleri Yönet" id="0x1569EBCF" />
-  <string src="Takvim Hizmetleri" id="0xD36DCC00" />
+  <string src="Takvim Hizmetleri" id="msg_calender_services" />
   <string src="Takvim Hizmetleri (Google)" id="0xE21F95C2" />
   <string src="Takvim Hizmetleri (Diğer)" id="0x33786187" />
   <string src="Bu Sisteme Kaydedilecek Takvim" id="0xE29970D6" />
@@ -50,7 +50,7 @@
   <string src="Düzenle" id="msg_edit_vb" />
   <string src="Bitiş" id="msg_ends" />
   <string src="Bu sisteme kaydedilecek takvim için Özel, İş veya Kişisel gibi bir ad girin." id="0x370C09F6" />
-  <string src="Çevrimiçi kimlik girin." id="0x5705C250" />
+  <string src="Çevrimiçi kimlik girin." id="msg_enter_onlineid" />
   <string src="CalDAV hesabının şifresini girin." id="msg_enter_password_caldav" />
   <string src="Takvim uygulama veritabanı bozuk.&#xA;Veritabanını biçimlendirmek istiyor musunuz?" id="0x90EB8549" />
   <string src="Aynı adı taşıyan bir takvim zaten var." id="0x7C6117D9" />
@@ -61,7 +61,7 @@
   <string src="Bu etkinlik artık yok." id="0x9868C67E" />
   <string src="Daha fazla etkinlik eklenemiyor." id="0x33E7232D" />
   <string src="Girdiğiniz bilgiler hatalı." id="msg_error_information_incorrect" />
-  <string src="Şu çevrimiçi kimlik kayıtlı değil.&#xA;Doğru çevrimiçi kimliği girdiğinizden emin olun." id="0x74D14C19" />
+  <string src="Şu çevrimiçi kimlik kayıtlı değil.&#xA;Doğru çevrimiçi kimliği girdiğinizden emin olun." id="msg_error_message_wrong_online_id" />
   <string src="Bu uygulamayı kullanmak için hafıza kartına ihtiyacınız var." id="0x5197ACEA" />
   <string src="Bir hata oluştu." id="msg_error_occurred" />
   <string src="Şu takvim hizmetleriyle senkronize edilemedi:" id="0xB80B2EA0" />
@@ -88,7 +88,7 @@
   <string src="Google" id="msg_google" />
   <string src="Bilgi" id="msg_information" />
   <string src="Başlangıç Ayarları" id="msg_initial_setup" />
-  <string src="Başlangıç ayarları tamamlandı." id="0xA8AEBA2F" />
+  <string src="Başlangıç ayarları tamamlandı." id="msg_initial_setup_completed" />
   <string src="Hafıza kartında başka PS Vita sisteminin veya PS TV sisteminin takvim uygulama veritabanı kayıtlı.&#xA;Bu hafıza kartıyla [Takvim] kullanmak için takvim uygulama veritabanını bu hafıza kartında biçimlendirmeniz gerekir.&#xA;Veritabanını biçimlendirmek istiyor musunuz?" id="0xF12FEFAE" />
   <string src="Hafıza kartında yeterli boş alan yok." id="msg_mc_full" />
   <string src="%1 Dakika Kaldı" id="msg_minutes_left_variable" />
@@ -115,8 +115,8 @@
   <string src="Yeni" id="msg_new" />
   <string src="İleri" id="msg_next" />
   <string src="Hayır" id="msg_no" />
-  <string src="Takvim yok." id="0x5DD71CE2" />
-  <string src="Etkinlik yok." id="0x61A2FCDD" />
+  <string src="Takvim yok." id="msg_no_calendar" />
+  <string src="Etkinlik yok." id="msg_no_events" />
   <string src="Eşleşen sonuç yok." id="msg_no_matching_results" />
   <string src="Yok" id="msg_none" />
   <string src="Bildirim" id="0xBA6188D7" />
@@ -126,10 +126,10 @@
   <string src="1 Saat Önce" id="0x0989E4AB" />
   <string src="1 Saat Önce" id="msg_one_hour_before" />
   <string src="Çevrimiçi Kimlik" id="msg_online_id" />
-  <string src="3 ila 16 karakter girin." id="0xE38ABDC6" />
-  <string src="Harf, rakam, kısa çizgi (-) ve alt çizgi (_) kullanabilirsiniz." id="0xF95C5E43" />
-  <string src="İlk karakter harf olmalıdır." id="0x780F5C22" />
-  <string src="Şifrenizi çevrimiçi kimlik olarak kullanmayın." id="0x27C40C12" />
+  <string src="3 ila 16 karakter girin." id="msg_online_id_notice12" />
+  <string src="Harf, rakam, kısa çizgi (-) ve alt çizgi (_) kullanabilirsiniz." id="msg_online_id_notice2" />
+  <string src="İlk karakter harf olmalıdır." id="msg_online_id_notice3" />
+  <string src="Şifrenizi çevrimiçi kimlik olarak kullanmayın." id="msg_online_id_notice7" />
   <string src="Diğer" id="msg_other" />
   <string src="Grup" id="msg_party_party" />
   <string src="Yer" id="msg_place" />
@@ -141,7 +141,7 @@
   <string src="Yeni!&#xA;PlayStation® ile İlgili Etkinlikler" id="0xDE64C427" />
   <string src="PlayStation®Store" id="0x444B9D9F" />
   <string src="Şifre" id="msg_pw" />
-  <string src="Lütfen çevrimiçi kimliği aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" id="0x61E9A49C" />
+  <string src="Lütfen çevrimiçi kimliği aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" id="msg_reenter_online_id_conditions" />
   <string src="Bu etkinliğin tekrarlarını da silmek istiyor musunuz?" id="0x5B00DD35" />
   <string src="Tekrar" id="0x1EB983BE" />
   <string src="Ct" id="msg_saturday_1letter" />
@@ -165,7 +165,7 @@
   <string src="Pa" id="msg_sunday_1letter" />
   <string src="Paz" id="msg_sunday_3letters" />
   <string src="Pazar" id="msg_sunday_cap" />
-  <string src="Takvim Hizmetleriyle Senkronize Et" id="0x738EE19E" />
+  <string src="Takvim Hizmetleriyle Senkronize Et" id="msg_sync_with_calender_services" />
   <string src="Takvim Hizmetleriyle Otomatik Olarak Senkronize Et" id="msg_sync_with_calender_services_automatically" />
   <string src="Senkronize ediliyor..." id="msg_syncing" />
   <string src="Bu uygulama ile aşağıdaki eylemleri gerçekleştirebilirsiniz:" id="0xCEB795D7" />

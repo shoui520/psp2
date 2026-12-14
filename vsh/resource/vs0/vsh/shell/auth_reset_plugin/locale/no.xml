@@ -3,7 +3,7 @@
   <string src="Har du glemt sikkerhetskoden din?" id="msg_forgot_your_passcode" />
   <string src="Gjenopprett dette systemet" id="msg_restore_system" />
   <string src="Innstillingene vil bli gjenopprettet til standardverdier, og alle data i systemminnet vil bli slettet.&#xA;Er du sikker på at du vil fortsette?" id="msg_restore_system_conf" />
-  <string src="Gjenoppretting fullført.&#xA;Dette systemet vil starte på nytt." id="0x141C70C5" />
+  <string src="Gjenoppretting fullført.&#xA;Dette systemet vil starte på nytt." id="msg_restored_restart_system" />
   <string src="Gjenoppretter...&#xA;Slå ikke av systemet." id="msg_restoring_notice" />
   <string src="Hvis du glemmer sikkerhetskoden din, må du gjenopprette dette systemet for å låse opp skjermen." id="0x2EFA0C22" />
   <string src="Kan ikke låse opp skjermen.&#xA;Vennligst prøv igjen senere." id="0xAD2E8AB4" />

@@ -2,12 +2,12 @@
 <stringset>
   <string src="Annulla" id="msg_cancel_vb" />
   <string src="Annullamento in corso...&#xA;Attendi." id="msg_canceling" />
-  <string src="I dati sono danneggiati." id="0x0176210C" />
+  <string src="I dati sono danneggiati." id="msg_error_data_corrupted" />
   <string src="Impossibile ottenere dati sulla posizione.&#xA;Devi connettere il sistema PS Vita a Internet.&#xA;&#xA;Impossibile ottenere i dati sulla posizione in zone senza servizi di ricerca Wi-Fi." id="0x1F2B913E" />
   <string src="Impossibile ottenere dati sulla posizione.&#xA;Devi connettere il sistema PS Vita a Internet o uscire all'aperto dove l'interferenza è minima.&#xA;L'ottenimento dei dati sulla posizione senza una connessione Internet potrebbe richiedere diversi minuti." id="0xA249FC93" />
   <string src="Si è verificato un errore." id="msg_error_occurred" />
-  <string src="Questo servizio non è più disponibile." id="0x57F1E4C6" />
-  <string src="Questo servizio è in fase di manutenzione." id="0xD679B275" />
+  <string src="Questo servizio non è più disponibile." id="msg_error_this_service_closed" />
+  <string src="Questo servizio è in fase di manutenzione." id="msg_error_this_service_maintenance" />
   <string src="Dati sulla posizione" id="msg_location_data" />
   <string src="Per ottenere i dati sulla posizione, devi accedere alla schermata principale e selezionare [Impostazioni] &gt; [Rete] &gt; [Impostazioni Wi-Fi] e attivare [Wi-Fi]." id="0x7EBE715A" />
   <string src="1 miglio" id="msg_near_1_mile" />

@@ -7,7 +7,7 @@
   <string src="Prioriter chat-lyd for [Gruppe]" id="msg_chat_prioritize_party" />
   <string src="Hvis du slår denne innstillingen på, vil chat-lyd inngang og utgang fra andre programmer bli deaktivert når du er i en gruppe.&#xA;Mens du bruker et annet program, kan du endre denne innstillingen ved å trykke på PS-knappen til menyen vises." id="0x5A221362" />
   <string src="Sjekker statusen av spilløkten...&#xA;Vennligst vent." id="0x078246E7" />
-  <string src="Velg hvem som kan delta i denne gruppen." id="0xB750561C" />
+  <string src="Velg hvem som kan delta i denne gruppen." id="msg_choose_who_join_party" />
   <string src="Slett alle" id="msg_clear_all" />
   <string src="Koble til nettverk" id="msg_connect_to_network" />
   <string src="Opprett en gruppe" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="Gruppen du har valgt eksisterer ikke lenger." id="0xC3B97034" />
   <string src="Gruppen du har valgt er full." id="0xC357A8F1" />
   <string src="Kunne ikke koble til PlayStation™Network." id="0xCFF4C187" />
-  <string src="Kunne ikke sende meldingen." id="0x2C7000CB" />
+  <string src="Kunne ikke sende meldingen." id="msg_error_send_message" />
   <string src="Favoritter og historikk" id="0xE455AED0" />
   <string src="Venner" id="msg_friends" />
   <string src="Venners venner" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="Inviter" id="msg_invite" />
   <string src="Kun inviterte spillere" id="msg_invited_players_only" />
   <string src="Vil du delta i denne gruppen?&#xA;Hvis du deltar i denne gruppen, må du forlate din nåværende gruppe." id="0x91032E34" />
-  <string src="Vil du delta i dette spillet?" id="0x9E2774FF" />
+  <string src="Vil du delta i dette spillet?" id="msg_join_this_game_conf" />
   <string src="Ble medlem" id="msg_joined" />
   <string src="Spark ut" id="msg_kick_out" />
-  <string src="Du har blitt sparket ut av denne gruppen." id="0x6F9403CF" />
+  <string src="Du har blitt sparket ut av denne gruppen." id="msg_kicked_out_party" />
   <string src="Forlat" id="msg_leave" />
   <string src="Vil du forlate denne gruppen?" id="0x252B43B6" />
-  <string src="Sendt" id="0x33C6585F" />
+  <string src="Sendt" id="msg_mail_sent" />
   <string src="Vil du delta i gruppen min?" id="0xBB416404" />
   <string src="Vil du delta i gruppen min?&#xA;%1 foreslo å invitere deg." id="0x7EAB2DBD" />
   <string src="Meldinger" id="msg_messages" />

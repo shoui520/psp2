@@ -4,10 +4,10 @@
   <string src="Sony Interactive Entertainment (&quot;SIE&quot;) willen een verslag ontvangen over het softwareprobleem dat is opgetreden op dit systeem.&#xA;Dit verslag bevat informatie over je gebruik van dit systeem evenals informatie over je hardware en software. Het kan ook persoonlijke informatie bevatten zoals informatie over je Sony Entertainment Network-account, content opgeslagen op dit systeem en je e-mailadres, indien deze informatie op het moment van het probleem in gebruik was op je systeem.&#xA;Dit verslag wordt enkel gebruikt door SIE en de ontwikkelaar van de software die in gebruik was om de kwaliteit van producten en diensten te verbeteren." id="0x90AB7CD7" />
   <string src="Als je dit probleem aan Sony Interactive Entertainment wilt melden, lees dan aandachtig de volgende informatie en selecteer [OK]." id="0x1DECDF47" />
   <string src="Wil je dit probleem melden aan Sony Interactive Entertainment?" id="0xFD98F2D1" />
-  <string src="Er is een fout opgetreden in de volgende applicatie." id="0x6EC23E40" />
-  <string src="Er is een fout opgetreden in de systeemsoftware." id="0xBA7C7BCE" />
+  <string src="Er is een fout opgetreden in de volgende applicatie." id="msg_error_occurred_following_application" />
+  <string src="Er is een fout opgetreden in de systeemsoftware." id="msg_error_occurred_system_software" />
   <string src="%1 minuten resterend" id="msg_minutes_left_variable" />
   <string src="Dit probleem melden" id="msg_report_error" />
   <string src="Het rapport is verzonden.&#xA;Bedankt voor je medewerking." id="0xBC4F1D39" />
-  <string src="%1 seconden resterend" id="0x95954687" />
+  <string src="%1 seconden resterend" id="msg_seconds_left_variable" />
 </stringset>

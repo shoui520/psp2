@@ -13,14 +13,14 @@
   <string src="若要啟用此記憶卡的[自動上傳保存資料]，需立即將保存資料上傳至線上儲存空間。" id="0x22CB7A83" />
   <string src="目前無法在底層複製。" id="msg_bg_copy_fail_copy_continue" />
   <string src="在底層複製。" id="msg_bg_copy_start" />
-  <string src="確定要取消下載嗎？" id="0x2F994F56" />
+  <string src="確定要取消下載嗎？" id="msg_cancel_content_download_conf" />
   <string src="確定要取消複製嗎？" id="msg_cancel_copy_conf" />
   <string src="確定要取消刪除嗎？" id="msg_cancel_delete_conf" />
   <string src="取消下載應用程式的更新檔案。&#xA;再次從PS3™複製此應用程式即可進行更新。" id="0x5CC9B98E" />
   <string src="若取消下載應用程式的更新檔案，複製內容也會被取消。&#xA;確定要繼續嗎？" id="0xD6F884FE" />
   <string src="確認中……" id="msg_checking" />
   <string src="全解除" id="msg_clear_all" />
-  <string src="結束下列應用程式。" id="0xDBD996D0" />
+  <string src="結束下列應用程式。" id="msg_close_following_application" />
   <string src="即將刪除您選擇的應用程式及所有相關資料（包括保存資料）。&#xA;但無法刪除PS Vita卡的應用程式。" id="0xDB90F695" />
   <string src="即將刪除您選擇的應用程式及所有相關資料。" id="0x11126D51" />
   <string src="テレビ録画保存領域も削除します。" id="0xC61971D6" />
@@ -47,7 +47,7 @@
   <string src="應用程式的更新檔案下載中……" id="0xB45C649E" />
   <string src="有權" id="msg_eligible" />
   <string src="無法自動上傳以下內容。" id="0xCCA77B2E" />
-  <string src="電池的剩餘充電量已逐漸降低。&#xA;建議連接交流電轉換器充電後，再進行此項操作。" id="0x164188BF" />
+  <string src="電池的剩餘充電量已逐漸降低。&#xA;建議連接交流電轉換器充電後，再進行此項操作。" id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="無法連接至營運商的網站。&#xA;更新期間已過，預付資料計畫可能已被解約。詳情請透過個人電腦前往營運商的網站確認。" id="0x93F3312B" />
   <string src="無法複製尚未開始提供的內容。" id="0x312E0EA9" />
   <string src="無法複製此內容。" id="msg_error_copy_content_prohibited" />
@@ -69,7 +69,7 @@
   <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
   <string src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." id="msg_error_nasne_full_variable_freespace" />
   <string src="找不到追加資料。" id="0x8E675B5C" />
-  <string src="找不到保存資料。" id="0x6C015092" />
+  <string src="找不到保存資料。" id="msg_error_no_saveddata" />
   <string src="線上儲存空間的可用容量不足。&#xA;尚需準備%1以上的可用容量。" id="0xE4F4362F" />
   <string src="無法複製。&#xA;已超過線上儲存空間可保存的內容數量上限。" id="0x0F5F3AC8" />
   <string src="個人電腦的可用容量不足。" id="msg_error_pc_full" />
@@ -101,7 +101,7 @@
   <string src="記憶卡的可用容量不足。" id="msg_mc_full" />
   <string src="記憶卡的可用容量不足。&#xA;尚需準備%1以上的可用容量。" id="msg_mc_full_variable_freespace" />
   <string src="剩下 %1分鐘" id="msg_minutes_left_variable" />
-  <string src="%1分鐘" id="0x04A9BD22" />
+  <string src="%1分鐘" id="msg_minutes_variable" />
   <string src="名稱" id="msg_name" />
   <string src="nasne™ System" id="msg_nasne" />
   <string src="nasne™ System → This System" id="0x99118D6F" />
@@ -145,7 +145,7 @@
   <string src="保存資料(PS Vita)" id="0x69AA1E47" />
   <string src="* 此保存資料用於以下應用程式。" id="0x961B23F2" />
   <string src="此保存資料為以下的應用程式所使用。一旦複製，即會覆寫這些應用程式的保存資料。" id="0xAB1B87A7" />
-  <string src="剩下 %1秒" id="0x95954687" />
+  <string src="剩下 %1秒" id="msg_seconds_left_variable" />
   <string src="檔案大小" id="msg_size" />
   <string src="開始" id="msg_starts" />
   <string src="開始 %1" id="0xE44D3DA0" />

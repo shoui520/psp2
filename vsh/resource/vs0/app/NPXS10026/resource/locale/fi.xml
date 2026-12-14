@@ -9,7 +9,7 @@
   <string src="Varmuuskopioi" id="msg_backup" />
   <string src="Varmuuskopiointi valmis." id="0x8EA41287" />
   <string src="Varmuuskopiointi valmis.&#xA;Jotkin tiedostot ovat vioittuneita, eikä niitä voitu varmuuskopioida." id="0x5985F47A" />
-  <string src="Haluatko varmuuskopioida muistikortille ja tämän järjestelmän tallennustilaan tallennetut tiedot yhdistetylle laitteelle?" id="0x63B78BCE" />
+  <string src="Haluatko varmuuskopioida muistikortille ja tämän järjestelmän tallennustilaan tallennetut tiedot yhdistetylle laitteelle?" id="msg_backup_conf" />
   <string src="Ei voi tallentaa enempää varmuuskopiotiedostoja.&#xA;Järjestelmä kirjoittaa seuraavan tiedoston päälle.&#xA;Haluatko jatkaa?" id="0x44106B8B" />
   <string src="Varmuuskopiotyökalu" id="msg_backup_utility" />
   <string src="Varmuuskopioi muistikortille tämän järjestelmän tallennustilaan tallennetut tiedot yhdistetylle laitteelle. Jos palautat varmuuskopiotiedoston toiseen PS Vita- tai PS TV -järjestelmään, tietyntyyppisen sisällön käyttöä voi olla rajoitettu. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="Palautetaan ennalleen...&#xA;Älä katkaise virtaa järjestelmästä tai poista muistikorttia palauttamisen aikana. Varmista myös, ettet katkaise järjestelmän yhteyttä verkkoon." id="0xAAE791B5" />
   <string src="Haluatko peruuttaa varmuuskopioinnin?" id="0x9F0E1923" />
   <string src="Haluatko peruuttaa palauttamisen?" id="0x699CB777" />
-  <string src="Muuta" id="0xC42E7497" />
+  <string src="Muuta" id="msg_change_vb" />
   <string src="Tyhjennä kaikki" id="msg_clear_all" />
   <string src="Järjestelmä sulkee kaikki käytössä olevat sovellukset.&#xA;Haluatko jatkaa?" id="msg_close_applications_conf" />
   <string src="Muodosta yhteys tietokoneeseen" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="Sähköposti" id="msg_email" />
   <string src="Ei voitu varmuuskopioida tietoja." id="0xCA5D7A4B" />
   <string src="Ei voitu varmuuskopioida tietoja.&#xA;Yhdistettyyn tallennusvälineeseen tallennettavien tiedostojen kokoa on rajoitettu." id="0x1757778A" />
-  <string src="Akun varaus on alhainen.&#xA;Suosittelemme, että yhdistät muuntajan akkuun ja lataat akun, ennen kuin suoritat tämän toimenpiteen." id="0x164188BF" />
+  <string src="Akun varaus on alhainen.&#xA;Suosittelemme, että yhdistät muuntajan akkuun ja lataat akun, ennen kuin suoritat tämän toimenpiteen." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="Ei saatu yhteyttä tietokoneella olevaan tallennusvälineeseen." id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="Palauta ennalleen" id="msg_restore" />
   <string src="Järjestelmä palautettiin varmuuskopiotiedoista, mutta osaa seuraavien sovelluksien sisällöstä ei voitu palauttaa." id="0xE1B8E5D3" />
   <string src="Tallennetut tiedot" id="msg_saveddata" />
-  <string src="%1 sekuntia jäljellä" id="0x95954687" />
+  <string src="%1 sekuntia jäljellä" id="msg_seconds_left_variable" />
   <string src="Valitse tallennetut tiedot" id="0x093BE117" />
   <string src="Sisäänkirjautumistunnus" id="msg_signin_id" />
   <string src="Koko" id="msg_size" />

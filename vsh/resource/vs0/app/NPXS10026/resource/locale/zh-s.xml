@@ -9,7 +9,7 @@
   <string src="备份" id="msg_backup" />
   <string src="备份完毕。" id="0x8EA41287" />
   <string src="备份完毕。&#xA;部分文件已毁损，无法备份。" id="0x5985F47A" />
-  <string src="要将本主机的存储卡或主机内存内保存的数据，备份至连接的设备吗？" id="0x63B78BCE" />
+  <string src="要将本主机的存储卡或主机内存内保存的数据，备份至连接的设备吗？" id="msg_backup_conf" />
   <string src="已无法保存更多备份文件。&#xA;将覆盖下列文件。&#xA;要继续吗？" id="0x44106B8B" />
   <string src="备份工具" id="msg_backup_utility" />
   <string src="将本主机的存储卡或主机内存保存的数据，备份至连接的设备。若在其它PS Vita或PS TV还原备份文件，部分内容在使用时可能受限。详情请参阅用户指南。" id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="正在还原…&#xA;还原中请勿关闭主机电源，或拔除存储卡。此外，请注意不要切断网络连接。" id="0xAAE791B5" />
   <string src="要取消备份吗？" id="0x9F0E1923" />
   <string src="要取消还原吗？" id="0x699CB777" />
-  <string src="变更" id="0xC42E7497" />
+  <string src="变更" id="msg_change_vb" />
   <string src="全部清除" id="msg_clear_all" />
   <string src="将关闭所有使用中的应用程序。&#xA;要继续吗？" id="msg_close_applications_conf" />
   <string src="连接至电脑" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="Email" id="msg_email" />
   <string src="无法备份数据。" id="0xCA5D7A4B" />
   <string src="无法备份数据。&#xA;可保存至连接的存储设备的文件大小有上限。" id="0x1757778A" />
-  <string src="电池电量低。&#xA;建议连接交流电源转接器充电后，再进行此项操作。" id="0x164188BF" />
+  <string src="电池电量低。&#xA;建议连接交流电源转接器充电后，再进行此项操作。" id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="无法与电脑的存储设备连接。" id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="还原" id="msg_restore" />
   <string src="已还原备份数据，但以下应用程序的部分内容可能未正常还原。" id="0xE1B8E5D3" />
   <string src="保存数据" id="msg_saveddata" />
-  <string src="剩余 %1秒" id="0x95954687" />
+  <string src="剩余 %1秒" id="msg_seconds_left_variable" />
   <string src="选择保存数据" id="0x093BE117" />
   <string src="登陆ID" id="msg_signin_id" />
   <string src="大小" id="msg_size" />

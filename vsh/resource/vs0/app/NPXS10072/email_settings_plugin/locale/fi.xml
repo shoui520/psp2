@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Lisää sähköpostitili" id="msg_add_email_account" />
-  <string src="Lisää sähköpostiosoitteeni piilokopioksi" id="0x7EAF63E1" />
+  <string src="Lisää sähköpostiosoitteeni piilokopioksi" id="msg_add_email_as_bcc" />
   <string src="Lisäasetukset" id="msg_advanced_settings" />
   <string src="APOP" id="msg_apop" />
   <string src="Määritä kansiot" id="msg_assign_folders" />
@@ -12,14 +12,14 @@
   <string src="CRAM-MD5" id="msg_cram_md5" />
   <string src="Jos poistat tämän sähköpostitilin, myös siihen liittyvät viestit poistetaan tältä muistikortilta.&#xA;Haluatko jatkaa?" id="0xC2FF2112" />
   <string src="Poista myös palvelimelta [Roskakori]-kansiosta poistamisen yhteydessä" id="0x8A4DCEEB" />
-  <string src="Poista tämä sähköpostili" id="0xB46D9BCB" />
+  <string src="Poista tämä sähköpostili" id="msg_delete_this_account" />
   <string src="Jos määrität palvelimella olevan kansion, muistikortille [%1]-kansioon tallennetut viestit poistetaan.&#xA;Haluatko jatkaa?" id="0x57761897" />
   <string src="Poistetaan...&#xA;Älä poista muistikorttia tai sammuta järjestelmää." id="msg_deleting_notice" />
   <string src="DIGEST-MD5" id="msg_digest_md5" />
   <string src="Sähköpostitili on lisätty.&#xA;&#xA;Haluatko synkronoida yhteystiedot tämän tilin palvelimen kanssa?&#xA;Voit muuttaa tätä asetusta milloin tahansa yhteystietoluettelon kohdassa [CardDAV-asetukset]." id="0xED096C8B" />
   <string src="Sähköpostiosoite" id="msg_email_address" />
-  <string src="Sähköpostitilejä ei voi enää lisätä." id="0xA7B8883B" />
-  <string src="Syötetyt tiedot ovat virheellisiä.&#xA;Tarkista, että olet antanut oikean sähköpostiosoitteen." id="0x2C0753DA" />
+  <string src="Sähköpostitilejä ei voi enää lisätä." id="msg_error_email_account_over" />
+  <string src="Syötetyt tiedot ovat virheellisiä.&#xA;Tarkista, että olet antanut oikean sähköpostiosoitteen." id="msg_error_incorrect_information_email_address" />
   <string src="Syöttämäsi tiedot ovat virheellisiä." id="msg_error_information_incorrect" />
   <string src="Tämä CardDAV-tili on jo lisätty." id="0xA80498C0" />
   <string src="Tämä sähköpostitili on jo lisätty." id="msg_error_this_email_account_already_added" />
@@ -34,9 +34,9 @@
   <string src="IMAP before SMTP" id="msg_imap_before_smtp" />
   <string src="LOGIN" id="0xA159A6E1" />
   <string src="Saapuneen postin asetukset" id="msg_incoming_mail_setting" />
-  <string src="Luonnokset" id="0x0838241D" />
+  <string src="Luonnokset" id="msg_mail_drafts" />
   <string src="mail.example.com" id="msg_mail_example_com" />
-  <string src="Lähetetty" id="0x33C6585F" />
+  <string src="Lähetetty" id="msg_mail_sent" />
   <string src="Muistikortti" id="msg_mc" />
   <string src="%1 minuuttia jäljellä" id="msg_minutes_left_variable" />
   <string src="Nimi" id="msg_name" />
@@ -51,8 +51,8 @@
   <string src="Portti" id="msg_port" />
   <string src="Ensisijainen sähköpostitili" id="msg_primary_email_account" />
   <string src="Protokolla" id="msg_protocol" />
-  <string src="Vastaanota automaattisesti" id="0x716CDCFA" />
-  <string src="%1 sekuntia jäljellä" id="0x95954687" />
+  <string src="Vastaanota automaattisesti" id="msg_recieve_automatically" />
+  <string src="%1 sekuntia jäljellä" id="msg_seconds_left_variable" />
   <string src="Asetukset" id="msg_settings" />
   <string src="Allekirjoitus" id="msg_signature" />
   <string src="smtp.example.com" id="msg_smtp_example_com" />

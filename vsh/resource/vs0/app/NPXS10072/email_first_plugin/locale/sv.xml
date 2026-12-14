@@ -14,5 +14,5 @@
   <string src="Databasen måste byggas upp på nytt.&#xA;Det kan ta några minuter att bygga upp databasen på nytt." id="0x9BBC0F9E" />
   <string src="Stäng och starta om applikationen." id="0xF0D8EAA1" />
   <string src="Formatera e-postapplikationens databas." id="0x89C2D46C" />
-  <string src="%1 sekunder kvar" id="0x95954687" />
+  <string src="%1 sekunder kvar" id="msg_seconds_left_variable" />
 </stringset>

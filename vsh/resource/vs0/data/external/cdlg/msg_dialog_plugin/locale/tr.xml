@@ -25,7 +25,7 @@
   <string src="Konum verileri alınıyor...&#xA;Lütfen bekleyin." id="msg_obtaining_location_data" />
   <string src="Fotoğraflar" id="msg_photos" />
   <string src="Tekrar Dene" id="msg_retry_vb" />
-  <string src="Hesabınızın bu uygulamanın sohbet ve mesajlaşma özelliklerini kullanmasına izin verilmiyor." id="0xA1C22C6D" />
+  <string src="Hesabınızın bu uygulamanın sohbet ve mesajlaşma özelliklerini kullanmasına izin verilmiyor." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Yaş kısıtlamaları nedeniyle bu uygulamanın PlayStation™Network özelliklerini kullanamazsınız." id="0x8F07A8DC" />
   <string src="Henüz içerik yok." id="0xE0B62D22" />
 </stringset>

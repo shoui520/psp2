@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Compare Trophies" id="msg_compare_trophies" />
-  <string src="You can compare your trophies with other players.&#xA;Choose a player from [Friends] or [Shared Play History] to compare trophies." id="0x075FAD13" />
+  <string src="You can compare your trophies with other players.&#xA;Choose a player from [Friends] or [Shared Play History] to compare trophies." id="msg_compare_trophies_info" />
   <string src="Could not connect to the server.&#xA;The trophy information saved on this system will be displayed. The trophy information that can be saved on this system is limited. It is recommended that you sync with the server regularly." id="0x3049C89F" />
   <string src="Connect to Network" id="msg_connect_to_network" />
   <string src="Details" id="msg_details" />

@@ -2,12 +2,12 @@
 <stringset>
   <string src="Cancelar" id="msg_cancel_vb" />
   <string src="Cancelando...&#xA;Aguarde." id="msg_canceling" />
-  <string src="Os dados estão corrompidos." id="0x0176210C" />
+  <string src="Os dados estão corrompidos." id="msg_error_data_corrupted" />
   <string src="Não foi possível obter dados do localização.&#xA;Você deve conectar o sistema PS Vita à Internet.&#xA;&#xA;Não é possível obter os dados de localização em áreas sem serviços de Wi-Fi no local." id="0x1F2B913E" />
   <string src="Não foi possível obter dados de localização.&#xA;Você deve conectar o sistema PS Vita à Internet ou sair ao ar livre, onde a interferência será mínima.&#xA;Pode levar vários minutos para obter os dados de localização sem uma conexão à Internet." id="0xA249FC93" />
   <string src="Ocorreu um erro." id="msg_error_occurred" />
-  <string src="Esse serviço não está mais disponível." id="0x57F1E4C6" />
-  <string src="Esse serviço está em manutenção no momento." id="0xD679B275" />
+  <string src="Esse serviço não está mais disponível." id="msg_error_this_service_closed" />
+  <string src="Esse serviço está em manutenção no momento." id="msg_error_this_service_maintenance" />
   <string src="Dados do local" id="msg_location_data" />
   <string src="Para obter dados de localização, você deve ir até a tela principal e selecionar [Configurações] &gt; [Rede] &gt; [Configurações de Wi-Fi] e depois ativar [Wi-Fi]." id="0x7EBE715A" />
   <string src="1 milha" id="msg_near_1_mile" />

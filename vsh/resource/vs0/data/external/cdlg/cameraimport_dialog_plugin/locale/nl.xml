@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Bezig met opslaan...&#xA;Een ogenblik geduld." id="0x626B14CA" />
+  <string src="Bezig met opslaan...&#xA;Een ogenblik geduld." id="msg_saving_pls_wait" />
   <string src="Wil je deze afbeelding gebruiken?" id="0x8D5A87E3" />
 </stringset>

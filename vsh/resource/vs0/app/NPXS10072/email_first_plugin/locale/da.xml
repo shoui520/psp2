@@ -14,5 +14,5 @@
   <string src="Databasen skal gendannes.&#xA;Det kan tage et stykke tid at gendanne databasen." id="0x9BBC0F9E" />
   <string src="Luk og genstart programmet." id="0xF0D8EAA1" />
   <string src="Formater e-mailprogrammets database." id="0x89C2D46C" />
-  <string src="%1 sekunder tilbage" id="0x95954687" />
+  <string src="%1 sekunder tilbage" id="msg_seconds_left_variable" />
 </stringset>

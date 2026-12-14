@@ -7,7 +7,7 @@
   <string src="대화 음성을 [파티] 우선으로 하기" id="msg_chat_prioritize_party" />
   <string src="이 설정을 켜기로 하면, 파티에 참가하고 있을 때는 다른 애플리케이션에서의 대화 음성 입력 및 출력이 비활성화됩니다.&#xA;다른 애플리케이션에서 사용하고 있을 때라도 PS 버튼을 메뉴가 표시될 때까지 눌러서 이 설정을 변경할 수 있습니다." id="0x5A221362" />
   <string src="게임 세션의 상태를 확인중입니다...&#xA;잠시 기다려 주십시오." id="0x078246E7" />
-  <string src="이 파티에 참가할 수 있는 사람을 선택해 주십시오." id="0xB750561C" />
+  <string src="이 파티에 참가할 수 있는 사람을 선택해 주십시오." id="msg_choose_who_join_party" />
   <string src="모두 해제" id="msg_clear_all" />
   <string src="네트워크에 접속하기" id="msg_connect_to_network" />
   <string src="파티 만들기" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="선택하신 파티는 더 이상 존재하지 않습니다." id="0xC3B97034" />
   <string src="선택하신 파티는 정원이 다 찼습니다." id="0xC357A8F1" />
   <string src="PlayStation™Network에 접속하지 못했습니다." id="0xCFF4C187" />
-  <string src="메시지를 전송하지 못했습니다." id="0x2C7000CB" />
+  <string src="메시지를 전송하지 못했습니다." id="msg_error_send_message" />
   <string src="즐겨찾기 &amp; 이력" id="0xE455AED0" />
   <string src="친구" id="msg_friends" />
   <string src="친구의 친구" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="초대하기" id="msg_invite" />
   <string src="초대받은 플레이어만" id="msg_invited_players_only" />
   <string src="이 파티에 참가하시겠습니까?&#xA;파티에 참가하면 현재의 파티에서 나가게 됩니다." id="0x91032E34" />
-  <string src="이 게임에 참가하시겠습니까?" id="0x9E2774FF" />
+  <string src="이 게임에 참가하시겠습니까?" id="msg_join_this_game_conf" />
   <string src="참가일" id="msg_joined" />
   <string src="추방하기" id="msg_kick_out" />
-  <string src="파티에서 추방되었습니다." id="0x6F9403CF" />
+  <string src="파티에서 추방되었습니다." id="msg_kicked_out_party" />
   <string src="나가기" id="msg_leave" />
   <string src="파티에서 나가시겠습니까?" id="0x252B43B6" />
-  <string src="보낸메일함" id="0x33C6585F" />
+  <string src="보낸메일함" id="msg_mail_sent" />
   <string src="나의 파티에 참가하시겠습니까?" id="0xBB416404" />
   <string src="나의 파티에 참가하시겠습니까?&#xA;%1님이 초대를 권했습니다." id="0x7EAB2DBD" />
   <string src="메시지" id="msg_messages" />

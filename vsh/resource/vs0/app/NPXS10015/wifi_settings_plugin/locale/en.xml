@@ -8,7 +8,7 @@
   <string src="Press and hold the &quot;AOSS Button&quot; of the access point until the AOSS indicator starts blinking.&#xA;If you don't press the button within 2 minutes, the operation will be canceled." id="0x04FCB32B" />
   <string src="Access Points" id="msg_ap" />
   <string src="Displays saved access points and nearby access points." id="msg_ap_info" />
-  <string src="Enter the password for the access point." id="0x8C361518" />
+  <string src="Enter the password for the access point." id="msg_ap_password_enter" />
   <string src="Saving complete." id="0xA1A3E3D7" />
   <string src="Saving complete.&#xA;The access point will restart. It may take some time for the access point to be ready." id="0xA99C2AAB" />
   <string src="Automatic" id="msg_automatic" />
@@ -21,16 +21,16 @@
   <string src="Connect a LAN cable to this system." id="0x25D12C74" />
   <string src="Connect" id="msg_connect_vb" />
   <string src="Connected. (%1)" id="msg_connected" />
-  <string src="Connected in ad hoc mode." id="0xB067F014" />
+  <string src="Connected in ad hoc mode." id="msg_connected_adhoc" />
   <string src="Connecting... (%1)" id="msg_connecting" />
-  <string src="Connecting to the access point..." id="0xC692B45C" />
+  <string src="Connecting to the access point..." id="msg_connecting_ap" />
   <string src="Connection Method" id="msg_connection_method" />
   <string src="Connection Speed (Download)*" id="msg_connection_speed_download" />
-  <string src="* Connection speeds are estimates only." id="0x5A46D2FC" />
+  <string src="* Connection speeds are estimates only." id="msg_connection_speed_indemnity" />
   <string src="Connection Speed (Upload)*" id="msg_connection_speed_upload" />
-  <string src="Connection test complete." id="0x648AF0AF" />
+  <string src="Connection test complete." id="msg_connection_test_completed" />
   <string src="Default Gateway" id="msg_default_gateway" />
-  <string src="This access point will be deleted." id="0xE34F6AFB" />
+  <string src="This access point will be deleted." id="msg_delete_this_ap_conf" />
   <string src="DHCP Host Name" id="msg_dhcp_host_name" />
   <string src="DNS Settings" id="msg_dns_settings" />
   <string src="Do not automatically connect to this access point" id="msg_do_not_connect_ap_automatically" />
@@ -49,7 +49,7 @@
   <string src="The information entered is not correct.&#xA;You must enter a number from %1 to %2." id="0x41AC2D86" />
   <string src="The information entered is not correct.&#xA;The password must contain either 10 or 26 hexadecimal digits (0-9, a-f, and A-F), or 5 or 13 ASCII characters (letters, numbers, and symbols)." id="0xEB96F41C" />
   <string src="The information entered is not correct.&#xA;The password must contain either 64 hexadecimal digits (0-9, a-f, and A-F), or from 8 to 63 ASCII characters (letters, numbers, and symbols)." id="0xC3E0306A" />
-  <string src="You have entered an invalid character." id="0xD25537E8" />
+  <string src="You have entered an invalid character." id="msg_error_invalid_character" />
   <string src="You have entered an invalid character.&#xA;You must use ASCII characters (letters, numbers, and symbols)." id="0xF28B37FB" />
   <string src="You have entered an invalid character.&#xA;You must use numbers and dots (.)." id="0x8AEB7905" />
   <string src="Could not obtain an IP address within the time limit." id="0xF2A5DACD" />
@@ -82,15 +82,15 @@
   <string src="Name" id="msg_name" />
   <string src="Name:" id="0x6CB9864E" />
   <string src="NAT Type" id="msg_nat_type" />
-  <string src="If the NAT type is type 3, the network features of this system may be restricted. For details, refer to the user's guide." id="0xAC3B04D3" />
+  <string src="If the NAT type is type 3, the network features of this system may be restricted. For details, refer to the user's guide." id="msg_nat_type3_info" />
   <string src="Network" id="msg_network" />
   <string src="Next" id="msg_next" />
   <string src="None" id="msg_none" />
-  <string src="Not connected.&#xA;[Flight Mode] is on." id="0x72209FA4" />
-  <string src="Not connected.&#xA;Cannot connect to any of your saved access points." id="0x2B061434" />
+  <string src="Not connected.&#xA;[Flight Mode] is on." id="msg_not_connected_airplanemode" />
+  <string src="Not connected.&#xA;Cannot connect to any of your saved access points." id="msg_not_connected_ap_not_found" />
   <string src="Not Connected" id="0xF8D7E8CF" />
   <string src="Obtain IP Address" id="msg_obtain_ipaddress" />
-  <string src="Obtaining IP address..." id="0xDF322BF4" />
+  <string src="Obtaining IP address..." id="msg_obtaining_ipaddress" />
   <string src="Off" id="msg_off" />
   <string src="PIN:" id="0x2C798777" />
   <string src="Port" id="msg_port" />
@@ -104,7 +104,7 @@
   <string src="Rakuraku WLAN Start" id="msg_rakurakuwlanstart" />
   <string src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be canceled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0x8EB2ABD7" />
   <string src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be canceled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0xEA9809F3" />
-  <string src="The router in use may not support IP fragment packets, and some network features of this system may be restricted. For details, contact the router manufacturer." id="0xC51B5D1B" />
+  <string src="The router in use may not support IP fragment packets, and some network features of this system may be restricted. For details, contact the router manufacturer." id="msg_router_no_ipfragments_info" />
   <string src="Save Access Point Automatically" id="msg_save_ap_automatically" />
   <string src="Save Access Point Manually" id="msg_save_ap_manually" />
   <string src="Searching..." id="msg_searching" />
@@ -120,7 +120,7 @@
   <string src="Subnet Mask" id="msg_subnetmask" />
   <string src="Successful" id="msg_successful" />
   <string src="★ USB Ethernet" id="msg_tool_usb_ethernet" />
-  <string src="Type %1" id="0xE1E9CDFA" />
+  <string src="Type %1" id="msg_type_variable" />
   <string src="%1 kbps" id="0x47630BD7" />
   <string src="%1 Mbps" id="0x7D3C5C5A" />
   <string src="Use" id="msg_use" />
@@ -131,10 +131,10 @@
   <string src="WEP" id="msg_wep" />
   <string src="Wi-Fi" id="msg_wifi" />
   <string src="Wi-Fi Settings" id="msg_wifi_settings" />
-  <string src="WPA2-PSK (AES)" id="0x4820E8AD" />
-  <string src="WPA2-PSK (TKIP)" id="0xCE8D3F9E" />
-  <string src="WPA-PSK (AES)" id="0x26D7BDCB" />
-  <string src="WPA-PSK (TKIP)" id="0xF3A9C70C" />
+  <string src="WPA2-PSK (AES)" id="msg_wpa2psk_aes" />
+  <string src="WPA2-PSK (TKIP)" id="msg_wpa2psk_tkip" />
+  <string src="WPA-PSK (AES)" id="msg_wpapsk_aes" />
+  <string src="WPA-PSK (TKIP)" id="msg_wpapsk_tkip" />
   <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
   <string src="WPS" id="msg_wps" />
   <string src="Press the access point's WPS button.&#xA;If you do not press the button within 2 minutes, the save will be canceled." id="0xE95A0234" />

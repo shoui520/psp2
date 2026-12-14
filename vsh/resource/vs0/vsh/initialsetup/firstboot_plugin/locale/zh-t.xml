@@ -23,7 +23,7 @@
   <string src="USB kablosu kullanarak kablosuz kontrol cihazını bağlayın ve ardından PS düğmesine basın." id="0x53FEF4C8" />
   <string src="被四角框住的區域內會顯示PlayStation®TV的畫面。&#xA;&#xA;請配合電視機畫面來調整區域大小。" id="msg_display_area_settings_guide_systemtv_ae" />
   <string src="決定" id="msg_enter" />
-  <string src="請選擇語言。" id="0x693724D1" />
+  <string src="請選擇語言。" id="msg_lang_select" />
   <string src="繼續" id="msg_next" />
   <string src="縮小" id="0xEBC1859B" />
   <string src="擴大" id="0x496E7D63" />

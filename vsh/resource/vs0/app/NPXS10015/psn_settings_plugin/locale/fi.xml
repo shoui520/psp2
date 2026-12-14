@@ -27,8 +27,8 @@
   <string src="Jos haluat estää chat-ominaisuuksien käytön ja käyttäjän luoman median näyttämisen tältä alatililtä, valitse [Älä salli]." id="0xE1264A77" />
   <string src="Paikkakunta" id="msg_city" />
   <string src="Järjestelmä sulkee kaikki käytössä olevat sovellukset.&#xA;Haluatko jatkaa?" id="msg_close_applications_conf" />
-  <string src="Vahvista" id="0x1D41314F" />
-  <string src="Onko tämä sähköpostiosoite oikein?" id="0xA1CEBB1B" />
+  <string src="Vahvista" id="msg_confirm_kakutei" />
+  <string src="Onko tämä sähköpostiosoite oikein?" id="msg_confirm_this_email_address" />
   <string src="" id="msg_content_restriction" />
   <string src="" id="msg_content_restriction_info_jp" />
   <string src="" id="msg_content_restriction_jp" />
@@ -38,7 +38,7 @@
   <string src="Tämän järjestelmän aktivointi poistetaan.&#xA;Kun järjestelmän aktivointi on poistettu, et pysty käyttämään sisältöä, jonka tämä tili omistaa.&#xA;Haluatko jatkaa?" id="0xFCEA0DF6" />
   <string src="Aktivoinnin poisto suoritettu." id="0xE42FC6C5" />
   <string src="Poista käyttäjätilin tiedot" id="msg_delete_account_information" />
-  <string src="Poistetaan Facebook-käyttäjätilin tiedot, jotka on tallennettu tähän järjestelmään." id="0x21CB77A4" />
+  <string src="Poistetaan Facebook-käyttäjätilin tiedot, jotka on tallennettu tähän järjestelmään." id="msg_delete_account_information_info" />
   <string src="Poistetaan Twitter-käyttäjätilin tiedot, jotka on tallennettu tähän järjestelmään." id="msg_delete_twitter_account_information_info" />
   <string src="Älä salli" id="msg_do_not_allow" />
   <string src="Ei kukaan" id="msg_do_not_receive" />
@@ -51,19 +51,19 @@
   <string src="Anna salasanasi." id="msg_enter_password" />
   <string src="Anna salasanasi uudelleen ja varmista, että se täyttää seuraavat ehdot." id="0x21FE7D2C" />
   <string src="Tätä järjestelmää ei voitu aktivoida.&#xA;Yritä uudelleen myöhemmin." id="0xFE9FF86A" />
-  <string src="Sinun on annettava oikea osoite." id="0x84A8F1B0" />
+  <string src="Sinun on annettava oikea osoite." id="msg_error_address_invalid" />
   <string src="PS Vita- tai PS TV -järjestelmän Facebook-ominaisuudet eivät ole enää saatavana." id="0xB6EC6B9B" />
   <string src="Tätä järjestelmää ei voitu aktivoida.&#xA;Tililläsi on jo %1 kannettavaa laitetta, jotka on aktivoitu pelisisältöä varten. Jotta voit aktivoida tämän järjestelmän, sinun on ensin poistettava aktivointi jostakin näistä muista kannettavista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x4F66B4F0" />
-  <string src="Olet syöttänyt virheellisen merkin." id="0xD25537E8" />
+  <string src="Olet syöttänyt virheellisen merkin." id="msg_error_invalid_character" />
   <string src="Syöttämiäsi tietoja ei voida käyttää [Tietoja minusta] -kohdassa.&#xA;Anna joitain muita tietoja." id="0x07EB1F13" />
   <string src="Muistikorttia ei ole asetettu." id="msg_error_no_mc" />
   <string src="Salasana on virheellinen." id="0x7398FC27" />
   <string src="Tätä järjestelmää ei voitu aktivoida.&#xA;Tililläsi on jo %1 laitetta, jotka on aktivoitu PlayStation®Mobile-sisältöä varten. Jotta voit aktivoida tämän järjestelmän, sinun on ensin poistettava aktivointi jostakin näistä muista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x71FCAB00" />
-  <string src="Ei voi kirjautua sisään." id="0xE642F89E" />
+  <string src="Ei voi kirjautua sisään." id="msg_error_sign_in" />
   <string src="Tilillesi ei sallita tämän ominaisuuden käyttöä." id="msg_error_use_this_service_subaccount" />
   <string src="Tätä järjestelmää ei voitu aktivoida.&#xA;Tililläsi on jo %1 kannettavaa laitetta, jotka on aktivoitu video- ja musiikkisisältöä varten. Jotta voit aktivoida tämän järjestelmän, sinun on ensin poistettava aktivointi jostakin näistä muista kannettavista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0xED1F4838" />
   <string src="Tätä järjestelmää ei voitu aktivoida.&#xA;Tililläsi on jo %1 laitetta, jotka on aktivoitu video- ja musiikkisisältöä varten. Jotta voit aktivoida tämän järjestelmän, sinun on ensin poistettava aktivointi jostakin näistä muista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." id="0x832354E8" />
-  <string src="Sisäänkirjautumistunnus (sähköpostiosoite) on virheellinen." id="0x462FD403" />
+  <string src="Sisäänkirjautumistunnus (sähköpostiosoite) on virheellinen." id="msg_error_wrong_email_address" />
   <string src="Facebook" id="msg_facebook" />
   <string src="Nainen" id="msg_female" />
   <string src="Etunimi" id="msg_first_name" />
@@ -100,29 +100,29 @@
   <string src="Ruotsi" id="msg_language_se" />
   <string src="Turkki" id="msg_language_tr" />
   <string src="Sukunimi" id="msg_last_name" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="Mies" id="msg_male" />
   <string src="" id="0x55A2615E" />
   <string src="Kieleni %1" id="0x4CD46A36" />
-  <string src="Tervetuloa PlayStation™Network-verkkoon!&#xA;Luo tili PlayStation™Network-verkkoon." id="0x0D2B7C26" />
+  <string src="Tervetuloa PlayStation™Network-verkkoon!&#xA;Luo tili PlayStation™Network-verkkoon." id="msg_no_account_signup" />
   <string src="Ei avataria.&#xA;Voit ostaa avataren PlayStation®Store -kaupasta." id="0x28CF3186" />
   <string src="" id="0xF4DC83C7" />
   <string src="Älä hyväksy" id="msg_not_accept" />
   <string src="Ei ole kirjautunut sisään." id="msg_not_signed_in" />
   <string src="Ilmoitukset lähetetään tilisi sähköpostiosoitteeseen." id="0xCFC45A25" />
   <string src="Online-tunnus" id="msg_online_id" />
-  <string src="" id="0x5AB351D2" />
+  <string src="" id="msg_optin" />
   <string src="" id="0xFF627BE7" />
-  <string src="" id="0xB1425DE8" />
-  <string src="Sony Interactive Entertainment Europe Limited, sen tytäryhtiöt ja sen kanssa työskentelevät yritykset haluavat pitää sinut ajan tasalla laajasta valikoimasta PlayStation®-tuotteita ja -palveluita sekä tiedottaa sinulle valittujen kolmansien osapuolien tarjouksista, tuotteista ja palveluista. Jos haluat saada näitä tietoja postitse tai sähköpostilla, valitse vastaavat alla olevat valintaruudut." id="0x78109AC9" />
+  <string src="" id="msg_optin_jp" />
+  <string src="Sony Interactive Entertainment Europe Limited, sen tytäryhtiöt ja sen kanssa työskentelevät yritykset haluavat pitää sinut ajan tasalla laajasta valikoimasta PlayStation®-tuotteita ja -palveluita sekä tiedottaa sinulle valittujen kolmansien osapuolien tarjouksista, tuotteista ja palveluista. Jos haluat saada näitä tietoja postitse tai sähköpostilla, valitse vastaavat alla olevat valintaruudut." id="msg_optin_scee" />
   <string src="" id="msg_optin_yes_psn" />
   <string src="" id="0x14E19884" />
   <string src="" id="0x07E0C05F" />
   <string src="" id="0x79A97571" />
-  <string src="Kyllä, haluan saada tietoja PlayStation®-tuotteista ja -palveluista." id="0xC0057794" />
+  <string src="Kyllä, haluan saada tietoja PlayStation®-tuotteista ja -palveluista." id="msg_optin_yes_psn_scee" />
   <string src="" id="0x52FF29A9" />
   <string src="" id="0xF77CE591" />
-  <string src="Kyllä, haluan saada tietoja valituilta kolmansilta osapuolilta." id="0x5FEE70C5" />
+  <string src="Kyllä, haluan saada tietoja valituilta kolmansilta osapuolilta." id="msg_optin_yes_psnpartner_scee" />
   <string src="" id="0xE4A56C8B" />
   <string src="Paneeli" id="msg_panel" />
   <string src="Anna salasana uudelleen" id="msg_password_reenter" />
@@ -138,20 +138,20 @@
   <string src="Jakaa PlayStation®Store-kaupassa arvostelemiasi sisältökohteita koskevat tiedot Facebookissa. Jos et halua jakaa mitään tietoja, aseta tämä asetus pois päältä. Jos asetat tämän asetuksen päälle, voit valita jakamisen tai jakamatta jättämisen välillä joka kerta, kun arvostelet sisältöä." id="msg_publish_rate_stories_info" />
   <string src="Jaa trophy-tietoja" id="msg_publish_trophy_stories" />
   <string src="Jos otat tämän asetuksen käyttöön, ansaitsemiasi trophyja koskevat tiedot jaetaan Facebookissa." id="msg_publish_trophy_stories_info" />
-  <string src="Syötä vähintään kahdeksan merkkiä." id="0xFE9BC4DB" />
-  <string src="* Käytä vähintään kahdeksaa merkkiä niin, että käytät sekä kirjaimia että numeroita" id="0x0D7F17E3" />
-  <string src="Käytä vähintään yhtä kirjainta ja yhtä numeroa." id="0xBDC9EA3D" />
-  <string src="Älä käytä kolmea tai useampaa samaa kirjainta tai numeroa peräkkäin." id="0x60695FB3" />
-  <string src="Sinun on annettava salasana oikein kaksi kertaa." id="0x33750881" />
-  <string src="Kirjainkoko huomioidaan." id="0x6C6D342D" />
-  <string src="* Kirjainkoko huomioidaan" id="0x48605CF3" />
-  <string src="Älä käytä sisäänkirjautumistunnustasi (sähköpostiosoitettasi) tai online-tunnustasi." id="0xA7DA53ED" />
-  <string src="Älä käytä samaa salasanaa kuin muilla tileilläsi tai muissa palveluissa." id="0x9F38B5A5" />
+  <string src="Syötä vähintään kahdeksan merkkiä." id="msg_pw_notice1" />
+  <string src="* Käytä vähintään kahdeksaa merkkiä niin, että käytät sekä kirjaimia että numeroita" id="msg_pw_notice12_short" />
+  <string src="Käytä vähintään yhtä kirjainta ja yhtä numeroa." id="msg_pw_notice2" />
+  <string src="Älä käytä kolmea tai useampaa samaa kirjainta tai numeroa peräkkäin." id="msg_pw_notice3" />
+  <string src="Sinun on annettava salasana oikein kaksi kertaa." id="msg_pw_notice4" />
+  <string src="Kirjainkoko huomioidaan." id="msg_pw_notice5" />
+  <string src="* Kirjainkoko huomioidaan" id="msg_pw_notice5_short" />
+  <string src="Älä käytä sisäänkirjautumistunnustasi (sähköpostiosoitettasi) tai online-tunnustasi." id="msg_pw_notice6" />
+  <string src="Älä käytä samaa salasanaa kuin muilla tileilläsi tai muissa palveluissa." id="msg_pw_notice7" />
   <string src="Uuden salasanan on oltava eri kuin edellinen salasanasi." id="0x9BF6DAD5" />
   <string src="Vastaanota ystäväpyyntöjä" id="msg_receive_friend_request" />
   <string src="Vastaanota viestejä" id="msg_receive_message" />
   <string src="Rajaa pelaajien ryhmän, jolta voit vastaanottaa viestejä." id="msg_receive_message_info" />
-  <string src="Anna salasanasi uudelleen ja varmista, että se täyttää seuraavat ehdot:" id="0x970B278B" />
+  <string src="Anna salasanasi uudelleen ja varmista, että se täyttää seuraavat ehdot:" id="msg_reenter_pw_conditions" />
   <string src="Jaa tapahtumat" id="msg_share_activities" />
   <string src="Jaa ystävät-lista" id="msg_share_friends_list" />
   <string src="Määrittää pelaajaryhmän, joka näkee trophysi.&#xA;[Trophyt] -toiminnolla voit valita sovellukset, joissa saamasi trophyt näkyvät." id="msg_share_trophies_info" />
@@ -160,13 +160,13 @@
   <string src="Kirjaudu ulos" id="msg_sign_out" />
   <string src="Kirjautunut sisään." id="msg_signed_in" />
   <string src="Sisäänkirjautumistunnus" id="msg_signin_id" />
-  <string src="Antamaasi sisäänkirjautumistunnusta (sähköpostiosoitetta) ei voi käyttää.&#xA;Anna toinen sähköpostiosoite." id="0xDBE504BC" />
+  <string src="Antamaasi sisäänkirjautumistunnusta (sähköpostiosoitetta) ei voi käyttää.&#xA;Anna toinen sähköpostiosoite." id="msg_signin_id_unavailable" />
   <string src="Ohjelmiston käyttöehdot" id="msg_software_usage_terms_scee" />
   <string src="Käyttöraja (kuukausittainen)" id="msg_spending_limit_monthly" />
   <string src="Määritä rajasumma, jota suuremmalla summalla alatili ei voi ostaa kuukaudessa." id="msg_spending_limit_monthly_info" />
   <string src="Osavaltio/lääni" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="Alatilin hallinta" id="msg_sub_account_management" />
   <string src="Synkronoi trophy-tiedot palvelimen kanssa" id="msg_sync_trophy_info_with_server" />
   <string src="Järjestelmän aktivointi" id="msg_system_activation" />

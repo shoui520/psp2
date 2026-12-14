@@ -4,10 +4,10 @@
   <string src="Sony Interactive Entertainment (&quot;SIE&quot;) möchten einen Bericht über den Softwarefehler erfassen, der auf diesem System aufgetreten ist.&#xA;Der Bericht enthält Informationen über die Nutzung des Systems sowie über deine Hard- bzw. Software. Ferner enthält er möglicherweise persönliche Informationen, wie deine Sony Entertainment Network-Kontoinformationen, die auf dem System gespeicherten Inhalte sowie deine E-Mail-Adresse, wenn diese Informationen beim Auftreten des Problems auf diesem System benutzt wurden.&#xA;Der Bericht wird ausschließlich von SIE und dem Entwickler der Software eingesehen, die zur Verbesserung der Qualität unserer Produkte und Services eingesetzt wird." id="0x90AB7CD7" />
   <string src="Wenn du Sony Interactive Entertainment dieses Problem melden möchtest, lies die folgenden Informationen aufmerksam durch und wähle anschließend [OK]." id="0x1DECDF47" />
   <string src="Möchtest du Sony Interactive Entertainment dieses Problem melden?" id="0xFD98F2D1" />
-  <string src="In der folgenden Anwendung ist ein Fehler aufgetreten." id="0x6EC23E40" />
-  <string src="Ein Fehler in der System-Software ist aufgetreten." id="0xBA7C7BCE" />
+  <string src="In der folgenden Anwendung ist ein Fehler aufgetreten." id="msg_error_occurred_following_application" />
+  <string src="Ein Fehler in der System-Software ist aufgetreten." id="msg_error_occurred_system_software" />
   <string src="Noch %1 Minuten" id="msg_minutes_left_variable" />
   <string src="Dieses Problem melden" id="msg_report_error" />
   <string src="Der Bericht wurde gesendet.&#xA;Danke für deine Unterstützung." id="0xBC4F1D39" />
-  <string src="Noch %1 Sekunden" id="0x95954687" />
+  <string src="Noch %1 Sekunden" id="msg_seconds_left_variable" />
 </stringset>

@@ -17,13 +17,13 @@
       <planeobj texture0="tex_list_80px" id="bg_obj" />
       <planeobj texture0="0xD0A272A1" blend="2" id="glow_obj" />
     </style_button>
-    <style_plane color="1, 1, 1, 1" id="0xF8191C96" planeobj="planeobj">
+    <style_plane color="1, 1, 1, 1" id="style_new_icon" planeobj="planeobj">
       <planeobj texture0="tex_new" id="planeobj" />
     </style_plane>
-    <style_text textobj="textobj" id="0x73A5AC3A">
+    <style_text textobj="textobj" id="style_text_detail">
       <textobj font_size="28" bold="0" color="1, 1, 1, 1" word_wrap="1" ellipsis="1" id="textobj" />
     </style_text>
-    <style_plane id="0xC8AB88FA" planeobj="planeobj">
+    <style_plane id="style_line_spacer" planeobj="planeobj">
       <planeobj color="1, 1, 1, 0.8" id="planeobj" />
     </style_plane>
     <style_plane color="1, 1, 1, 0.9" id="0xF6217636" planeobj="planeobj">
@@ -55,41 +55,41 @@
     <template fast_open="1" id="template_file_list">
       <plane style="_common_style_plane_transparent">
         <layout_hint adjust="0, 0" pos="0, 224" size="960, 448" />
-        <file_list style="0x7038364B" id="file_list">
+        <file_list style="_common_style_file_list_transparent" id="file_list">
           <layout_hint align="0, 2" adjust="1, 1" anchor="0, 2" />
         </file_list>
       </plane>
     </template>
-    <template fast_open="1" id="0xC4AD4138">
-      <list_item style="_common_default_style_list_item" id="0xC01F990F">
+    <template fast_open="1" id="template_id_list_item">
+      <list_item style="_common_default_style_list_item" id="list_item_cell">
         <layout_hint adjust="0, 0, 0" size="960, 80, 0" />
         <focus_hint focus_shape="3" focus_size="960, 80" />
         <button sound="_common_sound_button_enter" style="style_menuitem_button" id="list_item_button">
           <layout_hint adjust="0, 0" pos="0, 0" size="840, 80" />
           <focus_hint focus_shape="3" focus_size="960, 80" />
-          <plane style="0xF8191C96" id="0x269034AE">
+          <plane style="style_new_icon" id="list_item_new_icon">
             <layout_hint alpha="0" adjust="0, 0" pos="-362, 0" size="44, 44" />
           </plane>
           <text style="0x7DC1C3AB" id="text_from">
             <layout_hint align="1, 1" adjust="2, 2" pos="-330, -5" />
           </text>
-          <text style="0x502B8194" id="0xAADC20F1">
+          <text style="0x502B8194" id="text_date">
             <layout_hint align="2, 1" adjust="2, 2" pos="330, -5" />
           </text>
-          <text style="0xF34705ED" id="0xEA015797">
+          <text style="0xF34705ED" id="text_preview">
             <layout_hint align="1, 2" adjust="0, 2" pos="-330, -5" size="660, 0" />
           </text>
         </button>
       </list_item>
     </template>
-    <template fast_open="1" id="0xC398AB5F">
-      <text style="0x566905D0" id="0xCD7232AE">
+    <template fast_open="1" id="template_message_detail">
+      <text style="0x566905D0" id="message_detail_date_text">
         <layout_hint align="1, 0" adjust="0, 0" pos="-380, 0" size="760, 52" />
       </text>
-      <plane style="_common_style_plane_transparent" id="0x0DAE96BB">
+      <plane style="_common_style_plane_transparent" id="message_detail_spacer2">
         <layout_hint adjust="0, 0" pos="0, 0" size="840, 20" />
       </plane>
-      <text selection_mode="0" style="0x566905D0" id="0xBA61CD6E" auto_link_detect="3">
+      <text selection_mode="0" style="0x566905D0" id="message_detail_body_text" auto_link_detect="3">
         <layout_hint align="1, 4" adjust="0, 2" pos="-380, 0" size="760, 0" />
       </text>
     </template>
@@ -102,9 +102,9 @@
       <corner_button style="_common_style_corner_bottom_right" id="option_button" />
     </template>
     <template fast_open="1" id="0xD132E54B">
-      <plane style="_common_style_plane_transparent" id="0x79E6C522">
+      <plane style="_common_style_plane_transparent" id="plane_footer_base">
         <layout_hint align="1, 1" adjust="0, 0" pos="0, 0" />
-        <button sound="0xC17D7980" style="style_button_footer" id="0xB858BCA8">
+        <button sound="_common_sound_button_cancel" style="style_button_footer" id="0xB858BCA8">
           <layout_hint align="1, 0" adjust="0, 0" pos="-470, 0" size="205, 46" />
         </button>
         <box>
@@ -118,7 +118,7 @@
         </box>
       </plane>
     </template>
-    <template fast_open="1" id="0x902DD569">
+    <template fast_open="1" id="template_common_check_box">
       <group id="filelist_widget_common_check_box">
         <layout_hint adjust="0, 1, 0" size="840, 80, 0" />
         <check_box style="0x1EB080F7" id="filelist_widget_common_check_box_body">

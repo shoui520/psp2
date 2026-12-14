@@ -25,7 +25,7 @@
   <string src="无法登录PS4™。&#xA;最多仅限4人同时登录PS4™。" id="0x7315D978" />
   <string src="电源已启动" id="msg_powered_on" />
   <string src="请在PS4™选择[设定] &gt; [遥控操作连接设定] &gt; [添加设备]，将显示的号码输入以下空格内。" id="0x48C77813" />
-  <string src="添加" id="0x2225E0F2" />
+  <string src="添加" id="msg_register_vb" />
   <string src="正在添加…" id="0xF83D2B89" />
   <string src="正在搜索PS4™..." id="msg_searching_ps4" />
   <string src="找不到PS4™。" id="0x2042087F" />

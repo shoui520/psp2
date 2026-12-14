@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="AOSS™" id="msg_aoss" />
-  <string src="アクセスポイントのパスワードを入力してください。" id="0x8C361518" />
-  <string src="インターネットに接続すると、アドホックモードでの接続が切断されます。&#xA;よろしいですか？" id="0xC42F213A" />
+  <string src="アクセスポイントのパスワードを入力してください。" id="msg_ap_password_enter" />
+  <string src="インターネットに接続すると、アドホックモードでの接続が切断されます。&#xA;よろしいですか？" id="msg_connect_internet_conf" />
   <string src="LANケーブルを本機に接続してください。" id="0x25D12C74" />
   <string src="接続中です... (%1)" id="msg_connecting" />
   <string src="アクセスポイントに接続できませんでした。&#xA;セキュリティー方式が間違っている可能性があります。" id="0xB653A742" />
@@ -13,7 +13,7 @@
   <string src="DHCPサーバーと通信できませんでした。" id="0x52FBEA92" />
   <string src="入力した内容が正しくありません。&#xA;パスワードは16進数(0～9、a～f、A～F)を使った10文字または26文字か、ASCII文字(英字、数字、記号)を使った5文字か13文字です。" id="0xEB96F41C" />
   <string src="入力した内容が正しくありません。&#xA;パスワードは16進数(0～9、a～f、A～F)を使った64文字か、ASCII文字(英字、数字、記号)を使った8～63文字です。" id="0xC3E0306A" />
-  <string src="無効な文字が入力されています。" id="0xD25537E8" />
+  <string src="無効な文字が入力されています。" id="msg_error_invalid_character" />
   <string src="アクセスポイントが見つかりませんでした。&#xA;アクセスポイントの電波が弱いか、SSIDが間違っている可能性があります。" id="0x10F96F60" />
   <string src="PPPoEサーバーと通信できませんでした。" id="0x50C42E45" />
   <string src="SSIDに無効な文字が含まれています。" id="0x97B84973" />
@@ -26,7 +26,7 @@
   <string src="セキュリティー方式:" id="0x0B265DA0" />
   <string src="SSID:" id="0x36BBC887" />
   <string src="WEP" id="msg_wep" />
-  <string src="ネットワーク機能を使うために、[Wi-Fi]をオンにしますか？" id="0xDB05B3A9" />
+  <string src="ネットワーク機能を使うために、[Wi-Fi]をオンにしますか？" id="msg_wifi_on_conf" />
   <string src="Wi-Fi設定" id="msg_wifi_settings" />
   <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
   <string src="WPS" id="msg_wps" />

@@ -5,7 +5,7 @@
   <string src="Questa applicazione è scaduta e non può essere avviata.&#xA;Vuoi cercare in PlayStation®Store?" id="0xF3FACBC8" />
   <string src="L'audio della chat in ingresso e in uscita è stato reindirizzato a [%1]." id="0xD61086CD" />
   <string src="Il sistema chiuderà tutte le applicazioni in uso per rispecchiare le modifiche apportate alle impostazioni.&#xA;Vuoi continuare?" id="0xD9C87BDD" />
-  <string src="La seguente applicazione sarà chiusa." id="0xDBD996D0" />
+  <string src="La seguente applicazione sarà chiusa." id="msg_close_following_application" />
   <string src="La sessione di rete sarà chiusa e tornerai alla schermata LiveArea™.&#xA;Vuoi continuare?" id="0x3C7A21CB" />
   <string src="Questo contenuto non ha raggiunto la data di inizio e non è ancora disponibile." id="0xE1CCB7A5" />
   <string src="Questa applicazione non ha raggiunto la data di inizio e non è ancora disponibile." id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="Impossibile avviare questa applicazione.&#xA;Devi scaricare di nuovo l'applicazione da [Contenuto scaricato] in [PS Store]." id="0x1DF465B7" />
   <string src="Vai alla schermata principale, seleziona [Impostazioni] &gt; [PlayStation™Network] &gt; [Attivazione sistema], attiva questo sistema e quindi installa l'applicazione. Puoi installare l'applicazione selezionando la notifica corrispondente nella lista delle notifiche." id="0xC1223B2B" />
   <string src="Impossibile avviare questa applicazione.&#xA;Il proprietario di questa applicazione è un altro giocatore." id="0x3CD248DC" />
-  <string src="Per usare questa applicazione, devi eseguire l'accesso a PlayStation™Network." id="0xF7B36199" />
+  <string src="Per usare questa applicazione, devi eseguire l'accesso a PlayStation™Network." id="msg_error_application_signin_required" />
   <string src="Impossibile ripristinare i dati salvati.&#xA;&#xA;Per potere avviare l'applicazione, devi eliminare i dati salvati. Se elimini i dati salvati, dovrai avviare l'applicazione dall'inizio.&#xA;Vuoi eliminare i dati salvati?" id="0x3367D528" />
   <string src="Uno dei file sulla scheda PS Vita è danneggiato." id="0x33045A31" />
   <string src="Impossibile attivare questo sistema.&#xA;Il tuo account ha già %1 dispositivi portatili attivati per il contenuto di gioco. Per poter attivare questo sistema, devi prima disattivare uno di questi altri dispositivi portatili. Per informazioni dettagliate, consulta la guida per l'utente." id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="Impossibile trovare l'applicazione." id="0x351AC947" />
   <string src="Nessuna scheda di memoria inserita." id="msg_error_no_mc" />
   <string src="Nessuna scheda di memoria inserita.&#xA;L'attività svolta con questa applicazione non sarà salvata.&#xA;Non è possibile inserire una scheda di memoria quando l'applicazione è in uso.&#xA;&#xA;Vuoi avviare comunque questa applicazione?" id="0x93B8400D" />
-  <string src="Si è verificato un errore nella seguente applicazione." id="0x6EC23E40" />
-  <string src="Si è verificato un errore nel software di sistema." id="0xBA7C7BCE" />
+  <string src="Si è verificato un errore nella seguente applicazione." id="msg_error_occurred_following_application" />
+  <string src="Si è verificato un errore nel software di sistema." id="msg_error_occurred_system_software" />
   <string src="L'uso di questa applicazione non è consentito a causa del filtro contenuti." id="0x073B4655" />
   <string src="L'uso di questo contenuto non è consentito a causa del filtro contenuti." id="0x0305CB59" />
   <string src="Impossibile attivare questo sistema.&#xA;Il tuo account ha già %1 dispositivi attivati per PlayStation®Mobile. Per poter attivare questo sistema, devi prima disattivare uno di questi altri dispositivi. Per informazioni dettagliate, consulta la guida per l'utente." id="0x71FCAB00" />

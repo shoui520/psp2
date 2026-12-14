@@ -4,7 +4,7 @@
   <string src="原始" id="msg_default" />
   <string src="进入编辑模式" id="msg_enter_edit_mode" />
   <string src="无法使用此内容。&#xA;此内容的所有者为其它玩家。" id="0x72D8731D" />
-  <string src="系统内存不足。" id="0x07E31811" />
+  <string src="系统内存不足。" id="msg_error_low_system_memory" />
   <string src="这是本主机不支持的文件。" id="msg_error_unsupported_file" />
   <string src="主画面的背景" id="msg_home_screen_backgrounds" />
   <string src="从主画面进入编辑模式，即可变更各页面的背景。" id="0xC6ED3F28" />

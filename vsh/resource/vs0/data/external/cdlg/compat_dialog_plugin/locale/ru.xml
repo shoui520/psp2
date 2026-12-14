@@ -70,7 +70,7 @@
   <string src="Текущая игра будет сброшена, и будет запущен диск %1." id="0xE09DA907" />
   <string src="Правый джойстик" id="msg_right_stick" />
   <string src="Сохранить этот снимок экрана на карте памяти?" id="0xA797D183" />
-  <string src="Идет сохранение...&#xA;Подождите." id="0x626B14CA" />
+  <string src="Идет сохранение...&#xA;Подождите." id="msg_saving_pls_wait" />
   <string src="Режим экрана" id="msg_screen_mode" />
   <string src="Снимок экрана" id="msg_screenshot" />
   <string src="Выберите кнопку." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="Не удалось переключить диск.&#xA;В игре не было запроса на переключение диска. Чтобы начать игру с другого диска, выберите [Сбросить игру]." id="0xC9FBAEA6" />
   <string src="Не удалось переключить диск.&#xA;Чтобы начать игру с другого диска, выберите [Сбросить игру]." id="0xDC48BDF1" />
   <string src="Сменить режим" id="0xBA0FB414" />
-  <string src="Перезаписать сохраненные данные?" id="0x5DA6CA98" />
+  <string src="Перезаписать сохраненные данные?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Регулировка громкости" id="msg_volume_adjustment" />
   <string src="Масштаб" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

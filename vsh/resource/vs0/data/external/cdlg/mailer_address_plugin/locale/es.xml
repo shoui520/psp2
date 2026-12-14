@@ -12,7 +12,7 @@
   <string src="Lista de contactos" id="msg_contact_list" />
   <string src="Si eliminas esta cuenta de CardDAV, también se eliminará del almacenamiento del sistema cualquier contacto que se haya añadido a esta cuenta de CardDAV.&#xA;¿Quieres continuar?" id="0x775DEEF8" />
   <string src="Los contactos seleccionados se eliminarán.&#xA;Algunos de los contactos se eliminarán también del servidor de la cuenta de CardDAV." id="0xAE684A86" />
-  <string src="Los contactos seleccionados se eliminarán." id="0x689F4D1C" />
+  <string src="Los contactos seleccionados se eliminarán." id="msg_delete_contact_conf" />
   <string src="Eliminar esta cuenta de CardDAV" id="msg_delete_this_carddav_account" />
   <string src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" id="msg_directbar" />
   <string src="Editar" id="msg_edit_vb" />
@@ -22,9 +22,9 @@
   <string src="Sólo puedes agregar un máximo de %1 direcciones de correo electrónico a un contacto." id="0xC8F9E3BB" />
   <string src="Direcciones de correo electrónico" id="msg_email_addresses" />
   <string src="No se pueden añadir más cuentas de CardDAV." id="0x193D6E5E" />
-  <string src="No se han podido eliminar algunos contactos." id="0x9F737982" />
-  <string src="Debes introducir un nombre y una dirección de correo electrónico." id="0xE5A28731" />
-  <string src="No se ha podido actualizar." id="0x5514BA2D" />
+  <string src="No se han podido eliminar algunos contactos." id="msg_error_delete_some_contacts" />
+  <string src="Debes introducir un nombre y una dirección de correo electrónico." id="msg_error_enter_name_mailaddress" />
+  <string src="No se ha podido actualizar." id="msg_error_refresh_failed" />
   <string src="Ya se ha agregado esta cuenta de CardDAV." id="0xA80498C0" />
   <string src="No se ha podido actualizar el contacto en el servidor." id="0x5186B12C" />
   <string src="Nombre" id="msg_first_name" />
@@ -42,5 +42,5 @@
   <string src="Sincronizando los contactos con el servidor..." id="0x829E1871" />
   <string src="¿Quieres editar los ajustes avanzados de esta cuenta de CardDAV?" id="0xBD83C0A0" />
   <string src="Este sistema" id="msg_this_system" />
-  <string src="よみ" id="0x013E66FF" />
+  <string src="よみ" id="msg_yomi" />
 </stringset>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Godta" id="0x3C990E33" />
-  <string src="Skriv inn et brukernavn.&#xA;Brukernavnet kan vises på andre enheter når du bruker funksjoner som nettverksspill." id="0x39316037" />
+  <string src="Skriv inn et brukernavn.&#xA;Brukernavnet kan vises på andre enheter når du bruker funksjoner som nettverksspill." id="msg_adhoc_name" />
   <string src="*" id="msg_asterisk" />
   <string src="Spillere blokkert" id="0xC00ED735" />
   <string src="Endre brukernavn" id="msg_change_username" />
@@ -10,7 +10,7 @@
   <string src="Alle venneforespørsler du har mottatt, vil bli slettet." id="0xB1EA63C2" />
   <string src="Slett forespørsel" id="msg_delete_request" />
   <string src="Kunne ikke legge til venn." id="0x5BD2476A" />
-  <string src="Du må logge på PlayStation™Network for å bruke dette programmet." id="0xF7B36199" />
+  <string src="Du må logge på PlayStation™Network for å bruke dette programmet." id="msg_error_application_signin_required" />
   <string src="Kunne ikke slette enkelte venneforespørsler." id="0x381D49B7" />
   <string src="Denne venneforespørselen har allerede blitt avbrutt." id="0xF30D6AE0" />
   <string src="Du kan ikke legge til flere venner." id="0x42E7DEF4" />
@@ -21,18 +21,18 @@
   <string src="Ved å legge til venner kan du spille spill med spillere uansett hvor de er. Venner kan sende meldinger og sammenligne trophies med hverandre.&#xA;Opprett en PlayStation™Network-konto for å bruke Venner-funksjonen." id="0x3A9E0B1C" />
   <string src="Ved å legge til venner kan du spille spill med spillere uansett hvor de er. Venner kan sende meldinger og sammenligne trophies med hverandre." id="0xB43A8290" />
   <string src="Fant ikke online-ID." id="0xA1752B6E" />
-  <string src="Det er ingen spillere." id="0x53269E99" />
+  <string src="Det er ingen spillere." id="msg_no_players" />
   <string src="Finner ingen spillere." id="msg_no_players_found" />
   <string src="Merknad:" id="0xD270FCA1" />
   <string src="Online-ID" id="msg_online_id" />
-  <string src="Skriv inn mellom 3 og 16 tegn." id="0xE38ABDC6" />
-  <string src="Du kan bruke bokstaver, tall, bindestrek (-) og understrek (_)." id="0xF95C5E43" />
-  <string src="Det første tegnet må være en bokstav." id="0x780F5C22" />
+  <string src="Skriv inn mellom 3 og 16 tegn." id="msg_online_id_notice12" />
+  <string src="Du kan bruke bokstaver, tall, bindestrek (-) og understrek (_)." id="msg_online_id_notice2" />
+  <string src="Det første tegnet må være en bokstav." id="msg_online_id_notice3" />
   <string src="Online status" id="msg_online_status" />
-  <string src="Åpne" id="0x113068C8" />
+  <string src="Åpne" id="msg_open_vb" />
   <string src="Mottatt" id="0x3504056F" />
-  <string src="Vennligst skriv inn online-IDen på nytt, og sørg for at den tilfredsstiller følgende krav:" id="0x61E9A49C" />
-  <string src="Vennligst skriv inn brukernavnet på nytt, og sørg for at det tilfredsstiller følgende krav:" id="0x9F2198F8" />
+  <string src="Vennligst skriv inn online-IDen på nytt, og sørg for at den tilfredsstiller følgende krav:" id="msg_reenter_online_id_conditions" />
+  <string src="Vennligst skriv inn brukernavnet på nytt, og sørg for at det tilfredsstiller følgende krav:" id="msg_reenter_username_conditions" />
   <string src="Søk" id="msg_search" />
   <string src="Sendt" id="0x1C52B0F2" />
   <string src="Logg på" id="msg_sign_in" />

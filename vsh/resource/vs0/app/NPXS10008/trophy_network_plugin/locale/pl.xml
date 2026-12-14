@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Porównaj trofea" id="msg_compare_trophies" />
-  <string src="Możesz porównywać swoje trofea z innymi graczami.&#xA;Aby porównać trofea, wybierz gracza w opcji [Znajomi] lub [Udostępniona historia gier sieciowych]." id="0x075FAD13" />
+  <string src="Możesz porównywać swoje trofea z innymi graczami.&#xA;Aby porównać trofea, wybierz gracza w opcji [Znajomi] lub [Udostępniona historia gier sieciowych]." id="msg_compare_trophies_info" />
   <string src="Nie można nawiązać połączenia z serwerem.&#xA;Zostaną wyświetlone informacje o trofeach zapisane w tym systemie. Ilość informacji o trofeach, które można zapisać w systemie jest ograniczona. Zalecana jest regularna synchronizacja z serwerem." id="0x3049C89F" />
   <string src="Połącz z siecią" id="msg_connect_to_network" />
   <string src="Szczegóły" id="msg_details" />

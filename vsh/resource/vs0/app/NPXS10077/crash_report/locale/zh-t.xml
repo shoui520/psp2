@@ -4,10 +4,10 @@
   <string src="Sony Interactive Entertainment (&quot;SIE&quot;)正在收集本主機上發生的軟件問題報告。&#xA;報告將包含客戶的使用狀況、使用的硬件和軟件等情報。若於問題發生時正使用Sony Entertainment Network帳戶情報、本主機保存的內容或電子郵件位址等個人情報，則報告上亦可能包含有關情報。&#xA;SIE及您使用的軟件之開發公司，僅為了提升產品和服務品質而使用本報告。" id="0x90AB7CD7" />
   <string src="若要向Sony Interactive Entertainment報告此問題，請先仔細閱讀以下資訊，然後選擇[OK]。" id="0x1DECDF47" />
   <string src="確定要向Sony Interactive Entertainment報告此問題嗎？" id="0xFD98F2D1" />
-  <string src="以下的應用程式發生錯誤。" id="0x6EC23E40" />
-  <string src="系統軟件發生錯誤。" id="0xBA7C7BCE" />
+  <string src="以下的應用程式發生錯誤。" id="msg_error_occurred_following_application" />
+  <string src="系統軟件發生錯誤。" id="msg_error_occurred_system_software" />
   <string src="剩下 %1分鐘" id="msg_minutes_left_variable" />
   <string src="報告此問題" id="msg_report_error" />
   <string src="已傳送報告。&#xA;感謝您的協助。" id="0xBC4F1D39" />
-  <string src="剩下 %1秒" id="0x95954687" />
+  <string src="剩下 %1秒" id="msg_seconds_left_variable" />
 </stringset>

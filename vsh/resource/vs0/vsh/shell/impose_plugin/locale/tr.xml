@@ -24,7 +24,7 @@
   <string src="Hafıza kartını kullanmak için bu sistemi yeniden başlatmanız gerekiyor.&#xA;Uygulamada kaydedilmeyen ilerleme kaybedilecek.&#xA;Şimdi yeniden başlatmak istiyor musunuz?" id="0x12C27FEB" />
   <string src="Hafıza kartı çıkarıldı.&#xA;Bu sistem kullanımdayken hafıza kartını çıkarmayın. Çıkarırsanız veriler bozulabilir.&#xA;&#xA;Sistem yeniden başlatılacak." id="0xB2D21358" />
   <string src="Mobil Ağ" id="msg_mobile_network" />
-  <string src="Taşı" id="0x86D7A92C" />
+  <string src="Taşı" id="msg_move_vb" />
   <string src="Müzik" id="msg_music" />
   <string src="Ağ" id="msg_network" />
   <string src="Bu uygulamanın ağ özellikleri geçici olarak kullanılamıyor." id="msg_network_feature_suspended_short" />
@@ -38,10 +38,10 @@
   <string src="Kapat" id="msg_power_off" />
   <string src="Arka Dokunmatik Yüzey" id="msg_rear_touch_pad" />
   <string src="Bugün Oynayabileceğiniz Kalan Süre" id="0x142EC76A" />
-  <string src="Kaydediliyor...&#xA;Lütfen bekleyin." id="0x626B14CA" />
+  <string src="Kaydediliyor...&#xA;Lütfen bekleyin." id="msg_saving_pls_wait" />
   <string src="Ekran görüntüsü almak için hafıza kartına ihtiyacınız var." id="msg_screenshot_no_mc" />
   <string src="Ayarlar" id="msg_settings" />
-  <string src="Şarkı duraklatıldı." id="0xA11603D2" />
+  <string src="Şarkı duraklatıldı." id="msg_song_paused" />
   <string src="Beklemeye Al" id="msg_standby" />
   <string src="%1 dakika daha oyun oynayabilirsiniz." id="0x1CFA3ECA" />
   <string src="[AVLS] açıldı." id="0x81BCB60A" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Изменить" id="0xC42E7497" />
+  <string src="Изменить" id="msg_change_vb" />
   <string src="Нет доступа к карте памяти." id="0xC1DD3600" />
   <string src="Полный" id="msg_full" />
   <string src="Подсказка" id="msg_hint" />
@@ -23,7 +23,7 @@
   <string src="" id="0x6C32A953" />
   <string src="" id="0x2C66955A" />
   <string src="Сохранить этот снимок экрана на карте памяти?" id="0xA797D183" />
-  <string src="Идет сохранение...&#xA;Подождите." id="0x626B14CA" />
+  <string src="Идет сохранение...&#xA;Подождите." id="msg_saving_pls_wait" />
   <string src="Режим экрана" id="msg_screen_mode" />
   <string src="Снимок экрана" id="msg_screenshot" />
   <string src="Настройки" id="msg_settings" />

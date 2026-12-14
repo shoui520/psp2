@@ -12,7 +12,7 @@
   <string src="Haluatko peruuttaa kopioinnin?" id="msg_cancel_copy_conf" />
   <string src="Haluatko peruuttaa poistamisen?" id="msg_cancel_delete_conf" />
   <string src="Vaihda laite" id="msg_change_device" />
-  <string src="Muuta" id="0xC42E7497" />
+  <string src="Muuta" id="msg_change_vb" />
   <string src="Tyhjennä kaikki" id="msg_clear_all" />
   <string src="Sinun on muodostettava yhteys PS3™-järjestelmään tai tietokoneeseen." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -51,7 +51,7 @@
   <string src="Joitain soittolistoja ei voitu poistaa." id="msg_error_delete_some_playlists" />
   <string src="Tätä sisältöä ei voitu poistaa." id="0xD0F637B3" />
   <string src="[Poista mikrofoni käytöstä] on käytössä." id="0x5E0A21CE" />
-  <string src="Järjestelmän muisti on loppumassa." id="0x07E31811" />
+  <string src="Järjestelmän muisti on loppumassa." id="msg_error_low_system_memory" />
   <string src="Muistikorttia ei voida käyttää." id="0xC1DD3600" />
   <string src="Videokuvaa ei voi tallentaa.&#xA;Olet ryhmässä [Ryhmä]-sovellusta käyttäen." id="0x4BB08AF0" />
   <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
@@ -67,7 +67,7 @@
   <string src="Tietokoneella ei ole tarpeeksi vapaata tilaa." id="msg_error_pc_full" />
   <string src="Tietokoneella ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." id="msg_error_pc_full_variable_freespace" />
   <string src="Yhteys tietokoneen tallennusvälineeseen on katkaistu." id="msg_error_pc_storage_media_disconnected" />
-  <string src="Tätä kuvaa ei voi näyttää." id="0x35F8E580" />
+  <string src="Tätä kuvaa ei voi näyttää." id="msg_error_play_this_image" />
   <string src="PS3™-järjestelmässä ei ole tarpeeksi vapaata tilaa." id="msg_error_ps3_full" />
   <string src="PS3™-järjestelmässä ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." id="msg_error_ps3_full_variable_freespace" />
   <string src="Samanniminen kansio on jo olemassa." id="0x860651D7" />
@@ -80,7 +80,7 @@
   <string src="Ei voida toistaa PS TV -järjestelmässä.&#xA;PS TV -järjestelmässä ei ole tarpeeksi tilaa." id="0xA9AACF57" />
   <string src="Sinun on päivitettävä PS TV -järjestelmän käyttöjärjestelmä." id="msg_error_transport_update_system_software_necessary" />
   <string src="Tämä tiedosto ei ole yhteensopiva tämän järjestelmän kanssa." id="msg_error_unsupported_file" />
-  <string src="Videon tallennus on lopetettu." id="0x86D1CD03" />
+  <string src="Videon tallennus on lopetettu." id="msg_error_video_recording_stopped" />
   <string src="Videon tallennus on lopetettu.&#xA;Voit tallentaa enintään %1 minuuttia videokuvaa." id="0x1F20582E" />
   <string src="Nopea" id="msg_fast" />
   <string src="Kansiot" id="msg_folders" />
@@ -126,9 +126,9 @@
   <string src="Yritä uudelleen" id="msg_retry_vb" />
   <string src="Käännä näyttöä automaattisesti" id="msg_rotate_screen_automatically" />
   <string src="Nämä tiedostot vaikuttavat samoilta." id="msg_same_file_exists" />
-  <string src="Tallennetaan...&#xA;Odota hetki." id="0x626B14CA" />
+  <string src="Tallennetaan...&#xA;Odota hetki." id="msg_saving_pls_wait" />
   <string src="Kuvakaappaus" id="msg_screenshot" />
-  <string src="%1 sekuntia jäljellä" id="0x95954687" />
+  <string src="%1 sekuntia jäljellä" id="msg_seconds_left_variable" />
   <string src="Lähetä sähköpostilla" id="msg_send_by_email" />
   <string src="Käytä lähetyksessä: [Viestit]" id="0xCE463E1E" />
   <string src="Seepia" id="msg_sepia" />

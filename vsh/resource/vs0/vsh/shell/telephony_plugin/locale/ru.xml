@@ -10,5 +10,5 @@
   <string src="Уведомления от оператора" id="msg_operator_notices" />
   <string src="SIM-карта вставлена.&#xA;Необходимо отключить питание этой системы, прежде чем вставить или извлечь SIM-карту.&#xA;&#xA;Эта система перезапустится." id="0x66BE45EC" />
   <string src="Открыть [Оператор сети]" id="msg_start_network_operator" />
-  <string src="Необходимо обновить прошивку сети мобильной связи." id="0x28EA9350" />
+  <string src="Необходимо обновить прошивку сети мобильной связи." id="msg_update_mobile_network_firmware" />
 </stringset>

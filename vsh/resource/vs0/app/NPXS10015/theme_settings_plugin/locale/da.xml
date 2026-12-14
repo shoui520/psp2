@@ -4,7 +4,7 @@
   <string src="Standard" id="msg_default" />
   <string src="Gå i redigeringstilstand" id="msg_enter_edit_mode" />
   <string src="Dette indhold er ikke tilgængeligt.&#xA;Ejeren af dette indhold er en anden spiller." id="0x72D8731D" />
-  <string src="Systemhukommelsen er lav." id="0x07E31811" />
+  <string src="Systemhukommelsen er lav." id="msg_error_low_system_memory" />
   <string src="Denne fil er ikke kompatibel med systemet." id="msg_error_unsupported_file" />
   <string src="Baggrunde til hjemmeskærm" id="msg_home_screen_backgrounds" />
   <string src="Gå i redigeringstilstand på hjemmeskærmen for at ændre baggrunden på hver side." id="0xC6ED3F28" />

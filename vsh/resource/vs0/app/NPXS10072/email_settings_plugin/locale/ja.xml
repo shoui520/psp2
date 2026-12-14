@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Eメールアカウントを追加する" id="msg_add_email_account" />
-  <string src="自分のEメールアドレスをBCCに入れる" id="0x7EAF63E1" />
+  <string src="自分のEメールアドレスをBCCに入れる" id="msg_add_email_as_bcc" />
   <string src="詳細設定" id="msg_advanced_settings" />
   <string src="APOP" id="msg_apop" />
   <string src="フォルダーを割り当てる" id="msg_assign_folders" />
@@ -12,14 +12,14 @@
   <string src="CRAM-MD5" id="msg_cram_md5" />
   <string src="このEメールアカウントを削除すると、このEメールアカウントのメッセージもメモリーカードから削除されます。&#xA;よろしいですか？" id="0xC2FF2112" />
   <string src="[ゴミ箱]から削除時にサーバーからも削除する" id="0x8A4DCEEB" />
-  <string src="このEメールアカウントを削除する" id="0xB46D9BCB" />
+  <string src="このEメールアカウントを削除する" id="msg_delete_this_account" />
   <string src="サーバーのフォルダーを割り当てると、メモリーカードに保存されている［%1］のメッセージが削除されます。&#xA;よろしいですか？" id="0x57761897" />
   <string src="削除中です...&#xA;メモリーカードを抜いたり、電源を切ったりしないでください。" id="msg_deleting_notice" />
   <string src="DIGEST-MD5" id="msg_digest_md5" />
   <string src="Eメールアカウントを追加しました。&#xA;&#xA;このアカウントのサーバーと連絡先を同期しますか？&#xA;この設定は、連絡先リストの[CardDAV設定]でいつでも変更できます。" id="0xED096C8B" />
   <string src="Eメールアドレス" id="msg_email_address" />
-  <string src="これ以上のEメールアカウントは追加できません。" id="0xA7B8883B" />
-  <string src="入力した内容が正しくありません。&#xA;正しいEメールアドレスが入力されているか確認してください。" id="0x2C0753DA" />
+  <string src="これ以上のEメールアカウントは追加できません。" id="msg_error_email_account_over" />
+  <string src="入力した内容が正しくありません。&#xA;正しいEメールアドレスが入力されているか確認してください。" id="msg_error_incorrect_information_email_address" />
   <string src="入力した情報が間違っています。" id="msg_error_information_incorrect" />
   <string src="このCardDAVアカウントはすでに追加されています。" id="0xA80498C0" />
   <string src="このEメールアカウントはすでに追加されています。" id="msg_error_this_email_account_already_added" />
@@ -34,9 +34,9 @@
   <string src="IMAP before SMTP" id="msg_imap_before_smtp" />
   <string src="LOGIN" id="0xA159A6E1" />
   <string src="受信メール設定" id="msg_incoming_mail_setting" />
-  <string src="下書き" id="0x0838241D" />
+  <string src="下書き" id="msg_mail_drafts" />
   <string src="mail.example.com" id="msg_mail_example_com" />
-  <string src="送信済み" id="0x33C6585F" />
+  <string src="送信済み" id="msg_mail_sent" />
   <string src="メモリーカード" id="msg_mc" />
   <string src="残り %1分" id="msg_minutes_left_variable" />
   <string src="名前" id="msg_name" />
@@ -51,8 +51,8 @@
   <string src="ポート" id="msg_port" />
   <string src="第1のEメールアカウント" id="msg_primary_email_account" />
   <string src="プロトコル" id="msg_protocol" />
-  <string src="自動で受信する" id="0x716CDCFA" />
-  <string src="残り %1秒" id="0x95954687" />
+  <string src="自動で受信する" id="msg_recieve_automatically" />
+  <string src="残り %1秒" id="msg_seconds_left_variable" />
   <string src="設定" id="msg_settings" />
   <string src="署名" id="msg_signature" />
   <string src="smtp.example.com" id="msg_smtp_example_com" />

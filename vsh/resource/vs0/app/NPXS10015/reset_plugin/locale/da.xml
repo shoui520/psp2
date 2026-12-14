@@ -4,12 +4,12 @@
   <string src="Tilbehør" id="msg_accessories" />
   <string src="Tilbage" id="msg_back" />
   <string src="Ryd indlæringsordbog" id="msg_clear_learning_dictionary" />
-  <string src="Hvis du rydder indlæringsordbogen, vil ord, som blev tilføjede automatisk af systemet mens du taster, blive slettede." id="0xD894E452" />
-  <string src="Ryd" id="0xD33E7243" />
+  <string src="Hvis du rydder indlæringsordbogen, vil ord, som blev tilføjede automatisk af systemet mens du taster, blive slettede." id="msg_clear_learning_dictionary_conf" />
+  <string src="Ryd" id="msg_clear_vb" />
   <string src="Systemet vil lukke alle programmer, der er i brug.&#xA;Ønsker du at fortsætte?" id="msg_close_applications_conf" />
   <string src="Dato og tid" id="msg_date_time" />
   <string src="Deaktivering udført." id="0xE42FC6C5" />
-  <string src="Kunne ikke rydde indlæringsordbogen." id="0xE9DE113C" />
+  <string src="Kunne ikke rydde indlæringsordbogen." id="msg_error_clear_learning_dictionary" />
   <string src="Kunne ikke formatere." id="msg_error_format" />
   <string src="Kunne ikke formatere.&#xA;Systemet genstartes." id="0xD74FBAA8" />
   <string src="Intet hukommelseskort er indsat." id="msg_error_no_mc" />
@@ -18,13 +18,13 @@
   <string src="Alle data på hukommelseskortet vil blive slettet.&#xA;Er du sikker på, at du ønsker at fortsætte?" id="0xBFC9F606" />
   <string src="Hvis du formaterer et hukommelseskort, vil alle data på hukommelseskortet blive slettet." id="0x5246DD9E" />
   <string src="Format" id="msg_format_restore" />
-  <string src="Format" id="0x7C91B1AA" />
+  <string src="Format" id="msg_format_vb" />
   <string src="Formatering udført.&#xA;Systemet genstartes." id="0xDBCD0C43" />
   <string src="Formaterer...&#xA;Fjern ikke hukommelseskortet eller sluk for systemet." id="0xA5B3C266" />
   <string src="Hjemmeskærm" id="msg_home_screen" />
   <string src="Internt hukommelseskort" id="msg_internal_memory_card" />
   <string src="Sprog" id="msg_language" />
-  <string src="Indlæringsordbogen er ryddet." id="0x736EBEF3" />
+  <string src="Indlæringsordbogen er ryddet." id="msg_learning_dictionary_cleared" />
   <string src="Positionsdata" id="msg_location_data" />
   <string src="Netværk" id="msg_network" />
   <string src="Næste" id="msg_next" />
@@ -36,14 +36,14 @@
   <string src="Systemet genstartes." id="msg_restart_system" />
   <string src="Gendan indstillinger" id="msg_restore_settings" />
   <string src="Indstillingerne bliver ændrede til standardværdier.&#xA;Er du sikker på, at du ønsker at fortsætte?" id="msg_restore_settings_conf" />
-  <string src="Hvis du gendanner indstillinger, vil følgende indstillinger blive ændrede til standardværdier." id="0x758DBD23" />
+  <string src="Hvis du gendanner indstillinger, vil følgende indstillinger blive ændrede til standardværdier." id="msg_restore_settings_info" />
   <string src="Gendan systemet" id="msg_restore_system" />
   <string src="Indstillinger bliver gendannede til standardværdier og alle data i systemlageret bliver slettede.&#xA;Er du sikker på, at du ønsker at fortsætte?" id="msg_restore_system_conf" />
   <string src="Systemet er blevet aktiveret med en Sony Entertainment Network konto. Hvis du gendanner systemet, vil du ikke kunne deaktivere det senere.&#xA;&#xA;Ønsker du at deaktivere systemet inden gendanning?" id="0x36194D69" />
-  <string src="Hvis du gendanner systemet, bliver indstillingerne gendannede til standardværdier og alle data i systemlageret bliver slettede." id="0xF84A5CC3" />
-  <string src="Gendan" id="0xC87291EE" />
+  <string src="Hvis du gendanner systemet, bliver indstillingerne gendannede til standardværdier og alle data i systemlageret bliver slettede." id="msg_restore_system_info" />
+  <string src="Gendan" id="msg_restore_vb" />
   <string src="Gendanning udført.&#xA;Ønsker du også at formatere hukommelseskortet?" id="0x635CAC6F" />
-  <string src="Gendanning udført.&#xA;Systemet genstartes." id="0x141C70C5" />
+  <string src="Gendanning udført.&#xA;Systemet genstartes." id="msg_restored_restart_system" />
   <string src="Gendanner...&#xA;Sluk venligst ikke for systemet." id="msg_restoring_notice" />
   <string src="Lyd og display" id="msg_sound_display" />
   <string src="Startskærm" id="msg_start_screen" />

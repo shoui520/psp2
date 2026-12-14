@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Accepter" id="0x3C990E33" />
-  <string src="Indtast et brugernavn.&#xA;Brugernavnet kan blive vist på andre enheder, når du bruger funktioner såsom netværksspil." id="0x39316037" />
+  <string src="Indtast et brugernavn.&#xA;Brugernavnet kan blive vist på andre enheder, når du bruger funktioner såsom netværksspil." id="msg_adhoc_name" />
   <string src="*" id="msg_asterisk" />
   <string src="Spillere blokeret" id="0xC00ED735" />
   <string src="Skift brugernavn" id="msg_change_username" />
@@ -10,7 +10,7 @@
   <string src="Alle venneanmodninger, som du har modtaget, vil blive slettet." id="0xB1EA63C2" />
   <string src="Slet anmodning" id="msg_delete_request" />
   <string src="Kunne ikke tilføje ven." id="0x5BD2476A" />
-  <string src="Du skal logge ind til PlayStation™Network for at kunne bruge programmet." id="0xF7B36199" />
+  <string src="Du skal logge ind til PlayStation™Network for at kunne bruge programmet." id="msg_error_application_signin_required" />
   <string src="Kunne ikke slette visse venneanmodninger." id="0x381D49B7" />
   <string src="Denne venneanmodning er allerede blevet annulleret." id="0xF30D6AE0" />
   <string src="Du kan ikke tilføje flere venner." id="0x42E7DEF4" />
@@ -21,18 +21,18 @@
   <string src="Ved at tilføje venner kan du spille spil med spillere, uanset hvor de er. Venner kan ligeledes sende meddelelser og sammenligne trophies med hinanden.&#xA;Opret en PlayStation™Network konto for at få glæde af Vennefunktionen." id="0x3A9E0B1C" />
   <string src="Ved at tilføje venner kan du spille spil med spillere, uanset hvor de er. Venner kan ligeledes sende meddelelser og sammenligne trophies med hinanden." id="0xB43A8290" />
   <string src="Kunne ikke finde online ID'et." id="0xA1752B6E" />
-  <string src="Der er ingen spillere." id="0x53269E99" />
+  <string src="Der er ingen spillere." id="msg_no_players" />
   <string src="Ingen spillere fundet." id="msg_no_players_found" />
   <string src="Bemærkning:" id="0xD270FCA1" />
   <string src="Online ID" id="msg_online_id" />
-  <string src="Indtast mellem 3 og 16 tegn." id="0xE38ABDC6" />
-  <string src="Du kan anvende bogstaver, tal, bindestreg og understregningstegn." id="0xF95C5E43" />
-  <string src="Det første tegn skal være et bogstav." id="0x780F5C22" />
+  <string src="Indtast mellem 3 og 16 tegn." id="msg_online_id_notice12" />
+  <string src="Du kan anvende bogstaver, tal, bindestreg og understregningstegn." id="msg_online_id_notice2" />
+  <string src="Det første tegn skal være et bogstav." id="msg_online_id_notice3" />
   <string src="Onlinestatus" id="msg_online_status" />
-  <string src="Åbn" id="0x113068C8" />
+  <string src="Åbn" id="msg_open_vb" />
   <string src="Modtaget" id="0x3504056F" />
-  <string src="Vær venlig at indtaste dit online ID igen og sørg for, at det opfylder følgende betingelser:" id="0x61E9A49C" />
-  <string src="Vær venlig at indtaste brugernavnet igen og sørg for, at det opfylder de følgende betingelser:" id="0x9F2198F8" />
+  <string src="Vær venlig at indtaste dit online ID igen og sørg for, at det opfylder følgende betingelser:" id="msg_reenter_online_id_conditions" />
+  <string src="Vær venlig at indtaste brugernavnet igen og sørg for, at det opfylder de følgende betingelser:" id="msg_reenter_username_conditions" />
   <string src="Søg" id="msg_search" />
   <string src="Sendt" id="0x1C52B0F2" />
   <string src="Log ind" id="msg_sign_in" />

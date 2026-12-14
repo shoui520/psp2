@@ -6,10 +6,10 @@
   <string src="Adgangskoden er ikke korrekt." id="msg_error_passcode_incorrect" />
   <string src="Adgangskoden er ikke korrekt.&#xA;Indtast den igen.&#xA;(Resterende forsøg: %1)" id="0xA07755BF" />
   <string src="Du kan ikke låse skærmen op, før der er gået et bestemt stykke tid.&#xA;Prøv venligst igen senere." id="0x4BA5296B" />
-  <string src="Adgangskoderne matcher ikke." id="0xD7729D8F" />
-  <string src="Indtast din nye adgangskode igen." id="0x03A07570" />
-  <string src="Indtast din adgangskode igen." id="0x431E5B32" />
+  <string src="Adgangskoderne matcher ikke." id="msg_error_passcode_mismatch" />
+  <string src="Indtast din nye adgangskode igen." id="msg_reenter_new_passcode" />
+  <string src="Indtast din adgangskode igen." id="msg_reenter_passcode" />
   <string src="Indstil en ny adgangskode." id="msg_set_new_passcode" />
-  <string src="Indstil en adgangskode til forældrekontrol." id="0x1DFC949B" />
-  <string src="Indstil en adgangskode for at åbne den låste skærm." id="0x8BD6AFE9" />
+  <string src="Indstil en adgangskode til forældrekontrol." id="msg_set_pc_passcode" />
+  <string src="Indstil en adgangskode for at åbne den låste skærm." id="msg_set_unlock_screen_passcode" />
 </stringset>

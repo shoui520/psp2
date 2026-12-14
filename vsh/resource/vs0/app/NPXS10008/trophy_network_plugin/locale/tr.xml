@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Kupaları Karşılaştır" id="msg_compare_trophies" />
-  <string src="Kupalarınızı diğer oyuncuların kupalarıyla karşılaştırabilirsiniz.&#xA;Kupaları karşılaştırmak için [Arkadaşlar] ya da [Paylaşılan Oyun Geçmişi] alanlarından bir oyuncu seçin." id="0x075FAD13" />
+  <string src="Kupalarınızı diğer oyuncuların kupalarıyla karşılaştırabilirsiniz.&#xA;Kupaları karşılaştırmak için [Arkadaşlar] ya da [Paylaşılan Oyun Geçmişi] alanlarından bir oyuncu seçin." id="msg_compare_trophies_info" />
   <string src="Sunucuya bağlanılamadı.&#xA;Bu sistemde kayıtlı kupa bilgisi görüntülenecek. Sistemde kaydedilebilecek kupa bilgisi sınırlıdır. Sunucu ile düzenli olarak senkronize etmeniz önerilir." id="0x3049C89F" />
   <string src="Ağa Bağlan" id="msg_connect_to_network" />
   <string src="Ayrıntılı Bilgi" id="msg_details" />

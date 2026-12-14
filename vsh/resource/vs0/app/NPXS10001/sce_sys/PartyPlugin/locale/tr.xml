@@ -7,7 +7,7 @@
   <string src="[Grup] için Sohbet Sesini Önceliklendir" id="msg_chat_prioritize_party" />
   <string src="Bu seçeneği açık olarak ayarlarsanız, siz gruptayken diğer uygulamalardaki sohbet ses girişi ve çıkışı devre dışı bırakılacak.&#xA;Başka bir uygulama kullanırken, menü görüntülenene kadar PS düğmesine basarak bu ayarı değiştirebilirsiniz." id="0x5A221362" />
   <string src="Oyun oturumunun durumu kontrol ediliyor...&#xA;Lütfen bekleyin." id="0x078246E7" />
-  <string src="Bu gruba kimlerin katılabileceğini seçin." id="0xB750561C" />
+  <string src="Bu gruba kimlerin katılabileceğini seçin." id="msg_choose_who_join_party" />
   <string src="Tümünü Temizle" id="msg_clear_all" />
   <string src="Ağa Bağlan" id="msg_connect_to_network" />
   <string src="Grup Oluştur" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="Seçtiğiniz grup artık yok." id="0xC3B97034" />
   <string src="Seçtiğiniz grupta yer yok." id="0xC357A8F1" />
   <string src="PlayStation™Network'ye bağlanılamadı." id="0xCFF4C187" />
-  <string src="Mesaj gönderilemedi." id="0x2C7000CB" />
+  <string src="Mesaj gönderilemedi." id="msg_error_send_message" />
   <string src="Favoriler &amp; Geçmiş" id="0xE455AED0" />
   <string src="Arkadaşlar" id="msg_friends" />
   <string src="Arkadaşlarımın Arkadaşları" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="Davet Et" id="msg_invite" />
   <string src="Yalnızca Davet Edilen Oyuncular" id="msg_invited_players_only" />
   <string src="Bu gruba katılmak istiyor musunuz?&#xA;Gruba katılırsanız, şu anda bulunduğunuz gruptan ayrılmanız gerekir." id="0x91032E34" />
-  <string src="Bu oyuna katılmak istiyor musunuz?" id="0x9E2774FF" />
+  <string src="Bu oyuna katılmak istiyor musunuz?" id="msg_join_this_game_conf" />
   <string src="Katılma Tarihi" id="msg_joined" />
   <string src="Çıkar" id="msg_kick_out" />
-  <string src="Gruptan çıkarıldınız." id="0x6F9403CF" />
+  <string src="Gruptan çıkarıldınız." id="msg_kicked_out_party" />
   <string src="Ayrıl" id="msg_leave" />
   <string src="Bu gruptan ayrılmak istiyor musunuz?" id="0x252B43B6" />
-  <string src="Gönderilenler" id="0x33C6585F" />
+  <string src="Gönderilenler" id="msg_mail_sent" />
   <string src="Grubuma katılmak ister misin?" id="0xBB416404" />
   <string src="Grubuma katılmak ister misin?&#xA;%1, sizi davet etmeyi önerdi." id="0x7EAB2DBD" />
   <string src="Mesajlar" id="msg_messages" />

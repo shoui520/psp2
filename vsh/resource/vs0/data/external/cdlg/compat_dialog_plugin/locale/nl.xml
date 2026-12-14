@@ -70,7 +70,7 @@
   <string src="De huidige game wordt opnieuw ingesteld en disc %1 zal starten." id="0xE09DA907" />
   <string src="Rechter joystick" id="msg_right_stick" />
   <string src="Wil je dit screenshot op de geheugenkaart opslaan?" id="0xA797D183" />
-  <string src="Bezig met opslaan...&#xA;Een ogenblik geduld." id="0x626B14CA" />
+  <string src="Bezig met opslaan...&#xA;Een ogenblik geduld." id="msg_saving_pls_wait" />
   <string src="Schermmodus" id="msg_screen_mode" />
   <string src="Screenshot" id="msg_screenshot" />
   <string src="Selecteer een toets." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="Kan niet overschakelen van discs.&#xA;De game heeft je niet gevraagd om van disc over te schakelen. Om een game op een verschillende disc te starten, selecteer [Game opnieuw instellen]." id="0xC9FBAEA6" />
   <string src="Kan niet overschakelen van discs.&#xA;Om een game op een verschillende disc te starten, selecteer [Game opnieuw instellen]." id="0xDC48BDF1" />
   <string src="Modus wijzigen" id="0xBA0FB414" />
-  <string src="Wil je deze opgeslagen data overschrijven?" id="0x5DA6CA98" />
+  <string src="Wil je deze opgeslagen data overschrijven?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Volume-aanpassen" id="msg_volume_adjustment" />
   <string src="Zoomen" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

@@ -7,14 +7,14 @@
   <string src="Clear All" id="msg_clear_all" />
   <string src="Continue" id="0xE575FEFD" />
   <string src="You found %1 Game Goods!" id="0xBBFBA77B" />
-  <string src="The data is corrupt." id="0x0176210C" />
+  <string src="The data is corrupt." id="msg_error_data_corrupted" />
   <string src="Could not identify your current location.&#xA;Please try again later." id="0x2D81C553" />
   <string src="Could not load." id="0x963BE1C9" />
   <string src="Could not obtain location data.&#xA;You must connect the PS Vita system to the Internet.&#xA;&#xA;Location data cannot be obtained in areas without Wi-Fi location services." id="0x1F2B913E" />
   <string src="Could not obtain location data.&#xA;You must connect the PS Vita system to the Internet or go outdoors where interference will be minimal.&#xA;It may take several minutes to obtain location data without an Internet connection." id="0xA249FC93" />
   <string src="An error has occurred." id="msg_error_occurred" />
   <string src="The server is currently down for maintenance." id="msg_error_server_maintenance" />
-  <string src="This service is currently undergoing maintenance." id="0xD679B275" />
+  <string src="This service is currently undergoing maintenance." id="msg_error_this_service_maintenance" />
   <string src="This service is not available in your country/region." id="msg_error_this_service_unavailable_your_country" />
   <string src="Loading..." id="0x7D0776AD" />
   <string src="Location Data" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="Privacy Policy" id="msg_pp" />
   <string src="Close and restart the application." id="0xF0D8EAA1" />
   <string src="Retry" id="msg_retry_vb" />
-  <string src="Start" id="0xDB6A2C26" />
-  <string src="Use of this application's chat and messaging features is not allowed for your account." id="0xA1C22C6D" />
+  <string src="Start" id="msg_start_vb" />
+  <string src="Use of this application's chat and messaging features is not allowed for your account." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="The screen layout of [near] has been revised, and the usability has been improved.&#xA;The activities list for Friends has been moved to the LiveArea™ screen of [Friends]." id="0xD8971180" />
   <string src="New Features in Version %1" id="msg_update_new_features" />
   <string src="Please wait..." id="msg_wait" />

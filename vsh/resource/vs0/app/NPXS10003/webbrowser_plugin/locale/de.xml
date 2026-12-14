@@ -19,7 +19,7 @@
   <string src="Ordner erstellen" id="msg_create_folder" />
   <string src="Die ausgewählten Lesezeichen werden gelöscht." id="0x548E79E8" />
   <string src="Cookies löschen" id="msg_delete_cookies" />
-  <string src="Alle Cookies werden gelöscht." id="0x9588C750" />
+  <string src="Alle Cookies werden gelöscht." id="msg_delete_cookies_conf" />
   <string src="Bearbeiten" id="msg_edit_vb" />
   <string src="Flash® Player aktivieren" id="msg_enable_flash_player" />
   <string src="JavaScript aktivieren" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="Löschen des Verlaufs gescheitert." id="0x9C88E2D7" />
   <string src="Es können keine weiteren Ordner erstellt werden." id="0x1FB564E1" />
   <string src="Löschen einiger Lesezeichen gescheitert." id="0x70D19287" />
-  <string src="Anzeigen der Seite gescheitert." id="0xE31B13AA" />
+  <string src="Anzeigen der Seite gescheitert." id="msg_error_display_page" />
   <string src="Anzeigen der Seite gescheitert.&#xA;Um die Seite anzuzeigen, schließe bitte folgende Anwendung." id="0x526227F6" />
   <string src="Speichern gescheitert." id="msg_error_save" />
   <string src="Verlauf" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="Es gibt keine Lesezeichen." id="0xB8AD56AB" />
   <string src="Es gibt keinen Verlauf." id="msg_no_history" />
   <string src="In neuem Fenster öffnen" id="msg_open_in_new_window" />
-  <string src="Öffnen" id="0x113068C8" />
+  <string src="Öffnen" id="msg_open_vb" />
   <string src="Sicherheit" id="msg_pc_security" />
   <string src="Bild speichern" id="msg_save_image" />
   <string src="Suchen" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="Einstellungen" id="msg_settings" />
   <string src="Auf Twitter teilen" id="msg_share_on_twitter" />
   <string src="Sortieren" id="msg_sort" />
-  <string src="Starten" id="0xDB6A2C26" />
+  <string src="Starten" id="msg_start_vb" />
   <string src="Trend Micro Web Security" id="msg_trendmicro" />
   <string src="Zeiger verwenden" id="msg_use_pointer" />
   <string src="Wenn du die L- oder R-Taste drückst, während du den Bildschirm berührst, wird unter deinem Finger ein Zeiger angezeigt. Wenn du deinen Finger vom Bildschirm hebst, wird die Stelle unter dem Zeiger ausgewählt." id="0xB4A12CEE" />

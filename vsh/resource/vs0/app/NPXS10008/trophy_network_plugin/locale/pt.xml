@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Comparar troféus" id="msg_compare_trophies" />
-  <string src="Pode comparar os seus troféus com outros jogadores.&#xA;Escolha um jogador a partir de [Amigos] ou [Histórico de jogos partilhados] para comparar os troféus." id="0x075FAD13" />
+  <string src="Pode comparar os seus troféus com outros jogadores.&#xA;Escolha um jogador a partir de [Amigos] ou [Histórico de jogos partilhados] para comparar os troféus." id="msg_compare_trophies_info" />
   <string src="Não foi possível ligar ao servidor.&#xA;As informações do troféu guardadas neste sistema serão apresentadas. As informações de troféus que podem ser guardadas neste sistema são limitadas. Recomenda-se que sincronize regularmente com o servidor." id="0x3049C89F" />
   <string src="Ligar à rede" id="msg_connect_to_network" />
   <string src="Detalhes" id="msg_details" />

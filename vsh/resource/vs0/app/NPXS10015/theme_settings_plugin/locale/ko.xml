@@ -4,7 +4,7 @@
   <string src="오리지널" id="msg_default" />
   <string src="편집 모드 들어가기" id="msg_enter_edit_mode" />
   <string src="이 콘텐츠는 이용하실 수 없습니다.&#xA;이 콘텐츠의 소유자는 다른 플레이어입니다." id="0x72D8731D" />
-  <string src="시스템 메모리가 부족합니다." id="0x07E31811" />
+  <string src="시스템 메모리가 부족합니다." id="msg_error_low_system_memory" />
   <string src="본 기기가 대응하지 않는 파일입니다." id="msg_error_unsupported_file" />
   <string src="홈 화면의 배경" id="msg_home_screen_backgrounds" />
   <string src="홈 화면에서 편집 모드로 들어가면 각 페이지의 배경을 변경할 수 있습니다." id="0xC6ED3F28" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="A seguinte aplicação será fechada." id="0xDBD996D0" />
+  <string src="A seguinte aplicação será fechada." id="msg_close_following_application" />
   <string src="Não existem dados guardados que podem ser utilizados com esta aplicação.&#xA;Se os dados guardados que pretender utilizar estiverem num cartão PS Vita, selecione o ícone &quot;importar dados guardados&quot; no ecrã LiveArea™." id="0x1B884F44" />
   <string src="Para executar esta operação, tem de inserir um cartão de memória neste sistema." id="0xF022D7C1" />
   <string src="Para utilizar os dados guardados de outras aplicações, tem de inserir um cartão de memória neste sistema." id="0x9A7F2947" />

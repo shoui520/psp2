@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Ei pelaajia." id="0x53269E99" />
-  <string src="Ei pelaajia.&#xA;Et ole liittynyt kutsuille." id="0x6C37AFE5" />
+  <string src="Ei pelaajia." id="msg_no_players" />
+  <string src="Ei pelaajia.&#xA;Et ole liittynyt kutsuille." id="msg_no_players_party" />
   <string src="Kutsut" id="msg_party_party" />
   <string src="Voit valita enintään %1 pelaajaa." id="0x59CAB969" />
 </stringset>

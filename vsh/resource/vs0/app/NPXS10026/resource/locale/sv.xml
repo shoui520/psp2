@@ -9,7 +9,7 @@
   <string src="Säkerhetskopiera" id="msg_backup" />
   <string src="Säkerhetskopieringen slutfördes." id="0x8EA41287" />
   <string src="Säkerhetskopieringen slutfördes.&#xA;Vissa filer är skadade och kunde inte säkerhetskopieras." id="0x5985F47A" />
-  <string src="Vill du säkerhetskopiera sparade data från det här systemets minneskort och lagringsminne till den anslutna enheten?" id="0x63B78BCE" />
+  <string src="Vill du säkerhetskopiera sparade data från det här systemets minneskort och lagringsminne till den anslutna enheten?" id="msg_backup_conf" />
   <string src="Kunde inte spara fler säkerhetskopior.&#xA;Systemet kommer att skriva över följande fil.&#xA;Vill du fortsätta?" id="0x44106B8B" />
   <string src="Säkerhetskopiering" id="msg_backup_utility" />
   <string src="Säkerhetskopierar sparade data från minneskortet och det här systemets lagringsminne till den anslutna enheten. Om du återställer den säkerhetskopierade filen till ett annat PS Vita- eller PS TV-system kan delar av innehållet vara begränsat. Mer information finns i användarhandboken." id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="Återställer...&#xA;Stäng inte av systemet och ta inte bort minneskortet medan återställningen utförs. Se också till att du inte frånkopplar systemet från nätverket." id="0xAAE791B5" />
   <string src="Vill du avbryta säkerhetskopieringen?" id="0x9F0E1923" />
   <string src="Vill du avbryta återställningen?" id="0x699CB777" />
-  <string src="Ändra" id="0xC42E7497" />
+  <string src="Ändra" id="msg_change_vb" />
   <string src="Återställ alla" id="msg_clear_all" />
   <string src="Systemet kommer att stänga alla aktiva applikationer.&#xA;Vill du fortsätta?" id="msg_close_applications_conf" />
   <string src="Anslut till en PC" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="E-post" id="msg_email" />
   <string src="Kunde inte säkerhetskopiera data." id="0xCA5D7A4B" />
   <string src="Kunde inte säkerhetskopiera data.&#xA;Filstorleken som kan sparas på det anslutna lagringsmediumet är begränsad." id="0x1757778A" />
-  <string src="Batterinivån är låg.&#xA;Vi rekommenderar att du ansluter AC-adaptern och laddar batteriet innan du utför den här åtgärden." id="0x164188BF" />
+  <string src="Batterinivån är låg.&#xA;Vi rekommenderar att du ansluter AC-adaptern och laddar batteriet innan du utför den här åtgärden." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="Kunde inte ansluta till PC:ns lagringsmedium." id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="Återställ" id="msg_restore" />
   <string src="Systemet har återställts från säkerhetskopian, men allt innehåll för följande applikationer kanske inte har återställts:" id="0xE1B8E5D3" />
   <string src="Sparade data" id="msg_saveddata" />
-  <string src="%1 sekunder kvar" id="0x95954687" />
+  <string src="%1 sekunder kvar" id="msg_seconds_left_variable" />
   <string src="Välj sparade data" id="0x093BE117" />
   <string src="Inloggnings-ID" id="msg_signin_id" />
   <string src="Storlek" id="msg_size" />

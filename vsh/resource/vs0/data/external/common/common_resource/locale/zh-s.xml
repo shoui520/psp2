@@ -21,15 +21,15 @@
   <string src="已接收PlayStation®Plus会员优惠的&quot;%1&quot;。" id="0x9194BFEB" />
   <string src="已接收PlayStation®Plus专用的&quot;%1&quot;。" id="0xD84B37B5" />
   <string src="全部适用" id="msg_apply_all" />
-  <string src="电池电量低。&#xA;请连接交流电源转接器。" id="0x64E52B14" />
+  <string src="电池电量低。&#xA;请连接交流电源转接器。" id="msg_battlevel_low_connect_acadaptor" />
   <string src="此页面需使用位置数据。&#xA;要继续吗？" id="0x47E9FB6A" />
-  <string src="・" id="0x2537055E" />
+  <string src="・" id="msg_bullet" />
   <string src="取消" id="msg_cancel_vb" />
   <string src="证书" id="msg_certificate" />
   <string src="留言 %1" id="0x45285D4B" />
   <string src="确认" id="0x38C3968C" />
   <string src="连接至电脑" id="0x9DCC19EB" />
-  <string src="正在连接…&#xA;请稍等。" id="0xB9650C36" />
+  <string src="正在连接…&#xA;请稍等。" id="msg_connecting_wait" />
   <string src="复制" id="msg_copy_vb" />
   <string src="剪切" id="msg_cut_vb" />
   <string src="4月" id="msg_ddmm_april" />
@@ -73,34 +73,34 @@
   <string src="无法连接服务器。" id="msg_error_connect_server" />
   <string src="无法与服务器连接。&#xA;发生DNS错误。" id="0x139C1684" />
   <string src="无法连接服务器或设备。" id="0xF529C1FD" />
-  <string src="服务器的连接已被切断。" id="0x5EB9A66F" />
+  <string src="服务器的连接已被切断。" id="msg_error_connection_server_disconnect" />
   <string src="服务器或设备的连接已被切断。" id="0x56911DD9" />
-  <string src="文件已损坏。无法继续使用应用程序。&#xA;请关闭应用程序。" id="0xC7A9289F" />
-  <string src="数据已损坏。" id="0x0176210C" />
-  <string src="数据库已损坏。&#xA;本主机将重新启动。" id="0x7F37E762" />
+  <string src="文件已损坏。无法继续使用应用程序。&#xA;请关闭应用程序。" id="msg_error_continue_file_corrupted" />
+  <string src="数据已损坏。" id="msg_error_data_corrupted" />
+  <string src="数据库已损坏。&#xA;本主机将重新启动。" id="msg_error_database_corrupted_restart_system" />
   <string src="数据库已损坏。&#xA;请重新启动本主机。" id="msg_error_database_corrupted_restart_system_guide" />
   <string src="无法使用DNS服务器。&#xA;未设定DNS服务器。设定本主机的互联网连接时，若在[IP地址设定]或[DNS设定]选择[手动]，请确认[首选DNS]与[备用DNS]的设定是否正确。若为其他情况，可能是主机尚未取得IP地址。" id="0x439A4511" />
   <string src="无法使用DNS服务器。&#xA;DNS服务器未在限定时间内响应。无法使用DNS服务器。未设定DNS服务器。设定本主机的互联网连接时，若在[IP地址设定]或[DNS设定]选择[手动]，请确认[首选DNS]与[备用DNS]的设定是否正确。" id="0x95A908A1" />
-  <string src="无法下载。" id="0xE9FB03BC" />
+  <string src="无法下载。" id="msg_error_download" />
   <string src="发生了严重的错误。&#xA;请拨打服务热线寻求技术支持。" id="0x65E8C179" />
   <string src="若要使用此功能，需登陆 PlayStation™Network。" id="0x42D4C19B" />
   <string src="文件已损坏。" id="msg_error_file_corrupted" />
-  <string src="无法连接互联网。" id="0x929BA9CE" />
+  <string src="无法连接互联网。" id="msg_error_internet_connection" />
   <string src="无法连接互联网。&#xA;正使用Ad Hoc模式连接。" id="0x94802D34" />
   <string src="发生JavaScript错误。" id="msg_error_javascript" />
   <string src="无法读取文件。" id="0x88A7E424" />
   <string src="无法读取。" id="0x963BE1C9" />
   <string src="登陆前需先再次同意服务条款／使用协议及隐私政策。" id="0xC1DCF0FA" />
-  <string src="您需请求主账号（监护人）协助您进行登陆。&#xA;&#xA;＜监护人请注意＞&#xA;子账号登陆前，主账号需先再次同意服务条款／使用协议及隐私政策。" id="0xFB8F2D1C" />
+  <string src="您需请求主账号（监护人）协助您进行登陆。&#xA;&#xA;＜监护人请注意＞&#xA;子账号登陆前，主账号需先再次同意服务条款／使用协议及隐私政策。" id="msg_error_need_tosua_subaccount" />
   <string src="无法连接网络。" id="msg_error_network_connection" />
   <string src="发生了错误。" id="msg_error_occurred" />
   <string src="发生了错误。&#xA;请先关闭应用程序后再重新启动。" id="0x62DB7093" />
   <string src="与电脑间的连接已断开。" id="msg_error_pc_disconnected" />
   <string src="与PS3™间的连接已断开。" id="msg_error_ps3_disconnected" />
   <string src="请关闭PS3™上正在使用的所有软件。" id="0x7EBE508C" />
-  <string src="PlayStation™Network正处繁忙。" id="0x72A1B782" />
-  <string src="PlayStation™Network已不可使用。" id="0x31B24123" />
-  <string src="无法在限定时间内连接PlayStation™Network。" id="0xCBDA11BD" />
+  <string src="PlayStation™Network正处繁忙。" id="msg_error_psn_busy" />
+  <string src="PlayStation™Network已不可使用。" id="msg_error_psn_closed" />
+  <string src="无法在限定时间内连接PlayStation™Network。" id="msg_error_psn_connect_timeout" />
   <string src="PlayStation™Network当前正在维护中。" id="msg_error_psn_maintenance" />
   <string src="无法保存文件。" id="0x5A036228" />
   <string src="无法在限定时间内连接服务器。" id="msg_error_server_connect_timeout" />
@@ -110,10 +110,10 @@
   <string src="无法执行SSL通信。" id="0xDF801FBC" />
   <string src="系统软件发生了严重的错误。&#xA;本主机将重新启动。" id="0xF91B07B7" />
   <string src="暂时无法进行此项操作。" id="msg_error_this_operation_not_available_currently" />
-  <string src="您的账号（子账号）无法执行此操作。" id="0x7817BD17" />
-  <string src="本服务正处繁忙。" id="0x77DF1981" />
-  <string src="本服务已不可使用。" id="0x57F1E4C6" />
-  <string src="本服务维修中。" id="0xD679B275" />
+  <string src="您的账号（子账号）无法执行此操作。" id="msg_error_this_operation_unavailable_subaccount" />
+  <string src="本服务正处繁忙。" id="msg_error_this_service_busy" />
+  <string src="本服务已不可使用。" id="msg_error_this_service_closed" />
+  <string src="本服务维修中。" id="msg_error_this_service_maintenance" />
   <string src="您的账号（子账号）无法使用本服务。" id="msg_error_this_service_unavailable_subaccount" />
   <string src="您的国家／地区无法使用本服务。" id="msg_error_this_service_unavailable_your_country" />
   <string src="无法连接至服务器。&#xA;您的存取次数过多，因此存取受到限制。请稍后再试。" id="0x7D59BF0C" />
@@ -123,7 +123,7 @@
   <string src="网络连接已被切断。" id="msg_error_while_network_connection" />
   <string src="与PlayStation™Network的连接已被切断。" id="0x2657A2DC" />
   <string src="[Wi-Fi]目前设定为关。" id="0xFD709328" />
-  <string src="登陆ID或密码不正确。&#xA;&#xA;若有启用2步验证，需在“密码”内输入设备设定密码。请确认发送到您手机有关Sony Entertainment Network账号的文字信息。" id="0xD7D2840B" />
+  <string src="登陆ID或密码不正确。&#xA;&#xA;若有启用2步验证，需在“密码”内输入设备设定密码。请确认发送到您手机有关Sony Entertainment Network账号的文字信息。" id="msg_error_wrong_signin_id_pw" />
   <string src="过期" id="msg_expired" />
   <string src="有效期限" id="msg_expires" />
   <string src="无法登录Facebook。" id="0x048E6010" />
@@ -158,7 +158,7 @@
   <string src="否" id="msg_no" />
   <string src="尚未有任何活动。" id="msg_no_activities" />
   <string src="找不到&quot;%1&quot;。&#xA;要前往PlayStation®Store寻找吗？" id="0xEEA137F3" />
-  <string src="没有连接。&#xA;需选择或保存一个接入点。" id="0x92232D9E" />
+  <string src="没有连接。&#xA;需选择或保存一个接入点。" id="msg_not_connected_no_ap" />
   <string src="使用此应用程序时，可能会停用移动网络功能。" id="msg_notification_mobile_network_feature_disabled_guide" />
   <string src="使用此应用程序时，可能会停用网络功能。" id="msg_notification_network_features_disabled_guide" />
   <string src="OK" id="msg_ok" />
@@ -179,18 +179,18 @@
   <string src="发送" id="msg_send_vb" />
   <string src="正在发送…" id="msg_sending" />
   <string src="序列号" id="msg_serial_number" />
-  <string src="已登出PlayStation™Network。" id="0xDB2420F4" />
+  <string src="已登出PlayStation™Network。" id="msg_signed_out_psn" />
   <string src="注册" id="msg_signup" />
-  <string src="请向您的互联网服务提供商确认互联网连接状况。" id="0xBDCCFF2E" />
-  <string src="若无法连接PlayStation™Network，请浏览您所属地区的Sony Interactive Entertainment网站，确认PlayStation™Network的网络状况。" id="0x67A9D53D" />
-  <string src="若无法连接PlayStation™Network以外的服务器，请确认该服务器的网络状况。" id="0x3D75D774" />
-  <string src="需进入[PS Store]的[下载列表]再次下载此应用程序。" id="0x1DE6D678" />
-  <string src="请重新启动接入点（无线LAN路由器）。" id="0x0AA1805A" />
-  <string src="请重新启动本主机。" id="0x430C46AC" />
-  <string src="请重新设定接入点，然后进入主画面选择[设定] &gt; [网络] &gt; [Wi-Fi设定] 再次连接接入点。详情请参阅接入点的使用说明书。" id="0x06C0A07A" />
+  <string src="请向您的互联网服务提供商确认互联网连接状况。" id="msg_solution_check_isp" />
+  <string src="若无法连接PlayStation™Network，请浏览您所属地区的Sony Interactive Entertainment网站，确认PlayStation™Network的网络状况。" id="msg_solution_check_psn_status" />
+  <string src="若无法连接PlayStation™Network以外的服务器，请确认该服务器的网络状况。" id="msg_solution_check_server_status" />
+  <string src="需进入[PS Store]的[下载列表]再次下载此应用程序。" id="msg_solution_download_content_again" />
+  <string src="请重新启动接入点（无线LAN路由器）。" id="msg_solution_restart_ap" />
+  <string src="请重新启动本主机。" id="msg_solution_restart_system" />
+  <string src="请重新设定接入点，然后进入主画面选择[设定] &gt; [网络] &gt; [Wi-Fi设定] 再次连接接入点。详情请参阅接入点的使用说明书。" id="msg_solution_restore_ap" />
   <string src="请重新设定接入点，然后进入主画面选择[设定] &gt; [网络] &gt; [互联网连接设定] 再次连接接入点。详情请参阅接入点的使用说明书。" id="0xEF8F2AD5" />
-  <string src="请进入主画面选择[设定] &gt; [网络] &gt; [互联网连接测试]，确认互联网连接状态。" id="0xBE3193AB" />
-  <string src="请将接入点的固件升级到最新版本。详情请参阅接入点的使用说明书。" id="0xA1802098" />
+  <string src="请进入主画面选择[设定] &gt; [网络] &gt; [互联网连接测试]，确认互联网连接状态。" id="msg_solution_try_connection_test" />
+  <string src="请将接入点的固件升级到最新版本。详情请参阅接入点的使用说明书。" id="msg_solution_update_ap" />
   <string src="请确认内容管里助手是否已启动。&#xA;若内容管理助手已启动，通知区域上会显示图标。" id="0x970B3DDE" />
   <string src="在本页面中停止JavaScript" id="0xD5914D6C" />
   <string src="取消喜欢" id="0xB155EB5E" />
@@ -200,8 +200,8 @@
   <string src="建议解决方法（电脑）" id="msg_suggested_actions_pc" />
   <string src="建议解决方法(PS3™)" id="msg_suggested_actions_ps3" />
   <string src="星期日" id="msg_sunday" />
-  <string src="需升级系统软件。" id="0xE8E8C3D2" />
-  <string src="需升级本主机的系统软件。" id="0x6578516F" />
+  <string src="需升级系统软件。" id="msg_system_software_update_required" />
+  <string src="需升级本主机的系统软件。" id="msg_system_system_software_update_required" />
   <string src="星期四" id="msg_thursday" />
   <string src="Bronze（铜）" id="0xB6398A70" />
   <string src="Gold（金）" id="0x783FEE2E" />
@@ -224,8 +224,8 @@
   <string src="%1" id="0xE46189C1" />
   <string src="请稍等…" id="msg_wait" />
   <string src="星期三" id="msg_wednesday" />
-  <string src="若要使用此应用程序，需使用Wi-Fi连接。" id="0xC29786D5" />
-  <string src="若要执行此操作，需使用Wi-Fi连接。" id="0x43A87C3C" />
+  <string src="若要使用此应用程序，需使用Wi-Fi连接。" id="msg_wifi_connection_required_application" />
+  <string src="若要执行此操作，需使用Wi-Fi连接。" id="msg_wifi_connection_required_operation" />
   <string src="撰写留言" id="msg_write_comment" />
   <string src="是" id="msg_yes" />
 </stringset>

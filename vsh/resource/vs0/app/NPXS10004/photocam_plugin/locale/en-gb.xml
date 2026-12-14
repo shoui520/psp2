@@ -12,7 +12,7 @@
   <string src="Do you want to cancel copying?" id="msg_cancel_copy_conf" />
   <string src="Do you want to cancel deleting?" id="msg_cancel_delete_conf" />
   <string src="Change Device" id="msg_change_device" />
-  <string src="Change" id="0xC42E7497" />
+  <string src="Change" id="msg_change_vb" />
   <string src="Clear All" id="msg_clear_all" />
   <string src="You must connect to a PS3™ system or a PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -51,7 +51,7 @@
   <string src="Could not delete some playlists." id="msg_error_delete_some_playlists" />
   <string src="Could not delete this content." id="0xD0F637B3" />
   <string src="[Disable Microphone] is on." id="0x5E0A21CE" />
-  <string src="System memory is low." id="0x07E31811" />
+  <string src="System memory is low." id="msg_error_low_system_memory" />
   <string src="Cannot access the memory card." id="0xC1DD3600" />
   <string src="Cannot record video.&#xA;You are in a party using [Party]." id="0x4BB08AF0" />
   <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
@@ -67,7 +67,7 @@
   <string src="There is not enough free space on the PC." id="msg_error_pc_full" />
   <string src="There is not enough free space on the PC.&#xA;At least %1 more space is needed." id="msg_error_pc_full_variable_freespace" />
   <string src="The storage media of the PC has been disconnected." id="msg_error_pc_storage_media_disconnected" />
-  <string src="Cannot display this image." id="0x35F8E580" />
+  <string src="Cannot display this image." id="msg_error_play_this_image" />
   <string src="There is not enough free space on the PS3™ system." id="msg_error_ps3_full" />
   <string src="There is not enough free space on the PS3™ system.&#xA;At least %1 more space is needed." id="msg_error_ps3_full_variable_freespace" />
   <string src="A folder with the same name already exists." id="0x860651D7" />
@@ -80,7 +80,7 @@
   <string src="Could not play on the PS TV system.&#xA;There is not enough free space on the PS TV system." id="0xA9AACF57" />
   <string src="You must update the system software of the PS TV system." id="msg_error_transport_update_system_software_necessary" />
   <string src="This file is not compatible with this system." id="msg_error_unsupported_file" />
-  <string src="Video recording has stopped." id="0x86D1CD03" />
+  <string src="Video recording has stopped." id="msg_error_video_recording_stopped" />
   <string src="Video recording has stopped.&#xA;You can only record up to %1 minutes of video." id="0x1F20582E" />
   <string src="Fast" id="msg_fast" />
   <string src="Folders" id="msg_folders" />
@@ -126,9 +126,9 @@
   <string src="Retry" id="msg_retry_vb" />
   <string src="Rotate Screen Automatically" id="msg_rotate_screen_automatically" />
   <string src="These files seem the same." id="msg_same_file_exists" />
-  <string src="Saving...&#xA;Please wait." id="0x626B14CA" />
+  <string src="Saving...&#xA;Please wait." id="msg_saving_pls_wait" />
   <string src="Screenshot" id="msg_screenshot" />
-  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="%1 Seconds Left" id="msg_seconds_left_variable" />
   <string src="Send by Email" id="msg_send_by_email" />
   <string src="Send Using [Messages]" id="0xCE463E1E" />
   <string src="Sepia" id="msg_sepia" />

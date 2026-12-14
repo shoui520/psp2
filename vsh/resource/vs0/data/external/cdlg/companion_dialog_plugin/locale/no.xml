@@ -25,7 +25,7 @@
   <string src="Kunne ikke logge på PS4™-systemet.&#xA;Bare 4 personer kan være pålogget PS4™-systemet samtidig." id="0x7315D978" />
   <string src="Slått på" id="msg_powered_on" />
   <string src="På PS4™-systemet velger du [Innstillinger] &gt; [Tilkoblingsinnstillinger for Avstandsspill] &gt; [Legg til enhet], og skriver deretter inn tallet som vises i det følgende feltet." id="0x48C77813" />
-  <string src="Registrer" id="0x2225E0F2" />
+  <string src="Registrer" id="msg_register_vb" />
   <string src="Registrerer..." id="0xF83D2B89" />
   <string src="Søker etter PS4™-systemet..." id="msg_searching_ps4" />
   <string src="Finner ikke et PS4™-system." id="0x2042087F" />

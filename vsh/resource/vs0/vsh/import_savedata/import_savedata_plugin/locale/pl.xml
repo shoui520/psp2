@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Następująca aplikacja zostanie zamknięta." id="0xDBD996D0" />
+  <string src="Następująca aplikacja zostanie zamknięta." id="msg_close_following_application" />
   <string src="Nie ma żadnych zapisanych danych, których można użyć w tej aplikacji.&#xA;Jeżeli zapisane dane, których chcesz użyć, znajdują się na karcie PS Vita, wybierz ikonę &quot;importuj zapisane dane&quot; na ekranie LiveArea™." id="0x1B884F44" />
   <string src="Aby wykonać tę operację, należy włożyć kartę pamięci do tego systemu." id="0xF022D7C1" />
   <string src="Aby użyć zapisanych danych z innych aplikacji, należy włożyć kartę pamięci do tego systemu." id="0x9A7F2947" />

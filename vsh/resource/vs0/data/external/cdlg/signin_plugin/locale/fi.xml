@@ -13,5 +13,5 @@
   <string src="Jaa tapahtumat" id="msg_share_activities" />
   <string src="Jaa ystävät-lista" id="msg_share_friends_list" />
   <string src="Sisäänkirjautumistunnus" id="msg_signin_id" />
-  <string src="Kirjaudu sisään PlayStation™Network-verkkoon" id="0x8C0EB764" />
+  <string src="Kirjaudu sisään PlayStation™Network-verkkoon" id="msg_signin_psn" />
 </stringset>

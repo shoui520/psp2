@@ -8,7 +8,7 @@
   <string src="エラーが起きました。&#xA;いくつかのアプリケーションは表示できません。" id="0x6208FEB0" />
   <string src="このメモリーカードを使用するには、システムソフトウェアのアップデートが必要です。&#xA;&#xA;またはこのメモリーカードをフォーマットすると、本機でも使用できます。メモリーカードをフォーマットするには、ホーム画面で[設定] &gt; [初期化] &gt; [メモリーカードをフォーマットする]を選んでください。" id="0x1FE56E02" />
   <string src="メモリーカードのすべてのデータが削除されます。&#xA;本当によろしいですか？" id="0xBFC9F606" />
-  <string src="フォーマット" id="0x7C91B1AA" />
+  <string src="フォーマット" id="msg_format_vb" />
   <string src="フォーマットしました。&#xA;本機を再起動します。" id="0xDBCD0C43" />
   <string src="フォーマット中です...&#xA;メモリーカードを抜いたり、電源を切ったりしないでください。" id="0xA5B3C266" />
   <string src="本機のデータの保存場所を、内蔵メモリーカードから外部メモリーカードに変更しました。" id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="このメモリーカードを本機で使用するには、メモリーカードに登録されているアカウントを本機に登録してから、本機を再起動してください。" id="0x9B588507" />
   <string src="データベースを再構築中です...&#xA;電源を切らないでください。" id="msg_rebuilding_database_do_not_power_off" />
   <string src="アカウントを登録するには、ホーム画面で[設定] &gt; [PlayStation™Network]を選んでください。" id="0xE9E96D14" />
-  <string src="残り %1秒" id="0x95954687" />
+  <string src="残り %1秒" id="msg_seconds_left_variable" />
   <string src="データを移動中です...&#xA;移動が完了すると、本機は自動的に再起動します。" id="0xC26807BB" />
   <string src="データベースを更新中です...&#xA;電源を切らないでください。" id="0xBD7F478E" />
-  <string src="これはあなたのアカウントですか？" id="0xEA6B1DF5" />
+  <string src="これはあなたのアカウントですか？" id="msg_your_account_conf" />
 </stringset>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Følgende program vil lukkes." id="0xDBD996D0" />
+  <string src="Følgende program vil lukkes." id="msg_close_following_application" />
   <string src="Det er ingen lagrede data som kan brukes med dette programmet.&#xA;Hvis du vil bruke lagrede data fra et PS Vita-kort, velger du ikonet &quot;importer lagrede data&quot; på LiveArea™-skjermen." id="0x1B884F44" />
   <string src="For å utføre denne operasjonen, må du sette et minnekort på dette systemet." id="0xF022D7C1" />
   <string src="Hvis du vil bruke lagrede data fra andre programmer, må du sette et minnekort i dette systemet." id="0x9A7F2947" />

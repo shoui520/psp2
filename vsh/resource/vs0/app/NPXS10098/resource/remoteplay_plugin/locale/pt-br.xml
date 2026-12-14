@@ -151,7 +151,7 @@
   <string src="No sistema PS4™, selecione [Configurações] &gt; [Configurações de conexão para o Uso remoto] &gt; [Adicionar dispositivo] e insira o número mostrado no campo a seguir." id="0x48C77813" />
   <string src="Alta" id="msg_quality_high" />
   <string src="Touch pad traseiro" id="msg_rear_touch_pad" />
-  <string src="Registrar" id="0x2225E0F2" />
+  <string src="Registrar" id="msg_register_vb" />
   <string src="Registrando..." id="0xF83D2B89" />
   <string src="Uso remoto" id="msg_remote_play" />
   <string src="Não foi possível conectar-se ao sistema PS4™.&#xA;Para iniciar o Uso remoto, feche os aplicativos e recursos no sistema PS4™ que não podem ser utilizados com o Uso remoto." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="Alta (720p)" id="0x24F1BCFB" />
   <string src="Baixa (360p)" id="0xA62E5364" />
   <string src="Padrão (540p)" id="0xD33C9F72" />
-  <string src="Se você restaurar as configurações, as configurações desse aplicativo voltarão aos valores padrão." id="0xCD11DFE0" />
+  <string src="Se você restaurar as configurações, as configurações desse aplicativo voltarão aos valores padrão." id="msg_restore_application_settings_info" />
   <string src="Restaurar configurações" id="msg_restore_settings" />
-  <string src="Restaurar" id="0xC87291EE" />
-  <string src="Restauração concluída." id="0xCC9C1DF9" />
+  <string src="Restaurar" id="msg_restore_vb" />
+  <string src="Restauração concluída." id="msg_restored" />
   <string src="A pesquisa foi ignorada. Registre manualmente o sistema PS4™ nesse sistema.&#xA;&#xA;No sistema PS4™, selecione [Configurações] &gt; [Configurações de conexão para o Uso remoto] &gt; [Adicionar dispositivo] e insira o número exibido no campo a seguir." id="0x9ADC864B" />
   <string src="Procurando sistema PS4™..." id="msg_searching_ps4" />
   <string src="Procurando nas proximidades..." id="0x19551EC9" />

@@ -7,14 +7,14 @@
   <string src="Alles wissen" id="msg_clear_all" />
   <string src="Doorgaan" id="0xE575FEFD" />
   <string src="Je hebt %1 game-goodies gevonden!" id="0xBBFBA77B" />
-  <string src="De data zijn beschadigd." id="0x0176210C" />
+  <string src="De data zijn beschadigd." id="msg_error_data_corrupted" />
   <string src="Kan uw huidige locatie niet identificeren.&#xA;Probeer het later opnieuw a.u.b." id="0x2D81C553" />
   <string src="Kan niet laden." id="0x963BE1C9" />
   <string src="Kan geen locatiedata verkrijgen.&#xA;U moet het PS Vita-systeem verbinden met internet.&#xA;&#xA;Het is niet mogelijk locatiedata te verkrijgen in gebieden zonder Wi-Fi-locatieservices." id="0x1F2B913E" />
   <string src="Kan geen locatiedata verkrijgen.&#xA;U moet het PS Vita-systeem verbinden met internet of ga naar buiten waar minimale interferentie is.&#xA;Zonder internetverbinding kan het enkele minuten duren tot er locatiedata zijn verkregen." id="0xA249FC93" />
   <string src="Er is een fout opgetreden." id="msg_error_occurred" />
   <string src="De server is op dit moment niet beschikbaar vanwege onderhoud." id="msg_error_server_maintenance" />
-  <string src="Momenteel vindt onderhoud plaats op deze service." id="0xD679B275" />
+  <string src="Momenteel vindt onderhoud plaats op deze service." id="msg_error_this_service_maintenance" />
   <string src="Deze service is niet beschikbaar in uw land/regio." id="msg_error_this_service_unavailable_your_country" />
   <string src="Bezig met laden..." id="0x7D0776AD" />
   <string src="Locatiedata" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="Privacybeleid" id="msg_pp" />
   <string src="Sluit de applicatie en start deze opnieuw op." id="0xF0D8EAA1" />
   <string src="Opnieuw" id="msg_retry_vb" />
-  <string src="Starten" id="0xDB6A2C26" />
-  <string src="Het gebruik van het chat en berichten functies is niet toegestaan voor uw account." id="0xA1C22C6D" />
+  <string src="Starten" id="msg_start_vb" />
+  <string src="Het gebruik van het chat en berichten functies is niet toegestaan voor uw account." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="De schermlay-out van [near] is herzien en de bedieining is verbeterd.&#xA;De activiteitenlijst voor vrienden is verplaatst naar het LiveArea™-scherm van [Vrienden]." id="0xD8971180" />
   <string src="Nieuwe functies in versie %1" id="msg_update_new_features" />
   <string src="Een ogenblik geduld..." id="msg_wait" />

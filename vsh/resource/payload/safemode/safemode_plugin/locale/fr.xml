@@ -2,7 +2,7 @@
 <stringset>
   <string src="Accepter" id="msg_accept" />
   <string src="Précédent" id="msg_back" />
-  <string src="Le niveau de batterie est faible.&#xA;Connectez l'adaptateur AC." id="0x64E52B14" />
+  <string src="Le niveau de batterie est faible.&#xA;Connectez l'adaptateur AC." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Le niveau de batterie est faible.&#xA;Connectez l'adaptateur AC pour recharger la batterie.&#xA;&#xA;La mise à jour démarrera automatiquement quand le niveau de batterie sera suffisant." id="0x341316A3" />
   <string src="Annuler" id="msg_cancel_vb" />
   <string src="Connectez la manette sans fil à l'aide du câble USB, puis appuyez sur la touche PS." id="0xA3B857E9" />
@@ -22,7 +22,7 @@
   <string src="La connexion au serveur a échoué." id="msg_error_connect_server" />
   <string src="Une erreur grave est survenue.&#xA;Contacter l'assistance technique." id="0x65E8C179" />
   <string src="Le fichier est corrompu." id="msg_error_file_corrupted" />
-  <string src="Impossible de trouver le fichier de mise à jour." id="0x1BC79B39" />
+  <string src="Impossible de trouver le fichier de mise à jour." id="msg_error_find_update_file" />
   <string src="Impossible de trouver un fichier de mise à jour pour la version %1 ou ultérieure." id="0x3D51E1F3" />
   <string src="Impossible d'accéder à la carte PS Vita." id="0x97F5C722" />
   <string src="Aucune carte PS Vita insérée." id="0x45CEF25C" />
@@ -34,7 +34,7 @@
   <string src="Le serveur n'est pas disponible pour cause de maintenance." id="msg_error_server_maintenance" />
   <string src="Le logiciel système a rencontré une erreur sérieuse.&#xA;Ce système va redémarrer." id="0xF91B07B7" />
   <string src="Une erreur du logiciel système est survenue.&#xA;Le système a démarré en mode sans échec.&#xA;&#xA;Pour résoudre le problème, sélectionnez un élément du menu affiché sur l'écran suivant." id="0x40A9F32D" />
-  <string src="Ce logiciel système est incompatible avec ce système." id="0x5E4B250A" />
+  <string src="Ce logiciel système est incompatible avec ce système." id="msg_error_updatefile_wrong_region" />
   <string src="Formater la carte mémoire" id="msg_format_mc" />
   <string src="Toutes les données de la carte mémoire vont être supprimées.&#xA;Voulez-vous vraiment continuer ?" id="0xBFC9F606" />
   <string src="Toutes les données des cartes mémoire (interne et amovible) vont être supprimées.&#xA;Voulez-vous vraiment continuer ?" id="0xC6EEDE60" />
@@ -46,16 +46,16 @@
   <string src="Non" id="msg_no" />
   <string src="Ne pas accepter" id="msg_not_accept" />
   <string src="OK" id="msg_ok" />
-  <string src="Préparation en cours..." id="0x110D24DB" />
+  <string src="Préparation en cours..." id="msg_preparing" />
   <string src="La reconstruction de la base de données peut prendre plusieurs heures.&#xA;Voulez-vous vraiment continuer ?" id="0x119D4699" />
   <string src="Une carte PS Vita contenant un fichier de mise à jour à la version %1 ou supérieure est nécessaire." id="0x39497B68" />
   <string src="Restaurer ce système" id="msg_restore_system" />
   <string src="Les paramètres vont retrouver leur valeur par défaut et toutes les données présentes dans le stockage système vont être supprimées.&#xA;Voulez-vous vraiment continuer ?" id="msg_restore_system_conf" />
   <string src="Restauration en cours...&#xA;Ne pas éteindre le système." id="msg_restoring_notice" />
-  <string src="Mode sans échec" id="0x20E507D9" />
+  <string src="Mode sans échec" id="msg_safe_mode" />
   <string src="* Vous devez utiliser les touches de ce système pour naviguer dans ce menu." id="0x206E7194" />
-  <string src="Reconstruire la base de données" id="0x277AF085" />
-  <string src="Redémarrer ce système" id="0x41F07F84" />
+  <string src="Reconstruire la base de données" id="msg_safemode_rebuild_database" />
+  <string src="Redémarrer ce système" id="msg_safemode_restart_system" />
   <string src="Mise à jour système" id="msg_system_update" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
@@ -67,8 +67,8 @@
   <string src="Mise à jour via un PC" id="msg_update_pc" />
   <string src="Mise à jour via un système PS3™" id="msg_update_ps3" />
   <string src="Mettre à jour le logiciel système" id="msg_update_system_software" />
-  <string src="Mettre à jour depuis le périphérique de stockage USB" id="0xA71C4358" />
-  <string src="Connectez un périphérique de stockage USB contenant un fichier de mise à jour pour la version %1 ou ultérieure.&#xA;La manette sans fil peut être retirée.&#xA;Vous pouvez télécharger le fichier de mise à jour depuis le site Web de Sony Interactive Entertainment." id="0xE6CF0DB6" />
+  <string src="Mettre à jour depuis le périphérique de stockage USB" id="msg_update_usb_storage" />
+  <string src="Connectez un périphérique de stockage USB contenant un fichier de mise à jour pour la version %1 ou ultérieure.&#xA;La manette sans fil peut être retirée.&#xA;Vous pouvez télécharger le fichier de mise à jour depuis le site Web de Sony Interactive Entertainment." id="msg_update_usb_storage_guide" />
   <string src="Mettre à jour" id="msg_update_vb" />
   <string src="Version %1" id="msg_version_variable" />
   <string src="Merci de patienter..." id="msg_wait" />

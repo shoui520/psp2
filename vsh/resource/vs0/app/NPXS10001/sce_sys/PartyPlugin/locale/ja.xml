@@ -7,7 +7,7 @@
   <string src="チャット音声を[パーティー]優先にする" id="msg_chat_prioritize_party" />
   <string src="この設定をオンにすると、パーティーに参加しているときは他のアプリケーションでのチャット音声の入力と出力を無効にします。&#xA;他のアプリケーションを使っているときにも、PSボタンをメニューが表示されるまで押すと、この設定を変更できます。" id="0x5A221362" />
   <string src="ゲームセッションの状態を確認中です...&#xA;しばらくお待ちください。" id="0x078246E7" />
-  <string src="このパーティーに参加できる人を選んでください。" id="0xB750561C" />
+  <string src="このパーティーに参加できる人を選んでください。" id="msg_choose_who_join_party" />
   <string src="すべて解除" id="msg_clear_all" />
   <string src="ネットワークに接続する" id="msg_connect_to_network" />
   <string src="パーティーを作成する" id="msg_create_party" />
@@ -29,7 +29,7 @@
   <string src="あなたが選んだパーティーはもうありません。" id="0xC3B97034" />
   <string src="あなたが選んだパーティーはいっぱいです。" id="0xC357A8F1" />
   <string src="PlayStation™Networkに接続できませんでした。" id="0xCFF4C187" />
-  <string src="メッセージを送信できませんでした。" id="0x2C7000CB" />
+  <string src="メッセージを送信できませんでした。" id="msg_error_send_message" />
   <string src="お気に入り&amp;履歴" id="0xE455AED0" />
   <string src="フレンド" id="msg_friends" />
   <string src="フレンドのフレンドまで" id="msg_friends_of_friends" />
@@ -37,13 +37,13 @@
   <string src="招待する" id="msg_invite" />
   <string src="招待されたプレーヤーだけ" id="msg_invited_players_only" />
   <string src="このパーティーに参加しますか？&#xA;パーティーに参加すると、現在のパーティーから退出しなければなりません。" id="0x91032E34" />
-  <string src="このゲームに参加しますか？" id="0x9E2774FF" />
+  <string src="このゲームに参加しますか？" id="msg_join_this_game_conf" />
   <string src="参加日" id="msg_joined" />
   <string src="退出させる" id="msg_kick_out" />
-  <string src="パーティーから退出させられました。" id="0x6F9403CF" />
+  <string src="パーティーから退出させられました。" id="msg_kicked_out_party" />
   <string src="退出" id="msg_leave" />
   <string src="パーティーから退出しますか？" id="0x252B43B6" />
-  <string src="送信済み" id="0x33C6585F" />
+  <string src="送信済み" id="msg_mail_sent" />
   <string src="私のパーティーに参加しませんか？" id="0xBB416404" />
   <string src="私のパーティーに参加しませんか？&#xA;%1さんがあなたを招待するようにリコメンドしました。" id="0x7EAB2DBD" />
   <string src="メッセージ" id="msg_messages" />

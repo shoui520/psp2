@@ -5,26 +5,26 @@
   <string src="Määritä kansiot" id="msg_assign_folders" />
   <string src="Runko" id="msg_body_text" />
   <string src="Tyhjennä kaikki" id="msg_clear_all" />
-  <string src="Valitut viestit poistetaan." id="0x7179714B" />
+  <string src="Valitut viestit poistetaan." id="msg_delete_message_conf" />
   <string src="Poistetaan...&#xA;Älä poista muistikorttia tai sammuta järjestelmää." id="msg_deleting_notice" />
   <string src="Sähköpostitilit" id="msg_email_accounts" />
-  <string src="Joitain viestejä ei voitu poistaa." id="0xA98137E7" />
+  <string src="Joitain viestejä ei voitu poistaa." id="msg_error_delete_some_messages" />
   <string src="Lisää viestejä ei voi ladata." id="0x74B88089" />
   <string src="Lähettäjä" id="msg_from" />
   <string src="Saapuneet" id="msg_inbox" />
-  <string src="Luonnokset" id="0x0838241D" />
-  <string src="Lähetetty" id="0x33C6585F" />
+  <string src="Luonnokset" id="msg_mail_drafts" />
+  <string src="Lähetetty" id="msg_mail_sent" />
   <string src="Muistikortti" id="msg_mc" />
   <string src="%1 minuuttia jäljellä" id="msg_minutes_left_variable" />
   <string src="Siirrä [Saapuneet]-kansioon" id="msg_move_to_inbox" />
-  <string src="Voit lähettää ja vastaanottaa sähköpostiviestejä tässä järjestelmässä.&#xA;Lisää sähköpostitili sähköpostiominaisuuden käyttämiseksi." id="0xB75AC37F" />
+  <string src="Voit lähettää ja vastaanottaa sähköpostiviestejä tässä järjestelmässä.&#xA;Lisää sähköpostitili sähköpostiominaisuuden käyttämiseksi." id="msg_no_email_account_add_email_account" />
   <string src="Täsmääviä tuloksia ei ole." id="msg_no_matching_results" />
   <string src="Viestejä ei ole." id="msg_no_message" />
   <string src="Lähetettäviä viestejä ei ole." id="0xA38F1291" />
   <string src="Viestejä ei ole lisää." id="0x2D833E2C" />
   <string src="Lähtevät" id="msg_outbox" />
   <string src="Haku" id="msg_search" />
-  <string src="%1 sekuntia jäljellä" id="0x95954687" />
+  <string src="%1 sekuntia jäljellä" id="msg_seconds_left_variable" />
   <string src="Siirrä kohteeseen" id="0x0A644EE1" />
   <string src="Palvelin" id="msg_server" />
   <string src="Asetukset" id="msg_settings" />

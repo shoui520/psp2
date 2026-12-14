@@ -3,7 +3,7 @@
   <string src="Toegangscode vergeten?" id="msg_forgot_your_passcode" />
   <string src="Dit systeem herstellen" id="msg_restore_system" />
   <string src="Instellingen worden hersteld naar standaardwaarden en alle data in de systeemopslag worden verwijderd.&#xA;Weet je zeker dat je wilt doorgaan?" id="msg_restore_system_conf" />
-  <string src="Herstellen voltooid.&#xA;Dit systeem wordt opnieuw gestart." id="0x141C70C5" />
+  <string src="Herstellen voltooid.&#xA;Dit systeem wordt opnieuw gestart." id="msg_restored_restart_system" />
   <string src="Bezig met herstellen...&#xA;Schakel het systeem niet uit." id="msg_restoring_notice" />
   <string src="Als je je toegangscode vergeet, moet je dit systeem herstellen om het scherm te deblokkeren." id="0x2EFA0C22" />
   <string src="Kan het scherm niet deblokkeren.&#xA;Probeer het later opnieuw a.u.b." id="0xAD2E8AB4" />

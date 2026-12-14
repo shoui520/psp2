@@ -4,7 +4,7 @@
   <string src="原音" id="msg_default" />
   <string src="進入編輯模式" id="msg_enter_edit_mode" />
   <string src="無法使用此內容。&#xA;此內容之所有者為其他玩者。" id="0x72D8731D" />
-  <string src="系統記憶體不足。" id="0x07E31811" />
+  <string src="系統記憶體不足。" id="msg_error_low_system_memory" />
   <string src="這是本主機無法支援的檔案。" id="msg_error_unsupported_file" />
   <string src="主頁畫面的背景" id="msg_home_screen_backgrounds" />
   <string src="從主頁畫面進入編輯模式，即可變更各頁面的背景。" id="0xC6ED3F28" />

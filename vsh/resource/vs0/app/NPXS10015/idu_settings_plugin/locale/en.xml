@@ -2,7 +2,7 @@
 <stringset>
   <string src="Select All" id="msg_select_all" />
   <string src="Clear All" id="msg_clear_all" />
-  <string src="Download" id="0xA3C8EA77" />
+  <string src="Download" id="msg_download_vb" />
   <string src="Preparing to download...&#xA;Please wait." id="0xF0C10BDE" />
   <string src="Cancelling...&#xA;Please wait." id="msg_canceling" />
   <string src="The information you entered is not correct." id="msg_error_incorrect_information" />
@@ -10,7 +10,7 @@
   <string src="Could not download.&#xA;There is not enough free space on the memory card. Create at least %1 free space on the memory card, and then try to download again." id="0x14CAE26F" />
   <string src="Could not download.&#xA;Insert a memory card, and then try to download again." id="0xD86752E2" />
   <string src="Could not download.&#xA;You cannot perform any more downloads now. Please wait a while and then try to download again." id="0x162E8F16" />
-  <string src="Could not download." id="0xE9FB03BC" />
+  <string src="Could not download." id="msg_error_download" />
   <string src="No memory card is inserted.&#xA;You must insert a memory card before starting this application." id="0x4DF6D49E" />
   <string src="There are no content items." id="0x86A8C1AB" />
   <string src="Enter the URL where the contents are located." id="0xA5E26F45" />

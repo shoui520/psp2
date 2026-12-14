@@ -77,19 +77,19 @@
     <style_text textobj="textobj" top_margin="5" id="0x38CF5E30">
       <textobj shadow_color="0, 0, 0, 0.16" font_size="16" align_y="1" align_x="0" max_line_count="2" text_align="0" line_pitch="22" word_wrap="1" ellipsis="1" font_color="0.06, 0.42, 0.65, 0.8" shadow="0" id="textobj" />
     </style_text>
-    <style_text_box textobj="0x528FD4F9" right_margin="122" color="1, 1, 1, 1" planeobj="0x14CD3C80" left_margin="14" id="0x67F3D5C7">
-      <planeobj id="0x14CD3C80" />
-      <textobj shadow_color="0, 0, 0, 0.16" visible_size="0, 0" line_space="0" font_size="23" bold="0" family="0" align_y="1" align_x="0" oblique="0" back_color="0, 0, 0, 0" text_align="0" word_wrap="0" kinsoku="0" adjust_x="0" adjust_y="1" visible_pos="0, 0" ellipsis="1" shadow="1" underline="0" id="0x528FD4F9" color="0.07, 0.16, 0.61, 0.8" />
+    <style_text_box textobj="textobj_input_style" right_margin="122" color="1, 1, 1, 1" planeobj="planeobj_input_sytle" left_margin="14" id="0x67F3D5C7">
+      <planeobj id="planeobj_input_sytle" />
+      <textobj shadow_color="0, 0, 0, 0.16" visible_size="0, 0" line_space="0" font_size="23" bold="0" family="0" align_y="1" align_x="0" oblique="0" back_color="0, 0, 0, 0" text_align="0" word_wrap="0" kinsoku="0" adjust_x="0" adjust_y="1" visible_pos="0, 0" ellipsis="1" shadow="1" underline="0" id="textobj_input_style" color="0.07, 0.16, 0.61, 0.8" />
     </style_text_box>
-    <style_text_box textobj="0x528FD4F9" right_margin="14" color="1, 1, 1, 1" planeobj="0x14CD3C80" left_margin="14" id="0x0B5C9BBD">
-      <planeobj id="0x14CD3C80" />
-      <textobj shadow_color="0, 0, 0, 0.16" visible_size="0, 0" line_space="0" font_size="23" bold="0" family="0" align_y="1" align_x="0" oblique="0" back_color="0, 0, 0, 0" text_align="0" word_wrap="0" kinsoku="0" adjust_x="0" adjust_y="1" visible_pos="0, 0" ellipsis="1" shadow="1" underline="0" id="0x528FD4F9" color="0.07, 0.16, 0.61, 0.8" />
+    <style_text_box textobj="textobj_input_style" right_margin="14" color="1, 1, 1, 1" planeobj="planeobj_input_sytle" left_margin="14" id="text_box_input_style">
+      <planeobj id="planeobj_input_sytle" />
+      <textobj shadow_color="0, 0, 0, 0.16" visible_size="0, 0" line_space="0" font_size="23" bold="0" family="0" align_y="1" align_x="0" oblique="0" back_color="0, 0, 0, 0" text_align="0" word_wrap="0" kinsoku="0" adjust_x="0" adjust_y="1" visible_pos="0, 0" ellipsis="1" shadow="1" underline="0" id="textobj_input_style" color="0.07, 0.16, 0.61, 0.8" />
     </style_text_box>
-    <style_plane color="1, 1, 1, 1" id="0xF4944695" planeobj="0x14CD3C80">
-      <planeobj id="0x14CD3C80" />
+    <style_plane color="1, 1, 1, 1" id="0xF4944695" planeobj="planeobj_input_sytle">
+      <planeobj id="planeobj_input_sytle" />
     </style_plane>
-    <style_text_box bottom_margin="67" right_margin="14" color="1, 1, 1, 1" top_margin="7" left_margin="14" textobj="0x528FD4F9" id="0xB4162915">
-      <textobj shadow_color="0, 0, 0, 0.16" visible_size="0, 0" line_space="0" font_size="23" bold="0" family="0" align_y="0" align_x="0" oblique="0" back_color="0, 0, 0, 0" text_align="0" word_wrap="1" kinsoku="0" adjust_x="0" adjust_y="1" visible_pos="0, 0" ellipsis="0" shadow="0" underline="0" id="0x528FD4F9" color="0.25, 0.25, 0.25, 1" />
+    <style_text_box bottom_margin="67" right_margin="14" color="1, 1, 1, 1" top_margin="7" left_margin="14" textobj="textobj_input_style" id="0xB4162915">
+      <textobj shadow_color="0, 0, 0, 0.16" visible_size="0, 0" line_space="0" font_size="23" bold="0" family="0" align_y="0" align_x="0" oblique="0" back_color="0, 0, 0, 0" text_align="0" word_wrap="1" kinsoku="0" adjust_x="0" adjust_y="1" visible_pos="0, 0" ellipsis="0" shadow="0" underline="0" id="textobj_input_style" color="0.25, 0.25, 0.25, 1" />
     </style_text_box>
   </styletable>
   <texturetable>
@@ -126,7 +126,7 @@
     <texture src="texture/0x2323312C.gim" origsize="64528" div_ratio_h="0.49" compress="on" margin_v="1, 1" id="0x2323312C" margin_h="1, 1" type="texture/gim" div_mode="3x1" />
     <texture src="texture/tex_list_80px.gim" origsize="57648" div_ratio_h="0.49" compress="on" margin_v="1, 1" id="tex_list_80px" margin_h="1, 1" type="texture/gim" div_mode="3x1" />
     <texture src="texture/0xD0A272A1.gim" origsize="57648" div_ratio_h="0.49" compress="on" margin_v="1, 1" id="0xD0A272A1" margin_h="1, 1" type="texture/gim" div_mode="3x1" />
-    <texture src="texture/0xC0FBEEC9.gim" origsize="50768" div_ratio_h="0.49" compress="on" margin_v="1, 1" id="0xC0FBEEC9" margin_h="1, 1" type="texture/gim" div_mode="3x1" />
+    <texture src="texture/tex_list_70px.gim" origsize="50768" div_ratio_h="0.49" compress="on" margin_v="1, 1" id="tex_list_70px" margin_h="1, 1" type="texture/gim" div_mode="3x1" />
     <texture src="texture/0x8A2AD2D3.gim" origsize="50768" div_ratio_h="0.49" compress="on" margin_v="1, 1" id="0x8A2AD2D3" margin_h="1, 1" type="texture/gim" div_mode="3x1" />
     <texture src="texture/0xB872B62B.gim" origsize="3152" div_ratio_h="0.49" compress="on" margin_v="1, 1" div_mode="3x3" margin_h="1, 1" div_ratio_v="0.49" type="texture/gim" id="0xB872B62B" />
     <texture src="texture/0xB6E0F3D7.gim" origsize="9424" compress="on" margin_v="9, 9" margin_h="9, 9" type="texture/gim" id="0xB6E0F3D7" />
@@ -227,8 +227,8 @@
             <layout_hint align="0, 0, 0" adjust="0, 2, 0" pos="0, 0, 0" size="114, 0, 0" />
           </text>
         </button>
-        <text_box sound="_common_sound_text_box" style="0x67F3D5C7" id="0xB9A3709A">
-          <layout_hint size="724, 0, 0" align="1, 0, 0" adjust="0, 2, 0" id="0x4894A8EF" pos="-323, -4, 0" />
+        <text_box sound="_common_sound_text_box" style="0x67F3D5C7" id="text_box_input">
+          <layout_hint size="724, 0, 0" align="1, 0, 0" adjust="0, 2, 0" id="layout_text_box_input" pos="-323, -4, 0" />
           <focus_hint focus_shape="6" focus_offset="-34, 0" focus_size="656, 38" />
           <button sound="sound_button_ok" style="0xD3C9BA29" id="button_select">
             <layout_hint align="2, 0, 0" pos="0, 0, 0" id="type1" adjust="0, 0, 0" alpha="1" rot="0, 0, 0" anchor="2, 0" size="68, 38, 0" />
@@ -261,19 +261,19 @@
         <text style="0x9DA2DA07" id="text_subject">
           <layout_hint align="1, 0, 0" adjust="2, 2, 0" pos="-456, 0, 0" size="133, 0, 0" />
         </text>
-        <text_box sound="_common_sound_text_box" style="0x0B5C9BBD" id="0xB9A3709A">
-          <layout_hint align="1, 0, 0" pos="-323, 0, 0" adjust="0, 2, 0" alpha="1" rot="0, 0, 0" id="0x4894A8EF" size="724, 0, 0" />
+        <text_box sound="_common_sound_text_box" style="text_box_input_style" id="text_box_input">
+          <layout_hint align="1, 0, 0" pos="-323, 0, 0" adjust="0, 2, 0" alpha="1" rot="0, 0, 0" id="layout_text_box_input" size="724, 0, 0" />
         </text_box>
       </list_item>
     </template>
     <template id="0x81A7898E">
       <list_item style="list_item_style" id="0xC1DA57F6">
         <layout_hint origin="0, 2, 0" size="960, 151, 0" />
-        <plane style="0xF4944695" id="0x4A7A6E49">
-          <layout_hint align="1, 2, 0" pos="-456, -6, 0" adjust="0, 0, 0" alpha="1" rot="0, 0, 0" id="0xAF4E1856" size="857, 133, 0" />
+        <plane style="0xF4944695" id="plane_input">
+          <layout_hint align="1, 2, 0" pos="-456, -6, 0" adjust="0, 0, 0" alpha="1" rot="0, 0, 0" id="layout_plane_input" size="857, 133, 0" />
         </plane>
-        <text_box sound="_common_sound_text_box" style="0xB4162915" id="0xB9A3709A">
-          <layout_hint align="1, 2, 0" pos="-456, -6, 0" adjust="0, 2, 0" alpha="1" rot="0, 0, 0" id="0x4894A8EF" size="857, 238, 0" />
+        <text_box sound="_common_sound_text_box" style="0xB4162915" id="text_box_input">
+          <layout_hint align="1, 2, 0" pos="-456, -6, 0" adjust="0, 2, 0" alpha="1" rot="0, 0, 0" id="layout_text_box_input" size="857, 238, 0" />
         </text_box>
         <button sound="sound_button_ok" style="0xE083D42D" id="0x50A7271B">
           <layout_hint size="46, 46, 0" id="type1" pos="433, -38, 0" />

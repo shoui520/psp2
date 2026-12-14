@@ -28,7 +28,7 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Apparaat wijzigen" id="msg_change_device" />
   <string src="Hoofdstuk" id="msg_chapter" />
-  <string src="Hoofdstuk %1" id="0x81B49FD7" />
+  <string src="Hoofdstuk %1" id="msg_chapter_variable" />
   <string src="Ondertitels voor slechthorenden" id="msg_closed_captioning" />
   <string src="Continu afspelen" id="msg_continuous_playback" />
   <string src="Cyaan" id="msg_cyan" />
@@ -56,10 +56,10 @@
   <string src="1 minuut intervallen" id="msg_interval_1min" />
   <string src="%1 minuut intervallen" id="msg_interval_min" />
   <string src="%1 seconde intervallen" id="msg_interval_sec" />
-  <string src="Chinees" id="0x729AF59F" />
+  <string src="Chinees" id="msg_language_cn" />
   <string src="Duits" id="msg_language_de" />
   <string src="Deens" id="msg_language_dk" />
-  <string src="Engels" id="0xA7E3318F" />
+  <string src="Engels" id="msg_language_en" />
   <string src="Spaans" id="msg_language_es" />
   <string src="Fins" id="msg_language_fi" />
   <string src="Frans" id="msg_language_fr" />
@@ -93,7 +93,7 @@
   <string src="Taal van ondertiteling" id="msg_subtitle_language" />
   <string src="Ondertitelinstellingen" id="msg_subtitle_settings" />
   <string src="Om deze bewerking uit te voeren wordt de volgende applicatie gesloten die op het PS TV-systeem in gebruik is.&#xA;Wil je doorgaan?" id="msg_teleport_close_following_application_conf" />
-  <string src="Type %1" id="0xE1E9CDFA" />
+  <string src="Type %1" id="msg_type_variable" />
   <string src="%1%%" id="msg_variable_percent" />
   <string src="%1 seconden" id="0xB48942BE" />
   <string src="Als je voorkeurstaal niet beschikbaar is voor de in gebruik zijnde video, dan wordt deze afgespeeld in een taal die beschikbaar is." id="msg_video_language_setting_info" />

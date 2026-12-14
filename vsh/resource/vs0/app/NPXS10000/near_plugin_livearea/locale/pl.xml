@@ -14,5 +14,5 @@
   <string src="Usuwanie...&#xA;Nie wyłączaj systemu." id="0xEE22330E" />
   <string src="Możesz aktualizować ponownie za  &#xA;1 minutę." id="0xA941CAAA" />
   <string src="Możesz spróbować ponownej aktualizacji za &#xA;%1 min." id="0x1B6607E5" />
-  <string src="Rozpocznij" id="0xDB6A2C26" />
+  <string src="Rozpocznij" id="msg_start_vb" />
 </stringset>

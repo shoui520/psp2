@@ -40,7 +40,7 @@
   <string src="Mobila nätverksinställningar" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="Det finns inga meddelanden." id="0xABBF7526" />
-  <string src="Inte ansluten.&#xA;[Flygplansläge] är aktiverat." id="0x72209FA4" />
+  <string src="Inte ansluten.&#xA;[Flygplansläge] är aktiverat." id="msg_not_connected_airplanemode" />
   <string src="Operatörsmeddelande" id="msg_operator_notices" />
   <string src="Du kan bara ansluta om din operatör har ett s.k. roaming-avtal med vald operatör.&#xA;Beroende på villkoren i ditt tjänsteavtal kan extra avgifter för roaming tillkomma. Kontakta din mobila nätverksoperatör för mer information." id="0x3AD1333A" />
   <string src="Operatörsinställningar" id="msg_operator_settings" />

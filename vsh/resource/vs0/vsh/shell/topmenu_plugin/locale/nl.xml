@@ -5,7 +5,7 @@
   <string src="Deze applicatie is verlopen en kan niet worden gestart.&#xA;Wil je kijken in PlayStation®Store?" id="0xF3FACBC8" />
   <string src="Invoer en uitvoer van chataudio is gewisseld naar [%1]." id="0xD61086CD" />
   <string src="Het systeem zal alle applicaties die in gebruik zijn sluiten om de wijzigingen van je instellingen toe te passen.&#xA;Wil je doorgaan?" id="0xD9C87BDD" />
-  <string src="De volgende applicatie wordt gesloten." id="0xDBD996D0" />
+  <string src="De volgende applicatie wordt gesloten." id="msg_close_following_application" />
   <string src="De netwerksessie wordt gesloten en je keert terug naar het LiveArea™-scherm.&#xA;Wil je doorgaan?" id="0x3C7A21CB" />
   <string src="Deze content heeft zijn startdatum nog niet bereikt en is nog niet beschikbaar." id="0xE1CCB7A5" />
   <string src="Deze applicatie heeft zijn startdatum nog niet bereikt en is nog niet beschikbaar." id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="Kan deze applicatie niet starten.&#xA;Je moet de applicatie opnieuw downloaden van [Downloadlijst] in [PS Store]." id="0x1DF465B7" />
   <string src="Ga naar het beginscherm, selecteer [Instellingen] &gt; [PlayStation™Network] &gt; [Systeemactivatie], activeer dit systeem en installeer de applicatie. Je kunt de applicatie installeren door de melding voor deze applicatie in de lijst met meldingen te selecteren." id="0xC1223B2B" />
   <string src="Kan deze applicatie niet starten.&#xA;De eigenaar van deze applicatie is een andere speler." id="0x3CD248DC" />
-  <string src="Je moet je aanmelden bij PlayStation™Network om deze applicatie te gebruiken." id="0xF7B36199" />
+  <string src="Je moet je aanmelden bij PlayStation™Network om deze applicatie te gebruiken." id="msg_error_application_signin_required" />
   <string src="Opgeslagen data kan niet worden hersteld.&#xA;&#xA;Om deze applicatie te kunnen opstarten, moet je je opgeslagen data verwijderen. Als je je opgeslagen data verwijdert, moet je de applicatie vanaf het begin opnieuw starten.&#xA;Wil je de opgeslagen data verwijderen?" id="0x3367D528" />
   <string src="Een bestand op de PS Vita-kaart is beschadigd." id="0x33045A31" />
   <string src="Kan dit systeem niet activeren.&#xA;Je account heeft al %1 draagbare apparaten geactiveerd voor game-content. Om dit systeem te activeren, moet je eerst één van de andere draagbare apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="De applicatie kon niet worden gevonden." id="0x351AC947" />
   <string src="Geen geheugenkaart ingevoerd." id="msg_error_no_mc" />
   <string src="Geen geheugenkaart ingevoerd.&#xA;Je vooruitgang in deze applicatie wordt niet opgeslagen.&#xA;Je kunt geen geheugenkaart invoeren wanneer een applicatie in gebruik is.&#xA;&#xA;Wil je deze applicatie nog steeds starten?" id="0x93B8400D" />
-  <string src="Er is een fout opgetreden in de volgende applicatie." id="0x6EC23E40" />
-  <string src="Er is een fout opgetreden in de systeemsoftware." id="0xBA7C7BCE" />
+  <string src="Er is een fout opgetreden in de volgende applicatie." id="msg_error_occurred_following_application" />
+  <string src="Er is een fout opgetreden in de systeemsoftware." id="msg_error_occurred_system_software" />
   <string src="Het gebruik van deze applicatie is niet toegestaan omwille van ouderlijk toezicht." id="0x073B4655" />
   <string src="Het gebruik van deze content is niet toegestaan omwille van ouderlijk toezicht." id="0x0305CB59" />
   <string src="Kan dit systeem niet activeren.&#xA;Op je account zijn al %1 apparaten geactiveerd voor PlayStation®Mobile. Als je dit systeem wilt activeren, moet je eerst één van deze andere apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." id="0x71FCAB00" />

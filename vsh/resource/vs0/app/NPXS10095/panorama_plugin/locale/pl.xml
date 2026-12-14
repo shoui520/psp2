@@ -3,13 +3,13 @@
   <string src="Czy chcesz anulować tworzenie panoramicznego zdjęcia?" id="0xDB8748F7" />
   <string src="Tworzenie panoramicznego zdjęcia..." id="msg_creating_panoramic_image" />
   <string src="Nie można utworzyć panoramicznego zdjęcia." id="0x0EA63FB7" />
-  <string src="Mało wolnej pamięci systemu." id="0x07E31811" />
+  <string src="Mało wolnej pamięci systemu." id="msg_error_low_system_memory" />
   <string src="Nie można uzyskać dostępu do karty pamięci." id="0xC1DD3600" />
   <string src="Aby korzystać z tej aplikacji, konieczna jest karta pamięci.&#xA;Karta pamięci pozwala wykonywać zdjęcia kamerą, w którą jest wyposażony ten system, a także importować obrazy z systemu PS3™ oraz z komputera PC." id="0x0937BB56" />
   <string src="Nie można uzyskać danych lokalizacji.&#xA;Podłącz ten system do Internetu, a następnie wybierz opcję [Spróbuj ponownie].&#xA;&#xA;Nie można uzyskać danych lokalizacji w obszarach bez usług lokalizacji Wi-Fi." id="0x1F2B913E" />
   <string src="Nie można uzyskać danych lokalizacji.&#xA;Podłącz ten system do Internetu lub wyjdź na zewnątrz, gdzie zakłócenia będą minimalne, a następnie wybierz opcję [Spróbuj ponownie].&#xA;Uzyskanie danych lokalizacji bez połączenia internetowego może zająć kilka minut." id="0xA249FC93" />
   <string src="Wystąpił błąd." id="msg_error_occurred" />
-  <string src="Nie można wyświetlić tego obrazu." id="0x35F8E580" />
+  <string src="Nie można wyświetlić tego obrazu." id="msg_error_play_this_image" />
   <string src="Nie można zapisać obrazu." id="0x640EE6A7" />
   <string src="Położenie systemu nie jest prawidłowe." id="0xEE40D220" />
   <string src="Dowolnie" id="0x667764E6" />
@@ -37,7 +37,7 @@
   <string src="Ustaw krawędzie zdjęć tak, aby nachodziły na siebie w około 1/3 i naciśnij przycisk R." id="0x5F8198E0" />
   <string src="Dopasuj widok tak, aby zmieścił się w ramce." id="0x682CAB4D" />
   <string src="Pionowy" id="msg_vertical" />
-  <string src="Utwórz pionowe zdjęcie panoramiczne, wykonując do %1 zdjęć." id="0x7F406F43" />
+  <string src="Utwórz pionowe zdjęcie panoramiczne, wykonując do %1 zdjęć." id="msg_vertical_info" />
   <string src="Wysoki i szeroki" id="0x394E64BA" />
   <string src="Utwórz wysokie i szerokie zdjęcie panoramiczne, wykonując do %1 zdjęć." id="0xEBB43374" />
 </stringset>

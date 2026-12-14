@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Seuraava sovellus suljetaan." id="0xDBD996D0" />
+  <string src="Seuraava sovellus suljetaan." id="msg_close_following_application" />
   <string src="Tämän sovelluksen kanssa käytettäviä tallennettuja tietoja ei ole saatavilla.&#xA;Jos tallennetut tiedot, joita haluat käyttää, ovat PS Vita -kortilla, valitse LiveArea™-näytön &quot;tuo tallennetut tiedot&quot; -kuvake." id="0x1B884F44" />
   <string src="Jotta voit suorittaa tämän toimenpiteen, sinun on asetettava muistikortti tähän järjestelmään." id="0xF022D7C1" />
   <string src="Jotta voit käyttää tallennettuja tietoja muista sovelluksista, sinun on asetettava muistikortti tähän järjestelmään." id="0x9A7F2947" />

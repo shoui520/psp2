@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Ändern" id="0xC42E7497" />
+  <string src="Ändern" id="msg_change_vb" />
   <string src="Zugriff auf Speicherkarte gescheitert." id="0xC1DD3600" />
   <string src="Voll" id="msg_full" />
   <string src="Hinweis" id="msg_hint" />
@@ -23,7 +23,7 @@
   <string src="" id="0x6C32A953" />
   <string src="" id="0x2C66955A" />
   <string src="Möchtest du diesen Screenshot auf der Speicherkarte speichern?" id="0xA797D183" />
-  <string src="Speichert ...&#xA;Warte bitte." id="0x626B14CA" />
+  <string src="Speichert ...&#xA;Warte bitte." id="msg_saving_pls_wait" />
   <string src="Bildschirmmodus" id="msg_screen_mode" />
   <string src="Screenshot" id="msg_screenshot" />
   <string src="Einstellungen" id="msg_settings" />

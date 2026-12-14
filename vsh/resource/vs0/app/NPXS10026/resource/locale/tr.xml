@@ -9,7 +9,7 @@
   <string src="Yedekle" id="msg_backup" />
   <string src="Yedekleme tamamlandı." id="0x8EA41287" />
   <string src="Yedekleme tamamlandı.&#xA;Bazı dosyalar bozuk ve yedeklenemedi." id="0x5985F47A" />
-  <string src="Hafıza kartında ve bu sistemin sistem depolama alanında kayıtlı verileri bağlı cihaza yedeklemek istiyor musunuz?" id="0x63B78BCE" />
+  <string src="Hafıza kartında ve bu sistemin sistem depolama alanında kayıtlı verileri bağlı cihaza yedeklemek istiyor musunuz?" id="msg_backup_conf" />
   <string src="Daha fazla yedekleme dosyası kaydedilemiyor.&#xA;Sistem şu dosyanın üzerine yazacak.&#xA;Devam etmek istiyor musunuz?" id="0x44106B8B" />
   <string src="Yedekleme Yardımcı Programı" id="msg_backup_utility" />
   <string src="Hafıza kartında ve bu sistemin sistem depolama alanında kayıtlı verileri bağlı cihaza yedekler. Yedekleme dosyasını başka bir PS Vita sistemine veya PS TV sistemine geri yüklerseniz, bazı içeriklerin kullanımı kısıtlanabilir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="Geri yükleniyor...&#xA;Geri yükleme sırasında sistemi kapatmayın veya hafıza kartını çıkarmayın. Sistemin ağ bağlantısını kesmediğinizden emin olun." id="0xAAE791B5" />
   <string src="Yedeklemeyi iptal etmek istiyor musunuz?" id="0x9F0E1923" />
   <string src="Geri yüklemeyi iptal etmek istiyor musunuz?" id="0x699CB777" />
-  <string src="Değiştir" id="0xC42E7497" />
+  <string src="Değiştir" id="msg_change_vb" />
   <string src="Tümünü Temizle" id="msg_clear_all" />
   <string src="Sistem, kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" id="msg_close_applications_conf" />
   <string src="Bilgisayara Bağlan" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="E-posta" id="msg_email" />
   <string src="Veriler yedeklenemedi." id="0xCA5D7A4B" />
   <string src="Veriler yedeklenemedi.&#xA;Bağlı depolama ortamında kaydedilebilecek dosyaların boyutu sınırlıdır." id="0x1757778A" />
-  <string src="Pil seviyesi düşük.&#xA;Bu işlemi gerçekleştirmeden önce AC adaptörünü bağlamanız ve pili şarj etmeniz tavsiye edilir." id="0x164188BF" />
+  <string src="Pil seviyesi düşük.&#xA;Bu işlemi gerçekleştirmeden önce AC adaptörünü bağlamanız ve pili şarj etmeniz tavsiye edilir." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="Bilgisayarın depolama ortamına bağlanılamadı." id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="Geri Yükle" id="msg_restore" />
   <string src="Sistem, yedekleme verilerinden geri yüklendi, ancak aşağıdaki uygulamalar için bazı içerikler geri yüklenmemiş olabilir." id="0xE1B8E5D3" />
   <string src="Kayıtlı Veriler" id="msg_saveddata" />
-  <string src="%1 Saniye Kaldı" id="0x95954687" />
+  <string src="%1 Saniye Kaldı" id="msg_seconds_left_variable" />
   <string src="Kayıtlı Verileri Seç" id="0x093BE117" />
   <string src="Giriş Kimliği" id="msg_signin_id" />
   <string src="Boyut" id="msg_size" />

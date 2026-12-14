@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Beschikbaar systeemgeheugen is laag." id="0x07E31811" />
+  <string src="Beschikbaar systeemgeheugen is laag." id="msg_error_low_system_memory" />
   <string src="Geen geheugenkaart ingevoerd." id="msg_error_no_mc" />
-  <string src="Kan deze afbeelding niet weergeven." id="0x35F8E580" />
+  <string src="Kan deze afbeelding niet weergeven." id="msg_error_play_this_image" />
   <string src="Je kunt niet meer content-items opslaan in [%1]." id="msg_error_save_content_db_over" />
   <string src="Kan de afbeelding niet opslaan." id="0x640EE6A7" />
   <string src="Dit bestand is niet compatibel met dit systeem." id="msg_error_unsupported_file" />
   <string src="Er is onvoldoende vrije ruimte op de geheugenkaart." id="msg_mc_full" />
   <string src="Foto's" id="msg_photos" />
   <string src="Deze afbeelding wordt opgeslagen." id="0x13AFB3A4" />
-  <string src="Bezig met opslaan...&#xA;Een ogenblik geduld." id="0x626B14CA" />
+  <string src="Bezig met opslaan...&#xA;Een ogenblik geduld." id="msg_saving_pls_wait" />
 </stringset>

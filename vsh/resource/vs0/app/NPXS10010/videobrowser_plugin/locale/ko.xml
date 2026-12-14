@@ -7,7 +7,7 @@
   <string src="백그라운드에서 복사합니다." id="msg_bg_copy_start" />
   <string src="복사를 취소하시겠습니까?" id="msg_cancel_copy_conf" />
   <string src="삭제를 취소하시겠습니까?" id="msg_cancel_delete_conf" />
-  <string src="변경" id="0xC42E7497" />
+  <string src="변경" id="msg_change_vb" />
   <string src="모두 해제" id="msg_clear_all" />
   <string src="PS3™ 또는 PC와 접속해야 합니다." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -113,13 +113,13 @@
   <string src="대여" id="msg_rented" />
   <string src="해상도" id="msg_resolution" />
   <string src="유사한 파일이 있습니다." id="msg_same_file_exists" />
-  <string src="남은 시간 %1 초" id="0x95954687" />
+  <string src="남은 시간 %1 초" id="msg_seconds_left_variable" />
   <string src="모두 선택" id="msg_select_all" />
   <string src="크기" id="msg_size" />
   <string src="정렬" id="msg_sort" />
   <string src="[콘텐츠 관리] 시작하기" id="msg_start_content_manager" />
   <string src="개시" id="msg_starts" />
-  <string src="(단, 최초 재생시간으로부터 %1 시간 이내)" id="0xD273FFF8" />
+  <string src="(단, 최초 재생시간으로부터 %1 시간 이내)" id="msg_time_limit_after_playback" />
   <string src="알 수 없음" id="msg_unknown" />
   <string src="갱신일" id="msg_updated" />
   <string src="-" id="msg_value_none" />

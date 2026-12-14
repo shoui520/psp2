@@ -7,25 +7,25 @@
   <string src="CC" id="msg_cc" />
   <string src="创建信息" id="msg_create_message" />
   <string src="使用Email创建信息" id="0x5DBF3BA7" />
-  <string src="信息将被删除。" id="0xAE4AD722" />
+  <string src="信息将被删除。" id="msg_delete_this_message_conf" />
   <string src="不保存" id="msg_do_not_save" />
   <string src="Email" id="msg_email" />
-  <string src="无法删除此信息。" id="0x3FFE70A6" />
-  <string src="无法显示所有内容。&#xA;信息过大。" id="0xF2EB0383" />
-  <string src="输入的信息不正确。&#xA;请确认输入的Email地址是否正确。" id="0x2C0753DA" />
-  <string src="最多只可在信息中附加%1个文件。" id="0x9A7FBA71" />
+  <string src="无法删除此信息。" id="msg_error_delete_this_message" />
+  <string src="无法显示所有内容。&#xA;信息过大。" id="msg_error_display_message_size_over" />
+  <string src="输入的信息不正确。&#xA;请确认输入的Email地址是否正确。" id="msg_error_incorrect_information_email_address" />
+  <string src="最多只可在信息中附加%1个文件。" id="msg_error_message_attachment_number_over" />
   <string src="附件过大。" id="msg_error_message_file_size_over" />
   <string src="无法保存。" id="msg_error_save" />
   <string src="这是本主机不支持的文件。" id="msg_error_unsupported_file" />
   <string src="转发" id="msg_forward" />
   <string src="寄件人" id="msg_from" />
   <string src="将此信息移动至[收件箱]。&#xA;要继续吗？" id="0xC05DFE5E" />
-  <string src="%2在%1发出以下信息：" id="0x73692411" />
+  <string src="%2在%1发出以下信息：" id="msg_quoted_notes" />
   <string src="回信" id="msg_reply" />
   <string src="回复所有人" id="msg_reply_all" />
-  <string src="要保存正在创建的信息吗？" id="0xC931136D" />
+  <string src="要保存正在创建的信息吗？" id="msg_save_draft_message_conf" />
   <string src="保存" id="msg_save_vb" />
-  <string src="正在保存…&#xA;请稍等。" id="0x626B14CA" />
+  <string src="正在保存…&#xA;请稍等。" id="msg_saving_pls_wait" />
   <string src="选择图像" id="msg_select_image" />
   <string src="标题" id="msg_subject" />
   <string src="拍摄照片" id="msg_take_photo" />

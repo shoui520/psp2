@@ -10,5 +10,5 @@
   <string src="Beskeder fra operatøren" id="msg_operator_notices" />
   <string src="SIM-kortet er blevet indsat.&#xA;Du skal slukke for systemet, før du indsætter eller fjerner SIM-kortet.&#xA;&#xA;System genstartes." id="0x66BE45EC" />
   <string src="Start [Mobiloperatør]" id="msg_start_network_operator" />
-  <string src="Du skal opdatere firmwaren til mobilt netværk." id="0x28EA9350" />
+  <string src="Du skal opdatere firmwaren til mobilt netværk." id="msg_update_mobile_network_firmware" />
 </stringset>

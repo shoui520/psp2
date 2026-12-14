@@ -11,6 +11,6 @@
   <string src="Du kan ändra den här inställningen genom att gå till hemskärmen och välja [Inställningar] &gt; [Platsdata]." id="0xDF706CAA" />
   <string src="Nej" id="msg_no" />
   <string src="OK" id="msg_ok" />
-  <string src="Den här applikationen använder platsdata." id="0x01350D58" />
+  <string src="Den här applikationen använder platsdata." id="msg_this_application_location_data_guide" />
   <string src="Ja" id="msg_yes" />
 </stringset>

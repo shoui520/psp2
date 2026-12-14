@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Järjestelmä sulkee kaikki käytössä olevat sovellukset ottaakseen käyttöön kaikki asetusten muutokset.&#xA;Haluatko jatkaa?" id="0xD9C87BDD" />
   <string src="Kuulovammaistekstitys" id="msg_closed_captioning" />
-  <string src="Vahvista" id="0x1D41314F" />
+  <string src="Vahvista" id="msg_confirm_kakutei" />
   <string src="Syaani" id="msg_cyan" />
   <string src="Näytä kuulovammaistekstitys sisällön määrittämällä tavalla" id="msg_display_cc_content_specified" />
   <string src="Kirjasin %1" id="0x9DEBE345" />
   <string src="Vihreä" id="msg_green" />
   <string src="Magenta" id="msg_magenta" />
-  <string src="Siirrä" id="0x86D7A92C" />
+  <string src="Siirrä" id="msg_move_vb" />
   <string src="Punainen" id="msg_red" />
   <string src="Nollaa" id="msg_reset_vb" />
   <string src="Näytä kuulovammaistekstitys" id="msg_show_closed_captioning" />

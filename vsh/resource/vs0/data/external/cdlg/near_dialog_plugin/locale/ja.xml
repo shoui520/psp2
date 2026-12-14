@@ -2,12 +2,12 @@
 <stringset>
   <string src="キャンセル" id="msg_cancel_vb" />
   <string src="キャンセル中です...&#xA;しばらくお待ちください。" id="msg_canceling" />
-  <string src="データが壊れています。" id="0x0176210C" />
+  <string src="データが壊れています。" id="msg_error_data_corrupted" />
   <string src="位置データを取得できませんでした。&#xA;PS Vitaをインターネットに接続して、[リトライ]を選んでください。&#xA;&#xA;Wi-Fiロケーションサービスがないエリアにいるときには、位置データは取得できません。" id="0x1F2B913E" />
   <string src="位置データを取得できませんでした。&#xA;PS Vitaをインターネットに接続するか、遮蔽物のない屋外に移動して、[リトライ]を選んでください。&#xA;インターネットに接続できない場合は、位置データの取得に数分かかることがあります。" id="0xA249FC93" />
   <string src="エラーが起きました。" id="msg_error_occurred" />
-  <string src="このサービスは終了しました。" id="0x57F1E4C6" />
-  <string src="現在、このサービスはメンテナンス中です。" id="0xD679B275" />
+  <string src="このサービスは終了しました。" id="msg_error_this_service_closed" />
+  <string src="現在、このサービスはメンテナンス中です。" id="msg_error_this_service_maintenance" />
   <string src="位置データ" id="msg_location_data" />
   <string src="位置データを取得するには、ホーム画面で[設定] &gt; [ネットワーク] &gt; [Wi-Fi設定]を選んで、[Wi-Fi]をオンにする必要があります。" id="0x7EBE715A" />
   <string src="1 マイル" id="msg_near_1_mile" />

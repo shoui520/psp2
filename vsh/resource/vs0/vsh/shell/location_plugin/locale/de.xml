@@ -11,6 +11,6 @@
   <string src="Du kannst diese Einstellung im Home-Bildschirm unter [Einstellungen] &gt; [Standortdaten] ändern." id="0xDF706CAA" />
   <string src="Nein" id="msg_no" />
   <string src="OK" id="msg_ok" />
-  <string src="Diese Anwendung verwendet Standortdaten." id="0x01350D58" />
+  <string src="Diese Anwendung verwendet Standortdaten." id="msg_this_application_location_data_guide" />
   <string src="Ja" id="msg_yes" />
 </stringset>

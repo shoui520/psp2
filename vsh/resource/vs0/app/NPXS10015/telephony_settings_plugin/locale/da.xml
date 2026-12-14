@@ -40,7 +40,7 @@
   <string src="Indstillinger for mobilt netværk" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="Der er ingen beskeder." id="0xABBF7526" />
-  <string src="Ikke forbundet.&#xA;[Flytilstand] er aktiveret." id="0x72209FA4" />
+  <string src="Ikke forbundet.&#xA;[Flytilstand] er aktiveret." id="msg_not_connected_airplanemode" />
   <string src="Beskeder fra operatøren" id="msg_operator_notices" />
   <string src="Du kan kun oprette forbindelse, hvis din operatør har en roamingsaftale med den pågældende operatør.&#xA;Du kan blive opkrævet roamingsafgifter afhængigt af enkelthederne af din serviceaftale. Du bedes kontakte din mobiloperatør for at få flere oplysninger." id="0x3AD1333A" />
   <string src="Operatørindstillinger" id="msg_operator_settings" />

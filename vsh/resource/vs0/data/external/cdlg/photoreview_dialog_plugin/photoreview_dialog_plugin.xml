@@ -16,10 +16,10 @@
             <layout_hint pos="0, 0" size="64, 64" />
           </busyindicator>
         </scroll_view>
-        <plane_button sound="0xB1A4211E" style="0xB032E738" id="button_close">
+        <plane_button sound="_common_sound_plane_button_back" style="_common_style_close_button" id="button_close">
           <layout_hint align="0, 0, 0" pos="32, -32, 0" id="landscape960x544" adjust="0, 0, 0" anchor="1, 2, 0" size="46, 46, 0" />
         </plane_button>
-        <button sound="_common_sound_button_enter" style="0x624294D3" enable="0" id="button_save" texture="tex_save_icon">
+        <button sound="_common_sound_button_enter" style="style_button_save_image" enable="0" id="button_save" texture="tex_save_icon">
           <layout_hint align="0, 0, 0" pos="-48, 36, 0" id="landscape960x544" adjust="0, 0, 0" anchor="2, 1, 0" size="64, 64, 0" />
         </button>
       </plane>
@@ -27,7 +27,7 @@
   </pagetable>
   <styletable>
     <style_scroll_view color="1, 1, 1, 0" id="0x6D43C165" />
-    <style_button color="1, 1, 1, 1" id="0x624294D3" bg_obj="bg_obj" glow_obj="glow_obj">
+    <style_button color="1, 1, 1, 1" id="style_button_save_image" bg_obj="bg_obj" glow_obj="glow_obj">
       <planeobj id="bg_obj" />
       <planeobj texture0="_common_texture_icon_glow" scale_mode_y="2" scale_mode_x="2" blend="2" id="glow_obj" scale_value="128, 128" />
     </style_button>

@@ -33,7 +33,7 @@
   <string src="Ustawienia przekazywania multimediów" id="msg_media_forwarding_settings" />
   <string src="Wiadomość" id="msg_message" />
   <string src="Minuty: 1" id="0x7D9EEEB2" />
-  <string src="Minut: %1" id="0x04A9BD22" />
+  <string src="Minut: %1" id="msg_minutes_variable" />
   <string src="Sieć telefonii komórkowej" id="msg_mobile_network" />
   <string src="Typ NAT" id="msg_nat_type" />
   <string src="Brak historii." id="msg_no_history" />
@@ -61,7 +61,7 @@
   <string src="Informacje o systemie" id="msg_system_information" />
   <string src="Oprogramowanie systemu" id="msg_system_software" />
   <string src="Czas" id="msg_time" />
-  <string src="Typ %1" id="0xE1E9CDFA" />
+  <string src="Typ %1" id="msg_type_variable" />
   <string src="Nie ustawiono" id="0x033882EE" />
   <string src="Aktualizuj" id="msg_update_vb" />
   <string src="Przesyłanie" id="msg_upload" />

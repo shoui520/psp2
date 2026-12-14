@@ -25,7 +25,7 @@
   <string src="La connexion au système PS4™ a échoué.&#xA;Seuls 4 utilisateurs peuvent être connectés en même temps au système PS4™." id="0x7315D978" />
   <string src="Alimenté" id="msg_powered_on" />
   <string src="Sur le système PS4™, sélectionnez [Paramètres] &gt; [Paramètres de connexion de la lecture à distance] &gt; [Ajouter un périphérique], puis saisissez le numéro affiché dans le champ suivant." id="0x48C77813" />
-  <string src="Enregistrer" id="0x2225E0F2" />
+  <string src="Enregistrer" id="msg_register_vb" />
   <string src="Enregistrement en cours..." id="0xF83D2B89" />
   <string src="Recherche du système PS4™ en cours..." id="msg_searching_ps4" />
   <string src="Système PS4™ introuvable." id="0x2042087F" />

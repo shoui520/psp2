@@ -8,7 +8,7 @@
   <string src="Ett fel har inträffat.&#xA;Kan inte visa vissa applikationer." id="0x6208FEB0" />
   <string src="Om du vill använda det här minneskortet måste du uppdatera systemprogramvaran.&#xA;&#xA;Du kan dock använda det här minneskortet tillsammans med det här systemet om du formaterar det. Om du vill formatera minneskortet går du till hemskärmen och väljer [Inställningar] &gt; [Formatera] &gt; [Formatera minneskortet]." id="0x1FE56E02" />
   <string src="Alla data på minneskortet kommer att raderas.&#xA;Är du säker på att du vill fortsätta?" id="0xBFC9F606" />
-  <string src="Format" id="0x7C91B1AA" />
+  <string src="Format" id="msg_format_vb" />
   <string src="Formatering slutförd.&#xA;Det här systemet startas om." id="0xDBCD0C43" />
   <string src="Formaterar...&#xA;Ta inte ut minneskortet och stäng inte av systemet." id="0xA5B3C266" />
   <string src="Platsen för sparade data för det här systemet ändras från det interna minneskortet till det flyttbara minneskortet." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="Om du vill använda det här minneskortet tillsammans med det här systemet måste du länka det här systemet till kontot som redan är länkat till minneskortet och därefter starta om systemet." id="0x9B588507" />
   <string src="Bygger om databas...&#xA;Stäng inte av systemet." id="msg_rebuilding_database_do_not_power_off" />
   <string src="För att länka kontot går du till hemskärmen och väljer [Inställningar] &gt; [PlayStation™Network]." id="0xE9E96D14" />
-  <string src="%1 sekunder kvar" id="0x95954687" />
+  <string src="%1 sekunder kvar" id="msg_seconds_left_variable" />
   <string src="Överför data...&#xA;När överföringen är klar startas det här systemet om automatiskt." id="0xC26807BB" />
   <string src="Uppdaterar databas...&#xA;Stäng inte av systemet." id="0xBD7F478E" />
-  <string src="Är det här ditt konto?" id="0xEA6B1DF5" />
+  <string src="Är det här ditt konto?" id="msg_your_account_conf" />
 </stringset>

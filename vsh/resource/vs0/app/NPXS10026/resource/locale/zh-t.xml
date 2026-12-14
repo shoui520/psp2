@@ -9,7 +9,7 @@
   <string src="備份" id="msg_backup" />
   <string src="已備份。" id="0x8EA41287" />
   <string src="已備份。&#xA;部分檔案已毀損，無法備份。" id="0x5985F47A" />
-  <string src="確定要將本主機的記憶卡或主機記憶體內保存的資料，備份至連接中的裝置嗎？" id="0x63B78BCE" />
+  <string src="確定要將本主機的記憶卡或主機記憶體內保存的資料，備份至連接中的裝置嗎？" id="msg_backup_conf" />
   <string src="已無法保存更多備份檔案。&#xA;即將覆寫下列檔案。&#xA;確定要繼續嗎？" id="0x44106B8B" />
   <string src="備份工具" id="msg_backup_utility" />
   <string src="將本主機的記憶卡或主機記憶體保存的資料，備份至連接的裝置。若在其他PS Vita或PS TV復原備份檔案，部分內容在使用時可能受限。詳情請參閱用戶指南。" id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="復原中……&#xA;復原中請絕對不要關閉主機電源，或拔除記憶卡。此外，請注意不要切斷網路連線。" id="0xAAE791B5" />
   <string src="確定要取消備份嗎？" id="0x9F0E1923" />
   <string src="確定要取消復原嗎？" id="0x699CB777" />
-  <string src="變更" id="0xC42E7497" />
+  <string src="變更" id="msg_change_vb" />
   <string src="全解除" id="msg_clear_all" />
   <string src="結束所有使用中的應用程式。&#xA;確定要繼續嗎？" id="msg_close_applications_conf" />
   <string src="連接至個人電腦" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="電子郵件" id="msg_email" />
   <string src="無法備份資料。" id="0xCA5D7A4B" />
   <string src="無法備份資料。&#xA;可保存至目前連接之儲存媒體的檔案大小有上限。" id="0x1757778A" />
-  <string src="電池的剩餘充電量已逐漸降低。&#xA;建議連接交流電轉換器充電後，再進行此項操作。" id="0x164188BF" />
+  <string src="電池的剩餘充電量已逐漸降低。&#xA;建議連接交流電轉換器充電後，再進行此項操作。" id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="無法與個人電腦的儲存媒體連線。" id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="復原（還原）" id="msg_restore" />
   <string src="已復原備份檔案，但以下應用程式的部分內容可能未正常復原。" id="0xE1B8E5D3" />
   <string src="保存資料" id="msg_saveddata" />
-  <string src="剩下 %1秒" id="0x95954687" />
+  <string src="剩下 %1秒" id="msg_seconds_left_variable" />
   <string src="選擇保存資料" id="0x093BE117" />
   <string src="登入ID" id="msg_signin_id" />
   <string src="檔案大小" id="msg_size" />

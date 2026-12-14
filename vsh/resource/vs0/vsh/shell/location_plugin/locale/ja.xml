@@ -11,6 +11,6 @@
   <string src="この設定は、ホーム画面で[設定] &gt; [位置データ]を選ぶと変更できます。" id="0xDF706CAA" />
   <string src="いいえ" id="msg_no" />
   <string src="OK" id="msg_ok" />
-  <string src="このアプリケーションは位置データを利用します。" id="0x01350D58" />
+  <string src="このアプリケーションは位置データを利用します。" id="msg_this_application_location_data_guide" />
   <string src="はい" id="msg_yes" />
 </stringset>

@@ -21,15 +21,15 @@
   <string src="a reçu &quot;%1&quot; comme avantage de son abonnement à PlayStation®Plus." id="0x9194BFEB" />
   <string src="a reçu &quot;%1&quot;, une exclusivité PlayStation®Plus." id="0xD84B37B5" />
   <string src="Cocher tout" id="msg_apply_all" />
-  <string src="Le niveau de batterie est faible.&#xA;Connectez l'adaptateur AC." id="0x64E52B14" />
+  <string src="Le niveau de batterie est faible.&#xA;Connectez l'adaptateur AC." id="msg_battlevel_low_connect_acadaptor" />
   <string src="Cette page utilise des données géographiques.&#xA;Continuer ?" id="0x47E9FB6A" />
-  <string src="・" id="0x2537055E" />
+  <string src="・" id="msg_bullet" />
   <string src="Annuler" id="msg_cancel_vb" />
   <string src="Certificat" id="msg_certificate" />
   <string src="Commentaires %1" id="0x45285D4B" />
   <string src="Confirmer" id="0x38C3968C" />
   <string src="Se connecter au PC" id="0x9DCC19EB" />
-  <string src="Connexion en cours...&#xA;Merci de patienter." id="0xB9650C36" />
+  <string src="Connexion en cours...&#xA;Merci de patienter." id="msg_connecting_wait" />
   <string src="Copier" id="msg_copy_vb" />
   <string src="Couper" id="msg_cut_vb" />
   <string src="avril" id="msg_ddmm_april" />
@@ -73,34 +73,34 @@
   <string src="La connexion au serveur a échoué." id="msg_error_connect_server" />
   <string src="La connexion au serveur a échoué.&#xA;Une erreur DNS est survenue." id="0x139C1684" />
   <string src="La connexion au serveur ou au périphérique a échoué." id="0xF529C1FD" />
-  <string src="La connexion au serveur a été interrompue." id="0x5EB9A66F" />
+  <string src="La connexion au serveur a été interrompue." id="msg_error_connection_server_disconnect" />
   <string src="La connexion au serveur ou au périphérique a été interrompue." id="0x56911DD9" />
-  <string src="Le fichier est corrompu. Impossible de continuer à utiliser l'application.&#xA;Veuillez fermer l'application." id="0xC7A9289F" />
-  <string src="Les données sont corrompues." id="0x0176210C" />
-  <string src="La base de données est corrompue.&#xA;Ce système va redémarrer." id="0x7F37E762" />
+  <string src="Le fichier est corrompu. Impossible de continuer à utiliser l'application.&#xA;Veuillez fermer l'application." id="msg_error_continue_file_corrupted" />
+  <string src="Les données sont corrompues." id="msg_error_data_corrupted" />
+  <string src="La base de données est corrompue.&#xA;Ce système va redémarrer." id="msg_error_database_corrupted_restart_system" />
   <string src="La base de données est corrompue.&#xA;Veuillez redémarrer ce système." id="msg_error_database_corrupted_restart_system_guide" />
   <string src="Un serveur DNS ne peut pas être utilisé.&#xA;Aucun serveur DNS n'est défini. Si vous avez sélectionné [Manuelle] dans [Paramètres de l'adresse IP] ou [Paramètres DNS] lorsque vous avez défini la connexion Internet pour ce système, vérifiez que [DNS primaire] et [DNS secondaire] sont correctement définis. Dans d'autres cas, il se peut que le système n'ait pas encore obtenu d'adresse IP." id="0x439A4511" />
   <string src="Un serveur DNS ne peut pas être utilisé.&#xA;Le serveur DNS n'a pas répondu dans le temps imparti. Si vous avez sélectionné [Manuelle] dans [Paramètres de l'adresse IP] ou [Paramètres DNS] lorsque vous avez défini la connexion Internet pour ce système, vérifiez que [DNS primaire] et [DNS secondaire] sont correctement définis." id="0x95A908A1" />
-  <string src="Le téléchargement a échoué." id="0xE9FB03BC" />
+  <string src="Le téléchargement a échoué." id="msg_error_download" />
   <string src="Une erreur grave est survenue.&#xA;Contacter l'assistance technique." id="0x65E8C179" />
   <string src="Vous devez vous connecter à PlayStation™Network pour utiliser cette fonctionnalité." id="0x42D4C19B" />
   <string src="Le fichier est corrompu." id="msg_error_file_corrupted" />
-  <string src="La connexion à Internet a échoué." id="0x929BA9CE" />
+  <string src="La connexion à Internet a échoué." id="msg_error_internet_connection" />
   <string src="La connexion à Internet a échoué.&#xA;Le système est connecté en mode ad hoc." id="0x94802D34" />
   <string src="Une erreur JavaScript est survenue." id="msg_error_javascript" />
   <string src="Le chargement du fichier a échoué." id="0x88A7E424" />
   <string src="Le chargement a échoué." id="0x963BE1C9" />
   <string src="Pour vous connecter, vous devez accepter de nouveau les Conditions d'utilisation / Accord utilisateur et la Charte de confidentialité." id="0xC1DCF0FA" />
-  <string src="Demandez au détenteur du compte principal associé de vous aider à vous connecter.&#xA;&#xA;＜Remarque aux parents ou tuteurs＞&#xA;Pour vous connecter avec le compte secondaire, vous devez accepter de nouveau les Conditions d'utilisation / Accord utilisateur et la Charte de confidentialité en utilisant le compte principal." id="0xFB8F2D1C" />
+  <string src="Demandez au détenteur du compte principal associé de vous aider à vous connecter.&#xA;&#xA;＜Remarque aux parents ou tuteurs＞&#xA;Pour vous connecter avec le compte secondaire, vous devez accepter de nouveau les Conditions d'utilisation / Accord utilisateur et la Charte de confidentialité en utilisant le compte principal." id="msg_error_need_tosua_subaccount" />
   <string src="La connexion au réseau a échoué." id="msg_error_network_connection" />
   <string src="Une erreur est survenue." id="msg_error_occurred" />
   <string src="Une erreur est survenue.&#xA;Fermez et relancez l'application." id="0x62DB7093" />
   <string src="Le PC a été déconnecté." id="msg_error_pc_disconnected" />
   <string src="Le système PS3™ a été déconnecté." id="msg_error_ps3_disconnected" />
   <string src="Veuillez quitter tous les logiciels en cours d'exécution sur le système PS3™." id="0x7EBE508C" />
-  <string src="PlayStation™Network est occupé." id="0x72A1B782" />
-  <string src="PlayStation™Network n'est plus disponible." id="0x31B24123" />
-  <string src="La connexion à PlayStation™Network dans le temps imparti a échoué." id="0xCBDA11BD" />
+  <string src="PlayStation™Network est occupé." id="msg_error_psn_busy" />
+  <string src="PlayStation™Network n'est plus disponible." id="msg_error_psn_closed" />
+  <string src="La connexion à PlayStation™Network dans le temps imparti a échoué." id="msg_error_psn_connect_timeout" />
   <string src="PlayStation™Network est en cours de maintenance." id="msg_error_psn_maintenance" />
   <string src="La sauvegarde du fichier a échoué." id="0x5A036228" />
   <string src="La connexion au serveur dans le temps imparti a échoué." id="msg_error_server_connect_timeout" />
@@ -110,10 +110,10 @@
   <string src="La communication via SSL a échoué." id="0xDF801FBC" />
   <string src="Le logiciel système a rencontré une erreur sérieuse.&#xA;Ce système va redémarrer." id="0xF91B07B7" />
   <string src="Cette opération est momentanément indisponible." id="msg_error_this_operation_not_available_currently" />
-  <string src="Vous ne pouvez pas effectuer cette opération avec votre compte (compte secondaire)." id="0x7817BD17" />
-  <string src="Ce service est occupé." id="0x77DF1981" />
-  <string src="Ce service n'est plus disponible." id="0x57F1E4C6" />
-  <string src="Ce service est actuellement en cours de maintenance." id="0xD679B275" />
+  <string src="Vous ne pouvez pas effectuer cette opération avec votre compte (compte secondaire)." id="msg_error_this_operation_unavailable_subaccount" />
+  <string src="Ce service est occupé." id="msg_error_this_service_busy" />
+  <string src="Ce service n'est plus disponible." id="msg_error_this_service_closed" />
+  <string src="Ce service est actuellement en cours de maintenance." id="msg_error_this_service_maintenance" />
   <string src="Vous ne pouvez pas utiliser ce service avec votre compte (compte secondaire)." id="msg_error_this_service_unavailable_subaccount" />
   <string src="Ce service n'est pas disponible dans ce pays ou dans cette région." id="msg_error_this_service_unavailable_your_country" />
   <string src="La connexion au serveur a échoué.&#xA;Vous y avez accédé trop souvent et l'accès a donc été restreint. Merci de réessayer ultérieurement." id="0x7D59BF0C" />
@@ -123,7 +123,7 @@
   <string src="La connexion réseau a été interrompue." id="msg_error_while_network_connection" />
   <string src="La connexion à PlayStation™Network a été interrompue." id="0x2657A2DC" />
   <string src="[Wi-Fi] désactivé." id="0xFD709328" />
-  <string src="L'ID de connexion ou le mot de passe est incorrect.&#xA;&#xA;Si la vérification en 2 étapes est activée, vous devez saisir le mot de passe d'un périphérique dans le champ [Mot de passe]. Consultez votre portable pour voir si vous avez reçu un SMS concernant votre compte Sony Entertainment Network." id="0xD7D2840B" />
+  <string src="L'ID de connexion ou le mot de passe est incorrect.&#xA;&#xA;Si la vérification en 2 étapes est activée, vous devez saisir le mot de passe d'un périphérique dans le champ [Mot de passe]. Consultez votre portable pour voir si vous avez reçu un SMS concernant votre compte Sony Entertainment Network." id="msg_error_wrong_signin_id_pw" />
   <string src="A expiré" id="msg_expired" />
   <string src="Expiration" id="msg_expires" />
   <string src="La connexion à Facebook a échoué." id="0x048E6010" />
@@ -158,7 +158,7 @@
   <string src="Non" id="msg_no" />
   <string src="Aucune activité." id="msg_no_activities" />
   <string src="&quot;%1&quot; est introuvable.&#xA;Chercher dans le PlayStation®Store ?" id="0xEEA137F3" />
-  <string src="Non connecté.&#xA;Vous devez sélectionner ou sauvegarder un point d'accès." id="0x92232D9E" />
+  <string src="Non connecté.&#xA;Vous devez sélectionner ou sauvegarder un point d'accès." id="msg_not_connected_no_ap" />
   <string src="La fonctionnalité de réseau mobile peut être désactivée pendant l'utilisation de cette application." id="msg_notification_mobile_network_feature_disabled_guide" />
   <string src="Les fonctionnalités de réseau peuvent être désactivées pendant l'utilisation de cette application." id="msg_notification_network_features_disabled_guide" />
   <string src="OK" id="msg_ok" />
@@ -179,18 +179,18 @@
   <string src="Envoyer" id="msg_send_vb" />
   <string src="Envoi en cours..." id="msg_sending" />
   <string src="Numéro de série" id="msg_serial_number" />
-  <string src="Vous vous êtes déconnecté(e) de PlayStation™Network." id="0xDB2420F4" />
+  <string src="Vous vous êtes déconnecté(e) de PlayStation™Network." id="msg_signed_out_psn" />
   <string src="S'inscrire" id="msg_signup" />
-  <string src="Contactez votre fournisseur d'accès Internet pour vérifier le statut de votre connexion." id="0xBDCCFF2E" />
-  <string src="Si vous ne parvenez pas à vous connecter à PlayStation™Network, vérifiez l'état de PlayStation™Network sur le site Web de Sony Interactive Entertainment pour votre zone géographique." id="0x67A9D53D" />
-  <string src="Si vous ne parvenez pas à vous connecter à un serveur externe à PlayStation™Network, vérifiez le statut de ce serveur." id="0x3D75D774" />
-  <string src="Vous devez télécharger à nouveau l'application depuis [Liste de téléchargements] dans [PS Store]." id="0x1DE6D678" />
-  <string src="Redémarrez votre point d'accès (routeur LAN sans fil)." id="0x0AA1805A" />
-  <string src="Redémarrez ce système." id="0x430C46AC" />
-  <string src="Réinitialisez votre point d'accès, puis allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Réseau] &gt; [Paramètres Wi-Fi] pour vous reconnecter au point d'accès. Pour plus de détails, consultez le mode d'emploi du point d'accès." id="0x06C0A07A" />
+  <string src="Contactez votre fournisseur d'accès Internet pour vérifier le statut de votre connexion." id="msg_solution_check_isp" />
+  <string src="Si vous ne parvenez pas à vous connecter à PlayStation™Network, vérifiez l'état de PlayStation™Network sur le site Web de Sony Interactive Entertainment pour votre zone géographique." id="msg_solution_check_psn_status" />
+  <string src="Si vous ne parvenez pas à vous connecter à un serveur externe à PlayStation™Network, vérifiez le statut de ce serveur." id="msg_solution_check_server_status" />
+  <string src="Vous devez télécharger à nouveau l'application depuis [Liste de téléchargements] dans [PS Store]." id="msg_solution_download_content_again" />
+  <string src="Redémarrez votre point d'accès (routeur LAN sans fil)." id="msg_solution_restart_ap" />
+  <string src="Redémarrez ce système." id="msg_solution_restart_system" />
+  <string src="Réinitialisez votre point d'accès, puis allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Réseau] &gt; [Paramètres Wi-Fi] pour vous reconnecter au point d'accès. Pour plus de détails, consultez le mode d'emploi du point d'accès." id="msg_solution_restore_ap" />
   <string src="Réinitialisez votre point d'accès, puis allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Réseau] &gt; [Paramètres connexion Internet] pour vous reconnecter au point d'accès. Pour plus de détails, consultez le mode d'emploi du point d'accès." id="0xEF8F2AD5" />
-  <string src="Allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Réseau] &gt; [Test connexion Internet] pour vérifier le statut de votre connexion Internet." id="0xBE3193AB" />
-  <string src="Mettez à jour le firmware du point d'accès en installant sa version la plus récente. Pour plus de détails, consultez le mode d'emploi du point d'accès." id="0xA1802098" />
+  <string src="Allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Réseau] &gt; [Test connexion Internet] pour vérifier le statut de votre connexion Internet." id="msg_solution_try_connection_test" />
+  <string src="Mettez à jour le firmware du point d'accès en installant sa version la plus récente. Pour plus de détails, consultez le mode d'emploi du point d'accès." id="msg_solution_update_ap" />
   <string src="Vérifiez que l'assistant du gestionnaire de contenu est en cours d'exécution.&#xA;Lorsque l'assistant du gestionnaire de contenu est en cours d'exécution, une icône s'affiche dans la zone de notification." id="0x970B3DDE" />
   <string src="Désactiver JavaScript dans cette page" id="0xD5914D6C" />
   <string src="Je n'aime plus" id="0xB155EB5E" />
@@ -200,8 +200,8 @@
   <string src="Recommandations (PC)" id="msg_suggested_actions_pc" />
   <string src="Recommandations (système PS3™)" id="msg_suggested_actions_ps3" />
   <string src="dimanche" id="msg_sunday" />
-  <string src="Vous devez mettre à jour le logiciel système." id="0xE8E8C3D2" />
-  <string src="Vous devez mettre à jour le logiciel système de ce système." id="0x6578516F" />
+  <string src="Vous devez mettre à jour le logiciel système." id="msg_system_software_update_required" />
+  <string src="Vous devez mettre à jour le logiciel système de ce système." id="msg_system_system_software_update_required" />
   <string src="jeudi" id="msg_thursday" />
   <string src="Bronze" id="0xB6398A70" />
   <string src="Or" id="0x783FEE2E" />
@@ -224,8 +224,8 @@
   <string src="%1" id="0xE46189C1" />
   <string src="Merci de patienter..." id="msg_wait" />
   <string src="mercredi" id="msg_wednesday" />
-  <string src="Vous devez activer le Wi-Fi pour utiliser cette application." id="0xC29786D5" />
-  <string src="Vous devez activer le Wi-Fi pour effectuer cette opération." id="0x43A87C3C" />
+  <string src="Vous devez activer le Wi-Fi pour utiliser cette application." id="msg_wifi_connection_required_application" />
+  <string src="Vous devez activer le Wi-Fi pour effectuer cette opération." id="msg_wifi_connection_required_operation" />
   <string src="Rédiger un commentaire" id="msg_write_comment" />
   <string src="Oui" id="msg_yes" />
 </stringset>

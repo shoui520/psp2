@@ -3,14 +3,14 @@
   <string src="Tiedosto on vioittunut." id="msg_error_file_corrupted" />
   <string src="Virhe on tapahtunut." id="msg_error_occurred" />
   <string src="Käyttöjärjestelmässä on tapahtunut vakava virhe.&#xA;Tämä järjestelmä käynnistyy uudelleen." id="0xF91B07B7" />
-  <string src="Päivityksen suoritus ei onnistunut." id="0xCC058FD1" />
-  <string src="Päivityksen suoritus ei onnistunut.&#xA;Tämä järjestelmä käynnistyy automaattisesti uudelleen ja yrittää päivittyä uudelleen." id="0xE5058F4E" />
-  <string src="Tätä käyttöjärjestelmää ei voi käyttää tämän järjestelmän kanssa." id="0x5E4B250A" />
+  <string src="Päivityksen suoritus ei onnistunut." id="msg_error_update_failed" />
+  <string src="Päivityksen suoritus ei onnistunut.&#xA;Tämä järjestelmä käynnistyy automaattisesti uudelleen ja yrittää päivittyä uudelleen." id="msg_error_update_failed_try_again" />
+  <string src="Tätä käyttöjärjestelmää ei voi käyttää tämän järjestelmän kanssa." id="msg_error_updatefile_wrong_region" />
   <string src="Laiteohjelmistopäivitys" id="msg_firmware_update" />
   <string src="%1 minuuttia jäljellä" id="msg_minutes_left_variable" />
   <string src="OK" id="msg_ok" />
   <string src="Paina virtapainike pohjaan ja pidä sitä painettuna, kunnes virta katkeaa ja käynnistä sitten tämä järjestelmä uudelleen.&#xA;Käynnistyksen jälkeen tämä järjestelmä käynnistää päivityksen automaattisesti uudelleen." id="0xDE678A06" />
-  <string src="%1 sekuntia jäljellä" id="0x95954687" />
+  <string src="%1 sekuntia jäljellä" id="msg_seconds_left_variable" />
   <string src="Järjestelmäpäivitys" id="msg_system_update" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
   <string src="Kokeile seuraavaa." id="msg_try_followings" />

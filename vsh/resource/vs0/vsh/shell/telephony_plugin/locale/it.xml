@@ -10,5 +10,5 @@
   <string src="Avvisi dell'operatore" id="msg_operator_notices" />
   <string src="La scheda SIM è stata inserita.&#xA;Prima di inserire o rimuovere la scheda SIM, devi spegnere il sistema.&#xA;&#xA;Il sistema verrà riavviato." id="0x66BE45EC" />
   <string src="Avvia [Operatore di rete]" id="msg_start_network_operator" />
-  <string src="Devi aggiornare il firmware della rete mobile." id="0x28EA9350" />
+  <string src="Devi aggiornare il firmware della rete mobile." id="msg_update_mobile_network_firmware" />
 </stringset>

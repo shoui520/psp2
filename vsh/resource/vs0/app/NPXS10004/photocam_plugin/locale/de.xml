@@ -12,7 +12,7 @@
   <string src="Möchtest du den Kopiervorgang abbrechen?" id="msg_cancel_copy_conf" />
   <string src="Möchtest du den Löschvorgang abbrechen?" id="msg_cancel_delete_conf" />
   <string src="Gerät wechseln" id="msg_change_device" />
-  <string src="Ändern" id="0xC42E7497" />
+  <string src="Ändern" id="msg_change_vb" />
   <string src="Alles löschen" id="msg_clear_all" />
   <string src="Bitte verbinde ein PS3™-System oder einen PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -51,7 +51,7 @@
   <string src="Löschen einiger Wiedergabelisten gescheitert." id="msg_error_delete_some_playlists" />
   <string src="Löschen dieses Inhaltes gescheitert." id="0xD0F637B3" />
   <string src="[Mikrofon deaktivieren] ist eingeschaltet." id="0x5E0A21CE" />
-  <string src="Zu wenig Betriebsspeicher." id="0x07E31811" />
+  <string src="Zu wenig Betriebsspeicher." id="msg_error_low_system_memory" />
   <string src="Zugriff auf Speicherkarte gescheitert." id="0xC1DD3600" />
   <string src="Aufzeichnung des Videos gescheitert.&#xA;Du bis einer Party über [Party] beigetreten." id="0x4BB08AF0" />
   <string src="The nasne™ system has been disconnected." id="msg_error_nasne_disconnected" />
@@ -67,7 +67,7 @@
   <string src="Nicht genügend freier Speicherplatz auf dem PC." id="msg_error_pc_full" />
   <string src="Nicht genügend freier Speicherplatz auf dem PC.&#xA;Es werden mindestens %1 mehr Speicherplatz benötigt." id="msg_error_pc_full_variable_freespace" />
   <string src="Die Verbindung mit dem Datenträger des PCs wurde getrennt." id="msg_error_pc_storage_media_disconnected" />
-  <string src="Anzeigen dieses Bildes nicht möglich." id="0x35F8E580" />
+  <string src="Anzeigen dieses Bildes nicht möglich." id="msg_error_play_this_image" />
   <string src="Nicht genügend freier Speicherplatz auf dem PS3™-System." id="msg_error_ps3_full" />
   <string src="Nicht genügend freier Speicherplatz auf dem PS3™-System.&#xA;Es werden mindestens %1 mehr Speicherplatz benötigt." id="msg_error_ps3_full_variable_freespace" />
   <string src="Es gibt bereits einen Ordner gleichen Namens." id="0x860651D7" />
@@ -80,7 +80,7 @@
   <string src="Keine Wiedergabe auf dem PS TV-System möglich.&#xA;Nicht genügend freier Speicherplatz auf dem PS TV-System." id="0xA9AACF57" />
   <string src="Du musst die System-Software des PS TV-Systems aktualisieren." id="msg_error_transport_update_system_software_necessary" />
   <string src="Diese Datei ist nicht mit diesem System kompatibel." id="msg_error_unsupported_file" />
-  <string src="Die Videoaufnahme wurde beendet." id="0x86D1CD03" />
+  <string src="Die Videoaufnahme wurde beendet." id="msg_error_video_recording_stopped" />
   <string src="Die Videoaufnahme wurde beendet.&#xA;Du kannst nur bis zu %1 Minuten Video aufzeichnen." id="0x1F20582E" />
   <string src="Schnell" id="msg_fast" />
   <string src="Ordner" id="msg_folders" />
@@ -126,9 +126,9 @@
   <string src="Wiederholen" id="msg_retry_vb" />
   <string src="Bildschirm automatisch drehen" id="msg_rotate_screen_automatically" />
   <string src="Diese Dateien scheinen identisch zu sein." id="msg_same_file_exists" />
-  <string src="Speichert ...&#xA;Warte bitte." id="0x626B14CA" />
+  <string src="Speichert ...&#xA;Warte bitte." id="msg_saving_pls_wait" />
   <string src="Screenshot" id="msg_screenshot" />
-  <string src="Noch %1 Sekunden" id="0x95954687" />
+  <string src="Noch %1 Sekunden" id="msg_seconds_left_variable" />
   <string src="Per E-Mail senden" id="msg_send_by_email" />
   <string src="Per [Nachrichten] senden" id="0xCE463E1E" />
   <string src="Sepia" id="msg_sepia" />

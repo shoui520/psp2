@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Folgende Anwendung wird geschlossen." id="0xDBD996D0" />
+  <string src="Folgende Anwendung wird geschlossen." id="msg_close_following_application" />
   <string src="Es gibt keine gespeicherten Daten, die mit dieser Anwendung verwendet werden können.&#xA;Um gespeicherte Daten von einer PS Vita-Karte zu verwenden, wähle auf dem LiveArea™-Bildschirm das Symbol zum Importieren gespeicherter Daten aus." id="0x1B884F44" />
   <string src="Um diesen Vorgang auszuführen, stecke eine Speicherkarte in dieses System ein." id="0xF022D7C1" />
   <string src="Um gespeicherte Daten aus anderen Anwendungen zu verwenden, stecke eine Speicherkarte in dieses System ein." id="0x9A7F2947" />

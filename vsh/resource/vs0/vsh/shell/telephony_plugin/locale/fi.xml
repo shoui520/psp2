@@ -10,5 +10,5 @@
   <string src="Operaattorin ilmoitukset" id="msg_operator_notices" />
   <string src="SIM-kortti on asetettu.&#xA;Sinun on katkaistava virta tästä järjestelmästä, ennen kuin asetat SIM-kortin tai poistat sen.&#xA;&#xA;Tämä järjestelmä käynnistyy uudelleen." id="0x66BE45EC" />
   <string src="Käynnistä [Verkko-operaattori]" id="msg_start_network_operator" />
-  <string src="Sinun on päivitettävä matkapuhelinverkon laiteohjelmisto." id="0x28EA9350" />
+  <string src="Sinun on päivitettävä matkapuhelinverkon laiteohjelmisto." id="msg_update_mobile_network_firmware" />
 </stringset>

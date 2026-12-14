@@ -3,14 +3,14 @@
   <string src="O ficheiro está corrompido." id="msg_error_file_corrupted" />
   <string src="Ocorreu um erro." id="msg_error_occurred" />
   <string src="Ocorreu um erro grave no software de sistema.&#xA;Este sistema será reiniciado." id="0xF91B07B7" />
-  <string src="Não foi possível concluir a atualização." id="0xCC058FD1" />
-  <string src="Não foi possível concluir a atualização.&#xA;Este sistema será reiniciado automaticamente e tentará atualizar de novo." id="0xE5058F4E" />
-  <string src="Não é possível utilizar este software de sistema com este sistema." id="0x5E4B250A" />
+  <string src="Não foi possível concluir a atualização." id="msg_error_update_failed" />
+  <string src="Não foi possível concluir a atualização.&#xA;Este sistema será reiniciado automaticamente e tentará atualizar de novo." id="msg_error_update_failed_try_again" />
+  <string src="Não é possível utilizar este software de sistema com este sistema." id="msg_error_updatefile_wrong_region" />
   <string src="Atualização do firmware" id="msg_firmware_update" />
   <string src="Restam %1 minutos" id="msg_minutes_left_variable" />
   <string src="OK" id="msg_ok" />
   <string src="Mantenha premido o botão de alimentação até se desligar e, em seguida, reinicie este sistema.&#xA;Depois de ser iniciado, este sistema reiniciará automaticamente a atualização." id="0xDE678A06" />
-  <string src="Restam %1 segundos" id="0x95954687" />
+  <string src="Restam %1 segundos" id="msg_seconds_left_variable" />
   <string src="Atualização do sistema" id="msg_system_update" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
   <string src="Experimente o seguinte." id="msg_try_followings" />

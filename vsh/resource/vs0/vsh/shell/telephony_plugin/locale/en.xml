@@ -10,5 +10,5 @@
   <string src="Notices from Operator" id="msg_operator_notices" />
   <string src="The SIM card has been inserted.&#xA;You must power off this system before inserting or removing the SIM card.&#xA;&#xA;This system will restart." id="0x66BE45EC" />
   <string src="Start [Network Operator]" id="msg_start_network_operator" />
-  <string src="You must update the mobile network firmware." id="0x28EA9350" />
+  <string src="You must update the mobile network firmware." id="msg_update_mobile_network_firmware" />
 </stringset>

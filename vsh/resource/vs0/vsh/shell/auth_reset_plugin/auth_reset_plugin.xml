@@ -27,7 +27,7 @@
   </texturetable>
   <pagetable>
     <page id="0xEBFD7CA1">
-      <plane style="0x587A75D4" id="0x0A97CDA2">
+      <plane style="style_plane_base_page" id="0x0A97CDA2">
         <layout_hint id="0xDA39A3EE" size="960, 544" />
         <text style="style_text_description_text" id="0x2A7D8034" label="0xAD2E8AB4">
           <layout_hint align="0, 2" size="780, 100" id="0xDA39A3EE" pos="0, 146" />
@@ -41,7 +41,7 @@
       </plane>
     </page>
     <page id="0x25D731E4">
-      <plane style="0x587A75D4" id="0x163DB2DF">
+      <plane style="style_plane_base_page" id="0x163DB2DF">
         <layout_hint id="0xDA39A3EE" size="960, 544" />
         <text style="style_text_description_text" id="0xA5A0B951" label="0x2EFA0C22">
           <layout_hint align="0, 0" size="780, 422" id="0xDA39A3EE" pos="0, 61" />
@@ -60,7 +60,7 @@
       </plane>
     </page>
     <page id="0xC1A0CA5C">
-      <plane style="0x587A75D4" id="0x87D03A3D">
+      <plane style="style_plane_base_page" id="0x87D03A3D">
         <layout_hint id="0xDA39A3EE" size="960, 544" />
         <text style="style_text_description_text" id="0xA7661EB4" label="msg_restoring_notice">
           <layout_hint align="0, 0" size="780, 100" id="0xDA39A3EE" pos="0, 0" />
@@ -69,7 +69,7 @@
     </page>
   </pagetable>
   <styletable>
-    <style_plane id="0x587A75D4" planeobj="planeobj">
+    <style_plane id="style_plane_base_page" planeobj="planeobj">
       <planeobj texture0="tex_settings_bg" id="planeobj" />
     </style_plane>
     <style_text right_margin="10" textobj="textobj" id="style_text_description_text" left_margin="10">

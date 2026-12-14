@@ -25,7 +25,7 @@
   <string src="A obter dados geográficos...&#xA;Por favor, aguarde." id="msg_obtaining_location_data" />
   <string src="Fotografias" id="msg_photos" />
   <string src="Repetir" id="msg_retry_vb" />
-  <string src="A sua conta não permite a utilização das funcionalidades de conversação e mensagens desta aplicação." id="0xA1C22C6D" />
+  <string src="A sua conta não permite a utilização das funcionalidades de conversação e mensagens desta aplicação." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Devido a restrições de idade, não é possível utilizar as funcionalidades da PlayStation™Network nesta aplicação." id="0x8F07A8DC" />
   <string src="Ainda não existe conteúdo disponível." id="0xE0B62D22" />
 </stringset>

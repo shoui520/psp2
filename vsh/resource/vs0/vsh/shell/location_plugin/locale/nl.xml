@@ -11,6 +11,6 @@
   <string src="Je kunt deze instelling wijzigen door naar het beginscherm te gaan en [Instellingen] &gt; [Locatiedata] te selecteren." id="0xDF706CAA" />
   <string src="Nee" id="msg_no" />
   <string src="OK" id="msg_ok" />
-  <string src="Deze applicatie maakt gebruik van locatiedata." id="0x01350D58" />
+  <string src="Deze applicatie maakt gebruik van locatiedata." id="msg_this_application_location_data_guide" />
   <string src="Ja" id="msg_yes" />
 </stringset>

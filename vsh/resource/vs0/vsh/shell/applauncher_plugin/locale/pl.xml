@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Ważność tej aplikacji wygaśnie za %1 min." id="0x6F6BB579" />
-  <string src="Aplikacja została zaktualizowana." id="0xB64C92FB" />
+  <string src="Aplikacja została zaktualizowana." id="msg_application_updated" />
   <string src="Wstecz" id="msg_back" />
   <string src="Wybierz tło dla strony." id="msg_choose_background_page" />
   <string src="Utwórz katalog" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="Brak historii." id="msg_no_history" />
   <string src="Nie ma limitu czasu" id="msg_no_time_limit" />
   <string src="Brak" id="msg_none" />
-  <string src="Otwórz" id="0x113068C8" />
+  <string src="Otwórz" id="msg_open_vb" />
   <string src="Kontrola rodzicielska" id="msg_parental_controls" />
   <string src="Zasilanie" id="msg_power" />
   <string src="Pakiet środowiska uruchomieniowego PSM" id="msg_psm_runtime" />

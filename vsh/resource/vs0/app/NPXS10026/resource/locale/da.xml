@@ -9,7 +9,7 @@
   <string src="Sikkerhedskopier" id="msg_backup" />
   <string src="Sikkerhedskopiering udført." id="0x8EA41287" />
   <string src="Sikkerhedskopiering udført.&#xA;Visse filer er defekte og kunne ikke sikkerhedskopieres." id="0x5985F47A" />
-  <string src="Ønsker du at sikkerhedskopiere dataene, der er gemt på hukommelseskortet og i dette systems systemlager, til den tilsluttede enhed?" id="0x63B78BCE" />
+  <string src="Ønsker du at sikkerhedskopiere dataene, der er gemt på hukommelseskortet og i dette systems systemlager, til den tilsluttede enhed?" id="msg_backup_conf" />
   <string src="Kan ikke gemme flere sikkerhedskopier.&#xA;Systemet vil overskrive følgende fil.&#xA;Ønsker du at fortsætte?" id="0x44106B8B" />
   <string src="Redskab til sikkerhedskopiering" id="msg_backup_utility" />
   <string src="Sikkerhedskopierer dataene, der er gemt på hukommelseskortet og i systemets systemlager, til den tilsluttede enhed. Hvis du gendanner sikkerhedskopien på et andet PS Vita-system eller PS TV-system, kan brugen af visse funktioner være begrænset. Se i brugervejledningen for at få flere oplysninger." id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="Gendanner...&#xA;Sluk ikke for systemet og fjern ikke hukommelseskortet under gendannelsen. Sørg også for at systemet ikke afbrydes fra netværket." id="0xAAE791B5" />
   <string src="Ønsker du at afbryde sikkerhedskopieringen?" id="0x9F0E1923" />
   <string src="Ønsker du at afbryde gendannelsen?" id="0x699CB777" />
-  <string src="Skift" id="0xC42E7497" />
+  <string src="Skift" id="msg_change_vb" />
   <string src="Ryd alle" id="msg_clear_all" />
   <string src="Systemet vil lukke alle programmer, der er i brug.&#xA;Ønsker du at fortsætte?" id="msg_close_applications_conf" />
   <string src="Forbind til en PC" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="E-mail" id="msg_email" />
   <string src="Kunne ikke sikkerhedskopiere dataene." id="0xCA5D7A4B" />
   <string src="Kunne ikke sikkerhedskopiere dataene.&#xA;Der er en begrænsning på størrelsen af de filer, der kan gemmes på det forbundne lagringsmedie." id="0x1757778A" />
-  <string src="Batteriniveauet er lavt.&#xA;Det anbefales, at du forbinder AC adapteren og oplader batteriet, før du foretager denne handling." id="0x164188BF" />
+  <string src="Batteriniveauet er lavt.&#xA;Det anbefales, at du forbinder AC adapteren og oplader batteriet, før du foretager denne handling." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="Kunne ikke oprette forbindelse til PC'ens lagringsmedie." id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="Gendan" id="msg_restore" />
   <string src="Systemet blev gendannet fra sikkerhedskopidataene, men noget af indholdet for de følgende programmer er måske ikke blevet gendannet." id="0xE1B8E5D3" />
   <string src="Gemte data" id="msg_saveddata" />
-  <string src="%1 sekunder tilbage" id="0x95954687" />
+  <string src="%1 sekunder tilbage" id="msg_seconds_left_variable" />
   <string src="Vælg gemte data" id="0x093BE117" />
   <string src="Log ind-ID" id="msg_signin_id" />
   <string src="Størrelse" id="msg_size" />

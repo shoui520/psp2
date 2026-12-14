@@ -28,7 +28,7 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Vaihda laite" id="msg_change_device" />
   <string src="Kappale" id="msg_chapter" />
-  <string src="Kappale %1" id="0x81B49FD7" />
+  <string src="Kappale %1" id="msg_chapter_variable" />
   <string src="Kuulovammaistekstitys" id="msg_closed_captioning" />
   <string src="Jatkuva toisto" id="msg_continuous_playback" />
   <string src="Syaani" id="msg_cyan" />
@@ -56,10 +56,10 @@
   <string src="1 minuutin välein" id="msg_interval_1min" />
   <string src="%1 minuutin välein" id="msg_interval_min" />
   <string src="%1 sekunnin välein" id="msg_interval_sec" />
-  <string src="Kiina" id="0x729AF59F" />
+  <string src="Kiina" id="msg_language_cn" />
   <string src="Saksa" id="msg_language_de" />
   <string src="Tanska" id="msg_language_dk" />
-  <string src="Englanti" id="0xA7E3318F" />
+  <string src="Englanti" id="msg_language_en" />
   <string src="Espanja" id="msg_language_es" />
   <string src="Suomi" id="msg_language_fi" />
   <string src="Ranska" id="msg_language_fr" />
@@ -93,7 +93,7 @@
   <string src="Tekstityskieli" id="msg_subtitle_language" />
   <string src="Tekstitysasetukset" id="msg_subtitle_settings" />
   <string src="Jos suoritat tämän toimenpiteen, seuraava PS TV -järjestelmän käytössä oleva sovellus sulkeutuu.&#xA;Haluatko jatkaa?" id="msg_teleport_close_following_application_conf" />
-  <string src="Tyyppi %1" id="0xE1E9CDFA" />
+  <string src="Tyyppi %1" id="msg_type_variable" />
   <string src="%1%%" id="msg_variable_percent" />
   <string src="%1 sekuntia" id="0xB48942BE" />
   <string src="Jos haluamasi kieli ei ole saatavilla käytössä olevalle videolle, toisto alkaa saatavilla olevalla kielellä." id="msg_video_language_setting_info" />

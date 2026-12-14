@@ -7,14 +7,14 @@
   <string src="모두 해제" id="msg_clear_all" />
   <string src="계속" id="0xE575FEFD" />
   <string src="아이템을 %1 개 발견!" id="0xBBFBA77B" />
-  <string src="데이터가 손상되어 있습니다." id="0x0176210C" />
+  <string src="데이터가 손상되어 있습니다." id="msg_error_data_corrupted" />
   <string src="현재 위치를 측정하지 못했습니다.&#xA;잠시 후 다시 시도해 주십시오." id="0x2D81C553" />
   <string src="불러오지 못했습니다." id="0x963BE1C9" />
   <string src="위치 데이터를 취득하지 못했습니다.&#xA;PS Vita를 인터넷에 접속해야 합니다.&#xA;&#xA;Wi-Fi 로케이션 서비스가 지원되지 않는 지역에서는 위치 데이터를 취득할 수 없습니다." id="0x1F2B913E" />
   <string src="위치 데이터를 취득하지 못했습니다.&#xA;PS Vita를 인터넷에 접속하거나 장애물이 없는 야외로 이동해야 합니다.&#xA;인터넷에 접속할 수 없을 때는 위치 데이터 취득에 몇 분이 걸리는 경우가 있습니다." id="0xA249FC93" />
   <string src="에러가 발생했습니다." id="msg_error_occurred" />
   <string src="현재, 서버를 점검중입니다." id="msg_error_server_maintenance" />
-  <string src="현재 이 서비스는 점검중입니다." id="0xD679B275" />
+  <string src="현재 이 서비스는 점검중입니다." id="msg_error_this_service_maintenance" />
   <string src="이 서비스는 고객님의 국가/지역에서는 이용하실 수 없습니다." id="msg_error_this_service_unavailable_your_country" />
   <string src="불러오기 중입니다..." id="0x7D0776AD" />
   <string src="위치 데이터" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="개인정보 보호정책" id="msg_pp" />
   <string src="애플리케이션을 종료한 후 다시 시작해 주십시오." id="0xF0D8EAA1" />
   <string src="재시도" id="msg_retry_vb" />
-  <string src="시작" id="0xDB6A2C26" />
-  <string src="고객님의 계정으로는 이 애플리케이션의 대화 및 메시지 기능 이용이 허용되어 있지 않습니다." id="0xA1C22C6D" />
+  <string src="시작" id="msg_start_vb" />
+  <string src="고객님의 계정으로는 이 애플리케이션의 대화 및 메시지 기능 이용이 허용되어 있지 않습니다." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="[near]의 화면 구성을 변경하여 사용이 편리해졌습니다.&#xA;친구의 활동 목록이 [친구]의 LiveArea™로 옮겨졌습니다." id="0xD8971180" />
   <string src="버전 %1의 새로운 기능" id="msg_update_new_features" />
   <string src="잠시 기다려 주십시오..." id="msg_wait" />

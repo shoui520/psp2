@@ -4,12 +4,12 @@
   <string src="Dispositivos" id="msg_accessories" />
   <string src="Retroceder" id="msg_back" />
   <string src="Limpar dicionário de aprendizagem" id="msg_clear_learning_dictionary" />
-  <string src="Se limpar o dicionário de aprendizagem, as palavras que foram adicionadas automaticamente por este sistema, à medida que foi escrevendo, serão eliminadas." id="0xD894E452" />
-  <string src="Limpar" id="0xD33E7243" />
+  <string src="Se limpar o dicionário de aprendizagem, as palavras que foram adicionadas automaticamente por este sistema, à medida que foi escrevendo, serão eliminadas." id="msg_clear_learning_dictionary_conf" />
+  <string src="Limpar" id="msg_clear_vb" />
   <string src="O sistema fechará todas as aplicações em utilização.&#xA;Pretende continuar?" id="msg_close_applications_conf" />
   <string src="Data e hora" id="msg_date_time" />
   <string src="Desativação concluída." id="0xE42FC6C5" />
-  <string src="Não foi possível limpar o dicionário de aprendizagem." id="0xE9DE113C" />
+  <string src="Não foi possível limpar o dicionário de aprendizagem." id="msg_error_clear_learning_dictionary" />
   <string src="Não foi possível formatar." id="msg_error_format" />
   <string src="Não foi possível formatar.&#xA;Este sistema será reiniciado." id="0xD74FBAA8" />
   <string src="Não está inserido nenhum cartão de memória." id="msg_error_no_mc" />
@@ -18,13 +18,13 @@
   <string src="Todos os dados no cartão de memória serão eliminados.&#xA;Tem a certeza de que pretende continuar?" id="0xBFC9F606" />
   <string src="Se formatar um cartão de memória, todos os dados incluídos no mesmo serão eliminados." id="0x5246DD9E" />
   <string src="Formatar" id="msg_format_restore" />
-  <string src="Formatar" id="0x7C91B1AA" />
+  <string src="Formatar" id="msg_format_vb" />
   <string src="Formatação concluída.&#xA;Este sistema será reiniciado." id="0xDBCD0C43" />
   <string src="A formatar...&#xA;Não remova o cartão de memória ou desligue o sistema." id="0xA5B3C266" />
   <string src="Ecrã de início" id="msg_home_screen" />
   <string src="Cartão de memória interno" id="msg_internal_memory_card" />
   <string src="Idioma" id="msg_language" />
-  <string src="O dicionário de aprendizagem foi limpo." id="0x736EBEF3" />
+  <string src="O dicionário de aprendizagem foi limpo." id="msg_learning_dictionary_cleared" />
   <string src="Dados geográficos" id="msg_location_data" />
   <string src="Rede" id="msg_network" />
   <string src="Seguinte" id="msg_next" />
@@ -36,14 +36,14 @@
   <string src="Este sistema será reiniciado." id="msg_restart_system" />
   <string src="Restaurar definições" id="msg_restore_settings" />
   <string src="As definições serão repostas para os valores predefinidos.&#xA;Tem a certeza de que pretende continuar?" id="msg_restore_settings_conf" />
-  <string src="Se restaurar as definições, as definições seguintes serão repostas para os valores predefinidos." id="0x758DBD23" />
+  <string src="Se restaurar as definições, as definições seguintes serão repostas para os valores predefinidos." id="msg_restore_settings_info" />
   <string src="Restaurar este sistema" id="msg_restore_system" />
   <string src="As definições serão restauradas para os valores predefinidos e todos os dados no armazenamento do sistema serão eliminados.&#xA;Tem a certeza de que pretende continuar?" id="msg_restore_system_conf" />
   <string src="Este sistema está ativado com uma conta Sony Entertainment Network. Se restaurar este sistema, não será possível desativar o mesmo posteriormente.&#xA;&#xA;Pretende desativar este sistema antes de iniciar o restauro?" id="0x36194D69" />
-  <string src="Se restaurar este sistema, as definições serão restauradas para os valores predefinidos e todos os dados existentes no armazenamento do sistema serão eliminados." id="0xF84A5CC3" />
-  <string src="Restaurar" id="0xC87291EE" />
+  <string src="Se restaurar este sistema, as definições serão restauradas para os valores predefinidos e todos os dados existentes no armazenamento do sistema serão eliminados." id="msg_restore_system_info" />
+  <string src="Restaurar" id="msg_restore_vb" />
   <string src="Restauro concluído.&#xA;Pretende formatar também o cartão de memória?" id="0x635CAC6F" />
-  <string src="Restauro concluído.&#xA;Este sistema será reiniciado." id="0x141C70C5" />
+  <string src="Restauro concluído.&#xA;Este sistema será reiniciado." id="msg_restored_restart_system" />
   <string src="A restaurar...&#xA;Não desligue o sistema." id="msg_restoring_notice" />
   <string src="Som e apresentação" id="msg_sound_display" />
   <string src="Ecrã inicial" id="msg_start_screen" />

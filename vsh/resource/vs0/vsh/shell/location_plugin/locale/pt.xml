@@ -11,6 +11,6 @@
   <string src="Pode alterar esta definição acedendo ao ecrã de início e selecionando [Definições] &gt; [Dados geográficos]." id="0xDF706CAA" />
   <string src="Não" id="msg_no" />
   <string src="OK" id="msg_ok" />
-  <string src="Esta aplicação utiliza dados geográficos." id="0x01350D58" />
+  <string src="Esta aplicação utiliza dados geográficos." id="msg_this_application_location_data_guide" />
   <string src="Sim" id="msg_yes" />
 </stringset>

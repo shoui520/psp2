@@ -13,5 +13,5 @@
   <string src="Partager mes activités" id="msg_share_activities" />
   <string src="Partager ma liste d'amis" id="msg_share_friends_list" />
   <string src="ID de connexion" id="msg_signin_id" />
-  <string src="Connexion à PlayStation™Network" id="0x8C0EB764" />
+  <string src="Connexion à PlayStation™Network" id="msg_signin_psn" />
 </stringset>

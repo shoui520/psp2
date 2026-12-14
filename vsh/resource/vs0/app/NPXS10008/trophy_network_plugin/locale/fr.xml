@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Comparer les trophées" id="msg_compare_trophies" />
-  <string src="Vous pouvez comparer vos trophées à ceux d'autres joueurs.&#xA;Choisissez un joueur sous [Amis] ou [Historique des parties communes] pour comparer vos trophées." id="0x075FAD13" />
+  <string src="Vous pouvez comparer vos trophées à ceux d'autres joueurs.&#xA;Choisissez un joueur sous [Amis] ou [Historique des parties communes] pour comparer vos trophées." id="msg_compare_trophies_info" />
   <string src="La connexion au serveur a échoué.&#xA;Les informations de trophées sauvegardées sur ce système vont être affichées. Vous ne pouvez sauvegarder qu'un nombre limité d'informations de trophées sur ce système. Il est recommandé de vous synchroniser régulièrement avec le serveur." id="0x3049C89F" />
   <string src="Connexion au réseau" id="msg_connect_to_network" />
   <string src="Détails" id="msg_details" />

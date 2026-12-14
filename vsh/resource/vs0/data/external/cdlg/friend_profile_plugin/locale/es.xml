@@ -26,7 +26,7 @@
   <string src="No se ha podido cancelar la solicitud de amistad." id="0xDF3A52EE" />
   <string src="No se pueden mostrar más páginas." id="0x5B08C8FB" />
   <string src="Ya se ha cancelado esta solicitud de amistad." id="0xF30D6AE0" />
-  <string src="Ya se ha eliminado esta solicitud de amistad." id="0xE26D5D0C" />
+  <string src="Ya se ha eliminado esta solicitud de amistad." id="msg_error_friend_request_deleted" />
   <string src="No puedes agregar más amigos." id="0x42E7DEF4" />
   <string src="No has podido unirte a la sesión de juego." id="0x09D0B5B8" />
   <string src="No has podido unirte a la sesión de juego.&#xA;La sesión de juego está llena." id="0xA92391CF" />
@@ -54,7 +54,7 @@
   <string src="Chino - Tradicional" id="msg_language_cn_t" />
   <string src="Alemán" id="msg_language_de" />
   <string src="Danés" id="msg_language_dk" />
-  <string src="Inglés" id="0xA7E3318F" />
+  <string src="Inglés" id="msg_language_en" />
   <string src="Inglés (Reino Unido)" id="msg_language_en_uk" />
   <string src="Inglés (Estados Unidos)" id="msg_language_en_us" />
   <string src="Español (España)" id="0x5369E4E9" />

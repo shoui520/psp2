@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Do you want to cancel downloading?" id="0x2F994F56" />
-  <string src="Do you want to cancel this download?" id="0x8973C036" />
-  <string src="The following application will close." id="0xDBD996D0" />
+  <string src="Do you want to cancel downloading?" id="msg_cancel_content_download_conf" />
+  <string src="Do you want to cancel this download?" id="msg_cancel_download_conf" />
+  <string src="The following application will close." id="msg_close_following_application" />
   <string src="To download, go to [Download List]." id="0x7F4A477F" />
   <string src="A Wi-Fi connection is required to download this content." id="0x79FFD62E" />
   <string src="Downloading..." id="msg_downloading" />
@@ -20,9 +20,9 @@
   <string src="%1 Minutes Left" id="msg_minutes_left_variable" />
   <string src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" id="0x07EBF66D" />
   <string src="PSM Runtime Package" id="msg_psm_runtime" />
-  <string src="%1 Seconds Left" id="0x95954687" />
+  <string src="%1 Seconds Left" id="msg_seconds_left_variable" />
   <string src="Download the add-on data again." id="0x6C570743" />
   <string src="To install this add-on data, open the LiveArea™ screen for this application and then start the application." id="0x6FC5BC4A" />
   <string src="System Update" id="msg_system_update" />
-  <string src="Do you want to close the application and perform the update?" id="0x7E5BFA07" />
+  <string src="Do you want to close the application and perform the update?" id="msg_update_close_application_conf" />
 </stringset>

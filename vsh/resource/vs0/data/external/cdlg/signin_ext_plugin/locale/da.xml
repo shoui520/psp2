@@ -16,12 +16,12 @@
   <string src="Der er sendt en e-mail til &quot;%1&quot;.&#xA;Følg instruktionerne i meddelelsen for at fuldføre processen." id="0x353BC01D" />
   <string src="Der sendes en meddelelse fra PlayStation™Network til følgende e-mailadresse.&#xA;Følg vejledningen i meddelelsen for at ændre adgangskoden ved brug af en PC." id="0x0966AF96" />
   <string src="Vær venlig at indtaste en adgangskode og sørg for, at den opfylder følgende betingelser." id="0x21FE7D2C" />
-  <string src="Oplysningerne du indtastede kan ikke bruges." id="0x305E6DDF" />
+  <string src="Oplysningerne du indtastede kan ikke bruges." id="msg_error_cannot_use_information" />
   <string src="E-mailadressen er ikke blevet bekræftet. Der blev sendt en e-mail til &quot;%1&quot;. Følg instruktionerne i meddelelsen for at fuldføre processen." id="0x3ACC69B1" />
-  <string src="Du har indtastet et ugyldigt tegn." id="0xD25537E8" />
+  <string src="Du har indtastet et ugyldigt tegn." id="msg_error_invalid_character" />
   <string src="Ydelsesbetingelser og Brugeraftale og Fortrolighedspolitik er blevet ændret.&#xA;For at logge ind skal du acceptere Ydelsesbetingelser og Brugeraftale og Fortrolighedspolitik igen." id="0x34055AB3" />
   <string src="Du kan ikke udføre denne handling med din konto (underkonto). Du skal spørge indehaveren af den tilknyttede hovedkonto.&#xA;&#xA;＜Til forælder eller ansvarshavende værge＞&#xA;Hvis du ikke kender adgangskoden til underkontoen, skal du logge ind til din hovedkonto fra dit PS3™-system eller fra følgende websted, hvis du bruger en PC, og derefter nulstille underkontoens adgangskode.&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
-  <string src="Log ind ID'et (e-mailadressen) er forkert." id="0x462FD403" />
+  <string src="Log ind ID'et (e-mailadressen) er forkert." id="msg_error_wrong_email_address" />
   <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
   <string src="Sprog" id="msg_language" />
   <string src="MM" id="msg_mm" />
@@ -31,16 +31,16 @@
   <string src="＜Vigtigt＞" id="msg_notices" />
   <string src="Hvis du vælger [OK] på denne skærm, bliver en e-mail-meddelelse sendt til &quot;%1&quot;.&#xA;Følg vejledningen i meddelelsen for at ændre adgangskoden ved brug af en PC." id="0x8F322688" />
   <string src="Gentag indtastning af adgangskode" id="msg_password_reenter" />
-  <string src="Indtast mindst otte tegn." id="0xFE9BC4DB" />
-  <string src="* Brug mindst otte tegn bestående af både bogstaver og tal" id="0x0D7F17E3" />
-  <string src="Brug mindst et bogstav og et tal." id="0xBDC9EA3D" />
-  <string src="Undlad at bruge det samme bogstav eller tal tre eller flere gange efter hinanden." id="0x60695FB3" />
-  <string src="Du skal indtaste adgangskoden korrekt to gange." id="0x33750881" />
-  <string src="Der skelnes mellem store og små bogstaver." id="0x6C6D342D" />
-  <string src="Undlad at bruge dit log ind-ID (e-mailadresse) eller online ID." id="0xA7DA53ED" />
-  <string src="Genbrug ikke en adgangskode, som du bruger til dine andre konti og tjenester." id="0x9F38B5A5" />
+  <string src="Indtast mindst otte tegn." id="msg_pw_notice1" />
+  <string src="* Brug mindst otte tegn bestående af både bogstaver og tal" id="msg_pw_notice12_short" />
+  <string src="Brug mindst et bogstav og et tal." id="msg_pw_notice2" />
+  <string src="Undlad at bruge det samme bogstav eller tal tre eller flere gange efter hinanden." id="msg_pw_notice3" />
+  <string src="Du skal indtaste adgangskoden korrekt to gange." id="msg_pw_notice4" />
+  <string src="Der skelnes mellem store og små bogstaver." id="msg_pw_notice5" />
+  <string src="Undlad at bruge dit log ind-ID (e-mailadresse) eller online ID." id="msg_pw_notice6" />
+  <string src="Genbrug ikke en adgangskode, som du bruger til dine andre konti og tjenester." id="msg_pw_notice7" />
   <string src="Den nye adgangskode skal være en anden end din tidligere adgangskode." id="0x9BF6DAD5" />
-  <string src="Vær venlig at indtaste din adgangskode igen og sørg for, at den opfylder følgende betingelser:" id="0x970B278B" />
+  <string src="Vær venlig at indtaste din adgangskode igen og sørg for, at den opfylder følgende betingelser:" id="msg_reenter_pw_conditions" />
   <string src="Opdater" id="msg_refresh_vb" />
   <string src="Din adgangskode er blevet ændret." id="0x3D421641" />
   <string src="Send meddelelse igen" id="msg_send_message_again" />

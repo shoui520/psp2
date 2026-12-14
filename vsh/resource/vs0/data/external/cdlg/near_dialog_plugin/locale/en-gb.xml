@@ -2,12 +2,12 @@
 <stringset>
   <string src="Cancel" id="msg_cancel_vb" />
   <string src="Cancelling...&#xA;Please wait." id="msg_canceling" />
-  <string src="The data is corrupt." id="0x0176210C" />
+  <string src="The data is corrupt." id="msg_error_data_corrupted" />
   <string src="Could not obtain location data.&#xA;You must connect the PS Vita system to the Internet.&#xA;&#xA;Location data cannot be obtained in areas without Wi-Fi location services." id="0x1F2B913E" />
   <string src="Could not obtain location data.&#xA;You must connect the PS Vita system to the Internet or go outdoors where interference will be minimal.&#xA;It may take several minutes to obtain location data without an Internet connection." id="0xA249FC93" />
   <string src="An error has occurred." id="msg_error_occurred" />
-  <string src="This service is no longer available." id="0x57F1E4C6" />
-  <string src="This service is currently undergoing maintenance." id="0xD679B275" />
+  <string src="This service is no longer available." id="msg_error_this_service_closed" />
+  <string src="This service is currently undergoing maintenance." id="msg_error_this_service_maintenance" />
   <string src="Location Data" id="msg_location_data" />
   <string src="To obtain location data, you must go to the home screen and select [Settings] &gt; [Network] &gt; [Wi-Fi Settings] and then turn [Wi-Fi] on." id="0x7EBE715A" />
   <string src="1 mile" id="msg_near_1_mile" />

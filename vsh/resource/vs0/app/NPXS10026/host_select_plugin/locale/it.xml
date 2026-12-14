@@ -38,7 +38,7 @@
   <string src="Registra dispositivo" id="msg_register_device" />
   <string src="Il dispositivo è registrato." id="0x1261602B" />
   <string src="Il dispositivo che stai connettendo deve essere registrato con questo sistema." id="0x13F923AB" />
-  <string src="Registra" id="0x2225E0F2" />
+  <string src="Registra" id="msg_register_vb" />
   <string src="Registrazione in corso...&#xA;Attendi." id="msg_registering" />
   <string src="Seleziona il dispositivo a cui connetterti." id="msg_select_device" />
   <string src="Seleziona il metodo per la connessione al dispositivo." id="0x1A651D5E" />

@@ -3,13 +3,13 @@
   <string src="確定要取消建立全景圖像嗎？" id="0xDB8748F7" />
   <string src="正在建立全景圖像……" id="msg_creating_panoramic_image" />
   <string src="無法建立全景圖像。" id="0x0EA63FB7" />
-  <string src="系統記憶體不足。" id="0x07E31811" />
+  <string src="系統記憶體不足。" id="msg_error_low_system_memory" />
   <string src="無法存取記憶卡。" id="0xC1DD3600" />
   <string src="若要使用此應用程式，需準備記憶卡。&#xA;有記憶卡即可使用本主機的相機照相，也可從PS3™或個人電腦匯入圖像。" id="0x0937BB56" />
   <string src="無法取得位置資料。&#xA;請先讓本主機與網際網路連線，並選擇[重試]。&#xA;&#xA;處於沒有Wi-Fi位置服務的區域時，無法取得位置資料。" id="0x1F2B913E" />
   <string src="無法取得位置資料。&#xA;請先讓本主機與網際網路連線，或移動至沒有遮蔽物的室外，並選擇[重試]。&#xA;若無法與網際網路連線，取得位置資料可能需花費數分鐘。" id="0xA249FC93" />
   <string src="發生錯誤。" id="msg_error_occurred" />
-  <string src="無法顯示圖像。" id="0x35F8E580" />
+  <string src="無法顯示圖像。" id="msg_error_play_this_image" />
   <string src="無法保存圖像。" id="0x640EE6A7" />
   <string src="本主機的朝向不正確。" id="0xEE40D220" />
   <string src="自由型式" id="0x667764E6" />
@@ -37,7 +37,7 @@
   <string src="請讓相片邊緣重疊1/3左右，再按下R按鈕。" id="0x5F8198E0" />
   <string src="請讓圖像與框線重疊。" id="0x682CAB4D" />
   <string src="縱" id="msg_vertical" />
-  <string src="最多可拍攝%1張相片，建立縱向的全景圖像。" id="0x7F406F43" />
+  <string src="最多可拍攝%1張相片，建立縱向的全景圖像。" id="msg_vertical_info" />
   <string src="廣角" id="0x394E64BA" />
   <string src="最多可拍攝%1張相片，建立縱橫皆寬廣的全景圖像。" id="0xEBB43374" />
 </stringset>

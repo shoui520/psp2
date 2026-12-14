@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="このアプリケーションはあと%1分で期限が切れます。" id="0x6F6BB579" />
-  <string src="アプリケーションをアップデートしました。" id="0xB64C92FB" />
+  <string src="アプリケーションをアップデートしました。" id="msg_application_updated" />
   <string src="戻る" id="msg_back" />
   <string src="ページの背景を選んでください。" id="msg_choose_background_page" />
   <string src="フォルダーを作成する" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="履歴はありません。" id="msg_no_history" />
   <string src="期限なし" id="msg_no_time_limit" />
   <string src="なし" id="msg_none" />
-  <string src="開く" id="0x113068C8" />
+  <string src="開く" id="msg_open_vb" />
   <string src="ペアレンタルコントロール" id="msg_parental_controls" />
   <string src="電源" id="msg_power" />
   <string src="PSMランタイムパッケージ" id="msg_psm_runtime" />

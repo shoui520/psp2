@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="比较奖杯" id="msg_compare_trophies" />
-  <string src="可以比较您和其它玩家的奖杯。&#xA;请进入[朋友]或[一起游玩的历史记录]选择玩家，比较一下奖杯吧。" id="0x075FAD13" />
+  <string src="可以比较您和其它玩家的奖杯。&#xA;请进入[朋友]或[一起游玩的历史记录]选择玩家，比较一下奖杯吧。" id="msg_compare_trophies_info" />
   <string src="无法连接服务器。&#xA;将显示保存在本主机上的奖杯信息。可保存于本主机的奖杯信息有限。建议定期与服务器同步。" id="0x3049C89F" />
   <string src="连接网络" id="msg_connect_to_network" />
   <string src="详细信息" id="msg_details" />

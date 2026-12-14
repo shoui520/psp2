@@ -24,7 +24,7 @@
   <string src="メモリーカードを使用するには、本機を再起動する必要があります。&#xA;セーブしていないアプリケーションの進み具合は失われます。&#xA;今すぐ再起動しますか？" id="0x12C27FEB" />
   <string src="メモリーカードが抜かれました。&#xA;本機の使用中は、メモリーカードを抜かないでください。データが壊れる可能性があります。&#xA;&#xA;本機を再起動します。" id="0xB2D21358" />
   <string src="モバイルネットワーク" id="msg_mobile_network" />
-  <string src="移動" id="0x86D7A92C" />
+  <string src="移動" id="msg_move_vb" />
   <string src="ミュージック" id="msg_music" />
   <string src="ネットワーク" id="msg_network" />
   <string src="このアプリケーションのネットワーク機能は一時的にご利用になれません。" id="msg_network_feature_suspended_short" />
@@ -38,10 +38,10 @@
   <string src="電源を切る" id="msg_power_off" />
   <string src="背面タッチパッド" id="msg_rear_touch_pad" />
   <string src="今日あそべる時間(のこり)" id="0x142EC76A" />
-  <string src="保存中です...&#xA;しばらくお待ちください。" id="0x626B14CA" />
+  <string src="保存中です...&#xA;しばらくお待ちください。" id="msg_saving_pls_wait" />
   <string src="スクリーンショットを撮るには、メモリーカードが必要です。" id="msg_screenshot_no_mc" />
   <string src="設定" id="msg_settings" />
-  <string src="曲を一時停止しました。" id="0xA11603D2" />
+  <string src="曲を一時停止しました。" id="msg_song_paused" />
   <string src="スタンバイ" id="msg_standby" />
   <string src="今日あそべる時間はあと%1分です。" id="0x1CFA3ECA" />
   <string src="[AVLS]をオンにしました。" id="0x81BCB60A" />

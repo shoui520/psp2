@@ -10,5 +10,5 @@
   <string src="Powiadomienia od operatora" id="msg_operator_notices" />
   <string src="Karta SIM została włożona.&#xA;Przed włożeniem lub wyjęciem karty SIM należy wyłączyć ten system.&#xA;&#xA;System zostanie ponownie uruchomiony." id="0x66BE45EC" />
   <string src="Uruchom opcję [Operator sieci]" id="msg_start_network_operator" />
-  <string src="Należy zaktualizować oprogramowanie układowe sieci telefonii komórkowej." id="0x28EA9350" />
+  <string src="Należy zaktualizować oprogramowanie układowe sieci telefonii komórkowej." id="msg_update_mobile_network_firmware" />
 </stringset>

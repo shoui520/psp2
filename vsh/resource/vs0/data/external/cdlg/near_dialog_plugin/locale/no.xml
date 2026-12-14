@@ -2,12 +2,12 @@
 <stringset>
   <string src="Avbryt" id="msg_cancel_vb" />
   <string src="Avbryter...&#xA;Vennligst vent." id="msg_canceling" />
-  <string src="Dataen er korrupt." id="0x0176210C" />
+  <string src="Dataen er korrupt." id="msg_error_data_corrupted" />
   <string src="Kunne ikke hente posisjonsdata.&#xA;Du må koble PS Vita-systemet til Internett.&#xA;&#xA;Posisjonsdata kan ikke hentes i områder uten Wi-Fi-baserte posisjonstjenester." id="0x1F2B913E" />
   <string src="Kunne ikke hente posisjonsdata.&#xA;Du må koble PS Vita-systemet til Internett eller gå utendørs der forstyrrelsene vil være minimale.&#xA;Det kan ta flere minutter å hente posisjonsdata uten en internett-tilkobling." id="0xA249FC93" />
   <string src="Det har oppstått en feil." id="msg_error_occurred" />
-  <string src="Denne tjenesten er ikke lenger tilgjengelig." id="0x57F1E4C6" />
-  <string src="Denne tjenesten blir for øyeblikket vedlikeholdt." id="0xD679B275" />
+  <string src="Denne tjenesten er ikke lenger tilgjengelig." id="msg_error_this_service_closed" />
+  <string src="Denne tjenesten blir for øyeblikket vedlikeholdt." id="msg_error_this_service_maintenance" />
   <string src="Posisjonsdata" id="msg_location_data" />
   <string src="For å hente posisjonsdata, må du gå til hjem-skjermen og velge [Innstillinger] &gt; [Nettverk] &gt; [Wi-Fi-innstillinger] og deretter slå på [Wi-Fi]." id="0x7EBE715A" />
   <string src="1 mile" id="msg_near_1_mile" />

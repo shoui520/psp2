@@ -7,25 +7,25 @@
   <string src="cc" id="msg_cc" />
   <string src="Skriv melding" id="msg_create_message" />
   <string src="Skriv melding i e-post" id="0x5DBF3BA7" />
-  <string src="Denne meldingen vil bli slettet." id="0xAE4AD722" />
+  <string src="Denne meldingen vil bli slettet." id="msg_delete_this_message_conf" />
   <string src="Ikke lagre" id="msg_do_not_save" />
   <string src="E-post" id="msg_email" />
-  <string src="Kunne ikke slette denne meldingen." id="0x3FFE70A6" />
-  <string src="Kan ikke vise all informasjon.&#xA;Denne meldingen er for stor." id="0xF2EB0383" />
-  <string src="Den innskrevne informasjonen er ikke korrekt.&#xA;Kontroller at du har skrevet inn riktig e-postadresse." id="0x2C0753DA" />
-  <string src="Du kan bare legge ved opptil %1 filer i en melding." id="0x9A7FBA71" />
+  <string src="Kunne ikke slette denne meldingen." id="msg_error_delete_this_message" />
+  <string src="Kan ikke vise all informasjon.&#xA;Denne meldingen er for stor." id="msg_error_display_message_size_over" />
+  <string src="Den innskrevne informasjonen er ikke korrekt.&#xA;Kontroller at du har skrevet inn riktig e-postadresse." id="msg_error_incorrect_information_email_address" />
+  <string src="Du kan bare legge ved opptil %1 filer i en melding." id="msg_error_message_attachment_number_over" />
   <string src="Den vedlagte filen er for stor." id="msg_error_message_file_size_over" />
   <string src="Kan ikke lagre." id="msg_error_save" />
   <string src="Denne filen er ikke kompatibel med dette systemet." id="msg_error_unsupported_file" />
   <string src="Videresend" id="msg_forward" />
   <string src="Fra" id="msg_from" />
   <string src="Denne meldingen vil bli flyttet til [Innboks].&#xA;Vil du fortsette?" id="0xC05DFE5E" />
-  <string src="Den %1 skrev %2:" id="0x73692411" />
+  <string src="Den %1 skrev %2:" id="msg_quoted_notes" />
   <string src="Svar" id="msg_reply" />
   <string src="Svar alle" id="msg_reply_all" />
-  <string src="Vil du lagre meldingen du oppretter?" id="0xC931136D" />
+  <string src="Vil du lagre meldingen du oppretter?" id="msg_save_draft_message_conf" />
   <string src="Lagre" id="msg_save_vb" />
-  <string src="Lagrer...&#xA;Vennligst vent." id="0x626B14CA" />
+  <string src="Lagrer...&#xA;Vennligst vent." id="msg_saving_pls_wait" />
   <string src="Velg bilde" id="msg_select_image" />
   <string src="Emne" id="msg_subject" />
   <string src="Ta bilde" id="msg_take_photo" />

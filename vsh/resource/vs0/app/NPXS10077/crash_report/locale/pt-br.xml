@@ -4,10 +4,10 @@
   <string src="Sony Interactive Entertainment (&quot;SIE&quot;) gostaria de coletar um relatório sobre o problema de software que ocorreu nesse sistema.&#xA;O relatório incluirá informações sobre o seu uso do sistema, bem como informações sobre o seu hardware e software. Além disso, pode incluir informações pessoais, como os seus dados de conta da Sony Entertainment Network, conteúdo salvo no sistema e o seu endereço de email, se essas informações estavam sendo usadas no sistema no momento em que o problema ocorreu.&#xA;O relatório será usado apenas pela SIE e pelo desenvolvedor do software que estava sendo usado, para aprimorar a qualidade de produtos e serviços." id="0x90AB7CD7" />
   <string src="Se quiser comunicar esse problema para a Sony Interactive Entertainment, leia atentamente as informações adiante e selecione [OK]." id="0x1DECDF47" />
   <string src="Deseja comunicar esse problema para a Sony Interactive Entertainment?" id="0xFD98F2D1" />
-  <string src="Ocorreu um erro no seguinte aplicativo." id="0x6EC23E40" />
-  <string src="Ocorreu um erro no software de sistema." id="0xBA7C7BCE" />
+  <string src="Ocorreu um erro no seguinte aplicativo." id="msg_error_occurred_following_application" />
+  <string src="Ocorreu um erro no software de sistema." id="msg_error_occurred_system_software" />
   <string src="Faltam %1 minutos" id="msg_minutes_left_variable" />
   <string src="Comunicar este problema" id="msg_report_error" />
   <string src="O comunicado foi enviado.&#xA;Obrigado pela cooperação." id="0xBC4F1D39" />
-  <string src="Faltam %1 segundos" id="0x95954687" />
+  <string src="Faltam %1 segundos" id="msg_seconds_left_variable" />
 </stringset>

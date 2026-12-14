@@ -23,7 +23,7 @@
   <string src="USB kablosu kullanarak kablosuz kontrol cihazını bağlayın ve ardından PS düğmesine basın." id="0x53FEF4C8" />
   <string src="Screens from the PlayStation®TV system will be displayed in the boxed area.&#xA;&#xA;Adjust the area to fit the TV display." id="msg_display_area_settings_guide_systemtv_ae" />
   <string src="Enter" id="msg_enter" />
-  <string src="Select a language." id="0x693724D1" />
+  <string src="Select a language." id="msg_lang_select" />
   <string src="Next" id="msg_next" />
   <string src="Shrink" id="0xEBC1859B" />
   <string src="Enlarge" id="0x496E7D63" />

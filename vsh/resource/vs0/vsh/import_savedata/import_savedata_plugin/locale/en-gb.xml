@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="The following application will close." id="0xDBD996D0" />
+  <string src="The following application will close." id="msg_close_following_application" />
   <string src="There is no saved data that can be used with this application.&#xA;If the saved data you want to use is on a PS Vita card, select the import saved data icon on the LiveArea™ screen." id="0x1B884F44" />
   <string src="To perform this operation, you must insert a memory card in this system." id="0xF022D7C1" />
   <string src="To use saved data from other applications, you must insert a memory card in this system." id="0x9A7F2947" />

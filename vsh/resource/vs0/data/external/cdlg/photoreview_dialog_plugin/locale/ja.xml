@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="システムメモリーが不足しています。" id="0x07E31811" />
+  <string src="システムメモリーが不足しています。" id="msg_error_low_system_memory" />
   <string src="メモリーカードが入っていません。" id="msg_error_no_mc" />
-  <string src="この画像は表示できません。" id="0x35F8E580" />
+  <string src="この画像は表示できません。" id="msg_error_play_this_image" />
   <string src="これ以上のコンテンツを[%1]では保存できません。" id="msg_error_save_content_db_over" />
   <string src="画像を保存できませんでした。" id="0x640EE6A7" />
   <string src="本機が対応していないファイルです。" id="msg_error_unsupported_file" />
   <string src="メモリーカードの空き容量が不足しています。" id="msg_mc_full" />
   <string src="フォト" id="msg_photos" />
   <string src="この画像を保存します。" id="0x13AFB3A4" />
-  <string src="保存中です...&#xA;しばらくお待ちください。" id="0x626B14CA" />
+  <string src="保存中です...&#xA;しばらくお待ちください。" id="msg_saving_pls_wait" />
 </stringset>

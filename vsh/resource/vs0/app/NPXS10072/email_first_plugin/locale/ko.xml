@@ -14,5 +14,5 @@
   <string src="데이터베이스를 재구축해야 합니다.&#xA;데이터베이스 재구축에는 시간이 걸릴 수도 있습니다." id="0x9BBC0F9E" />
   <string src="애플리케이션을 종료한 후 다시 시작해 주십시오." id="0xF0D8EAA1" />
   <string src="이메일 애플리케이션의 데이터베이스를 초기화해 주십시오." id="0x89C2D46C" />
-  <string src="남은 시간 %1 초" id="0x95954687" />
+  <string src="남은 시간 %1 초" id="msg_seconds_left_variable" />
 </stringset>

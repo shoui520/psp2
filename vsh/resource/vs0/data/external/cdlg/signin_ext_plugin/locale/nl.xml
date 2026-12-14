@@ -16,12 +16,12 @@
   <string src="Een e-mailbericht is verzonden naar &quot;%1&quot;.&#xA;Volg de instructies in het bericht om het proces te voltooien." id="0x353BC01D" />
   <string src="Een bericht van PlayStation™Network wordt naar het volgende e-mailadres verzonden.&#xA;Volg de instructies in het e-mailbericht op en gebruik een PC om het wachtwoord te wijzigen." id="0x0966AF96" />
   <string src="Voer een wachtwoord in en zorg ervoor dat het aan de volgende voorwaarden voldoet." id="0x21FE7D2C" />
-  <string src="De informatie die je hebt ingevoerd kan niet worden gebruikt." id="0x305E6DDF" />
+  <string src="De informatie die je hebt ingevoerd kan niet worden gebruikt." id="msg_error_cannot_use_information" />
   <string src="Het e-mailadres is niet geverifieerd. Er is een e-mailbericht verzonden naar &quot;%1&quot;. Volg de instructies in het bericht om het proces te voltooien." id="0x3ACC69B1" />
-  <string src="Je hebt een ongeldig karakter ingegeven." id="0xD25537E8" />
+  <string src="Je hebt een ongeldig karakter ingegeven." id="msg_error_invalid_character" />
   <string src="De servicevoorwaarden/gebruikersovereenkomst en privacybeleid is gewijzigd.&#xA;Om aan te melden moet je de servicevoorwaarden / gebruikersovereenkomst en privacybeleid opnieuw accepteren." id="0x34055AB3" />
   <string src="Je kunt deze bewerking niet uitvoeren met je account (sub-account). Vraag het aan de houder van de gekoppelde master-account.&#xA;&#xA;＜Melding aan ouder of voogd＞&#xA;Als je het wachtwoord voor de sub-account niet weet, gebruik dan je master-account om je via je PC aan te melden op de volgende site, of meld je aan via je PS3™-systeem, en reset het wachtwoord van de sub-account.&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
-  <string src="De aanmeldings-id (e-mailadres) is incorrect." id="0x462FD403" />
+  <string src="De aanmeldings-id (e-mailadres) is incorrect." id="msg_error_wrong_email_address" />
   <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
   <string src="Taal" id="msg_language" />
   <string src="MM" id="msg_mm" />
@@ -31,16 +31,16 @@
   <string src="＜Let op＞" id="msg_notices" />
   <string src="Als je [OK] selecteert op dit scherm, wordt een e-mailbericht verzonden naar &quot;%1&quot;.&#xA;Volg de instructies in het e-mailbericht op en gebruik een PC om het wachtwoord te wijzigen." id="0x8F322688" />
   <string src="Wachtwoord opnieuw invoeren" id="msg_password_reenter" />
-  <string src="Voer tenminste acht karakters in." id="0xFE9BC4DB" />
-  <string src="* Gebruik tenminste acht karakters bestaande uit letters en cijfers" id="0x0D7F17E3" />
-  <string src="Voer tenminste een letter en een cijfer in." id="0xBDC9EA3D" />
-  <string src="Gebruik dezelfde letter of hetzelfde cijfer niet drie of meer keer achter elkaar." id="0x60695FB3" />
-  <string src="Je moet het wachtwoord tweemaal correct invullen." id="0x33750881" />
-  <string src="De letters zijn hoofdlettergevoelig." id="0x6C6D342D" />
-  <string src="Gebruik niet je aanmeldings-ID (e-mailadres) of online-id." id="0xA7DA53ED" />
-  <string src="Gebruik geen wachtwoord dat je al gebruikt voor andere accounts en services." id="0x9F38B5A5" />
+  <string src="Voer tenminste acht karakters in." id="msg_pw_notice1" />
+  <string src="* Gebruik tenminste acht karakters bestaande uit letters en cijfers" id="msg_pw_notice12_short" />
+  <string src="Voer tenminste een letter en een cijfer in." id="msg_pw_notice2" />
+  <string src="Gebruik dezelfde letter of hetzelfde cijfer niet drie of meer keer achter elkaar." id="msg_pw_notice3" />
+  <string src="Je moet het wachtwoord tweemaal correct invullen." id="msg_pw_notice4" />
+  <string src="De letters zijn hoofdlettergevoelig." id="msg_pw_notice5" />
+  <string src="Gebruik niet je aanmeldings-ID (e-mailadres) of online-id." id="msg_pw_notice6" />
+  <string src="Gebruik geen wachtwoord dat je al gebruikt voor andere accounts en services." id="msg_pw_notice7" />
   <string src="Het nieuwe wachtwoord moet een ander zijn dan je vorig wachtwoord." id="0x9BF6DAD5" />
-  <string src="Voer je wachtwoord opnieuw in en zorg ervoor dat het aan de volgende voorwaarden voldoet:" id="0x970B278B" />
+  <string src="Voer je wachtwoord opnieuw in en zorg ervoor dat het aan de volgende voorwaarden voldoet:" id="msg_reenter_pw_conditions" />
   <string src="Vernieuwen" id="msg_refresh_vb" />
   <string src="Je wachtwoord is gewijzigd." id="0x3D421641" />
   <string src="Bericht opnieuw verzenden" id="msg_send_message_again" />

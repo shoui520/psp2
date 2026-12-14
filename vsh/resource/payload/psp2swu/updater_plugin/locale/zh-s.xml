@@ -3,14 +3,14 @@
   <string src="文件已损坏。" id="msg_error_file_corrupted" />
   <string src="发生了错误。" id="msg_error_occurred" />
   <string src="系统软件发生了严重的错误。&#xA;本主机将重新启动。" id="0xF91B07B7" />
-  <string src="无法完成升级。" id="0xCC058FD1" />
-  <string src="无法完成升级。&#xA;本主机将会自动重新启动，并再次升级。" id="0xE5058F4E" />
-  <string src="本主机无法使用此系统软件。" id="0x5E4B250A" />
+  <string src="无法完成升级。" id="msg_error_update_failed" />
+  <string src="无法完成升级。&#xA;本主机将会自动重新启动，并再次升级。" id="msg_error_update_failed_try_again" />
+  <string src="本主机无法使用此系统软件。" id="msg_error_updatefile_wrong_region" />
   <string src="固件升级" id="msg_firmware_update" />
   <string src="剩余 %1分钟" id="msg_minutes_left_variable" />
   <string src="OK" id="msg_ok" />
   <string src="请按住电源键不放，直到电源关闭，然后再重新启动本主机。&#xA;启动后，本主机将会自动再次开始升级。" id="0xDE678A06" />
-  <string src="剩余 %1秒" id="0x95954687" />
+  <string src="剩余 %1秒" id="msg_seconds_left_variable" />
   <string src="系统升级" id="msg_system_update" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
   <string src="请尝试以下方法。" id="msg_try_followings" />

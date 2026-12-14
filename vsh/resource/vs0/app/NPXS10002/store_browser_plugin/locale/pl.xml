@@ -25,7 +25,7 @@
   <string src="Automatycznie dodaj fundusze" id="0x83E21783" />
   <string src="W przypadku włączenia tego ustawienia fundusze będą automatycznie dodawane do portfela za pośrednictwem karty kredytowej, kiedy w portfelu nie będzie ich wystarczającej ilości do odnowienia subskrypcji lub zapłaty za zamówienie przedpremierowe." id="0x9E0FFEE6" />
   <string src="Automatyczne odnawianie zostało anulowane.&#xA;(Usługa będzie dostępna do chwili utraty ważności.)" id="0x1E9B278D" />
-  <string src="Automatyczne odnawianie zostało ponownie uruchomione." id="0x31B2B81E" />
+  <string src="Automatyczne odnawianie zostało ponownie uruchomione." id="msg_automatic_renewal_restarted" />
   <string src="Awatar" id="msg_avatar" />
   <string src="Wstecz" id="msg_back" />
   <string src="Informacje o rachunku" id="msg_billing_information" />
@@ -40,7 +40,7 @@
   <string src="Wybierz sposób dodania funduszy." id="0x39193667" />
   <string src="Miejscowość" id="msg_city" />
   <string src="" id="0x078858ED" />
-  <string src="Potwierdzaj" id="0x1D41314F" />
+  <string src="Potwierdzaj" id="msg_confirm_kakutei" />
   <string src="Połącz z siecią" id="msg_connect_to_network" />
   <string src="Ta wersja usługi PlayStation®Store zawiera informacje zarówno w języku polskim, jak i angielskim. Aby kontynuować, naciśnij przycisk OK." id="0xF6302672" />
   <string src="Zawartość nie działa" id="msg_content_does_not_work" />
@@ -48,14 +48,14 @@
   <string src="Okres wypożyczenia tej zawartości w dniach: %1. Zawartość można jednak odtwarzać przez %2 godz. po pierwszym odtworzeniu.&#xA;Informacje szczegółowe znajdują się w Warunkach świadczenia usługi/Umowie użytkownika." id="0x260BE884" />
   <string src="Kontynuuj" id="0xE575FEFD" />
   <string src="Uwagi o prawach autorskich i znakach towarowych" id="msg_copyright_trademark_notice" />
-  <string src="United Kingdom" id="0x2D573DE2" />
-  <string src="Hong Kong" id="0x2F720F1F" />
-  <string src="Ireland" id="0x3F8DA13C" />
-  <string src="Japan" id="0xB73DB4AD" />
+  <string src="United Kingdom" id="msg_country_gb_psn" />
+  <string src="Hong Kong" id="msg_country_hk_psn" />
+  <string src="Ireland" id="msg_country_ie_psn" />
+  <string src="Japan" id="msg_country_jp_psn" />
   <string src="Kraj/region zamieszkania" id="msg_country_residence" />
-  <string src="Singapore" id="0x9CCC4EF8" />
-  <string src="Taiwan" id="0x2350C28E" />
-  <string src="United States" id="0xBF90EE87" />
+  <string src="Singapore" id="msg_country_sg_psn" />
+  <string src="Taiwan" id="msg_country_tw_psn" />
+  <string src="United States" id="msg_country_us_psn" />
   <string src="Karta kredytowa" id="msg_credit_card" />
   <string src="Aby korzystać z tej zawartości, należy najpierw zapisać na koncie informacje o rachunku.&#xA;Czy chcesz zapisać informacje o rachunku?" id="0xB245E547" />
   <string src="Ważna do" id="0xB2652B02" />
@@ -81,15 +81,15 @@
   <string src="Pobierz automatycznie" id="msg_download_automatically" />
   <string src="Aby pobrać element, przejdź do obszaru [Lista pobierania]." id="0x7F4A477F" />
   <string src="Lista pobierania" id="msg_download_list" />
-  <string src="Pobierz" id="0xA3C8EA77" />
+  <string src="Pobierz" id="msg_download_vb" />
   <string src="Koniec" id="msg_end" />
   <string src="Wprowadź hasło." id="msg_enter_password" />
   <string src="Odcinek %1" id="0x8800E40B" />
   <string src="Zawartość jest niedostępna ze względu na ograniczenia wiekowe." id="0xC5C27BF9" />
   <string src="Aby korzystać z tej aplikacji, należy nawiązać łączność z siecią." id="0x5F5F9E4B" />
-  <string src="Aby korzystać z tej aplikacji, należy wpisać się do sieci PlayStation™Network." id="0xF7B36199" />
+  <string src="Aby korzystać z tej aplikacji, należy wpisać się do sieci PlayStation™Network." id="msg_error_application_signin_required" />
   <string src="Nie można dodać funduszy.&#xA;Zostanie przekroczona maksymalna kwota funduszy." id="0x7626CC76" />
-  <string src="Nie można użyć wprowadzonych informacji." id="0x305E6DDF" />
+  <string src="Nie można użyć wprowadzonych informacji." id="msg_error_cannot_use_information" />
   <string src="Nie można pobrać ponownie tej zawartości." id="0x69350AA6" />
   <string src="Karta kredytowa straciła ważność.&#xA;Użyj innej karty kredytowej." id="0xD284CD71" />
   <string src="Nie można pobrać zawartości.&#xA;Nie można aktywować tego systemu. Spróbuj ponownie później." id="0x2F91F6E4" />
@@ -165,12 +165,12 @@
   <string src="HD" id="msg_hd" />
   <string src="Ostrzeżenia dotyczące zdrowia" id="msg_health_warnings" />
   <string src="Język" id="msg_language" />
-  <string src="Chiński" id="0x729AF59F" />
+  <string src="Chiński" id="msg_language_cn" />
   <string src="Chiński - uproszczony" id="msg_language_cn_s" />
   <string src="Chiński - tradycyjny" id="msg_language_cn_t" />
   <string src="Niemiecki" id="msg_language_de" />
   <string src="Duński" id="msg_language_dk" />
-  <string src="Angielski" id="0xA7E3318F" />
+  <string src="Angielski" id="msg_language_en" />
   <string src="Hiszpański" id="msg_language_es" />
   <string src="Fiński" id="msg_language_fi" />
   <string src="Francuski" id="msg_language_fr" />
@@ -199,10 +199,10 @@
   <string src="Zwrot do portfela" id="0xD74D5D1F" />
   <string src="Skontaktuj się z nami/Polityka prywatności/Warunki świadczenia usługi/Ostrzeżenia dotyczące zdrowia" id="0xB5E543A9" />
   <string src="Długość" id="0xE7CA5B11" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="" id="0x85B820BB" />
   <string src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca.&#xA;Aby pobrać tę zawartość, potrzeba co najmniej %1 więcej miejsca.&#xA;&#xA;Jeśli przejdziesz do trybu edycji na ekranie głównym, możesz usunąć nieużywane aplikacje. Przed usunięciem aplikacji można skopiować je do systemu PS3™ lub komputera PC przy użyciu programu [Menedżer zawartości]." id="0xD5728300" />
-  <string src="Minut: %1" id="0x04A9BD22" />
+  <string src="Minut: %1" id="msg_minutes_variable" />
   <string src="Nazwa" id="msg_name" />
   <string src="Dalej" id="msg_next" />
   <string src="Następna data automatycznego odnowienia" id="0x24E19407" />
@@ -244,7 +244,7 @@
   <string src="Czy chcesz opublikować na Facebooku informację o ocenionym produkcie?" id="0x5DFB7C26" />
   <string src="Opublikowano" id="msg_published" />
   <string src="Kup w cenie detalicznej" id="msg_purchase_at_retail_price" />
-  <string src="* Powinno zawierać co najmniej osiem znaków, w tym litery i cyfry" id="0x0D7F17E3" />
+  <string src="* Powinno zawierać co najmniej osiem znaków, w tym litery i cyfry" id="msg_pw_notice12_short" />
   <string src="Ocena materiału przez przypisanie odpowiedniej liczby gwiazdek.&#xA;Im więcej gwiazdek, tym lepsza ocena." id="msg_rate_info" />
   <string src="Zakupienie materiału pozwoli Ci na jego ocenę." id="0x539B5795" />
   <string src="Oceń" id="0x855117E3" />
@@ -285,18 +285,18 @@
   <string src="Identyfikator wpisu" id="msg_signin_id" />
   <string src="Rozmiar" id="msg_size" />
   <string src="Początek" id="msg_start" />
-  <string src="Rozpocznij" id="0xDB6A2C26" />
+  <string src="Rozpocznij" id="msg_start_vb" />
   <string src="Rozpoczęcie" id="msg_starts" />
   <string src="Stan/Województwo" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="Sklep PlayStation®Store, do którego dostęp jest BEZPŁATNY*, to jedyne miejsce, w którym można pobrać nowe, wyjątkowe gry, dodatki do gier, zwiastuny oraz DARMOWE wersje demo gier. Odwiedź już dziś sklep PlayStation®Store, w którym znajdziesz wiele dodatkowych elementów do systemu PS Vita.&#xA;* Wymagane jest połączenie z Internetem." id="0x62AE4001" />
   <string src="" id="0x53D5C0D9" />
   <string src="Gra" id="msg_store_game" />
   <string src="Wideo" id="msg_store_video" />
   <string src="Subskrypcja" id="msg_subscription" />
   <string src="Napisy" id="msg_subtitles" />
-  <string src="Należy zaktualizować oprogramowanie systemu." id="0xE8E8C3D2" />
+  <string src="Należy zaktualizować oprogramowanie systemu." id="msg_system_software_update_required" />
   <string src="" id="0xC4DA12FC" />
   <string src="Warunki świadczenia usługi i Umowa użytkownika" id="msg_tosua" />
   <string src="Historia transakcji" id="msg_transaction_history" />

@@ -38,7 +38,7 @@
   <string src="添加设备" id="msg_register_device" />
   <string src="已添加设备。" id="0x1261602B" />
   <string src="需将要连接的设备添加至本主机。" id="0x13F923AB" />
-  <string src="添加" id="0x2225E0F2" />
+  <string src="添加" id="msg_register_vb" />
   <string src="正在添加…&#xA;请稍等。" id="msg_registering" />
   <string src="请选择要连接的设备。" id="msg_select_device" />
   <string src="请选择连接设备的方法。" id="0x1A651D5E" />

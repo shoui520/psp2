@@ -10,7 +10,7 @@
   <string src="Endereço 1" id="msg_address1" />
   <string src="Endereço 2" id="msg_address2" />
   <string src="Endereço 3" id="msg_address3" />
-  <string src="Essa quantia será removida da carteira da conta principal." id="0x38FA8C69" />
+  <string src="Essa quantia será removida da carteira da conta principal." id="msg_amount_removed_master_account_wallet" />
   <string src="Quando você assinar esse serviço, a opção [Adicionar fundos automaticamente] será ativada. Se a carteira não tiver fundos suficientes no prazo de renovação da assinatura, serão transferidos fundos automaticamente do cartão de crédito cadastrado (pelo menos a quantia mínima de fundos será adicionada). Para saber detalhes, consulte os Termos de serviço/Contrato do usuário.&#xA;Para alterar essa configuração, vá para [Gerenciamento de transações] &gt; [Configurações de transferência automática de fundos] após concluir sua compra." id="0xB195D146" />
   <string src="O download deste conteúdo será feito automaticamente para esse sistema após %1.&#xA;&#xA;Se você não quiser fazer o download automaticamente, vá para [Lista de downloads], selecione [Opções] para esse conteúdo e desative [Fazer download automaticamente]." id="0x02E16068" />
   <string src="O download deste conteúdo será feito automaticamente para esse sistema após %1." id="0x33EA8B31" />
@@ -20,7 +20,7 @@
   <string src="" id="0x376AAC43" />
   <string src="Escolha como você adicionará fundos." id="0x39193667" />
   <string src="Cidade" id="msg_city" />
-  <string src="Confirmar" id="0x1D41314F" />
+  <string src="Confirmar" id="msg_confirm_kakutei" />
   <string src="Comprar na pré-venda e pagar" id="0xA941BC32" />
   <string src="Ao selecionar [Comprar na pré-venda e pagar], você concorda em concluir o pedido de pré-venda de acordo com os Termos de serviço. Sua carteira deverá ser debitada entre %1 e %2. Leia os &quot;Avisos de saúde&quot; antes de usar esse conteúdo." id="0xBCCFF9A6" />
   <string src="Pedir e pagar" id="msg_confirm_purchase" />
@@ -51,13 +51,13 @@
   <string src="Lista de downloads" id="msg_download_list" />
   <string src="Para verificar o progresso do download, pressione o botão PS e toque no indicador de notificação, no canto superior direito da tela." id="0xF6F43670" />
   <string src="Para verificar o progresso do download, pressione o botão PS e selecione o indicador de notificação, no canto superior direito da tela." id="0xA58EFE2C" />
-  <string src="Fazer download" id="0xA3C8EA77" />
+  <string src="Fazer download" id="msg_download_vb" />
   <string src="Fazendo download...&#xA;Não remova o cartão PS Vita." id="msg_downloading_notice" />
   <string src="Insira a sua senha." id="msg_enter_password" />
   <string src="Episódio %1" id="0x8800E40B" />
   <string src="Não foi possível ativar esse sistema.&#xA;Tente novamente mais tarde." id="0xFE9FF86A" />
   <string src="Não foi possível adicionar fundos à carteira." id="0x3BB785E2" />
-  <string src="Você deve inserir um endereço válido." id="0x84A8F1B0" />
+  <string src="Você deve inserir um endereço válido." id="msg_error_address_invalid" />
   <string src="Esse conteúdo não está disponível devido a restrições de idade." id="0xC5C27BF9" />
   <string src="Não é possível adicionar fundos.&#xA;O valor máximo do saldo será ultrapassado." id="0x7626CC76" />
   <string src="Não é possível fazer download desse conteúdo novamente." id="0x69350AA6" />
@@ -110,7 +110,7 @@
   <string src="Avisos de saúde" id="msg_health_warnings" />
   <string src="A carteira não tem fundos suficientes.&#xA;Deseja adicionar fundos?" id="0x6C04DFF8" />
   <string src="Entre em contato conosco / Política de privacidade / Termos de serviço / Avisos de saúde" id="0xB5E543A9" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="Não há espaço livre suficiente no cartão de memória.&#xA;Para fazer o download desse conteúdo, são necessários pelo menos mais %1 de espaço.&#xA;&#xA;Se você entrar no modo de edição na tela principal, será possível excluir os aplicativos não usados. Antes de excluir os aplicativos, você pode copiá-los para um sistema PS3™ ou PC usando o [Gerenciador de conteúdo]." id="0xD5728300" />
   <string src="Faltam %1 minutos" id="msg_minutes_left_variable" />
   <string src="MM" id="msg_mm" />
@@ -142,7 +142,7 @@
   <string src="Deseja publicar uma história no Facebook sobre o produto que você comprou?" id="0x20267A09" />
   <string src="Deseja publicar sua compra desse produto como uma atividade?&#xA;Nesse caso, ela será compartilhada com o grupo de jogadores que você definiu em [Configurações] &gt; [PlayStation™Network] &gt; [Configurações de privacidade]." id="0x905DD1C4" />
   <string src="Confirmação de compra" id="msg_purchase_confirmation" />
-  <string src="* Use pelo menos oito caracteres consistindo em letras e números" id="0x0D7F17E3" />
+  <string src="* Use pelo menos oito caracteres consistindo em letras e números" id="msg_pw_notice12_short" />
   <string src="É preciso sair do jogo para fazer isso." id="0x26FCB046" />
   <string src="Resgatar códigos" id="msg_redeem_codes" />
   <string src="Insira o número do PlayStation™Network Card ou o código promocional." id="0x8A5918D1" />
@@ -155,8 +155,8 @@
   <string src="Escolha a quantia de fundos a ser adicionada." id="0xD6AD5C0A" />
   <string src="" id="msg_software_usage_terms_scee" />
   <string src="Estado" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="Jogo" id="msg_store_game" />
   <string src="Vídeo" id="msg_store_video" />
   <string src="Subtotal" id="0x5AC3451D" />

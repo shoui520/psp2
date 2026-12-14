@@ -19,7 +19,7 @@
   <string src="Opprett mappe" id="msg_create_folder" />
   <string src="De utvalgte bokmerkene vil bli slettet." id="0x548E79E8" />
   <string src="Slett cookies" id="msg_delete_cookies" />
-  <string src="Alle cookies vil bli slettet." id="0x9588C750" />
+  <string src="Alle cookies vil bli slettet." id="msg_delete_cookies_conf" />
   <string src="Rediger" id="msg_edit_vb" />
   <string src="Aktiver Flash® Player" id="msg_enable_flash_player" />
   <string src="Aktiver JavaScript" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="Kunne ikke slette historikk." id="0x9C88E2D7" />
   <string src="Kan ikke opprette flere mapper." id="0x1FB564E1" />
   <string src="Kunne ikke slette enkelte bokmerker." id="0x70D19287" />
-  <string src="Kan ikke vise siden." id="0xE31B13AA" />
+  <string src="Kan ikke vise siden." id="msg_error_display_page" />
   <string src="Kan ikke vise siden.&#xA;For å vise siden, kan du prøve å lukke følgende program." id="0x526227F6" />
   <string src="Kan ikke lagre." id="msg_error_save" />
   <string src="Historikk" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="Det er ingen bokmerker." id="0xB8AD56AB" />
   <string src="Det finnes ingen historikk." id="msg_no_history" />
   <string src="Åpne i nytt vindu" id="msg_open_in_new_window" />
-  <string src="Åpne" id="0x113068C8" />
+  <string src="Åpne" id="msg_open_vb" />
   <string src="Sikkerhet" id="msg_pc_security" />
   <string src="Lagre bilde" id="msg_save_image" />
   <string src="Søk" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="Innstillinger" id="msg_settings" />
   <string src="Del på Twitter" id="msg_share_on_twitter" />
   <string src="Sorter" id="msg_sort" />
-  <string src="Start" id="0xDB6A2C26" />
+  <string src="Start" id="msg_start_vb" />
   <string src="Trend Micro Web Security" id="msg_trendmicro" />
   <string src="Bruk peker" id="msg_use_pointer" />
   <string src="Hvis du trykker på L- eller R-knappen samtidig som du berører skjermen, vises en peker under fingeren din. Når du løfter fingeren fra skjermen, velges stedet under pekeren ." id="0xB4A12CEE" />

@@ -3,13 +3,13 @@
   <string src="アプリケーション" id="msg_application" />
   <string src="モバイルネットワークで接続しています。&#xA;大きなサイズのコンテンツをダウンロードするには、Wi-Fiを使うことをお勧めします。" id="0xC3906886" />
   <string src="ダウンロードの進み具合を確認するには、PSボタンを押して画面右上のお知らせインジケーターをタップしてください。" id="0xF6F43670" />
-  <string src="ダウンロード" id="0xA3C8EA77" />
+  <string src="ダウンロード" id="msg_download_vb" />
   <string src="ダウンロード中です..." id="msg_downloading" />
   <string src="ダウンロードできませんでした。&#xA;これ以上のダウンロードはできません。しばらくしてからもう一度ダウンロードしてください。" id="0x162E8F16" />
   <string src="ダウンロードできませんでした。&#xA;メモリーカードの空き容量が不足しています。メモリーカードに%1以上の空き容量を用意してからもう一度ダウンロードしてください。" id="0x14CAE26F" />
   <string src="ダウンロードできませんでした。&#xA;メモリーカードを入れてから、もう一度ダウンロードしてください。" id="0xD86752E2" />
   <string src="ダウンロードできませんでした。&#xA;このコンテンツをダウンロードするには、Wi-Fiで接続する必要があります。" id="0xD09E6F9D" />
-  <string src="システムメモリーが不足しています。" id="0x07E31811" />
+  <string src="システムメモリーが不足しています。" id="msg_error_low_system_memory" />
   <string src="これ以上のコンテンツを[%1]では保存できません。" id="msg_error_save_content_db_over" />
   <string src="%1以上のコンテンツをアップロードするには、Wi-Fiで接続する必要があります。" id="msg_error_wifi_connection_required_upload_over_variable" />
   <string src="メモリーカードの空き容量が不足しています。" id="msg_mc_full" />

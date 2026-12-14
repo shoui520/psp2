@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="保存中……&#xA;請稍候。" id="0x626B14CA" />
+  <string src="保存中……&#xA;請稍候。" id="msg_saving_pls_wait" />
   <string src="確定要使用此圖像嗎？" id="0x8D5A87E3" />
 </stringset>

@@ -8,7 +8,7 @@
   <string src="Tryck och håll ned &quot;AOSS Button&quot; på åtkomstpunkten tills AOSS indikatorn börjar blinka.&#xA;Om du inte trycker på knappen inom 2 minuter avbryts åtgärden." id="0x04FCB32B" />
   <string src="Åtkomstpunkter" id="msg_ap" />
   <string src="Visar sparade åtkomstpunkter och åtkomstpunkter i närheten." id="msg_ap_info" />
-  <string src="Ange lösenordet för åtkomstpunkten." id="0x8C361518" />
+  <string src="Ange lösenordet för åtkomstpunkten." id="msg_ap_password_enter" />
   <string src="Sparning slutförd." id="0xA1A3E3D7" />
   <string src="Sparning slutförd.&#xA;Åtkomstpunkten startas om. Det kan ta en liten stund innan åtkomstpunkten är redo." id="0xA99C2AAB" />
   <string src="Automatisk" id="msg_automatic" />
@@ -21,16 +21,16 @@
   <string src="Anslut en LAN-kabel till det här systemet." id="0x25D12C74" />
   <string src="Anslut" id="msg_connect_vb" />
   <string src="Ansluten. (%1)" id="msg_connected" />
-  <string src="Ansluten i ad hoc-läge." id="0xB067F014" />
+  <string src="Ansluten i ad hoc-läge." id="msg_connected_adhoc" />
   <string src="Ansluter... (%1)" id="msg_connecting" />
-  <string src="Ansluter till åtkomstpunkten..." id="0xC692B45C" />
+  <string src="Ansluter till åtkomstpunkten..." id="msg_connecting_ap" />
   <string src="Anslutningsmetod" id="msg_connection_method" />
   <string src="Anslutningshastighet (Nedladdning)*" id="msg_connection_speed_download" />
-  <string src="* Anslutningshastigheterna är endast uppskattningar." id="0x5A46D2FC" />
+  <string src="* Anslutningshastigheterna är endast uppskattningar." id="msg_connection_speed_indemnity" />
   <string src="Anslutningshastighet (Uppladdning)*" id="msg_connection_speed_upload" />
-  <string src="Anslutningstestet slutfört." id="0x648AF0AF" />
+  <string src="Anslutningstestet slutfört." id="msg_connection_test_completed" />
   <string src="Standardgateway" id="msg_default_gateway" />
-  <string src="Den här åtkomstpunkten kommer att raderas." id="0xE34F6AFB" />
+  <string src="Den här åtkomstpunkten kommer att raderas." id="msg_delete_this_ap_conf" />
   <string src="DHCP-värdnamn" id="msg_dhcp_host_name" />
   <string src="DNS-inställningar" id="msg_dns_settings" />
   <string src="Anslut inte automatiskt till den här åtkomstpunkten" id="msg_do_not_connect_ap_automatically" />
@@ -49,7 +49,7 @@
   <string src="Informationen som angavs är felaktig.&#xA;Du måste ange en siffra mellan %1 och %2." id="0x41AC2D86" />
   <string src="Informationen som angavs är felaktig.&#xA;Lösenordet måste innehålla antingen 10 eller 26 hexadecimala tecken (0–9, a–f och A–F), eller 5 eller 13 ASCII-tecken (bokstäver, siffror och symboler)." id="0xEB96F41C" />
   <string src="Informationen som angavs är felaktig.&#xA;Lösenordet måste innehålla antingen 64 hexadecimala tecken (0–9, a–f och A–F), eller mellan 8 och 63 ASCII-tecken (bokstäver, siffror och symboler)." id="0xC3E0306A" />
-  <string src="Du har skrivit in ett ogiltigt tecken." id="0xD25537E8" />
+  <string src="Du har skrivit in ett ogiltigt tecken." id="msg_error_invalid_character" />
   <string src="Du har skrivit in ett ogiltigt tecken.&#xA;Du måste använda ASCII-tecken (bokstäver, siffror och symboler)." id="0xF28B37FB" />
   <string src="Du har skrivit in ett ogiltigt tecken.&#xA;Du måste använda siffror och punkter (.)." id="0x8AEB7905" />
   <string src="Kunde inte hämta en IP-adress inom tidsgränsen." id="0xF2A5DACD" />
@@ -82,15 +82,15 @@
   <string src="Namn" id="msg_name" />
   <string src="Namn:" id="0x6CB9864E" />
   <string src="NAT-typ" id="msg_nat_type" />
-  <string src="När NAT-typen är typ 3 kan nätverksfunktionerna för det här systemet vara begränsade. Mer information finns i användarhandboken." id="0xAC3B04D3" />
+  <string src="När NAT-typen är typ 3 kan nätverksfunktionerna för det här systemet vara begränsade. Mer information finns i användarhandboken." id="msg_nat_type3_info" />
   <string src="Nätverk" id="msg_network" />
   <string src="Nästa" id="msg_next" />
   <string src="Ingen/inget" id="msg_none" />
-  <string src="Inte ansluten.&#xA;[Flygplansläge] är aktiverat." id="0x72209FA4" />
-  <string src="Inte ansluten.&#xA;Kan inte ansluta till någon av dina sparade åtkomstpunkter." id="0x2B061434" />
+  <string src="Inte ansluten.&#xA;[Flygplansläge] är aktiverat." id="msg_not_connected_airplanemode" />
+  <string src="Inte ansluten.&#xA;Kan inte ansluta till någon av dina sparade åtkomstpunkter." id="msg_not_connected_ap_not_found" />
   <string src="Inte ansluten" id="0xF8D7E8CF" />
   <string src="Hämta IP-adress" id="msg_obtain_ipaddress" />
-  <string src="Hämtar IP-adress..." id="0xDF322BF4" />
+  <string src="Hämtar IP-adress..." id="msg_obtaining_ipaddress" />
   <string src="Av" id="msg_off" />
   <string src="PIN-kod:" id="0x2C798777" />
   <string src="Port" id="msg_port" />
@@ -104,7 +104,7 @@
   <string src="Rakuraku WLAN Start" id="msg_rakurakuwlanstart" />
   <string src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0x8EB2ABD7" />
   <string src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0xEA9809F3" />
-  <string src="Routern som används kanske inte stöder IP-fragment, och vissa nätverksfunktioner för det här systemet kan vara begränsade. Kontakta router-tillverkaren för detaljer." id="0xC51B5D1B" />
+  <string src="Routern som används kanske inte stöder IP-fragment, och vissa nätverksfunktioner för det här systemet kan vara begränsade. Kontakta router-tillverkaren för detaljer." id="msg_router_no_ipfragments_info" />
   <string src="Spara åtkomstpunkt automatiskt" id="msg_save_ap_automatically" />
   <string src="Spara åtkomstpunkt manuellt" id="msg_save_ap_manually" />
   <string src="Söker..." id="msg_searching" />
@@ -120,7 +120,7 @@
   <string src="Undernätmask" id="msg_subnetmask" />
   <string src="Lyckades" id="msg_successful" />
   <string src="★ USB Ethernet" id="msg_tool_usb_ethernet" />
-  <string src="Typ %1" id="0xE1E9CDFA" />
+  <string src="Typ %1" id="msg_type_variable" />
   <string src="%1 kbit/s" id="0x47630BD7" />
   <string src="%1 Mbit/s" id="0x7D3C5C5A" />
   <string src="Använd" id="msg_use" />
@@ -131,10 +131,10 @@
   <string src="WEP" id="msg_wep" />
   <string src="Wi-Fi" id="msg_wifi" />
   <string src="Wi-Fi-inställningar" id="msg_wifi_settings" />
-  <string src="WPA2-PSK (AES)" id="0x4820E8AD" />
-  <string src="WPA2-PSK (TKIP)" id="0xCE8D3F9E" />
-  <string src="WPA-PSK (AES)" id="0x26D7BDCB" />
-  <string src="WPA-PSK (TKIP)" id="0xF3A9C70C" />
+  <string src="WPA2-PSK (AES)" id="msg_wpa2psk_aes" />
+  <string src="WPA2-PSK (TKIP)" id="msg_wpa2psk_tkip" />
+  <string src="WPA-PSK (AES)" id="msg_wpapsk_aes" />
+  <string src="WPA-PSK (TKIP)" id="msg_wpapsk_tkip" />
   <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
   <string src="WPS" id="msg_wps" />
   <string src="Tryck på åtkomstpunktens WPS-knapp.&#xA;Om du inte trycker på knappen inom 2 minuter avbryts sparningen." id="0xE95A0234" />

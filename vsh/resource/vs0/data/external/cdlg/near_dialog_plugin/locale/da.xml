@@ -2,12 +2,12 @@
 <stringset>
   <string src="Afbryd" id="msg_cancel_vb" />
   <string src="Afbryder...&#xA;Vent venligst." id="msg_canceling" />
-  <string src="Data er defekt." id="0x0176210C" />
+  <string src="Data er defekt." id="msg_error_data_corrupted" />
   <string src="Kunne ikke hente positionsdata.&#xA;Du skal forbinde PS Vita-systemet til internettet.&#xA;&#xA;Positionsdata kan ikke hentes i områder uden Wi-Fi-positionstjenester." id="0x1F2B913E" />
   <string src="Kunne ikke hente positionsdata.&#xA;Du skal forbinde PS Vita-systemet til internettet eller gå udenfor, hvor der vil være minimal interferens.&#xA;Det kan tage adskillige minutter at hente positionsdata uden en internetforbindelse." id="0xA249FC93" />
   <string src="Der er opstået en fejl." id="msg_error_occurred" />
-  <string src="Denne tjeneste er ikke længere tilgængelig." id="0x57F1E4C6" />
-  <string src="Denne service er i øjeblikket under vedligeholdelse." id="0xD679B275" />
+  <string src="Denne tjeneste er ikke længere tilgængelig." id="msg_error_this_service_closed" />
+  <string src="Denne service er i øjeblikket under vedligeholdelse." id="msg_error_this_service_maintenance" />
   <string src="Positionsdata" id="msg_location_data" />
   <string src="For at hente positionsdata skal du gå til hjemmeskærmen og vælge [Indstillinger] &gt; [Netværk] &gt; [Wi-Fi indstillinger] og derefter aktivere [Wi-Fi]." id="0x7EBE715A" />
   <string src="1 mil" id="msg_near_1_mile" />

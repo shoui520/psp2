@@ -19,7 +19,7 @@
   <string src="Créer dossier" id="msg_create_folder" />
   <string src="Les signets sélectionnés vont être supprimés." id="0x548E79E8" />
   <string src="Supprimer les cookies" id="msg_delete_cookies" />
-  <string src="Tous les cookies seront supprimés." id="0x9588C750" />
+  <string src="Tous les cookies seront supprimés." id="msg_delete_cookies_conf" />
   <string src="Modifier" id="msg_edit_vb" />
   <string src="Activer Flash® Player" id="msg_enable_flash_player" />
   <string src="Activer JavaScript" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="L'historique n'a pas pu être effacé." id="0x9C88E2D7" />
   <string src="Impossible de créer plus de dossiers." id="0x1FB564E1" />
   <string src="Certains signets n'ont pas pu être supprimés." id="0x70D19287" />
-  <string src="L'affichage de la page a échoué." id="0xE31B13AA" />
+  <string src="L'affichage de la page a échoué." id="msg_error_display_page" />
   <string src="L'affichage de la page a échoué.&#xA;Pour afficher la page, essayez de fermer l'application suivante." id="0x526227F6" />
   <string src="La sauvegarde a échoué." id="msg_error_save" />
   <string src="Historique" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="Aucun signet." id="0xB8AD56AB" />
   <string src="Aucun historique." id="msg_no_history" />
   <string src="Ouvrir dans une nouvelle fenêtre" id="msg_open_in_new_window" />
-  <string src="Ouvrir" id="0x113068C8" />
+  <string src="Ouvrir" id="msg_open_vb" />
   <string src="Sécurité" id="msg_pc_security" />
   <string src="Sauvegarder l'image" id="msg_save_image" />
   <string src="Recherche" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="Paramètres" id="msg_settings" />
   <string src="Partager sur Twitter" id="msg_share_on_twitter" />
   <string src="Trier" id="msg_sort" />
-  <string src="Démarrer" id="0xDB6A2C26" />
+  <string src="Démarrer" id="msg_start_vb" />
   <string src="Trend Micro Web Security" id="msg_trendmicro" />
   <string src="Utiliser le pointeur" id="msg_use_pointer" />
   <string src="Si vous appuyez sur la touche L ou R tout en touchant l'écran, un pointeur s'affiche sous votre doigt. Lorsque vous relevez votre doigt de l'écran, l'emplacement sous le pointeur est sélectionné." id="0xB4A12CEE" />

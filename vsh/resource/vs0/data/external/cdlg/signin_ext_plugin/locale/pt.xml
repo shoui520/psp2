@@ -16,12 +16,12 @@
   <string src="Foi enviada uma mensagem de correio eletrónico para &quot;%1&quot;.&#xA;Siga as instruções na mensagem para concluir o processo." id="0x353BC01D" />
   <string src="Será enviada uma mensagem da PlayStation™Network para o endereço de correio eletrónico seguinte.&#xA;Siga as instruções na mensagem para alterar a palavra-passe, utilizando um PC." id="0x0966AF96" />
   <string src="Introduza uma palavra-passe, certificando-se de que reúne os seguintes requisitos." id="0x21FE7D2C" />
-  <string src="Não é possível utilizar as informações que introduziu." id="0x305E6DDF" />
+  <string src="Não é possível utilizar as informações que introduziu." id="msg_error_cannot_use_information" />
   <string src="O endereço de correio eletrónico não foi confirmado. Foi enviada uma mensagem de correio eletrónico para &quot;%1&quot;. Siga as instruções na mensagem para concluir o processo." id="0x3ACC69B1" />
-  <string src="Introduziu um caráter inválido." id="0xD25537E8" />
+  <string src="Introduziu um caráter inválido." id="msg_error_invalid_character" />
   <string src="Os Termos de Serviço/Acordo de Utilizador e Política de Privacidade foram alterados.&#xA;Para iniciar sessão, deve aceitar de novo os Termos de Serviço/Acordo de Utilizador e Política de Privacidade." id="0x34055AB3" />
   <string src="Não é possível executar esta operação com a sua conta (subconta). Tem de contactar o titular da conta mestra associada.&#xA;&#xA;＜Nota para o pai ou a mãe ou tutor＞&#xA;Se não souber a palavra-passe da subconta, inicie a sessão na conta mestra a partir do sistema PS3™, ou do seguinte site se estiver a utilizar um PC, e, em seguida, reponha a palavra-passe da subconta.&#xA;https://store.playstation.com/login.gvm" id="0x1AB1F233" />
-  <string src="A ID de início de sessão (endereço de correio eletrónico) não está correta." id="0x462FD403" />
+  <string src="A ID de início de sessão (endereço de correio eletrónico) não está correta." id="msg_error_wrong_email_address" />
   <string src="http://account.sonyentertainmentnetwork.com/psn" id="0xF3A620DD" />
   <string src="Idioma" id="msg_language" />
   <string src="MM" id="msg_mm" />
@@ -31,16 +31,16 @@
   <string src="＜Atenção＞" id="msg_notices" />
   <string src="Se selecionar [OK] neste ecrã, será enviada uma mensagem de correio eletrónico para &quot;%1&quot;.&#xA;Siga as instruções na mensagem para alterar a palavra-passe, utilizando um PC." id="0x8F322688" />
   <string src="Introduzir novamente a palavra-passe" id="msg_password_reenter" />
-  <string src="Introduza, pelo menos, oito carateres." id="0xFE9BC4DB" />
-  <string src="* Utilize no mínimo oito carateres, incluindo números e letras" id="0x0D7F17E3" />
-  <string src="Utilize, pelo menos, uma letra e um número." id="0xBDC9EA3D" />
-  <string src="Não utilize a mesma letra ou número três ou mais vezes seguidas." id="0x60695FB3" />
-  <string src="Deverá introduzir a palavra-passe corretamente duas vezes." id="0x33750881" />
-  <string src="As letras são sensíveis a maiúsculas e minúsculas." id="0x6C6D342D" />
-  <string src="Não utilize a sua ID de início de sessão (endereço de correio eletrónico) nem o ID online." id="0xA7DA53ED" />
-  <string src="Não utilize a mesma palavra-passe que utiliza para as suas outras contas e serviços." id="0x9F38B5A5" />
+  <string src="Introduza, pelo menos, oito carateres." id="msg_pw_notice1" />
+  <string src="* Utilize no mínimo oito carateres, incluindo números e letras" id="msg_pw_notice12_short" />
+  <string src="Utilize, pelo menos, uma letra e um número." id="msg_pw_notice2" />
+  <string src="Não utilize a mesma letra ou número três ou mais vezes seguidas." id="msg_pw_notice3" />
+  <string src="Deverá introduzir a palavra-passe corretamente duas vezes." id="msg_pw_notice4" />
+  <string src="As letras são sensíveis a maiúsculas e minúsculas." id="msg_pw_notice5" />
+  <string src="Não utilize a sua ID de início de sessão (endereço de correio eletrónico) nem o ID online." id="msg_pw_notice6" />
+  <string src="Não utilize a mesma palavra-passe que utiliza para as suas outras contas e serviços." id="msg_pw_notice7" />
   <string src="A nova palavra-passe deve ser diferente da sua palavra-passe anterior." id="0x9BF6DAD5" />
-  <string src="Introduza novamente a palavra-passe, certificando-se de que cumpre os seguintes requisitos:" id="0x970B278B" />
+  <string src="Introduza novamente a palavra-passe, certificando-se de que cumpre os seguintes requisitos:" id="msg_reenter_pw_conditions" />
   <string src="Atualizar" id="msg_refresh_vb" />
   <string src="A sua palavra-passe foi alterada." id="0x3D421641" />
   <string src="Enviar mensagem novamente" id="msg_send_message_again" />

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Lite arbeidsminne er ledig." id="0x07E31811" />
+  <string src="Lite arbeidsminne er ledig." id="msg_error_low_system_memory" />
   <string src="Det er ikke satt inn noe minnekort." id="msg_error_no_mc" />
-  <string src="Kan ikke vise dette bildet." id="0x35F8E580" />
+  <string src="Kan ikke vise dette bildet." id="msg_error_play_this_image" />
   <string src="Du kan ikke lagre flere innholdselementer i [%1]." id="msg_error_save_content_db_over" />
   <string src="Kunne ikke lagre bildet." id="0x640EE6A7" />
   <string src="Denne filen er ikke kompatibel med dette systemet." id="msg_error_unsupported_file" />
   <string src="Det er ikke nok ledig plass på minnekortet." id="msg_mc_full" />
   <string src="Bilder" id="msg_photos" />
   <string src="Dette bildet vil bli lagret." id="0x13AFB3A4" />
-  <string src="Lagrer...&#xA;Vennligst vent." id="0x626B14CA" />
+  <string src="Lagrer...&#xA;Vennligst vent." id="msg_saving_pls_wait" />
 </stringset>

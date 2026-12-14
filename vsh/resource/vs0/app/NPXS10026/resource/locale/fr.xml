@@ -9,7 +9,7 @@
   <string src="Sauvegarder" id="msg_backup" />
   <string src="Copie de sauvegarde terminée." id="0x8EA41287" />
   <string src="Copie de sauvegarde terminée.&#xA;Certains fichiers sont corrompus et n'ont pas pu être copiés." id="0x5985F47A" />
-  <string src="Effectuer une copie de sauvegarde des données sauvegardées sur la carte mémoire et dans le stockage système de ce système sur le périphérique connecté ?" id="0x63B78BCE" />
+  <string src="Effectuer une copie de sauvegarde des données sauvegardées sur la carte mémoire et dans le stockage système de ce système sur le périphérique connecté ?" id="msg_backup_conf" />
   <string src="Impossible de sauvegarder plus de copies de sauvegarde.&#xA;Le système va écraser le fichier suivant.&#xA;Continuer ?" id="0x44106B8B" />
   <string src="Utilitaire de sauvegarde" id="msg_backup_utility" />
   <string src="Effectue une copie de sauvegarde des données sauvegardées sur la carte mémoire et dans le stockage système de ce système sur le périphérique connecté. Si vous restaurez la copie de sauvegarde sur un autre système PS Vita ou sur un système PS TV, l'utilisation de certains éléments de contenu pourra être restreinte. Pour plus de détails, consultez le guide de l'utilisateur." id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="Restauration en cours...&#xA;Ne pas éteindre le système, ni retirer la carte mémoire pendant la restauration. En outre, veillez à ne pas déconnecter le système du réseau." id="0xAAE791B5" />
   <string src="Annuler la copie de sauvegarde ?" id="0x9F0E1923" />
   <string src="Annuler la restauration ?" id="0x699CB777" />
-  <string src="Modifier" id="0xC42E7497" />
+  <string src="Modifier" id="msg_change_vb" />
   <string src="Décocher tout" id="msg_clear_all" />
   <string src="Le système va fermer toutes les applications en cours d'utilisation.&#xA;Continuer ?" id="msg_close_applications_conf" />
   <string src="Connecter à un PC" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="E-mail" id="msg_email" />
   <string src="La copie de sauvegarde des données a échoué." id="0xCA5D7A4B" />
   <string src="La copie de sauvegarde des données a échoué.&#xA;La taille des fichiers que vous pouvez sauvegarder sur le support de stockage connecté est limitée." id="0x1757778A" />
-  <string src="Le niveau de batterie est faible.&#xA;Il est recommandé de brancher l'adaptateur AC et de charger la batterie avant d'effectuer cette opération." id="0x164188BF" />
+  <string src="Le niveau de batterie est faible.&#xA;Il est recommandé de brancher l'adaptateur AC et de charger la batterie avant d'effectuer cette opération." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="La connexion au support de stockage du PC a échoué." id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="Restaurer" id="msg_restore" />
   <string src="Le système a été restauré à partir des données sauvegardées, mais une partie du contenu des applications suivantes n'a pas pu être restauré." id="0xE1B8E5D3" />
   <string src="Données sauvegardées" id="msg_saveddata" />
-  <string src="%1 secondes restantes" id="0x95954687" />
+  <string src="%1 secondes restantes" id="msg_seconds_left_variable" />
   <string src="Sélectionnez les données sauvegardées" id="0x093BE117" />
   <string src="ID de connexion" id="msg_signin_id" />
   <string src="Taille" id="msg_size" />

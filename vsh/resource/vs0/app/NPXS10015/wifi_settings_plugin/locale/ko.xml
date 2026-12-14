@@ -8,7 +8,7 @@
   <string src="AOSS 표시기가 깜박이기 시작할 때까지 액세스 포인트의 &quot;AOSS 버튼&quot;을 누르고 있습니다.&#xA;이 버튼을 2분 내에 누르지 않으면 동작이 취소됩니다." id="0x04FCB32B" />
   <string src="액세스 포인트" id="msg_ap" />
   <string src="등록되어 있는 액세스 포인트와 주변의 액세스 포인트를 표시합니다." id="msg_ap_info" />
-  <string src="액세스 포인트의 비밀번호를 입력해 주십시오." id="0x8C361518" />
+  <string src="액세스 포인트의 비밀번호를 입력해 주십시오." id="msg_ap_password_enter" />
   <string src="등록했습니다." id="0xA1A3E3D7" />
   <string src="등록했습니다.&#xA;액세스 포인트를 재기동합니다. 액세스 포인트가 준비될 때까지 시간이 걸리는 경우가 있습니다." id="0xA99C2AAB" />
   <string src="자동" id="msg_automatic" />
@@ -21,16 +21,16 @@
   <string src="LAN 케이블을 본 기기에 연결해 주십시오." id="0x25D12C74" />
   <string src="접속" id="msg_connect_vb" />
   <string src="접속되어 있습니다. (%1)" id="msg_connected" />
-  <string src="애드혹 모드로 접속되어 있습니다." id="0xB067F014" />
+  <string src="애드혹 모드로 접속되어 있습니다." id="msg_connected_adhoc" />
   <string src="접속중입니다... (%1)" id="msg_connecting" />
-  <string src="액세스 포인트에 접속중입니다..." id="0xC692B45C" />
+  <string src="액세스 포인트에 접속중입니다..." id="msg_connecting_ap" />
   <string src="접속 방법" id="msg_connection_method" />
   <string src="통신 속도(다운로드)*" id="msg_connection_speed_download" />
-  <string src="* 통신 속도의 결과는 예측치입니다." id="0x5A46D2FC" />
+  <string src="* 통신 속도의 결과는 예측치입니다." id="msg_connection_speed_indemnity" />
   <string src="통신 속도(업로드)*" id="msg_connection_speed_upload" />
-  <string src="접속 테스트를 완료했습니다." id="0x648AF0AF" />
+  <string src="접속 테스트를 완료했습니다." id="msg_connection_test_completed" />
   <string src="디폴트 게이트웨이" id="msg_default_gateway" />
-  <string src="이 액세스 포인트를 삭제합니다." id="0xE34F6AFB" />
+  <string src="이 액세스 포인트를 삭제합니다." id="msg_delete_this_ap_conf" />
   <string src="DHCP 호스트명" id="msg_dhcp_host_name" />
   <string src="DNS 설정" id="msg_dns_settings" />
   <string src="이 액세스 포인트에 자동접속하지 않음" id="msg_do_not_connect_ap_automatically" />
@@ -49,7 +49,7 @@
   <string src="입력된 내용이 바르지 않습니다.&#xA;%1부터 %2까지의 숫자를 입력해 주십시오." id="0x41AC2D86" />
   <string src="입력된 내용이 바르지 않습니다.&#xA;비밀번호는 16 진수(0~9, a~f, A~F)를 이용한 10 글자 혹은 26 글자, 또는 ASCII 문자(영문자, 숫자, 기호)를 이용한 5 글자 혹은 13글자입니다." id="0xEB96F41C" />
   <string src="입력된 내용이 바르지 않습니다.&#xA;비밀번호는 16 진수(0~9, a~f, A~F)를 이용한 64글자, 또는 ASCII 문자(영문자, 숫자, 기호)를 이용한 8~63 글자입니다." id="0xC3E0306A" />
-  <string src="사용할 수 없는 문자가 입력되었습니다." id="0xD25537E8" />
+  <string src="사용할 수 없는 문자가 입력되었습니다." id="msg_error_invalid_character" />
   <string src="무효한 문자가 입력되어 있습니다.&#xA;ASCII 문자(영문자, 숫자, 기호)를 사용해 주십시오." id="0xF28B37FB" />
   <string src="무효한 문자가 입력되어 있습니다.&#xA;숫자와 점(.)을 사용해 주십시오." id="0x8AEB7905" />
   <string src="시간 내에 IP 어드레스를 취득하지 못했습니다." id="0xF2A5DACD" />
@@ -82,15 +82,15 @@
   <string src="이름" id="msg_name" />
   <string src="이름:" id="0x6CB9864E" />
   <string src="NAT 타입" id="msg_nat_type" />
-  <string src="NAT 타입이 타입 3일 경우 본 기기의 네트워크 기능이 제한될 가능성이 있습니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." id="0xAC3B04D3" />
+  <string src="NAT 타입이 타입 3일 경우 본 기기의 네트워크 기능이 제한될 가능성이 있습니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." id="msg_nat_type3_info" />
   <string src="네트워크" id="msg_network" />
   <string src="다음" id="msg_next" />
   <string src="없음" id="msg_none" />
-  <string src="접속되어 있지 않습니다.&#xA;[기내 모드]가 켜져 있습니다." id="0x72209FA4" />
-  <string src="접속되어 있지 않습니다.&#xA;등록되어 있는 액세스 포인트에 접속할 수 없습니다." id="0x2B061434" />
+  <string src="접속되어 있지 않습니다.&#xA;[기내 모드]가 켜져 있습니다." id="msg_not_connected_airplanemode" />
+  <string src="접속되어 있지 않습니다.&#xA;등록되어 있는 액세스 포인트에 접속할 수 없습니다." id="msg_not_connected_ap_not_found" />
   <string src="접속되어 있지 않음" id="0xF8D7E8CF" />
   <string src="IP 어드레스 취득" id="msg_obtain_ipaddress" />
-  <string src="IP 어드레스를 취득중입니다..." id="0xDF322BF4" />
+  <string src="IP 어드레스를 취득중입니다..." id="msg_obtaining_ipaddress" />
   <string src="끄기" id="msg_off" />
   <string src="PIN:" id="0x2C798777" />
   <string src="포트" id="msg_port" />
@@ -104,7 +104,7 @@
   <string src="Rakuraku WLAN Start" id="msg_rakurakuwlanstart" />
   <string src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0x8EB2ABD7" />
   <string src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." id="0xEA9809F3" />
-  <string src="사용하시는 공유기가 IP 프래그먼트 패킷에 대응하지 않을 가능성이 있어 본 기기의 일부 네트워크 기능이 제한됩니다. 자세한 사항은 공유기 제조사에 문의해 주십시오." id="0xC51B5D1B" />
+  <string src="사용하시는 공유기가 IP 프래그먼트 패킷에 대응하지 않을 가능성이 있어 본 기기의 일부 네트워크 기능이 제한됩니다. 자세한 사항은 공유기 제조사에 문의해 주십시오." id="msg_router_no_ipfragments_info" />
   <string src="액세스 포인트를 자동으로 등록하기" id="msg_save_ap_automatically" />
   <string src="액세스 포인트를 수동으로 등록하기" id="msg_save_ap_manually" />
   <string src="검색중입니다..." id="msg_searching" />
@@ -120,7 +120,7 @@
   <string src="서브넷 마스크" id="msg_subnetmask" />
   <string src="성공" id="msg_successful" />
   <string src="★ USB Ethernet" id="msg_tool_usb_ethernet" />
-  <string src="타입 %1" id="0xE1E9CDFA" />
+  <string src="타입 %1" id="msg_type_variable" />
   <string src="%1 kbps" id="0x47630BD7" />
   <string src="%1 Mbps" id="0x7D3C5C5A" />
   <string src="사용" id="msg_use" />
@@ -131,10 +131,10 @@
   <string src="WEP" id="msg_wep" />
   <string src="Wi-Fi" id="msg_wifi" />
   <string src="Wi-Fi 설정" id="msg_wifi_settings" />
-  <string src="WPA2-PSK (AES)" id="0x4820E8AD" />
-  <string src="WPA2-PSK (TKIP)" id="0xCE8D3F9E" />
-  <string src="WPA-PSK (AES)" id="0x26D7BDCB" />
-  <string src="WPA-PSK (TKIP)" id="0xF3A9C70C" />
+  <string src="WPA2-PSK (AES)" id="msg_wpa2psk_aes" />
+  <string src="WPA2-PSK (TKIP)" id="msg_wpa2psk_tkip" />
+  <string src="WPA-PSK (AES)" id="msg_wpapsk_aes" />
+  <string src="WPA-PSK (TKIP)" id="msg_wpapsk_tkip" />
   <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
   <string src="WPS" id="msg_wps" />
   <string src="액세스 포인트의 WPS 버튼을 눌러 주십시오.&#xA;2 분 이내에 버튼을 누르지 않으면 등록이 취소됩니다." id="0xE95A0234" />

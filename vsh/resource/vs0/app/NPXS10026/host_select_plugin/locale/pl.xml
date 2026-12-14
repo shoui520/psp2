@@ -38,7 +38,7 @@
   <string src="Zarejestruj urządzenie" id="msg_register_device" />
   <string src="Urządzenie jest zarejestrowane." id="0x1261602B" />
   <string src="Podłączane urządzenie musi być zarejestrowane w tym systemie." id="0x13F923AB" />
-  <string src="Zarejestruj" id="0x2225E0F2" />
+  <string src="Zarejestruj" id="msg_register_vb" />
   <string src="Rejestrowanie...&#xA;Czekaj." id="msg_registering" />
   <string src="Wybierz urządzenie, z którym chcesz się połączyć." id="msg_select_device" />
   <string src="Wybierz metodę łączenia z urządzeniem." id="0x1A651D5E" />

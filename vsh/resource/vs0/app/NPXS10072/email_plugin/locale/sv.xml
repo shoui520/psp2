@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Kunde inte uppdatera." id="0x5514BA2D" />
-  <string src="Kunde inte skicka meddelandet." id="0x2C7000CB" />
-  <string src="Du måste lägga till ett e-postkonto om du vill utföra den här åtgärden." id="0x4390F2F6" />
-  <string src="Du har 1 oläst meddelande." id="0x13E4AE66" />
-  <string src="Du har %1 olästa meddelanden." id="0x0A2ACC48" />
+  <string src="Kunde inte uppdatera." id="msg_error_refresh_failed" />
+  <string src="Kunde inte skicka meddelandet." id="msg_error_send_message" />
+  <string src="Du måste lägga till ett e-postkonto om du vill utföra den här åtgärden." id="msg_error_this_operation_no_email_account" />
+  <string src="Du har 1 oläst meddelande." id="msg_unread_message_one" />
+  <string src="Du har %1 olästa meddelanden." id="msg_unread_message_variable" />
   <string src="Uppdaterat" id="msg_updated" />
 </stringset>

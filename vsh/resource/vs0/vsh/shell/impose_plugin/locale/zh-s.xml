@@ -24,7 +24,7 @@
   <string src="若要使用存储卡，需先重新启动本主机。&#xA;将会丢失未保存的应用程序进度。&#xA;要立刻重新启动吗？" id="0x12C27FEB" />
   <string src="存储卡已被取出。&#xA;使用本主机时请勿拔取存储卡，否则可能导致数据损坏。&#xA;&#xA;本主机将重新启动。" id="0xB2D21358" />
   <string src="移动网络" id="msg_mobile_network" />
-  <string src="移动" id="0x86D7A92C" />
+  <string src="移动" id="msg_move_vb" />
   <string src="音乐" id="msg_music" />
   <string src="网络" id="msg_network" />
   <string src="暂时无法使用此应用程序的网络功能。" id="msg_network_feature_suspended_short" />
@@ -38,10 +38,10 @@
   <string src="关闭电源" id="msg_power_off" />
   <string src="背面触摸板" id="msg_rear_touch_pad" />
   <string src="今天剩余的游玩时间" id="0x142EC76A" />
-  <string src="正在保存…&#xA;请稍等。" id="0x626B14CA" />
+  <string src="正在保存…&#xA;请稍等。" id="msg_saving_pls_wait" />
   <string src="若要拍摄画面截图，需准备存储卡。" id="msg_screenshot_no_mc" />
   <string src="设定" id="msg_settings" />
-  <string src="已暂停歌曲。" id="0xA11603D2" />
+  <string src="已暂停歌曲。" id="msg_song_paused" />
   <string src="待命" id="msg_standby" />
   <string src="今天可游玩的时间还剩%1分钟。" id="0x1CFA3ECA" />
   <string src="已启用[AVLS]。" id="0x81BCB60A" />

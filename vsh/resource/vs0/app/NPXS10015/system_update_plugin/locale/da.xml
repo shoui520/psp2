@@ -5,7 +5,7 @@
   <string src="Tilbage" id="msg_back" />
   <string src="Batteriniveauet er lavt.&#xA;Forbind AC-adapteren, og vent på, at batteriet lades op.&#xA;&#xA;Opdateringen starter automatisk, når opladningsniveauet er højt nok til at foretage opdateringen." id="0x341316A3" />
   <string src="Ønsker du at afbryde opdateringen?" id="msg_cancel_update_conf" />
-  <string src="Ønsker du at afbryde opdateringen?&#xA;Hvis du afbryder, vil systemet starte download fra dette punkt, næste gang du opdaterer." id="0xCBDE9351" />
+  <string src="Ønsker du at afbryde opdateringen?&#xA;Hvis du afbryder, vil systemet starte download fra dette punkt, næste gang du opdaterer." id="msg_cancel_update_conf_next_time" />
   <string src="Systemet vil lukke alle programmer, der er i brug.&#xA;Ønsker du at fortsætte?" id="msg_close_applications_conf" />
   <string src="Forbind PC'en til internettet." id="msg_connect_pc_internet" />
   <string src="Forbind PS3™-systemet til internettet." id="0xBBBB4C20" />
@@ -14,16 +14,16 @@
   <string src="Dette system er forbundet ved hjælp af et mobilt netværk.&#xA;Hvis du vil downloade en stor mængde indhold, anbefales det, at du bruger Wi-Fi." id="0xC3906886" />
   <string src="Kopierer...&#xA;Efter kopieringen er udført, vil systemet genstarte automatisk og installere den nye systemsoftware." id="msg_copying_updatefile" />
   <string src="Hvis du ønsker detaljerede oplysninger, bedes du besøge Sony Interactive Entertainment webstedet for din region." id="msg_detailed_information_sce_site" />
-  <string src="Downloader...&#xA;Efter download er udført, vil systemet automatisk genstarte og derefter installere den nye systemsoftware." id="0xBDB92A3B" />
+  <string src="Downloader...&#xA;Efter download er udført, vil systemet automatisk genstarte og derefter installere den nye systemsoftware." id="msg_downloading_updatefile" />
   <string src="Batteriniveauet er lavt.&#xA;Du skal forbinde AC adapteren og oplade batteriet, før du foretager opdateringen." id="0xC7E36C83" />
   <string src="En fil på PS Vita-kortet er defekt." id="0x33045A31" />
   <string src="Kan ikke få adgang til PS Vita-kortet." id="0x97F5C722" />
   <string src="PS Vita-kortet er ikke indsat korrekt.&#xA;Indsæt PS Vita-kortet igen." id="0xF1032ABE" />
   <string src="Intet PS Vita-kort indsat." id="0x45CEF25C" />
   <string src="Installer det følgende program på PC'en." id="0xACC0CCC8" />
-  <string src="Kunne ikke udføre opdateringen." id="0xCC058FD1" />
-  <string src="Kunne ikke udføre opdateringen.&#xA;Systemet vil genstarte automatisk og forsøge at opdatere igen." id="0xE5058F4E" />
-  <string src="Denne systemsoftware kan ikke bruges sammen med systemet." id="0x5E4B250A" />
+  <string src="Kunne ikke udføre opdateringen." id="msg_error_update_failed" />
+  <string src="Kunne ikke udføre opdateringen.&#xA;Systemet vil genstarte automatisk og forsøge at opdatere igen." id="msg_error_update_failed_try_again" />
+  <string src="Denne systemsoftware kan ikke bruges sammen med systemet." id="msg_error_updatefile_wrong_region" />
   <string src="Firmwareopdatering" id="msg_firmware_update" />
   <string src="PS Vita-kortet er blevet fjernet." id="0x96F41016" />
   <string src="%1 minutter tilbage" id="msg_minutes_left_variable" />
@@ -32,7 +32,7 @@
   <string src="Næste" id="msg_next" />
   <string src="Accepter ikke" id="msg_not_accept" />
   <string src="Et PS Vita-kort, der indeholder en opdateringsfil med version %1 eller nyere, er påkrævet." id="0x39497B68" />
-  <string src="%1 sekunder tilbage" id="0x95954687" />
+  <string src="%1 sekunder tilbage" id="msg_seconds_left_variable" />
   <string src="Systemopdatering" id="msg_system_update" />
   <string src="Cannot find the file." id="0x435B898B" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
@@ -42,7 +42,7 @@
   <string src="Update Using Storage Media" id="msg_tool_update_using_storage_media" />
   <string src="Ønsker du at opdatere systemsoftwaren?&#xA;&#xA;Undlad at slukke for systemet under installationen. Hvis du alligevel gør det, kan det forårsage skade på systemet.&#xA;Efter installationen er startet, kan du ikke gå tilbage til den tidligere version af systemsoftwaren." id="msg_update_conf" />
   <string src="Opdater fra PS Vita-kort" id="msg_update_gc" />
-  <string src="Den senere version af systemetsoftwaren er allerede installeret." id="0xB9D7EBB1" />
+  <string src="Den senere version af systemetsoftwaren er allerede installeret." id="msg_update_later_ver" />
   <string src="Den seneste version af systemsoftwaren er allerede installeret." id="msg_update_latest_ver" />
   <string src="Ønsker du at opdatere firmwaren til mobilt netværk?" id="0xF68F828D" />
   <string src="Downloader...&#xA;Efter download er udført, vil systemet automatisk genstarte og derefter installere den nye firmware." id="0x22CE828A" />
@@ -59,5 +59,5 @@
   <string src="Opdatér ved brug af Wi-Fi/mobilt netværk" id="msg_update_wifi_mn_jp" />
   <string src="Følgende opdateringsfil er blevet downloadet.&#xA;Ønsker du at opdatere systemsoftwaren med denne opdateringsfil?" id="0x1F1A3C4E" />
   <string src="Version %1" id="msg_version_variable" />
-  <string src="Ønsker du at aktivere [Wi-Fi] for at bruge netværksfunktioner?" id="0xDB05B3A9" />
+  <string src="Ønsker du at aktivere [Wi-Fi] for at bruge netværksfunktioner?" id="msg_wifi_on_conf" />
 </stringset>

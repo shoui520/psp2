@@ -7,14 +7,14 @@
   <string src="Décocher tout" id="msg_clear_all" />
   <string src="Continuer" id="0xE575FEFD" />
   <string src="Vous avez trouvé %1 éléments de jeu !" id="0xBBFBA77B" />
-  <string src="Les données sont corrompues." id="0x0176210C" />
+  <string src="Les données sont corrompues." id="msg_error_data_corrupted" />
   <string src="Le lieu actuel n'a pas pu être identifié.&#xA;Merci de réessayer ultérieurement." id="0x2D81C553" />
   <string src="Le chargement a échoué." id="0x963BE1C9" />
   <string src="La réception des données géographiques a échoué.&#xA;Vous devez connecter le système PS Vita à Internet.&#xA;&#xA;La réception des données géographiques ne peut s'effectuer dans les zones non couvertes par les services de localisation Wi-Fi." id="0x1F2B913E" />
   <string src="La réception des données géographiques a échoué.&#xA;Vous devez connecter le système PS Vita à Internet ou vous déplacer à l'extérieur, où les interférences seront réduites.&#xA;Sans connexion Internet, la réception des données géographiques peut prendre plusieurs minutes." id="0xA249FC93" />
   <string src="Une erreur est survenue." id="msg_error_occurred" />
   <string src="Le serveur n'est pas disponible pour cause de maintenance." id="msg_error_server_maintenance" />
-  <string src="Ce service est actuellement en cours de maintenance." id="0xD679B275" />
+  <string src="Ce service est actuellement en cours de maintenance." id="msg_error_this_service_maintenance" />
   <string src="Ce service n'est pas disponible dans ce pays ou dans cette région." id="msg_error_this_service_unavailable_your_country" />
   <string src="Chargement en cours..." id="0x7D0776AD" />
   <string src="Données géographiques" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="Charte de confidentialité" id="msg_pp" />
   <string src="Fermez et relancez l'application." id="0xF0D8EAA1" />
   <string src="Réessayer" id="msg_retry_vb" />
-  <string src="Démarrer" id="0xDB6A2C26" />
-  <string src="Votre compte n'est pas autorisé à utiliser le chat et la messagerie de cette application." id="0xA1C22C6D" />
+  <string src="Démarrer" id="msg_start_vb" />
+  <string src="Votre compte n'est pas autorisé à utiliser le chat et la messagerie de cette application." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="La présentation de l'écran de [near] a été révisée et son ergonomie améliorée.&#xA;La liste des activités des amis a été déplacée vers l'écran LiveArea™ de [Amis]." id="0xD8971180" />
   <string src="Nouveautés de la version %1" id="msg_update_new_features" />
   <string src="Merci de patienter..." id="msg_wait" />

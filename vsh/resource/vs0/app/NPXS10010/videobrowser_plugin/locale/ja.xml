@@ -7,7 +7,7 @@
   <string src="バックグラウンドでコピーします。" id="msg_bg_copy_start" />
   <string src="コピーをキャンセルしますか？" id="msg_cancel_copy_conf" />
   <string src="削除をキャンセルしますか？" id="msg_cancel_delete_conf" />
-  <string src="変更" id="0xC42E7497" />
+  <string src="変更" id="msg_change_vb" />
   <string src="すべて解除" id="msg_clear_all" />
   <string src="PS3™またはパソコンと接続する必要があります。" id="msg_connect_ps3_pc" />
   <string src="PS3™、nasne™、またはパソコンと接続する必要があります。" id="msg_connect_ps3_pc_nasne" />
@@ -113,13 +113,13 @@
   <string src="レンタル" id="msg_rented" />
   <string src="解像度" id="msg_resolution" />
   <string src="類似したファイルがあります。" id="msg_same_file_exists" />
-  <string src="残り %1秒" id="0x95954687" />
+  <string src="残り %1秒" id="msg_seconds_left_variable" />
   <string src="すべて選択" id="msg_select_all" />
   <string src="サイズ" id="msg_size" />
   <string src="並べ替え" id="msg_sort" />
   <string src="[コンテンツ管理]をはじめる" id="msg_start_content_manager" />
   <string src="開始" id="msg_starts" />
-  <string src="(ただし初回の再生開始から%1時間)" id="0xD273FFF8" />
+  <string src="(ただし初回の再生開始から%1時間)" id="msg_time_limit_after_playback" />
   <string src="不明" id="msg_unknown" />
   <string src="更新日" id="msg_updated" />
   <string src="-" id="msg_value_none" />

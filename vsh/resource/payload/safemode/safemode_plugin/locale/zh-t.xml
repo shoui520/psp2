@@ -2,7 +2,7 @@
 <stringset>
   <string src="同意" id="msg_accept" />
   <string src="返回" id="msg_back" />
-  <string src="電池的剩餘充電量已減少。&#xA;請連接交流電轉換器。" id="0x64E52B14" />
+  <string src="電池的剩餘充電量已減少。&#xA;請連接交流電轉換器。" id="msg_battlevel_low_connect_acadaptor" />
   <string src="電池的剩餘充電量已減少。&#xA;請連接交流電轉換器，等待電池充電。&#xA;&#xA;充電至更新所需的充電量後，即會自動開始更新。" id="0x341316A3" />
   <string src="取消" id="msg_cancel_vb" />
   <string src="請使用USB連接線連接無線控制器，並按下PS按鈕。" id="0xA3B857E9" />
@@ -22,7 +22,7 @@
   <string src="無法與伺服器連線。" id="msg_error_connect_server" />
   <string src="發生嚴重錯誤。&#xA;請聯絡消費者服務中心，以取得必要協助。" id="0x65E8C179" />
   <string src="檔案已毀損。" id="msg_error_file_corrupted" />
-  <string src="找不到更新檔案。" id="0x1BC79B39" />
+  <string src="找不到更新檔案。" id="msg_error_find_update_file" />
   <string src="找不到%1版本以上的更新檔案。" id="0x3D51E1F3" />
   <string src="無法存取PS Vita卡。" id="0x97F5C722" />
   <string src="未插入PS Vita卡。" id="0x45CEF25C" />
@@ -34,7 +34,7 @@
   <string src="目前伺服器正在維修中。" id="msg_error_server_maintenance" />
   <string src="系統軟件發生嚴重錯誤。&#xA;即將重新啟動本主機。" id="0xF91B07B7" />
   <string src="系統軟件發生錯誤。&#xA;系統已啟動安全模式。&#xA;&#xA;若要解決問題，請在下一個畫面顯示的選單選擇項目。" id="0x40A9F32D" />
-  <string src="此系統軟件無法用於本主機。" id="0x5E4B250A" />
+  <string src="此系統軟件無法用於本主機。" id="msg_error_updatefile_wrong_region" />
   <string src="替記憶卡格式化" id="msg_format_mc" />
   <string src="完全刪除記憶卡內的所有資料。&#xA;確定要繼續嗎？" id="0xBFC9F606" />
   <string src="完全刪除記憶卡（包含內置及外接式）內的所有資料。&#xA;確定要繼續嗎？" id="0xC6EEDE60" />
@@ -46,16 +46,16 @@
   <string src="否" id="msg_no" />
   <string src="不同意" id="msg_not_accept" />
   <string src="OK" id="msg_ok" />
-  <string src="準備中……" id="0x110D24DB" />
+  <string src="準備中……" id="msg_preparing" />
   <string src="重新構築資料庫可能需要花費數小時。&#xA;確定要繼續嗎？" id="0x119D4699" />
   <string src="需準備保存了%1以上版本更新檔案的PS Vita卡。" id="0x39497B68" />
   <string src="替本主機格式化" id="msg_restore_system" />
   <string src="將設定回復為初期設定，並完全刪除主機記憶體內的所有資料。&#xA;確定要繼續嗎？" id="msg_restore_system_conf" />
   <string src="重設中……&#xA;請勿關閉電源。" id="msg_restoring_notice" />
-  <string src="安全模式" id="0x20E507D9" />
+  <string src="安全模式" id="msg_safe_mode" />
   <string src="* 若要操作本選單，請使用本主機的按鈕。" id="0x206E7194" />
-  <string src="重新構築資料庫" id="0x277AF085" />
-  <string src="重新啟動本主機" id="0x41F07F84" />
+  <string src="重新構築資料庫" id="msg_safemode_rebuild_database" />
+  <string src="重新啟動本主機" id="msg_safemode_restart_system" />
   <string src="系統更新" id="msg_system_update" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
   <string src="Select [Development Mode] under [Release Check Mode]." id="msg_tool_select_development_mode" />
@@ -67,8 +67,8 @@
   <string src="連接至個人電腦更新" id="msg_update_pc" />
   <string src="連接至PS3™更新" id="msg_update_ps3" />
   <string src="更新系統軟件" id="msg_update_system_software" />
-  <string src="使用USB儲存裝置更新" id="0xA71C4358" />
-  <string src="請連接保存了%1版本以上更新檔案的USB連接裝置。&#xA;可拔除無線控制器。&#xA;更新檔案可從Sony Interactive Entertainment的網站下載。" id="0xE6CF0DB6" />
+  <string src="使用USB儲存裝置更新" id="msg_update_usb_storage" />
+  <string src="請連接保存了%1版本以上更新檔案的USB連接裝置。&#xA;可拔除無線控制器。&#xA;更新檔案可從Sony Interactive Entertainment的網站下載。" id="msg_update_usb_storage_guide" />
   <string src="更新" id="msg_update_vb" />
   <string src="%1 版本" id="msg_version_variable" />
   <string src="請稍候……" id="msg_wait" />

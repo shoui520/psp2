@@ -12,7 +12,7 @@
   <string src="コピーをキャンセルしますか？" id="msg_cancel_copy_conf" />
   <string src="削除をキャンセルしますか？" id="msg_cancel_delete_conf" />
   <string src="機器を変更する" id="msg_change_device" />
-  <string src="変更" id="0xC42E7497" />
+  <string src="変更" id="msg_change_vb" />
   <string src="すべて解除" id="msg_clear_all" />
   <string src="PS3™またはパソコンと接続する必要があります。" id="msg_connect_ps3_pc" />
   <string src="PS3™、nasne™、またはパソコンと接続する必要があります。" id="msg_connect_ps3_pc_nasne" />
@@ -51,7 +51,7 @@
   <string src="いくつかのプレイリストを削除できませんでした。" id="msg_error_delete_some_playlists" />
   <string src="このコンテンツを削除できませんでした。" id="0xD0F637B3" />
   <string src="[マイクを無効にする]がオンになっています。" id="0x5E0A21CE" />
-  <string src="システムメモリーが不足しています。" id="0x07E31811" />
+  <string src="システムメモリーが不足しています。" id="msg_error_low_system_memory" />
   <string src="メモリーカードにアクセスできません。" id="0xC1DD3600" />
   <string src="ビデオを撮影できません。&#xA;[パーティー]でパーティーに参加しています。" id="0x4BB08AF0" />
   <string src="nasne™が切断されました。" id="msg_error_nasne_disconnected" />
@@ -67,7 +67,7 @@
   <string src="パソコンの空き容量が不足しています。" id="msg_error_pc_full" />
   <string src="パソコンの空き容量が不足しています。&#xA;空き容量があと%1以上必要です。" id="msg_error_pc_full_variable_freespace" />
   <string src="パソコンの記録メディアが切断されました。" id="msg_error_pc_storage_media_disconnected" />
-  <string src="この画像は表示できません。" id="0x35F8E580" />
+  <string src="この画像は表示できません。" id="msg_error_play_this_image" />
   <string src="PS3™の空き容量が不足しています。" id="msg_error_ps3_full" />
   <string src="PS3™の空き容量が不足しています。&#xA;空き容量があと%1以上必要です。" id="msg_error_ps3_full_variable_freespace" />
   <string src="同じ名前のフォルダーがあります。" id="0x860651D7" />
@@ -80,7 +80,7 @@
   <string src="PS TVで再生できませんでした。&#xA;PS TVの空き容量が不足しています。" id="0xA9AACF57" />
   <string src="PS TVのシステムソフトウェアをアップデートしてください。" id="msg_error_transport_update_system_software_necessary" />
   <string src="本機が対応していないファイルです。" id="msg_error_unsupported_file" />
-  <string src="ビデオの撮影を停止しました。" id="0x86D1CD03" />
+  <string src="ビデオの撮影を停止しました。" id="msg_error_video_recording_stopped" />
   <string src="ビデオの撮影を停止しました。&#xA;撮影できるのは%1分までです。" id="0x1F20582E" />
   <string src="速い" id="msg_fast" />
   <string src="フォルダー" id="msg_folders" />
@@ -126,9 +126,9 @@
   <string src="リトライ" id="msg_retry_vb" />
   <string src="自動で画面を回転する" id="msg_rotate_screen_automatically" />
   <string src="類似したファイルがあります。" id="msg_same_file_exists" />
-  <string src="保存中です...&#xA;しばらくお待ちください。" id="0x626B14CA" />
+  <string src="保存中です...&#xA;しばらくお待ちください。" id="msg_saving_pls_wait" />
   <string src="スクリーンショット" id="msg_screenshot" />
-  <string src="残り %1秒" id="0x95954687" />
+  <string src="残り %1秒" id="msg_seconds_left_variable" />
   <string src="Eメールで送る" id="msg_send_by_email" />
   <string src="[メッセージ]で送る" id="0xCE463E1E" />
   <string src="セピア" id="msg_sepia" />

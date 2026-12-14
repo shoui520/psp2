@@ -3,13 +3,13 @@
   <string src="要取消创建全景图像吗？" id="0xDB8748F7" />
   <string src="正在创建全景图像..." id="msg_creating_panoramic_image" />
   <string src="无法创建全景图像。" id="0x0EA63FB7" />
-  <string src="系统内存不足。" id="0x07E31811" />
+  <string src="系统内存不足。" id="msg_error_low_system_memory" />
   <string src="无法存取存储卡。" id="0xC1DD3600" />
   <string src="若要使用此应用程序，需准备存储卡。&#xA;用存储卡即可使用本主机的相机照相，也可从PS3™或电脑输入图像。" id="0x0937BB56" />
   <string src="无法获取位置数据。&#xA;请先让本主机与互联网连接，并选择[重试]。&#xA;&#xA;处于没有Wi-Fi位置服务的区域时，无法获取位置数据。" id="0x1F2B913E" />
   <string src="无法获取位置数据。&#xA;请先让本主机与互联网连接，或移动至没有遮蔽物的室外，并选择[重试]。&#xA;若无法与互联网连接，获取位置数据可能需花费数分钟。" id="0xA249FC93" />
   <string src="发生了错误。" id="msg_error_occurred" />
-  <string src="无法显示此图像。" id="0x35F8E580" />
+  <string src="无法显示此图像。" id="msg_error_play_this_image" />
   <string src="无法保存图像。" id="0x640EE6A7" />
   <string src="本主机的朝向错误。" id="0xEE40D220" />
   <string src="自由形式" id="0x667764E6" />
@@ -37,7 +37,7 @@
   <string src="让照片边缘各重叠1/3左右，再按下R键。" id="0x5F8198E0" />
   <string src="请让图像与边框重叠。" id="0x682CAB4D" />
   <string src="纵" id="msg_vertical" />
-  <string src="最多可拍摄%1张照片，创建纵向的全景图像。" id="0x7F406F43" />
+  <string src="最多可拍摄%1张照片，创建纵向的全景图像。" id="msg_vertical_info" />
   <string src="广角" id="0x394E64BA" />
   <string src="最多可拍摄%1张照片，创建纵横均宽广的全景图像。" id="0xEBB43374" />
 </stringset>

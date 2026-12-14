@@ -2,12 +2,12 @@
 <stringset>
   <string src="取消" id="msg_cancel_vb" />
   <string src="取消中……&#xA;請稍候。" id="msg_canceling" />
-  <string src="資料已毀損。" id="0x0176210C" />
+  <string src="資料已毀損。" id="msg_error_data_corrupted" />
   <string src="無法取得位置資料。&#xA;需先讓PS Vita與網際網路連線。&#xA;&#xA;處於沒有Wi-Fi位置服務的區域時，無法取得位置資料。" id="0x1F2B913E" />
   <string src="無法取得位置資料。&#xA;需先讓PS Vita與網際網路連線，或移動至沒有遮蔽物的室外。&#xA;若無法與網際網路連線，取得位置資料可能需花費數分鐘。" id="0xA249FC93" />
   <string src="發生錯誤。" id="msg_error_occurred" />
-  <string src="本服務已結束。" id="0x57F1E4C6" />
-  <string src="本服務目前維修中。" id="0xD679B275" />
+  <string src="本服務已結束。" id="msg_error_this_service_closed" />
+  <string src="本服務目前維修中。" id="msg_error_this_service_maintenance" />
   <string src="位置資料" id="msg_location_data" />
   <string src="若要取得位置資料，需進入主頁畫面的[設定] &gt; [網路] &gt; [Wi-Fi設定]啟用[Wi-Fi]。" id="0x7EBE715A" />
   <string src="1 mile" id="msg_near_1_mile" />

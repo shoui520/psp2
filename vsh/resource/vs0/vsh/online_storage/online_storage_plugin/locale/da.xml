@@ -5,14 +5,14 @@
   <string src="For at aktivere [Automatisk upload af gemte data] for dette hukommelseskort, vil de gemte data blive uploadet til online lageret nu.&#xA;Ønsker du at fortsætte?" id="0x54749B26" />
   <string src="Ønsker du at afbryde kopieringen?" id="msg_cancel_copy_conf" />
   <string src="Dette system er forbundet ved hjælp af et mobilt netværk.&#xA;Hvis du vil overføre en stor mængde indhold, anbefales det, at du bruger Wi-Fi." id="0xEAC623C8" />
-  <string src="Ønsker du at importere det gemte data?" id="0xC4E4056A" />
+  <string src="Ønsker du at importere det gemte data?" id="msg_copy_conf" />
   <string src="De valgte indholdselementer vil blive kopieret til online lager." id="0xFA5A0133" />
   <string src="De valgte indholdselementer vil blive kopieret til systemet." id="0x1E07F787" />
   <string src="Kopierer..." id="msg_copying" />
   <string src="Download gemte data" id="0x2F2CEEC7" />
-  <string src="Download" id="0xA3C8EA77" />
+  <string src="Download" id="msg_download_vb" />
   <string src="Kvalificeret" id="msg_eligible" />
-  <string src="Batteriniveauet er lavt.&#xA;Det anbefales, at du forbinder AC adapteren og oplader batteriet, før du foretager denne handling." id="0x164188BF" />
+  <string src="Batteriniveauet er lavt.&#xA;Det anbefales, at du forbinder AC adapteren og oplader batteriet, før du foretager denne handling." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Kunne ikke oprette forbindelse til online lager." id="0xA56B2FDB" />
   <string src="Kunne ikke kopiere indholdet." id="0x7DB2ECAB" />
   <string src="Kunne ikke kopiere følgende indhold." id="0xDA61CA71" />
@@ -43,7 +43,7 @@
   <string src="Kopiering af disse gemte data er forbudt." id="msg_saveddata_copy_not_allowed" />
   <string src="De gemte data tilhører en anden spiller." id="msg_saveddata_other_player_owns" />
   <string src="Disse gemte data anvendes af følgende programmer. Hvis du kopierer det, så vil de gemte data for disse programmer blive overskrevet." id="0xAB1B87A7" />
-  <string src="%1 sekunder tilbage" id="0x95954687" />
+  <string src="%1 sekunder tilbage" id="msg_seconds_left_variable" />
   <string src="Størrelse" id="msg_size" />
   <string src="Der kræves en Wi-Fi-forbindelse for at overføre indholdselementer, der samlet er på %1 eller mere på én gang." id="0x2CA92B34" />
   <string src="Trophy opnåelse" id="msg_trophy_earning" />

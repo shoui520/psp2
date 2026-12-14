@@ -7,17 +7,17 @@
   <string src="通行码错误。" id="msg_error_passcode_incorrect" />
   <string src="通行码错误。&#xA;请再次输入。&#xA;（剩余次数：%1）" id="0xA07755BF" />
   <string src="在指定时间结束前，无法解除画面锁定。&#xA;请稍后再试。" id="0x4BA5296B" />
-  <string src="通行码不一致。" id="0xD7729D8F" />
+  <string src="通行码不一致。" id="msg_error_passcode_mismatch" />
   <string src="已无法供给USB设备更多电量。&#xA; 请拔除USB设备。" id="0x13BD7346" />
   <string src="本主机温度过高，将进入待命模式。" id="0x816BA07F" />
   <string src="关闭电源" id="msg_power_off" />
   <string src="结束所有应用程序，关闭本主机的电源。拔除电源线前，请选择此项目。&#xA;&#xA;下次启动电源时，请按下主机的电源键。" id="0x544D19AA" />
   <string src="请按PS键。" id="msg_press_ps_button" />
-  <string src="请再次输入新的通行码。" id="0x03A07570" />
-  <string src="请再次输入通行码。" id="0x431E5B32" />
+  <string src="请再次输入新的通行码。" id="msg_reenter_new_passcode" />
+  <string src="请再次输入通行码。" id="msg_reenter_passcode" />
   <string src="设定新的通行码。" id="msg_set_new_passcode" />
-  <string src="设定视听者限制的通行码。" id="0x1DFC949B" />
-  <string src="设定解锁画面的通行码。" id="0x8BD6AFE9" />
+  <string src="设定视听者限制的通行码。" id="msg_set_pc_passcode" />
+  <string src="设定解锁画面的通行码。" id="msg_set_unlock_screen_passcode" />
   <string src="待命" id="msg_standby" />
   <string src="下次使用时，可迅速启动电源。此外可为无线控制器充电。待命模式中请勿拔除电源线。&#xA;&#xA;下次启动电源时，请按下无线控制器的PS键。" id="0xB1894295" />
   <string src="不支持此设备。" id="0xD826FADB" />

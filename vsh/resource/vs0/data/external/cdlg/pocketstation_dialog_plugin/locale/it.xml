@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Modifica" id="0xC42E7497" />
+  <string src="Modifica" id="msg_change_vb" />
   <string src="Impossibile accedere alla scheda di memoria." id="0xC1DD3600" />
   <string src="Intero" id="msg_full" />
   <string src="Suggerimento" id="msg_hint" />
@@ -23,7 +23,7 @@
   <string src="" id="0x6C32A953" />
   <string src="" id="0x2C66955A" />
   <string src="Salva questa istantanea della schermata sulla scheda di memoria?" id="0xA797D183" />
-  <string src="Salvataggio in corso...&#xA;Attendi." id="0x626B14CA" />
+  <string src="Salvataggio in corso...&#xA;Attendi." id="msg_saving_pls_wait" />
   <string src="Modalità dello schermo" id="msg_screen_mode" />
   <string src="Istantanea della schermata" id="msg_screenshot" />
   <string src="Impostazioni" id="msg_settings" />

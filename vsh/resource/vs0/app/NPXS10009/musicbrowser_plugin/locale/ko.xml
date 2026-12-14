@@ -5,7 +5,7 @@
   <string src="%1 앨범" id="msg_albums_variable" />
   <string src="전체" id="msg_all" />
   <string src="아티스트" id="msg_artists" />
-  <string src="배터리의 전력 레벨이 낮아졌습니다.&#xA;AC 어댑터를 연결해 주십시오." id="0x64E52B14" />
+  <string src="배터리의 전력 레벨이 낮아졌습니다.&#xA;AC 어댑터를 연결해 주십시오." id="msg_battlevel_low_connect_acadaptor" />
   <string src="접속 기기를 변경하면 완료되지 않은 복사는 취소됩니다.&#xA;계속하시겠습니까?" id="msg_bg_copy_change_connecting_device" />
   <string src="지금은 백그라운드에서 복사할 수 없습니다." id="msg_bg_copy_fail_copy_continue" />
   <string src="복사할 위치에 유사한 파일이 있는 경우, 파일 복사는 건너뜁니다. 또한 같은 이름의 재생 목록이 있는 경우에도 재생 목록 복사는 건너뜁니다." id="msg_bg_copy_file_playlist" />
@@ -13,7 +13,7 @@
   <string src="복사를 취소하시겠습니까?" id="msg_cancel_copy_conf" />
   <string src="삭제를 취소하시겠습니까?" id="msg_cancel_delete_conf" />
   <string src="취소" id="msg_cancel_vb" />
-  <string src="변경" id="0xC42E7497" />
+  <string src="변경" id="msg_change_vb" />
   <string src="모두 해제" id="msg_clear_all" />
   <string src="PS3™ 또는 PC와 접속해야 합니다." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -38,7 +38,7 @@
   <string src="팝" id="msg_eq_pops" />
   <string src="유니크" id="msg_eq_unique" />
   <string src="이퀄라이저" id="msg_equalizer" />
-  <string src="배터리 전력이 부족합니다.&#xA;AC 어댑터를 연결하여 충전하신 후 이 조작을 하시기를 권합니다." id="0x164188BF" />
+  <string src="배터리 전력이 부족합니다.&#xA;AC 어댑터를 연결하여 충전하신 후 이 조작을 하시기를 권합니다." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="배터리 전력이 부족합니다.&#xA;AC 어댑터를 연결하여 충전하신 후 이 조작을 하시기를 권합니다.&#xA;이 조작을 계속하시겠습니까?" id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" />
   <string src="기기와 접속하지 못했습니다." id="msg_error_connect_device" />
   <string src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [콘텐츠 관리] before you perform this operation." id="msg_error_connect_nasne_start_content_manager" />
@@ -107,7 +107,7 @@
   <string src="새로고침" id="msg_refresh_vb" />
   <string src="반복" id="msg_repeat" />
   <string src="유사한 파일이 있습니다." id="msg_same_file_exists" />
-  <string src="남은 시간 %1 초" id="0x95954687" />
+  <string src="남은 시간 %1 초" id="msg_seconds_left_variable" />
   <string src="모두 선택" id="msg_select_all" />
   <string src="셔플" id="msg_shuffle" />
   <string src="셔플로 재생 (전체)" id="msg_shuffle_play_all" />

@@ -10,5 +10,5 @@
   <string src="Beskjeder fra operatør" id="msg_operator_notices" />
   <string src="SIM-kortet er satt inn.&#xA;Du må slå av dette systemet før du setter inn eller fjerner SIM-kortet.&#xA;&#xA;Dette systemet vil starte på nytt." id="0x66BE45EC" />
   <string src="Start [Mobiloperatør]" id="msg_start_network_operator" />
-  <string src="Du må oppdatere fastvaren for mobilnettverket." id="0x28EA9350" />
+  <string src="Du må oppdatere fastvaren for mobilnettverket." id="msg_update_mobile_network_firmware" />
 </stringset>

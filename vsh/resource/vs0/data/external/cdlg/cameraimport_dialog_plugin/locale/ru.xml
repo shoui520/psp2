@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Идет сохранение...&#xA;Подождите." id="0x626B14CA" />
+  <string src="Идет сохранение...&#xA;Подождите." id="msg_saving_pls_wait" />
   <string src="Хотите использовать данное изображение?" id="0x8D5A87E3" />
 </stringset>

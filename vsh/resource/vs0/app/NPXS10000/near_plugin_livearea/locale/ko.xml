@@ -14,5 +14,5 @@
   <string src="초기화 중입니다...&#xA;전원을 끄지 마십시오." id="0xEE22330E" />
   <string src="연속으로 갱신하시려면&#xA;1 분 후에 가능합니다." id="0xA941CAAA" />
   <string src="연속으로 갱신하시려면&#xA;%1 분 후에 가능합니다." id="0x1B6607E5" />
-  <string src="시작" id="0xDB6A2C26" />
+  <string src="시작" id="msg_start_vb" />
 </stringset>

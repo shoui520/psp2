@@ -40,14 +40,14 @@
     <style_text textobj="textobj" id="style_menuitem_text">
       <textobj font_size="28" bold="1" color="1, 1, 1, 1" max_line_count="2" line_pitch="28" word_wrap="1" ellipsis="1" id="textobj" />
     </style_text>
-    <style_plane id="0xC72CF1D7" planeobj="planeobj">
+    <style_plane id="style_plane_triangle" planeobj="planeobj">
       <planeobj texture0="0x1845D10D" id="planeobj" />
     </style_plane>
   </styletable>
   <pagetable />
   <templatetable>
     <template id="template_list">
-      <file_list style="0x7038364B" id="list">
+      <file_list style="_common_style_file_list_transparent" id="list">
         <layout_hint align="0, 0" size="960, 448" id="landscape" pos="0, 0" />
       </file_list>
     </template>
@@ -78,7 +78,7 @@
               <layout_hint pos="-40, 0" id="0xDA39A3EE" adjust="0, 0" alpha="0" anchor="1, 5" size="60, 60" />
             </plane>
           </text>
-          <plane style="0xC72CF1D7" id="menuitem_triangle">
+          <plane style="style_plane_triangle" id="menuitem_triangle">
             <layout_hint size="46, 46" align="2, 0" adjust="0, 0" id="0xDA39A3EE" pos="330, 0" />
           </plane>
         </button>

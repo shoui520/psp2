@@ -25,7 +25,7 @@
   <string src="Uzyskiwanie danych lokalizacji...&#xA;Czekaj." id="msg_obtaining_location_data" />
   <string src="Zdjęcia" id="msg_photos" />
   <string src="Spróbuj ponownie" id="msg_retry_vb" />
-  <string src="W przypadku konta użytkownika nie jest dozwolone użycie funkcji czatu i przesyłania wiadomości w aplikacji." id="0xA1C22C6D" />
+  <string src="W przypadku konta użytkownika nie jest dozwolone użycie funkcji czatu i przesyłania wiadomości w aplikacji." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Ze względu na ograniczenia wiekowe nie możesz używać funkcji sieci PlayStation™Network w tej aplikacji." id="0x8F07A8DC" />
   <string src="Zawartość nie jest jeszcze dostępna." id="0xE0B62D22" />
 </stringset>

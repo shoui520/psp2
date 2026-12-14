@@ -7,14 +7,14 @@
   <string src="Tyhjennä kaikki" id="msg_clear_all" />
   <string src="Jatka" id="0xE575FEFD" />
   <string src="Löysit %1 pelitavaraa!" id="0xBBFBA77B" />
-  <string src="Tieto on vioittunut." id="0x0176210C" />
+  <string src="Tieto on vioittunut." id="msg_error_data_corrupted" />
   <string src="Nykyistä sijaintiasi ei tunnistettu.&#xA;Yritä uudelleen myöhemmin." id="0x2D81C553" />
   <string src="Ei voitu ladata." id="0x963BE1C9" />
   <string src="Sijaintitietojen hakeminen epäonnistui.&#xA;Sinun on yhdistettävä PS Vita -järjestelmä Internetiin.&#xA;&#xA;Sijaintitietoja ei voida hakea alueilla, joissa ei ole Wi-Fi-sijaintipalveluja." id="0x1F2B913E" />
   <string src="Sijaintitietojen hakeminen epäonnistui.&#xA;Sinun on yhdistettävä PS Vita -järjestelmä Internetiin tai siirryttävä ulkotiloihin, jossa häiriöitä on mahdollisimman vähän.&#xA;Ilman Internet-yhteyttä sijaintitietojen hakeminen voi kestää useita minuutteja." id="0xA249FC93" />
   <string src="Virhe on tapahtunut." id="msg_error_occurred" />
   <string src="Palvelin on tällä hetkellä pois käytöstä huoltotöiden vuoksi." id="msg_error_server_maintenance" />
-  <string src="Palvelua huolletaan parhaillaan." id="0xD679B275" />
+  <string src="Palvelua huolletaan parhaillaan." id="msg_error_this_service_maintenance" />
   <string src="Tämä palvelu ei ole saatavilla maassasi/alueellasi." id="msg_error_this_service_unavailable_your_country" />
   <string src="Ladataan..." id="0x7D0776AD" />
   <string src="Sijaintitiedot" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="Tietosuojakäytäntö" id="msg_pp" />
   <string src="Sulje ja käynnistä sovellus uudelleen." id="0xF0D8EAA1" />
   <string src="Yritä uudelleen" id="msg_retry_vb" />
-  <string src="Käynnistä" id="0xDB6A2C26" />
-  <string src="Tämän sovelluksen chat- ja viestitysominaisuuksien käyttöä ei sallita tilillesi." id="0xA1C22C6D" />
+  <string src="Käynnistä" id="msg_start_vb" />
+  <string src="Tämän sovelluksen chat- ja viestitysominaisuuksien käyttöä ei sallita tilillesi." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Kohteen [near] näytön asettelu on uudistettu ja käytettävyyttä on parannettu.&#xA;Ystävien tapahtumalista on siirretty LiveArea™ -näyttöön kohdassa [Ystävät]." id="0xD8971180" />
   <string src="Uutta versiossa %1" id="msg_update_new_features" />
   <string src="Odota hetki..." id="msg_wait" />

@@ -7,14 +7,14 @@
   <string src="Cancella tutto" id="msg_clear_all" />
   <string src="Continua" id="0xE575FEFD" />
   <string src="Hai trovato %1 oggetti di gioco!" id="0xBBFBA77B" />
-  <string src="I dati sono danneggiati." id="0x0176210C" />
+  <string src="I dati sono danneggiati." id="msg_error_data_corrupted" />
   <string src="Impossibile identificare la posizione attuale.&#xA;Riprova più tardi." id="0x2D81C553" />
   <string src="Impossibile caricare." id="0x963BE1C9" />
   <string src="Impossibile ottenere dati sulla posizione.&#xA;Devi connettere il sistema PS Vita a Internet.&#xA;&#xA;Impossibile ottenere i dati sulla posizione in zone senza servizi di ricerca Wi-Fi." id="0x1F2B913E" />
   <string src="Impossibile ottenere dati sulla posizione.&#xA;Devi connettere il sistema PS Vita a Internet o uscire all'aperto dove l'interferenza è minima.&#xA;L'ottenimento dei dati sulla posizione senza una connessione Internet potrebbe richiedere diversi minuti." id="0xA249FC93" />
   <string src="Si è verificato un errore." id="msg_error_occurred" />
   <string src="Il server è attualmente in manutenzione." id="msg_error_server_maintenance" />
-  <string src="Questo servizio è in fase di manutenzione." id="0xD679B275" />
+  <string src="Questo servizio è in fase di manutenzione." id="msg_error_this_service_maintenance" />
   <string src="Questo servizio non è disponibile in questo paese o in questa regione." id="msg_error_this_service_unavailable_your_country" />
   <string src="Caricamento in corso..." id="0x7D0776AD" />
   <string src="Dati sulla posizione" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="Informativa sulla privacy" id="msg_pp" />
   <string src="Chiudi e riavvia l'applicazione." id="0xF0D8EAA1" />
   <string src="Riprova" id="msg_retry_vb" />
-  <string src="Avvia" id="0xDB6A2C26" />
-  <string src="L'uso delle funzioni di chat e messaggistica di questa applicazione non è consentito per il tuo account." id="0xA1C22C6D" />
+  <string src="Avvia" id="msg_start_vb" />
+  <string src="L'uso delle funzioni di chat e messaggistica di questa applicazione non è consentito per il tuo account." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Il layout delle schermate di [near] è stato rivisto e la facilità di utilizzo è stata migliorata.&#xA;L'elenco delle attività per Amici è stato spostato nella schermata LiveArea™ di [Amici]." id="0xD8971180" />
   <string src="Nuove funzioni disponibili nella versione %1" id="msg_update_new_features" />
   <string src="Attendi..." id="msg_wait" />

@@ -26,7 +26,7 @@
   <string src="フレンド依頼をキャンセルできませんでした。" id="0xDF3A52EE" />
   <string src="これ以上のページは表示できません。" id="0x5B08C8FB" />
   <string src="このフレンド依頼はすでにキャンセルされています。" id="0xF30D6AE0" />
-  <string src="このフレンド依頼はすでに削除されています。" id="0xE26D5D0C" />
+  <string src="このフレンド依頼はすでに削除されています。" id="msg_error_friend_request_deleted" />
   <string src="これ以上のフレンドを追加できません。" id="0x42E7DEF4" />
   <string src="ゲームセッションに参加できませんでした。" id="0x09D0B5B8" />
   <string src="ゲームセッションに参加できませんでした。&#xA;ゲームセッションが満員です。" id="0xA92391CF" />
@@ -54,7 +54,7 @@
   <string src="中国語 - 繁体字" id="msg_language_cn_t" />
   <string src="ドイツ語" id="msg_language_de" />
   <string src="デンマーク語" id="msg_language_dk" />
-  <string src="英語" id="0xA7E3318F" />
+  <string src="英語" id="msg_language_en" />
   <string src="英語 (イギリス)" id="msg_language_en_uk" />
   <string src="英語 (アメリカ)" id="msg_language_en_us" />
   <string src="スペイン語 (スペイン)" id="0x5369E4E9" />

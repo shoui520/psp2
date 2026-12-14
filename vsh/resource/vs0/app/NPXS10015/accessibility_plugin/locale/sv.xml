@@ -37,13 +37,13 @@
   <string src="This is a sample of the text." id="msg_cc_sample" />
   <string src="Systemet kommer att stänga alla aktiva applikationer för att uppdatera inställningarna.&#xA;Vill du fortsätta?" id="0xD9C87BDD" />
   <string src="Textning för hörselskadade" id="msg_closed_captioning" />
-  <string src="Bekräfta" id="0x1D41314F" />
+  <string src="Bekräfta" id="msg_confirm_kakutei" />
   <string src="Cyan" id="msg_cyan" />
   <string src="Visa textning för hörselskadade beroende på innehåll" id="msg_display_cc_content_specified" />
   <string src="Teckensnitt %1" id="0x9DEBE345" />
   <string src="Grön" id="msg_green" />
   <string src="Magenta" id="msg_magenta" />
-  <string src="Flytta" id="0x86D7A92C" />
+  <string src="Flytta" id="msg_move_vb" />
   <string src="Röd" id="msg_red" />
   <string src="Återställ" id="msg_reset_vb" />
   <string src="Visa textning" id="msg_show_closed_captioning" />

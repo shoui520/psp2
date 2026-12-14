@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Følgende program bliver lukket." id="0xDBD996D0" />
+  <string src="Følgende program bliver lukket." id="msg_close_following_application" />
   <string src="Der er ingen gemte data, som kan bruges med dette program.&#xA;Hvis de gemte data, du vil bruge, findes på et PS Vita-kort, skal du vælge &quot;importer gemte data&quot;-ikonet på LiveArea™-skærmen." id="0x1B884F44" />
   <string src="Du skal indsætte et hukommelseskort i dette system for at udføre denne handling." id="0xF022D7C1" />
   <string src="Du skal indsætte et hukommelseskort i systemet for at bruge gemt data fra andre programmer." id="0x9A7F2947" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Change" id="0xC42E7497" />
+  <string src="Change" id="msg_change_vb" />
   <string src="Cannot access the memory card." id="0xC1DD3600" />
   <string src="Full" id="msg_full" />
   <string src="Hint" id="msg_hint" />
@@ -23,7 +23,7 @@
   <string src="" id="0x6C32A953" />
   <string src="" id="0x2C66955A" />
   <string src="Do you want to save this screenshot on the memory card?" id="0xA797D183" />
-  <string src="Saving...&#xA;Please wait." id="0x626B14CA" />
+  <string src="Saving...&#xA;Please wait." id="msg_saving_pls_wait" />
   <string src="Screen Mode" id="msg_screen_mode" />
   <string src="Screenshot" id="msg_screenshot" />
   <string src="Settings" id="msg_settings" />

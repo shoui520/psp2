@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Kobler til i ad hoc-modus...&#xA;Vennligst vent." id="0x4C07677E" />
-  <string src="Hvis du kobler til i ad hoc-modus, vil Internett-tilkoblingen bli avsluttet.&#xA;Vil du fortsette?" id="0x4F1234E4" />
-  <string src="Hvis du kobler til Internett, vil tilkoblingen i ad hoc-modus bli avsluttet.&#xA;Vil du fortsette?" id="0xC42F213A" />
+  <string src="Kobler til i ad hoc-modus...&#xA;Vennligst vent." id="msg_adhoc_connecting" />
+  <string src="Hvis du kobler til i ad hoc-modus, vil Internett-tilkoblingen bli avsluttet.&#xA;Vil du fortsette?" id="msg_connect_adhoc_conf" />
+  <string src="Hvis du kobler til Internett, vil tilkoblingen i ad hoc-modus bli avsluttet.&#xA;Vil du fortsette?" id="msg_connect_internet_conf" />
   <string src="Kobler til PlayStation™Network...&#xA;Vennligst vent." id="0xCE443D25" />
   <string src="Dette innholdet er ikke tilgjengelig på grunn av aldersgrense." id="0xC5C27BF9" />
   <string src="Opprett en PlayStation™Network-konto." id="0xA1C23453" />
-  <string src="Vil du slå på [Wi-Fi] for å bruke nettverksfunksjonene?" id="0xDB05B3A9" />
+  <string src="Vil du slå på [Wi-Fi] for å bruke nettverksfunksjonene?" id="msg_wifi_on_conf" />
 </stringset>

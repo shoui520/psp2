@@ -7,7 +7,7 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="설정을 변경하기 위해 사용중인 모든 애플리케이션을 종료합니다.&#xA;계속하시겠습니까?" id="0xD9C87BDD" />
   <string src="모두 해제" id="msg_clear_all" />
-  <string src="선택한 단어를 삭제합니다." id="0xC499B57E" />
+  <string src="선택한 단어를 삭제합니다." id="msg_delete_term_conf" />
   <string src="2 글자 이상 입력해 주십시오." id="0xDF0385D6" />
   <string src="일부 단어를 삭제하지 못했습니다." id="0x55820903" />
   <string src="단어가 없습니다." id="0x8C66164B" />
@@ -62,7 +62,7 @@
   <string src="Русский" id="msg_system_language_ru" />
   <string src="Svenska" id="msg_system_language_se" />
   <string src="Türkçe" id="msg_system_language_tr" />
-  <string src="単語" id="0x37B31096" />
-  <string src="よみ" id="0x013E66FF" />
+  <string src="単語" id="msg_tango" />
+  <string src="よみ" id="msg_yomi" />
   <string src="注音" id="msg_zhuyin" />
 </stringset>

@@ -10,5 +10,5 @@
   <string src="Avisos del operador" id="msg_operator_notices" />
   <string src="Se ha insertado la tarjeta SIM.&#xA;Debes apagar el sistema antes de insertar o extraer la tarjeta SIM.&#xA;&#xA;El sistema se reiniciará." id="0x66BE45EC" />
   <string src="Iniciar [Operador de red]" id="msg_start_network_operator" />
-  <string src="Debes actualizar el firmware de red móvil." id="0x28EA9350" />
+  <string src="Debes actualizar el firmware de red móvil." id="msg_update_mobile_network_firmware" />
 </stringset>

@@ -8,7 +8,7 @@
   <string src="アクセスポイントの[AOSSボタン]をAOSSランプが点滅するまで長押ししてください。&#xA;2分以内にボタンを押さない場合は自動的にキャンセルされます。" id="0x04FCB32B" />
   <string src="アクセスポイント" id="msg_ap" />
   <string src="登録されているアクセスポイントと周辺のアクセスポイントを表示します。" id="msg_ap_info" />
-  <string src="アクセスポイントのパスワードを入力してください。" id="0x8C361518" />
+  <string src="アクセスポイントのパスワードを入力してください。" id="msg_ap_password_enter" />
   <string src="登録しました。" id="0xA1A3E3D7" />
   <string src="登録しました。&#xA;アクセスポイントが再起動します。アクセスポイントの準備ができるまでに時間がかかることがあります。" id="0xA99C2AAB" />
   <string src="自動" id="msg_automatic" />
@@ -21,16 +21,16 @@
   <string src="LANケーブルを本機に接続してください。" id="0x25D12C74" />
   <string src="接続" id="msg_connect_vb" />
   <string src="接続しています。 (%1)" id="msg_connected" />
-  <string src="アドホックモードで接続しています。" id="0xB067F014" />
+  <string src="アドホックモードで接続しています。" id="msg_connected_adhoc" />
   <string src="接続中です... (%1)" id="msg_connecting" />
-  <string src="アクセスポイントに接続中です..." id="0xC692B45C" />
+  <string src="アクセスポイントに接続中です..." id="msg_connecting_ap" />
   <string src="接続方法" id="msg_connection_method" />
   <string src="通信速度(ダウンロード)*" id="msg_connection_speed_download" />
-  <string src="* 通信速度の結果は予測値です。" id="0x5A46D2FC" />
+  <string src="* 通信速度の結果は予測値です。" id="msg_connection_speed_indemnity" />
   <string src="通信速度(アップロード)*" id="msg_connection_speed_upload" />
-  <string src="接続テストが完了しました。" id="0x648AF0AF" />
+  <string src="接続テストが完了しました。" id="msg_connection_test_completed" />
   <string src="デフォルトゲートウェイ" id="msg_default_gateway" />
-  <string src="このアクセスポイントを削除します。" id="0xE34F6AFB" />
+  <string src="このアクセスポイントを削除します。" id="msg_delete_this_ap_conf" />
   <string src="DHCPホスト名" id="msg_dhcp_host_name" />
   <string src="DNS設定" id="msg_dns_settings" />
   <string src="このアクセスポイントに自動で接続しない" id="msg_do_not_connect_ap_automatically" />
@@ -49,7 +49,7 @@
   <string src="入力した内容が正しくありません。&#xA;%1から%2までの数字を入力してください。" id="0x41AC2D86" />
   <string src="入力した内容が正しくありません。&#xA;パスワードは16進数(0～9、a～f、A～F)を使った10文字または26文字か、ASCII文字(英字、数字、記号)を使った5文字か13文字です。" id="0xEB96F41C" />
   <string src="入力した内容が正しくありません。&#xA;パスワードは16進数(0～9、a～f、A～F)を使った64文字か、ASCII文字(英字、数字、記号)を使った8～63文字です。" id="0xC3E0306A" />
-  <string src="無効な文字が入力されています。" id="0xD25537E8" />
+  <string src="無効な文字が入力されています。" id="msg_error_invalid_character" />
   <string src="無効な文字が入力されています。&#xA;ASCII文字(英字、数字、記号)を使ってください。" id="0xF28B37FB" />
   <string src="無効な文字が入力されています。&#xA;数字とドット(.)を使ってください。" id="0x8AEB7905" />
   <string src="時間内にIPアドレスを取得できませんでした。" id="0xF2A5DACD" />
@@ -82,15 +82,15 @@
   <string src="名前" id="msg_name" />
   <string src="名前:" id="0x6CB9864E" />
   <string src="NATタイプ" id="msg_nat_type" />
-  <string src="NATタイプがタイプ3の場合、本機のネットワーク機能が制限される可能性があります。詳しくはユーザーズガイドをご覧ください。" id="0xAC3B04D3" />
+  <string src="NATタイプがタイプ3の場合、本機のネットワーク機能が制限される可能性があります。詳しくはユーザーズガイドをご覧ください。" id="msg_nat_type3_info" />
   <string src="ネットワーク" id="msg_network" />
   <string src="次へ" id="msg_next" />
   <string src="なし" id="msg_none" />
-  <string src="接続していません。&#xA;[機内モード]がオンになっています。" id="0x72209FA4" />
-  <string src="接続していません。&#xA;登録されているアクセスポイントに接続できません。" id="0x2B061434" />
+  <string src="接続していません。&#xA;[機内モード]がオンになっています。" id="msg_not_connected_airplanemode" />
+  <string src="接続していません。&#xA;登録されているアクセスポイントに接続できません。" id="msg_not_connected_ap_not_found" />
   <string src="接続していません" id="0xF8D7E8CF" />
   <string src="IPアドレス取得" id="msg_obtain_ipaddress" />
-  <string src="IPアドレスを取得中です..." id="0xDF322BF4" />
+  <string src="IPアドレスを取得中です..." id="msg_obtaining_ipaddress" />
   <string src="オフ" id="msg_off" />
   <string src="PINコード:" id="0x2C798777" />
   <string src="ポート" id="msg_port" />
@@ -104,7 +104,7 @@
   <string src="らくらく無線スタート®" id="msg_rakurakuwlanstart" />
   <string src="アクセスポイントの[らくらくスタートボタン]をPOWERランプが[緑]に点滅するまで長押ししてください。&#xA;1分以内にボタンを押さない場合は自動的にキャンセルされます。&#xA;※[らくらくスタートボタン]のない製品との接続方法は、その製品の取扱説明書をご覧ください。" id="0x8EB2ABD7" />
   <string src="もう一度[らくらくスタートボタン]を押してください。POWERランプが[オレンジ]に点灯するまで長押ししてください。&#xA;30秒以内にボタンを押さない場合は自動的にキャンセルされます。&#xA;※[らくらくスタートボタン]のない製品との接続方法は、その製品の取扱説明書をご覧ください。" id="0xEA9809F3" />
-  <string src="お使いのルーターはIPフラグメントパケットに対応していない可能性があり、本機の一部のネットワーク機能が制限されます。詳しくはルーターメーカーにお問い合わせください。" id="0xC51B5D1B" />
+  <string src="お使いのルーターはIPフラグメントパケットに対応していない可能性があり、本機の一部のネットワーク機能が制限されます。詳しくはルーターメーカーにお問い合わせください。" id="msg_router_no_ipfragments_info" />
   <string src="アクセスポイントを自動で登録する" id="msg_save_ap_automatically" />
   <string src="アクセスポイントを手動で登録する" id="msg_save_ap_manually" />
   <string src="検索中です..." id="msg_searching" />
@@ -120,7 +120,7 @@
   <string src="サブネットマスク" id="msg_subnetmask" />
   <string src="成功" id="msg_successful" />
   <string src="★ USB Ethernet" id="msg_tool_usb_ethernet" />
-  <string src="タイプ %1" id="0xE1E9CDFA" />
+  <string src="タイプ %1" id="msg_type_variable" />
   <string src="%1 kbps" id="0x47630BD7" />
   <string src="%1 Mbps" id="0x7D3C5C5A" />
   <string src="使用する" id="msg_use" />
@@ -131,10 +131,10 @@
   <string src="WEP" id="msg_wep" />
   <string src="Wi-Fi" id="msg_wifi" />
   <string src="Wi-Fi設定" id="msg_wifi_settings" />
-  <string src="WPA2-PSK (AES)" id="0x4820E8AD" />
-  <string src="WPA2-PSK (TKIP)" id="0xCE8D3F9E" />
-  <string src="WPA-PSK (AES)" id="0x26D7BDCB" />
-  <string src="WPA-PSK (TKIP)" id="0xF3A9C70C" />
+  <string src="WPA2-PSK (AES)" id="msg_wpa2psk_aes" />
+  <string src="WPA2-PSK (TKIP)" id="msg_wpa2psk_tkip" />
+  <string src="WPA-PSK (AES)" id="msg_wpapsk_aes" />
+  <string src="WPA-PSK (TKIP)" id="msg_wpapsk_tkip" />
   <string src="WPA-PSK / WPA2-PSK" id="msg_wpapsk_wpa2psk" />
   <string src="WPS" id="msg_wps" />
   <string src="アクセスポイントのWPSボタンを押してください。&#xA;2分以内にボタンを押さない場合は、登録がキャンセルされます。" id="0xE95A0234" />

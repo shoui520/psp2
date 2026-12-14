@@ -8,7 +8,7 @@
   <string src="Der er opstået en fejl.&#xA;Kan ikke vise visse programmer." id="0x6208FEB0" />
   <string src="Du skal opdatere systemsoftwaren for at bruge dette hukommelseskort.&#xA;&#xA;Du kan imidlertid bruge dette hukommelseskort sammen med systemet, hvis du formaterer det. For at formatere hukommelseskortet skal du gå til hjemmeskærm og vælg [Indstillinger] &gt; [Format] &gt; [Formater et hukommelseskort]." id="0x1FE56E02" />
   <string src="Alle data på hukommelseskortet vil blive slettet.&#xA;Er du sikker på, at du ønsker at fortsætte?" id="0xBFC9F606" />
-  <string src="Format" id="0x7C91B1AA" />
+  <string src="Format" id="msg_format_vb" />
   <string src="Formatering udført.&#xA;Systemet genstartes." id="0xDBCD0C43" />
   <string src="Formaterer...&#xA;Fjern ikke hukommelseskortet eller sluk for systemet." id="0xA5B3C266" />
   <string src="Placeringen til at gemme data for dette system vil blive ændret fra det interne hukommelseskort til det flytbare hukommelseskort." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="For at bruge dette hukommelseskort sammen med systemet skal du knytte systemet til den konto, der er knyttet til hukommelseskortet, og derefter genstarte systemet." id="0x9B588507" />
   <string src="Gendanner database...&#xA;Sluk venligst ikke for systemet." id="msg_rebuilding_database_do_not_power_off" />
   <string src="For at tilknytte kontoen skal du gå til hjemmeskærm og vælge [Indstillinger] &gt; [PlayStation™Network]." id="0xE9E96D14" />
-  <string src="%1 sekunder tilbage" id="0x95954687" />
+  <string src="%1 sekunder tilbage" id="msg_seconds_left_variable" />
   <string src="Overfører data...&#xA;Når overførslen er fuldført, vil systemet automatisk genstarte." id="0xC26807BB" />
   <string src="Opdaterer database...&#xA;Sluk venligst ikke for systemet." id="0xBD7F478E" />
-  <string src="Er dette din konto?" id="0xEA6B1DF5" />
+  <string src="Er dette din konto?" id="msg_your_account_conf" />
 </stringset>

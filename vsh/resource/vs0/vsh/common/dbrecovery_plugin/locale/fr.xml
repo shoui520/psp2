@@ -8,7 +8,7 @@
   <string src="Une erreur est survenue.&#xA;Impossible d'afficher certaines applications." id="0x6208FEB0" />
   <string src="Pour utiliser cette carte mémoire, vous devez mettre à jour le logiciel système.&#xA;&#xA;Vous pourrez cependant utiliser cette carte mémoire avec ce système en la formatant. Pour formater la carte mémoire, allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Formater] &gt; [Formater la carte mémoire]." id="0x1FE56E02" />
   <string src="Toutes les données de la carte mémoire vont être supprimées.&#xA;Voulez-vous vraiment continuer ?" id="0xBFC9F606" />
-  <string src="Formater" id="0x7C91B1AA" />
+  <string src="Formater" id="msg_format_vb" />
   <string src="Formatage terminé.&#xA;Ce système va redémarrer." id="0xDBCD0C43" />
   <string src="Formatage en cours...&#xA;Ne pas retirer la carte mémoire ni éteindre le système." id="0xA5B3C266" />
   <string src="L'emplacement de sauvegarde des données de ce système passera de la carte mémoire interne à la carte mémoire amovible." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="Pour utiliser cette carte mémoire avec ce système, associez-le avec le compte associé à la carte mémoire, puis redémarrez-le." id="0x9B588507" />
   <string src="Reconstruction de la base de données...&#xA;Ne pas éteindre le système." id="msg_rebuilding_database_do_not_power_off" />
   <string src="Pour associer le compte, allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [PlayStation™Network]." id="0xE9E96D14" />
-  <string src="%1 secondes restantes" id="0x95954687" />
+  <string src="%1 secondes restantes" id="msg_seconds_left_variable" />
   <string src="Transfert des données en cours...&#xA;Une fois le transfert terminé, ce système redémarrera automatiquement." id="0xC26807BB" />
   <string src="Mise à jour de la base de données...&#xA;Ne pas éteindre le système." id="0xBD7F478E" />
-  <string src="Ce compte vous appartient-il ?" id="0xEA6B1DF5" />
+  <string src="Ce compte vous appartient-il ?" id="msg_your_account_conf" />
 </stringset>

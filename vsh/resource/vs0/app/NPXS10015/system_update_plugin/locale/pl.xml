@@ -5,7 +5,7 @@
   <string src="Wstecz" id="msg_back" />
   <string src="Niski poziom naładowania baterii.&#xA;Podłącz zasilacz prądu zmiennego, a następnie poczekaj na naładowanie baterii.&#xA;&#xA;Aktualizowanie rozpocznie się automatycznie, gdy poziom naładowania baterii będzie wystarczający do przeprowadzenia aktualizacji." id="0x341316A3" />
   <string src="Czy chcesz anulować tę aktualizację?" id="msg_cancel_update_conf" />
-  <string src="Czy chcesz anulować tę aktualizację?&#xA;Jeśli operacja zostanie anulowana, przy następnej aktualizacji system rozpocznie pobieranie od tego miejsca." id="0xCBDE9351" />
+  <string src="Czy chcesz anulować tę aktualizację?&#xA;Jeśli operacja zostanie anulowana, przy następnej aktualizacji system rozpocznie pobieranie od tego miejsca." id="msg_cancel_update_conf_next_time" />
   <string src="System zamknie wszystkie używane aplikacje.&#xA;Czy chcesz kontynuować?" id="msg_close_applications_conf" />
   <string src="Podłącz komputer PC do Internetu." id="msg_connect_pc_internet" />
   <string src="Podłącz system PS3™ do Internetu." id="0xBBBB4C20" />
@@ -14,16 +14,16 @@
   <string src="System jest połączony przy użyciu sieci telefonii komórkowej.&#xA;W celu pobrania większej zawartości zalecane jest użycie sieci Wi-Fi." id="0xC3906886" />
   <string src="Kopiowanie...&#xA;Po ukończeniu kopiowania system zostanie automatycznie uruchomiony ponownie, a następnie zostanie zainstalowane nowe oprogramowanie systemu." id="msg_copying_updatefile" />
   <string src="Aby uzyskać szczegółowe informacje na ten temat, odwiedź witrynę firmy Sony Interactive Entertainment." id="msg_detailed_information_sce_site" />
-  <string src="Pobieranie...&#xA;Po ukończeniu pobierania system zostanie automatycznie ponownie uruchomiony, a następnie zostanie zainstalowane nowe oprogramowanie systemu." id="0xBDB92A3B" />
+  <string src="Pobieranie...&#xA;Po ukończeniu pobierania system zostanie automatycznie ponownie uruchomiony, a następnie zostanie zainstalowane nowe oprogramowanie systemu." id="msg_downloading_updatefile" />
   <string src="Niski poziom naładowania baterii.&#xA;Przed wykonaniem aktualizacji należy podłączyć zasilacz prądu zmiennego i naładować baterię." id="0xC7E36C83" />
   <string src="Plik na karcie PS Vita jest uszkodzony." id="0x33045A31" />
   <string src="Nie można uzyskać dostępu do karty PS Vita." id="0x97F5C722" />
   <string src="Nie włożono prawidłowo karty PS Vita.&#xA;Włóż ponownie kartę PS Vita." id="0xF1032ABE" />
   <string src="Nie włożono karty PS Vita." id="0x45CEF25C" />
   <string src="Zainstaluj następującą aplikację na komputerze PC." id="0xACC0CCC8" />
-  <string src="Nie można ukończyć aktualizacji." id="0xCC058FD1" />
-  <string src="Nie można ukończyć aktualizacji.&#xA;Gdy system zostanie automatycznie ponownie uruchomiony, spróbuj zaktualizować go ponownie." id="0xE5058F4E" />
-  <string src="Tej wersji oprogramowania systemu nie można używać z tym systemem." id="0x5E4B250A" />
+  <string src="Nie można ukończyć aktualizacji." id="msg_error_update_failed" />
+  <string src="Nie można ukończyć aktualizacji.&#xA;Gdy system zostanie automatycznie ponownie uruchomiony, spróbuj zaktualizować go ponownie." id="msg_error_update_failed_try_again" />
+  <string src="Tej wersji oprogramowania systemu nie można używać z tym systemem." id="msg_error_updatefile_wrong_region" />
   <string src="Aktualizacja oprogramowania układowego" id="msg_firmware_update" />
   <string src="Wyjęto kartę systemu PS Vita." id="0x96F41016" />
   <string src="Pozostało %1 min" id="msg_minutes_left_variable" />
@@ -32,7 +32,7 @@
   <string src="Dalej" id="msg_next" />
   <string src="Nie akceptuję" id="msg_not_accept" />
   <string src="Jest wymagana karta PS Vita zawierająca plik aktualizacji w wersji %1 lub nowszej." id="0x39497B68" />
-  <string src="Pozostało %1 s" id="0x95954687" />
+  <string src="Pozostało %1 s" id="msg_seconds_left_variable" />
   <string src="Aktualizacja systemu" id="msg_system_update" />
   <string src="Cannot find the file." id="0x435B898B" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
@@ -42,7 +42,7 @@
   <string src="Update Using Storage Media" id="msg_tool_update_using_storage_media" />
   <string src="Czy chcesz zaktualizować oprogramowanie systemu?&#xA;&#xA;Podczas przeprowadzania instalacji nie należy wyłączać systemu. Może to spowodować uszkodzenie systemu.&#xA;Po rozpoczęciu instalacji nie można przywrócić poprzedniej wersji oprogramowania systemu." id="msg_update_conf" />
   <string src="Zaktualizuj z karty PS Vita" id="msg_update_gc" />
-  <string src="Zainstalowana jest już nowsza wersja oprogramowania systemu." id="0xB9D7EBB1" />
+  <string src="Zainstalowana jest już nowsza wersja oprogramowania systemu." id="msg_update_later_ver" />
   <string src="Najnowsza wersja oprogramowania systemu jest już zainstalowana." id="msg_update_latest_ver" />
   <string src="Czy chcesz zaktualizować oprogramowanie układowe sieci telefonii komórkowej?" id="0xF68F828D" />
   <string src="Pobieranie...&#xA;Po ukończeniu pobierania system zostanie automatycznie ponownie uruchomiony, a następnie zostanie zainstalowane nowe oprogramowanie układowe." id="0x22CE828A" />
@@ -59,5 +59,5 @@
   <string src="Aktualizuj poprzez sieć Wi-Fi/sieć telefonii komórkowej" id="msg_update_wifi_mn_jp" />
   <string src="Pobrano następujący plik aktualizacji.&#xA;Czy chcesz zaktualizować oprogramowanie systemu za pomocą tego pliku aktualizacji?" id="0x1F1A3C4E" />
   <string src="Wersja %1" id="msg_version_variable" />
-  <string src="Czy chcesz włączyć sieć [Wi-Fi], aby korzystać z funkcji sieciowych?" id="0xDB05B3A9" />
+  <string src="Czy chcesz włączyć sieć [Wi-Fi], aby korzystać z funkcji sieciowych?" id="msg_wifi_on_conf" />
 </stringset>

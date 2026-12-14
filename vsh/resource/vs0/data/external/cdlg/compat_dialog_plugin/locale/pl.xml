@@ -70,7 +70,7 @@
   <string src="Bieżąca gra zostanie zresetowana, a następnie zostanie uruchomiony dysk %1." id="0xE09DA907" />
   <string src="Prawy drążek" id="msg_right_stick" />
   <string src="Czy chcesz zapisać ten zrzut ekranu na karcie pamięci?" id="0xA797D183" />
-  <string src="Zapisywanie...&#xA;Czekaj." id="0x626B14CA" />
+  <string src="Zapisywanie...&#xA;Czekaj." id="msg_saving_pls_wait" />
   <string src="Tryb ekranu" id="msg_screen_mode" />
   <string src="Zrzut ekranu" id="msg_screenshot" />
   <string src="Wybierz przycisk." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="Nie można zamienić dysków.&#xA;W grze nie został wyświetlony komunikat o konieczności zamiany dysku. Aby rozpocząć grę na innym dysku, wybierz polecenie [Zresetuj grę]." id="0xC9FBAEA6" />
   <string src="Nie można zamienić dysków.&#xA;Aby rozpocząć grę na innym dysku, wybierz polecenie [Zresetuj grę]." id="0xDC48BDF1" />
   <string src="Przełącz tryby" id="0xBA0FB414" />
-  <string src="Czy chcesz zastąpić zapisane dane?" id="0x5DA6CA98" />
+  <string src="Czy chcesz zastąpić zapisane dane?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Dostosowanie głośności" id="msg_volume_adjustment" />
   <string src="Powiększenie" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

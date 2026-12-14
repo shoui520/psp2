@@ -14,5 +14,5 @@
   <string src="Sletter ... &#xA;Sluk venligst ikke for systemet." id="0xEE22330E" />
   <string src="Du kan opdatere igen om &#xA;1 minut." id="0xA941CAAA" />
   <string src="Du kan opdatere igen efter &#xA;%1 minutter." id="0x1B6607E5" />
-  <string src="Start" id="0xDB6A2C26" />
+  <string src="Start" id="msg_start_vb" />
 </stringset>

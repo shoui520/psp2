@@ -25,7 +25,7 @@
   <string src="PS4™にログインできませんでした。&#xA;同時にPS4™にログインできるのは4人だけです。" id="0x7315D978" />
   <string src="電源がオンです" id="msg_powered_on" />
   <string src="PS4™で[設定] &gt; [リモートプレイ接続設定] &gt; [機器を登録する]を選んで、表示される番号を以下のボックスに入力してください。" id="0x48C77813" />
-  <string src="登録" id="0x2225E0F2" />
+  <string src="登録" id="msg_register_vb" />
   <string src="登録中です..." id="0xF83D2B89" />
   <string src="PS4™を検索中です..." id="msg_searching_ps4" />
   <string src="PS4™が見つかりません。" id="0x2042087F" />

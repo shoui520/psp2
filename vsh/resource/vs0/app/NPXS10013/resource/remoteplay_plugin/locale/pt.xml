@@ -151,7 +151,7 @@
   <string src="No sistema PS4™, selecione [Definições] &gt; [Definições de ligação da Reprodução remota] &gt; [Adicionar dispositivo] e introduza o número apresentado no campo a seguir." id="0x48C77813" />
   <string src="Alta" id="msg_quality_high" />
   <string src="Painel tátil traseiro" id="msg_rear_touch_pad" />
-  <string src="Registar" id="0x2225E0F2" />
+  <string src="Registar" id="msg_register_vb" />
   <string src="A registar..." id="0xF83D2B89" />
   <string src="Reprodução remota" id="msg_remote_play" />
   <string src="Não foi possível ligar ao sistema PS4™.&#xA;Para iniciar a Reprodução remota, feche as aplicações e funcionalidades no sistema PS4™ que não é possível utilizar com a Reprodução remota." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="Alta (720p)" id="0x24F1BCFB" />
   <string src="Baixa (360p)" id="0xA62E5364" />
   <string src="Padrão (540p)" id="0xD33C9F72" />
-  <string src="Se restaurar as definições, as definições desta aplicação serão repostas para os valores predefinidos." id="0xCD11DFE0" />
+  <string src="Se restaurar as definições, as definições desta aplicação serão repostas para os valores predefinidos." id="msg_restore_application_settings_info" />
   <string src="Restaurar definições" id="msg_restore_settings" />
-  <string src="Restaurar" id="0xC87291EE" />
-  <string src="Restauro concluído." id="0xCC9C1DF9" />
+  <string src="Restaurar" id="msg_restore_vb" />
+  <string src="Restauro concluído." id="msg_restored" />
   <string src="A pesquisa foi ignorada. Tem de registar manualmente o sistema PS4™ neste sistema.&#xA;&#xA;No sistema PS4™, selecione [Definições] &gt; [Definições de ligação da Reprodução remota] &gt; [Adicionar dispositivo] e introduza o número apresentado no campo a seguir." id="0x9ADC864B" />
   <string src="A pesquisar o sistema PS4™..." id="msg_searching_ps4" />
   <string src="A pesquisar na proximidade..." id="0x19551EC9" />

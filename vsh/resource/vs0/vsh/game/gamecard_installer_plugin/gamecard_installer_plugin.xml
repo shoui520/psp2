@@ -42,8 +42,8 @@
       <textobj font_size="28" bold="0" color="1, 1, 1, 1" word_wrap="0" ellipsis="1" shadow="0" id="textobj" />
     </style_text>
     <style_button id="button_style_close" bg_obj="bg_obj" glow_obj="glow_obj">
-      <planeobj texture0="0x11C027F5" id="bg_obj" />
-      <planeobj texture0="0xF5B88E4A" blend="2" id="glow_obj" />
+      <planeobj texture0="_common_texture_close_button" id="bg_obj" />
+      <planeobj texture0="_common_texture_close_button_glow" blend="2" id="glow_obj" />
     </style_button>
     <style_list_item bg_obj="bg_obj" id="0x2CAB56AF">
       <planeobj color="1, 1, 1, 1" id="bg_obj" />
@@ -143,10 +143,10 @@
     <template id="0x9AC337E5">
       <dialog style="_common_default_style_dialog" exclusive_list="base_frame,base_fill" id="dialog_base">
         <layout_dialog min_size="620, 240" layout_type="0" adjust="0, 0" size="620, 0" />
-        <plane id="base_frame" texture="0x60501E4B">
+        <plane id="base_frame" texture="_common_texture_dialog_frame">
           <layout_hint adjust="1, 1" />
         </plane>
-        <plane style="_common_style_plane_dialog" id="base_fill" texture="0x65FE4933">
+        <plane style="_common_style_plane_dialog" id="base_fill" texture="_common_texture_dialog_fill_white">
           <layout_hint adjust="1, 1" />
         </plane>
       </dialog>
@@ -154,10 +154,10 @@
     <template id="0x81B9F4C1">
       <dialog style="_common_default_style_dialog" exclusive_list="base_frame,base_fill" id="dialog_base">
         <layout_dialog min_size="690, 340" layout_type="0" adjust="0, 0" size="690, 0" />
-        <plane id="base_frame" texture="0x60501E4B">
+        <plane id="base_frame" texture="_common_texture_dialog_frame">
           <layout_hint adjust="1, 1" />
         </plane>
-        <plane style="_common_style_plane_dialog" id="base_fill" texture="0x65FE4933">
+        <plane style="_common_style_plane_dialog" id="base_fill" texture="_common_texture_dialog_fill_white">
           <layout_hint adjust="1, 1" />
         </plane>
       </dialog>
@@ -165,10 +165,10 @@
     <template id="0xE3650494">
       <dialog style="_common_default_style_dialog" exclusive_list="base_frame,base_fill" id="dialog_base">
         <layout_dialog min_size="760, 440" layout_type="0" adjust="0, 0" size="760, 0" />
-        <plane id="base_frame" texture="0x60501E4B">
+        <plane id="base_frame" texture="_common_texture_dialog_frame">
           <layout_hint adjust="1, 1" />
         </plane>
-        <plane style="_common_style_plane_dialog" id="base_fill" texture="0x65FE4933">
+        <plane style="_common_style_plane_dialog" id="base_fill" texture="_common_texture_dialog_fill_white">
           <layout_hint adjust="1, 1" />
         </plane>
       </dialog>
@@ -184,9 +184,9 @@
         <text style="0x96BCB184" id="dialog_text1">
           <layout_hint align="1, 1" adjust="0, 2" pos="-131, -12" size="384, 32" />
         </text>
-        <progressbar style="_common_default_style_progressbar" label_pos_mode="4" id="0x8EED7923" w_label="0xEAFA0A2F" signal_anim="1">
+        <progressbar style="_common_default_style_progressbar" label_pos_mode="4" id="dialog_progressbar1" w_label="dialog_progressbar_text" signal_anim="1">
           <layout_hint pos="0, -43" size="506, 30" />
-          <text style="_common_style_text_progressbar_label" id="0xEAFA0A2F">
+          <text style="_common_style_text_progressbar_label" id="dialog_progressbar_text">
             <layout_hint adjust="2, 2" />
           </text>
         </progressbar>
@@ -203,9 +203,9 @@
         <text style="0x96BCB184" id="dialog_text1">
           <layout_hint align="1, 1" adjust="0, 2" pos="-131, 22" size="384, 32" />
         </text>
-        <progressbar style="_common_default_style_progressbar" label_pos_mode="4" id="0x8EED7923" w_label="0xEAFA0A2F" signal_anim="1">
+        <progressbar style="_common_default_style_progressbar" label_pos_mode="4" id="dialog_progressbar1" w_label="dialog_progressbar_text" signal_anim="1">
           <layout_hint pos="0, -73" size="506, 30" />
-          <text style="_common_style_text_progressbar_label" id="0xEAFA0A2F">
+          <text style="_common_style_text_progressbar_label" id="dialog_progressbar_text">
             <layout_hint adjust="2, 2" />
           </text>
         </progressbar>
@@ -257,9 +257,9 @@
         <text style="0x6079B357" id="dialog_text1">
           <layout_hint align="0, 1" adjust="0, 2" pos="0, -52" size="384, 32" />
         </text>
-        <progressbar style="_common_default_style_progressbar" label_pos_mode="4" id="0x8EED7923" w_label="0xEAFA0A2F" signal_anim="1">
+        <progressbar style="_common_default_style_progressbar" label_pos_mode="4" id="dialog_progressbar1" w_label="dialog_progressbar_text" signal_anim="1">
           <layout_hint pos="0, -83" size="506, 30" />
-          <text style="_common_style_text_progressbar_label" id="0xEAFA0A2F">
+          <text style="_common_style_text_progressbar_label" id="dialog_progressbar_text">
             <layout_hint adjust="2, 2" />
           </text>
         </progressbar>
@@ -279,9 +279,9 @@
         <text style="0x6079B357" id="dialog_text1">
           <layout_hint align="0, 1" adjust="0, 2" pos="0, -52" size="384, 32" />
         </text>
-        <progressbar style="_common_default_style_progressbar" label_pos_mode="4" id="0x8EED7923" w_label="0xEAFA0A2F" signal_anim="1">
+        <progressbar style="_common_default_style_progressbar" label_pos_mode="4" id="dialog_progressbar1" w_label="dialog_progressbar_text" signal_anim="1">
           <layout_hint pos="0, -83" size="506, 30" />
-          <text style="_common_style_text_progressbar_label" id="0xEAFA0A2F">
+          <text style="_common_style_text_progressbar_label" id="dialog_progressbar_text">
             <layout_hint adjust="2, 2" />
           </text>
         </progressbar>
@@ -303,7 +303,7 @@
         <layout_box layout_type="1" bottom_margin="24" top_margin="16" id="default" />
         <template_ref id="dialog_title" template="_common_template_dialog_title" />
         <template_ref id="dialog_view_box" template="0x099748D5" />
-        <button style="_common_default_style_dialog_button" id="0x5049F5E4">
+        <button style="_common_default_style_dialog_button" id="dialog_button1">
           <layout_hint adjust="2, 2" id="default" />
         </button>
       </box>
@@ -336,14 +336,14 @@
       </group>
       <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
         <layout_box bottom_margin="12" adjust="0, 1" size="736, 258" />
-        <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="0x4112D880" id="dialog_view" snap_anim_time="0">
+        <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="vertical_scroll_bar" id="dialog_view" snap_anim_time="0">
           <layout_hint adjust="0, 1" size="736, 0" />
-          <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+          <scrollbar style="_common_default_style_scrollbar" id="vertical_scroll_bar" scroll_type="0">
             <layout_hint size="5, 0" />
           </scrollbar>
           <box style="_common_default_style_dialog_box" id="dialog_view_box">
             <layout_box bottom_margin="26" space="10" align="0, 2" top_margin="26" adjust="1, 2" layout_type="1" />
-            <text style="0x67F05A01" id="dialog_text1">
+            <text style="_common_style_dialog_text" id="dialog_text1">
               <layout_hint adjust="0, 2" pos="0, 96" size="660, 0" />
             </text>
           </box>
@@ -365,14 +365,14 @@
       </group>
       <box style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation" id="dialog_view_gradation">
         <layout_box bottom_margin="12" adjust="0, 1" size="736, 258" />
-        <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="0x4112D880" id="dialog_view" snap_anim_time="0">
+        <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="vertical_scroll_bar" id="dialog_view" snap_anim_time="0">
           <layout_hint adjust="0, 1" size="736, 0" />
-          <scrollbar style="_common_default_style_scrollbar" id="0x4112D880" scroll_type="0">
+          <scrollbar style="_common_default_style_scrollbar" id="vertical_scroll_bar" scroll_type="0">
             <layout_hint size="5, 0" />
           </scrollbar>
           <box style="_common_default_style_dialog_box" id="dialog_view_box">
             <layout_box bottom_margin="26" space="10" align="0, 2" top_margin="26" adjust="1, 2" layout_type="1" />
-            <text style="0x67F05A01" id="dialog_text1">
+            <text style="_common_style_dialog_text" id="dialog_text1">
               <layout_hint adjust="0, 2" pos="0, 96" size="660, 0" />
             </text>
           </box>

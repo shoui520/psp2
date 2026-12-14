@@ -7,14 +7,14 @@
   <string src="Alles löschen" id="msg_clear_all" />
   <string src="Fortfahren" id="0xE575FEFD" />
   <string src="Du hast %1 Spielobjekte gefunden!" id="0xBBFBA77B" />
-  <string src="Die Daten sind defekt." id="0x0176210C" />
+  <string src="Die Daten sind defekt." id="msg_error_data_corrupted" />
   <string src="Identifizierung des aktuellen Standorts gescheitert.&#xA;Bitte später erneut versuchen." id="0x2D81C553" />
   <string src="Laden gescheitert." id="0x963BE1C9" />
   <string src="Abrufen von Standortdaten gescheitert.&#xA;Sie müssen das PS Vita-System mit dem Internet verbinden.&#xA;&#xA;Standortdaten können in Gegenden ohne Wi-Fi-Standortdienste nicht abgerufen werden." id="0x1F2B913E" />
   <string src="Abrufen von Standortdaten gescheitert.&#xA;Sie müssen das PS Vita-System mit dem Internet verbinden oder ins Freie gehen, wo nur minimale Störungen vorhanden sind.&#xA;Das Abrufen von Standortdaten ohne Internetverbindung kann einige Minuten dauern." id="0xA249FC93" />
   <string src="Ein Fehler ist aufgetreten." id="msg_error_occurred" />
   <string src="Der Server ist derzeit zu Wartungszwecken offline." id="msg_error_server_maintenance" />
-  <string src="Dieser Service wird zurzeit gewartet." id="0xD679B275" />
+  <string src="Dieser Service wird zurzeit gewartet." id="msg_error_this_service_maintenance" />
   <string src="Dieser Service ist in Ihrem Land/Ihrer Region nicht verfügbar." id="msg_error_this_service_unavailable_your_country" />
   <string src="Lädt ..." id="0x7D0776AD" />
   <string src="Standortdaten" id="msg_location_data" />
@@ -220,8 +220,8 @@
   <string src="Datenschutzrichtlinien" id="msg_pp" />
   <string src="Anwendung schließen und neu starten." id="0xF0D8EAA1" />
   <string src="Wiederholen" id="msg_retry_vb" />
-  <string src="Starten" id="0xDB6A2C26" />
-  <string src="Die Verwendung der Chat- und Messaging-Funktionen dieser Anwendung ist mit diesem Konto nicht erlaubt." id="0xA1C22C6D" />
+  <string src="Starten" id="msg_start_vb" />
+  <string src="Die Verwendung der Chat- und Messaging-Funktionen dieser Anwendung ist mit diesem Konto nicht erlaubt." id="msg_trc_error_use_chatmessage_application_subaccount" />
   <string src="Das Bildschirmlayout von [near] wurde geändert und die Benutzerfreundlichkeit wurde verbessert.&#xA;Die Aktivitätenliste für Freunde wurde in den LiveArea™-Bildschirm von [Freunde] verschoben." id="0xD8971180" />
   <string src="Neue Funktionen in  Version %1" id="msg_update_new_features" />
   <string src="Bitte warten ..." id="msg_wait" />

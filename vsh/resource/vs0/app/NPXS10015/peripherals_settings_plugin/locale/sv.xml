@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="Handkontrollnummer" id="msg_controller_number" />
   <string src="Aktivera vibration" id="msg_enable_vibration" />
-  <string src="Kunde inte ansluta till Bluetooth®-enheten." id="0x165439C8" />
-  <string src="Kunde inte ansluta till Bluetooth®-enheten.&#xA;Det här systemet kan endast spara %1 Bluetooth®-enheter." id="0x240A5F0A" />
-  <string src="Kunde inte ansluta till Bluetooth®-enheten inom angiven tidsgräns." id="0x2643FD75" />
-  <string src="Kunde inte hitta någon profil som stöds av det här systemet." id="0x6D350B5E" />
-  <string src="Lösennyckeln kan vara felaktig eller din Bluetooth®-enhet kan ha avbrutit anslutningen." id="0xEC65CF7E" />
+  <string src="Kunde inte ansluta till Bluetooth®-enheten." id="msg_error_bt_device_connect" />
+  <string src="Kunde inte ansluta till Bluetooth®-enheten.&#xA;Det här systemet kan endast spara %1 Bluetooth®-enheter." id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="Kunde inte ansluta till Bluetooth®-enheten inom angiven tidsgräns." id="msg_error_bt_device_connect_timeout" />
+  <string src="Kunde inte hitta någon profil som stöds av det här systemet." id="msg_error_connect_no_supported_profile" />
+  <string src="Lösennyckeln kan vara felaktig eller din Bluetooth®-enhet kan ha avbrutit anslutningen." id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="Externt tangentbord" id="msg_external_keyboard" />
   <string src="Snabb" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

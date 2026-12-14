@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="L'application suivante va être fermée." id="0xDBD996D0" />
+  <string src="L'application suivante va être fermée." id="msg_close_following_application" />
   <string src="Aucune donnée sauvegardée utilisable avec cette application.&#xA;Si les données sauvegardées à utiliser se trouvent sur une carte PS Vita, sélectionnez l'icône &quot;importer des données sauvegardées&quot; sur l'écran LiveArea™." id="0x1B884F44" />
   <string src="Pour effectuer cette opération, vous devez insérer une carte mémoire dans ce système." id="0xF022D7C1" />
   <string src="Pour utiliser des données sauvegardées d'autres applications, vous devez insérer une carte mémoire dans ce système." id="0x9A7F2947" />

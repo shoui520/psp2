@@ -7,7 +7,7 @@
   <string src="Копирование будет проведено в фоновом режиме." id="msg_bg_copy_start" />
   <string src="Отменить копирование?" id="msg_cancel_copy_conf" />
   <string src="Отменить удаление?" id="msg_cancel_delete_conf" />
-  <string src="Изменить" id="0xC42E7497" />
+  <string src="Изменить" id="msg_change_vb" />
   <string src="Очистить все" id="msg_clear_all" />
   <string src="Необходимо подключиться к системе PS3™ или к компьютеру." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -113,13 +113,13 @@
   <string src="Напрокат" id="msg_rented" />
   <string src="Разрешение" id="msg_resolution" />
   <string src="Эти файлы одинаковы." id="msg_same_file_exists" />
-  <string src="Осталось секунд: %1" id="0x95954687" />
+  <string src="Осталось секунд: %1" id="msg_seconds_left_variable" />
   <string src="Выбрать все" id="msg_select_all" />
   <string src="Размер" id="msg_size" />
   <string src="Сортировка" id="msg_sort" />
   <string src="Запустить [Управление данными]" id="msg_start_content_manager" />
   <string src="Начинается" id="msg_starts" />
-  <string src="(или %1 час. после первого воспроизведения)" id="0xD273FFF8" />
+  <string src="(или %1 час. после первого воспроизведения)" id="msg_time_limit_after_playback" />
   <string src="Неизвестно" id="msg_unknown" />
   <string src="Обновлен" id="msg_updated" />
   <string src="-" id="msg_value_none" />

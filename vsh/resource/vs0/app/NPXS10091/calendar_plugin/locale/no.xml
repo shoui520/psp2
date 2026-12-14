@@ -2,7 +2,7 @@
 <stringset>
   <string src="Konto" id="msg_account" />
   <string src="Legg til en CalDAV-konto." id="msg_add_caldav_account" />
-  <string src="Legg til kalender" id="0x8117D1CC" />
+  <string src="Legg til kalender" id="msg_add_calender" />
   <string src="Berør og hold inne en plass for å legge til en hendelse der." id="0xDEBE7753" />
   <string src="Velg en plass og hold %1-knappen inne for å legge til en hendelse der." id="0x1AE65E2F" />
   <string src="Slett fra favoritter" id="0xB97FED8B" />
@@ -15,15 +15,15 @@
   <string src="Program" id="msg_application" />
   <string src="Godkjenn på nytt" id="0xA6FD1D6D" />
   <string src="Tilbake" id="msg_back" />
-  <string src="・" id="0x2537055E" />
+  <string src="・" id="msg_bullet" />
   <string src="Følgende kalendere er slettet, fordi leverandørene av dem har sluttet med disse tjenestene." id="0x3AFE7DC3" />
-  <string src="Kalender" id="0xA7FFF65F" />
+  <string src="Kalender" id="msg_calender" />
   <string src="Kalenderfarge" id="0x2E1DB659" />
   <string src="Lagre og administrere kalendere på dette systemet." id="0x745CC50A" />
   <string src="Vise hendelser forbundet med PlayStation® på kalenderen din." id="0x2B4B0E29" />
   <string src="Synkronisere med kalendertjenester du bruker." id="0x0D0202D2" />
   <string src="Administrer kalendere" id="0x1569EBCF" />
-  <string src="Kalendertjenester" id="0xD36DCC00" />
+  <string src="Kalendertjenester" id="msg_calender_services" />
   <string src="Kalendertjenester (Google)" id="0xE21F95C2" />
   <string src="Kalendertjenester (andre)" id="0x33786187" />
   <string src="Kalender du vil lagre på dette systemet" id="0xE29970D6" />
@@ -50,7 +50,7 @@
   <string src="Rediger" id="msg_edit_vb" />
   <string src="Slutter" id="msg_ends" />
   <string src="Skriv inn et navn på en kalender som vil bli lagret på dette systemet, for eksempel privat, jobb eller personlig." id="0x370C09F6" />
-  <string src="Tast inn online-ID-en." id="0x5705C250" />
+  <string src="Tast inn online-ID-en." id="msg_enter_onlineid" />
   <string src="Skriv inn passordet for CalDAV-kontoen." id="msg_enter_password_caldav" />
   <string src="Databasen for kalenderprogrammet er korrupt.&#xA;Vil du formatere databasen?" id="0x90EB8549" />
   <string src="En kalender med samme navn eksisterer allerede." id="0x7C6117D9" />
@@ -61,7 +61,7 @@
   <string src="Denne hendelsen finnes ikke lenger." id="0x9868C67E" />
   <string src="Kan ikke legge til flere hendelser." id="0x33E7232D" />
   <string src="Den innskrevne informasjonen er ikke korrekt." id="msg_error_information_incorrect" />
-  <string src="Følgende online-ID er ikke registrert.&#xA;Kontroller at du har skrevet inn riktig online-ID." id="0x74D14C19" />
+  <string src="Følgende online-ID er ikke registrert.&#xA;Kontroller at du har skrevet inn riktig online-ID." id="msg_error_message_wrong_online_id" />
   <string src="Du må ha et minnekort for å bruke dette programmet." id="0x5197ACEA" />
   <string src="Det har oppstått en feil." id="msg_error_occurred" />
   <string src="Kunne ikke synkronisere med følgende kalendertjenester:" id="0xB80B2EA0" />
@@ -88,7 +88,7 @@
   <string src="Google" id="msg_google" />
   <string src="Informasjon" id="msg_information" />
   <string src="Oppstartsinnstilling" id="msg_initial_setup" />
-  <string src="Den første innstillingen er fullført." id="0xA8AEBA2F" />
+  <string src="Den første innstillingen er fullført." id="msg_initial_setup_completed" />
   <string src="En database for kalenderprogrammet fra et annet PS Vita- eller PS TV-system er lagret på minnekortet.&#xA;Hvis du vil bruke [Kalender] med dette minnekortet, må du formatere databasen for kalenderprogrammet på dette minnekortet.&#xA;Vil du formatere databasen?" id="0xF12FEFAE" />
   <string src="Det er ikke nok ledig plass på minnekortet." id="msg_mc_full" />
   <string src="%1 minutter gjenstår" id="msg_minutes_left_variable" />
@@ -115,8 +115,8 @@
   <string src="Ny" id="msg_new" />
   <string src="Neste" id="msg_next" />
   <string src="Nei" id="msg_no" />
-  <string src="Det finnes ingen kalendere." id="0x5DD71CE2" />
-  <string src="Det er ingen hendelser." id="0x61A2FCDD" />
+  <string src="Det finnes ingen kalendere." id="msg_no_calendar" />
+  <string src="Det er ingen hendelser." id="msg_no_events" />
   <string src="Det er ingen resultater som passer." id="msg_no_matching_results" />
   <string src="Ingen" id="msg_none" />
   <string src="Varsling" id="0xBA6188D7" />
@@ -126,10 +126,10 @@
   <string src="1 time siden" id="0x0989E4AB" />
   <string src="1 time før" id="msg_one_hour_before" />
   <string src="Online-ID" id="msg_online_id" />
-  <string src="Skriv inn mellom 3 og 16 tegn." id="0xE38ABDC6" />
-  <string src="Du kan bruke bokstaver, tall, bindestrek (-) og understrek (_)." id="0xF95C5E43" />
-  <string src="Det første tegnet må være en bokstav." id="0x780F5C22" />
-  <string src="Ikke bruk passordet ditt som online-ID." id="0x27C40C12" />
+  <string src="Skriv inn mellom 3 og 16 tegn." id="msg_online_id_notice12" />
+  <string src="Du kan bruke bokstaver, tall, bindestrek (-) og understrek (_)." id="msg_online_id_notice2" />
+  <string src="Det første tegnet må være en bokstav." id="msg_online_id_notice3" />
+  <string src="Ikke bruk passordet ditt som online-ID." id="msg_online_id_notice7" />
   <string src="Annet" id="msg_other" />
   <string src="Gruppe" id="msg_party_party" />
   <string src="Sted" id="msg_place" />
@@ -141,7 +141,7 @@
   <string src="Nytt!&#xA;Hendelser forbundet med PlayStation®" id="0xDE64C427" />
   <string src="PlayStation®Store" id="0x444B9D9F" />
   <string src="Passord" id="msg_pw" />
-  <string src="Vennligst skriv inn online-IDen på nytt, og sørg for at den tilfredsstiller følgende krav:" id="0x61E9A49C" />
+  <string src="Vennligst skriv inn online-IDen på nytt, og sørg for at den tilfredsstiller følgende krav:" id="msg_reenter_online_id_conditions" />
   <string src="Vil du også slette repetisjonene av denne hendelsen?" id="0x5B00DD35" />
   <string src="Gjentas" id="0x1EB983BE" />
   <string src="L" id="msg_saturday_1letter" />
@@ -165,7 +165,7 @@
   <string src="S" id="msg_sunday_1letter" />
   <string src="Søn" id="msg_sunday_3letters" />
   <string src="Søndag" id="msg_sunday_cap" />
-  <string src="Synkroniser med kalendertjenester" id="0x738EE19E" />
+  <string src="Synkroniser med kalendertjenester" id="msg_sync_with_calender_services" />
   <string src="Synkroniser med kalendertjenester automatisk" id="msg_sync_with_calender_services_automatically" />
   <string src="Synkroniserer..." id="msg_syncing" />
   <string src="Du kan utføre følgende handlinger med dette programmet:" id="0xCEB795D7" />

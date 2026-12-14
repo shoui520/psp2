@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Não foi possível transferir." id="0xE9FB03BC" />
+  <string src="Não foi possível transferir." id="msg_error_download" />
   <string src="Pode agora transferir o conteúdo pré-reservado." id="0x1783055C" />
   <string src="As informações de troféus foram sincronizadas com o servidor." id="0x4352A51B" />
   <string src="Os dados guardados foram carregados para o armazenamento online." id="0xA3417EFA" />

@@ -10,7 +10,7 @@
   <string src="地址1" id="msg_address1" />
   <string src="地址2" id="msg_address2" />
   <string src="地址3" id="msg_address3" />
-  <string src="將從主帳戶的電子錢包扣除此消費總額。" id="0x38FA8C69" />
+  <string src="將從主帳戶的電子錢包扣除此消費總額。" id="msg_amount_removed_master_account_wallet" />
   <string src="若加入定期服務，[自動預付電子錢包]即會自動啟用。在執行自動更新而電子錢包餘額不足時，會自動從目前登錄的信用卡將不足金額（最小相等於可預付的最低金額）預付至電子錢包。詳細請參閱使用條款及用戶合約。&#xA;若要變更此設定，請在完成本次購物後，進入[購買管理] &gt; [自動預付電子錢包設定]執行操作。" id="0xB195D146" />
   <string src="此內容會於%1以後自動下載至本主機。&#xA;&#xA;若想設為不自動下載，請於[下載一覽]選擇此內容的[選項]，並將[自動下載]設為停用。" id="0x02E16068" />
   <string src="此內容會於%1以後自動下載至本主機。" id="0x33EA8B31" />
@@ -20,7 +20,7 @@
   <string src="" id="0x376AAC43" />
   <string src="請選擇預付方式。" id="0x39193667" />
   <string src="地區／鄉鎮市" id="msg_city" />
-  <string src="確定" id="0x1D41314F" />
+  <string src="確定" id="msg_confirm_kakutei" />
   <string src="確定預購" id="0xA941BC32" />
   <string src="選擇[確定預購]後，即代表您已同意使用條款，並決定預購商品。費用預定於%1～%2從電子錢包扣除。開始使用本內容前請參閱「健康警告」。" id="0xBCCFF9A6" />
   <string src="確定購買" id="msg_confirm_purchase" />
@@ -51,13 +51,13 @@
   <string src="下載一覽" id="msg_download_list" />
   <string src="若要確認下載進度，請按下PS按鈕，並輕碰畫面右上方的最新資訊指示燈。" id="0xF6F43670" />
   <string src="若要確認下載進度，請按下PS按鈕，並選擇畫面右上方的最新資訊指示燈。" id="0xA58EFE2C" />
-  <string src="下載" id="0xA3C8EA77" />
+  <string src="下載" id="msg_download_vb" />
   <string src="下載中……&#xA;請不要拔除PS Vita卡。" id="msg_downloading_notice" />
   <string src="請輸入密碼。" id="msg_enter_password" />
   <string src="第%1集" id="0x8800E40B" />
   <string src="無法驗證本主機。&#xA;請稍後再試。" id="0xFE9FF86A" />
   <string src="電子錢包預付失敗。" id="0x3BB785E2" />
-  <string src="請輸入正確住址。" id="0x84A8F1B0" />
+  <string src="請輸入正確住址。" id="msg_error_address_invalid" />
   <string src="由於年齡限制，您無法使用此內容。" id="0xC5C27BF9" />
   <string src="無法預付。&#xA;預付後會超過電子錢包的預付金額上限。" id="0x7626CC76" />
   <string src="無法再次下載此內容。" id="0x69350AA6" />
@@ -110,7 +110,7 @@
   <string src="健康警告" id="msg_health_warnings" />
   <string src="電子錢包餘額不足。&#xA;確定要預付至電子錢包嗎？" id="0x6C04DFF8" />
   <string src="關於我們 / 私隱政策 / 使用條款 / 健康警告" id="0xB5E543A9" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="記憶卡的可用容量不足。&#xA;若要下載此內容，記憶卡需準備%1以上的可用容量。&#xA;&#xA;在主頁畫面進入編輯模式，即可刪除已不使用的應用程式。此外，刪除應用程式前，亦可在[內容管理]將應用程式複製至PS3™或個人電腦。" id="0xD5728300" />
   <string src="剩下 %1分鐘" id="msg_minutes_left_variable" />
   <string src="月" id="msg_mm" />
@@ -142,7 +142,7 @@
   <string src="確定要在Facebook公開購買了的商品情報嗎？" id="0x20267A09" />
   <string src="確定要將此次購物發佈為行動嗎？&#xA;發佈後會公開予[設定] &gt; [PlayStation™Network] &gt; [私隱設定]設定之公開範圍的玩者觀看。" id="0x905DD1C4" />
   <string src="確認消費內容" id="msg_purchase_confirmation" />
-  <string src="* 同時包含英文字母和數字，最少8字以上" id="0x0D7F17E3" />
+  <string src="* 同時包含英文字母和數字，最少8字以上" id="msg_pw_notice12_short" />
   <string src="若要執行此操作，請先結束目前遊玩中的遊戲。" id="0x26FCB046" />
   <string src="輸入代碼" id="msg_redeem_codes" />
   <string src="請輸入PlayStation™Network Card（預付卡）／優待劵的卡號或代碼。" id="0x8A5918D1" />
@@ -155,8 +155,8 @@
   <string src="請選擇預付金額。" id="0xD6AD5C0A" />
   <string src="" id="msg_software_usage_terms_scee" />
   <string src="區域／縣市" id="msg_state" />
-  <string src="區域／縣市" id="0xCDBA8ADE" />
-  <string src="區域／縣市" id="0xA202F521" />
+  <string src="區域／縣市" id="msg_state_hk" />
+  <string src="區域／縣市" id="msg_state_tw" />
   <string src="遊戲" id="msg_store_game" />
   <string src="影像" id="msg_store_video" />
   <string src="" id="0x5AC3451D" />

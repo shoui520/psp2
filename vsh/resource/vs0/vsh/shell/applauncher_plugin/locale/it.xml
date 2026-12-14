@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="L'applicazione scade tra %1 minuti." id="0x6F6BB579" />
-  <string src="L'applicazione è stata aggiornata." id="0xB64C92FB" />
+  <string src="L'applicazione è stata aggiornata." id="msg_application_updated" />
   <string src="Indietro" id="msg_back" />
   <string src="Scegli lo sfondo per la pagina." id="msg_choose_background_page" />
   <string src="Crea cartella" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="Nessuna cronologia." id="msg_no_history" />
   <string src="Nessun limite di tempo" id="msg_no_time_limit" />
   <string src="Nessuno" id="msg_none" />
-  <string src="Apri" id="0x113068C8" />
+  <string src="Apri" id="msg_open_vb" />
   <string src="Filtro contenuti" id="msg_parental_controls" />
   <string src="Accensione" id="msg_power" />
   <string src="Pacchetto runtime PSM" id="msg_psm_runtime" />

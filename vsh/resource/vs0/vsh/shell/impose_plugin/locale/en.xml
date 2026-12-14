@@ -24,7 +24,7 @@
   <string src="To use the memory card, you must restart this system.&#xA;Unsaved progress in an application will be lost.&#xA;Do you want to restart now?" id="0x12C27FEB" />
   <string src="The memory card has been removed.&#xA;Do not remove the memory card while this system is in use. If you do, the data may become corrupt.&#xA;&#xA;This system will restart." id="0xB2D21358" />
   <string src="Mobile Network" id="msg_mobile_network" />
-  <string src="Move" id="0x86D7A92C" />
+  <string src="Move" id="msg_move_vb" />
   <string src="Music" id="msg_music" />
   <string src="Network" id="msg_network" />
   <string src="Network features for this application are temporarily unavailable." id="msg_network_feature_suspended_short" />
@@ -38,10 +38,10 @@
   <string src="Power Off" id="msg_power_off" />
   <string src="Rear Touch Pad" id="msg_rear_touch_pad" />
   <string src="Remaining Duration You Can Play Today" id="0x142EC76A" />
-  <string src="Saving...&#xA;Please wait." id="0x626B14CA" />
+  <string src="Saving...&#xA;Please wait." id="msg_saving_pls_wait" />
   <string src="You need a memory card to take a screenshot." id="msg_screenshot_no_mc" />
   <string src="Settings" id="msg_settings" />
-  <string src="The song has been paused." id="0xA11603D2" />
+  <string src="The song has been paused." id="msg_song_paused" />
   <string src="Standby" id="msg_standby" />
   <string src="You can play for %1 more minutes." id="0x1CFA3ECA" />
   <string src="[AVLS] has been turned on." id="0x81BCB60A" />

@@ -4,7 +4,7 @@
   <string src="Varsayılan" id="msg_default" />
   <string src="Düzenleme Moduna Gir" id="msg_enter_edit_mode" />
   <string src="Bu içerik kullanılamıyor.&#xA;Bu içeriğin sahibi başka bir oyuncu." id="0x72D8731D" />
-  <string src="Sistem hafızası düşük." id="0x07E31811" />
+  <string src="Sistem hafızası düşük." id="msg_error_low_system_memory" />
   <string src="Bu dosya, bu sistemle uyumlu değil." id="msg_error_unsupported_file" />
   <string src="Giriş Ekranı Arka Planları" id="msg_home_screen_backgrounds" />
   <string src="Her sayfanın arka planını değiştirmek için giriş ekranındaki düzenleme moduna girin." id="0xC6ED3F28" />

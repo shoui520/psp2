@@ -6,10 +6,10 @@
   <string src="Неправильный секретный код." id="msg_error_passcode_incorrect" />
   <string src="Неправильный секретный код.&#xA;Повторите ввод.&#xA;(Осталось попыток: %1)" id="0xA07755BF" />
   <string src="Экран нельзя разблокировать, пока не прошло определенное количество времени.&#xA;Повторите попытку позже." id="0x4BA5296B" />
-  <string src="Несоответствие секретных кодов." id="0xD7729D8F" />
-  <string src="Повторно введите новый секретный код." id="0x03A07570" />
-  <string src="Повторно введите секретный код." id="0x431E5B32" />
+  <string src="Несоответствие секретных кодов." id="msg_error_passcode_mismatch" />
+  <string src="Повторно введите новый секретный код." id="msg_reenter_new_passcode" />
+  <string src="Повторно введите секретный код." id="msg_reenter_passcode" />
   <string src="Задайте новый секретный код." id="msg_set_new_passcode" />
-  <string src="Задайте секретный код для родительского контроля." id="0x1DFC949B" />
-  <string src="Задайте секретный код для разблокирования экрана." id="0x8BD6AFE9" />
+  <string src="Задайте секретный код для родительского контроля." id="msg_set_pc_passcode" />
+  <string src="Задайте секретный код для разблокирования экрана." id="msg_set_unlock_screen_passcode" />
 </stringset>

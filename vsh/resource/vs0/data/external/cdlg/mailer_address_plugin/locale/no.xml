@@ -12,7 +12,7 @@
   <string src="Kontaktliste" id="msg_contact_list" />
   <string src="Hvis du sletter denne CardDAV-kontoen, vil alle kontakter som er lagt til på denne CardDAV-kontoen, også bli slettet.&#xA;Vil du fortsette?" id="0x775DEEF8" />
   <string src="De valgte kontaktene vil bli slettet.&#xA;Noen av kontaktene vil også bli slettet fra serveren til CardDAV-kontoen." id="0xAE684A86" />
-  <string src="De valgte kontaktene vil bli slettet." id="0x689F4D1C" />
+  <string src="De valgte kontaktene vil bli slettet." id="msg_delete_contact_conf" />
   <string src="Slett denne CardDAV-kontoen" id="msg_delete_this_carddav_account" />
   <string src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" id="msg_directbar" />
   <string src="Rediger" id="msg_edit_vb" />
@@ -22,9 +22,9 @@
   <string src="Du kan bare legge til opptil %1 e-postadresser for en kontakt." id="0xC8F9E3BB" />
   <string src="E-postadresser" id="msg_email_addresses" />
   <string src="Kan ikke legge til flere CardDAV-kontoer." id="0x193D6E5E" />
-  <string src="Kunne ikke slette enkelte kontakter." id="0x9F737982" />
-  <string src="Du må skrive inn et navn og en e-postadresse." id="0xE5A28731" />
-  <string src="Kunne ikke oppdatere." id="0x5514BA2D" />
+  <string src="Kunne ikke slette enkelte kontakter." id="msg_error_delete_some_contacts" />
+  <string src="Du må skrive inn et navn og en e-postadresse." id="msg_error_enter_name_mailaddress" />
+  <string src="Kunne ikke oppdatere." id="msg_error_refresh_failed" />
   <string src="Denne CardDAV-kontoen er allerede lagt til." id="0xA80498C0" />
   <string src="Kunne ikke oppdatere kontakten på serveren." id="0x5186B12C" />
   <string src="Fornavn" id="msg_first_name" />
@@ -42,5 +42,5 @@
   <string src="Synkroniserer kontakter med serveren..." id="0x829E1871" />
   <string src="Vil du redigere de avanserte innstillingene til denne CardDAV-kontoen?" id="0xBD83C0A0" />
   <string src="Dette systemet" id="msg_this_system" />
-  <string src="よみ" id="0x013E66FF" />
+  <string src="よみ" id="msg_yomi" />
 </stringset>

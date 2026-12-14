@@ -9,7 +9,7 @@
   <string src="Fazer cópia de segurança" id="msg_backup" />
   <string src="Cópia de segurança concluída." id="0x8EA41287" />
   <string src="Cópia de segurança concluída.&#xA;Alguns ficheiros estão corrompidos e não foi possível fazer uma cópia de segurança." id="0x5985F47A" />
-  <string src="Pretende fazer uma cópia de segurança dos dados guardados no cartão de memória e no armazenamento deste sistema para o dispositivo ligado?" id="0x63B78BCE" />
+  <string src="Pretende fazer uma cópia de segurança dos dados guardados no cartão de memória e no armazenamento deste sistema para o dispositivo ligado?" id="msg_backup_conf" />
   <string src="Não é possível guardar mais ficheiros de cópia de segurança.&#xA;O sistema gravará por cima do seguinte ficheiro.&#xA;Pretende continuar?" id="0x44106B8B" />
   <string src="Utilidade de segurança" id="msg_backup_utility" />
   <string src="Faz uma cópia de segurança dos dados guardados no cartão de memória e no armazenamento deste sistema para o dispositivo ligado. Se restaurar o ficheiro de cópia de segurança para outro sistema PS Vita ou sistema PS TV, a utilização de algum conteúdo pode ser restrita. Para obter detalhes, consulte o manual do utilizador." id="0xAEC7C430" />
@@ -22,7 +22,7 @@
   <string src="A restaurar...&#xA;Não desligue o sistema nem remova o cartão de memória durante o restauro. Além disso, certifique-se de que não desliga o sistema da rede." id="0xAAE791B5" />
   <string src="Pretende cancelar a cópia de segurança?" id="0x9F0E1923" />
   <string src="Pretende cancelar o restauro?" id="0x699CB777" />
-  <string src="Alterar" id="0xC42E7497" />
+  <string src="Alterar" id="msg_change_vb" />
   <string src="Limpar todos" id="msg_clear_all" />
   <string src="O sistema fechará todas as aplicações em utilização.&#xA;Pretende continuar?" id="msg_close_applications_conf" />
   <string src="Ligar a um PC" id="msg_connect_pc" />
@@ -40,7 +40,7 @@
   <string src="Correio eletrónico" id="msg_email" />
   <string src="Não foi possível fazer uma cópia de segurança dos dados." id="0xCA5D7A4B" />
   <string src="Não foi possível fazer uma cópia de segurança dos dados.&#xA;Existe um limite de tamanho dos ficheiros que podem ser guardados no suporte de armazenamento ligado." id="0x1757778A" />
-  <string src="O nível da bateria está baixo.&#xA;Recomenda-se que ligue o adaptador de CA e carregue a bateria antes de efetuar esta operação." id="0x164188BF" />
+  <string src="O nível da bateria está baixo.&#xA;Recomenda-se que ligue o adaptador de CA e carregue a bateria antes de efetuar esta operação." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Could not connect to the nasne™ system." id="0xA10A32B5" />
   <string src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." id="0x8ACFBFAA" />
   <string src="Não foi possível ligar ao suporte de armazenamento do PC." id="0x4C221479" />
@@ -87,7 +87,7 @@
   <string src="Restaurar" id="msg_restore" />
   <string src="O sistema foi restaurado a partir dos dados de cópia de segurança, mas algum conteúdo relativamente às aplicações indicadas em seguida poderá não ter sido restaurado." id="0xE1B8E5D3" />
   <string src="Dados guardados" id="msg_saveddata" />
-  <string src="Restam %1 segundos" id="0x95954687" />
+  <string src="Restam %1 segundos" id="msg_seconds_left_variable" />
   <string src="Selecionar dados guardados" id="0x093BE117" />
   <string src="ID de início de sessão" id="msg_signin_id" />
   <string src="Tamanho" id="msg_size" />

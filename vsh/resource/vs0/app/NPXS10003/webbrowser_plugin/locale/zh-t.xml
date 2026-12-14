@@ -19,7 +19,7 @@
   <string src="新增資料夾" id="msg_create_folder" />
   <string src="刪除目前選擇的書籤。" id="0x548E79E8" />
   <string src="刪除Cookie" id="msg_delete_cookies" />
-  <string src="刪除所有Cookie。" id="0x9588C750" />
+  <string src="刪除所有Cookie。" id="msg_delete_cookies_conf" />
   <string src="編輯" id="msg_edit_vb" />
   <string src="啟用Flash® Player" id="msg_enable_flash_player" />
   <string src="啟用JavaScript" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="無法消除履歷。" id="0x9C88E2D7" />
   <string src="無法建立更多資料夾。" id="0x1FB564E1" />
   <string src="無法刪除部分書籤。" id="0x70D19287" />
-  <string src="無法顯示網頁。" id="0xE31B13AA" />
+  <string src="無法顯示網頁。" id="msg_error_display_page" />
   <string src="無法顯示網頁。&#xA;若要顯示網頁，可嘗試結束下列應用程式。" id="0x526227F6" />
   <string src="無法保存。" id="msg_error_save" />
   <string src="履歷" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="找不到書籤。" id="0xB8AD56AB" />
   <string src="找不到履歷。" id="msg_no_history" />
   <string src="新增視窗開啟超連結" id="msg_open_in_new_window" />
-  <string src="開啟" id="0x113068C8" />
+  <string src="開啟" id="msg_open_vb" />
   <string src="安全性（加密）" id="msg_pc_security" />
   <string src="保存圖像" id="msg_save_image" />
   <string src="搜尋" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="設定" id="msg_settings" />
   <string src="分享至Twitter" id="msg_share_on_twitter" />
   <string src="排列" id="msg_sort" />
-  <string src="啟動" id="0xDB6A2C26" />
+  <string src="啟動" id="msg_start_vb" />
   <string src="Trend Micro Web Security" id="msg_trendmicro" />
   <string src="使用指標" id="msg_use_pointer" />
   <string src="觸碰螢幕的同時按下L或R按鈕，手指觸碰的位置上即會顯示指標。手指離開螢幕後，即可選取指標的所在位置。" id="0xB4A12CEE" />

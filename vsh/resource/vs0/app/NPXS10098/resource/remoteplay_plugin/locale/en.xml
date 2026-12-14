@@ -151,7 +151,7 @@
   <string src="On the PS4™ system, select [Settings] &gt; [Remote Play Connection Settings] &gt; [Add Device], and then enter the number displayed in the following field." id="0x48C77813" />
   <string src="High" id="msg_quality_high" />
   <string src="Rear Touch Pad" id="msg_rear_touch_pad" />
-  <string src="Register" id="0x2225E0F2" />
+  <string src="Register" id="msg_register_vb" />
   <string src="Registering..." id="0xF83D2B89" />
   <string src="Remote Play" id="msg_remote_play" />
   <string src="Could not connect to the PS4™ system.&#xA;To start Remote Play, close applications and features on the PS4™ system that cannot be used with Remote Play." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="High (720p)" id="0x24F1BCFB" />
   <string src="Low (360p)" id="0xA62E5364" />
   <string src="Standard (540p)" id="0xD33C9F72" />
-  <string src="If you restore settings, the settings for this application will be returned to default values." id="0xCD11DFE0" />
+  <string src="If you restore settings, the settings for this application will be returned to default values." id="msg_restore_application_settings_info" />
   <string src="Restore Settings" id="msg_restore_settings" />
-  <string src="Restore" id="0xC87291EE" />
-  <string src="Restoring complete." id="0xCC9C1DF9" />
+  <string src="Restore" id="msg_restore_vb" />
+  <string src="Restoring complete." id="msg_restored" />
   <string src="The search has been skipped. You must manually register the PS4™ system on this system.&#xA;&#xA;On the PS4™ system, select [Settings] &gt; [Remote Play Connection Settings] &gt; [Add Device], and then enter the number displayed in the following field." id="0x9ADC864B" />
   <string src="Searching for the PS4™ system..." id="msg_searching_ps4" />
   <string src="Searching nearby..." id="0x19551EC9" />

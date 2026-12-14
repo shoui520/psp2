@@ -4,7 +4,7 @@
   <string src="Standard" id="msg_default" />
   <string src="In Bearbeitungsmodus wechseln" id="msg_enter_edit_mode" />
   <string src="Dieser Inhalt ist nicht zur Verwendung verfügbar.&#xA;Der Besitzer dieses Inhalts ist ein anderer Spieler." id="0x72D8731D" />
-  <string src="Zu wenig Betriebsspeicher." id="0x07E31811" />
+  <string src="Zu wenig Betriebsspeicher." id="msg_error_low_system_memory" />
   <string src="Diese Datei ist nicht mit diesem System kompatibel." id="msg_error_unsupported_file" />
   <string src="Hintergründe für Home-Bildschirm" id="msg_home_screen_backgrounds" />
   <string src="Wechsle auf dem Home-Bildschirm in den Bearbeitungsmodus und ändere den Hintergrund für jede Seite." id="0xC6ED3F28" />

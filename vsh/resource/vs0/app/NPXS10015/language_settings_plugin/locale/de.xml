@@ -7,7 +7,7 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="Das System schließt alle geöffneten Anwendungen, um die geänderten Einstellungen zu übernehmen.&#xA;Möchtest du fortfahren?" id="0xD9C87BDD" />
   <string src="Alles löschen" id="msg_clear_all" />
-  <string src="Die ausgewählten Begriffe werden gelöscht." id="0xC499B57E" />
+  <string src="Die ausgewählten Begriffe werden gelöscht." id="msg_delete_term_conf" />
   <string src="Bitte gib mindestens 2 Buchstaben ein." id="0xDF0385D6" />
   <string src="Löschen einiger Begriffe gescheitert." id="0x55820903" />
   <string src="Es gibt keine Begriffe." id="0x8C66164B" />
@@ -62,7 +62,7 @@
   <string src="Русский" id="msg_system_language_ru" />
   <string src="Svenska" id="msg_system_language_se" />
   <string src="Türkçe" id="msg_system_language_tr" />
-  <string src="単語" id="0x37B31096" />
-  <string src="よみ" id="0x013E66FF" />
+  <string src="単語" id="msg_tango" />
+  <string src="よみ" id="msg_yomi" />
   <string src="注音" id="msg_zhuyin" />
 </stringset>

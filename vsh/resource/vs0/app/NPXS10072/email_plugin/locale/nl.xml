@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Kan niet vernieuwen." id="0x5514BA2D" />
-  <string src="Kan het bericht niet verzenden." id="0x2C7000CB" />
-  <string src="Om deze bewerking uit te voeren, moet je een e-mailaccount toevoegen." id="0x4390F2F6" />
-  <string src="Je hebt 1 ongelezen bericht." id="0x13E4AE66" />
-  <string src="Je hebt %1 ongelezen berichten." id="0x0A2ACC48" />
+  <string src="Kan niet vernieuwen." id="msg_error_refresh_failed" />
+  <string src="Kan het bericht niet verzenden." id="msg_error_send_message" />
+  <string src="Om deze bewerking uit te voeren, moet je een e-mailaccount toevoegen." id="msg_error_this_operation_no_email_account" />
+  <string src="Je hebt 1 ongelezen bericht." id="msg_unread_message_one" />
+  <string src="Je hebt %1 ongelezen berichten." id="msg_unread_message_variable" />
   <string src="Geüpdatet" id="msg_updated" />
 </stringset>

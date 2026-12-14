@@ -13,14 +13,14 @@
   <string src="Bu hafıza kartında [Kaydedilmiş Verileri Otomatik Yükleme] özelliğini açmak için kayıtlı verileri çevrimiçi depolama alanına yüklemeniz gerekir." id="0x22CB7A83" />
   <string src="Şu anda arka planda kopyalanamıyor." id="msg_bg_copy_fail_copy_continue" />
   <string src="Kopyalama arka planda gerçekleşecek." id="msg_bg_copy_start" />
-  <string src="İndirmeyi iptal etmek istiyor musunuz?" id="0x2F994F56" />
+  <string src="İndirmeyi iptal etmek istiyor musunuz?" id="msg_cancel_content_download_conf" />
   <string src="Kopyalamayı iptal etmek istiyor musunuz?" id="msg_cancel_copy_conf" />
   <string src="Silmeyi iptal etmek istiyor musunuz?" id="msg_cancel_delete_conf" />
   <string src="Uygulama güncelleme dosyasının indirme işlemi iptal edildi.&#xA;Bu uygulamayı, PS3™ sisteminize tekrar kopyalayarak güncelleyebilirsiniz." id="0x5CC9B98E" />
   <string src="Uygulama güncelleme dosyasını indirme işlemini iptal ederseniz, içerik öğelerini kopyalama işlemi iptal edilir.&#xA;Devam etmek istiyor musunuz?" id="0xD6F884FE" />
   <string src="Kontrol ediliyor..." id="msg_checking" />
   <string src="Tümünü Temizle" id="msg_clear_all" />
-  <string src="Şu uygulama kapatılacak." id="0xDBD996D0" />
+  <string src="Şu uygulama kapatılacak." id="msg_close_following_application" />
   <string src="Seçilen uygulamalar ve kayıtlı veriler dahil ilgili tüm veriler silinecek.&#xA;Ancak PS Vita kartlarındaki uygulamalar silinmeyecek." id="0xDB90F695" />
   <string src="Seçilen uygulamalar ve ilgili tüm veriler silinecek." id="0x11126D51" />
   <string src="テレビ録画保存領域も削除します。" id="0xC61971D6" />
@@ -47,7 +47,7 @@
   <string src="Uygulama güncelleme dosyası indiriliyor..." id="0xB45C649E" />
   <string src="Uygun" id="msg_eligible" />
   <string src="Aşağıdaki içerik öğeleri otomatik olarak yüklenemedi." id="0xCCA77B2E" />
-  <string src="Pil seviyesi düşük.&#xA;Bu işlemi gerçekleştirmeden önce AC adaptörünü bağlamanız ve pili şarj etmeniz tavsiye edilir." id="0x164188BF" />
+  <string src="Pil seviyesi düşük.&#xA;Bu işlemi gerçekleştirmeden önce AC adaptörünü bağlamanız ve pili şarj etmeniz tavsiye edilir." id="msg_error_battlevel_low_recommend_charge_battery_conf" />
   <string src="Operatörün web sitesine bağlanılamadı.&#xA;Yenileme döneminiz geçmiş olabilir ve ön ödemeli veri planınız iptal edilmiş olabilir. Ayrıntılar için bilgisayar kullanarak operatörün web sitesine başvurun." id="0x93F3312B" />
   <string src="Başlama tarihi henüz gelmemiş içerik öğeleri kopyalanamaz." id="0x312E0EA9" />
   <string src="Bu içerik kopyalanamıyor." id="msg_error_copy_content_prohibited" />
@@ -69,7 +69,7 @@
   <string src="There is not enough free space on the nasne™ system." id="msg_error_nasne_full" />
   <string src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." id="msg_error_nasne_full_variable_freespace" />
   <string src="Eklenti verisi yok." id="0x8E675B5C" />
-  <string src="Kayıtlı veri yok." id="0x6C015092" />
+  <string src="Kayıtlı veri yok." id="msg_error_no_saveddata" />
   <string src="Çevrimiçi depolama alanında yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." id="0xE4F4362F" />
   <string src="Kopyalanamıyor.&#xA;Çevrimiçi depolama alanında kaydedebileceğiniz içerik öğesi sayısı üst sınırı aşılacak." id="0x0F5F3AC8" />
   <string src="Bilgisayarda yeterli boş alan yok." id="msg_error_pc_full" />
@@ -101,7 +101,7 @@
   <string src="Hafıza kartında yeterli boş alan yok." id="msg_mc_full" />
   <string src="Hafıza kartında yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." id="msg_mc_full_variable_freespace" />
   <string src="%1 Dakika Kaldı" id="msg_minutes_left_variable" />
-  <string src="%1 Dakika" id="0x04A9BD22" />
+  <string src="%1 Dakika" id="msg_minutes_variable" />
   <string src="Ad" id="msg_name" />
   <string src="nasne™ System" id="msg_nasne" />
   <string src="nasne™ System → This System" id="0x99118D6F" />
@@ -145,7 +145,7 @@
   <string src="Kayıtlı Veriler (PS Vita)" id="0x69AA1E47" />
   <string src="* Bu kayıtlı veriler aşağıdaki uygulamalarda kullanılıyor." id="0x961B23F2" />
   <string src="Bu kayıtlı veriler aşağıdaki uygulamalarda kullanılıyor. Bunları kopyalarsanız, bu uygulamalar için kayıtlı verilerin üzerine yazılacak." id="0xAB1B87A7" />
-  <string src="%1 Saniye Kaldı" id="0x95954687" />
+  <string src="%1 Saniye Kaldı" id="msg_seconds_left_variable" />
   <string src="Boyut" id="msg_size" />
   <string src="Başlama Tarihi" id="msg_starts" />
   <string src="Başlama Tarihi: %1" id="0xE44D3DA0" />

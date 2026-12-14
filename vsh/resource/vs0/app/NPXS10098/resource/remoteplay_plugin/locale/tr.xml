@@ -151,7 +151,7 @@
   <string src="PS4™ sisteminde, [Ayarlar] &gt; [Uzaktan Oynatma Bağlantı Ayarları] &gt; [Cihaz Ekle] seçeneğini belirleyin ve ardından ekranda gösterilen rakamı şu alana girin." id="0x48C77813" />
   <string src="Yüksek" id="msg_quality_high" />
   <string src="Arka Dokunmatik Yüzey" id="msg_rear_touch_pad" />
-  <string src="Kaydet" id="0x2225E0F2" />
+  <string src="Kaydet" id="msg_register_vb" />
   <string src="Kaydediliyor..." id="0xF83D2B89" />
   <string src="Uzaktan Oynatma" id="msg_remote_play" />
   <string src="PS4™ sistemine bağlanılamadı.&#xA;Uzaktan Oynatmayı başlatmak için PS4™ sisteminde Uzaktan Oynatma ile kullanılamayan uygulamaları ve özellikleri kapatın." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="Yüksek (720p)" id="0x24F1BCFB" />
   <string src="Düşük (360p)" id="0xA62E5364" />
   <string src="Standart (540p)" id="0xD33C9F72" />
-  <string src="Ayarları geri yüklerseniz, bu uygulamanın ayarları varsayılan değerlerine geri döndürülür." id="0xCD11DFE0" />
+  <string src="Ayarları geri yüklerseniz, bu uygulamanın ayarları varsayılan değerlerine geri döndürülür." id="msg_restore_application_settings_info" />
   <string src="Ayarları Geri Yükle" id="msg_restore_settings" />
-  <string src="Geri Yükle" id="0xC87291EE" />
-  <string src="Geri yükleme tamamlandı." id="0xCC9C1DF9" />
+  <string src="Geri Yükle" id="msg_restore_vb" />
+  <string src="Geri yükleme tamamlandı." id="msg_restored" />
   <string src="Arama atlandı. PS4™ sistemini bu sisteme manuel olarak kaydetmeniz gerekir.&#xA;&#xA;PS4™ sisteminde, [Ayarlar] &gt; [Uzaktan Oynatma Bağlantı Ayarları] &gt; [Cihaz Ekle] seçeneğini belirleyin ve ardından ekranda gösterilen rakamı şu alana girin." id="0x9ADC864B" />
   <string src="PS4™ sistemi aranıyor..." id="msg_searching_ps4" />
   <string src="Yakın noktalar aranıyor..." id="0x19551EC9" />

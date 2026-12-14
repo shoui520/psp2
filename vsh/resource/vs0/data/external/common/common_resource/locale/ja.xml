@@ -21,15 +21,15 @@
   <string src="さんがPlayStation®Plusの会員特典で&quot;%1&quot;を受け取りました。" id="0x9194BFEB" />
   <string src="さんがPlayStation®Plus限定の&quot;%1&quot;を受け取りました。" id="0xD84B37B5" />
   <string src="すべてに適用する" id="msg_apply_all" />
-  <string src="電池残量が少なくなっています。&#xA;ACアダプターを接続してください。" id="0x64E52B14" />
+  <string src="電池残量が少なくなっています。&#xA;ACアダプターを接続してください。" id="msg_battlevel_low_connect_acadaptor" />
   <string src="このページは位置データを利用します。&#xA;よろしいですか？" id="0x47E9FB6A" />
-  <string src="・" id="0x2537055E" />
+  <string src="・" id="msg_bullet" />
   <string src="キャンセル" id="msg_cancel_vb" />
   <string src="証明書" id="msg_certificate" />
   <string src="コメント %1" id="0x45285D4B" />
   <string src="確認" id="0x38C3968C" />
   <string src="パソコンと接続する" id="0x9DCC19EB" />
-  <string src="接続中です...&#xA;しばらくお待ちください。" id="0xB9650C36" />
+  <string src="接続中です...&#xA;しばらくお待ちください。" id="msg_connecting_wait" />
   <string src="コピー" id="msg_copy_vb" />
   <string src="切り取り" id="msg_cut_vb" />
   <string src="4月" id="msg_ddmm_april" />
@@ -73,34 +73,34 @@
   <string src="サーバーと接続できませんでした。" id="msg_error_connect_server" />
   <string src="サーバーと接続できませんでした。&#xA;DNSエラーが起きました。" id="0x139C1684" />
   <string src="サーバーまたは機器と接続できませんでした。" id="0xF529C1FD" />
-  <string src="サーバーとの接続が切断されました。" id="0x5EB9A66F" />
+  <string src="サーバーとの接続が切断されました。" id="msg_error_connection_server_disconnect" />
   <string src="サーバーまたは機器との接続が切断されました。" id="0x56911DD9" />
-  <string src="ファイルが壊れています。アプリケーションを続けられません。&#xA;アプリケーションを終了してください。" id="0xC7A9289F" />
-  <string src="データが壊れています。" id="0x0176210C" />
-  <string src="データベースが壊れています。&#xA;本機を再起動します。" id="0x7F37E762" />
+  <string src="ファイルが壊れています。アプリケーションを続けられません。&#xA;アプリケーションを終了してください。" id="msg_error_continue_file_corrupted" />
+  <string src="データが壊れています。" id="msg_error_data_corrupted" />
+  <string src="データベースが壊れています。&#xA;本機を再起動します。" id="msg_error_database_corrupted_restart_system" />
   <string src="データベースが壊れています。&#xA;本機を再起動してください。" id="msg_error_database_corrupted_restart_system_guide" />
   <string src="DNSサーバーが使えません。&#xA;DNSサーバーが設定されていません。本機のインターネット接続を設定するときに、[IPアドレス設定]または[DNS設定]で[手動]を選んだ場合は、[プライマリーDNS]と[セカンダリーDNS]が正しく設定されているか確かめてください。それ以外の場合は、IPアドレスの取得が完了していない可能性があります。" id="0x439A4511" />
   <string src="DNSサーバーが使えません。&#xA;時間内にDNSサーバーが応答しませんでした。本機のインターネット接続を設定するときに、[IPアドレス設定]または[DNS設定]で[手動]を選んだ場合は、[プライマリーDNS]と[セカンダリーDNS]が正しく設定されているか確かめてください。" id="0x95A908A1" />
-  <string src="ダウンロードできませんでした。" id="0xE9FB03BC" />
+  <string src="ダウンロードできませんでした。" id="msg_error_download" />
   <string src="深刻なエラーが起きました。&#xA;インフォメーションセンターへお問い合わせください。" id="0x65E8C179" />
   <string src="この機能をご利用になるには、PlayStation™Networkにサインインする必要があります。" id="0x42D4C19B" />
   <string src="ファイルが壊れています。" id="msg_error_file_corrupted" />
-  <string src="インターネットに接続できませんでした。" id="0x929BA9CE" />
+  <string src="インターネットに接続できませんでした。" id="msg_error_internet_connection" />
   <string src="インターネットに接続できませんでした。&#xA;アドホックモードで接続しています。" id="0x94802D34" />
   <string src="JavaScriptのエラーが起きました。" id="msg_error_javascript" />
   <string src="ロードできませんでした。" id="0x88A7E424" />
   <string src="読み込みできませんでした。" id="0x963BE1C9" />
   <string src="サインインするには、利用規約およびプライバシーポリシーにもう一度同意してください。" id="0xC1DCF0FA" />
-  <string src="サインインするには、マスターアカウント(ほごしゃ)に相談してください。&#xA;&#xA;＜保護者の方へ＞&#xA;サブアカウントがサインインするには、マスターアカウントが利用規約およびプライバシーポリシーにもう一度同意する必要があります。" id="0xFB8F2D1C" />
+  <string src="サインインするには、マスターアカウント(ほごしゃ)に相談してください。&#xA;&#xA;＜保護者の方へ＞&#xA;サブアカウントがサインインするには、マスターアカウントが利用規約およびプライバシーポリシーにもう一度同意する必要があります。" id="msg_error_need_tosua_subaccount" />
   <string src="ネットワークに接続できませんでした。" id="msg_error_network_connection" />
   <string src="エラーが起きました。" id="msg_error_occurred" />
   <string src="エラーが起きました。&#xA;アプリケーションを終了し、もう一度始めてください。" id="0x62DB7093" />
   <string src="パソコンが切断されました。" id="msg_error_pc_disconnected" />
   <string src="PS3™が切断されました。" id="msg_error_ps3_disconnected" />
   <string src="PS3™でご利用中のすべてのソフトウェアを終了してください。" id="0x7EBE508C" />
-  <string src="PlayStation™Networkは混雑しています。" id="0x72A1B782" />
-  <string src="PlayStation™Networkは終了しました。" id="0x31B24123" />
-  <string src="時間内にPlayStation™Networkに接続できませんでした。" id="0xCBDA11BD" />
+  <string src="PlayStation™Networkは混雑しています。" id="msg_error_psn_busy" />
+  <string src="PlayStation™Networkは終了しました。" id="msg_error_psn_closed" />
+  <string src="時間内にPlayStation™Networkに接続できませんでした。" id="msg_error_psn_connect_timeout" />
   <string src="現在、PlayStation™Networkはメンテナンス中です。" id="msg_error_psn_maintenance" />
   <string src="セーブできませんでした。" id="0x5A036228" />
   <string src="時間内にサーバーに接続できませんでした。" id="msg_error_server_connect_timeout" />
@@ -110,10 +110,10 @@
   <string src="SSL通信ができませんでした。" id="0xDF801FBC" />
   <string src="システムソフトウェアに深刻なエラーが起きました。&#xA;本機を再起動します。" id="0xF91B07B7" />
   <string src="ただいまこの操作はできません。" id="msg_error_this_operation_not_available_currently" />
-  <string src="あなたのアカウント(サブアカウント)では、この操作はできません。" id="0x7817BD17" />
-  <string src="このサービスは混雑しています。" id="0x77DF1981" />
-  <string src="このサービスは終了しました。" id="0x57F1E4C6" />
-  <string src="現在、このサービスはメンテナンス中です。" id="0xD679B275" />
+  <string src="あなたのアカウント(サブアカウント)では、この操作はできません。" id="msg_error_this_operation_unavailable_subaccount" />
+  <string src="このサービスは混雑しています。" id="msg_error_this_service_busy" />
+  <string src="このサービスは終了しました。" id="msg_error_this_service_closed" />
+  <string src="現在、このサービスはメンテナンス中です。" id="msg_error_this_service_maintenance" />
   <string src="あなたのアカウント(サブアカウント)では、このサービスはご利用になれません。" id="msg_error_this_service_unavailable_subaccount" />
   <string src="このサービスはあなたの国/地域ではご利用になれません。" id="msg_error_this_service_unavailable_your_country" />
   <string src="サーバーに接続できません。&#xA;あなたのアクセス回数が多すぎるため、アクセスが制限されています。しばらくしてからもう一度試してください。" id="0x7D59BF0C" />
@@ -123,7 +123,7 @@
   <string src="ネットワークへの接続が切断されました。" id="msg_error_while_network_connection" />
   <string src="PlayStation™Networkへの接続が切断されました。" id="0x2657A2DC" />
   <string src="[Wi-Fi]がオフになっています。" id="0xFD709328" />
-  <string src="サインインIDかパスワードが間違っています。&#xA;&#xA;2段階認証を有効にしている場合には、[パスワード]に機器設定パスワードを入力する必要があります。携帯電話に送信された、Sony Entertainment NetworkアカウントについてのSMS(ショートメッセージ)をご確認ください。" id="0xD7D2840B" />
+  <string src="サインインIDかパスワードが間違っています。&#xA;&#xA;2段階認証を有効にしている場合には、[パスワード]に機器設定パスワードを入力する必要があります。携帯電話に送信された、Sony Entertainment NetworkアカウントについてのSMS(ショートメッセージ)をご確認ください。" id="msg_error_wrong_signin_id_pw" />
   <string src="期限切れ" id="msg_expired" />
   <string src="期限" id="msg_expires" />
   <string src="Facebookにログインできませんでした。" id="0x048E6010" />
@@ -158,7 +158,7 @@
   <string src="いいえ" id="msg_no" />
   <string src="アクティビティーはまだありません。" id="msg_no_activities" />
   <string src="&quot;%1&quot;が見つかりません。&#xA;PlayStation®Storeで探しますか？" id="0xEEA137F3" />
-  <string src="接続していません。&#xA;アクセスポイントを選ぶか、登録してください。" id="0x92232D9E" />
+  <string src="接続していません。&#xA;アクセスポイントを選ぶか、登録してください。" id="msg_not_connected_no_ap" />
   <string src="このアプリケーションの使用中は、モバイルネットワーク機能が無効になることがあります。" id="msg_notification_mobile_network_feature_disabled_guide" />
   <string src="このアプリケーションの使用中は、ネットワーク機能が無効になることがあります。" id="msg_notification_network_features_disabled_guide" />
   <string src="OK" id="msg_ok" />
@@ -179,18 +179,18 @@
   <string src="送信" id="msg_send_vb" />
   <string src="送信中です..." id="msg_sending" />
   <string src="シリアル番号" id="msg_serial_number" />
-  <string src="PlayStation™Networkからサインアウトしました。" id="0xDB2420F4" />
+  <string src="PlayStation™Networkからサインアウトしました。" id="msg_signed_out_psn" />
   <string src="サインアップ" id="msg_signup" />
-  <string src="ご利用のインターネットサービスプロバイダーにインターネット接続状況をお問い合わせください。" id="0xBDCCFF2E" />
-  <string src="PlayStation™Networkに接続できない場合、各地域のソニー・インタラクティブエンタテインメントのWebサイトでPlayStation™Networkの障害・メンテナンス情報をご確認ください。" id="0x67A9D53D" />
-  <string src="PlayStation™Network以外のサーバーに接続できない場合、そのサーバーの障害・メンテナンス情報をご確認ください。" id="0x3D75D774" />
-  <string src="[PS Store]の[ダウンロードリスト]でこのアプリケーションをもう一度ダウンロードしてください。" id="0x1DE6D678" />
-  <string src="アクセスポイント(無線LANルーター)を再起動してください。" id="0x0AA1805A" />
-  <string src="本機を再起動してください。" id="0x430C46AC" />
-  <string src="アクセスポイントをリセットしてから、ホーム画面で[設定] &gt; [ネットワーク] &gt; [Wi-Fi設定]を選んで、アクセスポイントに接続し直してください。詳しくはアクセスポイントの取扱説明書をご覧ください。" id="0x06C0A07A" />
+  <string src="ご利用のインターネットサービスプロバイダーにインターネット接続状況をお問い合わせください。" id="msg_solution_check_isp" />
+  <string src="PlayStation™Networkに接続できない場合、各地域のソニー・インタラクティブエンタテインメントのWebサイトでPlayStation™Networkの障害・メンテナンス情報をご確認ください。" id="msg_solution_check_psn_status" />
+  <string src="PlayStation™Network以外のサーバーに接続できない場合、そのサーバーの障害・メンテナンス情報をご確認ください。" id="msg_solution_check_server_status" />
+  <string src="[PS Store]の[ダウンロードリスト]でこのアプリケーションをもう一度ダウンロードしてください。" id="msg_solution_download_content_again" />
+  <string src="アクセスポイント(無線LANルーター)を再起動してください。" id="msg_solution_restart_ap" />
+  <string src="本機を再起動してください。" id="msg_solution_restart_system" />
+  <string src="アクセスポイントをリセットしてから、ホーム画面で[設定] &gt; [ネットワーク] &gt; [Wi-Fi設定]を選んで、アクセスポイントに接続し直してください。詳しくはアクセスポイントの取扱説明書をご覧ください。" id="msg_solution_restore_ap" />
   <string src="アクセスポイントをリセットしてから、ホーム画面で[設定] &gt; [ネットワーク] &gt; [インターネット接続設定]を選んで、アクセスポイントに接続し直してください。詳しくはアクセスポイントの取扱説明書をご覧ください。" id="0xEF8F2AD5" />
-  <string src="ホーム画面で[設定] &gt; [ネットワーク] &gt; [インターネット接続テスト]を選んで、インターネット接続の状態を確認してください。" id="0xBE3193AB" />
-  <string src="アクセスポイントのファームウェアを最新バージョンにアップデートしてください。詳しくはアクセスポイントの取扱説明書をご覧ください。" id="0xA1802098" />
+  <string src="ホーム画面で[設定] &gt; [ネットワーク] &gt; [インターネット接続テスト]を選んで、インターネット接続の状態を確認してください。" id="msg_solution_try_connection_test" />
+  <string src="アクセスポイントのファームウェアを最新バージョンにアップデートしてください。詳しくはアクセスポイントの取扱説明書をご覧ください。" id="msg_solution_update_ap" />
   <string src="コンテンツ管理アシスタントが起動していることを確認してください。&#xA;コンテンツ管理アシスタントが起動していると、通知領域にアイコンが表示されます。" id="0x970B3DDE" />
   <string src="このページのJavaScriptを停止する" id="0xD5914D6C" />
   <string src="取り消す" id="0xB155EB5E" />
@@ -200,8 +200,8 @@
   <string src="対処方法 (パソコン)" id="msg_suggested_actions_pc" />
   <string src="対処方法 (PS3™)" id="msg_suggested_actions_ps3" />
   <string src="日曜日" id="msg_sunday" />
-  <string src="システムソフトウェアをアップデートしてください。" id="0xE8E8C3D2" />
-  <string src="本機のシステムソフトウェアをアップデートしてください。" id="0x6578516F" />
+  <string src="システムソフトウェアをアップデートしてください。" id="msg_system_software_update_required" />
+  <string src="本機のシステムソフトウェアをアップデートしてください。" id="msg_system_system_software_update_required" />
   <string src="木曜日" id="msg_thursday" />
   <string src="ブロンズ" id="0xB6398A70" />
   <string src="ゴールド" id="0x783FEE2E" />
@@ -224,8 +224,8 @@
   <string src="%1さん" id="0xE46189C1" />
   <string src="しばらくお待ちください..." id="msg_wait" />
   <string src="水曜日" id="msg_wednesday" />
-  <string src="このアプリケーションをご利用になるには、Wi-Fiで接続してください。" id="0xC29786D5" />
-  <string src="この操作をするには、Wi-Fiで接続してください。" id="0x43A87C3C" />
+  <string src="このアプリケーションをご利用になるには、Wi-Fiで接続してください。" id="msg_wifi_connection_required_application" />
+  <string src="この操作をするには、Wi-Fiで接続してください。" id="msg_wifi_connection_required_operation" />
   <string src="コメントを書く" id="msg_write_comment" />
   <string src="はい" id="msg_yes" />
 </stringset>

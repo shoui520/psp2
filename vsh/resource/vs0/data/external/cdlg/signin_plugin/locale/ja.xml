@@ -13,5 +13,5 @@
   <string src="アクティビティーを公開する" id="msg_share_activities" />
   <string src="フレンドリストを公開する" id="msg_share_friends_list" />
   <string src="サインインID" id="msg_signin_id" />
-  <string src="PlayStation™Networkにサインインする" id="0x8C0EB764" />
+  <string src="PlayStation™Networkにサインインする" id="msg_signin_psn" />
 </stringset>

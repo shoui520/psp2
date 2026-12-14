@@ -2,20 +2,20 @@
 <resource version="0.1" type="normal" id="party_member_list_plugin">
   <pagetable>
     <page id="0xDA960059">
-      <plane style="0x28D16A42" id="0x038052A7">
-        <layout_hint origin="0, 2, 0" align="0, 0, 0" pos="0, 0, 0" adjust="0, 0, 0" id="0x1ACE60D8" size="960, 544, 0" />
+      <plane style="style_plane_filled_bg" id="0x038052A7">
+        <layout_hint origin="0, 2, 0" align="0, 0, 0" pos="0, 0, 0" adjust="0, 0, 0" id="list_item_base_type1" size="960, 544, 0" />
       </plane>
     </page>
     <page id="0x010D0ADA">
-      <plane style="0x28D16A42" id="0xA5AC616A">
-        <layout_hint align="0, 2, 0" pos="0, 0, 0" adjust="2, 2, 0" alpha="1" rot="0, 0, 0" id="0x1ACE60D8" size="960, 544, 0">
+      <plane style="style_plane_filled_bg" id="0xA5AC616A">
+        <layout_hint align="0, 2, 0" pos="0, 0, 0" adjust="2, 2, 0" alpha="1" rot="0, 0, 0" id="list_item_base_type1" size="960, 544, 0">
           <resolution rot="0, 0, 0" id="landscape_padkey_footside" pos="0, 272, 0" />
         </layout_hint>
       </plane>
     </page>
   </pagetable>
   <styletable>
-    <style_plane color="0, 0, 0, 0" id="0x28D16A42" planeobj="planeobj">
+    <style_plane color="0, 0, 0, 0" id="style_plane_filled_bg" planeobj="planeobj">
       <planeobj id="planeobj" />
     </style_plane>
     <style_text color="1, 1, 1, 1" textobj="textobj" id="style_text_title">
@@ -36,10 +36,10 @@
     <style_plane color="1, 1, 1, 1" id="style_plane_list" planeobj="planeobj">
       <planeobj id="planeobj" />
     </style_plane>
-    <style_plane color="1, 1, 1, 1" id="0xCFF77D23" planeobj="planeobj">
+    <style_plane color="1, 1, 1, 1" id="style_plane_head" planeobj="planeobj">
       <planeobj id="planeobj" />
     </style_plane>
-    <style_plane color="1, 1, 1, 1" id="0x1D748BAA" planeobj="planeobj">
+    <style_plane color="1, 1, 1, 1" id="style_plane_foot" planeobj="planeobj">
       <planeobj id="planeobj" />
     </style_plane>
     <style_plane id="0xA16E5ED8" planeobj="planeobj">
@@ -55,27 +55,27 @@
     <style_list_item bg_obj="bgobj" id="style_list_item_default">
       <planeobj color="1, 1, 1, 0" id="bgobj" />
     </style_list_item>
-    <style_plane_button key_focus="1" glow_obj="plane_obj2" color="1, 1, 1, 1" focus_in_group="1" direct_key="1" image_obj="plane_obj1" id="0x15901BE0">
-      <planeobj texture0="0x11C027F5" id="plane_obj1" />
-      <planeobj texture0="0xF5B88E4A" blend="2" id="plane_obj2" />
+    <style_plane_button key_focus="1" glow_obj="plane_obj2" color="1, 1, 1, 1" focus_in_group="1" direct_key="1" image_obj="plane_obj1" id="style_close_button">
+      <planeobj texture0="_common_texture_close_button" id="plane_obj1" />
+      <planeobj texture0="_common_texture_close_button_glow" blend="2" id="plane_obj2" />
     </style_plane_button>
   </styletable>
   <templatetable>
     <template id="0xD2EF4916">
       <plane id="0x309DCF2A">
-        <plane style="0xCFF77D23" id="0x2640E91D" texture="0xD2DC5E06">
+        <plane style="style_plane_head" id="0x2640E91D" texture="0xD2DC5E06">
           <layout_hint align="0, 0, 0" pos="0, 208, 0" size="960, 64, 0" />
           <text style="style_text_title" id="0xB7E6ACBD" label="msg_party_party">
             <layout_hint size="400, 0, 0" align="0, 0, 0" adjust="0, 2, 0" id="default" pos="0, 0, 0" />
           </text>
         </plane>
-        <plane_button sound="0xB1A4211E" style="0x15901BE0" id="0x2A9E607D">
+        <plane_button sound="_common_sound_plane_button_back" style="style_close_button" id="0x2A9E607D">
           <layout_hint align="0, 0, 0" size="46, 46, 0" id="default" pos="-448, 208, 0" />
         </plane_button>
       </plane>
     </template>
     <template id="0xC39E74DB">
-      <plane style="0x1D748BAA" id="0x7584D6F9" texture="0xD2DC5E06">
+      <plane style="style_plane_foot" id="0x7584D6F9" texture="0xD2DC5E06">
         <layout_hint align="0, 1, 0" pos="0, -272, 0" size="960, 64, 0" />
       </plane>
       <button sound="_common_snd01" style="_common_default_style_button" enable="0" id="0x64C67D31" label="msg_ok">
@@ -112,21 +112,21 @@
           <plane style="style_plane_list" id="0xEDE0DFF1">
             <layout_hint align="2, 2, 0" pos="420, 40, 0" id="default" adjust="0, 0, 0" anchor="0, 0, 0" size="400, 80, 0" />
           </plane>
-          <plane style="_common_default_style_plane" id="0xD99F8801" texture="0xAFDEF9D0">
+          <plane style="_common_default_style_plane" id="0xD99F8801" texture="_common_texture_transparent">
             <layout_hint align="0, 0, 0" pos="-298, 0, 0" id="default" adjust="0, 0, 0" anchor="0, 0, 0" size="64, 64, 0" />
           </plane>
           <text selection_mode="0" style="style_text_online_id" id="0xCF92445D">
             <layout_hint align="1, 6, 0" pos="-210, 3, 0" id="default" adjust="2, 2, 0" anchor="0, 0, 0" size="150, 0, 0" />
-            <plane style="_common_default_style_plane" id="0x4AF904C4" texture="0xAFDEF9D0">
+            <plane style="_common_default_style_plane" id="0x4AF904C4" texture="_common_texture_transparent">
               <layout_hint size="23, 23" anchor="1, 5" pos="-25, 0" />
             </plane>
           </text>
           <text selection_mode="0" style="style_text_game_title" id="0xFC18A56E">
             <layout_hint align="1, 7, 0" pos="-210, -9, 0" id="default" adjust="0, 2, 0" anchor="0, 0, 0" size="440, 0, 0" />
-            <plane style="_common_default_style_plane" id="0x9577CF34" texture="0xAFDEF9D0">
+            <plane style="_common_default_style_plane" id="0x9577CF34" texture="_common_texture_transparent">
               <layout_hint size="34, 23" anchor="1, 5" pos="-25, 0" />
             </plane>
-            <plane style="0xA16E5ED8" id="0x44AE4D6C" texture="0xAFDEF9D0">
+            <plane style="0xA16E5ED8" id="0x44AE4D6C" texture="_common_texture_transparent">
               <layout_hint align="1, 0" adjust="2, 2" anchor="1, 5" />
             </plane>
           </text>
@@ -144,21 +144,21 @@
           <plane style="style_plane_list" id="0xEDE0DFF1">
             <layout_hint align="2, 2, 0" pos="420, 40, 0" id="default" adjust="0, 0, 0" anchor="0, 0, 0" size="400, 80, 0" />
           </plane>
-          <plane style="_common_default_style_plane" id="0xD99F8801" texture="0xAFDEF9D0">
+          <plane style="_common_default_style_plane" id="0xD99F8801" texture="_common_texture_transparent">
             <layout_hint align="0, 0, 0" pos="-265, 0, 0" id="default" adjust="0, 0, 0" anchor="0, 0, 0" size="64, 64, 0" />
           </plane>
           <text selection_mode="0" style="style_text_online_id" id="0xCF92445D">
             <layout_hint align="1, 6, 0" pos="-176, 3, 0" id="default" adjust="2, 2, 0" anchor="0, 0, 0" size="150, 0, 0" />
-            <plane style="_common_default_style_plane" id="0x4AF904C4" texture="0xAFDEF9D0">
+            <plane style="_common_default_style_plane" id="0x4AF904C4" texture="_common_texture_transparent">
               <layout_hint size="23, 23" anchor="1, 5" pos="-25, 0" />
             </plane>
           </text>
           <text selection_mode="0" style="style_text_game_title" id="0xFC18A56E">
             <layout_hint align="1, 7, 0" pos="-176, -9, 0" id="default" adjust="0, 2, 0" anchor="0, 0, 0" size="440, 0, 0" />
-            <plane style="_common_default_style_plane" id="0x9577CF34" texture="0xAFDEF9D0">
+            <plane style="_common_default_style_plane" id="0x9577CF34" texture="_common_texture_transparent">
               <layout_hint size="34, 23" anchor="1, 5" pos="-25, 0" />
             </plane>
-            <plane style="0xA16E5ED8" id="0x44AE4D6C" texture="0xAFDEF9D0">
+            <plane style="0xA16E5ED8" id="0x44AE4D6C" texture="_common_texture_transparent">
               <layout_hint align="1, 0" adjust="2, 2" anchor="1, 5" />
             </plane>
           </text>

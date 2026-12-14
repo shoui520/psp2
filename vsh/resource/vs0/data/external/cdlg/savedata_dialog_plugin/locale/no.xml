@@ -3,29 +3,29 @@
   <string src="Vil du avbryte slettingen?" id="msg_cancel_delete_conf" />
   <string src="Vil du avbryte lastingen?" id="msg_cancel_load_conf" />
   <string src="Vil du avbryte lagringen?" id="msg_cancel_save_conf" />
-  <string src="Sletting fullført." id="0xC0DC8778" />
+  <string src="Sletting fullført." id="msg_delete_completed" />
   <string src="Vil du slette disse lagrede dataene?" id="0x6E27AEA7" />
   <string src="Detaljer" id="msg_details" />
   <string src="Kan ikke fortsette å bruke programmet.&#xA;Det er ikke satt inn noe minnekort." id="0x168C16F5" />
-  <string src="Det finnes ingen lagret data." id="0x6C015092" />
+  <string src="Det finnes ingen lagret data." id="msg_error_no_saveddata" />
   <string src="Det er ingen lagrede data som kan brukes med dette programmet.&#xA;Hvis du vil bruke lagrede data fra et PS Vita-kort, velger du ikonet &quot;importer lagrede data&quot; på LiveArea™-skjermen." id="0x1B884F44" />
   <string src="Kunne ikke lagre filen.&#xA;Det er ikke nok ledig plass på minnekortet. For å lagre arbeidet ditt i programmet, må du frigjøre minimum %1 ledig plass.&#xA;&#xA;For å opprette denne ledige plassen må du trykke på PS-knappen for å stoppe dette programmet, og deretter slette andre programmer eller innhold." id="0xF9106F83" />
   <string src="Kan ikke utføre denne handlingen.&#xA;Det er ikke satt inn noe minnekort." id="0x1AC16F95" />
   <string src="Ledig plass" id="msg_free_space" />
   <string src="Last" id="msg_load" />
-  <string src="Lasting fullført." id="0x1FA2F412" />
+  <string src="Lasting fullført." id="msg_load_completed" />
   <string src="Laster..." id="msg_loading" />
   <string src="Det er ikke nok ledig plass på minnekortet.&#xA;For å fortsette å bruke programmet, må du frigjøre minst %1 ledig plass.&#xA;&#xA;Trykk på PS-knappen for å stoppe dette programmet og deretter slette andre programmer eller innhold." id="0x5BCB9248" />
   <string src="Navn" id="msg_name" />
-  <string src="Nylagret data" id="0xB2B0E85F" />
+  <string src="Nylagret data" id="msg_new_saveddata" />
   <string src="Lagre" id="msg_save" />
-  <string src="Lagring fullført." id="0xD4124B4C" />
-  <string src="Vil du lagre dataene?" id="0xE385CA9B" />
+  <string src="Lagring fullført." id="msg_save_completed" />
+  <string src="Vil du lagre dataene?" id="msg_save_data_conf" />
   <string src="Lagrer..." id="msg_saving" />
   <string src="Lagrer...&#xA;Slå ikke av systemet og lukk ikke programmet." id="0x461CAB40" />
   <string src="Størrelse" id="msg_size" />
-  <string src="Vil du laste disse lagrede dataene?" id="0xA87F8405" />
-  <string src="Vil du overskrive disse lagrede dataene?" id="0x5DA6CA98" />
+  <string src="Vil du laste disse lagrede dataene?" id="msg_this_saveddata_load_conf" />
+  <string src="Vil du overskrive disse lagrede dataene?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Oppdatert" id="msg_updated" />
   <string src="-" id="msg_value_none" />
 </stringset>

@@ -14,5 +14,5 @@
   <string src="需重新構築資料。&#xA;重新構築資料庫可能需要較長時間。" id="0x9BBC0F9E" />
   <string src="請先結束應用程式後再重新啟動。" id="0xF0D8EAA1" />
   <string src="請替電子郵件應用程式資料庫格式化。" id="0x89C2D46C" />
-  <string src="剩下 %1秒" id="0x95954687" />
+  <string src="剩下 %1秒" id="msg_seconds_left_variable" />
 </stringset>

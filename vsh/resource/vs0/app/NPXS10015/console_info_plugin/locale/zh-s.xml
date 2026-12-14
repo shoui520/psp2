@@ -33,7 +33,7 @@
   <string src="媒体传输设定" id="msg_media_forwarding_settings" />
   <string src="信息" id="msg_message" />
   <string src="1分钟" id="0x7D9EEEB2" />
-  <string src="%1分钟" id="0x04A9BD22" />
+  <string src="%1分钟" id="msg_minutes_variable" />
   <string src="移动网络" id="msg_mobile_network" />
   <string src="NAT类型" id="msg_nat_type" />
   <string src="没有历史记录。" id="msg_no_history" />
@@ -61,7 +61,7 @@
   <string src="系统信息" id="msg_system_information" />
   <string src="系统软件" id="msg_system_software" />
   <string src="时间" id="msg_time" />
-  <string src="类型 %1" id="0xE1E9CDFA" />
+  <string src="类型 %1" id="msg_type_variable" />
   <string src="未设定" id="0x033882EE" />
   <string src="升级" id="msg_update_vb" />
   <string src="上传" id="msg_upload" />

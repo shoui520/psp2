@@ -7,7 +7,7 @@
       </plane>
     </page>
     <page id="0x447FE432">
-      <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="sbar_v" id="PSPNET_Inet-Reference-Japanese_idx.htm">
+      <scroll_view style="_common_style_scroll_view_transparent" w_sbar_v="sbar_v" id="0xB46393D5">
         <layout_hint size="960, 400" />
         <scrollbar_touch style="_common_default_style_scrollbar" id="sbar_v" scroll_type="0">
           <layout_hint size="14, 0" />
@@ -95,12 +95,12 @@
           <layout_hint pos="200, -99" size="46, 44" />
         </plane>
       </box>
-      <button sound="0x25D6D211" style="_common_default_style_button" id="0xDF5E7FAE" label="msg_back">
+      <button sound="_common_sound_button_back" style="_common_default_style_button" id="0xDF5E7FAE" label="msg_back">
         <layout_hint align="1, 0" pos="-471, -240" size="205, 48" />
       </button>
     </page>
     <page id="0x7DD2DA45">
-      <text style="style_text_26pt_left_wrap" label="0xF494395B">
+      <text style="style_text_26pt_left_wrap" label="msg_following_application_installed">
         <layout_hint align="0, 2" adjust="0, 2" pos="0, 180" size="780, 0" />
       </text>
       <plane style="_common_default_style_plane" id="0x7502AA0A">
@@ -109,7 +109,7 @@
       <text style="style_text_26pt_left_wrap" id="0xA5BA7273">
         <layout_hint align="0, 2" adjust="0, 2" pos="91, 10" size="625, 0" />
       </text>
-      <button sound="_common_sound_button_enter" style="_common_default_style_button" id="0x56E39050" label="0xDB6A2C26">
+      <button sound="_common_sound_button_enter" style="_common_default_style_button" id="0x56E39050" label="msg_start_vb">
         <layout_hint pos="0, -220" size="320, 48" />
       </button>
     </page>
@@ -159,7 +159,7 @@
           <layout_hint pos="200, -99" size="46, 44" />
         </plane>
       </box>
-      <button sound="0xC17D7980" style="_common_default_style_button" id="0x3B07260C" label="msg_cancel_vb">
+      <button sound="_common_sound_button_cancel" style="_common_default_style_button" id="0x3B07260C" label="msg_cancel_vb">
         <layout_hint align="1, 0" pos="-471, -240" size="205, 48" />
       </button>
     </page>

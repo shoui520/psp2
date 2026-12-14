@@ -26,10 +26,10 @@
         <text style="style_text_msg" id="text_error_msg">
           <layout_hint align="1, 6" adjust="0, 2" pos="-390, 110" size="780, 0" />
         </text>
-        <plane style="style_plane_icon" id="0x78B56629">
+        <plane style="style_plane_icon" id="plane_app_icon">
           <layout_hint align="2, 0" size="64, 64" />
         </plane>
-        <text style="0xFB39184D" id="0x8C3603E1">
+        <text style="style_text_app_title" id="text_app_title">
           <layout_hint align="1, 0" adjust="0, 2" pos="-310, 0" size="700, 0" />
         </text>
         <text style="style_text_msg" id="0x66730C12" label="0xFD98F2D1">
@@ -42,7 +42,7 @@
       <plane style="style_plane_separator">
         <layout_hint pos="0, -208" size="960, 4" />
       </plane>
-      <button sound="0xC17D7980" style="style_button_footer" id="0xF7E1E455" label="msg_no">
+      <button sound="_common_sound_button_cancel" style="style_button_footer" id="0xF7E1E455" label="msg_no">
         <layout_hint align="1, 0" pos="-470, -240" size="146, 48" />
       </button>
       <button sound="_common_sound_button_enter" style="style_button_footer" id="0x0CEADDA4" label="msg_yes">
@@ -58,25 +58,25 @@
       </plane>
     </template>
     <template id="0x6867EAB9">
-      <scroll_view style="style_scroll_view" id="0x5605A73E" w_sbar_h="0x1A96ADA3">
+      <scroll_view style="style_scroll_view" id="scroll_eula" w_sbar_h="sbar_h_eula">
         <layout_hint pos="0, -16" size="860, 342" />
-        <scrollbar_touch style="style_scrollbar_touch" id="0x1A96ADA3" scroll_type="1">
+        <scrollbar_touch style="style_scrollbar_touch" id="sbar_h_eula" scroll_type="1">
           <layout_hint size="0, 14" />
         </scrollbar_touch>
         <text style="0xF370F74D" id="0xFBA6DC2D">
           <layout_hint align="1, 6" adjust="0, 2" pos="-390, 0" size="780, 0" />
         </text>
-        <text style="style_text_msg" id="0x2282ED14">
+        <text style="style_text_msg" id="text_eula">
           <layout_hint align="1, 6" adjust="0, 2" pos="-390, -180" size="780, 0" />
         </text>
       </scroll_view>
       <plane style="style_plane_separator">
         <layout_hint pos="0, -208" size="960, 4" />
       </plane>
-      <button sound="0xC17D7980" style="style_button_footer" id="0xD036DEBD" label="msg_cancel_vb">
+      <button sound="_common_sound_button_cancel" style="style_button_footer" id="button_eula_cancel" label="msg_cancel_vb">
         <layout_hint align="1, 0" pos="-470, -240" size="146, 48" />
       </button>
-      <button sound="_common_sound_button_enter" style="style_button_footer" enable="0" id="0xE6E8A152" label="msg_ok">
+      <button sound="_common_sound_button_enter" style="style_button_footer" enable="0" id="button_eula_ok" label="msg_ok">
         <layout_hint align="2, 0" pos="470, -240" size="146, 48" />
       </button>
     </template>
@@ -86,7 +86,7 @@
       <planeobj texture0="tex_bg" id="obj_plane" />
     </style_plane>
     <style_plane color="1, 1, 1, 1" id="style_plane_separator" planeobj="obj_plane">
-      <planeobj texture0="0x91685156" id="obj_plane" />
+      <planeobj texture0="_common_texture_ruled_line" id="obj_plane" />
     </style_plane>
     <style_plane color="1, 1, 1, 0" id="style_plane_icon" planeobj="obj_plane">
       <planeobj id="obj_plane" />
@@ -97,7 +97,7 @@
     <style_text color="1, 1, 1, 1" textobj="obj_text" id="style_text_title">
       <textobj color="1, 1, 1, 1" text_align="1" font_size="32" bold="1" id="obj_text" />
     </style_text>
-    <style_text color="1, 1, 1, 0" textobj="obj_text" id="0xFB39184D">
+    <style_text color="1, 1, 1, 0" textobj="obj_text" id="style_text_app_title">
       <textobj font_size="26" color="1, 1, 1, 1" text_align="0" line_pitch="40" word_wrap="1" id="obj_text" />
     </style_text>
     <style_text color="1, 1, 1, 1" textobj="obj_text" id="0xF370F74D">
@@ -123,8 +123,8 @@
       <planeobj id="obj_bg" />
     </style_scroll_view>
     <style_scrollbar_touch min_size="14" base_obj="base_obj" slider_obj="slider_obj" id="style_scrollbar_touch">
-      <planeobj scale_mode_y="1" texture0="0x6EC95CE2" id="base_obj" />
-      <planeobj scale_mode_y="1" texture0="0x447350AA" id="slider_obj" />
+      <planeobj scale_mode_y="1" texture0="_common_texture_scrollbar_base" id="base_obj" />
+      <planeobj scale_mode_y="1" texture0="_common_texture_scrollbar_slider" id="slider_obj" />
     </style_scrollbar_touch>
   </styletable>
   <stringtable>

@@ -10,5 +10,5 @@
   <string src="Berichten van de operator" id="msg_operator_notices" />
   <string src="De SIM-kaart is ingevoerd.&#xA;Je moet dit systeem uitschakelen voor het invoeren of verwijderen van de SIM-kaart.&#xA;&#xA;Dit systeem wordt opnieuw gestart." id="0x66BE45EC" />
   <string src="[Netwerkoperator] starten" id="msg_start_network_operator" />
-  <string src="Je moet de firmware van het mobiele netwerk updaten." id="0x28EA9350" />
+  <string src="Je moet de firmware van het mobiele netwerk updaten." id="msg_update_mobile_network_firmware" />
 </stringset>

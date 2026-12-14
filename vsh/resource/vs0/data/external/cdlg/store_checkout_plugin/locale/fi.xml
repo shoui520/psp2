@@ -10,7 +10,7 @@
   <string src="Katuosoite 1" id="msg_address1" />
   <string src="Katuosoite 2" id="msg_address2" />
   <string src="Katuosoite 3" id="msg_address3" />
-  <string src="Tämä summa poistetaan päätilin lompakosta." id="0x38FA8C69" />
+  <string src="Tämä summa poistetaan päätilin lompakosta." id="msg_amount_removed_master_account_wallet" />
   <string src="Kun tilaat tämän palvelun, [Lisää automaattisesti rahaa] otetaan käyttöön. Jos lompakossa ei ole tarpeeksi rahaa, kun automaattinen tilauksen uusiminen on ajankohtaista, puuttuva summa lisätään automaattisesti rekisteröidyltä luottokortilta (vähintään pienin tarvittava lisäyssumma lisätään). Jos haluat lisätietoja, tutustu palveluehtoihin ja käyttösopimukseen.&#xA;Jos haluat muuttaa tämän asetuksen, valitse [Tapahtumien hallinta] &gt; [Automaattisen rahoituksen asetukset], kun ostos on tehty." id="0xB195D146" />
   <string src="Tämä sisältö ladataan automaattisesti tähän tähän järjestelmään %1 jälkeen.&#xA;&#xA;Jos et halua ladata sitä automaattisesti, siirry kohtaan [Latauslista], valitse [Valinnat] tälle sisällölle ja kytke [Lataa automaattisesti] pois päältä." id="0x02E16068" />
   <string src="Tämä sisältö ladataan automaattisesti tähän tähän järjestelmään %1 jälkeen." id="0x33EA8B31" />
@@ -20,7 +20,7 @@
   <string src="" id="0x376AAC43" />
   <string src="Valitse, kuinka lisäät rahaa." id="0x39193667" />
   <string src="Paikkakunta" id="msg_city" />
-  <string src="Vahvista" id="0x1D41314F" />
+  <string src="Vahvista" id="msg_confirm_kakutei" />
   <string src="Ennakkotilaa &amp; maksa" id="0xA941BC32" />
   <string src="Kun valitset [Ennakkotilaa &amp; maksa], suostut suorittamaan ennakkotilauksen palveluehtojen mukaisesti. Maksu veloitetaan lompakostasi %1 ja %2 välillä. Lue &quot;Terveysvaroitukset&quot; ennen tämän sisällön käyttämistä." id="0xBCCFF9A6" />
   <string src="Tilaa &amp; maksa" id="msg_confirm_purchase" />
@@ -51,13 +51,13 @@
   <string src="Latauslista" id="msg_download_list" />
   <string src="Tarkasta latauksen edistyminen painamalla PS-näppäintä ja napauta sitten näytön oikean yläkulman ilmoitusilmaisinta." id="0xF6F43670" />
   <string src="Tarkasta latauksen edistyminen painamalla PS-näppäintä ja valitse sitten näytön oikean yläkulman ilmoitusilmaisin." id="0xA58EFE2C" />
-  <string src="Lataa" id="0xA3C8EA77" />
+  <string src="Lataa" id="msg_download_vb" />
   <string src="Ladataan...&#xA;Älä poista PS Vita -korttia." id="msg_downloading_notice" />
   <string src="Anna salasanasi." id="msg_enter_password" />
   <string src="Jakso %1" id="0x8800E40B" />
   <string src="Tätä järjestelmää ei voitu aktivoida.&#xA;Yritä uudelleen myöhemmin." id="0xFE9FF86A" />
   <string src="Lompakkoon ei voitu lisätä rahaa." id="0x3BB785E2" />
-  <string src="Sinun on annettava oikea osoite." id="0x84A8F1B0" />
+  <string src="Sinun on annettava oikea osoite." id="msg_error_address_invalid" />
   <string src="Tämä sisältö ei ole käytettävissä ikärajoituksista johtuen." id="0xC5C27BF9" />
   <string src="Ei voi lisätä rahaa.&#xA;Suurin lisäyssumma on ylitetty." id="0x7626CC76" />
   <string src="Tätä sisältöä ei voida ladata uudelleen." id="0x69350AA6" />
@@ -110,7 +110,7 @@
   <string src="Terveysvaroitukset" id="msg_health_warnings" />
   <string src="Lompakossa ei ole tarpeeksi rahaa.&#xA;Haluat lisätä rahaa?" id="0x6C04DFF8" />
   <string src="Yhteystiedot / Tietosuojakäytäntö / Palveluehdot / Terveysvaroitukset" id="0xB5E543A9" />
-  <string src="" id="0xF8806339" />
+  <string src="" id="msg_lookup_postal_code_jp_kr" />
   <string src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Tämän sisällön lataamiseen tarvitaan vähintään %1 lisää vapaata tilaa.&#xA;&#xA;Jos menet aloitusnäytössä muokkaustilaan, voit poistaa käyttämättömiä sovelluksia. Ennen sovellusten poistamista voit kopioida ne PS3™-järjestelmään tai tietokoneelle käyttämällä [Sisällönhallinta]-työkalua." id="0xD5728300" />
   <string src="%1 minuuttia jäljellä" id="msg_minutes_left_variable" />
   <string src="KK" id="msg_mm" />
@@ -142,7 +142,7 @@
   <string src="Haluatko jakaa ostamaasi tuotetta koskevan tiedon Facebookissa?" id="0x20267A09" />
   <string src="Haluatko lähettää tämän sisällön ostamisen tapahtumana?&#xA;Jos haluat, se jaetaan pelaajaryhmälle, joka on määritetty kohdassa [Asetukset] &gt; [PlayStation™Network] &gt; [Tietosuoja-asetukset]." id="0x905DD1C4" />
   <string src="Ostovahvistus" id="msg_purchase_confirmation" />
-  <string src="* Käytä vähintään kahdeksaa merkkiä niin, että käytät sekä kirjaimia että numeroita" id="0x0D7F17E3" />
+  <string src="* Käytä vähintään kahdeksaa merkkiä niin, että käytät sekä kirjaimia että numeroita" id="msg_pw_notice12_short" />
   <string src="Jotta voit tehdä tämän, sinun on suljettava pelaamasi peli." id="0x26FCB046" />
   <string src="Lunasta koodit" id="msg_redeem_codes" />
   <string src="Anna PlayStation™Network-kortin numero tai promokoodi." id="0x8A5918D1" />
@@ -155,8 +155,8 @@
   <string src="Valitse lisättävä rahasumma." id="0xD6AD5C0A" />
   <string src="Ohjelmiston käyttöehdot" id="msg_software_usage_terms_scee" />
   <string src="Osavaltio/lääni" id="msg_state" />
-  <string src="" id="0xCDBA8ADE" />
-  <string src="" id="0xA202F521" />
+  <string src="" id="msg_state_hk" />
+  <string src="" id="msg_state_tw" />
   <string src="Pelit" id="msg_store_game" />
   <string src="Videot" id="msg_store_video" />
   <string src="" id="0x5AC3451D" />

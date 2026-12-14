@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Hyväksy" id="0x3C990E33" />
-  <string src="Anna käyttäjätunnus.&#xA;Käyttäjätunnus voi näkyä muissa laitteissa esim. pelatessasi verkkopelejä." id="0x39316037" />
+  <string src="Anna käyttäjätunnus.&#xA;Käyttäjätunnus voi näkyä muissa laitteissa esim. pelatessasi verkkopelejä." id="msg_adhoc_name" />
   <string src="*" id="msg_asterisk" />
   <string src="Estetyt pelaajat" id="0xC00ED735" />
   <string src="Vaihda käyttäjätunnus" id="msg_change_username" />
@@ -10,7 +10,7 @@
   <string src="Kaikki vastaanottamasi ystäväpyynnöt poistetaan." id="0xB1EA63C2" />
   <string src="Poista pyyntö" id="msg_delete_request" />
   <string src="Ystävää ei voitu lisätä." id="0x5BD2476A" />
-  <string src="Sinun on kirjauduttava PlayStation™Network-verkkoon, jotta voit käyttää tätä sovellusta." id="0xF7B36199" />
+  <string src="Sinun on kirjauduttava PlayStation™Network-verkkoon, jotta voit käyttää tätä sovellusta." id="msg_error_application_signin_required" />
   <string src="Joitain ystäväpyyntöjä ei voitu poistaa." id="0x381D49B7" />
   <string src="Ystäväpyyntö on jo peruutettu." id="0xF30D6AE0" />
   <string src="Et voi lisätä lisää ystäviä." id="0x42E7DEF4" />
@@ -21,18 +21,18 @@
   <string src="Lisäämällä ystäviä voit pelata pelejä pelaajien kanssa huolimatta siitä, missä he ovat. Ystävät voivat myös lähettää viestejä ja vertailla trophyja toistensa kanssa.&#xA;Luo tili PlayStation™Network-verkkoon, jotta voit hyödyntää Ystävät-ominaisuutta." id="0x3A9E0B1C" />
   <string src="Lisäämällä ystäviä voit pelata pelejä pelaajien kanssa huolimatta siitä, missä he ovat. Ystävät voivat myös lähettää viestejä ja vertailla trophyja toistensa kanssa." id="0xB43A8290" />
   <string src="Online-tunnusta ei löytynyt." id="0xA1752B6E" />
-  <string src="Ei pelaajia." id="0x53269E99" />
+  <string src="Ei pelaajia." id="msg_no_players" />
   <string src="Pelaajia ei löydy." id="msg_no_players_found" />
   <string src="Huomautus:" id="0xD270FCA1" />
   <string src="Online-tunnus" id="msg_online_id" />
-  <string src="Syötä 3 - 16 merkkiä." id="0xE38ABDC6" />
-  <string src="Voit käyttää kirjaimia, numeroita, väliviivoja (-) ja alaviivoja (_)." id="0xF95C5E43" />
-  <string src="Ensimmäisen merkin on oltava kirjain." id="0x780F5C22" />
+  <string src="Syötä 3 - 16 merkkiä." id="msg_online_id_notice12" />
+  <string src="Voit käyttää kirjaimia, numeroita, väliviivoja (-) ja alaviivoja (_)." id="msg_online_id_notice2" />
+  <string src="Ensimmäisen merkin on oltava kirjain." id="msg_online_id_notice3" />
   <string src="Online-tila" id="msg_online_status" />
-  <string src="Avaa" id="0x113068C8" />
+  <string src="Avaa" id="msg_open_vb" />
   <string src="Vastaanotettu" id="0x3504056F" />
-  <string src="Anna online-tunnus uudelleen ja varmista, että se täyttää seuraavat ehdot:" id="0x61E9A49C" />
-  <string src="Anna käyttäjätunnus uudelleen ja varmista, että se täyttää seuraavat ehdot:" id="0x9F2198F8" />
+  <string src="Anna online-tunnus uudelleen ja varmista, että se täyttää seuraavat ehdot:" id="msg_reenter_online_id_conditions" />
+  <string src="Anna käyttäjätunnus uudelleen ja varmista, että se täyttää seuraavat ehdot:" id="msg_reenter_username_conditions" />
   <string src="Haku" id="msg_search" />
   <string src="Lähetetty" id="0x1C52B0F2" />
   <string src="Kirjaudu sisään" id="msg_sign_in" />

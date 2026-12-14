@@ -6,10 +6,10 @@
   <string src="Geçiş kodu yanlış." id="msg_error_passcode_incorrect" />
   <string src="Geçiş kodu yanlış.&#xA;Kodu tekrar girin.&#xA;(Kalan Deneme Sayısı: %1)" id="0xA07755BF" />
   <string src="Belirli bir süre geçmeden ekran kilidini açamazsınız.&#xA;Lütfen daha sonra tekrar deneyin." id="0x4BA5296B" />
-  <string src="Geçiş kodları eşleşmiyor." id="0xD7729D8F" />
-  <string src="Yeni geçiş kodunuzu tekrar girin." id="0x03A07570" />
-  <string src="Geçiş kodunuzu tekrar girin." id="0x431E5B32" />
+  <string src="Geçiş kodları eşleşmiyor." id="msg_error_passcode_mismatch" />
+  <string src="Yeni geçiş kodunuzu tekrar girin." id="msg_reenter_new_passcode" />
+  <string src="Geçiş kodunuzu tekrar girin." id="msg_reenter_passcode" />
   <string src="Yeni bir geçiş kodu belirleyin." id="msg_set_new_passcode" />
-  <string src="Ebeveyn kontrolü için bir geçiş kodu belirleyin." id="0x1DFC949B" />
-  <string src="Ekran kilidini açmak için bir geçiş kodu belirleyin." id="0x8BD6AFE9" />
+  <string src="Ebeveyn kontrolü için bir geçiş kodu belirleyin." id="msg_set_pc_passcode" />
+  <string src="Ekran kilidini açmak için bir geçiş kodu belirleyin." id="msg_set_unlock_screen_passcode" />
 </stringset>

@@ -7,17 +7,17 @@
   <string src="Der Passcode ist nicht richtig." id="msg_error_passcode_incorrect" />
   <string src="Der Passcode ist nicht richtig.&#xA;Bitte gib ihn erneut ein.&#xA;(Verbleibende Versuche: %1)" id="0xA07755BF" />
   <string src="Die Freischaltung des Bildschirms ist erst nach einer bestimmten Zeit möglich.&#xA;Bitte versuche es später erneut." id="0x4BA5296B" />
-  <string src="Die Passcodes stimmen nicht überein." id="0xD7729D8F" />
+  <string src="Die Passcodes stimmen nicht überein." id="msg_error_passcode_mismatch" />
   <string src="Das USB-Gerät kann nicht mit noch mehr Strom versorgt werden.&#xA;Trenne die Verbindung mit dem USB-Gerät." id="0x13BD7346" />
   <string src="Dieses System ist zu heiß, deshalb schaltet es in den Bereitschaftsmodus." id="0x816BA07F" />
   <string src="Ausschalten" id="msg_power_off" />
   <string src="Alle Anwendungen werden geschlossen und das System wird ausgeschaltet. Wähle diese Option, bevor du das Netzkabel abziehst.&#xA;&#xA;Um dieses System bei der nächsten Verwendung einzuschalten, drücke die Power-Taste am System." id="0x544D19AA" />
   <string src="Drücke die PS-Taste." id="msg_press_ps_button" />
-  <string src="Gib den neuen Passcode erneut ein." id="0x03A07570" />
-  <string src="Gib den Passcode erneut ein." id="0x431E5B32" />
+  <string src="Gib den neuen Passcode erneut ein." id="msg_reenter_new_passcode" />
+  <string src="Gib den Passcode erneut ein." id="msg_reenter_passcode" />
   <string src="Bestimme einen neuen Passcode." id="msg_set_new_passcode" />
-  <string src="Bestimme einen Passcode für die Kindersicherung." id="0x1DFC949B" />
-  <string src="Gib einen Passcode ein, um den Bildschirm zu entsperren." id="0x8BD6AFE9" />
+  <string src="Bestimme einen Passcode für die Kindersicherung." id="msg_set_pc_passcode" />
+  <string src="Gib einen Passcode ein, um den Bildschirm zu entsperren." id="msg_set_unlock_screen_passcode" />
   <string src="Bereitschaft" id="msg_standby" />
   <string src="Du kannst dieses System bei der nächsten Verwendung rasch einschalten. Du kannst auch einen Wireless-Controller laden. Ziehe nicht das Netzkabel ab, während das System sich im Bereitschaftsmodus befindet.&#xA;&#xA;Um das System wieder einzuschalten, drücke die PS-Taste auf dem Wireless-Controller." id="0xB1894295" />
   <string src="Dieses Gerät wird nicht unterstützt." id="0xD826FADB" />

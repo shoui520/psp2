@@ -70,7 +70,7 @@
   <string src="The current game will be reset and Disc %1 will start." id="0xE09DA907" />
   <string src="Right Stick" id="msg_right_stick" />
   <string src="Do you want to save this screenshot on the memory card?" id="0xA797D183" />
-  <string src="Saving...&#xA;Please wait." id="0x626B14CA" />
+  <string src="Saving...&#xA;Please wait." id="msg_saving_pls_wait" />
   <string src="Screen Mode" id="msg_screen_mode" />
   <string src="Screenshot" id="msg_screenshot" />
   <string src="Select a button." id="msg_select_button" />
@@ -83,7 +83,7 @@
   <string src="Cannot switch discs.&#xA;The game did not tell you to switch discs. To start a game on a different disc, select [Reset Game]." id="0xC9FBAEA6" />
   <string src="Cannot switch discs.&#xA;To start a game on a different disc, select [Reset Game]." id="0xDC48BDF1" />
   <string src="Switch Modes" id="0xBA0FB414" />
-  <string src="Do you want to overwrite this saved data?" id="0x5DA6CA98" />
+  <string src="Do you want to overwrite this saved data?" id="msg_this_saveddata_overwrite_conf" />
   <string src="Volume Adjustment" id="msg_volume_adjustment" />
   <string src="Zoom" id="msg_zoom" />
   <string src="-" id="0xBA385291" />

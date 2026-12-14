@@ -9,7 +9,7 @@
   <string src="Radera alla" id="msg_delete_all" />
   <string src="Detaljer" id="msg_details" />
   <string src="Ingen" id="msg_do_not_share2" />
-  <string src="Du måste logga in på PlayStation™Network för att använda den här applikationen." id="0xF7B36199" />
+  <string src="Du måste logga in på PlayStation™Network för att använda den här applikationen." id="msg_error_application_signin_required" />
   <string src="Kunde inte visa fler sidor." id="0x5B08C8FB" />
   <string src="Vänförfrågningar" id="msg_friend_requests" />
   <string src="Vänner" id="msg_friends" />
@@ -19,9 +19,9 @@
   <string src="Inga vänner ännu." id="msg_no_friends" />
   <string src="Genom att lägga till vänner kan du spela med andra oavsett var de befinner sig. Vänner kan även skicka meddelanden och jämföra trophies med varandra." id="0xB43A8290" />
   <string src="Det finns ingen historik." id="msg_no_history" />
-  <string src="Det finns inga spelare." id="0x53269E99" />
+  <string src="Det finns inga spelare." id="msg_no_players" />
   <string src="Det finns inga spelare i din delade spelhistorik." id="0x75F6D671" />
-  <string src="Öppna" id="0x113068C8" />
+  <string src="Öppna" id="msg_open_vb" />
   <string src="Spelat" id="msg_played" />
   <string src="Anmäl dig för PlayStation™Network." id="0xA1C23453" />
   <string src="Du kan välja upp till %1 spelare." id="0x59CAB969" />

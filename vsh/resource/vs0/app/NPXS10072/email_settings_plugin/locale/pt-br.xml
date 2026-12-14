@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Adicionar conta de email" id="msg_add_email_account" />
-  <string src="Adicionar meu endereço de email como cco" id="0x7EAF63E1" />
+  <string src="Adicionar meu endereço de email como cco" id="msg_add_email_as_bcc" />
   <string src="Configurações avançadas" id="msg_advanced_settings" />
   <string src="APOP" id="msg_apop" />
   <string src="Atribuir pastas" id="msg_assign_folders" />
@@ -12,14 +12,14 @@
   <string src="CRAM-MD5" id="msg_cram_md5" />
   <string src="Se você excluir essa conta de email, qualquer mensagem associada a essa conta de email também será excluída deste cartão de memória.&#xA;Deseja continuar?" id="0xC2FF2112" />
   <string src="Remover do servidor ao excluir da [Lixeira]" id="0x8A4DCEEB" />
-  <string src="Excluir essa conta de email" id="0xB46D9BCB" />
+  <string src="Excluir essa conta de email" id="msg_delete_this_account" />
   <string src="Se você atribuir a pasta no servidor, as mensagens armazenadas para [%1] no cartão de memória serão excluídas.&#xA;Deseja continuar?" id="0x57761897" />
   <string src="Excluindo...&#xA;Não remova o cartão de memória nem desligue o sistema." id="msg_deleting_notice" />
   <string src="DIGEST-MD5" id="msg_digest_md5" />
   <string src="A conta de email foi adicionada.&#xA;&#xA;Deseja sincronizar os contatos com o servidor dessa conta?&#xA;Você pode alterar essa configuração em [Configurações do CardDAV] na lista de contatos a qualquer momento." id="0xED096C8B" />
   <string src="Endereço de email" id="msg_email_address" />
-  <string src="Não é possível adicionar mais contas de email." id="0xA7B8883B" />
-  <string src="As informações inseridas estão incorretas.&#xA;Verifique se você inseriu o endereço de email correto." id="0x2C0753DA" />
+  <string src="Não é possível adicionar mais contas de email." id="msg_error_email_account_over" />
+  <string src="As informações inseridas estão incorretas.&#xA;Verifique se você inseriu o endereço de email correto." id="msg_error_incorrect_information_email_address" />
   <string src="As informações que você inseriu estão incorretas." id="msg_error_information_incorrect" />
   <string src="Essa conta do CardDAV já foi adicionada." id="0xA80498C0" />
   <string src="Essa conta de email já foi adicionada." id="msg_error_this_email_account_already_added" />
@@ -34,9 +34,9 @@
   <string src="IMAP before SMTP" id="msg_imap_before_smtp" />
   <string src="LOGIN" id="0xA159A6E1" />
   <string src="Configurações de emails recebidos" id="msg_incoming_mail_setting" />
-  <string src="Rascunhos" id="0x0838241D" />
+  <string src="Rascunhos" id="msg_mail_drafts" />
   <string src="mail.example.com" id="msg_mail_example_com" />
-  <string src="Enviados" id="0x33C6585F" />
+  <string src="Enviados" id="msg_mail_sent" />
   <string src="Cartão de memória" id="msg_mc" />
   <string src="Faltam %1 minutos" id="msg_minutes_left_variable" />
   <string src="Nome" id="msg_name" />
@@ -51,8 +51,8 @@
   <string src="Porta" id="msg_port" />
   <string src="Conta de email principal" id="msg_primary_email_account" />
   <string src="Protocolo" id="msg_protocol" />
-  <string src="Receber automaticamente" id="0x716CDCFA" />
-  <string src="Faltam %1 segundos" id="0x95954687" />
+  <string src="Receber automaticamente" id="msg_recieve_automatically" />
+  <string src="Faltam %1 segundos" id="msg_seconds_left_variable" />
   <string src="Configurações" id="msg_settings" />
   <string src="Assinatura" id="msg_signature" />
   <string src="smtp.example.com" id="msg_smtp_example_com" />

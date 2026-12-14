@@ -13,5 +13,5 @@
   <string src="Etkinlikleri Paylaş" id="msg_share_activities" />
   <string src="Arkadaşlar Listesini Paylaş" id="msg_share_friends_list" />
   <string src="Giriş Kimliği" id="msg_signin_id" />
-  <string src="PlayStation™Network'e Giriş Yap" id="0x8C0EB764" />
+  <string src="PlayStation™Network'e Giriş Yap" id="msg_signin_psn" />
 </stringset>

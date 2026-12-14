@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Son" id="0x61816B53" />
+  <string src="Son" id="msg_account_creation_steps_finish" />
   <string src="Sohbet" id="msg_chat" />
-  <string src="Onayla" id="0x1D41314F" />
+  <string src="Onayla" id="msg_confirm_kakutei" />
   <string src="" id="msg_content_restriction" />
   <string src="" id="msg_content_restriction_jp" />
   <string src="Yaşadığınız Ülke/Bölge" id="msg_country_residence" />
@@ -33,7 +33,7 @@
   <string src="Русский" id="msg_system_language_ru" />
   <string src="Svenska" id="msg_system_language_se" />
   <string src="Türkçe" id="msg_system_language_tr" />
-  <string src="Teşekkürler, %1!&#xA;&#xA;Muhteşem oyunlara, demolara ve özel içeriklere erişebileceğiniz büyük PlayStation™Network topluluğuna hoş geldiniz. Keyfini çıkarın!" id="0x05885930" />
+  <string src="Teşekkürler, %1!&#xA;&#xA;Muhteşem oyunlara, demolara ve özel içeriklere erişebileceğiniz büyük PlayStation™Network topluluğuna hoş geldiniz. Keyfini çıkarın!" id="msg_thanks_variable_enjoy" />
   <string src="-" id="msg_value_none" />
   <string src="YYYY" id="msg_yyyy" />
 </stringset>

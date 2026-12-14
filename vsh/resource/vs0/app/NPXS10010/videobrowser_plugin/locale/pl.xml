@@ -7,7 +7,7 @@
   <string src="Kopiowanie będzie przeprowadzane w tle." id="msg_bg_copy_start" />
   <string src="Czy chcesz anulować kopiowanie?" id="msg_cancel_copy_conf" />
   <string src="Czy chcesz anulować usunięcie?" id="msg_cancel_delete_conf" />
-  <string src="Zmień" id="0xC42E7497" />
+  <string src="Zmień" id="msg_change_vb" />
   <string src="Wyczyść wszystko" id="msg_clear_all" />
   <string src="Musisz nawiązać połączenie z systemem PS3™ lub komputerem PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -113,13 +113,13 @@
   <string src="Wypożyczone" id="msg_rented" />
   <string src="Rozdzielczość" id="msg_resolution" />
   <string src="Te pliki wyglądają na takie same." id="msg_same_file_exists" />
-  <string src="Pozostało %1 s" id="0x95954687" />
+  <string src="Pozostało %1 s" id="msg_seconds_left_variable" />
   <string src="Zaznacz wszystko" id="msg_select_all" />
   <string src="Rozmiar" id="msg_size" />
   <string src="Sortuj" id="msg_sort" />
   <string src="Uruchom [Menedżer zawartości]" id="msg_start_content_manager" />
   <string src="Rozpoczęcie" id="msg_starts" />
-  <string src="(lub %1 godz. po pierwszym odtworzeniu)" id="0xD273FFF8" />
+  <string src="(lub %1 godz. po pierwszym odtworzeniu)" id="msg_time_limit_after_playback" />
   <string src="Nieznane" id="msg_unknown" />
   <string src="Zaktualizowano" id="msg_updated" />
   <string src="-" id="msg_value_none" />

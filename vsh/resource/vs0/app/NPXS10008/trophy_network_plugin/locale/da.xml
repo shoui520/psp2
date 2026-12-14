@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Sammenlign Trophies" id="msg_compare_trophies" />
-  <string src="Du kan sammenligne dine trophies med andre spillere.&#xA;Vælg en spiller fra [Venner] eller [Delt spilhistorik] for at sammenligne trophies." id="0x075FAD13" />
+  <string src="Du kan sammenligne dine trophies med andre spillere.&#xA;Vælg en spiller fra [Venner] eller [Delt spilhistorik] for at sammenligne trophies." id="msg_compare_trophies_info" />
   <string src="Kunne ikke oprette forbindelse til serveren.&#xA;De trophy-oplysninger, der er gemt på dette system, bliver vist. De trophy-oplysninger, der kan gemmes på systemet, er begrænsede. Det anbefales, at du regelmæssigt synkroniserer med serveren." id="0x3049C89F" />
   <string src="Forbind til netværk" id="msg_connect_to_network" />
   <string src="Detaljer" id="msg_details" />

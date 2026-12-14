@@ -25,7 +25,7 @@
   <string src="Ei voitu kirjautua sisään PS4™-järjestelmään.&#xA;Vain 4 henkilöä voi kirjautua sisään PS4™-järjestelmään samanaikaisesti." id="0x7315D978" />
   <string src="Virta kytketty" id="msg_powered_on" />
   <string src="Valitse PS4™-järjestelmässä [Asetukset] &gt; [Etäkäyttöyhteyden asetukset] &gt; [Lisää laite] ja anna sitten näytössä näkyvä numero seuraavaan kenttään." id="0x48C77813" />
-  <string src="Rekisteröi" id="0x2225E0F2" />
+  <string src="Rekisteröi" id="msg_register_vb" />
   <string src="Rekisteröidään..." id="0xF83D2B89" />
   <string src="Etsitään PS4™-järjestelmää..." id="msg_searching_ps4" />
   <string src="PS4™-järjestelmää ei löydy." id="0x2042087F" />

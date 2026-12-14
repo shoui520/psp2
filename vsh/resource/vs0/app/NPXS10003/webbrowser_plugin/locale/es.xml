@@ -19,7 +19,7 @@
   <string src="Crear carpeta" id="msg_create_folder" />
   <string src="Se eliminarán los marcadores seleccionados." id="0x548E79E8" />
   <string src="Eliminar cookies" id="msg_delete_cookies" />
-  <string src="Se eliminarán todas las cookies." id="0x9588C750" />
+  <string src="Se eliminarán todas las cookies." id="msg_delete_cookies_conf" />
   <string src="Editar" id="msg_edit_vb" />
   <string src="Activar Flash® Player" id="msg_enable_flash_player" />
   <string src="Activar JavaScript" id="msg_enable_javascript" />
@@ -27,7 +27,7 @@
   <string src="No se ha podido borrar el historial." id="0x9C88E2D7" />
   <string src="No se pueden crear más carpetas." id="0x1FB564E1" />
   <string src="No se han podido eliminar algunos marcadores." id="0x70D19287" />
-  <string src="No se puede mostrar la página." id="0xE31B13AA" />
+  <string src="No se puede mostrar la página." id="msg_error_display_page" />
   <string src="No se puede mostrar la página.&#xA;Para mostrar la página, prueba a cerrar la siguiente aplicación." id="0x526227F6" />
   <string src="No se ha podido guardar." id="msg_error_save" />
   <string src="Historial" id="msg_history" />
@@ -37,7 +37,7 @@
   <string src="No hay marcadores." id="0xB8AD56AB" />
   <string src="No hay historial." id="msg_no_history" />
   <string src="Abrir en ventana nueva" id="msg_open_in_new_window" />
-  <string src="Abrir" id="0x113068C8" />
+  <string src="Abrir" id="msg_open_vb" />
   <string src="Seguridad" id="msg_pc_security" />
   <string src="Guardar imagen" id="msg_save_image" />
   <string src="Buscar" id="msg_search" />
@@ -45,7 +45,7 @@
   <string src="Ajustes" id="msg_settings" />
   <string src="Compartir en Twitter" id="msg_share_on_twitter" />
   <string src="Ordenar" id="msg_sort" />
-  <string src="Iniciar" id="0xDB6A2C26" />
+  <string src="Iniciar" id="msg_start_vb" />
   <string src="Trend Micro Web Security" id="msg_trendmicro" />
   <string src="Usar puntero" id="msg_use_pointer" />
   <string src="Si pulsas el botón L o R mientras tocas la pantalla, se mostrará un puntero debajo de tu dedo. Al levantar el dedo de la pantalla, se selecciona la ubicación debajo del puntero." id="0xB4A12CEE" />

@@ -24,7 +24,7 @@
   <string src="Om de geheugenkaart te gebruiken, moet je dit systeem opnieuw starten.&#xA;Niet-opgeslagen wijzigingen in een applicatie zullen verloren gaan.&#xA;Wil je nu opnieuw starten?" id="0x12C27FEB" />
   <string src="De geheugenkaart is verwijderd.&#xA;Verwijder de geheugenkaart niet terwijl dit systeem in gebruik is. Als je dat doet, kunnen de data beschadigd raken.&#xA;&#xA;Dit systeem wordt opnieuw gestart." id="0xB2D21358" />
   <string src="Mobiel netwerk" id="msg_mobile_network" />
-  <string src="Verplaatsen" id="0x86D7A92C" />
+  <string src="Verplaatsen" id="msg_move_vb" />
   <string src="Muziek" id="msg_music" />
   <string src="Netwerk" id="msg_network" />
   <string src="Netwerkfuncties voor deze applicatie zijn tijdelijk niet beschikbaar." id="msg_network_feature_suspended_short" />
@@ -38,10 +38,10 @@
   <string src="Uitschakelen" id="msg_power_off" />
   <string src="Achter-touchpad" id="msg_rear_touch_pad" />
   <string src="Je resterende speelduur vandaag" id="0x142EC76A" />
-  <string src="Bezig met opslaan...&#xA;Een ogenblik geduld." id="0x626B14CA" />
+  <string src="Bezig met opslaan...&#xA;Een ogenblik geduld." id="msg_saving_pls_wait" />
   <string src="Je hebt een geheugenkaart nodig om een screenshot te nemen." id="msg_screenshot_no_mc" />
   <string src="Instellingen" id="msg_settings" />
-  <string src="Het nummer is gepauzeerd." id="0xA11603D2" />
+  <string src="Het nummer is gepauzeerd." id="msg_song_paused" />
   <string src="Stand-by" id="msg_standby" />
   <string src="Je kunt gedurende %1 minuten niet meer op dit systeem spelen." id="0x1CFA3ECA" />
   <string src="[AVLS] is ingeschakeld." id="0x81BCB60A" />

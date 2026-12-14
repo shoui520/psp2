@@ -26,7 +26,7 @@
   <string src="Widerrufen der Freundesanfrage gescheitert." id="0xDF3A52EE" />
   <string src="Es können keine weiteren Seiten angezeigt werden." id="0x5B08C8FB" />
   <string src="Diese Freundesanfrage wurde bereits widerrufen." id="0xF30D6AE0" />
-  <string src="Diese Freundesanfrage wurde bereits gelöscht." id="0xE26D5D0C" />
+  <string src="Diese Freundesanfrage wurde bereits gelöscht." id="msg_error_friend_request_deleted" />
   <string src="Du kannst keine weiteren Freunde hinzufügen." id="0x42E7DEF4" />
   <string src="Beitritt in Spielesitzung gescheitert." id="0x09D0B5B8" />
   <string src="Beitritt in Spielesitzung gescheitert.&#xA;In der Spielesitzung sind keine Plätze frei." id="0xA92391CF" />
@@ -54,7 +54,7 @@
   <string src="Chinesisch - Traditionell" id="msg_language_cn_t" />
   <string src="Deutsch" id="msg_language_de" />
   <string src="Dänisch" id="msg_language_dk" />
-  <string src="Englisch" id="0xA7E3318F" />
+  <string src="Englisch" id="msg_language_en" />
   <string src="Englisch (Großbritannien)" id="msg_language_en_uk" />
   <string src="Englisch (USA)" id="msg_language_en_us" />
   <string src="Spanisch (Spanien)" id="0x5369E4E9" />

@@ -33,7 +33,7 @@
   <string src="Indstillinger for videresendelse af medie" id="msg_media_forwarding_settings" />
   <string src="Meddelelse" id="msg_message" />
   <string src="1 minut" id="0x7D9EEEB2" />
-  <string src="%1 minutter" id="0x04A9BD22" />
+  <string src="%1 minutter" id="msg_minutes_variable" />
   <string src="Mobilt netværk" id="msg_mobile_network" />
   <string src="NAT-type" id="msg_nat_type" />
   <string src="Der findes ingen historik." id="msg_no_history" />
@@ -61,7 +61,7 @@
   <string src="Systeminformation" id="msg_system_information" />
   <string src="Systemsoftware" id="msg_system_software" />
   <string src="Tid" id="msg_time" />
-  <string src="Type %1" id="0xE1E9CDFA" />
+  <string src="Type %1" id="msg_type_variable" />
   <string src="Ikke indstillet" id="0x033882EE" />
   <string src="Opdater" id="msg_update_vb" />
   <string src="Upload" id="msg_upload" />

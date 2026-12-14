@@ -14,5 +14,5 @@
   <string src="初期化中です...&#xA;電源を切らないでください。" id="0xEE22330E" />
   <string src="連続して更新するには、&#xA;あと1分後に可能です。" id="0xA941CAAA" />
   <string src="連続して更新するには、&#xA;あと%1分後に可能です。" id="0x1B6607E5" />
-  <string src="はじめる" id="0xDB6A2C26" />
+  <string src="はじめる" id="msg_start_vb" />
 </stringset>

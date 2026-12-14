@@ -5,7 +5,7 @@
   <string src="Geri" id="msg_back" />
   <string src="Pil seviyesi düşük.&#xA;AC adaptörünü bağlayın ve pilin şarj edilmesini bekleyin.&#xA;&#xA;Pil seviyesi güncelleme işlemi için yeterli olduğunda güncelleme otomatik olarak başlatılacak." id="0x341316A3" />
   <string src="Güncelleme işlemini iptal etmek istiyor musunuz?" id="msg_cancel_update_conf" />
-  <string src="Güncelleme işlemini iptal etmek istiyor musunuz?&#xA;İptal ederseniz, bir sonraki güncellemenizde sistem indirmeye kaldığı yerden devam eder." id="0xCBDE9351" />
+  <string src="Güncelleme işlemini iptal etmek istiyor musunuz?&#xA;İptal ederseniz, bir sonraki güncellemenizde sistem indirmeye kaldığı yerden devam eder." id="msg_cancel_update_conf_next_time" />
   <string src="Sistem, kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" id="msg_close_applications_conf" />
   <string src="Bilgisayarı İnternete bağlayın." id="msg_connect_pc_internet" />
   <string src="PS3™ sistemini İnternete bağlayın." id="0xBBBB4C20" />
@@ -14,16 +14,16 @@
   <string src="Bu sistem, mobil ağ kullanılarak bağlandı.&#xA;Büyük içerik indirmek için Wi-Fi kullanmanız önerilir." id="0xC3906886" />
   <string src="Kopyalanıyor...&#xA;Kopyalama tamamlandığında, sistem otomatik olarak yeniden başlatılacak ve yeni sistem yazılımı kurulacak." id="msg_copying_updatefile" />
   <string src="Ayrıntılı bilgi için bölgenizin Sony Interactive Entertainment web sitesini ziyaret edin." id="msg_detailed_information_sce_site" />
-  <string src="İndiriliyor...&#xA;İndirme tamamlandığında, sistem otomatik olarak yeniden başlatılacak ve yeni sistem yazılımı kurulacak." id="0xBDB92A3B" />
+  <string src="İndiriliyor...&#xA;İndirme tamamlandığında, sistem otomatik olarak yeniden başlatılacak ve yeni sistem yazılımı kurulacak." id="msg_downloading_updatefile" />
   <string src="Pil seviyesi düşük.&#xA;AC adaptörünü bağlamanız ve güncellemeyi gerçekleştirmeden önce pili şarj etmeniz gerekir." id="0xC7E36C83" />
   <string src="PS Vita kartındaki bir dosya bozuk." id="0x33045A31" />
   <string src="PS Vita kartına erişilemiyor." id="0x97F5C722" />
   <string src="PS Vita kartı doğru takılmamış.&#xA;PS Vita kartını tekrar takın." id="0xF1032ABE" />
   <string src="PS Vita kartı takılı değil." id="0x45CEF25C" />
   <string src="Şu uygulamayı bilgisayara kurun." id="0xACC0CCC8" />
-  <string src="Güncelleme tamamlanamadı." id="0xCC058FD1" />
-  <string src="Güncelleme tamamlanamadı.&#xA;Sistem otomatik olarak yeniden başlatılacak ve güncellemeyi tekrar deneyecek." id="0xE5058F4E" />
-  <string src="Bu sistem yazılımı bu sistemle birlikte kullanılamaz." id="0x5E4B250A" />
+  <string src="Güncelleme tamamlanamadı." id="msg_error_update_failed" />
+  <string src="Güncelleme tamamlanamadı.&#xA;Sistem otomatik olarak yeniden başlatılacak ve güncellemeyi tekrar deneyecek." id="msg_error_update_failed_try_again" />
+  <string src="Bu sistem yazılımı bu sistemle birlikte kullanılamaz." id="msg_error_updatefile_wrong_region" />
   <string src="Sabit Yazılım Güncellemesi" id="msg_firmware_update" />
   <string src="PS Vita kartı çıkarıldı." id="0x96F41016" />
   <string src="%1 Dakika Kaldı" id="msg_minutes_left_variable" />
@@ -32,7 +32,7 @@
   <string src="İleri" id="msg_next" />
   <string src="Kabul Etme" id="msg_not_accept" />
   <string src="%1 sürümünün ya da daha sonraki bir sürümün güncelleme dosyasını içeren bir PS Vita kartı gerekir." id="0x39497B68" />
-  <string src="%1 Saniye Kaldı" id="0x95954687" />
+  <string src="%1 Saniye Kaldı" id="msg_seconds_left_variable" />
   <string src="Sistem Güncelleme" id="msg_system_update" />
   <string src="Cannot find the file." id="0x435B898B" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
@@ -42,7 +42,7 @@
   <string src="Update Using Storage Media" id="msg_tool_update_using_storage_media" />
   <string src="Sistem yazılımını güncellemek istiyor musunuz?&#xA;&#xA;Kurulum sırasında sistemi kapatmayın. Yoksa sistem zarar görebilir.&#xA;Kurulum başladığında, sistem yazılımının önceki sürümüne geri dönemezsiniz." id="msg_update_conf" />
   <string src="PS Vita Kartından Güncelle" id="msg_update_gc" />
-  <string src="Sistem yazılımının sonraki sürümü önceden kuruldu." id="0xB9D7EBB1" />
+  <string src="Sistem yazılımının sonraki sürümü önceden kuruldu." id="msg_update_later_ver" />
   <string src="Sistem yazılımının en son sürümü önceden kuruldu." id="msg_update_latest_ver" />
   <string src="Mobil ağ sabit yazılımını güncellemek istiyor musunuz?" id="0xF68F828D" />
   <string src="İndiriliyor...&#xA;İndirme tamamlandığında, sistem otomatik olarak yeniden başlatılır ve yeni sabit yazılım kurulur." id="0x22CE828A" />
@@ -59,5 +59,5 @@
   <string src="Wi-Fi/Mobil Ağ Kullanarak Güncelle" id="msg_update_wifi_mn_jp" />
   <string src="Şu güncelleme dosyası indirildi.&#xA;Sistem yazılımını bu güncelleme dosyasıyla güncellemek istiyor musunuz?" id="0x1F1A3C4E" />
   <string src="Sürüm %1" id="msg_version_variable" />
-  <string src="Ağ özelliklerini kullanmak için [Wi-Fi] özelliğini açmak istiyor musunuz?" id="0xDB05B3A9" />
+  <string src="Ağ özelliklerini kullanmak için [Wi-Fi] özelliğini açmak istiyor musunuz?" id="msg_wifi_on_conf" />
 </stringset>

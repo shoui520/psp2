@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="PlayStation™Network Hakkında" id="0xD9934F0C" />
+  <string src="PlayStation™Network Hakkında" id="msg_about_psn" />
   <string src="PlayStation™Network, PlayStation® ürünleri sayesinde daha fazlasını edinmenizi sağlayan çevrimiçi bir hizmettir.&#xA;&#xA;Sony Entertainment Network hesabı oluşturup PlayStation™Network'e giriş yaparak hesap sahibi şu eylemleri gerçekleştirebilir:" id="0x93BF7876" />
   <string src="Diğer oyuncularla sohbet etmek ve mesajlaşmak" id="0x4184C1B6" />
   <string src="Diğer oyuncularla Arkadaş olmak" id="0xB0EDC2CF" />

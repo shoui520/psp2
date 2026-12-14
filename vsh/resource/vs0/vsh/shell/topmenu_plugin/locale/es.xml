@@ -5,7 +5,7 @@
   <string src="Esta aplicación ha expirado y no se puede iniciar.&#xA;¿Quieres buscar en PlayStation®Store?" id="0xF3FACBC8" />
   <string src="La entrada y salida del audio de chat han sido cambiadas a [%1]." id="0xD61086CD" />
   <string src="El sistema cerrará todas las aplicaciones abiertas para aplicar los cambios en tus ajustes.&#xA;¿Quieres continuar?" id="0xD9C87BDD" />
-  <string src="La siguiente aplicación se cerrará." id="0xDBD996D0" />
+  <string src="La siguiente aplicación se cerrará." id="msg_close_following_application" />
   <string src="La sesión de red se cerrará y regresarás a la pantalla de LiveArea™.&#xA;¿Quieres continuar?" id="0x3C7A21CB" />
   <string src="Este contenido no ha alcanzado su fecha de inicio y todavía no está disponible." id="0xE1CCB7A5" />
   <string src="Esta aplicación no ha alcanzado su fecha de inicio y todavía no está disponible." id="0xE4B54869" />
@@ -27,7 +27,7 @@
   <string src="No se puede iniciar esta aplicación.&#xA;Debes descargar de nuevo la aplicación desde [Descargas] en [PS Store]." id="0x1DF465B7" />
   <string src="Ve a la pantalla de inicio, selecciona [Ajustes] &gt; [PlayStation™Network] &gt; [Activación del sistema], activa el sistema y luego instala la aplicación. Puedes instalar la aplicación si seleccionas la notificación para esta aplicación en la lista de notificaciones." id="0xC1223B2B" />
   <string src="No se puede iniciar esta aplicación.&#xA;El propietario de esta aplicación es otro jugador." id="0x3CD248DC" />
-  <string src="Debes iniciar sesión en PlayStation™Network para usar esta aplicación." id="0xF7B36199" />
+  <string src="Debes iniciar sesión en PlayStation™Network para usar esta aplicación." id="msg_error_application_signin_required" />
   <string src="No fue posible restaurar los datos guardados.&#xA;&#xA;Para iniciar esta aplicación, tienes que borrar los datos guardados. Si borras los datos guardados, tendrás que iniciar la aplicación desde el principio.&#xA;¿Quieres borrar los datos guardados?" id="0x3367D528" />
   <string src="Un archivo de la tarjeta PS Vita está dañado." id="0x33045A31" />
   <string src="No se ha podido activar el sistema.&#xA;Tu cuenta ya tiene %1 dispositivos portátiles activados para el contenido de juego. Para activar el sistema, primero debes desactivar uno de estos dispositivos portátiles. Consulta más detalles en la guía del usuario." id="0x4F66B4F0" />
@@ -38,8 +38,8 @@
   <string src="No se ha podido encontrar la aplicación." id="0x351AC947" />
   <string src="No hay ninguna tarjeta de memoria insertada." id="msg_error_no_mc" />
   <string src="No hay ninguna tarjeta de memoria insertada.&#xA;No se guardarán tus progresos en esta aplicación.&#xA;No puedes insertar una tarjeta de memoria mientras usas una aplicación.&#xA;&#xA;¿Todavía quieres iniciar esta aplicación?" id="0x93B8400D" />
-  <string src="Ha ocurrido un error en la siguiente aplicación." id="0x6EC23E40" />
-  <string src="Se ha producido un error en el software del sistema." id="0xBA7C7BCE" />
+  <string src="Ha ocurrido un error en la siguiente aplicación." id="msg_error_occurred_following_application" />
+  <string src="Se ha producido un error en el software del sistema." id="msg_error_occurred_system_software" />
   <string src="El control paterno no permite usar esta aplicación." id="0x073B4655" />
   <string src="El control paterno no permite usar este contenido." id="0x0305CB59" />
   <string src="No se ha podido activar el sistema.&#xA;Tu cuenta ya tiene %1 dispositivos activados para PlayStation®Mobile. Para activar el sistema, primero debes desactivar uno de estos dispositivos. Consulta más detalles en la guía del usuario." id="0x71FCAB00" />

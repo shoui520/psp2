@@ -9,7 +9,7 @@
   <string src="Eliminar todo" id="msg_delete_all" />
   <string src="Detalles" id="msg_details" />
   <string src="Nadie" id="msg_do_not_share2" />
-  <string src="Debes iniciar sesión en PlayStation™Network para usar esta aplicación." id="0xF7B36199" />
+  <string src="Debes iniciar sesión en PlayStation™Network para usar esta aplicación." id="msg_error_application_signin_required" />
   <string src="No se pueden mostrar más páginas." id="0x5B08C8FB" />
   <string src="Solicitudes de amistad" id="msg_friend_requests" />
   <string src="Amigos" id="msg_friends" />
@@ -19,9 +19,9 @@
   <string src="Todavía no hay amigos." id="msg_no_friends" />
   <string src="Si agregas amigos, podrás jugar con ellos independientemente de dónde se encuentren. Los amigos también pueden enviarse mensajes y comparar trofeos." id="0xB43A8290" />
   <string src="No hay historial." id="msg_no_history" />
-  <string src="No hay jugadores." id="0x53269E99" />
+  <string src="No hay jugadores." id="msg_no_players" />
   <string src="No tienes jugadores en tu historial de juego compartido." id="0x75F6D671" />
-  <string src="Abrir" id="0x113068C8" />
+  <string src="Abrir" id="msg_open_vb" />
   <string src="Jugaron el" id="msg_played" />
   <string src="Inscríbete en PlayStation™Network." id="0xA1C23453" />
   <string src="Puedes seleccionar hasta %1 jugadores." id="0x59CAB969" />

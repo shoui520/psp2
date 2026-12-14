@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Den här applikationen kommer att löpa ut efter %1 minuter." id="0x6F6BB579" />
-  <string src="Applikationen har uppdaterats." id="0xB64C92FB" />
+  <string src="Applikationen har uppdaterats." id="msg_application_updated" />
   <string src="Tillbaka" id="msg_back" />
   <string src="Välj en bakgrund till sidan." id="msg_choose_background_page" />
   <string src="Skapa en mapp" id="msg_create_folder" />
@@ -47,7 +47,7 @@
   <string src="Det finns ingen historik." id="msg_no_history" />
   <string src="Ingen tidsgräns" id="msg_no_time_limit" />
   <string src="Ingen/inget" id="msg_none" />
-  <string src="Öppna" id="0x113068C8" />
+  <string src="Öppna" id="msg_open_vb" />
   <string src="Föräldrakontroll" id="msg_parental_controls" />
   <string src="Ström" id="msg_power" />
   <string src="PSM exekveringspaket" id="msg_psm_runtime" />

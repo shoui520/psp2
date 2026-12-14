@@ -38,7 +38,7 @@
   <string src="기기 등록하기" id="msg_register_device" />
   <string src="기기를 등록했습니다." id="0x1261602B" />
   <string src="접속할 기기를 본 기기에 등록해야 합니다." id="0x13F923AB" />
-  <string src="등록" id="0x2225E0F2" />
+  <string src="등록" id="msg_register_vb" />
   <string src="등록중입니다...&#xA;잠시 기다려 주십시오." id="msg_registering" />
   <string src="접속할 기기를 선택해 주십시오." id="msg_select_device" />
   <string src="기기와의 접속 방법을 선택해 주십시오." id="0x1A651D5E" />

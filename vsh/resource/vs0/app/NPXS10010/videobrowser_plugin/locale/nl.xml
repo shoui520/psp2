@@ -7,7 +7,7 @@
   <string src="Het kopiëren wordt uitgevoerd op de achtergrond." id="msg_bg_copy_start" />
   <string src="Wil je het kopiëren annuleren?" id="msg_cancel_copy_conf" />
   <string src="Wil je het verwijderen annuleren?" id="msg_cancel_delete_conf" />
-  <string src="Wijzigen" id="0xC42E7497" />
+  <string src="Wijzigen" id="msg_change_vb" />
   <string src="Alles wissen" id="msg_clear_all" />
   <string src="Je moet verbinding maken met een PS3™-systeem of een PC." id="msg_connect_ps3_pc" />
   <string src="You must connect to a PS3™ system, a nasne™ system or a PC." id="msg_connect_ps3_pc_nasne" />
@@ -113,13 +113,13 @@
   <string src="Gehuurd" id="msg_rented" />
   <string src="Resolutie" id="msg_resolution" />
   <string src="Deze bestanden zijn erg gelijkaardig." id="msg_same_file_exists" />
-  <string src="%1 seconden resterend" id="0x95954687" />
+  <string src="%1 seconden resterend" id="msg_seconds_left_variable" />
   <string src="Alles selecteren" id="msg_select_all" />
   <string src="Grootte" id="msg_size" />
   <string src="Sorteren" id="msg_sort" />
   <string src="Start [Content manager]" id="msg_start_content_manager" />
   <string src="Begint op" id="msg_starts" />
-  <string src="(of %1 uren na eerste keer afspelen)" id="0xD273FFF8" />
+  <string src="(of %1 uren na eerste keer afspelen)" id="msg_time_limit_after_playback" />
   <string src="Onbekend" id="msg_unknown" />
   <string src="Geüpdatet" id="msg_updated" />
   <string src="-" id="msg_value_none" />

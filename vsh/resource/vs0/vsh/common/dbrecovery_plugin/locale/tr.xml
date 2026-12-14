@@ -8,7 +8,7 @@
   <string src="Bir hata oluştu.&#xA;Bazı uygulamalar görüntülenemiyor." id="0x6208FEB0" />
   <string src="Bu hafıza kartını kullanmak için sistem yazılımını güncellemeniz gerekir.&#xA;&#xA;Fakat, hafıza kartını biçimlendirirseniz bu sistemle kullanabilirsiniz. Hafıza kartını biçimlendirmek için giriş ekranına gidin ve [Ayarlar] &gt; [Biçimlendir] &gt; [Hafıza Kartını Biçimlendir] seçeneklerini belirleyin." id="0x1FE56E02" />
   <string src="Hafıza kartındaki tüm veriler silinecek.&#xA;Devam etmek istediğinizden emin misiniz?" id="0xBFC9F606" />
-  <string src="Biçimlendir" id="0x7C91B1AA" />
+  <string src="Biçimlendir" id="msg_format_vb" />
   <string src="Biçimlendirme tamamlandı.&#xA;Sistem yeniden başlatılacak." id="0xDBCD0C43" />
   <string src="Biçimlendiriliyor...&#xA;Hafıza kartını çıkarmayın ya da sistemi kapatmayın." id="0xA5B3C266" />
   <string src="Bu sistemin veri kaydetme konumu, dahili hafıza kartından çıkarılabilir hafıza kartına değiştirilecek." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="Bu hafıza kartını bu sistemle kullanmak için sistemi hafıza kartıyla ilişkilendirilmiş olan hesap ile ilişkilendirin ve sistemi yeniden başlatın." id="0x9B588507" />
   <string src="Veritabanı yeniden oluşturuluyor...&#xA;Sistemi kapatmayın." id="msg_rebuilding_database_do_not_power_off" />
   <string src="Hesabı ilişkilendirmek için giriş ekranına gidin ve [Ayarlar] &gt; [PlayStation™Network] seçeneklerini belirleyin." id="0xE9E96D14" />
-  <string src="%1 Saniye Kaldı" id="0x95954687" />
+  <string src="%1 Saniye Kaldı" id="msg_seconds_left_variable" />
   <string src="Veriler aktarılıyor...&#xA;Aktarma tamamlandıktan sonra, sistem otomatik olarak yeniden başlatılacak." id="0xC26807BB" />
   <string src="Veritabanı güncelleniyor...&#xA;Sistemi kapatmayın." id="0xBD7F478E" />
-  <string src="Bu sizin hesabınız mı?" id="0xEA6B1DF5" />
+  <string src="Bu sizin hesabınız mı?" id="msg_your_account_conf" />
 </stringset>

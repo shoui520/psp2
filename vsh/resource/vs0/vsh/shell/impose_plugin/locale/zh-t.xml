@@ -24,7 +24,7 @@
   <string src="若要使用記憶卡，需先重新啟動本主機。&#xA;將會失去未保存的應用程式進度。&#xA;確定要立刻重新啟動嗎？" id="0x12C27FEB" />
   <string src="記憶卡已被取出。&#xA;使用本主機時請不要拔除記憶卡，否則可能導致資料毀損。&#xA;&#xA;即將重新啟動本主機。" id="0xB2D21358" />
   <string src="行動網路" id="msg_mobile_network" />
-  <string src="移動" id="0x86D7A92C" />
+  <string src="移動" id="msg_move_vb" />
   <string src="音樂" id="msg_music" />
   <string src="網路" id="msg_network" />
   <string src="暫時無法使用此應用程式的網路機能。" id="msg_network_feature_suspended_short" />
@@ -38,10 +38,10 @@
   <string src="關閉電源" id="msg_power_off" />
   <string src="背面觸碰板" id="msg_rear_touch_pad" />
   <string src="今天剩餘的遊玩時間" id="0x142EC76A" />
-  <string src="保存中……&#xA;請稍候。" id="0x626B14CA" />
+  <string src="保存中……&#xA;請稍候。" id="msg_saving_pls_wait" />
   <string src="若要拍攝螢幕截圖，需準備記憶卡。" id="msg_screenshot_no_mc" />
   <string src="設定" id="msg_settings" />
-  <string src="已暫停樂曲。" id="0xA11603D2" />
+  <string src="已暫停樂曲。" id="msg_song_paused" />
   <string src="待命" id="msg_standby" />
   <string src="今天可遊玩的時間剩下%1分鐘。" id="0x1CFA3ECA" />
   <string src="已啟用[AVLS]。" id="0x81BCB60A" />

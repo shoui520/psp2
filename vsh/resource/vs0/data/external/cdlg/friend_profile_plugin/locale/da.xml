@@ -26,7 +26,7 @@
   <string src="Kunne ikke annullere venneanmodningen." id="0xDF3A52EE" />
   <string src="Kan ikke vise flere sider." id="0x5B08C8FB" />
   <string src="Denne venneanmodning er allerede blevet annulleret." id="0xF30D6AE0" />
-  <string src="Denne venneanmodning er allerede blevet slettet." id="0xE26D5D0C" />
+  <string src="Denne venneanmodning er allerede blevet slettet." id="msg_error_friend_request_deleted" />
   <string src="Du kan ikke tilføje flere venner." id="0x42E7DEF4" />
   <string src="Kunne ikke deltage i spilsessionen." id="0x09D0B5B8" />
   <string src="Kunne ikke deltage i spilsessionen.&#xA;Spilsessionen er fuld." id="0xA92391CF" />
@@ -54,7 +54,7 @@
   <string src="Kinesisk - traditionelt" id="msg_language_cn_t" />
   <string src="Tysk" id="msg_language_de" />
   <string src="Dansk" id="msg_language_dk" />
-  <string src="Engelsk" id="0xA7E3318F" />
+  <string src="Engelsk" id="msg_language_en" />
   <string src="Engelsk (Storbritannien)" id="msg_language_en_uk" />
   <string src="Engelsk (USA)" id="msg_language_en_us" />
   <string src="Spansk (Spanien)" id="0x5369E4E9" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
-  <string src="Nie można pobrać zawartości." id="0xE9FB03BC" />
+  <string src="Nie można pobrać zawartości." id="msg_error_download" />
   <string src="Możesz teraz pobrać zawartość zamówioną przedpremierowo." id="0x1783055C" />
   <string src="Informacje o trofeach zostały zsynchronizowane z serwerem." id="0x4352A51B" />
   <string src="Zapisane dane zostały przesłane na dysk internetowy." id="0xA3417EFA" />

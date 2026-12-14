@@ -151,7 +151,7 @@
   <string src="Sur le système PS4™, sélectionnez [Paramètres] &gt; [Paramètres de connexion de la lecture à distance] &gt; [Ajouter un périphérique], puis saisissez le numéro affiché dans le champ suivant." id="0x48C77813" />
   <string src="Haute" id="msg_quality_high" />
   <string src="Pavé tactile arrière" id="msg_rear_touch_pad" />
-  <string src="Enregistrer" id="0x2225E0F2" />
+  <string src="Enregistrer" id="msg_register_vb" />
   <string src="Enregistrement en cours..." id="0xF83D2B89" />
   <string src="Lecture à distance" id="msg_remote_play" />
   <string src="La connexion au système PS4™ a échoué.&#xA;Pour lancer la lecture à distance, fermez les applications et fonctionnalités sur le système PS4™ qui ne peuvent pas être utilisées avec la lecture à distance." id="0x811AA9D3" />
@@ -168,10 +168,10 @@
   <string src="Haute (720p)" id="0x24F1BCFB" />
   <string src="Basse (360p)" id="0xA62E5364" />
   <string src="Standard (540p)" id="0xD33C9F72" />
-  <string src="Si vous restaurez les paramètres, ceux de cette application retrouveront leur valeur par défaut." id="0xCD11DFE0" />
+  <string src="Si vous restaurez les paramètres, ceux de cette application retrouveront leur valeur par défaut." id="msg_restore_application_settings_info" />
   <string src="Restaurer les paramètres" id="msg_restore_settings" />
-  <string src="Restaurer" id="0xC87291EE" />
-  <string src="Restauration terminée." id="0xCC9C1DF9" />
+  <string src="Restaurer" id="msg_restore_vb" />
+  <string src="Restauration terminée." id="msg_restored" />
   <string src="La recherche a été ignorée. Vous devez enregistrer manuellement le système PS4™ sur ce système.&#xA;&#xA;Sur le système PS4™, sélectionnez [Paramètres] &gt; [Paramètres de connexion de la lecture à distance] &gt; [Ajouter un périphérique], puis saisissez le numéro affiché dans le champ suivant." id="0x9ADC864B" />
   <string src="Recherche du système PS4™ en cours..." id="msg_searching_ps4" />
   <string src="Recherche à proximité en cours..." id="0x19551EC9" />

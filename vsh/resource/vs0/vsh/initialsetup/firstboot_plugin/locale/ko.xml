@@ -23,7 +23,7 @@
   <string src="USB kablosu kullanarak kablosuz kontrol cihazını bağlayın ve ardından PS düğmesine basın." id="0x53FEF4C8" />
   <string src="사각으로 둘러싸인 영역에 PlayStation®TV의 화면이 표시됩니다.&#xA;&#xA;TV의 화면에 맞춰 영역을 조정해 주십시오." id="msg_display_area_settings_guide_systemtv_ae" />
   <string src="결정" id="msg_enter" />
-  <string src="언어를 선택해 주십시오." id="0x693724D1" />
+  <string src="언어를 선택해 주십시오." id="msg_lang_select" />
   <string src="다음" id="msg_next" />
   <string src="작게" id="0xEBC1859B" />
   <string src="크게" id="0x496E7D63" />

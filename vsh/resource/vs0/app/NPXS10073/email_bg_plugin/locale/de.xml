@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <stringset>
   <string src="Neue Nachrichten." id="msg_notification_new_message" />
-  <string src="Du hast 1 ungelesene Nachricht." id="0x13E4AE66" />
-  <string src="Du hast %1 ungelesene Nachrichten." id="0x0A2ACC48" />
+  <string src="Du hast 1 ungelesene Nachricht." id="msg_unread_message_one" />
+  <string src="Du hast %1 ungelesene Nachrichten." id="msg_unread_message_variable" />
 </stringset>

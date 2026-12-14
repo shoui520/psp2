@@ -6,11 +6,11 @@
   <string src="倉頡" id="msg_cangjie" />
   <string src="Controller nummer" id="msg_controller_number" />
   <string src="Aktivér vibration" id="msg_enable_vibration" />
-  <string src="Kunne ikke oprette forbindelse til Bluetooth® enheden." id="0x165439C8" />
-  <string src="Kunne ikke oprette forbindelse til Bluetooth® enheden.&#xA;Systemet kan kun gemme %1 Bluetooth® enheder." id="0x240A5F0A" />
-  <string src="Kunne ikke oprette forbindelse til Bluetooth® enheden indenfor tidsgrænsen." id="0x2643FD75" />
-  <string src="Kunne ikke finde en profil, der understøttes af dette system." id="0x6D350B5E" />
-  <string src="Adgangsnøglen er måske forkert, eller din Bluetooth® enhed kan have afbrudt forbindelsen." id="0xEC65CF7E" />
+  <string src="Kunne ikke oprette forbindelse til Bluetooth® enheden." id="msg_error_bt_device_connect" />
+  <string src="Kunne ikke oprette forbindelse til Bluetooth® enheden.&#xA;Systemet kan kun gemme %1 Bluetooth® enheder." id="msg_error_bt_device_connect_bt_device_over" />
+  <string src="Kunne ikke oprette forbindelse til Bluetooth® enheden indenfor tidsgrænsen." id="msg_error_bt_device_connect_timeout" />
+  <string src="Kunne ikke finde en profil, der understøttes af dette system." id="msg_error_connect_no_supported_profile" />
+  <string src="Adgangsnøglen er måske forkert, eller din Bluetooth® enhed kan have afbrudt forbindelsen." id="msg_error_connect_wrong_passkey_cancelled" />
   <string src="Eksternt tastatur" id="msg_external_keyboard" />
   <string src="Hurtig" id="msg_fast" />
   <string src="入力方式" id="msg_ja_input_method" />

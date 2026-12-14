@@ -40,7 +40,7 @@
   <string src="Mobile Network Settings" id="msg_mobile_network_settings" />
   <string src="mopera U (Flat Rate)" id="msg_moperau_flat_jp" />
   <string src="There are no notices." id="0xABBF7526" />
-  <string src="Not connected.&#xA;[Flight Mode] is on." id="0x72209FA4" />
+  <string src="Not connected.&#xA;[Flight Mode] is on." id="msg_not_connected_airplanemode" />
   <string src="Notices from Operator" id="msg_operator_notices" />
   <string src="You can connect only if your operator has a roaming agreement with the selected operator.&#xA;You may be charged roaming fees depending on the details of your service contract. For details, contact your mobile network operator." id="0x3AD1333A" />
   <string src="Operator Settings" id="msg_operator_settings" />

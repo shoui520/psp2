@@ -5,7 +5,7 @@
   <string src="Indietro" id="msg_back" />
   <string src="La batteria è quasi scarica.&#xA;Connetti l'adattatore di CA e attendi che la batteria si carichi.&#xA;&#xA;L'aggiornamento verrà avviato automaticamente quando la carica raggiunge un livello sufficiente." id="0x341316A3" />
   <string src="Vuoi annullare l'aggiornamento?" id="msg_cancel_update_conf" />
-  <string src="Vuoi annullare l'aggiornamento?&#xA;Se lo annulli, al prossimo aggiornamento il sistema ricomincerà il download da questo punto." id="0xCBDE9351" />
+  <string src="Vuoi annullare l'aggiornamento?&#xA;Se lo annulli, al prossimo aggiornamento il sistema ricomincerà il download da questo punto." id="msg_cancel_update_conf_next_time" />
   <string src="Il sistema chiuderà tutte le applicazioni in uso.&#xA;Vuoi continuare?" id="msg_close_applications_conf" />
   <string src="Connetti il PC a Internet." id="msg_connect_pc_internet" />
   <string src="Connetti il sistema PS3™ a Internet." id="0xBBBB4C20" />
@@ -14,16 +14,16 @@
   <string src="Il sistema è connesso tramite rete mobile.&#xA;Per scaricare contenuti di grandi dimensioni, ti consigliamo di usare la connessione Wi-Fi." id="0xC3906886" />
   <string src="Copia in corso...&#xA;Al termine della copia, il sistema si riavvierà automaticamente e installerà il nuovo software di sistema." id="msg_copying_updatefile" />
   <string src="Per informazioni dettagliate, visita il sito Web di Sony Interactive Entertainment per la tua regione." id="msg_detailed_information_sce_site" />
-  <string src="Download in corso...&#xA;Al termine del download, il sistema si riavvierà automaticamente e quindi installerà il nuovo software di sistema." id="0xBDB92A3B" />
+  <string src="Download in corso...&#xA;Al termine del download, il sistema si riavvierà automaticamente e quindi installerà il nuovo software di sistema." id="msg_downloading_updatefile" />
   <string src="La batteria è quasi scarica.&#xA;Prima di eseguire l'aggiornamento, devi connettere l'adattatore AC e caricare la batteria." id="0xC7E36C83" />
   <string src="Uno dei file sulla scheda PS Vita è danneggiato." id="0x33045A31" />
   <string src="Impossibile accedere alla scheda PS Vita." id="0x97F5C722" />
   <string src="La scheda PS Vita non è inserita correttamente.&#xA;Inserisci di nuovo la scheda PS Vita." id="0xF1032ABE" />
   <string src="Nessuna scheda PS Vita inserita." id="0x45CEF25C" />
   <string src="Installa la seguente applicazione sul PC." id="0xACC0CCC8" />
-  <string src="Impossibile completare l'aggiornamento." id="0xCC058FD1" />
-  <string src="Impossibile completare l'aggiornamento.&#xA;Il sistema si riavvierà automaticamente e proverà di nuovo ad eseguire l'aggiornamento." id="0xE5058F4E" />
-  <string src="Impossibile usare questo software di sistema con questo sistema." id="0x5E4B250A" />
+  <string src="Impossibile completare l'aggiornamento." id="msg_error_update_failed" />
+  <string src="Impossibile completare l'aggiornamento.&#xA;Il sistema si riavvierà automaticamente e proverà di nuovo ad eseguire l'aggiornamento." id="msg_error_update_failed_try_again" />
+  <string src="Impossibile usare questo software di sistema con questo sistema." id="msg_error_updatefile_wrong_region" />
   <string src="Aggiornamento del firmware" id="msg_firmware_update" />
   <string src="La scheda PS Vita è stata rimossa." id="0x96F41016" />
   <string src="Tempo rimanente: %1 minuti" id="msg_minutes_left_variable" />
@@ -32,7 +32,7 @@
   <string src="Seguente" id="msg_next" />
   <string src="Non accettare" id="msg_not_accept" />
   <string src="Occorre una scheda PS Vita contenente un file di aggiornamento versione %1 o successiva." id="0x39497B68" />
-  <string src="Tempo rimanente: %1 secondi" id="0x95954687" />
+  <string src="Tempo rimanente: %1 secondi" id="msg_seconds_left_variable" />
   <string src="Aggiornamento del sistema" id="msg_system_update" />
   <string src="Cannot find the file." id="0x435B898B" />
   <string src="One or more settings are not valid." id="0xCBCC509C" />
@@ -42,7 +42,7 @@
   <string src="Update Using Storage Media" id="msg_tool_update_using_storage_media" />
   <string src="Vuoi aggiornare il software di sistema?&#xA;&#xA;Non spegnere il sistema durante l'installazione. Se lo fai, rischi di danneggiare il sistema.&#xA;Una volta avviata l'installazione, non potrai più tornare alla versione precedente del software di sistema." id="msg_update_conf" />
   <string src="Aggiorna dalla scheda PS Vita" id="msg_update_gc" />
-  <string src="È già installata una versione più recente del software di sistema." id="0xB9D7EBB1" />
+  <string src="È già installata una versione più recente del software di sistema." id="msg_update_later_ver" />
   <string src="La versione più recente del software di sistema è già installata." id="msg_update_latest_ver" />
   <string src="Vuoi aggiornare il firmware della rete mobile?" id="0xF68F828D" />
   <string src="Download in corso...&#xA;Al termine del download, il sistema si riavvierà automaticamente e quindi installerà il nuovo firmware." id="0x22CE828A" />
@@ -59,5 +59,5 @@
   <string src="Aggiorna mediante Wi-Fi/rete mobile" id="msg_update_wifi_mn_jp" />
   <string src="È stato scaricato il seguente file di aggiornamento.&#xA;Vuoi aggiornare il software di sistema con questo file di aggiornamento?" id="0x1F1A3C4E" />
   <string src="Versione %1" id="msg_version_variable" />
-  <string src="Vuoi attivare [Wi-Fi] per usare le funzioni di rete?" id="0xDB05B3A9" />
+  <string src="Vuoi attivare [Wi-Fi] per usare le funzioni di rete?" id="msg_wifi_on_conf" />
 </stringset>

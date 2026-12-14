@@ -8,7 +8,7 @@
   <string src="Ha ocurrido un error.&#xA;No puede visualizar algunas aplicaciones." id="0x6208FEB0" />
   <string src="Para usar esta tarjeta de memoria debes actualizar el software del sistema.&#xA;&#xA;Sin embargo, puedes usar esta tarjeta de memoria con este sistema, si la formateas. Para formatear la tarjeta de memoria ve a la pantalla de inicio y selecciona [Ajustes] &gt; [Formatear] &gt; [Formatear tarjeta de memoria]." id="0x1FE56E02" />
   <string src="Todos los datos de la tarjeta de memoria se eliminarán.&#xA;¿Seguro que quieres continuar?" id="0xBFC9F606" />
-  <string src="Formatear" id="0x7C91B1AA" />
+  <string src="Formatear" id="msg_format_vb" />
   <string src="Formato completado.&#xA;El sistema se reiniciará." id="0xDBCD0C43" />
   <string src="Formateando...&#xA;No extraigas la tarjeta de memoria ni apagues el sistema." id="0xA5B3C266" />
   <string src="Se cambiará la ubicación para guardar datos para este sistema de la tarjeta de memoria interna a la tarjeta de memoria extraíble." id="0x57D86071" />
@@ -28,8 +28,8 @@
   <string src="Para usar esta tarjeta de memoria con este sistema, vincula este sistema con la cuenta vinculada a la tarjeta de memoria y reinicia este sistema." id="0x9B588507" />
   <string src="Reconstruyendo base de datos...&#xA;No apagues el sistema." id="msg_rebuilding_database_do_not_power_off" />
   <string src="Para vincular la cuenta ve a la pantalla de inicio y selecciona [Ajustes] &gt; [PlayStation™Network]." id="0xE9E96D14" />
-  <string src="%1 segundos restantes" id="0x95954687" />
+  <string src="%1 segundos restantes" id="msg_seconds_left_variable" />
   <string src="Transfiriendo datos...&#xA;Una vez finalizada la transferencia, se reiniciará automáticamente el sistema." id="0xC26807BB" />
   <string src="Actualizando base de datos...&#xA;No apagues el sistema." id="0xBD7F478E" />
-  <string src="¿Es esta tu cuenta?" id="0xEA6B1DF5" />
+  <string src="¿Es esta tu cuenta?" id="msg_your_account_conf" />
 </stringset>
