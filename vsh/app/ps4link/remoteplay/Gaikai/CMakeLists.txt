@@ -1,5 +1,13 @@
-# generated skeleton (T2): stub bodies, original module/export/import tables
 # one Sony build, shipped as vs0:app/NPXS10013 and vs0:app/NPXS10098: the target is named from the rel
-psp2_module(${PSP2_TARGET} KIND user SKELETON SOURCES
+string(REPLACE "/" "_" PSP2_TARGET "${m}")
+psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	gaikai-player.c
+	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_prx.c
 )
+target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED SCE_CRT0_LIBC_TLS)
+target_link_options(${PSP2_TARGET} PRIVATE
+	-Wl,--gc-sections
+	-Wl,--undefined=atexit
+	-Wl,--undefined=at_quick_exit
+)
+target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/sys/internal/usermode/src")

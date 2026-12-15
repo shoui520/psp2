@@ -4,9 +4,9 @@ gaikai_player:
     major: 1
     minor: 1
   main:
-    stop: module_stop
-    exit: module_exit
-    start: module_start
+    stop: __module_stop__
+    exit: __module_exit__
+    start: __module_start__
   libraries:
     gaikai_player:
       syscall: false

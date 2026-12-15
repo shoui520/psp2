@@ -1,14 +1,11 @@
-/*
- * gaikai_player skeleton: export stubs.
- *
- * Generated (T2). Every body is a placeholder.
- */
-
 #include <skeleton.h>
+#include <libc/ldtls.h>
 
-STUB_MAIN(module_exit)
-STUB_MAIN(module_start)
-STUB_MAIN(module_stop)
+static LdTlsIndex tlsIndex = { ~0U, 0 };
+static const LdTlsDescRegionInfo tlsRegion = {
+	(1U << 16) | sizeof(LdTlsDescRegionInfo), &tlsIndex, &tlsIndex + 1
+};
+const LdTlsDescRegionInfo *_sceLdTlsModuleInfo = &tlsRegion;
 
 STUB(gaikai_player_051973D3)
 STUB(gaikai_player_078F7CD2)

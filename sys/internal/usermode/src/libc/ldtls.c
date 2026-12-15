@@ -9,6 +9,7 @@
 #include <libkernel/libkernel.h>
 
 #include "libc_internal.h"
+#include "ldtls.h"
 
 #define TLS_TCB		140	/* the thread's LdTlsTcb (sceKernelGetTLSAddr slot) */
 #define MODULE_GROW	32	/* the module table grows by this many entries */
@@ -28,19 +29,6 @@ typedef struct LdTlsTcb {
 	int count;
 	unsigned int generation;	/* the generation the blocks are up to date with */
 } LdTlsTcb;
-
-/* what __tls_get_addr is passed: a module index and an offset in its block */
-typedef struct LdTlsIndex {
-	unsigned int index;
-	unsigned int offset;
-} LdTlsIndex;
-
-/* the LdTlsIndex entries of a module, from its start-up code */
-typedef struct LdTlsDescRegionInfo {
-	SceSize size;
-	LdTlsIndex *start;
-	LdTlsIndex *end;
-} LdTlsDescRegionInfo;
 
 static SceUID destructHandler = -1;
 
