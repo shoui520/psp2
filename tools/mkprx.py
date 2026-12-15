@@ -423,6 +423,8 @@ def references(e):
 			continue			# segment offsets and PREL31 (handled by move())
 		if code == 0:
 			continue			# R_ARM_NONE: ld's leftover of a merged .eh_frame CIE
+		if code == 106:
+			continue			# R_ARM_TLS_LDO32: static offset within this module's TLS block
 		if shndx == SHN_UNDEF:
 			if bind != 2 or value:
 				raise SystemExit(f"mkprx: undefined {name} at {place:#x}")

@@ -43,6 +43,8 @@ public:
 	void yield();
 	int join();
 	static void exitThread();
+	static void registerStartCallback(void (*cb)(GaikaiThread *), bool remove);
+	static void registerEndCallback(void (*cb)(GaikaiThread *), bool remove);
 
 	GaikaiThreadImpl *m_impl;
 	std::string m_name;

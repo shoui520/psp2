@@ -238,3 +238,73 @@ void GaikaiThread::exitThread()
 {
 	GaikaiThreadImpl::exitThread();
 }
+
+typedef void (*GaikaiThreadCallback)(GaikaiThread *);
+
+static int s_startCallbackCount = 0;
+static int s_endCallbackCount = 0;
+static GaikaiThreadCallback s_startCallbacks[32];
+static GaikaiThreadCallback s_endCallbacks[32];
+
+static void invokeThreadCallbacks(GaikaiThreadCallback *callbacks, int count, GaikaiThread *thread)
+{
+	int called = 0;
+	for (int i = 0; i < 32; ++i) {
+		if (called >= count) {
+			break;
+		}
+		if (callbacks[i] != NULL) {
+			callbacks[i](thread);
+			++called;
+		}
+	}
+}
+
+static void onThreadStartCallbacks(GaikaiThread *thread)
+{
+	invokeThreadCallbacks(s_startCallbacks, s_startCallbackCount, thread);
+}
+
+static void onThreadEndCallbacks(GaikaiThread *thread)
+{
+	invokeThreadCallbacks(s_endCallbacks, s_endCallbackCount, thread);
+}
+
+static void updateThreadCallbacks(GaikaiThreadCallback *callbacks, int *count, GaikaiThreadCallback cb, bool remove)
+{
+	if (remove) {
+		int seen = 0;
+		for (int i = 0; i < 32 && seen < *count; ++i) {
+			if (callbacks[i] != NULL) {
+				++seen;
+			}
+			if (callbacks[i] == cb) {
+				callbacks[i] = NULL;
+				--(*count);
+				return;
+			}
+		}
+	} else {
+		if (*count < 32) {
+			for (int i = 0; i < 32; ++i) {
+				if (callbacks[i] == NULL) {
+					callbacks[i] = cb;
+					++(*count);
+					return;
+				}
+			}
+		}
+	}
+}
+
+void GaikaiThread::registerStartCallback(void (*cb)(GaikaiThread *), bool remove)
+{
+	updateThreadCallbacks(s_startCallbacks, &s_startCallbackCount, cb, remove);
+	GaikaiThreadImpl::setStartCallback(onThreadStartCallbacks);
+}
+
+void GaikaiThread::registerEndCallback(void (*cb)(GaikaiThread *), bool remove)
+{
+	updateThreadCallbacks(s_endCallbacks, &s_endCallbackCount, cb, remove);
+	GaikaiThreadImpl::setEndCallback(onThreadEndCallbacks);
+}

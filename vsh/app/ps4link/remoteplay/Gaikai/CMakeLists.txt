@@ -30,9 +30,14 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	gaikai-utils/src/DeviceIdVita.cpp
 	gaikai-utils/src/GaikaiError.cpp
 	gaikai-utils/src/GaikaiLog.cpp
+	gaikai-utils/src/GaikaiProfiler.cpp
+	gaikai-utils/src/GaikaiSocket.cpp
+	gaikai-utils/src/GaikaiSocketVita.cpp
 	gaikai-utils/src/GaikaiTimeSync.cpp
 	gaikai-utils/src/GaikaiTimer.cpp
+	gaikai-utils/src/IpAddress.cpp
 	gaikai-utils/src/JsonUtil.cpp
+	gaikai-utils/src/NetBuffer.cpp
 	gaikai-utils/src/PerfStats.cpp
 	gaikai-utils/src/Crypt.cpp
 	gaikai-utils/src/CryptWorker.cpp
@@ -86,8 +91,12 @@ set_source_files_properties(
 	gaikai-utils/src/DeviceIdVita.cpp
 	gaikai-utils/src/GaikaiError.cpp
 	gaikai-utils/src/GaikaiLog.cpp
+	gaikai-utils/src/GaikaiProfiler.cpp
+	gaikai-utils/src/GaikaiSocket.cpp
 	gaikai-utils/src/GaikaiTimer.cpp
+	gaikai-utils/src/IpAddress.cpp
 	gaikai-utils/src/JsonUtil.cpp
+	gaikai-utils/src/NetBuffer.cpp
 	gaikai-utils/src/PerfStats.cpp
 	gaikai-utils/src/Crypt.cpp
 	gaikai-utils/src/CryptWorker.cpp
@@ -116,6 +125,7 @@ set_source_files_properties(
 )
 set_source_files_properties(
 	gaikai-utils/src/Base64.cpp
+	gaikai-utils/src/GaikaiSocketVita.cpp
 	gaikai-utils/src/GaikaiTimeSync.cpp
 	PROPERTIES
 	COMPILE_OPTIONS "-O3;-fno-rtti;-fno-exceptions"
@@ -396,6 +406,131 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=cJSON_GetObjectItem
 	-Wl,--undefined=cJSON_GetArraySize
 	-Wl,--undefined=cJSON_GetArrayItem
+	-Wl,--undefined=_Z17gkNetShowIfconfigPvi
+	-Wl,--undefined=_ZN11Ipv6AddressaNERKS_
+	-Wl,--undefined=_ZN12GaikaiSocket10getLocalIpER9IpAddress
+	-Wl,--undefined=_ZN12GaikaiSocket10ipToStringERK9IpAddress
+	-Wl,--undefined=_ZN12GaikaiSocket10setNoDelayEb
+	-Wl,--undefined=_ZN12GaikaiSocket10setTimeoutEi
+	-Wl,--undefined=_ZN12GaikaiSocket11getHostNameEv
+	-Wl,--undefined=_ZN12GaikaiSocket11getRemoteIpER9IpAddress
+	-Wl,--undefined=_ZN12GaikaiSocket11receiveFromEPvjP9IpAddressPt
+	-Wl,--undefined=_ZN12GaikaiSocket11resolveHostERKSs
+	-Wl,--undefined=_ZN12GaikaiSocket11sendBuffersERK9NetBufferRK9IpAddresst
+	-Wl,--undefined=_ZN12GaikaiSocket12getLastErrorEv
+	-Wl,--undefined=_ZN12GaikaiSocket12getLocalPortEv
+	-Wl,--undefined=_ZN12GaikaiSocket13getMacAddressEv
+	-Wl,--undefined=_ZN12GaikaiSocket13getRemotePortEv
+	-Wl,--undefined=_ZN12GaikaiSocket14fillReadBufferEv
+	-Wl,--undefined=_ZN12GaikaiSocket15getDefaultErrorEv
+	-Wl,--undefined=_ZN12GaikaiSocket15setDontFragmentEb
+	-Wl,--undefined=_ZN12GaikaiSocket15setReuseAddressEb
+	-Wl,--undefined=_ZN12GaikaiSocket16getInterfaceNameEv
+	-Wl,--undefined=_ZN12GaikaiSocket16getLocalIpStringEv
+	-Wl,--undefined=_ZN12GaikaiSocket17getRemoteIpStringEv
+	-Wl,--undefined=_ZN12GaikaiSocket20setReceiveBufferSizeEi
+	-Wl,--undefined=_ZN12GaikaiSocket4sendEPKvj
+	-Wl,--undefined=_ZN12GaikaiSocket5abortEv
+	-Wl,--undefined=_ZN12GaikaiSocket5closeEv
+	-Wl,--undefined=_ZN12GaikaiSocket6acceptEv
+	-Wl,--undefined=_ZN12GaikaiSocket6createEv
+	-Wl,--undefined=_ZN12GaikaiSocket6isOpenEv
+	-Wl,--undefined=_ZN12GaikaiSocket6listenEtii
+	-Wl,--undefined=_ZN12GaikaiSocket6sendToEPKvjRK9IpAddresst
+	-Wl,--undefined=_ZN12GaikaiSocket7connectERKSstii
+	-Wl,--undefined=_ZN12GaikaiSocket7receiveEPvj
+	-Wl,--undefined=_ZN12GaikaiSocket9getLoggerEv
+	-Wl,--undefined=_ZN12GaikaiSocket9readExactEPvji
+	-Wl,--undefined=_ZN12GaikaiSocketC1Ev
+	-Wl,--undefined=_ZN12GaikaiSocketC2Ev
+	-Wl,--undefined=_ZN12GaikaiSocketD0Ev
+	-Wl,--undefined=_ZN12GaikaiSocketD1Ev
+	-Wl,--undefined=_ZN12GaikaiSocketD2Ev
+	-Wl,--undefined=_ZN12GaikaiThread19registerEndCallbackEPFvPS_Eb
+	-Wl,--undefined=_ZN12GaikaiThread21registerStartCallbackEPFvPS_Eb
+	-Wl,--undefined=_ZN14GaikaiProfiler10beginScopeEii
+	-Wl,--undefined=_ZN14GaikaiProfiler10recordTimeEhix
+	-Wl,--undefined=_ZN14GaikaiProfiler10setEnabledEb
+	-Wl,--undefined=_ZN14GaikaiProfiler11getInstanceEv
+	-Wl,--undefined=_ZN14GaikaiProfiler11recordFloatEhif
+	-Wl,--undefined=_ZN14GaikaiProfiler11recordInt32Ehii
+	-Wl,--undefined=_ZN14GaikaiProfiler11recordInt64Ehix
+	-Wl,--undefined=_ZN14GaikaiProfiler12onThreadExitEP12GaikaiThread
+	-Wl,--undefined=_ZN14GaikaiProfiler12recordUint32Ehij
+	-Wl,--undefined=_ZN14GaikaiProfiler15getCategoryNameEi
+	-Wl,--undefined=_ZN14GaikaiProfiler15releaseInstanceEv
+	-Wl,--undefined=_ZN14GaikaiProfiler8endScopeEv
+	-Wl,--undefined=_ZN14GaikaiProfiler9isEnabledEv
+	-Wl,--undefined=_ZN14GaikaiProfiler9markEventEhi
+	-Wl,--undefined=_ZN14GaikaiProfilerC1Ev
+	-Wl,--undefined=_ZN14GaikaiProfilerC2Ev
+	-Wl,--undefined=_ZN14GaikaiProfilerD1Ev
+	-Wl,--undefined=_ZN14GaikaiProfilerD2Ev
+	-Wl,--undefined=_ZN14MpscEventQueueC1Ev
+	-Wl,--undefined=_ZN14MpscEventQueueD1Ev
+	-Wl,--undefined=_ZN15ProfilerCleanupC1Ev
+	-Wl,--undefined=_ZN15ProfilerCleanupD1Ev
+	-Wl,--undefined=_ZN16GaikaiSocketVita10getLocalIpER9IpAddress
+	-Wl,--undefined=_ZN16GaikaiSocketVita11getRemoteIpER9IpAddress
+	-Wl,--undefined=_ZN16GaikaiSocketVita11receiveFromEPvjP9IpAddressPt
+	-Wl,--undefined=_ZN16GaikaiSocketVita11resolveHostERKSs
+	-Wl,--undefined=_ZN16GaikaiSocketVita11sendBuffersERK9NetBufferRK9IpAddresst
+	-Wl,--undefined=_ZN16GaikaiSocketVita12getLastErrorEv
+	-Wl,--undefined=_ZN16GaikaiSocketVita12getLocalPortEv
+	-Wl,--undefined=_ZN16GaikaiSocketVita13getMacAddressEv
+	-Wl,--undefined=_ZN16GaikaiSocketVita13getRemotePortEv
+	-Wl,--undefined=_ZN16GaikaiSocketVita14ipToStringVitaERK9IpAddress
+	-Wl,--undefined=_ZN16GaikaiSocketVita14resolveAddressEPKctiP16SceNetSockaddrIn
+	-Wl,--undefined=_ZN16GaikaiSocketVita16getLocalIpStringEv
+	-Wl,--undefined=_ZN16GaikaiSocketVita17getRemoteIpStringEv
+	-Wl,--undefined=_ZN16GaikaiSocketVita18getLastErrorStringEv
+	-Wl,--undefined=_ZN16GaikaiSocketVita20setReceiveBufferSizeEi
+	-Wl,--undefined=_ZN16GaikaiSocketVita21setSocketDontFragmentEib
+	-Wl,--undefined=_ZN16GaikaiSocketVita4sendEPKvj
+	-Wl,--undefined=_ZN16GaikaiSocketVita5closeEv
+	-Wl,--undefined=_ZN16GaikaiSocketVita6acceptEv
+	-Wl,--undefined=_ZN16GaikaiSocketVita6isOpenEv
+	-Wl,--undefined=_ZN16GaikaiSocketVita6listenEtii
+	-Wl,--undefined=_ZN16GaikaiSocketVita7connectERKSstii
+	-Wl,--undefined=_ZN16GaikaiSocketVita7receiveEPvj
+	-Wl,--undefined=_ZN16GaikaiSocketVitaC1Ev
+	-Wl,--undefined=_ZN16GaikaiSocketVitaC2Ev
+	-Wl,--undefined=_ZN16GaikaiSocketVitaD0Ev
+	-Wl,--undefined=_ZN16GaikaiSocketVitaD1Ev
+	-Wl,--undefined=_ZN16GaikaiSocketVitaD2Ev
+	-Wl,--undefined=_ZN24GaikaiProfilerAggregator13processEventsEv
+	-Wl,--undefined=_ZN24GaikaiProfilerAggregator14clearCompletedEv
+	-Wl,--undefined=_ZN24GaikaiProfilerAggregator14computeSummaryEP21GaikaiProfilerSummary
+	-Wl,--undefined=_ZN24GaikaiProfilerAggregatorC1Ev
+	-Wl,--undefined=_ZN24GaikaiProfilerAggregatorC2Ev
+	-Wl,--undefined=_ZN24GaikaiProfilerAggregatorD1Ev
+	-Wl,--undefined=_ZN24GaikaiProfilerAggregatorD2Ev
+	-Wl,--undefined=_ZN9IpAddressC1ERK12SceNetInAddr
+	-Wl,--undefined=_ZN9IpAddressC1ERKS_
+	-Wl,--undefined=_ZN9IpAddressC1Ev
+	-Wl,--undefined=_ZN9IpAddressC2ERK12SceNetInAddr
+	-Wl,--undefined=_ZN9IpAddressC2ERKS_
+	-Wl,--undefined=_ZN9IpAddressC2Ev
+	-Wl,--undefined=_ZN9IpAddressaSERK12SceNetInAddr
+	-Wl,--undefined=_ZN9NetBuffer6appendEPvj
+	-Wl,--undefined=_ZN9NetBuffer6appendERKS_
+	-Wl,--undefined=_ZN9NetBuffer8truncateEj
+	-Wl,--undefined=_ZN9NetBufferC1Ev
+	-Wl,--undefined=_ZN9NetBufferC2Ev
+	-Wl,--undefined=_ZN9NetBufferD1Ev
+	-Wl,--undefined=_ZN9NetBufferD2Ev
+	-Wl,--undefined=_ZNK11Ipv6AddressanERKS_
+	-Wl,--undefined=_ZNK11Ipv6AddresseqERKS_
+	-Wl,--undefined=_ZNK11Ipv6AddressltERKS_
+	-Wl,--undefined=_ZNK9IpAddress6isZeroEv
+	-Wl,--undefined=_ZNK9IpAddress7getAddrEv
+	-Wl,--undefined=_ZNK9IpAddress9getFamilyEv
+	-Wl,--undefined=_ZNK9IpAddresseqERKS_
+	-Wl,--undefined=_ZNK9IpAddressltERKS_
+	-Wl,--undefined=_ZNK9NetBuffer13getBufferSizeEj
+	-Wl,--undefined=_ZNK9NetBuffer14getBufferCountEv
+	-Wl,--undefined=_ZNK9NetBuffer9getBufferEj
+	-Wl,--undefined=_ZlsRSoRK9IpAddress
 	${GAIKAI_OPENSSL_KEEP_OPTS}
 	${GAIKAI_PROTOBUF_KEEP_OPTS}
 	${GAIKAI_USRSCTP_KEEP_OPTS}

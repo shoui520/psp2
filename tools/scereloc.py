@@ -15,12 +15,12 @@
 # Symbol segment 0xf means absolute (S = 0).
 import struct
 
-ABS32, REL32, CALL, JUMP24, THM_CALL, TARGET1, TARGET2, PREL31 = 2, 3, 28, 29, 10, 38, 41, 42
+ABS32, REL32, CALL, JUMP24, THM_CALL, TARGET1, TARGET2, PREL31, TLS_LDO32 = 2, 3, 28, 29, 10, 38, 41, 42, 106
 MOVW, MOVT, THM_MOVW, THM_MOVT = 43, 44, 47, 48
 
 def _patch(read, write, code, S, A, P):
 	v = (S + A) & 0xffffffff
-	if code in (ABS32, TARGET1):
+	if code in (ABS32, TARGET1, TLS_LDO32):
 		write(P, struct.pack("<I", v))
 	elif code in (REL32, TARGET2):
 		write(P, struct.pack("<I", (v - P) & 0xffffffff))
