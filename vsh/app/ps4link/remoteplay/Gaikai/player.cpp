@@ -19,6 +19,11 @@ static Quantizer quantizer(-1.0f / sqrtf(2.0f), 1.0f / sqrtf(2.0f), 9);
 
 static unsigned char enabledFlags;
 
+/* The four entry points share an empty implementation in the Vita player. */
+static void PlayerHook(PlayerImpl *)
+{
+}
+
 static void EnableFlag(unsigned char bit)
 {
 	enabledFlags |= 1U << bit;
@@ -108,6 +113,30 @@ GaikaiPlayer *gaikai_player_2C9B69BF(GaikaiPlayer *player, const GaikaiPlayer *s
 {
 	gaikai_player_64B37B93(player, source);
 	return player;
+}
+
+void gaikai_player_E5371B7D(GaikaiPlayer *player)
+{
+	if (player->impl)
+		PlayerHook(player->impl);
+}
+
+void gaikai_player_712165AE(GaikaiPlayer *player)
+{
+	if (player->impl)
+		PlayerHook(player->impl);
+}
+
+void gaikai_player_87436097(GaikaiPlayer *player)
+{
+	if (player->impl)
+		PlayerHook(player->impl);
+}
+
+void gaikai_player_3D8BA574(GaikaiPlayer *player)
+{
+	if (player->impl)
+		PlayerHook(player->impl);
 }
 
 }
