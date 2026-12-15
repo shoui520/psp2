@@ -11958,8 +11958,8 @@ modules:
           ScePafCommon_0342728E: 0x0342728E
           ScePafCommon_0DC3E4F3: 0x0DC3E4F3
           ScePafCommon_168104A7: 0x168104A7
-          ScePafCommon_17280204: 0x17280204
-          ScePafCommon_19056E57: 0x19056E57
+          _ZN3paf6common10PluginUtilD1Ev: 0x17280204
+          _ZN3paf6common4path9NormalizeERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE: 0x19056E57
           ScePafCommon_1F1C3F8D: 0x1F1C3F8D
           ScePafCommon_1F998F92: 0x1F998F92
           ScePafCommon_203EF891: 0x203EF891
@@ -11971,10 +11971,10 @@ modules:
           ScePafCommon_435EE162: 0x435EE162
           ScePafCommon_50675CDC: 0x50675CDC
           ScePafCommon_50C5FA24: 0x50C5FA24
-          ScePafCommon_547491A7: 0x547491A7
+          _ZN3paf6common10PluginUtilC1ERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES9_PKNS0_18PluginUtilDelegateE: 0x547491A7
           ScePafCommon_59FD41F2: 0x59FD41F2
           ScePafCommon_5EEAEBAE: 0x5EEAEBAE
-          ScePafCommon_633D1A29: 0x633D1A29
+          _ZN3paf6common18PluginUtilDelegate12PluginOnInitEPNS_6PluginE: 0x633D1A29
           ScePafCommon_66DF2953: 0x66DF2953
           ScePafCommon_6CD38929: 0x6CD38929
           ScePafCommon_6CF3A3C8: 0x6CF3A3C8
@@ -11984,15 +11984,15 @@ modules:
           ScePafCommon_7C7D3188: 0x7C7D3188
           ScePafCommon_802ADD92: 0x802ADD92
           ScePafCommon_8199CAE6: 0x8199CAE6
-          ScePafCommon_82307117: 0x82307117
+          _ZN3paf6common18PluginUtilDelegate12PluginOnStopEPNS_6PluginE: 0x82307117
           ScePafCommon_83FFAFCA: 0x83FFAFCA
           ScePafCommon_880AA4A5: 0x880AA4A5
           ScePafCommon_886EC6BE: 0x886EC6BE
           ScePafCommon_8AA97D29: 0x8AA97D29
-          ScePafCommon_8BC826E1: 0x8BC826E1
+          _ZN3paf6common10PluginUtilD2Ev: 0x8BC826E1
           ScePafCommon_8D3DC5B5: 0x8D3DC5B5
           ScePafCommon_8F824A3E: 0x8F824A3E
-          ScePafCommon_9109458C: 0x9109458C
+          _ZN3paf6common10PluginUtilC2ERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES9_PKNS0_18PluginUtilDelegateE: 0x9109458C
           ScePafCommon_A704EEE6: 0xA704EEE6
           ScePafCommon_A7A6F8C0: 0xA7A6F8C0
           ScePafCommon_A7E01D66: 0xA7E01D66
@@ -12014,15 +12014,15 @@ modules:
           ScePafCommon_CC8F253C: 0xCC8F253C
           ScePafCommon_CDAADD57: 0xCDAADD57
           ScePafCommon_DE5322EB: 0xDE5322EB
-          ScePafCommon_DEC45734: 0xDEC45734
+          _ZN3paf6common18PluginUtilDelegate13PluginOnStartEPNS_6PluginE: 0xDEC45734
           ScePafCommon_E234DA6E: 0xE234DA6E
           ScePafCommon_E531DCDD: 0xE531DCDD
           ScePafCommon_E62FE5E5: 0xE62FE5E5
-          ScePafCommon_ED9652F0: 0xED9652F0
+          _ZN3paf6common10PluginUtilD0Ev: 0xED9652F0
           ScePafCommon_F1E2CBF8: 0xF1E2CBF8
           ScePafCommon_F5E73158: 0xF5E73158
           ScePafCommon_F820A54B: 0xF820A54B
-          ScePafCommon_F88BA3DC: 0xF88BA3DC
+          _ZN3paf6common18PluginUtilDelegate12PluginOnExitEPNS_6PluginE: 0xF88BA3DC
           ScePafCommon_F98D9F4F: 0xF98D9F4F
           _ZN3paf15common_internal14printf_enabledEv: 0x7DD63E0E
           _ZN3paf15common_internal8on_errorEv: 0x6A687A77
@@ -12132,8 +12132,8 @@ modules:
           _ZNK3paf6common6String9GetStringEv: 0x0665AABD
         variables:
           ScePafCommon_35855490: 0x35855490
-          ScePafCommon_94739226: 0x94739226
-          ScePafCommon_B223AB63: 0xB223AB63
+          _ZTVN3paf6common18PluginUtilDelegateE: 0x94739226
+          _ZTVN3paf6common10PluginUtilE: 0xB223AB63
           ScePafCommon_F166B292: 0xF166B292
           _ZN3paf15common_internal21exit_halt_assert_loopE: 0x55A149D9
           _ZN3paf6common13property_list13StringElement11m_type_nameE: 0xF5E19887
@@ -12151,9 +12151,9 @@ modules:
         kernel: false
         nid: 0xA070D6A7
         functions:
-          ScePafGraphics_00B9D8CC: 0x00B9D8CC
+          _ZN3paf5graph11DynamicWave4HideEv: 0x00B9D8CC
           ScePafGraphics_01CA92B7: 0x01CA92B7
-          ScePafGraphics_0240F825: 0x0240F825
+          _ZN3paf5graph3arl11ArlInstance4FlipEv: 0x0240F825
           ScePafGraphics_04F03872: 0x04F03872
           ScePafGraphics_0B4F6C24: 0x0B4F6C24
           ScePafGraphics_0C2B6324: 0x0C2B6324
@@ -12164,31 +12164,31 @@ modules:
           ScePafGraphics_1612A18D: 0x1612A18D
           ScePafGraphics_16BDBC6E: 0x16BDBC6E
           ScePafGraphics_199BD5F2: 0x199BD5F2
-          ScePafGraphics_1C294786: 0x1C294786
+          _ZN3paf5graph11InitDrawObjEv: 0x1C294786
           ScePafGraphics_23095DE2: 0x23095DE2
           ScePafGraphics_2665FBAA: 0x2665FBAA
           ScePafGraphics_27416D74: 0x27416D74
           ScePafGraphics_27C5476A: 0x27C5476A
           ScePafGraphics_29F5AA8B: 0x29F5AA8B
-          ScePafGraphics_2A2F68EF: 0x2A2F68EF
+          _ZN3paf5graph11DynamicWaveD1Ev: 0x2A2F68EF
           ScePafGraphics_2B9FB1E5: 0x2B9FB1E5
-          ScePafGraphics_2FB40E94: 0x2FB40E94
+          _ZN3paf5graph11DynamicWaveD2Ev: 0x2FB40E94
           ScePafGraphics_36960B24: 0x36960B24
-          ScePafGraphics_3AFA1144: 0x3AFA1144
+          _ZN3paf5graph11DynamicWave6UpdateEv: 0x3AFA1144
           ScePafGraphics_3B25B961: 0x3B25B961
           ScePafGraphics_3EB90427: 0x3EB90427
           ScePafGraphics_4581906A: 0x4581906A
-          ScePafGraphics_45A01FA1: 0x45A01FA1
+          _ZN3paf5graph11DynamicWave14SetEffectParamERKNS0_16DynamicWaveParamE: 0x45A01FA1
           ScePafGraphics_476AB004: 0x476AB004
-          ScePafGraphics_47F42806: 0x47F42806
+          _ZN3paf5graph11DynamicWave9DrawDebugEv: 0x47F42806
           ScePafGraphics_48FBF58D: 0x48FBF58D
           ScePafGraphics_4CA96E38: 0x4CA96E38
           ScePafGraphics_4D1E289A: 0x4D1E289A
           ScePafGraphics_4E038C05: 0x4E038C05
-          ScePafGraphics_4EF30D15: 0x4EF30D15
+          _ZN3paf5graph11DynamicWave12StatusUpdateEv: 0x4EF30D15
           ScePafGraphics_505CD74E: 0x505CD74E
           ScePafGraphics_520E14B6: 0x520E14B6
-          ScePafGraphics_52C45E43: 0x52C45E43
+          _ZN3paf5graph11DynamicWave11ForceCutoffEb: 0x52C45E43
           ScePafGraphics_56C831A9: 0x56C831A9
           ScePafGraphics_5AF8179A: 0x5AF8179A
           ScePafGraphics_5E94DC78: 0x5E94DC78
@@ -12203,14 +12203,14 @@ modules:
           ScePafGraphics_7C53C58A: 0x7C53C58A
           ScePafGraphics_8454D7FB: 0x8454D7FB
           ScePafGraphics_8726465F: 0x8726465F
-          ScePafGraphics_906BE45C: 0x906BE45C
+          _ZN3paf5graph11DynamicWave4ShowEv: 0x906BE45C
           ScePafGraphics_93CBC733: 0x93CBC733
           ScePafGraphics_9409C495: 0x9409C495
           ScePafGraphics_9569E74C: 0x9569E74C
           ScePafGraphics_A5C4B6AC: 0xA5C4B6AC
           ScePafGraphics_AA7B8DB5: 0xAA7B8DB5
           ScePafGraphics_AC904511: 0xAC904511
-          ScePafGraphics_ACD27A89: 0xACD27A89
+          _ZN3paf5graph11DynamicWaveC2Ev: 0xACD27A89
           ScePafGraphics_AD93FF1B: 0xAD93FF1B
           ScePafGraphics_AEBC68E5: 0xAEBC68E5
           ScePafGraphics_AFAE7807: 0xAFAE7807
@@ -12218,15 +12218,15 @@ modules:
           ScePafGraphics_B63D3B14: 0xB63D3B14
           ScePafGraphics_B7EB9246: 0xB7EB9246
           ScePafGraphics_BDF138B4: 0xBDF138B4
-          ScePafGraphics_BE4C5403: 0xBE4C5403
-          ScePafGraphics_C0487D0A: 0xC0487D0A
+          _ZN3paf5graph11DynamicWave4DrawEv: 0xBE4C5403
+          _ZN3paf5graph11DynamicWaveC1Ev: 0xC0487D0A
           ScePafGraphics_C5504119: 0xC5504119
-          ScePafGraphics_CFE5ACC9: 0xCFE5ACC9
+          _ZN3paf5graph3arl11ArlInstance5FlushEv: 0xCFE5ACC9
           ScePafGraphics_D811125C: 0xD811125C
           ScePafGraphics_DAC195AC: 0xDAC195AC
-          ScePafGraphics_DD2002B4: 0xDD2002B4
+          _ZN3paf5graph11DynamicWave9IsVisibleEv: 0xDD2002B4
           ScePafGraphics_DF94063C: 0xDF94063C
-          ScePafGraphics_E4B3B1D2: 0xE4B3B1D2
+          _ZN3paf5graph3arl11ArlInstance6FinishEv: 0xE4B3B1D2
           ScePafGraphics_E5CF8441: 0xE5CF8441
           ScePafGraphics_E7B32741: 0xE7B32741
           ScePafGraphics_EA8C8FA0: 0xEA8C8FA0
@@ -12843,11 +12843,11 @@ modules:
           ScePafGraphics_0E4A525F: 0x0E4A525F
           ScePafGraphics_156C46B4: 0x156C46B4
           ScePafGraphics_3D04E5B8: 0x3D04E5B8
-          ScePafGraphics_482970AE: 0x482970AE
+          _ZN3paf5graph11DynamicWave10m_instanceE: 0x482970AE
           ScePafGraphics_595FA72A: 0x595FA72A
           ScePafGraphics_62B5157E: 0x62B5157E
-          ScePafGraphics_90BE06AB: 0x90BE06AB
-          ScePafGraphics_A4F26D6F: 0xA4F26D6F
+          _ZN3paf5graph8GateBlur10m_instanceE: 0x90BE06AB
+          _ZN3paf5graph10ScreenCopy10m_instanceE: 0xA4F26D6F
           ScePafGraphics_BE322CCB: 0xBE322CCB
           ScePafGraphics_C042C47C: 0xC042C47C
           ScePafGraphics_E7ACFF04: 0xE7ACFF04
@@ -13013,7 +13013,7 @@ modules:
           ScePafMisc_8FDF9295: 0x8FDF9295
           ScePafMisc_925B7948: 0x925B7948
           ScePafMisc_928EBAC4: 0x928EBAC4
-          ScePafMisc_92DC3409: 0x92DC3409
+          _ZN3paf4http6ClientC2ERKNS1_11CreateParamE: 0x92DC3409
           ScePafMisc_98BF4D32: 0x98BF4D32
           ScePafMisc_9A80FBC3: 0x9A80FBC3
           ScePafMisc_9BA007B9: 0x9BA007B9
@@ -13052,7 +13052,7 @@ modules:
           ScePafMisc_C160806C: 0xC160806C
           ScePafMisc_C1DE0AC2: 0xC1DE0AC2
           ScePafMisc_C3E27C0A: 0xC3E27C0A
-          ScePafMisc_C4E8CBE6: 0xC4E8CBE6
+          _ZN3paf11inputdevice3pad8SetAbortEj: 0xC4E8CBE6
           ScePafMisc_C51EF81D: 0xC51EF81D
           ScePafMisc_CA7A4BB2: 0xCA7A4BB2
           ScePafMisc_CAABF0B0: 0xCAABF0B0
@@ -14068,7 +14068,7 @@ modules:
           ScePafResource_CCA19F0F: 0xCCA19F0F
           ScePafResource_D74427E6: 0xD74427E6
           ScePafResource_DD1FF94F: 0xDD1FF94F
-          ScePafResource_E2CA0FC4: 0xE2CA0FC4
+          _ZN3paf2ui16WidgetStyleParam4FindEi: 0xE2CA0FC4
           ScePafResource_EA11BD0B: 0xEA11BD0B
           ScePafResource_FB1FE972: 0xFB1FE972
           _ZN3paf11VisualParam10FloatParam4DrawEv: 0xF9FF06B5
@@ -14877,18 +14877,18 @@ modules:
           ScePafWidget_00AA6519: 0x00AA6519
           ScePafWidget_0253DC9C: 0x0253DC9C
           ScePafWidget_026C9E8C: 0x026C9E8C
-          ScePafWidget_0313D591: 0x0313D591
+          _ZN3paf2ui6Screen8SwapCoreEv: 0x0313D591
           ScePafWidget_038B47A4: 0x038B47A4
-          ScePafWidget_04FF32F3: 0x04FF32F3
+          _ZN3paf2ui4Text10RemoveLinkEjj: 0x04FF32F3
           ScePafWidget_060AE51D: 0x060AE51D
           ScePafWidget_06D0F83A: 0x06D0F83A
           ScePafWidget_0775F78F: 0x0775F78F
           ScePafWidget_08CE1C4B: 0x08CE1C4B
           ScePafWidget_08D85CB4: 0x08D85CB4
           ScePafWidget_0926399C: 0x0926399C
-          ScePafWidget_093F1C89: 0x093F1C89
+          _ZN3paf2ui6Widget7DragEndEjjb: 0x093F1C89
           ScePafWidget_094DF388: 0x094DF388
-          ScePafWidget_095117B9: 0x095117B9
+          _ZN3paf2ui5wutil4SwapEb: 0x095117B9
           ScePafWidget_0BC06625: 0x0BC06625
           ScePafWidget_0C39716B: 0x0C39716B
           ScePafWidget_0DCB8EA5: 0x0DCB8EA5
@@ -14905,7 +14905,7 @@ modules:
           ScePafWidget_14BD2C88: 0x14BD2C88
           ScePafWidget_1568FEF6: 0x1568FEF6
           ScePafWidget_164BFFA5: 0x164BFFA5
-          ScePafWidget_16ACDAD6: 0x16ACDAD6
+          _ZN3paf2ui11ProgressBar10CreateGlowEv: 0x16ACDAD6
           ScePafWidget_176F3B21: 0x176F3B21
           ScePafWidget_1955B85D: 0x1955B85D
           ScePafWidget_1975BA26: 0x1975BA26
@@ -14914,15 +14914,15 @@ modules:
           ScePafWidget_1C1EB6DD: 0x1C1EB6DD
           ScePafWidget_1D7D7860: 0x1D7D7860
           ScePafWidget_1DA7A46A: 0x1DA7A46A
-          ScePafWidget_1E040ECD: 0x1E040ECD
+          _ZN3paf2ui11ProgressBar16CreateBaseShadowEv: 0x1E040ECD
           ScePafWidget_1E0A2904: 0x1E0A2904
           ScePafWidget_1E206D8C: 0x1E206D8C
           ScePafWidget_1E6F658F: 0x1E6F658F
           ScePafWidget_1EB87BE1: 0x1EB87BE1
           ScePafWidget_1EE9D37E: 0x1EE9D37E
           ScePafWidget_1EF0159D: 0x1EF0159D
-          ScePafWidget_1F9DB221: 0x1F9DB221
-          ScePafWidget_1FD5D71C: 0x1FD5D71C
+          _ZN3paf2ui8ListItem8FocusOutEv: 0x1F9DB221
+          _ZN3paf2ui11ProgressBar15CreateBarShadowEv: 0x1FD5D71C
           ScePafWidget_1FD7EB26: 0x1FD7EB26
           ScePafWidget_1FE12722: 0x1FE12722
           ScePafWidget_20824179: 0x20824179
@@ -14933,7 +14933,7 @@ modules:
           ScePafWidget_22EF63CE: 0x22EF63CE
           ScePafWidget_22F22B80: 0x22F22B80
           ScePafWidget_249D56BF: 0x249D56BF
-          ScePafWidget_25EA8B81: 0x25EA8B81
+          _ZN3paf2ui22TouchLongPressListenerC2EjjPNS0_6WidgetE: 0x25EA8B81
           ScePafWidget_261D26DE: 0x261D26DE
           ScePafWidget_26D767FE: 0x26D767FE
           ScePafWidget_27EB2AEB: 0x27EB2AEB
@@ -14942,22 +14942,22 @@ modules:
           ScePafWidget_29BCC252: 0x29BCC252
           ScePafWidget_2A1C86B1: 0x2A1C86B1
           ScePafWidget_2ADE6924: 0x2ADE6924
-          ScePafWidget_2B1A1493: 0x2B1A1493
+          _ZN3paf2ui6Widget9PlaySoundEj: 0x2B1A1493
           ScePafWidget_2E3AA84B: 0x2E3AA84B
           ScePafWidget_2EBD646E: 0x2EBD646E
           ScePafWidget_2FDBFE08: 0x2FDBFE08
           ScePafWidget_2FF0AEC2: 0x2FF0AEC2
           ScePafWidget_301AA80F: 0x301AA80F
           ScePafWidget_3196DEE8: 0x3196DEE8
-          ScePafWidget_323CEF70: 0x323CEF70
+          _ZN3paf2ui6Screen8SwapPostEv: 0x323CEF70
           ScePafWidget_33742E18: 0x33742E18
           ScePafWidget_3403FD90: 0x3403FD90
           ScePafWidget_3546C104: 0x3546C104
           ScePafWidget_3612C18B: 0x3612C18B
-          ScePafWidget_364E6985: 0x364E6985
+          _ZN3paf2ui11Environment11ReleaseGrabEjjb: 0x364E6985
           ScePafWidget_36505C86: 0x36505C86
           ScePafWidget_36FAB403: 0x36FAB403
-          ScePafWidget_374B1ECF: 0x374B1ECF
+          _ZN3paf2ui4Text9DetectUrlERKNS_12basic_stringIwNS_11char_traitsIwEENS_9allocatorIwEEEE: 0x374B1ECF
           ScePafWidget_38CDFD1D: 0x38CDFD1D
           ScePafWidget_393F0EF0: 0x393F0EF0
           ScePafWidget_3B52FC91: 0x3B52FC91
@@ -14969,8 +14969,8 @@ modules:
           ScePafWidget_3F489314: 0x3F489314
           ScePafWidget_40347A42: 0x40347A42
           ScePafWidget_4058EF00: 0x4058EF00
-          ScePafWidget_40ED9CC3: 0x40ED9CC3
-          ScePafWidget_40F2A311: 0x40F2A311
+          _ZN3paf2ui18TouchPinchListenerD0Ev: 0x40ED9CC3
+          _ZN3paf2ui4Text10UpdateGrabEjjb: 0x40F2A311
           ScePafWidget_422E30D5: 0x422E30D5
           ScePafWidget_423AF7BA: 0x423AF7BA
           ScePafWidget_42C5A4D4: 0x42C5A4D4
@@ -14978,15 +14978,15 @@ modules:
           ScePafWidget_439FFB75: 0x439FFB75
           ScePafWidget_43E9F757: 0x43E9F757
           ScePafWidget_44B22ACA: 0x44B22ACA
-          ScePafWidget_451DE355: 0x451DE355
+          _ZN3paf2ui11Environment12RegisterGrabEjjPNS0_6WidgetE: 0x451DE355
           ScePafWidget_4588699E: 0x4588699E
           ScePafWidget_45AD0825: 0x45AD0825
           ScePafWidget_4607555F: 0x4607555F
           ScePafWidget_4608F7EF: 0x4608F7EF
-          ScePafWidget_469B6AD9: 0x469B6AD9
+          _ZN3paf2ui13ImageSlideBar12GetSoundDataEj: 0x469B6AD9
           ScePafWidget_46CD91F6: 0x46CD91F6
           ScePafWidget_46F36554: 0x46F36554
-          ScePafWidget_46F99A4E: 0x46F99A4E
+          _ZN3paf2ui11ProgressBar16SetValueInternalEfbNS1_5BarIdE: 0x46F99A4E
           ScePafWidget_4770835D: 0x4770835D
           ScePafWidget_48D5B0D2: 0x48D5B0D2
           ScePafWidget_4AD02636: 0x4AD02636
@@ -15001,16 +15001,16 @@ modules:
           ScePafWidget_511C900C: 0x511C900C
           ScePafWidget_5245A0F2: 0x5245A0F2
           ScePafWidget_529FB877: 0x529FB877
-          ScePafWidget_536C8866: 0x536C8866
+          _ZN3paf2ui11ProgressBar13CreateBarBackEv: 0x536C8866
           ScePafWidget_54DFB062: 0x54DFB062
           ScePafWidget_55D83675: 0x55D83675
           ScePafWidget_55EC0090: 0x55EC0090
-          ScePafWidget_56384DA3: 0x56384DA3
+          _ZN3paf2ui4Text6IsAnimEi: 0x56384DA3
           ScePafWidget_5654DE15: 0x5654DE15
           ScePafWidget_566E18A6: 0x566E18A6
           ScePafWidget_56B8240B: 0x56B8240B
           ScePafWidget_5A9793B0: 0x5A9793B0
-          ScePafWidget_5ABB3393: 0x5ABB3393
+          _ZN3paf2ui6Widget11GrabReleaseEjjb: 0x5ABB3393
           ScePafWidget_5B2F5119: 0x5B2F5119
           ScePafWidget_5B94F2B4: 0x5B94F2B4
           ScePafWidget_5CB1000F: 0x5CB1000F
@@ -15018,7 +15018,7 @@ modules:
           ScePafWidget_5D4941E8: 0x5D4941E8
           ScePafWidget_5D806B1E: 0x5D806B1E
           ScePafWidget_5E14AD2A: 0x5E14AD2A
-          ScePafWidget_5E40C20E: 0x5E40C20E
+          _ZN3paf2ui17TouchDragListenerC2EjjPNS0_6WidgetE: 0x5E40C20E
           ScePafWidget_5E7757AA: 0x5E7757AA
           ScePafWidget_5EEE4313: 0x5EEE4313
           ScePafWidget_5FDEA5C3: 0x5FDEA5C3
@@ -15035,7 +15035,7 @@ modules:
           ScePafWidget_66960CBF: 0x66960CBF
           ScePafWidget_66D4EAE7: 0x66D4EAE7
           ScePafWidget_6811A0CF: 0x6811A0CF
-          ScePafWidget_687B21CA: 0x687B21CA
+          _ZN3paf2ui5Scene14DrawBackgroundEb: 0x687B21CA
           ScePafWidget_695200BA: 0x695200BA
           ScePafWidget_697CD413: 0x697CD413
           ScePafWidget_69860A6F: 0x69860A6F
@@ -15047,56 +15047,56 @@ modules:
           ScePafWidget_6CC95725: 0x6CC95725
           ScePafWidget_6EF1CB10: 0x6EF1CB10
           ScePafWidget_6F284DD6: 0x6F284DD6
-          ScePafWidget_710ECEC2: 0x710ECEC2
+          _ZN3paf2ui6Canvas4RedoEv: 0x710ECEC2
           ScePafWidget_712AD1C7: 0x712AD1C7
           ScePafWidget_71349B04: 0x71349B04
-          ScePafWidget_71F0984B: 0x71F0984B
+          _ZN3paf2ui17TouchDragListenerC1EjjPNS0_6WidgetE: 0x71F0984B
           ScePafWidget_727885B3: 0x727885B3
           ScePafWidget_7284DAB8: 0x7284DAB8
           ScePafWidget_72A7F51A: 0x72A7F51A
           ScePafWidget_72F479CA: 0x72F479CA
           ScePafWidget_730C0464: 0x730C0464
           ScePafWidget_74A7DFFE: 0x74A7DFFE
-          ScePafWidget_7524969B: 0x7524969B
-          ScePafWidget_7524D3BB: 0x7524D3BB
+          _ZN3paf2ui18TouchPinchListenerD1Ev: 0x7524969B
+          _ZN3paf2ui4Text12GetUrlSchemeERi: 0x7524D3BB
           ScePafWidget_7525AE08: 0x7525AE08
           ScePafWidget_7530A167: 0x7530A167
-          ScePafWidget_753302E3: 0x753302E3
+          _ZN3paf2ui18TouchPinchListenerC1EjjPNS0_6WidgetE: 0x753302E3
           ScePafWidget_758E46AA: 0x758E46AA
           ScePafWidget_75FB31F1: 0x75FB31F1
           ScePafWidget_7602488B: 0x7602488B
           ScePafWidget_773A87E8: 0x773A87E8
-          ScePafWidget_77E369F4: 0x77E369F4
+          _ZN3paf2ui14ScrollViewBase12UpdateMotionEv: 0x77E369F4
           ScePafWidget_781068E0: 0x781068E0
           ScePafWidget_789C5142: 0x789C5142
           ScePafWidget_78C4DBA4: 0x78C4DBA4
           ScePafWidget_797EE334: 0x797EE334
-          ScePafWidget_7A37CEDA: 0x7A37CEDA
-          ScePafWidget_7A4E0B8E: 0x7A4E0B8E
+          _ZN3paf2ui8listview7Segment15GetCellPositionEiNS0_8ListView14FocusAlignTypeEPf: 0x7A37CEDA
+          _ZN3paf2ui12PageTurnBase10UpdateGrabEjjb: 0x7A4E0B8E
           ScePafWidget_7A682C7B: 0x7A682C7B
           ScePafWidget_7AC07A92: 0x7AC07A92
           ScePafWidget_7B155BE4: 0x7B155BE4
-          ScePafWidget_7BBE5D41: 0x7BBE5D41
-          ScePafWidget_7C2ABBCB: 0x7C2ABBCB
+          _ZN3paf2ui11ProgressBar12CreateSignalEv: 0x7BBE5D41
+          _ZN3paf2ui9DirectBar11InitDisplayEv: 0x7C2ABBCB
           ScePafWidget_7C976DF2: 0x7C976DF2
-          ScePafWidget_7C9D4252: 0x7C9D4252
+          _ZN3paf2ui18TouchPinchListenerD2Ev: 0x7C9D4252
           ScePafWidget_7D7D54F5: 0x7D7D54F5
           ScePafWidget_7E9DC5B1: 0x7E9DC5B1
           ScePafWidget_7F28F5B7: 0x7F28F5B7
           ScePafWidget_7F653E08: 0x7F653E08
           ScePafWidget_80946FB9: 0x80946FB9
-          ScePafWidget_80C1D0B6: 0x80C1D0B6
-          ScePafWidget_811EA623: 0x811EA623
+          _ZN3paf2ui9DirectBar10UpdateGrabEjjb: 0x80C1D0B6
+          _ZN3paf2ui17TouchDragListenerD0Ev: 0x811EA623
           ScePafWidget_814B970E: 0x814B970E
           ScePafWidget_82A61BBC: 0x82A61BBC
           ScePafWidget_82DCC560: 0x82DCC560
           ScePafWidget_83214DB9: 0x83214DB9
-          ScePafWidget_8333DA4A: 0x8333DA4A
+          _ZN3paf2ui17TouchDragListenerD2Ev: 0x8333DA4A
           ScePafWidget_83AD517E: 0x83AD517E
           ScePafWidget_851911CB: 0x851911CB
           ScePafWidget_85CB1F24: 0x85CB1F24
-          ScePafWidget_863A8D30: 0x863A8D30
-          ScePafWidget_87B4273E: 0x87B4273E
+          _ZN3paf2ui16TouchTapListener13OnTouchUpdateEj: 0x863A8D30
+          _ZN3paf2ui8listview4Cell7MovePosERKNS_4math2v2E: 0x87B4273E
           ScePafWidget_89DDBD65: 0x89DDBD65
           ScePafWidget_8A132DF7: 0x8A132DF7
           ScePafWidget_8A13BDF2: 0x8A13BDF2
@@ -15109,15 +15109,15 @@ modules:
           ScePafWidget_8B6FD3F0: 0x8B6FD3F0
           ScePafWidget_8BDEB047: 0x8BDEB047
           ScePafWidget_8D86C86E: 0x8D86C86E
-          ScePafWidget_8DC5A8AE: 0x8DC5A8AE
+          _ZN3paf2ui8ListView10GetPrevPosERKNS0_8listview7ListPosEb: 0x8DC5A8AE
           ScePafWidget_8E61FE0C: 0x8E61FE0C
-          ScePafWidget_8EDC2803: 0x8EDC2803
+          _ZN3paf2ui6Camera9SetScreenEPNS0_6ScreenE: 0x8EDC2803
           ScePafWidget_909850C4: 0x909850C4
           ScePafWidget_90F066F2: 0x90F066F2
-          ScePafWidget_911DF76B: 0x911DF76B
+          _ZN3paf2ui22TouchLongPressListenerC1EjjPNS0_6WidgetE: 0x911DF76B
           ScePafWidget_929C3278: 0x929C3278
           ScePafWidget_931AD41E: 0x931AD41E
-          ScePafWidget_933DF970: 0x933DF970
+          _ZN3paf2ui13SlidingDrawer10SetViewPosERKNS_4math2v2EPNS_5TimerE: 0x933DF970
           ScePafWidget_93C21B53: 0x93C21B53
           ScePafWidget_9453237A: 0x9453237A
           ScePafWidget_9556E18A: 0x9556E18A
@@ -15142,7 +15142,7 @@ modules:
           ScePafWidget_A0538225: 0xA0538225
           ScePafWidget_A05F07F2: 0xA05F07F2
           ScePafWidget_A0CEFD28: 0xA0CEFD28
-          ScePafWidget_A0F4E36C: 0xA0F4E36C
+          _ZN3paf2ui4Text12UpdateAdjustEv: 0xA0F4E36C
           ScePafWidget_A1193AAB: 0xA1193AAB
           ScePafWidget_A1ED1315: 0xA1ED1315
           ScePafWidget_A2369014: 0xA2369014
@@ -15168,21 +15168,21 @@ modules:
           ScePafWidget_AD706F2A: 0xAD706F2A
           ScePafWidget_AD9098A3: 0xAD9098A3
           ScePafWidget_ADBA776F: 0xADBA776F
-          ScePafWidget_AFE7A212: 0xAFE7A212
+          _ZN3paf2ui7TextBox13CreateGlowObjEv: 0xAFE7A212
           ScePafWidget_B04BFBAB: 0xB04BFBAB
           ScePafWidget_B0E5E134: 0xB0E5E134
           ScePafWidget_B1C23134: 0xB1C23134
           ScePafWidget_B2A7DF66: 0xB2A7DF66
           ScePafWidget_B35DEA06: 0xB35DEA06
           ScePafWidget_B3B40B75: 0xB3B40B75
-          ScePafWidget_B3FFAE42: 0xB3FFAE42
+          _ZN3paf2ui22TouchLongPressListener13OnTouchUpdateEj: 0xB3FFAE42
           ScePafWidget_B4A4660B: 0xB4A4660B
           ScePafWidget_B612DA42: 0xB612DA42
           ScePafWidget_B61B0E90: 0xB61B0E90
           ScePafWidget_B6C64486: 0xB6C64486
           ScePafWidget_B6CECFDF: 0xB6CECFDF
           ScePafWidget_B778A1D6: 0xB778A1D6
-          ScePafWidget_B80D9362: 0xB80D9362
+          _ZN3paf2ui4Text16DetachScrollViewEv: 0xB80D9362
           ScePafWidget_B8F16AAB: 0xB8F16AAB
           ScePafWidget_B93118F3: 0xB93118F3
           ScePafWidget_B9F2249C: 0xB9F2249C
@@ -15193,9 +15193,9 @@ modules:
           ScePafWidget_BC736EE9: 0xBC736EE9
           ScePafWidget_BC74324A: 0xBC74324A
           ScePafWidget_BDEF4D3F: 0xBDEF4D3F
-          ScePafWidget_BEB00D2F: 0xBEB00D2F
+          _ZN3paf2ui18TouchPinchListenerC2EjjPNS0_6WidgetE: 0xBEB00D2F
           ScePafWidget_BEE530D5: 0xBEE530D5
-          ScePafWidget_BF3539BA: 0xBF3539BA
+          _ZN3paf2ui14ScrollBarTouch12GetSoundDataEj: 0xBF3539BA
           ScePafWidget_BF92FEF0: 0xBF92FEF0
           ScePafWidget_C0459458: 0xC0459458
           ScePafWidget_C14CCBD4: 0xC14CCBD4
@@ -15206,7 +15206,7 @@ modules:
           ScePafWidget_C3FAF287: 0xC3FAF287
           ScePafWidget_C4157A69: 0xC4157A69
           ScePafWidget_C539DCD4: 0xC539DCD4
-          ScePafWidget_C58011DB: 0xC58011DB
+          _ZN3paf2ui16TouchTapListenerC2EjjPNS0_6WidgetE: 0xC58011DB
           ScePafWidget_C5939A92: 0xC5939A92
           ScePafWidget_C5EA7E8A: 0xC5EA7E8A
           ScePafWidget_C6559467: 0xC6559467
@@ -15218,9 +15218,9 @@ modules:
           ScePafWidget_C98D1926: 0xC98D1926
           ScePafWidget_C9A9ACD6: 0xC9A9ACD6
           ScePafWidget_CA6247CF: 0xCA6247CF
-          ScePafWidget_CB95F8F2: 0xCB95F8F2
+          _ZN3paf2ui6Widget12SetDrawLayerEj: 0xCB95F8F2
           ScePafWidget_CBA54017: 0xCBA54017
-          ScePafWidget_CD2D151A: 0xCD2D151A
+          _ZN3paf2ui16TouchTapListenerC1EjjPNS0_6WidgetE: 0xCD2D151A
           ScePafWidget_CDC90BA2: 0xCDC90BA2
           ScePafWidget_CE744F88: 0xCE744F88
           ScePafWidget_CEA2BE4E: 0xCEA2BE4E
@@ -15229,10 +15229,10 @@ modules:
           ScePafWidget_CFA1EB7A: 0xCFA1EB7A
           ScePafWidget_D131E927: 0xD131E927
           ScePafWidget_D2E7815D: 0xD2E7815D
-          ScePafWidget_D321F831: 0xD321F831
+          _ZN3paf2ui12PageTurnBase9SetNormalEv: 0xD321F831
           ScePafWidget_D3325980: 0xD3325980
           ScePafWidget_D33B4AF3: 0xD33B4AF3
-          ScePafWidget_D3D0A7C3: 0xD3D0A7C3
+          _ZN3paf2ui6Widget4GrabEjjbb: 0xD3D0A7C3
           ScePafWidget_D459D8B6: 0xD459D8B6
           ScePafWidget_D4759650: 0xD4759650
           ScePafWidget_D56954F6: 0xD56954F6
@@ -15244,17 +15244,17 @@ modules:
           ScePafWidget_DB6AF8D4: 0xDB6AF8D4
           ScePafWidget_DB993F51: 0xDB993F51
           ScePafWidget_DBB1C54C: 0xDBB1C54C
-          ScePafWidget_DC1B19DB: 0xDC1B19DB
+          _ZN3paf2ui11Environment10OnDrawMainEv: 0xDC1B19DB
           ScePafWidget_DC5E436A: 0xDC5E436A
           ScePafWidget_DD6CE2DD: 0xDD6CE2DD
-          ScePafWidget_DDB0437F: 0xDDB0437F
+          _ZN3paf2ui4Text12SetUrlSchemeEi: 0xDDB0437F
           ScePafWidget_DDC428E9: 0xDDC428E9
-          ScePafWidget_DE592034: 0xDE592034
+          _ZN3paf2ui6Widget9DragBeginEjjj: 0xDE592034
           ScePafWidget_DE6905E2: 0xDE6905E2
           ScePafWidget_DE7EC3CF: 0xDE7EC3CF
           ScePafWidget_DEF21A9D: 0xDEF21A9D
           ScePafWidget_DFEF98E2: 0xDFEF98E2
-          ScePafWidget_E0D414F7: 0xE0D414F7
+          _ZN3paf2ui7TextBox12GetPasteModeERb: 0xE0D414F7
           ScePafWidget_E0FAE144: 0xE0FAE144
           ScePafWidget_E151D040: 0xE151D040
           ScePafWidget_E16070BC: 0xE16070BC
@@ -15262,18 +15262,18 @@ modules:
           ScePafWidget_E1824581: 0xE1824581
           ScePafWidget_E297B7B4: 0xE297B7B4
           ScePafWidget_E322D1F6: 0xE322D1F6
-          ScePafWidget_E40E2D30: 0xE40E2D30
+          _ZN3paf2ui8SlideBar12GetSoundDataEj: 0xE40E2D30
           ScePafWidget_E42A2262: 0xE42A2262
-          ScePafWidget_E5EE88D6: 0xE5EE88D6
-          ScePafWidget_E60EAA9F: 0xE60EAA9F
+          _ZN3paf2ui20TouchGestureListenerC1EjjPNS0_6WidgetE: 0xE5EE88D6
+          _ZN3paf2ui8ListView10GetNextPosERKNS0_8listview7ListPosEb: 0xE60EAA9F
           ScePafWidget_E638AA1F: 0xE638AA1F
-          ScePafWidget_E686D954: 0xE686D954
+          _ZN3paf2ui11AppIconBase10UpdateGrabEjjb: 0xE686D954
           ScePafWidget_E6D215ED: 0xE6D215ED
           ScePafWidget_E6DD4083: 0xE6DD4083
           ScePafWidget_E744731A: 0xE744731A
           ScePafWidget_E797881B: 0xE797881B
           ScePafWidget_E7F6D55E: 0xE7F6D55E
-          ScePafWidget_E8717C5D: 0xE8717C5D
+          _ZN3paf2ui8listview7Segment16SyncHeaderWidgetERKNS_4math2v2E: 0xE8717C5D
           ScePafWidget_E8941D16: 0xE8941D16
           ScePafWidget_E8F38C84: 0xE8F38C84
           ScePafWidget_E8F862FC: 0xE8F862FC
@@ -15283,13 +15283,13 @@ modules:
           ScePafWidget_EA117CF8: 0xEA117CF8
           ScePafWidget_EA4E6C5D: 0xEA4E6C5D
           ScePafWidget_EB1D1CBC: 0xEB1D1CBC
-          ScePafWidget_EB7A2192: 0xEB7A2192
+          _ZN3paf2ui16ProgressBarTouch12GetSoundDataEj: 0xEB7A2192
           ScePafWidget_EB85176E: 0xEB85176E
           ScePafWidget_EC6175D6: 0xEC6175D6
           ScePafWidget_EC9CD401: 0xEC9CD401
           ScePafWidget_ED270613: 0xED270613
           ScePafWidget_EFED66D2: 0xEFED66D2
-          ScePafWidget_F08F954E: 0xF08F954E
+          _ZN3paf2ui10ButtonBase11Enable_coreEb: 0xF08F954E
           ScePafWidget_F1176ACC: 0xF1176ACC
           ScePafWidget_F20517CB: 0xF20517CB
           ScePafWidget_F20AED37: 0xF20AED37
@@ -15298,14 +15298,14 @@ modules:
           ScePafWidget_F4625FAD: 0xF4625FAD
           ScePafWidget_F53FD2D0: 0xF53FD2D0
           ScePafWidget_F5842A6B: 0xF5842A6B
-          ScePafWidget_F67517A0: 0xF67517A0
-          ScePafWidget_F7F1BE9A: 0xF7F1BE9A
+          _ZN3paf2ui11Environment6OnSwapEv: 0xF67517A0
+          _ZN3paf2ui4Text10DetectMailERKNS_12basic_stringIwNS_11char_traitsIwEENS_9allocatorIwEEEE: 0xF7F1BE9A
           ScePafWidget_F7F7F682: 0xF7F7F682
           ScePafWidget_F864097D: 0xF864097D
           ScePafWidget_F8E68E31: 0xF8E68E31
           ScePafWidget_F9B56FFF: 0xF9B56FFF
-          ScePafWidget_FD20A5EA: 0xFD20A5EA
-          ScePafWidget_FD3E7E8A: 0xFD3E7E8A
+          _ZN3paf2ui17TouchDragListenerD1Ev: 0xFD20A5EA
+          _ZN3paf2ui6Canvas4UndoEv: 0xFD3E7E8A
           ScePafWidget_FD48BD49: 0xFD48BD49
           ScePafWidget_FD8DE7ED: 0xFD8DE7ED
           ScePafWidget_FE7FE5A0: 0xFE7FE5A0
@@ -17250,12 +17250,12 @@ modules:
           ScePafWidget_0AD55CB8: 0x0AD55CB8
           ScePafWidget_0E451160: 0x0E451160
           ScePafWidget_1947E310: 0x1947E310
-          ScePafWidget_1DB9083F: 0x1DB9083F
+          _ZTVN3paf2ui18TouchPinchListenerE: 0x1DB9083F
           ScePafWidget_2769D914: 0x2769D914
           ScePafWidget_31C7C134: 0x31C7C134
           ScePafWidget_4819E5A5: 0x4819E5A5
-          ScePafWidget_4C1FE6B8: 0x4C1FE6B8
-          ScePafWidget_4D2C7227: 0x4D2C7227
+          _ZTVN3paf2ui13FlickListenerE: 0x4C1FE6B8
+          _ZTVN3paf2ui17TouchDragListenerE: 0x4D2C7227
           ScePafWidget_59AF449D: 0x59AF449D
           ScePafWidget_5EFB84CF: 0x5EFB84CF
           ScePafWidget_6428D87B: 0x6428D87B
@@ -17266,7 +17266,7 @@ modules:
           ScePafWidget_8A0DA7BF: 0x8A0DA7BF
           ScePafWidget_91871D2D: 0x91871D2D
           ScePafWidget_97641DE9: 0x97641DE9
-          ScePafWidget_AD116208: 0xAD116208
+          _ZN3paf2ui11ProgressBar7s_mutexE: 0xAD116208
           ScePafWidget_BC72DE04: 0xBC72DE04
           ScePafWidget_BE1CEA2E: 0xBE1CEA2E
           ScePafWidget_C21E63E1: 0xC21E63E1
@@ -17671,10 +17671,10 @@ modules:
           ScePafWebMapView_5E7D0BE7: 0x5E7D0BE7
           ScePafWebMapView_638C21EC: 0x638C21EC
           ScePafWebMapView_6390A828: 0x6390A828
-          ScePafWebMapView_67C8B05E: 0x67C8B05E
+          _ZNK3paf2ui11ContextInfo7GetInfoEi: 0x67C8B05E
           ScePafWebMapView_6AB2C061: 0x6AB2C061
           ScePafWebMapView_6AB6565E: 0x6AB6565E
-          ScePafWebMapView_6ACF1745: 0x6ACF1745
+          _ZN3paf2ui11ContextInfoD2Ev: 0x6ACF1745
           ScePafWebMapView_6E0719FB: 0x6E0719FB
           ScePafWebMapView_73CB415E: 0x73CB415E
           ScePafWebMapView_76308DE9: 0x76308DE9
@@ -17685,12 +17685,12 @@ modules:
           ScePafWebMapView_894953B1: 0x894953B1
           ScePafWebMapView_91A67056: 0x91A67056
           ScePafWebMapView_92D72C40: 0x92D72C40
-          ScePafWebMapView_95F25887: 0x95F25887
+          _ZN3paf2ui11ContextInfoD0Ev: 0x95F25887
           ScePafWebMapView_990D22A4: 0x990D22A4
           ScePafWebMapView_9E4B7B93: 0x9E4B7B93
           ScePafWebMapView_A575D49F: 0xA575D49F
           ScePafWebMapView_A7F41266: 0xA7F41266
-          ScePafWebMapView_A85E62E3: 0xA85E62E3
+          _ZN3paf2ui11ContextInfoD1Ev: 0xA85E62E3
           ScePafWebMapView_A87EB786: 0xA87EB786
           ScePafWebMapView_B1A078CD: 0xB1A078CD
           ScePafWebMapView_B3EDD645: 0xB3EDD645
@@ -17713,7 +17713,7 @@ modules:
           ScePafWebMapView_E889CED1: 0xE889CED1
           ScePafWebMapView_E8D993DB: 0xE8D993DB
           ScePafWebMapView_ECA6E27A: 0xECA6E27A
-          ScePafWebMapView_ED16DB76: 0xED16DB76
+          _ZNK3paf2ui11ContextInfo7GetRectEv: 0xED16DB76
           ScePafWebMapView_EE99BD02: 0xEE99BD02
           ScePafWebMapView_EF1F4D89: 0xEF1F4D89
           ScePafWebMapView_F2D31841: 0xF2D31841
@@ -17782,7 +17782,7 @@ modules:
         variables:
           ScePafWebMapView_393CDBF2: 0x393CDBF2
           ScePafWebMapView_A69C49B3: 0xA69C49B3
-          ScePafWebMapView_DE7FF9CC: 0xDE7FF9CC
+          _ZTVN3paf2ui11ContextInfoE: 0xDE7FF9CC
           _ZN3paf2ui12WebViewParam12m_param_nameE: 0x7C7F2EE3
           _ZN3paf2ui17WebViewStyleParam12m_param_nameE: 0xE894B2B2
           _ZN3paf2ui7WebView13m_widget_typeE: 0xD3BE2F8E
@@ -18098,9 +18098,9 @@ modules:
           ScePsp2Compat_1E52281B: 0x1E52281B
           ScePsp2Compat_1E9FF538: 0x1E9FF538
           ScePsp2Compat_1F028827: 0x1F028827
-          ScePsp2Compat_207ECFD6: 0x207ECFD6
+          _ZN4Manx12TimerManagerD2Ev: 0x207ECFD6
           ScePsp2Compat_210B7D23: 0x210B7D23
-          ScePsp2Compat_212C86AA: 0x212C86AA
+          _ZN4Manx5MutexC2Ev: 0x212C86AA
           ScePsp2Compat_214251B8: 0x214251B8
           ScePsp2Compat_24A4D0BD: 0x24A4D0BD
           ScePsp2Compat_25013C1F: 0x25013C1F
@@ -18125,7 +18125,7 @@ modules:
           ScePsp2Compat_3EDB853D: 0x3EDB853D
           ScePsp2Compat_42712DBB: 0x42712DBB
           ScePsp2Compat_44888F5E: 0x44888F5E
-          ScePsp2Compat_4552643F: 0x4552643F
+          _ZN4Manx5MutexD0Ev: 0x4552643F
           ScePsp2Compat_46FEE354: 0x46FEE354
           ScePsp2Compat_47FBF4F7: 0x47FBF4F7
           ScePsp2Compat_47FE747E: 0x47FE747E
@@ -18145,7 +18145,7 @@ modules:
           ScePsp2Compat_583B7DF7: 0x583B7DF7
           ScePsp2Compat_58614301: 0x58614301
           ScePsp2Compat_58ABD4B6: 0x58ABD4B6
-          ScePsp2Compat_58C914A2: 0x58C914A2
+          _ZN4Manx21ResourceRequestLogger4stopEPv: 0x58C914A2
           ScePsp2Compat_59D28DD5: 0x59D28DD5
           ScePsp2Compat_5A165F20: 0x5A165F20
           ScePsp2Compat_5B3DCA2C: 0x5B3DCA2C
@@ -18166,7 +18166,7 @@ modules:
           ScePsp2Compat_730294FE: 0x730294FE
           ScePsp2Compat_737F889A: 0x737F889A
           ScePsp2Compat_73DDFB32: 0x73DDFB32
-          ScePsp2Compat_75258E81: 0x75258E81
+          _ZN4Manx5MutexD2Ev: 0x75258E81
           ScePsp2Compat_786A2811: 0x786A2811
           ScePsp2Compat_790BFE53: 0x790BFE53
           ScePsp2Compat_79A3EA47: 0x79A3EA47
@@ -18184,14 +18184,14 @@ modules:
           ScePsp2Compat_7F84B6E0: 0x7F84B6E0
           ScePsp2Compat_7FF05BF5: 0x7FF05BF5
           ScePsp2Compat_8163BDD0: 0x8163BDD0
-          ScePsp2Compat_81F02ABA: 0x81F02ABA
-          ScePsp2Compat_86904C00: 0x86904C00
+          _ZN4Manx5Mutex4lockEv: 0x81F02ABA
+          _ZN4Manx5MutexD1Ev: 0x86904C00
           ScePsp2Compat_8830B0E1: 0x8830B0E1
           ScePsp2Compat_89EBF60C: 0x89EBF60C
           ScePsp2Compat_8ACBB079: 0x8ACBB079
           ScePsp2Compat_8B9D7600: 0x8B9D7600
           ScePsp2Compat_8BC77A86: 0x8BC77A86
-          ScePsp2Compat_8DEE3539: 0x8DEE3539
+          _ZN4Manx21ResourceRequestLogger5flushEv: 0x8DEE3539
           ScePsp2Compat_90F585D3: 0x90F585D3
           ScePsp2Compat_9156FE43: 0x9156FE43
           ScePsp2Compat_93A18BFB: 0x93A18BFB
@@ -18203,7 +18203,7 @@ modules:
           ScePsp2Compat_9AD8EE14: 0x9AD8EE14
           ScePsp2Compat_9B4C0299: 0x9B4C0299
           ScePsp2Compat_9BBEED57: 0x9BBEED57
-          ScePsp2Compat_9C949CC3: 0x9C949CC3
+          _ZN4Manx5Mutex6unlockEv: 0x9C949CC3
           ScePsp2Compat_9CA9F233: 0x9CA9F233
           ScePsp2Compat_9D76090A: 0x9D76090A
           ScePsp2Compat_9D907EF8: 0x9D907EF8
@@ -18228,7 +18228,7 @@ modules:
           ScePsp2Compat_B6795643: 0xB6795643
           ScePsp2Compat_B6FDA7D1: 0xB6FDA7D1
           ScePsp2Compat_B76ECD00: 0xB76ECD00
-          ScePsp2Compat_B8C8BF1C: 0xB8C8BF1C
+          _ZN4Manx5MutexC1Ev: 0xB8C8BF1C
           ScePsp2Compat_BAAD01A5: 0xBAAD01A5
           ScePsp2Compat_BB886A60: 0xBB886A60
           ScePsp2Compat_BD32BE74: 0xBD32BE74
@@ -18268,7 +18268,7 @@ modules:
           ScePsp2Compat_E2F946C8: 0xE2F946C8
           ScePsp2Compat_E33818F2: 0xE33818F2
           ScePsp2Compat_E50E1197: 0xE50E1197
-          ScePsp2Compat_E5AA8F1E: 0xE5AA8F1E
+          _ZN4Manx12TimerManagerD1Ev: 0xE5AA8F1E
           ScePsp2Compat_EA28EACA: 0xEA28EACA
           ScePsp2Compat_EBBA1EF7: 0xEBBA1EF7
           ScePsp2Compat_ED0309CA: 0xED0309CA
@@ -18276,7 +18276,7 @@ modules:
           ScePsp2Compat_F0D7581A: 0xF0D7581A
           ScePsp2Compat_F18C2B60: 0xF18C2B60
           ScePsp2Compat_F31AD582: 0xF31AD582
-          ScePsp2Compat_F3A7ABF3: 0xF3A7ABF3
+          _ZN4Manx5Mutex7tryLockEv: 0xF3A7ABF3
           ScePsp2Compat_F476FA7B: 0xF476FA7B
           ScePsp2Compat_F6C938EA: 0xF6C938EA
           ScePsp2Compat_F6FE2FD0: 0xF6FE2FD0
@@ -19099,13 +19099,13 @@ modules:
           ScePsp2Compat_35CFD6AB: 0x35CFD6AB
           ScePsp2Compat_3EA7E912: 0x3EA7E912
           ScePsp2Compat_51A3159D: 0x51A3159D
-          ScePsp2Compat_5C93F9C3: 0x5C93F9C3
+          _ZTVN4Manx5MutexE: 0x5C93F9C3
           ScePsp2Compat_6C411E13: 0x6C411E13
           ScePsp2Compat_77EC4625: 0x77EC4625
           ScePsp2Compat_8273C147: 0x8273C147
           ScePsp2Compat_8E9A0FE5: 0x8E9A0FE5
           ScePsp2Compat_8F20A163: 0x8F20A163
-          ScePsp2Compat_9A088483: 0x9A088483
+          _ZN4Manx21ResourceRequestLogger10s_instanceE: 0x9A088483
           ScePsp2Compat_C217AF9A: 0xC217AF9A
           ScePsp2Compat_C40C5C97: 0xC40C5C97
           ScePsp2Compat_D6B4E9BE: 0xD6B4E9BE
