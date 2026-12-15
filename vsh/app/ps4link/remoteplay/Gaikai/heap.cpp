@@ -42,6 +42,28 @@ static inline __attribute__((always_inline)) void waitForHeapAccess(int busy)
 		sceKernelDelayThread(1);
 }
 
+void *gk_aligned_malloc(size_t alignment, size_t size)
+{
+	if (alignment < sizeof(void *))
+		return 0;
+	size_t pad = 2 * alignment - 1;
+	void *raw = gk_malloc(size + pad);
+	if (!raw)
+		return 0;
+	uintptr_t aligned = ((uintptr_t)raw + pad) & ~(alignment - 1);
+	void **header = (void **)aligned - 1;
+	*header = raw;
+	return (void *)aligned;
+}
+
+void gk_aligned_free(void *ptr)
+{
+	if (ptr) {
+		void **header = (void **)ptr - 1;
+		gk_free(*header);
+	}
+}
+
 int gk_create_heap(void *base, size_t size)
 {
 	if (heapCount >= maxHeaps) {
@@ -90,7 +112,7 @@ __attribute__((noinline)) void gk_free(void *ptr)
 	decrement(&readers);
 }
 
-void *gk_malloc(size_t size)
+__attribute__((noinline)) void *gk_malloc(size_t size)
 {
 	waitForHeapAccess(writers);
 	increment(&readers);

@@ -13,7 +13,10 @@ public:
 
 	GaikaiTimer(int unit, double offset);
 
+	void reset();
 	double elapsed();
+	static uint64_t getSystemTimeUs();
+	static double convertTicks(uint64_t ticks, int unit);
 
 	uint64_t m_startTime;
 	uint64_t m_lastTime;

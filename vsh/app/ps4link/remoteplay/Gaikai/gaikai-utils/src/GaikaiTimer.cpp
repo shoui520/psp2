@@ -19,10 +19,35 @@ GaikaiTimer::GaikaiTimer(int unit, double offset)
 	m_offset = offset;
 }
 
+void GaikaiTimer::reset()
+{
+	SceUInt64 now = sceKernelGetProcessTimeWide();
+	m_startTime = now;
+	m_lastTime = now;
+}
+
 double GaikaiTimer::elapsed()
 {
 	SceUInt64 now = sceKernelGetProcessTimeWide();
 	return (double)(now - m_startTime) / m_divisor;
+}
+
+uint64_t GaikaiTimer::getSystemTimeUs()
+{
+	return sceKernelGetProcessTimeWide();
+}
+
+double GaikaiTimer::convertTicks(uint64_t ticks, int unit)
+{
+	double divisor = 1.0;
+	if (unit == UNIT_SECONDS) {
+		divisor = 1000000.0;
+	} else if (unit == UNIT_MILLISECONDS) {
+		divisor = 1000.0;
+	} else if (unit == UNIT_MICROSECONDS) {
+		divisor = 1.0;
+	}
+	return (double)ticks / divisor;
 }
 
 GaikaiStopwatch::~GaikaiStopwatch()

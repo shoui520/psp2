@@ -19,13 +19,21 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	gaikai-player.c
 	player.cpp
+	FileUtil.cpp
 	heap.cpp
 	network.cpp
+	gaikai-utils/src/Base64.cpp
+	gaikai-utils/src/ByteOrder.cpp
+	gaikai-utils/src/DeviceIdVita.cpp
 	gaikai-utils/src/GaikaiError.cpp
 	gaikai-utils/src/GaikaiLog.cpp
+	gaikai-utils/src/GaikaiTimeSync.cpp
 	gaikai-utils/src/GaikaiTimer.cpp
+	gaikai-utils/src/PerfStats.cpp
 	gaikai-utils/src/Crypt.cpp
 	gaikai-utils/src/CryptWorker.cpp
+	gaikai-utils/src/FecCodec.cpp
+	gaikai-utils/src/ReedSolomon.c
 	gaikai-utils/src/thread/CriticalSectionVita.cpp
 	gaikai-utils/src/thread/GaikaiConditionVita.cpp
 	gaikai-utils/src/thread/GaikaiEvent.cpp
@@ -53,21 +61,33 @@ target_link_options(${PSP2_TARGET} PRIVATE
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/sys/internal/usermode/src")
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/error.c PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-Tp")
-set_source_files_properties(player.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
-set_property(SOURCE player.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "$ENV{PSP2_SDK}/target/include")
+set_source_files_properties(player.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
+set_property(SOURCE player.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "$ENV{PSP2_SDK}/target/include")
 set_source_files_properties(heap.cpp PROPERTIES COMPILE_OPTIONS "-fno-rtti;-fno-exceptions")
 set_source_files_properties(
+	gaikai-utils/src/ByteOrder.cpp
+	gaikai-utils/src/DeviceIdVita.cpp
 	gaikai-utils/src/GaikaiError.cpp
 	gaikai-utils/src/GaikaiLog.cpp
 	gaikai-utils/src/GaikaiTimer.cpp
+	gaikai-utils/src/PerfStats.cpp
 	gaikai-utils/src/Crypt.cpp
 	gaikai-utils/src/CryptWorker.cpp
+	gaikai-utils/src/FecCodec.cpp
+	gaikai-utils/src/ReedSolomon.c
 	gaikai-utils/src/thread/CriticalSectionVita.cpp
 	gaikai-utils/src/thread/GaikaiConditionVita.cpp
 	gaikai-utils/src/thread/GaikaiEvent.cpp
 	gaikai-utils/src/thread/ThreadVita.cpp
 	PROPERTIES
 	COMPILE_OPTIONS "-O2;-fno-rtti;-fno-exceptions"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;$ENV{PSP2_SDK}/target/include"
+)
+set_source_files_properties(
+	gaikai-utils/src/Base64.cpp
+	gaikai-utils/src/GaikaiTimeSync.cpp
+	PROPERTIES
+	COMPILE_OPTIONS "-O3;-fno-rtti;-fno-exceptions"
 	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;$ENV{PSP2_SDK}/target/include"
 )
 set_source_files_properties(${gaikai_cjson_source} PROPERTIES
@@ -139,6 +159,61 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_ZN11CryptWorkerD2Ev
 	-Wl,--undefined=_ZN9GaikaiLogC2EPKcib
 	-Wl,--undefined=_ZN9GaikaiLogD2Ev
+	-Wl,--undefined=_ZN8FileUtilC1Ev
+	-Wl,--undefined=_ZN8FileUtilC2Ev
+	-Wl,--undefined=_ZN8FileUtilD1Ev
+	-Wl,--undefined=_ZN8FileUtilD2Ev
+	-Wl,--undefined=_ZN8FileUtil8readFileEPKcPPv
+	-Wl,--undefined=_ZN8FileUtil10replaceAllESsRKSsS1_
+	-Wl,--undefined=_Z13base64_encodePKhj
+	-Wl,--undefined=_Z13base64_decodeRKSs
+	-Wl,--undefined=_Z14gk_isBigEndianv
+	-Wl,--undefined=_Z12gk_writeBE16Pht
+	-Wl,--undefined=_Z12gk_writeBE24Phj
+	-Wl,--undefined=_Z12gk_writeBE32Phj
+	-Wl,--undefined=_Z12gk_writeBE64Phy
+	-Wl,--undefined=_Z16gk_writeBEDoublePhd
+	-Wl,--undefined=_Z12gk_writeLE16Pht
+	-Wl,--undefined=_Z12gk_writeLE32Phj
+	-Wl,--undefined=_Z11gk_readBE16PKh
+	-Wl,--undefined=_Z11gk_readBE24PKh
+	-Wl,--undefined=_Z11gk_readBE32PKh
+	-Wl,--undefined=_Z11gk_readBE64PKh
+	-Wl,--undefined=_Z15gk_readBEDoublePKh
+	-Wl,--undefined=_Z11gk_readLE16PKh
+	-Wl,--undefined=_Z11gk_readLE32PKh
+	-Wl,--undefined=_Z9gk_hton16t
+	-Wl,--undefined=_Z9gk_hton32j
+	-Wl,--undefined=_Z9gk_hton64y
+	-Wl,--undefined=_Z13gk_htonDoubled
+	-Wl,--undefined=_Z14gk_getDeviceIdv
+	-Wl,--undefined=_ZN9PerfStats7reserveEj
+	-Wl,--undefined=_ZN9PerfStatsC1Ej
+	-Wl,--undefined=_ZN9PerfStatsC2Ej
+	-Wl,--undefined=_ZN9PerfStats5resetEv
+	-Wl,--undefined=_ZN9PerfStats12recordSampleEP19SystemInfoInterface
+	-Wl,--undefined=_ZN9PerfStats7computeEv
+	-Wl,--undefined=_ZN14GaikaiTimeSyncC1Ev
+	-Wl,--undefined=_ZN14GaikaiTimeSyncC2Ev
+	-Wl,--undefined=_ZN14GaikaiTimeSync11getInstanceEv
+	-Wl,--undefined=_ZN14GaikaiTimeSync15destroyInstanceEv
+	-Wl,--undefined=_ZN14GaikaiTimeSync14syncServerTimeERKSs
+	-Wl,--undefined=_ZN8FecCodecC1Ev
+	-Wl,--undefined=_ZN8FecCodecC2Ev
+	-Wl,--undefined=_ZN8FecCodecD1Ev
+	-Wl,--undefined=_ZN8FecCodecD2Ev
+	-Wl,--undefined=_ZN8FecCodec4initEiii
+	-Wl,--undefined=_ZN8FecCodec6encodeEPPhS1_
+	-Wl,--undefined=_ZN8FecCodec6decodeEPPhS1_Pi
+	-Wl,--undefined=_ZN8FecCodec9writeBE16EPht
+	-Wl,--undefined=_ZN8FecCodec8readBE16EPKh
+	-Wl,--undefined=galois_logtable_multiply
+	-Wl,--undefined=galois_logtable_divide
+	-Wl,--undefined=galois_ilog
+	-Wl,--undefined=galois_log
+	-Wl,--undefined=galois_inverse
+	-Wl,--undefined=jerasure_make_decoding_matrix
+	-Wl,--undefined=jerasure_erasures_to_erased
 	-Wl,--undefined=opus_decoder_create
 	-Wl,--undefined=opus_decode
 	-Wl,--undefined=opus_decoder_destroy
