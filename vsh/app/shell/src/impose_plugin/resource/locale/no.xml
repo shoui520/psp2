@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_button_assign_enable" src="Aktiver brukerdefinerte knappetildelinger" />
+  <string id="msg_acc_invert_colors" src="Inverter farger" />
+  <string id="msg_accessibility" src="Tilgjengelighet" />
+  <string id="msg_airplanemode" src="Flymodus" />
+  <string id="0x417EA976" src="PS Vita-kortet er fjernet. Programmet vil lukkes.&#xA;Hvis du fjerner PS Vita-kortet mens du bruker et annet program, kan dataene som er tilknyttet programmet, bli korrupt." />
+  <string id="msg_brightness" src="Lysstyrke" />
+  <string id="msg_bt" src="Bluetooth®-funksjon" />
+  <string id="0xA17CA3E1" src="Du kan øke tiden barnet kan spille på dette systemet i dag." />
+  <string id="msg_chat_prioritize_party" src="Prioriter chat-lyd for [Gruppe]" />
+  <string id="msg_chat_prioritize_party_info" src="Hvis du slår på denne innstillingen, vil chattelyden i videospill deaktiveres når du bruker chatfunksjonen i bestemte programmer, for eksempel [Gruppe]." />
+  <string id="msg_controller_number" src="Kontrollernummer" />
+  <string id="msg_disable_microphone" src="Deaktiver mikrofon" />
+  <string id="msg_enable_vibration" src="Aktiver vibrering" />
+  <string id="msg_enter" src="Bekreft" />
+  <string id="0x2F35EFB3" src="Det har oppstått en feil.&#xA;Dette systemet vil bli slått av." />
+  <string id="msg_error_play_song_close_party_application" src="For å spille sanger, må du lukke [Gruppe]-programmet." />
+  <string id="msg_error_save_content_db_over" src="Du kan ikke lagre flere innholdselementer i [%1]." />
+  <string id="msg_error_screenshot_prohibited" src="Du kan ikke ta skjermbilde av denne skjermen." />
+  <string id="0x4FD0C3A8" src="Tastaturet på skjermen lukkes for å utføre denne handlingen.&#xA;Vil du fortsette?" />
+  <string id="msg_master_volume" src="Hovedvolum" />
+  <string id="msg_mc_full" src="Det er ikke nok ledig plass på minnekortet." />
+  <string id="0x12C27FEB" src="For å bruke et minnekort, må du starte dette systemet på nytt.&#xA;Ulagret fremdrift i et program vil gå tapt.&#xA;Ønsker du å starte på nytt nå?" />
+  <string id="0xB2D21358" src="Minnekortet har blitt fjernet.&#xA;Fjern ikke minnekortet mens dette systemet er i bruk. Hvis du gjør det, kan dataene bli skadet.&#xA;&#xA;Dette systemet vil starte på nytt." />
+  <string id="msg_mobile_network" src="Mobilt nettverk" />
+  <string id="msg_move_vb" src="Flytt" />
+  <string id="msg_music" src="Musikk" />
+  <string id="msg_network" src="Nettverk" />
+  <string id="msg_network_feature_suspended_short" src="Nettverksfunksjonene for dette programmet er midlertidig utilgjengelige." />
+  <string id="msg_no_song" src="Det er ingen sanger." />
+  <string id="0xE6D0BF6E" src="Med dette programmet kan du begrense hvor lenge barnet kan spille og hvilke funksjoner det kan bruke på dette systemet." />
+  <string id="0x8E1028D4" src="Endring i dag" />
+  <string id="msg_photos" src="Bilder" />
+  <string id="0x7F70126C" src="Du kan ikke spille mer i dag." />
+  <string id="0x3C9C49A1" src="Du kan ikke spille i dag." />
+  <string id="msg_power" src="Strøm" />
+  <string id="msg_power_off" src="Slå av" />
+  <string id="msg_rear_touch_pad" src="Styreplate på baksiden" />
+  <string id="0x142EC76A" src="Gjenværende tid du kan spille i dag" />
+  <string id="msg_saving_pls_wait" src="Lagrer...&#xA;Vennligst vent." />
+  <string id="msg_screenshot_no_mc" src="Et minnekort er nødvendig for å ta et skjermbilde." />
+  <string id="msg_settings" src="Innstillinger" />
+  <string id="msg_song_paused" src="Sangen er satt på pause." />
+  <string id="msg_standby" src="Standby" />
+  <string id="0x1CFA3ECA" src="Du kan spille i %1 minutter til." />
+  <string id="0x81BCB60A" src="[AVLS] har blitt slått på." />
+  <string id="msg_to_parent" src="Til foreldre eller foresatte:" />
+  <string id="msg_touchscreen" src="Berøringsskjerm" />
+  <string id="0xEFE71A68" src="Begge" />
+  <string id="msg_unknown" src="Ukjent" />
+  <string id="msg_use_touch_pointer" src="Bruk berøringspeker i spill" />
+  <string id="0x269D7709" src="Du kan bruke en trådløs kontroller til å simulere berøringshandlinger når du spiller programvare i formatet PlayStation®Vita og programvare i formatet PlayStation®Mobile." />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

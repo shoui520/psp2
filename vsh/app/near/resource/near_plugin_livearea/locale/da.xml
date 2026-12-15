@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xE575FEFD" src="Fortsæt" />
+  <string id="0x78D452F9" src="Kunne ikke starte programmet." />
+  <string id="0x7D0776AD" src="Indlæser..." />
+  <string id="0x52920289" src="Der opstod en fejl i forsøget på at slette data.&#xA;&#xA;Genstart venligst &quot;near&quot;, inden du prøver igen." />
+  <string id="0xE3E172C7" src="Kunne ikke slette. Tryk på &quot;OK&quot; for at afslutte &quot;near&quot; og dets LiveArea™. Luk venligst det tilsvarende spil for spilgenstanden i &quot;near&quot;, og forsøg igen. " />
+  <string id="0x221A5284" src="Kunne ikke starte applikationen. Du skal slette alle data for &quot;near&quot;, inden du fortsætter. Alle fundne genstande, folk i nærheden og ranglister vil blive slettet, når dataene for &quot;near&quot; er blevet slettet. " />
+  <string id="0x90BC03C2" src="Applikationen kunne ikke starte. Genstart PS Vita-systemet, og forsøg igen. " />
+  <string id="0x9CFC2D09" src="Start automatisk" />
+  <string id="0x87807EDC" src="Med &quot;near&quot; kan du opdage, hvad andre personer i nærheden spiller." />
+  <string id="0xA5B76643" src="Alle &quot;near&quot;-data blev slettet.&#xA;&#xA;&quot;near&quot; skal genstarte, inden du kan bruge det igen." />
+  <string id="0x1E535358" src="Slet alle" />
+  <string id="0xEE22330E" src="Sletter ... &#xA;Sluk venligst ikke for systemet." />
+  <string id="0xA941CAAA" src="Du kan opdatere igen om &#xA;1 minut." />
+  <string id="0x1B6607E5" src="Du kan opdatere igen efter &#xA;%1 minutter." />
+  <string id="msg_start_vb" src="Start" />
+</stringset>

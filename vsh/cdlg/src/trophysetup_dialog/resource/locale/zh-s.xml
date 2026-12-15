@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xC67DC466" src="无法准备启动此应用程序。" />
+  <string id="msg_mc_full" src="存储卡没有足够的空余容量。" />
+  <string id="msg_preparing_start_application" src="正在准备启动应用程序…" />
+  <string id="0x4B303AAB" src="没有足够的空余容量保存奖杯信息。&#xA;下列应用程序的奖杯信息将被删除。要继续吗？" />
+  <string id="0xC667793A" src="* 此奖杯信息未保存在服务器上。" />
+</stringset>

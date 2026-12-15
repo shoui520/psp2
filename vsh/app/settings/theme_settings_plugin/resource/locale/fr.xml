@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copyright_protection_information_invalid" src="Les informations de protection des droits d'auteur ne sont pas valides." />
+  <string id="msg_default" src="Par défaut" />
+  <string id="msg_enter_edit_mode" src="Passez en mode de modification" />
+  <string id="0x72D8731D" src="Ce contenu n'est pas utilisable.&#xA;Ce contenu appartient à un autre joueur." />
+  <string id="msg_error_low_system_memory" src="Mémoire système insuffisante." />
+  <string id="msg_error_unsupported_file" src="Ce fichier n'est pas compatible avec ce système." />
+  <string id="msg_home_screen_backgrounds" src="Arrière-plans d'écran d'accueil" />
+  <string id="0xC6ED3F28" src="Passez en mode de modification sur l'écran d'accueil pour modifier l'arrière-plan de chaque page." />
+  <string id="msg_information" src="Informations" />
+  <string id="0xC0C88A6D" src="Trouver dans PlayStation®Store" />
+  <string id="msg_name" src="Nom" />
+  <string id="msg_provider" src="Prestataire" />
+  <string id="0xBD1E674B" src="Image" />
+  <string id="msg_size" src="Taille" />
+  <string id="msg_start_screen" src="Écran de démarrage" />
+  <string id="msg_theme" src="Thème" />
+  <string id="msg_theme_background" src="Thème et Arrière-plan" />
+  <string id="0xF45047E9" src="Ce thème va être supprimé." />
+  <string id="msg_updated" src="Mis à jour" />
+  <string id="msg_version" src="Version" />
+</stringset>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Todas" />
+  <string id="msg_application" src="Aplicação" />
+  <string id="msg_by_month" src="Por mês" />
+  <string id="msg_camera_images" src="Imagens de câmara" />
+  <string id="0xC1DD3600" src="Não é possível aceder ao cartão de memória." />
+  <string id="msg_error_no_mc" src="Não está inserido nenhum cartão de memória." />
+  <string id="msg_gallery" src="Galeria" />
+  <string id="msg_mmyyyy_apr_variable" src="Abr %1" />
+  <string id="msg_mmyyyy_aug_variable" src="Ago %1" />
+  <string id="msg_mmyyyy_dec_variable" src="Dez %1" />
+  <string id="msg_mmyyyy_feb_variable" src="Fev %1" />
+  <string id="msg_mmyyyy_jan_variable" src="Jan %1" />
+  <string id="msg_mmyyyy_jul_variable" src="Jul %1" />
+  <string id="msg_mmyyyy_jun_variable" src="Jun %1" />
+  <string id="msg_mmyyyy_mar_variable" src="Mar %1" />
+  <string id="msg_mmyyyy_may_variable" src="Mai %1" />
+  <string id="msg_mmyyyy_nov_variable" src="Nov %1" />
+  <string id="msg_mmyyyy_oct_variable" src="Out %1" />
+  <string id="msg_mmyyyy_sep_variable" src="Set %1" />
+  <string id="msg_no_images" src="Não existem imagens." />
+  <string id="msg_no_playlists" src="Não existem listas de reprodução." />
+  <string id="msg_none" src="Nenhuma" />
+  <string id="msg_other" src="Outros" />
+  <string id="msg_photos" src="Fotografias" />
+  <string id="msg_playlists" src="Listas de reprodução" />
+  <string id="0xBEFF62F3" src="" />
+  <string id="msg_screenshot" src="Captura de ecrã" />
+  <string id="msg_wait" src="Por favor, aguarde..." />
+</stringset>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x7F1C4188" src="Po przypisaniu tej karty pamięci do konta korzystanie z niej będzie możliwe jedynie, w systemie PS Vita lub PS TV przypisanym do tego konta.&#xA;Czy na pewno chcesz kontynuować?" />
+  <string id="0x2F0FDA04" src="Nie można korzystać z tej karty pamięci w tym systemie." />
+  <string id="0x4372F3E5" src="Baza danych jest uszkodzona i zostanie odbudowana.&#xA;Odbudowywanie bazy danych może potrwać kilka godzin." />
+  <string id="0xE1755737" src="Nie można uzyskać dostępu do wewnętrznej karty pamięci.&#xA;Przenoszenie danych zostanie anulowane i system zostanie uruchomiony ponownie." />
+  <string id="0xE31363FD" src="Nie można uzyskać dostępu do wymiennej karty pamięci.&#xA;System zostanie ponownie uruchomiony." />
+  <string id="0x6208FEB0" src="Wystąpił błąd.&#xA;Nie można wyświetlić niektórych aplikacji." />
+  <string id="0x1FE56E02" src="Aby korzystać z tej karty pamięci, należy zaktualizować oprogramowanie systemowe.&#xA;&#xA;Jednak po sformatowaniu można używać tej karty pamięci z tym systemem. Aby sformatować kartę pamięci, przejdź do ekranu głównego i wybierz opcje [Ustawienia] &gt; [Format] &gt; [Formatuj kartę pamięci]." />
+  <string id="0xBFC9F606" src="Wszystkie dane na karcie pamięci zostaną usunięte.&#xA;Czy na pewno chcesz kontynuować?" />
+  <string id="msg_format_vb" src="Format" />
+  <string id="0xDBCD0C43" src="Formatowanie ukończone.&#xA;System zostanie ponownie uruchomiony." />
+  <string id="0xA5B3C266" src="Formatowanie...&#xA;Nie wyjmuj karty pamięci ani nie wyłączaj systemu." />
+  <string id="0x57D86071" src="Lokalizacja zapisu danych tego systemu zostanie zmieniona z wewnętrznej karty pamięci na wymienną kartę pamięci." />
+  <string id="0xEEFD752A" src="Po włożeniu wymiennej karty pamięci nie można używać wewnętrznej karty pamięci." />
+  <string id="0x617C2203" src="Jeśli ich nie przeniesiesz, dane pozostaną na wewnętrznej karcie pamięci, ale nie będzie można jej użyć, dopóki jest włożona wymienna karta pamięci." />
+  <string id="0x81FAF791" src="Czy chcesz przenieść dane z wewnętrznej karty pamięci na wymienną kartę pamięci?" />
+  <string id="0x682F4DDD" src="Jeśli je przeniesiesz, dane na wewnętrznej karcie pamięci zostaną usunięte." />
+  <string id="0x9D88B5C4" src="Włożono nową wymienną kartę pamięci.&#xA;Lokalizacja zapisu danych tego systemu zostanie zmieniona z wewnętrznej karty pamięci na wymienną kartę pamięci." />
+  <string id="0x4598B9C1" src="Aby połączyć konto, przejdź do ekranu głównego i wybierz opcje [Ustawienia] &gt; [PlayStation™Network].&#xA;Można również połączyć konto, łącząc ten system z systemem PS3™ lub komputerem PC. W takim przypadku należy wybrać opcję [Menedżer zawartości] na ekranie głównym." />
+  <string id="0x7CED4EC5" src="Karta pamięci umieszczona w systemie jest powiązana z kontem Sony Entertainment Network.&#xA;Czy to Twoja karta pamięci?" />
+  <string id="0xCE7F15F5" src="Karta pamięci umieszczona w systemie jest powiązana z poniższym kontem Sony Entertainment Network." />
+  <string id="0x142ED955" src="Karta pamięci umieszczona w systemie była używana z innym systemem PS Vita lub PS TV.&#xA;Czy chcesz przypisać tę kartę pamięci do swojego konta w sieci Sony Entertainment Network?" />
+  <string id="msg_minutes_left_variable" src="Pozostało %1 min" />
+  <string id="0xDAF4E0DA" src="Aby korzystać z karty pamięci w tym systemie, należy ją sformatować.&#xA;Podczas formatowania wszystkie dane przechowywane na karcie pamięci zostaną usunięte." />
+  <string id="0x75F9AFC4" src="Karta pamięci umieszczona w tym systemie jest powiązana z kontem Sony Entertainment Network.&#xA;Aby korzystać z karty pamięci w tym systemie, należy ją sformatować.&#xA;Podczas formatowania wszystkie dane przechowywane na karcie pamięci zostaną usunięte." />
+  <string id="0x89413B60" src="Aby korzystać z tej karty pamięci z tym systemem, połącz poniższe konto z systemem, a następnie uruchom ponownie system." />
+  <string id="0x9B588507" src="Aby korzystać z tej karty pamięci z tym systemem, połącz ten system z kontem połączonym z kartą pamięci, a następnie uruchom ponownie system." />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Odbudowywanie bazy danych...&#xA;Nie wyłączaj systemu." />
+  <string id="0xE9E96D14" src="Aby połączyć konto, przejdź do ekranu głównego i wybierz opcje [Ustawienia] &gt; [PlayStation™Network]." />
+  <string id="msg_seconds_left_variable" src="Pozostało %1 s" />
+  <string id="0xC26807BB" src="Przenoszenie danych...&#xA;Po zakończeniu przenoszenia system automatycznie uruchomi się ponownie." />
+  <string id="0xBD7F478E" src="Aktualizowanie bazy danych...&#xA;Nie wyłączaj systemu." />
+  <string id="msg_your_account_conf" src="Czy to Twoje konto?" />
+</stringset>

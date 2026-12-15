@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="Tem uma sessão iniciada na PlayStation™Network no sistema PS3™ utilizando a conta seguinte." />
+  <string id="0xE7D5442E" src="A seguinte conta está vinculada a este sistema." />
+  <string id="0x5F75FF0D" src="Para vincular esta conta, tem de iniciar a sessão primeiro na PlayStation™Network utilizando esta conta a partir de um sistema PS3™, PC ou outro dispositivo.&#xA;&#xA;Se estiver a utilizar um PC, pode iniciar a sessão a partir do site seguinte." />
+  <string id="msg_connect_pc_internet" src="Ligue o PC à Internet." />
+  <string id="0x7BDF597D" src="(Endereço de correio eletrónico)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xDD71D45A" src="Introduza as informações da conta na Sony Entertainment Network que pretende vincular a este sistema." />
+  <string id="0xF3B1ACFE" src="O acesso à PlayStation™Network a partir do dispositivo ligado foi banido ou suspenso temporariamente." />
+  <string id="0x079BB341" src="Não é possível utilizar a PlayStation™Network com a sua conta.&#xA;Para obter detalhes, visite o seguinte site no seu PC.&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0x7398FC27" src="A palavra-passe não está correta." />
+  <string id="msg_link_this_account" src="Vincular esta conta" />
+  <string id="0x6D436732" src="Vincule esta conta a este sistema." />
+  <string id="0x30F128D7" src="Para utilizar esta aplicação, tem de vincular este sistema a uma conta na Sony Entertainment Network.&#xA;Inicie a sessão na PlayStation™Network no sistema PS3™ utilizando a conta que pretende vincular a este sistema." />
+  <string id="0x0A34576C" src="Tem de ter uma conta na Sony Entertainment Network para utilizar esta aplicação.&#xA;Para continuar, inscreva-se na PlayStation™Network no sistema PS3™." />
+  <string id="0x7C5F3473" src="Tem de vincular a conta na Sony Entertainment Network a este sistema.&#xA;Se já tiver criado uma conta, vincule-a a este sistema no ecrã seguinte.&#xA;Se não tiver uma conta, vá para o seguinte site no PC, crie uma conta e, em seguida, avance para o ecrã seguinte." />
+  <string id="0xA1C23453" src="Inscreva-se na PlayStation™Network." />
+  <string id="msg_ps3_sign_in" src="Inicie sessão na PlayStation™Network no sistema PS3™." />
+  <string id="0xC6DA8E3C" src="Inicie sessão no sistema PS3™ da PlayStation™Network utilizando esta conta." />
+  <string id="msg_ps3_signed_out_psn" src="A sessão na PlayStation™Network foi finalizada no sistema PS3™." />
+  <string id="msg_signin_id" src="ID de início de sessão" />
+  <string id="0x086B25D1" src="Utilizar" />
+  <string id="0xABBB5D05" src="Pretende utilizar esta conta neste sistema?" />
+</stringset>

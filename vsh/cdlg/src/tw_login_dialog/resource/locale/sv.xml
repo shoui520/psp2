@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD191B101" src="Användarnamnet/e-postadressen eller lösenordet är ogiltigt." />
+  <string id="0xCA7627CB" src="Logga in" />
+  <string id="0x2C95E14C" src="Om du inte har ett Twitter-konto kan du anmäla dig via datorn på twitter.com med en PC." />
+  <string id="0x45175C47" src="Användarnamn eller e-postadress" />
+  <string id="msg_twitter" src="Twitter" />
+</stringset>

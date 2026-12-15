@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="Tras %1 minutos" />
+  <string id="msg_automatic" src="Automático" />
+  <string id="msg_automatic_recommended" src="Automática (recomendada)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="Limita el volumen máximo de los auriculares. Esto puede ayudar a reducir el ruido provocado por los auriculares y también los riesgos de no poder escuchar lo que sucede a tu alrededor." />
+  <string id="0x081156BE" src="La función [AVLS] se desactivará.&#xA;Para prevenir posibles lesiones auditivas, no escuches audio a gran volumen durante períodos largos de tiempo. Después de %1 horas de reproducción de audio, se desactivará automáticamente la función [AVLS]." />
+  <string id="msg_brightness" src="Brillo" />
+  <string id="0xD9C87BDD" src="El sistema cerrará todas las aplicaciones abiertas para aplicar los cambios en tus ajustes.&#xA;¿Quieres continuar?" />
+  <string id="msg_display_area_settings" src="Ajustes del área de visualización" />
+  <string id="msg_display_area_settings_guide" src="Las pantallas del sistema se mostrarán en el área cuadrada.&#xA;&#xA;Ajusta el área para que quepa en la pantalla del televisor." />
+  <string id="msg_enter" src="Aceptar" />
+  <string id="msg_full_rgb" src="Completa" />
+  <string id="msg_limited" src="Limitada" />
+  <string id="msg_mute_automatically" src="Silenciar automáticamente" />
+  <string id="msg_mute_automatically_info" src="Silenciar el audio de los altavoces del sistema al desconectar los auriculares del conector para auriculares. Para reactivar el audio, pulsa un botón VOL." />
+  <string id="msg_off" src="Apagado" />
+  <string id="msg_resolution" src="Resolución" />
+  <string id="msg_rgb_range" src="Opción RGB" />
+  <string id="msg_rgb_range_info" src="Establece la opción RGB. Cambia este ajuste solamente cuando uses un dispositivo HDMI que no envíe correctamente la información de la opción RGB." />
+  <string id="0xEBC1859B" src="Reducir" />
+  <string id="0x496E7D63" src="Ampliar" />
+  <string id="msg_sound_display" src="Sonido y pantalla" />
+  <string id="msg_start_screensaver" src="Iniciar salvapantallas" />
+  <string id="msg_system_music" src="Música del sistema" />
+</stringset>

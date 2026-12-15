@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_enter_current_passcode" src="Mevcut geçiş kodunuzu girin." />
+  <string id="0x9259FDD8" src="Ebeveyn kontrolü için geçiş kodunu girin." />
+  <string id="0xBAAA38F8" src="Ekran kilidini açmak için geçiş kodunu girin." />
+  <string id="msg_error_passcode_incorrect" src="Geçiş kodu yanlış." />
+  <string id="0xA07755BF" src="Geçiş kodu yanlış.&#xA;Kodu tekrar girin.&#xA;(Kalan Deneme Sayısı: %1)" />
+  <string id="0x4BA5296B" src="Belirli bir süre geçmeden ekran kilidini açamazsınız.&#xA;Lütfen daha sonra tekrar deneyin." />
+  <string id="msg_error_passcode_mismatch" src="Geçiş kodları eşleşmiyor." />
+  <string id="msg_reenter_new_passcode" src="Yeni geçiş kodunuzu tekrar girin." />
+  <string id="msg_reenter_passcode" src="Geçiş kodunuzu tekrar girin." />
+  <string id="msg_set_new_passcode" src="Yeni bir geçiş kodu belirleyin." />
+  <string id="msg_set_pc_passcode" src="Ebeveyn kontrolü için bir geçiş kodu belirleyin." />
+  <string id="msg_set_unlock_screen_passcode" src="Ekran kilidini açmak için bir geçiş kodu belirleyin." />
+</stringset>

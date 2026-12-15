@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x92D8479C" src="Sovelluksesta on saatavissa uusi versio." />
+  <string id="0x3B975349" src="Sovelluksesta on saatavissa uusi versio.&#xA;Sinun on palattava takaisin LiveArea™-näytölle ja suoritettava päivitys.&#xA;Voit päivittää sovelluksen käyttämällä LiveArea™-näytön päivityskuvaketta." />
+  <string id="0xA7CA1358" src="Sovelluksen viimeisin versio on jo asennettu." />
+  <string id="0x9DB77422" src="Ladataan sovelluksen päivitystiedostoa...&#xA;Voit tarkastaa latauksen edistymisen ilmoitusluettelosta." />
+  <string id="0xE575FEFD" src="Jatka" />
+  <string id="msg_download_vb" src="Lataa" />
+  <string id="0x16C20204" src="Ladataan sovelluksen päivitystiedostoa...&#xA;Kun lataus on valmis, sinun on palattava takaisin LiveArea™-näytölle ja suoritettava päivitys.&#xA;Voit päivittää sovelluksen käyttämällä LiveArea™-näytön päivityskuvaketta." />
+  <string id="0x162E8F16" src="Ei voitu ladata.&#xA;Et voi suorittaa lisää latauksia nyt. Odota hetki ja yritä sitten ladata uudelleen." />
+  <string id="0x14CAE26F" src="Ei voitu ladata.&#xA;Muistikortilla ei ole tarpeeksi vapaata tilaa. Vapauta vähintään %1 tilaa muistikortilta ja yritä ladata uudelleen." />
+  <string id="0x45CEF25C" src="PS Vita -korttia ei ole asetettu." />
+  <string id="msg_error_no_mc" src="Muistikorttia ei ole asetettu." />
+  <string id="0x26FCB046" src="Jotta voit tehdä tämän, sinun on suljettava pelaamasi peli." />
+  <string id="msg_retry_vb" src="Yritä uudelleen" />
+  <string id="msg_start_vb" src="Käynnistä" />
+  <string id="0xAC710A16" src="Tämän sovelluksen päivittämiseen tarvitaan käyttöjärjestelmän päivitys. Haluatko peruuttaa sovelluksen päivityksen ja päivittää käyttöjärjestelmän?" />
+  <string id="0x382B7C4E" src="Tämän sovelluksen päivitystiedosto on ladattu.&#xA;Haluatko sulkea sovelluksen ja suorittaa päivityksen?" />
+  <string id="msg_update_vb" src="Päivitä" />
+  <string id="msg_version_variable" src="Versio %1" />
+</stringset>

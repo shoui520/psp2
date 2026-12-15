@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Mevcut Sürüm:" id="0xE279F399" />
-  <string src="Sistem yazılımını güncellemeniz gerekir." id="msg_system_software_update_required" />
-  <string src="Sistem yazılımını %1 ya da daha sonraki bir sürüme güncellemeniz gerekir." id="0x6B6BD4E3" />
-  <string src="Bu sistemin sistem yazılımını güncellemeniz gerekir." id="msg_system_system_software_update_required" />
-  <string src="Sistem Yazılımını Güncelle" id="msg_update_system_software" />
-</stringset>

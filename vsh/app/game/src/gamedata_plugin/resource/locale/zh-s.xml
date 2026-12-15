@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_addondata" src="追加数据" />
+  <string id="0x05866819" src="其他玩家的追加数据" />
+  <string id="0xB963894F" src="追加数据(PSP™)" />
+  <string id="0x10B4CDEE" src="追加数据(PS Vita)" />
+  <string id="msg_applications" src="应用程序" />
+  <string id="msg_applications_ps" src="应用程序 (PlayStation®)" />
+  <string id="0xA1BABE73" src="应用程序 (PlayStation®Mobile)" />
+  <string id="msg_applications_psp_other" src="应用程序(PSP™/其它)" />
+  <string id="0x727A2558" src="应用程序 (PS Vita)" />
+  <string id="msg_auto_upload" src="自动上传保存数据" />
+  <string id="0x22CB7A83" src="为启用此存储卡的[自动上传保存数据]，需立即将保存数据上传至在线存储。" />
+  <string id="msg_bg_copy_fail_copy_continue" src="现在无法在后台复制。" />
+  <string id="msg_bg_copy_start" src="将在后台复制。" />
+  <string id="msg_cancel_content_download_conf" src="要取消下载吗？" />
+  <string id="msg_cancel_copy_conf" src="要取消复制吗？" />
+  <string id="msg_cancel_delete_conf" src="要取消删除吗？" />
+  <string id="0x5CC9B98E" src="取消下载应用程序的升级文件。&#xA;只要再次从PS3™复制此应用程序即可升级。" />
+  <string id="0xD6F884FE" src="若取消下载应用程序的升级文件，内容项目的复制也会被取消。&#xA;要继续吗？" />
+  <string id="msg_checking" src="正在确认…" />
+  <string id="msg_clear_all" src="全部清除" />
+  <string id="msg_close_following_application" src="下列应用程序即将关闭。" />
+  <string id="0xDB90F695" src="即将删除选择的应用程序及所有相关数据，包括保存数据。&#xA;但不会删除PS Vita卡上的应用程序。" />
+  <string id="0x11126D51" src="即将删除选择的应用程序及所有相关数据。" />
+  <string id="0xC61971D6" src="テレビ録画保存領域も削除します。" />
+  <string id="0x9545EFCD" src="无法连接在线存储。&#xA;将显示保存在本主机上的信息。" />
+  <string id="msg_connect_ps3_pc" src="需连接PS3™或电脑。" />
+  <string id="0xEAC623C8" src="正在使用移动网络连接。&#xA;若要传输较大的内容，建议您使用Wi-Fi传输。" />
+  <string id="0x11855B63" src="仅可复制您的账号为所有者的应用程序。" />
+  <string id="0x4AC0E11A" src="主画面没有可用空间复制此内容。请在主画面准备出足够可用空间后再次复制。" />
+  <string id="msg_copy_in_background" src="在后台复制" />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="0xFA5A0133" src="将选择的内容复制至在线存储。" />
+  <string id="msg_copy_selected_content_items_pc_conf" src="将选择的内容复制至电脑。" />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="将选择的内容复制至PS3™。" />
+  <string id="0x1E07F787" src="将选择的内容项目复制至本主机。" />
+  <string id="0xF3355ADD" src="将选择的内容项目复制至本主机。&#xA;应用程序若有最新版本，会下载升级文件。&#xA;保存于PS3™的原内容项目将被删除。&#xA;要继续吗？" />
+  <string id="msg_copying" src="正在复制…" />
+  <string id="msg_corrupted_file" src="损坏的文件" />
+  <string id="0x75D2699D" src="所选择的追加数据将被删除。" />
+  <string id="0x386419E9" src="所选择的保存数据将被删除。" />
+  <string id="msg_delete_selected_items_conf" src="删除选择的内容项目。" />
+  <string id="0x6E27AEA7" src="要删除此保存数据吗？" />
+  <string id="msg_details" src="详细信息" />
+  <string id="0xC3AB7F4D" src="删除的数据：" />
+  <string id="0xB45C649E" src="正在下载应用程序的升级文件…" />
+  <string id="msg_eligible" src="有权" />
+  <string id="0xCCA77B2E" src="无法自动上传以下内容。" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="电池电量低。&#xA;建议连接交流电源转接器充电后，再进行此项操作。" />
+  <string id="0x93F3312B" src="无法连接运营商的网站。&#xA;更新期间可能已过，预付数据计划可能已被取消。详情请使用电脑前往运营商的网站确认。" />
+  <string id="0x312E0EA9" src="无法复制尚未开始提供的内容。" />
+  <string id="msg_error_copy_content_prohibited" src="无法复制此内容。" />
+  <string id="msg_error_copy_file_readonly" src="此为只读文件夹。" />
+  <string id="0xDA61CA71" src="无法复制以下内容。" />
+  <string id="msg_error_copy_some_content_items" src="无法复制部分内容。" />
+  <string id="0x1D8E791B" src="无法复制。&#xA;您的账号已认证%1台便携设备以使用游戏内容。若要复制内容，需先解除其它便携设备的认证。详情请参阅用户指南。" />
+  <string id="0xFD01DE21" src="文件已损坏。&#xA;请重新下载应用程序或追加数据。" />
+  <string id="0xD4FC9291" src="无法删除部分追加数据。" />
+  <string id="msg_error_delete_some_content_items" src="无法删除部分内容项目。" />
+  <string id="0xF8ADC321" src="无法删除部分保存数据。" />
+  <string id="0x3C60BCA6" src="当前此设备正与其它PS Vita或PS TV连接。&#xA;请先切断与其它PS Vita或PS TV的连接，再重试一次。" />
+  <string id="0x8782A8C7" src="无法下载此应用程序的升级文件。" />
+  <string id="0x29A5C1C0" src="再次从PS3™复制此应用程序即可进行升级。" />
+  <string id="0x87614938" src="无法下载此应用程序的升级文件。&#xA;若要升级此应用程序，请为存储卡准备%1以上的空余容量。再次从PS3™复制此应用程序即可进行升级。" />
+  <string id="0x169D5E9A" src="可保存至连接的存储设备的文件大小有上限。" />
+  <string id="msg_error_history" src="错误历史记录" />
+  <string id="0xCD0A3775" src="相同应用程序的图标已安装。" />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x8E675B5C" src="没有追加数据。" />
+  <string id="msg_error_no_saveddata" src="保存数据不存在。" />
+  <string id="0xE4F4362F" src="在线存储的空余容量不足。&#xA;需要至少%1以上的空余容量。" />
+  <string id="0x0F5F3AC8" src="无法复制。&#xA;已超过在线存储可保存的内容项目数量上限。" />
+  <string id="msg_error_pc_full" src="电脑的空余容量不足。" />
+  <string id="msg_error_pc_full_variable_freespace" src="电脑的空余容量不足。&#xA;需要至少%1以上的空余容量。" />
+  <string id="msg_error_pc_storage_media_disconnected" src="与电脑的存储设备间的连接已断开。" />
+  <string id="msg_error_ps3_full" src="PS3™的空余容量不足。" />
+  <string id="msg_error_ps3_full_variable_freespace" src="PS3™的空余容量不足。&#xA;需要至少%1以上的空余容量。" />
+  <string id="0x362E6447" src="无法添加更多设备。" />
+  <string id="0x8F30A2EE" src="存储卡内已有相同的应用程序。" />
+  <string id="msg_error_same_application_nasne" src="The same application is on the nasne™ system." />
+  <string id="msg_error_same_application_pc" src="电脑内已有相同的应用程序。" />
+  <string id="msg_error_same_application_ps3" src="PS3™内已有相同的应用程序。" />
+  <string id="0x5BD3BA98" src="部分保存数据无法启用[自动上传保存数据]。" />
+  <string id="msg_error_turned_off_auto_upload_mc" src="已关闭此存储卡的[自动上传保存数据]。" />
+  <string id="0xBAABDEEE" src="无法在限定时间内完成上传。" />
+  <string id="0x832192AF" src="假想记忆卡上没有空余区块。" />
+  <string id="0x70DF988C" src="假想记忆卡已损坏。" />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="若要上传%1或以上的内容，需以Wi-Fi连接。" />
+  <string id="msg_expire_variable" src="有效期限 %1" />
+  <string id="msg_free_space" src="空余容量" />
+  <string id="0xB6A0A693" src="PS Vita卡" />
+  <string id="msg_history_application_in_use" src="曾使用应用程序。" />
+  <string id="msg_history_online_storage_full" src="在线存储曾没有足够的空余容量。" />
+  <string id="msg_ineligible" src="无权" />
+  <string id="msg_level_variable" src="级别 %1" />
+  <string id="msg_location" src="位置" />
+  <string id="0xF9149E84" src="管理存储卡的内容" />
+  <string id="msg_mc" src="存储卡" />
+  <string id="msg_mc_full" src="存储卡没有足够的空余容量。" />
+  <string id="msg_mc_full_variable_freespace" src="存储卡没有足够的空余容量。&#xA;需要至少%1以上的空余容量。" />
+  <string id="msg_minutes_left_variable" src="剩余 %1分钟" />
+  <string id="msg_minutes_variable" src="%1分钟" />
+  <string id="msg_name" src="名称" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="0xE833E509" src="此追加数据的应用程序未安装至本主机。" />
+  <string id="0x86A8C1AB" src="没有内容。" />
+  <string id="0x98F0A155" src="此保存数据的应用程序尚未安装，或未插入应用程序的PS Vita卡。" />
+  <string id="msg_no_gc_this_application" src="未插入此应用程序的PS Vita卡。" />
+  <string id="msg_no_history" src="没有历史记录。" />
+  <string id="msg_no_time_limit" src="没有时间限制" />
+  <string id="0x543C30AF" src="PS3™内尚未创建假想记忆卡。&#xA;执行此操作前，请操作PS3™选择[游戏] &gt; [管理记忆卡] &gt; [创建新的假想记忆卡]，在PS3™创建假想记忆卡。" />
+  <string id="0x68FC8DA9" src="本主机内尚未创建假想记忆卡。&#xA;执行此操作前，需在本主机创建假想记忆卡。请操作本主机启动PlayStation®规格软件，以自动创建假想记忆卡。" />
+  <string id="msg_online_storage" src="在线存储" />
+  <string id="msg_online_storage_over" src="已超过在线存储可保存的内容项目数量上限。" />
+  <string id="0xC1DA3604" src="本主机的保存数据已损坏，无法使用。&#xA;要覆盖与本应用程序相关的所有数据（包含保存数据）吗？" />
+  <string id="0x4646D6BE" src="本主机的保存数据已损坏，无法使用。&#xA;要覆盖此应用程序与所有相关的数据（包含保存数据）吗？" />
+  <string id="0x3CF18238" src="要覆盖此应用程序及所有相关数据吗？" />
+  <string id="0x03792579" src="要覆盖此应用程序的所有相关数据吗？" />
+  <string id="0xBE40B4E8" src="要覆盖保存数据吗？" />
+  <string id="0xA73DD8A2" src="本主机的保存数据可能已毁坏。&#xA;要使用此保存数据覆盖吗？" />
+  <string id="msg_parental_controls" src="视听者限制" />
+  <string id="msg_pc" src="电脑" />
+  <string id="0x3AB23104" src="电脑 → 本主机" />
+  <string id="0x75BC4D56" src="PS Vita" />
+  <string id="0x7A7A76A2" src="PS TV" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™" />
+  <string id="0x45FC6EF9" src="在PS3™下载的应用程序" />
+  <string id="0xD1B68A06" src="PS3™ → 本主机" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/其它" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x26FCB046" src="若要执行此操作，需先结束正在游玩的游戏。" />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_remaining_time" src="剩余时间" />
+  <string id="msg_saveddata" src="保存数据" />
+  <string id="msg_saveddata_copy_not_allowed" src="此保存数据禁止复制。" />
+  <string id="msg_saveddata_other_player_owns" src="此保存数据属于其它玩家。" />
+  <string id="0x194EE2E4" src="保存数据(PlayStation®)" />
+  <string id="0xDD8CE5E8" src="保存数据(PSP™/其它)" />
+  <string id="0x6E6F6984" src="保存数据(PSP™/PlayStation®/其它)" />
+  <string id="0x69AA1E47" src="保存数据(PS Vita)" />
+  <string id="0x961B23F2" src="* 此保存数据用于以下应用程序。" />
+  <string id="0xAB1B87A7" src="此保存数据为以下的应用程序所使用。一旦复制，即会覆盖这些应用程序的保存数据。" />
+  <string id="msg_seconds_left_variable" src="剩余 %1秒" />
+  <string id="msg_size" src="大小" />
+  <string id="msg_starts" src="开始" />
+  <string id="0xE44D3DA0" src="开始 %1" />
+  <string id="0xA67B438C" src="从PS Vita或PS TV复制的应用程序" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="本主机 → 电脑" />
+  <string id="0x0AD0C22F" src="本主机 → PS3™" />
+  <string id="0x4DF49CA9" src="本内容有效期已过，或所有者为其它玩家。" />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0x2CA92B34" src="一次传输的内容若合计大小在%1以上，需以Wi-Fi连接。" />
+  <string id="msg_trophy_earning" src="获得奖杯" />
+  <string id="msg_updated" src="升级日期" />
+  <string id="msg_uploaded" src="上传日" />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="%1小时" />
+  <string id="msg_version" src="版本" />
+</stringset>

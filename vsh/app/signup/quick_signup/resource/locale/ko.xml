@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_account_creation_steps_finish" src="완료" />
+  <string id="msg_chat" src="대화" />
+  <string id="msg_confirm_kakutei" src="확인" />
+  <string id="msg_content_restriction" src="연령제한 콘텐츠" />
+  <string id="msg_content_restriction_jp" src="" />
+  <string id="msg_country_residence" src="거주 국가/지역" />
+  <string id="msg_date_of_birth" src="생년월일" />
+  <string id="msg_dd" src="일" />
+  <string id="0xEDDAFC59" src="선택된 국가/지역에서는 이 기기를 통해 신규 개정을 개설하실 수 없습니다.&#xA;PC에서 PlayStation™Network 공식 웹사이트를 통해 등록해 주십시오." />
+  <string id="msg_language" src="언어" />
+  <string id="msg_mm" src="월" />
+  <string id="0xC8515C03" src="PlayStation™Network에 접속을 재시도하시겠습니까?&#xA;[아니요]를 선택하면 계정 작성이 취소됩니다." />
+  <string id="msg_sub_account_title" src="서브 계정(어린이용)" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_thanks_variable_enjoy" src="%1님, 등록해 주셔서 감사합니다.&#xA;&#xA;PlayStation™Network가 제공하는 다양한 콘텐츠를 즐기실 수 있습니다." />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_yyyy" src="년" />
+</stringset>

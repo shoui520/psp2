@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Geri" />
+  <string id="0x1BE5079B" src=" Güncelleme Butonu" />
+  <string id="msg_near_skip" src="Atla" />
+  <string id="0x2C2620C3" src="Bu, yakındaki insanlarca oynanmış oyunların çizelgesi." />
+  <string id="0x5E348B3E" src="Oyun bilgisini görmek için tıkla." />
+  <string id="0xF97FC646" src="Bu, ziyaret etmiş olduğun bütün alanlarda herkesçe oynanmış oyunların çizelgesi." />
+  <string id="0x1B5870E1" src="Burada bulduğun Oyun Eşyaları'nı gör." />
+  <string id="0x6DA59F38" src="Oyun Eşyaları'nı keşfetmek için çevrimiçi ID'ni paylaş ve  güncelleme butonuna tıkla." />
+  <string id="0x3CA49D44" src="Oyun Eşyaları'nı bulmak" />
+  <string id="0xB323C1DC" src="Bulmuş olduğun Oyun Eşyaları'na bir göz at." />
+  <string id="0x263BD6D3" src="Saklamak istediğin Oyun Eşyaları'nı kilitle, böylece boş alanın kalmadığında kendiliğinden silinmezler." />
+  <string id="0x9D4792F6" src="Kilit Butonu" />
+  <string id="0x9B6661CD" src="Oyun Eşyası indirmek için dokun." />
+  <string id="0xE57FE17D" src="İndirme işlemi bittiğinde oyunu başlatabilirsin." />
+  <string id="0xAE26EB50" src="Oyunu başlat" />
+  <string id="0xAA44D250" src="PlayStation®Store'da ilgilendiğin oyunlara ilişkin daha fazla şey öğren." />
+  <string id="0xF1FBF74F" src="PlayStation®Store'a git." />
+  <string id="0xEE99288D" src="&quot;near&quot;ı ilk kez başlattığında ekranda bir eğitim belirecek. Geçmek için &quot;Atla&quot; butonuna bas." />
+  <string id="0x351D12AE" src="&quot;near&quot;ın nasıl kullanılacağı ile ilgili talimatlar" />
+  <string id="0x0EB630B5" src="Komşularının profillerini görmek, Oyun Eşyaları keşfetmek ve yüklemek için  güncelleme butonuna bas." />
+  <string id="0x51559ADB" src="Hemen denemek için  güncelleme butonuna tıkla!" />
+  <string id="0x9D91EB61" src="&quot;near&quot;da bulmuş olduğun Oyun Eşyaları &quot;Keşifler&quot;de saklanır. Göz atmak için butona tıkla." />
+  <string id="0xB072E062" src="Henüz hiçbir Oyun Eşyası bulmadın. Oyun Eşyaları aramaya ve yüklemeye başlamak için çevrimiçi ID'ni paylaş ve güncelleme yap." />
+  <string id="0x01DF75BC" src="Çevrimiçi ID'ni başkalarıyla paylaş!" />
+  <string id="0xA1D751A8" src="Buraya tıklayıp [Ayarlar &gt; Paylaşım Ayarları &gt; Çevrimiçi ID'yi paylaş]'a giderek Çevrimiçi ID'ni paylaşmayı seçebilirsin." />
+  <string id="0xB3F83351" src="Yolda Geçmişi'nde bulunduğun yerlere ilişkin bilgileri görebilirsin." />
+  <string id="0x85D07688" src="Etrafında hangi oyuncu ve oyunların bulunabileceğini görmek için tıkla." />
+  <string id="0xD4A71F94" src="&quot;near&quot;da oynadığın oyunları emotikonlar ile derecelendirebilir ve başkalarının hangi emotikonları kullandığına bakabilirsin." />
+  <string id="0xD462BFC7" src="Başka oyuncuların farklı oyunlar hakkında neler düşündüğünü görmek için çevrimiçi ID'ni paylaş." />
+  <string id="0x7C8E0033" src="Diğerlerinin ne düşündüğüne bak." />
+  <string id="0x9983BCE0" src="PlayStation®Store ya da internette ilgilendiğin oyunlara ilişkin daha fazla bilgi bul." />
+  <string id="0xB33103F4" src="PlayStation®Store'a git." />
+  <string id="0xB24C8334" src="Emotikonlar ile derecelendirerek oyun hakkında ne düğündüğünü diğer insanların  bilmesini sağla." />
+  <string id="0xADDF946C" src="Birkaç Emotikon seç!" />
+  <string id="0xCBE3DABD" src="Bir oyunun Cazibe Seviyesi o oyunun ne kadar uzun ve çok oynandığına bağlı olarak değişir." />
+  <string id="0xA8B0FA5B" src="Çevrimiçi ID'ni paylaşarak bulunduğun alandaki diğer oyuncuları ve Oyun Eşyaları'nı bulabilirsin." />
+  <string id="0x12A4C6F7" src="Bu alandaki sıralamaya bakmak için çizelgeler butonuna tıkla." />
+  <string id="0x531EC8E7" src="Bu eğitimi atlamak ister misin?" />
+  <string id="0x63975B5F" src="Atlayacak mısın?" />
+  <string id="0x467081A6" src="Eğitimi yeniden görmek için &quot;near&quot; ayarları altındaki &quot;Eğitimi Yeniden Göster&quot;i seç." />
+  <string id="0x634BD152" src="Eğitimi yeniden izleme" />
+  <string id="0x2EDC1DB8" src="&quot;near&quot;a hoş geldin!" />
+  <string id="0xAE7F96D2" src="&quot;near&quot; etrafındaki insanların hangi oyunları oynadığını görmene olanak tanıyan bir uygulamadır." />
+  <string id="0x594F5C2D" src="&quot;near&quot; nedir?" />
+  <string id="0x64FBD016" src="Oyun çizelgelerini izleyebilir, aynı oyunu kimlerin oynadığını görebilir ve oynadığın oyunlara ilişkin Oyun Eşyaları keşfedebilirsin." />
+  <string id="0x8ECC7891" src="&quot;near&quot; ile ne yapabilirim?" />
+  <string id="0xD416B70A" src="Yolda iken o alanda hangi oyunların popüler olduğuna bak." />
+  <string id="0x48B675A8" src="Bu konumun çizelgesi" />
+  <string id="0xA232247B" src="Ayrıca aynı noktada bulunmuş olan oyuncuların profillerini görebilirsin." />
+  <string id="0x0B5714ED" src="&quot;near&quot;da, oynamış olduğun oyunları emotikonlar ile derecelendirebilirsin. Başkalarının hangi emotikonları kullandığına bak. " />
+  <string id="0x50B41EDE" src="Ayrıca oyunlarda kullanılabileceğin Oyun Eşyaları keşfedebilirsin." />
+  <string id="0x989A4B36" src="&quot;near&quot; kullanırken anlamadığın bir şey ile karşılaşırsan, uygulamalar hakkında ayrıntılı açıklamalar bulabileceğin yardım menüsüne git." />
+  <string id="0x31A38F22" src="Yardım elinin altında!" />
+  <string id="msg_next" src="Sonraki" />
+</stringset>

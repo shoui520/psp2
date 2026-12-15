@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Accepter" />
+  <string id="msg_anyone" src="Alle" />
+  <string id="msg_blocked" src="Blokeret." />
+  <string id="0xC00ED735" src="Spillere blokeret" />
+  <string id="msg_clear_history" src="Ryd historik" />
+  <string id="msg_clear_history_conf" src="Historikken vil blive ryddet." />
+  <string id="msg_delete_all" src="Slet alt" />
+  <string id="msg_details" src="Detaljer" />
+  <string id="msg_do_not_share2" src="Ingen" />
+  <string id="msg_error_application_signin_required" src="Du skal logge ind til PlayStation™Network for at kunne bruge programmet." />
+  <string id="0x5B08C8FB" src="Kan ikke vise flere sider." />
+  <string id="msg_friend_requests" src="Venneanmodninger" />
+  <string id="msg_friends" src="Venner" />
+  <string id="msg_friends_of_friends" src="Venners venner" />
+  <string id="msg_friends_only" src="Kun venner" />
+  <string id="0x3A9E0B1C" src="Ved at tilføje venner kan du spille spil med spillere, uanset hvor de er. Venner kan ligeledes sende meddelelser og sammenligne trophies med hinanden.&#xA;Opret en PlayStation™Network konto for at få glæde af Vennefunktionen." />
+  <string id="msg_no_friends" src="Ingen venner endnu." />
+  <string id="0xB43A8290" src="Ved at tilføje venner kan du spille spil med spillere, uanset hvor de er. Venner kan ligeledes sende meddelelser og sammenligne trophies med hinanden." />
+  <string id="msg_no_history" src="Der findes ingen historik." />
+  <string id="msg_no_players" src="Der er ingen spillere." />
+  <string id="0x75F6D671" src="Der findes ingen venner i din delte spilhistorik." />
+  <string id="msg_open_vb" src="Åbn" />
+  <string id="msg_played" src="Spillet" />
+  <string id="0xA1C23453" src="Opret en PlayStation™Network konto." />
+  <string id="0x59CAB969" src="Du kan vælge op til %1 spillere." />
+  <string id="msg_send_friend_request" src="Send venneanmodning" />
+  <string id="msg_share_range" src="Dele-omfang:" />
+  <string id="msg_shared_play_history" src="Delt spilhistorik" />
+  <string id="msg_sign_in" src="Log ind" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Afventer svar fra ven." />
+  <string id="msg_with_note" src="Med bemærkning" />
+  <string id="msg_you_have_friend_requests" src="Du har modtaget venneanmodninger." />
+</stringset>

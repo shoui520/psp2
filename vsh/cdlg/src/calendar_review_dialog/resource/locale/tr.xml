@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_to_calendar" src="Takvime Ekle" />
+  <string id="msg_address" src="Adres" />
+  <string id="msg_all_day" src="Tüm Gün" />
+  <string id="msg_application" src="Uygulama" />
+  <string id="msg_cancel_vb" src="İptal" />
+  <string id="msg_daily" src="Günlük" />
+  <string id="0xB29010AF" src="%1.%2.%3" />
+  <string id="0xDDF56E78" src="Açıklama" />
+  <string id="msg_ends" src="Bitiş" />
+  <string id="0xD3150B19" src="Bazı etkinlikler eklenemedi." />
+  <string id="0x3FA09698" src="Ekli dosya bozuk." />
+  <string id="0x6AAD8393" src="[Takvim] başlangıç ayarları tamamlanmadı. Bu işlemi gerçekleştirmeden önce, giriş ekranından [Takvim] seçeneğini belirleyin ve ardından başlangıç ayarlarını tamamlayın." />
+  <string id="0x33E7232D" src="Daha fazla etkinlik eklenemiyor." />
+  <string id="msg_error_message_file_size_over" src="Ekli dosya çok büyük." />
+  <string id="0x566D82DF" src="Bu dosya açılamadı.&#xA;Bu dosyadaki etkinlik sayısı, %1 adetten fazla." />
+  <string id="msg_event" src="Etkinlik" />
+  <string id="msg_events" src="Etkinlikler" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_mc_full" src="Hafıza kartında yeterli boş alan yok." />
+  <string id="msg_monthly" src="Aylık" />
+  <string id="0xBA6188D7" src="Bildirim" />
+  <string id="msg_off" src="Kapalı" />
+  <string id="msg_ok" src="Tamam" />
+  <string id="msg_one_day_before" src="1 Gün Önce" />
+  <string id="msg_one_hour_before" src="1 Saat Önce" />
+  <string id="msg_place" src="Yer" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0x1EB983BE" src="Tekrar" />
+  <string id="msg_select_calendar" src="Bir takvim seçin." />
+  <string id="msg_set_by_service" src="Hizmet Ayarlarına Göre" />
+  <string id="msg_starts" src="Başlama Tarihi" />
+  <string id="msg_title_player" src="Oyuncu" />
+  <string id="msg_variable_minutes_before" src="%1 Dakika Önce" />
+  <string id="msg_wait" src="Lütfen bekleyin..." />
+  <string id="msg_weekly" src="Haftalık" />
+  <string id="msg_yearly" src="Yıllık" />
+</stringset>

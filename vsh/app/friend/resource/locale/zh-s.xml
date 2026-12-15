@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="接受" />
+  <string id="msg_adhoc_name" src="请输入用户名。&#xA;当您使用网络游戏等功能时，用户名可能会显示于其他设备上。" />
+  <string id="msg_asterisk" src="*" />
+  <string id="0xC00ED735" src="封锁中的玩家" />
+  <string id="msg_change_username" src="变更用户名" />
+  <string id="msg_decide_later" src="稍后再决定" />
+  <string id="0x72C78A9E" src="删除所有已接收的加为朋友的请求" />
+  <string id="0xB1EA63C2" src="删除所有已接收的加为朋友的请求。" />
+  <string id="msg_delete_request" src="删除请求" />
+  <string id="0x5BD2476A" src="无法添加朋友。" />
+  <string id="msg_error_application_signin_required" src="若要使用此应用程序，需登陆 PlayStation™Network。" />
+  <string id="0x381D49B7" src="无法删除部分加为朋友请求。" />
+  <string id="0xF30D6AE0" src="此加为朋友请求已被取消。" />
+  <string id="0x42E7DEF4" src="无法再添加更多朋友。" />
+  <string id="0x09481E25" src="已将此玩家添加为朋友。" />
+  <string id="0x16B2AB72" src="可搜索PlayStation™Network玩家，查看简介或发送加为朋友请求。" />
+  <string id="msg_friend_requests" src="加为朋友请求" />
+  <string id="msg_friends" src="朋友" />
+  <string id="0x3A9E0B1C" src="添加为朋友后，可与任何地方的其他玩家一起游玩游戏。此外，朋友还可互相发送信息或比较奖杯。&#xA;注册PlayStation™Network尽享朋友功能。" />
+  <string id="0xB43A8290" src="添加为朋友后，可与任何地方的其他玩家一起游玩游戏。此外，朋友还可互相发送信息或比较奖杯。" />
+  <string id="0xA1752B6E" src="找不到在线ID。" />
+  <string id="msg_no_players" src="没有玩家。" />
+  <string id="msg_no_players_found" src="找不到玩家。" />
+  <string id="0xD270FCA1" src="留言：" />
+  <string id="msg_online_id" src="在线ID" />
+  <string id="msg_online_id_notice12" src="请输入3至16个字符。" />
+  <string id="msg_online_id_notice2" src="可使用英文字母、数字、连字符（-）和下划线（_）。" />
+  <string id="msg_online_id_notice3" src="第一个字符必须为英文字母。" />
+  <string id="msg_online_status" src="在线情况" />
+  <string id="msg_open_vb" src="打开" />
+  <string id="0x3504056F" src="已接收" />
+  <string id="msg_reenter_online_id_conditions" src="请重新输入在线ID，并确认其符合以下条件：" />
+  <string id="msg_reenter_username_conditions" src="请重新输入用户名，并确认其符合以下条件：" />
+  <string id="msg_search" src="搜索" />
+  <string id="0x1C52B0F2" src="已发送" />
+  <string id="msg_sign_in" src="登陆" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="等待朋友回应。" />
+  <string id="msg_with_note" src="附加留言" />
+</stringset>

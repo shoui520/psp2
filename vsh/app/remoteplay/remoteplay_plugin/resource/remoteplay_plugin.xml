@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="remoteplay_plugin" version="0.1" type="normal">
+  <pagetable>
+    <page id="wizard_bg_page" template="page_template1" />
+    <page id="ready_page">
+      <plane id="devreg_opening_plane1" style="_common_default_style_plane" texture="tex_connection">
+        <layout_hint pos="-223, 1, 0" size="450, 180, 0" align="1, 2, 0" />
+      </plane>
+      <plane id="devreg_opening_plane2" style="_common_default_style_plane" texture="0x66684940">
+        <layout_hint pos="-245, -46, 0" size="212, 130, 0" />
+      </plane>
+      <plane id="devreg_opening_plane3" style="_common_default_style_plane" texture="0xAE9618BF">
+        <layout_hint pos="245, -46, 0" size="188, 190, 0" />
+      </plane>
+      <text id="ready_text" style="text_style_28pt_center_wrap" label="msg_remoteplay_connection_method_select">
+        <layout_hint pos="0, 150, 0" size="832, 150, 0" />
+      </text>
+      <button id="ready_button_direct" style="0x58D7394C" sound="_common_sound_button_enter" label="msg_connect_via_private_network">
+        <layout_hint pos="0, 75, 0" size="146, 46, 0" adjust="2, 0, 0" />
+      </button>
+      <button id="ready_button_ap" style="0x58D7394C" sound="_common_sound_button_enter" label="msg_connect_via_internet">
+        <layout_hint pos="0, -190, 0" size="146, 46, 0" adjust="2, 0, 0" />
+      </button>
+      <corner_button id="ready_button_option" style="_common_style_corner_bottom_right" />
+    </page>
+    <page id="confirm_page">
+      <scroll_view id="confirm_scroll_view" style="_common_style_scroll_view_transparent" w_sbar_v="sbar_v">
+        <layout_hint pos="0, 48, 0" size="832, 288, 0" alpha="1" />
+        <scrollbar id="sbar_v" style="_common_default_style_scrollbar" scroll_type="0">
+          <layout_hint size="14, 0" />
+        </scrollbar>
+        <text id="confirm_text" style="text_style_28pt_left_wrap">
+          <layout_hint pos="0, 0, 0" size="780, 0, 0" adjust="0, 2" />
+        </text>
+      </scroll_view>
+      <text id="confirm_text_omit" style="text_style_28pt_left_wrap" label="msg_do_not_display_again">
+        <layout_hint pos="0, -150, 0" size="0, 60, 0" adjust="2, 0, 0" origin="2, 0, 0" />
+        <check_box id="confirm_check_omit">
+          <layout_hint pos="16, 0, 0" size="60, 60, 0" align="1, 0, 0" />
+        </check_box>
+      </text>
+      <plane id="0x684ACBAA" style="plane_style_footer">
+        <layout_hint id="0xDA39A3EE" align="0, 1" adjust="0, 0">
+          <resolution id="landscape" pos="0, -272" size="960, 64" />
+        </layout_hint>
+      </plane>
+      <button id="confirm_button" style="_common_default_style_button" sound="_common_sound_button_enter" label="msg_ok">
+        <layout_hint pos="471, -240, 0" size="146, 46, 0" align="2, 0, 0" adjust="2, 0, 0" />
+      </button>
+    </page>
+    <page id="connecting_page">
+      <text id="connecting_text" style="text_style_28pt_center_wrap" label="msg_wait">
+        <layout_hint pos="0, 100, 0" size="832, 100, 0" />
+      </text>
+      <plane id="connecting_plane1" style="_common_default_style_plane" texture="tex_connecting">
+        <layout_hint pos="0, -36, 0" size="360, 64, 0" />
+      </plane>
+      <plane id="connecting_plane_signal" style="_common_default_style_plane" texture="tex_signal">
+        <layout_hint pos="-170, -33, 0" size="102, 21, 0" />
+      </plane>
+      <plane id="connecting_plane2" style="_common_default_style_plane" texture="0x66684940">
+        <layout_hint pos="-245, -29, 0" size="212, 130, 0" />
+      </plane>
+      <plane id="devreg_opening_plane3" style="_common_default_style_plane" texture="0xAE9618BF">
+        <layout_hint pos="245, -29, 0" size="188, 190, 0" />
+      </plane>
+      <plane id="0x684ACBAA" style="plane_style_footer">
+        <layout_hint id="0xDA39A3EE" align="0, 1" adjust="0, 0">
+          <resolution id="landscape" pos="0, -272" size="960, 64" />
+        </layout_hint>
+      </plane>
+      <button id="connecting_button_cancel" style="_common_default_style_button" sound="_common_sound_button_cancel" label="msg_cancel_vb">
+        <layout_hint pos="-471, -240, 0" size="146, 46, 0" align="1, 0, 0" adjust="2, 0, 0" />
+      </button>
+    </page>
+    <page id="connect_page">
+      <plane id="connect_plane_toolbar" style="_common_default_style_plane" texture="tex_toolbar_base">
+        <layout_hint pos="544, 0, 0" size="64, 544, 0" alpha="0.85" align="2, 0, 0" />
+        <button id="connect_button_power" texture="0x5FFFACBB">
+          <layout_hint pos="0, 240, 0" size="48, 52, 0" />
+        </button>
+        <button id="connect_button_ps" texture="0xB049F1B1">
+          <layout_hint pos="0, 126, 0" size="50, 48, 0" />
+        </button>
+        <button id="connect_button_config" texture="0xC2ABEF4A">
+          <layout_hint pos="0, -240, 0" size="54, 44, 0" />
+        </button>
+      </plane>
+      <busyindicator id="connect_busyindicator" style="_common_default_style_busyindicator" texture="_common_texture_busy">
+        <layout_hint pos="440, 200, 0" size="40, 40, 0" />
+      </busyindicator>
+    </page>
+    <page id="devreg_opening_page">
+      <scroll_view id="devreg_opening_scroll_view" style="_common_style_scroll_view_transparent" w_sbar_v="sbar_v1">
+        <layout_hint pos="0, 0, 0" size="860, 384, 0" />
+        <scrollbar id="sbar_v1" style="_common_default_style_scrollbar" scroll_type="0">
+          <layout_hint size="14, 0" />
+        </scrollbar>
+        <text id="devreg_opening_text_1" style="text_style_28pt_left_wrap" label="0x82475C8B">
+          <layout_hint pos="0, 150, 0" size="832, 0, 0" adjust="0, 2" />
+        </text>
+        <plane id="devreg_opening_plane1" style="_common_default_style_plane" texture="tex_connecting">
+          <layout_hint pos="0, -11, 0" size="360, 64, 0" />
+        </plane>
+        <plane id="devreg_opening_plane2" style="_common_default_style_plane" texture="0x66684940">
+          <layout_hint pos="-245, -4, 0" size="212, 130, 0" />
+        </plane>
+        <plane id="devreg_opening_plane3" style="_common_default_style_plane" texture="0xAE9618BF">
+          <layout_hint pos="245, -4, 0" size="188, 190, 0" />
+        </plane>
+        <text id="devreg_opening_text_2" style="text_style_28pt_left_wrap" label="msg_remoteplay_need_registration_ps3_preperation">
+          <layout_hint pos="0, -86, 0" size="832, 0, 0" align="0, 2, 0" adjust="0, 2" />
+        </text>
+      </scroll_view>
+      <button id="devreg_opening_button_next" style="_common_default_style_button" sound="_common_sound_button_enter" label="msg_next">
+        <layout_hint pos="471, -240, 0" size="146, 46, 0" align="2, 0, 0" adjust="2, 0, 0" />
+      </button>
+    </page>
+    <page id="devreg_frommenu_page">
+      <text id="devreg_frommenu_text" style="text_style_28pt_center_wrap" label="msg_remoteplay_ps3_preparation_overwrite">
+        <layout_hint pos="0, 0, 0" size="832, 300, 0" />
+      </text>
+      <button id="devreg_frommenu_button_next" style="_common_default_style_button" sound="_common_sound_button_enter" label="msg_next">
+        <layout_hint pos="471, -240, 0" size="146, 46, 0" align="2, 0, 0" adjust="2, 0, 0" />
+      </button>
+      <button id="devreg_frommenu_button_back" style="_common_default_style_button" sound="_common_sound_button_back" label="msg_back">
+        <layout_hint pos="-471, -240, 0" size="146, 46, 0" align="1, 0, 0" adjust="2, 0, 0" />
+      </button>
+    </page>
+    <page id="devreg_input_page">
+      <text id="devreg_input_text" style="text_style_28pt_left_wrap" label="msg_remoteplay_enter_number">
+        <layout_hint pos="0, 100, 0" size="832, 100, 0" />
+      </text>
+      <text_box id="devreg_input_text_box" style="text_box_style1">
+        <layout_hint pos="0, -6, 0" size="280, 54, 0" />
+      </text_box>
+      <button id="devreg_input_button_register" style="_common_default_style_button" sound="_common_sound_button_enter" label="msg_register_vb">
+        <layout_hint pos="471, -240, 0" size="146, 46, 0" align="2, 0, 0" adjust="2, 0, 0" />
+      </button>
+      <button id="devreg_input_button_back" style="_common_default_style_button" sound="_common_sound_button_back" label="msg_back">
+        <layout_hint pos="-471, -240, 0" size="146, 46, 0" align="1, 0, 0" adjust="2, 0, 0" />
+      </button>
+    </page>
+    <page id="devreg_registering_page">
+      <text id="devreg_registering_text" style="text_style_28pt_center_wrap" label="msg_registering">
+        <layout_hint pos="0, 0, 0" size="832, 100, 0" />
+      </text>
+      <button id="devreg_registering_button_cancel" style="_common_default_style_button" sound="_common_sound_button_cancel" label="msg_cancel_vb">
+        <layout_hint pos="-471, -240, 0" size="146, 46, 0" align="1, 0, 0" adjust="2, 0, 0" />
+      </button>
+      <busyindicator id="devreg_registering_busyindicator" style="_common_default_style_busyindicator" texture="_common_texture_busy">
+        <layout_hint pos="440, 200, 0" size="40, 40, 0" />
+      </busyindicator>
+    </page>
+    <page id="devreg_registered_page">
+      <text id="devreg_registered_text" style="text_style_28pt_left_wrap" label="msg_registered_remoteplay_preparation_private">
+        <layout_hint pos="0, 50, 0" size="832, 200, 0" />
+      </text>
+      <button id="0xAA9D7FF7" style="_common_default_style_button" sound="_common_sound_button_enter" label="msg_next">
+        <layout_hint pos="471, -240, 0" size="146, 46, 0" align="2, 0, 0" adjust="2, 0, 0" />
+      </button>
+    </page>
+    <page id="config_pad_page" template="page_template1">
+      <layout_hint pos="0, 0, 0" size="960, 544, 0" />
+      <plane id="config_pad_plane_ngp" texture="tex_halfmode_vita">
+        <layout_hint pos="-480, -35, 0" size="300, 380, 0" align="1, 0, 0" />
+      </plane>
+      <plane id="config_pad_plane_ps3" texture="tex_halfmode_sixaxis">
+        <layout_hint pos="480, -35, 0" size="300, 380, 0" align="2, 0, 0" />
+      </plane>
+      <text id="config_pad_text_title" style="text_style_32pt_center" label="msg_assign_buttons">
+        <layout_hint pos="0, 208, 0" size="832, 64, 0" />
+      </text>
+      <plane id="config_pad_plane_type2" style="plane_style_transparent">
+        <layout_hint pos="0, -24, 0" size="500, 300, 0" />
+        <text id="config_pad_text_l2" style="text_style_32pt_center">
+          <layout_hint pos="-6, 158, 0" size="832, 40, 0" />
+        </text>
+        <text id="config_pad_text_r2" style="text_style_32pt_center">
+          <layout_hint pos="-6, 114, 0" size="832, 40, 0" />
+        </text>
+        <text id="config_pad_text_l3" style="text_style_32pt_center">
+          <layout_hint pos="1, 70, 0" size="832, 40, 0" />
+        </text>
+        <text id="config_pad_text_r3" style="text_style_32pt_center">
+          <layout_hint pos="1, 26, 0" size="832, 40, 0" />
+        </text>
+        <text id="config_pad_text_select" style="text_style_32pt_center">
+          <layout_hint pos="0, -14, 0" size="832, 40, 0" />
+        </text>
+      </plane>
+      <plane id="config_pad_plane_type3" texture="0xFB67424E">
+        <layout_hint pos="0, 3, 0" size="732, 347, 0" />
+        <plane id="0x2DA9E4E6" texture="0xC9B7EBEB">
+          <layout_hint pos="12, 81, 0" size="67, 28, 0" />
+        </plane>
+        <plane id="0x8D811BE2" texture="0xC9B7EBEB">
+          <layout_hint pos="82, 81, 0" size="67, 28, 0" />
+        </plane>
+        <plane id="0x42F65F43" texture="0xC9B7EBEB">
+          <layout_hint pos="12, 22, 0" size="67, 28, 0" />
+        </plane>
+        <plane id="0x7B2D4C33" texture="0xC9B7EBEB">
+          <layout_hint pos="82, 22, 0" size="67, 28, 0" />
+        </plane>
+        <text id="0x4586768D" style="text_style_44pt">
+          <layout_hint pos="-274, 83, 0" size="80, 44, 0" />
+        </text>
+        <text id="0x8099E210" style="text_style_44pt">
+          <layout_hint pos="-274, 24, 0" size="80, 44, 0" />
+        </text>
+        <text id="0x9A7DF95F" style="text_style_44pt">
+          <layout_hint pos="272, 83, 0" size="80, 44, 0" />
+        </text>
+        <text id="0xD9E3B72B" style="text_style_44pt">
+          <layout_hint pos="272, 24, 0" size="80, 44, 0" />
+        </text>
+      </plane>
+      <text id="config_pad_text_type1" style="text_style_28pt_left_wrap" label="msg_assign_buttons_type1_info">
+        <layout_hint pos="0, -16, 0" size="832, 128, 0" />
+      </text>
+      <text id="config_pad_text_type2" style="text_style_28pt_left_wrap" label="msg_assign_buttons_type2_info">
+        <layout_hint pos="0, -128, 0" size="832, 160, 0" />
+      </text>
+      <text id="config_pad_text_type3" style="text_style_28pt_left_wrap" label="msg_assign_buttons_type3_info">
+        <layout_hint pos="0, -128, 0" size="832, 160, 0" />
+      </text>
+      <radio_box id="0xDD80E78C">
+        <radio_button id="config_pad_button_type1" style="0x426495A7">
+          <layout_hint pos="-70, -241, 0" size="140, 60, 0" align="2, 0, 0" />
+          <text id="0x839442D3" style="text_style_28pt_center_wrap">
+            <layout_hint pos="0, 0, 0" size="140, 60, 0" />
+          </text>
+        </radio_button>
+        <radio_button id="config_pad_button_type2" style="0x718DBEFA">
+          <layout_hint pos="0, -241, 0" size="140, 60, 0" align="0, 0, 0" />
+          <text id="0x6A908CC9" style="text_style_28pt_center_wrap">
+            <layout_hint pos="0, 0, 0" size="140, 60, 0" />
+          </text>
+        </radio_button>
+        <radio_button id="config_pad_button_type3" style="0x83CD84CB">
+          <layout_hint pos="70, -241, 0" size="140, 60, 0" align="1, 0, 0" />
+          <text id="0x94B3C017" style="text_style_28pt_center_wrap">
+            <layout_hint pos="0, 0, 0" size="140, 60, 0" />
+          </text>
+        </radio_button>
+      </radio_box>
+      <corner_button id="config_pad_button_back" style="_common_style_corner_bottom_left" />
+    </page>
+    <page id="config_init_setting_page" template="page_template1">
+      <text id="config_init_title" style="text_style_28pt_center_wrap" label="msg_restore_settings">
+        <layout_hint pos="0, 240, 0" size="960, 60, 0" align="0, 2, 0" />
+      </text>
+      <text id="config_init_setting_text" style="text_style_28pt_center_wrap" label="msg_restore_application_settings_info">
+        <layout_hint pos="0, 0, 0" size="832, 300, 0" />
+      </text>
+      <button id="config_init_setting_button_cancel" style="_common_default_style_button" sound="_common_sound_button_cancel" label="msg_cancel_vb">
+        <layout_hint pos="-471, -240, 0" size="146, 46, 0" align="1, 0, 0" adjust="2, 0, 0" />
+      </button>
+      <button id="config_init_setting_button_ok" style="_common_default_style_button" sound="_common_sound_button_enter" label="msg_restore_vb">
+        <layout_hint pos="471, -240, 0" size="146, 46, 0" align="2, 0, 0" adjust="2, 0, 0" />
+      </button>
+    </page>
+  </pagetable>
+  <stringtable>
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+  </stringtable>
+  <styletable>
+    <style_text id="text_style_44pt" color="1, 1, 1, 1" textobj="text_obj1">
+      <textobj id="text_obj1" align_x="1" align_y="1" font_size="44" />
+    </style_text>
+    <style_text id="text_style_32pt_center" color="1, 1, 1, 1" textobj="textobj1">
+      <textobj id="textobj1" align_x="1" align_y="1" bold="1" font_size="36" />
+    </style_text>
+    <style_text id="text_style_28pt_left_wrap" textobj="textobj1">
+      <textobj id="textobj1" color="1, 1, 1, 1" align_x="0" align_y="1" font_size="28" word_wrap="1" />
+    </style_text>
+    <style_text id="text_style_28pt_center_wrap" textobj="textobj1">
+      <textobj id="textobj1" color="1, 1, 1, 1" align_x="1" align_y="1" font_size="28" word_wrap="1" />
+    </style_text>
+    <style_plane id="plane_style_wizard_bg" planeobj="planeobj1">
+      <planeobj id="planeobj1" color="0.6, 0.6, 0.6, 1" />
+    </style_plane>
+    <style_plane id="plane_style_transparent" planeobj="planeobj1">
+      <planeobj id="planeobj1" color="1, 1, 1, 0" />
+    </style_plane>
+    <style_plane id="plane_style_footer" planeobj="planeobj1">
+      <planeobj id="planeobj1" texture0="tex_footer" />
+    </style_plane>
+    <style_button id="0x58D7394C" adjust_min_size="146, 54" bg_obj="plane_obj1" bottom_margin="12" glow_obj="glow" highlight_obj="highlight" label_obj="text_obj1" left_margin="20" right_margin="20" top_margin="12">
+      <planeobj id="plane_obj1" color="0.42, 0.8, 0.53, 1" texture0="_common_texture_button_white" />
+      <textobj id="text_obj1" color="0, 0, 0, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" bold="1" font_size="28" />
+      <planeobj id="highlight" color="1, 1, 1, 1" texture0="_common_texture_button" />
+      <planeobj id="glow" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_text_box id="text_box_style1" planeobj="planeobj1" textobj="textobj1">
+      <planeobj id="planeobj1" texture0="0x7DC5ADA3" />
+      <textobj id="textobj1" color="1, 1, 1, 1" align_x="1" align_y="1" font_size="32" />
+    </style_text_box>
+    <style_radio_button id="0x426495A7" color="1, 1, 1, 1" image_obj="planeobj1">
+      <planeobj id="planeobj1" texture0="0x3486BB0A" />
+    </style_radio_button>
+    <style_radio_button id="0x718DBEFA" color="1, 1, 1, 1" image_obj="planeobj1">
+      <planeobj id="planeobj1" texture0="0x2C91F77C" />
+    </style_radio_button>
+    <style_radio_button id="0x83CD84CB" color="1, 1, 1, 1" image_obj="planeobj1">
+      <planeobj id="planeobj1" texture0="0xAC51F13A" />
+    </style_radio_button>
+  </styletable>
+  <templatetable>
+    <template id="page_template1">
+      <plane id="page_plane" texture="tex_remoteplay_bg">
+        <layout_hint size="960, 544, 0" />
+      </plane>
+    </template>
+  </templatetable>
+  <texturetable>
+    <texture id="tex_remoteplay_bg" type="texture/png" src="texture/tex_remoteplay_bg.png" />
+    <texture id="tex_connecting" type="texture/png" src="texture/tex_connecting.png" />
+    <texture id="tex_connection" type="texture/png" src="texture/tex_connection.png" />
+    <texture id="tex_halfmode_sixaxis" type="texture/png" src="texture/tex_halfmode_sixaxis.png" />
+    <texture id="tex_halfmode_vita" type="texture/png" src="texture/tex_halfmode_vita.png" />
+    <texture id="0xAE9618BF" type="texture/png" src="texture/0xAE9618BF.png" />
+    <texture id="0x66684940" type="texture/png" src="texture/0x66684940.png" />
+    <texture id="0xB049F1B1" type="texture/png" src="texture/0xB049F1B1.png" />
+    <texture id="0x5FFFACBB" type="texture/png" src="texture/0x5FFFACBB.png" />
+    <texture id="0xC2ABEF4A" type="texture/png" src="texture/0xC2ABEF4A.png" />
+    <texture id="tex_toolbar_base" type="texture/png" src="texture/tex_toolbar_base.png" />
+    <texture id="tex_signal" type="texture/png" src="texture/tex_signal.png" />
+    <texture id="0xFB67424E" type="texture/png" src="texture/0xFB67424E.png" />
+    <texture id="0xC9B7EBEB" type="texture/png" src="texture/0xC9B7EBEB.png" />
+    <texture id="tex_close" type="texture/png" src="texture/tex_close.png" />
+    <texture id="0x3486BB0A" type="texture/png" src="texture/0x3486BB0A.png" div_mode="3x1" div_ratio_v="0.14" />
+    <texture id="0x2C91F77C" type="texture/png" src="texture/0x2C91F77C.png" div_mode="3x1" div_ratio_v="0.14" />
+    <texture id="0xAC51F13A" type="texture/png" src="texture/0xAC51F13A.png" div_mode="3x1" div_ratio_v="0.14" />
+    <texture id="0x7DC5ADA3" type="texture/gim" src="texture/0x7DC5ADA3.gim" compress="on" div_mode="3x3" />
+    <texture id="tex_footer" type="texture/gim" src="texture/tex_footer.gim" compress="on" div_mode="3x3" div_ratio_h="0.47" div_ratio_v="0.33" margin_v="1" />
+  </texturetable>
+</resource>

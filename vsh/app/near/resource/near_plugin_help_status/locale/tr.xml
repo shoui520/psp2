@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Yardım" />
+  <string id="0xB44F45FD" src="Oyuncu Eşleştirme" />
+  <string id="msg_near_check_mark" src="Çentik İşareti" />
+  <string id="0x01989B72" src="Keşifler" />
+  <string id="0x28C83326" src="İndirilebilir" />
+  <string id="0x3FCD675F" src="Karşılaşma sayısı:" />
+  <string id="0xF94F303E" src="&quot;!&quot; İşareti" />
+  <string id="msg_near_game_icon" src="Oyun İkonu" />
+  <string id="0x7621E389" src="Oyun Eşyaları İkonu" />
+  <string id="0x661B7DCB" src="Aynı oyunları oynayarak ne kadar zaman harcadığını gösterir." />
+  <string id="0x94F8FAC5" src="Sahip olduğun oyunların yanında görüntülenir." />
+  <string id="0xE95D93EE" src="Burada keşfetmiş olduğun Oyun Eşyaları'na göz at." />
+  <string id="0x5772927C" src="Henüz indirilmemiş Oyun Eşyaları'nın yanında görüntülenir." />
+  <string id="0x9AFFA710" src="Kaç kez bu oyuncunun yakınında olduğunu gösterir." />
+  <string id="0x8E508330" src="İlk kez keşfettiğin oyunların yanında görüntülenir." />
+  <string id="0x8C7F9F1E" src="İlk kez keşfettiğin Oyun Eşyaları'nın yanında görüntülenir." />
+  <string id="0x79CB3FA4" src="Oyuncuların Sesi ekranını görmek için tıkla." />
+  <string id="0xFF4E7AAB" src="Oyun Eşyaları Ayrıntıları ekranını görmek için tıkla." />
+  <string id="0xDF1FF610" src="Kilitli Oyun Eşyaları'nın yanında görüntülenir." />
+  <string id="0x33EC047E" src="Şimdiye kadar keşfettiğin Oyun Eşyaları'nın toplam sayısını gösterir." />
+  <string id="0x2E07A0AD" src="Şimdiye kadar keşfettiğin oyunların toplam sayısını gösterir." />
+  <string id="0xECCA2761" src="Şimdiye kadar karşılaşmış olduğun oyuncuların toplam sayısını gösterir." />
+  <string id="0xFCD67B78" src="Şimdiye kadar kat etmiş olduğun toplam mesafeyi gösterir." />
+  <string id="0xC6696A9F" src="Yakın zamanda oynadığın oyunların listesini görmek için tıkla." />
+  <string id="0xF8B57028" src="Kilitli Oyun Eşyaları" />
+  <string id="0xB831CC77" src="Oyun Eşyası Sayısı" />
+  <string id="msg_near_number_of_games" src="Oyun Sayısı" />
+  <string id="0xC61B7FD1" src="Oyuncu Sayısı" />
+  <string id="0xA115FDFE" src="Kat Edilen Mesafe" />
+  <string id="0x96EDB0AE" src="Sen" />
+</stringset>

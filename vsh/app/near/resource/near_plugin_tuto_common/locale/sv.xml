@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Tillbaka" />
+  <string id="0x1BE5079B" src=" Uppdateringsknapp" />
+  <string id="msg_near_skip" src="Skippa" />
+  <string id="0x2C2620C3" src="Det här är tabellen över vilka spel som andra spelat i området." />
+  <string id="0x5E348B3E" src="Tryck för att få se spelinformation." />
+  <string id="0xF97FC646" src="Den här tabellen visar de spel som alla spelat i alla de områden du besökt." />
+  <string id="0x1B5870E1" src="Här kan du titta på de spelgods du hittat." />
+  <string id="0x6DA59F38" src="Dela ditt Online-ID och tryck på -uppdateringsknappen för att upptäcka spelgods." />
+  <string id="0x3CA49D44" src="Hitta spelgods" />
+  <string id="0xB323C1DC" src="Ta en titt på spelgodset som du hittat." />
+  <string id="0x263BD6D3" src="Lås spelgods som du vill spara så att det inte raderas när du får slut på plats." />
+  <string id="0x9D4792F6" src="Låsknapp" />
+  <string id="0x9B6661CD" src="Vidrör för att ladda ner spelgods." />
+  <string id="0xE57FE17D" src="Du kan starta spelet så fort nedladdningen är klar." />
+  <string id="0xAE26EB50" src="Starta spelet" />
+  <string id="0xAA44D250" src="Läs mer om spel som du är intresserad av i PlayStation®Store." />
+  <string id="0xF1FBF74F" src="Gå till PlayStation®Store" />
+  <string id="0xEE99288D" src="När du startar &quot;near&quot; för första gången visas en handledning. Tryck på &quot;Skippa&quot; om du vill slippa den." />
+  <string id="0x351D12AE" src="Instruktioner om hur du använder &quot;near&quot;." />
+  <string id="0x0EB630B5" src="Tryck på -uppdateringsknappen för att se grannarnas profiler och hitta och ladda upp spelgods." />
+  <string id="0x51559ADB" src="Tryck på -uppdateringsknappen för att pröva nu!" />
+  <string id="0x9D91EB61" src="Spelgods som du hittat i &quot;near&quot; lagras i &quot;Upptäckter&quot;. Tryck på knappen för att titta." />
+  <string id="0xB072E062" src="Du har inte hittat något spelgods än. Dela ditt Online-ID med andra för att leta och ladda upp spelgods." />
+  <string id="0x01DF75BC" src="Dela ditt Online-ID med andra!" />
+  <string id="0xA1D751A8" src="Du kan dela ditt Online-ID genom att trycka här och gå till [Inställningar &gt; Delningsinställningar &gt; Dela Online-ID]" />
+  <string id="0xB3F83351" src="Du kan se information om var du har varit i Historik för Ute någonstans." />
+  <string id="0x85D07688" src="Tryck för att se vilka andra spelare och spel du kan hitta i närheten." />
+  <string id="0xD4A71F94" src="I &quot;near&quot; kan du betygsätta spel du spelat med emotikoner och se vilka emotikoner som andra spelare använt." />
+  <string id="0xD462BFC7" src="Dela ditt Online-ID för att se vad andra spelare tycker om olika spel." />
+  <string id="0x7C8E0033" src="Kolla vad andra tycker." />
+  <string id="0x9983BCE0" src="Hitta mer information om spel du är intresserad av i PlayStation®Store eller på internet." />
+  <string id="0xB33103F4" src="Gå till PlayStation®Store" />
+  <string id="0xB24C8334" src="Låt andra få veta vad du tyckte om spelet genom att betygsätta det med emotikoner." />
+  <string id="0xADDF946C" src="Välj ett par emotikoner!" />
+  <string id="0xCBE3DABD" src="Varje spel har en aktivitetsrankning som ändras efter hur ofta och länge det spelas." />
+  <string id="0xA8B0FA5B" src="Du kan hitta andra spelare och spelgods i ditt område genom att dela ditt Online-ID." />
+  <string id="0x12A4C6F7" src="Tryck på tabellknappen för att kolla in rankningen i området." />
+  <string id="0x531EC8E7" src="Vill du skippa handledningen?" />
+  <string id="0x63975B5F" src="Skippa?" />
+  <string id="0x467081A6" src="För att se handledningen igen, gå till &quot;near&quot;-inställningarna och välj Visa handledningen igen." />
+  <string id="0x634BD152" src="Titta på handledningen igen" />
+  <string id="0x2EDC1DB8" src="Välkommen till &quot;near&quot;!" />
+  <string id="0xAE7F96D2" src="&quot;near&quot; är en applikation som låter dig se vilka spel folk spelar i din närhet." />
+  <string id="0x594F5C2D" src="Vad är &quot;near&quot;?" />
+  <string id="0x64FBD016" src="Du kan titta på speltabeller, se vem som spelar samma spel och hitta spelgods för de spel du spelar." />
+  <string id="0x8ECC7891" src="Vad kan jag göra med &quot;near&quot;?" />
+  <string id="0xD416B70A" src="När du är ute någonstans kan du kolla vilka spel som är populära i området du är i." />
+  <string id="0x48B675A8" src="Tabell för den här platsen" />
+  <string id="0xA232247B" src="Du kan titta på profiler för spelare som varit på samma plats." />
+  <string id="0x0B5714ED" src="I &quot;near&quot; kan du betygsätta spel du spelat med emotikoner. Kolla vilka emotikoner som andra spelare använt." />
+  <string id="0x50B41EDE" src="Du kan också hitta spelgods som kan användas i spel." />
+  <string id="0x989A4B36" src="Om du använder &quot;near&quot; och stöter på något som du inte förstår så kan du gå till hjälpmenyn och läsa detaljerad information om applikationen." />
+  <string id="0x31A38F22" src="Hjälpen är nära!" />
+  <string id="msg_next" src="Nästa" />
+</stringset>

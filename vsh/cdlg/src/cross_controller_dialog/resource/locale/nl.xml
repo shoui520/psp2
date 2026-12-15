@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3F0957DC" src="Een nieuwe versie van de applicatie is beschikbaar.&#xA;Selecteer [Cross-Controller] in het beginscherm en download de applicatie opnieuw naar dit systeem." />
+  <string id="msg_cancel_vb" src="Annuleren" />
+  <string id="msg_error_occurred" src="Er is een fout opgetreden." />
+  <string id="msg_error_update_ps3" src="Je moet de systeemsoftware van het PS3™-systeem updaten." />
+  <string id="msg_system_system_software_update_required" src="Je moet de systeemsoftware van dit systeem updaten." />
+  <string id="0x87C4F76C" src="Je moet de volgende software op het PS3™-systeem updaten." />
+  <string id="msg_update_system_software" src="De systeemsoftware updaten" />
+  <string id="msg_wait" src="Een ogenblik geduld..." />
+</stringset>

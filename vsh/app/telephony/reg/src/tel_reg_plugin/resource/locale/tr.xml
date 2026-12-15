@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_apn" src="APN" />
+  <string id="msg_back" src="Geri" />
+  <string id="msg_canceling" src="İptal ediliyor...&#xA;Lütfen bekleyin." />
+  <string id="msg_close_vb" src="Kapat" />
+  <string id="0x18CED72C" src="Operatörün Web Sitesine Bağlan" />
+  <string id="0x8847DEB2" src="Access to your account details" />
+  <string id="0xE98E892B" src="AT&amp;T'nin Web Sitesine Git" />
+  <string id="0xCBB24A2C" src="Rogers Web Sitesine Git" />
+  <string id="0x577EE702" src="Operatörün web sitesine bağlanmanız için şu an bağlı olduğunuz ağ ile bağlantınız kesilecek.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="0x27BB2147" src="Operatörün web sitesine bağlanıyor..." />
+  <string id="msg_enter_pin" src="PIN'inizi girin." />
+  <string id="0xFBFBA8E3" src="Bu uygulama, bu sisteme takılı SIM kart ile uyumlu değil.&#xA;Bu SIM kartı kullanmak için giriş ekranına gidin, [Ayarlar] &gt; [Ağ] &gt; [Mobil Ağ Ayarları] &gt; [APN Ayarları] &gt; [Manuel Ayarla] seçeneğini belirleyin ve ardından gerekli öğeleri girin." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="PIN kilidi açılamadı.&#xA;Mobil ağ operatörünüze danışın." />
+  <string id="0x93F3312B" src="Operatörün web sitesine bağlanılamadı.&#xA;Yenileme döneminiz geçmiş olabilir ve ön ödemeli veri planınız iptal edilmiş olabilir. Ayrıntılar için bilgisayar kullanarak operatörün web sitesine başvurun." />
+  <string id="0x67BF8B17" src="[Mobil Ağ] kapatıldı." />
+  <string id="0x55BE9BF7" src="Erişim noktası bulunamadı." />
+  <string id="0xA48B2F66" src="SIM kart takılı değil.&#xA;Mobil ağı kullanmak için sistemi kapatın, SIM kartı takın ve ardından sistemi yeniden başlatın." />
+  <string id="msg_error_pin_incorrect" src="PIN yanlış.&#xA;PIN'i tekrar girin." />
+  <string id="msg_error_pin_locked_need_puk" src="PIN kilitli.&#xA;PIN kilidini açmak için Kişisel Blokaj Açma Anahtarı'nı (PUK) girmeniz gerekir." />
+  <string id="0xF46A65A9" src="Mobil ağ kullanım ayarları yapılamadı.&#xA;Mobil ağ sinyali alabildiğiniz bir konumda tekrar deneyin." />
+  <string id="0xB903A54A" src="Sisteminizde takılı SIM kart, bu sistemle uyumlu değil.&#xA;&#xA;Bir mobil ağı kullanmak için sistemi kapatın, uyumlu bir SIM kart takın ve ardından sistemi yeniden başlatın." />
+  <string id="0x8EB94336" src="Select your connection:" />
+  <string id="0x3EA0154A" src="Mobil ağınızın ayarlarını daha sonra yapabilirsiniz." />
+  <string id="0x44D0F983" src="Mobil ağ kullanım ayarlarını yapmak için mobil ağ operatörünün web sitesine bağlanmak istiyor musunuz?" />
+  <string id="0x3E4CE1D1" src="PlayStation®Vita sisteminizle AT&amp;T Mobile Broadband Network üzerinden PlayStation™Network'e erişebilir, daha iyi oyun deneyimleri yaşayabilir ve İnternette gezinebilirsiniz.&#xA;AT&amp;T Mobile Broadband hizmetine şimdi kaydolmak istiyor musunuz?" />
+  <string id="0x33D0B25C" src="Kullanmak istediğiniz mobil ağın erişim noktası adını (APN) seçin." />
+  <string id="0x79356603" src="Bağlan" />
+  <string id="0xAF425C05" src="Bağlanma" />
+  <string id="0xFCAF8766" src="Daha Sonra Kaydol / Bir Tarifem Var" />
+  <string id="0x906A9696" src="Şimdi Kaydol" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="0x211FF518" src="Mobil ağ operatörünün web sitesine bağlanarak mobil ağ kullanım durumunuzu görüntüleyebilir, tarifenizin ayrıntılarını öğrenebilir ya da değiştirebilirsiniz." />
+  <string id="0xDF03EE7C" src="AT&amp;T'nin web sitesine bağlanarak AT&amp;T DataConnect Pass oturumuna kaydolabilir veya tarifenizin ayrıntılarını görüntüleyebilirsiniz." />
+  <string id="0xEC186A3B" src="Bağlantıda kalın.&#xA;Bu sistemde Rogers bağlantısını etkinleştirin." />
+  <string id="0xE7AABE22" src="Mobil Ağ Operatörü" />
+  <string id="msg_next" src="İleri" />
+  <string id="msg_power_off" src="Kapat" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0x87EC1EB4" src="PlayStation®Vita sistemiyle bir mobil ağ üzerinden veri aktarabilirsiniz.&#xA;PS Vita sisteminin mobil ağ özelliğini etkinleştirmek için [İleri] seçeneğini belirleyin." />
+  <string id="0xB4C8C319" src="PlayStation®Vita sistemiyle bir mobil ağ üzerinden veri aktarabilirsiniz.&#xA;Mobil ağ kullanım ayarları yapılıyor..." />
+  <string id="msg_set_later" src="Daha Sonra Ayarla" />
+  <string id="0x35F4C5F6" src="Mobil ağın etkinleştirilmesi birkaç dakika sürebilir.&#xA;Lütfen mobil ağı kullanmaya başlamadan önce birkaç dakika bekleyin." />
+  <string id="msg_times_left_variable" src="Kalan Deneme Sayısı: %1" />
+  <string id="msg_unknown" src="Bilinmiyor" />
+</stringset>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="msg_ap_password_enter" src="Erişim noktasının şifresini girin." />
+  <string id="msg_connect_internet_conf" src="İnternete bağlanırsanız, geçici moddaki bağlantı kesilecek.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="0x25D12C74" src="Bu sisteme LAN ağ kablosu bağlayın." />
+  <string id="msg_connecting" src="Bağlanıyor... (%1)" />
+  <string id="0xB653A742" src="Erişim noktasına bağlanılamadı.&#xA;Güvenlik yöntemi yanlış olabilir." />
+  <string id="0x27E1BF18" src="Zaman sınırı içerisinde erişim noktasına bağlanılamadı." />
+  <string id="0x5D325893" src="Erişim noktasına bağlanılamadı.&#xA;Erişim noktasının sinyali zayıf olabilir." />
+  <string id="0x52D3CD67" src="Erişim noktasına bağlanılamadı.&#xA;WPA şifresi yanlış olabilir." />
+  <string id="0x86672A8D" src="Bu sistemden en fazla %1 erişim noktası kaydedebilirsiniz." />
+  <string id="0x52FBEA92" src="DHCP sunucusuyla iletişim kurulamadı." />
+  <string id="0xEB96F41C" src="Girilen bilgiler hatalı.&#xA;Şifre, 16'lık düzende 10 veya 26 haneden (0-9, a-f ve A-F) ya da 5 veya 13 ASCII karakterinden (harfler, sayılar ve semboller) oluşmalıdır." />
+  <string id="0xC3E0306A" src="Girilen bilgiler hatalı.&#xA;Şifre, 16'lık düzende 64 haneden (0-9, a-f ve A-F) ya da 8 ila 63 ASCII karakterinden (harfler, rakamlar ve semboller) oluşmalıdır." />
+  <string id="msg_error_invalid_character" src="Geçersiz bir karakter girdiniz." />
+  <string id="0x10F96F60" src="Erişim noktası bulunamadı.&#xA;Erişim noktasının sinyali zayıf olabilir veya SSID yanlış olabilir." />
+  <string id="0x50C42E45" src="PPPoE sunucusuyla iletişim kurulamadı." />
+  <string id="0x97B84973" src="SSID geçersiz karakterler içeriyor." />
+  <string id="0x3B7051CD" src="PPPoE kullanıcı adı veya şifresi yanlış." />
+  <string id="msg_hide_pw" src="Şifreyi Gizle" />
+  <string id="msg_lan_cable" src="LAN Ağ Kablosu" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="msg_save_ap_manually" src="Erişim Noktasını Manuel Kaydet" />
+  <string id="0x0B265DA0" src="Güvenlik Yöntemi:" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi_on_conf" src="Ağ özelliklerini kullanmak için [Wi-Fi] özelliğini açmak istiyor musunuz?" />
+  <string id="msg_wifi_settings" src="Wi-Fi Ayarları" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+</stringset>

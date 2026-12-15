@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="애플리케이션을 시작할 준비가 되지 않았습니다." id="0xC67DC466" />
-  <string src="메모리 카드의 빈 용량이 부족합니다." id="msg_mc_full" />
-  <string src="애플리케이션을 시작하기 위한 준비중입니다..." id="msg_preparing_start_application" />
-  <string src="트로피 정보를 저장할 용량이 부족합니다.&#xA;아래 애플리케이션의 트로피 정보를 삭제합니다. 계속하시겠습니까?" id="0x4B303AAB" />
-  <string src="*이 트로피 정보는 서버에 저장되어 있지 않습니다." id="0xC667793A" />
-</stringset>

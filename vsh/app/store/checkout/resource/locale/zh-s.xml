@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_ratings_pc" src="关于评级及视听者限制" />
+  <string id="msg_about_us" src="关于我们" />
+  <string id="msg_add_funds" src="充值" />
+  <string id="0x807B0147" src="" />
+  <string id="0x66E36966" src="选择[充值]后，即代表您已同意服务条款/使用协议，并决定充值。" />
+  <string id="0x0DE3FF85" src="" />
+  <string id="msg_add_funds_wallet" src="为电子钱包充值" />
+  <string id="msg_address1" src="街道地址1" />
+  <string id="msg_address2" src="街道地址2" />
+  <string id="msg_address3" src="街道地址3" />
+  <string id="msg_amount_removed_master_account_wallet" src="将从您主账号的电子钱包中扣除此金额。" />
+  <string id="0xB195D146" src="若加入定期服务，[自动充值]即会启动。在执行自动更新而电子钱包余额不足时，将自动从信用卡中充值（至少为充值金额下限）。详情请参阅服务条款及使用协议。&#xA;若要变更此设定，请在完成本次购物后，进入[交易管理] &gt; [自动充值设定]执行操作。" />
+  <string id="0x02E16068" src="此内容会于%1以后自动下载至本主机。&#xA;&#xA;若想设为不自动下载，请于[下载列表]选择此内容的[选项]，并将[自动下载]设为停用。" />
+  <string id="0x33EA8B31" src="此内容会于%1以后自动下载至本主机。" />
+  <string id="msg_back" src="返回" />
+  <string id="0x590DB7A1" src="添加、编辑或删除信用卡信息。无法添加或删除PayPal账号。" />
+  <string id="msg_billing_information" src="信用卡信息" />
+  <string id="0x376AAC43" src="" />
+  <string id="0x39193667" src="请选择充值方法。" />
+  <string id="msg_city" src="城市/乡镇市/区" />
+  <string id="msg_confirm_kakutei" src="确定" />
+  <string id="0xA941BC32" src="确定预购" />
+  <string id="0xBCCFF9A6" src="若选择[确定预购]后，即代表您已同意服务条款，并决定预购商品。费用预定于%1～%2从电子钱包扣除。开始使用本内容前，请先阅读&quot;健康警告&quot;。" />
+  <string id="msg_confirm_purchase" src="确定购买" />
+  <string id="0x9C48BBF9" src="若选择[确定购买]，根据我们的服务条款/使用协议您即同意完成此购物。开始使用本内容前，请先阅读&quot;健康警告&quot;。" />
+  <string id="0xC3906886" src="正在使用移动网络连接。&#xA;若要下载较大的内容，建议您使用Wi-Fi下载。" />
+  <string id="0xF6302672" src="" />
+  <string id="0x9DC6799F" src="正在使用移动网络连接。&#xA;您可购买此商品，但若未连接Wi-Fi，则无法下载%1或以上的内容。购买此商品后连接Wi-Fi，即会自动开始下载。&#xA;&#xA;要购买此商品吗？" />
+  <string id="0x260BE884" src="本内容的租赁期限为%1日。但仅可于初次播放后%2小时内播放。&#xA;详细说明请参阅服务条款/使用协议。" />
+  <string id="msg_copyright_trademark_notice" src="著作权及商标的告示" />
+  <string id="msg_country_residence" src="居住国家/地区" />
+  <string id="msg_cpf_number" src="" />
+  <string id="msg_credit_card" src="信用卡" />
+  <string id="0xB245E547" src="若要使用此内容，需先在您的账号登记信用卡信息。&#xA;要登记信用卡信息吗？" />
+  <string id="0x656B4005" src="目前您账号所登记的信用卡无法使用。&#xA;请使用PlayStation™Network Card，或稍等一天。" />
+  <string id="0xB2652B02" src="有效期限" />
+  <string id="0x01E16B30" src="持卡人姓名" />
+  <string id="0x0A603F1E" src="" />
+  <string id="0xED922D2E" src="卡号" />
+  <string id="0xE7B3A25F" src="信用卡安全码" />
+  <string id="0x600FCB50" src="* 此为信用卡上的3位数或4位数号码" />
+  <string id="0x2D445884" src="" />
+  <string id="0x5A989DC1" src="卡的种类" />
+  <string id="0x7F836BAB" src="当前电子钱包余额" />
+  <string id="0xB657D9B4" src="清除信用卡信息" />
+  <string id="0xB7BA60BA" src="信用卡信息将被清除。" />
+  <string id="msg_download_automatically" src="自动下载" />
+  <string id="0x7F4A477F" src="若要下载，请进入[下载列表]。" />
+  <string id="msg_download_list" src="下载列表" />
+  <string id="0xF6F43670" src="若要确认下载进度，请按PS键，并轻触画面右上方的最新资讯指示灯。" />
+  <string id="0xA58EFE2C" src="若要确认下载进度，请按PS键，并选择画面右上方的最新资讯指示灯。" />
+  <string id="msg_download_vb" src="下载" />
+  <string id="msg_downloading_notice" src="正在下载…&#xA;请不要拔除PS Vita卡。" />
+  <string id="msg_enter_password" src="请输入密码。" />
+  <string id="0x8800E40B" src="第%1集" />
+  <string id="0xFE9FF86A" src="无法认证本主机。&#xA;请稍后再试。" />
+  <string id="0x3BB785E2" src="电子钱包充值失败。" />
+  <string id="msg_error_address_invalid" src="您必须输入一个有效地址。" />
+  <string id="0xC5C27BF9" src="由于年龄限制，您无法使用此内容。" />
+  <string id="0x7626CC76" src="无法充值。&#xA;将超过充值额上限。" />
+  <string id="0x69350AA6" src="无法再次下载此内容。" />
+  <string id="0xD284CD71" src="此信用卡已无效。&#xA;请使用另一张信用卡。" />
+  <string id="0x2F91F6E4" src="无法下载。&#xA;无法认证本主机。请稍后再试。" />
+  <string id="0x3D47B979" src="无法下载。&#xA; 请稍后再次下载。若稍后仍无法下载，需在最新资讯列表选择尚未下载或安装完成的内容之最新资讯，完成下载或安装操作。" />
+  <string id="0xF454BE52" src="无法下载。&#xA;您的账号已认证%1台便携设备以使用游戏内容。若要下载此内容，需先解除其它便携设备的认证。详情请参阅用户指南。" />
+  <string id="0x14CAE26F" src="无法下载。&#xA;存储卡的空余容量不足。请在存储卡准备%1以上的空余容量后再次下载。" />
+  <string id="0xA078FAF0" src="无法下载。&#xA;请先安装此内容的应用程序，或插入含有应用程序的PS Vita卡后，再次下载。" />
+  <string id="0xC5A15D9D" src="无法下载。&#xA;请插入PS Vita卡后再次下载。" />
+  <string id="0xD86752E2" src="无法下载。&#xA;请插入存储卡后再次下载。" />
+  <string id="0x2F828A7B" src="无法下载。&#xA;请先升级系统软件后再次下载。" />
+  <string id="0x05429023" src="无法下载。&#xA;您的账号已认证%1台设备以使用PlayStation®Mobile。若要下载此内容，需先解除其它设备的认证。详情请参阅用户指南。" />
+  <string id="0x6E0F89DD" src="无法下载。&#xA;您的账号已认证%1台便携设备以使用视频影像／音乐内容。若要下载此内容，需先解除其它便携设备的认证。详情请参阅用户指南。" />
+  <string id="0x83EC0C83" src="无法下载。&#xA;您的账号已认证%1台设备以使用视频影像／音乐内容。若要下载此内容，需先解除其它设备的认证。详情请参阅用户指南。" />
+  <string id="0xD09E6F9D" src="无法下载。&#xA;若要下载此内容，需先连接Wi-Fi。" />
+  <string id="0x77F396A2" src="无法安装。" />
+  <string id="0xA07D67EF" src="无法安装。&#xA;请插入PS Vita卡后再次下载。" />
+  <string id="0xDDB985B6" src="此信用卡信息无效。&#xA;请仔细确认您的输入是否正确。" />
+  <string id="0x6273DCDF" src="登记的信用卡信息无效。&#xA;请输入有效的信用卡信息。" />
+  <string id="0xDC2FE7CB" src="您输入的号码可能不正确或已无效。&#xA;请确认您的输入是否正确。" />
+  <string id="0x45CEF25C" src="未插入PS Vita卡。" />
+  <string id="0x7C20382D" src="没有插入存储卡。&#xA;在预定自动下载日前请确认已插入存储卡。" />
+  <string id="0x7398FC27" src="密码错误。" />
+  <string id="0x073B4655" src="由于已设定视听者限制，因此不允许使用此应用程序。" />
+  <string id="0x34931D1D" src="无法下载。&#xA;您预购的商品尚未完成付款处理。请稍后再试。&#xA;&#xA;若电子钱包余额不足，请为电子钱包充值。" />
+  <string id="0xD569869B" src="单次交易的上限为%1。" />
+  <string id="msg_error_purchase_game_activated_system_over" src="无法购买。&#xA;您的账号已认证%1台便携设备以使用游戏内容。若要购买此内容，需先解除其它便携设备的认证。详情请参阅用户指南。" />
+  <string id="0x06B4C1E4" src="无法完成购物。&#xA;主账号的电子钱包余额不足。" />
+  <string id="0x0B9F6FA3" src="无法购买。&#xA;您的账号已认证%1台设备以使用PlayStation®Mobile。若要购买此内容，需先解除其它设备的认证。详情请参阅用户指南。" />
+  <string id="0xC0D2FA55" src="无法购买。&#xA;您的账号已认证%1台便携设备以使用视频影像／音乐内容。若要购买此内容，需先解除其它便携设备的认证。详情请参阅用户指南。" />
+  <string id="0x40299134" src="无法购买。&#xA;您的账号已认证%1台设备以使用视频影像／音乐内容。若要购买此内容，需先解除其它设备的认证。详情请参阅用户指南。" />
+  <string id="0x3498373E" src="此信用卡信息已无法登记在更多账号中。" />
+  <string id="0x72A0AEA5" src="此信用卡信息无法更新。&#xA;请确认信用卡的登记信息和使用状况，几天后再次尝试。" />
+  <string id="msg_error_select_content_eligibility" src="无法选择此内容。" />
+  <string id="0xD6E95551" src="无法完成购物。&#xA;已达到此账号的月消费上限。&#xA;&#xA;消费上限为%1&#xA;已消费金额为%2" />
+  <string id="0x435D36BE" src="您的账号无法使用本内容。" />
+  <string id="0x5E3B4CBE" src="自动下载日（预定）：" />
+  <string id="0xC45CA07B" src="开始使用日（预定）：" />
+  <string id="0x010D881C" src="不公开" />
+  <string id="0x9EC72C80" src="公开" />
+  <string id="msg_free" src="免费" />
+  <string id="msg_funding_amount" src="充值金额" />
+  <string id="0x7E8ED575" src="" />
+  <string id="0x17B23E48" src="将使用您账号中登记的信用卡充值至电子钱包。&#xA;* 充值金额下限为 %1。" />
+  <string id="0x5D4B8CB4" src="" />
+  <string id="0x1F0C5D21" src="要使用您的信用卡充值%1吗？&#xA;&#xA;%2 %3" />
+  <string id="0x5A7F2138" src="已充值至电子钱包。" />
+  <string id="msg_hd" src="HD" />
+  <string id="msg_health_warnings" src="健康警告" />
+  <string id="0x6C04DFF8" src="电子钱包余额不足&#xA;要充值吗？" />
+  <string id="0xB5E543A9" src="关于我们 / 隐私政策 / 服务条款 / 健康警告" />
+  <string id="msg_lookup_postal_code_jp_kr" src="" />
+  <string id="0xD5728300" src="存储卡没有足够的空余容量。&#xA;若要下载此内容，存储卡需准备%1以上的空余容量。&#xA;&#xA;在主画面进入编辑模式，即可删除已不使用的应用程序。此外，删除应用程序前，也可使用[内容管理]将应用程序复制至PS3™或电脑。" />
+  <string id="msg_minutes_left_variable" src="剩余 %1分钟" />
+  <string id="msg_mm" src="月" />
+  <string id="msg_next" src="继续" />
+  <string id="0x3D2D1CD6" src="请插入含有此内容的应用程序的PS Vita卡。" />
+  <string id="0x86A8C1AB" src="没有内容。" />
+  <string id="msg_no_hyphens_required" src="* 无需连字符" />
+  <string id="0xF4DC83C7" src="" />
+  <string id="0x64B14CFF" src="无法下载。" />
+  <string id="0xB7548437" src="无法使用本主机下载。" />
+  <string id="0x719E4273" src="" />
+  <string id="0x9CF72ABD" src="" />
+  <string id="0x2B54F0C3" src="" />
+  <string id="0x71D208BA" src="" />
+  <string id="msg_options" src="选项" />
+  <string id="msg_own" src="贩售" />
+  <string id="0xA3AE0082" src="无法使用PayPal。" />
+  <string id="msg_phone_number" src="电话号码" />
+  <string id="0x8D4166C2" src="" />
+  <string id="msg_postal_code" src="邮政编码" />
+  <string id="msg_pp" src="隐私政策" />
+  <string id="0xF0C10BDE" src="正在准备下载…&#xA;请稍等。" />
+  <string id="0xDBF9FEB4" src="%1或以上的内容，将于使用Wi-Fi连接后自动开始下载。" />
+  <string id="msg_psm_runtime" src="PSM运行时间包" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x202DD141" src="PlayStation™Network Card" />
+  <string id="0x6471E28F" src="此PlayStation™Network Card的金额为%1。&#xA;要将此金额充值到您的电子钱包吗?" />
+  <string id="msg_publish_story_to_facebook" src="Publish Story to Facebook?" />
+  <string id="0x20267A09" src="要在Facebook公开已购买的商品信息吗？" />
+  <string id="0x905DD1C4" src="要将此商品的购买作为活动发布吗？&#xA;发布后将会公开给您在[设定] &gt; [PlayStation™Network] &gt; [隐私设定]设定的公开范围的玩家。" />
+  <string id="msg_purchase_confirmation" src="购物确认" />
+  <string id="msg_pw_notice12_short" src="* 使用至少8位由数字和字母组成的字符" />
+  <string id="0x26FCB046" src="若要执行此操作，需先结束正在游玩的游戏。" />
+  <string id="msg_redeem_codes" src="代码输入" />
+  <string id="0x8A5918D1" src="请输入PlayStation™Network Card卡号或促销代码。" />
+  <string id="0x0B97087B" src="使用本项目须遵从我们的服务条款及适用于促销活动的任何特殊条件。&#xA;开始使用本内容前，请先阅读&quot;健康警告&quot;。" />
+  <string id="0x0903F42B" src="购买后的电子钱包余额" />
+  <string id="msg_rent" src="租赁" />
+  <string id="msg_sd" src="SD" />
+  <string id="msg_search" src="搜索" />
+  <string id="0x9C496FAE" src="第%1季" />
+  <string id="0xD6AD5C0A" src="请选择充值金额。" />
+  <string id="msg_software_usage_terms_scee" src="" />
+  <string id="msg_state" src="州/省/区域" />
+  <string id="msg_state_hk" src="州/省/区域" />
+  <string id="msg_state_tw" src="" />
+  <string id="msg_store_game" src="游戏" />
+  <string id="msg_store_video" src="视频影像" />
+  <string id="0x5AC3451D" src="" />
+  <string id="0xC4DA12FC" src="" />
+  <string id="0x57DF2A07" src="谢谢惠顾。您的购买已完成。" />
+  <string id="msg_tosua" src="服务条款及使用协议" />
+  <string id="msg_total_purchase_price" src="总消费金额" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_ratings" src="%1个评价" />
+  <string id="msg_wallet" src="电子钱包" />
+  <string id="msg_yyyy" src="年" />
+</stringset>

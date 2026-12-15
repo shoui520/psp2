@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_ratings_pc" src="年齢別レーティングについて" />
+  <string id="msg_about_us" src="Storeについて" />
+  <string id="msg_adhoc_name" src="ユーザー名を入力してください。&#xA;ユーザー名は、ネットワークゲームなどの機能で他の機器に表示されることがあります。" />
+  <string id="msg_am" src="AM" />
+  <string id="msg_back" src="戻る" />
+  <string id="msg_billing_information" src="クレジットカード情報" />
+  <string id="msg_copyright_trademark_notice" src="著作権/商標について" />
+  <string id="msg_country_ae_psn" src="United Arab Emirates" />
+  <string id="msg_country_ar_psn" src="Argentina" />
+  <string id="msg_country_at_psn" src="Austria" />
+  <string id="msg_country_au_psn" src="Australia" />
+  <string id="msg_country_be_psn" src="Belgium" />
+  <string id="msg_country_bg_psn" src="Bulgaria" />
+  <string id="msg_country_bh_psn" src="Bahrain" />
+  <string id="0x416E50B3" src="Bolivia" />
+  <string id="msg_country_br_psn" src="Brazil" />
+  <string id="msg_country_ca_psn" src="Canada" />
+  <string id="msg_country_ch_psn" src="Switzerland" />
+  <string id="msg_country_cl_psn" src="Chile" />
+  <string id="0xE810C856" src="China" />
+  <string id="msg_country_co_psn" src="Colombia" />
+  <string id="0x1A6B8F92" src="Costa Rica" />
+  <string id="msg_country_cy_psn" src="Cyprus" />
+  <string id="msg_country_cz_psn" src="Czech Republic" />
+  <string id="msg_country_de_psn" src="Germany" />
+  <string id="msg_country_dk_psn" src="Denmark" />
+  <string id="0xE7C0279E" src="Ecuador" />
+  <string id="msg_country_es_psn" src="Spain" />
+  <string id="msg_country_fi_psn" src="Finland" />
+  <string id="msg_country_fr_psn" src="France" />
+  <string id="msg_country_gb_psn" src="United Kingdom" />
+  <string id="msg_country_gr_psn" src="Greece" />
+  <string id="0xE6660E41" src="Guatemala" />
+  <string id="msg_country_hk_psn" src="Hong Kong" />
+  <string id="0x7E698B3E" src="Honduras" />
+  <string id="msg_country_hr_psn" src="Croatia" />
+  <string id="msg_country_hu_psn" src="Hungary" />
+  <string id="msg_country_id_psn" src="Indonesia" />
+  <string id="msg_country_ie_psn" src="Ireland" />
+  <string id="msg_country_il_psn" src="Israel" />
+  <string id="msg_country_in_psn" src="India" />
+  <string id="msg_country_is_psn" src="Iceland" />
+  <string id="msg_country_it_psn" src="Italy" />
+  <string id="msg_country_jp_psn" src="日本" />
+  <string id="msg_country_kr_psn" src="Korea" />
+  <string id="msg_country_kw_psn" src="Kuwait" />
+  <string id="msg_country_lb_psn" src="Lebanon" />
+  <string id="msg_country_lu_psn" src="Luxembourg" />
+  <string id="msg_country_mt_psn" src="Malta" />
+  <string id="msg_country_mx_psn" src="Mexico" />
+  <string id="msg_country_my_psn" src="Malaysia" />
+  <string id="0xCE6FEFB7" src="Nicaragua" />
+  <string id="msg_country_nl_psn" src="Netherlands" />
+  <string id="msg_country_no_psn" src="Norway" />
+  <string id="msg_country_nz_psn" src="New Zealand" />
+  <string id="msg_country_om_psn" src="Oman" />
+  <string id="0x1A95CA95" src="Panama" />
+  <string id="msg_country_pe_psn" src="Peru" />
+  <string id="msg_country_pl_psn" src="Poland" />
+  <string id="msg_country_pt_psn" src="Portugal" />
+  <string id="0x2D4EF694" src="Paraguay" />
+  <string id="msg_country_qa_psn" src="Qatar" />
+  <string id="msg_country_ro_psn" src="Romania" />
+  <string id="msg_country_ru_psn" src="Russia" />
+  <string id="msg_country_sa_psn" src="Saudi Arabia" />
+  <string id="msg_country_se_psn" src="Sweden" />
+  <string id="msg_country_sg_psn" src="Singapore" />
+  <string id="msg_country_si_psn" src="Slovenia" />
+  <string id="msg_country_sk_psn" src="Slovakia" />
+  <string id="0x08898835" src="El Salvador" />
+  <string id="msg_country_th_psn" src="Thailand" />
+  <string id="msg_country_tr_psn" src="Turkey" />
+  <string id="msg_country_tw_psn" src="Taiwan" />
+  <string id="0xC4BB4828" src="Ukraine" />
+  <string id="msg_country_us_psn" src="United States" />
+  <string id="0x85E0707E" src="Uruguay" />
+  <string id="msg_country_za_psn" src="South Africa" />
+  <string id="0xB2652B02" src="有効期限" />
+  <string id="0x01E16B30" src="名義人(ローマ字)" />
+  <string id="0x0A603F1E" src="" />
+  <string id="0xED922D2E" src="クレジットカード番号" />
+  <string id="0xE7B3A25F" src="セキュリティーコード" />
+  <string id="0x600FCB50" src="* クレジットカードの3桁または4桁の番号" />
+  <string id="0x2D445884" src="" />
+  <string id="0x5A989DC1" src="クレジットカード種類" />
+  <string id="0x7BDF597D" src="(Eメールアドレス)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xCFEF0105" src="&quot;%1&quot; へEメールのメッセージを送信しました。&#xA;メッセージに記載された指示に従って、パソコンを使ってパスワードを変更してください。" />
+  <string id="0x4CC124E8" src="このEメールアドレスが無効な場合は、この操作をキャンセルしてください。" />
+  <string id="0xAFA4C918" src="" />
+  <string id="0x128E2B03" src="その場合は、有効なEメールアドレス(携帯電話以外)を用意して、インフォメーションセンターにお問い合わせください。" />
+  <string id="msg_enter" src="決定" />
+  <string id="0xD284CD71" src="クレジットカードの期限が切れています。&#xA;他のクレジットカードをご利用ください。" />
+  <string id="0xDDB985B6" src="クレジットカード情報が無効です。&#xA;正しく入力されているか確認してください。" />
+  <string id="0x3498373E" src="このクレジットカード情報はこれ以上のアカウントには登録できません。" />
+  <string id="0x72A0AEA5" src="クレジットカード情報を登録できません。&#xA;クレジットカードの登録内容や利用状況を確認したうえで、数日経ってからもう一度試してください。" />
+  <string id="msg_health_warnings" src="健康のためのご注意" />
+  <string id="0x6F2DB309" src="あなたのアカウントをPlayStation®Vitaでご利用になりますか？" />
+  <string id="0x84516605" src="あなたのアカウントをPlayStation®TVでご利用になりますか？" />
+  <string id="0xA020BF6F" src="次に、PlayStation™Networkのご利用のための設定をします。" />
+  <string id="0xBE1BD7DC" src="Sony Entertainment Networkのアカウントをお持ちですか？" />
+  <string id="0x3156AF36" src="お子様がPlayStation®Vitaで遊ぶ時間やご利用になれる機能を制限できるアプリケーションがあります。&#xA;ホーム画面が表示されたら、[ペアレンタルコントロール]をタップしてください。" />
+  <string id="0x5A75F68B" src="お子様がPlayStation®TVで遊ぶ時間やご利用になれる機能を制限できるアプリケーションがあります。&#xA;ホーム画面が表示されたら、[ペアレンタルコントロール]を選んでください。" />
+  <string id="msg_initsetup_completed" src="初めの設定が完了しました。&#xA;PlayStation®Vitaをお楽しみください。" />
+  <string id="0xD6B4C821" src="初めの設定が完了しました。&#xA;PlayStation®TVをお楽しみください。" />
+  <string id="msg_lang_select" src="言語を選んでください。" />
+  <string id="0xC0EFD95D" src="クレジットカードがお手元にない場合、クレジットカード情報を削除することでこのアカウントを本機に登録することができます。クレジットカード情報は、お買い物するときにまた登録できます。&#xA;クレジットカード情報を削除しますか？" />
+  <string id="0xB20B33B7" src="このアカウントでPlayStation™Networkをご利用になるには、追加で情報の登録が必要です。&#xA;初めの設定が完了してから、アカウントをPlayStation®Vitaに登録してください。" />
+  <string id="0x16542DEC" src="このアカウントでPlayStation™Networkをご利用になるには、追加で情報の登録が必要です。&#xA;初めの設定が完了してから、アカウントをPlayStation®TVに登録してください。" />
+  <string id="msg_mm" src="月" />
+  <string id="msg_next" src="次へ" />
+  <string id="0x39EAA48B" src="今クレジットカードが手元にありません" />
+  <string id="msg_notices" src="＜重要＞" />
+  <string id="0x8F322688" src="この画面で[OK]を選ぶと、&quot;%1&quot; へEメールのメッセージを送信します。&#xA;メッセージに記載された指示に従って、パソコンを使ってパスワードを変更してください。" />
+  <string id="msg_parental_controls" src="ペアレンタルコントロール" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_pp" src="プライバシーポリシー" />
+  <string id="0x7AE60324" src="あなたのアカウントにはクレジットカード情報が登録されています。&#xA;登録されたクレジットカード情報を確認するため、お手元にクレジットカードを用意してください。" />
+  <string id="0xEB442FF8" src="いいえ、持っていません" />
+  <string id="0x567F9D1C" src="はい、持っています" />
+  <string id="0x6358239E" src="お住まいの国/地域を選んでください。" />
+  <string id="0x83CB0396" src="タイムゾーンを選んでください。" />
+  <string id="0x00F52BF5" src="生年月日を設定してください。" />
+  <string id="msg_set_later" src="あとで設定する" />
+  <string id="0x1B68C648" src="日付と時刻を設定してください。" />
+  <string id="0x2C3564A8" src="＜PlayStation™Networkの設定＞" />
+  <string id="0x501065FE" src="PlayStation™Networkをお試しでご利用になるための設定をします。" />
+  <string id="msg_signin_id" src="サインインID" />
+  <string id="msg_software_usage_terms_scee" src="" />
+  <string id="msg_start_network_operator" src="[ネットワークオペレーター]をはじめる" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="0x2698F0E9" src="アカウントをPlayStation®Vitaに登録するには、システムソフトウェアのアップデートが必要です。&#xA;初めの設定が完了してから、システムソフトウェアをアップデートしてください。" />
+  <string id="0xD883CF28" src="アカウントをPlayStation®TVに登録するには、システムソフトウェアのアップデートが必要です。&#xA;初めの設定が完了してから、システムソフトウェアをアップデートしてください。" />
+  <string id="msg_to_parent" src="保護者の方へ:" />
+  <string id="msg_tosua" src="利用規約" />
+  <string id="msg_tz_abu_dhabi" src="UTC+04:00 アブダビ" />
+  <string id="msg_tz_adelaide" src="UTC+09:30 アデレード" />
+  <string id="msg_tz_alaska" src="UTC-09:00 アラスカ" />
+  <string id="msg_tz_algiers" src="UTC+01:00 アルジェ" />
+  <string id="msg_tz_american_samoa" src="UTC-11:00 アメリカ領サモア" />
+  <string id="msg_tz_amman" src="UTC+02:00 アンマン" />
+  <string id="msg_tz_amsterdam" src="UTC+01:00 アムステルダム" />
+  <string id="msg_tz_andorra_la_vella" src="UTC+01:00 アンドラ・ラ・ベリャ" />
+  <string id="msg_tz_arizona" src="UTC-07:00 アリゾナ" />
+  <string id="msg_tz_astana" src="UTC+06:00 アスタナ" />
+  <string id="msg_tz_athens" src="UTC+02:00 アテネ" />
+  <string id="msg_tz_atlantic_canada" src="UTC-04:00 大西洋標準時 (カナダ)" />
+  <string id="msg_tz_azores" src="UTC-01:00 アゾレス諸島" />
+  <string id="msg_tz_baghdad" src="UTC+03:00 バグダッド" />
+  <string id="msg_tz_baku" src="UTC+04:00 バクー" />
+  <string id="msg_tz_bangkok" src="UTC+07:00 バンコク" />
+  <string id="msg_tz_beijing" src="UTC+08:00 北京" />
+  <string id="msg_tz_beirut" src="UTC+02:00 ベイルート" />
+  <string id="msg_tz_belgrade" src="UTC+01:00 ベオグラード" />
+  <string id="msg_tz_berlin" src="UTC+01:00 ベルリン" />
+  <string id="msg_tz_bern" src="UTC+01:00 ベルン" />
+  <string id="msg_tz_bishkek" src="UTC+06:00 ビシュケク" />
+  <string id="msg_tz_blanc_sablon" src="UTC-04:00 ブラン・サブロン" />
+  <string id="msg_tz_bogota" src="UTC-05:00 ボゴタ" />
+  <string id="msg_tz_bratislava" src="UTC+01:00 ブラチスラバ" />
+  <string id="msg_tz_brisbane" src="UTC+10:00 ブリスベン" />
+  <string id="msg_tz_brussels" src="UTC+01:00 ブリュッセル" />
+  <string id="msg_tz_bucharest" src="UTC+02:00 ブカレスト" />
+  <string id="msg_tz_budapest" src="UTC+01:00 ブダペスト" />
+  <string id="msg_tz_buenos_aires" src="UTC-03:00 ブエノスアイレス" />
+  <string id="msg_tz_cairo" src="UTC+02:00 カイロ" />
+  <string id="msg_tz_calcutta" src="UTC+05:30 カルカッタ" />
+  <string id="msg_tz_caracas" src="UTC-04:30 カラカス" />
+  <string id="msg_tz_casablanca" src="UTC+00:00 カサブランカ" />
+  <string id="msg_tz_central_america" src="UTC-06:00 中央アメリカ" />
+  <string id="msg_tz_central_time_us_canada" src="UTC-06:00 中央標準時 (米国およびカナダ)" />
+  <string id="msg_tz_chihuahua" src="UTC-07:00 チワワ" />
+  <string id="msg_tz_coordinated_universal_time_minus02" src="UTC-02:00 協定世界時-02" />
+  <string id="msg_tz_copenhagen" src="UTC+01:00 コペンハーゲン" />
+  <string id="msg_tz_damascus" src="UTC+02:00 ダマスカス" />
+  <string id="msg_tz_darwin" src="UTC+09:30 ダーウィン" />
+  <string id="msg_tz_dhaka" src="UTC+06:00 ダッカ" />
+  <string id="msg_tz_dublin" src="UTC+00:00 ダブリン" />
+  <string id="msg_tz_eastern_time_us_canada" src="UTC-05:00 東部標準時 (米国およびカナダ)" />
+  <string id="msg_tz_guadalajara" src="UTC-06:00 グアダラハラ" />
+  <string id="msg_tz_hawaii" src="UTC-10:00 ハワイ" />
+  <string id="msg_tz_helsinki" src="UTC+02:00 ヘルシンキ" />
+  <string id="msg_tz_hong_kong" src="UTC+08:00 香港" />
+  <string id="msg_tz_independent_state_of_samoa" src="UTC+13:00 サモア独立国" />
+  <string id="msg_tz_istanbul" src="UTC+02:00 イスタンブール" />
+  <string id="msg_tz_jerusalem" src="UTC+02:00 エルサレム" />
+  <string id="msg_tz_johannesburg" src="UTC+02:00 ヨハネスブルグ" />
+  <string id="msg_tz_kabul" src="UTC+04:30 カブール" />
+  <string id="msg_tz_karachi" src="UTC+05:00 カラチ" />
+  <string id="msg_tz_kathmandu" src="UTC+05:45 カトマンズ" />
+  <string id="msg_tz_kiev" src="UTC+02:00 キエフ" />
+  <string id="msg_tz_kuala_lumpur" src="UTC+08:00 クアラルンプール" />
+  <string id="msg_tz_kuwait_city" src="UTC+03:00 クウェート" />
+  <string id="msg_tz_la_paz" src="UTC-04:00 ラパス" />
+  <string id="msg_tz_lima" src="UTC-05:00 リマ" />
+  <string id="msg_tz_lisbon" src="UTC+00:00 リスボン" />
+  <string id="msg_tz_ljubljana" src="UTC+01:00 リュブリャナ" />
+  <string id="msg_tz_london" src="UTC+00:00 ロンドン" />
+  <string id="msg_tz_luxembourg" src="UTC+01:00 ルクセンブルク" />
+  <string id="msg_tz_madrid" src="UTC+01:00 マドリード" />
+  <string id="msg_tz_manama" src="UTC+03:00 マナーマ" />
+  <string id="msg_tz_manaus" src="UTC-04:00 マナウス" />
+  <string id="msg_tz_mexico_city" src="UTC-06:00 メキシコシティ" />
+  <string id="msg_tz_mid_atlantic" src="UTC-02:00 中央大西洋" />
+  <string id="msg_tz_midway_islands" src="UTC-11:00 ミッドウェー諸島" />
+  <string id="msg_tz_minsk" src="UTC+03:00 ミンスク" />
+  <string id="msg_tz_monaco" src="UTC+01:00 モナコ" />
+  <string id="msg_tz_monterrey" src="UTC-06:00 モンテレイ" />
+  <string id="msg_tz_moscow" src="UTC+03:00 モスクワ" />
+  <string id="msg_tz_mountain_time_us_canada" src="UTC-07:00 山地標準時 (米国およびカナダ)" />
+  <string id="msg_tz_muscat" src="UTC+04:00 マスカット" />
+  <string id="msg_tz_newfoundland" src="UTC-03:30 ニューファンドランド" />
+  <string id="msg_tz_nicosia" src="UTC+02:00 ニコシア" />
+  <string id="msg_tz_noumea" src="UTC+11:00 ヌメア" />
+  <string id="msg_tz_oslo" src="UTC+01:00 オスロ" />
+  <string id="msg_tz_pacific_time_us_canada" src="UTC-08:00 太平洋標準時 (米国およびカナダ)" />
+  <string id="msg_tz_panama_city" src="UTC-05:00 パナマシティ" />
+  <string id="msg_tz_paris" src="UTC+01:00 パリ" />
+  <string id="msg_tz_perth" src="UTC+08:00 パース" />
+  <string id="msg_tz_prague" src="UTC+01:00 プラハ" />
+  <string id="msg_tz_puerto_rico" src="UTC-04:00 プエルトリコ" />
+  <string id="msg_tz_quito" src="UTC-05:00 キト" />
+  <string id="msg_tz_reykjavik" src="UTC+00:00 レイキャビク" />
+  <string id="msg_tz_riga" src="UTC+02:00 リガ" />
+  <string id="msg_tz_rio_de_janeiro" src="UTC-03:00 リオデジャネイロ" />
+  <string id="msg_tz_riyadh" src="UTC+03:00 リヤド" />
+  <string id="msg_tz_rome" src="UTC+01:00 ローマ" />
+  <string id="msg_tz_san_jose" src="UTC-06:00 サンホセ (コスタリカ)" />
+  <string id="msg_tz_san_marino" src="UTC+01:00 サンマリノ" />
+  <string id="msg_tz_santiago" src="UTC-04:00 サンティアゴ" />
+  <string id="msg_tz_sao_paulo" src="UTC-03:00 サンパウロ" />
+  <string id="msg_tz_sarajevo" src="UTC+01:00 サラエボ" />
+  <string id="msg_tz_seoul" src="UTC+09:00 ソウル" />
+  <string id="msg_tz_singapore" src="UTC+08:00 シンガポール" />
+  <string id="msg_tz_skopje" src="UTC+01:00 スコピエ" />
+  <string id="msg_tz_sofia" src="UTC+02:00 ソフィア" />
+  <string id="msg_tz_stockholm" src="UTC+01:00 ストックホルム" />
+  <string id="msg_tz_suva" src="UTC+12:00 スバ" />
+  <string id="msg_tz_sydney" src="UTC+10:00 シドニー" />
+  <string id="msg_tz_taipei" src="UTC+08:00 台北" />
+  <string id="msg_tz_tallinn" src="UTC+02:00 タリン" />
+  <string id="msg_tz_tashkent" src="UTC+05:00 タシケント" />
+  <string id="msg_tz_tbilisi" src="UTC+04:00 トビリシ" />
+  <string id="msg_tz_tehran" src="UTC+03:30 テヘラン" />
+  <string id="msg_tz_tijuana" src="UTC-08:00 ティファナ" />
+  <string id="msg_tz_tirana" src="UTC+01:00 ティラナ" />
+  <string id="msg_tz_tokyo" src="UTC+09:00 東京" />
+  <string id="msg_tz_tunis" src="UTC+01:00 チュニス" />
+  <string id="msg_tz_vaduz" src="UTC+01:00 ファドゥーツ" />
+  <string id="msg_tz_valletta" src="UTC+01:00 バレッタ" />
+  <string id="msg_tz_vienna" src="UTC+01:00 ウィーン" />
+  <string id="msg_tz_vilnius" src="UTC+02:00 ビリニュス" />
+  <string id="msg_tz_warsaw" src="UTC+01:00 ワルシャワ" />
+  <string id="msg_tz_wellington" src="UTC+12:00 ウェリントン" />
+  <string id="msg_tz_windhoek" src="UTC+01:00 ウィントフック" />
+  <string id="msg_tz_yerevan" src="UTC+04:00 エレバン" />
+  <string id="msg_tz_zagreb" src="UTC+01:00 ザグレブ" />
+  <string id="0x5FF1D56C" src="入力したサインインID(Eメールアドレス)でPlayStation™Networkをご利用になるには、追加で情報の登録が必要です。&#xA;パソコンで以下のWebサイトでサインインし、指示に従って手続きしてください。&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0x086B25D1" src="利用する" />
+  <string id="msg_yyyy" src="年" />
+</stringset>

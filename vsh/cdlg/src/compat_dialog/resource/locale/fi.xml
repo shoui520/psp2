@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_analog_mode" src="Analogitila" />
+  <string id="0x56B19917" src="Jos käytettävä ohjelmisto ei tue [Analogitila]-asetusta, valitse [Digitaalitila]." />
+  <string id="msg_assign_buttons" src="Määrityspainikkeet" />
+  <string id="msg_assign_controllers" src="Määritä ohjaimet" />
+  <string id="msg_assign_left_stick" src="Määritä vasen sauva" />
+  <string id="msg_assign_rear_touch_pad" src="Määritä takakosketusalue" />
+  <string id="0x4C8E569B" src="Voit käyttää takakosketusalueen neljää aluetta samalla tavalla kuin PlayStation®-järjestelmän ohjaimen L1/R1/L2/R2/L3/R3-näppäimiä.&#xA;Valitse alue, jota haluat käyttää näppäimenä." />
+  <string id="0x01C0F9D7" src="Voit käyttää kosketusnäytön neljää kulmaa samalla tavalla kuin PlayStation®-järjestelmän ohjaimen näppäimiä.&#xA;Valitse kulma, jota haluat käyttää näppäimenä." />
+  <string id="0xD0ADBD4F" src="Määritä kosketusnäyttö" />
+  <string id="0x4E12E3E6" src="Voit käyttää kosketusnäytön neljää kulmaa samalla tavalla kuin PSP™-järjestelmän näppäimiä.&#xA;Valitse kulma, jota haluat käyttää näppäimenä." />
+  <string id="msg_bilinear_filtering" src="Bilineaarinen suodatus" />
+  <string id="msg_camera" src="Kamera" />
+  <string id="0x1FC6848D" src="Tyhjennä" />
+  <string id="msg_color_space_psp" src="Väriavaruus (PSP™-järjestelmä)" />
+  <string id="msg_controller_settings" src="Ohjainasetukset" />
+  <string id="0xE64A01AB" src="Voit käyttää tämän järjestelmän näppäimiä samalla tavalla kuin PlayStation® -järjestelmän ohjaimen näppäimiä. Voit käyttää myös takakosketuslevyä L2-, R2-, L3- ja R3-näppäimien sijaan." />
+  <string id="0xC8DE6122" src="Ohjain %1" />
+  <string id="msg_copying_saved_data" src="セーブデータをコピー中です..." />
+  <string id="msg_custom" src="Mukautettu" />
+  <string id="0x2BD67D6B" src="PSP™Game-ohjelmistoilla luodut kappaleet, kuvat ja videot on tallennettu muistikortille kaikkien PSP™Game-ohjelmistojen tietoina. Jos kytket tämän asetuksen päälle, kaikki tällainen sisältö poistetaan joka kerta, kun käynnistät jonkin PSP™Game-ohjelmiston.&#xA;* Huomaa, että kappaleita, kuvia ja videoita, jotka on tallennettu kohteisiin [Musiikki], [Valokuvat] ja [Videot], ei poisteta." />
+  <string id="msg_delete_pspgame_stored_content" src="Poista PSP™Game-muotoinen tallennettu sisältö" />
+  <string id="0xEFD60057" src="Tämä tallennettu tieto poistetaan." />
+  <string id="msg_digital_mode" src="Digitaalitila" />
+  <string id="msg_disc_load_speed" src="Levyn latausnopeus" />
+  <string id="0xFC100BE4" src="Joissain peleissä tämän ominaisuuden vaikutusta voi olla vaikea havaita tai nopeaa levyn latausta ei välttämättä tueta. Valitse tässä tapauksessa [Normaali]." />
+  <string id="msg_do_not_use" src="Älä käytä" />
+  <string id="0x73F8B20B" src="Näitä tallennettuja tietoja ei voitu poistaa." />
+  <string id="0x20932BA7" src="Näitä tallennettuja tietoja ei voitu tuoda." />
+  <string id="0xC1DD3600" src="Muistikorttia ei voida käyttää." />
+  <string id="0x073B4655" src="Tämän sovelluksen käyttöä ei sallita lapsilukkoasetusten vuoksi." />
+  <string id="0x832192AF" src="Virtuaalisessa Memory Card -muistikortissa ei ole vapaita muistilohkoja." />
+  <string id="0x70DF988C" src="Virtuaalinen Memory Card -muistikortti on vioittunut." />
+  <string id="0x18FFFC08" src="Virtuaalista Memory Card -muistikorttia ei voida käyttää." />
+  <string id="msg_fast" src="Nopea" />
+  <string id="msg_front" src="Etupuoli" />
+  <string id="msg_full" src="Täysi" />
+  <string id="msg_hint" src="Vihje" />
+  <string id="0x46394767" src="Jos painat PS-näppäintä ja pidät sitä painettuna, kun käytät PlayStation®-muotoisia ohjelmistoja, pikavalikko ilmestyy näytölle ja voit muokata asetuksia [Asetukset]." />
+  <string id="0xAE65C7CD" src="Jos painat PS-näppäintä ja pidät sitä painettuna, kun käytät PSP™Game-ohjelmistoja, pikavalikko ilmestyy näytölle ja voit muokata asetuksia [Asetukset]." />
+  <string id="0x6DA73638" src="Tuo" />
+  <string id="msg_keep_proportions" src="Säilytä mittasuhteet" />
+  <string id="0xE7C17E0B" src="Memory Card -työkalu" />
+  <string id="0xD65F6E3D" src="Tämä Memory Card -muistikortti on nyt korttipaikassa %1." />
+  <string id="msg_normal" src="Normaali" />
+  <string id="0xF35D0E8D" src="Huomaa, että analogitilassa vasemmalle sauvalle määritetyt näppäimet on poistettu käytöstä." />
+  <string id="0xDD63221B" src="Huomaa, että analogitilassa vasemmalle ja oikealle sauvalle määritetyt näppäimet on poistettu käytöstä." />
+  <string id="msg_nrml" src="Normaali" />
+  <string id="msg_original" src="Alkuperäinen" />
+  <string id="msg_other_settings" src="Muut asetukset" />
+  <string id="msg_plus1" src="+1" />
+  <string id="msg_plus2" src="+2" />
+  <string id="0xD50604BC" src="この設定は、PSボタンを押し続けてクイックメニューを表示し、[Asetukset] &gt; [Memory Card -työkalu]であとで変更できます。" />
+  <string id="0xCE4DEDE8" src="差込口1をメモリーカードからPocketStation™に変更しますか？&#xA;&#xA;PocketStation™に変更すると、以下のことができます。" />
+  <string id="0x00631A41" src="PlayStation®とPocketStation™でデータをやり取りする。" />
+  <string id="0x14227099" src="ゲームをPocketStation™にダウンロードする。" />
+  <string id="0x5D3813FE" src="PocketStation™をメモリーカードとして使う。" />
+  <string id="0x006A5F82" src="差込口1をメモリーカードからPocketStation™に変更しました。&#xA;&#xA;差込口1のメモリーカードのセーブデータをPocketStation™にコピーしますか？&#xA;&#xA;セーブデータのコピーはあとでもできます。PSボタンを押し続けてクイックメニューを表示し、[設定] &gt; [メモリーカード管理]を選んでください。" />
+  <string id="0x3BEB9104" src="PocketStation™を並べて表示する" />
+  <string id="0xC3426E99" src="いいえ" />
+  <string id="0x16FE7B5E" src="差込口1のPocketStation™です。" />
+  <string id="0xDC5D73BA" src="メモリーカードに変更する" />
+  <string id="0x0B8E9ABD" src="PocketStation™に変更する" />
+  <string id="0xB3756864" src="はい" />
+  <string id="msg_pocketstation" src="PocketStation™" />
+  <string id="msg_rear" src="Takapuoli" />
+  <string id="msg_reset_game" src="Nollaa peli" />
+  <string id="0x39539A5B" src="Peli nollataan." />
+  <string id="0xE09DA907" src="Nykyinen peli nollataan ja levy %1 käynnistetään." />
+  <string id="msg_right_stick" src="Oikea sauva" />
+  <string id="0xA797D183" src="Haluatko tallentaa tämän kuvakaappauksen muistikortille?" />
+  <string id="msg_saving_pls_wait" src="Tallennetaan...&#xA;Odota hetki." />
+  <string id="msg_screen_mode" src="Näyttötapa" />
+  <string id="msg_screenshot" src="Kuvakaappaus" />
+  <string id="msg_select_button" src="Valitse näppäin." />
+  <string id="0x2BB38947" src="Nykyinen levy on levy %1.&#xA;Valitse levy, jota haluat käyttää pelin nollaamisen jälkeen." />
+  <string id="0x2D5D9886" src="Nykyinen levy on levy %1.&#xA;Valitse levy, johon haluat vaihtaa." />
+  <string id="0x745920F7" src="Vaihdetaan levyyn %1.&#xA;Jos peli ei kehottanut vaihtamaan levyä, et ehkä pysty jatkamaan pelaamista.&#xA;Haluatko jatkaa?" />
+  <string id="msg_settings" src="Asetukset" />
+  <string id="0x9918811E" src="Vakio" />
+  <string id="msg_switch_discs" src="Vaihda levyä" />
+  <string id="0xC9FBAEA6" src="Ei voi vaihtaa levyä.&#xA;Peli ei kehottanut vaihtamaan levyä. Jos haluat käynnistää pelin eri levyllä, valitse [Nollaa peli]." />
+  <string id="0xDC48BDF1" src="Ei voi vaihtaa levyä.&#xA;Jos haluat käynnistää pelin eri levyllä, valitse [Nollaa peli]." />
+  <string id="0xBA0FB414" src="Vaihda tilaa" />
+  <string id="msg_this_saveddata_overwrite_conf" src="Haluatko kirjoittaa tallennetun tiedon päälle?" />
+  <string id="msg_volume_adjustment" src="Äänenvoimakkuuden säätö" />
+  <string id="msg_zoom" src="Suurennos" />
+  <string id="0xBA385291" src="-" />
+  <string id="0x46C3F08C" src="" />
+  <string id="0x94E12371" src="" />
+  <string id="0xAE839285" src="" />
+  <string id="0x13C6DBDA" src=" " />
+  <string id="0x035E6E92" src="&#xA;" />
+  <string id="0x6B46F095" src=" " />
+  <string id="0x63E6BB15" src=" " />
+  <string id="0xE605C570" src="-" />
+  <string id="0x4B17F812" src="" />
+  <string id="0xAD402B43" src="" />
+  <string id="0x147AEFFB" src="" />
+  <string id="0xF48E0C1E" src="" />
+  <string id="0x07F40832" src="" />
+  <string id="0xDAE47455" src="" />
+  <string id="0x1D92234A" src="" />
+  <string id="0x1DB888B8" src="" />
+  <string id="0xF67ACA92" src="" />
+  <string id="0x74FB776D" src="" />
+  <string id="0xB8025C4F" src="" />
+  <string id="0x67EBEDB8" src="" />
+  <string id="0xDC2628F1" src="" />
+  <string id="0xBB46EE36" src="" />
+  <string id="0xD67F4B27" src="" />
+  <string id="0x2C0A39D3" src="" />
+  <string id="0xC7FAD127" src="" />
+  <string id="0x209E586F" src="" />
+  <string id="0xAD86EA1C" src="" />
+  <string id="0xA394A863" src="" />
+  <string id="0xEB5AD064" src="" />
+  <string id="0xB2161CF7" src="" />
+  <string id="0x45C0565B" src="" />
+  <string id="0x0A3AD465" src="" />
+  <string id="0xC6143009" src="" />
+  <string id="0xDE77A9AC" src="" />
+  <string id="0xE691B4BE" src="" />
+  <string id="0x9A537BAA" src="" />
+  <string id="0xC82DCC1A" src="" />
+  <string id="0xF0D12EE2" src="" />
+  <string id="0xBE7E0B43" src="-" />
+  <string id="0xB4F2BB7C" src=":" />
+  <string id="0xB7BCDBE6" src="" />
+  <string id="0x90AB32AC" src="Pocket Station" />
+  <string id="0xA958E04E" src="PS画面に戻る" />
+  <string id="0x6293972C" src="" />
+</stringset>

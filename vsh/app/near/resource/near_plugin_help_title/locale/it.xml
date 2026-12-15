@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x14258F7F" src="Browser per Internet" />
+  <string id="0x8C1E0C5C" src="Guida" />
+  <string id="msg_near_check_mark" src="Simbolo di spunta" />
+  <string id="0xF94F303E" src="Simbolo &quot;!&quot;" />
+  <string id="msg_near_game_icon" src="Icona del gioco" />
+  <string id="0xCF1A4775" src="Livello di gradimento" />
+  <string id="0x1CD51E94" src="Rappresenta il livello di gradimento medio dei giocatori. Il livello di gradimento indica l'apprezzamento dei giocatori per quel gioco." />
+  <string id="0x94F8FAC5" src="È visualizzato accanto ai giochi che possiedi." />
+  <string id="0x8E508330" src="È visualizzato accanto a giochi che hai scoperto per la prima volta." />
+  <string id="0x5D032341" src="Tocca per iniziare a giocare." />
+  <string id="0x13BD174B" src="Tocca per avviare il browser Internet e cercare un gioco." />
+  <string id="0xE6B159AF" src="Visualizza il numero di persone nei dintorni che stanno giocando al gioco." />
+  <string id="0xD0BE1484" src="Permette di vedere l'opinione dei giocatori che hanno giocato al gioco." />
+  <string id="0xBE8D3868" src="Tocca per visualizzare le emoticon di persone che hai incontrato." />
+  <string id="0x538EE0C4" src="Tocca per visualizzare le emoticon di persone con cui hai giocato in PlayStation®Network." />
+  <string id="0xDEAD7FEB" src="Tocca per visualizzare le emoticon dei tuoi amici." />
+  <string id="0x888B93C9" src="Tocca per andare a PlayStation®Store e visualizzare informazioni sul gioco." />
+  <string id="msg_near_number_of_people_playing" src="Persone in gioco" />
+  <string id="0xACA4E230" src="Voce dei giocatori" />
+  <string id="0x09C00D56" src="Amici" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

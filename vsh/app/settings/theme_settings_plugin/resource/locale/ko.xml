@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copyright_protection_information_invalid" src="저작권 보호 정보가 올바르지 않습니다." />
+  <string id="msg_default" src="오리지널" />
+  <string id="msg_enter_edit_mode" src="편집 모드 들어가기" />
+  <string id="0x72D8731D" src="이 콘텐츠는 이용하실 수 없습니다.&#xA;이 콘텐츠의 소유자는 다른 플레이어입니다." />
+  <string id="msg_error_low_system_memory" src="시스템 메모리가 부족합니다." />
+  <string id="msg_error_unsupported_file" src="본 기기가 대응하지 않는 파일입니다." />
+  <string id="msg_home_screen_backgrounds" src="홈 화면의 배경" />
+  <string id="0xC6ED3F28" src="홈 화면에서 편집 모드로 들어가면 각 페이지의 배경을 변경할 수 있습니다." />
+  <string id="msg_information" src="정보" />
+  <string id="0xC0C88A6D" src="PlayStation®Store에서 찾기" />
+  <string id="msg_name" src="이름" />
+  <string id="msg_provider" src="제공자" />
+  <string id="0xBD1E674B" src="이미지" />
+  <string id="msg_size" src="크기" />
+  <string id="msg_start_screen" src="시작 화면" />
+  <string id="msg_theme" src="테마" />
+  <string id="msg_theme_background" src="테마 &amp; 배경" />
+  <string id="0xF45047E9" src="이 테마를 삭제합니다." />
+  <string id="msg_updated" src="갱신일" />
+  <string id="msg_version" src="버전" />
+</stringset>

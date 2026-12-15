@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD2344581" src="所謂行動，是您與好友在PlayStation®產品上的各種行動（通過遊戲關卡或獲得獎盃、購買商品等）的記錄。" />
+  <string id="msg_anyone" src="任何人" />
+  <string id="msg_do_not_share2" src="不公開" />
+  <string id="0x7BDF597D" src="（電子郵件位址）" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xE788934E" src="若要登入，請先設定您的資訊公開範圍。" />
+  <string id="msg_friends_of_friends" src="好友的好友為止" />
+  <string id="msg_friends_only" src="好友為止" />
+  <string id="msg_privacy_settings" src="私隱設定" />
+  <string id="0xE2847E60" src="輸入登入資訊" />
+  <string id="msg_share_activities" src="公開行動" />
+  <string id="msg_share_friends_list" src="公開好友名單" />
+  <string id="msg_signin_id" src="登入ID" />
+  <string id="msg_signin_psn" src="登入PlayStation™Network" />
+</stringset>

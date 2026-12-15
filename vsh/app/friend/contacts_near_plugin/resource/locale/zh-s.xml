@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB44F45FD" src="匹配度" />
+  <string id="0x2127C128" src="目前为止的记录" />
+  <string id="0x3FCD675F" src="擦身而过的次数" />
+  <string id="0xCF1A4775" src="喜爱程度" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x95FCD201" src="您的设定为不公开在线ID。&#xA;&#xA;若公开在线ID，可寻找道具及附近的玩家。&#xA;您随时可进入&quot;near&quot;的[设定]画面变更在线ID的公开设定。" />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="最近与您擦身而过的位置" />
+  <string id="0x07D242F6" src="%1的地点" />
+  <string id="msg_near_mile" src="mile" />
+  <string id="msg_near_miles" src="miles" />
+  <string id="0x6F56903F" src="次" />
+  <string id="0xABB3B545" src="最近游玩的游戏" />
+  <string id="msg_near_recently_visited_locations" src="最近到过的地点" />
+  <string id="0x4302EB8F" src="次" />
+</stringset>

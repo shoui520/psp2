@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB44F45FD" src="Yhteensopivuus" />
+  <string id="0x2127C128" src="Tähänastiset löydöt:" />
+  <string id="0x3FCD675F" src="Kohtausten määrä:" />
+  <string id="0xCF1A4775" src="Lämpöarvo" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x95FCD201" src="Online-tunnuksesi ei ole tällä hetkellä julkinen. &#xA;&#xA;Jos haluat asettaa online-tunnuksesi julkiseksi, voit löytää pelitavaroita ja katsella muita lähistöllä olevia pelaajia.&#xA;Voit tehdä online-tunnuksestasi julkisen &quot;near&quot;-sovelluksen Asetukset-näytössä. " />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="Viimeisin kohtaussijainti:" />
+  <string id="0x07D242F6" src="Sijainti %1" />
+  <string id="msg_near_mile" src="maili" />
+  <string id="msg_near_miles" src="mailia" />
+  <string id="0x6F56903F" src="kerran" />
+  <string id="0xABB3B545" src="Pelihistoria" />
+  <string id="msg_near_recently_visited_locations" src="Hiljattain käydyt sijainnit:" />
+  <string id="0x4302EB8F" src="kertaa" />
+</stringset>

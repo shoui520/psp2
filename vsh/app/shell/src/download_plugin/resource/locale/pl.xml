@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_content_download_conf" src="Czy chcesz anulować pobieranie?" />
+  <string id="msg_cancel_download_conf" src="Czy chcesz anulować to pobieranie?" />
+  <string id="msg_close_following_application" src="Następująca aplikacja zostanie zamknięta." />
+  <string id="0x7F4A477F" src="Aby pobrać element, przejdź do obszaru [Lista pobierania]." />
+  <string id="0x79FFD62E" src="Do pobrania zawartości jest wymagane połączenie Wi-Fi." />
+  <string id="msg_downloading" src="Pobieranie..." />
+  <string id="msg_downloading_notice" src="Pobieranie...&#xA;Nie wyjmuj karty PS Vita." />
+  <string id="0xC5A15D9D" src="Nie można pobrać zawartości.&#xA;Włóż kartę PS Vita, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0xD09E6F9D" src="Nie można pobrać zawartości.&#xA;Do pobrania zawartości jest wymagane połączenie Wi-Fi." />
+  <string id="0x77F396A2" src="Nie można zainstalować pliku." />
+  <string id="0xBD7DC5C6" src="Nie można zainstalować pliku.&#xA;Nie udało się znaleźć aplikacji dla danych dodatkowe." />
+  <string id="0xA07D67EF" src="Nie można zainstalować pliku.&#xA;Włóż kartę PS Vita, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0xB80E5DBE" src="Przejdź do ekranu głównego, wybierz kolejno opcje [Ustawienia] &gt; [PlayStation™Network] &gt; [Aktywacja systemu], aktywuj ten system, a następnie zaktualizuj aplikację. Aplikację można zaktualizować, korzystając z ikony aktualizacji dostępnej na ekranie LiveArea™." />
+  <string id="0x351AC947" src="Nie można znaleźć aplikacji." />
+  <string id="0x1E313DB7" src="Po uruchomieniu aplikacji nastąpi instalacja danych dodatkowe.&#xA;Czy chcesz kontynuować?" />
+  <string id="0x8548139A" src="* Po zainstalowaniu danych dodatkowe będą one również dostępne dla innych aplikacji." />
+  <string id="msg_installing" src="Instalowanie..." />
+  <string id="msg_minutes_left_variable" src="Pozostało %1 min" />
+  <string id="0x07EBF66D" src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" />
+  <string id="msg_psm_runtime" src="Pakiet środowiska uruchomieniowego PSM" />
+  <string id="msg_seconds_left_variable" src="Pozostało %1 s" />
+  <string id="0x6C570743" src="Pobierz ponownie dane dodatkowe." />
+  <string id="0x6FC5BC4A" src="Aby zainstalować dane dodatkowe, należy wyświetlić ekran LiveArea™ aplikacji i uruchomić aplikację." />
+  <string id="msg_system_update" src="Aktualizacja systemu" />
+  <string id="msg_update_close_application_conf" src="Czy chcesz zamknąć aplikację i przeprowadzić aktualizację?" />
+</stringset>

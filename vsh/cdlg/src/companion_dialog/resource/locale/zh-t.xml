@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xBB6D6B9F" src="R2" />
+  <string id="0x1E4CC66E" src="L2" />
+  <string id="0xFB8108B4" src="1" />
+  <string id="0x3F7D3232" src="2" />
+  <string id="0x4E36E4D6" src="3" />
+  <string id="0x69117A85" src="4" />
+  <string id="0x189663DB" src="5" />
+  <string id="0xC723A3E4" src="6" />
+  <string id="0xF7E34160" src="7" />
+  <string id="0x562B297D" src="8" />
+  <string id="0xD67D67F2" src="9" />
+  <string id="0x08B09508" src="0" />
+  <string id="msg_back" src="返回" />
+  <string id="msg_connecting_ps4" src="正在連接PS4™……" />
+  <string id="msg_error_passcode_incorrect" src="通行碼錯誤。" />
+  <string id="0x6E34F330" src="無法在限時內與PS4™連線。" />
+  <string id="0x51BDE75D" src="無法登錄PS4™。" />
+  <string id="0xFAAB5B27" src="號碼錯誤。" />
+  <string id="0x8B81A07C" src="輸入了其他使用者的號碼。&#xA;請您登入PS4™，選擇[設定] &gt; [遙控遊玩連線設定] &gt; [登錄裝置]，將PS4™畫面上的號碼輸入至本主機。" />
+  <string id="msg_in_standby_mode" src="待命模式中" />
+  <string id="0x790CCC4F" src="請輸入登入PS4™的通行碼。" />
+  <string id="0x8A5D28C3" src="無法登入PS4™。" />
+  <string id="0x7315D978" src="無法登入PS4™。&#xA;最多僅限4人同時登入PS4™。" />
+  <string id="msg_powered_on" src="電源已啟動" />
+  <string id="0x48C77813" src="請在PS4™選擇[設定] &gt; [遙控遊玩連線設定] &gt; [登錄裝置]，並將顯示的號碼輸入以下空格內。" />
+  <string id="msg_register_vb" src="登錄" />
+  <string id="0xF83D2B89" src="正在登錄……" />
+  <string id="msg_searching_ps4" src="正在搜尋PS4™……" />
+  <string id="0x2042087F" src="找不到PS4™。" />
+  <string id="0x4DDF4C2E" src="請選擇要連線的PS4™。" />
+  <string id="0xE5F5677C" src="正在啟動PS4™的電源……" />
+  <string id="0xE9742534" src="請更新PS4™的系統軟件。" />
+</stringset>

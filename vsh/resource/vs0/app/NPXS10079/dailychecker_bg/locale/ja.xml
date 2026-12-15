@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="ダウンロードできませんでした。" id="msg_error_download" />
-  <string src="予約注文したコンテンツがダウンロードできるようになりました。" id="0x1783055C" />
-  <string src="トロフィー情報をサーバーと同期しました。" id="0x4352A51B" />
-  <string src="セーブデータをオンラインストレージにアップロードしました。" id="0xA3417EFA" />
-</stringset>

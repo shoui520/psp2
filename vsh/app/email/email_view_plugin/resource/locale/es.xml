@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="Agregar cuenta de correo electrónico" />
+  <string id="msg_all" src="Todo" />
+  <string id="msg_assign_folders" src="Asignar carpetas" />
+  <string id="msg_body_text" src="Texto" />
+  <string id="msg_clear_all" src="Borrar todo" />
+  <string id="msg_delete_message_conf" src="Los mensajes seleccionados se eliminarán." />
+  <string id="msg_deleting_notice" src="Eliminando...&#xA;No extraigas la tarjeta de memoria ni apagues el sistema." />
+  <string id="msg_email_accounts" src="Cuentas de correo electrónico" />
+  <string id="msg_error_delete_some_messages" src="No se han podido eliminar algunos mensajes." />
+  <string id="0x74B88089" src="No se pueden cargar más mensajes." />
+  <string id="msg_from" src="De" />
+  <string id="msg_inbox" src="Buzón de entrada" />
+  <string id="msg_mail_drafts" src="Borradores" />
+  <string id="msg_mail_sent" src="Enviados" />
+  <string id="msg_mc" src="Tarjeta de memoria" />
+  <string id="msg_minutes_left_variable" src="%1 minutos restantes" />
+  <string id="msg_move_to_inbox" src="Mover a [Buzón de entrada]" />
+  <string id="msg_no_email_account_add_email_account" src="Puedes enviar y recibir mensajes de correo electrónico en este sistema.&#xA;Agrega una cuenta de correo electrónico para usar la función de correo electrónico." />
+  <string id="msg_no_matching_results" src="No hay resultados de la búsqueda." />
+  <string id="msg_no_message" src="No hay mensajes." />
+  <string id="0xA38F1291" src="No hay mensajes en proceso de envío." />
+  <string id="0x2D833E2C" src="No hay más mensajes." />
+  <string id="msg_outbox" src="Buzón de salida" />
+  <string id="msg_search" src="Buscar" />
+  <string id="msg_seconds_left_variable" src="%1 segundos restantes" />
+  <string id="0x0A644EE1" src="Mover a" />
+  <string id="msg_server" src="Servidor" />
+  <string id="msg_settings" src="Ajustes" />
+  <string id="msg_subject" src="Asunto" />
+  <string id="msg_to" src="Para" />
+  <string id="msg_trash" src="Papelera" />
+</stringset>

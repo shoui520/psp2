@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x914564A1" src="このアプリケーションでの位置データの利用を許可しますか？" />
+  <string id="0x10601D30" src="年齢制限により、位置データの利用は許可されていません。" />
+  <string id="0x5AAF0082" src="あなたの国/地域では、位置データの利用は許可されていません。" />
+  <string id="0xE1FE3C09" src="ペアレンタルコントロールにより、位置データの利用は許可されていません。" />
+  <string id="0x0D3148F7" src="この機能は、本機ではご利用になれません。" />
+  <string id="msg_error_this_service_unavailable_your_country" src="このサービスはあなたの国/地域ではご利用になれません。" />
+  <string id="msg_location_data" src="位置データ" />
+  <string id="0xA1D4342B" src="位置データを利用するには、ホーム画面で[設定] &gt; [位置データ]を選んで、[位置データを利用する]をオンにしてください。&#xA;この設定を今すぐ変更しますか？" />
+  <string id="0xDF706CAA" src="この設定は、ホーム画面で[設定] &gt; [位置データ]を選ぶと変更できます。" />
+  <string id="msg_no" src="いいえ" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_this_application_location_data_guide" src="このアプリケーションは位置データを利用します。" />
+  <string id="msg_yes" src="はい" />
+</stringset>

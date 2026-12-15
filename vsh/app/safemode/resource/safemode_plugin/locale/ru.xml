@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Принимать" />
+  <string id="msg_back" src="Назад" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Аккумулятор разряжен.&#xA;Подключите адаптер переменного тока." />
+  <string id="0x341316A3" src="Аккумулятор разряжен.&#xA;Подключите блок питания и дождитесь зарядки батареи.&#xA;&#xA;Обновление начнется автоматически, когда уровень заряда будет достаточно высоким для выполнения обновления." />
+  <string id="msg_cancel_vb" src="Отмена" />
+  <string id="0xA3B857E9" src="Подсоедините беспроводной контроллер при помощи кабеля USB и нажмите кнопку PS." />
+  <string id="msg_connect_pc_internet" src="Подключите компьютер к Интернету." />
+  <string id="0xBBBB4C20" src="Подключите систему PS3™ к Интернету." />
+  <string id="0xF596DFBC" src="Подключите эту систему к компьютеру с помощью кабеля USB." />
+  <string id="msg_connect_system_ps3_usb" src="Подключите эту систему к системе PS3™ с помощью кабеля USB." />
+  <string id="0x08760540" src="Идет копирование файла обновления..." />
+  <string id="msg_detailed_information_sce_site" src="За подробностями обращайтесь на веб-сайт компании Sony Interactive Entertainment вашего региона." />
+  <string id="0xBCF367FF" src="" />
+  <string id="0x52611FF8" src="" />
+  <string id="msg_enter" src="Ввод" />
+  <string id="0xC7E36C83" src="Аккумулятор разряжен.&#xA;Необходимо подключить адаптер переменного тока и зарядить аккумулятор, прежде чем выполнять обновление." />
+  <string id="0xEF8264A0" src="Не удалось подключиться к компьютеру.&#xA;База данных для этой системы создается на компьютере." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Не удалось подключиться к компьютеру.&#xA;Проверьте, работает ли на компьютере Помощник управления данными.&#xA;Если Помощник управления данными работает, то в области уведомлений будет отображаться значок." />
+  <string id="msg_error_connect_ps3" src="Не удалось подключиться к системе PS3™." />
+  <string id="msg_error_connect_server" src="Не удалось подключиться к серверу." />
+  <string id="0x65E8C179" src="Произошла неустранимая ошибка.&#xA;Обратитесь в центр технической поддержки." />
+  <string id="msg_error_file_corrupted" src="Файл поврежден." />
+  <string id="msg_error_find_update_file" src="Нельзя найти файл обновления." />
+  <string id="0x3D51E1F3" src="Нельзя найти файл обновления для версии %1 или более поздней." />
+  <string id="0x97F5C722" src="Нет доступа к карте PS Vita." />
+  <string id="0x45CEF25C" src="Карта PS Vita не вставлена." />
+  <string id="msg_error_no_mc" src="Карта памяти не вставлена." />
+  <string id="msg_error_occurred" src="Произошла ошибка." />
+  <string id="msg_error_pc_disconnected" src="Компьютер был отключен." />
+  <string id="msg_error_ps3_disconnected" src="Система PS3™ была отключена." />
+  <string id="msg_error_server_connect_timeout" src="Не удалось подключиться к серверу в пределах заданного времени." />
+  <string id="msg_error_server_maintenance" src="В настоящее время сервер отключен для технического обслуживания." />
+  <string id="0xF91B07B7" src="Произошла серьезная ошибка системного программного обеспечения.&#xA;Эта система перезапустится." />
+  <string id="0x40A9F32D" src="Произошла ошибка системного программного обеспечения.&#xA;Система запущена в безопасном режиме.&#xA;&#xA;Чтобы устранить неполадку, выберите элемент в меню на следующем экране." />
+  <string id="msg_error_updatefile_wrong_region" src="Это системное программное обеспечение нельзя использовать в этой системе." />
+  <string id="msg_format_mc" src="Форматирование карты памяти" />
+  <string id="0xBFC9F606" src="Все данные на карте памяти будут удалены.&#xA;Продолжить?" />
+  <string id="0xC6EEDE60" src="Все данные на картах памяти (внутренней и съемной) будут удалены.&#xA;Продолжить?" />
+  <string id="0xA5B3C266" src="Идет форматирование...&#xA;Не извлекайте карту памяти и не выключайте питание системы." />
+  <string id="0x96F41016" src="Карта PS Vita извлечена." />
+  <string id="0x1B35862A" src="Если не принять условия пользовательского соглашения, то обновление будет невозможно.&#xA;Отменить обновление?" />
+  <string id="msg_new_updatefile_found" src="Имеется новая версия системного программного обеспечения." />
+  <string id="msg_next" src="Далее" />
+  <string id="msg_no" src="Нет" />
+  <string id="msg_not_accept" src="Не принимать" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_preparing" src="Идет подготовка..." />
+  <string id="0x119D4699" src="Реконструкция базы данных может занять несколько часов.&#xA;Продолжить?" />
+  <string id="0x39497B68" src="Необходима карта PS Vita с файлом обновления версии не ниже %1." />
+  <string id="msg_restore_system" src="Восстановить эту систему" />
+  <string id="msg_restore_system_conf" src="Для всех настроек будут восстановлены значения по умолчанию, и все данные в системном накопителе будут удалены.&#xA;Продолжить?" />
+  <string id="msg_restoring_notice" src="Идет восстановление...&#xA;Не выключайте питание системы." />
+  <string id="msg_safe_mode" src="Безопасный режим" />
+  <string id="0x206E7194" src="* Для работы с этим меню необходимо использовать кнопки этой системы." />
+  <string id="msg_safemode_rebuild_database" src="Реконструировать базу данных" />
+  <string id="msg_safemode_restart_system" src="Перезапустить эту систему" />
+  <string id="msg_system_update" src="Обновление системы" />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="Обновить системное программное обеспечение?&#xA;&#xA;Не выключайте систему во время установки. Это может привести к повреждению системы.&#xA;После запуска установки возврат к предыдущей версии системного программного обеспечения невозможен." />
+  <string id="msg_update_gc" src="Обновление с карты PS Vita" />
+  <string id="msg_update_latest_ver" src="Установлена самая последняя версия системного программного обеспечения." />
+  <string id="msg_update_new_features" src="Новые функции в версии %1" />
+  <string id="msg_update_pc" src="Обновить путем подключения к компьютеру" />
+  <string id="msg_update_ps3" src="Обновить путем подключения к системе PS3™" />
+  <string id="msg_update_system_software" src="Обновить системное программное обеспечение" />
+  <string id="msg_update_usb_storage" src="Обновить из накопителя USB" />
+  <string id="msg_update_usb_storage_guide" src="Подсоедините накопитель USB, содержащий файл обновления для версии %1 или более поздней.&#xA;Беспроводной контроллер можно удалить.&#xA;Файл обновления можно загрузить на веб-сайте Sony Interactive Entertainment." />
+  <string id="msg_update_vb" src="Обновление" />
+  <string id="msg_version_variable" src="Версия %1" />
+  <string id="msg_wait" src="Подождите..." />
+  <string id="msg_yes" src="Да" />
+</stringset>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x10601D30" src="Bruk av posisjonsdata er ikke tillatt på grunn av aldersgrense." />
+  <string id="0x5AAF0082" src="Bruken av posisjonsdata er ikke tillatt i ditt land/område." />
+  <string id="0xE1FE3C09" src="Bruk av posisjonsdata er ikke tillatt på grunn av foreldrekontroll." />
+  <string id="msg_location_data" src="Posisjonsdata" />
+  <string id="msg_location_data_info" src="Hvis du slår på denne innstillingen, tillater du bruk av posisjonsdata i de valgte programmene. Posisjonsdataene vil bli hentet fra GPS, Wi-Fi-tilgangspunkt og mobile nettverksbasestasjoner." />
+  <string id="msg_location_data_info_wifi" src="Hvis du slår på denne innstillingen, tillater du bruk av posisjonsdata i de valgte programmene. Posisjonsdataene vil bli hentet fra Wi-Fi-tilgangspunkt." />
+  <string id="msg_use_location_data" src="Bruk posisjonsdata" />
+</stringset>

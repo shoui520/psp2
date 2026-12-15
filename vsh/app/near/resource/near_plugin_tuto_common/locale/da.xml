@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Tilbage" />
+  <string id="0x1BE5079B" src=" Opdateringsknap" />
+  <string id="msg_near_skip" src="Spring over" />
+  <string id="0x2C2620C3" src="Dette er skemaet for de spil, der bliver spillet af andre spillere i nærheden." />
+  <string id="0x5E348B3E" src="Tap for at se spiloplysninger." />
+  <string id="0xF97FC646" src="Dette er skemaet over spil, som folk har spillet i alle de områder, du har besøgt. " />
+  <string id="0x1B5870E1" src="Se de spilgenstande, du har fundet her." />
+  <string id="0x6DA59F38" src="Del dit online-ID, og tap -opdateringsknappen for at finde spilgenstande." />
+  <string id="0x3CA49D44" src="Finde spilgenstande" />
+  <string id="0xB323C1DC" src="Se de spilgenstande, du har fundet." />
+  <string id="0x263BD6D3" src="Lås de spilgenstande, du vil gemme, så de ikke bliver slettet automatisk, når du løber tør for plads." />
+  <string id="0x9D4792F6" src="Låseknap" />
+  <string id="0x9B6661CD" src="Tap for at downloade spilgenstande" />
+  <string id="0xE57FE17D" src="Du kan starte spillet, når downloaden er afsluttet." />
+  <string id="0xAE26EB50" src="Start spillet" />
+  <string id="0xAA44D250" src="Få mere at vide om de spil, du er interesseret i, på PlayStation®Store" />
+  <string id="0xF1FBF74F" src="Gå til PlayStation®Store" />
+  <string id="0xEE99288D" src="Når du starter &quot;near&quot; for første gang, dukker der en vejledning op. Tap på &quot;Spring over&quot; for at ignorere den." />
+  <string id="0x351D12AE" src="Instruktioner om, hvordan du bruger &quot;near&quot;" />
+  <string id="0x0EB630B5" src="Tryk på -opdateringsknappen for at se dine naboers profiler og opdage og uploade spilgenstande." />
+  <string id="0x51559ADB" src="Tap på -opdateringsknappen for at prøve det nu!" />
+  <string id="0x9D91EB61" src="Spilgenstande, fundet med &quot;near&quot;, bliver gemt i &quot;Opdagelser.&quot; Tap på knappen for at se dem. " />
+  <string id="0xB072E062" src="Du har ikke fundet nogen spilgenstande endnu. Del dit online-ID, og opdatér for at komme i gang med at søge og uploade spilgenstande.." />
+  <string id="0x01DF75BC" src="Del dit online-ID med andre!" />
+  <string id="0xA1D751A8" src="Du kan vælge at dele dit online-ID ved at tappe her og gå til [Indstillinger &gt; Indstillinger for delinger &gt; Del Online-ID]" />
+  <string id="0xB3F83351" src="Du kan se oplysninger om de steder, du har været, i Ude-i-verden-oversigten." />
+  <string id="0x85D07688" src="Tap for at se, hvilke spillere og spil, der er i nærheden af dig." />
+  <string id="0xD4A71F94" src="I &quot;near&quot; kan du vurdere de spil, du har spillet ved hjælp af humørikoner, og se, hvilke humørikoner andre har brugt. " />
+  <string id="0xD462BFC7" src="Del dit online-ID for at se, hvad andre spillere  synes om de forskellige spil." />
+  <string id="0x7C8E0033" src="Se, hvad andre synes." />
+  <string id="0x9983BCE0" src="Find flere oplysninger om de spil, du er interesseret i, på PlayStation®Store eller på internettet." />
+  <string id="0xB33103F4" src="Gå til PlayStation®Store" />
+  <string id="0xB24C8334" src="Fortæl andre, hvad du synes om spil ved at vurdere dem med humørikoner." />
+  <string id="0xADDF946C" src="Vælg nogle humørikoner!" />
+  <string id="0xCBE3DABD" src="Et spils Buzz-rang ændrer sig afhængigt af, hvor længe og hvor mange gange spillet er blevet spillet." />
+  <string id="0xA8B0FA5B" src="Du kan finde andre spillere og spilgenstande i dit område ved at dele dit online-ID." />
+  <string id="0x12A4C6F7" src="Tap skemaknappen for at se ranglisterne for dette område." />
+  <string id="0x531EC8E7" src="Vil du springe over denne vejledning?" />
+  <string id="0x63975B5F" src="Spring over?" />
+  <string id="0x467081A6" src="Hvis du vil se vejledningen igen, skal du vælge &quot;Vis vejledningen igen&quot; under indstillingerne for &quot;near&quot;." />
+  <string id="0x634BD152" src="Ser vejledningen igen" />
+  <string id="0x2EDC1DB8" src="Velkommen til &quot;near&quot;!" />
+  <string id="0xAE7F96D2" src="&quot;near&quot; er en applikation, som du kan bruge for at se, hvilke spil andre spiller omkring dig." />
+  <string id="0x594F5C2D" src="Hvad er &quot;near?&quot;" />
+  <string id="0x64FBD016" src="Du kan se spilskemaer, hvem der spiller samme spil og finde spilgenstande til de spil, som du spiller." />
+  <string id="0x8ECC7891" src="Hvad kan jeg med &quot;near&quot;?" />
+  <string id="0xD416B70A" src="Når du er Ude-i-verden, kan du se, hvilke spil der er populære i det område." />
+  <string id="0x48B675A8" src="Skemaet for denne position" />
+  <string id="0xA232247B" src="Du kan også se profiler for de spillere, der har været samme sted." />
+  <string id="0x0B5714ED" src="I &quot;near&quot; kan du vurdere de spil, du har spillet ved hjælp af humørikoner. Du kan se hvilke humørikoner andre har brugt. " />
+  <string id="0x50B41EDE" src="Du kan også finde spilgenstande, der kan bruges i spillet." />
+  <string id="0x989A4B36" src="Hvis du anvender &quot;near&quot; og støder på noget, du ikke forstår, kan du finde detaljerede forklaringer om applikationen i hjælpemenuen." />
+  <string id="0x31A38F22" src="Hjælpen er lige i nærheden!" />
+  <string id="msg_next" src="Næste" />
+</stringset>

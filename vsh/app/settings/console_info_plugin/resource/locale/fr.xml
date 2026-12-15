@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow_media_forwarding_other_devices" src="Autoriser le transfert de médias depuis d'autres périphériques" />
+  <string id="msg_application" src="Application" />
+  <string id="msg_application_update_file_download" src="Téléchargement fichier de mise à jour pour application" />
+  <string id="msg_auto_start_settings" src="Paramètres de démarrage automatique" />
+  <string id="msg_auto_start_settings_info" src="Définit les applications et les fonctionnalités qui démarrent automatiquement. Si vous désactivez l'un des éléments affichés, il ne démarrera plus automatiquement." />
+  <string id="msg_capacity" src="Capacité" />
+  <string id="0xD9C87BDD" src="Le système va fermer toutes les applications en cours d'utilisation afin de tenir compte des modifications apportées à vos paramètres.&#xA;Continuer ?" />
+  <string id="msg_checking" src="Vérification en cours..." />
+  <string id="msg_close_applications_conf" src="Le système va fermer toutes les applications en cours d'utilisation.&#xA;Continuer ?" />
+  <string id="msg_date" src="Date" />
+  <string id="msg_delete_passcode" src="Supprimer le code" />
+  <string id="msg_delete_passcode_conf" src="Le code va être supprimé." />
+  <string id="msg_delete_psm_runtime_conf" src="Le paquet exécutable PSM va être supprimé." />
+  <string id="msg_download" src="Téléchargement" />
+  <string id="msg_error_code" src="Code d'erreur" />
+  <string id="0x162E8F16" src="Le téléchargement a échoué.&#xA;Aucun téléchargement supplémentaire possible pour le moment. Veuillez patienter avant de réessayer." />
+  <string id="0x14CAE26F" src="Le téléchargement a échoué.&#xA;Espace libre insuffisant sur la carte mémoire. Libérez au moins %1 sur la carte mémoire, puis essayez de relancer le téléchargement." />
+  <string id="msg_error_history" src="Historique des erreurs" />
+  <string id="msg_error_no_mc" src="Aucune carte mémoire insérée." />
+  <string id="msg_failed" src="Échec" />
+  <string id="msg_free_space" src="Espace libre" />
+  <string id="msg_hdmi_device_link" src="Activer le lien de périphérique HDMI" />
+  <string id="msg_iccid" src="ICCID" />
+  <string id="msg_imei" src="IMEI" />
+  <string id="msg_intellectual_property_notices" src="Avis de propriété intellectuelle" />
+  <string id="msg_mac_address" src="Adresse MAC" />
+  <string id="msg_mac_address_lan" src="Adresse MAC (câble réseau (LAN))" />
+  <string id="0x88949CE2" src="Adresse MAC (Wi-Fi)" />
+  <string id="0xF9149E84" src="Gestion du contenu sur carte mémoire" />
+  <string id="msg_mc" src="Carte mémoire" />
+  <string id="msg_media_forwarding_settings" src="Paramètres de transfert de médias" />
+  <string id="msg_message" src="Message" />
+  <string id="0x7D9EEEB2" src="1 minute" />
+  <string id="msg_minutes_variable" src="%1 minutes" />
+  <string id="msg_mobile_network" src="Réseau mobile" />
+  <string id="msg_nat_type" src="Type NAT" />
+  <string id="msg_no_history" src="Aucun historique." />
+  <string id="0xB7548437" src="Téléchargement impossible depuis ce système." />
+  <string id="0xAF524F0E" src="1 jour" />
+  <string id="0x3A1A5491" src="1 heure" />
+  <string id="msg_passcode" src="Code" />
+  <string id="msg_phone_number" src="Numéro de téléphone" />
+  <string id="0xF0C10BDE" src="Préparation du téléchargement...&#xA;Merci de patienter." />
+  <string id="msg_psm_runtime" src="Paquet exécutable PSM" />
+  <string id="0x71577CCC" src="Téléchargement du fichier de mise à jour du paquet exécutable PSM...&#xA;Vous pouvez vérifier la progression du téléchargement dans la liste des notifications." />
+  <string id="0x86A9B626" src="La version la plus récente du paquet exécutable PSM est déjà installée." />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x4E499760" src="Une nouvelle version du paquet exécutable PSM est disponible.&#xA;La mise à jour va démarrer." />
+  <string id="0x6E21B39D" src="Le fichier de mise à jour du paquet exécutable PSM a été téléchargé." />
+  <string id="msg_remote_start" src="Autoriser l'activation de ce système depuis le réseau" />
+  <string id="msg_reset_date" src="Dernière réinitialisation" />
+  <string id="msg_reset_vb" src="Réinitialiser" />
+  <string id="0x9276B07D" src="PlayStation®4, PlayStation®3, PSP™ (PlayStation®Portable) et carte PlayStation®Vita sont des noms de ses produits." />
+  <string id="0xC7F4B209" src="&quot;%1&quot; et &quot;PlayStation&quot; sont des marques déposées de Sony Interactive Entertainment Inc." />
+  <string id="0x824507B5" src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot; et &quot;LIVEAREA&quot; sont des marques commerciales de la même société." />
+  <string id="0xA885DCA2" src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;PocketStation&quot;, &quot;nasne&quot; et &quot;LIVEAREA&quot; sont des marques commerciales de la même société." />
+  <string id="0xB51D6C4F" src="Définissez un code pour autoriser le transfert de médias depuis d'autres périphériques." />
+  <string id="msg_system" src="Système" />
+  <string id="msg_system_information" src="Informations système" />
+  <string id="msg_system_software" src="Logiciel système" />
+  <string id="msg_time" src="Heure" />
+  <string id="msg_type_variable" src="Type %1" />
+  <string id="0x033882EE" src="Non défini" />
+  <string id="msg_update_vb" src="Mettre à jour" />
+  <string id="msg_upload" src="Téléchargement en amont" />
+  <string id="msg_usage" src="Utilisation" />
+  <string id="msg_usage_reset_conf" src="Les données d'utilisation vont être réinitialisées." />
+  <string id="msg_usb_power_supply" src="Alimentation USB" />
+  <string id="0xCFD0D2DC" src="Pour modifier ce paramètre, la connexion USB doit être coupée, puis rétablie.&#xA;Continuer ?" />
+  <string id="msg_use_system_button" src="Commande à l'aide des touches de ce système" />
+  <string id="msg_use_system_button_info" src="Les touches de ce système peuvent également être utilisées pour commander l'écran d'accueil et les applications. Ce paramètre ne s'applique qu'à certaines fonctionnalités." />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="%1 heures" />
+  <string id="msg_version_variable" src="Version %1" />
+</stringset>

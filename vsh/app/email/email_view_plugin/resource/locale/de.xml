@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="E-Mail-Konto hinzufügen" />
+  <string id="msg_all" src="Alle" />
+  <string id="msg_assign_folders" src="Ordner zuweisen" />
+  <string id="msg_body_text" src="Text" />
+  <string id="msg_clear_all" src="Alles löschen" />
+  <string id="msg_delete_message_conf" src="Die ausgewählten Nachrichten werden gelöscht." />
+  <string id="msg_deleting_notice" src="Löschen ...&#xA;Bitte entferne die Speicherkarte nicht und schalte das System nicht aus." />
+  <string id="msg_email_accounts" src="E-Mail-Konten" />
+  <string id="msg_error_delete_some_messages" src="Löschen einiger Nachrichten gescheitert." />
+  <string id="0x74B88089" src="Es können keine weiteren Nachrichten geladen werden." />
+  <string id="msg_from" src="Von" />
+  <string id="msg_inbox" src="Posteingang" />
+  <string id="msg_mail_drafts" src="Entwürfe" />
+  <string id="msg_mail_sent" src="Gesendet" />
+  <string id="msg_mc" src="Speicherkarte" />
+  <string id="msg_minutes_left_variable" src="Noch %1 Minuten" />
+  <string id="msg_move_to_inbox" src="Verschieben in Ordner [Posteingang]" />
+  <string id="msg_no_email_account_add_email_account" src="Auf diesem System kannst du E-Mail-Nachrichten senden und empfangen.&#xA;Bitte füge ein E-Mail-Konto hinzu, um die E-Mail-Funktion verwenden zu können." />
+  <string id="msg_no_matching_results" src="Keine passenden Ergebnisse gefunden." />
+  <string id="msg_no_message" src="Keine Nachrichten vorhanden." />
+  <string id="0xA38F1291" src="Keine Nachrichten werden gesendet." />
+  <string id="0x2D833E2C" src="Keine weiteren Nachrichten vorhanden." />
+  <string id="msg_outbox" src="Postausgang" />
+  <string id="msg_search" src="Suchen" />
+  <string id="msg_seconds_left_variable" src="Noch %1 Sekunden" />
+  <string id="0x0A644EE1" src="Verschieben in" />
+  <string id="msg_server" src="Server" />
+  <string id="msg_settings" src="Einstellungen" />
+  <string id="msg_subject" src="Betreff" />
+  <string id="msg_to" src="An" />
+  <string id="msg_trash" src="Papierkorb" />
+</stringset>

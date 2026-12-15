@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x196A8882" src="Deze applicatie verloopt op %1.&#xA;Nadat je echter [Gebruik nu]hebt geselecteerd, heb je slechts %2 minuten om deze applicatie te gebruiken." />
+  <string id="0x8A9C5A77" src="Gebruik nu" />
+  <string id="0xF3FACBC8" src="Deze applicatie is verlopen en kan niet worden gestart.&#xA;Wil je kijken in PlayStation®Store?" />
+  <string id="0xD61086CD" src="Invoer en uitvoer van chataudio is gewisseld naar [%1]." />
+  <string id="0xD9C87BDD" src="Het systeem zal alle applicaties die in gebruik zijn sluiten om de wijzigingen van je instellingen toe te passen.&#xA;Wil je doorgaan?" />
+  <string id="msg_close_following_application" src="De volgende applicatie wordt gesloten." />
+  <string id="0x3C7A21CB" src="De netwerksessie wordt gesloten en je keert terug naar het LiveArea™-scherm.&#xA;Wil je doorgaan?" />
+  <string id="0xE1CCB7A5" src="Deze content heeft zijn startdatum nog niet bereikt en is nog niet beschikbaar." />
+  <string id="0xE4B54869" src="Deze applicatie heeft zijn startdatum nog niet bereikt en is nog niet beschikbaar." />
+  <string id="0xA963B33D" src="Deze content is verlopen en niet meer beschikbaar." />
+  <string id="0xE3A39BE7" src="Deze applicatie is verlopen en kan niet worden gestart." />
+  <string id="msg_copyright_protection_information_invalid" src="De informatie voor de auteursrechtelijke beveiliging is ongeldig." />
+  <string id="0x1395DEC6" src="De opgeslagen data voor deze applicatie zijn beschadigd.&#xA;Wil je de volgende opgeslagen data herstellen waarvan een back-up is gemaakt door dit systeem, en wil je vervolgens de applicatie starten?" />
+  <string id="0xC0B0D24C" src="Er is een probleem opgetreden toen dit systeem de laatste keer werd gebruikt, en het werd toen niet op de juiste wijze uitgeschakeld." />
+  <string id="0x65D76F91" src="De opgeslagen data voor deze applicatie zijn beschadigd.&#xA;Om deze applicatie te kunnen opstarten, moet je je opgeslagen data verwijderen. Als je je opgeslagen data verwijdert, moet je de applicatie vanaf het begin opnieuw starten.&#xA;Wil je de opgeslagen data verwijderen?" />
+  <string id="0x8A82F72A" src="Pagina's toevoegen" />
+  <string id="0xE9848392" src="Pictogrammen rangschikken" />
+  <string id="0x4CFA990E" src="Kies achtergronden voor pagina's" />
+  <string id="0x85A17602" src="Applicaties verwijderen" />
+  <string id="0xC0BAF022" src="Applicaties in mappen beheren" />
+  <string id="0x4FAA26B5" src="Je bent in bewerken-modus. Je kunt de volgende acties uitvoeren:" />
+  <string id="0x8F6E1B40" src="Als je de applicatie start, wordt de instelling voor [Resolutie] gewijzigd in [%1].&#xA;Wil je doorgaan?&#xA;&#xA;Als je deze instelling later wilt wijzigen, ga je naar het beginscherm en selecteer je [Instellingen] &gt; [Geluid en weergave]." />
+  <string id="0xBB293247" src="Ga naar het beginscherm, selecteer [Instellingen] &gt; [PlayStation™Network] &gt; [Systeemactivatie], activeer dit systeem en installeer deze content. Je kunt deze content installeren door de melding voor deze applicatie in de lijst met meldingen te selecteren." />
+  <string id="0xFE9FF86A" src="Kan dit systeem niet activeren.&#xA;Probeer het later opnieuw." />
+  <string id="0x1DF465B7" src="Kan deze applicatie niet starten.&#xA;Je moet de applicatie opnieuw downloaden van [Downloadlijst] in [PS Store]." />
+  <string id="0xC1223B2B" src="Ga naar het beginscherm, selecteer [Instellingen] &gt; [PlayStation™Network] &gt; [Systeemactivatie], activeer dit systeem en installeer de applicatie. Je kunt de applicatie installeren door de melding voor deze applicatie in de lijst met meldingen te selecteren." />
+  <string id="0x3CD248DC" src="Kan deze applicatie niet starten.&#xA;De eigenaar van deze applicatie is een andere speler." />
+  <string id="msg_error_application_signin_required" src="Je moet je aanmelden bij PlayStation™Network om deze applicatie te gebruiken." />
+  <string id="0x3367D528" src="Opgeslagen data kan niet worden hersteld.&#xA;&#xA;Om deze applicatie te kunnen opstarten, moet je je opgeslagen data verwijderen. Als je je opgeslagen data verwijdert, moet je de applicatie vanaf het begin opnieuw starten.&#xA;Wil je de opgeslagen data verwijderen?" />
+  <string id="0x33045A31" src="Een bestand op de PS Vita-kaart is beschadigd." />
+  <string id="0x4F66B4F0" src="Kan dit systeem niet activeren.&#xA;Je account heeft al %1 draagbare apparaten geactiveerd voor game-content. Om dit systeem te activeren, moet je eerst één van de andere draagbare apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." />
+  <string id="0x338DFC50" src="Je moet een geheugenkaart invoeren om de applicatie op deze PS Vita-kaart te gebruiken." />
+  <string id="0x77F396A2" src="Kan niet installeren." />
+  <string id="0xC29F0C5C" src="Sluit deze applicatie en voer de installatie uit. Je kunt de applicatie installeren door de melding voor deze applicatie in de lijst met meldingen te selecteren." />
+  <string id="0xB80E5DBE" src="Ga naar het beginscherm, selecteer [Instellingen] &gt; [PlayStation™Network] &gt; [Systeemactivatie], activeer dit systeem en update vervolgens de applicatie. Je kunt de applicatie updaten door het pictogram updaten te gebruiken op het LiveArea™-scherm." />
+  <string id="0x351AC947" src="De applicatie kon niet worden gevonden." />
+  <string id="msg_error_no_mc" src="Geen geheugenkaart ingevoerd." />
+  <string id="0x93B8400D" src="Geen geheugenkaart ingevoerd.&#xA;Je vooruitgang in deze applicatie wordt niet opgeslagen.&#xA;Je kunt geen geheugenkaart invoeren wanneer een applicatie in gebruik is.&#xA;&#xA;Wil je deze applicatie nog steeds starten?" />
+  <string id="msg_error_occurred_following_application" src="Er is een fout opgetreden in de volgende applicatie." />
+  <string id="msg_error_occurred_system_software" src="Er is een fout opgetreden in de systeemsoftware." />
+  <string id="0x073B4655" src="Het gebruik van deze applicatie is niet toegestaan omwille van ouderlijk toezicht." />
+  <string id="0x0305CB59" src="Het gebruik van deze content is niet toegestaan omwille van ouderlijk toezicht." />
+  <string id="0x71FCAB00" src="Kan dit systeem niet activeren.&#xA;Op je account zijn al %1 apparaten geactiveerd voor PlayStation®Mobile. Als je dit systeem wilt activeren, moet je eerst één van deze andere apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." />
+  <string id="0x78D452F9" src="Kan de applicatie niet starten." />
+  <string id="0x33633CE3" src="Kan de applicatie niet starten door regiobeperkingen." />
+  <string id="0x67FA8BCA" src="Als deze applicatie wordt ondersteund door het PlayStation®TV-systeem, update dan de applicatie." />
+  <string id="0xAD0AFA76" src="Deze applicatie kan niet worden gebruikt met dit systeem." />
+  <string id="0xC8C5355C" src="Om deze applicatie te starten, moet je de datum en tijd instellen via internet.&#xA;Ga naar het beginscherm en selecteer [Instellingen] &gt; [Datum en tijd] &gt; [Datum- en tijdinstellingen] &gt; [Instellen via internet] &gt; [Nu instellen]." />
+  <string id="0xED1F4838" src="Kan dit systeem niet activeren.&#xA;Je account heeft al %1 draagbare apparaten geactiveerd voor video/muziek content. Om dit systeem te activeren, moet je eerst één van de andere draagbare apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." />
+  <string id="msg_hint" src="Hint" />
+  <string id="msg_home" src="Beginscherm" />
+  <string id="0xCEEC77B3" src="Dit is het beginscherm. Het beginscherm is waar je applicaties start.&#xA;Tik op het pictogram [Welkomstpark] om te beginnen." />
+  <string id="0x9F7A6BF6" src="Dit is het beginscherm. Het beginscherm is waar je applicaties start.&#xA;Je kunt veel applicaties op je beginscherm plaatsen." />
+  <string id="0xFAA62AAC" src="Je kunt veel applicaties op je beginscherm plaatsen.&#xA;Scroll het scherm op en neer om van de ene naar de andere pagina te gaan." />
+  <string id="0x9555B330" src="Dit is het LiveArea™-scherm van de applicatie.&#xA;Om de applicatie te starten, tik op [Starten]." />
+  <string id="0x3588A3F0" src="Dit is het LiveArea™-scherm van de applicatie." />
+  <string id="0xE43462E7" src="Druk op de PS-toets om terug te gaan naar het LiveArea™-scherm van de applicatie." />
+  <string id="0x1B9B561F" src="Selecteer [Starten] om de applicatie te starten." />
+  <string id="msg_mc_full_variable_freespace" src="Er is onvoldoende vrije ruimte op de geheugenkaart.&#xA;Er is minstens %1 meer ruimte nodig." />
+  <string id="msg_need_following_application" src="Je hebt de volgende applicatie nodig." />
+  <string id="0xE2E5C458" src="Kan deze applicatie niet vinden.&#xA;Wil je zoeken in de PlayStation®Store?" />
+  <string id="0xF427480D" src="Voer een PS Vita-kaart in die deze applicatie bevat." />
+  <string id="0xEFD369F5" src="Om deze applicatie te updaten is het PSM-runtime-pakket vereist.&#xA;Het systeem zal het PSM-runtime-pakket installeren." />
+  <string id="0x7A7A76A2" src="PS TV-systeem" />
+  <string id="0x66A9010C" src="キャンセル" />
+  <string id="0xDC7DFB0F" src="PocketStation™がインストールされていません。&#xA;PlayStation®Storeからダウンロードしてください。" />
+  <string id="0x7C7429E5" src="PlayStation®Storeへ" />
+  <string id="0xF0C10BDE" src="Bezig met voorbereiden van het downloaden...&#xA;Een ogenblik geduld." />
+  <string id="0x4E499760" src="Een nieuwe versie van het PSM-runtime-pakket is beschikbaar.&#xA;De update gaat beginnen." />
+  <string id="0xF74289A3" src="Het updatebestand voor het PSM-runtime-pakket is gedownload.&#xA;Wil je de applicatie sluiten en de update uitvoeren?" />
+  <string id="0x0F777502" src="Deze game wordt gestreamd via de PlayStation™Now service.&#xA;Download [PlayStation™Now] van PlayStation®Store." />
+  <string id="0x5A15F18F" src="Om een applicatie te sluiten, blader je het LiveArea™-scherm van bovenaan rechts naar onderaan links." />
+  <string id="0x91F58A2F" src="Om een applicatie te sluiten, houd je de %1-toets ingedrukt tot het LiveArea™-scherm is gebladerd." />
+  <string id="msg_report_error" src="Dit probleem melden" />
+  <string id="msg_sign_in" src="Aanmelden" />
+  <string id="0x6C570743" src="Download de add-on data opnieuw." />
+  <string id="0xFAFC464F" src="Download de applicatie opnieuw." />
+  <string id="0x147BBE8C" src="Update de applicatie." />
+  <string id="0x18ADB62B" src="Update de applicatie opnieuw." />
+  <string id="0x6787C895" src="Update de systeemsoftware." />
+  <string id="0xA55FB28E" src="Druk op de PS-toets om een applicatie te pauzeren en terug te gaan naar het LiveArea™-scherm." />
+  <string id="0x922D915E" src="Om [PlayStation™Now] te starten wordt [Bediening via toetsen op dit systeem] ingeschakeld.&#xA;&#xA;Als je deze instelling later wilt wijzigen, ga je naar het beginscherm en selecteer je [Instellingen] &gt; [Systeem]." />
+  <string id="0x69972FDC" src="Vrije ruimte op de geheugenkaart is minder dan %1." />
+  <string id="0x211A328E" src="Alleen de eerste speler die een applicatie gebruikt kan trofeeën verdienen.&#xA;Om trofeeën te verdienen moet je alle data verwijderen die gerelateerd zijn aan deze applicatie en de applicatie starten." />
+  <string id="0x5123F49E" src="Alleen de eerste speler die een applicatie gebruikt kan trofeeën verdienen.&#xA;Om trofeeën te verdienen moet je de Sony Entertainment Network-account van de eerste speler koppelen met dit systeem om deze applicatie te gebruiken." />
+  <string id="0x5766D57E" src="Je kunt geen trofeeën verdienen in deze applicatie.&#xA;Wil je deze applicatie nog steeds starten?" />
+  <string id="msg_update_application" src="Applicatie updaten" />
+  <string id="0xD7635F8F" src="Update deze applicatie opnieuw. Je kunt de applicatie updaten door het pictogram updaten te gebruiken op het LiveArea™-scherm." />
+  <string id="0x8337B618" src="Je moet deze applicatie updaten.&#xA;Je kunt de applicatie updaten door het pictogram updaten te gebruiken op het LiveArea™-scherm." />
+  <string id="0xFC441CEF" src="Om deze functie te gebruiken moet de volgende applicatie geüpdatet worden." />
+  <string id="0x382B7C4E" src="Het updatebestand voor deze applicatie is gedownload.&#xA;Wil je de applicatie sluiten en de update uitvoeren?" />
+  <string id="0x4FFE059F" src="Wil je nu updaten?" />
+  <string id="msg_version_variable" src="Versie %1" />
+</stringset>

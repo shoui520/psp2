@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Alle" />
+  <string id="msg_bg_copy_change_connecting_device" src="Hvis du udskifter den tilsluttede enhed, vil kopifunktioner, som ikke er færdige, blive annulleret.&#xA;Ønsker du at fortsætte?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="Kan ikke kopiere i baggrunden nu." />
+  <string id="0x19C3F1EE" src="Hvis en fil synes at være identisk med en fil, som allerede er kopieret, bliver den fil sprunget over." />
+  <string id="msg_bg_copy_start" src="Kopiering vil blive foretaget i baggrunden." />
+  <string id="msg_cancel_copy_conf" src="Ønsker du at afbryde kopieringen?" />
+  <string id="msg_cancel_delete_conf" src="Ønsker du at afbryde sletningen?" />
+  <string id="msg_change_vb" src="Skift" />
+  <string id="msg_clear_all" src="Ryd alle" />
+  <string id="msg_connect_ps3_pc" src="Du skal forbinde til et PS3™-system eller en PC." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_systemtv" src="Du skal forbinde til en PC." />
+  <string id="msg_connect_to_device" src="Forbind til enhed" />
+  <string id="0xF6791834" src="Visse indholdselementer vil blive slettet fra PS3™-systemet, når de kopieres til dette system." />
+  <string id="0x9B20EB2F" src="Visse indholdselementer vil blive slettet fra dette system, når de kopieres til PS3™-systemet." />
+  <string id="0xFF270D8C" src="Hvis du kopierer dette indhold til dette system, bliver det slettet fra PS3™-systemet." />
+  <string id="0x2567B2C8" src="Hvis du kopierer dette indhold til PS3™-systemet, bliver det slettet fra systemet." />
+  <string id="0xE1CCB7A5" src="Dette indhold har ikke nået sin startdato og er ikke tilgængeligt endnu." />
+  <string id="0xA963B33D" src="Dette indhold er udløbet og er ikke længere tilgængeligt." />
+  <string id="msg_copy_in_background" src="Kopier i baggrund" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="De valgte indholdselementer vil blive kopieret til dette systems hukommelseskort." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="De valgte indholdselementer vil blive kopieret til PC'en." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="De valgte indholdselementer vil blive kopieret til PS3™-systemet." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="De valgte spillelister vil blive kopieret til dette systems hukommelseskort." />
+  <string id="msg_copy_vb" src="Kopier" />
+  <string id="0x8E372052" src="For at afspille en video skal du kopiere den til systemet." />
+  <string id="msg_copyright" src="Copyright" />
+  <string id="msg_copyright_protection_information_invalid" src="De copyright-beskyttelse informationer er ugyldige." />
+  <string id="msg_date" src="Dato" />
+  <string id="msg_delete" src="Slet" />
+  <string id="0x4D610141" src="Dette indhold vil blive slettet.&#xA;Du vil ikke kunne downloade dette indhold igen fra PlayStation®Store.&#xA;Ønsker du at fortsætte?" />
+  <string id="msg_delete_playlist_conf" src="De valgte spillelister vil blive slettede." />
+  <string id="msg_delete_selected_items_conf" src="De valgte indholdselementer vil blive slettet." />
+  <string id="msg_description" src="Beskrivelse" />
+  <string id="msg_edit_name" src="Rediger navn" />
+  <string id="0xBB3E6D51" src="Gå til hjemmeskærm, og vælg [Indstillinger] &gt; [PlayStation™Network] &gt; [Systemaktivering], og aktivér derefter systemet." />
+  <string id="0x72D8731D" src="Dette indhold er ikke tilgængeligt.&#xA;Ejeren af dette indhold er en anden spiller." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="Batteriniveauet er lavt.&#xA;Det anbefales, at du forbinder AC adapteren og oplader batteriet, før du foretager denne handling.&#xA;Ønsker du at fortsætte med denne handling?" />
+  <string id="msg_error_connect_device" src="Kunne ikke forbinde til enheden." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Indholdsadministrator] before you perform this operation." />
+  <string id="msg_error_connect_pc_start_content_manager" src="Kunne ikke oprette forbindelse til PC'en.&#xA;Kontroller, at du kan oprette forbindelse til PC'en ved hjælp af [Indholdsadministrator], før du udfører denne handling." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="Kunne ikke oprette forbindelse til PS3™-systemet.&#xA;Kontroller, at du kan oprette forbindelse til PS3™-systemet ved hjælp af [Indholdsadministrator], før du udfører denne handling." />
+  <string id="0x312E0EA9" src="Kan ikke kopiere indholdselementer, der endnu ikke har nået deres startdato." />
+  <string id="0x507CA4BA" src="Kan ikke kopiere indholdselementer, der er udløbet." />
+  <string id="0x7DB2ECAB" src="Kunne ikke kopiere indholdet." />
+  <string id="msg_error_copy_content_prohibited" src="Kan ikke kopiere dette indhold." />
+  <string id="msg_error_copy_content_readonly" src="Dette indhold er skrivebeskyttet." />
+  <string id="msg_error_copy_file_readonly" src="Denne mappe er skrivebeskyttet." />
+  <string id="0xE85870A4" src="Kan ikke kopiere filer, der ikke er kompatible med systemet." />
+  <string id="0x4B646F0C" src="Kan ikke kopere HD-indhold købt fra PlayStation®Store." />
+  <string id="msg_error_copy_select_variable_content_items" src="Du kan kun vælge op til %1 indholdselementer ad gangen." />
+  <string id="msg_error_copy_some_content_items" src="Kunne ikke kopiere visse indholdselementer." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="Kan ikke kopiere visse indholdselementer." />
+  <string id="0x6E553172" src="Kunne ikke kopiere visse indholdselementer.&#xA;Din konto har allerede et andet PS3™-system, der er aktiveret til videoindhold. For at kopiere disse indholdselementer skal du først deaktivere det andet PS3™-system. Se onlinemanualen til PS3™-systemet for at få flere oplysninger." />
+  <string id="0x4991047B" src="Kunne ikke kopiere visse indholdselementer.&#xA;Din konto har allerede %1 enheder, der er aktiverede til video- og musikindhold. For at kopiere disse indholdselementer til PS3™-systemet, skal du først deaktivere én af disse andre enheder. Se i brugervejledningen for at få flere oplysninger." />
+  <string id="0x094B19AA" src="Kunne ikke kopiere visse indholdselementer.&#xA;Din konto har allerede %1 transportable enheder, der er aktiverede til video- og musikindhold. For at kopiere disse indholdselementer skal du først deaktivere en af de andre transportable enheder. Se i brugervejledningen for at få flere oplysninger." />
+  <string id="0x0DC93BBC" src="Kunne ikke kopiere visse indholdselementer.&#xA;Din konto har allerede %1 enheder, der er aktiverede til video- og musikindhold. For at kopiere disse indholdselementer skal du først deaktivere en af de andre enheder. Se i brugervejledningen for at få flere oplysninger." />
+  <string id="msg_error_copy_some_playlists" src="Kunne ikke kopiere visse afspilningslister." />
+  <string id="msg_error_db_over" src="Kan ikke kopiere.&#xA;Det maksimale antal indholdselementer, du kan gemme i [%1], vil blive overskredet." />
+  <string id="msg_error_delete_some_content_items" src="Kunne ikke slette visse indholdselementer." />
+  <string id="msg_error_file_corrupted" src="Filen er defekt." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x9A23A9ED" src="Der er ingen indholdselementer, der kan kopieres." />
+  <string id="0x581EE332" src="Du skal bruge et hukommelseskort for at bruge dette program.&#xA;Med et hukommelseskort kan du købe videoer i PlayStation®Store og importere videoer fra et PS3™-system eller en PC." />
+  <string id="msg_error_occurred" src="Der er opstået en fejl." />
+  <string id="msg_error_pc_disconnected" src="PC'en er blevet afbrudt." />
+  <string id="msg_error_pc_full" src="Der er ikke nok ledig plads på PC'en." />
+  <string id="msg_error_pc_full_variable_freespace" src="Der er ikke nok ledig plads på PC'en.&#xA;Der er behov for mindst %1 mere plads." />
+  <string id="msg_error_pc_storage_media_disconnected" src="PC'ens lagringsmedie er blevet afbrudt." />
+  <string id="0x0305CB59" src="Anvendelse af dette indhold er ikke tilladt på grund af forældrekontrol." />
+  <string id="0x8E752F7F" src="Kan ikke afspille denne video." />
+  <string id="msg_error_ps3_disconnected" src="PS3™-systemet er blevet afbrudt." />
+  <string id="msg_error_ps3_full" src="Der er ikke nok ledig plads på PS3™-systemet." />
+  <string id="msg_error_ps3_full_variable_freespace" src="Der er ikke nok ledig plads på PS3™-systemet.&#xA;Der er behov for mindst %1 mere plads." />
+  <string id="0x860651D7" src="Der findes allerede en mappe med samme navn." />
+  <string id="msg_error_unsupported_file" src="Denne fil er ikke kompatibel med systemet." />
+  <string id="0x2026FF58" src="For at bruge dette indhold skal du indstille dato og tid via internettet.&#xA;Gå til hjemmeskærm, og vælg [Indstillinger] &gt; [Dato og tid] &gt; [Dato- og tidsindstillinger] &gt; [Indstil via Internet] &gt; [Indstil nu]." />
+  <string id="msg_expire_variable" src="Udløber %1" />
+  <string id="msg_expired" src="Udløbet" />
+  <string id="msg_expires" src="Udløber" />
+  <string id="msg_folders" src="Mapper" />
+  <string id="msg_information" src="Information" />
+  <string id="msg_level_variable" src="Niveau %1" />
+  <string id="msg_mc_full" src="Der er ikke nok ledig plads på hukommelseskortet." />
+  <string id="msg_mc_full_variable_freespace" src="Der er ikke nok ledig plads på hukommelseskortet.&#xA;Der er behov for mindst %1 mere plads." />
+  <string id="msg_minutes_left_variable" src="%1 minutter tilbage" />
+  <string id="msg_name" src="Navn" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="Du kan kopiere indhold fra et PS3™-system eller en PC ved hjælp af [Indholdsadministrator]." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="Du kan kopiere indhold fra en PC ved hjælp af [Indholdsadministrator]." />
+  <string id="msg_no_matching_results" src="Der er ingen resultater, der matcher." />
+  <string id="msg_no_playlists" src="Der er ingen spillelister." />
+  <string id="msg_no_time_limit" src="Ingen tidsbegrænsning" />
+  <string id="msg_no_videos" src="Der er ingen videoer." />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_result" src="1 resultat" />
+  <string id="msg_parental_controls" src="Forældrekontrol" />
+  <string id="msg_pc" src="PC" />
+  <string id="msg_playing_time" src="Spilletid" />
+  <string id="msg_produced" src="Produceret" />
+  <string id="msg_ps3" src="PS3™-system" />
+  <string id="0xA6E6914F" src="Video" />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Gendanner database...&#xA;Sluk venligst ikke for systemet." />
+  <string id="0x8270B8D2" src="Optagede programmer" />
+  <string id="msg_refresh_vb" src="Opdater" />
+  <string id="msg_remaining_time" src="Resterende tid" />
+  <string id="msg_rented" src="Lejet" />
+  <string id="msg_resolution" src="Opløsning" />
+  <string id="msg_same_file_exists" src="Disse filer synes at være identiske." />
+  <string id="msg_seconds_left_variable" src="%1 sekunder tilbage" />
+  <string id="msg_select_all" src="Vælg alle" />
+  <string id="msg_size" src="Størrelse" />
+  <string id="msg_sort" src="Sortér" />
+  <string id="msg_start_content_manager" src="Start [Indholdsadministrator]" />
+  <string id="msg_starts" src="Begynder" />
+  <string id="msg_time_limit_after_playback" src="(eller %1 timer efter første afspilning)" />
+  <string id="msg_unknown" src="Ukendt" />
+  <string id="msg_updated" src="Opdateret" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_days" src="%1 dage" />
+  <string id="msg_variable_results" src="%1 resultater" />
+  <string id="msg_videos" src="Videoer" />
+  <string id="msg_wait" src="Vent venligst..." />
+</stringset>

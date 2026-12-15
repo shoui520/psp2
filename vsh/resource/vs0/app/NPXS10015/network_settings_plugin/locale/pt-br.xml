@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Configurações de conexão à Internet" id="msg_internet_connection_settings" />
-  <string src="Status da conexão à Internet" id="msg_internet_connection_status" />
-  <string src="Teste de conexão à Internet" id="msg_internet_connection_test" />
-  <string src="Configurações de rede móvel" id="msg_mobile_network_settings" />
-  <string src="Rede" id="msg_network" />
-  <string src="Configurações de Wi-Fi" id="msg_wifi_settings" />
-</stringset>

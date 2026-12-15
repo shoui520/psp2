@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_compare_trophies" src="Comparer les trophées" />
+  <string id="msg_compare_trophies_info" src="Vous pouvez comparer vos trophées à ceux d'autres joueurs.&#xA;Choisissez un joueur sous [Amis] ou [Historique des parties communes] pour comparer vos trophées." />
+  <string id="0x3049C89F" src="La connexion au serveur a échoué.&#xA;Les informations de trophées sauvegardées sur ce système vont être affichées. Vous ne pouvez sauvegarder qu'un nombre limité d'informations de trophées sur ce système. Il est recommandé de vous synchroniser régulièrement avec le serveur." />
+  <string id="msg_connect_to_network" src="Connexion au réseau" />
+  <string id="msg_details" src="Détails" />
+  <string id="msg_do_not_compare" src="Ne pas comparer" />
+  <string id="msg_earned" src="Obtenu" />
+  <string id="0xBC2AEDB6" src="Obtenu (%1)" />
+  <string id="0x2B35BA50" src="Vous devez vous connecter à un réseau pour utiliser cette fonctionnalité." />
+  <string id="msg_format" src="Format" />
+  <string id="msg_friends" src="Amis" />
+  <string id="msg_hint" src="Indice" />
+  <string id="msg_name" src="Nom" />
+  <string id="0x6B60E9D1" src="Aucun trophée.&#xA;Pour obtenir des trophées, utilisez une application compatible avec cette fonctionnalité." />
+  <string id="msg_not_earned" src="Pas obtenu" />
+  <string id="msg_original" src="Original" />
+  <string id="msg_privacy_settings" src="Paramètres de confidentialité" />
+  <string id="msg_rarity" src="Rareté" />
+  <string id="msg_refresh_vb" src="Actualiser" />
+  <string id="msg_shared_play_history" src="Historique des parties communes" />
+  <string id="0x894CC4FE" src="Afficher les trophées pour ce jeu" />
+  <string id="0xF0FA389F" src="Si vous activez ce paramètre, vos trophées pour cette application peuvent être vus par le groupe de joueurs que vous définissez.&#xA;Pour définir ce groupe, allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [PlayStation™Network] &gt; [Paramètres de confidentialité]." />
+  <string id="msg_sort" src="Trier" />
+  <string id="0xFE3B7B44" src="Synchronisation des informations de trophées avec le serveur..." />
+  <string id="msg_trophies" src="Trophées" />
+  <string id="msg_trophy_grade" src="Rang" />
+  <string id="msg_trophy_progress" src="Progression" />
+  <string id="0xC28A6974" src="Progression (%1)" />
+  <string id="0xFDF2F069" src="Ultra rare" />
+  <string id="0xB7122621" src="Très rare" />
+  <string id="0x53BDEA68" src="Rare" />
+  <string id="0x6A401E17" src="Commun" />
+  <string id="msg_updated" src="Mis à jour" />
+  <string id="msg_value_none" src="-" />
+</stringset>

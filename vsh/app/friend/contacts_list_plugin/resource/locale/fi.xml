@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Hyväksy" />
+  <string id="msg_anyone" src="Kuka tahansa" />
+  <string id="msg_blocked" src="Estetty." />
+  <string id="0xC00ED735" src="Estetyt pelaajat" />
+  <string id="msg_clear_history" src="Tyhjennä historia" />
+  <string id="msg_clear_history_conf" src="Historia tyhjennetään." />
+  <string id="msg_delete_all" src="Poista kaikki" />
+  <string id="msg_details" src="Lisätiedot" />
+  <string id="msg_do_not_share2" src="Ei kukaan" />
+  <string id="msg_error_application_signin_required" src="Sinun on kirjauduttava PlayStation™Network-verkkoon, jotta voit käyttää tätä sovellusta." />
+  <string id="0x5B08C8FB" src="Ei voi näyttää lisää sivuja." />
+  <string id="msg_friend_requests" src="Ystäväpyynnöt" />
+  <string id="msg_friends" src="Ystävät" />
+  <string id="msg_friends_of_friends" src="Ystävien ystävät" />
+  <string id="msg_friends_only" src="Vain ystävät" />
+  <string id="0x3A9E0B1C" src="Lisäämällä ystäviä voit pelata pelejä pelaajien kanssa huolimatta siitä, missä he ovat. Ystävät voivat myös lähettää viestejä ja vertailla trophyja toistensa kanssa.&#xA;Luo tili PlayStation™Network-verkkoon, jotta voit hyödyntää Ystävät-ominaisuutta." />
+  <string id="msg_no_friends" src="Ei vielä ystäviä." />
+  <string id="0xB43A8290" src="Lisäämällä ystäviä voit pelata pelejä pelaajien kanssa huolimatta siitä, missä he ovat. Ystävät voivat myös lähettää viestejä ja vertailla trophyja toistensa kanssa." />
+  <string id="msg_no_history" src="Ei historiaa." />
+  <string id="msg_no_players" src="Ei pelaajia." />
+  <string id="0x75F6D671" src="Yhteisessä pelihistoriassasi ei ole pelaajia." />
+  <string id="msg_open_vb" src="Avaa" />
+  <string id="msg_played" src="Pelattu" />
+  <string id="0xA1C23453" src="Luo tili PlayStation™Network-verkkoon." />
+  <string id="0x59CAB969" src="Voit valita enintään %1 pelaajaa." />
+  <string id="msg_send_friend_request" src="Lähetä ystäväpyyntö" />
+  <string id="msg_share_range" src="Jakamisen laajuus:" />
+  <string id="msg_shared_play_history" src="Yhteinen pelihistoria" />
+  <string id="msg_sign_in" src="Kirjaudu sisään" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Odotetaan ystävän vastausta." />
+  <string id="msg_with_note" src="Huomautuksen kanssa" />
+  <string id="msg_you_have_friend_requests" src="Sinulla on ystäväpyyntöjä." />
+</stringset>

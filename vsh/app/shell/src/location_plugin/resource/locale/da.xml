@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x914564A1" src="Ønsker du at tillade, at dette program bruger positionsdata?" />
+  <string id="0x10601D30" src="Brug af positionsdata er ikke tilladt på grund af aldersbegrænsninger." />
+  <string id="0x5AAF0082" src="Brug af positionsdata er ikke tilladt i dit land/område." />
+  <string id="0xE1FE3C09" src="Brug af positionsdata er ikke tilladt på grund af forældrekontrol." />
+  <string id="0x0D3148F7" src="Denne funktion kan ikke bruges med systemet." />
+  <string id="msg_error_this_service_unavailable_your_country" src="Denne tjeneste er ikke tilgængelig i dit land/område." />
+  <string id="msg_location_data" src="Positionsdata" />
+  <string id="0xA1D4342B" src="For at bruge positionsdata skal du gå til hjemmeskærm, vælg [Indstillinger] &gt; [Positionsdata], og aktivér derefter [Brug positionsdata].&#xA; Ønsker du at ændre denne indstilling nu?" />
+  <string id="0xDF706CAA" src="Du kan aktivere denne indstilling ved at gå til hjemmeskærm og vælge [Indstillinger] &gt; [Positionsdata]." />
+  <string id="msg_no" src="Nej" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_this_application_location_data_guide" src="Dette program bruger positionsdata." />
+  <string id="msg_yes" src="Ja" />
+</stringset>

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_address" src="アドレス" />
+  <string id="msg_adhoc_channel" src="アドホックモードのチャンネル" />
+  <string id="msg_adhoc_channel_info" src="アドホックモードで使うチャンネルを設定します。接続する相手と同じチャンネルを選んでください。[自動]に設定すると、本機が自動的にチャンネルを選びます。" />
+  <string id="msg_advanced_settings" src="詳細設定" />
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="0x04FCB32B" src="アクセスポイントの[AOSSボタン]をAOSSランプが点滅するまで長押ししてください。&#xA;2分以内にボタンを押さない場合は自動的にキャンセルされます。" />
+  <string id="msg_ap" src="アクセスポイント" />
+  <string id="msg_ap_info" src="登録されているアクセスポイントと周辺のアクセスポイントを表示します。" />
+  <string id="msg_ap_password_enter" src="アクセスポイントのパスワードを入力してください。" />
+  <string id="0xA1A3E3D7" src="登録しました。" />
+  <string id="0xA99C2AAB" src="登録しました。&#xA;アクセスポイントが再起動します。アクセスポイントの準備ができるまでに時間がかかることがあります。" />
+  <string id="msg_automatic" src="自動" />
+  <string id="msg_bssid" src="BSSID" />
+  <string id="msg_canceling" src="キャンセル中です...&#xA;しばらくお待ちください。" />
+  <string id="msg_channel" src="チャンネル" />
+  <string id="msg_checking" src="確認中です..." />
+  <string id="0x66DD7E46" src="ネットワーク環境を確認中です...&#xA;しばらくお待ちください。" />
+  <string id="msg_connect_internet" src="インターネットに接続する" />
+  <string id="0x25D12C74" src="LANケーブルを本機に接続してください。" />
+  <string id="msg_connect_vb" src="接続" />
+  <string id="msg_connected" src="接続しています。 (%1)" />
+  <string id="msg_connected_adhoc" src="アドホックモードで接続しています。" />
+  <string id="msg_connecting" src="接続中です... (%1)" />
+  <string id="msg_connecting_ap" src="アクセスポイントに接続中です..." />
+  <string id="msg_connection_method" src="接続方法" />
+  <string id="msg_connection_speed_download" src="通信速度(ダウンロード)*" />
+  <string id="msg_connection_speed_indemnity" src="* 通信速度の結果は予測値です。" />
+  <string id="msg_connection_speed_upload" src="通信速度(アップロード)*" />
+  <string id="msg_connection_test_completed" src="接続テストが完了しました。" />
+  <string id="msg_default_gateway" src="デフォルトゲートウェイ" />
+  <string id="msg_delete_this_ap_conf" src="このアクセスポイントを削除します。" />
+  <string id="msg_dhcp_host_name" src="DHCPホスト名" />
+  <string id="msg_dns_settings" src="DNS設定" />
+  <string id="msg_do_not_connect_ap_automatically" src="このアクセスポイントに自動で接続しない" />
+  <string id="msg_do_not_use" src="使用しない" />
+  <string id="msg_easy_settings" src="かんたん設定" />
+  <string id="msg_easy_settings_complete" src="LANケーブルを使ったインターネット接続の設定を更新しました。" />
+  <string id="msg_enter_manually" src="手動で入力する" />
+  <string id="0xB653A742" src="アクセスポイントに接続できませんでした。&#xA;セキュリティー方式が間違っている可能性があります。" />
+  <string id="0x27E1BF18" src="時間内にアクセスポイントに接続できませんでした。" />
+  <string id="0x5D325893" src="アクセスポイントに接続できませんでした。&#xA;アクセスポイントの電波が弱い可能性があります。" />
+  <string id="0x52D3CD67" src="アクセスポイントに接続できませんでした。&#xA;WPAのパスワードが間違っている可能性があります。" />
+  <string id="0x86672A8D" src="アクセスポイントは%1個までしか本機に登録できません。" />
+  <string id="0x4D177A59" src="時間内にアクセスポイントを登録できませんでした。" />
+  <string id="0xA4A07417" src="アクセスポイントとの接続が切断されました。" />
+  <string id="0x52FBEA92" src="DHCPサーバーと通信できませんでした。" />
+  <string id="0x41AC2D86" src="入力した内容が正しくありません。&#xA;%1から%2までの数字を入力してください。" />
+  <string id="0xEB96F41C" src="入力した内容が正しくありません。&#xA;パスワードは16進数(0～9、a～f、A～F)を使った10文字または26文字か、ASCII文字(英字、数字、記号)を使った5文字か13文字です。" />
+  <string id="0xC3E0306A" src="入力した内容が正しくありません。&#xA;パスワードは16進数(0～9、a～f、A～F)を使った64文字か、ASCII文字(英字、数字、記号)を使った8～63文字です。" />
+  <string id="msg_error_invalid_character" src="無効な文字が入力されています。" />
+  <string id="0xF28B37FB" src="無効な文字が入力されています。&#xA;ASCII文字(英字、数字、記号)を使ってください。" />
+  <string id="0x8AEB7905" src="無効な文字が入力されています。&#xA;数字とドット(.)を使ってください。" />
+  <string id="0xF2A5DACD" src="時間内にIPアドレスを取得できませんでした。" />
+  <string id="0xC6743586" src="時間内にIPアドレスを取得できませんでした。&#xA;WEPのパスワードが間違っている可能性があります。" />
+  <string id="0x55BE9BF7" src="アクセスポイントが見つかりませんでした。" />
+  <string id="0x10F96F60" src="アクセスポイントが見つかりませんでした。&#xA;アクセスポイントの電波が弱いか、SSIDが間違っている可能性があります。" />
+  <string id="0x875DCDE1" src="本機はこのアクセスポイントのセキュリティー方式に対応していません。" />
+  <string id="0x50C42E45" src="PPPoEサーバーと通信できませんでした。" />
+  <string id="0x4C205C7A" src="周辺のアクセスポイントが多すぎるため、アクセスポイントを登録できませんでした。&#xA;しばらくしてからもう一度試してください。" />
+  <string id="0xAA56B0E2" src="登録されているアクセスポイントに接続できませんでした。" />
+  <string id="0xAF35D0AB" src="サインインするには、ホーム画面で[設定] &gt; [PlayStation™Network] &gt; [サインイン]を選んでください。" />
+  <string id="0x97D0D495" src="このSSIDのアクセスポイントはすでに登録されています。" />
+  <string id="0x97B84973" src="SSIDに無効な文字が含まれています。" />
+  <string id="0x3B7051CD" src="PPPoEのユーザー名かパスワードが間違っています。" />
+  <string id="0x0DDF4EC9" src="サインインIDかパスワードが間違っています。" />
+  <string id="msg_failed" src="失敗" />
+  <string id="msg_hide_pw" src="パスワードを表示しない" />
+  <string id="msg_internet_connection" src="インターネット接続" />
+  <string id="msg_internet_connection_settings" src="インターネット接続設定" />
+  <string id="msg_internet_connection_status" src="インターネット接続状態" />
+  <string id="msg_internet_connection_test" src="インターネット接続テスト" />
+  <string id="msg_ip_address" src="IPアドレス" />
+  <string id="msg_ipaddress_settings" src="IPアドレス設定" />
+  <string id="msg_lan_cable" src="LANケーブル" />
+  <string id="msg_mac_address" src="MACアドレス" />
+  <string id="msg_manual" src="手動" />
+  <string id="msg_mobile_network" src="モバイルネットワーク" />
+  <string id="msg_mtu" src="MTU" />
+  <string id="msg_mtu_settings" src="MTU設定" />
+  <string id="msg_name" src="名前" />
+  <string id="0x6CB9864E" src="名前:" />
+  <string id="msg_nat_type" src="NATタイプ" />
+  <string id="msg_nat_type3_info" src="NATタイプがタイプ3の場合、本機のネットワーク機能が制限される可能性があります。詳しくはユーザーズガイドをご覧ください。" />
+  <string id="msg_network" src="ネットワーク" />
+  <string id="msg_next" src="次へ" />
+  <string id="msg_none" src="なし" />
+  <string id="msg_not_connected_airplanemode" src="接続していません。&#xA;[機内モード]がオンになっています。" />
+  <string id="msg_not_connected_ap_not_found" src="接続していません。&#xA;登録されているアクセスポイントに接続できません。" />
+  <string id="0xF8D7E8CF" src="接続していません" />
+  <string id="msg_obtain_ipaddress" src="IPアドレス取得" />
+  <string id="msg_obtaining_ipaddress" src="IPアドレスを取得中です..." />
+  <string id="msg_off" src="オフ" />
+  <string id="0x2C798777" src="PINコード:" />
+  <string id="msg_port" src="ポート" />
+  <string id="msg_pppoe" src="PPPoE" />
+  <string id="msg_pppoe_pw" src="PPPoEパスワード" />
+  <string id="msg_pppoe_user_name" src="PPPoEユーザー名" />
+  <string id="msg_primedns" src="プライマリーDNS" />
+  <string id="msg_proxyserver" src="プロキシーサーバー" />
+  <string id="msg_psn_signin" src="PlayStation™Networkサインイン" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="らくらく無線スタート®" />
+  <string id="0x8EB2ABD7" src="アクセスポイントの[らくらくスタートボタン]をPOWERランプが[緑]に点滅するまで長押ししてください。&#xA;1分以内にボタンを押さない場合は自動的にキャンセルされます。&#xA;※[らくらくスタートボタン]のない製品との接続方法は、その製品の取扱説明書をご覧ください。" />
+  <string id="0xEA9809F3" src="もう一度[らくらくスタートボタン]を押してください。POWERランプが[オレンジ]に点灯するまで長押ししてください。&#xA;30秒以内にボタンを押さない場合は自動的にキャンセルされます。&#xA;※[らくらくスタートボタン]のない製品との接続方法は、その製品の取扱説明書をご覧ください。" />
+  <string id="msg_router_no_ipfragments_info" src="お使いのルーターはIPフラグメントパケットに対応していない可能性があり、本機の一部のネットワーク機能が制限されます。詳しくはルーターメーカーにお問い合わせください。" />
+  <string id="msg_save_ap_automatically" src="アクセスポイントを自動で登録する" />
+  <string id="msg_save_ap_manually" src="アクセスポイントを手動で登録する" />
+  <string id="msg_searching" src="検索中です..." />
+  <string id="msg_seconddns" src="セカンダリーDNS" />
+  <string id="msg_security_method" src="セキュリティー方式" />
+  <string id="0x0B265DA0" src="セキュリティー方式:" />
+  <string id="msg_set_later" src="あとで設定する" />
+  <string id="msg_show_ap_settings2" src="Wi-Fi設定を自動で表示する" />
+  <string id="msg_show_ap_settings_info2" src="登録されたアクセスポイントに接続できないときに、Wi-Fi設定を自動で表示します。" />
+  <string id="msg_signal_strength" src="電波強度" />
+  <string id="msg_ssid" src="SSID" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_subnetmask" src="サブネットマスク" />
+  <string id="msg_successful" src="成功" />
+  <string id="msg_tool_usb_ethernet" src="★ USB Ethernet" />
+  <string id="msg_type_variable" src="タイプ %1" />
+  <string id="0x47630BD7" src="%1 kbps" />
+  <string id="0x7D3C5C5A" src="%1 Mbps" />
+  <string id="msg_use" src="使用する" />
+  <string id="0x33403E53" src="LANケーブルを使う" />
+  <string id="msg_use_wifi" src="Wi-Fiを使う" />
+  <string id="msg_use_wps_pin_method" src="WPS PIN方式を使う" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi" src="Wi-Fi" />
+  <string id="msg_wifi_settings" src="Wi-Fi設定" />
+  <string id="msg_wpa2psk_aes" src="WPA2-PSK (AES)" />
+  <string id="msg_wpa2psk_tkip" src="WPA2-PSK (TKIP)" />
+  <string id="msg_wpapsk_aes" src="WPA-PSK (AES)" />
+  <string id="msg_wpapsk_tkip" src="WPA-PSK (TKIP)" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+  <string id="0xE95A0234" src="アクセスポイントのWPSボタンを押してください。&#xA;2分以内にボタンを押さない場合は、登録がキャンセルされます。" />
+  <string id="0x46473F15" src="以下のPINコードをアクセスポイントに入力してください。" />
+</stringset>

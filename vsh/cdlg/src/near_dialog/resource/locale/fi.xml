@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_vb" src="Peruuta" />
+  <string id="msg_canceling" src="Peruutetaan...&#xA;Odota hetki." />
+  <string id="msg_error_data_corrupted" src="Tieto on vioittunut." />
+  <string id="0x1F2B913E" src="Sijaintitietojen hakeminen epäonnistui.&#xA;Sinun on yhdistettävä PS Vita -järjestelmä Internetiin.&#xA;&#xA;Sijaintitietoja ei voida hakea alueilla, joissa ei ole Wi-Fi-sijaintipalveluja." />
+  <string id="0xA249FC93" src="Sijaintitietojen hakeminen epäonnistui.&#xA;Sinun on yhdistettävä PS Vita -järjestelmä Internetiin tai siirryttävä ulkotiloihin, jossa häiriöitä on mahdollisimman vähän.&#xA;Ilman Internet-yhteyttä sijaintitietojen hakeminen voi kestää useita minuutteja." />
+  <string id="msg_error_occurred" src="Virhe on tapahtunut." />
+  <string id="msg_error_this_service_closed" src="Tämä palvelu ei ole enää käytettävissä." />
+  <string id="msg_error_this_service_maintenance" src="Palvelua huolletaan parhaillaan." />
+  <string id="msg_location_data" src="Sijaintitiedot" />
+  <string id="0x7EBE715A" src="Jos haluat hakea sijaintitiedot, sinun on siirryttävä aloitusnäyttöön ja valittava [Asetukset] &gt; [Verkko] &gt; [Wi-Fi-asetukset] ja kytkettävä sitten [Wi-Fi]-ominaisuus käyttöön." />
+  <string id="msg_near_1_mile" src="1 maili" />
+  <string id="0x4B2F6059" src="Tietosi on ladattu palveluun, mutta  -sovelluksen päivitys ei ole vielä valmis.&#xA;Haluatko varmasti palata peliisi?&#xA;Jos palaat peliisi ennen kuin -sovelluksen päivitys on valmis, et ehkä löydä uusia pelitavaroita tai saa päivitettyä tietoa." />
+  <string id="0x4CE3D41C" src="Tänään kuljettu matka" />
+  <string id="0xA1E6E987" src="Olet kirjautunut ulos PSN℠-verkosta. &#xA;Jotta voit käyttää &quot;near&quot;-sovellusta, kirjaudu PSN℠-verkkoon." />
+  <string id="0xE0B6F62B" src="&quot;near&quot;-tietojasi ei poistettu. Käynnistä &quot;near&quot; ja poista kaikki tiedot. Käynnistetäänkö &quot;near&quot;?" />
+  <string id="0x8907CE0B" src="Et ole antanut &quot;near&quot;-sovellukselle lupaa käyttää sijaintitietojasi.&#xA;Jotta voit käyttää tätä toimintoa, anna ensin &quot;near&quot;-sovellukselle lupa käyttää sijaintitietojasi Asetukset&gt;Sijaintitiedot-valikossa tai &quot;near&quot;-sovelluksen Asetukset-näytössä." />
+  <string id="0xFAFF7775" src="Tiedonsiirrossa palvelimen kanssa ilmeni ongelma." />
+  <string id="0x638B05B1" src="Seuraavat tiedot lähetettiin:" />
+  <string id="0xE3B86E16" src="Tämä kohde on vanhentunut." />
+  <string id="0x06F853EC" src="Pelitavaran lataaminen onnistui!" />
+  <string id="0x6CF9BAC8" src="Alle 1 km" />
+  <string id="msg_near_less_than_1_mile" src="Alle 1 maili" />
+  <string id="0x7AC4BC69" src="Sijaintitietojasi ei voitu hakea." />
+  <string id="0x3B1AD304" src="Sijaintitietoja ei voitu hakea. Tämän sijainnin tiedot päivitetään, kun yhdistät uudestaan Internetiin. " />
+  <string id="0x200BC521" src="Sijaintitietojasi ei voitu hakea.&#xA;&quot;near&quot; käyttää aiemmin haettuja sijaintitietoja.&#xA;Lähettää..." />
+  <string id="0x45089E5E" src="Sijaintitiedot saatu!&#xA;Lähettää..." />
+  <string id="0x2095C0A6" src="Sitä pelitavaraa ei enää saa. Yritä etsiä lisää pelitavaroita." />
+  <string id="0x99B0916A" src="Haetaan sijaintitietojasi..." />
+  <string id="0xC673D10D" src="Lataa pelitavaraa..." />
+  <string id="msg_near_return_to_game" src="Palaa peliin" />
+  <string id="0x2DE5514A" src="Päivitetään. Ole hyvä ja odota." />
+  <string id="0x1E66B191" src="Haluatko suorittaa &quot;near&quot;-päivityksen?" />
+  <string id="0xE3E3FE7D" src="Tilisi voimassaolevat lapsilukkoasetukset estävät sinua lähettämästä pelitavaroita, jotka sisältävät käyttäjien laatimaa sisältöä." />
+  <string id="0x76040224" src="Either you need to connect to the Host PC via a USB cable or no memory card is inserted." />
+  <string id="0xFDBFAA9A" src="&quot;near&quot;-sovelluksen Palveluehdot on päivitetty. Käynnistä &quot;near&quot; lukeaksesi muutokset. Käynnistetäänkö &#xA; &quot;near&quot; nyt?" />
+  <string id="0x502E0C7F" src="Jaettavaa sisältöä ei ole saatavilla. Sinun pitää muuttaa Yksityisten pelien asetuksia tai pelata peliä, jota ei ole asetettu Yksityiseksi peliksi" />
+  <string id="0x6238C2C8" src="Pelitavaroita ei voi käyttää, koska et jaa online-tunnustasi. Avaa &quot;near&quot; ja tee tunnuksestasi julkinen. Käynnistetäänkö &quot;near&quot; nyt?" />
+  <string id="0xBED8E7AB" src="Käynnistä &quot;near&quot;" />
+  <string id="0x5D1410FF" src="Vastaanotetaan tietoa &quot;near&quot;-sovelluksesta…" />
+  <string id="0xEFCC21CE" src="&quot;near&quot;-päivitys on valmis." />
+  <string id="0x690CFAB8" src="Et ole vielä käyttänyt &quot;near&quot;-sovellusta. Käynnistä &quot;near&quot; ja lue Palveluehdot. Käynnistetäänkö &#xA; &quot;near&quot;?" />
+  <string id="0x03FC5E10" src="Pelitavaroita ei voi käyttää nykyisillä jakoasetuksilla. Avaa &quot;near&quot;-sovelluksesta &quot;Jakoasetukset&quot; ja laita ruksi kohtaan &quot;Muista asetukseni&quot;. &#xA;Käynnistetäänkö &quot;near&quot; nyt?" />
+  <string id="0xEC2103B6" src="Ladataan pelitavaroita. Avaa &quot;near&quot; ja odota latauksen valmistumista. Käynnistetäänkö &#xA; &quot;near?&quot;" />
+  <string id="0xD31A08E6" src="Jatka peliä" />
+  <string id="0x5B1C22D8" src="Jatka &quot;near&quot;-päivitystäsi" />
+  <string id="msg_near_sending" src="Lähettää..." />
+  <string id="0xA115FDFE" src="Kuljettu matka" />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x829F6675" src="%1 mailia" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_retry_vb" src="Yritä uudelleen" />
+  <string id="msg_wait" src="Odota hetki..." />
+</stringset>

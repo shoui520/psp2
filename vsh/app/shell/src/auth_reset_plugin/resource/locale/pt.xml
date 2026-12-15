@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_forgot_your_passcode" src="Esqueceu-se do código de acesso?" />
+  <string id="msg_restore_system" src="Restaurar este sistema" />
+  <string id="msg_restore_system_conf" src="As definições serão restauradas para os valores predefinidos e todos os dados no armazenamento do sistema serão eliminados.&#xA;Tem a certeza de que pretende continuar?" />
+  <string id="msg_restored_restart_system" src="Restauro concluído.&#xA;Este sistema será reiniciado." />
+  <string id="msg_restoring_notice" src="A restaurar...&#xA;Não desligue o sistema." />
+  <string id="0x2EFA0C22" src="Se se esquecer do código de acesso, tem de restaurar este sistema para desbloquear o ecrã." />
+  <string id="0xAD2E8AB4" src="Não é possível desbloquear o ecrã.&#xA;Por favor, tente novamente mais tarde." />
+</stringset>

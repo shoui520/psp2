@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="수락" />
+  <string id="msg_anyone" src="누구나" />
+  <string id="msg_blocked" src="차단중입니다." />
+  <string id="0xC00ED735" src="차단한 플레이어" />
+  <string id="msg_clear_history" src="이력 삭제하기" />
+  <string id="msg_clear_history_conf" src="이력을 삭제합니다." />
+  <string id="msg_delete_all" src="모두 삭제" />
+  <string id="msg_details" src="상세" />
+  <string id="msg_do_not_share2" src="공개하지 않음" />
+  <string id="msg_error_application_signin_required" src="이 애플리케이션을 이용하시려면 PlayStation™Network에 로그인해야 합니다." />
+  <string id="0x5B08C8FB" src="더 이상 페이지를 표시할 수 없습니다." />
+  <string id="msg_friend_requests" src="친구 요청" />
+  <string id="msg_friends" src="친구" />
+  <string id="msg_friends_of_friends" src="친구의 친구" />
+  <string id="msg_friends_only" src="친구" />
+  <string id="0x3A9E0B1C" src="친구가 되면 멀리 떨어진 곳에 있는 플레이어와 함께 게임을 즐길 수 있습니다. 또한 친구끼리 메시지를 보내거나 트로피 비교를 할 수도 있습니다.&#xA;친구 기능을 즐기시려면 PlayStation™Network에 등록해 주십시오." />
+  <string id="msg_no_friends" src="친구가 없습니다." />
+  <string id="0xB43A8290" src="친구가 되면 멀리 떨어진 곳에 있는 플레이어와 함께 게임을 즐길 수 있습니다. 또한 친구끼리 메시지를 보내거나 트로피 비교를 할 수도 있습니다." />
+  <string id="msg_no_history" src="이력이 없습니다." />
+  <string id="msg_no_players" src="플레이어가 없습니다." />
+  <string id="0x75F6D671" src="함께 게임한 이력에 플레이어가 없습니다." />
+  <string id="msg_open_vb" src="열기" />
+  <string id="msg_played" src="플레이 일시" />
+  <string id="0xA1C23453" src="PlayStation™Network에 등록해 주십시오." />
+  <string id="0x59CAB969" src="%1 명까지 선택할 수 있습니다." />
+  <string id="msg_send_friend_request" src="친구 요청 보내기" />
+  <string id="msg_share_range" src="공개 범위:" />
+  <string id="msg_shared_play_history" src="함께 게임한 이력" />
+  <string id="msg_sign_in" src="로그인" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="친구의 답을 기다리고 있습니다." />
+  <string id="msg_with_note" src="코멘트하기" />
+  <string id="msg_you_have_friend_requests" src="친구 요청이 들어왔습니다." />
+</stringset>

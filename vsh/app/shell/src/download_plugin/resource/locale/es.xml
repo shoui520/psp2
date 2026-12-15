@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_content_download_conf" src="¿Quieres cancelar la descarga?" />
+  <string id="msg_cancel_download_conf" src="¿Quieres cancelar la operación de descarga?" />
+  <string id="msg_close_following_application" src="La siguiente aplicación se cerrará." />
+  <string id="0x7F4A477F" src="Para descargar, ve a [Descargas]." />
+  <string id="0x79FFD62E" src="Se necesita una conexión Wi-Fi para descargar este contenido." />
+  <string id="msg_downloading" src="Descargando..." />
+  <string id="msg_downloading_notice" src="Descargando...&#xA;No extraigas la tarjeta PS Vita." />
+  <string id="0xC5A15D9D" src="No se ha podido descargar.&#xA;Inserta una tarjeta PS Vita y luego intenta descargar de nuevo." />
+  <string id="0xD09E6F9D" src="No se ha podido descargar.&#xA;Se necesita una conexión Wi-Fi para descargar este contenido." />
+  <string id="0x77F396A2" src="No se ha podido instalar." />
+  <string id="0xBD7DC5C6" src="No se ha podido instalar.&#xA;No se ha podido encontrar la aplicación para este contenido adicional." />
+  <string id="0xA07D67EF" src="No se ha podido instalar.&#xA;Inserta una tarjeta PS Vita y luego intenta descargar de nuevo." />
+  <string id="0xB80E5DBE" src="Ve a la pantalla de inicio y selecciona [Ajustes] &gt; [PlayStation™Network] &gt; [Activación del sistema], activa el sistema y luego actualiza la aplicación. Puedes actualizar la aplicación mediante el icono de actualización en la pantalla de LiveArea™." />
+  <string id="0x351AC947" src="No se ha podido encontrar la aplicación." />
+  <string id="0x1E313DB7" src="La siguiente aplicación se iniciará y se instalará el contenido adicional.&#xA;¿Quieres continuar?" />
+  <string id="0x8548139A" src="* Cuando el contenido adicional esté instalado, también estará disponible para otras aplicaciones que lo usan." />
+  <string id="msg_installing" src="Instalando..." />
+  <string id="msg_minutes_left_variable" src="%1 minutos restantes" />
+  <string id="0x07EBF66D" src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" />
+  <string id="msg_psm_runtime" src="Paquete runtime de PSM" />
+  <string id="msg_seconds_left_variable" src="%1 segundos restantes" />
+  <string id="0x6C570743" src="Vuelve a descargar el contenido adicional." />
+  <string id="0x6FC5BC4A" src="Para instalar este contenido adicional, abre la pantalla LiveArea™ para esta aplicación y después inicia la aplicación." />
+  <string id="msg_system_update" src="Actualización del sistema" />
+  <string id="msg_update_close_application_conf" src="¿Quieres cerrar la aplicación y realizar la actualización?" />
+</stringset>

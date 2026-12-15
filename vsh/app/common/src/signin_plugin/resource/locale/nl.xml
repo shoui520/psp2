@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD2344581" src="Activiteiten zijn records van dingen die je gedaan hebt op PlayStation®-producten (zoals het voltooien van stages in games, verdienen van trofeeën en aankopen van producten)." />
+  <string id="msg_anyone" src="Iedereen" />
+  <string id="msg_do_not_share2" src="Niemand" />
+  <string id="0x7BDF597D" src="(E-mailadres)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xE788934E" src="Om aan te melden moet je instellen hoe ruim je je informatie wilt delen." />
+  <string id="msg_friends_of_friends" src="Vrienden van vrienden" />
+  <string id="msg_friends_only" src="Alleen vrienden" />
+  <string id="msg_privacy_settings" src="Privacy-instellingen" />
+  <string id="0xE2847E60" src="Voer aanmeldingsinformatie in" />
+  <string id="msg_share_activities" src="Activiteiten delen" />
+  <string id="msg_share_friends_list" src="Deel vriendenlijst" />
+  <string id="msg_signin_id" src="Aanmeldings-ID" />
+  <string id="msg_signin_psn" src="Aanmelden bij PlayStation™Network" />
+</stringset>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_am" src="AM" />
+  <string id="0x2B48489F" src="Du ejer nu dette party." />
+  <string id="0xE5278FA5" src="Kan ikke deltage i denne spilsession nu.&#xA;Prøv venligst igen senere." />
+  <string id="msg_chat_events" src="Chat og begivenheder" />
+  <string id="msg_chat_prioritize_party" src="Prioriter chatlyd for [Party]" />
+  <string id="0x5A221362" src="Hvis du aktiverer denne indstilling, bliver chatlyd til og fra andre programmer deaktiveret, når du er med i et party.&#xA;Mens du bruger et andet program, kan du ændre denne indstilling ved at trykke på PS-knappen, til menuen bliver vist." />
+  <string id="0x078246E7" src="Kontrollerer spilsessionens status...&#xA;Vent venligst." />
+  <string id="msg_choose_who_join_party" src="Vælg hvem, der kan deltage i dette party." />
+  <string id="msg_clear_all" src="Ryd alle" />
+  <string id="msg_connect_to_network" src="Forbind til netværk" />
+  <string id="msg_create_party" src="Opret party" />
+  <string id="0x18548E97" src="Ønsker du oprette et nyt party?&#xA;Hvis du opretter et party, bliver du nødt til forlade dit nuværende party." />
+  <string id="0x12F4D8E5" src="Indtast et navn på dit party." />
+  <string id="0x5F5F9E4B" src="Du skal oprette forbindelse til et netværk for at bruge dette program." />
+  <string id="0x17274BD4" src="Stemmechat er ikke tilgængelig på grund af et netværksproblem.&#xA;Hvis NAT-typen er type 3, kan netværksfunktionerne på systemet muligvis være begrænsede. Se i brugervejledningen for at få flere oplysninger." />
+  <string id="0xED19AAB7" src="Kunne ikke oprette dette party.&#xA;Prøv venligst igen senere." />
+  <string id="0x8DA1D0E0" src="Du kan ikke tilføje flere favoritter." />
+  <string id="0xC1886458" src="Du kan kun invitere op til %1 personer ad gangen." />
+  <string id="0x0D3A6169" src="Kunne ikke deltage i dette party.&#xA;En spiller, som du har blokeret, detager i dette party." />
+  <string id="0x97AE7AE0" src="Kunne ikke deltage i dette party.&#xA;Prøv venligst igen senere." />
+  <string id="0x09D0B5B8" src="Kunne ikke deltage i spilsessionen." />
+  <string id="0xA92391CF" src="Kunne ikke deltage i spilsessionen.&#xA;Spilsessionen er fuld." />
+  <string id="0xC13237B6" src="Kunne ikke deltage i spilsessionen.&#xA;Spilsessionen findes ikke." />
+  <string id="0x4E07444B" src="Kunne ikke deltage i spilsessionen inden for tidsgrænsen." />
+  <string id="0xCF30AFED" src="Du kan ikke deltage i dette party." />
+  <string id="0x18DF17CE" src="Kunne ikke sparke følgende spillere ud, fordi de allerede er gået." />
+  <string id="0xC3B97034" src="Det valgte party findes ikke længere." />
+  <string id="0xC357A8F1" src="Det valgte party er fuldt." />
+  <string id="0xCFF4C187" src="Kunne ikke forbinde til PlayStation™Network." />
+  <string id="msg_error_send_message" src="Kunne ikke sende meddelelsen." />
+  <string id="0xE455AED0" src="Favoritter og historik" />
+  <string id="msg_friends" src="Venner" />
+  <string id="msg_friends_of_friends" src="Venners venner" />
+  <string id="msg_invitations" src="Invitationer" />
+  <string id="msg_invite" src="Inviter" />
+  <string id="msg_invited_players_only" src="Kun inviterede spillere" />
+  <string id="0x91032E34" src="Ønsker du at deltage i dette party?&#xA;Hvis du deltager i dette party, bliver du nødt til at forlade dit nuværende party." />
+  <string id="msg_join_this_game_conf" src="Ønsker du at deltage i dette spil?" />
+  <string id="msg_joined" src="Deltog" />
+  <string id="msg_kick_out" src="Spark ud" />
+  <string id="msg_kicked_out_party" src="Du er blevet sparket ud af dette party." />
+  <string id="msg_leave" src="Forlad" />
+  <string id="0x252B43B6" src="Ønsker du at forlade dette party?" />
+  <string id="msg_mail_sent" src="Sendt" />
+  <string id="0xBB416404" src="Ønsker du at deltage i mit party?" />
+  <string id="0x7EAB2DBD" src="Ønsker du at deltage i mit party?&#xA;%1 foreslog at invitere dig." />
+  <string id="msg_messages" src="Meddelelser" />
+  <string id="0xD83B5CD7" src="Der er ingen favoritter eller historik." />
+  <string id="0x2CAF8211" src="Der er ingen venner, som du kan invitere." />
+  <string id="0x8B4BF479" src="Der er ingen venner, som du kan foreslå." />
+  <string id="0x6B0F130B" src="Der er ingen invitationer." />
+  <string id="0xA0900751" src="Du er ikke længere med i dette party." />
+  <string id="0xF25D3FBB" src="Der findes ingen parties, som dine venner deltager i." />
+  <string id="msg_optimize_volume" src="Optimer lydstyrke" />
+  <string id="0x98719C9F" src="Hvis du aktiverer denne indstilling, bliver chatlyd til og fra andre programmer skruet ned, når du er med i et party." />
+  <string id="msg_party" src="Party" />
+  <string id="0x45B4D2F9" src="Opret et party, og inviter dine venner.&#xA;I et party kan du more dig med at stemmechatte og spille spil med op til %1 venner." />
+  <string id="0x4288FBD6" src="%1s party" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_settings" src="Indstillinger" />
+  <string id="msg_sign_in" src="Log ind" />
+  <string id="msg_suggest" src="Foreslå" />
+  <string id="msg_to" src="Til" />
+  <string id="0x44D6C624" src="%1 deltager nu i &quot;%2&quot;-spillet online." />
+  <string id="0x8027D6BB" src="%1 deltager nu i dette party." />
+  <string id="0xE1B8A3ED" src="%1 har forladt dette party." />
+  <string id="0x435F2EBD" src="(%1 spillere)" />
+  <string id="0xB84D0612" src="%1 er begyndt at spille &quot;%2&quot;." />
+  <string id="0xF7076EA5" src="%1 foreslog at invitere %2." />
+</stringset>

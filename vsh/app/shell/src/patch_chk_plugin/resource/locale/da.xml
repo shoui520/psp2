@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x92D8479C" src="En ny version af programmet er tilgængelig." />
+  <string id="0x3B975349" src="En ny version af programmet er tilgængelig.&#xA;Du skal gå tilbage til LiveArea™-skærmen og derefter opdatere programmet.&#xA;Du kan opdatere programmet ved hjælp af opdateringsikonet på LiveArea™-skærmen." />
+  <string id="0xA7CA1358" src="Den seneste version af programmet er allerede installeret." />
+  <string id="0x9DB77422" src="Downloader programmets opdateringsfil...&#xA;Du kan kontrollere downloadforløbet i meddelelseslisten." />
+  <string id="0xE575FEFD" src="Fortsæt" />
+  <string id="msg_download_vb" src="Download" />
+  <string id="0x16C20204" src="Downloader programmets opdateringsfil...&#xA;Efter filen er downloadet, skal du gå tilbage til LiveArea™-skærmen og derefter opdatere programmet.&#xA;Du kan opdatere programmet ved hjælp af opdateringsikonet på LiveArea™-skærmen." />
+  <string id="0x162E8F16" src="Kunne ikke downloade.&#xA;Du kan ikke foretage flere downloads nu. Vent venligst et stykke tid, og prøv så at downloade igen." />
+  <string id="0x14CAE26F" src="Kunne ikke downloade.&#xA;Der er ikke nok ledig plads på hukommelseskortet. Skab mindst %1 ledig plads på hukommelseskortet, og prøv derefter at downloade igen." />
+  <string id="0x45CEF25C" src="Intet PS Vita-kort indsat." />
+  <string id="msg_error_no_mc" src="Intet hukommelseskort er indsat." />
+  <string id="0x26FCB046" src="Du skal afslutte spillet, du spiller, for at gøre dette." />
+  <string id="msg_retry_vb" src="Prøv igen" />
+  <string id="msg_start_vb" src="Start" />
+  <string id="0xAC710A16" src="For at opdatere dette program, kræves der er systemsoftwareopdatering. Ønsker du at afbryde opdateringen af programmet og opdatere systemsoftwaren?" />
+  <string id="0x382B7C4E" src="Opdateringsfilen til dette program er blevet downloadet.&#xA;Ønsker du at lukke programmet og udføre opdateringen?" />
+  <string id="msg_update_vb" src="Opdater" />
+  <string id="msg_version_variable" src="Version %1" />
+</stringset>

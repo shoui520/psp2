@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="关于此画面" />
+  <string id="0x9FC7D639" src="自动足迹" />
+  <string id="0xF94F303E" src="「！」符号" />
+  <string id="msg_near_game_icon" src="游戏图标" />
+  <string id="0xB11B9144" src="道具键" />
+  <string id="0x7621E389" src="道具图标" />
+  <string id="msg_near_heart_mark" src="心形符号" />
+  <string id="0x09EAAE21" src="&quot;near&quot;自动记录的位置。" />
+  <string id="0x8E508330" src="显示于第一次找到的游戏。" />
+  <string id="0x8C7F9F1E" src="显示新找到的道具。" />
+  <string id="0x0EB792C9" src="可察看在&quot;near&quot;找到的道具。" />
+  <string id="0x6191C5C1" src="显示于喜爱程度高的游戏。" />
+  <string id="0x24D1A775" src="您按下更新键的位置。" />
+  <string id="0x677DB0D7" src="显示在该地点遇过的人数。" />
+  <string id="0x8559D2E7" src="轻碰即可阅览[综合排行榜]画面。" />
+  <string id="0xF2362BCD" src="可阅览&quot;near&quot;在您移动时所发现的信息。" />
+  <string id="0x4E1BE289" src="显示于游玩人数大幅增加的游戏。" />
+  <string id="0x24CECAFC" src="轻碰此键后，包含目前位置在内，您的移动记录将被传送至服务器，&quot;near&quot;的各个画面也会更新。&#xA;同时，也会上传自己的道具，并寻找附近的道具。" />
+  <string id="0xF7D9AEB1" src="您按下更新键的位置。" />
+  <string id="0xF4702391" src="手动足迹" />
+  <string id="0x1BE5079B" src="更新键" />
+  <string id="0x2BBEEA28" src="遇过的人数" />
+  <string id="msg_near_out_and_about_chart_button" src="综合排行榜键" />
+  <string id="0x4FD70370" src="外出地点的新发现" />
+  <string id="0x243F4F8D" src="向上符号" />
+  <string id="0x238C49E4" src="更新印章" />
+</stringset>

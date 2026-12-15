@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB036D3DF" src="%1的活动" />
+  <string id="msg_anyone" src="任何人" />
+  <string id="msg_do_not_share2" src="不公开" />
+  <string id="0x5B08C8FB" src="无法显示更多页面。" />
+  <string id="msg_friends_of_friends" src="朋友的朋友" />
+  <string id="msg_friends_only" src="仅限朋友" />
+  <string id="msg_share_range" src="公开范围：" />
+  <string id="msg_value_none" src="-" />
+</stringset>

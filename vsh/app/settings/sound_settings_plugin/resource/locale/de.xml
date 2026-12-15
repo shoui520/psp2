@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="Nach %1 Minuten" />
+  <string id="msg_automatic" src="Automatisch" />
+  <string id="msg_automatic_recommended" src="Automatisch (empfohlen)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="Begrenzt die maximale Lautstärke für Kopfhörer. Dadurch kann man vermeiden, dass zu viel Geräusch aus dem Kopfhörer austritt, und außerdem das Risiko vermindern, dass man nicht hören kann, was um einen herum vorgeht." />
+  <string id="0x081156BE" src="[AVLS] wird ausgeschaltet.&#xA;Um einen möglichen Gehörschaden zu vermeiden, stelle die Lautstärke nicht über lange Zeiträume sehr hoch ein. Nach %1 Stunden Audiowiedergabe wird [AVLS] automatisch eingeschaltet." />
+  <string id="msg_brightness" src="Helligkeit" />
+  <string id="0xD9C87BDD" src="Das System schließt alle geöffneten Anwendungen, um die geänderten Einstellungen zu übernehmen.&#xA;Möchtest du fortfahren?" />
+  <string id="msg_display_area_settings" src="Anzeigebereichs-Einstellungen" />
+  <string id="msg_display_area_settings_guide" src="Bildschirme dieses Systems werden im umrandeten Bereich angezeigt.&#xA;&#xA;Passe den Bereich an die TV-Anzeige an." />
+  <string id="msg_enter" src="Eingabe" />
+  <string id="msg_full_rgb" src="Voll" />
+  <string id="msg_limited" src="Begrenzt" />
+  <string id="msg_mute_automatically" src="Automatisch stummschalten" />
+  <string id="msg_mute_automatically_info" src="Schaltet das Audio von den Lautsprechern dieses Systems stumm, wenn die Kopfhörer vom Headset-Anschluss getrennt werden. Um das Audio wieder einzuschalten, drücke eine VOL-Taste." />
+  <string id="msg_off" src="Aus" />
+  <string id="msg_resolution" src="Auflösung" />
+  <string id="msg_rgb_range" src="RGB-Bereich" />
+  <string id="msg_rgb_range_info" src="Stelle den RGB-Bereich ein. Ändere dies nur, wenn du ein HDMI-Gerät benutzt, das die RGB-Bereichsinformationen nicht korrekt sendet." />
+  <string id="0xEBC1859B" src="Verkleinern" />
+  <string id="0x496E7D63" src="Vergrößern" />
+  <string id="msg_sound_display" src="Sound und Anzeige" />
+  <string id="msg_start_screensaver" src="Bildschirmschoner starten" />
+  <string id="msg_system_music" src="Systemmusik" />
+</stringset>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x196A8882" src="Tämä sovellus vanhenee %1.&#xA;Kun olet valinnut [Käytä nyt], sinulla on kuitenkin vain %2 minuuttia aikaa käyttää tätä sovellusta." />
+  <string id="0x8A9C5A77" src="Käytä nyt" />
+  <string id="0xF3FACBC8" src="Tämä sovellus on vanhentunut, eikä sitä voida käynnistää.&#xA;Haluatko etsiä PlayStation®Store-kaupasta?" />
+  <string id="0xD61086CD" src="Chat-äänitulo ja -äänilähtö on kytketty tilaan [%1]." />
+  <string id="0xD9C87BDD" src="Järjestelmä sulkee kaikki käytössä olevat sovellukset ottaakseen käyttöön kaikki asetusten muutokset.&#xA;Haluatko jatkaa?" />
+  <string id="msg_close_following_application" src="Seuraava sovellus suljetaan." />
+  <string id="0x3C7A21CB" src="Verkkoistunto suljetaan ja palaat LiveArea™-näyttöön.&#xA;Haluatko jatkaa?" />
+  <string id="0xE1CCB7A5" src="Tämä sisältö ei ole saavuttanut aloituspäiväänsä, eikä se ole vielä käytettävissä." />
+  <string id="0xE4B54869" src="Tämä sovellus ei ole saavuttanut aloituspäiväänsä, eikä se ole vielä käytettävissä." />
+  <string id="0xA963B33D" src="Tämä sisältö on vanhentunut eikä ole enää käytettävissä." />
+  <string id="0xE3A39BE7" src="Tämä sovellus on vanhentunut, eikä sitä voi käynnistää." />
+  <string id="msg_copyright_protection_information_invalid" src="Tekijänoikeussuojatiedot ovat epäkelpoja." />
+  <string id="0x1395DEC6" src="Tämän sovelluksen tallennetut tiedot ovat vioittuneet.&#xA;Haluatko palauttaa seuraavat tallennetut tiedot, jotka järjestelmä varmuuskopioi, ja käynnistää sitten sovelluksen?" />
+  <string id="0xC0B0D24C" src="Tämän järjestelmän edellisellä käyttökerralla ilmeni ongelma, eikä järjestelmän virta katkennut asianmukaisesti." />
+  <string id="0x65D76F91" src="Tämän sovelluksen tallennetut tiedot ovat vioittuneet.&#xA;Jotta voit käynnistää tämän sovelluksen, sinun on poistettava tallennetut tiedot. Jos poistat tallennetut tietosi, sinun on käynnistettävä sovellus alusta alkaen.&#xA;Haluatko poistaa tallennetut tiedot?" />
+  <string id="0x8A82F72A" src="Lisätä sivuja" />
+  <string id="0xE9848392" src="Järjestää kuvakkeita" />
+  <string id="0x4CFA990E" src="Valita sivuille taustoja" />
+  <string id="0x85A17602" src="Poistaa sovelluksia" />
+  <string id="0xC0BAF022" src="Hallita kansioissa olevia sovelluksia" />
+  <string id="0x4FAA26B5" src="Olet muokkaustilassa. Voit suorittaa seuraavat toimenpiteet:" />
+  <string id="0x8F6E1B40" src="Jos haluat käynnistää sovelluksen, [Resoluutio]-asetukseksi muutetaan [%1].&#xA;Haluatko jatkaa?&#xA;&#xA;Jos haluat muuttaa tämän asetuksen myöhemmin, siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [Ääni ja näyttö]." />
+  <string id="0xBB293247" src="Siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [PlayStation™Network] &gt; [Järjestelmän aktivointi], aktivoi tämä järjestelmä ja asenna sovellus. Voit asentaa tämän sisällön valitsemalla sitä koskevan ilmoituksen ilmoitusluettelosta." />
+  <string id="0xFE9FF86A" src="Tätä järjestelmää ei voitu aktivoida.&#xA;Yritä uudelleen myöhemmin." />
+  <string id="0x1DF465B7" src="Tätä sovellusta ei voi käynnistää.&#xA;Sinun on ladattava sovellus uudelleen [PS Store] -kaupan [Latauslista]-luettelosta." />
+  <string id="0xC1223B2B" src="Siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [PlayStation™Network] &gt; [Järjestelmän aktivointi], aktivoi tämä järjestelmä ja asenna sovellus. Voit asentaa sovelluksen valitsemalla tämän sovelluksen ilmoituksen ilmoitusluettelosta." />
+  <string id="0x3CD248DC" src="Tätä sovellusta ei voi käynnistää.&#xA;Tämän sovelluksen omistaja on toinen pelaaja." />
+  <string id="msg_error_application_signin_required" src="Sinun on kirjauduttava PlayStation™Network-verkkoon, jotta voit käyttää tätä sovellusta." />
+  <string id="0x3367D528" src="Tallennettuja tietoja ei voitu palauttaa.&#xA;&#xA;Jotta voit käynnistää tämän sovelluksen, sinun on poistettava tallennetut tiedot. Jos poistat tallennetut tietosi, sinun on käynnistettävä sovellus alusta alkaen.&#xA;Haluatko poistaa tallennetut tiedot?" />
+  <string id="0x33045A31" src="PS Vita -kortilla oleva tiedosto on vioittunut." />
+  <string id="0x4F66B4F0" src="Tätä järjestelmää ei voitu aktivoida.&#xA;Tililläsi on jo %1 kannettavaa laitetta, jotka on aktivoitu pelisisältöä varten. Jotta voit aktivoida tämän järjestelmän, sinun on ensin poistettava aktivointi jostakin näistä muista kannettavista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." />
+  <string id="0x338DFC50" src="Sinun on asetettava muistikortti, jotta voit käyttää sovellusta tällä PS Vita -kortilla." />
+  <string id="0x77F396A2" src="Ei voitu asentaa." />
+  <string id="0xC29F0C5C" src="Sulje tämä sovellus ja suorita sitten asennus. Voit asentaa sovelluksen valitsemalla tämän sovelluksen ilmoituksen ilmoitusluettelosta." />
+  <string id="0xB80E5DBE" src="Siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [PlayStation™Network] &gt; [Järjestelmän aktivointi], aktivoi tämä järjestelmä ja päivitä sitten sovellus. Voit päivittää sovelluksen käyttämällä LiveArea™-näytön päivityskuvaketta." />
+  <string id="0x351AC947" src="Sovellusta ei löytynyt." />
+  <string id="msg_error_no_mc" src="Muistikorttia ei ole asetettu." />
+  <string id="0x93B8400D" src="Muistikorttia ei ole asetettu.&#xA;Edistymistäsi tässä sovelluksessa ei tallenneta.&#xA;Et voi asettaa muistikorttia sovelluksen ollessa käytössä.&#xA;&#xA;Haluatko silti käynnistää tämän sovelluksen?" />
+  <string id="msg_error_occurred_following_application" src="Seuraavassa sovelluksessa on tapahtunut virhe." />
+  <string id="msg_error_occurred_system_software" src="Käyttöjärjestelmässä on tapahtunut virhe." />
+  <string id="0x073B4655" src="Tämän sovelluksen käyttöä ei sallita lapsilukkoasetusten vuoksi." />
+  <string id="0x0305CB59" src="Tämän sisällön käyttöä ei sallita lapsilukkoasetusten vuoksi." />
+  <string id="0x71FCAB00" src="Tätä järjestelmää ei voitu aktivoida.&#xA;Tililläsi on jo %1 laitetta, jotka on aktivoitu PlayStation®Mobile-sisältöä varten. Jotta voit aktivoida tämän järjestelmän, sinun on ensin poistettava aktivointi jostakin näistä muista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." />
+  <string id="0x78D452F9" src="Sovellusta ei voitu käynnistää." />
+  <string id="0x33633CE3" src="Sovellusta ei voi käynnistää aluerajoitusten vuoksi." />
+  <string id="0x67FA8BCA" src="Jos PlayStation®TV-järjestelmä tukee tätä sovellusta, päivitä sovellus." />
+  <string id="0xAD0AFA76" src="Tätä sovellusta ei voi käyttää tämän järjestelmän kanssa." />
+  <string id="0xC8C5355C" src="Jotta voit käynnistää tämän sovelluksen, sinun on määritettävä päiväys ja aika Internetin kautta.&#xA;Siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [Päiväys ja aika] &gt; [Päivä- ja aika-asetukset] &gt; [Määritä Internetin kautta] &gt; [Määritä nyt]." />
+  <string id="0xED1F4838" src="Tätä järjestelmää ei voitu aktivoida.&#xA;Tililläsi on jo %1 kannettavaa laitetta, jotka on aktivoitu video- ja musiikkisisältöä varten. Jotta voit aktivoida tämän järjestelmän, sinun on ensin poistettava aktivointi jostakin näistä muista kannettavista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." />
+  <string id="msg_hint" src="Vihje" />
+  <string id="msg_home" src="Aloitusnäyttö" />
+  <string id="0xCEEC77B3" src="Tämä on aloitusnäyttö. Aloitusnäytöstä käynnistetään sovellukset.&#xA;Aloita napauttamalla [Tervetuloalue]-kuvaketta." />
+  <string id="0x9F7A6BF6" src="Tämä on aloitusnäyttö. Aloitusnäytöstä käynnistetään sovellukset.&#xA;Voit asettaa aloitusnäyttöösi monia sovelluksia." />
+  <string id="0xFAA62AAC" src="Voit asettaa aloitusnäyttöösi monia sovelluksia.&#xA;Siirry sivulta toiselle pyyhkäisemällä näyttöä ylös- ja alaspäin." />
+  <string id="0x9555B330" src="Tämä on sovelluksen LiveArea™-näyttö.&#xA;Käynnistä sovellus napauttamalla [Käynnistä]-kohtaa." />
+  <string id="0x3588A3F0" src="Tämä on sovelluksen LiveArea™-näyttö." />
+  <string id="0xE43462E7" src="Kun haluat siirtyä sovelluksesta takaisin LiveArea™-näyttöön, paina PS-näppäintä." />
+  <string id="0x1B9B561F" src="Käynnistä sovellus valitsemalla [Käynnistä]." />
+  <string id="msg_mc_full_variable_freespace" src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." />
+  <string id="msg_need_following_application" src="Tarvitset seuraavan sovelluksen." />
+  <string id="0xE2E5C458" src="Tätä sovellusta ei löydy.&#xA;Haluatko katsoa PlayStation®Store-kauppaa?" />
+  <string id="0xF427480D" src="Aseta PS Vita -kortti, joka sisältää tämän sovelluksen." />
+  <string id="0xEFD369F5" src="Tämän sovelluksen käynnistämiseen tarvitaan PSM:n suorituksenaikainen paketti.&#xA;Järjestelmä asentaa PSM:n suorituksenaikaisen paketin." />
+  <string id="0x7A7A76A2" src="PS TV -järjestelmä" />
+  <string id="0x66A9010C" src="キャンセル" />
+  <string id="0xDC7DFB0F" src="PocketStation™がインストールされていません。&#xA;PlayStation®Storeからダウンロードしてください。" />
+  <string id="0x7C7429E5" src="PlayStation®Storeへ" />
+  <string id="0xF0C10BDE" src="Valmistellaan latausta...&#xA;Odota hetki." />
+  <string id="0x4E499760" src="PSM:n suorituksenaikaisesta paketista on saatavissa uusi versio.&#xA;Päivitys käynnistyy." />
+  <string id="0xF74289A3" src="PSM:n suorituksenaikaisen paketin päivitystiedosto on ladattu.&#xA;Haluatko sulkea sovelluksen ja suorittaa päivityksen?" />
+  <string id="0x0F777502" src="Tämä peli suoratoistetaan PlayStation™Now-palvelun avulla.&#xA;Lataa [PlayStation™Now] PlayStation®Store-kaupasta." />
+  <string id="0x5A15F18F" src="Sulje sovellus pyyhkäisemällä LiveArea™-näyttöä oikeasta yläkulmasta vasenta alakulmaa kohti." />
+  <string id="0x91F58A2F" src="Sulje sovellus painamalla %1-näppäintä ja pitämällä sitä painettuna, kunnes LiveArea™-näyttö pyyhkiytyy." />
+  <string id="msg_report_error" src="Ilmoita tästä ongelmasta" />
+  <string id="msg_sign_in" src="Kirjaudu sisään" />
+  <string id="0x6C570743" src="Lataa lisätiedot uudelleen." />
+  <string id="0xFAFC464F" src="Lataa sovellus uudelleen." />
+  <string id="0x147BBE8C" src="Päivitä sovellus." />
+  <string id="0x18ADB62B" src="Päivitä sovellus uudelleen." />
+  <string id="0x6787C895" src="Päivitä käyttöjärjestelmä." />
+  <string id="0xA55FB28E" src="Kun haluat keskeyttää sovelluksen ja siirtyä takaisin LiveArea™-näyttöön, paina PS-näppäintä." />
+  <string id="0x922D915E" src="[Ohjaa tätä järjestelmää näppäimillä] kytketään päälle [PlayStation™Now] -sovelluksen käynnistämiseksi.&#xA;&#xA;Jos haluat muuttaa tämän asetuksen myöhemmin, siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [Järjestelmä]." />
+  <string id="0x69972FDC" src="Muistikortilla on alle %1 vapaata tilaa." />
+  <string id="0x211A328E" src="Vain ensimmäinen sovellusta käyttävä pelaaja voi ansaita trophyja.&#xA;Jotta voit ansaita trophyja, sinun on poistettava kaikki tähän sovellukseen liittyvät tiedot ja sitten käynnistettävä sovellus." />
+  <string id="0x5123F49E" src="Vain ensimmäinen sovellusta käyttävä pelaaja voi ansaita trophyja.&#xA;Jotta voit ansaita trophyja, sinun on yhdistettävä ensimmäisen tätä sovellusta käyttävän pelaajan Sony Entertainment Network -tili tähän järjestelmään." />
+  <string id="0x5766D57E" src="Et voi ansaita trophyja tässä sovelluksessa.&#xA;Haluatko silti käynnistää tämän sovelluksen?" />
+  <string id="msg_update_application" src="Päivitä sovellus" />
+  <string id="0xD7635F8F" src="Päivitä sovellus uudelleen. Voit päivittää sovelluksen käyttämällä LiveArea™-näytön päivityskuvaketta." />
+  <string id="0x8337B618" src="Sinun on päivitettävä tämä sovellus.&#xA;Voit päivittää sovelluksen käyttämällä LiveArea™-näytön päivityskuvaketta." />
+  <string id="0xFC441CEF" src="Jotta voit käyttää tätä ominaisuutta, seuraava sovellus on päivitettävä." />
+  <string id="0x382B7C4E" src="Tämän sovelluksen päivitystiedosto on ladattu.&#xA;Haluatko sulkea sovelluksen ja suorittaa päivityksen?" />
+  <string id="0x4FFE059F" src="Haluatko päivittää nyt?" />
+  <string id="msg_version_variable" src="Versio %1" />
+</stringset>

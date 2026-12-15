@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_button_assign_enable" src="Activer l'attribution des touches personnalisées" />
+  <string id="msg_acc_invert_colors" src="Inverser les couleurs" />
+  <string id="msg_accessibility" src="Accessibilité" />
+  <string id="msg_airplanemode" src="Mode avion" />
+  <string id="0x417EA976" src="La carte PS Vita a été retirée. L'application va être fermée.&#xA;Si vous retirez la carte PS Vita alors qu'une application présente sur la carte est en cours d'utilisation, les données associées à cette application risquent d'être endommagées." />
+  <string id="msg_brightness" src="Luminosité" />
+  <string id="msg_bt" src="Fonctionnalité Bluetooth®" />
+  <string id="0xA17CA3E1" src="Vous pouvez augmenter la durée de jeu de votre enfant sur ce système pour aujourd'hui." />
+  <string id="msg_chat_prioritize_party" src="Accorder la priorité au chat audio de [Party]" />
+  <string id="msg_chat_prioritize_party_info" src="Si vous activez ce paramètre, le chat audio sera désactivé pendant les parties lorsque vous utilisez la fonctionnalité de chat, en particulier les applications telles que [Party]." />
+  <string id="msg_controller_number" src="Numéro de la manette" />
+  <string id="msg_disable_microphone" src="Désactiver microphone" />
+  <string id="msg_enable_vibration" src="Activer les vibrations" />
+  <string id="msg_enter" src="Valider" />
+  <string id="0x2F35EFB3" src="Une erreur est survenue.&#xA;Ce système va être éteint." />
+  <string id="msg_error_play_song_close_party_application" src="Pour lire des chansons, vous devez fermer l'application [Party]." />
+  <string id="msg_error_save_content_db_over" src="Vous ne pouvez plus sauvegarder d'éléments de contenu dans [%1]." />
+  <string id="msg_error_screenshot_prohibited" src="Impossible de capturer cet écran." />
+  <string id="0x4FD0C3A8" src="Pour effectuer cette opération, le clavier virtuel va être fermé.&#xA;Continuer ?" />
+  <string id="msg_master_volume" src="Volume général" />
+  <string id="msg_mc_full" src="Espace libre insuffisant sur la carte mémoire." />
+  <string id="0x12C27FEB" src="Pour utiliser la carte mémoire, vous devez redémarrer ce système.&#xA;Les activités en cours non sauvegardées de cette application seront perdues.&#xA;Redémarrer maintenant ?" />
+  <string id="0xB2D21358" src="La carte mémoire a été retirée.&#xA;Ne pas retirer la carte mémoire lorsque ce système est en cours d'utilisation. Les données risqueraient d'être corrompues.&#xA;&#xA;Ce système va redémarrer." />
+  <string id="msg_mobile_network" src="Réseau mobile" />
+  <string id="msg_move_vb" src="Déplacer" />
+  <string id="msg_music" src="Musique" />
+  <string id="msg_network" src="Réseau" />
+  <string id="msg_network_feature_suspended_short" src="Les fonctionnalités réseau de cette application sont momentanément indisponibles." />
+  <string id="msg_no_song" src="Aucune chanson." />
+  <string id="0xE6D0BF6E" src="Avec cette application, vous pouvez limiter le temps de jeu de votre enfant et l'accès aux fonctionnalités sur ce système." />
+  <string id="0x8E1028D4" src="Modifier pour aujourd'hui" />
+  <string id="msg_photos" src="Photos" />
+  <string id="0x7F70126C" src="Tu ne peux plus jouer sur ce système aujourd'hui." />
+  <string id="0x3C9C49A1" src="Tu ne peux pas jouer sur ce système aujourd'hui." />
+  <string id="msg_power" src="Alimentation" />
+  <string id="msg_power_off" src="Éteindre" />
+  <string id="msg_rear_touch_pad" src="Pavé tactile arrière" />
+  <string id="0x142EC76A" src="Temps de jeu restant aujourd'hui" />
+  <string id="msg_saving_pls_wait" src="Sauvegarde en cours...&#xA;Merci de patienter." />
+  <string id="msg_screenshot_no_mc" src="Vous avez besoin d'une carte mémoire pour faire une capture d'écran." />
+  <string id="msg_settings" src="Paramètres" />
+  <string id="msg_song_paused" src="La chanson a été mise en pause." />
+  <string id="msg_standby" src="Veille" />
+  <string id="0x1CFA3ECA" src="Tu peux jouer sur ce système pendant encore %1 minutes." />
+  <string id="0x81BCB60A" src="[AVLS] a été activé." />
+  <string id="msg_to_parent" src="À l'attention du parent ou tuteur :" />
+  <string id="msg_touchscreen" src="Écran tactile" />
+  <string id="0xEFE71A68" src="Les deux" />
+  <string id="msg_unknown" src="Inconnu" />
+  <string id="msg_use_touch_pointer" src="Utiliser le pointeur tactile dans les jeux" />
+  <string id="0x269D7709" src="Vous pouvez utiliser une manette sans fil pour simuler le fonctionnement des touches lorsque vous jouez avec un logiciel au format PlayStation®Vita ou PlayStation®Mobile." />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

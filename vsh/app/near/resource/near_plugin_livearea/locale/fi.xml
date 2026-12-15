@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xE575FEFD" src="Jatka" />
+  <string id="0x78D452F9" src="Sovellusta ei voitu käynnistää." />
+  <string id="0x7D0776AD" src="Ladataan..." />
+  <string id="0x52920289" src="Tietoja poistettaessa tapahtui virhe.&#xA;&#xA;Käynnistä &quot;near&quot; uudestaan ennen kuin yrität uudelleen." />
+  <string id="0xE3E172C7" src="Poistaminen ei onnistunut. Sulje &quot;near&quot; ja sen LiveArea™ painamalla &quot;OK&quot;. Sulje tähän &quot;near&quot;-pelitavaraan liittyvä peli ja yritä uudelleen. " />
+  <string id="0x221A5284" src="Sovellusta ei voitu käynnistää. Sinun pitää poistaa kaikki &quot;near&quot;-tiedot ennen kuin voit jatkaa. Kaikki löydetyt esineet, lähistön ihmiset ja sijoitukset pyyhitään, kun &quot;near&quot;-tiedot on poistettu. " />
+  <string id="0x90BC03C2" src="Sovellusta ei voitu käynnistää. Käynnistä PS Vita uudelleen ja yritä uudestaan. " />
+  <string id="0x9CFC2D09" src="Automaattikäynnistys" />
+  <string id="0x87807EDC" src="Selvitä &quot;near&quot;-sovelluksella, mitä ympärilläsi tykätään pelata." />
+  <string id="0xA5B76643" src="Kaikki &quot;near&quot;-tiedot poistettiin.&#xA;&#xA;&quot;near&quot; on käynnistettävä uudestaan ennen kuin sitä voi taas käyttää." />
+  <string id="0x1E535358" src="Poista kaikki" />
+  <string id="0xEE22330E" src="Poistetaan...&#xA;Älä sammuta järjestelmää." />
+  <string id="0xA941CAAA" src="Voit päivittää uudestaan &#xA;1 minuutin kuluttua." />
+  <string id="0x1B6607E5" src="Voit päivittää uudestaan &#xA;%1 minuutin kuluttua." />
+  <string id="msg_start_vb" src="Käynnistä" />
+</stringset>

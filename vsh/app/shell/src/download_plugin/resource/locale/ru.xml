@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_content_download_conf" src="Отменить операцию загрузку?" />
+  <string id="msg_cancel_download_conf" src="Отменить эту операцию загрузки?" />
+  <string id="msg_close_following_application" src="Следующее приложение будет закрыто." />
+  <string id="0x7F4A477F" src="Чтобы выполнить загрузку, выберите [Список загрузки]." />
+  <string id="0x79FFD62E" src="Для загрузки этих данных необходимо соединение Wi-Fi." />
+  <string id="msg_downloading" src="Идет загрузка..." />
+  <string id="msg_downloading_notice" src="Идет загрузка...&#xA;Не извлекайте карту PS Vita." />
+  <string id="0xC5A15D9D" src="Не удалось выполнить загрузку.&#xA;Вставьте карту PS Vita, после чего повторите попытку загрузки." />
+  <string id="0xD09E6F9D" src="Не удалось выполнить загрузку.&#xA;Для загрузки этих данных необходимо соединение Wi-Fi." />
+  <string id="0x77F396A2" src="Не удалось выполнить установку." />
+  <string id="0xBD7DC5C6" src="Не удалось выполнить установку.&#xA;Не удалось найти приложение для этих данных дополнения." />
+  <string id="0xA07D67EF" src="Не удалось выполнить установку.&#xA;Вставьте карту PS Vita, после чего повторите попытку загрузки." />
+  <string id="0xB80E5DBE" src="Перейдите на начальный экран, выберите [Настройки] &gt; [PlayStation™Network] &gt; [Активация системы], активируйте эту систему, а затем обновите приложение. Обновить приложение можно с помощью пиктограммы обновления на экране LiveArea™." />
+  <string id="0x351AC947" src="Не удалось найти приложение." />
+  <string id="0x1E313DB7" src="Запустится следующее приложение и будут установлены данные дополнения.&#xA;Продолжить?" />
+  <string id="0x8548139A" src="* После установки данные дополнения также доступны для других испольуемых ими приложений." />
+  <string id="msg_installing" src="Идет установка..." />
+  <string id="msg_minutes_left_variable" src="Осталось минут: %1" />
+  <string id="0x07EBF66D" src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" />
+  <string id="msg_psm_runtime" src="Библиотека PSM" />
+  <string id="msg_seconds_left_variable" src="Осталось секунд: %1" />
+  <string id="0x6C570743" src="Загрузите дополнительные данные заново." />
+  <string id="0x6FC5BC4A" src="Чтобы установить эти данные дополнения, откройте экран LiveArea™ для этого приложения, а затем запустите приложение." />
+  <string id="msg_system_update" src="Обновление системы" />
+  <string id="msg_update_close_application_conf" src="Закрыть приложение и выполнить его обновление?" />
+</stringset>

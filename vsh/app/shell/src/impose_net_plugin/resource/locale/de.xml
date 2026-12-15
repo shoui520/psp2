@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="msg_ap_password_enter" src="Gib das Passwort für den Access Point ein." />
+  <string id="msg_connect_internet_conf" src="Wenn eine Internetverbindung hergestellt wird, wird der Ad-hoc-Modus beendet.&#xA;Möchtest du fortfahren?" />
+  <string id="0x25D12C74" src="Schließe ein LAN-Kabel an dieses System an." />
+  <string id="msg_connecting" src="Verbindet ... (%1)" />
+  <string id="0xB653A742" src="Verbindung mit dem Access Point gescheitert.&#xA;Möglicherweise ist die Sicherheitsmethode nicht richtig." />
+  <string id="0x27E1BF18" src="Verbindung mit dem Access Point in der erlaubten Zeit gescheitert." />
+  <string id="0x5D325893" src="Verbindung mit dem Access Point gescheitert.&#xA;Möglicherweise ist das Signal des Access Points schwach." />
+  <string id="0x52D3CD67" src="Verbindung mit dem Access Point gescheitert.&#xA;Möglicherweise ist das WPA-Passwort nicht richtig." />
+  <string id="0x86672A8D" src="Du kannst nur %1 Access Points auf diesem System speichern." />
+  <string id="0x52FBEA92" src="Kommunikation mit dem DHCP-Server gescheitert." />
+  <string id="0xEB96F41C" src="Die eingegebenen Informationen sind nicht richtig.&#xA;Das Passwort muss aus 10 oder 26 hexadezimalen Zeichen (0-9, a-f und A-F) oder 5 oder 13 ASCII-Zeichen (Buchstaben, Zahlen und Symbolen) bestehen." />
+  <string id="0xC3E0306A" src="Die eingegebenen Informationen sind nicht richtig.&#xA;Das Passwort muss aus 64 hexadezimalen Zeichen (0-9, a-f oder A-F) oder 8 bis 63 ASCII-Zeichen (Buchstaben, Zahlen und Symbolen) bestehen." />
+  <string id="msg_error_invalid_character" src="Du hast ein ungültiges Zeichen eingegeben." />
+  <string id="0x10F96F60" src="Access Point konnte nicht gefunden werden.&#xA;Möglicherweise ist das Signal des Access Points schwach oder die SSID nicht korrekt." />
+  <string id="0x50C42E45" src="Kommunikation mit dem PPPoE-Server gescheitert." />
+  <string id="0x97B84973" src="Die SSID enthält ungültige Zeichen." />
+  <string id="0x3B7051CD" src="Die PPPoE-Benutzerkennung oder das Passwort ist nicht richtig." />
+  <string id="msg_hide_pw" src="Passwort verbergen" />
+  <string id="msg_lan_cable" src="LAN-Kabel" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="msg_save_ap_manually" src="Access Point manuell speichern" />
+  <string id="0x0B265DA0" src="Sicherheitsmethode:" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi_on_conf" src="Möchtest du [Wi-Fi] zur Nutzung von Netzwerkfunktionen einschalten?" />
+  <string id="msg_wifi_settings" src="Wi-Fi-Einstellungen" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+</stringset>

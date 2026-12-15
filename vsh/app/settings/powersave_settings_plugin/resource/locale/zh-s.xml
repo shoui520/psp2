@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_after_1hour" src="1小时后" />
+  <string id="msg_after_2hours" src="2小时后" />
+  <string id="msg_after_3hours" src="3小时后" />
+  <string id="msg_after_4hours" src="4小时后" />
+  <string id="0x8CDE6F08" src="1分钟后" />
+  <string id="0x190A08AC" src="%1分钟后" />
+  <string id="msg_enter_standby_mode_automatically" src="自动进入待命模式" />
+  <string id="msg_off" src="关" />
+  <string id="msg_power_saving_settings" src="省电设定" />
+  <string id="msg_turn_off_wireless_controller_automatically" src="自动切断无线控制器的电源" />
+  <string id="msg_wifi_power_save_mode" src="以省电模式使用Wi-Fi" />
+</stringset>

@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x9473F9B2" src="Please enter PS4 IP Address" />
+  <string id="0xFFA0D209" src="★IP Direct Input" />
+  <string id="0x4997CE2A" src="★Disable PROHIBIT" />
+  <string id="0xC0463708" src="★Select Key Assign" />
+  <string id="0x85D3D778" src="★3G network" />
+  <string id="0xB822F334" src="★Show Connection Quality Graph" />
+  <string id="0x353CCC41" src="Please select the key assign type" />
+  <string id="0x0AAE6C96" src="Pattern A" />
+  <string id="0x14DA8BB2" src="Pattern B" />
+  <string id="0x85516E44" src="Pattern C" />
+  <string id="0x859A109E" src="Pattern D" />
+  <string id="0x039420B6" src="Pattern E" />
+  <string id="0x65BD2889" src="Pattern F" />
+  <string id="0x5693A9F6" src="Pattern G" />
+  <string id="0xE104C0CA" src="Pattern H" />
+  <string id="0xBDF8F1E0" src="1." />
+  <string id="0xAC2FBF0A" src="2." />
+  <string id="0x059C0C5B" src="XXXXXXXX" />
+  <string id="0x2D32EA86" src="PROHIBIT通知を無効にしますか？" />
+  <string id="0xCA554191" src="無効にしました" />
+  <string id="0x446010EA" src="" />
+  <string id="0x7FC349CB" src=" " />
+  <string id="msg_remoteplay_manual_page" src="%1 / %2" />
+  <string id="0x1F04A43B" src="Change 3G connection mode" />
+  <string id="0x7DE471AF" src="3G enabled" />
+  <string id="0xA4953BD8" src="3G disabled" />
+  <string id="0x83B9F74E" src="Show Connection Quality Graph" />
+  <string id="0x24C03D2D" src="enabled" />
+  <string id="0xA09FCC1D" src="disabled" />
+  <string id="0xB17FD13F" src="-" />
+  <string id="0x107E8A6F" src="★Dolce Streaming Resolution" />
+  <string id="0x8AFCCC9F" src="540p" />
+  <string id="0x43A6A669" src="720p" />
+  <string id="0x5ADFA7DF" src="360p" />
+  <string id="0x2FA6F86F" src="★Band Width Limit" />
+  <string id="0x517F7AF1" src="default" />
+  <string id="0xF655960F" src="12M" />
+  <string id="0xA777EC1C" src="10M" />
+  <string id="0x83A62DF3" src="8M" />
+  <string id="0x2A95C46A" src="6M" />
+  <string id="0xC94284DE" src="4M" />
+  <string id="0x7644149C" src="2M" />
+  <string id="0x90FA009F" src="1M" />
+  <string id="0x6A76695A" src="★User Ephemeral Port" />
+  <string id="0x99EACD55" src="disabled" />
+  <string id="0x26AB34A1" src="enabled" />
+  <string id="0x4156B33D" src="★Streaming FPS" />
+  <string id="0x2D4AAC36" src="30fps" />
+  <string id="0x6881090F" src="60fps" />
+  <string id="0xE992FEA6" src="PS4™で[設定] &gt; [リモートプレイ接続設定] &gt; [機器を登録する]を選んで、表示される番号を以下のボックスに入力してください。 " />
+  <string id="0xFB8108B4" src="1" />
+  <string id="0x3F7D3232" src="2" />
+  <string id="0x4E36E4D6" src="3" />
+  <string id="0x69117A85" src="4" />
+  <string id="0x189663DB" src="5" />
+  <string id="0xC723A3E4" src="6" />
+  <string id="0xF7E34160" src="7" />
+  <string id="0x562B297D" src="8" />
+  <string id="0xD67D67F2" src="9" />
+  <string id="0x08B09508" src="0" />
+  <string id="0x661657EE" src="L2" />
+  <string id="0x31CB3DDE" src="R2" />
+  <string id="msg_network_emulation" src="★Network Emulation" />
+  <string id="0x2B99C400" src="Disabled" />
+  <string id="0x43B6AF58" src="Delay" />
+  <string id="0xE565C341" src="[ms]" />
+  <string id="0x0377EDA5" src="Bandwidth Limit" />
+  <string id="0x4AA9BEB2" src="[kbps]" />
+  <string id="0xA807BB18" src="Packet Loss" />
+  <string id="0x970E0BD7" src="[%]" />
+  <string id="0xC4F0A410" src="Delay Time    [%1]ms&#xA;Bandwidth Limit    [%2]kbps&#xA;Packet Loss    [%3]%%" />
+  <string id="0xA26DF650" src="Show ifconfig" />
+  <string id="0xC52EDD0C" src="DisconnectCause:%1&#xA;NetQualityParam [%2]&#xA;  bandWidth[%3:%4] loss[%5:%6] rtt[%7:%8]" />
+  <string id="0x4A3D2950" src="[Client] WiFi Enable:%1 dBm:%2 percent:%3" />
+  <string id="0x652C8827" src="[Server] WiFi Enable:%1 dBm:%2 percent:%3" />
+  <string id="0x965C439E" src="connect error" />
+  <string id="0x2011819C" src="senkusha error" />
+  <string id="0xD384E31A" src="gaikai error" />
+  <string id="0xD25703A6" src="quality error" />
+  <string id="0xB6EF067D" src="invalid error" />
+  <string id="0x472BC41B" src="normal terminate" />
+  <string id="0x2C711254" src="enable" />
+  <string id="0xEAD8D4B0" src="disable" />
+  <string id="0x17917C21" src="valid" />
+  <string id="0x14ECDC39" src="invalid" />
+  <string id="0x900779BC" src="○" />
+  <string id="0xBBF8899C" src="×" />
+  <string id="0x899ADED0" src="★Show Previous Connection Status" />
+  <string id="0xD7B5574D" src="★リモートプレイの映像の解像度を設定します。&#xA;映像や音声が途切れる場合は、[低]をお試しください。" />
+  <string id="0xB256FA30" src="★Low(360p)" />
+  <string id="msg_back" src="Précédent" />
+  <string id="msg_button_guide" src="Guide des touches" />
+  <string id="0xE353EC32" src="Changer le système PS4™ auquel se connecter pour la lecture à distance" />
+  <string id="0x100DD3C1" src="Vérification de l'environnement de connexion en cours..." />
+  <string id="0xF39D4A5B" src="Lorsque la connexion au système PS4™ est sur le point d'être perdue, cette icône s'affiche." />
+  <string id="0x35A04D38" src="D'autres périphériques connectés à votre réseau nécessitent peut-être un haut débit. Débranchez-les du réseau ou attendez qu'ils aient terminé de transférer les données." />
+  <string id="0x4D747EDF" src="Utilisez un câble réseau (LAN) pour brancher le système PS4™ au réseau." />
+  <string id="0x6CA0957C" src="Utilisez un câble réseau (LAN) pour brancher ce système au réseau." />
+  <string id="0x85BF8B57" src="Le débit de la connexion réseau n'est peut-être pas assez puissant." />
+  <string id="0xBE2B5918" src="Le réseau est peut-être momentanément encombré." />
+  <string id="0x152B02A3" src="Assurez-vous qu'il n'y a pas d'obstacle entre la PS4™ et le point d'accès." />
+  <string id="0x9A310D9E" src="Rapprocher ce système du point d'accès." />
+  <string id="0xB25F2A56" src="Assurez-vous qu'il n'y a pas d'obstacle entre ce système et le point d'accès." />
+  <string id="0x6F24EE1E" src="Rapprocher ce système de la PS4™." />
+  <string id="0xD676E0F2" src="Si votre système PS4™ est éloigné, il peut être difficile de s'y connecter." />
+  <string id="msg_close_vb" src="Fermer" />
+  <string id="msg_connect_directly_ps4" src="Se connecter directement au système PS4™" />
+  <string id="0x6031D8E1" src="Sur le système PS4™, activez [Paramètres] &gt; [Paramètres de connexion de la lecture à distance] &gt; [Se connecter directement à PS Vita/PS TV]." />
+  <string id="msg_connecting_ps4" src="Connexion au système PS4™ en cours..." />
+  <string id="0x2FB5E079" src="La connexion au système PS4™ va être interrompue.&#xA;Continuer ?" />
+  <string id="0x0A09B87D" src="Afficher le comportement tactile" />
+  <string id="msg_display_toolbar" src="Afficher la barre d'outils" />
+  <string id="0xB52CBCF5" src="Connexion impossible au système PS4™." />
+  <string id="0x090911D8" src="La connexion au système PS4™ a échoué.&#xA;Sur le système PS4™, sélectionnez un paramètre supérieur à [480p] sous [Paramètres] &gt; [Son et écran] &gt; [Paramètres de sortie vidéo] &gt; [Résolution]." />
+  <string id="0x48BCB2D8" src="La connexion au système PS4™ a échoué.&#xA;Un autre utilisateur se sert de la lecture à distance sur le système PS4™." />
+  <string id="0x6085C5AB" src="Si le numéro est correct, cette méthode de connexion ne peut pas être utilisée. Sélectionnez [Se connecter directement au système PS4™]." />
+  <string id="0xCA30F49E" src="Connexion impossible au système PS4™. Vérifiez que le numéro saisi est correct." />
+  <string id="0x333B0E52" src="La connexion au système PS4™ a échoué.&#xA;Sur le système PS4™, activez [Paramètres] &gt; [Paramètres de connexion de la lecture à distance] &gt; [Activer la lecture à distance]." />
+  <string id="0xD590C428" src="Si le numéro est incorrect, sélectionnez [Précédent], puis saisissez le bon numéro." />
+  <string id="0xDC11191D" src="La connexion au système PS4™ a été interrompue." />
+  <string id="0x47992A84" src="Le numéro saisi n'est pas correct." />
+  <string id="msg_error_passcode_incorrect" src="Le code saisi n'est pas correct." />
+  <string id="0x6E34F330" src="La connexion au système PS4™ dans le temps imparti a échoué." />
+  <string id="0x227D1584" src="Une erreur s'est produite sur le système PS4™.&#xA;Redémarrez le système PS4™." />
+  <string id="0x51BDE75D" src="L'enregistrement du système PS4™ a échoué." />
+  <string id="0x6055C967" src="La connexion au système PS4™ a échoué.&#xA;Le nombre maximal de manettes pouvant être enregistrées sur le système PS4™ a été atteint." />
+  <string id="msg_error_restore" src="La restauration a échoué." />
+  <string id="0x46635CFD" src="Le débit actuel de la connexion Internet est insuffisant pour démarrer la lecture à distance." />
+  <string id="0xFAAB5B27" src="Le numéro saisi n'est pas correct." />
+  <string id="0x8B81A07C" src="Le numéro d'un autre utilisateur a été saisi.&#xA;Connectez-vous au système PS4™ sous votre nom, sélectionnez [Paramètres] &gt; [Paramètres de connexion de la lecture à distance] &gt; [Ajouter un périphérique], puis saisissez le numéro affiché sur l'écran du système PS4™ dans ce système." />
+  <string id="msg_frame_rate" src="Fréquence d'image" />
+  <string id="0x9F9F473C" src="＜Conseils＞" />
+  <string id="msg_livearea" src="Écran LiveArea™" />
+  <string id="0x790CCC4F" src="Saisissez le code de connexion au système PS4™." />
+  <string id="0x8A5D28C3" src="La connexion au système PS4™ a échoué." />
+  <string id="0x7315D978" src="La connexion au système PS4™ a échoué.&#xA;Seuls 4 utilisateurs peuvent être connectés en même temps au système PS4™." />
+  <string id="0x52B5A6F2" src="Une fois la connexion au système PS4™ établie, vous pourrez utiliser jusqu'à %1 manettes. Appuyez sur la touche PS de la manette que vous souhaitez ajouter." />
+  <string id="msg_next" src="Suivant" />
+  <string id="msg_nrml" src="Normal" />
+  <string id="msg_number_entered" src="Numéro saisi :" />
+  <string id="0x0EC554E3" src="Impossible d'afficher l'écran actuel depuis le système PS4™ via la lecture à distance.&#xA;Pour afficher l'écran d'accueil du système PS4™, tapez la touche PS sur la barre d'outils." />
+  <string id="0x2430CF21" src="Impossible d'afficher l'écran actuel depuis le système PS4™ via la lecture à distance.&#xA;Pour afficher l'écran d'accueil du système PS4™, sélectionnez la touche PS sur la barre d'outils." />
+  <string id="msg_ps4" src="Système PS4™" />
+  <string id="0x01373780" src="Quelle fonctionnalité souhaitez-vous utiliser pour vous connecter à la PS4™ ?" />
+  <string id="0x6BA484AD" src="Le système PS4™ n'a pas pu être trouvé. Vous devez enregistrer manuellement le système PS4™ sur ce système.&#xA;&#xA;Sur le système PS4™, sélectionnez [Paramètres] &gt; [Paramètres de connexion de la lecture à distance] &gt; [Ajouter un périphérique], puis saisissez le numéro affiché dans le champ suivant." />
+  <string id="0xB4A10FED" src="Saisissez le numéro se trouvant sur l'écran [Ajouter le périphérique] du système PS4™ dans le champ suivant." />
+  <string id="0xBC87ED8A" src="Sélectionnez [Précédent] et saisissez à nouveau un numéro, ou sélectionnez [Se connecter directement au système PS4™]* et connectez ce système directement au système PS4™." />
+  <string id="0xF1AC99A1" src="* Vous pouvez connecter ce système directement au système PS4™ via Wi-Fi même si vous n'avez pas de routeur." />
+  <string id="0x48C77813" src="Sur le système PS4™, sélectionnez [Paramètres] &gt; [Paramètres de connexion de la lecture à distance] &gt; [Ajouter un périphérique], puis saisissez le numéro affiché dans le champ suivant." />
+  <string id="msg_quality_high" src="Haute" />
+  <string id="msg_rear_touch_pad" src="Pavé tactile arrière" />
+  <string id="msg_register_vb" src="Enregistrer" />
+  <string id="0xF83D2B89" src="Enregistrement en cours..." />
+  <string id="msg_remote_play" src="Lecture à distance" />
+  <string id="0x811AA9D3" src="La connexion au système PS4™ a échoué.&#xA;Pour lancer la lecture à distance, fermez les applications et fonctionnalités sur le système PS4™ qui ne peuvent pas être utilisées avec la lecture à distance." />
+  <string id="0x1C85AF7F" src="Permet de définir la fluidité des vidéos pour la lecture à distance.&#xA;Sélectionnez [Haute] si vous disposez d'une connexion rapide pour la PS4™. Sachez toutefois que si vous sélectionnez [Haute], la fonction d'enregistrement des jeux de la PS4™ sera mise en pause pendant la lecture à distance." />
+  <string id="0xE8B6F4FD" src="Qualité de la vidéo pour la lecture à distance" />
+  <string id="0x80474C3A" src="L'écran du système PS4™ peut s'afficher sur l'écran de ce système et vous pouvez faire fonctionner le système PS4™ depuis ce système." />
+  <string id="0x37F2EABE" src="Permet de définir la résolution des vidéos pour la lecture à distance.&#xA;Sélectionnez [Basse (360p)] si la vidéo ou le son saute." />
+  <string id="0xC35F8EDE" src="Permet de définir la résolution des vidéos pour la lecture à distance.&#xA;Sélectionnez [Standard (540p)] si la vidéo ou le son saute." />
+  <string id="0xFDD7CB70" src="Pour vous connecter à un système PS4™ différent de celui auquel vous vous êtes connecté précédemment via la lecture à distance, sélectionnez [Changer le système PS4™ auquel se connecter pour la lecture à distance]." />
+  <string id="0x6B00579A" src="Une connexion ne peut pas être établie tant que le système PS4™ n'est pas activé." />
+  <string id="0x3135FECF" src="Une connexion peut être établie quand le système PS4™ est en mode veille. Sur le système PS4™, activez [Paramètres] &gt; [Paramètres de gestion de l'alimentation] &gt; [Définir les fonctions disponibles en mode veille] &gt; [Autoriser l'activation de la PS4 depuis le réseau]." />
+  <string id="0xEB91D9B3" src="Pour vous connecter par Internet, sélectionnez [Paramètres] &gt; [PlayStation™Network / Gestion du compte] &gt; [Activer en tant que PS4 principale] &gt; [Activer] sur le système PS4™." />
+  <string id="msg_resolution" src="Résolution" />
+  <string id="0x24F1BCFB" src="Haute (720p)" />
+  <string id="0xA62E5364" src="Basse (360p)" />
+  <string id="0xD33C9F72" src="Standard (540p)" />
+  <string id="msg_restore_application_settings_info" src="Si vous restaurez les paramètres, ceux de cette application retrouveront leur valeur par défaut." />
+  <string id="msg_restore_settings" src="Restaurer les paramètres" />
+  <string id="msg_restore_vb" src="Restaurer" />
+  <string id="msg_restored" src="Restauration terminée." />
+  <string id="0x9ADC864B" src="La recherche a été ignorée. Vous devez enregistrer manuellement le système PS4™ sur ce système.&#xA;&#xA;Sur le système PS4™, sélectionnez [Paramètres] &gt; [Paramètres de connexion de la lecture à distance] &gt; [Ajouter un périphérique], puis saisissez le numéro affiché dans le champ suivant." />
+  <string id="msg_searching_ps4" src="Recherche du système PS4™ en cours..." />
+  <string id="0x19551EC9" src="Recherche à proximité en cours..." />
+  <string id="0xB91F0AA8" src="Recherche par Internet en cours..." />
+  <string id="0xFD5BBC5D" src="La recherche du système PS4™ peut prendre plusieurs minutes." />
+  <string id="msg_second_screen" src="Second écran" />
+  <string id="0xBEA9DA2D" src="Lorsque vous jouez à un jeu sur le système PS4™ qui prend en charge la fonctionnalité de second écran, vous pouvez utiliser ce système comme second écran pour votre système PS4™." />
+  <string id="msg_settings" src="Paramètres" />
+  <string id="msg_skip" src="Ignorer" />
+  <string id="0x9918811E" src="Standard" />
+  <string id="msg_touchscreen" src="Écran tactile" />
+  <string id="0xE5F5677C" src="Activation du système PS4™ en cours..." />
+  <string id="0xE9742534" src="Effectuez la mise à jour du logiciel système du système PS4™." />
+</stringset>

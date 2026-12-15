@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="fb_dialog_plugin" version="0.1" type="normal">
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <pagetable>
+    <page id="0x337FDF2B" />
+    <page id="0xB852B19D" />
+    <page id="0xE964DFEE" />
+    <page id="0x30322FE8" />
+    <page id="0xE61FE746" />
+    <page id="0xE66353A0" />
+    <page id="0x31D713A1" />
+    <page id="0x2B3F7C6E" />
+    <page id="page_bg">
+      <plane id="plane_bg" style="style_plane_fb_bg">
+        <layout_hint id="0xDA39A3EE" pos="0, 0" size="960, 544" />
+      </plane>
+    </page>
+    <page id="0x20398D49">
+      <plane id="0x317BAA49" style="style_plane_header">
+        <layout_hint id="0xDA39A3EE" pos="0, 240" size="960, 64" align="0, 2" />
+        <box id="0x4FB89045" style="style_box">
+          <layout_box id="landscape" pos="0, 0" size="0, 0" align="0, 0" adjust="2, 2" layout_type="2" space="18" />
+          <text id="0x80ECEA4F" style="style_text_header" label="msg_fb_request_for_permission">
+            <layout_hint id="0xDA39A3EE" pos="0, 0" size="0, 0" align="0, 0" adjust="2, 2" />
+          </text>
+        </box>
+      </plane>
+      <scroll_view id="scroll_view" style="0xA77DB986">
+        <layout_hint pos="0, 164" size="960, 360" align="0, 2" />
+        <box id="scroll_base">
+          <layout_box size="960, 0" align="0, 2" adjust="0, 2" origin="0, 2" bottom_margin="0" layout_type="1" min_size="0, 360" space="24" top_margin="0" />
+          <plane id="fb_banner" texture="tex_fb_banner">
+            <layout_hint id="0x7C74A91C" pos="0, 0, 0" size="304, 102, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="2, 2, 0" origin="0, 0, 0" />
+          </plane>
+          <box id="base">
+            <layout_box pos="0, 0" size="864, 0" align="0, 0" adjust="0, 2" boundary_mode_x="0" layout_type="1" min_size="0, 0" space="20" />
+            <box id="email_base">
+              <layout_box adjust="1, 2" boundary_mode_x="0" />
+              <box id="0xB01AE180">
+                <layout_box boundary_mode_x="0" layout_type="1" space="4" />
+                <text id="0xE9AC0B30" style="text_style_item_right" label="msg_fb_email">
+                  <layout_hint pos="-188, 0" size="384, 0" align="2, 0" adjust="2, 2" />
+                </text>
+              </box>
+              <text_box id="0x6878AA17" style="0x6441674F" edit_auto_transition_mode="1" edit_mode="1" ime_option="0" ime_type="1" max_length="319" password_mode="0">
+                <layout_hint pos="-144, 0" size="572, 0" align="1, 0" adjust="0, 2" />
+              </text_box>
+            </box>
+            <box id="0xA848AAB8">
+              <layout_box adjust="1, 2" boundary_mode_x="0" />
+              <box id="0x93644283">
+                <layout_box adjust="2, 2" boundary_mode_x="0" />
+                <text id="text_box_title_signin_pw" style="text_style_item_right" label="msg_pw">
+                  <layout_hint pos="-188, 0" size="384, 0" align="2, 0" adjust="2, 2" />
+                </text>
+                <text_box id="0x9559E539" style="0x6441674F" edit_auto_transition_mode="1" edit_mode="1" ime_option="0" ime_type="1" max_length="255" password_mode="1">
+                  <layout_hint pos="-144, 0" size="572, 0" align="1, 0" adjust="0, 2" />
+                </text_box>
+              </box>
+            </box>
+          </box>
+          <box id="desc_base">
+            <layout_box pos="0, 0" size="864, 0" align="0, 2" adjust="1, 2" bottom_margin="0" children_adjust_x="4" layout_type="1" min_size="0, 0" space="5" top_margin="0" />
+            <text id="desc_guide" style="text_style_desc_center">
+              <layout_hint pos="0, 0" size="864, 0" adjust="0, 2" />
+            </text>
+          </box>
+        </box>
+      </scroll_view>
+      <plane id="main_page_footer" style="style_plane_footer">
+        <layout_hint id="0xDA39A3EE" pos="0, -272" size="960, 64" align="0, 1" adjust="0, 0" />
+        <box id="navi_box">
+          <layout_box size="960, 64" adjust="0, 0" boundary_mode_x="0" left_margin="9" right_margin="9" />
+          <button id="0x51FAB72C" style="style_button_footer" sound="_common_sound_button_cancel" label="msg_cancel_vb">
+            <layout_hint size="0, 46" align="1, 0" adjust="2, 0" anchor="1, 0" />
+            <focus_hint right_id="0x76AA7E61" />
+          </button>
+          <button id="0x76AA7E61" style="style_button_footer" sound="_common_sound_button_enter" label="msg_fb_login">
+            <layout_hint size="0, 46" align="2, 0" adjust="2, 0" anchor="2, 0" />
+            <focus_hint left_id="0x51FAB72C" />
+          </button>
+        </box>
+      </plane>
+    </page>
+    <page id="0x0B8775D3">
+      <plane id="0x317BAA49" style="style_plane_header">
+        <layout_hint id="0xDA39A3EE" pos="0, 240" size="960, 64" align="0, 2" />
+        <box id="0x4FB89045" style="style_box">
+          <layout_box id="landscape" pos="0, 0" size="0, 0" align="0, 0" adjust="2, 2" layout_type="2" space="18" />
+          <text id="0x80ECEA4F" style="style_text_header" label="msg_fb_request_for_permission">
+            <layout_hint id="0xDA39A3EE" pos="0, 0" size="0, 0" align="0, 0" adjust="2, 2" />
+          </text>
+        </box>
+      </plane>
+      <scroll_view id="scroll_view" style="0xA77DB986">
+        <layout_hint pos="0, 164" size="960, 360" align="0, 2" />
+        <box id="scroll_base">
+          <layout_box size="960, 0" align="0, 2" adjust="0, 2" origin="0, 2" bottom_margin="0" layout_type="1" min_size="0, 360" space="24" top_margin="0" />
+          <plane id="fb_banner" texture="tex_fb_banner">
+            <layout_hint id="0x7C74A91C" pos="0, 0, 0" size="304, 102, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="2, 2, 0" origin="0, 0, 0" />
+          </plane>
+          <box id="0xC9DCC172">
+            <layout_box size="864, 0" align="0, 2" adjust="1, 2" bottom_margin="0" children_adjust_x="4" layout_type="1" min_size="864, 0" space="5" top_margin="0" />
+            <text id="0x33B81069" style="text_style_desc_center">
+              <layout_hint pos="0, 0" size="864, 0" adjust="0, 2" />
+            </text>
+          </box>
+        </box>
+      </scroll_view>
+      <plane id="main_page_footer" style="style_plane_footer">
+        <layout_hint id="0xDA39A3EE" pos="0, -272" size="960, 64" align="0, 1" adjust="0, 0" />
+        <box id="navi_box">
+          <layout_box size="960, 64" adjust="0, 0" boundary_mode_x="0" left_margin="9" right_margin="9" />
+          <button id="0xBD9FDE6E" style="style_button_footer" sound="_common_sound_button_cancel" label="msg_do_not_allow">
+            <layout_hint size="0, 46" align="1, 0" adjust="2, 0" anchor="1, 0" />
+            <focus_hint right_id="0x874FD9E5" />
+          </button>
+          <button id="0x874FD9E5" style="style_button_footer" sound="_common_sound_button_enter" label="msg_allow">
+            <layout_hint size="0, 46" align="2, 0" adjust="2, 0" anchor="2, 0" />
+            <focus_hint left_id="0xBD9FDE6E" />
+          </button>
+        </box>
+      </plane>
+    </page>
+    <page id="0xA071924B">
+      <plane id="0x317BAA49" style="style_plane_header">
+        <layout_hint id="0xDA39A3EE" pos="0, 240" size="960, 64" align="0, 2" />
+        <box id="0x4FB89045" style="style_box">
+          <layout_box id="landscape" pos="0, 0" size="0, 0" align="0, 0" adjust="2, 2" layout_type="2" space="18" />
+          <text id="0x80ECEA4F" style="style_text_header" label="msg_fb_request_for_permission">
+            <layout_hint id="0xDA39A3EE" pos="0, 0" size="0, 0" align="0, 0" adjust="2, 2" />
+          </text>
+        </box>
+      </plane>
+      <scroll_view id="scroll_view" style="0xA77DB986">
+        <layout_hint pos="0, 164" size="960, 360" align="0, 2" />
+        <box id="scroll_base">
+          <layout_box size="960, 0" align="0, 2" adjust="0, 2" origin="0, 2" bottom_margin="0" layout_type="1" min_size="0, 360" space="24" top_margin="0" />
+          <plane id="fb_banner" texture="tex_fb_banner">
+            <layout_hint id="0x7C74A91C" pos="0, 152, 0" size="304, 102, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="2, 2, 0" origin="0, 0, 0" />
+          </plane>
+          <box id="0xCE999B61">
+            <layout_box pos="0, 0" size="960, 0" align="0, 2" adjust="0, 2" origin="0, 2" bottom_margin="0" layout_type="1" min_size="0, 60" space="0" top_margin="0" />
+            <text id="0x8B48AEA8" style="text_style_desc_center">
+              <layout_hint pos="0, 0" size="864, 0" align="0, 2" adjust="0, 2" />
+            </text>
+          </box>
+          <box id="0x45A7A80E">
+            <layout_box id="default" pos="0, 0" size="620, 0" align="0, 2" adjust="0, 2" origin="1, 2" bottom_margin="0" layout_type="1" min_size="620, 132" space="0" top_margin="0" />
+          </box>
+        </box>
+      </scroll_view>
+      <plane id="main_page_footer" style="style_plane_footer">
+        <layout_hint id="0xDA39A3EE" pos="0, -272" size="960, 64" align="0, 1" adjust="0, 0" />
+        <box id="navi_box">
+          <layout_box size="960, 64" adjust="0, 0" boundary_mode_x="0" left_margin="9" right_margin="9" />
+          <button id="0xB7073B50" style="style_button_footer" sound="_common_sound_button_cancel" label="msg_do_not_allow">
+            <layout_hint size="0, 46" align="1, 0" adjust="2, 0" anchor="1, 0" />
+            <focus_hint right_id="0xEFAE17FE" />
+          </button>
+          <button id="0xEFAE17FE" style="style_button_footer" sound="_common_sound_button_enter" label="msg_allow">
+            <layout_hint size="0, 46" align="2, 0" adjust="2, 0" anchor="2, 0" />
+            <focus_hint left_id="0xB7073B50" />
+          </button>
+        </box>
+      </plane>
+    </page>
+    <page id="page_login">
+      <box id="0x3501ADE9">
+        <layout_box pos="0, 272" size="960, 468" align="0, 2" adjust="0, 2" origin="0, 2" bottom_margin="0" layout_type="1" space="24" top_margin="0" />
+        <box id="banner_base">
+          <layout_box pos="0, 0" size="960, 0" align="0, 2" adjust="0, 2" bottom_margin="20" boundary_mode_x="0" layout_type="1" min_size="0, 0" space="0" top_margin="88" />
+          <plane id="fb_banner" texture="tex_fb_banner">
+            <layout_hint id="0x7C74A91C" pos="0, 0, 0" size="304, 102, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="2, 2, 0" origin="0, 0, 0" />
+          </plane>
+        </box>
+        <box id="base">
+          <layout_box pos="0, 0" size="864, 0" align="0, 0" adjust="0, 2" boundary_mode_x="0" layout_type="1" min_size="0, 0" space="20" />
+          <box id="email_base">
+            <layout_box adjust="1, 2" boundary_mode_x="0" />
+            <box id="0xB01AE180">
+              <layout_box boundary_mode_x="0" layout_type="1" space="4" />
+              <text id="0xE9AC0B30" style="text_style_item_right" label="msg_fb_email">
+                <layout_hint pos="-188, 0" size="384, 0" align="2, 0" adjust="2, 2" />
+              </text>
+            </box>
+            <text_box id="0x6878AA17" style="0x6441674F" edit_auto_transition_mode="1" edit_mode="1" ime_option="0" ime_type="1" max_length="319" password_mode="0">
+              <layout_hint pos="-144, 0" size="572, 0" align="1, 0" adjust="0, 2" />
+            </text_box>
+          </box>
+          <box id="0xA848AAB8">
+            <layout_box adjust="1, 2" boundary_mode_x="0" />
+            <box id="0x93644283">
+              <layout_box adjust="2, 2" boundary_mode_x="0" />
+              <text id="text_box_title_signin_pw" style="text_style_item_right" label="msg_pw">
+                <layout_hint pos="-188, 0" size="384, 0" align="2, 0" adjust="2, 2" />
+              </text>
+              <text_box id="0x9559E539" style="0x6441674F" edit_auto_transition_mode="1" edit_mode="1" ime_option="0" ime_type="1" max_length="255" password_mode="1">
+                <layout_hint pos="-144, 0" size="572, 0" align="1, 0" adjust="0, 2" />
+              </text_box>
+            </box>
+          </box>
+        </box>
+      </box>
+      <plane id="main_page_footer" style="style_plane_footer">
+        <layout_hint id="0xDA39A3EE" pos="0, -272" size="960, 64" align="0, 1" adjust="0, 0" />
+        <box id="navi_box">
+          <layout_box size="960, 64" adjust="0, 0" boundary_mode_x="0" left_margin="9" right_margin="9" />
+          <button id="button_fb_login_cancel" style="style_button_footer" sound="_common_sound_button_cancel" label="msg_cancel_vb">
+            <layout_hint size="0, 46" align="1, 0" adjust="2, 0" anchor="1, 0" />
+            <focus_hint right_id="button_fb_login_ok" />
+          </button>
+          <button id="button_fb_login_ok" style="style_button_footer" sound="_common_sound_button_enter" label="msg_fb_login">
+            <layout_hint size="0, 46" align="2, 0" adjust="2, 0" anchor="2, 0" />
+            <focus_hint left_id="button_fb_login_cancel" />
+          </button>
+        </box>
+      </plane>
+    </page>
+    <page id="0x8F93F3A0">
+      <scroll_view id="scroll_view" style="0xA77DB986">
+        <layout_hint pos="0, 272" size="960, 468" align="0, 2" />
+        <box id="scroll_base">
+          <layout_box size="960, 0" align="0, 2" adjust="0, 2" origin="0, 2" bottom_margin="0" layout_type="1" min_size="0, 468" space="24" top_margin="0" />
+          <box id="banner_base">
+            <layout_box pos="0, 0" size="960, 0" align="0, 2" adjust="0, 2" bottom_margin="20" boundary_mode_x="0" layout_type="1" min_size="0, 0" space="0" top_margin="88" />
+            <plane id="fb_banner" texture="tex_fb_banner">
+              <layout_hint id="0x7C74A91C" pos="0, 0, 0" size="304, 102, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="2, 2, 0" origin="0, 0, 0" />
+            </plane>
+          </box>
+          <box id="base">
+            <layout_box pos="0, 0" size="864, 0" align="0, 0" adjust="0, 2" boundary_mode_x="0" layout_type="1" min_size="0, 0" space="20" />
+            <box id="email_base">
+              <layout_box adjust="1, 2" boundary_mode_x="0" />
+              <box id="0xB01AE180">
+                <layout_box boundary_mode_x="0" layout_type="1" space="4" />
+                <text id="0xE9AC0B30" style="text_style_item_right" label="msg_fb_email">
+                  <layout_hint pos="-188, 0" size="384, 0" align="2, 0" adjust="2, 2" />
+                </text>
+              </box>
+              <text_box id="0x6878AA17" style="0x6441674F" edit_auto_transition_mode="1" edit_mode="1" ime_option="0" ime_type="1" max_length="319" password_mode="0">
+                <layout_hint pos="-144, 0" size="572, 0" align="1, 0" adjust="0, 2" />
+              </text_box>
+            </box>
+            <box id="0xA848AAB8">
+              <layout_box adjust="1, 2" boundary_mode_x="0" />
+              <box id="0x93644283">
+                <layout_box adjust="2, 2" boundary_mode_x="0" />
+                <text id="text_box_title_signin_pw" style="text_style_item_right" label="msg_pw">
+                  <layout_hint pos="-188, 0" size="384, 0" align="2, 0" adjust="2, 2" />
+                </text>
+                <text_box id="0x9559E539" style="0x6441674F" edit_auto_transition_mode="1" edit_mode="1" ime_option="0" ime_type="1" max_length="255" password_mode="1">
+                  <layout_hint pos="-144, 0" size="572, 0" align="1, 0" adjust="0, 2" />
+                </text_box>
+              </box>
+            </box>
+          </box>
+          <box id="desc_base">
+            <layout_box pos="0, 0" size="864, 0" align="0, 2" adjust="0, 2" origin="0, 2" bottom_margin="0" layout_type="1" min_size="0, 0" top_margin="0" />
+            <text id="desc" style="style_text_desc" label="0x301B1E2A">
+              <layout_hint adjust="1, 2" />
+            </text>
+          </box>
+        </box>
+      </scroll_view>
+      <plane id="main_page_footer" style="style_plane_footer">
+        <layout_hint id="0xDA39A3EE" pos="0, -272" size="960, 64" align="0, 1" adjust="0, 0" />
+        <box id="navi_box">
+          <layout_box size="960, 64" adjust="0, 0" boundary_mode_x="0" left_margin="9" right_margin="9" />
+          <button id="button_fb_login_cancel" style="style_button_footer" sound="_common_sound_button_cancel" label="msg_cancel_vb">
+            <layout_hint size="0, 46" align="1, 0" adjust="2, 0" anchor="1, 0" />
+            <focus_hint right_id="button_fb_login_ok" />
+          </button>
+          <button id="button_fb_login_ok" style="style_button_footer" sound="_common_sound_button_enter" label="msg_fb_login">
+            <layout_hint size="0, 46" align="2, 0" adjust="2, 0" anchor="2, 0" />
+            <focus_hint left_id="button_fb_login_cancel" />
+          </button>
+        </box>
+      </plane>
+    </page>
+    <page id="0x7BC8C984">
+      <box id="0x3501ADE9">
+        <layout_box pos="0, 272" size="960, 468" align="0, 2" adjust="0, 2" origin="0, 2" bottom_margin="0" layout_type="1" space="24" top_margin="0" />
+        <box id="banner_base">
+          <layout_box pos="0, 0" size="960, 0" align="0, 2" adjust="0, 2" bottom_margin="20" boundary_mode_x="0" layout_type="1" min_size="0, 0" space="0" top_margin="88" />
+          <plane id="fb_banner" texture="tex_fb_banner">
+            <layout_hint id="0x7C74A91C" pos="0, 0, 0" size="304, 102, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="2, 2, 0" origin="0, 0, 0" />
+          </plane>
+        </box>
+        <box id="base">
+          <layout_box pos="0, 0" size="864, 0" align="0, 0" adjust="0, 2" boundary_mode_x="0" layout_type="1" min_size="0, 0" space="20" />
+          <box id="email_base">
+            <layout_box adjust="1, 2" boundary_mode_x="0" />
+            <box id="0xB01AE180">
+              <layout_box boundary_mode_x="0" layout_type="1" space="4" />
+              <text id="0xE9AC0B30" style="text_style_item_right" label="msg_fb_email">
+                <layout_hint pos="-188, 0" size="384, 0" align="2, 0" adjust="2, 2" />
+              </text>
+            </box>
+            <text_box id="0x6878AA17" style="0x6441674F" edit_auto_transition_mode="1" edit_mode="1" ime_option="0" ime_type="1" max_length="319" password_mode="0">
+              <layout_hint pos="-144, 0" size="572, 0" align="1, 0" adjust="0, 2" />
+            </text_box>
+          </box>
+          <box id="0xA848AAB8">
+            <layout_box adjust="1, 2" boundary_mode_x="0" />
+            <box id="0x93644283">
+              <layout_box adjust="2, 2" boundary_mode_x="0" />
+              <text id="text_box_title_signin_pw" style="text_style_item_right" label="msg_pw">
+                <layout_hint pos="-188, 0" size="384, 0" align="2, 0" adjust="2, 2" />
+              </text>
+              <text_box id="0x9559E539" style="0x6441674F" edit_auto_transition_mode="1" edit_mode="1" ime_option="0" ime_type="1" max_length="255" password_mode="1">
+                <layout_hint pos="-144, 0" size="572, 0" align="1, 0" adjust="0, 2" />
+              </text_box>
+            </box>
+          </box>
+        </box>
+      </box>
+      <plane id="main_page_footer" style="style_plane_footer">
+        <layout_hint id="0xDA39A3EE" pos="0, -272" size="960, 64" align="0, 1" adjust="0, 0" />
+        <box id="navi_box">
+          <layout_box size="960, 64" adjust="0, 0" boundary_mode_x="0" left_margin="9" right_margin="9" />
+          <button id="button_fb_login_cancel" style="style_button_footer" sound="_common_sound_button_cancel" label="msg_cancel_vb">
+            <layout_hint size="0, 46" align="1, 0" adjust="2, 0" anchor="1, 0" />
+            <focus_hint right_id="button_fb_login_ok" />
+          </button>
+          <button id="button_fb_login_ok" style="style_button_footer" sound="_common_sound_button_enter" label="msg_fb_login">
+            <layout_hint size="0, 46" align="2, 0" adjust="2, 0" anchor="2, 0" />
+            <focus_hint left_id="button_fb_login_cancel" />
+          </button>
+        </box>
+      </plane>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane id="style_plane_header" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="tex_header_h48" />
+    </style_plane>
+    <style_plane id="style_plane_footer" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="tex_footer" />
+    </style_plane>
+    <style_plane id="style_plane_regular" color="0, 0, 0, 0" />
+    <style_plane id="style_plane_horizontal_line" color="0.9, 0.9, 0.9, 1" />
+    <style_plane id="style_plane_background" planeobj="planeobj">
+      <planeobj id="planeobj" color="0, 0, 0, 0" />
+    </style_plane>
+    <style_plane id="style_plane_fb_bg" planeobj="planeobj">
+      <planeobj id="planeobj" color="0, 0, 0, 0" />
+    </style_plane>
+    <style_text id="style_text_header" textobj="textobj">
+      <textobj id="textobj" color="0.9, 0.9, 0.9, 1" align_x="1" align_y="1" bold="1" font_size="32" />
+    </style_text>
+    <style_box id="style_box" color="0, 0, 0, 0" />
+    <style_text_box id="style_imput_button_text" textobj="textobj">
+      <textobj id="textobj" color="0.9, 0.9, 0.9, 1" align_x="0" align_y="1" font_size="28" text_align="0" word_wrap="1" />
+    </style_text_box>
+    <style_text_box id="0x6441674F" sound="_common_sound_text_box" bottom_margin="10" left_margin="24" planeobj="planeobj" right_margin="24" textobj="textobj" top_margin="10">
+      <planeobj id="planeobj" texture0="_common_texture_text_box" />
+      <textobj id="textobj" bold="1" font_size="28" shadow="1" word_wrap="0" />
+    </style_text_box>
+    <style_text id="style_menubutton_text" textobj="textobj">
+      <textobj id="textobj" color="0.9, 0.9, 0.9, 1" align_x="0" align_y="1" font_size="28" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_box id="style_button_footer_box" color="1, 1, 1, 0" />
+    <style_button id="style_button_footer" adjust_min_size="146, 0" bg_obj="bg_obj" glow_obj="glow_obj" label_obj="label_obj" left_margin="20" right_margin="20">
+      <planeobj id="bg_obj" texture0="_common_texture_button" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+      <textobj id="label_obj" align_x="1" align_y="1" adjust_x="1" bold="1" font_size="28" shadow="1" />
+    </style_button>
+    <style_button id="style_button_forgot_pw" adjust_min_size="146, 0" bg_obj="bg_obj" glow_obj="glow_obj" label_obj="lable_obj" left_margin="24" right_margin="24">
+      <planeobj id="bg_obj" texture0="_common_texture_button" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+      <textobj id="lable_obj" align_x="1" align_y="1" adjust_x="1" bold="1" font_size="24" shadow="1" />
+    </style_button>
+    <style_text id="0xDA639FE7" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" align_y="1" font_size="22" line_pitch="28" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_text id="text_style_item_right" textobj="textobj">
+      <textobj id="textobj" align_x="2" align_y="1" bold="1" font_size="28" text_align="2" word_wrap="1" />
+    </style_text>
+    <style_text id="text_style_item_left" textobj="textobj">
+      <textobj id="textobj" align_x="0" align_y="1" font_size="27" text_align="2" word_wrap="1" />
+    </style_text>
+    <style_text id="style_text_desc" textobj="textobj">
+      <textobj id="textobj" align_y="1" font_size="24" word_wrap="1" />
+    </style_text>
+    <style_text id="text_style_desc_right" textobj="textobj">
+      <textobj id="textobj" align_x="2" align_y="1" font_size="24" text_align="2" word_wrap="1" />
+    </style_text>
+    <style_text id="text_style_desc_center" textobj="textobj">
+      <textobj id="textobj" align_x="1" align_y="1" font_size="24" word_wrap="1" />
+    </style_text>
+    <style_text id="style_text_caution" textobj="textobj">
+      <textobj id="textobj" color="0.96, 0.75, 0.13, 1" align_y="1" font_size="24" text_align="1" word_wrap="1" />
+    </style_text>
+    <style_text id="text_style_caution_center" textobj="textobj">
+      <textobj id="textobj" color="0.96, 0.75, 0.13, 1" align_x="1" align_y="1" font_size="24" word_wrap="1" />
+    </style_text>
+    <style_text id="0x7472A568" textobj="textobj">
+      <textobj id="textobj" color="0.96, 0.75, 0.13, 1" align_x="0" align_y="0" font_size="24" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_scroll_view id="0xA77DB986" sound="_common_sound_scroll_view" color="0, 0, 0, 0" sbar_v_margin="0, 0, 0, 0" />
+  </styletable>
+  <texturetable>
+    <texture id="tex_header_h48" type="texture/png" src="texture/tex_header_h48.png" />
+    <texture id="tex_footer" type="texture/gim" src="texture/tex_footer.gim" compress="on" div_mode="3x3" div_ratio_h="0.47" div_ratio_v="0.33" margin_v="1" />
+    <texture id="tex_fb_banner" type="texture/png" src="texture/tex_fb_banner.png" />
+  </texturetable>
+  <templatetable>
+    <template id="0x784F2709">
+      <box id="0xC827FDC1">
+        <layout_box pos="0, 0" size="960, 0" align="0, 2" adjust="0, 2" origin="0, 2" bottom_margin="0" layout_type="1" min_size="0, 20" space="0" top_margin="0" />
+        <text id="0x8A8A62F0" style="0x7472A568">
+          <layout_hint pos="0, 0" size="610, 0" align="1, 2" adjust="0, 2" />
+        </text>
+        <box id="0x241D98FA">
+          <layout_box pos="0, 0" size="960, 0" align="1, 2" adjust="0, 2" origin="1, 2" bottom_margin="5" children_align_y="0" layout_type="2" min_size="0, 5" space="0" top_margin="0" />
+        </box>
+      </box>
+    </template>
+    <template id="0x69BA5A8A">
+      <text id="0x9857A9BF" style="0x7472A568">
+        <layout_hint pos="0, 0" size="40, 24" align="1, 2" adjust="2, 1" />
+      </text>
+      <text id="0x3AF0DE0F" style="0x7472A568">
+        <layout_hint pos="0, 0" size="570, 0" align="1, 2" adjust="2, 2" />
+      </text>
+    </template>
+  </templatetable>
+</resource>

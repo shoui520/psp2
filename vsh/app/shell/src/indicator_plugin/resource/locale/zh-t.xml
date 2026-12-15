@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_added_home" src="已追加應用程式至主頁畫面。" />
+  <string id="0xC195603F" src="已停用[Party]的聊天語音。" />
+  <string id="0x938A03B0" src="已啟用[Party]的聊天語音。" />
+  <string id="0x95C00005" src="電池的剩餘充電量已減少。" />
+  <string id="msg_cancel_copy_conf" src="確定要取消複製嗎？" />
+  <string id="msg_cancel_download_conf" src="確定要取消下載嗎？" />
+  <string id="0xA1F6B06B" src="確定要取消安裝嗎?&#xA;若取消安裝，為了執行安裝而下載的檔案也會被刪除。" />
+  <string id="0xDC0CC888" src="已追加內容至[%1]。" />
+  <string id="msg_copied" src="已複製。" />
+  <string id="msg_delete_all" src="全部刪除" />
+  <string id="0xAF9B2409" src="刪除最新資訊。" />
+  <string id="0x79FFD62E" src="若要下載此內容，需以Wi-Fi連線。" />
+  <string id="msg_download_waiting" src="下載等候中……" />
+  <string id="msg_downloaded" src="已下載。" />
+  <string id="msg_downloading" src="下載中……" />
+  <string id="msg_error_copy_some_content_items" src="無法複製部分內容。" />
+  <string id="0x77F396A2" src="無法安裝。" />
+  <string id="0x806B7BB4" src="%1已在線上。" />
+  <string id="msg_hint" src="提示" />
+  <string id="0x501258E7" src="安裝等候中……" />
+  <string id="msg_installed" src="已安裝。" />
+  <string id="msg_installing" src="安裝中……" />
+  <string id="msg_invalid_sim" src="無效的SIM" />
+  <string id="0x45118BFD" src="喜歡 %1" />
+  <string id="0xBB947386" src="已更新LiveArea™。" />
+  <string id="msg_locked_sim" src="已被鎖定的SIM" />
+  <string id="msg_minutes_left_variable" src="剩下 %1分鐘" />
+  <string id="msg_music" src="音樂" />
+  <string id="0xA3C092EA" src="網路已停用" />
+  <string id="msg_no_notifications" src="找不到最新資訊。" />
+  <string id="msg_no_signal" src="無訊號" />
+  <string id="msg_no_sim" src="找不到SIM" />
+  <string id="0x1FDD00D9" src="有人對%1的行動留言。" />
+  <string id="0xC4466DF5" src="有人對您的行動留言。" />
+  <string id="0xF6E39738" src="有人喜歡您的行動並留言。" />
+  <string id="0xC9DAFF06" src="有人喜歡您的行動。" />
+  <string id="msg_pause_all" src="全部暫停" />
+  <string id="0x5E8BF0EA" src="暫停" />
+  <string id="msg_paused" src="下載暫停" />
+  <string id="msg_photo" src="相片" />
+  <string id="msg_resume_all" src="全部繼續" />
+  <string id="0xBFC5A69F" src="繼續" />
+  <string id="msg_seconds_left_variable" src="剩下 %1秒" />
+  <string id="0x0C1F8D33" src="已獲得獎盃！" />
+  <string id="0x2EBF0133" src="%1位好友正在參加派對。" />
+  <string id="0x4B2101A3" src="%1正在參加派對。" />
+  <string id="0x724C252A" src="%1已參加派對。" />
+  <string id="msg_videos" src="影像" />
+  <string id="msg_waiting_copy" src="複製等候中……" />
+  <string id="msg_you_have_friend_requests" src="收到加入好友的請求。" />
+</stringset>

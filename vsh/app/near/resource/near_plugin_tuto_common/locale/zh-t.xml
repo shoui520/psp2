@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="返回" />
+  <string id="0x1BE5079B" src="更新按鈕" />
+  <string id="msg_near_skip" src="省略" />
+  <string id="0x2C2620C3" src="在本區附近的玩者所玩過的遊戲排行榜。" />
+  <string id="0x5E348B3E" src="請輕碰，看看是什麼樣的遊戲。" />
+  <string id="0xF97FC646" src="結合您到過的所有地點中，大家玩過的遊戲排行榜。" />
+  <string id="0x1B5870E1" src="可察看您找到的遊戲道具。" />
+  <string id="0x6DA59F38" src="想尋找道具時，請試著公開線上ID並輕碰更新按鈕。" />
+  <string id="0x3CA49D44" src="如何尋找道具" />
+  <string id="0xB323C1DC" src="看看是什麼道具。" />
+  <string id="0x263BD6D3" src="輕碰後即使道具裝滿也無法刪除" />
+  <string id="0x9D4792F6" src="鎖定按鈕" />
+  <string id="0x9B6661CD" src="嘗試下載道具。" />
+  <string id="0xE57FE17D" src="下載結束後，即可由此啟動遊戲。" />
+  <string id="0xAE26EB50" src="開始遊玩" />
+  <string id="0xAA44D250" src="在PlayStation®Store找找看您有興趣的遊戲吧。" />
+  <string id="0xF1FBF74F" src="前往PlayStation®Store" />
+  <string id="0xEE99288D" src="首次使用&quot;near&quot;時，可能會顯示&quot;near&quot;使用方法的說明。按下[省略]即可中斷說明。" />
+  <string id="0x351D12AE" src="關於“near”的使用方法" />
+  <string id="0x0EB630B5" src="按下更新按鈕即可閱覽您周圍玩者的資訊，或互相傳送可在遊戲中使用的道具。" />
+  <string id="0x51559ADB" src="接下來，請試著實際輕碰&quot;near&quot;的更新按鈕。" />
+  <string id="0x9D91EB61" src="道具清單中含有透過&quot;near&quot;找到的東西。請試著輕碰”道具清單”按鈕。" />
+  <string id="0xB072E062" src="您好像還沒發現任何道具。若要發現道具，請試著公開線上ID，並更新&quot;near&quot;。" />
+  <string id="0x01DF75BC" src="來公開線上ID吧！" />
+  <string id="0xA1D751A8" src="線上ID的設定，可在輕碰”選項”按鈕後，進入[設定 &gt; 公開設定 &gt; 公開線上ID]進行變更。" />
+  <string id="0xB3F83351" src="“外出地點”中會顯示您到過地點的資訊。" />
+  <string id="0x85D07688" src="輕碰並看看能找到什麼樣的玩者或遊戲。" />
+  <string id="0xD4A71F94" src="在&quot;near&quot;裡，您可為已遊玩過的遊戲選擇心情符號。來看看大家的心情吧。" />
+  <string id="0xD462BFC7" src="公開線上ID後，即可看到大家遊玩遊戲的心情。" />
+  <string id="0x7C8E0033" src="來看看大家的心情吧" />
+  <string id="0x9983BCE0" src="如果發現您有興趣的遊戲，可透過PlayStation®Store或瀏覽器瞧一瞧。" />
+  <string id="0xB33103F4" src="去PlayStation®Store逛逛" />
+  <string id="0xB24C8334" src="請為您玩過的遊戲選擇心情符號，並與大家分享。" />
+  <string id="0xADDF946C" src="選擇心情符號" />
+  <string id="0xCBE3DABD" src="喜愛程度會隨著遊玩遊戲的時間與次數產生變化。" />
+  <string id="0xA8B0FA5B" src="公開線上ID即可尋找您周圍的玩者或道具" />
+  <string id="0x12A4C6F7" src="請輕碰排行榜按鈕，看看本區排行榜。" />
+  <string id="0x531EC8E7" src="確定要省略此教學模式嗎？" />
+  <string id="0x63975B5F" src="確定要省略嗎？" />
+  <string id="0x467081A6" src="若要再次觀看教學模式，可進入[設定 &gt; 再次顯示教學模式]觀看。" />
+  <string id="0x634BD152" src="可再次觀看" />
+  <string id="0x2EDC1DB8" src="歡迎來到&quot;near&quot;！" />
+  <string id="0xAE7F96D2" src="“near”是一個應用程式。" />
+  <string id="0x594F5C2D" src="什麼是“near”？" />
+  <string id="0x64FBD016" src="可調查您周圍受歡迎的遊戲排行榜，亦可找到熱衷於遊玩同一遊戲的人或發現遊玩中的遊戲道具。" />
+  <string id="0x8ECC7891" src="在&quot;near&quot;可以做什麼呢？" />
+  <string id="0xD416B70A" src="外出到某個地點時，可以試著調查一下當地受歡迎的遊戲排行榜。" />
+  <string id="0x48B675A8" src="本區排行榜" />
+  <string id="0xA232247B" src="看看那附近有什麼樣的玩者吧。" />
+  <string id="0x0B5714ED" src="在&quot;near&quot;裡，您可為已遊玩過的遊戲選擇心情符號。來看看大家的心情吧。" />
+  <string id="0x50B41EDE" src="另外還能發現可在遊戲中使用的道具。" />
+  <string id="0x989A4B36" src="使用“near”時若遇到不清楚的地方，就參閱輔助吧。輔助中會顯示詳細說明。" />
+  <string id="0x31A38F22" src="參閱輔助" />
+  <string id="msg_next" src="繼續" />
+</stringset>

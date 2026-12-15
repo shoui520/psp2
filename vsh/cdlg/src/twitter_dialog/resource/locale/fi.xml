@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x30064EF1" src="Twitter-tilillesi ei sallita tämän ominaisuuden käyttöä." />
+  <string id="msg_error_use_this_service_subaccount" src="Tilillesi ei sallita tämän ominaisuuden käyttöä." />
+  <string id="msg_twi_allow_access_from_this_application_conf" src="Haluatko sallia tämän sovelluksen pääsyn Twitteriin?" />
+  <string id="msg_twi_change_this_setting_later_guide" src="Jos haluat muuttaa tämän asetuksen myöhemmin, siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [PlayStation™Network] &gt; [Twitter]." />
+  <string id="0xD191B101" src="Käyttäjätunnus/sähköpostiosoite tai salasana on virheellinen." />
+  <string id="msg_twi_no_bind" src="Jos tallennat Twitter-käyttäjätilisi tiedot tähän järjestelmään, voit twiitata sovelluksista, jotka tukevat Twitteriä.&#xA;Haluatko tallentaa Twitter-käyttäjätilisi tiedot tähän järjestelmään?" />
+  <string id="msg_twi_tweet" src="Twiittaa" />
+  <string id="msg_twi_tweet_guide" src="Luo twiittaus napauttamalla tätä" />
+  <string id="msg_twi_tweet_guide_tv" src="Luo twiittaus valitsemalla tämä" />
+</stringset>

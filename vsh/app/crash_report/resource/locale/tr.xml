@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xF0AAFC73" src="Lütfen sorunu açıklayın (isteğe bağlı)" />
+  <string id="0x90AB7CD7" src="Sony Interactive Entertainment (&quot;SIE&quot;), bu sistemde oluşan yazılım hatası hakkında bir rapor oluşturmak istiyor.&#xA;Bu raporda, bu sistemi kullanım şekliniz ile donanımınız ve yazılımınız hakkında bilgiler yer alacaktır. Ayrıca, sorun oluştuğu sırada bu sistemde bilgileriniz kullanılıyorsa, Sony Entertainment Network hesap bilgileriniz, sistemde kayıtlı içerik ve e-posta adresiniz gibi kişisel bilgileriniz de raporda yer alabilir.&#xA;Rapor, ürün ve hizmetlerin kalitesini artırmak için yalnızca SIE ve yazılımın geliştiricisi tarafından kullanılacaktır." />
+  <string id="0x1DECDF47" src="Bu sorunu Sony Interactive Entertainment'a bildirmek istiyorsanız, aşağıdaki bilgileri dikkatle okuyun ve ardından [Tamam] seçeneğini belirleyin." />
+  <string id="0xFD98F2D1" src="Bu sorunu Sony Interactive Entertainment'a bildirmek istiyor musunuz?" />
+  <string id="msg_error_occurred_following_application" src="Şu uygulamada bir hata oluştu." />
+  <string id="msg_error_occurred_system_software" src="Sistem yazılımında bir hata oluştu." />
+  <string id="msg_minutes_left_variable" src="%1 Dakika Kaldı" />
+  <string id="msg_report_error" src="Bu Sorunu Bildir" />
+  <string id="0xBC4F1D39" src="Rapor gönderildi.&#xA;Katkınız için teşekkür ederiz." />
+  <string id="msg_seconds_left_variable" src="%1 Saniye Kaldı" />
+</stringset>

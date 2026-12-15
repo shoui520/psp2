@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Ajuda" />
+  <string id="0x9FC7D639" src="Pegadas Automáticas" />
+  <string id="0xF94F303E" src="Ponto de &quot;!&quot;" />
+  <string id="msg_near_game_icon" src="Ícone do Jogo" />
+  <string id="0xB11B9144" src="Botão dos Itens de Jogo" />
+  <string id="0x7621E389" src="Ícone dos Itens de Jogo" />
+  <string id="msg_near_heart_mark" src="Coração" />
+  <string id="0x09EAAE21" src="Mostra os locais onde premiste o botão atualizar do ." />
+  <string id="0x8E508330" src="É mostrado junto dos jogos que descobriste pela primeira vez." />
+  <string id="0x8C7F9F1E" src="É mostrado junto dos Itens de Jogo que descobriste pela primeira vez." />
+  <string id="0x0EB792C9" src="Toca para veres os Itens de Jogo que encontraste com o &quot;near&quot;." />
+  <string id="0x6191C5C1" src="É mostrado junto dos jogos com o Termómetro em alta." />
+  <string id="0x24D1A775" src="Mostra os locais onde premiste o botão atualizar do ." />
+  <string id="0x677DB0D7" src="Mostra o número de pessoas encontradas numa determinada geolocalização." />
+  <string id="0x8559D2E7" src="Toca para ver o ecrã da Tabela Em Passeio." />
+  <string id="0xF2362BCD" src="Consulta os dados recolhidos pelo &quot;near&quot; enquanto passeias." />
+  <string id="0x4E1BE289" src="É mostrado junto dos jogos cujo número de jogadores aumentou imenso." />
+  <string id="0x24CECAFC" src="Se tocares neste botão, vais enviar para o servidor dados sobre a tua geolocalização atual e sobre os locais onde estiveste, e atualizar todos os ecrãs &quot;near&quot;.&#xA;Também podes transmitir dados sobre qualquer Item de Jogo e descobrir Itens de Jogo próximos de ti." />
+  <string id="0xF7D9AEB1" src="Mostra os locais onde premiste o botão atualizar do ." />
+  <string id="0xF4702391" src="Pegadas Manuais" />
+  <string id="0x1BE5079B" src="Botão Atualizar do " />
+  <string id="0x2BBEEA28" src="Número de pessoas encontradas" />
+  <string id="msg_near_out_and_about_chart_button" src="Botão da Tabela Em Passeio" />
+  <string id="0x4FD70370" src="Histórico Em Passeio" />
+  <string id="0x243F4F8D" src="Para Cima" />
+  <string id="0x238C49E4" src="Atualizar Marca" />
+</stringset>

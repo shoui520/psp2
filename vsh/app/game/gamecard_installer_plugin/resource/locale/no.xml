@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_installer" src="Installeringsprogram" />
+  <string id="0x9D6D3E2A" src="Hvis du vil vise installeringsprogrammet senere, går du til redigeringsmodus på hjem-skjermen og slår deretter på [Vis installeringsprogram] fra [Informasjon] for programmet. Installeringsprogrammet vises neste gang du setter inn PS Vita-kortet." />
+  <string id="msg_do_not_display_again" src="Ikke vis igjen" />
+  <string id="0xBD7DC5C6" src="Kunne ikke installere.&#xA;Fant ikke programmet for disse tilleggsdataene." />
+  <string id="0xF022D7C1" src="For å utføre denne operasjonen, må du sette et minnekort på dette systemet." />
+  <string id="0x1AC16F95" src="Kan ikke utføre denne handlingen.&#xA;Det er ikke satt inn noe minnekort." />
+  <string id="0x96F41016" src="PS Vita-kortet er fjernet." />
+  <string id="0xD9B20643" src="Hvis du skal installere tilleggsdata, vil følgende program bli lukket.&#xA;Vil du fortsette?" />
+  <string id="0x2118E71C" src="Disse tilleggsdataene er allerede installert.&#xA;Vil du installere dem på nytt?" />
+  <string id="msg_installing" src="Installerer..." />
+  <string id="msg_mc_full_variable_freespace" src="Det er ikke nok ledig plass på minnekortet.&#xA;Minst %1 mer plass er nødvendig." />
+  <string id="msg_select_application_install" src="Velg et program som skal installeres på dette systemet." />
+  <string id="msg_wait" src="Vennligst vent..." />
+</stringset>

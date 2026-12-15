@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copying_updatefile" src="Kopiert ...&#xA;Nach dem Kopieren wird dieses System automatisch neu gestartet und die neue System-Software installiert." />
+  <string id="msg_downloading_updatefile" src="Download läuft ...&#xA;Nach dem Herunterladen wird dieses System automatisch neu gestartet und die neue System-Software installiert." />
+  <string id="msg_minutes_left_variable" src="Noch %1 Minuten" />
+  <string id="msg_seconds_left_variable" src="Noch %1 Sekunden" />
+  <string id="msg_system_update" src="System-Aktualisierung" />
+  <string id="msg_wait" src="Warte bitte ..." />
+</stringset>

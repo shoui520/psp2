@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_vb" src="取消" />
+  <string id="msg_canceling" src="取消中……&#xA;請稍候。" />
+  <string id="msg_error_data_corrupted" src="資料已毀損。" />
+  <string id="0x1F2B913E" src="無法取得位置資料。&#xA;需先讓PS Vita與網際網路連線。&#xA;&#xA;處於沒有Wi-Fi位置服務的區域時，無法取得位置資料。" />
+  <string id="0xA249FC93" src="無法取得位置資料。&#xA;需先讓PS Vita與網際網路連線，或移動至沒有遮蔽物的室外。&#xA;若無法與網際網路連線，取得位置資料可能需花費數分鐘。" />
+  <string id="msg_error_occurred" src="發生錯誤。" />
+  <string id="msg_error_this_service_closed" src="本服務已結束。" />
+  <string id="msg_error_this_service_maintenance" src="本服務目前維修中。" />
+  <string id="msg_location_data" src="位置資料" />
+  <string id="0x7EBE715A" src="若要取得位置資料，需進入主頁畫面的[設定] &gt; [網路] &gt; [Wi-Fi設定]啟用[Wi-Fi]。" />
+  <string id="msg_near_1_mile" src="1 mile" />
+  <string id="0x4B2F6059" src="傳送完成。持續更新中。&#xA;確定要返回遊戲畫面嗎？&#xA;若未完成更新就返回遊戲，可能無法發現道具或資訊。" />
+  <string id="0x4CE3D41C" src="今日的總移動距離" />
+  <string id="0xA1E6E987" src="已從PSN℠登出。&#xA;若要使用&quot;near&quot;，需登入PSN℠。" />
+  <string id="0xE0B6F62B" src="&quot;near&quot;的資料尚未刪除。請啟動&quot;near&quot;，刪除資料。&#xA;確定要啟動&quot;near&quot;嗎？" />
+  <string id="0x8907CE0B" src="&quot;near&quot;目前無法使用位置資料。&#xA;若要使用此機能，請進入[設定]＞[位置資料]或進入&quot;near&quot;的設定畫面，允許&quot;near&quot;使用位置資料。" />
+  <string id="0xFAFF7775" src="與伺服器間的通訊發生錯誤。" />
+  <string id="0x638B05B1" src="已傳送資訊。" />
+  <string id="0xE3B86E16" src="道具的有效期限已過。" />
+  <string id="0x06F853EC" src="已接收此道具。" />
+  <string id="0x6CF9BAC8" src="不到1 km" />
+  <string id="msg_near_less_than_1_mile" src="不到1 mile" />
+  <string id="0x7AC4BC69" src="無法取得位置資料。" />
+  <string id="0x3B1AD304" src="無法取得位置資料。上線時，請再次嘗試更新此地點的資訊。" />
+  <string id="0x200BC521" src="無法取得位置資料。&#xA;已找到上次取得的位置資料。&#xA;傳送中……" />
+  <string id="0x45089E5E" src="已取得位置資料。&#xA;傳送中……" />
+  <string id="0x2095C0A6" src="道具已不存在。請試著找新道具吧！" />
+  <string id="0x99B0916A" src="位置資料取得中…" />
+  <string id="0xC673D10D" src="道具接收中……" />
+  <string id="msg_near_return_to_game" src="返回遊戲" />
+  <string id="0x2DE5514A" src="正在執行更新。請稍候，直到更新結束。" />
+  <string id="0x1E66B191" src="確定要更新&quot;near&quot;嗎？" />
+  <string id="0xE3E3FE7D" src="您的帳戶不允許使用此應用程式的聊天及訊息機能，因此無法傳送含有使用者建立內容的道具。" />
+  <string id="0x76040224" src="Either you need to connect to the Host PC via a USB cable or no memory card is inserted." />
+  <string id="0xFDBFAA9A" src="已找到&quot;near&quot;的新使用條款。請啟動&quot;near&quot;並確認使用條款。&#xA;確定要啟動&quot;near&quot;嗎？" />
+  <string id="0x502E0C7F" src="找不到可公開的內容資訊。需先變更私隱內容的設定，或遊玩未設定為私隱內容的遊戲。" />
+  <string id="0x6238C2C8" src="由於您的設定為在&quot;near&quot;不公開線上ID，因此無法傳送或接收遊戲登錄的道具。請啟動&quot;near&quot;變更設定。&#xA;確定要啟動&quot;near&quot;嗎？" />
+  <string id="0xBED8E7AB" src="啟動&quot;near&quot;" />
+  <string id="0x5D1410FF" src="正透過&quot;near&quot;收集資訊。" />
+  <string id="0xEFCC21CE" src="&quot;near&quot;更新完成。" />
+  <string id="0x690CFAB8" src="您好像還沒用過&quot;near&quot;。請啟動&quot;near&quot;並確認使用條款等項目。&#xA;確定要啟動&quot;near&quot;嗎？" />
+  <string id="0x03FC5E10" src="設為需每次確認公開設定時，無法傳送或接收遊戲登錄的道具。請啟動&quot;near&quot;變更設定。&#xA;確定要啟動&quot;near&quot;嗎？" />
+  <string id="0xEC2103B6" src="正在下載道具。請啟動&quot;near&quot;並等候下載結束。&#xA;確定要啟動&quot;near&quot;嗎？" />
+  <string id="0xD31A08E6" src="繼續遊玩" />
+  <string id="0x5B1C22D8" src="繼續更新&quot;near&quot;" />
+  <string id="msg_near_sending" src="傳送中……" />
+  <string id="0xA115FDFE" src="移動距離" />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x829F6675" src="%1 miles" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_retry_vb" src="重試" />
+  <string id="msg_wait" src="請稍候……" />
+</stringset>

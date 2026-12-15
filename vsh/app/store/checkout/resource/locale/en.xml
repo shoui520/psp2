@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_ratings_pc" src="Ratings and Parental Controls" />
+  <string id="msg_about_us" src="Contact Us" />
+  <string id="msg_add_funds" src="Add Funds" />
+  <string id="0x807B0147" src="By selecting [Add Funds], you agree to fund the wallet in accordance with the Terms of Service / User Agreement. Funds added to the wallet are non-refundable." />
+  <string id="0x66E36966" src="" />
+  <string id="0x0DE3FF85" src="" />
+  <string id="msg_add_funds_wallet" src="Add Funds to Wallet" />
+  <string id="msg_address1" src="Street Address 1" />
+  <string id="msg_address2" src="Street Address 2" />
+  <string id="msg_address3" src="Street Address 3" />
+  <string id="msg_amount_removed_master_account_wallet" src="This amount will be removed from the master account wallet." />
+  <string id="0xB195D146" src="When you subscribe to this service, [Automatically Add Funds] will be turned on. If the wallet does not have enough funds when an automatic subscription renewal is due, it will be automatically funded from the credit card on record (at least the minimum funding amount will be added). For details, refer to the Terms of Service / User Agreement.&#xA;To change this setting, go to [Transaction Management] &gt; [Automatic Funding Settings] after completing your purchase." />
+  <string id="0x02E16068" src="This content will automatically be downloaded to this system after %1.&#xA;&#xA;If you do not want to download it automatically, go to [Download List], select [Options] for this content, and turn off [Download Automatically]." />
+  <string id="0x33EA8B31" src="This content will automatically be downloaded to this system after %1." />
+  <string id="msg_back" src="Back" />
+  <string id="0x590DB7A1" src="Add, edit or delete your credit card information. You cannot add or delete a PayPal account." />
+  <string id="msg_billing_information" src="Billing Information" />
+  <string id="0x376AAC43" src="" />
+  <string id="0x39193667" src="Choose how you will add funds." />
+  <string id="msg_city" src="City" />
+  <string id="msg_confirm_kakutei" src="Confirm" />
+  <string id="0xA941BC32" src="Pre-Order &amp; Pay" />
+  <string id="0xBCCFF9A6" src="By selecting [Pre-Order &amp; Pay], you agree to complete the pre-order in accordance with the Terms of Service. Your wallet is expected to be charged between %1 and %2. Read the &quot;Health Warnings&quot; before using this content." />
+  <string id="msg_confirm_purchase" src="Order &amp; Pay" />
+  <string id="0x9C48BBF9" src="By selecting [Order &amp; Pay], you agree to complete the purchase in accordance with the Terms of Service / User Agreement. Read the &quot;Health Warnings&quot; before using this content." />
+  <string id="0xC3906886" src="This system is connected using a mobile network.&#xA;For downloading large content, it is recommended that you use Wi-Fi." />
+  <string id="0xF6302672" src="" />
+  <string id="0x9DC6799F" src="This system is connected using a mobile network.&#xA;You can purchase this product, but you cannot download content of %1 or more until the system has a Wi-Fi connection. If you purchase this product, the download will automatically start after a Wi-Fi connection is established.&#xA;&#xA;Do you want to purchase this product?" />
+  <string id="0x260BE884" src="The rental period of this content is %1 days. However, the content can only be played for %2 hours after first playback.&#xA;For details, refer to the Terms of Service / User Agreement." />
+  <string id="msg_copyright_trademark_notice" src="Copyright and Trademark Notices" />
+  <string id="msg_country_residence" src="Country/Region of Residence" />
+  <string id="msg_cpf_number" src="CPF Number" />
+  <string id="msg_credit_card" src="Credit Card" />
+  <string id="0xB245E547" src="To use this content, you must first save your billing information with your account.&#xA;Do you want to save your billing information?" />
+  <string id="0x656B4005" src="The credit card on record for your account is currently unavailable.&#xA;Use a PlayStation™Network card or wait about a day." />
+  <string id="0xB2652B02" src="Expires On" />
+  <string id="0x01E16B30" src="Cardholder's Name" />
+  <string id="0x0A603F1E" src="" />
+  <string id="0xED922D2E" src="Card Number" />
+  <string id="0xE7B3A25F" src="Security Code" />
+  <string id="0x600FCB50" src="* The 3 or 4 digit code on your card" />
+  <string id="0x2D445884" src="" />
+  <string id="0x5A989DC1" src="Card Type" />
+  <string id="0x7F836BAB" src="Current Wallet Amount" />
+  <string id="0xB657D9B4" src="Clear Billing Information" />
+  <string id="0xB7BA60BA" src="Your billing information will be cleared." />
+  <string id="msg_download_automatically" src="Download Automatically" />
+  <string id="0x7F4A477F" src="To download, go to [Download List]." />
+  <string id="msg_download_list" src="Download List" />
+  <string id="0xF6F43670" src="To check the progress of the download, press the PS button and then tap the notification indicator in the upper right corner of the screen." />
+  <string id="0xA58EFE2C" src="To check the progress of the download, press the PS button and then select the notification indicator in the upper right corner of the screen." />
+  <string id="msg_download_vb" src="Download" />
+  <string id="msg_downloading_notice" src="Downloading...&#xA;Do not remove the PS Vita card." />
+  <string id="msg_enter_password" src="Enter your password." />
+  <string id="0x8800E40B" src="Episode %1" />
+  <string id="0xFE9FF86A" src="Could not activate this system.&#xA;Please try again later." />
+  <string id="0x3BB785E2" src="Could not add funds to the wallet." />
+  <string id="msg_error_address_invalid" src="You must enter a valid address." />
+  <string id="0xC5C27BF9" src="This content is not available due to age restrictions." />
+  <string id="0x7626CC76" src="Cannot add funds.&#xA;The maximum funding amount will be exceeded." />
+  <string id="0x69350AA6" src="This content cannot be downloaded again." />
+  <string id="0xD284CD71" src="The credit card is no longer valid.&#xA;Please use a different credit card." />
+  <string id="0x2F91F6E4" src="Could not download.&#xA;Could not activate this system. Please try again later." />
+  <string id="0x3D47B979" src="Could not download.&#xA;Please wait a while and then try to download again. If you still cannot download, you must select notifications in the notification list for content items that have not been downloaded or installed and complete the downloads or installations." />
+  <string id="0xF454BE52" src="Could not download.&#xA;Your account already has %1 portable devices activated for game content. To download this content, you must first deactivate one of these other portable devices. For details, refer to the user's guide." />
+  <string id="0x14CAE26F" src="Could not download.&#xA;There is not enough free space on the memory card. Create at least %1 free space on the memory card, and then try to download again." />
+  <string id="0xA078FAF0" src="Could not download.&#xA;Install the application or insert a PS Vita card with the application for this content, and then try to download again." />
+  <string id="0xC5A15D9D" src="Could not download.&#xA;Insert a PS Vita card, and then try to download again." />
+  <string id="0xD86752E2" src="Could not download.&#xA;Insert a memory card, and then try to download again." />
+  <string id="0x2F828A7B" src="Could not download.&#xA;Update the system software, and then try to download again." />
+  <string id="0x05429023" src="Could not download.&#xA;Your account already has %1 devices activated for PlayStation®Mobile. To download this content, you must first deactivate one of these other devices. For details, refer to the user's guide." />
+  <string id="0x6E0F89DD" src="Could not download.&#xA;Your account already has %1 portable devices activated for video/music content. To download this content, you must first deactivate one of these other portable devices. For details, refer to the user's guide." />
+  <string id="0x83EC0C83" src="Could not download.&#xA;Your account already has %1 devices activated for video/music content. To download this content, you must first deactivate one of these other devices. For details, refer to the user's guide." />
+  <string id="0xD09E6F9D" src="Could not download.&#xA;A Wi-Fi connection is required to download this content." />
+  <string id="0x77F396A2" src="Could not install." />
+  <string id="0xA07D67EF" src="Could not install.&#xA;Insert a PS Vita card, and then try to download again." />
+  <string id="0xDDB985B6" src="The credit card information is not valid.&#xA;Please check that you entered it correctly." />
+  <string id="0x6273DCDF" src="The credit card information on file is not valid.&#xA;Enter valid credit card information." />
+  <string id="0xDC2FE7CB" src="The code you entered may not be correct or may be invalid.&#xA;Please check that you entered it correctly." />
+  <string id="0x45CEF25C" src="No PS Vita card is inserted." />
+  <string id="0x7C20382D" src="No memory card is inserted.&#xA;Make sure a memory card is inserted by the expected auto-download date." />
+  <string id="0x7398FC27" src="The password is not correct." />
+  <string id="0x073B4655" src="The use of this application is not allowed due to parental controls." />
+  <string id="0x34931D1D" src="Could not download.&#xA;The payment process for the pre-order is not complete. Please try again later.&#xA;&#xA;If your wallet does not have enough funds, add funds to your wallet." />
+  <string id="0xD569869B" src="The limit for a single purchase is %1." />
+  <string id="msg_error_purchase_game_activated_system_over" src="Could not complete the purchase.&#xA;Your account already has %1 portable devices activated for game content. To purchase this content, you must first deactivate one of these other portable devices. For details, refer to the user's guide." />
+  <string id="0x06B4C1E4" src="Cannot complete the purchase.&#xA;There are not enough funds in the master account wallet." />
+  <string id="0x0B9F6FA3" src="Could not complete the purchase.&#xA;Your account already has %1 devices activated for PlayStation®Mobile. To purchase this content, you must first deactivate one of these other devices. For details, refer to the user's guide." />
+  <string id="0xC0D2FA55" src="Could not complete the purchase.&#xA;Your account already has %1 portable devices activated for video/music content. To purchase this content, you must first deactivate one of these other portable devices. For details, refer to the user's guide." />
+  <string id="0x40299134" src="Could not complete the purchase.&#xA;Your account already has %1 devices activated for video/music content. To purchase this content, you must first deactivate one of these other devices. For details, refer to the user's guide." />
+  <string id="0x3498373E" src="You cannot use this credit card information for any more accounts." />
+  <string id="0x72A0AEA5" src="The credit card information cannot be updated.&#xA;Please check the information on record and the usage status of your credit card, and then try again in a few days." />
+  <string id="msg_error_select_content_eligibility" src="You cannot select this content." />
+  <string id="0xD6E95551" src="Cannot complete the purchase.&#xA;The monthly spending limit for this account has been reached.&#xA;&#xA;Spending Limit: %1&#xA;Amount Spent: %2" />
+  <string id="0x435D36BE" src="This content is not available for use with your account." />
+  <string id="0x5E3B4CBE" src="Expected Auto-Download Date:" />
+  <string id="0xC45CA07B" src="Expected Playable Date:" />
+  <string id="0x010D881C" src="Do Not Publish" />
+  <string id="0x9EC72C80" src="Publish" />
+  <string id="msg_free" src="Free" />
+  <string id="msg_funding_amount" src="Funding Amount" />
+  <string id="0x7E8ED575" src="Funds will be added to the wallet using the credit card on record for your account.&#xA;* The minimum funding amount is %1. Funds added to the wallet are non-refundable." />
+  <string id="0x17B23E48" src="" />
+  <string id="0x5D4B8CB4" src="" />
+  <string id="0x1F0C5D21" src="Do you want to add %1 to the wallet using your credit card?&#xA;&#xA;%2 %3" />
+  <string id="0x5A7F2138" src="The funds have been added to the wallet." />
+  <string id="msg_hd" src="HD" />
+  <string id="msg_health_warnings" src="Health Warnings" />
+  <string id="0x6C04DFF8" src="The wallet does not have enough funds.&#xA;Do you want to add funds?" />
+  <string id="0xB5E543A9" src="Contact Us / Privacy Policy / Terms of Service / Health Warnings" />
+  <string id="msg_lookup_postal_code_jp_kr" src="" />
+  <string id="0xD5728300" src="There is not enough free space on the memory card.&#xA;To download this content, at least %1 more space is needed.&#xA;&#xA;If you enter edit mode on the home screen, you can delete unused applications. Before deleting applications, you can copy them to a PS3™ system or PC using [Content Manager]." />
+  <string id="msg_minutes_left_variable" src="%1 Minutes Left" />
+  <string id="msg_mm" src="MM" />
+  <string id="msg_next" src="Next" />
+  <string id="0x3D2D1CD6" src="Insert a PS Vita card with the application for this content." />
+  <string id="0x86A8C1AB" src="There are no content items." />
+  <string id="msg_no_hyphens_required" src="* No hyphens required" />
+  <string id="0xF4DC83C7" src="" />
+  <string id="0x64B14CFF" src="Cannot download." />
+  <string id="0xB7548437" src="Cannot download using this system." />
+  <string id="0x719E4273" src="" />
+  <string id="0x9CF72ABD" src="" />
+  <string id="0x2B54F0C3" src="" />
+  <string id="0x71D208BA" src="" />
+  <string id="msg_options" src="Options" />
+  <string id="msg_own" src="Own" />
+  <string id="0xA3AE0082" src="PayPal cannot be used." />
+  <string id="msg_phone_number" src="Phone Number" />
+  <string id="0x8D4166C2" src="" />
+  <string id="msg_postal_code" src="Postal Code" />
+  <string id="msg_pp" src="Privacy Policy" />
+  <string id="0xF0C10BDE" src="Preparing to download...&#xA;Please wait." />
+  <string id="0xDBF9FEB4" src="Content of %1 or more will start downloading automatically when you connect using Wi-Fi." />
+  <string id="msg_psm_runtime" src="PSM Runtime Package" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x202DD141" src="PlayStation™Network Card" />
+  <string id="0x6471E28F" src="This PlayStation™Network card has a value of %1.&#xA;Do you want to add these funds to the wallet?" />
+  <string id="msg_publish_story_to_facebook" src="Publish Story to Facebook?" />
+  <string id="0x20267A09" src="Do you want to publish a story to Facebook about the product you purchased?" />
+  <string id="0x905DD1C4" src="Do you want to post your purchase of this product as an activity?&#xA;If you do, it will be shared with the group of players you set under [Settings] &gt; [PlayStation™Network] &gt; [Privacy Settings]." />
+  <string id="msg_purchase_confirmation" src="Purchase Confirmation" />
+  <string id="msg_pw_notice12_short" src="* Use at least eight characters consisting of both letters and numbers" />
+  <string id="0x26FCB046" src="You must quit the game you are playing to do this." />
+  <string id="msg_redeem_codes" src="Redeem Codes" />
+  <string id="0x8A5918D1" src="Enter the PlayStation™Network card number or promotion code." />
+  <string id="0x0B97087B" src="Use of this item is subject to the Terms of Service and any specific conditions applying to the promotion.&#xA;Read the &quot;Health Warnings&quot; before using this content." />
+  <string id="0x0903F42B" src="Wallet Amount After Purchase" />
+  <string id="msg_rent" src="Rent" />
+  <string id="msg_sd" src="SD" />
+  <string id="msg_search" src="Search" />
+  <string id="0x9C496FAE" src="Season %1" />
+  <string id="0xD6AD5C0A" src="Choose the amount of funds to be added." />
+  <string id="msg_software_usage_terms_scee" src="" />
+  <string id="msg_state" src="State/Province" />
+  <string id="msg_state_hk" src="" />
+  <string id="msg_state_tw" src="" />
+  <string id="msg_store_game" src="Game" />
+  <string id="msg_store_video" src="Video" />
+  <string id="0x5AC3451D" src="Subtotal" />
+  <string id="0xC4DA12FC" src="Tax" />
+  <string id="0x57DF2A07" src="Thank you. Your purchase is complete." />
+  <string id="msg_tosua" src="Terms of Service and User Agreement" />
+  <string id="msg_total_purchase_price" src="Total Purchase Price" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_ratings" src="%1 Ratings" />
+  <string id="msg_wallet" src="Wallet" />
+  <string id="msg_yyyy" src="YYYY" />
+</stringset>

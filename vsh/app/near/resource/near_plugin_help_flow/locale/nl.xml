@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Help" />
+  <string id="0x9FC7D639" src="Automatische voetafdrukken" />
+  <string id="0xF94F303E" src="&quot;!&quot;-symbool" />
+  <string id="msg_near_game_icon" src="Spelicoontje" />
+  <string id="0xB11B9144" src="Game-goodieknop" />
+  <string id="0x7621E389" src="Game-goodies" />
+  <string id="msg_near_heart_mark" src="Hartje" />
+  <string id="0x09EAAE21" src="Toont de plaatsen waar &quot;near&quot; je locatie automatisch heeft opgeslagen." />
+  <string id="0x8E508330" src="Wordt getoond naast games die je voor het eerst hebt ontdekt." />
+  <string id="0x8C7F9F1E" src="Wordt getoond naast game-goodies die je voor het eerst hebt ontdekt." />
+  <string id="0x0EB792C9" src="Raak aan om de game-goodies te bekijken die je hebt gevonden met &quot;near&quot;. " />
+  <string id="0x6191C5C1" src="Wordt getoond naast games met een hoge waardering." />
+  <string id="0x24D1A775" src="Plaatsen waar je op de knop  bijwerken hebt gedrukt." />
+  <string id="0x677DB0D7" src="Toont het aantal spelers dat je op een bepaalde locatie hebt ontmoet. " />
+  <string id="0x8559D2E7" src="Tik om de Eropuitlijst te bekijken." />
+  <string id="0xF2362BCD" src="Bekijk de gegevens die &quot;near&quot; heeft ontdekt tijdens je reis." />
+  <string id="0x4E1BE289" src="Wordt getoond naast games waarvan het aantal spelers flink is gestegen." />
+  <string id="0x24CECAFC" src="Als je op deze knop tikt, upload je gegevens over je huidige locatie en eerdere plaatsen die je hebt bezocht naar de server en alle &quot;near&quot;-schermen worden bijgewerkt.&#xA;Verder worden al je game-goodies geüpload en worden game-goodies in de buurt herkend." />
+  <string id="0xF7D9AEB1" src="Plaatsen waar je op de knop  bijwerken hebt gedrukt." />
+  <string id="0xF4702391" src="Handmatige voetafdrukken" />
+  <string id="0x1BE5079B" src=" bijwerken" />
+  <string id="0x2BBEEA28" src="Aantal spelers ontmoet" />
+  <string id="msg_near_out_and_about_chart_button" src="Eropuitlijst" />
+  <string id="0x4FD70370" src="Eropuit-geschiedenis" />
+  <string id="0x243F4F8D" src="Omhoog" />
+  <string id="0x238C49E4" src="Stempel updaten" />
+</stringset>

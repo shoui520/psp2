@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB44F45FD" src="Das passt!" />
+  <string id="0x2127C128" src="Bisherige Entdeckungen" />
+  <string id="0x3FCD675F" src="Wie oft begegnet:" />
+  <string id="0xCF1A4775" src="Attraktivität" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x95FCD201" src="Deine Online-ID ist zurzeit nicht öffentlich sichtbar. &#xA;&#xA;Wenn du deine Online-ID als sichtbar einstellst, kannst du Spielobjekte finden und andere, in der Nähe befindliche Spieler ansehen.&#xA;Im &quot;Einstellungen&quot;-Bildschirm von &quot;near&quot; kannst du deine Online-ID öffentlich sichtbar machen. " />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="Ort zuletzt vorgefunden:" />
+  <string id="0x07D242F6" src="Standort um %1" />
+  <string id="msg_near_mile" src="Meile" />
+  <string id="msg_near_miles" src="Meilen" />
+  <string id="0x6F56903F" src="Mal" />
+  <string id="0xABB3B545" src="Spielverlauf" />
+  <string id="msg_near_recently_visited_locations" src="Vor Kurzem besuchte Orte:" />
+  <string id="0x4302EB8F" src="Mal" />
+</stringset>

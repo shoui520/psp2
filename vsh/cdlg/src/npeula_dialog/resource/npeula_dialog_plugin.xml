@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="npeula_dialog_plugin" version="0.1" type="normal">
+  <stringtable>
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <styletable>
+    <style_plane id="style_plane_opaque" planeobj="planeobj">
+      <planeobj id="planeobj" color="0.1, 0.1, 0.1, 1" />
+    </style_plane>
+    <style_text id="style_text_title" planeobj="planeobj" textobj="textobj">
+      <planeobj id="planeobj" color="0, 0, 0, 0" />
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" align_y="1" bold="0" ellipsis="1" font_size="19" shadow="1" />
+    </style_text>
+    <style_rich_text id="0x33FBABC1" bg_obj="bg_obj">
+      <planeobj id="bg_obj" color="1, 1, 1, 0" />
+    </style_rich_text>
+    <style_button id="style_button_base" adjust_min_size="146, 0" bg_obj="bg_obj" glow_obj="glow_obj" label_obj="label_obj" left_margin="20" right_margin="20">
+      <planeobj id="bg_obj" texture0="_common_texture_button" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+      <textobj id="label_obj" align_x="1" align_y="1" adjust_x="1" bold="1" font_size="28" shadow="1" />
+    </style_button>
+    <style_scrollbar_touch id="style_scrollbar_touch" sound="0x6E8BFB14" base_obj="base_obj" min_size="90" slider_glow_obj="slider_glow_obj" slider_obj="slider_obj">
+      <planeobj id="base_obj" scale_mode_x="1" texture0="tex_scrollbar_base" />
+      <planeobj id="slider_obj" scale_mode_x="1" texture0="tex_scrollbar_slider" />
+      <planeobj id="slider_glow_obj" scale_mode_x="1" texture0="tex_scrollbar_glow" />
+    </style_scrollbar_touch>
+    <style_busyindicator id="style_busyindicator_large" ball_size="15" />
+  </styletable>
+  <texturetable>
+    <texture id="tex_scrollbar_base" type="texture/gim" src="texture/tex_scrollbar_base.gim" compress="on" div_mode="1x3" div_ratio_v="0.4772" />
+    <texture id="tex_scrollbar_slider" type="texture/gim" src="texture/tex_scrollbar_slider.gim" compress="on" div_mode="1x3" div_ratio_v="0.4772" />
+    <texture id="tex_scrollbar_glow" type="texture/gim" src="texture/tex_scrollbar_glow.gim" compress="on" div_mode="1x3" div_ratio_v="0.4772" />
+  </texturetable>
+  <pagetable>
+    <page id="0xF7E05328">
+      <plane id="plane_header" style="style_plane_opaque">
+        <layout_hint id="0xDA39A3EE" pos="0, 208" size="960, 64" />
+        <button id="0xBFD1E2A7" style="style_button_base" texture="_common_texture_close_button">
+          <layout_hint id="0xDA39A3EE" pos="-447, 0" size="48, 48" />
+        </button>
+        <text id="0xCCD5386F" style="style_text_title" label="msg_tosua_pp">
+          <layout_hint id="0xDA39A3EE" pos="-414, 0" size="894, 54" align="1, 0" />
+        </text>
+      </plane>
+      <rich_text id="0xEDA7221A" style="0x33FBABC1" w_sbar_v="scrollbar">
+        <layout_hint pos="0, 176" size="960, 448" align="0, 2" />
+        <scrollbar_touch id="scrollbar" style="style_scrollbar_touch">
+          <layout_hint pos="436, 0" size="44, 448" />
+        </scrollbar_touch>
+        <group id="group_button">
+          <layout_hint size="844, 94" align="0, 1" anchor="0, 2" />
+          <button id="0x9E74F9FA" style="style_button_base" label="msg_not_accept">
+            <layout_hint size="0, 46" align="1, 0" adjust="2, 0" anchor="1, 0" />
+          </button>
+          <button id="button_accept" style="style_button_base" label="msg_accept">
+            <layout_hint pos="-10, 0" size="0, 46" align="2, 0" adjust="2, 0" anchor="2, 0" />
+          </button>
+        </group>
+      </rich_text>
+      <busyindicator id="busyindicator_dialog" style="style_busyindicator_large" texture="_common_texture_busy">
+        <layout_hint size="60, 60" anchor="0, 0" />
+      </busyindicator>
+    </page>
+  </pagetable>
+</resource>

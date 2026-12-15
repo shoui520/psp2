@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessories" src="Devices" />
+  <string id="0xBE4F2280" src="The BD remote control is registered." />
+  <string id="msg_bt_devices" src="Bluetooth® Devices" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="msg_controller_number" src="Controller Number" />
+  <string id="msg_enable_vibration" src="Enable Vibration" />
+  <string id="msg_error_bt_device_connect" src="Could not connect with the Bluetooth® device." />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="Could not connect with the Bluetooth® device.&#xA;This system can only save %1 Bluetooth® devices." />
+  <string id="msg_error_bt_device_connect_timeout" src="Could not connect with the Bluetooth® device within the time limit." />
+  <string id="msg_error_connect_no_supported_profile" src="Could not find a profile supported by this system." />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="The pass key may not be correct, or your Bluetooth® device may have canceled the connection." />
+  <string id="msg_external_keyboard" src="External Keyboard" />
+  <string id="msg_fast" src="Fast" />
+  <string id="msg_ja_input_method" src="入力方式" />
+  <string id="msg_ja_kana" src="かな" />
+  <string id="msg_ja_romaji" src="ローマ字" />
+  <string id="msg_key_repeat_delay" src="Key Repeat (Delay)" />
+  <string id="msg_key_repeat_rate" src="Key Repeat (Rate)" />
+  <string id="msg_language_cn_s" src="Chinese - Simplified" />
+  <string id="msg_language_cn_t" src="Chinese - Traditional" />
+  <string id="msg_language_de_ch" src="German (Switzerland)" />
+  <string id="msg_language_de_de" src="German (Germany)" />
+  <string id="msg_language_dk" src="Danish" />
+  <string id="msg_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_language_en_us" src="English (United States)" />
+  <string id="msg_language_es" src="Spanish" />
+  <string id="msg_language_fi" src="Finnish" />
+  <string id="msg_language_fr_be" src="French (Belgium)" />
+  <string id="msg_language_fr_ca" src="French (Canada)" />
+  <string id="msg_language_fr_ch" src="French (Switzerland)" />
+  <string id="msg_language_fr_fr" src="French (France)" />
+  <string id="msg_language_it" src="Italian" />
+  <string id="msg_language_jp" src="Japanese" />
+  <string id="msg_language_kr" src="Korean" />
+  <string id="msg_language_nl" src="Dutch" />
+  <string id="msg_language_no" src="Norwegian" />
+  <string id="msg_language_pl" src="Polish" />
+  <string id="msg_language_pt_br" src="Portuguese (Brazil)" />
+  <string id="msg_language_pt_pt" src="Portuguese (Portugal)" />
+  <string id="msg_language_ru" src="Russian" />
+  <string id="msg_language_se" src="Swedish" />
+  <string id="msg_language_tr" src="Turkish" />
+  <string id="msg_long" src="Long" />
+  <string id="msg_nrml" src="Normal" />
+  <string id="msg_pinyin_hongkong" src="拼音（香港）" />
+  <string id="msg_pinyin_taiwan" src="拼音（台灣）" />
+  <string id="msg_register_bd_remote_controller" src="Register BD Remote Control" />
+  <string id="0xCD9DDA5C" src="Press and hold the START button and the ENTER button on the BD remote control, and then wait until the screen changes to release the buttons." />
+  <string id="msg_short" src="Short" />
+  <string id="msg_slow" src="Slow" />
+  <string id="msg_tc_input_method" src="輸入法" />
+  <string id="msg_type" src="Type" />
+  <string id="msg_wireless_controllers" src="Wireless Controllers" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

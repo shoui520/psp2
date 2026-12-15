@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_forgot_your_passcode" src="Geçiş kodunuzu mu unuttunuz?" />
+  <string id="msg_restore_system" src="Sistemi Geri Yükle" />
+  <string id="msg_restore_system_conf" src="Ayarlar, varsayılan ayarlarına geri yüklenecek ve sistem depolama alanındaki tüm veriler silinecek.&#xA;Devam etmek istediğinizden emin misiniz?" />
+  <string id="msg_restored_restart_system" src="Geri yükleme tamamlandı.&#xA;Sistem yeniden başlatılacak." />
+  <string id="msg_restoring_notice" src="Geri yükleniyor...&#xA;Sistemi kapatmayın." />
+  <string id="0x2EFA0C22" src="Geçiş kodunuzu unuttuysanız, ekran kilidini açmak için bu sistemi geri yüklemeniz gerekir." />
+  <string id="0xAD2E8AB4" src="Ekran kilidi açılamıyor.&#xA;Lütfen daha sonra tekrar deneyin." />
+</stringset>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_compare_trophies" src="Jämför trophies" />
+  <string id="msg_compare_trophies_info" src="Du kan jämföra dina trophies med andra spelares.&#xA;Välj en spelare från [Vänner] eller [Delad spelhistorik] om du vill jämföra trophies." />
+  <string id="0x3049C89F" src="Kunde inte ansluta till servern.&#xA;Trophy-informationen som sparats på det här systemet kommer att visas. Mängden trophy-information som kan sparas på det här systemet är begränsad. Vi rekommenderar att du regelbundet synkroniserar med servern." />
+  <string id="msg_connect_to_network" src="Anslut till ett nätverk" />
+  <string id="msg_details" src="Detaljer" />
+  <string id="msg_do_not_compare" src="Jämför inte" />
+  <string id="msg_earned" src="Vunna" />
+  <string id="0xBC2AEDB6" src="Vunna (%1)" />
+  <string id="0x2B35BA50" src="Du måste ansluta till ett nätverk om du vill använda den här funktionen." />
+  <string id="msg_format" src="Format" />
+  <string id="msg_friends" src="Vänner" />
+  <string id="msg_hint" src="Tips" />
+  <string id="msg_name" src="Namn" />
+  <string id="0x6B60E9D1" src="Det finns inga trophies.&#xA;Du kan få trophies om du använder en applikation som stöder trophy-funktionen." />
+  <string id="msg_not_earned" src="Ej vunnen" />
+  <string id="msg_original" src="Ursprunglig" />
+  <string id="msg_privacy_settings" src="Sekretessinställningar" />
+  <string id="msg_rarity" src="Vanlighet" />
+  <string id="msg_refresh_vb" src="Uppdatera" />
+  <string id="msg_shared_play_history" src="Delad spelhistorik" />
+  <string id="0x894CC4FE" src="Visa trophies för det här spelet" />
+  <string id="0xF0FA389F" src="Om du aktiverar den här inställningen kan dina trophies för den här applikationen ses av den grupp med spelare som du anger.&#xA;Du kan ställa in den här gruppen genom att gå till hemskärmen och välja [Inställningar] &gt; [PlayStation™Network] &gt; [Sekretessinställningar]." />
+  <string id="msg_sort" src="Sortera" />
+  <string id="0xFE3B7B44" src="Synkroniserar trophy-information med servern..." />
+  <string id="msg_trophies" src="Trophies" />
+  <string id="msg_trophy_grade" src="Grad" />
+  <string id="msg_trophy_progress" src="Framsteg" />
+  <string id="0xC28A6974" src="Framsteg (%1)" />
+  <string id="0xFDF2F069" src="Extremt ovanlig" />
+  <string id="0xB7122621" src="Mycket ovanlig" />
+  <string id="0x53BDEA68" src="Ovanlig" />
+  <string id="0x6A401E17" src="Vanlig" />
+  <string id="msg_updated" src="Uppdaterat" />
+  <string id="msg_value_none" src="-" />
+</stringset>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x14258F7F" src="Webbläsare" />
+  <string id="0x8C1E0C5C" src="Hjälp" />
+  <string id="msg_near_check_mark" src="Kråkmärke" />
+  <string id="0xF94F303E" src="&quot;!&quot;-märke" />
+  <string id="msg_near_game_icon" src="Spelikon" />
+  <string id="0xCF1A4775" src="Aktivitetsrankning" />
+  <string id="0x1CD51E94" src="Det här är genomsnittet för allas aktivitetsrankning. Ett spels aktivitetsrankning visar vad människor tycker om det spelet." />
+  <string id="0x94F8FAC5" src="Visas bredvid spel du äger." />
+  <string id="0x8E508330" src="Visas bredvid spel som du har upptäckt för första gången." />
+  <string id="0x5D032341" src="Tryck för att starta spelet." />
+  <string id="0x13BD174B" src="Tryck för att öppna webbläsaren och söka efter speltiteln." />
+  <string id="0xE6B159AF" src="Visar antalet människor i närheten som spelar spelet." />
+  <string id="0xD0BE1484" src="Låter dig se vad alla som har spelat spelet tyckte om det." />
+  <string id="0xBE8D3868" src="Tryck för att se emotikonerna för människor som du har träffat på." />
+  <string id="0x538EE0C4" src="Tryck för att se emotikonerna för de människor som du har spelat med på PlayStation®Network." />
+  <string id="0xDEAD7FEB" src="Tryck för att se dina vänners emotikoner." />
+  <string id="0x888B93C9" src="Tryck för att gå till PlayStation®Store och se information om spelet." />
+  <string id="msg_near_number_of_people_playing" src="Antal personer som spelar" />
+  <string id="0xACA4E230" src="Spelarröster" />
+  <string id="0x09C00D56" src="Vänner" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

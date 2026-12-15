@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_address" src="Adres" />
+  <string id="msg_adhoc_channel" src="Geçici Mod Kanalı" />
+  <string id="msg_adhoc_channel_info" src="Geçici modda kullanılacak bir kanal seçin. Bağlantı kurmak istediğiniz kişi ile aynı kanalı seçin. [Otomatik] seçeneğini belirlerseniz, sistem kanalı otomatik olarak seçer." />
+  <string id="msg_advanced_settings" src="Gelişmiş Ayarlar" />
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="0x04FCB32B" src="Erişim noktasının &quot;AOSS&quot; düğmesine basın ve AOSS göstergesi yanıp sönmeye başlayıncaya kadar basılı tutun.&#xA;Düğmeye 2 dakika içinde basmazsanız, işlem iptal edilir." />
+  <string id="msg_ap" src="Erişim Noktaları" />
+  <string id="msg_ap_info" src="Kayıtlı erişim noktaları ile yakınlardaki erişim noktalarını gösterir." />
+  <string id="msg_ap_password_enter" src="Erişim noktasının şifresini girin." />
+  <string id="0xA1A3E3D7" src="Kaydetme tamamlandı." />
+  <string id="0xA99C2AAB" src="Kaydetme tamamlandı.&#xA;Erişim noktası yeniden başlatılacak. Erişim noktasının hazır olması biraz zaman alabilir." />
+  <string id="msg_automatic" src="Otomatik" />
+  <string id="msg_bssid" src="BSSID" />
+  <string id="msg_canceling" src="İptal ediliyor...&#xA;Lütfen bekleyin." />
+  <string id="msg_channel" src="Kanal" />
+  <string id="msg_checking" src="Kontrol ediliyor..." />
+  <string id="0x66DD7E46" src="Ağ ortamı kontrol ediliyor...&#xA;Lütfen bekleyin." />
+  <string id="msg_connect_internet" src="İnternete Bağlan" />
+  <string id="0x25D12C74" src="Bu sisteme LAN ağ kablosu bağlayın." />
+  <string id="msg_connect_vb" src="Bağlan" />
+  <string id="msg_connected" src="Bağlı. (%1)" />
+  <string id="msg_connected_adhoc" src="Geçici modda bağlı." />
+  <string id="msg_connecting" src="Bağlanıyor... (%1)" />
+  <string id="msg_connecting_ap" src="Erişim noktasına bağlanıyor..." />
+  <string id="msg_connection_method" src="Bağlantı Yöntemi" />
+  <string id="msg_connection_speed_download" src="Bağlantı Hızı (İndirme)*" />
+  <string id="msg_connection_speed_indemnity" src="* Bağlantı hızları tahmini olarak verilmiştir." />
+  <string id="msg_connection_speed_upload" src="Bağlantı Hızı (Yükleme)*" />
+  <string id="msg_connection_test_completed" src="Bağlantı testi tamamlandı." />
+  <string id="msg_default_gateway" src="Varsayılan Ağ Geçidi" />
+  <string id="msg_delete_this_ap_conf" src="Bu erişim noktası silinecek." />
+  <string id="msg_dhcp_host_name" src="DHCP Ana Bilgisayar Adı" />
+  <string id="msg_dns_settings" src="DNS Ayarları" />
+  <string id="msg_do_not_connect_ap_automatically" src="Bu erişim noktasına otomatik olarak bağlanma" />
+  <string id="msg_do_not_use" src="Kullanma" />
+  <string id="msg_easy_settings" src="Kolay Kurulum" />
+  <string id="msg_easy_settings_complete" src="LAN kablosu kullanılarak İnternete bağlanma ayarları güncellendi." />
+  <string id="msg_enter_manually" src="Manuel Gir" />
+  <string id="0xB653A742" src="Erişim noktasına bağlanılamadı.&#xA;Güvenlik yöntemi yanlış olabilir." />
+  <string id="0x27E1BF18" src="Zaman sınırı içerisinde erişim noktasına bağlanılamadı." />
+  <string id="0x5D325893" src="Erişim noktasına bağlanılamadı.&#xA;Erişim noktasının sinyali zayıf olabilir." />
+  <string id="0x52D3CD67" src="Erişim noktasına bağlanılamadı.&#xA;WPA şifresi yanlış olabilir." />
+  <string id="0x86672A8D" src="Bu sistemden en fazla %1 erişim noktası kaydedebilirsiniz." />
+  <string id="0x4D177A59" src="Zaman sınırı içerisinde erişim noktası kaydedilemedi." />
+  <string id="0xA4A07417" src="Erişim noktasıyla bağlantı kaybedildi." />
+  <string id="0x52FBEA92" src="DHCP sunucusuyla iletişim kurulamadı." />
+  <string id="0x41AC2D86" src="Girilen bilgiler hatalı.&#xA;%1 ile %2 arasında bir sayı girmeniz gerekir." />
+  <string id="0xEB96F41C" src="Girilen bilgiler hatalı.&#xA;Şifre, 16'lık düzende 10 veya 26 haneden (0-9, a-f ve A-F) ya da 5 veya 13 ASCII karakterinden (harfler, sayılar ve semboller) oluşmalıdır." />
+  <string id="0xC3E0306A" src="Girilen bilgiler hatalı.&#xA;Şifre, 16'lık düzende 64 haneden (0-9, a-f ve A-F) ya da 8 ila 63 ASCII karakterinden (harfler, rakamlar ve semboller) oluşmalıdır." />
+  <string id="msg_error_invalid_character" src="Geçersiz bir karakter girdiniz." />
+  <string id="0xF28B37FB" src="Geçersiz bir karakter girdiniz.&#xA;ASCII karakterleri (harfler, rakamlar ve semboller) kullanmanız gerekir." />
+  <string id="0x8AEB7905" src="Geçersiz bir karakter girdiniz.&#xA;Rakam ve nokta (.) kullanmanız gerekir." />
+  <string id="0xF2A5DACD" src="Zaman sınırı içerisinde IP adresi alınamadı." />
+  <string id="0xC6743586" src="Zaman sınırı içerisinde IP adresi alınamadı.&#xA;WEP şifresi yanlış olabilir." />
+  <string id="0x55BE9BF7" src="Erişim noktası bulunamadı." />
+  <string id="0x10F96F60" src="Erişim noktası bulunamadı.&#xA;Erişim noktasının sinyali zayıf olabilir veya SSID yanlış olabilir." />
+  <string id="0x875DCDE1" src="Bu sistem erişim noktasının güvenlik yöntemini desteklemiyor." />
+  <string id="0x50C42E45" src="PPPoE sunucusuyla iletişim kurulamadı." />
+  <string id="0x4C205C7A" src="Yakınlarda çok sayıda erişim noktası var ve erişim noktanız kaydedilemedi.&#xA;Lütfen daha sonra tekrar deneyin." />
+  <string id="0xAA56B0E2" src="Kayıtlı erişim noktalarınızdan hiçbirine bağlanılamadı." />
+  <string id="0xAF35D0AB" src="Giriş yapmak için giriş ekranına gidin ve [Ayarlar] &gt; [PlayStation™Network] &gt; [Giriş] seçeneklerini belirleyin." />
+  <string id="0x97D0D495" src="Bu SSID'yi kullanan erişim noktası önceden kaydedildi." />
+  <string id="0x97B84973" src="SSID geçersiz karakterler içeriyor." />
+  <string id="0x3B7051CD" src="PPPoE kullanıcı adı veya şifresi yanlış." />
+  <string id="0x0DDF4EC9" src="Giriş kimliği veya şifre yanlış." />
+  <string id="msg_failed" src="Başarısız" />
+  <string id="msg_hide_pw" src="Şifreyi Gizle" />
+  <string id="msg_internet_connection" src="İnternet Bağlantısı" />
+  <string id="msg_internet_connection_settings" src="İnternet Bağlantısı Ayarları" />
+  <string id="msg_internet_connection_status" src="İnternet Bağlantısı Durumu" />
+  <string id="msg_internet_connection_test" src="İnternet Bağlantısı Testi" />
+  <string id="msg_ip_address" src="IP Adresi" />
+  <string id="msg_ipaddress_settings" src="IP Adresi Ayarları" />
+  <string id="msg_lan_cable" src="LAN Ağ Kablosu" />
+  <string id="msg_mac_address" src="MAC Adresi" />
+  <string id="msg_manual" src="Manuel" />
+  <string id="msg_mobile_network" src="Mobil Ağ" />
+  <string id="msg_mtu" src="MTU" />
+  <string id="msg_mtu_settings" src="MTU Ayarları" />
+  <string id="msg_name" src="Ad" />
+  <string id="0x6CB9864E" src="Ad:" />
+  <string id="msg_nat_type" src="NAT Tipi" />
+  <string id="msg_nat_type3_info" src="NAT tipi, tip 3 olarak ayarlıysa, bu sistemin ağ özellikleri sınırlı olabilir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." />
+  <string id="msg_network" src="Ağ" />
+  <string id="msg_next" src="İleri" />
+  <string id="msg_none" src="Yok" />
+  <string id="msg_not_connected_airplanemode" src="Bağlı değil.&#xA;[Uçuş Modu] açık." />
+  <string id="msg_not_connected_ap_not_found" src="Bağlı değil.&#xA;Kayıtlı erişim noktalarınızdan hiçbirine bağlanılamıyor." />
+  <string id="0xF8D7E8CF" src="Bağlı Değil" />
+  <string id="msg_obtain_ipaddress" src="IP Adresi Al" />
+  <string id="msg_obtaining_ipaddress" src="IP Adresi alınıyor..." />
+  <string id="msg_off" src="Kapalı" />
+  <string id="0x2C798777" src="PIN:" />
+  <string id="msg_port" src="Bağlantı Noktası" />
+  <string id="msg_pppoe" src="PPPoE" />
+  <string id="msg_pppoe_pw" src="PPPoE Şifresi" />
+  <string id="msg_pppoe_user_name" src="PPPoE Kullanıcı Adı" />
+  <string id="msg_primedns" src="Birincil DNS" />
+  <string id="msg_proxyserver" src="Proxy Sunucusu" />
+  <string id="msg_psn_signin" src="PlayStation™Network Giriş" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="0x8EB2ABD7" src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="0xEA9809F3" src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="msg_router_no_ipfragments_info" src="Kullanılan yönlendirici, IP parçası paketlerini desteklemiyor olabilir ve bu sistemin bazı ağ özellikleri sınırlı olabilir. Ayrıntılı bilgi için yönlendirici üreticisiyle iletişime geçin." />
+  <string id="msg_save_ap_automatically" src="Erişim Noktasını Otomatik Kaydet" />
+  <string id="msg_save_ap_manually" src="Erişim Noktasını Manuel Kaydet" />
+  <string id="msg_searching" src="Arıyor..." />
+  <string id="msg_seconddns" src="İkincil DNS" />
+  <string id="msg_security_method" src="Güvenlik Yöntemi" />
+  <string id="0x0B265DA0" src="Güvenlik Yöntemi:" />
+  <string id="msg_set_later" src="Daha Sonra Ayarla" />
+  <string id="msg_show_ap_settings2" src="Wi-Fi Ayarlarını Otomatik Olarak Görüntüle" />
+  <string id="msg_show_ap_settings_info2" src="Kayıtlı bir erişim noktasına bağlanamadığınızda Wi-Fi ayarlarını otomatik olarak görüntüler." />
+  <string id="msg_signal_strength" src="Sinyal Gücü" />
+  <string id="msg_ssid" src="SSID" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_subnetmask" src="Alt Ağ Maskesi" />
+  <string id="msg_successful" src="Başarılı" />
+  <string id="msg_tool_usb_ethernet" src="★ USB Ethernet" />
+  <string id="msg_type_variable" src="Tip %1" />
+  <string id="0x47630BD7" src="%1 kb/s" />
+  <string id="0x7D3C5C5A" src="%1 Mb/s" />
+  <string id="msg_use" src="Kullan" />
+  <string id="0x33403E53" src="LAN Ağ Kablosu Kullan" />
+  <string id="msg_use_wifi" src="Wi-Fi Kullan" />
+  <string id="msg_use_wps_pin_method" src="WPS PIN Yöntemini Kullan" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi" src="Wi-Fi" />
+  <string id="msg_wifi_settings" src="Wi-Fi Ayarları" />
+  <string id="msg_wpa2psk_aes" src="WPA2-PSK (AES)" />
+  <string id="msg_wpa2psk_tkip" src="WPA2-PSK (TKIP)" />
+  <string id="msg_wpapsk_aes" src="WPA-PSK (AES)" />
+  <string id="msg_wpapsk_tkip" src="WPA-PSK (TKIP)" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+  <string id="0xE95A0234" src="Erişim noktasının WPS düğmesine basın.&#xA;Düğmeye 2 dakika içinde basmazsanız, kaydetme iptal edilir." />
+  <string id="0x46473F15" src="Erişim noktasına şu PIN'i girin." />
+</stringset>

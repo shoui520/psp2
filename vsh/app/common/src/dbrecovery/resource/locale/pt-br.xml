@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x7F1C4188" src="Se você vincular o cartão de memória à sua conta, você só poderá usar esse cartão de memória em um sistema PS Vita ou sistema PS TV que estiver vinculado à sua conta.&#xA;Tem certeza de que deseja continuar?" />
+  <string id="0x2F0FDA04" src="Você não pode usar esse cartão de memória com esse sistema." />
+  <string id="0x4372F3E5" src="O banco de dados está corrompido e será recriado.&#xA;A recriação do banco de dados poderá levar algumas horas." />
+  <string id="0xE1755737" src="Não é possível acessar o cartão de memória interno.&#xA;A transferência de dados será cancelada e esse sistema será reiniciado." />
+  <string id="0xE31363FD" src="Não é possível acessar o cartão de memória removível.&#xA;Esse sistema será reiniciado." />
+  <string id="0x6208FEB0" src="Ocorreu um erro.&#xA;Não é possível mostrar alguns aplicativos." />
+  <string id="0x1FE56E02" src="Para usar esse cartão de memória, é preciso atualizar o software de sistema.&#xA;&#xA;Entretanto, se você formatar esse cartão de memória, poderá usá-lo com esse sistema. Para formatar o cartão de memória, vá até a tela principal e selecione [Configurações] &gt; [Formatar] &gt; [Formatar cartão de memória]." />
+  <string id="0xBFC9F606" src="Todos os dados no cartão de memória serão excluídos.&#xA;Tem certeza de que deseja continuar?" />
+  <string id="msg_format_vb" src="Formatar" />
+  <string id="0xDBCD0C43" src="Formatação concluída.&#xA;Esse sistema será reiniciado." />
+  <string id="0xA5B3C266" src="Formatando...&#xA;Não remova o cartão de memória nem desligue o sistema." />
+  <string id="0x57D86071" src="O local para salvar dados para esse sistema será alterado do cartão de memória interno para o cartão de memória removível." />
+  <string id="0xEEFD752A" src="Você não pode usar o cartão de memória interno enquanto o cartão de memória removível estiver inserido." />
+  <string id="0x617C2203" src="Se eles não forem transferidos, os dados no cartão de memória interno permanecerão nele, mas você não poderá usar o cartão de memória interno enquanto o cartão de memória removível estiver inserido." />
+  <string id="0x81FAF791" src="Deseja transferir os dados do cartão de memória interno para o cartão de memória removível?" />
+  <string id="0x682F4DDD" src="Se eles forem transferidos, os dados do cartão de memória interno serão excluídos." />
+  <string id="0x9D88B5C4" src="Um novo cartão de memória removível foi inserido.&#xA;O local para salvar dados para esse sistema será alterado do cartão de memória interno para o cartão de memória removível." />
+  <string id="0x4598B9C1" src="Para vincular a conta, vá até a tela principal e selecione [Configurações] &gt; [PlayStation™Network].&#xA;Também é possível vincular a conta conectando esse sistema a um sistema PS3™ ou um PC. Nesse caso, selecione [Gerenciador de conteúdo] na tela principal." />
+  <string id="0x7CED4EC5" src="O cartão de memória inserido no sistema está vinculado a uma conta da Sony Entertainment Network.&#xA;Esse é o seu cartão de memória?" />
+  <string id="0xCE7F15F5" src="O cartão de memória inserido no sistema está vinculado à seguinte conta da Sony Entertainment Network." />
+  <string id="0x142ED955" src="Está inserido um cartão de memória que foi usado com outro sistema PS Vita ou sistema PS TV.&#xA;Deseja vincular esse cartão de memória à sua conta da Sony Entertainment Network?" />
+  <string id="msg_minutes_left_variable" src="Faltam %1 minutos" />
+  <string id="0xDAF4E0DA" src="Para usar o cartão de memória com esse sistema, é preciso formatar o cartão de memória.&#xA;Se você formatar o cartão de memória, todos os dados nele serão excluídos." />
+  <string id="0x75F9AFC4" src="O cartão de memória inserido nesse sistema está vinculado a uma conta da Sony Entertainment Network.&#xA;Para usar esse cartão de memória com esse sistema, é preciso formatar o cartão de memória.&#xA;Se você formatar o cartão de memória, todos os dados nele serão excluídos." />
+  <string id="0x89413B60" src="Para usar esse cartão de memória com esse sistema, vincule a seguinte conta a esse sistema e reinicie-o." />
+  <string id="0x9B588507" src="Para usar esse cartão de memória com esse sistema, vincule esse sistema à conta que está vinculada ao cartão de memória e reinicie-o." />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Recriando banco de dados...&#xA;Não desligue o sistema." />
+  <string id="0xE9E96D14" src="Para vincular a conta, vá até a tela principal e selecione [Configurações] &gt; [PlayStation™Network]." />
+  <string id="msg_seconds_left_variable" src="Faltam %1 segundos" />
+  <string id="0xC26807BB" src="Transferindo dados...&#xA;Após a conclusão da transferência, esse sistema será reiniciado automaticamente." />
+  <string id="0xBD7F478E" src="Atualizando o banco de dados...&#xA;Não desligue o sistema." />
+  <string id="msg_your_account_conf" src="Essa é a sua conta?" />
+</stringset>

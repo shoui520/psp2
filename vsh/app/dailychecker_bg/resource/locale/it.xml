@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_download" src="Impossibile scaricare." />
+  <string id="0x1783055C" src="Ora è possibile scaricare il contenuto pre-ordinato." />
+  <string id="0x4352A51B" src="Le informazioni sui trofei sono state sincronizzate con il server." />
+  <string id="0xA3417EFA" src="I dati salvati sono stati caricati nell'area di archiviazione online." />
+</stringset>

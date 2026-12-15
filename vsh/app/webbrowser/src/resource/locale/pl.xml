@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_bookmark" src="Dodaj zakładkę" />
+  <string id="msg_address" src="Adres" />
+  <string id="0xEDE61DC4" src="Stuknij tutaj, aby wprowadzić adres" />
+  <string id="0x1E9EDA3C" src="Wybierz to, aby wprowadzić adres" />
+  <string id="msg_allow_cookie" src="Zezwalaj na pliki cookie" />
+  <string id="msg_back" src="Wstecz" />
+  <string id="msg_bookmarks" src="Zakładki" />
+  <string id="0x87001029" src="Zamknij wszystkie okna" />
+  <string id="0xA012D3A5" src="Wszystkie okna zostaną zamknięte." />
+  <string id="msg_clear_cache" src="Wyczyść zawartość bufora" />
+  <string id="msg_clear_cache_conf" src="Pamięć bufora zostanie wyczyszczona." />
+  <string id="msg_clear_history" src="Wyczyść historię" />
+  <string id="msg_clear_history_conf" src="Historia zostanie wyczyszczona." />
+  <string id="msg_clear_search_history" src="Wyczyść historię wyszukiwania" />
+  <string id="msg_clear_search_history_conf" src="Historia wyszukiwania zostanie wyczyszczona." />
+  <string id="0xE575FEFD" src="Kontynuuj" />
+  <string id="msg_create_folder" src="Utwórz katalog" />
+  <string id="0x548E79E8" src="Zaznaczone zakładki zostaną usunięte." />
+  <string id="msg_delete_cookies" src="Usuń pliki cookie" />
+  <string id="msg_delete_cookies_conf" src="Wszystkie pliki cookie zostaną usunięte." />
+  <string id="msg_edit_vb" src="Edytuj" />
+  <string id="msg_enable_flash_player" src="Włącz odtwarzacz Flash® Player" />
+  <string id="msg_enable_javascript" src="Włącz język JavaScript" />
+  <string id="0x49A4C525" src="Nie można dodać więcej zakładek." />
+  <string id="0x9C88E2D7" src="Nie można wyczyścić historii." />
+  <string id="0x1FB564E1" src="Nie można utworzyć większej liczby folderów." />
+  <string id="0x70D19287" src="Nie można usunąć niektórych zakładek." />
+  <string id="msg_error_display_page" src="Nie można wyświetlić strony." />
+  <string id="0x526227F6" src="Nie można wyświetlić strony.&#xA;Aby wyświetlić tę stronę, spróbuj zamknąć następującą aplikację." />
+  <string id="msg_error_save" src="Nie można zapisać." />
+  <string id="msg_history" src="Historia" />
+  <string id="msg_location" src="Lokalizacja" />
+  <string id="msg_name" src="Nazwa" />
+  <string id="0x46D592C4" src="Jeśli aplikacja zostanie zamknięta, a następnie ponownie uruchomiona, to ustawienie zostanie zmienione." />
+  <string id="0xB8AD56AB" src="Brak zakładek." />
+  <string id="msg_no_history" src="Brak historii." />
+  <string id="msg_open_in_new_window" src="Otwórz w nowym oknie" />
+  <string id="msg_open_vb" src="Otwórz" />
+  <string id="msg_pc_security" src="Zabezpieczenia" />
+  <string id="msg_save_image" src="Zapisz obraz" />
+  <string id="msg_search" src="Wyszukaj" />
+  <string id="0x463731D1" src="W użyciu" />
+  <string id="msg_settings" src="Ustawienia" />
+  <string id="msg_share_on_twitter" src="Udostępnij na Twitterze" />
+  <string id="msg_sort" src="Sortuj" />
+  <string id="msg_start_vb" src="Rozpocznij" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_use_pointer" src="Użyj wskaźnika" />
+  <string id="0xB4A12CEE" src="Jeśli naciśniesz przycisk L lub R, dotykając ekranu, pod palcem zostanie wyświetlony wskaźnik. Gdy uniesiesz palec znad ekranu, lokalizacja pod wskaźnikiem zostanie wybrana." />
+  <string id="msg_use_rear_touch_pad" src="Użyj tylnego panelu dotykowego" />
+  <string id="msg_window" src="Okno" />
+</stringset>

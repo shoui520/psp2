@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copy_status" src="复制状态" />
+  <string id="msg_display_on_screen" src="显示于画面上" />
+  <string id="msg_download_status" src="下载状况" />
+  <string id="msg_friend_requests" src="加为朋友请求" />
+  <string id="msg_light_up_notification_lamp" src="让最新资讯指示灯亮灯" />
+  <string id="msg_light_up_psbutton" src="让PS键亮灯" />
+  <string id="msg_make_sound" src="播放音效" />
+  <string id="msg_notification_alert" src="启用最新资讯通知" />
+  <string id="msg_notifications" src="最新资讯" />
+  <string id="msg_online_status_friends" src="朋友的在线状态" />
+  <string id="msg_update_status_livearea" src="LiveArea™的更新状况" />
+</stringset>

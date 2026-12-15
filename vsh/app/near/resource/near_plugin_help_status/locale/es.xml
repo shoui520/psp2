@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Ayuda" />
+  <string id="0xB44F45FD" src="Compatibilidad" />
+  <string id="msg_near_check_mark" src="Marca de verificación" />
+  <string id="0x01989B72" src="Descubrimientos" />
+  <string id="0x28C83326" src="Se puede descargar" />
+  <string id="0x3FCD675F" src="Número de encuentros:" />
+  <string id="0xF94F303E" src="Exclamación" />
+  <string id="msg_near_game_icon" src="Icono del juego" />
+  <string id="0x7621E389" src="Icono de Objetos" />
+  <string id="0x661B7DCB" src="Muestra el tiempo que habéis estado jugando a los mismos juegos." />
+  <string id="0x94F8FAC5" src="Se muestra al lado de los juegos que tienes." />
+  <string id="0xE95D93EE" src="Comprueba los Objetos que has encontrado aquí." />
+  <string id="0x5772927C" src="Se muestra al lado de los Objetos que aún no has descargado." />
+  <string id="0x9AFFA710" src="Muestra el número de veces que has estado cerca de este jugador." />
+  <string id="0x8E508330" src="Se muestra al lado de los juegos que has descubierto por primera vez." />
+  <string id="0x8C7F9F1E" src="Se muestra al lado de los Objetos que has descubierto por primera vez." />
+  <string id="0x79CB3FA4" src="Toca para ver la pantalla de Voz de los jugadores." />
+  <string id="0xFF4E7AAB" src="Toca para ver la pantalla de Detalles de Objetos." />
+  <string id="0xDF1FF610" src="Se muestra al lado de los Objetos bloqueados." />
+  <string id="0x33EC047E" src="Muestra el total de Objetos que has descubierto hasta ahora." />
+  <string id="0x2E07A0AD" src="Muestra el total de juegos que has descubierto hasta ahora." />
+  <string id="0xECCA2761" src="Muestra el total de jugadores con los que te has encontrado hasta ahora." />
+  <string id="0xFCD67B78" src="Muestra la distancia total que has recorrido hasta ahora." />
+  <string id="0xC6696A9F" src="Toca para ver un listado de tus juegos más recientes." />
+  <string id="0xF8B57028" src="Objetos bloqueados" />
+  <string id="0xB831CC77" src="Número de Objetos" />
+  <string id="msg_near_number_of_games" src="Número de juegos" />
+  <string id="0xC61B7FD1" src="Número de jugadores" />
+  <string id="0xA115FDFE" src="Distancia recorrida" />
+  <string id="0x96EDB0AE" src="Tú" />
+</stringset>

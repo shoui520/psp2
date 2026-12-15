@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="許可" />
+  <string id="msg_anyone" src="誰にでも" />
+  <string id="msg_blocked" src="ブロックしています。" />
+  <string id="0xC00ED735" src="ブロックしているプレーヤー" />
+  <string id="msg_clear_history" src="履歴を消去する" />
+  <string id="msg_clear_history_conf" src="履歴を消去します。" />
+  <string id="msg_delete_all" src="すべて削除" />
+  <string id="msg_details" src="詳細" />
+  <string id="msg_do_not_share2" src="公開しない" />
+  <string id="msg_error_application_signin_required" src="このアプリケーションをご利用になるには、PlayStation™Networkにサインインする必要があります。" />
+  <string id="0x5B08C8FB" src="これ以上のページは表示できません。" />
+  <string id="msg_friend_requests" src="フレンド依頼" />
+  <string id="msg_friends" src="フレンド" />
+  <string id="msg_friends_of_friends" src="フレンドのフレンドまで" />
+  <string id="msg_friends_only" src="フレンドまで" />
+  <string id="0x3A9E0B1C" src="フレンドになると、離れたところにいるプレーヤーと一緒にゲームをプレイできます。また、フレンドどうしでメッセージを送ったり、トロフィーを比べたりすることもできます。&#xA;フレンド機能を楽しむには、PlayStation™Networkにサインアップしてください。" />
+  <string id="msg_no_friends" src="フレンドがいません。" />
+  <string id="0xB43A8290" src="フレンドになると、離れたところにいるプレーヤーと一緒にゲームをプレイできます。また、フレンドどうしでメッセージを送ったり、トロフィーを比べたりすることもできます。" />
+  <string id="msg_no_history" src="履歴はありません。" />
+  <string id="msg_no_players" src="プレーヤーがいません。" />
+  <string id="0x75F6D671" src="一緒に遊んだ履歴にプレーヤーがいません。" />
+  <string id="msg_open_vb" src="開く" />
+  <string id="msg_played" src="遊んだ日" />
+  <string id="0xA1C23453" src="PlayStation™Networkにサインアップしてください。" />
+  <string id="0x59CAB969" src="選べるプレーヤーは%1人までです。" />
+  <string id="msg_send_friend_request" src="フレンド依頼を送る" />
+  <string id="msg_share_range" src="公開範囲:" />
+  <string id="msg_shared_play_history" src="一緒に遊んだ履歴" />
+  <string id="msg_sign_in" src="サインイン" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="フレンドの対応を待っています。" />
+  <string id="msg_with_note" src="コメント付き" />
+  <string id="msg_you_have_friend_requests" src="フレンド依頼が届いています。" />
+</stringset>

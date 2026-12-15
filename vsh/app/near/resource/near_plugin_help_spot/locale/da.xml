@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hjælp" />
+  <string id="0x06E91980" src="Spillere med udelt online-ID" />
+  <string id="0xF94F303E" src="&quot;!&quot;-mærke" />
+  <string id="msg_near_game_icon" src="Spilikon" />
+  <string id="0x7621E389" src="Spilgenstande-ikon" />
+  <string id="msg_near_heart_mark" src="Hjerte-mærke" />
+  <string id="0x3E2E7D86" src="Brugere, som ikke har delt deres online-ID." />
+  <string id="0x8E508330" src="Vises ved siden af de spil, du har opdaget for første gang." />
+  <string id="0x8C7F9F1E" src="Vises ved siden af de spilgenstande, du har opdaget for første gang." />
+  <string id="0x79CB3FA4" src="Tap for at se skærmen Spillermening. " />
+  <string id="0x6191C5C1" src="Vises ved siden af spil med høj Buzz-rang." />
+  <string id="0xE17E1C81" src="Tap for at se skærmen med det lokale skema." />
+  <string id="0x334C0846" src="Tap for at se en liste over seneste spillede spil." />
+  <string id="0xC8B9D48E" src="Lader dig se &quot;near&quot;-brugere og spilgenstande i nærheden." />
+  <string id="0x4E1BE289" src="Vises ved siden af spil, hvor antallet af spillere er steget kraftigt." />
+  <string id="0xC6696A9F" src="Tap for at se en liste over de spil, som du sidst har spillet." />
+  <string id="0x9811BF6D" src="Hvis du vælger ikke at dele dit online-ID, vil du ikke være i stand til at se oplysninger om andre på Ude i verden-radaren. &#xA;Du vil heller ikke kunne finde spilgenstande." />
+  <string id="msg_near_local_chart_button" src="Knap til lokalt skema" />
+  <string id="0x666FBEF1" src="Spillere med delt online-ID" />
+  <string id="0x33D08FCA" src="Ude i verden-radar" />
+  <string id="0x243F4F8D" src="Op-mærke" />
+  <string id="0x96EDB0AE" src="Dig" />
+  <string id="0x9BC2C343" src="Dig (når du vælger ikke at dele dit online-ID)" />
+</stringset>

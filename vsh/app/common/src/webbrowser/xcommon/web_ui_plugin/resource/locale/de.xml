@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application" src="Anwendung" />
+  <string id="0xC3906886" src="Dieses System ist über ein mobiles Netzwerk verbunden.&#xA;Um umfangreiche Inhalte herunterzuladen, wird empfohlen, Wi-Fi zu verwenden." />
+  <string id="0xF6F43670" src="Um den Download-Fortschritt zu überprüfen, drücke die PS-Taste und tippe dann auf die Mitteilungs-Kontrollleuchte in der rechten oberen Bildschirmecke." />
+  <string id="msg_download_vb" src="Herunterladen" />
+  <string id="msg_downloading" src="Download läuft ..." />
+  <string id="0x162E8F16" src="Herunterladen gescheitert.&#xA;Du kannst derzeit keine weiteren Downloads starten. Warte bitte und versuche das Herunterladen dann erneut." />
+  <string id="0x14CAE26F" src="Herunterladen gescheitert.&#xA;Nicht genügend freier Speicherplatz auf der Speicherkarte. Bitte schaffe mindestens %1 freien Speicherplatz und versuche das Herunterladen dann erneut." />
+  <string id="0xD86752E2" src="Herunterladen gescheitert.&#xA;Bitte stecke eine Speicherkarte ein und versuche das Herunterladen dann erneut." />
+  <string id="0xD09E6F9D" src="Herunterladen gescheitert.&#xA;Für das Herunterladen dieses Inhalts wird eine Wi-Fi-Verbindung benötigt." />
+  <string id="msg_error_low_system_memory" src="Zu wenig Betriebsspeicher." />
+  <string id="msg_error_save_content_db_over" src="Du kannst keine weiteren Inhaltsobjekte in [%1] speichern." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="Für das Hochladen von Inhalten ab einer Größe von %1 wird eine Wi-Fi-Verbindung benötigt." />
+  <string id="msg_mc_full" src="Nicht genügend freier Speicherplatz auf der Speicherkarte." />
+  <string id="msg_music" src="Musik" />
+  <string id="msg_name" src="Name" />
+  <string id="0xB7548437" src="Herunterladen über dieses System gescheitert." />
+  <string id="msg_photos" src="Fotos" />
+  <string id="0xDBF9FEB4" src="Inhalte mit einer Größe ab %1 werden automatisch heruntergeladen, wenn eine Wi-Fi-Verbindung hergestellt wird." />
+  <string id="0xE27ED614" src="Speichern" />
+  <string id="msg_size" src="Größe" />
+  <string id="msg_unknown" src="Unbekannt" />
+  <string id="msg_videos" src="Videos" />
+</stringset>

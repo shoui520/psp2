@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_adhoc_connecting" src="A ligar em modo ad hoc...&#xA;Por favor, aguarde." />
+  <string id="msg_connect_adhoc_conf" src="Se ligar em modo ad hoc, a ligação à Internet será terminada.&#xA;Pretende continuar?" />
+  <string id="msg_connect_internet_conf" src="Se ligar à Internet, a ligação em modo ad hoc será terminada.&#xA;Pretende continuar?" />
+  <string id="0xCE443D25" src="A ligar à PlayStation™Network...&#xA;Por favor, aguarde." />
+  <string id="0xC5C27BF9" src="Este conteúdo não está disponível devido a restrições de idade." />
+  <string id="0xA1C23453" src="Inscreva-se na PlayStation™Network." />
+  <string id="msg_wifi_on_conf" src="Pretende ligar o [Wi-Fi] para utilizar funcionalidades de rede?" />
+</stringset>

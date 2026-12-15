@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x914564A1" src="Möchtest du die Verwendung von Standortdaten für diese Anwendung zulassen?" />
+  <string id="0x10601D30" src="Die Verwendung von Standortdaten ist aufgrund von Altersbeschränkungen nicht möglich." />
+  <string id="0x5AAF0082" src="Die Verwendung von Standortdaten ist in deinem Land/deiner Region nicht zulässig." />
+  <string id="0xE1FE3C09" src="Die Verwendung von Standortdaten ist aufgrund der Kindersicherung nicht möglich." />
+  <string id="0x0D3148F7" src="Diese Funktion kann nicht mit diesem System verwendet werden." />
+  <string id="msg_error_this_service_unavailable_your_country" src="Dieser Service ist in deinem Land/deiner Region nicht verfügbar." />
+  <string id="msg_location_data" src="Standortdaten" />
+  <string id="0xA1D4342B" src="Um Standortdaten zu verwenden, wähle im Home-Bildschirm unter [Einstellungen] &gt; [Standortdaten] aus und schalte anschließend [Standortdaten verwenden] ein.&#xA;Soll diese Einstellung jetzt geändert werden?" />
+  <string id="0xDF706CAA" src="Du kannst diese Einstellung im Home-Bildschirm unter [Einstellungen] &gt; [Standortdaten] ändern." />
+  <string id="msg_no" src="Nein" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_this_application_location_data_guide" src="Diese Anwendung verwendet Standortdaten." />
+  <string id="msg_yes" src="Ja" />
+</stringset>

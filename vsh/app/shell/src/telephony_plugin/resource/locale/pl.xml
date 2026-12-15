@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x18CED72C" src="Połącz się z witryną internetową operatora" />
+  <string id="0x12690FE6" src="Nie można połączyć się z siecią.&#xA;Po zapisaniu się do usługi sieci telefonii komórkowej można połączyć się z siecią, nawet jeśli punkt dostępu Wi-Fi nie jest dostępny. Informacje o dostępnych planach taryfowych można znaleźć w witrynie internetowej operatora, korzystając z opcji [Operator sieci]." />
+  <string id="0x1A5F02E9" src="Wystąpił problem związany z funkcją sieci telefonii komórkowej.&#xA;Aby uzyskać pomoc, skontaktuj się z działem pomocy technicznej." />
+  <string id="0x74A07C67" src="Nastąpiło rozłączenie z siecią telefonii komórkowej.&#xA;Informacje o swoim planie taryfowym możesz znaleźć w witrynie internetowej operatora, korzystając z opcji [Operator sieci]." />
+  <string id="0x4313D568" src="Karta SIM została wyjęta.&#xA;Przed włożeniem lub wyjęciem karty SIM należy wyłączyć ten system.&#xA;&#xA;Aby korzystać z sieci telefonii komórkowej, wyłącz system, włóż kartę SIM, a następnie uruchom ponownie system." />
+  <string id="0xFD3F5273" src="System jest przegrzany. Tryb [Sieć telefonii komórkowej] został wyłączony." />
+  <string id="msg_notification_new_message" src="Masz nowe wiadomości." />
+  <string id="msg_operator_notices" src="Powiadomienia od operatora" />
+  <string id="0x66BE45EC" src="Karta SIM została włożona.&#xA;Przed włożeniem lub wyjęciem karty SIM należy wyłączyć ten system.&#xA;&#xA;System zostanie ponownie uruchomiony." />
+  <string id="msg_start_network_operator" src="Uruchom opcję [Operator sieci]" />
+  <string id="msg_update_mobile_network_firmware" src="Należy zaktualizować oprogramowanie układowe sieci telefonii komórkowej." />
+</stringset>

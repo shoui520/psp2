@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB036D3DF" src="Aktivitäten von %1" />
+  <string id="msg_anyone" src="Jedem" />
+  <string id="msg_do_not_share2" src="Niemandem" />
+  <string id="0x5B08C8FB" src="Es können keine weiteren Seiten angezeigt werden." />
+  <string id="msg_friends_of_friends" src="Freunden von Freunden" />
+  <string id="msg_friends_only" src="Nur Freunden" />
+  <string id="msg_share_range" src="Freigeben für:" />
+  <string id="msg_value_none" src="-" />
+</stringset>

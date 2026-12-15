@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow" src="允许" />
+  <string id="msg_do_not_allow" src="不允许" />
+  <string id="0xB6EC6B9B" src="已无法使用PS Vita或PS TV的Facebook功能。" />
+  <string id="0x550F495B" src="已无法使用此应用程序的Facebook功能。" />
+  <string id="0xCB616026" src="无法连接Facebook的服务器。&#xA;请稍候再试。" />
+  <string id="msg_error_use_this_service_subaccount" src="您的账号不允许使用此功能。" />
+  <string id="msg_facebook" src="Facebook" />
+  <string id="0x9256C1F4" src="&quot;%1&quot;请求存取您在Facebook简介上的基本信息。要允许存取您的基本信息吗？&#xA;若选择[允许]，支持Facebook的应用程序即可存取您的基本信息，且可能会在应用程序内让其它用户观看这些信息。基本信息包括姓名、个人头像、性别、网络、用户名、朋友列表及任何其它您向所有网民公开的信息。&#xA;此设定可稍后进入主画面的[设定] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [允许从应用程序存取]进行变更。" />
+  <string id="msg_fb_email" src="电子邮件" />
+  <string id="0xFAC09E9B" src="电子邮件地址或密码不正确。" />
+  <string id="msg_fb_login" src="登录" />
+  <string id="0xBC990EBE" src="&quot;%1&quot;请求存取您在Facebook简介上的基本信息。&#xA;若从此画面登录Facebook，支持Facebook的应用程序即可存取您的基本信息，且可能会在应用程序内让其它用户观看这些信息。基本信息包括姓名、个人头像、性别、网络、用户名、朋友列表及任何其它您向所有网民公开的信息。&#xA;此设定可稍后进入主画面的[设定] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [允许从应用程序存取]进行变更。" />
+  <string id="msg_fb_request_for_permission" src="请求存取许可" />
+  <string id="0x1979F4A8" src="&quot;%1&quot;请求执行下列操作的许可:" />
+  <string id="0x301B1E2A" src="若您没有Facebook账号，请通过电脑在www.facebook.com创建账号。" />
+</stringset>

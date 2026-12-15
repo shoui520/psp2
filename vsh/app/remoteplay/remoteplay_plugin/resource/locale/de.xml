@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_assign_buttons" src="Tasten zuweisen" />
+  <string id="msg_assign_buttons_info" src="Stellt die Tasten dieses Systems so ein, dass sie wie die Tasten des Wireless-Controllers des PS3™-Systems verwendet werden." />
+  <string id="msg_assign_buttons_type1_info" src="Du kannst die Tasten dieses Systems genauso verwenden wie die Tasten des Wireless-Controllers des PS3™-Systems." />
+  <string id="msg_assign_buttons_type2_info" src="Du kannst die Tasten dieses Systems genauso verwenden wie die Tasten des Wireless-Controllers des PS3™-Systems. Du kannst aber auch die hier angezeigten Kombinationen verwenden." />
+  <string id="msg_assign_buttons_type3_info" src="Du kannst die Tasten dieses Systems genauso verwenden wie die Tasten des Wireless-Controllers des PS3™-Systems. Anstelle der L2-/R2-/L3-/R3-Taste kannst du auch das Rückseiten-Touchpad verwenden." />
+  <string id="msg_back" src="Zurück" />
+  <string id="msg_cancel_vb" src="Abbrechen" />
+  <string id="msg_change_connected_ps3" src="Verbundenes PS3™-System wechseln" />
+  <string id="msg_connect_via_internet" src="Verbindung über das Internet" />
+  <string id="msg_connect_via_private_network" src="Verbindung über privates Netzwerk" />
+  <string id="msg_do_not_display_again" src="Nicht wieder anzeigen" />
+  <string id="msg_error_connection_ps3_another_device" src="Verbindung mit dem PS3™-System gescheitert.&#xA;Ein anderes Gerät ist mit dem PS3™-System verbunden und verwendet Remote Play." />
+  <string id="msg_error_connection_ps3_remoteplay" src="Verbindung mit dem PS3™-System gescheitert.&#xA;Bitte überprüfe, ob auf dem PS3™-System [Netzwerk] &gt; [Remote Play] ausgewählt wurde." />
+  <string id="msg_error_connection_ps3_signin" src="Verbindung mit dem PS3™-System gescheitert.&#xA;Bitte stelle sicher, dass bei der Anmeldung bei PlayStation™Network auf dem PS3™-System das mit diesem System verknüpfte Konto verwendet wird." />
+  <string id="msg_error_connection_ps3_signin_remoteplay" src="Verbindung mit dem PS3™-System gescheitert.&#xA;Bitte stelle sicher, dass bei der Anmeldung bei PlayStation™Network auf dem PS3™-System das mit diesem System verknüpfte Konto verwendet wird und dass auf dem PS3™-System [Netzwerk] &gt; [Remote Play] ausgewählt wurde." />
+  <string id="msg_error_ps3_connect_timeout" src="Verbindung mit dem PS3™-System in der erlaubten Zeit gescheitert." />
+  <string id="msg_error_ps3_no_registration" src="Dieses System ist nicht auf dem PS3™-System registriert, mit dem du eine Verbindung herstellen möchtest.&#xA;Registriere das System auf dem PS3™-System unter [Einstellungen] &gt; [Verbundenes PS3™-System wechseln]." />
+  <string id="0x7909D710" src="Registrierung dieses Systems gescheitert.&#xA;Die maximale Zahl von Geräten, die mit dem PS3™-System registriert werden können, wurde erreicht." />
+  <string id="0x6FE8747C" src="Registrierung dieses Systems gescheitert.&#xA;Bitte wähle auf dem PS3™-System unter [Einstellungen] &gt; [Remote-Play-Einstellungen] &gt; [Gerät registrieren] und dann [PS Vita-System] aus und gib die richtige Nummer ein." />
+  <string id="msg_error_remoteplay_terminated_ps3" src="Die Remote-Play-Verbindung wurde auf dem PS3™-System unterbrochen." />
+  <string id="msg_error_update_ps3" src="Du musst die System-Software des PS3™-Systems aktualisieren." />
+  <string id="msg_image_quality" src="Bildqualität" />
+  <string id="msg_image_quality_info" src="Bestimmt die Bildqualität. Wenn die Bildqualität gesteigert wird, kann bei manchen Netzwerkumgebungen ein Vor- oder Zurückspringen bei der Audio- oder Videowiedergabe auftreten." />
+  <string id="msg_minus1" src="-1" />
+  <string id="msg_next" src="Weiter" />
+  <string id="msg_no" src="Nein" />
+  <string id="msg_nrml" src="Normal" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_plus1" src="+1" />
+  <string id="msg_register_vb" src="Registrieren" />
+  <string id="msg_registered_remoteplay_preparation_private" src="Registrierung abgeschlossen.&#xA;&#xA;Bevor du Remote Play startest, wähle [Netzwerk] &gt; [Remote Play] auf deinem PS3™-System." />
+  <string id="0x422319B9" src="Registriert mit:" />
+  <string id="msg_registering" src="Registrierung läuft ...&#xA;Warte bitte." />
+  <string id="msg_remoteplay_connection_method_select" src="Wähle einen Verbindungsmodus für Remote Play." />
+  <string id="msg_remoteplay_enter_number" src="Gib für die Registrierung die auf dem Bildschirm des PS3™-Systems angezeigte Zahl in folgendem Feld ein." />
+  <string id="0x82475C8B" src="Remote Play ist eine Funktion, die den Remote-Betrieb des PS3™-Systems über dieses System ermöglicht." />
+  <string id="msg_remoteplay_need_registration_ps3_preperation" src="Du musst dieses System zuerst mit dem PS3™-System registrieren.&#xA;Wähle dazu auf dem PS3™-System zunächst [Einstellungen] &gt; [Remote-Play-Einstellungen] &gt; [Gerät registrieren] und anschließend [PS Vita-System]." />
+  <string id="0x96381593" src="Während des Remote Plays musst du die Tasten dieses Systems verwenden." />
+  <string id="msg_remoteplay_preparation_internet" src="Um Remote Play zu verwenden, melde dich mit dem Konto, das mit diesem System verknüpft ist, auf deinem PS3™-System bei PlayStation™Network an.&#xA;Wähle darüber hinaus auf deinem PS3™-System [Netzwerk] &gt; [Remote Play] aus.&#xA;&#xA;Wenn [Einstellungen] &gt; [Remote-Play-Einstellungen] &gt; [Remote Start] auf deinem PS3™-System auf [Ein] eingestellt ist, kann selbst, wenn dein PS3™-System ausgeschaltet ist, eine Verbindung aufgebaut werden." />
+  <string id="msg_remoteplay_preparation_private" src="Um Remote Play zu verwenden, musst du [Netzwerk] &gt; [Remote Play] auf deinem PS3™-System auswählen.&#xA;&#xA;Wenn [Einstellungen] &gt; [Remote-Play-Einstellungen] &gt; [Remote Start] auf deinem PS3™-System auf [Ein] eingestellt ist, kann das System selbst bei ausgeschaltetem PS3™-System eine Verbindung aufbauen." />
+  <string id="msg_remoteplay_ps3_preparation_overwrite" src="Wähle auf dem PS3™-System, das verbunden werden soll, zunächst [Einstellungen] &gt; [Remote-Play-Einstellungen] &gt; [Gerät registrieren] und anschließend [PS Vita-System] aus." />
+  <string id="0x92C46A49" src="Diese Taste entspricht der PS-Taste auf dem Wireless-Controller des PS3™-Systems." />
+  <string id="msg_restore_application_settings_conf" src="Die Standardwerte der Einstellungen dieser Anwendung werden wiederhergestellt.&#xA;Möchtest du wirklich fortfahren?" />
+  <string id="msg_restore_application_settings_info" src="Wenn du die Einstellungen wiederherstellst, werden die Standardwerte der Einstellungen dieser Anwendung wiederhergestellt." />
+  <string id="msg_restore_settings" src="Einstellungen wiederherstellen" />
+  <string id="msg_restore_system" src="Dieses System wiederherstellen" />
+  <string id="msg_restore_system_info" src="Wenn du dieses System wiederherstellst, werden die Standardwerte aller Einstellungen wiederhergestellt und alle Daten im Systemspeicher gelöscht." />
+  <string id="msg_restore_vb" src="Wiederherstellen" />
+  <string id="msg_restored" src="Wiederherstellung abgeschlossen." />
+  <string id="msg_settings" src="Einstellungen" />
+  <string id="msg_system_system_software_update_required" src="Du musst die System-Software dieses Systems aktualisieren." />
+  <string id="msg_type" src="Typ" />
+  <string id="msg_update_system_software" src="System-Software aktualisieren" />
+  <string id="msg_wait" src="Warte bitte ..." />
+  <string id="msg_yes" src="Ja" />
+</stringset>

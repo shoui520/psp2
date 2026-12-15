@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_to_calendar" src="添加日历" />
+  <string id="msg_address" src="地址" />
+  <string id="msg_all_day" src="全天" />
+  <string id="msg_application" src="应用程序" />
+  <string id="msg_cancel_vb" src="取消" />
+  <string id="msg_daily" src="每天" />
+  <string id="0xB29010AF" src="%1/%2/%3" />
+  <string id="0xDDF56E78" src="内容" />
+  <string id="msg_ends" src="结束" />
+  <string id="0xD3150B19" src="无法添加部分活动。" />
+  <string id="0x3FA09698" src="附件已损坏。" />
+  <string id="0x6AAD8393" src="[日历]的初始设定未完成。执行此操作前，请先在主画面选择[日历]，完成初始设定。" />
+  <string id="0x33E7232D" src="无法添加更多活动。" />
+  <string id="msg_error_message_file_size_over" src="附件过大。" />
+  <string id="0x566D82DF" src="无法打开此文件。&#xA;文件内有超过%1件活动。" />
+  <string id="msg_event" src="活动" />
+  <string id="msg_events" src="活动" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_mc_full" src="存储卡没有足够的空余容量。" />
+  <string id="msg_monthly" src="每月" />
+  <string id="0xBA6188D7" src="通知" />
+  <string id="msg_off" src="关" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1天前" />
+  <string id="msg_one_hour_before" src="1小时前" />
+  <string id="msg_place" src="地点" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0x1EB983BE" src="重复" />
+  <string id="msg_select_calendar" src="请选择日历。" />
+  <string id="msg_set_by_service" src="按照服务设定" />
+  <string id="msg_starts" src="开始" />
+  <string id="msg_title_player" src="玩家" />
+  <string id="msg_variable_minutes_before" src="%1分钟前" />
+  <string id="msg_wait" src="请稍等…" />
+  <string id="msg_weekly" src="每周" />
+  <string id="msg_yearly" src="每年" />
+</stringset>

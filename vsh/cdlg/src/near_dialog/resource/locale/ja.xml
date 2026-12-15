@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_vb" src="キャンセル" />
+  <string id="msg_canceling" src="キャンセル中です...&#xA;しばらくお待ちください。" />
+  <string id="msg_error_data_corrupted" src="データが壊れています。" />
+  <string id="0x1F2B913E" src="位置データを取得できませんでした。&#xA;PS Vitaをインターネットに接続して、[リトライ]を選んでください。&#xA;&#xA;Wi-Fiロケーションサービスがないエリアにいるときには、位置データは取得できません。" />
+  <string id="0xA249FC93" src="位置データを取得できませんでした。&#xA;PS Vitaをインターネットに接続するか、遮蔽物のない屋外に移動して、[リトライ]を選んでください。&#xA;インターネットに接続できない場合は、位置データの取得に数分かかることがあります。" />
+  <string id="msg_error_occurred" src="エラーが起きました。" />
+  <string id="msg_error_this_service_closed" src="このサービスは終了しました。" />
+  <string id="msg_error_this_service_maintenance" src="現在、このサービスはメンテナンス中です。" />
+  <string id="msg_location_data" src="位置データ" />
+  <string id="0x7EBE715A" src="位置データを取得するには、ホーム画面で[設定] &gt; [ネットワーク] &gt; [Wi-Fi設定]を選んで、[Wi-Fi]をオンにする必要があります。" />
+  <string id="msg_near_1_mile" src="1 マイル" />
+  <string id="0x4B2F6059" src="送信が完了しました。引き続き更新中です。&#xA;いますぐゲームに戻りますか？&#xA;更新を完了せずにゲームに戻った場合は、アイテムや情報を発見できない場合があります。" />
+  <string id="0x4CE3D41C" src="移動距離（今日）" />
+  <string id="0xA1E6E987" src="PSN℠からサインアウトしました。&#xA;&quot;near&quot;を利用するには、PSN℠に接続しサインインしてください。" />
+  <string id="0xE0B6F62B" src="&quot;near&quot;のデータの初期化が完了していません。&quot;near&quot;を起動して、データの初期化を完了してください。&#xA;&quot;near&quot;を起動しますか？" />
+  <string id="0x8907CE0B" src="現在、&quot;near&quot;は位置データの利用を許可されていません。&#xA;この機能を利用するには、[設定]&gt;[位置データ]または&quot;near&quot;の設定画面から、位置データの利用を許可してください。" />
+  <string id="0xFAFF7775" src="サーバーとの通信中にエラーが発生しました。" />
+  <string id="0x638B05B1" src="情報を送信しました。" />
+  <string id="0xE3B86E16" src="アイテムの有効期限が切れています。" />
+  <string id="0x06F853EC" src="このアイテムを受け取りました。" />
+  <string id="0x6CF9BAC8" src="1 km未満" />
+  <string id="msg_near_less_than_1_mile" src="1 マイル未満" />
+  <string id="0x7AC4BC69" src="位置データを取得できませんでした。" />
+  <string id="0x3B1AD304" src="位置データを取得できませんでした。オンラインになった時に、再度この地点の情報の更新を試みます。" />
+  <string id="0x200BC521" src="位置データを取得できませんでした。&#xA;前回取得済みの位置データがあります。&#xA;送信中です…" />
+  <string id="0x45089E5E" src="位置データを取得しました。&#xA;送信中です..." />
+  <string id="0x2095C0A6" src="アイテムはもうありませんでした。新しいアイテムを探してみましょう。" />
+  <string id="0x99B0916A" src="位置データを取得中です…" />
+  <string id="0xC673D10D" src="アイテムを受取り中です…" />
+  <string id="msg_near_return_to_game" src="ゲームに戻る" />
+  <string id="0x2DE5514A" src="更新が動作中です。更新が終了するまでお待ちください。" />
+  <string id="0x1E66B191" src="&quot;near&quot;更新をしますか？" />
+  <string id="0xE3E3FE7D" src="あなたのアカウントでは、このアプリケーションのチャットやメッセージの機能の利用が許可されていないため、ユーザー生成コンテンツを含むアイテムは送信できませんでした。" />
+  <string id="0x76040224" src="ホストPCと接続されていないか、メモリーカードがありません。" />
+  <string id="0xFDBFAA9A" src="&quot;near&quot;の新しい利用規約が見つかりました。&quot;near&quot;を起動して、利用規約をご確認ください。&#xA;&quot;near&quot;を起動しますか？" />
+  <string id="0x502E0C7F" src="公開できるコンテンツ情報がありません。プライバシーコンテンツ設定を変更するか、プライバシーコンテンツに設定されていないタイトルを遊ぶ必要があります。" />
+  <string id="0x6238C2C8" src="&quot;near&quot;でオンラインIDを非公開に設定しているため、登録したアイテムをゲームで送受信できません。&quot;near&quot;を起動して設定を変更してください。&#xA;&quot;near&quot;を起動しますか？" />
+  <string id="0xBED8E7AB" src="&quot;near&quot;を起動する" />
+  <string id="0x5D1410FF" src="&quot;near&quot;で情報を集めています。" />
+  <string id="0xEFCC21CE" src="&quot;near&quot;更新が完了しました。" />
+  <string id="0x690CFAB8" src="&quot;near&quot;をまだ一度も使っていないようです。&quot;near&quot;を起動して、利用規約などをご確認ください。&#xA;&quot;near&quot;を起動しますか？" />
+  <string id="0x03FC5E10" src="公開設定を毎回確認する設定の場合、登録したアイテムをゲームで送受信できません。&quot;near&quot;を起動して設定を変更してください。&#xA;&quot;near&quot;を起動しますか？" />
+  <string id="0xEC2103B6" src="アイテムをダウンロード中です。&quot;near&quot;を起動して、ダウンロードの完了をお待ちください。&#xA;&quot;near&quot;を起動しますか？" />
+  <string id="0xD31A08E6" src="ゲームを続ける" />
+  <string id="0x5B1C22D8" src="&quot;near&quot;更新を続ける" />
+  <string id="msg_near_sending" src="送信中です…" />
+  <string id="0xA115FDFE" src="移動距離" />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x829F6675" src="%1 マイル" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_retry_vb" src="リトライ" />
+  <string id="msg_wait" src="しばらくお待ちください..." />
+</stringset>

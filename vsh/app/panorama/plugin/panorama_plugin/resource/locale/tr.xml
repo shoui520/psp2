@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDB8748F7" src="Panoramik görüntü oluşturma işlemini iptal etmek istiyor musunuz?" />
+  <string id="msg_creating_panoramic_image" src="Panoramik görüntü oluşturuluyor..." />
+  <string id="0x0EA63FB7" src="Panoramik görüntü oluşturulamadı." />
+  <string id="msg_error_low_system_memory" src="Sistem hafızası düşük." />
+  <string id="0xC1DD3600" src="Hafıza kartına erişilemiyor." />
+  <string id="0x0937BB56" src="Bu uygulamayı kullanmak için hafıza kartına ihtiyacınız var.&#xA;Bu sistemdeki kamerayı kullanarak fotoğraf çekebilir ve fotoğrafları hafıza kartıyla PS3™ sisteminden ya da bilgisayardan içe aktarabilirsiniz." />
+  <string id="0x1F2B913E" src="Konum verileri alınamadı.&#xA;Bu sistemi İnternete bağlayın ve ardından [Tekrar Dene] seçeneğini belirleyin.&#xA;&#xA;Konum verileri, Wi-Fi konum hizmetlerinin sunulmadığı bölgelerde alınamaz." />
+  <string id="0xA249FC93" src="Konum verileri alınamadı.&#xA;Bu sistemi İnternete bağlayın ve parazitin en az olduğu dış mekanlara giderek [Tekrar Dene] seçeneğini belirleyin.&#xA;Konum verilerinin İnternet bağlantısı olmadan alınması birkaç dakika sürebilir." />
+  <string id="msg_error_occurred" src="Bir hata oluştu." />
+  <string id="msg_error_play_this_image" src="Bu görüntü gösterilemiyor." />
+  <string id="0x640EE6A7" src="Görüntü kaydedilemedi." />
+  <string id="0xEE40D220" src="Bu sistemin oryantasyonu yanlış." />
+  <string id="0x667764E6" src="Serbest Form" />
+  <string id="0x8453D3DC" src="İstediğiniz sırayı takip ederek en fazla %1 fotoğraf çekin ve panoramik bir görüntü oluşturun." />
+  <string id="0x3C32F323" src="Bazı fotoğraflar, diğer fotoğraflarla üst üste bindirilmediği için kullanılmadı." />
+  <string id="0x05A18DB7" src="＜Fotoğraf Çekme İpuçları＞" />
+  <string id="0x8892A798" src="Görüntüyü çerçeveye sığacak şekilde hizalayın ve fotoğraf çekilene kadar bu sistemi sabit tutun." />
+  <string id="0x1B2BCD44" src="Fotoğrafların köşelerini yaklaşık 1/3 oranında üst üste bindirin." />
+  <string id="msg_horizontal" src="Yatay (360°)" />
+  <string id="msg_horizontal_info" src="En fazla %1 fotoğraf çekerek yatay bir panoramik görüntü oluşturun." />
+  <string id="0xDF706CAA" src="Giriş ekranına gidip [Ayarlar] &gt; [Konum Verileri] seçeneklerini belirleyerek bu ayarı değiştirebilirsiniz." />
+  <string id="0x7EBE715A" src="Konum verilerini almak için giriş ekranına giderek [Ayarlar] &gt; [Ağ] &gt; [Wi-Fi Ayarları] altından [Wi-Fi] seçeneğini açmanız gerekir." />
+  <string id="msg_mc_full" src="Hafıza kartında yeterli boş alan yok." />
+  <string id="msg_no_images" src="Görüntü yok." />
+  <string id="msg_obtaining_location_data" src="Konum verileri alınıyor...&#xA;Lütfen bekleyin." />
+  <string id="msg_omnidirectional" src="Tümyönlü" />
+  <string id="msg_omnidirectional_info" src="Tüm yönlerde en fazla %1 fotoğraf çekerek bir panoramik görüntü oluşturun." />
+  <string id="msg_panoramic_camera" src="Panoramik Kamera" />
+  <string id="msg_panoramic_modes" src="Panoramik Modlar" />
+  <string id="msg_photos" src="Fotoğraflar" />
+  <string id="0x73360D7F" src="Çektiğiniz görüntüler için konum verileri kaydedebilirsiniz.&#xA;Bu uygulamanın konum verilerini kullanmasına izin vermek istiyor musunuz?" />
+  <string id="msg_retry_vb" src="Tekrar Dene" />
+  <string id="0x3EBA78D2" src="R düğmesine basın." />
+  <string id="0x9C264E13" src="Görüntüyü çerçeveye sığacak şekilde hizalayın ve R düğmesine basın." />
+  <string id="0x5F8198E0" src="Fotoğrafların köşelerini yaklaşık 1/3 oranında üst üste bindirin ve R düğmesine basın." />
+  <string id="0x682CAB4D" src="Görüntüyü çerçeveye sığacak şekilde hizalayın." />
+  <string id="msg_vertical" src="Dikey" />
+  <string id="msg_vertical_info" src="En fazla %1 fotoğraf çekerek dikey bir panoramik görüntü oluşturun." />
+  <string id="0x394E64BA" src="Uzun ve Geniş" />
+  <string id="0xEBB43374" src="En fazla %1 fotoğraf çekerek uzun ve geniş bir panoramik görüntü oluşturun." />
+</stringset>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x1A84FF81" src="No se ha podido restaurar la información de trofeos." />
+  <string id="msg_hint" src="Sugerencia" />
+  <string id="msg_mc_full" src="No hay suficiente espacio libre en la tarjeta de memoria." />
+  <string id="0xDB741A68" src="Sistema&#xA;PS Vita" />
+  <string id="0x2EABC991" src="Sistema&#xA;PS TV" />
+  <string id="0xE084F6C4" src="PlayStation™&#xA;Network" />
+  <string id="0x9416F876" src="No se ha podido sincronizar con el servidor." />
+  <string id="0xFE3B7B44" src="Sincronizando la información de trofeos con el servidor..." />
+  <string id="msg_syncing" src="Sincronizando..." />
+  <string id="0x691957A3" src="You cannot perform this operation." />
+  <string id="0xA6ECB032" src="Se visualizará la información de trofeos guardada en el servidor de PlayStation™Network." />
+  <string id="0x4D6AEC73" src="Se visualizará la información de trofeos guardada en el sistema." />
+</stringset>

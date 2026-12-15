@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD7857D27" src="正在连接移动网络。&#xA;读取及显示信息可能需要较长时间。" />
+  <string id="msg_accessibility" src="协助工具" />
+  <string id="msg_advanced_settings" src="详细设定" />
+  <string id="msg_audio_language" src="声音语言" />
+  <string id="msg_audio_options" src="声音选项" />
+  <string id="msg_back" src="返回" />
+  <string id="msg_black" src="黑色" />
+  <string id="msg_blue" src="蓝色" />
+  <string id="msg_cc_captions" src="字幕" />
+  <string id="msg_cc_captions_background_color" src="背景颜色" />
+  <string id="msg_cc_captions_background_opacity" src="背景的不透明度" />
+  <string id="msg_cc_captions_window_color" src="窗口颜色" />
+  <string id="msg_cc_captions_window_opacity" src="窗口的不透明度" />
+  <string id="msg_cc_characters" src="字符" />
+  <string id="msg_cc_characters_color" src="颜色" />
+  <string id="msg_cc_characters_edge" src="轮廓" />
+  <string id="msg_cc_characters_edge_color" src="轮廓颜色" />
+  <string id="msg_cc_characters_font" src="字体" />
+  <string id="msg_cc_characters_opacity" src="不透明度" />
+  <string id="msg_cc_characters_size" src="大小" />
+  <string id="msg_cc_edge_depressed" src="凹陷" />
+  <string id="msg_cc_edge_drop_shadowed" src="增加阴影" />
+  <string id="msg_cc_edge_none" src="没有" />
+  <string id="msg_cc_edge_raised" src="凸起" />
+  <string id="msg_cc_edge_uniform" src="平面" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="msg_change_device" src="变更设备" />
+  <string id="msg_chapter" src="章节" />
+  <string id="msg_chapter_variable" src="章节 %1" />
+  <string id="msg_closed_captioning" src="隐藏式字幕" />
+  <string id="msg_continuous_playback" src="连续播放" />
+  <string id="msg_cyan" src="青色" />
+  <string id="msg_default" src="原始" />
+  <string id="msg_deinterlace_method" src="去交错法" />
+  <string id="msg_display_cc_content_specified" src="按内容所指定显示隐藏式字幕" />
+  <string id="msg_display_content_specified" src="按内容所指定显示字幕" />
+  <string id="msg_enter_passcode_media_forwarding" src="请输入允许媒体传输的PS TV的通行码。" />
+  <string id="msg_error_connection_systemtv_disconnect" src="与PS TV的连接已被切断。" />
+  <string id="0xC21E9549" src="内含著作权保护的视频影像无法进行媒体传输。" />
+  <string id="0xAEBC67BB" src="没有此地址的视频。" />
+  <string id="msg_error_no_mc" src="没有插入存储卡。" />
+  <string id="msg_error_no_systemtv_found" src="找不到PS TV。" />
+  <string id="msg_error_passcode_incorrect" src="通行码错误。" />
+  <string id="0xF2A45467" src="存储卡没有足够的空余容量。&#xA;若要播放此视频，需准备%1以上的空余容量。&#xA;&#xA;但可能可以播放其它视频。" />
+  <string id="0x8E752F7F" src="无法播放此视频影像。" />
+  <string id="msg_error_transport_play" src="无法使用PS TV播放。" />
+  <string id="msg_error_transport_play_application_in_use" src="无法使用PS TV播放。&#xA;PS TV正在使用应用程序。" />
+  <string id="0x324089F4" src="无法使用PS TV播放。&#xA;PS TV未安装[%1]。" />
+  <string id="msg_error_transport_play_not_registered" src="无法使用PS TV播放。&#xA;与本主机连接的设备需先登记至PS TV。请在PS TV的主画面启动[内容管理]，再选择要与本主机连接的设备。" />
+  <string id="0x4DCE4F15" src="请升级PS TV的[%1]。" />
+  <string id="msg_error_transport_update_system_software_necessary" src="请升级PS TV的系统软件。" />
+  <string id="0x9DEBE345" src="字体 %1" />
+  <string id="msg_green" src="绿色" />
+  <string id="msg_interval_1min" src="1分钟间隔" />
+  <string id="msg_interval_min" src="%1分钟间隔" />
+  <string id="msg_interval_sec" src="%1秒钟间隔" />
+  <string id="msg_language_cn" src="中文" />
+  <string id="msg_language_de" src="德语" />
+  <string id="msg_language_dk" src="丹麦语" />
+  <string id="msg_language_en" src="英语" />
+  <string id="msg_language_es" src="西班牙语" />
+  <string id="msg_language_fi" src="芬兰语" />
+  <string id="msg_language_fr" src="法语" />
+  <string id="msg_language_it" src="意大利语" />
+  <string id="msg_language_jp" src="日语" />
+  <string id="msg_language_kr" src="韩语" />
+  <string id="msg_language_nl" src="荷兰语" />
+  <string id="msg_language_no" src="挪威语" />
+  <string id="msg_language_pl" src="波兰语" />
+  <string id="msg_language_pt" src="葡萄牙语" />
+  <string id="msg_language_ru" src="俄语" />
+  <string id="msg_language_se" src="瑞典语" />
+  <string id="msg_language_tr" src="土耳其语" />
+  <string id="msg_left" src="左" />
+  <string id="0x0B76E8C3" src="左 + 右" />
+  <string id="msg_magenta" src="品红色" />
+  <string id="msg_my_language_preference" src="常用语言" />
+  <string id="msg_normal" src="标准" />
+  <string id="msg_off" src="关" />
+  <string id="msg_original" src="原始" />
+  <string id="0x67E1BE95" src="使用PS TV播放媒体。" />
+  <string id="msg_red" src="红色" />
+  <string id="msg_repeat" src="重复播放" />
+  <string id="msg_reset_vb" src="重设" />
+  <string id="msg_right" src="右" />
+  <string id="msg_scene_search" src="片断搜索" />
+  <string id="msg_screen_mode" src="屏幕模式" />
+  <string id="msg_settings" src="设定" />
+  <string id="msg_show_closed_captioning" src="显示隐藏式字幕" />
+  <string id="msg_skip_lr_buttons" src="使用L/R键略过" />
+  <string id="msg_subtitle_language" src="字幕语言" />
+  <string id="msg_subtitle_settings" src="字幕设定" />
+  <string id="msg_teleport_close_following_application_conf" src="进行此操作将结束以下PS TV正在使用的应用程序。&#xA;要继续吗？" />
+  <string id="msg_type_variable" src="类型 %1" />
+  <string id="msg_variable_percent" src="%1%%" />
+  <string id="0xB48942BE" src="%1秒" />
+  <string id="msg_video_language_setting_info" src="若视频影像中没有常用语言，将以既有的原始语言开始播放。" />
+  <string id="msg_volume" src="音量" />
+  <string id="msg_white" src="白色" />
+  <string id="msg_yellow" src="黄色" />
+  <string id="msg_zoom" src="缩放" />
+</stringset>

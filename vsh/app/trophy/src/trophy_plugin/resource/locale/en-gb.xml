@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x1A84FF81" src="Could not restore the trophy information." />
+  <string id="msg_hint" src="Hint" />
+  <string id="msg_mc_full" src="There is not enough free space on the memory card." />
+  <string id="0xDB741A68" src="PS Vita&#xA;System" />
+  <string id="0x2EABC991" src="PS TV&#xA;System" />
+  <string id="0xE084F6C4" src="PlayStation™&#xA;Network" />
+  <string id="0x9416F876" src="Could not sync with the server." />
+  <string id="0xFE3B7B44" src="Syncing trophy information with the server..." />
+  <string id="msg_syncing" src="Syncing..." />
+  <string id="0x691957A3" src="You cannot perform this operation." />
+  <string id="0xA6ECB032" src="The trophy information saved on the PlayStation™Network server will be displayed." />
+  <string id="0x4D6AEC73" src="The trophy information saved on this system will be displayed." />
+</stringset>

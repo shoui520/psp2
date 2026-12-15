@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_adhoc_connecting" src="Verbindet im Ad-hoc-Modus ...&#xA;Warte bitte." />
+  <string id="msg_connect_adhoc_conf" src="Wenn eine Verbindung im Ad-hoc-Modus hergestellt wird, wird die Internetverbindung getrennt.&#xA;Möchtest du fortfahren?" />
+  <string id="msg_connect_internet_conf" src="Wenn eine Internetverbindung hergestellt wird, wird der Ad-hoc-Modus beendet.&#xA;Möchtest du fortfahren?" />
+  <string id="0xCE443D25" src="Verbindung mit PlayStation™Network wird hergestellt ...&#xA;Warte bitte." />
+  <string id="0xC5C27BF9" src="Dieser Inhalt ist aufgrund von Altersbeschränkungen nicht verfügbar." />
+  <string id="0xA1C23453" src="Schreibe dich für das PlayStation™Network ein." />
+  <string id="msg_wifi_on_conf" src="Möchtest du [Wi-Fi] zur Nutzung von Netzwerkfunktionen einschalten?" />
+</stringset>

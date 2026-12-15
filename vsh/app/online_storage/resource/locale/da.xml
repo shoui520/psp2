@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_auto_upload" src="Automatisk upload af gemte data" />
+  <string id="msg_auto_upload_info" src="Det opdaterede gemte data overføres automatisk til online lageret én gang om dagen. Hvis der er programmer i brug, når systemet er forbundet til online lageret, vil det måske ikke være muligt at uploade det gemte data.&#xA;For at bruge denne funktion skal du gå til hjemmeskærm og vælge [Indstillinger] &gt; [PlayStation™Network] &gt; [Automatiske opdateringsindstillinger] og derefter aktivere [Upload gemte data til online lager]." />
+  <string id="0x54749B26" src="For at aktivere [Automatisk upload af gemte data] for dette hukommelseskort, vil de gemte data blive uploadet til online lageret nu.&#xA;Ønsker du at fortsætte?" />
+  <string id="msg_cancel_copy_conf" src="Ønsker du at afbryde kopieringen?" />
+  <string id="0xEAC623C8" src="Dette system er forbundet ved hjælp af et mobilt netværk.&#xA;Hvis du vil overføre en stor mængde indhold, anbefales det, at du bruger Wi-Fi." />
+  <string id="msg_copy_conf" src="Ønsker du at importere det gemte data?" />
+  <string id="0xFA5A0133" src="De valgte indholdselementer vil blive kopieret til online lager." />
+  <string id="0x1E07F787" src="De valgte indholdselementer vil blive kopieret til systemet." />
+  <string id="msg_copying" src="Kopierer..." />
+  <string id="0x2F2CEEC7" src="Download gemte data" />
+  <string id="msg_download_vb" src="Download" />
+  <string id="msg_eligible" src="Kvalificeret" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Batteriniveauet er lavt.&#xA;Det anbefales, at du forbinder AC adapteren og oplader batteriet, før du foretager denne handling." />
+  <string id="0xA56B2FDB" src="Kunne ikke oprette forbindelse til online lager." />
+  <string id="0x7DB2ECAB" src="Kunne ikke kopiere indholdet." />
+  <string id="0xDA61CA71" src="Kunne ikke kopiere følgende indhold." />
+  <string id="msg_error_copy_some_content_items" src="Kunne ikke kopiere visse indholdselementer." />
+  <string id="0x45CEF25C" src="Intet PS Vita-kort indsat." />
+  <string id="0xE4F4362F" src="Der er ikke nok ledig plads i online lager.&#xA;Der er behov for mindst %1 mere plads." />
+  <string id="0x0F5F3AC8" src="Kan ikke kopiere.&#xA;Det maksimale antal indholdselementer, du kan gemme i online lager vil blive overskredet." />
+  <string id="0xF022D7C1" src="Du skal indsætte et hukommelseskort i dette system for at udføre denne handling." />
+  <string id="0xEC1A6BD0" src="Kunne ikke aktivere [Automatisk upload af gemte data]." />
+  <string id="0x78B7633F" src="Du kan udføre følgende handlinger." />
+  <string id="0xB6A0A693" src="PS Vita-kort" />
+  <string id="msg_hint" src="Vink" />
+  <string id="msg_history_application_in_use" src="Programmet var i brug." />
+  <string id="msg_ineligible" src="Ikke kvalificeret" />
+  <string id="msg_location" src="Lokation" />
+  <string id="msg_mc" src="Hukommelseskort" />
+  <string id="msg_mc_full_variable_freespace" src="Der er ikke nok ledig plads på hukommelseskortet.&#xA;Der er behov for mindst %1 mere plads." />
+  <string id="msg_minutes_left_variable" src="%1 minutter tilbage" />
+  <string id="0x98F0A155" src="Programmet til disse gemte data er ikke installeret, eller PS Vita-kortet til dette program er ikke indsat." />
+  <string id="msg_no_gc_this_application" src="PS Vita-kortet til dette program er ikke indsat." />
+  <string id="msg_online_storage" src="Online lager" />
+  <string id="0xBE40B4E8" src="Ønsker du at overskrive de gemte data?" />
+  <string id="0xA73DD8A2" src="De gemte data på systemet er måske defekte.&#xA;Ønsker du at overskrive med disse gemte data?" />
+  <string id="0xFB153C13" src="Programmet vil blive lukket for at udføre denne funktion.&#xA;Ønsker du at fortsætte?" />
+  <string id="0x75BC4D56" src="PS Vita-system" />
+  <string id="0x7A7A76A2" src="PS TV-system" />
+  <string id="0xAA1E51B1" src="Du kan nemt få adgang til online lager herfra. Online lager-funktion tilbydes kun PlayStation®Plus-medlemmer." />
+  <string id="msg_saveddata_copy_not_allowed" src="Kopiering af disse gemte data er forbudt." />
+  <string id="msg_saveddata_other_player_owns" src="De gemte data tilhører en anden spiller." />
+  <string id="0xAB1B87A7" src="Disse gemte data anvendes af følgende programmer. Hvis du kopierer det, så vil de gemte data for disse programmer blive overskrevet." />
+  <string id="msg_seconds_left_variable" src="%1 sekunder tilbage" />
+  <string id="msg_size" src="Størrelse" />
+  <string id="0x2CA92B34" src="Der kræves en Wi-Fi-forbindelse for at overføre indholdselementer, der samlet er på %1 eller mere på én gang." />
+  <string id="msg_trophy_earning" src="Trophy opnåelse" />
+  <string id="0x3AEA820A" src="Aktiver [Automatisk upload af gemte data]" />
+  <string id="msg_updated" src="Opdateret" />
+  <string id="msg_upload" src="Upload" />
+  <string id="msg_upload_saveddata" src="Upload gemte data" />
+  <string id="msg_uploaded" src="Uploadet" />
+</stringset>

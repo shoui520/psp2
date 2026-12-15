@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x60E12F2C" src="%1 Oyun Eşyası buldun!" />
+  <string id="0xA24CFC43" src="Bir Oyun Eşyası buldun!" />
+  <string id="0x256945A7" src="Bir veya daha fazla konumun Yerel Çizelge'sinde büyük bir değişiklik oldu." />
+  <string id="0x27997546" src="Yakında oynayan %1 insan var." />
+  <string id="0xEA34CC5E" src="Yakında oynayan 1 insan var." />
+  <string id="0xE5DD9EFF" src="Çevrimiçi ID'in kullanılarak konum verin otomatik olarak güncellendi." />
+  <string id="0xEA26C46B" src="Konum verin isimsiz bir şekilde otomatik olarak güncellendi." />
+  <string id="0x2FACB2E7" src="Otomatik &quot;near&quot; güncellemesi başarısız oldu." />
+  <string id="0x0EA4C2BA" src="&quot;near&quot; güncellemesi başarısız oldu." />
+</stringset>

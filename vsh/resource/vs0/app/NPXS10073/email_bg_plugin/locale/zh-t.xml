@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="有新訊息。" id="msg_notification_new_message" />
-  <string src="有1封未閱讀訊息。" id="msg_unread_message_one" />
-  <string src="有%1封未閱讀訊息。" id="msg_unread_message_variable" />
-</stringset>

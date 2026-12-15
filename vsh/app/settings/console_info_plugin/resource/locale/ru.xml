@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow_media_forwarding_other_devices" src="Разрешить пересылку мультимедиа с других устройств" />
+  <string id="msg_application" src="Приложение" />
+  <string id="msg_application_update_file_download" src="Загрузка файла обновления приложения" />
+  <string id="msg_auto_start_settings" src="Настройка автозапуска" />
+  <string id="msg_auto_start_settings_info" src="Настройка автоматически запускаемых приложений и функций. Если отключить какие-либо отображаемые элементы, то приложения и функции не будут запускаться автоматически." />
+  <string id="msg_capacity" src="Емкость" />
+  <string id="0xD9C87BDD" src="Система закроет все запущенные приложения, чтобы внесенные изменения вступили в силу.&#xA;Продолжить?" />
+  <string id="msg_checking" src="Идет проверка..." />
+  <string id="msg_close_applications_conf" src="Система закроет все используемые приложения.&#xA;Продолжить?" />
+  <string id="msg_date" src="Дата" />
+  <string id="msg_delete_passcode" src="Удалить секретный код" />
+  <string id="msg_delete_passcode_conf" src="Секретный код будет удален." />
+  <string id="msg_delete_psm_runtime_conf" src="Библиотека PSM будет удалена." />
+  <string id="msg_download" src="Загрузка из сети" />
+  <string id="msg_error_code" src="Код ошибки" />
+  <string id="0x162E8F16" src="Не удалось выполнить загрузку.&#xA;Сейчас невозможно выполнить дополнительные загрузки. Подождите некоторое время и повторите попытку загрузки." />
+  <string id="0x14CAE26F" src="Не удалось выполнить загрузку.&#xA;На карте памяти недостаточно свободного места. Освободите на карте памяти не менее %1 места, после чего повторите попытку загрузки." />
+  <string id="msg_error_history" src="Хронология ошибок" />
+  <string id="msg_error_no_mc" src="Карта памяти не вставлена." />
+  <string id="msg_failed" src="Не удалось" />
+  <string id="msg_free_space" src="Свободное место" />
+  <string id="msg_hdmi_device_link" src="Включить канал устройства HDMI" />
+  <string id="msg_iccid" src="ICCID" />
+  <string id="msg_imei" src="IMEI" />
+  <string id="msg_intellectual_property_notices" src="Уведомления об интеллектуальной собственности" />
+  <string id="msg_mac_address" src="MAC адрес" />
+  <string id="msg_mac_address_lan" src="MAC адрес (кабель LAN)" />
+  <string id="0x88949CE2" src="MAC адрес (Wi-Fi)" />
+  <string id="0xF9149E84" src="Управление данными на карте памяти" />
+  <string id="msg_mc" src="Карта памяти" />
+  <string id="msg_media_forwarding_settings" src="Настройки пересылки мультимедиа" />
+  <string id="msg_message" src="Сообщение" />
+  <string id="0x7D9EEEB2" src="Минут: 1" />
+  <string id="msg_minutes_variable" src="Минут: %1" />
+  <string id="msg_mobile_network" src="Сеть мобильной связи" />
+  <string id="msg_nat_type" src="Тип NAT" />
+  <string id="msg_no_history" src="Хронология отсутствует." />
+  <string id="0xB7548437" src="Не удалось загрузить с помощью этой системы." />
+  <string id="0xAF524F0E" src="Дней: 1" />
+  <string id="0x3A1A5491" src="Часов: 1" />
+  <string id="msg_passcode" src="Секретный код" />
+  <string id="msg_phone_number" src="Номер телефона" />
+  <string id="0xF0C10BDE" src="Подготовка к загрузке...&#xA;Подождите." />
+  <string id="msg_psm_runtime" src="Библиотека PSM" />
+  <string id="0x71577CCC" src="Загрузка файла обновления библиотеки PSM...&#xA;Ход выполнения загрузки можно просмотреть в списке уведомлений." />
+  <string id="0x86A9B626" src="Самая последняя версия библиотеки PSM уже установлена." />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x4E499760" src="Имеется новая версия библиотеки PSM.&#xA;Сейчас начнется обновление." />
+  <string id="0x6E21B39D" src="Загружен файл обновления для библиотеки PSM." />
+  <string id="msg_remote_start" src="Разрешить включение этой системы через сеть" />
+  <string id="msg_reset_date" src="Последний сброс" />
+  <string id="msg_reset_vb" src="Сбросить" />
+  <string id="0x9276B07D" src="PlayStation®4, PlayStation®3, PSP™ (PlayStation®Portable) и карта PlayStation®Vita являются названиями продуктов." />
+  <string id="0xC7F4B209" src="&quot;%1&quot; и &quot;PlayStation&quot; являются зарегистрированными товарными знаками компании Sony Interactive Entertainment Inc." />
+  <string id="0x824507B5" src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot; и &quot;LIVEAREA&quot; являются товарными знаками этой же компании." />
+  <string id="0xA885DCA2" src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;PocketStation&quot;, &quot;nasne&quot; и &quot;LIVEAREA&quot; являются товарными знаками этой же компании." />
+  <string id="0xB51D6C4F" src="Задайте секретный код для пересылки мультимедиа с других устройств." />
+  <string id="msg_system" src="Система" />
+  <string id="msg_system_information" src="Информация о системе" />
+  <string id="msg_system_software" src="Системное программное обеспечение" />
+  <string id="msg_time" src="Время" />
+  <string id="msg_type_variable" src="Тип %1" />
+  <string id="0x033882EE" src="Не задан" />
+  <string id="msg_update_vb" src="Обновление" />
+  <string id="msg_upload" src="Загрузка в сеть" />
+  <string id="msg_usage" src="Использование" />
+  <string id="msg_usage_reset_conf" src="Данные об использовании будут очищены." />
+  <string id="msg_usb_power_supply" src="Питание через USB" />
+  <string id="0xCFD0D2DC" src="Чтобы изменить параметр, соединение USB будет прервано, а затем установлено повторно.&#xA;Продолжить?" />
+  <string id="msg_use_system_button" src="Управлять с помощью кнопок этой системы" />
+  <string id="msg_use_system_button_info" src="Кнопки этой системы также могут использоваться для управления начальным экраном и приложениями. Эта настройка действует только для некоторых функций." />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="Часов: %1" />
+  <string id="msg_version_variable" src="Версия %1" />
+</stringset>

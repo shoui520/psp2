@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB44F45FD" src="気が合う！" />
+  <string id="0x2127C128" src="今までの記録" />
+  <string id="0x3FCD675F" src="あなたとのすれ違い" />
+  <string id="0xCF1A4775" src="お気に入り度" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x95FCD201" src="あなたの設定はオンラインID非公開です。&#xA;&#xA;オンラインIDを公開していると、アイテムや周りのプレーヤーを発見することができます。&#xA;オンラインIDの公開設定は&quot;near&quot;の[設定]画面でいつでも変更できます。" />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="あなたと最後にすれ違った場所" />
+  <string id="0x07D242F6" src="%1の場所" />
+  <string id="msg_near_mile" src="マイル" />
+  <string id="msg_near_miles" src="マイル" />
+  <string id="0x6F56903F" src="回" />
+  <string id="0xABB3B545" src="最近遊んだゲーム" />
+  <string id="msg_near_recently_visited_locations" src="最近行った場所" />
+  <string id="0x4302EB8F" src="回" />
+</stringset>

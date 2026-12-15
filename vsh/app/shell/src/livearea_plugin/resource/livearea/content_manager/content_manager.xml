@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="0x1700E437" version="0.1" type="normal">
+  <templatetable>
+    <template id="template_group_gate">
+      <group id="gate">
+        <layout_hint pos="0, 32, 0" />
+      </group>
+    </template>
+    <template id="template_group_btn_left">
+      <group id="group_btn_left">
+        <layout_hint pos="-290, -141, 0" size="226, 198" />
+        <image_button id="0x45C602EE" style="0xF73BBE33" label="0xF9149E84">
+          <layout_hint pos="0, 0, 0" size="226, 198" />
+          <focus_hint enable="1" focus_shape="0" focus_size="226, 198" />
+          <plane id="0x26CDFDFA" style="0x2CE0AD8F" texture="0x036A1E85">
+            <layout_hint pos="-99, -86" size="0, 6" align="1, 0" adjust="0, 2" />
+          </plane>
+        </image_button>
+      </group>
+    </template>
+    <template id="template_group_btn_right">
+      <group id="group_btn_right">
+        <layout_hint pos="290, -141, 0" size="226, 198" />
+        <button id="0x9C83A284" style="0x51BA58C3" label="msg_copy_content">
+          <layout_hint pos="0, 0, 0" size="226, 198" />
+          <focus_hint enable="1" focus_shape="0" focus_size="226, 198" />
+        </button>
+      </group>
+    </template>
+    <template id="template_content_zone_layout">
+      <template_ref template="template_group_gate" />
+      <template_ref template="template_group_btn_left" />
+      <template_ref template="template_group_btn_right" />
+    </template>
+  </templatetable>
+  <texturetable>
+    <texture id="tex_btn_left" type="texture/gim" src="texture/tex_btn_left.gim" compress="on">
+      <override_texture type="texture/gim" model_type="1" src="texture/tex_btn_left_ovr0_m1.gim" compress="on" />
+    </texture>
+    <texture id="tex_btn_right" type="texture/gim" src="texture/tex_btn_right.gim" compress="on" />
+    <texture id="0x16A0ACDC" type="texture/gim" src="texture/0x16A0ACDC.gim" compress="on" />
+    <texture id="tex_bar_base" type="texture/gim" src="texture/tex_bar_base.gim" compress="on" />
+    <texture id="0x036A1E85" type="texture/gim" src="texture/0x036A1E85.gim" compress="on" />
+  </texturetable>
+  <styletable>
+    <style_plane id="0x2CE0AD8F" planeobj="planeobj">
+      <planeobj id="planeobj" color="1, 1, 1, 1" />
+    </style_plane>
+    <style_image_button id="0xF73BBE33" bg_obj="bg_obj" glow_obj="bg_glow_obj" image_obj="image_obj" key_focus="1" label_obj="label_obj" layout_type_x="0" layout_type_y="0" style_type="0">
+      <planeobj id="bg_obj" pos="0, 0" scale_mode_x="2" scale_mode_y="2" scale_value="226, 198" texture0="tex_btn_left" />
+      <planeobj id="bg_glow_obj" pos="0, 0" color="1, 1, 1, 1" scale_mode_x="2" scale_mode_y="2" scale_value="226, 198" texture0="tex_btn_left" />
+      <textobj id="label_obj" pos="0, 46" size="186, 84" align_x="1" bold="0" deepen_color="0" ellipsis="0" enlarge_font_size="0" font_size="20" force_bold="0" line_pitch="30" shadow="0" text_align="1" word_wrap="1" />
+      <planeobj id="image_obj" pos="0, -86" size="198, 6" texture0="tex_bar_base" />
+    </style_image_button>
+    <style_button id="0x51BA58C3" bg_obj="bg_obj" glow_obj="bg_glow_obj" key_focus="1" label_obj="label_obj" style_type="0">
+      <planeobj id="bg_obj" pos="0, 0" scale_mode_x="2" scale_mode_y="2" scale_value="226, 198" texture0="tex_btn_right" />
+      <planeobj id="bg_glow_obj" pos="0, 0" color="1, 1, 1, 1" scale_mode_x="2" scale_mode_y="2" scale_value="226, 198" texture0="tex_btn_right" />
+      <textobj id="label_obj" pos="0, 46" size="186, 84" align_x="1" bold="0" deepen_color="0" ellipsis="0" enlarge_font_size="0" font_size="20" force_bold="0" line_pitch="30" shadow="0" text_align="1" word_wrap="1" />
+    </style_button>
+    <style_button id="0x81F5562F" bg_obj="bg_obj" glow_obj="bg_glow_obj" key_focus="1" label_obj="label_obj" style_type="0">
+      <planeobj id="bg_obj" pos="0, 0" scale_mode_x="2" scale_mode_y="2" scale_value="226, 198" texture0="0x16A0ACDC" />
+      <planeobj id="bg_glow_obj" pos="0, 0" color="1, 1, 1, 1" scale_mode_x="2" scale_mode_y="2" scale_value="226, 198" texture0="0x16A0ACDC" />
+      <textobj id="label_obj" pos="0, 46" size="186, 84" align_x="1" bold="0" deepen_color="0" ellipsis="0" enlarge_font_size="0" font_size="20" force_bold="0" line_pitch="30" shadow="0" text_align="1" word_wrap="1" />
+    </style_button>
+  </styletable>
+  <stringtable>
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <aliastable>
+    <alias id="0xC9B3DAC0" org_id="0x75BC4D56">
+      <override_alias model_type="1" org_id="0x46352D78" />
+    </alias>
+  </aliastable>
+</resource>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD7857D27" src="Matkapuhelinverkkoyhteys on muodostettu.&#xA;Tietojen lataaminen ja näyttäminen saattaa kestää jonkin aikaa." />
+  <string id="msg_accessibility" src="Esteettömyys" />
+  <string id="msg_advanced_settings" src="Lisäasetukset" />
+  <string id="msg_audio_language" src="Ääniraidan kieli" />
+  <string id="msg_audio_options" src="Äänivaihtoehdot" />
+  <string id="msg_back" src="Takaisin" />
+  <string id="msg_black" src="Musta" />
+  <string id="msg_blue" src="Sininen" />
+  <string id="msg_cc_captions" src="Kuulovammaistekstitys" />
+  <string id="msg_cc_captions_background_color" src="Taustan väri" />
+  <string id="msg_cc_captions_background_opacity" src="Taustan läpikuultavuus" />
+  <string id="msg_cc_captions_window_color" src="Ikkunan väri" />
+  <string id="msg_cc_captions_window_opacity" src="Ikkunan läpikuultavuus" />
+  <string id="msg_cc_characters" src="Merkit" />
+  <string id="msg_cc_characters_color" src="Väri" />
+  <string id="msg_cc_characters_edge" src="Reunat" />
+  <string id="msg_cc_characters_edge_color" src="Reunan väri" />
+  <string id="msg_cc_characters_font" src="Kirjasin" />
+  <string id="msg_cc_characters_opacity" src="Läpikuultavuus" />
+  <string id="msg_cc_characters_size" src="Koko" />
+  <string id="msg_cc_edge_depressed" src="Painettu" />
+  <string id="msg_cc_edge_drop_shadowed" src="Varjostettu" />
+  <string id="msg_cc_edge_none" src="Ei" />
+  <string id="msg_cc_edge_raised" src="Kohotettu" />
+  <string id="msg_cc_edge_uniform" src="Tasainen" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="msg_change_device" src="Vaihda laite" />
+  <string id="msg_chapter" src="Kappale" />
+  <string id="msg_chapter_variable" src="Kappale %1" />
+  <string id="msg_closed_captioning" src="Kuulovammaistekstitys" />
+  <string id="msg_continuous_playback" src="Jatkuva toisto" />
+  <string id="msg_cyan" src="Syaani" />
+  <string id="msg_default" src="Oletus" />
+  <string id="msg_deinterlace_method" src="Lomituksen poistomenetelmä" />
+  <string id="msg_display_cc_content_specified" src="Näytä kuulovammaistekstitys sisällön määrittämällä tavalla" />
+  <string id="msg_display_content_specified" src="Näytä tekstitys sisällön määrittämällä tavalla" />
+  <string id="msg_enter_passcode_media_forwarding" src="Anna salakoodi median siirron sallimiseksi PS TV -järjestelmässä." />
+  <string id="msg_error_connection_systemtv_disconnect" src="Yhteys PS TV -järjestelmään on katkaistu." />
+  <string id="0xC21E9549" src="Median siirtoa ei voida suorittaa tekijänoikeuksin suojatuista videoista." />
+  <string id="0xAEBC67BB" src="Tässä osoitteessa ei ole videota." />
+  <string id="msg_error_no_mc" src="Muistikorttia ei ole asetettu." />
+  <string id="msg_error_no_systemtv_found" src="PS TV -järjestelmää ei löydy." />
+  <string id="msg_error_passcode_incorrect" src="Salakoodi on virheellinen." />
+  <string id="0xF2A45467" src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Jotta voit toistaa tämän videon, sinun on vapautettava vähintään %1 tallennustilaa.&#xA;&#xA;Muiden videoiden toistaminen saattaa kuitenkin olla mahdollista." />
+  <string id="0x8E752F7F" src="Tätä videota ei voi toistaa." />
+  <string id="msg_error_transport_play" src="Ei voida toistaa PS TV -järjestelmässä." />
+  <string id="msg_error_transport_play_application_in_use" src="Ei voida toistaa PS TV -järjestelmässä.&#xA;Sovellus on käytössä PS TV -järjestelmässä." />
+  <string id="0x324089F4" src="Ei voida toistaa PS TV -järjestelmässä.&#xA;[%1] ei ole asennettuna PS TV -järjestelmään." />
+  <string id="msg_error_transport_play_not_registered" src="Ei voida toistaa PS TV -järjestelmässä.&#xA;Sinun on rekisteröitävä tähän järjestelmään yhdistetty laite PS TV -järjestelmässä. Käynnistä [Sisällönhallinta] PS TV -järjestelmän aloitusnäytössä ja valitse sitten tähän järjestelmään yhdistetty laite." />
+  <string id="0x4DCE4F15" src="Sinun on päivitettävä [%1] PS TV -järjestelmässä." />
+  <string id="msg_error_transport_update_system_software_necessary" src="Sinun on päivitettävä PS TV -järjestelmän käyttöjärjestelmä." />
+  <string id="0x9DEBE345" src="Kirjasin %1" />
+  <string id="msg_green" src="Vihreä" />
+  <string id="msg_interval_1min" src="1 minuutin välein" />
+  <string id="msg_interval_min" src="%1 minuutin välein" />
+  <string id="msg_interval_sec" src="%1 sekunnin välein" />
+  <string id="msg_language_cn" src="Kiina" />
+  <string id="msg_language_de" src="Saksa" />
+  <string id="msg_language_dk" src="Tanska" />
+  <string id="msg_language_en" src="Englanti" />
+  <string id="msg_language_es" src="Espanja" />
+  <string id="msg_language_fi" src="Suomi" />
+  <string id="msg_language_fr" src="Ranska" />
+  <string id="msg_language_it" src="Italia" />
+  <string id="msg_language_jp" src="Japani" />
+  <string id="msg_language_kr" src="Korea" />
+  <string id="msg_language_nl" src="Hollanti" />
+  <string id="msg_language_no" src="Norja" />
+  <string id="msg_language_pl" src="Puola" />
+  <string id="msg_language_pt" src="Portugali" />
+  <string id="msg_language_ru" src="Venäjä" />
+  <string id="msg_language_se" src="Ruotsi" />
+  <string id="msg_language_tr" src="Turkki" />
+  <string id="msg_left" src="Vasen" />
+  <string id="0x0B76E8C3" src="Vasen + Oikea" />
+  <string id="msg_magenta" src="Magenta" />
+  <string id="msg_my_language_preference" src="Omat kieliasetukseni" />
+  <string id="msg_normal" src="Normaali" />
+  <string id="msg_off" src="Pois päältä" />
+  <string id="msg_original" src="Alkuperäinen" />
+  <string id="0x67E1BE95" src="Mediaa toistetaan PS TV -järjestelmässä." />
+  <string id="msg_red" src="Punainen" />
+  <string id="msg_repeat" src="Kertaus" />
+  <string id="msg_reset_vb" src="Nollaa" />
+  <string id="msg_right" src="Oikea" />
+  <string id="msg_scene_search" src="Kohtaushaku" />
+  <string id="msg_screen_mode" src="Näyttötapa" />
+  <string id="msg_settings" src="Asetukset" />
+  <string id="msg_show_closed_captioning" src="Näytä kuulovammaistekstitys" />
+  <string id="msg_skip_lr_buttons" src="Ohita L/R-näppäimillä" />
+  <string id="msg_subtitle_language" src="Tekstityskieli" />
+  <string id="msg_subtitle_settings" src="Tekstitysasetukset" />
+  <string id="msg_teleport_close_following_application_conf" src="Jos suoritat tämän toimenpiteen, seuraava PS TV -järjestelmän käytössä oleva sovellus sulkeutuu.&#xA;Haluatko jatkaa?" />
+  <string id="msg_type_variable" src="Tyyppi %1" />
+  <string id="msg_variable_percent" src="%1%%" />
+  <string id="0xB48942BE" src="%1 sekuntia" />
+  <string id="msg_video_language_setting_info" src="Jos haluamasi kieli ei ole saatavilla käytössä olevalle videolle, toisto alkaa saatavilla olevalla kielellä." />
+  <string id="msg_volume" src="Äänenvoimakkuus" />
+  <string id="msg_white" src="Valkoinen" />
+  <string id="msg_yellow" src="Keltainen" />
+  <string id="msg_zoom" src="Suurennos" />
+</stringset>

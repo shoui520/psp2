@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Pomoc" />
+  <string id="0xB44F45FD" src="Dopasowano!" />
+  <string id="msg_near_check_mark" src="Ptaszek" />
+  <string id="0x01989B72" src="Odkrycia" />
+  <string id="0x28C83326" src="Do pobrania" />
+  <string id="0x3FCD675F" src="Liczba spotkań:" />
+  <string id="0xF94F303E" src="Znak &quot;!&quot;" />
+  <string id="msg_near_game_icon" src="Ikona gry" />
+  <string id="0x7621E389" src="Ikona elementów gry" />
+  <string id="0x661B7DCB" src="Pokazuje ilość czasu, w którym graliście w te same gry." />
+  <string id="0x94F8FAC5" src="Wyświetlany obok posiadanych gier." />
+  <string id="0xE95D93EE" src="Możesz tu sprawdzić odkryte elementy gry." />
+  <string id="0x5772927C" src="Wyświetlane obok elementów gry, które nie zostały jeszcze pobrane." />
+  <string id="0x9AFFA710" src="Pokazuje ile razy byłeś niedaleko tego gracza." />
+  <string id="0x8E508330" src="Wyświetlany obok gier, które odkryto po raz pierwszy." />
+  <string id="0x8C7F9F1E" src="Wyświetlany obok elementów gry, które odkryto po raz pierwszy." />
+  <string id="0x79CB3FA4" src="Stuknij, aby wyświetlić ekran Głosu graczy." />
+  <string id="0xFF4E7AAB" src="Stuknij, aby wyświetlić ekran Dane elementów gry." />
+  <string id="0xDF1FF610" src="Wyświetlane obok zablokowanych elementów gry." />
+  <string id="0x33EC047E" src="Pokazuje ogólną liczbę elementów gry, które udało Ci się odkryć." />
+  <string id="0x2E07A0AD" src="Pokazuje ogólną liczbę gier, które udało Ci się odkryć." />
+  <string id="0xECCA2761" src="Pokazuje ogólną liczbę graczy, których udało Ci się spotkać." />
+  <string id="0xFCD67B78" src="Pokazuje cały pokonany dotąd dystans." />
+  <string id="0xC6696A9F" src="Stuknij, aby zobaczyć listę ostatnio granych przez Ciebie gier." />
+  <string id="0xF8B57028" src="Zablokowane elementy gry" />
+  <string id="0xB831CC77" src="Liczba elementów gry" />
+  <string id="msg_near_number_of_games" src="Liczba gier" />
+  <string id="0xC61B7FD1" src="Liczba graczy" />
+  <string id="0xA115FDFE" src="Pokonana odległość" />
+  <string id="0x96EDB0AE" src="Ty" />
+</stringset>

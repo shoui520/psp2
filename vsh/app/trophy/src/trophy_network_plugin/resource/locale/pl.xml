@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_compare_trophies" src="Porównaj trofea" />
+  <string id="msg_compare_trophies_info" src="Możesz porównywać swoje trofea z innymi graczami.&#xA;Aby porównać trofea, wybierz gracza w opcji [Znajomi] lub [Udostępniona historia gier sieciowych]." />
+  <string id="0x3049C89F" src="Nie można nawiązać połączenia z serwerem.&#xA;Zostaną wyświetlone informacje o trofeach zapisane w tym systemie. Ilość informacji o trofeach, które można zapisać w systemie jest ograniczona. Zalecana jest regularna synchronizacja z serwerem." />
+  <string id="msg_connect_to_network" src="Połącz z siecią" />
+  <string id="msg_details" src="Szczegóły" />
+  <string id="msg_do_not_compare" src="Nie porównuj" />
+  <string id="msg_earned" src="Zdobyto" />
+  <string id="0xBC2AEDB6" src="Zdobyto (%1)" />
+  <string id="0x2B35BA50" src="Aby korzystać z tej funkcji, należy nawiązać łączność z siecią." />
+  <string id="msg_format" src="Format" />
+  <string id="msg_friends" src="Znajomi" />
+  <string id="msg_hint" src="Wskazówka" />
+  <string id="msg_name" src="Nazwa" />
+  <string id="0x6B60E9D1" src="Brak trofeów.&#xA;Trofea można zdobywać, korzystając z aplikacji obsługującej funkcję trofeów." />
+  <string id="msg_not_earned" src="Nie zdobyto" />
+  <string id="msg_original" src="Oryginalne" />
+  <string id="msg_privacy_settings" src="Ustawienia prywatności" />
+  <string id="msg_rarity" src="Rzadkość" />
+  <string id="msg_refresh_vb" src="Odśwież" />
+  <string id="msg_shared_play_history" src="Udostępniona historia gier sieciowych" />
+  <string id="0x894CC4FE" src="Pokaż trofea dla tej gry" />
+  <string id="0xF0FA389F" src="Po włączeniu tego ustawienia ustawiona grupa graczy będzie widziała Twoje trofea dla tej aplikacji.&#xA;Możesz ustawić grupę, przechodząc do ekranu głównego i wybierając opcje [Ustawienia] &gt; [PlayStation™Network] &gt; [Ustawienia prywatności]." />
+  <string id="msg_sort" src="Sortuj" />
+  <string id="0xFE3B7B44" src="Synchronizowanie informacji o trofeach z serwerem..." />
+  <string id="msg_trophies" src="Trofea" />
+  <string id="msg_trophy_grade" src="Stopień" />
+  <string id="msg_trophy_progress" src="Postęp" />
+  <string id="0xC28A6974" src="Postęp (%1)" />
+  <string id="0xFDF2F069" src="Niezwykle rzadkie" />
+  <string id="0xB7122621" src="Bardzo rzadkie" />
+  <string id="0x53BDEA68" src="Rzadkie" />
+  <string id="0x6A401E17" src="Częste" />
+  <string id="msg_updated" src="Zaktualizowano" />
+  <string id="msg_value_none" src="-" />
+</stringset>

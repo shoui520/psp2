@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_delete_conf" src="Haluatko peruuttaa poistamisen?" />
+  <string id="msg_cancel_load_conf" src="Haluatko peruuttaa latauksen?" />
+  <string id="msg_cancel_save_conf" src="Haluatko peruuttaa tallennuksen?" />
+  <string id="msg_delete_completed" src="Poistaminen suoritettu." />
+  <string id="0x6E27AEA7" src="Haluatko poistaa nämä tallennetut tiedot?" />
+  <string id="msg_details" src="Lisätiedot" />
+  <string id="0x168C16F5" src="Sovelluksen käyttöä ei voida jatkaa.&#xA;Muistikorttia ei ole asetettu." />
+  <string id="msg_error_no_saveddata" src="Tallennettua tietoa ei ole saatavilla." />
+  <string id="0x1B884F44" src="Tämän sovelluksen kanssa käytettäviä tallennettuja tietoja ei ole saatavilla.&#xA;Jos tallennetut tiedot, joita haluat käyttää, ovat PS Vita -kortilla, valitse LiveArea™-näytön &quot;tuo tallennetut tiedot&quot; -kuvake." />
+  <string id="0xF9106F83" src="Tiedostoa ei voitu tallentaa.&#xA;Muistikortilla ei ole tarpeeksi vapaata tilaa. Jotta voit tallentaa sovelluksen käytön, sinun on vapautettava vähintään %1 tallennustilaa.&#xA;&#xA;Voit vapauttaa tallennustilaa painamalla PS-näppäintä, jolloin sovellus siirtyy tauolle, ja poista sitten muut sovellukset tai muu sisältö." />
+  <string id="0x1AC16F95" src="Tätä toimenpidettä ei voi suorittaa.&#xA;Muistikorttia ei ole asetettu." />
+  <string id="msg_free_space" src="Vapaa tila" />
+  <string id="msg_load" src="Lataa" />
+  <string id="msg_load_completed" src="Lataus suoritettu." />
+  <string id="msg_loading" src="Ladataan..." />
+  <string id="0x5BCB9248" src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Jotta voit jatkaa sovelluksen käyttämistä, sinun on vapautettava vähintään %1 tallennustilaa.&#xA;&#xA;Aseta sovellus tauolle painamalla PS-näppäintä ja poista sitten muut sovellukset tai muu sisältö." />
+  <string id="msg_name" src="Nimi" />
+  <string id="msg_new_saveddata" src="Uusi tallennettu tieto" />
+  <string id="msg_save" src="Tallenna" />
+  <string id="msg_save_completed" src="Tallennus suoritettu." />
+  <string id="msg_save_data_conf" src="Haluatko tallentaa tiedot?" />
+  <string id="msg_saving" src="Tallennetaan..." />
+  <string id="0x461CAB40" src="Tallennetaan...&#xA;Älä katkaise virtaa järjestelmästä tai sulje sovellusta." />
+  <string id="msg_size" src="Koko" />
+  <string id="msg_this_saveddata_load_conf" src="Haluatko ladata tallennetun tiedon?" />
+  <string id="msg_this_saveddata_overwrite_conf" src="Haluatko kirjoittaa tallennetun tiedon päälle?" />
+  <string id="msg_updated" src="Päivitetty" />
+  <string id="msg_value_none" src="-" />
+</stringset>

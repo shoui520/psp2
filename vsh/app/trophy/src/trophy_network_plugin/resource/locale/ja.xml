@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_compare_trophies" src="トロフィーを比較する" />
+  <string id="msg_compare_trophies_info" src="あなたのトロフィーを他のプレーヤーと比べてみることができます。&#xA;[フレンド]か[一緒に遊んだ履歴]からプレーヤーを選んで、トロフィーを比べてみましょう。" />
+  <string id="0x3049C89F" src="サーバーと接続できませんでした。&#xA;本機に保存されているトロフィー情報を表示します。本機に保存できるトロフィーには限りがあります。サーバーと定期的に同期することをおすすめします。" />
+  <string id="msg_connect_to_network" src="ネットワークに接続する" />
+  <string id="msg_details" src="詳細" />
+  <string id="msg_do_not_compare" src="比較しない" />
+  <string id="msg_earned" src="獲得日" />
+  <string id="0xBC2AEDB6" src="獲得日 (%1)" />
+  <string id="0x2B35BA50" src="この機能をご利用になるには、ネットワークに接続する必要があります。" />
+  <string id="msg_format" src="フォーマット" />
+  <string id="msg_friends" src="フレンド" />
+  <string id="msg_hint" src="ヒント" />
+  <string id="msg_name" src="名前" />
+  <string id="0x6B60E9D1" src="トロフィーがありません。&#xA;トロフィー対応のアプリケーションで遊ぶとトロフィーを獲得できます。" />
+  <string id="msg_not_earned" src="未獲得" />
+  <string id="msg_original" src="オリジナル" />
+  <string id="msg_privacy_settings" src="プライバシー設定" />
+  <string id="msg_rarity" src="レア度" />
+  <string id="msg_refresh_vb" src="更新" />
+  <string id="msg_shared_play_history" src="一緒に遊んだ履歴" />
+  <string id="0x894CC4FE" src="このゲームのトロフィーを公開する" />
+  <string id="0xF0FA389F" src="この設定をオンにすると、あなたが設定した範囲のプレーヤーがこのアプリケーションのトロフィーを見られるようになります。&#xA;公開範囲はホーム画面で[設定] &gt; [PlayStation™Network] &gt; [プライバシー設定]を選んで、設定できます。" />
+  <string id="msg_sort" src="並べ替え" />
+  <string id="0xFE3B7B44" src="トロフィー情報をサーバーと同期中です..." />
+  <string id="msg_trophies" src="トロフィー数" />
+  <string id="msg_trophy_grade" src="グレード" />
+  <string id="msg_trophy_progress" src="達成率" />
+  <string id="0xC28A6974" src="達成率 (%1)" />
+  <string id="0xFDF2F069" src="超レア" />
+  <string id="0xB7122621" src="とてもレア" />
+  <string id="0x53BDEA68" src="レア" />
+  <string id="0x6A401E17" src="ふつう" />
+  <string id="msg_updated" src="更新日" />
+  <string id="msg_value_none" src="-" />
+</stringset>

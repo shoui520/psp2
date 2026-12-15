@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x196A8882" src="Cette application expire le %1.&#xA;Toutefois, après avoir sélectionné [Utiliser maintenant], vous aurez seulement %2 minutes pour utiliser cette application." />
+  <string id="0x8A9C5A77" src="Utiliser maintenant" />
+  <string id="0xF3FACBC8" src="Cette application a expiré et ne peut pas être utilisée.&#xA;Regarder dans le PlayStation®Store ?" />
+  <string id="0xD61086CD" src="L'entrée et la sortie du chat audio ont été modifiées : [%1]." />
+  <string id="0xD9C87BDD" src="Le système va fermer toutes les applications en cours d'utilisation afin de tenir compte des modifications apportées à vos paramètres.&#xA;Continuer ?" />
+  <string id="msg_close_following_application" src="L'application suivante va être fermée." />
+  <string id="0x3C7A21CB" src="La session réseau va se fermer et vous reviendrez à l'écran LiveArea™.&#xA;Continuer ?" />
+  <string id="0xE1CCB7A5" src="Ce contenu n'a pas atteint sa date de début et n'est pas encore disponible." />
+  <string id="0xE4B54869" src="Cette application n'a pas atteint sa date de début et n'est pas encore disponible." />
+  <string id="0xA963B33D" src="Ce contenu a expiré et n'est plus disponible." />
+  <string id="0xE3A39BE7" src="Cette application a expiré et ne peut pas être utilisée." />
+  <string id="msg_copyright_protection_information_invalid" src="Les informations de protection des droits d'auteur ne sont pas valides." />
+  <string id="0x1395DEC6" src="Les données sauvegardées de cette application sont corrompues.&#xA;Restaurer les données sauvegardées par ce système puis redémarrer l'application ?" />
+  <string id="0xC0B0D24C" src="Une erreur est survenue au cours de la dernière utilisation de ce système et il n'a pas pu s'éteindre correctement." />
+  <string id="0x65D76F91" src="Les données sauvegardées de cette application sont corrompues.&#xA;Pour lancer cette application, vous devez supprimer vos données sauvegardées. Si vous supprimez vos données sauvegardées, vous devrez recommencer l'application depuis le début.&#xA;Supprimer les données sauvegardées ?" />
+  <string id="0x8A82F72A" src="Ajouter des pages" />
+  <string id="0xE9848392" src="Organiser les icônes" />
+  <string id="0x4CFA990E" src="Choisir des arrière-plans pour les pages" />
+  <string id="0x85A17602" src="Supprimer des applications" />
+  <string id="0xC0BAF022" src="Gérer les applications dans les dossiers" />
+  <string id="0x4FAA26B5" src="Vous êtes en mode de modification. Vous pouvez effectuer les actions suivantes :" />
+  <string id="0x8F6E1B40" src="Pour lancer l'application, le paramètre [Résolution] sera modifié en [%1].&#xA;Continuer ?&#xA;&#xA;Pour modifier ce paramètre ultérieurement, allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Son et affichage]." />
+  <string id="0xBB293247" src="Allez sur l'écran d'accueil, sélectionnez [Paramètres] &gt; [PlayStation™Network] &gt; [Activation du système], activez ce système puis installez ce contenu. Pour installer ce contenu, sélectionnez sa notification dans la liste des notifications." />
+  <string id="0xFE9FF86A" src="Ce système n'a pas pu être activé.&#xA;Merci de réessayer ultérieurement." />
+  <string id="0x1DF465B7" src="Impossible de lancer cette application.&#xA;Vous devez télécharger à nouveau l'application depuis [Liste de téléchargements] dans [PS Store]." />
+  <string id="0xC1223B2B" src="Allez sur l'écran d'accueil, sélectionnez [Paramètres] &gt; [PlayStation™Network] &gt; [Activation du système], activez ce système, puis installez l'application. Pour installer l'application, sélectionnez sa notification dans la liste des notifications." />
+  <string id="0x3CD248DC" src="Impossible de lancer cette application.&#xA;Cette application appartient à un autre joueur." />
+  <string id="msg_error_application_signin_required" src="Vous devez vous connecter à PlayStation™Network pour utiliser cette application." />
+  <string id="0x3367D528" src="Les données sauvegardées n'ont pas pu être restaurées.&#xA;&#xA;Pour lancer cette application, vous devez supprimer vos données sauvegardées. Si vous supprimez vos données sauvegardées, vous devrez recommencer l'application depuis le début.&#xA;Supprimer les données sauvegardées ?" />
+  <string id="0x33045A31" src="Un fichier présent sur la carte PS Vita est corrompu." />
+  <string id="0x4F66B4F0" src="Ce système n'a pas pu être activé.&#xA;%1 périphériques portables sont déjà activés pour un contenu de jeu sur votre compte. Pour pouvoir activer ce système, vous devez d'abord désactiver l'un des autres périphériques portables. Pour plus de détails, consultez le guide de l'utilisateur." />
+  <string id="0x338DFC50" src="Vous devez insérer une carte mémoire pour utiliser l'application présente sur cette carte PS Vita." />
+  <string id="0x77F396A2" src="L'installation a échoué." />
+  <string id="0xC29F0C5C" src="Fermez cette application, puis procédez à l'installation. Pour installer l'application, sélectionnez sa notification dans la liste des notifications." />
+  <string id="0xB80E5DBE" src="Allez sur l'écran d'accueil, sélectionnez [Paramètres] &gt; [PlayStation™Network] &gt; [Activation du système], activez ce système, puis mettez à jour l'application. Pour procéder à la mise à jour, utilisez l'icône correspondante sur l'écran LiveArea™." />
+  <string id="0x351AC947" src="L'application n'a pas pu être trouvée." />
+  <string id="msg_error_no_mc" src="Aucune carte mémoire insérée." />
+  <string id="0x93B8400D" src="Aucune carte mémoire insérée.&#xA;Votre progression pour cette application ne sera pas sauvegardée.&#xA;Vous ne pouvez pas insérer une carte mémoire lorsque vous êtes en train d'utiliser une application.&#xA;&#xA;Lancer cette application malgré tout ?" />
+  <string id="msg_error_occurred_following_application" src="Une erreur est survenue dans l'application suivante." />
+  <string id="msg_error_occurred_system_software" src="Le logiciel système a rencontré une erreur." />
+  <string id="0x073B4655" src="Le contrôle parental n'autorise pas l'utilisation de cette application." />
+  <string id="0x0305CB59" src="Le contrôle parental n'autorise pas l'utilisation de ce contenu." />
+  <string id="0x71FCAB00" src="Ce système n'a pas pu être activé.&#xA;%1 périphériques sont déjà activés pour PlayStation®Mobile sur votre compte. Pour pouvoir activer ce système, vous devez d'abord désactiver l'un des autres périphériques. Pour plus de détails, consultez le guide de l'utilisateur." />
+  <string id="0x78D452F9" src="L'application n'a pas pu être lancée." />
+  <string id="0x33633CE3" src="Des restrictions géographiques empêchent de démarrer l'application." />
+  <string id="0x67FA8BCA" src="Si cette application est compatible avec le système PlayStation®TV, mettez à jour l'application." />
+  <string id="0xAD0AFA76" src="Cette application ne peut pas être utilisée sur ce système." />
+  <string id="0xC8C5355C" src="Pour lancer cette application, vous devez définir la date et l'heure via Internet.&#xA;Allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Date et heure] &gt; [Réglages date et heure] &gt; [Définir par Internet] &gt; [Définir maintenant]." />
+  <string id="0xED1F4838" src="Ce système n'a pas pu être activé.&#xA;Votre compte a déjà activé %1 périphériques portables pour utiliser du contenu vidéo/musical. Pour pouvoir activer ce système, vous devez d'abord désactiver l'un des autres périphériques portables. Pour plus de détails, consultez le guide de l'utilisateur." />
+  <string id="msg_hint" src="Indice" />
+  <string id="msg_home" src="Accueil" />
+  <string id="0xCEEC77B3" src="Voici l'écran d'accueil. C'est depuis cet écran que vous pouvez lancer des applications.&#xA;Touchez l'icône [Espace de bienvenue] pour commencer." />
+  <string id="0x9F7A6BF6" src="Voici l'écran d'accueil. C'est depuis cet écran que vous pouvez lancer des applications.&#xA;Vous pouvez installer de nombreuses applications sur votre écran d'accueil." />
+  <string id="0xFAA62AAC" src="Vous pouvez installer de nombreuses applications sur votre écran d'accueil.&#xA;Feuilleter l'écran vers le haut ou le bas pour changer de page." />
+  <string id="0x9555B330" src="Voici l'écran LiveArea™ de l'application.&#xA;Pour lancer l'application, touchez [Démarrer]." />
+  <string id="0x3588A3F0" src="Voici l'écran LiveArea™ de l'application." />
+  <string id="0xE43462E7" src="Pour revenir à l'écran LiveArea™ depuis l'application, appuyez sur la touche PS." />
+  <string id="0x1B9B561F" src="Pour lancer l'application, sélectionnez [Démarrer]." />
+  <string id="msg_mc_full_variable_freespace" src="Espace libre insuffisant sur la carte mémoire.&#xA;Au moins %1 d'espace libre supplémentaire sont nécessaires." />
+  <string id="msg_need_following_application" src="L'application suivante est requise." />
+  <string id="0xE2E5C458" src="Cette application est introuvable.&#xA;Chercher dans le PlayStation®Store ?" />
+  <string id="0xF427480D" src="Insérez une carte PS Vita contenant cette application." />
+  <string id="0xEFD369F5" src="Pour démarrer cette application, le paquet exécutable PSM est nécessaire.&#xA;Le système va installer le paquet exécutable PSM." />
+  <string id="0x7A7A76A2" src="Système PS TV" />
+  <string id="0x66A9010C" src="キャンセル" />
+  <string id="0xDC7DFB0F" src="PocketStation™がインストールされていません。&#xA;PlayStation®Storeからダウンロードしてください。" />
+  <string id="0x7C7429E5" src="PlayStation®Storeへ" />
+  <string id="0xF0C10BDE" src="Préparation du téléchargement...&#xA;Merci de patienter." />
+  <string id="0x4E499760" src="Une nouvelle version du paquet exécutable PSM est disponible.&#xA;La mise à jour va démarrer." />
+  <string id="0xF74289A3" src="Le fichier de mise à jour du paquet exécutable PSM a été téléchargé.&#xA;Fermer l'application et effectuer la mise à jour ?" />
+  <string id="0x0F777502" src="Ce jeu est diffusé en ligne par le service PlayStation™Now.&#xA;Téléchargez[PlayStation™Now] depuis le PlayStation®Store." />
+  <string id="0x5A15F18F" src="Pour fermer une application, tirer l'écran LiveArea™ en diagonale depuis le coin supérieur droit vers le coin inférieur gauche." />
+  <string id="0x91F58A2F" src="Pour fermer une application, maintenez la touche %1 enfoncée pour tirer l'écran LiveArea™ en diagonal." />
+  <string id="msg_report_error" src="Signaler cette erreur" />
+  <string id="msg_sign_in" src="Connexion" />
+  <string id="0x6C570743" src="Téléchargez à nouveau les données d'extension." />
+  <string id="0xFAFC464F" src="Téléchargez à nouveau l'application." />
+  <string id="0x147BBE8C" src="Mettre à jour l'application." />
+  <string id="0x18ADB62B" src="Mettez à nouveau l'application à jour." />
+  <string id="0x6787C895" src="Mettre à jour le logiciel système." />
+  <string id="0xA55FB28E" src="Pour mettre une application en pause et revenir à l'écran LiveArea™, appuyez sur la touche PS." />
+  <string id="0x922D915E" src="Pour lancer [PlayStation™Now], l'option [Commande à l'aide des touches de ce système] sera activée.&#xA;&#xA;Pour modifier ce paramètre ultérieurement, allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Système]." />
+  <string id="0x69972FDC" src="L'espace libre sur la carte mémoire est inférieur à %1." />
+  <string id="0x211A328E" src="Seul le premier joueur à utiliser une application peut obtenir des trophées.&#xA;Pour obtenir des trophées, vous devez supprimer toutes les données liées à cette application, puis la relancer." />
+  <string id="0x5123F49E" src="Seul le premier joueur à utiliser une application peut obtenir des trophées.&#xA;Pour obtenir des trophées, vous devez associer le compte Sony Entertainment Network du premier joueur à utiliser cette application avec ce système." />
+  <string id="0x5766D57E" src="Cette application ne permet pas d'obtenir de trophées.&#xA;Lancer cette application malgré tout ?" />
+  <string id="msg_update_application" src="Mettre à jour l'application" />
+  <string id="0xD7635F8F" src="Mettez à nouveau l'application à jour. Pour procéder à la mise à jour, utilisez l'icône correspondante sur l'écran LiveArea™." />
+  <string id="0x8337B618" src="Vous devez mettre à jour cette application.&#xA;Pour procéder à la mise à jour, utilisez l'icône correspondante sur l'écran LiveArea™." />
+  <string id="0xFC441CEF" src="Pour utiliser cette fonctionnalité, l'application suivante doit être mise à jour." />
+  <string id="0x382B7C4E" src="Le fichier de mise à jour de cette application a été téléchargé.&#xA;Fermer l'application et effectuer la mise à jour ?" />
+  <string id="0x4FFE059F" src="Mettre à jour maintenant ?" />
+  <string id="msg_version_variable" src="Version %1" />
+</stringset>

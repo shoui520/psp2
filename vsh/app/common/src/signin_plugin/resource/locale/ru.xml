@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD2344581" src="События — это записи о действиях, выполненных вами в продуктах PlayStation® (например, об очистке игровых пространств, получении призов и приобретении продуктов)." />
+  <string id="msg_anyone" src="Все" />
+  <string id="msg_do_not_share2" src="Никто" />
+  <string id="0x7BDF597D" src="(Адрес электронной почты)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xE788934E" src="Чтобы войти в сеть, необходимо настроить область публикации вашей информации." />
+  <string id="msg_friends_of_friends" src="Друзья Друзей" />
+  <string id="msg_friends_only" src="Только Друзья" />
+  <string id="msg_privacy_settings" src="Настройки конфиденциальности" />
+  <string id="0xE2847E60" src="Введите информацию для входа" />
+  <string id="msg_share_activities" src="Доступ к событиям" />
+  <string id="msg_share_friends_list" src="Опубликовать список Друзей" />
+  <string id="msg_signin_id" src="Идентификатор входа в сеть" />
+  <string id="msg_signin_psn" src="Войти в сеть PlayStation™Network" />
+</stringset>

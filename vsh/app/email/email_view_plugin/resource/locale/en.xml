@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="Add Email Account" />
+  <string id="msg_all" src="All" />
+  <string id="msg_assign_folders" src="Assign Folders" />
+  <string id="msg_body_text" src="Body" />
+  <string id="msg_clear_all" src="Clear All" />
+  <string id="msg_delete_message_conf" src="The selected messages will be deleted." />
+  <string id="msg_deleting_notice" src="Deleting...&#xA;Do not remove the memory card or power off the system." />
+  <string id="msg_email_accounts" src="Email Accounts" />
+  <string id="msg_error_delete_some_messages" src="Could not delete some messages." />
+  <string id="0x74B88089" src="Cannot load any more messages." />
+  <string id="msg_from" src="From" />
+  <string id="msg_inbox" src="Inbox" />
+  <string id="msg_mail_drafts" src="Drafts" />
+  <string id="msg_mail_sent" src="Sent" />
+  <string id="msg_mc" src="Memory Card" />
+  <string id="msg_minutes_left_variable" src="%1 Minutes Left" />
+  <string id="msg_move_to_inbox" src="Move to [Inbox]" />
+  <string id="msg_no_email_account_add_email_account" src="You can send and receive email messages on this system.&#xA;Add an email account to use the email feature." />
+  <string id="msg_no_matching_results" src="There are no matching results." />
+  <string id="msg_no_message" src="There are no messages." />
+  <string id="0xA38F1291" src="There are no messages being sent." />
+  <string id="0x2D833E2C" src="There are no more messages." />
+  <string id="msg_outbox" src="Outbox" />
+  <string id="msg_search" src="Search" />
+  <string id="msg_seconds_left_variable" src="%1 Seconds Left" />
+  <string id="0x0A644EE1" src="Move To" />
+  <string id="msg_server" src="Server" />
+  <string id="msg_settings" src="Settings" />
+  <string id="msg_subject" src="Subject" />
+  <string id="msg_to" src="To" />
+  <string id="msg_trash" src="Trash" />
+</stringset>

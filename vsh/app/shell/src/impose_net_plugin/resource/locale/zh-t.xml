@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="msg_ap_password_enter" src="請輸入無線基地台的密碼。" />
+  <string id="msg_connect_internet_conf" src="若與網際網路連線，Ad Hoc模式的連線即會切斷。&#xA;確定要繼續嗎？" />
+  <string id="0x25D12C74" src="請使用LAN連接線連接本主機。" />
+  <string id="msg_connecting" src="連線中…… (%1)" />
+  <string id="0xB653A742" src="無法與無線基地台連線。&#xA;加密方式可能錯誤。" />
+  <string id="0x27E1BF18" src="無法在限時內與無線基地台連線。" />
+  <string id="0x5D325893" src="無法與無線基地台連線。&#xA;無線基地台的訊號可能過度微弱。" />
+  <string id="0x52D3CD67" src="無法與無線基地台連線。&#xA;WPA密碼可能錯誤。" />
+  <string id="0x86672A8D" src="最多只可登錄%1個無線基地台至本主機。" />
+  <string id="0x52FBEA92" src="無法與DHCP伺服器進行通訊。" />
+  <string id="0xEB96F41C" src="輸入的內容不正確。&#xA;密碼為使用16進位（0～9、a～f、A～F）的10個字或26個字，或使用ASCII文字（英文字母、數字、符號）的5個字或13個字。" />
+  <string id="0xC3E0306A" src="輸入的內容不正確。&#xA;密碼為使用16進位（0～9、a～f、A～F）的64個字，或使用ASCII文字（英文字母、數字、符號）的8到63個字。" />
+  <string id="msg_error_invalid_character" src="您輸入了無效的文字。" />
+  <string id="0x10F96F60" src="找不到無線基地台。&#xA;無線基地台的訊號可能過度微弱，或輸入的SSID可能錯誤。" />
+  <string id="0x50C42E45" src="無法與PPPoE伺服器進行通訊。" />
+  <string id="0x97B84973" src="您輸入的SSID中包含了無效的字元。" />
+  <string id="0x3B7051CD" src="PPPoE的使用者名稱或密碼錯誤。" />
+  <string id="msg_hide_pw" src="不顯示密碼" />
+  <string id="msg_lan_cable" src="LAN連接線" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="msg_save_ap_manually" src="手動登錄無線基地台" />
+  <string id="0x0B265DA0" src="加密方式：" />
+  <string id="0x36BBC887" src="SSID：" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi_on_conf" src="確定要啟用[Wi-Fi]，以使用網路機能嗎？" />
+  <string id="msg_wifi_settings" src="Wi-Fi設定" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+</stringset>

@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Modifier le code" id="msg_change_passcode" />
-  <string src="Sécurité" id="msg_pc_security" />
-  <string src="Confirmer le code de déverrouillage" id="msg_require_passcode_unlock" />
-  <string src="Verrouillage de l'écran" id="msg_screen_lock_passcode" />
-</stringset>

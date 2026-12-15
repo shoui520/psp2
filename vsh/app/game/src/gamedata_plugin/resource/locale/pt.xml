@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_addondata" src="Dados de suplemento" />
+  <string id="0x05866819" src="Dados de suplemento de outro jogador" />
+  <string id="0xB963894F" src="Dados de suplemento (PSP™)" />
+  <string id="0x10B4CDEE" src="Dados de suplemento (PS Vita)" />
+  <string id="msg_applications" src="Aplicações" />
+  <string id="msg_applications_ps" src="Aplicações (PlayStation®)" />
+  <string id="0xA1BABE73" src="Aplicações (PlayStation®Mobile)" />
+  <string id="msg_applications_psp_other" src="Aplicações (PSP™/outro)" />
+  <string id="0x727A2558" src="Aplicações (PS Vita)" />
+  <string id="msg_auto_upload" src="Carregamento automático dos dados guardados" />
+  <string id="0x22CB7A83" src="Para ativar o [Carregamento automático dos dados guardados] neste cartão de memória, deve carregar os dados guardados para o armazenamento online agora." />
+  <string id="msg_bg_copy_fail_copy_continue" src="Não é possível copiar em segundo plano agora." />
+  <string id="msg_bg_copy_start" src="A cópia será efetuada em segundo plano." />
+  <string id="msg_cancel_content_download_conf" src="Pretende cancelar a transferência?" />
+  <string id="msg_cancel_copy_conf" src="Pretende cancelar a cópia?" />
+  <string id="msg_cancel_delete_conf" src="Pretende cancelar a eliminação?" />
+  <string id="0x5CC9B98E" src="A transferência do ficheiro de atualização da aplicação foi cancelada.&#xA;Pode atualizar esta aplicação copiando-a do seu sistema PS3™ novamente." />
+  <string id="0xD6F884FE" src="Se cancelar a transferência do ficheiro de atualização da aplicação, será igualmente cancelada a cópia dos itens de conteúdo.&#xA;Pretende continuar?" />
+  <string id="msg_checking" src="A verificar..." />
+  <string id="msg_clear_all" src="Limpar todos" />
+  <string id="msg_close_following_application" src="A seguinte aplicação será fechada." />
+  <string id="0xDB90F695" src="As aplicações selecionadas e todos os dados relacionados, incluindo dados guardados, serão eliminados.&#xA;No entanto, as aplicações em cartões PS Vita não serão eliminadas." />
+  <string id="0x11126D51" src="As aplicações selecionadas e todos os dados relacionados serão eliminados." />
+  <string id="0xC61971D6" src="テレビ録画保存領域も削除します。" />
+  <string id="0x9545EFCD" src="Não foi possível ligar ao armazenamento online.&#xA;As informações guardadas neste sistema serão apresentadas." />
+  <string id="msg_connect_ps3_pc" src="Tem de ligar a um sistema PS3™ ou PC." />
+  <string id="0xEAC623C8" src="Este sistema liga-se através de uma rede móvel.&#xA;Para transferir conteúdo de tamanho grande, recomenda-se que utilize uma ligação Wi-Fi." />
+  <string id="0x11855B63" src="Só pode copiar aplicações pertencentes à sua conta." />
+  <string id="0x4AC0E11A" src="Não existe espaço no ecrã de início para copiar este conteúdo. Liberte espaço no ecrã de início e, em seguida, tente copiá-lo novamente." />
+  <string id="msg_copy_in_background" src="Copiar em segundo plano" />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="0xFA5A0133" src="Os itens de conteúdo selecionados serão copiados para o armazenamento online." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="Os itens de conteúdo selecionados serão copiados para o PC." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="Os itens de conteúdo selecionados serão copiados para o sistema PS3™." />
+  <string id="0x1E07F787" src="Os itens de conteúdo selecionados serão copiados para este sistema." />
+  <string id="0xF3355ADD" src="Os itens de conteúdo selecionados serão copiados para este sistema.&#xA;Se existirem versões posteriores de algumas aplicações, serão transferidos os respetivos ficheiros de atualização.&#xA;Os itens de conteúdo de origem guardados no sistema PS3™ serão eliminados.&#xA;Pretende continuar?" />
+  <string id="msg_copying" src="A copiar..." />
+  <string id="msg_corrupted_file" src="Ficheiro corrompido" />
+  <string id="0x75D2699D" src="Os itens de dados de suplemento selecionados serão eliminados." />
+  <string id="0x386419E9" src="Os itens de dados guardados selecionados serão eliminados." />
+  <string id="msg_delete_selected_items_conf" src="Os itens de conteúdo selecionados serão eliminados." />
+  <string id="0x6E27AEA7" src="Pretende eliminar estes dados guardados?" />
+  <string id="msg_details" src="Detalhes" />
+  <string id="0xC3AB7F4D" src="Dados a serem eliminados:" />
+  <string id="0xB45C649E" src="A transferir o ficheiro de atualização da aplicação..." />
+  <string id="msg_eligible" src="Elegível" />
+  <string id="0xCCA77B2E" src="Não foi possível carregar os seguintes itens de conteúdo automaticamente." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="O nível da bateria está baixo.&#xA;Recomenda-se que ligue o adaptador de CA e carregue a bateria antes de efetuar esta operação." />
+  <string id="0x93F3312B" src="Não foi possível ligar ao site do operador.&#xA;O seu período de renovação poderá ter expirado e o seu plano de dados pré-pago poderá ter sido cancelado. Para obter detalhes, consulte o site do operador utilizando um PC." />
+  <string id="0x312E0EA9" src="Não é possível copiar itens de conteúdo que ainda não tenham chegado à respetiva data de início." />
+  <string id="msg_error_copy_content_prohibited" src="Não é possível copiar este conteúdo." />
+  <string id="msg_error_copy_file_readonly" src="Esta pasta é só de leitura." />
+  <string id="0xDA61CA71" src="Não foi possível copiar o seguinte conteúdo." />
+  <string id="msg_error_copy_some_content_items" src="Não foi possível copiar alguns itens de conteúdo." />
+  <string id="0x1D8E791B" src="Não foi possível copiar.&#xA;A sua conta já tem %1 dispositivos portáteis ativados para conteúdo de jogo. Para copiar o conteúdo, tem de desativar primeiro um destes outros dispositivos portáteis. Para obter detalhes, consulte o manual do utilizador." />
+  <string id="0xFD01DE21" src="O ficheiro está corrompido.&#xA;Transfira novamente a aplicação ou os dados de suplemento." />
+  <string id="0xD4FC9291" src="Não foi possível eliminar alguns itens de dados de suplemento." />
+  <string id="msg_error_delete_some_content_items" src="Não foi possível eliminar alguns itens de conteúdo." />
+  <string id="0xF8ADC321" src="Não foi possível eliminar alguns itens de dados guardados." />
+  <string id="0x3C60BCA6" src="Este dispositivo está atualmente ligado a outro sistema PS Vita ou sistema PS TV.&#xA;Desligue o outro sistema PS Vita ou sistema PS TV e, em seguida, tente novamente." />
+  <string id="0x8782A8C7" src="Não foi possível transferir o ficheiro de atualização desta aplicação." />
+  <string id="0x29A5C1C0" src="Pode atualizar esta aplicação copiando-a do seu sistema PS3™ novamente." />
+  <string id="0x87614938" src="Não foi possível transferir o ficheiro de atualização desta aplicação.&#xA;Para atualizar esta aplicação, crie pelo menos %1 de espaço livre no cartão de memória. Pode atualizar esta aplicação copiando-a do seu sistema PS3™ novamente." />
+  <string id="0x169D5E9A" src="Existe um limite de tamanho dos ficheiros que podem ser guardados no suporte de armazenamento ligado." />
+  <string id="msg_error_history" src="Histórico de erros" />
+  <string id="0xCD0A3775" src="Já está instalado um ícone para a mesma aplicação." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x8E675B5C" src="Não existem dados de suplemento." />
+  <string id="msg_error_no_saveddata" src="Não existem dados guardados." />
+  <string id="0xE4F4362F" src="Não há espaço livre suficiente no armazenamento online.&#xA;São necessários, pelo menos, mais %1 de espaço." />
+  <string id="0x0F5F3AC8" src="Não é possível copiar.&#xA;O número máximo de itens de conteúdo que pode guardar no armazenamento online será ultrapassado." />
+  <string id="msg_error_pc_full" src="Não existe espaço livre suficiente no PC." />
+  <string id="msg_error_pc_full_variable_freespace" src="Não existe espaço livre suficiente no PC.&#xA;São necessários, pelo menos, mais %1 de espaço." />
+  <string id="msg_error_pc_storage_media_disconnected" src="O suporte de armazenamento do PC foi desligado." />
+  <string id="msg_error_ps3_full" src="Não existe espaço livre suficiente no sistema PS3™." />
+  <string id="msg_error_ps3_full_variable_freespace" src="Não existe espaço livre suficiente no sistema PS3™.&#xA;São necessários, pelo menos, mais %1 de espaço." />
+  <string id="0x362E6447" src="Não é possível adicionar mais dispositivos." />
+  <string id="0x8F30A2EE" src="Existe a mesma aplicação no cartão de memória." />
+  <string id="msg_error_same_application_nasne" src="The same application is on the nasne™ system." />
+  <string id="msg_error_same_application_pc" src="Existe a mesma aplicação no PC." />
+  <string id="msg_error_same_application_ps3" src="Existe a mesma aplicação no sistema PS3™." />
+  <string id="0x5BD3BA98" src="Não foi possível ativar o [Carregamento automático dos dados guardados] de alguns dados guardados." />
+  <string id="msg_error_turned_off_auto_upload_mc" src="O [Carregamento automático dos dados guardados] foi desativado neste cartão de memória." />
+  <string id="0xBAABDEEE" src="Não foi possível concluir o carregamento dentro do limite de tempo." />
+  <string id="0x832192AF" src="Não existem blocos livres no Memory Card virtual." />
+  <string id="0x70DF988C" src="O Memory Card virtual está corrompido." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="É necessária uma ligação Wi-Fi para enviar conteúdo de %1 ou mais." />
+  <string id="msg_expire_variable" src="Expira %1" />
+  <string id="msg_free_space" src="Espaço livre" />
+  <string id="0xB6A0A693" src="Cartão PS Vita" />
+  <string id="msg_history_application_in_use" src="A aplicação estava a ser utilizada." />
+  <string id="msg_history_online_storage_full" src="Não existia espaço livre suficiente no armazenamento online." />
+  <string id="msg_ineligible" src="Inelegível" />
+  <string id="msg_level_variable" src="Nível %1" />
+  <string id="msg_location" src="Local" />
+  <string id="0xF9149E84" src="Gerir conteúdo no cartão de memória" />
+  <string id="msg_mc" src="Cartão de memória" />
+  <string id="msg_mc_full" src="Não existe espaço livre suficiente no cartão de memória." />
+  <string id="msg_mc_full_variable_freespace" src="Não existe espaço livre suficiente no cartão de memória.&#xA;São necessários, pelo menos, mais %1 de espaço." />
+  <string id="msg_minutes_left_variable" src="Restam %1 minutos" />
+  <string id="msg_minutes_variable" src="%1 minutos" />
+  <string id="msg_name" src="Nome" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="0xE833E509" src="A aplicação para estes dados de suplemento não está instalada neste sistema." />
+  <string id="0x86A8C1AB" src="Não existem itens de conteúdo." />
+  <string id="0x98F0A155" src="A aplicação destes dados guardados não está instalada ou o cartão PS Vita desta aplicação não está inserido." />
+  <string id="msg_no_gc_this_application" src="O cartão PS Vita desta aplicação não está inserido." />
+  <string id="msg_no_history" src="Não existe nenhum histórico." />
+  <string id="msg_no_time_limit" src="Sem limite de tempo" />
+  <string id="0x543C30AF" src="Não foi criado um cartão de memória interno no sistema PS3™.&#xA;Aceda a [Jogo] &gt; [Utilitário do Memory Card] &gt; [Criar Novo Memory Card Interno] e crie um cartão de memória interno no sistema PS3™ antes de efetuar esta operação." />
+  <string id="0x68FC8DA9" src="O cartão de memória virtual não foi criado neste sistema.&#xA;Tem de criar um cartão de memória virtual neste sistema antes de efetuar esta operação. Inicie qualquer software PlayStation® neste sistema para, automaticamente, criar um cartão de memória virtual." />
+  <string id="msg_online_storage" src="Armazenamento online" />
+  <string id="msg_online_storage_over" src="O número máximo de itens de conteúdo que pode guardar no armazenamento online será ultrapassado." />
+  <string id="0xC1DA3604" src="Os dados guardados neste sistema estão corrompidos.&#xA;Pretende substituir todos os dados relacionados com esta aplicação, incluindo os dados guardados?" />
+  <string id="0x4646D6BE" src="Os dados guardados neste sistema estão corrompidos.&#xA;Pretende substituir esta aplicação e todos os dados relacionados com a mesma, incluindo os dados guardados?" />
+  <string id="0x3CF18238" src="Pretende gravar por cima desta aplicação e de todos os respetivos dados relacionados?" />
+  <string id="0x03792579" src="Pretende gravar por cima de todos os dados relacionados com esta aplicação?" />
+  <string id="0xBE40B4E8" src="Pretende gravar por cima dos dados guardados?" />
+  <string id="0xA73DD8A2" src="Os dados guardados neste sistema poderão estar corrompidos.&#xA;Pretende substituir por estes dados guardados?" />
+  <string id="msg_parental_controls" src="Controlo parental" />
+  <string id="msg_pc" src="PC" />
+  <string id="0x3AB23104" src="PC → Este sistema" />
+  <string id="0x75BC4D56" src="Sistema PS Vita" />
+  <string id="0x7A7A76A2" src="Sistema PS TV" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="Sistema PS3™" />
+  <string id="0x45FC6EF9" src="Aplicações transferidas no sistema PS3™" />
+  <string id="0xD1B68A06" src="Sistema PS3™ → Este sistema" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/outro" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x26FCB046" src="Tem de sair do jogo para fazer esta operação." />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_remaining_time" src="Tempo restante" />
+  <string id="msg_saveddata" src="Dados guardados" />
+  <string id="msg_saveddata_copy_not_allowed" src="É proibido copiar estes dados guardados." />
+  <string id="msg_saveddata_other_player_owns" src="Os dados guardados pertencem a outro jogador." />
+  <string id="0x194EE2E4" src="Dados guardados (PlayStation®)" />
+  <string id="0xDD8CE5E8" src="Dados guardados (PSP™/outro)" />
+  <string id="0x6E6F6984" src="Dados guardados (PSP™/PlayStation®/outro)" />
+  <string id="0x69AA1E47" src="Dados guardados (PS Vita)" />
+  <string id="0x961B23F2" src="* Estes dados guardados são utilizados nas seguintes aplicações." />
+  <string id="0xAB1B87A7" src="Estes dados guardados são utilizados pelas seguintes aplicações. Se os copiar, os dados guardados destas aplicações serão substituídos." />
+  <string id="msg_seconds_left_variable" src="Restam %1 segundos" />
+  <string id="msg_size" src="Tamanho" />
+  <string id="msg_starts" src="Inicia em" />
+  <string id="0xE44D3DA0" src="Inicia em %1" />
+  <string id="0xA67B438C" src="Aplicações copiadas do sistema PS Vita ou sistema PS TV" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="Este sistema → PC" />
+  <string id="0x0AD0C22F" src="Este sistema → Sistema PS3™" />
+  <string id="0x4DF49CA9" src="Este conteúdo já expirou ou o proprietário deste conteúdo é outro jogador." />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0x2CA92B34" src="É necessária uma ligação Wi-Fi para transferir itens de conteúdo que totalizem %1 ou mais de uma só vez." />
+  <string id="msg_trophy_earning" src="Ganho de troféus" />
+  <string id="msg_updated" src="Atualizado" />
+  <string id="msg_uploaded" src="Carregado" />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="%1 horas" />
+  <string id="msg_version" src="Versão" />
+</stringset>

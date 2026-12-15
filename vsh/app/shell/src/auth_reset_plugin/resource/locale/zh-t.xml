@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_forgot_your_passcode" src="忘記通行碼了嗎？" />
+  <string id="msg_restore_system" src="替本主機格式化" />
+  <string id="msg_restore_system_conf" src="將設定回復為初期設定，並完全刪除主機記憶體內的所有資料。&#xA;確定要繼續嗎？" />
+  <string id="msg_restored_restart_system" src="已完成格式化。&#xA;即將重新啟動本主機。" />
+  <string id="msg_restoring_notice" src="重設中……&#xA;請勿關閉電源。" />
+  <string id="0x2EFA0C22" src="若忘記通行碼，需替本主機格式化，才能解除畫面鎖定。" />
+  <string id="0xAD2E8AB4" src="無法解除畫面鎖定。&#xA;請稍後再試。" />
+</stringset>

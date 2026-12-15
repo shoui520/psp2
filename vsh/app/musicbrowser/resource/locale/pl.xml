@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_album_one" src="Albumy: 1" />
+  <string id="msg_albums" src="Albumy" />
+  <string id="msg_albums_variable" src="Albumy: %1" />
+  <string id="msg_all" src="Wszystko" />
+  <string id="msg_artists" src="Wykonawcy" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Niski poziom naładowania baterii.&#xA;Podłącz zasilacz sieciowy." />
+  <string id="msg_bg_copy_change_connecting_device" src="Jeśli zmienisz podłączone urządzenie, operacje kopiowania, które nie zostały ukończone, zostaną anulowane.&#xA;Czy chcesz kontynuować?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="Nie można teraz kopiować w tle." />
+  <string id="msg_bg_copy_file_playlist" src="Jeśli plik wygląda na taki sam jak plik w docelowym miejscu kopiowania, zostanie pominięty. Ponadto jeśli istnieje lista odtwarzania o takiej samej nazwie jak lista odtwarzania w docelowym miejscu kopiowania, nie zostanie ona skopiowana." />
+  <string id="msg_bg_copy_start" src="Kopiowanie będzie przeprowadzane w tle." />
+  <string id="msg_cancel_copy_conf" src="Czy chcesz anulować kopiowanie?" />
+  <string id="msg_cancel_delete_conf" src="Czy chcesz anulować usunięcie?" />
+  <string id="msg_cancel_vb" src="Anuluj" />
+  <string id="msg_change_vb" src="Zmień" />
+  <string id="msg_clear_all" src="Wyczyść wszystko" />
+  <string id="msg_connect_ps3_pc" src="Musisz nawiązać połączenie z systemem PS3™ lub komputerem PC." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_systemtv" src="Musisz nawiązać połączenie z komputerem PC." />
+  <string id="msg_connect_to_device" src="Połącz z urządzeniem" />
+  <string id="msg_copy_in_background" src="Kopiuj w tle" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="Zaznaczone elementy zawartości zostaną skopiowane na kartę pamięci tego systemu." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="Zaznaczone elementy zawartości zostaną skopiowane na komputer PC." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="Zaznaczone elementy zawartości zostaną skopiowane do systemu PS3™." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="Zaznaczone listy odtwarzania zostaną skopiowane na kartę pamięci tego systemu." />
+  <string id="msg_copy_vb" src="Kopiuj" />
+  <string id="msg_copyright_protection_information_invalid" src="Informacje o ochronie praw autorskich są nieważne." />
+  <string id="msg_corrupted_file" src="Plik uszkodzony" />
+  <string id="msg_delete" src="Usuń" />
+  <string id="msg_delete_playlist_conf" src="Zaznaczone listy odtwarzania zostaną usunięte." />
+  <string id="msg_delete_selected_items_conf" src="Zaznaczone elementy zawartości zostaną usunięte." />
+  <string id="msg_directbar" src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" />
+  <string id="msg_eq_heavy" src="Ciężkie" />
+  <string id="msg_eq_jazz" src="Jazz" />
+  <string id="msg_eq_pops" src="Pop" />
+  <string id="msg_eq_unique" src="Unikalne" />
+  <string id="msg_equalizer" src="Korektor" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Niski poziom naładowania baterii.&#xA;Przed rozpoczęciem tej operacji zalecane jest podłączenie zasilacza prądu zmiennego i naładowanie baterii." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="Niski poziom naładowania baterii.&#xA;Przed rozpoczęciem tej operacji zalecane jest podłączenie zasilacza prądu zmiennego i naładowanie baterii.&#xA;Czy chcesz kontynuować tę operację?" />
+  <string id="msg_error_connect_device" src="Nie można nawiązać połączenia z urządzeniem." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Menedżer zawartości] before you perform this operation." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Nie udało się nawiązać połączenia z komputerem PC.&#xA;Sprawdź, czy na komputerze PC jest uruchomiona aplikacja Asystent menedżera zawartości.&#xA;Jeśli aplikacja Asystent menedżera zawartości jest uruchomiona, w obszarze powiadomień jest wyświetlana ikona." />
+  <string id="msg_error_connect_pc_start_content_manager" src="Nie udało się nawiązać połączenia z komputerem PC.&#xA;Przed wykonaniem tej operacji sprawdź możliwość połączenia się z komputerem PC za pośrednictwem aplikacji [Menedżer zawartości]." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="Nie można nawiązać połączenia z systemem PS3™.&#xA;Przed wykonaniem tej operacji sprawdź możliwość połączenia się z systemem PS3™ za pośrednictwem aplikacji [Menedżer zawartości]." />
+  <string id="msg_error_copy_content_prohibited" src="Nie można skopiować tej zawartości." />
+  <string id="msg_error_copy_content_readonly" src="Zawartość jest przeznaczona tylko do odczytu." />
+  <string id="msg_error_copy_file_readonly" src="Katalog jest przeznaczony tylko do odczytu." />
+  <string id="msg_error_copy_select_variable_content_items" src="Jednocześnie możesz wybrać maksymalnie następującą liczbę pozycji zawartości: %1." />
+  <string id="msg_error_copy_select_variable_playlists" src="Jednocześnie możesz wybrać maksymalnie następującą liczbę list odtwarzania: %1." />
+  <string id="msg_error_copy_some_content_items" src="Nie można skopiować niektórych elementów zawartości." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="Nie można skopiować niektórych elementów zawartości." />
+  <string id="msg_error_copy_some_playlists" src="Nie można skopiować niektórych list odtwarzania." />
+  <string id="msg_error_database_corrupted_restart_system_guide" src="Baza danych jest uszkodzona.&#xA;Uruchom ponownie system." />
+  <string id="msg_error_db_over" src="Nie można skopiować.&#xA;Zostanie przekroczona maksymalna liczba elementów zawartości, które można zapisać na nośniku [%1]." />
+  <string id="msg_error_delete_some_content_items" src="Nie można usunąć niektórych elementów zawartości." />
+  <string id="msg_error_delete_some_playlists" src="Nie można usunąć niektórych list odtwarzania." />
+  <string id="msg_error_file_corrupted" src="Plik jest uszkodzony." />
+  <string id="msg_error_max_number_content_items_over" src="Nie można skopiować.&#xA;Zostanie przekroczona maksymalna liczba list odtwarzania, które można zapisać." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="msg_error_no_mc" src="Nie włożono karty pamięci." />
+  <string id="msg_error_no_mc_music" src="Aby korzystać z tej aplikacji, konieczna jest karta pamięci.&#xA;Karta pamięci pozwala importować utwory z systemu PS3™ oraz z komputera PC." />
+  <string id="msg_error_no_song_play" src="Brak utworów, które można odtworzyć." />
+  <string id="msg_error_occurred" src="Wystąpił błąd." />
+  <string id="msg_error_pc_disconnected" src="Komputer PC został odłączony." />
+  <string id="msg_error_pc_full" src="Na komputerze PC nie ma wystarczającej ilości wolnego miejsca." />
+  <string id="msg_error_pc_full_variable_freespace" src="Na komputerze PC nie ma wystarczającej ilości wolnego miejsca.&#xA;Potrzeba co najmniej %1 więcej miejsca." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Pamięć masowa komputera PC została odłączona." />
+  <string id="msg_error_play_mc_full_other_songs" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca.&#xA;Aby odtworzyć ten utwór, należy uzyskać co najmniej %1 wolnego miejsca.&#xA;&#xA;Odtwarzanie innych utworów może być jednak możliwe." />
+  <string id="msg_error_play_song" src="Nie można odtworzyć tego utworu." />
+  <string id="msg_error_play_song_close_party_application" src="Aby móc odtwarzać utwory, należy zamknąć aplikację [Impreza]." />
+  <string id="msg_error_ps3_disconnected" src="System PS3™ został odłączony." />
+  <string id="msg_error_ps3_full" src="W systemie PS3™ nie ma wystarczającej ilości wolnego miejsca." />
+  <string id="msg_error_ps3_full_variable_freespace" src="W systemie PS3™ nie ma wystarczającej ilości wolnego miejsca.&#xA;Potrzeba co najmniej %1 więcej miejsca." />
+  <string id="msg_error_select_content_eligibility" src="W tej chwili nie można wybrać tego materiału." />
+  <string id="msg_error_this_operation_not_available_currently" src="Ta operacja jest tymczasowo niedostępna." />
+  <string id="msg_error_unsupported_file" src="Ten plik jest niezgodny z tym systemem." />
+  <string id="msg_frequently_played" src="Najczęściej odtwarzane" />
+  <string id="msg_genres" src="Gatunki" />
+  <string id="0x0FCB3AA2" src="Dołącz listy odtwarzania zapisane w katalogach" />
+  <string id="msg_mc_full" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca." />
+  <string id="msg_mc_full_variable_freespace" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca.&#xA;Potrzeba co najmniej %1 więcej miejsca." />
+  <string id="msg_minutes_left_variable" src="Pozostało %1 min" />
+  <string id="msg_music" src="Muzyka" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="Korzystając z aplikacji [Menedżer zawartości], można kopiować zawartość z systemu PS3™ lub komputera PC." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="Korzystając z aplikacji [Menedżer zawartości], można kopiować zawartość z komputera PC." />
+  <string id="msg_no_matching_results" src="Brak zgodnych wyników." />
+  <string id="msg_no_playlists" src="Brak list odtwarzania." />
+  <string id="msg_no_song" src="Brak utworów." />
+  <string id="msg_no_song_available" src="Brak utworu." />
+  <string id="msg_off" src="Wył." />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_result" src="Wyniki: 1" />
+  <string id="msg_pc" src="Komputer PC" />
+  <string id="msg_playlist_same_name" src="Istnieje już lista odtwarzania o podanej nazwie." />
+  <string id="msg_playlists" src="Listy odtwarzania" />
+  <string id="msg_ps3" src="System PS3™" />
+  <string id="msg_ps3_category_music" src="Muzyka" />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Odbudowywanie bazy danych...&#xA;Nie wyłączaj systemu." />
+  <string id="msg_recently_added" src="Ostatnio dodane" />
+  <string id="msg_recently_played" src="Ostatnio odtwarzane" />
+  <string id="msg_refresh_vb" src="Odśwież" />
+  <string id="msg_repeat" src="Powtórz" />
+  <string id="msg_same_file_exists" src="Te pliki wyglądają na takie same." />
+  <string id="msg_seconds_left_variable" src="Pozostało %1 s" />
+  <string id="msg_select_all" src="Zaznacz wszystko" />
+  <string id="msg_shuffle" src="Odtwarzaj losowo" />
+  <string id="msg_shuffle_play_all" src="Odtwarzaj losowo (wszystkie)" />
+  <string id="msg_song_one" src="Utwory: 1" />
+  <string id="msg_songs" src="Utwory" />
+  <string id="msg_songs_variable" src="Utwory: %1" />
+  <string id="msg_start_content_manager" src="Uruchom [Menedżer zawartości]" />
+  <string id="msg_unknown" src="Nieznane" />
+  <string id="msg_unsupported_file" src="Plik nieobsługiwany" />
+  <string id="msg_variable_results" src="Wyniki: %1" />
+  <string id="msg_various_artists" src="Różni wykonawcy" />
+  <string id="msg_volume_adjustment" src="Dostosowanie głośności" />
+  <string id="msg_wait" src="Czekaj..." />
+</stringset>

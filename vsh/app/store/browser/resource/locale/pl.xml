@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_2ch" src="2 kan." />
+  <string id="msg_51ch" src="5.1 kan." />
+  <string id="msg_about_ratings_pc" src="Informacje o klasyfikacji i kontroli rodzicielskiej" />
+  <string id="msg_about_us" src="Skontaktuj się z nami" />
+  <string id="msg_add_funds" src="Dodaj fundusze" />
+  <string id="0x807B0147" src="Wybierając opcję [Dodaj fundusze], użytkownik zgadza się na dodawanie funduszy do portfela zgodnie z Warunkami świadczenia usługi/Umową użytkownika. Fundusze dodane do portfela nie podlegają zwrotowi." />
+  <string id="0x66E36966" src="" />
+  <string id="0x0DE3FF85" src="" />
+  <string id="0x2DE1DBC3" src="Ustawienia automatycznego dodawania funduszy" />
+  <string id="msg_add_funds_wallet" src="Dodaj fundusze do portfela" />
+  <string id="msg_address1" src="Adres 1" />
+  <string id="msg_address2" src="Adres 2" />
+  <string id="msg_address3" src="Adres 3" />
+  <string id="msg_aired" src="Wyemitowano" />
+  <string id="msg_all" src="Wszystko" />
+  <string id="msg_amount" src="Kwota" />
+  <string id="0xF8E4F3A1" src="(Wykonawca)" />
+  <string id="msg_aspect_ratio" src="Format obrazu" />
+  <string id="msg_asterisk" src="*" />
+  <string id="msg_audio" src="Dźwięk" />
+  <string id="0x696C7EE8" src="(Autor)" />
+  <string id="0xB195D146" src="W przypadku subskrypcji tej usługi zostanie włączona opcja [Automatycznie dodaj fundusze]. Jeśli w terminie odnowienia w portfelu nie będzie kwoty wystarczającej na opłacanie subskrypcji, do portfela zostaną automatycznie dodane fundusze za pośrednictwem karty kredytowej przypisanej do konta (zostanie dodana minimalna kwota funduszy). Informacje szczegółowe znajdują się w Warunkach świadczenia usługi/Umowie użytkownika.&#xA;Aby zmienić to ustawienie, wybierz opcje [Zarządzanie transakcjami] &gt; [Ustawienia automatycznego dodawania funduszy] po ukończeniu zakupu." />
+  <string id="0x83E21783" src="Automatycznie dodaj fundusze" />
+  <string id="0x9E0FFEE6" src="W przypadku włączenia tego ustawienia fundusze będą automatycznie dodawane do portfela za pośrednictwem karty kredytowej, kiedy w portfelu nie będzie ich wystarczającej ilości do odnowienia subskrypcji lub zapłaty za zamówienie przedpremierowe." />
+  <string id="0x1E9B278D" src="Automatyczne odnawianie zostało anulowane.&#xA;(Usługa będzie dostępna do chwili utraty ważności.)" />
+  <string id="msg_automatic_renewal_restarted" src="Automatyczne odnawianie zostało ponownie uruchomione." />
+  <string id="msg_avatar" src="Awatar" />
+  <string id="msg_back" src="Wstecz" />
+  <string id="msg_billing_information" src="Informacje o rachunku" />
+  <string id="msg_buy_now" src="Kup teraz" />
+  <string id="msg_cancel_automatic_renewal" src="Anuluj automatyczne odnawianie" />
+  <string id="0x4E103F32" src="Anuluj zamówienie przedpremierowe" />
+  <string id="0xD444A973" src="To zamówienie przedpremierowe zostało anulowane." />
+  <string id="0xF4F5C833" src="Czy chcesz anulować to zamówienie przedpremierowe?" />
+  <string id="msg_cast" src="Obsada" />
+  <string id="0x3E0CDFAF" src="Opłata" />
+  <string id="0x376AAC43" src="" />
+  <string id="0x39193667" src="Wybierz sposób dodania funduszy." />
+  <string id="msg_city" src="Miejscowość" />
+  <string id="0x078858ED" src="" />
+  <string id="msg_confirm_kakutei" src="Potwierdzaj" />
+  <string id="msg_connect_to_network" src="Połącz z siecią" />
+  <string id="0xF6302672" src="Ta wersja usługi PlayStation®Store zawiera informacje zarówno w języku polskim, jak i angielskim. Aby kontynuować, naciśnij przycisk OK." />
+  <string id="msg_content_does_not_work" src="Zawartość nie działa" />
+  <string id="msg_content_objectionable" src="Zawartość jest nieodpowiednia" />
+  <string id="0x260BE884" src="Okres wypożyczenia tej zawartości w dniach: %1. Zawartość można jednak odtwarzać przez %2 godz. po pierwszym odtworzeniu.&#xA;Informacje szczegółowe znajdują się w Warunkach świadczenia usługi/Umowie użytkownika." />
+  <string id="0xE575FEFD" src="Kontynuuj" />
+  <string id="msg_copyright_trademark_notice" src="Uwagi o prawach autorskich i znakach towarowych" />
+  <string id="msg_country_gb_psn" src="United Kingdom" />
+  <string id="msg_country_hk_psn" src="Hong Kong" />
+  <string id="msg_country_ie_psn" src="Ireland" />
+  <string id="msg_country_jp_psn" src="Japan" />
+  <string id="msg_country_residence" src="Kraj/region zamieszkania" />
+  <string id="msg_country_sg_psn" src="Singapore" />
+  <string id="msg_country_tw_psn" src="Taiwan" />
+  <string id="msg_country_us_psn" src="United States" />
+  <string id="msg_credit_card" src="Karta kredytowa" />
+  <string id="0xB245E547" src="Aby korzystać z tej zawartości, należy najpierw zapisać na koncie informacje o rachunku.&#xA;Czy chcesz zapisać informacje o rachunku?" />
+  <string id="0xB2652B02" src="Ważna do" />
+  <string id="0x01E16B30" src="Imię i nazwisko posiadacza karty" />
+  <string id="0x0A603F1E" src="" />
+  <string id="0xED922D2E" src="Numer karty" />
+  <string id="0xE7B3A25F" src="Kod zabezpieczający kartę" />
+  <string id="0x600FCB50" src="* 3- lub 4-cyfrowy kod umieszczony na karcie" />
+  <string id="0x2D445884" src="" />
+  <string id="0x5A989DC1" src="Typ karty" />
+  <string id="msg_credits" src="Autorzy" />
+  <string id="msg_crew" src="Ekipa" />
+  <string id="0x9C634E21" src="(Reżyser)" />
+  <string id="0x64B4C559" src="(Producent)" />
+  <string id="0xB679DF99" src="(Scenarzysta)" />
+  <string id="0x7F836BAB" src="Bieżące fundusze w portfelu" />
+  <string id="msg_date" src="Data" />
+  <string id="msg_date_of_birth" src="Data urodzenia" />
+  <string id="0xB657D9B4" src="Wyczyść informacje o rachunku" />
+  <string id="0xB7BA60BA" src="Informacje o rachunku zostały wyczyszczone." />
+  <string id="msg_description" src="Opis" />
+  <string id="msg_details" src="Szczegóły" />
+  <string id="msg_download_automatically" src="Pobierz automatycznie" />
+  <string id="0x7F4A477F" src="Aby pobrać element, przejdź do obszaru [Lista pobierania]." />
+  <string id="msg_download_list" src="Lista pobierania" />
+  <string id="msg_download_vb" src="Pobierz" />
+  <string id="msg_end" src="Koniec" />
+  <string id="msg_enter_password" src="Wprowadź hasło." />
+  <string id="0x8800E40B" src="Odcinek %1" />
+  <string id="0xC5C27BF9" src="Zawartość jest niedostępna ze względu na ograniczenia wiekowe." />
+  <string id="0x5F5F9E4B" src="Aby korzystać z tej aplikacji, należy nawiązać łączność z siecią." />
+  <string id="msg_error_application_signin_required" src="Aby korzystać z tej aplikacji, należy wpisać się do sieci PlayStation™Network." />
+  <string id="0x7626CC76" src="Nie można dodać funduszy.&#xA;Zostanie przekroczona maksymalna kwota funduszy." />
+  <string id="msg_error_cannot_use_information" src="Nie można użyć wprowadzonych informacji." />
+  <string id="0x69350AA6" src="Nie można pobrać ponownie tej zawartości." />
+  <string id="0xD284CD71" src="Karta kredytowa straciła ważność.&#xA;Użyj innej karty kredytowej." />
+  <string id="0x2F91F6E4" src="Nie można pobrać zawartości.&#xA;Nie można aktywować tego systemu. Spróbuj ponownie później." />
+  <string id="0x3D47B979" src="Nie można pobrać zawartości.&#xA;Poczekaj chwilę, a następnie spróbuj ponownie pobrać zawartość. Jeśli nadal nie możesz pobrać zawartości, wybierz powiadomienia na liście powiadomień dla elementów zawartości, które nie zostały pobrane lub zainstalowane i dokończ pobieranie lub instalowanie." />
+  <string id="0xF454BE52" src="Nie można pobrać zawartości.&#xA;Następująca liczba urządzeń przenośnych obsługujących gry została już aktywowana dla tego konta: %1. Aby pobrać zawartość, należy najpierw deaktywować jedno z innych urządzeń przenośnych. Informacje szczegółowe znajdują się w podręczniku użytkownika." />
+  <string id="0x14CAE26F" src="Nie można pobrać zawartości.&#xA;Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca. Zwolnij co najmniej %1 wolnego miejsca na karcie pamięci, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0xA078FAF0" src="Nie można pobrać zawartości.&#xA;Zainstaluj aplikację lub włóż kartę PS Vita z aplikacją powiązaną z zawartością, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0xC5A15D9D" src="Nie można pobrać zawartości.&#xA;Włóż kartę PS Vita, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0xD86752E2" src="Nie można pobrać zawartości.&#xA;Włóż kartę pamięci, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0x2F828A7B" src="Nie można pobrać zawartości.&#xA;Zaktualizuj oprogramowanie systemu, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0x05429023" src="Nie można pobrać zawartości.&#xA;Następująca liczba urządzeń obsługujących PlayStation®Mobile została już aktywowana dla tego konta: %1. Aby pobrać zawartość, należy najpierw deaktywować jedno z innych urządzeń. Informacje szczegółowe znajdują się w podręczniku użytkownika." />
+  <string id="0x6E0F89DD" src="Nie można pobrać zawartości.&#xA;Następująca liczba urządzeń przenośnych obsługujących filmy wideo/muzykę została już aktywowana dla tego konta: %1. Aby pobrać zawartość, należy najpierw deaktywować jedno z innych urządzeń przenośnych. Informacje szczegółowe znajdują się w podręczniku użytkownika." />
+  <string id="0x83EC0C83" src="Nie można pobrać zawartości.&#xA;Następująca liczba urządzeń obsługujących filmy wideo/muzykę została już aktywowana dla tego konta: %1. Aby pobrać zawartość, należy najpierw deaktywować jedno z innych urządzeń. Informacje szczegółowe znajdują się w podręczniku użytkownika." />
+  <string id="0xD09E6F9D" src="Nie można pobrać zawartości.&#xA;Do pobrania zawartości jest wymagane połączenie Wi-Fi." />
+  <string id="0x77F396A2" src="Nie można zainstalować pliku." />
+  <string id="0xA07D67EF" src="Nie można zainstalować pliku.&#xA;Włóż kartę PS Vita, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0xDDB985B6" src="Dane karty kredytowej są nieprawidłowe.&#xA;Sprawdź, czy wprowadzono poprawne informacje." />
+  <string id="0x6273DCDF" src="Dane karty kredytowej w dokumentacji są nieprawidłowe.&#xA;Wprowadź prawidłowe dane karty kredytowej." />
+  <string id="0xDC2FE7CB" src="Wprowadzony kod może być niewłaściwy lub nieprawidłowy.&#xA;Sprawdź, czy wprowadzono poprawne informacje." />
+  <string id="0xC4115AB1" src="Konto nie spełnia wymagań kwalifikacyjnych do korzystania z sieci PlayStation™Network." />
+  <string id="0x079BB341" src="Nie można korzystać z sieci PlayStation™Network za pomocą tego konta.&#xA;Aby uzyskać informacje szczegółowe, odwiedź następującą witrynę internetową na komputerze PC.&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0x7398FC27" src="Hasło jest nieprawidłowe." />
+  <string id="0x34931D1D" src="Nie można pobrać zawartości.&#xA;Proces płatności za zamówienie przedpremierowe nie został ukończony. Spróbuj ponownie później.&#xA;&#xA;Jeśli w portfelu nie ma wystarczających funduszy, dodaj fundusze do portfela." />
+  <string id="0xD569869B" src="Ograniczenie dla pojedynczego zakupu wynosi %1." />
+  <string id="msg_error_purchase_game_activated_system_over" src="Nie można ukończyć zakupu.&#xA;Następująca liczba urządzeń przenośnych obsługujących gry została już aktywowana dla tego konta: %1. Aby zakupić zawartość, należy najpierw deaktywować jedno z urządzeń przenośnych. Informacje szczegółowe znajdują się w podręczniku użytkownika." />
+  <string id="0x0B9F6FA3" src="Nie można ukończyć zakupu.&#xA;Następująca liczba urządzeń obsługujących PlayStation®Mobile została już aktywowana dla tego konta: %1. Aby zakupić zawartość, należy najpierw deaktywować jedno z urządzeń. Informacje szczegółowe znajdują się w podręczniku użytkownika." />
+  <string id="0xC0D2FA55" src="Nie można ukończyć zakupu.&#xA;Następująca liczba urządzeń przenośnych obsługujących filmy wideo/muzykę została już aktywowana dla tego konta: %1. Aby zakupić zawartość, należy najpierw deaktywować jedno z urządzeń przenośnych. Informacje szczegółowe znajdują się w podręczniku użytkownika." />
+  <string id="0x40299134" src="Nie można ukończyć zakupu.&#xA;Następująca liczba urządzeń obsługujących filmy wideo/muzykę została już aktywowana dla tego konta: %1. Aby zakupić zawartość, należy najpierw deaktywować jedno z urządzeń. Informacje szczegółowe znajdują się w podręczniku użytkownika." />
+  <string id="0x3498373E" src="Nie można użyć danych tej karty kredytowej do innych kont." />
+  <string id="0x72A0AEA5" src="Nie można zaktualizować danych karty kredytowej.&#xA;Sprawdź zapisane informacje i stan karty kredytowej, a następnie spróbuj ponownie za kilka dni." />
+  <string id="0x1AB1F233" src="Nie można wykonać operacji za pomocą tego konta (konta podrzędnego). Należy poprosić o to właściciela powiązanego konta głównego.&#xA;&#xA;＜Uwaga dla rodzica lub opiekuna＞&#xA;Jeśli nie znasz hasła do konta podrzędnego, zapisz się do konta głównego z systemu PS3™ lub następującej witryny internetowej z komputera PC, a następnie zresetuj hasło konta podrzędnego.&#xA;https://store.playstation.com/login.gvm" />
+  <string id="msg_error_select_content_eligibility" src="W tej chwili nie można wybrać tego materiału." />
+  <string id="0xD6E95551" src="Nie można sfinalizować zakupu.&#xA;Osiągnięto miesięczny limit wydatków dla tego konta.&#xA;&#xA;Limit wydatków: %1&#xA;Kwota wykorzystana: %2" />
+  <string id="0x57C1B47D" src="Z 1 kontem głównym można powiązać tylko do 6 kont podrzędnych." />
+  <string id="0x435D36BE" src="Zawartość jest niedostępna dla Twojego konta." />
+  <string id="0x37764D74" src="Te materiały są dostępne tylko dla członków społeczności PlayStation®Plus.&#xA;&#xA;Zapisz się do społeczności PlayStation®Plus, aby cieszyć się licznymi korzyściami wynikającymi z członkostwa." />
+  <string id="0x5E3B4CBE" src="Oczekiwana data automatycznego pobierania:" />
+  <string id="0xBCE5BE8B" src="Oczekiwana data pobrania opłaty z portfela:" />
+  <string id="0xC45CA07B" src="Planowana data udostępnienia gry:" />
+  <string id="0x010D881C" src="Nie udostępnij" />
+  <string id="0x9EC72C80" src="Udostępnij" />
+  <string id="msg_first_name" src="Imię" />
+  <string id="msg_free" src="Bezpłatne" />
+  <string id="msg_fullscreen" src="Pełny ekran" />
+  <string id="msg_funding_amount" src="Kwota funduszy" />
+  <string id="0x1F0C5D21" src="Czy chcesz dodać %1 do portfela za pomocą karty kredytowej?&#xA;&#xA;%2 %3" />
+  <string id="0x5A7F2138" src="Fundusze zostały dodane do portfela." />
+  <string id="msg_genre" src="Gatunek" />
+  <string id="msg_get_now" src="Pobierz teraz" />
+  <string id="0x7BBA1B64" src="Aby wysłać zgłoszenie, musisz przeczytać i zaakceptować następujące warunki." />
+  <string id="0x32A6B7E9" src="Po przeczytaniu informacji powyżej uważam, że ta aplikacja zawiera nieodpowiednią zawartość." />
+  <string id="0x10580612" src="Nie można pobrać zawartości" />
+  <string id="0x228A3C83" src="Nie można prawidłowo odtworzyć zawartości" />
+  <string id="0x687DDEF0" src="Inne" />
+  <string id="0xBC6B4833" src="Nie można zainstalować zawartości" />
+  <string id="0x8513F0CB" src="Zawartość zawiesza się" />
+  <string id="0x8BF3B791" src="Nie można pobrać lub zainstalować zawartości dodatkowej" />
+  <string id="0x53F84741" src="Zawartość dodatkowa zawiesza się" />
+  <string id="0xE1A6F49F" src="Nie można pobrać zawartości użytkownika" />
+  <string id="0xBE50095F" src="Zawartość użytkownika zawiesza się" />
+  <string id="0x32418721" src="Dźwięk nie działa poprawnie" />
+  <string id="0x745321F7" src="Nie można prawidłowo obsługiwać zawartości" />
+  <string id="0x1389D0DF" src="Zgłoś problem, podając informacje, jak go zweryfikować." />
+  <string id="0x2C9347C4" src="Użyj tego formularza do zgłoszenia zawartości, którą uważasz za nieodpowiednią." />
+  <string id="0xBF792AE6" src="Do swojego zgłoszenia dołącz opis, jak zweryfikować problem." />
+  <string id="0xC8C11892" src="Nie używaj tego formularza, aby zgłosić, że pobrana zawartość nie działa. Zamiast tego użyj [Zawartość nie działa]." />
+  <string id="0xB5070030" src="Nie używaj tego formularza do przesyłania ogólnych uwag lub opinii na temat pobranej zawartości." />
+  <string id="0x6C96C9AB" src="Nie używaj tego formularza do zgłaszania nieodpowiedniej kategorii wiekowej zawartości. Skontaktuj się bezpośrednio z wydawcą lub organem kategoryzującym." />
+  <string id="0x830855FB" src="Nie umieszczaj w zgłoszeniu żadnych danych osobowych." />
+  <string id="0x85E7CD36" src="Po otrzymaniu zgłoszenia Sony Interactive Entertainment sprawdzi je i podejmie odpowiednie działania. Sony Interactive Entertainment może nie kontaktować się z Tobą w sprawie zgłoszenia." />
+  <string id="0x5D007A47" src="Fałszywe zgłoszenia i nadużycia formularza stanowią złamanie Warunków świadczenia usługi." />
+  <string id="0x9DADA390" src="Wybierz konkretny powód." />
+  <string id="msg_hd" src="HD" />
+  <string id="msg_health_warnings" src="Ostrzeżenia dotyczące zdrowia" />
+  <string id="msg_language" src="Język" />
+  <string id="msg_language_cn" src="Chiński" />
+  <string id="msg_language_cn_s" src="Chiński - uproszczony" />
+  <string id="msg_language_cn_t" src="Chiński - tradycyjny" />
+  <string id="msg_language_de" src="Niemiecki" />
+  <string id="msg_language_dk" src="Duński" />
+  <string id="msg_language_en" src="Angielski" />
+  <string id="msg_language_es" src="Hiszpański" />
+  <string id="msg_language_fi" src="Fiński" />
+  <string id="msg_language_fr" src="Francuski" />
+  <string id="msg_language_it" src="Włoski" />
+  <string id="msg_language_jp" src="Japoński" />
+  <string id="msg_language_kr" src="Koreański" />
+  <string id="msg_language_nl" src="Holenderski" />
+  <string id="msg_language_no" src="Norweski" />
+  <string id="msg_language_pl" src="Polski" />
+  <string id="msg_language_pt" src="Portugalski" />
+  <string id="msg_language_ru" src="Rosyjski" />
+  <string id="msg_language_se" src="Szwedzki" />
+  <string id="msg_last_name" src="Nazwisko" />
+  <string id="0x2F4002D8" src="Korekta salda" />
+  <string id="0x357808F2" src="Przelew do portfela" />
+  <string id="0x3959F2AD" src="Anulowano" />
+  <string id="0xD1DABECE" src="Refundowanie" />
+  <string id="0xDD9BD11D" src="Opłata" />
+  <string id="0x00736CF7" src="Zwrot opłaty" />
+  <string id="0xE21B3FF3" src="Zamówienie zakupu" />
+  <string id="0xC4C24965" src="Zamówienie przedpremierowe" />
+  <string id="0x73489B40" src="Kod promocyjny" />
+  <string id="0xC33B8749" src="Kredyt dostawcy" />
+  <string id="0xAFC20B03" src="Karta do PlayStation™Network" />
+  <string id="0x6BF16CC9" src="Płatność za pomocą portfela" />
+  <string id="0xD74D5D1F" src="Zwrot do portfela" />
+  <string id="0xB5E543A9" src="Skontaktuj się z nami/Polityka prywatności/Warunki świadczenia usługi/Ostrzeżenia dotyczące zdrowia" />
+  <string id="0xE7CA5B11" src="Długość" />
+  <string id="msg_lookup_postal_code_jp_kr" src="" />
+  <string id="0x85B820BB" src="" />
+  <string id="0xD5728300" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca.&#xA;Aby pobrać tę zawartość, potrzeba co najmniej %1 więcej miejsca.&#xA;&#xA;Jeśli przejdziesz do trybu edycji na ekranie głównym, możesz usunąć nieużywane aplikacje. Przed usunięciem aplikacji można skopiować je do systemu PS3™ lub komputera PC przy użyciu programu [Menedżer zawartości]." />
+  <string id="msg_minutes_variable" src="Minut: %1" />
+  <string id="msg_name" src="Nazwa" />
+  <string id="msg_next" src="Dalej" />
+  <string id="0x24E19407" src="Następna data automatycznego odnowienia" />
+  <string id="0x0F4DD10B" src="Ta zawartość może nie być jeszcze dostępna w sprzedaży lub już nie jest dostępna w sprzedaży." />
+  <string id="0x86A8C1AB" src="Brak elementów zawartości." />
+  <string id="msg_no_history" src="Brak historii." />
+  <string id="msg_no_hyphens_required" src="* Łączniki nie są wymagane" />
+  <string id="0xF4DC83C7" src="" />
+  <string id="msg_no_ratings" src="Brak ocen" />
+  <string id="0x64B14CFF" src="Nie można pobrać." />
+  <string id="0xB7548437" src="Nie można pobrać za pomocą tego systemu." />
+  <string id="0x45CFEAE2" src="Oceny: 1" />
+  <string id="msg_one_result" src="Wyniki: 1" />
+  <string id="0x719E4273" src="" />
+  <string id="0x9CF72ABD" src="" />
+  <string id="0x2B54F0C3" src="" />
+  <string id="0x71D208BA" src="" />
+  <string id="0x26E1F733" src="Chwilowo akceptujemy tylko zamówienia przedpremierowe." />
+  <string id="msg_options" src="Opcje" />
+  <string id="msg_own" src="Własne" />
+  <string id="msg_pages" src="Strony" />
+  <string id="msg_pc_security" src="Zabezpieczenia" />
+  <string id="msg_playing_time" src="Czas odtwarzania" />
+  <string id="0xB6B8BFBB" src="Wybierz" />
+  <string id="0x8D4166C2" src="Ta wersja sklepu PlayStation®Store będzie wyświetlana po angielsku. Jeżeli chcesz uzyskać dostęp do polskiej wersji PlayStation®Store, przejdź do strony głównej, wybierz [Settings] &gt; [PlayStation™Network] &gt; [Account Information], a następnie zmień ustawienia językowe na polski. Aby przejść do wersji angielskiej, naciśnij OK." />
+  <string id="msg_postal_code" src="Kod pocztowy" />
+  <string id="msg_pp" src="Polityka prywatności" />
+  <string id="0x392F32DC" src="Zamówienie przedpremierowe" />
+  <string id="0xF0C10BDE" src="Przygotowywanie do pobierania...&#xA;Czekaj." />
+  <string id="msg_ps_store" src="PS Store" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x202DD141" src="Karta do PlayStation™Network" />
+  <string id="0x6471E28F" src="Dla tej karty do PlayStation™Network jest dostępna kwota %1.&#xA;Czy chcesz dodać te fundusze do portfela?" />
+  <string id="0xEF8B3350" src="Twoje hasło jest nieważne.&#xA;Wymagana jest zmiana hasła." />
+  <string id="0x5B7A0FB6" src="PlayStation®Plus" />
+  <string id="0x92C4ADAE" src="Jeśli zapiszesz się do społeczności PlayStation®Plus, uzyskasz możliwość kupienia tych materiałów w następującej cenie specjalnej." />
+  <string id="msg_publish_story_to_facebook" src="Publish Story to Facebook?" />
+  <string id="0x5DFB7C26" src="Czy chcesz opublikować na Facebooku informację o ocenionym produkcie?" />
+  <string id="msg_published" src="Opublikowano" />
+  <string id="msg_purchase_at_retail_price" src="Kup w cenie detalicznej" />
+  <string id="msg_pw_notice12_short" src="* Powinno zawierać co najmniej osiem znaków, w tym litery i cyfry" />
+  <string id="msg_rate_info" src="Ocena materiału przez przypisanie odpowiedniej liczby gwiazdek.&#xA;Im więcej gwiazdek, tym lepsza ocena." />
+  <string id="0x539B5795" src="Zakupienie materiału pozwoli Ci na jego ocenę." />
+  <string id="0x855117E3" src="Oceń" />
+  <string id="0x9365FE29" src="Czy chcesz opublikować ocenę tej zawartości jako aktywność?&#xA;Jeśli tak, zostanie ona udostępniona grupie graczy ustawionej w obszarze [Ustawienia] &gt; [PlayStation™Network] &gt; [Ustawienia prywatności]." />
+  <string id="msg_reason" src="Powód" />
+  <string id="msg_redeem_codes" src="Realizacja kodów" />
+  <string id="0x3ABC67C1" src="System jest połączony przy użyciu sieci telefonii komórkowej.&#xA;Nie możesz pobrać zawartości o wielkości %1 lub więcej do momentu nawiązania przez system połączenia Wi-Fi. Pobieranie rozpocznie się automatycznie po nawiązaniu połączenia Wi-Fi.&#xA;Czy chcesz kontynuować?" />
+  <string id="0x8A5918D1" src="Wprowadź numer karty do PlayStation™Network lub kod promocyjny." />
+  <string id="0x0B97087B" src="Korzystanie z tej pozycji podlega postanowieniom określonym w dokumencie Warunki świadczenia usługi oraz warunkom promocji.&#xA;Przed rozpoczęciem korzystania z zawartości należy przeczytać &quot;Ostrzeżenia dotyczące zdrowia&quot;." />
+  <string id="msg_released" src="Wydano" />
+  <string id="msg_remaining" src="Pozostało" />
+  <string id="msg_rent" src="Wypożyczone" />
+  <string id="msg_rent_now" src="Wypożycz teraz" />
+  <string id="msg_report_inappropriate_content" src="Zgłoś jako nieodpowiednią zawartość" />
+  <string id="0xA9BB0109" src="Ta zawartość zostanie przez Ciebie zgłoszona firmie Sony Interactive Entertainment jako nieodpowiednia." />
+  <string id="0xD4A29472" src="Raport został przesłany do firmy Sony Interactive Entertainment." />
+  <string id="msg_report_vb" src="Zgłoś" />
+  <string id="msg_require_password_at_checkout" src="Wymagaj hasła przy dokonywaniu płatności" />
+  <string id="0x00ABEB1E" src="To ustawienie dotyczy tylko konta użytkownika (konta głównego)." />
+  <string id="msg_restart_automatic_renewal" src="Uruchom ponownie automatyczne odnawianie" />
+  <string id="msg_retail_price" src="Cena detaliczna" />
+  <string id="msg_retry_vb" src="Spróbuj ponownie" />
+  <string id="msg_sd" src="SD" />
+  <string id="msg_search" src="Wyszukaj" />
+  <string id="0x9C496FAE" src="Sezon: %1" />
+  <string id="0xD6AD5C0A" src="Wybierz kwotę funduszy do dodania." />
+  <string id="0xFE244A86" src="Wybierz produkty" />
+  <string id="0x541FC4C4" src="Wybierz produkt" />
+  <string id="0x77E106CA" src="Wybierz powód zażalenie." />
+  <string id="0x6E403FA0" src="Lista usług" />
+  <string id="0x01C19689" src="Stan" />
+  <string id="0x4463D98B" src="Zakończone" />
+  <string id="0x463731D1" src="W użyciu" />
+  <string id="0xABBD2537" src="W użyciu (bez automatycznego odnawiania)" />
+  <string id="0x1F7765CE" src="Data" />
+  <string id="0x03906C9D" src="Opis" />
+  <string id="msg_sign_in" src="Wpisz się" />
+  <string id="msg_signin_id" src="Identyfikator wpisu" />
+  <string id="msg_size" src="Rozmiar" />
+  <string id="msg_start" src="Początek" />
+  <string id="msg_start_vb" src="Rozpocznij" />
+  <string id="msg_starts" src="Rozpoczęcie" />
+  <string id="msg_state" src="Stan/Województwo" />
+  <string id="msg_state_hk" src="" />
+  <string id="msg_state_tw" src="" />
+  <string id="0x62AE4001" src="Sklep PlayStation®Store, do którego dostęp jest BEZPŁATNY*, to jedyne miejsce, w którym można pobrać nowe, wyjątkowe gry, dodatki do gier, zwiastuny oraz DARMOWE wersje demo gier. Odwiedź już dziś sklep PlayStation®Store, w którym znajdziesz wiele dodatkowych elementów do systemu PS Vita.&#xA;* Wymagane jest połączenie z Internetem." />
+  <string id="0x53D5C0D9" src="" />
+  <string id="msg_store_game" src="Gra" />
+  <string id="msg_store_video" src="Wideo" />
+  <string id="msg_subscription" src="Subskrypcja" />
+  <string id="msg_subtitles" src="Napisy" />
+  <string id="msg_system_software_update_required" src="Należy zaktualizować oprogramowanie systemu." />
+  <string id="0xC4DA12FC" src="" />
+  <string id="msg_tosua" src="Warunki świadczenia usługi i Umowa użytkownika" />
+  <string id="msg_transaction_history" src="Historia transakcji" />
+  <string id="msg_transaction_management" src="Zarządzanie transakcjami" />
+  <string id="msg_transaction_number" src="Numer transakcji" />
+  <string id="msg_transaction_type" src="Typ transakcji" />
+  <string id="0x200E802D" src="" />
+  <string id="msg_update_system_software" src="Aktualizuj oprogramowanie systemu" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_exclusive" src="%1 Exclusive" />
+  <string id="msg_variable_ratings" src="Oceny: %1" />
+  <string id="msg_variable_results" src="Wyniki: %1" />
+  <string id="msg_wallet" src="Portfel" />
+  <string id="msg_widescreen" src="Panoramiczny" />
+  <string id="msg_you_may_like" src="Zobacz także" />
+</stringset>

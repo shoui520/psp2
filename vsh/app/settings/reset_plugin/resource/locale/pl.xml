@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Ułatwienia dostępu" />
+  <string id="msg_accessories" src="Urządzenia" />
+  <string id="msg_back" src="Wstecz" />
+  <string id="msg_clear_learning_dictionary" src="Wyczyść słownik autodydaktyczny" />
+  <string id="msg_clear_learning_dictionary_conf" src="Jeśli wyczyścisz słownik autodydaktyczny, wyrazy dodane automatycznie podczas pisania przez ten system zostaną usunięte." />
+  <string id="msg_clear_vb" src="Wyczyść" />
+  <string id="msg_close_applications_conf" src="System zamknie wszystkie używane aplikacje.&#xA;Czy chcesz kontynuować?" />
+  <string id="msg_date_time" src="Data i godzina" />
+  <string id="0xE42FC6C5" src="Deaktywacja ukończona." />
+  <string id="msg_error_clear_learning_dictionary" src="Nie można wyczyścić słownika autodydaktyczny." />
+  <string id="msg_error_format" src="Nie można sformatować." />
+  <string id="0xD74FBAA8" src="Nie można sformatować.&#xA;System zostanie ponownie uruchomiony." />
+  <string id="msg_error_no_mc" src="Nie włożono karty pamięci." />
+  <string id="msg_error_restore" src="Nie można przywrócić." />
+  <string id="msg_format_mc" src="Formatuj kartę pamięci" />
+  <string id="0xBFC9F606" src="Wszystkie dane na karcie pamięci zostaną usunięte.&#xA;Czy na pewno chcesz kontynuować?" />
+  <string id="0x5246DD9E" src="Podczas formatowania wszystkie dane przechowywane na karcie pamięci zostaną usunięte." />
+  <string id="msg_format_restore" src="Format" />
+  <string id="msg_format_vb" src="Format" />
+  <string id="0xDBCD0C43" src="Formatowanie ukończone.&#xA;System zostanie ponownie uruchomiony." />
+  <string id="0xA5B3C266" src="Formatowanie...&#xA;Nie wyjmuj karty pamięci ani nie wyłączaj systemu." />
+  <string id="msg_home_screen" src="Ekran główny" />
+  <string id="msg_internal_memory_card" src="Wewnętrzna karta pamięci" />
+  <string id="msg_language" src="Język" />
+  <string id="msg_learning_dictionary_cleared" src="Słownik autodydaktyczny został wyczyszczony." />
+  <string id="msg_location_data" src="Dane lokalizacji" />
+  <string id="msg_network" src="Sieć" />
+  <string id="msg_next" src="Dalej" />
+  <string id="msg_notifications" src="Powiadomienia" />
+  <string id="msg_parental_controls" src="Kontrola rodzicielska" />
+  <string id="msg_pc_security" src="Zabezpieczenia" />
+  <string id="msg_power_saving_settings" src="Ustawienia oszczędzania energii" />
+  <string id="0x796596DB" src="Wymienna karta pamięci" />
+  <string id="msg_restart_system" src="System zostanie ponownie uruchomiony." />
+  <string id="msg_restore_settings" src="Przywróć ustawienia" />
+  <string id="msg_restore_settings_conf" src="Zostaną przywrócone wartości domyślne ustawień.&#xA;Czy na pewno chcesz kontynuować?" />
+  <string id="msg_restore_settings_info" src="Jeśli przywrócisz ustawienia, zostaną przywrócone wartości domyślne następujących ustawień." />
+  <string id="msg_restore_system" src="Przywróć system" />
+  <string id="msg_restore_system_conf" src="Zostaną przywrócone wartości domyślne ustawień, a wszystkie dane przechowywane w pamięci masowej systemu zostaną usunięte.&#xA;Czy na pewno chcesz kontynuować?" />
+  <string id="0x36194D69" src="Ten system został aktywowany za pomocą konta w sieci Sony Entertainment Network. Jeśli go przywrócisz, nie będzie można później deaktywować tego systemu.&#xA;&#xA;Czy chcesz deaktywować system przed rozpoczęciem przywracania?" />
+  <string id="msg_restore_system_info" src="Jeśli przywrócisz system, zostaną przywrócone wartości domyślne ustawień, a wszystkie dane przechowywane w pamięci masowej systemu zostaną usunięte." />
+  <string id="msg_restore_vb" src="Przywróć" />
+  <string id="0x635CAC6F" src="Przywracanie ukończone.&#xA;Czy chcesz również sformatować kartę pamięci?" />
+  <string id="msg_restored_restart_system" src="Przywracanie ukończone.&#xA;System zostanie ponownie uruchomiony." />
+  <string id="msg_restoring_notice" src="Przywracanie...&#xA;Nie wyłączaj systemu." />
+  <string id="msg_sound_display" src="Dźwięk i ekran" />
+  <string id="msg_start_screen" src="Ekran początkowy" />
+  <string id="msg_system" src="System" />
+  <string id="msg_theme_background" src="Motyw i tło" />
+</stringset>

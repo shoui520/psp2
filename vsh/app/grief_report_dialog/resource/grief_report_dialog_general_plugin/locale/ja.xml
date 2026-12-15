@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8E721668" src="このプレーヤーをブロックすると、このプレーヤーからのメッセージを受け取れなくなります。&#xA;よろしいですか？" />
+  <string id="0x0CF0F42C" src="このプレーヤーをブロックすると、このプレーヤーがフレンドから外されます。またこのプレーヤーからのメッセージを受け取れなくなります。&#xA;よろしいですか？" />
+  <string id="0x7ADF35E4" src="問題をソニー・インタラクティブエンタテインメントに報告します。&#xA;虚偽のある報告をされた場合は、お客様のSony Entertainment NetworkアカウントでのPlayStation™Networkへのアクセスが禁止もしくは一時的に停止される可能性があります。&#xA;&#xA;以下をよくお読みの上、[OK]を選んでください。" />
+  <string id="0x4B8DC85E" src="ブロックできませんでした。" />
+  <string id="0x78A2D8E3" src="これ以上のプレーヤーをブロックできません。" />
+  <string id="msg_from" src="差出人" />
+  <string id="0xB332D6A7" src="お客様は、PlayStation™Networkの利用規約に違反して不適切な行為をしているユーザーをソニー・インタラクティブエンタテインメント(以下、&quot;SIE&quot;といいます)に報告することができます。お寄せいただいた情報により、PlayStation™Networkの利用規約に記載されている「コミュニティー行動規範」への違反をSIEが認めた場合は、SIEにて適切な措置をとることができるものとします。「コミュニティー行動規範」に違反していない場合は、報告しないでください。もし虚偽の内容を報告された場合、お客様のSony Entertainment NetworkアカウントでのPlayStation™Networkへのアクセスが禁止もしくは一時的に停止される可能性があります。SIEは、特定の報告についての対応状況や対応結果を特定の個人に公開することはありません。また、お寄せいただいた報告への返信はいたしません。あらかじめご了承ください。" />
+  <string id="0xE37B2EBD" src="* メッセージに添付されているファイルもSIEに送信されます。" />
+  <string id="0xE2971D26" src="暴力的表現" />
+  <string id="0x78063ED0" src="SIE従業員またはサービス運営スタッフになりすます行為" />
+  <string id="0x9DE3773C" src="他のユーザーになりすます行為" />
+  <string id="0x87E6FAC1" src="不適切なオンラインIDやオンラインネーム" />
+  <string id="0xAFC0895E" src="他人のSony Entertainment Network情報または個人情報を、聞き出そうとする行為" />
+  <string id="0x5958D05D" src="セクシャル・ハラスメント" />
+  <string id="0x4B48FADE" src="薬物の使用・頒布等の助長" />
+  <string id="0x93EE28EE" src="罵りや悪態" />
+  <string id="0x0BC66AE0" src="差別 (性別、人種、民族、宗教)" />
+  <string id="0x409EC58D" src="いじめやハラスメント" />
+  <string id="0x3C10B2CF" src="広告、勧誘、宣伝といった商業行為" />
+  <string id="0xE7954BD9" src="名誉毀損" />
+  <string id="0x8AA9E346" src="著作権、商標権等の権利侵害" />
+  <string id="0xDDA742F6" src="ソニー・インタラクティブエンタテインメントに報告しました。" />
+  <string id="0x130C411B" src="ソニー・インタラクティブエンタテインメントに報告しました。&#xA;&#xA;%1さんをブロックしますか？" />
+  <string id="0x55DCBF44" src="プライバシーポリシー / 利用規約" />
+  <string id="0xA1752B6E" src="オンラインIDが見つかりませんでした。" />
+  <string id="0xB6B8BFBB" src="選んでください" />
+  <string id="msg_reason" src="理由" />
+  <string id="msg_received" src="受信日" />
+  <string id="msg_report_vb" src="報告" />
+  <string id="0x77E106CA" src="報告の理由を選んでください。" />
+</stringset>

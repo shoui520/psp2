@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_auto_upload" src="自動上傳保存資料" />
+  <string id="msg_auto_upload_info" src="每天會將已更新的保存資料自動上傳至線上儲存空間一次。若連線至線上儲存空間時，您正在使用應用程式，可能會無法完成上傳。&#xA;若要啟用此機能，請進入主頁畫面的[設定] &gt; [PlayStation™Network] &gt; [自動更新設定]啟用[將保存資料上傳至線上儲存空間]。" />
+  <string id="0x54749B26" src="為了啟用此記憶卡的[自動上傳保存資料]，需立即將保存資料上傳至線上儲存空間。&#xA;確定要繼續嗎？" />
+  <string id="msg_cancel_copy_conf" src="確定要取消複製嗎？" />
+  <string id="0xEAC623C8" src="正使用行動網路連線。&#xA;若要傳送檔案較大的內容，建議您使用Wi-Fi傳送。" />
+  <string id="msg_copy_conf" src="確定要複製保存資料嗎？" />
+  <string id="0xFA5A0133" src="將目前選擇的內容複製至線上儲存空間。" />
+  <string id="0x1E07F787" src="將目前選擇的內容複製至本主機。" />
+  <string id="msg_copying" src="複製中……" />
+  <string id="0x2F2CEEC7" src="下載保存資料" />
+  <string id="msg_download_vb" src="下載" />
+  <string id="msg_eligible" src="有權" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="電池的剩餘充電量已逐漸降低。&#xA;建議連接交流電轉換器充電後，再進行此項操作。" />
+  <string id="0xA56B2FDB" src="無法與線上儲存空間連線。" />
+  <string id="0x7DB2ECAB" src="無法複製內容。" />
+  <string id="0xDA61CA71" src="無法複製以下內容。" />
+  <string id="msg_error_copy_some_content_items" src="無法複製部分內容。" />
+  <string id="0x45CEF25C" src="未插入PS Vita卡。" />
+  <string id="0xE4F4362F" src="線上儲存空間的可用容量不足。&#xA;尚需準備%1以上的可用容量。" />
+  <string id="0x0F5F3AC8" src="無法複製。&#xA;已超過線上儲存空間可保存的內容數量上限。" />
+  <string id="0xF022D7C1" src="若要執行此操作，需先將記憶卡插入本主機。" />
+  <string id="0xEC1A6BD0" src="無法啟用[自動上傳保存資料]。" />
+  <string id="0x78B7633F" src="可進行以下操作。" />
+  <string id="0xB6A0A693" src="PS Vita卡" />
+  <string id="msg_hint" src="提示" />
+  <string id="msg_history_application_in_use" src="曾使用應用程式。" />
+  <string id="msg_ineligible" src="無權" />
+  <string id="msg_location" src="位置" />
+  <string id="msg_mc" src="記憶卡" />
+  <string id="msg_mc_full_variable_freespace" src="記憶卡的可用容量不足。&#xA;尚需準備%1以上的可用容量。" />
+  <string id="msg_minutes_left_variable" src="剩下 %1分鐘" />
+  <string id="0x98F0A155" src="此保存資料的應用程式可能尚未安裝，或未插入應用程式的PS Vita卡。" />
+  <string id="msg_no_gc_this_application" src="未插入此應用程式的PS Vita卡。" />
+  <string id="msg_online_storage" src="線上儲存空間" />
+  <string id="0xBE40B4E8" src="確定要覆寫保存資料嗎？" />
+  <string id="0xA73DD8A2" src="本主機的保存資料可能已毀損。&#xA;確定要使用此保存資料覆寫嗎？" />
+  <string id="0xFB153C13" src="進行此操作時會結束應用程式。&#xA;確定要繼續嗎？" />
+  <string id="0x75BC4D56" src="PS Vita" />
+  <string id="0x7A7A76A2" src="PS TV" />
+  <string id="0xAA1E51B1" src="由此可簡單進入線上儲存空間。線上儲存空間為PlayStation®Plus會員專用機能。" />
+  <string id="msg_saveddata_copy_not_allowed" src="此保存資料禁止複製。" />
+  <string id="msg_saveddata_other_player_owns" src="此為其他玩者的保存資料。" />
+  <string id="0xAB1B87A7" src="此保存資料為以下的應用程式所使用。一旦複製，即會覆寫這些應用程式的保存資料。" />
+  <string id="msg_seconds_left_variable" src="剩下 %1秒" />
+  <string id="msg_size" src="檔案大小" />
+  <string id="0x2CA92B34" src="一次傳送的內容若合計大小在%1以上，需以Wi-Fi連線。" />
+  <string id="msg_trophy_earning" src="獲得獎盃" />
+  <string id="0x3AEA820A" src="啟用[自動上傳保存資料]" />
+  <string id="msg_updated" src="更新日" />
+  <string id="msg_upload" src="上傳" />
+  <string id="msg_upload_saveddata" src="上傳保存資料" />
+  <string id="msg_uploaded" src="上傳日" />
+</stringset>

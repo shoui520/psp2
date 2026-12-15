@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="0x1FC6A513" version="0.1" type="normal">
+  <pagetable>
+    <page id="0x5EC07D6B">
+      <group id="0x98C75D06">
+        <layout_hint id="0x4A875668" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+      </group>
+    </page>
+    <page id="0xB1FEBCED">
+      <group id="0x45FAFB14">
+        <layout_hint id="0x371D0CA0" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        <plane id="0x2D492C7E" style="0x44311758" texture="0x758F4D31">
+          <layout_hint id="0x589AF9FA" pos="-450, -16, 0" size="60, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0xCC7AE97F" style="0x44311758" texture="0x6E8415EF">
+            <layout_hint id="0x875DE3DE" pos="-6, 204, 0" size="72, 104, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x51AC33FC" style="0x9C6F66CF" texture="0xF8461E25">
+            <layout_hint id="0x9A08B046" pos="18, -52, 0" size="24, 408, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x5B3DDB42" style="0x44311758" texture="0xA5FD06B7">
+            <layout_hint id="0xE979F8D9" pos="-6, 216, 0" size="72, 104, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x0BFC1F07" style="0x44311758" texture="0x83CC8500">
+            <layout_hint id="0x56F894E9" pos="42, 0, 0" size="24, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x811F5152" style="0x97457196" texture="0x0676FB2D">
+            <layout_hint id="0x7871AFA4" pos="54, -32, 0" size="888, 448, 0" rot="0, 0, 0" alpha="1" align="1, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x809A1EDA" style="0x44311758" texture="0x32A52E16">
+            <layout_hint id="0x430DD554" pos="30, 0, 0" size="24, 512, 0" rot="0, 0, 0" alpha="1" align="1, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0xB7BB95C4" style="0x54C8FDC8" texture="0xE66D43AF">
+            <layout_hint id="0x5DD65E64" pos="54, 224, 0" size="888, 64, 0" rot="0, 0, 0" alpha="1" align="1, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <plane id="0x1E8BBB7B" style="0xC6906491">
+              <layout_hint id="0x6B7E0A85" pos="0, -16, 0" size="888, 1, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </plane>
+          </plane>
+          <plane id="0x2178767F" style="0xA946EC37">
+            <layout_hint id="0x3F88053F" pos="450, 0, 0" size="960, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+        </plane>
+      </group>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane id="0x44311758" color="1, 1, 1, 1" planeobj="0x49931184">
+      <planeobj id="0x49931184" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+    </style_plane>
+    <style_plane id="0x9C6F66CF" color="1, 1, 1, 1" planeobj="0x0530B0AC">
+      <planeobj id="0x0530B0AC" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 17" />
+    </style_plane>
+    <style_plane id="0x97457196" color="1, 1, 1, 1" planeobj="0x02364EDB">
+      <planeobj id="0x02364EDB" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 55.5, 28" />
+    </style_plane>
+    <style_plane id="0x54C8FDC8" color="1, 1, 1, 1" planeobj="0xC3762AFD">
+      <planeobj id="0xC3762AFD" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.00900996, 1, 1.00901" />
+    </style_plane>
+    <style_plane id="0xC6906491" color="0.8, 0.752941, 0.733333, 1" />
+    <style_plane id="0xA946EC37" color="0, 0, 0, 0.3" />
+  </styletable>
+  <texturetable>
+    <texture id="0x758F4D31" type="texture/gim" src="texture/0x758F4D31.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x6E8415EF" type="texture/gim" src="texture/0x6E8415EF.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xF8461E25" type="texture/gim" src="texture/0xF8461E25.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xA5FD06B7" type="texture/gim" src="texture/0xA5FD06B7.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x83CC8500" type="texture/gim" src="texture/0x83CC8500.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x0676FB2D" type="texture/gim" src="texture/0x0676FB2D.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x32A52E16" type="texture/gim" src="texture/0x32A52E16.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xE66D43AF" type="texture/gim" src="texture/0xE66D43AF.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xCD79ABDC" type="texture/gim" src="texture/0xCD79ABDC.gim" compress="on" />
+    <texture id="0x20BD1E15" type="texture/gim" src="texture/0x20BD1E15.gim" compress="on" />
+    <texture id="0xF58ADA0F" type="texture/gim" src="texture/0xF58ADA0F.gim" compress="on" />
+    <texture id="0xC0EAA94B" type="texture/gim" src="texture/0xC0EAA94B.gim" compress="on" />
+  </texturetable>
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <templatetable />
+  <sounddatatable />
+  <filetable />
+</resource>

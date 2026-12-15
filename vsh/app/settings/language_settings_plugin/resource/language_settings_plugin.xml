@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <styletable>
+    <style_text_box id="style_textbox" sound="_common_sound_text_box" bottom_margin="14" glowobj="glowobj" left_margin="20" planeobj="planeobj" right_margin="20" textobj="textobj" top_margin="14">
+      <planeobj id="planeobj" texture0="_common_texture_text_box" />
+      <planeobj id="glowobj" blend="2" texture0="_common_texture_checkbox_textbox_glow" />
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="0" align_y="1" ellipsis="0" font_size="28" line_pitch="40" word_wrap="1" />
+    </style_text_box>
+    <style_button id="style_term_list_item_button" bg_obj="bgobj" glow_obj="glowobj">
+      <planeobj id="bgobj" texture0="0x4D202CA5" />
+      <planeobj id="glowobj" blend="2" texture0="0x2F03AD1C" />
+    </style_button>
+    <style_text id="style_term_list_item_label" planeobj="planeobj" textobj="textobj">
+      <planeobj id="planeobj" color="0, 0, 0, 0" />
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="0" align_y="1" ellipsis="1" font_size="28" />
+    </style_text>
+    <style_text id="0x6A58EEE7" planeobj="planeobj" textobj="textobj">
+      <planeobj id="planeobj" color="0, 0, 0, 0" />
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="0" align_y="1" ellipsis="0" font_size="28" line_pitch="40" word_wrap="1" />
+    </style_text>
+  </styletable>
+  <texturetable>
+    <texture id="filelist_texture_common_loading" type="texture/gim" src="texture/filelist_texture_common_loading.gim" compress="on" />
+    <texture id="filelist_texture_common_shadow" type="texture/gim" src="texture/filelist_texture_common_shadow.gim" compress="on" div_mode="3x3" />
+    <texture id="0x4D202CA5" type="texture/gim" src="texture/0x4D202CA5.gim" compress="on" div_mode="3x1" div_ratio_h="0.49" margin_h="1" margin_v="1" />
+    <texture id="0x2F03AD1C" type="texture/gim" src="texture/0x2F03AD1C.gim" compress="on" div_mode="3x1" div_ratio_h="0.49" margin_h="1" margin_v="1" />
+  </texturetable>
+  <pagetable />
+  <templatetable>
+    <template id="filelist_template_common_shadow">
+      <group id="filelist_widget_common_shadow">
+        <layout_hint adjust="1, 1, 0" />
+        <plane id="filelist_widget_common_shadow_body" texture="filelist_texture_common_shadow" />
+      </group>
+    </template>
+    <template id="filelist_template_common_check_box">
+      <group id="filelist_widget_common_check_box">
+        <layout_hint adjust="1, 1, 0" />
+        <check_box id="filelist_widget_common_check_box_body" style="0x0C9F1494">
+          <layout_hint adjust="1, 1, 0" />
+          <focus_hint focus_shape="3" />
+        </check_box>
+      </group>
+    </template>
+    <template id="filelist_template_common_check_box2">
+      <group id="filelist_widget_common_check_box">
+        <layout_hint adjust="1, 1, 0" />
+        <check_box id="filelist_widget_common_check_box_body" style="0xB97BD73B">
+          <layout_hint adjust="1, 1, 0" />
+          <focus_hint focus_size="52, 52" />
+        </check_box>
+      </group>
+    </template>
+    <template id="template_term_list">
+      <plane id="0xFBE2AFE1" style="_common_style_plane_transparent">
+        <layout_hint id="landscape" pos="0, 0" size="960, 448" align="0, 0" />
+        <text id="term_list_info" style="0x6A58EEE7" label="0x8C66164B">
+          <layout_hint id="landscape" pos="0, 0" size="0, 384" align="0, 2" adjust="2, 0" anchor="0, 2" />
+        </text>
+        <file_list id="term_list_view" style="_common_style_file_list_transparent">
+          <layout_hint id="landscape" pos="0, 0" align="0, 2" adjust="1, 1" anchor="0, 2" />
+        </file_list>
+      </plane>
+    </template>
+    <template id="template_term_list_item" fast_open="1">
+      <list_item id="term_list_item" style="_common_style_list_item_transparent">
+        <layout_hint id="landscape" pos="0, 0" size="840, 80" align="0, 0" />
+        <button id="term_list_item_button" style="style_term_list_item_button" sound="_common_sound_button_enter">
+          <layout_hint id="landscape" pos="0, 0" size="840, 0" align="0, 0" adjust="0, 1" />
+          <focus_hint focus_shape="3" focus_size="960, 80" />
+          <text id="term_list_item_label" style="style_term_list_item_label">
+            <layout_hint id="landscape" pos="-330, 0" size="660, 0" align="1, 0" adjust="0, 1" />
+          </text>
+        </button>
+      </list_item>
+    </template>
+    <template id="0x1CE8045E">
+      <group id="filelist_widget_common_check_box">
+        <layout_hint adjust="1, 1, 0" />
+        <check_box id="filelist_widget_common_check_box_body" style="0x0C9F1494">
+          <layout_hint adjust="1, 1, 0" />
+          <focus_hint focus_shape="3" focus_size="960, 80" />
+        </check_box>
+      </group>
+    </template>
+    <template id="template_term_edit_a">
+      <box id="0xB9309D4F" style="_common_default_style_box">
+        <layout_box id="landscape" pos="0, 0" size="960, 384" align="0, 2" adjust="0, 0" origin="0, 2" bottom_margin="0" children_align_y="2" space="0" top_margin="16" />
+        <text_box id="0xF5AA3376" style="style_textbox">
+          <layout_hint id="landscape" pos="0, 0" size="660, 0" align="0, 0" adjust="0, 2" />
+          <focus_hint focus_shape="0" />
+        </text_box>
+      </box>
+    </template>
+    <template id="template_term_edit_b">
+      <scroll_view id="0x290B0B4A" style="_common_style_scroll_view_transparent">
+        <layout_hint id="landscape" pos="0, 0" size="960, 384" align="0, 2" adjust="0, 0" />
+        <box id="0xB9309D4F" style="_common_default_style_box">
+          <layout_box id="landscape" pos="0, 0" size="0, 484" align="0, 2" adjust="1, 0" origin="0, 2" bottom_margin="0" children_align_y="2" space="0" top_margin="16" />
+          <text_box id="0x61AA00D9" style="style_textbox">
+            <layout_hint id="landscape" pos="0, 0" size="660, 0" align="0, 0" adjust="0, 2" />
+            <focus_hint focus_shape="0" />
+          </text_box>
+          <text_box id="0xF5AA3376" style="style_textbox">
+            <layout_hint id="landscape" pos="0, 0" size="660, 0" align="0, 0" adjust="0, 2" />
+            <focus_hint focus_shape="0" />
+          </text_box>
+        </box>
+      </scroll_view>
+    </template>
+    <template id="template_option_button">
+      <corner_button id="option_button" style="_common_style_corner_bottom_right" />
+    </template>
+  </templatetable>
+</resource>

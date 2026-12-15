@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_delete_conf" src="Annuler la suppression ?" />
+  <string id="msg_cancel_load_conf" src="Annuler le chargement ?" />
+  <string id="msg_cancel_save_conf" src="Annuler la sauvegarde ?" />
+  <string id="msg_delete_completed" src="Suppression terminée." />
+  <string id="0x6E27AEA7" src="Supprimer ces données sauvegardées ?" />
+  <string id="msg_details" src="Détails" />
+  <string id="0x168C16F5" src="Impossible de continuer à utiliser l'application.&#xA;Aucune carte mémoire insérée." />
+  <string id="msg_error_no_saveddata" src="Aucune donnée sauvegardée." />
+  <string id="0x1B884F44" src="Aucune donnée sauvegardée utilisable avec cette application.&#xA;Si les données sauvegardées à utiliser se trouvent sur une carte PS Vita, sélectionnez l'icône &quot;importer des données sauvegardées&quot; sur l'écran LiveArea™." />
+  <string id="0xF9106F83" src="La sauvegarde du fichier a échoué.&#xA;Espace libre insuffisant sur la carte mémoire. Pour sauvegarder votre progression dans cette application, vous devez libérer au moins %1 d'espace.&#xA;&#xA;Pour libérer de l'espace, appuyez sur la touche PS pour mettre cette application en pause, puis supprimez d'autres applications ou contenus." />
+  <string id="0x1AC16F95" src="Impossible d'effectuer cette opération.&#xA;Aucune carte mémoire insérée." />
+  <string id="msg_free_space" src="Espace libre" />
+  <string id="msg_load" src="Charger" />
+  <string id="msg_load_completed" src="Chargement terminé." />
+  <string id="msg_loading" src="Chargement en cours..." />
+  <string id="0x5BCB9248" src="Espace libre insuffisant sur la carte mémoire.&#xA;Pour continuer à utiliser cette application, vous devez libérer au moins %1 d'espace.&#xA;&#xA;Appuyez sur la touche PS pour mettre cette application en pause, puis supprimez d'autres applications ou contenus." />
+  <string id="msg_name" src="Nom" />
+  <string id="msg_new_saveddata" src="Nouvelles données sauvegardées" />
+  <string id="msg_save" src="Sauvegarder" />
+  <string id="msg_save_completed" src="Sauvegarde terminée." />
+  <string id="msg_save_data_conf" src="Sauvegarder les données ?" />
+  <string id="msg_saving" src="Sauvegarde en cours..." />
+  <string id="0x461CAB40" src="Sauvegarde en cours...&#xA;Ne pas éteindre le système, ni fermer l'application." />
+  <string id="msg_size" src="Taille" />
+  <string id="msg_this_saveddata_load_conf" src="Charger ces données sauvegardées ?" />
+  <string id="msg_this_saveddata_overwrite_conf" src="Écraser ces données sauvegardées ?" />
+  <string id="msg_updated" src="Mis à jour" />
+  <string id="msg_value_none" src="-" />
+</stringset>

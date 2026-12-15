@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_address" src="Adres" />
+  <string id="msg_adhoc_channel" src="Kanaal voor ad-hocmodus" />
+  <string id="msg_adhoc_channel_info" src="Stel een kanaal voor gebruik in ad-hocmodus. Kies hetzelfde kanaal als de persoon waarmee je wilt verbinden. Als je [Automatisch] kiest, zal dit systeem automatisch het kanaal kiezen." />
+  <string id="msg_advanced_settings" src="Geavanceerde instellingen" />
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="0x04FCB32B" src="Houd de &quot;knop AOSS&quot; van het toegangspunt ingedrukt tot de AOSS-indicator begint te knipperen.&#xA;Als u de knop niet binnen 2 minuten indrukt, wordt de bewerking geannuleerd." />
+  <string id="msg_ap" src="Toegangspunten" />
+  <string id="msg_ap_info" src="Geeft opgeslagen toegangspunten en nabijgelegen toegangspunten weer." />
+  <string id="msg_ap_password_enter" src="Voer het wachtwoord voor het toegangspunt in." />
+  <string id="0xA1A3E3D7" src="Opslaan voltooid." />
+  <string id="0xA99C2AAB" src="Opslaan voltooid.&#xA;Het toegangspunt wordt opnieuw gestart. Het kan even duren voordat het toegangspunt gereed is." />
+  <string id="msg_automatic" src="Automatisch" />
+  <string id="msg_bssid" src="BSSID" />
+  <string id="msg_canceling" src="Bezig met annuleren...&#xA;Een ogenblik geduld." />
+  <string id="msg_channel" src="Kanaal" />
+  <string id="msg_checking" src="Bezig met controleren..." />
+  <string id="0x66DD7E46" src="Bezig met netwerkomgeving controleren...&#xA;Een ogenblik geduld." />
+  <string id="msg_connect_internet" src="Verbinding maken met internet" />
+  <string id="0x25D12C74" src="Verbind een netwerkkabel met dit systeem." />
+  <string id="msg_connect_vb" src="Verbinding maken" />
+  <string id="msg_connected" src="Verbonden. (%1)" />
+  <string id="msg_connected_adhoc" src="Verbonden in ad-hocmodus." />
+  <string id="msg_connecting" src="Bezig met verbinden... (%1)" />
+  <string id="msg_connecting_ap" src="Bezig met verbinding maken met toegangspunt..." />
+  <string id="msg_connection_method" src="Verbindingsmethode" />
+  <string id="msg_connection_speed_download" src="Verbindingssnelheid (Downloaden)*" />
+  <string id="msg_connection_speed_indemnity" src="* Verbindingssnelheden zijn enkel schattingen." />
+  <string id="msg_connection_speed_upload" src="Verbindingssnelheid (Uploaden)*" />
+  <string id="msg_connection_test_completed" src="De verbindingstest is voltooid." />
+  <string id="msg_default_gateway" src="Standaard gateway" />
+  <string id="msg_delete_this_ap_conf" src="Dit toegangspunt wordt verwijderd." />
+  <string id="msg_dhcp_host_name" src="DHCP-hostnaam" />
+  <string id="msg_dns_settings" src="DNS-instellingen" />
+  <string id="msg_do_not_connect_ap_automatically" src="Niet automatisch verbinden met dit toegangspunt" />
+  <string id="msg_do_not_use" src="Niet gebruiken" />
+  <string id="msg_easy_settings" src="Eenvoudige setup" />
+  <string id="msg_easy_settings_complete" src="De instellingen voor het maken van verbinding met internet via een netwerkkabel zijn geüpdatet." />
+  <string id="msg_enter_manually" src="Handmatig invoeren" />
+  <string id="0xB653A742" src="Kan niet met het toegangspunt verbinden.&#xA;De beveiligingsmethode is niet correct." />
+  <string id="0x27E1BF18" src="Kan niet met het toegangspunt verbinden binnen de tijdslimiet." />
+  <string id="0x5D325893" src="Kan niet met het toegangspunt verbinden.&#xA;Het signaal van het toegangspunt is zwak." />
+  <string id="0x52D3CD67" src="Kan niet met het toegangspunt verbinden.&#xA;Het wachtwoord voor WPA is niet correct." />
+  <string id="0x86672A8D" src="Je kunt slechts %1 toegangspunten op dit systeem opslaan." />
+  <string id="0x4D177A59" src="Kan het toegangspunt niet opslaan binnen de tijdslimiet." />
+  <string id="0xA4A07417" src="De verbinding met het toegangspunt is verbroken." />
+  <string id="0x52FBEA92" src="Kan niet met de DHCP-server communiceren." />
+  <string id="0x41AC2D86" src="De ingevoerde informatie is incorrect.&#xA;Je moet een getal ingeven tussen %1 en %2." />
+  <string id="0xEB96F41C" src="De ingevoerde informatie is incorrect.&#xA;Het wachtwoord moet 10 of 26 hexadecimale tekens (0-9, a-f en A-F) of 5 of 13 ASCII karakters (letters, cijfers en symbolen) bevatten." />
+  <string id="0xC3E0306A" src="De ingevoerde informatie is incorrect.&#xA;Het wachtwoord moet 64 hexadecimale cijfers (0-9, a-f en A-F) of van 8 tot 63 ASCII karakters (letters, cijfers en symbolen) bevatten." />
+  <string id="msg_error_invalid_character" src="Je hebt een ongeldig karakter ingegeven." />
+  <string id="0xF28B37FB" src="Je hebt een ongeldig karakter ingegeven.&#xA;Je moet ASCII karakters gebruiken (letters, cijfers en symbolen)." />
+  <string id="0x8AEB7905" src="Je hebt een ongeldig karakter ingegeven.&#xA;Je moet cijfers en punten (.) gebruiken." />
+  <string id="0xF2A5DACD" src="Kan geen IP-adres verkrijgen binnen de tijdslimiet." />
+  <string id="0xC6743586" src="Kan geen IP-adres verkrijgen binnen de tijdslimiet.&#xA;Het wachtwoord voor WEP is niet correct." />
+  <string id="0x55BE9BF7" src="Kan het toegangspunt niet vinden." />
+  <string id="0x10F96F60" src="Kan het toegangspunt niet vinden.&#xA;Het signaal van het toegangspunt is zwak of de SSID is fout." />
+  <string id="0x875DCDE1" src="Dit systeem ondersteunt de beveiligingsmethode van het toegangspunt niet." />
+  <string id="0x50C42E45" src="Kan niet met de PPPoE-server communiceren." />
+  <string id="0x4C205C7A" src="Er zijn te veel toegangspunten dichtbij en je toegangspunt kan niet worden opgeslagen.&#xA;Probeer het later opnieuw a.u.b." />
+  <string id="0xAA56B0E2" src="Kan geen verbinding met één van je opgeslagen toegangspunten maken." />
+  <string id="0xAF35D0AB" src="Om aan te melden, ga naar het beginscherm en selecteer [Instellingen] &gt; [PlayStation™Network] &gt; [Aanmelden]." />
+  <string id="0x97D0D495" src="Het toegangspunt dat deze SSID gebruikt is al opgeslagen." />
+  <string id="0x97B84973" src="De SSID bevat ongeldige karakters." />
+  <string id="0x3B7051CD" src="De PPPoE-gebruikersnaam of het wachtwoord is incorrect." />
+  <string id="0x0DDF4EC9" src="De aanmeldings-id of het wachtwoord is incorrect." />
+  <string id="msg_failed" src="Mislukt" />
+  <string id="msg_hide_pw" src="Wachtwoord verbergen" />
+  <string id="msg_internet_connection" src="Internetverbinding" />
+  <string id="msg_internet_connection_settings" src="Instellingen internetverbinding" />
+  <string id="msg_internet_connection_status" src="Status internetverbinding" />
+  <string id="msg_internet_connection_test" src="Internetverbindingstest" />
+  <string id="msg_ip_address" src="IP-adres" />
+  <string id="msg_ipaddress_settings" src="Instellingen IP-adres" />
+  <string id="msg_lan_cable" src="Netwerkkabel" />
+  <string id="msg_mac_address" src="MAC-adres" />
+  <string id="msg_manual" src="Handmatig" />
+  <string id="msg_mobile_network" src="Mobiel netwerk" />
+  <string id="msg_mtu" src="MTU" />
+  <string id="msg_mtu_settings" src="MTU-instellingen" />
+  <string id="msg_name" src="Naam" />
+  <string id="0x6CB9864E" src="Naam:" />
+  <string id="msg_nat_type" src="NAT-type" />
+  <string id="msg_nat_type3_info" src="Wanneer het NAT-type type 3 is, kunnen er beperkingen zijn van de netwerkfuncties van dit systeem. Raadpleeg de gebruikershandleiding voor details." />
+  <string id="msg_network" src="Netwerk" />
+  <string id="msg_next" src="Volgende" />
+  <string id="msg_none" src="Geen" />
+  <string id="msg_not_connected_airplanemode" src="Geen verbinding.&#xA;[Vliegtuigmodus] is ingeschakeld." />
+  <string id="msg_not_connected_ap_not_found" src="Geen verbinding.&#xA;Kan niet verbinden met één van je opgeslagen toegangspunten." />
+  <string id="0xF8D7E8CF" src="Geen verbinding" />
+  <string id="msg_obtain_ipaddress" src="IP-adres ophalen" />
+  <string id="msg_obtaining_ipaddress" src="Bezig met ophalen van IP-adres..." />
+  <string id="msg_off" src="Uit" />
+  <string id="0x2C798777" src="PIN:" />
+  <string id="msg_port" src="Poort" />
+  <string id="msg_pppoe" src="PPPoE" />
+  <string id="msg_pppoe_pw" src="PPPoE-wachtwoord" />
+  <string id="msg_pppoe_user_name" src="PPPoE-gebruikersnaam" />
+  <string id="msg_primedns" src="Primaire DNS" />
+  <string id="msg_proxyserver" src="Proxyserver" />
+  <string id="msg_psn_signin" src="Bij PlayStation™Network aanmelden" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="0x8EB2ABD7" src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="0xEA9809F3" src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="msg_router_no_ipfragments_info" src="De gebruikte router ondersteunt mogelijkerwijs geen IP-fragmentatie en er kunnen beperkingen zijn van de netwerkfuncties van dit systeem. Voor details neem je contact op met de routerfabrikant." />
+  <string id="msg_save_ap_automatically" src="Toegangspunt automatisch opslaan" />
+  <string id="msg_save_ap_manually" src="Toegangspunt handmatig opslaan" />
+  <string id="msg_searching" src="Bezig met zoeken..." />
+  <string id="msg_seconddns" src="Secundaire DNS" />
+  <string id="msg_security_method" src="Beveiligingsmethode" />
+  <string id="0x0B265DA0" src="Beveiligingsmethode:" />
+  <string id="msg_set_later" src="Later instellen" />
+  <string id="msg_show_ap_settings2" src="Wi-Fi-instellingen automatisch weergeven" />
+  <string id="msg_show_ap_settings_info2" src="Geeft Wi-Fi-instellingen automatisch weer als je niet kunt verbinden met een opgeslagen toegangspunt." />
+  <string id="msg_signal_strength" src="Signaalsterkte" />
+  <string id="msg_ssid" src="SSID" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_subnetmask" src="Subnetmasker" />
+  <string id="msg_successful" src="Succesvol" />
+  <string id="msg_tool_usb_ethernet" src="★ USB Ethernet" />
+  <string id="msg_type_variable" src="Type %1" />
+  <string id="0x47630BD7" src="%1 kbps" />
+  <string id="0x7D3C5C5A" src="%1 Mbps" />
+  <string id="msg_use" src="Gebruiken" />
+  <string id="0x33403E53" src="Een netwerkkabel gebruiken" />
+  <string id="msg_use_wifi" src="Wi-Fi gebruiken" />
+  <string id="msg_use_wps_pin_method" src="WPS-PIN-methode gebruiken" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi" src="Wi-Fi" />
+  <string id="msg_wifi_settings" src="Wi-Fi-instellingen" />
+  <string id="msg_wpa2psk_aes" src="WPA2-PSK (AES)" />
+  <string id="msg_wpa2psk_tkip" src="WPA2-PSK (TKIP)" />
+  <string id="msg_wpapsk_aes" src="WPA-PSK (AES)" />
+  <string id="msg_wpapsk_tkip" src="WPA-PSK (TKIP)" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+  <string id="0xE95A0234" src="Druk op de WPS-toets van het toegangspunt.&#xA;Als je de toets niet binnen 2 minuten indrukt, wordt het opslaan geannuleerd." />
+  <string id="0x46473F15" src="Voer de volgende PIN in op het toegangspunt." />
+</stringset>

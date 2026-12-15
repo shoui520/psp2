@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Acessibilidade" />
+  <string id="msg_accessories" src="Dispositivos" />
+  <string id="msg_airplanemode" src="Modo de avião" />
+  <string id="msg_airplanemode_info" src="Desativa todas as funcionalidades de rede deste sistema.&#xA;Ative esta definição nos locais em que a utilização de dispositivos que geram ondas de rádio seja proibida como, por exemplo, num avião." />
+  <string id="msg_date_time" src="Data e hora" />
+  <string id="0x2F35EFB3" src="Ocorreu um erro.&#xA; Este sistema será desligado." />
+  <string id="msg_format_restore" src="Formatar" />
+  <string id="msg_language" src="Idioma" />
+  <string id="msg_location_data" src="Dados geográficos" />
+  <string id="msg_network" src="Rede" />
+  <string id="msg_notifications" src="Notificações" />
+  <string id="msg_pc_security" src="Segurança" />
+  <string id="msg_power_saving_settings" src="Definições de poupança de energia" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_settings" src="Definições" />
+  <string id="msg_sound_display" src="Som e apresentação" />
+  <string id="msg_system" src="Sistema" />
+  <string id="msg_system_update" src="Atualização do sistema" />
+  <string id="msg_theme_background" src="Tema e fundo" />
+</stringset>

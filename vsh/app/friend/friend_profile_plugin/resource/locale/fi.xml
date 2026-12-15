@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_me" src="Tietoja minusta" />
+  <string id="0x3C990E33" src="Hyväksy" />
+  <string id="msg_activity" src="Tapahtuma" />
+  <string id="msg_anyone" src="Kuka tahansa" />
+  <string id="0x8E721668" src="Jos estät tämän pelaajan, et pysty enää vastaanottamaan viestejä tältä pelaajalta.&#xA;Haluatko jatkaa?" />
+  <string id="0x0CF0F42C" src="Jos estät tämän pelaajan, pelaaja poistetaan ystävistä. Et pysty enää vastaanottamaan viestejä tältä pelaajalta.&#xA;Haluatko jatkaa?" />
+  <string id="0xD3AC9C04" src="Estä" />
+  <string id="msg_blocked" src="Estetty." />
+  <string id="msg_cancel_friend_request" src="Peruuta ystäväpyyntö" />
+  <string id="msg_cancel_friend_request_conf" src="Ystäväpyyntö peruutetaan." />
+  <string id="0xE5278FA5" src="Tähän peli-istuntoon ei voida liittyä juuri nyt.&#xA;Yritä uudelleen myöhemmin." />
+  <string id="0x078246E7" src="Tarkistetaan peli-istunnon tilaa...&#xA;Odota hetki." />
+  <string id="msg_clear_history" src="Tyhjennä historia" />
+  <string id="msg_clear_history_conf" src="Historia tyhjennetään." />
+  <string id="0x83163A26" src="Lisää huomautus." />
+  <string id="msg_delete_request" src="Poista pyyntö" />
+  <string id="msg_details" src="Lisätiedot" />
+  <string id="msg_do_not_share2" src="Ei kukaan" />
+  <string id="msg_edit_profile" src="Muokkaa profiilia" />
+  <string id="msg_elapsed_time" src="Kulunut aika" />
+  <string id="0x5BD2476A" src="Ystävää ei voitu lisätä." />
+  <string id="0x4B8DC85E" src="Ei voitu estää." />
+  <string id="0x78A2D8E3" src="Ei voi estää enää useampia pelaajia." />
+  <string id="0xDF3A52EE" src="Ystäväpyyntöä ei voitu peruuttaa." />
+  <string id="0x5B08C8FB" src="Ei voi näyttää lisää sivuja." />
+  <string id="0xF30D6AE0" src="Ystäväpyyntö on jo peruutettu." />
+  <string id="msg_error_friend_request_deleted" src="Tämä ystäväpyyntö on jo poistettu." />
+  <string id="0x42E7DEF4" src="Et voi lisätä lisää ystäviä." />
+  <string id="0x09D0B5B8" src="Ei voitu liittyä peli-istuntoon." />
+  <string id="0xA92391CF" src="Ei voitu liittyä peli-istuntoon.&#xA;Peli-istunto on täynnä." />
+  <string id="0xC13237B6" src="Ei voitu liittyä peli-istuntoon.&#xA;Peli-istuntoa ei ole olemassa." />
+  <string id="0x4E07444B" src="Ei voitu liittyä peli-istuntoon aikarajan sisällä." />
+  <string id="0x510F3268" src="Tämän pelaajan estoa ei voitu poistaa." />
+  <string id="0xA636E532" src="Pelaajaa ei voitu poistaa ystävistä." />
+  <string id="0x1624167B" src="Tämä pelaaja on estetty. Jotta voit lähettää ystäväpyynnön, sinun on ensin poistettava pelaajan esto." />
+  <string id="0xCBF5BE2B" src="Ystäväpyyntöä ei voitu toimittaa perille vastaanottajan asetusten vuoksi." />
+  <string id="0x97D915CF" src="Ystäväpyyntöä ei voitu toimittaa perille vastaanottajan tietosuoja-asetusten vuoksi." />
+  <string id="0x469A788C" src="Peli-istunto tai ryhmä on päättynyt." />
+  <string id="0x09481E25" src="Olet jo lisännyt tämän pelaajan ystäväksesi." />
+  <string id="0x245E8B84" src="Olet jo poistanut tämän pelaajan ystävistäsi." />
+  <string id="0xC90600C8" src="Olet jo lähettänyt ystäväpyynnön tälle pelaajalle." />
+  <string id="msg_friends" src="Ystävät" />
+  <string id="msg_friends_of_friends" src="Ystävien ystävät" />
+  <string id="0xBA872019" src="Käyttäjän %1 ystävät" />
+  <string id="msg_friends_only" src="Vain ystävät" />
+  <string id="msg_hint" src="Vihje" />
+  <string id="msg_join" src="Liity" />
+  <string id="msg_join_this_party" src="Liity tähän ryhmään" />
+  <string id="0x8B86CCB8" src="Liity tähän peli-istuntoon" />
+  <string id="0xB3AA9CC8" src="Arabia" />
+  <string id="msg_language_cn_s" src="Kiina - yksinkertaistettu" />
+  <string id="msg_language_cn_t" src="Kiina - perinteinen" />
+  <string id="msg_language_de" src="Saksa" />
+  <string id="msg_language_dk" src="Tanska" />
+  <string id="msg_language_en" src="Englanti" />
+  <string id="msg_language_en_uk" src="Englanti (Yhdistynyt kuningaskunta)" />
+  <string id="msg_language_en_us" src="Englanti (Yhdysvallat)" />
+  <string id="0x5369E4E9" src="Espanja (Espanja)" />
+  <string id="0x2E6697B4" src="Espanja (Latinalainen Amerikka)" />
+  <string id="msg_language_fi" src="Suomi" />
+  <string id="msg_language_fr_ca" src="Ranska (Kanada)" />
+  <string id="msg_language_fr_fr" src="Ranska (Ranska)" />
+  <string id="msg_language_it" src="Italia" />
+  <string id="msg_language_jp" src="Japani" />
+  <string id="msg_language_kr" src="Korea" />
+  <string id="msg_language_nl" src="Hollanti" />
+  <string id="msg_language_no" src="Norja" />
+  <string id="msg_language_pl" src="Puola" />
+  <string id="msg_language_pt" src="Portugali" />
+  <string id="msg_language_pt_br" src="Portugali (Brasilia)" />
+  <string id="msg_language_pt_pt" src="Portugali (Portugali)" />
+  <string id="msg_language_ru" src="Venäjä" />
+  <string id="msg_language_se" src="Ruotsi" />
+  <string id="msg_language_tr" src="Turkki" />
+  <string id="msg_level" src="Taso" />
+  <string id="msg_my_languages" src="Kieleni" />
+  <string id="msg_no_friends" src="Ei vielä ystäviä." />
+  <string id="msg_no_history" src="Ei historiaa." />
+  <string id="0xA1752B6E" src="Online-tunnusta ei löytynyt." />
+  <string id="msg_not_friend_yet" src="Ei vielä ystävä." />
+  <string id="msg_not_public" src="(Ei julkinen)" />
+  <string id="msg_number_of_players" src="Pelaajien lukumäärä" />
+  <string id="msg_party" src="Ryhmä" />
+  <string id="0xEFAA9D1C" src="Ryhmä, jossa olet mukana" />
+  <string id="msg_played" src="Pelattu" />
+  <string id="0xAC30F199" src="Pelaajat: %1" />
+  <string id="0x06FA09E9" src="Istunnossa olevat pelaajat" />
+  <string id="0x9363C04A" src="Ryhmässä olevat pelaajat" />
+  <string id="msg_remove_from_friends" src="Poista ystävistä" />
+  <string id="0x421C8EAB" src="Tämä pelaaja poistetaan ystävistä." />
+  <string id="msg_select_panel" src="Valitse paneeli" />
+  <string id="0xBCB8906B" src="Voit vaihtaa tilisi teemaa valitsemalla paneelin." />
+  <string id="msg_send_friend_request" src="Lähetä ystäväpyyntö" />
+  <string id="0xA2FC2E2D" src="Nykyinen peli-istunto" />
+  <string id="msg_share_range" src="Jakamisen laajuus:" />
+  <string id="msg_shared_play_history" src="Yhteinen pelihistoria" />
+  <string id="msg_status" src="Tila" />
+  <string id="msg_trophies" src="Trophyt" />
+  <string id="msg_unblock" src="Poista esto" />
+  <string id="msg_unblock_conf" src="Poista tämän pelaajan esto." />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Odotetaan ystävän vastausta." />
+  <string id="0xB3A3DFB4" src="Sinulla on ystäväpyyntö tältä pelaajalta." />
+  <string id="msg_you_have_friend_requests" src="Sinulla on ystäväpyyntöjä." />
+  <string id="0xB44F45FD" src="Yhteensopivuus" />
+  <string id="0x3FCD675F" src="Kohtausten määrä:" />
+  <string id="0xD4D04964" src="Kutsu ystäviäsi &quot;near&quot;-sovellukseen" />
+  <string id="0xF2BAB300" src="Se on hauskempi ystävien kanssa!" />
+  <string id="0xB16D951B" src="Täältä näet, mitä tietoa jaat online-tunnuksestasi." />
+  <string id="0x0B3A6339" src="Napauta, niin näet, mitä tietoa jaat online-tunnuksestasi." />
+  <string id="0x94DAF8E3" src="Täältä näet tietoa online-tunnuksestasi, jonka olet asettanut yksityiseksi." />
+  <string id="0xCE9D6A0C" src="Napauta, niin näet tietoa online-tunnuksestasi, jonka olet asettanut yksityiseksi." />
+  <string id="0x6F56903F" src="kerran" />
+  <string id="0x8D1EC72B" src="?" />
+  <string id="0x194AADA7" src="Selvitä asia jakamalla online-tunnuksesi &quot;near&quot;-sovelluksella." />
+  <string id="0x2668071E" src="Mietitkö koskaan, mitä lähistön ihmiset pelaavat?" />
+  <string id="0x915A7A5A" src="Katso, mitä pelejä ystäväsi pelaavat." />
+  <string id="0x5C5B377D" src="Käytä &quot;near&quot;-sovellusta nähdäksesi tietoja ystävistäsi." />
+  <string id="0xE1C44AFA" src="Selvitä se &quot;near&quot;-sovelluksen avulla." />
+  <string id="0x1AADC511" src="Mietitkö koskaan, mitä lähistön ihmiset pelaavat?" />
+  <string id="0x4302EB8F" src="kertaa" />
+</stringset>

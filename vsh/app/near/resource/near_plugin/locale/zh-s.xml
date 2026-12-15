@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="同意" />
+  <string id="0xB036D3DF" src="%1的活动" />
+  <string id="msg_cancel_vb" src="取消" />
+  <string id="msg_canceling" src="正在取消…&#xA;请稍等。" />
+  <string id="msg_clear_all" src="全部清除" />
+  <string id="0xE575FEFD" src="继续" />
+  <string id="0xBBFBA77B" src="发现%1个道具！" />
+  <string id="msg_error_data_corrupted" src="数据已损坏。" />
+  <string id="0x2D81C553" src="无法确定您的当前位置。&#xA;请稍候再试。" />
+  <string id="0x963BE1C9" src="无法读取。" />
+  <string id="0x1F2B913E" src="无法获取位置数据。&#xA;需先让PS Vita与互联网连接。&#xA;&#xA;处于没有Wi-Fi位置服务的区域时，无法获取位置数据。" />
+  <string id="0xA249FC93" src="无法获取位置数据。&#xA;需先让PS Vita与互联网连接，或移动至没有遮蔽物的室外。&#xA;若无法与互联网连接，获取位置数据可能需花费数分钟。" />
+  <string id="msg_error_occurred" src="发生了错误。" />
+  <string id="msg_error_server_maintenance" src="当前服务器正在维护中。" />
+  <string id="msg_error_this_service_maintenance" src="本服务维修中。" />
+  <string id="msg_error_this_service_unavailable_your_country" src="您的国家／地区无法使用本服务。" />
+  <string id="0x7D0776AD" src="正在读取…" />
+  <string id="msg_location_data" src="位置数据" />
+  <string id="0x7EBE715A" src="若要获取位置数据，需进入主画面的[设定] &gt; [网络] &gt; [Wi-Fi设定]启用[Wi-Fi]。" />
+  <string id="msg_near_1_mile" src="1 mile" />
+  <string id="0xB44F45FD" src="匹配度" />
+  <string id="0x1E408E36" src="定期取得位置数据" />
+  <string id="0x6916D8F1" src="允许自动更新位置" />
+  <string id="0x52CA78B8" src="请点击下面表明您已阅读并接受near服务条款，并同意near服务条款内的其它所有条款，政策和/或声明，如有。" />
+  <string id="0x38876342" src="Do you want to delete this Game Good?" />
+  <string id="0xDA2A0F9F" src="返回游戏画面吗？" />
+  <string id="0x17CDD6E5" src="已接收此道具。&#xA;返回游戏画面吗？" />
+  <string id="0x4B2F6059" src="传送完毕。正在继续更新。&#xA;要返回游戏吗？&#xA;若未完成更新就返回游戏，可能无法发现道具或信息。" />
+  <string id="0xD2855526" src="This Game Good is locked. Do you really want to delete it?" />
+  <string id="0x08D3D10D" src="要再次尝试连接PSN℠吗？&#xA;若选择[否]，将会取消显示服务条款。" />
+  <string id="0x598166F2" src="已下载此道具。&#xA;&#xA;此后也要自动下载此游戏的道具吗？" />
+  <string id="0x870CA2AF" src="取消更新并前往设定画面。" />
+  <string id="0x5554869B" src="您的账号无法传送或接收游戏登录的道具。" />
+  <string id="0x65CD1B06" src="将隐私地区#%1设定为此地区。" />
+  <string id="0xACCB240E" src="您的账号无法进行传送" />
+  <string id="0x481F087E" src="要在哪一款游戏使用此道具？" />
+  <string id="0x01989B72" src="道具列表" />
+  <string id="0x586A3BBB" src="要再尝试连接至PSN℠吗？&#xA;若选择[否]，即会取消显示隐私政策。" />
+  <string id="0xC061DBB0" src="要再尝试连接至PSN℠吗？&#xA;若选择[否]，即会取消显示PSN℠服务条款。" />
+  <string id="0x3B595276" src="继续" />
+  <string id="0x0806C5AD" src="有效期限　剩余%1天" />
+  <string id="0xC6D7DF26" src="公开在线ID" />
+  <string id="0x2127C128" src="目前为止的记录" />
+  <string id="0x4CE3D41C" src="今日的总移动距离" />
+  <string id="0xC65D3972" src="下次起不再确认" />
+  <string id="0xBE7F073D" src="已接收此道具。但若要使用此道具，需先安装支持的游戏。" />
+  <string id="0xC1240EFD" src="好笑" />
+  <string id="0xB7865CAA" src="爽快" />
+  <string id="0xA5D53C3C" src="热衷" />
+  <string id="0x40D4AE93" src="满意" />
+  <string id="0x054DAA89" src="酷" />
+  <string id="0x5E1FC49D" src="迷人" />
+  <string id="0xDA963A1B" src="惊人" />
+  <string id="0x6032AA79" src="温馨" />
+  <string id="0x33EDCE11" src="感人" />
+  <string id="0x783607C6" src="玩家的心情" />
+  <string id="0x3FCD675F" src="擦身而过的次数" />
+  <string id="0x08E1F762" src="正在执行自动更新。&#xA;请于自动更新结束后再变更设定。" />
+  <string id="0x470DBE35" src="正在执行更新。&#xA;若要变更此设定，请稍候，直到更新结束。" />
+  <string id="0x60A0250C" src="设定已满。&#xA;请将不需要的设定解除后，再设定新的隐私地区。" />
+  <string id="0x2675924A" src="无法将所有游戏设定为隐私内容。" />
+  <string id="0xA1E6E987" src="已从PSN℠登出。&#xA;若要使用&quot;near&quot;，请登陆PSN℠。" />
+  <string id="0x94984C0B" src="没有任何游戏信息。" />
+  <string id="0xDA83D4E0" src="由于未满年龄或您所在的区域不支持，所以无法使用此功能。" />
+  <string id="0x8907CE0B" src="&quot;near&quot;目前无法使用位置数据。&#xA;若要使用此功能，请进入[设定]＞[位置数据]或进入&quot;near&quot;的设定画面，允许&quot;near&quot;使用位置数据。" />
+  <string id="0xEC90C045" src="&quot;near&quot;目前无法使用位置数据。若要使用此功能，请允许&quot;near&quot;使用位置数据。" />
+  <string id="0xFAFF7775" src="与服务器间的通信发生错误。" />
+  <string id="0x0EFC20E9" src="无法连续更新。&#xA;请间隔10分钟以上再继续。" />
+  <string id="0x48571ECC" src="若只在同一地区进行更新，请间隔%1小时以上再继续。" />
+  <string id="0xB9522BE4" src="服务条款已更新。" />
+  <string id="0x1F6EC1DB" src="排行榜激战区！" />
+  <string id="0x61270D4E" src="排行榜超级激战区！" />
+  <string id="0x9B23B7BD" src="有%1个人参加了排行榜" />
+  <string id="0x361390CF" src="发现朋友%1！" />
+  <string id="0x725353A4" src="发现道具！" />
+  <string id="0x3DD7E604" src="有%1个人正在游玩喜爱程度高的游戏" />
+  <string id="0xD18EA6C1" src="发现新游戏！" />
+  <string id="0x538574F0" src="发现新天地！" />
+  <string id="0x01755FA4" src="人气急升" />
+  <string id="0xD96C0512" src="与朋友%1擦身而过%2次" />
+  <string id="0x8AA8B4F1" src="与%1擦身而过%2次" />
+  <string id="0xAEA79603" src="游玩人数排行榜第1名" />
+  <string id="0x6E985D79" src="最近没有游玩的游戏信息，因此您将以匿名状态进行更新。&#xA;若要看到周围的玩家正在游玩什么游戏，需先公开自己正在游玩的游戏。" />
+  <string id="0x663B0683" src="找不到可公开的内容信息。需先变更隐私内容的设定，&#xA;或游玩并未设定为隐私内容的游戏。" />
+  <string id="0x3F4EEDC6" src="朋友排行榜" />
+  <string id="0xBFF8F955" src="若要确认此道具的内容，需先升级系统软件。" />
+  <string id="0xD9E559AD" src="您传送的道具" />
+  <string id="0xCEF399B2" src="已解除有效期限已过道具的锁定。若离开道具列表，此道具即会被删除。" />
+  <string id="0xD5D33BC7" src="未传送此道具" />
+  <string id="0x50831C6D" src="您的游戏为旧版本，无法使用此道具。" />
+  <string id="0x3403A183" src="公开的游戏" />
+  <string id="0x6F50B4C3" src="我已阅读并同意Google的各项规定。" />
+  <string id="0x6747CB32" src="要继续操作，您也需阅读并同意Google 本地搜索 : 使用条款（Google 本地搜索的使用条款及条件, Legal Notices, Acceptable Use Policy）。" />
+  <string id="0xB0A468C9" src="可从[设定] &gt; [系统] &gt; [Google 本地搜索 : 使用条款]确认Google的各项规定。" />
+  <string id="0x79230A7A" src="Google 本地搜索 : 使用条款" />
+  <string id="0x9453FBF2" src="有效期限已过" />
+  <string id="0xCF1A4775" src="喜爱程度" />
+  <string id="msg_near_help" src="帮助" />
+  <string id="0xBA850FDF" src="有效期限　剩余%1小时" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x5C2A1184" src="在线ID未公开。" />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="0x15923729" src="必须同意服务条款才能使用&quot;near&quot;。&#xA;&#xA;要取消吗？" />
+  <string id="0x464D9FD8" src="…" />
+  <string id="0x638B05B1" src="已发送信息。" />
+  <string id="0xB7EEBDE3" src="按下右上角的更新键，取得您周围的信息吧！" />
+  <string id="0xD4D04964" src="邀请朋友使用&quot;near&quot;吧" />
+  <string id="0xF2BAB300" src="和朋友一起使用，会更好玩喔！" />
+  <string id="0x32886512" src="已装满道具。请解除不用道具的锁定，以寻找新的道具。" />
+  <string id="0xE3B86E16" src="道具的有效期限已过。" />
+  <string id="0x06F853EC" src="道具下载成功。" />
+  <string id="0xA4088612" src="道具" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="最近与您擦身而过的位置" />
+  <string id="msg_near_launch_app" src="启动应用程序" />
+  <string id="msg_near_launch_game" src="启动游戏" />
+  <string id="0x6CF9BAC8" src="不到1 km" />
+  <string id="msg_near_less_than_1_mile" src="不到1 mile" />
+  <string id="0x7AC4BC69" src="无法取得位置数据。" />
+  <string id="0x3B1AD304" src="无法取得位置数据。上线时，请再次尝试更新此地点的信息。" />
+  <string id="msg_near_location_data_obtained" src="已取得位置数据。" />
+  <string id="0xE36A4BA1" src="无法取得位置数据。&#xA;找到上次取得的位置数据。" />
+  <string id="0x200BC521" src="无法取得位置数据。&#xA;找到上次取得的位置数据。&#xA;正在发送…" />
+  <string id="0x45089E5E" src="已取得位置数据。&#xA;正在发送…" />
+  <string id="0x07D242F6" src="%1的地点" />
+  <string id="0x240E5EF6" src="公开的位置" />
+  <string id="0x37A120E0" src="目前无法显示地图" />
+  <string id="msg_near_mile" src="mile" />
+  <string id="msg_near_miles" src="miles" />
+  <string id="0xC90FF511" src="首件道具（去看看吧！）" />
+  <string id="0x075739A0" src="首次更新的地点（去看看吧！）" />
+  <string id="0x24062D85" src="找到首位玩家（去看看吧！）" />
+  <string id="0x1D00D618" src="服务条款" />
+  <string id="0x60E12F2C" src="已找到%1个道具。" />
+  <string id="0xA24CFC43" src="已找到1个道具。" />
+  <string id="0x256945A7" src="找到排行榜发生大幅变动的地区。" />
+  <string id="0x27997546" src="有%1个人在附近玩游戏。" />
+  <string id="0xEA34CC5E" src="有1个人在附近玩游戏。" />
+  <string id="0xE5DD9EFF" src="已在公开在线ID下进行自动更新。" />
+  <string id="0xEA26C46B" src="已匿名进行自动更新。" />
+  <string id="msg_near_no_data" src="找不到数据" />
+  <string id="0x7F63BA08" src="找不到最近游玩的游戏" />
+  <string id="0x6B4EAD44" src="由于尚未将在线ID设定为公开，所以找不到新道具。&#xA;可进入&quot;near&quot;的[设定]画面变更此设定。" />
+  <string id="0x2095C0A6" src="此道具已不存在。试着寻找新的道具吧。" />
+  <string id="0x06A1B1A6" src="将在线ID设定为公开后，可找到其它玩家。&#xA;随时可进入&quot;near&quot;的[设定]画面变更此设定。" />
+  <string id="0x708674AF" src="未设定" />
+  <string id="0xA3D5A208" src="尚无资料" />
+  <string id="msg_near_no_show_due_to_age" src="由于您未满18岁，因此部分数据无法显示。" />
+  <string id="0x07C599F7" src="找不到外出地点的最新记录。请试着按下 更新键记录外出地点。" />
+  <string id="0x435A53C1" src="目前启用了自动更新。若长时间没有进行更新，即会自动执行更新。" />
+  <string id="0x79F631C7" src="&quot;near&quot;目前设定为会定期取得您的位置数据。即使没有启动&quot;near&quot;，仍会取得位置数据。" />
+  <string id="msg_near_number_of_people_playing" src="正在游玩的人数" />
+  <string id="0x731172F4" src="正在取得地名…" />
+  <string id="0x99B0916A" src="正在取得位置数据…" />
+  <string id="msg_near_on" src="开" />
+  <string id="0x6F56903F" src="次" />
+  <string id="0xEF4F066F" src="公开设定" />
+  <string id="msg_near_players" src="玩家" />
+  <string id="0xCEADAC82" src="隐私地区" />
+  <string id="0xAFEB09E2" src="隐私地区设定" />
+  <string id="0x01D43F3E" src="隐私内容" />
+  <string id="0x216866B2" src="%1号地区" />
+  <string id="0x5B9EA261" src="PSN℠服务条款及使用协议" />
+  <string id="0x4FD70370" src="外出地点的新发现" />
+  <string id="0x71205B31" src="可将传送信息时所显示的公开设定画面设定为不每次显示。" />
+  <string id="0xB7D43212" src="选择不想对其它玩家公开的地区。这些地区的位置数据将不会识别您的身份。" />
+  <string id="0xA734F6E4" src="在设为隐私的地区，即使您将在线ID设定为公开，在其它玩家看来您仍是匿名玩家。最多可设定5个隐私地区。" />
+  <string id="0xB7867CE3" src="选择不想对其它玩家公开的游戏。&#xA;即使变更了此设定，活动的信息还是会根据PS Vita的设定发送。" />
+  <string id="0x7FD68907" src="启用此设定后，若长时间没有进行更新的话，将自动进行更新。" />
+  <string id="0x13A08638" src="允许在&quot;near&quot;使用位置数据后，可得知您周围的PS Vita玩家最近所玩的游戏，并让对方也得知相同的信息。&#xA;您的所在地将通过网络发送至服务器，若在使用时公开在线ID，您认识的人有可能因此找到您的在线ID。&#xA;详情请参阅&quot;near&quot;的用户指南。" />
+  <string id="0x46A4A0D3" src="已在此地区不公开在线ID，以匿名状态更新&quot;near&quot;。" />
+  <string id="0x72F1505B" src="此地区被设为隐私地区，因此已以匿名状态更新&quot;near&quot;。" />
+  <string id="0xC2AB272A" src="最近没有曾游玩的游戏，因此已以匿名状态更新&quot;near&quot;。" />
+  <string id="0x33D08FCA" src="外出雷达" />
+  <string id="0xC673D10D" src="正在下载道具…" />
+  <string id="0xABB3B545" src="最近游玩的游戏" />
+  <string id="msg_near_return_to_game" src="返回游戏" />
+  <string id="0x2352111E" src="这个道具可以在什么游戏上使用？" />
+  <string id="msg_near_sending" src="正在发送…" />
+  <string id="0x3422851E" src="设为此地区" />
+  <string id="msg_near_settings" src="设定" />
+  <string id="0x8CBF996C" src="试着将在线ID设定为公开&#xA;公开在线ID后，可以看到和您同样公开在线ID的朋友之间受欢迎的游戏和排名。&#xA;可进入&quot;near&quot;的设定画面变更在线ID的公开设定。" />
+  <string id="0xED9C52F0" src="试着将在线ID设定为公开&#xA;&#xA;若要查看游戏的数据，请启用&quot;near&quot;的[设定画面] &gt; [公开设定] &gt; [公开在线ID]。" />
+  <string id="msg_near_shared_locations" src="已公开的位置" />
+  <string id="0x15B9ECD1" src="即将到期" />
+  <string id="0x7DED3C32" src="本区排行榜" />
+  <string id="0x4D3D0FBA" src="让&quot;near&quot;自动更新位置" />
+  <string id="msg_near_tip_29" src="未同意&quot;near&quot;服务条款。若要使用&quot;near&quot;的各种功能，请按下PS键先返回LiveArea™。" />
+  <string id="0xACA4E230" src="玩家之声" />
+  <string id="0xA115FDFE" src="移动距离" />
+  <string id="0x23E569EF" src="综合排行榜" />
+  <string id="0x4BAC4B4D" src="首先，按下左下角的圆形键，调查目前位置。" />
+  <string id="msg_near_touch_download_button" src="请按下左下角的下载键，接收道具。" />
+  <string id="0xA258DC3A" src="请按下更新键。" />
+  <string id="0x4EAA0CBB" src="无法取得数据" />
+  <string id="0x36A8C8F3" src="已取消&quot;near&quot;的更新。" />
+  <string id="0x47224A02" src="有效期限至&#xA;%1&#xA;%2" />
+  <string id="0xA941CAAA" src="还要1分钟&#xA;才能再次进行更新。" />
+  <string id="0x5FE079BA" src="无法在上次更新的地点附近立刻进行更新。&#xA;1分钟后可进行更新。" />
+  <string id="0x1B6607E5" src="还要%1分钟&#xA;才能再次进行更新。" />
+  <string id="0xE38C35C6" src="无法在上次更新的地点附近立刻进行更新。&#xA;%1分钟后可进行更新。" />
+  <string id="0x194AADA7" src="试着设定在&quot;near&quot;公开在线ID吧" />
+  <string id="0x2668071E" src="附近的人，都玩些什么游戏呢？" />
+  <string id="0xE1C44AFA" src="开始使用&quot;near&quot;吧" />
+  <string id="0x1AADC511" src="大家都玩些什么游戏呢？" />
+  <string id="0xC4CE6C64" src="轻碰「心情符号」来分享您对此游戏的感想吧。" />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x62652E03" src="方圆%1km左右" />
+  <string id="0x829F6675" src="%1 miles" />
+  <string id="0x4302EB8F" src="次" />
+  <string id="0x837D91F2" src="选择心情符号吧！" />
+  <string id="0xBE9CB1A4" src="最近的发现" />
+  <string id="msg_no" src="否" />
+  <string id="0x0F4DD10B" src="此内容可能尚未开始销售，或销售期已过。" />
+  <string id="msg_not_accept" src="不同意" />
+  <string id="msg_off" src="关" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_pp" src="隐私政策" />
+  <string id="0xF0D8EAA1" src="请先关闭应用程序后再重新启动。" />
+  <string id="msg_retry_vb" src="重试" />
+  <string id="msg_start_vb" src="开始" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="您的账号不允许使用此应用程序的聊天或信息功能。" />
+  <string id="0xD8971180" src="[near]的画面布局已改变，变得更易于操作。&#xA;已将朋友的活动列表移动至[朋友]的LiveArea™。" />
+  <string id="msg_update_new_features" src="%1版本的追加功能" />
+  <string id="msg_wait" src="请稍等…" />
+  <string id="msg_yes" src="是" />
+</stringset>

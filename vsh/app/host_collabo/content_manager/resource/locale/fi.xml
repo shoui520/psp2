@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="Olet kirjautunut sisään PlayStation™Network-verkkoon PS3™-järjestelmästä seuraavaa tiliä käyttämällä." />
+  <string id="msg_applications" src="Sovellukset" />
+  <string id="msg_auto_upload" src="Tallennettujen tietojen automaattinen lähetys" />
+  <string id="msg_auto_upload_info" src="Päivitetyt tiedot ladataan automaattisesti verkkotallennustilaan kerran päivässä. Jos jokin sovellus on käytössä silloin, kun järjestelmä on yhdistetty verkkotallennustilaan, tallennettuja tietoja ei ehkä voida lähettää.&#xA;Voit käyttää tätä ominaisuutta siirtymällä aloitusnäyttöön ja valitsemalla [Asetukset] &gt; [PlayStation™Network] &gt; [Automaattiset päivitysasetukset] ja kytkemälle päälle asetus [Lataa tallennetut tiedot verkkotallennustilaan]." />
+  <string id="msg_backing_up" src="Varmuuskopioidaan...&#xA;Älä katkaise virtaa järjestelmästä tai poista USB-kaapelia tai muistikorttia varmuuskopioinnin aikana." />
+  <string id="0x536ED3E9" src="Varmuuskopioidaan...&#xA;Älä katkaise virtaa järjestelmästä tai poista muistikorttia varmuuskopioinnin aikana. Varmista myös, ettet katkaise järjestelmän yhteyttä verkkoon." />
+  <string id="msg_backup" src="Varmuuskopioi" />
+  <string id="0x8EA41287" src="Varmuuskopiointi valmis." />
+  <string id="0x5985F47A" src="Varmuuskopiointi valmis.&#xA;Jotkin tiedostot ovat vioittuneita, eikä niitä voitu varmuuskopioida." />
+  <string id="msg_backup_conf" src="Haluatko varmuuskopioida muistikortille ja tämän järjestelmän tallennustilaan tallennetut tiedot yhdistetylle laitteelle?" />
+  <string id="0x44106B8B" src="Ei voi tallentaa enempää varmuuskopiotiedostoja.&#xA;Järjestelmä kirjoittaa seuraavan tiedoston päälle.&#xA;Haluatko jatkaa?" />
+  <string id="msg_backup_utility" src="Varmuuskopiotyökalu" />
+  <string id="0xAEC7C430" src="Varmuuskopioi muistikortille tämän järjestelmän tallennustilaan tallennetut tiedot yhdistetylle laitteelle. Jos palautat varmuuskopiotiedoston toiseen PS Vita- tai PS TV -järjestelmään, tietyntyyppisen sisällön käyttöä voi olla rajoitettu. Jos haluat lisätietoja, tutustu käyttöohjeeseen." />
+  <string id="msg_bg_copy_change_connecting_device" src="Jos vaihdat yhdistettyä laitetta, suorittamatta olevat kopiointitoiminnot peruutetaan.&#xA;Haluatko jatkaa?" />
+  <string id="0xC18A4F19" src="Palautus on valmis." />
+  <string id="0xF0A5B781" src="Haluatko palauttaa varmuuskopiotiedoston?&#xA;Jos palautat varmuuskopiotiedoston, tämän järjestelmän muistikortti ja tallennustila alustetaan ja järjestelmä kirjoittaa myös tallennettujen tietojen päälle.&#xA;&#xA;Kun aloitat palautuksen, et voi keskeyttää sitä. Älä katkaise virtaa tästä järjestelmästä tai poista USB-kaapelia tai muistikorttia palauttamisen aikana. Muutoin järjestelmä voi vahingoittua." />
+  <string id="0x659237E2" src="Valitse palautettava varmuuskopiotiedosto." />
+  <string id="0xE5D08DD7" src="Haluatko palauttaa varmuuskopiotiedoston?&#xA;Jos palautat varmuuskopiotiedoston, tämän järjestelmän muistikortti ja tallennustila alustetaan ja järjestelmä kirjoittaa myös tallennettujen tietojen päälle.&#xA;&#xA;Kun aloitat palautuksen, et voi keskeyttää sitä. Älä katkaise virtaa tästä järjestelmästä tai poista muistikorttia palauttamisen aikana. Varmista myös, ettet katkaise tämän järjestelmän yhteyttä verkkoon. Muutoin järjestelmä voi vahingoittua." />
+  <string id="0xD0873A61" src="Palautetaan ennalleen...&#xA;Älä katkaise virtaa järjestelmästä tai poista USB-kaapelia tai muistikorttia palauttamisen aikana." />
+  <string id="0xAAE791B5" src="Palautetaan ennalleen...&#xA;Älä katkaise virtaa järjestelmästä tai poista muistikorttia palauttamisen aikana. Varmista myös, ettet katkaise järjestelmän yhteyttä verkkoon." />
+  <string id="0x9F0E1923" src="Haluatko peruuttaa varmuuskopioinnin?" />
+  <string id="0x699CB777" src="Haluatko peruuttaa palauttamisen?" />
+  <string id="msg_change_vb" src="Muuta" />
+  <string id="msg_clear_all" src="Tyhjennä kaikki" />
+  <string id="msg_close_applications_conf" src="Järjestelmä sulkee kaikki käytössä olevat sovellukset.&#xA;Haluatko jatkaa?" />
+  <string id="msg_connect_pc" src="Muodosta yhteys tietokoneeseen" />
+  <string id="msg_connect_ps3" src="Muodosta yhteys PS3™-järjestelmään" />
+  <string id="msg_connect_system_ps3_usb" src="Yhdistä tämä järjestelmä PS3™-järjestelmään USB-kaapelilla." />
+  <string id="msg_connected_device" src="Yhdistetty laite" />
+  <string id="msg_content_manager" src="Sisällönhallinta" />
+  <string id="msg_copy_content" src="Kopioi sisältö" />
+  <string id="0x30BF6EE7" src="Siirrä sovellukset, tallennetut tiedot ja muu sisältö yhdistämällä tämä järjestelmä toiseen laitteeseen. Voit myös varmuuskopioida ja palauttaa muistikortille ja järjestelmän tallennustilaan tallennetut tiedot." />
+  <string id="msg_copy_saved_data" src="Kopioi tallennetut tiedot" />
+  <string id="0xA988949E" src="Haluatko poistaa varmuuskopiotiedoston?" />
+  <string id="msg_delete_backup_files" src="Poista varmuuskopiotiedostot" />
+  <string id="0xD3390D86" src="Valitut varmuuskopiotiedostot poistetaan." />
+  <string id="0x42BB2495" src="Laitteen vapaa tila" />
+  <string id="msg_email" src="Sähköposti" />
+  <string id="0xCA5D7A4B" src="Ei voitu varmuuskopioida tietoja." />
+  <string id="0x1757778A" src="Ei voitu varmuuskopioida tietoja.&#xA;Yhdistettyyn tallennusvälineeseen tallennettavien tiedostojen kokoa on rajoitettu." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Akun varaus on alhainen.&#xA;Suosittelemme, että yhdistät muuntajan akkuun ja lataat akun, ennen kuin suoritat tämän toimenpiteen." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x4C221479" src="Ei saatu yhteyttä tietokoneella olevaan tallennusvälineeseen." />
+  <string id="msg_error_content_manager_connect_pc_internet" src="Sinun on yhdistettävä tietokone Internetiin, jotta voit käyttää sisällönhallintaa." />
+  <string id="msg_error_content_manager_connect_ps3_internet" src="Sinun on yhdistettävä PS3™-järjestelmä Internetiin, jotta voit käyttää sisällönhallintaa." />
+  <string id="msg_error_copy_file_readonly" src="Tämä kansio on kirjoitussuojattu." />
+  <string id="msg_error_delete_some_backup_files" src="Joitain varmuuskopiotiedostoja ei voitu poistaa." />
+  <string id="msg_error_history" src="Virhehistoria" />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="0x5197ACEA" src="Tarvitset muistikortin tämän sovelluksen käyttämiseksi." />
+  <string id="0x7398FC27" src="Salasana on virheellinen." />
+  <string id="msg_error_pc_full" src="Tietokoneella ei ole tarpeeksi vapaata tilaa." />
+  <string id="msg_error_ps3_full" src="PS3™-järjestelmässä ei ole tarpeeksi vapaata tilaa." />
+  <string id="0x77F8EA0D" src="Ei voitu palauttaa varmuuskopiotiedostoa." />
+  <string id="0x2573F4EE" src="Tiedostokoko" />
+  <string id="msg_free_space" src="Vapaa tila" />
+  <string id="0xF9149E84" src="Hallitse muistikortin sisältöä" />
+  <string id="0xA7D9E261" src="Tarkista muistikortin vapaa tila ja poista tarpeeton sisältö, kuten sovellukset tai tallennetut tiedot." />
+  <string id="msg_mc_full" src="Muistikortilla ei ole tarpeeksi vapaata tilaa." />
+  <string id="msg_minutes_left_variable" src="%1 minuuttia jäljellä" />
+  <string id="msg_music" src="Musiikki" />
+  <string id="msg_name" src="Nimi" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="msg_next" src="Seuraava" />
+  <string id="0x7621820D" src="Varmuuskopiotiedostoja ei ole." />
+  <string id="msg_online_storage" src="Verkkotallennustila" />
+  <string id="msg_other" src="Muu" />
+  <string id="msg_pc" src="Tietokone" />
+  <string id="0x3AB23104" src="Tietokone → Tämä järjestelmä" />
+  <string id="msg_photo" src="Valokuva" />
+  <string id="0x75BC4D56" src="PS Vita -järjestelmä" />
+  <string id="0x7A7A76A2" src="PS TV -järjestelmä" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™-järjestelmä" />
+  <string id="msg_ps3_signed_out_psn" src="Sinut on kirjattu PS3™-järjestelmällä ulos PlayStation™Network-verkosta." />
+  <string id="0xD1B68A06" src="PS3™-järjestelmä → Tämä järjestelmä" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/muu" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_restart_system" src="Tämä järjestelmä käynnistyy uudelleen." />
+  <string id="msg_restore" src="Palauta ennalleen" />
+  <string id="0xE1B8E5D3" src="Järjestelmä palautettiin varmuuskopiotiedoista, mutta osaa seuraavien sovelluksien sisällöstä ei voitu palauttaa." />
+  <string id="msg_saveddata" src="Tallennetut tiedot" />
+  <string id="msg_seconds_left_variable" src="%1 sekuntia jäljellä" />
+  <string id="0x093BE117" src="Valitse tallennetut tiedot" />
+  <string id="msg_signin_id" src="Sisäänkirjautumistunnus" />
+  <string id="msg_size" src="Koko" />
+  <string id="msg_store_video" src="Videot" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="Tämä järjestelmä → tietokone" />
+  <string id="0x0AD0C22F" src="Tämä järjestelmä→ PS3™-järjestelmä" />
+  <string id="0x75CA6EFC" src="Järjestelmän käytössä" />
+  <string id="0xE809CC07" src="Latauskäytössä" />
+  <string id="msg_theme" src="Teema" />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0xE1E984D7" src="Joitain trophy-tietoja ei ole tallennettu palvelimelle. Trophy-tietoja ei voi varmuuskopioida.&#xA;Suosittelemme, että synkronoit trophy-tietosi palvelimen kanssa [Trophyt]-kohdassa." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="0x721C5EFE" src="Voit käyttää tätä ominaisuutta siirtymällä kohtaan [Asetukset] &gt; [PlayStation™Network] &gt; [Automaattiset päivitysasetukset] aloitusnäytöllä ja kytkemällä päälle [Lataa tallennetut tiedot verkkotallennustilaan]." />
+</stringset>

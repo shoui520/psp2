@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_am" src="AM" />
+  <string id="0x2B48489F" src="Du er nå gruppeeieren." />
+  <string id="0xE5278FA5" src="Kan ikke bli med i denne spilløkten nå.&#xA;Vennligst prøv igjen senere." />
+  <string id="msg_chat_events" src="Chat og hendelser" />
+  <string id="msg_chat_prioritize_party" src="Prioriter chat-lyd for [Gruppe]" />
+  <string id="0x5A221362" src="Hvis du slår denne innstillingen på, vil chat-lyd inngang og utgang fra andre programmer bli deaktivert når du er i en gruppe.&#xA;Mens du bruker et annet program, kan du endre denne innstillingen ved å trykke på PS-knappen til menyen vises." />
+  <string id="0x078246E7" src="Sjekker statusen av spilløkten...&#xA;Vennligst vent." />
+  <string id="msg_choose_who_join_party" src="Velg hvem som kan delta i denne gruppen." />
+  <string id="msg_clear_all" src="Slett alle" />
+  <string id="msg_connect_to_network" src="Koble til nettverk" />
+  <string id="msg_create_party" src="Opprett en gruppe" />
+  <string id="0x18548E97" src="Vil du opprette en ny gruppe?&#xA;Hvis du oppretter en gruppe, må du forlate din nåværende gruppe." />
+  <string id="0x12F4D8E5" src="Skriv inn et navn på gruppen din." />
+  <string id="0x5F5F9E4B" src="Du må koble til et nettverk for å bruke dette programmet." />
+  <string id="0x17274BD4" src="Stemmechat er ikke tilgjengelig på grunn av et nettverksproblem.&#xA;Hvis NAT-typen er type 3, kan visse nettverksfunksjoner på dette systemet bli begrenset. Se brukerhåndboken for detaljer." />
+  <string id="0xED19AAB7" src="Kunne ikke opprette gruppen.&#xA;Vennligst prøv igjen senere." />
+  <string id="0x8DA1D0E0" src="Du kan ikke legge til flere favoritter." />
+  <string id="0xC1886458" src="Du kan kun invitere opp til %1 personer på en gang." />
+  <string id="0x0D3A6169" src="Kunne ikke bli med i gruppen.&#xA;En spiller som du har blokkert, er i denne gruppen." />
+  <string id="0x97AE7AE0" src="Kunne ikke bli med i gruppen.&#xA;Vennligst prøv igjen senere." />
+  <string id="0x09D0B5B8" src="Kunne ikke bli med i spilløkten." />
+  <string id="0xA92391CF" src="Kunne ikke bli med i spilløkten.&#xA;Spilløkten er full." />
+  <string id="0xC13237B6" src="Kunne ikke bli med i spilløkten.&#xA;Spilløkten eksisterer ikke." />
+  <string id="0x4E07444B" src="Kunne ikke bli med i spilløkten innen tidsbegrensningen." />
+  <string id="0xCF30AFED" src="Du kan ikke bli med i denne gruppen." />
+  <string id="0x18DF17CE" src="Kunne ikke sparke ut følgende spillere fordi de allerde har reist." />
+  <string id="0xC3B97034" src="Gruppen du har valgt eksisterer ikke lenger." />
+  <string id="0xC357A8F1" src="Gruppen du har valgt er full." />
+  <string id="0xCFF4C187" src="Kunne ikke koble til PlayStation™Network." />
+  <string id="msg_error_send_message" src="Kunne ikke sende meldingen." />
+  <string id="0xE455AED0" src="Favoritter og historikk" />
+  <string id="msg_friends" src="Venner" />
+  <string id="msg_friends_of_friends" src="Venners venner" />
+  <string id="msg_invitations" src="Invitasjoner" />
+  <string id="msg_invite" src="Inviter" />
+  <string id="msg_invited_players_only" src="Kun inviterte spillere" />
+  <string id="0x91032E34" src="Vil du delta i denne gruppen?&#xA;Hvis du deltar i denne gruppen, må du forlate din nåværende gruppe." />
+  <string id="msg_join_this_game_conf" src="Vil du delta i dette spillet?" />
+  <string id="msg_joined" src="Ble medlem" />
+  <string id="msg_kick_out" src="Spark ut" />
+  <string id="msg_kicked_out_party" src="Du har blitt sparket ut av denne gruppen." />
+  <string id="msg_leave" src="Forlat" />
+  <string id="0x252B43B6" src="Vil du forlate denne gruppen?" />
+  <string id="msg_mail_sent" src="Sendt" />
+  <string id="0xBB416404" src="Vil du delta i gruppen min?" />
+  <string id="0x7EAB2DBD" src="Vil du delta i gruppen min?&#xA;%1 foreslo å invitere deg." />
+  <string id="msg_messages" src="Meldinger" />
+  <string id="0xD83B5CD7" src="Det er ingen favoritter eller historikk." />
+  <string id="0x2CAF8211" src="Det er ingen venner du kan invitere." />
+  <string id="0x8B4BF479" src="Det er ingen venner du kan foreslå." />
+  <string id="0x6B0F130B" src="Det finnes ingen invitasjoner." />
+  <string id="0xA0900751" src="Du er ikke lenger i gruppen." />
+  <string id="0xF25D3FBB" src="Det finnes ingen grupper der vennene dine er med." />
+  <string id="msg_optimize_volume" src="Optimer volum" />
+  <string id="0x98719C9F" src="Hvis du slår denne innstillingen på, vil chat-lyd inngang og utgang fra andre programmer bli skrudd ned når du er i en gruppe." />
+  <string id="msg_party" src="Gruppe" />
+  <string id="0x45B4D2F9" src="Opprett en gruppe og inviter vennene dine.&#xA;I en gruppe kan du bruke stemmechat og spille spill med opptil %1 venner." />
+  <string id="0x4288FBD6" src="%1s gruppe" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_settings" src="Innstillinger" />
+  <string id="msg_sign_in" src="Logg på" />
+  <string id="msg_suggest" src="Foreslå" />
+  <string id="msg_to" src="Til" />
+  <string id="0x44D6C624" src="%1 har blitt med i et spill av &quot;%2&quot; på nettet." />
+  <string id="0x8027D6BB" src="%1 har blitt med i gruppen." />
+  <string id="0xE1B8A3ED" src="%1 har forlatt gruppen." />
+  <string id="0x435F2EBD" src="(%1 spillere)" />
+  <string id="0xB84D0612" src="%1 har begynt å spille &quot;%2&quot;." />
+  <string id="0xF7076EA5" src="%1 foreslo å invitere %2." />
+</stringset>

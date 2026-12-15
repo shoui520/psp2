@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_delete_conf" src="Möchtest du den Löschvorgang abbrechen?" />
+  <string id="msg_cancel_load_conf" src="Möchtest du den Ladevorgang abbrechen?" />
+  <string id="msg_cancel_save_conf" src="Möchtest du den Speichervorgang abbrechen?" />
+  <string id="msg_delete_completed" src="Löschen abgeschlossen." />
+  <string id="0x6E27AEA7" src="Möchtest du diese gespeicherten Daten löschen?" />
+  <string id="msg_details" src="Einzelheiten" />
+  <string id="0x168C16F5" src="Die Anwendung kann nicht mehr verwendet werden.&#xA;Keine Speicherkarte eingesteckt." />
+  <string id="msg_error_no_saveddata" src="Es gibt keine gespeicherten Daten." />
+  <string id="0x1B884F44" src="Es gibt keine gespeicherten Daten, die mit dieser Anwendung verwendet werden können.&#xA;Um gespeicherte Daten von einer PS Vita-Karte zu verwenden, wähle auf dem LiveArea™-Bildschirm das Symbol zum Importieren gespeicherter Daten aus." />
+  <string id="0xF9106F83" src="Speichern der Datei gescheitert.&#xA;Nicht genügend freier Speicherplatz auf der Speicherkarte. Du musst mindestens %1 freien Speicherplatz schaffen, damit du Fortschritte speichern kannst.&#xA;&#xA;Um freien Speicherplatz zu schaffen, drücke die PS-Taste, um diese Anwendung anzuhalten, und lösche dann andere Anwendungen oder Inhalte." />
+  <string id="0x1AC16F95" src="Dieser Vorgang kann nicht ausgeführt werden.&#xA;Keine Speicherkarte eingesteckt." />
+  <string id="msg_free_space" src="Freier Speicherplatz" />
+  <string id="msg_load" src="Laden" />
+  <string id="msg_load_completed" src="Laden abgeschlossen." />
+  <string id="msg_loading" src="Lädt ..." />
+  <string id="0x5BCB9248" src="Nicht genügend freier Speicherplatz auf der Speicherkarte.&#xA;Um die Anwendung weiterhin zu verwenden, müssen mindestens %1 freier Speicherplatz geschaffen werden.&#xA;&#xA;Drücke die PS-Taste, um die Anwendung anzuhalten, und lösche dann andere Anwendungen oder Inhalte." />
+  <string id="msg_name" src="Name" />
+  <string id="msg_new_saveddata" src="Neue gespeicherte Daten" />
+  <string id="msg_save" src="Speichern" />
+  <string id="msg_save_completed" src="Speichern abgeschlossen." />
+  <string id="msg_save_data_conf" src="Möchtest du die Daten speichern?" />
+  <string id="msg_saving" src="Speichert ..." />
+  <string id="0x461CAB40" src="Speichert ...&#xA;Schalte das System nicht aus und schließe die Anwendung nicht." />
+  <string id="msg_size" src="Größe" />
+  <string id="msg_this_saveddata_load_conf" src="Möchtest du diese gespeicherten Daten laden?" />
+  <string id="msg_this_saveddata_overwrite_conf" src="Möchtest du diese gespeicherten Daten überschreiben?" />
+  <string id="msg_updated" src="Aktualisiert" />
+  <string id="msg_value_none" src="-" />
+</stringset>

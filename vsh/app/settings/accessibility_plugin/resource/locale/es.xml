@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_bold_text" src="Texto en negrita" />
+  <string id="msg_acc_button_assign" src="Asignaciones de botones" />
+  <string id="msg_acc_button_assign_enable" src="Activar asignaciones de botones personalizados" />
+  <string id="msg_acc_button_change" src="Personalizar asignaciones de botones" />
+  <string id="msg_acc_cancel_zoom" src="Cancelar zoom" />
+  <string id="msg_acc_contrast" src="Contraste alto" />
+  <string id="msg_acc_contrast_info" src="Ajusta los colores del texto y los fondos para mejorar la claridad de los elementos que aparecen en pantalla." />
+  <string id="0x4876DD81" src="Solo puedes usar esta función con el mando 1." />
+  <string id="msg_acc_invert_colors" src="Invertir colores" />
+  <string id="msg_acc_larger_text" src="Texto más grande" />
+  <string id="msg_acc_quick_menu" src="Añadir al menú rápido" />
+  <string id="msg_acc_quick_menu_info" src="Añade los ajustes de accesibilidad al menú rápido. Para mostrar el menú rápido, mantén pulsado el botón PS." />
+  <string id="0x63A47EB9" src=" + :" />
+  <string id="msg_accessibility" src="Accesibilidad" />
+  <string id="msg_advanced_settings" src="Ajustes avanzados" />
+  <string id="msg_black" src="Negro" />
+  <string id="msg_blue" src="Azul" />
+  <string id="msg_cc_captions" src="Subtítulos" />
+  <string id="msg_cc_captions_background_color" src="Color del fondo" />
+  <string id="msg_cc_captions_background_opacity" src="Opacidad del fondo" />
+  <string id="msg_cc_captions_window_color" src="Color de ventana" />
+  <string id="msg_cc_captions_window_opacity" src="Opacidad de ventana" />
+  <string id="msg_cc_characters" src="Caracteres" />
+  <string id="msg_cc_characters_color" src="Color" />
+  <string id="msg_cc_characters_edge" src="Bordes" />
+  <string id="msg_cc_characters_edge_color" src="Color del borde" />
+  <string id="msg_cc_characters_font" src="Fuente" />
+  <string id="msg_cc_characters_opacity" src="Opacidad" />
+  <string id="msg_cc_characters_size" src="Tamaño" />
+  <string id="msg_cc_edge_depressed" src="Rebajado" />
+  <string id="msg_cc_edge_drop_shadowed" src="Borde sombreado" />
+  <string id="msg_cc_edge_none" src="Ninguno" />
+  <string id="msg_cc_edge_raised" src="Resaltado" />
+  <string id="msg_cc_edge_uniform" src="Uniforme" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="0xD9C87BDD" src="El sistema cerrará todas las aplicaciones abiertas para aplicar los cambios en tus ajustes.&#xA;¿Quieres continuar?" />
+  <string id="msg_closed_captioning" src="Subtítulos" />
+  <string id="msg_confirm_kakutei" src="Confirmar" />
+  <string id="msg_cyan" src="Cian" />
+  <string id="msg_display_cc_content_specified" src="Mostrar subtítulos según lo especificado por contenido" />
+  <string id="0x9DEBE345" src="Fuente %1" />
+  <string id="msg_green" src="Verde" />
+  <string id="msg_magenta" src="Fucsia" />
+  <string id="msg_move_vb" src="Mover" />
+  <string id="msg_red" src="Rojo" />
+  <string id="msg_reset_vb" src="Reiniciar" />
+  <string id="msg_show_closed_captioning" src="Mostrar subtítulos" />
+  <string id="msg_white" src="Blanco" />
+  <string id="msg_yellow" src="Amarillo" />
+  <string id="msg_zoom" src="Zoom" />
+</stringset>

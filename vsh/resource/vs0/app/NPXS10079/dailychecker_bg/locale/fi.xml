@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Ei voitu ladata." id="msg_error_download" />
-  <string src="Voit nyt ladata ennakkotilatun sisällön." id="0x1783055C" />
-  <string src="Trophy-tiedot on synkronoitu palvelimen kanssa." id="0x4352A51B" />
-  <string src="Tallennetut tiedot on ladattu verkkotallennustilaan." id="0xA3417EFA" />
-</stringset>

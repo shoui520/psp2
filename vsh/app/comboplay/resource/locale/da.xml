@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Tilbage" />
+  <string id="msg_cancel_vb" src="Afbryd" />
+  <string id="0x31F9D584" src="Cross-Controller-funktionen giver dig mulighed for at spille med to skærme ved at forbinde dette system og et PS3™-system trådløst. Dette program vil indstille systemet til brug for Cross-Controller-funktionen. Følg vejledningen på skærmen for at downloade det ønskede program til systemet." />
+  <string id="msg_downloading" src="Downloader..." />
+  <string id="msg_error_download" src="Kunne ikke downloade." />
+  <string id="0x162E8F16" src="Kunne ikke downloade.&#xA;Du kan ikke foretage flere downloads nu. Vent venligst et stykke tid, og prøv så at downloade igen." />
+  <string id="0x14CAE26F" src="Kunne ikke downloade.&#xA;Der er ikke nok ledig plads på hukommelseskortet. Skab mindst %1 ledig plads på hukommelseskortet, og prøv derefter at downloade igen." />
+  <string id="0xD86752E2" src="Kunne ikke downloade.&#xA;Indsæt et hukommelseskort, og prøv derefter at downloade igen." />
+  <string id="msg_error_occurred" src="Der er opstået en fejl." />
+  <string id="msg_error_update_ps3" src="Du skal opdatere systemsoftwaren til PS3™-systemet." />
+  <string id="msg_following_application_installed" src="Følgende program er allerede installeret." />
+  <string id="msg_next" src="Næste" />
+  <string id="0xF0C10BDE" src="Forbereder download...&#xA;Vent venligst." />
+  <string id="0x662418BD" src="Tryk på PS-knappen. Når du kommer tilbage til LiveArea™-skærmen vil programinstallationen begynde.&#xA;Du kan spille spillet ved brug af Cross-Controller-funktionen ved at vælge det installerede program på hjemmeskærmen." />
+  <string id="0x2CB97886" src="På dit PS3™-system skal du starte softwaren, der understøtter Cross-Controller-funktionen." />
+  <string id="msg_start_vb" src="Start" />
+  <string id="msg_system_system_software_update_required" src="Du skal opdatere systemsoftwaren til systemet." />
+  <string id="msg_update_system_software" src="Opdater systemsoftware" />
+</stringset>

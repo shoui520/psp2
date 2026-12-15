@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="この画面について" />
+  <string id="msg_near_download_button" src="ダウンロードボタン" />
+  <string id="0xF94F303E" src="「！」マーク" />
+  <string id="0xA2FA3BA9" src="有効期限" />
+  <string id="msg_near_game_icon" src="ゲームのアイコン" />
+  <string id="0x52314B59" src="アイテム詳細" />
+  <string id="0x25185818" src="タップすると、アイテムをダウンロードします。" />
+  <string id="0x8C7F9F1E" src="新しく見つけたアイテムに表示されます。" />
+  <string id="0xE0201FE0" src="有効期限が切れたアイテムは削除されます。" />
+  <string id="0x5D032341" src="タップすると、そのゲームを始めます。" />
+  <string id="0x034ECD9D" src="発見したアイテムの詳しい説明を表示します。" />
+  <string id="0x31E6AAE7" src="タップすると、アイテムをロックします。&#xA;ロックされているアイテムは、所持アイテムがいっぱいになっても削除されません。" />
+  <string id="0x6C21399C" src="タップすると、そのプレーヤーの[プロフィール]を見ることができます。" />
+  <string id="0x888B93C9" src="タップすると、PlayStation®Storeに移動して、そのゲームの情報を見ることができます。" />
+  <string id="0xE8792704" src="未送信のアイテムに表示されます。" />
+  <string id="0x28F180C8" src="まだ送信されていないアイテムに表示されます。" />
+  <string id="0x29E519FE" src="すでに送信したアイテムに表示されます。" />
+  <string id="0xC6696A9F" src="タップすると、あなたの最近遊んだゲームを見ることができます。" />
+  <string id="0xF7C6DA9B" src="ロックをする" />
+  <string id="msg_near_player_avatar" src="プレーヤーのアバター" />
+  <string id="0xD01FA442" src="未送信マーク" />
+  <string id="0xA3BB4A51" src="未送信" />
+  <string id="0x83D47E19" src="送信済み" />
+  <string id="0x96EDB0AE" src="あなた" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

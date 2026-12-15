@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6F6BB579" src="Esta aplicación caducará tras %1 minutos." />
+  <string id="msg_application_updated" src="Se ha actualizado la aplicación." />
+  <string id="msg_back" src="Atrás" />
+  <string id="msg_choose_background_page" src="Elige el fondo de pantalla para la página." />
+  <string id="msg_create_folder" src="Crear carpeta" />
+  <string id="0xDE6EF897" src="Se eliminará esta aplicación.&#xA;&#xA;Para eliminar los datos guardados de esta aplicación debes ir a la pantalla de inicio y seleccionar [Gestor de contenido]." />
+  <string id="0x73A4CFC1" src="Se eliminará esta aplicación.&#xA;&#xA;Para eliminar los datos guardados y el contenido adicional de esta aplicación debes ir a la pantalla de inicio y seleccionar [Gestor de contenido]." />
+  <string id="0x98BB2925" src="No se ha insertado la tarjeta PS Vita de esta aplicación.&#xA;Se eliminará el icono, pero no se eliminarán otros datos." />
+  <string id="0xBD0DD6F9" src="Se eliminarán la aplicación y todos los datos relacionados, incluidos los datos guardados." />
+  <string id="0x2F039495" src="Todos los datos relacionados con esta aplicación, incluidos los datos guardados, se eliminarán." />
+  <string id="0xDF34D480" src="このアプリケーションに関連するすべてのデータ(セーブデータを含む)、テレビ録画保存領域を削除します。" />
+  <string id="0x6E27AEA7" src="¿Quieres eliminar estos datos guardados?" />
+  <string id="msg_display_application_installer" src="Mostrar el instalador de la aplicación" />
+  <string id="msg_eligible" src="Elegible" />
+  <string id="msg_enter" src="Aceptar" />
+  <string id="0xC1223B2B" src="Ve a la pantalla de inicio, selecciona [Ajustes] &gt; [PlayStation™Network] &gt; [Activación del sistema], activa el sistema y luego instala la aplicación. Puedes instalar la aplicación si seleccionas la notificación para esta aplicación en la lista de notificaciones." />
+  <string id="0xD0F637B3" src="No se ha podido eliminar este contenido." />
+  <string id="0x33045A31" src="Un archivo de la tarjeta PS Vita está dañado." />
+  <string id="0x338DFC50" src="Debes insertar una tarjeta de memoria para usar la aplicación con esta tarjeta PS Vita." />
+  <string id="0x4C148EAD" src="La misma aplicación está en la tarjeta de memoria.&#xA;Para usar la aplicación en la tarjeta PS Vita, tienes que borrar la misma aplicación en la tarjeta de memoria y luego insertar otra vez la tarjeta PS Vita." />
+  <string id="0x94C9A0BA" src="No puedes usar la aplicación que está en esta tarjeta PS Vita.&#xA;Ya se ha instalado un icono para la misma aplicación." />
+  <string id="0x77F396A2" src="No se ha podido instalar." />
+  <string id="0x43562173" src="Ya se ha instalado un icono para la misma aplicación.&#xA;Para instalar esta aplicación, asegúrate de que la tarjerta PS Vita para esta aplicación no esté insertada y luego borra el icono de la aplicación desde la pantalla de inicio. Puedes instalar la aplicación si seleccionas la notificación para esta aplicación en la lista de notificaciones." />
+  <string id="0xB30BDC23" src="No hay datos." />
+  <string id="0x45CEF25C" src="No se ha insertado ninguna tarjeta PS Vita." />
+  <string id="0x888126CA" src="La misma aplicación está también en la tarjeta de memoria.&#xA;¿Quieres eliminar la aplicación de la tarjeta de memoria y usar la aplicación en la tarjeta PS Vita?&#xA;Si lo haces, podrás seguir usando tus datos adicionales y los datos guardados." />
+  <string id="0x78D452F9" src="No se ha podido iniciar la aplicación." />
+  <string id="msg_error_unsupported_file" src="Este archivo no es compatible con este sistema." />
+  <string id="msg_folders" src="Carpetas" />
+  <string id="0x96F41016" src="Se ha extraído la tarjeta PS Vita." />
+  <string id="0x02BC18CC" src="Hay %1 aplicaciones en el sistema. La pantalla de inicio puede mostrar un máximo de %2 aplicaciones. Para mostrar las aplicaciones que faltan, debes eliminar %3 aplicaciones y reiniciar el sistema." />
+  <string id="0xD90C6DBC" src="Algunas aplicaciones no se muestran. La pantalla de inicio puede mostrar un máximo de 100 aplicaciones y carpetas.&#xA;Para mostrar más aplicaciones, coloca aplicaciones en carpetas. A continuación, reinicia el sistema." />
+  <string id="0xA0AE6FE3" src="Algunas aplicaciones no se muestran. La pantalla de inicio puede mostrar un máximo de 100 aplicaciones.&#xA;Para mostrar más aplicaciones, entra en el modo de edición, crea carpetas y después coloca aplicaciones en ellas. A continuación, reinicia el sistema." />
+  <string id="0x5F460356" src="Algunas aplicaciones no son mostradas.&#xA;Reinicia el sistema para mostrar las aplicaciones." />
+  <string id="msg_ineligible" src="No elegible" />
+  <string id="msg_information" src="Información" />
+  <string id="msg_installing" src="Instalando..." />
+  <string id="0x0D4CC6BA" src="Instalando un archivo de actualización..." />
+  <string id="msg_intellectual_property_notices" src="Avisos sobre propiedad intelectual" />
+  <string id="msg_level_variable" src="Nivel %1" />
+  <string id="msg_mc_full" src="No hay suficiente espacio libre en la tarjeta de memoria." />
+  <string id="0xE205DEB0" src="Menú" />
+  <string id="msg_move_mode" src="Modo de movimiento" />
+  <string id="msg_name" src="Nombre" />
+  <string id="msg_no_history" src="No hay historial." />
+  <string id="msg_no_time_limit" src="Sin límite de tiempo" />
+  <string id="msg_none" src="Ninguna" />
+  <string id="msg_open_vb" src="Abrir" />
+  <string id="msg_parental_controls" src="Control paterno" />
+  <string id="msg_power" src="Alimentación" />
+  <string id="msg_psm_runtime" src="Paquete runtime de PSM" />
+  <string id="0xB7077687" src="La pantalla de inicio puede mostrar un máximo de %1 aplicaciones. Debes eliminar al menos una aplicación e insertar de nuevo la tarjeta PS Vita." />
+  <string id="0x9B75504E" src="La pantalla de inicio puede mostrar un máximo de 100 aplicaciones y carpetas.&#xA;Para mostrar más aplicaciones, coloca aplicaciones en carpetas. Inserta la tarjeta PS Vita de nuevo." />
+  <string id="0x4502AFC3" src="La pantalla de inicio puede mostrar un máximo de 100 aplicaciones.&#xA;Para mostrar más aplicaciones, entra en el modo de edición, crea carpetas y después coloca aplicaciones en ellas. Inserta la tarjeta PS Vita de nuevo." />
+  <string id="0x26FCB046" src="Debes salir del juego para hacer esto." />
+  <string id="msg_remaining_time" src="Tiempo restante" />
+  <string id="msg_size" src="Tamaño" />
+  <string id="msg_starts" src="Inicia" />
+  <string id="0xF0595DD6" src="★ Check" />
+  <string id="0x68A12EA6" src="★ Debug Utility" />
+  <string id="0x65053379" src="★ Delete AddCont" />
+  <string id="0xE20B7EBE" src="Do you want to delete this add-on data?" />
+  <string id="0x7EE4CDFE" src="★ Delete All Savedata" />
+  <string id="0xD37AC965" src="Do you want to delete the saved data for this application?&#xA;All other accounts' saved data for this application will also be deleted." />
+  <string id="0xB06B97AB" src="★ Delete Patch" />
+  <string id="0xF6F78373" src="Do you want to delete this patch?" />
+  <string id="0xDA081F12" src="★ Delete Savedata" />
+  <string id="0x57F9BFC0" src="★ Generate Core File" />
+  <string id="0xC2400D6D" src="★ Save Data Account" />
+  <string id="0xFCB9D3CC" src="★ Save Data Quota" />
+  <string id="0x892E5852" src="&quot;%1&quot;, &quot;PlayStation&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;%5&quot;, &quot;%6&quot;, &quot;PocketStation&quot;, &quot;%7&quot;, &quot;%8&quot;, &quot;%9&quot;, &quot;DUALSHOCK&quot;, &quot;LIVEAREA&quot;, &quot;nasne&quot; y &quot;SHARE FACTORY&quot; son marcas comerciales registradas o marcas comerciales de Sony Interactive Entertainment Inc. &quot;Sony Entertainment Network&quot; es una marca comercial de Sony Corporation.&#xA;Library Programs ©Sony Interactive Entertainment Inc." />
+  <string id="msg_trophy_earning" src="Ganar trofeos" />
+  <string id="msg_update_history" src="Historial de actualizaciones" />
+  <string id="msg_updated" src="Actualizado" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_version" src="Versión" />
+  <string id="msg_version_variable" src="Versión %1" />
+</stringset>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x12D2FCCA" src="Ota mikrofoni käyttöön.&#xA;Paina PS-näppäintä ja pidä se painettuna, kunnes pikavalikko tulee näyttöön, ja varmista sitten, että [Poista mikrofoni käytöstä] -asetus on pois päältä.&#xA;Lopeta myös mikrofoniominaisuuden käyttö muissa sovelluksissa." />
+  <string id="0x9E608CE0" src="Mikrofoni on poistettu käytöstä.&#xA;Jos haluat käyttää mikrofonia, paina PS-näppäintä ja pidä se painettuna, kunnes pikavalikko tulee näyttöön, ja varmista sitten, että [Poista mikrofoni käytöstä] -asetus on pois päältä.&#xA;Lopeta myös mikrofoniominaisuuden käyttö muissa sovelluksissa." />
+  <string id="0x3B975349" src="Sovelluksesta on saatavissa uusi versio.&#xA;Sinun on palattava takaisin LiveArea™-näytölle ja suoritettava päivitys.&#xA;Voit päivittää sovelluksen käyttämällä LiveArea™-näytön päivityskuvaketta." />
+  <string id="0xB639F7A7" src="Siirry pois häiriölähteen luota tai säädä kompassia siirtämällä tätä järjestelmää alla kuvatulla tavalla." />
+  <string id="0x16C20204" src="Ladataan sovelluksen päivitystiedostoa...&#xA;Kun lataus on valmis, sinun on palattava takaisin LiveArea™-näytölle ja suoritettava päivitys.&#xA;Voit päivittää sovelluksen käyttämällä LiveArea™-näytön päivityskuvaketta." />
+  <string id="0x168C16F5" src="Sovelluksen käyttöä ei voida jatkaa.&#xA;Muistikorttia ei ole asetettu." />
+  <string id="0x5C2163B5" src="Trophyja ei voitu ansaita.&#xA;Et voi ansaita trophyja tässä sovelluksessa." />
+  <string id="msg_error_no_mc" src="Muistikorttia ei ole asetettu." />
+  <string id="msg_error_no_microphone" src="Mikrofonia ei ole yhdistetty." />
+  <string id="0x1F2B913E" src="Sijaintitietojen hakeminen epäonnistui.&#xA;Yhdistä tämä järjestelmä Internetiin ja valitse sitten [Yritä uudelleen].&#xA;&#xA;Sijaintitietoja ei voida hakea alueilla, joissa ei ole Wi-Fi-sijaintipalveluja." />
+  <string id="0xA249FC93" src="Sijaintitietojen hakeminen epäonnistui.&#xA;Yhdistä tämä järjestelmä Internetiin tai siirry ulkotiloihin, jossa häiriöitä on mahdollisimman vähän, ja valitse sitten [Yritä uudelleen].&#xA;Ilman Internet-yhteyttä sijaintitietojen hakeminen voi kestää useita minuutteja." />
+  <string id="0x8C381E9E" src="Sijaintitietojen hakeminen epäonnistui.&#xA;Sinun on yhdistettävä tämä järjestelmä Internetiin tai siirryttävä ulkotiloihin, jossa häiriöitä on mahdollisimman vähän.&#xA;Ilman Internet-yhteyttä sijaintitietojen hakeminen voi kestää useita minuutteja." />
+  <string id="0xA7BB34D9" src="Sijaintitietojen hakeminen epäonnistui.&#xA;Sinun on yhdistettävä tämä järjestelmä Internetiin.&#xA;&#xA;Sijaintitietoja ei voida hakea alueilla, joissa ei ole Wi-Fi-sijaintipalveluja." />
+  <string id="msg_error_save_content_db_over" src="Et voi tallentaa enää lisää sisältökohteita sovellukseen [%1]." />
+  <string id="0xF9106F83" src="Tiedostoa ei voitu tallentaa.&#xA;Muistikortilla ei ole tarpeeksi vapaata tilaa. Jotta voit tallentaa sovelluksen käytön, sinun on vapautettava vähintään %1 tallennustilaa.&#xA;&#xA;Voit vapauttaa tallennustilaa painamalla PS-näppäintä, jolloin sovellus siirtyy tauolle, ja poista sitten muut sovellukset tai muu sisältö." />
+  <string id="0x1AC16F95" src="Tätä toimenpidettä ei voi suorittaa.&#xA;Muistikorttia ei ole asetettu." />
+  <string id="0x7EBE715A" src="Jos haluat hakea sijaintitiedot, sinun on siirryttävä aloitusnäyttöön ja valittava [Asetukset] &gt; [Verkko] &gt; [Wi-Fi-asetukset] ja kytkettävä sitten [Wi-Fi]-ominaisuus käyttöön." />
+  <string id="0xBCCBBDC5" src="Jos haluat hakea sijaintitiedot, siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [Verkko] &gt; [Wi-Fi-asetukset], kytke [Wi-Fi]-ominaisuus käyttöön ja valitse [Yritä uudelleen]." />
+  <string id="msg_mc_full" src="Muistikortilla ei ole tarpeeksi vapaata tilaa." />
+  <string id="0x5BCB9248" src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Jotta voit jatkaa sovelluksen käyttämistä, sinun on vapautettava vähintään %1 tallennustilaa.&#xA;&#xA;Aseta sovellus tauolle painamalla PS-näppäintä ja poista sitten muut sovellukset tai muu sisältö." />
+  <string id="0x6EBE5C6E" src="Tämän sovelluksen verkko-ominaisuudet ovat väliaikaisesti pois käytöstä.&#xA;&#xA;Ne on ajastettu käytettäviksi seuraavaan päivämäärään mennessä." />
+  <string id="msg_network_feature_suspended_short" src="Tämän sovelluksen verkko-ominaisuudet ovat väliaikaisesti pois käytöstä." />
+  <string id="msg_obtaining_location_data" src="Haetaan sijaintitietoja...&#xA;Odota hetki." />
+  <string id="msg_photos" src="Valokuvat" />
+  <string id="msg_retry_vb" src="Yritä uudelleen" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Tämän sovelluksen chat- ja viestitysominaisuuksien käyttöä ei sallita tilillesi." />
+  <string id="0x8F07A8DC" src="Et voi käyttää PlayStation™Network-verkon ominaisuuksia tässä sovelluksessa ikärajoitusten vuoksi." />
+  <string id="0xE0B62D22" src="Sisältöä ei ole vielä saatavilla." />
+</stringset>

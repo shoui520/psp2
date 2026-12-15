@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Vous avez de nouveaux messages." id="msg_notification_new_message" />
-  <string src="Vous avez 1 message non lu." id="msg_unread_message_one" />
-  <string src="Vous avez %1 messages non lus." id="msg_unread_message_variable" />
-</stringset>

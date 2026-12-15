@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Alles" />
+  <string id="msg_application" src="Applicatie" />
+  <string id="msg_bg_copy_change_connecting_device" src="Als je het verbonden apparaat wijzigt, worden de kopieerbewerkingen die niet zijn afgerond, geannuleerd.&#xA;Wil je doorgaan?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="Kan nu niet op de achtergrond kopiëren." />
+  <string id="0x19C3F1EE" src="Als een bestand hetzelfde lijkt als een bestand op de kopieerbestemming, wordt het overgeslagen." />
+  <string id="msg_bg_copy_start" src="Het kopiëren wordt uitgevoerd op de achtergrond." />
+  <string id="msg_by_month" src="Op maand" />
+  <string id="msg_camera" src="Camera" />
+  <string id="msg_camera_images" src="Camera-afbeeldingen" />
+  <string id="msg_cancel_copy_conf" src="Wil je het kopiëren annuleren?" />
+  <string id="msg_cancel_delete_conf" src="Wil je het verwijderen annuleren?" />
+  <string id="msg_change_device" src="Apparaat wijzigen" />
+  <string id="msg_change_vb" src="Wijzigen" />
+  <string id="msg_clear_all" src="Alles wissen" />
+  <string id="msg_connect_ps3_pc" src="Je moet verbinding maken met een PS3™-systeem of een PC." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_to_device" src="Verbinding maken met het apparaat" />
+  <string id="msg_copy_in_background" src="Kopiëren op achtergrond" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="De geselecteerde content-items worden naar de geheugenkaart van dit systeem gekopieerd." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="De geselecteerde content-items worden naar de PC gekopieerd." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="De geselecteerde content-items worden naar het PS3™-systeem gekopieerd." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="De geselecteerde afspeellijsten worden naar de geheugenkaart van dit systeem gekopieerd." />
+  <string id="0x8E372052" src="Om een video af te spelen, moet je deze kopiëren naar dit systeem." />
+  <string id="msg_delete_playlist_conf" src="De geselecteerde playlists worden verwijderd." />
+  <string id="msg_delete_selected_items_conf" src="De geselecteerde content-items worden verwijderd." />
+  <string id="msg_delete_this_content_conf" src="Deze content wordt verwijderd." />
+  <string id="msg_edit_name" src="Naam bewerken" />
+  <string id="msg_enter_passcode_media_forwarding" src="Voer de toegangscode in om mediadoorsturen voor het PS TV-systeem toe te staan." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="Het batterij niveau is laag.&#xA;Het wordt aangeraden dat je de AC-adapter verbindt en de batterij oplaadt voordat je deze bewerking uitvoert.&#xA;Wil je doorgaan met deze bewerking?" />
+  <string id="msg_error_connect_device" src="Kan niet met het apparaat verbinden." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Content manager] before you perform this operation." />
+  <string id="0x23F0DAB8" src="Kan niet met de PC verbinden." />
+  <string id="msg_error_connect_pc_start_content_manager" src="Kan niet met de PC verbinden.&#xA;Controleer of je verbinding kunt maken met de PC via [Content manager] voordat je deze bewerking uitvoert." />
+  <string id="0x4C221479" src="Kan niet met het opslagen medium van de PC verbinden." />
+  <string id="msg_error_connect_ps3" src="Kan niet met het PS3™-systeem verbinden." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="Kan niet met het PS3™-systeem verbinden.&#xA;Controleer of je verbinding kunt maken met het PS3™-systeem via [Content manager] voordat je deze bewerking uitvoert." />
+  <string id="msg_error_connection_systemtv_disconnect" src="De verbinding met het PS TV-systeem is verbroken." />
+  <string id="msg_error_copy_content_prohibited" src="Kan deze content niet kopiëren." />
+  <string id="msg_error_copy_content_readonly" src="Deze content is alleen-lezen." />
+  <string id="msg_error_copy_file_readonly" src="Deze map is alleen-lezen." />
+  <string id="msg_error_copy_select_variable_content_items" src="Je kunt slechts %1 content-items tegelijk selecteren." />
+  <string id="msg_error_copy_some_content_items" src="Kan sommige content-items niet kopiëren." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="Kan sommige content-items niet kopiëren." />
+  <string id="msg_error_db_over" src="Kan niet kopiëren.&#xA;Het maximum aantal content-items dat je kunt opslaan in [%1] is overschreden." />
+  <string id="msg_error_delete_some_content_items" src="Kan sommige content-items niet verwijderen." />
+  <string id="msg_error_delete_some_playlists" src="Kan sommige afspeellijsten niet verwijderen." />
+  <string id="0xD0F637B3" src="Kan deze content niet verwijderen." />
+  <string id="0x5E0A21CE" src="[Microfoon uitschakelen] staat aan." />
+  <string id="msg_error_low_system_memory" src="Beschikbaar systeemgeheugen is laag." />
+  <string id="0xC1DD3600" src="Geen toegang tot de geheugenkaart." />
+  <string id="0x4BB08AF0" src="Kan video niet opnemen.&#xA;Je bevindt je in een party die [Party] gebruikt." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x9A23A9ED" src="Er zijn geen content-items om te kopiëren." />
+  <string id="msg_error_no_mc" src="Geen geheugenkaart ingevoerd." />
+  <string id="0x0937BB56" src="Je hebt een geheugenkaart nodig om deze applicatie te gebruiken.&#xA;Met een geheugenkaart kun je foto's nemen door de camera in dit systeem te gebruiken, en afbeeldingen importeren vanaf een PS3™-systeem of een PC." />
+  <string id="msg_error_no_systemtv_found" src="Kan het PS TV-systeem niet vinden." />
+  <string id="0x1F2B913E" src="Kan geen locatiedata verkrijgen.&#xA;Verbind dit systeem met internet en selecteer [Opnieuw].&#xA;&#xA;Het is niet mogelijk locatiedata te verkrijgen in gebieden zonder Wi-Fi-locatieservices." />
+  <string id="0xA249FC93" src="Kan geen locatiedata verkrijgen.&#xA;Verbind dit systeem met internet of ga naar buiten waar minimale interferentie is en selecteer [Opnieuw].&#xA;Zonder internetverbinding kan het enkele minuten duren tot er locatiedata zijn verkregen." />
+  <string id="msg_error_passcode_incorrect" src="De toegangscode is incorrect." />
+  <string id="msg_error_pc_full" src="Er is onvoldoende vrije ruimte op de PC." />
+  <string id="msg_error_pc_full_variable_freespace" src="Er is onvoldoende vrije ruimte op de PC.&#xA;Er is minstens %1 meer ruimte nodig." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Het opgeslagen medium van de PC is niet meer verbonden." />
+  <string id="msg_error_play_this_image" src="Kan deze afbeelding niet weergeven." />
+  <string id="msg_error_ps3_full" src="Er is onvoldoende vrije ruimte op het PS3™-systeem." />
+  <string id="msg_error_ps3_full_variable_freespace" src="Er is onvoldoende vrije ruimte op het PS3™-systeem.&#xA;Er is minstens %1 meer ruimte nodig." />
+  <string id="0x860651D7" src="Er bestaat al een map met dezelfde naam." />
+  <string id="msg_error_save_content_db_over" src="Je kunt niet meer content-items opslaan in [%1]." />
+  <string id="0x640EE6A7" src="Kan de afbeelding niet opslaan." />
+  <string id="0xA8EC7AD5" src="Kan de video niet opslaan." />
+  <string id="0xBEF4B7A4" src="Deze bewerking is tijdelijk niet beschikbaar.&#xA;Er wordt een medium op het PS TV-systeem afgespeeld." />
+  <string id="msg_error_transport_play" src="Kan niet afspelen op het PS TV-systeem." />
+  <string id="msg_error_transport_play_application_in_use" src="Kan niet afspelen op het PS TV-systeem.&#xA;Er is een applicatie in gebruik op het PS TV-systeem." />
+  <string id="0xA9AACF57" src="Kan niet afspelen op het PS TV-systeem.&#xA;Er is onvoldoende vrije ruimte op het PS TV-systeem." />
+  <string id="msg_error_transport_update_system_software_necessary" src="Je moet de systeemsoftware van het PS TV-systeem updaten." />
+  <string id="msg_error_unsupported_file" src="Dit bestand is niet compatibel met dit systeem." />
+  <string id="msg_error_video_recording_stopped" src="Het opnemen van video is gestopt." />
+  <string id="0x1F20582E" src="Het opnemen van video is gestopt.&#xA;Je kunt slechts %1 minuten video opnemen." />
+  <string id="msg_fast" src="Snel" />
+  <string id="msg_folders" src="Mappen" />
+  <string id="msg_gallery" src="Galerie" />
+  <string id="0xDF706CAA" src="Je kunt deze instelling wijzigen door naar het beginscherm te gaan en [Instellingen] &gt; [Locatiedata] te selecteren." />
+  <string id="0x7EBE715A" src="Om locatiedata te verkrijgen moet je naar het beginscherm gaan en [Instellingen] &gt; [Netwerk] &gt; [Wi-Fi-instellingen] selecteren en [Wi-Fi] inschakelen." />
+  <string id="0xC0C88A6D" src="Zoeken in PlayStation®Store" />
+  <string id="msg_mc_full" src="Er is onvoldoende vrije ruimte op de geheugenkaart." />
+  <string id="msg_mc_full_variable_freespace" src="Er is onvoldoende vrije ruimte op de geheugenkaart.&#xA;Er is minstens %1 meer ruimte nodig." />
+  <string id="msg_minutes_left_variable" src="%1 minuten resterend" />
+  <string id="msg_mmyyyy_apr_variable" src="Apr %1" />
+  <string id="msg_mmyyyy_aug_variable" src="Aug %1" />
+  <string id="msg_mmyyyy_dec_variable" src="Dec %1" />
+  <string id="msg_mmyyyy_feb_variable" src="Feb %1" />
+  <string id="msg_mmyyyy_jan_variable" src="Jan %1" />
+  <string id="msg_mmyyyy_jul_variable" src="Jul %1" />
+  <string id="msg_mmyyyy_jun_variable" src="Jun %1" />
+  <string id="msg_mmyyyy_mar_variable" src="Mrt %1" />
+  <string id="msg_mmyyyy_may_variable" src="Mei %1" />
+  <string id="msg_mmyyyy_nov_variable" src="Nov %1" />
+  <string id="msg_mmyyyy_oct_variable" src="Okt %1" />
+  <string id="msg_mmyyyy_sep_variable" src="Sep %1" />
+  <string id="msg_mobile_network" src="Mobiel netwerk" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="Je kunt content van een PS3™-systeem of een PC kopiëren met [Content manager]." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="Je kunt content van een PC kopiëren met [Content manager]." />
+  <string id="msg_no_images" src="Er zijn geen afbeeldingen." />
+  <string id="msg_no_playlists" src="Er zijn geen afspeellijsten." />
+  <string id="0xA0455A38" src="Je kunt een screenshot nemen door tegelijkertijd op de PS-toets en START-toets te drukken." />
+  <string id="msg_none" src="Geen" />
+  <string id="msg_nrml" src="Normaal" />
+  <string id="msg_obtaining_location_data" src="Bezig met ophalen van locatiedata...&#xA;Een ogenblik geduld." />
+  <string id="msg_other" src="Andere" />
+  <string id="msg_panoramic_camera" src="Panoramacamera" />
+  <string id="msg_pc" src="PC" />
+  <string id="msg_photos" src="Foto's" />
+  <string id="0x73360D7F" src="Je kunt locatiedata opslaan voor de foto's die je neemt.&#xA;Wil je toestaan dat deze applicatie locatiedata gebruikt?" />
+  <string id="0x67E1BE95" src="Er wordt een medium op het PS TV-systeem afgespeeld." />
+  <string id="msg_playlists" src="Afspeellijsten" />
+  <string id="msg_ps3" src="PS3™-systeem" />
+  <string id="0xE96EF50C" src="Foto" />
+  <string id="msg_refresh_vb" src="Vernieuwen" />
+  <string id="msg_retry_vb" src="Opnieuw" />
+  <string id="msg_rotate_screen_automatically" src="Scherm automatisch draaien" />
+  <string id="msg_same_file_exists" src="Deze bestanden zijn erg gelijkaardig." />
+  <string id="msg_saving_pls_wait" src="Bezig met opslaan...&#xA;Een ogenblik geduld." />
+  <string id="msg_screenshot" src="Screenshot" />
+  <string id="msg_seconds_left_variable" src="%1 seconden resterend" />
+  <string id="msg_send_by_email" src="Verzenden per e-mail" />
+  <string id="0xCE463E1E" src="Verzenden per [Berichten]" />
+  <string id="msg_sepia" src="Sepia" />
+  <string id="msg_set_as_start_screen" src="Ingesteld als startscherm." />
+  <string id="msg_settings" src="Instellingen" />
+  <string id="msg_slide" src="Dia" />
+  <string id="msg_slideshow_speed" src="Snelheid diashow" />
+  <string id="msg_slideshow_style" src="Stijl diashow" />
+  <string id="msg_slow" src="Langzaam" />
+  <string id="msg_sort" src="Sorteren" />
+  <string id="msg_start_content_manager" src="Start [Content manager]" />
+  <string id="msg_toy_camera" src="Speelgoedcamera" />
+  <string id="0x6DFB625B" src="Bijsnijden en opslaan" />
+  <string id="msg_unknown" src="Onbekend" />
+  <string id="msg_use_as_start_screen" src="Als startscherm gebruiken" />
+  <string id="msg_vivid" src="Levendig" />
+  <string id="msg_wait" src="Een ogenblik geduld..." />
+</stringset>

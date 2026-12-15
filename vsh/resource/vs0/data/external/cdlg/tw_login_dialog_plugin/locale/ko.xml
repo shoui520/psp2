@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="아이디/이메일 또는 비밀번호가 틀립니다." id="0xD191B101" />
-  <string src="로그인" id="0xCA7627CB" />
-  <string src="Twitter의 계정을 보유하고 있지 않으신 경우 PC로 twitter.com에 접속하여 계정을 작성해 주십시오." id="0x2C95E14C" />
-  <string src="아이디 또는 이메일" id="0x45175C47" />
-  <string src="Twitter" id="msg_twitter" />
-</stringset>

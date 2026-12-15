@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_psn" src="PlayStation™Networkについて" />
+  <string id="0x93BF7876" src="PlayStation™NetworkはPlayStation®製品の楽しみを広げるオンラインサービスです。&#xA;&#xA;Sony Entertainment Networkのアカウントを作成して、PlayStation™Networkにサインインすると、以下のことができます。" />
+  <string id="0x4184C1B6" src="他のプレーヤーとチャットをしたり、メッセージを交換したりする" />
+  <string id="0xB0EDC2CF" src="他のプレーヤーとフレンドになる" />
+  <string id="0x3F6D80B4" src="オンラインゲームで遊ぶ" />
+  <string id="0x05716C91" src="PlayStation®Storeで買い物をする" />
+  <string id="0x9BF6078B" src="お子様のアカウント(サブアカウント)については、お買い物の利用限度額を設定したり、チャットの機能のご利用を制限したりできます。" />
+  <string id="msg_about_ratings_pc" src="年齢別レーティングについて" />
+  <string id="0x165FC81E" src="レベル %1: %2歳以上" />
+  <string id="0xE2C12B9A" src="表示されている年齢は目安です。お子さまに適切なレベルに設定を変更してください。" />
+  <string id="msg_back" src="戻る" />
+  <string id="0x92B38D91" src="このアプリケーションで、インターネットのWebサイトが見られます。" />
+  <string id="0xFAC97F49" src="お子様が本機で遊ぶ時間を今日だけ増やしたり、減らしたりできます。" />
+  <string id="msg_change_passcode" src="パスコードを変更する" />
+  <string id="0xD9C87BDD" src="設定を変更するために、使用中のすべてのアプリケーションを終了します。&#xA;よろしいですか？" />
+  <string id="msg_do_not_restrict" src="制限しない" />
+  <string id="0xFBFD1826" src="このアプリケーションで、お持ちのEメールアカウントを使って、Eメールの閲覧や送受信ができます。" />
+  <string id="0xC4661A3B" src="http://doc.dl.playstation.net/doc/legal/" />
+  <string id="msg_features" src="機能" />
+  <string id="0x8FEEBD4B" src="1日あたりの時間を制限する" />
+  <string id="msg_friday_cap" src="金曜日" />
+  <string id="msg_games" src="ゲーム" />
+  <string id="msg_hint" src="ヒント" />
+  <string id="msg_hours" src="時間" />
+  <string id="msg_level_variable" src="レベル %1" />
+  <string id="0x4AEAF53B" src="LiveArea™に戻るには、PSボタンを押してください。" />
+  <string id="msg_location_data" src="位置データ" />
+  <string id="msg_minutes" src="分" />
+  <string id="msg_monday_cap" src="月曜日" />
+  <string id="msg_off" src="オフ" />
+  <string id="0x39CAF7B7" src="1日あたり %1まで" />
+  <string id="msg_parental_controls" src="ペアレンタルコントロール" />
+  <string id="0x32400CCC" src="ブロックしています" />
+  <string id="0x029D5E3F" src="本機の機能のご利用を制限します。" />
+  <string id="0xD096DC8A" src="以下のレーティングのゲームを遊ぶことができます。" />
+  <string id="0xD2B0C909" src="以下のレベルによって、ゲームやビデオのご利用を制限します。" />
+  <string id="0xE6D0BF6E" src="このアプリケーションでは、お子様が本機で遊ぶ時間やご利用になれる機能を制限できます。" />
+  <string id="0xD043B4A2" src="位置データはGPSやWi-Fiアクセスポイント、モバイルネットワーク基地局から取得し、一部のアプリケーションによってさまざまな目的で利用されます。位置データのご利用をブロックしないと、お子様の位置を他の人が知る可能性があります。" />
+  <string id="0xBC0B7FC3" src="位置データはWi-Fiアクセスポイントから取得し、一部のアプリケーションによってさまざまな目的で利用されます。位置データのご利用をブロックしないと、お子様の位置を他の人が知る可能性があります。" />
+  <string id="0x803D03B1" src="ブロックしていません" />
+  <string id="0xB6D777DC" src="制限していません" />
+  <string id="0x0E688EA2" src="一部ブロックしています" />
+  <string id="0x012FE234" src="本機で遊ぶ時間を制限します。" />
+  <string id="0xD65B305D" src="曜日ごとに制限しています" />
+  <string id="0x8E1028D4" src="今日だけ変更する" />
+  <string id="0xC2BFDE31" src="お子様が本機で遊ぶ時間を今日だけ増やしたり、減らしたりできます。この設定は日付が変わるまで有効です。" />
+  <string id="0x6C2BE848" src="* お子さまが有害なWebサイトにアクセスできないようにするセキュリティーサービスに加入することができます。" />
+  <string id="0xD13E80E5" src="遊ぶ時間" />
+  <string id="0xFD88A493" src="* このアプリケーションを使用している時間と、システムソフトウェアをアップデートしている時間は、遊ぶ時間には入りません。" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0xE7040418" src="このアプリケーションで、ゲームやビデオなどのコンテンツのオンラインショッピングができます。ゲームの体験版やプロモーションビデオも無料でダウンロードできます。" />
+  <string id="msg_remaining_duration" src="残り時間" />
+  <string id="0x142EC76A" src="今日あそべる時間(のこり)" />
+  <string id="0x5B99501D" src="曜日ごとの時間を制限する" />
+  <string id="msg_saturday_cap" src="土曜日" />
+  <string id="msg_sunday_cap" src="日曜日" />
+  <string id="msg_thursday_cap" src="木曜日" />
+  <string id="msg_to_parent" src="保護者の方へ:" />
+  <string id="msg_trendmicro" src="トレンドマイクロ ウェブセキュリティ" />
+  <string id="msg_tuesday_cap" src="火曜日" />
+  <string id="msg_users_guide" src="ユーザーズガイド" />
+  <string id="msg_wednesday_cap" src="水曜日" />
+</stringset>

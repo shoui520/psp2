@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x92D8479C" src="Está disponible una nueva versión de la aplicación." />
+  <string id="0x3B975349" src="Está disponible una nueva versión de la aplicación.&#xA;Tienes que volver a la pantalla de LiveArea™ y luego actualizar la aplicación.&#xA;Puedes actualizar la aplicación mediante el icono de actualización en la pantalla de LiveArea™." />
+  <string id="0xA7CA1358" src="La última versión del software del sistema ya está instalada." />
+  <string id="0x9DB77422" src="Descargando el archivo de actualización de la aplicación...&#xA;Puedes comprobar el progreso de la descarga en la lista de notificaciones." />
+  <string id="0xE575FEFD" src="Continuar" />
+  <string id="msg_download_vb" src="Descargar" />
+  <string id="0x16C20204" src="Descargando el archivo de actualización de la aplicación...&#xA;Cuando se complete la descarga, tienes que volver a la pantalla de LiveArea™ y luego actualizar la aplicación.&#xA;Puedes actualizar la aplicación mediante el icono de actualización en la pantalla de LiveArea™." />
+  <string id="0x162E8F16" src="No se ha podido descargar.&#xA;No puedes hacer más descargas ahora. Espera un tiempo e intenta descargar de nuevo más tarde." />
+  <string id="0x14CAE26F" src="No se ha podido descargar.&#xA;No hay suficiente espacio libre en la tarjeta de memoria. Crea al menos %1 en la tarjeta de memoria e intenta descargar de nuevo." />
+  <string id="0x45CEF25C" src="No se ha insertado ninguna tarjeta PS Vita." />
+  <string id="msg_error_no_mc" src="No hay ninguna tarjeta de memoria insertada." />
+  <string id="0x26FCB046" src="Debes salir del juego para hacer esto." />
+  <string id="msg_retry_vb" src="Reintentar" />
+  <string id="msg_start_vb" src="Iniciar" />
+  <string id="0xAC710A16" src="Para actualizar esta aplicación, es necesario actualizar el software del sistema. ¿Quieres cancelar la actualización de la aplicación y actualizar el software del sistema?" />
+  <string id="0x382B7C4E" src="Se ha descargado el archivo de actualización de esta aplicación.&#xA;¿Quieres cerrar la aplicación y realizar la actualización?" />
+  <string id="msg_update_vb" src="Actualizar" />
+  <string id="msg_version_variable" src="Versión %1" />
+</stringset>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_enter_pin" src="Anna PIN-koodisi." />
+  <string id="msg_enter_puk" src="Anna henkilökohtainen lukituksenpurkuavaimesi (PUK)." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="PIN-koodin lukitusta ei voitu purkaa.&#xA;Ota yhteys matkapuhelinverkko-operaattoriisi." />
+  <string id="msg_error_pin_incorrect" src="PIN-koodi on virheellinen.&#xA;Anna se uudelleen." />
+  <string id="msg_error_pin_locked_need_puk" src="PIN-koodi on lukittu.&#xA;Sinun on poistettava PIN-koodin lukitus antamalla henkilökohtainen lukituksenpurkuavaimesi (PUK)." />
+  <string id="msg_error_pin_mismatch" src="PIN-koodi ei täsmää." />
+  <string id="msg_error_puk_incorrect" src="Henkilökohtainen lukituksenpurkuavaimesi (PUK) on virheellinen. Anna se uudelleen." />
+  <string id="0x3E4CE1D1" src="Voit käyttää PlayStation®Vita -järjestelmässäsi AT&amp;T Mobile Broadband Network –verkkoa yhteyden muodostamiseen PlayStation™Network-verkkoon, pelin pelaamisen parantamiseen ja Internetin selaamiseen.&#xA;Haluatko rekisteröityä AT&amp;T Mobile Broadband -palveluun?" />
+  <string id="0x33D0B25C" src="Valitse käytettävän matkapuhelinverkon tukiaseman nimi (APN)." />
+  <string id="0xFCAF8766" src="Rekisteröidy myöhemmin / Minulla on jo liittymä" />
+  <string id="0x906A9696" src="Rekisteröidy nyt" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0xB4C8C319" src="Voit siirtää tietoja matkapuhelinverkossa PlayStation®Vita-järjestelmälläsi.&#xA;Määritetään matkapuhelinverkon käyttöä varten..." />
+  <string id="msg_reenter_new_pin" src="Anna uusi PIN-koodisi uudelleen." />
+  <string id="msg_set_later" src="Määritä myöhemmin" />
+  <string id="msg_set_new_pin" src="Määritä uusi PIN-koodi (4-8 numeroa)." />
+  <string id="msg_times_left_variable" src="Kertoja jäljellä: %1" />
+</stringset>

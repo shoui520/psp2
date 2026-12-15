@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="%1 분 후" />
+  <string id="msg_automatic" src="자동" />
+  <string id="msg_automatic_recommended" src="자동(권장)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="이어폰 음량의 상한선을 설정하는 기능입니다. 소리가 밖으로 새어 나가거나 주변의 소리를 듣지 못하는 위험을 줄일 수 있습니다." />
+  <string id="0x081156BE" src="[AVLS]를 끕니다.&#xA;청력이 손상될 우려가 있으므로 장시간 큰 소리로 듣지 마십시오. 재생 시간이 %1 시간이 되면 [AVLS]가 자동으로 켜집니다." />
+  <string id="msg_brightness" src="밝기" />
+  <string id="0xD9C87BDD" src="설정을 변경하기 위해 사용중인 모든 애플리케이션을 종료합니다.&#xA;계속하시겠습니까?" />
+  <string id="msg_display_area_settings" src="표시 영역 설정" />
+  <string id="msg_display_area_settings_guide" src="사각으로 둘러싸인 영역에 본 기기의 화면이 표시됩니다.&#xA;&#xA;TV의 화면에 맞춰 영역을 조정해 주십시오." />
+  <string id="msg_enter" src="결정" />
+  <string id="msg_full_rgb" src="전체" />
+  <string id="msg_limited" src="제한" />
+  <string id="msg_mute_automatically" src="자동으로 음소거하기" />
+  <string id="msg_mute_automatically_info" src="헤드폰/마이크 단자에서 헤드폰이 빠졌을 때 본 기기의 스피커 음성을 자동으로 소거합니다. VOL 버튼을 누르면 음소거를 해제합니다." />
+  <string id="msg_off" src="끄기" />
+  <string id="msg_resolution" src="해상도" />
+  <string id="msg_rgb_range" src="RGB 레인지" />
+  <string id="msg_rgb_range_info" src="RGB 레인지를 설정합니다. RGB 레인지의 정보를 바르게 출력하지 않는 HDMI 기기를 사용하시는 경우에만 변경하십시오." />
+  <string id="0xEBC1859B" src="작게" />
+  <string id="0x496E7D63" src="크게" />
+  <string id="msg_sound_display" src="사운드 &amp; 디스플레이" />
+  <string id="msg_start_screensaver" src="스크린세이버 시작하기" />
+  <string id="msg_system_music" src="시스템 음악" />
+</stringset>

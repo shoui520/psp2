@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB03CB216" src="正在刪除電子郵件應用程式資料庫的毀損資料……" />
+  <string id="msg_email" src="電子郵件" />
+  <string id="0x1889AD91" src="已完成電子郵件應用程式資料庫的格式化。&#xA;&#xA;確定要刪除連絡人名單嗎？" />
+  <string id="0x1A959A70" src="電子郵件應用程式資料庫已毀損。&#xA;確定要替資料庫格式化嗎？" />
+  <string id="0x5197ACEA" src="若要使用此應用程式，需準備記憶卡。" />
+  <string id="0x80E88F53" src="替電子郵件應用程式資料庫格式化" />
+  <string id="0xC016CC1B" src="正在替電子郵件應用程式資料庫格式化……&#xA;請勿拔除記憶卡或關閉電源。" />
+  <string id="0xE27EAA78" src="記憶卡內保存了其他PS Vita或PS TV的電子郵件應用程式資料庫。&#xA;若要透過此記憶卡使用[電子郵件]，需先替此記憶卡的電子郵件應用程式資料庫格式化。&#xA;確定要替資料庫格式化嗎？" />
+  <string id="0x10CBBDE6" src="若要透過此記憶卡使用[電子郵件]，需先替目前保存於記憶卡的電子郵件應用程式資料庫格式化。" />
+  <string id="msg_mc_full" src="記憶卡的可用容量不足。" />
+  <string id="msg_minutes_left_variable" src="剩下 %1分鐘" />
+  <string id="0x9BBC0F9E" src="需重新構築資料。&#xA;重新構築資料庫可能需要較長時間。" />
+  <string id="0xF0D8EAA1" src="請先結束應用程式後再重新啟動。" />
+  <string id="0x89C2D46C" src="請替電子郵件應用程式資料庫格式化。" />
+  <string id="msg_seconds_left_variable" src="剩下 %1秒" />
+</stringset>

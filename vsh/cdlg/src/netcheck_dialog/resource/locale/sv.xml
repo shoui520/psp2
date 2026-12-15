@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_adhoc_connecting" src="Ansluter i ad hoc-läge...&#xA;Vänta." />
+  <string id="msg_connect_adhoc_conf" src="Om du ansluter i ad hoc-läge kopplas Internetanslutningen ifrån.&#xA;Vill du fortsätta?" />
+  <string id="msg_connect_internet_conf" src="Om du ansluter till Internet kopplas anslutningen i ad hoc-läge ifrån.&#xA;Vill du fortsätta?" />
+  <string id="0xCE443D25" src="Ansluter till PlayStation™Network...&#xA;Vänta." />
+  <string id="0xC5C27BF9" src="Det här innehållet är inte tillgängligt på grund av åldersbegränsningar." />
+  <string id="0xA1C23453" src="Anmäl dig för PlayStation™Network." />
+  <string id="msg_wifi_on_conf" src="Vill du aktivera [Wi-Fi] och använda nätverksfunktionerna?" />
+</stringset>

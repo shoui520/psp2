@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <templatetable>
+    <template id="template_list_view">
+      <plane id="0x8D33F3E5" style="style_frame">
+        <layout_hint id="0xDA39A3EE" />
+      </plane>
+      <list_view id="0x9FEA87EE" style="style_list_view">
+        <layout_hint id="0xDA39A3EE" />
+      </list_view>
+    </template>
+    <template id="0x17A1FFCB">
+      <list_item id="0x42D318E6" style="_common_style_list_item_transparent">
+        <layout_hint id="0xDA39A3EE" />
+        <text id="0x99FC01DE" style="0x1E18CD29">
+          <layout_hint id="0xDA39A3EE" size="780, 0, 0" adjust="0, 2, 0" />
+        </text>
+      </list_item>
+    </template>
+    <template id="0x24A17750">
+      <progressbar id="0xB009985D" label_mode="0" label_pos_mode="4" w_label="0xEDF138C6">
+        <layout_hint id="0xDA39A3EE" pos="0, 0" size="660, 20" align="0, 0" adjust="0, 0" />
+        <text id="0xEDF138C6" style="0x5A9DE7D3">
+          <layout_hint id="0xDA39A3EE" adjust="2, 2" />
+        </text>
+      </progressbar>
+    </template>
+  </templatetable>
+  <styletable>
+    <style_list_view id="style_list_view" bg_obj="planeobj" sbar_v_margin="3, 3, 9">
+      <planeobj id="planeobj" color="0, 0, 0, 0" />
+    </style_list_view>
+    <style_text id="0x1E18CD29" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" font_size="26" line_pitch="40" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_text id="0x5A9DE7D3" textobj="textobj" top_margin="16">
+      <textobj id="textobj" color="1, 1, 1, 1" font_size="24" word_wrap="0" />
+    </style_text>
+    <style_plane id="style_frame" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="tex_frame" />
+    </style_plane>
+  </styletable>
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <texturetable>
+    <texture id="tex_frame" type="texture/gim" src="texture/tex_frame.gim" compress="on" div_mode="3x3" />
+  </texturetable>
+</resource>

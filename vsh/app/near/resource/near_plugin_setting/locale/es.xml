@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x5BD44424" src="Opciones de descarga automática de Objetos" />
+  <string id="0x0976BE9D" src="La opción de Ejecutar automáticamente está desactivada. Puedes activar esta opción desde Opciones en la pantalla del título." />
+  <string id="0x235C0A95" src="Elige los juegos de los que no quieras compartir información." />
+  <string id="0xF8FB90F7" src="Unidad de distancia" />
+  <string id="0x03364294" src="Opciones de Objetos" />
+  <string id="msg_near_loading_map" src="Cargando mapa..." />
+  <string id="0x0D3EB8F0" src="Si activas esta opción, &quot;near&quot; obtendrá tus datos de ubicación automáticamente a intervalos regulares. &quot;near&quot; obtendrá tu ubicación incluso cuando no está ejecutándose. Los datos de ubicación obtenidos se cargarán la siguiente vez que actualices." />
+  <string id="0xCD672D3E" src="Si compartes tu ID online, se compartirá con otros jugadores información como tus datos de ubicación y los juegos a los que has jugado. También puedes encontrar amigos que estén cerca e intercambiar Objetos de juego con otros jugadores. Puedes elegir qué información no compartir en Juegos privados y en Zonas privadas.&#xA;Si desactivas esta opción, se enviará al servidor información como tus datos de ubicación y los juegos a los que has jugado, pero no se compartirá tu ID online." />
+  <string id="0x1538D3C7" src="Vuelve a activar el tutorial de cada pantalla." />
+  <string id="0x88F290A1" src="Si esta opción está activada, solo podrás descubrir Objetos de los juegos a los que has jugado.&#xA;No podrás descubrir Objetos de los juegos a los que no has jugado." />
+  <string id="0x0AED6CB1" src="Repetir el tutorial" />
+  <string id="0xED3F8418" src="Descubre Objetos solo de los juegos a los que has jugado." />
+  <string id="0xE17AA1A5" src="Si borras todos los datos de &quot;near&quot;, perderás los Objetos que hayas descubierto, los datos de la gente encontrada y la tabla de clasificación." />
+  <string id="0x78AC1514" src="Borrar todos los datos de &quot;near&quot;" />
+  <string id="0x09FE0899" src="Elige los juegos para los que quieras que se descarguen los Objetos automáticamente." />
+  <string id="0x6B897273" src="Ha ocurrido un error al reactivar el tutorial." />
+  <string id="0x9C457994" src="Se ha reactivado el tutorial." />
+  <string id="0x6E40B6FA" src="Permitir a &quot;near&quot; usar tus datos de ubicación" />
+  <string id="0x281682EC" src="Permitir al sistema PS Vita usar tus datos de ubicación" />
+</stringset>

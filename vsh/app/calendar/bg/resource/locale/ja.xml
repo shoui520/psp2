@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all_day" src="終日" />
+  <string id="msg_am" src="AM" />
+  <string id="0xB29010AF" src="%1/%2/%3" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="0xEE610C0D" src="まもなくの予定が2件以上あります。" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_pm" src="PM" />
+  <string id="0xE25F7403" src="PlayStation®に関連するおすすめ" />
+  <string id="0xDE64C427" src="New!&#xA;PlayStation®に関連するおすすめ" />
+  <string id="0x7D9F4ABF" src="[カレンダー]で見る" />
+</stringset>

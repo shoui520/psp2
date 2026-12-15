@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_email_account" src="E-posta Hesabı Ekle" />
+  <string id="msg_add_email_as_bcc" src="E-posta Adresimi Bcc'ye Ekle" />
+  <string id="msg_advanced_settings" src="Gelişmiş Ayarlar" />
+  <string id="msg_apop" src="APOP" />
+  <string id="msg_assign_folders" src="Klasör Ata" />
+  <string id="msg_authentication" src="Kimlik Doğrulama" />
+  <string id="0x0B81414D" src="Bu özelliği kullanmak için [Ayarlar] &gt; [Sistem] &gt; [Otomatik Başlatma Ayarları] adımlarını izleyin ve ardından bu uygulama için bu seçeneği açık olarak ayarlayın." />
+  <string id="msg_back" src="Geri" />
+  <string id="msg_checking" src="Kontrol ediliyor..." />
+  <string id="msg_cram_md5" src="CRAM-MD5" />
+  <string id="0xC2FF2112" src="Bu e-posta hesabını silerseniz, bu e-posta ile ilişkilendirilmiş tüm mesajlar da bu hafıza kartından silinir.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="0x8A4DCEEB" src="[Çöp Kutusu]'ndan Silerken Sunucudan da Sil" />
+  <string id="msg_delete_this_account" src="Bu E-posta Hesabını Sil" />
+  <string id="0x57761897" src="Klasörü sunucuya atarsanız, [%1] için hafıza kartında kayıtlı mesajlar silinecek.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_deleting_notice" src="Siliniyor...&#xA;Hafıza kartını çıkarmayın ya da sistemi kapatmayın." />
+  <string id="msg_digest_md5" src="DIGEST-MD5" />
+  <string id="0xED096C8B" src="E-posta hesabı eklendi.&#xA;&#xA;Kişileri, bu hesabın sunucusuyla senkronize etmek istiyor musunuz?&#xA;Bu ayarı, kişi listesindeki [CardDAV Ayarları] altından her zaman değiştirebilirsiniz." />
+  <string id="msg_email_address" src="E-posta Adresi" />
+  <string id="msg_error_email_account_over" src="Başka e-posta hesabı eklenemiyor." />
+  <string id="msg_error_incorrect_information_email_address" src="Girilen bilgiler hatalı.&#xA;Doğru e-posta adresini girdiğinizden emin olun." />
+  <string id="msg_error_information_incorrect" src="Girdiğiniz bilgiler hatalı." />
+  <string id="0xA80498C0" src="Bu CardDAV hesabı önceden eklendi." />
+  <string id="msg_error_this_email_account_already_added" src="Bu e-posta hesabı önceden eklendi." />
+  <string id="msg_every_one_hour" src="Saatte Bir" />
+  <string id="msg_every_variable_minutes" src="Her %1 Dakikada Bir" />
+  <string id="0x80E88F53" src="E-Posta Uygulama Veritabanını Biçimlendir" />
+  <string id="0xB0649DAC" src="E-posta uygulama veritabanını biçimlendirirseniz, tüm e-posta hesabı bilgileri ve mesajlar silinir.&#xA;Devam etmek istediğinizden emin misiniz?" />
+  <string id="msg_gmail" src="Gmail™" />
+  <string id="msg_google_mail" src="Google Mail™" />
+  <string id="msg_host_name" src="Ana Bilgisayar Adı" />
+  <string id="msg_imap" src="IMAP" />
+  <string id="msg_imap_before_smtp" src="IMAP before SMTP" />
+  <string id="0xA159A6E1" src="LOGIN" />
+  <string id="msg_incoming_mail_setting" src="Gelen Posta Ayarları" />
+  <string id="msg_mail_drafts" src="Taslaklar" />
+  <string id="msg_mail_example_com" src="mail.example.com" />
+  <string id="msg_mail_sent" src="Gönderilenler" />
+  <string id="msg_mc" src="Hafıza Kartı" />
+  <string id="msg_minutes_left_variable" src="%1 Dakika Kaldı" />
+  <string id="msg_name" src="Ad" />
+  <string id="0xC89ADD37" src="Alıcıların gördüğü şekliyle adınız" />
+  <string id="msg_not_send_add_this_email_account_conf" src="Bu e-posta hesabıyla mesaj gönderemez ya da alamazsınız.&#xA;Bu e-posta hesabını eklemek istiyor musunuz?" />
+  <string id="msg_off" src="Kapalı" />
+  <string id="msg_other" src="Diğer" />
+  <string id="msg_outgoing_mail_setting" src="Giden Posta Ayarları" />
+  <string id="msg_plain" src="PLAIN" />
+  <string id="msg_pop" src="POP" />
+  <string id="msg_pop_before_smtp" src="POP before SMTP" />
+  <string id="msg_port" src="Bağlantı Noktası" />
+  <string id="msg_primary_email_account" src="Birincil E-posta Hesabı" />
+  <string id="msg_protocol" src="Protokol" />
+  <string id="msg_recieve_automatically" src="Otomatik Olarak Al" />
+  <string id="msg_seconds_left_variable" src="%1 Saniye Kaldı" />
+  <string id="msg_settings" src="Ayarlar" />
+  <string id="msg_signature" src="İmza" />
+  <string id="msg_smtp_example_com" src="smtp.example.com" />
+  <string id="msg_ssl" src="SSL" />
+  <string id="msg_starttls" src="STARTTLS" />
+  <string id="0x9416F876" src="Sunucu ile senkronize edilemedi." />
+  <string id="0x829E1871" src="Kişiler sunucu ile senkronize ediliyor..." />
+  <string id="0x729A2777" src="Bu e-posta hesabının gelişmiş ayarlarını düzenlemek istiyor musunuz?" />
+  <string id="msg_trash" src="Çöp Kutusu" />
+  <string id="msg_user_pass" src="USER/PASS" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_yahoo" src="Yahoo!" />
+  <string id="msg_yahoo_japan" src="Yahoo!® JAPAN" />
+</stringset>

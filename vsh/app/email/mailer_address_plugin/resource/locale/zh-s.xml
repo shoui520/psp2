@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_carddav_account" src="追加CardDAV账号" />
+  <string id="msg_add_contact" src="添加联系人" />
+  <string id="0x7081C28A" src="添加CardDAV账号" />
+  <string id="msg_address" src="地址" />
+  <string id="msg_advanced_settings" src="详细设定" />
+  <string id="msg_back" src="返回" />
+  <string id="0x9E3D5B48" src="要使用以下账号的服务器与联系人同步吗？" />
+  <string id="msg_carddav_settings" src="CardDAV设定" />
+  <string id="msg_checking" src="正在确认…" />
+  <string id="msg_contact_list" src="联系人列表" />
+  <string id="0x775DEEF8" src="若删除此CardDAV账号，添加在此CardDAV账号上的联系人也将从主机内存中被删除。&#xA;要继续吗？" />
+  <string id="0xAE684A86" src="删除所选联系人。&#xA;部分联系人也会从CardDAV账号的服务器上被删除。" />
+  <string id="msg_delete_contact_conf" src="删除选择的联系人。" />
+  <string id="msg_delete_this_carddav_account" src="删除此CardDAV账号" />
+  <string id="msg_directbar" src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" />
+  <string id="msg_edit_vb" src="编辑" />
+  <string id="0xED096C8B" src="已添加Email账号。&#xA;&#xA;要让此账号的服务器与联系人同步吗？&#xA;此设定可随时在联系人的[CardDAV设定]进行变更。" />
+  <string id="msg_email_address" src="Email地址" />
+  <string id="0x65455417" src="无法添加更多Email地址。" />
+  <string id="0xC8F9E3BB" src="1个联系人最多可添加%1个Email地址。" />
+  <string id="msg_email_addresses" src="Email地址" />
+  <string id="0x193D6E5E" src="无法添加更多CardDAV账号。" />
+  <string id="msg_error_delete_some_contacts" src="无法删除部分联系人。" />
+  <string id="msg_error_enter_name_mailaddress" src="请输入姓名和Email地址。" />
+  <string id="msg_error_refresh_failed" src="无法更新。" />
+  <string id="0xA80498C0" src="此CardDAV账号已被添加。" />
+  <string id="0x5186B12C" src="无法更新服务器上的联系人。" />
+  <string id="msg_first_name" src="名" />
+  <string id="msg_format_contact_database" src="格式化联系人数据库" />
+  <string id="0x8463E056" src="格式化联系人数据库后，所有联系人信息将被删除，CardDAV设定将还原为初始设定。&#xA;确定要继续吗？" />
+  <string id="msg_last_name" src="姓" />
+  <string id="msg_location" src="位置" />
+  <string id="0x938DC0E8" src="最多可添加%1个CardDAV账号至本主机，让联系人与服务器同步。&#xA;请添加CardDAV账号。" />
+  <string id="msg_no_contacts" src="没有联系人。" />
+  <string id="0x5B99FF93" src="此CardDAV账号无法与联系人同步。&#xA;要添加此CardDAV账号吗？" />
+  <string id="msg_primary_carddav_account" src="第一个CardDAV 账号" />
+  <string id="msg_server_name" src="服务器名称" />
+  <string id="msg_settings" src="设定" />
+  <string id="0x9416F876" src="无法与服务器同步。" />
+  <string id="0x829E1871" src="联系人正在与服务器同步…" />
+  <string id="0xBD83C0A0" src="要编辑此CardDAV账号的详细设定吗？" />
+  <string id="msg_this_system" src="本主机" />
+  <string id="msg_yomi" src="よみ" />
+</stringset>

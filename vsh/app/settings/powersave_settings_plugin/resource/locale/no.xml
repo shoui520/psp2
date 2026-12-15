@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_after_1hour" src="Etter 1 time" />
+  <string id="msg_after_2hours" src="Etter 2 timer" />
+  <string id="msg_after_3hours" src="Etter 3 timer" />
+  <string id="msg_after_4hours" src="Etter 4 timer" />
+  <string id="0x8CDE6F08" src="Etter 1 minutt" />
+  <string id="0x190A08AC" src="Etter %1 minutter" />
+  <string id="msg_enter_standby_mode_automatically" src="Gå inn i standby-modus automatisk" />
+  <string id="msg_off" src="Av" />
+  <string id="msg_power_saving_settings" src="Strømsparingsinnstillinger" />
+  <string id="msg_turn_off_wireless_controller_automatically" src="Slå av trådløse kontrollere automatisk" />
+  <string id="msg_wifi_power_save_mode" src="Bruk Wi-Fi i strømsparingsmodus" />
+</stringset>

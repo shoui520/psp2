@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x10601D30" src="Ustawienia ograniczenia wieku nie pozwalają na korzystanie z danych lokalizacji." />
+  <string id="0x5AAF0082" src="Używanie danych lokalizacji nie jest dozwolone w Twoim kraju/regionie." />
+  <string id="0xE1FE3C09" src="Ustawienia kontroli rodzicielskiej nie pozwalają na korzystanie z danych lokalizacji." />
+  <string id="msg_location_data" src="Dane lokalizacji" />
+  <string id="msg_location_data_info" src="W przypadku włączenia tego ustawienia zostanie udzielone zezwolenie na korzystanie z danych lokalizacji w wybranych aplikacjach. Dane lokalizacji zostaną uzyskane z systemu GPS, punktów dostępu do sieci Wi-Fi oraz stacji bazowych sieci telefonii komórkowej." />
+  <string id="msg_location_data_info_wifi" src="W przypadku włączenia tego ustawienia zostanie udzielone zezwolenie na korzystanie z danych lokalizacji w wybranych aplikacjach. Dane lokalizacji zostaną uzyskane z punktów dostępu do sieci Wi-Fi." />
+  <string id="msg_use_location_data" src="Używaj danych lokalizacji" />
+</stringset>

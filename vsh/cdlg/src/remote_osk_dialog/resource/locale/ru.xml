@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_osk_enter" src="Готово" />
+  <string id="msg_osk_go" src="Начать" />
+  <string id="msg_search" src="Поиск" />
+  <string id="0x5B72C0D9" src="Если будет предложено ввести текст в системе PS4™, вы можете использовать этот экран." />
+</stringset>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Akceptuję" />
+  <string id="msg_anyone" src="Każdy" />
+  <string id="msg_blocked" src="Zablokowany." />
+  <string id="0xC00ED735" src="Zablokowani gracze" />
+  <string id="msg_clear_history" src="Wyczyść historię" />
+  <string id="msg_clear_history_conf" src="Historia zostanie wyczyszczona." />
+  <string id="msg_delete_all" src="Usuń wszystko" />
+  <string id="msg_details" src="Szczegóły" />
+  <string id="msg_do_not_share2" src="Nikt" />
+  <string id="msg_error_application_signin_required" src="Aby korzystać z tej aplikacji, należy wpisać się do sieci PlayStation™Network." />
+  <string id="0x5B08C8FB" src="Nie można wyświetlić więcej stron." />
+  <string id="msg_friend_requests" src="Prośby o dodanie do znajomych" />
+  <string id="msg_friends" src="Znajomi" />
+  <string id="msg_friends_of_friends" src="Znajomi znajomych" />
+  <string id="msg_friends_only" src="Tylko znajomi" />
+  <string id="0x3A9E0B1C" src="Dzięki dodaniu znajomych możesz grać w gry bez względu na to, gdzie oni się znajdują. Znajomi mogą także wysyłać wiadomości i porównywać trofea między sobą.&#xA;Zapisz się do sieci PlayStation™Network, aby korzystać z funkcji Znajomych." />
+  <string id="msg_no_friends" src="Na razie brak znajomych." />
+  <string id="0xB43A8290" src="Dzięki dodaniu znajomych możesz grać w gry bez względu na to, gdzie oni się znajdują. Znajomi mogą także wysyłać wiadomości i porównywać trofea między sobą." />
+  <string id="msg_no_history" src="Brak historii." />
+  <string id="msg_no_players" src="Nie ma graczy." />
+  <string id="0x75F6D671" src="W Twojej udostępnionej historii gier sieciowych nie ma żadnych graczy." />
+  <string id="msg_open_vb" src="Otwórz" />
+  <string id="msg_played" src="Grano" />
+  <string id="0xA1C23453" src="Zapisz się do sieci PlayStation™Network." />
+  <string id="0x59CAB969" src="Można wybrać do %1 graczy." />
+  <string id="msg_send_friend_request" src="Wyślij prośbę o dodanie do znajomych" />
+  <string id="msg_share_range" src="Zakres dostępu:" />
+  <string id="msg_shared_play_history" src="Udostępniona historia gier sieciowych" />
+  <string id="msg_sign_in" src="Wpisz się" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Oczekiwanie na odpowiedź znajomego." />
+  <string id="msg_with_note" src="Z uwagą" />
+  <string id="msg_you_have_friend_requests" src="Masz nowe prośby o dodanie do znajomych." />
+</stringset>

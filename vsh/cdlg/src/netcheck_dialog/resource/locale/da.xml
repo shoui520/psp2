@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_adhoc_connecting" src="Opretter forbindelse i ad hoc tilstand...&#xA;Vent venligst." />
+  <string id="msg_connect_adhoc_conf" src="Hvis du opretter forbindelse i ad hoc tilstand, vil forbindelsen til internettet blive afbrudt.&#xA;Ønsker du at fortsætte?" />
+  <string id="msg_connect_internet_conf" src="Hvis du opretter forbindelse til internettet, vil forbindelsen i ad hoc tilstand blive afbrudt.&#xA;Ønsker du at fortsætte?" />
+  <string id="0xCE443D25" src="Opretter forbindelse til PlayStation™Network...&#xA;Vent venligst." />
+  <string id="0xC5C27BF9" src="Dette indhold er ikke tilgængeligt på grund af aldersbegrænsninger." />
+  <string id="0xA1C23453" src="Opret en PlayStation™Network konto." />
+  <string id="msg_wifi_on_conf" src="Ønsker du at aktivere [Wi-Fi] for at bruge netværksfunktioner?" />
+</stringset>

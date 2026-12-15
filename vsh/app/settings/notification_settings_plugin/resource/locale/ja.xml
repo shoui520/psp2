@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copy_status" src="コピーの状況" />
+  <string id="msg_display_on_screen" src="画面に表示する" />
+  <string id="msg_download_status" src="ダウンロード状況" />
+  <string id="msg_friend_requests" src="フレンド依頼" />
+  <string id="msg_light_up_notification_lamp" src="お知らせランプを光らせる" />
+  <string id="msg_light_up_psbutton" src="PSボタンを光らせる" />
+  <string id="msg_make_sound" src="音を鳴らす" />
+  <string id="msg_notification_alert" src="お知らせの通知を有効にする" />
+  <string id="msg_notifications" src="お知らせ" />
+  <string id="msg_online_status_friends" src="フレンドのオンライン状況" />
+  <string id="msg_update_status_livearea" src="LiveArea™の更新状況" />
+</stringset>

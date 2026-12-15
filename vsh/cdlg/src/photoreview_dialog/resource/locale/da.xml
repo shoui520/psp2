@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_low_system_memory" src="Systemhukommelsen er lav." />
+  <string id="msg_error_no_mc" src="Intet hukommelseskort er indsat." />
+  <string id="msg_error_play_this_image" src="Kan ikke vise dette billede." />
+  <string id="msg_error_save_content_db_over" src="Du kan ikke gemme flere indholdselementer i [%1]." />
+  <string id="0x640EE6A7" src="Kunne ikke gemme billedet." />
+  <string id="msg_error_unsupported_file" src="Denne fil er ikke kompatibel med systemet." />
+  <string id="msg_mc_full" src="Der er ikke nok ledig plads på hukommelseskortet." />
+  <string id="msg_photos" src="Billeder" />
+  <string id="0x13AFB3A4" src="Dette billede vil blive gemt." />
+  <string id="msg_saving_pls_wait" src="Gemmer...&#xA;Vent venligst." />
+</stringset>

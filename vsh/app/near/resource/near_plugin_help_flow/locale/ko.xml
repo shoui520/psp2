@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="도움말" />
+  <string id="0x9FC7D639" src="자동 발자국" />
+  <string id="0xF94F303E" src="&quot;!&quot; 마크" />
+  <string id="msg_near_game_icon" src="게임 아이콘" />
+  <string id="0xB11B9144" src="아이템 버튼" />
+  <string id="0x7621E389" src="아이템의 아이콘" />
+  <string id="msg_near_heart_mark" src="하트 마크" />
+  <string id="0x09EAAE21" src="&quot;near&quot;가 자동으로 기록한 장소입니다." />
+  <string id="0x8E508330" src="처음 발견한 게임에 표시됩니다." />
+  <string id="0x8C7F9F1E" src="새로이 발견한 아이템에 표시됩니다." />
+  <string id="0x0EB792C9" src="&quot;near&quot;에서 발견한 아이템을 볼 수 있습니다." />
+  <string id="0x6191C5C1" src="몰입도가 높은 게임에 표시됩니다." />
+  <string id="0x24D1A775" src=" 갱신 버튼을 누른 장소입니다." />
+  <string id="0x677DB0D7" src="해당 장소에서 가까이 있던 인원수를 표시합니다." />
+  <string id="0x8559D2E7" src="탭하면 [종합 순위]를 볼 수 있습니다." />
+  <string id="0xF2362BCD" src="이동 중에 &quot;near&quot;가 발견한 정보를 볼 수 있습니다." />
+  <string id="0x4E1BE289" src="플레이하고 있는 인원수가 크게 증가한 게임에 표시됩니다." />
+  <string id="0x24CECAFC" src="이 버튼을 탭하면 현재 위치를 포함하여, 고객님의 이동 이력이 서버에 전송되어 &quot;near&quot;의 각 화면이 갱신됩니다.&#xA;동시에 고객님의 아이템 데이터를 전송하여 주변의 아이템을 발견합니다." />
+  <string id="0xF7D9AEB1" src=" 갱신 버튼을 누른 장소입니다." />
+  <string id="0xF4702391" src="수동 발자국" />
+  <string id="0x1BE5079B" src=" 갱신 버튼" />
+  <string id="0x2BBEEA28" src="가까이 있던 인원수" />
+  <string id="msg_near_out_and_about_chart_button" src="종합 순위 버튼" />
+  <string id="0x4FD70370" src="외출장소에서의 발견" />
+  <string id="0x243F4F8D" src="업 마크" />
+  <string id="0x238C49E4" src="갱신 스탬프" />
+</stringset>

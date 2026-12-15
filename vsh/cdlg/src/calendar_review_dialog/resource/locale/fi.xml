@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_to_calendar" src="Lisää kalenteriin" />
+  <string id="msg_address" src="Osoite" />
+  <string id="msg_all_day" src="Koko päivä" />
+  <string id="msg_application" src="Sovellus" />
+  <string id="msg_cancel_vb" src="Peruuta" />
+  <string id="msg_daily" src="Päivittäin" />
+  <string id="0xB29010AF" src="%1.%2.%3" />
+  <string id="0xDDF56E78" src="Kuvaus" />
+  <string id="msg_ends" src="Päättyy" />
+  <string id="0xD3150B19" src="Joitain tapahtumia ei voitu lisätä." />
+  <string id="0x3FA09698" src="Liitetty tiedosto on vioittunut." />
+  <string id="0x6AAD8393" src="Kohteen [Kalenteri] alkuasennus ei ole valmis. Valitse ennen tämän toiminnon suorittamista aloitusnäytöstä [Kalenteri] ja suorita alkuasennus loppuun." />
+  <string id="0x33E7232D" src="Tapahtumia ei voida enää lisätä." />
+  <string id="msg_error_message_file_size_over" src="Liitetty tiedosto on liian suuri." />
+  <string id="0x566D82DF" src="Tätä tiedostoa ei voitu avata.&#xA;Tässä tiedostossa on yli %1 tapahtumaa." />
+  <string id="msg_event" src="Tapahtuma" />
+  <string id="msg_events" src="Tapahtumat" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_mc_full" src="Muistikortilla ei ole tarpeeksi vapaata tilaa." />
+  <string id="msg_monthly" src="Kuukausittain" />
+  <string id="0xBA6188D7" src="Ilmoitus" />
+  <string id="msg_off" src="Pois päältä" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1 päivä ennen" />
+  <string id="msg_one_hour_before" src="1 tunti ennen" />
+  <string id="msg_place" src="Paikka" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0x1EB983BE" src="Toistetaan" />
+  <string id="msg_select_calendar" src="Valitse kalenteri." />
+  <string id="msg_set_by_service" src="Palvelun asetuksien mukaisesti" />
+  <string id="msg_starts" src="Alkaa" />
+  <string id="msg_title_player" src="Pelaaja" />
+  <string id="msg_variable_minutes_before" src="%1 minuuttia ennen" />
+  <string id="msg_wait" src="Odota hetki..." />
+  <string id="msg_weekly" src="Viikoittain" />
+  <string id="msg_yearly" src="Vuosittain" />
+</stringset>

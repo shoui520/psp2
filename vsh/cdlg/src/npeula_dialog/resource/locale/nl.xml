@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Accepteren" />
+  <string id="msg_not_accept" src="Niet accepteren" />
+  <string id="msg_tosua_pp" src="Servicevoorwaarden en gebruikersovereenkomst / Privacybeleid" />
+</stringset>

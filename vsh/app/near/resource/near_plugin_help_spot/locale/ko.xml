@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="도움말" />
+  <string id="0x06E91980" src="온라인 ID 비공개 플레이어" />
+  <string id="0xF94F303E" src="&quot;!&quot; 마크" />
+  <string id="msg_near_game_icon" src="게임 아이콘" />
+  <string id="0x7621E389" src="아이템의 아이콘" />
+  <string id="msg_near_heart_mark" src="하트 마크" />
+  <string id="0x3E2E7D86" src="온라인 ID를 공개하지 않은 유저입니다." />
+  <string id="0x8E508330" src="처음 발견한 게임에 표시됩니다." />
+  <string id="0x8C7F9F1E" src="새로이 발견한 아이템에 표시됩니다." />
+  <string id="0x79CB3FA4" src="탭하면 [플레이어의 목소리]를 볼 수 있습니다." />
+  <string id="0x6191C5C1" src="몰입도가 높은 게임에 표시됩니다." />
+  <string id="0xE17E1C81" src="탭하면 [이 장소에서의 순위]를 볼 수 있습니다." />
+  <string id="0x334C0846" src="탭하면 최근에 플레이한 게임을 표시합니다." />
+  <string id="0xC8B9D48E" src="가까이에서 &quot;near&quot;를 사용하고 있는 플레이어나 아이템을 볼 수 있습니다." />
+  <string id="0x4E1BE289" src="플레이하고 있는 인원수가 크게 증가한 게임에 표시됩니다." />
+  <string id="0xC6696A9F" src="탭하면 본인이 최근에 플레이한 게임을 볼 수 있니다." />
+  <string id="0x9811BF6D" src="온라인 ID를 공개하지 않으면 레이더에서 다른 플레이어의 정보를 자세히 볼 수 없습니다.&#xA;또한 아이템도 발견할 수 없습니다." />
+  <string id="msg_near_local_chart_button" src="이 장소에서의 순위 버튼" />
+  <string id="0x666FBEF1" src="온라인 ID 공개 플레이어" />
+  <string id="0x33D08FCA" src="레이더" />
+  <string id="0x243F4F8D" src="업 마크" />
+  <string id="0x96EDB0AE" src="본인" />
+  <string id="0x9BC2C343" src="본인(온라인 ID 비공개시)" />
+</stringset>

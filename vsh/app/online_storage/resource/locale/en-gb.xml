@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_auto_upload" src="Saved Data Auto-Upload" />
+  <string id="msg_auto_upload_info" src="The updated saved data is automatically uploaded to online storage once a day. If any applications are in use when the system is connected to online storage, it may not be possible to upload the saved data.&#xA;To use this feature, go to the home screen and select [Settings] &gt; [PlayStation™Network] &gt; [Automatic Update Settings] and then turn on [Upload Saved Data to Online Storage]." />
+  <string id="0x54749B26" src="To turn on [Saved Data Auto-Upload] for this memory card, the saved data will be uploaded to online storage now.&#xA;Do you want to continue?" />
+  <string id="msg_cancel_copy_conf" src="Do you want to cancel copying?" />
+  <string id="0xEAC623C8" src="This system is connected using a mobile network.&#xA;For transferring large content, it is recommended that you use Wi-Fi." />
+  <string id="msg_copy_conf" src="Do you want to copy the saved data?" />
+  <string id="0xFA5A0133" src="The selected content items will be copied to online storage." />
+  <string id="0x1E07F787" src="The selected content items will be copied to this system." />
+  <string id="msg_copying" src="Copying..." />
+  <string id="0x2F2CEEC7" src="Download Saved Data" />
+  <string id="msg_download_vb" src="Download" />
+  <string id="msg_eligible" src="Eligible" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="The battery level is low.&#xA;It is recommended that you connect the AC adaptor and charge the battery before you perform this operation." />
+  <string id="0xA56B2FDB" src="Could not connect to online storage." />
+  <string id="0x7DB2ECAB" src="Could not copy the content." />
+  <string id="0xDA61CA71" src="Could not copy the following content." />
+  <string id="msg_error_copy_some_content_items" src="Could not copy some content items." />
+  <string id="0x45CEF25C" src="No PS Vita card is inserted." />
+  <string id="0xE4F4362F" src="There is not enough free space in online storage.&#xA;At least %1 more space is needed." />
+  <string id="0x0F5F3AC8" src="Cannot copy.&#xA;The maximum number of content items you can save in online storage will be exceeded." />
+  <string id="0xF022D7C1" src="To perform this operation, you must insert a memory card in this system." />
+  <string id="0xEC1A6BD0" src="Could not turn on [Saved Data Auto-Upload]." />
+  <string id="0x78B7633F" src="You can perform the following actions." />
+  <string id="0xB6A0A693" src="PS Vita Card" />
+  <string id="msg_hint" src="Hint" />
+  <string id="msg_history_application_in_use" src="The application was in use." />
+  <string id="msg_ineligible" src="Ineligible" />
+  <string id="msg_location" src="Location" />
+  <string id="msg_mc" src="Memory Card" />
+  <string id="msg_mc_full_variable_freespace" src="There is not enough free space on the memory card.&#xA;At least %1 more space is needed." />
+  <string id="msg_minutes_left_variable" src="%1 Minutes Left" />
+  <string id="0x98F0A155" src="The application for this saved data is not installed or the PS Vita card for this application is not inserted." />
+  <string id="msg_no_gc_this_application" src="The PS Vita card for this application is not inserted." />
+  <string id="msg_online_storage" src="Online Storage" />
+  <string id="0xBE40B4E8" src="Do you want to overwrite the saved data?" />
+  <string id="0xA73DD8A2" src="The saved data on this system might be corrupt.&#xA;Do you want to overwrite with this saved data?" />
+  <string id="0xFB153C13" src="To perform this operation, the application will be closed.&#xA;Do you want to continue?" />
+  <string id="0x75BC4D56" src="PS Vita System" />
+  <string id="0x7A7A76A2" src="PS TV System" />
+  <string id="0xAA1E51B1" src="You can easily access online storage from here. The online storage feature is available exclusively for PlayStation®Plus members." />
+  <string id="msg_saveddata_copy_not_allowed" src="Copying this saved data is prohibited." />
+  <string id="msg_saveddata_other_player_owns" src="The saved data belongs to another player." />
+  <string id="0xAB1B87A7" src="This saved data is used by the following applications. If you copy it, the saved data for these applications will be overwritten." />
+  <string id="msg_seconds_left_variable" src="%1 Seconds Left" />
+  <string id="msg_size" src="Size" />
+  <string id="0x2CA92B34" src="A Wi-Fi connection is required to transfer content items that total %1 or more at one time." />
+  <string id="msg_trophy_earning" src="Trophy Earning" />
+  <string id="0x3AEA820A" src="Turn on [Saved Data Auto-Upload]" />
+  <string id="msg_updated" src="Updated" />
+  <string id="msg_upload" src="Upload" />
+  <string id="msg_upload_saveddata" src="Upload Saved Data" />
+  <string id="msg_uploaded" src="Uploaded" />
+</stringset>

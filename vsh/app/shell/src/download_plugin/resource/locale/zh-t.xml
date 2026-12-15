@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_content_download_conf" src="確定要取消下載嗎？" />
+  <string id="msg_cancel_download_conf" src="確定要取消下載嗎？" />
+  <string id="msg_close_following_application" src="結束下列應用程式。" />
+  <string id="0x7F4A477F" src="若要進行下載，請進入[下載一覽]執行操作。" />
+  <string id="0x79FFD62E" src="若要下載此內容，需以Wi-Fi連線。" />
+  <string id="msg_downloading" src="下載中……" />
+  <string id="msg_downloading_notice" src="下載中……&#xA;請不要拔除PS Vita卡。" />
+  <string id="0xC5A15D9D" src="無法下載。&#xA;請插入PS Vita卡後再次下載。" />
+  <string id="0xD09E6F9D" src="無法下載。&#xA;若要下載此內容，需以Wi-Fi連線。" />
+  <string id="0x77F396A2" src="無法安裝。" />
+  <string id="0xBD7DC5C6" src="無法安裝。&#xA;找不到此追加資料的應用程式。" />
+  <string id="0xA07D67EF" src="無法安裝。&#xA;請插入PS Vita卡後再次下載。" />
+  <string id="0xB80E5DBE" src="請進入主頁畫面選擇[設定] &gt; [PlayStation™Network] &gt; [機器驗證]為本主機進行驗證，再進行更新。應用程式的更新可從LiveArea™的更新圖示執行。" />
+  <string id="0x351AC947" src="找不到應用程式。" />
+  <string id="0x1E313DB7" src="啟動以下應用程式，並安裝追加資料。&#xA;確定要繼續嗎？" />
+  <string id="0x8548139A" src="* 安裝後，其他應用程式也可使用此追加資料。" />
+  <string id="msg_installing" src="安裝中……" />
+  <string id="msg_minutes_left_variable" src="剩下 %1分鐘" />
+  <string id="0x07EBF66D" src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" />
+  <string id="msg_psm_runtime" src="PSM運行包" />
+  <string id="msg_seconds_left_variable" src="剩下 %1秒" />
+  <string id="0x6C570743" src="請再次下載追加資料。" />
+  <string id="0x6FC5BC4A" src="若要安裝此追加資料，請先開啟應用程式的LiveArea™，啟動應用程式。" />
+  <string id="msg_system_update" src="系統更新" />
+  <string id="msg_update_close_application_conf" src="確定要結束應用程式，並執行更新嗎？" />
+</stringset>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_forgot_your_passcode" src="Forgotten your passcode?" />
+  <string id="msg_restore_system" src="Restore This System" />
+  <string id="msg_restore_system_conf" src="Settings will be restored to default values, and all data in system storage will be deleted.&#xA;Are you sure you want to continue?" />
+  <string id="msg_restored_restart_system" src="Restoring complete.&#xA;This system will restart." />
+  <string id="msg_restoring_notice" src="Restoring...&#xA;Do not power off the system." />
+  <string id="0x2EFA0C22" src="If you forget your passcode, you must restore this system to unlock the screen." />
+  <string id="0xAD2E8AB4" src="Cannot unlock the screen.&#xA;Please try again later." />
+</stringset>

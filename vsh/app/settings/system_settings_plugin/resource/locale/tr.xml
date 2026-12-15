@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Erişilebilirlik" />
+  <string id="msg_accessories" src="Cihazlar" />
+  <string id="msg_airplanemode" src="Uçuş Modu" />
+  <string id="msg_airplanemode_info" src="Sistemin tüm ağ özelliklerini devre dışı bırakır.&#xA;Radyo dalgaları üreten cihazların kullanımının yasak olduğu yerlerde, örneğin uçaklarda bu seçeneği açık olarak ayarlayın." />
+  <string id="msg_date_time" src="Tarih &amp; Saat" />
+  <string id="0x2F35EFB3" src="Bir hata oluştu.&#xA;Sistem kapatılacak." />
+  <string id="msg_format_restore" src="Biçimlendir" />
+  <string id="msg_language" src="Dil" />
+  <string id="msg_location_data" src="Konum Verileri" />
+  <string id="msg_network" src="Ağ" />
+  <string id="msg_notifications" src="Bildirimler" />
+  <string id="msg_pc_security" src="Güvenlik" />
+  <string id="msg_power_saving_settings" src="Güç Tasarrufu Ayarları" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_settings" src="Ayarlar" />
+  <string id="msg_sound_display" src="Ses &amp; Görüntü" />
+  <string id="msg_system" src="Sistem" />
+  <string id="msg_system_update" src="Sistem Güncelleme" />
+  <string id="msg_theme_background" src="Tema &amp; Arkaplan" />
+</stringset>

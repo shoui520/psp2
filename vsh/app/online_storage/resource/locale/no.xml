@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_auto_upload" src="Automatisk opplasting av lagrede data" />
+  <string id="msg_auto_upload_info" src="De oppdaterte lagrede dataene lastes opp automatisk til online lagring én gang om dagen. Hvis noen programmer brukes når systemet er koblet til online lagring, kan det hende at det ikke er mulig å laste opp de lagrede dataene.&#xA;For å bruke denne funksjonen, går du til hjem-skjermen og velger [Innstillinger] &gt; [PlayStation™Network] &gt; [Automatiske oppdateringsinnstillinger] og slår deretter på [Last opp lagrede data til online lagring]." />
+  <string id="0x54749B26" src="For å slå på [Automatisk opplasting av lagrede data] for dette minnekortet, vil de lagrede dataene lastes opp til online lagring nå.&#xA;Vil du fortsette?" />
+  <string id="msg_cancel_copy_conf" src="Vil du avbryte kopieringen?" />
+  <string id="0xEAC623C8" src="Dette systemet er tilkoblet ved bruk av et mobilnettverk.&#xA;Hvis du skal overføre store mengder innhold, anbefales det at du bruker Wi-Fi." />
+  <string id="msg_copy_conf" src="Vil du kopiere de lagrede dataene?" />
+  <string id="0xFA5A0133" src="De valgte innholdselementene vil bli kopiert til online lagring." />
+  <string id="0x1E07F787" src="De valgte innholdselementene vil bli kopiert til dette systemet." />
+  <string id="msg_copying" src="Kopierer..." />
+  <string id="0x2F2CEEC7" src="Laste ned lagrede data" />
+  <string id="msg_download_vb" src="Nedlast" />
+  <string id="msg_eligible" src="Valgbar" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Batterinivået er lavt.&#xA;Det anbefales at du kobler til en AC-adapter og lader batteriet før du utfører denne operasjonen." />
+  <string id="0xA56B2FDB" src="Kunne ikke koble til online lagring." />
+  <string id="0x7DB2ECAB" src="Kunne ikke kopiere innholdet." />
+  <string id="0xDA61CA71" src="Kunne ikke kopiere følgende innhold." />
+  <string id="msg_error_copy_some_content_items" src="Kunne ikke kopiere enkelte innholdselementer." />
+  <string id="0x45CEF25C" src="Det er ikke satt inn noe PS Vita-kort." />
+  <string id="0xE4F4362F" src="Det er ikke nok ledig plass i online lagring.&#xA;Minst %1 mer plass er nødvendig." />
+  <string id="0x0F5F3AC8" src="Kan ikke kopiere.&#xA;Maksimalt antall innholdselementer du kan lagre i online lagring, vil bli overskredet." />
+  <string id="0xF022D7C1" src="For å utføre denne operasjonen, må du sette et minnekort på dette systemet." />
+  <string id="0xEC1A6BD0" src="Kunne ikke slå på [Automatisk opplasting av lagrede data]." />
+  <string id="0x78B7633F" src="Du kan utføre følgende handlinger." />
+  <string id="0xB6A0A693" src="PS Vita-kort" />
+  <string id="msg_hint" src="Hint" />
+  <string id="msg_history_application_in_use" src="Programmet var i bruk." />
+  <string id="msg_ineligible" src="Ikke valgbar" />
+  <string id="msg_location" src="Posisjon" />
+  <string id="msg_mc" src="Minnekort" />
+  <string id="msg_mc_full_variable_freespace" src="Det er ikke nok ledig plass på minnekortet.&#xA;Minst %1 mer plass er nødvendig." />
+  <string id="msg_minutes_left_variable" src="%1 minutter gjenstår" />
+  <string id="0x98F0A155" src="Programmet for disse lagrede dataene er ikke installert eller PS Vita-kortet for dette programmet er ikke satt inn." />
+  <string id="msg_no_gc_this_application" src="PS Vita-kortet for dette programmet er ikke satt inn." />
+  <string id="msg_online_storage" src="Online lagring" />
+  <string id="0xBE40B4E8" src="Vil du overskrive de lagrede dataene?" />
+  <string id="0xA73DD8A2" src="De lagrede dataene på dette systemet kan være korrupte.&#xA;Vil du overskrive med disse lagrede dataene?" />
+  <string id="0xFB153C13" src="Programmet avsluttes for å utføre denne handlingen.&#xA;Vil du fortsette?" />
+  <string id="0x75BC4D56" src="PS Vita-system" />
+  <string id="0x7A7A76A2" src="PS TV-system" />
+  <string id="0xAA1E51B1" src="Du kan enkelt få tilgang til online-lagring herfra. Funksjonen for online lagring er bare tilgjengelig for PlayStation®Plus-medlemmer." />
+  <string id="msg_saveddata_copy_not_allowed" src="Kopiering av disse lagrede dataene er forbudt." />
+  <string id="msg_saveddata_other_player_owns" src="De lagrede dataene tilhører en annen spiller." />
+  <string id="0xAB1B87A7" src="Disse lagrede dataene brukes av de følgende programmene. Hvis du kopierer dem, vil de lagrede dataene for disse programmene bli overskrevet." />
+  <string id="msg_seconds_left_variable" src="%1 sekunder gjenstår" />
+  <string id="msg_size" src="Størrelse" />
+  <string id="0x2CA92B34" src="Det kreves en Wi-Fi-tilkobling for å overføre innholdselementer som er større enn %1 om gangen." />
+  <string id="msg_trophy_earning" src="Trophy-oppnåing" />
+  <string id="0x3AEA820A" src="Slå på [Automatisk opplasting av lagrede data]" />
+  <string id="msg_updated" src="Oppdatert" />
+  <string id="msg_upload" src="Opplast" />
+  <string id="msg_upload_saveddata" src="Laste opp lagrede data" />
+  <string id="msg_uploaded" src="Lastet opp" />
+</stringset>

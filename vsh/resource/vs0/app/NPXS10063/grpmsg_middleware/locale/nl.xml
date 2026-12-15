@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Je hebt een uitnodiging ontvangen van %1." id="msg_invitaion_received" />
-  <string src="[Berichten] is een applicatie om berichten te ontvangen van en te sturen aan spelers die PlayStation™Network gebruiken.&#xA;Om berichten automatisch te ontvangen stel je in [Instellingen] het interval voor het ontvangen ervan in tussen de 15 minuten en 1 uur." id="0xF38729BE" />
-  <string src="Je kunt [Berichten] nu gebruiken" id="0x81FD65CE" />
-  <string src="Je hebt nieuwe berichten." id="msg_notification_new_message" />
-  <string src="Je hebt een party-uitnodiging ontvangen van %1." id="msg_party_invitaion_received" />
-  <string src="Dit systeem" id="msg_this_system" />
-</stringset>

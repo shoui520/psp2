@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_enter_pin" src="Tast inn PIN." />
+  <string id="msg_enter_puk" src="Tast inn Personal Unlocking Key (PUK)." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="Kunne ikke låse opp PIN.&#xA;Kontakt mobiloperatøren din." />
+  <string id="msg_error_pin_incorrect" src="Feil PIN.&#xA;Tast inn på nytt." />
+  <string id="msg_error_pin_locked_need_puk" src="PIN er låst.&#xA;Du må taste inn Personal Unlocking Key (PUK) for å låse opp PIN." />
+  <string id="msg_error_pin_mismatch" src="PIN passer ikke." />
+  <string id="msg_error_puk_incorrect" src="Feil Personal Unlocking Key (PUK). Tast inn på nytt." />
+  <string id="0x3E4CE1D1" src="Med PlayStation®Vita-systemet kan du få tilgang til PlayStation™Network, forbedret spilling og søke på Internett, alt dette på AT&amp;T Mobile Broadband Network.&#xA;Vil du opprette en konto for AT&amp;T Mobile Broadband-tjenesten nå?" />
+  <string id="0x33D0B25C" src="Velg tilgangspunktnavn (APN) for et mobilnettverk du ønsker å bruke." />
+  <string id="0xFCAF8766" src="Opprett en konto senere / Har plan allerede" />
+  <string id="0x906A9696" src="Opprett en konto nå" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0xB4C8C319" src="Med PlayStation®Vita-systemet ditt kan du overføre data over et mobilnettverk.&#xA;Konfigurerer for å bruke mobilnettverk..." />
+  <string id="msg_reenter_new_pin" src="Tast inn din nye PIN på nytt." />
+  <string id="msg_set_later" src="Konfigurer senere" />
+  <string id="msg_set_new_pin" src="Innstill en ny PIN (4-8 sifre)." />
+  <string id="msg_times_left_variable" src="Gjenstående forsøk: %1" />
+</stringset>

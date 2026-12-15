@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Alle" />
+  <string id="msg_copyright" src="Opphavsrett" />
+  <string id="msg_date" src="Dato" />
+  <string id="msg_description" src="Beskrivelse" />
+  <string id="0xC1DD3600" src="Får ikke tilgang til minnekortet." />
+  <string id="msg_error_no_mc" src="Det er ikke satt inn noe minnekort." />
+  <string id="0x0305CB59" src="Bruken av dette innholdet er ikke tillatt på grunn av foreldrekontroll." />
+  <string id="msg_folders" src="Mapper" />
+  <string id="msg_information" src="Informasjon" />
+  <string id="msg_level_variable" src="Nivå %1" />
+  <string id="msg_name" src="Navn" />
+  <string id="msg_no_playlists" src="Det er ingen spillelister." />
+  <string id="msg_no_videos" src="Det er ingen videoer." />
+  <string id="msg_none" src="Ingen" />
+  <string id="msg_other" src="Annet" />
+  <string id="msg_parental_controls" src="Foreldrekontroll" />
+  <string id="msg_playing_time" src="Spilletid" />
+  <string id="msg_resolution" src="Oppløsning" />
+  <string id="msg_size" src="Størrelse" />
+  <string id="msg_updated" src="Oppdatert" />
+  <string id="msg_videos" src="Videoer" />
+  <string id="msg_wait" src="Vennligst vent..." />
+</stringset>

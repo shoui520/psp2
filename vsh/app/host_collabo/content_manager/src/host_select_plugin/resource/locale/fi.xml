@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_device" src="Lisää laite" />
+  <string id="msg_back" src="Takaisin" />
+  <string id="msg_clear_all" src="Tyhjennä kaikki" />
+  <string id="0xF32AE2F4" src="Valitse PS3™-järjestelmän kohdan [Asetukset] &gt; [Järjestelmäasetukset] &gt; [Yhdistä PS Vita -järjestelmä käyttäen verkkoa] asetukseksi [Päällä]." />
+  <string id="msg_connect_nasne" src="Connect to a nasne™ system" />
+  <string id="0xA1C0EF13" src="The nasne™ system and this system must be connected to the same local network." />
+  <string id="msg_connect_pc" src="Muodosta yhteys tietokoneeseen" />
+  <string id="0x7FA80BEC" src="Sinun on kytkettävä päälle [Muodosta yhteys PS Vita- tai PS TV -järjestelmään verkkoyhteyttä käyttämällä] sisällönhallinta-avun kohdassa [Verkkoyhteyden asetukset]." />
+  <string id="0x1E7FE5F5" src="Tietokoneen ja tämän järjestelmän on oltava yhdistettyinä samaan lähiverkkoon." />
+  <string id="msg_connect_ps3" src="Muodosta yhteys PS3™-järjestelmään" />
+  <string id="0xAD17A28D" src="PS3™-järjestelmän ja tämän järjestelmän on oltava yhdistettynä samaan lähiverkkoon." />
+  <string id="0xF596DFBC" src="Yhdistä tämä järjestelmä tietokoneeseen USB-kaapelilla." />
+  <string id="msg_connect_system_ps3_usb" src="Yhdistä tämä järjestelmä PS3™-järjestelmään USB-kaapelilla." />
+  <string id="msg_delete_devices" src="Poista laitteita" />
+  <string id="0xACF92773" src="Valitut laitteet poistetaan." />
+  <string id="0x77A896E7" src="Rekisteröidyt laitteet" />
+  <string id="0x6E965B76" src="Anna yhdistettävässä laitteessa näkyvä numero." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x23F0DAB8" src="Tietokoneeseen ei saatu yhteyttä." />
+  <string id="0x6EC6EF58" src="PS3™-järjestelmään ei saatu yhteyttä.&#xA;Sulje kaikki PS3™-järjestelmässä käynnissä olevat ohjelmistot." />
+  <string id="0x3547FD1E" src="Valitulla laitteella ei voida rekisteröidä lisää PS Vita- tai PS TV -järjestelmiä.&#xA;Poista tarpeettomat PS Vita- ja PS TV -järjestelmät valitusta laitteesta ja yritä rekisteröintiä uudelleen." />
+  <string id="0x3C60BCA6" src="Tämä laite on tällä hetkellä yhdistetty toiseen PS Vita- tai PS TV -järjestelmään.&#xA;Katkaise yhteys toiseen PS Vita- tai PS TV -järjestelmään ja yritä uudelleen." />
+  <string id="0xA3D86968" src="If [Manual] is selected for [Media Server Settings] &gt; [Client Settings] &gt; [Register Clients] in nasne™ HOME, select [Allow] for this system under [Client Device Management]." />
+  <string id="0xE21D116C" src="Laitetta ei voitu rekisteröidä." />
+  <string id="0x362E6447" src="Useampia laitteita ei voi lisätä." />
+  <string id="0x271A8E12" src="Laitetta ei voitu rekisteröidä aikarajan sisällä." />
+  <string id="0xFF33D064" src="Laitetta ei voitu rekisteröidä.&#xA;Annettu numero oli virheellinen." />
+  <string id="0x2C8AC020" src="Antamasi numero on virheellinen.&#xA;Anna numero uudelleen." />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_next" src="Seuraava" />
+  <string id="msg_online_storage" src="Verkkotallennustila" />
+  <string id="msg_pc" src="Tietokone" />
+  <string id="0xFA9B1EF3" src="Onko sisällönhallinta-apu jo asennettu tietokoneeseen, johon haluat yhdistää tämän järjestelmän?" />
+  <string id="msg_ps3" src="PS3™-järjestelmä" />
+  <string id="msg_register_device" src="Rekisteröi laite" />
+  <string id="0x1261602B" src="Laite on rekisteröity." />
+  <string id="0x13F923AB" src="Laitteen, jota olet yhdistämässä, on oltava rekisteröity tämän järjestelmän kanssa." />
+  <string id="msg_register_vb" src="Rekisteröi" />
+  <string id="msg_registering" src="Rekisteröidään...&#xA;Odota hetki." />
+  <string id="msg_select_device" src="Valitse laite, johon yhteys muodostetaan." />
+  <string id="0x1A651D5E" src="Valitse menetelmä, jolla yhteys muodostetaan laitteeseen." />
+  <string id="0x1B8B3B10" src="Asenna sisällönhallinta-apu tietokoneellesi.&#xA;&#xA;Yhdistä tämä järjestelmä tietokoneeseen USB-kaapelilla ja valitse [Asenna sisällönhallinta-apu], niin asennus tietokoneellesi käynnistyy." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="msg_usb_cable" src="USB-kaapeli" />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

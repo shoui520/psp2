@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_addondata" src="Dati aggiuntivi" />
+  <string id="0x05866819" src="Dati aggiuntivi di un altro giocatore" />
+  <string id="0xB963894F" src="Dati aggiuntivi (PSP™)" />
+  <string id="0x10B4CDEE" src="Dati aggiuntivi (PS Vita)" />
+  <string id="msg_applications" src="Applicazioni" />
+  <string id="msg_applications_ps" src="Applicazioni (PlayStation®)" />
+  <string id="0xA1BABE73" src="Applicazioni (PlayStation®Mobile)" />
+  <string id="msg_applications_psp_other" src="Applicazioni (PSP™/altro)" />
+  <string id="0x727A2558" src="Applicazioni (PS Vita)" />
+  <string id="msg_auto_upload" src="Caricamento automatico dei dati salvati" />
+  <string id="0x22CB7A83" src="Per attivare [Caricamento automatico dei dati salvati] per questa scheda di memoria, devi ora caricare i dati salvati nell'area di archiviazione online." />
+  <string id="msg_bg_copy_fail_copy_continue" src="Impossibile copiare in background ora." />
+  <string id="msg_bg_copy_start" src="La copia verrà eseguita in background." />
+  <string id="msg_cancel_content_download_conf" src="Vuoi annullare il download?" />
+  <string id="msg_cancel_copy_conf" src="Vuoi annullare la copia?" />
+  <string id="msg_cancel_delete_conf" src="Vuoi annullare l'eliminazione?" />
+  <string id="0x5CC9B98E" src="Il download dell'aggiornamento dell'applicazione è stato annullato.&#xA;Puoi aggiornare questa applicazione copiandola di nuovo dal sistema PS3™." />
+  <string id="0xD6F884FE" src="Se annulli lo scaricamento del file di aggiornamento dell'applicazione, la copia degli elementi di contenuto verrà annullata.&#xA;Vuoi continuare?" />
+  <string id="msg_checking" src="Verifica in corso..." />
+  <string id="msg_clear_all" src="Cancella tutto" />
+  <string id="msg_close_following_application" src="La seguente applicazione sarà chiusa." />
+  <string id="0xDB90F695" src="Le applicazioni selezionate e tutti i dati correlati, inclusi i dati salvati, saranno eliminati.&#xA;Tuttavia non saranno eliminate le applicazioni sulle schede PS Vita." />
+  <string id="0x11126D51" src="Le applicazioni selezionate e tutti i dati correlati saranno eliminati." />
+  <string id="0xC61971D6" src="テレビ録画保存領域も削除します。" />
+  <string id="0x9545EFCD" src="Impossibile connettersi all'area di archiviazione online.&#xA;Saranno visualizzate le informazioni salvate nel sistema." />
+  <string id="msg_connect_ps3_pc" src="Devi connetterti a un sistema PS3™ o a un PC." />
+  <string id="0xEAC623C8" src="Il sistema è connesso tramite rete mobile.&#xA;Per trasferire contenuti di grandi dimensioni, ti consigliamo di usare la connessione Wi-Fi." />
+  <string id="0x11855B63" src="Puoi copiare solo applicazioni di cui il tuo account è proprietario." />
+  <string id="0x4AC0E11A" src="Sulla schermata principale non c'è spazio sufficiente per copiare questo contenuto. Libera spazio sulla schermata principale e prova a copiare di nuovo." />
+  <string id="msg_copy_in_background" src="Copia in background" />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="0xFA5A0133" src="Gli elementi di contenuto selezionati saranno copiati nell'area di archiviazione online." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="Gli elementi di contenuto selezionati saranno copiati sul PC." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="Gli elementi di contenuto selezionati saranno copiati sul sistema PS3™." />
+  <string id="0x1E07F787" src="Gli elementi di contenuto selezionati saranno copiati su questo sistema." />
+  <string id="0xF3355ADD" src="Gli elementi di contenuto selezionati saranno copiati sul sistema.&#xA;Se sono disponibili versioni più recenti di alcune applicazioni, saranno scaricati i relativi file di aggiornamento.&#xA;Gli elementi di contenuto di origine salvati sul sistema PS3™ saranno eliminati.&#xA;Vuoi continuare?" />
+  <string id="msg_copying" src="Copia in corso..." />
+  <string id="msg_corrupted_file" src="File danneggiato" />
+  <string id="0x75D2699D" src="I dati aggiuntivi selezionati saranno eliminati." />
+  <string id="0x386419E9" src="I dati salvati selezionati saranno eliminati." />
+  <string id="msg_delete_selected_items_conf" src="Gli elementi di contenuto selezionati saranno eliminati." />
+  <string id="0x6E27AEA7" src="Vuoi eliminare questi dati salvati?" />
+  <string id="msg_details" src="Dettagli" />
+  <string id="0xC3AB7F4D" src="Dati da eliminare:" />
+  <string id="0xB45C649E" src="Download del file di aggiornamento dell'applicazione in corso..." />
+  <string id="msg_eligible" src="Idoneo" />
+  <string id="0xCCA77B2E" src="Impossibile caricare i seguenti elementi di contenuto automaticamente." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="La batteria è quasi scarica.&#xA;Ti consigliamo di connettere l'adattatore AC e di caricare la batteria prima di effettuare questa operazione." />
+  <string id="0x93F3312B" src="Impossibile connettersi al sito Web dell'operatore.&#xA;È possibile che il periodo di rinnovo sia scaduto e che il piano dati prepagato sia stato annullato. Per informazioni dettagliate, consulta il sito Web dell'operatore da un PC." />
+  <string id="0x312E0EA9" src="Impossibile copiare elementi di contenuto se non è stata ancora raggiunta la data di inizio." />
+  <string id="msg_error_copy_content_prohibited" src="Impossibile copiare questo contenuto." />
+  <string id="msg_error_copy_file_readonly" src="Questa cartella è di sola lettura." />
+  <string id="0xDA61CA71" src="Impossibile copiare il seguente contenuto." />
+  <string id="msg_error_copy_some_content_items" src="Impossibile copiare alcuni elementi di contenuto." />
+  <string id="0x1D8E791B" src="Impossibile copiare.&#xA;Il tuo account ha già %1 dispositivi portatili attivati per il contenuto di gioco. Per copiare il contenuto, devi prima disattivare uno di questi altri dispositivi portatili. Per informazioni dettagliate, consulta la guida per l'utente." />
+  <string id="0xFD01DE21" src="Il file è danneggiato.&#xA;Scarica di nuovo l'applicazione o i dati aggiuntivi." />
+  <string id="0xD4FC9291" src="Impossibile eliminare dei dati aggiuntivi." />
+  <string id="msg_error_delete_some_content_items" src="Impossibile eliminare alcuni elementi di contenuto." />
+  <string id="0xF8ADC321" src="Impossibile eliminare dei dati salvati." />
+  <string id="0x3C60BCA6" src="Questo dispositivo è attualmente connesso a un altro sistema PS Vita o sistema PS TV.&#xA;Disconnetti l'altro sistema PS Vita o sistema PS TV e riprova." />
+  <string id="0x8782A8C7" src="Impossibile scaricare il file di aggiornamento per questa applicazione." />
+  <string id="0x29A5C1C0" src="Puoi aggiornare questa applicazione copiandola di nuovo dal sistema PS3™." />
+  <string id="0x87614938" src="Impossibile scaricare il file di aggiornamento per questa applicazione.&#xA;Per aggiornare questa applicazione, devi creare almeno %1 di spazio libero sulla scheda di memoria. Puoi aggiornare questa applicazione copiandola di nuovo dal sistema PS3™." />
+  <string id="0x169D5E9A" src="C'è un limite alla dimensione dei file che è possibile salvare sul supporto di memorizzazione connesso." />
+  <string id="msg_error_history" src="Cronologia errori" />
+  <string id="0xCD0A3775" src="È già installata un'icona per la stessa applicazione." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x8E675B5C" src="Non ci sono dati aggiuntivi." />
+  <string id="msg_error_no_saveddata" src="Non ci sono dati salvati." />
+  <string id="0xE4F4362F" src="Spazio libero insufficiente nell'area di archiviazione online.&#xA;Occorre avere almeno %1 di spazio in più." />
+  <string id="0x0F5F3AC8" src="Impossibile eseguire la copia.&#xA;Verrà superato il numero massimo di elementi di contenuto che puoi salvare nell'area di archiviazione online." />
+  <string id="msg_error_pc_full" src="Spazio libero insufficiente sul PC." />
+  <string id="msg_error_pc_full_variable_freespace" src="Spazio libero insufficiente sul PC.&#xA;Occorre avere almeno %1 di spazio in più." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Il supporto di memorizzazione del PC è stato disconnesso." />
+  <string id="msg_error_ps3_full" src="Spazio libero insufficiente sul sistema PS3™." />
+  <string id="msg_error_ps3_full_variable_freespace" src="Spazio libero insufficiente sul sistema PS3™.&#xA;Occorre avere almeno %1 di spazio in più." />
+  <string id="0x362E6447" src="Impossibile aggiungere altri dispositivi." />
+  <string id="0x8F30A2EE" src="La stessa applicazione è presente sulla scheda di memoria." />
+  <string id="msg_error_same_application_nasne" src="The same application is on the nasne™ system." />
+  <string id="msg_error_same_application_pc" src="La stessa applicazione è presente sul PC." />
+  <string id="msg_error_same_application_ps3" src="La stessa applicazione è presente sul sistema PS3™." />
+  <string id="0x5BD3BA98" src="Impossibile attivare [Caricamento automatico dei dati salvati] per alcuni dati salvati." />
+  <string id="msg_error_turned_off_auto_upload_mc" src="Il comando [Caricamento automatico dei dati salvati] è stato disattivato per questa scheda di memoria." />
+  <string id="0xBAABDEEE" src="Impossibile completare il caricamento nel tempo limite." />
+  <string id="0x832192AF" src="Non ci sono blocchi liberi sulla Memory Card virtuale." />
+  <string id="0x70DF988C" src="La Memory Carda virtuale è danneggiata." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="Per caricare contenuto di %1 o più occorre una connessione Wi-Fi." />
+  <string id="msg_expire_variable" src="Scadenza %1" />
+  <string id="msg_free_space" src="Spazio libero" />
+  <string id="0xB6A0A693" src="Scheda PS Vita" />
+  <string id="msg_history_application_in_use" src="Applicazione in uso." />
+  <string id="msg_history_online_storage_full" src="Spazio libero insufficiente nell'area di archiviazione online." />
+  <string id="msg_ineligible" src="Non idoneo" />
+  <string id="msg_level_variable" src="Livello %1" />
+  <string id="msg_location" src="Posizione" />
+  <string id="0xF9149E84" src="Gestione contenuti su scheda di memoria" />
+  <string id="msg_mc" src="Scheda di memoria" />
+  <string id="msg_mc_full" src="Spazio libero insufficiente sulla scheda di memoria." />
+  <string id="msg_mc_full_variable_freespace" src="Spazio libero insufficiente sulla scheda di memoria.&#xA;Occorre avere almeno %1 di spazio in più." />
+  <string id="msg_minutes_left_variable" src="Tempo rimanente: %1 minuti" />
+  <string id="msg_minutes_variable" src="%1 minuti" />
+  <string id="msg_name" src="Nome" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="0xE833E509" src="L'applicazione per questi dati aggiuntivi non è installata sul sistema." />
+  <string id="0x86A8C1AB" src="Nessun elemento di contenuto." />
+  <string id="0x98F0A155" src="L'applicazione per questi dati salvati non è installata o la scheda PS Vita per questa applicazione non è inserita." />
+  <string id="msg_no_gc_this_application" src="La scheda PS Vita per questa applicazione non è inserita." />
+  <string id="msg_no_history" src="Nessuna cronologia." />
+  <string id="msg_no_time_limit" src="Nessun limite di tempo" />
+  <string id="0x543C30AF" src="Non è stata creata una scheda di memoria interna sul sistema PS3™.&#xA;Prima di eseguire questa operazione, selezionare [Gioco] &gt; [Utilità della Memory Card] &gt; [Crea nuova Memory Card interna] e quindi creare una scheda di memoria interna sul sistema PS3™." />
+  <string id="0x68FC8DA9" src="Su questo sistema non è stata creata una scheda di memoria virtuale.&#xA;Prima di eseguire questa operazione è necessario creare una scheda di memoria virtuale sul sistema. Avvia un qualsiasi software per PlayStation® sul sistema per creare automaticamente una scheda di memoria virtuale." />
+  <string id="msg_online_storage" src="Archiviazione online" />
+  <string id="msg_online_storage_over" src="Verrà superato il numero massimo di elementi di contenuto che puoi salvare nell'area di archiviazione online." />
+  <string id="0xC1DA3604" src="I dati salvati sul sistema sono danneggiati.&#xA;Vuoi sovrascrivere tutti i dati relativi a questa applicazione, inclusi i dati salvati?" />
+  <string id="0x4646D6BE" src="I dati salvati sul sistema sono danneggiati.&#xA;Vuoi sovrascrivere questa applicazione e tutti i dati a essa correlati, inclusi i dati salvati?" />
+  <string id="0x3CF18238" src="Vuoi sovrascrivere questa applicazione e tutti i dati correlati?" />
+  <string id="0x03792579" src="Vuoi sovrascrivere tutti i dati relativi a questa applicazione?" />
+  <string id="0xBE40B4E8" src="Vuoi sovrascrivere i dati salvati?" />
+  <string id="0xA73DD8A2" src="I dati salvati sul sistema potrebbero essere danneggiati.&#xA;Vuoi sovrascrivere con questi dati salvati?" />
+  <string id="msg_parental_controls" src="Filtro contenuti" />
+  <string id="msg_pc" src="PC" />
+  <string id="0x3AB23104" src="PC → Questo sistema" />
+  <string id="0x75BC4D56" src="Sistema PS Vita" />
+  <string id="0x7A7A76A2" src="Sistema PS TV" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="Sistema PS3™" />
+  <string id="0x45FC6EF9" src="Applicazioni scaricate sul sistema PS3™" />
+  <string id="0xD1B68A06" src="Sistema PS3™ → Questo sistema" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/altro" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x26FCB046" src="Per effettuare questa operazione, devi uscire dal gioco in corso." />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_remaining_time" src="Tempo rimanente" />
+  <string id="msg_saveddata" src="Dati salvati" />
+  <string id="msg_saveddata_copy_not_allowed" src="È vietato copiare questi dati salvati." />
+  <string id="msg_saveddata_other_player_owns" src="I dati salvati appartengono a un altro giocatore." />
+  <string id="0x194EE2E4" src="Dati salvati (PlayStation®)" />
+  <string id="0xDD8CE5E8" src="Dati salvati (PSP™/altro)" />
+  <string id="0x6E6F6984" src="Dati salvati (PSP™/PlayStation®/altro)" />
+  <string id="0x69AA1E47" src="Dati salvati (PS Vita)" />
+  <string id="0x961B23F2" src="* Questi dati salvati sono utilizzati nelle seguenti applicazioni." />
+  <string id="0xAB1B87A7" src="Questi dati salvati sono utilizzati dalle seguenti applicazioni. I dati salvati per queste applicazioni saranno sovrascritti se li copi." />
+  <string id="msg_seconds_left_variable" src="Tempo rimanente: %1 secondi" />
+  <string id="msg_size" src="Dimensione" />
+  <string id="msg_starts" src="Inizio" />
+  <string id="0xE44D3DA0" src="Inizio %1" />
+  <string id="0xA67B438C" src="Applicazioni copiate dal sistema PS Vita o dal sistema PS TV" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="Questo sistema → PC" />
+  <string id="0x0AD0C22F" src="Questo sistema → Sistema PS3™" />
+  <string id="0x4DF49CA9" src="Questo contenuto è scaduto o il proprietario di questo contenuto è un altro giocatore." />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0x2CA92B34" src="Per trasferire contemporaneamente elementi di contenuto per un totale di %1 o più, è necessaria una connessione Wi-Fi." />
+  <string id="msg_trophy_earning" src="Guadagno di trofei" />
+  <string id="msg_updated" src="Aggiornato" />
+  <string id="msg_uploaded" src="Caricati" />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="%1 ore" />
+  <string id="msg_version" src="Versione" />
+</stringset>

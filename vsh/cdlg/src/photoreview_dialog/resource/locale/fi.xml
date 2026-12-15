@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_low_system_memory" src="Järjestelmän muisti on loppumassa." />
+  <string id="msg_error_no_mc" src="Muistikorttia ei ole asetettu." />
+  <string id="msg_error_play_this_image" src="Tätä kuvaa ei voi näyttää." />
+  <string id="msg_error_save_content_db_over" src="Et voi tallentaa enää lisää sisältökohteita sovellukseen [%1]." />
+  <string id="0x640EE6A7" src="Kuvaa ei voitu tallentaa." />
+  <string id="msg_error_unsupported_file" src="Tämä tiedosto ei ole yhteensopiva tämän järjestelmän kanssa." />
+  <string id="msg_mc_full" src="Muistikortilla ei ole tarpeeksi vapaata tilaa." />
+  <string id="msg_photos" src="Valokuvat" />
+  <string id="0x13AFB3A4" src="Tämä kuva tallennetaan." />
+  <string id="msg_saving_pls_wait" src="Tallennetaan...&#xA;Odota hetki." />
+</stringset>

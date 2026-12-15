@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="Ajouter compte de messagerie" />
+  <string id="msg_all" src="Tout" />
+  <string id="msg_assign_folders" src="Affecter dossiers" />
+  <string id="msg_body_text" src="Corps" />
+  <string id="msg_clear_all" src="Décocher tout" />
+  <string id="msg_delete_message_conf" src="Les messages sélectionnés vont être supprimés." />
+  <string id="msg_deleting_notice" src="Suppression...&#xA;Ne pas retirer la carte mémoire ni éteindre le système." />
+  <string id="msg_email_accounts" src="Comptes de messagerie" />
+  <string id="msg_error_delete_some_messages" src="Certains messages n'ont pas pu être supprimés." />
+  <string id="0x74B88089" src="Impossible de charger plus de messages." />
+  <string id="msg_from" src="De" />
+  <string id="msg_inbox" src="Boîte de réception" />
+  <string id="msg_mail_drafts" src="Brouillons" />
+  <string id="msg_mail_sent" src="Envoyés" />
+  <string id="msg_mc" src="Carte mémoire" />
+  <string id="msg_minutes_left_variable" src="%1 minutes restantes" />
+  <string id="msg_move_to_inbox" src="Déplacer vers [Boîte de réception]" />
+  <string id="msg_no_email_account_add_email_account" src="Vous pouvez envoyer et recevoir des e-mails depuis ce système.&#xA;Ajoutez un compte de messagerie pour utiliser cette fonctionnalité." />
+  <string id="msg_no_matching_results" src="Aucun résultat." />
+  <string id="msg_no_message" src="Aucun message." />
+  <string id="0xA38F1291" src="Aucun message en cours de transmission." />
+  <string id="0x2D833E2C" src="Aucun autre message." />
+  <string id="msg_outbox" src="Boîte d'envoi" />
+  <string id="msg_search" src="Recherche" />
+  <string id="msg_seconds_left_variable" src="%1 secondes restantes" />
+  <string id="0x0A644EE1" src="Déplacer vers" />
+  <string id="msg_server" src="Serveur" />
+  <string id="msg_settings" src="Paramètres" />
+  <string id="msg_subject" src="Objet" />
+  <string id="msg_to" src="À" />
+  <string id="msg_trash" src="Corbeille" />
+</stringset>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="La préparation de l'application à démarrer a échoué." id="0xC67DC466" />
-  <string src="Espace libre insuffisant sur la carte mémoire." id="msg_mc_full" />
-  <string src="Préparation au lancement de l'application..." id="msg_preparing_start_application" />
-  <string src="Espace insuffisant pour sauvegarder les informations de trophées.&#xA;Les informations de trophées pour l'application suivante vont être supprimées. Continuer ?" id="0x4B303AAB" />
-  <string src="* Ces informations de trophées ne sont pas sauvegardées sur le serveur." id="0xC667793A" />
-</stringset>

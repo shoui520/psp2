@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDB8748F7" src="Vill du avbryta skapandet av en panoramabild?" />
+  <string id="msg_creating_panoramic_image" src="Skapar en panoramabild..." />
+  <string id="0x0EA63FB7" src="Kunde inte skapa en panoramabild." />
+  <string id="msg_error_low_system_memory" src="Systemets arbetsminne är lågt." />
+  <string id="0xC1DD3600" src="Kan inte komma åt minneskortet." />
+  <string id="0x0937BB56" src="Du måste ha ett minneskort om du vill använda den här applikationen.&#xA;Med ett minneskort kan du ta foton med det här systemets kamera och importera bilder från ett PS3™-system eller en PC." />
+  <string id="0x1F2B913E" src="Kunde inte hämta platsdata.&#xA;Anslut det här systemet till Internet och välj sedan [Försök igen].&#xA;&#xA;Platsdata kan inte hämtas i områden utan Wi-Fi-platstjänster." />
+  <string id="0xA249FC93" src="Kunde inte hämta platsdata.&#xA;Anslut det här systemet till Internet eller gå utomhus där störningen är minimal, välj sedan [Försök igen].&#xA;Det kan ta flera minuter att hämta platsdata utan en Internetanslutning." />
+  <string id="msg_error_occurred" src="Ett fel har inträffat." />
+  <string id="msg_error_play_this_image" src="Kan inte visa den här bilden." />
+  <string id="0x640EE6A7" src="Kunde inte spara bilden." />
+  <string id="0xEE40D220" src="Det här systemets riktning är inte korrekt." />
+  <string id="0x667764E6" src="Frihandsform" />
+  <string id="0x8453D3DC" src="Skapa en panoramabild genom att ta upp till %1 foton i önskad ordning." />
+  <string id="0x3C32F323" src="Vissa foton användes inte eftersom de inte överlappades av andra foton." />
+  <string id="0x05A18DB7" src="＜Tips för att ta foton＞" />
+  <string id="0x8892A798" src="Justera vyn så att den passar i ramen och håll det här systemet stilla tills fotot har tagits." />
+  <string id="0x1B2BCD44" src="Överlappa fotonas kanter med cirka 1/3." />
+  <string id="msg_horizontal" src="Vågrätt (360°)" />
+  <string id="msg_horizontal_info" src="Skapa en vågrät panoramabild genom att ta upp till %1 foton." />
+  <string id="0xDF706CAA" src="Du kan ändra den här inställningen genom att gå till hemskärmen och välja [Inställningar] &gt; [Platsdata]." />
+  <string id="0x7EBE715A" src="För att hämta platsdata, gå till hemskärmen och välj [Inställningar] &gt; [Nätverk] &gt; [Wi-Fi-inställningar] och slå på [Wi-Fi]." />
+  <string id="msg_mc_full" src="Det finns inte tillräckligt med ledigt utrymme på minneskortet." />
+  <string id="msg_no_images" src="Det finns inga bilder." />
+  <string id="msg_obtaining_location_data" src="Hämtar platsdata...&#xA;Vänta." />
+  <string id="msg_omnidirectional" src="I alla riktningar" />
+  <string id="msg_omnidirectional_info" src="Skapa en panoramabild i alla riktningar genom att ta upp till %1 foton." />
+  <string id="msg_panoramic_camera" src="Panoramakamera" />
+  <string id="msg_panoramic_modes" src="Panoramalägen" />
+  <string id="msg_photos" src="Foton" />
+  <string id="0x73360D7F" src="Du kan spara platsdata för de bilder du tar.&#xA;Vill du tillåta att den här applikationen använder platsdata?" />
+  <string id="msg_retry_vb" src="Försök igen" />
+  <string id="0x3EBA78D2" src="Tryck på R-knappen." />
+  <string id="0x9C264E13" src="Justera vyn så att den passar i ramen och tryck på R-knappen." />
+  <string id="0x5F8198E0" src="Överlappa fotonas kanter med cirka en tredjedel och tryck på R-knappen." />
+  <string id="0x682CAB4D" src="Justera vyn så att den passar i ramen." />
+  <string id="msg_vertical" src="Lodrätt" />
+  <string id="msg_vertical_info" src="Skapa en lodrätt panoramabild genom att ta upp till %1 foton." />
+  <string id="0x394E64BA" src="Hög och bred" />
+  <string id="0xEBB43374" src="Skapa en hög och bred panoramabild genom att ta upp till %1 foton." />
+</stringset>

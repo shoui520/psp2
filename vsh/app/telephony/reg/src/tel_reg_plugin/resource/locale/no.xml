@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_apn" src="APN" />
+  <string id="msg_back" src="Tilbake" />
+  <string id="msg_canceling" src="Avbryter...&#xA;Vennligst vent." />
+  <string id="msg_close_vb" src="Lukk" />
+  <string id="0x18CED72C" src="Koble til operatørens nettsted" />
+  <string id="0x8847DEB2" src="Access to your account details" />
+  <string id="0xE98E892B" src="Gå til AT&amp;Ts nettsted" />
+  <string id="0xCBB24A2C" src="Gå til Rogers-nettsted" />
+  <string id="0x577EE702" src="For å koble til operatørens nettsted, blir du frakoblet nettverket som du nå er koblet til.&#xA;Vil du fortsette?" />
+  <string id="0x27BB2147" src="Kobler til operatørens nettsted..." />
+  <string id="msg_enter_pin" src="Tast inn PIN." />
+  <string id="0xFBFBA8E3" src="Dette programmet er ikke kompatibelt med SIM-kortet som for tiden er satt inn i dette systemet.&#xA;Hvis du vil bruke dette SIM-kortet, går du til hjem-skjermen og velger [Innstillinger] &gt; [Nettverk] &gt; [Innstillinger for mobilnettverk] &gt; [APN-innstillinger] &gt; [Innstill manuelt], og deretter angir du de nødvendige elementene." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="Kunne ikke låse opp PIN.&#xA;Kontakt mobiloperatøren din." />
+  <string id="0x93F3312B" src="Kunne ikke koble til operatørens nettsted.&#xA;Det kan hende at fornyelsesperioden din har utløpt og den forhåndsbetalte dataplanen din har blitt avbrutt. Hvis du vil ha flere detaljer, kan du se operatørens nettside ved å bruke en PC." />
+  <string id="0x67BF8B17" src="[Mobilt nettverk] er slått av." />
+  <string id="0x55BE9BF7" src="Fant ikke tilgangspunktet." />
+  <string id="0xA48B2F66" src="SIM-kortet er ikke satt inn.&#xA;For å bruke mobilnettverket, må du slå av dette systemet, sette inn SIM-kortet og deretter starte dette systemet på nytt." />
+  <string id="msg_error_pin_incorrect" src="Feil PIN.&#xA;Tast inn på nytt." />
+  <string id="msg_error_pin_locked_need_puk" src="PIN er låst.&#xA;Du må taste inn Personal Unlocking Key (PUK) for å låse opp PIN." />
+  <string id="0xF46A65A9" src="Kunne ikke konfigurere for å bruke mobilnettverk.&#xA;Prøv på nytt et annet sted der du kan motta signalet fra mobilnettverket." />
+  <string id="0xB903A54A" src="SIM-kortet som er satt inn i systemet, er ikke kompatibelt med dette systemet.&#xA;&#xA;For å bruke mobilnettverk, må du slå av systemet, sette inn et kompatibelt SIM-kort og deretter starte systemet på nytt." />
+  <string id="0x8EB94336" src="Select your connection:" />
+  <string id="0x3EA0154A" src="Du kan konfigurere mobilnettverket ditt senere." />
+  <string id="0x44D0F983" src="Vil du koble til mobiloperatørnettverket så du kan konfigurere for bruk av mobil nettverket?" />
+  <string id="0x3E4CE1D1" src="Med PlayStation®Vita-systemet kan du få tilgang til PlayStation™Network, forbedret spilling og søke på Internett, alt dette på AT&amp;T Mobile Broadband Network.&#xA;Vil du opprette en konto for AT&amp;T Mobile Broadband-tjenesten nå?" />
+  <string id="0x33D0B25C" src="Velg tilgangspunktnavn (APN) for et mobilnettverk du ønsker å bruke." />
+  <string id="0x79356603" src="Koble til" />
+  <string id="0xAF425C05" src="Ikke koble til" />
+  <string id="0xFCAF8766" src="Opprett en konto senere / Har plan allerede" />
+  <string id="0x906A9696" src="Opprett en konto nå" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="0x211FF518" src="Når du kobler deg til nettsiden til mobiloperatøren, kan du se brukerstatus for mobilnettverket og vise eller endre detaljene i planen din." />
+  <string id="0xDF03EE7C" src="Ved å koble til AT&amp;Ts nettsted, kan du opprett en konto AT&amp;T DataConnect Pass-økten eller se detaljer om ditt abonnement." />
+  <string id="0xEC186A3B" src="Hold kontakten.&#xA;Aktiver Rogers-tilkobling på dette systemet." />
+  <string id="0xE7AABE22" src="Mobiloperatør" />
+  <string id="msg_next" src="Neste" />
+  <string id="msg_power_off" src="Slå av" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0x87EC1EB4" src="Med PlayStation®Vita-systemet ditt kan du overføre data over et mobilnettverk.&#xA;Velg [Neste] for å aktivere PS Vita-systemets mobilnettverksfunksjon." />
+  <string id="0xB4C8C319" src="Med PlayStation®Vita-systemet ditt kan du overføre data over et mobilnettverk.&#xA;Konfigurerer for å bruke mobilnettverk..." />
+  <string id="msg_set_later" src="Konfigurer senere" />
+  <string id="0x35F4C5F6" src="Det kan ta noen minutter før mobilnettverket blir aktivert.&#xA;Vennligst vent noen få minutter før du prøver å bruke mobilnettverket." />
+  <string id="msg_times_left_variable" src="Gjenstående forsøk: %1" />
+  <string id="msg_unknown" src="Ukjent" />
+</stringset>

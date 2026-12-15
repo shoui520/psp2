@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_enter_current_passcode" src="Tast inn nåværende sikkerhetskode." />
+  <string id="0x9259FDD8" src="Tast inn sikkerhetskoden for foreldrekontroll." />
+  <string id="0xBAAA38F8" src="Tast inn en sikkerhetskode for å låse opp skjermen." />
+  <string id="msg_error_passcode_incorrect" src="Feil sikkerhetskode." />
+  <string id="0xA07755BF" src="Feil sikkerhetskode.&#xA;Tast inn på nytt.&#xA;(Gjenstående forsøk: %1)" />
+  <string id="0x4BA5296B" src="Du kan ikke låse opp skjermen før en viss tid har gått.&#xA;Vennligst prøv igjen senere." />
+  <string id="msg_error_passcode_mismatch" src="Sikkerhetskodene passer ikke." />
+  <string id="msg_reenter_new_passcode" src="Skriv inn din nye sikkerhetskode på nytt." />
+  <string id="msg_reenter_passcode" src="Skriv inn sikkerhetskoden på nytt." />
+  <string id="msg_set_new_passcode" src="Konfigurer en ny sikkerhetskode." />
+  <string id="msg_set_pc_passcode" src="Konfigurer en sikkerhetskode for foreldrekontroll." />
+  <string id="msg_set_unlock_screen_passcode" src="Konfigurer en sikkerhetskode for å låse opp skjermen." />
+</stringset>

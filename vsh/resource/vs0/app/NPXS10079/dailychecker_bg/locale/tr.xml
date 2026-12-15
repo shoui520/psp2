@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="İndirilemedi." id="msg_error_download" />
-  <string src="Ön sipariş verdiğiniz içeriği artık indirebilirsiniz." id="0x1783055C" />
-  <string src="Kupa bilgileri sunucu ile senkronize edildi." id="0x4352A51B" />
-  <string src="Kaydedilen veriler çevrimiçi depolama alanına yüklendi." id="0xA3417EFA" />
-</stringset>

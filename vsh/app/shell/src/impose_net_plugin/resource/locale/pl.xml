@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="msg_ap_password_enter" src="Wprowadź hasło punktu dostępu." />
+  <string id="msg_connect_internet_conf" src="Jeśli łączysz się z Internetem, połączenie w trybie ad hoc zostanie przerwane.&#xA;Czy chcesz kontynuować?" />
+  <string id="0x25D12C74" src="Podłącz kabel sieciowy do tego systemu." />
+  <string id="msg_connecting" src="Łączenie...(%1)" />
+  <string id="0xB653A742" src="Nie można nawiązać połączenia z punktem dostępu.&#xA;Metoda zabezpieczeń może być nieprawidłowa." />
+  <string id="0x27E1BF18" src="Nie można nawiązać połączenia z punktem dostępu w określonym czasie." />
+  <string id="0x5D325893" src="Nie można nawiązać połączenia z punktem dostępu.&#xA;Sygnał punktu dostępu może być słaby." />
+  <string id="0x52D3CD67" src="Nie można nawiązać połączenia z punktem dostępu.&#xA;Klucz WPA może być nieprawidłowy." />
+  <string id="0x86672A8D" src="W tym systemie można zapisać następującą liczbę punktów dostępu: %1." />
+  <string id="0x52FBEA92" src="Nie można nawiązać komunikacji z serwerem DHCP." />
+  <string id="0xEB96F41C" src="Wprowadzone informacje są nieprawidłowe.&#xA;Hasło musi zawierać 10 lub 26 cyfr szesnastkowych (0–9, a–f i A–F), albo 5 lub 13 znaków w formacie ASCII (litery, cyfry i symbole)." />
+  <string id="0xC3E0306A" src="Wprowadzone informacje są nieprawidłowe.&#xA;Hasło musi zawierać 64 cyfry szesnastkowe (0–9, a–f i A–F), albo od 8 do 63 znaków w formacie ASCII (litery, cyfry i symbole)." />
+  <string id="msg_error_invalid_character" src="Wprowadzono nieprawidłowy znak." />
+  <string id="0x10F96F60" src="Nie można znaleźć punktu dostępu.&#xA;Możliwe, że sygnał punktu dostępu jest słaby lub wprowadzono nieprawidłowy identyfikator SSID." />
+  <string id="0x50C42E45" src="Nie można nawiązać komunikacji z serwerem PPPoE." />
+  <string id="0x97B84973" src="Identyfikator SSID zawiera nieprawidłowe znaki." />
+  <string id="0x3B7051CD" src="Nazwa użytkownika lub hasło PPPoE jest nieprawidłowe." />
+  <string id="msg_hide_pw" src="Ukryj hasło" />
+  <string id="msg_lan_cable" src="Kabel sieciowy" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="msg_save_ap_manually" src="Zapisz ręcznie punkt dostępu" />
+  <string id="0x0B265DA0" src="Metoda zabezpieczeń:" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi_on_conf" src="Czy chcesz włączyć sieć [Wi-Fi], aby korzystać z funkcji sieciowych?" />
+  <string id="msg_wifi_settings" src="Ustawienia sieci Wi-Fi" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+</stringset>

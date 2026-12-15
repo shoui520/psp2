@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_album_one" src="1 album" />
+  <string id="msg_albums" src="Album" />
+  <string id="msg_albums_variable" src="%1 album" />
+  <string id="msg_all" src="Alla" />
+  <string id="msg_artists" src="Artister" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Batterinivån är låg.&#xA;Anslut AC-adaptern." />
+  <string id="msg_bg_copy_change_connecting_device" src="Om du ändrar den enhet som är ansluten avbryts kopieringsåtgärder som inte har slutförts.&#xA;Vill du fortsätta?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="Det går inte att kopiera i bakgrunden just nu." />
+  <string id="msg_bg_copy_file_playlist" src="Om det redan finns en identisk fil på målplatsen kopieras filen inte. Om det på målplatsen redan finns en spellista med samma namn som den spellista som ska kopieras hoppas den spellistan över." />
+  <string id="msg_bg_copy_start" src="Kopieringen utförs i bakgrunden." />
+  <string id="msg_cancel_copy_conf" src="Vill du avbryta kopieringen?" />
+  <string id="msg_cancel_delete_conf" src="Vill du avbryta raderingen?" />
+  <string id="msg_cancel_vb" src="Avbryt" />
+  <string id="msg_change_vb" src="Ändra" />
+  <string id="msg_clear_all" src="Återställ alla" />
+  <string id="msg_connect_ps3_pc" src="Du måste ansluta till ett PS3™-system eller en PC." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_systemtv" src="Du måste ansluta till en PC." />
+  <string id="msg_connect_to_device" src="Anslut till enhet" />
+  <string id="msg_copy_in_background" src="Kopiera i bakgrunden" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="De markerade innehållsobjekten kommer att kopieras till det här systemets minneskort." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="De markerade innehållsobjekten kommer att kopieras till PC:n." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="De markerade innehållsobjekten kommer att kopieras till PS3™-systemet." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="De markerade spellistorna kommer att kopieras till det här systemets minneskort." />
+  <string id="msg_copy_vb" src="Kopiera" />
+  <string id="msg_copyright_protection_information_invalid" src="Copyright-informationen är ogiltig." />
+  <string id="msg_corrupted_file" src="Skadad fil" />
+  <string id="msg_delete" src="Radera" />
+  <string id="msg_delete_playlist_conf" src="De markerade spellistorna kommer att raderas." />
+  <string id="msg_delete_selected_items_conf" src="De markerade innehållsobjekten kommer att raderas." />
+  <string id="msg_directbar" src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" />
+  <string id="msg_eq_heavy" src="Hård" />
+  <string id="msg_eq_jazz" src="Jazz" />
+  <string id="msg_eq_pops" src="Pop" />
+  <string id="msg_eq_unique" src="Unik" />
+  <string id="msg_equalizer" src="Utjämnare" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Batterinivån är låg.&#xA;Vi rekommenderar att du ansluter AC-adaptern och laddar batteriet innan du utför den här åtgärden." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="Batterinivån är låg.&#xA;Vi rekommenderar att du ansluter AC-adaptern och laddar batteriet innan du utför den här åtgärden.&#xA;Vill du fortsätta den här åtgärden?" />
+  <string id="msg_error_connect_device" src="Kunde inte ansluta till enheten." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Innehållshanterare] before you perform this operation." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Kunde inte ansluta till PC:n.&#xA;Kontrollera att Innehållshanterarassistenten körs på PC:n.&#xA;Om Innehållshanterarassistenten körs visas en ikon i notisfältet." />
+  <string id="msg_error_connect_pc_start_content_manager" src="Kunde inte ansluta till PC:n.&#xA;Kontrollera att du kan ansluta till PC:n i [Innehållshanterare] innan du utför den här åtgärden." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="Kunde inte ansluta till PS3™-systemet.&#xA;Kontrollera att du kan ansluta till PS3™-systemet i [Innehållshanterare] innan du utför den här åtgärden." />
+  <string id="msg_error_copy_content_prohibited" src="Kan inte kopiera det här innehållet." />
+  <string id="msg_error_copy_content_readonly" src="Det här innehållet är skrivskyddat." />
+  <string id="msg_error_copy_file_readonly" src="Den här mappen är skrivskyddad." />
+  <string id="msg_error_copy_select_variable_content_items" src="Du kan bara välja högst %1 innehållsposter åt gången." />
+  <string id="msg_error_copy_select_variable_playlists" src="Du kan bara välja högst %1 spellistor åt gången." />
+  <string id="msg_error_copy_some_content_items" src="Kunde inte kopiera vissa innehållsobjekt." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="Kan inte kopiera vissa innehållsobjekt." />
+  <string id="msg_error_copy_some_playlists" src="Kunde inte kopiera vissa spellistor." />
+  <string id="msg_error_database_corrupted_restart_system_guide" src="Databasen är skadad.&#xA;Starta om det här systemet." />
+  <string id="msg_error_db_over" src="Kan inte kopiera.&#xA;Högsta tillåtna antal innehållsobjekt du kan spara på [%1] kommer att överskridas." />
+  <string id="msg_error_delete_some_content_items" src="Kunde inte radera vissa innehållsobjekt." />
+  <string id="msg_error_delete_some_playlists" src="Kunde inte radera vissa spellistor." />
+  <string id="msg_error_file_corrupted" src="Filen är skadad." />
+  <string id="msg_error_max_number_content_items_over" src="Kan inte kopiera.&#xA;Högsta tillåtna antal spellistor du kan spara kommer att överskridas." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="msg_error_no_mc" src="Det finns inget minneskort isatt." />
+  <string id="msg_error_no_mc_music" src="Du måste ha ett minneskort om du vill använda den här applikationen.&#xA;Med ett minneskort kan du importera låtar från ett PS3™-system eller en PC." />
+  <string id="msg_error_no_song_play" src="Det finns inga låtar att spela upp." />
+  <string id="msg_error_occurred" src="Ett fel har inträffat." />
+  <string id="msg_error_pc_disconnected" src="PC:n har kopplats ifrån." />
+  <string id="msg_error_pc_full" src="Det finns inte tillräckligt med ledigt utrymme på PC:n." />
+  <string id="msg_error_pc_full_variable_freespace" src="Det finns inte tillräckligt med ledigt utrymme på PC:n.&#xA;Minst %1 mer ledigt utrymme behövs." />
+  <string id="msg_error_pc_storage_media_disconnected" src="PC:ns lagringsmedium har kopplats ifrån." />
+  <string id="msg_error_play_mc_full_other_songs" src="Det finns inte tillräckligt med ledigt utrymme på minneskortet.&#xA;Du måste skapa minst %1 ledigt utrymme om du vill spela upp den här låten.&#xA;&#xA;Däremot kan du kanske spela upp andra låtar." />
+  <string id="msg_error_play_song" src="Kan inte spela upp den här låten." />
+  <string id="msg_error_play_song_close_party_application" src="Du måste stänga applikationen [Party] om du vill spela låtar." />
+  <string id="msg_error_ps3_disconnected" src="PS3™-systemet har kopplats ifrån." />
+  <string id="msg_error_ps3_full" src="Det finns inte tillräckligt med ledigt utrymme på PS3™-systemet." />
+  <string id="msg_error_ps3_full_variable_freespace" src="Det finns inte tillräckligt med ledigt utrymme på PS3™-systemet.&#xA;Minst %1 mer ledigt utrymme behövs." />
+  <string id="msg_error_select_content_eligibility" src="Du kan inte välja det här innehållet." />
+  <string id="msg_error_this_operation_not_available_currently" src="Den här åtgärden är inte tillgänglig för närvarande." />
+  <string id="msg_error_unsupported_file" src="Den här filen är inte kompatibel med det här systemet." />
+  <string id="msg_frequently_played" src="Ofta spelade" />
+  <string id="msg_genres" src="Genrer" />
+  <string id="0x0FCB3AA2" src="Inkludera spellistor i mappar" />
+  <string id="msg_mc_full" src="Det finns inte tillräckligt med ledigt utrymme på minneskortet." />
+  <string id="msg_mc_full_variable_freespace" src="Det finns inte tillräckligt med ledigt utrymme på minneskortet.&#xA;Minst %1 mer ledigt utrymme behövs." />
+  <string id="msg_minutes_left_variable" src="%1 minuter kvar" />
+  <string id="msg_music" src="Musik" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="Du kan kopiera innehåll från ett PS3™-system eller en PC genom att använda [Innehållshanterare]." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="Du kan kopiera innehåll från en PC genom att använda [Innehållshanterare]." />
+  <string id="msg_no_matching_results" src="Det finns inga matchande träffar." />
+  <string id="msg_no_playlists" src="Det finns inga spellistor." />
+  <string id="msg_no_song" src="Det finns inga låtar." />
+  <string id="msg_no_song_available" src="Det finns ingen tillgänglig låt." />
+  <string id="msg_off" src="Av" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_result" src="1 träff" />
+  <string id="msg_pc" src="PC" />
+  <string id="msg_playlist_same_name" src="Det finns redan en spellista med samma namn." />
+  <string id="msg_playlists" src="Spellistor" />
+  <string id="msg_ps3" src="PS3™-system" />
+  <string id="msg_ps3_category_music" src="Musik" />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Bygger om databas...&#xA;Stäng inte av systemet." />
+  <string id="msg_recently_added" src="Nyligen tillagda" />
+  <string id="msg_recently_played" src="Nyligen spelade" />
+  <string id="msg_refresh_vb" src="Uppdatera" />
+  <string id="msg_repeat" src="Upprepa" />
+  <string id="msg_same_file_exists" src="De här filerna verkar vara identiska." />
+  <string id="msg_seconds_left_variable" src="%1 sekunder kvar" />
+  <string id="msg_select_all" src="Välj alla" />
+  <string id="msg_shuffle" src="Blanda" />
+  <string id="msg_shuffle_play_all" src="Spela upp blandat (Alla)" />
+  <string id="msg_song_one" src="1 låt" />
+  <string id="msg_songs" src="Låtar" />
+  <string id="msg_songs_variable" src="%1 låtar" />
+  <string id="msg_start_content_manager" src="Starta [Innehållshanterare]" />
+  <string id="msg_unknown" src="Okänd" />
+  <string id="msg_unsupported_file" src="Filformat som inte stöds" />
+  <string id="msg_variable_results" src="%1 träffar" />
+  <string id="msg_various_artists" src="Blandade artister" />
+  <string id="msg_volume_adjustment" src="Volymjustering" />
+  <string id="msg_wait" src="Vänta..." />
+</stringset>

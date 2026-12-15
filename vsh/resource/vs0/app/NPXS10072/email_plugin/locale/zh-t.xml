@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="無法更新。" id="msg_error_refresh_failed" />
-  <string src="無法傳送訊息。" id="msg_error_send_message" />
-  <string src="若要執行這項操作，需先新增電子郵件帳戶。" id="msg_error_this_operation_no_email_account" />
-  <string src="有1封未閱讀訊息。" id="msg_unread_message_one" />
-  <string src="有%1封未閱讀訊息。" id="msg_unread_message_variable" />
-  <string src="更新日" id="msg_updated" />
-</stringset>

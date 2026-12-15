@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB44F45FD" src="Afinidade!" />
+  <string id="0x2127C128" src="Descobertas até agora:" />
+  <string id="0x3FCD675F" src="N.º de encontros:" />
+  <string id="0xCF1A4775" src="Termómetro" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x95FCD201" src="Atualmente, a tua ID online não é pública. &#xA;&#xA;Se definiste a tua ID online como pública, poderás encontrar Itens de Jogo e ver os jogadores que estão perto de ti.&#xA;Podes tornar a tua ID online pública no ecrã de definições do &quot;near&quot;. " />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="Encontrado pela última vez em:" />
+  <string id="0x07D242F6" src="Geolocalização às %1" />
+  <string id="msg_near_mile" src="milha" />
+  <string id="msg_near_miles" src="milhas" />
+  <string id="0x6F56903F" src="vez" />
+  <string id="0xABB3B545" src="Histórico de Jogo" />
+  <string id="msg_near_recently_visited_locations" src="Locais visitados recentemente:" />
+  <string id="0x4302EB8F" src="vezes" />
+</stringset>

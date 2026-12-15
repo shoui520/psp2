@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="접근성" />
+  <string id="msg_accessories" src="주변기기" />
+  <string id="msg_back" src="돌아가기" />
+  <string id="msg_clear_learning_dictionary" src="학습사전 삭제하기" />
+  <string id="msg_clear_learning_dictionary_conf" src="학습사전을 삭제하면 본 기기가 문자 입력시에 자동으로 추가한 단어가 삭제됩니다." />
+  <string id="msg_clear_vb" src="삭제" />
+  <string id="msg_close_applications_conf" src="사용중인 모든 애플리케이션을 종료합니다.&#xA;계속하시겠습니까" />
+  <string id="msg_date_time" src="날짜 &amp; 시각" />
+  <string id="0xE42FC6C5" src="인증 해제를 완료했습니다." />
+  <string id="msg_error_clear_learning_dictionary" src="학습사전을 삭제하지 못했습니다." />
+  <string id="msg_error_format" src="포맷하지 못했습니다." />
+  <string id="0xD74FBAA8" src="포맷하지 못했습니다.&#xA;본 기기를 재기동합니다." />
+  <string id="msg_error_no_mc" src="메모리 카드가 들어있지 않습니다." />
+  <string id="msg_error_restore" src="초기화하지 못했습니다." />
+  <string id="msg_format_mc" src="메모리 카드 포맷하기" />
+  <string id="0xBFC9F606" src="메모리 카드의 모든 데이터가 삭제됩니다.&#xA;정말 계속하시겠습니까?" />
+  <string id="0x5246DD9E" src="메모리 카드를 포맷하면 메모리 카드의 모든 데이터가 삭제됩니다." />
+  <string id="msg_format_restore" src="초기화" />
+  <string id="msg_format_vb" src="포맷" />
+  <string id="0xDBCD0C43" src="포맷했습니다.&#xA;본 기기를 재기동합니다." />
+  <string id="0xA5B3C266" src="포맷중입니다...&#xA;메모리 카드를 빼거나 전원을 끄지 마십시오." />
+  <string id="msg_home_screen" src="홈 화면" />
+  <string id="msg_internal_memory_card" src="내장 메모리 카드" />
+  <string id="msg_language" src="언어" />
+  <string id="msg_learning_dictionary_cleared" src="학습사전을 삭제했습니다." />
+  <string id="msg_location_data" src="위치 데이터" />
+  <string id="msg_network" src="네트워크" />
+  <string id="msg_next" src="다음" />
+  <string id="msg_notifications" src="알림" />
+  <string id="msg_parental_controls" src="자녀보호 기능" />
+  <string id="msg_pc_security" src="보안" />
+  <string id="msg_power_saving_settings" src="절전 모드 설정" />
+  <string id="0x796596DB" src="외부 메모리 카드" />
+  <string id="msg_restart_system" src="본 기기를 재기동합니다." />
+  <string id="msg_restore_settings" src="설정 초기화하기" />
+  <string id="msg_restore_settings_conf" src="설정이 초기값으로 돌아갑니다.&#xA;정말 계속하시겠습니까?" />
+  <string id="msg_restore_settings_info" src="설정을 초기화하면 아래의 설정이 초기값으로 돌아갑니다." />
+  <string id="msg_restore_system" src="본 기기를 초기화하기" />
+  <string id="msg_restore_system_conf" src="설정이 초기값으로 돌아가고 본체 메모리의 모든 데이터가 삭제됩니다.&#xA;정말 계속하시겠습니까?" />
+  <string id="0x36194D69" src="본 기기는 Sony Entertainment Network의 계정으로 인증되어 있습니다. 초기화한 후에는 본 기기를 인증해제할 수 없습니다.&#xA;&#xA;초기화하기 전에 본 기기의 인증을 해제하시겠습니까?" />
+  <string id="msg_restore_system_info" src="본 기기를 초기화하면 설정이 초기값으로 돌아가고 본체 메모리의 모든 데이터가 삭제됩니다." />
+  <string id="msg_restore_vb" src="초기화" />
+  <string id="0x635CAC6F" src="초기화했습니다.&#xA;계속하여 메모리 카드도 포맷하시겠습니까?" />
+  <string id="msg_restored_restart_system" src="초기화했습니다.&#xA;본 기기를 재기동합니다." />
+  <string id="msg_restoring_notice" src="초기화 중입니다...&#xA;전원을 끄지 마십시오." />
+  <string id="msg_sound_display" src="사운드 &amp; 디스플레이" />
+  <string id="msg_start_screen" src="시작 화면" />
+  <string id="msg_system" src="시스템" />
+  <string id="msg_theme_background" src="테마 &amp; 배경" />
+</stringset>

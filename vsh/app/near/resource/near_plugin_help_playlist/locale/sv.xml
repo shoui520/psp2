@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hjälp" />
+  <string id="msg_near_check_mark" src="Kråkmärke" />
+  <string id="0xF94F303E" src="&quot;!&quot;-märke" />
+  <string id="msg_near_game_icon" src="Spelikon" />
+  <string id="0x7621E389" src="Spelgodsikon" />
+  <string id="0x94F8FAC5" src="Visas bredvid spel du äger." />
+  <string id="0x8E508330" src="Visas bredvid spel som du har upptäckt för första gången." />
+  <string id="0x8C7F9F1E" src="Visas bredvid spelgods som du har upptäckt för första gången." />
+  <string id="0x79CB3FA4" src="Tryck för att se skärmen Spelarröster." />
+  <string id="0x5D032341" src="Tryck för att starta spelet." />
+  <string id="0xFF4E7AAB" src="Tryck för att se skärmen spelgodsdetaljer." />
+  <string id="0x6C21399C" src="Tryck för att se profilskärmen." />
+  <string id="0xE8A036D4" src="Se de 5 senaste spelen som den här personen har spelat." />
+  <string id="0xC53F4E61" src="Visas bredvid spelgods som du har laddat upp till servern.&#xA;Tryck för att se skärmen för spelgodsdetaljer." />
+  <string id="0x53C6D7E5" src="Visas när en spelare har spelgods som du inte har fått än. &#xA;Tryck för att se detaljer om spelgodset." />
+  <string id="0x26ADCA67" src="Visas bredvid spelgods som du ännu inte har laddat upp till servern.&#xA;Tryck för att se skärmen spelgodsdetaljer." />
+  <string id="0x85308902" src="Tryck för att se profilskärmen." />
+  <string id="msg_near_player_avatar" src="Spelaravatar" />
+  <string id="0xABB3B545" src="Spelhistorik" />
+  <string id="0xF6FD0F4F" src="Uppladdade spelgods." />
+  <string id="0xC319F0D3" src="Oupptäckta spelgods" />
+  <string id="0x7911C42A" src="Spelgods" />
+  <string id="0x96EDB0AE" src="Du" />
+</stringset>

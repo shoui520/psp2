@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_assign_buttons" src="Affecter les touches" />
+  <string id="msg_assign_buttons_info" src="Les touches de ce système fonctionnent comme celles de la manette sans fil du système PS3™." />
+  <string id="msg_assign_buttons_type1_info" src="Vous pouvez utiliser les touches de ce système comme celles de la manette sans fil du système PS3™." />
+  <string id="msg_assign_buttons_type2_info" src="Vous pouvez utiliser les touches de ce système comme celles de la manette sans fil du système PS3™. Vous pouvez également utiliser les combinaisons affichées ici." />
+  <string id="msg_assign_buttons_type3_info" src="Vous pouvez utiliser les touches de ce système comme celles de la manette sans fil du système PS3™. Vous pouvez utiliser le pavé tactile arrière à la place des touches L2/R2/L3/R3." />
+  <string id="msg_back" src="Précédent" />
+  <string id="msg_cancel_vb" src="Annuler" />
+  <string id="msg_change_connected_ps3" src="Changer de système PS3™ connecté" />
+  <string id="msg_connect_via_internet" src="Connexion par Internet" />
+  <string id="msg_connect_via_private_network" src="Connexion par réseau privé" />
+  <string id="msg_do_not_display_again" src="Ne plus afficher" />
+  <string id="msg_error_connection_ps3_another_device" src="La connexion au système PS3™ a échoué.&#xA;Un autre périphérique est connecté au système PS3™ via la lecture à distance." />
+  <string id="msg_error_connection_ps3_remoteplay" src="La connexion au système PS3™ a échoué.&#xA;Vérifiez que vous avez sélectionné [Réseau] &gt; [Lecture à distance] sur votre système PS3™." />
+  <string id="msg_error_connection_ps3_signin" src="La connexion au système PS3™ a échoué.&#xA;Vérifiez sur votre système PS3™ que vous êtes bien connecté à PlayStation™Network avec le compte associé à ce système." />
+  <string id="msg_error_connection_ps3_signin_remoteplay" src="La connexion au système PS3™ a échoué.&#xA;Vérifiez sur votre système PS3™ que vous êtes bien connecté à PlayStation™Network avec le compte associé à ce système, et que vous avez sélectionné [Réseau] &gt; [Lecture à distance] sur votre système PS3™." />
+  <string id="msg_error_ps3_connect_timeout" src="La connexion au système PS3™ dans le temps imparti a échoué." />
+  <string id="msg_error_ps3_no_registration" src="Ce système n'est pas enregistré sur le système PS3™ auquel vous souhaitez vous connecter.&#xA;Enregistrez à nouveau ce système sur le système PS3™ sous [Paramètres] &gt; [Changer de système PS3™ connecté]." />
+  <string id="0x7909D710" src="L'enregistrement de ce système a échoué.&#xA;Le nombre maximal de périphériques pouvant être enregistrés sur le système PS3™ a été atteint." />
+  <string id="0x6FE8747C" src="L'enregistrement de ce système a échoué.&#xA;Sur votre système PS3™, allez dans [Paramètres] &gt; [Paramètres de lecture à distance] &gt; [Enregistrer le périphérique], vérifiez que [Système PS Vita] est bien sélectionné, et saisissez le bon chiffre." />
+  <string id="msg_error_remoteplay_terminated_ps3" src="La connexion de lecture à distance a été interrompue par le système PS3™." />
+  <string id="msg_error_update_ps3" src="Une mise à jour du logiciel système du système PS3™ est nécessaire." />
+  <string id="msg_image_quality" src="Qualité de l'image" />
+  <string id="msg_image_quality_info" src="Définit la qualité de l'image. Si vous augmentez la qualité de l'image, des sauts du son ou de la vidéo peuvent se produire dans certains environnements de réseau." />
+  <string id="msg_minus1" src="-1" />
+  <string id="msg_next" src="Suivant" />
+  <string id="msg_no" src="Non" />
+  <string id="msg_nrml" src="Normal" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_plus1" src="+1" />
+  <string id="msg_register_vb" src="Enregistrer" />
+  <string id="msg_registered_remoteplay_preparation_private" src="L'enregistrement est terminé.&#xA;&#xA;Avant de lancer la lecture à distance, sélectionnez [Réseau] &gt; [Lecture à distance] sur votre système PS3™." />
+  <string id="0x422319B9" src="Enregistré avec :" />
+  <string id="msg_registering" src="Enregistrement en cours...&#xA;Merci de patienter." />
+  <string id="msg_remoteplay_connection_method_select" src="Choisissez votre méthode de connexion pour la lecture à distance." />
+  <string id="msg_remoteplay_enter_number" src="Pour l'enregistrer, saisissez le chiffre affiché sur l'écran de votre système PS3™ dans le champ suivant." />
+  <string id="0x82475C8B" src="La lecture à distance est une fonctionnalité qui vous permet d'utiliser votre système PS3™ à distance via ce système." />
+  <string id="msg_remoteplay_need_registration_ps3_preperation" src="Vous devez d'abord enregistrer ce système avec le système PS3™.&#xA;Sur le système PS3™, allez dans [Paramètres] &gt; [Paramètres de lecture à distance] &gt; [Enregistrer le périphérique], et sélectionnez [Système PS Vita]." />
+  <string id="0x96381593" src="Vous devez utiliser les touches de ce système lors de la lecture à distance." />
+  <string id="msg_remoteplay_preparation_internet" src="Pour utiliser la lecture à distance, vous devez vous connecter à PlayStation™Network sur votre système PS3™ à l'aide du compte associé à ce système.&#xA;Vous devez également sélectionner [Réseau] &gt; [Lecture à distance] sur votre système PS3™.&#xA;&#xA;Si [Paramètres] &gt; [Paramètres de lecture à distance] &gt; [Démarrage à distance] a été défini sur [Oui] sur votre système PS3™, une connexion peut être établie même si le système PS3™ est éteint." />
+  <string id="msg_remoteplay_preparation_private" src="Pour utiliser la lecture à distance, vous devez sélectionner [Réseau] &gt; [Lecture à distance] sur votre système PS3™.&#xA;&#xA;Si [Paramètres] &gt; [Paramètres de lecture à distance] &gt; [Démarrage à distance] a été placé sur [Oui] sur votre système PS3™, le système peut établir une connexion même lorsque le système PS3™ est éteint." />
+  <string id="msg_remoteplay_ps3_preparation_overwrite" src="Sur le système PS3™ auquel vous souhaitez vous connecter, allez dans [Paramètres] &gt; [Paramètres de lecture à distance] &gt; [Enregistrer le périphérique], et sélectionnez [Système PS Vita]." />
+  <string id="0x92C46A49" src="Cette touche fonctionne de la même manière que la touche PS sur la manette sans fil du système PS3™." />
+  <string id="msg_restore_application_settings_conf" src="Les paramètres de cette application vont retrouver leur valeur par défaut.&#xA;Voulez-vous vraiment continuer ?" />
+  <string id="msg_restore_application_settings_info" src="Si vous restaurez les paramètres, ceux de cette application retrouveront leur valeur par défaut." />
+  <string id="msg_restore_settings" src="Restaurer les paramètres" />
+  <string id="msg_restore_system" src="Restaurer ce système" />
+  <string id="msg_restore_system_info" src="Si vous restaurez ce système, les paramètres retrouveront leur valeur par défaut et toutes les données présentes dans le stockage système seront supprimées." />
+  <string id="msg_restore_vb" src="Restaurer" />
+  <string id="msg_restored" src="Restauration terminée." />
+  <string id="msg_settings" src="Paramètres" />
+  <string id="msg_system_system_software_update_required" src="Vous devez mettre à jour le logiciel système de ce système." />
+  <string id="msg_type" src="Type" />
+  <string id="msg_update_system_software" src="Mettre à jour le logiciel système" />
+  <string id="msg_wait" src="Merci de patienter..." />
+  <string id="msg_yes" src="Oui" />
+</stringset>

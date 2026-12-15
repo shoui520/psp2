@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copying_updatefile" src="Copiando...&#xA;Cuando la copia se haya completado, el sistema se reiniciará automáticamente e instalará el nuevo software del sistema." />
+  <string id="msg_downloading_updatefile" src="Descargando...&#xA;Cuando la descarga se haya completado, el sistema se reiniciará automáticamente e instalará el nuevo software del sistema." />
+  <string id="msg_minutes_left_variable" src="%1 minutos restantes" />
+  <string id="msg_seconds_left_variable" src="%1 segundos restantes" />
+  <string id="msg_system_update" src="Actualización del sistema" />
+  <string id="msg_wait" src="Espera un momento..." />
+</stringset>

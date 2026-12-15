@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_close_following_application" src="L'application suivante va être fermée." />
+  <string id="0x1B884F44" src="Aucune donnée sauvegardée utilisable avec cette application.&#xA;Si les données sauvegardées à utiliser se trouvent sur une carte PS Vita, sélectionnez l'icône &quot;importer des données sauvegardées&quot; sur l'écran LiveArea™." />
+  <string id="0xF022D7C1" src="Pour effectuer cette opération, vous devez insérer une carte mémoire dans ce système." />
+  <string id="0x9A7F2947" src="Pour utiliser des données sauvegardées d'autres applications, vous devez insérer une carte mémoire dans ce système." />
+  <string id="0x96F41016" src="La carte PS Vita a été retirée." />
+  <string id="0x11B4B2CB" src="Importées :" />
+  <string id="0xE09B09FE" src="La carte mémoire contient des données sauvegardées importées d'une autre application.&#xA;Le système va écraser les données sauvegardées suivantes.&#xA;Continuer ?" />
+  <string id="0xF5D58B09" src="Import en cours...&#xA;Merci de patienter." />
+  <string id="msg_mc_full_variable_freespace" src="Espace libre insuffisant sur la carte mémoire.&#xA;Au moins %1 d'espace libre supplémentaire sont nécessaires." />
+  <string id="0xF427480D" src="Insérez une carte PS Vita contenant cette application." />
+  <string id="0x6212544A" src="Les données sauvegardées utilisables avec cette application sont introuvables sur la carte PS Vita." />
+  <string id="0xBEACCC29" src="Des données sauvegardées dans une autre application peuvent maintenant être utilisées.&#xA;Démarrer cette application." />
+  <string id="0xA32DECCC" src="Des données sauvegardées pouvant être utilisées avec cette application ont été trouvées sur la carte PS Vita.&#xA;Voulez-vous importer les données sauvegardées ?" />
+  <string id="0x9C9F529B" src="Cette application peut utiliser des données sauvegardées dans d'autres applications." />
+  <string id="0xD9D6CCDA" src="* Si les données sauvegardées que vous voulez utiliser se trouvent sur une carte PS Vita, insérez celle-ci, puis sélectionnez [OK]." />
+</stringset>

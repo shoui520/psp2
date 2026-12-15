@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_auto_upload" src="Automatyczne przesyłanie zapisanych danych" />
+  <string id="msg_auto_upload_info" src="Zaktualizowane zapisane dane są raz dziennie automatycznie przesyłane na dysk internetowy. Jeśli po podłączeniu systemu do dysku internetowego używane są jakieś aplikacje, przesłanie zapisanych danych może nie być możliwe.&#xA;Aby użyć tej funkcji, przejdź do ekranu głównego, wybierz opcje [Ustawienia] &gt; [PlayStation™Network] &gt; [Ustawienia automatycznej aktualizacji] i włącz ustawienie [Prześlij zapisane dane na dysk internetowy]." />
+  <string id="0x54749B26" src="Aby włączyć dla tej karty pamięci [Automatyczne przesyłanie zapisanych danych], zapisane dane zostaną przesłane teraz na dysk internetowy.&#xA;Czy chcesz kontynuować?" />
+  <string id="msg_cancel_copy_conf" src="Czy chcesz anulować kopiowanie?" />
+  <string id="0xEAC623C8" src="System jest połączony przy użyciu sieci telefonii komórkowej.&#xA;W celu przesłania większej zawartości zalecane jest użycie sieci Wi-Fi." />
+  <string id="msg_copy_conf" src="Czy chcesz skopiować zapisane dane?" />
+  <string id="0xFA5A0133" src="Zaznaczone elementy zawartości zostaną skopiowane na dysk internetowy." />
+  <string id="0x1E07F787" src="Zaznaczone elementy zawartości zostaną skopiowane do tego systemu." />
+  <string id="msg_copying" src="Kopiowanie..." />
+  <string id="0x2F2CEEC7" src="Pobierz zapisane dane" />
+  <string id="msg_download_vb" src="Pobierz" />
+  <string id="msg_eligible" src="Spełnia warunki" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Niski poziom naładowania baterii.&#xA;Przed rozpoczęciem tej operacji zalecane jest podłączenie zasilacza prądu zmiennego i naładowanie baterii." />
+  <string id="0xA56B2FDB" src="Nie można nawiązać połączenia z dyskiem internetowym." />
+  <string id="0x7DB2ECAB" src="Nie można skopiować zawartości." />
+  <string id="0xDA61CA71" src="Nie udało się skopiować poniższej zawartości." />
+  <string id="msg_error_copy_some_content_items" src="Nie można skopiować niektórych elementów zawartości." />
+  <string id="0x45CEF25C" src="Nie włożono karty PS Vita." />
+  <string id="0xE4F4362F" src="Na dysku internetowym brakuje wolnego miejsca.&#xA;Potrzeba co najmniej %1 więcej miejsca." />
+  <string id="0x0F5F3AC8" src="Nie można skopiować.&#xA;Zostanie przekroczona maksymalna liczba elementów zawartości, które można zapisać na dysku internetowym." />
+  <string id="0xF022D7C1" src="Aby wykonać tę operację, należy włożyć kartę pamięci do tego systemu." />
+  <string id="0xEC1A6BD0" src="Nie można włączyć funkcji [Automatyczne przesyłanie zapisanych danych]." />
+  <string id="0x78B7633F" src="Można wykonać następujące działania." />
+  <string id="0xB6A0A693" src="Karta PS Vita" />
+  <string id="msg_hint" src="Wskazówka" />
+  <string id="msg_history_application_in_use" src="Aplikacja jest w użyciu." />
+  <string id="msg_ineligible" src="Nie spełnia warunków" />
+  <string id="msg_location" src="Lokalizacja" />
+  <string id="msg_mc" src="Karta pamięci" />
+  <string id="msg_mc_full_variable_freespace" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca.&#xA;Potrzeba co najmniej %1 więcej miejsca." />
+  <string id="msg_minutes_left_variable" src="Pozostało %1 min" />
+  <string id="0x98F0A155" src="Aplikacja do obsługi tych zapisanych danych nie jest zainstalowana lub nie włożono karty PS Vita dla tej aplikacji." />
+  <string id="msg_no_gc_this_application" src="Nie włożono karty PS Vita dla tej aplikacji." />
+  <string id="msg_online_storage" src="Dysk internetowy" />
+  <string id="0xBE40B4E8" src="Czy chcesz nadpisać zapisane dane?" />
+  <string id="0xA73DD8A2" src="Zapisane dane w tym systemie mogą być uszkodzone.&#xA;Czy chcesz je zastąpić tymi zapisanymi danymi?" />
+  <string id="0xFB153C13" src="Aby wykonać tę operację, aplikacja zostanie zamknięta.&#xA;Czy chcesz kontynuować?" />
+  <string id="0x75BC4D56" src="System PS Vita" />
+  <string id="0x7A7A76A2" src="System PS TV" />
+  <string id="0xAA1E51B1" src="Tutaj możesz łatwo uzyskać dostęp do dysku internetowego. Funkcja dysku internetowego jest dostępna wyłącznie dla członków społeczności PlayStation®Plus." />
+  <string id="msg_saveddata_copy_not_allowed" src="Kopiowanie tych zapisanych danych jest zabronione." />
+  <string id="msg_saveddata_other_player_owns" src="Zapisane dane należą do innego gracza." />
+  <string id="0xAB1B87A7" src="Te zapisane dane są używane przez następujące aplikacje. Jeśli je skopiujesz, zapisane dane dla tych aplikacji zostaną zastąpione." />
+  <string id="msg_seconds_left_variable" src="Pozostało %1 s" />
+  <string id="msg_size" src="Rozmiar" />
+  <string id="0x2CA92B34" src="Do przeniesienia za jednym razem elementów zawartości o wielkości %1 lub więcej jest wymagane połączenie Wi-Fi." />
+  <string id="msg_trophy_earning" src="Zdobywanie trofeów" />
+  <string id="0x3AEA820A" src="Włącz [Automatyczne przesyłanie zapisanych danych]" />
+  <string id="msg_updated" src="Zaktualizowano" />
+  <string id="msg_upload" src="Przesyłanie" />
+  <string id="msg_upload_saveddata" src="Prześlij zapisane dane" />
+  <string id="msg_uploaded" src="Przesłane" />
+</stringset>

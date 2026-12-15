@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Hyväksy" />
+  <string id="0x3887A5A3" src="Korjaa sähköpostiosoite" />
+  <string id="0x976C1117" src="Voit korjata sähköpostiosoitteen suorittamalla seuraavat vaiheet." />
+  <string id="0xC0B25283" src="Käy tietokoneella seuraavalla sivustolla." />
+  <string id="0xB956EA1F" src="Kirjaudu sisään osoitteella %1." />
+  <string id="msg_date_of_birth" src="Syntymäpäivämäärä" />
+  <string id="msg_dd" src="PP" />
+  <string id="0x7BDF597D" src="(Sähköpostiosoite)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xCFEF0105" src="Sähköpostiviesti on lähetetty vastaanottajalle &quot;%1&quot;.&#xA;Vaihda salasana tietokonetta käyttäen noudattamalla viestin ohjeita." />
+  <string id="0x4CC124E8" src="Jos tämä sähköpostiosoite ei ole oikea, peruuta tämä toimenpide." />
+  <string id="0xAFA4C918" src="Pidä tässä tapauksessa oikea sähköpostiosoite valmiina ja ota yhteys tekniseen tukeen." />
+  <string id="0x128E2B03" src="" />
+  <string id="0x353BC01D" src="Sähköpostiviesti on lähetetty vastaanottajalle &quot;%1&quot;.&#xA;Suorita prosessi noudattamalla viestin ohjeita." />
+  <string id="0x0966AF96" src="PlayStation™Network-verkosta lähetetään viesti seuraavaan sähköpostiosoitteeseen.&#xA;Vaihda salasana tietokonetta käyttäen noudattamalla viestin ohjeita." />
+  <string id="0x21FE7D2C" src="Anna salasanasi uudelleen ja varmista, että se täyttää seuraavat ehdot." />
+  <string id="msg_error_cannot_use_information" src="Syöttämiäsi tietoja ei voi käyttää." />
+  <string id="0x3ACC69B1" src="Sähköpostiosoitetta ei ole vahvistettu. Sähköpostiviesti lähetettiin osoitteeseen %1. Suorita prosessi noudattamalla viestin ohjeita." />
+  <string id="msg_error_invalid_character" src="Olet syöttänyt virheellisen merkin." />
+  <string id="0x34055AB3" src="Palveluehdot/käyttösopimus ja tietosuojakäytäntö ovat muuttuneet.&#xA;Jotta voit kirjautua sisään, sinun on hyväksyttävä uudelleen palveluehdot/käyttösopimus sekä tietosuojakäytäntö." />
+  <string id="0x1AB1F233" src="Et voi suorittaa tätä toimenpidettä käyttäjätililläsi (alatili). Sinun pyydettävä alatiliisi yhdistetyn päätilin haltijaa suorittamaan nollaus.&#xA;&#xA;＜Huomautus vanhemmalle tai huoltajalle＞&#xA;Jos et tiedä alatilin salasanaa, kirjaudu sisään päätilillesi PS3™-järjestelmästäsi tai seuraavasta verkkosivustosta, jos käytät tietokonetta, ja nollaa sitten alatilin salasana.&#xA;https://store.playstation.com/login.gvm" />
+  <string id="msg_error_wrong_email_address" src="Sisäänkirjautumistunnus (sähköpostiosoite) on virheellinen." />
+  <string id="0xF3A620DD" src="http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="msg_language" src="Kieli" />
+  <string id="msg_mm" src="KK" />
+  <string id="0x44BA1BEF" src="Jos et hyväksy palveluehtoja/käyttösopimusta ja tietosuojakäytäntöä, et voi käyttää PlayStation™Network-verkkoa.&#xA;&#xA;Haluatko peruuttaa sisäänkirjautumisen?" />
+  <string id="msg_next" src="Seuraava" />
+  <string id="msg_not_accept" src="Älä hyväksy" />
+  <string id="msg_notices" src="＜Huomautukset＞" />
+  <string id="0x8F322688" src="Jos valitset [OK] tässä näytössä, sähköpostiviesti lähetetään vastaanottajalle &quot;%1&quot;.&#xA;Vaihda salasana tietokonetta käyttäen noudattamalla viestin ohjeita." />
+  <string id="msg_password_reenter" src="Anna salasana uudelleen" />
+  <string id="msg_pw_notice1" src="Syötä vähintään kahdeksan merkkiä." />
+  <string id="msg_pw_notice12_short" src="* Käytä vähintään kahdeksaa merkkiä niin, että käytät sekä kirjaimia että numeroita" />
+  <string id="msg_pw_notice2" src="Käytä vähintään yhtä kirjainta ja yhtä numeroa." />
+  <string id="msg_pw_notice3" src="Älä käytä kolmea tai useampaa samaa kirjainta tai numeroa peräkkäin." />
+  <string id="msg_pw_notice4" src="Sinun on annettava salasana oikein kaksi kertaa." />
+  <string id="msg_pw_notice5" src="Kirjainkoko huomioidaan." />
+  <string id="msg_pw_notice6" src="Älä käytä sisäänkirjautumistunnustasi (sähköpostiosoitettasi) tai online-tunnustasi." />
+  <string id="msg_pw_notice7" src="Älä käytä samaa salasanaa kuin muilla tileilläsi tai muissa palveluissa." />
+  <string id="0x9BF6DAD5" src="Uuden salasanan on oltava eri kuin edellinen salasanasi." />
+  <string id="msg_reenter_pw_conditions" src="Anna salasanasi uudelleen ja varmista, että se täyttää seuraavat ehdot:" />
+  <string id="msg_refresh_vb" src="Virkistä" />
+  <string id="0x3D421641" src="Salasanasi on vaihdettu." />
+  <string id="msg_send_message_again" src="Lähetä viesti uudelleen" />
+  <string id="msg_set_new_password" src="Määritä uusi salasana." />
+  <string id="msg_signin_id" src="Sisäänkirjautumistunnus" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tosua_pp" src="Palveluehdot ja käyttösopimus / tietosuojakäytäntö" />
+  <string id="msg_yyyy" src="VVVV" />
+</stringset>

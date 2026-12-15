@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Hjälpmedel" />
+  <string id="msg_accessories" src="Enheter" />
+  <string id="msg_back" src="Tillbaka" />
+  <string id="msg_clear_learning_dictionary" src="Rensa dynamisk ordlista" />
+  <string id="msg_clear_learning_dictionary_conf" src="Om du rensar den dynamiska ordlistan kommer ord som lagts till automatiskt av det här systemet medan du skriver att raderas." />
+  <string id="msg_clear_vb" src="Rensa" />
+  <string id="msg_close_applications_conf" src="Systemet kommer att stänga alla aktiva applikationer.&#xA;Vill du fortsätta?" />
+  <string id="msg_date_time" src="Datum och tid" />
+  <string id="0xE42FC6C5" src="Avaktivering slutförd." />
+  <string id="msg_error_clear_learning_dictionary" src="Kunde inte rensa den dynamiska ordlistan." />
+  <string id="msg_error_format" src="Kunde inte formatera." />
+  <string id="0xD74FBAA8" src="Kunde inte formatera.&#xA;Det här systemet startar om." />
+  <string id="msg_error_no_mc" src="Det finns inget minneskort isatt." />
+  <string id="msg_error_restore" src="Kunde inte återställa." />
+  <string id="msg_format_mc" src="Formatera minneskortet" />
+  <string id="0xBFC9F606" src="Alla data på minneskortet kommer att raderas.&#xA;Är du säker på att du vill fortsätta?" />
+  <string id="0x5246DD9E" src="Om du formaterar ett minneskort raderas alla data på minneskortet." />
+  <string id="msg_format_restore" src="Formatera" />
+  <string id="msg_format_vb" src="Format" />
+  <string id="0xDBCD0C43" src="Formatering slutförd.&#xA;Det här systemet startas om." />
+  <string id="0xA5B3C266" src="Formaterar...&#xA;Ta inte ut minneskortet och stäng inte av systemet." />
+  <string id="msg_home_screen" src="Hemskärm" />
+  <string id="msg_internal_memory_card" src="Internt minneskort" />
+  <string id="msg_language" src="Språk" />
+  <string id="msg_learning_dictionary_cleared" src="Den dynamiska ordlistan har rensats." />
+  <string id="msg_location_data" src="Platsdata" />
+  <string id="msg_network" src="Nätverk" />
+  <string id="msg_next" src="Nästa" />
+  <string id="msg_notifications" src="Notiser" />
+  <string id="msg_parental_controls" src="Föräldrakontroll" />
+  <string id="msg_pc_security" src="Säkerhet" />
+  <string id="msg_power_saving_settings" src="Energisparinställningar" />
+  <string id="0x796596DB" src="Flyttbart minneskort" />
+  <string id="msg_restart_system" src="Det här systemet startas om." />
+  <string id="msg_restore_settings" src="Återställ inställningarna" />
+  <string id="msg_restore_settings_conf" src="Inställningarna kommer att återställas till standardvärdena.&#xA;Är du säker på att du vill fortsätta?" />
+  <string id="msg_restore_settings_info" src="Om du återställer inställningarna återställs följande inställningar till standardvärdena." />
+  <string id="msg_restore_system" src="Återställ det här systemet" />
+  <string id="msg_restore_system_conf" src="Inställningarna kommer att återställas till standardvärdena och alla data i lagringsminnet raderas.&#xA;Är du säker på att du vill fortsätta?" />
+  <string id="0x36194D69" src="Det här systemet är aktiverat med ett Sony Entertainment Network-konto. Om du återställer det här systemet kommer du inte att kunna avaktivera det senare.&#xA;&#xA;Vill du avaktivera det här systemet innan du återställer?" />
+  <string id="msg_restore_system_info" src="Om du återställer det här systemet återställs inställningarna till standardvärdena och alla data i lagringsminnet raderas." />
+  <string id="msg_restore_vb" src="Återställ" />
+  <string id="0x635CAC6F" src="Återställningen slutförd.&#xA;Vill du formatera minneskortet också?" />
+  <string id="msg_restored_restart_system" src="Återställningen slutförd.&#xA;Det här systemet startas om." />
+  <string id="msg_restoring_notice" src="Återställer...&#xA;Stäng inte av systemet." />
+  <string id="msg_sound_display" src="Ljud och bildskärm" />
+  <string id="msg_start_screen" src="Startskärm" />
+  <string id="msg_system" src="System" />
+  <string id="msg_theme_background" src="Tema och bakgrund" />
+</stringset>

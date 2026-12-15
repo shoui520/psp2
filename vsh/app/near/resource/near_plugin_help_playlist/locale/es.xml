@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Ayuda" />
+  <string id="msg_near_check_mark" src="Marca de verificación" />
+  <string id="0xF94F303E" src="Exclamación" />
+  <string id="msg_near_game_icon" src="Icono del juego" />
+  <string id="0x7621E389" src="Icono de Objetos" />
+  <string id="0x94F8FAC5" src="Se muestra al lado de los juegos que tienes." />
+  <string id="0x8E508330" src="Se muestra al lado de los juegos que has descubierto por primera vez." />
+  <string id="0x8C7F9F1E" src="Se muestra al lado de los Objetos que has descubierto por primera vez." />
+  <string id="0x79CB3FA4" src="Toca para ver la pantalla de Voz de los jugadores." />
+  <string id="0x5D032341" src="Toca para empezar a jugar." />
+  <string id="0xFF4E7AAB" src="Toca para ver la pantalla de Detalles de Objetos." />
+  <string id="0x6C21399C" src="Toca para ver la pantalla de perfil." />
+  <string id="0xE8A036D4" src="Mira los 5 últimos juegos que ha jugado esta persona." />
+  <string id="0xC53F4E61" src="Se muestra al lado de los Objetos que has subido al servidor.&#xA;Toca para ver la pantalla de Detalles de Objetos." />
+  <string id="0x53C6D7E5" src="Se muestra cuando un jugador tiene Objetos que tú aún no has recibido. &#xA;Toca para ver los detalles de los Objetos." />
+  <string id="0x26ADCA67" src="Se muestra al lado de los Objetos que aún no has subido al servidor. &#xA;Toca para ver la pantalla de Detalles de Objetos." />
+  <string id="0x85308902" src="Toca para ver la pantalla de perfil." />
+  <string id="msg_near_player_avatar" src="Avatar del jugador" />
+  <string id="0xABB3B545" src="Historial de juegos" />
+  <string id="0xF6FD0F4F" src="Objetos subidos" />
+  <string id="0xC319F0D3" src="Objetos sin descubrir" />
+  <string id="0x7911C42A" src="Objetos" />
+  <string id="0x96EDB0AE" src="Tú" />
+</stringset>

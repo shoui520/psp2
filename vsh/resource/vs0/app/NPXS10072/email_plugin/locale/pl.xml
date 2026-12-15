@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Nie można odświeżyć." id="msg_error_refresh_failed" />
-  <string src="Nie można wysłać wiadomości." id="msg_error_send_message" />
-  <string src="Aby wykonać tę operację, dodaj konto e-mail." id="msg_error_this_operation_no_email_account" />
-  <string src="Masz 1 nieprzeczytaną wiadomość." id="msg_unread_message_one" />
-  <string src="Masz nieprzeczytane wiadomości: %1." id="msg_unread_message_variable" />
-  <string src="Zaktualizowano" id="msg_updated" />
-</stringset>

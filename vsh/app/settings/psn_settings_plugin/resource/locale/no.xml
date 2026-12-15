@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_me" src="Om meg" />
+  <string id="msg_about_ratings_pc" src="Vurderinger og foreldrekontroll" />
+  <string id="msg_about_us" src="Kontakt oss" />
+  <string id="msg_accept" src="Godta" />
+  <string id="msg_account_information" src="Kontoopplysninger" />
+  <string id="msg_activate" src="Aktiver" />
+  <string id="0xD51567F8" src="Aktivering fullført." />
+  <string id="0x014471BD" src="Aktiverer...&#xA;Vennligst vent." />
+  <string id="0xD2344581" src="Aktiviteter er opptegnelser over ting som du har gjort på PlayStation®-produkter (som å gjennomføre spillnivåer, oppnå trophies og kjøpe produkter)." />
+  <string id="msg_address1" src="Gateadresse 1" />
+  <string id="msg_address2" src="Gateadresse 2" />
+  <string id="0x4DC129F7" src="" />
+  <string id="msg_address3" src="Gateadresse 3" />
+  <string id="0xE5318E62" src="" />
+  <string id="msg_allow" src="Tillat" />
+  <string id="msg_allow_access_from_games" src="Tillat tilgang fra programmer" />
+  <string id="msg_allow_access_from_games_info" src="Programmer som støtter Facebook, kan få tilgang til grunnleggende informasjon i Facebook-profilen din og kanskje vise den til andre brukere i disse programmene. Den grunnleggende informasjonen inkluderer ditt navn, profilbilde, kjønn, nettverk, bruker-ID, din venneliste og eventuell annen informasjon du har delt med alle." />
+  <string id="msg_anyone" src="Alle" />
+  <string id="msg_asterisk" src="*" />
+  <string id="msg_automatic_update_settings" src="Automatiske oppdateringsinnstillinger" />
+  <string id="msg_avatar" src="Avatar" />
+  <string id="0xFF84CC98" src="Når påloggings-IDen er opprettet, sendes en melding for å bekrefte e-postadressen. Kontroller at du har skrevet inn riktig e-postadresse." />
+  <string id="msg_change_subaccount_pw" src="Endre passord for denne bikontoen" />
+  <string id="msg_chat_ugm" src="Chat / brukergenererte medier" />
+  <string id="0xE1264A77" src="Hvis du vil unngå at denne bikontoen bruker chattefunksjoner og viser brukergenererte medier, velger du [Ikke tillat]." />
+  <string id="msg_city" src="By" />
+  <string id="msg_close_applications_conf" src="Systemet vil lukke alle programmer som er i bruk.&#xA;Vil du fortsette?" />
+  <string id="msg_confirm_kakutei" src="Bekreft" />
+  <string id="msg_confirm_this_email_address" src="Er denne e-postadressen riktig?" />
+  <string id="msg_content_restriction" src="" />
+  <string id="msg_content_restriction_info_jp" src="" />
+  <string id="msg_content_restriction_jp" src="" />
+  <string id="msg_copyright_trademark_notice" src="Meldinger om opphavsrett og varemerke" />
+  <string id="msg_country_residence" src="Bostedsland/-område" />
+  <string id="msg_deactivate" src="Deaktiver" />
+  <string id="0xFCEA0DF6" src="Dette systemet vil bli deaktivert.&#xA;Når dette systemet er deaktivert, kan du ikke bruke innhold som har denne kontoen som eier.&#xA;Vil du fortsette?" />
+  <string id="0xE42FC6C5" src="Deaktivering fullført." />
+  <string id="msg_delete_account_information" src="Slett kontoopplysninger" />
+  <string id="msg_delete_account_information_info" src="Sletter Facebook-kontoopplysninger som er lagret på dette systemet." />
+  <string id="msg_delete_twitter_account_information_info" src="Sletter Twitter-kontoopplysninger som er lagret på dette systemet." />
+  <string id="msg_do_not_allow" src="Ikke tillat" />
+  <string id="msg_do_not_receive" src="Ingen" />
+  <string id="msg_do_not_share2" src="Ingen" />
+  <string id="msg_download_application_updatefile" src="Last ned oppdateringsfiler for programmer" />
+  <string id="msg_download_system_updatefile" src="Last ned oppdateringsfil for systemprogramvare" />
+  <string id="0x782AD116" src="" />
+  <string id="0x7BDF597D" src="(E-postadresse)" />
+  <string id="0x353BC01D" src="En e-postmelding er sendt til &quot;%1&quot;.&#xA;Følg instruksjonene i meldingen for å fullføre prosessen." />
+  <string id="msg_enter_password" src="Skriv inn passordet ditt." />
+  <string id="0x21FE7D2C" src="Vennligst skriv inn ett passord, og sørg for at det tilfredsstiller følgende krav." />
+  <string id="0xFE9FF86A" src="Kunne ikke aktivere dette systemet.&#xA;Vennligst prøv igjen senere." />
+  <string id="msg_error_address_invalid" src="Du må skrive inn en gyldig e-postadresse." />
+  <string id="0xB6EC6B9B" src="Facebook-funksjonene på PS Vita-systemet eller PS TV-systemet er ikke lenger tilgjengelige." />
+  <string id="0x4F66B4F0" src="Kunne ikke aktivere dette systemet.&#xA;Kontoen din har allerede %1 bærbare enheter som er aktivert for spillinnhold. For å aktivere dette systemet må du først deaktivere en av disse andre bærbare enhetene. Se brukerhåndboken for detaljer." />
+  <string id="msg_error_invalid_character" src="Du har skrevet inn et ugyldig tegn." />
+  <string id="0x07EB1F13" src="Informasjonen du skrev inn kan ikke brukes for [Om meg].&#xA;Vennligst skriv inn annen informasjon." />
+  <string id="msg_error_no_mc" src="Det er ikke satt inn noe minnekort." />
+  <string id="0x7398FC27" src="Feil passord." />
+  <string id="0x71FCAB00" src="Kunne ikke aktivere dette systemet.&#xA;Kontoen har allerede %1 enheter aktivert for PlayStation®Mobile. Hvis du vil aktivere dette systemet, må du først deaktivere én av disse andre enhetene. Se brukerhåndboken for detaljer." />
+  <string id="msg_error_sign_in" src="Du kan ikke logge på." />
+  <string id="msg_error_use_this_service_subaccount" src="Bruk av denne funksjonen er ikke tillatt for din konto." />
+  <string id="0xED1F4838" src="Kunne ikke aktivere dette systemet.&#xA;Kontoen din har allerede %1 bærbare enheter aktivert for video-/musikkinnhold. For å aktivere dette systemet, må du først deaktivere en av disse andre bærbare enhetene. Se brukerhåndboken for detaljer." />
+  <string id="0x832354E8" src="Kunne ikke aktivere dette systemet.&#xA;Kontoen din har allerede %1 enheter aktivert for video-/musikkinnhold. For å aktivere dette systemet må du først deaktivere én av disse andre enhetene. Se brukerhåndboken for detaljer." />
+  <string id="msg_error_wrong_email_address" src="Påloggings-ID (e-postadresse) er ikke riktig." />
+  <string id="msg_facebook" src="Facebook" />
+  <string id="msg_female" src="Kvinne" />
+  <string id="msg_first_name" src="Fornavn" />
+  <string id="msg_friends_of_friends" src="Venners venner" />
+  <string id="msg_friends_only" src="Kun venner" />
+  <string id="msg_from_anyone" src="Alle" />
+  <string id="msg_from_friends" src="Kun venner" />
+  <string id="msg_from_friends_of_friends" src="Venners venner" />
+  <string id="msg_game" src="Spill" />
+  <string id="msg_gender_optional" src="Kjønn (valgfritt)" />
+  <string id="msg_health_warnings" src="Helseadvarsler" />
+  <string id="msg_language" src="Språk" />
+  <string id="0xB3AA9CC8" src="Arabisk" />
+  <string id="msg_language_cn_s" src="Kinesisk - Forenklet" />
+  <string id="msg_language_cn_t" src="Kinesisk - Tradisjonell" />
+  <string id="msg_language_de" src="Tysk" />
+  <string id="msg_language_dk" src="Dansk" />
+  <string id="msg_language_en_uk" src="Engelsk (Storbritannia)" />
+  <string id="msg_language_en_us" src="Engelsk (USA)" />
+  <string id="0x5369E4E9" src="Spansk (Spania)" />
+  <string id="0x2E6697B4" src="Spansk (Latin-Amerika)" />
+  <string id="msg_language_fi" src="Finsk" />
+  <string id="msg_language_fr_ca" src="Fransk (Canada)" />
+  <string id="msg_language_fr_fr" src="Fransk (Frankrike)" />
+  <string id="msg_language_it" src="Italiensk" />
+  <string id="msg_language_jp" src="Japansk" />
+  <string id="msg_language_kr" src="Koreansk" />
+  <string id="msg_language_nl" src="Hollandsk" />
+  <string id="msg_language_no" src="Norsk" />
+  <string id="msg_language_pl" src="Polsk" />
+  <string id="msg_language_pt_br" src="Portugisisk (Brasil)" />
+  <string id="msg_language_pt_pt" src="Portugisisk (Portugal)" />
+  <string id="msg_language_ru" src="Russisk" />
+  <string id="msg_language_se" src="Svensk" />
+  <string id="msg_language_tr" src="Tyrkisk" />
+  <string id="msg_last_name" src="Etternavn" />
+  <string id="msg_lookup_postal_code_jp_kr" src="" />
+  <string id="msg_male" src="Mann" />
+  <string id="0x55A2615E" src="" />
+  <string id="0x4CD46A36" src="Mine språk %1" />
+  <string id="msg_no_account_signup" src="Velkommen til PlayStation™Network!&#xA;Opprett en PlayStation™Network-konto." />
+  <string id="0x28CF3186" src="Det finnes ingen avatarer.&#xA;Du kan kjøpe avatarer fra PlayStation®Store." />
+  <string id="0xF4DC83C7" src="" />
+  <string id="msg_not_accept" src="Ikke godta" />
+  <string id="msg_not_signed_in" src="Ikke logget på." />
+  <string id="0xCFC45A25" src="Varslinger vil bli sendt til e-postadressen for din konto." />
+  <string id="msg_online_id" src="Online-ID" />
+  <string id="msg_optin" src="" />
+  <string id="0xFF627BE7" src="" />
+  <string id="msg_optin_jp" src="" />
+  <string id="msg_optin_scee" src="Sony Interactive Entertainment Europe Limited, våre samarbeidspartnere og selskaper som jobber for oss vil gjerne holde deg informert om en rekke PlayStation®-produkter og -tjenester, så vel som tilbud, produkter og tjenester fra utvalgte tredjepartsselskaper. Hvis du ønsker å motta slik informasjon via post eller e-post, vennligst kryss av i de passende boksene nedenfor." />
+  <string id="msg_optin_yes_psn" src="" />
+  <string id="0x14E19884" src="" />
+  <string id="0x07E0C05F" src="" />
+  <string id="0x79A97571" src="" />
+  <string id="msg_optin_yes_psn_scee" src="Ja, jeg vil gjerne motta informasjon om PlayStation®-produkter og -tjenester." />
+  <string id="0x52FF29A9" src="" />
+  <string id="0xF77CE591" src="" />
+  <string id="msg_optin_yes_psnpartner_scee" src="Ja, jeg vil gjerne motta informasjon fra utvalgte tredjepartsselskaper." />
+  <string id="0xE4A56C8B" src="" />
+  <string id="msg_panel" src="Panel" />
+  <string id="msg_password_reenter" src="Skriv inn passord på nytt" />
+  <string id="msg_postal_code" src="Postnummer" />
+  <string id="msg_pp" src="Personvernerklæring" />
+  <string id="msg_privacy_settings" src="Personverninnstillinger" />
+  <string id="msg_profile" src="Profil" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_publish_purchase_stories" src="Del kjøpsinformasjon" />
+  <string id="msg_publish_purchase_stories_info" src="Deler historier på Facebook om produkter som du har kjøpt i PlayStation®Store. Hvis du ikke ønsker å dele noen historikk, kan du slå denne innstillingen av. Hvis du slår på denne innstillingen, kan du velge om du vil dele hver gang du kjøper et produkt." />
+  <string id="msg_publish_rate_stories" src="Del vurderingshistorikk" />
+  <string id="msg_publish_rate_stories_info" src="Deler historier på Facebook om innholdselementer du har vurdert i PlayStation®Store. Hvis du ikke ønsker å dele noen historikk, kan du slå denne innstillingen av. Hvis du slår på denne innstillingen, kan du velge om du vil dele hver gang du vurderer innhold." />
+  <string id="msg_publish_trophy_stories" src="Del Trophyinformasjon" />
+  <string id="msg_publish_trophy_stories_info" src="Hvis du aktiverer denne innstillingen, vil historier om trophies du har oppnådd, bli delt på Facebook." />
+  <string id="msg_pw_notice1" src="Tast inn minst åtte tegn." />
+  <string id="msg_pw_notice12_short" src="* Bruk minst åtte tegn som består av både bokstaver og tall" />
+  <string id="msg_pw_notice2" src="Bruk minst én bokstav og ett tall." />
+  <string id="msg_pw_notice3" src="Ikke bruk samme bokstav eller tall tre eller flere ganger etter hverandre." />
+  <string id="msg_pw_notice4" src="Du må skrive passordet riktig to ganger." />
+  <string id="msg_pw_notice5" src="Bokstavene er versalsensitive." />
+  <string id="msg_pw_notice5_short" src="* Bokstavene er versalsensitive" />
+  <string id="msg_pw_notice6" src="Ikke bruk påloggings-IDen (e-postadresse) eller online-IDen din." />
+  <string id="msg_pw_notice7" src="Gjenbruk ikke et passord du bruker til andre kontoer og tjenester." />
+  <string id="0x9BF6DAD5" src="Det nye passordet må være forskjellig fra ditt tidligere passord." />
+  <string id="msg_receive_friend_request" src="Motta venneforespørsler" />
+  <string id="msg_receive_message" src="Motta meldinger" />
+  <string id="msg_receive_message_info" src="Begrenser gruppen med spillere du kan motta meldinger fra." />
+  <string id="msg_reenter_pw_conditions" src="Vennligst skriv inn passordet på nytt, og sørg for at det tilfredsstiller følgende krav:" />
+  <string id="msg_share_activities" src="Del aktiviteter" />
+  <string id="msg_share_friends_list" src="Del venneliste" />
+  <string id="msg_share_trophies_info" src="Angir den gruppen med spillere som kan se dine trophies.&#xA;Du kan velge programmene trophies kan ses for, med [Trophies]." />
+  <string id="msg_show_trophies" src="Vis trophies" />
+  <string id="msg_sign_in" src="Logg på" />
+  <string id="msg_sign_out" src="Logg av" />
+  <string id="msg_signed_in" src="Logget på." />
+  <string id="msg_signin_id" src="Påloggings-ID" />
+  <string id="msg_signin_id_unavailable" src="Påloggings-IDen (e-postadressen) du har skrevet inn kan ikke brukes.&#xA;Vennligst skriv inn en annen e-postadresse." />
+  <string id="msg_software_usage_terms_scee" src="Bruksvilkår for programvare" />
+  <string id="msg_spending_limit_monthly" src="Bruksgrense (månedlig)" />
+  <string id="msg_spending_limit_monthly_info" src="Fastsett beløp som kan brukes hver måned ved bruk av denne bikontoen." />
+  <string id="msg_state" src="Delstat/Fylke" />
+  <string id="msg_state_hk" src="" />
+  <string id="msg_state_tw" src="" />
+  <string id="msg_sub_account_management" src="Bikontoadministrasjon" />
+  <string id="msg_sync_trophy_info_with_server" src="Synkroniser trophy-informasjon med server" />
+  <string id="msg_system_activation" src="Systemaktivering" />
+  <string id="0x48EA3A73" src="Enkelte typer innhold som er tilgjengelig fra PlayStation®Store kan kun brukes på et begrenset antall enheter per konto. Antall enheter som kan brukes er avhengelig av innholdstype. Du kan admininistrere de enhetene som du bruker innholdet på ved å aktivere og deaktivere enheter." />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tosua" src="Tjenestevilkår og Brukeravtale" />
+  <string id="msg_tosua_pp" src="Tjenestevilkår og brukeravtale/personvernerklæring" />
+  <string id="msg_twitter" src="Twitter" />
+  <string id="msg_unlimited" src="Ubegrenset" />
+  <string id="msg_update_automatically" src="Oppdater automatisk" />
+  <string id="msg_upload_saveddata_online_storage" src="Last opp lagrede data til online lagring" />
+  <string id="msg_upload_saveddata_online_storage_info" src="De oppdaterte lagrede dataene lastes opp automatisk til online lagring én gang om dagen.&#xA;For å laste opp de lagrede dataene automatisk for hvert program, velger du PlayStation®Plus-ikonet på LiveArea™-skjermbildet for hvert program og slår på [Automatisk opplasting av lagrede data]." />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_video_music" src="Video / Musikk" />
+</stringset>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_enter_current_passcode" src="Введите действительный секретный код." />
+  <string id="0x9259FDD8" src="Введите секретный код для родительского контроля." />
+  <string id="0xBAAA38F8" src="Введите секретный код для разблокирования экрана." />
+  <string id="msg_error_passcode_incorrect" src="Неправильный секретный код." />
+  <string id="0xA07755BF" src="Неправильный секретный код.&#xA;Повторите ввод.&#xA;(Осталось попыток: %1)" />
+  <string id="0x4BA5296B" src="Экран нельзя разблокировать, пока не прошло определенное количество времени.&#xA;Повторите попытку позже." />
+  <string id="msg_error_passcode_mismatch" src="Несоответствие секретных кодов." />
+  <string id="msg_reenter_new_passcode" src="Повторно введите новый секретный код." />
+  <string id="msg_reenter_passcode" src="Повторно введите секретный код." />
+  <string id="msg_set_new_passcode" src="Задайте новый секретный код." />
+  <string id="msg_set_pc_passcode" src="Задайте секретный код для родительского контроля." />
+  <string id="msg_set_unlock_screen_passcode" src="Задайте секретный код для разблокирования экрана." />
+</stringset>

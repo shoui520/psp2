@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD191B101" src="Brugernavn/e-mail eller adgangskode er ikke korrekt." />
+  <string id="0xCA7627CB" src="Log ind" />
+  <string id="0x2C95E14C" src="Hvis du ikke har en Twitter-konto, kan du oprette en profil på twitter.com ved hjælp af en PC." />
+  <string id="0x45175C47" src="Brugernavn eller e-mail" />
+  <string id="msg_twitter" src="Twitter" />
+</stringset>

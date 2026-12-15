@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessories" src="주변기기" />
+  <string id="0xBE4F2280" src="BD 리모컨을 등록했습니다." />
+  <string id="msg_bt_devices" src="Bluetooth® 기기" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="msg_controller_number" src="컨트롤러 번호" />
+  <string id="msg_enable_vibration" src="진동 활성화하기" />
+  <string id="msg_error_bt_device_connect" src="Bluetooth® 기기에 접속하지 못했습니다." />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="Bluetooth® 기기에 접속하지 못했습니다.&#xA;Bluetooth® 기기는 %1 대까지만 본 기기에 등록할 수 있습니다." />
+  <string id="msg_error_bt_device_connect_timeout" src="시간 내에 Bluetooth® 기기에 접속하지 못했습니다." />
+  <string id="msg_error_connect_no_supported_profile" src="본 기기가 대응하는 프로파일이 검색되지 않습니다." />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="패스 키가 틀리거나 Bluetooth® 기기에서 접속을 취소했습니다." />
+  <string id="msg_external_keyboard" src="외부 키보드" />
+  <string id="msg_fast" src="빠르게" />
+  <string id="msg_ja_input_method" src="入力方式" />
+  <string id="msg_ja_kana" src="かな" />
+  <string id="msg_ja_romaji" src="ローマ字" />
+  <string id="msg_key_repeat_delay" src="키 반복(시작 시간)" />
+  <string id="msg_key_repeat_rate" src="키 반복(속도)" />
+  <string id="msg_language_cn_s" src="중국어 - 간체자" />
+  <string id="msg_language_cn_t" src="중국어 - 번체자" />
+  <string id="msg_language_de_ch" src="독일어 (스위스)" />
+  <string id="msg_language_de_de" src="독일어 (독일)" />
+  <string id="msg_language_dk" src="덴마크어" />
+  <string id="msg_language_en_uk" src="영어 (영국)" />
+  <string id="msg_language_en_us" src="영어 (미국)" />
+  <string id="msg_language_es" src="스페인어" />
+  <string id="msg_language_fi" src="핀란드어" />
+  <string id="msg_language_fr_be" src="프랑스어 (벨기에)" />
+  <string id="msg_language_fr_ca" src="프랑스어 (캐나다)" />
+  <string id="msg_language_fr_ch" src="프랑스어 (스위스)" />
+  <string id="msg_language_fr_fr" src="프랑스어 (프랑스)" />
+  <string id="msg_language_it" src="이탈리아어" />
+  <string id="msg_language_jp" src="일본어" />
+  <string id="msg_language_kr" src="한국어" />
+  <string id="msg_language_nl" src="네덜란드어" />
+  <string id="msg_language_no" src="노르웨이어" />
+  <string id="msg_language_pl" src="폴란드어" />
+  <string id="msg_language_pt_br" src="포르투갈어 (브라질)" />
+  <string id="msg_language_pt_pt" src="포르투갈어 (포르투갈)" />
+  <string id="msg_language_ru" src="러시아어" />
+  <string id="msg_language_se" src="스웨덴어" />
+  <string id="msg_language_tr" src="터키어" />
+  <string id="msg_long" src="길게" />
+  <string id="msg_nrml" src="표준" />
+  <string id="msg_pinyin_hongkong" src="拼音（香港）" />
+  <string id="msg_pinyin_taiwan" src="拼音（台灣）" />
+  <string id="msg_register_bd_remote_controller" src="BD 리모컨 등록하기" />
+  <string id="0xCD9DDA5C" src="BD 리모컨의 START 버튼과 ENTER 버튼을 이 화면이 바뀔 때까지 눌러 주십시오." />
+  <string id="msg_short" src="짧게" />
+  <string id="msg_slow" src="느리게" />
+  <string id="msg_tc_input_method" src="輸入法" />
+  <string id="msg_type" src="타입" />
+  <string id="msg_wireless_controllers" src="무선 컨트롤러" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

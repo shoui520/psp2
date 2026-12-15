@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_content_download_conf" src="Deseja cancelar o download?" />
+  <string id="msg_cancel_download_conf" src="Deseja cancelar esse download?" />
+  <string id="msg_close_following_application" src="O seguinte aplicativo será fechado." />
+  <string id="0x7F4A477F" src="Para fazer o download, vá até a [Lista de downloads]." />
+  <string id="0x79FFD62E" src="Uma conexão Wi-Fi é necessária para fazer o download desse conteúdo." />
+  <string id="msg_downloading" src="Fazendo download..." />
+  <string id="msg_downloading_notice" src="Fazendo download...&#xA;Não remova o cartão PS Vita." />
+  <string id="0xC5A15D9D" src="Não foi possível fazer o download.&#xA;Insira um cartão PS Vita e tente fazer o download novamente." />
+  <string id="0xD09E6F9D" src="Não foi possível fazer o download.&#xA;Uma conexão Wi-Fi é necessária para fazer o download desse conteúdo." />
+  <string id="0x77F396A2" src="Não foi possível instalar." />
+  <string id="0xBD7DC5C6" src="Não foi possível instalar.&#xA;Não foi possível localizar o aplicativo para esses dados de expansão." />
+  <string id="0xA07D67EF" src="Não foi possível instalar.&#xA;Insira um cartão PS Vita e tente fazer o download novamente." />
+  <string id="0xB80E5DBE" src="Vá até a tela principal, selecione [Configurações] &gt; [PlayStation™Network] &gt; [Ativação do sistema], ative esse sistema e atualize o aplicativo. Você pode atualizar o aplicativo usando o ícone de atualização na tela LiveArea™." />
+  <string id="0x351AC947" src="Não foi possível localizar o aplicativo." />
+  <string id="0x1E313DB7" src="O seguinte aplicativo será iniciado e os dados de expansão serão instalados.&#xA;Deseja continuar?" />
+  <string id="0x8548139A" src="* Quando os dados de expansão estiverem instalados, também estarão disponíveis para outros aplicativos usarem." />
+  <string id="msg_installing" src="Instalando..." />
+  <string id="msg_minutes_left_variable" src="Faltam %1 minutos" />
+  <string id="0x07EBF66D" src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" />
+  <string id="msg_psm_runtime" src="Tempo de execução do pacote do PSM" />
+  <string id="msg_seconds_left_variable" src="Faltam %1 segundos" />
+  <string id="0x6C570743" src="Faça o download dos dados de expansão novamente." />
+  <string id="0x6FC5BC4A" src="Para instalar esses dados de expansão, abra a tela LiveArea™ desse aplicativo e inicie o aplicativo." />
+  <string id="msg_system_update" src="Atualização do sistema" />
+  <string id="msg_update_close_application_conf" src="Deseja fechar o aplicativo e executar a atualização?" />
+</stringset>

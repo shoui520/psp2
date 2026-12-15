@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application" src="Program" />
+  <string id="0xC3906886" src="Dette system er forbundet ved hjælp af et mobilt netværk.&#xA;Hvis du vil downloade en stor mængde indhold, anbefales det, at du bruger Wi-Fi." />
+  <string id="0xF6F43670" src="For at kontrollere downloadforløbet skal du trykke på PS-knappen og derefter trykke på meddelelsesindikatoren i øverste højre hjørne af skærmen." />
+  <string id="msg_download_vb" src="Download" />
+  <string id="msg_downloading" src="Downloader..." />
+  <string id="0x162E8F16" src="Kunne ikke downloade.&#xA;Du kan ikke foretage flere downloads nu. Vent venligst et stykke tid, og prøv så at downloade igen." />
+  <string id="0x14CAE26F" src="Kunne ikke downloade.&#xA;Der er ikke nok ledig plads på hukommelseskortet. Skab mindst %1 ledig plads på hukommelseskortet, og prøv derefter at downloade igen." />
+  <string id="0xD86752E2" src="Kunne ikke downloade.&#xA;Indsæt et hukommelseskort, og prøv derefter at downloade igen." />
+  <string id="0xD09E6F9D" src="Kunne ikke downloade.&#xA;En Wi-Fi-forbindelse er påkrævet for at downloade dette indhold." />
+  <string id="msg_error_low_system_memory" src="Systemhukommelsen er lav." />
+  <string id="msg_error_save_content_db_over" src="Du kan ikke gemme flere indholdselementer i [%1]." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="En Wi-Fi-forbindelse er påkrævet for at uploade %1 indhold eller derover." />
+  <string id="msg_mc_full" src="Der er ikke nok ledig plads på hukommelseskortet." />
+  <string id="msg_music" src="Musik" />
+  <string id="msg_name" src="Navn" />
+  <string id="0xB7548437" src="Kan ikke downloade ved hjælp af dette system." />
+  <string id="msg_photos" src="Billeder" />
+  <string id="0xDBF9FEB4" src="%1 indhold eller mere vil blive downloadet automatisk, når du opretter forbindelse ved hjælp af Wi-Fi." />
+  <string id="0xE27ED614" src="Gem" />
+  <string id="msg_size" src="Størrelse" />
+  <string id="msg_unknown" src="Ukendt" />
+  <string id="msg_videos" src="Videoer" />
+</stringset>

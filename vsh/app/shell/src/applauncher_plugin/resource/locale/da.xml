@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6F6BB579" src="Dette program udløber om %1 minutter." />
+  <string id="msg_application_updated" src="Programmet er blevet opdateret." />
+  <string id="msg_back" src="Tilbage" />
+  <string id="msg_choose_background_page" src="Vælg baggrunden for siden." />
+  <string id="msg_create_folder" src="Opret mappe" />
+  <string id="0xDE6EF897" src="Dette program vil blive slettet.&#xA;&#xA;For at slette de gemte data for dette program skal du gå til hjemmeskærm og vælge [Indholdsadministrator]." />
+  <string id="0x73A4CFC1" src="Dette program vil blive slettet.&#xA;&#xA;For at slette de gemte data og add-on data for dette program skal du gå til hjemmeskærm og vælge [Indholdsadministrator]." />
+  <string id="0x98BB2925" src="PS Vita-kortet til dette program er ikke indsat.&#xA;Ikonet vil blive slettet, men andre data vil ikke blive slettet." />
+  <string id="0xBD0DD6F9" src="Dette program og alle relaterede data, herunder gemte data, vil blive slettet." />
+  <string id="0x2F039495" src="Alle data relateret til dette program, herunder gemte data, vil blive slettet." />
+  <string id="0xDF34D480" src="このアプリケーションに関連するすべてのデータ(セーブデータを含む)、テレビ録画保存領域を削除します。" />
+  <string id="0x6E27AEA7" src="Ønsker du at slette disse gemte data?" />
+  <string id="msg_display_application_installer" src="Vis installationsprogram" />
+  <string id="msg_eligible" src="Kvalificeret" />
+  <string id="msg_enter" src="Udfør" />
+  <string id="0xC1223B2B" src="Gå til hjemmeskærmen, vælg [Indstillinger] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktivér dette system, og installer derefter programmet. Du kan installere programmet ved at vælge meddelelsen for dette program i meddelelseslisten." />
+  <string id="0xD0F637B3" src="Kunne ikke slette dette indhold." />
+  <string id="0x33045A31" src="En fil på PS Vita-kortet er defekt." />
+  <string id="0x338DFC50" src="Du skal indsætte et hukommelseskort for at bruge programmet på dette PS Vita-kort." />
+  <string id="0x4C148EAD" src="Det samme program findes på hukommelseskortet.&#xA;For at bruge programmet på PS Vita-kortet skal du slette det samme program på hukommelseskortet og derefter indsætte PS Vita-kortet igen." />
+  <string id="0x94C9A0BA" src="Du kan ikke bruge programmet, der er på dette PS Vita-kort.&#xA;Der er allerede installeret et ikon for det samme program." />
+  <string id="0x77F396A2" src="Kunne ikke installere." />
+  <string id="0x43562173" src="Der er allerede installeret et ikon for det samme program.&#xA;For at installere dette program skal du kontrollere, at PS Vita-kortet til dette program ikke er indsat og derefter slette ikonet for programmet fra hjemmeskærmen. Du kan installere programmet ved at vælge meddelelsen for dette program i meddelelseslisten." />
+  <string id="0xB30BDC23" src="Der er ingen data." />
+  <string id="0x45CEF25C" src="Intet PS Vita-kort indsat." />
+  <string id="0x888126CA" src="Det samme program findes også på dit hukommelseskort.&#xA;Ønsker du at slette programmet fra hukommelseskortet og bruge programmet på PS Vita-kortet i stedet?&#xA;Hvis du gør det, vil du stadig kunne bruge dine add-on data og gemte data." />
+  <string id="0x78D452F9" src="Kunne ikke starte programmet." />
+  <string id="msg_error_unsupported_file" src="Denne fil er ikke kompatibel med systemet." />
+  <string id="msg_folders" src="Mapper" />
+  <string id="0x96F41016" src="PS Vita-kortet er blevet fjernet." />
+  <string id="0x02BC18CC" src="Der er %1 programmer på systemet. Hjemmeskærmen kan vise op til %2 programmer. For at vise de manglende programmer skal du slette %3 programmer og derefter genstarte systemet." />
+  <string id="0xD90C6DBC" src="Visse programmer vises ikke. Hjemmeskærmen kan vise op til 100 programmer og mapper.&#xA;For at vise flere programmer, skal du placere programmer i mapper. Genstart derefter systemet." />
+  <string id="0xA0AE6FE3" src="Visse programmer vises ikke. Hjemmeskærmen kan vise op til 100 programmer.&#xA;For at vise flere programmer, skal du åbne redigeringstilstand, oprette mapper og derefter placere programmer i dem. Genstart derefter systemet." />
+  <string id="0x5F460356" src="Visse programmer vises ikke.&#xA;Genstart systemet for at vise programmerne." />
+  <string id="msg_ineligible" src="Ikke kvalificeret" />
+  <string id="msg_information" src="Information" />
+  <string id="msg_installing" src="Installerer..." />
+  <string id="0x0D4CC6BA" src="Installerer en opdateringsfil..." />
+  <string id="msg_intellectual_property_notices" src="Meddelelser om immateriel ejendomsret" />
+  <string id="msg_level_variable" src="Niveau %1" />
+  <string id="msg_mc_full" src="Der er ikke nok ledig plads på hukommelseskortet." />
+  <string id="0xE205DEB0" src="Menu" />
+  <string id="msg_move_mode" src="Flytte-tilstand" />
+  <string id="msg_name" src="Navn" />
+  <string id="msg_no_history" src="Der findes ingen historik." />
+  <string id="msg_no_time_limit" src="Ingen tidsbegrænsning" />
+  <string id="msg_none" src="Ingen" />
+  <string id="msg_open_vb" src="Åbn" />
+  <string id="msg_parental_controls" src="Forældrekontrol" />
+  <string id="msg_power" src="Strøm" />
+  <string id="msg_psm_runtime" src="PSM kørselspakke" />
+  <string id="0xB7077687" src="Hjemmeskærmen kan vise op til %1 programmer. Du skal slette mindst et program og derefter indsætte PS Vita-kortet igen." />
+  <string id="0x9B75504E" src="Hjemmeskærmen kan vise op til 100 programmer og mapper.&#xA;For at vise flere programmer, skal du placere programmer i mapper. Indsæt derefter PS Vita-kortet igen." />
+  <string id="0x4502AFC3" src="Hjemmeskærmen kan vise op til 100 programmer.&#xA;For at vise flere programmer, skal du åbne redigeringstilstand, oprette mapper og derefter placere programmer i dem. Indsæt derefter PS Vita-kortet igen." />
+  <string id="0x26FCB046" src="Du skal afslutte spillet, du spiller, for at gøre dette." />
+  <string id="msg_remaining_time" src="Resterende tid" />
+  <string id="msg_size" src="Størrelse" />
+  <string id="msg_starts" src="Begynder" />
+  <string id="0xF0595DD6" src="★ Check" />
+  <string id="0x68A12EA6" src="★ Debug Utility" />
+  <string id="0x65053379" src="★ Delete AddCont" />
+  <string id="0xE20B7EBE" src="Do you want to delete this add-on data?" />
+  <string id="0x7EE4CDFE" src="★ Delete All Savedata" />
+  <string id="0xD37AC965" src="Do you want to delete the saved data for this application?&#xA;All other accounts' saved data for this application will also be deleted." />
+  <string id="0xB06B97AB" src="★ Delete Patch" />
+  <string id="0xF6F78373" src="Do you want to delete this patch?" />
+  <string id="0xDA081F12" src="★ Delete Savedata" />
+  <string id="0x57F9BFC0" src="★ Generate Core File" />
+  <string id="0xC2400D6D" src="★ Save Data Account" />
+  <string id="0xFCB9D3CC" src="★ Save Data Quota" />
+  <string id="0x892E5852" src="&quot;%1&quot;, &quot;PlayStation&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;%5&quot;, &quot;%6&quot;, &quot;PocketStation&quot;, &quot;%7&quot;, &quot;%8&quot;, &quot;%9&quot;, &quot;DUALSHOCK&quot;, &quot;LIVEAREA&quot;, &quot;nasne&quot; og &quot;SHARE FACTORY&quot; er registrerede varemærker eller varemærker tilhørende Sony Interactive Entertainment Inc. &quot;Sony Entertainment Network&quot; er et varemærke tilhørende Sony Corporation.&#xA;Library Programs ©Sony Interactive Entertainment Inc." />
+  <string id="msg_trophy_earning" src="Trophy opnåelse" />
+  <string id="msg_update_history" src="Opdateringshistorik" />
+  <string id="msg_updated" src="Opdateret" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_version" src="Version" />
+  <string id="msg_version_variable" src="Version %1" />
+</stringset>

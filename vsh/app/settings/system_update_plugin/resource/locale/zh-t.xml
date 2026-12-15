@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="同意" />
+  <string id="0x92D8479C" src="發現新版的應用程式。" />
+  <string id="msg_back" src="返回" />
+  <string id="0x341316A3" src="電池的剩餘充電量已減少。&#xA;請連接交流電轉換器，等待電池充電。&#xA;&#xA;充電至更新所需的充電量後，即會自動開始更新。" />
+  <string id="msg_cancel_update_conf" src="確定要取消更新嗎？" />
+  <string id="msg_cancel_update_conf_next_time" src="確定要取消更新嗎？&#xA;選擇取消後，下次會從中斷處開始下載。" />
+  <string id="msg_close_applications_conf" src="結束所有使用中的應用程式。&#xA;確定要繼續嗎？" />
+  <string id="msg_connect_pc_internet" src="請將個人電腦與網際網路連線。" />
+  <string id="0xBBBB4C20" src="請將PS3™與網際網路連線。" />
+  <string id="0xF596DFBC" src="請使用USB連接線連接本主機與個人電腦。" />
+  <string id="msg_connect_system_ps3_usb" src="請使用USB連接線連接本主機與PS3™。" />
+  <string id="0xC3906886" src="正使用行動網路連線。&#xA;若要下載檔案較大的內容，建議您使用Wi-Fi下載。" />
+  <string id="msg_copying_updatefile" src="複製中……&#xA;複製完成後，本主機會自動重新啟動，並安裝新的系統軟件。" />
+  <string id="msg_detailed_information_sce_site" src="詳情請參閱各區域的Sony Interactive Entertainment網站。" />
+  <string id="msg_downloading_updatefile" src="下載中……&#xA;下載完成後，本主機會自動重新啟動，並安裝新的系統軟件。" />
+  <string id="0xC7E36C83" src="電池的剩餘充電量已減少。&#xA;請連接交流電轉換器充電後，再進行更新。" />
+  <string id="0x33045A31" src="PS Vita卡的檔案已毀損。" />
+  <string id="0x97F5C722" src="無法存取PS Vita卡。" />
+  <string id="0xF1032ABE" src="未正確插入PS Vita卡。&#xA;請重新插入PS Vita卡。" />
+  <string id="0x45CEF25C" src="未插入PS Vita卡。" />
+  <string id="0xACC0CCC8" src="請將以下的應用程式安裝至個人電腦。" />
+  <string id="msg_error_update_failed" src="無法更新。" />
+  <string id="msg_error_update_failed_try_again" src="無法更新。&#xA;本主機將自動重新啟動，再次進行更新。" />
+  <string id="msg_error_updatefile_wrong_region" src="此系統軟件無法用於本主機。" />
+  <string id="msg_firmware_update" src="更新軔體" />
+  <string id="0x96F41016" src="PS Vita卡已被取出。" />
+  <string id="msg_minutes_left_variable" src="剩下 %1分鐘" />
+  <string id="0x1B35862A" src="不同意使用承諾條款，即無法進行更新。&#xA;確定要取消更新嗎？" />
+  <string id="msg_new_updatefile_found" src="發現新版的系統軟件。" />
+  <string id="msg_next" src="繼續" />
+  <string id="msg_not_accept" src="不同意" />
+  <string id="0x39497B68" src="需準備保存了%1以上版本更新檔案的PS Vita卡。" />
+  <string id="msg_seconds_left_variable" src="剩下 %1秒" />
+  <string id="msg_system_update" src="系統更新" />
+  <string id="0x435B898B" src="Cannot find the file." />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_internet" src="Update Using Internet" />
+  <string id="msg_tool_update_using_mtp" src="Update Using MTP" />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="確定要更新系統軟件嗎？&#xA;&#xA;請絕對不要在安裝時關閉電源，否則可能會導致系統出現問題。&#xA;開始安裝後，即無法將系統軟件還原為原先的版本。" />
+  <string id="msg_update_gc" src="使用PS Vita卡更新" />
+  <string id="msg_update_later_ver" src="已安裝新版的系統軟件。" />
+  <string id="msg_update_latest_ver" src="已安裝最新版本的系統軟件。" />
+  <string id="0xF68F828D" src="確定要更新行動網路的軔體嗎？" />
+  <string id="0x22CE828A" src="下載中……&#xA;下載完成後，本主機會自動重新啟動，並安裝新的軔體。" />
+  <string id="msg_update_new_features" src="%1版本的追加機能" />
+  <string id="msg_update_pc" src="連接至個人電腦更新" />
+  <string id="msg_update_pc_info2" src="使用USB連接線連接本主機與個人電腦後，使用個人電腦的網路連線透過網際網路更新。&#xA;&#xA;需先將以下的應用程式安裝至個人電腦。&#xA;內容管理員" />
+  <string id="msg_update_ps3" src="連接至PS3™更新" />
+  <string id="msg_update_ps3_info2" src="使用USB連接線連接本主機與PS3™後，使用PS3™的網路機能透過網際網路更新。" />
+  <string id="msg_update_updating_auto_restart" src="系統軟件安裝中……&#xA;請絕對不要在安裝時關閉電源。&#xA;安裝完成後，本主機會自動重新啟動，完成更新。" />
+  <string id="msg_update_vb" src="更新" />
+  <string id="msg_update_wifi" src="使用Wi-Fi更新" />
+  <string id="msg_update_wifi_info" src="使用本主機的網路機能(Wi-Fi)，透過網際網路更新。" />
+  <string id="msg_update_wifi_mn_info_jp" src="使用本主機的網路機能(Wi-Fi／行動網路)，透過網際網路更新。" />
+  <string id="msg_update_wifi_mn_jp" src="使用Wi-Fi／行動網路更新" />
+  <string id="0x1F1A3C4E" src="已下載以下的更新檔案。&#xA;確定要使用此更新檔案來更新系統軟件嗎？" />
+  <string id="msg_version_variable" src="%1 版本" />
+  <string id="msg_wifi_on_conf" src="確定要啟用[Wi-Fi]，以使用網路機能嗎？" />
+</stringset>

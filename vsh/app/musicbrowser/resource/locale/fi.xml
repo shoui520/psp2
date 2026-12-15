@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_album_one" src="1 albumi" />
+  <string id="msg_albums" src="Albumit" />
+  <string id="msg_albums_variable" src="%1 albumia" />
+  <string id="msg_all" src="Kaikki" />
+  <string id="msg_artists" src="Artistit" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Akun varaus on alhainen.&#xA;Kytke verkkolaite." />
+  <string id="msg_bg_copy_change_connecting_device" src="Jos vaihdat yhdistettyä laitetta, suorittamatta olevat kopiointitoiminnot peruutetaan.&#xA;Haluatko jatkaa?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="Kopiointia ei voida suorittaa taustalla juuri nyt." />
+  <string id="msg_bg_copy_file_playlist" src="Jos tiedosto vaikuttaa samalta kuin kopiointikohteessa oleva tiedosto, se ohitetaan. Lisäksi jos on olemassa soittolista, jonka nimi on sama kuin kopiointikohteessa olevan soittolistan, sitä ei kopioida." />
+  <string id="msg_bg_copy_start" src="Kopiointi suoritetaan taustalla." />
+  <string id="msg_cancel_copy_conf" src="Haluatko peruuttaa kopioinnin?" />
+  <string id="msg_cancel_delete_conf" src="Haluatko peruuttaa poistamisen?" />
+  <string id="msg_cancel_vb" src="Peruuta" />
+  <string id="msg_change_vb" src="Muuta" />
+  <string id="msg_clear_all" src="Tyhjennä kaikki" />
+  <string id="msg_connect_ps3_pc" src="Sinun on muodostettava yhteys PS3™-järjestelmään tai tietokoneeseen." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_systemtv" src="Sinun on muodostettava yhteys tietokoneeseen." />
+  <string id="msg_connect_to_device" src="Yhdistä laitteeseen" />
+  <string id="msg_copy_in_background" src="Kopioi taustalla" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="Valitut sisältökohteet kopioidaan tämän järjestelmän muistikortille." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="Valitut sisältökohteet kopioidaan tietokoneelle." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="Valitut sisältökohteet kopioidaan PS3™-järjestelmään." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="Valitut soittolistat kopioidaan tämän järjestelmän muistikortille." />
+  <string id="msg_copy_vb" src="Kopioi" />
+  <string id="msg_copyright_protection_information_invalid" src="Tekijänoikeussuojatiedot ovat epäkelpoja." />
+  <string id="msg_corrupted_file" src="Vioittunut tiedosto" />
+  <string id="msg_delete" src="Poista" />
+  <string id="msg_delete_playlist_conf" src="Valitut soittolistat poistetaan." />
+  <string id="msg_delete_selected_items_conf" src="Valitut sisältökohteet poistetaan." />
+  <string id="msg_directbar" src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" />
+  <string id="msg_eq_heavy" src="Heavy" />
+  <string id="msg_eq_jazz" src="Jazz" />
+  <string id="msg_eq_pops" src="Pop" />
+  <string id="msg_eq_unique" src="Uniikki" />
+  <string id="msg_equalizer" src="Taajuuskorjain" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Akun varaus on alhainen.&#xA;Suosittelemme, että yhdistät muuntajan akkuun ja lataat akun, ennen kuin suoritat tämän toimenpiteen." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="Akun varaus on alhainen.&#xA;Suosittelemme, että yhdistät muuntajan akkuun ja lataat akun, ennen kuin suoritat tämän toimenpiteen.&#xA;Haluatko jatkaa tämän toimenpiteen suorittamista?" />
+  <string id="msg_error_connect_device" src="Laitteeseen ei saatu yhteyttä." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Sisällönhallinta] before you perform this operation." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Tietokoneeseen ei saatu yhteyttä.&#xA;Tarkasta, että tietokoneella on käynnissä sisällönhallinta-apu.&#xA;Kun sisällönhallinta-apu on käynnissä, ilmoitusalueelle ilmestyy siitä ilmoittava kuvake." />
+  <string id="msg_error_connect_pc_start_content_manager" src="Tietokoneeseen ei saatu yhteyttä.&#xA;Tarkista, että voit muodostaa yhteyden tietokoneeseen käyttämällä [Sisällönhallinta]-toimintoa, ennen kuin suoritat tämän toimenpiteen." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="PS3™-järjestelmään ei saatu yhteyttä.&#xA;Tarkista, että voit muodostaa yhteyden PS3™-järjestelmään käyttämällä [Sisällönhallinta]-toimintoa, ennen kuin suoritat tämän toimenpiteen." />
+  <string id="msg_error_copy_content_prohibited" src="Tätä sisältöä ei voi kopioida." />
+  <string id="msg_error_copy_content_readonly" src="Tämä sisältö on kirjoitussuojattu." />
+  <string id="msg_error_copy_file_readonly" src="Tämä kansio on kirjoitussuojattu." />
+  <string id="msg_error_copy_select_variable_content_items" src="Voit valita enintään %1 sisältökohdetta yhdellä kertaa." />
+  <string id="msg_error_copy_select_variable_playlists" src="Voit valita enintään %1 soittolistaa yhdellä kertaa." />
+  <string id="msg_error_copy_some_content_items" src="Joitain sisältökohteita ei voitu kopioida." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="Joitain sisältökohteita ei voida kopioida." />
+  <string id="msg_error_copy_some_playlists" src="Joitain soittolistoja ei voitu kopioida." />
+  <string id="msg_error_database_corrupted_restart_system_guide" src="Tietokanta on vioittunut.&#xA;Käynnistä tämä järjestelmä uudelleen." />
+  <string id="msg_error_db_over" src="Ei voi kopioida.&#xA;Kohteeseen [%1] tallennettavien sisältökohteiden enimmäismäärä ylittyy." />
+  <string id="msg_error_delete_some_content_items" src="Joitain sisältökohteita ei voitu poistaa." />
+  <string id="msg_error_delete_some_playlists" src="Joitain soittolistoja ei voitu poistaa." />
+  <string id="msg_error_file_corrupted" src="Tiedosto on vioittunut." />
+  <string id="msg_error_max_number_content_items_over" src="Ei voi kopioida.&#xA;Tallennettavien soittolistojen enimmäismäärä ylittyy." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="msg_error_no_mc" src="Muistikorttia ei ole asetettu." />
+  <string id="msg_error_no_mc_music" src="Tarvitset muistikortin tämän sovelluksen käyttämiseksi.&#xA;Voit tuoda kappaleita muistikortilla PS3™-järjestelmästä tai tietokoneelta." />
+  <string id="msg_error_no_song_play" src="Toistettavia kappaleita ei ole." />
+  <string id="msg_error_occurred" src="Virhe on tapahtunut." />
+  <string id="msg_error_pc_disconnected" src="Yhteys tietokoneeseen on katkaistu." />
+  <string id="msg_error_pc_full" src="Tietokoneella ei ole tarpeeksi vapaata tilaa." />
+  <string id="msg_error_pc_full_variable_freespace" src="Tietokoneella ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Yhteys tietokoneen tallennusvälineeseen on katkaistu." />
+  <string id="msg_error_play_mc_full_other_songs" src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Jotta voit toistaa tämän kappaleen, sinun on vapautettava vähintään %1 tallennustilaa.&#xA;&#xA;Muiden kappaleiden toistaminen saattaa kuitenkin olla mahdollista." />
+  <string id="msg_error_play_song" src="Tätä kappaletta ei voi soittaa." />
+  <string id="msg_error_play_song_close_party_application" src="Sinun on suljettava [Ryhmä]-sovellus, jotta voit soittaa kappaleita." />
+  <string id="msg_error_ps3_disconnected" src="Yhteys PS3™-järjestelmään on katkaistu." />
+  <string id="msg_error_ps3_full" src="PS3™-järjestelmässä ei ole tarpeeksi vapaata tilaa." />
+  <string id="msg_error_ps3_full_variable_freespace" src="PS3™-järjestelmässä ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." />
+  <string id="msg_error_select_content_eligibility" src="Et voi valita tätä sisältöä." />
+  <string id="msg_error_this_operation_not_available_currently" src="Toimenpide on väliaikaisesti poissa käytöstä." />
+  <string id="msg_error_unsupported_file" src="Tämä tiedosto ei ole yhteensopiva tämän järjestelmän kanssa." />
+  <string id="msg_frequently_played" src="Usein soitetut" />
+  <string id="msg_genres" src="Tyylilajit" />
+  <string id="0x0FCB3AA2" src="Sisällytä kansioihin tallennetut soittolistat" />
+  <string id="msg_mc_full" src="Muistikortilla ei ole tarpeeksi vapaata tilaa." />
+  <string id="msg_mc_full_variable_freespace" src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." />
+  <string id="msg_minutes_left_variable" src="%1 minuuttia jäljellä" />
+  <string id="msg_music" src="Musiikki" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="Voit kopioida sisällön PS3™-järjestelmästä tai tietokoneelta [Sisällönhallinta]-työkalua käyttämällä." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="Voit kopioida sisällön tietokoneelta [Sisällönhallinta]-työkalua käyttämällä." />
+  <string id="msg_no_matching_results" src="Täsmääviä tuloksia ei ole." />
+  <string id="msg_no_playlists" src="Ei soittoluetteloja." />
+  <string id="msg_no_song" src="Ei kappaleita." />
+  <string id="msg_no_song_available" src="Kappaleita ei ole saatavissa." />
+  <string id="msg_off" src="Pois päältä" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_result" src="1 tulos" />
+  <string id="msg_pc" src="Tietokone" />
+  <string id="msg_playlist_same_name" src="Samanniminen soittolista on jo olemassa." />
+  <string id="msg_playlists" src="Soittolistat" />
+  <string id="msg_ps3" src="PS3™-järjestelmä" />
+  <string id="msg_ps3_category_music" src="Musiikki" />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Tietokantaa rakennetaan uudelleen...&#xA;Älä sammuta järjestelmää." />
+  <string id="msg_recently_added" src="Viimeksi lisätyt" />
+  <string id="msg_recently_played" src="Viimeksi soitetut" />
+  <string id="msg_refresh_vb" src="Virkistä" />
+  <string id="msg_repeat" src="Kertaus" />
+  <string id="msg_same_file_exists" src="Nämä tiedostot vaikuttavat samoilta." />
+  <string id="msg_seconds_left_variable" src="%1 sekuntia jäljellä" />
+  <string id="msg_select_all" src="Valitse kaikki" />
+  <string id="msg_shuffle" src="Satunnaistoisto" />
+  <string id="msg_shuffle_play_all" src="Satunnaissoitto (kaikki)" />
+  <string id="msg_song_one" src="1 kappale" />
+  <string id="msg_songs" src="Kappaleet" />
+  <string id="msg_songs_variable" src="%1 kappaletta" />
+  <string id="msg_start_content_manager" src="Käynnistä [Sisällönhallinta]" />
+  <string id="msg_unknown" src="Tuntematon" />
+  <string id="msg_unsupported_file" src="Ei-tuettu tiedosto" />
+  <string id="msg_variable_results" src="%1 tulosta" />
+  <string id="msg_various_artists" src="Useita artisteja" />
+  <string id="msg_volume_adjustment" src="Äänenvoimakkuuden säätö" />
+  <string id="msg_wait" src="Odota hetki..." />
+</stringset>

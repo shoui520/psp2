@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDE911D67" src="BD-afstandsbediening" />
+  <string id="msg_bt" src="Bluetooth®-functie" />
+  <string id="msg_bt_audio_device" src="Audioapparaat" />
+  <string id="msg_bt_device_name" src="Naam apparaat" />
+  <string id="msg_bt_device_name_variable" src="Naam apparaat: %1" />
+  <string id="msg_bt_device_settings" src="Instellingen Bluetooth®-apparaat" />
+  <string id="msg_bt_devices" src="Bluetooth®-apparaten" />
+  <string id="msg_bt_human_interface_device" src="Persoonsgebruikte apparaat" />
+  <string id="msg_bt_profile" src="Profielen" />
+  <string id="0x3FD1A2F2" src="A2DP" />
+  <string id="0xAF247F9B" src="AVRCP" />
+  <string id="0x29425383" src="HID" />
+  <string id="0x9B55DA7E" src="HSP" />
+  <string id="msg_bt_search_information" src="Als het Bluetooth®-apparaat waarmee je verbinding wilt maken niet is gevonden, raadpleeg dan de handleiding van het apparaat." />
+  <string id="msg_bt_type" src="Type" />
+  <string id="msg_confirm_bt_passkey_bt_device" src="Controleer of de volgende pincode wordt weergegeven op het Bluetooth®-apparaat." />
+  <string id="msg_connect_this_bt_device_conf" src="Wil je dit Bluetooth®-apparaat registreren?" />
+  <string id="msg_connect_vb" src="Verbinding maken" />
+  <string id="msg_connected" src="Verbonden. (%1)" />
+  <string id="msg_connecting" src="Bezig met verbinden... (%1)" />
+  <string id="0x41A5F13F" src="DUALSHOCK™4 draadloze controller" />
+  <string id="0xD2362A12" src="Draadloze controller voor PS3™-systeem" />
+  <string id="msg_disconnect" src="Verbinding verbreken" />
+  <string id="msg_enter_bt_passkey" src="Voer de pincode van het Bluetooth®-apparaat in." />
+  <string id="msg_enter_bt_passkey_bt_device" src="Voer de volgende pincode in op het Bluetooth®-apparaat en bevestig je invoer binnen 30 seconden." />
+  <string id="msg_error_bt_device_connect" src="Kan geen verbinding maken met het Bluetooth®-apparaat." />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="Kan geen verbinding maken met het Bluetooth®-apparaat.&#xA;Dit systeem kan slechts %1 Bluetooth®-apparaten opslaan." />
+  <string id="0x2435EF48" src="Kon geen verbinding maken met het Bluetooth®-apparaat.&#xA;Je kunt slechts met %1 Bluetooth®-apparaten gelijktijdig verbinding maken." />
+  <string id="0x72D8ECB4" src="Kon geen verbinding maken met het Bluetooth®-apparaat.&#xA;Je kunt slechts met %1 Bluetooth®-apparaten van dat type gelijktijdig verbinding maken." />
+  <string id="msg_error_bt_device_connect_timeout" src="Kan geen verbinding maken met het Bluetooth®-apparaat binnen de tijdslimiet." />
+  <string id="msg_error_connect_no_supported_profile" src="Kan geen profiel vinden dat door dit systeem wordt ondersteund." />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="De pincode is niet correct of je Bluetooth®-apparaat heeft de verbinding geannuleerd." />
+  <string id="msg_mic_priority_bt" src="Prioriteit voor de microfoon van het Bluetooth®-apparaat" />
+  <string id="msg_mic_priority_bt_info" src="De microfoon op het Bluetooth®-apparaat heeft prioriteit over de microfoon van dit systeem." />
+  <string id="msg_network" src="Netwerk" />
+  <string id="msg_not_connected" src="Geen verbinding." />
+  <string id="msg_not_connected_airplanemode" src="Geen verbinding.&#xA;[Vliegtuigmodus] is ingeschakeld." />
+  <string id="0x3F059E52" src="Geen verbinding.&#xA;Er zijn geen geregistreerde Bluetooth®- apparaten." />
+  <string id="msg_operate_bt_device_to_connect" src="Druk op een knop op het Bluetooth®-apparaat om te verbinden." />
+  <string id="msg_passkey_variable" src="Pincode: %1" />
+  <string id="msg_searching" src="Bezig met zoeken..." />
+  <string id="msg_unknown" src="Onbekend" />
+  <string id="msg_wireless_controllers" src="Draadloze controllers" />
+</stringset>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xE575FEFD" src="Fortsätt" />
+  <string id="0x78D452F9" src="Kunde inte starta applikationen." />
+  <string id="0x7D0776AD" src="Laddar..." />
+  <string id="0x52920289" src="Ett fel har uppstått vid försöket att radera data.&#xA;&#xA;Starta om &quot;near&quot; innan du försöker igen." />
+  <string id="0xE3E172C7" src="Kunde inte radera. Tryck på &quot;OK&quot; för att stänga &quot;near&quot; och dess LiveArea™. Stäng sedan det spel som &quot;near&quot;-spelgodset hör till och försök igen." />
+  <string id="0x221A5284" src="Kunde inte starta applikationen. Radera all &quot;near&quot;-data innan du fortsätter. Upptäckta föremål, folk i närheten och rankningar tas bort när &quot;near&quot;-datan raderas." />
+  <string id="0x90BC03C2" src="Applikationen kunde inte startas. Starta om PS Vita-systemet och försök igen." />
+  <string id="0x9CFC2D09" src="Starta automatiskt." />
+  <string id="0x87807EDC" src="Använd &quot;near&quot; för att upptäcka vad personer i din närhet spelar." />
+  <string id="0xA5B76643" src="Alla &quot;near&quot;-data raderades.&#xA;&#xA;&quot;near&quot; måste startas om innan du kan använda det igen." />
+  <string id="0x1E535358" src="Radera alla" />
+  <string id="0xEE22330E" src="Raderar ... &#xA;Stäng inte av systemet." />
+  <string id="0xA941CAAA" src="Du kan uppdatera igen om &#xA;1 minut." />
+  <string id="0x1B6607E5" src="Du kan uppdatera igen efter &#xA;%1 minuter." />
+  <string id="msg_start_vb" src="Starta" />
+</stringset>

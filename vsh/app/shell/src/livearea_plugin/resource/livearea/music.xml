@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="0x630AFB4F" version="0.1" type="normal">
+  <templatetable>
+    <template id="template_content_zone_layout">
+      <group id="gate">
+        <layout_hint pos="0, 54, 0" />
+      </group>
+      <text id="text_no_song" style="style_no_song">
+        <layout_hint pos="0, -84, 0" size="800, 68" />
+      </text>
+      <group id="0x86F98452">
+        <text id="0x66FDAFE3" style="0x31A146CC">
+          <layout_hint pos="0, -122, 0" size="704, 80" />
+        </text>
+      </group>
+      <group id="0x4836346E">
+        <text id="0xF099B450" style="0x605CCA82">
+          <layout_hint pos="0, -158, 0" size="704, 64" />
+        </text>
+      </group>
+      <group id="0x4AA0D155">
+        <plane_button id="0x9F6A44DA" style="0xB1871970" texture="0xEF3F1F56">
+          <layout_hint pos="-158, -181, 0" size="96, 64" />
+        </plane_button>
+      </group>
+      <group id="0x57752BB9">
+        <plane_button id="0xEDCD4C30" style="0xB1871970" texture="0xB6DCDC7C">
+          <layout_hint pos="0, -181, 0" size="96, 64" />
+        </plane_button>
+      </group>
+      <group id="0x06D2E1FE">
+        <plane_button id="0xE59F8096" style="0xB1871970" texture="0xCA3BC45E">
+          <layout_hint pos="0, -181, 0" size="128, 64" />
+        </plane_button>
+      </group>
+      <group id="0x29F56115">
+        <plane_button id="0x6CA674D6" style="0xB1871970" texture="0xCAF1AC2A">
+          <layout_hint pos="158, -181, 0" size="96, 64" />
+        </plane_button>
+      </group>
+    </template>
+  </templatetable>
+  <styletable>
+    <style_plane_button id="0xB1871970" color="1, 1, 1, 1" glow_obj="glowobj" image_obj="imageobj">
+      <planeobj id="imageobj" />
+      <planeobj id="glowobj" blend="2" scale_mode_x="2" scale_mode_y="2" scale_value="128, 128" texture0="_common_texture_icon_glow" />
+    </style_plane_button>
+    <style_text id="0x31A146CC" textobj="textobj_style">
+      <textobj id="textobj_style" color="1, 1, 1, 1" align_x="1" align_y="0" bold="1" deepen_color="0" enlarge_font_size="0" font_size="28" force_bold="0" max_line_count="1" text_align="1" />
+    </style_text>
+    <style_text id="style_no_song" color="1, 1, 1, 0" textobj="textobj_style">
+      <textobj id="textobj_style" color="1, 1, 1, 1" align_x="1" align_y="0" bold="1" deepen_color="0" enlarge_font_size="0" font_size="20" force_bold="0" max_line_count="1" text_align="1" />
+    </style_text>
+    <style_text id="0x605CCA82" color="1, 1, 1, 0.8" textobj="textobj_style">
+      <textobj id="textobj_style" color="1, 1, 1, 1" align_x="1" align_y="0" deepen_color="0" enlarge_font_size="0" font_size="20" force_bold="0" max_line_count="1" text_align="1" />
+    </style_text>
+  </styletable>
+  <texturetable>
+    <texture id="0xEF3F1F56" type="texture/gim" src="texture/0xEF3F1F56.gim" compress="on" />
+    <texture id="0xB6DCDC7C" type="texture/gim" src="texture/0xB6DCDC7C.gim" compress="on" />
+    <texture id="0xCA3BC45E" type="texture/gim" src="texture/0xCA3BC45E.gim" compress="on" />
+    <texture id="0xCAF1AC2A" type="texture/gim" src="texture/0xCAF1AC2A.gim" compress="on" />
+  </texturetable>
+</resource>

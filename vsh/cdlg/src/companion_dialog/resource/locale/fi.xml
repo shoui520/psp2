@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xBB6D6B9F" src="R2" />
+  <string id="0x1E4CC66E" src="L2" />
+  <string id="0xFB8108B4" src="1" />
+  <string id="0x3F7D3232" src="2" />
+  <string id="0x4E36E4D6" src="3" />
+  <string id="0x69117A85" src="4" />
+  <string id="0x189663DB" src="5" />
+  <string id="0xC723A3E4" src="6" />
+  <string id="0xF7E34160" src="7" />
+  <string id="0x562B297D" src="8" />
+  <string id="0xD67D67F2" src="9" />
+  <string id="0x08B09508" src="0" />
+  <string id="msg_back" src="Takaisin" />
+  <string id="msg_connecting_ps4" src="Yhdistetään PS4™-järjestelmään..." />
+  <string id="msg_error_passcode_incorrect" src="Salakoodi on virheellinen." />
+  <string id="0x6E34F330" src="PS4™-järjestelmään ei saatu yhteyttä aikarajan sisällä." />
+  <string id="0x51BDE75D" src="PS4™-järjestelmää ei voitu rekisteröidä." />
+  <string id="0xFAAB5B27" src="Numero on virheellinen." />
+  <string id="0x8B81A07C" src="Toisen käyttäjän numero annettiin.&#xA;Kirjaudu sisään PS4™-järjestelmään omalla numerollasi, valitse [Asetukset] &gt; [Etäkäyttöyhteyden asetukset] &gt; [Lisää laite] ja anna sitten PS4™-järjestelmän näytössä näkyvä numero tähän järjestelmään." />
+  <string id="msg_in_standby_mode" src="Valmiustilassa" />
+  <string id="0x790CCC4F" src="Kirjaudu sisään PS4™-järjestelmään antamalla salakoodi." />
+  <string id="0x8A5D28C3" src="Ei voitu kirjautua sisään PS4™-järjestelmään." />
+  <string id="0x7315D978" src="Ei voitu kirjautua sisään PS4™-järjestelmään.&#xA;Vain 4 henkilöä voi kirjautua sisään PS4™-järjestelmään samanaikaisesti." />
+  <string id="msg_powered_on" src="Virta kytketty" />
+  <string id="0x48C77813" src="Valitse PS4™-järjestelmässä [Asetukset] &gt; [Etäkäyttöyhteyden asetukset] &gt; [Lisää laite] ja anna sitten näytössä näkyvä numero seuraavaan kenttään." />
+  <string id="msg_register_vb" src="Rekisteröi" />
+  <string id="0xF83D2B89" src="Rekisteröidään..." />
+  <string id="msg_searching_ps4" src="Etsitään PS4™-järjestelmää..." />
+  <string id="0x2042087F" src="PS4™-järjestelmää ei löydy." />
+  <string id="0x4DDF4C2E" src="Valitse PS4™-järjestelmä, johon haluat yhdistää." />
+  <string id="0xE5F5677C" src="Käynnistetään PS4™-järjestelmä..." />
+  <string id="0xE9742534" src="Päivitä PS4™-järjestelmän käyttöjärjestelmä." />
+</stringset>

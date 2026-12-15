@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_device" src="Adicionar dispositivo" />
+  <string id="msg_back" src="Voltar" />
+  <string id="msg_clear_all" src="Limpar tudo" />
+  <string id="0xF32AE2F4" src="No seu sistema PS3™, defina [Configurações] &gt; [Configurações do sistema] &gt; [Conectar sistema PS Vita usando a rede] para [Ativado]." />
+  <string id="msg_connect_nasne" src="Connect to a nasne™ system" />
+  <string id="0xA1C0EF13" src="The nasne™ system and this system must be connected to the same local network." />
+  <string id="msg_connect_pc" src="Conectar a um PC" />
+  <string id="0x7FA80BEC" src="Você deve ativar [Conectar-se ao sistema PS Vita ou sistema PS TV usando uma rede] nas [Configurações de conexão de rede] no Assistente do gerenciador de conteúdo." />
+  <string id="0x1E7FE5F5" src="O PC e esse sistema devem estar conectados à mesma rede local." />
+  <string id="msg_connect_ps3" src="Conectar a um sistema PS3™" />
+  <string id="0xAD17A28D" src="O sistema PS3™ e esse sistema devem estar conectados à mesma rede local." />
+  <string id="0xF596DFBC" src="Conecte esse sistema a um PC usando um cabo USB." />
+  <string id="msg_connect_system_ps3_usb" src="Conecte esse sistema a um sistema PS3™ usando um cabo USB." />
+  <string id="msg_delete_devices" src="Excluir dispositivos" />
+  <string id="0xACF92773" src="Os dispositivos selecionados serão excluídos." />
+  <string id="0x77A896E7" src="Dispositivos registrados" />
+  <string id="0x6E965B76" src="Insira o número mostrado no dispositivo que você está conectando." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x23F0DAB8" src="Não foi possível conectar-se ao PC." />
+  <string id="0x6EC6EF58" src="Não foi possível conectar-se ao sistema PS3™.&#xA;Feche todos os softwares que estiverem sendo executados no sistema PS3™." />
+  <string id="0x3547FD1E" src="Não é possível registrar mais sistemas PS Vita ou sistemas PS TV com o dispositivo selecionado.&#xA;Exclua sistemas PS Vita e sistemas PS TV desnecessários do dispositivo selecionado e tente registrar novamente." />
+  <string id="0x3C60BCA6" src="O dispositivo está conectado no momento a outro sistema PS Vita ou sistema PS TV.&#xA;Desconecte o outro sistema PS Vita ou sistema PS TV e tente novamente." />
+  <string id="0xA3D86968" src="If [Manual] is selected for [Media Server Settings] &gt; [Client Settings] &gt; [Register Clients] in nasne™ HOME, select [Allow] for this system under [Client Device Management]." />
+  <string id="0xE21D116C" src="Não foi possível registrar o dispositivo." />
+  <string id="0x362E6447" src="Não é possível adicionar mais dispositivos." />
+  <string id="0x271A8E12" src="Não foi possível registrar o dispositivo dentro do limite de tempo." />
+  <string id="0xFF33D064" src="Não foi possível registrar o dispositivo.&#xA;O número correto não foi inserido." />
+  <string id="0x2C8AC020" src="O número que você inseriu está incorreto.&#xA;Insira o número novamente." />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_next" src="Próximo" />
+  <string id="msg_online_storage" src="Armazenamento online" />
+  <string id="msg_pc" src="PC" />
+  <string id="0xFA9B1EF3" src="O Assistente do gerenciador de conteúdo já está instalado no PC ao qual você deseja conectar esse sistema?" />
+  <string id="msg_ps3" src="Sistema PS3™" />
+  <string id="msg_register_device" src="Registrar dispositivo" />
+  <string id="0x1261602B" src="O dispositivo foi registrado." />
+  <string id="0x13F923AB" src="O dispositivo que você está conectando deve ser registrado nesse sistema." />
+  <string id="msg_register_vb" src="Registrar" />
+  <string id="msg_registering" src="Registrando...&#xA;Aguarde." />
+  <string id="msg_select_device" src="Selecione o dispositivo ao qual deseja se conectar." />
+  <string id="0x1A651D5E" src="Selecione o método para se conectar ao dispositivo." />
+  <string id="0x1B8B3B10" src="Instale o Assistente do gerenciador de conteúdo no seu PC.&#xA;&#xA;Conecte esse sistema ao PC usando um cabo USB e selecione [Instalar Assistente do gerenciador de conteúdo]: a instalação será iniciada no seu PC." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="msg_usb_cable" src="Cabo USB" />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

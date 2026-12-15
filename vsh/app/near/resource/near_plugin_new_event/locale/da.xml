@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x60E12F2C" src="Du fandt %1 spilgenstande!" />
+  <string id="0xA24CFC43" src="Du fandt en spilgenstand!" />
+  <string id="0x256945A7" src="Der opstod en stor ændring i en lokal liste for én eller flere placeringer." />
+  <string id="0x27997546" src="%1 personer spiller i nærheden." />
+  <string id="0xEA34CC5E" src="1 person spiller i nærheden." />
+  <string id="0xE5DD9EFF" src="Dine positionsdata blev opdateret automatisk med dit online-ID." />
+  <string id="0xEA26C46B" src="Dine positionsdata blev automatisk opdateret anonymt." />
+  <string id="0x2FACB2E7" src="Automatisk opdatering af &quot;near&quot; mislykkedes." />
+  <string id="0x0EA4C2BA" src="Opdatering af &quot;near&quot; mislykkedes." />
+</stringset>

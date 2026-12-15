@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Kabul Et" />
+  <string id="0x3887A5A3" src="E-posta Adresini Düzelt" />
+  <string id="0x976C1117" src="E-posta adresini şu adımları izleyerek düzeltebilirsiniz." />
+  <string id="0xC0B25283" src="Bir PC kullanarak şu web sitesini ziyaret edin." />
+  <string id="0xB956EA1F" src="&quot;%1&quot; adresi ile giriş yapın." />
+  <string id="msg_date_of_birth" src="Doğum Tarihi" />
+  <string id="msg_dd" src="GG" />
+  <string id="0x7BDF597D" src="(E-posta Adresi)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xCFEF0105" src="&quot;%1&quot; adresine bir e-posta mesajı gönderildi.&#xA;Şifrenizi bilgisayardan değiştirmek için mesajdaki talimatları izleyin." />
+  <string id="0x4CC124E8" src="Bu e-posta adresi geçersizse işlemi iptal edin." />
+  <string id="0xAFA4C918" src="Bu durumda, geçerli bir e-posta adresi edinin ve yardım için teknik destekle iletişime geçin." />
+  <string id="0x128E2B03" src="" />
+  <string id="0x353BC01D" src="&quot;%1&quot; adresine bir e-posta mesajı gönderildi.&#xA;İşlemi tamamlamak için mesajdaki talimatları izleyin." />
+  <string id="0x0966AF96" src="PlayStation™Network, şu e-posta adresine mesaj gönderecek.&#xA;Şifrenizi bilgisayardan değiştirmek için mesajdaki talimatları izleyin." />
+  <string id="0x21FE7D2C" src="Lütfen şifreyi aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin." />
+  <string id="msg_error_cannot_use_information" src="Girdiğiniz bilgi kullanılamıyor." />
+  <string id="0x3ACC69B1" src="E-posta adresi doğrulanmadı. &quot;%1&quot; adresine e-posta mesajı gönderildi. İşlemi tamamlamak için mesajdaki talimatları izleyin." />
+  <string id="msg_error_invalid_character" src="Geçersiz bir karakter girdiniz." />
+  <string id="0x34055AB3" src="Hizmet Koşulları / Kullanıcı Sözleşmesi ve Gizlilik İlkesi'nde değişiklik yapıldı.&#xA;Giriş yapmak için Hizmet Koşulları / Kullanıcı Sözleşmesi ve Gizlilik İlkesi'ni kabul etmeniz gerekir." />
+  <string id="0x1AB1F233" src="Bu işlemi, hesabınızı (alt hesap) kullanarak gerçekleştiremezsiniz. İlişkilendirilmiş ana hesabın sahibine sormanız gerekir.&#xA;&#xA;＜Ebeveyne ya da yasal vasiye not＞&#xA;Alt hesabın şifresini bilmiyorsanız, PS3™ sisteminiz ya da bilgisayar ile şu web sitesinden ana hesabınıza giriş yapın ve alt hesabın şifresini sıfırlayın.&#xA;https://store.playstation.com/login.gvm" />
+  <string id="msg_error_wrong_email_address" src="Giriş kimliği (e-posta adresi) yanlış." />
+  <string id="0xF3A620DD" src="http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="msg_language" src="Dil" />
+  <string id="msg_mm" src="AA" />
+  <string id="0x44BA1BEF" src="Hizmet Koşulları / Kullanıcı Sözleşmesi ve Gizlilik İlkesi'ni kabul etmezseniz, PlayStation™Network'ü kullanamazsınız.&#xA;&#xA;Girişi iptal etmek istiyor musunuz?" />
+  <string id="msg_next" src="İleri" />
+  <string id="msg_not_accept" src="Kabul Etme" />
+  <string id="msg_notices" src="＜Uyarılar＞" />
+  <string id="0x8F322688" src="Bu ekranda [Tamam] seçeneğini belirlerseniz, &quot;%1&quot; adresine bir e-posta mesajı gönderilecek.&#xA;Şifrenizi bilgisayardan değiştirmek için mesajdaki talimatları izleyin." />
+  <string id="msg_password_reenter" src="Şifreyi Yeniden Gir" />
+  <string id="msg_pw_notice1" src="En az 8 karakter girin." />
+  <string id="msg_pw_notice12_short" src="* Harflerden ve rakamlardan oluşan en az 8 karakter kullanın" />
+  <string id="msg_pw_notice2" src="En az bir harf ve bir rakam kullanın." />
+  <string id="msg_pw_notice3" src="Ayrı harf ya da rakamı art arda 3 ya da daha fazla kez kullanmayın." />
+  <string id="msg_pw_notice4" src="Şifreyi 2 kez doğru girmeniz gerekir." />
+  <string id="msg_pw_notice5" src="Harfler, büyük-küçük harfe duyarlıdır." />
+  <string id="msg_pw_notice6" src="Giriş kimliğinizi (e-posta adresi) ya da çevrimiçi kimliğinizi kullanmayın." />
+  <string id="msg_pw_notice7" src="Diğer hesaplar ve hizmetler için kullandığınız bir şifreyi tekrar kullanmayın." />
+  <string id="0x9BF6DAD5" src="Yeni şifre, önceki şifrenizden farklı olmalıdır." />
+  <string id="msg_reenter_pw_conditions" src="Lütfen şifrenizi aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" />
+  <string id="msg_refresh_vb" src="Yenile" />
+  <string id="0x3D421641" src="Şifreniz değiştirildi." />
+  <string id="msg_send_message_again" src="Mesajı Tekrar Gönder" />
+  <string id="msg_set_new_password" src="Yeni bir şifre belirleyin." />
+  <string id="msg_signin_id" src="Giriş Kimliği" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tosua_pp" src="Hizmet Koşulları ve Kullanıcı Sözleşmesi / Gizlilik İlkesi" />
+  <string id="msg_yyyy" src="YYYY" />
+</stringset>

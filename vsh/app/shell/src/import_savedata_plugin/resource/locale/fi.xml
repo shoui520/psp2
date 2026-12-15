@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_close_following_application" src="Seuraava sovellus suljetaan." />
+  <string id="0x1B884F44" src="Tämän sovelluksen kanssa käytettäviä tallennettuja tietoja ei ole saatavilla.&#xA;Jos tallennetut tiedot, joita haluat käyttää, ovat PS Vita -kortilla, valitse LiveArea™-näytön &quot;tuo tallennetut tiedot&quot; -kuvake." />
+  <string id="0xF022D7C1" src="Jotta voit suorittaa tämän toimenpiteen, sinun on asetettava muistikortti tähän järjestelmään." />
+  <string id="0x9A7F2947" src="Jotta voit käyttää tallennettuja tietoja muista sovelluksista, sinun on asetettava muistikortti tähän järjestelmään." />
+  <string id="0x96F41016" src="PS Vita -kortti on poistettu." />
+  <string id="0x11B4B2CB" src="Tuotu:" />
+  <string id="0xE09B09FE" src="Muistikortilla on aiemmin tuotuja toisen sovelluksen tallennettuja tietoja.&#xA;Järjestelmä kirjoittaa seuraavien tallennettujen tietojen päälle.&#xA;Haluatko jatkaa?" />
+  <string id="0xF5D58B09" src="Tuodaan...&#xA;Odota hetki." />
+  <string id="msg_mc_full_variable_freespace" src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." />
+  <string id="0xF427480D" src="Aseta PS Vita -kortti, joka sisältää tämän sovelluksen." />
+  <string id="0x6212544A" src="Tämän sovelluksen kanssa käytettäviä tallennettuja tietoja ei löytynyt PS Vita -kortilta." />
+  <string id="0xBEACCC29" src="Toisen sovelluksen tallennettuja tietoja voidaan nyt käyttää.&#xA;Käynnistä tämä sovellus." />
+  <string id="0xA32DECCC" src="Tämän sovelluksen kanssa käytettäviä tallennettuja tietoja löydettiin PS Vita -kortilta.&#xA;Haluatko tuoda tallennetut tiedot?" />
+  <string id="0x9C9F529B" src="Tämä sovellus voi käyttää muiden sovelluksien tallennettuja tietoja." />
+  <string id="0xD9D6CCDA" src="* Jos tallennetut tiedot, joita haluat käyttää, ovat PS Vita -kortilla, aseta PS Vita -kortti ja valitse sitten [OK]." />
+</stringset>

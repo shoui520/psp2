@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xBAAA38F8" src="Введите секретный код для разблокирования экрана." />
+  <string id="msg_language_cn_s" src="Китайский - упрощенное письмо" />
+  <string id="msg_language_cn_t" src="Китайский -традиционное письмо" />
+  <string id="msg_language_cn_t_hongkong" src="Китайский -традиционное письмо (Гонконг)" />
+  <string id="msg_language_cn_t_taiwan" src="Китайский -традиционное письмо (Тайвань)" />
+  <string id="msg_language_de" src="Немецкий" />
+  <string id="msg_language_dk" src="Датский" />
+  <string id="msg_language_en_uk" src="Английский (Великобритания)" />
+  <string id="msg_language_en_us" src="Английский (США)" />
+  <string id="msg_language_es" src="Испанский" />
+  <string id="msg_language_fi" src="Финский" />
+  <string id="msg_language_fr" src="Французский" />
+  <string id="msg_language_it" src="Итальянский" />
+  <string id="msg_language_jp" src="Японский" />
+  <string id="msg_language_kr" src="Корейский" />
+  <string id="msg_language_nl" src="Голландский" />
+  <string id="msg_language_no" src="Норвежский" />
+  <string id="msg_language_pl" src="Польский" />
+  <string id="msg_language_pt_br" src="Португальский (Бразилия)" />
+  <string id="msg_language_pt_pt" src="Португальский (Португалия)" />
+  <string id="msg_language_ru" src="Русский" />
+  <string id="msg_language_se" src="Шведский" />
+  <string id="msg_language_tr" src="турецкий" />
+  <string id="0xCC1F4158" src="Alt + Enter: разрыв строки" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_standard_qwerty" src="Стандартный (QWERTY)" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

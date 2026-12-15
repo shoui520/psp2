@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Versão atual:" id="0xE279F399" />
-  <string src="Você deve atualizar o software de sistema." id="msg_system_software_update_required" />
-  <string src="Você deve atualizar o software de sistema para a versão %1 ou posterior." id="0x6B6BD4E3" />
-  <string src="Você deve atualizar o software desse sistema." id="msg_system_system_software_update_required" />
-  <string src="Atualizar software de sistema" id="msg_update_system_software" />
-</stringset>

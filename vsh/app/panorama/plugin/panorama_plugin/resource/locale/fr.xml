@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDB8748F7" src="Annuler la création d'une image panoramique ?" />
+  <string id="msg_creating_panoramic_image" src="Création d'une image panoramique en cours..." />
+  <string id="0x0EA63FB7" src="La création d'une image panoramique a échoué." />
+  <string id="msg_error_low_system_memory" src="Mémoire système insuffisante." />
+  <string id="0xC1DD3600" src="Impossible d'accéder à la carte mémoire." />
+  <string id="0x0937BB56" src="Vous avez besoin d'une carte mémoire pour utiliser cette application.&#xA;Avec une carte mémoire, vous pouvez prendre des photos à l'aide de l'appareil photo intégré à ce système et importer des images depuis un système PS3™ ou un PC." />
+  <string id="0x1F2B913E" src="La réception des données géographiques a échoué.&#xA;Connectez ce système à Internet, puis sélectionnez [Réessayer].&#xA;&#xA;La réception des données géographiques ne peut s'effectuer dans les zones non couvertes par les services de localisation Wi-Fi." />
+  <string id="0xA249FC93" src="La réception des données géographiques a échoué.&#xA;Connectez ce système à Internet ou déplacez-vous à l'extérieur, où les interférences seront réduites, puis sélectionnez [Réessayer].&#xA;Sans connexion Internet, la réception des données géographiques peut prendre plusieurs minutes." />
+  <string id="msg_error_occurred" src="Une erreur est survenue." />
+  <string id="msg_error_play_this_image" src="Impossible d'afficher cette image." />
+  <string id="0x640EE6A7" src="La sauvegarde de l'image a échoué." />
+  <string id="0xEE40D220" src="L'orientation de ce système n'est pas correcte." />
+  <string id="0x667764E6" src="Panoramique aléatoire" />
+  <string id="0x8453D3DC" src="Créez une image panoramique en prenant %1 photos maximum dans l'ordre que vous souhaitez." />
+  <string id="0x3C32F323" src="Certaines photos n'ont pas pu être utilisées car elles n'étaient pas superposées avec d'autres photos." />
+  <string id="0x05A18DB7" src="＜Conseils pour la prise de photos＞" />
+  <string id="0x8892A798" src="Alignez la vue pour qu'elle rentre dans le cadre et ne bougez pas ce système jusqu'à la prise de la photo." />
+  <string id="0x1B2BCD44" src="Faire chevaucher les bords des photos d'1/3 environ." />
+  <string id="msg_horizontal" src="Horizontal (360°)" />
+  <string id="msg_horizontal_info" src="Créez une image panoramique horizontale en prenant %1 photos maximum." />
+  <string id="0xDF706CAA" src="Pour modifier ce paramètre, allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Données géographiques]." />
+  <string id="0x7EBE715A" src="Pour recevoir les données géographiques, vous devez accéder à l'écran d'accueil et sélectionner [Paramètres] &gt; [Réseau] &gt; [Paramètres Wi-Fi] et activer [Wi-Fi]." />
+  <string id="msg_mc_full" src="Espace libre insuffisant sur la carte mémoire." />
+  <string id="msg_no_images" src="Aucune image." />
+  <string id="msg_obtaining_location_data" src="Réception des données géographiques...&#xA;Merci de patienter." />
+  <string id="msg_omnidirectional" src="Omnidirectionnel" />
+  <string id="msg_omnidirectional_info" src="Créez une image panoramique dans toutes les directions en prenant %1 photos maximum." />
+  <string id="msg_panoramic_camera" src="Appareil photo panoramique" />
+  <string id="msg_panoramic_modes" src="Modes panoramiques" />
+  <string id="msg_photos" src="Photos" />
+  <string id="0x73360D7F" src="Vous pouvez sauvegarder les données géographiques des photos que vous prenez.&#xA;Autoriser cette application à utiliser les données géographiques ?" />
+  <string id="msg_retry_vb" src="Réessayer" />
+  <string id="0x3EBA78D2" src="Appuyez sur la touche R." />
+  <string id="0x9C264E13" src="Alignez la vue pour qu'elle rentre dans le cadre et appuyez sur le bouton R." />
+  <string id="0x5F8198E0" src="Faites chevaucher les bords des photos d'1/3 environ et appuyez sur la touche R." />
+  <string id="0x682CAB4D" src="Alignez la vue pour qu'elle rentre dans le cadre." />
+  <string id="msg_vertical" src="Vertical" />
+  <string id="msg_vertical_info" src="Créez une image panoramique verticale en prenant %1 photos maximum." />
+  <string id="0x394E64BA" src="Grand angle" />
+  <string id="0xEBB43374" src="Créez une image panoramique grand angle en prenant %1 photos maximum." />
+</stringset>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x5BD44424" src="Ustawienia automatycznego pobierania Elementów Gry" />
+  <string id="0x0976BE9D" src="Automatyczne uruchamianie jest wyłączone. Możesz włączyć tę opcję w Ustawieniach na ekranie tytułowym." />
+  <string id="0x235C0A95" src="Wybierz gry, o których informacji nie chcesz udostępniać." />
+  <string id="0xF8FB90F7" src="Jednostki odległości" />
+  <string id="0x03364294" src="Ustawienia Elementów Gry" />
+  <string id="msg_near_loading_map" src="Wczytywanie mapy..." />
+  <string id="0x0D3EB8F0" src="Jeżeli włączysz tę opcję, &quot;near&quot; będzie w regularnych odstępach czasu aktualizować informacje o Twojej lokacji. &quot;near&quot; będzie pobierać dane lokalizacji, nawet gdy nie będzie włączone. Otrzymane informacje o położeniu zostaną wysłane przy następnej aktualizacji." />
+  <string id="0xCD672D3E" src="Jeżeli udostępnisz swój identyfikator sieciowy, informacje takie jak dane o Twojej lokalizacji i uruchamianych grach będą udostępniane innym graczom. Możesz znaleźć znajomych, którzy znajdują się niedaleko od ciebie oraz wymieniać się elementami gry z innymi użytkownikami. Możesz wybrać informacje, jakich nie chcesz udostępniać w [Prywatnych grach] i [Prywatnych strefach].&#xA;Jeżeli wyłączysz to ustawienie, informacje takie jak dane o Twoim miejscu pobytu i uruchamianych grach będą przesyłane na serwer, ale twój identyfikator sieciowy nie będzie udostępniany." />
+  <string id="0x1538D3C7" src="Ponownie wyświetla samouczek każdego ekranu." />
+  <string id="0x88F290A1" src="Po włączeniu tego ustawienia będziesz odkrywać tylko Elementy Gry dla gier, w które już grałeś. &#xA;Przestaniesz odkrywać Elementy Gry dla gier, w które jeszcze nie grałeś." />
+  <string id="0x0AED6CB1" src="Pokaż ponownie samouczek" />
+  <string id="0xED3F8418" src="Odkrywaj Elementy Gry tylko dla gier, w które już grałeś." />
+  <string id="0xE17AA1A5" src="Jeśli usuniesz wszystkie dane &quot;near&quot;, usunięte zostaną wszystkie odkryte elementy gry, dane o spotkanych osobach oraz dane wykresów." />
+  <string id="0x78AC1514" src="Usuń wszystkie dane &quot;near&quot;" />
+  <string id="0x09FE0899" src="Zmień tytuły, dla których chcesz automatycznie pobierać Elementy Gry." />
+  <string id="0x6B897273" src="Podczas ponownego włączania samouczka wystąpił błąd." />
+  <string id="0x9C457994" src="Samouczek został ponownie włączony." />
+  <string id="0x6E40B6FA" src="Pozwól &quot;near&quot; korzystać z Twoich danych lokalizacji" />
+  <string id="0x281682EC" src="Pozwól systemowi PS Vita korzystać z Twoich danych lokalizacji" />
+</stringset>

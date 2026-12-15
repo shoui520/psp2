@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x14258F7F" src="Nettleser" />
+  <string id="0x8C1E0C5C" src="Hjelp" />
+  <string id="msg_near_check_mark" src="Hakemerke" />
+  <string id="0xF94F303E" src="&quot;!&quot;-ikon" />
+  <string id="msg_near_game_icon" src="Spill-ikon" />
+  <string id="0xCF1A4775" src="Godt likt-rangering" />
+  <string id="0x1CD51E94" src="Dette er gjennomsnittet av alles Godt likt-rangering. Et spills Godt likt-rangering forteller deg hvor mange som liker spillet godt." />
+  <string id="0x94F8FAC5" src="Vises ved siden av spill du har." />
+  <string id="0x8E508330" src="Vises ved siden av spill du har oppdaget for første gang." />
+  <string id="0x5D032341" src="Trykk for å starte et spill." />
+  <string id="0x13BD174B" src="Trykk for å åpne nettleseren og søke etter spilltittelen." />
+  <string id="0xE6B159AF" src="Viser antall folk i nærheten som spiller spillet." />
+  <string id="0xD0BE1484" src="Lar deg se hva alle som har spilt spillet synes om det." />
+  <string id="0xBE8D3868" src="Trykk for å se på smilefjesene til folk du har møtt." />
+  <string id="0x538EE0C4" src="Trykk for å se på smilefjesene til folk du har spilt med på PlayStation®Network." />
+  <string id="0xDEAD7FEB" src="Trykk for å se på smilefjesene til vennene dine." />
+  <string id="0x888B93C9" src="Trykk for å gå til PlayStation®Store og få opp informasjon om spillet." />
+  <string id="msg_near_number_of_people_playing" src="Antall spillere som spiller" />
+  <string id="0xACA4E230" src="Spillernes oppfatning" />
+  <string id="0x09C00D56" src="Venner" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

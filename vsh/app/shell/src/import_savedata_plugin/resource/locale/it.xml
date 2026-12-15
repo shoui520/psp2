@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_close_following_application" src="La seguente applicazione sarà chiusa." />
+  <string id="0x1B884F44" src="Non esistono dati salvati utilizzabili con questa applicazione.&#xA;Se i dati salvati che vuoi usare si trovano su una scheda PS Vita, seleziona l'icona &quot;importa dati salvati&quot; nella schermata LiveArea™." />
+  <string id="0xF022D7C1" src="Per eseguire questa operazione, devi inserire una scheda di memoria in questo sistema." />
+  <string id="0x9A7F2947" src="Per utilizzare dati salvati da altre applicazioni, devi inserire una scheda di memoria in questo sistema." />
+  <string id="0x96F41016" src="La scheda PS Vita è stata rimossa." />
+  <string id="0x11B4B2CB" src="Importati:" />
+  <string id="0xE09B09FE" src="Sulla scheda di memoria sono presenti dati salvati importati in precedenza da un'altra applicazione.&#xA;Il sistema sovrascriverà i seguenti dati salvati.&#xA;Vuoi continuare?" />
+  <string id="0xF5D58B09" src="Importazione in corso...&#xA;Attendi." />
+  <string id="msg_mc_full_variable_freespace" src="Spazio libero insufficiente sulla scheda di memoria.&#xA;Occorre avere almeno %1 di spazio in più." />
+  <string id="0xF427480D" src="Inserisci una scheda PS Vita contenente questa applicazione." />
+  <string id="0x6212544A" src="Impossibile trovare sulla scheda PS Vita dati salvati utilizzabili con questa applicazione." />
+  <string id="0xBEACCC29" src="È ora possibile utilizzare i dati salvati da un'altra applicazione.&#xA;Avvia questa applicazione." />
+  <string id="0xA32DECCC" src="Sulla scheda PS Vita sono stati trovati dati salvati che possono essere utilizzati con questa applicazione.&#xA;Importare i dati salvati?" />
+  <string id="0x9C9F529B" src="Questa applicazione può utilizzare dati salvati da altre applicazioni." />
+  <string id="0xD9D6CCDA" src="* Se i dati salvati che vuoi utilizzare sono su una scheda PS Vita, inserisci la scheda PS Vita e seleziona [OK]." />
+</stringset>

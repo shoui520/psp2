@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="PS3™에서는 아래의 계정으로 PlayStation™Network에 로그인되어 있습니다." />
+  <string id="0xE7D5442E" src="본 기기에 아래의 계정이 등록되어 있습니다." />
+  <string id="0x5F75FF0D" src="이 계정을 등록하시려면 먼저 PS3™ 및 PC 등의 기기에서 이 계정으로 PlayStation™Network에 로그인해야 합니다.&#xA;&#xA;PC를 사용하시는 경우 아래의 웹사이트에서 로그인하실 수 있습니다." />
+  <string id="msg_connect_pc_internet" src="PC를 인터넷에 접속해 주십시오." />
+  <string id="0x7BDF597D" src="(이메일 주소)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xDD71D45A" src="본 기기에 등록할 Sony Entertainment Network 계정 정보를 입력해 주십시오." />
+  <string id="0xF3B1ACFE" src="접속한 기기에서의 PlayStation™Network 접속은 금지 또는 일시 정지되어 있습니다." />
+  <string id="0x079BB341" src="고객님의 계정으로는 PlayStation™Network를 이용할 수 없습니다.&#xA;자세한 사항은 PC에서 아래의 웹사이트를 참조해 주십시오.&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0x7398FC27" src="비밀번호가 틀립니다." />
+  <string id="msg_link_this_account" src="이 계정 등록하기" />
+  <string id="0x6D436732" src="이 계정을 본 기기에 등록해 주십시오." />
+  <string id="0x30F128D7" src="이 애플리케이션을 이용하시려면 Sony Entertainment Network 계정을 본 기기에 등록해야 합니다.&#xA;본 기기에 등록하려는 계정으로 PS3™에서 PlayStation™Network에 로그인해 주십시오." />
+  <string id="0x0A34576C" src="이 애플리케이션을 이용하시려면 Sony Entertainment Network의 계정이 필요합니다.&#xA;계속하시려면 PS3™에서 PlayStation™Network에 등록해 주십시오." />
+  <string id="0x7C5F3473" src="Sony Entertainment Network의 계정을 본 기기에 등록해야 합니다.&#xA;작성한 계정이 있는 경우 다음 화면에서 계정을 본 기기에 등록해 주십시오.&#xA;계정이 없는 경우 PC의 아래 웹사이트에서 계정을 작성하신 후 다음 화면으로 진행해 주십시오." />
+  <string id="0xA1C23453" src="PlayStation™Network에 등록해 주십시오." />
+  <string id="msg_ps3_sign_in" src="PS3™에서 PlayStation™Network에 로그인해 주십시오." />
+  <string id="0xC6DA8E3C" src="이 계정으로 PS3™에서 PlayStation™Network에 로그인해 주십시오." />
+  <string id="msg_ps3_signed_out_psn" src="PS3™의 PlayStation™Network에서 로그아웃했습니다." />
+  <string id="msg_signin_id" src="로그인 ID" />
+  <string id="0x086B25D1" src="이용" />
+  <string id="0xABBB5D05" src="이 계정을 본 기기에서 이용하시겠습니까?" />
+</stringset>

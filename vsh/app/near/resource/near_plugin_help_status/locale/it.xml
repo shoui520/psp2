@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Guida" />
+  <string id="0xB44F45FD" src="Compatibilità giocatore" />
+  <string id="msg_near_check_mark" src="Simbolo di spunta" />
+  <string id="0x01989B72" src="Scoperte" />
+  <string id="0x28C83326" src="Scaricabile" />
+  <string id="0x3FCD675F" src="Numero di incontri:" />
+  <string id="0xF94F303E" src="Simbolo &quot;!&quot;" />
+  <string id="msg_near_game_icon" src="Icona del gioco" />
+  <string id="0x7621E389" src="Icona oggetti di gioco" />
+  <string id="0x661B7DCB" src="Mostra per quanto tempo avete giocato agli stessi giochi." />
+  <string id="0x94F8FAC5" src="È visualizzato accanto ai giochi che possiedi." />
+  <string id="0xE95D93EE" src="Qui puoi vedere quali oggetti di gioco hai scoperto." />
+  <string id="0x5772927C" src="È visualizzato accanto agli oggetti di gioco che non hai ancora scaricato." />
+  <string id="0x9AFFA710" src="Mostra quante volte ti sei trovato vicino a questo giocatore." />
+  <string id="0x8E508330" src="È visualizzato accanto a giochi che hai scoperto per la prima volta." />
+  <string id="0x8C7F9F1E" src="È visualizzato accanto a oggetti di gioco che hai scoperto per la prima volta." />
+  <string id="0x79CB3FA4" src="Tocca per visualizzare la schermata Voce dei giocatori." />
+  <string id="0xFF4E7AAB" src="Tocca per visualizzare la schermata Dettagli oggetti di gioco." />
+  <string id="0xDF1FF610" src="È visualizzato accanto agli oggetti di gioco bloccati." />
+  <string id="0x33EC047E" src="Mostra il numero di oggetti di gioco che hai scoperto finora." />
+  <string id="0x2E07A0AD" src="Mostra il numero di giochi che hai scoperto finora." />
+  <string id="0xECCA2761" src="Mostra il numero di giocatori che hai incontrato finora." />
+  <string id="0xFCD67B78" src="Mostra la distanza che hai percorso finora." />
+  <string id="0xC6696A9F" src="Tocca per visualizzare l'elenco degli ultimi giochi a cui hai giocato." />
+  <string id="0xF8B57028" src="Oggetti di gioco bloccati" />
+  <string id="0xB831CC77" src="Numero di oggetti di gioco" />
+  <string id="msg_near_number_of_games" src="Numero di giochi" />
+  <string id="0xC61B7FD1" src="Numero di giocatori" />
+  <string id="0xA115FDFE" src="Distanza percorsa" />
+  <string id="0x96EDB0AE" src="Tu" />
+</stringset>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="協助工具" />
+  <string id="msg_accessories" src="周邊機器" />
+  <string id="msg_airplanemode" src="飛航模式" />
+  <string id="msg_airplanemode_info" src="關閉本主機的所有網路機能。&#xA;請在飛機等禁止使用會產生電波的產品的場所，啟用本設定。" />
+  <string id="msg_date_time" src="日期&amp;時間" />
+  <string id="0x2F35EFB3" src="發生錯誤。&#xA;即將關閉本主機的電源。" />
+  <string id="msg_format_restore" src="格式化" />
+  <string id="msg_language" src="語言" />
+  <string id="msg_location_data" src="位置資料" />
+  <string id="msg_network" src="網路" />
+  <string id="msg_notifications" src="最新資訊" />
+  <string id="msg_pc_security" src="安全性（加密）" />
+  <string id="msg_power_saving_settings" src="省電設定" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_settings" src="設定" />
+  <string id="msg_sound_display" src="聲音&amp;顯示器" />
+  <string id="msg_system" src="系統" />
+  <string id="msg_system_update" src="系統更新" />
+  <string id="msg_theme_background" src="主題&amp;背景" />
+</stringset>

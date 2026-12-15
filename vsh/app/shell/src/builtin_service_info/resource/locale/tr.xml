@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_update_file_download" src="Uygulama Güncelleme Dosyası İndir" />
+  <string id="msg_download_system_updatefile" src="Sistem Yazılımı için Güncelleme Dosyasını İndir" />
+  <string id="msg_email" src="E-posta" />
+  <string id="msg_messages" src="Mesajlar" />
+  <string id="msg_refresh_livearea" src="LiveArea™ Ekranını Yenile" />
+  <string id="msg_system_update" src="Sistem Güncelleme" />
+  <string id="msg_update_online_status" src="PlayStation™Network için Çevrimiçi Durumu Güncelle" />
+</stringset>

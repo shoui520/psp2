@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB036D3DF" src="%1的行動" />
+  <string id="msg_anyone" src="任何人" />
+  <string id="msg_do_not_share2" src="不公開" />
+  <string id="0x5B08C8FB" src="無法顯示更多網頁。" />
+  <string id="msg_friends_of_friends" src="好友的好友為止" />
+  <string id="msg_friends_only" src="好友為止" />
+  <string id="msg_share_range" src="公開範圍：" />
+  <string id="msg_value_none" src="-" />
+</stringset>

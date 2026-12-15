@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB44F45FD" src="Dopasowano!" />
+  <string id="0x2127C128" src="Dotychczasowe odkrycia:" />
+  <string id="0x3FCD675F" src="Liczba spotkań:" />
+  <string id="0xCF1A4775" src="Wskaźnik grywalności" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x95FCD201" src="Twój identyfikator sieciowy nie jest obecnie udostępniany publicznie.&#xA;&#xA;Jeśli upublicznisz swój identyfikator sieciowy, uzyskasz możliwość znajdowania elementów gry i sprawdzania, czy w pobliżu są inni gracze.&#xA;Możesz upublicznić swój identyfikator sieciowy na ekranie ustawień &quot;near&quot;." />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="Miejsce ostatniego spotkania:" />
+  <string id="0x07D242F6" src="Lokacja: %1" />
+  <string id="msg_near_mile" src="mila" />
+  <string id="msg_near_miles" src="mile" />
+  <string id="0x6F56903F" src="raz" />
+  <string id="0xABB3B545" src="Historia gier" />
+  <string id="msg_near_recently_visited_locations" src="Ostatnio odwiedzane miejsca:" />
+  <string id="0x4302EB8F" src="razy" />
+</stringset>

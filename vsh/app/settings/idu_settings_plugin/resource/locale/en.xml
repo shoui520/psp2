@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_select_all" src="Select All" />
+  <string id="msg_clear_all" src="Clear All" />
+  <string id="msg_download_vb" src="Download" />
+  <string id="0xF0C10BDE" src="Preparing to download...&#xA;Please wait." />
+  <string id="msg_canceling" src="Cancelling...&#xA;Please wait." />
+  <string id="msg_error_incorrect_information" src="The information you entered is not correct." />
+  <string id="0xB7548437" src="Cannot download using a PS Vita system." />
+  <string id="0x14CAE26F" src="Could not download.&#xA;There is not enough free space on the memory card. Create at least %1 free space on the memory card, and then try to download again." />
+  <string id="0xD86752E2" src="Could not download.&#xA;Insert a memory card, and then try to download again." />
+  <string id="0x162E8F16" src="Could not download.&#xA;You cannot perform any more downloads now. Please wait a while and then try to download again." />
+  <string id="msg_error_download" src="Could not download." />
+  <string id="0x4DF6D49E" src="No memory card is inserted.&#xA;You must insert a memory card before starting this application." />
+  <string id="0x86A8C1AB" src="There are no content items." />
+  <string id="0xA5E26F45" src="Enter the URL where the contents are located." />
+  <string id="0x49D945FF" src="The content list is too large." />
+</stringset>

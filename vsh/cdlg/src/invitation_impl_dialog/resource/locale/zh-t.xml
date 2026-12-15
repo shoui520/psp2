@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_to" src="追加收件人" />
+  <string id="msg_add_vb" src="追加" />
+  <string id="msg_already_used" src="已使用" />
+  <string id="msg_asterisk" src="*" />
+  <string id="0xE5278FA5" src="目前無法參加此遊戲連線區。&#xA;請稍後再試。" />
+  <string id="msg_delete_draft_message_conf" src="刪除建立中的訊息。&#xA;確定要繼續嗎?" />
+  <string id="0x415CD0EE" src="從PS3™送出。" />
+  <string id="msg_edit_vb" src="編輯" />
+  <string id="msg_elapsed_time" src="持續時間" />
+  <string id="0x8C111A52" src="持續時間：%1" />
+  <string id="msg_enter_onlineid" src="請輸入線上ID。" />
+  <string id="0xB84276B7" src="無法將封鎖中的玩者追加為收件人。" />
+  <string id="0x1DD3CE6E" src="遊戲連線區已結束，無法邀請玩者。" />
+  <string id="msg_error_display_message_size_over" src="無法顯示所有內容。&#xA;訊息過大。" />
+  <string id="0xC13237B6" src="無法參加遊戲連線區。&#xA;遊戲連線區不存在。" />
+  <string id="msg_error_low_system_memory" src="系統記憶體不足。" />
+  <string id="msg_error_message_attachment_number_over" src="最多只可附加%1個檔案至訊息中。" />
+  <string id="msg_error_message_file_deleted" src="要傳送的檔案已被刪除。" />
+  <string id="msg_error_message_file_size_over" src="附件過大。" />
+  <string id="msg_error_message_wrong_online_id" src="下列線上ID未有登錄。&#xA;請確認輸入的線上ID是否正確。" />
+  <string id="msg_error_refresh_failed" src="無法更新。" />
+  <string id="msg_error_send_message" src="無法傳送訊息。" />
+  <string id="msg_error_send_message_sent_full" src="無法傳送訊息。&#xA;[寄件備份]資料夾已滿。" />
+  <string id="msg_error_send_message_size_over" src="訊息過大。" />
+  <string id="0xF98E171F" src="這是此應用程式無法支援的檔案。" />
+  <string id="msg_expire_variable" src="期限 %1" />
+  <string id="msg_friends" src="好友" />
+  <string id="msg_friends_of_friends" src="好友的好友為止" />
+  <string id="msg_from" src="寄件人" />
+  <string id="msg_invalid_this_file" src="此項目無效。" />
+  <string id="msg_invited_players_only" src="僅限被邀請的玩者" />
+  <string id="0x8B86CCB8" src="參加此遊戲連線區" />
+  <string id="msg_messages" src="訊息" />
+  <string id="0x8CEF111B" src="已收到邀請。" />
+  <string id="msg_online_id" src="線上ID" />
+  <string id="msg_online_id_notice12" src="必須由3至16個字組成。" />
+  <string id="msg_online_id_notice2" src="可使用英文字母、數字、連字號(-)或下劃線(_)。" />
+  <string id="msg_online_id_notice3" src="頭一個字請使用英文字母。" />
+  <string id="msg_party_party" src="派對" />
+  <string id="0xAC30F199" src="玩者: %1" />
+  <string id="0x06FA09E9" src="正在參加遊戲連線區的玩者" />
+  <string id="0xCDB7ACFA" src="無法使用本主機參加此遊戲連線區。" />
+  <string id="msg_reenter_online_id_conditions" src="請確認已符合以下條件，並重新輸入線上ID。" />
+  <string id="msg_shared_play_history" src="一起遊玩的履歷" />
+  <string id="msg_start_this_game" src="開始遊玩此遊戲" />
+  <string id="msg_status" src="狀態" />
+  <string id="msg_title_player" src="玩者" />
+  <string id="msg_to" src="收件人" />
+  <string id="msg_updated" src="更新日" />
+  <string id="msg_view_all" src="查看全部" />
+</stringset>

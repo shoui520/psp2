@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Help" />
+  <string id="0xB44F45FD" src="Speler gevonden" />
+  <string id="msg_near_check_mark" src="Vinkje" />
+  <string id="0x01989B72" src="Ontdekkingen" />
+  <string id="0x28C83326" src="Downloadbaar" />
+  <string id="0x3FCD675F" src="Aantal ontmoetingen:" />
+  <string id="0xF94F303E" src="&quot;!&quot;-symbool" />
+  <string id="msg_near_game_icon" src="Spelicoontje" />
+  <string id="0x7621E389" src="Game-goodies" />
+  <string id="0x661B7DCB" src="Laat zien hoe lang julie hetzelfde spel hebben gespeeld." />
+  <string id="0x94F8FAC5" src="Wordt getoond naast games die je bezit." />
+  <string id="0xE95D93EE" src="Kijk hier welke game-goodies je hebt ontdekt." />
+  <string id="0x5772927C" src="Wordt getoond naast game-goodies die je nog niet hebt gedownload." />
+  <string id="0x9AFFA710" src="Laat zien hoe vaak je bij deze speler in de buurt bent geweest." />
+  <string id="0x8E508330" src="Wordt getoond naast games die je voor het eerst hebt ontdekt." />
+  <string id="0x8C7F9F1E" src="Wordt getoond naast game-goodies die je voor het eerst hebt ontdekt." />
+  <string id="0x79CB3FA4" src="Tik om het scherm Spelersopinie te bekijken." />
+  <string id="0xFF4E7AAB" src="Tik om het scherm met game-goodiegegevens te bekijken." />
+  <string id="0xDF1FF610" src="Wordt afgebeeld naast vergrendelde game-goodies." />
+  <string id="0x33EC047E" src="Toont het totale aantal game-goodies dat je tot nu toe hebt ontdekt." />
+  <string id="0x2E07A0AD" src="Toont het totale aantal games dat je tot nu toe hebt ontdekt." />
+  <string id="0xECCA2761" src="Toont het totale aantal spelers dat je tot nu toe bent tegengekomen." />
+  <string id="0xFCD67B78" src="Toont de totale afstand die je tot nu toe hebt afgelegd." />
+  <string id="0xC6696A9F" src="Tik voor een lijst met games die je recent hebt gespeeld." />
+  <string id="0xF8B57028" src="Vergrendelde game-goodies" />
+  <string id="0xB831CC77" src="Aantal game-goodies" />
+  <string id="msg_near_number_of_games" src="Aantal games" />
+  <string id="0xC61B7FD1" src="Aantal spelers" />
+  <string id="0xA115FDFE" src="Afgelegde afstand" />
+  <string id="0x96EDB0AE" src="Jij" />
+</stringset>

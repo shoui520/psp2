@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_apn" src="APN" />
+  <string id="msg_back" src="돌아가기" />
+  <string id="msg_canceling" src="취소중입니다...&#xA;잠시 기다려 주십시오." />
+  <string id="msg_close_vb" src="닫기" />
+  <string id="0x18CED72C" src="이동통신사의 웹사이트에 접속하기" />
+  <string id="0x8847DEB2" src="Access to your account details" />
+  <string id="0xE98E892B" src="AT&amp;T의 웹사이트로" />
+  <string id="0xCBB24A2C" src="Rogers의 웹사이트로" />
+  <string id="0x577EE702" src="이동통신사의 웹사이트에 접속하기 위해 접속중인 네트워크를 끊습니다.&#xA;계속하시겠습니까?" />
+  <string id="0x27BB2147" src="이동통신사의 웹사이트에 접속중입니다..." />
+  <string id="msg_enter_pin" src="PIN을 입력해 주십시오." />
+  <string id="0xFBFBA8E3" src="이 애플리케이션은 현재 본 기기에 들어 있는 SIM 카드에 대응하지 않습니다.&#xA;이 SIM 카드를 이용하시려면 홈 화면에서 [설정] &gt; [네트워크] &gt; [이동통신 네트워크 서비스 설정] &gt; [APN 설정] &gt; [수동으로 설정하기]를 선택하신 후 필요한 항목을 입력해 주십시오." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="PIN 잠금을 해제하지 못했습니다.&#xA;이용하시는 이동통신 사업자에게 문의해 주십시오." />
+  <string id="0x93F3312B" src="이동통신사의 웹사이트에 접속하지 못했습니다.&#xA;갱신 기간이 경과하여 선불 데이터 계약이 해지되었을 가능성이 있습니다. 자세한 사항은 이동통신사의 웹사이트를 확인해 주십시오." />
+  <string id="0x67BF8B17" src="[이동통신 네트워크 서비스]가 꺼져 있습니다." />
+  <string id="0x55BE9BF7" src="액세스 포인트가 검색되지 않습니다." />
+  <string id="0xA48B2F66" src="SIM 카드가 들어있지 않습니다.&#xA;이동통신 네트워크 서비스를 사용하시려면 본 기기의 전원을 끄고 SIM 카드를 넣은 후 본 기기를 재기동해 주십시오." />
+  <string id="msg_error_pin_incorrect" src="PIN이 틀립니다.&#xA;다시 입력해 주십시오." />
+  <string id="msg_error_pin_locked_need_puk" src="PIN이 잠겨 있습니다.&#xA;잠금을 해제하시려면 PIN 잠금해제 키(PUK)를 입력해야 합니다." />
+  <string id="0xF46A65A9" src="이동통신 네트워크를 이용하기 위한 준비를 하지 못했습니다.&#xA;이동통신 네트워크의 전파가 닿는 곳에서 다시 시도해 주십시오." />
+  <string id="0xB903A54A" src="본 기기에 대응하지 않는 SIM 카드가 들어 있습니다.&#xA;&#xA;이동통신 네트워크 서비스를 사용하시려면 본 기기의 전원을 끄고 대응하는 SIM 카드를 넣은 후 본 기기를 재기동해 주십시오." />
+  <string id="0x8EB94336" src="Select your connection:" />
+  <string id="0x3EA0154A" src="이동통신 네트워크 이용 등록은 나중에 할 수도 있습니다." />
+  <string id="0x44D0F983" src="이동통신 네트워크 이용 등록을 위해 이동통신사의 웹사이트에 접속하시겠습니까?" />
+  <string id="0x3E4CE1D1" src="고객님의 PlayStation®Vita로 AT&amp;T Mobile Broadband Network를 이용하여 PlayStation™Network에 액세스하거나 게임을 더 재미있게 즐기거나 인터넷 서핑을 할 수 있습니다.&#xA;지금 바로 AT&amp;T Mobile Broadband 서비스를 신청하시겠습니까?" />
+  <string id="0x33D0B25C" src="이용하실 이동통신 네트워크 서비스의 액세스 포인트명(APN)을 선택해 주십시오." />
+  <string id="0x79356603" src="접속" />
+  <string id="0xAF425C05" src="접속하지 않음" />
+  <string id="0xFCAF8766" src="나중에 신청하기/이미 가입되어 있음" />
+  <string id="0x906A9696" src="지금 신청하기" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="0x211FF518" src="이동통신사의 웹사이트에 접속하여 이동통신 네트워크의 이용상황 및 계약 내용을 확인/변경할 수 있습니다." />
+  <string id="0xDF03EE7C" src="AT&amp;T의 웹사이트에 접속하면 AT&amp;T의 DataConnect Pass 세션을 신청하시거나 요금제에 대한 자세한 내용을 확인하실 수 있습니다." />
+  <string id="0xEC186A3B" src="접속하세요.&#xA;본 기기에서 Rogers의 접속을 활성화해 주십시오." />
+  <string id="0xE7AABE22" src="이동통신사" />
+  <string id="msg_next" src="다음" />
+  <string id="msg_power_off" src="전원 끄기" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0x87EC1EB4" src="고객님의 PlayStation®Vita로 이동통신 네트워크를 이용하여 데이터 통신을 할 수 있습니다.&#xA;PS Vita의 이동통신 네트워크 기능을 활성화하시려면 [다음]을 선택해 주십시오." />
+  <string id="0xB4C8C319" src="고객님의 PlayStation®Vita로 이동통신 네트워크를 이용하여 데이터 통신을 할 수 있습니다.&#xA;이동통신 네트워크를 이용하기 위한 준비중입니다." />
+  <string id="msg_set_later" src="나중에 설정하기" />
+  <string id="0x35F4C5F6" src="이동통신 네트워크 서비스가 활성화될 때까지 몇 분이 걸리는 경우가 있습니다.&#xA;잠시 후에 이동통신 네트워크 서비스를 이용해 주십시오." />
+  <string id="msg_times_left_variable" src="남은 횟수: %1" />
+  <string id="msg_unknown" src="알 수 없음" />
+</stringset>

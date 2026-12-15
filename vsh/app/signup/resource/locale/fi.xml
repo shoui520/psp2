@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_ratings_pc" src="Luokitukset ja lapsilukko" />
+  <string id="msg_about_us" src="Yhteystiedot" />
+  <string id="msg_accept" src="Hyväksy" />
+  <string id="msg_account_creation_steps_confirm_account_information" src="Vahvista tilin tiedot" />
+  <string id="msg_account_creation_steps_finish" src="Lopeta" />
+  <string id="msg_account_information" src="Käyttäjätilin tiedot" />
+  <string id="msg_account_information_updated" src="Käyttäjätilisi tiedot on päivitetty." />
+  <string id="msg_account_types" src="Tilityypit" />
+  <string id="msg_address1" src="Katuosoite 1" />
+  <string id="msg_address2" src="Katuosoite 2" />
+  <string id="0x4DC129F7" src="" />
+  <string id="msg_address3" src="Katuosoite 3" />
+  <string id="0xE5318E62" src="" />
+  <string id="msg_address_residence" src="Osoite" />
+  <string id="0x955DB0B7" src="Alatili, jota luot, yhdistetään päätiliin &quot;%1&quot;." />
+  <string id="msg_asterisk" src="*" />
+  <string id="msg_back" src="Takaisin" />
+  <string id="msg_basic_information" src="Perustiedot" />
+  <string id="msg_billing_information" src="Laskutustiedot" />
+  <string id="0x21D433DE" src="" />
+  <string id="0x72A6A239" src="" />
+  <string id="0xAB915F94" src="Tarkista, että olet antanut oikeat tiedot, ennen kuin jatkat seuraavaan näyttöön. Et voi muuttaa tähdellä (*) merkittyjä tietoja myöhemmin." />
+  <string id="msg_cannot_change_asterisk_items" src="Et voi muuttaa tähdellä (*) merkittyjä kohtia tilin luomisen jälkeen." />
+  <string id="msg_city" src="Paikkakunta" />
+  <string id="0x911265BD" src="Kun tili on luotu, sähköpostiosoitteesi vahvistetaan viestillä. Tarkista, että olet antanut oikean sähköpostiosoitteen." />
+  <string id="msg_confirm_information_create_account" src="Tili luodaan seuraavien tietojen pohjalta.&#xA;Tarkista, että tiedot ovat oikein ja valitse sitten [Vahvista]." />
+  <string id="msg_confirm_kakutei" src="Vahvista" />
+  <string id="msg_confirm_this_email_address" src="Onko tämä sähköpostiosoite oikein?" />
+  <string id="msg_confirm_this_email_address_info" src="Jos sähköpostiosoite on virheellinen, et pysty vastaanottamaan tärkeitä tietoja PlayStation™Network-verkolta. Tarkista, että olet antanut oikean sähköpostiosoitteen." />
+  <string id="msg_copyright_trademark_notice" src="Tekijänoikeus- ja tavaramerkki-ilmoitukset" />
+  <string id="msg_country_residence" src="Maa/asuinalue" />
+  <string id="msg_create_new_account" src="Luo uusi tili" />
+  <string id="msg_create_new_account_info" src="Valitse tämä vaihtoehto, jos sinulla ei ole Sony Entertainment Network -tiliä." />
+  <string id="0x497D8C1A" src="Luo alatili" />
+  <string id="0xB2652B02" src="Vanhentumispäivämäärä" />
+  <string id="0x01E16B30" src="Kortinhaltijan nimi" />
+  <string id="0x0A603F1E" src="" />
+  <string id="0xED922D2E" src="Kortin numero" />
+  <string id="0xE7B3A25F" src="Kortin turvakoodi" />
+  <string id="0x600FCB50" src="* Kortissa näkyvä 3- tai 4-numeroinen koodi" />
+  <string id="0x2D445884" src="" />
+  <string id="0x5A989DC1" src="Korttityyppi" />
+  <string id="msg_date_of_birth" src="Syntymäpäivämäärä" />
+  <string id="msg_dd" src="PP" />
+  <string id="0xC359A210" src="Et täytä tilin luomisen kelpoisuusvaatimuksia." />
+  <string id="0x7BDF597D" src="(Sähköpostiosoite)" />
+  <string id="0xC6386AD8" src="" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0x8AF5D54C" src="Sähköpostiviesti on lähetetty vastaanottajalle &quot;%1&quot;.&#xA;Luo alatili tietokonetta käyttäen noudattamalla viestin ohjeita." />
+  <string id="0xCFEF0105" src="Sähköpostiviesti on lähetetty vastaanottajalle &quot;%1&quot;.&#xA;Vaihda salasana tietokonetta käyttäen noudattamalla viestin ohjeita." />
+  <string id="0x4CC124E8" src="Jos tämä sähköpostiosoite ei ole oikea, peruuta tämä toimenpide." />
+  <string id="0xAFA4C918" src="Pidä tässä tapauksessa oikea sähköpostiosoite valmiina ja ota yhteys tekniseen tukeen." />
+  <string id="0x128E2B03" src="" />
+  <string id="0xAF6D17F8" src="" />
+  <string id="0xAED623CB" src="주민등록상의 생년월일을 입력해 주십시오." />
+  <string id="0x77505F49" src="Anna vanhemman tai huoltajan tilin (päätili) tiedot." />
+  <string id="0x21FE7D2C" src="Anna salasanasi uudelleen ja varmista, että se täyttää seuraavat ehdot." />
+  <string id="msg_error_address_invalid" src="Sinun on annettava oikea osoite." />
+  <string id="msg_error_cannot_use_information" src="Syöttämiäsi tietoja ei voi käyttää." />
+  <string id="0xEDDAFC59" src="선택된 국가/지역에서는 이 기기를 통해 신규 개정을 개설하실 수 없습니다.&#xA;PC에서 PlayStation™Network 공식 웹사이트를 통해 등록해 주십시오." />
+  <string id="0xD284CD71" src="Luottokortti ei ole enää voimassa.&#xA;Käytä jotain muuta luottokorttia." />
+  <string id="msg_error_invalid_character" src="Olet syöttänyt virheellisen merkin." />
+  <string id="0xDDB985B6" src="Luottokortin tiedot ovat epäkelpoja.&#xA;Tarkasta, että syötit ne oikein." />
+  <string id="0xCF31F8FD" src="Et voi yhdistää enää lisää Sony Entertainment Network -tilejä tähän järjestelmään." />
+  <string id="0x079BB341" src="Et voi käyttää PlayStation™Network-verkkoa tililläsi.&#xA;Jos haluat lisätietoja, käy tietokoneellasi seuraavassa verkkosivustossa.&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0xE214C7EA" src="Antamasi sisäänkirjautumistunnus ei ole päätilin sisäänkirjautumistunnus." />
+  <string id="0x3031F7B0" src="Tämä online-tunnus on jo käytössä." />
+  <string id="0x1DDCA272" src="Päätilin ja alatilin maa- tai aluetietojen on oltava samat." />
+  <string id="0x3498373E" src="Et voi käyttää tämän luottokortin tietoja enää ylimääräisille tileille." />
+  <string id="0x72A0AEA5" src="Luottokortin tietoja ei voi päivittää.&#xA;Tarkasta luottokorttisi rekisteröidyt tiedot ja käyttötila ja yritä uudelleen muutaman päivän kuluttua." />
+  <string id="msg_error_rrn_kr" src="" />
+  <string id="0x57C1B47D" src="Voit yhdistää yhteen päätiliin enintään kuusi alatiliä." />
+  <string id="msg_error_wrong_email_address" src="Sisäänkirjautumistunnus (sähköpostiosoite) on virheellinen." />
+  <string id="0x0DDF4EC9" src="Sisäänkirjautumistunnus tai salasana on virheellinen." />
+  <string id="msg_female" src="Nainen" />
+  <string id="msg_first_name" src="Etunimi" />
+  <string id="msg_gender_optional" src="Sukupuoli (valinnainen)" />
+  <string id="0x2DAE2CCB" src="고객님이 입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot;은 연령(만 20세 이상, 만 16세 이상 만 20세 미만) 및 거주국가에 따라 계정 작성 절차를 구분하기 위한 것이며, 계정 작성이 완료되기 전까지는 수집 및 저장되지 않습니다.&#xA;입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot; 및 이후 화면의 계정 작성 절차에서 입력하는 항목 중 &quot;(선택 사항)&quot;이라고 기재되어 있지 않은 모든 항목은 필수 입력 사항입니다. 만 16세 미만은 2011년 11월 20일부터 시행되는 &quot;청소년보호법&quot;(셧다운제도)에 따라 가입하실 수 없습니다." />
+  <string id="msg_health_warnings" src="Terveysvaroitukset" />
+  <string id="msg_information_invisible" src="Tässä antamasi tiedot eivät näy muille pelaajille." />
+  <string id="msg_language" src="Kieli" />
+  <string id="msg_last_name" src="Sukunimi" />
+  <string id="0xC0EFD95D" src="Jos luottokorttisi ei ole valmiina, voit yhä yhdistää tämän tilin tähän järjestelmään, mutta sinun on kuitenkin poistettava laskutustietosi, jotta voit tehdä niin. Voit tallentaa laskutustiedot uudelleen, kun teet oston.&#xA;Haluatko poistaa laskutustietosi?" />
+  <string id="msg_link_existing_account_info" src="Valitse tämä valinta, jos haluat käyttää tiliä, joka on jo luotu toisella laitteella." />
+  <string id="msg_lookup_postal_code_jp_kr" src="" />
+  <string id="0x65C951A3" src="Jotta voit käyttää PlayStation™Network-verkkoa tällä tilillä, sinun on annettava lisätietoja." />
+  <string id="0x51414B1B" src="Jotta voit käyttää PlayStation™Network-verkkoa tällä tilillä, sinun on annettava lisätietoja.&#xA;Suorita prosessi loppuun vanhempasi tai huoltajasi kanssa." />
+  <string id="msg_male" src="Mies" />
+  <string id="msg_master_account" src="Päätili" />
+  <string id="msg_master_account_guide" src="Päätilin käyttäjä voi käyttää kaikkia PlayStation™Network-verkon ominaisuuksia. Päätili on tarkoitettu käyttäjille, joiden ikä on vähintään %1 vuotta." />
+  <string id="msg_master_account_required" src="Päätili vaaditaan" />
+  <string id="msg_master_account_title" src="Päätili (aikuisille)" />
+  <string id="msg_mm" src="KK" />
+  <string id="0x55A2615E" src="" />
+  <string id="0x5D911318" src="Jos et hyväksy palveluehtoja/käyttösopimusta ja tietosuojakäytäntöä, et voi käyttää PlayStation™Network-verkkoa.&#xA;&#xA;Haluatko peruuttaa tilin luonnin?" />
+  <string id="msg_next" src="Seuraava" />
+  <string id="0x39EAA48B" src="Minulla ei ole nyt luottokorttiani" />
+  <string id="msg_no_hyphens_required" src="* Väliviivaa ei tarvita" />
+  <string id="0xF4DC83C7" src="" />
+  <string id="msg_not_accept" src="Älä hyväksy" />
+  <string id="msg_not_receive_notification" src="Ei" />
+  <string id="msg_note_to_parent" src="＜Huomautus vanhemmalle tai huoltajalle＞" />
+  <string id="msg_notices" src="＜Huomautukset＞" />
+  <string id="0x8F322688" src="Jos valitset [OK] tässä näytössä, sähköpostiviesti lähetetään vastaanottajalle &quot;%1&quot;.&#xA;Vaihda salasana tietokonetta käyttäen noudattamalla viestin ohjeita." />
+  <string id="msg_online_id" src="Online-tunnus" />
+  <string id="msg_online_id_info" src="Online-tunnuksesi on PlayStation™Network-verkossa julkisesti näkyvä nimesi. Se näkyy, kun pelaat verkkopelejä ja käytät muita verkko-ominaisuuksia.&#xA;Lue seuraavat tiedot huolellisesti ja luo sitten online-tunnus." />
+  <string id="msg_online_id_notice12" src="Syötä 3 - 16 merkkiä." />
+  <string id="msg_online_id_notice2" src="Voit käyttää kirjaimia, numeroita, väliviivoja (-) ja alaviivoja (_)." />
+  <string id="msg_online_id_notice3" src="Ensimmäisen merkin on oltava kirjain." />
+  <string id="msg_online_id_notice4" src="Älä käytä online-tunnuksessasi mitään tietoja, joiden perusteella henkilöllisyytesi voidaan saada selville." />
+  <string id="msg_online_id_notice5" src="Et voi muuttaa online-tunnustasi sen luomisen jälkeen." />
+  <string id="msg_online_id_notice6" src="Kirjainkokoa ei huomioida." />
+  <string id="msg_online_id_notice7" src="Älä käytä salasanaasi online-tunnuksenasi." />
+  <string id="msg_online_id_unavailable" src="Antamaasi online-tunnusta ei voi käyttää.&#xA;&#xA;Anna toinen online-tunnus." />
+  <string id="msg_optin" src="" />
+  <string id="0xFF627BE7" src="" />
+  <string id="msg_optin_jp" src="" />
+  <string id="msg_optin_scee" src="Sony Interactive Entertainment Europe Limited, sen tytäryhtiöt ja sen kanssa työskentelevät yritykset haluavat pitää sinut ajan tasalla laajasta valikoimasta PlayStation®-tuotteita ja -palveluita sekä tiedottaa sinulle valittujen kolmansien osapuolien tarjouksista, tuotteista ja palveluista. Jos haluat saada näitä tietoja postitse tai sähköpostilla, valitse vastaavat alla olevat valintaruudut." />
+  <string id="msg_optin_yes_psn" src="" />
+  <string id="0x14E19884" src="" />
+  <string id="0x07E0C05F" src="" />
+  <string id="0x79A97571" src="" />
+  <string id="msg_optin_yes_psn_scee" src="Kyllä, haluan saada tietoja PlayStation®-tuotteista ja -palveluista." />
+  <string id="0x52FF29A9" src="" />
+  <string id="0xF77CE591" src="" />
+  <string id="msg_optin_yes_psnpartner_scee" src="Kyllä, haluan saada tietoja valituilta kolmansilta osapuolilta." />
+  <string id="0xE4A56C8B" src="" />
+  <string id="msg_other_notification" src="" />
+  <string id="msg_other_notification_scee" src="Markkinointimateriaalit (kumppanit)" />
+  <string id="msg_password_reenter" src="Anna salasana uudelleen" />
+  <string id="msg_pc_required" src="Tätä varten tarvitaan tietokone" />
+  <string id="0xABF7442F" src="http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0x5231C770" src="Nimi" />
+  <string id="msg_postal_code" src="Postinumero" />
+  <string id="msg_pp" src="Tietosuojakäytäntö" />
+  <string id="0x7AE60324" src="Tilisi laskutustiedot on rekisteröity.&#xA;Ota luottokorttisi valmiiksi esille, jotta voimme vahvistaa tilillesi rekisteröidyt luottokorttitiedot." />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_psn_information_pp_info" src="Henkilötietojasi säilytetään ja käytetään tietosuojakäytäntömme ehtojen mukaisesti." />
+  <string id="msg_psn_notification" src="" />
+  <string id="0x9345433C" src="" />
+  <string id="msg_psn_notification_jp" src="" />
+  <string id="msg_psn_notification_kr" src="" />
+  <string id="msg_psn_notification_scee" src="Markkinointimateriaalit (PlayStation®)" />
+  <string id="0xE28E2506" src="Tämän päätilin salasana ei ole enää voimassa.&#xA;Sinun on vaihdettava salasanasi." />
+  <string id="msg_pw_notice1" src="Syötä vähintään kahdeksan merkkiä." />
+  <string id="msg_pw_notice12_short" src="* Käytä vähintään kahdeksaa merkkiä niin, että käytät sekä kirjaimia että numeroita" />
+  <string id="msg_pw_notice2" src="Käytä vähintään yhtä kirjainta ja yhtä numeroa." />
+  <string id="msg_pw_notice3" src="Älä käytä kolmea tai useampaa samaa kirjainta tai numeroa peräkkäin." />
+  <string id="msg_pw_notice4" src="Sinun on annettava salasana oikein kaksi kertaa." />
+  <string id="msg_pw_notice5" src="Kirjainkoko huomioidaan." />
+  <string id="msg_pw_notice6" src="Älä käytä sisäänkirjautumistunnustasi (sähköpostiosoitettasi) tai online-tunnustasi." />
+  <string id="msg_pw_notice7" src="Älä käytä samaa salasanaa kuin muilla tileilläsi tai muissa palveluissa." />
+  <string id="msg_receive_notification" src="Kyllä" />
+  <string id="msg_reenter_information" src="Antamissasi tiedoissa on virheitä. Anna ne uudelleen." />
+  <string id="msg_reenter_online_id_conditions" src="Anna online-tunnus uudelleen ja varmista, että se täyttää seuraavat ehdot:" />
+  <string id="msg_reenter_pw_conditions" src="Anna salasanasi uudelleen ja varmista, että se täyttää seuraavat ehdot:" />
+  <string id="msg_refresh_vb" src="Virkistä" />
+  <string id="0xC8515C03" src="Haluatko yrittää muodostaa uudelleen yhteyden PlayStation™Network-verkkoon?&#xA;Jos valitset [Ei], tilin luonti peruutetaan." />
+  <string id="msg_rrn_kr" src="" />
+  <string id="msg_security_question_info" src="Nämä tiedot vaaditaan, kun olet unohtanut salasanasi." />
+  <string id="msg_signin_id" src="Sisäänkirjautumistunnus" />
+  <string id="0x00835562" src="" />
+  <string id="0xA44AC362" src="Et voi käyttää sähköpostiosoitetta, jota käytetään jo sisäänkirjautumistunnuksena." />
+  <string id="0x2B5990C8" src="Sisäänkirjautumistunnus (sähköpostiosoite) on tunnus, joka vaaditaan PlayStation™Network-verkon käyttämiseksi." />
+  <string id="0xBC394C98" src="Sisäänkirjautumistunnuksesi (sähköpostiosoitteesi) ei näy muille pelaajille." />
+  <string id="msg_signin_id_unavailable" src="Antamaasi sisäänkirjautumistunnusta (sähköpostiosoitetta) ei voi käyttää.&#xA;Anna toinen sähköpostiosoite." />
+  <string id="msg_signin_information" src="Sisäänkirjautumistiedot" />
+  <string id="msg_software_usage_terms_scee" src="Ohjelmiston käyttöehdot" />
+  <string id="0x98988AC0" src="" />
+  <string id="msg_state" src="Osavaltio/lääni" />
+  <string id="msg_state_hk" src="" />
+  <string id="msg_state_tw" src="" />
+  <string id="0x30DE7716" src="Et täytä tilin luomisen kelpoisuusvaatimuksia. Vanhempasi tai huoltajasi on luotava tili sinulle." />
+  <string id="0xBBD1DFD4" src="" />
+  <string id="0xBF9A1DB7" src="Jotta lapselle voidaan luoda tili (alatili), sinun on annettava hänen henkilötietonsa. Osan PlayStation™Network-verkon palveluista tarjoavat kumppanit, esim. pelijulkaisijat. Jos lapsesi käyttää näitä palveluita, lapsesi henkilötiedot paljastetaan näille yhtiöille. Jos hyväksyt lapsesi henkilötietojen antamisen, jatka valitsemalla [Seuraava]." />
+  <string id="0x627B7B8B" src="PlayStation™Network-verkolta lähetetään viesti päätilin sähköpostiosoitteeseen. Luo alatili tietokonetta käyttäen noudattamalla viestin ohjeita." />
+  <string id="0x80F601A4" src="" />
+  <string id="0x57022B47" src="Et täytä tilin luomisen kelpoisuusvaatimuksia. Luo tili vanhempasi tai huoltajasi kanssa." />
+  <string id="0x24EF2A85" src="" />
+  <string id="0xBD209AFA" src="Alatilin tekemät ostokset maksetaan päätilin lompakosta." />
+  <string id="0xE105B700" src="Voit säätää päätilin asetuksia ja asettaa siihen liittyvälle alatilille kuukausittaisen ostorajan kohdassa [Alatilin hallinta]." />
+  <string id="0xAAD9B38F" src="Palveluehdot/käyttösopimus ja tietosuojakäytäntö koskevat alatiliä." />
+  <string id="0x497E1F89" src="Alatili on sellaiselle käyttäjälle tarkoitettu tili, joka on alaikäinen eikä täytä kelpoisuusvaatimuksia. Alatili yhdistetään vanhemman tai huoltajan tiliin (päätiliin)." />
+  <string id="0x9D6A33ED" src="" />
+  <string id="0x293F1978" src="Kun alatiliä käytetään tuotteiden ostamiseen, ostosumma maksetaan päätilin lompakosta.&#xA;* Lompakko on online-ominaisuus, jolla tehdään ostoja PlayStation®Store-kaupasta. Rahat on lisättävä etukäteen lompakkoon luottokorttia tai muuta rahoitusvälinettä käyttämällä. Vain päätilin haltija saa lisätä rahaa lompakkoon." />
+  <string id="0xE1B6BC88" src="Päätilit hallitsevat alatilejä. Ennen alatilin luomista on luotava päätili." />
+  <string id="0x8C569C67" src="Päätili voidaan luoda käyttämällä PS3™-järjestelmää, tietokonetta tai jotain muuta laitetta. Kun haluat luoda päätilin tietokoneella, siirry seuraavaan verkkosivustoon:" />
+  <string id="msg_sub_account_title" src="Alatili (lapsille)" />
+  <string id="msg_sub_guide1" src="Vanhemmalla tai huoltajalla on oltava tili (päätili), jotta lapselle voidaan luoda tili (alatili)." />
+  <string id="msg_sub_guide2" src="Päätiliä käyttämällä voit määrittää siihen liittyvän alatilin PlayStation™Network-verkon käyttörajoitukset." />
+  <string id="msg_sub_guide3" src="Jos et ole vielä luonut päätiliä, lopeta tämä toimenpide ja luo ensin päätili.&#xA;Jos olet jo luonut päätilin, jatka seuraavaan näyttöön." />
+  <string id="msg_sub_guide4" src="Kun olet antanut päätilin tiedot noudattamalla näytössä näkyviä ohjeita, päätilin sähköpostiosoitteeseen lähetetään viesti. Luo alatili tietokonetta käyttäen noudattamalla viestin ohjeita." />
+  <string id="msg_sub_guide5" src="Kun olet luonut alatilin tietokonetta käyttämällä, siirry tämän järjestelmän aloitusnäyttöön ja valitse[Asetukset] &gt; [PlayStation™Network] &gt; [Luo tili] &gt; [Käytä olemassa olevaa tiliä], jotta tämä järjestelmä ja alatili yhdistetään." />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_thanks_variable_enjoy" src="Kiitos, %1!&#xA;&#xA;Tervetuloa laajaan PlayStation™Network-yhteisöön, jonka kautta pääset käyttämään upeita pelejä, esittelyversioita ja rajattua sisältöä. Nauti!" />
+  <string id="msg_thanks_variable_enjoy2" src="Kiitos, %1!&#xA;&#xA;Sähköpostiviesti on lähetetty vastaanottajalle &quot;%2&quot;.&#xA;Suorita prosessi noudattamalla viestin ohjeita.&#xA;&#xA;Tervetuloa laajaan PlayStation™Network-yhteisöön, jonka kautta pääset käyttämään upeita pelejä, esittelyversioita ja rajattua sisältöä. Nauti!" />
+  <string id="msg_this_online_id_available" src="Tämä online-tunnus on vapaa." />
+  <string id="msg_tosua" src="Palveluehdot ja käyttösopimus" />
+  <string id="msg_tosua_abbreviated" src="Palveluehdot" />
+  <string id="msg_tosua_pp" src="Palveluehdot ja käyttösopimus / tietosuojakäytäntö" />
+  <string id="0x5FF1D56C" src="Jotta voit käyttää PlayStation™Network-verkkoa tällä sisäänkirjautumistunnuksella (sähköpostiosoitteella), sinun on annettava lisätietoja.&#xA;Kirjaudu sisään tietokoneestasi seuraavalla verkkosivustolla ja noudata ohjeita.&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="msg_use_existing_account" src="Käytä olemassa olevaa tiliä" />
+  <string id="msg_user_information" src="Käyttäjätiedot" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_welcome_psn" src="Tervetuloa PlayStation™Network-verkkoon!&#xA;Luo tili PlayStation™Network-verkkoon, jotta voit pelata online-pelejä, ladata pelien esittelyversioita ja tehdä paljon muuta. Voit luoda tilin PlayStation™Network-verkkoon ilmaiseksi." />
+  <string id="msg_yyyy" src="VVVV" />
+</stringset>

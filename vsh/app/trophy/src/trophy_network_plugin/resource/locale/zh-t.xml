@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_compare_trophies" src="比較獎盃" />
+  <string id="msg_compare_trophies_info" src="可以比較您和其他玩者的獎盃。&#xA;請進入[好友]或[一起遊玩的履歷]選擇玩者，比較一下獎盃吧。" />
+  <string id="0x3049C89F" src="無法與伺服器連線。&#xA;將顯示保存於本主機的獎盃資訊。可保存於本主機的獎盃有限。建議定期與伺服器同步。" />
+  <string id="msg_connect_to_network" src="與網路連線" />
+  <string id="msg_details" src="詳細內容" />
+  <string id="msg_do_not_compare" src="不比較" />
+  <string id="msg_earned" src="獲得日" />
+  <string id="0xBC2AEDB6" src="獲得日 (%1)" />
+  <string id="0x2B35BA50" src="若要使用此機能，需先與網路連線。" />
+  <string id="msg_format" src="格式" />
+  <string id="msg_friends" src="好友" />
+  <string id="msg_hint" src="提示" />
+  <string id="msg_name" src="名稱" />
+  <string id="0x6B60E9D1" src="找不到獎盃。&#xA;遊玩支援獎盃機能的應用程式即可獲得獎盃。" />
+  <string id="msg_not_earned" src="未獲得" />
+  <string id="msg_original" src="原始" />
+  <string id="msg_privacy_settings" src="私隱設定" />
+  <string id="msg_rarity" src="珍貴度" />
+  <string id="msg_refresh_vb" src="更新" />
+  <string id="msg_shared_play_history" src="一起遊玩的履歷" />
+  <string id="0x894CC4FE" src="公開此遊戲的獎盃" />
+  <string id="0xF0FA389F" src="若啟用此設定，您設定範圍內的玩者即可看見此應用程式的獎盃。&#xA;進入主頁畫面選擇[設定] &gt; [PlayStation™Network] &gt; [私隱設定]後可設定公開範圍。" />
+  <string id="msg_sort" src="排列" />
+  <string id="0xFE3B7B44" src="獎盃資訊與伺服器同步中……" />
+  <string id="msg_trophies" src="獎盃總數" />
+  <string id="msg_trophy_grade" src="Grade（階級）" />
+  <string id="msg_trophy_progress" src="達成率" />
+  <string id="0xC28A6974" src="達成率 (%1)" />
+  <string id="0xFDF2F069" src="極為珍貴" />
+  <string id="0xB7122621" src="非常珍貴" />
+  <string id="0x53BDEA68" src="珍貴" />
+  <string id="0x6A401E17" src="一般" />
+  <string id="msg_updated" src="更新日" />
+  <string id="msg_value_none" src="-" />
+</stringset>

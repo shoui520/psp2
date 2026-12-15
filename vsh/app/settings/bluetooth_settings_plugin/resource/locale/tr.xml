@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDE911D67" src="BD Uzaktan Kumandası" />
+  <string id="msg_bt" src="Bluetooth® Özelliği" />
+  <string id="msg_bt_audio_device" src="Ses Cihazı" />
+  <string id="msg_bt_device_name" src="Cihaz Adı" />
+  <string id="msg_bt_device_name_variable" src="Cihaz Adı: %1" />
+  <string id="msg_bt_device_settings" src="Bluetooth® Cihaz Ayarları" />
+  <string id="msg_bt_devices" src="Bluetooth® Cihazları" />
+  <string id="msg_bt_human_interface_device" src="İnsan Arayüz Cihazı" />
+  <string id="msg_bt_profile" src="Profiller" />
+  <string id="0x3FD1A2F2" src="A2DP" />
+  <string id="0xAF247F9B" src="AVRCP" />
+  <string id="0x29425383" src="HID" />
+  <string id="0x9B55DA7E" src="HSP" />
+  <string id="msg_bt_search_information" src="Bağlanmak istediğiniz Bluetooth® cihazı bulunmadıysa, cihazın yönerge el kitabına bakın." />
+  <string id="msg_bt_type" src="Tip" />
+  <string id="msg_confirm_bt_passkey_bt_device" src="Şu geçiş anahtarının Bluetooth® cihazında görüntülendiğinden emin olun." />
+  <string id="msg_connect_this_bt_device_conf" src="Bu Bluetooth® cihazını kaydetmek istiyor musunuz?" />
+  <string id="msg_connect_vb" src="Bağlan" />
+  <string id="msg_connected" src="Bağlı. (%1)" />
+  <string id="msg_connecting" src="Bağlanıyor... (%1)" />
+  <string id="0x41A5F13F" src="DUALSHOCK™4 Kablosuz Kontrol Cihazı" />
+  <string id="0xD2362A12" src="PS3™ Sistemi için Kablosuz Kontrol Cihazı" />
+  <string id="msg_disconnect" src="Bağlantıyı Kes" />
+  <string id="msg_enter_bt_passkey" src="Bluetooth® cihazının geçiş anahtarını girin." />
+  <string id="msg_enter_bt_passkey_bt_device" src="Bluetooth® cihazına şu geçiş anahtarını girin ve girişinizi 30 saniye içinde onaylayın." />
+  <string id="msg_error_bt_device_connect" src="Bluetooth® cihazı bulunamadı." />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="Bluetooth® cihazı bulunamadı.&#xA;Bu sistem en fazla %1 Bluetooth® cihazı kaydedebilir." />
+  <string id="0x2435EF48" src="Bluetooth® cihazı bulunamadı.&#xA;Aynı anda en fazla %1 Bluetooth® cihazına bağlanabilirsiniz." />
+  <string id="0x72D8ECB4" src="Bluetooth® cihazı bulunamadı.&#xA;Aynı anda bu türden en fazla %1 Bluetooth® cihazına bağlanabilirsiniz." />
+  <string id="msg_error_bt_device_connect_timeout" src="Zaman sınırı içerisinde Bluetooth® cihazına bağlanılamadı." />
+  <string id="msg_error_connect_no_supported_profile" src="Bu sistem tarafından desteklenen bir profil bulunamadı." />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="Geçiş anahtarı yanlış olabilir ya da Bluetooth® cihazı bağlantıyı iptal etmiş olabilir." />
+  <string id="msg_mic_priority_bt" src="Bluetooth® Cihazı Mikrofonunu Önceliklendir" />
+  <string id="msg_mic_priority_bt_info" src="Öncelik sırası bu sistemin mikrofonundan Bluetooth® cihazının üzerindeki mikrofona verilecek." />
+  <string id="msg_network" src="Ağ" />
+  <string id="msg_not_connected" src="Bağlı değil." />
+  <string id="msg_not_connected_airplanemode" src="Bağlı değil.&#xA;[Uçuş Modu] açık." />
+  <string id="0x3F059E52" src="Bağlı değil.&#xA;Kayıtlı Bluetooth® cihazı yok." />
+  <string id="msg_operate_bt_device_to_connect" src="Bağlanmak için Bluetooth® cihazının bir düğmesine basın." />
+  <string id="msg_passkey_variable" src="Geçiş Anahtarı: %1" />
+  <string id="msg_searching" src="Arıyor..." />
+  <string id="msg_unknown" src="Bilinmiyor" />
+  <string id="msg_wireless_controllers" src="Kablosuz Kontrol Cihazları" />
+</stringset>

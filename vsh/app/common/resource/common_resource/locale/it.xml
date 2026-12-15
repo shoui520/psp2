@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x96DA3F40" src="Informazioni su PlayStation®Plus" />
+  <string id="msg_activities" src="Attività" />
+  <string id="0x0F573462" src="ha acquistato &quot;%1&quot; da PlayStation®Store." />
+  <string id="0xCFF033DD" src="ha guadagnato un trofeo di platino in &quot;%1&quot;!" />
+  <string id="0xC5CA08B9" src="ha guadagnato un trofeo in &quot;%1&quot;!" />
+  <string id="0x86001C94" src="Mi piace" />
+  <string id="0x3B7FB379" src="Piace a %1." />
+  <string id="0x93748B2C" src="Piace a %1 e %2." />
+  <string id="0x26E19230" src="Piace a %1 persone." />
+  <string id="0xF3046794" src="sta giocando a &quot;%1&quot; per la prima volta." />
+  <string id="0x272A5FCD" src="ha pre-ordinato &quot;%1&quot; da PlayStation®Store." />
+  <string id="0x12194889" src="ha pre-ordinato &quot;%1&quot; al prezzo scontato PlayStation®Plus." />
+  <string id="0x0B682F67" src="ha pre-ordinato &quot;%1&quot; disponibile solo mediante PlayStation®Plus." />
+  <string id="0x93A35CCD" src="ha acquistato &quot;%1&quot; al prezzo scontato PlayStation®Plus." />
+  <string id="0x39B84BCB" src="ha acquistato &quot;%1&quot; disponibile solo mediante PlayStation®Plus." />
+  <string id="0xBDEE67BA" src="ha assegnato 1 stella a &quot;%1&quot; in PlayStation®Store." />
+  <string id="0x65771825" src="ha assegnato %2 stelle a &quot;%1&quot; in PlayStation®Store." />
+  <string id="0x9553B3F9" src="ha ricevuto gratuitamente &quot;%1&quot; da PlayStation®Store." />
+  <string id="0x9194BFEB" src="ha ricevuto &quot;%1&quot; incluso nell'abbonamento a PlayStation®Plus." />
+  <string id="0xD84B37B5" src="ha ricevuto &quot;%1&quot; disponibile solo mediante PlayStation®Plus." />
+  <string id="msg_apply_all" src="Applica a tutto" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="La batteria è quasi scarica.&#xA;Connetti l'adattatore AC." />
+  <string id="0x47E9FB6A" src="Questa pagina usa i dati sulla posizione.&#xA;Vuoi continuare?" />
+  <string id="msg_bullet" src="・" />
+  <string id="msg_cancel_vb" src="Annulla" />
+  <string id="msg_certificate" src="Certificato" />
+  <string id="0x45285D4B" src="Commenti %1" />
+  <string id="0x38C3968C" src="Conferma" />
+  <string id="0x9DCC19EB" src="Connetti con PC" />
+  <string id="msg_connecting_wait" src="Connessione in corso...&#xA;Attendi." />
+  <string id="msg_copy_vb" src="Copia" />
+  <string id="msg_cut_vb" src="Taglia" />
+  <string id="msg_ddmm_april" src="aprile" />
+  <string id="msg_ddmm_august" src="agosto" />
+  <string id="msg_ddmm_dd_variable" src="%1" />
+  <string id="msg_ddmm_december" src="dicembre" />
+  <string id="msg_ddmm_february" src="febbraio" />
+  <string id="msg_ddmm_january" src="gennaio" />
+  <string id="msg_ddmm_july" src="luglio" />
+  <string id="msg_ddmm_june" src="giugno" />
+  <string id="msg_ddmm_march" src="marzo" />
+  <string id="msg_ddmm_may" src="maggio" />
+  <string id="msg_ddmm_november" src="novembre" />
+  <string id="msg_ddmm_october" src="ottobre" />
+  <string id="msg_ddmm_september" src="settembre" />
+  <string id="msg_delete" src="Elimina" />
+  <string id="0xAE6156BD" src="Questa attività sarà eliminata." />
+  <string id="0xA4D8B748" src="Questo commento sarà eliminato." />
+  <string id="msg_display_certificate" src="Visualizza certificato" />
+  <string id="msg_do_not_copy" src="Non copiare" />
+  <string id="0x306C5B4A" src="Puoi scaricare Assistente gestione contenuto dal seguente sito Web:" />
+  <string id="0x073045E0" src="ha guadagnato un trofeo di platino di PlayStation™Network in &quot;%1&quot;!" />
+  <string id="0xF5F2E472" src="ha guadagnato %2 trofei di PlayStation™Network in &quot;%1&quot;!" />
+  <string id="0x084C2F87" src="ha guadagnato un trofeo di PlayStation™Network in &quot;%1&quot;!" />
+  <string id="0x49E0F3AD" src="Vuoi abilitare i plug-in incorporati in questa pagina?" />
+  <string id="0xBB3E6D51" src="Vai alla schermata principale e seleziona [Impostazioni] &gt; [PlayStation™Network] &gt; [Attivazione sistema], quindi attiva questo sistema." />
+  <string id="0x1CC9D5B2" src="Questa attività non esiste più." />
+  <string id="0xA9FEC161" src="[Modalità volo] è attivata." />
+  <string id="0x6FF4BFE4" src="L'accesso a PlayStation™Network mediante questo account è stato bloccato o sospeso temporaneamente." />
+  <string id="0x391BA5FA" src="L'accesso a PlayStation™Network da questo sistema è stato bloccato o sospeso temporaneamente." />
+  <string id="0xFD293287" src="Impossibile confermare la sicurezza della pagina.&#xA;Il CN del certificato fornito dal server non corrisponde al nome dell'host.&#xA;&#xA;Vuoi visualizzare la pagina?" />
+  <string id="0xEABDF968" src="Impossibile confermare la sicurezza della pagina.&#xA;&#xA;Vuoi visualizzare la pagina?" />
+  <string id="0x482464CD" src="Impossibile confermare la sicurezza della pagina.&#xA;Il certificato fornito dal server non è valido.&#xA;&#xA;Vuoi visualizzare la pagina?" />
+  <string id="0xEED49A5B" src="Impossibile confermare la sicurezza della pagina.&#xA;Il sistema non dispone del certificato di origine CA fornito dal server.&#xA;&#xA;Vuoi visualizzare la pagina?" />
+  <string id="0x279C428D" src="Impossibile confermare la sicurezza della pagina.&#xA;Il certificato fornito dal server è scaduto o non è ancora valido.&#xA;&#xA;Vuoi visualizzare la pagina?" />
+  <string id="msg_error_connect_device" src="Impossibile connettersi al dispositivo." />
+  <string id="0x4ECF42BA" src="[Connetti a Internet] è disattivata." />
+  <string id="0xEF8264A0" src="Impossibile connettersi al PC.&#xA;Sul PC è in corso la creazione del database per questo sistema." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Impossibile connettersi al PC.&#xA;Verifica che Assistente gestione contenuto sia in esecuzione sul PC.&#xA;Quando Assistente gestione contenuto è in esecuzione, sarà visualizzata un'icona nell'area di notifica." />
+  <string id="msg_error_connect_ps3" src="Impossibile connettersi al sistema PS3™." />
+  <string id="msg_error_connect_server" src="Impossibile connettersi al server." />
+  <string id="0x139C1684" src="Impossibile connettersi al server.&#xA;Si è verificato un errore DNS." />
+  <string id="0xF529C1FD" src="Impossibile connettersi al server o al dispositivo." />
+  <string id="msg_error_connection_server_disconnect" src="La connessione al server è stata interrotta." />
+  <string id="0x56911DD9" src="La connessione al server o al dispositivo è stata interrotta." />
+  <string id="msg_error_continue_file_corrupted" src="Il file è danneggiato. Non puoi continuare a usare l'applicazione.&#xA;Chiudi l'applicazione." />
+  <string id="msg_error_data_corrupted" src="I dati sono danneggiati." />
+  <string id="msg_error_database_corrupted_restart_system" src="Il database è danneggiato.&#xA;Il sistema verrà riavviato." />
+  <string id="msg_error_database_corrupted_restart_system_guide" src="Il database è danneggiato.&#xA;Riavvia il sistema." />
+  <string id="0x439A4511" src="Non è possibile usare un server DNS.&#xA;Un server DNS non è impostato. Se hai selezionato [Manuale] in corrispondenza di [Impostazioni dell'indirizzo IP] o di [Impostazioni DNS] quando hai configurato la connessione Internet per questo sistema, verifica che [DNS primario] e [DNS secondario] siano impostati correttamente. In caso contrario, il sistema potrebbe non avere ancora ottenuto un indirizzo IP." />
+  <string id="0x95A908A1" src="Non è possibile usare un server DNS.&#xA;Il server DNS non ha risposto entro il tempo limite. Se hai selezionato [Manuale] in corrispondenza di [Impostazioni dell'indirizzo IP] o di [Impostazioni DNS] quando hai configurato la connessione Internet per questo sistema, verifica che [DNS primario] e [DNS secondario] siano impostati correttamente." />
+  <string id="msg_error_download" src="Impossibile scaricare." />
+  <string id="0x65E8C179" src="Si è verificato un errore grave.&#xA;Contatta il supporto tecnico per ricevere assistenza." />
+  <string id="0x42D4C19B" src="Per usare questa funzione, devi eseguire l'accesso a PlayStation™Network." />
+  <string id="msg_error_file_corrupted" src="Il file è danneggiato." />
+  <string id="msg_error_internet_connection" src="Impossibile connettersi a Internet." />
+  <string id="0x94802D34" src="Impossibile connettersi a Internet.&#xA;Il sistema è connesso in modalità Ad hoc." />
+  <string id="msg_error_javascript" src="Si è verificato un errore di JavaScript." />
+  <string id="0x88A7E424" src="Impossibile caricare il file." />
+  <string id="0x963BE1C9" src="Impossibile caricare." />
+  <string id="0xC1DCF0FA" src="Per accedere, devi accettare di nuovo i Termini di servizio/Condizioni d'uso e informativa sulla privacy." />
+  <string id="msg_error_need_tosua_subaccount" src="Per eseguire l'accesso, devi chiedere l'aiuto del titolare dell'account master associato.&#xA;&#xA;＜Nota per genitori e tutori＞&#xA;Per consentire l'accesso al titolare dell'account secondario, occorre accettare nuovamente i Termini di servizio/Condizioni d'uso e l'Informativa sulla privacy utilizzando l'account master." />
+  <string id="msg_error_network_connection" src="Impossibile connettersi alla rete." />
+  <string id="msg_error_occurred" src="Si è verificato un errore." />
+  <string id="0x62DB7093" src="Si è verificato un errore.&#xA;Chiudi e riavvia l'applicazione." />
+  <string id="msg_error_pc_disconnected" src="Il PC è stato disconnesso." />
+  <string id="msg_error_ps3_disconnected" src="Il sistema PS3™ è stato disconnesso." />
+  <string id="0x7EBE508C" src="Esci da tutti i software in esecuzione sul sistema PS3™." />
+  <string id="msg_error_psn_busy" src="PlayStation™Network è occupato." />
+  <string id="msg_error_psn_closed" src="PlayStation™Network non è più disponibile." />
+  <string id="msg_error_psn_connect_timeout" src="Impossibile connettersi a PlayStation™Network nel tempo limite." />
+  <string id="msg_error_psn_maintenance" src="Al momento, PlayStation™Network è in manutenzione." />
+  <string id="0x5A036228" src="Impossibile salvare il file." />
+  <string id="msg_error_server_connect_timeout" src="Impossibile connettersi al server nel tempo limite." />
+  <string id="msg_error_server_maintenance" src="Il server è attualmente in manutenzione." />
+  <string id="0xA5412FDD" src="Impossibile connettersi al server o al dispositivo nel tempo limite." />
+  <string id="0xAFAAB7E2" src="Devi effettuare l'accesso con l'account collegato a questo sistema." />
+  <string id="0xDF801FBC" src="Impossibile stabilire la comunicazione tramite SSL." />
+  <string id="0xF91B07B7" src="Si è verificato un errore grave nel software di sistema.&#xA;Il sistema verrà riavviato." />
+  <string id="msg_error_this_operation_not_available_currently" src="Operazione temporaneamente non disponibile." />
+  <string id="msg_error_this_operation_unavailable_subaccount" src="Impossibile eseguire questa operazione con il tuo account (account secondario)." />
+  <string id="msg_error_this_service_busy" src="Questo servizio è occupato." />
+  <string id="msg_error_this_service_closed" src="Questo servizio non è più disponibile." />
+  <string id="msg_error_this_service_maintenance" src="Questo servizio è in fase di manutenzione." />
+  <string id="msg_error_this_service_unavailable_subaccount" src="Non puoi usare questo servizio con il tuo account (account secondario)." />
+  <string id="msg_error_this_service_unavailable_your_country" src="Questo servizio non è disponibile in questo paese o in questa regione." />
+  <string id="0x7D59BF0C" src="Impossibile connettersi al server.&#xA;Poiché vi hai acceduto troppo spesso, l'accesso è stato limitato. Riprova più tardi." />
+  <string id="0x3893A86A" src="Non hai eseguito l'accesso a PlayStation™Network." />
+  <string id="0xC5199337" src="L'uso della funzione delle attività non è consentito per il tuo account." />
+  <string id="0xC85BE980" src="Questa funzione è disponibile esclusivamente ai membri di PlayStation®Plus.&#xA;&#xA;È possibile registrarsi con PlayStation®Plus per sfruttare i numerosi benefici associati all'abbonamento." />
+  <string id="msg_error_while_network_connection" src="La connessione alla rete è stata interrotta." />
+  <string id="0x2657A2DC" src="La connessione a PlayStation™Network è stata interrotta." />
+  <string id="0xFD709328" src="[Wi-Fi] è disattivato." />
+  <string id="msg_error_wrong_signin_id_pw" src="ID di accesso o password non corretti.&#xA;&#xA;Se la verifica in 2 passaggi è attiva, devi immettere una password di configurazione dispositivo nel campo [Password]. Verifica sul tuo cellulare se hai ricevuto un SMS relativo al tuo account Sony Entertainment Network." />
+  <string id="msg_expired" src="Scaduto" />
+  <string id="msg_expires" src="Scadenza" />
+  <string id="0x048E6010" src="Impossibile effettuare l'accesso in Facebook." />
+  <string id="msg_forgot_your_pw" src="Hai dimenticato la password?" />
+  <string id="msg_friday" src="venerdì" />
+  <string id="0x2BD3B846" src="Vai a PlayStation®Store" />
+  <string id="0xD89D9FDF" src="Trofei nascosti: %1" />
+  <string id="msg_hidden_trophy" src="Trofeo nascosto" />
+  <string id="0xE07E110A" src="Installa Assistente gestione contenuto" />
+  <string id="0xB8ED3566" src="Installa Assistente gestione contenuto sul PC.&#xA;Puoi scaricare Assistente gestione contenuto dal seguente sito Web." />
+  <string id="0xBB8E69D5" src="Sul PC, completa l'installazione di Assistente gestione contenuto." />
+  <string id="msg_issued" src="Emesso il" />
+  <string id="msg_issued_by" src="Emesso da" />
+  <string id="msg_issued_to" src="Emesso a" />
+  <string id="0x3399C6FF" src="La nuova pagina sarà aperta in una finestra diversa.&#xA;Vuoi continuare?" />
+  <string id="0x7D0776AD" src="Caricamento in corso..." />
+  <string id="msg_mmdd_april" src="Aprile" />
+  <string id="msg_mmdd_august" src="Agosto" />
+  <string id="msg_mmdd_dd_variable" src="%1" />
+  <string id="msg_mmdd_december" src="Dicembre" />
+  <string id="msg_mmdd_february" src="Febbraio" />
+  <string id="msg_mmdd_january" src="Gennaio" />
+  <string id="msg_mmdd_july" src="Luglio" />
+  <string id="msg_mmdd_june" src="Giugno" />
+  <string id="msg_mmdd_march" src="Marzo" />
+  <string id="msg_mmdd_may" src="Maggio" />
+  <string id="msg_mmdd_november" src="Novembre" />
+  <string id="msg_mmdd_october" src="Ottobre" />
+  <string id="msg_mmdd_september" src="Settembre" />
+  <string id="msg_monday" src="lunedì" />
+  <string id="msg_more" src="Altro" />
+  <string id="msg_no" src="No" />
+  <string id="msg_no_activities" src="Nessuna attività." />
+  <string id="0xEEA137F3" src="Impossibile trovare &quot;%1&quot;.&#xA;Vuoi cercare in PlayStation®Store?" />
+  <string id="msg_not_connected_no_ap" src="Non connesso.&#xA;Devi selezionare o salvare un punto di accesso." />
+  <string id="msg_notification_mobile_network_feature_disabled_guide" src="La funzione di rete mobile potrebbe essere disabilitata durante l'uso di questa applicazione." />
+  <string id="msg_notification_network_features_disabled_guide" src="Le funzioni di rete potrebbero essere disabilitate durante l'uso di questa applicazione." />
+  <string id="msg_ok" src="OK" />
+  <string id="0x0989E4AB" src="1 ora fa" />
+  <string id="0x93D80BE7" src="1 minuto fa" />
+  <string id="msg_overwrite_save" src="Sovrascrivi" />
+  <string id="msg_paste_vb" src="Incolla" />
+  <string id="0xE027C6B3" src="Esci da tutti i software in esecuzione sul sistema PS3™." />
+  <string id="0xEF8B3350" src="La password non è più valida.&#xA;Devi cambiare la password." />
+  <string id="msg_pw" src="Password" />
+  <string id="0x29A8044E" src="Sarai reindirizzato a una pagina non crittografata.&#xA;Vuoi continuare?" />
+  <string id="0xBC69061A" src="Per visualizzare la pagina, devi inviare nuovamente le informazioni inserite.&#xA;Vuoi continuare?" />
+  <string id="msg_saturday" src="sabato" />
+  <string id="msg_save_new" src="Salva nuovo" />
+  <string id="msg_select_all" src="Seleziona tutto" />
+  <string id="0x7D946C1F" src="Al termine dell'installazione, seleziona [Connetti con PC]." />
+  <string id="msg_select_vb" src="Seleziona" />
+  <string id="msg_send_vb" src="Invia" />
+  <string id="msg_sending" src="Invio in corso..." />
+  <string id="msg_serial_number" src="Numero di serie" />
+  <string id="msg_signed_out_psn" src="Sei uscito dalla sessione di PlayStation™Network." />
+  <string id="msg_signup" src="Iscriviti" />
+  <string id="msg_solution_check_isp" src="Rivolgiti al tuo provider Internet per verificare lo stato della connessione Internet." />
+  <string id="msg_solution_check_psn_status" src="Se non riesci a connetterti a PlayStation™Network, verifica lo stato di PlayStation™Network sul sito Web Sony Interactive Entertainment per la tua regione." />
+  <string id="msg_solution_check_server_status" src="Se non riesci a connetterti a un server esterno a PlayStation™Network, verifica lo stato di quel server." />
+  <string id="msg_solution_download_content_again" src="Devi scaricare di nuovo l'applicazione da [Contenuto scaricato] in [PS Store]." />
+  <string id="msg_solution_restart_ap" src="Riavvia il punto di accesso (router LAN wireless)." />
+  <string id="msg_solution_restart_system" src="Riavvia il sistema." />
+  <string id="msg_solution_restore_ap" src="Ripristina il punto di accesso, quindi vai alla schermata principale e seleziona [Impostazioni] &gt; [Rete] &gt; [Impostazioni Wi-Fi] per connetterti di nuovo al punto di accesso. Per informazioni dettagliate, consulta il manuale di istruzioni del punto di accesso." />
+  <string id="0xEF8F2AD5" src="Ripristina il punto di accesso, quindi vai alla schermata principale e seleziona [Impostazioni] &gt; [Rete] &gt; [Impostazioni della connessione Internet] per connetterti di nuovo al punto di accesso. Per informazioni dettagliate, consulta il manuale di istruzioni del punto di accesso." />
+  <string id="msg_solution_try_connection_test" src="Vai alla schermata principale e seleziona [Impostazioni] &gt; [Rete] &gt; [Verifica della connessione Internet] per verificare lo stato della connessione Internet." />
+  <string id="msg_solution_update_ap" src="Aggiorna il firmware del punto di accesso alla versione più recente. Per informazioni dettagliate, consulta il manuale di istruzioni del punto di accesso." />
+  <string id="0x970B3DDE" src="Verifica che Assistente gestione contenuto sia in esecuzione.&#xA;Quando Assistente gestione contenuto è in esecuzione, sarà visualizzata un'icona nell'area di notifica." />
+  <string id="0xD5914D6C" src="Interrompi JavaScript in questa pagina" />
+  <string id="0xB155EB5E" src="Non mi piace più" />
+  <string id="0x5B1457AD" src="Segnala" />
+  <string id="0x0D47D642" src="Iscriviti a PlayStation®Plus" />
+  <string id="msg_suggested_actions" src="Azioni consigliate" />
+  <string id="msg_suggested_actions_pc" src="Azioni consigliate (PC)" />
+  <string id="msg_suggested_actions_ps3" src="Azioni consigliate (sistema PS3™)" />
+  <string id="msg_sunday" src="domenica" />
+  <string id="msg_system_software_update_required" src="Devi aggiornare il software di sistema." />
+  <string id="msg_system_system_software_update_required" src="Devi aggiornare il software di sistema del sistema." />
+  <string id="msg_thursday" src="giovedì" />
+  <string id="0xB6398A70" src="Bronzo" />
+  <string id="0x783FEE2E" src="Oro" />
+  <string id="0x73394904" src="Platino" />
+  <string id="0x9E13A191" src="Argento" />
+  <string id="msg_try_followings" src="Prova a fare così." />
+  <string id="0xEEE47B91" src="Installa Assistente gestione contenuto sul PC.&#xA;Quando selezioni [Installa Assistente gestione contenuto] viene avviata l'installazione sul PC." />
+  <string id="msg_tuesday" src="martedì" />
+  <string id="0x70B7CB99" src="Su questo sistema, vai alla schermata principale e seleziona [Impostazioni] &gt; [Sistema], quindi disattiva [Alimentazione tramite USB]." />
+  <string id="0x546D7C0E" src="Aggiorna Assistente gestione contenuto sul PC." />
+  <string id="0x54B013F8" src="Aggiorna il software di sistema del sistema PS3™." />
+  <string id="msg_update_system_software" src="Aggiorna software di sistema" />
+  <string id="msg_user_name" src="Nome utente" />
+  <string id="msg_variable_days" src="%1 giorni" />
+  <string id="msg_variable_days_ago" src="%1 giorni fa" />
+  <string id="msg_variable_hours_ago" src="%1 ore fa" />
+  <string id="msg_variable_minutes_ago" src="%1 minuti fa" />
+  <string id="msg_variable_months_ago" src="%1 mesi fa" />
+  <string id="msg_variable_percent" src="%1%%" />
+  <string id="0xE46189C1" src="%1" />
+  <string id="msg_wait" src="Attendi..." />
+  <string id="msg_wednesday" src="mercoledì" />
+  <string id="msg_wifi_connection_required_application" src="Per utilizzare questa applicazione, devi usare Wi-Fi." />
+  <string id="msg_wifi_connection_required_operation" src="Per eseguire questa operazione, devi usare Wi-Fi." />
+  <string id="msg_write_comment" src="Scrivi commento" />
+  <string id="msg_yes" src="Sì" />
+</stringset>

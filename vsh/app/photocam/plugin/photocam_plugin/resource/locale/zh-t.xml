@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="全部" />
+  <string id="msg_application" src="應用程式" />
+  <string id="msg_bg_copy_change_connecting_device" src="若變更連接中的裝置，未完成的複製會被取消。&#xA;確定要繼續嗎？" />
+  <string id="msg_bg_copy_fail_copy_continue" src="目前無法在底層複製。" />
+  <string id="0x19C3F1EE" src="保存位置若有類似的檔案，會略過複製檔案。" />
+  <string id="msg_bg_copy_start" src="在底層複製。" />
+  <string id="msg_by_month" src="依月份排列" />
+  <string id="msg_camera" src="相機" />
+  <string id="msg_camera_images" src="相機圖像" />
+  <string id="msg_cancel_copy_conf" src="確定要取消複製嗎？" />
+  <string id="msg_cancel_delete_conf" src="確定要取消刪除嗎？" />
+  <string id="msg_change_device" src="變更裝置" />
+  <string id="msg_change_vb" src="變更" />
+  <string id="msg_clear_all" src="全解除" />
+  <string id="msg_connect_ps3_pc" src="需連接PS3™或個人電腦。" />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_to_device" src="與裝置連線" />
+  <string id="msg_copy_in_background" src="在底層複製" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="將目前選擇的內容複製至本主機的記憶卡。" />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="將目前選擇的內容複製至個人電腦。" />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="將目前選擇的內容複製至PS3™。" />
+  <string id="msg_copy_selected_playlists_mc_conf" src="將目前選擇的播放目錄複製至本主機的記憶卡。" />
+  <string id="0x8E372052" src="若要播放影像，需先複製至本主機。" />
+  <string id="msg_delete_playlist_conf" src="刪除目前選擇的播放目錄。" />
+  <string id="msg_delete_selected_items_conf" src="刪除目前選擇的內容。" />
+  <string id="msg_delete_this_content_conf" src="刪除此內容。" />
+  <string id="msg_edit_name" src="編輯名稱" />
+  <string id="msg_enter_passcode_media_forwarding" src="請輸入允許媒體傳送的PS TV通行碼。" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="電池的剩餘充電量已逐漸降低。&#xA;建議連接交流電轉換器充電後，再進行此項操作。&#xA;確定要繼續執行此項操作嗎？" />
+  <string id="msg_error_connect_device" src="無法與裝置連線。" />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [內容管理] before you perform this operation." />
+  <string id="0x23F0DAB8" src="無法與個人電腦連線。" />
+  <string id="msg_error_connect_pc_start_content_manager" src="無法與個人電腦連線。&#xA;執行此項操作前，請進入[內容管理]確認是否可與個人電腦連線。" />
+  <string id="0x4C221479" src="無法與個人電腦的儲存媒體連線。" />
+  <string id="msg_error_connect_ps3" src="無法與PS3™連線。" />
+  <string id="msg_error_connect_ps3_start_content_manager" src="無法與PS3™連線。&#xA;執行此項操作前，請進入[內容管理]確認是否可與PS3™連線。" />
+  <string id="msg_error_connection_systemtv_disconnect" src="與PS TV的連線被切斷。" />
+  <string id="msg_error_copy_content_prohibited" src="無法複製此內容。" />
+  <string id="msg_error_copy_content_readonly" src="此為唯讀內容。" />
+  <string id="msg_error_copy_file_readonly" src="此為唯讀資料夾。" />
+  <string id="msg_error_copy_select_variable_content_items" src="一次最多僅能選擇%1項內容。" />
+  <string id="msg_error_copy_some_content_items" src="無法複製部分內容。" />
+  <string id="msg_error_copy_some_content_items_prohibited" src="無法複製部分內容。" />
+  <string id="msg_error_db_over" src="無法複製。&#xA;已超過[%1]內可保存的內容數量上限。" />
+  <string id="msg_error_delete_some_content_items" src="無法刪除部分內容。" />
+  <string id="msg_error_delete_some_playlists" src="無法刪除部分播放目錄。" />
+  <string id="0xD0F637B3" src="無法刪除此內容。" />
+  <string id="0x5E0A21CE" src="[停用麥克風]啟用中。" />
+  <string id="msg_error_low_system_memory" src="系統記憶體不足。" />
+  <string id="0xC1DD3600" src="無法存取記憶卡。" />
+  <string id="0x4BB08AF0" src="無法拍攝影像。&#xA;您正在[Party]參加派對。" />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x9A23A9ED" src="找不到可複製的內容。" />
+  <string id="msg_error_no_mc" src="未插入記憶卡。" />
+  <string id="0x0937BB56" src="若要使用此應用程式，需準備記憶卡。&#xA;有記憶卡即可使用本主機的相機照相，也可從PS3™或個人電腦匯入圖像。" />
+  <string id="msg_error_no_systemtv_found" src="找不到PS TV。" />
+  <string id="0x1F2B913E" src="無法取得位置資料。&#xA;請先讓本主機與網際網路連線，並選擇[重試]。&#xA;&#xA;處於沒有Wi-Fi位置服務的區域時，無法取得位置資料。" />
+  <string id="0xA249FC93" src="無法取得位置資料。&#xA;請先讓本主機與網際網路連線，或移動至沒有遮蔽物的室外，並選擇[重試]。&#xA;若無法與網際網路連線，取得位置資料可能需花費數分鐘。" />
+  <string id="msg_error_passcode_incorrect" src="通行碼錯誤。" />
+  <string id="msg_error_pc_full" src="個人電腦的可用容量不足。" />
+  <string id="msg_error_pc_full_variable_freespace" src="個人電腦的可用容量不足。&#xA;尚需準備%1以上的可用容量。" />
+  <string id="msg_error_pc_storage_media_disconnected" src="與個人電腦的儲存媒體間之連線已被切斷。" />
+  <string id="msg_error_play_this_image" src="無法顯示圖像。" />
+  <string id="msg_error_ps3_full" src="PS3™的可用容量不足。" />
+  <string id="msg_error_ps3_full_variable_freespace" src="PS3™的可用容量不足。&#xA;尚需準備%1以上的可用容量。" />
+  <string id="0x860651D7" src="已有相同名稱的資料夾。" />
+  <string id="msg_error_save_content_db_over" src="無法保存更多內容至[%1]。" />
+  <string id="0x640EE6A7" src="無法保存圖像。" />
+  <string id="0xA8EC7AD5" src="無法保存影像。" />
+  <string id="0xBEF4B7A4" src="目前無法進行此項操作。&#xA;使用PS TV播放媒體。" />
+  <string id="msg_error_transport_play" src="無法使用PS TV播放。" />
+  <string id="msg_error_transport_play_application_in_use" src="無法使用PS TV播放。&#xA;PS TV正在使用應用程式。" />
+  <string id="0xA9AACF57" src="無法使用PS TV播放。&#xA;PS TV的可用容量不足。" />
+  <string id="msg_error_transport_update_system_software_necessary" src="請更新PS TV的系統軟件。" />
+  <string id="msg_error_unsupported_file" src="這是本主機無法支援的檔案。" />
+  <string id="msg_error_video_recording_stopped" src="已停止拍攝影像。" />
+  <string id="0x1F20582E" src="已停止拍攝影像。&#xA;最長僅可拍攝%1分鐘的影像。" />
+  <string id="msg_fast" src="快" />
+  <string id="msg_folders" src="資料夾" />
+  <string id="msg_gallery" src="相簿" />
+  <string id="0xDF706CAA" src="進入主頁畫面選擇[設定] &gt; [位置資料]，即可變更此設定。" />
+  <string id="0x7EBE715A" src="若要取得位置資料，需進入主頁畫面的[設定] &gt; [網路] &gt; [Wi-Fi設定]啟用[Wi-Fi]。" />
+  <string id="0xC0C88A6D" src="在PlayStation®Store尋找" />
+  <string id="msg_mc_full" src="記憶卡的可用容量不足。" />
+  <string id="msg_mc_full_variable_freespace" src="記憶卡的可用容量不足。&#xA;尚需準備%1以上的可用容量。" />
+  <string id="msg_minutes_left_variable" src="剩下 %1分鐘" />
+  <string id="msg_mmyyyy_apr_variable" src="%1年 4月" />
+  <string id="msg_mmyyyy_aug_variable" src="%1年 8月" />
+  <string id="msg_mmyyyy_dec_variable" src="%1年 12月" />
+  <string id="msg_mmyyyy_feb_variable" src="%1年 2月" />
+  <string id="msg_mmyyyy_jan_variable" src="%1年 1月" />
+  <string id="msg_mmyyyy_jul_variable" src="%1年 7月" />
+  <string id="msg_mmyyyy_jun_variable" src="%1年 6月" />
+  <string id="msg_mmyyyy_mar_variable" src="%1年 3月" />
+  <string id="msg_mmyyyy_may_variable" src="%1年 5月" />
+  <string id="msg_mmyyyy_nov_variable" src="%1年 11月" />
+  <string id="msg_mmyyyy_oct_variable" src="%1年 10月" />
+  <string id="msg_mmyyyy_sep_variable" src="%1年 9月" />
+  <string id="msg_mobile_network" src="行動網路" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="可使用[內容管理]從PS3™或個人電腦複製內容。" />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="可透過[內容管理]從個人電腦複製內容。" />
+  <string id="msg_no_images" src="找不到圖像。" />
+  <string id="msg_no_playlists" src="找不到播放目錄。" />
+  <string id="0xA0455A38" src="同時按下PS按鈕和START按鈕即可拍攝螢幕截圖。" />
+  <string id="msg_none" src="無" />
+  <string id="msg_nrml" src="標準" />
+  <string id="msg_obtaining_location_data" src="正在取得位置資料……&#xA;請稍候。" />
+  <string id="msg_other" src="其他" />
+  <string id="msg_panoramic_camera" src="全景相機" />
+  <string id="msg_pc" src="個人電腦" />
+  <string id="msg_photos" src="相片" />
+  <string id="0x73360D7F" src="可記錄拍攝的圖像之位置資料。&#xA;確定要允許此應用程式使用位置資料嗎？" />
+  <string id="0x67E1BE95" src="使用PS TV播放媒體。" />
+  <string id="msg_playlists" src="播放目錄" />
+  <string id="msg_ps3" src="PS3™" />
+  <string id="0xE96EF50C" src="相片" />
+  <string id="msg_refresh_vb" src="更新" />
+  <string id="msg_retry_vb" src="重試" />
+  <string id="msg_rotate_screen_automatically" src="自動旋轉畫面" />
+  <string id="msg_same_file_exists" src="已找到類似檔案。" />
+  <string id="msg_saving_pls_wait" src="保存中……&#xA;請稍候。" />
+  <string id="msg_screenshot" src="螢幕截圖" />
+  <string id="msg_seconds_left_variable" src="剩下 %1秒" />
+  <string id="msg_send_by_email" src="以電子郵件傳送" />
+  <string id="0xCE463E1E" src="以[訊息]傳送" />
+  <string id="msg_sepia" src="深褐色" />
+  <string id="msg_set_as_start_screen" src="已設為開始畫面。" />
+  <string id="msg_settings" src="設定" />
+  <string id="msg_slide" src="滑動" />
+  <string id="msg_slideshow_speed" src="幻燈片播放速度" />
+  <string id="msg_slideshow_style" src="幻燈片播放方式" />
+  <string id="msg_slow" src="慢" />
+  <string id="msg_sort" src="排列" />
+  <string id="msg_start_content_manager" src="開始使用[內容管理]" />
+  <string id="msg_toy_camera" src="玩具相機" />
+  <string id="0x6DFB625B" src="修整並保存" />
+  <string id="msg_unknown" src="不明" />
+  <string id="msg_use_as_start_screen" src="設為開始畫面" />
+  <string id="msg_vivid" src="鮮明" />
+  <string id="msg_wait" src="請稍候……" />
+</stringset>

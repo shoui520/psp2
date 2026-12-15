@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x50BD1388" src="Føj til eksisterende kontaktperson" />
+  <string id="0xD5D93582" src="Tilføj ny kontaktperson" />
+  <string id="msg_bcc" src="bcc" />
+  <string id="0x61730501" src="* Kunne ikke modtage visse filer." />
+  <string id="msg_cc" src="cc" />
+  <string id="msg_create_message" src="Skriv meddelelse" />
+  <string id="0x5DBF3BA7" src="Skriv meddelelse via e-mail" />
+  <string id="msg_delete_this_message_conf" src="Denne meddelelse vil blive slettet." />
+  <string id="msg_do_not_save" src="Gem ikke" />
+  <string id="msg_email" src="E-mail" />
+  <string id="msg_error_delete_this_message" src="Kunne ikke slette denne meddelelse." />
+  <string id="msg_error_display_message_size_over" src="Kan ikke vise alle oplysninger.&#xA;Meddelelsen er for stor." />
+  <string id="msg_error_incorrect_information_email_address" src="De indtastede oplysninger er ikke korrekte.&#xA;Kontroller at du har indtastet den korrekte e-mailadresse." />
+  <string id="msg_error_message_attachment_number_over" src="Du kan kun vedhæfte op til %1 filer til en meddelelse." />
+  <string id="msg_error_message_file_size_over" src="Den vedhæftede fil er for stor." />
+  <string id="msg_error_save" src="Kunne ikke gemme." />
+  <string id="msg_error_unsupported_file" src="Denne fil er ikke kompatibel med systemet." />
+  <string id="msg_forward" src="Videresend" />
+  <string id="msg_from" src="Fra" />
+  <string id="0xC05DFE5E" src="Denne meddelelse vil blive flyttet til [Indbakke].&#xA;Ønsker du at fortsætte?" />
+  <string id="msg_quoted_notes" src="Den %1 skrev %2:" />
+  <string id="msg_reply" src="Svar" />
+  <string id="msg_reply_all" src="Svar til alle" />
+  <string id="msg_save_draft_message_conf" src="Ønsker du at gemme meddelelsen, som du er ved at oprette?" />
+  <string id="msg_save_vb" src="Gem" />
+  <string id="msg_saving_pls_wait" src="Gemmer...&#xA;Vent venligst." />
+  <string id="msg_select_image" src="Vælg billede" />
+  <string id="msg_subject" src="Emne" />
+  <string id="msg_take_photo" src="Tag billede" />
+  <string id="msg_to" src="Til" />
+  <string id="msg_view_vb" src="Gennemse" />
+</stringset>

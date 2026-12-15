@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_delete_conf" src="Silmeyi iptal etmek istiyor musunuz?" />
+  <string id="msg_cancel_load_conf" src="Yüklemeyi iptal etmek istiyor musunuz?" />
+  <string id="msg_cancel_save_conf" src="Kaydetmeyi iptal etmek istiyor musunuz?" />
+  <string id="msg_delete_completed" src="Silme tamamlandı." />
+  <string id="0x6E27AEA7" src="Bu kayıtlı verileri silmek istiyor musunuz?" />
+  <string id="msg_details" src="Ayrıntılı Bilgi" />
+  <string id="0x168C16F5" src="Uygulamanın kullanımına devam edilemiyor.&#xA;Hafıza kartı takılı değil." />
+  <string id="msg_error_no_saveddata" src="Kayıtlı veri yok." />
+  <string id="0x1B884F44" src="Bu uygulamayla kullanılabilecek kayıtlı veri yok.&#xA;Kullanmak istediğiniz kayıtlı veri PS Vita kartındaysa, LiveArea™ ekranındaki &quot;kayıtlı verileri içe aktar&quot; simgesini seçin." />
+  <string id="0xF9106F83" src="Dosya kaydedilemedi.&#xA;Hafıza kartında yeterli boş alan yok. Uygulamadaki ilerlemenizi kaydetmek için en az %1 daha boş alan oluşturmanız gerekiyor.&#xA;&#xA;Boş alan oluşturmak için PS düğmesine basarak uygulamayı duraklatın ve ardından başka uygulamaları ya da içerikleri silin." />
+  <string id="0x1AC16F95" src="Bu işlem gerçekleştirilemiyor.&#xA;Hafıza kartı takılı değil." />
+  <string id="msg_free_space" src="Boş Alan" />
+  <string id="msg_load" src="Yükle" />
+  <string id="msg_load_completed" src="Yükleme tamamlandı." />
+  <string id="msg_loading" src="Yükleniyor..." />
+  <string id="0x5BCB9248" src="Hafıza kartında yeterli boş alan yok.&#xA;Uygulamayı kullanmaya devam etmek için en az %1 daha boş alan oluşturmanız gerekiyor.&#xA;&#xA;Uygulamayı duraklatmak için PS düğmesine basın ve ardından başka uygulamaları ya da içerikleri silin." />
+  <string id="msg_name" src="Ad" />
+  <string id="msg_new_saveddata" src="Yeni Kaydedilmiş Veriler" />
+  <string id="msg_save" src="Kaydet" />
+  <string id="msg_save_completed" src="Kaydetme tamamlandı." />
+  <string id="msg_save_data_conf" src="Verileri kaydetmek istiyor musunuz?" />
+  <string id="msg_saving" src="Kaydediliyor..." />
+  <string id="0x461CAB40" src="Kaydediliyor...&#xA;Sistemi veya uygulamayı kapatmayın." />
+  <string id="msg_size" src="Boyut" />
+  <string id="msg_this_saveddata_load_conf" src="Bu kayıtlı verileri yüklemek istiyor musunuz?" />
+  <string id="msg_this_saveddata_overwrite_conf" src="Bu kayıtlı verilerin üzerine yazmak istiyor musunuz?" />
+  <string id="msg_updated" src="Güncelleme Tarihi" />
+  <string id="msg_value_none" src="-" />
+</stringset>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow_media_forwarding_other_devices" src="允许其他设备进行媒体传输" />
+  <string id="msg_application" src="应用程序" />
+  <string id="msg_application_update_file_download" src="下载应用程序的升级文件" />
+  <string id="msg_auto_start_settings" src="自动启动设定" />
+  <string id="msg_auto_start_settings_info" src="设定自动启动的应用程序及功能。若关闭任何显示的项目，该应用程序及功能将不会自动启动。" />
+  <string id="msg_capacity" src="容量" />
+  <string id="0xD9C87BDD" src="即将关闭所有使用中的应用程序，以变更设定。&#xA;要继续吗？" />
+  <string id="msg_checking" src="正在确认…" />
+  <string id="msg_close_applications_conf" src="将关闭所有使用中的应用程序。&#xA;要继续吗？" />
+  <string id="msg_date" src="日期" />
+  <string id="msg_delete_passcode" src="删除通行码" />
+  <string id="msg_delete_passcode_conf" src="删除通行码。" />
+  <string id="msg_delete_psm_runtime_conf" src="PSM运行时间包将被删除。" />
+  <string id="msg_download" src="下载" />
+  <string id="msg_error_code" src="错误代码" />
+  <string id="0x162E8F16" src="无法下载。&#xA;无法下载更多项目。请稍后再次下载。" />
+  <string id="0x14CAE26F" src="无法下载。&#xA;存储卡的空余容量不足。请在存储卡准备%1以上的空余容量后再次下载。" />
+  <string id="msg_error_history" src="错误历史记录" />
+  <string id="msg_error_no_mc" src="没有插入存储卡。" />
+  <string id="msg_failed" src="失败" />
+  <string id="msg_free_space" src="空余容量" />
+  <string id="msg_hdmi_device_link" src="启用HDMI设备连接" />
+  <string id="msg_iccid" src="ICCID" />
+  <string id="msg_imei" src="IMEI" />
+  <string id="msg_intellectual_property_notices" src="知识产权信息" />
+  <string id="msg_mac_address" src="MAC地址" />
+  <string id="msg_mac_address_lan" src="MAC地址（LAN连接线）" />
+  <string id="0x88949CE2" src="MAC地址 (Wi-Fi)" />
+  <string id="0xF9149E84" src="管理存储卡的内容" />
+  <string id="msg_mc" src="存储卡" />
+  <string id="msg_media_forwarding_settings" src="媒体传输设定" />
+  <string id="msg_message" src="信息" />
+  <string id="0x7D9EEEB2" src="1分钟" />
+  <string id="msg_minutes_variable" src="%1分钟" />
+  <string id="msg_mobile_network" src="移动网络" />
+  <string id="msg_nat_type" src="NAT类型" />
+  <string id="msg_no_history" src="没有历史记录。" />
+  <string id="0xB7548437" src="无法使用本主机下载。" />
+  <string id="0xAF524F0E" src="1天" />
+  <string id="0x3A1A5491" src="1小时" />
+  <string id="msg_passcode" src="通行码" />
+  <string id="msg_phone_number" src="电话号码" />
+  <string id="0xF0C10BDE" src="正在准备下载…&#xA;请稍等。" />
+  <string id="msg_psm_runtime" src="PSM运行时间包" />
+  <string id="0x71577CCC" src="正在下载PSM运行时间包的升级文件…&#xA;可进入最新资讯列表确认下载进度。" />
+  <string id="0x86A9B626" src="已安装最新版本的PSM运行时间包。" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x4E499760" src="检测到新版本的PSM运行时间包。&#xA;将开始升级。" />
+  <string id="0x6E21B39D" src="已下载PSM运行时间包的升级文件。" />
+  <string id="msg_remote_start" src="设为可通过网络启动本主机的电源" />
+  <string id="msg_reset_date" src="上一次重设" />
+  <string id="msg_reset_vb" src="重设" />
+  <string id="0x9276B07D" src="PlayStation®4，PlayStation®3，PSP™ (PlayStation®Portable)和PlayStation®Vita卡为该公司的产品名称。" />
+  <string id="0xC7F4B209" src="&quot;%1&quot;和&quot;PlayStation&quot;为Sony Interactive Entertainment Inc.的注册商标。" />
+  <string id="0x824507B5" src="&quot;%1&quot;、&quot;%2&quot;、&quot;%3&quot;、&quot;%4&quot;和&quot;LIVEAREA&quot;为该公司的商标。" />
+  <string id="0xA885DCA2" src="&quot;%1&quot;、&quot;%2&quot;、&quot;%3&quot;、&quot;%4&quot;、&quot;PocketStation&quot;、&quot;nasne&quot;和&quot;LIVEAREA&quot;为该公司的商标。" />
+  <string id="0xB51D6C4F" src="请设定允许其他设备进行媒体传输的通行码。" />
+  <string id="msg_system" src="系统" />
+  <string id="msg_system_information" src="系统信息" />
+  <string id="msg_system_software" src="系统软件" />
+  <string id="msg_time" src="时间" />
+  <string id="msg_type_variable" src="类型 %1" />
+  <string id="0x033882EE" src="未设定" />
+  <string id="msg_update_vb" src="升级" />
+  <string id="msg_upload" src="上传" />
+  <string id="msg_usage" src="使用量" />
+  <string id="msg_usage_reset_conf" src="重设使用量数据。" />
+  <string id="msg_usb_power_supply" src="USB供电" />
+  <string id="0xCFD0D2DC" src="若要变更设定，USB连接将被切断，然后再重新连接。&#xA;要继续吗？" />
+  <string id="msg_use_system_button" src="使用本主机的按键操作" />
+  <string id="msg_use_system_button_info" src="可使用本主机的按键操作主画面或应用程序。此设定仅对部分功能有效。" />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="%1小时" />
+  <string id="msg_version_variable" src="%1版本" />
+</stringset>

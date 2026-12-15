@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6F6BB579" src="L'applicazione scade tra %1 minuti." />
+  <string id="msg_application_updated" src="L'applicazione è stata aggiornata." />
+  <string id="msg_back" src="Indietro" />
+  <string id="msg_choose_background_page" src="Scegli lo sfondo per la pagina." />
+  <string id="msg_create_folder" src="Crea cartella" />
+  <string id="0xDE6EF897" src="Questa applicazione sarà eliminata.&#xA;&#xA;Per eliminare i dati salvati per questa applicazione, vai alla schermata principale e seleziona [Gestione contenuto]." />
+  <string id="0x73A4CFC1" src="Questa applicazione sarà eliminata.&#xA;&#xA;Per eliminare i dati salvati e i dati aggiuntivi per questa applicazione, vai alla schermata principale e seleziona [Gestione contenuto]." />
+  <string id="0x98BB2925" src="La scheda PS Vita per questa applicazione non è inserita.&#xA;L'icona sarà eliminata, ma gli altri dati non saranno eliminati." />
+  <string id="0xBD0DD6F9" src="Questa applicazione e tutti i dati correlati, inclusi i dati salvati, saranno eliminati." />
+  <string id="0x2F039495" src="Tutti i dati relativi a questa applicazione, inclusi i dati salvati, saranno eliminati." />
+  <string id="0xDF34D480" src="このアプリケーションに関連するすべてのデータ(セーブデータを含む)、テレビ録画保存領域を削除します。" />
+  <string id="0x6E27AEA7" src="Vuoi eliminare questi dati salvati?" />
+  <string id="msg_display_application_installer" src="Visualizza programma di installazione applicazione" />
+  <string id="msg_eligible" src="Idoneo" />
+  <string id="msg_enter" src="Invio" />
+  <string id="0xC1223B2B" src="Vai alla schermata principale, seleziona [Impostazioni] &gt; [PlayStation™Network] &gt; [Attivazione sistema], attiva questo sistema e quindi installa l'applicazione. Puoi installare l'applicazione selezionando la notifica corrispondente nella lista delle notifiche." />
+  <string id="0xD0F637B3" src="Impossibile eliminare questo contenuto." />
+  <string id="0x33045A31" src="Uno dei file sulla scheda PS Vita è danneggiato." />
+  <string id="0x338DFC50" src="Per usare l'applicazione su questa scheda PS Vita, devi inserire una scheda di memoria." />
+  <string id="0x4C148EAD" src="La stessa applicazione è presente sulla scheda di memoria.&#xA;Per potere usare l'applicazione sulla scheda PS Vita, devi eliminare tale applicazione dalla scheda di memoria e quindi reinserire la scheda PS Vita." />
+  <string id="0x94C9A0BA" src="Non puoi usare l'applicazione presente su questa scheda PS Vita.&#xA;È già installata un'icona per la stessa applicazione." />
+  <string id="0x77F396A2" src="Impossibile installare." />
+  <string id="0x43562173" src="È già installata un'icona per la stessa applicazione.&#xA;Per installare l'applicazione, verifica che non sia inserita la scheda PS Vita per questa applicazione, quindi elimina l'icona dell'applicazione dalla schermata principale. Puoi installare l'applicazione selezionando la notifica corrispondente nella lista delle notifiche." />
+  <string id="0xB30BDC23" src="Nessun dato." />
+  <string id="0x45CEF25C" src="Nessuna scheda PS Vita inserita." />
+  <string id="0x888126CA" src="La stessa applicazione è presente anche sulla scheda di memoria.&#xA;Vuoi eliminare l'applicazione dalla scheda di memoria e usare invece l'applicazione sulla scheda PS Vita?&#xA;Se lo fai, sarai comunque in grado di usare i dati aggiuntivi e i dati salvati." />
+  <string id="0x78D452F9" src="Impossibile avviare l'applicazione." />
+  <string id="msg_error_unsupported_file" src="Questo file non è compatibile con questo sistema." />
+  <string id="msg_folders" src="Cartelle" />
+  <string id="0x96F41016" src="La scheda PS Vita è stata rimossa." />
+  <string id="0x02BC18CC" src="Ci sono %1 applicazioni su questo sistema. La schermata principale è in grado di visualizzare un massimo di %2 applicazioni. Per visualizzare le applicazioni mancanti, devi eliminare %3 applicazioni e riavviare il sistema." />
+  <string id="0xD90C6DBC" src="Alcune applicazioni non sono visualizzate. La schermata principale è in grado di visualizzare un massimo di 100 applicazioni e cartelle.&#xA;Per visualizzare più applicazioni, inseriscile nelle cartelle. Quindi riavvia il sistema." />
+  <string id="0xA0AE6FE3" src="Alcune applicazioni non sono visualizzate. La schermata principale è in grado di visualizzare un massimo di 100 applicazioni.&#xA;Per visualizzare più applicazioni, accedi alla modalità di modifica, crea delle cartelle e inserisci al loro interno delle applicazioni. Quindi riavvia il sistema." />
+  <string id="0x5F460356" src="Alcune applicazioni non sono visualizzate.&#xA;Riavvia il sistema per visualizzare le applicazioni." />
+  <string id="msg_ineligible" src="Non idoneo" />
+  <string id="msg_information" src="Informazioni" />
+  <string id="msg_installing" src="Installazione in corso..." />
+  <string id="0x0D4CC6BA" src="Installazione di un file di aggiornamento in corso..." />
+  <string id="msg_intellectual_property_notices" src="Avvisi sulla proprietà intellettuale" />
+  <string id="msg_level_variable" src="Livello %1" />
+  <string id="msg_mc_full" src="Spazio libero insufficiente sulla scheda di memoria." />
+  <string id="0xE205DEB0" src="Menu" />
+  <string id="msg_move_mode" src="Modalità di spostamento" />
+  <string id="msg_name" src="Nome" />
+  <string id="msg_no_history" src="Nessuna cronologia." />
+  <string id="msg_no_time_limit" src="Nessun limite di tempo" />
+  <string id="msg_none" src="Nessuno" />
+  <string id="msg_open_vb" src="Apri" />
+  <string id="msg_parental_controls" src="Filtro contenuti" />
+  <string id="msg_power" src="Accensione" />
+  <string id="msg_psm_runtime" src="Pacchetto runtime PSM" />
+  <string id="0xB7077687" src="La schermata principale è in grado di visualizzare un massimo di %1 applicazioni. Devi eliminare almeno un'applicazione, quindi inserire di nuovo la scheda PS Vita." />
+  <string id="0x9B75504E" src="La schermata principale è in grado di visualizzare un massimo di 100 applicazioni e cartelle.&#xA;Per visualizzare più applicazioni, inseriscile nelle cartelle. Quindi inserisci di nuovo la scheda PS Vita." />
+  <string id="0x4502AFC3" src="La schermata principale è in grado di visualizzare un massimo di 100 applicazioni.&#xA;Per visualizzare più applicazioni, accedi alla modalità di modifica, crea delle cartelle e inserisci al loro interno delle applicazioni. Quindi inserisci di nuovo la scheda PS Vita." />
+  <string id="0x26FCB046" src="Per effettuare questa operazione, devi uscire dal gioco in corso." />
+  <string id="msg_remaining_time" src="Tempo rimanente" />
+  <string id="msg_size" src="Dimensione" />
+  <string id="msg_starts" src="Inizio" />
+  <string id="0xF0595DD6" src="★ Check" />
+  <string id="0x68A12EA6" src="★ Debug Utility" />
+  <string id="0x65053379" src="★ Delete AddCont" />
+  <string id="0xE20B7EBE" src="Do you want to delete this add-on data?" />
+  <string id="0x7EE4CDFE" src="★ Delete All Savedata" />
+  <string id="0xD37AC965" src="Do you want to delete the saved data for this application?&#xA;All other accounts' saved data for this application will also be deleted." />
+  <string id="0xB06B97AB" src="★ Delete Patch" />
+  <string id="0xF6F78373" src="Do you want to delete this patch?" />
+  <string id="0xDA081F12" src="★ Delete Savedata" />
+  <string id="0x57F9BFC0" src="★ Generate Core File" />
+  <string id="0xC2400D6D" src="★ Save Data Account" />
+  <string id="0xFCB9D3CC" src="★ Save Data Quota" />
+  <string id="0x892E5852" src="&quot;%1&quot;, &quot;PlayStation&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;%5&quot;, &quot;%6&quot;, &quot;PocketStation&quot;, &quot;%7&quot;, &quot;%8&quot;, &quot;%9&quot;, &quot;DUALSHOCK&quot;, &quot;LIVEAREA&quot;, &quot;nasne&quot; e &quot;SHARE FACTORY&quot; sono marchi registrati o marchi commerciali di Sony Interactive Entertainment Inc. &quot;Sony Entertainment Network&quot; è un marchio commerciale di Sony Corporation.&#xA;Library Programs ©Sony Interactive Entertainment Inc." />
+  <string id="msg_trophy_earning" src="Guadagno di trofei" />
+  <string id="msg_update_history" src="Cronologia degli aggiornamenti" />
+  <string id="msg_updated" src="Aggiornato" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_version" src="Versione" />
+  <string id="msg_version_variable" src="Versione %1" />
+</stringset>

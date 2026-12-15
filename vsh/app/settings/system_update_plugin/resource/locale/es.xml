@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Aceptar" />
+  <string id="0x92D8479C" src="Está disponible una nueva versión de la aplicación." />
+  <string id="msg_back" src="Atrás" />
+  <string id="0x341316A3" src="La carga de la batería está baja.&#xA;Conecta el adaptador AC y luego espera a que se cargue la batería.&#xA;&#xA;La actualización se iniciará automáticamente cuando el nivel de carga sea lo suficientemente alto para realizar la actualización." />
+  <string id="msg_cancel_update_conf" src="¿Quieres cancelar la actualización?" />
+  <string id="msg_cancel_update_conf_next_time" src="¿Quieres cancelar la actualización?&#xA;Si cancelas el proceso, la próxima vez que actualices, el sistema comenzará la descarga desde este punto." />
+  <string id="msg_close_applications_conf" src="El sistema cerrará todas las aplicaciones en uso.&#xA;¿Quieres continuar?" />
+  <string id="msg_connect_pc_internet" src="Conecta el PC a Internet." />
+  <string id="0xBBBB4C20" src="Conecta el sistema PS3™ a Internet." />
+  <string id="0xF596DFBC" src="Conecta el sistema a un PC usando un cable USB." />
+  <string id="msg_connect_system_ps3_usb" src="Conecta el sistema a un sistema PS3™ usando un cable USB." />
+  <string id="0xC3906886" src="El sistema está conectado mediante una red móvil.&#xA;Para descargar contenido de gran tamaño, se recomienda usar una red Wi-Fi." />
+  <string id="msg_copying_updatefile" src="Copiando...&#xA;Cuando la copia se haya completado, el sistema se reiniciará automáticamente e instalará el nuevo software del sistema." />
+  <string id="msg_detailed_information_sce_site" src="Para obtener más información, visita el sitio web de Sony Interactive Entertainment de tu región." />
+  <string id="msg_downloading_updatefile" src="Descargando...&#xA;Cuando la descarga se haya completado, el sistema se reiniciará automáticamente e instalará el nuevo software del sistema." />
+  <string id="0xC7E36C83" src="La carga de la batería está baja.&#xA;Debes conectar el adaptador AC y cargar la batería antes de realizar la actualización." />
+  <string id="0x33045A31" src="Un archivo de la tarjeta PS Vita está dañado." />
+  <string id="0x97F5C722" src="No se puede acceder a la tarjeta PS Vita." />
+  <string id="0xF1032ABE" src="La tarjeta PS Vita no está insertada correctamente.&#xA;Inserta la tarjeta PS Vita de nuevo." />
+  <string id="0x45CEF25C" src="No se ha insertado ninguna tarjeta PS Vita." />
+  <string id="0xACC0CCC8" src="Debes instalar la siguiente aplicación en el PC." />
+  <string id="msg_error_update_failed" src="No se ha podido completar la actualización." />
+  <string id="msg_error_update_failed_try_again" src="No se ha podido completar la actualización.&#xA;El sistema se reiniciará automáticamente e intentará actualizar de nuevo." />
+  <string id="msg_error_updatefile_wrong_region" src="Este software del sistema no puede usarse con este sistema." />
+  <string id="msg_firmware_update" src="Actualización del firmware" />
+  <string id="0x96F41016" src="Se ha extraído la tarjeta PS Vita." />
+  <string id="msg_minutes_left_variable" src="%1 minutos restantes" />
+  <string id="0x1B35862A" src="Si no aceptas el acuerdo de usuario, no podrás realizar la actualización.&#xA;¿Quieres cancelar la actualización?" />
+  <string id="msg_new_updatefile_found" src="Está disponible una nueva versión del software del sistema." />
+  <string id="msg_next" src="Siguiente" />
+  <string id="msg_not_accept" src="No aceptar" />
+  <string id="0x39497B68" src="Se necesita una tarjeta PS Vita con la versión %1 o superior del archivo de actualización." />
+  <string id="msg_seconds_left_variable" src="%1 segundos restantes" />
+  <string id="msg_system_update" src="Actualización del sistema" />
+  <string id="0x435B898B" src="Cannot find the file." />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_internet" src="Update Using Internet" />
+  <string id="msg_tool_update_using_mtp" src="Update Using MTP" />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="¿Quieres actualizar el software del sistema?&#xA;&#xA;No apagues el sistema durante la instalación. De lo contrario, tu sistema podría verse dañado.&#xA;Una vez iniciada la actualización no podrás volver a la versión anterior del software del sistema." />
+  <string id="msg_update_gc" src="Actualizar desde la tarjeta PS Vita" />
+  <string id="msg_update_later_ver" src="Ya está instalada la versión posterior del software del sistema." />
+  <string id="msg_update_latest_ver" src="Ya está instalada la versión más reciente del software del sistema." />
+  <string id="0xF68F828D" src="¿Quieres actualizar el firmware de red móvil?" />
+  <string id="0x22CE828A" src="Descargando...&#xA;Cuando la descarga se haya completado, el sistema se reiniciará automáticamente e instalará el nuevo firmware." />
+  <string id="msg_update_new_features" src="Nuevas funciones de la versión %1" />
+  <string id="msg_update_pc" src="Actualizar mediante una conexión a un PC" />
+  <string id="msg_update_pc_info2" src="Actualizar mediante Internet conectando el sistema a un PC por medio de un cable USB y usando la conexión de red del PC.&#xA;&#xA;Primero debes instalar la siguiente aplicación en el PC.&#xA;Asistente del gestor de contenido" />
+  <string id="msg_update_ps3" src="Actualizar mediante una conexión a un sistema PS3™" />
+  <string id="msg_update_ps3_info2" src="Actualizar mediante Internet conectando este sistema a un sistema PS3™ por medio de un cable USB y usando la función de red del sistema PS3™." />
+  <string id="msg_update_updating_auto_restart" src="Instalando el software del sistema...&#xA;No apagues el sistema durante la instalación.&#xA;Cuando la instalación se haya completado, este sistema se reiniciará automáticamente para completar la actualización." />
+  <string id="msg_update_vb" src="Actualizar" />
+  <string id="msg_update_wifi" src="Actualizar mediante Wi-Fi" />
+  <string id="msg_update_wifi_info" src="Actualizar mediante Internet con la función de red del sistema (Wi-Fi)." />
+  <string id="msg_update_wifi_mn_info_jp" src="Actualizar mediante Internet con la función de red del sistema (Wi-Fi/Red móvil)." />
+  <string id="msg_update_wifi_mn_jp" src="Actualizar mediante Wi-Fi/Red móvil" />
+  <string id="0x1F1A3C4E" src="Se ha descargado el siguiente archivo de actualización.&#xA;¿Quieres actualizar el software del sistema con este archivo de actualización?" />
+  <string id="msg_version_variable" src="Versión %1" />
+  <string id="msg_wifi_on_conf" src="¿Quieres activar [Wi-Fi] para usar las funciones de red?" />
+</stringset>

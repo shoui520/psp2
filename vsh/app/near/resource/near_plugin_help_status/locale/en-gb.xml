@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Help" />
+  <string id="0xB44F45FD" src="Gamer Match" />
+  <string id="msg_near_check_mark" src="Tick Mark" />
+  <string id="0x01989B72" src="Discoveries" />
+  <string id="0x28C83326" src="Downloadable" />
+  <string id="0x3FCD675F" src="Number of encounters:" />
+  <string id="0xF94F303E" src="&quot;!&quot; Mark" />
+  <string id="msg_near_game_icon" src="Game Icon" />
+  <string id="0x7621E389" src="Game Goods Icon" />
+  <string id="0x661B7DCB" src="Shows how long you have spent playing the same games." />
+  <string id="0x94F8FAC5" src="Displayed next to games you own." />
+  <string id="0xE95D93EE" src="Check Game Goods you have discovered here." />
+  <string id="0x5772927C" src="Displayed next to Game Goods you haven't downloaded yet." />
+  <string id="0x9AFFA710" src="Shows the number of times you have been near this player." />
+  <string id="0x8E508330" src="Displayed next to games you have discovered for the first time." />
+  <string id="0x8C7F9F1E" src="Displayed next to Game Goods you have discovered for the first time." />
+  <string id="0x79CB3FA4" src="Tap to view the Players' Voice screen." />
+  <string id="0xFF4E7AAB" src="Tap to view the Game Goods Details screen." />
+  <string id="0xDF1FF610" src="Displayed next to locked Game Goods." />
+  <string id="0x33EC047E" src="Shows the total number of Game Goods you have discovered so far." />
+  <string id="0x2E07A0AD" src="Shows the total number of games you have discovered so far." />
+  <string id="0xECCA2761" src="Shows the total number of players you have encountered so far." />
+  <string id="0xFCD67B78" src="Shows the total distance you have travelled so far." />
+  <string id="0xC6696A9F" src="Tap to see a list of the games you've played most recently." />
+  <string id="0xF8B57028" src="Locked Game Goods" />
+  <string id="0xB831CC77" src="Number of Game Goods" />
+  <string id="msg_near_number_of_games" src="Number of Games" />
+  <string id="0xC61B7FD1" src="Number of Players" />
+  <string id="0xA115FDFE" src="Distance Travelled" />
+  <string id="0x96EDB0AE" src="You" />
+</stringset>

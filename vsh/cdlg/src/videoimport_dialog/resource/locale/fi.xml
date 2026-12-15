@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Kaikki" />
+  <string id="msg_copyright" src="Tekijänoikeudet" />
+  <string id="msg_date" src="Pvm" />
+  <string id="msg_description" src="Kuvaus" />
+  <string id="0xC1DD3600" src="Muistikorttia ei voida käyttää." />
+  <string id="msg_error_no_mc" src="Muistikorttia ei ole asetettu." />
+  <string id="0x0305CB59" src="Tämän sisällön käyttöä ei sallita lapsilukkoasetusten vuoksi." />
+  <string id="msg_folders" src="Kansiot" />
+  <string id="msg_information" src="Info" />
+  <string id="msg_level_variable" src="Taso %1" />
+  <string id="msg_name" src="Nimi" />
+  <string id="msg_no_playlists" src="Ei soittoluetteloja." />
+  <string id="msg_no_videos" src="Ei videoita." />
+  <string id="msg_none" src="Ei" />
+  <string id="msg_other" src="Muu" />
+  <string id="msg_parental_controls" src="Lapsilukko" />
+  <string id="msg_playing_time" src="Pelaamisaika" />
+  <string id="msg_resolution" src="Resoluutio" />
+  <string id="msg_size" src="Koko" />
+  <string id="msg_updated" src="Päivitetty" />
+  <string id="msg_videos" src="Videot" />
+  <string id="msg_wait" src="Odota hetki..." />
+</stringset>

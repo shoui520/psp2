@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_account_creation_steps_finish" src="Terminer" />
+  <string id="msg_chat" src="Chat" />
+  <string id="msg_confirm_kakutei" src="Confirmer" />
+  <string id="msg_content_restriction" src="Restriction du contenu" />
+  <string id="msg_content_restriction_jp" src="" />
+  <string id="msg_country_residence" src="Pays/région de résidence" />
+  <string id="msg_date_of_birth" src="Date de naissance" />
+  <string id="msg_dd" src="JJ" />
+  <string id="0xEDDAFC59" src="선택된 국가/지역에서는 이 기기를 통해 신규 개정을 개설하실 수 없습니다.&#xA;PC에서 PlayStation™Network 공식 웹사이트를 통해 등록해 주십시오." />
+  <string id="msg_language" src="Langue" />
+  <string id="msg_mm" src="MM" />
+  <string id="0xC8515C03" src="Réessayer de se connecter à PlayStation™Network ?&#xA;Si vous choisissez [Non], la création du compte sera annulée." />
+  <string id="msg_sub_account_title" src="Compte secondaire (pour enfants)" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_thanks_variable_enjoy" src="Merci %1 !&#xA;&#xA;Bienvenue dans la grande communauté de PlayStation™Network où vous trouverez des jeux et démos passionnantes ainsi qu'un contenu exclusif. Profitez-en !" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_yyyy" src="AAAA" />
+</stringset>

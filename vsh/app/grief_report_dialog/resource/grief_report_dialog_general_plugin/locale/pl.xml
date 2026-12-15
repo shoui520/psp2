@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8E721668" src="Jeśli zablokujesz tego gracza, nie będzie już można otrzymywać od niego wiadomości.&#xA;Czy chcesz kontynuować?" />
+  <string id="0x0CF0F42C" src="Jeśli zablokujesz tego gracza, zostanie on usunięty ze znajomych. Nie będzie można już otrzymywać wiadomości od tego gracza.&#xA;Czy chcesz kontynuować?" />
+  <string id="0x7ADF35E4" src="Problem zostanie zgłoszony Sony Interactive Entertainment.&#xA;Pamiętaj, że złożenie fałszywego zgłoszenia może spowodować zablokowanie Twojego konta Sony Entertainment Network lub tymczasowe zawieszenie dostępu do sieci PlayStation™Network.&#xA;&#xA;Uważnie przeczytaj podane informacje i wybierz [OK]." />
+  <string id="0x4B8DC85E" src="Nie można zablokować." />
+  <string id="0x78A2D8E3" src="Nie można zablokować większej liczby graczy." />
+  <string id="msg_from" src="Od" />
+  <string id="0xB332D6A7" src="Możesz zgłosić firmie Sony Interactive Entertainment (&quot;SIE&quot;) zachowanie użytkownika, które jest niezgodne z Warunkami świadczenia usługi w sieci PlayStation™Network oraz Umową użytkownika. Jeśli użytkownik nie narusza Kodeksu postępowania dla członków społeczności, który został zawarty w Warunkach świadczenia usługi w sieci PlayStation™Network oraz Umowie użytkownika, nie należy zgłaszać zażalenia. Jeśli zostanie zgłoszone zażalenie, którego nie będzie można uzasadnić, może się to wiązać z zablokowaniem konta Sony Entertainment Network lub tymczasowym zawieszeniem dostępu do sieci PlayStation™Network. Firma SIE nie ujawnia użytkownikom stanu ani decyzji dotyczących poszczególnych zażaleń." />
+  <string id="0xE37B2EBD" src="* Wszystkie pliki dołączone do wiadomości również zostaną przesłane do firmy SIE." />
+  <string id="0xE2971D26" src="Zawartość dla osób dorosłych - przemoc" />
+  <string id="0x78063ED0" src="Podszywanie się pod pracowników/moderatorów firmy SIE" />
+  <string id="0x9DE3773C" src="Podszywanie się pod innego użytkownika" />
+  <string id="0x87E6FAC1" src="Nieodpowiedni identyfikator internetowy" />
+  <string id="0xAFC0895E" src="Nagabywanie o udzielenie informacji dotyczących sieci Sony Entertainment Network lub danych osobistych" />
+  <string id="0x5958D05D" src="Zawartość dla osób dorosłych - treść erotyczna" />
+  <string id="0x4B48FADE" src="Zawartość dla osób dorosłych - narkotyki" />
+  <string id="0x93EE28EE" src="Zawartość obraźliwa - przekleństwa lub wulgaryzmy" />
+  <string id="0x0BC66AE0" src="Zawartość obraźliwa - dyskryminacja (płciowa, rasowa, etniczna, religijna)" />
+  <string id="0x409EC58D" src="Wymuszanie/nękanie" />
+  <string id="0x3C10B2CF" src="Reklamowanie" />
+  <string id="0xE7954BD9" src="Zniesławianie" />
+  <string id="0x8AA9E346" src="Naruszanie praw autorskich" />
+  <string id="0xDDA742F6" src="Zgłoszenie zostało przesłane do Sony Interactive Entertainment." />
+  <string id="0x130C411B" src="Zgłoszenie zostało przesłane do Sony Interactive Entertainment.&#xA;&#xA;Czy chcesz zablokować użytkownika %1?" />
+  <string id="0x55DCBF44" src="Polityka prywatności/Warunki świadczenia usługi" />
+  <string id="0xA1752B6E" src="Nie można znaleźć identyfikatora internetowego." />
+  <string id="0xB6B8BFBB" src="Wybierz" />
+  <string id="msg_reason" src="Powód" />
+  <string id="msg_received" src="Odebrane" />
+  <string id="msg_report_vb" src="Zgłoś" />
+  <string id="0x77E106CA" src="Wybierz powód zażalenie." />
+</stringset>

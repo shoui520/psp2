@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD7857D27" src="モバイルネットワークで接続しています。&#xA;情報の読み込みや表示に時間がかかる場合があります。" />
+  <string id="msg_accessibility" src="アクセシビリティ" />
+  <string id="msg_advanced_settings" src="詳細設定" />
+  <string id="msg_audio_language" src="音声言語" />
+  <string id="msg_audio_options" src="音声切り替え" />
+  <string id="msg_back" src="戻る" />
+  <string id="msg_black" src="黒" />
+  <string id="msg_blue" src="青" />
+  <string id="msg_cc_captions" src="キャプション" />
+  <string id="msg_cc_captions_background_color" src="背景の色" />
+  <string id="msg_cc_captions_background_opacity" src="背景の不透明度" />
+  <string id="msg_cc_captions_window_color" src="ウィンドウの色" />
+  <string id="msg_cc_captions_window_opacity" src="ウィンドウの不透明度" />
+  <string id="msg_cc_characters" src="文字" />
+  <string id="msg_cc_characters_color" src="色" />
+  <string id="msg_cc_characters_edge" src="輪郭" />
+  <string id="msg_cc_characters_edge_color" src="輪郭の色" />
+  <string id="msg_cc_characters_font" src="フォント" />
+  <string id="msg_cc_characters_opacity" src="不透明度" />
+  <string id="msg_cc_characters_size" src="サイズ" />
+  <string id="msg_cc_edge_depressed" src="沈み込んだ" />
+  <string id="msg_cc_edge_drop_shadowed" src="影付き" />
+  <string id="msg_cc_edge_none" src="なし" />
+  <string id="msg_cc_edge_raised" src="盛り上がった" />
+  <string id="msg_cc_edge_uniform" src="平面" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="msg_change_device" src="機器を変更する" />
+  <string id="msg_chapter" src="チャプター" />
+  <string id="msg_chapter_variable" src="チャプター %1" />
+  <string id="msg_closed_captioning" src="クローズドキャプション" />
+  <string id="msg_continuous_playback" src="連続再生" />
+  <string id="msg_cyan" src="シアン" />
+  <string id="msg_default" src="オリジナル" />
+  <string id="msg_deinterlace_method" src="インターレース解除法" />
+  <string id="msg_display_cc_content_specified" src="コンテンツが指定したとおりにクローズドキャプションを表示する" />
+  <string id="msg_display_content_specified" src="コンテンツが指定したとおりに字幕を表示する" />
+  <string id="msg_enter_passcode_media_forwarding" src="メディア転送を許可するためのPS TVのパスコードを入力してください。" />
+  <string id="msg_error_connection_systemtv_disconnect" src="PS TVとの接続が切断されました。" />
+  <string id="0xC21E9549" src="著作権保護されたビデオはメディア転送できません。" />
+  <string id="0xAEBC67BB" src="このアドレスのビデオはありません。" />
+  <string id="msg_error_no_mc" src="メモリーカードが入っていません。" />
+  <string id="msg_error_no_systemtv_found" src="PS TVが見つかりません。" />
+  <string id="msg_error_passcode_incorrect" src="パスコードが間違っています。" />
+  <string id="0xF2A45467" src="メモリーカードの空き容量が不足しています。&#xA;このビデオを再生するには、%1以上の空き容量を用意する必要があります。&#xA;&#xA;ただし、他のビデオは再生できるかもしれません。" />
+  <string id="0x8E752F7F" src="このビデオは再生できません。" />
+  <string id="msg_error_transport_play" src="PS TVで再生できませんでした。" />
+  <string id="msg_error_transport_play_application_in_use" src="PS TVで再生できませんでした。&#xA;PS TVでアプリケーションを使用中です。" />
+  <string id="0x324089F4" src="PS TVで再生できませんでした。&#xA;PS TVに[%1]がインストールされていません。" />
+  <string id="msg_error_transport_play_not_registered" src="PS TVで再生できませんでした。&#xA;本機と接続している機器をPS TVに登録する必要があります。PS TVのホーム画面で[コンテンツ管理]を始めて、本機と接続している機器を選んでください。" />
+  <string id="0x4DCE4F15" src="PS TVの[%1]をアップデートしてください。" />
+  <string id="msg_error_transport_update_system_software_necessary" src="PS TVのシステムソフトウェアをアップデートしてください。" />
+  <string id="0x9DEBE345" src="フォント %1" />
+  <string id="msg_green" src="緑" />
+  <string id="msg_interval_1min" src="1分間隔" />
+  <string id="msg_interval_min" src="%1分間隔" />
+  <string id="msg_interval_sec" src="%1秒間隔" />
+  <string id="msg_language_cn" src="中国語" />
+  <string id="msg_language_de" src="ドイツ語" />
+  <string id="msg_language_dk" src="デンマーク語" />
+  <string id="msg_language_en" src="英語" />
+  <string id="msg_language_es" src="スペイン語" />
+  <string id="msg_language_fi" src="フィンランド語" />
+  <string id="msg_language_fr" src="フランス語" />
+  <string id="msg_language_it" src="イタリア語" />
+  <string id="msg_language_jp" src="日本語" />
+  <string id="msg_language_kr" src="韓国語" />
+  <string id="msg_language_nl" src="オランダ語" />
+  <string id="msg_language_no" src="ノルウェー語" />
+  <string id="msg_language_pl" src="ポーランド語" />
+  <string id="msg_language_pt" src="ポルトガル語" />
+  <string id="msg_language_ru" src="ロシア語" />
+  <string id="msg_language_se" src="スウェーデン語" />
+  <string id="msg_language_tr" src="トルコ語" />
+  <string id="msg_left" src="左" />
+  <string id="0x0B76E8C3" src="左 + 右" />
+  <string id="msg_magenta" src="マゼンタ" />
+  <string id="msg_my_language_preference" src="いつも使う言語の設定" />
+  <string id="msg_normal" src="ノーマル" />
+  <string id="msg_off" src="オフ" />
+  <string id="msg_original" src="オリジナル" />
+  <string id="0x67E1BE95" src="PS TVでメディアを再生しています。" />
+  <string id="msg_red" src="赤" />
+  <string id="msg_repeat" src="リピート" />
+  <string id="msg_reset_vb" src="リセット" />
+  <string id="msg_right" src="右" />
+  <string id="msg_scene_search" src="シーンサーチ" />
+  <string id="msg_screen_mode" src="画面モード" />
+  <string id="msg_settings" src="設定" />
+  <string id="msg_show_closed_captioning" src="クローズドキャプションを表示する" />
+  <string id="msg_skip_lr_buttons" src="L/Rボタンでスキップする" />
+  <string id="msg_subtitle_language" src="字幕言語" />
+  <string id="msg_subtitle_settings" src="字幕設定" />
+  <string id="msg_teleport_close_following_application_conf" src="この操作をするために、PS TVで使用中の以下のアプリケーションを終了します。&#xA;よろしいですか？" />
+  <string id="msg_type_variable" src="タイプ %1" />
+  <string id="msg_variable_percent" src="%1%%" />
+  <string id="0xB48942BE" src="%1 秒" />
+  <string id="msg_video_language_setting_info" src="設定した言語がビデオにない場合は、そのビデオにある言語で再生を始めます。" />
+  <string id="msg_volume" src="音量" />
+  <string id="msg_white" src="白" />
+  <string id="msg_yellow" src="黄" />
+  <string id="msg_zoom" src="ズーム" />
+</stringset>

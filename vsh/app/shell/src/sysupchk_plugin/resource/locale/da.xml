@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xE279F399" src="Nuværende version:" />
+  <string id="msg_system_software_update_required" src="Du skal opdatere systemsoftwaren." />
+  <string id="0x6B6BD4E3" src="Du skal opdatere systemsoftwaren til version %1 eller nyere." />
+  <string id="msg_system_system_software_update_required" src="Du skal opdatere systemsoftwaren til systemet." />
+  <string id="msg_update_system_software" src="Opdater systemsoftware" />
+</stringset>

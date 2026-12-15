@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x50BD1388" src="Adicionar a contacto existente" />
+  <string id="0xD5D93582" src="Adicionar novo contacto" />
+  <string id="msg_bcc" src="bcc" />
+  <string id="0x61730501" src="* Não foi possível receber alguns ficheiros." />
+  <string id="msg_cc" src="cc" />
+  <string id="msg_create_message" src="Criar mensagem" />
+  <string id="0x5DBF3BA7" src="Criar mensagem utilizando o correio eletrónico" />
+  <string id="msg_delete_this_message_conf" src="Esta mensagem será eliminada." />
+  <string id="msg_do_not_save" src="Não guardar" />
+  <string id="msg_email" src="Correio eletrónico" />
+  <string id="msg_error_delete_this_message" src="Não foi possível eliminar esta mensagem." />
+  <string id="msg_error_display_message_size_over" src="Não é possível apresentar todas as informações.&#xA;A mensagem é demasiado longa." />
+  <string id="msg_error_incorrect_information_email_address" src="As informações introduzidas não estão corretas.&#xA;Verifique se introduziu o endereço de correio eletrónico correto." />
+  <string id="msg_error_message_attachment_number_over" src="Apenas pode anexar até %1 ficheiros a uma mensagem." />
+  <string id="msg_error_message_file_size_over" src="O ficheiro anexado é demasiado grande." />
+  <string id="msg_error_save" src="Não foi possível guardar." />
+  <string id="msg_error_unsupported_file" src="Este ficheiro não é compatível com este sistema." />
+  <string id="msg_forward" src="Reencaminhar" />
+  <string id="msg_from" src="De" />
+  <string id="0xC05DFE5E" src="Esta mensagem será movida para a pasta [A receber].&#xA;Pretende continuar?" />
+  <string id="msg_quoted_notes" src="A %1, %2 escreveu:" />
+  <string id="msg_reply" src="Responder" />
+  <string id="msg_reply_all" src="Responder a todos" />
+  <string id="msg_save_draft_message_conf" src="Pretende guardar a mensagem que está a criar?" />
+  <string id="msg_save_vb" src="Guardar" />
+  <string id="msg_saving_pls_wait" src="A guardar...&#xA;Por favor, aguarde." />
+  <string id="msg_select_image" src="Selecione imagem" />
+  <string id="msg_subject" src="Assunto" />
+  <string id="msg_take_photo" src="Tire fotografia" />
+  <string id="msg_to" src="Para" />
+  <string id="msg_view_vb" src="Visualizar" />
+</stringset>

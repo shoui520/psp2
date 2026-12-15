@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Yardım" />
+  <string id="msg_near_check_mark" src="Çentik İşareti" />
+  <string id="0xF94F303E" src="&quot;!&quot; İşareti" />
+  <string id="0x3F4EEDC6" src="Arkadaş Çizelgesi" />
+  <string id="msg_near_game_icon" src="Oyun İkonu" />
+  <string id="msg_near_heart_mark" src="Kalp İşareti" />
+  <string id="0x94F8FAC5" src="Sahip olduğun oyunların yanında görüntülenir." />
+  <string id="0x8E508330" src="İlk kez keşfettiğin oyunların yanında görüntülenir." />
+  <string id="0xDD88C089" src="Arkadaşlarının hangi oyunları oynadıklarını gösteren bir çizelge." />
+  <string id="0x79CB3FA4" src="Oyuncuların Sesi ekranını görmek için tıkla." />
+  <string id="0x6191C5C1" src="Yüksek Cazibe Seviyesi'ne sahip oyunların yanında görüntülenir." />
+  <string id="0xFEA5A8E2" src="Yolda Radarı ekranında görüntülenen konumlarda hangi oyunların oynandığını gösteren bir çizelge." />
+  <string id="0xD858E0CD" src="Şu an bu oyunu oynayan arkadaşlarının bir listesini görmek için tıkla." />
+  <string id="0xA7536C22" src="Bulunduğun konumlarda hangi oyunların oynandığını gösteren bir çizelge." />
+  <string id="0x41997C70" src="Oyunları, Cazibe Seviyeleri'ne göre sıralamak için tıkla." />
+  <string id="0x8184DBD5" src="Oyunları, onları oynayan insan sayısına göre sıralamak içi tıkla." />
+  <string id="0x2E76C2BC" src="Oyunları, onları oynayan arkadaşlarının sayısına göre sıralamak için tıkla." />
+  <string id="0x4E1BE289" src="Oyuncu sayısı önemli ölçüde artmış oyunların yanında görüntülenir." />
+  <string id="0x3F408157" src="Sıralamada yukarıya çıkmış oyunların yanında görüntülenir." />
+  <string id="0x0F0966E7" src="Oynayan Arkadaşların" />
+  <string id="msg_near_sort_by_buzz_rating" src="Cazibe Seviyesi'ne göre sırala" />
+  <string id="0xB600331C" src="Popülerliğe göre sırala" />
+  <string id="0xA8555522" src="Oynayan Arkadaş Sayısına göre sırala" />
+  <string id="0x7DED3C32" src="Yerel Çizelge" />
+  <string id="0x23E569EF" src="Yolda Çizelgesi" />
+  <string id="0x243F4F8D" src="Yukarı İşareti" />
+</stringset>

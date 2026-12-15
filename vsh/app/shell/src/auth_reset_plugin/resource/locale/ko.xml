@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_forgot_your_passcode" src="비밀번호를 잊으셨나요?" />
+  <string id="msg_restore_system" src="본 기기를 초기화하기" />
+  <string id="msg_restore_system_conf" src="설정이 초기값으로 돌아가고 본체 메모리의 모든 데이터가 삭제됩니다.&#xA;정말 계속하시겠습니까?" />
+  <string id="msg_restored_restart_system" src="초기화했습니다.&#xA;본 기기를 재기동합니다." />
+  <string id="msg_restoring_notice" src="초기화 중입니다...&#xA;전원을 끄지 마십시오." />
+  <string id="0x2EFA0C22" src="비밀번호를 잊으신 경우 화면잠금을 해제하시려면 본 기기를 초기화해야 합니다." />
+  <string id="0xAD2E8AB4" src="화면잠금을 해제할 수 없습니다.&#xA;잠시 후 다시 시도해 주십시오." />
+</stringset>

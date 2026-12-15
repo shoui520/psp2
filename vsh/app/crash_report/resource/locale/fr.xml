@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xF0AAFC73" src="Veuillez expliquer le problème (facultatif)" />
+  <string id="0x90AB7CD7" src="Sony Interactive Entertainment (&quot;SIE&quot;) souhaiterait recueillir le rapport d'erreurs concernant le problème logiciel que ce système a rencontré.&#xA;Ce rapport présente des informations sur l'utilisation de ce système et sur vos données matérielles et logicielles. Il peut également inclure des informations personnelles telles que vos informations de compte Sony Entertainment Network, le contenu sauvegardé sur ce système et votre adresse e-mail, si ces informations étaient utilisées par ce système lorsque le problème est survenu.&#xA;Le rapport d'erreurs ne sera utilisé que par SIE et par les développeurs du logiciel utilisé pour améliorer la qualité des produits et services." />
+  <string id="0x1DECDF47" src="Si vous voulez envoyer le rapport de cette erreur à Sony Interactive Entertainment, lisez attentivement les informations suivantes, puis sélectionnez [OK]." />
+  <string id="0xFD98F2D1" src="Voulez-vous envoyer le rapport de cette erreur à Sony Interactive Entertainment ?" />
+  <string id="msg_error_occurred_following_application" src="Une erreur est survenue dans l'application suivante." />
+  <string id="msg_error_occurred_system_software" src="Le logiciel système a rencontré une erreur." />
+  <string id="msg_minutes_left_variable" src="%1 minutes restantes" />
+  <string id="msg_report_error" src="Signaler cette erreur" />
+  <string id="0xBC4F1D39" src="Le rapport a été envoyé.&#xA;Merci pour votre coopération." />
+  <string id="msg_seconds_left_variable" src="%1 secondes restantes" />
+</stringset>

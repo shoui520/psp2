@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="接受" />
+  <string id="msg_anyone" src="任何人" />
+  <string id="msg_blocked" src="已封锁。" />
+  <string id="0xC00ED735" src="封锁中的玩家" />
+  <string id="msg_clear_history" src="清除历史记录" />
+  <string id="msg_clear_history_conf" src="将清除历史记录。" />
+  <string id="msg_delete_all" src="全部删除" />
+  <string id="msg_details" src="详细信息" />
+  <string id="msg_do_not_share2" src="不公开" />
+  <string id="msg_error_application_signin_required" src="若要使用此应用程序，需登陆 PlayStation™Network。" />
+  <string id="0x5B08C8FB" src="无法显示更多页面。" />
+  <string id="msg_friend_requests" src="加为朋友请求" />
+  <string id="msg_friends" src="朋友" />
+  <string id="msg_friends_of_friends" src="朋友的朋友" />
+  <string id="msg_friends_only" src="仅限朋友" />
+  <string id="0x3A9E0B1C" src="添加为朋友后，可与任何地方的其他玩家一起游玩游戏。此外，朋友还可互相发送信息或比较奖杯。&#xA;注册PlayStation™Network尽享朋友功能。" />
+  <string id="msg_no_friends" src="没有任何朋友。" />
+  <string id="0xB43A8290" src="添加为朋友后，可与任何地方的其他玩家一起游玩游戏。此外，朋友还可互相发送信息或比较奖杯。" />
+  <string id="msg_no_history" src="没有历史记录。" />
+  <string id="msg_no_players" src="没有玩家。" />
+  <string id="0x75F6D671" src="一起游玩的历史记录中没有任何玩家。" />
+  <string id="msg_open_vb" src="打开" />
+  <string id="msg_played" src="游玩日" />
+  <string id="0xA1C23453" src="请注册PlayStation™Network。" />
+  <string id="0x59CAB969" src="最多可选择%1名玩家。" />
+  <string id="msg_send_friend_request" src="发送加为朋友请求" />
+  <string id="msg_share_range" src="公开范围：" />
+  <string id="msg_shared_play_history" src="一起游玩的历史记录" />
+  <string id="msg_sign_in" src="登陆" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="等待朋友回应。" />
+  <string id="msg_with_note" src="附加留言" />
+  <string id="msg_you_have_friend_requests" src="收到加为朋友的请求。" />
+</stringset>

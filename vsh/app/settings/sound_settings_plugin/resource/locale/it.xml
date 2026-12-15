@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="Dopo %1 minuti" />
+  <string id="msg_automatic" src="Automatico" />
+  <string id="msg_automatic_recommended" src="Automatica (consigliata)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="Limita il livello massimo del volume per le cuffie. Contribuisce a ridurre la quantità di suono proveniente dalle cuffie come pure il rischio di non sentire quello che accade intorno." />
+  <string id="0x081156BE" src="[AVLS] sarà spento.&#xA;Per evitare possibili danni all'udito, non ascoltare a livelli di volume elevato per periodi prolungati. Dopo %1 ore di riproduzione audio, [AVLS] verrà acceso automaticamente." />
+  <string id="msg_brightness" src="Luminosità" />
+  <string id="0xD9C87BDD" src="Il sistema chiuderà tutte le applicazioni in uso per rispecchiare le modifiche apportate alle impostazioni.&#xA;Vuoi continuare?" />
+  <string id="msg_display_area_settings" src="Impostazioni area di visualizzazione" />
+  <string id="msg_display_area_settings_guide" src="Le schermate del sistema saranno visualizzate nell'area all'interno del riquadro.&#xA;&#xA;Regola l'area per adattarla allo schermo della TV." />
+  <string id="msg_enter" src="Invio" />
+  <string id="msg_full_rgb" src="Completa" />
+  <string id="msg_limited" src="Limitata" />
+  <string id="msg_mute_automatically" src="Disattiva audio automaticamente" />
+  <string id="msg_mute_automatically_info" src="Disattiva l'audio degli altoparlanti del sistema quando le cuffie sono disconnesse dal jack cuffie. Per riattivare l'audio, premi il tasto VOL." />
+  <string id="msg_off" src="Disattivato" />
+  <string id="msg_resolution" src="Risoluzione" />
+  <string id="msg_rgb_range" src="Intervallo RGB" />
+  <string id="msg_rgb_range_info" src="Imposta l'intervallo RGB. Modifica questa impostazione solo quando usi un dispositivo HDMI che non invia correttamente le informazioni dell'intervallo RGB." />
+  <string id="0xEBC1859B" src="Riduci" />
+  <string id="0x496E7D63" src="Ingrandisci" />
+  <string id="msg_sound_display" src="Audio e schermo" />
+  <string id="msg_start_screensaver" src="Avvia salvaschermo" />
+  <string id="msg_system_music" src="Musica di sistema" />
+</stringset>

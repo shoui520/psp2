@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x5BD44424" src="Automatisk nedladdning av spelgods-inställningar" />
+  <string id="0x0976BE9D" src="Starta automatiskt-inställningen är avstängd. Du kan aktivera denna inställning via Inställningar på startskärmen." />
+  <string id="0x235C0A95" src="Välj vilka spel du inte vill dela information om." />
+  <string id="0xF8FB90F7" src="Avståndsenhet" />
+  <string id="0x03364294" src="Spelgodsinställningar" />
+  <string id="msg_near_loading_map" src="Laddar karta ..." />
+  <string id="0x0D3EB8F0" src="Om du aktiverar det här alternativet kommer &quot;near&quot; automatiskt att hämta dina platsdata med jämna mellanrum. &quot;near&quot; kommer att hämta dina platsdata även när programmet inte körs. Den platsdata som hämtats kommer att laddas upp nästa gång du uppdaterar." />
+  <string id="0xCD672D3E" src="Om du delar ditt Online-ID kommer information som till exempel platsdata och vilka spel du har spelat att delas med andra spelare. Du kan även hitta kompisar i närheten och dela spelgods med andra spelare. Du kan välja information som inte ska delas i [Privata spel] och [Privata zoner].&#xA;Om du stänger av den här inställningen skickas information som till exempel platsdata och vilka spel du har spelat till servern, men ditt Online-ID delas inte." />
+  <string id="0x1538D3C7" src="Återaktiverar handledningen för alla skärmar." />
+  <string id="0x88F290A1" src="Om den här inställningen är aktiverad kommer du endast att upptäcka spelgods för spel du har spelat. &#xA;Du kommer inte längre att upptäcka spelgods för spel du inte har spelat." />
+  <string id="0x0AED6CB1" src="Visa handledningen igen" />
+  <string id="0xED3F8418" src="Upptäck endast spelgods för spel du har spelat." />
+  <string id="0xE17AA1A5" src="Om du raderar alla dina &quot;near&quot;-data kommer spelgods som du har upptäckt, data om människor som du har träffat samt tabelldata att raderas." />
+  <string id="0x78AC1514" src="Radera alla &quot;near&quot;-data" />
+  <string id="0x09FE0899" src="Välj vilka titlar som du automatiskt vill ladda ned spelgods till." />
+  <string id="0x6B897273" src="Ett fel inträffade när handledningen skulle återaktiveras." />
+  <string id="0x9C457994" src="Handledningen har återaktiverats." />
+  <string id="0x6E40B6FA" src="Tillåt att &quot;near&quot; använder dina platsdata" />
+  <string id="0x281682EC" src="Tillåt att PS Vita-systemet använder dina platsdata" />
+</stringset>

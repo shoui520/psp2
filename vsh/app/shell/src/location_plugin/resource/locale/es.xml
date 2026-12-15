@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x914564A1" src="¿Quieres permitir que esta aplicación use datos de ubicación?" />
+  <string id="0x10601D30" src="El uso de datos de ubicación no está permitido por restricciones de edad." />
+  <string id="0x5AAF0082" src="El uso de datos de ubicación no está permitido en tu país/región." />
+  <string id="0xE1FE3C09" src="El uso de datos de ubicación no está permitido por los ajustes de control paterno." />
+  <string id="0x0D3148F7" src="Esta función no se puede utilizar con este sistema." />
+  <string id="msg_error_this_service_unavailable_your_country" src="El servicio no está disponible en tu país/región." />
+  <string id="msg_location_data" src="Datos de ubicación" />
+  <string id="0xA1D4342B" src="Para usar los datos de ubicación, ve a la pantalla de inicio y selecciona [Ajustes] &gt; [Datos de ubicación] y activa [Usar datos de ubicación].&#xA;¿Quieres cambiar este ajuste ahora?" />
+  <string id="0xDF706CAA" src="Puedes cambiar este ajuste si vas a la pantalla de inicio y seleccionas [Ajustes] &gt; [Datos de ubicación]." />
+  <string id="msg_no" src="No" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_this_application_location_data_guide" src="Esta aplicación usa datos de ubicación." />
+  <string id="msg_yes" src="Sí" />
+</stringset>

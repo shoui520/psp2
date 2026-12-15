@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_close_following_application" src="Folgende Anwendung wird geschlossen." />
+  <string id="0x1B884F44" src="Es gibt keine gespeicherten Daten, die mit dieser Anwendung verwendet werden können.&#xA;Um gespeicherte Daten von einer PS Vita-Karte zu verwenden, wähle auf dem LiveArea™-Bildschirm das Symbol zum Importieren gespeicherter Daten aus." />
+  <string id="0xF022D7C1" src="Um diesen Vorgang auszuführen, stecke eine Speicherkarte in dieses System ein." />
+  <string id="0x9A7F2947" src="Um gespeicherte Daten aus anderen Anwendungen zu verwenden, stecke eine Speicherkarte in dieses System ein." />
+  <string id="0x96F41016" src="Die PS Vita-Karte wurde entfernt." />
+  <string id="0x11B4B2CB" src="Importiert:" />
+  <string id="0xE09B09FE" src="Auf der Speicherkarte sind zuvor importierte gespeicherte Daten von einer anderen Anwendung vorhanden.&#xA;Das System überschreibt die folgenden gespeicherten Daten.&#xA;Möchtest du fortfahren?" />
+  <string id="0xF5D58B09" src="Importiert ...&#xA;Warte bitte." />
+  <string id="msg_mc_full_variable_freespace" src="Nicht genügend freier Speicherplatz auf der Speicherkarte.&#xA;Es werden mindestens %1 mehr Speicherplatz benötigt." />
+  <string id="0xF427480D" src="Bitte stecke die PS Vita-Karte mit dieser Anwendung ein." />
+  <string id="0x6212544A" src="Es konnten keine gespeicherten Daten auf der PS Vita-Karte gefunden werden, die mit dieser Anwendung verwendet werden können." />
+  <string id="0xBEACCC29" src="Gespeicherte Daten aus einer anderen Anwendung können jetzt verwendet werden.&#xA;Starte diese Anwendung." />
+  <string id="0xA32DECCC" src="Auf der PS Vita-Karte wurden gespeicherte Daten gefunden, die mit dieser Anwendung verwendet werden können.&#xA;Möchtest du die gespeicherten Daten importieren?" />
+  <string id="0x9C9F529B" src="Diese Anwendung kann gespeicherte Daten von anderen Anwendungen verwenden." />
+  <string id="0xD9D6CCDA" src="* Wenn sich die gespeicherten Daten, die verwendet werden sollen, auf einer PS Vita-Karte befinden, stecke die PS Vita-Karte ein und wähle dann [OK] aus." />
+</stringset>

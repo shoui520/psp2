@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x63D6EAFD" src="Het batterijniveau voor controller %1 is laag." />
+  <string id="msg_enter_current_passcode" src="Voer je huidige toegangscode in." />
+  <string id="0x9259FDD8" src="Voer de toegangscode in voor ouderlijk toezicht." />
+  <string id="0xBAAA38F8" src="Voer de toegangscode in voor het deblokkeren van het scherm." />
+  <string id="msg_error_passcode_incorrect" src="De toegangscode is incorrect." />
+  <string id="0xA07755BF" src="De toegangscode is incorrect.&#xA;Voer deze opnieuw in.&#xA;(Aantal keren resterend: %1)" />
+  <string id="0x4BA5296B" src="Je kunt het scherm deblokkeren nadat een bepaalde tijd is gepasseerd.&#xA;Probeer het later opnieuw a.u.b." />
+  <string id="msg_error_passcode_mismatch" src="De toegangscodes komen niet overeen." />
+  <string id="0x13BD7346" src="Kan niet nog meer voeding aan het USB-apparaat leveren.&#xA;Verbreek de verbinding met het USB-apparaat." />
+  <string id="0x816BA07F" src="Dit systeem is te warm en wordt naar de stand-bymodus overgeschakeld." />
+  <string id="msg_power_off" src="Uitschakelen" />
+  <string id="0x544D19AA" src="Alle applicaties worden gesloten en het systeem wordt uitgeschakeld. Selecteer dit voordat je het netsnoer verwijdert.&#xA;&#xA;Druk op de activeringstoets om het systeem weer in te schakelen de volgende keer dat je het gebruikt." />
+  <string id="msg_press_ps_button" src="Druk op de PS-toets." />
+  <string id="msg_reenter_new_passcode" src="Voer je nieuwe toegangscode opnieuw in." />
+  <string id="msg_reenter_passcode" src="Voer je toegangscode opnieuw in." />
+  <string id="msg_set_new_passcode" src="Stel een nieuwe toegangscode in." />
+  <string id="msg_set_pc_passcode" src="Stel een toegangscode voor ouderlijk toezicht in." />
+  <string id="msg_set_unlock_screen_passcode" src="Stel een toegangscode voor het deblokkeren van het scherm in." />
+  <string id="msg_standby" src="Stand-by" />
+  <string id="0xB1894295" src="Je kunt dit systeem snel inschakelen de volgende keer dat je het gebruikt. Je kunt ook een draadloze controller opladen. Verwijder het netsnoer niet terwijl het systeem zich in de stand-bymodus bevindt.&#xA;&#xA;Druk op de PS-toets op de draadloze controller om het systeem weer in te schakelen." />
+  <string id="0xD826FADB" src="Dit apparaat wordt niet ondersteund." />
+  <string id="0xD38DFCDA" src="Kan niet meer draadloze controllers verbinden." />
+</stringset>

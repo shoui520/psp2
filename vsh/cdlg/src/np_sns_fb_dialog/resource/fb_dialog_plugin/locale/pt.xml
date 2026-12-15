@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow" src="Permitir" />
+  <string id="msg_do_not_allow" src="Não permitir" />
+  <string id="0xB6EC6B9B" src="As funcionalidades do Facebook já não estão disponíveis no sistema PS Vita ou no sistema PS TV." />
+  <string id="0x550F495B" src="A funcionalidade Facebook desta aplicação já não está disponível." />
+  <string id="0xCB616026" src="Não foi possível ligar ao servidor do Facebook.&#xA;Por favor, tente novamente mais tarde." />
+  <string id="msg_error_use_this_service_subaccount" src="A sua conta não permite usar esta funcionalidade." />
+  <string id="msg_facebook" src="Facebook" />
+  <string id="0x9256C1F4" src="&quot;%1&quot; está a pedir permissão para aceder às informações básicas no seu perfil do Facebook. Quer autorizar o acesso às informações básicas?&#xA;Se selecionar [Permitir], as aplicações que suportam o Facebook poderão aceder às suas informações básicas e apresentá-las a outros utilizadores nessas aplicações. As informações básicas incluem o seu nome, imagem de perfil, sexo, redes, ID de utilizador, lista de amigos e quaisquer outras informações que tenha partilhado com todos.&#xA;Para mudar esta definição mais tarde, vá ao ecrã de início e selecione [Definições] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Permitir acesso a partir das aplicações]." />
+  <string id="msg_fb_email" src="E-mail" />
+  <string id="0xFAC09E9B" src="O endereço de e-mail ou a palavra-passe não estão corretos." />
+  <string id="msg_fb_login" src="Iniciar sessão" />
+  <string id="0xBC990EBE" src="&quot;%1&quot; está a pedir permissão para aceder às informações básicas no seu perfil do Facebook.&#xA;Se iniciar a sessão no Facebook a partir deste ecrã, as aplicações que suportam o Facebook poderão aceder às suas informações básicas e apresentá-las a outros utilizadores nessas aplicações. As informações básicas incluem o seu nome, imagem de perfil, sexo, redes, ID de utilizador, lista de amigos e quaisquer outras informações que tenha partilhado com todos.&#xA;Para mudar esta definição mais tarde, vá ao ecrã de início e selecione [Definições] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Permitir acesso a partir das aplicações]." />
+  <string id="msg_fb_request_for_permission" src="Pedido de Permissão de Acesso" />
+  <string id="0x1979F4A8" src="&quot;%1&quot; está a pedir permissão para executar o seguinte:" />
+  <string id="0x301B1E2A" src="Se não tiver uma conta do Facebook, inscreva-se para uma conta em www.facebook.com utilizando um computador." />
+</stringset>

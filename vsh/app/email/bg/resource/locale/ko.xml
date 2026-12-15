@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_notification_new_message" src="새 메시지가 있습니다." />
+  <string id="msg_unread_message_one" src="1 통의 읽지 않은 메시지가 있습니다." />
+  <string id="msg_unread_message_variable" src="%1 통의 읽지 않은 메시지가 있습니다." />
+</stringset>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="coldboot_plugin" version="0.1" type="normal">
+  <pagetable>
+    <page id="0x9910C239">
+      <plane id="0xDC4832AC" style="style_plane_bg">
+        <layout_hint id="layout_horizontal" size="960, 544, 0" />
+      </plane>
+      <plane id="0x72492203" style="0xE75AAC25" texture="0x8CAD0F1F">
+        <layout_hint id="layout_horizontal" adjust="2, 2, 0" />
+      </plane>
+      <plane id="0x189D8E1A" style="0xE75AAC25" texture="0x4B8EB767">
+        <layout_hint id="layout_horizontal" adjust="2, 2, 0" />
+      </plane>
+      <text id="0x493F5E3A" style="0xDE775259">
+        <layout_hint id="layout_horizontal" size="720, 0, 0" adjust="0, 2, 0" />
+      </text>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane id="style_plane_bg" color="0, 0, 0, 1" planeobj="planeobj" />
+    <style_plane id="0xE75AAC25" color="1, 1, 1, 1" planeobj="planeobj">
+      <planeobj id="planeobj" scale_mode_x="1" scale_mode_y="1" />
+    </style_plane>
+    <style_text id="0xDE775259" color="1, 1, 1, 1" textobj="textobj">
+      <textobj id="textobj" align_x="1" font_size="32" word_wrap="1" />
+    </style_text>
+  </styletable>
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <texturetable>
+    <texture id="0x8CAD0F1F" type="texture/gim" src="texture/0x8CAD0F1F.gim" compress="on" />
+    <texture id="0x4B8EB767" type="texture/gim" src="texture/0x4B8EB767.gim" compress="on" />
+  </texturetable>
+</resource>

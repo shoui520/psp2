@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x12D2FCCA" src="Attiva il microfono.&#xA;Tieni premuto il tasto PS fino a visualizzare il menu rapido, quindi verifica che l'opzione [Disattiva microfono] sia deselezionata.&#xA;Inoltre, interrompi l'uso della funzione microfono nelle altre applicazioni." />
+  <string id="0x9E608CE0" src="Il microfono è disattivato.&#xA;Per usare il microfono, tieni premuto il tasto PS fino a visualizzare il menu rapido, quindi verifica che l'opzione [Disattiva microfono] sia deselezionata.&#xA;Inoltre, interrompi l'uso della funzione microfono nelle altre applicazioni." />
+  <string id="0x3B975349" src="È disponibile una nuova versione dell'applicazione.&#xA;Devi accedere di nuovo alla schermata LiveArea™ e aggiornare l'applicazione.&#xA;Puoi aggiornare l'applicazione usando l'icona di aggiornamento nella schermata LiveArea™." />
+  <string id="0xB639F7A7" src="Allontanati dalla fonte di interferenza o regola la bussola spostando il sistema come indicato qui sotto." />
+  <string id="0x16C20204" src="Download del file di aggiornamento dell'applicazione in corso...&#xA;Al termine del download, torna alla schermata LiveArea™ e aggiorna l'applicazione.&#xA;Puoi aggiornare l'applicazione usando l'icona di aggiornamento nella schermata LiveArea™." />
+  <string id="0x168C16F5" src="Impossibile continuare a usare l'applicazione.&#xA;Nessuna scheda di memoria inserita." />
+  <string id="0x5C2163B5" src="Impossibile guadagnare trofei.&#xA;Non puoi guadagnare trofei in questa applicazione." />
+  <string id="msg_error_no_mc" src="Nessuna scheda di memoria inserita." />
+  <string id="msg_error_no_microphone" src="Nessun microfono connesso." />
+  <string id="0x1F2B913E" src="Impossibile ottenere dati sulla posizione.&#xA;Connetti il sistema a Internet e seleziona [Riprova].&#xA;&#xA;Impossibile ottenere i dati sulla posizione in zone senza servizi di ricerca Wi-Fi." />
+  <string id="0xA249FC93" src="Impossibile ottenere dati sulla posizione.&#xA;Connetti il sistema a Internet o esci all'aperto dove l'interferenza è minima, quindi seleziona [Riprova].&#xA;L'ottenimento dei dati sulla posizione senza una connessione Internet potrebbe richiedere diversi minuti." />
+  <string id="0x8C381E9E" src="Impossibile ottenere dati sulla posizione.&#xA;Devi connettere il sistema a Internet o uscire all'aperto dove l'interferenza è minima.&#xA;L'ottenimento dei dati sulla posizione senza una connessione Internet potrebbe richiedere diversi minuti." />
+  <string id="0xA7BB34D9" src="Impossibile ottenere dati sulla posizione.&#xA;Devi connettere il sistema a Internet.&#xA;&#xA;Impossibile ottenere i dati sulla posizione in zone senza servizi di ricerca Wi-Fi." />
+  <string id="msg_error_save_content_db_over" src="Non puoi più salvare contenuto in [%1]." />
+  <string id="0xF9106F83" src="Impossibile salvare il file.&#xA;Spazio libero insufficiente sulla scheda di memoria. Per potere salvare l'avanzamento dell'applicazione, devono essere disponibili almeno %1 di spazio libero.&#xA;&#xA;Per creare spazio libero, premi il tasto PS per mettere in pausa l'applicazione, quindi elimina altre applicazioni o del contenuto." />
+  <string id="0x1AC16F95" src="Impossibile eseguire questa operazione.&#xA;Nessuna scheda di memoria inserita." />
+  <string id="0x7EBE715A" src="Per ottenere i dati sulla posizione, devi accedere alla schermata principale e selezionare [Impostazioni] &gt; [Rete] &gt; [Impostazioni Wi-Fi] e attivare [Wi-Fi]." />
+  <string id="0xBCCBBDC5" src="Per ottenere i dati sulla posizione, devi accedere alla schermata principale e selezionare [Impostazioni]&gt; [Rete] &gt; [Impostazioni Wi-Fi], attivare [Wi-Fi] e selezionare [Riprova]." />
+  <string id="msg_mc_full" src="Spazio libero insufficiente sulla scheda di memoria." />
+  <string id="0x5BCB9248" src="Spazio libero insufficiente sulla scheda di memoria.&#xA;Per continuare a usare l'applicazione, devono essere disponibili almeno %1 di spazio libero.&#xA;&#xA;Premi il tasto PS per mettere in pausa l'applicazione, quindi elimina altre applicazioni o del contenuto." />
+  <string id="0x6EBE5C6E" src="Le funzioni di rete per questa applicazione sono temporaneamente non disponibili.&#xA;&#xA;Saranno di nuovo disponibili per la data seguente." />
+  <string id="msg_network_feature_suspended_short" src="Le funzioni di rete per questa applicazione sono temporaneamente non disponibili." />
+  <string id="msg_obtaining_location_data" src="Ottenimento dati sulla posizione in corso...&#xA;Attendi." />
+  <string id="msg_photos" src="Foto" />
+  <string id="msg_retry_vb" src="Riprova" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="L'uso delle funzioni di chat e messaggistica di questa applicazione non è consentito per il tuo account." />
+  <string id="0x8F07A8DC" src="A causa dei limiti di età, non puoi usare le funzioni di PlayStation™Network in questa applicazione." />
+  <string id="0xE0B62D22" src="Non c'è ancora contenuto disponibile." />
+</stringset>

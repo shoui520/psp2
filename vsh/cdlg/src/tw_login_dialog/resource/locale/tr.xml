@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD191B101" src="Kullanıcı adı/e-posta veya şifre yanlış." />
+  <string id="0xCA7627CB" src="Giriş yap" />
+  <string id="0x2C95E14C" src="Twitter hesabınız yoksa, hesap oluşturmak için bilgisayar kullanarak twitter.com adresinden kaydolun." />
+  <string id="0x45175C47" src="Kullanıcı adı veya e-posta adresi" />
+  <string id="msg_twitter" src="Twitter" />
+</stringset>

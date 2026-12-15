@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_bookmark" src="Добавить закладку" />
+  <string id="msg_address" src="Адрес" />
+  <string id="0xEDE61DC4" src="Нажмите здесь для ввода адреса" />
+  <string id="0x1E9EDA3C" src="Выберите здесь для ввода адреса" />
+  <string id="msg_allow_cookie" src="Разрешить cookies" />
+  <string id="msg_back" src="Назад" />
+  <string id="msg_bookmarks" src="Закладки" />
+  <string id="0x87001029" src="Закрыть все окна" />
+  <string id="0xA012D3A5" src="Все окна будут закрыты." />
+  <string id="msg_clear_cache" src="Очистить кэш" />
+  <string id="msg_clear_cache_conf" src="Кэш-память будет очищена." />
+  <string id="msg_clear_history" src="Очистить хронологию" />
+  <string id="msg_clear_history_conf" src="Хронология будет очищена." />
+  <string id="msg_clear_search_history" src="Очистить историю поиска" />
+  <string id="msg_clear_search_history_conf" src="История поиска будет удалена." />
+  <string id="0xE575FEFD" src="Продолжить" />
+  <string id="msg_create_folder" src="Создать папку" />
+  <string id="0x548E79E8" src="Выбранные закладки будут удалены." />
+  <string id="msg_delete_cookies" src="Удалить cookies" />
+  <string id="msg_delete_cookies_conf" src="Все cookies будут удалены." />
+  <string id="msg_edit_vb" src="Изменить" />
+  <string id="msg_enable_flash_player" src="Включить Flash® Player" />
+  <string id="msg_enable_javascript" src="Включить JavaScript" />
+  <string id="0x49A4C525" src="Добавление дополнительных закладок невозможно." />
+  <string id="0x9C88E2D7" src="Не удалось очистить хронологию." />
+  <string id="0x1FB564E1" src="Невозможно создать дополнительные папки." />
+  <string id="0x70D19287" src="Не удалось удалить некоторые закладки." />
+  <string id="msg_error_display_page" src="Не удалось отобразить страницу." />
+  <string id="0x526227F6" src="Не удалось отобразить страницу.&#xA;Чтобы отобразить страницу, попробуйте закрыть следующее приложение." />
+  <string id="msg_error_save" src="Не удалось сохранить." />
+  <string id="msg_history" src="Хронология" />
+  <string id="msg_location" src="Местоположение" />
+  <string id="msg_name" src="Название" />
+  <string id="0x46D592C4" src="Если закрыть приложение, а затем запустить его повторно, настройка будет изменена." />
+  <string id="0xB8AD56AB" src="Закладки отсутствуют." />
+  <string id="msg_no_history" src="Хронология отсутствует." />
+  <string id="msg_open_in_new_window" src="Открыть в новом окне" />
+  <string id="msg_open_vb" src="Открыть" />
+  <string id="msg_pc_security" src="Безопасность" />
+  <string id="msg_save_image" src="Сохранить изображение" />
+  <string id="msg_search" src="Поиск" />
+  <string id="0x463731D1" src="Используется" />
+  <string id="msg_settings" src="Настройки" />
+  <string id="msg_share_on_twitter" src="Опубликовать в Twitter" />
+  <string id="msg_sort" src="Сортировка" />
+  <string id="msg_start_vb" src="Запуск" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_use_pointer" src="Использовать курсор" />
+  <string id="0xB4A12CEE" src="Если нажать кнопку L или R, касаясь экрана, под вашим пальцем будет отображен указатель. Когда вы отведете палец от экрана, место под указателем будет выбрано." />
+  <string id="msg_use_rear_touch_pad" src="Использовать заднюю сенсорную панель" />
+  <string id="msg_window" src="Окно" />
+</stringset>

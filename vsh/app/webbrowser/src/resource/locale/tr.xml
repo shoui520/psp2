@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_bookmark" src="Yer İmi Ekle" />
+  <string id="msg_address" src="Adres" />
+  <string id="0xEDE61DC4" src="Adres girmek için buraya dokunun" />
+  <string id="0x1E9EDA3C" src="Adres girmek için burayı seçin" />
+  <string id="msg_allow_cookie" src="Çerezlere İzin Ver" />
+  <string id="msg_back" src="Geri" />
+  <string id="msg_bookmarks" src="Yer İmleri" />
+  <string id="0x87001029" src="Tüm Pencereleri Kapat" />
+  <string id="0xA012D3A5" src="Tüm pencereler kapatılacak." />
+  <string id="msg_clear_cache" src="Önbelleği Temizle" />
+  <string id="msg_clear_cache_conf" src="Önbellek temizlenecek." />
+  <string id="msg_clear_history" src="Geçmişi Temizle" />
+  <string id="msg_clear_history_conf" src="Geçmiş temizlenecek." />
+  <string id="msg_clear_search_history" src="Arama Geçmişini Temizle" />
+  <string id="msg_clear_search_history_conf" src="Arama geçmişi temizlenecek." />
+  <string id="0xE575FEFD" src="Devam" />
+  <string id="msg_create_folder" src="Klasör Oluştur" />
+  <string id="0x548E79E8" src="Seçilen yer imleri silinecek." />
+  <string id="msg_delete_cookies" src="Çerezleri Sil" />
+  <string id="msg_delete_cookies_conf" src="Tüm çerezler silinecek." />
+  <string id="msg_edit_vb" src="Düzenle" />
+  <string id="msg_enable_flash_player" src="Flash® Player'ı Etkinleştir" />
+  <string id="msg_enable_javascript" src="JavaScript'i Etkinleştir" />
+  <string id="0x49A4C525" src="Başka yer imi eklenemiyor." />
+  <string id="0x9C88E2D7" src="Geçmiş temizlenemedi." />
+  <string id="0x1FB564E1" src="Daha fazla klasör oluşturulamaz." />
+  <string id="0x70D19287" src="Bazı yer imleri silinemedi." />
+  <string id="msg_error_display_page" src="Sayfa görüntülenemiyor." />
+  <string id="0x526227F6" src="Sayfa görüntülenemiyor.&#xA;Şu uygulamayı kapatarak sayfayı görüntülemeyi deneyin." />
+  <string id="msg_error_save" src="Kaydedilemedi." />
+  <string id="msg_history" src="Geçmiş" />
+  <string id="msg_location" src="Konum" />
+  <string id="msg_name" src="Ad" />
+  <string id="0x46D592C4" src="Ayarın değiştirilmesi için bu uygulamayı kapatıp yeniden başlatmanız gerekir." />
+  <string id="0xB8AD56AB" src="Yer imi yok." />
+  <string id="msg_no_history" src="Geçmiş bilgisi yok." />
+  <string id="msg_open_in_new_window" src="Yeni Pencerede Aç" />
+  <string id="msg_open_vb" src="Aç" />
+  <string id="msg_pc_security" src="Güvenlik" />
+  <string id="msg_save_image" src="Görüntüyü Kaydet" />
+  <string id="msg_search" src="Arama" />
+  <string id="0x463731D1" src="Kullanımda" />
+  <string id="msg_settings" src="Ayarlar" />
+  <string id="msg_share_on_twitter" src="Twitter'da Paylaş" />
+  <string id="msg_sort" src="Sırala" />
+  <string id="msg_start_vb" src="Başlat" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_use_pointer" src="İmleç Kullan" />
+  <string id="0xB4A12CEE" src="Ekrana dokunurken L ya da R düğmesine basarsanız, parmağınızın altında bir imleç görüntülenir. Parmağınızı ekrandan kaldırdığınızda, imlecin altındaki konum seçilir." />
+  <string id="msg_use_rear_touch_pad" src="Arka Dokunmatik Yüzeyi Kullan" />
+  <string id="msg_window" src="Pencere" />
+</stringset>

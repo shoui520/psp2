@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x67B1AD0F" src="Необходимо ввести от %1 до %2 символов." />
+  <string id="msg_system_update" src="Обновление системы" />
+</stringset>

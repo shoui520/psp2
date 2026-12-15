@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_apn" src="APN" />
+  <string id="msg_back" src="Back" />
+  <string id="msg_canceling" src="Canceling...&#xA;Please wait." />
+  <string id="msg_close_vb" src="Close" />
+  <string id="0x18CED72C" src="Connect to the Operator's Website" />
+  <string id="0x8847DEB2" src="Access to your account details" />
+  <string id="0xE98E892B" src="Go to AT&amp;T's Website" />
+  <string id="0xCBB24A2C" src="Go to Rogers Website" />
+  <string id="0x577EE702" src="To connect to the operator's website, you will be disconnected from the network you are now connected to.&#xA;Do you want to continue?" />
+  <string id="0x27BB2147" src="Connecting to the operator's website..." />
+  <string id="msg_enter_pin" src="Enter your PIN." />
+  <string id="0xFBFBA8E3" src="This application is not compatible with the SIM card that is currently inserted in this system.&#xA;To use this SIM card, go to the home screen and select [Settings] &gt; [Network] &gt; [Mobile Network Settings] &gt; [APN Settings] &gt; [Set Manually], and then enter the necessary items." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="Could not unlock the PIN.&#xA;Contact your mobile network operator." />
+  <string id="0x93F3312B" src="Could not connect to the operator's website.&#xA;Your renewal period may have been passed and your prepaid data plan may have been canceled. For details, refer to the operator's website using a PC." />
+  <string id="0x67BF8B17" src="[Mobile Network] is turned off." />
+  <string id="0x55BE9BF7" src="Could not find the access point." />
+  <string id="0xA48B2F66" src="No SIM card is inserted.&#xA;To use the mobile network, power off this system, insert the SIM card, and then restart this system." />
+  <string id="msg_error_pin_incorrect" src="The PIN is not correct.&#xA;Enter it again." />
+  <string id="msg_error_pin_locked_need_puk" src="The PIN is locked.&#xA;You must enter the Personal Unlocking Key (PUK) to unlock the PIN." />
+  <string id="0xF46A65A9" src="Could not set up to use the mobile network.&#xA;Try again in a location where you can receive the mobile network's signal." />
+  <string id="0xB903A54A" src="The SIM card inserted in your system is not compatible with this system.&#xA;&#xA;To use a mobile network, power off this system, insert a compatible SIM card, and then restart this system." />
+  <string id="0x8EB94336" src="Select your connection:" />
+  <string id="0x3EA0154A" src="You can set up your mobile network later." />
+  <string id="0x44D0F983" src="Do you want to connect to the mobile network operator's website so you can set up for use of the mobile network?" />
+  <string id="0x3E4CE1D1" src="With your PlayStation®Vita system, you can access PlayStation™Network, enhance gameplay and browse the Internet, all on the AT&amp;T Mobile Broadband Network.&#xA;Do you want to sign up for AT&amp;T Mobile Broadband service now?" />
+  <string id="0x33D0B25C" src="Choose the access point name (APN) for the mobile network you want to use." />
+  <string id="0x79356603" src="Connect" />
+  <string id="0xAF425C05" src="Do Not Connect" />
+  <string id="0xFCAF8766" src="Sign Up Later / Already Have a Plan" />
+  <string id="0x906A9696" src="Sign Up Now" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="0x211FF518" src="By connecting to the mobile network operator's website, you can view your mobile network usage status and view or change the details of your plan." />
+  <string id="0xDF03EE7C" src="By connecting to AT&amp;T's website, you can sign up for AT&amp;T DataConnect Pass session or view details of your rate plan." />
+  <string id="0xEC186A3B" src="Stay connected.&#xA;Activate Rogers connectivity on this system." />
+  <string id="0xE7AABE22" src="Mobile Network Operator" />
+  <string id="msg_next" src="Next" />
+  <string id="msg_power_off" src="Power Off" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0x87EC1EB4" src="With your PlayStation®Vita system, you can transfer data over a mobile network.&#xA;Select [Next] to enable the PS Vita system's mobile network feature." />
+  <string id="0xB4C8C319" src="With your PlayStation®Vita system, you can transfer data over a mobile network.&#xA;Setting up to use the mobile network..." />
+  <string id="msg_set_later" src="Set Later" />
+  <string id="0x35F4C5F6" src="It may take a few minutes before the mobile network is enabled.&#xA;Please wait a few minutes before trying to use the mobile network." />
+  <string id="msg_times_left_variable" src="Times Left: %1" />
+  <string id="msg_unknown" src="Unknown" />
+</stringset>

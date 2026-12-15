@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_vb" src="Annuleren" />
+  <string id="msg_canceling" src="Bezig met annuleren...&#xA;Een ogenblik geduld." />
+  <string id="msg_error_data_corrupted" src="De data zijn beschadigd." />
+  <string id="0x1F2B913E" src="Kan geen locatiedata verkrijgen.&#xA;U moet het PS Vita-systeem verbinden met internet.&#xA;&#xA;Het is niet mogelijk locatiedata te verkrijgen in gebieden zonder Wi-Fi-locatieservices." />
+  <string id="0xA249FC93" src="Kan geen locatiedata verkrijgen.&#xA;U moet het PS Vita-systeem verbinden met internet of ga naar buiten waar minimale interferentie is.&#xA;Zonder internetverbinding kan het enkele minuten duren tot er locatiedata zijn verkregen." />
+  <string id="msg_error_occurred" src="Er is een fout opgetreden." />
+  <string id="msg_error_this_service_closed" src="Deze service is niet meer beschikbaar." />
+  <string id="msg_error_this_service_maintenance" src="Momenteel vindt onderhoud plaats op deze service." />
+  <string id="msg_location_data" src="Locatiedata" />
+  <string id="0x7EBE715A" src="Om locatiedata te verkrijgen moet u naar het beginscherm gaan en [Instellingen] &gt; [Netwerk] &gt; [Wi-Fi-instellingen] selecteren en [Wi-Fi] inschakelen." />
+  <string id="msg_near_1_mile" src="1 mijl" />
+  <string id="0x4B2F6059" src="Je data is geüpload, maar de update van  is nog niet voltooid.&#xA;Weet je zeker dat je terug wilt naar de game?&#xA;Als je terugkeert naar je game voor de update van  is voltooid, kun je mogelijk geen nieuwe game-goodies of bijgewerkte data vinden." />
+  <string id="0x4CE3D41C" src="Vandaag afgelegde afstand" />
+  <string id="0xA1E6E987" src="Je bent afgemeld voor PSN℠.&#xA;Je moet je aanmelden om &quot;near&quot; te kunnen gebruiken." />
+  <string id="0xE0B6F62B" src="Je &quot;near&quot;-data zijn niet verwijderd. Start &quot;near&quot; en verwijder alle data. Wil je &quot;near&quot; starten?" />
+  <string id="0x8907CE0B" src="Je hebt &quot;near&quot; geen toestemming gegeven om je locatiedata te gebruiken.&#xA;Om &quot;near&quot; toestemming te geven, ga je naar het menu Instellingen&gt;Locatiedata of gebruik je de optie Instellingen van &quot;near&quot;." />
+  <string id="0xFAFF7775" src="Er trad een probleem op tijdens het communiceren met de server." />
+  <string id="0x638B05B1" src="De volgende informatie is verstuurd:" />
+  <string id="0xE3B86E16" src="Dit item is verlopen." />
+  <string id="0x06F853EC" src="Game-goodie gedownload." />
+  <string id="0x6CF9BAC8" src="Minder dan 1 km" />
+  <string id="msg_near_less_than_1_mile" src="Minder dan 1 mijl" />
+  <string id="0x7AC4BC69" src="De locatiegegevens konden niet worden opgehaald." />
+  <string id="0x3B1AD304" src="De locatiedata konden niet worden opgehaald. Als je opnieuw verbinding maakt met het internet worden de gegevens bijgewerkt." />
+  <string id="0x200BC521" src="De locatiedata konden niet worden opgehaald.&#xA;&quot;near&quot; gebruikt eerder verkregen locatiedata.&#xA;Versturen..." />
+  <string id="0x45089E5E" src="Locatiedata opgehaald!&#xA;Versturen..." />
+  <string id="0x2095C0A6" src="Deze game-goodie is niet langer beschikbaar. Zoek naar nieuwe game-goodies." />
+  <string id="0x99B0916A" src="De locatiegegevens worden opgehaald..." />
+  <string id="0xC673D10D" src="Game-goodies downloaden..." />
+  <string id="msg_near_return_to_game" src="Terug naar game" />
+  <string id="0x2DE5514A" src="Bijwerken… Even geduld." />
+  <string id="0x1E66B191" src="Wil je &quot;near&quot; bijwerken?" />
+  <string id="0xE3E3FE7D" src="Vanwege het ingestelde niveau van ouderlijk toezicht op je account, kun je geen game-goodies met door gebruikers gegenereerde content versturen." />
+  <string id="0x76040224" src="Either you need to connect to the Host PC via a USB cable or no memory card is inserted." />
+  <string id="0xFDBFAA9A" src="De servicevoorwaarden van &quot;near&quot; zijn bijgewerkt. Start &quot;near&quot; op om ze te bekijken. Wil je &#xA; &quot;near&quot; nu starten? " />
+  <string id="0x502E0C7F" src="Je hebt geen content om te delen. Je moet de instellingen voor besloten games aanpassen of een game spelen die niet als besloten is ingesteld." />
+  <string id="0x6238C2C8" src="Je hebt geen toegang tot game-goodies omdat je online-id niet wordt gedeeld. Start &quot;near&quot; en maak je id openbaar. Wil je &quot;near&quot; nu starten?" />
+  <string id="0xBED8E7AB" src="&quot;near&quot; starten?" />
+  <string id="0x5D1410FF" src="Informatie van &quot;near&quot; ontvangen..." />
+  <string id="0xEFCC21CE" src="&quot;near&quot; is bijgewerkt." />
+  <string id="0x690CFAB8" src="Je hebt &quot;near&quot; nog niet gebruikt. Start &quot;near&quot; en bekijk de servicevoorwaarden. &#xA; &quot;near&quot; starten?" />
+  <string id="0x03FC5E10" src="Met de huidige Instellingen voor delen heb je geen toegang tot game-goodies. Ga in &quot;near&quot; naar Instellingen voor delen en vink Mijn instellingen onthouden aan. &#xA;Wil je &quot;near&quot; nu starten? " />
+  <string id="0xEC2103B6" src="Game-goodies worden gedownload. Start &quot;near&quot; en wacht tot het downloaden is afgerond. " />
+  <string id="0xD31A08E6" src="Verderspelen" />
+  <string id="0x5B1C22D8" src="Verdergaan met het bijwerken van &quot;near&quot;" />
+  <string id="msg_near_sending" src="Versturen..." />
+  <string id="0xA115FDFE" src="Afgelegde afstand" />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x829F6675" src="%1 mijl" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_retry_vb" src="Opnieuw" />
+  <string id="msg_wait" src="Een ogenblik geduld..." />
+</stringset>

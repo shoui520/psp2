@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x92D8479C" src="Dostępna jest nowa wersja aplikacji." />
+  <string id="0x3B975349" src="Dostępna jest nowa wersja aplikacji.&#xA;Należy wrócić do ekranu LiveArea™, a następnie aktualizować aplikację.&#xA;Aplikację można zaktualizować, korzystając z ikony aktualizacji dostępnej na ekranie LiveArea™." />
+  <string id="0xA7CA1358" src="Zainstalowana jest już najnowsza wersja aplikacji." />
+  <string id="0x9DB77422" src="Pobieranie pliku aktualizacji aplikacji...&#xA;Postęp pobierania można sprawdzić na liście powiadomień." />
+  <string id="0xE575FEFD" src="Kontynuuj" />
+  <string id="msg_download_vb" src="Pobierz" />
+  <string id="0x16C20204" src="Pobieranie pliku aktualizacji aplikacji...&#xA;Po zakończeniu pobierania należy wrócić do ekranu LiveArea™, a następnie aktualizować aplikację.&#xA;Aplikację można zaktualizować, korzystając z ikony aktualizacji dostępnej na ekranie LiveArea™." />
+  <string id="0x162E8F16" src="Nie można pobrać zawartości.&#xA;Nie można pobrać więcej zawartości. Poczekaj chwilę, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0x14CAE26F" src="Nie można pobrać zawartości.&#xA;Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca. Zwolnij co najmniej %1 wolnego miejsca na karcie pamięci, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0x45CEF25C" src="Nie włożono karty PS Vita." />
+  <string id="msg_error_no_mc" src="Nie włożono karty pamięci." />
+  <string id="0x26FCB046" src="Aby to zrobić, musisz zakończyć grę, w którą grasz." />
+  <string id="msg_retry_vb" src="Spróbuj ponownie" />
+  <string id="msg_start_vb" src="Rozpocznij" />
+  <string id="0xAC710A16" src="Do zaktualizowania tej aplikacji wymagana jest aktualizacja oprogramowania systemu. Czy chcesz anulować aktualizowanie tej aplikacji i oprogramowania systemu?" />
+  <string id="0x382B7C4E" src="Plik aktualizacji aplikacji został pobrany.&#xA;Czy chcesz zamknąć aplikację i przeprowadzić aktualizację?" />
+  <string id="msg_update_vb" src="Aktualizuj" />
+  <string id="msg_version_variable" src="Wersja %1" />
+</stringset>

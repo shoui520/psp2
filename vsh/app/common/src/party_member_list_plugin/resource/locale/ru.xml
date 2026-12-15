@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_no_players" src="Нет игроков." />
+  <string id="msg_no_players_party" src="Нет игроков.&#xA;Вы не присоединились к тусовке." />
+  <string id="msg_party_party" src="Тусовка" />
+  <string id="0x59CAB969" src="Можно выбрать не более %1 игроков." />
+</stringset>

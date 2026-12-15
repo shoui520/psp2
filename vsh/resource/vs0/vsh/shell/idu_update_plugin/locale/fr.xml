@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Copie en cours...&#xA;Une fois la copie terminée, ce système redémarrera automatiquement et installera le nouveau logiciel système." id="msg_copying_updatefile" />
-  <string src="Téléchargement en cours...&#xA;Une fois le téléchargement terminé, ce système redémarrera automatiquement et installera le nouveau logiciel système." id="msg_downloading_updatefile" />
-  <string src="%1 minutes restantes" id="msg_minutes_left_variable" />
-  <string src="%1 secondes restantes" id="msg_seconds_left_variable" />
-  <string src="Mise à jour système" id="msg_system_update" />
-  <string src="Merci de patienter..." id="msg_wait" />
-</stringset>

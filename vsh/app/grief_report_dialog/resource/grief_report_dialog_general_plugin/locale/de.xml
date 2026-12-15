@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8E721668" src="Wenn dieser Spieler blockiert wird, gehen keine Nachrichten mehr von diesem Spieler ein.&#xA;Möchtest du fortfahren?" />
+  <string id="0x0CF0F42C" src="Wenn dieser Spieler blockiert wird, wird er von der Freundeliste entfernt. In diesem Fall gehen keine Nachrichten dieses Spielers mehr ein.&#xA;Möchtest du fortfahren?" />
+  <string id="0x7ADF35E4" src="Das Problem wird Sony Interactive Entertainment gemeldet.&#xA;Bitte beachte: Ungerechtfertigte Beschwerden können dazu führen, dass dir der Zugriff mit dem Sony Entertainment Network-Konto entzogen wird oder du für bestimmte Zeit nicht mehr auf das PlayStation™Network zugreifen kannst.&#xA;&#xA;Lies die folgenden Informationen aufmerksam durch und wähle dann [OK]." />
+  <string id="0x4B8DC85E" src="Blockieren gescheitert." />
+  <string id="0x78A2D8E3" src="Es können keine weiteren Spieler blockiert werden." />
+  <string id="msg_from" src="Von" />
+  <string id="0xB332D6A7" src="Du kannst Sony Interactive Entertainment (&quot;SIE&quot;) Benutzer melden, die gegen die Nutzungsbedingungen und die Endbenutzervereinbarung für das PlayStation™Network verstoßen. Verstößt ein Benutzer nicht gegen die in den Nutzungsbedingungen und der Endbenutzervereinbarung für das PlayStation™Network festgelegten Community-Verhaltensregeln, reiche bitte keine Beschwerde ein. Ungerechtfertigte Beschwerden können zur Entziehung oder vorübergehenden Aussetzung des Zugriffs auf das PlayStation™Network von deinem Sony Entertainment Network-Konto aus führen. SIE informiert einzelne Benutzer nicht über den Status bzw. das Ergebnis individueller Beschwerden." />
+  <string id="0xE37B2EBD" src="* Alle der Nachricht angehängten Dateien werden ebenfalls an SIE gesendet." />
+  <string id="0xE2971D26" src="Erwachseneninhalt - Gewalt" />
+  <string id="0x78063ED0" src="Auftreten als SIE-Mitarbeiter/Moderator" />
+  <string id="0x9DE3773C" src="Auftreten als anderer Benutzer" />
+  <string id="0x87E6FAC1" src="Unangemessene Online-ID" />
+  <string id="0xAFC0895E" src="Bitte um Sony Entertainment Network- oder persönliche Informationen" />
+  <string id="0x5958D05D" src="Erwachseneninhalt - Sexueller Inhalt" />
+  <string id="0x4B48FADE" src="Erwachseneninhalt - Drogen" />
+  <string id="0x93EE28EE" src="Beleidigend - Schimpfworte oder Kraftausdrücke" />
+  <string id="0x0BC66AE0" src="Beleidigend - Diskriminierung (Geschlecht, Religion, Hautfarbe, Volkszugehörigkeit)" />
+  <string id="0x409EC58D" src="Mobbing/Belästigung" />
+  <string id="0x3C10B2CF" src="Werbung" />
+  <string id="0xE7954BD9" src="Verleumdung" />
+  <string id="0x8AA9E346" src="Copyright" />
+  <string id="0xDDA742F6" src="Meldung an Sony Interactive Entertainment durchgeführt." />
+  <string id="0x130C411B" src="Meldung an Sony Interactive Entertainment durchgeführt.&#xA;&#xA;Möchtest du %1 blockieren?" />
+  <string id="0x55DCBF44" src="Datenschutzrichtlinien / Nutzungsbedingungen" />
+  <string id="0xA1752B6E" src="Die Online-ID wurde nicht gefunden." />
+  <string id="0xB6B8BFBB" src="Bitte auswählen" />
+  <string id="msg_reason" src="Grund" />
+  <string id="msg_received" src="Empfangen" />
+  <string id="msg_report_vb" src="Melden" />
+  <string id="0x77E106CA" src="Wähle den Grund für deine Beschwerde aus." />
+</stringset>

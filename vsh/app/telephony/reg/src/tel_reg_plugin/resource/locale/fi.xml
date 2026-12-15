@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_apn" src="APN" />
+  <string id="msg_back" src="Takaisin" />
+  <string id="msg_canceling" src="Peruutetaan...&#xA;Odota hetki." />
+  <string id="msg_close_vb" src="Sulje" />
+  <string id="0x18CED72C" src="Muodosta yhteys operaattorin verkkosivustoon" />
+  <string id="0x8847DEB2" src="Access to your account details" />
+  <string id="0xE98E892B" src="Siirry AT&amp;T-sivustoon" />
+  <string id="0xCBB24A2C" src="Siirry Rogers-sivustoon" />
+  <string id="0x577EE702" src="Jotta voit muodostaa yhteyden operaattorin verkkosivustoon, yhteytesi verkkoon, johon olet nyt yhteydessä, katkaistaan.&#xA;Haluatko jatkaa?" />
+  <string id="0x27BB2147" src="Muodostetaan yhteyttä operaattorin verkkosivustoon..." />
+  <string id="msg_enter_pin" src="Anna PIN-koodisi." />
+  <string id="0xFBFBA8E3" src="Tämä sovellus ei ole yhteensopiva tässä järjestelmässä tällä hetkellä olevan SIM-kortin kanssa.&#xA;Käyttääksesi tätä SIM-korttia mene aloitusnäyttöön ja valitse [Asetukset] &gt; [Verkko] &gt; [Matkapuhelinverkon asetukset] &gt; [APN-asetukset] &gt; [Määritä manuaalisesti], anna sen jälkeen tarvittavat tiedot." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="PIN-koodin lukitusta ei voitu purkaa.&#xA;Ota yhteys matkapuhelinverkko-operaattoriisi." />
+  <string id="0x93F3312B" src="Operaattorin verkkosivustoon ei saatu yhteyttä.&#xA;Uusimisjaksosi on voinut päättyä ja ennakkoon maksettu dataliittymäsi on saatettu sulkea. Katso lisätietoja operaattorin verkkosivustosta käyttäen tietokonetta." />
+  <string id="0x67BF8B17" src="[Matkapuhelinverkko] on pois päältä." />
+  <string id="0x55BE9BF7" src="Tukiasemaa ei löytynyt." />
+  <string id="0xA48B2F66" src="SIM-korttia ei ole asetettu.&#xA;Jos haluat käyttää matkapuhelinverkkoa, sammuta tämä järjestelmä, aseta SIM-kortti ja käynnistä tämä järjestelmä uudelleen." />
+  <string id="msg_error_pin_incorrect" src="PIN-koodi on virheellinen.&#xA;Anna se uudelleen." />
+  <string id="msg_error_pin_locked_need_puk" src="PIN-koodi on lukittu.&#xA;Sinun on poistettava PIN-koodin lukitus antamalla henkilökohtainen lukituksenpurkuavaimesi (PUK)." />
+  <string id="0xF46A65A9" src="Määrittäminen matkapuhelinverkon käyttöä varten ei onnistunut.&#xA;Yritä uudelleen paikassa, jossa löytyy matkapuhelinverkon signaali." />
+  <string id="0xB903A54A" src="Järjestelmään asetettu SIM-kortti ei ole yhteensopiva tämän järjestelmän kanssa.&#xA;&#xA;Jos haluat käyttää matkapuhelinverkkoa, sammuta tämä järjestelmä, aseta yhteensopiva SIM-kortti ja käynnistä tämä järjestelmä uudelleen." />
+  <string id="0x8EB94336" src="Select your connection:" />
+  <string id="0x3EA0154A" src="Voit määrittää matkapuhelinverkkosi myöhemmin." />
+  <string id="0x44D0F983" src="Haluatko muodostaa yhteyden matkapuhelinverkko-operaattorin verkkosivustoon, jotta voit määrittää järjestelmän matkapuhelinverkossa käyttöä varten?" />
+  <string id="0x3E4CE1D1" src="Voit käyttää PlayStation®Vita -järjestelmässäsi AT&amp;T Mobile Broadband Network –verkkoa yhteyden muodostamiseen PlayStation™Network-verkkoon, pelin pelaamisen parantamiseen ja Internetin selaamiseen.&#xA;Haluatko rekisteröityä AT&amp;T Mobile Broadband -palveluun?" />
+  <string id="0x33D0B25C" src="Valitse käytettävän matkapuhelinverkon tukiaseman nimi (APN)." />
+  <string id="0x79356603" src="Luo yhteys" />
+  <string id="0xAF425C05" src="Älä luo yhteyttä" />
+  <string id="0xFCAF8766" src="Rekisteröidy myöhemmin / Minulla on jo liittymä" />
+  <string id="0x906A9696" src="Rekisteröidy nyt" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="0x211FF518" src="Kun muodostat yhteyden matkapuhelinverkko-operaattorin verkkosivustoon, voit tarkastella matkapuhelinverkon käyttötilaa ja tarkastella tai muuttaa liittymäsi tietoja." />
+  <string id="0xDF03EE7C" src="Kun muodostat yhteyden AT&amp;T-sivustoon, voit rekisteröityä AT&amp;T DataConnect Pass -palvelun istuntoon tai katsoa liittymäsi hintatiedot." />
+  <string id="0xEC186A3B" src="Pidä yhteyttä.&#xA;Aktivoi Rogers-yhteys tässä järjestelmässä." />
+  <string id="0xE7AABE22" src="Matkapuhelinverkko-operaattori" />
+  <string id="msg_next" src="Seuraava" />
+  <string id="msg_power_off" src="Katkaise virta" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0x87EC1EB4" src="Voit siirtää tietoja matkapuhelinverkossa PlayStation®Vita-järjestelmälläsi.&#xA;Ota PS Vita -järjestelmän matkapuhelinverkko-ominaisuus käyttöön valitsemalla [Seuraava]." />
+  <string id="0xB4C8C319" src="Voit siirtää tietoja matkapuhelinverkossa PlayStation®Vita-järjestelmälläsi.&#xA;Määritetään matkapuhelinverkon käyttöä varten..." />
+  <string id="msg_set_later" src="Määritä myöhemmin" />
+  <string id="0x35F4C5F6" src="Matkapuhelinverkko tulee käytettäväksi muutaman minuutin kuluessa.&#xA;Odota muutaman minuutin ajan, ennen kuin yrität käyttää matkapuhelinverkkoa." />
+  <string id="msg_times_left_variable" src="Kertoja jäljellä: %1" />
+  <string id="msg_unknown" src="Tuntematon" />
+</stringset>

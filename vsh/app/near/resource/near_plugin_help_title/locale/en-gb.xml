@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x14258F7F" src="Internet Browser" />
+  <string id="0x8C1E0C5C" src="Help" />
+  <string id="msg_near_check_mark" src="Tick Mark" />
+  <string id="0xF94F303E" src="&quot;!&quot; Mark" />
+  <string id="msg_near_game_icon" src="Game Icon" />
+  <string id="0xCF1A4775" src="Buzz Rating" />
+  <string id="0x1CD51E94" src="This is the average of everybody's Buzz Rating. A game's Buzz Rating tells you how excited everybody is about that game." />
+  <string id="0x94F8FAC5" src="Displayed next to games you own." />
+  <string id="0x8E508330" src="Displayed next to games you have discovered for the first time." />
+  <string id="0x5D032341" src="Tap to begin game." />
+  <string id="0x13BD174B" src="Tap to open the internet browser and carry out a search for the game title." />
+  <string id="0xE6B159AF" src="Displays the number of people nearby who are playing the game." />
+  <string id="0xD0BE1484" src="Allows you to see what everybody who has played the game thought of it." />
+  <string id="0xBE8D3868" src="Tap to view the Emoticons of people you have encountered." />
+  <string id="0x538EE0C4" src="Tap to view the Emoticons of people you have played with on the PlayStation®Network." />
+  <string id="0xDEAD7FEB" src="Tap to view your friends' Emoticons." />
+  <string id="0x888B93C9" src="Tap to go to the PlayStation®Store and see information about the game." />
+  <string id="msg_near_number_of_people_playing" src="Number of People Playing" />
+  <string id="0xACA4E230" src="Players' Voice" />
+  <string id="0x09C00D56" src="Friends" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

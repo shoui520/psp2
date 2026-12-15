@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xBB6D6B9F" src="R2" />
+  <string id="0x1E4CC66E" src="L2" />
+  <string id="0xFB8108B4" src="1" />
+  <string id="0x3F7D3232" src="2" />
+  <string id="0x4E36E4D6" src="3" />
+  <string id="0x69117A85" src="4" />
+  <string id="0x189663DB" src="5" />
+  <string id="0xC723A3E4" src="6" />
+  <string id="0xF7E34160" src="7" />
+  <string id="0x562B297D" src="8" />
+  <string id="0xD67D67F2" src="9" />
+  <string id="0x08B09508" src="0" />
+  <string id="msg_back" src="Назад" />
+  <string id="msg_connecting_ps4" src="Идет подключение к системе PS4™..." />
+  <string id="msg_error_passcode_incorrect" src="Неправильный секретный код." />
+  <string id="0x6E34F330" src="Не удалось подключиться к системе PS4™ в пределах заданного времени." />
+  <string id="0x51BDE75D" src="Не удалось зарегистрировать систему PS4™." />
+  <string id="0xFAAB5B27" src="Неверное число." />
+  <string id="0x8B81A07C" src="Введен номер для другого пользователя.&#xA;Войдите в систему PS4™ под собственным именем, выберите меню [Настройки] &gt; [Настройки соединения дистанционного воспроизведения] &gt; [Добавить устройство], а затем введите номер, показанный на экране системы PS4™, на этой системе." />
+  <string id="msg_in_standby_mode" src="В режиме ожидания" />
+  <string id="0x790CCC4F" src="Введите секретный код для входа в систему PS4™." />
+  <string id="0x8A5D28C3" src="Не удалось войти в систему PS4™." />
+  <string id="0x7315D978" src="Не удалось войти в систему PS4™.&#xA;Одновременно в системе PS4™ может находиться не более 4 пользователей." />
+  <string id="msg_powered_on" src="Питание включено" />
+  <string id="0x48C77813" src="В системе PS4™ выберите меню [Настройки] &gt; [Настройки соединения дистанционного воспроизведения] &gt; [Добавить устройство], а затем введите в следующее поле номер, показанный на экране." />
+  <string id="msg_register_vb" src="Зарегистрировать" />
+  <string id="0xF83D2B89" src="Идет регистрация..." />
+  <string id="msg_searching_ps4" src="Поиск системы PS4™..." />
+  <string id="0x2042087F" src="Не удалось найти систему PS4™." />
+  <string id="0x4DDF4C2E" src="Выберите систему PS4™ для подключения." />
+  <string id="0xE5F5677C" src="Включение системы PS4™..." />
+  <string id="0xE9742534" src="Обновите системное программное обеспечение системы PS4™." />
+</stringset>

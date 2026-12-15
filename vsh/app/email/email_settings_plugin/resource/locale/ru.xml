@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_email_account" src="Добавить учетную запись электронной почты" />
+  <string id="msg_add_email_as_bcc" src="Добавлять мой адрес электронной почты в скрытую копию" />
+  <string id="msg_advanced_settings" src="Дополнительные настройки" />
+  <string id="msg_apop" src="APOP" />
+  <string id="msg_assign_folders" src="Назначить папки" />
+  <string id="msg_authentication" src="Аутентификация" />
+  <string id="0x0B81414D" src="Для использования данной функции выберите [Настройки] &gt; [Система] &gt; [Настройка автозапуска] и включите настройку для этого приложения." />
+  <string id="msg_back" src="Назад" />
+  <string id="msg_checking" src="Идет проверка..." />
+  <string id="msg_cram_md5" src="CRAM-MD5" />
+  <string id="0xC2FF2112" src="В случае удаления данной учетной записи электронной почты все сообщения, связанные с этой учетной записью электронной почты, также будут удалены с карты памяти.&#xA;Продолжить?" />
+  <string id="0x8A4DCEEB" src="При удалении из [Корзина] также удалять на сервере" />
+  <string id="msg_delete_this_account" src="Удалить эту учетную запись электронной почты" />
+  <string id="0x57761897" src="Если назначить папку на сервере, сообщения, хранящиеся для [%1] на карте памяти, будут удалены.&#xA;Продолжить?" />
+  <string id="msg_deleting_notice" src="Идет удаление...&#xA;Не извлекайте карту памяти и не выключайте питание системы." />
+  <string id="msg_digest_md5" src="DIGEST-MD5" />
+  <string id="0xED096C8B" src="Учетная запись электронной почты добавлена.&#xA;&#xA;Синхронизировать контакты с сервером этой учетной записи?&#xA;Эту настройку можно в любое время изменить в меню [Настройки CardDAV] из списка контактов." />
+  <string id="msg_email_address" src="Адрес электронной почты" />
+  <string id="msg_error_email_account_over" src="Не удалось добавить другие адреса электронной почты." />
+  <string id="msg_error_incorrect_information_email_address" src="Введена неверная информация.&#xA;Убедитесь, что введен правильный адрес электронной почты." />
+  <string id="msg_error_information_incorrect" src="Введена неверная информация." />
+  <string id="0xA80498C0" src="Эта учетная запись CardDAV уже добавлена." />
+  <string id="msg_error_this_email_account_already_added" src="Эта учетная запись электронной почты уже добавлена." />
+  <string id="msg_every_one_hour" src="Каждый час" />
+  <string id="msg_every_variable_minutes" src="Каждые %1 мин." />
+  <string id="0x80E88F53" src="Форматировать базу данных приложения электронной почты" />
+  <string id="0xB0649DAC" src="При форматировании базы данных приложения электронной почты вся информация учетных записей и сообщения будут удалены.&#xA;Продолжить?" />
+  <string id="msg_gmail" src="Gmail™" />
+  <string id="msg_google_mail" src="Google Mail™" />
+  <string id="msg_host_name" src="Имя хост-узла" />
+  <string id="msg_imap" src="IMAP" />
+  <string id="msg_imap_before_smtp" src="IMAP before SMTP" />
+  <string id="0xA159A6E1" src="LOGIN" />
+  <string id="msg_incoming_mail_setting" src="Настройки входящей почты" />
+  <string id="msg_mail_drafts" src="Черновики" />
+  <string id="msg_mail_example_com" src="mail.example.com" />
+  <string id="msg_mail_sent" src="Отправленные" />
+  <string id="msg_mc" src="Карта памяти" />
+  <string id="msg_minutes_left_variable" src="Осталось минут: %1" />
+  <string id="msg_name" src="Название" />
+  <string id="0xC89ADD37" src="Ваше имя, каким его видят получатели" />
+  <string id="msg_not_send_add_this_email_account_conf" src="Нельзя отправлять или получать сообщения с помощью этой учетной записи электронной почты.&#xA;Добавить эту учетную запись электронной почты?" />
+  <string id="msg_off" src="Выключить" />
+  <string id="msg_other" src="Другие" />
+  <string id="msg_outgoing_mail_setting" src="Настройки исходящей почты" />
+  <string id="msg_plain" src="PLAIN" />
+  <string id="msg_pop" src="POP" />
+  <string id="msg_pop_before_smtp" src="POP before SMTP" />
+  <string id="msg_port" src="Порт" />
+  <string id="msg_primary_email_account" src="Основная учетная запись электронной почты" />
+  <string id="msg_protocol" src="Протокол" />
+  <string id="msg_recieve_automatically" src="Получать автоматически" />
+  <string id="msg_seconds_left_variable" src="Осталось секунд: %1" />
+  <string id="msg_settings" src="Настройки" />
+  <string id="msg_signature" src="Подпись" />
+  <string id="msg_smtp_example_com" src="smtp.example.com" />
+  <string id="msg_ssl" src="SSL" />
+  <string id="msg_starttls" src="STARTTLS" />
+  <string id="0x9416F876" src="Не удалось синхронизироваться с сервером." />
+  <string id="0x829E1871" src="Синхронизация контактов с сервером..." />
+  <string id="0x729A2777" src="Изменить дополнительные настройки этой учетной записи электронной почты?" />
+  <string id="msg_trash" src="Корзина" />
+  <string id="msg_user_pass" src="USER/PASS" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_yahoo" src="Yahoo!" />
+  <string id="msg_yahoo_japan" src="Yahoo!® JAPAN" />
+</stringset>

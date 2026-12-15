@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Akceptuję" />
+  <string id="msg_adhoc_name" src="Wprowadź nazwę użytkownika.&#xA;Nazwa użytkownika może być wyświetlana na innych urządzeniach podczas korzystania z funkcji takich jak gry sieciowe." />
+  <string id="msg_asterisk" src="*" />
+  <string id="0xC00ED735" src="Zablokowani gracze" />
+  <string id="msg_change_username" src="Zmień nazwę użytkownika" />
+  <string id="msg_decide_later" src="Zdecyduj później" />
+  <string id="0x72C78A9E" src="Usuń otrzymane prośby o dodanie do znajomych" />
+  <string id="0xB1EA63C2" src="Wszystkie otrzymane prośby o dodanie do znajomych zostaną usunięte." />
+  <string id="msg_delete_request" src="Usuń prośbę" />
+  <string id="0x5BD2476A" src="Nie można dodać znajomego." />
+  <string id="msg_error_application_signin_required" src="Aby korzystać z tej aplikacji, należy wpisać się do sieci PlayStation™Network." />
+  <string id="0x381D49B7" src="Nie można usunąć niektórych próśb o dodanie do znajomych." />
+  <string id="0xF30D6AE0" src="Prośba o dodanie tego znajomego została już anulowana." />
+  <string id="0x42E7DEF4" src="Nie można dodać więcej znajomych." />
+  <string id="0x09481E25" src="Ten gracz został już dodany do znajomych." />
+  <string id="0x16B2AB72" src="Wyszukaj gracza w sieci PlayStation™Network i wyświetl jego profil lub wyślij prośbę o dodanie do znajomych." />
+  <string id="msg_friend_requests" src="Prośby o dodanie do znajomych" />
+  <string id="msg_friends" src="Znajomi" />
+  <string id="0x3A9E0B1C" src="Dzięki dodaniu znajomych możesz grać w gry bez względu na to, gdzie oni się znajdują. Znajomi mogą także wysyłać wiadomości i porównywać trofea między sobą.&#xA;Zapisz się do sieci PlayStation™Network, aby korzystać z funkcji Znajomych." />
+  <string id="0xB43A8290" src="Dzięki dodaniu znajomych możesz grać w gry bez względu na to, gdzie oni się znajdują. Znajomi mogą także wysyłać wiadomości i porównywać trofea między sobą." />
+  <string id="0xA1752B6E" src="Nie można znaleźć identyfikatora internetowego." />
+  <string id="msg_no_players" src="Nie ma graczy." />
+  <string id="msg_no_players_found" src="Nie znaleziono graczy." />
+  <string id="0xD270FCA1" src="Uwaga:" />
+  <string id="msg_online_id" src="Identyfikator internetowy" />
+  <string id="msg_online_id_notice12" src="Wprowadź od 3 do 16 znaków." />
+  <string id="msg_online_id_notice2" src="Można użyć liter, cyfr, łączników (-) i znaków podkreślenia (_)." />
+  <string id="msg_online_id_notice3" src="Pierwszy znak musi być literą." />
+  <string id="msg_online_status" src="Status online" />
+  <string id="msg_open_vb" src="Otwórz" />
+  <string id="0x3504056F" src="Odebrane" />
+  <string id="msg_reenter_online_id_conditions" src="Wprowadź ponownie identyfikator internetowy, upewniając się, że spełnia on następujące warunki:" />
+  <string id="msg_reenter_username_conditions" src="Wprowadź ponownie nazwę użytkownika, upewniając się, że spełnia ona następujące warunki:" />
+  <string id="msg_search" src="Wyszukaj" />
+  <string id="0x1C52B0F2" src="Wysłano" />
+  <string id="msg_sign_in" src="Wpisz się" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Oczekiwanie na odpowiedź znajomego." />
+  <string id="msg_with_note" src="Z uwagą" />
+</stringset>

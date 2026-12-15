@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Tilgjengelighet" />
+  <string id="msg_accessories" src="Enheter" />
+  <string id="msg_back" src="Tilbake" />
+  <string id="msg_clear_learning_dictionary" src="Slett læringsordbok" />
+  <string id="msg_clear_learning_dictionary_conf" src="Hvis du sletter læringsordboken, vil ord som ble lagt til automatisk av dette systemet mens du skriver bli slettet." />
+  <string id="msg_clear_vb" src="Slett" />
+  <string id="msg_close_applications_conf" src="Systemet vil lukke alle programmer som er i bruk.&#xA;Vil du fortsette?" />
+  <string id="msg_date_time" src="Dato og tid" />
+  <string id="0xE42FC6C5" src="Deaktivering fullført." />
+  <string id="msg_error_clear_learning_dictionary" src="Kunne ikke slette læreordboken." />
+  <string id="msg_error_format" src="Kunne ikke formatere." />
+  <string id="0xD74FBAA8" src="Kunne ikke formatere.&#xA;Dette systemet vil starte på nytt." />
+  <string id="msg_error_no_mc" src="Det er ikke satt inn noe minnekort." />
+  <string id="msg_error_restore" src="Kunne ikke gjenopprette." />
+  <string id="msg_format_mc" src="Formater minnekort" />
+  <string id="0xBFC9F606" src="All data på minnekortet vil bli slettet.&#xA;Er du sikker på at du vil fortsette?" />
+  <string id="0x5246DD9E" src="Hvis du formaterer minnekortet, vil alle data på minnekortet bli slettet." />
+  <string id="msg_format_restore" src="Format" />
+  <string id="msg_format_vb" src="Format" />
+  <string id="0xDBCD0C43" src="Formatering fullført.&#xA;Dette systemet vil starte på nytt." />
+  <string id="0xA5B3C266" src="Formatering...&#xA;Ikke fjern minnekortet eller slå av systemet." />
+  <string id="msg_home_screen" src="Hjem-skjerm" />
+  <string id="msg_internal_memory_card" src="Internt minnekort" />
+  <string id="msg_language" src="Språk" />
+  <string id="msg_learning_dictionary_cleared" src="Læringsordboken er slettet." />
+  <string id="msg_location_data" src="Posisjonsdata" />
+  <string id="msg_network" src="Nettverk" />
+  <string id="msg_next" src="Neste" />
+  <string id="msg_notifications" src="Varslinger" />
+  <string id="msg_parental_controls" src="Foreldrekontroll" />
+  <string id="msg_pc_security" src="Sikkerhet" />
+  <string id="msg_power_saving_settings" src="Strømsparingsinnstillinger" />
+  <string id="0x796596DB" src="Uttakbart minnekort" />
+  <string id="msg_restart_system" src="Dette systemet vil starte på nytt." />
+  <string id="msg_restore_settings" src="Gjenopprett innstillinger" />
+  <string id="msg_restore_settings_conf" src="Innstillingene vil bli stilt tilbake til standardverdier.&#xA;Er du sikker på at du vil fortsette?" />
+  <string id="msg_restore_settings_info" src="Hvis du gjenoppretter innstillinger, vil de følgende innstillingene nedenfor bli stilt tilbake til standardverdier." />
+  <string id="msg_restore_system" src="Gjenopprett dette systemet" />
+  <string id="msg_restore_system_conf" src="Innstillingene vil bli gjenopprettet til standardverdier, og alle data i systemminnet vil bli slettet.&#xA;Er du sikker på at du vil fortsette?" />
+  <string id="0x36194D69" src="Dette systemet er aktivert med en Sony Entertainment Network-konto. Hvis du gjenoppretter dette systemet, vil du ikke kunne deaktivere det senere.&#xA;&#xA;Vil du deaktivere dette systemet før gjenoppretting?" />
+  <string id="msg_restore_system_info" src="Hvis du gjenoppretter dette systemet, vil innstillingene bli gjenopprettet til standardverdier, og alle data i systemminnet vil bli slettet." />
+  <string id="msg_restore_vb" src="Gjenopprett" />
+  <string id="0x635CAC6F" src="Gjenoppretting fullført.&#xA;Vil du også formatere minnekortet?" />
+  <string id="msg_restored_restart_system" src="Gjenoppretting fullført.&#xA;Dette systemet vil starte på nytt." />
+  <string id="msg_restoring_notice" src="Gjenoppretter...&#xA;Slå ikke av systemet." />
+  <string id="msg_sound_display" src="Lyd og visning" />
+  <string id="msg_start_screen" src="Startskjerm" />
+  <string id="msg_system" src="System" />
+  <string id="msg_theme_background" src="Tema og bakgrunn" />
+</stringset>

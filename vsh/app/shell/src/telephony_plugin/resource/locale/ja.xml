@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x18CED72C" src="オペレーターのWebサイトに接続する" />
+  <string id="0x12690FE6" src="ネットワークに接続できませんでした。&#xA;モバイルネットワークのサービスに申し込むと、Wi-Fiのアクセスポイントのない場所でもネットワークに接続できます。ご利用可能なプランの情報は、[ネットワークオペレーター]でオペレーターのWebサイトにアクセスして確認できます。" />
+  <string id="0x1A5F02E9" src="モバイルネットワーク機能に問題が起きました。&#xA;インフォメーションセンターへお問い合わせください。" />
+  <string id="0x74A07C67" src="モバイルネットワークから切断されました。&#xA;ご利用のプランの情報は、[ネットワークオペレーター]でオペレーターのWebサイトにアクセスして確認できます。" />
+  <string id="0x4313D568" src="SIMカードが抜かれました。&#xA;SIMカードの抜き差しは本機の電源を切ってから行ってください。&#xA;&#xA;モバイルネットワークを使用するためには、本機の電源を切ってSIMカードを入れてから、本機を再起動してください。" />
+  <string id="0xFD3F5273" src="本機の温度が高くなっています。[モバイルネットワーク]をオフにしました。" />
+  <string id="msg_notification_new_message" src="新しいメッセージがあります。" />
+  <string id="msg_operator_notices" src="オペレーターからのお知らせ" />
+  <string id="0x66BE45EC" src="SIMカードが入れられました。&#xA;SIMカードの抜き差しは本機の電源を切ってから行ってください。&#xA;&#xA;本機を再起動します。" />
+  <string id="msg_start_network_operator" src="[ネットワークオペレーター]をはじめる" />
+  <string id="msg_update_mobile_network_firmware" src="モバイルネットワークのファームウェアをアップデートしてください。" />
+</stringset>

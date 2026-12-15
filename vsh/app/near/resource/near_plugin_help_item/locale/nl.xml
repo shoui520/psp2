@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Help" />
+  <string id="msg_near_download_button" src="Downloaden" />
+  <string id="0xF94F303E" src="&quot;!&quot;-symbool" />
+  <string id="0xA2FA3BA9" src="Beschikbaarheidsdatum" />
+  <string id="msg_near_game_icon" src="Spelicoontje" />
+  <string id="0x52314B59" src="Game-goodiegegevens" />
+  <string id="0x25185818" src="Tik om game-goodies te downloaden." />
+  <string id="0x8C7F9F1E" src="Wordt getoond naast game-goodies die je voor het eerst hebt ontdekt." />
+  <string id="0xE0201FE0" src="Game-goodies waarvan de beschikbaarheidsdatum is verlopen verdwijnen." />
+  <string id="0x5D032341" src="Tik om te beginnen met spelen." />
+  <string id="0x034ECD9D" src="Toont gedetailleerde informatie over de game-goodies die je hebt ontdekt." />
+  <string id="0x31E6AAE7" src="Tik om game-goodies te vergrendelen.&#xA;Vergrendelde game-goodies worden niet gewist, ook niet als je het maximum aantal game-goodies hebt overschreden." />
+  <string id="0x6C21399C" src="Tik om het profielscherm te bekijken." />
+  <string id="0x888B93C9" src="Tik om naar de PlayStation®Store te gaan en informatie over de game te zien." />
+  <string id="0xE8792704" src="Wordt getoond in de lijst van niet-verzonden game-goodies." />
+  <string id="0x28F180C8" src="Wordt getoond in de lijst van niet-verzonden game-goodies." />
+  <string id="0x29E519FE" src="Wordt getoond in de lijst van verzonden game-goodies." />
+  <string id="0xC6696A9F" src="Tik voor een lijst met games die je recent hebt gespeeld." />
+  <string id="0xF7C6DA9B" src="Vergrendelen" />
+  <string id="msg_near_player_avatar" src="Spelersavatar" />
+  <string id="0xD01FA442" src="Niet-verzonden icoontje" />
+  <string id="0xA3BB4A51" src="Niet verzonden" />
+  <string id="0x83D47E19" src="Verzonden" />
+  <string id="0x96EDB0AE" src="Jij" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

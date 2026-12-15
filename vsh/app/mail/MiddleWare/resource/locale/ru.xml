@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_invitaion_received" src="Получено приглашение от %1." />
+  <string id="0xF38729BE" src="[Сообщения] – это приложение для обмена сообщениями между игроками, использующими PlayStation™Network.&#xA;Для автоматического приема сообщений задайте в окне [Настройки] интервал приема сообщений в пределах от 15 минут до 1 часа." />
+  <string id="0x81FD65CE" src="Теперь можно использовать [Сообщения]" />
+  <string id="msg_notification_new_message" src="Получены новые сообщения." />
+  <string id="msg_party_invitaion_received" src="Получено приглашение на тусовку от %1." />
+  <string id="msg_this_system" src="Эта система" />
+</stringset>

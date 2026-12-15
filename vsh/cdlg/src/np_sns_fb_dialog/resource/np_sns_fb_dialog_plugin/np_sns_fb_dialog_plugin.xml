@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="np_sns_fb_dialog_plugin" version="0.1" type="normal">
+  <pagetable>
+    <page id="page_bg">
+      <plane id="bg" style="bg_style">
+        <layout_hint id="bg_layout" pos="0, 0, 0" size="960, 544, 0" alpha="0" />
+      </plane>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane id="bg_style" color="0, 0, 0, 0" planeobj="background" />
+  </styletable>
+</resource>

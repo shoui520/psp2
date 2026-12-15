@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x5BD44424" src="Indstillinger for automatisk download af spilgenstande" />
+  <string id="0x0976BE9D" src="Start automatisk-indstillingen er slået fra. Du kan slå denne indstilling til under Indstillinger på titelskærmen." />
+  <string id="0x235C0A95" src="Vælg de spil, du ikke vil dele oplysninger om." />
+  <string id="0xF8FB90F7" src="Afstandsmåling" />
+  <string id="0x03364294" src="Indstillinger for spilgenstande" />
+  <string id="msg_near_loading_map" src="Indlæser kort ..." />
+  <string id="0x0D3EB8F0" src="Hvis du aktiverer denne funktion, vil &quot;near&quot; automatisk hente dine positionsdata regelmæssigt. &quot;near&quot; vil også hente din position, når det ikke kører. De hentede  positionsdata bliver uploadet næste gang du opdaterer." />
+  <string id="0xCD672D3E" src="Hvis du deler dit online-ID, vil oplysninger som dine positionsdata og de spil, du har spillet, blive delt med andre spillere. Du kan også finde venner i nærheden af dig og bytte spilgenstande med andre spillere. Du kan vælge, hvilke oplysninger du ikke vil dele, i [Private spil] og [Private zoner].&#xA;Hvis du slår denne indstilling fra, vil oplysninger som for eksempel dine  positionsdata og de spil, du har spillet, blive sendt til serveren, men dit online-ID vil ikke blive delt." />
+  <string id="0x1538D3C7" src="Slår vejledningen til igen for denne skærm." />
+  <string id="0x88F290A1" src="Hvis denne indstilling er slået til, kan du kun opdage spilgenstande for spil, du har spillet. &#xA;Du vil ikke længere opdage spilgenstande for spil, du endnu ikke har spillet." />
+  <string id="0x0AED6CB1" src="Vis vejledningen igen" />
+  <string id="0xED3F8418" src="Opdag kun spilgenstande for spil, du har spillet." />
+  <string id="0xE17AA1A5" src="Hvis du sletter alle &quot;near&quot;-data, vil spilgenstande, som du har fundet, data om folk du har mødt samt skemadata blive slettet." />
+  <string id="0x78AC1514" src="Slet alle &quot;near&quot;-data" />
+  <string id="0x09FE0899" src="Vælg de spil, som du vil slå automatisk download af spilgenstande til for." />
+  <string id="0x6B897273" src="Der opstod en fejl, mens vejledningen blev slået til." />
+  <string id="0x9C457994" src="Vejledningen er blevet slået til igen." />
+  <string id="0x6E40B6FA" src="Lad &quot;near&quot; bruge dine positionsdata" />
+  <string id="0x281682EC" src="Lad PS Vita-systemet bruge dine positionsdata" />
+</stringset>

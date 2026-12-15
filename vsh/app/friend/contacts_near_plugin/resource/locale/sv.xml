@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB44F45FD" src="Spelarmatchning" />
+  <string id="0x2127C128" src="Dina upptäckter hittills" />
+  <string id="0x3FCD675F" src="Antal möten:" />
+  <string id="0xCF1A4775" src="Aktivitetsrankning" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x95FCD201" src="Ditt Online-ID är för närvarande inte offentligt.&#xA;&#xA;Om du ställer in ditt Online-ID till offentligt kommer du att kunna hitta spelgods och se andra spelare i närheten.&#xA;Du kan välja att göra ditt Online-ID offentligt i inställningsskärmen för &quot;near&quot;. " />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="Senast påträffad vid:" />
+  <string id="0x07D242F6" src="Plats %1" />
+  <string id="msg_near_mile" src="mile" />
+  <string id="msg_near_miles" src="miles" />
+  <string id="0x6F56903F" src="gång" />
+  <string id="0xABB3B545" src="Spelhistorik" />
+  <string id="msg_near_recently_visited_locations" src="Nyligen besökta platser:" />
+  <string id="0x4302EB8F" src="gånger" />
+</stringset>

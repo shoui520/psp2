@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_close_following_application" src="以下のアプリケーションを終了します。" />
+  <string id="0x1B884F44" src="このアプリケーションで利用できるセーブデータがありません。&#xA;利用するセーブデータがPS Vitaカードにある場合は、LiveArea™のセーブデータ取り込みアイコンを選んでください。" />
+  <string id="0xF022D7C1" src="この操作をするには、本機にメモリーカードを入れる必要があります。" />
+  <string id="0x9A7F2947" src="他のアプリケーションのセーブデータを利用するには、本機にメモリーカードを入れる必要があります。" />
+  <string id="0x96F41016" src="PS Vitaカードが抜かれました。" />
+  <string id="0x11B4B2CB" src="取り込んだ日:" />
+  <string id="0xE09B09FE" src="以前取り込んだ他のアプリケーションのセーブデータがメモリーカードにあります。&#xA;以下のセーブデータを上書きします。&#xA;よろしいですか？" />
+  <string id="0xF5D58B09" src="取り込み中です...&#xA;しばらくお待ちください。" />
+  <string id="msg_mc_full_variable_freespace" src="メモリーカードの空き容量が不足しています。&#xA;空き容量があと%1以上必要です。" />
+  <string id="0xF427480D" src="このアプリケーションのPS Vitaカードを入れてください。" />
+  <string id="0x6212544A" src="このアプリケーションで利用できるセーブデータがPS Vitaカードに見つかりませんでした。" />
+  <string id="0xBEACCC29" src="他のアプリケーションのセーブデータを利用できるようになりました。&#xA;このアプリケーションを始めてください。" />
+  <string id="0xA32DECCC" src="このアプリケーションで利用できるセーブデータがPS Vitaカードに見つかりました。&#xA;セーブデータを取り込みますか？" />
+  <string id="0x9C9F529B" src="このアプリケーションは、他のアプリケーションのセーブデータを利用できます。" />
+  <string id="0xD9D6CCDA" src="* 利用するセーブデータがPS Vitaカードにある場合は、そのPS Vitaカードを入れてから[OK]を選んでください。" />
+</stringset>

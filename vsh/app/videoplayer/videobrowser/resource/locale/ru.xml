@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Все" />
+  <string id="msg_bg_copy_change_connecting_device" src="Если сменить подключенное устройство, незавершенные операции копирования будут отменены.&#xA;Продолжить?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="Копирование в фоновом режиме сейчас невозможно." />
+  <string id="0x19C3F1EE" src="Если файл копируется сам в себя, он будет пропущен." />
+  <string id="msg_bg_copy_start" src="Копирование будет проведено в фоновом режиме." />
+  <string id="msg_cancel_copy_conf" src="Отменить копирование?" />
+  <string id="msg_cancel_delete_conf" src="Отменить удаление?" />
+  <string id="msg_change_vb" src="Изменить" />
+  <string id="msg_clear_all" src="Очистить все" />
+  <string id="msg_connect_ps3_pc" src="Необходимо подключиться к системе PS3™ или к компьютеру." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_systemtv" src="Необходимо подключиться к компьютеру." />
+  <string id="msg_connect_to_device" src="Подключиться к устройству" />
+  <string id="0xF6791834" src="При копировании в эту систему некоторые элементы данных удаляются из системы PS3™." />
+  <string id="0x9B20EB2F" src="При копировании в систему PS3™ некоторые элементы данных удаляются из этой системы." />
+  <string id="0xFF270D8C" src="Если скопировать эти данные в эту систему, то они будут удалены из системы PS3™." />
+  <string id="0x2567B2C8" src="Если скопировать эти данные в систему PS3™, то они будут удалены из этой системы." />
+  <string id="0xE1CCB7A5" src="Дата начала этих данных еще не наступила, и он пока недоступен." />
+  <string id="0xA963B33D" src="Время действия этих данных истекло, контент более недоступен." />
+  <string id="msg_copy_in_background" src="Копировать в фоновом режиме" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="Выбранные элементы данных будут скопированы на карту памяти этой системы." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="Выбранные элементы данных будут скопированы на компьютер." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="Выбранные элементы данных будут скопированы в систему PS3™." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="Выбранные списки воспроизведения будут скопированы на карту памяти этой системы." />
+  <string id="msg_copy_vb" src="Копировать" />
+  <string id="0x8E372052" src="Чтобы воспроизвести видео, его необходимо скопировать в эту систему." />
+  <string id="msg_copyright" src="Авторские права" />
+  <string id="msg_copyright_protection_information_invalid" src="Информация о защите от несанкционированного копирования недействительна." />
+  <string id="msg_date" src="Дата" />
+  <string id="msg_delete" src="Удалить" />
+  <string id="0x4D610141" src="Эти данные будут удалены.&#xA;Вы не сможете снова загрузить эти данные из магазина PlayStation®Store.&#xA;Продолжить?" />
+  <string id="msg_delete_playlist_conf" src="Выбранные списки воспроизведения будут удалены." />
+  <string id="msg_delete_selected_items_conf" src="Выбранные элементы данных будут удалены." />
+  <string id="msg_description" src="Описание" />
+  <string id="msg_edit_name" src="Изменить название" />
+  <string id="0xBB3E6D51" src="Перейдите к начальному экрану, выберите [Настройки] &gt; [PlayStation™Network] &gt; [Активация системы], а затем активируйте эту систему." />
+  <string id="0x72D8731D" src="Эти данные не доступны для использования.&#xA;Эти данные принадлежат другому игроку." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="Аккумулятор разряжен.&#xA;Рекомендуется подключить адаптер переменного тока и зарядить аккумулятор, прежде чем выполнять данную операцию.&#xA;Продолжить операцию?" />
+  <string id="msg_error_connect_device" src="Не удалось подключиться к устройству." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Управление данными] before you perform this operation." />
+  <string id="msg_error_connect_pc_start_content_manager" src="Не удалось подключиться к компьютеру.&#xA;Убедитесь в возможности подключения к компьютеру, используя [Управление данными], прежде чем выполнять данную операцию." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="Не удалось подключиться к системе PS3™.&#xA;Убедитесь в возможности подключения к системе PS3™, используя [Управление данными], прежде чем выполнять данную операцию." />
+  <string id="0x312E0EA9" src="Еще не наступила дата начала некоторых элементы данных, и их нельзя скопировать." />
+  <string id="0x507CA4BA" src="Время действия некоторых элементы данных истекло, и их нельзя скопировать." />
+  <string id="0x7DB2ECAB" src="Не удалось скопировать данные." />
+  <string id="msg_error_copy_content_prohibited" src="Невозможно скопировать эти данныет." />
+  <string id="msg_error_copy_content_readonly" src="Эти данные доступны только для чтения." />
+  <string id="msg_error_copy_file_readonly" src="Эта папка доступна только для чтения." />
+  <string id="0xE85870A4" src="Эти файлы несовместимы с этой системой, и их нельзя скопировать." />
+  <string id="0x4B646F0C" src="Не удалось скопировать данные в формате HD, приобретенные в Интернет-магазине PlayStation®Store." />
+  <string id="msg_error_copy_select_variable_content_items" src="Можно одновременно выбрать до %1 элементов данных." />
+  <string id="msg_error_copy_some_content_items" src="Не удалось скопировать некоторые элементы данных." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="Не удалось скопировать некоторые элементы данных." />
+  <string id="0x6E553172" src="Не удалось скопировать некоторые элементы данных.&#xA;Для вашей учетной записи уже активирована другая система PS3™ для видеоматериалов. Чтобы скопировать эти элементы данных, сначала необходимо отключить другую систему PS3™. За дополнительной информацией обращайтесь к электронному руководству пользователя системы PS3™." />
+  <string id="0x4991047B" src="Не удалось скопировать некоторые элементы данных.&#xA;В вашей учетной записи уже активировано %1 устройств(а) для видео- и музыкальных данных. Чтобы скопировать эти элементы данных в систему PS3™, сначала необходимо отключить одно из указанных устройств. За дополнительной информацией обращайтесь к руководству пользователя." />
+  <string id="0x094B19AA" src="Не удалось скопировать некоторые элементы данных.&#xA;В вашей учетной записи уже активировано %1 портативных устройств(а) для видео- и музыкальных данных. Чтобы скопировать эти элементы данных, сначала необходимо отключить одно из указанных портативных устройств. За дополнительной информацией обращайтесь к руководству пользователя." />
+  <string id="0x0DC93BBC" src="Не удалось скопировать некоторые элементы данных.&#xA;В вашей учетной записи уже активировано %1 устройств(а) для видео- и музыкальных данных. Чтобы скопировать эти элементы данных, сначала необходимо деактивировать одно из указанных устройств. За дополнительной информацией обращайтесь к руководству пользователя." />
+  <string id="msg_error_copy_some_playlists" src="Не удалось скопировать некоторые списки воспроизведения." />
+  <string id="msg_error_db_over" src="Не удалось скопировать.&#xA;Будет превышено максимальное количество элементов данных, которые можно сохранить в [%1]." />
+  <string id="msg_error_delete_some_content_items" src="Не удалось удалить некоторые элементы данных." />
+  <string id="msg_error_file_corrupted" src="Файл поврежден." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x9A23A9ED" src="Отсутствуют элементы данных, которые можно скопировать." />
+  <string id="0x581EE332" src="Чтобы использовать данное приложение, необходима карта памяти.&#xA;С помощью карты памяти можно приобрести видеоматериалы в магазине PlayStation®Store, а также импортировать видеоматериалы из системы PS3™ или из компьютера." />
+  <string id="msg_error_occurred" src="Произошла ошибка." />
+  <string id="msg_error_pc_disconnected" src="Компьютер был отключен." />
+  <string id="msg_error_pc_full" src="На компьютере недостаточно свободного места." />
+  <string id="msg_error_pc_full_variable_freespace" src="На компьютере недостаточно свободного места.&#xA;Требуется еще как минимум %1 свободного места." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Носитель информации компьютера был отключен." />
+  <string id="0x0305CB59" src="Использование этих данных запрещено родительским контролем." />
+  <string id="0x8E752F7F" src="Не удается воспроизвести этот видеоматериал." />
+  <string id="msg_error_ps3_disconnected" src="Система PS3™ была отключена." />
+  <string id="msg_error_ps3_full" src="В системе PS3™ недостаточно свободного места." />
+  <string id="msg_error_ps3_full_variable_freespace" src="В системе PS3™ недостаточно свободного места.&#xA;Требуется еще как минимум %1 свободного места." />
+  <string id="0x860651D7" src="Папка с таким именем уже существует." />
+  <string id="msg_error_unsupported_file" src="Этот файл несовместим с этой системой." />
+  <string id="0x2026FF58" src="Чтобы использовать эти данные, необходимо настроить дату и время с помощью Интернета.&#xA;Перейдите к начальному экрану и выберите [Настройки] &gt; [Дата и время] &gt; [Настройки даты и времени] &gt; [Установить через Интернет] &gt; [Установить сейчас]." />
+  <string id="msg_expire_variable" src="Истекает %1" />
+  <string id="msg_expired" src="Истекло" />
+  <string id="msg_expires" src="Истекает" />
+  <string id="msg_folders" src="Папки" />
+  <string id="msg_information" src="Информация" />
+  <string id="msg_level_variable" src="Уровень %1" />
+  <string id="msg_mc_full" src="На карте памяти недостаточно свободного места." />
+  <string id="msg_mc_full_variable_freespace" src="На карте памяти недостаточно свободного места.&#xA;Требуется еще как минимум %1 свободного места." />
+  <string id="msg_minutes_left_variable" src="Осталось минут: %1" />
+  <string id="msg_name" src="Название" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="Можно скопировать данные из системы PS3™ или компьютера с помощью функции [Управление данными]." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="Можно скопировать данные с компьютера с помощью функции [Управление данными]." />
+  <string id="msg_no_matching_results" src="Нет подходящих результатов." />
+  <string id="msg_no_playlists" src="Списки воспроизведения отсутствуют." />
+  <string id="msg_no_time_limit" src="Нет ограничений" />
+  <string id="msg_no_videos" src="Видеоматериалы отсутствуют." />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_result" src="Результатов: 1" />
+  <string id="msg_parental_controls" src="Родительский контроль" />
+  <string id="msg_pc" src="Компьютер" />
+  <string id="msg_playing_time" src="Продолжительность игры" />
+  <string id="msg_produced" src="Произведен" />
+  <string id="msg_ps3" src="Система PS3™" />
+  <string id="0xA6E6914F" src="Видео" />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Идет реконструкция базы данных...&#xA;Не выключайте питание системы." />
+  <string id="0x8270B8D2" src="Записанные программы" />
+  <string id="msg_refresh_vb" src="Обновить" />
+  <string id="msg_remaining_time" src="Оставшееся время" />
+  <string id="msg_rented" src="Напрокат" />
+  <string id="msg_resolution" src="Разрешение" />
+  <string id="msg_same_file_exists" src="Эти файлы одинаковы." />
+  <string id="msg_seconds_left_variable" src="Осталось секунд: %1" />
+  <string id="msg_select_all" src="Выбрать все" />
+  <string id="msg_size" src="Размер" />
+  <string id="msg_sort" src="Сортировка" />
+  <string id="msg_start_content_manager" src="Запустить [Управление данными]" />
+  <string id="msg_starts" src="Начинается" />
+  <string id="msg_time_limit_after_playback" src="(или %1 час. после первого воспроизведения)" />
+  <string id="msg_unknown" src="Неизвестно" />
+  <string id="msg_updated" src="Обновлен" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_days" src="Дней: %1" />
+  <string id="msg_variable_results" src="Результатов: %1" />
+  <string id="msg_videos" src="Видеоматериалы" />
+  <string id="msg_wait" src="Подождите..." />
+</stringset>

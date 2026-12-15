@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x1A84FF81" src="Kan de trofee-informatie niet herstellen." />
+  <string id="msg_hint" src="Hint" />
+  <string id="msg_mc_full" src="Er is onvoldoende vrije ruimte op de geheugenkaart." />
+  <string id="0xDB741A68" src="PS Vita-&#xA;systeem" />
+  <string id="0x2EABC991" src="PS TV-&#xA;systeem" />
+  <string id="0xE084F6C4" src="PlayStation™&#xA;Network" />
+  <string id="0x9416F876" src="Kan niet synchroniseren met de server." />
+  <string id="0xFE3B7B44" src="Bezig met synchroniseren van trofee-informatie met de server..." />
+  <string id="msg_syncing" src="Synchroniseren..." />
+  <string id="0x691957A3" src="You cannot perform this operation." />
+  <string id="0xA6ECB032" src="De trofee-informatie opgeslagen op de PlayStation™Network-server, wordt weergegeven." />
+  <string id="0x4D6AEC73" src="De trofee-informatie, opgeslagen op dit systeem, wordt weergegeven." />
+</stringset>

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_address" src="Dirección" />
+  <string id="msg_adhoc_channel" src="Canal del modo Ad hoc" />
+  <string id="msg_adhoc_channel_info" src="Establece un canal para usar en el modo Ad hoc. Elige el mismo canal que la persona con la que te vas a conectar. Si eliges [Automático], el sistema seleccionará el canal de manera automática." />
+  <string id="msg_advanced_settings" src="Ajustes avanzados" />
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="0x04FCB32B" src="Mantenga pulsado el &quot;Botón AOSS &quot; del punto de acceso hasta que el indicador AOSS empiece a parpadear.&#xA;Si no pulsa el botón en 2 minutos, se cancelará la operación." />
+  <string id="msg_ap" src="Puntos de acceso" />
+  <string id="msg_ap_info" src="Muestra los puntos de acceso guardados y los puntos de acceso cercanos." />
+  <string id="msg_ap_password_enter" src="Introduce la contraseña del punto de acceso." />
+  <string id="0xA1A3E3D7" src="Guardado." />
+  <string id="0xA99C2AAB" src="Guardado.&#xA;Se reiniciará el punto de acceso. El punto de acceso tardará un momento en estar listo." />
+  <string id="msg_automatic" src="Automático" />
+  <string id="msg_bssid" src="BSSID" />
+  <string id="msg_canceling" src="Cancelando...&#xA;Espera un momento." />
+  <string id="msg_channel" src="Canal" />
+  <string id="msg_checking" src="Comprobando..." />
+  <string id="0x66DD7E46" src="Comprobando el entorno de red...&#xA;Espera un momento." />
+  <string id="msg_connect_internet" src="Conectarse a Internet" />
+  <string id="0x25D12C74" src="Conecta un cable de red LAN al sistema." />
+  <string id="msg_connect_vb" src="Conectar" />
+  <string id="msg_connected" src="Conectado. (%1)" />
+  <string id="msg_connected_adhoc" src="Conectado en modo Ad hoc." />
+  <string id="msg_connecting" src="Conectando... (%1)" />
+  <string id="msg_connecting_ap" src="Conectando al punto de acceso..." />
+  <string id="msg_connection_method" src="Método de conexión" />
+  <string id="msg_connection_speed_download" src="Velocidad de conexión (descarga)*" />
+  <string id="msg_connection_speed_indemnity" src="* Las velocidades de conexión son aproximaciones." />
+  <string id="msg_connection_speed_upload" src="Velocidad de conexión (subida)*" />
+  <string id="msg_connection_test_completed" src="Prueba de conexión completada." />
+  <string id="msg_default_gateway" src="Gateway predeterminado" />
+  <string id="msg_delete_this_ap_conf" src="Se eliminará este punto de acceso." />
+  <string id="msg_dhcp_host_name" src="Nombre del host DHCP" />
+  <string id="msg_dns_settings" src="Ajustes de DNS" />
+  <string id="msg_do_not_connect_ap_automatically" src="No conectarse automáticamente a este punto de acceso" />
+  <string id="msg_do_not_use" src="No usar" />
+  <string id="msg_easy_settings" src="Configuración fácil" />
+  <string id="msg_easy_settings_complete" src="Se han actualizado los ajustes para la conexión a Internet mediante un cable de red LAN." />
+  <string id="msg_enter_manually" src="Introducir manualmente" />
+  <string id="0xB653A742" src="No se ha podido conectar al punto de acceso.&#xA;Puede que el método de seguridad no sea correcto." />
+  <string id="0x27E1BF18" src="No se ha podido conectar al punto de acceso dentro del tiempo límite." />
+  <string id="0x5D325893" src="No se ha podido conectar al punto de acceso.&#xA;La señal del punto de acceso puede ser débil." />
+  <string id="0x52D3CD67" src="No se ha podido conectar al punto de acceso.&#xA;Puede que la contraseña WPA no sea correcta." />
+  <string id="0x86672A8D" src="Solo puedes guardar %1 puntos de acceso en el sistema." />
+  <string id="0x4D177A59" src="No se ha podido guardar el punto de acceso dentro del tiempo límite." />
+  <string id="0xA4A07417" src="La conexión al punto de acceso se ha interrumpido." />
+  <string id="0x52FBEA92" src="No se ha podido comunicar con el servidor DHCP." />
+  <string id="0x41AC2D86" src="La información introducida no es correcta.&#xA;Debes introducir un número entre %1 y %2." />
+  <string id="0xEB96F41C" src="La información introducida no es correcta.&#xA;La contraseña debe tener entre 10 y 26 caracteres hexadecimales (0-9, a-f y A-F), o entre 5 y 13 caracteres ASCII (letras, números y símbolos)." />
+  <string id="0xC3E0306A" src="La información introducida no es correcta.&#xA;La contraseña debe tener 64 caracteres hexadecimales (0-9, a-f y A-F), o bien entre 8 y 63 caracteres ASCII (letras, números y símbolos)." />
+  <string id="msg_error_invalid_character" src="Has introducido un carácter no válido." />
+  <string id="0xF28B37FB" src="Has introducido un carácter no válido.&#xA;Debes usar caracteres ASCII (letras, números y símbolos)." />
+  <string id="0x8AEB7905" src="Has introducido un carácter no válido.&#xA;Debes usar números y puntos (.)." />
+  <string id="0xF2A5DACD" src="No se ha podido obtener una dirección IP dentro del tiempo límite." />
+  <string id="0xC6743586" src="No se ha podido obtener una dirección IP dentro del tiempo límite.&#xA;Puede que la contraseña WEP no sea correcta." />
+  <string id="0x55BE9BF7" src="No se ha encontrado el punto de acceso." />
+  <string id="0x10F96F60" src="No se ha encontrado el punto de acceso.&#xA;La señal del punto de acceso puede ser débil o el SSID no es correcto." />
+  <string id="0x875DCDE1" src="El sistema no es compatible con el método de seguridad del punto de acceso." />
+  <string id="0x50C42E45" src="No se ha podido comunicar con el servidor PPPoE." />
+  <string id="0x4C205C7A" src="Hay demasiados puntos de acceso cerca y tu punto de acceso no se ha podido guardar.&#xA;Por favor, inténtalo más tarde." />
+  <string id="0xAA56B0E2" src="No ha sido posible conectarse a ninguno de tus puntos de acceso guardados." />
+  <string id="0xAF35D0AB" src="Ve a la pantalla de inicio y selecciona [Ajustes] &gt; [PlayStation™Network] &gt; [Iniciar sesión] para iniciar sesión." />
+  <string id="0x97D0D495" src="El punto de acceso que usa este SSID ya se ha guardado." />
+  <string id="0x97B84973" src="El SSID contiene caracteres no válidos." />
+  <string id="0x3B7051CD" src="El nombre de usuario o la contraseña de PPPoE no son correctos." />
+  <string id="0x0DDF4EC9" src="El ID de inicio de sesión o la contraseña no son correctos." />
+  <string id="msg_failed" src="Error" />
+  <string id="msg_hide_pw" src="Ocultar contraseña" />
+  <string id="msg_internet_connection" src="Conexión a Internet" />
+  <string id="msg_internet_connection_settings" src="Ajustes de conexión a Internet" />
+  <string id="msg_internet_connection_status" src="Estado de la conexión a Internet" />
+  <string id="msg_internet_connection_test" src="Prueba de conexión a Internet" />
+  <string id="msg_ip_address" src="Dirección IP" />
+  <string id="msg_ipaddress_settings" src="Ajustes de dirección IP" />
+  <string id="msg_lan_cable" src="Cable de red LAN" />
+  <string id="msg_mac_address" src="Dirección MAC" />
+  <string id="msg_manual" src="Manual" />
+  <string id="msg_mobile_network" src="Red móvil" />
+  <string id="msg_mtu" src="MTU" />
+  <string id="msg_mtu_settings" src="Ajustes de MTU" />
+  <string id="msg_name" src="Nombre" />
+  <string id="0x6CB9864E" src="Nombre:" />
+  <string id="msg_nat_type" src="Tipo de NAT" />
+  <string id="msg_nat_type3_info" src="Si el tipo de NAT es el tipo 3, las funciones de red del sistema pueden estar restringidas. Consulta más detalles en la guía del usuario." />
+  <string id="msg_network" src="Red" />
+  <string id="msg_next" src="Siguiente" />
+  <string id="msg_none" src="Ninguna" />
+  <string id="msg_not_connected_airplanemode" src="Sin conexión.&#xA;[Modo avión] está encendido." />
+  <string id="msg_not_connected_ap_not_found" src="Sin conexión.&#xA;No se puede conectar a ninguno de tus puntos de acceso guardados." />
+  <string id="0xF8D7E8CF" src="Sin conexión" />
+  <string id="msg_obtain_ipaddress" src="Obtener dirección IP" />
+  <string id="msg_obtaining_ipaddress" src="Obteniendo dirección IP..." />
+  <string id="msg_off" src="Apagado" />
+  <string id="0x2C798777" src="PIN:" />
+  <string id="msg_port" src="Puerto" />
+  <string id="msg_pppoe" src="PPPoE" />
+  <string id="msg_pppoe_pw" src="Contraseña PPPoE" />
+  <string id="msg_pppoe_user_name" src="Nombre de usuario PPPoE" />
+  <string id="msg_primedns" src="DNS primario" />
+  <string id="msg_proxyserver" src="Servidor proxy" />
+  <string id="msg_psn_signin" src="Inicio de sesión en PlayStation™Network" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="0x8EB2ABD7" src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="0xEA9809F3" src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="msg_router_no_ipfragments_info" src="Es posible que el router en uso no sea compatible con la fragmentación de IP y las funciones de red del sistema pueden estar restringidas. Para obtener más información, contacta al fabricante del router." />
+  <string id="msg_save_ap_automatically" src="Guardar automáticamente punto de acceso" />
+  <string id="msg_save_ap_manually" src="Guardar manualmente punto de acceso" />
+  <string id="msg_searching" src="Buscando..." />
+  <string id="msg_seconddns" src="DNS secundario" />
+  <string id="msg_security_method" src="Método de seguridad" />
+  <string id="0x0B265DA0" src="Método de seguridad:" />
+  <string id="msg_set_later" src="Establecer más tarde" />
+  <string id="msg_show_ap_settings2" src="Mostrar ajustes Wi-Fi automáticamente" />
+  <string id="msg_show_ap_settings_info2" src="Muestra los ajustes Wi-Fi automáticamente cuando no puede conectarse a un punto de acceso guardado." />
+  <string id="msg_signal_strength" src="Nivel de señal" />
+  <string id="msg_ssid" src="SSID" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_subnetmask" src="Máscara de subred" />
+  <string id="msg_successful" src="Realizada" />
+  <string id="msg_tool_usb_ethernet" src="★ USB Ethernet" />
+  <string id="msg_type_variable" src="Tipo %1" />
+  <string id="0x47630BD7" src="%1 kbps" />
+  <string id="0x7D3C5C5A" src="%1 Mbps" />
+  <string id="msg_use" src="Usar" />
+  <string id="0x33403E53" src="Usar un cable de red LAN" />
+  <string id="msg_use_wifi" src="Usar Wi-Fi" />
+  <string id="msg_use_wps_pin_method" src="Usar el método PIN de WPS" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi" src="Wi-Fi" />
+  <string id="msg_wifi_settings" src="Ajustes Wi-Fi" />
+  <string id="msg_wpa2psk_aes" src="WPA2-PSK (AES)" />
+  <string id="msg_wpa2psk_tkip" src="WPA2-PSK (TKIP)" />
+  <string id="msg_wpapsk_aes" src="WPA-PSK (AES)" />
+  <string id="msg_wpapsk_tkip" src="WPA-PSK (TKIP)" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+  <string id="0xE95A0234" src="Pulsa el botón WPS del punto de acceso.&#xA;Si no pulsas el botón en 2 minutos, no se guardará." />
+  <string id="0x46473F15" src="Introduce el siguiente PIN en el punto de acceso." />
+</stringset>

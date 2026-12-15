@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x63D6EAFD" src="Ohjaimen %1 akun varaus on matala." />
+  <string id="msg_enter_current_passcode" src="Anna nykyinen salakoodisi." />
+  <string id="0x9259FDD8" src="Anna lapsilukon salakoodi." />
+  <string id="0xBAAA38F8" src="Anna salakoodi näytön lukituksen poistamista varten." />
+  <string id="msg_error_passcode_incorrect" src="Salakoodi on virheellinen." />
+  <string id="0xA07755BF" src="Salakoodi on virheellinen.&#xA;Anna se uudelleen.&#xA;(Kertoja jäljellä: %1)" />
+  <string id="0x4BA5296B" src="Et voi poistaa näytön lukitusta, ennen kuin tietty aika on kulunut.&#xA;Yritä uudelleen myöhemmin." />
+  <string id="msg_error_passcode_mismatch" src="Salakoodit eivät täsmää." />
+  <string id="0x13BD7346" src="USB-laitteelle ei voida antaa enempää virtaa.&#xA;Irrota USB-laite." />
+  <string id="0x816BA07F" src="Tämä järjestelmä on liian kuuma, joten järjestelmä siirtyy valmiustilaan." />
+  <string id="msg_power_off" src="Katkaise virta" />
+  <string id="0x544D19AA" src="Kaikki sovellukset suljetaan ja järjestelmän virta katkaistaan. Valitse tämä ennen virtajohdon irrottamista.&#xA;&#xA;Voit kytkeä tähän järjestelmään uudelleen virran seuraavalla käyttökerralla painamalla tämän järjestelmän virtapainiketta." />
+  <string id="msg_press_ps_button" src="Paina PS-näppäintä." />
+  <string id="msg_reenter_new_passcode" src="Anna uusi salakoodisi uudelleen." />
+  <string id="msg_reenter_passcode" src="Anna salakoodisi uudelleen." />
+  <string id="msg_set_new_passcode" src="Määritä uusi salakoodi." />
+  <string id="msg_set_pc_passcode" src="Määritä lapsilukkorajoituksen salakoodi." />
+  <string id="msg_set_unlock_screen_passcode" src="Määritä salakoodi näytön lukituksen poistamista varten." />
+  <string id="msg_standby" src="Valmiustila" />
+  <string id="0xB1894295" src="Seuraavalla käyttökerralla voit kytkeä virran tähän järjestelmään nopeasti. Voit myös ladata langattoman ohjaimen. Älä irrota virtajohtoa, kun järjestelmä on valmiustilassa.&#xA;&#xA;Voit kytkeä tähän järjestelmään uudelleen virran painamalla langattoman ohjaimen PS-näppäintä." />
+  <string id="0xD826FADB" src="Tätä laitetta ei tueta." />
+  <string id="0xD38DFCDA" src="Ei voida yhdistää enempää langattomia ohjaimia." />
+</stringset>

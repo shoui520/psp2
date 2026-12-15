@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDE911D67" src="BDリモートコントローラー" />
+  <string id="msg_bt" src="Bluetooth®機能" />
+  <string id="msg_bt_audio_device" src="オーディオデバイス" />
+  <string id="msg_bt_device_name" src="機器名称" />
+  <string id="msg_bt_device_name_variable" src="機器名称: %1" />
+  <string id="msg_bt_device_settings" src="Bluetooth®機器設定" />
+  <string id="msg_bt_devices" src="Bluetooth®機器" />
+  <string id="msg_bt_human_interface_device" src="ヒューマンインターフェースデバイス" />
+  <string id="msg_bt_profile" src="プロファイル" />
+  <string id="0x3FD1A2F2" src="A2DP" />
+  <string id="0xAF247F9B" src="AVRCP" />
+  <string id="0x29425383" src="HID" />
+  <string id="0x9B55DA7E" src="HSP" />
+  <string id="msg_bt_search_information" src="接続したいBluetooth®機器が見つからないときには、その機器の取扱説明書をご覧ください。" />
+  <string id="msg_bt_type" src="機器種別" />
+  <string id="msg_confirm_bt_passkey_bt_device" src="以下のパスキーがBluetooth®機器に表示されていることを確認してください。" />
+  <string id="msg_connect_this_bt_device_conf" src="このBluetooth®機器を登録しますか？" />
+  <string id="msg_connect_vb" src="接続" />
+  <string id="msg_connected" src="接続しています。 (%1)" />
+  <string id="msg_connecting" src="接続中です... (%1)" />
+  <string id="0x41A5F13F" src="ワイヤレスコントローラー(DUALSHOCK™4)" />
+  <string id="0xD2362A12" src="PS3™のワイヤレスコントローラー" />
+  <string id="msg_disconnect" src="切断" />
+  <string id="msg_enter_bt_passkey" src="Bluetooth®機器のパスキーを入力してください。" />
+  <string id="msg_enter_bt_passkey_bt_device" src="以下のパスキーをBluetooth®機器に入力して、30秒以内に入力を決定してください。" />
+  <string id="msg_error_bt_device_connect" src="Bluetooth®機器に接続できませんでした。" />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="Bluetooth®機器に接続できませんでした。&#xA;Bluetooth®機器は%1台までしか本機に登録できません。" />
+  <string id="0x2435EF48" src="Bluetooth®機器に接続できませんでした。&#xA;Bluetooth®機器は同時に%1台までしか接続できません。" />
+  <string id="0x72D8ECB4" src="Bluetooth®機器に接続できませんでした。&#xA;この種類のBluetooth®機器は同時に%1台までしか接続できません。" />
+  <string id="msg_error_bt_device_connect_timeout" src="時間内にBluetooth®機器に接続できませんでした。" />
+  <string id="msg_error_connect_no_supported_profile" src="本機が対応しているプロファイルが見つかりませんでした。" />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="パスキーが間違っているか、Bluetooth®機器から接続をキャンセルされました。" />
+  <string id="msg_mic_priority_bt" src="Bluetooth®機器のマイクを優先する" />
+  <string id="msg_mic_priority_bt_info" src="Bluetooth®機器のマイクを本機のマイクに優先して使用します。" />
+  <string id="msg_network" src="ネットワーク" />
+  <string id="msg_not_connected" src="接続していません。" />
+  <string id="msg_not_connected_airplanemode" src="接続していません。&#xA;[機内モード]がオンになっています。" />
+  <string id="0x3F059E52" src="接続していません。&#xA;Bluetooth®機器が登録されていません。" />
+  <string id="msg_operate_bt_device_to_connect" src="接続するにはBluetooth®機器のどれかのボタンを押してください。" />
+  <string id="msg_passkey_variable" src="パスキー: %1" />
+  <string id="msg_searching" src="検索中です..." />
+  <string id="msg_unknown" src="不明" />
+  <string id="msg_wireless_controllers" src="ワイヤレスコントローラー" />
+</stringset>

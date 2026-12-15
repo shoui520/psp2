@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="system_settings_plugin" version="0.1" type="normal">
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <texturetable>
+    <texture id="tex_flight_mode" type="texture/gim" src="texture/tex_flight_mode.gim" compress="on" />
+    <texture id="tex_system_update" type="texture/gim" src="texture/tex_system_update.gim" compress="on" />
+    <texture id="tex_network" type="texture/gim" src="texture/tex_network.gim" compress="on" />
+    <texture id="tex_psn" type="texture/gim" src="texture/tex_psn.gim" compress="on" />
+    <texture id="tex_accessories" type="texture/gim" src="texture/tex_accessories.gim" compress="on" />
+    <texture id="tex_application_data_management" type="texture/gim" src="texture/tex_application_data_management.gim" compress="on" />
+    <texture id="tex_notification" type="texture/gim" src="texture/tex_notification.gim" compress="on" />
+    <texture id="tex_sound_display" type="texture/gim" src="texture/tex_sound_display.gim" compress="on" />
+    <texture id="tex_themes" type="texture/gim" src="texture/tex_themes.gim" compress="on" />
+    <texture id="tex_location_information_service" type="texture/gim" src="texture/tex_location_information_service.gim" compress="on" />
+    <texture id="tex_security" type="texture/gim" src="texture/tex_security.gim" compress="on" />
+    <texture id="tex_time_date" type="texture/gim" src="texture/tex_time_date.gim" compress="on" />
+    <texture id="tex_language" type="texture/gim" src="texture/tex_language.gim" compress="on" />
+    <texture id="tex_accessibility" type="texture/gim" src="texture/tex_accessibility.gim" compress="on" />
+    <texture id="tex_system" type="texture/gim" src="texture/tex_system.gim" compress="on" />
+    <texture id="tex_format" type="texture/gim" src="texture/tex_format.gim" compress="on" />
+    <texture id="tex_power_save" type="texture/gim" src="texture/tex_power_save.gim" compress="on" />
+  </texturetable>
+</resource>

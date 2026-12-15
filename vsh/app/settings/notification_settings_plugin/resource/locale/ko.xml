@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copy_status" src="복사 상태" />
+  <string id="msg_display_on_screen" src="화면에 표시하기" />
+  <string id="msg_download_status" src="다운로드 상태" />
+  <string id="msg_friend_requests" src="친구 요청" />
+  <string id="msg_light_up_notification_lamp" src="알림 인디케이터로 알리기" />
+  <string id="msg_light_up_psbutton" src="PS 버튼 불빛으로 알리기" />
+  <string id="msg_make_sound" src="소리로 알리기" />
+  <string id="msg_notification_alert" src="알림 통보 활성화하기" />
+  <string id="msg_notifications" src="알림" />
+  <string id="msg_online_status_friends" src="친구의 온라인 상태" />
+  <string id="msg_update_status_livearea" src="LiveArea™ 새로고침 상태" />
+</stringset>

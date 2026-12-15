@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_addondata" src="추가 데이터" />
+  <string id="0x05866819" src="다른 플레이어의 추가 데이터" />
+  <string id="0xB963894F" src="추가 데이터 (PSP™)" />
+  <string id="0x10B4CDEE" src="추가 데이터 (PS Vita)" />
+  <string id="msg_applications" src="애플리케이션" />
+  <string id="msg_applications_ps" src="애플리케이션 (PlayStation®)" />
+  <string id="0xA1BABE73" src="애플리케이션 (PlayStation®Mobile)" />
+  <string id="msg_applications_psp_other" src="애플리케이션 (PSP™/기타)" />
+  <string id="0x727A2558" src="애플리케이션 (PS Vita)" />
+  <string id="msg_auto_upload" src="저장 데이터 자동 업로드" />
+  <string id="0x22CB7A83" src="이 메모리 카드에 대해 [저장 데이터 자동 업로드]를 켜기로 설정하시려면 지금 저장 데이터를 온라인 스토리지에 업로드해야 합니다." />
+  <string id="msg_bg_copy_fail_copy_continue" src="지금은 백그라운드에서 복사할 수 없습니다." />
+  <string id="msg_bg_copy_start" src="백그라운드에서 복사합니다." />
+  <string id="msg_cancel_content_download_conf" src="다운로드를 취소하시겠습니까?" />
+  <string id="msg_cancel_copy_conf" src="복사를 취소하시겠습니까?" />
+  <string id="msg_cancel_delete_conf" src="삭제를 취소하시겠습니까?" />
+  <string id="0x5CC9B98E" src="애플리케이션의 업데이트 파일 다운로드를 취소했습니다.&#xA;다시 한 번 PS3™에서 이 애플리케이션을 복사하면 업데이트할 수 있습니다." />
+  <string id="0xD6F884FE" src="애플리케이션의 업데이트 파일 다운로드를 취소하면 콘텐츠의 복사도 취소됩니다.&#xA;계속하시겠습니까?" />
+  <string id="msg_checking" src="확인중..." />
+  <string id="msg_clear_all" src="모두 해제" />
+  <string id="msg_close_following_application" src="아래의 애플리케이션을 종료합니다." />
+  <string id="0xDB90F695" src="선택한 애플리케이션 및 모든 관련 데이터(저장 데이터 포함)를 삭제합니다.&#xA;단 PS Vita 카드의 애플리케이션은 삭제되지 않습니다." />
+  <string id="0x11126D51" src="선택한 애플리케이션과, 관련한 모든 데이터를 삭제합니다." />
+  <string id="0xC61971D6" src="テレビ録画保存領域も削除します。" />
+  <string id="0x9545EFCD" src="온라인 스토리지와 접속하지 못했습니다.&#xA;본 기기에 저장되어 있는 정보를 표시합니다." />
+  <string id="msg_connect_ps3_pc" src="PS3™ 또는 PC와 접속해야 합니다." />
+  <string id="0xEAC623C8" src="이동통신 네트워크 서비스로 접속하고 있습니다.&#xA;대용량 콘텐츠를 전송하시려면 Wi-Fi 사용을 권장합니다." />
+  <string id="0x11855B63" src="고객님의 계정으로 소유하고 있는 애플리케이션만 복사할 수 있습니다." />
+  <string id="0x4AC0E11A" src="홈 화면에 이 콘텐츠를 복사할 빈 공간이 없습니다. 홈 화면에 빈 공간을 준비하신 후 다시 복사해 주십시오." />
+  <string id="msg_copy_in_background" src="백그라운드에서 복사하기" />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="0xFA5A0133" src="선택한 콘텐츠를 온라인 스토리지에 복사합니다." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="선택한 콘텐츠를 PC에 복사합니다." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="선택한 콘텐츠를 PS3™에 복사합니다." />
+  <string id="0x1E07F787" src="선택한 콘텐츠를 본 기기에 복사합니다." />
+  <string id="0xF3355ADD" src="선택한 콘텐츠를 본 기기에 복사합니다.&#xA;애플리케이션의 최신 버전이 있다면 업데이트 파일을 다운로드합니다.&#xA;PS3™에 저장되어 있는 원본 콘텐츠는 삭제됩니다.&#xA;계속하시겠습니까?" />
+  <string id="msg_copying" src="복사중입니다..." />
+  <string id="msg_corrupted_file" src="손상된 파일" />
+  <string id="0x75D2699D" src="선택한 추가 데이터를 삭제합니다." />
+  <string id="0x386419E9" src="선택한 세이브 데이터를 삭제합니다." />
+  <string id="msg_delete_selected_items_conf" src="선택한 콘텐츠를 삭제합니다." />
+  <string id="0x6E27AEA7" src="이 저장 데이터를 삭제하시겠습니까?" />
+  <string id="msg_details" src="상세" />
+  <string id="0xC3AB7F4D" src="삭제할 데이터:" />
+  <string id="0xB45C649E" src="애플리케이션 업데이트 파일을 다운로드 중입니다..." />
+  <string id="msg_eligible" src="권리 있음" />
+  <string id="0xCCA77B2E" src="아래의 콘텐츠를 자동으로 업로드하지 못했습니다." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="배터리 전력이 부족합니다.&#xA;AC 어댑터를 연결하여 충전하신 후 이 조작을 하시기를 권합니다." />
+  <string id="0x93F3312B" src="이동통신사의 웹사이트에 접속하지 못했습니다.&#xA;갱신 기간이 경과하여 선불 데이터 계약이 해지되었을 가능성이 있습니다. 자세한 사항은 이동통신사의 웹사이트를 확인해 주십시오." />
+  <string id="0x312E0EA9" src="개시일 전의 콘텐츠는 복사할 수 없습니다." />
+  <string id="msg_error_copy_content_prohibited" src="이 콘텐츠는 복사할 수 없습니다." />
+  <string id="msg_error_copy_file_readonly" src="이 폴더는 읽기 전용입니다." />
+  <string id="0xDA61CA71" src="아래의 콘텐츠를 복사하지 못했습니다." />
+  <string id="msg_error_copy_some_content_items" src="일부 콘텐츠를 복사하지 못했습니다." />
+  <string id="0x1D8E791B" src="복사하지 못했습니다.&#xA;고객님의 계정에는 게임에 대해 이미 %1 대의 휴대용 기기가 인증되어 있습니다. 콘텐츠를 복사하시려면 먼저 다른 휴대용 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." />
+  <string id="0xFD01DE21" src="파일이 손상되어 있습니다.&#xA;애플리케이션 또는 추가 데이터를 다시 다운로드해 주십시오." />
+  <string id="0xD4FC9291" src="일부 추가 데이터를 삭제하지 못했습니다." />
+  <string id="msg_error_delete_some_content_items" src="일부 콘텐츠를 삭제하지 못했습니다." />
+  <string id="0xF8ADC321" src="일부 저장 데이터를 삭제하지 못했습니다." />
+  <string id="0x3C60BCA6" src="현재 이 기기는 다른 PS Vita 또는 PS TV와 접속되어 있습니다.&#xA;다른 PS Vita 또는 PS TV와의 접속을 해제하신 후 다시 시도해 주십시오." />
+  <string id="0x8782A8C7" src="이 애플리케이션의 업데이트 파일을 다운로드하지 못했습니다." />
+  <string id="0x29A5C1C0" src="다시 한 번 PS3™에서 이 애플리케이션을 복사하면 업데이트할 수 있습니다." />
+  <string id="0x87614938" src="이 애플리케이션의 업데이트 파일을 다운로드하지 못했습니다.&#xA;이 애플리케이션을 업데이트하시려면 메모리 카드에 %1 이상의 빈 용량을 준비해 주십시오. 다시 한 번 PS3™에서 이 애플리케이션을 복사하면 업데이트할 수 있습니다." />
+  <string id="0x169D5E9A" src="접속된 기록 미디어에 저장할 수 있는 파일 사이즈에는 한계가 있습니다." />
+  <string id="msg_error_history" src="에러 이력" />
+  <string id="0xCD0A3775" src="같은 애플리케이션 아이콘이 이미 설치되어 있습니다." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x8E675B5C" src="추가 데이터가 없습니다." />
+  <string id="msg_error_no_saveddata" src="저장 데이터가 없습니다." />
+  <string id="0xE4F4362F" src="온라인 스토리지의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." />
+  <string id="0x0F5F3AC8" src="복사할 수 없습니다.&#xA;온라인 스토리지에 저장할 수 있는 최대 콘텐츠 수를 넘었습니다." />
+  <string id="msg_error_pc_full" src="PC의 빈 용량이 부족합니다." />
+  <string id="msg_error_pc_full_variable_freespace" src="PC의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." />
+  <string id="msg_error_pc_storage_media_disconnected" src="PC의 기록 미디어의 접속이 끊어졌습니다." />
+  <string id="msg_error_ps3_full" src="PS3™의 빈 용량이 부족합니다." />
+  <string id="msg_error_ps3_full_variable_freespace" src="PS3™의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." />
+  <string id="0x362E6447" src="더 이상 기기를 등록할 수 없습니다." />
+  <string id="0x8F30A2EE" src="메모리 카드에 같은 애플리케이션이 있습니다." />
+  <string id="msg_error_same_application_nasne" src="The same application is on the nasne™ system." />
+  <string id="msg_error_same_application_pc" src="PC에 같은 애플리케이션이 있습니다." />
+  <string id="msg_error_same_application_ps3" src="PS3™에 같은 애플리케이션이 있습니다." />
+  <string id="0x5BD3BA98" src="일부 저장 데이터에 대하여 [저장 데이터 자동 업로드]를 켜기로 설정하지 못했습니다." />
+  <string id="msg_error_turned_off_auto_upload_mc" src="이 메모리 카드에 대한 [저장 데이터 자동 업로드]가 꺼져 있습니다." />
+  <string id="0xBAABDEEE" src="시간 내에 업로드하지 못했습니다." />
+  <string id="0x832192AF" src="가상 Memory Card의 빈 블록이 없습니다." />
+  <string id="0x70DF988C" src="가상 Memory Card가 손상되어 있습니다." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="%1 이상의 콘텐츠를 업로드하시려면 Wi-Fi로 접속해야 합니다." />
+  <string id="msg_expire_variable" src="기한 %1" />
+  <string id="msg_free_space" src="빈 용량" />
+  <string id="0xB6A0A693" src="PS Vita 카드" />
+  <string id="msg_history_application_in_use" src="애플리케이션이 사용중입니다." />
+  <string id="msg_history_online_storage_full" src="온라인 스토리지의 빈 용량이 부족합니다." />
+  <string id="msg_ineligible" src="권리 없음" />
+  <string id="msg_level_variable" src="레벨 %1" />
+  <string id="msg_location" src="위치" />
+  <string id="0xF9149E84" src="메모리 카드의 콘텐츠 관리하기" />
+  <string id="msg_mc" src="메모리 카드" />
+  <string id="msg_mc_full" src="메모리 카드의 빈 용량이 부족합니다." />
+  <string id="msg_mc_full_variable_freespace" src="메모리 카드의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." />
+  <string id="msg_minutes_left_variable" src="남은 시간 %1 분" />
+  <string id="msg_minutes_variable" src="%1 분" />
+  <string id="msg_name" src="이름" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="0xE833E509" src="이 추가 데이터의 애플리케이션이 본 기기에 설치되어 있지 않습니다." />
+  <string id="0x86A8C1AB" src="콘텐츠가 없습니다." />
+  <string id="0x98F0A155" src="이 저장 데이터의 애플리케이션이 설치되어 있지 않거나 애플리케이션의 PS Vita 카드가 들어있지 않습니다." />
+  <string id="msg_no_gc_this_application" src="이 애플리케이션의 PS Vita 카드가 들어있지 않습니다." />
+  <string id="msg_no_history" src="이력이 없습니다." />
+  <string id="msg_no_time_limit" src="기한 없음" />
+  <string id="0x543C30AF" src="PS3™에 가상 메모리 카드가 작성되어 있지 않습니다.&#xA;이 조작을 하시기 전에 PS3™의 [게임] &gt; [Memory Card 유틸리티] &gt; [신규 가상 Memory Card 작성]을 선택하신 후 PS3™에 가상 메모리 카드를 작성해 주십시오." />
+  <string id="0x68FC8DA9" src="본 기기에 가상 메모리 카드가 작성되어 있지 않습니다.&#xA;이 조작을 하시기 전에 본 기기에 가상 메모리 카드를 작성해야 합니다. 가상 메모리 카드를 자동으로 작성하기 위해 본 기기에서 PlayStation® 규격 소프트웨어를 시작해 주십시오." />
+  <string id="msg_online_storage" src="온라인 스토리지" />
+  <string id="msg_online_storage_over" src="온라인 스토리지에 저장할 수 있는 최대 콘텐츠 수를 넘었습니다." />
+  <string id="0xC1DA3604" src="본 기기의 저장 데이터가 손상되어 사용할 수 없습니다.&#xA;이 애플리케이션에 관련된 모든 데이터(저장 데이터 포함)를 덮어쓰시겠습니까?" />
+  <string id="0x4646D6BE" src="본 기기의 저장 데이터가 손상되어 사용할 수 없습니다.&#xA;이 애플리케이션과, 관련된 모든 데이터(저장 데이터 포함)를 덮어쓰시겠습니까?" />
+  <string id="0x3CF18238" src="이 애플리케이션과, 관련한 모든 데이터를 덮어쓰기 하시겠습니까?" />
+  <string id="0x03792579" src="이 애플리케이션에 관련한 모든 데이터를 덮어쓰기 하시겠습니까?" />
+  <string id="0xBE40B4E8" src="저장 데이터를 덮어쓰시겠습니까?" />
+  <string id="0xA73DD8A2" src="본 기기의 저장 데이터가 손상되어 있을 가능성이 있습니다.&#xA;이 저장 데이터를 덮어쓰기 하시겠습니까?" />
+  <string id="msg_parental_controls" src="자녀보호 기능" />
+  <string id="msg_pc" src="PC" />
+  <string id="0x3AB23104" src="PC → 본 기기" />
+  <string id="0x75BC4D56" src="PS Vita" />
+  <string id="0x7A7A76A2" src="PS TV" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™" />
+  <string id="0x45FC6EF9" src="PS3™에서 다운로드한 애플리케이션" />
+  <string id="0xD1B68A06" src="PS3™ → 본 기기" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/기타" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x26FCB046" src="이 조작을 하시려면 플레이 중인 게임을 종료해 주십시오." />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_remaining_time" src="남은 시간" />
+  <string id="msg_saveddata" src="저장 데이터" />
+  <string id="msg_saveddata_copy_not_allowed" src="이 저장 데이터는 복사가 금지되어 있습니다." />
+  <string id="msg_saveddata_other_player_owns" src="다른 플레이어의 저장 데이터입니다." />
+  <string id="0x194EE2E4" src="저장 데이터 (PlayStation®)" />
+  <string id="0xDD8CE5E8" src="저장 데이터 (PSP™/기타)" />
+  <string id="0x6E6F6984" src="저장 데이터 (PSP™/PlayStation®/기타)" />
+  <string id="0x69AA1E47" src="저장 데이터 (PS Vita)" />
+  <string id="0x961B23F2" src="* 이 저장 데이터는 아래의 애플리케이션에서 사용됩니다." />
+  <string id="0xAB1B87A7" src="이 저장 데이터는 아래의 애플리케이션에서 사용합니다. 복사하면 이들 애플리케이션의 저장 데이터에 덮어쓰기됩니다." />
+  <string id="msg_seconds_left_variable" src="남은 시간 %1 초" />
+  <string id="msg_size" src="크기" />
+  <string id="msg_starts" src="개시" />
+  <string id="0xE44D3DA0" src="개시 %1" />
+  <string id="0xA67B438C" src="PS Vita 또는 PS TV에서 복사한 애플리케이션" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="본 기기 → PC" />
+  <string id="0x0AD0C22F" src="본 기기 → PS3™" />
+  <string id="0x4DF49CA9" src="이 콘텐츠의 기한이 만료되었거나 이 콘텐츠의 소유자가 다른 플레이어 입니다." />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0x2CA92B34" src="한번에 전송하는 콘텐츠의 합계가 %1 이상인 경우에는 Wi-Fi로 접속해야 합니다." />
+  <string id="msg_trophy_earning" src="트로피 획득" />
+  <string id="msg_updated" src="갱신일" />
+  <string id="msg_uploaded" src="업로드한 날짜" />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="%1 시간" />
+  <string id="msg_version" src="버전" />
+</stringset>

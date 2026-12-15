@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB44F45FD" src="Compatibilité" />
+  <string id="0x2127C128" src="Vos découvertes jusqu'ici :" />
+  <string id="0x3FCD675F" src="Nombre de rencontres :" />
+  <string id="0xCF1A4775" src="Indice d'attrait" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x95FCD201" src="Votre ID en ligne n'est pas publique. &#xA;&#xA;Si vous partagez votre ID en ligne, vous pourrez trouver des éléments de jeu et voir les autres joueurs à proximité.&#xA;Vous pouvez partager votre ID en ligne via l'écran Paramètres de &quot;near&quot;. " />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="Dernier lieu de rencontre :" />
+  <string id="0x07D242F6" src="Localisation à %1" />
+  <string id="msg_near_mile" src="mile" />
+  <string id="msg_near_miles" src="miles" />
+  <string id="0x6F56903F" src="fois" />
+  <string id="0xABB3B545" src="Historique de jeu" />
+  <string id="msg_near_recently_visited_locations" src="Lieux visités récemment :" />
+  <string id="0x4302EB8F" src="fois" />
+</stringset>

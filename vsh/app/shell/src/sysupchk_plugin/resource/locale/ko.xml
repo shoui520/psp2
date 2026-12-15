@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xE279F399" src="현재 버전:" />
+  <string id="msg_system_software_update_required" src="시스템 소프트웨어를 업데이트해 주십시오." />
+  <string id="0x6B6BD4E3" src="시스템 소프트웨어를 버전 %1 이상으로 업데이트해 주십시오." />
+  <string id="msg_system_system_software_update_required" src="본 기기의 시스템 소프트웨어를 업데이트해 주십시오." />
+  <string id="msg_update_system_software" src="시스템 소프트웨어 업데이트하기" />
+</stringset>

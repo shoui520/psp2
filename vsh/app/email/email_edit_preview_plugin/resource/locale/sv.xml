@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x50BD1388" src="Lägg till i befintlig kontakt" />
+  <string id="0xD5D93582" src="Lägg till ny kontakt" />
+  <string id="msg_bcc" src="Dold kopia" />
+  <string id="0x61730501" src="* Kunde inte ta emot vissa filer." />
+  <string id="msg_cc" src="Kopia" />
+  <string id="msg_create_message" src="Skapa meddelande" />
+  <string id="0x5DBF3BA7" src="Skapa meddelande i e-post" />
+  <string id="msg_delete_this_message_conf" src="Det här meddelandet kommer att raderas." />
+  <string id="msg_do_not_save" src="Spara inte" />
+  <string id="msg_email" src="E-post" />
+  <string id="msg_error_delete_this_message" src="Kunde inte radera det här meddelandet." />
+  <string id="msg_error_display_message_size_over" src="Kan inte visa all information.&#xA;Meddelandet är för stort." />
+  <string id="msg_error_incorrect_information_email_address" src="Informationen som angavs är felaktig.&#xA;Kontrollera att du har angivit rätt e-postadress." />
+  <string id="msg_error_message_attachment_number_over" src="Du kan bifoga högst %1 filer i ett meddelande." />
+  <string id="msg_error_message_file_size_over" src="Den bifogade filen är för stor." />
+  <string id="msg_error_save" src="Kunde inte spara." />
+  <string id="msg_error_unsupported_file" src="Den här filen är inte kompatibel med det här systemet." />
+  <string id="msg_forward" src="Vidarebefordra" />
+  <string id="msg_from" src="Från" />
+  <string id="0xC05DFE5E" src="Det här meddelandet kommer att flyttas till [Inkorg].&#xA;Vill du fortsätta?" />
+  <string id="msg_quoted_notes" src="Den %1 skrev %2:" />
+  <string id="msg_reply" src="Svara" />
+  <string id="msg_reply_all" src="Svara alla" />
+  <string id="msg_save_draft_message_conf" src="Vill du spara meddelandet du håller på att skriva?" />
+  <string id="msg_save_vb" src="Spara" />
+  <string id="msg_saving_pls_wait" src="Sparar...&#xA;Vänta." />
+  <string id="msg_select_image" src="Välj bild" />
+  <string id="msg_subject" src="Ämne" />
+  <string id="msg_take_photo" src="Ta foto" />
+  <string id="msg_to" src="Till" />
+  <string id="msg_view_vb" src="Visa" />
+</stringset>

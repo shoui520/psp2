@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_installer" src="应用程序安装数据" />
+  <string id="0x9D6D3E2A" src="若要之后再显示应用程序安装数据，请从主画面进入编辑模式，在应用程序的[信息]启用[显示应用程序安装数据]。下次插入PS Vita卡时将会显示安装数据。" />
+  <string id="msg_do_not_display_again" src="下次开始不予以显示" />
+  <string id="0xBD7DC5C6" src="无法安装。&#xA;找不到此追加数据的应用程序。" />
+  <string id="0xF022D7C1" src="若要执行此操作，需先将存储卡插入本主机。" />
+  <string id="0x1AC16F95" src="无法执行此操作。&#xA;没有插入存储卡。" />
+  <string id="0x96F41016" src="PS Vita卡已被取出。" />
+  <string id="0xD9B20643" src="要安装追加数据，将结束以下应用程序。&#xA;要继续吗？" />
+  <string id="0x2118E71C" src="已安装此追加数据。&#xA;要再次安装吗？" />
+  <string id="msg_installing" src="正在安装…" />
+  <string id="msg_mc_full_variable_freespace" src="存储卡没有足够的空余容量。&#xA;需要至少%1以上的空余容量。" />
+  <string id="msg_select_application_install" src="请选择要安装至本主机的应用程序。" />
+  <string id="msg_wait" src="请稍等…" />
+</stringset>

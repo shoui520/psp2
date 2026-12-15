@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_adhoc_connecting" src="Łączenie w trybie ad hoc...&#xA;Czekaj." />
+  <string id="msg_connect_adhoc_conf" src="Jeśli łączysz się w trybie ad hoc, połączenie internetowe zostanie przerwane.&#xA;Czy chcesz kontynuować?" />
+  <string id="msg_connect_internet_conf" src="Jeśli łączysz się z Internetem, połączenie w trybie ad hoc zostanie przerwane.&#xA;Czy chcesz kontynuować?" />
+  <string id="0xCE443D25" src="Łączenie z siecią PlayStation™Network...&#xA;Czekaj." />
+  <string id="0xC5C27BF9" src="Zawartość jest niedostępna ze względu na ograniczenia wiekowe." />
+  <string id="0xA1C23453" src="Zapisz się do sieci PlayStation™Network." />
+  <string id="msg_wifi_on_conf" src="Czy chcesz włączyć sieć [Wi-Fi], aby korzystać z funkcji sieciowych?" />
+</stringset>

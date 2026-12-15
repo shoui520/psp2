@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x914564A1" src="Vill du tillåta att den här applikationen använder platsdata?" />
+  <string id="0x10601D30" src="Platsdata kan inte användas på grund av åldersbegränsningar." />
+  <string id="0x5AAF0082" src="Det är inte tillåtet att använda platsdata i ditt land/din region." />
+  <string id="0xE1FE3C09" src="Platsdata kan inte användas på grund av föräldrakontroller." />
+  <string id="0x0D3148F7" src="Det går inte att använda den här funktionen med det här systemet." />
+  <string id="msg_error_this_service_unavailable_your_country" src="Denna tjänst är inte tillgänglig i ditt land/din region." />
+  <string id="msg_location_data" src="Platsdata" />
+  <string id="0xA1D4342B" src="Om du vill använda platsdata går du till hemskärmen och väljer [Inställningar] &gt; [Platsdata] och aktiverar sedan alternativet [Använd platsdata].&#xA;Vill du ändra den här inställningen nu?" />
+  <string id="0xDF706CAA" src="Du kan ändra den här inställningen genom att gå till hemskärmen och välja [Inställningar] &gt; [Platsdata]." />
+  <string id="msg_no" src="Nej" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_this_application_location_data_guide" src="Den här applikationen använder platsdata." />
+  <string id="msg_yes" src="Ja" />
+</stringset>

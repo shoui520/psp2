@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Atrás" />
+  <string id="0x1BE5079B" src="Botón actualizar " />
+  <string id="msg_near_skip" src="Saltar" />
+  <string id="0x2C2620C3" src="Esta es la tabla de juegos a los que se juega en tu zona." />
+  <string id="0x5E348B3E" src="Toca para ver la información del juego." />
+  <string id="0xF97FC646" src="Esta tabla muestra a qué juega la gente en todas las áreas que has visitado." />
+  <string id="0x1B5870E1" src="Mira los Objetos que encuentres aquí." />
+  <string id="0x6DA59F38" src="Comparte tu ID online y toca el botón actualizar  para encontrar Objetos. " />
+  <string id="0x3CA49D44" src="Encontrar Objetos" />
+  <string id="0xB323C1DC" src="Echa un vistazo al Objeto que has encontrado." />
+  <string id="0x263BD6D3" src="Bloquea Objetos que quieras conservar para que no se eliminen cuando no quede sitio." />
+  <string id="0x9D4792F6" src="Botón Bloquear" />
+  <string id="0x9B6661CD" src="Toca para descargar el Objeto" />
+  <string id="0xE57FE17D" src="Podrás ejecutar el juego cuando termine la descarga." />
+  <string id="0xAE26EB50" src="Empezar el juego" />
+  <string id="0xAA44D250" src="Encuentra más información sobe juegos que te interesen en PlayStation®Store." />
+  <string id="0xF1FBF74F" src="Ir a PlayStation®Store" />
+  <string id="0xEE99288D" src="Cuando uses &quot;near&quot; por primera vez, aparecerá un tutorial. Pulsa &quot;Saltar&quot; si quieres ignorarlo." />
+  <string id="0x351D12AE" src="Instrucciones para usar &quot;near&quot;." />
+  <string id="0x0EB630B5" src="Pulsa el botón actualizar  para ver los perfiles de tus vecinos y buscar y cargar Objetos." />
+  <string id="0x51559ADB" src="¡Toca el botón actualizar  para probarlo ahora!" />
+  <string id="0x9D91EB61" src="Los Objetos que encuentres con &quot;near&quot; se guardan en &quot;Descubrimientos&quot;. Toca el botón para verlos." />
+  <string id="0xB072E062" src="Aún no has encontrado ningún Objeto. Comparte tu ID online y actualiza para empezar a buscar y cargar Objetos." />
+  <string id="0x01DF75BC" src="¡Comparte tu ID online con otros!" />
+  <string id="0xA1D751A8" src="Puedes elegir compartir tu ID online tocando aquí y yendo a [Opciones &gt; Opciones de compartir &gt; Compartir ID online]" />
+  <string id="0xB3F83351" src="Puedes ver dónde has estado en Historial de paseo." />
+  <string id="0x85D07688" src="Toca para ver qué jugadores y juegos hay a tu alrededor." />
+  <string id="0xD4A71F94" src="En &quot;near&quot; puedes evaluar los juegos a los que has jugado con emoticonos y ver los que han usado otros jugadores." />
+  <string id="0xD462BFC7" src="Comparte tu ID online para ver lo que otros jugadores piensan de diversos juegos." />
+  <string id="0x7C8E0033" src="Mira lo que piensan los demás." />
+  <string id="0x9983BCE0" src="Encuentra más información sobe juegos que te interesen en PlayStation®Store o en Internet." />
+  <string id="0xB33103F4" src="Ir a PlayStation®Store" />
+  <string id="0xB24C8334" src="Informa a otras personas de lo que piensas del juego evaluándolo con emoticonos." />
+  <string id="0xADDF946C" src="¡Coge unos emoticonos!" />
+  <string id="0xCBE3DABD" src="El Enganche de un juego cambia dependiendo de cuánto tiempo y cada cuánto se juega a ese juego." />
+  <string id="0xA8B0FA5B" src="Puedes encontrar otros jugadores y Objetos en la zona compartiendo tu ID online." />
+  <string id="0x12A4C6F7" src="Toca el botón de tablas para ver las clasificaciones de la zona." />
+  <string id="0x531EC8E7" src="¿Quieres saltarte el tutorial?" />
+  <string id="0x63975B5F" src="¿Saltar?" />
+  <string id="0x467081A6" src="Para volver a ver el tutorial, selecciona &quot;Repetir el tutorial&quot; en las opciones de &quot;near&quot;." />
+  <string id="0x634BD152" src="Repetir el tutorial." />
+  <string id="0x2EDC1DB8" src="¡Te damos la bienvenida a &quot;near&quot;!" />
+  <string id="0xAE7F96D2" src="&quot;near&quot; es una aplicación que te permite ver a qué juega la gente de tu entorno." />
+  <string id="0x594F5C2D" src="¿Qué es &quot;near&quot;?" />
+  <string id="0x64FBD016" src="Puedes ver tablas de juegos, quién juega al mismo juego que tú y encontrar Objetos para tus juegos." />
+  <string id="0x8ECC7891" src="¿Qué puedo hacer con &quot;near&quot;?" />
+  <string id="0xD416B70A" src="Cuando estás de paseo, puedes ver qué juegos son populares en esa zona." />
+  <string id="0x48B675A8" src="Tabla de esta ubicación" />
+  <string id="0xA232247B" src="También puedes ver perfiles de otros jugadores que han estado en ese lugar." />
+  <string id="0x0B5714ED" src="En &quot;near&quot; puedes evaluar los juegos a los que has jugado con emoticonos. Mira los que han usado otros jugadores." />
+  <string id="0x50B41EDE" src="También puedes descubrir Objetos que puedes usar en los juegos." />
+  <string id="0x989A4B36" src="Si usas &quot;near&quot; y encuentras algo que no entiendes, ve al menú de ayuda, donde podrás ver explicaciones detalladas de la aplicación." />
+  <string id="0x31A38F22" src="¡La Ayuda está cerca!" />
+  <string id="msg_next" src="Siguiente" />
+</stringset>

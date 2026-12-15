@@ -1,0 +1,873 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="musicbrowser_plugin" version="0.1" type="normal">
+  <pagetable>
+    <page id="page_background">
+      <plane id="mb_bg" texture="tex_bg">
+        <layout_hint id="mb_bg_layout" pos="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="4, 4, 0" />
+      </plane>
+      <plane id="mb_spotlight" texture="tex_list_spotlight">
+        <layout_hint id="mb_spot_layout" pos="105, 0, 0" size="770, 544, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 4, 0" />
+      </plane>
+      <plane id="mb_upper_background">
+        <layout_hint id="mb_bg_layout" pos="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="4, 4, 0" />
+      </plane>
+    </page>
+    <page id="page_layout_check" />
+    <page id="page_main" />
+    <page id="page_filelist" />
+    <page id="page_filelist_guard_area" />
+    <page id="page_optionmenu">
+      <text id="time_display_current_hour_0">
+        <layout_hint id="type1" pos="0, 16, 0" size="100, 50, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+      </text>
+    </page>
+    <page id="page_playpanel" />
+    <page id="page_backbutton_area" />
+    <page id="page_playdisplay" />
+    <page id="page_host_playdisplay" />
+    <page id="page_dialog" />
+    <page id="page_back_button">
+      <text id="w_view_title">
+        <layout_hint id="type1" pos="0, -32, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" anchor="0, 2, 0" />
+      </text>
+      <text id="w_view_title_fade_out">
+        <layout_hint id="type1" pos="0, -32, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" anchor="0, 2, 0" />
+      </text>
+    </page>
+    <page id="page_editmenu" />
+    <page id="page_option" />
+    <page id="page_direct_access" />
+    <page id="page_effect_menu" />
+    <page id="page_music_liveboard" />
+    <page id="page_lock_screen">
+      <plane id="lock_screen">
+        <layout_hint id="mb_lock_screen" pos="0, 0, 0" size="980, 544, 0" rot="0, 0, 0" alpha="0" align="0, 0, 0" adjust="0, 0, 0" />
+      </plane>
+    </page>
+    <page id="page_new_indicator_anim">
+      <plane id="plane_dimmer">
+        <layout_hint pos="0, 0" size="960, 544" />
+      </plane>
+      <plane id="plane_thumbnail">
+        <layout_hint pos="0, 0" size="80, 80" />
+      </plane>
+      <plane id="plane_new_indicator" texture="tex_new_indicator">
+        <layout_hint pos="15, 15" align="2, 2" anchor="2, 2" />
+      </plane>
+    </page>
+  </pagetable>
+  <templatetable>
+    <template id="filelist_template_music_group" fast_open="1">
+      <list_item id="filelist_widget_music_group_item" style="filelist_style_music_group_item" text_auto_scroll_target="filelist_widget_music_group_button">
+        <layout_hint size="0, 90, 0" adjust="1, 0, 0" />
+        <plane id="filelist_widget_music_group_plane" texture="tex_musictrack_70px">
+          <layout_hint id="group_plane" pos="0, 0, 0" size="840, 90, 0" rot="0, 0, 0" alpha="0.6" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+        <image_button id="filelist_widget_music_group_button" style="filelist_style_music_group_button" enable_long_press_text_auto_scroll="1">
+          <layout_hint adjust="1, 1, 0" />
+          <focus_hint focus_shape="3" focus_size="900, 90, 0" />
+        </image_button>
+        <plane id="filelist_widget_music_list_link" texture="tex_link">
+          <layout_hint pos="-328, -36, 0" size="32, 32, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+      </list_item>
+    </template>
+    <template id="0x4A8CA13A">
+      <list_item id="filelist_widget_music_group_item" style="filelist_style_music_group_item" text_auto_scroll_target="filelist_widget_music_group_button">
+        <layout_hint size="0, 90, 0" adjust="1, 0, 0" />
+        <plane id="filelist_widget_music_group_plane" texture="tex_musictrack_70px">
+          <layout_hint id="group_plane" pos="0, 0, 0" size="1040, 90, 0" rot="0, 0, 0" alpha="0.6" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+        <image_button id="filelist_widget_music_group_button" style="0x931F7917" enable_long_press_text_auto_scroll="1">
+          <layout_hint adjust="1, 1, 0" />
+          <focus_hint focus_shape="3" focus_size="1100, 90, 0" />
+        </image_button>
+        <plane id="filelist_widget_music_list_link" texture="tex_link">
+          <layout_hint pos="-428, -36, 0" size="32, 32, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+      </list_item>
+    </template>
+    <template id="filelist_template_music_track" fast_open="1">
+      <list_item id="filelist_widget_music_track_item" style="filelist_style_music_track_item" text_auto_scroll_target="filelist_widget_music_track_button">
+        <layout_hint size="0, 90, 0" adjust="1, 0, 0" />
+        <plane id="filelist_widget_music_track_plane" texture="tex_musictrack_90px">
+          <layout_hint id="track_plane" pos="0, 0, 0" size="840, 90, 0" rot="0, 0, 0" alpha="0.6" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+        <image_button id="filelist_widget_music_track_button" style="filelist_style_music_track_button" enable_long_press_text_auto_scroll="1">
+          <layout_hint adjust="1, 1, 0" />
+          <focus_hint focus_shape="3" focus_size="900, 90, 0" />
+          <plane id="filelist_widget_music_track_number_bg" texture="0xDA39A3EE">
+            <layout_hint pos="-295, 0, 0" size="90, 90, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+            <text id="filelist_widget_music_track_number">
+              <layout_hint id="type1" pos="0, 0, 0" size="100, 100, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+            </text>
+          </plane>
+          <plane id="filelist_widget_music_track_status" texture="0xDA39A3EE">
+            <layout_hint pos="-295, 0, 0" size="70, 70, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+          </plane>
+          <plane id="filelist_widget_music_list_link" texture="tex_link">
+            <layout_hint pos="-328, -36, 0" size="32, 32, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+          </plane>
+        </image_button>
+      </list_item>
+    </template>
+    <template id="0x0B03826A">
+      <list_item id="filelist_widget_music_track_item" style="filelist_style_music_track_item" text_auto_scroll_target="filelist_widget_music_track_button">
+        <layout_hint size="0, 90, 0" adjust="1, 0, 0" />
+        <plane id="filelist_widget_music_track_plane" texture="tex_musictrack_90px">
+          <layout_hint id="track_plane" pos="0, 0, 0" size="1040, 90, 0" rot="0, 0, 0" alpha="0.6" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+        <image_button id="filelist_widget_music_track_button" style="0xD0457664" enable_long_press_text_auto_scroll="1">
+          <layout_hint adjust="1, 1, 0" />
+          <focus_hint focus_shape="3" focus_size="1100, 90, 0" />
+          <plane id="filelist_widget_music_track_number_bg" texture="0xDA39A3EE">
+            <layout_hint pos="-395, 0, 0" size="90, 90, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+            <text id="filelist_widget_music_track_number">
+              <layout_hint id="type1" pos="0, 0, 0" size="100, 100, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+            </text>
+          </plane>
+          <plane id="filelist_widget_music_track_status" texture="0xDA39A3EE">
+            <layout_hint pos="-395, 0, 0" size="70, 70, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+          </plane>
+          <plane id="filelist_widget_music_list_link" texture="tex_link">
+            <layout_hint pos="-428, -36, 0" size="32, 32, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+          </plane>
+        </image_button>
+      </list_item>
+    </template>
+    <template id="filelist_template_music_top" fast_open="1">
+      <list_item id="filelist_widget_music_top_item" style="filelist_style_music_top_item" text_auto_scroll_target="filelist_widget_music_top_button">
+        <layout_hint size="0, 80, 0" alpha="1" adjust="1, 0, 0" />
+        <plane id="filelist_widget_music_top_plane" texture="tex_musictrack_70px">
+          <layout_hint id="track_plane" pos="0, 0, 0" size="840, 80, 0" rot="0, 0, 0" alpha="0.6" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+        <image_button id="filelist_widget_music_top_button" style="filelist_style_music_top_button" enable_long_press_text_auto_scroll="1">
+          <layout_hint align="0, 0, 0" adjust="1, 1, 0" />
+          <focus_hint focus_shape="3" focus_size="900, 80, 0" />
+          <text id="filelist_widget_music_top_number">
+            <layout_hint id="type1" pos="-300, 0, 0" size="100, 100, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+          </text>
+        </image_button>
+        <plane id="filelist_widget_music_list_link" texture="tex_link">
+          <layout_hint pos="-328, -36, 0" size="32, 32, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+      </list_item>
+    </template>
+    <template id="0xC65DABCF" fast_open="1">
+      <list_item id="filelist_widget_music_top_item" style="filelist_style_music_top_item" text_auto_scroll_target="filelist_widget_music_top_button">
+        <layout_hint size="0, 80, 0" alpha="1" adjust="1, 0, 0" />
+        <plane id="filelist_widget_music_top_plane" texture="tex_musictrack_70px">
+          <layout_hint id="track_plane" pos="0, 0, 0" size="1040, 80, 0" rot="0, 0, 0" alpha="0.6" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+        <image_button id="filelist_widget_music_top_button" style="0x2775154E" enable_long_press_text_auto_scroll="1">
+          <layout_hint align="0, 0, 0" adjust="1, 1, 0" />
+          <focus_hint focus_shape="3" focus_size="1100, 80, 0" />
+          <text id="filelist_widget_music_top_number">
+            <layout_hint id="type1" pos="-400, 0, 0" size="100, 100, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+          </text>
+        </image_button>
+        <plane id="filelist_widget_music_list_link" texture="tex_link">
+          <layout_hint pos="-328, -36, 0" size="32, 32, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+      </list_item>
+    </template>
+    <template id="filelist_template_music_top_host">
+      <list_item id="filelist_widget_music_top_item" style="filelist_style_music_top_item">
+        <layout_hint size="0, 80, 0" alpha="1" adjust="1, 0, 0" />
+        <plane id="filelist_widget_music_top_plane" texture="tex_musictrack_70px">
+          <layout_hint id="track_plane" pos="0, 0, 0" size="840, 80, 0" rot="0, 0, 0" alpha="0.6" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+        <image_button id="filelist_widget_music_top_button" style="filelist_style_music_top_button">
+          <layout_hint size="624, 0, 0" adjust="0, 1, 0" />
+          <focus_hint focus_shape="3" focus_size="960, 80, 0" />
+          <plane id="image_usb" style="0x646558E6" texture="0x982211E2">
+            <layout_hint id="landscape960x544" pos="260, 0, 0" size="60, 40, 0" align="2, 0, 0" />
+          </plane>
+          <button id="select_host" style="0x8C5B3931" sound="sound_button_ok" label="msg_change_vb">
+            <layout_hint pos="450, 0, 0" size="180, 46" align="2, 0, 0" adjust="0, 0, 0" />
+            <focus_hint left_id="0xC172B26D" right_id="0xF4F68987" />
+          </button>
+        </image_button>
+      </list_item>
+    </template>
+    <template id="0x65E2B7B9">
+      <list_item id="filelist_widget_music_top_item" style="filelist_style_music_top_item">
+        <layout_hint size="0, 80, 0" alpha="1" adjust="1, 0, 0" />
+        <plane id="filelist_widget_music_top_plane" texture="tex_musictrack_70px">
+          <layout_hint id="track_plane" pos="0, 0, 0" size="1040, 80, 0" rot="0, 0, 0" alpha="0.6" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+        <image_button id="filelist_widget_music_top_button" style="0x2775154E">
+          <layout_hint size="824, 0, 0" adjust="0, 1, 0" />
+          <focus_hint focus_shape="3" focus_size="1100, 80, 0" />
+          <plane id="image_usb" style="0x646558E6" texture="0x982211E2">
+            <layout_hint id="landscape960x544" pos="260, 0, 0" size="60, 40, 0" align="2, 0, 0" />
+          </plane>
+          <button id="select_host" style="0x8C5B3931" sound="sound_button_ok" label="msg_change_vb">
+            <layout_hint pos="450, 0, 0" size="180, 46" align="2, 0, 0" adjust="0, 0, 0" />
+            <focus_hint left_id="0xC172B26D" right_id="0xF4F68987" />
+          </button>
+        </image_button>
+      </list_item>
+    </template>
+    <template id="filelist_template_music_slide_menu">
+      <list_item id="filelist_widget_music_slide_menu_item" style="filelist_style_music_slide_menu_item">
+        <layout_hint size="100, 100, 0" align="0, 0, 0" adjust="1, 0, 0" />
+        <image_button id="filelist_widget_music_slide_menu_button" style="filelist_style_music_slide_menu_button">
+          <layout_hint size="64, 64, 0" align="0, 0, 0" adjust="0, 1, 0" />
+        </image_button>
+      </list_item>
+    </template>
+    <template id="filelist_template_music_menu">
+      <list_item id="filelist_widget_music_menu_item" style="filelist_style_music_menu_item">
+        <layout_hint size="0, 90, 0" adjust="1, 0, 0" />
+        <plane id="filelist_widget_music_menu_plane" texture="tex_musictrack_90px">
+          <layout_hint id="menu_plane" pos="0, 0, 0" size="840, 90, 0" rot="0, 0, 0" alpha="0.6" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+        <image_button id="filelist_widget_music_menu_button" style="filelist_style_music_menu_button">
+          <layout_hint adjust="1, 1, 0" />
+          <focus_hint focus_shape="3" focus_size="900, 90, 0" />
+        </image_button>
+      </list_item>
+    </template>
+    <template id="0xAB987483">
+      <list_item id="filelist_widget_music_menu_item" style="filelist_style_music_menu_item">
+        <layout_hint size="0, 90, 0" adjust="1, 0, 0" />
+        <plane id="filelist_widget_music_menu_plane" texture="tex_musictrack_90px">
+          <layout_hint id="menu_plane" pos="0, 0, 0" size="1040, 90, 0" rot="0, 0, 0" alpha="0.6" align="0, 0, 0" adjust="0, 0, 0" />
+        </plane>
+        <image_button id="filelist_widget_music_menu_button" style="0x1E20337C">
+          <layout_hint adjust="1, 1, 0" />
+          <focus_hint focus_shape="3" focus_size="1100, 90, 0" />
+        </image_button>
+      </list_item>
+    </template>
+    <template id="template_directbar">
+      <directbar id="directbar_instance" style="directbar_style1" texture="tex_musictrack" balloon_type="0" hitmargin="120" label="msg_directbar" launchbtn_y="224">
+        <layout_hint id="test" pos="-450, -16" size="72, 512, 0" alpha="1" />
+      </directbar>
+    </template>
+    <template id="0x95019DF3">
+      <plane id="0x4A04E3D6" style="0x3B09E695">
+        <text id="information_text" style="0x46A552BC">
+          <layout_hint id="landscape960x544" pos="0, 100, 0" size="760, 100, 0" />
+        </text>
+        <text id="information_text2" style="0x46A552BC">
+          <layout_hint id="landscape960x544" pos="0, -20, 0" size="760, 200, 0" />
+        </text>
+        <button id="0xD9EDC351" style="style_basic_item_button2">
+          <layout_hint id="landscape960x544" pos="0, -130, 0" size="560, 70, 0" />
+        </button>
+      </plane>
+    </template>
+    <template id="template_empty_info_content_manager">
+      <group id="group_empty_info">
+        <layout_hint id="landscape960x544" pos="0, 48, 0" size="760, 448, 0" adjust="0, 0, 0" />
+        <box id="box_text">
+          <layout_box id="landscape960x544" pos="0, 176, 0" size="640, 448" align="0, 2" adjust="0, 2" origin="0, 0" bottom_margin="0" layout_type="1" space="30" top_margin="30" />
+          <text id="text_empty_info" style="style_text_empty_info" label="msg_no_images">
+            <layout_hint id="landscape960x544" size="640, 0" align="0, 2" adjust="0, 2" />
+          </text>
+          <button id="button_start_content_manager" style="style_button_content_manager" sound="_common_sound_button_enter" label="msg_start_content_manager">
+            <layout_hint id="landscape960x544" size="560, 0" align="0, 2" adjust="2, 2" />
+          </button>
+        </box>
+      </group>
+    </template>
+    <template id="0x71128593">
+      <list_item id="0x07622A01">
+        <button id="0x8A3ADF0B">
+          <layout_hint adjust="1, 1, 0" />
+          <text id="0xEB337DDD" style="0xA40A9B11">
+            <layout_hint align="2, 0, 0" adjust="2, 2, 0" />
+          </text>
+          <text id="0x716652EA" style="0x8DEDD2E2">
+            <layout_hint align="1, 0, 0" adjust="2, 2, 0" />
+          </text>
+        </button>
+      </list_item>
+    </template>
+    <template id="equalizer_popup_template">
+      <list_item id="equalizer_popup_template_list_item">
+        <button id="equalizer_popup_template_button">
+          <layout_hint adjust="1, 1, 0" />
+          <text id="0xEB337DDD" style="0xA40A9B11">
+            <layout_hint align="2, 0, 0" adjust="2, 2, 0" />
+          </text>
+          <text id="equalizer_popup_template_text" style="0x8DEDD2E2">
+            <layout_hint pos="-200, 0, 0" align="1, 0, 0" adjust="2, 2, 0" />
+          </text>
+        </button>
+      </list_item>
+    </template>
+    <template id="template_edit_toolbar">
+      <layout_hint id="landscape960x544" align="1, 2, 0" adjust="1, 0, 0" />
+      <button id="w_edit_cancel_button_name" style="style_button_footer" label="msg_cancel_vb">
+        <layout_hint pos="9, 0" size="0, 46" align="1, 0, 0" adjust="2, 0, 0" anchor="1, 0, 0" />
+        <focus_hint right_id="w_edit_select_button_name" />
+      </button>
+      <box id="0x9E458A80" style="_common_default_style_box">
+        <layout_box id="landscape960x544" align="2, 0, 0" adjust="2, 2, 0" anchor="2, 0, 0" bottom_margin="0" children_align_x="2" children_align_y="0" layout_type="2" left_margin="0" right_margin="9" space="10" top_margin="0" />
+        <button id="w_edit_select_button_name" style="style_button_footer" label="msg_select_all">
+          <layout_hint size="0, 46" align="2, 0, 0" adjust="2, 0, 0" />
+          <focus_hint left_id="w_edit_cancel_button_name" right_id="w_edit_decide_button_name" />
+        </button>
+        <button id="w_edit_decide_button_name" style="style_button_footer" label="msg_delete">
+          <layout_hint size="0, 46" align="2, 0, 0" adjust="2, 0, 0" />
+          <focus_hint left_id="w_edit_select_button_name" />
+        </button>
+      </box>
+    </template>
+    <template id="0x4A0DB98D">
+      <button id="0xD839C873" style="0xECE5FCE5">
+        <layout_hint pos="9, -38, 0" size="46, 46" align="1, 2" anchor="1, 2" />
+      </button>
+    </template>
+    <template id="0x9C1F8254">
+      <plane id="0xE6AC4E91" style="0xE55A0153">
+        <layout_hint size="0, 70" align="0, 2" adjust="4, 0" anchor="0, 2" />
+        <plane_button id="0x41978077" style="_common_style_close_button">
+          <layout_hint pos="9, 0" size="46, 46" align="1, 0" anchor="1, 0" />
+        </plane_button>
+        <text_box id="0x1CFC8CC2" style="style_text_box_common" sound="_common_sound_text_box" edit_auto_transition_mode="1" edit_mode="1" selection_mode="1">
+          <layout_hint pos="0, 0" size="660, 46" align="0, 0" anchor="0, 0" />
+          <plane id="0xDD61ACF7" style="0xE4F7778D">
+            <layout_hint pos="27, 0" size="40, 40" align="0, 0" anchor="1, 0" />
+          </plane>
+          <text id="0xBAD7C983" style="0x9551F3A3">
+            <layout_hint pos="-50, 0" size="0, 0" align="2, 0" adjust="2, 2" anchor="2, 0" />
+          </text>
+          <button id="0x4B4A7893" style="0x2046D950">
+            <layout_hint pos="-26, 0" size="32, 32" align="0, 0" anchor="2, 0" />
+            <focus_hint focus_shape="4" focus_size="36, 36" />
+          </button>
+        </text_box>
+      </plane>
+    </template>
+    <template id="filelist_template_common_shadow">
+      <group id="filelist_widget_common_shadow">
+        <layout_hint adjust="1, 1, 0" />
+        <plane id="filelist_widget_common_shadow_body" texture="filelist_texture_common_shadow" />
+      </group>
+    </template>
+    <template id="filelist_template_common_check_box">
+      <group id="filelist_widget_common_check_box">
+        <layout_hint adjust="1, 1, 0" />
+        <check_box id="filelist_widget_common_check_box_body" style="0x0C9F1494">
+          <layout_hint adjust="1, 1, 0" />
+          <focus_hint focus_shape="3" />
+        </check_box>
+      </group>
+    </template>
+    <template id="filelist_template_common_check_box2">
+      <group id="filelist_widget_common_check_box">
+        <layout_hint adjust="1, 1, 0" />
+        <check_box id="filelist_widget_common_check_box_body" style="0xB97BD73B">
+          <layout_hint adjust="1, 1, 0" />
+          <focus_hint focus_size="52, 52" />
+        </check_box>
+      </group>
+    </template>
+    <template id="template_music_playdisplay">
+      <plane id="music_playdisplay_plane" style="0x3B09E695">
+        <layout_hint id="menu_plane" pos="0, 0, 0" rot="0, 0, 0" align="0, 0, 0" adjust="4, 4, 0" />
+        <text id="music_display_title_text" style="0x8F7D20B1">
+          <layout_hint id="title_text" pos="480, -170, 0" size="380, 0, 0" align="1, 5, 0" adjust="0, 2, 0" anchor="1, 2, 0" />
+        </text>
+        <text id="music_display_album_text" style="0x1C4919A8">
+          <layout_hint id="0x559B7303" pos="480, -196, 0" size="380, 0, 0" align="1, 5, 0" adjust="0, 2, 0" anchor="1, 2, 0" />
+        </text>
+        <text id="music_display_artist_text" style="0x1C4919A8">
+          <layout_hint id="0xC6503CB5" pos="480, -136, 0" size="380, 0, 0" align="1, 5, 0" adjust="0, 2, 0" anchor="1, 2, 0" />
+        </text>
+        <plane id="0xDA8F4D7B" texture="0x80FA5BEE">
+          <layout_hint id="mb_spot_layout" pos="335, 0, 0" size="670, 544, 0" alpha="0.5" align="0, 0, 0" anchor="1, 0, 0" />
+        </plane>
+        <image_button id="music_playdisplay_jacket">
+          <layout_hint id="0x4B64A5BF" pos="284, -272" size="50, 50, 0" align="0, 0, 0" anchor="1, 2, 0" />
+        </image_button>
+        <plane id="music_playdisplay_shadow">
+          <layout_hint id="shadow_plane" pos="284, -650" size="50, 50, 0" align="0, 0, 0" anchor="1, 2, 0" />
+        </plane>
+        <progressbar_touch id="0x68880A0D" style="0x95A710D3" label_margin="4" label_mode="2" label_pos_mode="7" w_label="text_label">
+          <layout_hint id="progressbar" pos="100, -300" size="383, 100" align="1, 0, 0" adjust="0, 0, 0" anchor="1, 2, 0" />
+          <text id="text_label" style="0x1C4919A8">
+            <layout_hint id="0x9FEEDFCF" adjust="2, 2" />
+          </text>
+        </progressbar_touch>
+        <text id="music_display_track_number_text" style="0x58DFFCA3">
+          <layout_hint id="0x225D019E" pos="480, -225" size="100, 0" align="1, 0, 0" adjust="0, 2, 0" anchor="1, 2, 0" />
+        </text>
+        <text id="music_display_no_content_text" style="0xECCF7997" label="msg_no_song_available">
+          <layout_hint id="0x4F064A3B" pos="480, -225" size="0, 0" align="1, 0, 0" adjust="2, 2, 0" anchor="1, 2, 0" />
+        </text>
+        <text id="music_display_time_current_text" style="0xBB8C63B6">
+          <layout_hint id="0xB10E740F" pos="785, -233" size="0, 0" align="2, 0, 0" adjust="2, 2, 0" anchor="1, 2, 0" />
+        </text>
+        <text id="music_display_time_total_text" style="0x40520422">
+          <layout_hint id="0xB10E740F" pos="865, -233" size="0, 0" align="2, 0, 0" adjust="2, 2, 0" anchor="1, 2, 0" />
+        </text>
+        <image_button id="music_playdisplay_prev" style="0xD26DC053">
+          <layout_hint id="play_button" pos="544, -325, 0" size="126, 76, 0" align="0, 0, 0" anchor="1, 2, 0" />
+          <focus_hint focus_size="106, 60, 0" />
+        </image_button>
+        <image_button id="music_playdisplay_play" style="0xD26DC053">
+          <layout_hint id="next_button" pos="680, -325, 0" size="126, 76, 0" align="0, 0, 0" anchor="1, 2, 0" />
+          <focus_hint focus_size="106, 60, 0" />
+        </image_button>
+        <image_button id="music_playdisplay_next" style="0xD26DC053">
+          <layout_hint id="prev_button" pos="816, -325, 0" size="126, 76, 0" align="0, 0, 0" anchor="1, 2, 0" />
+          <focus_hint focus_size="106, 60, 0" />
+        </image_button>
+        <button id="music_playdisplay_equalizer">
+          <layout_hint id="equalizer_button" pos="544, -406, 0" size="64, 64, 0" align="0, 0, 0" anchor="1, 2, 0" />
+          <text id="music_playdisplay_equalizer_text" style="0x70C803DD">
+            <layout_hint id="equalizer_text" pos="0, -58, 0" size="100, 50, 0" align="0, 0, 0" adjust="2, 0, 0" />
+          </text>
+        </button>
+        <button id="music_playdisplay_shuffle">
+          <layout_hint id="shuffle_button" pos="680, -406, 0" size="64, 64, 0" align="0, 0, 0" anchor="1, 2, 0" />
+          <text id="music_playdisplay_shuffle_text" style="0x70C803DD">
+            <layout_hint id="shuffle_text" pos="0, -58, 0" size="100, 50, 0" align="0, 0, 0" adjust="2, 0, 0" />
+          </text>
+        </button>
+        <button id="music_playdisplay_repeat">
+          <layout_hint id="repeat_button" pos="816, -406, 0" size="64, 64, 0" align="0, 0, 0" anchor="1, 2, 0" />
+          <text id="music_playdisplay_repeat_text" style="0x70C803DD">
+            <layout_hint id="repeat_text" pos="0, -58, 0" size="100, 50, 0" align="0, 0, 0" adjust="2, 0, 0" />
+          </text>
+        </button>
+      </plane>
+    </template>
+  </templatetable>
+  <styletable>
+    <style_plane id="plane_style1" color="1, 1, 1, 1" planeobj="plane_obj1">
+      <planeobj id="plane_obj1" />
+    </style_plane>
+    <style_plane id="0x646558E6" color="1, 1, 1, 1" planeobj="planeobj">
+      <planeobj id="planeobj" scale_mode_x="3" scale_mode_y="3" />
+    </style_plane>
+    <style_text id="0x1FFCC36C" color="1, 1, 1, 1" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" font_size="32" />
+    </style_text>
+    <style_button id="navi_button_style" color="1, 1, 1, 1" bg_obj="navi_button_plane_obj" label_obj="navi_button_label_obj">
+      <planeobj id="navi_button_plane_obj" color="1, 1, 1, 1" scale_mode_x="1" scale_mode_y="1" texture0="_common_texture_button" />
+      <textobj id="navi_button_label_obj" align_x="1" align_y="1" font_color="1, 1, 1, 1" font_size="28" />
+    </style_button>
+    <style_list_item id="filelist_style_music_group_item" color="1, 1, 1, 0" bg_obj="filelist_style_music_group_item_bg">
+      <planeobj id="filelist_style_music_group_item_bg" />
+    </style_list_item>
+    <style_image_button id="filelist_style_music_group_button" color="1, 1, 1, 1" glow_obj="filelist_style_music_group_button_glow" image_back_obj="filelist_style_music_group_button_image_back" image_obj="filelist_style_music_group_button_image" layout_type_x="0" layout_type_y="0" style_type="0">
+      <planeobj id="filelist_style_music_group_button_image" pos="-295, 0, 0" size="92, 92, 0" scale_mode_x="3" scale_mode_y="3" />
+      <planeobj id="filelist_style_music_group_button_image_back" pos="-295, 0, 0" scale_mode_x="3" scale_mode_y="0" />
+      <planeobj id="filelist_style_music_group_button_glow" blend="2" scale_mode_x="3" texture0="0xBE12FB16" />
+    </style_image_button>
+    <style_image_button id="0x931F7917" color="1, 1, 1, 1" glow_obj="filelist_style_music_group_button_glow" image_back_obj="filelist_style_music_group_button_image_back" image_obj="filelist_style_music_group_button_image" layout_type_x="0" layout_type_y="0" style_type="0">
+      <planeobj id="filelist_style_music_group_button_image" pos="-395, 0, 0" size="92, 92, 0" scale_mode_x="3" scale_mode_y="3" />
+      <planeobj id="filelist_style_music_group_button_image_back" pos="-395, 0, 0" scale_mode_x="3" scale_mode_y="0" />
+      <planeobj id="filelist_style_music_group_button_glow" blend="2" scale_mode_x="3" texture0="0xBE12FB16" />
+    </style_image_button>
+    <style_list_item id="filelist_style_music_track_item" color="1, 1, 1, 0" bg_obj="filelist_style_music_track_item_bg">
+      <planeobj id="filelist_style_music_track_item_bg" />
+    </style_list_item>
+    <style_image_button id="filelist_style_music_track_button" color="1, 1, 1, 1" bg_obj="filelist_style_music_track_button_image_back" glow_obj="filelist_style_music_track_button_glow" image_back_obj="filelist_style_music_track_button_image_back" image_obj="filelist_style_music_track_button_image" layout_type_x="0" layout_type_y="0" style_type="0">
+      <planeobj id="filelist_style_music_track_button_image" pos="-295, 0, 0" size="92, 92, 0" scale_mode_x="3" scale_mode_y="3" />
+      <planeobj id="filelist_style_music_track_button_image_back" pos="-295, 0, 0" color="1, 1, 1, 0" scale_mode_x="3" scale_mode_y="0" />
+      <planeobj id="filelist_style_music_track_button_glow" blend="2" scale_mode_x="2" scale_mode_y="2" scale_value="840, 90, 0" texture0="0xC0176B51" />
+    </style_image_button>
+    <style_image_button id="0xD0457664" color="1, 1, 1, 1" bg_obj="filelist_style_music_track_button_image_back" glow_obj="filelist_style_music_track_button_glow" image_back_obj="filelist_style_music_track_button_image_back" image_obj="filelist_style_music_track_button_image" layout_type_x="0" layout_type_y="0" style_type="0">
+      <planeobj id="filelist_style_music_track_button_image" pos="-395, 0, 0" size="92, 92, 0" scale_mode_x="3" scale_mode_y="3" />
+      <planeobj id="filelist_style_music_track_button_image_back" pos="-395, 0, 0" color="1, 1, 1, 0" scale_mode_x="3" scale_mode_y="0" />
+      <planeobj id="filelist_style_music_track_button_glow" blend="2" scale_mode_x="2" scale_mode_y="2" scale_value="1040, 90, 0" texture0="0xC0176B51" />
+    </style_image_button>
+    <style_list_item id="filelist_style_music_top_item" color="1, 1, 1, 0" bg_obj="filelist_style_music_top_item_bg">
+      <planeobj id="filelist_style_music_top_item_bg" />
+    </style_list_item>
+    <style_image_button id="filelist_style_music_top_button" color="1, 1, 1, 1" glow_obj="filelist_style_music_top_button_glow" image_obj="filelist_style_music_top_button_image" layout_type_x="0" layout_type_y="0" style_type="0">
+      <planeobj id="filelist_style_music_top_button_image" pos="-300, 0, 0" size="82, 82, 0" scale_mode_x="3" scale_mode_y="3" />
+      <planeobj id="filelist_style_music_top_button_image_back" pos="-300, 0, 0" size="80, 80, 0" scale_mode_x="3" scale_mode_y="3" />
+      <planeobj id="filelist_style_music_top_button_glow" blend="2" scale_mode_x="2" scale_mode_y="2" scale_value="840, 80, 0" texture0="0xBE12FB16" />
+    </style_image_button>
+    <style_image_button id="0x2775154E" color="1, 1, 1, 1" glow_obj="filelist_style_music_top_button_glow" image_obj="filelist_style_music_top_button_image" layout_type_x="0" layout_type_y="0" style_type="0">
+      <planeobj id="filelist_style_music_top_button_image" pos="-400, 0, 0" size="82, 82, 0" scale_mode_x="3" scale_mode_y="3" />
+      <planeobj id="filelist_style_music_top_button_image_back" pos="-400, 0, 0" size="80, 80, 0" scale_mode_x="3" scale_mode_y="3" />
+      <planeobj id="filelist_style_music_top_button_glow" blend="2" scale_mode_x="2" scale_mode_y="2" scale_value="1040, 80, 0" texture0="0xBE12FB16" />
+    </style_image_button>
+    <style_list_item id="filelist_style_music_slide_menu_item" color="1, 1, 1, 0" bg_obj="filelist_style_music_slide_menu_item_bg">
+      <planeobj id="filelist_style_music_slide_menu_item_bg" />
+    </style_list_item>
+    <style_image_button id="filelist_style_music_slide_menu_button" color="1, 1, 1, 1" bg_obj="filelist_style_music_slide_menu_button_bg" image_back_obj="filelist_style_music_slide_menu_button_image_back" image_obj="filelist_style_music_slide_menu_button_image" label_obj="filelist_style_music_slide_menu_button_label" layout_type_x="0" layout_type_y="0">
+      <planeobj id="filelist_style_music_slide_menu_button_bg" color="0.8, 0.8, 1, 0.1" />
+      <textobj id="filelist_style_music_slide_menu_button_label" color="0, 0, 0, 1" align_x="0" align_y="0" ellipsis="1" font_size="113.8" line_space="4" />
+      <planeobj id="filelist_style_music_slide_menu_button_image" size="64, 64, 0" scale_mode_x="3" scale_mode_y="3" />
+      <planeobj id="filelist_style_music_slide_menu_button_image_back" size="64, 64, 0" scale_mode_x="3" scale_mode_y="3" />
+    </style_image_button>
+    <style_list_item id="filelist_style_music_menu_item" color="1, 1, 1, 0" bg_obj="filelist_style_music_menu_item_bg">
+      <planeobj id="filelist_style_music_menu_item_bg" />
+    </style_list_item>
+    <style_image_button id="filelist_style_music_menu_button" color="1, 1, 1, 1" glow_obj="filelist_style_music_menu_button_glow" image_back_obj="filelist_style_music_menu_button_image_back" image_obj="filelist_style_music_menu_button_image" layout_type_x="0" layout_type_y="0" style_type="0">
+      <planeobj id="filelist_style_music_menu_button_image" pos="-295, 0, 0" size="92, 92, 0" color="1, 1, 1, 1" scale_mode_x="3" scale_mode_y="3" texture0="tex_musictrack_90px" />
+      <planeobj id="filelist_style_music_menu_button_image_back" pos="-285, 0, 0" scale_mode_x="3" scale_mode_y="0" />
+      <planeobj id="filelist_style_music_menu_button_glow" blend="2" scale_mode_x="2" scale_mode_y="2" scale_value="840, 90, 0" texture0="0xC0176B51" />
+    </style_image_button>
+    <style_image_button id="0x1E20337C" color="1, 1, 1, 1" glow_obj="filelist_style_music_menu_button_glow" image_back_obj="filelist_style_music_menu_button_image_back" image_obj="filelist_style_music_menu_button_image" layout_type_x="0" layout_type_y="0" style_type="0">
+      <planeobj id="filelist_style_music_menu_button_image" pos="-395, 0, 0" size="92, 92, 0" color="1, 1, 1, 1" scale_mode_x="3" scale_mode_y="3" texture0="tex_musictrack_90px" />
+      <planeobj id="filelist_style_music_menu_button_image_back" pos="-385, 0, 0" scale_mode_x="3" scale_mode_y="0" />
+      <planeobj id="filelist_style_music_menu_button_glow" blend="2" scale_mode_x="2" scale_mode_y="2" scale_value="1040, 90, 0" texture0="0xC0176B51" />
+    </style_image_button>
+    <style_directbar id="directbar_style1" color="1, 1, 1, 1" balloon_obj="0xB85E8EA2" bg_obj="planeobj_style" label_obj="labelobj_style" launchbtn_obj="0x69019AD6">
+      <planeobj id="planeobj_style" color="1, 0.96, 0.9, 1" texture0="_common_texture_dbar_base" />
+      <textobj id="labelobj_style" color="1, 1, 1, 1" bold="1" emboss="1" font_size="16" />
+      <planeobj id="0xB85E8EA2" color="1, 1, 1, 1" texture0="0x674FE41C" />
+      <planeobj id="0x69019AD6" color="1, 1, 1, 1" texture0="0xEE9549CA" />
+    </style_directbar>
+    <style_button id="style_player_button" bg_obj="plane_obj1" glow_obj="plane_obj2" label_obj="text_obj1">
+      <planeobj id="plane_obj1" texture0="_common_texture_button" />
+      <textobj id="text_obj1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" font_size="28" word_wrap="1" />
+      <planeobj id="plane_obj2" texture0="tex_player_button_glow" />
+    </style_button>
+    <style_button id="0xAA9A2AFA" bg_obj="plane_obj1" glow_obj="plane_obj2">
+      <planeobj id="plane_obj1" texture0="0x1FAFC4EA" />
+      <planeobj id="plane_obj2" texture0="tex_playbutton_highlight" />
+    </style_button>
+    <style_plane id="0x3B09E695" color="0, 0, 0, 0" planeobj="plane_obj1">
+      <planeobj id="plane_obj1" />
+    </style_plane>
+    <style_plane id="plane_style_footer" planeobj="plane_obj1">
+      <planeobj id="plane_obj1" tex_region="0, 0, 0.2, 1" />
+    </style_plane>
+    <style_text id="0x46A552BC" textobj="textobj_style">
+      <textobj id="textobj_style" align_x="0" align_y="0" font_size="28" word_wrap="1" />
+    </style_text>
+    <style_progressbar_touch id="_common_default_style_progressbar_touch" bar_back_obj="bar_back_obj" bar_fore_obj="bar_fore_obj" bar_shadow_obj="bar_shadow_obj" base_obj="base_obj" base_shadow_obj="base_shadow_obj" glow_obj="glow_obj" shadow_margin="0, 0" shadow_offset="0, -5" signal_obj="signal_obj" slider_glow_obj="slider_glow_obj" slider_obj="slider_obj">
+      <planeobj id="base_obj" scale_mode_y="1" texture0="_common_texture_progressbar_base" />
+      <planeobj id="bar_fore_obj" color="0.659, 1, 0, 1" scale_mode_y="1" texture0="_common_texture_progressbar_bar" />
+      <planeobj id="bar_back_obj" scale_mode_y="1" texture0="_common_texture_progressbar_bar_back" />
+      <planeobj id="signal_obj" scale_mode_y="1" texture0="_common_texture_progressbar_signal" />
+      <planeobj id="glow_obj" color="0.75, 1, 0, 1" blend="2" scale_mode_x="1" scale_mode_y="1" scale_value="2.5" texture0="_common_texture_progressbar_glow" />
+      <planeobj id="base_shadow_obj" color="1, 1, 1, 0.7" scale_mode_y="1" texture0="_common_texture_progressbar_shadow" />
+      <planeobj id="bar_shadow_obj" color="0.612, 1, 0, 0.7" scale_mode_y="1" texture0="_common_texture_progressbar_shadow" />
+      <planeobj id="slider_glow_obj" color="0.659, 1, 0, 1" scale_mode_x="1" scale_mode_y="1" scale_value="1, 1" texture0="_common_texture_progressbar_slider_glow" />
+      <planeobj id="slider_obj" scale_mode_x="1" scale_mode_y="1" scale_value="1, 1" texture0="_common_texture_progressbar_slider" />
+    </style_progressbar_touch>
+    <style_text id="style_text_empty_info" textobj="textobj">
+      <textobj id="textobj" size="0, 0" color="1, 1, 1, 1" align_x="1" align_y="1" bold="0" font_size="28" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_button id="0x8C5B3931" adjust_min_size="146, 46" bg_obj="bg_obj" bottom_margin="0" glow_obj="glow_obj" label_obj="label_obj" left_margin="20" right_margin="20" top_margin="0">
+      <planeobj id="bg_obj" texture0="_common_texture_button" />
+      <textobj id="label_obj" align_x="1" align_y="1" adjust_x="1" adjust_y="1" bold="1" font_size="28" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_button id="style_button_content_manager" adjust_min_size="560, 46" bg_obj="bg_obj" glow_obj="glow_obj" label_obj="label_obj" left_margin="20" right_margin="20">
+      <planeobj id="bg_obj" texture0="_common_texture_button" />
+      <textobj id="label_obj" align_x="1" align_y="1" adjust_x="1" adjust_y="1" bold="1" font_size="28" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_text id="0xA40A9B11" color="1, 1, 1, 1" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" font_size="32" />
+    </style_text>
+    <style_text id="0x8DEDD2E2" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" font_size="32" />
+    </style_text>
+    <style_image_button id="0x89047CCF" color="1, 1, 1, 1" adjust_min_size="380, 380" bottom_margin="12" glow_obj="0xDA39A3EE" image_back_obj="0xA7818E05" image_obj="0xFF784939" layout_type_x="0" layout_type_y="0" left_margin="20" right_margin="20" style_type="0" top_margin="12">
+      <planeobj id="0xFF784939" size="380, 380, 0" />
+      <planeobj id="0xA7818E05" size="380, 380, 0" />
+      <planeobj id="0x561FC424" blend="2" texture0="0xBE12FB16" />
+    </style_image_button>
+    <style_button id="style_basic_item_button2" adjust_min_size="146, 54" bg_obj="plane_obj1" bottom_margin="12" glow_obj="plane_obj2" label_obj="text_obj1" left_margin="20" right_margin="20" top_margin="12">
+      <planeobj id="plane_obj1" texture0="_common_texture_button" />
+      <textobj id="text_obj1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" font_size="28" word_wrap="1" />
+      <planeobj id="plane_obj2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_image_button id="style_basic_image_button" image_back_obj="plane_back" image_obj="plane_fore">
+      <planeobj id="plane_fore" texture0="tex_default_player" />
+      <planeobj id="plane_back" texture0="tex_default_player" />
+      <planeobj id="plane_glow" texture0="_common_texture_button_glow" />
+    </style_image_button>
+    <style_image_button id="0xD26DC053" glow_obj="glow_obj" image_back_obj="plane_obj" image_obj="image_obj">
+      <planeobj id="image_obj" texture0="tex_PlayButton" />
+      <planeobj id="plane_obj" texture0="0x1FAFC4EA" />
+      <planeobj id="glow_obj" texture0="tex_player_button_glow" />
+    </style_image_button>
+    <style_button id="style_button_footer" adjust_min_size="146, 46" bg_obj="bg_obj" bottom_margin="0" glow_obj="glow_obj" label_obj="label_obj" left_margin="20" right_margin="20" top_margin="0">
+      <planeobj id="bg_obj" texture0="_common_texture_button" />
+      <textobj id="label_obj" align_x="1" align_y="1" adjust_x="1" adjust_y="1" bold="1" font_size="28" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_text_box id="style_text_box_common" bottom_margin="8" left_margin="16" planeobj="planeobj" right_margin="260" textobj="textobj" top_margin="9">
+      <textobj id="textobj" align_x="0" align_y="0" bold="1" font_color="1, 1, 1, 1" font_size="24" />
+      <planeobj id="planeobj" texture0="_common_texture_text_box" />
+    </style_text_box>
+    <style_button id="0xECE5FCE5" adjust_min_size="46, 46" bg_obj="bg_obj" bottom_margin="0" glow_obj="glow_obj" left_margin="0" right_margin="0" top_margin="0">
+      <planeobj id="bg_obj" scale_mode_x="1" scale_mode_y="1" texture0="0x1E949A92" />
+      <planeobj id="glow_obj" blend="2" texture0="0x9CDE96B1" />
+    </style_button>
+    <style_plane id="0xE55A0153" planeobj="planeobj">
+      <planeobj id="planeobj" color="1, 1, 1, 1" texture0="0x68C1F859" />
+    </style_plane>
+    <style_plane id="0xE4F7778D" planeobj="planeobj">
+      <planeobj id="planeobj" color="1, 1, 1, 1" />
+    </style_plane>
+    <style_button id="0x2046D950" bg_obj="bg_obj" glow_obj="glow_obj">
+      <planeobj id="bg_obj" scale_mode_x="1" scale_mode_y="1" texture0="0xA14A157B" />
+      <planeobj id="glow_obj" blend="1" texture0="0xA14A157B" />
+    </style_button>
+    <style_text id="0x70C803DD" textobj="textobj_style">
+      <textobj id="textobj_style" color="1, 1, 1, 0.9" bold="1" font_size="16" />
+    </style_text>
+    <style_text id="0x8F7D20B1" textobj="textobj_style">
+      <textobj id="textobj_style" color="1, 1, 1, 1" bold="1" ellipsis="1" font_size="28" />
+    </style_text>
+    <style_text id="0x1C4919A8" textobj="textobj_style">
+      <textobj id="textobj_style" color="1, 1, 1, 1" bold="0" ellipsis="1" font_size="20" text_align="5" />
+    </style_text>
+    <style_text id="0x58DFFCA3" textobj="textobj_style">
+      <textobj id="textobj_style" color="1, 1, 1, 1" align_x="0" align_y="0" bold="1" font_size="24" />
+    </style_text>
+    <style_text id="0xECCF7997" textobj="textobj_style">
+      <textobj id="textobj_style" color="1, 1, 1, 1" align_x="0" align_y="0" bold="0" font_size="20" />
+    </style_text>
+    <style_text id="0xBB8C63B6" textobj="textobj_style">
+      <textobj id="textobj_style" color="0.74, 1, 0.25, 1" align_x="0" align_y="0" bold="0" font_size="20" />
+    </style_text>
+    <style_text id="0x40520422" textobj="textobj_style">
+      <textobj id="textobj_style" color="1, 1, 1, 1" align_x="0" align_y="0" bold="0" font_size="20" />
+    </style_text>
+    <style_text id="style_text_empty_info1" textobj="textobj">
+      <textobj id="textobj" size="0, 0" color="1, 1, 1, 1" align_x="1" align_y="1" bold="0" font_size="28" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_text id="0x0CC4EA89" color="1, 1, 1, 1" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" font_size="32" />
+    </style_text>
+    <style_text id="0xEE48DE82" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" font_size="32" />
+    </style_text>
+    <style_text id="0x9551F3A3" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 0.7" bold="0" font_size="20" shadow="1" />
+    </style_text>
+    <style_button id="_common_default_style_button" adjust_min_size="146, 54" bg_obj="plane_obj1" bottom_margin="12" glow_obj="plane_obj2" label_obj="text_obj1" left_margin="20" right_margin="20" top_margin="12">
+      <planeobj id="plane_obj1" texture0="_common_texture_button" />
+      <textobj id="text_obj1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" bold="1" font_size="28" />
+      <planeobj id="plane_obj2" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_button id="_common_style_button_type1" color="1, 1, 1, 1" bg_obj="plane_obj1" label_obj="text_obj1">
+      <planeobj id="plane_obj1" />
+      <textobj id="text_obj1" color="0.6, 1, 0.8, 1" align_x="1" align_y="1" font_size="32" />
+    </style_button>
+    <style_button id="_common_default_style_button_adjust" color="0.5, 0.5, 0.5, 1" bg_obj="plane_obj1" label_obj="text_obj1">
+      <planeobj id="plane_obj1" />
+      <textobj id="text_obj1" color="0, 0, 0, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" font_size="32" />
+    </style_button>
+    <style_button id="0xAE45AF87" color="1, 1, 1, 1" adjust_min_size="146, 54" bg_obj="plane_obj1" glow_obj="plane_obj3" highlight_obj="plane_obj2" label_obj="text_obj1">
+      <planeobj id="plane_obj1" color="0, 0.5, 0.9, 1" texture0="_common_texture_button_white" />
+      <textobj id="text_obj1" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" font_size="32" />
+      <planeobj id="plane_obj2" color="1, 1, 1, 1" texture0="_common_texture_button" />
+      <planeobj id="plane_obj3" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_button id="0x1BBD08A8" color="1, 1, 1, 1" adjust_min_size="146, 54" bg_obj="plane_obj1" glow_obj="plane_obj3" highlight_obj="plane_obj2" label_obj="text_obj1">
+      <planeobj id="plane_obj1" color="0, 0.9, 0.5, 1" texture0="_common_texture_button_white" />
+      <textobj id="text_obj1" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" font_size="32" />
+      <planeobj id="plane_obj2" color="1, 1, 1, 1" texture0="_common_texture_button" />
+      <planeobj id="plane_obj3" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_button id="_common_default_style_dialog_button" color="1, 1, 1, 1" adjust_min_size="320, 46" bg_obj="bg_obj" glow_obj="glow_obj" label_obj="label_obj" left_margin="27" right_margin="27">
+      <planeobj id="bg_obj" color="1, 1, 1, 1" texture0="_common_texture_button" />
+      <textobj id="label_obj" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" bold="1" font_size="28" shadow="1" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_button id="0xDC95B88A" color="1, 1, 1, 1" adjust_min_size="320, 46" bg_obj="bg_obj" glow_obj="glow_obj" label_obj="label_obj" left_margin="40" right_margin="40">
+      <planeobj id="bg_obj" color="1, 1, 1, 1" texture0="_common_texture_button" />
+      <textobj id="label_obj" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" bold="1" font_size="28" shadow="1" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_button id="0x41B7F005" color="1, 1, 1, 1" adjust_min_size="0, 46" bg_obj="bg_obj" glow_obj="glow_obj" label_obj="label_obj" left_margin="27" right_margin="27">
+      <planeobj id="bg_obj" color="1, 1, 1, 1" texture0="_common_texture_button" />
+      <textobj id="label_obj" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="0" adjust_y="1" bold="1" font_size="28" line_pitch="20" shadow="1" text_align="1" word_wrap="1" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_button id="0x02FCE977" color="1, 1, 1, 1" adjust_min_size="562, 46" bg_obj="bg_obj" glow_obj="glow_obj" label_obj="label_obj" left_margin="27" right_margin="27">
+      <planeobj id="bg_obj" color="1, 1, 1, 1" texture0="_common_texture_button" />
+      <textobj id="label_obj" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" bold="1" font_size="28" shadow="1" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_button id="0xACC3A599" color="1, 1, 1, 1" adjust_min_size="324, 49" bg_obj="plane_obj1" label_obj="text_obj1" left_margin="20" right_margin="20">
+      <planeobj id="plane_obj1" texture0="_common_texture_button" />
+      <textobj id="text_obj1" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" bold="1" font_size="17" />
+    </style_button>
+    <style_plane_button id="_common_style_close_button" color="1, 1, 1, 1" direct_key="1" focus_in_group="0" glow_obj="plane_obj2" image_obj="plane_obj1" key_focus="1">
+      <planeobj id="plane_obj1" texture0="_common_texture_close_button" />
+      <planeobj id="plane_obj2" blend="2" texture0="_common_texture_close_button_glow" />
+    </style_plane_button>
+    <style_corner_button id="_common_style_corner_top_left" color="1, 1, 1, 1" bg_obj="plane_obj1" corner_obj="plane_obj2" glow_obj="plane_obj4" highlight_obj="plane_obj3" layout_type="0">
+      <planeobj id="plane_obj1" color="0.16, 0.15, 0.22, 0.8" texture0="_common_texture_corner_button_base" />
+      <planeobj id="plane_obj2" pos="-18, 18, 0" size="64, 64, 0" texture0="_common_texture_corner_back" />
+      <planeobj id="plane_obj3" texture0="_common_texture_corner_button_highlight" />
+      <planeobj id="plane_obj4" blend="2" texture0="_common_texture_corner_button_glow" />
+    </style_corner_button>
+    <style_corner_button id="_common_style_corner_top_right" color="1, 1, 1, 1" bg_obj="plane_obj1" corner_obj="plane_obj2" glow_obj="plane_obj4" highlight_obj="plane_obj3" layout_type="1">
+      <planeobj id="plane_obj1" color="0.16, 0.15, 0.22, 0.8" texture0="_common_texture_corner_button_base" />
+      <planeobj id="plane_obj2" pos="18, 18, 0" size="64, 64, 0" texture0="_common_texture_corner_option" />
+      <planeobj id="plane_obj3" texture0="_common_texture_corner_button_highlight" />
+      <planeobj id="plane_obj4" blend="2" texture0="_common_texture_corner_button_glow" />
+    </style_corner_button>
+    <style_corner_button id="_common_style_corner_bottom_left" sound="_common_sound_corner_button_back" color="1, 1, 1, 1" bg_obj="plane_obj1" corner_obj="plane_obj2" direct_key="1" focus_in_group="0" glow_obj="plane_obj4" highlight_obj="plane_obj3" key_focus="1" layout_type="2">
+      <planeobj id="plane_obj1" color="0.16, 0.15, 0.22, 0.8" texture0="_common_texture_corner_button_base" />
+      <planeobj id="plane_obj2" pos="-13, -11, 0" size="64, 64, 0" texture0="_common_texture_corner_back" />
+      <planeobj id="plane_obj3" texture0="_common_texture_corner_button_highlight" />
+      <planeobj id="plane_obj4" blend="2" texture0="_common_texture_corner_button_glow" />
+    </style_corner_button>
+    <style_corner_button id="_common_style_corner_bottom_right" sound="_common_sound_corner_button_menu" color="1, 1, 1, 1" bg_obj="plane_obj1" corner_obj="plane_obj2" direct_key="2" focus_in_group="0" glow_obj="plane_obj4" highlight_obj="plane_obj3" key_focus="1" layout_type="3">
+      <planeobj id="plane_obj1" color="0.16, 0.15, 0.22, 0.8" texture0="_common_texture_corner_button_base" />
+      <planeobj id="plane_obj2" pos="13, -11, 0" size="64, 64, 0" texture0="_common_texture_corner_option" />
+      <planeobj id="plane_obj3" texture0="_common_texture_corner_button_highlight" />
+      <planeobj id="plane_obj4" blend="2" texture0="_common_texture_corner_button_glow" />
+    </style_corner_button>
+    <style_button id="_common_default_style_button_transparent" color="0, 0, 0, 0" adjust_min_size="324, 49" bg_obj="plane_obj1" left_margin="20" right_margin="20">
+      <planeobj id="plane_obj1" />
+    </style_button>
+    <style_plane_button id="0x3E0AB4F2" color="1, 1, 1, 1" glow_obj="plane_obj2" image_obj="plane_obj1">
+      <planeobj id="plane_obj1" texture0="_common_texture_close_button" />
+      <planeobj id="plane_obj2" blend="2" texture0="_common_texture_close_button_glow" />
+    </style_plane_button>
+    <style_button id="0x3876D47E" color="1, 1, 1, 1" adjust_min_size="320, 46" bg_obj="bg_obj" glow_obj="glow_obj" label_obj="label_obj" left_margin="27" right_margin="27">
+      <planeobj id="bg_obj" color="1, 1, 1, 1" texture0="_common_texture_button" />
+      <textobj id="label_obj" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" bold="1" font_size="22" shadow="1" shadow_color="0, 0, 0, 0.75" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_button id="0xEB898299" adjust_min_size="146, 54" bg_obj="plane_obj1" bottom_margin="12" glow_obj="plane_obj2" label_obj="text_obj1" left_margin="20" right_margin="20" top_margin="12">
+      <planeobj id="plane_obj1" texture0="_common_texture_button" />
+      <planeobj id="plane_obj2" blend="2" scale_value="2, 2" texture0="_common_texture_icon_glow" />
+    </style_button>
+    <style_button id="0x901B9AAA" adjust_min_size="146, 54" bg_obj="plane_obj1" bottom_margin="12" glow_obj="plane_obj2" label_obj="text_obj1" left_margin="20" right_margin="20" top_margin="12">
+      <planeobj id="plane_obj1" texture0="_common_texture_button" />
+      <planeobj id="plane_obj2" blend="2" scale_value="2, 2" texture0="_common_texture_icon_glow" />
+    </style_button>
+  </styletable>
+  <texturetable>
+    <texture id="tex_PlayButton" type="texture/gim" src="texture/tex_PlayButton.gim" compress="on" />
+    <texture id="tex_ForwardButton" type="texture/gim" src="texture/tex_ForwardButton.gim" compress="on" />
+    <texture id="tex_RewindButton" type="texture/gim" src="texture/tex_RewindButton.gim" compress="on" />
+    <texture id="tex_musictrack_90px" type="texture/gim" src="texture/tex_musictrack_90px.gim" compress="on" margin_h="1" margin_v="1" />
+    <texture id="tex_musictrack_80px" type="texture/gim" src="texture/tex_musictrack_80px.gim" compress="on" margin_h="1" margin_v="1" />
+    <texture id="tex_musictrack_70px" type="texture/gim" src="texture/tex_musictrack_70px.gim" compress="on" margin_h="1" margin_v="1" />
+    <texture id="tex_title_bar" type="texture/png" src="texture/tex_title_bar.png" />
+    <texture id="tex_pause" type="texture/gim" src="texture/tex_pause.gim" compress="on" />
+    <texture id="tex_sound_effects" type="texture/gim" src="texture/tex_sound_effects.gim" compress="on" />
+    <texture id="tex_sound_effects_on" type="texture/gim" src="texture/tex_sound_effects_on.gim" compress="on" />
+    <texture id="tex_playlist_icon" type="texture/gim" src="texture/tex_playlist_icon.gim" compress="on" />
+    <texture id="tex_shuffle_off" type="texture/gim" src="texture/tex_shuffle_off.gim" compress="on" />
+    <texture id="tex_shuffle_on" type="texture/gim" src="texture/tex_shuffle_on.gim" compress="on" />
+    <texture id="tex_repeat_off" type="texture/gim" src="texture/tex_repeat_off.gim" compress="on" />
+    <texture id="tex_repeat_on" type="texture/gim" src="texture/tex_repeat_on.gim" compress="on" />
+    <texture id="tex_repeat_on1" type="texture/gim" src="texture/tex_repeat_on1.gim" compress="on" />
+    <texture id="tex_playbutton_bottom" type="texture/gim" src="texture/tex_playbutton_bottom.gim" compress="on" />
+    <texture id="0x1FAFC4EA" type="texture/gim" src="texture/0x1FAFC4EA.gim" compress="on" />
+    <texture id="tex_playbutton_highlight" type="texture/gim" src="texture/tex_playbutton_highlight.gim" compress="on" />
+    <texture id="tex_noimage" type="texture/gim" src="texture/tex_noimage.gim" compress="on" />
+    <texture id="tex_direct_access" type="texture/png" src="texture/tex_direct_access.png" />
+    <texture id="tex_trackthumb" type="texture/png" src="texture/tex_trackthumb.png" />
+    <texture id="tex_bar_base" type="texture/png" src="texture/tex_bar_base.png" />
+    <texture id="tex_bar_progress" type="texture/png" src="texture/tex_bar_progress.png" />
+    <texture id="tex_list_spotlight" type="texture/gim" src="texture/tex_list_spotlight.gim" compress="on" />
+    <texture id="tex_player_spotlight" type="texture/gim" src="texture/tex_player_spotlight.gim" compress="on" />
+    <texture id="0x80FA5BEE" type="texture/gim" src="texture/0x80FA5BEE.gim" compress="on" />
+    <texture id="tex_progress_bar_fore" type="texture/gim" src="texture/tex_progress_bar_fore.gim" compress="on" />
+    <texture id="tex_progress_bar_base" type="texture/gim" src="texture/tex_progress_bar_base.gim" compress="on" />
+    <texture id="tex_loading" type="texture/png" src="texture/tex_loading.png" />
+    <texture id="tex_option_dialog" type="texture/png" src="texture/tex_option_dialog.png" />
+    <texture id="tex_option_dialog_shadow" type="texture/png" src="texture/tex_option_dialog_shadow.png" />
+    <texture id="tex_back_button_base" type="texture/png" src="texture/tex_back_button_base.png" />
+    <texture id="tex_option_button_base" type="texture/png" src="texture/tex_option_button_base.png" />
+    <texture id="tex_back_button_top" type="texture/png" src="texture/tex_back_button_top.png" />
+    <texture id="tex_option_button_top" type="texture/png" src="texture/tex_option_button_top.png" />
+    <texture id="tex_folder" type="texture/gim" src="texture/tex_folder.gim" compress="on" />
+    <texture id="tex_default_80x80" type="texture/gim" src="texture/tex_default_80x80.gim" compress="on" />
+    <texture id="tex_default_90x90" type="texture/gim" src="texture/tex_default_90x90.gim" compress="on" />
+    <texture id="tex_default_80x80_margin" type="texture/gim" src="texture/tex_default_80x80_margin.gim" compress="on" />
+    <texture id="tex_default_90x90_margin" type="texture/gim" src="texture/tex_default_90x90_margin.gim" compress="on" />
+    <texture id="tex_pc" type="texture/gim" src="texture/tex_pc.gim" compress="on" />
+    <texture id="tex_ps3" type="texture/gim" src="texture/tex_ps3.gim" compress="on" />
+    <texture id="tex_footer" type="texture/gim" src="texture/tex_footer.gim" compress="on" />
+    <texture id="tex_ps3_bg" type="texture/gim" src="texture/tex_ps3_bg.gim" compress="on" />
+    <texture id="tex_pc_bg" type="texture/gim" src="texture/tex_pc_bg.gim" compress="on" />
+    <texture id="tex_link" type="texture/gim" src="texture/tex_link.gim" compress="on" />
+    <texture id="tex_broken" type="texture/gim" src="texture/tex_broken.gim" compress="on" />
+    <texture id="tex_unknown" type="texture/gim" src="texture/tex_unknown.gim" compress="on" />
+    <texture id="tex_titlebar_separator" type="texture/gim" src="texture/tex_titlebar_separator.gim" compress="on" />
+    <texture id="0xBE12FB16" type="texture/gim" src="texture/0xBE12FB16.gim" compress="on" margin_h="1" margin_v="1" />
+    <texture id="0x464671FB" type="texture/gim" src="texture/0x464671FB.gim" compress="on" margin_h="1" margin_v="1" />
+    <texture id="0xC0176B51" type="texture/gim" src="texture/0xC0176B51.gim" compress="on" margin_h="1" margin_v="1" />
+    <texture id="0xE2F7AF56" type="texture/gim" src="texture/0xE2F7AF56.gim" compress="on" margin_h="1" margin_v="1" />
+    <texture id="tex_player_button_glow" type="texture/gim" src="texture/tex_player_button_glow.gim" compress="on" margin_h="0, 0" margin_v="0, 0" />
+    <texture id="tex_default_player" type="texture/gim" src="texture/tex_default_player.gim" compress="on" margin_h="2, 2" margin_v="2, 2" />
+    <texture id="tex_default_player_host_side" type="texture/gim" src="texture/tex_default_player_host_side.gim" compress="on" margin_h="1, 1" margin_v="1, 1" />
+    <texture id="tex_footer_base" type="texture/gim" src="texture/tex_footer_base.gim" compress="on" margin_h="0" margin_v="1, 1" />
+    <texture id="tex_footer_top" type="texture/gim" src="texture/tex_footer_top.gim" compress="on" margin_h="0" margin_v="1, 1" />
+    <texture id="tex_copy_icon_ps3" type="texture/gim" src="texture/tex_copy_icon_ps3.gim" compress="on" margin_h="0" margin_v="1, 1" />
+    <texture id="tex_copy_icon_pc" type="texture/gim" src="texture/tex_copy_icon_pc.gim" compress="on" margin_h="0" margin_v="1, 1" />
+    <texture id="tex_copy_icon_vita" type="texture/gim" src="texture/tex_copy_icon_vita.gim" compress="on" margin_h="0" margin_v="1, 1">
+      <override_texture type="texture/gim" model_type="0" src="texture/tex_copy_icon_vita.gim" compress="on" margin_h="0" margin_v="1, 1" />
+      <override_texture type="texture/gim" model_type="1" src="texture/tex_copy_icon_vita_ovr0_m1.gim" compress="on" margin_h="0" margin_v="1, 1" />
+    </texture>
+    <texture id="tex_reference_folder" type="texture/gim" src="texture/tex_reference_folder.gim" compress="on" />
+    <texture id="tex_genres" type="texture/gim" src="texture/tex_genres.gim" compress="on" />
+    <texture id="tex_songs" type="texture/gim" src="texture/tex_songs.gim" compress="on" />
+    <texture id="tex_artists" type="texture/gim" src="texture/tex_artists.gim" compress="on" />
+    <texture id="tex_albums" type="texture/gim" src="texture/tex_albums.gim" compress="on" />
+    <texture id="tex_shuffle_top" type="texture/gim" src="texture/tex_shuffle_top.gim" compress="on" />
+    <texture id="filelist_texture_music_loading" type="texture/png" src="texture/tex_loading.png" />
+    <texture id="filelist_texture_music_group_default" type="texture/gim" src="texture/filelist_texture_music_group_default.gim" compress="on" />
+    <texture id="filelist_texture_music_group_thumb" type="texture/gim" src="texture/filelist_texture_music_group_thumb.gim" compress="on" />
+    <texture id="filelist_texture_music_track_default" type="texture/gim" src="texture/tex_noimage.gim" compress="on" />
+    <texture id="filelist_texture_common_loading" type="texture/gim" src="texture/filelist_texture_common_loading.gim" compress="on" />
+    <texture id="filelist_texture_common_shadow" type="texture/gim" src="texture/filelist_texture_common_shadow.gim" compress="on" div_mode="3x3" />
+    <texture id="tex_bg" type="texture/gim" src="texture/tex_bg.gim" compress="on" />
+    <texture id="_common_texture_dbar_base" type="texture/gim" src="texture/_common_texture_dbar_base.gim" compress="on" />
+    <texture id="0x674FE41C" type="texture/gim" src="texture/0x674FE41C.gim" compress="on" />
+    <texture id="0xEE9549CA" type="texture/gim" src="texture/0xEE9549CA.gim" compress="on" />
+    <texture id="0x982211E2" type="texture/png" src="texture/0x982211E2.png" />
+    <texture id="tex_nasne" type="texture/gim" src="texture/tex_nasne.gim" compress="on" />
+    <texture id="tex_nasne_bg" type="texture/gim" src="texture/tex_nasne_bg.gim" compress="on" />
+    <texture id="tex_connect_to_device" type="texture/gim" src="texture/tex_connect_to_device.gim" compress="on" />
+    <texture id="tex_copy_icon_nasne" type="texture/gim" src="texture/tex_copy_icon_nasne.gim" compress="on" margin_h="0" margin_v="1, 1" />
+    <texture id="0x1E949A92" type="texture/gim" src="texture/0x1E949A92.gim" compress="on" margin_h="7, 7" margin_v="7, 7" />
+    <texture id="0x68C1F859" type="texture/gim" src="texture/0x68C1F859.gim" compress="on" margin_h="1" margin_v="1" />
+    <texture id="0x82F05817" type="texture/gim" src="texture/0x82F05817.gim" compress="on" />
+    <texture id="0xF662D8DA" type="texture/gim" src="texture/0xF662D8DA.gim" compress="on" />
+    <texture id="0xC718C267" type="texture/gim" src="texture/0xC718C267.gim" compress="on" />
+    <texture id="0x8B996C55" type="texture/gim" src="texture/0x8B996C55.gim" compress="on" />
+    <texture id="0x0AEEEFC7" type="texture/gim" src="texture/0x0AEEEFC7.gim" compress="on" />
+    <texture id="0x9038A2DF" type="texture/gim" src="texture/0x9038A2DF.gim" compress="on" />
+    <texture id="0xA14A157B" type="texture/gim" src="texture/0xA14A157B.gim" compress="on" />
+    <texture id="0x9CDE96B1" type="texture/gim" src="texture/0x9CDE96B1.gim" compress="on" margin_h="7, 7" margin_v="7, 7" />
+    <texture id="tex_copy_music_files" type="texture/gim" src="texture/tex_copy_music_files.gim" compress="on" />
+    <texture id="tex_new_indicator" type="texture/gim" src="texture/tex_new_indicator.gim" compress="on" margin_h="30, 0" margin_v="0, 32" />
+  </texturetable>
+  <stringtable>
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <soundindextable>
+    <sound_button id="sound_button_ok" decide="_common_snd01" long_press="_common_snd04" move_out="0xDA39A3EE" press="0xDA39A3EE" />
+    <sound_button id="sound_button_ok_no_long_press" decide="_common_snd01" long_press="0xDA39A3EE" move_out="0xDA39A3EE" press="0xDA39A3EE" />
+    <sound_button id="sound_button_cancel" decide="_common_snd02" long_press="_common_snd08" move_out="_common_snd03" press="_common_snd04" />
+    <sound_button id="sound_button_back" decide="_common_snd03" long_press="_common_snd08" move_out="_common_snd03" press="0xDA39A3EE" />
+  </soundindextable>
+</resource>

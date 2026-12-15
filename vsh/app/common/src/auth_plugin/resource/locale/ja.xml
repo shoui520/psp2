@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_enter_current_passcode" src="現在のパスコードを入力してください。" />
+  <string id="0x9259FDD8" src="ペアレンタルコントロールのパスコードを入力してください。" />
+  <string id="0xBAAA38F8" src="画面ロック解除のパスコードを入力してください。" />
+  <string id="msg_error_passcode_incorrect" src="パスコードが間違っています。" />
+  <string id="0xA07755BF" src="パスコードが間違っています。&#xA;入力し直してください。&#xA;(残り回数: %1)" />
+  <string id="0x4BA5296B" src="所定の時間が過ぎるまで、画面ロックの解除ができなくなりました。&#xA;しばらくしてからもう一度試してください。" />
+  <string id="msg_error_passcode_mismatch" src="パスコードが一致しません。" />
+  <string id="msg_reenter_new_passcode" src="新しいパスコードをもう一度入力してください。" />
+  <string id="msg_reenter_passcode" src="パスコードをもう一度入力してください。" />
+  <string id="msg_set_new_passcode" src="新しいパスコードを設定してください。" />
+  <string id="msg_set_pc_passcode" src="ペアレンタルコントロールのパスコードを設定してください。" />
+  <string id="msg_set_unlock_screen_passcode" src="画面ロック解除のパスコードを設定してください。" />
+</stringset>

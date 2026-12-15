@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="Het bestand is beschadigd." />
+  <string id="msg_error_occurred" src="Er is een fout opgetreden." />
+  <string id="0xF91B07B7" src="Er is een onherstelbare fout opgetreden in de systeemsoftware.&#xA;Dit systeem wordt opnieuw gestart." />
+  <string id="msg_error_update_failed" src="Kan de update niet voltooien." />
+  <string id="msg_error_update_failed_try_again" src="Kan de update niet voltooien.&#xA;Dit systeem wordt automatisch opnieuw gestart en probeer daarna het updaten opnieuw." />
+  <string id="msg_error_updatefile_wrong_region" src="De software van dit systeem kan niet worden gebruikt met dit systeem." />
+  <string id="msg_firmware_update" src="Firmware-update" />
+  <string id="msg_minutes_left_variable" src="%1 minuten resterend" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="Houd de activeringstoets ingedrukt tot het systeem is uitgeschakeld en start dit systeem opnieuw.&#xA;Na het starten zal dit systeem de update automatisch opnieuw starten." />
+  <string id="msg_seconds_left_variable" src="%1 seconden resterend" />
+  <string id="msg_system_update" src="Systeemupdate" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="Probeer het volgende." />
+  <string id="msg_update_latest_ver" src="De meest recente versie van de systeemsoftware is al geïnstalleerd." />
+  <string id="0x6DACBDA5" src="Bezig met installeren van de firmware...&#xA;Schakel dit systeem niet uit tijdens de installatie.&#xA;Nadat de installatie is voltooid, wordt dit systeem automatisch opnieuw gestart om de update te voltooien." />
+  <string id="msg_update_updating_auto_restart" src="Bezig met installeren van de systeemsoftware...&#xA;Schakel dit systeem niet uit tijdens de installatie.&#xA;Nadat de installatie is voltooid wordt dit systeem automatisch opnieuw gestart om de update te voltooien." />
+  <string id="msg_wait" src="Een ogenblik geduld..." />
+</stringset>

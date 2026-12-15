@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow" src="Tillad" />
+  <string id="msg_do_not_allow" src="Tillad ikke" />
+  <string id="0xB6EC6B9B" src="Facebook-funktionerne findes ikke længere på PS Vita-systemet eller PS TV-systemet." />
+  <string id="0x550F495B" src="Facebook-funktionen til dette program er ikke længere tilgængelig." />
+  <string id="0xCB616026" src="Kunne ikke oprette forbindelse til Facebook-serveren.&#xA;Prøv venligst igen senere." />
+  <string id="msg_error_use_this_service_subaccount" src="Brug af denne funktion er ikke tilladt for din konto." />
+  <string id="msg_facebook" src="Facebook" />
+  <string id="0x9256C1F4" src="&quot;%1&quot; anmoder om tilladelse til at få adgang til de grundlæggende oplysninger i din Facebook-profil. Ønsker du at tillade adgang til dine grundlæggende oplysninger?&#xA;Hvis du vælger [Tillad], vil programmer, der understøtter Facebook, kunne få adgang til dine grundlæggende oplysninger og kan vise dem til andre brugere i de programmer. De grundlæggende oplysninger omfatter dit navn, profilbillede, køn, netværk, bruger-ID, venneliste og andre oplysninger, som du har delt med alle.&#xA;For at ændre denne indstilling senere, skal du gå til hjemmeskærmen og vælge [Indstillinger] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Tillad adgang fra programmer]." />
+  <string id="msg_fb_email" src="E-mail" />
+  <string id="0xFAC09E9B" src="E-mailadressen eller adgangskoden er ugyldig." />
+  <string id="msg_fb_login" src="Log på" />
+  <string id="0xBC990EBE" src="&quot;%1&quot; anmoder om tilladelse til at få adgang til de grundlæggende oplysninger i din Facebook-profil.&#xA;Hvis du logger på Facebook fra denne skærm, vil programmer, der understøtter Facebook, kunne få adgang til dine grundlæggende oplysninger og kan vise dem til andre brugere i de programmer. De grundlæggende oplysninger omfatter dit navn, profilbillede, køn, netværk, bruger-ID, venneliste og andre oplysninger, som du har delt med alle.&#xA;For at ændre denne indstilling senere, skal du gå til hjemmeskærmen og vælge [Indstillinger] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Tillad adgang fra programmer]." />
+  <string id="msg_fb_request_for_permission" src="Anmoder om adgangstilladelse" />
+  <string id="0x1979F4A8" src="&quot;%1&quot; anmoder om tilladelse til at udføre følgende:" />
+  <string id="0x301B1E2A" src="Hvis du ikke har en Facebook-konto, kan du oprette en profil på www.facebook.com ved hjælp af en PC." />
+</stringset>

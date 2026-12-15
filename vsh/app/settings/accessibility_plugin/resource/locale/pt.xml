@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_bold_text" src="Texto em negrito" />
+  <string id="msg_acc_button_assign" src="Atribuições de botões" />
+  <string id="msg_acc_button_assign_enable" src="Ativar atribuições de botões personalizadas" />
+  <string id="msg_acc_button_change" src="Personalizar atribuições de botões" />
+  <string id="msg_acc_cancel_zoom" src="Cancelar zoom" />
+  <string id="msg_acc_contrast" src="Alto contraste" />
+  <string id="msg_acc_contrast_info" src="Ajusta as cores do texto e dos fundos para melhorar a nitidez do conteúdo apresentado no ecrã." />
+  <string id="0x4876DD81" src="Só pode utilizar esta funcionalidade com o comando 1." />
+  <string id="msg_acc_invert_colors" src="Inverter cores" />
+  <string id="msg_acc_larger_text" src="Texto maior" />
+  <string id="msg_acc_quick_menu" src="Adicionar ao menu rápido" />
+  <string id="msg_acc_quick_menu_info" src="Adiciona definições de acessibilidade ao menu rápido. Para visualizar o menu rápido, mantenha premido o botão PS." />
+  <string id="0x63A47EB9" src=" + :" />
+  <string id="msg_accessibility" src="Acessibilidade" />
+  <string id="msg_advanced_settings" src="Definições avançadas" />
+  <string id="msg_black" src="Preto" />
+  <string id="msg_blue" src="Azul" />
+  <string id="msg_cc_captions" src="Legendas" />
+  <string id="msg_cc_captions_background_color" src="Cor do fundo" />
+  <string id="msg_cc_captions_background_opacity" src="Opacidade do fundo" />
+  <string id="msg_cc_captions_window_color" src="Cor da janela" />
+  <string id="msg_cc_captions_window_opacity" src="Opacidade da janela" />
+  <string id="msg_cc_characters" src="Carateres" />
+  <string id="msg_cc_characters_color" src="Cor" />
+  <string id="msg_cc_characters_edge" src="Contornos" />
+  <string id="msg_cc_characters_edge_color" src="Cor do contorno" />
+  <string id="msg_cc_characters_font" src="Tipo de letra" />
+  <string id="msg_cc_characters_opacity" src="Opacidade" />
+  <string id="msg_cc_characters_size" src="Tamanho" />
+  <string id="msg_cc_edge_depressed" src="Rebaixado" />
+  <string id="msg_cc_edge_drop_shadowed" src="Com sombra inferior" />
+  <string id="msg_cc_edge_none" src="Nenhuma" />
+  <string id="msg_cc_edge_raised" src="Elevado" />
+  <string id="msg_cc_edge_uniform" src="Uniforme" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="0xD9C87BDD" src="O sistema irá fechar todas as aplicações em utilização para refletir as alterações efetuadas às definições.&#xA;Pretende continuar?" />
+  <string id="msg_closed_captioning" src="Legendas fechadas" />
+  <string id="msg_confirm_kakutei" src="Confirmar" />
+  <string id="msg_cyan" src="Ciano" />
+  <string id="msg_display_cc_content_specified" src="Apresentar as legendas fechadas conforme especificado pelo conteúdo" />
+  <string id="0x9DEBE345" src="Tipo de letra %1" />
+  <string id="msg_green" src="Verde" />
+  <string id="msg_magenta" src="Magenta" />
+  <string id="msg_move_vb" src="Mover" />
+  <string id="msg_red" src="Vermelho" />
+  <string id="msg_reset_vb" src="Repor" />
+  <string id="msg_show_closed_captioning" src="Apresentar legendas fechadas" />
+  <string id="msg_white" src="Branco" />
+  <string id="msg_yellow" src="Amarelo" />
+  <string id="msg_zoom" src="Zoom" />
+</stringset>

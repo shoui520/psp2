@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_notification_new_message" src="Tem mensagens novas." />
+  <string id="msg_unread_message_one" src="Tem 1 mensagem não lida." />
+  <string id="msg_unread_message_variable" src="Tem %1 mensagens não lidas." />
+</stringset>

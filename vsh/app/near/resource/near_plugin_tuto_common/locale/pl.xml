@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Wstecz" />
+  <string id="0x1BE5079B" src="Przycisk aktualizacji " />
+  <string id="msg_near_skip" src="Pomiń" />
+  <string id="0x2C2620C3" src="Jest to tabela gier, w które grają gracze w pobliżu." />
+  <string id="0x5E348B3E" src="Stuknij, by zobaczyć informacje o grze." />
+  <string id="0xF97FC646" src="Jest to tabela gier, w które grali wszyscy we wszystkich odwiedzonych miejscach." />
+  <string id="0x1B5870E1" src="Tutaj obejrzysz znalezione elementy gry." />
+  <string id="0x6DA59F38" src="Udostępnij swój identyfikator sieciowy i stuknij w ikonę aktualizacji , aby odkryć elementy gry." />
+  <string id="0x3CA49D44" src="Znajdowanie elementów gry" />
+  <string id="0xB323C1DC" src="Obejrzyj znaleziony element gry." />
+  <string id="0x263BD6D3" src="Zablokuj elementy gry, które chcesz zachować, żeby nie zostały usunięte automatycznie, kiedy zabraknie wolnego miejsca." />
+  <string id="0x9D4792F6" src="Przycisk blokowania" />
+  <string id="0x9B6661CD" src="Dotknij, aby pobrać element gry." />
+  <string id="0xE57FE17D" src="Po zakończeniu pobierania możesz uruchomić grę." />
+  <string id="0xAE26EB50" src="Uruchom grę" />
+  <string id="0xAA44D250" src="Więcej informacji na temat interesujących Cię gier znajdziesz w PlayStation®Store." />
+  <string id="0xF1FBF74F" src="Przejdź do PlayStation®Store" />
+  <string id="0xEE99288D" src="Kiedy uruchomisz &quot;near&quot; po raz pierwszy, pojawi się samouczek. Naciśnij &quot;Pomiń&quot;, aby go pominąć." />
+  <string id="0x351D12AE" src="Instrukcje korzystania z &quot;near&quot;" />
+  <string id="0x0EB630B5" src="Naciśnij przycisk aktualizacji , aby przejrzeć profile swoich sąsiadów oraz odkrywać elementy gry i wysyłać je na serwer." />
+  <string id="0x51559ADB" src="Stuknij teraz na próbę w ikonę aktualizacji ." />
+  <string id="0x9D91EB61" src="Elementy gry znalezione dzięki &quot;near&quot; znajdują się w menu &quot;Odkrycia&quot;. Stuknij w ikonę, by je przejrzeć." />
+  <string id="0xB072E062" src="Nie znaleziono jeszcze żadnych elementów gry. Udostępnij swój identyfikator sieciowy i dokonaj aktualizacji, by zacząć poszukiwania elementów gry i wysyłanie ich na serwer." />
+  <string id="0x01DF75BC" src="Udostępnij swój identyfikator sieciowy innym!" />
+  <string id="0xA1D751A8" src="Jeśli chcesz udostępnić swój identyfikator sieciowy, stuknij tutaj i przejdź do [Ustawienia &gt; Ustawienia udostępniania &gt; Udostępnij identyfikator sieciowy]." />
+  <string id="0xB3F83351" src="W historii podróży możesz przejrzeć odwiedzone miejsca." />
+  <string id="0x85D07688" src="Stuknij, by poszukać gry i graczy w pobliżu." />
+  <string id="0xD4A71F94" src="W &quot;near&quot; możesz oceniać gry za pomocą emotikon i sprawdzić, jakich emotikon użyli inni." />
+  <string id="0xD462BFC7" src="Udostępnij swój identyfikator sieciowy, żeby sprawdzić, co inni gracze sądzą o różnych grach." />
+  <string id="0x7C8E0033" src="Przekonaj się, co sądzą inni." />
+  <string id="0x9983BCE0" src="Więcej informacji na temat interesujących Cię gier znajdziesz w PlayStation®Store lub w internecie." />
+  <string id="0xB33103F4" src="Przejdź do PlayStation®Store" />
+  <string id="0xB24C8334" src="Przedstaw innym swoją opinię o grze, oceniając ją przy użyciu emotikon." />
+  <string id="0xADDF946C" src="Wybierz emotikony!" />
+  <string id="0xCBE3DABD" src="Wskaźnik grywalności gry zmienia się w zależności od tego, jak długo i ile razy w nią grano." />
+  <string id="0xA8B0FA5B" src="Po udostępnieniu identyfikatora sieciowego możesz znaleźć innych graczy i elementy gry w pobliżu." />
+  <string id="0x12A4C6F7" src="Stuknij w ikonę tabel, by sprawdzić ranking w tej okolicy." />
+  <string id="0x531EC8E7" src="Czy chcesz pominąć ten samouczek?" />
+  <string id="0x63975B5F" src="Pominąć?" />
+  <string id="0x467081A6" src="Aby ponownie obejrzeć samouczek, wybierz opcję &quot;Pokaż ponownie samouczek&quot; w ustawieniach &quot;near&quot;." />
+  <string id="0x634BD152" src="Ponowne oglądanie samouczka" />
+  <string id="0x2EDC1DB8" src="Witamy w &quot;near&quot;!" />
+  <string id="0xAE7F96D2" src="&quot;near&quot; to aplikacja umożliwiająca sprawdzanie, w jakie gry grają ludzie w okolicy." />
+  <string id="0x594F5C2D" src="&quot;near&quot; - co to takiego?" />
+  <string id="0x64FBD016" src="Możesz przeglądać tabele gier, zobaczyć, kto gra w tę samą grę, i odkrywać elementy gry do gier, w które grasz." />
+  <string id="0x8ECC7891" src="Co mogę zrobić za pomocą &quot;near&quot;?" />
+  <string id="0xD416B70A" src="Kiedy podróżujesz, możesz sprawdzić, jakie gry są popularne w danym miejscu." />
+  <string id="0x48B675A8" src="Tabela tego miejsca" />
+  <string id="0xA232247B" src="Możesz także przeglądać profile graczy w pobliżu." />
+  <string id="0x0B5714ED" src="W &quot;near&quot; możesz oceniać gry za pomocą emotikon. Sprawdź, jakich emotikon użyli inni." />
+  <string id="0x50B41EDE" src="Możesz także odkrywać elementy gry do wykorzystania w grach." />
+  <string id="0x989A4B36" src="Jeśli podczas korzystania z &quot;near&quot; napotkasz coś niezrozumiałego, przejdź do menu pomocy, w którym znajdziesz szczegółowe informacje na temat tej aplikacji." />
+  <string id="0x31A38F22" src="Pomoc jest pod ręką!" />
+  <string id="msg_next" src="Dalej" />
+</stringset>

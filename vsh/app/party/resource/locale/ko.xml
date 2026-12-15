@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_am" src="AM" />
+  <string id="0x2B48489F" src="파티 오너가 되었습니다." />
+  <string id="0xE5278FA5" src="현재, 이 게임 세션에는 참가할 수 없습니다.&#xA;잠시 후 다시 시도해 주십시오." />
+  <string id="msg_chat_events" src="대화 &amp; 이벤트" />
+  <string id="msg_chat_prioritize_party" src="대화 음성을 [파티] 우선으로 하기" />
+  <string id="0x5A221362" src="이 설정을 켜기로 하면, 파티에 참가하고 있을 때는 다른 애플리케이션에서의 대화 음성 입력 및 출력이 비활성화됩니다.&#xA;다른 애플리케이션에서 사용하고 있을 때라도 PS 버튼을 메뉴가 표시될 때까지 눌러서 이 설정을 변경할 수 있습니다." />
+  <string id="0x078246E7" src="게임 세션의 상태를 확인중입니다...&#xA;잠시 기다려 주십시오." />
+  <string id="msg_choose_who_join_party" src="이 파티에 참가할 수 있는 사람을 선택해 주십시오." />
+  <string id="msg_clear_all" src="모두 해제" />
+  <string id="msg_connect_to_network" src="네트워크에 접속하기" />
+  <string id="msg_create_party" src="파티 만들기" />
+  <string id="0x18548E97" src="새 파티를 만드시겠습니까?&#xA;파티를 만들면 현재의 파티에서 나가게 됩니다." />
+  <string id="0x12F4D8E5" src="파티명을 입력해 주십시오." />
+  <string id="0x5F5F9E4B" src="이 애플리케이션을 이용하시려면 네트워크에 접속해야 합니다." />
+  <string id="0x17274BD4" src="네트워크 문제로 인해 이 플레이어와는 음성 대화를 할 수 없습니다.&#xA;NAT 타입이 타입 3일 경우 본 기기의 네트워크 기능이 제한될 가능성이 있습니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." />
+  <string id="0xED19AAB7" src="파티를 만들지 못했습니다.&#xA;잠시 후 다시 시도해 주십시오." />
+  <string id="0x8DA1D0E0" src="더 이상 즐겨찾기에 추가할 수 없습니다." />
+  <string id="0xC1886458" src="한번에 %1 명까지 초대할 수 있습니다." />
+  <string id="0x0D3A6169" src="파티에 참가하지 못했습니다.&#xA;고객님이 차단한 플레이어가 파티에 참가하고 있습니다." />
+  <string id="0x97AE7AE0" src="파티에 참가하지 못했습니다.&#xA;잠시 후 다시 시도해 주십시오." />
+  <string id="0x09D0B5B8" src="게임 세션에 참가하지 못했습니다." />
+  <string id="0xA92391CF" src="게임 세션에 참가하지 못했습니다.&#xA;게임 세션의 정원이 다 찼습니다." />
+  <string id="0xC13237B6" src="게임 세션에 참가하지 못했습니다.&#xA;게임 세션이 존재하지 않습니다." />
+  <string id="0x4E07444B" src="시간 내에 게임 세션에 참가하지 못했습니다." />
+  <string id="0xCF30AFED" src="이 파티에 참가하실 수 없습니다." />
+  <string id="0x18DF17CE" src="아래의 플레이어는 이미 방을 나갔기 때문에 추방하지 못했습니다." />
+  <string id="0xC3B97034" src="선택하신 파티는 더 이상 존재하지 않습니다." />
+  <string id="0xC357A8F1" src="선택하신 파티는 정원이 다 찼습니다." />
+  <string id="0xCFF4C187" src="PlayStation™Network에 접속하지 못했습니다." />
+  <string id="msg_error_send_message" src="메시지를 전송하지 못했습니다." />
+  <string id="0xE455AED0" src="즐겨찾기 &amp; 이력" />
+  <string id="msg_friends" src="친구" />
+  <string id="msg_friends_of_friends" src="친구의 친구" />
+  <string id="msg_invitations" src="초대" />
+  <string id="msg_invite" src="초대하기" />
+  <string id="msg_invited_players_only" src="초대받은 플레이어만" />
+  <string id="0x91032E34" src="이 파티에 참가하시겠습니까?&#xA;파티에 참가하면 현재의 파티에서 나가게 됩니다." />
+  <string id="msg_join_this_game_conf" src="이 게임에 참가하시겠습니까?" />
+  <string id="msg_joined" src="참가일" />
+  <string id="msg_kick_out" src="추방하기" />
+  <string id="msg_kicked_out_party" src="파티에서 추방되었습니다." />
+  <string id="msg_leave" src="나가기" />
+  <string id="0x252B43B6" src="파티에서 나가시겠습니까?" />
+  <string id="msg_mail_sent" src="보낸메일함" />
+  <string id="0xBB416404" src="나의 파티에 참가하시겠습니까?" />
+  <string id="0x7EAB2DBD" src="나의 파티에 참가하시겠습니까?&#xA;%1님이 초대를 권했습니다." />
+  <string id="msg_messages" src="메시지" />
+  <string id="0xD83B5CD7" src="즐겨찾기 및 이력이 없습니다." />
+  <string id="0x2CAF8211" src="초대할 수 있는 친구가 없습니다." />
+  <string id="0x8B4BF479" src="추천할 수 있는 친구가 없습니다." />
+  <string id="0x6B0F130B" src="초대가 없습니다." />
+  <string id="0xA0900751" src="파티에서 나왔습니다." />
+  <string id="0xF25D3FBB" src="친구가 있는 파티가 없습니다." />
+  <string id="msg_optimize_volume" src="음량 최적화하기" />
+  <string id="0x98719C9F" src="이 설정을 켜기로 하면 파티에 참가하고 있을 때는 다른 애플리케이션에서의 대화 음성 출력을 작게 합니다." />
+  <string id="msg_party" src="파티" />
+  <string id="0x45B4D2F9" src="파티를 만들어 친구를 초대해 보세요.&#xA;파티에서는 %1 명까지의 친구와 음성 대화를 나누거나 함께 게임을 플레이하면서 즐길 수 있습니다." />
+  <string id="0x4288FBD6" src="%1님의 파티" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_settings" src="설정" />
+  <string id="msg_sign_in" src="로그인" />
+  <string id="msg_suggest" src="추천하기" />
+  <string id="msg_to" src="받는 사람" />
+  <string id="0x44D6C624" src="%1님이 &quot;%2&quot;의 게임에 온라인으로 참가했습니다." />
+  <string id="0x8027D6BB" src="%1님이 파티에 참가했습니다." />
+  <string id="0xE1B8A3ED" src="%1님이 파티에서 나갔습니다." />
+  <string id="0x435F2EBD" src="(플레이어 %1 명)" />
+  <string id="0xB84D0612" src="%1님이 &quot;%2&quot;(을)를 플레이하기 시작했습니다." />
+  <string id="0xF7076EA5" src="%1님이 %2님을 초대하도록 추천했습니다." />
+</stringset>

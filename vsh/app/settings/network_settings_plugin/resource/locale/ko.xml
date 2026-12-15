@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_internet_connection_settings" src="인터넷 접속 설정" />
+  <string id="msg_internet_connection_status" src="인터넷 접속 상태" />
+  <string id="msg_internet_connection_test" src="인터넷 접속 테스트" />
+  <string id="msg_mobile_network_settings" src="이동통신 네트워크 서비스 설정" />
+  <string id="msg_network" src="네트워크" />
+  <string id="msg_wifi_settings" src="Wi-Fi 설정" />
+</stringset>

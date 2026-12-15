@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xF61D18D6" src="Принять это игровое извещение" />
+  <string id="msg_add_to" src="Добавить получателя" />
+  <string id="msg_add_vb" src="Добавить" />
+  <string id="0xC6846CC4" src="Нажмите и удерживайте кнопку PS, пока не появится быстрое меню, после чего выключите [Отключить микрофон]." />
+  <string id="msg_asterisk" src="*" />
+  <string id="0x0B81414D" src="Для использования данной функции выберите [Настройки] &gt; [Система] &gt; [Настройка автозапуска] и включите настройку для этого приложения." />
+  <string id="0xE5278FA5" src="Сейчас нельзя присоединиться к этому сеансу игры.&#xA;Повторите попытку позже." />
+  <string id="msg_change_title" src="Сменить заголовок" />
+  <string id="msg_clear_all" src="Очистить все" />
+  <string id="msg_create_message" src="Создать сообщение" />
+  <string id="msg_delete_message_conf" src="Выбранные сообщения будут удалены." />
+  <string id="msg_delete_this_message_conf" src="Это сообщение будет удалено." />
+  <string id="0x415CD0EE" src="Отправлено из системы PS3™." />
+  <string id="msg_downloading" src="Идет загрузка..." />
+  <string id="msg_elapsed_time" src="Прошло времени" />
+  <string id="msg_enter_onlineid" src="Введите сетевой идентификатор." />
+  <string id="msg_enter_title" src="Введите заголовок." />
+  <string id="0xB84276B7" src="Невозможно добавить заблокированного игрока в число получателей." />
+  <string id="0x10285DAD" src="Не удалось добавить получателей." />
+  <string id="msg_error_application_signin_required" src="Для использования этого приложения необходимо войти в сеть PlayStation™Network." />
+  <string id="0xA4C20057" src="Невозможно изменить заголовок." />
+  <string id="msg_error_delete_some_messages" src="Не удалось удалить некоторые сообщения." />
+  <string id="msg_error_delete_this_message" src="Не удалось удалить это сообщение." />
+  <string id="0xC13237B6" src="Не удалось присоединиться к сеансу игры.&#xA;Сеанс игры не существует." />
+  <string id="msg_error_low_system_memory" src="Недостаточно оперативной памяти." />
+  <string id="msg_error_message_file_deleted" src="Файл, который вы пытались отправить, был удален." />
+  <string id="msg_error_message_file_size_over" src="Слишком большой размер вложенного файла." />
+  <string id="msg_error_message_wrong_online_id" src="Следующий сетевой идентификатор не зарегистрирован.&#xA;Убедитесь, что введен правильный сетевой идентификатор." />
+  <string id="msg_error_no_mc" src="Карта памяти не вставлена." />
+  <string id="msg_error_no_microphone" src="Микрофон не подключен." />
+  <string id="msg_error_occurred_following_application" src="Произошла ошибка в следующем приложении." />
+  <string id="msg_error_occurred_restart_system" src="Произошла ошибка.&#xA;Перезапустите эту систему." />
+  <string id="0x99B38383" src="Чтобы записать голосовое сообщение, необходимо закрыть приложение [Тусовка]." />
+  <string id="0x34E0C5B7" src="Чтобы воспроизвести голосовое сообщение, необходимо закрыть приложение [Тусовка]." />
+  <string id="0xC3B97034" src="Выбранная тусовка больше не существует." />
+  <string id="msg_error_play_this_image" src="Не удается отобразить это изображение." />
+  <string id="msg_error_refresh_failed" src="Не удалось обновить." />
+  <string id="0x640EE6A7" src="Не удалось сохранить изображение." />
+  <string id="msg_error_send_message" src="Не удалось отправить сообщение." />
+  <string id="0xF98E171F" src="Этот файл несовместим с данным приложением." />
+  <string id="msg_every_one_hour" src="Каждый час" />
+  <string id="msg_every_variable_minutes" src="Каждые %1 мин." />
+  <string id="msg_expire_variable" src="Истекает %1" />
+  <string id="msg_folder_imporatant_notices" src="Важные уведомления" />
+  <string id="msg_friends" src="Друзья" />
+  <string id="0xAAF5E15D" src="Это игровое извещение нельзя принять с данной системы." />
+  <string id="msg_invalid_this_file" src="Этот объект больше недоступен." />
+  <string id="msg_invitations" src="Приглашения" />
+  <string id="msg_join_this_party" src="Присоединиться к тусовке" />
+  <string id="0x8B86CCB8" src="Присоединиться к сеансу игры" />
+  <string id="msg_messages" src="Сообщения" />
+  <string id="0xFFE1B931" src="Микрофон отключен." />
+  <string id="msg_no_account_signup_messages" src="Можно отправлять сообщения другим игрокам, использующим PlayStation™Network.&#xA;Для использования приложения [Сообщения] зарегистрируйтесь в сети PlayStation™Network." />
+  <string id="msg_no_destination_address" src="Добавление игроков, которым должно быть отправлено сообщение." />
+  <string id="msg_no_message" src="Сообщения отсутствуют." />
+  <string id="0x64C716E0" src="Уведомления из этой системы" />
+  <string id="msg_off" src="Выключить" />
+  <string id="0xC554D33C" src="Игровые извещения" />
+  <string id="msg_online_id" src="Сетевой идентификатор" />
+  <string id="msg_online_id_notice12" src="Введите от 3 до 16 символов." />
+  <string id="msg_online_id_notice2" src="Можно использовать буквы и цифры, а также знаки дефиса (-) и подчеркивания (_)." />
+  <string id="msg_online_id_notice3" src="Первым символом должна быть буква." />
+  <string id="msg_party_party" src="Тусовка" />
+  <string id="msg_play" src="Воспроизведение" />
+  <string id="msg_play_voice" src="Воспроизвести голосовое сообщение" />
+  <string id="0x06FA09E9" src="Игроки в сеансе игры" />
+  <string id="0x9363C04A" src="Игроки на тусовке" />
+  <string id="0xCDB7ACFA" src="В этом сеансе игры можно участвовать только на данной системе." />
+  <string id="msg_recieve_automatically" src="Получать автоматически" />
+  <string id="msg_record" src="Запись" />
+  <string id="msg_record_voice" src="Записать голосовое сообщение" />
+  <string id="msg_reenter_online_id_conditions" src="Повторно введите сетевой идентификатор и убедитесь, что он соответствует следующим условиям:" />
+  <string id="msg_saving_pls_wait" src="Идет сохранение...&#xA;Подождите." />
+  <string id="0xD956A0D8" src="%1 с" />
+  <string id="msg_select_image" src="Выбрать изображение" />
+  <string id="0x59CAB969" src="Можно выбрать не более %1 игроков." />
+  <string id="msg_settings" src="Настройки" />
+  <string id="msg_shared_play_history" src="Хронология общих игр" />
+  <string id="0x6C471988" src="Будет отображен внешний веб-сайт." />
+  <string id="msg_sign_in" src="Войти в сеть" />
+  <string id="msg_status" src="Статус" />
+  <string id="msg_stop" src="Стоп" />
+  <string id="msg_take_photo" src="Сделать снимок" />
+  <string id="msg_title_player" src="Игрок" />
+  <string id="msg_to" src="Кому" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Использование функций чата и обмена сообщениями в приложении запрещено для вашей учетной записи." />
+  <string id="msg_updated" src="Обновлен" />
+  <string id="msg_view_all" src="Посмотреть все" />
+  <string id="msg_view_vb" src="Просмотр" />
+  <string id="msg_write_message" src="Создать сообщение" />
+</stringset>

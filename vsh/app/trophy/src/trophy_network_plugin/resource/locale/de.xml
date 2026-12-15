@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_compare_trophies" src="Trophäen vergleichen" />
+  <string id="msg_compare_trophies_info" src="Du kannst Trophäen mit denen anderer Spieler vergleichen.&#xA;Um Trophäen zu vergleichen, wähle bitte einen Spieler aus [Freunde] oder [Gemeinsamer Spielverlauf] aus." />
+  <string id="0x3049C89F" src="Serververbindung gescheitert.&#xA;Die auf diesem System gespeicherten Trophäen-Informationen werden angezeigt. Auf dem System kann nur eine begrenzte Anzahl von Trophäen-Informationen gespeichert werden. Es wird empfohlen, sie regelmäßig mit dem Server zu synchronisieren." />
+  <string id="msg_connect_to_network" src="Mit Netzwerk verbinden" />
+  <string id="msg_details" src="Einzelheiten" />
+  <string id="msg_do_not_compare" src="Nicht vergleichen" />
+  <string id="msg_earned" src="Verdient" />
+  <string id="0xBC2AEDB6" src="Verdient (%1)" />
+  <string id="0x2B35BA50" src="Bitte verbinde dich mit einem Netzwerk, um diese Funktion zu verwenden." />
+  <string id="msg_format" src="Format" />
+  <string id="msg_friends" src="Freunde" />
+  <string id="msg_hint" src="Hinweis" />
+  <string id="msg_name" src="Name" />
+  <string id="0x6B60E9D1" src="Es gibt keine Trophäen.&#xA;Du kannst Trophäen verdienen, indem du eine Anwendung verwendest, die die Trophäenfunktion unterstützt." />
+  <string id="msg_not_earned" src="Nicht verdient" />
+  <string id="msg_original" src="Original" />
+  <string id="msg_privacy_settings" src="Privatsphäre-Einstellungen" />
+  <string id="msg_rarity" src="Seltenheit" />
+  <string id="msg_refresh_vb" src="Aktualisieren" />
+  <string id="msg_shared_play_history" src="Gemeinsamer Spielverlauf" />
+  <string id="0x894CC4FE" src="Trophäen für dieses Spiel anzeigen" />
+  <string id="0xF0FA389F" src="Wenn du diese Einstellung einschaltest, können deine Trophäen für diese Anwendung von der von dir festgelegten Spielergruppe gesehen werden.&#xA;Du kannst die Gruppe auf dem Home-Bildschirm unter [Einstellungen] &gt; [PlayStation™Network] &gt; [Privatsphäre-Einstellungen] festlegen." />
+  <string id="msg_sort" src="Sortieren" />
+  <string id="0xFE3B7B44" src="Synchronisiert Trophäen-Informationen mit dem Server ..." />
+  <string id="msg_trophies" src="Trophäen" />
+  <string id="msg_trophy_grade" src="Rang" />
+  <string id="msg_trophy_progress" src="Fortschritt" />
+  <string id="0xC28A6974" src="Fortschritt (%1)" />
+  <string id="0xFDF2F069" src="Ultra-selten" />
+  <string id="0xB7122621" src="Sehr selten" />
+  <string id="0x53BDEA68" src="Selten" />
+  <string id="0x6A401E17" src="Häufig" />
+  <string id="msg_updated" src="Aktualisiert" />
+  <string id="msg_value_none" src="-" />
+</stringset>

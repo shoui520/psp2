@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_download" src="Kunde inte ladda ned." />
+  <string id="0x1783055C" src="Nu kan du ladda ned det förbeställda innehållet." />
+  <string id="0x4352A51B" src="Trophy-informationen har synkroniserats med servern." />
+  <string id="0xA3417EFA" src="Sparade data har laddats upp till onlinelagringsutrymmet." />
+</stringset>

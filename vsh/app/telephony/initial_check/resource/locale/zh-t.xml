@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_enter_pin" src="請輸入PIN碼。" />
+  <string id="msg_enter_puk" src="請輸入PIN碼的解鎖碼（PUK碼）。" />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="無法解除PIN碼的鎖定。&#xA;請聯絡您使用的行動網路營運商。" />
+  <string id="msg_error_pin_incorrect" src="PIN碼錯誤。&#xA;請重新輸入。" />
+  <string id="msg_error_pin_locked_need_puk" src="PIN碼被鎖上。&#xA;若要解鎖，需輸入PIN碼的解鎖碼（PUK碼）。" />
+  <string id="msg_error_pin_mismatch" src="PIN碼不一致。" />
+  <string id="msg_error_puk_incorrect" src="PIN碼的解鎖碼（PUK碼）錯誤。請重新輸入。" />
+  <string id="0x3E4CE1D1" src="您的PlayStation®Vita可使用AT&amp;T Mobile Broadband Network進入PlayStation™Network，更盡情地遊玩遊戲或瀏覽網際網路。&#xA;確定要申請AT&amp;T Mobile Broadband的服務嗎？" />
+  <string id="0x33D0B25C" src="請選擇要使用的行動網路無線基地台名稱(APN)。" />
+  <string id="0xFCAF8766" src="稍後再申請／已加入服務計畫" />
+  <string id="0x906A9696" src="立即申請" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0xB4C8C319" src="您的PlayStation®Vita可使用行動網路進行資料通訊。&#xA;正在進行行動網路的使用設定……" />
+  <string id="msg_reenter_new_pin" src="請再次輸入新的PIN碼。" />
+  <string id="msg_set_later" src="稍後再設定" />
+  <string id="msg_set_new_pin" src="請設定新的PIN（4到8位數）。" />
+  <string id="msg_times_left_variable" src="剩餘次數：%1" />
+</stringset>

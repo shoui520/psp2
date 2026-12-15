@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_vb" src="Cancelar" />
+  <string id="msg_canceling" src="Cancelando...&#xA;Aguarde." />
+  <string id="msg_error_data_corrupted" src="Os dados estão corrompidos." />
+  <string id="0x1F2B913E" src="Não foi possível obter dados do localização.&#xA;Você deve conectar o sistema PS Vita à Internet.&#xA;&#xA;Não é possível obter os dados de localização em áreas sem serviços de Wi-Fi no local." />
+  <string id="0xA249FC93" src="Não foi possível obter dados de localização.&#xA;Você deve conectar o sistema PS Vita à Internet ou sair ao ar livre, onde a interferência será mínima.&#xA;Pode levar vários minutos para obter os dados de localização sem uma conexão à Internet." />
+  <string id="msg_error_occurred" src="Ocorreu um erro." />
+  <string id="msg_error_this_service_closed" src="Esse serviço não está mais disponível." />
+  <string id="msg_error_this_service_maintenance" src="Esse serviço está em manutenção no momento." />
+  <string id="msg_location_data" src="Dados do local" />
+  <string id="0x7EBE715A" src="Para obter dados de localização, você deve ir até a tela principal e selecionar [Configurações] &gt; [Rede] &gt; [Configurações de Wi-Fi] e depois ativar [Wi-Fi]." />
+  <string id="msg_near_1_mile" src="1 milha" />
+  <string id="0x4B2F6059" src="Foi feito upload dos seus dados, mas a atualização do  ainda não foi concluída.&#xA;Tem certeza de que deseja voltar para o seu jogo?&#xA;Se voltar para o jogo antes da conclusão da atualização do , talvez você não consiga encontrar novos produtos ou obter dados atualizados." />
+  <string id="0x4CE3D41C" src="Distância percorrida hoje" />
+  <string id="0xA1E6E987" src="Você finalizou a sessão da PSN℠.&#xA;Para usar o &quot;near&quot;, faça o login na PSN℠." />
+  <string id="0xE0B6F62B" src="Seus dados do &quot;near&quot; não foram excluídos. Abra o &quot;near&quot; e exclua todos os dados. Abrir o &quot;near&quot;?" />
+  <string id="0x8907CE0B" src="Você não deu permissão ao &quot;near&quot; para usar seus dados do local.&#xA;Para usar esta função, primeiro permita que o &quot;near&quot; use seus dados de localização no menu Ajustes&gt;Dados do local ou na tela de Ajustes do &quot;near&quot;." />
+  <string id="0xFAFF7775" src="Houve um problema de comunicação com o servidor." />
+  <string id="0x638B05B1" src="A seguinte informação foi enviada:" />
+  <string id="0xE3B86E16" src="Acabou a validade deste item." />
+  <string id="0x06F853EC" src="Download do produto feito com sucesso!" />
+  <string id="0x6CF9BAC8" src="Menos de 1 km" />
+  <string id="msg_near_less_than_1_mile" src="Menos de 1 milha" />
+  <string id="0x7AC4BC69" src="Não foi possível obter os seus dados do local." />
+  <string id="0x3B1AD304" src="Não foi possível obter os dados do local. As informações deste local serão atualizadas quando você se conectar à Internet novamente. " />
+  <string id="0x200BC521" src="Não foi possível obter os dados de sua localização.&#xA;O &quot;near&quot; usará os dados de localização obtidos anteriormente.&#xA;Enviando..." />
+  <string id="0x45089E5E" src="Dados de localização obtidos!&#xA;Enviando..." />
+  <string id="0x2095C0A6" src="Este produto não está mais disponível. Tente procurar outros produtos." />
+  <string id="0x99B0916A" src="Obtendo seus dados geográficos..." />
+  <string id="0xC673D10D" src="Fazendo download do produto" />
+  <string id="msg_near_return_to_game" src="Voltar para o jogo" />
+  <string id="0x2DE5514A" src="Atualizando. Aguarde." />
+  <string id="0x1E66B191" src="Você quer fazer uma atualização do &quot;near&quot;?" />
+  <string id="0xE3E3FE7D" src="Sua conta possui controle parental habilitado que impossibilita você de enviar produtos com conteúdo gerado pelo usuário." />
+  <string id="0x76040224" src="Either you need to connect to the Host PC via a USB cable or no memory card is inserted." />
+  <string id="0xFDBFAA9A" src="Os Termos de serviço do &quot;near&quot; foram atualizados. Abra o &quot;near&quot; para revisá-los. Abrir o &#xA; &quot;near&quot; agora?" />
+  <string id="0x502E0C7F" src="Não há conteúdo compartilhável disponível. Você terá que alterar os Ajustes de jogos particulares ou jogar um jogo que não esteja definido como Jogo particular" />
+  <string id="0x6238C2C8" src="Os produtos não podem ser acessados porque você não está compartilhando sua ID on-line. Abra o &quot;near&quot; e torne sua ID pública. Abrir o &quot;near&quot; agora?" />
+  <string id="0xBED8E7AB" src="Abrir o &quot;near&quot;" />
+  <string id="0x5D1410FF" src="Recebendo informações do &quot;near&quot;..." />
+  <string id="0xEFCC21CE" src="A atualização do &quot;near&quot; foi concluída." />
+  <string id="0x690CFAB8" src="Você ainda não usou o &quot;near&quot;. Abra o &quot;near&quot; e analise os Termos de serviço. Abrir o &#xA; &quot;near&quot;?" />
+  <string id="0x03FC5E10" src="Os produtos não podem ser acessados com os ajustes de compartilhamento atuais. Abra &quot;Ajustes de compartilhamento&quot; no &quot;near&quot; e marque &quot;Lembre-se de minhas configurações&quot;. &#xA;Abrir o &quot;near&quot; agora?" />
+  <string id="0xEC2103B6" src="Fazendo download dos produtos. Abra o &quot;near&quot; e espere até o fim do download. Abrir o &#xA; &quot;near&quot;?" />
+  <string id="0xD31A08E6" src="Continuar o jogo" />
+  <string id="0x5B1C22D8" src="Continuar a atualização do &quot;near&quot;" />
+  <string id="msg_near_sending" src="Enviando..." />
+  <string id="0xA115FDFE" src="Distância percorrida" />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x829F6675" src="%1 milhas" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_retry_vb" src="Tentar novamente" />
+  <string id="msg_wait" src="Aguarde..." />
+</stringset>

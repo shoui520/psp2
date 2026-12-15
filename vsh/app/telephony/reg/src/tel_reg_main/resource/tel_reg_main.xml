@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="tel_reg_main" version="0.1" type="normal">
+  <pagetable>
+    <page id="page_bg">
+      <plane id="0xD04059F9" style="style_plane_filled_bg">
+        <layout_hint pos="0, 0" size="960, 544" adjust="0, 0" />
+      </plane>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane id="style_plane_filled_bg" color="1, 1, 1, 1" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="tex_bg" />
+    </style_plane>
+  </styletable>
+  <texturetable>
+    <texture id="tex_bg" type="texture/gim" src="texture/tex_bg.gim" compress="on" />
+  </texturetable>
+</resource>

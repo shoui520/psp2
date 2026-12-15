@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="Após %1 minutos" />
+  <string id="msg_automatic" src="Automático" />
+  <string id="msg_automatic_recommended" src="Automática (recomendada)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="Limita o volume máximo para fones de ouvido. Isso pode ajudar a reduzir o som que escapa dos fones de ouvido, assim como os riscos de não conseguir ouvir o que está acontecendo à sua volta." />
+  <string id="0x081156BE" src="O [AVLS] será desativado.&#xA;Para evitar possíveis danos à audição, não escute áudio com níveis altos de volume por um período longo de tempo. Após %1 horas de reprodução de áudio, o [AVLS] será automaticamente ativado." />
+  <string id="msg_brightness" src="Brilho" />
+  <string id="0xD9C87BDD" src="O sistema fechará todos os aplicativos que estão sendo usados para incorporar as alterações às suas configurações.&#xA;Deseja continuar?" />
+  <string id="msg_display_area_settings" src="Configurações de área de exibição" />
+  <string id="msg_display_area_settings_guide" src="As telas desse sistema serão mostradas na área demarcada.&#xA;&#xA;Ajuste a área para que se enquadre à tela da TV." />
+  <string id="msg_enter" src="Confirmar" />
+  <string id="msg_full_rgb" src="Completa" />
+  <string id="msg_limited" src="Limitada" />
+  <string id="msg_mute_automatically" src="Desativar som automaticamente" />
+  <string id="msg_mute_automatically_info" src="Desative o áudio dos alto-falantes desse sistema quando os fones de ouvido forem desconectados do conector de headset. Para ativar o áudio, pressione um botão VOL." />
+  <string id="msg_off" src="Desativado" />
+  <string id="msg_resolution" src="Resolução" />
+  <string id="msg_rgb_range" src="Gama RGB" />
+  <string id="msg_rgb_range_info" src="Defina a gama RGB. Altere essa configuração somente se você usar um dispositivo HDMI que não envia informações de gama RGB corretamente." />
+  <string id="0xEBC1859B" src="Diminuir" />
+  <string id="0x496E7D63" src="Aumentar" />
+  <string id="msg_sound_display" src="Som e imagem" />
+  <string id="msg_start_screensaver" src="Iniciar protetor de tela" />
+  <string id="msg_system_music" src="Música do sistema" />
+</stringset>

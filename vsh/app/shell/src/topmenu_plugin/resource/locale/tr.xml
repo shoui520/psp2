@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x196A8882" src="Bu uygulama %1 tarihinde sona erer.&#xA;Ancak, [Şimdi Kullan] seçeneğini belirledikten sonra, bu uygulamayı kullanmak için yalnızca %2 dakikanız kalacak." />
+  <string id="0x8A9C5A77" src="Şimdi Kullan" />
+  <string id="0xF3FACBC8" src="Bu uygulama sona erdi ve başlatılamıyor.&#xA;PlayStation®Store'a bakmak istiyor musunuz?" />
+  <string id="0xD61086CD" src="Sohbet ses girişi ve çıkışı [%1] uygulamasına geçiş yaptı." />
+  <string id="0xD9C87BDD" src="Sistem, değişiklikleri ayarlarınıza uygulamak için kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_close_following_application" src="Şu uygulama kapatılacak." />
+  <string id="0x3C7A21CB" src="Ağ oturumu kapatılacak; LiveArea™ ekranına geri döneceksiniz.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="0xE1CCB7A5" src="Bu içeriğin başlama tarihi henüz gelmedi ve kullanılamıyor." />
+  <string id="0xE4B54869" src="Bu uygulamanın başlama tarihi henüz gelmedi ve kullanılamıyor." />
+  <string id="0xA963B33D" src="Bu içerik sona erdi ve artık kullanılamıyor." />
+  <string id="0xE3A39BE7" src="Bu uygulama sona erdi ve başlatılamıyor." />
+  <string id="msg_copyright_protection_information_invalid" src="Telif hakkı koruma bilgisi geçersiz." />
+  <string id="0x1395DEC6" src="Bu uygulama için kayıtlı veriler bozuk.&#xA;Bu sistemin yedeklediği şu kayıtlı verileri geri yüklemek ve ardından uygulamayı başlatmak istiyor musunuz?" />
+  <string id="0xC0B0D24C" src="Sistem son kullanıldığında bir sorun oluştu ve doğru kapanmadı." />
+  <string id="0x65D76F91" src="Bu uygulama için kayıtlı veriler bozuk.&#xA;Bu uygulamayı başlatmak için kayıtlı verilerinizi silmeniz gerekir. Kayıtlı verilerinizi silerseniz, uygulamayı baştan başlatmanız gerekecek.&#xA;Kayıtlı verileri silmek istiyor musunuz?" />
+  <string id="0x8A82F72A" src="Sayfalar ekleyin" />
+  <string id="0xE9848392" src="Simgeler belirleyin" />
+  <string id="0x4CFA990E" src="Sayfalar için arka planlar seçin" />
+  <string id="0x85A17602" src="Uygulamaları silin" />
+  <string id="0xC0BAF022" src="Uygulamaları klasörlerde yönetin" />
+  <string id="0x4FAA26B5" src="Düzenleme modundasınız. Aşağıdaki eylemleri gerçekleştirebilirsiniz:" />
+  <string id="0x8F6E1B40" src="Uygulamayı başlatmak için [Çözünürlük] ayarı [%1] olarak değiştirilecek.&#xA;Devam etmek istiyor musunuz?&#xA;&#xA;Bu ayarı daha sonra değiştirmek için giriş ekranına gidin ve [Ayarlar] &gt; [Ses &amp; Görüntü] adımlarını izleyin." />
+  <string id="0xBB293247" src="Giriş ekranına gidin, [Ayarlar] &gt; [PlayStation™Network] &gt; [Sistem Etkinleştirme] seçeneğini belirleyin, bu sistemi etkinleştirin ve ardından bu içeriği kurun. Bildirim listesinden bu içeriğin bildirimini seçerek kurulumunu yapabilirsiniz." />
+  <string id="0xFE9FF86A" src="Sistem etkinleştirilemedi.&#xA;Lütfen daha sonra tekrar deneyin." />
+  <string id="0x1DF465B7" src="Bu uygulama başlatılamıyor.&#xA;Uygulamayı [PS Store] içinde [İndirme Listesi] seçeneğinden tekrar indirmeniz gerekiyor." />
+  <string id="0xC1223B2B" src="Giriş ekranına gidin, [Ayarlar] &gt; [PlayStation™Network] &gt; [Sistem Etkinleştirme] seçeneklerini belirleyin, bu sistemi etkinleştirin, ardından uygulamanın kurulumunu yapın. Bildirim listesinden bu uygulamanın bildirimini seçerek uygulamanın kurulumunu yapabilirsiniz." />
+  <string id="0x3CD248DC" src="Bu uygulama başlatılamıyor.&#xA;Bu uygulamanın sahibi başka bir oyuncu." />
+  <string id="msg_error_application_signin_required" src="Bu uygulamayı kullanmak için PlayStation™Network'e giriş yapmanız gerekiyor." />
+  <string id="0x3367D528" src="Kayıtlı veriler geri yüklenemedi.&#xA;&#xA;Bu uygulamayı başlatmak için kayıtlı verilerinizi silmeniz gerekir. Kayıtlı verilerinizi silerseniz, uygulamayı baştan başlatmanız gerekecek.&#xA;Kayıtlı verileri silmek istiyor musunuz?" />
+  <string id="0x33045A31" src="PS Vita kartındaki bir dosya bozuk." />
+  <string id="0x4F66B4F0" src="Sistem etkinleştirilemedi.&#xA;Hesabınızda oyun içeriği için etkinleştirilmiş %1 taşınabilir cihaz zaten var. Bu sistemi etkinleştirmek için öncelikle diğer taşınabilir cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." />
+  <string id="0x338DFC50" src="Bu PS Vita kartındaki uygulamayı kullanmak için bir hafıza kartı takmanız gerekir." />
+  <string id="0x77F396A2" src="Kurulamadı." />
+  <string id="0xC29F0C5C" src="Bu uygulamayı kapatın ve ardından kuruluma başlayın. Bildirim listesinden bu uygulamanın bildirimini seçerek uygulamanın kurulumunu yapabilirsiniz." />
+  <string id="0xB80E5DBE" src="Giriş ekranına gidin, [Ayarlar] &gt; [PlayStation™Network] &gt; [Sistem Etkinleştirme] seçeneklerini belirleyin, bu sistemi etkinleştirin ve ardından uygulamayı güncelleyin. LiveArea™ ekranındaki güncelleme simgesini kullanarak uygulamayı güncelleyebilirsiniz." />
+  <string id="0x351AC947" src="Uygulama bulunamadı." />
+  <string id="msg_error_no_mc" src="Hafıza kartı takılı değil." />
+  <string id="0x93B8400D" src="Hafıza kartı takılı değil.&#xA;Bu uygulamadaki ilerlemeniz kaydedilmeyecek.&#xA;Bir uygulama kullanırken hafıza kartı takamazsınız.&#xA;&#xA;Bu uygulamayı yine de başlatmak istiyor musunuz?" />
+  <string id="msg_error_occurred_following_application" src="Şu uygulamada bir hata oluştu." />
+  <string id="msg_error_occurred_system_software" src="Sistem yazılımında bir hata oluştu." />
+  <string id="0x073B4655" src="Ebeveyn kontrolleri nedeniyle bu uygulamanın kullanımına izin verilmiyor." />
+  <string id="0x0305CB59" src="Ebeveyn kontrolleri nedeniyle bu içeriğin kullanımına izin verilmiyor." />
+  <string id="0x71FCAB00" src="Sistem etkinleştirilemedi.&#xA;Hesabınızda zaten PlayStation®Mobile için etkinleştirilmiş %1 cihaz var. Bu sistemi etkinleştirmek için öncelikle bu cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." />
+  <string id="0x78D452F9" src="Uygulama başlatılamadı." />
+  <string id="0x33633CE3" src="Bölge kısıtlamaları nedeniyle uygulama başlatılamıyor." />
+  <string id="0x67FA8BCA" src="Bu uygulama PlayStation®TV sistemi tarafından destekleniyorsa, uygulamayı güncelleyin." />
+  <string id="0xAD0AFA76" src="Bu uygulama bu sistemle kullanılamaz." />
+  <string id="0xC8C5355C" src="Bu uygulamayı başlatmak için tarih ve saati İnternet üzerinden ayarlamanız gerekir.&#xA;Giriş ekranına gidin ve ardından [Ayarlar] &gt; [Tarih &amp; Saat] &gt; [Tarih &amp; Saat Ayarları] &gt; [İnternet Üzerinden Ayarla] &gt; [Hemen Ayarla] adımlarını izleyin." />
+  <string id="0xED1F4838" src="Sistem etkinleştirilemedi.&#xA;Hesabınızda video/müzik içeriği için etkinleştirilmiş %1 taşınabilir cihaz zaten var. Bu sistemi etkinleştirmek için öncelikle diğer taşınabilir cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." />
+  <string id="msg_hint" src="İpucu" />
+  <string id="msg_home" src="Giriş Ekranı" />
+  <string id="0xCEEC77B3" src="Burası giriş ekranıdır. Giriş ekranı uygulamaları başlattığınız yerdir.&#xA;Başlamak için [Hoşgeldin Parkı] simgesine dokunun." />
+  <string id="0x9F7A6BF6" src="Burası giriş ekranıdır. Giriş ekranı uygulamaları başlattığınız yerdir.&#xA;Giriş ekranınıza bir çok uygulama koyabilirsiniz." />
+  <string id="0xFAA62AAC" src="Giriş ekranınıza bir çok uygulama koyabilirsiniz.&#xA;Sayfalar arasında gezinmek için ekranı aşağı ve yukarı kaydırın." />
+  <string id="0x9555B330" src="Burası, uygulamanın LiveArea™ ekranıdır.&#xA;Uygulamayı başlatmak için [Başlat] seçeneğine dokunun." />
+  <string id="0x3588A3F0" src="Burası, uygulamanın LiveArea™ ekranıdır." />
+  <string id="0xE43462E7" src="Uygulamadan LiveArea™ ekranına geri dönmek için PS düğmesine basın." />
+  <string id="0x1B9B561F" src="Uygulamayı başlatmak için [Başlat] seçeneğini belirleyin." />
+  <string id="msg_mc_full_variable_freespace" src="Hafıza kartında yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." />
+  <string id="msg_need_following_application" src="Şu uygulamaya ihtiyacınız var." />
+  <string id="0xE2E5C458" src="Bu uygulama bulunamıyor.&#xA;PlayStation®Store'a bakmak ister misiniz?" />
+  <string id="0xF427480D" src="Bu uygulamayı içeren bir PS Vita kartı takın." />
+  <string id="0xEFD369F5" src="Bu uygulamayı başlatmak için PSM çalışma zamanı paketi gerekir.&#xA;Sistem, PSM çalışma zamanı paketini kuracak." />
+  <string id="0x7A7A76A2" src="PS TV Sistemi" />
+  <string id="0x66A9010C" src="キャンセル" />
+  <string id="0xDC7DFB0F" src="PocketStation™がインストールされていません。&#xA;PlayStation®Storeからダウンロードしてください。" />
+  <string id="0x7C7429E5" src="PlayStation®Storeへ" />
+  <string id="0xF0C10BDE" src="İndirmeye hazırlanıyor...&#xA;Lütfen bekleyin." />
+  <string id="0x4E499760" src="PSM çalışma zamanı paketinin yeni bir sürümü mevcut.&#xA;Güncelleme başlayacak." />
+  <string id="0xF74289A3" src="PSM çalışma zamanı paketi için güncelleme dosyası indirildi.&#xA;Uygulamayı kapatarak güncelleme yapmak istiyor musunuz?" />
+  <string id="0x0F777502" src="Bu oyunun akışı, PlayStation™Now hizmeti kullanılarak yapıldı.&#xA;[PlayStation™Now] uygulamasını PlayStation®Store'dan indirin." />
+  <string id="0x5A15F18F" src="Bir uygulamayı kapatmak için LiveArea™ ekranını sağ üst köşeden sol alt köşeye doğru soyun." />
+  <string id="0x91F58A2F" src="Bir uygulamayı kapatmak için %1 düğmesine basın ve LiveArea™ ekranı soyulana kadar basılı tutun." />
+  <string id="msg_report_error" src="Bu Sorunu Bildir" />
+  <string id="msg_sign_in" src="Giriş" />
+  <string id="0x6C570743" src="Eklenti verilerini yeniden indirin." />
+  <string id="0xFAFC464F" src="Uygulamayı yeniden indirin." />
+  <string id="0x147BBE8C" src="Uygulamayı güncelleyin." />
+  <string id="0x18ADB62B" src="Uygulamayı yeniden güncelleyin." />
+  <string id="0x6787C895" src="Sistem yazılımını güncelleyin." />
+  <string id="0xA55FB28E" src="Uygulamayı duraklatmak ve LiveArea™ ekranına geri dönmek için PS düğmesine basın." />
+  <string id="0x922D915E" src="[PlayStation™Now] uygulamasını başlatmak için [Sistemdeki Düğmelerle Kontrol Et] seçeneği açılacak.&#xA;&#xA;Bu ayarı daha sonra değiştirmek için giriş ekranına gidin ve [Ayarlar] &gt; [Sistem] adımlarını izleyin." />
+  <string id="0x69972FDC" src="Hafıza kartındaki boş alan %1 değerinden az." />
+  <string id="0x211A328E" src="Yalnızca uygulamayı ilk kez kullanan oyuncu kupa kazanabilir.&#xA;Kupa kazanmak için bu uygulamaya ilişkin tüm verileri silmeniz ve uygulamayı başlatmanız gerekir." />
+  <string id="0x5123F49E" src="Yalnızca uygulamayı ilk kez kullanan oyuncu kupa kazanabilir.&#xA;Kupa kazanmak için bu uygulamayı ilk kez kullanan oyuncunun Sony Entertainment Network hesabını bu sistemle ilişkilendirmeniz gerekir." />
+  <string id="0x5766D57E" src="Bu uygulamada kupa kazanamazsınız.&#xA;Bu uygulamayı yine de başlatmak istiyor musunuz?" />
+  <string id="msg_update_application" src="Uygulamayı Güncelle" />
+  <string id="0xD7635F8F" src="Bu uygulamayı yeniden güncelleyin. LiveArea™ ekranındaki güncelleme simgesini kullanarak uygulamayı güncelleyebilirsiniz." />
+  <string id="0x8337B618" src="Bu uygulamayı güncellemeniz gerekiyor.&#xA;LiveArea™ ekranındaki güncelleme simgesini kullanarak uygulamayı güncelleyebilirsiniz." />
+  <string id="0xFC441CEF" src="Bu özelliği kullanmak için aşağıdaki uygulamanın güncellenmesi gerekir." />
+  <string id="0x382B7C4E" src="Bu uygulama için güncelleme dosyası indirildi.&#xA;Uygulamayı kapatarak güncelleme yapmak istiyor musunuz?" />
+  <string id="0x4FFE059F" src="Şimdi güncellemek istiyor musunuz?" />
+  <string id="msg_version_variable" src="Sürüm %1" />
+</stringset>

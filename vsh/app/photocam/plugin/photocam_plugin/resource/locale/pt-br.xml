@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Tudo" />
+  <string id="msg_application" src="Aplicativo" />
+  <string id="msg_bg_copy_change_connecting_device" src="Se você alterar o dispositivo conectado, as operações de cópia que não tiverem sido concluídas serão canceladas.&#xA;Deseja continuar?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="Não é possível copiar em segundo plano agora." />
+  <string id="0x19C3F1EE" src="Se um arquivo parecer ser igual a um arquivo no destino da cópia, esse arquivo será ignorado." />
+  <string id="msg_bg_copy_start" src="A cópia será realizada em segundo plano." />
+  <string id="msg_by_month" src="Por mês" />
+  <string id="msg_camera" src="Câmera" />
+  <string id="msg_camera_images" src="Imagens da câmera" />
+  <string id="msg_cancel_copy_conf" src="Deseja cancelar a cópia?" />
+  <string id="msg_cancel_delete_conf" src="Deseja cancelar a exclusão?" />
+  <string id="msg_change_device" src="Alterar dispositivo" />
+  <string id="msg_change_vb" src="Alterar" />
+  <string id="msg_clear_all" src="Limpar tudo" />
+  <string id="msg_connect_ps3_pc" src="Conecte a um sistema PS3™ ou a um PC." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_to_device" src="Conectar-se ao dispositivo" />
+  <string id="msg_copy_in_background" src="Copiar em segundo plano" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="Os itens de conteúdo selecionados serão copiados no cartão de memória desse sistema." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="Os itens de conteúdo selecionados serão copiados no PC." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="Os itens de conteúdo selecionados serão copiados no sistema PS3™." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="As listas de reprodução selecionadas serão copiadas no cartão de memória desse sistema." />
+  <string id="0x8E372052" src="Para reproduzir um vídeo, copie-o para esse sistema." />
+  <string id="msg_delete_playlist_conf" src="As listas de reprodução selecionadas serão excluídas." />
+  <string id="msg_delete_selected_items_conf" src="Os itens de conteúdo selecionados serão excluídos." />
+  <string id="msg_delete_this_content_conf" src="Esse conteúdo será excluído." />
+  <string id="msg_edit_name" src="Editar nome" />
+  <string id="msg_enter_passcode_media_forwarding" src="Insira o código de acesso para permitir o encaminhamento de mídia para o sistema PS TV." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="O nível da bateria está baixo.&#xA;É recomendável conectar o adaptador CA e carregar a bateria antes de realizar essa operação.&#xA;Deseja continuar essa operação?" />
+  <string id="msg_error_connect_device" src="Não foi possível conectar ao dispositivo." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Gerenciador de conteúdo] before you perform this operation." />
+  <string id="0x23F0DAB8" src="Não foi possível conectar-se ao PC." />
+  <string id="msg_error_connect_pc_start_content_manager" src="Não foi possível conectar-se ao PC.&#xA;Antes de realizar essa operação, verifique se você consegue conectar-se ao PC usando o [Gerenciador de conteúdo]." />
+  <string id="0x4C221479" src="Não foi possível conectar-se à mídia de armazenamento do PC." />
+  <string id="msg_error_connect_ps3" src="Não foi possível conectar-se ao sistema PS3™." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="Não foi possível conectar-se ao sistema PS3™.&#xA;Antes de realizar essa operação, verifique se você consegue conectar-se ao sistema PS3™ usando o [Gerenciador de conteúdo]." />
+  <string id="msg_error_connection_systemtv_disconnect" src="A conexão ao sistema PS TV foi perdida." />
+  <string id="msg_error_copy_content_prohibited" src="Não é possível copiar esse conteúdo." />
+  <string id="msg_error_copy_content_readonly" src="Esse conteúdo é somente leitura." />
+  <string id="msg_error_copy_file_readonly" src="Essa pasta é somente leitura." />
+  <string id="msg_error_copy_select_variable_content_items" src="Você só pode selecionar até %1 itens de conteúdo por vez." />
+  <string id="msg_error_copy_some_content_items" src="Não foi possível copiar alguns itens de conteúdo." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="Não é possível copiar alguns itens de conteúdo." />
+  <string id="msg_error_db_over" src="Não é possível copiar.&#xA;O número máximo de itens de conteúdo que você pode salvar em [%1] será ultrapassado." />
+  <string id="msg_error_delete_some_content_items" src="Não foi possível excluir alguns itens de conteúdo." />
+  <string id="msg_error_delete_some_playlists" src="Não foi possível excluir algumas listas de reprodução." />
+  <string id="0xD0F637B3" src="Não foi possível excluir esse conteúdo." />
+  <string id="0x5E0A21CE" src="[Desativar microfone] está ativado." />
+  <string id="msg_error_low_system_memory" src="A memória do sistema está baixa." />
+  <string id="0xC1DD3600" src="Não é possível acessar o cartão de memória." />
+  <string id="0x4BB08AF0" src="Não é possível gravar vídeo.&#xA;Você está em uma party usando [Party]." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x9A23A9ED" src="Não há nenhum conteúdo que possa ser copiado." />
+  <string id="msg_error_no_mc" src="Não há nenhum cartão de memória inserido." />
+  <string id="0x0937BB56" src="É preciso ter um cartão de memória para usar esse aplicativo.&#xA;Com um cartão de memória, você pode tirar fotos usando a câmera desse sistema e importar imagens de um sistema PS3™ ou um PC." />
+  <string id="msg_error_no_systemtv_found" src="Não é possível encontrar o sistema PS TV." />
+  <string id="0x1F2B913E" src="Não foi possível obter dados de localização.&#xA;Conecte esse sistema à Internet e depois selecione [Tentar novamente].&#xA;&#xA;Não é possível obter dados de localização em áreas sem serviços de Wi-Fi no local." />
+  <string id="0xA249FC93" src="Não foi possível obter dados de localização.&#xA;Conecte esse sistema à Internet ou saia ao ar livre, onde a interferência será mínima, e depois selecione [Tentar novamente].&#xA;Pode levar vários minutos para obter os dados de localização sem uma conexão à Internet." />
+  <string id="msg_error_passcode_incorrect" src="O código de acesso não está correto." />
+  <string id="msg_error_pc_full" src="Não há espaço livre suficiente no PC." />
+  <string id="msg_error_pc_full_variable_freespace" src="Não há espaço livre suficiente no PC.&#xA;São necessários pelo menos mais %1 de espaço." />
+  <string id="msg_error_pc_storage_media_disconnected" src="A mídia de armazenamento do PC foi desconectada." />
+  <string id="msg_error_play_this_image" src="Essa imagem não pode ser mostrada." />
+  <string id="msg_error_ps3_full" src="Não há espaço livre suficiente no sistema PS3™." />
+  <string id="msg_error_ps3_full_variable_freespace" src="Não há espaço livre suficiente no sistema PS3™.&#xA;São necessários pelo menos mais %1 de espaço." />
+  <string id="0x860651D7" src="Já existe uma pasta com o mesmo nome." />
+  <string id="msg_error_save_content_db_over" src="Você não pode salvar mais itens de conteúdo em [%1]." />
+  <string id="0x640EE6A7" src="Não foi possível salvar a imagem." />
+  <string id="0xA8EC7AD5" src="Não foi possível salvar o vídeo." />
+  <string id="0xBEF4B7A4" src="Essa operação está temporariamente indisponível.&#xA;Alguma mídia está sendo reproduzida no sistema PS TV." />
+  <string id="msg_error_transport_play" src="Não foi possível reproduzir no sistema PS TV." />
+  <string id="msg_error_transport_play_application_in_use" src="Não foi possível reproduzir no sistema PS TV.&#xA;Um aplicativo está em uso no sistema PS TV." />
+  <string id="0xA9AACF57" src="Não foi possível reproduzir no sistema PS TV.&#xA;Não há espaço livre suficiente no sistema PS TV." />
+  <string id="msg_error_transport_update_system_software_necessary" src="Atualize o software de sistema do sistema PS TV." />
+  <string id="msg_error_unsupported_file" src="Esse arquivo não é compatível com esse sistema." />
+  <string id="msg_error_video_recording_stopped" src="A gravação de vídeo foi interrompida." />
+  <string id="0x1F20582E" src="A gravação de vídeo foi interrompida.&#xA;Só é possível gravar até %1 minutos de vídeo." />
+  <string id="msg_fast" src="Rápido" />
+  <string id="msg_folders" src="Pastas" />
+  <string id="msg_gallery" src="Galeria" />
+  <string id="0xDF706CAA" src="Você pode alterar essa configuração indo até a tela principal e selecionando [Configurações] &gt; [Dados de localização]." />
+  <string id="0x7EBE715A" src="Para obter dados de localização, você deve ir até a tela principal e selecionar [Configurações] &gt; [Rede] &gt; [Configurações de Wi-Fi] e depois ativar [Wi-Fi]." />
+  <string id="0xC0C88A6D" src="Encontrar na PlayStation®Store" />
+  <string id="msg_mc_full" src="Não há espaço livre suficiente no cartão de memória." />
+  <string id="msg_mc_full_variable_freespace" src="Não há espaço livre suficiente no cartão de memória.&#xA;São necessários pelo menos mais %1 de espaço." />
+  <string id="msg_minutes_left_variable" src="Faltam %1 minutos" />
+  <string id="msg_mmyyyy_apr_variable" src="Abr %1" />
+  <string id="msg_mmyyyy_aug_variable" src="Ago %1" />
+  <string id="msg_mmyyyy_dec_variable" src="Dez %1" />
+  <string id="msg_mmyyyy_feb_variable" src="Fev %1" />
+  <string id="msg_mmyyyy_jan_variable" src="Jan %1" />
+  <string id="msg_mmyyyy_jul_variable" src="Jul %1" />
+  <string id="msg_mmyyyy_jun_variable" src="Jun %1" />
+  <string id="msg_mmyyyy_mar_variable" src="Mar %1" />
+  <string id="msg_mmyyyy_may_variable" src="Mai %1" />
+  <string id="msg_mmyyyy_nov_variable" src="Nov %1" />
+  <string id="msg_mmyyyy_oct_variable" src="Out %1" />
+  <string id="msg_mmyyyy_sep_variable" src="Set %1" />
+  <string id="msg_mobile_network" src="Rede móvel" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="Você pode copiar conteúdo de um sistema PS3™ ou de um PC usando o [Gerenciador de conteúdo]." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="Você pode copiar conteúdo de um PC usando o [Gerenciador de conteúdo]." />
+  <string id="msg_no_images" src="Não há nenhuma imagem." />
+  <string id="msg_no_playlists" src="Não há nenhuma lista de reprodução." />
+  <string id="0xA0455A38" src="Você pode fazer uma captura de tela pressionando o botão PS e o botão START (iniciar) ao mesmo tempo." />
+  <string id="msg_none" src="Nenhum" />
+  <string id="msg_nrml" src="Normal" />
+  <string id="msg_obtaining_location_data" src="Obtendo dados de localização...&#xA;Aguarde." />
+  <string id="msg_other" src="Outros" />
+  <string id="msg_panoramic_camera" src="Câmera panorâmica" />
+  <string id="msg_pc" src="PC" />
+  <string id="msg_photos" src="Fotos" />
+  <string id="0x73360D7F" src="Você pode salvar os dados de localização das imagens que fizer.&#xA;Deseja permitir que esse aplicativo use os dados de localização?" />
+  <string id="0x67E1BE95" src="Alguma mídia está sendo reproduzida no sistema PS TV." />
+  <string id="msg_playlists" src="Listas de reprodução" />
+  <string id="msg_ps3" src="Sistema PS3™" />
+  <string id="0xE96EF50C" src="Foto" />
+  <string id="msg_refresh_vb" src="Atualizar" />
+  <string id="msg_retry_vb" src="Tentar novamente" />
+  <string id="msg_rotate_screen_automatically" src="Girar tela automaticamente" />
+  <string id="msg_same_file_exists" src="Esses arquivos parecem ser iguais." />
+  <string id="msg_saving_pls_wait" src="Salvando...&#xA;Aguarde." />
+  <string id="msg_screenshot" src="Captura de tela" />
+  <string id="msg_seconds_left_variable" src="Faltam %1 segundos" />
+  <string id="msg_send_by_email" src="Enviar por email" />
+  <string id="0xCE463E1E" src="Enviar usando [Mensagens]" />
+  <string id="msg_sepia" src="Sépia" />
+  <string id="msg_set_as_start_screen" src="Definida como tela inicial." />
+  <string id="msg_settings" src="Configurações" />
+  <string id="msg_slide" src="Slide" />
+  <string id="msg_slideshow_speed" src="Velocidade da apresentação de slides" />
+  <string id="msg_slideshow_style" src="Estilo da apresentação de slides" />
+  <string id="msg_slow" src="Lento" />
+  <string id="msg_sort" src="Classificar" />
+  <string id="msg_start_content_manager" src="Iniciar [Gerenciador de conteúdo]" />
+  <string id="msg_toy_camera" src="Câmera de brinquedo" />
+  <string id="0x6DFB625B" src="Recortar e salvar" />
+  <string id="msg_unknown" src="Desconhecido" />
+  <string id="msg_use_as_start_screen" src="Usar como tela inicial" />
+  <string id="msg_vivid" src="Vívido" />
+  <string id="msg_wait" src="Aguarde..." />
+</stringset>

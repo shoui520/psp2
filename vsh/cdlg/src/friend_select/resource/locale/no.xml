@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_clear_all" src="Slett alle" />
+  <string id="msg_friends" src="Venner" />
+  <string id="msg_no_friends" src="Ingen venner ennå." />
+  <string id="msg_online_id" src="Online-ID" />
+  <string id="msg_online_status" src="Online status" />
+  <string id="0x59CAB969" src="Du kan velge opptil %1 spillere." />
+  <string id="msg_value_none" src="-" />
+</stringset>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="ds4_pairing" version="0.1" type="normal">
+  <pagetable>
+    <page id="page_main">
+      <text id="title_text" style="title_style" label="msg_title" selection_mode="0">
+        <layout_hint id="text_layout" pos="0, 200, 0" size="0, 0, 0" align="0, 5, 0" adjust="2, 2, 0" />
+      </text>
+      <text id="msg_text" style="msg_style" selection_mode="0">
+        <layout_hint id="text_layout" pos="0, 50, 0" size="600, 0, 0" align="0, 5, 0" adjust="0, 2, 0" />
+      </text>
+      <text id="time_text" style="time_style" selection_mode="0">
+        <layout_hint id="text_layout" pos="300, -200, 0" size="0, 0, 0" align="0, 5, 0" adjust="2, 2, 0" />
+      </text>
+      <busyindicator id="busyindicator" style="style_busyindicator" texture="_common_texture_busy">
+        <layout_hint pos="0, -100, 0" size="100, 100, 0" />
+      </busyindicator>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_text id="title_style" textobj="textobj">
+      <textobj id="textobj" align_x="0" align_y="0" ellipsis="0" font_color="1, 1, 1, 1" font_size="32" text_align="0" word_wrap="0" />
+    </style_text>
+    <style_text id="msg_style" textobj="textobj">
+      <textobj id="textobj" align_x="1" align_y="1" ellipsis="0" font_color="1, 1, 1, 1" font_size="24" text_align="1" word_wrap="0" />
+    </style_text>
+    <style_text id="time_style" textobj="textobj">
+      <textobj id="textobj" align_x="1" align_y="1" ellipsis="0" font_color="1, 1, 1, 1" font_size="24" text_align="1" word_wrap="0" />
+    </style_text>
+    <style_busyindicator id="style_busyindicator" color="1, 1, 1, 1" ball_size="24" />
+  </styletable>
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en" src="locale/ja.xml" compress="on" />
+    <locale id="en-gb" src="locale/ja.xml" compress="on" />
+    <locale id="zh-s" src="locale/ja.xml" compress="on" />
+    <locale id="zh-t" src="locale/ja.xml" compress="on" />
+    <locale id="da" src="locale/ja.xml" compress="on" />
+    <locale id="nl" src="locale/ja.xml" compress="on" />
+    <locale id="fi" src="locale/ja.xml" compress="on" />
+    <locale id="fr" src="locale/ja.xml" compress="on" />
+    <locale id="de" src="locale/ja.xml" compress="on" />
+    <locale id="it" src="locale/ja.xml" compress="on" />
+    <locale id="ko" src="locale/ja.xml" compress="on" />
+    <locale id="no" src="locale/ja.xml" compress="on" />
+    <locale id="pl" src="locale/ja.xml" compress="on" />
+    <locale id="ru" src="locale/ja.xml" compress="on" />
+    <locale id="es" src="locale/ja.xml" compress="on" />
+    <locale id="sv" src="locale/ja.xml" compress="on" />
+    <locale id="pt" src="locale/ja.xml" compress="on" />
+    <locale id="pt-br" src="locale/ja.xml" compress="on" />
+    <locale id="tr" src="locale/ja.xml" compress="on" />
+  </stringtable>
+</resource>

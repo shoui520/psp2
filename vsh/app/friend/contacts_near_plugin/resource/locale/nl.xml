@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB44F45FD" src="Speler gevonden" />
+  <string id="0x2127C128" src="Je ontdekkingen tot zover:" />
+  <string id="0x3FCD675F" src="Aantal ontmoetingen:" />
+  <string id="0xCF1A4775" src="Waardering" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x95FCD201" src="Je online-id is momenteel niet openbaar. &#xA;&#xA;Als je je online-id openbaar maakt, kun je game-goodies en andere spelers zien die in de buurt zijn.&#xA;Je kunt je online-id openbaar maken via het scherm Instellingen van &quot;near&quot;." />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="Locatie laatst aangedaan:" />
+  <string id="0x07D242F6" src="Locatie: %1" />
+  <string id="msg_near_mile" src="mijl" />
+  <string id="msg_near_miles" src="mijl" />
+  <string id="0x6F56903F" src="keer" />
+  <string id="0xABB3B545" src="Game-geschiedenis" />
+  <string id="msg_near_recently_visited_locations" src="Laatst bezochte locaties:" />
+  <string id="0x4302EB8F" src="keer" />
+</stringset>

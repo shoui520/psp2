@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Sovellusta ei pystytty valmistelemaan käynnistymään." id="0xC67DC466" />
-  <string src="Muistikortilla ei ole tarpeeksi vapaata tilaa." id="msg_mc_full" />
-  <string src="Valmistellaan sovelluksen käynnistämistä..." id="msg_preparing_start_application" />
-  <string src="Trophy-tietojen tallennukseen ei ole tarpeeksi vapaata tilaa.&#xA;Seuraavan sovelluksen trophy-tiedot poistetaan. Haluatko jatkaa?" id="0x4B303AAB" />
-  <string src="* Näitä trophy-tietoja ei ole tallennettu palvelimelle." id="0xC667793A" />
-</stringset>

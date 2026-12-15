@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x1A84FF81" src="Ei voitu palauttaa trophy-tietoja." />
+  <string id="msg_hint" src="Vihje" />
+  <string id="msg_mc_full" src="Muistikortilla ei ole tarpeeksi vapaata tilaa." />
+  <string id="0xDB741A68" src="PS Vita -&#xA;järjestelmä" />
+  <string id="0x2EABC991" src="PS TV -&#xA;järjestelmä" />
+  <string id="0xE084F6C4" src="PlayStation™&#xA;Network" />
+  <string id="0x9416F876" src="Palvelimen kanssa ei voitu synkronoida." />
+  <string id="0xFE3B7B44" src="Synkronoidaan trophy-tietoja palvelimen kanssa..." />
+  <string id="msg_syncing" src="Synkronoidaan..." />
+  <string id="0x691957A3" src="You cannot perform this operation." />
+  <string id="0xA6ECB032" src="PlayStation™Network-palvelimelle tallennetut trophy-tiedot näytetään." />
+  <string id="0x4D6AEC73" src="Tähän järjestelmään tallennetut trophy-tiedot näytetään." />
+</stringset>

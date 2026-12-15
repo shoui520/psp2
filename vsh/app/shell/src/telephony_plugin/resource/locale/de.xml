@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x18CED72C" src="Mit Website des Anbieters verbinden" />
+  <string id="0x12690FE6" src="Netzwerkverbindung gescheitert.&#xA;Wenn du dich bei einem mobilen Netzwerkdienst einschreibst, ist die Verbindung mit einem Netzwerk auch dann möglich, wenn kein Wi-Fi Access Point verfügbar ist. Informationen zu verfügbaren Plänen sind über die Option [Netzanbieter] auf der Website des Anbieters erhältlich." />
+  <string id="0x1A5F02E9" src="Bei einer Funktion des mobilen Netzwerks ist ein Problem aufgetreten.&#xA;Bitte wende dich an die technische Unterstützung." />
+  <string id="0x74A07C67" src="Die Verbindung mit dem mobilen Netzwerk wurde unterbrochen.&#xA;Informationen zum aktuellen Plan sind über die Option [Netzanbieter] auf der Website des Anbieters erhältlich." />
+  <string id="0x4313D568" src="Die SIM-Karte wurde entfernt.&#xA;Vor dem Einstecken oder Entfernen der SIM-Karte muss dieses System ausgeschaltet werden.&#xA;&#xA;Um das mobile Netzwerk zu verwenden, schalte das System aus, stecke die SIM-Karte ein und starte das System dann neu." />
+  <string id="0xFD3F5273" src="Dieses System ist überhitzt. [Mobiles Netzwerk] wurde ausgeschaltet." />
+  <string id="msg_notification_new_message" src="Neue Nachrichten." />
+  <string id="msg_operator_notices" src="Hinweise des Netzanbieters" />
+  <string id="0x66BE45EC" src="Die SIM-Karte wurde eingesteckt.&#xA;Du musst dieses System vor dem Einstecken oder Entfernen der SIM-Karte ausschalten.&#xA;&#xA;Das System wird neu gestartet." />
+  <string id="msg_start_network_operator" src="[Netzanbieter] starten" />
+  <string id="msg_update_mobile_network_firmware" src="Du musst die Firmware des mobilen Netzwerks aktualisieren." />
+</stringset>

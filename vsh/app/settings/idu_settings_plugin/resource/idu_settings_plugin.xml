@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale id="en" src="locale/en.xml" compress="on" />
+  </stringtable>
+  <templatetable>
+    <template id="0xA596D040" fast_open="1">
+      <check_box id="0x0EF4A5AF" style="_common_default_style_check_box">
+        <layout_hint pos="-42, 0" size="46, 46" anchor="1, 0" />
+      </check_box>
+    </template>
+  </templatetable>
+  <styletable />
+  <texturetable>
+    <texture id="tex_game" type="texture/gim" src="texture/tex_game.gim" compress="on" />
+    <texture id="tex_video" type="texture/png" src="texture/tex_video.png" />
+    <texture id="tex_photo" type="texture/png" src="texture/tex_photo.png" />
+    <texture id="tex_updater" type="texture/png" src="texture/tex_updater.png" />
+  </texturetable>
+</resource>

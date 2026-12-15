@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_bold_text" src="Bold Text" />
+  <string id="msg_acc_button_assign" src="Button Assignments" />
+  <string id="msg_acc_button_assign_enable" src="Enable Custom Button Assignments" />
+  <string id="msg_acc_button_change" src="Customise Button Assignments" />
+  <string id="msg_acc_cancel_zoom" src="Cancel Zoom" />
+  <string id="msg_acc_contrast" src="High Contrast" />
+  <string id="msg_acc_contrast_info" src="Adjust the colours of text and backgrounds to improve the clarity of things on the screen." />
+  <string id="0x4876DD81" src="You can only use this feature with controller 1." />
+  <string id="msg_acc_invert_colors" src="Invert Colours" />
+  <string id="msg_acc_larger_text" src="Larger Text" />
+  <string id="msg_acc_quick_menu" src="Add to Quick Menu" />
+  <string id="msg_acc_quick_menu_info" src="Add accessibility settings to the quick menu. To display the quick menu, press and hold the PS button." />
+  <string id="0x63A47EB9" src=" + :" />
+  <string id="msg_accessibility" src="Accessibility" />
+  <string id="msg_advanced_settings" src="Advanced Settings" />
+  <string id="msg_black" src="Black" />
+  <string id="msg_blue" src="Blue" />
+  <string id="msg_cc_captions" src="Captions" />
+  <string id="msg_cc_captions_background_color" src="Background Colour" />
+  <string id="msg_cc_captions_background_opacity" src="Background Opacity" />
+  <string id="msg_cc_captions_window_color" src="Window Colour" />
+  <string id="msg_cc_captions_window_opacity" src="Window Opacity" />
+  <string id="msg_cc_characters" src="Characters" />
+  <string id="msg_cc_characters_color" src="Colour" />
+  <string id="msg_cc_characters_edge" src="Edges" />
+  <string id="msg_cc_characters_edge_color" src="Edge Colour" />
+  <string id="msg_cc_characters_font" src="Font" />
+  <string id="msg_cc_characters_opacity" src="Opacity" />
+  <string id="msg_cc_characters_size" src="Size" />
+  <string id="msg_cc_edge_depressed" src="Depressed" />
+  <string id="msg_cc_edge_drop_shadowed" src="Drop Shadowed" />
+  <string id="msg_cc_edge_none" src="None" />
+  <string id="msg_cc_edge_raised" src="Raised" />
+  <string id="msg_cc_edge_uniform" src="Uniform" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="0xD9C87BDD" src="The system will close all applications in use to reflect the changes to your settings.&#xA;Do you want to continue?" />
+  <string id="msg_closed_captioning" src="Closed Captions" />
+  <string id="msg_confirm_kakutei" src="Confirm" />
+  <string id="msg_cyan" src="Cyan" />
+  <string id="msg_display_cc_content_specified" src="Display Closed Captions as Specified by Content" />
+  <string id="0x9DEBE345" src="Font %1" />
+  <string id="msg_green" src="Green" />
+  <string id="msg_magenta" src="Magenta" />
+  <string id="msg_move_vb" src="Move" />
+  <string id="msg_red" src="Red" />
+  <string id="msg_reset_vb" src="Reset" />
+  <string id="msg_show_closed_captioning" src="Display Closed Captions" />
+  <string id="msg_white" src="White" />
+  <string id="msg_yellow" src="Yellow" />
+  <string id="msg_zoom" src="Zoom" />
+</stringset>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hjælp" />
+  <string id="0x9FC7D639" src="Automatiske fodspor" />
+  <string id="0xF94F303E" src="&quot;!&quot;-mærke" />
+  <string id="msg_near_game_icon" src="Spilikon" />
+  <string id="0xB11B9144" src="Knap for spilgenstande" />
+  <string id="0x7621E389" src="Spilgenstande-ikon" />
+  <string id="msg_near_heart_mark" src="Hjerte-mærke" />
+  <string id="0x09EAAE21" src="Viser steder, hvor &quot;near&quot; automatisk registrerede, hvor du befandt dig." />
+  <string id="0x8E508330" src="Vises ved siden af de spil, du har opdaget for første gang." />
+  <string id="0x8C7F9F1E" src="Vises ved siden af de spilgenstande, du har opdaget for første gang." />
+  <string id="0x0EB792C9" src="Tryk for at se de spilgenstande, du har fundet med &quot;near.&quot;" />
+  <string id="0x6191C5C1" src="Vises ved siden af spil med høj Buzz-rang." />
+  <string id="0x24D1A775" src="Steder, hvor du trykkede på -opdateringsknappen." />
+  <string id="0x677DB0D7" src="Viser antallet af folk du har mødt i dette specifikke område. " />
+  <string id="0x8559D2E7" src="Tap for at se Ude i verden-skemaet." />
+  <string id="0xF2362BCD" src="Kig på dataen som &quot;near&quot; finder, mens du bevæger dig rundt omkring." />
+  <string id="0x4E1BE289" src="Vises ved siden af spil, hvor antallet af spillere er steget kraftigt." />
+  <string id="0x24CECAFC" src="Hvis du trykker på denne knap, uploader du data til serveren fra de steder, du har besøgt, og det sted du er nu, hvilket vil opdatere alle &quot;near&quot;-skærmene.&#xA;Dette vil også uploade dine spilgenstande og finde spilgenstande i nærheden. " />
+  <string id="0xF7D9AEB1" src="Steder, hvor du trykkede på -opdateringsknappen." />
+  <string id="0xF4702391" src="Manuelle fodspor" />
+  <string id="0x1BE5079B" src=" Opdateringsknap" />
+  <string id="0x2BBEEA28" src="Antal folk mødt" />
+  <string id="msg_near_out_and_about_chart_button" src="Knap til Ude i verden-skema" />
+  <string id="0x4FD70370" src="Ude i verden-oversigt" />
+  <string id="0x243F4F8D" src="Op-mærke" />
+  <string id="0x238C49E4" src="Opdateringsmærke" />
+</stringset>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x196A8882" src="Diese Anwendung läuft am %1 ab.&#xA;Wenn du jedoch [Jetzt verwenden] auswählst, hast du danach nur %2 Minuten, um diese Anwendung zu verwenden." />
+  <string id="0x8A9C5A77" src="Jetzt verwenden" />
+  <string id="0xF3FACBC8" src="Die Anwendung ist abgelaufen und kann nicht gestartet werden.&#xA;Möchtest du im PlayStation®Store suchen?" />
+  <string id="0xD61086CD" src="Chat-Audio-Eingabe und -Ausgabe wurden auf [%1] umgestellt." />
+  <string id="0xD9C87BDD" src="Das System schließt alle geöffneten Anwendungen, um die geänderten Einstellungen zu übernehmen.&#xA;Möchtest du fortfahren?" />
+  <string id="msg_close_following_application" src="Folgende Anwendung wird geschlossen." />
+  <string id="0x3C7A21CB" src="Die Netzwerksitzung wird geschlossen und du kehrst zum LiveArea™-Bildschirm zurück.&#xA;Möchtest du fortfahren?" />
+  <string id="0xE1CCB7A5" src="Dieser Inhalt hat sein Startdatum nicht erreicht und ist noch nicht verfügbar." />
+  <string id="0xE4B54869" src="Die Anwendung hat ihr Startdatum nicht erreicht und ist noch nicht verfügbar." />
+  <string id="0xA963B33D" src="Dieser Inhalt ist abgelaufen und nicht mehr verfügbar." />
+  <string id="0xE3A39BE7" src="Die Anwendung ist abgelaufen und kann nicht gestartet werden." />
+  <string id="msg_copyright_protection_information_invalid" src="Die Kopierschutz-Informationen sind ungültig." />
+  <string id="0x1395DEC6" src="Die gespeicherten Daten für diese Anwendung sind defekt.&#xA;Möchtest du die folgenden gespeicherten Daten wiederherstellen, die von diesem System gesichert wurden, und dann die Anwendung starten?" />
+  <string id="0xC0B0D24C" src="Bei der letzten Benutzung dieses Systems ist ein Problem aufgetreten und es wurde nicht ordnungsgemäß ausgeschaltet." />
+  <string id="0x65D76F91" src="Die gespeicherten Daten für diese Anwendung sind defekt.&#xA;Um diese Anwendung zu starten, musst du die gespeicherten Daten löschen. Wenn du die gespeicherten Daten löscht, musst du die Anwendung neu starten.&#xA;Möchtest du die gespeicherten Daten löschen?" />
+  <string id="0x8A82F72A" src="Seiten hinzufügen" />
+  <string id="0xE9848392" src="Anwendungssymbole anordnen" />
+  <string id="0x4CFA990E" src="Hintergründe für Seiten auswählen" />
+  <string id="0x85A17602" src="Anwendungen löschen" />
+  <string id="0xC0BAF022" src="Anwendungen in Ordnern verwalten" />
+  <string id="0x4FAA26B5" src="Der Bearbeitungsmodus wurde gestartet. Du kannst folgende Aktionen ausführen:" />
+  <string id="0x8F6E1B40" src="Zum Starten der Anwendung wird die Einstellung für [Auflösung] in [%1] geändert.&#xA;Möchtest du fortfahren?&#xA;&#xA;Um diese Einstellung später zu ändern, gehe zum Home-Bildschirm und wähle [Einstellungen] &gt; [Sound und Anzeige] aus." />
+  <string id="0xBB293247" src="Bitte wähle im Home-Bildschirm [Einstellungen] &gt; [PlayStation™Network] &gt; [Systemaktivierung] aus, aktiviere dieses System und installiere dann diesen Inhalt. Dieser Inhalt kann installiert werden, indem die Mitteilung dafür in der Mitteilungsliste ausgewählt wird." />
+  <string id="0xFE9FF86A" src="Aktivierung dieses Systems gescheitert.&#xA;Bitte versuche es später erneut." />
+  <string id="0x1DF465B7" src="Diese Anwendung kann nicht gestartet werden.&#xA;Bitte lade die Anwendung über die Option [Download-Liste] unter [PS Store] erneut herunter." />
+  <string id="0xC1223B2B" src="Bitte wähle im Home-Bildschirm [Einstellungen] &gt; [PlayStation™Network] &gt; [Systemaktivierung] aus, aktiviere dieses System und installiere dann die Anwendung. Die Anwendung kann installiert werden, indem die Mitteilung für die Anwendung in der Mitteilungsliste ausgewählt wird." />
+  <string id="0x3CD248DC" src="Diese Anwendung kann nicht gestartet werden.&#xA;Der Besitzer dieser Anwendung ist ein anderer Spieler." />
+  <string id="msg_error_application_signin_required" src="Bitte melde dich bei PlayStation™Network an, um diese Anwendung zu verwenden." />
+  <string id="0x3367D528" src="Gespeicherte Daten konnten nicht wiederhergestellt werden.&#xA;&#xA;Um diese Anwendung zu starten, musst du die gespeicherten Daten löschen. Wenn du die gespeicherten Daten löscht, musst du die Anwendung neu starten.&#xA;Sollen die gespeicherten Daten gelöscht werden?" />
+  <string id="0x33045A31" src="Eine Datei auf der PS Vita-Karte ist defekt." />
+  <string id="0x4F66B4F0" src="Aktivierung dieses Systems gescheitert.&#xA;Es sind bereits %1 Mobilgeräte für Spielinhalte mit deinem Konto aktiviert. Um das System zu aktivieren, musst du zunächst ein anderes Mobilgerät deaktivieren. Weitere Einzelheiten sind im Benutzerhandbuch zu finden." />
+  <string id="0x338DFC50" src="Vor dem Start der Anwendung auf dieser PS Vita-Karte musst du eine Speicherkarte einstecken." />
+  <string id="0x77F396A2" src="Installieren gescheitert." />
+  <string id="0xC29F0C5C" src="Schließe diese Anwendung und installiere sie dann neu. Die Anwendung kann installiert werden, indem die Mitteilung für die Anwendung in der Mitteilungsliste ausgewählt wird." />
+  <string id="0xB80E5DBE" src="Bitte wähle auf dem Home-Bildschirm [Einstellungen] &gt; [PlayStation™Network] &gt; [Systemaktivierung] aus, aktiviere dieses System und aktualisiere dann die Anwendung. Die Aktualisierung der Anwendung kann mit dem Update-Symbol auf dem LiveArea™-Bildschirm durchgeführt werden." />
+  <string id="0x351AC947" src="Anwendung nicht gefunden." />
+  <string id="msg_error_no_mc" src="Keine Speicherkarte eingesteckt." />
+  <string id="0x93B8400D" src="Keine Speicherkarte eingesteckt.&#xA;Die Fortschritte in dieser Anwendung werden nicht gespeichert.&#xA;Ist eine Anwendung in Benutzung, kann keine Speicherkarte eingesteckt werden.&#xA;&#xA;Möchtest du die Anwendung dennoch starten?" />
+  <string id="msg_error_occurred_following_application" src="In der folgenden Anwendung ist ein Fehler aufgetreten." />
+  <string id="msg_error_occurred_system_software" src="Ein Fehler in der System-Software ist aufgetreten." />
+  <string id="0x073B4655" src="Die Verwendung dieser Anwendung ist aufgrund der Kindersicherung nicht zulässig." />
+  <string id="0x0305CB59" src="Die Verwendung dieser Inhalte ist aufgrund der Kindersicherung nicht zulässig." />
+  <string id="0x71FCAB00" src="Aktivierung dieses Systems gescheitert.&#xA;Es sind bereits %1 Geräte für PlayStation®Mobile mit deinem Konto aktiviert. Um das System zu aktivieren, musst du zunächst ein anderes Gerät deaktivieren. Weitere Einzelheiten sind im Benutzerhandbuch zu finden." />
+  <string id="0x78D452F9" src="Starten der Anwendung gescheitert." />
+  <string id="0x33633CE3" src="Die Anwendung kann aufgrund regionaler Beschränkungen nicht gestartet werden." />
+  <string id="0x67FA8BCA" src="Wenn diese Anwendung vom PlayStation®TV-System unterstützt wird, aktualisiere die Anwendung." />
+  <string id="0xAD0AFA76" src="Diese Anwendung kann nicht mit diesem System verwendet werden." />
+  <string id="0xC8C5355C" src="Um diese Anwendung starten zu können, müssen Datum und Uhrzeit über das Internet eingestellt werden.&#xA;Wähle im Home-Bildschirm [Einstellungen] &gt; [Datum und Uhrzeit] &gt; [Datums- und Zeit-Einstellungen] &gt; [Über Internet einstellen] &gt; [Jetzt einstellen] aus." />
+  <string id="0xED1F4838" src="Aktivierung dieses Systems gescheitert.&#xA;Es sind bereits %1 Mobilgeräte für Video-/Musikinhalte mit deinem Konto aktiviert. Um das System zu aktivieren, musst du zunächst ein anderes Mobilgerät deaktivieren. Weitere Einzelheiten sind im Benutzerhandbuch zu finden." />
+  <string id="msg_hint" src="Hinweis" />
+  <string id="msg_home" src="Home" />
+  <string id="0xCEEC77B3" src="Dies ist der Home-Bildschirm. Auf dem Home-Bildschirm werden Anwendungen gestartet.&#xA;Tippe auf das [Begrüßungscenter]-Symbol, um zu beginnen." />
+  <string id="0x9F7A6BF6" src="Dies ist der Home-Bildschirm. Auf dem Home-Bildschirm werden Anwendungen gestartet.&#xA;Viele Anwendungen können auf dem Home-Bildschirm platziert werden." />
+  <string id="0xFAA62AAC" src="Viele Anwendungen können auf dem Home-Bildschirm platziert werden.&#xA;Streiche den Bildschirm nach oben und unten, um von einer Seite zur anderen zu wechseln." />
+  <string id="0x9555B330" src="Dies ist der LiveArea™-Bildschirm der Anwendung.&#xA;Tippe auf [Starten], um die Anwendung zu starten." />
+  <string id="0x3588A3F0" src="Dies ist der LiveArea™-Bildschirm der Anwendung." />
+  <string id="0xE43462E7" src="Drücke die PS-Taste, um von der Anwendung zum LiveArea™-Bildschirm zurückzukehren." />
+  <string id="0x1B9B561F" src="Wähle [Starten] aus, um die Anwendung zu starten." />
+  <string id="msg_mc_full_variable_freespace" src="Nicht genügend freier Speicherplatz auf der Speicherkarte.&#xA;Es werden mindestens %1 mehr Speicherplatz benötigt." />
+  <string id="msg_need_following_application" src="Du benötigst folgende Anwendung." />
+  <string id="0xE2E5C458" src="Diese Anwendung wurde nicht gefunden.&#xA;Möchtest du im PlayStation®Store suchen?" />
+  <string id="0xF427480D" src="Bitte stecke die PS Vita-Karte mit dieser Anwendung ein." />
+  <string id="0xEFD369F5" src="Zum Starten dieser Anwendung ist das PSM-Runtime-Paket erforderlich.&#xA;Das System installiert das PSM-Runtime-Paket." />
+  <string id="0x7A7A76A2" src="PS TV-System" />
+  <string id="0x66A9010C" src="キャンセル" />
+  <string id="0xDC7DFB0F" src="PocketStation™がインストールされていません。&#xA;PlayStation®Storeからダウンロードしてください。" />
+  <string id="0x7C7429E5" src="PlayStation®Storeへ" />
+  <string id="0xF0C10BDE" src="Herunterladen wird vorbereitet ...&#xA;Warte bitte." />
+  <string id="0x4E499760" src="Es ist eine neue Version des PSM-Runtime-Pakets verfügbar.&#xA;Die Aktualisierung wird starten." />
+  <string id="0xF74289A3" src="Die Aktualisierungsdatei für das PSM-Runtime-Paket wurde heruntergeladen.&#xA;Möchtest du die Anwendung schließen und die Aktualisierung durchführen?" />
+  <string id="0x0F777502" src="Dieses Spiel wird mit dem Dienst PlayStation™Now gestreamt.&#xA;Lade [PlayStation™Now] aus dem PlayStation®Store herunter." />
+  <string id="0x5A15F18F" src="Blättere den LiveArea™-Bildschirm von rechts oben nach links unten, um eine Anwendung zu schließen." />
+  <string id="0x91F58A2F" src="Halte die %1-Taste gedrückt, bis der LiveArea™-Bildschirm von rechts oben nach links unten geblättert ist, um eine Anwendung zu schließen." />
+  <string id="msg_report_error" src="Dieses Problem melden" />
+  <string id="msg_sign_in" src="Anmelden" />
+  <string id="0x6C570743" src="Die Addon-Daten erneut herunterladen." />
+  <string id="0xFAFC464F" src="Die Anwendung erneut herunterladen." />
+  <string id="0x147BBE8C" src="Die Anwendung aktualisieren." />
+  <string id="0x18ADB62B" src="Die Anwendung erneut aktualisieren." />
+  <string id="0x6787C895" src="Die System-Software aktualisieren." />
+  <string id="0xA55FB28E" src="Drücke die PS-Taste, um eine Anwendung zu pausieren und zum LiveArea™-Bildschirm zurückzukehren." />
+  <string id="0x922D915E" src="Um [PlayStation™Now] zu starten, wird [Mit Tasten auf diesem System bedienen] eingeschaltet.&#xA;&#xA;Um diese Einstellung später zu ändern, gehe zum Home-Bildschirm und wähle [Einstellungen] &gt; [System] aus." />
+  <string id="0x69972FDC" src="Der freie Speicherplatz auf der Speicherkarte ist kleiner als %1." />
+  <string id="0x211A328E" src="Nur der erste Spieler, der eine Anwendung verwendet, kann Trophäen verdienen.&#xA;Um Trophäen verdienen zu können, musst du alle Daten dieser Anwendung löschen und die Anwendung dann neu starten." />
+  <string id="0x5123F49E" src="Nur der erste Spieler, der eine Anwendung verwendet, kann Trophäen verdienen.&#xA;Um Trophäen verdienen zu können, musst du das Sony Entertainment Network-Konto des ersten Spielers, der diese Anwendung verwendet, mit diesem System verknüpfen." />
+  <string id="0x5766D57E" src="Das Verdienen von Trophäen ist in dieser Anwendung nicht möglich.&#xA;Möchtest du die Anwendung dennoch starten?" />
+  <string id="msg_update_application" src="Anwendung aktualisieren" />
+  <string id="0xD7635F8F" src="Du musst diese Anwendung erneut aktualisieren. Du kannst die Anwendung mit dem Update-Symbol auf dem LiveArea™-Bildschirm aktualisieren." />
+  <string id="0x8337B618" src="Du musst diese Anwendung aktualisieren.&#xA;Du kannst die Anwendung mit dem Update-Symbol auf dem LiveArea™-Bildschirm aktualisieren." />
+  <string id="0xFC441CEF" src="Um diese Funktion zu verwenden, muss die folgende Anwendung aktualisiert werden." />
+  <string id="0x382B7C4E" src="Die Aktualisierungsdatei für diese Anwendung wurde heruntergeladen.&#xA;Möchtest du die Anwendung schließen und die Aktualisierung durchführen?" />
+  <string id="0x4FFE059F" src="Möchtest du jetzt aktualisieren?" />
+  <string id="msg_version_variable" src="Version %1" />
+</stringset>

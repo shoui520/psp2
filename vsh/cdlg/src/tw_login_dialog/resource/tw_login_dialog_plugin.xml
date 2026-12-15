@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="tw_login_dialog_plugin" version="0.1" type="normal">
+  <pagetable>
+    <page id="0x92E79DC2">
+      <plane id="plane_login_bg">
+        <layout_hint pos="0, 0, 0" size="960, 544, 0" alpha="1" align="0, 0, 0" />
+        <plane id="plane_login_header" style="style_plane_clear">
+          <layout_hint pos="0, 240" size="960, 63" align="0, 2" />
+          <text id="0xD9D64F4E" style="0x9D276EA1" label="msg_twitter">
+            <layout_hint pos="0, 0" align="0, 0" adjust="1, 1" />
+          </text>
+        </plane>
+        <plane id="plane_titlebar_separator" style="style_plane_titlebar_separator">
+          <layout_hint pos="0, 177" size="960, 1" align="0, 2" />
+        </plane>
+        <plane id="0x679931D3" style="style_plane_clear">
+          <layout_hint pos="0, 176" size="960, 144" align="0, 2" />
+          <plane id="0xE2A97218" texture="0x2691AECC">
+            <layout_hint id="type1" size="108, 88, 0" alpha="1" align="0, 0, 0" />
+          </plane>
+        </plane>
+        <plane id="0x3AC7B6C9" style="style_plane_clear">
+          <layout_hint pos="-292, 50" size="280, 86" align="0, 2" />
+          <text id="0xFE740454" style="style_text_username" label="0x45175C47">
+            <layout_hint size="280, 86" align="0, 0" />
+          </text>
+        </plane>
+        <plane id="0xDAF52072" style="style_plane_clear">
+          <layout_hint pos="-292, -36" size="280, 52" align="0, 2" />
+          <text id="0xABE09CD3" style="0xF48F171B" label="msg_pw">
+            <layout_hint size="272, 34" align="0, 0" />
+          </text>
+        </plane>
+        <plane id="0xDD9D89E2" style="style_plane_clear">
+          <layout_hint pos="-108, 5" size="536, 54" align="1, 0" />
+          <text_box id="0x8D71298B" style="0x649BF9DD" edit_auto_transition_mode="1" edit_mode="1" ime_languages_forced="0" ime_option="0" ime_supported_languages="0" ime_type="1">
+            <layout_hint size="544, 54" />
+            <focus_hint down_id="textbox_password" />
+          </text_box>
+        </plane>
+        <plane id="plane_textbox_password" style="style_plane_clear">
+          <layout_hint pos="-108, -63" size="536, 54" align="1, 0" />
+          <text_box id="textbox_password" style="0x649BF9DD" edit_auto_transition_mode="1" edit_mode="1" ime_languages_forced="0" ime_option="0" ime_supported_languages="0" ime_type="1" password_mode="1">
+            <layout_hint size="544, 54" />
+            <focus_hint down_id="button_cancel" up_id="0x8D71298B" />
+          </text_box>
+        </plane>
+        <plane id="0x679FCFBB" style="style_plane_clear">
+          <layout_hint pos="0, -90" size="856, 90" align="0, 2" />
+          <text id="0xA0B831C7" style="0x8208DFAE" label="0x2C95E14C">
+            <layout_hint pos="0, -10" align="0, 0" adjust="1, 1" />
+          </text>
+        </plane>
+        <plane id="0x8486E746" style="style_plane_footer_white">
+          <layout_hint pos="0, -272" size="960, 64" align="0, 1" adjust="0, 0" />
+        </plane>
+        <plane id="0x92832E7F" style="style_plane_footer">
+          <layout_hint pos="0, -272" size="960, 64" align="0, 1" adjust="0, 0" />
+          <button id="button_cancel" style="style_button_footer" sound="_common_sound_button_cancel" label="msg_cancel_vb">
+            <layout_hint pos="9, 0" align="1, 0" adjust="2, 2" anchor="1, 0" />
+            <focus_hint right_id="button_login" up_id="textbox_password" />
+          </button>
+          <button id="button_login" style="style_button_footer" sound="_common_sound_button_enter" label="0xCA7627CB">
+            <layout_hint pos="-9, 0" align="2, 0" adjust="2, 2" anchor="2, 0" />
+            <focus_hint left_id="button_cancel" up_id="textbox_password" />
+          </button>
+        </plane>
+      </plane>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_text id="text_style_eula" textobj="textobj_style">
+      <textobj id="textobj_style" align_x="1" align_y="1" bold="1" ellipsis="0" font_size="32" word_wrap="1" />
+    </style_text>
+    <style_text id="0x8208DFAE" textobj="textobj_style">
+      <textobj id="textobj_style" align_x="0" align_y="1" bold="0" ellipsis="0" enlarge_font_size="0" font_size="24" word_wrap="1" />
+    </style_text>
+    <style_text id="0x9D276EA1" textobj="textobj_style">
+      <textobj id="textobj_style" align_x="1" align_y="1" bold="1" ellipsis="0" enlarge_font_size="0" font_size="32" word_wrap="1" />
+    </style_text>
+    <style_button id="style_button_footer" adjust_min_size="180, 46" bg_obj="bg_obj" glow_obj="glow_obj" highlight_obj="highlight_obj" label_obj="label_obj" left_margin="20" right_margin="20">
+      <planeobj id="bg_obj" color="0, 0, 0, 0" texture0="_common_texture_button_white" />
+      <textobj id="label_obj" align_x="1" align_y="1" adjust_x="1" adjust_y="1" bold="1" ellipsis="0" font_size="28" shadow="1" word_wrap="0" />
+      <planeobj id="highlight_obj" texture0="_common_texture_button" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+    <style_text id="style_text_username" textobj="textobj_style">
+      <textobj id="textobj_style" align_x="2" align_y="1" bold="1" ellipsis="0" enlarge_font_size="0" font_size="24" text_align="2" word_wrap="1" />
+    </style_text>
+    <style_text id="0xF48F171B" textobj="textobj_style">
+      <textobj id="textobj_style" align_x="2" align_y="1" bold="1" ellipsis="0" enlarge_font_size="0" font_size="28" text_align="2" word_wrap="1" />
+    </style_text>
+    <style_plane id="style_plane_titlebar_separator" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="tex_titlebar_separator" />
+    </style_plane>
+    <style_plane id="style_plane_footer" planeobj="planeobj">
+      <planeobj id="planeobj" tex_region="0, 0, 0.5, 1" texture0="tex_footer" />
+    </style_plane>
+    <style_plane id="style_plane_footer_white" planeobj="planeobj">
+      <planeobj id="planeobj" color="0, 0, 0, 0.15" blend="1" tex_region="0, 0, 0.5, 1" texture0="tex_footer_white" />
+    </style_plane>
+    <style_plane id="0x86F32C3F" planeobj="planeobj">
+      <planeobj id="planeobj" color="0, 0, 0, 0" />
+    </style_plane>
+    <style_plane id="style_plane_clear" planeobj="planeobj">
+      <planeobj id="planeobj" color="0, 0, 0, 0" />
+    </style_plane>
+    <style_rich_text id="rich_text_style_eula" bg_obj="bg_obj">
+      <planeobj id="bg_obj" color="0, 0, 0, 0" />
+    </style_rich_text>
+    <style_scrollbar_touch id="0xF4A9A88F" sound="_common_sound_scroll_view" base_obj="base_obj" min_size="90" slider_glow_obj="slider_glow_obj" slider_obj="slider_obj">
+      <planeobj id="base_obj" scale_mode_x="1" texture0="tex_scrollbar_base" />
+      <planeobj id="slider_obj" scale_mode_x="1" texture0="tex_scrollbar_slider" />
+      <planeobj id="slider_glow_obj" scale_mode_x="1" texture0="tex_scrollbar_glow" />
+    </style_scrollbar_touch>
+    <style_text_box id="0x649BF9DD" sound="_common_sound_text_box" glowobj="glowobj" left_margin="12" planeobj="planeobj" right_margin="12" textobj="textobj">
+      <textobj id="textobj" align_x="0" align_y="1" enlarge_font_size="0" font_size="26" text_align="1" />
+      <planeobj id="planeobj" texture0="tex_login_textbox" />
+      <planeobj id="glowobj" texture0="_common_texture_checkbox_textbox_glow" />
+    </style_text_box>
+  </styletable>
+  <templatetable />
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <texturetable>
+    <texture id="0x03BC5B40" type="texture/gim" src="texture/0x03BC5B40.gim" compress="on" div_mode="3x1" div_ratio_h="0.49" margin_h="4, 4" margin_v="4, 4" />
+    <texture id="tex_glow_button" type="texture/gim" src="texture/tex_glow_button.gim" compress="on" div_mode="3x1" div_ratio_h="0.49" margin_h="6, 6" margin_v="4, 6" />
+    <texture id="0x2EAE284F" type="texture/gim" src="texture/0x2EAE284F.gim" compress="on" />
+    <texture id="tex_footer" type="texture/gim" src="texture/tex_footer.gim" compress="on" margin_h="0, 0" margin_v="1, 1" />
+    <texture id="tex_footer_white" type="texture/gim" src="texture/tex_footer_white.gim" compress="on" margin_h="0, 0" margin_v="1, 1" />
+    <texture id="tex_titlebar_separator" type="texture/png" src="texture/tex_titlebar_separator.png" compress="on" />
+    <texture id="tex_scrollbar_base" type="texture/gim" src="texture/tex_scrollbar_base.gim" compress="on" div_mode="1x3" div_ratio_v="0.4772" />
+    <texture id="tex_scrollbar_slider" type="texture/gim" src="texture/tex_scrollbar_slider.gim" compress="on" div_mode="1x3" div_ratio_v="0.4772" />
+    <texture id="tex_scrollbar_glow" type="texture/gim" src="texture/tex_scrollbar_glow.gim" compress="on" div_mode="1x3" div_ratio_v="0.4772" />
+    <texture id="tex_psn_bg" type="texture/png" src="texture/tex_psn_bg.png" compress="on" />
+    <texture id="0x2691AECC" type="texture/png" src="texture/0x2691AECC.png" compress="on" />
+    <texture id="tex_login_textbox" type="texture/gim" src="texture/tex_login_textbox.gim" compress="on" div_mode="3x3" div_ratio_h="0.33" div_ratio_v="0.33" margin_h="1, 1" margin_v="1, 1" />
+  </texturetable>
+  <soundindextable>
+    <sound_composite_button id="0x2D569750" decide="_common_snd01" />
+    <sound_composite_button id="0x528C1EE9" decide="_common_snd02" />
+    <sound_composite_button id="0xCC001075" decide="_common_snd03" />
+  </soundindextable>
+</resource>

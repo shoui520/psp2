@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_installer" src="Instalator aplikacji" />
+  <string id="0x9D6D3E2A" src="Aby wyświetlić instalator aplikacji później, wejdź w tryb edycji na ekranie głównym, a następnie włącz [Wyświetl instalator aplikacji] w obszarze [Informacje] aplikacji. Instalator zostanie wyświetlony po kolejnym włożeniu karty PS Vita." />
+  <string id="msg_do_not_display_again" src="Nie wyświetlaj ponownie" />
+  <string id="0xBD7DC5C6" src="Nie można zainstalować pliku.&#xA;Nie udało się znaleźć aplikacji dla danych dodatkowe." />
+  <string id="0xF022D7C1" src="Aby wykonać tę operację, należy włożyć kartę pamięci do tego systemu." />
+  <string id="0x1AC16F95" src="Nie można wykonać tej operacji.&#xA;Nie włożono karty pamięci." />
+  <string id="0x96F41016" src="Wyjęto kartę systemu PS Vita." />
+  <string id="0xD9B20643" src="Aby zainstalować dane dodatkowe, zostanie zamknięta następująca aplikacja.&#xA;Czy chcesz kontynuować?" />
+  <string id="0x2118E71C" src="Te dane dodatkowe są już zainstalowane.&#xA;Czy chcesz zainstalować je ponownie?" />
+  <string id="msg_installing" src="Instalowanie..." />
+  <string id="msg_mc_full_variable_freespace" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca.&#xA;Potrzeba co najmniej %1 więcej miejsca." />
+  <string id="msg_select_application_install" src="Wybierz aplikację do zainstalowania w tym systemie." />
+  <string id="msg_wait" src="Czekaj..." />
+</stringset>

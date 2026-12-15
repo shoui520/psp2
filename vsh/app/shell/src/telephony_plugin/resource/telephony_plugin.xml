@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="telephony_plugin" version="0.1" type="normal">
+  <styletable>
+    <style_text id="0x2779FE5C" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_y="2" bold="0" ellipsis="0" font_size="26" line_pitch="40" text_align="0" word_wrap="1" />
+    </style_text>
+  </styletable>
+  <templatetable>
+    <template id="0x4ABD92DF">
+      <box id="0xD3495D16" style="_common_default_style_dialog_box">
+        <layout_box size="700, 0" adjust="0, 2" layout_type="1" min_size="0, 300" space="13" />
+        <text id="0x81597442" style="0x2779FE5C">
+          <layout_hint size="660, 0" align="1, 4" adjust="0, 2" />
+        </text>
+        <plane style="_common_style_plane_transparent">
+          <layout_hint size="10" />
+        </plane>
+        <text id="0x24343A21" style="0x2779FE5C">
+          <layout_hint size="660, 0" align="1, 4" adjust="0, 2" />
+        </text>
+        <plane style="_common_style_plane_transparent">
+          <layout_hint size="10" />
+        </plane>
+        <text id="0xC1E24466" style="0x2779FE5C">
+          <layout_hint size="660, 0" align="1, 4" adjust="0, 2" />
+        </text>
+        <plane style="_common_style_plane_transparent">
+          <layout_hint size="10" />
+        </plane>
+        <text id="0x5E2C407D" style="0x2779FE5C">
+          <layout_hint size="660, 0" align="1, 4" adjust="0, 2" />
+        </text>
+      </box>
+    </template>
+  </templatetable>
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+</resource>

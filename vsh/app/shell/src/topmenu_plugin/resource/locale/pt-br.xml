@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x196A8882" src="Esse aplicativo expira em %1.&#xA;Entretanto, depois de selecionar [Usar agora], você terá apenas %2 minutos para usar esse aplicativo." />
+  <string id="0x8A9C5A77" src="Usar agora" />
+  <string id="0xF3FACBC8" src="Esse aplicativo expirou e não pode ser iniciado.&#xA;Deseja procurar na PlayStation®Store?" />
+  <string id="0xD61086CD" src="A entrada e a saída de áudio de bate-papo passaram para [%1]." />
+  <string id="0xD9C87BDD" src="O sistema fechará todos os aplicativos que estão sendo usados para incorporar as alterações às suas configurações.&#xA;Deseja continuar?" />
+  <string id="msg_close_following_application" src="O seguinte aplicativo será fechado." />
+  <string id="0x3C7A21CB" src="A sessão de rede será fechada e você retornará à tela LiveArea™.&#xA;Deseja continuar?" />
+  <string id="0xE1CCB7A5" src="Esse conteúdo não atingiu a data de início e ainda não está disponível." />
+  <string id="0xE4B54869" src="Esse aplicativo não atingiu a data de início e ainda não está disponível." />
+  <string id="0xA963B33D" src="Esse conteúdo expirou e não está mais disponível." />
+  <string id="0xE3A39BE7" src="Esse aplicativo expirou e não pode ser iniciado." />
+  <string id="msg_copyright_protection_information_invalid" src="As informações de proteção de direitos autorais não são válidas." />
+  <string id="0x1395DEC6" src="Os dados salvos desse aplicativo estão corrompidos.&#xA;Deseja restaurar os dados salvos a seguir, cujo backup foi feito por esse sistema e iniciar o aplicativo?" />
+  <string id="0xC0B0D24C" src="Ocorreu um problema na última vez em que esse sistema foi usado e o mesmo não foi desligado corretamente." />
+  <string id="0x65D76F91" src="Os dados salvos desse aplicativo estão corrompidos.&#xA;Para iniciar esse aplicativo, exclua seus dados salvos. Se você excluir os dados salvos, terá que iniciar o aplicativo desde o começo.&#xA;Deseja excluir os dados salvos?" />
+  <string id="0x8A82F72A" src="Adicionar páginas" />
+  <string id="0xE9848392" src="Organizar ícones" />
+  <string id="0x4CFA990E" src="Escolher planos de fundo para páginas" />
+  <string id="0x85A17602" src="Excluir aplicativos" />
+  <string id="0xC0BAF022" src="Gerenciar aplicativos em pastas" />
+  <string id="0x4FAA26B5" src="Você está no modo de edição. Você pode realizar as ações a seguir:" />
+  <string id="0x8F6E1B40" src="Para iniciar o aplicativo, a configuração para [Resolução] será alterada para [%1].&#xA;Deseja continuar?&#xA;&#xA;Para alterar essa configuração mais tarde, vá até a tela principal e selecione [Configurações] &gt; [Som e imagem]." />
+  <string id="0xBB293247" src="Vá até a tela principal, selecione [Configurações] &gt; [PlayStation™Network] &gt; [Ativação do sistema], ative esse sistema e instale esse conteúdo. Você pode instalar esse conteúdo selecionando a notificação desse conteúdo na lista de notificações." />
+  <string id="0xFE9FF86A" src="Não foi possível ativar esse sistema.&#xA;Tente novamente mais tarde." />
+  <string id="0x1DF465B7" src="Não é possível iniciar esse aplicativo.&#xA;Faça o download do aplicativo novamente da [PS Store] na [Lista de downloads]." />
+  <string id="0xC1223B2B" src="Vá até a tela principal, selecione [Configurações] &gt; [PlayStation™Network] &gt; [Ativação do sistema], ative esse sistema e instale o aplicativo. Você pode instalar o aplicativo selecionando a notificação desse aplicativo na lista de notificações." />
+  <string id="0x3CD248DC" src="Não é possível iniciar esse aplicativo.&#xA;Outro jogador é proprietário desse aplicativo." />
+  <string id="msg_error_application_signin_required" src="Inicie uma sessão na PlayStation™Network para usar esse aplicativo." />
+  <string id="0x3367D528" src="Não foi possível restaurar os dados salvos.&#xA;&#xA;Para iniciar esse aplicativo, exclua seus dados salvos. Se você excluir os dados salvos, terá que iniciar o aplicativo desde o começo.&#xA;Deseja excluir os dados salvos?" />
+  <string id="0x33045A31" src="Um arquivo no cartão PS Vita está corrompido." />
+  <string id="0x4F66B4F0" src="Não foi possível ativar esse sistema.&#xA;A sua conta já tem %1 dispositivos portáteis ativados para conteúdos de jogo. Para ativar esse sistema, primeiro é preciso desativar um desses outros dispositivos portáteis. Para saber detalhes, consulte o guia do usuário." />
+  <string id="0x338DFC50" src="Insira um cartão de memória para usar o aplicativo nesse cartão PS Vita." />
+  <string id="0x77F396A2" src="Não foi possível instalar." />
+  <string id="0xC29F0C5C" src="Feche este aplicativo e depois faça a instalação. Você pode instalar o aplicativo selecionando a notificação desse aplicativo na lista de notificações." />
+  <string id="0xB80E5DBE" src="Vá até a tela principal, selecione [Configurações] &gt; [PlayStation™Network] &gt; [Ativação do sistema], ative esse sistema e atualize o aplicativo. Você pode atualizar o aplicativo usando o ícone de atualização na tela LiveArea™." />
+  <string id="0x351AC947" src="Não foi possível localizar o aplicativo." />
+  <string id="msg_error_no_mc" src="Não há nenhum cartão de memória inserido." />
+  <string id="0x93B8400D" src="Não há cartão de memória inserido.&#xA;O seu progresso nesse aplicativo não será salvo.&#xA;Você não pode inserir um cartão de memória enquanto estiver usando um aplicativo.&#xA;&#xA;Deseja iniciar esse aplicativo mesmo assim?" />
+  <string id="msg_error_occurred_following_application" src="Ocorreu um erro no seguinte aplicativo." />
+  <string id="msg_error_occurred_system_software" src="Ocorreu um erro no software de sistema." />
+  <string id="0x073B4655" src="O uso desse aplicativo não é permitido devido ao controle parental." />
+  <string id="0x0305CB59" src="O uso desse conteúdo não é permitido devido ao controle parental." />
+  <string id="0x71FCAB00" src="Não foi possível ativar esse sistema.&#xA;A sua conta já tem %1 dispositivos ativados para PlayStation®Mobile. Para ativar esse sistema, primeiro é preciso desativar um desses outros dispositivos. Para saber detalhes, consulte o guia do usuário." />
+  <string id="0x78D452F9" src="Não foi possível iniciar o aplicativo." />
+  <string id="0x33633CE3" src="Não é possível iniciar o aplicativo devido às restrições de região." />
+  <string id="0x67FA8BCA" src="Se esse aplicativo for compatível com o sistema PlayStation®TV, atualize o aplicativo." />
+  <string id="0xAD0AFA76" src="Esse aplicativo não pode ser usado com esse sistema." />
+  <string id="0xC8C5355C" src="Para iniciar esse aplicativo, é preciso definir a data e a hora pela Internet.&#xA;Vá até a tela principal e selecione [Configurações] &gt; [Data e hora] &gt; [Configurações de data e hora] &gt; [Definir pela Internet] &gt; [Definir agora]." />
+  <string id="0xED1F4838" src="Não foi possível ativar esse sistema.&#xA;A sua conta já tem %1 dispositivos portáteis ativados para conteúdo de vídeo/música. Para ativar esse sistema, primeiro é preciso desativar um desses outros dispositivos portáteis. Para saber detalhes, consulte o guia do usuário." />
+  <string id="msg_hint" src="Dica" />
+  <string id="msg_home" src="Início" />
+  <string id="0xCEEC77B3" src="Essa é a tela principal. A tela principal é onde você inicia os aplicativos.&#xA;Toque no ícone do [Portal de boas-vindas] para iniciar." />
+  <string id="0x9F7A6BF6" src="Essa é a tela principal. A tela principal é onde você inicia os aplicativos.&#xA;Você pode colocar vários aplicativos na sua tela principal." />
+  <string id="0xFAA62AAC" src="Você pode colocar vários aplicativos na sua tela principal.&#xA;Deslize a tela para cima e para baixo para passar de uma página a outra." />
+  <string id="0x9555B330" src="Essa é a tela LiveArea™ do aplicativo.&#xA;Para iniciar o aplicativo, toque em [Iniciar]." />
+  <string id="0x3588A3F0" src="Essa é a tela LiveArea™ do aplicativo." />
+  <string id="0xE43462E7" src="Para voltar para a tela LiveArea™ a partir do aplicativo, pressione o botão PS." />
+  <string id="0x1B9B561F" src="Para iniciar o aplicativo, selecione [Iniciar]." />
+  <string id="msg_mc_full_variable_freespace" src="Não há espaço livre suficiente no cartão de memória.&#xA;São necessários pelo menos mais %1 de espaço." />
+  <string id="msg_need_following_application" src="Você precisa do seguinte aplicativo." />
+  <string id="0xE2E5C458" src="Não é possível encontrar esse aplicativo.&#xA;Deseja procurar na PlayStation®Store?" />
+  <string id="0xF427480D" src="Insira um cartão PS Vita que contenha esse aplicativo." />
+  <string id="0xEFD369F5" src="Para iniciar esse aplicativo, é necessário o tempo de execução do pacote do PSM.&#xA;O sistema instalará o tempo de execução do pacote do PSM." />
+  <string id="0x7A7A76A2" src="Sistema PS TV" />
+  <string id="0x66A9010C" src="キャンセル" />
+  <string id="0xDC7DFB0F" src="PocketStation™がインストールされていません。&#xA;PlayStation®Storeからダウンロードしてください。" />
+  <string id="0x7C7429E5" src="PlayStation®Storeへ" />
+  <string id="0xF0C10BDE" src="Preparando para fazer download...&#xA;Aguarde." />
+  <string id="0x4E499760" src="Uma nova versão do tempo de execução do pacote do PSM está disponível.&#xA;A atualização será iniciada." />
+  <string id="0xF74289A3" src="O arquivo de atualização do tempo de execução do pacote do PSM foi transferido por download.&#xA;Deseja fechar o aplicativo e executar a atualização?" />
+  <string id="0x0F777502" src="Esse jogo é transmitido usando o serviço PlayStation™Now.&#xA;Faça o download do [PlayStation™Now] na PlayStation®Store." />
+  <string id="0x5A15F18F" src="Para fechar um aplicativo, levante a tela LiveArea™ do canto superior direito ao canto inferior esquerdo." />
+  <string id="0x91F58A2F" src="Para fechar um aplicativo, mantenha pressionado o botão %1 até a tela LiveArea™ levantar." />
+  <string id="msg_report_error" src="Comunicar este problema" />
+  <string id="msg_sign_in" src="Iniciar sessão" />
+  <string id="0x6C570743" src="Faça o download dos dados de expansão novamente." />
+  <string id="0xFAFC464F" src="Faça o download do aplicativo novamente." />
+  <string id="0x147BBE8C" src="Atualize o aplicativo." />
+  <string id="0x18ADB62B" src="Atualize o aplicativo novamente." />
+  <string id="0x6787C895" src="Atualize o software de sistema." />
+  <string id="0xA55FB28E" src="Para pausar um aplicativo e voltar para a tela LiveArea™, pressione o botão PS." />
+  <string id="0x922D915E" src="Para iniciar o [PlayStation™Now], o [Controlar com botões nesse sistema] será ativado.&#xA;&#xA;Para alterar essa configuração mais tarde, vá até a tela principal e selecione [Configurações] &gt; [Sistema]." />
+  <string id="0x69972FDC" src="O espaço livre no cartão de memória é inferior a %1." />
+  <string id="0x211A328E" src="Apenas o primeiro jogador a usar um aplicativo pode conquistar troféus.&#xA;Para conquistar troféus, é preciso excluir todos os dados relacionados a esse aplicativo e iniciar o aplicativo." />
+  <string id="0x5123F49E" src="Apenas o primeiro jogador a usar um aplicativo pode conquistar troféus.&#xA;Para conquistar troféus, é preciso vincular esse sistema à conta da Sony Entertainment Network do primeiro jogador a usar esse aplicativo." />
+  <string id="0x5766D57E" src="Você não pode conquistar troféus nesse aplicativo.&#xA;Deseja iniciar esse aplicativo mesmo assim?" />
+  <string id="msg_update_application" src="Atualizar aplicativo" />
+  <string id="0xD7635F8F" src="Atualize esse aplicativo novamente. Você pode atualizar o aplicativo usando o ícone de atualização na tela LiveArea™." />
+  <string id="0x8337B618" src="É preciso atualizar esse aplicativo.&#xA;Você pode atualizar o aplicativo usando o ícone de atualização na tela LiveArea™." />
+  <string id="0xFC441CEF" src="Para usar esse recurso, o aplicativo a seguir deve ser atualizado." />
+  <string id="0x382B7C4E" src="O arquivo de atualização desse aplicativo foi transferido por download.&#xA;Deseja fechar o aplicativo e executar a atualização?" />
+  <string id="0x4FFE059F" src="Deseja atualizar agora?" />
+  <string id="msg_version_variable" src="Versão %1" />
+</stringset>

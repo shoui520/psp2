@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_change_vb" src="Endre" />
+  <string id="0xC1DD3600" src="Får ikke tilgang til minnekortet." />
+  <string id="msg_full" src="Full" />
+  <string id="msg_hint" src="Hint" />
+  <string id="msg_normal" src="Normal" />
+  <string id="0xF8D7E8CF" src="Ikke tilkoblet" />
+  <string id="msg_ok" src="OK" />
+  <string id="0x2BE32A35" src="" />
+  <string id="0xC1FD253D" src="" />
+  <string id="0x711EE443" src="" />
+  <string id="0xC1715468" src="" />
+  <string id="0x0AA4A52B" src="" />
+  <string id="0x31A96DFB" src="" />
+  <string id="0xA07D2D09" src="" />
+  <string id="0xAB324EE9" src="" />
+  <string id="0x7F29F148" src="" />
+  <string id="0x5B2BF717" src="" />
+  <string id="0x83FF4CED" src="" />
+  <string id="0x9F244717" src="" />
+  <string id="0xF4D26999" src="" />
+  <string id="0x6C32A953" src="" />
+  <string id="0x2C66955A" src="" />
+  <string id="0xA797D183" src="Vil du lagre dette skjermbildet på minnekortet?" />
+  <string id="msg_saving_pls_wait" src="Lagrer...&#xA;Vennligst vent." />
+  <string id="msg_screen_mode" src="Skjermmodus" />
+  <string id="msg_screenshot" src="Skjermbilde" />
+  <string id="msg_settings" src="Innstillinger" />
+</stringset>

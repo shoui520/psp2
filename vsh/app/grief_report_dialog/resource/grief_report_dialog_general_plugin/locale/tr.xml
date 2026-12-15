@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8E721668" src="Bu oyuncuyu engellerseniz, bundan sonra bu oyuncudan mesaj alamazsınız.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="0x0CF0F42C" src="Bu oyuncuyu engellerseniz, oyuncu Arkadaşlardan çıkarılacak. Bundan sonra bu oyuncudan mesaj alamayacaksınız.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="0x7ADF35E4" src="Bu öğe Sony Interactive Entertainment'a raporlanacak.&#xA;Yanlış beyanda bulunmanız halinde Sony Entertainment Network hesabınızın yasaklanabileceğini veya geçici olarak PlayStation™Network'e erişiminin engellenebileceğini dikkate alın.&#xA;&#xA;Aşağıdaki bilgileri dikkatle okuyun ve ardından [Tamam] seçeneğini belirleyin." />
+  <string id="0x4B8DC85E" src="Engellenemedi." />
+  <string id="0x78A2D8E3" src="Daha fazla oyuncu engellenemiyor." />
+  <string id="msg_from" src="Kimden" />
+  <string id="0xB332D6A7" src="Uygunsuz davranışlarıyla PlayStation™Network Hizmet Koşulları ve Kullanıcı Sözleşmesi'ni ihlal eden bir kullanıcıyı Sony Interactive Entertainment'a (&quot;SIE&quot;) raporlayabilirsiniz. Bir kullanıcı, PlayStation™Network Hizmet Koşulları ve Kullanıcı Sözleşmesi'nde belirtilen Topluluk Kuralları'nı ihlal etmiyorsa, lütfen şikayet göndermeyin. Gerçeğe aykırı bir bildirimde bulunmanız, Sony Entertainment Network hesabınızın PlayStation™Network'e erişiminin engellenmesine veya geçici olarak askıya alınmasına neden olabilir. SIE bireysel kullanıcıların durumunu veya bireysel şikayetlerin sonuçlarını ifşa etmez." />
+  <string id="0xE37B2EBD" src="* Mesaja eklenen tüm dosyalar da SIE'ye gönderilecektir." />
+  <string id="0xE2971D26" src="Yetişkin İçeriği - Şiddet" />
+  <string id="0x78063ED0" src="SIE Yetkilisi/Moderatörü Kimliğine Bürünme" />
+  <string id="0x9DE3773C" src="Başka Bir Kullanıcının Kimliğine Bürünme" />
+  <string id="0x87E6FAC1" src="Uygunsuz Çevrimiçi Kimlik" />
+  <string id="0xAFC0895E" src="Sony Entertainment Network Bilgilerini ya da Kişisel Bilgileri Talep Etme" />
+  <string id="0x5958D05D" src="Yetişkin İçeriği - Cinsel İçerik" />
+  <string id="0x4B48FADE" src="Yetişkin İçeriği - Uyuşturucu Madde" />
+  <string id="0x93EE28EE" src="Rahatsız Edici İçerik - Küfür ya da Kaba Dil" />
+  <string id="0x0BC66AE0" src="Rahatsız Edici İçerik - Ayrımcılık (Cinsiyet, Irk, Etnik Köken, Din)" />
+  <string id="0x409EC58D" src="Zorbalık/Taciz" />
+  <string id="0x3C10B2CF" src="Reklam" />
+  <string id="0xE7954BD9" src="Karalama" />
+  <string id="0x8AA9E346" src="Telif Hakkı" />
+  <string id="0xDDA742F6" src="Sony Interactive Entertainment'a raporlandı." />
+  <string id="0x130C411B" src="Sony Interactive Entertainment'a raporlandı.&#xA;&#xA;%1 kullanıcısını engellemek istiyor musunuz?" />
+  <string id="0x55DCBF44" src="Gizlilik İlkesi / Hizmet Koşulları" />
+  <string id="0xA1752B6E" src="Çevrimiçi kimlik bulunamadı." />
+  <string id="0xB6B8BFBB" src="Lütfen Seçin" />
+  <string id="msg_reason" src="Neden" />
+  <string id="msg_received" src="Alındığı Tarih" />
+  <string id="msg_report_vb" src="Bildir" />
+  <string id="0x77E106CA" src="Rapor gönderme nedeninizi seçin." />
+</stringset>

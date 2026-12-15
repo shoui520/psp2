@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD7857D27" src="Ansluten via ett mobilt nätverk.&#xA;Det kan ta lite tid att ladda och visa information." />
+  <string id="msg_accessibility" src="Hjälpmedel" />
+  <string id="msg_advanced_settings" src="Avancerade inställningar" />
+  <string id="msg_audio_language" src="Ljudspråk" />
+  <string id="msg_audio_options" src="Ljudalternativ" />
+  <string id="msg_back" src="Tillbaka" />
+  <string id="msg_black" src="Svart" />
+  <string id="msg_blue" src="Blå" />
+  <string id="msg_cc_captions" src="Textning" />
+  <string id="msg_cc_captions_background_color" src="Bakgrundsfärg" />
+  <string id="msg_cc_captions_background_opacity" src="Genomskinlighet för bakgrund" />
+  <string id="msg_cc_captions_window_color" src="Fönsterfärg" />
+  <string id="msg_cc_captions_window_opacity" src="Genomskinlighet för fönster" />
+  <string id="msg_cc_characters" src="Tecken" />
+  <string id="msg_cc_characters_color" src="Färg" />
+  <string id="msg_cc_characters_edge" src="Kanter" />
+  <string id="msg_cc_characters_edge_color" src="Kantfärg" />
+  <string id="msg_cc_characters_font" src="Teckensnitt" />
+  <string id="msg_cc_characters_opacity" src="Genomskinlighet" />
+  <string id="msg_cc_characters_size" src="Storlek" />
+  <string id="msg_cc_edge_depressed" src="Nedsänkt" />
+  <string id="msg_cc_edge_drop_shadowed" src="Skuggad" />
+  <string id="msg_cc_edge_none" src="Ingen/inget" />
+  <string id="msg_cc_edge_raised" src="Upphöjd" />
+  <string id="msg_cc_edge_uniform" src="Enhetlig" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="msg_change_device" src="Byt enhet" />
+  <string id="msg_chapter" src="Kapitel" />
+  <string id="msg_chapter_variable" src="Kapitel %1" />
+  <string id="msg_closed_captioning" src="Textning för hörselskadade" />
+  <string id="msg_continuous_playback" src="Kontinuerlig uppspelning" />
+  <string id="msg_cyan" src="Cyan" />
+  <string id="msg_default" src="Standardinställning" />
+  <string id="msg_deinterlace_method" src="Deinterlacing-metod" />
+  <string id="msg_display_cc_content_specified" src="Visa textning för hörselskadade beroende på innehåll" />
+  <string id="msg_display_content_specified" src="Visa textning beroende på innehåll" />
+  <string id="msg_enter_passcode_media_forwarding" src="Ange säkerhetskoden för att tillåta vidarebefordran av media för PS TV-systemet." />
+  <string id="msg_error_connection_systemtv_disconnect" src="Anslutningen till PS TV-systemet har kopplats från." />
+  <string id="0xC21E9549" src="Det går inte att vidarebefordra copyright-skyddade videofilmer." />
+  <string id="0xAEBC67BB" src="Det finns ingen video med den här adressen." />
+  <string id="msg_error_no_mc" src="Det finns inget minneskort isatt." />
+  <string id="msg_error_no_systemtv_found" src="Det går inte att hitta PS TV-systemet." />
+  <string id="msg_error_passcode_incorrect" src="Säkerhetskoden är felaktig." />
+  <string id="0xF2A45467" src="Det finns inte tillräckligt med ledigt utrymme på minneskortet.&#xA;Du måste skapa minst %1 ledigt utrymme om du vill spela upp det här videoklippet.&#xA;&#xA;Däremot kan du kanske spela upp andra videoklipp." />
+  <string id="0x8E752F7F" src="Kan inte spela upp den här videon." />
+  <string id="msg_error_transport_play" src="Det gick inte att spela upp på PS TV-systemet." />
+  <string id="msg_error_transport_play_application_in_use" src="Det gick inte att spela upp på PS TV-systemet.&#xA;En applikation används på PS TV-systemet." />
+  <string id="0x324089F4" src="Det gick inte att spela upp på PS TV-systemet.&#xA;[%1] är inte installerat på PS TV-systemet." />
+  <string id="msg_error_transport_play_not_registered" src="Det gick inte att spela upp på PS TV-systemet.&#xA;Du måste registrera den enhet som är ansluten till det här systemet på PS TV-systemet. Starta [Innehållshanterare] på PS TV-systemets hemskärm och välj sedan den enhet som är ansluten till det här systemet." />
+  <string id="0x4DCE4F15" src="Du måste uppdatera [%1] på PS TV-systemet." />
+  <string id="msg_error_transport_update_system_software_necessary" src="Du måste uppdatera systemprogramvaran för PS TV-systemet." />
+  <string id="0x9DEBE345" src="Teckensnitt %1" />
+  <string id="msg_green" src="Grön" />
+  <string id="msg_interval_1min" src="1 minuts intervaller" />
+  <string id="msg_interval_min" src="%1 minuters intervaller" />
+  <string id="msg_interval_sec" src="%1 sekunders intervaller" />
+  <string id="msg_language_cn" src="Kinesiska" />
+  <string id="msg_language_de" src="Tyska" />
+  <string id="msg_language_dk" src="Danska" />
+  <string id="msg_language_en" src="Engelska" />
+  <string id="msg_language_es" src="Spanska" />
+  <string id="msg_language_fi" src="Finska" />
+  <string id="msg_language_fr" src="Franska" />
+  <string id="msg_language_it" src="Italienska" />
+  <string id="msg_language_jp" src="Japanska" />
+  <string id="msg_language_kr" src="Koreanska" />
+  <string id="msg_language_nl" src="Holländska" />
+  <string id="msg_language_no" src="Norska" />
+  <string id="msg_language_pl" src="Polska" />
+  <string id="msg_language_pt" src="Portugisiska" />
+  <string id="msg_language_ru" src="Ryska" />
+  <string id="msg_language_se" src="Svenska" />
+  <string id="msg_language_tr" src="Turkiska" />
+  <string id="msg_left" src="Vänster" />
+  <string id="0x0B76E8C3" src="Vänster + Höger" />
+  <string id="msg_magenta" src="Magenta" />
+  <string id="msg_my_language_preference" src="Mina språkinställningar" />
+  <string id="msg_normal" src="Normal" />
+  <string id="msg_off" src="Av" />
+  <string id="msg_original" src="Ursprunglig" />
+  <string id="0x67E1BE95" src="Media spelas upp på PS TV-systemet." />
+  <string id="msg_red" src="Röd" />
+  <string id="msg_repeat" src="Upprepa" />
+  <string id="msg_reset_vb" src="Återställ" />
+  <string id="msg_right" src="Höger" />
+  <string id="msg_scene_search" src="Scensökning" />
+  <string id="msg_screen_mode" src="Skärmläge" />
+  <string id="msg_settings" src="Inställningar" />
+  <string id="msg_show_closed_captioning" src="Visa textning" />
+  <string id="msg_skip_lr_buttons" src="Flytta framåt/bakåt med L/R-knapparna" />
+  <string id="msg_subtitle_language" src="Undertextspråk" />
+  <string id="msg_subtitle_settings" src="Inställningar för textning" />
+  <string id="msg_teleport_close_following_application_conf" src="Följande applikation som används på PS TV-systemet kommer att stängas för att utföra den här åtgärden.&#xA;Vill du fortsätta?" />
+  <string id="msg_type_variable" src="Typ %1" />
+  <string id="msg_variable_percent" src="%1%%" />
+  <string id="0xB48942BE" src="%1 sekunder" />
+  <string id="msg_video_language_setting_info" src="Om den språkinställning du föredrar inte är tillgänglig för den aktuella videon spelas den upp på ett språk som finns tillgängligt." />
+  <string id="msg_volume" src="Volym" />
+  <string id="msg_white" src="Vit" />
+  <string id="msg_yellow" src="Gul" />
+  <string id="msg_zoom" src="Zoom" />
+</stringset>

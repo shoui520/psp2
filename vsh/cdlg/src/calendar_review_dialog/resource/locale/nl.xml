@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_to_calendar" src="Toevoegen aan agenda" />
+  <string id="msg_address" src="Adres" />
+  <string id="msg_all_day" src="Gehele dag" />
+  <string id="msg_application" src="Applicatie" />
+  <string id="msg_cancel_vb" src="Annuleren" />
+  <string id="msg_daily" src="Elke dag" />
+  <string id="0xB29010AF" src="%1-%2-%3" />
+  <string id="0xDDF56E78" src="Beschrijving" />
+  <string id="msg_ends" src="Eindigt op" />
+  <string id="0xD3150B19" src="Kan enkele gebeurtenissen niet toevoegen." />
+  <string id="0x3FA09698" src="Het bijgevoegde bestand is beschadigd." />
+  <string id="0x6AAD8393" src="Initiële setup voor [Agenda] is niet voltooid. Selecteer [Agenda] in het beginscherm om de initiële setup te voltooien alvorens deze bewerking uit te voeren." />
+  <string id="0x33E7232D" src="Kan geen gebeurtenissen meer toevoegen." />
+  <string id="msg_error_message_file_size_over" src="Het bijgevoegde bestand is te groot." />
+  <string id="0x566D82DF" src="Kan dit bestand niet openen.&#xA;Het aantal gebeurtenissen in dit bestand overschrijdt %1." />
+  <string id="msg_event" src="Gebeurtenis" />
+  <string id="msg_events" src="Gebeurtenissen" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_mc_full" src="Er is onvoldoende vrije ruimte op de geheugenkaart." />
+  <string id="msg_monthly" src="Elke maand" />
+  <string id="0xBA6188D7" src="Melding" />
+  <string id="msg_off" src="Uit" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1 dag van tevoren" />
+  <string id="msg_one_hour_before" src="1 uur van tevoren" />
+  <string id="msg_place" src="Plaats" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0x1EB983BE" src="Terugkeerpatroon" />
+  <string id="msg_select_calendar" src="Selecteer een agenda." />
+  <string id="msg_set_by_service" src="Op service-instellingen" />
+  <string id="msg_starts" src="Begint op" />
+  <string id="msg_title_player" src="Speler" />
+  <string id="msg_variable_minutes_before" src="%1 minuten van tevoren" />
+  <string id="msg_wait" src="Een ogenblik geduld..." />
+  <string id="msg_weekly" src="Elke week" />
+  <string id="msg_yearly" src="Elk jaar" />
+</stringset>

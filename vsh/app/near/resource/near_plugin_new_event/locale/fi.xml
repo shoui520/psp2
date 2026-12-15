@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x60E12F2C" src="Löysit %1 pelitavaraa!" />
+  <string id="0xA24CFC43" src="Löysit pelitavaran!" />
+  <string id="0x256945A7" src="Ainakin yhden sijainnin paikallisessa listassa oli suuri muutos." />
+  <string id="0x27997546" src="%1 ihmistä pelaa lähistöllä." />
+  <string id="0xEA34CC5E" src="1 ihminen pelaa lähistöllä." />
+  <string id="0xE5DD9EFF" src="Sijaintitietosi päivitettiin automaattisesti online-tunnuksesi avulla." />
+  <string id="0xEA26C46B" src="Sijaintitietosi päivitettiin automaattisesti nimettömästi." />
+  <string id="0x2FACB2E7" src="Automaattinen &quot;near&quot;-päivitys epäonnistui." />
+  <string id="0x0EA4C2BA" src="&quot;near&quot;-päivitys epäonnistui." />
+</stringset>

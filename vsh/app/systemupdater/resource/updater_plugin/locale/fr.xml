@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="Le fichier est corrompu." />
+  <string id="msg_error_occurred" src="Une erreur est survenue." />
+  <string id="0xF91B07B7" src="Le logiciel système a rencontré une erreur sérieuse.&#xA;Ce système va redémarrer." />
+  <string id="msg_error_update_failed" src="La mise à jour n'a pas pu être terminée." />
+  <string id="msg_error_update_failed_try_again" src="La mise à jour n'a pas pu être terminée.&#xA;Ce système va redémarrer automatiquement et essayer de recommencer." />
+  <string id="msg_error_updatefile_wrong_region" src="Ce logiciel système est incompatible avec ce système." />
+  <string id="msg_firmware_update" src="Mise à jour du micrologiciel" />
+  <string id="msg_minutes_left_variable" src="%1 minutes restantes" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="Maintenez la touche d'alimentation appuyée jusqu'à extinction de ce système, puis redémarrez-le.&#xA;Une fois initialisé, ce système recommencera automatiquement la mise à jour." />
+  <string id="msg_seconds_left_variable" src="%1 secondes restantes" />
+  <string id="msg_system_update" src="Mise à jour système" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="Essayez ce qui suit." />
+  <string id="msg_update_latest_ver" src="La dernière version du logiciel système est déjà installée." />
+  <string id="0x6DACBDA5" src="Installation du micrologiciel...&#xA;Ne pas éteindre ce système lors de l'installation.&#xA;Une fois l'installation terminée, ce système redémarrera automatiquement pour terminer la mise à jour." />
+  <string id="msg_update_updating_auto_restart" src="Installation du logiciel système...&#xA;Ne pas éteindre ce système lors de l'installation.&#xA;Une fois l'installation terminée, ce système redémarrera automatiquement pour terminer la mise à jour." />
+  <string id="msg_wait" src="Merci de patienter..." />
+</stringset>

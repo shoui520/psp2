@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x96DA3F40" src="Информация о PlayStation®Plus" />
+  <string id="msg_activities" src="События" />
+  <string id="0x0F573462" src="приобрел(-а) &quot;%1&quot; в магазине PlayStation®Store." />
+  <string id="0xCFF033DD" src="получил(-а) платиновый приз в &quot;%1&quot;!" />
+  <string id="0xC5CA08B9" src="получил(-а) приз в &quot;%1&quot;!" />
+  <string id="0x86001C94" src="Нравится" />
+  <string id="0x3B7FB379" src="Это нравится пользователю %1." />
+  <string id="0x93748B2C" src="Это нравится пользователям %1 и %2." />
+  <string id="0x26E19230" src="Это нравится %1 пользователям." />
+  <string id="0xF3046794" src="впервые играет в &quot;%1&quot;." />
+  <string id="0x272A5FCD" src="приобрел(а) &quot;%1&quot; в магазине PlayStation®Store." />
+  <string id="0x12194889" src="предварительно заказал(а) &quot;%1&quot; по цене PlayStation®Plus со скидкой." />
+  <string id="0x0B682F67" src="предварительно заказал(а) &quot;%1&quot;, доступный исключительно в PlayStation®Plus." />
+  <string id="0x93A35CCD" src="приобрел(а) &quot;%1&quot; по цене PlayStation®Plus со скидкой." />
+  <string id="0x39B84BCB" src="приобрел(а) &quot;%1&quot;, доступный исключительно в PlayStation®Plus." />
+  <string id="0xBDEE67BA" src="присвоил(-а) &quot;%1&quot; 1-звездочную оценку в PlayStation®Store." />
+  <string id="0x65771825" src="присвоил(-а) &quot;%1&quot; %2-звездочную оценку в PlayStation®Store." />
+  <string id="0x9553B3F9" src="бесплатно получил(а) &quot;%1&quot; в магазине PlayStation®Store." />
+  <string id="0x9194BFEB" src="получил(а) &quot;%1&quot; за подписку на PlayStation®Plus." />
+  <string id="0xD84B37B5" src="получил(а) &quot;%1&quot;, доступный исключительно в PlayStation®Plus." />
+  <string id="msg_apply_all" src="Применять ко всем" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Аккумулятор разряжен.&#xA;Подключите адаптер переменного тока." />
+  <string id="0x47E9FB6A" src="На этой странице используются данные о местоположении.&#xA;Продолжить?" />
+  <string id="msg_bullet" src="・" />
+  <string id="msg_cancel_vb" src="Отмена" />
+  <string id="msg_certificate" src="Сертификат" />
+  <string id="0x45285D4B" src="Комментарии %1" />
+  <string id="0x38C3968C" src="Подтвердить" />
+  <string id="0x9DCC19EB" src="Подключить к компьютеру" />
+  <string id="msg_connecting_wait" src="Идет соединение...&#xA;Подождите." />
+  <string id="msg_copy_vb" src="Копировать" />
+  <string id="msg_cut_vb" src="Вырезать" />
+  <string id="msg_ddmm_april" src="апреля" />
+  <string id="msg_ddmm_august" src="августа" />
+  <string id="msg_ddmm_dd_variable" src="%1" />
+  <string id="msg_ddmm_december" src="декабря" />
+  <string id="msg_ddmm_february" src="февраля" />
+  <string id="msg_ddmm_january" src="января" />
+  <string id="msg_ddmm_july" src="июля" />
+  <string id="msg_ddmm_june" src="июня" />
+  <string id="msg_ddmm_march" src="марта" />
+  <string id="msg_ddmm_may" src="мая" />
+  <string id="msg_ddmm_november" src="ноября" />
+  <string id="msg_ddmm_october" src="октября" />
+  <string id="msg_ddmm_september" src="сентября" />
+  <string id="msg_delete" src="Удалить" />
+  <string id="0xAE6156BD" src="Это событие будет удалено." />
+  <string id="0xA4D8B748" src="Этот комментарий будет удален." />
+  <string id="msg_display_certificate" src="Отобразить сертификат" />
+  <string id="msg_do_not_copy" src="Не копировать" />
+  <string id="0x306C5B4A" src="Помощник управления данными можно также загрузить со следующео веб-сайта:" />
+  <string id="0x073045E0" src="получил(-а) платиновый приз из сети PlayStation™Network в &quot;%1&quot;!" />
+  <string id="0xF5F2E472" src="получил(-а) %2 приз(ов) из сети PlayStation™Network в &quot;%1&quot;!" />
+  <string id="0x084C2F87" src="получил(-а) приз из сети PlayStation™Network в &quot;%1&quot;!" />
+  <string id="0x49E0F3AD" src="Включить встроенные подключаемые модули на данной странице?" />
+  <string id="0xBB3E6D51" src="Перейдите к начальному экрану, выберите [Настройки] &gt; [PlayStation™Network] &gt; [Активация системы], а затем активируйте эту систему." />
+  <string id="0x1CC9D5B2" src="Этого события больше не существует." />
+  <string id="0xA9FEC161" src="[Режим авиаперелета] включен." />
+  <string id="0x6FF4BFE4" src="Доступ в сеть PlayStation™Network посредством данной учетной записи запрещен или временно приостановлен." />
+  <string id="0x391BA5FA" src="Доступ в сеть PlayStation™Network посредством данной системы запрещен или временно приостановлен." />
+  <string id="0xFD293287" src="Невозможно подтвердить безопасность страницы.&#xA;Имя CN сертификата, предоставленного сервером, не совпадает с именем хоста.&#xA;&#xA;Отобразить страницу?" />
+  <string id="0xEABDF968" src="Невозможно подтвердить безопасность страницы.&#xA;&#xA;Отобразить страницу?" />
+  <string id="0x482464CD" src="Невозможно подтвердить безопасность страницы.&#xA;Сертификат, предоставленный сервером, недействителен.&#xA;&#xA;Отобразить страницу?" />
+  <string id="0xEED49A5B" src="Невозможно подтвердить безопасность страницы.&#xA;В этой системе отсутствует корневой сертификат CA, предоставленный сервером.&#xA;&#xA;Отобразить страницу?" />
+  <string id="0x279C428D" src="Невозможно подтвердить безопасность страницы.&#xA;Истек срок либо еще не наступил действия сертификата, предоставленного сервером.&#xA;&#xA;Отобразить страницу?" />
+  <string id="msg_error_connect_device" src="Не удалось подключиться к устройству." />
+  <string id="0x4ECF42BA" src="[Подключить к Интернету] отключен." />
+  <string id="0xEF8264A0" src="Не удалось подключиться к компьютеру.&#xA;База данных для этой системы создается на компьютере." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Не удалось подключиться к компьютеру.&#xA;Проверьте, работает ли на компьютере Помощник управления данными.&#xA;Если Помощник управления данными работает, то в области уведомлений будет отображаться значок." />
+  <string id="msg_error_connect_ps3" src="Не удалось подключиться к системе PS3™." />
+  <string id="msg_error_connect_server" src="Не удалось подключиться к серверу." />
+  <string id="0x139C1684" src="Не удалось подключиться к серверу.&#xA;Произошла ошибка DNS." />
+  <string id="0xF529C1FD" src="Не удалось подключиться к серверу или устройству." />
+  <string id="msg_error_connection_server_disconnect" src="Подключение к серверу прервано." />
+  <string id="0x56911DD9" src="Подключение к серверу или устройству прервано." />
+  <string id="msg_error_continue_file_corrupted" src="Файл поврежден. Дальнейшее использование приложения невозможно.&#xA;Закройте приложение." />
+  <string id="msg_error_data_corrupted" src="Данные повреждены." />
+  <string id="msg_error_database_corrupted_restart_system" src="База данных повреждена.&#xA;Эта система будет перезапущена." />
+  <string id="msg_error_database_corrupted_restart_system_guide" src="База данных повреждена.&#xA;Перезапустите эту систему." />
+  <string id="0x439A4511" src="Нельзя использовать DNS-сервер.&#xA;DNS-сервер не задан. Если была выбрана настройка [Вручную] в окне [Настройки адреса IP] или [Настройки DNS] при настройке соединения с Интернетом для этой системы, убедитесь, что настройки [Основной DNS] и [Дополнительный DNS] заданы правильно. В противном случае система может не получить IP-адрес." />
+  <string id="0x95A908A1" src="Нельзя использовать DNS-сервер.&#xA;DNS-сервер не ответил в пределах заданного времени. Если была выбрана настройка [Вручную] в окне [Настройки адреса IP] или [Настройки DNS] при настройке соединения с Интернетом для этой системы, убедитесь, что настройки [Основной DNS] и [Дополнительный DNS] заданы правильно." />
+  <string id="msg_error_download" src="Не удалось выполнить загрузку." />
+  <string id="0x65E8C179" src="Произошла неустранимая ошибка.&#xA;Обратитесь в центр технической поддержки." />
+  <string id="0x42D4C19B" src="Необходимо войти в сеть PlayStation™Network для использования этой функции." />
+  <string id="msg_error_file_corrupted" src="Файл поврежден." />
+  <string id="msg_error_internet_connection" src="Не удалось подключиться к Интернету." />
+  <string id="0x94802D34" src="Не удалось подключиться к Интернету.&#xA;Система подключена в специальном режиме." />
+  <string id="msg_error_javascript" src="Произошла ошибка JavaScript." />
+  <string id="0x88A7E424" src="Не удалось загрузить файл." />
+  <string id="0x963BE1C9" src="Не удалось загрузить." />
+  <string id="0xC1DCF0FA" src="Для входа в сеть необходимо повторно принять Условия обслуживания / Лицензионное соглашение и Политику конфиденциальности." />
+  <string id="msg_error_need_tosua_subaccount" src="Вы должны попросить держателя соответствующей основной учетной записи помочь вам войти в сеть.&#xA;&#xA;＜Примечание для родителя или опекуна＞&#xA;Чтобы держатель дополнительной учетной записи мог войти в сеть, необходимо повторно принять Условия обслуживания / Лицензионное соглашение и Политику конфиденциальности с использованием основной учетной записи." />
+  <string id="msg_error_network_connection" src="Не удалось подключиться к сети." />
+  <string id="msg_error_occurred" src="Произошла ошибка." />
+  <string id="0x62DB7093" src="Произошла ошибка.&#xA;Закройте и повторно запустите приложение." />
+  <string id="msg_error_pc_disconnected" src="Компьютер был отключен." />
+  <string id="msg_error_ps3_disconnected" src="Система PS3™ была отключена." />
+  <string id="0x7EBE508C" src="Закройте все программное обеспечение, запущенное в системе PS3™." />
+  <string id="msg_error_psn_busy" src="PlayStation™Network занята." />
+  <string id="msg_error_psn_closed" src="Сеть PlayStation™Network больше недоступна." />
+  <string id="msg_error_psn_connect_timeout" src="Не удалось подключиться к сети PlayStation™Network в пределах заданного времени." />
+  <string id="msg_error_psn_maintenance" src="В настоящий момент проводится техническое обслуживание PlayStation™Network." />
+  <string id="0x5A036228" src="Не удалось сохранить файл." />
+  <string id="msg_error_server_connect_timeout" src="Не удалось подключиться к серверу в пределах заданного времени." />
+  <string id="msg_error_server_maintenance" src="В настоящее время сервер отключен для технического обслуживания." />
+  <string id="0xA5412FDD" src="Не удалось подключиться к серверу или устройству в пределах заданного времени." />
+  <string id="0xAFAAB7E2" src="Необходимо войти в сеть с помощью учетной записи, связанной с этой системой." />
+  <string id="0xDF801FBC" src="Не удалось выполнить обмен данными с помощью SSL." />
+  <string id="0xF91B07B7" src="Произошла серьезная ошибка системного программного обеспечения.&#xA;Эта система перезапустится." />
+  <string id="msg_error_this_operation_not_available_currently" src="Эта операция временно недоступна." />
+  <string id="msg_error_this_operation_unavailable_subaccount" src="С вашей учетной записью (дополнительной учетной записью) нельзя выполнять эту операцию." />
+  <string id="msg_error_this_service_busy" src="Данная служба занята." />
+  <string id="msg_error_this_service_closed" src="Эта служба больше недоступна." />
+  <string id="msg_error_this_service_maintenance" src="В настоящий момент проводится техническое обслуживание службы." />
+  <string id="msg_error_this_service_unavailable_subaccount" src="С вашей учетной записью (дополнительной учетной записью) нельзя использовать эту службу." />
+  <string id="msg_error_this_service_unavailable_your_country" src="Эта услуга не предоставляется в вашей стране/регионе." />
+  <string id="0x7D59BF0C" src="Не удалось подключиться к серверу.&#xA;Вы посещали его слишком часто, поэтому доступ ограничен. Повторите попытку позже." />
+  <string id="0x3893A86A" src="Вы не вошли в сеть PlayStation™Network." />
+  <string id="0xC5199337" src="Использование видов события запрещено для вашей учетной записи." />
+  <string id="0xC85BE980" src="Данная функция доступна только для подписчиков PlayStation®Plus.&#xA;&#xA;Подпишитесь на PlayStation®Plus, чтобы воспользоваться многочисленными преимуществами, которые предоставляет эта услуга." />
+  <string id="msg_error_while_network_connection" src="Сетевое соединение прервано." />
+  <string id="0x2657A2DC" src="Соединение с PlayStation™Network прервано." />
+  <string id="0xFD709328" src="[Wi-Fi] отключен." />
+  <string id="msg_error_wrong_signin_id_pw" src="Неправильный идентификатор входа в сеть или пароль.&#xA;&#xA;Если 2-этапное подтверждение включено, введите пароль настройки устройства в поле [Пароль]. На ваш мобильный телефон должно прийти SMS-сообщение о вашей учетной записи Sony Entertainment Network." />
+  <string id="msg_expired" src="Истекло" />
+  <string id="msg_expires" src="Истекает" />
+  <string id="0x048E6010" src="Не удалось войти в Facebook." />
+  <string id="msg_forgot_your_pw" src="Забыли пароль?" />
+  <string id="msg_friday" src="пятница" />
+  <string id="0x2BD3B846" src="Перейти в магазин PlayStation®Store" />
+  <string id="0xD89D9FDF" src="Скрытых призов: %1" />
+  <string id="msg_hidden_trophy" src="Скрытый приз" />
+  <string id="0xE07E110A" src="Установить Помощник управления данными" />
+  <string id="0xB8ED3566" src="Установите на компьютер программу Помощник управления данными.&#xA;Помощник управления данными можно загрузить со следующео веб-сайта." />
+  <string id="0xBB8E69D5" src="На компьютере завершите установку Помощника по управлению данными." />
+  <string id="msg_issued" src="Когда выдан" />
+  <string id="msg_issued_by" src="Кем выдан" />
+  <string id="msg_issued_to" src="Кому выдан" />
+  <string id="0x3399C6FF" src="Новая страница будет открыта в другом окне.&#xA;Продолжить?" />
+  <string id="0x7D0776AD" src="Идет загрузка..." />
+  <string id="msg_mmdd_april" src="Апрель," />
+  <string id="msg_mmdd_august" src="Август," />
+  <string id="msg_mmdd_dd_variable" src="%1" />
+  <string id="msg_mmdd_december" src="Декабрь," />
+  <string id="msg_mmdd_february" src="Февраль," />
+  <string id="msg_mmdd_january" src="Январь," />
+  <string id="msg_mmdd_july" src="Июль," />
+  <string id="msg_mmdd_june" src="Июнь," />
+  <string id="msg_mmdd_march" src="Март," />
+  <string id="msg_mmdd_may" src="Май," />
+  <string id="msg_mmdd_november" src="Ноябрь," />
+  <string id="msg_mmdd_october" src="Октябрь," />
+  <string id="msg_mmdd_september" src="Сентябрь," />
+  <string id="msg_monday" src="понедельник" />
+  <string id="msg_more" src="Далее" />
+  <string id="msg_no" src="Нет" />
+  <string id="msg_no_activities" src="События отсутствуют." />
+  <string id="0xEEA137F3" src="Не удалось найти &quot;%1&quot;.&#xA;Выполнить поиск в магазине PlayStation®Store?" />
+  <string id="msg_not_connected_no_ap" src="Соединение не установлено.&#xA;Необходимо выбрать или сохранить точку доступа." />
+  <string id="msg_notification_mobile_network_feature_disabled_guide" src="Функция мобильной сети может быть отключена при использовании этого приложения." />
+  <string id="msg_notification_network_features_disabled_guide" src="Сетевые функции могут быть отключены при использовании этого приложения." />
+  <string id="msg_ok" src="OK" />
+  <string id="0x0989E4AB" src="1 час назад" />
+  <string id="0x93D80BE7" src="1 мин. назад" />
+  <string id="msg_overwrite_save" src="Перезаписать" />
+  <string id="msg_paste_vb" src="Вставить" />
+  <string id="0xE027C6B3" src="Закройте все программное обеспечение, работающее в системе PS3™." />
+  <string id="0xEF8B3350" src="Ваш пароль более не действителен.&#xA;Необходимо изменить пароль." />
+  <string id="msg_pw" src="Пароль" />
+  <string id="0x29A8044E" src="Вас направят на незашифрованную страницу.&#xA;Продолжить?" />
+  <string id="0xBC69061A" src="Чтобы отобразить страницу, необходимо повторно отправить введенную информацию.&#xA;Продолжить?" />
+  <string id="msg_saturday" src="суббота" />
+  <string id="msg_save_new" src="Сохранить новый" />
+  <string id="msg_select_all" src="Выбрать все" />
+  <string id="0x7D946C1F" src="После завершения установки выберите [Подключить к компьютеру]." />
+  <string id="msg_select_vb" src="Выбрать" />
+  <string id="msg_send_vb" src="Отправить" />
+  <string id="msg_sending" src="Идет отправка..." />
+  <string id="msg_serial_number" src="Серийный номер" />
+  <string id="msg_signed_out_psn" src="Вы вышли из сети PlayStation™Network." />
+  <string id="msg_signup" src="Зарегистрироваться" />
+  <string id="msg_solution_check_isp" src="Обратитесь к вашему провайдеру службы Интернет, чтобы проверить состояние подключения к Интернету." />
+  <string id="msg_solution_check_psn_status" src="Если не удается подключиться к сети PlayStation™Network, то проверьте состояние сети PlayStation™Network на веб-сайте Sony Interactive Entertainment для вашего региона." />
+  <string id="msg_solution_check_server_status" src="Если не удается подключиться к серверу за пределами сети PlayStation™Network, то проверьте состояние этого сервера." />
+  <string id="msg_solution_download_content_again" src="Необходимо повторно загрузить приложение из [Список загрузки] в меню [PS Store]." />
+  <string id="msg_solution_restart_ap" src="Перезапустите точку доступа (маршрутизатор беспроводной локальной сети)." />
+  <string id="msg_solution_restart_system" src="Перезапустите эту систему." />
+  <string id="msg_solution_restore_ap" src="Перезапустите точку доступа, а затем перейдите к начальному экрану и выберите [Настройки] &gt; [Сеть] &gt; [Настройки Wi-Fi], чтобы снова подключиться к точке доступа. За дополнительной информацией обращайтесь к руководству по эксплуатации точки доступа." />
+  <string id="0xEF8F2AD5" src="Перезапустите точку доступа, а затем перейдите к начальному экрану и выберите [Настройки] &gt; [Сеть] &gt; [Настройки соединения с Интернетом], чтобы снова подключиться к точке доступа. За дополнительной информацией обращайтесь к руководству по эксплуатации точки доступа." />
+  <string id="msg_solution_try_connection_test" src="Перейдите к начальному экрану и выберите [Настройки] &gt; [Сеть] &gt; [Проверка соединения с Интернетом], чтобы проверить состояние соединения с Интернетом." />
+  <string id="msg_solution_update_ap" src="Обновите микропрограмму точки доступа до последней версии. За дополнительной информацией обращайтесь к руководству по эксплуатации точки доступа." />
+  <string id="0x970B3DDE" src="Проверьте, работает ли Помощник управления данными.&#xA;Если Помощник управления данными работает, то в области уведомлений будет отображаться значок." />
+  <string id="0xD5914D6C" src="Остановить JavaScript на этой странице" />
+  <string id="0xB155EB5E" src="Не нравится" />
+  <string id="0x5B1457AD" src="Сообщить о нарушении" />
+  <string id="0x0D47D642" src="Подписаться на PlayStation®Plus" />
+  <string id="msg_suggested_actions" src="Предлагаемые действия" />
+  <string id="msg_suggested_actions_pc" src="Предлагаемые действия (компьютер)" />
+  <string id="msg_suggested_actions_ps3" src="Предлагаемые действия (система PS3™)" />
+  <string id="msg_sunday" src="воскресенье" />
+  <string id="msg_system_software_update_required" src="Необходимо обновить системное программное обеспечение." />
+  <string id="msg_system_system_software_update_required" src="Необходимо обновить системное программное обеспечение этой системы." />
+  <string id="msg_thursday" src="четверг" />
+  <string id="0xB6398A70" src="Бронза" />
+  <string id="0x783FEE2E" src="Золото" />
+  <string id="0x73394904" src="Платина" />
+  <string id="0x9E13A191" src="Серебро" />
+  <string id="msg_try_followings" src="Попробуйте выполнить следующее." />
+  <string id="0xEEE47B91" src="Установите на компьютер программу Помощник управления контентом.&#xA;Если выбрать [Установить Помощник управления данными], начнется установка на компьютер." />
+  <string id="msg_tuesday" src="вторник" />
+  <string id="0x70B7CB99" src="В этой системе перейдите к начальному экрану, выберите [Настройки] &gt; [Система] и выключите параметр [Питание через USB]." />
+  <string id="0x546D7C0E" src="Обновите Помощник управления данными на компьютере." />
+  <string id="0x54B013F8" src="Обновите системное программное обеспечение системы PS3™." />
+  <string id="msg_update_system_software" src="Обновить системное программное обеспечение" />
+  <string id="msg_user_name" src="Имя пользователя" />
+  <string id="msg_variable_days" src="Дней: %1" />
+  <string id="msg_variable_days_ago" src="%1 дн. назад" />
+  <string id="msg_variable_hours_ago" src="%1 час. назад" />
+  <string id="msg_variable_minutes_ago" src="%1 мин. назад" />
+  <string id="msg_variable_months_ago" src="%1 мес. назад" />
+  <string id="msg_variable_percent" src="%1%%" />
+  <string id="0xE46189C1" src="%1" />
+  <string id="msg_wait" src="Подождите..." />
+  <string id="msg_wednesday" src="среда" />
+  <string id="msg_wifi_connection_required_application" src="Для этого приложения необходимо использовать Wi-Fi." />
+  <string id="msg_wifi_connection_required_operation" src="Для этого необходимо использовать Wi-Fi." />
+  <string id="msg_write_comment" src="Добавить комментарий" />
+  <string id="msg_yes" src="Да" />
+</stringset>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x14258F7F" src="Przeglądarka internetowa" />
+  <string id="0x8C1E0C5C" src="Pomoc" />
+  <string id="msg_near_check_mark" src="Ptaszek" />
+  <string id="0xF94F303E" src="Znak &quot;!&quot;" />
+  <string id="msg_near_game_icon" src="Ikona gry" />
+  <string id="0xCF1A4775" src="Wskaźnik grywalności" />
+  <string id="0x1CD51E94" src="Oto średni wskaźnik grywalności. Wskaźnik grywalności pokazuje Ci opinie innych osób o tej grze." />
+  <string id="0x94F8FAC5" src="Wyświetlany obok posiadanych gier." />
+  <string id="0x8E508330" src="Wyświetlany obok gier, które odkryto po raz pierwszy." />
+  <string id="0x5D032341" src="Stuknij, aby rozpocząć grę." />
+  <string id="0x13BD174B" src="Stuknij, aby otworzyć przeglądarkę internetową i wyszukać tytuł gry." />
+  <string id="0xE6B159AF" src="Wyświetla liczbę osób w pobliżu, które grają w daną grę." />
+  <string id="0xD0BE1484" src="Pozwala Ci sprawdzić opinie innych osób o tej grze." />
+  <string id="0xBE8D3868" src="Stuknij, aby wyświetlić emotikony spotkanych osób." />
+  <string id="0x538EE0C4" src="Stuknij, aby wyświetlić emotikony osób, z którymi zdarzyło Ci się grać na PlayStation®Network." />
+  <string id="0xDEAD7FEB" src="Stuknij, aby wyświetlić emotikony swoich znajomych." />
+  <string id="0x888B93C9" src="Stuknij, aby przejść do PlayStation®Store i obejrzeć informacje na temat gier." />
+  <string id="msg_near_number_of_people_playing" src="Liczba graczy" />
+  <string id="0xACA4E230" src="Głos graczy" />
+  <string id="0x09C00D56" src="Znajomi" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

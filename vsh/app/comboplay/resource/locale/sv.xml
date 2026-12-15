@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Tillbaka" />
+  <string id="msg_cancel_vb" src="Avbryt" />
+  <string id="0x31F9D584" src="Med funktionen Cross-Controller kan du spela på två skärmar genom att trådlöst koppla ihop det här systemet och ett PS3™-system. Den här applikationen förbereder det här systemet för användning av funktionen Cross-Controller. Följ anvisningarna på skärmen för att ladda ned den nödvändiga applikationen till det här systemet." />
+  <string id="msg_downloading" src="Laddar ned..." />
+  <string id="msg_error_download" src="Kunde inte ladda ned." />
+  <string id="0x162E8F16" src="Kunde inte ladda ned.&#xA;Du kan inte utföra fler nedladdningar nu. Vänta en stund och försök sedan ladda ned på nytt." />
+  <string id="0x14CAE26F" src="Kunde inte ladda ned.&#xA;Det finns inte tillräckligt med ledigt utrymme på minneskortet. Frigör minst %1 ledigt utrymme på minneskortet och försök sedan ladda ned på nytt." />
+  <string id="0xD86752E2" src="Kunde inte ladda ned.&#xA;Sätt i ett minneskort och försök sedan ladda ned på nytt." />
+  <string id="msg_error_occurred" src="Ett fel har inträffat." />
+  <string id="msg_error_update_ps3" src="Du måste uppdatera systemprogramvaran för PS3™-systemet." />
+  <string id="msg_following_application_installed" src="Följande applikation är redan installerad." />
+  <string id="msg_next" src="Nästa" />
+  <string id="0xF0C10BDE" src="Förbereder nedladdning...&#xA;Vänta." />
+  <string id="0x662418BD" src="Tryck på PS-knappen. När du går tillbaka till LiveArea™-skärmen börjar applikationen installeras.&#xA;Du kan använda funktionen Cross-Controller när du spelar genom att välja den installerade applikationen på hemskärmen." />
+  <string id="0x2CB97886" src="På ditt PS3™-system startar du programvara som har stöd för funktionen Cross-Controller." />
+  <string id="msg_start_vb" src="Starta" />
+  <string id="msg_system_system_software_update_required" src="Du måste uppdatera det här systemets systemprogramvara." />
+  <string id="msg_update_system_software" src="Uppdatera systemprogramvaran" />
+</stringset>

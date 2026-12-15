@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copying_updatefile" src="コピー中です...&#xA;コピー後に本機は自動的に再起動して、新しいシステムソフトウェアをインストールします。" />
+  <string id="msg_downloading_updatefile" src="ダウンロード中です...&#xA;ダウンロード後に本機は自動的に再起動して、新しいシステムソフトウェアをインストールします。" />
+  <string id="msg_minutes_left_variable" src="残り %1分" />
+  <string id="msg_seconds_left_variable" src="残り %1秒" />
+  <string id="msg_system_update" src="システムアップデート" />
+  <string id="msg_wait" src="しばらくお待ちください..." />
+</stringset>

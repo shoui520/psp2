@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_account" src="Compte" />
+  <string id="msg_add_caldav_account" src="Ajouter un compte CalDAV." />
+  <string id="msg_add_calender" src="Ajouter un calendrier" />
+  <string id="0xDEBE7753" src="Touchez un créneau et continuez d'appuyer pour y ajouter un événement." />
+  <string id="0x1AE65E2F" src="Sélectionnez un créneau et appuyez sur la touche %1 pour y ajouter un événement." />
+  <string id="0xB97FED8B" src="Supprimer des favoris" />
+  <string id="msg_add_to_favorites" src="Ajouter aux favoris" />
+  <string id="msg_add_vb" src="Ajouter" />
+  <string id="msg_address" src="Adresse" />
+  <string id="msg_all" src="Tout" />
+  <string id="msg_all_day" src="Toute la journée" />
+  <string id="msg_am" src="AM" />
+  <string id="msg_application" src="Application" />
+  <string id="0xA6FD1D6D" src="Autoriser à nouveau" />
+  <string id="msg_back" src="Précédent" />
+  <string id="msg_bullet" src="・" />
+  <string id="0x3AFE7DC3" src="Les calendriers suivants ont été supprimés car leurs fournisseurs n'assurent plus ces services." />
+  <string id="msg_calender" src="Calendrier" />
+  <string id="0x2E1DB659" src="Couleur du calendrier" />
+  <string id="0x745CC50A" src="Sauvegarder et gérer des calendriers sur ce système." />
+  <string id="0x2B4B0E29" src="Afficher des événements liés à PlayStation® sur votre calendrier." />
+  <string id="0x0D0202D2" src="Synchroniser avec les services du calendrier utilisé." />
+  <string id="0x1569EBCF" src="Gérer les calendriers" />
+  <string id="msg_calender_services" src="Services de calendrier" />
+  <string id="0xE21F95C2" src="Services de calendrier (Google)" />
+  <string id="0x33786187" src="Services de calendrier (autres)" />
+  <string id="0xE29970D6" src="Calendrier à sauvegarder sur ce système" />
+  <string id="0x2E5C222A" src="Annuler la modification ?" />
+  <string id="msg_cancel_vb" src="Annuler" />
+  <string id="msg_change_all_events" src="Modifier tous les événements" />
+  <string id="0xEA387A66" src="Modifier seulement cet événement" />
+  <string id="0x5DC7FBC0" src=" :" />
+  <string id="msg_copy_vb" src="Copier" />
+  <string id="msg_daily" src="Tous les jours" />
+  <string id="0x68F30FD5" src="%4, %1/%2/%3" />
+  <string id="0xB29010AF" src="%1/%2/%3" />
+  <string id="msg_day" src="Jour" />
+  <string id="msg_day_color" src="Couleur du jour" />
+  <string id="msg_default_view" src="Vue par défaut" />
+  <string id="msg_delete" src="Supprimer" />
+  <string id="msg_delete_all_events" src="Supprimer tous les événements" />
+  <string id="0x364C6B7D" src="Ce calendrier va être supprimé de ce système." />
+  <string id="0xA8425FC1" src="Ces informations de compte vont être supprimées de ce système. Les calendriers et événements du compte vont également être supprimés." />
+  <string id="0xE11D679D" src="Supprimer seulement cet événement" />
+  <string id="0x7761B590" src="Cet événement va être supprimé." />
+  <string id="msg_description" src="Description" />
+  <string id="0xDDF56E78" src="Description" />
+  <string id="msg_edit_vb" src="Modifier" />
+  <string id="msg_ends" src="Fin" />
+  <string id="0x370C09F6" src="Saisissez un nom pour le calendrier à sauvegarder sur ce système, tel que Privé, Professionnel ou Personnel." />
+  <string id="msg_enter_onlineid" src="Saisissez l'ID en ligne." />
+  <string id="msg_enter_password_caldav" src="Saisissez le mot de passe du compte CalDAV." />
+  <string id="0x90EB8549" src="La base de données de l'application Calendrier est corrompue.&#xA;Formater la base de données ?" />
+  <string id="0x7C6117D9" src="Un calendrier du même nom existe déjà." />
+  <string id="0xADBBD5B6" src="Vous pouvez synchroniser %1 comptes maximum pour les services de calendrier." />
+  <string id="0x282AD0C9" src="Vous pouvez sauvegarder %1 calendriers maximum sur ce système." />
+  <string id="0xE7FABDAB" src="Impossible d'ajouter des joueurs bloqués." />
+  <string id="0xAD51E96C" src="Impossible de supprimer ce calendrier.&#xA;Au moins un calendrier doit être sauvegardé sur ce système. Si vous ne souhaitez plus utiliser cette application, sélectionnez [Paramètres] &gt; [Formater la base de données de l'application Calendrier]." />
+  <string id="0x9868C67E" src="Cet événement n'existe plus." />
+  <string id="0x33E7232D" src="Impossible d'ajouter plus d'événements." />
+  <string id="msg_error_information_incorrect" src="Les informations saisies ne sont pas correctes." />
+  <string id="msg_error_message_wrong_online_id" src="L'ID en ligne suivant n'est pas enregistré.&#xA;Vérifiez que l'ID en ligne saisi est correct." />
+  <string id="0x5197ACEA" src="Vous avez besoin d'une carte mémoire pour utiliser cette application." />
+  <string id="msg_error_occurred" src="Une erreur est survenue." />
+  <string id="0xB80B2EA0" src="La synchronisation avec les services de calendrier suivants a échoué :" />
+  <string id="0xDD1990C3" src="Un mot de passe est incorrect ou bien cette application n'a pas pu être autorisée." />
+  <string id="0xF23823D5" src="Impossible de créer un événement pendant la synchronisation." />
+  <string id="0x9DD1E872" src="La synchronisation avec certains services de calendrier a échoué." />
+  <string id="0x5EAEC2A5" src="La synchronisation avec certains services de calendrier a échoué.&#xA;Impossible d'ajouter plus d'événements." />
+  <string id="0x9209684B" src="La synchronisation avec certains services de calendrier a échoué.&#xA;Espace libre insuffisant sur la carte mémoire." />
+  <string id="0xB198A7B2" src="Ce compte de services de calendrier a déjà été ajouté." />
+  <string id="msg_event" src="Événement" />
+  <string id="0x5F717A7A" src="Cet événement est configuré pour être répété." />
+  <string id="msg_events" src="Événements" />
+  <string id="msg_every_one_hour" src="Toutes les heures" />
+  <string id="0x45A67E0E" src="Toutes les %1 heures" />
+  <string id="msg_every_variable_minutes" src="Toutes les %1 minutes" />
+  <string id="msg_favorites" src="Favoris" />
+  <string id="msg_format_calender_database" src="Formater la base de données de l'application Calendrier" />
+  <string id="0x3A196613" src="Si vous formatez la base de données de l'application Calendrier, tous les calendriers sauvegardés sur ce système seront supprimés. Toutes les informations de compte du service de calendrier, tous les calendriers et événements vont être également supprimés de ce système.&#xA;Voulez-vous vraiment continuer ?" />
+  <string id="msg_friday_1letter" src="V" />
+  <string id="msg_friday_3letters" src="Ven" />
+  <string id="msg_friday_cap" src="Vendredi" />
+  <string id="msg_friends" src="Amis" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_google" src="Google" />
+  <string id="msg_information" src="Informations" />
+  <string id="msg_initial_setup" src="Installation initiale" />
+  <string id="msg_initial_setup_completed" src="L'installation initiale est terminée." />
+  <string id="0xF12FEFAE" src="La base de données d'une application Calendrier provenant d'un autre système PS Vita ou d'un système PS TV est sauvegardée sur la carte mémoire.&#xA;Vous devez formater la base de données de l'application Calendrier sur cette carte mémoire pour pouvoir utiliser [Calendrier] avec cette carte mémoire.&#xA;Formater la base de données ?" />
+  <string id="msg_mc_full" src="Espace libre insuffisant sur la carte mémoire." />
+  <string id="msg_minutes_left_variable" src="%1 minutes restantes" />
+  <string id="msg_mmyyyy_apr_variable" src="Avr. %1" />
+  <string id="msg_mmyyyy_aug_variable" src="Août %1" />
+  <string id="msg_mmyyyy_dec_variable" src="Déc. %1" />
+  <string id="msg_mmyyyy_feb_variable" src="Févr. %1" />
+  <string id="msg_mmyyyy_jan_variable" src="Janv. %1" />
+  <string id="msg_mmyyyy_jul_variable" src="Juil. %1" />
+  <string id="msg_mmyyyy_jun_variable" src="Juin %1" />
+  <string id="msg_mmyyyy_mar_variable" src="Mars %1" />
+  <string id="msg_mmyyyy_may_variable" src="Mai %1" />
+  <string id="msg_mmyyyy_nov_variable" src="Nov. %1" />
+  <string id="msg_mmyyyy_oct_variable" src="Oct. %1" />
+  <string id="msg_mmyyyy_sep_variable" src="Sept. %1" />
+  <string id="msg_monday_1letter" src="L" />
+  <string id="msg_monday_3letters" src="Lun" />
+  <string id="msg_monday_cap" src="Lundi" />
+  <string id="msg_month" src="Mois" />
+  <string id="msg_monthly" src="Tous les mois" />
+  <string id="0x19637ADF" src="Mon calendrier" />
+  <string id="msg_my_event" src="Mon événement" />
+  <string id="msg_name" src="Nom" />
+  <string id="msg_new" src="Nouveau" />
+  <string id="msg_next" src="Suivant" />
+  <string id="msg_no" src="Non" />
+  <string id="msg_no_calendar" src="Aucun calendrier." />
+  <string id="msg_no_events" src="Aucun événement." />
+  <string id="msg_no_matching_results" src="Aucun résultat." />
+  <string id="msg_none" src="Aucun" />
+  <string id="0xBA6188D7" src="Notification" />
+  <string id="msg_off" src="Désactivé" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1 jour avant" />
+  <string id="0x0989E4AB" src="Il y a 1 heure" />
+  <string id="msg_one_hour_before" src="1 heure avant" />
+  <string id="msg_online_id" src="ID en ligne" />
+  <string id="msg_online_id_notice12" src="Saisissez entre 3 et 16 caractères." />
+  <string id="msg_online_id_notice2" src="Vous pouvez utiliser des lettres, des chiffres, des tirets (-) et des traits de soulignement (_)." />
+  <string id="msg_online_id_notice3" src="Le premier caractère doit être une lettre." />
+  <string id="msg_online_id_notice7" src="Votre ID en ligne doit être différent de votre mot de passe." />
+  <string id="msg_other" src="Autre" />
+  <string id="msg_party_party" src="Party" />
+  <string id="msg_place" src="Emplacement" />
+  <string id="0x75BC4D56" src="Système PS Vita" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_provider" src="Prestataire" />
+  <string id="0xE25F7403" src="Événements liés à PlayStation®" />
+  <string id="0x0605E4D8" src="Vous pouvez afficher des événements liés à PlayStation® sur votre calendrier en sélectionnant des catégories d'informations dont vous souhaitez prendre connaissance. Ce service est gratuit." />
+  <string id="0xDE64C427" src="Nouveau !&#xA;Événements liés à PlayStation®" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="msg_pw" src="Mot de passe" />
+  <string id="msg_reenter_online_id_conditions" src="Veuillez saisir à nouveau l'ID en ligne, en vous assurant qu'il réponde aux critères suivants :" />
+  <string id="0x5B00DD35" src="Supprimer également les répétitions de cet événement ?" />
+  <string id="0x1EB983BE" src="Répétition" />
+  <string id="msg_saturday_1letter" src="S" />
+  <string id="msg_saturday_3letter" src="Sam" />
+  <string id="msg_saturday_cap" src="Samedi" />
+  <string id="msg_search_newer" src="Rechercher des événements plus récents" />
+  <string id="msg_search_older" src="Rechercher des événements plus anciens" />
+  <string id="0x417BD89F" src="Sélectionnez un service de calendrier que vous utilisez et que vous souhaitez synchroniser." />
+  <string id="0x59CAB969" src="Vous pouvez sélectionner %1 joueurs maximum." />
+  <string id="msg_send_by_email" src="Envoyer par e-mail" />
+  <string id="0xCE463E1E" src="Envoyer par [Messages]" />
+  <string id="0x92DD3DFE" src="Envoyer cet événement via [Messages] ?" />
+  <string id="msg_set_by_service" src="Selon les paramètres de service" />
+  <string id="0x70C28DD6" src="Un format non compatible avec ce système a été défini. Si vous modifiez ce paramètre, vous ne pourrez pas sélectionner [Selon les paramètres de service] à nouveau.&#xA;Continuer ?" />
+  <string id="msg_settings" src="Paramètres" />
+  <string id="msg_share_on_twitter" src="Partager sur Twitter" />
+  <string id="msg_shared_play_history" src="Historique des parties communes" />
+  <string id="0x06CB03C2" src="Ne pas synchroniser" />
+  <string id="msg_starts" src="Début" />
+  <string id="msg_subscribe" src="S'abonner" />
+  <string id="msg_sunday_1letter" src="D" />
+  <string id="msg_sunday_3letters" src="Dim" />
+  <string id="msg_sunday_cap" src="Dimanche" />
+  <string id="msg_sync_with_calender_services" src="Synchronisation avec les services de calendrier" />
+  <string id="msg_sync_with_calender_services_automatically" src="Synchronisation automatique avec les services de calendrier" />
+  <string id="msg_syncing" src="Synchronisation..." />
+  <string id="0xCEB795D7" src="Vous pouvez effectuer les actions suivantes avec cette application :" />
+  <string id="msg_this_system" src="Ce système" />
+  <string id="msg_thursday_1letter" src="J" />
+  <string id="msg_thursday_3letters" src="Jeu" />
+  <string id="msg_thursday_cap" src="Jeudi" />
+  <string id="msg_title" src="Titre" />
+  <string id="msg_title_player" src="Joueur" />
+  <string id="msg_tuesday_1letter" src="M" />
+  <string id="msg_tuesday_3letters" src="Mar" />
+  <string id="msg_tuesday_cap" src="Mardi" />
+  <string id="msg_unsubscribe" src="Se désabonner" />
+  <string id="msg_update_pw" src="Mettre à jour le mot de passe" />
+  <string id="msg_user_name" src="Nom d'utilisateur" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_minutes_ago" src="Il y a %1 minutes" />
+  <string id="msg_variable_minutes_before" src="%1 minutes avant" />
+  <string id="msg_wait" src="Merci de patienter..." />
+  <string id="msg_wednesday_1letter" src="M" />
+  <string id="msg_wednesday_3letters" src="Mer" />
+  <string id="msg_wednesday_cap" src="Mercredi" />
+  <string id="msg_week" src="Semaine" />
+  <string id="msg_week_starts" src="Début de semaine" />
+  <string id="msg_weekly" src="Toutes les semaines" />
+  <string id="msg_yearly" src="Tous les ans" />
+  <string id="msg_yes" src="Oui" />
+  <string id="0xA8136506" src="Impossible d'autoriser cette application." />
+  <string id="0x7FE9C006" src="Accéder au site Web de Google" />
+  <string id="0x5391B51E" src="Mot-clé" />
+  <string id="0x053B2488" src="Connexion" />
+  <string id="0x012623D5" src="Connectez-vous au site Web de Google et autorisez cette application." />
+  <string id="0xB7A09531" src="Aujourd'hui" />
+</stringset>

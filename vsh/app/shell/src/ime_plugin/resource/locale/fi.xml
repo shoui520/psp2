@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xBAAA38F8" src="Anna salakoodi näytön lukituksen poistamista varten." />
+  <string id="msg_language_cn_s" src="Kiina - yksinkertaistettu" />
+  <string id="msg_language_cn_t" src="Kiina - perinteinen" />
+  <string id="msg_language_cn_t_hongkong" src="Kiina - perinteinen (Hong Kong)" />
+  <string id="msg_language_cn_t_taiwan" src="Kiina - perinteinen (Taiwan)" />
+  <string id="msg_language_de" src="Saksa" />
+  <string id="msg_language_dk" src="Tanska" />
+  <string id="msg_language_en_uk" src="Englanti (Yhdistynyt kuningaskunta)" />
+  <string id="msg_language_en_us" src="Englanti (Yhdysvallat)" />
+  <string id="msg_language_es" src="Espanja" />
+  <string id="msg_language_fi" src="Suomi" />
+  <string id="msg_language_fr" src="Ranska" />
+  <string id="msg_language_it" src="Italia" />
+  <string id="msg_language_jp" src="Japani" />
+  <string id="msg_language_kr" src="Korea" />
+  <string id="msg_language_nl" src="Hollanti" />
+  <string id="msg_language_no" src="Norja" />
+  <string id="msg_language_pl" src="Puola" />
+  <string id="msg_language_pt_br" src="Portugali (Brasilia)" />
+  <string id="msg_language_pt_pt" src="Portugali (Portugali)" />
+  <string id="msg_language_ru" src="Venäjä" />
+  <string id="msg_language_se" src="Ruotsi" />
+  <string id="msg_language_tr" src="Turkki" />
+  <string id="0xCC1F4158" src="Alt + Enter: Rivinvaihto" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_standard_qwerty" src="Vakio (QWERTY)" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

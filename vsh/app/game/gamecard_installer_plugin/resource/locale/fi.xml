@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_installer" src="Sovellusasentaja" />
+  <string id="0x9D6D3E2A" src="Jos haluat näyttää sovellusasentajan myöhemmin, mene aloitusnäytössä muokkaustilaan ja kytke sitten [Näytä sovellusasentaja] päälle tämän sovelluksen kohdasta [Info]. Asentaja näytetään, kun seuraavan kerran asetat PS Vita -kortin." />
+  <string id="msg_do_not_display_again" src="Älä näytä uudestaan" />
+  <string id="0xBD7DC5C6" src="Ei voitu asentaa.&#xA;Näille lisätiedoille ei löydetty sovellusta." />
+  <string id="0xF022D7C1" src="Jotta voit suorittaa tämän toimenpiteen, sinun on asetettava muistikortti tähän järjestelmään." />
+  <string id="0x1AC16F95" src="Tätä toimenpidettä ei voi suorittaa.&#xA;Muistikorttia ei ole asetettu." />
+  <string id="0x96F41016" src="PS Vita -kortti on poistettu." />
+  <string id="0xD9B20643" src="Seuraava sovellus suljetaan, jotta lisätiedot voidaan asentaa.&#xA;Haluatko jatkaa?" />
+  <string id="0x2118E71C" src="Nämä lisätiedot on jo asennettu.&#xA;Haluatko asentaa ne uudelleen?" />
+  <string id="msg_installing" src="Asennetaan..." />
+  <string id="msg_mc_full_variable_freespace" src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." />
+  <string id="msg_select_application_install" src="Valitse tähän järjestelmään asennettava sovellus." />
+  <string id="msg_wait" src="Odota hetki..." />
+</stringset>

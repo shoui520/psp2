@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_assign_buttons" src="分配键" />
+  <string id="msg_assign_buttons_info" src="设定本主机作为PS3™无线控制器时的按键。" />
+  <string id="msg_assign_buttons_type1_info" src="可使用与PS3™无线控制器的按键相同的操作方式设定本主机的按键。" />
+  <string id="msg_assign_buttons_type2_info" src="可使用与PS3™无线控制器的按键相同的操作方式设定本主机的按键。也可使用所显示的按键组合进行操作。" />
+  <string id="msg_assign_buttons_type3_info" src="可使用与PS3™无线控制器的按键相同的操作方式设定本主机的按键。此外还可使用背面触摸板代替L2/R2/L3/R3键。" />
+  <string id="msg_back" src="返回" />
+  <string id="msg_cancel_vb" src="取消" />
+  <string id="msg_change_connected_ps3" src="变更连接的PS3™" />
+  <string id="msg_connect_via_internet" src="通过互联网连接" />
+  <string id="msg_connect_via_private_network" src="于家中连接" />
+  <string id="msg_do_not_display_again" src="下次开始不予以显示" />
+  <string id="msg_error_connection_ps3_another_device" src="无法连接PS3™。&#xA;正有其他设备使用遥控操作连接PS3™。" />
+  <string id="msg_error_connection_ps3_remoteplay" src="无法连接PS3™。&#xA;请确认是否已在PS3™选择[网络] &gt; [遥控操作]。" />
+  <string id="msg_error_connection_ps3_signin" src="无法连接PS3™。&#xA;请确认是否已使用与本主机关联的账号，在PS3™上登陆PlayStation™Network。" />
+  <string id="msg_error_connection_ps3_signin_remoteplay" src="无法连接PS3™。&#xA;请确认是否已使用与本主机关联的账号，在PS3™上登陆PlayStation™Network，并且已在PS3™选择[网络] &gt; [遥控操作]。" />
+  <string id="msg_error_ps3_connect_timeout" src="无法在限定时间内连接PS3™。" />
+  <string id="msg_error_ps3_no_registration" src="本主机尚未添加到想要连接的PS3™。&#xA;请选择[设定] &gt; [变更连接的PS3™]，再次将本主机添加至PS3™。" />
+  <string id="0x7909D710" src="无法添加本主机。&#xA;可添加至PS3™的设备数量已达上限。" />
+  <string id="0x6FE8747C" src="无法添加本主机。&#xA;请操作PS3™进入[设定] &gt; [遥控操作设定] &gt; [添加设备]，确认是否已选择[PS Vita]，然后输入正确的编号。" />
+  <string id="msg_error_remoteplay_terminated_ps3" src="已切断与PS3™的遥控操作连接。" />
+  <string id="msg_error_update_ps3" src="需升级PS3™的系统软件。" />
+  <string id="msg_image_quality" src="图像质量" />
+  <string id="msg_image_quality_info" src="设定图像质量。如提高画质，由于所使用的网络环境的状态，有可能发生影像及声音的中断。" />
+  <string id="msg_minus1" src="-1" />
+  <string id="msg_next" src="继续" />
+  <string id="msg_no" src="否" />
+  <string id="msg_nrml" src="标准" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_plus1" src="+1" />
+  <string id="msg_register_vb" src="添加" />
+  <string id="msg_registered_remoteplay_preparation_private" src="添加完毕。&#xA;&#xA;开始进行遥控操作之前，请在PS3™选择[网络] &gt; [遥控操作]。" />
+  <string id="0x422319B9" src="已添加:" />
+  <string id="msg_registering" src="正在添加…&#xA;请稍等。" />
+  <string id="msg_remoteplay_connection_method_select" src="请选择遥控操作的连接方式。" />
+  <string id="msg_remoteplay_enter_number" src="请将显示在PS3™画面上的数字输入以下方框内，进行添加。" />
+  <string id="0x82475C8B" src="遥控操作是可供您使用本主机远距离操作PS3™的功能。" />
+  <string id="msg_remoteplay_need_registration_ps3_preperation" src="需先将本主机添加至PS3™。&#xA;请操作PS3™进入[设定] &gt; [遥控操作设定] &gt; [添加设备]，然后选择[PS Vita]。" />
+  <string id="0x96381593" src="遥控操作时，需使用本主机的按键。" />
+  <string id="msg_remoteplay_preparation_internet" src="若要进行遥控操作，需使用关联至本主机的账号，从PS3™登陆PlayStation™Network。&#xA;此外，请在PS3™选择[网络] &gt; [遥控操作]。&#xA;&#xA;若PS3™的[设定] &gt; [遥控操作设定] &gt; [遥控启动]设定为[开]，即使关闭PS3™的电源也可进行连接。" />
+  <string id="msg_remoteplay_preparation_private" src="若要进行遥控操作，需在PS3™选择[网络] &gt; [遥控操作]。&#xA;&#xA;若PS3™的[设定] &gt; [遥控操作设定] &gt; [遥控启动]设定为[开]，即使关闭PS3™的电源也可进行连接。" />
+  <string id="msg_remoteplay_ps3_preparation_overwrite" src="请在想要连接的PS3™上，进入[设定] &gt; [遥控操作设定] &gt; [添加设备]，然后选择[PS Vita]。" />
+  <string id="0x92C46A49" src="此键的功能与PS3™无线控制器的PS键相同。" />
+  <string id="msg_restore_application_settings_conf" src="应用程序的设定将恢复到初始状态。&#xA;确定要继续吗？" />
+  <string id="msg_restore_application_settings_info" src="若将设定初始化，应用程序的设定将恢复到初始状态。" />
+  <string id="msg_restore_settings" src="初始化设定" />
+  <string id="msg_restore_system" src="初始化本主机" />
+  <string id="msg_restore_system_info" src="若初始化本主机，设定将恢复到初始状态，主机内存中的所有数据将被删除。" />
+  <string id="msg_restore_vb" src="初始化" />
+  <string id="msg_restored" src="初始化完毕。" />
+  <string id="msg_settings" src="设定" />
+  <string id="msg_system_system_software_update_required" src="需升级本主机的系统软件。" />
+  <string id="msg_type" src="类型" />
+  <string id="msg_update_system_software" src="升级系统软件" />
+  <string id="msg_wait" src="请稍等…" />
+  <string id="msg_yes" src="是" />
+</stringset>

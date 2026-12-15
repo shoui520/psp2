@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="Tilføj e-mail-konto" />
+  <string id="msg_all" src="Alle" />
+  <string id="msg_assign_folders" src="Tildel mapper" />
+  <string id="msg_body_text" src="Brødtekst" />
+  <string id="msg_clear_all" src="Ryd alle" />
+  <string id="msg_delete_message_conf" src="De valgte meddelelser vil blive slettede." />
+  <string id="msg_deleting_notice" src="Sletter...&#xA;Fjern ikke hukommelseskortet eller sluk for systemet." />
+  <string id="msg_email_accounts" src="E-mail-konti" />
+  <string id="msg_error_delete_some_messages" src="Kunne ikke slette visse meddelelser." />
+  <string id="0x74B88089" src="Kan ikke indlæse flere meddelelser." />
+  <string id="msg_from" src="Fra" />
+  <string id="msg_inbox" src="Indbakke" />
+  <string id="msg_mail_drafts" src="Kladder" />
+  <string id="msg_mail_sent" src="Sendt" />
+  <string id="msg_mc" src="Hukommelseskort" />
+  <string id="msg_minutes_left_variable" src="%1 minutter tilbage" />
+  <string id="msg_move_to_inbox" src="Flyt til [Indbakke]" />
+  <string id="msg_no_email_account_add_email_account" src="Du kan sende og modtage e-mails på systemet.&#xA;Tilføj en e-mail-konto for at bruge e-mail-funktionen." />
+  <string id="msg_no_matching_results" src="Der er ingen resultater, der matcher." />
+  <string id="msg_no_message" src="Der er ingen meddelelser." />
+  <string id="0xA38F1291" src="Der er ingen meddelelser under afsending." />
+  <string id="0x2D833E2C" src="Der er ikke flere meddelelser." />
+  <string id="msg_outbox" src="Udbakke" />
+  <string id="msg_search" src="Søg" />
+  <string id="msg_seconds_left_variable" src="%1 sekunder tilbage" />
+  <string id="0x0A644EE1" src="Flyt til" />
+  <string id="msg_server" src="Server" />
+  <string id="msg_settings" src="Indstillinger" />
+  <string id="msg_subject" src="Emne" />
+  <string id="msg_to" src="Til" />
+  <string id="msg_trash" src="Papirkurv" />
+</stringset>

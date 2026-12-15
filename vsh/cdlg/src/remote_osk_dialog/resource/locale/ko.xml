@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_osk_enter" src="확정" />
+  <string id="msg_osk_go" src="실행" />
+  <string id="msg_search" src="검색" />
+  <string id="0x5B72C0D9" src="PS4™에 문자를 입력하는 경우 이 화면을 사용할 수 있습니다." />
+</stringset>

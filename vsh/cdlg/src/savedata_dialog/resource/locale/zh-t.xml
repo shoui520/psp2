@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_delete_conf" src="確定要取消刪除嗎？" />
+  <string id="msg_cancel_load_conf" src="確定要取消載入嗎？" />
+  <string id="msg_cancel_save_conf" src="確定要取消保存嗎？" />
+  <string id="msg_delete_completed" src="已刪除。" />
+  <string id="0x6E27AEA7" src="確定要刪除此保存資料嗎?" />
+  <string id="msg_details" src="詳細內容" />
+  <string id="0x168C16F5" src="無法繼續進行應用程式。&#xA;未插入記憶卡。" />
+  <string id="msg_error_no_saveddata" src="找不到保存資料。" />
+  <string id="0x1B884F44" src="找不到此應用程式可使用的保存資料。&#xA;要使用的保存資料若保存於PS Vita卡內，請選擇LiveArea™的&quot;匯入保存資料&quot;圖示。" />
+  <string id="0xF9106F83" src="無法保存。&#xA;記憶卡的可用容量不足。若要保存應用程式的進度，需準備%1以上的可用容量。&#xA;&#xA;若要準備可用容量，請按下PS按鈕暫停此應用程式，並刪除其他應用程式或內容。" />
+  <string id="0x1AC16F95" src="無法執行此操作。&#xA;未插入記憶卡。" />
+  <string id="msg_free_space" src="可用容量" />
+  <string id="msg_load" src="載入" />
+  <string id="msg_load_completed" src="已載入。" />
+  <string id="msg_loading" src="載入中……" />
+  <string id="0x5BCB9248" src="記憶卡的可用容量不足。&#xA;若要繼續執行應用程式，請準備%1以上的可用容量。&#xA;&#xA;請按下PS按鈕暫停此應用程式，並刪除其他應用程式或內容。" />
+  <string id="msg_name" src="名稱" />
+  <string id="msg_new_saveddata" src="新的保存資料" />
+  <string id="msg_save" src="保存" />
+  <string id="msg_save_completed" src="已保存。" />
+  <string id="msg_save_data_conf" src="確定要保存資料嗎？" />
+  <string id="msg_saving" src="保存中……" />
+  <string id="0x461CAB40" src="保存中……&#xA;請勿關閉電源或結束應用程式。" />
+  <string id="msg_size" src="檔案大小" />
+  <string id="msg_this_saveddata_load_conf" src="確定要載入此保存資料嗎？" />
+  <string id="msg_this_saveddata_overwrite_conf" src="確定要覆寫此保存資料嗎？" />
+  <string id="msg_updated" src="更新日" />
+  <string id="msg_value_none" src="-" />
+</stringset>

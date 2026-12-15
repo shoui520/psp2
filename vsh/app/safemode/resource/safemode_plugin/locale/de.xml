@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Akzeptieren" />
+  <string id="msg_back" src="Zurück" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Die Batterie ist fast leer.&#xA;Verbinde den Netzanschluss." />
+  <string id="0x341316A3" src="Die Batterie ist fast leer.&#xA;Verbinde den Netzanschluss, um die Batterie aufzuladen.&#xA;&#xA;Die Aktualisierung startet automatisch, wenn der Ladestatus dafür ausreicht." />
+  <string id="msg_cancel_vb" src="Abbrechen" />
+  <string id="0xA3B857E9" src="Schließe den Wireless-Controller über das USB-Kabel an und drücke dann die PS-Taste." />
+  <string id="msg_connect_pc_internet" src="Verbinde den PC mit dem Internet." />
+  <string id="0xBBBB4C20" src="Verbinde das PS3™-System mit dem Internet." />
+  <string id="0xF596DFBC" src="Verbinde dieses System über ein USB-Kabel mit einem PC." />
+  <string id="msg_connect_system_ps3_usb" src="Verbinde dieses System über ein USB-Kabel mit einem PS3™-System." />
+  <string id="0x08760540" src="Aktualisierungsdatei wird kopiert ..." />
+  <string id="msg_detailed_information_sce_site" src="Weitere Einzelheiten sind auf der Sony-Interactive-Entertainment-Website für die betreffende Region zu finden." />
+  <string id="0xBCF367FF" src="" />
+  <string id="0x52611FF8" src="" />
+  <string id="msg_enter" src="Eingabe" />
+  <string id="0xC7E36C83" src="Die Batterie ist fast leer.&#xA;Vor der Durchführung der Aktualisierung musst du den Netzanschluss anschließen und den Akku aufladen." />
+  <string id="0xEF8264A0" src="Verbindung mit dem PC gescheitert.&#xA;Die Datenbank für dieses System wird auf dem PC erstellt." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Verbindung mit dem PC gescheitert.&#xA;Bitte überprüfe, ob der Inhaltsmanager-Assistent auf dem PC ausgeführt wird.&#xA;Wird der Inhaltsmanager-Assistent ausgeführt, erscheint im Mitteilungsfeld ein Symbol." />
+  <string id="msg_error_connect_ps3" src="Verbindung mit dem PS3™-System gescheitert." />
+  <string id="msg_error_connect_server" src="Serververbindung gescheitert." />
+  <string id="0x65E8C179" src="Ein schwerer Fehler ist aufgetreten.&#xA;Bitte wende dich an die technische Unterstützung." />
+  <string id="msg_error_file_corrupted" src="Die Datei ist defekt." />
+  <string id="msg_error_find_update_file" src="Aktualisierungsdatei nicht gefunden." />
+  <string id="0x3D51E1F3" src="Keine Aktualisierungsdatei für Version %1 oder höher gefunden." />
+  <string id="0x97F5C722" src="Zugriff auf die PS Vita-Karte gescheitert." />
+  <string id="0x45CEF25C" src="Es ist keine PS Vita-Karte eingesteckt." />
+  <string id="msg_error_no_mc" src="Keine Speicherkarte eingesteckt." />
+  <string id="msg_error_occurred" src="Ein Fehler ist aufgetreten." />
+  <string id="msg_error_pc_disconnected" src="Die Verbindung mit dem PC wurde getrennt." />
+  <string id="msg_error_ps3_disconnected" src="Die Verbindung mit dem PS3™-System wurde getrennt." />
+  <string id="msg_error_server_connect_timeout" src="Herstellung der Verbindung mit dem Server aufgrund der Zeitbegrenzung gescheitert." />
+  <string id="msg_error_server_maintenance" src="Der Server ist derzeit zu Wartungszwecken offline." />
+  <string id="0xF91B07B7" src="Ein schwerer Fehler in der System-Software ist aufgetreten.&#xA;Dieses System wird neu gestartet." />
+  <string id="0x40A9F32D" src="Ein System-Softwarefehler ist aufgetreten.&#xA;Das System wurde im abgesicherten Modus gestartet.&#xA;&#xA;Um das Problem zu lösen, wähle bitte im nächsten Bildschirm eine Menüoption aus." />
+  <string id="msg_error_updatefile_wrong_region" src="Diese System-Software kann mit diesem System nicht verwendet werden." />
+  <string id="msg_format_mc" src="Speicherkarte formatieren" />
+  <string id="0xBFC9F606" src="Alle Daten auf der Speicherkarte werden gelöscht.&#xA;Möchtest du wirklich fortfahren?" />
+  <string id="0xC6EEDE60" src="Alle Daten auf den Speicherkarten (intern und austauschbar) werden gelöscht.&#xA;Möchtest du wirklich fortfahren?" />
+  <string id="0xA5B3C266" src="Formatiert ...&#xA;Bitte entferne die Speicherkarte nicht und schalte das System nicht aus." />
+  <string id="0x96F41016" src="Die PS Vita-Karte wurde entfernt." />
+  <string id="0x1B35862A" src="Du must die Endbenutzervereinbarung akzeptieren, um die Aktualisierung durchzuführen.&#xA;Möchtest du die Aktualisierung abbrechen?" />
+  <string id="msg_new_updatefile_found" src="Es ist eine neue Version der System-Software verfügbar." />
+  <string id="msg_next" src="Weiter" />
+  <string id="msg_no" src="Nein" />
+  <string id="msg_not_accept" src="Nicht akzeptieren" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_preparing" src="Bereitet vor ..." />
+  <string id="0x119D4699" src="Der Neuaufbau der Datenbank kann einige Stunden dauern.&#xA;Möchtest du wirklich fortfahren?" />
+  <string id="0x39497B68" src="Es wird eine PS Vita-Karte mit einer Aktualisierungsdatei auf Version %1 oder höher benötigt." />
+  <string id="msg_restore_system" src="Dieses System wiederherstellen" />
+  <string id="msg_restore_system_conf" src="Die Standardwerte der Einstellungen werden wiederhergestellt und alle Daten im Systemspeicher werden gelöscht.&#xA;Möchtest du wirklich fortfahren?" />
+  <string id="msg_restoring_notice" src="Wiederherstellung läuft ...&#xA;Bitte schalte das System nicht aus." />
+  <string id="msg_safe_mode" src="Sicherheitsmodus" />
+  <string id="0x206E7194" src="* Du musst die Tasten dieses Systems verwenden, um dieses Menü zu bedienen." />
+  <string id="msg_safemode_rebuild_database" src="Datenbank neu aufbauen" />
+  <string id="msg_safemode_restart_system" src="Dieses System neu starten" />
+  <string id="msg_system_update" src="System-Aktualisierung" />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="Möchtest du die System-Software aktualisieren?&#xA;&#xA;Schalte das System während der Installation nicht aus. Sonst könnte das System beschädigt werden.&#xA;Nach dem Start der Installation ist die Rückkehr zur vorherigen Version der System-Software nicht möglich." />
+  <string id="msg_update_gc" src="Von PS Vita-Karte aktualisieren" />
+  <string id="msg_update_latest_ver" src="Es ist bereits die aktuellste Version der System-Software installiert." />
+  <string id="msg_update_new_features" src="Neue Funktionen in Version %1" />
+  <string id="msg_update_pc" src="Über einen PC aktualisieren" />
+  <string id="msg_update_ps3" src="Über ein PS3™-System aktualisieren" />
+  <string id="msg_update_system_software" src="System-Software aktualisieren" />
+  <string id="msg_update_usb_storage" src="Von USB-Speichergerät aktualisieren" />
+  <string id="msg_update_usb_storage_guide" src="Verbinde ein USB-Speichergerät, das eine Aktualisierungsdatei für Version %1 oder später enthält.&#xA;Der Wireless-Controller kann entfernt werden.&#xA;Du kannst die Update-Datei von der Sony Interactive Entertainment-Website herunterladen." />
+  <string id="msg_update_vb" src="Aktualisieren" />
+  <string id="msg_version_variable" src="Version %1" />
+  <string id="msg_wait" src="Warte bitte ..." />
+  <string id="msg_yes" src="Ja" />
+</stringset>

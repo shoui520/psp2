@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_bold_text" src="太い文字" />
+  <string id="msg_acc_button_assign" src="ボタンの割り当て" />
+  <string id="msg_acc_button_assign_enable" src="ボタンの割り当てを有効にする" />
+  <string id="msg_acc_button_change" src="ボタンの割り当てを変更する" />
+  <string id="msg_acc_cancel_zoom" src="ズーム解除" />
+  <string id="msg_acc_contrast" src="ハイコントラスト" />
+  <string id="msg_acc_contrast_info" src="文字や背景の色を調整して、画面に表示されるものを見やすくします。" />
+  <string id="0x4876DD81" src="この機能を使えるのは、コントローラー1だけです。" />
+  <string id="msg_acc_invert_colors" src="色を反転する" />
+  <string id="msg_acc_larger_text" src="大きな文字" />
+  <string id="msg_acc_quick_menu" src="クイックメニューに追加する" />
+  <string id="msg_acc_quick_menu_info" src="PSボタンを押し続けると表示されるクイックメニューに、アクセシビリティの設定項目を追加します。" />
+  <string id="0x63A47EB9" src=" + :" />
+  <string id="msg_accessibility" src="アクセシビリティ" />
+  <string id="msg_advanced_settings" src="詳細設定" />
+  <string id="msg_black" src="黒" />
+  <string id="msg_blue" src="青" />
+  <string id="msg_cc_captions" src="キャプション" />
+  <string id="msg_cc_captions_background_color" src="背景の色" />
+  <string id="msg_cc_captions_background_opacity" src="背景の不透明度" />
+  <string id="msg_cc_captions_window_color" src="ウィンドウの色" />
+  <string id="msg_cc_captions_window_opacity" src="ウィンドウの不透明度" />
+  <string id="msg_cc_characters" src="文字" />
+  <string id="msg_cc_characters_color" src="色" />
+  <string id="msg_cc_characters_edge" src="輪郭" />
+  <string id="msg_cc_characters_edge_color" src="輪郭の色" />
+  <string id="msg_cc_characters_font" src="フォント" />
+  <string id="msg_cc_characters_opacity" src="不透明度" />
+  <string id="msg_cc_characters_size" src="サイズ" />
+  <string id="msg_cc_edge_depressed" src="沈み込んだ" />
+  <string id="msg_cc_edge_drop_shadowed" src="影付き" />
+  <string id="msg_cc_edge_none" src="なし" />
+  <string id="msg_cc_edge_raised" src="盛り上がった" />
+  <string id="msg_cc_edge_uniform" src="平面" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="0xD9C87BDD" src="設定を変更するために、使用中のすべてのアプリケーションを終了します。&#xA;よろしいですか？" />
+  <string id="msg_closed_captioning" src="クローズドキャプション" />
+  <string id="msg_confirm_kakutei" src="確定" />
+  <string id="msg_cyan" src="シアン" />
+  <string id="msg_display_cc_content_specified" src="コンテンツが指定したとおりにクローズドキャプションを表示する" />
+  <string id="0x9DEBE345" src="フォント %1" />
+  <string id="msg_green" src="緑" />
+  <string id="msg_magenta" src="マゼンタ" />
+  <string id="msg_move_vb" src="移動" />
+  <string id="msg_red" src="赤" />
+  <string id="msg_reset_vb" src="リセット" />
+  <string id="msg_show_closed_captioning" src="クローズドキャプションを表示する" />
+  <string id="msg_white" src="白" />
+  <string id="msg_yellow" src="黄" />
+  <string id="msg_zoom" src="ズーム" />
+</stringset>

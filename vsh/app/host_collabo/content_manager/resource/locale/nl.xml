@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="Je bent aangemeld op PlayStation™Network op het PS3™-systeem met de volgende account." />
+  <string id="msg_applications" src="Applicaties" />
+  <string id="msg_auto_upload" src="Automatisch uploaden van opgeslagen data" />
+  <string id="msg_auto_upload_info" src="De opgeslagen data worden eenmaal per dag automatisch geüpload naar de online opslag. Als er applicaties in gebruik zijn wanneer het systeem wordt verbonden met de online opslag, kunnen de opgeslagen data mogelijk niet worden geüpload.&#xA;Om deze functie te gebruiken, ga je naar het beginscherm en selecteer je [Instellingen] &gt; [PlayStation™Network] &gt; [Instellingen voor automatisch updaten], waarna je[Opgeslagen data uploaden naar de online opslag] aanzet." />
+  <string id="msg_backing_up" src="Bezig met het maken van een back-up...&#xA;Schakel het systeem niet uit en verwijder de USB-kabel en de geheugenkaart niet tijdens het maken van de back-up." />
+  <string id="0x536ED3E9" src="Bezig met het maken van een back-up...&#xA;Schakel het systeem niet uit en verwijder de geheugenkaart niet tijdens de back-up. Zorg er ook voor dat de verbinding van het systeem met het netwerk niet verbroken wordt." />
+  <string id="msg_backup" src="Back-up maken" />
+  <string id="0x8EA41287" src="Back-up voltooid." />
+  <string id="0x5985F47A" src="Back-up voltooid.&#xA;Sommige bestanden zijn beschadigd en er kan geen back-up van worden gemaakt." />
+  <string id="msg_backup_conf" src="Wil je een back-up maken van de opgeslagen data op de geheugenkaart en de systeemopslag van dit systeem naar het verbonden apparaat?" />
+  <string id="0x44106B8B" src="Kan geen back-upbestanden meer opslaan.&#xA;Het systeem zal het volgende bestand overschrijven.&#xA;Wil je doorgaan?" />
+  <string id="msg_backup_utility" src="Back-uphulpprogramma" />
+  <string id="0xAEC7C430" src="Maakt een back-up van de opgeslagen data op de geheugenkaart en de systeemopslag van dit systeem naar het verbonden apparaat. Als je het back-upbestand op een ander PS Vita-systeem of PS TV-systeem wilt herstellen, dan kan het gebruik van sommige content beperkt blijven. Raadpleeg de gebruikershandleiding voor details." />
+  <string id="msg_bg_copy_change_connecting_device" src="Als je het verbonden apparaat wijzigt, worden de kopieerbewerkingen die niet zijn afgerond, geannuleerd.&#xA;Wil je doorgaan?" />
+  <string id="0xC18A4F19" src="Herstellen voltooid." />
+  <string id="0xF0A5B781" src="Wil je het back-upbestand herstellen?&#xA;Als je het back-upbestand herstelt, wordt de geheugenkaart en de systeemopslag van dit systeem geformatteerd, en alle data zoals opgeslagen data, worden overschreven.&#xA;&#xA;Als je begint met herstellen, kun je niet meer terug. Schakel dit systeem niet uit en verwijder de USB-kabel en de geheugenkaart niet tijdens het herstellen. Door dit te doen, kun je dit systeem beschadigen." />
+  <string id="0x659237E2" src="Kies het back-upbestand om te herstellen." />
+  <string id="0xE5D08DD7" src="Wil je het back-upbestand herstellen?&#xA;Als je het back-upbestand herstelt, wordt de geheugenkaart en de systeemopslag van dit systeem geformatteerd, en alle data zoals opgeslagen data, worden overschreven.&#xA;&#xA;Als je begint met herstellen, kun je niet meer terug. Schakel dit systeem niet uit en verwijder de geheugenkaart niet tijdens het herstellen. Zorg er ook voor dat de verbinding van dit systeem met het netwerk niet verbroken wordt. Door dit te doen, kun je dit systeem beschadigen." />
+  <string id="0xD0873A61" src="Bezig met herstellen...&#xA;Schakel het systeem niet uit en verwijder de USB-kabel en de geheugenkaart niet tijdens het herstellen." />
+  <string id="0xAAE791B5" src="Bezig met herstellen...&#xA;Schakel het systeem niet uit en verwijder de geheugenkaart niet tijdens het herstellen. Zorg er ook voor dat de verbinding van het systeem met het netwerk niet verbroken wordt." />
+  <string id="0x9F0E1923" src="Wil je het maken van een back-up annuleren?" />
+  <string id="0x699CB777" src="Wil je het herstellen annuleren?" />
+  <string id="msg_change_vb" src="Wijzigen" />
+  <string id="msg_clear_all" src="Alles wissen" />
+  <string id="msg_close_applications_conf" src="Het systeem zal alle applicaties, die in gebruik zijn, sluiten.&#xA;Wil je doorgaan?" />
+  <string id="msg_connect_pc" src="Verbinden met een PC" />
+  <string id="msg_connect_ps3" src="Verbinden met een PS3™-systeem" />
+  <string id="msg_connect_system_ps3_usb" src="Verbind dit systeem met een PS3™-systeem via een USB-kabel." />
+  <string id="msg_connected_device" src="Verbonden apparaat" />
+  <string id="msg_content_manager" src="Content manager" />
+  <string id="msg_copy_content" src="Content kopiëren" />
+  <string id="0x30BF6EE7" src="Draag content zoals applicaties of opgeslagen data over door dit systeem te verbinden met een apparaat. Je kunt ook een back-up maken van data op de geheugenkaart en in de systeemopslag." />
+  <string id="msg_copy_saved_data" src="Opgeslagen data kopiëren" />
+  <string id="0xA988949E" src="Wil je het back-upbestand verwijderen?" />
+  <string id="msg_delete_backup_files" src="Back-upbestanden verwijderen" />
+  <string id="0xD3390D86" src="De geselecteerde back-upbestanden worden verwijderd." />
+  <string id="0x42BB2495" src="Vrije ruimte op het apparaat" />
+  <string id="msg_email" src="E-mail" />
+  <string id="0xCA5D7A4B" src="Kan geen back-up maken van de data." />
+  <string id="0x1757778A" src="Kan geen back-up maken van de data.&#xA;Er is een limiet op de bestandsgrootte die kan worden opgeslagen op de aangesloten opslagmedia." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Het batterij niveau is laag.&#xA;Het wordt aangeraden dat je de AC-adapter verbindt en de batterij oplaadt voordat je deze bewerking uitvoert." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x4C221479" src="Kan niet met het opslagen medium van de PC verbinden." />
+  <string id="msg_error_content_manager_connect_pc_internet" src="Je moet de PC met het internet verbinden om Content manager te gebruiken." />
+  <string id="msg_error_content_manager_connect_ps3_internet" src="Je moet het PS3™-systeem met internet verbinden om Content manager te gebruiken." />
+  <string id="msg_error_copy_file_readonly" src="Deze map is alleen-lezen." />
+  <string id="msg_error_delete_some_backup_files" src="Sommige back-upbestanden konden niet worden verwijderd." />
+  <string id="msg_error_history" src="Foutgeschiedenis" />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="0x5197ACEA" src="Je hebt een geheugenkaart nodig om deze applicatie te gebruiken." />
+  <string id="0x7398FC27" src="Het wachtwoord is incorrect." />
+  <string id="msg_error_pc_full" src="Er is onvoldoende vrije ruimte op de PC." />
+  <string id="msg_error_ps3_full" src="Er is onvoldoende vrije ruimte op het PS3™-systeem." />
+  <string id="0x77F8EA0D" src="Kan het back-upbestand niet herstellen." />
+  <string id="0x2573F4EE" src="Bestandsgrootte" />
+  <string id="msg_free_space" src="Vrije ruimte" />
+  <string id="0xF9149E84" src="Content op geheugenkaart beheren" />
+  <string id="0xA7D9E261" src="Verifieer de hoeveelheid vrije ruimte op de geheugenkaart en verwijder content die niet meer nodig is zoals applicaties of opgeslagen data." />
+  <string id="msg_mc_full" src="Er is onvoldoende vrije ruimte op de geheugenkaart." />
+  <string id="msg_minutes_left_variable" src="%1 minuten resterend" />
+  <string id="msg_music" src="Muziek" />
+  <string id="msg_name" src="Naam" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="msg_next" src="Volgende" />
+  <string id="0x7621820D" src="Er zijn geen back-up bestanden." />
+  <string id="msg_online_storage" src="Online opslag" />
+  <string id="msg_other" src="Andere" />
+  <string id="msg_pc" src="PC" />
+  <string id="0x3AB23104" src="PC → Dit systeem" />
+  <string id="msg_photo" src="Foto" />
+  <string id="0x75BC4D56" src="PS Vita-systeem" />
+  <string id="0x7A7A76A2" src="PS TV-systeem" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™-systeem" />
+  <string id="msg_ps3_signed_out_psn" src="Je bent afgemeld bij PlayStation™Network op het PS3™-systeem." />
+  <string id="0xD1B68A06" src="PS3™-systeem → Dit systeem" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/andere" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_restart_system" src="Dit systeem wordt opnieuw gestart." />
+  <string id="msg_restore" src="Herstellen" />
+  <string id="0xE1B8E5D3" src="Het systeem is hersteld van de back-upgegevens, maar sommige content voor de volgende applicaties kon niet worden hersteld." />
+  <string id="msg_saveddata" src="Opgeslagen data" />
+  <string id="msg_seconds_left_variable" src="%1 seconden resterend" />
+  <string id="0x093BE117" src="Selecteer opgeslagen data" />
+  <string id="msg_signin_id" src="Aanmeldings-ID" />
+  <string id="msg_size" src="Grootte" />
+  <string id="msg_store_video" src="Video" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="Dit systeem → PC" />
+  <string id="0x0AD0C22F" src="Dit systeem → PS3™-systeem" />
+  <string id="0x75CA6EFC" src="Systeemgebruik" />
+  <string id="0xE809CC07" src="Downloadgebruik" />
+  <string id="msg_theme" src="Thema" />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0xE1E984D7" src="Er is trofee-informatie die niet is opgeslagen op de server. Van de trofee-informatie kan geen back-up worden gemaakt.&#xA;Het wordt aangeraden dat je je trofee-informatie synchroniseert met de server in [Trofeeën]." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="0x721C5EFE" src="Om deze functie te gebruiken, ga je naar [Instellingen] &gt; [PlayStation™Network] &gt; [Instellingen voor automatisch updaten] op het beginscherm, waarna je [Opgeslagen data uploaden naar de online opslag] aanzet." />
+</stringset>

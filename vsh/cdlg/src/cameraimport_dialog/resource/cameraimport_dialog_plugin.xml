@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="photocam_plugin" version="0.1" type="normal">
+  <pagetable>
+    <page id="0xDDC04996">
+      <plane id="plane_camera_body" style="0x3CC531E0">
+        <layout_hint id="type1" pos="0, 0, 0" size="960, 544, 0" alpha="1" />
+        <plane id="plane_camera_shutter" style="0x2DC705F7">
+          <layout_hint id="type1" pos="0, 0, 0" size="960, 544, 0" alpha="1" />
+        </plane>
+        <plane id="0x683D571C" style="0x2DC705F7">
+          <layout_hint id="type1" pos="0, 0, 0" size="960, 544, 0" alpha="1" />
+          <button id="0xCF5B7B74" style="0x4B29DFF8" sound="0x980B77E4">
+            <layout_hint id="type1" pos="421, 82, 0" size="80, 80, 0" alpha="1" />
+          </button>
+          <button id="0x0E604636" style="0x43E9D4C0" sound="0x980B77E4">
+            <layout_hint id="type1" pos="-421, 82, 0" size="80, 80, 0" alpha="1" />
+          </button>
+          <image_button id="button_camera_shutter" style="style_button_camera_shutter">
+            <layout_hint id="type1" pos="421, -214, 0" size="110, 110, 0" alpha="1" />
+            <focus_hint focus_shape="4" focus_size="108, 108, 0" />
+          </image_button>
+        </plane>
+      </plane>
+    </page>
+  </pagetable>
+  <soundindextable>
+    <sound_button id="0x980B77E4" decide="_common_snd01" />
+    <sound_image_button id="0x5A7A5942" decide="_common_snd01" />
+    <sound_button id="0xB00F8385" decide="_common_snd01" />
+    <sound_button id="0xC58DFD1E" decide="_common_snd02" />
+  </soundindextable>
+  <stringtable>
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <styletable>
+    <style_plane id="0x2DC705F7" color="0, 0, 0, 0" planeobj="planeobj">
+      <planeobj id="planeobj" />
+    </style_plane>
+    <style_plane id="0xF8C44797" color="1, 1, 1, 1" planeobj="planeobj">
+      <planeobj id="planeobj" />
+    </style_plane>
+    <style_plane id="0x3CC531E0" color="0, 0, 0, 1" planeobj="planeobj">
+      <planeobj id="planeobj" />
+    </style_plane>
+    <style_button id="0xAB7F39F5" color="1, 1, 1, 1" bg_obj="image_obj" glow_obj="glow_obj">
+      <planeobj id="image_obj" />
+      <planeobj id="glow_obj" blend="1" scale_mode_x="2" scale_mode_y="2" scale_value="128, 128" texture0="_common_texture_icon_glow" />
+    </style_button>
+    <style_button id="0x4B29DFF8" color="1, 1, 1, 1" bg_obj="image_obj" glow_obj="glow_obj">
+      <planeobj id="image_obj" texture0="0x31B4AE3D" />
+      <planeobj id="glow_obj" blend="1" scale_mode_x="2" scale_mode_y="2" scale_value="128, 128" texture0="_common_texture_icon_glow" />
+    </style_button>
+    <style_button id="0x43E9D4C0" color="1, 1, 1, 1" bg_obj="image_obj" glow_obj="glow_obj">
+      <planeobj id="image_obj" texture0="0x9F6E5826" />
+      <planeobj id="glow_obj" blend="1" scale_mode_x="2" scale_mode_y="2" scale_value="128, 128" texture0="_common_texture_icon_glow" />
+    </style_button>
+    <style_image_button id="style_button_camera_shutter" color="1, 1, 1, 1" bg_obj="bg_obj" glow_obj="glow_obj" image_obj="image_obj" layout_type_x="0" layout_type_y="0">
+      <planeobj id="bg_obj" scale_mode_x="0" scale_mode_y="0" texture0="tex_button_camera_shutter_base" />
+      <planeobj id="image_obj" scale_mode_x="1" scale_mode_y="1" texture0="tex_button_camera_shutter_icon" />
+      <planeobj id="glow_obj" blend="1" texture0="tex_none" />
+    </style_image_button>
+    <style_box id="0x86FF894A" color="1, 1, 1, 1" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="tex_dialogue_popup" />
+    </style_box>
+    <style_text id="0x7FF1FCED" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" align_y="1" bold="0" ellipsis="0" font_size="28" kinsoku="1" line_pitch="40" shadow="0" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_image_button id="0x7BD670E0" color="1, 1, 1, 1" bg_obj="bg_obj" glow_obj="glow_obj" image_obj="image_obj" layout_type_x="0" layout_type_y="0">
+      <planeobj id="bg_obj" scale_mode_x="0" scale_mode_y="0" texture0="0xD464DF2F" />
+      <planeobj id="image_obj" scale_mode_x="2" scale_mode_y="2" />
+      <planeobj id="glow_obj" blend="1" scale_mode_x="2" scale_mode_y="2" texture0="0x312DF92F" />
+    </style_image_button>
+    <style_plane id="0x62F2D9B2" color="1, 1, 1, 1" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="0x6918A459" />
+    </style_plane>
+    <style_text id="0xED585768" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" align_y="2" bold="0" ellipsis="1" font_size="28" kinsoku="1" line_pitch="40" shadow="0" text_align="0" word_wrap="0" />
+    </style_text>
+    <style_button id="0x588975D2" adjust_min_size="146, 46" bg_obj="bg_obj" bottom_margin="0" glow_obj="glow_obj" label_obj="label_obj" left_margin="20" right_margin="20" top_margin="0">
+      <planeobj id="bg_obj" texture0="_common_texture_button" />
+      <textobj id="label_obj" align_x="1" align_y="1" adjust_x="1" adjust_y="1" bold="1" font_size="28" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+    </style_button>
+  </styletable>
+  <templatetable>
+    <template id="0x78FA2F9D">
+      <plane_button id="0xF0A5BCEA" style="_common_style_close_button" sound="_common_sound_plane_button_back">
+        <layout_hint pos="-448, 240" size="46, 46" alpha="1" />
+      </plane_button>
+    </template>
+    <template id="0x39AE4D2D">
+      <plane id="0xBB89B6B6" style="0x62F2D9B2">
+        <layout_hint pos="0, -272" size="960, 128" align="0, 1, 0" />
+        <text id="0x29061C94" style="0xED585768" label="0x8D5A87E3">
+          <layout_hint pos="0, 20" size="0, 0" align="0, 1, 0" adjust="2, 2" />
+        </text>
+        <button id="0x757D2C51" style="0x588975D2" sound="0xC58DFD1E" label="msg_no">
+          <layout_hint pos="-471, -32" size="0, 46" align="1, 0, 0" adjust="2, 0, 0" />
+        </button>
+        <button id="0xF78AE0C1" style="0x588975D2" sound="0xB00F8385" label="msg_yes">
+          <layout_hint pos="471, -32" size="0, 46" align="2, 0, 0" adjust="2, 0, 0" />
+        </button>
+      </plane>
+    </template>
+  </templatetable>
+  <texturetable>
+    <texture id="tex_dialogue_popup" type="texture/gim" src="texture/tex_dialogue_popup.gim" compress="on" div_mode="3x3" div_ratio_h="0.49" div_ratio_v="0.49" margin_h="12, 12" margin_v="12, 12" />
+    <texture id="0x31B4AE3D" type="texture/gim" src="texture/0x31B4AE3D.gim" compress="on" />
+    <texture id="0x9F6E5826" type="texture/gim" src="texture/0x9F6E5826.gim" compress="on" />
+    <texture id="tex_button_camera_shutter_base" type="texture/gim" src="texture/tex_button_camera_shutter_base.gim" compress="on" />
+    <texture id="tex_button_camera_shutter_icon" type="texture/gim" src="texture/tex_button_camera_shutter_icon.gim" compress="on" />
+    <texture id="tex_button_camera_shutter_push" type="texture/gim" src="texture/tex_button_camera_shutter_push.gim" compress="on" />
+    <texture id="tex_none" type="texture/gim" src="texture/tex_none.gim" compress="on" />
+    <texture id="0x6918A459" type="texture/gim" src="texture/0x6918A459.gim" compress="on" div_mode="3x3" div_ratio_h="0.47" />
+  </texturetable>
+</resource>

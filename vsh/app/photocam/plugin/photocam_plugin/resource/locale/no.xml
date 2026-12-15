@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Alle" />
+  <string id="msg_application" src="Program" />
+  <string id="msg_bg_copy_change_connecting_device" src="Hvis du bytter den tilkoblede enheten, vil kopiering, som ikke er fullført, bli avbrutt.&#xA;Vil du fortsette?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="Kan ikke kopiere i bakgrunnen nå." />
+  <string id="0x19C3F1EE" src="Hvis en fil synes å være den samme som en fil på kopieringsdestinasjonen, blir den hoppet over." />
+  <string id="msg_bg_copy_start" src="Kopiering vil bli utført i bakgrunnen." />
+  <string id="msg_by_month" src="Etter måned" />
+  <string id="msg_camera" src="Kamera" />
+  <string id="msg_camera_images" src="Kamerabilder" />
+  <string id="msg_cancel_copy_conf" src="Vil du avbryte kopieringen?" />
+  <string id="msg_cancel_delete_conf" src="Vil du avbryte slettingen?" />
+  <string id="msg_change_device" src="Endre enhet" />
+  <string id="msg_change_vb" src="Endre" />
+  <string id="msg_clear_all" src="Slett alle" />
+  <string id="msg_connect_ps3_pc" src="Du må koble til et PS3™-system eller en PC." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_to_device" src="Koble til enhet" />
+  <string id="msg_copy_in_background" src="Kopier i bakgrunnen" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="De valgte innholdselementene vil bli kopiert til dette systemets minnekort." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="De valgte innholdselementene vil bli kopiert til PC-en." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="De valgte innholdselementene vil bli kopiert til PS3™-systemet." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="De valgte spillelistene vil bli kopiert til dette systemets minnekort." />
+  <string id="0x8E372052" src="For å spille en video, må du kopiere den til dette systemet." />
+  <string id="msg_delete_playlist_conf" src="De utvalgte spillelistene vil bli slettet." />
+  <string id="msg_delete_selected_items_conf" src="De valgte innholdselementene vil bli slettet." />
+  <string id="msg_delete_this_content_conf" src="Dette innholdet vil bli slettet." />
+  <string id="msg_edit_name" src="Rediger navn" />
+  <string id="msg_enter_passcode_media_forwarding" src="Tast inn sikkerhetskoden for å tillate medievideresending for PS TV-systemet." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="Batterinivået er lavt.&#xA;Det anbefales at du kobler til en AC-adapter og lader batteriet før du utfører denne operasjonen.&#xA;Vil du fortsette med denne operasjonen?" />
+  <string id="msg_error_connect_device" src="Kunne ikke koble til enheten." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Innholdsadministrator] before you perform this operation." />
+  <string id="0x23F0DAB8" src="Kunne ikke koble til PC-en." />
+  <string id="msg_error_connect_pc_start_content_manager" src="Kunne ikke koble til PC-en.&#xA;Kontroller at du ikke kan koble til PC ved bruk av [Innholdsadministrator] før du utfører denne operasjonen." />
+  <string id="0x4C221479" src="Kunne ikke koble til PC-ens lagringsmedia." />
+  <string id="msg_error_connect_ps3" src="Kunne ikke koble til PS3™-systemet." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="Kunne ikke koble til PS3™-systemet.&#xA;Kontroller at du ikke kan koble til PS3™-systemet ved bruk av [Innholdsadministrator] før du utfører denne operasjonen." />
+  <string id="msg_error_connection_systemtv_disconnect" src="Tilkoblingen til PS TV-systemet er brutt." />
+  <string id="msg_error_copy_content_prohibited" src="Kan ikke kopiere dette innholdet." />
+  <string id="msg_error_copy_content_readonly" src="Dette innholdet er skrivebeskyttet." />
+  <string id="msg_error_copy_file_readonly" src="Denne mappen er skrivebeskyttet." />
+  <string id="msg_error_copy_select_variable_content_items" src="Du kan kun velge opptil %1 innholdselementer på en gang." />
+  <string id="msg_error_copy_some_content_items" src="Kunne ikke kopiere enkelte innholdselementer." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="Kan ikke kopiere deler av disse innholdselementene." />
+  <string id="msg_error_db_over" src="Kan ikke kopiere.&#xA;Maksimalt antall innholdselementer du kan lagre i [%1] vil bli overskredet." />
+  <string id="msg_error_delete_some_content_items" src="Kunne ikke slette enkelte innholdselementer." />
+  <string id="msg_error_delete_some_playlists" src="Kunne ikke slette enkelte spillelister." />
+  <string id="0xD0F637B3" src="Kunne ikke slette dette innholdet." />
+  <string id="0x5E0A21CE" src="[Deaktiver mikrofon] er på." />
+  <string id="msg_error_low_system_memory" src="Lite arbeidsminne er ledig." />
+  <string id="0xC1DD3600" src="Får ikke tilgang til minnekortet." />
+  <string id="0x4BB08AF0" src="Kan ikke spille inn videoen.&#xA;Du er i en gruppe som bruker [Gruppe]." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x9A23A9ED" src="Det finnes ingen innholdselementer som kan kopieres." />
+  <string id="msg_error_no_mc" src="Det er ikke satt inn noe minnekort." />
+  <string id="0x0937BB56" src="Du må ha et minnekort for å bruke dette programmet.&#xA;Med et minnekort kan du ta bilder ved bruk av kameraet i dette systemet og importere bilder fra et PS3™-system eller en PC." />
+  <string id="msg_error_no_systemtv_found" src="Kan ikke finne et PS TV-system." />
+  <string id="0x1F2B913E" src="Kunne ikke hente posisjonsdata.&#xA;Koble dette systemet til Internett og velg deretter [Prøv på nytt].&#xA;&#xA;Posisjonsdata kan ikke hentes i områder uten Wi-Fi-baserte posisjonstjenester." />
+  <string id="0xA249FC93" src="Kunne ikke hente posisjonsdata.&#xA;Koble dette systemet til Internett eller gå utendørs der forstyrrelsene vil være minimale, og velg deretter [Prøv på nytt].&#xA;Det kan ta flere minutter å hente posisjonsdata uten en internett-tilkobling." />
+  <string id="msg_error_passcode_incorrect" src="Feil sikkerhetskode." />
+  <string id="msg_error_pc_full" src="Det er ikke nok ledig plass på PC-en." />
+  <string id="msg_error_pc_full_variable_freespace" src="Det er ikke nok ledig plass på PC-en.&#xA;Minst %1 mer plass er nødvendig." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Lagringsmedia på PC-en har blitt frakoblet." />
+  <string id="msg_error_play_this_image" src="Kan ikke vise dette bildet." />
+  <string id="msg_error_ps3_full" src="Det er ikke nok ledig plass på PS3™-systemet." />
+  <string id="msg_error_ps3_full_variable_freespace" src="Det er ikke nok ledig plass på PS3™-systemet.&#xA;Minst %1 mer plass er nødvendig." />
+  <string id="0x860651D7" src="En mappe med samme navn eksisterer allerede." />
+  <string id="msg_error_save_content_db_over" src="Du kan ikke lagre flere innholdselementer i [%1]." />
+  <string id="0x640EE6A7" src="Kunne ikke lagre bildet." />
+  <string id="0xA8EC7AD5" src="Kunne ikke lagre videoen." />
+  <string id="0xBEF4B7A4" src="Denne funksjonen er midlertidig utilgjengelig.&#xA;Mediene spilles av på PS TV-systemet." />
+  <string id="msg_error_transport_play" src="Kunne ikke spilles av på PS TV-systemet." />
+  <string id="msg_error_transport_play_application_in_use" src="Kunne ikke spilles av på PS TV-systemet.&#xA;Et program er i bruk på PS TV-systemet." />
+  <string id="0xA9AACF57" src="Kunne ikke spilles av på PS TV-systemet.&#xA;Det er ikke nok ledig plass på PS TV-systemet." />
+  <string id="msg_error_transport_update_system_software_necessary" src="Du må oppdatere systemprogramvaren til PS TV-systemet." />
+  <string id="msg_error_unsupported_file" src="Denne filen er ikke kompatibel med dette systemet." />
+  <string id="msg_error_video_recording_stopped" src="Videoinnspilling er stoppet." />
+  <string id="0x1F20582E" src="Videoinnspilling er stoppet.&#xA;Du kan kun spille inn opp til %1 minutter med video." />
+  <string id="msg_fast" src="Hurtig" />
+  <string id="msg_folders" src="Mapper" />
+  <string id="msg_gallery" src="Galleri" />
+  <string id="0xDF706CAA" src="Du kan endre denne innstillingen ved å gå til hjem-skjermen og velge [Innstillinger] &gt; [Posisjonsdata]." />
+  <string id="0x7EBE715A" src="For å hente posisjonsdata, må du gå til hjem-skjermen og velge [Innstillinger] &gt; [Nettverk] &gt; [Wi-Fi-innstillinger] og deretter slå på [Wi-Fi]." />
+  <string id="0xC0C88A6D" src="Finn i PlayStation®Store" />
+  <string id="msg_mc_full" src="Det er ikke nok ledig plass på minnekortet." />
+  <string id="msg_mc_full_variable_freespace" src="Det er ikke nok ledig plass på minnekortet.&#xA;Minst %1 mer plass er nødvendig." />
+  <string id="msg_minutes_left_variable" src="%1 minutter gjenstår" />
+  <string id="msg_mmyyyy_apr_variable" src="Apr %1" />
+  <string id="msg_mmyyyy_aug_variable" src="Aug %1" />
+  <string id="msg_mmyyyy_dec_variable" src="Des %1" />
+  <string id="msg_mmyyyy_feb_variable" src="Feb %1" />
+  <string id="msg_mmyyyy_jan_variable" src="Jan %1" />
+  <string id="msg_mmyyyy_jul_variable" src="Jul %1" />
+  <string id="msg_mmyyyy_jun_variable" src="Jun %1" />
+  <string id="msg_mmyyyy_mar_variable" src="Mar %1" />
+  <string id="msg_mmyyyy_may_variable" src="Mai %1" />
+  <string id="msg_mmyyyy_nov_variable" src="Nov %1" />
+  <string id="msg_mmyyyy_oct_variable" src="Okt %1" />
+  <string id="msg_mmyyyy_sep_variable" src="Sep %1" />
+  <string id="msg_mobile_network" src="Mobilt nettverk" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="Du kan kopiere innhold fra et PS3™-system eller en PC ved bruk av [Innholdsadministrator]." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="Du kan kopiere innhold fra en PC ved bruk av [Innholdsadministrator]." />
+  <string id="msg_no_images" src="Det er ingen bilder." />
+  <string id="msg_no_playlists" src="Det er ingen spillelister." />
+  <string id="0xA0455A38" src="Du kan ta et skjermbilde ved å trykke på PS-knappen og START-knappen samtidig." />
+  <string id="msg_none" src="Ingen" />
+  <string id="msg_nrml" src="Normal" />
+  <string id="msg_obtaining_location_data" src="Henter posisjonsdata...&#xA;Vennligst vent." />
+  <string id="msg_other" src="Annet" />
+  <string id="msg_panoramic_camera" src="Panoramakamera" />
+  <string id="msg_pc" src="PC" />
+  <string id="msg_photos" src="Bilder" />
+  <string id="0x73360D7F" src="Du kan lagre posisjonsdata for bildene du tar.&#xA;Vil du tillate at dette programmet bruker posisjonsdata?" />
+  <string id="0x67E1BE95" src="Mediene spilles av på PS TV-systemet." />
+  <string id="msg_playlists" src="Spillelister" />
+  <string id="msg_ps3" src="PS3™-system" />
+  <string id="0xE96EF50C" src="Foto" />
+  <string id="msg_refresh_vb" src="Forny" />
+  <string id="msg_retry_vb" src="Prøv på nytt" />
+  <string id="msg_rotate_screen_automatically" src="Roter skjermen automatisk" />
+  <string id="msg_same_file_exists" src="Disse filene synes å være like." />
+  <string id="msg_saving_pls_wait" src="Lagrer...&#xA;Vennligst vent." />
+  <string id="msg_screenshot" src="Skjermbilde" />
+  <string id="msg_seconds_left_variable" src="%1 sekunder gjenstår" />
+  <string id="msg_send_by_email" src="Send via e-post" />
+  <string id="0xCE463E1E" src="Send via [Meldinger]" />
+  <string id="msg_sepia" src="Sepia" />
+  <string id="msg_set_as_start_screen" src="Konfigurert som startskjerm." />
+  <string id="msg_settings" src="Innstillinger" />
+  <string id="msg_slide" src="Lysbilde" />
+  <string id="msg_slideshow_speed" src="Lysbildefremvisningshastighet" />
+  <string id="msg_slideshow_style" src="Lysbildefremvisningsstil" />
+  <string id="msg_slow" src="Langsom" />
+  <string id="msg_sort" src="Sorter" />
+  <string id="msg_start_content_manager" src="Start [Innholdsadministrator]" />
+  <string id="msg_toy_camera" src="Lekekamera" />
+  <string id="0x6DFB625B" src="Tilpass og lagre" />
+  <string id="msg_unknown" src="Ukjent" />
+  <string id="msg_use_as_start_screen" src="Bruk som startskjerm" />
+  <string id="msg_vivid" src="Sterke farger" />
+  <string id="msg_wait" src="Vennligst vent..." />
+</stringset>

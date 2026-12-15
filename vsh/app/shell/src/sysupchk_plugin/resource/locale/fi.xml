@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xE279F399" src="Nykyinen versio:" />
+  <string id="msg_system_software_update_required" src="Sinun on päivitettävä käyttöjärjestelmä." />
+  <string id="0x6B6BD4E3" src="Sinun on päivitettävä käyttöjärjestelmä versioon %1 tai uudempaan versioon." />
+  <string id="msg_system_system_software_update_required" src="Sinun on päivitettävä tämän järjestelmän käyttöjärjestelmä." />
+  <string id="msg_update_system_software" src="Päivitä käyttöjärjestelmä" />
+</stringset>

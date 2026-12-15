@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Tilgængelighed" />
+  <string id="msg_accessories" src="Tilbehør" />
+  <string id="msg_back" src="Tilbage" />
+  <string id="msg_clear_learning_dictionary" src="Ryd indlæringsordbog" />
+  <string id="msg_clear_learning_dictionary_conf" src="Hvis du rydder indlæringsordbogen, vil ord, som blev tilføjede automatisk af systemet mens du taster, blive slettede." />
+  <string id="msg_clear_vb" src="Ryd" />
+  <string id="msg_close_applications_conf" src="Systemet vil lukke alle programmer, der er i brug.&#xA;Ønsker du at fortsætte?" />
+  <string id="msg_date_time" src="Dato og tid" />
+  <string id="0xE42FC6C5" src="Deaktivering udført." />
+  <string id="msg_error_clear_learning_dictionary" src="Kunne ikke rydde indlæringsordbogen." />
+  <string id="msg_error_format" src="Kunne ikke formatere." />
+  <string id="0xD74FBAA8" src="Kunne ikke formatere.&#xA;Systemet genstartes." />
+  <string id="msg_error_no_mc" src="Intet hukommelseskort er indsat." />
+  <string id="msg_error_restore" src="Kunne ikke gendanne." />
+  <string id="msg_format_mc" src="Formater et hukommelseskort" />
+  <string id="0xBFC9F606" src="Alle data på hukommelseskortet vil blive slettet.&#xA;Er du sikker på, at du ønsker at fortsætte?" />
+  <string id="0x5246DD9E" src="Hvis du formaterer et hukommelseskort, vil alle data på hukommelseskortet blive slettet." />
+  <string id="msg_format_restore" src="Format" />
+  <string id="msg_format_vb" src="Format" />
+  <string id="0xDBCD0C43" src="Formatering udført.&#xA;Systemet genstartes." />
+  <string id="0xA5B3C266" src="Formaterer...&#xA;Fjern ikke hukommelseskortet eller sluk for systemet." />
+  <string id="msg_home_screen" src="Hjemmeskærm" />
+  <string id="msg_internal_memory_card" src="Internt hukommelseskort" />
+  <string id="msg_language" src="Sprog" />
+  <string id="msg_learning_dictionary_cleared" src="Indlæringsordbogen er ryddet." />
+  <string id="msg_location_data" src="Positionsdata" />
+  <string id="msg_network" src="Netværk" />
+  <string id="msg_next" src="Næste" />
+  <string id="msg_notifications" src="Meddelelsen" />
+  <string id="msg_parental_controls" src="Forældrekontrol" />
+  <string id="msg_pc_security" src="Sikkerhed" />
+  <string id="msg_power_saving_settings" src="Strømspareindstillinger" />
+  <string id="0x796596DB" src="Flytbart hukommelseskort" />
+  <string id="msg_restart_system" src="Systemet genstartes." />
+  <string id="msg_restore_settings" src="Gendan indstillinger" />
+  <string id="msg_restore_settings_conf" src="Indstillingerne bliver ændrede til standardværdier.&#xA;Er du sikker på, at du ønsker at fortsætte?" />
+  <string id="msg_restore_settings_info" src="Hvis du gendanner indstillinger, vil følgende indstillinger blive ændrede til standardværdier." />
+  <string id="msg_restore_system" src="Gendan systemet" />
+  <string id="msg_restore_system_conf" src="Indstillinger bliver gendannede til standardværdier og alle data i systemlageret bliver slettede.&#xA;Er du sikker på, at du ønsker at fortsætte?" />
+  <string id="0x36194D69" src="Systemet er blevet aktiveret med en Sony Entertainment Network konto. Hvis du gendanner systemet, vil du ikke kunne deaktivere det senere.&#xA;&#xA;Ønsker du at deaktivere systemet inden gendanning?" />
+  <string id="msg_restore_system_info" src="Hvis du gendanner systemet, bliver indstillingerne gendannede til standardværdier og alle data i systemlageret bliver slettede." />
+  <string id="msg_restore_vb" src="Gendan" />
+  <string id="0x635CAC6F" src="Gendanning udført.&#xA;Ønsker du også at formatere hukommelseskortet?" />
+  <string id="msg_restored_restart_system" src="Gendanning udført.&#xA;Systemet genstartes." />
+  <string id="msg_restoring_notice" src="Gendanner...&#xA;Sluk venligst ikke for systemet." />
+  <string id="msg_sound_display" src="Lyd og display" />
+  <string id="msg_start_screen" src="Startskærm" />
+  <string id="msg_system" src="System" />
+  <string id="msg_theme_background" src="Tema og baggrund" />
+</stringset>

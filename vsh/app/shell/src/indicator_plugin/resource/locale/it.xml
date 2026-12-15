@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_added_home" src="L'applicazione è stata aggiunta alla schermata principale." />
+  <string id="0xC195603F" src="L'audio della chat per [Party] è stato disabilitato." />
+  <string id="0x938A03B0" src="L'audio della chat per [Party] è stato attivato." />
+  <string id="0x95C00005" src="La batteria è quasi scarica." />
+  <string id="msg_cancel_copy_conf" src="Vuoi annullare la copia?" />
+  <string id="msg_cancel_download_conf" src="Vuoi annullare questo download?" />
+  <string id="0xA1F6B06B" src="Vuoi annullare questa installazione?&#xA;Se la annulli, saranno eliminati anche i file scaricati per questa installazione." />
+  <string id="0xDC0CC888" src="Il contenuto è stato aggiunto a [%1]." />
+  <string id="msg_copied" src="Copia completata." />
+  <string id="msg_delete_all" src="Elimina tutto" />
+  <string id="0xAF9B2409" src="Le notifiche saranno eliminate." />
+  <string id="0x79FFD62E" src="Per scaricare questo contenuto, è necessaria una connessione Wi-Fi." />
+  <string id="msg_download_waiting" src="In attesa del download..." />
+  <string id="msg_downloaded" src="Download completato." />
+  <string id="msg_downloading" src="Download in corso..." />
+  <string id="msg_error_copy_some_content_items" src="Impossibile copiare alcuni elementi di contenuto." />
+  <string id="0x77F396A2" src="Impossibile installare." />
+  <string id="0x806B7BB4" src="%1 è ora online." />
+  <string id="msg_hint" src="Suggerimento" />
+  <string id="0x501258E7" src="In attesa dell'installazione..." />
+  <string id="msg_installed" src="Installazione completata." />
+  <string id="msg_installing" src="Installazione in corso..." />
+  <string id="msg_invalid_sim" src="SIM non valida" />
+  <string id="0x45118BFD" src="Mi piace %1" />
+  <string id="0xBB947386" src="La schermata LiveArea™ è stata aggiornata." />
+  <string id="msg_locked_sim" src="SIM bloccata" />
+  <string id="msg_minutes_left_variable" src="Tempo rimanente: %1 minuti" />
+  <string id="msg_music" src="Musica" />
+  <string id="0xA3C092EA" src="Rete disabilitata" />
+  <string id="msg_no_notifications" src="Non ci sono notifiche." />
+  <string id="msg_no_signal" src="Segnale assente" />
+  <string id="msg_no_sim" src="Nessuna SIM" />
+  <string id="0x1FDD00D9" src="Qualcuno ha commentato l'attività di %1." />
+  <string id="0xC4466DF5" src="Qualcuno ha commentato la tua attività." />
+  <string id="0xF6E39738" src="A qualcuno piace la tua attività e l'ha commentata." />
+  <string id="0xC9DAFF06" src="A qualcuno piace la tua attività." />
+  <string id="msg_pause_all" src="Tutto in pausa" />
+  <string id="0x5E8BF0EA" src="Metti in pausa" />
+  <string id="msg_paused" src="In pausa" />
+  <string id="msg_photo" src="Foto" />
+  <string id="msg_resume_all" src="Riprendi tutto" />
+  <string id="0xBFC5A69F" src="Riprendi" />
+  <string id="msg_seconds_left_variable" src="Tempo rimanente: %1 secondi" />
+  <string id="0x0C1F8D33" src="Hai guadagnato un trofeo!" />
+  <string id="0x2EBF0133" src="%1 Amici sono in un party." />
+  <string id="0x4B2101A3" src="%1 è in un party." />
+  <string id="0x724C252A" src="%1 si è unito a un party." />
+  <string id="msg_videos" src="Video" />
+  <string id="msg_waiting_copy" src="In attesa della copia..." />
+  <string id="msg_you_have_friend_requests" src="Hai delle richieste amico." />
+</stringset>

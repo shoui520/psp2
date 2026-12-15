@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="同意する" />
+  <string id="0x92D8479C" src="新しいバージョンのアプリケーションがあります。" />
+  <string id="msg_back" src="戻る" />
+  <string id="0x341316A3" src="電池残量が少なくなっています。&#xA;ACアダプターを接続して、電池が充電されるのをお待ちください。&#xA;&#xA;アップデートに必要な充電をしたあとに、自動的にアップデートを開始します。" />
+  <string id="msg_cancel_update_conf" src="アップデートをキャンセルしますか？" />
+  <string id="msg_cancel_update_conf_next_time" src="アップデートをキャンセルしますか？&#xA;キャンセルした場合、次回は続きからダウンロードします。" />
+  <string id="msg_close_applications_conf" src="使用中のすべてのアプリケーションを終了します。&#xA;よろしいですか？" />
+  <string id="msg_connect_pc_internet" src="パソコンをインターネットに接続してください。" />
+  <string id="0xBBBB4C20" src="PS3™をインターネットに接続してください。" />
+  <string id="0xF596DFBC" src="USBケーブルで本機をパソコンに接続してください。" />
+  <string id="msg_connect_system_ps3_usb" src="USBケーブルで本機をPS3™に接続してください。" />
+  <string id="0xC3906886" src="モバイルネットワークで接続しています。&#xA;大きなサイズのコンテンツをダウンロードするには、Wi-Fiを使うことをお勧めします。" />
+  <string id="msg_copying_updatefile" src="コピー中です...&#xA;コピー後に本機は自動的に再起動して、新しいシステムソフトウェアをインストールします。" />
+  <string id="msg_detailed_information_sce_site" src="詳しくは各地域のソニー・インタラクティブエンタテインメントのWebサイトでご確認ください。" />
+  <string id="msg_downloading_updatefile" src="ダウンロード中です...&#xA;ダウンロード後に本機は自動的に再起動して、新しいシステムソフトウェアをインストールします。" />
+  <string id="0xC7E36C83" src="電池残量が少なくなっています。&#xA;ACアダプターを接続して充電してから、アップデートしてください。" />
+  <string id="0x33045A31" src="PS Vitaカードのファイルが壊れています。" />
+  <string id="0x97F5C722" src="PS Vitaカードにアクセスできません。" />
+  <string id="0xF1032ABE" src="PS Vitaカードが正しく入っていません。&#xA;PS Vitaカードを入れ直してください。" />
+  <string id="0x45CEF25C" src="PS Vitaカードが入っていません。" />
+  <string id="0xACC0CCC8" src="以下のアプリケーションをパソコンにインストールしてください。" />
+  <string id="msg_error_update_failed" src="アップデートできませんでした。" />
+  <string id="msg_error_update_failed_try_again" src="アップデートできませんでした。&#xA;本機は自動的に再起動して、もう一度アップデートをします。" />
+  <string id="msg_error_updatefile_wrong_region" src="このシステムソフトウェアは本機ではお使いになれません。" />
+  <string id="msg_firmware_update" src="ファームウェアアップデート" />
+  <string id="0x96F41016" src="PS Vitaカードが抜かれました。" />
+  <string id="msg_minutes_left_variable" src="残り %1分" />
+  <string id="0x1B35862A" src="使用許諾に同意しないと、アップデートできません。&#xA;アップデートをキャンセルしますか？" />
+  <string id="msg_new_updatefile_found" src="新しいバージョンのシステムソフトウェアがあります。" />
+  <string id="msg_next" src="次へ" />
+  <string id="msg_not_accept" src="同意しない" />
+  <string id="0x39497B68" src="バージョン%1以上のアップデートファイルが入ったPS Vitaカードが必要です。" />
+  <string id="msg_seconds_left_variable" src="残り %1秒" />
+  <string id="msg_system_update" src="システムアップデート" />
+  <string id="0x435B898B" src="Cannot find the file." />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_internet" src="Update Using Internet" />
+  <string id="msg_tool_update_using_mtp" src="Update Using MTP" />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="システムソフトウェアをアップデートしますか？&#xA;&#xA;インストール中は絶対に電源を切らないでください。システムに問題を起こす可能性があります。&#xA;インストールを始めたあとは以前のバージョンのシステムソフトウェアに戻すことはできません。" />
+  <string id="msg_update_gc" src="PS Vitaカードからアップデートする" />
+  <string id="msg_update_later_ver" src="新しいバージョンのシステムソフトウェアがインストールされています。" />
+  <string id="msg_update_latest_ver" src="最新のバージョンのシステムソフトウェアがインストールされています。" />
+  <string id="0xF68F828D" src="モバイルネットワークのファームウェアをアップデートしますか？" />
+  <string id="0x22CE828A" src="ダウンロード中です...&#xA;ダウンロード後に本機は自動的に再起動して、新しいファームウェアをインストールします。" />
+  <string id="msg_update_new_features" src="バージョン%1の新しい機能" />
+  <string id="msg_update_pc" src="パソコンに接続してアップデートする" />
+  <string id="msg_update_pc_info2" src="USBケーブルで本機をパソコンに接続して、パソコンのネットワーク接続を使ってインターネット経由でアップデートします。&#xA;&#xA;以下のアプリケーションをパソコンにインストールしておく必要があります。&#xA;コンテンツ管理アシスタント" />
+  <string id="msg_update_ps3" src="PS3™に接続してアップデートする" />
+  <string id="msg_update_ps3_info2" src="USBケーブルで本機をPS3™に接続して、PS3™のネットワーク機能を使ってインターネット経由でアップデートします。" />
+  <string id="msg_update_updating_auto_restart" src="システムソフトウェアをインストール中です...&#xA;インストール中は絶対に電源を切らないでください。&#xA;インストール後に本機は自動的に再起動して、アップデートを完了します。" />
+  <string id="msg_update_vb" src="アップデート" />
+  <string id="msg_update_wifi" src="Wi-Fiを使ってアップデートする" />
+  <string id="msg_update_wifi_info" src="本機のネットワーク機能(Wi-Fi)を使ってインターネット経由でアップデートします。" />
+  <string id="msg_update_wifi_mn_info_jp" src="本機のネットワーク機能(Wi-Fi/モバイルネットワーク)を使ってインターネット経由でアップデートします。" />
+  <string id="msg_update_wifi_mn_jp" src="Wi-Fi/モバイルネットワークを使ってアップデートする" />
+  <string id="0x1F1A3C4E" src="以下のアップデートファイルがダウンロードされています。&#xA;このアップデートファイルを使ってシステムソフトウェアをアップデートしますか？" />
+  <string id="msg_version_variable" src="バージョン %1" />
+  <string id="msg_wifi_on_conf" src="ネットワーク機能を使うために、[Wi-Fi]をオンにしますか？" />
+</stringset>

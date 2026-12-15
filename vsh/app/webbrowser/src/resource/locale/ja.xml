@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_bookmark" src="ブックマークを追加する" />
+  <string id="msg_address" src="アドレス" />
+  <string id="0xEDE61DC4" src="ここをタップしてアドレスを入力する" />
+  <string id="0x1E9EDA3C" src="ここを選んでアドレスを入力する" />
+  <string id="msg_allow_cookie" src="Cookieを許可する" />
+  <string id="msg_back" src="戻る" />
+  <string id="msg_bookmarks" src="ブックマーク" />
+  <string id="0x87001029" src="すべてのウィンドウを閉じる" />
+  <string id="0xA012D3A5" src="すべてのウィンドウを閉じます。" />
+  <string id="msg_clear_cache" src="キャッシュを消去する" />
+  <string id="msg_clear_cache_conf" src="キャッシュを消去します。" />
+  <string id="msg_clear_history" src="履歴を消去する" />
+  <string id="msg_clear_history_conf" src="履歴を消去します。" />
+  <string id="msg_clear_search_history" src="検索履歴を消去する" />
+  <string id="msg_clear_search_history_conf" src="検索履歴を消去します。" />
+  <string id="0xE575FEFD" src="つづける" />
+  <string id="msg_create_folder" src="フォルダーを作成する" />
+  <string id="0x548E79E8" src="選択したブックマークを削除します。" />
+  <string id="msg_delete_cookies" src="Cookieを削除する" />
+  <string id="msg_delete_cookies_conf" src="すべてのCookieを削除します。" />
+  <string id="msg_edit_vb" src="編集" />
+  <string id="msg_enable_flash_player" src="Flash® Playerを有効にする" />
+  <string id="msg_enable_javascript" src="JavaScriptを有効にする" />
+  <string id="0x49A4C525" src="これ以上のブックマークは追加できません。" />
+  <string id="0x9C88E2D7" src="履歴を消去できませんでした。" />
+  <string id="0x1FB564E1" src="これ以上のフォルダーは作成できません。" />
+  <string id="0x70D19287" src="いくつかのブックマークを削除できませんでした。" />
+  <string id="msg_error_display_page" src="ページを表示できません。" />
+  <string id="0x526227F6" src="ページを表示できません。&#xA;以下のアプリケーションを終了すると、表示できる場合があります。" />
+  <string id="msg_error_save" src="保存できませんでした。" />
+  <string id="msg_history" src="履歴" />
+  <string id="msg_location" src="場所" />
+  <string id="msg_name" src="名前" />
+  <string id="0x46D592C4" src="このアプリケーションを終了し、もう一度始めると設定が変更されます。" />
+  <string id="0xB8AD56AB" src="ブックマークがありません。" />
+  <string id="msg_no_history" src="履歴はありません。" />
+  <string id="msg_open_in_new_window" src="新しいウィンドウで開く" />
+  <string id="msg_open_vb" src="開く" />
+  <string id="msg_pc_security" src="セキュリティー" />
+  <string id="msg_save_image" src="画像を保存する" />
+  <string id="msg_search" src="検索" />
+  <string id="0x463731D1" src="利用中" />
+  <string id="msg_settings" src="設定" />
+  <string id="msg_share_on_twitter" src="Twitterで共有する" />
+  <string id="msg_sort" src="並べ替え" />
+  <string id="msg_start_vb" src="はじめる" />
+  <string id="msg_trendmicro" src="トレンドマイクロ ウェブセキュリティ" />
+  <string id="msg_use_pointer" src="ポインターを使う" />
+  <string id="0xB4A12CEE" src="スクリーンをタッチしながらLまたはRボタンを押すと、指のある場所にポインターが表示されます。スクリーンから指を離すと、ポインターのある場所が選択されます。" />
+  <string id="msg_use_rear_touch_pad" src="背面タッチパッドを使う" />
+  <string id="msg_window" src="ウィンドウ" />
+</stringset>

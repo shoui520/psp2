@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="After %1 Minutes" />
+  <string id="msg_automatic" src="Automatic" />
+  <string id="msg_automatic_recommended" src="Automatic (Recommended)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="Limits the maximum volume for headphones. This can help reduce noise escaping from your headphones as well as the risks from not being able to hear what is going on around you." />
+  <string id="0x081156BE" src="[AVLS] will be turned off.&#xA;To prevent possible hearing damage, do not listen at high volume levels for long periods. After %1 hours of audio playback, [AVLS] will be automatically turned on." />
+  <string id="msg_brightness" src="Brightness" />
+  <string id="0xD9C87BDD" src="The system will close all applications in use to reflect the changes to your settings.&#xA;Do you want to continue?" />
+  <string id="msg_display_area_settings" src="Display Area Settings" />
+  <string id="msg_display_area_settings_guide" src="Screens from this system will be displayed in the boxed area.&#xA;&#xA;Adjust the area to fit the TV display." />
+  <string id="msg_enter" src="Enter" />
+  <string id="msg_full_rgb" src="Full" />
+  <string id="msg_limited" src="Limited" />
+  <string id="msg_mute_automatically" src="Mute Automatically" />
+  <string id="msg_mute_automatically_info" src="Mute audio from this system's speakers when headphones are disconnected from the headset jack. To unmute audio, press a VOL button." />
+  <string id="msg_off" src="Off" />
+  <string id="msg_resolution" src="Resolution" />
+  <string id="msg_rgb_range" src="RGB Range" />
+  <string id="msg_rgb_range_info" src="Set the RGB range. Change this only when you use an HDMI device that does not send RGB range information correctly." />
+  <string id="0xEBC1859B" src="Shrink" />
+  <string id="0x496E7D63" src="Enlarge" />
+  <string id="msg_sound_display" src="Sound &amp; Display" />
+  <string id="msg_start_screensaver" src="Start Screensaver" />
+  <string id="msg_system_music" src="System Music" />
+</stringset>

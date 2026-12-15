@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_ratings_pc" src="Informações sobre as classificações etárias e o controlo parental" />
+  <string id="msg_about_us" src="Contacte-nos" />
+  <string id="msg_add_funds" src="Adicionar fundos" />
+  <string id="0x807B0147" src="Ao selecionar [Adicionar fundos], aceita adicionar fundos à carteira em conformidade com os Termos de Serviço/Acordo de Utilizador. Os fundos adicionados à carteira não são reembolsáveis." />
+  <string id="0x66E36966" src="" />
+  <string id="0x0DE3FF85" src="" />
+  <string id="msg_add_funds_wallet" src="Adicionar fundos à carteira" />
+  <string id="msg_address1" src="Nome da rua 1" />
+  <string id="msg_address2" src="Nome da rua 2" />
+  <string id="msg_address3" src="Nome da rua 3" />
+  <string id="msg_amount_removed_master_account_wallet" src="Esta quantia será extraída da carteira da conta mestra." />
+  <string id="0xB195D146" src="Quando subscrever este serviço, a opção [Adicionar fundos automaticamente] será ativada. Se a carteira não tiver fundos suficientes aquando de uma renovação de subscrição automática, será automaticamente financiada com o cartão de crédito em arquivo (será adicionada pelo menos a quantia mínima de financiamento). Para obter detalhes, consulte os Termos de Serviço/Acordo de Utilizador.&#xA;Para alterar esta definição, vá para [Gestão de transações] &gt; [Definições de fundos a adicionar automaticamente] depois de concluir a sua aquisição." />
+  <string id="0x02E16068" src="Este conteúdo será transferido automaticamente para este sistema após %1.&#xA;&#xA; Se não pretender transferir este conteúdo automaticamente, aceda a [Transferências], selecione [Opções] para este conteúdo e desative [Transferir automaticamente]." />
+  <string id="0x33EA8B31" src="Este conteúdo será transferido automaticamente para este sistema após %1." />
+  <string id="msg_back" src="Retroceder" />
+  <string id="0x590DB7A1" src="Adicione, edite ou elimine as informações do seu cartão de crédito. Não é possível adicionar nem eliminar uma conta do PayPal." />
+  <string id="msg_billing_information" src="Informações de faturação" />
+  <string id="0x376AAC43" src="" />
+  <string id="0x39193667" src="Escolha como os fundos serão adicionados." />
+  <string id="msg_city" src="Cidade" />
+  <string id="msg_confirm_kakutei" src="Confirmar" />
+  <string id="0xA941BC32" src="Pré-reservar e pagar" />
+  <string id="0xBCCFF9A6" src="Ao selecionar [Pré-reservar e pagar], aceita concluir a pré-reserva em conformidade com os Termos de Serviço. A sua carteira será descontada entre %1 e %2. Leia os &quot;Avisos de Saúde&quot; antes de utilizar este conteúdo." />
+  <string id="msg_confirm_purchase" src="Pedir e pagar" />
+  <string id="0x9C48BBF9" src="Ao selecionar [Pedir e pagar], aceita concluir a compra em conformidade com os Termos de Serviço/Acordo de Utilizador. Leia os &quot;Avisos de saúde&quot; antes de utilizar este conteúdo." />
+  <string id="0xC3906886" src="Este sistema liga-se através de uma rede móvel.&#xA;Para transferir conteúdo de tamanho grande, recomenda-se que utilize uma ligação Wi-Fi." />
+  <string id="0xF6302672" src="" />
+  <string id="0x9DC6799F" src="Este sistema liga-se através de uma rede móvel.&#xA; Pode adquirir este produto, mas não pode transferir conteúdo de %1 ou mais até que o sistema tenha uma ligação Wi-Fi. Se comprar este produto, a transferência iniciar-se-á, automaticamente, assim que o sistema estabeleça uma ligação Wi-Fi.&#xA;&#xA;Pretende adquirir este produto?" />
+  <string id="0x260BE884" src="O período de aluguer deste conteúdo é de %1 dias. No entanto, o conteúdo só pode ser reproduzido durante %2 horas após a primeira reprodução.&#xA;Para obter detalhes, consulte os Termos de Serviço/Acordo de Utilizador." />
+  <string id="msg_copyright_trademark_notice" src="Avisos de direitos de autor e de marcas comerciais" />
+  <string id="msg_country_residence" src="País/Região de residência" />
+  <string id="msg_cpf_number" src="" />
+  <string id="msg_credit_card" src="Cartão de crédito" />
+  <string id="0xB245E547" src="Para utilizar este conteúdo, tem de guardar primeiro as informações de faturação na sua conta.&#xA;Pretende guardar as informações de faturação?" />
+  <string id="0x656B4005" src="O cartão de crédito cadastrado na sua conta não está disponível no momento.&#xA;Utilize um PlayStation™Network Card ou aguarde cerca de um dia." />
+  <string id="0xB2652B02" src="Caduca a" />
+  <string id="0x01E16B30" src="Nome do titular do cartão" />
+  <string id="0x0A603F1E" src="" />
+  <string id="0xED922D2E" src="Número do cartão" />
+  <string id="0xE7B3A25F" src="Código de segurança do cartão" />
+  <string id="0x600FCB50" src="* Trata-se do código de 3 ou 4 dígitos no seu cartão" />
+  <string id="0x2D445884" src="" />
+  <string id="0x5A989DC1" src="Tipo de cartão" />
+  <string id="0x7F836BAB" src="Quantia atual na carteira" />
+  <string id="0xB657D9B4" src="Limpar informações de faturação" />
+  <string id="0xB7BA60BA" src="As informações de faturação serão limpas." />
+  <string id="msg_download_automatically" src="Transferir automaticamente" />
+  <string id="0x7F4A477F" src="Para transferir, vá até [Transferências]." />
+  <string id="msg_download_list" src="Transferências" />
+  <string id="0xF6F43670" src="Para verificar o progresso da transferência, prima o botão PS e, em seguida, toque no indicador de notificação no canto superior direito do ecrã." />
+  <string id="0xA58EFE2C" src="Para verificar o progresso da transferência, prima o botão PS e, em seguida, selecione o indicador de notificação no canto superior direito do ecrã." />
+  <string id="msg_download_vb" src="Transferir" />
+  <string id="msg_downloading_notice" src="A transferir...&#xA;Não remova o cartão PS Vita." />
+  <string id="msg_enter_password" src="Introduza a sua palavra-passe." />
+  <string id="0x8800E40B" src="Episódio %1" />
+  <string id="0xFE9FF86A" src="Não foi possível ativar este sistema.&#xA;Por favor, tente novamente mais tarde." />
+  <string id="0x3BB785E2" src="Não é possível adicionar fundos à carteira." />
+  <string id="msg_error_address_invalid" src="Deverá introduzir um endereço válido." />
+  <string id="0xC5C27BF9" src="Este conteúdo não está disponível devido a restrições de idade." />
+  <string id="0x7626CC76" src="Não é possível adicionar fundos.&#xA;A quantia máxima a adicionar será excedida." />
+  <string id="0x69350AA6" src="Não é possível transferir este conteúdo novamente." />
+  <string id="0xD284CD71" src="O cartão de crédito já não é válido.&#xA;Utilize um cartão de crédito diferente." />
+  <string id="0x2F91F6E4" src="Não foi possível transferir.&#xA;Não foi possível ativar este sistema. Por favor, tente novamente mais tarde." />
+  <string id="0x3D47B979" src="Não foi possível transferir.&#xA;Aguarde uns minutos e, em seguida, tente transferir novamente. Se ainda não conseguir transferir, tem de selecionar as notificações na lista de notificações dos itens de conteúdo que não foram transferidos ou instalados e concluir as transferências ou instalações." />
+  <string id="0xF454BE52" src="Não foi possível transferir.&#xA;A sua conta já tem %1 dispositivos portáteis ativados para conteúdo de jogo. Para transferir este conteúdo, tem de desativar primeiro um dos outros dispositivos portáteis. Para obter detalhes, consulte o manual do utilizador." />
+  <string id="0x14CAE26F" src="Não foi possível transferir.&#xA;Não existe espaço livre suficiente no cartão de memória. Crie, pelo menos, %1 de espaço livre no cartão de memória e, em seguida, tente transferir novamente." />
+  <string id="0xA078FAF0" src="Não foi possível transferir.&#xA;Instale a aplicação ou insira um cartão PS Vita com a aplicação para este conteúdo e, em seguida, tente transferir novamente." />
+  <string id="0xC5A15D9D" src="Não foi possível transferir.&#xA;Insira um cartão PS Vita e, em seguida, tente transferir novamente." />
+  <string id="0xD86752E2" src="Não foi possível transferir.&#xA;Insira um cartão de memória e, em seguida, tente transferir novamente." />
+  <string id="0x2F828A7B" src="Não foi possível transferir.&#xA;Atualize o software de sistema e, em seguida, tente transferir novamente." />
+  <string id="0x05429023" src="Não foi possível transferir.&#xA;A sua conta já tem %1 dispositivos ativados para PlayStation®Mobile. Para transferir este conteúdo, tem de desativar primeiro um dos outros dispositivos. Para obter detalhes, consulte o manual do utilizador." />
+  <string id="0x6E0F89DD" src="Não foi possível transferir.&#xA;A sua conta já tem %1 dispositivos portáteis ativados para conteúdo de vídeo/música. Para transferir este conteúdo, tem de desativar primeiro um dos outros dispositivos portáteis. Para obter detalhes, consulte o manual do utilizador." />
+  <string id="0x83EC0C83" src="Não foi possível transferir.&#xA;A sua conta já tem %1 dispositivos ativados para conteúdo de vídeo/música. Para transferir este conteúdo, tem de desativar primeiro um dos outros dispositivos. Para obter detalhes, consulte o manual do utilizador." />
+  <string id="0xD09E6F9D" src="Não foi possível transferir.&#xA;É necessária uma ligação Wi-Fi para transferir este conteúdo." />
+  <string id="0x77F396A2" src="Não foi possível instalar." />
+  <string id="0xA07D67EF" src="Não foi possível instalar.&#xA;Insira um cartão PS Vita e, em seguida, tente transferir novamente." />
+  <string id="0xDDB985B6" src="As informações do cartão de crédito não são válidas.&#xA;Verifique se foram introduzidas corretamente." />
+  <string id="0x6273DCDF" src="As informações do cartão de crédito em arquivo não são válidas.&#xA;Introduza informações do cartão de crédito válidas." />
+  <string id="0xDC2FE7CB" src="O código introduzido pode não estar correto ou ser inválido.&#xA;Verifique se foi introduzido corretamente." />
+  <string id="0x45CEF25C" src="Não existe nenhum cartão PS Vita inserido." />
+  <string id="0x7C20382D" src="Não está inserido nenhum cartão de memória.&#xA;Certifique-se de que o cartão de memória está inserido na data prevista para a transferência automática." />
+  <string id="0x7398FC27" src="A palavra-passe não está correta." />
+  <string id="0x073B4655" src="A utilização desta aplicação não é permitida devido a controlos parentais." />
+  <string id="0x34931D1D" src="Não foi possível transferir.&#xA;O processo de pagamento da pré-reserva não foi concluído. Por favor, tente novamente mais tarde.&#xA;&#xA;Se a sua carteira não possuir fundos suficientes, adicione fundos à sua carteira." />
+  <string id="0xD569869B" src="O limite de uma compra única é %1." />
+  <string id="msg_error_purchase_game_activated_system_over" src="Não foi possível concluir a compra.&#xA;A sua conta já tem %1 dispositivos portáteis ativados para conteúdo de jogo. Para adquirir este conteúdo, tem de desativar primeiro um dos outros dispositivos portáteis. Para obter detalhes, consulte o manual do utilizador." />
+  <string id="0x06B4C1E4" src="Não é possível concluir a aquisição.&#xA;Não existem fundos suficientes na carteira da conta mestra." />
+  <string id="0x0B9F6FA3" src="Não foi possível concluir a aquisição.&#xA;A sua conta já tem %1 dispositivos ativados para PlayStation®Mobile. Para adquirir este conteúdo, tem de desativar primeiro um dos outros dispositivos. Para obter detalhes, consulte o manual do utilizador." />
+  <string id="0xC0D2FA55" src="Não foi possível concluir a compra.&#xA;A sua conta já tem %1 dispositivos portáteis ativados para conteúdo de vídeo/música. Para adquirir este conteúdo, tem de desativar primeiro um destes outros dispositivos portáteis. Para obter detalhes, consulte o manual do utilizador." />
+  <string id="0x40299134" src="Não foi possível concluir a compra.&#xA;A sua conta já tem %1 dispositivos ativados para conteúdo de vídeo/música. Para adquirir este conteúdo, tem de desativar primeiro um destes outros dispositivos. Para obter detalhes, consulte o manual do utilizador." />
+  <string id="0x3498373E" src="Não é possível utilizar as informações deste cartão de crédito para mais contas." />
+  <string id="0x72A0AEA5" src="Não é possível atualizar as informações do cartão de crédito.&#xA;Verifique as informações registadas e o estado de utilização do cartão de crédito e, em seguida, tente novamente dentro de alguns dias." />
+  <string id="msg_error_select_content_eligibility" src="Não é possível selecionar este conteúdo." />
+  <string id="0xD6E95551" src="Não é possível concluir a aquisição.&#xA;O limite de gastos mensais desta conta foi atingido.&#xA;&#xA;Limite de gastos: %1&#xA;Quantia gasta: %2" />
+  <string id="0x435D36BE" src="Este conteúdo não está disponível para utilização com a sua conta." />
+  <string id="0x5E3B4CBE" src="Data prevista de transferência automática:" />
+  <string id="0xC45CA07B" src="Data prevista de jogo:" />
+  <string id="0x010D881C" src="Não partilhar" />
+  <string id="0x9EC72C80" src="Partilhar" />
+  <string id="msg_free" src="Grátis" />
+  <string id="msg_funding_amount" src="Quantia a adicionar" />
+  <string id="0x7E8ED575" src="Os fundos serão adicionados à carteira com o cartão de crédito no arquivo da sua conta.&#xA;* A quantia mínima a adicionar é de %1. Os fundos adicionados à sua carteira não são reembolsáveis." />
+  <string id="0x17B23E48" src="" />
+  <string id="0x5D4B8CB4" src="" />
+  <string id="0x1F0C5D21" src="Pretende adicionar %1 à carteira utilizando o seu cartão de crédito?&#xA;&#xA;%2 %3" />
+  <string id="0x5A7F2138" src="Os fundos foram adicionados à carteira." />
+  <string id="msg_hd" src="HD" />
+  <string id="msg_health_warnings" src="Avisos de saúde" />
+  <string id="0x6C04DFF8" src="A carteira não tem fundos suficientes.&#xA;Pretende adicionar fundos?" />
+  <string id="0xB5E543A9" src="Contacte-nos / Política de Privacidade / Termos de Serviço / Avisos de saúde" />
+  <string id="msg_lookup_postal_code_jp_kr" src="" />
+  <string id="0xD5728300" src="Não existe espaço livre suficiente no cartão de memória.&#xA;Para transferir este conteúdo, são necessários, pelo menos, mais %1 de espaço.&#xA;&#xA;Se entrar no modo de edição no ecrã de início, pode eliminar aplicações não utilizadas. Antes de eliminar aplicações, pode copiá-las para um sistema PS3™ ou PC utilizando o [Gestor de conteúdo]." />
+  <string id="msg_minutes_left_variable" src="Restam %1 minutos" />
+  <string id="msg_mm" src="MM" />
+  <string id="msg_next" src="Seguinte" />
+  <string id="0x3D2D1CD6" src="Insira um cartão PS Vita com a aplicação para este conteúdo." />
+  <string id="0x86A8C1AB" src="Não existem itens de conteúdo." />
+  <string id="msg_no_hyphens_required" src="* Não são necessários hífens" />
+  <string id="0xF4DC83C7" src="" />
+  <string id="0x64B14CFF" src="Não é possível transferir." />
+  <string id="0xB7548437" src="Não é possível transferir utilizando este sistema." />
+  <string id="0x719E4273" src="" />
+  <string id="0x9CF72ABD" src="" />
+  <string id="0x2B54F0C3" src="" />
+  <string id="0x71D208BA" src="" />
+  <string id="msg_options" src="Opções" />
+  <string id="msg_own" src="Adquirir" />
+  <string id="0xA3AE0082" src="Não é possível utilizar o PayPal." />
+  <string id="msg_phone_number" src="Número telefónico" />
+  <string id="0x8D4166C2" src="" />
+  <string id="msg_postal_code" src="Código Postal" />
+  <string id="msg_pp" src="Política de Privacidade" />
+  <string id="0xF0C10BDE" src="A preparar para transferir...&#xA;Por favor, aguarde." />
+  <string id="0xDBF9FEB4" src="O conteúdo de %1 ou mais começará a ser transferido automaticamente quando ligar através de Wi-Fi." />
+  <string id="msg_psm_runtime" src="Pacote de tempo de execução da PSM" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x202DD141" src="PlayStation™Network Card" />
+  <string id="0x6471E28F" src="Este PlayStation™Network Card tem um valor de %1.&#xA;Pretende adicionar estes fundos à carteira?" />
+  <string id="msg_publish_story_to_facebook" src="Publish Story to Facebook?" />
+  <string id="0x20267A09" src="Pretende partilhar uma história no Facebook sobre o produto que comprou?" />
+  <string id="0x905DD1C4" src="Pretende partilhar a sua compra deste produto como uma atividade?&#xA;Se o fizer, será partilhada com o grupo de jogadores que definiu em [Definições] &gt; [PlayStation™Network] &gt; [Definições de privacidade]." />
+  <string id="msg_purchase_confirmation" src="Confirmação da compra" />
+  <string id="msg_pw_notice12_short" src="* Utilize no mínimo oito carateres, incluindo números e letras" />
+  <string id="0x26FCB046" src="Tem de sair do jogo para fazer esta operação." />
+  <string id="msg_redeem_codes" src="Utilizar Códigos" />
+  <string id="0x8A5918D1" src="Introduza o número do PlayStation™Network Card ou o código promocional." />
+  <string id="0x0B97087B" src="A utilização deste item está condicionada aos Termos de Serviço e a quaisquer condições específicas associadas com a promoção.&#xA;Leia os &quot;Avisos de saúde&quot; antes de utilizar este conteúdo." />
+  <string id="0x0903F42B" src="Quantia na carteira depois da compra" />
+  <string id="msg_rent" src="Alugar" />
+  <string id="msg_sd" src="SD" />
+  <string id="msg_search" src="Pesquisa" />
+  <string id="0x9C496FAE" src="Temporada %1" />
+  <string id="0xD6AD5C0A" src="Escolha a quantia de fundos a adicionar." />
+  <string id="msg_software_usage_terms_scee" src="Termos de utilização do software" />
+  <string id="msg_state" src="Distrito/Concelho" />
+  <string id="msg_state_hk" src="" />
+  <string id="msg_state_tw" src="" />
+  <string id="msg_store_game" src="Jogo" />
+  <string id="msg_store_video" src="Vídeo" />
+  <string id="0x5AC3451D" src="" />
+  <string id="0xC4DA12FC" src="" />
+  <string id="0x57DF2A07" src="Obrigado. A compra está concluída." />
+  <string id="msg_tosua" src="Termos de Serviço e Acordo de Utilizador" />
+  <string id="msg_total_purchase_price" src="Preço total da aquisição" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_ratings" src="%1 pontuações" />
+  <string id="msg_wallet" src="Carteira" />
+  <string id="msg_yyyy" src="AAAA" />
+</stringset>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hilfe" />
+  <string id="0xB44F45FD" src="Das passt!" />
+  <string id="msg_near_check_mark" src="Häkchen-Symbol" />
+  <string id="0x01989B72" src="Entdeckungen" />
+  <string id="0x28C83326" src="Herunterladbar" />
+  <string id="0x3FCD675F" src="Wie oft begegnet:" />
+  <string id="0xF94F303E" src="&quot;!&quot;-Symbol" />
+  <string id="msg_near_game_icon" src="Spielsymbol" />
+  <string id="0x7621E389" src="Spielobjekte-Symbol" />
+  <string id="0x661B7DCB" src="Zeigt an, wie lange ihr dieselben Spiele gespielt habt." />
+  <string id="0x94F8FAC5" src="Wird neben Spielen angezeigt, die du besitzt." />
+  <string id="0xE95D93EE" src="Schau Spielobjekte an, die du hier entdeckt hast." />
+  <string id="0x5772927C" src="Wird neben Spielobjekten angezeigt, die du noch nicht heruntergeladen hast." />
+  <string id="0x9AFFA710" src="Zeigt an, wie oft du in der Nähe dieses Spielers warst." />
+  <string id="0x8E508330" src="Wird neben Spielen angezeigt, die du zum ersten Mal entdeckt hast." />
+  <string id="0x8C7F9F1E" src="Wird neben Spielobjekten angezeigt, die du zum ersten Mal entdeckt hast." />
+  <string id="0x79CB3FA4" src="Tippen bringt dich zum &quot;Spielermeinung&quot;-Bildschirm." />
+  <string id="0xFF4E7AAB" src="Tippen bringt dich zum Bildschirm für Spielobjektdetails." />
+  <string id="0xDF1FF610" src="Wird neben gesperrten Spielobjekten angezeigt." />
+  <string id="0x33EC047E" src="Zeigt die Gesamtzahl aller Spielobjekte an, die du bisher entdeckt hast." />
+  <string id="0x2E07A0AD" src="Zeigt die Gesamtzahl aller Spiele an, die du bisher entdeckt hast." />
+  <string id="0xECCA2761" src="Zeigt die Gesamtzahl aller Spieler an, die du bisher getroffen hast." />
+  <string id="0xFCD67B78" src="Zeigt die gesamte Strecke an, die du bisher zurückgelegt hast." />
+  <string id="0xC6696A9F" src="Tippen, um eine Liste deiner zuletzt gespielten Spiele aufzurufen." />
+  <string id="0xF8B57028" src="Gesperrte Spielobjekte" />
+  <string id="0xB831CC77" src="Anzahl Spielobjekte" />
+  <string id="msg_near_number_of_games" src="Anzahl Spiele" />
+  <string id="0xC61B7FD1" src="Anzahl Spieler" />
+  <string id="0xA115FDFE" src="Zurückgelegte Strecke" />
+  <string id="0x96EDB0AE" src="Du" />
+</stringset>

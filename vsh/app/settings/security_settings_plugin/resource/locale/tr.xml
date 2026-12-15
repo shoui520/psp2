@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_change_passcode" src="Geçiş Kodunu Değiştir" />
+  <string id="msg_pc_security" src="Güvenlik" />
+  <string id="msg_require_passcode_unlock" src="Kilit açılırken geçiş kodunu onayla" />
+  <string id="msg_screen_lock_passcode" src="Ekran Kilidi" />
+</stringset>

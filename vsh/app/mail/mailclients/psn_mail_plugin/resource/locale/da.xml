@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xF61D18D6" src="Accepter denne vigtige besked fra spil" />
+  <string id="msg_add_to" src="Tilføj modtager" />
+  <string id="msg_add_vb" src="Tilføj" />
+  <string id="0xC6846CC4" src="Tryk på PS-knappen og hold den nede, indtil hurtig menuen vises, og sluk derefter for [Afbryd mikrofon]." />
+  <string id="msg_asterisk" src="*" />
+  <string id="0x0B81414D" src="For at bruge denne funktion, skal du gå til [Indstillinger] &gt; [System] &gt; [Auto-start-indstillinger], og derefter aktivere indstillingen for dette program." />
+  <string id="0xE5278FA5" src="Kan ikke deltage i denne spilsession nu.&#xA;Prøv venligst igen senere." />
+  <string id="msg_change_title" src="Skift titel" />
+  <string id="msg_clear_all" src="Ryd alle" />
+  <string id="msg_create_message" src="Skriv meddelelse" />
+  <string id="msg_delete_message_conf" src="De valgte meddelelser vil blive slettede." />
+  <string id="msg_delete_this_message_conf" src="Denne meddelelse vil blive slettet." />
+  <string id="0x415CD0EE" src="Sendt fra et PS3™-system." />
+  <string id="msg_downloading" src="Downloader..." />
+  <string id="msg_elapsed_time" src="Forløbet tid" />
+  <string id="msg_enter_onlineid" src="Indtast online ID'et." />
+  <string id="msg_enter_title" src="Indtast en titel." />
+  <string id="0xB84276B7" src="Kan ikke føje en blokeret spiller til modtagere." />
+  <string id="0x10285DAD" src="Kunne ikke tilføje modtagere." />
+  <string id="msg_error_application_signin_required" src="Du skal logge ind til PlayStation™Network for at kunne bruge programmet." />
+  <string id="0xA4C20057" src="Kunne ikke ændre titlen." />
+  <string id="msg_error_delete_some_messages" src="Kunne ikke slette visse meddelelser." />
+  <string id="msg_error_delete_this_message" src="Kunne ikke slette denne meddelelse." />
+  <string id="0xC13237B6" src="Kunne ikke deltage i spilsessionen.&#xA;Spilsessionen findes ikke." />
+  <string id="msg_error_low_system_memory" src="Systemhukommelsen er lav." />
+  <string id="msg_error_message_file_deleted" src="Filen, du prøver at sende, er blevet slettet." />
+  <string id="msg_error_message_file_size_over" src="Den vedhæftede fil er for stor." />
+  <string id="msg_error_message_wrong_online_id" src="Følgende online ID er ikke registreret.&#xA;Kontroller at du har indtastet det korrekte online ID." />
+  <string id="msg_error_no_mc" src="Intet hukommelseskort er indsat." />
+  <string id="msg_error_no_microphone" src="Ingen mikrofon forbundet." />
+  <string id="msg_error_occurred_following_application" src="Der er opstået en fejl i følgende program." />
+  <string id="msg_error_occurred_restart_system" src="Der er opstået en fejl.&#xA;Genstart systemet." />
+  <string id="0x99B38383" src="Du skal lukke [Party]-programmet for at afspille en stemmemeddelelse." />
+  <string id="0x34E0C5B7" src="Du skal lukke [Party]-programmet for at afspille stemmemeddelelsen." />
+  <string id="0xC3B97034" src="Det valgte party findes ikke længere." />
+  <string id="msg_error_play_this_image" src="Kan ikke vise dette billede." />
+  <string id="msg_error_refresh_failed" src="Kunne ikke opdatere." />
+  <string id="0x640EE6A7" src="Kunne ikke gemme billedet." />
+  <string id="msg_error_send_message" src="Kunne ikke sende meddelelsen." />
+  <string id="0xF98E171F" src="Filen er ikke kompatibel med dette program." />
+  <string id="msg_every_one_hour" src="Hver time" />
+  <string id="msg_every_variable_minutes" src="Hvert %1. minut" />
+  <string id="msg_expire_variable" src="Udløber %1" />
+  <string id="msg_folder_imporatant_notices" src="Vigtige meddelelser" />
+  <string id="msg_friends" src="Venner" />
+  <string id="0xAAF5E15D" src="Denne vigtige besked fra spil kan ikke accepteres fra dette system." />
+  <string id="msg_invalid_this_file" src="Dette element er ikke længere tilgængeligt." />
+  <string id="msg_invitations" src="Invitationer" />
+  <string id="msg_join_this_party" src="Deltag i dette party" />
+  <string id="0x8B86CCB8" src="Deltag i denne spilsession" />
+  <string id="msg_messages" src="Meddelelser" />
+  <string id="0xFFE1B931" src="Mikrofonen er slået fra." />
+  <string id="msg_no_account_signup_messages" src="Du kan sende meddelelser til andre spillere, der bruger PlayStation™Network.&#xA;Opret en PlayStation™Network konto for at bruge [Meddelelser]." />
+  <string id="msg_no_destination_address" src="Tilføj de spillere, du ønsker at sende meddelelsen til." />
+  <string id="msg_no_message" src="Der er ingen meddelelser." />
+  <string id="0x64C716E0" src="Meddelelser fra systemet" />
+  <string id="msg_off" src="Sluk" />
+  <string id="0xC554D33C" src="Vigtige beskeder fra spil" />
+  <string id="msg_online_id" src="Online ID" />
+  <string id="msg_online_id_notice12" src="Indtast mellem 3 og 16 tegn." />
+  <string id="msg_online_id_notice2" src="Du kan anvende bogstaver, tal, bindestreg og understregningstegn." />
+  <string id="msg_online_id_notice3" src="Det første tegn skal være et bogstav." />
+  <string id="msg_party_party" src="Party" />
+  <string id="msg_play" src="Afspil" />
+  <string id="msg_play_voice" src="Spil stemmemeddelelse" />
+  <string id="0x06FA09E9" src="Spillere i spilsession" />
+  <string id="0x9363C04A" src="Spillere i party" />
+  <string id="0xCDB7ACFA" src="Der kan ikke deltages i denne spilsession fra dette system." />
+  <string id="msg_recieve_automatically" src="Modtag automatisk" />
+  <string id="msg_record" src="Optag" />
+  <string id="msg_record_voice" src="Optag stemmemeddelelse" />
+  <string id="msg_reenter_online_id_conditions" src="Vær venlig at indtaste dit online ID igen og sørg for, at det opfylder følgende betingelser:" />
+  <string id="msg_saving_pls_wait" src="Gemmer...&#xA;Vent venligst." />
+  <string id="0xD956A0D8" src="%1 sek." />
+  <string id="msg_select_image" src="Vælg billede" />
+  <string id="0x59CAB969" src="Du kan vælge op til %1 spillere." />
+  <string id="msg_settings" src="Indstillinger" />
+  <string id="msg_shared_play_history" src="Delt spilhistorik" />
+  <string id="0x6C471988" src="Et eksternt websted vil blive vist." />
+  <string id="msg_sign_in" src="Log ind" />
+  <string id="msg_status" src="Status" />
+  <string id="msg_stop" src="Stop" />
+  <string id="msg_take_photo" src="Tag billede" />
+  <string id="msg_title_player" src="Spiller" />
+  <string id="msg_to" src="Til" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Brug af chat- og meddelelsefunktionerne i dette program er ikke tilladt for din konto." />
+  <string id="msg_updated" src="Opdateret" />
+  <string id="msg_view_all" src="Vis alle" />
+  <string id="msg_view_vb" src="Gennemse" />
+  <string id="msg_write_message" src="Skriv meddelelse" />
+</stringset>

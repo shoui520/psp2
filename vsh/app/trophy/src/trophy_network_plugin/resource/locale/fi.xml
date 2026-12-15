@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_compare_trophies" src="Vertaa trophyjä" />
+  <string id="msg_compare_trophies_info" src="Voit vertailla trophyja muiden pelaajien kanssa.&#xA;Valitse pelaaja [Ystävät]- tai [Yhteinen pelihistoria] -kohdasta, kun haluat vertailla trophyja." />
+  <string id="0x3049C89F" src="Palvelimeen ei saatu yhteyttä.&#xA;Tähän järjestelmään tallennetut trophy-tiedot näytetään. Tähän järjestelmään tallennettavien trophy-tietojen määrää on rajoitettu. On suositeltavaa synkronoida palvelimen kanssa säännöllisesti." />
+  <string id="msg_connect_to_network" src="Muodosta yhteys verkkoon" />
+  <string id="msg_details" src="Lisätiedot" />
+  <string id="msg_do_not_compare" src="Älä vertaile" />
+  <string id="msg_earned" src="Ansaittu" />
+  <string id="0xBC2AEDB6" src="Ansaittu (%1)" />
+  <string id="0x2B35BA50" src="Sinun on muodostettava yhteys verkkoon, jotta voit käyttää tätä ominaisuutta." />
+  <string id="msg_format" src="Muoto" />
+  <string id="msg_friends" src="Ystävät" />
+  <string id="msg_hint" src="Vihje" />
+  <string id="msg_name" src="Nimi" />
+  <string id="0x6B60E9D1" src="Ei trophyjä.&#xA;Voit ansaita trophyjä käyttämällä trophy-ominaisuutta tukevaa sovellusta." />
+  <string id="msg_not_earned" src="Ei ansaittu" />
+  <string id="msg_original" src="Alkuperäinen" />
+  <string id="msg_privacy_settings" src="Tietosuoja-asetukset" />
+  <string id="msg_rarity" src="Harvinaisuus" />
+  <string id="msg_refresh_vb" src="Virkistä" />
+  <string id="msg_shared_play_history" src="Yhteinen pelihistoria" />
+  <string id="0x894CC4FE" src="Näytä tämän pelin trophyt" />
+  <string id="0xF0FA389F" src="Jos otat tämän asetuksen käyttöön, tässä sovelluksessa saamasi trophyt tulevat näkyviin määrittämällesi pelaajaryhmälle.&#xA;Voit määrittää ryhmän siirtymällä aloitusnäyttöön ja valitsemalla [Asetukset] &gt; [PlayStation™Network] &gt; [Tietosuoja-asetukset]." />
+  <string id="msg_sort" src="Lajittele" />
+  <string id="0xFE3B7B44" src="Synkronoidaan trophy-tietoja palvelimen kanssa..." />
+  <string id="msg_trophies" src="Trophyt" />
+  <string id="msg_trophy_grade" src="Luokka" />
+  <string id="msg_trophy_progress" src="Edistyminen" />
+  <string id="0xC28A6974" src="Edistyminen (%1)" />
+  <string id="0xFDF2F069" src="Ultraharvinainen" />
+  <string id="0xB7122621" src="Hyvin harvinainen" />
+  <string id="0x53BDEA68" src="Harvinainen" />
+  <string id="0x6A401E17" src="Yleinen" />
+  <string id="msg_updated" src="Päivitetty" />
+  <string id="msg_value_none" src="-" />
+</stringset>

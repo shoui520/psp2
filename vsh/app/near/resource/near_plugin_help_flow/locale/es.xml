@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Ayuda" />
+  <string id="0x9FC7D639" src="Rastro automático" />
+  <string id="0xF94F303E" src="Exclamación" />
+  <string id="msg_near_game_icon" src="Icono del juego" />
+  <string id="0xB11B9144" src="Botón Objetos" />
+  <string id="0x7621E389" src="Icono de Objetos" />
+  <string id="msg_near_heart_mark" src="Corazón" />
+  <string id="0x09EAAE21" src="Muestra los lugares en los que &quot;near&quot; ha guardado tu ubicación automáticamente." />
+  <string id="0x8E508330" src="Se muestra al lado de los juegos que has descubierto por primera vez." />
+  <string id="0x8C7F9F1E" src="Se muestra al lado de los Objetos que has descubierto por primera vez." />
+  <string id="0x0EB792C9" src="Toca para ver los Objetos que has encontrado con &quot;near&quot;." />
+  <string id="0x6191C5C1" src="Se muestra al lado de juegos con Enganche alto." />
+  <string id="0x24D1A775" src="Lugares en los que has pulsado el botón actualizar ." />
+  <string id="0x677DB0D7" src="Muestra el número de personas encontradas en esa ubicación en concreto." />
+  <string id="0x8559D2E7" src="Toca para ver la pantalla de la Tabla de paseo." />
+  <string id="0xF2362BCD" src="Comprueba los datos que ha obtenido &quot;near&quot; mientras viajabas." />
+  <string id="0x4E1BE289" src="Se muestra al lado de juegos en los que el número de jugadores ha aumentado drásticamente." />
+  <string id="0x24CECAFC" src="Al tocar este botón, se subirán al servidor los datos sobre tu ubicación actual y cualquier otro lugar en el que hayas estado.&#xA;También se actualizarán todas las pantallas de &quot;near&quot;, se cargarán tus Objetos y se buscarán Objetos cercanos." />
+  <string id="0xF7D9AEB1" src="Lugares en los que has pulsado el botón actualizar ." />
+  <string id="0xF4702391" src="Rastro manual" />
+  <string id="0x1BE5079B" src="Botón actualizar " />
+  <string id="0x2BBEEA28" src="Número de personas encontradas" />
+  <string id="msg_near_out_and_about_chart_button" src="Botón de la Tabla de paseo" />
+  <string id="0x4FD70370" src="Historial de paseo" />
+  <string id="0x243F4F8D" src="Marca &quot;Arriba&quot;" />
+  <string id="0x238C49E4" src="Sello Actualizar" />
+</stringset>

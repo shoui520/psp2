@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Tümü" />
+  <string id="msg_bg_copy_change_connecting_device" src="Bağlı cihazı değiştirirseniz, tamamlanmayan kopyalama işlemleri iptal edilecek.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="Şu anda arka planda kopyalanamıyor." />
+  <string id="0x19C3F1EE" src="Dosya, kopyalama hedefindeki dosya ile aynı görünüyorsa, bu dosya atlanır." />
+  <string id="msg_bg_copy_start" src="Kopyalama arka planda gerçekleşecek." />
+  <string id="msg_cancel_copy_conf" src="Kopyalamayı iptal etmek istiyor musunuz?" />
+  <string id="msg_cancel_delete_conf" src="Silmeyi iptal etmek istiyor musunuz?" />
+  <string id="msg_change_vb" src="Değiştir" />
+  <string id="msg_clear_all" src="Tümünü Temizle" />
+  <string id="msg_connect_ps3_pc" src="PS3™ sistemine ya da bilgisayara bağlanmanız gerekir." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_systemtv" src="Bilgisayara bağlanmanız gerekir." />
+  <string id="msg_connect_to_device" src="Cihaza Bağlan" />
+  <string id="0xF6791834" src="Bazı içerik öğeleri bu sisteme kopyalandıklarında PS3™ sisteminden silinir." />
+  <string id="0x9B20EB2F" src="Bazı içerik öğeleri PS3™ sistemine kopyalandıklarında bu sistemden silinir." />
+  <string id="0xFF270D8C" src="Bu içeriği bu sisteme kopyalarsanız, içerik PS3™ sisteminden silinir." />
+  <string id="0x2567B2C8" src="Bu içeriği PS3™ sistemine kopyalarsanız, içerik bu sistemden silinir." />
+  <string id="0xE1CCB7A5" src="Bu içeriğin başlama tarihi henüz gelmedi ve kullanılamıyor." />
+  <string id="0xA963B33D" src="Bu içerik sona erdi ve artık kullanılamıyor." />
+  <string id="msg_copy_in_background" src="Arka Planda Kopyala" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="Seçilen içerik öğeleri bu sistemin hafıza kartına kopyalanacak." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="Seçilen içerik öğeleri bilgisayara kopyalanacak." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="Seçilen içerik öğeleri PS3™ sistemine kopyalanacak." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="Seçilen çalma listeleri bu sistemin hafıza kartına kopyalanacak." />
+  <string id="msg_copy_vb" src="Kopyala" />
+  <string id="0x8E372052" src="Bir videoyu oynatmak için bu sisteme kopyalamanız gerekir." />
+  <string id="msg_copyright" src="Telif Hakkı" />
+  <string id="msg_copyright_protection_information_invalid" src="Telif hakkı koruma bilgisi geçersiz." />
+  <string id="msg_date" src="Tarih" />
+  <string id="msg_delete" src="Sil" />
+  <string id="0x4D610141" src="Bu içerik silinecek.&#xA;Bu içeriği PlayStation®Store'dan tekrar indiremeyeceksiniz.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_delete_playlist_conf" src="Seçilen çalma listeleri silinecek." />
+  <string id="msg_delete_selected_items_conf" src="Seçilen içerik öğeleri silinecek." />
+  <string id="msg_description" src="Açıklama" />
+  <string id="msg_edit_name" src="Adı Düzenle" />
+  <string id="0xBB3E6D51" src="Giriş ekranına gidin, [Ayarlar] &gt; [PlayStation™Network] &gt; [Sistem Etkinleştirme] seçeneklerini belirleyin ve bu sistemi etkinleştirin." />
+  <string id="0x72D8731D" src="Bu içerik kullanılamıyor.&#xA;Bu içeriğin sahibi başka bir oyuncu." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="Pil seviyesi düşük.&#xA;Bu işlemi gerçekleştirmeden önce AC adaptörünü bağlamanız ve pili şarj etmeniz tavsiye edilir.&#xA;Bu işleme devam etmek istiyor musunuz?" />
+  <string id="msg_error_connect_device" src="Cihaza bağlanılamadı." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [İçerik Yöneticisi] before you perform this operation." />
+  <string id="msg_error_connect_pc_start_content_manager" src="Bilgisayara bağlanılamadı.&#xA;Bu işlemi gerçekleştirmeden önce [İçerik Yöneticisi] seçeneğini kullanarak bilgisayara bağlanıp bağlanamadığınızı kontrol edin." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="PS3™ sistemine bağlanılamadı.&#xA;Bu işlemi gerçekleştirmeden önce [İçerik Yöneticisi] seçeneğini kullanarak PS3™ sistemine bağlanıp bağlanamadığınızı kontrol edin." />
+  <string id="0x312E0EA9" src="Başlama tarihi henüz gelmemiş içerik öğeleri kopyalanamaz." />
+  <string id="0x507CA4BA" src="Sona eren içerik öğeleri kopyalanamaz." />
+  <string id="0x7DB2ECAB" src="İçerik kopyalanamadı." />
+  <string id="msg_error_copy_content_prohibited" src="Bu içerik kopyalanamıyor." />
+  <string id="msg_error_copy_content_readonly" src="Bu içerik salt okunur." />
+  <string id="msg_error_copy_file_readonly" src="Bu klasör salt okunur." />
+  <string id="0xE85870A4" src="Bu sistemle uyumlu olmayan dosyalar kopyalanamıyor." />
+  <string id="0x4B646F0C" src="PlayStation®Store'dan satın alınan HD içerik kopyalanamaz." />
+  <string id="msg_error_copy_select_variable_content_items" src="Bir defada en fazla %1 içerik öğesi seçebilirsiniz." />
+  <string id="msg_error_copy_some_content_items" src="Bazı içerik öğeleri kopyalanamadı." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="Bazı içerik öğeleri kopyalanamıyor." />
+  <string id="0x6E553172" src="Bazı içerik öğeleri kopyalanamadı.&#xA;Hesabınızda, video içeriği için etkinleştirilmiş başka bir PS3™ sistemi zaten var. Bu içerik öğelerini kopyalamak için öncelikle başka bir PS3™ sistemini devre dışı bırakmanız gerekiyor. Ayrıntılı bilgi için PS3™ sisteminin çevrimiçi kılavuzuna bakın." />
+  <string id="0x4991047B" src="Bazı içerik öğeleri kopyalanamadı.&#xA;Hesabınızda video/müzik içeriği için etkinleştirilmiş %1 cihaz zaten var. Bu içerik öğelerini PS3™ sistemine kopyalamak için öncelikle diğer cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." />
+  <string id="0x094B19AA" src="Bazı içerik öğeleri kopyalanamadı.&#xA;Hesabınızda video/müzik içeriği için etkinleştirilmiş %1 taşınabilir cihaz zaten var. Bu içerik öğelerini kopyalamak için öncelikle diğer taşınabilir cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." />
+  <string id="0x0DC93BBC" src="Bazı içerik öğeleri kopyalanamadı.&#xA;Hesabınızda video/müzik içeriği için etkinleştirilmiş %1 cihaz zaten var. Bu içerik öğelerini kopyalamak için öncelikle diğer cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." />
+  <string id="msg_error_copy_some_playlists" src="Bazı çalma listeleri kopyalanamadı." />
+  <string id="msg_error_db_over" src="Kopyalanamıyor.&#xA;[%1] uygulamasına kaydedebileceğiniz içerik öğesi sayısı üst sınırı aşılacak." />
+  <string id="msg_error_delete_some_content_items" src="Bazı içerik öğeleri silinemedi." />
+  <string id="msg_error_file_corrupted" src="Dosya bozuk." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x9A23A9ED" src="Kopyalanabilecek içerik öğesi yok." />
+  <string id="0x581EE332" src="Bu uygulamayı kullanmak için hafıza kartına ihtiyacınız var.&#xA;PlayStation®Store'da video satın alabilir ve hafıza kartıyla bu videoları PS3™ sisteminden ya da bilgisayardan içe aktarabilirsiniz." />
+  <string id="msg_error_occurred" src="Bir hata oluştu." />
+  <string id="msg_error_pc_disconnected" src="Bilgisayarın bağlantısı kesildi." />
+  <string id="msg_error_pc_full" src="Bilgisayarda yeterli boş alan yok." />
+  <string id="msg_error_pc_full_variable_freespace" src="Bilgisayarda yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Bilgisayarın depolama ortamının bağlantısı kesildi." />
+  <string id="0x0305CB59" src="Ebeveyn kontrolleri nedeniyle bu içeriğin kullanımına izin verilmiyor." />
+  <string id="0x8E752F7F" src="Bu video oynatılamıyor." />
+  <string id="msg_error_ps3_disconnected" src="PS3™ sisteminin bağlantısı kesildi." />
+  <string id="msg_error_ps3_full" src="PS3™ sisteminde yeterli boş alan yok." />
+  <string id="msg_error_ps3_full_variable_freespace" src="PS3™ sisteminde yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." />
+  <string id="0x860651D7" src="Aynı adı taşıyan bir klasör zaten var." />
+  <string id="msg_error_unsupported_file" src="Bu dosya, bu sistemle uyumlu değil." />
+  <string id="0x2026FF58" src="Bu içeriği kullanmak için tarih ve saati İnternet üzerinden ayarlamanız gerekir.&#xA;Giriş ekranına gidin ve ardından [Ayarlar] &gt; [Tarih &amp; Saat] &gt; [Tarih &amp; Saat Ayarları] &gt; [İnternet Üzerinden Ayarla] &gt; [Hemen Ayarla] adımlarını izleyin." />
+  <string id="msg_expire_variable" src="Sona Erme Tarihi: %1" />
+  <string id="msg_expired" src="Sona Erdi" />
+  <string id="msg_expires" src="Sona Erme Tarihi" />
+  <string id="msg_folders" src="Klasörler" />
+  <string id="msg_information" src="Bilgi" />
+  <string id="msg_level_variable" src="Seviye %1" />
+  <string id="msg_mc_full" src="Hafıza kartında yeterli boş alan yok." />
+  <string id="msg_mc_full_variable_freespace" src="Hafıza kartında yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." />
+  <string id="msg_minutes_left_variable" src="%1 Dakika Kaldı" />
+  <string id="msg_name" src="Ad" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="[İçerik Yöneticisi] özelliğini kullanarak PS3™ sisteminden ya da bilgisayardan içerik kopyalayabilirsiniz." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="[İçerik Yöneticisi] özelliğini kullanarak bir bilgisayardan içerik kopyalayabilirsiniz." />
+  <string id="msg_no_matching_results" src="Eşleşen sonuç yok." />
+  <string id="msg_no_playlists" src="Çalma listesi yok." />
+  <string id="msg_no_time_limit" src="Zaman Sınırı Yok" />
+  <string id="msg_no_videos" src="Video yok." />
+  <string id="msg_ok" src="Tamam" />
+  <string id="msg_one_result" src="1 Sonuç" />
+  <string id="msg_parental_controls" src="Ebeveyn Kontrolleri" />
+  <string id="msg_pc" src="Bilgisayar" />
+  <string id="msg_playing_time" src="Oynatma Zamanı" />
+  <string id="msg_produced" src="Üretim Tarihi" />
+  <string id="msg_ps3" src="PS3™ Sistemi" />
+  <string id="0xA6E6914F" src="Video" />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Veritabanı yeniden oluşturuluyor...&#xA;Sistemi kapatmayın." />
+  <string id="0x8270B8D2" src="Kayıtlı Programlar" />
+  <string id="msg_refresh_vb" src="Yenile" />
+  <string id="msg_remaining_time" src="Kalan Süre" />
+  <string id="msg_rented" src="Kiralananlar" />
+  <string id="msg_resolution" src="Çözünürlük" />
+  <string id="msg_same_file_exists" src="Bu dosyalar aynı görünüyor." />
+  <string id="msg_seconds_left_variable" src="%1 Saniye Kaldı" />
+  <string id="msg_select_all" src="Tümünü Seç" />
+  <string id="msg_size" src="Boyut" />
+  <string id="msg_sort" src="Sırala" />
+  <string id="msg_start_content_manager" src="[İçerik Yöneticisi]'ni Başlat" />
+  <string id="msg_starts" src="Başlama Tarihi" />
+  <string id="msg_time_limit_after_playback" src="(Ya da İlk Oynatımdan Sonra %1 Saat)" />
+  <string id="msg_unknown" src="Bilinmiyor" />
+  <string id="msg_updated" src="Güncelleme Tarihi" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_days" src="%1 Gün" />
+  <string id="msg_variable_results" src="%1 Sonuç" />
+  <string id="msg_videos" src="Videolar" />
+  <string id="msg_wait" src="Lütfen bekleyin..." />
+</stringset>

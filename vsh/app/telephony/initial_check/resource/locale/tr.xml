@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_enter_pin" src="PIN'inizi girin." />
+  <string id="msg_enter_puk" src="Kişisel Blokaj Açma Anahtarını (PUK) girin." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="PIN kilidi açılamadı.&#xA;Mobil ağ operatörünüze danışın." />
+  <string id="msg_error_pin_incorrect" src="PIN yanlış.&#xA;PIN'i tekrar girin." />
+  <string id="msg_error_pin_locked_need_puk" src="PIN kilitli.&#xA;PIN kilidini açmak için Kişisel Blokaj Açma Anahtarı'nı (PUK) girmeniz gerekir." />
+  <string id="msg_error_pin_mismatch" src="PIN eşleşmiyor." />
+  <string id="msg_error_puk_incorrect" src="Kişisel Blokaj Açma Anahtarı (PUK) yanlış. Lütfen tekrar girin." />
+  <string id="0x3E4CE1D1" src="PlayStation®Vita sisteminizle AT&amp;T Mobile Broadband Network üzerinden PlayStation™Network'e erişebilir, daha iyi oyun deneyimleri yaşayabilir ve İnternette gezinebilirsiniz.&#xA;AT&amp;T Mobile Broadband hizmetine şimdi kaydolmak istiyor musunuz?" />
+  <string id="0x33D0B25C" src="Kullanmak istediğiniz mobil ağın erişim noktası adını (APN) seçin." />
+  <string id="0xFCAF8766" src="Daha Sonra Kaydol / Bir Tarifem Var" />
+  <string id="0x906A9696" src="Şimdi Kaydol" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0xB4C8C319" src="PlayStation®Vita sistemiyle bir mobil ağ üzerinden veri aktarabilirsiniz.&#xA;Mobil ağ kullanım ayarları yapılıyor..." />
+  <string id="msg_reenter_new_pin" src="Yeni PIN'inizi tekrar girin." />
+  <string id="msg_set_later" src="Daha Sonra Ayarla" />
+  <string id="msg_set_new_pin" src="Yeni bir PIN (4-8 haneli) belirleyin." />
+  <string id="msg_times_left_variable" src="Kalan Deneme Sayısı: %1" />
+</stringset>

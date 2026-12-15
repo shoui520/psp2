@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow" src="İzin Ver" />
+  <string id="msg_do_not_allow" src="İzin Verme" />
+  <string id="0xB6EC6B9B" src="PS Vita sistemi ya da PS TV sistemindeki Facebook özellikleri artık kullanılamıyor." />
+  <string id="0x550F495B" src="Bu uygulamada Facebook özelliği artık kullanılamıyor." />
+  <string id="0xCB616026" src="Facebook sunucusuna bağlanılamadı.&#xA;Lütfen daha sonra tekrar deneyin." />
+  <string id="msg_error_use_this_service_subaccount" src="Hesabınızda bu özelliğin kullanılmasına izin verilmiyor." />
+  <string id="msg_facebook" src="Facebook" />
+  <string id="0x9256C1F4" src="&quot;%1&quot; uygulaması Facebook profilinizdeki temel bilgilere erişmek için izin istiyor. Temel bilgilerinize erişime izin vermek istiyor musunuz?&#xA;[İzin Ver] seçeneğini belirlerseniz, Facebook'u destekleyen uygulamalar temel bilgilerinize erişebilir ve uygulamalardaki diğer kullanıcılara bunları gösterebilir. Adınız, profil resminiz, cinsiyetiniz, ağlarınız, kullanıcı kimliğiniz, arkadaş listeniz ve herkesle paylaştığınız diğer tüm bilgiler temel bilgiler kapsamına girer.&#xA;Bu ayarı daha sonra değiştirmek için giriş ekranına gidin ve [Ayarlar] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Uygulamalardan Erişime İzin Ver] adımlarını izleyin." />
+  <string id="msg_fb_email" src="E-posta" />
+  <string id="0xFAC09E9B" src="E-posta adresi veya şifre yanlış." />
+  <string id="msg_fb_login" src="Giriş Yap" />
+  <string id="0xBC990EBE" src="&quot;%1&quot; uygulaması Facebook profilinizdeki temel bilgilere erişmek için izin istiyor.&#xA;Bu ekrandan Facebook'a giriş yaparsanız Facebook'u destekleyen uygulamalar temel bilgilerinize erişebilir ve uygulamalardaki diğer kullanıcılara bunları gösterebilir. Adınız, profil resminiz, cinsiyetiniz, ağlarınız, kullanıcı kimliğiniz, arkadaş listeniz ve herkesle paylaştığınız diğer tüm bilgiler temel bilgiler kapsamına girer.&#xA;Bu ayarı daha sonra değiştirmek için giriş ekranına gidin ve [Ayarlar] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Uygulamalardan Erişime İzin Ver] adımlarını izleyin." />
+  <string id="msg_fb_request_for_permission" src="Erişim İzni İsteği" />
+  <string id="0x1979F4A8" src="&quot;%1&quot; şunun için izin istiyor:" />
+  <string id="0x301B1E2A" src="Facebook hesabınız yoksa, bir bilgisayar kullanarak www.facebook.com adresinden hesap almak için kaydolun." />
+</stringset>

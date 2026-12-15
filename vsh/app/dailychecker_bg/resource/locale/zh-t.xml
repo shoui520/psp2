@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_download" src="無法下載。" />
+  <string id="0x1783055C" src="已可下載預購內容。" />
+  <string id="0x4352A51B" src="獎盃資訊已與伺服器同步。" />
+  <string id="0xA3417EFA" src="已將保存資料上傳至線上儲存空間。" />
+</stringset>

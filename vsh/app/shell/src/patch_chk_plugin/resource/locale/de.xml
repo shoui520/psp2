@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x92D8479C" src="Es ist eine neue Version der Anwendung verfügbar." />
+  <string id="0x3B975349" src="Es ist eine neue Version der Anwendung verfügbar.&#xA;Bitte kehre zum LiveArea™-Bildschirm zurück und aktualisiere dann die Anwendung.&#xA;Die Aktualisierung der Anwendung kann mit dem Update-Symbol auf dem LiveArea™-Bildschirm durchgeführt werden." />
+  <string id="0xA7CA1358" src="Es ist bereits die aktuellste Version der Anwendung installiert." />
+  <string id="0x9DB77422" src="Download der Anwendungs-Aktualisierungsdatei läuft ...&#xA;Du kannst den Download-Fortschritt in der Mitteilungsliste überprüfen." />
+  <string id="0xE575FEFD" src="Fortfahren" />
+  <string id="msg_download_vb" src="Herunterladen" />
+  <string id="0x16C20204" src="Download der Anwendungs-Aktualisierungsdatei läuft ...&#xA;Kehre nach dem Herunterladen bitte zum LiveArea™-Bildschirm zurück und aktualisiere dann die Anwendung.&#xA;Die Aktualisierung der Anwendung kann mit dem Update-Symbol auf dem LiveArea™-Bildschirm durchgeführt werden." />
+  <string id="0x162E8F16" src="Herunterladen gescheitert.&#xA;Du kannst derzeit keine weiteren Downloads starten. Warte bitte und versuche das Herunterladen dann erneut." />
+  <string id="0x14CAE26F" src="Herunterladen gescheitert.&#xA;Nicht genügend freier Speicherplatz auf der Speicherkarte. Bitte schaffe mindestens %1 freien Speicherplatz und versuche das Herunterladen dann erneut." />
+  <string id="0x45CEF25C" src="Es ist keine PS Vita-Karte eingesteckt." />
+  <string id="msg_error_no_mc" src="Keine Speicherkarte eingesteckt." />
+  <string id="0x26FCB046" src="Dazu musst du das aktuelle Spiel beenden." />
+  <string id="msg_retry_vb" src="Wiederholen" />
+  <string id="msg_start_vb" src="Starten" />
+  <string id="0xAC710A16" src="Für die Aktualisierung dieser Anwendung ist eine Aktualisierung der System-Software erforderlich. Möchtest du die Aktualisierung der Anwendung abbrechen und die System-Software aktualisieren?" />
+  <string id="0x382B7C4E" src="Die Aktualisierungsdatei für diese Anwendung wurde heruntergeladen.&#xA;Möchtest du die Anwendung schließen und die Aktualisierung durchführen?" />
+  <string id="msg_update_vb" src="Aktualisieren" />
+  <string id="msg_version_variable" src="Version %1" />
+</stringset>

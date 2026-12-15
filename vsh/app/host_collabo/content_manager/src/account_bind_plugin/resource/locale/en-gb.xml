@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="You are signed in to PlayStation™Network on the PS3™ system using the following account." />
+  <string id="0xE7D5442E" src="The following account is linked with this system." />
+  <string id="0x5F75FF0D" src="To link this account, you must first sign in to PlayStation™Network using this account from a PS3™ system, a PC, or other device.&#xA;&#xA;If you are using a PC, you can sign in from the following website." />
+  <string id="msg_connect_pc_internet" src="Connect the PC to the Internet." />
+  <string id="0x7BDF597D" src="(Email Address)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xDD71D45A" src="Enter the information for the Sony Entertainment Network account that you are going to link with this system." />
+  <string id="0xF3B1ACFE" src="Access to PlayStation™Network from the connected device has been banned or temporarily suspended." />
+  <string id="0x079BB341" src="You cannot use PlayStation™Network with your account.&#xA;For details, visit the following website on your PC.&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0x7398FC27" src="The password is not correct." />
+  <string id="msg_link_this_account" src="Link This Account" />
+  <string id="0x6D436732" src="Link this account with this system." />
+  <string id="0x30F128D7" src="To use this application, you must link a Sony Entertainment Network account with this system.&#xA;Sign in to PlayStation™Network on the PS3™ system using the account that you want to link with this system." />
+  <string id="0x0A34576C" src="You must have a Sony Entertainment Network account to use this application.&#xA;To continue, sign up for PlayStation™Network on your PS3™ system." />
+  <string id="0x7C5F3473" src="You must link your Sony Entertainment Network account with this system.&#xA;If you have already created an account, link the account with this system on the next screen.&#xA;If you do not have an account, go to the following website on your PC, create an account, and then go to the next screen." />
+  <string id="0xA1C23453" src="Sign up for PlayStation™Network." />
+  <string id="msg_ps3_sign_in" src="Sign in to PlayStation™Network on the PS3™ system." />
+  <string id="0xC6DA8E3C" src="Sign in to PlayStation™Network on the PS3™ system using this account." />
+  <string id="msg_ps3_signed_out_psn" src="You have been signed out of PlayStation™Network on the PS3™ system." />
+  <string id="msg_signin_id" src="Sign-In ID" />
+  <string id="0x086B25D1" src="Use" />
+  <string id="0xABBB5D05" src="Do you want to use this account on this system?" />
+</stringset>

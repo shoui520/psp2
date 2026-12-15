@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_email_account" src="E-mailaccount toevoegen" />
+  <string id="msg_add_email_as_bcc" src="Mijn e-mailadres als Bcc toevoegen" />
+  <string id="msg_advanced_settings" src="Geavanceerde instellingen" />
+  <string id="msg_apop" src="APOP" />
+  <string id="msg_assign_folders" src="Mappen toewijzen" />
+  <string id="msg_authentication" src="Verificatie" />
+  <string id="0x0B81414D" src="Als je deze functie wilt gebruiken, ga dan naar [Instellingen] &gt; [Systeem] &gt; [Instellingen automatisch opstarten] en schakel de instelling voor deze applicatie in." />
+  <string id="msg_back" src="Terug" />
+  <string id="msg_checking" src="Bezig met controleren..." />
+  <string id="msg_cram_md5" src="CRAM-MD5" />
+  <string id="0xC2FF2112" src="Als je deze e-mailaccount verwijdert dan worden alle berichten die zijn gekoppeld aan deze e-mailaccount ook verwijderd van deze geheugenkaart.&#xA;Wil je doorgaan?" />
+  <string id="0x8A4DCEEB" src="Verwijderen van server bij verwijderen uit [Prullenbak]" />
+  <string id="msg_delete_this_account" src="Deze e-mailaccount verwijderen" />
+  <string id="0x57761897" src="Als je de map toewijst op de server, worden de berichten die zijn opgeslagen voor [%1] op de geheugenkaart verwijderd.&#xA;Wil je doorgaan?" />
+  <string id="msg_deleting_notice" src="Bezig met verwijderen...&#xA;Verwijder de geheugenkaart niet en schakel het systeem niet uit." />
+  <string id="msg_digest_md5" src="DIGEST-MD5" />
+  <string id="0xED096C8B" src="De e-mailaccount is toegevoegd.&#xA;&#xA;Wil je de contactpersonen van deze account met de server synchroniseren?&#xA;Je kunt deze instelling altijd wijzigen in [CardDAV-instellingen] van de lijst met contactpersonen." />
+  <string id="msg_email_address" src="E-mailadres" />
+  <string id="msg_error_email_account_over" src="Kan geen e-mailaccounts meer toevoegen." />
+  <string id="msg_error_incorrect_information_email_address" src="De ingevoerde informatie is incorrect.&#xA;Controleer of het ingevoerde e-mailadres correct is." />
+  <string id="msg_error_information_incorrect" src="De informatie die je hebt ingevoerd is incorrect." />
+  <string id="0xA80498C0" src="Deze CardDAV-account is al toegevoegd." />
+  <string id="msg_error_this_email_account_already_added" src="Deze e-mailaccount is al toegevoegd." />
+  <string id="msg_every_one_hour" src="Elk uur" />
+  <string id="msg_every_variable_minutes" src="Elke %1 minuten" />
+  <string id="0x80E88F53" src="Database van de e-mailapplicatie formatteren" />
+  <string id="0xB0649DAC" src="Als je de database van de e-mailapplicatie formatteert, worden alle e-mailaccountgegevens en berichten verwijderd.&#xA;Weet je zeker dat je wilt doorgaan?" />
+  <string id="msg_gmail" src="Gmail™" />
+  <string id="msg_google_mail" src="Google Mail™" />
+  <string id="msg_host_name" src="Hostnaam" />
+  <string id="msg_imap" src="IMAP" />
+  <string id="msg_imap_before_smtp" src="IMAP before SMTP" />
+  <string id="0xA159A6E1" src="LOGIN" />
+  <string id="msg_incoming_mail_setting" src="Instellingen inkomende mail" />
+  <string id="msg_mail_drafts" src="Concepten" />
+  <string id="msg_mail_example_com" src="mail.example.com" />
+  <string id="msg_mail_sent" src="Verzonden" />
+  <string id="msg_mc" src="Geheugenkaart" />
+  <string id="msg_minutes_left_variable" src="%1 minuten resterend" />
+  <string id="msg_name" src="Naam" />
+  <string id="0xC89ADD37" src="Je naam zoals die verschijnt aan ontvangers" />
+  <string id="msg_not_send_add_this_email_account_conf" src="Je kunt geen berichten verzenden of ontvangen met deze e-mailaccount.&#xA;Wil je deze e-mailaccount toevoegen?" />
+  <string id="msg_off" src="Uit" />
+  <string id="msg_other" src="Andere" />
+  <string id="msg_outgoing_mail_setting" src="Instellingen uitgaande mail" />
+  <string id="msg_plain" src="PLAIN" />
+  <string id="msg_pop" src="POP" />
+  <string id="msg_pop_before_smtp" src="POP before SMTP" />
+  <string id="msg_port" src="Poort" />
+  <string id="msg_primary_email_account" src="Primaire e-mailaccount" />
+  <string id="msg_protocol" src="Protocol" />
+  <string id="msg_recieve_automatically" src="Automatisch ontvangen" />
+  <string id="msg_seconds_left_variable" src="%1 seconden resterend" />
+  <string id="msg_settings" src="Instellingen" />
+  <string id="msg_signature" src="Handtekening" />
+  <string id="msg_smtp_example_com" src="smtp.example.com" />
+  <string id="msg_ssl" src="SSL" />
+  <string id="msg_starttls" src="STARTTLS" />
+  <string id="0x9416F876" src="Kan niet synchroniseren met de server." />
+  <string id="0x829E1871" src="Bezig met het synchroniseren van contactpersonen met de server..." />
+  <string id="0x729A2777" src="Wil je de geavanceerde instellingen voor deze e-mailaccount bewerken?" />
+  <string id="msg_trash" src="Prullenbak" />
+  <string id="msg_user_pass" src="USER/PASS" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_yahoo" src="Yahoo!" />
+  <string id="msg_yahoo_japan" src="Yahoo!® JAPAN" />
+</stringset>

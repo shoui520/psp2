@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_apn" src="APN" />
+  <string id="msg_back" src="Atrás" />
+  <string id="msg_canceling" src="Cancelando...&#xA;Espera un momento." />
+  <string id="msg_close_vb" src="Cerrar" />
+  <string id="0x18CED72C" src="Conectar al sitio web del operador" />
+  <string id="0x8847DEB2" src="Access to your account details" />
+  <string id="0xE98E892B" src="Ir al sitio web de AT&amp;T" />
+  <string id="0xCBB24A2C" src="Ir al sitio web de Rogers" />
+  <string id="0x577EE702" src="Para conectarte al sitio web del operador, te desconectarás de la red a la que estás conectado ahora mismo.&#xA;¿Quieres continuar?" />
+  <string id="0x27BB2147" src="Conectando al sitio web del operador..." />
+  <string id="msg_enter_pin" src="Introduce tu PIN." />
+  <string id="0xFBFBA8E3" src="Esta aplicación no es compatible con la tarjeta SIM actualmente insertada en el sistema.&#xA;Para usar esta tarjeta SIM, ve a la pantalla de inicio y selecciona [Ajustes] &gt; [Red] &gt; [Ajustes de red móvil] &gt; [Ajustes de APN] &gt; [Configurar manualmente], y luego introduce los elementos necesarios." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="No se ha podido desbloquear el PIN.&#xA;Póngase en contacto con su operador de red." />
+  <string id="0x93F3312B" src="No se ha podido conectar al sitio web del operador.&#xA;Puede que haya terminado el período de renovación y se haya cancelado tu plan de datos prepagado. Para obtener más información, consulta el sitio web del operador usando un PC." />
+  <string id="0x67BF8B17" src="[Red móvil] está apagada." />
+  <string id="0x55BE9BF7" src="No se ha encontrado el punto de acceso." />
+  <string id="0xA48B2F66" src="No hay ninguna tarjeta SIM insertada.&#xA;Para usar una red móvil, apaga el sistema, inserta la tarjeta SIM y vuelve a encender el sistema." />
+  <string id="msg_error_pin_incorrect" src="El PIN no es correcto.&#xA;Vuelve a introducirlo." />
+  <string id="msg_error_pin_locked_need_puk" src="El PIN está bloqueado.&#xA;Debes introducir la clave personal de desbloqueo (PUK) para desbloquear el PIN." />
+  <string id="0xF46A65A9" src="No se ha podido configurar para usar la red móvil.&#xA;Vuelve a intentarlo en una ubicación en la que puedas recibir la señal de la red móvil." />
+  <string id="0xB903A54A" src="La tarjeta SIM insertada en tu sistema no es compatible con este sistema.&#xA;&#xA;Apaga el sistema, inserta una tarjeta SIM compatible y vuelve a encender el sistema para usar una red móvil." />
+  <string id="0x8EB94336" src="Select your connection:" />
+  <string id="0x3EA0154A" src="Puedes configurar más tarde tu red móvil." />
+  <string id="0x44D0F983" src="¿Quieres conectarte al sitio web del operador de red móvil para configurar el uso de la red móvil?" />
+  <string id="0x3E4CE1D1" src="Con tu sistema PlayStation®Vita, puedes acceder a PlayStation™Network, mejorar el juego y navegar en Internet, y todo en AT&amp;T Mobile Broadband Network.&#xA;¿Quieres inscribirte ahora en el servicio AT&amp;T Mobile Broadband?" />
+  <string id="0x33D0B25C" src="Selecciona el nombre del punto de acceso (APN) para la red móvil que quieres usar." />
+  <string id="0x79356603" src="Conectar" />
+  <string id="0xAF425C05" src="No conectarse" />
+  <string id="0xFCAF8766" src="Inscribirse más tarde/Ya tengo un plan" />
+  <string id="0x906A9696" src="Inscribirse ahora" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="0x211FF518" src="Al conectarte al sitio Web del operador de la red móvil, podrás ver el estado de uso de la red móvil o cambiar los detalles de tu plan." />
+  <string id="0xDF03EE7C" src="Si te conectas al sitio web de AT&amp;T, podrás registrarte para una sesión de DataConnect Pass de AT&amp;T o ver la información sobre tu plan." />
+  <string id="0xEC186A3B" src="Permanece conectado.&#xA;Activa la conectividad Rogers en el sistema." />
+  <string id="0xE7AABE22" src="Operador de red móvil" />
+  <string id="msg_next" src="Siguiente" />
+  <string id="msg_power_off" src="Apagar" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0x87EC1EB4" src="Con tu sistema PlayStation®Vita puedes transferir datos a través de una red móvil.&#xA;Selecciona [Siguiente] para activar la función de red móvil del sistema PS Vita." />
+  <string id="0xB4C8C319" src="Con tu sistema PlayStation®Vita puedes transferir datos a través de una red móvil.&#xA;Configurando para usar la red móvil..." />
+  <string id="msg_set_later" src="Establecer más tarde" />
+  <string id="0x35F4C5F6" src="Puede que la red móvil tarde unos minutos en activarse.&#xA;Espera unos minutos antes de intentar usar la red móvil." />
+  <string id="msg_times_left_variable" src="Veces restantes: %1" />
+  <string id="msg_unknown" src="Desconocido" />
+</stringset>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="PS3™正使用以下PlayStation™Network账号登陆。" />
+  <string id="msg_applications" src="应用程序" />
+  <string id="msg_auto_upload" src="自动上传保存数据" />
+  <string id="msg_auto_upload_info" src="每天会将已更新的保存数据自动上传至在线存储一次。若连接至在线存储时您正在使用应用程序，可能会无法完成上传。&#xA;若要启用此功能，请进入主画面的[设定] &gt; [PlayStation™Network] &gt; [自动更新设定]启用[将保存数据上传至在线存储]。" />
+  <string id="msg_backing_up" src="正在备份…&#xA;备份中请勿关闭主机电源、拔除USB连接线或存储卡。" />
+  <string id="0x536ED3E9" src="正在备份…&#xA;备份中请勿关闭主机电源，或拔除存储卡。此外，请注意不要切断网络连接。" />
+  <string id="msg_backup" src="备份" />
+  <string id="0x8EA41287" src="备份完毕。" />
+  <string id="0x5985F47A" src="备份完毕。&#xA;部分文件已毁损，无法备份。" />
+  <string id="msg_backup_conf" src="要将本主机的存储卡或主机内存内保存的数据，备份至连接的设备吗？" />
+  <string id="0x44106B8B" src="已无法保存更多备份文件。&#xA;将覆盖下列文件。&#xA;要继续吗？" />
+  <string id="msg_backup_utility" src="备份工具" />
+  <string id="0xAEC7C430" src="将本主机的存储卡或主机内存保存的数据，备份至连接的设备。若在其它PS Vita或PS TV还原备份文件，部分内容在使用时可能受限。详情请参阅用户指南。" />
+  <string id="msg_bg_copy_change_connecting_device" src="若变更连接中的设备，未完成的复制将被取消。&#xA;要继续吗？" />
+  <string id="0xC18A4F19" src="还原完毕。" />
+  <string id="0xF0A5B781" src="要还原备份文件吗？&#xA;若还原备份文件，本主机的存储卡和主机内存会被格式化，并覆盖保存数据等所有数据。&#xA;&#xA;一旦开始还原，即无法回到之前的状态。还原中请勿关闭主机电源、或拔除USB连接线或存储卡，否则可能会造成系统损害。" />
+  <string id="0x659237E2" src="请选择要还原的备份文件。" />
+  <string id="0xE5D08DD7" src="要还原备份文件吗？&#xA;若还原备份文件，本主机的存储卡和主机内存会被格式化，并覆盖保存数据等所有数据。&#xA;&#xA;一旦开始还原，即无法回到之前的状态。还原中请勿关闭主机电源、或拔除USB连接线或存储卡。此外，请注意不要切断网络连接，否则可能会造成系统损害。" />
+  <string id="0xD0873A61" src="正在还原…&#xA;还原中请勿关闭主机电源、拔除USB连接线或存储卡。" />
+  <string id="0xAAE791B5" src="正在还原…&#xA;还原中请勿关闭主机电源，或拔除存储卡。此外，请注意不要切断网络连接。" />
+  <string id="0x9F0E1923" src="要取消备份吗？" />
+  <string id="0x699CB777" src="要取消还原吗？" />
+  <string id="msg_change_vb" src="变更" />
+  <string id="msg_clear_all" src="全部清除" />
+  <string id="msg_close_applications_conf" src="将关闭所有使用中的应用程序。&#xA;要继续吗？" />
+  <string id="msg_connect_pc" src="连接至电脑" />
+  <string id="msg_connect_ps3" src="连接至PS3™" />
+  <string id="msg_connect_system_ps3_usb" src="请使用USB连接线连接本主机与PS3™。" />
+  <string id="msg_connected_device" src="已连接的设备" />
+  <string id="msg_content_manager" src="内容管理" />
+  <string id="msg_copy_content" src="复制内容" />
+  <string id="0x30BF6EE7" src="将本主机连接至其他设备，以传输应用程序或保存数据等内容。此外，可为存储卡和主机内存中保存的数据进行备份。" />
+  <string id="msg_copy_saved_data" src="复制保存数据" />
+  <string id="0xA988949E" src="要删除备份文件吗？" />
+  <string id="msg_delete_backup_files" src="删除备份文件" />
+  <string id="0xD3390D86" src="删除选择的备份文件。" />
+  <string id="0x42BB2495" src="设备的空余容量" />
+  <string id="msg_email" src="Email" />
+  <string id="0xCA5D7A4B" src="无法备份数据。" />
+  <string id="0x1757778A" src="无法备份数据。&#xA;可保存至连接的存储设备的文件大小有上限。" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="电池电量低。&#xA;建议连接交流电源转接器充电后，再进行此项操作。" />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x4C221479" src="无法与电脑的存储设备连接。" />
+  <string id="msg_error_content_manager_connect_pc_internet" src="若要使用内容管理，请将电脑与互联网连接。" />
+  <string id="msg_error_content_manager_connect_ps3_internet" src="若要使用内容管理，请将PS3™与互联网连接。" />
+  <string id="msg_error_copy_file_readonly" src="此为只读文件夹。" />
+  <string id="msg_error_delete_some_backup_files" src="无法删除部分备份文件。" />
+  <string id="msg_error_history" src="错误历史记录" />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="0x5197ACEA" src="若要使用此应用程序，需准备存储卡。" />
+  <string id="0x7398FC27" src="密码错误。" />
+  <string id="msg_error_pc_full" src="电脑的空余容量不足。" />
+  <string id="msg_error_ps3_full" src="PS3™的空余容量不足。" />
+  <string id="0x77F8EA0D" src="无法还原备份文件。" />
+  <string id="0x2573F4EE" src="文件大小" />
+  <string id="msg_free_space" src="空余容量" />
+  <string id="0xF9149E84" src="管理存储卡的内容" />
+  <string id="0xA7D9E261" src="确认存储卡的空余容量，删除不需要的应用程序或保存数据等内容。" />
+  <string id="msg_mc_full" src="存储卡没有足够的空余容量。" />
+  <string id="msg_minutes_left_variable" src="剩余 %1分钟" />
+  <string id="msg_music" src="音乐" />
+  <string id="msg_name" src="名称" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="msg_next" src="继续" />
+  <string id="0x7621820D" src="没有备份文件。" />
+  <string id="msg_online_storage" src="在线存储" />
+  <string id="msg_other" src="其他" />
+  <string id="msg_pc" src="电脑" />
+  <string id="0x3AB23104" src="电脑 → 本主机" />
+  <string id="msg_photo" src="照片" />
+  <string id="0x75BC4D56" src="PS Vita" />
+  <string id="0x7A7A76A2" src="PS TV" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™" />
+  <string id="msg_ps3_signed_out_psn" src="PS3™主机已强制登出PlayStation™Network。" />
+  <string id="0xD1B68A06" src="PS3™ → 本主机" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/其它" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_restart_system" src="本主机将重新启动。" />
+  <string id="msg_restore" src="还原" />
+  <string id="0xE1B8E5D3" src="已还原备份数据，但以下应用程序的部分内容可能未正常还原。" />
+  <string id="msg_saveddata" src="保存数据" />
+  <string id="msg_seconds_left_variable" src="剩余 %1秒" />
+  <string id="0x093BE117" src="选择保存数据" />
+  <string id="msg_signin_id" src="登陆ID" />
+  <string id="msg_size" src="大小" />
+  <string id="msg_store_video" src="视频影像" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="本主机 → 电脑" />
+  <string id="0x0AD0C22F" src="本主机 → PS3™" />
+  <string id="0x75CA6EFC" src="系统使用" />
+  <string id="0xE809CC07" src="下载使用" />
+  <string id="msg_theme" src="主题" />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0xE1E984D7" src="找到未保存于服务器的奖杯信息。奖杯信息无法备份。&#xA;建议进入[Trophy（奖杯）]执行奖杯信息与服务器的同步。" />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="0x721C5EFE" src="若要使用此功能，请进入主画面的[设定] &gt; [PlayStation™Network] &gt; [自动更新设定]启用[将保存数据上传至在线存储]。" />
+</stringset>

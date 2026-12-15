@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_clear_all" src="Återställ alla" />
+  <string id="msg_friends" src="Vänner" />
+  <string id="msg_no_friends" src="Inga vänner ännu." />
+  <string id="msg_online_id" src="Online-ID" />
+  <string id="msg_online_status" src="Onlinestatus" />
+  <string id="0x59CAB969" src="Du kan välja upp till %1 spelare." />
+  <string id="msg_value_none" src="-" />
+</stringset>

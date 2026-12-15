@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_installer" src="アプリケーションインストーラー" />
+  <string id="0x9D6D3E2A" src="あとでアプリケーションインストーラーを表示するには、ホーム画面で編集モードに入り、アプリケーションの[情報]で[アプリケーションインストーラーを表示する]をオンにしてください。次回、PS Vitaカードを入れたときにインストーラーが表示されます。" />
+  <string id="msg_do_not_display_again" src="次回から表示しない" />
+  <string id="0xBD7DC5C6" src="インストールできませんでした。&#xA;この追加データのアプリケーションが見つかりませんでした。" />
+  <string id="0xF022D7C1" src="この操作をするには、本機にメモリーカードを入れる必要があります。" />
+  <string id="0x1AC16F95" src="この操作はできません。&#xA;メモリーカードが入っていません。" />
+  <string id="0x96F41016" src="PS Vitaカードが抜かれました。" />
+  <string id="0xD9B20643" src="追加データをインストールするために、以下のアプリケーションを終了します。&#xA;よろしいですか？" />
+  <string id="0x2118E71C" src="この追加データはすでにインストールされています。&#xA;もう一度インストールしますか？" />
+  <string id="msg_installing" src="インストール中です..." />
+  <string id="msg_mc_full_variable_freespace" src="メモリーカードの空き容量が不足しています。&#xA;空き容量があと%1以上必要です。" />
+  <string id="msg_select_application_install" src="本機にインストールするアプリケーションを選んでください。" />
+  <string id="msg_wait" src="しばらくお待ちください..." />
+</stringset>

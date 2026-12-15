@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x914564A1" src="要允许此应用程序使用位置数据吗？" />
+  <string id="0x10601D30" src="由于年龄限制，不允许使用位置数据。" />
+  <string id="0x5AAF0082" src="您所在的国家／地区不允许使用位置数据。" />
+  <string id="0xE1FE3C09" src="由于已设定视听者限制，因此不允许使用位置数据。" />
+  <string id="0x0D3148F7" src="本主机无法使用此功能。" />
+  <string id="msg_error_this_service_unavailable_your_country" src="您的国家／地区无法使用本服务。" />
+  <string id="msg_location_data" src="位置数据" />
+  <string id="0xA1D4342B" src="若要使用位置数据，请进入主画面选择[设定] &gt; [位置数据]，然后启用[使用位置数据]。&#xA;要立刻变更此设定吗？" />
+  <string id="0xDF706CAA" src="进入主画面选择[设定] &gt; [位置数据]，即可变更此设定。" />
+  <string id="msg_no" src="否" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_this_application_location_data_guide" src="此应用程序会使用位置数据。" />
+  <string id="msg_yes" src="是" />
+</stringset>

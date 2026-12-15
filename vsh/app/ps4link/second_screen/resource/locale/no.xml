@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x265DA6ED" src="BACK" />
+  <string id="0x2FB5E079" src="Forbindelsen med PS4™-systemet vil bli brutt.&#xA;Vil du fortsette?" />
+  <string id="0xB52CBCF5" src="Kunne ikke koble til PS4™-systemet." />
+  <string id="0xDC11191D" src="Forbindelsen med PS4™-systemet er brutt." />
+  <string id="0x526227F6" src="Kan ikke vise siden.&#xA;For å vise siden, kan du prøve å lukke følgende program." />
+  <string id="0x319BD43B" src="Dette skjermbildet er for øyeblikket ikke i bruk." />
+  <string id="0x83E8E2F1" src="Kan ikke vise skjermen fra PS4™-systemet." />
+  <string id="0x2150A70F" src="OPTIONS" />
+  <string id="msg_retry_vb" src="Prøv på nytt" />
+  <string id="0x43EA310F" src="Sveip: Naviger" />
+  <string id="0xB686DC24" src="Trykk: Bekreft" />
+</stringset>

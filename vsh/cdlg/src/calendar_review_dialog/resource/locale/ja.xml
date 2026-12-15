@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_to_calendar" src="カレンダーに追加する" />
+  <string id="msg_address" src="アドレス" />
+  <string id="msg_all_day" src="終日" />
+  <string id="msg_application" src="アプリケーション" />
+  <string id="msg_cancel_vb" src="キャンセル" />
+  <string id="msg_daily" src="毎日" />
+  <string id="0xB29010AF" src="%1/%2/%3" />
+  <string id="0xDDF56E78" src="内容" />
+  <string id="msg_ends" src="終了" />
+  <string id="0xD3150B19" src="いくつかの予定を追加できませんでした。" />
+  <string id="0x3FA09698" src="添付ファイルが壊れています。" />
+  <string id="0x6AAD8393" src="[カレンダー]の初めの設定が完了していません。この操作をする前に、ホーム画面から[カレンダー]を選んで、初めの設定を完了してください。" />
+  <string id="0x33E7232D" src="これ以上の予定は追加できません。" />
+  <string id="msg_error_message_file_size_over" src="添付ファイルが大きすぎます。" />
+  <string id="0x566D82DF" src="このファイルは開けません。&#xA;ファイルに含まれている予定が%1件を超えています。" />
+  <string id="msg_event" src="予定" />
+  <string id="msg_events" src="予定" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_mc_full" src="メモリーカードの空き容量が不足しています。" />
+  <string id="msg_monthly" src="毎月" />
+  <string id="0xBA6188D7" src="通知" />
+  <string id="msg_off" src="オフ" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1日前" />
+  <string id="msg_one_hour_before" src="1時間前" />
+  <string id="msg_place" src="場所" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0x1EB983BE" src="繰り返し" />
+  <string id="msg_select_calendar" src="カレンダーを選んでください。" />
+  <string id="msg_set_by_service" src="サービス設定により" />
+  <string id="msg_starts" src="開始" />
+  <string id="msg_title_player" src="プレーヤー" />
+  <string id="msg_variable_minutes_before" src="%1分前" />
+  <string id="msg_wait" src="しばらくお待ちください..." />
+  <string id="msg_weekly" src="毎週" />
+  <string id="msg_yearly" src="毎年" />
+</stringset>

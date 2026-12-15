@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="msg_ap_password_enter" src="Введите пароль для точки доступа." />
+  <string id="msg_connect_internet_conf" src="При подключении к Интернету соединение в специальном режиме будет прервано.&#xA;Продолжить?" />
+  <string id="0x25D12C74" src="Подключите кабель LAN к этой системе." />
+  <string id="msg_connecting" src="Идет соединение... (%1)" />
+  <string id="0xB653A742" src="Не удалось подключиться к точке доступа.&#xA;Возможно, используется неверный способ защиты." />
+  <string id="0x27E1BF18" src="Не удалось подключиться к точке доступа в течение указанного периода времени." />
+  <string id="0x5D325893" src="Не удалось подключиться к точке доступа.&#xA;Возможно, сигнал точки доступа недостаточно мощный." />
+  <string id="0x52D3CD67" src="Не удалось подключиться к точке доступа.&#xA;Возможно, неверно указан пароль для WPA." />
+  <string id="0x86672A8D" src="В этой системе можно сохранить до %1 точек доступа." />
+  <string id="0x52FBEA92" src="Не удалось выполнить обмен данными с сервером DHCP." />
+  <string id="0xEB96F41C" src="Введена неверная информация.&#xA;Пароль должен содержать 10 или 26 шестнадцатеричных знаков (цифры 0–9, буквы a–f и A–F), либо 5 или 13 символов ASCII (буквы, цифры и символы)." />
+  <string id="0xC3E0306A" src="Введена неверная информация.&#xA;Пароль должен содержать 64 шестнадцатеричных знаков (цифры 0–9, буквы a–f и A–F) либо от 8 до 63 символов ASCII (буквы, цифры и символы)." />
+  <string id="msg_error_invalid_character" src="Введен недопустимый символ." />
+  <string id="0x10F96F60" src="Не удалось найти точку доступа.&#xA;Возможно, сигнал точки доступа недостаточно мощный, или неверно указан SSID." />
+  <string id="0x50C42E45" src="Не удалось выполнить обмен данными с сервером PPPoE." />
+  <string id="0x97B84973" src="SSID содержит недопустимые символы." />
+  <string id="0x3B7051CD" src="Неверные имя пользователя PPPoE или пароль." />
+  <string id="msg_hide_pw" src="Скрыть пароль" />
+  <string id="msg_lan_cable" src="Кабель LAN" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="msg_save_ap_manually" src="Сохранить точки доступа вручную" />
+  <string id="0x0B265DA0" src="Способ защиты:" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi_on_conf" src="Включить [Wi-Fi] для использования сетевых функций?" />
+  <string id="msg_wifi_settings" src="Настройки Wi-Fi" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+</stringset>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD191B101" src="Неправильный псевдоним/адрес электронной почты или пароль." />
+  <string id="0xCA7627CB" src="Войти" />
+  <string id="0x2C95E14C" src="Если у вас нет учетной записи Twitter, зарегистрируйтесь для получения учетной записи на веб-сайте twitter.com с использованием компьютера." />
+  <string id="0x45175C47" src="Псевдоним или адрес электронной почты" />
+  <string id="msg_twitter" src="Twitter" />
+</stringset>

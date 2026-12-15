@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x10601D30" src="由于年龄限制，不允许使用位置数据。" />
+  <string id="0x5AAF0082" src="您所在的国家／地区不允许使用位置数据。" />
+  <string id="0xE1FE3C09" src="由于已设定视听者限制，因此不允许使用位置数据。" />
+  <string id="msg_location_data" src="位置数据" />
+  <string id="msg_location_data_info" src="若启用此设定，将会允许选择的应用程序使用位置数据。位置数据可通过GPS、Wi-Fi接入点、移动网络基地台取得。" />
+  <string id="msg_location_data_info_wifi" src="若启用此设定，将会允许选择的应用程序使用位置数据。位置数据可通过Wi-Fi接入点取得。" />
+  <string id="msg_use_location_data" src="使用位置数据" />
+</stringset>

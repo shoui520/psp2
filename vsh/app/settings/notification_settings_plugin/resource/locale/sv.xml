@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copy_status" src="Kopieringsstatus" />
+  <string id="msg_display_on_screen" src="Visa på skärmen" />
+  <string id="msg_download_status" src="Nedladdningens status" />
+  <string id="msg_friend_requests" src="Vänförfrågningar" />
+  <string id="msg_light_up_notification_lamp" src="Tänd notisindikator" />
+  <string id="msg_light_up_psbutton" src="Tänd PS-knappen" />
+  <string id="msg_make_sound" src="Spela upp ljud" />
+  <string id="msg_notification_alert" src="Aktivera notislarm" />
+  <string id="msg_notifications" src="Notiser" />
+  <string id="msg_online_status_friends" src="Onlinestatus för vänner" />
+  <string id="msg_update_status_livearea" src="Uppdateringsstatus för LiveArea™-skärmen" />
+</stringset>

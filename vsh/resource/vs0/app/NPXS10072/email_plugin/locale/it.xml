@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Impossibile aggiornare." id="msg_error_refresh_failed" />
-  <string src="Impossibile inviare il messaggio." id="msg_error_send_message" />
-  <string src="Per effettuare questa operazione, devi aggiungere un account di email." id="msg_error_this_operation_no_email_account" />
-  <string src="Hai 1 messaggio non letto." id="msg_unread_message_one" />
-  <string src="Hai %1 messaggi non letti." id="msg_unread_message_variable" />
-  <string src="Aggiornato" id="msg_updated" />
-</stringset>

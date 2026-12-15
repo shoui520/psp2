@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xBB6D6B9F" src="R2" />
+  <string id="0x1E4CC66E" src="L2" />
+  <string id="0xFB8108B4" src="1" />
+  <string id="0x3F7D3232" src="2" />
+  <string id="0x4E36E4D6" src="3" />
+  <string id="0x69117A85" src="4" />
+  <string id="0x189663DB" src="5" />
+  <string id="0xC723A3E4" src="6" />
+  <string id="0xF7E34160" src="7" />
+  <string id="0x562B297D" src="8" />
+  <string id="0xD67D67F2" src="9" />
+  <string id="0x08B09508" src="0" />
+  <string id="msg_back" src="戻る" />
+  <string id="msg_connecting_ps4" src="PS4™に接続中です..." />
+  <string id="msg_error_passcode_incorrect" src="パスコードが間違っています。" />
+  <string id="0x6E34F330" src="時間内にPS4™に接続できませんでした。" />
+  <string id="0x51BDE75D" src="PS4™を登録できませんでした。" />
+  <string id="0xFAAB5B27" src="番号が間違っています。" />
+  <string id="0x8B81A07C" src="他のユーザーの番号が入力されています。&#xA;あなたがPS4™にログインして、[設定] &gt; [リモートプレイ接続設定] &gt; [機器を登録する]を選んで、PS4™の画面の番号を本機に入力してください。" />
+  <string id="msg_in_standby_mode" src="スタンバイモード中です" />
+  <string id="0x790CCC4F" src="PS4™にログインするパスコードを入力してください。" />
+  <string id="0x8A5D28C3" src="PS4™にログインできませんでした。" />
+  <string id="0x7315D978" src="PS4™にログインできませんでした。&#xA;同時にPS4™にログインできるのは4人だけです。" />
+  <string id="msg_powered_on" src="電源がオンです" />
+  <string id="0x48C77813" src="PS4™で[設定] &gt; [リモートプレイ接続設定] &gt; [機器を登録する]を選んで、表示される番号を以下のボックスに入力してください。" />
+  <string id="msg_register_vb" src="登録" />
+  <string id="0xF83D2B89" src="登録中です..." />
+  <string id="msg_searching_ps4" src="PS4™を検索中です..." />
+  <string id="0x2042087F" src="PS4™が見つかりません。" />
+  <string id="0x4DDF4C2E" src="接続するPS4™を選んでください。" />
+  <string id="0xE5F5677C" src="PS4™の電源をオンにしています..." />
+  <string id="0xE9742534" src="PS4™のシステムソフトウェアをアップデートしてください。" />
+</stringset>

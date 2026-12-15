@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="email_first_plugin" version="0.1" type="normal">
+  <pagetable>
+    <page id="0x6F2E098C">
+      <plane id="0x1E6922C3" style="0xDB977EEC">
+        <layout_hint adjust="4, 4" />
+      </plane>
+    </page>
+    <page id="0x01141536">
+      <plane id="0xFC251AC8" style="0xDB977EEC">
+        <layout_hint adjust="4, 4" />
+        <box id="0x43656056" style="_common_default_style_box">
+          <layout_box adjust="1, 1" origin="0, 2" layout_type="1" top_margin="32" />
+          <plane id="0x39A7359B" style="0xB4A83C1B">
+            <layout_hint size="0, 76" adjust="1, 0" />
+            <group id="0xD7A3818E">
+              <layout_hint size="0, 64" align="0, 2" adjust="1, 0" anchor="0, 2" />
+              <text id="0xE0028112" style="0xB8723586" label="msg_email">
+                <layout_hint size="594, 0" align="0, 4" adjust="0, 2" />
+              </text>
+            </group>
+          </plane>
+        </box>
+      </plane>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane id="0xDB977EEC" color="1, 1, 1, 1" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="0x1C94A12D" />
+    </style_plane>
+    <style_plane id="0xB4A83C1B" planeobj="planeobj">
+      <planeobj id="planeobj" align_y="2" texture0="0x85FA1E66" />
+    </style_plane>
+    <style_text id="0xB8723586" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" align_y="1" bold="1" ellipsis="1" font_size="32" />
+    </style_text>
+  </styletable>
+  <texturetable>
+    <texture id="0x1C94A12D" type="texture/gim" src="texture/0x1C94A12D.gim" compress="on" />
+    <texture id="0x85FA1E66" type="texture/gim" src="texture/0x85FA1E66.gim" compress="on" />
+    <texture id="0x49EA6A3A" type="texture/gim" src="texture/0x49EA6A3A.gim" compress="on" div_mode="3x3" div_ratio_h="0.48" div_ratio_v="0.48" margin_h="3, 3" margin_v="3, 3" />
+    <texture id="0x04FDF7FA" type="texture/gim" src="texture/0x04FDF7FA.gim" compress="on" />
+  </texturetable>
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <templatetable />
+</resource>

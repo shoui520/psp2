@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Pomoc" />
+  <string id="msg_near_download_button" src="Przycisk pobierania" />
+  <string id="0xF94F303E" src="Znak &quot;!&quot;" />
+  <string id="0xA2FA3BA9" src="Czas dostępności" />
+  <string id="msg_near_game_icon" src="Ikona gry" />
+  <string id="0x52314B59" src="Dane elementów gry" />
+  <string id="0x25185818" src="Stuknij, aby pobrać elementy gry." />
+  <string id="0x8C7F9F1E" src="Wyświetlany obok elementów gry, które odkryto po raz pierwszy." />
+  <string id="0xE0201FE0" src="Elementy gry, których czas dostępności wygasł, znikną." />
+  <string id="0x5D032341" src="Stuknij, aby rozpocząć grę." />
+  <string id="0x034ECD9D" src="Pokazuje szczegółowe informacje na temat elementów gry, które udało ci się odkryć." />
+  <string id="0x31E6AAE7" src="Stuknij, aby zablokować elementy gry.&#xA;Zablokowane elementy gry nie zostaną usunięte, nawet jeśli przekroczysz ich maksymalną liczbę." />
+  <string id="0x6C21399C" src="Stuknij, aby wyświetlić ekran profilu." />
+  <string id="0x888B93C9" src="Stuknij, aby przejść do PlayStation®Store i obejrzeć informacje na temat gier." />
+  <string id="0xE8792704" src="Zostanie wyświetlone na liście niewysłanych Elementów Gry." />
+  <string id="0x28F180C8" src="Zostanie wyświetlone na liście niewysłanych Elementów Gry." />
+  <string id="0x29E519FE" src="Zostanie wyświetlone na liście wysłanych Elementów Gry." />
+  <string id="0xC6696A9F" src="Stuknij, aby zobaczyć listę ostatnio granych przez Ciebie gier." />
+  <string id="0xF7C6DA9B" src="Zablokuj" />
+  <string id="msg_near_player_avatar" src="Awatar gracza" />
+  <string id="0xD01FA442" src="Ikona niewysłanych" />
+  <string id="0xA3BB4A51" src="Nie wysłano" />
+  <string id="0x83D47E19" src="Wysłano" />
+  <string id="0x96EDB0AE" src="Ty" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

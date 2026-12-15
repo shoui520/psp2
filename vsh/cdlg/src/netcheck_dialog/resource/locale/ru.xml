@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_adhoc_connecting" src="Идет подключение в специальном режиме...&#xA;Подождите." />
+  <string id="msg_connect_adhoc_conf" src="При подключении в специальном режиме соединение с Интернетом будет прервано.&#xA;Продолжить?" />
+  <string id="msg_connect_internet_conf" src="При подключении к Интернету соединение в специальном режиме будет прервано.&#xA;Продолжить?" />
+  <string id="0xCE443D25" src="Идет подключение к сети PlayStation™Network...&#xA;Подождите." />
+  <string id="0xC5C27BF9" src="Эти данные недоступны из-за возрастных ограничений." />
+  <string id="0xA1C23453" src="Зарегистрироваться в PlayStation™Network." />
+  <string id="msg_wifi_on_conf" src="Включить [Wi-Fi] для использования сетевых функций?" />
+</stringset>

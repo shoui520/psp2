@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x14258F7F" src="Navegador de Internet" />
+  <string id="0x8C1E0C5C" src="Ayuda" />
+  <string id="msg_near_check_mark" src="Marca de verificación" />
+  <string id="0xF94F303E" src="Exclamación" />
+  <string id="msg_near_game_icon" src="Icono del juego" />
+  <string id="0xCF1A4775" src="Enganche" />
+  <string id="0x1CD51E94" src="Es la media de Enganche de todos los jugadores. El Enganche te permite saber cuánto le gusta un juego a la gente." />
+  <string id="0x94F8FAC5" src="Se muestra al lado de los juegos que tienes." />
+  <string id="0x8E508330" src="Se muestra al lado de los juegos que has descubierto por primera vez." />
+  <string id="0x5D032341" src="Toca para empezar a jugar." />
+  <string id="0x13BD174B" src="Toca para abrir el navegador y realizar una búsqueda del juego." />
+  <string id="0xE6B159AF" src="Muestra cuántas personas hay cerca jugando al juego." />
+  <string id="0xD0BE1484" src="Te permite ver la opinión de la gente que ha jugado al juego." />
+  <string id="0xBE8D3868" src="Toca para ver los emoticonos de la gente con la que te has encontrado." />
+  <string id="0x538EE0C4" src="Toca para ver los emoticonos de la gente con la que jugaste en PlayStation®Network." />
+  <string id="0xDEAD7FEB" src="Toca para ver los emoticonos de tus amigos." />
+  <string id="0x888B93C9" src="Toca para ir a PlayStation®Store y ver información sobre el juego." />
+  <string id="msg_near_number_of_people_playing" src="Núm. de personas jugando" />
+  <string id="0xACA4E230" src="Voz de los jugadores" />
+  <string id="0x09C00D56" src="Amigos" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="O arquivo está corrompido." />
+  <string id="msg_error_occurred" src="Ocorreu um erro." />
+  <string id="0xF91B07B7" src="Ocorreu um erro grave no software de sistema.&#xA;Esse sistema será reiniciado." />
+  <string id="msg_error_update_failed" src="Não foi possível concluir a atualização." />
+  <string id="msg_error_update_failed_try_again" src="Não foi possível concluir a atualização.&#xA;Esse sistema será reiniciado automaticamente e tentará atualizar novamente." />
+  <string id="msg_error_updatefile_wrong_region" src="Esse software de sistema não pode ser usado com esse sistema." />
+  <string id="msg_firmware_update" src="Atualização do firmware" />
+  <string id="msg_minutes_left_variable" src="Faltam %1 minutos" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="Mantenha pressionado o botão de alimentação até o sistema desligar e depois reinicie esse sistema.&#xA;Após ser iniciado, esse sistema reiniciará a atualização automaticamente." />
+  <string id="msg_seconds_left_variable" src="Faltam %1 segundos" />
+  <string id="msg_system_update" src="Atualização do sistema" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="Tente o seguinte." />
+  <string id="msg_update_latest_ver" src="A versão mais recente do software de sistema já está instalada." />
+  <string id="0x6DACBDA5" src="Instalando o firmware...&#xA;Não desligue esse sistema durante a instalação.&#xA;Quando a instalação terminar, esse sistema será reiniciado automaticamente para que a atualização seja concluída." />
+  <string id="msg_update_updating_auto_restart" src="Instalando o software de sistema...&#xA;Não desligue esse sistema durante a instalação.&#xA;Quando a instalação terminar, esse sistema será reiniciado automaticamente para que a atualização seja concluída." />
+  <string id="msg_wait" src="Aguarde..." />
+</stringset>

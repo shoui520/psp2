@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x30064EF1" src="您的Twitter帳戶不允許使用此機能。" />
+  <string id="msg_error_use_this_service_subaccount" src="您的帳戶不允許使用此機能。" />
+  <string id="msg_twi_allow_access_from_this_application_conf" src="確定要允許此應用程式存取Twitter嗎？" />
+  <string id="msg_twi_change_this_setting_later_guide" src="此設定可稍後進入主頁畫面的[設定] &gt; [PlayStation™Network] &gt; [Twitter]進行變更。" />
+  <string id="0xD191B101" src="使用者名稱／電子郵件或密碼錯誤。" />
+  <string id="msg_twi_no_bind" src="將Twitter的帳戶資訊登錄至本主機後，即可透過支援Twitter的應用程式發表推文。&#xA;確定要將Twitter的帳戶資訊登錄至本主機嗎？" />
+  <string id="msg_twi_tweet" src="推文" />
+  <string id="msg_twi_tweet_guide" src="輕碰此處新增推文" />
+  <string id="msg_twi_tweet_guide_tv" src="選擇此處新增推文" />
+</stringset>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_carddav_account" src="CardDAV Hesabı Ekle" />
+  <string id="msg_add_contact" src="Kişi Ekle" />
+  <string id="0x7081C28A" src="CardDAV Hesabı Ekle" />
+  <string id="msg_address" src="Adres" />
+  <string id="msg_advanced_settings" src="Gelişmiş Ayarlar" />
+  <string id="msg_back" src="Geri" />
+  <string id="0x9E3D5B48" src="Kişileri, şu hesabın sunucusu ile senkronize etmek istiyor musunuz?" />
+  <string id="msg_carddav_settings" src="CardDAV Ayarları" />
+  <string id="msg_checking" src="Kontrol ediliyor..." />
+  <string id="msg_contact_list" src="Kişi Listesi" />
+  <string id="0x775DEEF8" src="Bu CardDAV hesabını silerseniz, bu CardDAV hesabına eklenmiş tüm kişiler sistem depolama alanından da silinir.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="0xAE684A86" src="Seçilen kişiler silinecek.&#xA;Bazı kişiler, CardDAV hesabının sunucusundan da silinecek." />
+  <string id="msg_delete_contact_conf" src="Seçilen kişiler silinecek." />
+  <string id="msg_delete_this_carddav_account" src="Bu CardDAV Hesabını Sil" />
+  <string id="msg_directbar" src="A,B,C,Ç,D,E,F,G,H,I,İ,J,K,L,M,N,O,P,R,S,Ş,T,U,V,Y,Z,#" />
+  <string id="msg_edit_vb" src="Düzenle" />
+  <string id="0xED096C8B" src="E-posta hesabı eklendi.&#xA;&#xA;Kişileri, bu hesabın sunucusuyla senkronize etmek istiyor musunuz?&#xA;Bu ayarı, kişi listesindeki [CardDAV Ayarları] altından her zaman değiştirebilirsiniz." />
+  <string id="msg_email_address" src="E-posta Adresi" />
+  <string id="0x65455417" src="Daha fazla e-posta adresi ekleyemezsiniz." />
+  <string id="0xC8F9E3BB" src="Bir kişiye en fazla %1 e-posta adresi ekleyebilirsiniz." />
+  <string id="msg_email_addresses" src="E-posta Adresleri" />
+  <string id="0x193D6E5E" src="Başka CardDAV hesabı eklenemiyor." />
+  <string id="msg_error_delete_some_contacts" src="Bazı kişiler silinemedi." />
+  <string id="msg_error_enter_name_mailaddress" src="Ad ve bir e-posta adresi girmeniz gerekiyor." />
+  <string id="msg_error_refresh_failed" src="Yenilenemedi." />
+  <string id="0xA80498C0" src="Bu CardDAV hesabı önceden eklendi." />
+  <string id="0x5186B12C" src="Kişi, sunucuda güncellenemedi." />
+  <string id="msg_first_name" src="Adı" />
+  <string id="msg_format_contact_database" src="Kişi Veritabanını Biçimlendir" />
+  <string id="0x8463E056" src="Kişi veritabanını biçimlendirirseniz, tüm kişiler sinilir ve CardDAV ayarları varsayılan değerlerine geri döndürülür.&#xA;Devam etmek istediğinizden emin misiniz?" />
+  <string id="msg_last_name" src="Soyadı" />
+  <string id="msg_location" src="Konum" />
+  <string id="0x938DC0E8" src="Bu sisteme en fazla %1 CardDAV hesabı ekleyebilirsiniz ve kişilerinizi sunucuyla senkronize edebilirsiniz.&#xA;Bir CardDAV hesabı ekleyin." />
+  <string id="msg_no_contacts" src="Kişiniz yok." />
+  <string id="0x5B99FF93" src="Kişileri bu CardDAV hesabı ile senkronize edemezsiniz.&#xA;Bu CardDAV hesabını eklemek istiyor musunuz?" />
+  <string id="msg_primary_carddav_account" src="Birincil CardDAV Hesabı" />
+  <string id="msg_server_name" src="Sunucu Adı" />
+  <string id="msg_settings" src="Ayarlar" />
+  <string id="0x9416F876" src="Sunucu ile senkronize edilemedi." />
+  <string id="0x829E1871" src="Kişiler sunucu ile senkronize ediliyor..." />
+  <string id="0xBD83C0A0" src="Bu CardDAV hesabının gelişmiş ayarlarını düzenlemek istiyor musunuz?" />
+  <string id="msg_this_system" src="Bu Sistem" />
+  <string id="msg_yomi" src="よみ" />
+</stringset>

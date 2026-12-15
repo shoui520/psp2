@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xBAAA38F8" src="画面ロック解除のパスコードを入力してください。" />
+  <string id="msg_language_cn_s" src="中国語 - 簡体字" />
+  <string id="msg_language_cn_t" src="中国語 - 繁体字" />
+  <string id="msg_language_cn_t_hongkong" src="中国語 - 繁体字 (香港)" />
+  <string id="msg_language_cn_t_taiwan" src="中国語 - 繁体字 (台湾)" />
+  <string id="msg_language_de" src="ドイツ語" />
+  <string id="msg_language_dk" src="デンマーク語" />
+  <string id="msg_language_en_uk" src="英語 (イギリス)" />
+  <string id="msg_language_en_us" src="英語 (アメリカ)" />
+  <string id="msg_language_es" src="スペイン語" />
+  <string id="msg_language_fi" src="フィンランド語" />
+  <string id="msg_language_fr" src="フランス語" />
+  <string id="msg_language_it" src="イタリア語" />
+  <string id="msg_language_jp" src="日本語" />
+  <string id="msg_language_kr" src="韓国語" />
+  <string id="msg_language_nl" src="オランダ語" />
+  <string id="msg_language_no" src="ノルウェー語" />
+  <string id="msg_language_pl" src="ポーランド語" />
+  <string id="msg_language_pt_br" src="ポルトガル語 (ブラジル)" />
+  <string id="msg_language_pt_pt" src="ポルトガル語 (ポルトガル)" />
+  <string id="msg_language_ru" src="ロシア語" />
+  <string id="msg_language_se" src="スウェーデン語" />
+  <string id="msg_language_tr" src="トルコ語" />
+  <string id="0xCC1F4158" src="Alt + Enter: 改行" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_standard_qwerty" src="標準 (QWERTY)" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

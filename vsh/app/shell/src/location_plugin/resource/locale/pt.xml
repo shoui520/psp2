@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x914564A1" src="Pretende que esta aplicação utilize dados geográficos?" />
+  <string id="0x10601D30" src="A utilização dos dados geográficos não é permitida devido a restrições de idade." />
+  <string id="0x5AAF0082" src="A utilização de dados geográficos não é permitida no seu país/região." />
+  <string id="0xE1FE3C09" src="A utilização dos dados geográficos não é permitida devido a controlos parentais." />
+  <string id="0x0D3148F7" src="Esta funcionalidade não pode ser utilizada com este sistema." />
+  <string id="msg_error_this_service_unavailable_your_country" src="Este serviço não se encontra disponível no seu país/região." />
+  <string id="msg_location_data" src="Dados geográficos" />
+  <string id="0xA1D4342B" src="Para utilizar dados geográficos, aceda ao ecrã de início e selecione [Definições] &gt; [Dados geográficos] e, sem seguida, ative [Utilizar dados geográficos].&#xA;Pretende alterar esta definição agora?" />
+  <string id="0xDF706CAA" src="Pode alterar esta definição acedendo ao ecrã de início e selecionando [Definições] &gt; [Dados geográficos]." />
+  <string id="msg_no" src="Não" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_this_application_location_data_guide" src="Esta aplicação utiliza dados geográficos." />
+  <string id="msg_yes" src="Sim" />
+</stringset>

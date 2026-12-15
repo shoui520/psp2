@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_2ch" src="2 kan." />
+  <string id="msg_51ch" src="5.1 kan." />
+  <string id="msg_about_ratings_pc" src="Om åldersmärkning och föräldrakontroller" />
+  <string id="msg_about_us" src="Kontakta oss" />
+  <string id="msg_add_funds" src="Lägg till pengar" />
+  <string id="0x807B0147" src="Genom att välja [Lägg till pengar] godkänner du att pengar överförs till din plånbok i enlighet med Tjänstevillkoren / Användaravtalet. Pengar som överförs till plånboken kan inte återbetalas." />
+  <string id="0x66E36966" src="" />
+  <string id="0x0DE3FF85" src="" />
+  <string id="0x2DE1DBC3" src="Inställningar för automatisk överföring av pengar" />
+  <string id="msg_add_funds_wallet" src="Lägg till pengar i plånboken" />
+  <string id="msg_address1" src="Adress 1" />
+  <string id="msg_address2" src="Adress 2" />
+  <string id="msg_address3" src="Adress 3" />
+  <string id="msg_aired" src="Sänt" />
+  <string id="msg_all" src="Alla" />
+  <string id="msg_amount" src="Belopp" />
+  <string id="0xF8E4F3A1" src="(Artist)" />
+  <string id="msg_aspect_ratio" src="Bildförhållande" />
+  <string id="msg_asterisk" src="*" />
+  <string id="msg_audio" src="Ljud" />
+  <string id="0x696C7EE8" src="(Författare)" />
+  <string id="0xB195D146" src="När du prenumererar på den här tjänsten aktiveras alternativet [Lägg till pengar automatiskt]. Om det inte finns tillräckligt med pengar i din plånbok när prenumerationen ska förnyas automatiskt överförs pengar automatiskt från kreditkortet som är kopplat till kontot (åtminstone den lägsta tilläggssumman överförs). Mer information finns i Tjänstevillkoren/Användaravtalet.&#xA;Du kan ändra den här inställningen genom att gå till [Hantering av transaktioner] &gt; [Inställningar för automatisk överföring av pengar] när köpet har slutförts." />
+  <string id="0x83E21783" src="Lägg till pengar automatiskt" />
+  <string id="0x9E0FFEE6" src="Om du aktiverar den här inställningen kommer pengar automatiskt att överföras till plånboken från ditt kreditkort om det inte finns tillräckligt med pengar i plånboken för att förnya en prenumeration eller betala för en förbeställning." />
+  <string id="0x1E9B278D" src="Automatisk förnyelse har avbrutits.&#xA;(Tjänsten förblir tillgänglig för användning till dess den går ut.)" />
+  <string id="msg_automatic_renewal_restarted" src="Automatisk förnyelse har startat på nytt." />
+  <string id="msg_avatar" src="Avatar" />
+  <string id="msg_back" src="Tillbaka" />
+  <string id="msg_billing_information" src="Faktureringsinformation" />
+  <string id="msg_buy_now" src="Köp nu" />
+  <string id="msg_cancel_automatic_renewal" src="Avbryt automatisk förnyelse" />
+  <string id="0x4E103F32" src="Avbryt förbeställning" />
+  <string id="0xD444A973" src="Den här förbeställningen har avbrutits." />
+  <string id="0xF4F5C833" src="Vill du avbryta den här förbeställningen?" />
+  <string id="msg_cast" src="Medverkande" />
+  <string id="0x3E0CDFAF" src="Pris" />
+  <string id="0x376AAC43" src="" />
+  <string id="0x39193667" src="Välj hur du vill lägga till pengar." />
+  <string id="msg_city" src="Stad" />
+  <string id="0x078858ED" src="" />
+  <string id="msg_confirm_kakutei" src="Bekräfta" />
+  <string id="msg_connect_to_network" src="Anslut till ett nätverk" />
+  <string id="0xF6302672" src="" />
+  <string id="msg_content_does_not_work" src="Innehållet fungerar inte" />
+  <string id="msg_content_objectionable" src="Innehållet är anstötligt" />
+  <string id="0x260BE884" src="Det här innehållet kan hyras i %1 dagar. Det kan dock bara spelas upp i %2 timmar efter första uppspelning.&#xA;Mer information finns i Tjänstevillkoren/Användaravtalet." />
+  <string id="0xE575FEFD" src="Fortsätt" />
+  <string id="msg_copyright_trademark_notice" src="Copyright och varumärkesinformation" />
+  <string id="msg_country_gb_psn" src="United Kingdom" />
+  <string id="msg_country_hk_psn" src="Hong Kong" />
+  <string id="msg_country_ie_psn" src="Ireland" />
+  <string id="msg_country_jp_psn" src="Japan" />
+  <string id="msg_country_residence" src="Land/Region där du bor" />
+  <string id="msg_country_sg_psn" src="Singapore" />
+  <string id="msg_country_tw_psn" src="Taiwan" />
+  <string id="msg_country_us_psn" src="United States" />
+  <string id="msg_credit_card" src="Kreditkort" />
+  <string id="0xB245E547" src="För att använda det här innehållet måste du först spara din faktureringsinformation på ditt konto.&#xA;Vill du spara din faktureringsinformation?" />
+  <string id="0xB2652B02" src="Går ut" />
+  <string id="0x01E16B30" src="Kortinnehavarens namn" />
+  <string id="0x0A603F1E" src="" />
+  <string id="0xED922D2E" src="Kortnummer" />
+  <string id="0xE7B3A25F" src="Säkerhetskod" />
+  <string id="0x600FCB50" src="* En 3- eller 4-siffrig kod på ditt kort" />
+  <string id="0x2D445884" src="" />
+  <string id="0x5A989DC1" src="Korttyp" />
+  <string id="msg_credits" src="Medverkande" />
+  <string id="msg_crew" src="Produktionsteam" />
+  <string id="0x9C634E21" src="(Regissör)" />
+  <string id="0x64B4C559" src="(Producent)" />
+  <string id="0xB679DF99" src="(Manusförfattare)" />
+  <string id="0x7F836BAB" src="Aktuellt belopp i plånbok" />
+  <string id="msg_date" src="Datum" />
+  <string id="msg_date_of_birth" src="Födelsedatum" />
+  <string id="0xB657D9B4" src="Rensa faktureringsinformation" />
+  <string id="0xB7BA60BA" src="Din faktureringsinformation kommer att raderas." />
+  <string id="msg_description" src="Beskrivning" />
+  <string id="msg_details" src="Detaljer" />
+  <string id="msg_download_automatically" src="Ladda ned automatiskt" />
+  <string id="0x7F4A477F" src="Gå till [Nedladdningslista] för att ladda ned." />
+  <string id="msg_download_list" src="Nedladdningslista" />
+  <string id="msg_download_vb" src="Ladda ned" />
+  <string id="msg_end" src="Slut" />
+  <string id="msg_enter_password" src="Skriv in ditt lösenord." />
+  <string id="0x8800E40B" src="Avsnitt %1" />
+  <string id="0xC5C27BF9" src="Det här innehållet är inte tillgängligt på grund av åldersbegränsningar." />
+  <string id="0x5F5F9E4B" src="Du måste ansluta till ett nätverk om du vill använda den här applikationen." />
+  <string id="msg_error_application_signin_required" src="Du måste logga in på PlayStation™Network för att använda den här applikationen." />
+  <string id="0x7626CC76" src="Kan inte lägga till pengar.&#xA;Högsta tillåtna tilläggssumma kommer att överskridas." />
+  <string id="msg_error_cannot_use_information" src="Informationen du angav kan inte användas." />
+  <string id="0x69350AA6" src="Det här innehållet kan inte laddas ned på nytt." />
+  <string id="0xD284CD71" src="Kreditkortet är inte giltigt längre.&#xA;Använd ett annat kreditkort." />
+  <string id="0x2F91F6E4" src="Kunde inte ladda ned.&#xA;Kunde inte aktivera det här systemet. Försök igen senare." />
+  <string id="0x3D47B979" src="Kunde inte ladda ned.&#xA;Vänta en stund och försök sedan ladda ned på nytt. Om du fortfarande inte kan ladda ner måste du välja notiser i notislistan för innehållsobjekt som inte har laddats ned eller installerats och slutföra nedladdningarna eller installationerna." />
+  <string id="0xF454BE52" src="Kunde inte ladda ned.&#xA;Ditt konto har redan %1 bärbara enheter aktiverade för spelinnehåll. För att ladda ned det här innehållet måste du först avaktivera någon av dessa andra bärbara enheter. Mer information finns i användarhandboken." />
+  <string id="0x14CAE26F" src="Kunde inte ladda ned.&#xA;Det finns inte tillräckligt med ledigt utrymme på minneskortet. Frigör minst %1 ledigt utrymme på minneskortet och försök sedan ladda ned på nytt." />
+  <string id="0xA078FAF0" src="Kunde inte ladda ned.&#xA;Installera applikationen eller sätt i ett PS Vita-kort som innehåller applikationen för det här innehållet, och försök sedan ladda ned på nytt." />
+  <string id="0xC5A15D9D" src="Kunde inte ladda ned.&#xA;Sätt i ett PS Vita-kort och försök sedan ladda ned på nytt." />
+  <string id="0xD86752E2" src="Kunde inte ladda ned.&#xA;Sätt i ett minneskort och försök sedan ladda ned på nytt." />
+  <string id="0x2F828A7B" src="Kunde inte ladda ned.&#xA;Uppdatera systemprogramvaran och försök sedan ladda ned på nytt." />
+  <string id="0x05429023" src="Kunde inte ladda ned.&#xA;Ditt konto har redan %1 bärbara enheter aktiverade för PlayStation®Mobile. För att ladda ned det här innehållet måste du först avaktivera någon av dessa andra enheter. Mer information finns i användarhandboken." />
+  <string id="0x6E0F89DD" src="Kunde inte ladda ned.&#xA;Ditt konto har redan %1 bärbara enheter aktiverade för video-/musikinnehåll. För att ladda ned det här innehållet måste du först avaktivera någon av dessa andra bärbara enheter. Mer information finns i användarhandboken." />
+  <string id="0x83EC0C83" src="Kunde inte ladda ned.&#xA;Ditt konto har redan %1 enheter aktiverade för video-/musikinnehåll. För att ladda ned det här innehållet måste du först avaktivera någon av dessa andra enheter. Mer information finns i användarhandboken." />
+  <string id="0xD09E6F9D" src="Kunde inte ladda ned.&#xA;En Wi-Fi-anslutning krävs för att ladda ned det här innehållet." />
+  <string id="0x77F396A2" src="Kunde inte installera." />
+  <string id="0xA07D67EF" src="Kunde inte installera.&#xA;Sätt i ett PS Vita-kort och försök sedan ladda ned på nytt." />
+  <string id="0xDDB985B6" src="Kreditkortsinformationen är ogiltig.&#xA;Kontrollera att du har angivit rätta uppgifter." />
+  <string id="0x6273DCDF" src="Den sparade kreditkortsinformationen är ogiltig.&#xA;Ange giltig kreditkortsinformation." />
+  <string id="0xDC2FE7CB" src="Koden du angav kan vara felaktig eller ogiltig.&#xA;Kontrollera att du har angivit rätta uppgifter." />
+  <string id="0xC4115AB1" src="Ditt konto uppfyller inte behörighetsvillkoren för att använda PlayStation™Network." />
+  <string id="0x079BB341" src="Du kan inte använda PlayStation™Network med ditt konto.&#xA;Besök följande webbplats via din PC för att få mer information.&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0x7398FC27" src="Lösenordet är felaktigt." />
+  <string id="0x34931D1D" src="Kunde inte ladda ned.&#xA;Betalningsprocessen för förbeställningen är inte klar. Försök igen senare.&#xA;&#xA;För över pengar till plånboken om det inte finns tillräckligt med pengar i plånboken." />
+  <string id="0xD569869B" src="Gränsen för ett enskilt köptillfälle är %1." />
+  <string id="msg_error_purchase_game_activated_system_over" src="Kunde inte slutföra köpet.&#xA;Ditt konto har redan %1 bärbara enheter aktiverade för spelinnehåll. För att köpa det här innehållet måste du först avaktivera någon av dessa andra bärbara enheter. Mer information finns i användarhandboken." />
+  <string id="0x0B9F6FA3" src="Kunde inte slutföra köpet.&#xA;Ditt konto har redan %1 enheter aktiverade för PlayStation®Mobile. För att köpa det här innehållet måste du först avaktivera någon av dessa andra enheter. Mer information finns i användarhandboken." />
+  <string id="0xC0D2FA55" src="Kunde inte slutföra köpet.&#xA;Ditt konto har redan %1 bärbara enheter aktiverade för video-/musikinnehåll. För att köpa det här innehållet måste du först avaktivera någon av dessa andra bärbara enheter. Mer information finns i användarhandboken." />
+  <string id="0x40299134" src="Kunde inte slutföra köpet.&#xA;Ditt konto har redan %1 enheter aktiverade för video-/musikinnehåll. För att köpa det här innehållet måste du först avaktivera någon av dessa andra enheter. Mer information finns i användarhandboken." />
+  <string id="0x3498373E" src="Du kan inte använda den här kreditkortsinformationen på fler konton." />
+  <string id="0x72A0AEA5" src="Kreditkortsinformationen kan inte uppdateras.&#xA;Kontrollera den sparade informationen och förbrukningsstatus för ditt kreditkort, och försök sedan på nytt om några dagar." />
+  <string id="0x1AB1F233" src="Du kan inte utföra den här åtgärden med ditt konto (underkonto). Du måste fråga innehavaren av det kopplade huvudkontot.&#xA;&#xA;＜Till föräldern eller vårdnadshavaren＞&#xA;Om du inte känner till underkontots lösenord kan du logga in på ditt huvudkonto via ditt PS3™-system, eller på följande webbplats via PC, och därifrån återställa underkontots lösenord.&#xA;https://store.playstation.com/login.gvm" />
+  <string id="msg_error_select_content_eligibility" src="Du kan inte välja det här innehållet." />
+  <string id="0xD6E95551" src="Kan inte slutföra köpet.&#xA;Den månatliga köpgränsen för det här kontot har uppnåtts.&#xA;&#xA;Köpgräns: %1&#xA;Förbrukat belopp: %2" />
+  <string id="0x57C1B47D" src="Du kan koppla högst 6 underkonton till 1 huvudkonto." />
+  <string id="0x435D36BE" src="Det här innehållet är inte tillgängligt för användning med ditt konto." />
+  <string id="0x37764D74" src="Det här innehållet är endast tillgängligt för PlayStation®Plus-medlemmar.&#xA;&#xA;Prenumerera på PlayStation®Plus för att dra nytta av de många förmånerna som följer med medlemskap." />
+  <string id="0x5E3B4CBE" src="Förväntat datum för automatisk nedladdning:" />
+  <string id="0xBCE5BE8B" src="Förväntat betalningsdatum från plånbok:" />
+  <string id="0xC45CA07B" src="Förväntat tillgänglighetsdatum:" />
+  <string id="0x010D881C" src="Dela inte" />
+  <string id="0x9EC72C80" src="Dela" />
+  <string id="msg_first_name" src="Förnamn" />
+  <string id="msg_free" src="Gratis" />
+  <string id="msg_fullscreen" src="Helskärm" />
+  <string id="msg_funding_amount" src="Tilläggssumma" />
+  <string id="0x1F0C5D21" src="Vill du överföra %1 till plånboken från ditt kreditkort?&#xA;&#xA;%2 %3" />
+  <string id="0x5A7F2138" src="Beloppet har lagts till i din plånbok." />
+  <string id="msg_genre" src="Genre" />
+  <string id="msg_get_now" src="Skaffa nu" />
+  <string id="0x7BBA1B64" src="Innan du skickar en rapport måste du läsa och acceptera följande villkor." />
+  <string id="0x32A6B7E9" src="Jag har läst ovanstående och anser att den här applikationen har stötande innehåll." />
+  <string id="0x10580612" src="Kan inte ladda ned innehållet" />
+  <string id="0x228A3C83" src="Kan inte gå igenom innehållet på rätt sätt" />
+  <string id="0x687DDEF0" src="Övrigt" />
+  <string id="0xBC6B4833" src="Kan inte installera innehållet" />
+  <string id="0x8513F0CB" src="Innehållet låser sig" />
+  <string id="0x8BF3B791" src="Kan inte ladda ned eller installera tilläggsinnehåll" />
+  <string id="0x53F84741" src="Tilläggsinnehållet låser sig" />
+  <string id="0xE1A6F49F" src="Kan inte ladda ned användarinnehållet" />
+  <string id="0xBE50095F" src="Användarinnehållet låser sig" />
+  <string id="0x32418721" src="Ljudet fungerar inte på rätt sätt" />
+  <string id="0x745321F7" src="Kan inte använda innehållet på rätt sätt" />
+  <string id="0x1389D0DF" src="Rapportera problemet, inklusive hur problemet kan verifieras." />
+  <string id="0x2C9347C4" src="Använd det här formuläret för att rapportera innehåll som du anser är stötande." />
+  <string id="0xBF792AE6" src="Inkludera en beskrivning av hur problemet kan verifieras i rapporten." />
+  <string id="0xC8C11892" src="Använd inte det här formuläret för att rapportera att ditt nedladdade innehåll inte fungerar. Använd [Innehållet fungerar inte] istället." />
+  <string id="0xB5070030" src="Använd inte det här formuläret för att skicka allmänna kommentarer eller åsikter om ditt nedladdade innehåll." />
+  <string id="0x6C96C9AB" src="Använd inte det här formuläret för att rapportera att åldersklassificeringen för det här innehållet är olämplig. Kontakta spelutvecklaren eller organisationen som genomför åldersklassificeringen direkt." />
+  <string id="0x830855FB" src="Inkludera inte någon personlig information i din rapport." />
+  <string id="0x85E7CD36" src="När Sony Interactive Entertainment tagit emot din rapport undersöker vi den och vidtar lämpliga åtgärder. Sony Interactive Entertainment kommer inte nödvändigtvis att kontakta dig angående din rapport." />
+  <string id="0x5D007A47" src="Falska rapporter och missbruk av det här formuläret bryter mot Tjänstevillkoren." />
+  <string id="0x9DADA390" src="Välj en detaljerad orsak." />
+  <string id="msg_hd" src="HD" />
+  <string id="msg_health_warnings" src="Hälsovarningar" />
+  <string id="msg_language" src="Språk" />
+  <string id="msg_language_cn" src="Kinesiska" />
+  <string id="msg_language_cn_s" src="Kinesiska - förenklad" />
+  <string id="msg_language_cn_t" src="Kinesiska - traditionell" />
+  <string id="msg_language_de" src="Tyska" />
+  <string id="msg_language_dk" src="Danska" />
+  <string id="msg_language_en" src="Engelska" />
+  <string id="msg_language_es" src="Spanska" />
+  <string id="msg_language_fi" src="Finska" />
+  <string id="msg_language_fr" src="Franska" />
+  <string id="msg_language_it" src="Italienska" />
+  <string id="msg_language_jp" src="Japanska" />
+  <string id="msg_language_kr" src="Koreanska" />
+  <string id="msg_language_nl" src="Holländska" />
+  <string id="msg_language_no" src="Norska" />
+  <string id="msg_language_pl" src="Polska" />
+  <string id="msg_language_pt" src="Portugisiska" />
+  <string id="msg_language_ru" src="Ryska" />
+  <string id="msg_language_se" src="Svenska" />
+  <string id="msg_last_name" src="Efternamn" />
+  <string id="0x2F4002D8" src="Saldojustering" />
+  <string id="0x357808F2" src="Överför till plånbok" />
+  <string id="0x3959F2AD" src="Avbruten" />
+  <string id="0xD1DABECE" src="Återbetalning" />
+  <string id="0xDD9BD11D" src="Kreditkortsbetalning" />
+  <string id="0x00736CF7" src="Återbetalning till kreditkort" />
+  <string id="0xE21B3FF3" src="Inköpsorder" />
+  <string id="0xC4C24965" src="Förbeställning" />
+  <string id="0x73489B40" src="Kampanjkod" />
+  <string id="0xC33B8749" src="Kreditsumma" />
+  <string id="0xAFC20B03" src="PlayStation™Network Card" />
+  <string id="0x6BF16CC9" src="Betalning från plånbok" />
+  <string id="0xD74D5D1F" src="Återbetalning till plånbok" />
+  <string id="0xB5E543A9" src="Kontakta oss / Sekretesspolicy / Tjänstevillkor / Hälsovarningar" />
+  <string id="0xE7CA5B11" src="Längd" />
+  <string id="msg_lookup_postal_code_jp_kr" src="" />
+  <string id="0x85B820BB" src="" />
+  <string id="0xD5728300" src="Det finns inte tillräckligt med ledigt utrymme på minneskortet.&#xA;Du behöver minst %1 mer utrymme för att ladda ner det här innehållet.&#xA;&#xA;Om du går in i redigeringsläget på hemskärmen kan du ta bort oanvända applikationer. Innan du tar bort applikationer kan du kopiera dem till ett PS3™-system eller en PC med [Innehållshanterare]." />
+  <string id="msg_minutes_variable" src="%1 minuter" />
+  <string id="msg_name" src="Namn" />
+  <string id="msg_next" src="Nästa" />
+  <string id="0x24E19407" src="Nästa automatiska förnyelsedatum" />
+  <string id="0x0F4DD10B" src="Det här innehållet är inte till salu ännu eller är inte till salu längre." />
+  <string id="0x86A8C1AB" src="Det finns inga innehållsobjekt." />
+  <string id="msg_no_history" src="Det finns ingen historik." />
+  <string id="msg_no_hyphens_required" src="* Använd ej bindestreck" />
+  <string id="0xF4DC83C7" src="" />
+  <string id="msg_no_ratings" src="Inget betyg" />
+  <string id="0x64B14CFF" src="Kan inte ladda ned." />
+  <string id="0xB7548437" src="Kan inte ladda ned med det här systemet." />
+  <string id="0x45CFEAE2" src="1 betyg" />
+  <string id="msg_one_result" src="1 träff" />
+  <string id="0x719E4273" src="" />
+  <string id="0x9CF72ABD" src="" />
+  <string id="0x2B54F0C3" src="" />
+  <string id="0x71D208BA" src="" />
+  <string id="0x26E1F733" src="Vi kan för närvarande endast ta emot förbeställningar." />
+  <string id="msg_options" src="Alternativ" />
+  <string id="msg_own" src="Köpt" />
+  <string id="msg_pages" src="Sidor" />
+  <string id="msg_pc_security" src="Säkerhet" />
+  <string id="msg_playing_time" src="Speltid" />
+  <string id="0xB6B8BFBB" src="Välj" />
+  <string id="0x8D4166C2" src="" />
+  <string id="msg_postal_code" src="Postnummer" />
+  <string id="msg_pp" src="Sekretesspolicy" />
+  <string id="0x392F32DC" src="Förbeställning" />
+  <string id="0xF0C10BDE" src="Förbereder nedladdning...&#xA;Vänta." />
+  <string id="msg_ps_store" src="PS Store" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x202DD141" src="PlayStation™Network Card" />
+  <string id="0x6471E28F" src="Detta PlayStation™Network Card har ett värde av %1.&#xA;Vill du lägga till det beloppet i plånboken?" />
+  <string id="0xEF8B3350" src="Ditt lösenord är inte giltigt längre.&#xA;Du måste ändra ditt lösenord." />
+  <string id="0x5B7A0FB6" src="PlayStation®Plus" />
+  <string id="0x92C4ADAE" src="Om du prenumererar på PlayStation®Plus kan du köpa det här innehållet till följande specialpris." />
+  <string id="msg_publish_story_to_facebook" src="Publish Story to Facebook?" />
+  <string id="0x5DFB7C26" src="Vill du dela ett meddelande på Facebook om det innehåll du har betygsatt?" />
+  <string id="msg_published" src="Utgiven" />
+  <string id="msg_purchase_at_retail_price" src="Köp till standardpris" />
+  <string id="msg_pw_notice12_short" src="* Använd minst åtta tecken och kombinera siffror och bokstäver" />
+  <string id="msg_rate_info" src="Betygsätt innehållet med hjälp av stjärnorna.&#xA;Ju fler stjärnor desto bättre betyg." />
+  <string id="0x539B5795" src="Du kan betygsätta innehållet om du har köpt det." />
+  <string id="0x855117E3" src="Betygsätt" />
+  <string id="0x9365FE29" src="Vill du lägga upp ditt betyg av det här innehållet som en aktivitet?&#xA;Om du gör det kommer det att delas med den grupp med spelare du har ställt in i [Inställningar] &gt; [PlayStation™Network] &gt; [Sekretessinställningar]." />
+  <string id="msg_reason" src="Orsak" />
+  <string id="msg_redeem_codes" src="Lös in koder" />
+  <string id="0x3ABC67C1" src="Det här systemet är anslutet med ett mobilt nätverk.&#xA;Du kan inte ladda ner innehåll på %1 eller mer förrän systemet har en Wi-Fi-anslutning. Nedladdningen startar automatiskt när en Wi-Fi-anslutning har etablerats.&#xA;Vill du fortsätta?" />
+  <string id="0x8A5918D1" src="Skriv in PlayStation™Network Card-numret eller kampanjkoden." />
+  <string id="0x0B97087B" src="Användningen av det här objektet regleras av Tjänstevillkoren och eventuella särskilda kampanjvillkor.&#xA;Läs avsnittet &quot;Hälsovarningar&quot; innan du använder det här innehållet." />
+  <string id="msg_released" src="Utgivet" />
+  <string id="msg_remaining" src="Återstående" />
+  <string id="msg_rent" src="Hyrd" />
+  <string id="msg_rent_now" src="Hyr nu" />
+  <string id="msg_report_inappropriate_content" src="Rapportera som olämpligt innehåll" />
+  <string id="0xA9BB0109" src="Du kommer att rapportera det här innehållet som olämpligt till Sony Interactive Entertainment." />
+  <string id="0xD4A29472" src="Din rapport har skickats till Sony Interactive Entertainment." />
+  <string id="msg_report_vb" src="Rapportera" />
+  <string id="msg_require_password_at_checkout" src="Kräv lösenord vid betalning i kassan" />
+  <string id="0x00ABEB1E" src="Inställningen gäller endast för ditt konto (huvudkontot)." />
+  <string id="msg_restart_automatic_renewal" src="Aktivera automatisk förnyelse" />
+  <string id="msg_retail_price" src="Standardpris" />
+  <string id="msg_retry_vb" src="Försök igen" />
+  <string id="msg_sd" src="SD" />
+  <string id="msg_search" src="Sök" />
+  <string id="0x9C496FAE" src="Säsong %1" />
+  <string id="0xD6AD5C0A" src="Välj vilket belopp som ska läggas till." />
+  <string id="0xFE244A86" src="Välj produkter" />
+  <string id="0x541FC4C4" src="Välj en produkt" />
+  <string id="0x77E106CA" src="Välj orsak till anmälan." />
+  <string id="0x6E403FA0" src="Tjänstlista" />
+  <string id="0x01C19689" src="Status" />
+  <string id="0x4463D98B" src="Avslutad" />
+  <string id="0x463731D1" src="Används" />
+  <string id="0xABBD2537" src="Används (förnyas ej automatiskt)" />
+  <string id="0x1F7765CE" src="Datum" />
+  <string id="0x03906C9D" src="Beskrivning" />
+  <string id="msg_sign_in" src="Logga in" />
+  <string id="msg_signin_id" src="Inloggnings-ID" />
+  <string id="msg_size" src="Storlek" />
+  <string id="msg_start" src="Start" />
+  <string id="msg_start_vb" src="Starta" />
+  <string id="msg_starts" src="Börjar" />
+  <string id="msg_state" src="Delstat/provins" />
+  <string id="msg_state_hk" src="" />
+  <string id="msg_state_tw" src="" />
+  <string id="0x62AE4001" src="PlayStation®Store är den enda plats där du kan ladda ned nya och exklusiva spel, speltillägg, trailrar och GRATIS spelbara demospel – och det kostar inget* att titta. Besök PlayStation®Store i dag och få ut mer av ditt PS Vita-system.&#xA;* Internet-anslutning krävs." />
+  <string id="0x53D5C0D9" src="" />
+  <string id="msg_store_game" src="Spel" />
+  <string id="msg_store_video" src="Video" />
+  <string id="msg_subscription" src="Prenumeration" />
+  <string id="msg_subtitles" src="Textning" />
+  <string id="msg_system_software_update_required" src="Du måste uppdatera systemprogramvaran." />
+  <string id="0xC4DA12FC" src="" />
+  <string id="msg_tosua" src="Tjänstevillkor och Användaravtal" />
+  <string id="msg_transaction_history" src="Transaktionshistorik" />
+  <string id="msg_transaction_management" src="Hantering av transaktioner" />
+  <string id="msg_transaction_number" src="Transaktionsnummer" />
+  <string id="msg_transaction_type" src="Transaktionstyp" />
+  <string id="0x200E802D" src="" />
+  <string id="msg_update_system_software" src="Uppdatera systemprogramvaran" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_exclusive" src="%1 Exclusive" />
+  <string id="msg_variable_ratings" src="%1 betyg" />
+  <string id="msg_variable_results" src="%1 träffar" />
+  <string id="msg_wallet" src="Plånbok" />
+  <string id="msg_widescreen" src="Bredbild" />
+  <string id="msg_you_may_like" src="Du kanske också gillar" />
+</stringset>

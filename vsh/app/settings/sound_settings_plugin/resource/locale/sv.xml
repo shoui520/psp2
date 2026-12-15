@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="Efter %1 minuter" />
+  <string id="msg_automatic" src="Automatisk" />
+  <string id="msg_automatic_recommended" src="Automatiskt (rekommenderas)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="Begränsar maximal volym för hörlurarna. Den här funktionen kan hjälpa till att minska ljudet som läcker ut från dina hörlurar och minskar även risken för olyckor på grund av att du inte hör vad som sker omkring dig." />
+  <string id="0x081156BE" src="[AVLS] kommer att stängas av.&#xA;För att förhindra möjlig skada på hörseln, lyssna inte med höga volymer under långa perioder. Efter %1 timmar av ljuduppspelning, kommer [AVLS] att slås på automatiskt." />
+  <string id="msg_brightness" src="Ljusstyrka" />
+  <string id="0xD9C87BDD" src="Systemet kommer att stänga alla aktiva applikationer för att uppdatera inställningarna.&#xA;Vill du fortsätta?" />
+  <string id="msg_display_area_settings" src="Inställningar för visningsområde" />
+  <string id="msg_display_area_settings_guide" src="Skärmar från det här systemet visas i den inramade rutan.&#xA;&#xA;Justera storleken så att den passar TV-skärmen." />
+  <string id="msg_enter" src="Bekräfta" />
+  <string id="msg_full_rgb" src="Fullständigt" />
+  <string id="msg_limited" src="Begränsat" />
+  <string id="msg_mute_automatically" src="Stäng av ljud automatiskt" />
+  <string id="msg_mute_automatically_info" src="Stäng av ljudet från det här systemets högtalare när hörlurarna kopplas från headsetuttaget. Sätt på ljudet igen genom att trycka på en VOL-knapp." />
+  <string id="msg_off" src="Av" />
+  <string id="msg_resolution" src="Upplösning" />
+  <string id="msg_rgb_range" src="RGB-intervall" />
+  <string id="msg_rgb_range_info" src="Ange RGB-intervall. Ändra bara detta när du använder en HDMI-enhet som inte skickar information om RGB-intervall korrekt." />
+  <string id="0xEBC1859B" src="Förminska" />
+  <string id="0x496E7D63" src="Förstora" />
+  <string id="msg_sound_display" src="Ljud och bildskärm" />
+  <string id="msg_start_screensaver" src="Starta skärmsläckare" />
+  <string id="msg_system_music" src="Systemmusik" />
+</stringset>

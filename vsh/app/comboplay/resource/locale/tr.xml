@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Geri" />
+  <string id="msg_cancel_vb" src="İptal" />
+  <string id="0x31F9D584" src="Cross-Controller özelliği, bu sistemi ve bir PS3™ sistemini kablosuz bağlayarak çift ekran kullanıp bir oyundan daha çok keyif almanızı sağlar. Bu uygulama, bu sistemi Cross-Controller özelliğini kullanacak şekilde ayarlayacak. Gereken uygulamayı sisteme indirmek için ekrandaki talimatları izleyin." />
+  <string id="msg_downloading" src="İndiriliyor..." />
+  <string id="msg_error_download" src="İndirilemedi." />
+  <string id="0x162E8F16" src="İndirilemedi.&#xA;Şu anda başka içerik indiremezsiniz. Lütfen biraz bekleyin ve indirmeyi tekrar deneyin." />
+  <string id="0x14CAE26F" src="İndirilemedi.&#xA;Hafıza kartında yeterli boş alan yok. Hafıza kartında en az %1 boş alan oluşturun ve ardından tekrar indirmeyi deneyin." />
+  <string id="0xD86752E2" src="İndirilemedi.&#xA;Bir hafıza kartı takın ve indirmeyi tekrar deneyin." />
+  <string id="msg_error_occurred" src="Bir hata oluştu." />
+  <string id="msg_error_update_ps3" src="PS3™ sisteminin sistem yazılımını güncellemeniz gerekir." />
+  <string id="msg_following_application_installed" src="Şu uygulama önceden kuruldu." />
+  <string id="msg_next" src="İleri" />
+  <string id="0xF0C10BDE" src="İndirmeye hazırlanıyor...&#xA;Lütfen bekleyin." />
+  <string id="0x662418BD" src="PS düğmesine basın. LiveArea™ ekranına geri döndükten sonra uygulamanın kurulumu başlayacak.&#xA;Giriş ekranından kurulu uygulamayı seçerek oyunu Cross-Controller özelliğiyle oynayabilirsiniz." />
+  <string id="0x2CB97886" src="PS3™ sisteminizde Cross-Controller özelliğini destekleyen yazılımı başlatın." />
+  <string id="msg_start_vb" src="Başlat" />
+  <string id="msg_system_system_software_update_required" src="Bu sistemin sistem yazılımını güncellemeniz gerekir." />
+  <string id="msg_update_system_software" src="Sistem Yazılımını Güncelle" />
+</stringset>

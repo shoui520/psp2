@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_adhoc_connecting" src="Bezig met verbinden in ad-hocmodus...&#xA;Een ogenblik geduld." />
+  <string id="msg_connect_adhoc_conf" src="Als je verbinding maakt in ad-hocmodus wordt de verbinding met internet verbroken.&#xA;Wil je doorgaan?" />
+  <string id="msg_connect_internet_conf" src="Als je verbinding maakt met internet wordt de verbinding in ad-hocmodus verbroken.&#xA;Wil je doorgaan?" />
+  <string id="0xCE443D25" src="Bezig met verbinden met PlayStation™Network...&#xA;Een ogenblik geduld." />
+  <string id="0xC5C27BF9" src="Deze content is niet beschikbaar omwille van leeftijdsbeperkingen." />
+  <string id="0xA1C23453" src="Inschrijven voor PlayStation™Network." />
+  <string id="msg_wifi_on_conf" src="Wil je [Wi-Fi] inschakelen om de netwerkfuncties te gebruiken?" />
+</stringset>

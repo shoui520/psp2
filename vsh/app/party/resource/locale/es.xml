@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_am" src="AM" />
+  <string id="0x2B48489F" src="Ahora eres el propietario del grupo." />
+  <string id="0xE5278FA5" src="En este momento no es posible unirse a esta sesión de juego.&#xA;Por favor, inténtalo más tarde." />
+  <string id="msg_chat_events" src="Chat y eventos" />
+  <string id="msg_chat_prioritize_party" src="Dar prioridad al audio de chat para [Grupos]" />
+  <string id="0x5A221362" src="Si activas este ajuste, se desactivarán la entrada y salida de audio de chat en otras aplicaciones cuando estés en un grupo.&#xA;Para cambiar esta configuración, cuando estés usando otra aplicación, pulsa el botón PS hasta que aparezca el menú." />
+  <string id="0x078246E7" src="Comprobando el estado de la sesión de juego...&#xA;Espera un momento." />
+  <string id="msg_choose_who_join_party" src="Selecciona quién puede unirse al grupo." />
+  <string id="msg_clear_all" src="Borrar todo" />
+  <string id="msg_connect_to_network" src="Conectar a la red" />
+  <string id="msg_create_party" src="Crear grupo" />
+  <string id="0x18548E97" src="¿Quieres crear un nuevo grupo?&#xA;Si creas un grupo, tendrás que abandonar el grupo en el que te encuentras." />
+  <string id="0x12F4D8E5" src="Introduce el nombre de tu grupo." />
+  <string id="0x5F5F9E4B" src="Debes conectarte a una red para usar esta aplicación." />
+  <string id="0x17274BD4" src="El chat de voz no está disponible debido a problemas de red.&#xA;Si el tipo de NAT es el tipo 3, las funciones de red del sistema pueden estar restringidas. Consulta más detalles en la guía del usuario." />
+  <string id="0xED19AAB7" src="No se ha podido crear el grupo.&#xA;Por favor, inténtalo más tarde." />
+  <string id="0x8DA1D0E0" src="No puedes agregar más favoritos." />
+  <string id="0xC1886458" src="Puedes invitar a un máximo de %1 personas a la vez." />
+  <string id="0x0D3A6169" src="No has podido unirte al grupo.&#xA;En el grupo hay un jugador al que has bloqueado." />
+  <string id="0x97AE7AE0" src="No has podido unirte al grupo.&#xA;Por favor, inténtalo más tarde." />
+  <string id="0x09D0B5B8" src="No has podido unirte a la sesión de juego." />
+  <string id="0xA92391CF" src="No has podido unirte a la sesión de juego.&#xA;La sesión de juego está llena." />
+  <string id="0xC13237B6" src="No has podido unirte a la sesión de juego.&#xA;La sesión de juego no existe." />
+  <string id="0x4E07444B" src="No has podido unirte a la sesión de juego dentro del tiempo límite." />
+  <string id="0xCF30AFED" src="No puedes unirte a este grupo." />
+  <string id="0x18DF17CE" src="No se pueden expulsar los siguientes jugadores porque ya han salido." />
+  <string id="0xC3B97034" src="El grupo que has seleccionado ya no existe." />
+  <string id="0xC357A8F1" src="El grupo que has seleccionado ya está lleno." />
+  <string id="0xCFF4C187" src="No se ha podido conectar a PlayStation™Network." />
+  <string id="msg_error_send_message" src="No se ha podido enviar el mensaje." />
+  <string id="0xE455AED0" src="Favoritos e Historial" />
+  <string id="msg_friends" src="Amigos" />
+  <string id="msg_friends_of_friends" src="Amigos de amigos" />
+  <string id="msg_invitations" src="Invitaciones" />
+  <string id="msg_invite" src="Invitar" />
+  <string id="msg_invited_players_only" src="Solo los jugadores invitados" />
+  <string id="0x91032E34" src="¿Quieres unirte a este grupo?&#xA;Si te unes al grupo, tendrás que abandonar el grupo en el que te encuentras." />
+  <string id="msg_join_this_game_conf" src="¿Quieres unirte a este juego?" />
+  <string id="msg_joined" src="Te uniste el" />
+  <string id="msg_kick_out" src="Expulsar" />
+  <string id="msg_kicked_out_party" src="Te han expulsado del grupo." />
+  <string id="msg_leave" src="Abandonar" />
+  <string id="0x252B43B6" src="¿Quieres abandonar el grupo?" />
+  <string id="msg_mail_sent" src="Enviados" />
+  <string id="0xBB416404" src="¿Quieres unirte a mi grupo?" />
+  <string id="0x7EAB2DBD" src="¿Quieres unirte a mi grupo?&#xA;%1 ha recomendado invitarte." />
+  <string id="msg_messages" src="Mensajes" />
+  <string id="0xD83B5CD7" src="No hay favoritos ni historial." />
+  <string id="0x2CAF8211" src="No hay amigos que puedas invitar." />
+  <string id="0x8B4BF479" src="No hay amigos que puedas recomendar." />
+  <string id="0x6B0F130B" src="No hay invitaciones." />
+  <string id="0xA0900751" src="Ya no estás en el grupo." />
+  <string id="0xF25D3FBB" src="No hay grupos en los que participen tus amigos." />
+  <string id="msg_optimize_volume" src="Optimizar volumen" />
+  <string id="0x98719C9F" src="Si activas este ajuste, se reducirá la entrada y salida de audio de chat en otras aplicaciones cuando estés en un grupo." />
+  <string id="msg_party" src="Grupos" />
+  <string id="0x45B4D2F9" src="Crea un grupo e invita a tus amigos.&#xA;En un grupo puedes disfrutar de chat de voz y juegos con un máximo de %1 amigos." />
+  <string id="0x4288FBD6" src="Grupo de %1" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_settings" src="Ajustes" />
+  <string id="msg_sign_in" src="Iniciar sesión" />
+  <string id="msg_suggest" src="Recomendar" />
+  <string id="msg_to" src="Para" />
+  <string id="0x44D6C624" src="%1 se ha unido a la partida online de &quot;%2&quot;." />
+  <string id="0x8027D6BB" src="%1 se ha unido al grupo." />
+  <string id="0xE1B8A3ED" src="%1 ha abandonado el grupo." />
+  <string id="0x435F2EBD" src="(%1 jugadores)" />
+  <string id="0xB84D0612" src="%1 ha empezado a jugar &quot;%2&quot;." />
+  <string id="0xF7076EA5" src="%1 ha recomendado invitar a %2." />
+</stringset>

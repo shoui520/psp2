@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Esteettömyys" />
+  <string id="msg_accessories" src="Laitteet" />
+  <string id="msg_airplanemode" src="Lentotila" />
+  <string id="msg_airplanemode_info" src="Poistaa käytöstä kaikki tämän järjestelmän verkko-ominaisuudet.&#xA;Ota tämä asetus käyttöön paikoissa, joissa radioaaltoja luovien laitteiden käyttö on kiellettyä, kuten esim. lentokoneessa." />
+  <string id="msg_date_time" src="Päiväys ja aika" />
+  <string id="0x2F35EFB3" src="Virhe on tapahtunut.&#xA;Tämän järjestelmän virta katkaistaan." />
+  <string id="msg_format_restore" src="Alusta" />
+  <string id="msg_language" src="Kieli" />
+  <string id="msg_location_data" src="Sijaintitiedot" />
+  <string id="msg_network" src="Verkko" />
+  <string id="msg_notifications" src="Ilmoitukset" />
+  <string id="msg_pc_security" src="Tietoturva" />
+  <string id="msg_power_saving_settings" src="Virransäästöasetukset" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_settings" src="Asetukset" />
+  <string id="msg_sound_display" src="Ääni ja näyttö" />
+  <string id="msg_system" src="Järjestelmä" />
+  <string id="msg_system_update" src="Järjestelmäpäivitys" />
+  <string id="msg_theme_background" src="Teema ja tausta" />
+</stringset>

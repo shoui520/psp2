@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xE575FEFD" src="Devam" />
+  <string id="0x78D452F9" src="Uygulama başlatılamıyor." />
+  <string id="0x7D0776AD" src="Yükleniyor…" />
+  <string id="0x52920289" src="Veri silinmeye çalışılırken bir hata meydana geldi.&#xA;&#xA;Bir kez daha denemeden önce lütfen &quot;near&quot;ı yeniden başlat." />
+  <string id="0xE3E172C7" src="Silme işlemi başarısız. &quot;near&quot;ı ve LiveArea™'ı kapatmak için &quot;Tamam&quot;a bas. Lütfen &quot;near&quot; oyun eşyası ile alakalı oyunu kapat ve tekrar dene." />
+  <string id="0x221A5284" src="Uygulama başlatılamadı. Devam etmeden önce tüm &quot;near&quot; verisini silmelisin. &quot;near&quot; verisi silindiğinde tüm keşfedilen eşyalar, yakındaki insanlar ve sıralamalar silenecek." />
+  <string id="0x90BC03C2" src="Uygulama başlatılamadı. Lütfen PS Vita'yı yeniden başlat ve tekrar dene." />
+  <string id="0x9CFC2D09" src="Otomatik Çalıştır" />
+  <string id="0x87807EDC" src="Etrafındaki insanların ne oynadığını öğrenmek için &quot;near&quot;ı kullan." />
+  <string id="0xA5B76643" src="Tüm &quot;near&quot; verisi silindi.&#xA;&#xA;&quot;near&quot;ı tekrar kullanabilmen için yeniden başlatılması gerekir." />
+  <string id="0x1E535358" src="Hepsini Sil" />
+  <string id="0xEE22330E" src="Siliniyor…&#xA;Sistemini kapatma." />
+  <string id="0xA941CAAA" src="1 dakika içinde yeniden güncelleyebilirsin." />
+  <string id="0x1B6607E5" src="%1 dakika sonra yeniden güncelleyebilirsin." />
+  <string id="msg_start_vb" src="Başlat" />
+</stringset>

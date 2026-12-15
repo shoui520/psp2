@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="すべて" />
+  <string id="msg_copyright" src="著作権" />
+  <string id="msg_date" src="日付" />
+  <string id="msg_description" src="説明" />
+  <string id="0xC1DD3600" src="メモリーカードにアクセスできません。" />
+  <string id="msg_error_no_mc" src="メモリーカードが入っていません。" />
+  <string id="0x0305CB59" src="ペアレンタルコントロールにより、このコンテンツのご利用は許可されていません。" />
+  <string id="msg_folders" src="フォルダー" />
+  <string id="msg_information" src="情報" />
+  <string id="msg_level_variable" src="レベル %1" />
+  <string id="msg_name" src="名前" />
+  <string id="msg_no_playlists" src="プレイリストがありません。" />
+  <string id="msg_no_videos" src="ビデオがありません。" />
+  <string id="msg_none" src="なし" />
+  <string id="msg_other" src="その他" />
+  <string id="msg_parental_controls" src="ペアレンタルコントロール" />
+  <string id="msg_playing_time" src="再生時間" />
+  <string id="msg_resolution" src="解像度" />
+  <string id="msg_size" src="サイズ" />
+  <string id="msg_updated" src="更新日" />
+  <string id="msg_videos" src="ビデオ" />
+  <string id="msg_wait" src="しばらくお待ちください..." />
+</stringset>

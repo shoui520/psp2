@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_installer" src="Uygulama Kurulum Dosyası" />
+  <string id="0x9D6D3E2A" src="Uygulama kurulum dosyasını daha sonra görüntülemek için giriş ekranında düzenleme moduna girin ve ardından uygulama için [Bilgi] bölümünden [Uygulama Kurulum Dosyasını Görüntüle] dosyasını açın. Kurulum dosyası PS Vita kartını bir sonraki takışınızda görüntülenir." />
+  <string id="msg_do_not_display_again" src="Tekrar gösterme" />
+  <string id="0xBD7DC5C6" src="Kurulamadı.&#xA;Bu eklenti verileriyle ilgili uygulama bulunamadı." />
+  <string id="0xF022D7C1" src="Bu işlemi yapmak için bu sisteme hafıza kartı takmanız gerekir." />
+  <string id="0x1AC16F95" src="Bu işlem gerçekleştirilemiyor.&#xA;Hafıza kartı takılı değil." />
+  <string id="0x96F41016" src="PS Vita kartı çıkarıldı." />
+  <string id="0xD9B20643" src="Eklenti verilerinin kurulması için şu uygulama kapatılacak.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="0x2118E71C" src="Bu eklenti verileri önceden kuruldu.&#xA;Tekrar kurmak istiyor musunuz?" />
+  <string id="msg_installing" src="Kuruluyor..." />
+  <string id="msg_mc_full_variable_freespace" src="Hafıza kartında yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." />
+  <string id="msg_select_application_install" src="Bu sisteme kurulacak bir uygulama seçin." />
+  <string id="msg_wait" src="Lütfen bekleyin..." />
+</stringset>

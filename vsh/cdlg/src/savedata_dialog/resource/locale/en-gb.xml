@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_delete_conf" src="Do you want to cancel deleting?" />
+  <string id="msg_cancel_load_conf" src="Do you want to cancel loading?" />
+  <string id="msg_cancel_save_conf" src="Do you want to cancel saving?" />
+  <string id="msg_delete_completed" src="Deletion complete." />
+  <string id="0x6E27AEA7" src="Do you want to delete this saved data?" />
+  <string id="msg_details" src="Details" />
+  <string id="0x168C16F5" src="Cannot continue to use the application.&#xA;No memory card is inserted." />
+  <string id="msg_error_no_saveddata" src="There is no saved data." />
+  <string id="0x1B884F44" src="There is no saved data that can be used with this application.&#xA;If the saved data you want to use is on a PS Vita card, select the import saved data icon on the LiveArea™ screen." />
+  <string id="0xF9106F83" src="Could not save the file.&#xA;There is not enough free space on the memory card. To save your progress in the application, you must create at least %1 of free space.&#xA;&#xA;To create the free space, press the PS button to pause this application, and then delete other applications or content." />
+  <string id="0x1AC16F95" src="Cannot perform this operation.&#xA;No memory card is inserted." />
+  <string id="msg_free_space" src="Free Space" />
+  <string id="msg_load" src="Load" />
+  <string id="msg_load_completed" src="Loading complete." />
+  <string id="msg_loading" src="Loading..." />
+  <string id="0x5BCB9248" src="There is not enough free space on the memory card.&#xA;To continue using the application, you must create at least %1 of free space.&#xA;&#xA;Press the PS button to pause this application, and then delete other applications or content." />
+  <string id="msg_name" src="Name" />
+  <string id="msg_new_saveddata" src="New Saved Data" />
+  <string id="msg_save" src="Save" />
+  <string id="msg_save_completed" src="Saving complete." />
+  <string id="msg_save_data_conf" src="Do you want to save the data?" />
+  <string id="msg_saving" src="Saving..." />
+  <string id="0x461CAB40" src="Saving...&#xA;Do not power off the system or close the application." />
+  <string id="msg_size" src="Size" />
+  <string id="msg_this_saveddata_load_conf" src="Do you want to load this saved data?" />
+  <string id="msg_this_saveddata_overwrite_conf" src="Do you want to overwrite this saved data?" />
+  <string id="msg_updated" src="Updated" />
+  <string id="msg_value_none" src="-" />
+</stringset>

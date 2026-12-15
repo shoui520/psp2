@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_device" src="Add Device" />
+  <string id="msg_back" src="Back" />
+  <string id="msg_clear_all" src="Clear All" />
+  <string id="0xF32AE2F4" src="On your PS3™ system, set [Settings] &gt; [System Settings] &gt; [Connect PS Vita System Using Network] to [On]." />
+  <string id="msg_connect_nasne" src="Connect to a nasne™ system" />
+  <string id="0xA1C0EF13" src="The nasne™ system and this system must be connected to the same local network." />
+  <string id="msg_connect_pc" src="Connect to a PC" />
+  <string id="0x7FA80BEC" src="You must turn on [Connect to PS Vita System or PS TV System Using Network] under [Network Connection Settings] in Content Manager Assistant." />
+  <string id="0x1E7FE5F5" src="The PC and this system must be connected to the same local network." />
+  <string id="msg_connect_ps3" src="Connect to a PS3™ System" />
+  <string id="0xAD17A28D" src="The PS3™ system and this system must be connected to the same local network." />
+  <string id="0xF596DFBC" src="Connect this system to a PC using a USB cable." />
+  <string id="msg_connect_system_ps3_usb" src="Connect this system to a PS3™ system using a USB cable." />
+  <string id="msg_delete_devices" src="Delete Devices" />
+  <string id="0xACF92773" src="The selected devices will be deleted." />
+  <string id="0x77A896E7" src="Registered Devices" />
+  <string id="0x6E965B76" src="Enter the number that is displayed on the device you are connecting." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x23F0DAB8" src="Could not connect to the PC." />
+  <string id="0x6EC6EF58" src="Could not connect to the PS3™ system.&#xA;Quit any software you are running on the PS3™ system." />
+  <string id="0x3547FD1E" src="Cannot register any more PS Vita systems or PS TV systems with the selected device.&#xA;Delete unnecessary PS Vita systems and PS TV systems from the selected device, and then try to register again." />
+  <string id="0x3C60BCA6" src="This device is currently connected to another PS Vita system or PS TV system.&#xA;Disconnect the other PS Vita system or PS TV system, and then try again." />
+  <string id="0xA3D86968" src="If [Manual] is selected for [Media Server Settings] &gt; [Client Settings] &gt; [Register Clients] in nasne™ HOME, select [Allow] for this system under [Client Device Management]." />
+  <string id="0xE21D116C" src="Could not register the device." />
+  <string id="0x362E6447" src="Cannot add any more devices." />
+  <string id="0x271A8E12" src="Could not register the device within the time limit." />
+  <string id="0xFF33D064" src="Could not register the device.&#xA;The correct number was not entered." />
+  <string id="0x2C8AC020" src="The number you entered is not correct.&#xA;Please enter the number again." />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_next" src="Next" />
+  <string id="msg_online_storage" src="Online Storage" />
+  <string id="msg_pc" src="PC" />
+  <string id="0xFA9B1EF3" src="Is Content Manager Assistant already installed on the PC you want to connect this system to?" />
+  <string id="msg_ps3" src="PS3™ System" />
+  <string id="msg_register_device" src="Register Device" />
+  <string id="0x1261602B" src="The device is registered." />
+  <string id="0x13F923AB" src="The device you are connecting must be registered with this system." />
+  <string id="msg_register_vb" src="Register" />
+  <string id="msg_registering" src="Registering...&#xA;Please wait." />
+  <string id="msg_select_device" src="Select the device to connect to." />
+  <string id="0x1A651D5E" src="Select the method for connecting to the device." />
+  <string id="0x1B8B3B10" src="Install Content Manager Assistant on your PC.&#xA;&#xA;Connect this system to the PC using a USB cable and select [Install Content Manager Assistant], then installation will begin on your PC." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="msg_usb_cable" src="USB Cable" />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="msg_ap_password_enter" src="アクセスポイントのパスワードを入力してください。" />
+  <string id="msg_connect_internet_conf" src="インターネットに接続すると、アドホックモードでの接続が切断されます。&#xA;よろしいですか？" />
+  <string id="0x25D12C74" src="LANケーブルを本機に接続してください。" />
+  <string id="msg_connecting" src="接続中です... (%1)" />
+  <string id="0xB653A742" src="アクセスポイントに接続できませんでした。&#xA;セキュリティー方式が間違っている可能性があります。" />
+  <string id="0x27E1BF18" src="時間内にアクセスポイントに接続できませんでした。" />
+  <string id="0x5D325893" src="アクセスポイントに接続できませんでした。&#xA;アクセスポイントの電波が弱い可能性があります。" />
+  <string id="0x52D3CD67" src="アクセスポイントに接続できませんでした。&#xA;WPAのパスワードが間違っている可能性があります。" />
+  <string id="0x86672A8D" src="アクセスポイントは%1個までしか本機に登録できません。" />
+  <string id="0x52FBEA92" src="DHCPサーバーと通信できませんでした。" />
+  <string id="0xEB96F41C" src="入力した内容が正しくありません。&#xA;パスワードは16進数(0～9、a～f、A～F)を使った10文字または26文字か、ASCII文字(英字、数字、記号)を使った5文字か13文字です。" />
+  <string id="0xC3E0306A" src="入力した内容が正しくありません。&#xA;パスワードは16進数(0～9、a～f、A～F)を使った64文字か、ASCII文字(英字、数字、記号)を使った8～63文字です。" />
+  <string id="msg_error_invalid_character" src="無効な文字が入力されています。" />
+  <string id="0x10F96F60" src="アクセスポイントが見つかりませんでした。&#xA;アクセスポイントの電波が弱いか、SSIDが間違っている可能性があります。" />
+  <string id="0x50C42E45" src="PPPoEサーバーと通信できませんでした。" />
+  <string id="0x97B84973" src="SSIDに無効な文字が含まれています。" />
+  <string id="0x3B7051CD" src="PPPoEのユーザー名かパスワードが間違っています。" />
+  <string id="msg_hide_pw" src="パスワードを表示しない" />
+  <string id="msg_lan_cable" src="LANケーブル" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="らくらく無線スタート®" />
+  <string id="msg_save_ap_manually" src="アクセスポイントを手動で登録する" />
+  <string id="0x0B265DA0" src="セキュリティー方式:" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi_on_conf" src="ネットワーク機能を使うために、[Wi-Fi]をオンにしますか？" />
+  <string id="msg_wifi_settings" src="Wi-Fi設定" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+</stringset>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x12D2FCCA" src="Mikrofonu etkinleştirin.&#xA;PS düğmesine basın ve hızlı menü görüntülenene kadar basılı tutun, ardından [Mikrofonu Devre Dışı Bırak] seçeneğinin kapalı olduğunu doğrulayın.&#xA;Ayrıca, diğer uygulamalarda mikrofon özelliğini kullanmayı durdurun." />
+  <string id="0x9E608CE0" src="Mikrofon devre dışı bırakıldı.&#xA;Mikrofonu kullanmak için PS düğmesine basın ve hızlı menü görüntülenene kadar basılı tutun, ardından [Mikrofonu Devre Dışı Bırak] seçeneğinin kapalı olduğunu doğrulayın.&#xA;Ayrıca, diğer uygulamalarda mikrofon özelliğini kullanmayı durdurun." />
+  <string id="0x3B975349" src="Uygulamanın yeni bir sürümü mevcut.&#xA;LiveArea™ ekranına geri dönmeniz ve uygulamayı güncellemeniz gerekiyor.&#xA;LiveArea™ ekranındaki güncelleme simgesini kullanarak uygulamayı güncelleyebilirsiniz." />
+  <string id="0xB639F7A7" src="Parazit kaynağından uzaklaşın ya da bu sistemi aşağıda gösterildiği gibi hareket ettirerek pusulayı ayarlayın." />
+  <string id="0x16C20204" src="Uygulama güncelleme dosyası indiriliyor...&#xA;İndirme tamamlandıktan sonra, LiveArea™ ekranına geri dönmeniz ve uygulamayı güncellemeniz gerekir.&#xA;LiveArea™ ekranındaki güncelleme simgesini kullanarak uygulamayı güncelleyebilirsiniz." />
+  <string id="0x168C16F5" src="Uygulamanın kullanımına devam edilemiyor.&#xA;Hafıza kartı takılı değil." />
+  <string id="0x5C2163B5" src="Kupa kazanılamadı.&#xA;Bu uygulamada kupa kazanamazsınız." />
+  <string id="msg_error_no_mc" src="Hafıza kartı takılı değil." />
+  <string id="msg_error_no_microphone" src="Mikrofon bağlı değil." />
+  <string id="0x1F2B913E" src="Konum verileri alınamadı.&#xA;Bu sistemi İnternete bağlayın ve ardından [Tekrar Dene] seçeneğini belirleyin.&#xA;&#xA;Konum verileri, Wi-Fi konum hizmetlerinin sunulmadığı bölgelerde alınamaz." />
+  <string id="0xA249FC93" src="Konum verileri alınamadı.&#xA;Bu sistemi İnternete bağlayın ve parazitin en az olduğu dış mekanlara giderek [Tekrar Dene] seçeneğini belirleyin.&#xA;Konum verilerinin İnternet bağlantısı olmadan alınması birkaç dakika sürebilir." />
+  <string id="0x8C381E9E" src="Konum verileri alınamadı.&#xA;Bu sistemi İnternete bağlamanız ve parazitin en az olduğu dış mekanlarda bulunmanız gerekir.&#xA;Konum verilerinin İnternet bağlantısı olmadan alınması birkaç dakika sürebilir." />
+  <string id="0xA7BB34D9" src="Konum verileri alınamadı.&#xA;Bu sistemi İnternete bağlamanız gerekir.&#xA;&#xA;Konum verileri, Wi-Fi konum hizmetlerinin sunulmadığı bölgelerde alınamaz." />
+  <string id="msg_error_save_content_db_over" src="[%1] uygulamasına daha fazla içerik öğesi kaydedemezsiniz." />
+  <string id="0xF9106F83" src="Dosya kaydedilemedi.&#xA;Hafıza kartında yeterli boş alan yok. Uygulamadaki ilerlemenizi kaydetmek için en az %1 daha boş alan oluşturmanız gerekiyor.&#xA;&#xA;Boş alan oluşturmak için PS düğmesine basarak uygulamayı duraklatın ve ardından başka uygulamaları ya da içerikleri silin." />
+  <string id="0x1AC16F95" src="Bu işlem gerçekleştirilemiyor.&#xA;Hafıza kartı takılı değil." />
+  <string id="0x7EBE715A" src="Konum verilerini almak için giriş ekranına giderek [Ayarlar] &gt; [Ağ] &gt; [Wi-Fi Ayarları] altından [Wi-Fi] seçeneğini açmanız gerekir." />
+  <string id="0xBCCBBDC5" src="Konum verilerini almak için giriş ekranına giderek [Ayarlar] &gt; [Ağ] &gt; [Wi-Fi Ayarları] altından [Wi-Fi] seçeneğini açmanız ve ardından [Tekrar Dene] seçeneğini belirlemeniz gerekir." />
+  <string id="msg_mc_full" src="Hafıza kartında yeterli boş alan yok." />
+  <string id="0x5BCB9248" src="Hafıza kartında yeterli boş alan yok.&#xA;Uygulamayı kullanmaya devam etmek için en az %1 daha boş alan oluşturmanız gerekiyor.&#xA;&#xA;Uygulamayı duraklatmak için PS düğmesine basın ve ardından başka uygulamaları ya da içerikleri silin." />
+  <string id="0x6EBE5C6E" src="Bu uygulamanın ağ özellikleri geçici olarak kullanılamıyor.&#xA;&#xA;Bu özelliklerin şu tarihte tekrar kullanılabilir hale gelmesi planlanıyor:" />
+  <string id="msg_network_feature_suspended_short" src="Bu uygulamanın ağ özellikleri geçici olarak kullanılamıyor." />
+  <string id="msg_obtaining_location_data" src="Konum verileri alınıyor...&#xA;Lütfen bekleyin." />
+  <string id="msg_photos" src="Fotoğraflar" />
+  <string id="msg_retry_vb" src="Tekrar Dene" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Hesabınızın bu uygulamanın sohbet ve mesajlaşma özelliklerini kullanmasına izin verilmiyor." />
+  <string id="0x8F07A8DC" src="Yaş kısıtlamaları nedeniyle bu uygulamanın PlayStation™Network özelliklerini kullanamazsınız." />
+  <string id="0xE0B62D22" src="Henüz içerik yok." />
+</stringset>

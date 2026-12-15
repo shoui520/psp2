@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="PS3™では以下のアカウントでPlayStation™Networkにサインインしています。" />
+  <string id="msg_applications" src="アプリケーション" />
+  <string id="msg_auto_upload" src="セーブデータ自動アップロード" />
+  <string id="msg_auto_upload_info" src="1日に1回、更新されたセーブデータを自動でオンラインストレージにアップロードします。オンラインストレージとの接続時にアプリケーションを使用していると、アップロードできないことがあります。&#xA;この機能を有効にするには、ホーム画面の[設定] &gt; [PlayStation™Network] &gt; [自動アップデート設定]で[セーブデータをオンラインストレージにアップロードする]をオンにしてください。" />
+  <string id="msg_backing_up" src="バックアップ中です...&#xA;バックアップ中は電源を切ったり、USBケーブルやメモリーカードを抜いたりしないでください。" />
+  <string id="0x536ED3E9" src="バックアップ中です...&#xA;バックアップ中は電源を切ったり、メモリーカードを抜いたりしないでください。また、ネットワーク接続が切断されないように注意してください。" />
+  <string id="msg_backup" src="バックアップ" />
+  <string id="0x8EA41287" src="バックアップしました。" />
+  <string id="0x5985F47A" src="バックアップしました。&#xA;一部のファイルは壊れていたため、バックアップできませんでした。" />
+  <string id="msg_backup_conf" src="本機のメモリーカードや本体メモリーに保存されたデータを、接続した機器にバックアップしますか？" />
+  <string id="0x44106B8B" src="これ以上のバックアップファイルは保存できません。&#xA;以下のファイルを上書きします。&#xA;よろしいですか？" />
+  <string id="msg_backup_utility" src="バックアップユーティリティー" />
+  <string id="0xAEC7C430" src="本機のメモリーカードや本体メモリーに保存されたデータを、接続した機器にバックアップします。バックアップファイルを他のPS VitaまたはPS TVにリストアした場合には、一部のコンテンツのご利用が制限される場合があります。詳しくはユーザーズガイドをご覧ください。" />
+  <string id="msg_bg_copy_change_connecting_device" src="接続している機器を変更すると、完了していないコピーはキャンセルされます。&#xA;よろしいですか？" />
+  <string id="0xC18A4F19" src="リストアしました。" />
+  <string id="0xF0A5B781" src="バックアップファイルをリストアしますか？&#xA;リストアすると、本機のメモリーカードと本体メモリーがフォーマットされ、セーブデータなどのすべてのデータが上書きされます。&#xA;&#xA;リストアを始めたあとは、以前の状態に戻すことはできません。リストア中は絶対に本機の電源を切ったり、USBケーブルやメモリーカードを抜いたりしないでください。本機に問題を起こす可能性があります。" />
+  <string id="0x659237E2" src="リストアするバックアップファイルを選んでください。" />
+  <string id="0xE5D08DD7" src="バックアップファイルをリストアしますか？&#xA;リストアすると、本機のメモリーカードと本体メモリーがフォーマットされ、セーブデータなどのすべてのデータが上書きされます。&#xA;&#xA;リストアを始めたあとは、以前の状態に戻すことはできません。リストア中は絶対に本機の電源を切ったり、メモリーカードを抜いたりしないでください。また、ネットワーク接続が切断されないように注意してください。本機に問題を起こす可能性があります。" />
+  <string id="0xD0873A61" src="リストア中です...&#xA;リストア中は絶対に電源を切ったり、USBケーブルやメモリーカードを抜いたりしないでください。" />
+  <string id="0xAAE791B5" src="リストア中です...&#xA;リストア中は絶対に電源を切ったり、メモリーカードを抜いたりしないでください。また、ネットワーク接続が切断されないように注意してください。" />
+  <string id="0x9F0E1923" src="バックアップをキャンセルしますか？" />
+  <string id="0x699CB777" src="リストアをキャンセルしますか？" />
+  <string id="msg_change_vb" src="変更" />
+  <string id="msg_clear_all" src="すべて解除" />
+  <string id="msg_close_applications_conf" src="使用中のすべてのアプリケーションを終了します。&#xA;よろしいですか？" />
+  <string id="msg_connect_pc" src="パソコンと接続する" />
+  <string id="msg_connect_ps3" src="PS3™と接続する" />
+  <string id="msg_connect_system_ps3_usb" src="USBケーブルで本機をPS3™に接続してください。" />
+  <string id="msg_connected_device" src="接続している機器" />
+  <string id="msg_content_manager" src="コンテンツ管理" />
+  <string id="msg_copy_content" src="コンテンツをコピーする" />
+  <string id="0x30BF6EE7" src="本機を他の機器と接続して、アプリケーションやセーブデータなどのコンテンツを転送します。また、メモリーカードや本体メモリーに保存されたデータのバックアップができます。" />
+  <string id="msg_copy_saved_data" src="セーブデータをコピーする" />
+  <string id="0xA988949E" src="バックアップファイルを削除しますか？" />
+  <string id="msg_delete_backup_files" src="バックアップファイルを削除する" />
+  <string id="0xD3390D86" src="選択したバックアップファイルを削除します。" />
+  <string id="0x42BB2495" src="機器の空き容量" />
+  <string id="msg_email" src="Eメール" />
+  <string id="0xCA5D7A4B" src="データをバックアップできませんでした。" />
+  <string id="0x1757778A" src="データをバックアップできませんでした。&#xA;接続された記録メディアに保存できるファイルのサイズに上限があります。" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="電池残量が少なくなっています。&#xA;ACアダプターを接続して充電してから、この操作をすることをおすすめします。" />
+  <string id="0xA10A32B5" src="nasne™と接続できませんでした。" />
+  <string id="0x8ACFBFAA" src="nasne™と接続できませんでした。&#xA;nasne™で本機のためのデータベースを作成中です。" />
+  <string id="0x4C221479" src="パソコンの記録メディアと接続できませんでした。" />
+  <string id="msg_error_content_manager_connect_pc_internet" src="コンテンツ管理をご利用になるには、パソコンをインターネットに接続してください。" />
+  <string id="msg_error_content_manager_connect_ps3_internet" src="コンテンツ管理をご利用になるには、PS3™をインターネットに接続してください。" />
+  <string id="msg_error_copy_file_readonly" src="このフォルダーは読み取り専用です。" />
+  <string id="msg_error_delete_some_backup_files" src="いくつかのバックアップファイルを削除できませんでした。" />
+  <string id="msg_error_history" src="エラー履歴" />
+  <string id="msg_error_nasne_disconnected" src="nasne™が切断されました。" />
+  <string id="msg_error_nasne_full" src="nasne™の空き容量が不足しています。" />
+  <string id="0x5197ACEA" src="このアプリケーションをご利用になるには、メモリーカードが必要です。" />
+  <string id="0x7398FC27" src="パスワードが間違っています。" />
+  <string id="msg_error_pc_full" src="パソコンの空き容量が不足しています。" />
+  <string id="msg_error_ps3_full" src="PS3™の空き容量が不足しています。" />
+  <string id="0x77F8EA0D" src="バックアップファイルをリストアできませんでした。" />
+  <string id="0x2573F4EE" src="ファイルサイズ" />
+  <string id="msg_free_space" src="空き容量" />
+  <string id="0xF9149E84" src="メモリーカードのコンテンツを管理する" />
+  <string id="0xA7D9E261" src="メモリーカードの空き容量を確認したり、不要なアプリケーションやセーブデータなどのコンテンツを削除したりします。" />
+  <string id="msg_mc_full" src="メモリーカードの空き容量が不足しています。" />
+  <string id="msg_minutes_left_variable" src="残り %1分" />
+  <string id="msg_music" src="ミュージック" />
+  <string id="msg_name" src="名前" />
+  <string id="msg_nasne" src="nasne™" />
+  <string id="0x99118D6F" src="nasne™ → 本機" />
+  <string id="msg_next" src="次へ" />
+  <string id="0x7621820D" src="バックアップファイルがありません。" />
+  <string id="msg_online_storage" src="オンラインストレージ" />
+  <string id="msg_other" src="その他" />
+  <string id="msg_pc" src="パソコン" />
+  <string id="0x3AB23104" src="パソコン → 本機" />
+  <string id="msg_photo" src="フォト" />
+  <string id="0x75BC4D56" src="PS Vita" />
+  <string id="0x7A7A76A2" src="PS TV" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™" />
+  <string id="msg_ps3_signed_out_psn" src="PS3™でPlayStation™Networkからサインアウトしました。" />
+  <string id="0xD1B68A06" src="PS3™ → 本機" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/その他" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_restart_system" src="本機を再起動します。" />
+  <string id="msg_restore" src="リストア(復元)" />
+  <string id="0xE1B8E5D3" src="バックアップファイルをリストアしましたが、以下のアプリケーションでいくつかのコンテンツをリストアできなかった可能性があります。" />
+  <string id="msg_saveddata" src="セーブデータ" />
+  <string id="msg_seconds_left_variable" src="残り %1秒" />
+  <string id="0x093BE117" src="セーブデータを選ぶ" />
+  <string id="msg_signin_id" src="サインインID" />
+  <string id="msg_size" src="サイズ" />
+  <string id="msg_store_video" src="ビデオ" />
+  <string id="0x7D7F3541" src="本機 → nasne™" />
+  <string id="0x4BD8435A" src="本機 → パソコン" />
+  <string id="0x0AD0C22F" src="本機 → PS3™" />
+  <string id="0x75CA6EFC" src="システム使用" />
+  <string id="0xE809CC07" src="ダウンロード使用" />
+  <string id="msg_theme" src="テーマ" />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0xE1E984D7" src="サーバーに保存されていないトロフィー情報があります。トロフィー情報はバックアップされません。&#xA;[トロフィー]でトロフィー情報をサーバーと同期することをおすすめします。" />
+  <string id="0x590737FF" src="nasne™のシステムソフトウェアをアップデートしてください。" />
+  <string id="0x721C5EFE" src="この機能を有効にするには、ホーム画面の[設定] &gt; [PlayStation™Network] &gt; [自動アップデート設定]で[セーブデータをオンラインストレージにアップロードする]をオンにしてください。" />
+</stringset>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application" src="Applicazione" />
+  <string id="0xC3906886" src="Il sistema è connesso tramite rete mobile.&#xA;Per scaricare contenuti di grandi dimensioni, ti consigliamo di usare la connessione Wi-Fi." />
+  <string id="0xF6F43670" src="Per verificare l'avanzamento del download, premi il tasto PS e quindi tocca la spia di notifica nell'angolo superiore destro della schermata." />
+  <string id="msg_download_vb" src="Scarica" />
+  <string id="msg_downloading" src="Download in corso..." />
+  <string id="0x162E8F16" src="Impossibile scaricare.&#xA;Al momento non puoi effettuare altri download. Attendi qualche minuto e quindi ritenta il download." />
+  <string id="0x14CAE26F" src="Impossibile scaricare.&#xA;Spazio libero insufficiente sulla scheda di memoria. Prova a liberare almeno %1 di spazio sulla scheda di memoria e quindi ritenta il download." />
+  <string id="0xD86752E2" src="Impossibile scaricare.&#xA;Inserisci una scheda di memoria e quindi ritenta il download." />
+  <string id="0xD09E6F9D" src="Impossibile scaricare.&#xA;Per scaricare questo contenuto, è necessaria una connessione Wi-Fi." />
+  <string id="msg_error_low_system_memory" src="La memoria di sistema è insufficiente." />
+  <string id="msg_error_save_content_db_over" src="Non puoi più salvare contenuto in [%1]." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="Per caricare contenuto di %1 o più occorre una connessione Wi-Fi." />
+  <string id="msg_mc_full" src="Spazio libero insufficiente sulla scheda di memoria." />
+  <string id="msg_music" src="Musica" />
+  <string id="msg_name" src="Nome" />
+  <string id="0xB7548437" src="Impossibile scaricare tramite il sistema." />
+  <string id="msg_photos" src="Foto" />
+  <string id="0xDBF9FEB4" src="Quando ti connetti tramite Wi-Fi, sarà avviato automaticamente il download di un contenuto di %1 o più." />
+  <string id="0xE27ED614" src="Salva" />
+  <string id="msg_size" src="Dimensione" />
+  <string id="msg_unknown" src="Sconosciuto" />
+  <string id="msg_videos" src="Video" />
+</stringset>

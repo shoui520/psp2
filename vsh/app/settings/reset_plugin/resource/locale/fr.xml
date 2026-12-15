@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Accessibilité" />
+  <string id="msg_accessories" src="Périphériques" />
+  <string id="msg_back" src="Précédent" />
+  <string id="msg_clear_learning_dictionary" src="Effacer le dictionnaire intelligent" />
+  <string id="msg_clear_learning_dictionary_conf" src="Si vous effacez le dictionnaire intelligent, les mots ajoutés automatiquement par ce système en cours de frappe seront supprimés." />
+  <string id="msg_clear_vb" src="Effacer" />
+  <string id="msg_close_applications_conf" src="Le système va fermer toutes les applications en cours d'utilisation.&#xA;Continuer ?" />
+  <string id="msg_date_time" src="Date et heure" />
+  <string id="0xE42FC6C5" src="Désactivation terminée." />
+  <string id="msg_error_clear_learning_dictionary" src="Le dictionnaire intelligent n'a pas pu être effacé." />
+  <string id="msg_error_format" src="Le formatage a échoué." />
+  <string id="0xD74FBAA8" src="Le formatage a échoué.&#xA;Ce système va redémarrer." />
+  <string id="msg_error_no_mc" src="Aucune carte mémoire insérée." />
+  <string id="msg_error_restore" src="La restauration a échoué." />
+  <string id="msg_format_mc" src="Formater la carte mémoire" />
+  <string id="0xBFC9F606" src="Toutes les données de la carte mémoire vont être supprimées.&#xA;Voulez-vous vraiment continuer ?" />
+  <string id="0x5246DD9E" src="Si vous formatez une carte mémoire, toutes les données qu'elle contient seront supprimées." />
+  <string id="msg_format_restore" src="Formater" />
+  <string id="msg_format_vb" src="Formater" />
+  <string id="0xDBCD0C43" src="Formatage terminé.&#xA;Ce système va redémarrer." />
+  <string id="0xA5B3C266" src="Formatage en cours...&#xA;Ne pas retirer la carte mémoire ni éteindre le système." />
+  <string id="msg_home_screen" src="Écran d'accueil" />
+  <string id="msg_internal_memory_card" src="Carte mémoire interne" />
+  <string id="msg_language" src="Langue" />
+  <string id="msg_learning_dictionary_cleared" src="Le dictionnaire intelligent a été effacé." />
+  <string id="msg_location_data" src="Données géographiques" />
+  <string id="msg_network" src="Réseau" />
+  <string id="msg_next" src="Suivant" />
+  <string id="msg_notifications" src="Notifications" />
+  <string id="msg_parental_controls" src="Contrôle parental" />
+  <string id="msg_pc_security" src="Sécurité" />
+  <string id="msg_power_saving_settings" src="Paramètres de gestion de l'alimentation" />
+  <string id="0x796596DB" src="Carte mémoire amovible" />
+  <string id="msg_restart_system" src="Ce système va redémarrer." />
+  <string id="msg_restore_settings" src="Restaurer les paramètres" />
+  <string id="msg_restore_settings_conf" src="Les paramètres vont retrouver leur valeur par défaut.&#xA;Voulez-vous vraiment continuer ?" />
+  <string id="msg_restore_settings_info" src="Si vous restaurez les paramètres, les paramètres suivants retrouveront leur valeur par défaut." />
+  <string id="msg_restore_system" src="Restaurer ce système" />
+  <string id="msg_restore_system_conf" src="Les paramètres vont retrouver leur valeur par défaut et toutes les données présentes dans le stockage système vont être supprimées.&#xA;Voulez-vous vraiment continuer ?" />
+  <string id="0x36194D69" src="Ce système est activé avec un compte Sony Entertainment Network. Si vous le restaurez, vous ne pourrez pas le désactiver par la suite.&#xA;&#xA;Désactiver ce système avant de le restaurer ?" />
+  <string id="msg_restore_system_info" src="Si vous restaurez ce système, les paramètres retrouveront leur valeur par défaut et toutes les données présentes dans le stockage système seront supprimées." />
+  <string id="msg_restore_vb" src="Restaurer" />
+  <string id="0x635CAC6F" src="Restauration terminée.&#xA;Formater également la carte mémoire ?" />
+  <string id="msg_restored_restart_system" src="Restauration terminée.&#xA;Ce système va redémarrer." />
+  <string id="msg_restoring_notice" src="Restauration en cours...&#xA;Ne pas éteindre le système." />
+  <string id="msg_sound_display" src="Son et affichage" />
+  <string id="msg_start_screen" src="Écran de démarrage" />
+  <string id="msg_system" src="Système" />
+  <string id="msg_theme_background" src="Thème et Arrière-plan" />
+</stringset>

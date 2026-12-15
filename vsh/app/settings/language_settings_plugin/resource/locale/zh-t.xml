@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_add_edit_term" src="添加／編輯單字" />
+  <string id="msg_add_term" src="添加單字" />
+  <string id="msg_auto_caps" src="自動大寫化" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xD9C87BDD" src="即將結束使用中的所有應用程式，以變更設定。&#xA;確定要繼續嗎？" />
+  <string id="msg_clear_all" src="全解除" />
+  <string id="msg_delete_term_conf" src="刪除目前選擇的單字。" />
+  <string id="0xDF0385D6" src="請至少輸入2個字。" />
+  <string id="0x55820903" src="無法刪除部分單字。" />
+  <string id="0x8C66164B" src="找不到單字。" />
+  <string id="0x95984587" src="無法追加更多單字。" />
+  <string id="0xA63FA44B" src="[よみ]にはひらがなだけが登録できます。" />
+  <string id="msg_input_languages" src="輸入語言" />
+  <string id="msg_keyboards_add_terms" src="鍵盤／添加單字" />
+  <string id="msg_keyboards_add_terms_info" src="選擇輸入文字時使用的語言（鍵盤）。此外，也可將常用單字添加至辭典中。&#xA;* 部分語言無法添加單字。" />
+  <string id="msg_language" src="語言" />
+  <string id="msg_language_cn_s" src="簡體中文" />
+  <string id="msg_language_cn_t_hongkong" src="繁體中文(香港)" />
+  <string id="msg_language_cn_t_taiwan" src="繁體中文(台灣)" />
+  <string id="msg_language_de" src="德文" />
+  <string id="msg_language_dk" src="丹麥文" />
+  <string id="msg_language_en_uk" src="英文(英國)" />
+  <string id="msg_language_en_us" src="英文(美國)" />
+  <string id="msg_language_es" src="西班牙文" />
+  <string id="msg_language_fi" src="芬蘭文" />
+  <string id="msg_language_fr" src="法文" />
+  <string id="msg_language_it" src="義大利文" />
+  <string id="msg_language_jp" src="日文" />
+  <string id="msg_language_kr" src="韓文" />
+  <string id="msg_language_nl" src="荷蘭文" />
+  <string id="msg_language_no" src="挪威文" />
+  <string id="msg_language_pl" src="波蘭文" />
+  <string id="msg_language_pt_br" src="葡萄牙文(巴西)" />
+  <string id="msg_language_pt_pt" src="葡萄牙文(葡萄牙)" />
+  <string id="msg_language_ru" src="俄文" />
+  <string id="msg_language_se" src="瑞典文" />
+  <string id="msg_language_tr" src="土耳其文" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_predictive_text_entry" src="輸入預測文字" />
+  <string id="msg_standard_qwerty" src="標準 (QWERTY)" />
+  <string id="msg_system_language" src="系統語言" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tango" src="単語" />
+  <string id="msg_yomi" src="よみ" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

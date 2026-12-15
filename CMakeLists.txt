@@ -65,6 +65,6 @@ foreach(m IN LISTS modules)
 	endif()
 endforeach()
 
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/vsh/resource/CMakeLists.txt")
-	add_subdirectory(vsh/resource)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/release/resources.tsv")
+	psp2_add_firmware_resources()
 endif()

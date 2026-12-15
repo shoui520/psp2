@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Godta" />
+  <string id="msg_back" src="Tilbake" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Batterinivået er lavt.&#xA;Koble til strømforsyningen." />
+  <string id="0x341316A3" src="Batterinivået er lavt.&#xA;Koble til AC-adapteren og vent deretter til at batteriet begynner å lade.&#xA;&#xA;Oppdateringen vil starte automatisk når ladingsnivået er høyt nok til å utføre oppdateringen." />
+  <string id="msg_cancel_vb" src="Avbryt" />
+  <string id="0xA3B857E9" src="Koble til den trådløse kontrolleren med en USB-kabel, og trykk deretter på PS-knappen." />
+  <string id="msg_connect_pc_internet" src="Koble PC-en til Internettet." />
+  <string id="0xBBBB4C20" src="Koble PS3™-systemet til Internettet." />
+  <string id="0xF596DFBC" src="Koble dette systemet til en PC ved bruk av en USB-kabel." />
+  <string id="msg_connect_system_ps3_usb" src="Koble dette systemet til et PS3™-system ved bruk av en USB-kabel." />
+  <string id="0x08760540" src="Kopierer oppdateringsfil..." />
+  <string id="msg_detailed_information_sce_site" src="For flere detaljer, kan du gå til Sony Interactive Entertainment nettstedet for ditt område." />
+  <string id="0xBCF367FF" src="" />
+  <string id="0x52611FF8" src="" />
+  <string id="msg_enter" src="Bekreft" />
+  <string id="0xC7E36C83" src="Batterinivået er lavt.&#xA;Du må koble til et AC-adapter og lade batteriet før du utfører oppdateringen." />
+  <string id="0xEF8264A0" src="Kunne ikke koble til PC-en.&#xA;Databasen for dette systemet blir opprettet på PC-en." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Kunne ikke koble til PC-en.&#xA;Kontroller at Innholdsadministrator-assistent kjører på PC-en.&#xA;Hvis Innholdsadministrator-assistent kjører, vil et ikon vises i varslingsområdet." />
+  <string id="msg_error_connect_ps3" src="Kunne ikke koble til PS3™-systemet." />
+  <string id="msg_error_connect_server" src="Kunne ikke koble til serveren." />
+  <string id="0x65E8C179" src="Det har oppstått en alvorlig feil.&#xA;Kontakt teknisk støtte for hjelp." />
+  <string id="msg_error_file_corrupted" src="Filen er korrupt." />
+  <string id="msg_error_find_update_file" src="Kan ikke finne oppdateringsfilen." />
+  <string id="0x3D51E1F3" src="Fant ikke en oppdateringsfil for versjon %1 eller nyere." />
+  <string id="0x97F5C722" src="Får ikke tilgang til PS Vita-kortet." />
+  <string id="0x45CEF25C" src="Det er ikke satt inn noe PS Vita-kort." />
+  <string id="msg_error_no_mc" src="Det er ikke satt inn noe minnekort." />
+  <string id="msg_error_occurred" src="Det har oppstått en feil." />
+  <string id="msg_error_pc_disconnected" src="PC-en har blitt frakoblet." />
+  <string id="msg_error_ps3_disconnected" src="PS3™-systemet har blitt frakoblet." />
+  <string id="msg_error_server_connect_timeout" src="Kunne ikke koble til serveren innen tidsbegrensningen." />
+  <string id="msg_error_server_maintenance" src="Serveren er for tiden nede grunnet vedlikehold." />
+  <string id="0xF91B07B7" src="Det har oppstått en alvorlig feil på systemprogramvaren.&#xA;Dette systemet vil starte på nytt." />
+  <string id="0x40A9F32D" src="Det har oppstått en systemprogramvarefeil.&#xA;Systemet har startet i sikkermodus.&#xA;&#xA;For å løse problemet, velger du et element fra menyen som vises på neste skjermbilde." />
+  <string id="msg_error_updatefile_wrong_region" src="Denne systemprogramvaren kan ikke brukes med dette systemet." />
+  <string id="msg_format_mc" src="Formater minnekort" />
+  <string id="0xBFC9F606" src="All data på minnekortet vil bli slettet.&#xA;Er du sikker på at du vil fortsette?" />
+  <string id="0xC6EEDE60" src="All data på minnekortene (internt og uttakbart) vil bli slettet.&#xA;Er du sikker på at du vil fortsette?" />
+  <string id="0xA5B3C266" src="Formatering...&#xA;Ikke fjern minnekortet eller slå av systemet." />
+  <string id="0x96F41016" src="PS Vita-kortet er fjernet." />
+  <string id="0x1B35862A" src="Hvis du ikke godtar brukeravtalen, kan du ikke utføre denne oppdateringen.&#xA;Vil du avbryte oppdateringen?" />
+  <string id="msg_new_updatefile_found" src="En ny versjon av systemprogramvaren er tilgjengelig." />
+  <string id="msg_next" src="Neste" />
+  <string id="msg_no" src="Nei" />
+  <string id="msg_not_accept" src="Ikke godta" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_preparing" src="Forbereder..." />
+  <string id="0x119D4699" src="Det kan ta noen timer å gjenopprette databasen.&#xA;Er du sikker på at du vil fortsette?" />
+  <string id="0x39497B68" src="Et PS Vita-kort som inneholder oppdateringsfilen av versjon %1 eller senere er nødvendig." />
+  <string id="msg_restore_system" src="Gjenopprett dette systemet" />
+  <string id="msg_restore_system_conf" src="Innstillingene vil bli gjenopprettet til standardverdier, og alle data i systemminnet vil bli slettet.&#xA;Er du sikker på at du vil fortsette?" />
+  <string id="msg_restoring_notice" src="Gjenoppretter...&#xA;Slå ikke av systemet." />
+  <string id="msg_safe_mode" src="Sikkerhetsmodus" />
+  <string id="0x206E7194" src="* Du må bruke dette systemets knapper for å betjene denne menyen." />
+  <string id="msg_safemode_rebuild_database" src="Gjenopprett database" />
+  <string id="msg_safemode_restart_system" src="Start dette systemet på nytt" />
+  <string id="msg_system_update" src="Systemoppdatering" />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="Vil du oppdatere systemprogramvaren?&#xA;&#xA;Ikke slå av systemet under installasjonen. Det kan føre til at systemet blir skadet.&#xA;Når oppdateringen har startet, kan du ikke gå tilbake til en tidligere versjon av systemets programvare." />
+  <string id="msg_update_gc" src="Oppdater fra PS Vita-kort" />
+  <string id="msg_update_latest_ver" src="Den siste versjonen av systemprogramvare er allerede installert." />
+  <string id="msg_update_new_features" src="Nye funksjoner i versjon %1" />
+  <string id="msg_update_pc" src="Oppdater ved å koble til en PC" />
+  <string id="msg_update_ps3" src="Oppdater ved å koble til et PS3™-system" />
+  <string id="msg_update_system_software" src="Oppdater systemprogramvaren" />
+  <string id="msg_update_usb_storage" src="Oppdater fra USB-lagringsenhet" />
+  <string id="msg_update_usb_storage_guide" src="Koble til en USB-lagringsenhet som innehlder en oppdateringsfil for versjon %1 eller senere.&#xA;Den trådløse kontrolleren kan fjernes.&#xA;Du kan laste ned oppdateringsfilen fra nettstedet for Sony Interactive Entertainment." />
+  <string id="msg_update_vb" src="Oppdater" />
+  <string id="msg_version_variable" src="Versjon %1" />
+  <string id="msg_wait" src="Vennligst vent..." />
+  <string id="msg_yes" src="Ja" />
+</stringset>

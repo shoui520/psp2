@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Masz zaproszenie od użytkownika %1." id="msg_invitaion_received" />
-  <string src="[Wiadomości] to aplikacja do wysyłania i odbierania wiadomości pomiędzy graczami używającymi sieci PlayStation™Network.&#xA;Aby automatycznie odbierać wiadomości, ustaw interwał ich odbierania w opcji [Ustawienia] na wartość z przedziału od 15 minut do 1 godziny." id="0xF38729BE" />
-  <string src="Możesz teraz używać funkcji [Wiadomości]" id="0x81FD65CE" />
-  <string src="Masz nowe wiadomości." id="msg_notification_new_message" />
-  <string src="Masz zaproszenie na imprezę od użytkownika %1." id="msg_party_invitaion_received" />
-  <string src="Ten system" id="msg_this_system" />
-</stringset>

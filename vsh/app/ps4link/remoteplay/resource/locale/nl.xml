@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x9473F9B2" src="Please enter PS4 IP Address" />
+  <string id="0xFFA0D209" src="★IP Direct Input" />
+  <string id="0x4997CE2A" src="★Disable PROHIBIT" />
+  <string id="0xC0463708" src="★Select Key Assign" />
+  <string id="0x85D3D778" src="★3G network" />
+  <string id="0xB822F334" src="★Show Connection Quality Graph" />
+  <string id="0x353CCC41" src="Please select the key assign type" />
+  <string id="0x0AAE6C96" src="Pattern A" />
+  <string id="0x14DA8BB2" src="Pattern B" />
+  <string id="0x85516E44" src="Pattern C" />
+  <string id="0x859A109E" src="Pattern D" />
+  <string id="0x039420B6" src="Pattern E" />
+  <string id="0x65BD2889" src="Pattern F" />
+  <string id="0x5693A9F6" src="Pattern G" />
+  <string id="0xE104C0CA" src="Pattern H" />
+  <string id="0xBDF8F1E0" src="1." />
+  <string id="0xAC2FBF0A" src="2." />
+  <string id="0x059C0C5B" src="XXXXXXXX" />
+  <string id="0x2D32EA86" src="PROHIBIT通知を無効にしますか？" />
+  <string id="0xCA554191" src="無効にしました" />
+  <string id="0x446010EA" src="" />
+  <string id="0x7FC349CB" src=" " />
+  <string id="msg_remoteplay_manual_page" src="%1 / %2" />
+  <string id="0x1F04A43B" src="Change 3G connection mode" />
+  <string id="0x7DE471AF" src="3G enabled" />
+  <string id="0xA4953BD8" src="3G disabled" />
+  <string id="0x83B9F74E" src="Show Connection Quality Graph" />
+  <string id="0x24C03D2D" src="enabled" />
+  <string id="0xA09FCC1D" src="disabled" />
+  <string id="0xB17FD13F" src="-" />
+  <string id="0x107E8A6F" src="★Dolce Streaming Resolution" />
+  <string id="0x8AFCCC9F" src="540p" />
+  <string id="0x43A6A669" src="720p" />
+  <string id="0x5ADFA7DF" src="360p" />
+  <string id="0x2FA6F86F" src="★Band Width Limit" />
+  <string id="0x517F7AF1" src="default" />
+  <string id="0xF655960F" src="12M" />
+  <string id="0xA777EC1C" src="10M" />
+  <string id="0x83A62DF3" src="8M" />
+  <string id="0x2A95C46A" src="6M" />
+  <string id="0xC94284DE" src="4M" />
+  <string id="0x7644149C" src="2M" />
+  <string id="0x90FA009F" src="1M" />
+  <string id="0x6A76695A" src="★User Ephemeral Port" />
+  <string id="0x99EACD55" src="disabled" />
+  <string id="0x26AB34A1" src="enabled" />
+  <string id="0x4156B33D" src="★Streaming FPS" />
+  <string id="0x2D4AAC36" src="30fps" />
+  <string id="0x6881090F" src="60fps" />
+  <string id="0xE992FEA6" src="PS4™で[設定] &gt; [リモートプレイ接続設定] &gt; [機器を登録する]を選んで、表示される番号を以下のボックスに入力してください。 " />
+  <string id="0xFB8108B4" src="1" />
+  <string id="0x3F7D3232" src="2" />
+  <string id="0x4E36E4D6" src="3" />
+  <string id="0x69117A85" src="4" />
+  <string id="0x189663DB" src="5" />
+  <string id="0xC723A3E4" src="6" />
+  <string id="0xF7E34160" src="7" />
+  <string id="0x562B297D" src="8" />
+  <string id="0xD67D67F2" src="9" />
+  <string id="0x08B09508" src="0" />
+  <string id="0x661657EE" src="L2" />
+  <string id="0x31CB3DDE" src="R2" />
+  <string id="msg_network_emulation" src="★Network Emulation" />
+  <string id="0x2B99C400" src="Disabled" />
+  <string id="0x43B6AF58" src="Delay" />
+  <string id="0xE565C341" src="[ms]" />
+  <string id="0x0377EDA5" src="Bandwidth Limit" />
+  <string id="0x4AA9BEB2" src="[kbps]" />
+  <string id="0xA807BB18" src="Packet Loss" />
+  <string id="0x970E0BD7" src="[%]" />
+  <string id="0xC4F0A410" src="Delay Time    [%1]ms&#xA;Bandwidth Limit    [%2]kbps&#xA;Packet Loss    [%3]%%" />
+  <string id="0xA26DF650" src="Show ifconfig" />
+  <string id="0xC52EDD0C" src="DisconnectCause:%1&#xA;NetQualityParam [%2]&#xA;  bandWidth[%3:%4] loss[%5:%6] rtt[%7:%8]" />
+  <string id="0x4A3D2950" src="[Client] WiFi Enable:%1 dBm:%2 percent:%3" />
+  <string id="0x652C8827" src="[Server] WiFi Enable:%1 dBm:%2 percent:%3" />
+  <string id="0x965C439E" src="connect error" />
+  <string id="0x2011819C" src="senkusha error" />
+  <string id="0xD384E31A" src="gaikai error" />
+  <string id="0xD25703A6" src="quality error" />
+  <string id="0xB6EF067D" src="invalid error" />
+  <string id="0x472BC41B" src="normal terminate" />
+  <string id="0x2C711254" src="enable" />
+  <string id="0xEAD8D4B0" src="disable" />
+  <string id="0x17917C21" src="valid" />
+  <string id="0x14ECDC39" src="invalid" />
+  <string id="0x900779BC" src="○" />
+  <string id="0xBBF8899C" src="×" />
+  <string id="0x899ADED0" src="★Show Previous Connection Status" />
+  <string id="0xD7B5574D" src="★リモートプレイの映像の解像度を設定します。&#xA;映像や音声が途切れる場合は、[低]をお試しください。" />
+  <string id="0xB256FA30" src="★Low(360p)" />
+  <string id="msg_back" src="Terug" />
+  <string id="msg_button_guide" src="Toetsenoverzicht" />
+  <string id="0xE353EC32" src="Verbonden PS4™-systeem wijzigen voor Remote Play" />
+  <string id="0x100DD3C1" src="Bezig met controleren van verbindingsomgeving..." />
+  <string id="0xF39D4A5B" src="Wanneer de verbinding met het PS4™-systeem bijna wordt verbroken, wordt dit pictogram weergegeven." />
+  <string id="0x35A04D38" src="Andere apparaten in je netwerk gebruiken mogelijk een grote hoeveelheid bandbreedte. Verbreek de verbinding ervan met je netwerk of wacht tot ze klaar zijn met het overbrengen van gegevens." />
+  <string id="0x4D747EDF" src="Gebruik een netwerkkabel om het PS4™-systeem met het netwerk te verbinden." />
+  <string id="0x6CA0957C" src="Gebruik een netwerkkabel om dit systeem met het netwerk te verbinden." />
+  <string id="0x85BF8B57" src="De netwerkverbindingssnelheid is mogelijk niet sterk genoeg." />
+  <string id="0xBE2B5918" src="Het netwerk is mogelijk tijdelijk overbelast." />
+  <string id="0x152B02A3" src="Controleer of er geen obstakels zijn tussen het PS4™-systeem en het toegangspunt." />
+  <string id="0x9A310D9E" src="Breng dit systeem en het toegangspunt dichter bij elkaar." />
+  <string id="0xB25F2A56" src="Controleer of er geen obstakels zijn tussen dit systeem en het toegangspunt." />
+  <string id="0x6F24EE1E" src="Breng dit systeem en het PS4™-systeem dichter bij elkaar." />
+  <string id="0xD676E0F2" src="Als je PS4™-system zich ver weg bevindt, kan het moeilijk zijn om er verbinding mee te maken." />
+  <string id="msg_close_vb" src="Sluiten" />
+  <string id="msg_connect_directly_ps4" src="Rechtstreeks verbinding maken met het PS4™-systeem" />
+  <string id="0x6031D8E1" src="Schakel op het PS4™-systeem [Instellingen] &gt; [Verbindingsinstellingen voor Remote Play] &gt; [Rechtstreeks verbinding maken met PS Vita/PS TV] in." />
+  <string id="msg_connecting_ps4" src="Bezig met verbinden met het PS4™-systeem..." />
+  <string id="0x2FB5E079" src="De verbinding met het PS4™-systeem wordt verbroken.&#xA;Wil je doorgaan?" />
+  <string id="0x0A09B87D" src="Aanraakfeedback weergeven" />
+  <string id="msg_display_toolbar" src="Werkbalk weergeven" />
+  <string id="0xB52CBCF5" src="Kan niet met het PS4™-systeem verbinden." />
+  <string id="0x090911D8" src="Kan niet met het PS4™-systeem verbinden.&#xA;Selecteer op het PS4™-systeem een instelling die hoger is dan [480p] onder [Instellingen] &gt; [Geluid en scherm] &gt; [Instellingen video-uitvoer] &gt; [Resolutie]." />
+  <string id="0x48BCB2D8" src="Kan niet met het PS4™-systeem verbinden.&#xA;Een andere gebruiker gebruikt Remote Play op het PS4™-systeem." />
+  <string id="0x6085C5AB" src="Als het getal correct is, kan deze verbindingsmethode niet worden gebruikt. Selecteer [Rechtstreeks verbinding maken met het PS4™-systeem]." />
+  <string id="0xCA30F49E" src="Kan niet met het PS4™-systeem verbinden. Controleer of het ingevoerde getal correct is." />
+  <string id="0x333B0E52" src="Kan niet met het PS4™-systeem verbinden.&#xA;Schakel op het PS4™-systeem [Instellingen] &gt; [Verbindingsinstellingen voor Remote Play] &gt; [Remote Play inschakelen] in." />
+  <string id="0xD590C428" src="Als het getal niet correct is, selecteer dan [Terug] en voer het correcte getal in." />
+  <string id="0xDC11191D" src="De verbinding met het PS4™-systeem is verbroken." />
+  <string id="0x47992A84" src="Het door je ingevoerde nummer is incorrect." />
+  <string id="msg_error_passcode_incorrect" src="De toegangscode is incorrect." />
+  <string id="0x6E34F330" src="Kan niet met het PS4™-systeem verbinden binnen de tijdslimiet." />
+  <string id="0x227D1584" src="Er is een fout opgetreden in het PS4™-systeem.&#xA;Start het PS4™-systeem opnieuw." />
+  <string id="0x51BDE75D" src="Kan het PS4™-systeem niet registreren." />
+  <string id="0x6055C967" src="Kon niet met het PS4™-systeem verbinden.&#xA;Het maximaal aantal controllers dat op het PS4™-systeem kan worden geregistreerd, is bereikt." />
+  <string id="msg_error_restore" src="Kan het niet herstellen." />
+  <string id="0x46635CFD" src="De snelheid van de internetverbinding is momenteel niet sterk genoeg om Remote Play te starten." />
+  <string id="0xFAAB5B27" src="Het getal is incorrect." />
+  <string id="0x8B81A07C" src="Er werd het nummer voor een andere gebruiker ingevoerd.&#xA;Log in op het PS4™-systeem als jezelf, selecteer [Instellingen] &gt; [Verbindingsinstellingen voor Remote Play] &gt; [Apparaat toevoegen] en voer het nummer dat op het scherm van het PS4™-systeem wordt weergegeven in op dit systeem." />
+  <string id="msg_frame_rate" src="Framerate" />
+  <string id="0x9F9F473C" src="＜Hints＞" />
+  <string id="msg_livearea" src="LiveArea™-scherm" />
+  <string id="0x790CCC4F" src="Geef de toegangscode op om bij het PS4™-systeem in te loggen." />
+  <string id="0x8A5D28C3" src="Kan niet inloggen bij het PS4™-systeem." />
+  <string id="0x7315D978" src="Kan niet inloggen bij het PS4™-systeem.&#xA;Er kunnen slechts 4 mensen tegelijk bij het PS4™-systeem zijn ingelogd." />
+  <string id="0x52B5A6F2" src="Nadat de verbinding met het PS4™-systeem is gemaakt, kun je tot %1 controllers gebruiken. Druk op de PS-toets van de controller die je wilt toevoegen." />
+  <string id="msg_next" src="Volgende" />
+  <string id="msg_nrml" src="Normaal" />
+  <string id="msg_number_entered" src="Het getal dat je hebt ingevoerd:" />
+  <string id="0x0EC554E3" src="Kan het huidige scherm niet via Remote Play weergeven vanaf het PS4™-systeem.&#xA;Als je het beginscherm van het PS4™-systeem wilt weergeven, tik je op de PS-toets op de werkbalk." />
+  <string id="0x2430CF21" src="Kan het huidige scherm niet via Remote Play weergeven vanaf het PS4™-systeem.&#xA;Als je het beginscherm van het PS4™-systeem wilt weergeven, selecteer je de PS-toets op de werkbalk." />
+  <string id="msg_ps4" src="PS4™-systeem" />
+  <string id="0x01373780" src="Via welke functie wil je verbinding maken met de PS4™?" />
+  <string id="0x6BA484AD" src="Het PS4™-systeem kon niet worden gevonden. Je moet het PS4™-systeem handmatig registreren op dit systeem.&#xA;&#xA;Selecteer op het PS4™-systeem [Instellingen] &gt; [Verbindingsinstellingen voor Remote Play] &gt; [Apparaat toevoegen] en voer in het volgende veld het nummer in dat wordt weergegeven." />
+  <string id="0xB4A10FED" src="Voer het nummer in van het scherm [Apparaat toevoegen] van het PS4™-systeem in het volgende veld:" />
+  <string id="0xBC87ED8A" src="Selecteer [Terug] en voer nogmaals een nummer in, of selecteer [Rechtstreeks verbinding maken met het PS4™-systeem]* en maak rechtstreeks verbinding met dit systeem met het PS4™-systeem." />
+  <string id="0xF1AC99A1" src="* Je kunt dit systeem rechtstreeks verbinden met het PS4™-systeem via Wi-Fi, zelfs als je geen router hebt." />
+  <string id="0x48C77813" src="Selecteer op het PS4™-systeem [Instellingen] &gt; [Verbindingsinstellingen voor Remote Play] &gt; [Apparaat toevoegen] en voer in het volgende veld het nummer in dat wordt weergegeven:" />
+  <string id="msg_quality_high" src="Hoog" />
+  <string id="msg_rear_touch_pad" src="Achter-touchpad" />
+  <string id="msg_register_vb" src="Registreren" />
+  <string id="0xF83D2B89" src="Bezig met registreren..." />
+  <string id="msg_remote_play" src="Remote Play" />
+  <string id="0x811AA9D3" src="Kon niet met het PS4™-systeem verbinden.&#xA;Als je Remote Play wilt starten, sluit dan applicaties en functies op het PS4™-systeem die niet met Remote Play kunnen worden gebruikt." />
+  <string id="0x1C85AF7F" src="Stel de vloeiendheid van video voor Remote Play in.&#xA;Probeer [Hoog] wanneer je een snelle verbinding hebt met het PS4™-systeem. Als je echter [Hoog] selecteert, wordt de opnamefunctie voor gameplay van het PS4™-systeem gepauzeerd terwijl je Remote Play gebruikt." />
+  <string id="0xE8B6F4FD" src="Videokwaliteit voor Remote Play" />
+  <string id="0x80474C3A" src="Het scherm van het PS4™-systeem kan worden weergegeven op dit systeem en je kunt het PS4™-systeem bedienen via dit systeem." />
+  <string id="0x37F2EABE" src="Stel de resolutie van video voor Remote Play in.&#xA;Probeer [Laag (360p)] als de video of audio overslaat." />
+  <string id="0xC35F8EDE" src="Stel de resolutie van video voor Remote Play in.&#xA;Probeer [Standaard (540p)] als de video of audio overslaat." />
+  <string id="0xFDD7CB70" src="Selecteer [Verbonden PS4™-systeem wijzigen voor Remote Play] als je verbinding wilt maken met een ander PS4™-systeem dan waarmee je eerder via Remote Play verbinding hebt gemaakt." />
+  <string id="0x6B00579A" src="Er kan geen verbinding tot stand worden gebracht als het PS4™-systeem is uitgeschakeld." />
+  <string id="0x3135FECF" src="Er kan wel verbinding tot stand worden gebracht als het PS4™-systeem zich in de stand-bymodus bevindt. Schakel op het PS4™-systeem [Instellingen] &gt; [Instellingen voor energiebesparing] &gt; [Functies instellen die beschikbaar zijn in de stand-bymodus] &gt; [PS4 vanuit netwerk inschakelen mogelijk maken] in." />
+  <string id="0xEB91D9B3" src="Als je via internet verbinding wilt maken, moet je op het PS4™-systeem [Instellingen] &gt; [PlayStation™Network / Accountbeheer] &gt; [Activeren als je primaire PS4] &gt; [Activeren] selecteren." />
+  <string id="msg_resolution" src="Resolutie" />
+  <string id="0x24F1BCFB" src="Hoog (720p)" />
+  <string id="0xA62E5364" src="Laag (360p)" />
+  <string id="0xD33C9F72" src="Standaard (540p)" />
+  <string id="msg_restore_application_settings_info" src="Als je de instellingen herstelt worden de instellingen voor deze applicatie teruggezet naar de standaardwaarden." />
+  <string id="msg_restore_settings" src="Instellingen herstellen" />
+  <string id="msg_restore_vb" src="Herstellen" />
+  <string id="msg_restored" src="Herstellen voltooid." />
+  <string id="0x9ADC864B" src="Het zoeken is overgeslagen. Je moet het PS4™-systeem handmatig registreren op dit systeem.&#xA;&#xA;Selecteer op het PS4™-systeem [Instellingen] &gt; [Verbindingsinstellingen voor Remote Play] &gt; [Apparaat toevoegen] en voer in het volgende veld het nummer in dat wordt weergegeven." />
+  <string id="msg_searching_ps4" src="Bezig met zoeken naar het PS4™-systeem..." />
+  <string id="0x19551EC9" src="Bezig met zoeken in de buurt..." />
+  <string id="0xB91F0AA8" src="Bezig met zoeken via internet..." />
+  <string id="0xFD5BBC5D" src="Het kan enkele minuten duren om het PS4™-systeem te vinden." />
+  <string id="msg_second_screen" src="Tweede scherm" />
+  <string id="0xBEA9DA2D" src="Als je een game op het PS4™-systeem speelt die de functie voor een tweede scherm ondersteunt, kun je dit systeem als tweede scherm voor je PS4™-systeem gebruiken." />
+  <string id="msg_settings" src="Instellingen" />
+  <string id="msg_skip" src="Overslaan" />
+  <string id="0x9918811E" src="Standaard" />
+  <string id="msg_touchscreen" src="Touchscreen" />
+  <string id="0xE5F5677C" src="Bezig met inschakelen van het PS4™-systeem..." />
+  <string id="0xE9742534" src="Update de systeemsoftware van het PS4™-systeem." />
+</stringset>

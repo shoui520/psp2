@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x92D8479C" src="En ny version av applikationen är tillgänglig." />
+  <string id="0x3B975349" src="En ny version av applikationen är tillgänglig.&#xA;Du måste gå tillbaka till LiveArea™-skärmen och därefter uppdatera applikationen.&#xA;Du kan uppdatera applikationen med hjälp av uppdateringsikonen på LiveArea™-skärmen." />
+  <string id="0xA7CA1358" src="Den senaste versionen av applikationen har redan installerats." />
+  <string id="0x9DB77422" src="Laddar ned applikationsuppdateringsfilen...&#xA;Du kan kontrollera nedladdningens status i notislistan." />
+  <string id="0xE575FEFD" src="Fortsätt" />
+  <string id="msg_download_vb" src="Ladda ned" />
+  <string id="0x16C20204" src="Laddar ned applikationsuppdateringsfilen...&#xA;När nedladdningen har slutförts måste du gå tillbaka till LiveArea™-skärmen och därefter uppdatera applikationen.&#xA;Du kan uppdatera applikationen med hjälp av uppdateringsikonen på LiveArea™-skärmen." />
+  <string id="0x162E8F16" src="Kunde inte ladda ned.&#xA;Du kan inte utföra fler nedladdningar nu. Vänta en stund och försök sedan ladda ned på nytt." />
+  <string id="0x14CAE26F" src="Kunde inte ladda ned.&#xA;Det finns inte tillräckligt med ledigt utrymme på minneskortet. Frigör minst %1 ledigt utrymme på minneskortet och försök sedan ladda ned på nytt." />
+  <string id="0x45CEF25C" src="Det finns inget PS Vita-kort isatt." />
+  <string id="msg_error_no_mc" src="Det finns inget minneskort isatt." />
+  <string id="0x26FCB046" src="Du måste avsluta spelet du spelar för att göra detta." />
+  <string id="msg_retry_vb" src="Försök igen" />
+  <string id="msg_start_vb" src="Starta" />
+  <string id="0xAC710A16" src="Om du vill uppdatera den här applikationen krävs en uppdatering av systemprogramvaran. Vill du avbryta uppdateringen av applikationen och istället uppdatera systemprogramvaran?" />
+  <string id="0x382B7C4E" src="Uppdateringsfilen för den här applikationen har laddats ned.&#xA;Vill du stänga applikationen och installera uppdateringen?" />
+  <string id="msg_update_vb" src="Uppdatera" />
+  <string id="msg_version_variable" src="Version %1" />
+</stringset>

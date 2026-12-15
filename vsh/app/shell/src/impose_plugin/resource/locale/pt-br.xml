@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_button_assign_enable" src="Habilitar atribuições de botões personalizadas" />
+  <string id="msg_acc_invert_colors" src="Inverter cores" />
+  <string id="msg_accessibility" src="Acessibilidade" />
+  <string id="msg_airplanemode" src="Modo avião" />
+  <string id="0x417EA976" src="O cartão PS Vita foi removido. O aplicativo será fechado.&#xA;Se você remover o cartão PS Vita enquanto um aplicativo no cartão estiver sendo usado, os dados relacionados ao aplicativo poderão ser corrompidos." />
+  <string id="msg_brightness" src="Brilho" />
+  <string id="msg_bt" src="Recurso Bluetooth®" />
+  <string id="0xA17CA3E1" src="Você pode aumentar o tempo de jogo para seu filho nesse sistema para hoje." />
+  <string id="msg_chat_prioritize_party" src="Priorizar áudio de bate-papo da [Party]" />
+  <string id="msg_chat_prioritize_party_info" src="Se você ativar essa configuração, o áudio do bate-papo nos jogos será desativado quando estiver usando o recurso de bate-papo em aplicativos específicos, como o [Party]." />
+  <string id="msg_controller_number" src="Número do controle" />
+  <string id="msg_disable_microphone" src="Desativar microfone" />
+  <string id="msg_enable_vibration" src="Habilitar vibração" />
+  <string id="msg_enter" src="Confirmar" />
+  <string id="0x2F35EFB3" src="Ocorreu um erro.&#xA;Esse sistema será desligado." />
+  <string id="msg_error_play_song_close_party_application" src="Para reproduzir músicas, você deve fechar o aplicativo [Party]." />
+  <string id="msg_error_save_content_db_over" src="Você não pode salvar mais itens de conteúdo em [%1]." />
+  <string id="msg_error_screenshot_prohibited" src="Você não pode fazer uma captura dessa tela." />
+  <string id="0x4FD0C3A8" src="Para realizar essa operação, o teclado na tela será fechado.&#xA;Deseja continuar?" />
+  <string id="msg_master_volume" src="Volume principal" />
+  <string id="msg_mc_full" src="Não há espaço livre suficiente no cartão de memória." />
+  <string id="0x12C27FEB" src="Para usar o cartão de memória, reinicie esse sistema.&#xA;O progresso não salvo de um aplicativo será perdido.&#xA;Deseja reiniciar agora?" />
+  <string id="0xB2D21358" src="O cartão de memória foi removido.&#xA;Não remova o cartão de memória enquanto esse sistema estiver sendo usado. Se você fizer isto, os dados poderão ser corrompidos.&#xA;&#xA;Esse sistema será reiniciado." />
+  <string id="msg_mobile_network" src="Rede móvel" />
+  <string id="msg_move_vb" src="Mover" />
+  <string id="msg_music" src="Música" />
+  <string id="msg_network" src="Rede" />
+  <string id="msg_network_feature_suspended_short" src="Os recursos de rede desse aplicativo estão temporariamente indisponíveis." />
+  <string id="msg_no_song" src="Não há nenhuma música." />
+  <string id="0xE6D0BF6E" src="Com esse aplicativo, você pode restringir o tempo de jogo do seu filho e os recursos que ele pode usar nesse sistema." />
+  <string id="0x8E1028D4" src="Alterar para hoje" />
+  <string id="msg_photos" src="Fotos" />
+  <string id="0x7F70126C" src="Você não pode mais jogar hoje." />
+  <string id="0x3C9C49A1" src="Você não pode jogar hoje." />
+  <string id="msg_power" src="Energia" />
+  <string id="msg_power_off" src="Desligar" />
+  <string id="msg_rear_touch_pad" src="Touch pad traseiro" />
+  <string id="0x142EC76A" src="Tempo restante de jogo hoje" />
+  <string id="msg_saving_pls_wait" src="Salvando...&#xA;Aguarde." />
+  <string id="msg_screenshot_no_mc" src="É preciso ter um cartão de memória para fazer uma captura de tela." />
+  <string id="msg_settings" src="Configurações" />
+  <string id="msg_song_paused" src="A música foi pausada." />
+  <string id="msg_standby" src="Colocar em espera" />
+  <string id="0x1CFA3ECA" src="Você pode jogar por mais %1 minutos." />
+  <string id="0x81BCB60A" src="O [AVLS] foi ativado." />
+  <string id="msg_to_parent" src="Aos pais ou responsável:" />
+  <string id="msg_touchscreen" src="Tela de toque" />
+  <string id="0xEFE71A68" src="Ambos" />
+  <string id="msg_unknown" src="Desconhecido" />
+  <string id="msg_use_touch_pointer" src="Usar ponteiro de toque nos jogos" />
+  <string id="0x269D7709" src="Você pode usar um controle sem fio para simular as operações de toque ao usar software no formato PlayStation®Vita e software no formato PlayStation®Mobile." />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

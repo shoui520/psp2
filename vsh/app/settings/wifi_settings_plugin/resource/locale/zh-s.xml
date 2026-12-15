@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_address" src="地址" />
+  <string id="msg_adhoc_channel" src="Ad Hoc模式频道" />
+  <string id="msg_adhoc_channel_info" src="设定在Ad Hoc模式下使用的频道。请选择与想要连接的对象相同的频道。若选择 [自动]，本主机将自动选择频道。" />
+  <string id="msg_advanced_settings" src="详细设定" />
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="0x04FCB32B" src="请按住接入点的&quot;AOSS钮&quot;，直到AOSS指示灯开始闪烁。&#xA;如果您在2分钟内不按此钮，该操作就会被取消。" />
+  <string id="msg_ap" src="接入点" />
+  <string id="msg_ap_info" src="显示保存的接入点和附近的接入点。" />
+  <string id="msg_ap_password_enter" src="请输入接入点的密码。" />
+  <string id="0xA1A3E3D7" src="保存完毕。" />
+  <string id="0xA99C2AAB" src="保存完毕。&#xA;接入点将重新启动。接入点的准备可能会花费一些时间。" />
+  <string id="msg_automatic" src="自动" />
+  <string id="msg_bssid" src="BSSID" />
+  <string id="msg_canceling" src="正在取消…&#xA;请稍等。" />
+  <string id="msg_channel" src="频道" />
+  <string id="msg_checking" src="正在确认…" />
+  <string id="0x66DD7E46" src="正在确认网络环境…&#xA;请稍等。" />
+  <string id="msg_connect_internet" src="连接互联网" />
+  <string id="0x25D12C74" src="请将LAN连接线连接至本主机。" />
+  <string id="msg_connect_vb" src="连接" />
+  <string id="msg_connected" src="已连接。(%1)" />
+  <string id="msg_connected_adhoc" src="已通过Ad Hoc模式连接。" />
+  <string id="msg_connecting" src="正在连接… (%1)" />
+  <string id="msg_connecting_ap" src="正在连接接入点…" />
+  <string id="msg_connection_method" src="连接方式" />
+  <string id="msg_connection_speed_download" src="连接速度（下载）*" />
+  <string id="msg_connection_speed_indemnity" src="* 连接速度仅为估计值。" />
+  <string id="msg_connection_speed_upload" src="连接速度（上传）*" />
+  <string id="msg_connection_test_completed" src="连接测试完毕。" />
+  <string id="msg_default_gateway" src="默认网关" />
+  <string id="msg_delete_this_ap_conf" src="将删除此接入点。" />
+  <string id="msg_dhcp_host_name" src="DHCP Host名" />
+  <string id="msg_dns_settings" src="DNS设定" />
+  <string id="msg_do_not_connect_ap_automatically" src="不自动连接此接入点。" />
+  <string id="msg_do_not_use" src="不使用" />
+  <string id="msg_easy_settings" src="简易设定" />
+  <string id="msg_easy_settings_complete" src="已更新使用LAN连接线进行的网络连接设定。" />
+  <string id="msg_enter_manually" src="手动输入" />
+  <string id="0xB653A742" src="无法与接入点连接。&#xA;加密方式可能错误。" />
+  <string id="0x27E1BF18" src="无法在限定时间内与接入点连接。" />
+  <string id="0x5D325893" src="无法与接入点连接。&#xA;接入点的信号可能过于微弱。" />
+  <string id="0x52D3CD67" src="无法与接入点连接。&#xA;WPA密码可能错误。" />
+  <string id="0x86672A8D" src="最多只可将%1个接入点保存至本主机。" />
+  <string id="0x4D177A59" src="无法在限定时间内保存接入点。" />
+  <string id="0xA4A07417" src="与接入点的连接已被切断。" />
+  <string id="0x52FBEA92" src="无法与DHCP服务器进行通信。" />
+  <string id="0x41AC2D86" src="输入的信息不正确。&#xA;请输入%1到%2之间的数字。" />
+  <string id="0xEB96F41C" src="输入的信息不正确。&#xA;密码必须为10或26个16进制字符(0～9、a～f、A～F)、或为5或13个ASCII字符(英文字母、数字、符号)。" />
+  <string id="0xC3E0306A" src="输入的信息不正确。&#xA;密码必须为64个16进制字符(0～9、a～f、A～F)、或为8到63个ASCII字符(英文字母、数字、符号)。" />
+  <string id="msg_error_invalid_character" src="您输入了无效的字符。" />
+  <string id="0xF28B37FB" src="输入的字符无效。&#xA;请使用ASCII字符(英文字母、数字、符号)。" />
+  <string id="0x8AEB7905" src="输入的字符无效。&#xA;请使用数字与点(.)。" />
+  <string id="0xF2A5DACD" src="无法在限定时间内取得IP地址。" />
+  <string id="0xC6743586" src="无法在限定时间内取得IP地址。&#xA;WEP密码可能错误。" />
+  <string id="0x55BE9BF7" src="找不到接入点。" />
+  <string id="0x10F96F60" src="找不到接入点。&#xA;接入点的信号可能过于微弱，或输入的SSID可能错误。" />
+  <string id="0x875DCDE1" src="本主机不支持此接入点的加密方式。" />
+  <string id="0x50C42E45" src="无法与PPPoE服务器进行通信。" />
+  <string id="0x4C205C7A" src="附近有太多接入点，无法保存您的接入点。&#xA;请稍后再试。" />
+  <string id="0xAA56B0E2" src="无法与任何已保存的接入点连接。" />
+  <string id="0xAF35D0AB" src="若要登陆，请进入主画面选择[设定] &gt; [PlayStation™Network] &gt; [登陆]执行操作。" />
+  <string id="0x97D0D495" src="此SSID的接入点已被保存。" />
+  <string id="0x97B84973" src="SSID包含了无效的字符。" />
+  <string id="0x3B7051CD" src="PPPoE的用户名或密码不正确。" />
+  <string id="0x0DDF4EC9" src="登陆ID或密码不正确。" />
+  <string id="msg_failed" src="失败" />
+  <string id="msg_hide_pw" src="隐藏密码" />
+  <string id="msg_internet_connection" src="互联网连接" />
+  <string id="msg_internet_connection_settings" src="互联网连接设定" />
+  <string id="msg_internet_connection_status" src="互联网连接状态" />
+  <string id="msg_internet_connection_test" src="互联网连接测试" />
+  <string id="msg_ip_address" src="IP地址" />
+  <string id="msg_ipaddress_settings" src="IP地址设定" />
+  <string id="msg_lan_cable" src="LAN连接线" />
+  <string id="msg_mac_address" src="MAC地址" />
+  <string id="msg_manual" src="手动" />
+  <string id="msg_mobile_network" src="移动网络" />
+  <string id="msg_mtu" src="MTU" />
+  <string id="msg_mtu_settings" src="MTU设定" />
+  <string id="msg_name" src="名称" />
+  <string id="0x6CB9864E" src="名称:" />
+  <string id="msg_nat_type" src="NAT类型" />
+  <string id="msg_nat_type3_info" src="若NAT类型为类型3，本主机的网络功能可能会被限制。详细内容请参阅用户指南。" />
+  <string id="msg_network" src="网络" />
+  <string id="msg_next" src="继续" />
+  <string id="msg_none" src="没有" />
+  <string id="msg_not_connected_airplanemode" src="未连接。&#xA;正处于[飞行模式]。" />
+  <string id="msg_not_connected_ap_not_found" src="没有连接。&#xA;无法连接任何已保存的接入点。" />
+  <string id="0xF8D7E8CF" src="未连接" />
+  <string id="msg_obtain_ipaddress" src="获取IP地址" />
+  <string id="msg_obtaining_ipaddress" src="正在获取IP地址…" />
+  <string id="msg_off" src="关" />
+  <string id="0x2C798777" src="PIN：" />
+  <string id="msg_port" src="端口" />
+  <string id="msg_pppoe" src="PPPoE" />
+  <string id="msg_pppoe_pw" src="PPPoE密码" />
+  <string id="msg_pppoe_user_name" src="PPPoE用户名" />
+  <string id="msg_primedns" src="首选DNS" />
+  <string id="msg_proxyserver" src="Proxy服务器" />
+  <string id="msg_psn_signin" src="登陆PlayStation™Network" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="0x8EB2ABD7" src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="0xEA9809F3" src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="msg_router_no_ipfragments_info" src="所使用的路由器可能无法支持IP碎片封包（IP fragment packets），本主机的部分网络功能可能会被限制。详细内容请咨询您所使用路由器的制造商。" />
+  <string id="msg_save_ap_automatically" src="自动保存接入点" />
+  <string id="msg_save_ap_manually" src="手动保存接入点" />
+  <string id="msg_searching" src="正在搜索…" />
+  <string id="msg_seconddns" src="备用DNS" />
+  <string id="msg_security_method" src="加密方式" />
+  <string id="0x0B265DA0" src="加密方式:" />
+  <string id="msg_set_later" src="稍后再设定" />
+  <string id="msg_show_ap_settings2" src="自动显示Wi-Fi设定" />
+  <string id="msg_show_ap_settings_info2" src="当无法连接保存的接入点时，会自动显示Wi-Fi设定。" />
+  <string id="msg_signal_strength" src="信号强度" />
+  <string id="msg_ssid" src="SSID" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_subnetmask" src="子网掩码" />
+  <string id="msg_successful" src="成功" />
+  <string id="msg_tool_usb_ethernet" src="★ USB Ethernet" />
+  <string id="msg_type_variable" src="类型 %1" />
+  <string id="0x47630BD7" src="%1 kbps" />
+  <string id="0x7D3C5C5A" src="%1 Mbps" />
+  <string id="msg_use" src="使用" />
+  <string id="0x33403E53" src="使用LAN连接线" />
+  <string id="msg_use_wifi" src="使用Wi-Fi" />
+  <string id="msg_use_wps_pin_method" src="使用WPS PIN方式" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi" src="Wi-Fi" />
+  <string id="msg_wifi_settings" src="Wi-Fi设定" />
+  <string id="msg_wpa2psk_aes" src="WPA2-PSK (AES)" />
+  <string id="msg_wpa2psk_tkip" src="WPA2-PSK (TKIP)" />
+  <string id="msg_wpapsk_aes" src="WPA-PSK (AES)" />
+  <string id="msg_wpapsk_tkip" src="WPA-PSK (TKIP)" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+  <string id="0xE95A0234" src="请按住接入点的WPS钮。&#xA;如果您在2分钟内不按此钮，保存将会被取消。" />
+  <string id="0x46473F15" src="请将以下显示的PIN输入接入点。" />
+</stringset>

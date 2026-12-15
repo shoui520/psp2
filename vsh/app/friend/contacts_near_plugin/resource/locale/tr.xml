@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB44F45FD" src="Oyuncu Eşleştirme" />
+  <string id="0x2127C128" src="Şimdiye kadar ki keşifler:" />
+  <string id="0x3FCD675F" src="Karşılaşma sayısı:" />
+  <string id="0xCF1A4775" src="Cazibe Seviyesi" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x95FCD201" src="Çevrimiçi ID şu an insanlara açılmamış durumda. &#xA;&#xA;Çevrimiçi ID'ni insanlara açarsak Oyun Eşyalarını ve yakınlardaki diğer oyuncuları bulabileceksin.&#xA;&quot;near&quot; ayarlar ekranından çevrimiçi ID'ni insanlara açmayı seçebilirsin. " />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="En son karşılaşılan konum:" />
+  <string id="0x07D242F6" src="Konum %1'de" />
+  <string id="msg_near_mile" src="mil" />
+  <string id="msg_near_miles" src="mil" />
+  <string id="0x6F56903F" src="kez" />
+  <string id="0xABB3B545" src="Geçmişi Oynat" />
+  <string id="msg_near_recently_visited_locations" src="En zon ziyaret edilen konumlar:" />
+  <string id="0x4302EB8F" src="kez" />
+</stringset>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow_media_forwarding_other_devices" src="Permitir reencaminhamento de conteúdo multimédia a partir de outros dispositivos" />
+  <string id="msg_application" src="Aplicação" />
+  <string id="msg_application_update_file_download" src="Transferir ficheiro de atualização da aplicação" />
+  <string id="msg_auto_start_settings" src="Definições de auto-arranque" />
+  <string id="msg_auto_start_settings_info" src="Define as aplicações e as funcionalidades que serão iniciadas automaticamente. Se desativar qualquer um dos itens apresentados, essas aplicações e funcionalidades não serão iniciadas automaticamente." />
+  <string id="msg_capacity" src="Capacidade" />
+  <string id="0xD9C87BDD" src="O sistema irá fechar todas as aplicações em utilização para refletir as alterações efetuadas às definições.&#xA;Pretende continuar?" />
+  <string id="msg_checking" src="A verificar..." />
+  <string id="msg_close_applications_conf" src="O sistema fechará todas as aplicações em utilização.&#xA;Pretende continuar?" />
+  <string id="msg_date" src="Data" />
+  <string id="msg_delete_passcode" src="Eliminar código de acesso" />
+  <string id="msg_delete_passcode_conf" src="O código de acesso será eliminado." />
+  <string id="msg_delete_psm_runtime_conf" src="O pacote de tempo de execução da PSM será eliminado." />
+  <string id="msg_download" src="Transferência" />
+  <string id="msg_error_code" src="Código de erro" />
+  <string id="0x162E8F16" src="Não foi possível transferir.&#xA;De momento não é possível efetuar mais transferências. Aguarde uns minutos e, em seguida, tente transferir novamente." />
+  <string id="0x14CAE26F" src="Não foi possível transferir.&#xA;Não existe espaço livre suficiente no cartão de memória. Crie, pelo menos, %1 de espaço livre no cartão de memória e, em seguida, tente transferir novamente." />
+  <string id="msg_error_history" src="Histórico de erros" />
+  <string id="msg_error_no_mc" src="Não está inserido nenhum cartão de memória." />
+  <string id="msg_failed" src="Falhada" />
+  <string id="msg_free_space" src="Espaço livre" />
+  <string id="msg_hdmi_device_link" src="Ativar vínculo a dispositivo HDMI" />
+  <string id="msg_iccid" src="ICCID" />
+  <string id="msg_imei" src="IMEI" />
+  <string id="msg_intellectual_property_notices" src="Avisos de propriedade intelectual" />
+  <string id="msg_mac_address" src="Endereço MAC" />
+  <string id="msg_mac_address_lan" src="Endereço MAC (Cabo de rede (LAN))" />
+  <string id="0x88949CE2" src="Endereço MAC (Wi-Fi)" />
+  <string id="0xF9149E84" src="Gerir conteúdo no cartão de memória" />
+  <string id="msg_mc" src="Cartão de memória" />
+  <string id="msg_media_forwarding_settings" src="Definições de reencaminhamento de conteúdo multimédia" />
+  <string id="msg_message" src="Mensagem" />
+  <string id="0x7D9EEEB2" src="1 minuto" />
+  <string id="msg_minutes_variable" src="%1 minutos" />
+  <string id="msg_mobile_network" src="Rede móvel" />
+  <string id="msg_nat_type" src="Tipo NAT" />
+  <string id="msg_no_history" src="Não existe nenhum histórico." />
+  <string id="0xB7548437" src="Não é possível transferir utilizando este sistema." />
+  <string id="0xAF524F0E" src="1 dia" />
+  <string id="0x3A1A5491" src="1 hora" />
+  <string id="msg_passcode" src="Código de acesso" />
+  <string id="msg_phone_number" src="Número telefónico" />
+  <string id="0xF0C10BDE" src="A preparar para transferir...&#xA;Por favor, aguarde." />
+  <string id="msg_psm_runtime" src="Pacote de tempo de execução da PSM" />
+  <string id="0x71577CCC" src="A transferir o ficheiro de atualização do pacote de tempo de execução da PSM...&#xA;Pode verificar o progresso da transferência na lista de notificações." />
+  <string id="0x86A9B626" src="Já está instalada a versão mais recente do pacote de tempo de execução da PSM." />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x4E499760" src="Está disponível uma nova versão do pacote de tempo de execução da PSM.&#xA;A atualização será iniciada." />
+  <string id="0x6E21B39D" src="O ficheiro de atualização para o pacote de tempo de execução da PSM foi transferido." />
+  <string id="msg_remote_start" src="Ativar opção de ligar este sistema a partir da rede" />
+  <string id="msg_reset_date" src="Última reposição" />
+  <string id="msg_reset_vb" src="Repor" />
+  <string id="0x9276B07D" src="PlayStation®4, PlayStation®3, PSP™ (PlayStation®Portable) e o cartão PlayStation®Vita são os seus nomes de produto." />
+  <string id="0xC7F4B209" src="&quot;%1&quot; e &quot;PlayStation&quot; são marcas comerciais registadas da Sony Interactive Entertainment Inc." />
+  <string id="0x824507B5" src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot; e &quot;LIVEAREA&quot; são marcas comerciais da mesma empresa." />
+  <string id="0xA885DCA2" src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;PocketStation&quot;, &quot;nasne&quot; e &quot;LIVEAREA&quot; são marcas comerciais da mesma empresa." />
+  <string id="0xB51D6C4F" src="Defina um código de acesso para permitir o reencaminhamento de conteúdo multimédia a partir de outros dispositivos." />
+  <string id="msg_system" src="Sistema" />
+  <string id="msg_system_information" src="Informações do sistema" />
+  <string id="msg_system_software" src="Software de sistema" />
+  <string id="msg_time" src="Hora" />
+  <string id="msg_type_variable" src="Tipo %1" />
+  <string id="0x033882EE" src="Não definido" />
+  <string id="msg_update_vb" src="Atualizar" />
+  <string id="msg_upload" src="Envio" />
+  <string id="msg_usage" src="Utilização" />
+  <string id="msg_usage_reset_conf" src="Os dados de utilização serão repostos." />
+  <string id="msg_usb_power_supply" src="Alimentação por USB" />
+  <string id="0xCFD0D2DC" src="Para alterar a definição, a ligação USB será terminada e, em seguida, restabelecida.&#xA;Pretende continuar?" />
+  <string id="msg_use_system_button" src="Controlar com os botões neste sistema" />
+  <string id="msg_use_system_button_info" src="Os botões neste sistema também podem ser utilizados para controlar o ecrã de início e aplicações. Esta definição funciona apenas com algumas funcionalidades." />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="%1 horas" />
+  <string id="msg_version_variable" src="Versão %1" />
+</stringset>

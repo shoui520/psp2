@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB03CB216" src="Sletter defekte data i e-mailprogrammets database..." />
+  <string id="msg_email" src="E-mail" />
+  <string id="0x1889AD91" src="Formatering af e-mail-programmets database er udført.&#xA;&#xA;Ønsker du at slette kontaktlisten?" />
+  <string id="0x1A959A70" src="E-mailprogrammets database er defekt.&#xA;Ønsker du at formatere databasen?" />
+  <string id="0x5197ACEA" src="Du skal bruge et hukommelseskort for at bruge dette program." />
+  <string id="0x80E88F53" src="Formater e-mailprogrammets database" />
+  <string id="0xC016CC1B" src="Formaterer e-mailprogrammets database...&#xA;Fjern ikke hukommelseskortet eller sluk for systemet." />
+  <string id="0xE27EAA78" src="Et hukommelseskort, som indeholder en e-mailprogramdatabase fra et andet PS Vita-system eller PS TV-system, er indsat.&#xA;For at bruge [E-mail] sammen med dette hukommelseskort skal du formatere e-mailprogrammets database på dette hukommelseskort.&#xA;Ønsker du at formatere databasen?" />
+  <string id="0x10CBBDE6" src="For at bruge [E-mail] sammen med dette hukommelseskort skal du formatere e-mailprogramdatabasen, der er gemt på hukommelseskortet." />
+  <string id="msg_mc_full" src="Der er ikke nok ledig plads på hukommelseskortet." />
+  <string id="msg_minutes_left_variable" src="%1 minutter tilbage" />
+  <string id="0x9BBC0F9E" src="Databasen skal gendannes.&#xA;Det kan tage et stykke tid at gendanne databasen." />
+  <string id="0xF0D8EAA1" src="Luk og genstart programmet." />
+  <string id="0x89C2D46C" src="Formater e-mailprogrammets database." />
+  <string id="msg_seconds_left_variable" src="%1 sekunder tilbage" />
+</stringset>

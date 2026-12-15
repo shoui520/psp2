@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_vb" src="Avbryt" />
+  <string id="msg_canceling" src="Avbryter...&#xA;Vennligst vent." />
+  <string id="msg_error_data_corrupted" src="Dataen er korrupt." />
+  <string id="0x1F2B913E" src="Kunne ikke hente posisjonsdata.&#xA;Du må koble PS Vita-systemet til Internett.&#xA;&#xA;Posisjonsdata kan ikke hentes i områder uten Wi-Fi-baserte posisjonstjenester." />
+  <string id="0xA249FC93" src="Kunne ikke hente posisjonsdata.&#xA;Du må koble PS Vita-systemet til Internett eller gå utendørs der forstyrrelsene vil være minimale.&#xA;Det kan ta flere minutter å hente posisjonsdata uten en internett-tilkobling." />
+  <string id="msg_error_occurred" src="Det har oppstått en feil." />
+  <string id="msg_error_this_service_closed" src="Denne tjenesten er ikke lenger tilgjengelig." />
+  <string id="msg_error_this_service_maintenance" src="Denne tjenesten blir for øyeblikket vedlikeholdt." />
+  <string id="msg_location_data" src="Posisjonsdata" />
+  <string id="0x7EBE715A" src="For å hente posisjonsdata, må du gå til hjem-skjermen og velge [Innstillinger] &gt; [Nettverk] &gt; [Wi-Fi-innstillinger] og deretter slå på [Wi-Fi]." />
+  <string id="msg_near_1_mile" src="1 mile" />
+  <string id="0x4B2F6059" src="Dataene dine har blitt lastet opp, men -oppdateringen er ikke fullført. &#xA;Er du sikker på at du vil gå tilbake til spillet?&#xA;Hvis du går tilbake til spillet før -oppdateringen er fullført, kan det hende du ikke kan finne nye spillgodsaker eller laste ned oppdaterte data." />
+  <string id="0x4CE3D41C" src="Distanse tilbakelagt i dag" />
+  <string id="0xA1E6E987" src="Du har blitt logget av PSN℠.&#xA;Hvis du vil bruke &quot;near&quot;, må du logge deg inn på PSN℠." />
+  <string id="0xE0B6F62B" src="&quot;near&quot;-dataene dine ble ikke slettet. Kjør &quot;near&quot; og slett alle data. Vil du kjøre &quot;near?&quot;" />
+  <string id="0x8907CE0B" src="Du har ikke gitt &quot;near&quot; tillatelse til å bruke posisjonsdata.&#xA;Hvis du vil bruke denne funksjonen, må du først gi &quot;near&quot; tillatelse til å bruke posisjonsdata under Innstillinger&gt;Posisjonsdata eller på innstillingsmenyen til &quot;near&quot;." />
+  <string id="0xFAFF7775" src="Det inntraff et problem med kommunikasjonen med serveren." />
+  <string id="0x638B05B1" src="Følgende informasjon ble sendt:" />
+  <string id="0xE3B86E16" src="Dette har utløpt." />
+  <string id="0x06F853EC" src="Spillgodsakene er lastet ned!" />
+  <string id="0x6CF9BAC8" src="Mindre enn 1 km" />
+  <string id="msg_near_less_than_1_mile" src="Mindre enn 1 mile" />
+  <string id="0x7AC4BC69" src="Kunne ikke finne posisjonsdata." />
+  <string id="0x3B1AD304" src="Kunne ikke hente posisjonsdata. Dette stedets informasjon blir oppdatert når du kobler deg til Internett igjen. " />
+  <string id="0x200BC521" src="Kunne ikke innhente posisjonsdata.&#xA;&quot;near&quot; bruker tidligere innhentede posisjonsdata.&#xA;Sender ..." />
+  <string id="0x45089E5E" src="Posisjonsdata innhentet!&#xA;Sender ..." />
+  <string id="0x2095C0A6" src="Spillgodsaken er ikke tilgjengelig lenger. Prøv å søke etter flere spillgodsaker." />
+  <string id="0x99B0916A" src="Henter data for posisjonen din ..." />
+  <string id="0xC673D10D" src="Laster ned spillgodsaker ..." />
+  <string id="msg_near_return_to_game" src="Gå tilbake til spillet" />
+  <string id="0x2DE5514A" src="Oppdaterer ... Vent litt." />
+  <string id="0x1E66B191" src="Vil du gjøre en &quot;near&quot;-oppdatering?" />
+  <string id="0xE3E3FE7D" src="Kontoen din har aktivert foreldrekontroll. Derfor kan du ikke sende spillgodsaker som inneholder brukergenerert innhold." />
+  <string id="0x76040224" src="Either you need to connect to the Host PC via a USB cable or no memory card is inserted." />
+  <string id="0xFDBFAA9A" src="Tjenestevilkårene for &quot;near&quot; har blitt oppdatert. Kjør &quot;near&quot; for å se over. Vil du kjøre &#xA; &quot;near&quot; nå?" />
+  <string id="0x502E0C7F" src="Det er ikke noe delbart innhold tilgjengelig. Du må endre innstillingene for private spill eller spille et spill som ikke er satt som privat spill." />
+  <string id="0x6238C2C8" src="Du har ikke tilgang til spillgodsaker fordi du ikke deler online-ID-en din. Åpne &quot;near&quot; og gjør ID-en din offentlig. Vil du kjøre &quot;near&quot; nå?" />
+  <string id="0xBED8E7AB" src="Kjør &quot;near&quot;." />
+  <string id="0x5D1410FF" src="Mottar informasjon fra &quot;near&quot; ..." />
+  <string id="0xEFCC21CE" src="&quot;near&quot;-oppdateringen er fullført." />
+  <string id="0x690CFAB8" src="Du har ikke brukt &quot;near&quot; ennå. Kjør near og se over tjenestevilkårene. Vil du kjøre &#xA; &quot;near?&quot;" />
+  <string id="0x03FC5E10" src="Du får ikke tilgang til spillgodsaker med gjeldende delingsinnstillinger. Åpne delingsinnstillingene i &quot;near&quot; og velg Husk innstillingene mine. &#xA;Vil du kjøre &quot;near&quot; nå?" />
+  <string id="0xEC2103B6" src="Laster ned spillgodsaker. Åpne &quot;near&quot; og vent på at nedlastingen fullføres. Vil du kjøre &#xA; &quot;near?&quot;" />
+  <string id="0xD31A08E6" src="Fortsett spillet" />
+  <string id="0x5B1C22D8" src="Fortsett &quot;near&quot;-oppdateringen" />
+  <string id="msg_near_sending" src="Sender ..." />
+  <string id="0xA115FDFE" src="Distanse tilbakelagt" />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x829F6675" src="%1 miles" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_retry_vb" src="Prøv på nytt" />
+  <string id="msg_wait" src="Vennligst vent..." />
+</stringset>

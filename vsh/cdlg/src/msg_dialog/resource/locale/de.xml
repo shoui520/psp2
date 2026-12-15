@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x12D2FCCA" src="Aktiviere das Mikrofon.&#xA;Halte die PS-Taste gedrückt, bis das Schnellmenü erscheint, und überprüfe dann, ob [Mikrofon deaktivieren] ausgeschaltet ist.&#xA;Verwende die Mikrofonfunktion auch nicht mehr in anderen Anwendungen." />
+  <string id="0x9E608CE0" src="Das Mikrofon ist deaktiviert.&#xA;Um das Mikrofon zu verwenden, halte die PS-Taste gedrückt, bis das Schnellmenü erscheint, und überprüfe dann, ob [Mikrofon deaktivieren] ausgeschaltet ist.&#xA;Verwende die Mikrofonfunktion auch nicht mehr in anderen Anwendungen." />
+  <string id="0x3B975349" src="Es ist eine neue Version der Anwendung verfügbar.&#xA;Bitte kehre zum LiveArea™-Bildschirm zurück und aktualisiere dann die Anwendung.&#xA;Die Aktualisierung der Anwendung kann mit dem Update-Symbol auf dem LiveArea™-Bildschirm durchgeführt werden." />
+  <string id="0xB639F7A7" src="Bitte entferne dich von der Störungsquelle oder bewege dieses System wie unten angezeigt, um den Kompass auszurichten." />
+  <string id="0x16C20204" src="Download der Anwendungs-Aktualisierungsdatei läuft ...&#xA;Kehre nach dem Herunterladen bitte zum LiveArea™-Bildschirm zurück und aktualisiere dann die Anwendung.&#xA;Die Aktualisierung der Anwendung kann mit dem Update-Symbol auf dem LiveArea™-Bildschirm durchgeführt werden." />
+  <string id="0x168C16F5" src="Die Anwendung kann nicht mehr verwendet werden.&#xA;Keine Speicherkarte eingesteckt." />
+  <string id="0x5C2163B5" src="Verdienen von Trophäen gescheitert.&#xA;Du kannst keine Trophäen in dieser Anwendung verdienen." />
+  <string id="msg_error_no_mc" src="Keine Speicherkarte eingesteckt." />
+  <string id="msg_error_no_microphone" src="Kein Mikrofon verbunden." />
+  <string id="0x1F2B913E" src="Abrufen von Standortdaten gescheitert.&#xA;Verbinde dieses System mit dem Internet und wähle dann [Wiederholen] aus.&#xA;&#xA;Standortdaten können in Gegenden ohne Wi-Fi-Standortdienste nicht abgerufen werden." />
+  <string id="0xA249FC93" src="Abrufen von Standortdaten gescheitert.&#xA;Verbinde dieses System mit dem Internet oder gehe ins Freie, wo nur minimale Störungen vorhanden sind, und wähle dann [Wiederholen] aus.&#xA;Das Abrufen von Standortdaten ohne Internetverbindung kann einige Minuten dauern." />
+  <string id="0x8C381E9E" src="Abrufen von Standortdaten gescheitert.&#xA;Du musst dieses System mit dem Internet verbinden oder ins Freie gehen, wo nur minimale Störungen vorhanden sind.&#xA;Das Abrufen von Standortdaten ohne Internetverbindung kann einige Minuten dauern." />
+  <string id="0xA7BB34D9" src="Abrufen von Standortdaten gescheitert.&#xA;Du musst dieses System mit dem Internet verbinden.&#xA;&#xA;Standortdaten können in Gegenden ohne Wi-Fi-Standortdienste nicht abgerufen werden." />
+  <string id="msg_error_save_content_db_over" src="Du kannst keine weiteren Inhaltsobjekte in [%1] speichern." />
+  <string id="0xF9106F83" src="Speichern der Datei gescheitert.&#xA;Nicht genügend freier Speicherplatz auf der Speicherkarte. Du musst mindestens %1 freien Speicherplatz schaffen, damit du Fortschritte speichern kannst.&#xA;&#xA;Um freien Speicherplatz zu schaffen, drücke die PS-Taste, um diese Anwendung anzuhalten, und lösche dann andere Anwendungen oder Inhalte." />
+  <string id="0x1AC16F95" src="Dieser Vorgang kann nicht ausgeführt werden.&#xA;Keine Speicherkarte eingesteckt." />
+  <string id="0x7EBE715A" src="Um Standortdaten abzurufen, musst du im Home-Bildschirm [Einstellungen] &gt; [Netzwerk] &gt; [Wi-Fi-Einstellungen] auswählen und dann [Wi-Fi] einschalten." />
+  <string id="0xBCCBBDC5" src="Um Standortdaten abzurufen, wähle im Home-Bildschirm [Einstellungen] &gt; [Netzwerk] &gt; [Wi-Fi-Einstellungen] aus, schalte [Wi-Fi] ein und wähle dann [Wiederholen] aus." />
+  <string id="msg_mc_full" src="Nicht genügend freier Speicherplatz auf der Speicherkarte." />
+  <string id="0x5BCB9248" src="Nicht genügend freier Speicherplatz auf der Speicherkarte.&#xA;Um die Anwendung weiterhin zu verwenden, müssen mindestens %1 freier Speicherplatz geschaffen werden.&#xA;&#xA;Drücke die PS-Taste, um die Anwendung anzuhalten, und lösche dann andere Anwendungen oder Inhalte." />
+  <string id="0x6EBE5C6E" src="Netzwerkfunktionen für diese Anwendung sind vorübergehend nicht verfügbar.&#xA;&#xA;Sie sollten zum folgenden Datum wieder verfügbar sein." />
+  <string id="msg_network_feature_suspended_short" src="Netzwerkfunktionen für diese Anwendung sind vorübergehend nicht verfügbar." />
+  <string id="msg_obtaining_location_data" src="Ruft Standortdaten ab ...&#xA;Warte bitte." />
+  <string id="msg_photos" src="Fotos" />
+  <string id="msg_retry_vb" src="Wiederholen" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Die Verwendung der Chat- und Messaging-Funktionen dieser Anwendung ist mit deinem Konto nicht erlaubt." />
+  <string id="0x8F07A8DC" src="Aufgrund einer Altersbeschränkung kannst du PlayStation™Network-Funktionen dieser Anwendung nicht verwenden." />
+  <string id="0xE0B62D22" src="Es sind noch keine Inhalte verfügbar." />
+</stringset>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application" src="Aplikacja" />
+  <string id="0xC3906886" src="System jest połączony przy użyciu sieci telefonii komórkowej.&#xA;W celu pobrania większej zawartości zalecane jest użycie sieci Wi-Fi." />
+  <string id="0xF6F43670" src="Aby sprawdzić postęp pobierania, naciśnij przycisk PS, a następnie stuknij wskaźnik powiadomienia w prawym górnym rogu ekranu." />
+  <string id="msg_download_vb" src="Pobierz" />
+  <string id="msg_downloading" src="Pobieranie..." />
+  <string id="0x162E8F16" src="Nie można pobrać zawartości.&#xA;Nie można pobrać więcej zawartości. Poczekaj chwilę, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0x14CAE26F" src="Nie można pobrać zawartości.&#xA;Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca. Zwolnij co najmniej %1 wolnego miejsca na karcie pamięci, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0xD86752E2" src="Nie można pobrać zawartości.&#xA;Włóż kartę pamięci, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0xD09E6F9D" src="Nie można pobrać zawartości.&#xA;Do pobrania zawartości jest wymagane połączenie Wi-Fi." />
+  <string id="msg_error_low_system_memory" src="Mało wolnej pamięci systemu." />
+  <string id="msg_error_save_content_db_over" src="Nie można zapisać więcej elementów zawartości w obszarze [%1]." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="Do przesłania zawartości %1 lub innej jest wymagane połączenie Wi-Fi." />
+  <string id="msg_mc_full" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca." />
+  <string id="msg_music" src="Muzyka" />
+  <string id="msg_name" src="Nazwa" />
+  <string id="0xB7548437" src="Nie można pobrać za pomocą tego systemu." />
+  <string id="msg_photos" src="Zdjęcia" />
+  <string id="0xDBF9FEB4" src="Pobieranie zawartości %1 lub innej zostanie rozpoczęte po nawiązaniu połączenia Wi-Fi." />
+  <string id="0xE27ED614" src="Zapisz" />
+  <string id="msg_size" src="Rozmiar" />
+  <string id="msg_unknown" src="Nieznane" />
+  <string id="msg_videos" src="Pliki wideo" />
+</stringset>

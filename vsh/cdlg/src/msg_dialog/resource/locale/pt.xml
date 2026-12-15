@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x12D2FCCA" src="Ative o microfone.&#xA;Mantenha premido o botão PS até ser apresentado o menu rápido e, em seguida, verifique se [Desativar microfone] está desligado.&#xA;Além disso, pare de utilizar a funcionalidade de microfone em quaisquer outras aplicações." />
+  <string id="0x9E608CE0" src="O microfone está desativado.&#xA;Para utilizar o microfone, mantenha premido o botão PS até ser apresentado o menu rápido e, em seguida, verifique se [Desativar microfone] está desligado.&#xA;Além disso, pare de utilizar a funcionalidade de microfone em quaisquer outras aplicações." />
+  <string id="0x3B975349" src="Está disponível uma nova versão da aplicação.&#xA;Tem de voltar ao ecrã LiveArea™ e, em seguida, atualizar a aplicação.&#xA;Pode atualizar a aplicação utilizando o ícone de atualização no ecrã LiveArea™." />
+  <string id="0xB639F7A7" src="Afaste-se da origem da interferência ou ajuste a bússola movendo este sistema conforme mostrado abaixo." />
+  <string id="0x16C20204" src="A transferir o ficheiro de atualização da aplicação...&#xA;Após a conclusão da transferência, tem de voltar ao ecrã LiveArea™ e, em seguida, atualizar a aplicação.&#xA;Pode atualizar a aplicação utilizando o ícone de atualização no ecrã LiveArea™." />
+  <string id="0x168C16F5" src="Não é possível continuar a utilizar a aplicação.&#xA;Não está inserido nenhum cartão de memória." />
+  <string id="0x5C2163B5" src="Não foi possível ganhar troféus.&#xA;Não é possível ganhar troféus nesta aplicação." />
+  <string id="msg_error_no_mc" src="Não está inserido nenhum cartão de memória." />
+  <string id="msg_error_no_microphone" src="Nenhum microfone ligado." />
+  <string id="0x1F2B913E" src="Não foi possível obter dados locais.&#xA;Ligue este sistema à Internet e, em seguida, selecione [Repetir].&#xA;&#xA;Os dados locais não podem ser obtidos em zonas sem serviços locais Wi-Fi." />
+  <string id="0xA249FC93" src="Não foi possível obter dados locais.&#xA;Ligue este sistema à Internet ou ir para o exterior onde a interferência será mínima e, em seguida, selecione [Repetir].&#xA;Pode demorar alguns minutos a obter os dados locais sem uma ligação à Internet." />
+  <string id="0x8C381E9E" src="Não foi possível obter dados locais.&#xA;Tem de ligar este sistema à Internet ou ir para o exterior onde a interferência será mínima.&#xA;Pode demorar alguns minutos a obter os dados locais sem uma ligação à Internet." />
+  <string id="0xA7BB34D9" src="Não foi possível obter dados locais.&#xA;Deverá ligar este sistema à Internet.&#xA;&#xA;Os dados locais não podem ser obtidos em zonas sem serviços locais Wi-Fi." />
+  <string id="msg_error_save_content_db_over" src="Não é possível guardar mais itens de conteúdo em [%1]." />
+  <string id="0xF9106F83" src="Não foi possível guardar o ficheiro.&#xA;Não existe espaço livre suficiente no cartão de memória. Para guardar o progresso na aplicação, tem de criar, pelo menos, %1 de espaço livre.&#xA;&#xA;Para criar o espaço livre, prima o botão PS para pausar esta aplicação e, em seguida, elimine outras aplicações ou conteúdo." />
+  <string id="0x1AC16F95" src="Não é possível executar esta operação.&#xA;Não está inserido nenhum cartão de memória." />
+  <string id="0x7EBE715A" src="Para obter dados locais, deverá aceder ao ecrã de início e selecionar [Definições] &gt; [Rede] &gt; [Definições Wi-Fi] e, em seguida, ligar [Wi-Fi]." />
+  <string id="0xBCCBBDC5" src="Para obter dados locais, aceda ao ecrã de início, selecione [Definições] &gt; [Rede] &gt; [Definições Wi-Fi], ligue o [Wi-Fi] e, em seguida, selecione [Repetir]." />
+  <string id="msg_mc_full" src="Não existe espaço livre suficiente no cartão de memória." />
+  <string id="0x5BCB9248" src="Não existe espaço livre suficiente no cartão de memória.&#xA;Para continuar a utilizar a aplicação, tem de criar, pelo menos, %1 de espaço livre.&#xA;&#xA;Prima o botão PS para pausar esta aplicação e, em seguida, elimine outras aplicações ou conteúdo." />
+  <string id="0x6EBE5C6E" src="As funcionalidades de rede desta aplicação estão temporariamente indisponíveis.&#xA;&#xA;As mesmas estão programadas para ficarem novamente disponíveis na data seguinte." />
+  <string id="msg_network_feature_suspended_short" src="As funcionalidades de rede desta aplicação estão temporariamente indisponíveis." />
+  <string id="msg_obtaining_location_data" src="A obter dados geográficos...&#xA;Por favor, aguarde." />
+  <string id="msg_photos" src="Fotografias" />
+  <string id="msg_retry_vb" src="Repetir" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="A sua conta não permite a utilização das funcionalidades de conversação e mensagens desta aplicação." />
+  <string id="0x8F07A8DC" src="Devido a restrições de idade, não é possível utilizar as funcionalidades da PlayStation™Network nesta aplicação." />
+  <string id="0xE0B62D22" src="Ainda não existe conteúdo disponível." />
+</stringset>

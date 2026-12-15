@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x18CED72C" src="Se connecter au site Web de l'opérateur" />
+  <string id="0x12690FE6" src="La connexion au réseau a échoué.&#xA;Si vous souscrivez à un service de réseau mobile, vous pourrez vous connecter à un réseau même si aucun point d'accès Wi-Fi n'est disponible. Vous trouverez des informations sur les abonnements disponibles en accédant au site Web de l'opérateur dans [Opérateur de réseau]." />
+  <string id="0x1A5F02E9" src="Une erreur est survenue avec une fonctionnalité du réseau mobile.&#xA;Contacter l'assistance technique." />
+  <string id="0x74A07C67" src="Vous avez été déconnecté du réseau mobile.&#xA;Vous trouverez des informations sur votre abonnement en accédant au site Web de l'opérateur dans [Opérateur de réseau]." />
+  <string id="0x4313D568" src="La carte SIM a été retirée.&#xA;Vous devez éteindre ce système avant d'insérer ou de retirer la carte SIM.&#xA;&#xA;Pour utiliser le réseau mobile, veuillez éteindre ce système, insérer la carte SIM, puis redémarrer ce système." />
+  <string id="0xFD3F5273" src="Ce système est chaud. Le [Réseau mobile] a été désactivé." />
+  <string id="msg_notification_new_message" src="Vous avez de nouveaux messages." />
+  <string id="msg_operator_notices" src="Notes de l'opérateur" />
+  <string id="0x66BE45EC" src="La carte SIM a été insérée.&#xA;Vous devez éteindre ce système avant d'insérer ou de retirer la carte SIM.&#xA;&#xA;Ce système va redémarrer." />
+  <string id="msg_start_network_operator" src="Lancer l'[Opérateur de réseau]" />
+  <string id="msg_update_mobile_network_firmware" src="Vous devez mettre à jour le micrologiciel du réseau mobile." />
+</stringset>

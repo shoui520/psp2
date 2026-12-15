@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_apn" src="APN" />
+  <string id="msg_apn_settings" src="APN-inställningar" />
+  <string id="msg_apn_settings_info" src="Ställer in namn på åtkomstpunkt (APN), användarnamn och lösenord för det nätverk som du vill använda. Kontakta din mobila nätverksoperatör för mer information." />
+  <string id="msg_automatic" src="Automatisk" />
+  <string id="msg_cancel_delete_conf" src="Vill du avbryta raderingen?" />
+  <string id="msg_change_pin" src="Ändra PIN-kod" />
+  <string id="msg_clear_all" src="Återställ alla" />
+  <string id="msg_data_roaming" src="Dataroaming" />
+  <string id="0xAE9D9440" src="[Dataroaming] kommer att aktiveras.&#xA;&#xA;Beroende på villkoren i ditt tjänsteavtal kan extra avgifter för roaming tillkomma. Kontakta din mobila nätverksoperatör för mer information." />
+  <string id="0x226FFBE6" src="APN-inställningarna kommer att raderas." />
+  <string id="0x563CED8E" src="De markerade meddelandena kommer att raderas." />
+  <string id="msg_enter_current_pin" src="Ange din nuvarande PIN-kod." />
+  <string id="msg_enter_pin" src="Ange din PIN-kod." />
+  <string id="msg_enter_puk" src="Ange din personliga upplåsningskod (PUK)." />
+  <string id="msg_enter_sim_unblock_code" src="Enter the SIM unblock code." />
+  <string id="msg_enter_sim_unlock_code" src="Enter the SIM unlock code." />
+  <string id="0xCE7F88BE" src="Kunde inte ansluta till vald operatör." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="Kunde inte låsa upp PIN-koden.&#xA;Kontakta din mobila nätverksoperatör." />
+  <string id="0x999697AE" src="Kunde inte radera vissa meddelanden." />
+  <string id="0x71633739" src="Du måste registrera dig för en AT&amp;T DataConnect Pass-session för att kunna använda den här funktionen.&#xA;Välj [Mobiloperatör] på hemskärmen och gå vidare till inställningen." />
+  <string id="0x517155E8" src="Det finns inga tillgängliga operatörer." />
+  <string id="0xA48B2F66" src="Det finns inget SIM-kort isatt.&#xA;Om du vill använda det mobila nätverket stänger du av det här systemet, sätter i SIM-kortet och startar sedan om det här systemet." />
+  <string id="msg_error_pin_incorrect" src="PIN-koden är felaktig.&#xA;Ange koden på nytt." />
+  <string id="msg_error_pin_locked_need_puk" src="PIN-koden är spärrad.&#xA;Du måste ange din personliga upplåsningskod (PUK) för att låsa upp PIN-koden." />
+  <string id="msg_error_pin_mismatch" src="PIN-koden överensstämmer inte." />
+  <string id="msg_error_puk_incorrect" src="Den personliga upplåsningskoden (PUK) är felaktig. Ange koden på nytt." />
+  <string id="0xB903A54A" src="SIM-kortet som sitter i ditt system är inte kompatibelt med det här systemet.&#xA;&#xA;Om du vill använda ett mobilt nätverk stänger du av det här systemet, sätter i ett kompatibelt SIM-kort och startar sedan om det här systemet." />
+  <string id="0xB724DB71" src="The SIM unblock code is not correct.&#xA;Enter it again." />
+  <string id="0x8B921BB8" src="Could not clear this system's SIM lock.&#xA;The mobile network feature has been permanently disabled." />
+  <string id="0xDC4B45BA" src="The SIM unlock code is not correct.&#xA;Enter it again." />
+  <string id="0xDBE5717D" src="You are no longer able to use mobile networks.&#xA;You must enter the SIM unblock code to clear this system's SIM lock." />
+  <string id="msg_firmware_update" src="Uppdatering av inbyggd programvara" />
+  <string id="msg_lock_sim_card" src="Lås SIM-kortet" />
+  <string id="msg_lock_sim_card_info" src="Om du aktiverar det här alternativet låses SIM-kortet." />
+  <string id="msg_manual" src="Manuell" />
+  <string id="msg_mobile_network" src="Mobilt nätverk" />
+  <string id="msg_mobile_network_info" src="Systemet ansluter via mobilt nätverk om Wi-Fi inte är tillgängligt. Om du stänger av den här inställningen kan du inte ansluta via mobilt nätverk." />
+  <string id="msg_mobile_network_settings" src="Mobila nätverksinställningar" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="0xABBF7526" src="Det finns inga meddelanden." />
+  <string id="msg_not_connected_airplanemode" src="Inte ansluten.&#xA;[Flygplansläge] är aktiverat." />
+  <string id="msg_operator_notices" src="Operatörsmeddelande" />
+  <string id="0x3AD1333A" src="Du kan bara ansluta om din operatör har ett s.k. roaming-avtal med vald operatör.&#xA;Beroende på villkoren i ditt tjänsteavtal kan extra avgifter för roaming tillkomma. Kontakta din mobila nätverksoperatör för mer information." />
+  <string id="msg_operator_settings" src="Operatörsinställningar" />
+  <string id="msg_operator_settings_info" src="Anger metoden som används för att ansluta till en mobiloperatör. Om du väljer alternativet [Automatisk] väljer det här systemet automatiskt bland tillgängliga operatörer. Om du väljer alternativet [Manuell] kan du välja operatör själv." />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="msg_reenter_new_pin" src="Ange din nya PIN-kod på nytt." />
+  <string id="msg_set_manually" src="Ställ in manuellt" />
+  <string id="msg_set_new_pin" src="Ange en ny PIN-kod (4–8 siffror)." />
+  <string id="msg_sim_card_settings" src="SIM-kortsinställningar" />
+  <string id="msg_times_left_variable" src="Försök kvar: %1" />
+  <string id="msg_unlock_system_simlock" src="★ Clear This System's SIM Lock" />
+  <string id="0x43691A5D" src="SIM lock cleared.&#xA;To use a mobile network, restart this system." />
+</stringset>

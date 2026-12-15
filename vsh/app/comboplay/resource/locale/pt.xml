@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Retroceder" />
+  <string id="msg_cancel_vb" src="Cancelar" />
+  <string id="0x31F9D584" src="Uma funcionalidade Cross-Controller permite-lhe desfrutar de um jogo utilizando ecrãs duplos com ligação sem fios deste sistema e de um sistema PS3™. Esta aplicação vai configurar este sistema para utilizar a funcionalidade Cross-Controller. Siga as instruções do ecrã para transferir a aplicação necessária para este sistema." />
+  <string id="msg_downloading" src="A transferir..." />
+  <string id="msg_error_download" src="Não foi possível transferir." />
+  <string id="0x162E8F16" src="Não foi possível transferir.&#xA;De momento não é possível efetuar mais transferências. Aguarde uns minutos e, em seguida, tente transferir novamente." />
+  <string id="0x14CAE26F" src="Não foi possível transferir.&#xA;Não existe espaço livre suficiente no cartão de memória. Crie, pelo menos, %1 de espaço livre no cartão de memória e, em seguida, tente transferir novamente." />
+  <string id="0xD86752E2" src="Não foi possível transferir.&#xA;Insira um cartão de memória e, em seguida, tente transferir novamente." />
+  <string id="msg_error_occurred" src="Ocorreu um erro." />
+  <string id="msg_error_update_ps3" src="Deverá atualizar o software de sistema do sistema PS3™." />
+  <string id="msg_following_application_installed" src="A seguinte aplicação já se encontra instalada." />
+  <string id="msg_next" src="Seguinte" />
+  <string id="0xF0C10BDE" src="A preparar para transferir...&#xA;Por favor, aguarde." />
+  <string id="0x662418BD" src="Prima o botão PS. Depois de regressar ao ecrã LiveArea™, a instalação da aplicação vai iniciar.&#xA;Pode jogar o jogo utilizando a funcionalidade Cross-Controller ao selecionar a aplicação instalada no ecrã de início." />
+  <string id="0x2CB97886" src="No seu sistema PS3™, inicie o software que suporte a funcionalidade Cross-Controller." />
+  <string id="msg_start_vb" src="Iniciar" />
+  <string id="msg_system_system_software_update_required" src="Deverá atualizar o software deste sistema." />
+  <string id="msg_update_system_software" src="Atualizar software de sistema" />
+</stringset>

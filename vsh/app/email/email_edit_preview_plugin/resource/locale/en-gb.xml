@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x50BD1388" src="Add to Existing Contact" />
+  <string id="0xD5D93582" src="Add New Contact" />
+  <string id="msg_bcc" src="bcc" />
+  <string id="0x61730501" src="* Could not receive some files." />
+  <string id="msg_cc" src="cc" />
+  <string id="msg_create_message" src="Create Message" />
+  <string id="0x5DBF3BA7" src="Create Message in Email" />
+  <string id="msg_delete_this_message_conf" src="This message will be deleted." />
+  <string id="msg_do_not_save" src="Do Not Save" />
+  <string id="msg_email" src="Email" />
+  <string id="msg_error_delete_this_message" src="Could not delete this message." />
+  <string id="msg_error_display_message_size_over" src="Cannot display all information.&#xA;The message is too large." />
+  <string id="msg_error_incorrect_information_email_address" src="The information entered is not correct.&#xA;Check that you have entered the correct email address." />
+  <string id="msg_error_message_attachment_number_over" src="You can only attach up to %1 files to a message." />
+  <string id="msg_error_message_file_size_over" src="The attached file is too large." />
+  <string id="msg_error_save" src="Could not save." />
+  <string id="msg_error_unsupported_file" src="This file is not compatible with this system." />
+  <string id="msg_forward" src="Forward" />
+  <string id="msg_from" src="From" />
+  <string id="0xC05DFE5E" src="This message will be moved to [Inbox].&#xA;Do you want to continue?" />
+  <string id="msg_quoted_notes" src="On %1, %2 wrote:" />
+  <string id="msg_reply" src="Reply" />
+  <string id="msg_reply_all" src="Reply All" />
+  <string id="msg_save_draft_message_conf" src="Do you want to save the message you are creating?" />
+  <string id="msg_save_vb" src="Save" />
+  <string id="msg_saving_pls_wait" src="Saving...&#xA;Please wait." />
+  <string id="msg_select_image" src="Select Image" />
+  <string id="msg_subject" src="Subject" />
+  <string id="msg_take_photo" src="Take Photo" />
+  <string id="msg_to" src="To" />
+  <string id="msg_view_vb" src="View" />
+</stringset>

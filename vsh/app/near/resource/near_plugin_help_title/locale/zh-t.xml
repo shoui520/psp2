@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x14258F7F" src="網際網路瀏覽器" />
+  <string id="0x8C1E0C5C" src="關於此畫面" />
+  <string id="msg_near_check_mark" src="打勾符號" />
+  <string id="0xF94F303E" src="「！」符號" />
+  <string id="msg_near_game_icon" src="遊戲圖示" />
+  <string id="0xCF1A4775" src="喜愛程度" />
+  <string id="0x1CD51E94" src="為大家平均的喜愛程度。&#xA;喜愛程度是指玩者們對遊戲有多熱衷的程度。" />
+  <string id="0x94F8FAC5" src="顯示於您持有的遊戲。" />
+  <string id="0x8E508330" src="顯示於第一次找到的遊戲。" />
+  <string id="0x5D032341" src="輕碰即可開始遊玩遊戲。" />
+  <string id="0x13BD174B" src="輕碰即可開啟網際網路瀏覽器，並以遊戲名稱為關鍵字搜尋。" />
+  <string id="0xE6B159AF" src="顯示您身邊遊玩該遊戲的人數。" />
+  <string id="0xD0BE1484" src="可察看玩過遊戲的玩家的感想。" />
+  <string id="0xBE8D3868" src="輕碰即可閱覽擦身而過者的心情。" />
+  <string id="0x538EE0C4" src="輕碰即可閱覽在PlayStation®Network曾一起遊玩者的心情。" />
+  <string id="0xDEAD7FEB" src="輕碰即可閱覽好友的心情。" />
+  <string id="0x888B93C9" src="輕碰即可移動至PlayStation®Store，閱覽該遊戲的資訊。" />
+  <string id="msg_near_number_of_people_playing" src="正在遊玩的人數" />
+  <string id="0xACA4E230" src="玩者迴響" />
+  <string id="0x09C00D56" src="好友" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

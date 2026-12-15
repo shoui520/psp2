@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Du har nya meddelanden." id="msg_notification_new_message" />
-  <string src="Du har 1 oläst meddelande." id="msg_unread_message_one" />
-  <string src="Du har %1 olästa meddelanden." id="msg_unread_message_variable" />
-</stringset>

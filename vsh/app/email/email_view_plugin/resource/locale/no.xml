@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="Legg til e-postkonto" />
+  <string id="msg_all" src="Alle" />
+  <string id="msg_assign_folders" src="Tildel mapper" />
+  <string id="msg_body_text" src="Brødtekst" />
+  <string id="msg_clear_all" src="Slett alle" />
+  <string id="msg_delete_message_conf" src="De valgte meldingene vil bli slettet." />
+  <string id="msg_deleting_notice" src="Sletter...&#xA;Ikke fjern minnekortet eller slå av systemet." />
+  <string id="msg_email_accounts" src="E-postkontoer" />
+  <string id="msg_error_delete_some_messages" src="Kunne ikke slette enkelte meldinger." />
+  <string id="0x74B88089" src="Kan ikke laste flere meldinger." />
+  <string id="msg_from" src="Fra" />
+  <string id="msg_inbox" src="Innboks" />
+  <string id="msg_mail_drafts" src="Utkast" />
+  <string id="msg_mail_sent" src="Sendt" />
+  <string id="msg_mc" src="Minnekort" />
+  <string id="msg_minutes_left_variable" src="%1 minutter gjenstår" />
+  <string id="msg_move_to_inbox" src="Flytt til [Innboks]" />
+  <string id="msg_no_email_account_add_email_account" src="Du kan sende og motta e-postmeldinger på dette systemet.&#xA;Legg til en e-postkonto for å bruke e-postfunksjonen." />
+  <string id="msg_no_matching_results" src="Det er ingen resultater som passer." />
+  <string id="msg_no_message" src="Det er ingen meldinger." />
+  <string id="0xA38F1291" src="Det er ingen meldinger som sendes." />
+  <string id="0x2D833E2C" src="Det er ingen flere meldinger." />
+  <string id="msg_outbox" src="Utboks" />
+  <string id="msg_search" src="Søk" />
+  <string id="msg_seconds_left_variable" src="%1 sekunder gjenstår" />
+  <string id="0x0A644EE1" src="Flytt til" />
+  <string id="msg_server" src="Server" />
+  <string id="msg_settings" src="Innstillinger" />
+  <string id="msg_subject" src="Emne" />
+  <string id="msg_to" src="Til" />
+  <string id="msg_trash" src="Papirkurv" />
+</stringset>

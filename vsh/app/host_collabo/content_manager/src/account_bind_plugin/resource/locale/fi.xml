@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="Olet kirjautunut sisään PlayStation™Network-verkkoon PS3™-järjestelmästä seuraavaa tiliä käyttämällä." />
+  <string id="0xE7D5442E" src="Seuraava tili on yhdistetty tähän järjestelmään." />
+  <string id="0x5F75FF0D" src="Jotta voit liittää tämän tilin, sinun on ensin kirjauduttava PlayStation™Network-verkkoon tällä tilillä PS3™-järjestelmästä, tietokoneelta tai muusta laitteesta.&#xA;&#xA;Jos käytät tietokonetta, voit kirjautua sisään seuraavasta verkkosivustosta." />
+  <string id="msg_connect_pc_internet" src="Yhdistä tietokone Internetiin." />
+  <string id="0x7BDF597D" src="(Sähköpostiosoite)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xDD71D45A" src="Syötä sen Sony Entertainment Network -tilin tiedot, jotka haluat liittää tähän järjestelmään." />
+  <string id="0xF3B1ACFE" src="Yhdistetystä laitteesta pääsy PlayStation™Network-verkkoon on kielletty tai väliaikaisesti estetty." />
+  <string id="0x079BB341" src="Et voi käyttää PlayStation™Network-verkkoa tililläsi.&#xA;Jos haluat lisätietoja, käy tietokoneellasi seuraavassa verkkosivustossa.&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0x7398FC27" src="Salasana on virheellinen." />
+  <string id="msg_link_this_account" src="Yhdistä tämä tili" />
+  <string id="0x6D436732" src="Yhdistä tämä tili tähän järjestelmään." />
+  <string id="0x30F128D7" src="Jotta voit käyttää tätä sovellusta, sinun on yhdistettävä tämä järjestelmä Sony Entertainment Network -tiliin.&#xA;Kirjaudu sisään PlayStation™Network-verkkoon PS3™-järjestelmästä käyttämällä tiliä, jonka haluat yhdistää tähän järjestelmään." />
+  <string id="0x0A34576C" src="Sinulla on oltava Sony Entertainment Network -tili, jotta voit käyttää tätä sovellusta.&#xA;Jotta voit jatkaa, luo tili PlayStation™Network-verkkoon PS3™-järjestelmästäsi." />
+  <string id="0x7C5F3473" src="Sinun on liitettävä Sony Entertainment Network -tilisi tähän järjestelmään.&#xA;Jos olet jo luonut tilin, liitä se tähän järjestelmään seuraavassa näytössä.&#xA;Jos sinulla ei ole tiliä, siirry seuraavaan verkkosivustoon tietokoneellasi, luo tili ja siirry sitten seuraavaan näyttöön." />
+  <string id="0xA1C23453" src="Luo tili PlayStation™Network-verkkoon." />
+  <string id="msg_ps3_sign_in" src="Kirjaudu sisään PlayStation™Network-verkkoon PS3™-järjestelmästäsi." />
+  <string id="0xC6DA8E3C" src="Kirjaudu sisään PlayStation™Network-verkkoon PS3™-järjestelmästä käyttämällä tätä tiliä." />
+  <string id="msg_ps3_signed_out_psn" src="Sinut on kirjattu PS3™-järjestelmällä ulos PlayStation™Network-verkosta." />
+  <string id="msg_signin_id" src="Sisäänkirjautumistunnus" />
+  <string id="0x086B25D1" src="Käytä" />
+  <string id="0xABBB5D05" src="Haluatko käyttää tätä tiliä tässä järjestelmässä?" />
+</stringset>

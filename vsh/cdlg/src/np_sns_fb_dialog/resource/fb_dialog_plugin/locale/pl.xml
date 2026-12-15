@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow" src="Zezwalaj" />
+  <string id="msg_do_not_allow" src="Nie zezwalaj" />
+  <string id="0xB6EC6B9B" src="Funkcje serwisu Facebook w systemach PS Vita i PS TV nie są już dostępne." />
+  <string id="0x550F495B" src="Funkcja Facebook nie jest już dostępna dla tej aplikacji." />
+  <string id="0xCB616026" src="Nie można nawiązać połączenia z serwerem Facebook.&#xA;Spróbuj ponownie później." />
+  <string id="msg_error_use_this_service_subaccount" src="W przypadku tego konta użytkownika nie jest dozwolone użycie tej funkcji." />
+  <string id="msg_facebook" src="Facebook" />
+  <string id="0x9256C1F4" src="&quot;%1&quot; przesyła prośbę o pozwolenie na dostęp do podstawowych informacji z Twojego profilu w witrynie Facebook. Czy chcesz zezwolić na dostęp do Twoich podstawowych informacji?&#xA;Jeśli wybierzesz opcję [Zezwalaj], aplikacje obsługujące witrynę Facebook będą mogły uzyskiwać dostęp do Twoich podstawowych informacji i wyświetlać je innym użytkownikom tych aplikacji. Podstawowe informacje to: imię i nazwisko, zdjęcie profilu, płeć, sieci społecznościowe, identyfikator użytkownika, lista znajomych i inne informacje udostępniane wszystkim użytkownikom.&#xA;Aby zmienić to ustawienie później, przejdź do ekranu głównego i wybierz kolejno opcje [Ustawienia] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Zezwalaj na dostęp z aplikacji]." />
+  <string id="msg_fb_email" src="Adres e-mail" />
+  <string id="0xFAC09E9B" src="Nieprawidłowy adres e-mail lub hasło." />
+  <string id="msg_fb_login" src="Zaloguj się" />
+  <string id="0xBC990EBE" src="&quot;%1&quot; przesyła prośbę o pozwolenie na dostęp do podstawowych informacji z Twojego profilu w witrynie Facebook.&#xA;Jeśli zalogujesz się w witrynie Facebook z tego ekranu, aplikacje obsługujące witrynę Facebook będą mogły uzyskiwać dostęp do Twoich podstawowych informacji i wyświetlać je innym użytkownikom tych aplikacji. Podstawowe informacje to: imię i nazwisko, zdjęcie profilu, płeć, sieci społecznościowe, identyfikator użytkownika, lista znajomych i inne informacje udostępniane wszystkim użytkownikom.&#xA;Aby zmienić to ustawienie później, przejdź do ekranu głównego i wybierz kolejno opcje [Ustawienia] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Zezwalaj na dostęp z aplikacji]." />
+  <string id="msg_fb_request_for_permission" src="Żądanie uprawnienia dostępu" />
+  <string id="0x1979F4A8" src="&quot;%1&quot; zgłasza żądanie uprawnienia do wykonania następujących czynności:" />
+  <string id="0x301B1E2A" src="Jeśli nie posiadasz konta w serwisie Facebook, skorzystaj z PC, aby zapisać się w witrynie www.facebook.com." />
+</stringset>

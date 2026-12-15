@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="確定" id="msg_osk_enter" />
-  <string src="実行" id="msg_osk_go" />
-  <string src="検索" id="msg_search" />
-  <string src="PS4™で文字を入力する場面で、この画面が使えます。" id="0x5B72C0D9" />
-</stringset>

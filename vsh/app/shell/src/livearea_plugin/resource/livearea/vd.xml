@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="0x4017B976" version="0.1" type="normal">
+  <templatetable>
+    <template id="template_content_zone_layout">
+      <group id="gate">
+        <layout_hint pos="250, 0, 0" />
+      </group>
+      <group id="frame1">
+        <layout_hint pos="-282, 30, 0" size="248, 176" />
+      </group>
+      <group id="frame2">
+        <layout_hint pos="-282, -94, 0" size="248, 72" />
+      </group>
+      <group id="frame3">
+        <layout_hint pos="-34, -6, 0" size="248, 248" />
+      </group>
+    </template>
+  </templatetable>
+</resource>

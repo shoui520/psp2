@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x12D2FCCA" src="Aktivér mikrofonen.&#xA;Tryk på PS-knappen og hold den nede, indtil hurtig menuen vises, og kontroller derefter, at [Afbryd mikrofon] er deaktiveret.&#xA;Stop desuden anvendelsen af mikrofonfunktionen i andre programmer." />
+  <string id="0x9E608CE0" src="Mikrofonen er slået fra.&#xA;Tryk på PS-knappen og hold den nede, indtil hurtig menuen vises, og kontroller derefter, at [Afbryd mikrofon] er deaktiveret for at bruge mikrofonen.&#xA;Stop desuden anvendelsen af mikrofonfunktionen i andre programmer." />
+  <string id="0x3B975349" src="En ny version af programmet er tilgængelig.&#xA;Du skal gå tilbage til LiveArea™-skærmen og derefter opdatere programmet.&#xA;Du kan opdatere programmet ved hjælp af opdateringsikonet på LiveArea™-skærmen." />
+  <string id="0xB639F7A7" src="Flyt dig fra interferenskilden, eller juster kompasset ved at flytte systemet, som vist nedenfor." />
+  <string id="0x16C20204" src="Downloader programmets opdateringsfil...&#xA;Efter filen er downloadet, skal du gå tilbage til LiveArea™-skærmen og derefter opdatere programmet.&#xA;Du kan opdatere programmet ved hjælp af opdateringsikonet på LiveArea™-skærmen." />
+  <string id="0x168C16F5" src="Kan ikke fortsætte med at bruge programmet.&#xA;Intet hukommelseskort er indsat." />
+  <string id="0x5C2163B5" src="Kunne ikke opnå trophies.&#xA;Du kan ikke opnå trophies i dette program." />
+  <string id="msg_error_no_mc" src="Intet hukommelseskort er indsat." />
+  <string id="msg_error_no_microphone" src="Ingen mikrofon forbundet." />
+  <string id="0x1F2B913E" src="Kunne ikke hente positionsdata.&#xA;Forbind systemet til internettet, og vælg derefter [Prøv igen].&#xA;&#xA;Positionsdata kan ikke hentes i områder uden Wi-Fi-positionstjenester." />
+  <string id="0xA249FC93" src="Kunne ikke hente positionsdata.&#xA;Du skal forbinde systemet til internettet eller gå udenfor, hvor der vil være minimal interferens, og derefter vælge [Prøv igen].&#xA;Det kan tage adskillige minutter at hente positionsdata uden en internetforbindelse." />
+  <string id="0x8C381E9E" src="Kunne ikke hente positionsdata.&#xA;Du skal forbinde systemet til internettet eller gå udenfor, hvor der vil være minimal interferens.&#xA;Det kan tage adskillige minutter at hente positionsdata uden en internetforbindelse." />
+  <string id="0xA7BB34D9" src="Kunne ikke hente positionsdata.&#xA;Du skal forbinde systemet til internettet.&#xA;&#xA;Positionsdata kan ikke hentes i områder uden Wi-Fi-positionstjenester." />
+  <string id="msg_error_save_content_db_over" src="Du kan ikke gemme flere indholdselementer i [%1]." />
+  <string id="0xF9106F83" src="Kunne ikke gemme filen.&#xA;Der er ikke nok ledig plads på hukommelseskortet. Du skal skabe mindst %1 ledig plads for at gemme dit forløb i programmet.&#xA;&#xA;Tryk på PS-knappen for at sætte programmet på pause, og slet derefter de andre programmer eller indhold for at skabe den ledige plads." />
+  <string id="0x1AC16F95" src="Kan ikke udføre denne handling.&#xA;Intet hukommelseskort er indsat." />
+  <string id="0x7EBE715A" src="For at hente positionsdata skal du gå til hjemmeskærmen og vælge [Indstillinger] &gt; [Netværk] &gt; [Wi-Fi indstillinger] og derefter aktivere [Wi-Fi]." />
+  <string id="0xBCCBBDC5" src="For at hente positionsdata skal du gå til hjemmeskærmen og vælge [Indstillinger] &gt; [Netværk] &gt; [Wi-Fi indstillinger], aktivere [Wi-Fi] og derefter vælge [Prøv igen]." />
+  <string id="msg_mc_full" src="Der er ikke nok ledig plads på hukommelseskortet." />
+  <string id="0x5BCB9248" src="Der er ikke nok ledig plads på hukommelseskortet.&#xA;Du skal skabe mindst %1 ledig plads for at fortsætte med at bruge programmet.&#xA;&#xA;Tryk på PS-knappen for at sætte programmet på pause, og slet derefter de andre programmer eller indhold." />
+  <string id="0x6EBE5C6E" src="Netværksfunktioner for dette program er midlertidigt utilgængelige.&#xA;&#xA;De er planlagt at være tilgængelige igen senest den følgende dato." />
+  <string id="msg_network_feature_suspended_short" src="Netværksfunktioner for dette program er midlertidigt utilgængelige." />
+  <string id="msg_obtaining_location_data" src="Henter positionsdata...&#xA;Vent venligst." />
+  <string id="msg_photos" src="Billeder" />
+  <string id="msg_retry_vb" src="Prøv igen" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Brug af chat- og meddelelsefunktionerne i dette program er ikke tilladt for din konto." />
+  <string id="0x8F07A8DC" src="På grund af aldersbegrænsninger kan du ikke bruge PlayStation™Network-funktioner i dette program." />
+  <string id="0xE0B62D22" src="Intet indhold tilgængeligt endnu." />
+</stringset>

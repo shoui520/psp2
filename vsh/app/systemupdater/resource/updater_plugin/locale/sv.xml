@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="Filen är skadad." />
+  <string id="msg_error_occurred" src="Ett fel har inträffat." />
+  <string id="0xF91B07B7" src="Det har inträffat ett allvarligt fel i systemprogramvaran.&#xA;Det här systemet startar om." />
+  <string id="msg_error_update_failed" src="Kunde inte slutföra uppdateringen." />
+  <string id="msg_error_update_failed_try_again" src="Kunde inte slutföra uppdateringen.&#xA;Det här systemet startar om automatiskt och försöker uppdatera på nytt." />
+  <string id="msg_error_updatefile_wrong_region" src="Den här systemprogramvaran kan inte användas tillsammans med det här systemet." />
+  <string id="msg_firmware_update" src="Uppdatering av inbyggd programvara" />
+  <string id="msg_minutes_left_variable" src="%1 minuter kvar" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="Håll strömknappen intryckt till dess strömmen stängs av och starta sedan om det här systemet.&#xA;När det här systemet har startat om kommer uppdateringen att starta på nytt automatiskt." />
+  <string id="msg_seconds_left_variable" src="%1 sekunder kvar" />
+  <string id="msg_system_update" src="Systemuppdatering" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="Försök med följande." />
+  <string id="msg_update_latest_ver" src="Den senaste versionen av systemprogramvaran har redan installerats." />
+  <string id="0x6DACBDA5" src="Installerar den inbyggda programvaran...&#xA;Stäng inte av det här systemet under installationen.&#xA;När installationen har slutförts startar det här systemet om automatiskt för att slutföra uppdateringen." />
+  <string id="msg_update_updating_auto_restart" src="Installerar systemprogramvaran...&#xA;Stäng inte av det här systemet under installationen.&#xA;När installationen har slutförts startar det här systemet om automatiskt för att slutföra uppdateringen." />
+  <string id="msg_wait" src="Vänta..." />
+</stringset>

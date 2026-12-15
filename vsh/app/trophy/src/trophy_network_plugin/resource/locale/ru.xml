@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_compare_trophies" src="Сравнить призы" />
+  <string id="msg_compare_trophies_info" src="Можно сравнить ваши призы с результатами других игроков.&#xA;Выберите игрока из списка [Друзья] или [Хронология общих игр], чтобы сравнить призы." />
+  <string id="0x3049C89F" src="Не удалось подключиться к серверу.&#xA;Будут показаны данные о призах, сохраненные в этой системе. В системе можно сохранить ограниченный объем данных о призах. Рекомендуется регулярно выполнять синхронизацию с сервером." />
+  <string id="msg_connect_to_network" src="Подключиться к сети" />
+  <string id="msg_details" src="Подробности" />
+  <string id="msg_do_not_compare" src="Не сравнивать" />
+  <string id="msg_earned" src="Получены" />
+  <string id="0xBC2AEDB6" src="Получены (%1)" />
+  <string id="0x2B35BA50" src="Для использования этой функции необходимо подключиться к сети." />
+  <string id="msg_format" src="Формат" />
+  <string id="msg_friends" src="Друзья" />
+  <string id="msg_hint" src="Подсказка" />
+  <string id="msg_name" src="Название" />
+  <string id="0x6B60E9D1" src="Призы отсутствуют.&#xA;Можно получать призы, используя приложение, поддерживающее функцию призов." />
+  <string id="msg_not_earned" src="Не получен" />
+  <string id="msg_original" src="Исходный" />
+  <string id="msg_privacy_settings" src="Настройки конфиденциальности" />
+  <string id="msg_rarity" src="Редкость" />
+  <string id="msg_refresh_vb" src="Обновить" />
+  <string id="msg_shared_play_history" src="Хронология общих игр" />
+  <string id="0x894CC4FE" src="Показать призы для этой игры" />
+  <string id="0xF0FA389F" src="При включении этой настройки ваши призы для данного приложения будут видны заданной вами группе игроков.&#xA;Чтобы задать группу, перейдите к начальному экрану и выберите [Настройки] &gt; [PlayStation™Network] &gt; [Настройки конфиденциальности]." />
+  <string id="msg_sort" src="Сортировка" />
+  <string id="0xFE3B7B44" src="Синхронизация информации о призах с сервером..." />
+  <string id="msg_trophies" src="Призы" />
+  <string id="msg_trophy_grade" src="Категория" />
+  <string id="msg_trophy_progress" src="Выполнено" />
+  <string id="0xC28A6974" src="Выполнено (%1)" />
+  <string id="0xFDF2F069" src="Крайне редкий" />
+  <string id="0xB7122621" src="Очень редкий" />
+  <string id="0x53BDEA68" src="Редкий" />
+  <string id="0x6A401E17" src="Обычный" />
+  <string id="msg_updated" src="Обновлен" />
+  <string id="msg_value_none" src="-" />
+</stringset>

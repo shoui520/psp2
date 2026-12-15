@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xBAAA38F8" src="請輸入解除畫面鎖定的通行碼。" />
+  <string id="msg_language_cn_s" src="簡體中文" />
+  <string id="msg_language_cn_t" src="繁體中文" />
+  <string id="msg_language_cn_t_hongkong" src="繁體中文(香港)" />
+  <string id="msg_language_cn_t_taiwan" src="繁體中文(台灣)" />
+  <string id="msg_language_de" src="德文" />
+  <string id="msg_language_dk" src="丹麥文" />
+  <string id="msg_language_en_uk" src="英文(英國)" />
+  <string id="msg_language_en_us" src="英文(美國)" />
+  <string id="msg_language_es" src="西班牙文" />
+  <string id="msg_language_fi" src="芬蘭文" />
+  <string id="msg_language_fr" src="法文" />
+  <string id="msg_language_it" src="義大利文" />
+  <string id="msg_language_jp" src="日文" />
+  <string id="msg_language_kr" src="韓文" />
+  <string id="msg_language_nl" src="荷蘭文" />
+  <string id="msg_language_no" src="挪威文" />
+  <string id="msg_language_pl" src="波蘭文" />
+  <string id="msg_language_pt_br" src="葡萄牙文(巴西)" />
+  <string id="msg_language_pt_pt" src="葡萄牙文(葡萄牙)" />
+  <string id="msg_language_ru" src="俄文" />
+  <string id="msg_language_se" src="瑞典文" />
+  <string id="msg_language_tr" src="土耳其文" />
+  <string id="0xCC1F4158" src="Alt + Enter：改行" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_standard_qwerty" src="標準 (QWERTY)" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hjelp" />
+  <string id="msg_near_download_button" src="Nedlastingsknapp" />
+  <string id="0xF94F303E" src="&quot;!&quot;-ikon" />
+  <string id="0xA2FA3BA9" src="Tilgjengelighetsperiode" />
+  <string id="msg_near_game_icon" src="Spill-ikon" />
+  <string id="0x52314B59" src="Detaljer om spillgodsaker" />
+  <string id="0x25185818" src="Trykk for å laste ned spillgodsaker." />
+  <string id="0x8C7F9F1E" src="Vises ved siden av spillgodsaker du har oppdaget for første gang." />
+  <string id="0xE0201FE0" src="Spillgodsaker med en tilgjengelighetsperiode som har utløpt forsvinner." />
+  <string id="0x5D032341" src="Trykk for å starte et spill." />
+  <string id="0x034ECD9D" src="Viser detaljert informasjon om spillgodsaker du har oppdaget." />
+  <string id="0x31E6AAE7" src="Trykk for å låse spillgodsaker.&#xA;Låste spillgodsaker blir ikke slettet, selv om du overstiger maksimalt antall spillgodsaker." />
+  <string id="0x6C21399C" src="Trykk for å se på profilskjermen." />
+  <string id="0x888B93C9" src="Trykk for å gå til PlayStation®Store og få opp informasjon om spillet." />
+  <string id="0xE8792704" src="Vises i listen over spillgodsaker som ikke er sendt." />
+  <string id="0x28F180C8" src="Vises i listen over spillgodsaker som ikke er sendt." />
+  <string id="0x29E519FE" src="Vises i listen over sendte spillgodsaker." />
+  <string id="0xC6696A9F" src="Trykk for å få opp en liste over spillene du har spilt i det siste." />
+  <string id="0xF7C6DA9B" src="Lås" />
+  <string id="msg_near_player_avatar" src="Spilleravatar" />
+  <string id="0xD01FA442" src="Usendt-ikon" />
+  <string id="0xA3BB4A51" src="Ikke sendt" />
+  <string id="0x83D47E19" src="Sendt" />
+  <string id="0x96EDB0AE" src="Deg" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

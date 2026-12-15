@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xF61D18D6" src="接收此游戏通知" />
+  <string id="msg_add_to" src="追加收件人" />
+  <string id="msg_add_vb" src="追加" />
+  <string id="msg_already_used" src="已使用" />
+  <string id="msg_asterisk" src="*" />
+  <string id="msg_delete_draft_message_conf" src="正在创建的信息将被删除。&#xA;要继续吗？" />
+  <string id="0x415CD0EE" src="从PS3™发送。" />
+  <string id="msg_edit_vb" src="编辑" />
+  <string id="msg_enter_onlineid" src="请输入在线ID。" />
+  <string id="0xB84276B7" src="无法将封锁中的玩家添加为收件人。" />
+  <string id="msg_error_display_message_size_over" src="无法显示所有内容。&#xA;信息过大。" />
+  <string id="msg_error_low_system_memory" src="系统内存不足。" />
+  <string id="msg_error_message_attachment_number_over" src="最多只可在信息中附加%1个文件。" />
+  <string id="msg_error_message_file_deleted" src="要发送的文件已被删除。" />
+  <string id="msg_error_message_file_size_over" src="附件过大。" />
+  <string id="msg_error_message_wrong_online_id" src="下列在线ID没有登录。&#xA;请确认输入的在线ID是否正确。" />
+  <string id="msg_error_refresh_failed" src="无法更新。" />
+  <string id="msg_error_send_message" src="无法发送信息。" />
+  <string id="msg_error_send_message_sent_full" src="无法发送信息。&#xA;[已发送邮件]文件夹已满。" />
+  <string id="msg_error_send_message_size_over" src="信息过大。" />
+  <string id="0xF98E171F" src="这是此应用程序不支持的文件。" />
+  <string id="msg_expire_variable" src="有效期限 %1" />
+  <string id="msg_friends" src="朋友" />
+  <string id="msg_from" src="寄件人" />
+  <string id="msg_invalid_this_file" src="此项目已无效。" />
+  <string id="0x8B86CCB8" src="参加此游戏连线区" />
+  <string id="msg_messages" src="信息" />
+  <string id="msg_no_destination_address" src="请添加想发送信息的玩家。" />
+  <string id="msg_online_id" src="在线ID" />
+  <string id="msg_online_id_notice12" src="请输入3至16个字符。" />
+  <string id="msg_online_id_notice2" src="可使用英文字母、数字、连字符（-）和下划线（_）。" />
+  <string id="msg_online_id_notice3" src="第一个字符必须为英文字母。" />
+  <string id="msg_party_party" src="派对" />
+  <string id="msg_reenter_online_id_conditions" src="请重新输入在线ID，并确认其符合以下条件：" />
+  <string id="msg_shared_play_history" src="一起游玩的历史记录" />
+  <string id="msg_to" src="收件人" />
+  <string id="msg_updated" src="升级日期" />
+</stringset>

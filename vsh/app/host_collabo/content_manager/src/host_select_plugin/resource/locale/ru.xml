@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_device" src="Добавить устройство" />
+  <string id="msg_back" src="Назад" />
+  <string id="msg_clear_all" src="Очистить все" />
+  <string id="0xF32AE2F4" src="На системе PS3™ выберите в меню [Настройки] &gt; [Настройки системы] &gt; [Подключить систему PS Vita через сеть] настройку [Включить]." />
+  <string id="msg_connect_nasne" src="Connect to a nasne™ system" />
+  <string id="0xA1C0EF13" src="The nasne™ system and this system must be connected to the same local network." />
+  <string id="msg_connect_pc" src="Подключиться к компьютеру" />
+  <string id="0x7FA80BEC" src="Необходимо включить параметр [Подключиться к системе PS Vita или системе PS TV через сеть] в окне [Настройки сетевого подключения] Помощника по управлению данными." />
+  <string id="0x1E7FE5F5" src="Компьютер и эта система должны быть подключены к одной локальной сети." />
+  <string id="msg_connect_ps3" src="Подключиться к системе PS3™" />
+  <string id="0xAD17A28D" src="Система PS3™ и эта система должны быть подключены к одной и той же локальной сети." />
+  <string id="0xF596DFBC" src="Подключите эту систему к компьютеру с помощью кабеля USB." />
+  <string id="msg_connect_system_ps3_usb" src="Подключите эту систему к системе PS3™ с помощью кабеля USB." />
+  <string id="msg_delete_devices" src="Удалить устройства" />
+  <string id="0xACF92773" src="Выбранные устройства будут удалены." />
+  <string id="0x77A896E7" src="Зарегистрированные устройства" />
+  <string id="0x6E965B76" src="Введите число, показанное на экране подключаемого устройства." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x23F0DAB8" src="Не удалось подключиться к компьютеру." />
+  <string id="0x6EC6EF58" src="Не удалось подключиться к системе PS3™.&#xA;Закройте все программное обеспечение, работающее в системе PS3™." />
+  <string id="0x3547FD1E" src="Невозможно зарегистрировать дополнительные системы PS Vita или системы PS TV в выбранном устройстве.&#xA;Удалите ненужные системы PS Vita и системы PS TV из выбранного устройства, а затем попытайтесь зарегистрировать снова." />
+  <string id="0x3C60BCA6" src="Это устройство сейчас подключено к другой системе PS Vita или системе PS TV.&#xA;Отключите другую систему PS Vita или систему PS TV и повторите попытку." />
+  <string id="0xA3D86968" src="If [Manual] is selected for [Media Server Settings] &gt; [Client Settings] &gt; [Register Clients] in nasne™ HOME, select [Allow] for this system under [Client Device Management]." />
+  <string id="0xE21D116C" src="Не удалось зарегистрировать устройство." />
+  <string id="0x362E6447" src="Добавление дополнительных устройств невозможно." />
+  <string id="0x271A8E12" src="Не удалось зарегистрировать устройство в пределах заданного времени." />
+  <string id="0xFF33D064" src="Не удалось зарегистрировать устройство.&#xA;Было введено неверное число." />
+  <string id="0x2C8AC020" src="Введено неверное число.&#xA;Повторите ввод." />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_next" src="Далее" />
+  <string id="msg_online_storage" src="Сетевая память" />
+  <string id="msg_pc" src="Компьютер" />
+  <string id="0xFA9B1EF3" src="Установлена ли на компьютере, к которому вы хотите подключить эту систему, программа &quot;Помощник по управлению данными&quot;?" />
+  <string id="msg_ps3" src="Система PS3™" />
+  <string id="msg_register_device" src="Регистрация устройства" />
+  <string id="0x1261602B" src="Устройство зарегистрировано." />
+  <string id="0x13F923AB" src="Подключаемое устройство должно быть зарегистрировано в этой системе." />
+  <string id="msg_register_vb" src="Зарегистрировать" />
+  <string id="msg_registering" src="Идет регистрация...&#xA;Подождите." />
+  <string id="msg_select_device" src="Выберите устройство для подключения." />
+  <string id="0x1A651D5E" src="Выберите способ подключения к устройству." />
+  <string id="0x1B8B3B10" src="Установите на компьютер программу Помощник по управлению данными.&#xA;&#xA;Подключите эту систему к компьютеру помощью кабеля USB и выберите [Установить Помощник управления данными], после чего на компьютере начнется установка." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="msg_usb_cable" src="Кабель USB" />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

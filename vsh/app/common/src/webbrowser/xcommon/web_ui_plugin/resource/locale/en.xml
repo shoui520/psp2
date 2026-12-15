@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application" src="Application" />
+  <string id="0xC3906886" src="This system is connected using a mobile network.&#xA;For downloading large content, it is recommended that you use Wi-Fi." />
+  <string id="0xF6F43670" src="To check the progress of the download, press the PS button and then tap the notification indicator in the upper right corner of the screen." />
+  <string id="msg_download_vb" src="Download" />
+  <string id="msg_downloading" src="Downloading..." />
+  <string id="0x162E8F16" src="Could not download.&#xA;You cannot perform any more downloads now. Please wait a while and then try to download again." />
+  <string id="0x14CAE26F" src="Could not download.&#xA;There is not enough free space on the memory card. Create at least %1 free space on the memory card, and then try to download again." />
+  <string id="0xD86752E2" src="Could not download.&#xA;Insert a memory card, and then try to download again." />
+  <string id="0xD09E6F9D" src="Could not download.&#xA;A Wi-Fi connection is required to download this content." />
+  <string id="msg_error_low_system_memory" src="System memory is low." />
+  <string id="msg_error_save_content_db_over" src="You cannot save any more content items in [%1]." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="A Wi-Fi connection is required to upload content of %1 or more." />
+  <string id="msg_mc_full" src="There is not enough free space on the memory card." />
+  <string id="msg_music" src="Music" />
+  <string id="msg_name" src="Name" />
+  <string id="0xB7548437" src="Cannot download using this system." />
+  <string id="msg_photos" src="Photos" />
+  <string id="0xDBF9FEB4" src="Content of %1 or more will start downloading automatically when you connect using Wi-Fi." />
+  <string id="0xE27ED614" src="Save" />
+  <string id="msg_size" src="Size" />
+  <string id="msg_unknown" src="Unknown" />
+  <string id="msg_videos" src="Videos" />
+</stringset>

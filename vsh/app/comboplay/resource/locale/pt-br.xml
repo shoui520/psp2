@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Voltar" />
+  <string id="msg_cancel_vb" src="Cancelar" />
+  <string id="0x31F9D584" src="O recurso Cross-Controller possibilita que você jogue usando duas telas, por meio de uma conexão sem fio a esse sistema e um sistema PS3™. Este aplicativo configurará esse sistema para utilizar o recurso Cross-Controller. Siga as instruções na tela para fazer o download do aplicativo necessário nesse sistema." />
+  <string id="msg_downloading" src="Fazendo download..." />
+  <string id="msg_error_download" src="Não foi possível fazer o download." />
+  <string id="0x162E8F16" src="Não foi possível fazer o download.&#xA;Você não pode fazer mais nenhum download agora. Aguarde um momento e tente fazer o download novamente." />
+  <string id="0x14CAE26F" src="Não foi possível fazer o download.&#xA;Não há espaço livre suficiente no cartão de memória. Crie pelo menos %1 de espaço livre no cartão de memória e tente fazer o download novamente." />
+  <string id="0xD86752E2" src="Não foi possível fazer o download.&#xA;Insira um cartão de memória e tente fazer o download novamente." />
+  <string id="msg_error_occurred" src="Ocorreu um erro." />
+  <string id="msg_error_update_ps3" src="É necessário atualizar o software do sistema PS3™." />
+  <string id="msg_following_application_installed" src="O aplicativo a seguir já está instalado." />
+  <string id="msg_next" src="Próximo" />
+  <string id="0xF0C10BDE" src="Preparando para fazer download...&#xA;Aguarde." />
+  <string id="0x662418BD" src="Pressione o botão PS. A instalação do aplicativo será iniciada depois que você voltar à tela LiveArea™.&#xA;É possível jogar com o recurso Cross-Controller selecionando o aplicativo instalado na tela principal." />
+  <string id="0x2CB97886" src="No sistema PS3™, inicie o software que aceita o recurso Cross-Controller." />
+  <string id="msg_start_vb" src="Iniciar" />
+  <string id="msg_system_system_software_update_required" src="Você deve atualizar o software desse sistema." />
+  <string id="msg_update_system_software" src="Atualizar software de sistema" />
+</stringset>

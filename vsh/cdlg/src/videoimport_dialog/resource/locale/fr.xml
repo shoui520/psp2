@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Tout" />
+  <string id="msg_copyright" src="Droits d'auteur" />
+  <string id="msg_date" src="Date" />
+  <string id="msg_description" src="Description" />
+  <string id="0xC1DD3600" src="Impossible d'accéder à la carte mémoire." />
+  <string id="msg_error_no_mc" src="Aucune carte mémoire insérée." />
+  <string id="0x0305CB59" src="Le contrôle parental n'autorise pas l'utilisation de ce contenu." />
+  <string id="msg_folders" src="Dossiers" />
+  <string id="msg_information" src="Informations" />
+  <string id="msg_level_variable" src="Niveau %1" />
+  <string id="msg_name" src="Nom" />
+  <string id="msg_no_playlists" src="Aucune liste de lecture." />
+  <string id="msg_no_videos" src="Aucune vidéo." />
+  <string id="msg_none" src="Aucun" />
+  <string id="msg_other" src="Autre" />
+  <string id="msg_parental_controls" src="Contrôle parental" />
+  <string id="msg_playing_time" src="Durée de lecture" />
+  <string id="msg_resolution" src="Résolution" />
+  <string id="msg_size" src="Taille" />
+  <string id="msg_updated" src="Mis à jour" />
+  <string id="msg_videos" src="Vidéos" />
+  <string id="msg_wait" src="Merci de patienter..." />
+</stringset>

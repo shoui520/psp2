@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_after_1hour" src="Na 1 uur" />
+  <string id="msg_after_2hours" src="Na 2 uur" />
+  <string id="msg_after_3hours" src="Na 3 uur" />
+  <string id="msg_after_4hours" src="Na 4 uur" />
+  <string id="0x8CDE6F08" src="Na 1 minuut" />
+  <string id="0x190A08AC" src="Na %1 minuten" />
+  <string id="msg_enter_standby_mode_automatically" src="Automatisch overschakelen naar stand-bymodus" />
+  <string id="msg_off" src="Uit" />
+  <string id="msg_power_saving_settings" src="Instellingen voor energiebesparing" />
+  <string id="msg_turn_off_wireless_controller_automatically" src="Automatisch draadloze controllers uitschakelen" />
+  <string id="msg_wifi_power_save_mode" src="Wi-Fi gebruiken in de energiebesparende modus" />
+</stringset>

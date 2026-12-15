@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_address" src="Адрес" />
+  <string id="msg_adhoc_channel" src="Канал специального режима" />
+  <string id="msg_adhoc_channel_info" src="Задайте канал, который будет использоваться в специальном режиме. Выберите один и тот же канал с другим пользователем, с которым вы хотите соединиться. Если выбрать параметр [Автоматически], то эта система автоматически выберет канал." />
+  <string id="msg_advanced_settings" src="Дополнительные настройки" />
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="0x04FCB32B" src="Нажмите и удерживайте кнопку AOSS точки доступа, пока не начнет мигать индикатор AOSS.&#xA;Если не нажать кнопку в течение 2 минут, операция будет отменена." />
+  <string id="msg_ap" src="Точки доступа" />
+  <string id="msg_ap_info" src="Отображение сохраненных точек доступа и точек доступа, находящихся поблизости." />
+  <string id="msg_ap_password_enter" src="Введите пароль для точки доступа." />
+  <string id="0xA1A3E3D7" src="Сохранение завершено." />
+  <string id="0xA99C2AAB" src="Сохранение завершено.&#xA;Точка доступа перезапустится. На подготовку точки доступа может потребоваться некоторое время." />
+  <string id="msg_automatic" src="Автоматически" />
+  <string id="msg_bssid" src="BSSID" />
+  <string id="msg_canceling" src="Идет отмена...&#xA;Подождите." />
+  <string id="msg_channel" src="Канал" />
+  <string id="msg_checking" src="Идет проверка..." />
+  <string id="0x66DD7E46" src="Идет проверка сетевого окружения...&#xA;Подождите." />
+  <string id="msg_connect_internet" src="Подключить к Интернету" />
+  <string id="0x25D12C74" src="Подключите кабель LAN к этой системе." />
+  <string id="msg_connect_vb" src="Подсоединить" />
+  <string id="msg_connected" src="Соединение установлено. (%1)" />
+  <string id="msg_connected_adhoc" src="Установлено соединение в специальном режиме." />
+  <string id="msg_connecting" src="Идет соединение... (%1)" />
+  <string id="msg_connecting_ap" src="Идет подключение к точке доступа..." />
+  <string id="msg_connection_method" src="Метод соединения" />
+  <string id="msg_connection_speed_download" src="Скорость соединения (загрузка из сети)*" />
+  <string id="msg_connection_speed_indemnity" src="* Указаны лишь приблизительные значения скорости соединения." />
+  <string id="msg_connection_speed_upload" src="Скорость соединения (загрузка в сеть)*" />
+  <string id="msg_connection_test_completed" src="Проверка соединения выполнена." />
+  <string id="msg_default_gateway" src="Шлюз по умолчанию" />
+  <string id="msg_delete_this_ap_conf" src="Точка доступа будет удалена." />
+  <string id="msg_dhcp_host_name" src="Имя хоста DHCP" />
+  <string id="msg_dns_settings" src="Настройки DNS" />
+  <string id="msg_do_not_connect_ap_automatically" src="Не подключаться к этой точке доступа автоматически" />
+  <string id="msg_do_not_use" src="Не использовать" />
+  <string id="msg_easy_settings" src="Простая установка" />
+  <string id="msg_easy_settings_complete" src="Обновлены настройки для подключения к Интернету с помощью кабеля LAN." />
+  <string id="msg_enter_manually" src="Ввести вручную" />
+  <string id="0xB653A742" src="Не удалось подключиться к точке доступа.&#xA;Возможно, используется неверный способ защиты." />
+  <string id="0x27E1BF18" src="Не удалось подключиться к точке доступа в течение указанного периода времени." />
+  <string id="0x5D325893" src="Не удалось подключиться к точке доступа.&#xA;Возможно, сигнал точки доступа недостаточно мощный." />
+  <string id="0x52D3CD67" src="Не удалось подключиться к точке доступа.&#xA;Возможно, неверно указан пароль для WPA." />
+  <string id="0x86672A8D" src="В этой системе можно сохранить до %1 точек доступа." />
+  <string id="0x4D177A59" src="Не удалось сохранить точку доступа в течение указанного периода времени." />
+  <string id="0xA4A07417" src="Подключение к точке доступа прервано." />
+  <string id="0x52FBEA92" src="Не удалось выполнить обмен данными с сервером DHCP." />
+  <string id="0x41AC2D86" src="Введенная информация неверна.&#xA;Необходимо ввести число от %1 до %2." />
+  <string id="0xEB96F41C" src="Введена неверная информация.&#xA;Пароль должен содержать 10 или 26 шестнадцатеричных знаков (цифры 0–9, буквы a–f и A–F), либо 5 или 13 символов ASCII (буквы, цифры и символы)." />
+  <string id="0xC3E0306A" src="Введена неверная информация.&#xA;Пароль должен содержать 64 шестнадцатеричных знаков (цифры 0–9, буквы a–f и A–F) либо от 8 до 63 символов ASCII (буквы, цифры и символы)." />
+  <string id="msg_error_invalid_character" src="Введен недопустимый символ." />
+  <string id="0xF28B37FB" src="Введен недопустимый символ.&#xA;Необходимо использовать символы ASCII (буквы, цифры и символы)." />
+  <string id="0x8AEB7905" src="Введен недопустимый символ.&#xA;Необходимо использовать цифры и точки (.)." />
+  <string id="0xF2A5DACD" src="Не удалось получить IP-адрес в течение указанного периода времени." />
+  <string id="0xC6743586" src="Не удалось получить IP-адрес в течение указанного периода времени.&#xA;Возможно, неверно указан пароль для WEP." />
+  <string id="0x55BE9BF7" src="Не удалось найти точку доступа." />
+  <string id="0x10F96F60" src="Не удалось найти точку доступа.&#xA;Возможно, сигнал точки доступа недостаточно мощный, или неверно указан SSID." />
+  <string id="0x875DCDE1" src="Эта система не поддерживает метод обеспечения безопасности точки доступа." />
+  <string id="0x50C42E45" src="Не удалось выполнить обмен данными с сервером PPPoE." />
+  <string id="0x4C205C7A" src="Поблизости находится слишком много точек доступа, сохранение вашей точки доступа невозможно.&#xA;Повторите попытку позже." />
+  <string id="0xAA56B0E2" src="Не удается подключиться ни к одной из сохраненных точек доступа." />
+  <string id="0xAF35D0AB" src="Чтобы войти в сеть, перейдите к начальному экрану и выберите [Настройки] &gt; [PlayStation™Network] &gt; [Войти в сеть]." />
+  <string id="0x97D0D495" src="Точка доступа с таким SSID уже сохранена." />
+  <string id="0x97B84973" src="SSID содержит недопустимые символы." />
+  <string id="0x3B7051CD" src="Неверные имя пользователя PPPoE или пароль." />
+  <string id="0x0DDF4EC9" src="Неправильный идентификатор входа в сеть или пароль." />
+  <string id="msg_failed" src="Не удалось" />
+  <string id="msg_hide_pw" src="Скрыть пароль" />
+  <string id="msg_internet_connection" src="Соединение с Интернетом" />
+  <string id="msg_internet_connection_settings" src="Настройки соединения с Интернетом" />
+  <string id="msg_internet_connection_status" src="Состояние соединения с Интернетом" />
+  <string id="msg_internet_connection_test" src="Проверка соединения с Интернетом" />
+  <string id="msg_ip_address" src="IP адрес" />
+  <string id="msg_ipaddress_settings" src="Настройки адреса IP" />
+  <string id="msg_lan_cable" src="Кабель LAN" />
+  <string id="msg_mac_address" src="MAC адрес" />
+  <string id="msg_manual" src="Вручную" />
+  <string id="msg_mobile_network" src="Сеть мобильной связи" />
+  <string id="msg_mtu" src="MTU" />
+  <string id="msg_mtu_settings" src="Настройки MTU" />
+  <string id="msg_name" src="Название" />
+  <string id="0x6CB9864E" src="Название:" />
+  <string id="msg_nat_type" src="Тип NAT" />
+  <string id="msg_nat_type3_info" src="При использовании NAT типа 3 сетевые функции в этой системе могут быть ограничены. За дополнительной информацией обращайтесь к руководству пользователя." />
+  <string id="msg_network" src="Сеть" />
+  <string id="msg_next" src="Далее" />
+  <string id="msg_none" src="Отсутствует" />
+  <string id="msg_not_connected_airplanemode" src="Соединение не установлено.&#xA;[Режим авиаперелета] включен." />
+  <string id="msg_not_connected_ap_not_found" src="Соединение не установлено.&#xA;Не удается подключиться ни к одной из сохраненных точек доступа." />
+  <string id="0xF8D7E8CF" src="Соединение не установлено" />
+  <string id="msg_obtain_ipaddress" src="Получить адрес IP" />
+  <string id="msg_obtaining_ipaddress" src="Идет получение адреса IP..." />
+  <string id="msg_off" src="Выключить" />
+  <string id="0x2C798777" src="PIN-код:" />
+  <string id="msg_port" src="Порт" />
+  <string id="msg_pppoe" src="PPPoE" />
+  <string id="msg_pppoe_pw" src="Пароль PPPoE" />
+  <string id="msg_pppoe_user_name" src="Имя пользователя PPPoE" />
+  <string id="msg_primedns" src="Основной DNS" />
+  <string id="msg_proxyserver" src="Прокси-сервер" />
+  <string id="msg_psn_signin" src="Вход в сеть PlayStation™Network" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="0x8EB2ABD7" src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="0xEA9809F3" src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="msg_router_no_ipfragments_info" src="Возможно, что используемый маршрутизатор не поддерживает IP-фрагменты, поэтому некоторые сетевые функции этой системы могут быть ограничены. За подробностями обращайтесь к производителю маршрутизатора." />
+  <string id="msg_save_ap_automatically" src="Сохранить точки доступа автоматически" />
+  <string id="msg_save_ap_manually" src="Сохранить точки доступа вручную" />
+  <string id="msg_searching" src="Идет поиск..." />
+  <string id="msg_seconddns" src="Дополнительный DNS" />
+  <string id="msg_security_method" src="Способ защиты" />
+  <string id="0x0B265DA0" src="Способ защиты:" />
+  <string id="msg_set_later" src="Указать позже" />
+  <string id="msg_show_ap_settings2" src="Отображать настройки Wi-Fi автоматически" />
+  <string id="msg_show_ap_settings_info2" src="Автоматически отображает настройки Wi-Fi, если не удалось подключиться к сохраненной точке доступа." />
+  <string id="msg_signal_strength" src="Мощность сигнала" />
+  <string id="msg_ssid" src="SSID" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_subnetmask" src="Маска подсети" />
+  <string id="msg_successful" src="Успешно" />
+  <string id="msg_tool_usb_ethernet" src="★ USB Ethernet" />
+  <string id="msg_type_variable" src="Тип %1" />
+  <string id="0x47630BD7" src="%1 кбит/с" />
+  <string id="0x7D3C5C5A" src="%1 Мбит/с" />
+  <string id="msg_use" src="Использовать" />
+  <string id="0x33403E53" src="Использовать кабель LAN" />
+  <string id="msg_use_wifi" src="Использовать Wi-Fi" />
+  <string id="msg_use_wps_pin_method" src="Использовать настройку WPS методом ввода PIN-кода" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi" src="Wi-Fi" />
+  <string id="msg_wifi_settings" src="Настройки Wi-Fi" />
+  <string id="msg_wpa2psk_aes" src="WPA2-PSK (AES)" />
+  <string id="msg_wpa2psk_tkip" src="WPA2-PSK (TKIP)" />
+  <string id="msg_wpapsk_aes" src="WPA-PSK (AES)" />
+  <string id="msg_wpapsk_tkip" src="WPA-PSK (TKIP)" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+  <string id="0xE95A0234" src="Нажмите кнопку WPS на точке доступа.&#xA;Если не нажать кнопку в течение 2 минут, то сохранение будет отменено." />
+  <string id="0x46473F15" src="Введите следующий PIN-код в точку доступа." />
+</stringset>

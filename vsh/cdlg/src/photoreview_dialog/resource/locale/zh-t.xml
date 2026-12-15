@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_low_system_memory" src="系統記憶體不足。" />
+  <string id="msg_error_no_mc" src="未插入記憶卡。" />
+  <string id="msg_error_play_this_image" src="無法顯示圖像。" />
+  <string id="msg_error_save_content_db_over" src="無法保存更多內容至[%1]。" />
+  <string id="0x640EE6A7" src="無法保存圖像。" />
+  <string id="msg_error_unsupported_file" src="這是本主機無法支援的檔案。" />
+  <string id="msg_mc_full" src="記憶卡的可用容量不足。" />
+  <string id="msg_photos" src="相片" />
+  <string id="0x13AFB3A4" src="保存此圖像。" />
+  <string id="msg_saving_pls_wait" src="保存中……&#xA;請稍候。" />
+</stringset>

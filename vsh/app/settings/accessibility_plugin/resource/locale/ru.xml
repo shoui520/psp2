@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_bold_text" src="Жирный текст" />
+  <string id="msg_acc_button_assign" src="Назначение кнопок" />
+  <string id="msg_acc_button_assign_enable" src="Включить измененное назначение кнопок" />
+  <string id="msg_acc_button_change" src="Изменить назначение кнопок" />
+  <string id="msg_acc_cancel_zoom" src="Отменить масштабирование" />
+  <string id="msg_acc_contrast" src="Высокая контрастность" />
+  <string id="msg_acc_contrast_info" src="Корректировка цветов текста и фона для улучшения восприятия изображения на экране." />
+  <string id="0x4876DD81" src="Эту функцию можно использовать только с контроллером 1." />
+  <string id="msg_acc_invert_colors" src="Инверсия цветов" />
+  <string id="msg_acc_larger_text" src="Крупный текст" />
+  <string id="msg_acc_quick_menu" src="Добавить в быстрое меню" />
+  <string id="msg_acc_quick_menu_info" src="Добавление настроек специальных возможностей в быстрое меню. Для отображения быстрого меню нажмите и удерживайте кнопку PS." />
+  <string id="0x63A47EB9" src=" + :" />
+  <string id="msg_accessibility" src="Специальные возможности" />
+  <string id="msg_advanced_settings" src="Дополнительные настройки" />
+  <string id="msg_black" src="Черный" />
+  <string id="msg_blue" src="Синий" />
+  <string id="msg_cc_captions" src="Субтитры" />
+  <string id="msg_cc_captions_background_color" src="Цвет фона" />
+  <string id="msg_cc_captions_background_opacity" src="Непрозрачность фона" />
+  <string id="msg_cc_captions_window_color" src="Цвет окна" />
+  <string id="msg_cc_captions_window_opacity" src="Непрозрачность окна" />
+  <string id="msg_cc_characters" src="Игровые персонажи" />
+  <string id="msg_cc_characters_color" src="Цвет" />
+  <string id="msg_cc_characters_edge" src="Края" />
+  <string id="msg_cc_characters_edge_color" src="Цвет краев" />
+  <string id="msg_cc_characters_font" src="Шрифт" />
+  <string id="msg_cc_characters_opacity" src="Непрозрачность" />
+  <string id="msg_cc_characters_size" src="Размер" />
+  <string id="msg_cc_edge_depressed" src="Углубленный" />
+  <string id="msg_cc_edge_drop_shadowed" src="С тенью" />
+  <string id="msg_cc_edge_none" src="Отсутствует" />
+  <string id="msg_cc_edge_raised" src="Поднятый" />
+  <string id="msg_cc_edge_uniform" src="Одинаковый" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="0xD9C87BDD" src="Система закроет все запущенные приложения, чтобы внесенные изменения вступили в силу.&#xA;Продолжить?" />
+  <string id="msg_closed_captioning" src="Скрытые субтитры" />
+  <string id="msg_confirm_kakutei" src="Подтвердить" />
+  <string id="msg_cyan" src="Голубой" />
+  <string id="msg_display_cc_content_specified" src="Показывать скрытые субтитры согласно данным" />
+  <string id="0x9DEBE345" src="Шрифт %1" />
+  <string id="msg_green" src="Зеленый" />
+  <string id="msg_magenta" src="Пурпурный" />
+  <string id="msg_move_vb" src="Переместить" />
+  <string id="msg_red" src="Красный" />
+  <string id="msg_reset_vb" src="Сбросить" />
+  <string id="msg_show_closed_captioning" src="Показывать скрытые субтитры" />
+  <string id="msg_white" src="Белый" />
+  <string id="msg_yellow" src="Желтый" />
+  <string id="msg_zoom" src="Масштаб" />
+</stringset>

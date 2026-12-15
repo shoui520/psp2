@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB03CB216" src="이메일 애플리케이션 데이터베이스의 손상된 데이터를 삭제중입니다..." />
+  <string id="msg_email" src="이메일" />
+  <string id="0x1889AD91" src="이메일 애플리케이션 데이터베이스를 초기화했습니다.&#xA;&#xA;주소록을 삭제하시겠습니까?" />
+  <string id="0x1A959A70" src="이메일 애플리케이션의 데이터베이스가 손상되어 있습니다.&#xA;데이터베이스를 초기화하시겠습니까?" />
+  <string id="0x5197ACEA" src="이 애플리케이션을 이용하시려면 메모리 카드가 필요합니다." />
+  <string id="0x80E88F53" src="이메일 애플리케이션의 데이터베이스 초기화하기" />
+  <string id="0xC016CC1B" src="이메일 애플리케이션의 데이터베이스를 초기화 중입니다...&#xA;메모리 카드를 빼거나 전원을 끄지 마십시오." />
+  <string id="0xE27EAA78" src="메모리 카드에 다른 PS Vita 또는 PS TV의 이메일 애플리케이션의 데이터베이스가 저장되어 있습니다.&#xA;이 메모리 카드로 [이메일]을 사용하시려면 이 메모리 카드의 이메일 애플리케이션의 데이터베이스를 초기화해야 합니다.&#xA;데이터베이스를 초기화하시겠습니까?" />
+  <string id="0x10CBBDE6" src="이 메모리 카드로 [이메일]을 사용하시려면 저장되어 있는 이메일 애플리케이션의 데이터베이스를 초기화해야 합니다." />
+  <string id="msg_mc_full" src="메모리 카드의 빈 용량이 부족합니다." />
+  <string id="msg_minutes_left_variable" src="남은 시간 %1 분" />
+  <string id="0x9BBC0F9E" src="데이터베이스를 재구축해야 합니다.&#xA;데이터베이스 재구축에는 시간이 걸릴 수도 있습니다." />
+  <string id="0xF0D8EAA1" src="애플리케이션을 종료한 후 다시 시작해 주십시오." />
+  <string id="0x89C2D46C" src="이메일 애플리케이션의 데이터베이스를 초기화해 주십시오." />
+  <string id="msg_seconds_left_variable" src="남은 시간 %1 초" />
+</stringset>

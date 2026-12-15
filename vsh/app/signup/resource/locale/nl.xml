@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_ratings_pc" src="Informatie over classificatie en ouderlijk toezicht" />
+  <string id="msg_about_us" src="Contact" />
+  <string id="msg_accept" src="Accepteren" />
+  <string id="msg_account_creation_steps_confirm_account_information" src="Accountgegevens bevestigen" />
+  <string id="msg_account_creation_steps_finish" src="Beëindigen" />
+  <string id="msg_account_information" src="Accountgegevens" />
+  <string id="msg_account_information_updated" src="Je accountgegevens zijn geüpdatet." />
+  <string id="msg_account_types" src="Accounttypes" />
+  <string id="msg_address1" src="Straatnaam 1" />
+  <string id="msg_address2" src="Straatnaam 2" />
+  <string id="0x4DC129F7" src="" />
+  <string id="msg_address3" src="Straatnaam 3" />
+  <string id="0xE5318E62" src="" />
+  <string id="msg_address_residence" src="Adres" />
+  <string id="0x955DB0B7" src="De sub-account die je maakt wordt gekoppeld aan de master-account &quot;%1&quot;." />
+  <string id="msg_asterisk" src="*" />
+  <string id="msg_back" src="Terug" />
+  <string id="msg_basic_information" src="Basisinformatie" />
+  <string id="msg_billing_information" src="Factuurgegevens" />
+  <string id="0x21D433DE" src="" />
+  <string id="0x72A6A239" src="" />
+  <string id="0xAB915F94" src="Controleer of je de correcte informatie hebt ingevoerd voordat je verder gaat naar het volgende scherm. Je kunt items aangeduid met een asterisk (*) later niet wijzigen." />
+  <string id="msg_cannot_change_asterisk_items" src="Je kunt items aangeduid met een asterisk (*) niet wijzigen nadat de account is aangemaakt." />
+  <string id="msg_city" src="Plaats" />
+  <string id="0x911265BD" src="Nadat de account is gemaakt, wordt er een bericht verzonden om je e-mailadres te verifiëren. Controleer dat het ingevoerde e-mailadres correct is." />
+  <string id="msg_confirm_information_create_account" src="Er wordt een account gemaakt op basis van de volgende informatie.&#xA;Controleer of de informatie correct is en selecteer dan [Bevestigen]." />
+  <string id="msg_confirm_kakutei" src="Bevestigen" />
+  <string id="msg_confirm_this_email_address" src="Is dit e-mailadres correct?" />
+  <string id="msg_confirm_this_email_address_info" src="Indien het e-mailadres incorrect is, zul je belangrijke informatie over PlayStation™Network niet ontvangen. Controleer of het ingevoerde e-mailadres correct is." />
+  <string id="msg_copyright_trademark_notice" src="Opmerkingen omtrent auteursrecht en handelsmerk" />
+  <string id="msg_country_residence" src="Inwoner van land/regio" />
+  <string id="msg_create_new_account" src="Een nieuwe account aanmaken" />
+  <string id="msg_create_new_account_info" src="Kies deze optie als je niet over een Sony Entertainment Network-account beschikt." />
+  <string id="0x497D8C1A" src="Een sub-account maken" />
+  <string id="0xB2652B02" src="Geldig tot" />
+  <string id="0x01E16B30" src="Naam kaarthouder" />
+  <string id="0x0A603F1E" src="" />
+  <string id="0xED922D2E" src="Kaartnummer" />
+  <string id="0xE7B3A25F" src="Cardveiligheidscode" />
+  <string id="0x600FCB50" src="* Dit is de 3- of 4-cijferige code op je card" />
+  <string id="0x2D445884" src="" />
+  <string id="0x5A989DC1" src="Type kaart" />
+  <string id="msg_date_of_birth" src="Geboortedatum" />
+  <string id="msg_dd" src="DD" />
+  <string id="0xC359A210" src="Je voldoet niet aan de toelatingseisen om een account te maken." />
+  <string id="0x7BDF597D" src="(E-mailadres)" />
+  <string id="0xC6386AD8" src="" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0x8AF5D54C" src="Een e-mailbericht is verzonden naar &quot;%1&quot;.&#xA;Volg de instructies in het bericht om een sub-account op een PC te maken." />
+  <string id="0xCFEF0105" src="Een e-mailbericht is verzonden naar &quot;%1&quot;.&#xA;Volg de instructies in het e-mailbericht op en gebruik een PC om het wachtwoord te wijzigen." />
+  <string id="0x4CC124E8" src="Annuleer deze bewerking indien het e-mailadres niet geldig is." />
+  <string id="0xAFA4C918" src="In dit geval, heb een geldig e-mailadres klaar en contacteer de technische ondersteuning voor assistentie." />
+  <string id="0x128E2B03" src="" />
+  <string id="0xAF6D17F8" src="" />
+  <string id="0xAED623CB" src="주민등록상의 생년월일을 입력해 주십시오." />
+  <string id="0x77505F49" src="Voer informatie voor de account van de ouder of voogd (master-account) in." />
+  <string id="0x21FE7D2C" src="Voer een wachtwoord in en zorg ervoor dat het aan de volgende voorwaarden voldoet." />
+  <string id="msg_error_address_invalid" src="Je moet een geldig adres invoeren." />
+  <string id="msg_error_cannot_use_information" src="De informatie die je hebt ingevoerd kan niet worden gebruikt." />
+  <string id="0xEDDAFC59" src="선택된 국가/지역에서는 이 기기를 통해 신규 개정을 개설하실 수 없습니다.&#xA;PC에서 PlayStation™Network 공식 웹사이트를 통해 등록해 주십시오." />
+  <string id="0xD284CD71" src="De creditcard is niet langer geldig.&#xA;Gebruik een andere creditcard." />
+  <string id="msg_error_invalid_character" src="Je hebt een ongeldig karakter ingegeven." />
+  <string id="0xDDB985B6" src="De creditcardgegevens zijn niet geldig.&#xA;Controleer of je deze correct hebt ingevoerd." />
+  <string id="0xCF31F8FD" src="Je kunt geen Sony Entertainment Network-accounts meer koppelen met dit systeem." />
+  <string id="0x079BB341" src="Je kunt PlayStation™Network niet gebruiken met deze account.&#xA;Voor details, bezoek de volgende website op je PC.&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0xE214C7EA" src="De aanmeldings-ID die je hebt ingevoerd is niet voor een master-account." />
+  <string id="0x3031F7B0" src="Deze online-id wordt al gebruikt." />
+  <string id="0x1DDCA272" src="De land/regio-informatie voor de master-account en de sub-account moeten hetzelfde zijn." />
+  <string id="0x3498373E" src="Je kunt deze creditcardgegevens niet meer voor andere accounts gebruiken." />
+  <string id="0x72A0AEA5" src="De creditcardgegevens kunnen niet worden geüpdatet.&#xA;Controleer de opgeslagen informatie en de gebruiksstatus van je creditcard en probeer opnieuw over enkele dagen." />
+  <string id="msg_error_rrn_kr" src="" />
+  <string id="0x57C1B47D" src="Je kunt maximaal 6 sub-accounts koppelen aan 1 master-account." />
+  <string id="msg_error_wrong_email_address" src="De aanmeldings-id (e-mailadres) is incorrect." />
+  <string id="0x0DDF4EC9" src="De aanmeldings-id of het wachtwoord is incorrect." />
+  <string id="msg_female" src="Vrouwelijk" />
+  <string id="msg_first_name" src="Voornaam" />
+  <string id="msg_gender_optional" src="Geslacht (Optioneel)" />
+  <string id="0x2DAE2CCB" src="고객님이 입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot;은 연령(만 20세 이상, 만 16세 이상 만 20세 미만) 및 거주국가에 따라 계정 작성 절차를 구분하기 위한 것이며, 계정 작성이 완료되기 전까지는 수집 및 저장되지 않습니다.&#xA;입력하신 &quot;거주 국가/지역&quot;, &quot;언어&quot;, &quot;생년월일&quot; 및 이후 화면의 계정 작성 절차에서 입력하는 항목 중 &quot;(선택 사항)&quot;이라고 기재되어 있지 않은 모든 항목은 필수 입력 사항입니다. 만 16세 미만은 2011년 11월 20일부터 시행되는 &quot;청소년보호법&quot;(셧다운제도)에 따라 가입하실 수 없습니다." />
+  <string id="msg_health_warnings" src="Gezondheidswaarschuwing" />
+  <string id="msg_information_invisible" src="De informatie die je hier invoert is niet zichtbaar voor andere spelers." />
+  <string id="msg_language" src="Taal" />
+  <string id="msg_last_name" src="Achternaam" />
+  <string id="0xC0EFD95D" src="Als je je creditcard niet bij de hand hebt, kun je nog steeds deze account koppelen met dit systeem, maar dan moet je je factuurgegevens verwijderen. Je hebt de mogelijkheid om de factuurgegevens opnieuw op te slaan wanneer je een aankoop doet.&#xA;Wil je je factuurgegevens verwijderen?" />
+  <string id="msg_link_existing_account_info" src="Kies deze optie om een account te gebruiken die reeds gemaakt is met een ander apparaat." />
+  <string id="msg_lookup_postal_code_jp_kr" src="" />
+  <string id="0x65C951A3" src="Om PlayStation™Network met deze account te gebruiken dien je nadere informatie te verstrekken." />
+  <string id="0x51414B1B" src="Om PlayStation™Network met deze account te gebruiken dien je nadere informatie te verstrekken.&#xA;Maak het proces af met je ouder of voogd." />
+  <string id="msg_male" src="Mannelijk" />
+  <string id="msg_master_account" src="Master-account" />
+  <string id="msg_master_account_guide" src="Een houder van een master-account kan alle functies van PlayStation™Network gebruiken. Een master-account is voor gebruikers van %1 jaar of ouder." />
+  <string id="msg_master_account_required" src="Een master-account is vereist" />
+  <string id="msg_master_account_title" src="Master-account (voor volwassenen)" />
+  <string id="msg_mm" src="MM" />
+  <string id="0x55A2615E" src="" />
+  <string id="0x5D911318" src="Als je de Servicevoorwaarden / Gebruikersovereenkomst en Privacybeleid niet accepteert, kun je geen gebruik maken van PlayStation™Network.&#xA;&#xA;Wil je de aanmaak van de account annuleren?" />
+  <string id="msg_next" src="Volgende" />
+  <string id="0x39EAA48B" src="Ik heb mijn creditcard niet bij de hand" />
+  <string id="msg_no_hyphens_required" src="* Geen koppeltekens vereist" />
+  <string id="0xF4DC83C7" src="" />
+  <string id="msg_not_accept" src="Niet accepteren" />
+  <string id="msg_not_receive_notification" src="Nee" />
+  <string id="msg_note_to_parent" src="＜Melding aan ouder of voogd＞" />
+  <string id="msg_notices" src="＜Let op＞" />
+  <string id="0x8F322688" src="Als je [OK] selecteert op dit scherm, wordt een e-mailbericht verzonden naar &quot;%1&quot;.&#xA;Volg de instructies in het e-mailbericht op en gebruik een PC om het wachtwoord te wijzigen." />
+  <string id="msg_online_id" src="Online-id" />
+  <string id="msg_online_id_info" src="Je online-id is de naam die publiek wordt weergegeven in het PlayStation™Network. Deze wordt weergegeven wanneer je games online speelt en bij gebruik van andere online functies.&#xA;Lees aandachtig de volgende informatie en maak dan een online-id." />
+  <string id="msg_online_id_notice12" src="Voer tussen 3 en 16 karakters in." />
+  <string id="msg_online_id_notice2" src="Je kunt letters, cijfers, koppeltekens (-) en liggende streepjes (_) gebruiken." />
+  <string id="msg_online_id_notice3" src="Het eerste karakter moet een letter zijn." />
+  <string id="msg_online_id_notice4" src="Gebruik geen persoonlijke, identificeerbare informatie voor je online-id." />
+  <string id="msg_online_id_notice5" src="Je kunt je online-id niet wijzigen nadat het is aangemaakt." />
+  <string id="msg_online_id_notice6" src="De letters zijn niet hoofdlettergevoelig." />
+  <string id="msg_online_id_notice7" src="Gebruik je wachtwoord niet als online-id." />
+  <string id="msg_online_id_unavailable" src="De online-id die je invoert, kan niet worden gebruikt.&#xA;&#xA;Gelieve een andere online-id in te voeren." />
+  <string id="msg_optin" src="" />
+  <string id="0xFF627BE7" src="" />
+  <string id="msg_optin_jp" src="" />
+  <string id="msg_optin_scee" src="Sony Interactive Entertainment Europe Limited, onze filialen en bedrijven die voor ons werken, willen je graag op de hoogte houden omtrent een uitgebreide sortering van PlayStation®-producten en -services, alsmede speciale aanbiedingen, producten en services van geselecteerde partners. Indien je graag deze informatie per post en e-mail wilt ontvangen, klik dan hieronder op de desbetreffende vakjes." />
+  <string id="msg_optin_yes_psn" src="Ja, ik ben geïnteresseerd in het ontvangen van marketingmateriaal van Sony Interactive Entertainment." />
+  <string id="0x14E19884" src="" />
+  <string id="0x07E0C05F" src="" />
+  <string id="0x79A97571" src="" />
+  <string id="msg_optin_yes_psn_scee" src="Ja, ik ben geïnteresseerd om informatie te ontvangen omtrent PlayStation® producten en services." />
+  <string id="0x52FF29A9" src="" />
+  <string id="0xF77CE591" src="" />
+  <string id="msg_optin_yes_psnpartner_scee" src="Ja, ik ben geïnteresseerd om informatie te ontvangen van geselecteerde partners." />
+  <string id="0xE4A56C8B" src="" />
+  <string id="msg_other_notification" src="" />
+  <string id="msg_other_notification_scee" src="Marketinginformatie (Partners)" />
+  <string id="msg_password_reenter" src="Wachtwoord opnieuw invoeren" />
+  <string id="msg_pc_required" src="Een PC is vereist" />
+  <string id="0xABF7442F" src="http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0x5231C770" src="Naam" />
+  <string id="msg_postal_code" src="Postcode" />
+  <string id="msg_pp" src="Privacybeleid" />
+  <string id="0x7AE60324" src="Je account beschikt over opgeslagen factuurgegevens.&#xA;Houd je creditcard klaar zodat we de opgeslagen creditcardinformatie op je account kunnen bevestigen." />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_psn_information_pp_info" src="Je persoonlijke gegevens worden bijgehouden en gebruikt zoals beschreven in de voorwaarden van ons privacybeleid." />
+  <string id="msg_psn_notification" src="" />
+  <string id="0x9345433C" src="" />
+  <string id="msg_psn_notification_jp" src="" />
+  <string id="msg_psn_notification_kr" src="" />
+  <string id="msg_psn_notification_scee" src="Marketinginformatie (PlayStation®)" />
+  <string id="0xE28E2506" src="Het wachtwoord voor deze master-account is niet langer geldig.&#xA;Je moet je wachtwoord wijzigen." />
+  <string id="msg_pw_notice1" src="Voer tenminste acht karakters in." />
+  <string id="msg_pw_notice12_short" src="* Gebruik tenminste acht karakters bestaande uit letters en cijfers" />
+  <string id="msg_pw_notice2" src="Voer tenminste een letter en een cijfer in." />
+  <string id="msg_pw_notice3" src="Gebruik dezelfde letter of hetzelfde cijfer niet drie of meer keer achter elkaar." />
+  <string id="msg_pw_notice4" src="Je moet het wachtwoord tweemaal correct invullen." />
+  <string id="msg_pw_notice5" src="De letters zijn hoofdlettergevoelig." />
+  <string id="msg_pw_notice6" src="Gebruik niet je aanmeldings-ID (e-mailadres) of online-id." />
+  <string id="msg_pw_notice7" src="Gebruik geen wachtwoord dat je al gebruikt voor andere accounts en services." />
+  <string id="msg_receive_notification" src="Ja" />
+  <string id="msg_reenter_information" src="Er zijn fouten in de informatie die je hebt ingevoerd. Voer deze opnieuw in." />
+  <string id="msg_reenter_online_id_conditions" src="Voer het online-id opnieuw in en zorg dat het aan de volgende voorwaarden voldoet:" />
+  <string id="msg_reenter_pw_conditions" src="Voer je wachtwoord opnieuw in en zorg ervoor dat het aan de volgende voorwaarden voldoet:" />
+  <string id="msg_refresh_vb" src="Vernieuwen" />
+  <string id="0xC8515C03" src="Wil je proberen opnieuw te verbinden met PlayStation™Network?&#xA;Als je [Nee] kiest, zal het maken van je account worden geannuleerd." />
+  <string id="msg_rrn_kr" src="" />
+  <string id="msg_security_question_info" src="Deze informatie is nodig wanneer je je wachtwoord bent vergeten." />
+  <string id="msg_signin_id" src="Aanmeldings-ID" />
+  <string id="0x00835562" src="" />
+  <string id="0xA44AC362" src="Je kunt geen e-mailadres gebruiken dat al in gebruik is als aanmeldings-ID." />
+  <string id="0x2B5990C8" src="Een aanmeldings-ID (e-mailadres) is een ID dat nodig is om het PlayStation™Network te gebruiken." />
+  <string id="0xBC394C98" src="Je aanmeldings-ID (e-mailadres) is niet zichtbaar voor andere spelers." />
+  <string id="msg_signin_id_unavailable" src="Het aanmeldings-ID (e-mailadres) dat je hebt ingevoerd kan niet worden gebruikt.&#xA;Gelieve een ander e-mailadres in te voeren." />
+  <string id="msg_signin_information" src="Aanmeldingsinformatie" />
+  <string id="msg_software_usage_terms_scee" src="Voorwaarden voor softwaregebruik" />
+  <string id="0x98988AC0" src="" />
+  <string id="msg_state" src="Staat/Provincie" />
+  <string id="msg_state_hk" src="" />
+  <string id="msg_state_tw" src="" />
+  <string id="0x30DE7716" src="Je voldoet niet aan de toelatingseisen om een account te maken. Je hebt een ouder of voogd nodig die een account voor je kan maken." />
+  <string id="0xBBD1DFD4" src="" />
+  <string id="0xBF9A1DB7" src="Om een account voor je kind te maken (sub-account), moet je de persoonlijke gegevens van je kind opgeven. Sommige PlayStation™Network-services worden geleverd door partners, zoals speluitgevers. Als je kind deze services bezoekt, wordt de persoonlijke informatie doorgegeven aan deze bedrijven. Als je akkoord gaat met het doorgeven van de persoonlijke informatie van je kind, selecteer dan [Volgende] om verder te gaan." />
+  <string id="0x627B7B8B" src="Een bericht van het PlayStation™Network wordt naar het e-mailadres van de master-account verzonden. Volg de instructies in het bericht om een sub-account op een PC te maken." />
+  <string id="0x80F601A4" src="" />
+  <string id="0x57022B47" src="Je voldoet niet aan de toelatingseisen om een account te maken. Maak een account met je ouder of voogd." />
+  <string id="0x24EF2A85" src="" />
+  <string id="0xBD209AFA" src="Aankopen gedaan door de sub-account worden betaald met de portemonnee van de master-account." />
+  <string id="0xE105B700" src="Je kunt de instellingen aanpassen in [Sub-accountbeheer] voor de master-account om een maandelijkse bestedingslimiet voor een gekoppelde sub-account in te stellen." />
+  <string id="0xAAD9B38F" src="De servicevoorwaarden / gebruikersovereenkomst en privacybeleid gelden voor de sub-account." />
+  <string id="0x497E1F89" src="Een sub-account is een account voor een gebruiker die minderjarig is en niet aan de toelatingseisen voldoet. Een sub-account is gekoppeld aan de account (master-account) van een ouder of voogd." />
+  <string id="0x9D6A33ED" src="" />
+  <string id="0x293F1978" src="Wanneer een sub-account wordt gebruikt om iets aan te kopen, wordt de aankoop betaald met geld van de master-account portemonnee.&#xA;* De portemonnee is een online functie om aankopen te doen in de PlayStation®Store. Geld moet vooraf aan de portemonnee worden toegevoegd met een creditcard of een gelijksoortige manier. Alleen de houder van de master-account kan geld toevoegen aan de portemonnee." />
+  <string id="0xE1B6BC88" src="Sub-accounts worden beheerd door master-accounts. Je moet een master-account maken voor je een sub-account kunt maken." />
+  <string id="0x8C569C67" src="Een master-account kan gemaakt worden via een PS3™-systeem, een PC of een ander apparaat. Bezoek de volgende website om een master-account te maken op een PC:" />
+  <string id="msg_sub_account_title" src="Sub-account (voor kinderen)" />
+  <string id="msg_sub_guide1" src="Je moet eigenaar van een account voor een ouder of voogd (master-acount) zijn om een account voor een kind te maken (sub-account)." />
+  <string id="msg_sub_guide2" src="Met een master-account kun je de limieten voor het gebruik van gekoppelde PlayStation™Network sub-accounts aanpassen." />
+  <string id="msg_sub_guide3" src="Als je nog geen master-account hebt gemaakt, beëindig deze bewerking en maak eerst een master-account.&#xA;Als je al een master-account hebt, ga verder naar het volgende scherm." />
+  <string id="msg_sub_guide4" src="Na het invoeren van de informatie voor de master-account, door het volgen van de instructies op het scherm, wordt een bericht verzonden naar het e-mailadres van de master-account. Volg de instructies in het bericht om een sub-account op een PC te maken." />
+  <string id="msg_sub_guide5" src="Na het maken van een sub-account op een PC, ga naar het beginscherm van dit systeem en selecteer [Instellingen] &gt; [PlayStation™Network] &gt; [Inschrijven] &gt; [Gebruik een bestaande account] om de sub-account met dit systeem te koppelen." />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_thanks_variable_enjoy" src="Bedankt, %1!&#xA;&#xA;Welkom bij de onmetelijke PlayStation™Network-gemeenschap met toegang tot uitzonderlijke games, demo's en exclusieve content. Veel plezier!" />
+  <string id="msg_thanks_variable_enjoy2" src="Bedankt, %1!&#xA;&#xA;Een e-mailbericht is verzonden naar &quot;%2&quot;.&#xA;Volg de instructies in het bericht om het proces te voltooien.&#xA;&#xA;Welkom bij de onmetelijke PlayStation™Network-gemeenschap met toegang tot uitzonderlijke games, demo's en exclusieve content. Veel plezier!" />
+  <string id="msg_this_online_id_available" src="Deze online-id is beschikbaar." />
+  <string id="msg_tosua" src="Servicevoorwaarden en gebruikersovereenkomst" />
+  <string id="msg_tosua_abbreviated" src="Servicevoorwaarden" />
+  <string id="msg_tosua_pp" src="Servicevoorwaarden en gebruikersovereenkomst / Privacybeleid" />
+  <string id="0x5FF1D56C" src="Om PlayStation™Network met deze aanmeldings-ID (e-mailadres) te gebruiken dien je nadere informatie te verstrekken.&#xA;Meld je op je PC aan bij de volgende website en volg dan de instructies.&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="msg_use_existing_account" src="Gebruik een bestaande account" />
+  <string id="msg_user_information" src="Gebruikersinformatie" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_welcome_psn" src="Welkom bij PlayStation™Network!&#xA;Schrijf je in voor een PlayStation™Network-account om online games te spelen, game demo's te downloaden en nog veel meer. Je kunt je gratis inschrijven bij PlayStation™Network." />
+  <string id="msg_yyyy" src="JJJJ" />
+</stringset>

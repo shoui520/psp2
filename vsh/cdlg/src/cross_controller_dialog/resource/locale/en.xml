@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3F0957DC" src="A new version of the application is available.&#xA;Select [Cross-Controller] on the home screen and download the application to this system again." />
+  <string id="msg_cancel_vb" src="Cancel" />
+  <string id="msg_error_occurred" src="An error has occurred." />
+  <string id="msg_error_update_ps3" src="You must update the system software of the PS3™ system." />
+  <string id="msg_system_system_software_update_required" src="You must update the system software of this system." />
+  <string id="0x87C4F76C" src="You must update the following software on the PS3™ system." />
+  <string id="msg_update_system_software" src="Update System Software" />
+  <string id="msg_wait" src="Please wait..." />
+</stringset>

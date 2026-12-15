@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_download" src="Não foi possível fazer o download." />
+  <string id="0x1783055C" src="Agora você pode fazer o download do conteúdo do seu pedido de pré-venda." />
+  <string id="0x4352A51B" src="As informações de troféu foram sincronizadas com o servidor." />
+  <string id="0xA3417EFA" src="Foi feito upload dos dados salvos no armazenamento online." />
+</stringset>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_assign_buttons" src="Przypisz przyciski" />
+  <string id="msg_assign_buttons_info" src="Umożliwia skonfigurowanie przycisków tego systemu w układzie podobnym do kontrolera bezprzewodowego systemu PS3™." />
+  <string id="msg_assign_buttons_type1_info" src="Można używać przycisków tego systemu w sposób analogiczny do przycisków kontrolera PS3™." />
+  <string id="msg_assign_buttons_type2_info" src="Można używać przycisków tego systemu w sposób analogiczny do przycisków kontrolera PS3™. Można także używać przedstawionych tutaj kombinacji." />
+  <string id="msg_assign_buttons_type3_info" src="Można używać przycisków tego systemu w sposób analogiczny do przycisków kontrolera PS3™. Zamiast przycisków L2/R2/L3/R3 można używać tylnego panelu dotykowego." />
+  <string id="msg_back" src="Wstecz" />
+  <string id="msg_cancel_vb" src="Anuluj" />
+  <string id="msg_change_connected_ps3" src="Zmień podłączony system PS3™" />
+  <string id="msg_connect_via_internet" src="Połącz przez Internet" />
+  <string id="msg_connect_via_private_network" src="Połącz przez sieć prywatną" />
+  <string id="msg_do_not_display_again" src="Nie wyświetlaj ponownie" />
+  <string id="msg_error_connection_ps3_another_device" src="Nie można nawiązać połączenia z systemem PS3™.&#xA;Inne urządzenie w trybie gry zdalnej jest już połączone z systemem PS3™." />
+  <string id="msg_error_connection_ps3_remoteplay" src="Nie można nawiązać połączenia z systemem PS3™.&#xA;Sprawdź, czy w systemie PS3™ wybrano kolejno opcje [Sieć] &gt; [Gra zdalna]." />
+  <string id="msg_error_connection_ps3_signin" src="Nie można nawiązać połączenia z systemem PS3™.&#xA;Sprawdź, czy użytkownik jest wpisany w sieci PlayStation™Network w systemie PS3™ przy użyciu konta, które jest powiązane z tym systemem." />
+  <string id="msg_error_connection_ps3_signin_remoteplay" src="Nie można nawiązać połączenia z systemem PS3™.&#xA;Sprawdź, czy użytkownik jest wpisany w sieci PlayStation™Network w systemie PS3™ przy użyciu konta, które jest powiązane z tym systemem, a także czy w systemie PS3™ wybrano kolejno opcje [Sieć] &gt; [Gra zdalna]." />
+  <string id="msg_error_ps3_connect_timeout" src="Nie można nawiązać połączenia z systemem PS3™ w określonym czasie." />
+  <string id="msg_error_ps3_no_registration" src="Ten system nie jest zarejestrowany w systemie PS3™, z którym chcesz nawiązać połączenie.&#xA;Zarejestruj ponownie ten system w systemie PS3™, wybierając kolejno opcje [Ustawienia] &gt; [Zmień podłączony system PS3™]." />
+  <string id="0x7909D710" src="Nie można zarejestrować tego systemu.&#xA;Osiągnięto maksymalną liczbą urządzeń, które można zarejestrować w systemie PS3™." />
+  <string id="0x6FE8747C" src="Nie można zarejestrować tego systemu.&#xA;W systemie PS3™ przejdź do obszaru [Ustawienia] &gt; [Ustawienia gry zdalnej] &gt; [Zarejestruj urządzenie], sprawdź, czy wybrano wartość [System PS Vita], a następnie wprowadź prawidłowy numer." />
+  <string id="msg_error_remoteplay_terminated_ps3" src="Połączenie gry zdalnej zostało przerwane przez system PS3™." />
+  <string id="msg_error_update_ps3" src="Należy zaktualizować oprogramowanie systemu PS3™." />
+  <string id="msg_image_quality" src="Jakość obrazu" />
+  <string id="msg_image_quality_info" src="Umożliwia ustawienie jakości obrazu. Jeśli zwiększysz jakość obrazu, w niektórych środowiskach sieciowych mogą nastąpić opóźnienia w odtwarzaniu dźwięku i obrazu." />
+  <string id="msg_minus1" src="-1" />
+  <string id="msg_next" src="Dalej" />
+  <string id="msg_no" src="Nie" />
+  <string id="msg_nrml" src="Normalne" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_plus1" src="+1" />
+  <string id="msg_register_vb" src="Zarejestruj" />
+  <string id="msg_registered_remoteplay_preparation_private" src="Rejestracja ukończona.&#xA;&#xA;Przed rozpoczęciem gry zdalnej w systemie PS3™ wybierz kolejno opcje [Sieć] &gt; [Gra zdalna]." />
+  <string id="0x422319B9" src="Zarejestrowano w:" />
+  <string id="msg_registering" src="Rejestrowanie...&#xA;Czekaj." />
+  <string id="msg_remoteplay_connection_method_select" src="Wybierz sposób nawiązywania połączenia w trybie gry zdalnej." />
+  <string id="msg_remoteplay_enter_number" src="Aby się zarejestrować, w następującym polu wprowadź liczbę wyświetlaną na ekranie systemu PS3™." />
+  <string id="0x82475C8B" src="Gra zdalna to funkcja umożliwiająca granie na systemie PS3™ z dowolnej lokalizacji przy użyciu tego systemu." />
+  <string id="msg_remoteplay_need_registration_ps3_preperation" src="W tym celu należy najpierw zarejestrować ten system w systemie PS3™.&#xA;W systemie PS3™ wybierz kolejno opcje [Ustawienia] &gt; [Ustawienia gry zdalnej] &gt; [Zarejestruj urządzenie] &gt; [System PS Vita]." />
+  <string id="0x96381593" src="Podczas gry zdalnej należy używać przycisków tego systemu." />
+  <string id="msg_remoteplay_preparation_internet" src="Aby skorzystać z funkcji gry zdalnej, w systemie PS3™ należy wpisać się do sieci PlayStation™Network, używając konta, które jest powiązane z tym systemem.&#xA;Ponadto w systemie PS3™ należy wybrać kolejno opcje [Sieć] &gt; [Gra zdalna].&#xA;&#xA;Jeśli opcja [Ustawienia] &gt; [Ustawienia gry zdalnej] &gt; [Zdalne uruchamianie] w systemie PS3™ została ustawiona na [Wł.], połączenie może zostać nawiązane nawet, gdy system PS3™ jest wyłączony." />
+  <string id="msg_remoteplay_preparation_private" src="Aby skorzystać z funkcji gry zdalnej, w systemie PS3™ należy wybrać kolejno opcje [Sieć] &gt; [Gra zdalna].&#xA;&#xA;Jeśli w systemie PS3™ opcja [Ustawienia] &gt; [Ustawienia gry zdalnej] &gt; [Zdalne uruchamianie] została ustawiona na [Wł.], system może nawiązać połączenie nawet przy wyłączonym systemie PS3™." />
+  <string id="msg_remoteplay_ps3_preparation_overwrite" src="W systemie PS3™, z którym chcesz nawiązać połączenie, wybierz kolejno opcje [Ustawienia] &gt; [Ustawienia gry zdalnej] &gt; [Zarejestruj urządzenie] &gt; [System PS Vita]." />
+  <string id="0x92C46A49" src="Przycisk ten działa w taki sam sposób, jak przycisk PS na kontrolerze bezprzewodowym systemu PS3™." />
+  <string id="msg_restore_application_settings_conf" src="Zostaną przywrócone wartości domyślne ustawień tej aplikacji.&#xA;Czy na pewno chcesz kontynuować?" />
+  <string id="msg_restore_application_settings_info" src="Jeśli przywrócisz ustawienia, zostaną przywrócone wartości domyślne tej aplikacji." />
+  <string id="msg_restore_settings" src="Przywróć ustawienia" />
+  <string id="msg_restore_system" src="Przywróć system" />
+  <string id="msg_restore_system_info" src="Jeśli przywrócisz system, zostaną przywrócone wartości domyślne ustawień, a wszystkie dane przechowywane w pamięci masowej systemu zostaną usunięte." />
+  <string id="msg_restore_vb" src="Przywróć" />
+  <string id="msg_restored" src="Przywracanie ukończone." />
+  <string id="msg_settings" src="Ustawienia" />
+  <string id="msg_system_system_software_update_required" src="Należy zaktualizować oprogramowanie tego systemu." />
+  <string id="msg_type" src="Typ" />
+  <string id="msg_update_system_software" src="Aktualizuj oprogramowanie systemu" />
+  <string id="msg_wait" src="Czekaj..." />
+  <string id="msg_yes" src="Tak" />
+</stringset>

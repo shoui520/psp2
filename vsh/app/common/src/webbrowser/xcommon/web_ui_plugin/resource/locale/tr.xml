@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application" src="Uygulama" />
+  <string id="0xC3906886" src="Bu sistem, mobil ağ kullanılarak bağlandı.&#xA;Büyük içerik indirmek için Wi-Fi kullanmanız önerilir." />
+  <string id="0xF6F43670" src="İndirmenin ilerleyişini kontrol etmek için PS düğmesine basın ve ardından ekranın sağ üst köşesindeki bildirim göstergesine dokunun." />
+  <string id="msg_download_vb" src="İndir" />
+  <string id="msg_downloading" src="İndiriliyor..." />
+  <string id="0x162E8F16" src="İndirilemedi.&#xA;Şu anda başka içerik indiremezsiniz. Lütfen biraz bekleyin ve indirmeyi tekrar deneyin." />
+  <string id="0x14CAE26F" src="İndirilemedi.&#xA;Hafıza kartında yeterli boş alan yok. Hafıza kartında en az %1 boş alan oluşturun ve ardından tekrar indirmeyi deneyin." />
+  <string id="0xD86752E2" src="İndirilemedi.&#xA;Bir hafıza kartı takın ve indirmeyi tekrar deneyin." />
+  <string id="0xD09E6F9D" src="İndirilemedi.&#xA;Bu içeriği indirmek için Wi-Fi bağlantısı gerekir." />
+  <string id="msg_error_low_system_memory" src="Sistem hafızası düşük." />
+  <string id="msg_error_save_content_db_over" src="[%1] uygulamasına daha fazla içerik öğesi kaydedemezsiniz." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="%1 veya daha büyük boyuttaki içerikleri yüklemek için Wi-Fi bağlantısı gerekir." />
+  <string id="msg_mc_full" src="Hafıza kartında yeterli boş alan yok." />
+  <string id="msg_music" src="Müzik" />
+  <string id="msg_name" src="Ad" />
+  <string id="0xB7548437" src="Bu sistem kullanılarak indirilemiyor." />
+  <string id="msg_photos" src="Fotoğraflar" />
+  <string id="0xDBF9FEB4" src="Wi-Fi kullanarak bağlandığınızda %1 veya daha büyük boyuttaki içerikler otomatik olarak indirilmeye başlanır." />
+  <string id="0xE27ED614" src="Kaydet" />
+  <string id="msg_size" src="Boyut" />
+  <string id="msg_unknown" src="Bilinmiyor" />
+  <string id="msg_videos" src="Videolar" />
+</stringset>

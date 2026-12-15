@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB44F45FD" src="Spillerkompatibilitet" />
+  <string id="0x2127C128" src="Oppdagelsene dine så langt:" />
+  <string id="0x3FCD675F" src="Antall møter:" />
+  <string id="0xCF1A4775" src="Godt likt-rangering" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x95FCD201" src="Online-ID-en din er for øyeblikket ikke offentlig. &#xA;&#xA;Hvis du setter online-ID-en din til offentlig, kan du finne spillgodsaker og andre spillere i nærheten.&#xA;Du kan velge å gjøre online-ID-en din offentlig under innstillingene i &quot;near&quot;." />
+  <string id="0xE7FB7E8B" src="-" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="Posisjon sist møtt:" />
+  <string id="0x07D242F6" src="Posisjon på %1" />
+  <string id="msg_near_mile" src="mile" />
+  <string id="msg_near_miles" src="miles" />
+  <string id="0x6F56903F" src="gang" />
+  <string id="0xABB3B545" src="Spillogg" />
+  <string id="msg_near_recently_visited_locations" src="Steder du har besøkt nylig." />
+  <string id="0x4302EB8F" src="ganger" />
+</stringset>

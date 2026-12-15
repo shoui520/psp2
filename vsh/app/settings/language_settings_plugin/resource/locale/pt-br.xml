@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_add_edit_term" src="Adicionar/editar verbete" />
+  <string id="msg_add_term" src="Adicionar verbete" />
+  <string id="msg_auto_caps" src="Usar maiúscula automaticamente" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xD9C87BDD" src="O sistema fechará todos os aplicativos que estão sendo usados para incorporar as alterações às suas configurações.&#xA;Deseja continuar?" />
+  <string id="msg_clear_all" src="Limpar tudo" />
+  <string id="msg_delete_term_conf" src="Os verbetes selecionados serão excluídos." />
+  <string id="0xDF0385D6" src="Insira pelo menos 2 letras." />
+  <string id="0x55820903" src="Não foi possível excluir alguns verbetes." />
+  <string id="0x8C66164B" src="Não há nenhum verbete." />
+  <string id="0x95984587" src="Não é possível adicionar mais verbetes." />
+  <string id="0xA63FA44B" src="[よみ]にはひらがなだけが登録できます。" />
+  <string id="msg_input_languages" src="Idiomas de entrada" />
+  <string id="msg_keyboards_add_terms" src="Teclados / adicionar verbetes" />
+  <string id="msg_keyboards_add_terms_info" src="Escolha o idioma (teclado) a ser usado para digitar texto. Você também pode adicionar verbetes usados com frequência ao dicionário.&#xA;* Em alguns idiomas, não é possível adicionar verbetes." />
+  <string id="msg_language" src="Idioma" />
+  <string id="msg_language_cn_s" src="Chinês - simplificado" />
+  <string id="msg_language_cn_t_hongkong" src="Chinês - tradicional (Hong Kong)" />
+  <string id="msg_language_cn_t_taiwan" src="Chinês - tradicional (Taiwan)" />
+  <string id="msg_language_de" src="Alemão" />
+  <string id="msg_language_dk" src="Dinamarquês" />
+  <string id="msg_language_en_uk" src="Inglês (Reino Unido)" />
+  <string id="msg_language_en_us" src="Inglês (Estados Unidos)" />
+  <string id="msg_language_es" src="Espanhol" />
+  <string id="msg_language_fi" src="Finlandês" />
+  <string id="msg_language_fr" src="Francês" />
+  <string id="msg_language_it" src="Italiano" />
+  <string id="msg_language_jp" src="Japonês" />
+  <string id="msg_language_kr" src="Coreano" />
+  <string id="msg_language_nl" src="Holandês" />
+  <string id="msg_language_no" src="Norueguês" />
+  <string id="msg_language_pl" src="Polaco" />
+  <string id="msg_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_language_ru" src="Russo" />
+  <string id="msg_language_se" src="Sueco" />
+  <string id="msg_language_tr" src="Turco" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_predictive_text_entry" src="Entrada de texto preditivo" />
+  <string id="msg_standard_qwerty" src="Padrão (QWERTY)" />
+  <string id="msg_system_language" src="Idioma do sistema" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tango" src="単語" />
+  <string id="msg_yomi" src="よみ" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

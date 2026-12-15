@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="Po %1 min" />
+  <string id="msg_automatic" src="Automatyczne" />
+  <string id="msg_automatic_recommended" src="Automatyczny (zalecane)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="Umożliwia ograniczenie maksymalnej głośności dźwięku w słuchawkach. Pozwala to uniknąć sytuacji, w której dźwięk ze słuchawek będzie wydobywać się na zewnątrz, a także umożliwia uniknięcie zagrożeń wynikających z niedocierania do użytkownika dźwięków otoczenia." />
+  <string id="0x081156BE" src="Opcja [AVLS] zostanie wyłączona.&#xA;Aby zapobiec potencjalnemu uszkodzeniu słuchu, nie należy słuchać przez dłuższy czas przy wysokim poziomie głośności. Po %1 godz. odtwarzania dźwięku opcja [AVLS] zostanie automatycznie włączona." />
+  <string id="msg_brightness" src="Jasność" />
+  <string id="0xD9C87BDD" src="System zamknie wszystkie używane aplikacje w celu zastosowania zmian ustawień.&#xA;Czy chcesz kontynuować?" />
+  <string id="msg_display_area_settings" src="Ustawienia obszaru wyświetlania" />
+  <string id="msg_display_area_settings_guide" src="Ekrany z tego systemu będą wyświetlane w ograniczonym obszarze.&#xA;&#xA;Dopasuj obszar do ekranu telewizora." />
+  <string id="msg_enter" src="Wejście" />
+  <string id="msg_full_rgb" src="Pełny" />
+  <string id="msg_limited" src="Ograniczony" />
+  <string id="msg_mute_automatically" src="Wycisz automatycznie" />
+  <string id="msg_mute_automatically_info" src="Wycisz dźwięk z głośników tego systemu po odłączeniu słuchawek od gniazda słuchawek. Aby wyłączyć wyciszenie dźwięku, naciśnij przycisk VOL." />
+  <string id="msg_off" src="Wył." />
+  <string id="msg_resolution" src="Rozdzielczość" />
+  <string id="msg_rgb_range" src="Zakres RGB" />
+  <string id="msg_rgb_range_info" src="Ustaw zakres RGB. Zmień go jedynie, jeśli używasz urządzenia HDMI, które nie wysyła prawidłowych informacji o zakresie RGB." />
+  <string id="0xEBC1859B" src="Pomniejsz" />
+  <string id="0x496E7D63" src="Powiększ" />
+  <string id="msg_sound_display" src="Dźwięk i ekran" />
+  <string id="msg_start_screensaver" src="Uruchom wygaszacz ekranu" />
+  <string id="msg_system_music" src="Muzyka w systemie" />
+</stringset>

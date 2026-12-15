@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_add_edit_term" src="Aggiungi/modifica termine" />
+  <string id="msg_add_term" src="Aggiungi termine" />
+  <string id="msg_auto_caps" src="Uso automatico delle maiuscole" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xD9C87BDD" src="Il sistema chiuderà tutte le applicazioni in uso per rispecchiare le modifiche apportate alle impostazioni.&#xA;Vuoi continuare?" />
+  <string id="msg_clear_all" src="Cancella tutto" />
+  <string id="msg_delete_term_conf" src="I termini selezionati saranno eliminati." />
+  <string id="0xDF0385D6" src="Inserisci almeno 2 lettere." />
+  <string id="0x55820903" src="Impossibile eliminare dei termini." />
+  <string id="0x8C66164B" src="Non ci sono termini." />
+  <string id="0x95984587" src="Impossibile aggiungere altri termini." />
+  <string id="0xA63FA44B" src="[よみ]にはひらがなだけが登録できます。" />
+  <string id="msg_input_languages" src="Lingue di immissione dati" />
+  <string id="msg_keyboards_add_terms" src="Tastiere/aggiungi termini" />
+  <string id="msg_keyboards_add_terms_info" src="Scegli la lingua (tastiera) da usare per l'immissione del testo. Puoi anche aggiungere al vocabolario le parole usate di frequente.&#xA;* Non puoi aggiungere parole per alcune lingue." />
+  <string id="msg_language" src="Lingua" />
+  <string id="msg_language_cn_s" src="Cinese - semplificato" />
+  <string id="msg_language_cn_t_hongkong" src="Cinese - tradizionale (Hong Kong)" />
+  <string id="msg_language_cn_t_taiwan" src="Cinese - tradizionale (Taiwan)" />
+  <string id="msg_language_de" src="Tedesco" />
+  <string id="msg_language_dk" src="Danese" />
+  <string id="msg_language_en_uk" src="Inglese (Regno Unito)" />
+  <string id="msg_language_en_us" src="Inglese (Stati Uniti)" />
+  <string id="msg_language_es" src="Spagnolo" />
+  <string id="msg_language_fi" src="Finlandese" />
+  <string id="msg_language_fr" src="Francese" />
+  <string id="msg_language_it" src="Italiano" />
+  <string id="msg_language_jp" src="Giapponese" />
+  <string id="msg_language_kr" src="Coreano" />
+  <string id="msg_language_nl" src="Olandese" />
+  <string id="msg_language_no" src="Norvegese" />
+  <string id="msg_language_pl" src="Polacco" />
+  <string id="msg_language_pt_br" src="Portoghese (Brasile)" />
+  <string id="msg_language_pt_pt" src="Portoghese (Portogallo)" />
+  <string id="msg_language_ru" src="Russo" />
+  <string id="msg_language_se" src="Svedese" />
+  <string id="msg_language_tr" src="Turco" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_predictive_text_entry" src="Inserimento testo intelligente" />
+  <string id="msg_standard_qwerty" src="Standard (QWERTY)" />
+  <string id="msg_system_language" src="Lingua del sistema" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tango" src="単語" />
+  <string id="msg_yomi" src="よみ" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

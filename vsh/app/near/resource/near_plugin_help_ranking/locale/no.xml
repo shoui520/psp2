@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hjelp" />
+  <string id="msg_near_check_mark" src="Hakemerke" />
+  <string id="0xF94F303E" src="&quot;!&quot;-ikon" />
+  <string id="0x3F4EEDC6" src="Vennetabell" />
+  <string id="msg_near_game_icon" src="Spill-ikon" />
+  <string id="msg_near_heart_mark" src="Hjerte-ikon" />
+  <string id="0x94F8FAC5" src="Vises ved siden av spill du har." />
+  <string id="0x8E508330" src="Vises ved siden av spill du har oppdaget for første gang." />
+  <string id="0xDD88C089" src="En liste som viser deg hvilke spill vennene dine spiller." />
+  <string id="0x79CB3FA4" src="Trykk for å se på Spillernes oppfatning-skjermen." />
+  <string id="0x6191C5C1" src="Vises ved siden av spill med høy Godt likt-rangering." />
+  <string id="0xFEA5A8E2" src="En liste som viser hvilke spill som blir spilt på bestemte steder som vises med Rundt omkring-radaren." />
+  <string id="0xD858E0CD" src="Trykk for å få opp en liste over venner som spiller spillet." />
+  <string id="0xA7536C22" src="En liste som viser hvilke spill som ble spilt på steder du har vært." />
+  <string id="0x41997C70" src="Trykk for å sortere spillene etter hvor godt likt de er." />
+  <string id="0x8184DBD5" src="Trykk for å sortere spillene i rekkefølge etter hvor mange som spiller dem." />
+  <string id="0x2E76C2BC" src="Trykk for å sortere spillene i rekkefølge etter hvor mange venner som spiller dem." />
+  <string id="0x4E1BE289" src="Vises ved siden av spill der antall spillere har økt dramatisk." />
+  <string id="0x3F408157" src="Vises ved siden av spill som har gått opp i rangering." />
+  <string id="0x0F0966E7" src="Venner som spiller" />
+  <string id="msg_near_sort_by_buzz_rating" src="Sorter etter Godt likt-rangering" />
+  <string id="0xB600331C" src="Sorter etter popularitet" />
+  <string id="0xA8555522" src="Sorter etter antall venner som spiller" />
+  <string id="0x7DED3C32" src="Lokal tabell" />
+  <string id="0x23E569EF" src="Rundt omkring-tabell" />
+  <string id="0x243F4F8D" src="Opp-ikon" />
+</stringset>

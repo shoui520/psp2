@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_compare_trophies" src="比较奖杯" />
+  <string id="msg_compare_trophies_info" src="可以比较您和其它玩家的奖杯。&#xA;请进入[朋友]或[一起游玩的历史记录]选择玩家，比较一下奖杯吧。" />
+  <string id="0x3049C89F" src="无法连接服务器。&#xA;将显示保存在本主机上的奖杯信息。可保存于本主机的奖杯信息有限。建议定期与服务器同步。" />
+  <string id="msg_connect_to_network" src="连接网络" />
+  <string id="msg_details" src="详细信息" />
+  <string id="msg_do_not_compare" src="不比较" />
+  <string id="msg_earned" src="获得日期" />
+  <string id="0xBC2AEDB6" src="获得日期 (%1)" />
+  <string id="0x2B35BA50" src="若要使用此功能，需先连接网络。" />
+  <string id="msg_format" src="格式" />
+  <string id="msg_friends" src="朋友" />
+  <string id="msg_hint" src="提示" />
+  <string id="msg_name" src="名称" />
+  <string id="0x6B60E9D1" src="找不到奖杯。&#xA;您可通过游玩支持奖杯功能的应用程序获得奖杯。" />
+  <string id="msg_not_earned" src="未获得" />
+  <string id="msg_original" src="原始" />
+  <string id="msg_privacy_settings" src="隐私设定" />
+  <string id="msg_rarity" src="珍贵度" />
+  <string id="msg_refresh_vb" src="刷新" />
+  <string id="msg_shared_play_history" src="一起游玩的历史记录" />
+  <string id="0x894CC4FE" src="公开此游戏的奖杯" />
+  <string id="0xF0FA389F" src="若请用此设定，您设定范围内的玩家即可看见此应用程序的奖杯。&#xA;进入主画面选择[设定] &gt; [PlayStation™Network] &gt; [隐私设定]后可设定公开范围。" />
+  <string id="msg_sort" src="排列" />
+  <string id="0xFE3B7B44" src="奖杯信息正在与服务器同步…" />
+  <string id="msg_trophies" src="奖杯数" />
+  <string id="msg_trophy_grade" src="Grade（等级）" />
+  <string id="msg_trophy_progress" src="达成率" />
+  <string id="0xC28A6974" src="达成率 (%1)" />
+  <string id="0xFDF2F069" src="极为珍贵" />
+  <string id="0xB7122621" src="非常珍贵" />
+  <string id="0x53BDEA68" src="珍贵" />
+  <string id="0x6A401E17" src="一般" />
+  <string id="msg_updated" src="升级日期" />
+  <string id="msg_value_none" src="-" />
+</stringset>

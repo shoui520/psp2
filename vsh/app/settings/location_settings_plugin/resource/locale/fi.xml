@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x10601D30" src="Sijaintitietojen käyttöä ei sallita ikärajoitusten vuoksi." />
+  <string id="0x5AAF0082" src="Sijaintitietojen käyttäminen ei ole sallittua maassasi/alueellasi." />
+  <string id="0xE1FE3C09" src="Sijaintitietojen käyttöä ei sallita lapsilukkoasetusten vuoksi." />
+  <string id="msg_location_data" src="Sijaintitiedot" />
+  <string id="msg_location_data_info" src="Jos otat tämän asetuksen käyttöön, sallit sijaintitietojen käytön valituissa sovelluksissa. Sijaintitiedot saadaan GPS- tai Wi-Fi-tukiasemista ja matkapuhelinverkon tukiasemista." />
+  <string id="msg_location_data_info_wifi" src="Jos otat tämän asetuksen käyttöön, sallit sijaintitietojen käytön valituissa sovelluksissa. Sijaintitiedot saadaan Wi-Fi-tukiasemista." />
+  <string id="msg_use_location_data" src="Käytä sijaintitietoja" />
+</stringset>

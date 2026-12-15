@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_forgot_your_passcode" src="¿Olvidaste tu clave?" />
+  <string id="msg_restore_system" src="Restaurar el sistema" />
+  <string id="msg_restore_system_conf" src="Los siguientes ajustes volverán a sus valores predeterminados y se eliminarán los datos del almacenamiento del sistema.&#xA;¿Seguro que quieres continuar?" />
+  <string id="msg_restored_restart_system" src="Restauración completada.&#xA;El sistema se reiniciará." />
+  <string id="msg_restoring_notice" src="Restaurando...&#xA;No apagues el sistema." />
+  <string id="0x2EFA0C22" src="Si olvidas tu clave, tendrás que restaurar el sistema para desbloquear la pantalla." />
+  <string id="0xAD2E8AB4" src="No se ha podido desbloquear la pantalla.&#xA;Por favor, inténtalo más tarde." />
+</stringset>

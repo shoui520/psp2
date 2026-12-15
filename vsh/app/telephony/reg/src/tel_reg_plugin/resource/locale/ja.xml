@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_apn" src="APN" />
+  <string id="msg_back" src="戻る" />
+  <string id="msg_canceling" src="キャンセル中です...&#xA;しばらくお待ちください。" />
+  <string id="msg_close_vb" src="閉じる" />
+  <string id="0x18CED72C" src="オペレーターのWebサイトに接続する" />
+  <string id="0x8847DEB2" src="ご契約の確認・変更サイトへ接続" />
+  <string id="0xE98E892B" src="AT&amp;TのWebサイトへ" />
+  <string id="0xCBB24A2C" src="RogersのWebサイトへ" />
+  <string id="0x577EE702" src="オペレーターのWebサイトに接続するために、接続中のネットワークを切断します。&#xA;よろしいですか？" />
+  <string id="0x27BB2147" src="オペレーターのWebサイトに接続中です..." />
+  <string id="msg_enter_pin" src="PINを入力してください。" />
+  <string id="0xFBFBA8E3" src="このアプリケーションは現在本機に入っているSIMカードには対応していません。&#xA;このSIMカードをご利用になるには、ホーム画面で[設定] &gt; [ネットワーク] &gt; [モバイルネットワーク設定] &gt; [APN設定] &gt; [手動で設定する]を選んで、必要な項目を入力してください。" />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="PINのロックを解除できませんでした。&#xA;ご利用のモバイルネットワークオペレーターにお問い合わせください。" />
+  <string id="0x93F3312B" src="オペレーターのWebサイトに接続できませんでした。&#xA;更新期間が過ぎて、プリペイドデータプランが解約されている可能性があります。詳しくはパソコンでオペレーターのWebサイトをご確認ください。" />
+  <string id="0x67BF8B17" src="[モバイルネットワーク]がオフになっています。" />
+  <string id="0x55BE9BF7" src="アクセスポイントが見つかりませんでした。" />
+  <string id="0xA48B2F66" src="SIMカードが入っていません。&#xA;モバイルネットワークを使用するためには、本機の電源を切ってSIMカードを入れてから、本機を再起動してください。" />
+  <string id="msg_error_pin_incorrect" src="PINが間違っています。&#xA;入力し直してください。" />
+  <string id="msg_error_pin_locked_need_puk" src="PINがロックされました。&#xA;ロックを解除するには、PINロック解除キー(PUK)の入力が必要です。" />
+  <string id="0xF46A65A9" src="モバイルネットワークをご利用になるための準備ができませんでした。&#xA;モバイルネットワークの電波の届く場所で、もう一度試してください。" />
+  <string id="0xB903A54A" src="本機に対応していないSIMカードが入っています。&#xA;&#xA;モバイルネットワークを使用するためには、本機の電源を切って対応しているSIMカードを入れてから、本機を再起動してください。" />
+  <string id="0x8EB94336" src="ご利用通信" />
+  <string id="0x3EA0154A" src="モバイルネットワークのご利用手続きはあとでもできます。" />
+  <string id="0x44D0F983" src="モバイルネットワークのご利用手続きのために、モバイルネットワークオペレーターのWebサイトに接続しますか？" />
+  <string id="0x3E4CE1D1" src="あなたのPlayStation®Vitaでは、AT&amp;T Mobile Broadband Networkで、PlayStation™Networkにアクセスしたり、ゲームをより楽しくしたり、インターネットを見たりできます。&#xA;今すぐAT&amp;T Mobile Broadbandサービスに申し込みますか？" />
+  <string id="0x33D0B25C" src="ご利用になるモバイルネットワークのアクセスポイント名(APN)を選んでください。" />
+  <string id="0x79356603" src="接続する" />
+  <string id="0xAF425C05" src="接続しない" />
+  <string id="0xFCAF8766" src="あとで申し込む / すでにプランに加入している" />
+  <string id="0x906A9696" src="今すぐ申し込む" />
+  <string id="msg_moperau_flat_jp" src="mopera U(定額)" />
+  <string id="0x211FF518" src="モバイルネットワークオペレーターのWebサイトに接続して、モバイルネットワークのご利用状況や、契約内容の確認・変更ができます。" />
+  <string id="0xDF03EE7C" src="AT&amp;TのWebサイトに接続して、AT&amp;TのDataConnect Passセッションへのお申し込みや、料金プランの詳細のご確認ができます。" />
+  <string id="0xEC186A3B" src="接続しよう。&#xA;Rogersの接続を本機で有効にしてください。" />
+  <string id="0xE7AABE22" src="モバイルネットワークオペレーター" />
+  <string id="msg_next" src="次へ" />
+  <string id="msg_power_off" src="電源を切る" />
+  <string id="msg_prepaid_hs_jp" src="プリペイド(FOMAハイスピード)" />
+  <string id="msg_prepaid_jp" src="プリペイド" />
+  <string id="0x87EC1EB4" src="あなたのPlayStation®Vitaでは、モバイルネットワークを使ったデータ通信ができます。&#xA;PS Vitaのモバイルネットワーク機能を有効にするには、[次へ]を選んでください。" />
+  <string id="0xB4C8C319" src="あなたのPlayStation®Vitaでは、モバイルネットワークを使ったデータ通信ができます。&#xA;モバイルネットワークをご利用になるための準備中です..." />
+  <string id="msg_set_later" src="あとで設定する" />
+  <string id="0x35F4C5F6" src="モバイルネットワークが有効になるまで、数分かかることがあります。&#xA;しばらくしてからモバイルネットワークをご利用ください。" />
+  <string id="msg_times_left_variable" src="残り回数: %1" />
+  <string id="msg_unknown" src="不明" />
+</stringset>

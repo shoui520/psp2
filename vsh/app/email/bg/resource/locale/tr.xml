@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_notification_new_message" src="Yeni mesajlarınız var." />
+  <string id="msg_unread_message_one" src="1 okunmamış mesajınız var." />
+  <string id="msg_unread_message_variable" src="%1 okunmamış mesajınız var." />
+</stringset>

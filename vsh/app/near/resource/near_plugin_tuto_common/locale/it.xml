@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Indietro" />
+  <string id="0x1BE5079B" src=" Pulsante Aggiorna" />
+  <string id="msg_near_skip" src="Salta" />
+  <string id="0x2C2620C3" src="Questa classifica mostra a cosa hanno giocato gli altri giocatori nella tua area." />
+  <string id="0x5E348B3E" src="Tocca per vedere informazioni sul gioco." />
+  <string id="0xF97FC646" src="Questa è la classifica dei giochi più popolari nelle aree che hai visitato." />
+  <string id="0x1B5870E1" src="Qui puoi vedere gli oggetti di gioco che hai trovato." />
+  <string id="0x6DA59F38" src="Condividi il tuo ID online e tocca il pulsante Aggiorna di  per scoprire oggetti di gioco." />
+  <string id="0x3CA49D44" src="Trovare oggetti di gioco" />
+  <string id="0xB323C1DC" src="Guarda gli oggetti di gioco che hai trovato." />
+  <string id="0x263BD6D3" src="Blocca gli oggetti di gioco che desideri conservare per evitare che vengano eliminati automaticamente quando esaurisci lo spazio." />
+  <string id="0x9D4792F6" src="Pulsante Blocca" />
+  <string id="0x9B6661CD" src="Tocca per scaricare oggetti di gioco" />
+  <string id="0xE57FE17D" src="Al termine dello scaricamento, potrai avviare il gioco." />
+  <string id="0xAE26EB50" src="Avvia il gioco" />
+  <string id="0xAA44D250" src="Leggi le informazioni sui giochi che ti interessano in PlayStation®Store" />
+  <string id="0xF1FBF74F" src="Vai a PlayStation®Store" />
+  <string id="0xEE99288D" src="Quando avvii &quot;near&quot; per la prima volta, verrà visualizzato un tutorial. Premi Salta se non desideri leggerlo." />
+  <string id="0x351D12AE" src="Istruzioni sull'uso di &quot;near&quot;" />
+  <string id="0x0EB630B5" src="Premi il pulsante Aggiorna di  per vedere i profili dei giocatori vicini e trovare e caricare oggetti di gioco." />
+  <string id="0x51559ADB" src="Prova ora: tocca il pulsante Aggiorna di !" />
+  <string id="0x9D91EB61" src="Gli oggetti di gioco che trovi in &quot;near&quot; sono memorizzati in Scoperte. Tocca questo pulsante per vederli. " />
+  <string id="0xB072E062" src="Non hai ancora trovato alcun oggetto di gioco. Condividi il tuo ID online ed esegui un aggiornamento per iniziare la ricerca e il caricamento degli oggetti di gioco." />
+  <string id="0x01DF75BC" src="Condividi il tuo ID online!" />
+  <string id="0xA1D751A8" src="Per condividere il tuo ID online, tocca qui e vai in [Impostazioni &gt; Impostazioni condivisione &gt; Condividi ID online]" />
+  <string id="0xB3F83351" src="In Cronologia viaggi puoi vedere informazioni sulle posizioni che hai visitato." />
+  <string id="0x85D07688" src="Tocca per scoprire i giocatori e i giochi nelle vicinanze." />
+  <string id="0xD4A71F94" src="In &quot;near&quot; puoi valutare i giochi a cui hai giocato usando le emoticon e vedere quali emoticon hanno scelto gli altri giocatori." />
+  <string id="0xD462BFC7" src="Condividi il tuo ID online per vedere cosa pensano dei vari giochi gli altri giocatori." />
+  <string id="0x7C8E0033" src="Guarda cosa ne pensano gli altri." />
+  <string id="0x9983BCE0" src="Scopri di più sui giochi che ti interessano in PlayStation®Store o in Internet." />
+  <string id="0xB33103F4" src="Vai a PlayStation®Store" />
+  <string id="0xB24C8334" src="Condividi le tue impressioni sul gioco usando le emoticon." />
+  <string id="0xADDF946C" src="Scegli delle emoticon!" />
+  <string id="0xCBE3DABD" src="Il livello di gradimento di un gioco viene stabilito in base al numero di volte e al tempo complessivo in cui  è stato eseguito." />
+  <string id="0xA8B0FA5B" src="Puoi trovare altri giocatori e oggetti di gioco nella tua area condividendo il tuo ID online." />
+  <string id="0x12A4C6F7" src="Tocca il pulsante delle classifiche per vedere le classifiche di quest'area." />
+  <string id="0x531EC8E7" src="Saltare il tutorial?" />
+  <string id="0x63975B5F" src="Salta?" />
+  <string id="0x467081A6" src="Per vedere nuovamente il tutorial, seleziona Visualizza nuovamente il tutorial nelle impostazioni di &quot;near&quot;." />
+  <string id="0x634BD152" src="Visualizzare nuovamente il tutorial" />
+  <string id="0x2EDC1DB8" src="Benvenuto in &quot;near!&quot;" />
+  <string id="0xAE7F96D2" src="&quot;near&quot; è un'applicazione che ti permette di vedere a cosa stanno giocando gli altri utenti nelle vicinanze." />
+  <string id="0x594F5C2D" src="Cos'è &quot;near?&quot;" />
+  <string id="0x64FBD016" src="Puoi visualizzare le classifiche, vedere chi sta giocando al tuo stesso gioco e scoprire oggetti di gioco relativi ai giochi a cui stai giocando." />
+  <string id="0x8ECC7891" src="Cosa posso fare con &quot;near?&quot;" />
+  <string id="0xD416B70A" src="Mentre viaggi, scopri i giochi che vanno per la maggiore nella posizione in cui ti trovi." />
+  <string id="0x48B675A8" src="Classifica di questa posizione" />
+  <string id="0xA232247B" src="Puoi anche vedere i profili dei giocatori che sono passati di là." />
+  <string id="0x0B5714ED" src="In &quot;near&quot; puoi valutare i giochi a cui hai giocato usando le emoticon. Guarda quali emoticon hanno scelto gli altri giocatori. " />
+  <string id="0x50B41EDE" src="Puoi anche scoprire oggetti di gioco utilizzabili nei giochi." />
+  <string id="0x989A4B36" src="Se hai bisogno di spiegazioni mentre usi &quot;near&quot;, nel menu Guida troverai tutte le informazioni di cui hai bisogno." />
+  <string id="0x31A38F22" src="La Guida è a portata di mano!" />
+  <string id="msg_next" src="Seguente" />
+</stringset>

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_analog_mode" src="Analogmodus" />
+  <string id="0x56B19917" src="Når programvaren som brukes ikke støtter [Analogmodus], velger du [Digitalmodus]." />
+  <string id="msg_assign_buttons" src="Tildel knapper" />
+  <string id="msg_assign_controllers" src="Tildel håndkontrollere" />
+  <string id="msg_assign_left_stick" src="Tildel venstre spak" />
+  <string id="msg_assign_rear_touch_pad" src="Tildel styreplaten på baksiden" />
+  <string id="0x4C8E569B" src="Du kan bruke de fire områdene på styreplaten på baksiden på samme måte som L1/R1/L2/R2/L3/R3-knappene på en kontroller for et PlayStation®-system.&#xA;Velg et område du ønsker å bruke som en knapp." />
+  <string id="0x01C0F9D7" src="Du kan bruke de fire hjørnene på berøringsskjermen på samme måte som knappene på en kontroller på et PlayStation®-system.&#xA;Velg et hjørne du ønsker å bruke som en knapp." />
+  <string id="0xD0ADBD4F" src="Tildel berøringsskjerm" />
+  <string id="0x4E12E3E6" src="Du kan bruke de fire hjørnene på berøringsskjermen på samme måte som knappene på et PSP™-system.&#xA;Velg et hjørne du ønsker å bruke som en knapp." />
+  <string id="msg_bilinear_filtering" src="Bilineær filtrering" />
+  <string id="msg_camera" src="Kamera" />
+  <string id="0x1FC6848D" src="Slett" />
+  <string id="msg_color_space_psp" src="Fargeområde (PSP™-system)" />
+  <string id="msg_controller_settings" src="Kontroller innstillinger" />
+  <string id="0xE64A01AB" src="Du kan bruke dette systemets knapper på samme måte som kontrollerknappene på PlayStation®-systemet. Du kan også bruke den bakre berøringsplaten i stedet for L2/R2/L3/R3-knappene." />
+  <string id="0xC8DE6122" src="Håndkontroller %1" />
+  <string id="msg_copying_saved_data" src="セーブデータをコピー中です..." />
+  <string id="msg_custom" src="Brukerdefinert" />
+  <string id="0x2BD67D6B" src="Sanger, bilder eller videoer som lages i PSP™Game-programvare, lagres på minnekortet som data for all PSP™Game-programvare. Hvis du slår på denne innstillingen, vil alt slikt innhold bli slettet hver gang du starter en hvilken som helst PSP™Game-programvare.&#xA;* Merk deg at sanger, bilder og videoer som er lagret i [Musikk], [Bilder] og [Videoer], ikke vil bli slettet." />
+  <string id="msg_delete_pspgame_stored_content" src="Slette innhold lagret i PSP™Game" />
+  <string id="0xEFD60057" src="Disse lagrede dataen vil bli slettet." />
+  <string id="msg_digital_mode" src="Digitalmodus" />
+  <string id="msg_disc_load_speed" src="Diskens lastehastighet" />
+  <string id="0xFC100BE4" src="Når det gjelder enkelte spill, kan effekten av denne funksjonen være vanskelig å se eller raskere disk lasting er kanskje ikke støttet. I så fall kan du velge [Normal]." />
+  <string id="msg_do_not_use" src="Bruk ikke" />
+  <string id="0x73F8B20B" src="Kunne ikke slette disse lagrede dataene." />
+  <string id="0x20932BA7" src="Kunne ikke importere disse lagrede dataene." />
+  <string id="0xC1DD3600" src="Får ikke tilgang til minnekortet." />
+  <string id="0x073B4655" src="Bruken av dette programmet er ikke tillatt på grunn av foreldrekontroll." />
+  <string id="0x832192AF" src="Det finnes ingen ledige blokker på det virtuelle Memory Card kortet." />
+  <string id="0x70DF988C" src="Det virtuelle Memory Card kortet er skadet." />
+  <string id="0x18FFFC08" src="Får ikke tilgang til det virtuelle Memory Card kortet." />
+  <string id="msg_fast" src="Hurtig" />
+  <string id="msg_front" src="Framside" />
+  <string id="msg_full" src="Full" />
+  <string id="msg_hint" src="Hint" />
+  <string id="0x46394767" src="Hvis du trykker og holder nede PS-knappen mens du spiller programvare i PlayStation®-format, vises en hurtigmeny der du kan endre [Innstillinger]." />
+  <string id="0xAE65C7CD" src="Hvis du trykker på og holder nede PS-knappen mens du spiller PSP™Game-programvare, vises en hurtigmeny, og du kan endre [Innstillinger]." />
+  <string id="0x6DA73638" src="Importer" />
+  <string id="msg_keep_proportions" src="Behold proporsjoner" />
+  <string id="0xE7C17E0B" src="Memory Card kort verktøy" />
+  <string id="0xD65F6E3D" src="Dette Memory Card kortet er nå i spor %1." />
+  <string id="msg_normal" src="Normal" />
+  <string id="0xF35D0E8D" src="Merk deg at knapper som er tildelt venstre spak, er deaktivert i analog modus." />
+  <string id="0xDD63221B" src="Merk deg at knapper som er tildelt venstre eller høyre spak, er deaktivert i analog modus." />
+  <string id="msg_nrml" src="Normal" />
+  <string id="msg_original" src="Original" />
+  <string id="msg_other_settings" src="Andre innstillinger" />
+  <string id="msg_plus1" src="+1" />
+  <string id="msg_plus2" src="+2" />
+  <string id="0xD50604BC" src="この設定は、PSボタンを押し続けてクイックメニューを表示し、[Innstillinger] &gt; [Memory Card kort verktøy]であとで変更できます。" />
+  <string id="0xCE4DEDE8" src="差込口1をメモリーカードからPocketStation™に変更しますか？&#xA;&#xA;PocketStation™に変更すると、以下のことができます。" />
+  <string id="0x00631A41" src="PlayStation®とPocketStation™でデータをやり取りする。" />
+  <string id="0x14227099" src="ゲームをPocketStation™にダウンロードする。" />
+  <string id="0x5D3813FE" src="PocketStation™をメモリーカードとして使う。" />
+  <string id="0x006A5F82" src="差込口1をメモリーカードからPocketStation™に変更しました。&#xA;&#xA;差込口1のメモリーカードのセーブデータをPocketStation™にコピーしますか？&#xA;&#xA;セーブデータのコピーはあとでもできます。PSボタンを押し続けてクイックメニューを表示し、[設定] &gt; [メモリーカード管理]を選んでください。" />
+  <string id="0x3BEB9104" src="PocketStation™を並べて表示する" />
+  <string id="0xC3426E99" src="いいえ" />
+  <string id="0x16FE7B5E" src="差込口1のPocketStation™です。" />
+  <string id="0xDC5D73BA" src="メモリーカードに変更する" />
+  <string id="0x0B8E9ABD" src="PocketStation™に変更する" />
+  <string id="0xB3756864" src="はい" />
+  <string id="msg_pocketstation" src="PocketStation™" />
+  <string id="msg_rear" src="Bakside" />
+  <string id="msg_reset_game" src="Nullstill spill" />
+  <string id="0x39539A5B" src="Spillet vil bli nullstilt." />
+  <string id="0xE09DA907" src="Det nåværende spillet vil bli nullstilt og Disk %1 vil starte." />
+  <string id="msg_right_stick" src="Høyre spak" />
+  <string id="0xA797D183" src="Vil du lagre dette skjermbildet på minnekortet?" />
+  <string id="msg_saving_pls_wait" src="Lagrer...&#xA;Vennligst vent." />
+  <string id="msg_screen_mode" src="Skjermmodus" />
+  <string id="msg_screenshot" src="Skjermbilde" />
+  <string id="msg_select_button" src="Velg en knapp." />
+  <string id="0x2BB38947" src="Den nåværende disken er Disk %1.&#xA;Velg disken du ønsker å bruke etter at spillet er nullstilt." />
+  <string id="0x2D5D9886" src="Den nåværende disken er Disk %1.&#xA;Velg disken du ønsker å skifte til." />
+  <string id="0x745920F7" src="Skifter til Disk %1.&#xA;Hvis spillet ikke ba deg skifte disk, er det ikke sikkert du kan fortsette spillingen.&#xA;Vil du fortsette?" />
+  <string id="msg_settings" src="Innstillinger" />
+  <string id="0x9918811E" src="Standard" />
+  <string id="msg_switch_discs" src="Skift disk" />
+  <string id="0xC9FBAEA6" src="Kan ikke skifte disk.&#xA;Spillet ba deg ikke skifte disker. For å starte et spill på en annen disk, velger du [Nullstill spill]." />
+  <string id="0xDC48BDF1" src="Kan ikke skifte disk.&#xA;For å starte et spill på en annen disk, velger du [Nullstill spill]." />
+  <string id="0xBA0FB414" src="Skift modus" />
+  <string id="msg_this_saveddata_overwrite_conf" src="Vil du overskrive disse lagrede dataene?" />
+  <string id="msg_volume_adjustment" src="Volumjustering" />
+  <string id="msg_zoom" src="Zoom" />
+  <string id="0xBA385291" src="-" />
+  <string id="0x46C3F08C" src="" />
+  <string id="0x94E12371" src="" />
+  <string id="0xAE839285" src="" />
+  <string id="0x13C6DBDA" src=" " />
+  <string id="0x035E6E92" src="&#xA;" />
+  <string id="0x6B46F095" src=" " />
+  <string id="0x63E6BB15" src=" " />
+  <string id="0xE605C570" src="-" />
+  <string id="0x4B17F812" src="" />
+  <string id="0xAD402B43" src="" />
+  <string id="0x147AEFFB" src="" />
+  <string id="0xF48E0C1E" src="" />
+  <string id="0x07F40832" src="" />
+  <string id="0xDAE47455" src="" />
+  <string id="0x1D92234A" src="" />
+  <string id="0x1DB888B8" src="" />
+  <string id="0xF67ACA92" src="" />
+  <string id="0x74FB776D" src="" />
+  <string id="0xB8025C4F" src="" />
+  <string id="0x67EBEDB8" src="" />
+  <string id="0xDC2628F1" src="" />
+  <string id="0xBB46EE36" src="" />
+  <string id="0xD67F4B27" src="" />
+  <string id="0x2C0A39D3" src="" />
+  <string id="0xC7FAD127" src="" />
+  <string id="0x209E586F" src="" />
+  <string id="0xAD86EA1C" src="" />
+  <string id="0xA394A863" src="" />
+  <string id="0xEB5AD064" src="" />
+  <string id="0xB2161CF7" src="" />
+  <string id="0x45C0565B" src="" />
+  <string id="0x0A3AD465" src="" />
+  <string id="0xC6143009" src="" />
+  <string id="0xDE77A9AC" src="" />
+  <string id="0xE691B4BE" src="" />
+  <string id="0x9A537BAA" src="" />
+  <string id="0xC82DCC1A" src="" />
+  <string id="0xF0D12EE2" src="" />
+  <string id="0xBE7E0B43" src="-" />
+  <string id="0xB4F2BB7C" src=":" />
+  <string id="0xB7BCDBE6" src="" />
+  <string id="0x90AB32AC" src="Pocket Station" />
+  <string id="0xA958E04E" src="PS画面に戻る" />
+  <string id="0x6293972C" src="" />
+</stringset>

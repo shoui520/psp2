@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB036D3DF" src="%1 Kullanıcısının Etkinlikleri" />
+  <string id="msg_anyone" src="Herkes" />
+  <string id="msg_do_not_share2" src="Hiç Kimse" />
+  <string id="0x5B08C8FB" src="Daha fazla sayfa görüntülenemiyor." />
+  <string id="msg_friends_of_friends" src="Arkadaşlarımın Arkadaşları" />
+  <string id="msg_friends_only" src="Yalnızca Arkadaşlar" />
+  <string id="msg_share_range" src="Paylaşma Durumu:" />
+  <string id="msg_value_none" src="-" />
+</stringset>

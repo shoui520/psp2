@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x10601D30" src="L'uso dei dati sulla posizione non è consentito a causa dei limiti di età." />
+  <string id="0x5AAF0082" src="L'uso dei dati sulla posizione non è consentito nel tuo paese/regione." />
+  <string id="0xE1FE3C09" src="L'uso dei dati sulla posizione non è consentito a causa del filtro contenuti." />
+  <string id="msg_location_data" src="Dati sulla posizione" />
+  <string id="msg_location_data_info" src="Se attivi questa impostazione, i dati sulla posizione possono essere usati nelle applicazioni selezionate. I dati sulla posizione saranno acquisiti dalla rete GPS, dai punti di accesso Wi-Fi e dalle stazioni base della rete mobile." />
+  <string id="msg_location_data_info_wifi" src="Se attivi questa impostazione, i dati sulla posizione possono essere usati nelle applicazioni selezionate. I dati sulla posizione saranno acquisiti dai punti di accesso Wi-Fi." />
+  <string id="msg_use_location_data" src="Usa dati sulla posizione" />
+</stringset>

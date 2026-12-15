@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_bold_text" src="Fet text" />
+  <string id="msg_acc_button_assign" src="Knapptilldelningar" />
+  <string id="msg_acc_button_assign_enable" src="Aktivera anpassade knapptilldelningar" />
+  <string id="msg_acc_button_change" src="Anpassa knapptilldelningar" />
+  <string id="msg_acc_cancel_zoom" src="Avbryt zoomning" />
+  <string id="msg_acc_contrast" src="Hög kontrast" />
+  <string id="msg_acc_contrast_info" src="Justera färgen på text och bakgrunder för att förbättra hur de visas på skärmen." />
+  <string id="0x4876DD81" src="Du kan bara använda den här funktionen med handkontroll 1." />
+  <string id="msg_acc_invert_colors" src="Invertera färger" />
+  <string id="msg_acc_larger_text" src="Större text" />
+  <string id="msg_acc_quick_menu" src="Lägg till på snabbmenyn" />
+  <string id="msg_acc_quick_menu_info" src="Lägg till hjälpmedelsinställningar på snabbmenyn. Du visar snabbmenyn genom att hålla PS-knappen intryckt." />
+  <string id="0x63A47EB9" src=" + :" />
+  <string id="msg_accessibility" src="Hjälpmedel" />
+  <string id="msg_advanced_settings" src="Avancerade inställningar" />
+  <string id="msg_black" src="Svart" />
+  <string id="msg_blue" src="Blå" />
+  <string id="msg_cc_captions" src="Textning" />
+  <string id="msg_cc_captions_background_color" src="Bakgrundsfärg" />
+  <string id="msg_cc_captions_background_opacity" src="Genomskinlighet för bakgrund" />
+  <string id="msg_cc_captions_window_color" src="Fönsterfärg" />
+  <string id="msg_cc_captions_window_opacity" src="Genomskinlighet för fönster" />
+  <string id="msg_cc_characters" src="Tecken" />
+  <string id="msg_cc_characters_color" src="Färg" />
+  <string id="msg_cc_characters_edge" src="Kanter" />
+  <string id="msg_cc_characters_edge_color" src="Kantfärg" />
+  <string id="msg_cc_characters_font" src="Teckensnitt" />
+  <string id="msg_cc_characters_opacity" src="Genomskinlighet" />
+  <string id="msg_cc_characters_size" src="Storlek" />
+  <string id="msg_cc_edge_depressed" src="Nedsänkt" />
+  <string id="msg_cc_edge_drop_shadowed" src="Skuggad" />
+  <string id="msg_cc_edge_none" src="Ingen/inget" />
+  <string id="msg_cc_edge_raised" src="Upphöjd" />
+  <string id="msg_cc_edge_uniform" src="Enhetlig" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="0xD9C87BDD" src="Systemet kommer att stänga alla aktiva applikationer för att uppdatera inställningarna.&#xA;Vill du fortsätta?" />
+  <string id="msg_closed_captioning" src="Textning för hörselskadade" />
+  <string id="msg_confirm_kakutei" src="Bekräfta" />
+  <string id="msg_cyan" src="Cyan" />
+  <string id="msg_display_cc_content_specified" src="Visa textning för hörselskadade beroende på innehåll" />
+  <string id="0x9DEBE345" src="Teckensnitt %1" />
+  <string id="msg_green" src="Grön" />
+  <string id="msg_magenta" src="Magenta" />
+  <string id="msg_move_vb" src="Flytta" />
+  <string id="msg_red" src="Röd" />
+  <string id="msg_reset_vb" src="Återställ" />
+  <string id="msg_show_closed_captioning" src="Visa textning" />
+  <string id="msg_white" src="Vit" />
+  <string id="msg_yellow" src="Gul" />
+  <string id="msg_zoom" src="Zoom" />
+</stringset>

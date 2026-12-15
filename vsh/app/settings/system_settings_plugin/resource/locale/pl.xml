@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Ułatwienia dostępu" />
+  <string id="msg_accessories" src="Urządzenia" />
+  <string id="msg_airplanemode" src="Tryb samolotowy" />
+  <string id="msg_airplanemode_info" src="Powoduje wyłączenie wszystkich funkcji sieciowych tego systemu.&#xA;Ten tryb należy włączać we wszystkich miejscach, w których korzystanie z urządzeń emitujących fale radiowe jest zabronione, na przykład na pokładzie samolotu." />
+  <string id="msg_date_time" src="Data i godzina" />
+  <string id="0x2F35EFB3" src="Wystąpił błąd.&#xA;System zostanie wyłączony." />
+  <string id="msg_format_restore" src="Format" />
+  <string id="msg_language" src="Język" />
+  <string id="msg_location_data" src="Dane lokalizacji" />
+  <string id="msg_network" src="Sieć" />
+  <string id="msg_notifications" src="Powiadomienia" />
+  <string id="msg_pc_security" src="Zabezpieczenia" />
+  <string id="msg_power_saving_settings" src="Ustawienia oszczędzania energii" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_settings" src="Ustawienia" />
+  <string id="msg_sound_display" src="Dźwięk i ekran" />
+  <string id="msg_system" src="System" />
+  <string id="msg_system_update" src="Aktualizacja systemu" />
+  <string id="msg_theme_background" src="Motyw i tło" />
+</stringset>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB036D3DF" src="%1's activiteiten" />
+  <string id="msg_anyone" src="Iedereen" />
+  <string id="msg_do_not_share2" src="Niemand" />
+  <string id="0x5B08C8FB" src="Kan niet meer pagina's weergeven." />
+  <string id="msg_friends_of_friends" src="Vrienden van vrienden" />
+  <string id="msg_friends_only" src="Alleen vrienden" />
+  <string id="msg_share_range" src="Deelbereik:" />
+  <string id="msg_value_none" src="-" />
+</stringset>

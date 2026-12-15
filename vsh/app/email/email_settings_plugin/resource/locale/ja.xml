@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_email_account" src="Eメールアカウントを追加する" />
+  <string id="msg_add_email_as_bcc" src="自分のEメールアドレスをBCCに入れる" />
+  <string id="msg_advanced_settings" src="詳細設定" />
+  <string id="msg_apop" src="APOP" />
+  <string id="msg_assign_folders" src="フォルダーを割り当てる" />
+  <string id="msg_authentication" src="認証方式" />
+  <string id="0x0B81414D" src="この機能を有効にするには、ホーム画面の[設定] &gt; [システム] &gt; [自動スタート設定]でこのアプリケーションの設定をオンにしてください。" />
+  <string id="msg_back" src="戻る" />
+  <string id="msg_checking" src="確認中です..." />
+  <string id="msg_cram_md5" src="CRAM-MD5" />
+  <string id="0xC2FF2112" src="このEメールアカウントを削除すると、このEメールアカウントのメッセージもメモリーカードから削除されます。&#xA;よろしいですか？" />
+  <string id="0x8A4DCEEB" src="[ゴミ箱]から削除時にサーバーからも削除する" />
+  <string id="msg_delete_this_account" src="このEメールアカウントを削除する" />
+  <string id="0x57761897" src="サーバーのフォルダーを割り当てると、メモリーカードに保存されている［%1］のメッセージが削除されます。&#xA;よろしいですか？" />
+  <string id="msg_deleting_notice" src="削除中です...&#xA;メモリーカードを抜いたり、電源を切ったりしないでください。" />
+  <string id="msg_digest_md5" src="DIGEST-MD5" />
+  <string id="0xED096C8B" src="Eメールアカウントを追加しました。&#xA;&#xA;このアカウントのサーバーと連絡先を同期しますか？&#xA;この設定は、連絡先リストの[CardDAV設定]でいつでも変更できます。" />
+  <string id="msg_email_address" src="Eメールアドレス" />
+  <string id="msg_error_email_account_over" src="これ以上のEメールアカウントは追加できません。" />
+  <string id="msg_error_incorrect_information_email_address" src="入力した内容が正しくありません。&#xA;正しいEメールアドレスが入力されているか確認してください。" />
+  <string id="msg_error_information_incorrect" src="入力した情報が間違っています。" />
+  <string id="0xA80498C0" src="このCardDAVアカウントはすでに追加されています。" />
+  <string id="msg_error_this_email_account_already_added" src="このEメールアカウントはすでに追加されています。" />
+  <string id="msg_every_one_hour" src="1時間ごと" />
+  <string id="msg_every_variable_minutes" src="%1分ごと" />
+  <string id="0x80E88F53" src="Eメールアプリケーションデータベースを初期化する" />
+  <string id="0xB0649DAC" src="Eメールアプリケーションデータベースを初期化すると、すべてのEメールアカウントの情報とメッセージが削除されます。&#xA;本当によろしいですか？" />
+  <string id="msg_gmail" src="Gmail™" />
+  <string id="msg_google_mail" src="Google Mail™" />
+  <string id="msg_host_name" src="ホスト名" />
+  <string id="msg_imap" src="IMAP" />
+  <string id="msg_imap_before_smtp" src="IMAP before SMTP" />
+  <string id="0xA159A6E1" src="LOGIN" />
+  <string id="msg_incoming_mail_setting" src="受信メール設定" />
+  <string id="msg_mail_drafts" src="下書き" />
+  <string id="msg_mail_example_com" src="mail.example.com" />
+  <string id="msg_mail_sent" src="送信済み" />
+  <string id="msg_mc" src="メモリーカード" />
+  <string id="msg_minutes_left_variable" src="残り %1分" />
+  <string id="msg_name" src="名前" />
+  <string id="0xC89ADD37" src="受信者に表示されるあなたの名前です" />
+  <string id="msg_not_send_add_this_email_account_conf" src="このEメールアカウントではメッセージの送受信ができません。&#xA;このEメールアカウントを追加しますか？" />
+  <string id="msg_off" src="オフ" />
+  <string id="msg_other" src="その他" />
+  <string id="msg_outgoing_mail_setting" src="送信メール設定" />
+  <string id="msg_plain" src="PLAIN" />
+  <string id="msg_pop" src="POP" />
+  <string id="msg_pop_before_smtp" src="POP before SMTP" />
+  <string id="msg_port" src="ポート" />
+  <string id="msg_primary_email_account" src="第1のEメールアカウント" />
+  <string id="msg_protocol" src="プロトコル" />
+  <string id="msg_recieve_automatically" src="自動で受信する" />
+  <string id="msg_seconds_left_variable" src="残り %1秒" />
+  <string id="msg_settings" src="設定" />
+  <string id="msg_signature" src="署名" />
+  <string id="msg_smtp_example_com" src="smtp.example.com" />
+  <string id="msg_ssl" src="SSL" />
+  <string id="msg_starttls" src="STARTTLS" />
+  <string id="0x9416F876" src="サーバーと同期できませんでした。" />
+  <string id="0x829E1871" src="連絡先をサーバーと同期中です..." />
+  <string id="0x729A2777" src="このEメールアカウントの詳細設定を編集しますか？" />
+  <string id="msg_trash" src="ゴミ箱" />
+  <string id="msg_user_pass" src="USER/PASS" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_yahoo" src="Yahoo!" />
+  <string id="msg_yahoo_japan" src="Yahoo!® JAPAN" />
+</stringset>

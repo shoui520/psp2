@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x265DA6ED" src="BACK" />
+  <string id="0x2FB5E079" src="The connection to the PS4™ system will be lost.&#xA;Do you want to continue?" />
+  <string id="0xB52CBCF5" src="Could not connect to the PS4™ system." />
+  <string id="0xDC11191D" src="The connection to the PS4™ system has been lost." />
+  <string id="0x526227F6" src="Cannot display the page.&#xA;To display the page, try closing the following application." />
+  <string id="0x319BD43B" src="This screen is currently not in use." />
+  <string id="0x83E8E2F1" src="Cannot display the screen from the PS4™ system." />
+  <string id="0x2150A70F" src="OPTIONS" />
+  <string id="msg_retry_vb" src="Retry" />
+  <string id="0x43EA310F" src="Swipe: Navigate" />
+  <string id="0xB686DC24" src="Tap: Enter" />
+</stringset>

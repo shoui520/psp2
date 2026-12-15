@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB03CB216" src="Usuwanie uszkodzonych danych z bazy danych aplikacji poczty e-mail..." />
+  <string id="msg_email" src="Poczta e-mail" />
+  <string id="0x1889AD91" src="Formatowanie bazy danych aplikacji poczty e-mail zostało zakończone.&#xA;&#xA;Czy chcesz usunąć listę kontaktów?" />
+  <string id="0x1A959A70" src="Baza danych aplikacji poczty e-mail jest uszkodzona.&#xA;Czy chcesz sformatować bazę danych?" />
+  <string id="0x5197ACEA" src="Aby korzystać z tej aplikacji, konieczna jest karta pamięci." />
+  <string id="0x80E88F53" src="Sformatuj bazę danych aplikacji poczty e-mail" />
+  <string id="0xC016CC1B" src="Trwa formatowanie bazy danych aplikacji poczty e-mail...&#xA;Nie wyjmuj karty pamięci ani nie wyłączaj systemu." />
+  <string id="0xE27EAA78" src="Włożona karta pamięci zawiera bazę danych aplikacji poczty e-mail z innego systemu PS Vita lub PS TV.&#xA;Aby używać aplikacji [Poczta e-mail] z tą kartą pamięci, należy sformatować bazę danych aplikacji poczty e-mail na tej karcie pamięci.&#xA;Czy chcesz sformatować bazę danych?" />
+  <string id="0x10CBBDE6" src="Aby używać aplikacji [Poczta e-mail] z tą kartą pamięci, należy sformatować bazę danych aplikacji poczty e-mail zapisaną na karcie pamięci." />
+  <string id="msg_mc_full" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca." />
+  <string id="msg_minutes_left_variable" src="Pozostało %1 min" />
+  <string id="0x9BBC0F9E" src="Należy odbudować bazę danych.&#xA;Odbudowywanie bazy danych może długo potrwać." />
+  <string id="0xF0D8EAA1" src="Zamknij i uruchom ponownie aplikację." />
+  <string id="0x89C2D46C" src="Sformatuj bazę danych aplikacji poczty e-mail." />
+  <string id="msg_seconds_left_variable" src="Pozostało %1 s" />
+</stringset>

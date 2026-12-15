@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application" src="Applicatie" />
+  <string id="0xC3906886" src="Dit systeem is verbonden via een mobiel netwerk.&#xA;Voor het downloaden van grote content wordt het aangeraden dat je Wi-Fi gebruikt." />
+  <string id="0xF6F43670" src="Om de voortgang van het downloaden te controleren, druk je op de PS-toets en tik je vervolgens op de meldingsindicator bovenaan rechts op het scherm." />
+  <string id="msg_download_vb" src="Downloaden" />
+  <string id="msg_downloading" src="Bezig met downloaden..." />
+  <string id="0x162E8F16" src="Kan niet downloaden.&#xA;Je kunt nu geen downloads meer uitvoeren. Wacht een ogenblik en probeer dan opnieuw te downloaden." />
+  <string id="0x14CAE26F" src="Kan niet downloaden.&#xA;Er is onvoldoende vrije ruimte op de geheugenkaart. Maak tenminste %1 ruimte vrij op de geheugenkaart en probeer dan opnieuw te downloaden." />
+  <string id="0xD86752E2" src="Kan niet downloaden.&#xA;Voer een geheugenkaart in en probeer dan opnieuw te downloaden." />
+  <string id="0xD09E6F9D" src="Kan niet downloaden.&#xA;Een Wi-Fi-verbinding is nodig om deze content te downloaden." />
+  <string id="msg_error_low_system_memory" src="Beschikbaar systeemgeheugen is laag." />
+  <string id="msg_error_save_content_db_over" src="Je kunt niet meer content-items opslaan in [%1]." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="Een Wi-Fi-verbinding is nodig om deze content van %1 of meer te uploaden." />
+  <string id="msg_mc_full" src="Er is onvoldoende vrije ruimte op de geheugenkaart." />
+  <string id="msg_music" src="Muziek" />
+  <string id="msg_name" src="Naam" />
+  <string id="0xB7548437" src="Kan niet met dit systeem downloaden." />
+  <string id="msg_photos" src="Foto's" />
+  <string id="0xDBF9FEB4" src="Content van %1 of meer start automatisch met downloaden wanneer je verbinding maakt via Wi-Fi." />
+  <string id="0xE27ED614" src="Opslaan" />
+  <string id="msg_size" src="Grootte" />
+  <string id="msg_unknown" src="Onbekend" />
+  <string id="msg_videos" src="Video's" />
+</stringset>

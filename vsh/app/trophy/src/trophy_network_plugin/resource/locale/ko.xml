@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_compare_trophies" src="트로피 비교하기" />
+  <string id="msg_compare_trophies_info" src="고객님의 트로피를 다른 플레이어와 비교하여 볼 수 있습니다.&#xA;[친구]나 [함께 게임한 이력]에서 플레이어를 선택하여 트로피를 비교해 보세요." />
+  <string id="0x3049C89F" src="서버에 접속하지 못했습니다.&#xA;본 기기에 저장되어 있는 트로피 정보를 표시합니다. 본 기기에 저장할 수 있는 트로피에는 제한이 있습니다. 서버와 정기적으로 동기화하시기를 권합니다." />
+  <string id="msg_connect_to_network" src="네트워크에 접속하기" />
+  <string id="msg_details" src="상세" />
+  <string id="msg_do_not_compare" src="비교하지 않음" />
+  <string id="msg_earned" src="획득일" />
+  <string id="0xBC2AEDB6" src="획득일 (%1)" />
+  <string id="0x2B35BA50" src="이 기능을 이용하시려면 네트워크에 접속해야 합니다." />
+  <string id="msg_format" src="파일 형식" />
+  <string id="msg_friends" src="친구" />
+  <string id="msg_hint" src="알아두기" />
+  <string id="msg_name" src="이름" />
+  <string id="0x6B60E9D1" src="트로피가 없습니다.&#xA;트로피에 대응하는 애플리케이션으로 즐기시면 트로피를 획득할 수 있습니다." />
+  <string id="msg_not_earned" src="미획득" />
+  <string id="msg_original" src="오리지널" />
+  <string id="msg_privacy_settings" src="프라이버시 설정" />
+  <string id="msg_rarity" src="희소성" />
+  <string id="msg_refresh_vb" src="새로고침" />
+  <string id="msg_shared_play_history" src="함께 게임한 이력" />
+  <string id="0x894CC4FE" src="이 게임의 트로피 공개하기" />
+  <string id="0xF0FA389F" src="이 설정을 켜기로 하면 고객님이 설정한 범위의 플레이어가 이 애플리케이션의 트로피를 볼 수 있게 됩니다.&#xA;공개 범위는 홈 화면에서 [설정] &gt; [PlayStation™Network] &gt; [프라이버시 설정]을 선택하여 설정할 수 있습니다." />
+  <string id="msg_sort" src="정렬" />
+  <string id="0xFE3B7B44" src="트로피 정보를 서버와 동기화 중입니다..." />
+  <string id="msg_trophies" src="트로피 수" />
+  <string id="msg_trophy_grade" src="그레이드" />
+  <string id="msg_trophy_progress" src="달성률" />
+  <string id="0xC28A6974" src="달성률 (%1)" />
+  <string id="0xFDF2F069" src="최고 희소" />
+  <string id="0xB7122621" src="매우 희소" />
+  <string id="0x53BDEA68" src="희소" />
+  <string id="0x6A401E17" src="보통" />
+  <string id="msg_updated" src="갱신일" />
+  <string id="msg_value_none" src="-" />
+</stringset>

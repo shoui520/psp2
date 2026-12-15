@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Akceptuję" />
+  <string id="0x3887A5A3" src="Popraw adres e-mail" />
+  <string id="0x976C1117" src="Można poprawić adres e-mail, wykonując następujące czynności." />
+  <string id="0xC0B25283" src="Odwiedź następującą witrynę internetową przy użyciu komputera PC." />
+  <string id="0xB956EA1F" src="Wpisz się jako &quot;%1&quot;." />
+  <string id="msg_date_of_birth" src="Data urodzenia" />
+  <string id="msg_dd" src="DD" />
+  <string id="0x7BDF597D" src="(Adres e-mail)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xCFEF0105" src="Do użytkownika &quot;%1&quot; została wysłana wiadomość e-mail.&#xA;W celu zmiany hasła na komputerze PC należy postępować zgodnie z instrukcjami podanymi w tej wiadomości." />
+  <string id="0x4CC124E8" src="Jeśli ten adres e-mail nie jest prawidłowy, anuluj tę operację." />
+  <string id="0xAFA4C918" src="W takim przypadku należy przygotować prawidłowy adres e-mail i skontaktować się z pomocą techniczną." />
+  <string id="0x128E2B03" src="" />
+  <string id="0x353BC01D" src="Do użytkownika &quot;%1&quot; została wysłana wiadomość e-mail.&#xA;Aby dokończyć proces, postępuj zgodnie z instrukcjami w wiadomości." />
+  <string id="0x0966AF96" src="Z sieci PlayStation™Network zostanie wysłana wiadomość na następujący adres e-mail.&#xA;W celu zmiany hasła na komputerze PC należy postępować zgodnie z instrukcjami podanymi w tej wiadomości." />
+  <string id="0x21FE7D2C" src="Wprowadź hasło, upewniając się, że spełnia ono następujące warunki." />
+  <string id="msg_error_cannot_use_information" src="Nie można użyć wprowadzonych informacji." />
+  <string id="0x3ACC69B1" src="Ten adres e-mail nie został jeszcze zweryfikowany. Do użytkownika &quot;%1&quot; została wysłana wiadomość e-mail. Aby dokończyć proces, postępuj zgodnie z instrukcjami w wiadomości." />
+  <string id="msg_error_invalid_character" src="Wprowadzono nieprawidłowy znak." />
+  <string id="0x34055AB3" src="Warunki świadczenia usługi/Umowa użytkownika i Polityka prywatności zostały zmienione.&#xA;Aby wpisać się, należy ponownie zaakceptować Warunki świadczenia usługi/Umowę użytkownika i Politykę prywatności." />
+  <string id="0x1AB1F233" src="Nie można wykonać operacji za pomocą tego konta (konta podrzędnego). Należy poprosić o to właściciela powiązanego konta głównego.&#xA;&#xA;＜Uwaga dla rodzica lub opiekuna＞&#xA;Jeśli nie znasz hasła do konta podrzędnego, zapisz się do konta głównego z systemu PS3™ lub następującej witryny internetowej z komputera PC, a następnie zresetuj hasło konta podrzędnego.&#xA;https://store.playstation.com/login.gvm" />
+  <string id="msg_error_wrong_email_address" src="Nieprawidłowy identyfikator wpisu (adres e-mail)." />
+  <string id="0xF3A620DD" src="http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="msg_language" src="Język" />
+  <string id="msg_mm" src="MM" />
+  <string id="0x44BA1BEF" src="W przypadku niezaakceptowania Warunków świadczenia usługi/Umowy użytkownika oraz Polityki prywatności nie można korzystać z sieci PlayStation™Network.&#xA;&#xA;Czy chcesz anulować wpisywanie się?" />
+  <string id="msg_next" src="Dalej" />
+  <string id="msg_not_accept" src="Nie akceptuję" />
+  <string id="msg_notices" src="＜Uwagi＞" />
+  <string id="0x8F322688" src="Jeśli wybierzesz opcję [OK] na tym ekranie, wiadomość e-mail zostanie wysłana do użytkownika &quot;%1&quot;.&#xA;W celu zmiany hasła na komputerze PC należy postępować zgodnie z instrukcjami podanymi w tej wiadomości." />
+  <string id="msg_password_reenter" src="Wprowadź ponownie hasło" />
+  <string id="msg_pw_notice1" src="Wprowadź co najmniej osiem znaków." />
+  <string id="msg_pw_notice12_short" src="* Powinno zawierać co najmniej osiem znaków, w tym litery i cyfry" />
+  <string id="msg_pw_notice2" src="Powinno zawierać co najmniej jedną literę i jedną cyfrę." />
+  <string id="msg_pw_notice3" src="Nie może zawierać litery ani cyfry użytej trzy razy pod rząd." />
+  <string id="msg_pw_notice4" src="Hasło należy wprowadzić prawidłowo dwukrotnie." />
+  <string id="msg_pw_notice5" src="Uwzględniana jest wielkość liter." />
+  <string id="msg_pw_notice6" src="Nie można używać identyfikatora wpisu (adres e-mail) ani identyfikator internetowego." />
+  <string id="msg_pw_notice7" src="Nie używaj ponownie hasła, którego używasz do innych kont i usług." />
+  <string id="0x9BF6DAD5" src="Nowe hasło musi być inne niż poprzednie." />
+  <string id="msg_reenter_pw_conditions" src="Wprowadź ponownie hasło, upewniając się, że spełnia ono następujące warunki:" />
+  <string id="msg_refresh_vb" src="Odśwież" />
+  <string id="0x3D421641" src="Twoje hasło zostało zmienione." />
+  <string id="msg_send_message_again" src="Wyślij ponownie wiadomość" />
+  <string id="msg_set_new_password" src="Ustaw nowe hasło." />
+  <string id="msg_signin_id" src="Identyfikator wpisu" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tosua_pp" src="Warunki świadczenia usługi i Umowa użytkownika/Polityka prywatności" />
+  <string id="msg_yyyy" src="RRRR" />
+</stringset>

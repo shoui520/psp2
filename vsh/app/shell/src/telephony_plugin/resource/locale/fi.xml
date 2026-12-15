@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x18CED72C" src="Muodosta yhteys operaattorin verkkosivustoon" />
+  <string id="0x12690FE6" src="Verkkoon ei saatu yhteyttä.&#xA;Jos rekisteröidyt matkapuhelinverkkopalveluun, voit muodostaa yhteyden verkkoon myös silloin, kun Wi-Fi-tukiasemaa ei ole käytettävissä. Voit katsoa lisätietoja saatavilla olevista liittymistä vierailemalla operaattorin verkkosivustolla kohdasta [Verkko-operaattori]." />
+  <string id="0x1A5F02E9" src="Matkapuhelinverkko-ominaisuudessa on tapahtunut ongelmatilanne.&#xA;Ota yhteys tekniseen tukeen." />
+  <string id="0x74A07C67" src="Yhteytesi matkapuhelinverkkoon on katkaistu.&#xA;Voit katsoa lisätietoja liittymästäsi vierailemalla operaattorin verkkosivustolla kohdasta [Verkko-operaattori]." />
+  <string id="0x4313D568" src="SIM-kortti on poistettu.&#xA;Sinun on katkaistava virta tästä järjestelmästä, ennen kuin asetat SIM-kortin tai poistat sen.&#xA;&#xA;Jos haluat käyttää matkapuhelinverkkoa, sammuta tämä järjestelmä, aseta SIM-kortti ja käynnistä tämä järjestelmä uudelleen." />
+  <string id="0xFD3F5273" src="Tämä järjestelmä on kuuma. [Matkapuhelinverkko] on sammutettu." />
+  <string id="msg_notification_new_message" src="Sinulla on uusia viestejä." />
+  <string id="msg_operator_notices" src="Operaattorin ilmoitukset" />
+  <string id="0x66BE45EC" src="SIM-kortti on asetettu.&#xA;Sinun on katkaistava virta tästä järjestelmästä, ennen kuin asetat SIM-kortin tai poistat sen.&#xA;&#xA;Tämä järjestelmä käynnistyy uudelleen." />
+  <string id="msg_start_network_operator" src="Käynnistä [Verkko-operaattori]" />
+  <string id="msg_update_mobile_network_firmware" src="Sinun on päivitettävä matkapuhelinverkon laiteohjelmisto." />
+</stringset>

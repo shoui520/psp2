@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Change Passcode" id="msg_change_passcode" />
-  <string src="Security" id="msg_pc_security" />
-  <string src="Confirm passcode when unlocking" id="msg_require_passcode_unlock" />
-  <string src="Screen Lock" id="msg_screen_lock_passcode" />
-</stringset>

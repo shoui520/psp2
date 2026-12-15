@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Help" />
+  <string id="msg_near_check_mark" src="Vinkje" />
+  <string id="0xF94F303E" src="&quot;!&quot;-symbool" />
+  <string id="0x3F4EEDC6" src="Vriendenlijst" />
+  <string id="msg_near_game_icon" src="Spelicoontje" />
+  <string id="msg_near_heart_mark" src="Hartje" />
+  <string id="0x94F8FAC5" src="Wordt getoond naast games die je bezit." />
+  <string id="0x8E508330" src="Wordt getoond naast games die je voor het eerst hebt ontdekt." />
+  <string id="0xDD88C089" src="Een lijst die toont welke games je vrienden spelen." />
+  <string id="0x79CB3FA4" src="Tik om het scherm Spelersopinie te bekijken." />
+  <string id="0x6191C5C1" src="Wordt getoond naast games met een hoge waardering." />
+  <string id="0xFEA5A8E2" src="Een lijst die toont welke games worden gespeeld op de locaties die je ziet op het scherm Eropuitradar." />
+  <string id="0xD858E0CD" src="Tik om een lijst te zien van vrienden die de game nu spelen." />
+  <string id="0xA7536C22" src="Een lijst die toont welke games worden gespeeld op de locaties die jij hebt bezocht." />
+  <string id="0x41997C70" src="Tik om games te sorteren op waardering." />
+  <string id="0x8184DBD5" src="Tik om games te sorteren op het aantal spelers." />
+  <string id="0x2E76C2BC" src="Tik om games te sorteren op het aantal vrienden dat ze speelt." />
+  <string id="0x4E1BE289" src="Wordt getoond naast games waarvan het aantal spelers flink is gestegen." />
+  <string id="0x3F408157" src="Wordt getoond naast games die in rang zijn gestegen." />
+  <string id="0x0F0966E7" src="Spelende vrienden" />
+  <string id="msg_near_sort_by_buzz_rating" src="Sorteren op waardering" />
+  <string id="0xB600331C" src="Sorteren op populariteit" />
+  <string id="0xA8555522" src="Sorteren op aantal bevriende spelers" />
+  <string id="0x7DED3C32" src="Plaatselijke lijst" />
+  <string id="0x23E569EF" src="Eropuitlijst" />
+  <string id="0x243F4F8D" src="Omhoog" />
+</stringset>

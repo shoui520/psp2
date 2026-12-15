@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Akzeptieren" />
+  <string id="msg_adhoc_name" src="Gib einen Benutzernamen ein.&#xA;Der Benutzername wird möglicherweise auf anderen Geräten angezeigt, wenn Funktionen wie Netzwerkspiele genutzt werden." />
+  <string id="msg_asterisk" src="*" />
+  <string id="0xC00ED735" src="Spieler blockiert" />
+  <string id="msg_change_username" src="Benutzernamen ändern" />
+  <string id="msg_decide_later" src="Später entscheiden" />
+  <string id="0x72C78A9E" src="Alle empfangenen Freundesanfragen löschen" />
+  <string id="0xB1EA63C2" src="Alle von dir empfangenen Freundesanfragen werden gelöscht." />
+  <string id="msg_delete_request" src="Anfrage löschen" />
+  <string id="0x5BD2476A" src="Freund hinzufügen gescheitert." />
+  <string id="msg_error_application_signin_required" src="Bitte melde dich bei PlayStation™Network an, um diese Anwendung zu verwenden." />
+  <string id="0x381D49B7" src="Löschen einiger Freundesanfragen gescheitert." />
+  <string id="0xF30D6AE0" src="Diese Freundesanfrage wurde bereits widerrufen." />
+  <string id="0x42E7DEF4" src="Du kannst keine weiteren Freunde hinzufügen." />
+  <string id="0x09481E25" src="Dieser Spieler wurde bereits als Freund hinzugefügt." />
+  <string id="0x16B2AB72" src="Suche nach einem PlayStation™Network-Spieler und zeige das Profil des Spielers an, oder sende eine Freundesanfrage." />
+  <string id="msg_friend_requests" src="Freundesanfragen" />
+  <string id="msg_friends" src="Freunde" />
+  <string id="0x3A9E0B1C" src="Wenn du Freunde hinzufügst, kannst du mit anderen Spielern spielen, egal wo sich diese befinden. Freunde können sich gegenseitig Nachrichten senden und Trophäen vergleichen.&#xA;Schreibe dich beim PlayStation™Network ein, um die Freundefunktion nutzen zu können." />
+  <string id="0xB43A8290" src="Wenn du Freunde hinzufügst, kannst du mit anderen Spielern spielen, egal wo sich diese befinden. Freunde können sich gegenseitig Nachrichten senden und Trophäen vergleichen." />
+  <string id="0xA1752B6E" src="Die Online-ID wurde nicht gefunden." />
+  <string id="msg_no_players" src="Es gibt keine Spieler." />
+  <string id="msg_no_players_found" src="Keine Spieler gefunden." />
+  <string id="0xD270FCA1" src="Hinweis:" />
+  <string id="msg_online_id" src="Online-ID" />
+  <string id="msg_online_id_notice12" src="Gib 3 bis 16 Zeichen ein." />
+  <string id="msg_online_id_notice2" src="Du kannst Buchstaben, Ziffern, Bindestriche (-) und Unterstriche (_) verwenden." />
+  <string id="msg_online_id_notice3" src="Das erste Zeichen muss ein Buchstabe sein." />
+  <string id="msg_online_status" src="Online-Status" />
+  <string id="msg_open_vb" src="Öffnen" />
+  <string id="0x3504056F" src="Empfangen" />
+  <string id="msg_reenter_online_id_conditions" src="Bitte gib die Online-ID erneut ein und achte darauf, dass folgende Bedingungen erfüllt sind:" />
+  <string id="msg_reenter_username_conditions" src="Gib bitte den Benutzernamen erneut ein und beachte dabei Folgendes:" />
+  <string id="msg_search" src="Suchen" />
+  <string id="0x1C52B0F2" src="Gesendet" />
+  <string id="msg_sign_in" src="Anmelden" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Wartet auf Antwort des Freundes." />
+  <string id="msg_with_note" src="Mit Hinweis" />
+</stringset>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_carddav_account" src="追加CardDAV帳戶" />
+  <string id="msg_add_contact" src="新增連絡人" />
+  <string id="0x7081C28A" src="登錄CardDAV帳戶" />
+  <string id="msg_address" src="位址" />
+  <string id="msg_advanced_settings" src="詳細設定" />
+  <string id="msg_back" src="返回" />
+  <string id="0x9E3D5B48" src="確定要使用以下帳戶的伺服器與連絡人同步嗎？" />
+  <string id="msg_carddav_settings" src="CardDAV設定" />
+  <string id="msg_checking" src="確認中……" />
+  <string id="msg_contact_list" src="連絡人名單" />
+  <string id="0x775DEEF8" src="若刪除此CardDAV帳戶，此CardDAV帳戶所登錄的連絡人也會從主機記憶體中刪除。&#xA;確定要繼續嗎？" />
+  <string id="0xAE684A86" src="刪除目前選擇的連絡人。&#xA;部分連絡人也會自CardDAV帳戶的伺服器中刪除。" />
+  <string id="msg_delete_contact_conf" src="刪除目前選擇的連絡人。" />
+  <string id="msg_delete_this_carddav_account" src="刪除此CardDAV帳戶" />
+  <string id="msg_directbar" src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" />
+  <string id="msg_edit_vb" src="編輯" />
+  <string id="0xED096C8B" src="已新增電子郵件帳戶。&#xA;&#xA;確定要讓帳戶的伺服器與連絡人同步嗎？&#xA;此設定亦可在連絡人名單的[CardDAV設定]隨時變更。" />
+  <string id="msg_email_address" src="電子郵件位址" />
+  <string id="0x65455417" src="無法追加更多電子郵件位址。" />
+  <string id="0xC8F9E3BB" src="1個連絡人最多可登錄%1個電子郵件位址。" />
+  <string id="msg_email_addresses" src="電子郵件位址" />
+  <string id="0x193D6E5E" src="無法追加更多CardDAV帳戶。" />
+  <string id="msg_error_delete_some_contacts" src="無法刪除部分連絡人。" />
+  <string id="msg_error_enter_name_mailaddress" src="請輸入姓名及電子郵件位址。" />
+  <string id="msg_error_refresh_failed" src="無法更新。" />
+  <string id="0xA80498C0" src="此CardDAV帳戶已被追加。" />
+  <string id="0x5186B12C" src="無法更新伺服器的連絡人。" />
+  <string id="msg_first_name" src="名字" />
+  <string id="msg_format_contact_database" src="替連絡人資料庫格式化" />
+  <string id="0x8463E056" src="替連絡人資料庫格式化後，會完全刪除所有的連絡人，CardDAV設定會回復為初期設定。&#xA;確定要繼續嗎？" />
+  <string id="msg_last_name" src="姓氏" />
+  <string id="msg_location" src="位置" />
+  <string id="0x938DC0E8" src="最多可將%1個CardDAV帳戶登錄至本主機，讓連絡人與伺服器同步。&#xA;請登錄CardDAV帳戶。" />
+  <string id="msg_no_contacts" src="找不到連絡人。" />
+  <string id="0x5B99FF93" src="此CardDAV帳戶無法與連絡人同步。&#xA;確定要追加此CardDAV帳戶嗎？" />
+  <string id="msg_primary_carddav_account" src="第1個CardDAV帳戶" />
+  <string id="msg_server_name" src="伺服器名稱" />
+  <string id="msg_settings" src="設定" />
+  <string id="0x9416F876" src="無法與伺服器同步。" />
+  <string id="0x829E1871" src="連絡人與伺服器同步中……" />
+  <string id="0xBD83C0A0" src="確定要編輯此CardDAV帳戶的詳細設定嗎？" />
+  <string id="msg_this_system" src="本主機" />
+  <string id="msg_yomi" src="よみ" />
+</stringset>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_content_download_conf" src="Do you want to cancel downloading?" />
+  <string id="msg_cancel_download_conf" src="Do you want to cancel this download?" />
+  <string id="msg_close_following_application" src="The following application will close." />
+  <string id="0x7F4A477F" src="To download, go to [Download List]." />
+  <string id="0x79FFD62E" src="A Wi-Fi connection is required to download this content." />
+  <string id="msg_downloading" src="Downloading..." />
+  <string id="msg_downloading_notice" src="Downloading...&#xA;Do not remove the PS Vita card." />
+  <string id="0xC5A15D9D" src="Could not download.&#xA;Insert a PS Vita card, and then try to download again." />
+  <string id="0xD09E6F9D" src="Could not download.&#xA;A Wi-Fi connection is required to download this content." />
+  <string id="0x77F396A2" src="Could not install." />
+  <string id="0xBD7DC5C6" src="Could not install.&#xA;Could not find the application for this add-on data." />
+  <string id="0xA07D67EF" src="Could not install.&#xA;Insert a PS Vita card, and then try to download again." />
+  <string id="0xB80E5DBE" src="Go to the home screen, select [Settings] &gt; [PlayStation™Network] &gt; [System Activation], activate this system and then update the application. You can update the application using the update icon on the LiveArea™ screen." />
+  <string id="0x351AC947" src="Could not find the application." />
+  <string id="0x1E313DB7" src="The following application will start and the add-on data will be installed.&#xA;Do you want to continue?" />
+  <string id="0x8548139A" src="* When the add-on data is installed, it is also available to other applications that use it." />
+  <string id="msg_installing" src="Installing..." />
+  <string id="msg_minutes_left_variable" src="%1 Minutes Left" />
+  <string id="0x07EBF66D" src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" />
+  <string id="msg_psm_runtime" src="PSM Runtime Package" />
+  <string id="msg_seconds_left_variable" src="%1 Seconds Left" />
+  <string id="0x6C570743" src="Download the add-on data again." />
+  <string id="0x6FC5BC4A" src="To install this add-on data, open the LiveArea™ screen for this application and then start the application." />
+  <string id="msg_system_update" src="System Update" />
+  <string id="msg_update_close_application_conf" src="Do you want to close the application and perform the update?" />
+</stringset>

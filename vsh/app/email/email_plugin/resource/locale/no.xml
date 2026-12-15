@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_refresh_failed" src="Kunne ikke oppdatere." />
+  <string id="msg_error_send_message" src="Kunne ikke sende meldingen." />
+  <string id="msg_error_this_operation_no_email_account" src="For å utføre denne operasjonen, må du legge til en e-postkonto." />
+  <string id="msg_unread_message_one" src="Du har 1 ulest melding." />
+  <string id="msg_unread_message_variable" src="Du har %1 uleste meldinger." />
+  <string id="msg_updated" src="Oppdatert" />
+</stringset>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x60E12F2C" src="%1個のアイテムを見つけました。" />
+  <string id="0xA24CFC43" src="1個のアイテムを見つけました。" />
+  <string id="0x256945A7" src="前回から大きくランキングが変動した地点がありました。" />
+  <string id="0x27997546" src="のべ%1人が近くでゲームを遊んでいました。" />
+  <string id="0xEA34CC5E" src="のべ1人が近くでゲームを遊んでいました。" />
+  <string id="0xE5DD9EFF" src="オンラインID公開で自動near更新が行われました。" />
+  <string id="0xEA26C46B" src="匿名で自動near更新が行われました。" />
+  <string id="0x2FACB2E7" src="自動near更新が失敗しました。" />
+  <string id="0x0EA4C2BA" src="near更新が失敗しました。" />
+</stringset>

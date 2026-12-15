@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="msg_ap_password_enter" src="Skriv inn passordet for tilgangspunktet." />
+  <string id="msg_connect_internet_conf" src="Hvis du kobler til Internett, vil tilkoblingen i ad hoc-modus bli avsluttet.&#xA;Vil du fortsette?" />
+  <string id="0x25D12C74" src="Koble en nettverkskabel til dette systemet." />
+  <string id="msg_connecting" src="Kobler til... (%1)" />
+  <string id="0xB653A742" src="Kunne ikke koble til tilgangspunktet.&#xA;Det kan hende sikkerhetsmetoden ikke er riktig." />
+  <string id="0x27E1BF18" src="Kunne ikke koble til tilgangspunktet innen tidsbegrensningen." />
+  <string id="0x5D325893" src="Kunne ikke koble til tilgangspunktet.&#xA;Tilgangspunktets signal kan være svakt." />
+  <string id="0x52D3CD67" src="Kunne ikke koble til tilgangspunktet.&#xA;Passordet for WPA kan være feil." />
+  <string id="0x86672A8D" src="Du kan kun lagre %1 tilgangspunkt på dette systemet." />
+  <string id="0x52FBEA92" src="Kunne ikke kommunisere med DHCP-serveren." />
+  <string id="0xEB96F41C" src="Den innskrevne informasjonen er ikke korrekt.&#xA;Passordet må inneholde enten 10 eller 26 heksadesimale tall (0-9, a-f, og A-F), eller 5 eller 13 ASCII-tegn (bokstaver, tall og symboler)." />
+  <string id="0xC3E0306A" src="Den innskrevne informasjonen er ikke korrekt.&#xA;Passordet må inneholde enten 64 eller 0 heksadesimale tall (0-9, a-f, og A-F), eller fra 8 til 63 ASCII-tegn (bokstaver, tall og symboler)." />
+  <string id="msg_error_invalid_character" src="Du har skrevet inn et ugyldig tegn." />
+  <string id="0x10F96F60" src="Fant ikke tilgangspunktet.&#xA;Tilgangspunktets signal kan være svakt eller SSID kan være feil." />
+  <string id="0x50C42E45" src="Kunne ikke kommunisere med PPPoE-serveren." />
+  <string id="0x97B84973" src="SSID'et inneholder ugyldige tegn." />
+  <string id="0x3B7051CD" src="PPPoE brukernavn eller passord er ugyldig." />
+  <string id="msg_hide_pw" src="Skjul passord" />
+  <string id="msg_lan_cable" src="Nettverkskabel" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="msg_save_ap_manually" src="Lagre tilgangspunkt manuelt" />
+  <string id="0x0B265DA0" src="Sikkerhetsmetode:" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi_on_conf" src="Vil du slå på [Wi-Fi] for å bruke nettverksfunksjonene?" />
+  <string id="msg_wifi_settings" src="Wi-Fi-innstillinger" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+</stringset>

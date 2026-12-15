@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_change_vb" src="Zmień" />
+  <string id="0xC1DD3600" src="Nie można uzyskać dostępu do karty pamięci." />
+  <string id="msg_full" src="Pełny" />
+  <string id="msg_hint" src="Wskazówka" />
+  <string id="msg_normal" src="Normalne" />
+  <string id="0xF8D7E8CF" src="Nie połączono" />
+  <string id="msg_ok" src="OK" />
+  <string id="0x2BE32A35" src="" />
+  <string id="0xC1FD253D" src="" />
+  <string id="0x711EE443" src="" />
+  <string id="0xC1715468" src="" />
+  <string id="0x0AA4A52B" src="" />
+  <string id="0x31A96DFB" src="" />
+  <string id="0xA07D2D09" src="" />
+  <string id="0xAB324EE9" src="" />
+  <string id="0x7F29F148" src="" />
+  <string id="0x5B2BF717" src="" />
+  <string id="0x83FF4CED" src="" />
+  <string id="0x9F244717" src="" />
+  <string id="0xF4D26999" src="" />
+  <string id="0x6C32A953" src="" />
+  <string id="0x2C66955A" src="" />
+  <string id="0xA797D183" src="Czy chcesz zapisać ten zrzut ekranu na karcie pamięci?" />
+  <string id="msg_saving_pls_wait" src="Zapisywanie...&#xA;Czekaj." />
+  <string id="msg_screen_mode" src="Tryb ekranu" />
+  <string id="msg_screenshot" src="Zrzut ekranu" />
+  <string id="msg_settings" src="Ustawienia" />
+</stringset>

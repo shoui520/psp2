@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_invitaion_received" src="Du har en invitation fra %1." />
+  <string id="0xF38729BE" src="[Meddelelser] er et program, der sender og modtager beskeder mellem spillere, der bruger PlayStation™Network.&#xA;For automatisk at modtage meddelelser, skal intervallet for modtagelse af dem indstilles til mellem 15 minutter og 1 time i [Indstillinger]." />
+  <string id="0x81FD65CE" src="Du kan nu bruge [Meddelelser]" />
+  <string id="msg_notification_new_message" src="Du har nye meddelelser." />
+  <string id="msg_party_invitaion_received" src="Du har en party-invitation fra %1." />
+  <string id="msg_this_system" src="Dette system" />
+</stringset>

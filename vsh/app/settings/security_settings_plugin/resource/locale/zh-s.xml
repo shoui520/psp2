@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_change_passcode" src="变更通行码" />
+  <string id="msg_pc_security" src="加密" />
+  <string id="msg_require_passcode_unlock" src="解锁时确认通行码。" />
+  <string id="msg_screen_lock_passcode" src="画面锁定" />
+</stringset>

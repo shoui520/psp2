@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x10601D30" src="Brug af positionsdata er ikke tilladt på grund af aldersbegrænsninger." />
+  <string id="0x5AAF0082" src="Brug af positionsdata er ikke tilladt i dit land/område." />
+  <string id="0xE1FE3C09" src="Brug af positionsdata er ikke tilladt på grund af forældrekontrol." />
+  <string id="msg_location_data" src="Positionsdata" />
+  <string id="msg_location_data_info" src="Hvis du aktiverer denne indstilling, tillader du brug af positionsdata i de valgte programmer. Positionsdataene hentes fra GPS, Wi-Fi-adgangspunkter og mobilnetværksantenner." />
+  <string id="msg_location_data_info_wifi" src="Hvis du aktiverer denne indstilling, tillader du brug af positionsdata i de valgte programmer. Positionsdataene vil blive hentet fra Wi-Fi-adgangspunkter." />
+  <string id="msg_use_location_data" src="Brug positionsdata" />
+</stringset>

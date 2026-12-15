@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDE911D67" src="BD-kauko-ohjain" />
+  <string id="msg_bt" src="Bluetooth®-ominaisuus" />
+  <string id="msg_bt_audio_device" src="Audiolaite" />
+  <string id="msg_bt_device_name" src="Laitteen nimi" />
+  <string id="msg_bt_device_name_variable" src="Laitteen nimi: %1" />
+  <string id="msg_bt_device_settings" src="Bluetooth®-laiteasetukset" />
+  <string id="msg_bt_devices" src="Bluetooth®-laitteet" />
+  <string id="msg_bt_human_interface_device" src="Ihmiskäyttöliittymälaite" />
+  <string id="msg_bt_profile" src="Profiilit" />
+  <string id="0x3FD1A2F2" src="A2DP" />
+  <string id="0xAF247F9B" src="AVRCP" />
+  <string id="0x29425383" src="HID" />
+  <string id="0x9B55DA7E" src="HSP" />
+  <string id="msg_bt_search_information" src="Jos Bluetooth®-laitetta, johon haluat muodostaa yhteyden, ei löydy, tutustu laitteen käyttöoppaaseen." />
+  <string id="msg_bt_type" src="Tyyppi" />
+  <string id="msg_confirm_bt_passkey_bt_device" src="Tarkista, että seuraava tunnistekoodi näkyy Bluetooth®-laitteessa." />
+  <string id="msg_connect_this_bt_device_conf" src="Haluatko rekisteröidä tämän Bluetooth®-laitteen?" />
+  <string id="msg_connect_vb" src="Luo yhteys" />
+  <string id="msg_connected" src="Yhteys muodostettu. (%1)" />
+  <string id="msg_connecting" src="Luodaan yhteyttä... (%1)" />
+  <string id="0x41A5F13F" src="Langaton DUALSHOCK™4-ohjain" />
+  <string id="0xD2362A12" src="Langaton PS3™-ohjain" />
+  <string id="msg_disconnect" src="Katkaise yhteys" />
+  <string id="msg_enter_bt_passkey" src="Kirjoita Bluetooth®-laitteen tunnistekoodi." />
+  <string id="msg_enter_bt_passkey_bt_device" src="Kirjoita seuraava tunnistekoodi Bluetooth®-laitteeseen ja vahvista se 30 sekunnin kuluessa." />
+  <string id="msg_error_bt_device_connect" src="Bluetooth®-laitteeseen ei voitu muodostaa yhteyttä." />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="Bluetooth®-laitteeseen ei voitu muodostaa yhteyttä.&#xA;Tämä järjestelmä voi tallentaa vain %1 Bluetooth®-laitetta." />
+  <string id="0x2435EF48" src="Bluetooth®-laitteeseen ei voitu muodostaa yhteyttä.&#xA;Voit liittää samaan aikaan enintään %1 Bluetooth®-laitetta." />
+  <string id="0x72D8ECB4" src="Bluetooth®-laitteeseen ei voitu muodostaa yhteyttä.&#xA;Voit liittää samaan aikaan enintään %1 tämäntyyppistä Bluetooth®-laitetta." />
+  <string id="msg_error_bt_device_connect_timeout" src="Bluetooth®-laitteeseen ei voitu muodostaa yhteyttä aikarajan sisällä." />
+  <string id="msg_error_connect_no_supported_profile" src="Tämän järjestelmän tukemaa profiilia ei löytynyt." />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="Tunnistekoodi ei ole ehkä oikein tai Bluetooth®-laitteesi on ehkä peruuttanut yhteyden." />
+  <string id="msg_mic_priority_bt" src="Bluetooth®-laitteen mikrofoni etusijalla" />
+  <string id="msg_mic_priority_bt_info" src="Bluetooth®-laitteen mikrofoni on etusijalla tämän järjestelmän mikrofoniin nähden." />
+  <string id="msg_network" src="Verkko" />
+  <string id="msg_not_connected" src="Ei yhteyttä." />
+  <string id="msg_not_connected_airplanemode" src="Ei yhteyttä.&#xA;[Lentotila] on käytössä." />
+  <string id="0x3F059E52" src="Ei yhteyttä.&#xA;Ei rekisteröityjä Bluetooth®-laitteita." />
+  <string id="msg_operate_bt_device_to_connect" src="Muodosta yhteys painamalla jotain Bluetooth®-laitteen painiketta." />
+  <string id="msg_passkey_variable" src="Tunnistekoodi: %1" />
+  <string id="msg_searching" src="Haetaan..." />
+  <string id="msg_unknown" src="Tuntematon" />
+  <string id="msg_wireless_controllers" src="Langattomat ohjaimet" />
+</stringset>

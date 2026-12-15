@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_to" src="수신자 추가하기" />
+  <string id="msg_add_vb" src="추가" />
+  <string id="msg_already_used" src="이미 사용" />
+  <string id="msg_asterisk" src="*" />
+  <string id="0xE5278FA5" src="현재, 이 게임 세션에는 참가할 수 없습니다.&#xA;잠시 후 다시 시도해 주십시오." />
+  <string id="msg_delete_draft_message_conf" src="작성중인 메시지가 삭제됩니다.&#xA;계속하시겠습니까?" />
+  <string id="0x415CD0EE" src="PS3™에서 전송되었습니다." />
+  <string id="msg_edit_vb" src="편집" />
+  <string id="msg_elapsed_time" src="경과 시간" />
+  <string id="0x8C111A52" src="경과 시간: %1" />
+  <string id="msg_enter_onlineid" src="온라인 ID를 입력해 주십시오." />
+  <string id="0xB84276B7" src="차단된 플레이어는 수신자로 추가할 수 없습니다." />
+  <string id="0x1DD3CE6E" src="게임 세션이 종료되었으므로 플레이어를 초대할 수 없습니다." />
+  <string id="msg_error_display_message_size_over" src="모든 내용을 표시할 수 없습니다.&#xA;메시지 용량이 너무 큽니다." />
+  <string id="0xC13237B6" src="게임 세션에 참가하지 못했습니다.&#xA;게임 세션이 존재하지 않습니다." />
+  <string id="msg_error_low_system_memory" src="시스템 메모리가 부족합니다." />
+  <string id="msg_error_message_attachment_number_over" src="메시지에는 파일을 %1 개까지만 첨부할 수 있습니다." />
+  <string id="msg_error_message_file_deleted" src="전송하려는 파일은 이미 삭제되었습니다." />
+  <string id="msg_error_message_file_size_over" src="첨부 파일이 너무 큽니다." />
+  <string id="msg_error_message_wrong_online_id" src="아래의 온라인 ID는 등록되어 있지 않습니다.&#xA;온라인 ID가 바르게 입력되어 있는지 확인해 주십시오." />
+  <string id="msg_error_refresh_failed" src="새로고침하지 못했습니다." />
+  <string id="msg_error_send_message" src="메시지를 전송하지 못했습니다." />
+  <string id="msg_error_send_message_sent_full" src="메시지를 전송하지 못했습니다.&#xA;[보낸메일함] 폴더가 가득 찼습니다." />
+  <string id="msg_error_send_message_size_over" src="메시지 용량이 너무 큽니다." />
+  <string id="0xF98E171F" src="이 애플리케이션에 대응하지 않는 파일입니다." />
+  <string id="msg_expire_variable" src="기한 %1" />
+  <string id="msg_friends" src="친구" />
+  <string id="msg_friends_of_friends" src="친구의 친구" />
+  <string id="msg_from" src="보낸 사람" />
+  <string id="msg_invalid_this_file" src="이 아이템은 유효하지 않습니다." />
+  <string id="msg_invited_players_only" src="초대받은 플레이어만" />
+  <string id="0x8B86CCB8" src="이 게임 세션에 참가하기" />
+  <string id="msg_messages" src="메시지" />
+  <string id="0x8CEF111B" src="초대가 왔습니다." />
+  <string id="msg_online_id" src="온라인 ID" />
+  <string id="msg_online_id_notice12" src="3~16 문자 이내로 입력해 주십시오." />
+  <string id="msg_online_id_notice2" src="영문, 숫자, 하이픈(-), 언더바(_)를 사용할 수 있습니다." />
+  <string id="msg_online_id_notice3" src="첫 글자는 영문으로 입력해 주십시오." />
+  <string id="msg_party_party" src="파티" />
+  <string id="0xAC30F199" src="플레이어: %1" />
+  <string id="0x06FA09E9" src="게임 세션에 참가중인 플레이어" />
+  <string id="0xCDB7ACFA" src="이 게임 세션은 본 기기에서 참가할 수 없습니다." />
+  <string id="msg_reenter_online_id_conditions" src="아래의 조건에 맞는지 확인하신 후 온라인 ID를 다시 입력해 주십시오." />
+  <string id="msg_shared_play_history" src="함께 게임한 이력" />
+  <string id="msg_start_this_game" src="이 게임을 시작하기" />
+  <string id="msg_status" src="상태" />
+  <string id="msg_title_player" src="플레이어" />
+  <string id="msg_to" src="받는 사람" />
+  <string id="msg_updated" src="갱신일" />
+  <string id="msg_view_all" src="모두 보기" />
+</stringset>

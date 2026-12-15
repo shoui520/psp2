@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_invitaion_received" src="%1さんから招待が来ました。" />
+  <string id="0xF38729BE" src="[メッセージ]は、PlayStation™Networkをご利用のプレーヤーのあいだでメッセージを送受信できるアプリケーションです。&#xA;メッセージを自動で受信するには、[設定]で受信間隔を15分～1時間に設定してください。" />
+  <string id="0x81FD65CE" src="[メッセージ]が使えるようになりました" />
+  <string id="msg_notification_new_message" src="新しいメッセージがあります。" />
+  <string id="msg_party_invitaion_received" src="%1さんからパーティーの招待が来ました。" />
+  <string id="msg_this_system" src="本機" />
+</stringset>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="E-mailaccount toevoegen" />
+  <string id="msg_all" src="Alles" />
+  <string id="msg_assign_folders" src="Mappen toewijzen" />
+  <string id="msg_body_text" src="Hoofdtekst" />
+  <string id="msg_clear_all" src="Alles wissen" />
+  <string id="msg_delete_message_conf" src="De geselecteerde berichten worden verwijderd." />
+  <string id="msg_deleting_notice" src="Bezig met verwijderen...&#xA;Verwijder de geheugenkaart niet en schakel het systeem niet uit." />
+  <string id="msg_email_accounts" src="E-mailaccounts" />
+  <string id="msg_error_delete_some_messages" src="Kan sommige berichten niet verwijderen." />
+  <string id="0x74B88089" src="Kan niet meer berichten laden." />
+  <string id="msg_from" src="Van" />
+  <string id="msg_inbox" src="Postvak IN" />
+  <string id="msg_mail_drafts" src="Concepten" />
+  <string id="msg_mail_sent" src="Verzonden" />
+  <string id="msg_mc" src="Geheugenkaart" />
+  <string id="msg_minutes_left_variable" src="%1 minuten resterend" />
+  <string id="msg_move_to_inbox" src="Verplaatsen naar [Postvak IN]" />
+  <string id="msg_no_email_account_add_email_account" src="Je kunt e-mailberichten verzenden en ontvangen op dit systeem.&#xA;Voeg een e-mailaccount toe om de e-mailfunctie te gebruiken." />
+  <string id="msg_no_matching_results" src="Er zijn geen overeenkomende resultaten." />
+  <string id="msg_no_message" src="Er zijn geen berichten." />
+  <string id="0xA38F1291" src="Er zijn geen berichten die worden verzonden." />
+  <string id="0x2D833E2C" src="Er zijn geen berichten meer." />
+  <string id="msg_outbox" src="Postvak UIT" />
+  <string id="msg_search" src="Zoeken" />
+  <string id="msg_seconds_left_variable" src="%1 seconden resterend" />
+  <string id="0x0A644EE1" src="Verplaatsen naar" />
+  <string id="msg_server" src="Server" />
+  <string id="msg_settings" src="Instellingen" />
+  <string id="msg_subject" src="Onderwerp" />
+  <string id="msg_to" src="Aan" />
+  <string id="msg_trash" src="Prullenbak" />
+</stringset>

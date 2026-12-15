@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Oyuncu yok." id="msg_no_players" />
-  <string src="Oyuncu yok.&#xA;Partiye katılmadınız." id="msg_no_players_party" />
-  <string src="Parti" id="msg_party_party" />
-  <string src="En fazla %1 oyuncu seçebilirsiniz." id="0x59CAB969" />
-</stringset>

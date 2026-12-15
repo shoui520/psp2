@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_change_passcode" src="Ändra säkerhetskoden" />
+  <string id="msg_pc_security" src="Säkerhet" />
+  <string id="msg_require_passcode_unlock" src="Bekräfta säkerhetskod vid upplåsning" />
+  <string id="msg_screen_lock_passcode" src="Skärmlås" />
+</stringset>

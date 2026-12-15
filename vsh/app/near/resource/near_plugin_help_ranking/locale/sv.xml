@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hjälp" />
+  <string id="msg_near_check_mark" src="Kråkmärke" />
+  <string id="0xF94F303E" src="&quot;!&quot;-märke" />
+  <string id="0x3F4EEDC6" src="Kompistabell" />
+  <string id="msg_near_game_icon" src="Spelikon" />
+  <string id="msg_near_heart_mark" src="Hjärtmärke" />
+  <string id="0x94F8FAC5" src="Visas bredvid spel du äger." />
+  <string id="0x8E508330" src="Visas bredvid spel som du har upptäckt för första gången." />
+  <string id="0xDD88C089" src="En tabell som visar vilka spel dina vänner spelar." />
+  <string id="0x79CB3FA4" src="Tryck för att se skärmen Spelarröster." />
+  <string id="0x6191C5C1" src="Visas bredvid spel med hög aktivitetsrankning." />
+  <string id="0xFEA5A8E2" src="En tabell som visar vilka spel som spelas på platserna som visas på ute någonstans-radarskärmen." />
+  <string id="0xD858E0CD" src="Tryck för att se en lista på vänner som för tillfället spelar det spelet." />
+  <string id="0xA7536C22" src="En tabell som visar vilka spel som spelades på platserna du har besökt." />
+  <string id="0x41997C70" src="Tryck för att sortera spelen efter deras aktivitetsrankning." />
+  <string id="0x8184DBD5" src="Tryck för att sortera spelen efter hur många människor som spelar dem." />
+  <string id="0x2E76C2BC" src="Tryck för att sortera spelen efter hur många av dina vänner som spelar dem." />
+  <string id="0x4E1BE289" src="Visas bredvid spel vars spelarantal har ökat dramatiskt." />
+  <string id="0x3F408157" src="Visas bredvid spel som har stigit i rankningen." />
+  <string id="0x0F0966E7" src="Spelande vänner" />
+  <string id="msg_near_sort_by_buzz_rating" src="Sortera efter aktivitetsrankning" />
+  <string id="0xB600331C" src="Sortera efter popularitet" />
+  <string id="0xA8555522" src="Sortera efter antalet vänner som spelar" />
+  <string id="0x7DED3C32" src="Lokal tabell" />
+  <string id="0x23E569EF" src="Tabell för Ute någonstans" />
+  <string id="0x243F4F8D" src="Uppmärke" />
+</stringset>

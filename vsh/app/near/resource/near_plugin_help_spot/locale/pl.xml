@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Pomoc" />
+  <string id="0x06E91980" src="Gracze nie udostępniający swojego identyfikatora sieciowego" />
+  <string id="0xF94F303E" src="Znak &quot;!&quot;" />
+  <string id="msg_near_game_icon" src="Ikona gry" />
+  <string id="0x7621E389" src="Ikona elementów gry" />
+  <string id="msg_near_heart_mark" src="Znak serca" />
+  <string id="0x3E2E7D86" src="Użytkownicy, którzy nie udostępniają swojego identyfikatora sieciowego." />
+  <string id="0x8E508330" src="Wyświetlany obok gier, które odkryto po raz pierwszy." />
+  <string id="0x8C7F9F1E" src="Wyświetlany obok elementów gry, które odkryto po raz pierwszy." />
+  <string id="0x79CB3FA4" src="Stuknij, aby wyświetlić ekran Głosu graczy." />
+  <string id="0x6191C5C1" src="Wyświetlany obok gier z wysokim wskaźnikiem grywalności." />
+  <string id="0xE17E1C81" src="Stuknij, aby wyświetlić ekran Tabeli lokalnej." />
+  <string id="0x334C0846" src="Stuknij, aby zobaczyć listę ostatnio granych gier." />
+  <string id="0xC8B9D48E" src="Pozwala zobaczyć pobliskich użytkowników &quot;near&quot; oraz elementy gry." />
+  <string id="0x4E1BE289" src="Wyświetlany obok gier, których liczba graczy znacząco wzrosła." />
+  <string id="0xC6696A9F" src="Stuknij, aby zobaczyć listę ostatnio granych przez Ciebie gier." />
+  <string id="0x9811BF6D" src="Jeśli nie chcesz się dzielić sieciowym ID, nie zobaczysz informacji o innych osobach na radarze. &#xA;Nie będziesz też odkrywać elementów gier." />
+  <string id="msg_near_local_chart_button" src="Przycisk Tabeli lokalnej" />
+  <string id="0x666FBEF1" src="Gracze udostępniający swój identyfikator sieciowy" />
+  <string id="0x33D08FCA" src="Radar podróży" />
+  <string id="0x243F4F8D" src="Znak w górę" />
+  <string id="0x96EDB0AE" src="Ty" />
+  <string id="0x9BC2C343" src="Ty (gdy nie chcesz dzielić się sieciowym ID)" />
+</stringset>

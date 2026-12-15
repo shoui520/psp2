@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="返回" />
+  <string id="msg_cancel_vb" src="取消" />
+  <string id="0x31F9D584" src="Cross-Controller是透過無線連接本主機和PS3™，讓您在2個畫面遊玩遊戲的機能。此應用程式會在本機做好使用Cross-Controller的設定。請遵循畫面指示，將必要的應用程式下載至本機。" />
+  <string id="msg_downloading" src="下載中……" />
+  <string id="msg_error_download" src="無法下載。" />
+  <string id="0x162E8F16" src="無法下載。&#xA;無法下載更多項目。請稍後再次下載。" />
+  <string id="0x14CAE26F" src="無法下載。&#xA;記憶卡的可用容量不足。請在記憶卡準備%1以上的可用容量後再次下載。" />
+  <string id="0xD86752E2" src="無法下載。&#xA;請插入記憶卡後再次下載。" />
+  <string id="msg_error_occurred" src="發生錯誤。" />
+  <string id="msg_error_update_ps3" src="PS3™的系統軟件需要更新。" />
+  <string id="msg_following_application_installed" src="以下應用程式已被安裝。" />
+  <string id="msg_next" src="繼續" />
+  <string id="0xF0C10BDE" src="正在準備下載……&#xA;請稍候。" />
+  <string id="0x662418BD" src="請按下PS按鈕。回到LiveArea™，即會開始安裝應用程式。&#xA;在主頁畫面選擇已安裝的應用程式，即可使用Cross-Controller機能來遊玩遊戲。" />
+  <string id="0x2CB97886" src="請操作PS3™啟動支援Cross-Controller的軟件。" />
+  <string id="msg_start_vb" src="啟動" />
+  <string id="msg_system_system_software_update_required" src="請更新本主機的系統軟件。" />
+  <string id="msg_update_system_software" src="更新系統軟件" />
+</stringset>

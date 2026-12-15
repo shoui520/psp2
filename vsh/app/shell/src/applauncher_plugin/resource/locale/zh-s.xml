@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6F6BB579" src="此应用程序将于%1分钟后过期。" />
+  <string id="msg_application_updated" src="已升级应用程序。" />
+  <string id="msg_back" src="返回" />
+  <string id="msg_choose_background_page" src="请选择页面的背景。" />
+  <string id="msg_create_folder" src="创建文件夹" />
+  <string id="0xDE6EF897" src="删除此应用程序。&#xA;&#xA;若要删除此应用程序的保存数据，请进入主画面选择[内容管理]。" />
+  <string id="0x73A4CFC1" src="删除此应用程序。&#xA;&#xA;若要删除此应用程序的保存数据与追加数据，请进入主画面选择[内容管理]。" />
+  <string id="0x98BB2925" src="没有插入此应用程序的PS Vita卡。&#xA;将删除此图标，但不会删除其他数据。" />
+  <string id="0xBD0DD6F9" src="删除此应用程序及所有相关数据，包括保存数据。" />
+  <string id="0x2F039495" src="删除此应用程序的所有相关数据，包括保存数据。" />
+  <string id="0xDF34D480" src="このアプリケーションに関連するすべてのデータ(セーブデータを含む)、テレビ録画保存領域を削除します。" />
+  <string id="0x6E27AEA7" src="要删除此保存数据吗？" />
+  <string id="msg_display_application_installer" src="显示应用程序安装数据" />
+  <string id="msg_eligible" src="有权" />
+  <string id="msg_enter" src="确定" />
+  <string id="0xC1223B2B" src="请进入主画面选择[设定] &gt; [PlayStation™Network] &gt; [设备认证] 为本主机进行认证，再进行安装。在最新资讯列表选择此应用程序的最新资讯，即可安装应用程序。" />
+  <string id="0xD0F637B3" src="无法删除此内容。" />
+  <string id="0x33045A31" src="PS Vita卡的文件已毁损。" />
+  <string id="0x338DFC50" src="若要使用此PS Vita卡的应用程序，请插入存储卡。" />
+  <string id="0x4C148EAD" src="存储卡内已有相同的应用程序。&#xA;若要使用此PS Vita卡内的应用程序，请先删除存储卡内相同的应用程序，再重新插入PS Vita卡。" />
+  <string id="0x94C9A0BA" src="无法使用此PS Vita卡的应用程序。&#xA;相同应用程序的图标已安装。" />
+  <string id="0x77F396A2" src="无法安装。" />
+  <string id="0x43562173" src="相同应用程序的图标已安装。&#xA;若要安装此应用程序，请先确认没有插入此应用程序的PS Vita卡，再删除主画面上该应用程序的图标。在最新资讯列表选择此应用程序的最新资讯，即可安装应用程序。" />
+  <string id="0xB30BDC23" src="没有数据。" />
+  <string id="0x45CEF25C" src="未插入PS Vita卡。" />
+  <string id="0x888126CA" src="存储卡内已有相同的应用程序。&#xA;要删除存储卡内的应用程序，并使用PS Vita卡内的应用程序吗？&#xA;若如此操作，也可继续使用追加数据和保存数据。" />
+  <string id="0x78D452F9" src="无法启动此应用程序。" />
+  <string id="msg_error_unsupported_file" src="这是本主机不支持的文件。" />
+  <string id="msg_folders" src="文件夹" />
+  <string id="0x96F41016" src="PS Vita卡已被取出。" />
+  <string id="0x02BC18CC" src="本主机内有%1个应用程序。主画面最多能显示%2个应用程序。若要显示隐藏的应用程序，请删除%3个以上的应用程序，再重新启动本主机。" />
+  <string id="0xD90C6DBC" src="未显示部分应用程序。主画面最多能显示100个应用程序和文件夹。&#xA;若要显示应用程序，请将应用程序移至文件夹中。然后请再重新启动本主机。" />
+  <string id="0xA0AE6FE3" src="未显示部分应用程序。主画面最多能显示100个应用程序。&#xA;若要显示应用程序，请进入编辑模式创建文件夹，并将应用程序移至文件夹中。然后请再重新启动本主机。" />
+  <string id="0x5F460356" src="部分应用程序无法显示。&#xA;若要显示应用程序，请重新启动本主机。" />
+  <string id="msg_ineligible" src="无权" />
+  <string id="msg_information" src="信息" />
+  <string id="msg_installing" src="正在安装…" />
+  <string id="0x0D4CC6BA" src="正在安装升级文件…" />
+  <string id="msg_intellectual_property_notices" src="知识产权信息" />
+  <string id="msg_level_variable" src="级别 %1" />
+  <string id="msg_mc_full" src="存储卡没有足够的空余容量。" />
+  <string id="0xE205DEB0" src="菜单" />
+  <string id="msg_move_mode" src="移动模式" />
+  <string id="msg_name" src="名称" />
+  <string id="msg_no_history" src="没有历史记录。" />
+  <string id="msg_no_time_limit" src="没有时间限制" />
+  <string id="msg_none" src="没有" />
+  <string id="msg_open_vb" src="打开" />
+  <string id="msg_parental_controls" src="视听者限制" />
+  <string id="msg_power" src="电源" />
+  <string id="msg_psm_runtime" src="PSM运行时间包" />
+  <string id="0xB7077687" src="主画面最多能显示%1个应用程序。请删掉至少1个以上的应用程序后，再重新插入PS Vita卡。" />
+  <string id="0x9B75504E" src="主画面最多能显示100个应用程序或文件夹。&#xA;若要显示应用程序，请将应用程序移至文件夹中。然后请重新插入PS Vita卡。" />
+  <string id="0x4502AFC3" src="主画面最多能显示100个应用程序。&#xA;若要显示应用程序，请进入编辑模式建立文件夹，再将应用程序移至文件夹中。然后请重新插入PS Vita卡。" />
+  <string id="0x26FCB046" src="若要执行此操作，需先结束正在游玩的游戏。" />
+  <string id="msg_remaining_time" src="剩余时间" />
+  <string id="msg_size" src="大小" />
+  <string id="msg_starts" src="开始" />
+  <string id="0xF0595DD6" src="★ Check" />
+  <string id="0x68A12EA6" src="★ Debug Utility" />
+  <string id="0x65053379" src="★ Delete AddCont" />
+  <string id="0xE20B7EBE" src="Do you want to delete this add-on data?" />
+  <string id="0x7EE4CDFE" src="★ Delete All Savedata" />
+  <string id="0xD37AC965" src="Do you want to delete the saved data for this application?&#xA;All other accounts' saved data for this application will also be deleted." />
+  <string id="0xB06B97AB" src="★ Delete Patch" />
+  <string id="0xF6F78373" src="Do you want to delete this patch?" />
+  <string id="0xDA081F12" src="★ Delete Savedata" />
+  <string id="0x57F9BFC0" src="★ Generate Core File" />
+  <string id="0xC2400D6D" src="★ Save Data Account" />
+  <string id="0xFCB9D3CC" src="★ Save Data Quota" />
+  <string id="0x892E5852" src="&quot;%1&quot;、&quot;PlayStation&quot;、&quot;%2&quot;、&quot;%3&quot;、&quot;%4&quot;、&quot;%5&quot;、&quot;%6&quot;、&quot;PocketStation&quot;、&quot;%7&quot;、&quot;%8&quot;、&quot;%9&quot;、&quot;DUALSHOCK&quot;、&quot;LIVEAREA&quot;、&quot;nasne&quot;和&quot;SHARE FACTORY&quot; 为Sony Interactive Entertainment Inc.的注册商标或商标。&quot;Sony Entertainment Network &quot;为Sony Corporation的商标。&#xA;Library programs ©Sony Interactive Entertainment Inc." />
+  <string id="msg_trophy_earning" src="获得奖杯" />
+  <string id="msg_update_history" src="更新历史记录" />
+  <string id="msg_updated" src="升级日期" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_version" src="版本" />
+  <string id="msg_version_variable" src="%1版本" />
+</stringset>

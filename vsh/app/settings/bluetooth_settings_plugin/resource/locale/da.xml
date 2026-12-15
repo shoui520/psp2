@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDE911D67" src="BD-fjernbetjening" />
+  <string id="msg_bt" src="Bluetooth® funktioner" />
+  <string id="msg_bt_audio_device" src="Audio enhed" />
+  <string id="msg_bt_device_name" src="Enhedens navn" />
+  <string id="msg_bt_device_name_variable" src="Enhedens navn: %1" />
+  <string id="msg_bt_device_settings" src="Bluetooth® enhedsindstillinger" />
+  <string id="msg_bt_devices" src="Bluetooth®-enheder" />
+  <string id="msg_bt_human_interface_device" src="Menneskelig Interface enhed" />
+  <string id="msg_bt_profile" src="Profiler" />
+  <string id="0x3FD1A2F2" src="A2DP" />
+  <string id="0xAF247F9B" src="AVRCP" />
+  <string id="0x29425383" src="HID" />
+  <string id="0x9B55DA7E" src="HSP" />
+  <string id="msg_bt_search_information" src="Hvis den Bluetooth® enhed, du vil oprette forbindelse til, ikke bliver fundet, henvises du til enhedens instruktionsmanual." />
+  <string id="msg_bt_type" src="Type" />
+  <string id="msg_confirm_bt_passkey_bt_device" src="Kontroller at følgende adgangsnøgle vises på Bluetooth® enheden." />
+  <string id="msg_connect_this_bt_device_conf" src="Ønsker du at registrere denne Bluetooth®-enhed?" />
+  <string id="msg_connect_vb" src="Forbind" />
+  <string id="msg_connected" src="Forbundet. (%1)" />
+  <string id="msg_connecting" src="Forbinder... (%1)" />
+  <string id="0x41A5F13F" src="DUALSHOCK™4 trådløse controllere" />
+  <string id="0xD2362A12" src="Trådløs controller til PS3™-system" />
+  <string id="msg_disconnect" src="Afbryd" />
+  <string id="msg_enter_bt_passkey" src="Indtast adgangsnøglen til Bluetooth® enheden." />
+  <string id="msg_enter_bt_passkey_bt_device" src="Indtast følgende adgangsnøgle på Bluetooth® enheden, og bekræft derefter din indtastning indenfor 30 sekunder." />
+  <string id="msg_error_bt_device_connect" src="Kunne ikke oprette forbindelse til Bluetooth® enheden." />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="Kunne ikke oprette forbindelse til Bluetooth® enheden.&#xA;Systemet kan kun gemme %1 Bluetooth® enheder." />
+  <string id="0x2435EF48" src="Kunne ikke oprette forbindelse til Bluetooth® enheden.&#xA;Du kan kun forbinde op til %1 Bluetooth® enheder ad gangen." />
+  <string id="0x72D8ECB4" src="Kunne ikke oprette forbindelse til Bluetooth® enheden.&#xA;Du kan kun forbinde op til %1 Bluetooth® enheder af den type ad gangen." />
+  <string id="msg_error_bt_device_connect_timeout" src="Kunne ikke oprette forbindelse til Bluetooth® enheden indenfor tidsgrænsen." />
+  <string id="msg_error_connect_no_supported_profile" src="Kunne ikke finde en profil, der understøttes af dette system." />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="Adgangsnøglen er måske forkert, eller din Bluetooth® enhed kan have afbrudt forbindelsen." />
+  <string id="msg_mic_priority_bt" src="Højeste prioritet er Bluetooth® enhedens mikrofon" />
+  <string id="msg_mic_priority_bt_info" src="Den indbyggede mikrofon på Bluetooth® enheden har prioritet over dette systems mikrofon." />
+  <string id="msg_network" src="Netværk" />
+  <string id="msg_not_connected" src="Ikke forbundet." />
+  <string id="msg_not_connected_airplanemode" src="Ikke forbundet.&#xA;[Flytilstand] er aktiveret." />
+  <string id="0x3F059E52" src="Ikke forbundet.&#xA;Der findes ingen registrerede Bluetooth® enheder." />
+  <string id="msg_operate_bt_device_to_connect" src="For at forbinde kan du trykke på hvilken som helst af knapperne på Bluetooth® enheden." />
+  <string id="msg_passkey_variable" src="Adgangsnøgle: %1" />
+  <string id="msg_searching" src="Søger..." />
+  <string id="msg_unknown" src="Ukendt" />
+  <string id="msg_wireless_controllers" src="Trådløse controllere" />
+</stringset>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="E-posta Hesabı Ekle" />
+  <string id="msg_all" src="Tümü" />
+  <string id="msg_assign_folders" src="Klasör Ata" />
+  <string id="msg_body_text" src="Metin Gövdesi" />
+  <string id="msg_clear_all" src="Tümünü Temizle" />
+  <string id="msg_delete_message_conf" src="Seçilen mesajlar silinecek." />
+  <string id="msg_deleting_notice" src="Siliniyor...&#xA;Hafıza kartını çıkarmayın ya da sistemi kapatmayın." />
+  <string id="msg_email_accounts" src="E-posta Hesapları" />
+  <string id="msg_error_delete_some_messages" src="Bazı mesajlar silinemedi." />
+  <string id="0x74B88089" src="Daha fazla mesaj yüklenemiyor." />
+  <string id="msg_from" src="Kimden" />
+  <string id="msg_inbox" src="Gelen Kutusu" />
+  <string id="msg_mail_drafts" src="Taslaklar" />
+  <string id="msg_mail_sent" src="Gönderilenler" />
+  <string id="msg_mc" src="Hafıza Kartı" />
+  <string id="msg_minutes_left_variable" src="%1 Dakika Kaldı" />
+  <string id="msg_move_to_inbox" src="[Gelen Kutusu]'na Taşı" />
+  <string id="msg_no_email_account_add_email_account" src="Bu sistemden e-posta mesajları gönderebilir ve alabilirsiniz.&#xA;E-posta özelliğini kullanmak için e-posta hesabı ekleyin." />
+  <string id="msg_no_matching_results" src="Eşleşen sonuç yok." />
+  <string id="msg_no_message" src="Mesaj yok." />
+  <string id="0xA38F1291" src="Gönderilen mesaj yok." />
+  <string id="0x2D833E2C" src="Başka mesaj yok." />
+  <string id="msg_outbox" src="Giden Kutusu" />
+  <string id="msg_search" src="Arama" />
+  <string id="msg_seconds_left_variable" src="%1 Saniye Kaldı" />
+  <string id="0x0A644EE1" src="Buraya Taşı" />
+  <string id="msg_server" src="Sunucu" />
+  <string id="msg_settings" src="Ayarlar" />
+  <string id="msg_subject" src="Konu" />
+  <string id="msg_to" src="Kime" />
+  <string id="msg_trash" src="Çöp Kutusu" />
+</stringset>

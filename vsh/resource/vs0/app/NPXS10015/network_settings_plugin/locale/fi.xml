@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Internet-yhteyden asetukset" id="msg_internet_connection_settings" />
-  <string src="Internet-yhteyden tila" id="msg_internet_connection_status" />
-  <string src="Internet-yhteyden testaus" id="msg_internet_connection_test" />
-  <string src="Matkapuhelinverkon asetukset" id="msg_mobile_network_settings" />
-  <string src="Verkko" id="msg_network" />
-  <string src="Wi-Fi-asetukset" id="msg_wifi_settings" />
-</stringset>

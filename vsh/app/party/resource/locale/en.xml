@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_am" src="AM" />
+  <string id="0x2B48489F" src="You are now the party owner." />
+  <string id="0xE5278FA5" src="Cannot join this game session now.&#xA;Please try again later." />
+  <string id="msg_chat_events" src="Chat &amp; Events" />
+  <string id="msg_chat_prioritize_party" src="Prioritize Chat Audio for [Party]" />
+  <string id="0x5A221362" src="If you turn this setting on, chat audio input and output in other applications will be disabled when you are in a party.&#xA;While you are using another application, you can change this setting by pressing the PS button until the menu is displayed." />
+  <string id="0x078246E7" src="Checking game session status...&#xA;Please wait." />
+  <string id="msg_choose_who_join_party" src="Choose who can join this party." />
+  <string id="msg_clear_all" src="Clear All" />
+  <string id="msg_connect_to_network" src="Connect to Network" />
+  <string id="msg_create_party" src="Create Party" />
+  <string id="0x18548E97" src="Do you want to create a new party?&#xA;If you create a party, you will have to leave your current party." />
+  <string id="0x12F4D8E5" src="Enter a name for your party." />
+  <string id="0x5F5F9E4B" src="You must connect to a network to use this application." />
+  <string id="0x17274BD4" src="Voice chat is not available due to a network issue.&#xA;If the NAT type is type 3, the network features of this system may be restricted. For details, refer to the user's guide." />
+  <string id="0xED19AAB7" src="Could not create the party.&#xA;Please try again later." />
+  <string id="0x8DA1D0E0" src="You cannot add any more favorites." />
+  <string id="0xC1886458" src="You can only invite up to %1 people at one time." />
+  <string id="0x0D3A6169" src="Could not join the party.&#xA;A player that you have blocked is in the party." />
+  <string id="0x97AE7AE0" src="Could not join the party.&#xA;Please try again later." />
+  <string id="0x09D0B5B8" src="Could not join the game session." />
+  <string id="0xA92391CF" src="Could not join the game session.&#xA;The game session is full." />
+  <string id="0xC13237B6" src="Could not join the game session.&#xA;The game session does not exist." />
+  <string id="0x4E07444B" src="Could not join the game session within the time limit." />
+  <string id="0xCF30AFED" src="You are not allowed to join this party." />
+  <string id="0x18DF17CE" src="Could not kick out the following players because they have already left." />
+  <string id="0xC3B97034" src="The party you have chosen no longer exists." />
+  <string id="0xC357A8F1" src="The party you have chosen is full." />
+  <string id="0xCFF4C187" src="Could not connect to PlayStation™Network." />
+  <string id="msg_error_send_message" src="Could not send the message." />
+  <string id="0xE455AED0" src="Favorites &amp; History" />
+  <string id="msg_friends" src="Friends" />
+  <string id="msg_friends_of_friends" src="Friends of Friends" />
+  <string id="msg_invitations" src="Invitations" />
+  <string id="msg_invite" src="Invite" />
+  <string id="msg_invited_players_only" src="Invited Players Only" />
+  <string id="0x91032E34" src="Do you want to join this party?&#xA;If you join the party, you will have to leave your current party." />
+  <string id="msg_join_this_game_conf" src="Do you want to join this game?" />
+  <string id="msg_joined" src="Joined" />
+  <string id="msg_kick_out" src="Kick Out" />
+  <string id="msg_kicked_out_party" src="You have been kicked out of the party." />
+  <string id="msg_leave" src="Leave" />
+  <string id="0x252B43B6" src="Do you want to leave the party?" />
+  <string id="msg_mail_sent" src="Sent" />
+  <string id="0xBB416404" src="Do you want to join my party?" />
+  <string id="0x7EAB2DBD" src="Do you want to join my party?&#xA;%1 suggested inviting you." />
+  <string id="msg_messages" src="Messages" />
+  <string id="0xD83B5CD7" src="There are no favorites or history." />
+  <string id="0x2CAF8211" src="There are no Friends you can invite." />
+  <string id="0x8B4BF479" src="There are no Friends you can suggest." />
+  <string id="0x6B0F130B" src="There are no invitations." />
+  <string id="0xA0900751" src="You are no longer in the party." />
+  <string id="0xF25D3FBB" src="There are no parties that your Friends are in." />
+  <string id="msg_optimize_volume" src="Optimize Volume" />
+  <string id="0x98719C9F" src="If you turn this setting on, chat audio input and output in other applications will be turned down when you are in a party." />
+  <string id="msg_party" src="Party" />
+  <string id="0x45B4D2F9" src="Create a party and invite your Friends.&#xA;In a party, you can enjoy voice chat and play games with up to %1 Friends." />
+  <string id="0x4288FBD6" src="%1's Party" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_settings" src="Settings" />
+  <string id="msg_sign_in" src="Sign In" />
+  <string id="msg_suggest" src="Suggest" />
+  <string id="msg_to" src="To" />
+  <string id="0x44D6C624" src="%1 has joined the game of &quot;%2&quot; online." />
+  <string id="0x8027D6BB" src="%1 has joined the party." />
+  <string id="0xE1B8A3ED" src="%1 has left the party." />
+  <string id="0x435F2EBD" src="(%1 Players)" />
+  <string id="0xB84D0612" src="%1 has started playing &quot;%2&quot;." />
+  <string id="0xF7076EA5" src="%1 suggested inviting %2." />
+</stringset>

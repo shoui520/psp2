@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hilfe" />
+  <string id="0x06E91980" src="Spieler mit nicht sichtbaren Online-IDs" />
+  <string id="0xF94F303E" src="&quot;!&quot;-Symbol" />
+  <string id="msg_near_game_icon" src="Spielsymbol" />
+  <string id="0x7621E389" src="Spielobjekte-Symbol" />
+  <string id="msg_near_heart_mark" src="Herz-Symbol" />
+  <string id="0x3E2E7D86" src="Spieler, die ihre Online-IDs nicht sichtbar gemacht haben." />
+  <string id="0x8E508330" src="Wird neben Spielen angezeigt, die du zum ersten Mal entdeckt hast." />
+  <string id="0x8C7F9F1E" src="Wird neben Spielobjekten angezeigt, die du zum ersten Mal entdeckt hast." />
+  <string id="0x79CB3FA4" src="Tippen bringt dich zum &quot;Spielermeinung&quot;-Bildschirm." />
+  <string id="0x6191C5C1" src="Wird neben Spielen mit hoher Attraktivität angezeigt." />
+  <string id="0xE17E1C81" src="Tippen bringt dich zum Bildschirm der Lokalen Tabelle." />
+  <string id="0x334C0846" src="Tippen, um eine Liste der zuletzt gespielten Spiele aufzurufen." />
+  <string id="0xC8B9D48E" src="Damit kannst du in der Nähe befindliche &quot;near&quot;-Benutzer und Spielobjekte sehen." />
+  <string id="0x4E1BE289" src="Wird neben Spielen angezeigt, bei denen die Spielerzahl erheblich zugenommen hat." />
+  <string id="0xC6696A9F" src="Tippen, um eine Liste deiner zuletzt gespielten Spiele aufzurufen." />
+  <string id="0x9811BF6D" src="Wenn du deine Online-ID nicht sichtbar gemacht hast, kannst du auf dem &quot;Unterwegs-Radar&quot; auch keine Informationen über andere Leute finden.&#xA;Du kannst dann auch keine Spielobjekte finden." />
+  <string id="msg_near_local_chart_button" src="&quot;Lokale Tabelle&quot;-Button" />
+  <string id="0x666FBEF1" src="Spieler mit sichtbaren Online-IDs" />
+  <string id="0x33D08FCA" src="Unterwegs-Radar" />
+  <string id="0x243F4F8D" src="Aufwärts-Symbol" />
+  <string id="0x96EDB0AE" src="Du" />
+  <string id="0x9BC2C343" src="Du (wenn du deine Online-ID nicht sichtbar gemacht hast)" />
+</stringset>

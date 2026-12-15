@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x12D2FCCA" src="Enable the microphone.&#xA;Press and hold the PS button until the quick menu is displayed, and then verify that [Disable Microphone] is off.&#xA;Also, stop using the microphone feature in any other applications." />
+  <string id="0x9E608CE0" src="The microphone is disabled.&#xA;To use the microphone, press and hold the PS button until the quick menu is displayed, and then verify that [Disable Microphone] is off.&#xA;Also, stop using the microphone feature in any other applications." />
+  <string id="0x3B975349" src="A new version of the application is available.&#xA;You must go back to the LiveArea™ screen and then update the application.&#xA;You can update the application using the update icon on the LiveArea™ screen." />
+  <string id="0xB639F7A7" src="Move away from the source of interference, or adjust the compass by moving this system as shown below." />
+  <string id="0x16C20204" src="Downloading the application update file...&#xA;After the download is complete, you must go back to the LiveArea™ screen and then update the application.&#xA;You can update the application using the update icon on the LiveArea™ screen." />
+  <string id="0x168C16F5" src="Cannot continue to use the application.&#xA;No memory card is inserted." />
+  <string id="0x5C2163B5" src="Could not earn trophies.&#xA;You cannot earn trophies in this application." />
+  <string id="msg_error_no_mc" src="No memory card is inserted." />
+  <string id="msg_error_no_microphone" src="No microphone connected." />
+  <string id="0x1F2B913E" src="Could not obtain location data.&#xA;Connect this system to the Internet, and then select [Retry].&#xA;&#xA;Location data cannot be obtained in areas without Wi-Fi location services." />
+  <string id="0xA249FC93" src="Could not obtain location data.&#xA;Connect this system to the Internet or go outdoors where interference will be minimal, and then select [Retry].&#xA;It may take several minutes to obtain location data without an Internet connection." />
+  <string id="0x8C381E9E" src="Could not obtain location data.&#xA;You must connect this system to the Internet or go outdoors where interference will be minimal.&#xA;It may take several minutes to obtain location data without an Internet connection." />
+  <string id="0xA7BB34D9" src="Could not obtain location data.&#xA;You must connect this system to the Internet.&#xA;&#xA;Location data cannot be obtained in areas without Wi-Fi location services." />
+  <string id="msg_error_save_content_db_over" src="You cannot save any more content items in [%1]." />
+  <string id="0xF9106F83" src="Could not save the file.&#xA;There is not enough free space on the memory card. To save your progress in the application, you must create at least %1 of free space.&#xA;&#xA;To create the free space, press the PS button to pause this application, and then delete other applications or content." />
+  <string id="0x1AC16F95" src="Cannot perform this operation.&#xA;No memory card is inserted." />
+  <string id="0x7EBE715A" src="To obtain location data, you must go to the home screen and select [Settings] &gt; [Network] &gt; [Wi-Fi Settings] and then turn [Wi-Fi] on." />
+  <string id="0xBCCBBDC5" src="To obtain location data, go to the home screen, select [Settings] &gt; [Network] &gt; [Wi-Fi Settings], turn on [Wi-Fi] and then select [Retry]." />
+  <string id="msg_mc_full" src="There is not enough free space on the memory card." />
+  <string id="0x5BCB9248" src="There is not enough free space on the memory card.&#xA;To continue using the application, you must create at least %1 of free space.&#xA;&#xA;Press the PS button to pause this application, and then delete other applications or content." />
+  <string id="0x6EBE5C6E" src="Network features for this application are temporarily unavailable.&#xA;&#xA;They are scheduled to be available again by the following date." />
+  <string id="msg_network_feature_suspended_short" src="Network features for this application are temporarily unavailable." />
+  <string id="msg_obtaining_location_data" src="Obtaining location data...&#xA;Please wait." />
+  <string id="msg_photos" src="Photos" />
+  <string id="msg_retry_vb" src="Retry" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Use of this application's chat and messaging features is not allowed for your account." />
+  <string id="0x8F07A8DC" src="You cannot use PlayStation™Network features in this application due to age restrictions." />
+  <string id="0xE0B62D22" src="No content is available yet." />
+</stringset>

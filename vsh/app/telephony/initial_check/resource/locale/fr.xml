@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_enter_pin" src="Saisissez votre code PIN." />
+  <string id="msg_enter_puk" src="Saisissez votre clé de déblocage du code PIN (PUK)." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="Le code PIN n'a pas pu être déverrouillé.&#xA;Contactez votre opérateur de réseau mobile." />
+  <string id="msg_error_pin_incorrect" src="Le code PIN n'est pas correct.&#xA;Saisissez-le à nouveau." />
+  <string id="msg_error_pin_locked_need_puk" src="Le code PIN est verrouillé.&#xA;Vous devez saisir votre clé de déblocage du code PIN (PUK) pour le déverrouiller." />
+  <string id="msg_error_pin_mismatch" src="Le code PIN ne correspond pas." />
+  <string id="msg_error_puk_incorrect" src="La clé de déblocage du code PIN (PUK) n'est pas correcte. Saisissez-la à nouveau." />
+  <string id="0x3E4CE1D1" src="Avec votre système PlayStation®Vita, vous pouvez accéder à PlayStation™Network, améliorer votre expérience de jeu et naviguer sur Internet, tout ceci sur AT&amp;T Mobile Broadband Network.&#xA;Souscrire à AT&amp;T Mobile Broadband maintenant ?" />
+  <string id="0x33D0B25C" src="Choisissez le nom du point d'accès (APN) pour le réseau mobile que vous souhaitez utiliser." />
+  <string id="0xFCAF8766" src="S'inscrire plus tard / A déjà un abonnement" />
+  <string id="0x906A9696" src="S'inscrire maintenant" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0xB4C8C319" src="Avec votre système PlayStation®Vita, vous pouvez transférer des données via un réseau mobile.&#xA;Paramétrage de l'utilisation du réseau mobile..." />
+  <string id="msg_reenter_new_pin" src="Saisissez à nouveau le nouveau code PIN." />
+  <string id="msg_set_later" src="Définir plus tard" />
+  <string id="msg_set_new_pin" src="Choisissez un nouveau code PIN (4 à 8 chiffres)." />
+  <string id="msg_times_left_variable" src="Tentatives restantes : %1" />
+</stringset>

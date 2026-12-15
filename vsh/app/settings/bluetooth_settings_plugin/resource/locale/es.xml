@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDE911D67" src="Mando a distancia de BD" />
+  <string id="msg_bt" src="Función Bluetooth®" />
+  <string id="msg_bt_audio_device" src="Dispositivo de audio" />
+  <string id="msg_bt_device_name" src="Nombre del dispositivo" />
+  <string id="msg_bt_device_name_variable" src="Nombre del dispositivo: %1" />
+  <string id="msg_bt_device_settings" src="Ajustes de dispositivo Bluetooth®" />
+  <string id="msg_bt_devices" src="Dispositivos Bluetooth®" />
+  <string id="msg_bt_human_interface_device" src="Dispositivo de interfaz humana (HID)" />
+  <string id="msg_bt_profile" src="Perfiles" />
+  <string id="0x3FD1A2F2" src="A2DP" />
+  <string id="0xAF247F9B" src="AVRCP" />
+  <string id="0x29425383" src="HID" />
+  <string id="0x9B55DA7E" src="HSP" />
+  <string id="msg_bt_search_information" src="Si no se encuentra el dispositivo Bluetooth® al que quieres conectarte, consulta el manual de instrucciones del dispositivo." />
+  <string id="msg_bt_type" src="Tipo" />
+  <string id="msg_confirm_bt_passkey_bt_device" src="Comprueba que la siguiente clave de acceso se muestra en el dispositivo Bluetooth®." />
+  <string id="msg_connect_this_bt_device_conf" src="¿Quieres registrar este dispositivo Bluetooth®?" />
+  <string id="msg_connect_vb" src="Conectar" />
+  <string id="msg_connected" src="Conectado. (%1)" />
+  <string id="msg_connecting" src="Conectando... (%1)" />
+  <string id="0x41A5F13F" src="Mando inalámbrico DUALSHOCK™4" />
+  <string id="0xD2362A12" src="Mando inalámbrico para el sistema PS3™" />
+  <string id="msg_disconnect" src="Desconectar" />
+  <string id="msg_enter_bt_passkey" src="Introduce la clave de acceso del dispositivo Bluetooth®." />
+  <string id="msg_enter_bt_passkey_bt_device" src="Introduce la siguiente clave de acceso en el dispositivo Bluetooth® y confírmala dentro de 30 segundos." />
+  <string id="msg_error_bt_device_connect" src="No se ha podido conectar al dispositivo Bluetooth®." />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="No se ha podido conectar al dispositivo Bluetooth®.&#xA;El sistema puede guardar únicamente %1 dispositivos Bluetooth®." />
+  <string id="0x2435EF48" src="No se ha podido conectar al dispositivo Bluetooth®.&#xA;Solo puedes conectar hasta %1 dispositivos Bluetooth® al mismo tiempo." />
+  <string id="0x72D8ECB4" src="No se ha podido conectar al dispositivo Bluetooth®.&#xA;Solo puedes conectar hasta %1 dispositivos Bluetooth® de este tipo al mismo tiempo." />
+  <string id="msg_error_bt_device_connect_timeout" src="No se ha podido conectar al dispositivo Bluetooth® dentro del tiempo límite." />
+  <string id="msg_error_connect_no_supported_profile" src="No se ha podido encontrar un perfil compatible con el sistema." />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="Puede que la clave de acceso no sea correcta, o que el dispositivo Bluetooth® haya cancelado la conexión." />
+  <string id="msg_mic_priority_bt" src="Prioridad del micrófono del dispositivo Bluetooth®" />
+  <string id="msg_mic_priority_bt_info" src="El micrófono del dispositivo Bluetooth® tendrá prioridad sobre el del sistema." />
+  <string id="msg_network" src="Red" />
+  <string id="msg_not_connected" src="Sin conexión." />
+  <string id="msg_not_connected_airplanemode" src="Sin conexión.&#xA;[Modo avión] está encendido." />
+  <string id="0x3F059E52" src="Sin conexión.&#xA;No hay ningún dispositivo Bluetooth® registrado." />
+  <string id="msg_operate_bt_device_to_connect" src="Para conectarte, pulsa cualquier botón del dispositivo Bluetooth®." />
+  <string id="msg_passkey_variable" src="Clave: %1" />
+  <string id="msg_searching" src="Buscando..." />
+  <string id="msg_unknown" src="Desconocido" />
+  <string id="msg_wireless_controllers" src="Mandos inalámbricos" />
+</stringset>

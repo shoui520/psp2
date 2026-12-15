@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB03CB216" src="Eliminazione dei dati danneggiati nel database dell'applicazione email..." />
+  <string id="msg_email" src="Email" />
+  <string id="0x1889AD91" src="Formattazione del database dell'applicazione email completata.&#xA;&#xA;Vuoi eliminare la lista contatti?" />
+  <string id="0x1A959A70" src="Il database dell'applicazione email è danneggiato.&#xA;Vuoi formattare il database?" />
+  <string id="0x5197ACEA" src="Per usare questa applicazione, occorre una scheda di memoria." />
+  <string id="0x80E88F53" src="Formatta il database dell'applicazione email" />
+  <string id="0xC016CC1B" src="Formattazione del database dell'applicazione email in corso...&#xA;Non rimuovere la scheda di memoria né spegnere il sistema." />
+  <string id="0xE27EAA78" src="Una scheda di memoria inserita nel sistema contiene il database dell'applicazione email di un altro sistema PS Vita o sistema PS TV.&#xA;Per poter utilizzare [Email] con questa scheda di memoria, devi prima formattare il database dell'applicazione email sulla scheda.&#xA;Vuoi formattare il database?" />
+  <string id="0x10CBBDE6" src="Per poter utilizzare [Email] con questa scheda di memoria, devi prima formattare il database dell'applicazione email salvato sulla scheda di memoria." />
+  <string id="msg_mc_full" src="Spazio libero insufficiente sulla scheda di memoria." />
+  <string id="msg_minutes_left_variable" src="Tempo rimanente: %1 minuti" />
+  <string id="0x9BBC0F9E" src="Devi ricostruire il database.&#xA;La ricostruzione del database potrebbe richiedere del tempo." />
+  <string id="0xF0D8EAA1" src="Chiudi e riavvia l'applicazione." />
+  <string id="0x89C2D46C" src="Formatta il database dell'applicazione email." />
+  <string id="msg_seconds_left_variable" src="Tempo rimanente: %1 secondi" />
+</stringset>

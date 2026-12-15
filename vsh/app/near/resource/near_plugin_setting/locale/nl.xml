@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x5BD44424" src="Instellingen voor het automatisch downloaden van game-goodies" />
+  <string id="0x0976BE9D" src="De instelling Automatisch opstarten is uitgeschakeld. Ga naar Instellingen op het titelscherm als je dit wilt veranderen. " />
+  <string id="0x235C0A95" src="Kies de games waarvan je geen informatie wilt delen." />
+  <string id="0xF8FB90F7" src="Afstandseenheid" />
+  <string id="0x03364294" src="Game-goodie instellingen" />
+  <string id="msg_near_loading_map" src="Kaart laden..." />
+  <string id="0x0D3EB8F0" src="Als je deze optie inschakelt, haalt &quot;near&quot; regelmatig je locatiedata op, ook als je de applicatie niet hebt geopend. De locatiedata worden geüpload als je de data bijwerkt. " />
+  <string id="0xCD672D3E" src="Als je je online-id deelt, worden gegevens over je locatie en de games die je speelt, gedeeld met anderen. Bovendien kun je contact maken met vrienden in de buurt en game-goodies ruilen met andere spelers. Via [Besloten games] en [Besloten gebied] kun je ervoor kiezen informatie niet te openbaren.&#xA;Als je de optie Online-id delen uitschakelt, wordt informatie wel naar de server gestuurd, maar wordt je online-id niet gedeeld." />
+  <string id="0x1538D3C7" src="De uitleg voor elk scherm wordt opnieuw ingeschakeld." />
+  <string id="0x88F290A1" src="Als je deze optie hebt ingeschakeld, kun je alleen game-goodies ontdekken van games die je hebt gespeeld.&#xA;Je kunt geen game-goodies meer ontdekken van games die je niet hebt gespeeld." />
+  <string id="0x0AED6CB1" src="Laat de uitleg opnieuw zien" />
+  <string id="0xED3F8418" src="Ontdek alleen game-goodies van games die je hebt gespeeld." />
+  <string id="0xE17AA1A5" src="Als je al je &quot;near&quot;-gegevens wist, verlies je alle gegevens over mensen die je bent tegengekomen, alle klassementsgegevens en al je game-goodies." />
+  <string id="0x78AC1514" src="Alle &quot;near&quot;-gegevens wissen" />
+  <string id="0x09FE0899" src="Kies voor welke spellen je automatisch game-goodies wilt downloaden." />
+  <string id="0x6B897273" src="Er is een fout opgetreden bij het opnieuw inschakelen van de uitleg." />
+  <string id="0x9C457994" src="De uitleg is opnieuw ingeschakeld." />
+  <string id="0x6E40B6FA" src="Geef &quot;near&quot; toestemming om je locatiedata te gebruiken." />
+  <string id="0x281682EC" src="Geef het PS Vita-systeem toestemming je locatiedata te gebruiken." />
+</stringset>

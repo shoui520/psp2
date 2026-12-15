@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_address" src="Adresse" />
+  <string id="msg_adhoc_channel" src="Ad hoc tilstand kanal" />
+  <string id="msg_adhoc_channel_info" src="Indstil en kanal der skal bruges i ad hoc tilstand. Vælg den samme kanal som den person du ønsker at forbinde med. Hvis du vælger [Automatisk], vil systemet automatisk vælge kanalen." />
+  <string id="msg_advanced_settings" src="Avancerede indstillinger" />
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="0x04FCB32B" src="Tryk og hold &quot;AOSS Button&quot; ved adgangspunktet indtil AOSS lampen blinker.&#xA;Hvis du ikke trykker på knappen indenfor 2 minutter, vil handlingen blive afbrudt." />
+  <string id="msg_ap" src="Adgangspunkter" />
+  <string id="msg_ap_info" src="Viser gemte adgangspunkter og adgangspunkter i nærheden." />
+  <string id="msg_ap_password_enter" src="Indtast adgangskoden til adgangspunktet." />
+  <string id="0xA1A3E3D7" src="Lagring udført." />
+  <string id="0xA99C2AAB" src="Lagring udført.&#xA;Adgangspunktet genstarter. Det kan tage lidt tid inden adgangspunktet er klart." />
+  <string id="msg_automatic" src="Automatisk" />
+  <string id="msg_bssid" src="BSSID" />
+  <string id="msg_canceling" src="Afbryder...&#xA;Vent venligst." />
+  <string id="msg_channel" src="Kanal" />
+  <string id="msg_checking" src="Kontrollerer..." />
+  <string id="0x66DD7E46" src="Kontrollerer netværksmiljø...&#xA;Vent venligst." />
+  <string id="msg_connect_internet" src="Opret forbindelse til internettet" />
+  <string id="0x25D12C74" src="Slut et LAN-kabel til systemet." />
+  <string id="msg_connect_vb" src="Forbind" />
+  <string id="msg_connected" src="Forbundet. (%1)" />
+  <string id="msg_connected_adhoc" src="Forbundet i ad hoc tilstand." />
+  <string id="msg_connecting" src="Forbinder... (%1)" />
+  <string id="msg_connecting_ap" src="Forbinder med adgangspunktet..." />
+  <string id="msg_connection_method" src="Forbindelsesmetode" />
+  <string id="msg_connection_speed_download" src="Forbindelseshastighed (Download)*" />
+  <string id="msg_connection_speed_indemnity" src="* Forbindelseshastigheder er kun anslåede værdier." />
+  <string id="msg_connection_speed_upload" src="Forbindelseshastighed (Upload)*" />
+  <string id="msg_connection_test_completed" src="Forbindelsestest udført." />
+  <string id="msg_default_gateway" src="Standard Gateway" />
+  <string id="msg_delete_this_ap_conf" src="Dette adgangspunkt vil blive slettet." />
+  <string id="msg_dhcp_host_name" src="DHCP værtsnavn" />
+  <string id="msg_dns_settings" src="DNS-indstillinger" />
+  <string id="msg_do_not_connect_ap_automatically" src="Forbind ikke automatisk til dette adgangspunkt" />
+  <string id="msg_do_not_use" src="Anvend ikke" />
+  <string id="msg_easy_settings" src="Nem opstilling" />
+  <string id="msg_easy_settings_complete" src="Indstillingerne for oprettelse af forbindelse til internettet med et LAN-kabel er blevet opdateret." />
+  <string id="msg_enter_manually" src="Indtast manuelt" />
+  <string id="0xB653A742" src="Kunne ikke forbinde til adgangspunktet.&#xA;Sikkerhedsmetoden er muligvis ikke korrekt." />
+  <string id="0x27E1BF18" src="Kunne ikke forbinde til adgangspunktet inden for tidsgrænsen." />
+  <string id="0x5D325893" src="Kunne ikke forbinde til adgangspunktet.&#xA;Adgangspunktets signal er muligvis svagt." />
+  <string id="0x52D3CD67" src="Kunne ikke forbinde til adgangspunktet.&#xA;Adgangskoden til WPA er muligvis ikke korrekt." />
+  <string id="0x86672A8D" src="Du kan kun gemme %1 adgangspunkter på systemet." />
+  <string id="0x4D177A59" src="Kunne ikke gemme adgangspunktet inden for tidsgrænsen." />
+  <string id="0xA4A07417" src="Forbindelsen til adgangspunktet er blevet afbrudt." />
+  <string id="0x52FBEA92" src="Kunne ikke kommunikere med DHCP-serveren." />
+  <string id="0x41AC2D86" src="De indtastede oplysninger er ikke korrekte.&#xA;Du skal indtaste et tal fra %1 til %2." />
+  <string id="0xEB96F41C" src="De indtastede oplysninger er ikke korrekte.&#xA;Adgangskoden skal indeholde enten 10 eller 26 hexadecimale cifre (0-9, a-f og A-F) eller 5 eller 13 ASCII-tegn (bogstaver, tal og symboler)." />
+  <string id="0xC3E0306A" src="De indtastede oplysninger er ikke korrekte.&#xA;Adgangskoden skal indeholde enten 64 hexadecimale cifre (0-9, a-f og A-F) eller fra 8 til 63 ASCII-tegn (bogstaver, tal og symboler)." />
+  <string id="msg_error_invalid_character" src="Du har indtastet et ugyldigt tegn." />
+  <string id="0xF28B37FB" src="Du har indtastet et ugyldigt tegn.&#xA;Du skal anvende ASCII-tegn (bogstaver, tal og symboler)." />
+  <string id="0x8AEB7905" src="Du har indtastet et ugyldigt tegn.&#xA;Du skal bruge tal og punktummer (.)." />
+  <string id="0xF2A5DACD" src="Kunne ikke hente en IP-adresse inden for tidsgrænsen." />
+  <string id="0xC6743586" src="Kunne ikke hente en IP-adresse inden for tidsgrænsen.&#xA;Adgangskoden til WEP er muligvis ikke korrekt." />
+  <string id="0x55BE9BF7" src="Kunne ikke finde adgangspunktet." />
+  <string id="0x10F96F60" src="Kunne ikke finde adgangspunktet.&#xA;Adgangspunktets signal er muligvis svagt, eller SSID'et er muligvis ikke korrekt." />
+  <string id="0x875DCDE1" src="Systemet understøtter ikke adgangspunktets sikkerhedsmetode." />
+  <string id="0x50C42E45" src="Kunne ikke kommunikere med PPPoE-serveren." />
+  <string id="0x4C205C7A" src="Der er for mange adgangspunkter i nærheden, og dit adgangspunkt kunne ikke gemmes.&#xA;Prøv venligst igen senere." />
+  <string id="0xAA56B0E2" src="Kunne ikke oprette forbindelse til nogen af dine gemte adgangspunkter." />
+  <string id="0xAF35D0AB" src="For at logge ind skal du gå til hjemmeskærm og vælge [Indstillinger] &gt; [PlayStation™Network] &gt; [Log ind]." />
+  <string id="0x97D0D495" src="Adgangspunktet, som anvender dette SSID, er allerede blevet gemt." />
+  <string id="0x97B84973" src="SSID'et indeholder ugyldige tegn." />
+  <string id="0x3B7051CD" src="PPPoE brugernavn eller adgangskode er ikke korrekt." />
+  <string id="0x0DDF4EC9" src="Log ind-ID'et eller adgangskoden er ugyldig." />
+  <string id="msg_failed" src="Mislykkedes" />
+  <string id="msg_hide_pw" src="Skjul adgangskode" />
+  <string id="msg_internet_connection" src="Internetforbindelse" />
+  <string id="msg_internet_connection_settings" src="Indstillinger til internetforbindelse" />
+  <string id="msg_internet_connection_status" src="Status for internetforbindelse" />
+  <string id="msg_internet_connection_test" src="Test af internetforbindelse" />
+  <string id="msg_ip_address" src="IP-adresse" />
+  <string id="msg_ipaddress_settings" src="IP-adresseindstillinger" />
+  <string id="msg_lan_cable" src="LAN-kabel" />
+  <string id="msg_mac_address" src="MAC adresse" />
+  <string id="msg_manual" src="Manuel" />
+  <string id="msg_mobile_network" src="Mobilt netværk" />
+  <string id="msg_mtu" src="MTU" />
+  <string id="msg_mtu_settings" src="MTU-indstillinger" />
+  <string id="msg_name" src="Navn" />
+  <string id="0x6CB9864E" src="Navn:" />
+  <string id="msg_nat_type" src="NAT-type" />
+  <string id="msg_nat_type3_info" src="Hvis NAT-typen er type 3, kan netværksfunktionerne på dette system muligvis være begrænsede. Se i brugervejledningen for at få flere oplysninger." />
+  <string id="msg_network" src="Netværk" />
+  <string id="msg_next" src="Næste" />
+  <string id="msg_none" src="Ingen" />
+  <string id="msg_not_connected_airplanemode" src="Ikke forbundet.&#xA;[Flytilstand] er aktiveret." />
+  <string id="msg_not_connected_ap_not_found" src="Ikke forbundet.&#xA;Kan ikke oprette forbindelse til nogen af dine gemte adgangspunkter." />
+  <string id="0xF8D7E8CF" src="Ikke forbundet" />
+  <string id="msg_obtain_ipaddress" src="Hent IP-adresse" />
+  <string id="msg_obtaining_ipaddress" src="Henter IP-adresse..." />
+  <string id="msg_off" src="Sluk" />
+  <string id="0x2C798777" src="PIN:" />
+  <string id="msg_port" src="Port" />
+  <string id="msg_pppoe" src="PPPoE" />
+  <string id="msg_pppoe_pw" src="PPPoE Adgangskode" />
+  <string id="msg_pppoe_user_name" src="PPPoE Brugernavn" />
+  <string id="msg_primedns" src="Primær DNS" />
+  <string id="msg_proxyserver" src="Proxy Server" />
+  <string id="msg_psn_signin" src="PlayStation™Network log ind" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="0x8EB2ABD7" src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="0xEA9809F3" src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="msg_router_no_ipfragments_info" src="Routeren i brug understøtter muligvis ikke IP-fragmenter, og visse netværksfunktioner på systemet kan muligvis være begrænsede. For detaljer, kontakt venligst router leverandøren." />
+  <string id="msg_save_ap_automatically" src="Gem adgangspunkt automatisk" />
+  <string id="msg_save_ap_manually" src="Gem adgangspunkt manuelt" />
+  <string id="msg_searching" src="Søger..." />
+  <string id="msg_seconddns" src="Sekundær DNS" />
+  <string id="msg_security_method" src="Sikkerhedsmetode" />
+  <string id="0x0B265DA0" src="Sikkerhedsmetode:" />
+  <string id="msg_set_later" src="Indstil senere" />
+  <string id="msg_show_ap_settings2" src="Vis Wi-Fi indstillinger automatisk" />
+  <string id="msg_show_ap_settings_info2" src="Viser automatisk Wi-Fi indstillinger, når du ikke kan oprette forbindelse til et gemt adgangspunkt." />
+  <string id="msg_signal_strength" src="Signalstyrke" />
+  <string id="msg_ssid" src="SSID" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_subnetmask" src="Subnetmaske" />
+  <string id="msg_successful" src="Gennemført" />
+  <string id="msg_tool_usb_ethernet" src="★ USB Ethernet" />
+  <string id="msg_type_variable" src="Type %1" />
+  <string id="0x47630BD7" src="%1 kbps" />
+  <string id="0x7D3C5C5A" src="%1 Mbps" />
+  <string id="msg_use" src="Anvend" />
+  <string id="0x33403E53" src="Brug et LAN-kabel" />
+  <string id="msg_use_wifi" src="Brug Wi-Fi" />
+  <string id="msg_use_wps_pin_method" src="Brug WPS PIN-metode" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi" src="Wi-Fi" />
+  <string id="msg_wifi_settings" src="Wi-Fi indstillinger" />
+  <string id="msg_wpa2psk_aes" src="WPA2-PSK (AES)" />
+  <string id="msg_wpa2psk_tkip" src="WPA2-PSK (TKIP)" />
+  <string id="msg_wpapsk_aes" src="WPA-PSK (AES)" />
+  <string id="msg_wpapsk_tkip" src="WPA-PSK (TKIP)" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+  <string id="0xE95A0234" src="Tryk på WPS-knappen ved adgangspunktet.&#xA;Hvis du ikke trykker på knappen indenfor 2 minutter, vil lagringen blive afbrudt." />
+  <string id="0x46473F15" src="Indtast følgende PIN i adgangspunktet." />
+</stringset>

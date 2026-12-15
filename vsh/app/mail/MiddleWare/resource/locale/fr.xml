@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_invitaion_received" src="Vous avez reçu une invitation de %1." />
+  <string id="0xF38729BE" src="[Messages] est une application permettant d'envoyer et de recevoir des messages entre joueurs utilisant PlayStation™Network.&#xA;Pour recevoir automatiquement des messages, définissez l'intervalle de réception des messages entre 15 minutes et 1 heure dans [Paramètres]." />
+  <string id="0x81FD65CE" src="Vous pouvez maintenant utiliser [Messages]" />
+  <string id="msg_notification_new_message" src="Vous avez de nouveaux messages." />
+  <string id="msg_party_invitaion_received" src="Vous avez reçu une invitation à une Party de %1." />
+  <string id="msg_this_system" src="Ce système" />
+</stringset>

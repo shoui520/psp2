@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="photoreview_dialog_plugin" version="0.1" type="normal">
+  <pagetable>
+    <page id="0xC4634C57">
+      <plane id="plane_bg" style="_common_default_style_plane">
+        <layout_hint id="landscape960x544" pos="0, 0, 0" size="960, 544" alpha="1" />
+      </plane>
+      <plane id="plane_base" style="_common_default_style_plane">
+        <layout_hint id="landscape960x544" pos="0, 0, 0" size="960, 544" />
+        <scroll_view id="0xE03DABEC" style="0x6D43C165">
+          <layout_hint id="landscape960x544" size="0, 0" adjust="1, 1, 0" />
+          <plane id="0xFB74F705" style="_common_default_style_plane">
+            <layout_hint id="landscape960x544" pos="0, 0, 0" size="0, 0" adjust="0, 0, 0" />
+          </plane>
+          <busyindicator id="0xA1AFC402" style="_common_style_busyindicator_8" texture="_common_texture_busy">
+            <layout_hint pos="0, 0" size="64, 64" />
+          </busyindicator>
+        </scroll_view>
+        <plane_button id="button_close" style="_common_style_close_button" sound="_common_sound_plane_button_back">
+          <layout_hint id="landscape960x544" pos="32, -32, 0" size="46, 46, 0" align="0, 0, 0" adjust="0, 0, 0" anchor="1, 2, 0" />
+        </plane_button>
+        <button id="button_save" style="style_button_save_image" texture="tex_save_icon" sound="_common_sound_button_enter" enable="0">
+          <layout_hint id="landscape960x544" pos="-48, 36, 0" size="64, 64, 0" align="0, 0, 0" adjust="0, 0, 0" anchor="2, 1, 0" />
+        </button>
+      </plane>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_scroll_view id="0x6D43C165" color="1, 1, 1, 0" />
+    <style_button id="style_button_save_image" color="1, 1, 1, 1" bg_obj="bg_obj" glow_obj="glow_obj">
+      <planeobj id="bg_obj" />
+      <planeobj id="glow_obj" blend="2" scale_mode_x="2" scale_mode_y="2" scale_value="128, 128" texture0="_common_texture_icon_glow" />
+    </style_button>
+    <style_button id="0x595507FB" color="1, 1, 1, 1" bg_obj="bg_obj" glow_obj="glow_obj">
+      <planeobj id="bg_obj" />
+      <planeobj id="glow_obj" blend="2" scale_mode_x="2" scale_mode_y="2" scale_value="128, 128" texture0="_common_texture_icon_glow" />
+    </style_button>
+    <style_plane id="0x8AC7B6BD" color="1, 1, 1, 1" planeobj="planeobj">
+      <planeobj id="planeobj" color="1, 1, 1, 1" texture0="0x9DCBC332" />
+    </style_plane>
+  </styletable>
+  <stringtable>
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <templatetable>
+    <template id="0x657366B0">
+      <plane id="0x8EE11C05" style="0x8AC7B6BD">
+        <layout_hint pos="0, 0, 0" size="960, 544, 0" rot="0, 0, 0" alpha="0" align="0, 0, 0" adjust="0, 0, 0" />
+      </plane>
+    </template>
+  </templatetable>
+  <texturetable>
+    <texture id="tex_save_icon" type="texture/gim" src="texture/tex_save_icon.gim" compress="on">
+      <override_texture type="texture/gim" model_type="1" src="texture/tex_save_icon_ovr0_m1.gim" compress="on" />
+    </texture>
+    <texture id="0x5E67AF0A" type="texture/gim" src="texture/0x5E67AF0A.gim" compress="on" />
+    <texture id="0x9DCBC332" type="texture/gim" src="texture/0x9DCBC332.gim" compress="on" div_mode="3x3" div_ratio_h="0.4" div_ratio_v="0.4" />
+    <texture id="0x99B69B8B" type="texture/gim" src="texture/0x99B69B8B.gim" compress="on" />
+  </texturetable>
+</resource>

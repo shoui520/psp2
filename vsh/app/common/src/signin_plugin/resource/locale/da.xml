@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD2344581" src="Aktiviteter er registre over ting, som du har lavet på PlayStation®-produkter (f.eks. gennemført spilbaner, opnået trophies og købt produkter)." />
+  <string id="msg_anyone" src="Alle" />
+  <string id="msg_do_not_share2" src="Ingen" />
+  <string id="0x7BDF597D" src="(E-mailadresse)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xE788934E" src="For at logge ind skal du indstille, hvor mange af dine oplysninger, du vil dele." />
+  <string id="msg_friends_of_friends" src="Venners venner" />
+  <string id="msg_friends_only" src="Kun venner" />
+  <string id="msg_privacy_settings" src="Indstillinger for personlige oplysninger" />
+  <string id="0xE2847E60" src="Angiv log ind-information" />
+  <string id="msg_share_activities" src="Del aktiviteter" />
+  <string id="msg_share_friends_list" src="Del venneliste" />
+  <string id="msg_signin_id" src="Log ind-ID" />
+  <string id="msg_signin_psn" src="Log ind på PlayStation™Network" />
+</stringset>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_download" src="Herunterladen gescheitert." />
+  <string id="0x1783055C" src="Du kannst jetzt den von dir vorbestellten Inhalt herunterladen." />
+  <string id="0x4352A51B" src="Trophäen-Informationen wurden mit dem Server synchronisiert." />
+  <string id="0xA3417EFA" src="Die gespeicherten Daten wurden in den Online-Speicher hochgeladen." />
+</stringset>

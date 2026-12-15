@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_email_account" src="이메일 계정 추가하기" />
+  <string id="msg_add_email_as_bcc" src="자신의 이메일 주소를 숨은참조로 넣기" />
+  <string id="msg_advanced_settings" src="상세 설정" />
+  <string id="msg_apop" src="APOP" />
+  <string id="msg_assign_folders" src="폴더 할당하기" />
+  <string id="msg_authentication" src="인증방식" />
+  <string id="0x0B81414D" src="이 기능을 활성화하시려면 홈 화면의 [설정] &gt; [시스템] &gt; [자동 시작 설정]에서 이 애플리케이션의 설정을 켜기로 해 주십시오." />
+  <string id="msg_back" src="돌아가기" />
+  <string id="msg_checking" src="확인중..." />
+  <string id="msg_cram_md5" src="CRAM-MD5" />
+  <string id="0xC2FF2112" src="이 이메일 계정을 삭제하면 해당 이메일 계정의 메시지도 메모리 카드에서 삭제됩니다.&#xA;계속하시겠습니까?" />
+  <string id="0x8A4DCEEB" src="[휴지통]에서 삭제시에는 서버에서도 삭제하기" />
+  <string id="msg_delete_this_account" src="이 이메일 계정을 삭제하기" />
+  <string id="0x57761897" src="서버의 폴더를 할당하면 메모리 카드에 저장되어 있는 [%1]의 메시지가 삭제됩니다.&#xA;계속하시겠습니까?" />
+  <string id="msg_deleting_notice" src="삭제중입니다...&#xA;메모리 카드를 빼거나 전원을 끄지 마십시오." />
+  <string id="msg_digest_md5" src="DIGEST-MD5" />
+  <string id="0xED096C8B" src="이메일 계정을 추가했습니다.&#xA;&#xA;이 계정의 서버와 연락처를 동기화하시겠습니까?&#xA;이 설정은 주소록의 [CardDAV 설정]에서 언제든 변경할 수 있습니다." />
+  <string id="msg_email_address" src="이메일 주소" />
+  <string id="msg_error_email_account_over" src="더 이상 이메일 계정을 추가할 수 없습니다." />
+  <string id="msg_error_incorrect_information_email_address" src="입력된 내용이 바르지 않습니다.&#xA;이메일 주소가 바르게 입력되어 있는지 확인해 주십시오." />
+  <string id="msg_error_information_incorrect" src="입력한 정보가 틀립니다." />
+  <string id="0xA80498C0" src="이 CardDAV 계정은 이미 추가되어 있습니다." />
+  <string id="msg_error_this_email_account_already_added" src="이 이메일 계정은 이미 추가되어 있습니다." />
+  <string id="msg_every_one_hour" src="1 시간마다" />
+  <string id="msg_every_variable_minutes" src="%1 분마다" />
+  <string id="0x80E88F53" src="이메일 애플리케이션의 데이터베이스 초기화하기" />
+  <string id="0xB0649DAC" src="이메일 애플리케이션의 데이터베이스를 초기화하면 모든 이메일 계정의 정보와 메시지가 삭제됩니다.&#xA;정말 계속하시겠습니까?" />
+  <string id="msg_gmail" src="Gmail™" />
+  <string id="msg_google_mail" src="Google Mail™" />
+  <string id="msg_host_name" src="호스트명" />
+  <string id="msg_imap" src="IMAP" />
+  <string id="msg_imap_before_smtp" src="IMAP before SMTP" />
+  <string id="0xA159A6E1" src="LOGIN" />
+  <string id="msg_incoming_mail_setting" src="수신메일 설정" />
+  <string id="msg_mail_drafts" src="임시보관함" />
+  <string id="msg_mail_example_com" src="mail.example.com" />
+  <string id="msg_mail_sent" src="보낸메일함" />
+  <string id="msg_mc" src="메모리 카드" />
+  <string id="msg_minutes_left_variable" src="남은 시간 %1 분" />
+  <string id="msg_name" src="이름" />
+  <string id="0xC89ADD37" src="수신자에게 표시되는 자신의 이름입니다." />
+  <string id="msg_not_send_add_this_email_account_conf" src="이 이메일 계정으로는 메시지의 송수신을 할 수 없습니다.&#xA;이 이메일 계정을 추가하시겠습니까?" />
+  <string id="msg_off" src="끄기" />
+  <string id="msg_other" src="기타" />
+  <string id="msg_outgoing_mail_setting" src="송신메일 설정" />
+  <string id="msg_plain" src="PLAIN" />
+  <string id="msg_pop" src="POP" />
+  <string id="msg_pop_before_smtp" src="POP before SMTP" />
+  <string id="msg_port" src="포트" />
+  <string id="msg_primary_email_account" src="기본 이메일 계정" />
+  <string id="msg_protocol" src="프로토콜" />
+  <string id="msg_recieve_automatically" src="자동으로 수신하기" />
+  <string id="msg_seconds_left_variable" src="남은 시간 %1 초" />
+  <string id="msg_settings" src="설정" />
+  <string id="msg_signature" src="서명" />
+  <string id="msg_smtp_example_com" src="smtp.example.com" />
+  <string id="msg_ssl" src="SSL" />
+  <string id="msg_starttls" src="STARTTLS" />
+  <string id="0x9416F876" src="서버와 동기화하지 못했습니다." />
+  <string id="0x829E1871" src="연락처를 서버와 동기화 중입니다..." />
+  <string id="0x729A2777" src="이 이메일 계정의 상세 설정을 편집하시겠습니까?" />
+  <string id="msg_trash" src="휴지통" />
+  <string id="msg_user_pass" src="USER/PASS" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_yahoo" src="Yahoo!" />
+  <string id="msg_yahoo_japan" src="Yahoo!® JAPAN" />
+</stringset>

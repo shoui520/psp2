@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xF61D18D6" src="Aceitar esse alerta de jogo" />
+  <string id="msg_add_to" src="Adicionar destinatário" />
+  <string id="msg_add_vb" src="Adicionar" />
+  <string id="0xC6846CC4" src="Mantenha o botão PS pressionado até o menu rápido ser mostrado e desative [Desativar microfone]." />
+  <string id="msg_asterisk" src="*" />
+  <string id="0x0B81414D" src="Para usar este recurso, vá até [Configurações] &gt; [Sistema] &gt; [Configurações de início automático] e depois ative a configuração para este aplicativo." />
+  <string id="0xE5278FA5" src="Não é possível entrar nessa sessão de jogo agora.&#xA;Tente novamente mais tarde." />
+  <string id="msg_change_title" src="Alterar título" />
+  <string id="msg_clear_all" src="Limpar tudo" />
+  <string id="msg_create_message" src="Criar mensagem" />
+  <string id="msg_delete_message_conf" src="As mensagens selecionadas serão excluídas." />
+  <string id="msg_delete_this_message_conf" src="Essa mensagem será excluída." />
+  <string id="0x415CD0EE" src="Enviado de um sistema PS3™." />
+  <string id="msg_downloading" src="Fazendo download..." />
+  <string id="msg_elapsed_time" src="Tempo decorrido" />
+  <string id="msg_enter_onlineid" src="Inserir ID online." />
+  <string id="msg_enter_title" src="Insira um título." />
+  <string id="0xB84276B7" src="Não é possível adicionar um jogador bloqueado aos destinatários." />
+  <string id="0x10285DAD" src="Não foi possível adicionar destinatários." />
+  <string id="msg_error_application_signin_required" src="Inicie uma sessão na PlayStation™Network para usar esse aplicativo." />
+  <string id="0xA4C20057" src="Não foi possível alterar o título." />
+  <string id="msg_error_delete_some_messages" src="Não foi possível excluir algumas mensagens." />
+  <string id="msg_error_delete_this_message" src="Não foi possível excluir essa mensagem." />
+  <string id="0xC13237B6" src="Não foi possível entrar na sessão de jogo.&#xA;O sessão de jogo não existe." />
+  <string id="msg_error_low_system_memory" src="A memória do sistema está baixa." />
+  <string id="msg_error_message_file_deleted" src="O arquivo que você está tentando enviar foi excluído." />
+  <string id="msg_error_message_file_size_over" src="O arquivo anexado é grande demais." />
+  <string id="msg_error_message_wrong_online_id" src="A seguinte ID online não está registrada.&#xA;Verifique se você inseriu a ID online correta." />
+  <string id="msg_error_no_mc" src="Não há nenhum cartão de memória inserido." />
+  <string id="msg_error_no_microphone" src="Nenhum microfone conectado." />
+  <string id="msg_error_occurred_following_application" src="Ocorreu um erro no seguinte aplicativo." />
+  <string id="msg_error_occurred_restart_system" src="Ocorreu um erro.&#xA;Reinicie esse sistema." />
+  <string id="0x99B38383" src="Para gravar uma mensagem de voz, você deve fechar o aplicativo [Party]." />
+  <string id="0x34E0C5B7" src="Para reproduzir a mensagem de voz, você deve fechar o aplicativo [Party]." />
+  <string id="0xC3B97034" src="A party que você escolheu não existe mais." />
+  <string id="msg_error_play_this_image" src="Essa imagem não pode ser mostrada." />
+  <string id="msg_error_refresh_failed" src="Não foi possível atualizar." />
+  <string id="0x640EE6A7" src="Não foi possível salvar a imagem." />
+  <string id="msg_error_send_message" src="Não foi possível enviar a mensagem." />
+  <string id="0xF98E171F" src="O arquivo não é compatível com esse aplicativo." />
+  <string id="msg_every_one_hour" src="A cada hora" />
+  <string id="msg_every_variable_minutes" src="A cada %1 minutos" />
+  <string id="msg_expire_variable" src="Expira em %1" />
+  <string id="msg_folder_imporatant_notices" src="Notificações importantes" />
+  <string id="msg_friends" src="Amigos" />
+  <string id="0xAAF5E15D" src="Não é possível aceitar esse alerta de jogo nesse sistema." />
+  <string id="msg_invalid_this_file" src="Esse item não está mais disponível." />
+  <string id="msg_invitations" src="Convites" />
+  <string id="msg_join_this_party" src="Entrar nessa party" />
+  <string id="0x8B86CCB8" src="Entrar nessa sessão de jogo" />
+  <string id="msg_messages" src="Mensagens" />
+  <string id="0xFFE1B931" src="O microfone está desativado." />
+  <string id="msg_no_account_signup_messages" src="Você pode enviar mensagens para outros jogadores que estiverem usando a PlayStation™Network.&#xA;Inscreva-se na PlayStation™Network para usar o [Mensagens]." />
+  <string id="msg_no_destination_address" src="Adicione os jogadores para os quais deseja enviar a mensagem." />
+  <string id="msg_no_message" src="Não há nenhuma mensagem." />
+  <string id="0x64C716E0" src="Notificações desse sistema" />
+  <string id="msg_off" src="Desativado" />
+  <string id="0xC554D33C" src="Alertas de jogo" />
+  <string id="msg_online_id" src="ID online" />
+  <string id="msg_online_id_notice12" src="Insira entre 3 e 16 caracteres." />
+  <string id="msg_online_id_notice2" src="Você pode usar letras, números, hífens (-) e sublinhados (_)." />
+  <string id="msg_online_id_notice3" src="O primeiro caractere deve ser uma letra." />
+  <string id="msg_party_party" src="Party" />
+  <string id="msg_play" src="Reproduzir" />
+  <string id="msg_play_voice" src="Reproduzir mensagem de voz" />
+  <string id="0x06FA09E9" src="Jogadores na sessão de jogo" />
+  <string id="0x9363C04A" src="Jogadores na party" />
+  <string id="0xCDB7ACFA" src="Não é possível entrar nessa sessão de jogo nesse sistema." />
+  <string id="msg_recieve_automatically" src="Receber automaticamente" />
+  <string id="msg_record" src="Gravar" />
+  <string id="msg_record_voice" src="Gravar mensagem de voz" />
+  <string id="msg_reenter_online_id_conditions" src="Insira a ID online novamente, certificando-se de que ela cumpra as seguintes condições:" />
+  <string id="msg_saving_pls_wait" src="Salvando...&#xA;Aguarde." />
+  <string id="0xD956A0D8" src="%1 s" />
+  <string id="msg_select_image" src="Selecionar imagem" />
+  <string id="0x59CAB969" src="Você pode selecionar até %1 jogadores." />
+  <string id="msg_settings" src="Configurações" />
+  <string id="msg_shared_play_history" src="Histórico de jogos compartilhados" />
+  <string id="0x6C471988" src="Um site externo será mostrado." />
+  <string id="msg_sign_in" src="Iniciar sessão" />
+  <string id="msg_status" src="Status" />
+  <string id="msg_stop" src="Parar" />
+  <string id="msg_take_photo" src="Tirar foto" />
+  <string id="msg_title_player" src="Jogador" />
+  <string id="msg_to" src="Para" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="O uso dos recursos de bate-papo e mensagem desse aplicativo não é permitido na sua conta." />
+  <string id="msg_updated" src="Atualizado" />
+  <string id="msg_view_all" src="Exibir tudo" />
+  <string id="msg_view_vb" src="Exibir" />
+  <string id="msg_write_message" src="Criar mensagem" />
+</stringset>

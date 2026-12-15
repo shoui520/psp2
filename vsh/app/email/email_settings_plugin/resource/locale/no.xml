@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_email_account" src="Legg til e-postkonto" />
+  <string id="msg_add_email_as_bcc" src="Legg til e-postadressen min som bcc" />
+  <string id="msg_advanced_settings" src="Avanserte innstillinger" />
+  <string id="msg_apop" src="APOP" />
+  <string id="msg_assign_folders" src="Tildel mapper" />
+  <string id="msg_authentication" src="Autentifikasjon" />
+  <string id="0x0B81414D" src="Hvis du vil bruke denne funksjonen, går du til [Innstillinger] &gt; [System] &gt; [Autostart innstillinger] og slår deretter på innstillingen for dette programmet." />
+  <string id="msg_back" src="Tilbake" />
+  <string id="msg_checking" src="Sjekker..." />
+  <string id="msg_cram_md5" src="CRAM-MD5" />
+  <string id="0xC2FF2112" src="Hvis du sletter denne e-postkontoen, vil alle meldinger som er knyttet til denne e-postkontoen, også bli slettet fra dette minnekortet.&#xA;Vil du fortsette?" />
+  <string id="0x8A4DCEEB" src="Slett fra server når du sletter fra [Papirkurv]" />
+  <string id="msg_delete_this_account" src="Slett denne e-postkontoen" />
+  <string id="0x57761897" src="Hvis du tildeler mappen på serveren, vil meldingene som er lagret for [%1] på minnekortet, slettes.&#xA;Vil du fortsette?" />
+  <string id="msg_deleting_notice" src="Sletter...&#xA;Ikke fjern minnekortet eller slå av systemet." />
+  <string id="msg_digest_md5" src="DIGEST-MD5" />
+  <string id="0xED096C8B" src="E-postkontoen er lagt til.&#xA;&#xA;Vil du synkronisere kontaktene med serveren til denne kontoen?&#xA;Du kan når som helst endre denne innstillingen i [CardDAV-innstillinger] via kontaktlisten." />
+  <string id="msg_email_address" src="E-postadresse" />
+  <string id="msg_error_email_account_over" src="Kan ikke legge til flere e-postkontoer." />
+  <string id="msg_error_incorrect_information_email_address" src="Den innskrevne informasjonen er ikke korrekt.&#xA;Kontroller at du har skrevet inn riktig e-postadresse." />
+  <string id="msg_error_information_incorrect" src="Den innskrevne informasjonen er ikke korrekt." />
+  <string id="0xA80498C0" src="Denne CardDAV-kontoen er allerede lagt til." />
+  <string id="msg_error_this_email_account_already_added" src="Denne e-postadressen har allerede blitt lagt til." />
+  <string id="msg_every_one_hour" src="Hver time" />
+  <string id="msg_every_variable_minutes" src="Hvert %1 minutt" />
+  <string id="0x80E88F53" src="Formatere e-postprogramdatabase" />
+  <string id="0xB0649DAC" src="Hvis du formaterer e-postprogramdatabasen, vil all e-postkontoopplysninger og alle -meldinger bli slettet.&#xA;Er du sikker på at du vil fortsette?" />
+  <string id="msg_gmail" src="Gmail™" />
+  <string id="msg_google_mail" src="Google Mail™" />
+  <string id="msg_host_name" src="Vertsnavn" />
+  <string id="msg_imap" src="IMAP" />
+  <string id="msg_imap_before_smtp" src="IMAP before SMTP" />
+  <string id="0xA159A6E1" src="LOGIN" />
+  <string id="msg_incoming_mail_setting" src="Innstillinger for innkommende e-post" />
+  <string id="msg_mail_drafts" src="Utkast" />
+  <string id="msg_mail_example_com" src="mail.example.com" />
+  <string id="msg_mail_sent" src="Sendt" />
+  <string id="msg_mc" src="Minnekort" />
+  <string id="msg_minutes_left_variable" src="%1 minutter gjenstår" />
+  <string id="msg_name" src="Navn" />
+  <string id="0xC89ADD37" src="Navnet ditt som det vises for mottakere" />
+  <string id="msg_not_send_add_this_email_account_conf" src="Du kan ikke sende eller motta meldinger med denne e-postkontoen.&#xA;Vil du legge til denne e-postkontoen?" />
+  <string id="msg_off" src="Av" />
+  <string id="msg_other" src="Annet" />
+  <string id="msg_outgoing_mail_setting" src="Innstillinger for utgående e-post" />
+  <string id="msg_plain" src="PLAIN" />
+  <string id="msg_pop" src="POP" />
+  <string id="msg_pop_before_smtp" src="POP before SMTP" />
+  <string id="msg_port" src="Port" />
+  <string id="msg_primary_email_account" src="Primær e-postkonto" />
+  <string id="msg_protocol" src="Protokoll" />
+  <string id="msg_recieve_automatically" src="Motta automatisk" />
+  <string id="msg_seconds_left_variable" src="%1 sekunder gjenstår" />
+  <string id="msg_settings" src="Innstillinger" />
+  <string id="msg_signature" src="Signatur" />
+  <string id="msg_smtp_example_com" src="smtp.example.com" />
+  <string id="msg_ssl" src="SSL" />
+  <string id="msg_starttls" src="STARTTLS" />
+  <string id="0x9416F876" src="Kunne ikke synkronisere med serveren." />
+  <string id="0x829E1871" src="Synkroniserer kontakter med serveren..." />
+  <string id="0x729A2777" src="Vil du redigere de avanserte innstillingene til denne e-postkontoen?" />
+  <string id="msg_trash" src="Papirkurv" />
+  <string id="msg_user_pass" src="USER/PASS" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_yahoo" src="Yahoo!" />
+  <string id="msg_yahoo_japan" src="Yahoo!® JAPAN" />
+</stringset>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x60E12F2C" src="You found  %1 Game Goods!" />
+  <string id="0xA24CFC43" src="You found a Game Good!" />
+  <string id="0x256945A7" src="There was a big change to a Local Chart in one or more locations." />
+  <string id="0x27997546" src="%1 people playing nearby." />
+  <string id="0xEA34CC5E" src="1 person playing nearby." />
+  <string id="0xE5DD9EFF" src="Your location data was automatically updated using your online ID." />
+  <string id="0xEA26C46B" src="Your location data was automatically updated anonymously." />
+  <string id="0x2FACB2E7" src="Automatic &quot;near&quot; update failed." />
+  <string id="0x0EA4C2BA" src="&quot;near&quot; update failed." />
+</stringset>

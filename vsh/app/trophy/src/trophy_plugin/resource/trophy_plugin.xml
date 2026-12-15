@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="trophy_plugin" version="0.1" type="normal">
+  <pagetable>
+    <page id="page_block">
+      <plane id="0xBA587D96" style="_common_style_plane_transparent">
+        <layout_hint id="type1" pos="0, 0, 0" size="960, 544, 0" />
+      </plane>
+    </page>
+    <page id="page_main">
+      <plane id="plane_background" texture="tex_background">
+        <layout_hint id="type1" pos="0, 0, 0" size="960, 544, 0" />
+      </plane>
+      <plane id="plane_header" texture="tex_header">
+        <layout_hint id="type1" pos="0, 192, 0" size="960, 96, 0" />
+      </plane>
+      <button id="button_to_local" style="0xD236632E">
+        <layout_hint id="type1" pos="-472, 232, 0" size="172, 48, 0" align="1, 2, 0" />
+        <focus_hint focus_shape="6" />
+        <text id="text_to_local" style="0xD3DA8AD9" label="0xDB741A68">
+          <layout_hint id="type1" pos="-16, -2, 0" size="102, 0, 0" align="1, 0, 0" adjust="0, 2, 0" />
+        </text>
+      </button>
+      <button id="0xB7C7CC1E" style="0xDC2F743D">
+        <layout_hint id="type1" pos="-300, 232, 0" size="172, 48, 0" align="1, 2, 0" />
+        <focus_hint focus_rot="0, 3.141592, 0" focus_shape="6" />
+        <text id="0x3276BB4C" style="0xD3DA8AD9" label="0xE084F6C4">
+          <layout_hint id="type1" pos="-25, -2, 0" size="111, 0, 0" align="1, 0, 0" adjust="0, 2, 0" />
+        </text>
+      </button>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_text id="0xD3DA8AD9" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" bold="1" font_size="16" line_pitch="17" shadow="1" />
+    </style_text>
+    <style_text id="0x670697A6" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="2" bold="1" ellipsis="1" font_size="16" shadow="1" />
+    </style_text>
+    <style_text id="0x003559AC" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="0" bold="1" font_size="16" shadow="1" />
+    </style_text>
+    <style_button id="0xD236632E" bg_obj="bg_obj" focus_in_group="0" glow_obj="glow_obj">
+      <planeobj id="bg_obj" texture0="0x6C00DE56" />
+      <planeobj id="glow_obj" blend="2" texture0="0x3EFB8797" />
+    </style_button>
+    <style_button id="0xDC2F743D" bg_obj="bg_obj" focus_in_group="0" glow_obj="glow_obj">
+      <planeobj id="bg_obj" texture0="0xAE6173D4" />
+      <planeobj id="glow_obj" blend="2" texture0="0x2CB4DBE7" />
+    </style_button>
+    <style_text id="style_text_dialog" color="1, 1, 1, 1" textobj="text_obj1">
+      <textobj id="text_obj1" align_x="0" align_y="1" font_size="26" line_pitch="40" text_align="0" word_wrap="1" />
+    </style_text>
+  </styletable>
+  <texturetable>
+    <texture id="tex_background" type="texture/gim" src="texture/tex_background.gim" compress="on" />
+    <texture id="tex_trophy_platinum26" type="texture/gim" src="texture/tex_trophy_platinum26.gim" compress="on" />
+    <texture id="tex_trophy_gold26" type="texture/gim" src="texture/tex_trophy_gold26.gim" compress="on" />
+    <texture id="tex_trophy_silver26" type="texture/gim" src="texture/tex_trophy_silver26.gim" compress="on" />
+    <texture id="tex_trophy_bronze26" type="texture/gim" src="texture/tex_trophy_bronze26.gim" compress="on" />
+    <texture id="0xC28AA591" type="texture/gim" src="texture/0xC28AA591.gim" compress="on" />
+    <texture id="0x359271B8" type="texture/gim" src="texture/0x359271B8.gim" compress="on" />
+    <texture id="0x8F397158" type="texture/gim" src="texture/0x8F397158.gim" compress="on" />
+    <texture id="0x463E4091" type="texture/gim" src="texture/0x463E4091.gim" compress="on" />
+    <texture id="0xF2A43A11" type="texture/gim" src="texture/0xF2A43A11.gim" compress="on" />
+    <texture id="0xF7829BD0" type="texture/gim" src="texture/0xF7829BD0.gim" compress="on" />
+    <texture id="0x443C9AB8" type="texture/gim" src="texture/0x443C9AB8.gim" compress="on" />
+    <texture id="0xAE6173D4" type="texture/gim" src="texture/0xAE6173D4.gim" compress="on" />
+    <texture id="0x3FF2527C" type="texture/gim" src="texture/0x3FF2527C.gim" compress="on" />
+    <texture id="0x2CB4DBE7" type="texture/gim" src="texture/0x2CB4DBE7.gim" compress="on" div_mode="3x1" div_ratio_h="0.49" />
+    <texture id="0x6C00DE56" type="texture/gim" src="texture/0x6C00DE56.gim" compress="on" />
+    <texture id="0x458CC8F2" type="texture/gim" src="texture/0x458CC8F2.gim" compress="on" />
+    <texture id="0x585795AC" type="texture/gim" src="texture/0x585795AC.gim" compress="on" />
+    <texture id="0xA69B6253" type="texture/gim" src="texture/0xA69B6253.gim" compress="on" />
+    <texture id="0x3EFB8797" type="texture/gim" src="texture/0x3EFB8797.gim" compress="on" div_mode="3x1" div_ratio_h="0.49" />
+    <texture id="tex_header" type="texture/gim" src="texture/tex_header.gim" compress="on" div_mode="3x1" div_ratio_h="0.49" />
+    <texture id="0xE9EA345D" type="texture/gim" src="texture/0xE9EA345D.gim" compress="on" />
+  </texturetable>
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <templatetable>
+    <template id="0x54902803">
+      <group id="0x44C852F4">
+        <text id="0xDBC00199" style="0x670697A6" label="msg_syncing">
+          <layout_hint id="type1" pos="-472, 160, 0" size="233, 0, 0" align="1, 5, 0" adjust="0, 2, 0" />
+        </text>
+        <progressbar id="0x09E5D228" style="_common_default_style_progressbar" label_mode="0" label_pos_mode="9">
+          <layout_hint id="type1" pos="-170, 160, 0" size="64, 12, 0" align="2, 1, 0" />
+        </progressbar>
+        <text id="0xE6C22810" style="0x003559AC">
+          <layout_hint id="type1" pos="-165, 160, 0" size="50, 0, 0" align="1, 5, 0" adjust="0, 2, 0" />
+        </text>
+      </group>
+    </template>
+    <template id="0x49274671">
+      <box id="0x6A7C6A1E" style="_common_default_style_box">
+        <layout_box pos="0, 20, 0" size="660, 0, 0" adjust="0, 0, 0" origin="0, 0" layout_type="1" space="40" />
+        <box id="0x23422027" style="_common_default_style_box">
+          <layout_box pos="0, 0" size="600, 0, 0" align="0, 0" adjust="0, 0, 0" layout_type="2" space="20" />
+          <check_box id="0xD965F4FE" style="_common_default_style_check_box">
+            <layout_hint pos="0, 0, 0" size="64, 64, 0" align="0, 0, 0" adjust="0, 0, 0" />
+          </check_box>
+          <text id="0x8698051C" style="style_text_dialog">
+            <layout_hint pos="0, 0, 0" size="0, 0, 0" align="0, 0, 0" adjust="2, 2, 0" />
+          </text>
+        </box>
+        <text id="0xD90A4E28" style="_common_style_dialog_text">
+          <layout_hint pos="0, 0, 0" size="660, 0, 0" align="0, 0, 0" adjust="0, 2, 0" />
+        </text>
+      </box>
+    </template>
+  </templatetable>
+  <soundindextable />
+</resource>

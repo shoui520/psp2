@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="Dosya bozuk." />
+  <string id="msg_error_occurred" src="Bir hata oluştu." />
+  <string id="0xF91B07B7" src="Sistem yazılımında ciddi bir hata oluştu.&#xA;Sistem yeniden başlatılacak." />
+  <string id="msg_error_update_failed" src="Güncelleme tamamlanamadı." />
+  <string id="msg_error_update_failed_try_again" src="Güncelleme tamamlanamadı.&#xA;Sistem otomatik olarak yeniden başlatılacak ve güncellemeyi tekrar deneyecek." />
+  <string id="msg_error_updatefile_wrong_region" src="Bu sistem yazılımı bu sistemle birlikte kullanılamaz." />
+  <string id="msg_firmware_update" src="Sabit Yazılım Güncellemesi" />
+  <string id="msg_minutes_left_variable" src="%1 Dakika Kaldı" />
+  <string id="msg_ok" src="Tamam" />
+  <string id="0xDE678A06" src="Güç düğmesine basın ve güç kapatılana kadar basılı tutun, ardından sistemi yeniden başlatın.&#xA;Başlatıldığında sistem güncellemeye otomatik olarak devam eder." />
+  <string id="msg_seconds_left_variable" src="%1 Saniye Kaldı" />
+  <string id="msg_system_update" src="Sistem Güncelleme" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="Şunu deneyin." />
+  <string id="msg_update_latest_ver" src="Sistem yazılımının en son sürümü önceden kuruldu." />
+  <string id="0x6DACBDA5" src="Sabit yazılım kuruluyor...&#xA;Kurulum sırasında sistemi kapatmayın.&#xA;Kurulum tamamlandığında, sistem güncellemeyi tamamlamak için otomatik olarak yeniden başlatılır." />
+  <string id="msg_update_updating_auto_restart" src="Sistem yazılımı kuruluyor...&#xA;Kurulum sırasında bu sistemi kapatmayın.&#xA;Kurulum tamamlandığında, sistem güncellemeyi tamamlamak için otomatik olarak yeniden başlatılır." />
+  <string id="msg_wait" src="Lütfen bekleyin..." />
+</stringset>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_close_following_application" src="下列应用程序即将关闭。" />
+  <string id="0x1B884F44" src="没有此应用程序可使用的保存数据。&#xA;要使用的保存数据若保存于PS Vita卡内，请选择LiveArea™的&quot;输入保存数据&quot;图标。" />
+  <string id="0xF022D7C1" src="若要执行此操作，需先将存储卡插入本主机。" />
+  <string id="0x9A7F2947" src="若要使用其他应用程序的保存数据，需先将存储卡插入本主机。" />
+  <string id="0x96F41016" src="PS Vita卡已被取出。" />
+  <string id="0x11B4B2CB" src="输入日：" />
+  <string id="0xE09B09FE" src="存储卡内有过去输入的其它应用程序的保存数据。&#xA;将覆盖以下保存数据。&#xA;要继续吗？" />
+  <string id="0xF5D58B09" src="正在输入…&#xA;请稍等。" />
+  <string id="msg_mc_full_variable_freespace" src="存储卡没有足够的空余容量。&#xA;需要至少%1以上的空余容量。" />
+  <string id="0xF427480D" src="请插入此应用程序的PS Vita卡。" />
+  <string id="0x6212544A" src="在PS Vita卡内没有此应用程序可使用的保存数据。" />
+  <string id="0xBEACCC29" src="已可使用其它应用程序的保存数据。&#xA;请启动此应用程序。" />
+  <string id="0xA32DECCC" src="已在PS Vita卡内找到此应用程序可使用的保存数据。&#xA;要输入保存数据吗？" />
+  <string id="0x9C9F529B" src="此应用程序可使用其它应用程序的保存数据。" />
+  <string id="0xD9D6CCDA" src="* 要使用的保存数据若保存于PS Vita卡内，请插入该PS Vita卡，然后选择[OK]。" />
+</stringset>

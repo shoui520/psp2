@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="Lisää sähköpostitili" />
+  <string id="msg_all" src="Kaikki" />
+  <string id="msg_assign_folders" src="Määritä kansiot" />
+  <string id="msg_body_text" src="Runko" />
+  <string id="msg_clear_all" src="Tyhjennä kaikki" />
+  <string id="msg_delete_message_conf" src="Valitut viestit poistetaan." />
+  <string id="msg_deleting_notice" src="Poistetaan...&#xA;Älä poista muistikorttia tai sammuta järjestelmää." />
+  <string id="msg_email_accounts" src="Sähköpostitilit" />
+  <string id="msg_error_delete_some_messages" src="Joitain viestejä ei voitu poistaa." />
+  <string id="0x74B88089" src="Lisää viestejä ei voi ladata." />
+  <string id="msg_from" src="Lähettäjä" />
+  <string id="msg_inbox" src="Saapuneet" />
+  <string id="msg_mail_drafts" src="Luonnokset" />
+  <string id="msg_mail_sent" src="Lähetetty" />
+  <string id="msg_mc" src="Muistikortti" />
+  <string id="msg_minutes_left_variable" src="%1 minuuttia jäljellä" />
+  <string id="msg_move_to_inbox" src="Siirrä [Saapuneet]-kansioon" />
+  <string id="msg_no_email_account_add_email_account" src="Voit lähettää ja vastaanottaa sähköpostiviestejä tässä järjestelmässä.&#xA;Lisää sähköpostitili sähköpostiominaisuuden käyttämiseksi." />
+  <string id="msg_no_matching_results" src="Täsmääviä tuloksia ei ole." />
+  <string id="msg_no_message" src="Viestejä ei ole." />
+  <string id="0xA38F1291" src="Lähetettäviä viestejä ei ole." />
+  <string id="0x2D833E2C" src="Viestejä ei ole lisää." />
+  <string id="msg_outbox" src="Lähtevät" />
+  <string id="msg_search" src="Haku" />
+  <string id="msg_seconds_left_variable" src="%1 sekuntia jäljellä" />
+  <string id="0x0A644EE1" src="Siirrä kohteeseen" />
+  <string id="msg_server" src="Palvelin" />
+  <string id="msg_settings" src="Asetukset" />
+  <string id="msg_subject" src="Aihe" />
+  <string id="msg_to" src="Vastaanottaja" />
+  <string id="msg_trash" src="Roskakori" />
+</stringset>

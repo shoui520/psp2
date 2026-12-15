@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="ファイルが壊れています。" />
+  <string id="msg_error_occurred" src="エラーが起きました。" />
+  <string id="0xF91B07B7" src="システムソフトウェアに深刻なエラーが起きました。&#xA;本機を再起動します。" />
+  <string id="msg_error_update_failed" src="アップデートできませんでした。" />
+  <string id="msg_error_update_failed_try_again" src="アップデートできませんでした。&#xA;本機は自動的に再起動して、もう一度アップデートをします。" />
+  <string id="msg_error_updatefile_wrong_region" src="このシステムソフトウェアは本機ではお使いになれません。" />
+  <string id="msg_firmware_update" src="ファームウェアアップデート" />
+  <string id="msg_minutes_left_variable" src="残り %1分" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="電源ボタンを電源が切れるまで押してから、もう一度本機を起動してください。&#xA;起動すると本機は自動的にもう一度アップデートを始めます。" />
+  <string id="msg_seconds_left_variable" src="残り %1秒" />
+  <string id="msg_system_update" src="システムアップデート" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="以下の方法をお試しください。" />
+  <string id="msg_update_latest_ver" src="最新のバージョンのシステムソフトウェアがインストールされています。" />
+  <string id="0x6DACBDA5" src="ファームウェアをインストール中です...&#xA;インストール中は絶対に本機の電源を切らないでください。&#xA;インストール後に本機は自動的に再起動して、アップデートを完了します。" />
+  <string id="msg_update_updating_auto_restart" src="システムソフトウェアをインストール中です...&#xA;インストール中は絶対に電源を切らないでください。&#xA;インストール後に本機は自動的に再起動して、アップデートを完了します。" />
+  <string id="msg_wait" src="しばらくお待ちください..." />
+</stringset>

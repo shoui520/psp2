@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Não foi possível atualizar." id="msg_error_refresh_failed" />
-  <string src="Não foi possível enviar a mensagem." id="msg_error_send_message" />
-  <string src="Para efetuar esta operação, tem de adicionar uma conta de correio eletrónico." id="msg_error_this_operation_no_email_account" />
-  <string src="Tem 1 mensagem não lida." id="msg_unread_message_one" />
-  <string src="Tem %1 mensagens não lidas." id="msg_unread_message_variable" />
-  <string src="Atualizado" id="msg_updated" />
-</stringset>

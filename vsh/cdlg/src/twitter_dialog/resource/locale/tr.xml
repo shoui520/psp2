@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x30064EF1" src="Twitter hesabınızda bu özelliğin kullanılmasına izin verilmiyor." />
+  <string id="msg_error_use_this_service_subaccount" src="Hesabınızda bu özelliğin kullanılmasına izin verilmiyor." />
+  <string id="msg_twi_allow_access_from_this_application_conf" src="Bu uygulamanın Twitter'a erişmesine izin vermek istiyor musunuz?" />
+  <string id="msg_twi_change_this_setting_later_guide" src="Bu ayarı daha sonra değiştirmek için giriş ekranına gidin ve [Ayarlar] &gt; [PlayStation™Network] &gt; [Twitter] adımlarını izleyin." />
+  <string id="0xD191B101" src="Kullanıcı adı/e-posta veya şifre yanlış." />
+  <string id="msg_twi_no_bind" src="Twitter hesap bilgilerinizi bu sisteme kaydederseniz, Twitter'ı destekleyen uygulamalardan tweet gönderebilirsiniz.&#xA;Twitter hesap bilgilerinizi bu sisteme kaydetmek istiyor musunuz?" />
+  <string id="msg_twi_tweet" src="Tweetle" />
+  <string id="msg_twi_tweet_guide" src="Tweet oluşturmak için buraya dokunun" />
+  <string id="msg_twi_tweet_guide_tv" src="Tweet oluşturmak için burayı seçin" />
+</stringset>

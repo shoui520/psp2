@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="Добавить учетную запись электронной почты" />
+  <string id="msg_all" src="Все" />
+  <string id="msg_assign_folders" src="Назначить папки" />
+  <string id="msg_body_text" src="Текст" />
+  <string id="msg_clear_all" src="Очистить все" />
+  <string id="msg_delete_message_conf" src="Выбранные сообщения будут удалены." />
+  <string id="msg_deleting_notice" src="Идет удаление...&#xA;Не извлекайте карту памяти и не выключайте питание системы." />
+  <string id="msg_email_accounts" src="Учетные записи электронной почты" />
+  <string id="msg_error_delete_some_messages" src="Не удалось удалить некоторые сообщения." />
+  <string id="0x74B88089" src="Загрузка дополнительных сообщений невозможна." />
+  <string id="msg_from" src="От кого" />
+  <string id="msg_inbox" src="Входящие" />
+  <string id="msg_mail_drafts" src="Черновики" />
+  <string id="msg_mail_sent" src="Отправленные" />
+  <string id="msg_mc" src="Карта памяти" />
+  <string id="msg_minutes_left_variable" src="Осталось минут: %1" />
+  <string id="msg_move_to_inbox" src="Переместить во [Входящие]" />
+  <string id="msg_no_email_account_add_email_account" src="В этой системе можно отправлять и получать сообщения электронной почты.&#xA;Чтобы использовать функцию электронной почты, необходимо добавить учетную запись электронной почты." />
+  <string id="msg_no_matching_results" src="Нет подходящих результатов." />
+  <string id="msg_no_message" src="Сообщения отсутствуют." />
+  <string id="0xA38F1291" src="Отправляемые сообщения отсутствуют." />
+  <string id="0x2D833E2C" src="Больше нет сообщений." />
+  <string id="msg_outbox" src="Исходящие" />
+  <string id="msg_search" src="Поиск" />
+  <string id="msg_seconds_left_variable" src="Осталось секунд: %1" />
+  <string id="0x0A644EE1" src="Переместить в" />
+  <string id="msg_server" src="Сервер" />
+  <string id="msg_settings" src="Настройки" />
+  <string id="msg_subject" src="Тема" />
+  <string id="msg_to" src="Кому" />
+  <string id="msg_trash" src="Корзина" />
+</stringset>

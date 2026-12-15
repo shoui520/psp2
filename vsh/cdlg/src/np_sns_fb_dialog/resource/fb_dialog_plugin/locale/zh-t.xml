@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow" src="允許" />
+  <string id="msg_do_not_allow" src="不允許" />
+  <string id="0xB6EC6B9B" src="已無法使用PS Vita或PS TV的Facebook機能。" />
+  <string id="0x550F495B" src="已無法使用此應用程式的Facebook機能。" />
+  <string id="0xCB616026" src="無法與Facebook的伺服器連線。&#xA;請稍後再試。" />
+  <string id="msg_error_use_this_service_subaccount" src="您的帳戶不允許使用此機能。" />
+  <string id="msg_facebook" src="Facebook" />
+  <string id="0x9256C1F4" src="&quot;%1&quot;請求存取您在Facebook上個人檔案的基本資料。確定要允許存取基本資料嗎？&#xA;若選擇[允許]，支援Facebook的應用程式即可存取您的基本資料，且可能會在應用程式內讓其他使用者觀看這些資料。基本資料包括姓名、個人資料相片、性別、網路、使用者ID、朋友名單及其他您目前公開的資料。&#xA;此設定可稍後進入主頁畫面的[設定] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [允許應用程式存取]進行變更。" />
+  <string id="msg_fb_email" src="電郵地址" />
+  <string id="0xFAC09E9B" src="電郵地址或密碼錯誤。" />
+  <string id="msg_fb_login" src="登入" />
+  <string id="0xBC990EBE" src="&quot;%1&quot;請求存取您在Facebook上個人檔案的基本資料。&#xA;若從此畫面登入Facebook，支援Facebook的應用程式即可存取您的基本資料，且可能會在應用程式內讓其他使用者觀看這些資料。基本資料包括姓名、個人資料相片、性別、網路、使用者ID、朋友名單及其他您目前公開的資料。&#xA;此設定可稍後進入主頁畫面的[設定] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [允許應用程式存取]進行變更。" />
+  <string id="msg_fb_request_for_permission" src="請求存取權" />
+  <string id="0x1979F4A8" src="&quot;%1&quot;請求執行下列處理的許可：" />
+  <string id="0x301B1E2A" src="若您未持有Facebook帳戶，請透過個人電腦在www.facebook.com建立帳戶。" />
+</stringset>

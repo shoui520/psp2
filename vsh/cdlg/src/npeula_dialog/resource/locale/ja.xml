@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="同意する" />
+  <string id="msg_not_accept" src="同意しない" />
+  <string id="msg_tosua_pp" src="利用規約/プライバシーポリシー" />
+</stringset>

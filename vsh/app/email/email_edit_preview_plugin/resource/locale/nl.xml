@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x50BD1388" src="Toevoegen aan bestaande contactpersoon" />
+  <string id="0xD5D93582" src="Nieuwe contactpersoon toevoegen" />
+  <string id="msg_bcc" src="bcc" />
+  <string id="0x61730501" src="* Kan enkele bestanden niet ontvangen." />
+  <string id="msg_cc" src="cc" />
+  <string id="msg_create_message" src="Bericht maken" />
+  <string id="0x5DBF3BA7" src="Bericht maken in e-mail" />
+  <string id="msg_delete_this_message_conf" src="Dit bericht wordt verwijderd." />
+  <string id="msg_do_not_save" src="Niet opslaan" />
+  <string id="msg_email" src="E-mail" />
+  <string id="msg_error_delete_this_message" src="Kan dit bericht niet verwijderen." />
+  <string id="msg_error_display_message_size_over" src="Kan niet alle informatie weergeven.&#xA;Het bericht is te groot." />
+  <string id="msg_error_incorrect_information_email_address" src="De ingevoerde informatie is incorrect.&#xA;Controleer of het ingevoerde e-mailadres correct is." />
+  <string id="msg_error_message_attachment_number_over" src="Je kunt slechts %1 bestanden aan een bericht toevoegen." />
+  <string id="msg_error_message_file_size_over" src="Het bijgevoegde bestand is te groot." />
+  <string id="msg_error_save" src="Kan niet opslaan." />
+  <string id="msg_error_unsupported_file" src="Dit bestand is niet compatibel met dit systeem." />
+  <string id="msg_forward" src="Doorsturen" />
+  <string id="msg_from" src="Van" />
+  <string id="0xC05DFE5E" src="Dit bericht wordt verplaatst naar [Postvak IN].&#xA;Wil je doorgaan?" />
+  <string id="msg_quoted_notes" src="Op %1 heeft %2 geschreven:" />
+  <string id="msg_reply" src="Beantwoorden" />
+  <string id="msg_reply_all" src="Allen beantwoorden" />
+  <string id="msg_save_draft_message_conf" src="Wil je het bericht opslaan dat je aan het maken bent?" />
+  <string id="msg_save_vb" src="Opslaan" />
+  <string id="msg_saving_pls_wait" src="Bezig met opslaan...&#xA;Een ogenblik geduld." />
+  <string id="msg_select_image" src="Selecteer afbeelding" />
+  <string id="msg_subject" src="Onderwerp" />
+  <string id="msg_take_photo" src="Foto maken" />
+  <string id="msg_to" src="Aan" />
+  <string id="msg_view_vb" src="Bekijken" />
+</stringset>

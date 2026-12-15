@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_bookmark" src="Bladwijzer toevoegen" />
+  <string id="msg_address" src="Adres" />
+  <string id="0xEDE61DC4" src="Tik hier om een adres op te geven" />
+  <string id="0x1E9EDA3C" src="Selecteer hier om een adres op te geven" />
+  <string id="msg_allow_cookie" src="Cookies toestaan" />
+  <string id="msg_back" src="Terug" />
+  <string id="msg_bookmarks" src="Bladwijzers" />
+  <string id="0x87001029" src="Alle vensters sluiten" />
+  <string id="0xA012D3A5" src="Alle vensters worden gesloten." />
+  <string id="msg_clear_cache" src="Cache wissen" />
+  <string id="msg_clear_cache_conf" src="Het cache-geheugen wordt gewist." />
+  <string id="msg_clear_history" src="Geschiedenis wissen" />
+  <string id="msg_clear_history_conf" src="De geschiedenis wordt gewist." />
+  <string id="msg_clear_search_history" src="Zoekgeschiedenis wissen" />
+  <string id="msg_clear_search_history_conf" src="De zoekgeschiedenis wordt gewist." />
+  <string id="0xE575FEFD" src="Doorgaan" />
+  <string id="msg_create_folder" src="Map maken" />
+  <string id="0x548E79E8" src="De geselecteerde bladwijzers worden verwijderd." />
+  <string id="msg_delete_cookies" src="Cookies verwijderen" />
+  <string id="msg_delete_cookies_conf" src="Alle cookies worden verwijderd." />
+  <string id="msg_edit_vb" src="Bewerken" />
+  <string id="msg_enable_flash_player" src="Flash® Player inschakelen" />
+  <string id="msg_enable_javascript" src="JavaScript inschakelen" />
+  <string id="0x49A4C525" src="Kan geen bladwijzers meer toevoegen." />
+  <string id="0x9C88E2D7" src="Kan de geschiedenis niet wissen." />
+  <string id="0x1FB564E1" src="Kan niet meer mappen maken." />
+  <string id="0x70D19287" src="Kan sommige bladwijzers niet verwijderen." />
+  <string id="msg_error_display_page" src="Kan de pagina niet weergeven." />
+  <string id="0x526227F6" src="Kan de pagina niet weergeven.&#xA;Probeer de volgende applicatie te sluiten als je de pagina wilt weergeven." />
+  <string id="msg_error_save" src="Kan niet opslaan." />
+  <string id="msg_history" src="Geschiedenis" />
+  <string id="msg_location" src="Locatie" />
+  <string id="msg_name" src="Naam" />
+  <string id="0x46D592C4" src="Als je deze applicatie sluit en vervolgens weer opstart, wordt de instelling gewijzigd." />
+  <string id="0xB8AD56AB" src="Er zijn geen bladwijzers." />
+  <string id="msg_no_history" src="Er is geen geschiedenis." />
+  <string id="msg_open_in_new_window" src="Openen in een nieuw venster" />
+  <string id="msg_open_vb" src="Openen" />
+  <string id="msg_pc_security" src="Beveiliging" />
+  <string id="msg_save_image" src="Afbeelding opslaan" />
+  <string id="msg_search" src="Zoeken" />
+  <string id="0x463731D1" src="In gebruik" />
+  <string id="msg_settings" src="Instellingen" />
+  <string id="msg_share_on_twitter" src="Delen op Twitter" />
+  <string id="msg_sort" src="Sorteren" />
+  <string id="msg_start_vb" src="Starten" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_use_pointer" src="Aanwijzer gebruiken" />
+  <string id="0xB4A12CEE" src="Als je op de L- of R-toets terwijl je het scherm aanraakt, wordt er een aanwijzer weergegeven onder je vinger. Wanneer je je vinger optilt van het scherm, wordt de locatie onder de aanwijzer geselecteerd." />
+  <string id="msg_use_rear_touch_pad" src="Achter-touchpad gebruiken" />
+  <string id="msg_window" src="Venster" />
+</stringset>

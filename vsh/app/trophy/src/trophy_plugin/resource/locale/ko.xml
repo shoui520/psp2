@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x1A84FF81" src="트로피 정보를 복구하지 못했습니다." />
+  <string id="msg_hint" src="알아두기" />
+  <string id="msg_mc_full" src="메모리 카드의 빈 용량이 부족합니다." />
+  <string id="0xDB741A68" src="PS Vita" />
+  <string id="0x2EABC991" src="PS TV" />
+  <string id="0xE084F6C4" src="PlayStation™&#xA;Network" />
+  <string id="0x9416F876" src="서버와 동기화하지 못했습니다." />
+  <string id="0xFE3B7B44" src="트로피 정보를 서버와 동기화 중입니다..." />
+  <string id="msg_syncing" src="동기화 중입니다..." />
+  <string id="0x691957A3" src="You cannot perform this operation." />
+  <string id="0xA6ECB032" src="PlayStation™Network의 서버에 저장되어 있는 트로피 정보를 표시합니다." />
+  <string id="0x4D6AEC73" src="본 기기에 저장되어 있는 트로피 정보를 표시합니다." />
+</stringset>

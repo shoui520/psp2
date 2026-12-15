@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_carddav_account" src="CardDAV 계정 추가하기" />
+  <string id="msg_add_contact" src="연락처 추가하기" />
+  <string id="0x7081C28A" src="CardDAV 계정 등록하기" />
+  <string id="msg_address" src="주소" />
+  <string id="msg_advanced_settings" src="상세 설정" />
+  <string id="msg_back" src="돌아가기" />
+  <string id="0x9E3D5B48" src="아래 계정의 서버와 연락처를 동기화하시겠습니까?" />
+  <string id="msg_carddav_settings" src="CardDAV 설정" />
+  <string id="msg_checking" src="확인중..." />
+  <string id="msg_contact_list" src="주소록" />
+  <string id="0x775DEEF8" src="이 CardDAV 계정을 삭제하면 해당 CardDAV 계정에 등록되어 있는 연락처도 본체 메모리에서 삭제됩니다.&#xA;계속하시겠습니까?" />
+  <string id="0xAE684A86" src="선택한 연락처를 삭제합니다.&#xA;일부 연락처는 CardDAV 계정의 서버에서도 삭제됩니다." />
+  <string id="msg_delete_contact_conf" src="선택한 연락처를 삭제합니다." />
+  <string id="msg_delete_this_carddav_account" src="이 CardDAV 계정을 삭제하기" />
+  <string id="msg_directbar" src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" />
+  <string id="msg_edit_vb" src="편집" />
+  <string id="0xED096C8B" src="이메일 계정을 추가했습니다.&#xA;&#xA;이 계정의 서버와 연락처를 동기화하시겠습니까?&#xA;이 설정은 주소록의 [CardDAV 설정]에서 언제든 변경할 수 있습니다." />
+  <string id="msg_email_address" src="이메일 주소" />
+  <string id="0x65455417" src="더 이상 이메일 주소를 추가할 수 없습니다." />
+  <string id="0xC8F9E3BB" src="하나의 연락처에 등록할 수 있는 이메일 주소는 %1 개까지입니다." />
+  <string id="msg_email_addresses" src="이메일 주소" />
+  <string id="0x193D6E5E" src="더 이상 CardDAV 계정을 추가할 수 없습니다." />
+  <string id="msg_error_delete_some_contacts" src="일부 연락처를 삭제하지 못했습니다." />
+  <string id="msg_error_enter_name_mailaddress" src="이름과 이메일 주소를 입력해 주십시오." />
+  <string id="msg_error_refresh_failed" src="새로고침하지 못했습니다." />
+  <string id="0xA80498C0" src="이 CardDAV 계정은 이미 추가되어 있습니다." />
+  <string id="0x5186B12C" src="서버의 연락처를 갱신하지 못했습니다." />
+  <string id="msg_first_name" src="이름" />
+  <string id="msg_format_contact_database" src="연락처 데이터베이스 초기화하기" />
+  <string id="0x8463E056" src="연락처 데이터베이스를 초기화하면 모든 연락처가 삭제되고 CardDAV 설정이 초기화됩니다.&#xA;정말 계속하시겠습니까?" />
+  <string id="msg_last_name" src="성" />
+  <string id="msg_location" src="위치" />
+  <string id="0x938DC0E8" src="최대 %1 개의 CardDAV 계정을 본 기기에 등록하고 연락처를 서버와 동기화할 수 있습니다.&#xA;CardDAV 계정을 등록해 주십시오." />
+  <string id="msg_no_contacts" src="연락처가 없습니다." />
+  <string id="0x5B99FF93" src="이 CardDAV 계정으로는 연락처를 동기화할 수 없습니다.&#xA;이 CardDAV 계정을 추가하시겠습니까?" />
+  <string id="msg_primary_carddav_account" src="기본 CardDAV 계정" />
+  <string id="msg_server_name" src="서버명" />
+  <string id="msg_settings" src="설정" />
+  <string id="0x9416F876" src="서버와 동기화하지 못했습니다." />
+  <string id="0x829E1871" src="연락처를 서버와 동기화 중입니다..." />
+  <string id="0xBD83C0A0" src="이 CardDAV 계정의 상세 설정을 편집하시겠습니까?" />
+  <string id="msg_this_system" src="본 기기" />
+  <string id="msg_yomi" src="よみ" />
+</stringset>

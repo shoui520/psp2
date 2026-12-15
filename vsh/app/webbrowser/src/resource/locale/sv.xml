@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_bookmark" src="Lägg till bokmärke" />
+  <string id="msg_address" src="Adress" />
+  <string id="0xEDE61DC4" src="Tryck här för att ange en adress" />
+  <string id="0x1E9EDA3C" src="Markera här för att ange en adress" />
+  <string id="msg_allow_cookie" src="Tillåt cookies" />
+  <string id="msg_back" src="Tillbaka" />
+  <string id="msg_bookmarks" src="Bokmärken" />
+  <string id="0x87001029" src="Stäng alla fönster" />
+  <string id="0xA012D3A5" src="Alla fönster kommer att stängas." />
+  <string id="msg_clear_cache" src="Rensa cache" />
+  <string id="msg_clear_cache_conf" src="Cacheminnet kommer att rensas." />
+  <string id="msg_clear_history" src="Rensa historik" />
+  <string id="msg_clear_history_conf" src="Historiken kommer att rensas." />
+  <string id="msg_clear_search_history" src="Rensa sökhistorik" />
+  <string id="msg_clear_search_history_conf" src="Sökhistoriken kommer att rensas." />
+  <string id="0xE575FEFD" src="Fortsätt" />
+  <string id="msg_create_folder" src="Skapa en mapp" />
+  <string id="0x548E79E8" src="De markerade bokmärkena kommer att raderas." />
+  <string id="msg_delete_cookies" src="Radera cookies" />
+  <string id="msg_delete_cookies_conf" src="Alla cookies kommer att raderas." />
+  <string id="msg_edit_vb" src="Redigera" />
+  <string id="msg_enable_flash_player" src="Aktivera Flash® Player" />
+  <string id="msg_enable_javascript" src="Aktivera JavaScript" />
+  <string id="0x49A4C525" src="Kan inte lägga till fler bokmärken." />
+  <string id="0x9C88E2D7" src="Kunde inte rensa historiken." />
+  <string id="0x1FB564E1" src="Kan inte skapa fler mappar." />
+  <string id="0x70D19287" src="Kunde inte radera vissa bokmärken." />
+  <string id="msg_error_display_page" src="Kan inte visa sidan." />
+  <string id="0x526227F6" src="Kan inte visa sidan.&#xA;Om du vill visa sidan kan du prova att stänga följande applikation." />
+  <string id="msg_error_save" src="Kunde inte spara." />
+  <string id="msg_history" src="Historik" />
+  <string id="msg_location" src="Sökväg" />
+  <string id="msg_name" src="Namn" />
+  <string id="0x46D592C4" src="Inställningen ändras om du stänger applikationen och sedan startar om den." />
+  <string id="0xB8AD56AB" src="Det finns inga bokmärken." />
+  <string id="msg_no_history" src="Det finns ingen historik." />
+  <string id="msg_open_in_new_window" src="Öppna i nytt fönster" />
+  <string id="msg_open_vb" src="Öppna" />
+  <string id="msg_pc_security" src="Säkerhet" />
+  <string id="msg_save_image" src="Spara bild" />
+  <string id="msg_search" src="Sök" />
+  <string id="0x463731D1" src="Används" />
+  <string id="msg_settings" src="Inställningar" />
+  <string id="msg_share_on_twitter" src="Dela på Twitter" />
+  <string id="msg_sort" src="Sortera" />
+  <string id="msg_start_vb" src="Starta" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_use_pointer" src="Använd pekaren" />
+  <string id="0xB4A12CEE" src="Om du trycker på L- eller R-knappen samtidigt som du trycker på skärmen visas en pekare under ditt finger. När du lyfter fingret från skärmen markeras platsen under pekaren." />
+  <string id="msg_use_rear_touch_pad" src="Använd bakre styrplatta" />
+  <string id="msg_window" src="Fönster" />
+</stringset>

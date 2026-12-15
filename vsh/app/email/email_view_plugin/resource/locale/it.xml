@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="Aggiungi account di email" />
+  <string id="msg_all" src="Tutto" />
+  <string id="msg_assign_folders" src="Assegna cartelle" />
+  <string id="msg_body_text" src="Corpo del messaggio" />
+  <string id="msg_clear_all" src="Cancella tutto" />
+  <string id="msg_delete_message_conf" src="I messaggi selezionati saranno eliminati." />
+  <string id="msg_deleting_notice" src="Eliminazione in corso...&#xA;Non rimuovere la scheda di memoria né spegnere il sistema." />
+  <string id="msg_email_accounts" src="Account di email" />
+  <string id="msg_error_delete_some_messages" src="Impossibile eliminare dei messaggi." />
+  <string id="0x74B88089" src="Impossibile caricare altri messaggi." />
+  <string id="msg_from" src="Da" />
+  <string id="msg_inbox" src="In arrivo" />
+  <string id="msg_mail_drafts" src="Bozze" />
+  <string id="msg_mail_sent" src="Inviati" />
+  <string id="msg_mc" src="Scheda di memoria" />
+  <string id="msg_minutes_left_variable" src="Tempo rimanente: %1 minuti" />
+  <string id="msg_move_to_inbox" src="Sposta in [In arrivo]" />
+  <string id="msg_no_email_account_add_email_account" src="Puoi inviare e ricevere messaggi di email su questo sistema.&#xA;Per usare la funzione di email, aggiungi un account di email." />
+  <string id="msg_no_matching_results" src="Non ci sono risultati che soddisfino i criteri." />
+  <string id="msg_no_message" src="Non ci sono messaggi." />
+  <string id="0xA38F1291" src="Non ci sono messaggi in corso di invio." />
+  <string id="0x2D833E2C" src="Non ci sono altri messaggi." />
+  <string id="msg_outbox" src="In uscita" />
+  <string id="msg_search" src="Cerca" />
+  <string id="msg_seconds_left_variable" src="Tempo rimanente: %1 secondi" />
+  <string id="0x0A644EE1" src="Sposta in" />
+  <string id="msg_server" src="Server" />
+  <string id="msg_settings" src="Impostazioni" />
+  <string id="msg_subject" src="Oggetto" />
+  <string id="msg_to" src="A" />
+  <string id="msg_trash" src="Cestino" />
+</stringset>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_content_download_conf" src="İndirmeyi iptal etmek istiyor musunuz?" />
+  <string id="msg_cancel_download_conf" src="Bu indirmeyi iptal etmek istiyor musunuz?" />
+  <string id="msg_close_following_application" src="Şu uygulama kapatılacak." />
+  <string id="0x7F4A477F" src="İndirmek için [İndirme Listesi] seçeneğine gidin." />
+  <string id="0x79FFD62E" src="Bu içeriği indirmek için Wi-Fi bağlantısı gerekir." />
+  <string id="msg_downloading" src="İndiriliyor..." />
+  <string id="msg_downloading_notice" src="İndiriliyor...&#xA;PS Vita kartını çıkarmayın." />
+  <string id="0xC5A15D9D" src="İndirilemedi.&#xA;PS Vita kartı takın ve indirmeyi tekrar deneyin." />
+  <string id="0xD09E6F9D" src="İndirilemedi.&#xA;Bu içeriği indirmek için Wi-Fi bağlantısı gerekir." />
+  <string id="0x77F396A2" src="Kurulamadı." />
+  <string id="0xBD7DC5C6" src="Kurulamadı.&#xA;Bu eklenti verileriyle ilgili uygulama bulunamadı." />
+  <string id="0xA07D67EF" src="Kurulamadı.&#xA;PS Vita kartı takın ve indirmeyi tekrar deneyin." />
+  <string id="0xB80E5DBE" src="Giriş ekranına gidin, [Ayarlar] &gt; [PlayStation™Network] &gt; [Sistem Etkinleştirme] seçeneklerini belirleyin, bu sistemi etkinleştirin ve ardından uygulamayı güncelleyin. LiveArea™ ekranındaki güncelleme simgesini kullanarak uygulamayı güncelleyebilirsiniz." />
+  <string id="0x351AC947" src="Uygulama bulunamadı." />
+  <string id="0x1E313DB7" src="Aşağıdaki uygulama başlatılacak ve eklenti verileri kurulacak.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="0x8548139A" src="* Bu eklenti verileri kurulduğunda, bunları kullanan diğer uygulamalar için de kullanılabilecekler." />
+  <string id="msg_installing" src="Kuruluyor..." />
+  <string id="msg_minutes_left_variable" src="%1 Dakika Kaldı" />
+  <string id="0x07EBF66D" src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" />
+  <string id="msg_psm_runtime" src="PSM Çalışma Zamanı Paketi" />
+  <string id="msg_seconds_left_variable" src="%1 Saniye Kaldı" />
+  <string id="0x6C570743" src="Eklenti verilerini yeniden indirin." />
+  <string id="0x6FC5BC4A" src="Bu eklenti verilerini kurmak için bu uygulamanın LiveArea™ ekranını açın ve uygulamayı başlatın." />
+  <string id="msg_system_update" src="Sistem Güncelleme" />
+  <string id="msg_update_close_application_conf" src="Uygulamayı kapatarak güncelleme yapmak istiyor musunuz?" />
+</stringset>

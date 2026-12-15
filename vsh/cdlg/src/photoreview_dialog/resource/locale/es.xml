@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_low_system_memory" src="Queda poca memoria de sistema." />
+  <string id="msg_error_no_mc" src="No hay ninguna tarjeta de memoria insertada." />
+  <string id="msg_error_play_this_image" src="No se puede mostrar esta imagen." />
+  <string id="msg_error_save_content_db_over" src="No puedes guardar más elementos de contenido en [%1]." />
+  <string id="0x640EE6A7" src="No se ha podido guardar la imagen." />
+  <string id="msg_error_unsupported_file" src="Este archivo no es compatible con este sistema." />
+  <string id="msg_mc_full" src="No hay suficiente espacio libre en la tarjeta de memoria." />
+  <string id="msg_photos" src="Fotos" />
+  <string id="0x13AFB3A4" src="Se guardará esta imagen." />
+  <string id="msg_saving_pls_wait" src="Guardando...&#xA;Espera un momento." />
+</stringset>

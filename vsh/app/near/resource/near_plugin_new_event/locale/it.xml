@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x60E12F2C" src="Hai trovato %1 oggetti di gioco!" />
+  <string id="0xA24CFC43" src="Hai trovato un oggetto di gioco!" />
+  <string id="0x256945A7" src="Si è verificata una modifica importante in una Classifica locale in una o più posizioni." />
+  <string id="0x27997546" src="%1 utenti stanno giocando nelle vicinanze." />
+  <string id="0xEA34CC5E" src="1 utente sta giocando nelle vicinanze." />
+  <string id="0xE5DD9EFF" src="I tuoi dati sulla posizione sono stati aggiornati automaticamente usando il tuo ID online." />
+  <string id="0xEA26C46B" src="I tuoi dati sulla posizione sono stati aggiornati automaticamente in modo anonimo." />
+  <string id="0x2FACB2E7" src="Aggiornamento automatico di &quot;near&quot; non riuscito." />
+  <string id="0x0EA4C2BA" src="aggiornamento di &quot;near&quot; non riuscito." />
+</stringset>

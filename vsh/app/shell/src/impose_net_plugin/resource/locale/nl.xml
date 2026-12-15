@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="msg_ap_password_enter" src="Voer het wachtwoord voor het toegangspunt in." />
+  <string id="msg_connect_internet_conf" src="Als je verbinding maakt met internet wordt de verbinding in ad-hocmodus verbroken.&#xA;Wil je doorgaan?" />
+  <string id="0x25D12C74" src="Verbind een netwerkkabel met dit systeem." />
+  <string id="msg_connecting" src="Bezig met verbinden... (%1)" />
+  <string id="0xB653A742" src="Kan niet met het toegangspunt verbinden.&#xA;De beveiligingsmethode is niet correct." />
+  <string id="0x27E1BF18" src="Kan niet met het toegangspunt verbinden binnen de tijdslimiet." />
+  <string id="0x5D325893" src="Kan niet met het toegangspunt verbinden.&#xA;Het signaal van het toegangspunt is zwak." />
+  <string id="0x52D3CD67" src="Kan niet met het toegangspunt verbinden.&#xA;Het wachtwoord voor WPA is niet correct." />
+  <string id="0x86672A8D" src="Je kunt slechts %1 toegangspunten op dit systeem opslaan." />
+  <string id="0x52FBEA92" src="Kan niet met de DHCP-server communiceren." />
+  <string id="0xEB96F41C" src="De ingevoerde informatie is incorrect.&#xA;Het wachtwoord moet 10 of 26 hexadecimale tekens (0-9, a-f en A-F) of 5 of 13 ASCII karakters (letters, cijfers en symbolen) bevatten." />
+  <string id="0xC3E0306A" src="De ingevoerde informatie is incorrect.&#xA;Het wachtwoord moet 64 hexadecimale cijfers (0-9, a-f en A-F) of van 8 tot 63 ASCII karakters (letters, cijfers en symbolen) bevatten." />
+  <string id="msg_error_invalid_character" src="Je hebt een ongeldig karakter ingegeven." />
+  <string id="0x10F96F60" src="Kan het toegangspunt niet vinden.&#xA;Het signaal van het toegangspunt is zwak of de SSID is fout." />
+  <string id="0x50C42E45" src="Kan niet met de PPPoE-server communiceren." />
+  <string id="0x97B84973" src="De SSID bevat ongeldige karakters." />
+  <string id="0x3B7051CD" src="De PPPoE-gebruikersnaam of het wachtwoord is incorrect." />
+  <string id="msg_hide_pw" src="Wachtwoord verbergen" />
+  <string id="msg_lan_cable" src="Netwerkkabel" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="msg_save_ap_manually" src="Toegangspunt handmatig opslaan" />
+  <string id="0x0B265DA0" src="Beveiligingsmethode:" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi_on_conf" src="Wil je [Wi-Fi] inschakelen om de netwerkfuncties te gebruiken?" />
+  <string id="msg_wifi_settings" src="Wi-Fi-instellingen" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+</stringset>

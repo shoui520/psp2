@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Специальные возможности" />
+  <string id="msg_accessories" src="Устройства" />
+  <string id="msg_airplanemode" src="Режим авиаперелета" />
+  <string id="msg_airplanemode_info" src="Отключает все сетевые функции этой системы.&#xA;Включайте эту настройку там, где запрещено использование устройств, генерирующих радиоволны, например в самолете." />
+  <string id="msg_date_time" src="Дата и время" />
+  <string id="0x2F35EFB3" src="Произошла ошибка.&#xA;Эта система будет выключена." />
+  <string id="msg_format_restore" src="Формат" />
+  <string id="msg_language" src="Язык" />
+  <string id="msg_location_data" src="Данные о местоположении" />
+  <string id="msg_network" src="Сеть" />
+  <string id="msg_notifications" src="Уведомления" />
+  <string id="msg_pc_security" src="Безопасность" />
+  <string id="msg_power_saving_settings" src="Настройки энергосбережения" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_settings" src="Настройки" />
+  <string id="msg_sound_display" src="Звук и изображение" />
+  <string id="msg_system" src="Система" />
+  <string id="msg_system_update" src="Обновление системы" />
+  <string id="msg_theme_background" src="Тема и Фон" />
+</stringset>

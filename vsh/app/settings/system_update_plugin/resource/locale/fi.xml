@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Hyväksy" />
+  <string id="0x92D8479C" src="Sovelluksesta on saatavissa uusi versio." />
+  <string id="msg_back" src="Takaisin" />
+  <string id="0x341316A3" src="Akun varaus on alhainen.&#xA;Kytke muuntajaa ja odota, että akku latautuu.&#xA;&#xA;Päivitys alkaa automaattisesti, kun lataustaso on riittävä päivityksen suorittamiseen." />
+  <string id="msg_cancel_update_conf" src="Haluatko peruuttaa päivityksen?" />
+  <string id="msg_cancel_update_conf_next_time" src="Haluatko peruuttaa päivityksen?&#xA;Jos peruutat, seuraavalla päivityskerralla järjestelmä aloittaa lataamisen tästä kohdasta." />
+  <string id="msg_close_applications_conf" src="Järjestelmä sulkee kaikki käytössä olevat sovellukset.&#xA;Haluatko jatkaa?" />
+  <string id="msg_connect_pc_internet" src="Yhdistä tietokone Internetiin." />
+  <string id="0xBBBB4C20" src="Yhdistä PS3™-järjestelmä Internetiin." />
+  <string id="0xF596DFBC" src="Yhdistä tämä järjestelmä tietokoneeseen USB-kaapelilla." />
+  <string id="msg_connect_system_ps3_usb" src="Yhdistä tämä järjestelmä PS3™-järjestelmään USB-kaapelilla." />
+  <string id="0xC3906886" src="Tämä järjestelmä on yhdistetty matkapuhelinverkon kautta.&#xA;Suurikokoisen sisällön lataamiseen suosittelemme Wi-Fi-yhteyden käyttöä." />
+  <string id="msg_copying_updatefile" src="Kopioidaan...&#xA;Kun kopiointi on valmis, tämä järjestelmä käynnistyy automaattisesti uudelleen ja asentaa sitten uuden käyttöjärjestelmän." />
+  <string id="msg_detailed_information_sce_site" src="Jos haluat tarkempia tietoja, käy oman alueesi Sony Interactive Entertainment -sivustossa." />
+  <string id="msg_downloading_updatefile" src="Ladataan...&#xA;Kun lataus on valmis, tämä järjestelmä käynnistyy automaattisesti uudelleen ja asentaa sitten uuden laiteohjelmiston." />
+  <string id="0xC7E36C83" src="Akun varaus on alhainen.&#xA;Kytke muuntaja ja lataa akku ennen päivityksen suorittamista." />
+  <string id="0x33045A31" src="PS Vita -kortilla oleva tiedosto on vioittunut." />
+  <string id="0x97F5C722" src="PS Vita -korttiin ei saada yhteyttä." />
+  <string id="0xF1032ABE" src="PS Vita -kortti ei ole asetettu oikein.&#xA;Aseta PS Vita -kortti uudelleen." />
+  <string id="0x45CEF25C" src="PS Vita -korttia ei ole asetettu." />
+  <string id="0xACC0CCC8" src="Asenna seuraava sovellus tietokoneelle." />
+  <string id="msg_error_update_failed" src="Päivityksen suoritus ei onnistunut." />
+  <string id="msg_error_update_failed_try_again" src="Päivityksen suoritus ei onnistunut.&#xA;Tämä järjestelmä käynnistyy automaattisesti uudelleen ja yrittää päivittyä uudelleen." />
+  <string id="msg_error_updatefile_wrong_region" src="Tätä käyttöjärjestelmää ei voi käyttää tämän järjestelmän kanssa." />
+  <string id="msg_firmware_update" src="Laiteohjelmistopäivitys" />
+  <string id="0x96F41016" src="PS Vita -kortti on poistettu." />
+  <string id="msg_minutes_left_variable" src="%1 minuuttia jäljellä" />
+  <string id="0x1B35862A" src="Jos et hyväksy käyttösopimusta, et voi suorittaa päivitystä.&#xA;Haluatko peruuttaa päivityksen?" />
+  <string id="msg_new_updatefile_found" src="Käyttöjärjestelmästä on saatavissa uusi versio." />
+  <string id="msg_next" src="Seuraava" />
+  <string id="msg_not_accept" src="Älä hyväksy" />
+  <string id="0x39497B68" src="Tarvitaan PS Vita -kortti, joka sisältää version %1 tai uudemman version päivitystiedoston." />
+  <string id="msg_seconds_left_variable" src="%1 sekuntia jäljellä" />
+  <string id="msg_system_update" src="Järjestelmäpäivitys" />
+  <string id="0x435B898B" src="Cannot find the file." />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_internet" src="Update Using Internet" />
+  <string id="msg_tool_update_using_mtp" src="Update Using MTP" />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="Haluatko päivittää käyttöjärjestelmän?&#xA;&#xA;Älä sammuta järjestelmää asennuksen aikana. Se voi vahingoittaa järjestelmää.&#xA;Kun päivitys on aloitettu, et enää voi palata käyttöjärjestelmän edelliseen versioon." />
+  <string id="msg_update_gc" src="Päivitä PS Vita -kortilta" />
+  <string id="msg_update_later_ver" src="Käyttöjärjestelmän viimeisin versio on jo asennettu." />
+  <string id="msg_update_latest_ver" src="Käyttöjärjestelmän viimeisin versio on jo asennettu." />
+  <string id="0xF68F828D" src="Haluatko päivittää matkapuhelinverkon laiteohjelmiston?" />
+  <string id="0x22CE828A" src="Ladataan...&#xA;Kun lataus on valmis, tämä järjestelmä käynnistyy automaattisesti uudelleen ja asentaa sitten uuden laiteohjelmiston." />
+  <string id="msg_update_new_features" src="Uutta versiossa %1" />
+  <string id="msg_update_pc" src="Päivitä muodostamalla yhteys tietokoneeseen" />
+  <string id="msg_update_pc_info2" src="Päivitä Internetin kautta yhdistämällä tämä järjestelmä tietokoneeseen USB-kaapelilla ja käyttämällä tietokoneen verkkoyhteyttä.&#xA;&#xA;Sinun on ensin asennettava seuraava sovellus tietokoneelle.&#xA;Sisällönhallinta-apu" />
+  <string id="msg_update_ps3" src="Päivitä muodostamalla yhteys PS3™-järjestelmään" />
+  <string id="msg_update_ps3_info2" src="Päivitä Internetin kautta yhdistämällä tämä järjestelmä PS3™-järjestelmään USB-kaapelilla ja käyttämällä PS3™-järjestelmän verkko-ominaisuutta." />
+  <string id="msg_update_updating_auto_restart" src="Asennetaan käyttöjärjestelmää...&#xA;Älä sammuta tätä järjestelmää asennuksen aikana.&#xA;Kun asennus on valmis, tämä järjestelmä käynnistyy automaattisesti uudelleen suorittaakseen päivityksen loppuun." />
+  <string id="msg_update_vb" src="Päivitä" />
+  <string id="msg_update_wifi" src="Päivitä Wi-Fi-yhteyttä käyttäen" />
+  <string id="msg_update_wifi_info" src="Päivitä Internetin kautta käyttämällä tämän järjestelmän verkko-ominaisuutta (Wi-Fi)." />
+  <string id="msg_update_wifi_mn_info_jp" src="Päivitä Internetin kautta käyttämällä tämän järjestelmän verkko-ominaisuutta (Wi-Fi/matkapuhelinverkko)." />
+  <string id="msg_update_wifi_mn_jp" src="Päivitä Wi-Fi-/matkapuhelinverkkoyhteyttä käyttäen" />
+  <string id="0x1F1A3C4E" src="Seuraava päivitystiedosto on ladattu.&#xA;Haluatko päivittää käyttöjärjestelmän tällä päivitystiedostolla?" />
+  <string id="msg_version_variable" src="Versio %1" />
+  <string id="msg_wifi_on_conf" src="Haluatko kytkeä [Wi-Fi]-ominaisuuden käyttöön käyttääksesi verkko-ominaisuuksia?" />
+</stringset>

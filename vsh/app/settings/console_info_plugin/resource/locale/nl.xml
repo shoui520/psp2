@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow_media_forwarding_other_devices" src="Mediadoorsturen vanaf andere apparaten toestaan" />
+  <string id="msg_application" src="Applicatie" />
+  <string id="msg_application_update_file_download" src="Updatebestand van de applicatie downloaden" />
+  <string id="msg_auto_start_settings" src="Instellingen automatisch opstarten" />
+  <string id="msg_auto_start_settings_info" src="Stelt in welke applicaties en functies automatisch zullen starten. Als je één van de weergegeven items uitschakelt, zullen deze applicaties en functies niet automatisch starten." />
+  <string id="msg_capacity" src="Capaciteit" />
+  <string id="0xD9C87BDD" src="Het systeem zal alle applicaties die in gebruik zijn sluiten om de wijzigingen van je instellingen toe te passen.&#xA;Wil je doorgaan?" />
+  <string id="msg_checking" src="Bezig met controleren..." />
+  <string id="msg_close_applications_conf" src="Het systeem zal alle applicaties, die in gebruik zijn, sluiten.&#xA;Wil je doorgaan?" />
+  <string id="msg_date" src="Datum" />
+  <string id="msg_delete_passcode" src="Toegangscode verwijderen" />
+  <string id="msg_delete_passcode_conf" src="De toegangscode wordt verwijderd." />
+  <string id="msg_delete_psm_runtime_conf" src="Het PSM-runtime-pakket wordt verwijderd." />
+  <string id="msg_download" src="Downloaden" />
+  <string id="msg_error_code" src="Foutcode" />
+  <string id="0x162E8F16" src="Kan niet downloaden.&#xA;Je kunt nu geen downloads meer uitvoeren. Wacht een ogenblik en probeer dan opnieuw te downloaden." />
+  <string id="0x14CAE26F" src="Kan niet downloaden.&#xA;Er is onvoldoende vrije ruimte op de geheugenkaart. Maak tenminste %1 ruimte vrij op de geheugenkaart en probeer dan opnieuw te downloaden." />
+  <string id="msg_error_history" src="Foutgeschiedenis" />
+  <string id="msg_error_no_mc" src="Geen geheugenkaart ingevoerd." />
+  <string id="msg_failed" src="Mislukt" />
+  <string id="msg_free_space" src="Vrije ruimte" />
+  <string id="msg_hdmi_device_link" src="HDMI-apparaatkoppeling inschakelen" />
+  <string id="msg_iccid" src="ICCID" />
+  <string id="msg_imei" src="IMEI" />
+  <string id="msg_intellectual_property_notices" src="Intellectuele eigendomsmeldingen" />
+  <string id="msg_mac_address" src="MAC-adres" />
+  <string id="msg_mac_address_lan" src="MAC-adres (netwerkkabel)" />
+  <string id="0x88949CE2" src="MAC-adres (Wi-Fi)" />
+  <string id="0xF9149E84" src="Content op geheugenkaart beheren" />
+  <string id="msg_mc" src="Geheugenkaart" />
+  <string id="msg_media_forwarding_settings" src="Instellingen voor mediadoorsturen" />
+  <string id="msg_message" src="Bericht" />
+  <string id="0x7D9EEEB2" src="1 minuut" />
+  <string id="msg_minutes_variable" src="%1 minuten" />
+  <string id="msg_mobile_network" src="Mobiel netwerk" />
+  <string id="msg_nat_type" src="NAT-type" />
+  <string id="msg_no_history" src="Er is geen geschiedenis." />
+  <string id="0xB7548437" src="Kan niet met dit systeem downloaden." />
+  <string id="0xAF524F0E" src="1 dag" />
+  <string id="0x3A1A5491" src="1 uur" />
+  <string id="msg_passcode" src="Toegangscode" />
+  <string id="msg_phone_number" src="Telefoonnummer" />
+  <string id="0xF0C10BDE" src="Bezig met voorbereiden van het downloaden...&#xA;Een ogenblik geduld." />
+  <string id="msg_psm_runtime" src="PSM-runtime-pakket" />
+  <string id="0x71577CCC" src="Bezig met het downloaden van PSM-runtime-pakket-updatebestand...&#xA;Je kunt de voortgang van het downloaden volgen in de lijst met meldingen." />
+  <string id="0x86A9B626" src="De meest recente versie van PSM-runtime-pakket is al geïnstalleerd." />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x4E499760" src="Een nieuwe versie van het PSM-runtime-pakket is beschikbaar.&#xA;De update gaat beginnen." />
+  <string id="0x6E21B39D" src="Het updatebestand voor het PSM-runtime-pakket is gedownload." />
+  <string id="msg_remote_start" src="Dit systeem vanuit netwerk inschakelen mogelijk maken" />
+  <string id="msg_reset_date" src="Laatste reset" />
+  <string id="msg_reset_vb" src="Herstellen" />
+  <string id="0x9276B07D" src="PlayStation®4, PlayStation®3, PSP™ (PlayStation®Portable) en PlayStation®Vita-kaart zijn z'n productnamen." />
+  <string id="0xC7F4B209" src="&quot;%1&quot; en &quot;PlayStation&quot; zijn gedeponeerde handelsmerken van Sony Interactive Entertainment Inc." />
+  <string id="0x824507B5" src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot; en &quot;LIVEAREA&quot; zijn handelsmerken van hetzelfde bedrijf." />
+  <string id="0xA885DCA2" src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;PocketStation&quot;, &quot;nasne&quot; en &quot;LIVEAREA&quot; zijn handelsmerken van hetzelfde bedrijf." />
+  <string id="0xB51D6C4F" src="Stel een toegangscode in om mediadoorsturen vanaf andere apparaten toe te staan." />
+  <string id="msg_system" src="Systeem" />
+  <string id="msg_system_information" src="Systeeminformatie" />
+  <string id="msg_system_software" src="Systeemsoftware" />
+  <string id="msg_time" src="Tijd" />
+  <string id="msg_type_variable" src="Type %1" />
+  <string id="0x033882EE" src="Niet ingesteld" />
+  <string id="msg_update_vb" src="Update" />
+  <string id="msg_upload" src="Uploaden" />
+  <string id="msg_usage" src="Gebruik" />
+  <string id="msg_usage_reset_conf" src="Gebruiksdata worden hersteld." />
+  <string id="msg_usb_power_supply" src="USB-stroomvoorziening" />
+  <string id="0xCFD0D2DC" src="Om de instelling te wijzigen, de USB-verbinding wordt verbroken en hierna hersteld.&#xA;Wil je doorgaan?" />
+  <string id="msg_use_system_button" src="Bediening via toetsen op dit systeem" />
+  <string id="msg_use_system_button_info" src="De toetsen op dit systeem kunnen ook worden gebruikt om het beginscherm en de applicaties te bedienen. Deze instelling werkt alleen bij bepaalde functies." />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="%1 uren" />
+  <string id="msg_version_variable" src="Versie %1" />
+</stringset>

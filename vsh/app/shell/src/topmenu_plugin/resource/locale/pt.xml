@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x196A8882" src="Esta aplicação expira a %1.&#xA;No entanto, após selecionar [Utilizar agora], apenas terá %2 minutos para utilizar esta aplicação." />
+  <string id="0x8A9C5A77" src="Utilizar agora" />
+  <string id="0xF3FACBC8" src="Esta aplicação expirou e não pode ser iniciada.&#xA;Pretende procurar na PlayStation®Store?" />
+  <string id="0xD61086CD" src="A entrada e a saída de áudio da conversação foram mudadas para [%1]." />
+  <string id="0xD9C87BDD" src="O sistema irá fechar todas as aplicações em utilização para refletir as alterações efetuadas às definições.&#xA;Pretende continuar?" />
+  <string id="msg_close_following_application" src="A seguinte aplicação será fechada." />
+  <string id="0x3C7A21CB" src="A sessão de rede irá fechar e vai ser redirecionado para o ecrã LiveArea™.&#xA;Pretende continuar?" />
+  <string id="0xE1CCB7A5" src="Este conteúdo não está disponível antes da respetiva data de início." />
+  <string id="0xE4B54869" src="Esta aplicação não está disponível antes da respetiva data de início." />
+  <string id="0xA963B33D" src="Este conteúdo expirou e já não está disponível." />
+  <string id="0xE3A39BE7" src="Esta aplicação expirou e não pode ser iniciada." />
+  <string id="msg_copyright_protection_information_invalid" src="As informações de proteção de direitos de autor são inválidas." />
+  <string id="0x1395DEC6" src="Os dados guardados para esta aplicação estão corrompidos.&#xA;Pretende restaurar os dados guardados indicados em seguida cuja cópia de segurança foi realizada por este sistema e, em seguida, iniciar a aplicação?" />
+  <string id="0xC0B0D24C" src="Ocorreu um problema da última vez que este sistema foi utilizado e o mesmo não foi desligado corretamente." />
+  <string id="0x65D76F91" src="Os dados guardados para esta aplicação estão corrompidos.&#xA;Para iniciar esta aplicação, tem de eliminar os dados guardados. Se eliminar os dados guardados, terá de iniciar a aplicação desde o início.&#xA;Pretende eliminar os dados guardados?" />
+  <string id="0x8A82F72A" src="Adicionar páginas" />
+  <string id="0xE9848392" src="Dispor ícones" />
+  <string id="0x4CFA990E" src="Escolher fundos de ecrã para as páginas" />
+  <string id="0x85A17602" src="Eliminar aplicações" />
+  <string id="0xC0BAF022" src="Gerir aplicações em pastas" />
+  <string id="0x4FAA26B5" src="Está em modo de edição. Pode efetuar as seguintes ações:" />
+  <string id="0x8F6E1B40" src="Para iniciar a aplicação, a definição de [Resolução] será alterada para [%1].&#xA;Pretende continuar?&#xA;&#xA;Para alterar esta definição mais tarde, aceda ao ecrã de início e selecione [Definições] &gt; [Som e apresentação]." />
+  <string id="0xBB293247" src="Aceda ao ecrã de início, selecione [Definições] &gt; [PlayStation™Network] &gt; [Ativação do sistema], ative este sistema e, em seguida, instale este conteúdo. É possível instalar este conteúdo selecionando a notificação para este conteúdo na lista de notificações." />
+  <string id="0xFE9FF86A" src="Não foi possível ativar este sistema.&#xA;Por favor, tente novamente mais tarde." />
+  <string id="0x1DF465B7" src="Não é possível iniciar esta aplicação.&#xA;Tem de transferir novamente a aplicação a partir de [Transferências] na [PS Store]." />
+  <string id="0xC1223B2B" src="Vá para o ecrã de início, selecione [Definições] &gt; [PlayStation™Network] &gt; [Ativação do sistema], ative este sistema e depois instale a aplicação. Pode instalar a aplicação selecionando a notificação para esta aplicação na lista de notificações." />
+  <string id="0x3CD248DC" src="Não é possível iniciar esta aplicação.&#xA;Esta aplicação pertence a outro jogador." />
+  <string id="msg_error_application_signin_required" src="Deverá iniciar a sessão na PlayStation™Network para utilizar esta aplicação." />
+  <string id="0x3367D528" src="Não foi possível restaurar os dados guardados.&#xA;&#xA;Para iniciar esta aplicação, tem de eliminar os dados guardados. Se eliminar os dados guardados, terá de iniciar a aplicação desde o início.&#xA;Pretende eliminar os dados guardados?" />
+  <string id="0x33045A31" src="Um ficheiro no cartão PS Vita está corrompido." />
+  <string id="0x4F66B4F0" src="Não foi possível ativar este sistema.&#xA;A sua conta já tem %1 dispositivos portáteis ativados para conteúdo de jogo. Para ativar este sistema, tem de desativar primeiro um dos outros dispositivos portáteis. Para obter detalhes, consulte o manual do utilizador." />
+  <string id="0x338DFC50" src="Tem de inserir um cartão de memória para utilizar a aplicação neste cartão PS Vita." />
+  <string id="0x77F396A2" src="Não foi possível instalar." />
+  <string id="0xC29F0C5C" src="Feche esta aplicação e depois instale. Pode Instalar esta aplicação selecionando a notificação para esta aplicação na lista de notificações." />
+  <string id="0xB80E5DBE" src="Vá para o ecrã de início, selecione [Definições] &gt; [PlayStation™Network] &gt; [Ativação do sistema], ative este sistema e, em seguida, atualize a aplicação. Pode atualizar a aplicação utilizando o ícone de atualização no ecrã LiveArea™." />
+  <string id="0x351AC947" src="Não foi possível localizar a aplicação." />
+  <string id="msg_error_no_mc" src="Não está inserido nenhum cartão de memória." />
+  <string id="0x93B8400D" src="Não está inserido nenhum cartão de memória.&#xA;O seu progresso nesta aplicação não será guardado.&#xA;Não é possível inserir um cartão de memória enquanto usa uma aplicação.&#xA;&#xA;Ainda pretende iniciar esta aplicação?" />
+  <string id="msg_error_occurred_following_application" src="Ocorreu um erro na seguinte aplicação." />
+  <string id="msg_error_occurred_system_software" src="Ocorreu um erro no software de sistema." />
+  <string id="0x073B4655" src="A utilização desta aplicação não é permitida devido a controlos parentais." />
+  <string id="0x0305CB59" src="A utilização deste conteúdo não é permitida devido a controlos parentais." />
+  <string id="0x71FCAB00" src="Não foi possível ativar este sistema.&#xA;A sua conta já tem %1 dispositivos ativados para PlayStation®Mobile. Para ativar este sistema, tem de desativar primeiro um dos outros dispositivos. Para obter detalhes, consulte o manual do utilizador." />
+  <string id="0x78D452F9" src="Não foi possível iniciar a aplicação." />
+  <string id="0x33633CE3" src="Não é possível iniciar a aplicação devido a restrições regionais." />
+  <string id="0x67FA8BCA" src="Se esta aplicação for compatível com o sistema PlayStation®TV, atualize a aplicação." />
+  <string id="0xAD0AFA76" src="Esta aplicação não pode ser utilizada com este sistema." />
+  <string id="0xC8C5355C" src="Para iniciar esta aplicação tem de definir a data e a hora através da Internet.&#xA;Aceda ao ecrã de início e selecione [Definições] &gt; [Data e hora] &gt; [Definições de data e hora] &gt; [Configurar através da Internet] &gt; [Configurar agora]." />
+  <string id="0xED1F4838" src="Não foi possível ativar este sistema.&#xA;A sua conta já tem %1 dispositivos portáteis ativados para conteúdo de vídeo/música. Para ativar este sistema, tem de desativar primeiro um dos outros dispositivos portáteis. Para obter detalhes, consulte o manual do utilizador." />
+  <string id="msg_hint" src="Nota" />
+  <string id="msg_home" src="Início" />
+  <string id="0xCEEC77B3" src="Este é o ecrã de início. O ecrã de início é onde inicia as aplicações.&#xA;Toque no ícone [Espaço de boas-vindas] para começar." />
+  <string id="0x9F7A6BF6" src="Este é o ecrã de início. O ecrã de início é onde inicia as aplicações.&#xA;Pode colocar muitas aplicações no ecrã de início." />
+  <string id="0xFAA62AAC" src="Pode colocar muitas aplicações no ecrã de início.&#xA;Deslize o ecrã para cima e para baixo para deslocar-se de uma página para outra." />
+  <string id="0x9555B330" src="Este é o ecrã LiveArea™ da aplicação.&#xA;Para iniciar a aplicação, toque em [Iniciar]." />
+  <string id="0x3588A3F0" src="Este é o ecrã LiveArea™ da aplicação." />
+  <string id="0xE43462E7" src="Para voltar ao ecrã LiveArea™ a partir da aplicação, prima o botão PS." />
+  <string id="0x1B9B561F" src="Para iniciar a aplicação, selecione [Iniciar]." />
+  <string id="msg_mc_full_variable_freespace" src="Não existe espaço livre suficiente no cartão de memória.&#xA;São necessários, pelo menos, mais %1 de espaço." />
+  <string id="msg_need_following_application" src="Necessita da seguinte aplicação." />
+  <string id="0xE2E5C458" src="Não é possível localizar esta aplicação.&#xA;Pretende procurar na PlayStation®Store?" />
+  <string id="0xF427480D" src="Insira um cartão PS Vita com esta aplicação." />
+  <string id="0xEFD369F5" src="Para iniciar esta aplicação, é necessário o pacote de tempo de execução da PSM.&#xA;O sistema irá instalar o pacote de tempo de execução da PSM." />
+  <string id="0x7A7A76A2" src="Sistema PS TV" />
+  <string id="0x66A9010C" src="キャンセル" />
+  <string id="0xDC7DFB0F" src="PocketStation™がインストールされていません。&#xA;PlayStation®Storeからダウンロードしてください。" />
+  <string id="0x7C7429E5" src="PlayStation®Storeへ" />
+  <string id="0xF0C10BDE" src="A preparar para transferir...&#xA;Por favor, aguarde." />
+  <string id="0x4E499760" src="Está disponível uma nova versão do pacote de tempo de execução da PSM.&#xA;A atualização será iniciada." />
+  <string id="0xF74289A3" src="O ficheiro de atualização para o pacote de tempo de execução da PSM foi transferido.&#xA;Pretende fechar a aplicação e efetuar a atualização?" />
+  <string id="0x0F777502" src="Este jogo é transmitido em fluxo utilizando o serviço PlayStation™Now.&#xA;Transfira o [PlayStation™Now] a partir da PlayStation®Store." />
+  <string id="0x5A15F18F" src="Para fechar uma aplicação, folheie o ecrã LiveArea™ a partir do canto superior direito até ao canto inferior esquerdo." />
+  <string id="0x91F58A2F" src="Para fechar uma aplicação, mantenha premido o botão %1 até o ecrã LiveArea™ ser folheado." />
+  <string id="msg_report_error" src="Comunique este problema" />
+  <string id="msg_sign_in" src="Iniciar a sessão" />
+  <string id="0x6C570743" src="Transfira novamente os dados de suplemento." />
+  <string id="0xFAFC464F" src="Transfira novamente a aplicação." />
+  <string id="0x147BBE8C" src="Atualize a aplicação." />
+  <string id="0x18ADB62B" src="Atualize novamente a aplicação." />
+  <string id="0x6787C895" src="Atualize o software de sistema." />
+  <string id="0xA55FB28E" src="Para pausar uma aplicação e voltar ao ecrã LiveArea™, prima o botão PS." />
+  <string id="0x922D915E" src="Para iniciar o [PlayStation™Now], o [Controlar com os botões neste sistema] será ativado.&#xA;&#xA;Para alterar esta definição mais tarde, aceda ao ecrã de início e selecione [Definições] &gt; [Sistema]." />
+  <string id="0x69972FDC" src="O espaço livre no cartão de memória é inferior a %1." />
+  <string id="0x211A328E" src="Só o primeiro jogador a utilizar uma aplicação é que pode ganhar troféus.&#xA;Para ganhar troféus, tem de eliminar todos os dados relacionados com esta aplicação e, em seguida, iniciar a aplicação." />
+  <string id="0x5123F49E" src="Só o primeiro jogador a utilizar uma aplicação é que pode ganhar troféus.&#xA;Para ganhar troféus, tem de vincular a conta na Sony Entertainment Network, do primeiro jogador a utilizar esta aplicação, a este sistema." />
+  <string id="0x5766D57E" src="Não é possível ganhar troféus nesta aplicação.&#xA;Ainda pretende iniciar esta aplicação?" />
+  <string id="msg_update_application" src="Atualizar aplicação" />
+  <string id="0xD7635F8F" src="Atualize novamente esta aplicação. Pode atualizar a aplicação utilizando o ícone de atualização no ecrã LiveArea™." />
+  <string id="0x8337B618" src="Tem de atualizar esta aplicação.&#xA;Pode atualizar a aplicação utilizando o ícone de atualização no ecrã LiveArea™." />
+  <string id="0xFC441CEF" src="Para utilizar esta funcionalidade, é necessário atualizar a seguinte aplicação." />
+  <string id="0x382B7C4E" src="O ficheiro de atualização para esta aplicação foi transferido.&#xA;Pretende fechar a aplicação e efetuar a atualização?" />
+  <string id="0x4FFE059F" src="Pretende efetuar a atualização agora?" />
+  <string id="msg_version_variable" src="Versão %1" />
+</stringset>

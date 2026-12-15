@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Du hast eine Einladung von %1." id="msg_invitaion_received" />
-  <string src="[Nachrichten] ist eine Anwendung, mit der Spieler, die PlayStation™Network verwenden, Nachrichten senden und empfangen können.&#xA;Um Nachrichten automatisch zu erhalten, stelle in [Einstellungen] das Intervall für deren Empfang zwischen 15 Minuten und 1 Stunde ein." id="0xF38729BE" />
-  <string src="Jetzt kannst du [Nachrichten] nutzen" id="0x81FD65CE" />
-  <string src="Neue Nachrichten." id="msg_notification_new_message" />
-  <string src="Du hast eine Party-Einladung von %1." id="msg_party_invitaion_received" />
-  <string src="Dieses System" id="msg_this_system" />
-</stringset>

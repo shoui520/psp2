@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xE575FEFD" src="继续" />
+  <string id="0x78D452F9" src="无法启动此应用程序。" />
+  <string id="0x7D0776AD" src="正在读取…" />
+  <string id="0x52920289" src="无法删除数据。&#xA;按下「OK」即可关闭&quot;near&quot;和其LiveArea™。&#xA;请再次启动&quot;near&quot;，重新执行数据删除。" />
+  <string id="0xE3E172C7" src="无法删除。按下「OK」即可关闭&quot;near&quot;和其LiveArea™。请先关闭支持&quot;near&quot;道具的游戏后，再重新启动&quot;near&quot;。" />
+  <string id="0x221A5284" src="无法启动应用程序。需先将&quot;near&quot;初始化。若删除所有&quot;near&quot;的数据，你找到的道具、遇过的人和排行榜等记录即会被删除。" />
+  <string id="0x90BC03C2" src="无法启动应用程序。请尝试重新启动PS Vita。" />
+  <string id="0x9CFC2D09" src="自动设定" />
+  <string id="0x87807EDC" src="使用&quot;near&quot;看看您周围的玩家&#xA;正在游玩什么游戏。" />
+  <string id="0xA5B76643" src="已删除所有数据。&#xA;按下「OK」即可关闭&quot;near&quot;和其LiveArea™。&#xA;若要使用&quot;near&quot;，请再次启动&quot;near&quot;。" />
+  <string id="0x1E535358" src="删除所有数据" />
+  <string id="0xEE22330E" src="正在删除所有数据…&#xA;请勿关闭主机电源。" />
+  <string id="0xA941CAAA" src="还要1分钟&#xA;才能再次进行更新。" />
+  <string id="0x1B6607E5" src="还要%1分钟&#xA;才能再次进行更新。" />
+  <string id="msg_start_vb" src="开始" />
+</stringset>

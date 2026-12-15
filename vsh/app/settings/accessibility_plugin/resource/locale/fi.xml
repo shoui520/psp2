@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_bold_text" src="Lihavoitu teksti" />
+  <string id="msg_acc_button_assign" src="Näppäinmääritykset" />
+  <string id="msg_acc_button_assign_enable" src="Ota käyttöön mukautetut näppäinmääritykset" />
+  <string id="msg_acc_button_change" src="Mukauta näppäinmäärityksiä" />
+  <string id="msg_acc_cancel_zoom" src="Peruuta suurennos" />
+  <string id="msg_acc_contrast" src="Suuri kontrasti" />
+  <string id="msg_acc_contrast_info" src="Paranna näytön selkeyttä säätämällä tekstin ja taustan värejä." />
+  <string id="0x4876DD81" src="Voit käyttää tätä ominaisuutta vain ohjaimella 1." />
+  <string id="msg_acc_invert_colors" src="Käännä värit" />
+  <string id="msg_acc_larger_text" src="Suurempi teksti" />
+  <string id="msg_acc_quick_menu" src="Lisää pikavalikkoon" />
+  <string id="msg_acc_quick_menu_info" src="Lisää esteettömyysasetukset pikavalikkoon. Näytä pikavalikko painamalla PS-näppäintä ja pitämällä se painettuna." />
+  <string id="0x63A47EB9" src=" + :" />
+  <string id="msg_accessibility" src="Esteettömyys" />
+  <string id="msg_advanced_settings" src="Lisäasetukset" />
+  <string id="msg_black" src="Musta" />
+  <string id="msg_blue" src="Sininen" />
+  <string id="msg_cc_captions" src="Kuulovammaistekstitys" />
+  <string id="msg_cc_captions_background_color" src="Taustan väri" />
+  <string id="msg_cc_captions_background_opacity" src="Taustan läpikuultavuus" />
+  <string id="msg_cc_captions_window_color" src="Ikkunan väri" />
+  <string id="msg_cc_captions_window_opacity" src="Ikkunan läpikuultavuus" />
+  <string id="msg_cc_characters" src="Merkit" />
+  <string id="msg_cc_characters_color" src="Väri" />
+  <string id="msg_cc_characters_edge" src="Reunat" />
+  <string id="msg_cc_characters_edge_color" src="Reunan väri" />
+  <string id="msg_cc_characters_font" src="Kirjasin" />
+  <string id="msg_cc_characters_opacity" src="Läpikuultavuus" />
+  <string id="msg_cc_characters_size" src="Koko" />
+  <string id="msg_cc_edge_depressed" src="Painettu" />
+  <string id="msg_cc_edge_drop_shadowed" src="Varjostettu" />
+  <string id="msg_cc_edge_none" src="Ei" />
+  <string id="msg_cc_edge_raised" src="Kohotettu" />
+  <string id="msg_cc_edge_uniform" src="Tasainen" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="0xD9C87BDD" src="Järjestelmä sulkee kaikki käytössä olevat sovellukset ottaakseen käyttöön kaikki asetusten muutokset.&#xA;Haluatko jatkaa?" />
+  <string id="msg_closed_captioning" src="Kuulovammaistekstitys" />
+  <string id="msg_confirm_kakutei" src="Vahvista" />
+  <string id="msg_cyan" src="Syaani" />
+  <string id="msg_display_cc_content_specified" src="Näytä kuulovammaistekstitys sisällön määrittämällä tavalla" />
+  <string id="0x9DEBE345" src="Kirjasin %1" />
+  <string id="msg_green" src="Vihreä" />
+  <string id="msg_magenta" src="Magenta" />
+  <string id="msg_move_vb" src="Siirrä" />
+  <string id="msg_red" src="Punainen" />
+  <string id="msg_reset_vb" src="Nollaa" />
+  <string id="msg_show_closed_captioning" src="Näytä kuulovammaistekstitys" />
+  <string id="msg_white" src="Valkoinen" />
+  <string id="msg_yellow" src="Keltainen" />
+  <string id="msg_zoom" src="Suurennos" />
+</stringset>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="You are signed in to PlayStation™Network on the PS3™ system using the following account." />
+  <string id="msg_applications" src="Applications" />
+  <string id="msg_auto_upload" src="Saved Data Auto-Upload" />
+  <string id="msg_auto_upload_info" src="The updated saved data is automatically uploaded to online storage once a day. If any applications are in use when the system is connected to online storage, it may not be possible to upload the saved data.&#xA;To use this feature, go to the home screen and select [Settings] &gt; [PlayStation™Network] &gt; [Automatic Update Settings] and then turn on [Upload Saved Data to Online Storage]." />
+  <string id="msg_backing_up" src="Backing up...&#xA;Do not power off the system, or remove the USB cable or the memory card during backup." />
+  <string id="0x536ED3E9" src="Backing up...&#xA;Do not power off the system or remove the memory card during backup. Also, make sure not to disconnect the system from the network." />
+  <string id="msg_backup" src="Back Up" />
+  <string id="0x8EA41287" src="Backup complete." />
+  <string id="0x5985F47A" src="Backup complete.&#xA;Some files are corrupt, and could not be backed up." />
+  <string id="msg_backup_conf" src="Do you want to back up the data saved on the memory card and in the system storage of this system to the connected device?" />
+  <string id="0x44106B8B" src="Cannot save any more backup files.&#xA;The system will overwrite the following file.&#xA;Do you want to continue?" />
+  <string id="msg_backup_utility" src="Backup Utility" />
+  <string id="0xAEC7C430" src="Backs up the data saved on the memory card and in the system storage of this system to the connected device. If you restore the backup file to another PS Vita system or PS TV system, the use of some content may be restricted. For details, refer to the user's guide." />
+  <string id="msg_bg_copy_change_connecting_device" src="If you change the connected device, copy operations that have not completed will be canceled.&#xA;Do you want to continue?" />
+  <string id="0xC18A4F19" src="Restoration complete." />
+  <string id="0xF0A5B781" src="Do you want to restore the backup file?&#xA;If you restore the backup file, the memory card and the system storage of this system will be formatted, and all data such as saved data will be overwritten.&#xA;&#xA;After you start restoring, you cannot go back. Do not power off this system or remove the USB cable or the memory card during restoration. Doing so may cause damage to this system." />
+  <string id="0x659237E2" src="Choose the backup file to restore." />
+  <string id="0xE5D08DD7" src="Do you want to restore the backup file?&#xA;If you restore the backup file, the memory card and the system storage of this system will be formatted, and all data such as saved data will be overwritten.&#xA;&#xA;After you start restoring, you cannot go back. Do not power off this system or remove the memory card during restoration. Also, make sure not to disconnect this system from the network. Doing so may cause damage to this system." />
+  <string id="0xD0873A61" src="Restoring...&#xA;Do not power off the system, or remove the USB cable or the memory card during restoration." />
+  <string id="0xAAE791B5" src="Restoring...&#xA;Do not power off the system, or remove the memory card during restoration. Also, make sure not to disconnect the system from the network." />
+  <string id="0x9F0E1923" src="Do you want to cancel backing up?" />
+  <string id="0x699CB777" src="Do you want to cancel restoring?" />
+  <string id="msg_change_vb" src="Change" />
+  <string id="msg_clear_all" src="Clear All" />
+  <string id="msg_close_applications_conf" src="The system will close all applications in use.&#xA;Do you want to continue?" />
+  <string id="msg_connect_pc" src="Connect to a PC" />
+  <string id="msg_connect_ps3" src="Connect to a PS3™ System" />
+  <string id="msg_connect_system_ps3_usb" src="Connect this system to a PS3™ system using a USB cable." />
+  <string id="msg_connected_device" src="Connected Device" />
+  <string id="msg_content_manager" src="Content Manager" />
+  <string id="msg_copy_content" src="Copy Content" />
+  <string id="0x30BF6EE7" src="Transfer content such as applications or saved data by connecting this system to another device. You can also back up data saved on the memory card and in system storage." />
+  <string id="msg_copy_saved_data" src="Copy Saved Data" />
+  <string id="0xA988949E" src="Do you want to delete the backup file?" />
+  <string id="msg_delete_backup_files" src="Delete Backup Files" />
+  <string id="0xD3390D86" src="The selected backup files will be deleted." />
+  <string id="0x42BB2495" src="Free Space on Device" />
+  <string id="msg_email" src="Email" />
+  <string id="0xCA5D7A4B" src="Could not back up the data." />
+  <string id="0x1757778A" src="Could not back up the data.&#xA;There is a limit on the size of files that can be saved on the connected storage media." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="The battery level is low.&#xA;It is recommended that you connect the AC adaptor and charge the battery before you perform this operation." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x4C221479" src="Could not connect to the storage media of the PC." />
+  <string id="msg_error_content_manager_connect_pc_internet" src="You must connect the PC to the Internet to use Content Manager." />
+  <string id="msg_error_content_manager_connect_ps3_internet" src="You must connect the PS3™ system to the Internet to use Content Manager." />
+  <string id="msg_error_copy_file_readonly" src="This folder is read only." />
+  <string id="msg_error_delete_some_backup_files" src="Could not delete some backup files." />
+  <string id="msg_error_history" src="Error History" />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="0x5197ACEA" src="You need a memory card to use this application." />
+  <string id="0x7398FC27" src="The password is not correct." />
+  <string id="msg_error_pc_full" src="There is not enough free space on the PC." />
+  <string id="msg_error_ps3_full" src="There is not enough free space on the PS3™ system." />
+  <string id="0x77F8EA0D" src="Could not restore the backup file." />
+  <string id="0x2573F4EE" src="File Size" />
+  <string id="msg_free_space" src="Free Space" />
+  <string id="0xF9149E84" src="Manage Content on Memory Card" />
+  <string id="0xA7D9E261" src="Verify the amount of free space on the memory card and delete unnecessary content such as applications or saved data." />
+  <string id="msg_mc_full" src="There is not enough free space on the memory card." />
+  <string id="msg_minutes_left_variable" src="%1 Minutes Left" />
+  <string id="msg_music" src="Music" />
+  <string id="msg_name" src="Name" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="msg_next" src="Next" />
+  <string id="0x7621820D" src="There are no backup files." />
+  <string id="msg_online_storage" src="Online Storage" />
+  <string id="msg_other" src="Other" />
+  <string id="msg_pc" src="PC" />
+  <string id="0x3AB23104" src="PC → This System" />
+  <string id="msg_photo" src="Photo" />
+  <string id="0x75BC4D56" src="PS Vita System" />
+  <string id="0x7A7A76A2" src="PS TV System" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™ System" />
+  <string id="msg_ps3_signed_out_psn" src="You have been signed out of PlayStation™Network on the PS3™ system." />
+  <string id="0xD1B68A06" src="PS3™ System → This System" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/Other" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_restart_system" src="This system will restart." />
+  <string id="msg_restore" src="Restore" />
+  <string id="0xE1B8E5D3" src="The system was restored from the backup data, but some content for the following applications might not have been restored." />
+  <string id="msg_saveddata" src="Saved Data" />
+  <string id="msg_seconds_left_variable" src="%1 Seconds Left" />
+  <string id="0x093BE117" src="Select Saved Data" />
+  <string id="msg_signin_id" src="Sign-In ID" />
+  <string id="msg_size" src="Size" />
+  <string id="msg_store_video" src="Video" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="This System → PC" />
+  <string id="0x0AD0C22F" src="This System → PS3™ System" />
+  <string id="0x75CA6EFC" src="System Use" />
+  <string id="0xE809CC07" src="Download Use" />
+  <string id="msg_theme" src="Theme" />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0xE1E984D7" src="There is trophy information that has not been saved on the server. Trophy information cannot be backed up.&#xA;It is recommended that you sync your trophy information with the server in [Trophies]." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="0x721C5EFE" src="To use this feature, go to [Settings] &gt; [PlayStation™Network] &gt; [Automatic Update Settings] on the home screen, and then turn on [Upload Saved Data to Online Storage]." />
+</stringset>

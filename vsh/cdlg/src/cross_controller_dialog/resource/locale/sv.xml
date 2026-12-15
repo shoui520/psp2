@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3F0957DC" src="En ny version av applikationen är tillgänglig.&#xA;Välj [Cross-Controller] på hemskärmen och ladda ned applikationen på det här systemet igen." />
+  <string id="msg_cancel_vb" src="Avbryt" />
+  <string id="msg_error_occurred" src="Ett fel har inträffat." />
+  <string id="msg_error_update_ps3" src="Du måste uppdatera systemprogramvaran för PS3™-systemet." />
+  <string id="msg_system_system_software_update_required" src="Du måste uppdatera det här systemets systemprogramvara." />
+  <string id="0x87C4F76C" src="Du måste uppdatera följande programvara på PS3™-systemet." />
+  <string id="msg_update_system_software" src="Uppdatera systemprogramvaran" />
+  <string id="msg_wait" src="Vänta..." />
+</stringset>

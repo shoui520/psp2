@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="协助工具" />
+  <string id="msg_accessories" src="周边设备" />
+  <string id="msg_airplanemode" src="飞行模式" />
+  <string id="msg_airplanemode_info" src="停用本主机的所有网络功能。&#xA;在如飞机舱内等禁止使用无线电设备的地方，请将本设定打开。" />
+  <string id="msg_date_time" src="日期&amp;时间" />
+  <string id="0x2F35EFB3" src="发生了错误。&#xA;即将关闭本主机的电源。" />
+  <string id="msg_format_restore" src="格式化" />
+  <string id="msg_language" src="语言" />
+  <string id="msg_location_data" src="位置数据" />
+  <string id="msg_network" src="网络" />
+  <string id="msg_notifications" src="最新资讯" />
+  <string id="msg_pc_security" src="加密" />
+  <string id="msg_power_saving_settings" src="省电设定" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_settings" src="设定" />
+  <string id="msg_sound_display" src="声音&amp; 显示器" />
+  <string id="msg_system" src="系统" />
+  <string id="msg_system_update" src="系统升级" />
+  <string id="msg_theme_background" src="主题&amp;背景" />
+</stringset>

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Не удалось обновить." id="msg_error_refresh_failed" />
-  <string src="Не удалось отправить сообщение." id="msg_error_send_message" />
-  <string src="Для выполнения этой операции необходимо добавить учетную запись электронной почты." id="msg_error_this_operation_no_email_account" />
-  <string src="У вас 1 непрочитанное сообщение." id="msg_unread_message_one" />
-  <string src="У вас есть непрочитанные сообщения (%1)." id="msg_unread_message_variable" />
-  <string src="Обновлен" id="msg_updated" />
-</stringset>

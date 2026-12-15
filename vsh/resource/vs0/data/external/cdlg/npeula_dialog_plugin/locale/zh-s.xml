@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="同意" id="msg_accept" />
-  <string src="不同意" id="msg_not_accept" />
-  <string src="服务条款及使用协议／隐私政策" id="msg_tosua_pp" />
-</stringset>

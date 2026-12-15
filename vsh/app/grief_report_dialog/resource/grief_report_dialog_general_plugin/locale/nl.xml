@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8E721668" src="Als je deze speler blokkeert, krijg je geen berichten meer van deze speler.&#xA;Wil je doorgaan?" />
+  <string id="0x0CF0F42C" src="Als je deze speler blokkeert, wordt de speler verwijderd uit vrienden. Het is dan niet mogelijk om nog berichten van deze speler te ontvangen.&#xA;Wil je doorgaan?" />
+  <string id="0x7ADF35E4" src="De kwestie wordt gemeld aan Sony Interactive Entertainment.&#xA;Als je een valse melding doet, kan je Sony Entertainment Network account worden uitgesloten of tijdelijk buiten bereik worden gesteld, zodat je geen toegang meer hebt tot PlayStation™Network.&#xA;&#xA;Lees aandachtig de volgende informatie en selecteer vervolgens [OK]." />
+  <string id="0x4B8DC85E" src="Kan niet blokkeren." />
+  <string id="0x78A2D8E3" src="Kan niet meer spelers blokkeren." />
+  <string id="msg_from" src="Van" />
+  <string id="0xB332D6A7" src="Je kunt een gebruiker die zich misdraagt of de Servicevoorwaarden en Gebruikersovereenkomst van PlayStation™Network niet naleeft, rapporteren bij Sony Interactive Entertainment (&quot;SIE&quot;). Indien een gebruiker niet in overtreding is van een gedragscode zoals omschreven in de Servicevoorwaarden en Gebruikersovereenkomst van PlayStation™Network, gelieve dan geen klacht te rapporteren. Als je een vals rapport indient, kan dit beëindiging of uitsluiting van je Sony Entertainment Network-account van toegang tot PlayStation™Network tot gevolg hebben. SIE geeft geen informatie aan afzonderlijke gebruikers over de status of het resultaat van afzonderlijke klachten." />
+  <string id="0xE37B2EBD" src="* Alle bestanden die bij het bericht worden gevoegd worden ook naar SIE verzonden." />
+  <string id="0xE2971D26" src="Volwassen - Geweld" />
+  <string id="0x78063ED0" src="Zich voordoen als een SIE official/moderater" />
+  <string id="0x9DE3773C" src="Zich voordoen als een andere gebruiker" />
+  <string id="0x87E6FAC1" src="Ongebruikelijke Online-id" />
+  <string id="0xAFC0895E" src="Vragen naar Sony Entertainment Network-gegevens of persoonlijke gegevens" />
+  <string id="0x5958D05D" src="Volwassen - Seksuele content" />
+  <string id="0x4B48FADE" src="Volwassen - Drugs" />
+  <string id="0x93EE28EE" src="Aanstootgevend - Gevloek of smerige taal" />
+  <string id="0x0BC66AE0" src="Aanstootgevend - Discriminatie (Geslacht, Ras, Etnisch, Religieus)" />
+  <string id="0x409EC58D" src="Pesten" />
+  <string id="0x3C10B2CF" src="Adverteren" />
+  <string id="0xE7954BD9" src="Laster" />
+  <string id="0x8AA9E346" src="Auteursrecht" />
+  <string id="0xDDA742F6" src="Gemeld aan Sony Interactive Entertainment." />
+  <string id="0x130C411B" src="Gemeld aan Sony Interactive Entertainment.&#xA;&#xA;Wil je %1 blokkeren?" />
+  <string id="0x55DCBF44" src="Privacybeleid / Servicevoorwaarden" />
+  <string id="0xA1752B6E" src="Kan de online-id niet vinden." />
+  <string id="0xB6B8BFBB" src="Selecteer a.u.b." />
+  <string id="msg_reason" src="Reden" />
+  <string id="msg_received" src="Ontvangen" />
+  <string id="msg_report_vb" src="Melden" />
+  <string id="0x77E106CA" src="Selecteer de reden voor de rapportage." />
+</stringset>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Aide" />
+  <string id="msg_near_check_mark" src="Signe &quot;validé&quot;" />
+  <string id="0xF94F303E" src="Signe &quot;!&quot;" />
+  <string id="0x3F4EEDC6" src="Classement des amis" />
+  <string id="msg_near_game_icon" src="Icône du jeu" />
+  <string id="msg_near_heart_mark" src="Signe &quot;coeur&quot;" />
+  <string id="0x94F8FAC5" src="S'affiche à côté des jeux que vous possédez." />
+  <string id="0x8E508330" src="S'affiche à côté des jeux découverts pour la première fois." />
+  <string id="0xDD88C089" src="Un classement des jeux utilisés par vos amis." />
+  <string id="0x79CB3FA4" src="Cliquez pour voir l'écran Avis des joueurs." />
+  <string id="0x6191C5C1" src="S'affiche à côté des jeux à l'indice d'attrait élevé." />
+  <string id="0xFEA5A8E2" src="Un classement des jeux utilisés dans les endroits affichés sur l'écran Radar." />
+  <string id="0xD858E0CD" src="Cliquez pour voir la liste de vos amis jouant actuellement à ce jeu." />
+  <string id="0xA7536C22" src="Un classement des jeux utilisés dans les endroits que vous avez visités." />
+  <string id="0x41997C70" src="Cliquez pour classer les jeux en fonction de leur indice d'attrait." />
+  <string id="0x8184DBD5" src="Cliquez pour classer les jeux en fonction de leur nombre d'utilisateurs." />
+  <string id="0x2E76C2BC" src="Cliquez pour classer les jeux en fonction du nombre de vos amis y jouant." />
+  <string id="0x4E1BE289" src="S'affiche à côté des jeux ayant gagné de nombreux joueurs." />
+  <string id="0x3F408157" src="S'affiche à côté des jeux qui ont grimpé dans le classement." />
+  <string id="0x0F0966E7" src="Nombre d'amis y jouant" />
+  <string id="msg_near_sort_by_buzz_rating" src="Classer par l'indice d'attrait" />
+  <string id="0xB600331C" src="Classer par la popularité" />
+  <string id="0xA8555522" src="Classer par le nombre d'amis y jouant" />
+  <string id="0x7DED3C32" src="Classement local" />
+  <string id="0x23E569EF" src="Classement déplacements" />
+  <string id="0x243F4F8D" src="Signe &quot;haut&quot;" />
+</stringset>

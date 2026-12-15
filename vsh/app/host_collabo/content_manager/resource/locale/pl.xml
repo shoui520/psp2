@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="Użytkownik jest wpisany do sieci PlayStation™Network w systemie PS3™ przy użyciu następującego konta." />
+  <string id="msg_applications" src="Aplikacje" />
+  <string id="msg_auto_upload" src="Automatyczne przesyłanie zapisanych danych" />
+  <string id="msg_auto_upload_info" src="Zaktualizowane zapisane dane są raz dziennie automatycznie przesyłane na dysk internetowy. Jeśli po podłączeniu systemu do dysku internetowego używane są jakieś aplikacje, przesłanie zapisanych danych może nie być możliwe.&#xA;Aby użyć tej funkcji, przejdź do ekranu głównego, wybierz opcje [Ustawienia] &gt; [PlayStation™Network] &gt; [Ustawienia automatycznej aktualizacji] i włącz ustawienie [Prześlij zapisane dane na dysk internetowy]." />
+  <string id="msg_backing_up" src="Wykonywanie kopii zapasowej...&#xA;Podczas wykonywania kopii zapasowej nie wyłączaj systemu, nie odłączaj przewodu USB, ani nie wyjmuj karty pamięci." />
+  <string id="0x536ED3E9" src="Wykonywanie kopii zapasowej...&#xA;Podczas wykonywania kopii zapasowej nie wyłączaj systemu ani nie wyjmuj karty pamięci. Uważaj także, aby nie odłączyć systemu od sieci." />
+  <string id="msg_backup" src="Utwórz kopię zapasową" />
+  <string id="0x8EA41287" src="Ukończono wykonywanie kopii zapasowej." />
+  <string id="0x5985F47A" src="Ukończono wykonywanie kopii zapasowej.&#xA;Niektóre pliki są uszkodzone i nie można wykonać ich kopii zapasowej." />
+  <string id="msg_backup_conf" src="Czy chcesz wykonać kopię zapasową danych zapisanych na karcie pamięci i w pamięci masowej tego systemu na podłączonym urządzeniu?" />
+  <string id="0x44106B8B" src="Nie można zapisać więcej plików kopii zapasowej.&#xA;System zastąpi poniższy plik.&#xA;Czy chcesz kontynuować?" />
+  <string id="msg_backup_utility" src="Narzędzie do kopii zapasowych" />
+  <string id="0xAEC7C430" src="Wykonywanie kopii zapasowej danych zapisanych na karcie pamięci i w pamięci masowej tego systemu na podłączonym urządzeniu. W przypadku przywrócenia pliku kopii zapasowej w innym systemie PS Vita lub PS TV korzystanie z zawartości może podlegać ograniczeniom. Informacje szczegółowe znajdują się w podręczniku użytkownika." />
+  <string id="msg_bg_copy_change_connecting_device" src="Jeśli zmienisz podłączone urządzenie, operacje kopiowania, które nie zostały ukończone, zostaną anulowane.&#xA;Czy chcesz kontynuować?" />
+  <string id="0xC18A4F19" src="Ukończono przywracanie." />
+  <string id="0xF0A5B781" src="Czy chcesz przywrócić plik kopii zapasowej?&#xA;Jeśli przywrócisz plik kopii zapasowej, karta pamięci oraz pamięć masowa systemu zostaną sformatowane, a wszystkie dane, takie jak zapisane dane, zostaną zastąpione.&#xA;&#xA;Po rozpoczęciu operacji przywracania nie można jej przerwać. Podczas przywracania nie wyłączaj systemu, nie odłączaj przewodu USB ani nie wyjmuj karty pamięci. Może to spowodować uszkodzenie systemu." />
+  <string id="0x659237E2" src="Wybierz plik kopii zapasowej do przywrócenia." />
+  <string id="0xE5D08DD7" src="Czy chcesz przywrócić plik kopii zapasowej?&#xA;Jeśli przywrócisz plik kopii zapasowej, karta pamięci oraz pamięć masowa systemu zostaną sformatowane, a wszystkie dane, takie jak zapisane dane, zostaną zastąpione.&#xA;&#xA;Po rozpoczęciu operacji przywracania nie można jej przerwać. Podczas przywracania nie wyłączaj systemu ani nie wyjmuj karty pamięci. Uważaj także, aby nie odłączyć systemu od sieci. Może to spowodować uszkodzenie systemu." />
+  <string id="0xD0873A61" src="Trwa przywracanie...&#xA;Podczas przywracania nie wyłączaj systemu, nie odłączaj przewodu USB, ani nie wyjmuj karty pamięci." />
+  <string id="0xAAE791B5" src="Trwa przywracanie...&#xA;Podczas przywracania nie wyłączaj systemu ani nie wyjmuj karty pamięci. Uważaj także, aby nie odłączyć systemu od sieci." />
+  <string id="0x9F0E1923" src="Czy chcesz anulować operację tworzenia kopii zapasowej?" />
+  <string id="0x699CB777" src="Czy chcesz anulować operację przywracania?" />
+  <string id="msg_change_vb" src="Zmień" />
+  <string id="msg_clear_all" src="Wyczyść wszystko" />
+  <string id="msg_close_applications_conf" src="System zamknie wszystkie używane aplikacje.&#xA;Czy chcesz kontynuować?" />
+  <string id="msg_connect_pc" src="Połącz z komputerem PC" />
+  <string id="msg_connect_ps3" src="Połącz z systemem PS3™" />
+  <string id="msg_connect_system_ps3_usb" src="Podłącz ten system do systemu PS3™ za pomocą przewodu USB." />
+  <string id="msg_connected_device" src="Podłączone urządzenie" />
+  <string id="msg_content_manager" src="Menedżer zawartości" />
+  <string id="msg_copy_content" src="Kopiuj zawartość" />
+  <string id="0x30BF6EE7" src="Przenoszenie zawartości, takiej jak aplikacje czy zapisane dane, poprzez podłączenie tego systemu do innego urządzenia. Można również wykonywać kopie zapasowe danych na karcie pamięci oraz w pamięci masowej systemu." />
+  <string id="msg_copy_saved_data" src="Skopiuj zapisane dane" />
+  <string id="0xA988949E" src="Czy chcesz usunąć plik kopii zapasowej?" />
+  <string id="msg_delete_backup_files" src="Usuń pliki kopii zapasowej" />
+  <string id="0xD3390D86" src="Zaznaczone pliki kopii zapasowej zostaną usunięte." />
+  <string id="0x42BB2495" src="Wolne miejsce w urządzeniu" />
+  <string id="msg_email" src="Poczta e-mail" />
+  <string id="0xCA5D7A4B" src="Nie można utworzyć kopii zapasowej danych." />
+  <string id="0x1757778A" src="Nie można utworzyć kopii zapasowej danych.&#xA;Rozmiar plików, które można zapisać na podłączanym nośniku pamięci, jest ograniczony." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Niski poziom naładowania baterii.&#xA;Przed rozpoczęciem tej operacji zalecane jest podłączenie zasilacza prądu zmiennego i naładowanie baterii." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x4C221479" src="Nie udało się nawiązać połączenia z nośnikiem pamięci lub komputerem PC." />
+  <string id="msg_error_content_manager_connect_pc_internet" src="Należy podłączyć komputer PC do Internetu, aby móc używać aplikacji Menedżer zawartości." />
+  <string id="msg_error_content_manager_connect_ps3_internet" src="Należy podłączyć system PS3™ do urządzenia posiadającego dostęp do Internetu, aby móc używać aplikacji Menedżer zawartości." />
+  <string id="msg_error_copy_file_readonly" src="Katalog jest przeznaczony tylko do odczytu." />
+  <string id="msg_error_delete_some_backup_files" src="Nie można usunąć niektórych plików kopii zapasowej." />
+  <string id="msg_error_history" src="Historia błędów" />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="0x5197ACEA" src="Aby korzystać z tej aplikacji, konieczna jest karta pamięci." />
+  <string id="0x7398FC27" src="Hasło jest nieprawidłowe." />
+  <string id="msg_error_pc_full" src="Na komputerze PC nie ma wystarczającej ilości wolnego miejsca." />
+  <string id="msg_error_ps3_full" src="W systemie PS3™ nie ma wystarczającej ilości wolnego miejsca." />
+  <string id="0x77F8EA0D" src="Nie można przywrócić pliku kopii zapasowej." />
+  <string id="0x2573F4EE" src="Rozmiar pliku" />
+  <string id="msg_free_space" src="Wolne miejsce" />
+  <string id="0xF9149E84" src="Zarządzaj zawartością na karcie pamięci" />
+  <string id="0xA7D9E261" src="Sprawdź ilość wolnego miejsca na karcie pamięci i usuń niepotrzebną zawartość, taką jak aplikacje czy zapisane dane." />
+  <string id="msg_mc_full" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca." />
+  <string id="msg_minutes_left_variable" src="Pozostało %1 min" />
+  <string id="msg_music" src="Muzyka" />
+  <string id="msg_name" src="Nazwa" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="msg_next" src="Dalej" />
+  <string id="0x7621820D" src="Brak plików kopii zapasowych." />
+  <string id="msg_online_storage" src="Dysk internetowy" />
+  <string id="msg_other" src="Inne" />
+  <string id="msg_pc" src="Komputer PC" />
+  <string id="0x3AB23104" src="Komputer PC → Ten system" />
+  <string id="msg_photo" src="Zdjęcia" />
+  <string id="0x75BC4D56" src="System PS Vita" />
+  <string id="0x7A7A76A2" src="System PS TV" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="System PS3™" />
+  <string id="msg_ps3_signed_out_psn" src="Użytkownik został wypisany z sieci PlayStation™Network w systemie PS3™." />
+  <string id="0xD1B68A06" src="System PS3™ → Ten system" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/inne" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_restart_system" src="System zostanie ponownie uruchomiony." />
+  <string id="msg_restore" src="Przywróć" />
+  <string id="0xE1B8E5D3" src="System został przywrócony z danych kopii zapasowej, ale nie udało się przywrócić części zawartości dla następujących aplikacji." />
+  <string id="msg_saveddata" src="Zapisane dane" />
+  <string id="msg_seconds_left_variable" src="Pozostało %1 s" />
+  <string id="0x093BE117" src="Wybierz zapisane dane" />
+  <string id="msg_signin_id" src="Identyfikator wpisu" />
+  <string id="msg_size" src="Rozmiar" />
+  <string id="msg_store_video" src="Wideo" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="Ten system → Komputer PC" />
+  <string id="0x0AD0C22F" src="Ten system → System PS3™" />
+  <string id="0x75CA6EFC" src="Używane przez system" />
+  <string id="0xE809CC07" src="Używane przez pobierane dane" />
+  <string id="msg_theme" src="Motyw" />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0xE1E984D7" src="Istnieją informacje o trofeach, których nie zapisano na serwerze. Nie można wykonywać kopii zapasowych informacji o trofeach.&#xA;Zalecane jest zsynchronizowanie informacji o trofeach z serwerem w obszarze [Trofea]." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="0x721C5EFE" src="Aby użyć tej funkcji, wybierz na ekranie głównym opcje [Ustawienia] &gt; [PlayStation™Network] &gt; [Ustawienia automatycznej aktualizacji] i włącz ustawienie [Prześlij zapisane dane na dysk internetowy]." />
+</stringset>

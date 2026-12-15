@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_album_one" src="1 album" />
+  <string id="msg_albums" src="Albums" />
+  <string id="msg_albums_variable" src="%1 albums" />
+  <string id="msg_all" src="Alles" />
+  <string id="msg_artists" src="Artiesten" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Het batterij niveau is laag.&#xA;Verbind de wisselstroomadapter." />
+  <string id="msg_bg_copy_change_connecting_device" src="Als je het verbonden apparaat wijzigt, worden de kopieerbewerkingen die niet zijn afgerond, geannuleerd.&#xA;Wil je doorgaan?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="Kan nu niet op de achtergrond kopiëren." />
+  <string id="msg_bg_copy_file_playlist" src="Als een bestand hetzelfde lijkt als een bestand op de kopieerbestemming, wordt het overgeslagen. Bovendien, als er een afspeellijst is met dezelfde naam als een afspeellijst op de kopieerbestemming, wordt deze niet gekopieerd." />
+  <string id="msg_bg_copy_start" src="Het kopiëren wordt uitgevoerd op de achtergrond." />
+  <string id="msg_cancel_copy_conf" src="Wil je het kopiëren annuleren?" />
+  <string id="msg_cancel_delete_conf" src="Wil je het verwijderen annuleren?" />
+  <string id="msg_cancel_vb" src="Annuleren" />
+  <string id="msg_change_vb" src="Wijzigen" />
+  <string id="msg_clear_all" src="Alles wissen" />
+  <string id="msg_connect_ps3_pc" src="Je moet verbinding maken met een PS3™-systeem of een PC." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_systemtv" src="Je moet verbinding maken met een PC." />
+  <string id="msg_connect_to_device" src="Verbinding maken met het apparaat" />
+  <string id="msg_copy_in_background" src="Kopiëren op achtergrond" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="De geselecteerde content-items worden naar de geheugenkaart van dit systeem gekopieerd." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="De geselecteerde content-items worden naar de PC gekopieerd." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="De geselecteerde content-items worden naar het PS3™-systeem gekopieerd." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="De geselecteerde afspeellijsten worden naar de geheugenkaart van dit systeem gekopieerd." />
+  <string id="msg_copy_vb" src="Kopiëren" />
+  <string id="msg_copyright_protection_information_invalid" src="De informatie voor de auteursrechtelijke beveiliging is ongeldig." />
+  <string id="msg_corrupted_file" src="Beschadigd bestand" />
+  <string id="msg_delete" src="Verwijderen" />
+  <string id="msg_delete_playlist_conf" src="De geselecteerde playlists worden verwijderd." />
+  <string id="msg_delete_selected_items_conf" src="De geselecteerde content-items worden verwijderd." />
+  <string id="msg_directbar" src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" />
+  <string id="msg_eq_heavy" src="Heavy" />
+  <string id="msg_eq_jazz" src="Jazz" />
+  <string id="msg_eq_pops" src="Pop" />
+  <string id="msg_eq_unique" src="Uniek" />
+  <string id="msg_equalizer" src="Equalizer" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Het batterij niveau is laag.&#xA;Het wordt aangeraden dat je de AC-adapter verbindt en de batterij oplaadt voordat je deze bewerking uitvoert." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="Het batterij niveau is laag.&#xA;Het wordt aangeraden dat je de AC-adapter verbindt en de batterij oplaadt voordat je deze bewerking uitvoert.&#xA;Wil je doorgaan met deze bewerking?" />
+  <string id="msg_error_connect_device" src="Kan niet met het apparaat verbinden." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Content manager] before you perform this operation." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Kan niet met de PC verbinden.&#xA;Controleer of assistent content manager wordt uitgevoerd op de PC.&#xA;Als assistent content manager wordt uitgevoerd, verschijnt er een pictogram in het systeemvak." />
+  <string id="msg_error_connect_pc_start_content_manager" src="Kan niet met de PC verbinden.&#xA;Controleer of je verbinding kunt maken met de PC via [Content manager] voordat je deze bewerking uitvoert." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="Kan niet met het PS3™-systeem verbinden.&#xA;Controleer of je verbinding kunt maken met het PS3™-systeem via [Content manager] voordat je deze bewerking uitvoert." />
+  <string id="msg_error_copy_content_prohibited" src="Kan deze content niet kopiëren." />
+  <string id="msg_error_copy_content_readonly" src="Deze content is alleen-lezen." />
+  <string id="msg_error_copy_file_readonly" src="Deze map is alleen-lezen." />
+  <string id="msg_error_copy_select_variable_content_items" src="Je kunt slechts %1 content-items tegelijk selecteren." />
+  <string id="msg_error_copy_select_variable_playlists" src="Je kunt slechts %1 afspeellijsten tegelijk selecteren." />
+  <string id="msg_error_copy_some_content_items" src="Kan sommige content-items niet kopiëren." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="Kan sommige content-items niet kopiëren." />
+  <string id="msg_error_copy_some_playlists" src="Kan sommige afspeellijsten niet kopiëren." />
+  <string id="msg_error_database_corrupted_restart_system_guide" src="De database is beschadigd.&#xA;Start dit systeem opnieuw." />
+  <string id="msg_error_db_over" src="Kan niet kopiëren.&#xA;Het maximum aantal content-items dat je kunt opslaan in [%1] is overschreden." />
+  <string id="msg_error_delete_some_content_items" src="Kan sommige content-items niet verwijderen." />
+  <string id="msg_error_delete_some_playlists" src="Kan sommige afspeellijsten niet verwijderen." />
+  <string id="msg_error_file_corrupted" src="Het bestand is beschadigd." />
+  <string id="msg_error_max_number_content_items_over" src="Kan niet kopiëren.&#xA;Het maximum aantal afspeellijsten dat je kunt opslaan, wordt overschreden." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="msg_error_no_mc" src="Geen geheugenkaart ingevoerd." />
+  <string id="msg_error_no_mc_music" src="Je hebt een geheugenkaart nodig om deze applicatie te gebruiken.&#xA;Met een geheugenkaart kun je nummers importeren vanaf een PS3™-systeem of een PC." />
+  <string id="msg_error_no_song_play" src="Er zijn geen nummers die afgespeeld kunnen worden." />
+  <string id="msg_error_occurred" src="Er is een fout opgetreden." />
+  <string id="msg_error_pc_disconnected" src="De PC is niet meer verbonden." />
+  <string id="msg_error_pc_full" src="Er is onvoldoende vrije ruimte op de PC." />
+  <string id="msg_error_pc_full_variable_freespace" src="Er is onvoldoende vrije ruimte op de PC.&#xA;Er is minstens %1 meer ruimte nodig." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Het opgeslagen medium van de PC is niet meer verbonden." />
+  <string id="msg_error_play_mc_full_other_songs" src="Er is onvoldoende vrije ruimte op de geheugenkaart.&#xA;Om dit nummer te kunnen afspelen, moet je minimaal %1 aan ruimte vrijmaken.&#xA;&#xA;Het is misschien mogelijk om andere nummers af te spelen." />
+  <string id="msg_error_play_song" src="Kan dit nummer niet afspelen." />
+  <string id="msg_error_play_song_close_party_application" src="Om nummers af te kunnen spelen moet je eerst de applicatie [Party] sluiten." />
+  <string id="msg_error_ps3_disconnected" src="Het PS3™-systeem is niet meer verbonden." />
+  <string id="msg_error_ps3_full" src="Er is onvoldoende vrije ruimte op het PS3™-systeem." />
+  <string id="msg_error_ps3_full_variable_freespace" src="Er is onvoldoende vrije ruimte op het PS3™-systeem.&#xA;Er is minstens %1 meer ruimte nodig." />
+  <string id="msg_error_select_content_eligibility" src="Deze content kan niet worden geselecteerd." />
+  <string id="msg_error_this_operation_not_available_currently" src="Deze bewerking is tijdelijk niet beschikbaar." />
+  <string id="msg_error_unsupported_file" src="Dit bestand is niet compatibel met dit systeem." />
+  <string id="msg_frequently_played" src="Vaak gespeeld" />
+  <string id="msg_genres" src="Genres" />
+  <string id="0x0FCB3AA2" src="Inclusief playlists opgeslagen in mappen" />
+  <string id="msg_mc_full" src="Er is onvoldoende vrije ruimte op de geheugenkaart." />
+  <string id="msg_mc_full_variable_freespace" src="Er is onvoldoende vrije ruimte op de geheugenkaart.&#xA;Er is minstens %1 meer ruimte nodig." />
+  <string id="msg_minutes_left_variable" src="%1 minuten resterend" />
+  <string id="msg_music" src="Muziek" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="Je kunt content van een PS3™-systeem of een PC kopiëren met [Content manager]." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="Je kunt content van een PC kopiëren met [Content manager]." />
+  <string id="msg_no_matching_results" src="Er zijn geen overeenkomende resultaten." />
+  <string id="msg_no_playlists" src="Er zijn geen afspeellijsten." />
+  <string id="msg_no_song" src="Er zijn geen nummers." />
+  <string id="msg_no_song_available" src="Er is geen nummer beschikbaar." />
+  <string id="msg_off" src="Uit" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_result" src="1 resultaat" />
+  <string id="msg_pc" src="PC" />
+  <string id="msg_playlist_same_name" src="Er bestaat al een afspeellijst met dezelfde naam." />
+  <string id="msg_playlists" src="Afspeellijsten" />
+  <string id="msg_ps3" src="PS3™-systeem" />
+  <string id="msg_ps3_category_music" src="Muziek" />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Bezig met het reconstrueren van de database...&#xA;Schakel het systeem niet uit." />
+  <string id="msg_recently_added" src="Onlangs toegevoegd" />
+  <string id="msg_recently_played" src="Onlangs gespeeld" />
+  <string id="msg_refresh_vb" src="Vernieuwen" />
+  <string id="msg_repeat" src="Herhalen" />
+  <string id="msg_same_file_exists" src="Deze bestanden zijn erg gelijkaardig." />
+  <string id="msg_seconds_left_variable" src="%1 seconden resterend" />
+  <string id="msg_select_all" src="Alles selecteren" />
+  <string id="msg_shuffle" src="Willekeurig" />
+  <string id="msg_shuffle_play_all" src="Willekeurig afspelen (Alles)" />
+  <string id="msg_song_one" src="1 nummer" />
+  <string id="msg_songs" src="Nummers" />
+  <string id="msg_songs_variable" src="%1 nummers" />
+  <string id="msg_start_content_manager" src="Start [Content manager]" />
+  <string id="msg_unknown" src="Onbekend" />
+  <string id="msg_unsupported_file" src="Incompatibel bestand" />
+  <string id="msg_variable_results" src="%1 resultaten" />
+  <string id="msg_various_artists" src="Diverse artiesten" />
+  <string id="msg_volume_adjustment" src="Volume-aanpassen" />
+  <string id="msg_wait" src="Een ogenblik geduld..." />
+</stringset>

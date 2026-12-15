@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDE911D67" src="BD 리모컨" />
+  <string id="msg_bt" src="Bluetooth® 기능" />
+  <string id="msg_bt_audio_device" src="오디오 장치" />
+  <string id="msg_bt_device_name" src="기기 명칭" />
+  <string id="msg_bt_device_name_variable" src="기기 명칭: %1" />
+  <string id="msg_bt_device_settings" src="Bluetooth® 기기 설정" />
+  <string id="msg_bt_devices" src="Bluetooth® 기기" />
+  <string id="msg_bt_human_interface_device" src="휴먼 인터페이스 장치" />
+  <string id="msg_bt_profile" src="프로파일" />
+  <string id="0x3FD1A2F2" src="A2DP" />
+  <string id="0xAF247F9B" src="AVRCP" />
+  <string id="0x29425383" src="HID" />
+  <string id="0x9B55DA7E" src="HSP" />
+  <string id="msg_bt_search_information" src="접속하려는 Bluetooth® 기기가 검색되지 않을 때는 해당 기기의 사용설명서를 참조해 주십시오." />
+  <string id="msg_bt_type" src="타입" />
+  <string id="msg_confirm_bt_passkey_bt_device" src="아래의 패스 키가 Bluetooth® 기기에 표시되어 있는지 확인해 주십시오." />
+  <string id="msg_connect_this_bt_device_conf" src="이 Bluetooth® 기기를 등록하시겠습니까?" />
+  <string id="msg_connect_vb" src="접속" />
+  <string id="msg_connected" src="접속되어 있습니다. (%1)" />
+  <string id="msg_connecting" src="접속중입니다... (%1)" />
+  <string id="0x41A5F13F" src="DUALSHOCK™4 무선 컨트롤러" />
+  <string id="0xD2362A12" src="PS3™용 무선 컨트롤러" />
+  <string id="msg_disconnect" src="접속 해제" />
+  <string id="msg_enter_bt_passkey" src="Bluetooth® 기기의 패스 키를 입력해 주십시오." />
+  <string id="msg_enter_bt_passkey_bt_device" src="아래의 패스 키를 Bluetooth® 기기에 입력하신 후 30 초 이내에 입력을 확정해 주십시오." />
+  <string id="msg_error_bt_device_connect" src="Bluetooth® 기기에 접속하지 못했습니다." />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="Bluetooth® 기기에 접속하지 못했습니다.&#xA;Bluetooth® 기기는 %1 대까지만 본 기기에 등록할 수 있습니다." />
+  <string id="0x2435EF48" src="Bluetooth® 기기에 접속하지 못했습니다.&#xA;Bluetooth® 기기는 동시에 %1 대까지만 접속할 수 있습니다." />
+  <string id="0x72D8ECB4" src="Bluetooth® 기기에 접속하지 못했습니다.&#xA;이 유형의 Bluetooth® 기기는 동시에 %1 대까지만 접속할 수 있습니다." />
+  <string id="msg_error_bt_device_connect_timeout" src="시간 내에 Bluetooth® 기기에 접속하지 못했습니다." />
+  <string id="msg_error_connect_no_supported_profile" src="본 기기가 대응하는 프로파일이 검색되지 않습니다." />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="패스 키가 틀리거나 Bluetooth® 기기에서 접속을 취소했습니다." />
+  <string id="msg_mic_priority_bt" src="Bluetooth® 기기의 마이크를 우선시하기" />
+  <string id="msg_mic_priority_bt_info" src="Bluetooth® 기기의 마이크를 본 기기의 마이크보다 우선으로 사용합니다." />
+  <string id="msg_network" src="네트워크" />
+  <string id="msg_not_connected" src="접속되어 있지 않습니다." />
+  <string id="msg_not_connected_airplanemode" src="접속되어 있지 않습니다.&#xA;[기내 모드]가 켜져 있습니다." />
+  <string id="0x3F059E52" src="접속되어 있지 않습니다.&#xA;Bluetooth® 기기가 등록되어 있지 않습니다." />
+  <string id="msg_operate_bt_device_to_connect" src="접속하시려면 Bluetooth® 기기의 아무 버튼이나 눌러 주십시오." />
+  <string id="msg_passkey_variable" src="패스 키: %1" />
+  <string id="msg_searching" src="검색중입니다..." />
+  <string id="msg_unknown" src="알 수 없음" />
+  <string id="msg_wireless_controllers" src="무선 컨트롤러" />
+</stringset>

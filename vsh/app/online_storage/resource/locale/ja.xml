@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_auto_upload" src="セーブデータ自動アップロード" />
+  <string id="msg_auto_upload_info" src="1日に1回、更新されたセーブデータを自動でオンラインストレージにアップロードします。オンラインストレージとの接続時にアプリケーションを使用していると、アップロードできないことがあります。&#xA;この機能を有効にするには、ホーム画面の[設定] &gt; [PlayStation™Network] &gt; [自動アップデート設定]で[セーブデータをオンラインストレージにアップロードする]をオンにしてください。" />
+  <string id="0x54749B26" src="このメモリーカードについて[セーブデータ自動アップロード]をオンにするために、今すぐセーブデータをオンラインストレージにアップロードします。&#xA;よろしいですか？" />
+  <string id="msg_cancel_copy_conf" src="コピーをキャンセルしますか？" />
+  <string id="0xEAC623C8" src="モバイルネットワークで接続しています。&#xA;大きなサイズのコンテンツを転送するには、Wi-Fiを使うことをお勧めします。" />
+  <string id="msg_copy_conf" src="セーブデータをコピーしますか？" />
+  <string id="0xFA5A0133" src="選択したコンテンツをオンラインストレージにコピーします。" />
+  <string id="0x1E07F787" src="選択したコンテンツを本機にコピーします。" />
+  <string id="msg_copying" src="コピー中です..." />
+  <string id="0x2F2CEEC7" src="セーブデータをダウンロードする" />
+  <string id="msg_download_vb" src="ダウンロード" />
+  <string id="msg_eligible" src="権利あり" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="電池残量が少なくなっています。&#xA;ACアダプターを接続して充電してから、この操作をすることをおすすめします。" />
+  <string id="0xA56B2FDB" src="オンラインストレージと接続できませんでした。" />
+  <string id="0x7DB2ECAB" src="コンテンツをコピーできませんでした。" />
+  <string id="0xDA61CA71" src="以下のコンテンツをコピーできませんでした。" />
+  <string id="msg_error_copy_some_content_items" src="いくつかのコンテンツをコピーできませんでした。" />
+  <string id="0x45CEF25C" src="PS Vitaカードが入っていません。" />
+  <string id="0xE4F4362F" src="オンラインストレージの空き容量が不足しています。&#xA;空き容量があと%1以上必要です。" />
+  <string id="0x0F5F3AC8" src="コピーできません。&#xA;オンラインストレージに保存できるコンテンツ数の上限を超えています。" />
+  <string id="0xF022D7C1" src="この操作をするには、本機にメモリーカードを入れる必要があります。" />
+  <string id="0xEC1A6BD0" src="[セーブデータ自動アップロード]をオンにできませんでした。" />
+  <string id="0x78B7633F" src="以下のことができます。" />
+  <string id="0xB6A0A693" src="PS Vitaカード" />
+  <string id="msg_hint" src="ヒント" />
+  <string id="msg_history_application_in_use" src="アプリケーションを使用していました。" />
+  <string id="msg_ineligible" src="権利なし" />
+  <string id="msg_location" src="場所" />
+  <string id="msg_mc" src="メモリーカード" />
+  <string id="msg_mc_full_variable_freespace" src="メモリーカードの空き容量が不足しています。&#xA;空き容量があと%1以上必要です。" />
+  <string id="msg_minutes_left_variable" src="残り %1分" />
+  <string id="0x98F0A155" src="このセーブデータのアプリケーションがインストールされていないか、アプリケーションのPS Vitaカードが入っていません。" />
+  <string id="msg_no_gc_this_application" src="このアプリケーションのPS Vitaカードが入っていません。" />
+  <string id="msg_online_storage" src="オンラインストレージ" />
+  <string id="0xBE40B4E8" src="セーブデータを上書きしますか？" />
+  <string id="0xA73DD8A2" src="本機のセーブデータは壊れている可能性があります。&#xA;このセーブデータで上書きしますか？" />
+  <string id="0xFB153C13" src="この操作をするために、アプリケーションを終了します。&#xA;よろしいですか？" />
+  <string id="0x75BC4D56" src="PS Vita" />
+  <string id="0x7A7A76A2" src="PS TV" />
+  <string id="0xAA1E51B1" src="ここでは、オンラインストレージに簡単にアクセスできます。オンラインストレージの機能はPlayStation®Plus会員専用です。" />
+  <string id="msg_saveddata_copy_not_allowed" src="このセーブデータのコピーは禁止されています。" />
+  <string id="msg_saveddata_other_player_owns" src="他のプレーヤーのセーブデータです。" />
+  <string id="0xAB1B87A7" src="このセーブデータは以下のアプリケーションで使用します。コピーすると、これらのアプリケーションのセーブデータが上書きされます。" />
+  <string id="msg_seconds_left_variable" src="残り %1秒" />
+  <string id="msg_size" src="サイズ" />
+  <string id="0x2CA92B34" src="一度に転送するコンテンツの合計が%1以上の場合は、Wi-Fiで接続する必要があります。" />
+  <string id="msg_trophy_earning" src="トロフィー獲得" />
+  <string id="0x3AEA820A" src="[セーブデータ自動アップロード]をオンにする" />
+  <string id="msg_updated" src="更新日" />
+  <string id="msg_upload" src="アップロード" />
+  <string id="msg_upload_saveddata" src="セーブデータをアップロードする" />
+  <string id="msg_uploaded" src="アップロードした日" />
+</stringset>

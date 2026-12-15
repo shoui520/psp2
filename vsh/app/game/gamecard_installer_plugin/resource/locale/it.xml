@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_installer" src="Programma di installazione applicazione" />
+  <string id="0x9D6D3E2A" src="Per visualizzare il programma di installazione in un secondo momento, accedi alla modalità di modifica nella schermata principale, quindi attiva [Visualizza programma di installazione applicazione] dal comando [Informazioni] dell'applicazione. Il programma di installazione verrà visualizzato al successivo inserimento della scheda PS Vita." />
+  <string id="msg_do_not_display_again" src="Non visualizzare di nuovo" />
+  <string id="0xBD7DC5C6" src="Impossibile installare.&#xA;Impossibile trovare l'applicazione per questi dati aggiuntivi." />
+  <string id="0xF022D7C1" src="Per eseguire questa operazione, devi inserire una scheda di memoria in questo sistema." />
+  <string id="0x1AC16F95" src="Impossibile eseguire questa operazione.&#xA;Nessuna scheda di memoria inserita." />
+  <string id="0x96F41016" src="La scheda PS Vita è stata rimossa." />
+  <string id="0xD9B20643" src="Per installare i dati aggiuntivi, la seguente applicazione verrà chiusa.&#xA;Vuoi continuare?" />
+  <string id="0x2118E71C" src="Questi dati aggiuntivi sono già installati.&#xA;Vuoi installarli di nuovo?" />
+  <string id="msg_installing" src="Installazione in corso..." />
+  <string id="msg_mc_full_variable_freespace" src="Spazio libero insufficiente sulla scheda di memoria.&#xA;Occorre avere almeno %1 di spazio in più." />
+  <string id="msg_select_application_install" src="Seleziona un'applicazione da installare in questo sistema." />
+  <string id="msg_wait" src="Attendi..." />
+</stringset>

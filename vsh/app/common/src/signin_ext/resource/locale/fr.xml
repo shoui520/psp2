@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Accepter" />
+  <string id="0x3887A5A3" src="Corriger l'adresse e-mail" />
+  <string id="0x976C1117" src="Vous pouvez corriger l'adresse e-mail en exécutant les actions suivantes." />
+  <string id="0xC0B25283" src="Visitez le site Web suivant depuis un PC." />
+  <string id="0xB956EA1F" src="Connectez-vous avec l'adresse &quot;%1&quot;." />
+  <string id="msg_date_of_birth" src="Date de naissance" />
+  <string id="msg_dd" src="JJ" />
+  <string id="0x7BDF597D" src="(Adresse e-mail)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xCFEF0105" src="Un e-mail a été envoyé à &quot;%1&quot;.&#xA;Suivez les instructions de ce message pour modifier le mot de passe depuis un PC." />
+  <string id="0x4CC124E8" src="Si cette adresse e-mail n'est pas valide, annulez cette opération." />
+  <string id="0xAFA4C918" src="Dans ce cas, vous devez disposer d'une adresse e-mail valide et contacter l'assistance technique pour obtenir de l'aide." />
+  <string id="0x128E2B03" src="" />
+  <string id="0x353BC01D" src="Un e-mail a été envoyé à &quot;%1&quot;.&#xA;Suivez les instructions du message pour terminer le processus." />
+  <string id="0x0966AF96" src="PlayStation™Network va envoyer un message à l'adresse e-mail suivante.&#xA;Suivez les instructions de ce message pour modifier le mot de passe depuis un PC." />
+  <string id="0x21FE7D2C" src="Veuillez saisir un mot de passe en vous assurant qu'il réponde aux critères suivants." />
+  <string id="msg_error_cannot_use_information" src="Les informations saisies sont inutilisables." />
+  <string id="0x3ACC69B1" src="L'adresse e-mail n'a pas été vérifiée. Un e-mail a été envoyé à &quot;%1&quot;. Suivez les instructions du message pour terminer le processus." />
+  <string id="msg_error_invalid_character" src="Le caractère saisi n'est pas valide." />
+  <string id="0x34055AB3" src="Les Conditions d'utilisation / Accord utilisateur et la Charte de confidentialité ont été modifiés.&#xA;Pour vous connecter, vous devez accepter de nouveau les Conditions d'utilisation / Accord utilisateur et la Charte de confidentialité." />
+  <string id="0x1AB1F233" src="Vous ne pouvez pas effectuer cette opération avec votre compte (compte secondaire). Vous devez demander au détenteur du compte principal associé.&#xA;&#xA;＜Remarque aux parents ou tuteurs＞&#xA;Si vous ne connaissez pas le mot de passe du compte secondaire, connectez-vous à votre compte principal depuis votre système PS3™, ou depuis le site Web suivant si vous utilisez un PC, et réinitialisez le mot de passe du compte secondaire.&#xA;https://store.playstation.com/login.gvm" />
+  <string id="msg_error_wrong_email_address" src="L'ID de connexion (adresse e-mail) n'est pas valide." />
+  <string id="0xF3A620DD" src="http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="msg_language" src="Langue" />
+  <string id="msg_mm" src="MM" />
+  <string id="0x44BA1BEF" src="Si vous n'acceptez pas les Conditions d'utilisation / Accord utilisateur et la Charte de confidentialité, vous ne pourrez pas utiliser PlayStation™Network.&#xA;&#xA;Annuler la connexion ?" />
+  <string id="msg_next" src="Suivant" />
+  <string id="msg_not_accept" src="Ne pas accepter" />
+  <string id="msg_notices" src="＜Avis＞" />
+  <string id="0x8F322688" src="Si vous sélectionnez [OK] sur cet écran, un message sera envoyé à &quot;%1&quot;.&#xA;Suivez les instructions de ce message pour modifier le mot de passe depuis un PC." />
+  <string id="msg_password_reenter" src="Saisir à nouveau le mot de passe" />
+  <string id="msg_pw_notice1" src="Saisissez au moins 8 caractères." />
+  <string id="msg_pw_notice12_short" src="* Utilisez au moins huit caractères comprenant des chiffres et des lettres" />
+  <string id="msg_pw_notice2" src="Utilisez au moins une lettre et un chiffre." />
+  <string id="msg_pw_notice3" src="N'utilisez pas la même lettre ou le même chiffre trois fois d'affilée." />
+  <string id="msg_pw_notice4" src="Vous devez saisir le mot de passe correct deux fois." />
+  <string id="msg_pw_notice5" src="La casse des caractères est prise en compte." />
+  <string id="msg_pw_notice6" src="N'utilisez pas votre ID de connexion (adresse e-mail) ou votre ID en ligne." />
+  <string id="msg_pw_notice7" src="Ne réutilisez pas un mot de passe que vous utilisez pour vos autres comptes et services." />
+  <string id="0x9BF6DAD5" src="Le nouveau mot de passe doit être différent du mot de passe précédent." />
+  <string id="msg_reenter_pw_conditions" src="Veuillez saisir à nouveau votre mot de passe en vous assurant qu'il réponde aux critères suivants :" />
+  <string id="msg_refresh_vb" src="Actualiser" />
+  <string id="0x3D421641" src="Votre mot de passe a été modifié." />
+  <string id="msg_send_message_again" src="Envoyer de nouveau le message" />
+  <string id="msg_set_new_password" src="Choisissez un nouveau mot de passe." />
+  <string id="msg_signin_id" src="ID de connexion" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tosua_pp" src="Conditions d'utilisation et Accord utilisateur / Charte de confidentialité" />
+  <string id="msg_yyyy" src="AAAA" />
+</stringset>

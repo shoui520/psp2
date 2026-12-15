@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x92D8479C" src="Está disponível uma nova versão da aplicação." />
+  <string id="0x3B975349" src="Está disponível uma nova versão da aplicação.&#xA;Tem de voltar ao ecrã LiveArea™ e, em seguida, atualizar a aplicação.&#xA;Pode atualizar a aplicação utilizando o ícone de atualização no ecrã LiveArea™." />
+  <string id="0xA7CA1358" src="Já está instalada a versão mais recente da aplicação." />
+  <string id="0x9DB77422" src="A transferir o ficheiro de atualização da aplicação...&#xA;Pode verificar o progresso da transferência na lista de notificações." />
+  <string id="0xE575FEFD" src="Continuar" />
+  <string id="msg_download_vb" src="Transferir" />
+  <string id="0x16C20204" src="A transferir o ficheiro de atualização da aplicação...&#xA;Após a conclusão da transferência, tem de voltar ao ecrã LiveArea™ e, em seguida, atualizar a aplicação.&#xA;Pode atualizar a aplicação utilizando o ícone de atualização no ecrã LiveArea™." />
+  <string id="0x162E8F16" src="Não foi possível transferir.&#xA;De momento não é possível efetuar mais transferências. Aguarde uns minutos e, em seguida, tente transferir novamente." />
+  <string id="0x14CAE26F" src="Não foi possível transferir.&#xA;Não existe espaço livre suficiente no cartão de memória. Crie, pelo menos, %1 de espaço livre no cartão de memória e, em seguida, tente transferir novamente." />
+  <string id="0x45CEF25C" src="Não existe nenhum cartão PS Vita inserido." />
+  <string id="msg_error_no_mc" src="Não está inserido nenhum cartão de memória." />
+  <string id="0x26FCB046" src="Tem de sair do jogo para fazer esta operação." />
+  <string id="msg_retry_vb" src="Repetir" />
+  <string id="msg_start_vb" src="Iniciar" />
+  <string id="0xAC710A16" src="Para atualizar esta aplicação, é necessária uma atualização do software de sistema. Pretende cancelar a atualização da aplicação e atualizar o software de sistema?" />
+  <string id="0x382B7C4E" src="O ficheiro de atualização para esta aplicação foi transferido.&#xA;Pretende fechar a aplicação e efetuar a atualização?" />
+  <string id="msg_update_vb" src="Atualizar" />
+  <string id="msg_version_variable" src="Versão %1" />
+</stringset>

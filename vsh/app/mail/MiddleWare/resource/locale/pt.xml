@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_invitaion_received" src="Tem um convite de %1." />
+  <string id="0xF38729BE" src="A [Mensagens] é uma aplicação para enviar e receber mensagens entre jogadores que estão a utilizar a PlayStation™Network.&#xA;Para receber automaticamente as mensagens, defina o intervalo para recebê-las entre 15 minutos e 1 hora em [Definições]." />
+  <string id="0x81FD65CE" src="Agora pode utilizar a [Mensagens]" />
+  <string id="msg_notification_new_message" src="Tem mensagens novas." />
+  <string id="msg_party_invitaion_received" src="Tem um convite para um grupo de %1." />
+  <string id="msg_this_system" src="Este sistema" />
+</stringset>

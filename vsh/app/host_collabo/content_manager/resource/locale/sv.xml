@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="Du är inloggad på PlayStation™Network via PS3™-systemet och följande konto." />
+  <string id="msg_applications" src="Applikationer" />
+  <string id="msg_auto_upload" src="Automatisk överföring av sparade data" />
+  <string id="msg_auto_upload_info" src="Uppdaterade, sparade data laddas upp till onlinelagringsutrymmet en gång om dagen. Om någon applikation används när systemet ansluts till onlinelagringsutrymmet kanske det inte går att ladda upp sparade data.&#xA;Om du vill använda den här funktionen går du till hemskärmen och väljer [Inställningar] &gt; [PlayStation™Network] &gt; [Inställningar för automatisk uppdatering] och aktiverar sedan [Ladda upp sparade data till onlinelagringsutrymmet]." />
+  <string id="msg_backing_up" src="Säkerhetskopierar...&#xA;Stäng inte av systemet och ta inte bort USB-kabeln eller minneskortet medan säkerhetskopieringen utförs." />
+  <string id="0x536ED3E9" src="Säkerhetskopierar...&#xA;Stäng inte av systemet och ta inte bort minneskortet medan säkerhetskopieringen utförs. Se också till att du inte frånkopplar systemet från nätverket." />
+  <string id="msg_backup" src="Säkerhetskopiera" />
+  <string id="0x8EA41287" src="Säkerhetskopieringen slutfördes." />
+  <string id="0x5985F47A" src="Säkerhetskopieringen slutfördes.&#xA;Vissa filer är skadade och kunde inte säkerhetskopieras." />
+  <string id="msg_backup_conf" src="Vill du säkerhetskopiera sparade data från det här systemets minneskort och lagringsminne till den anslutna enheten?" />
+  <string id="0x44106B8B" src="Kunde inte spara fler säkerhetskopior.&#xA;Systemet kommer att skriva över följande fil.&#xA;Vill du fortsätta?" />
+  <string id="msg_backup_utility" src="Säkerhetskopiering" />
+  <string id="0xAEC7C430" src="Säkerhetskopierar sparade data från minneskortet och det här systemets lagringsminne till den anslutna enheten. Om du återställer den säkerhetskopierade filen till ett annat PS Vita- eller PS TV-system kan delar av innehållet vara begränsat. Mer information finns i användarhandboken." />
+  <string id="msg_bg_copy_change_connecting_device" src="Om du ändrar den enhet som är ansluten avbryts kopieringsåtgärder som inte har slutförts.&#xA;Vill du fortsätta?" />
+  <string id="0xC18A4F19" src="Återställningen slutförd." />
+  <string id="0xF0A5B781" src="Vill du återställa säkerhetskopian?&#xA;Om du återställer säkerhetskopian formateras minneskortet och systemets lagringsutrymme och alla data, såsom sparade data, skrivs över.&#xA;&#xA;När återställningen har startats kan du inte gå tillbaka. Stäng inte av det här systemet och ta inte bort USB-kabeln eller minneskortet medan återställningen utförs. Om du gör det kan det här systemet skadas." />
+  <string id="0x659237E2" src="Välj vilken säkerhetskopia du vill återställa." />
+  <string id="0xE5D08DD7" src="Vill du återställa säkerhetskopian?&#xA;Om du återställer säkerhetskopian formateras minneskortet och systemets lagringsutrymme och alla data, såsom sparade data, skrivs över.&#xA;&#xA;När återställningen har startats kan du inte gå tillbaka. Stäng inte av det här systemet och ta inte bort minneskortet medan återställningen utförs. Se också till att du inte kopplar från det här systemet från nätverket. Om du gör det kan det här systemet skadas." />
+  <string id="0xD0873A61" src="Återställer...&#xA;Stäng inte av systemet och ta inte bort USB-kabeln eller minneskortet medan återställningen utförs." />
+  <string id="0xAAE791B5" src="Återställer...&#xA;Stäng inte av systemet och ta inte bort minneskortet medan återställningen utförs. Se också till att du inte frånkopplar systemet från nätverket." />
+  <string id="0x9F0E1923" src="Vill du avbryta säkerhetskopieringen?" />
+  <string id="0x699CB777" src="Vill du avbryta återställningen?" />
+  <string id="msg_change_vb" src="Ändra" />
+  <string id="msg_clear_all" src="Återställ alla" />
+  <string id="msg_close_applications_conf" src="Systemet kommer att stänga alla aktiva applikationer.&#xA;Vill du fortsätta?" />
+  <string id="msg_connect_pc" src="Anslut till en PC" />
+  <string id="msg_connect_ps3" src="Anslut till ett PS3™-system" />
+  <string id="msg_connect_system_ps3_usb" src="Anslut det här systemet till ett PS3™-system med en USB-kabel." />
+  <string id="msg_connected_device" src="Ansluten enhet" />
+  <string id="msg_content_manager" src="Innehållshanterare" />
+  <string id="msg_copy_content" src="Kopiera innehåll" />
+  <string id="0x30BF6EE7" src="Överför innehåll som applikationer eller sparade data genom att ansluta det här systemet till en annan enhet. Du kan också säkerhetskopiera data som sparats på minneskortet och i lagringsminnet." />
+  <string id="msg_copy_saved_data" src="Kopiera sparade data" />
+  <string id="0xA988949E" src="Vill du radera säkerhetskopian?" />
+  <string id="msg_delete_backup_files" src="Radera säkerhetskopior" />
+  <string id="0xD3390D86" src="De markerade säkerhetskopiorna kommer att raderas." />
+  <string id="0x42BB2495" src="Ledigt utrymme på enheten" />
+  <string id="msg_email" src="E-post" />
+  <string id="0xCA5D7A4B" src="Kunde inte säkerhetskopiera data." />
+  <string id="0x1757778A" src="Kunde inte säkerhetskopiera data.&#xA;Filstorleken som kan sparas på det anslutna lagringsmediumet är begränsad." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Batterinivån är låg.&#xA;Vi rekommenderar att du ansluter AC-adaptern och laddar batteriet innan du utför den här åtgärden." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x4C221479" src="Kunde inte ansluta till PC:ns lagringsmedium." />
+  <string id="msg_error_content_manager_connect_pc_internet" src="Du måste ansluta PC:n till Internet för att kunna använda Innehållshanteraren." />
+  <string id="msg_error_content_manager_connect_ps3_internet" src="Du måste ansluta PS3™-systemet till Internet för att kunna använda Innehållshanteraren." />
+  <string id="msg_error_copy_file_readonly" src="Den här mappen är skrivskyddad." />
+  <string id="msg_error_delete_some_backup_files" src="Kunde inte radera vissa säkerhetskopior." />
+  <string id="msg_error_history" src="Felhistorik" />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="0x5197ACEA" src="Du måste ha ett minneskort om du vill använda den här applikationen." />
+  <string id="0x7398FC27" src="Lösenordet är felaktigt." />
+  <string id="msg_error_pc_full" src="Det finns inte tillräckligt med ledigt utrymme på PC:n." />
+  <string id="msg_error_ps3_full" src="Det finns inte tillräckligt med ledigt utrymme på PS3™-systemet." />
+  <string id="0x77F8EA0D" src="Kunde inte återställa säkerhetskopian." />
+  <string id="0x2573F4EE" src="Filstorlek" />
+  <string id="msg_free_space" src="Ledigt utrymme" />
+  <string id="0xF9149E84" src="Hantera innehåll på minneskort" />
+  <string id="0xA7D9E261" src="Kontrollera mängden ledigt utrymme på minneskortet och radera onödigt innehåll som applikationer eller sparade data." />
+  <string id="msg_mc_full" src="Det finns inte tillräckligt med ledigt utrymme på minneskortet." />
+  <string id="msg_minutes_left_variable" src="%1 minuter kvar" />
+  <string id="msg_music" src="Musik" />
+  <string id="msg_name" src="Namn" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="msg_next" src="Nästa" />
+  <string id="0x7621820D" src="Det finns inga säkerhetskopior." />
+  <string id="msg_online_storage" src="Onlinelagringsutrymme" />
+  <string id="msg_other" src="Övrigt" />
+  <string id="msg_pc" src="PC" />
+  <string id="0x3AB23104" src="PC → Det här systemet" />
+  <string id="msg_photo" src="Foto" />
+  <string id="0x75BC4D56" src="PS Vita-system" />
+  <string id="0x7A7A76A2" src="PS TV-system" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™-system" />
+  <string id="msg_ps3_signed_out_psn" src="Du har loggats ut från PlayStation™Network på PS3™-systemet." />
+  <string id="0xD1B68A06" src="PS3™-system → Det här systemet" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/övrigt" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_restart_system" src="Det här systemet startas om." />
+  <string id="msg_restore" src="Återställ" />
+  <string id="0xE1B8E5D3" src="Systemet har återställts från säkerhetskopian, men allt innehåll för följande applikationer kanske inte har återställts:" />
+  <string id="msg_saveddata" src="Sparade data" />
+  <string id="msg_seconds_left_variable" src="%1 sekunder kvar" />
+  <string id="0x093BE117" src="Välj sparade data" />
+  <string id="msg_signin_id" src="Inloggnings-ID" />
+  <string id="msg_size" src="Storlek" />
+  <string id="msg_store_video" src="Video" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="Det här systemet → PC" />
+  <string id="0x0AD0C22F" src="Det här systemet → PS3™-system" />
+  <string id="0x75CA6EFC" src="Systemanvändning" />
+  <string id="0xE809CC07" src="Nedladdningsanvändning" />
+  <string id="msg_theme" src="Tema" />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0xE1E984D7" src="Det finns trophy-information som inte har sparats på servern. Trophy-information kan inte säkerhetskopieras.&#xA;Vi rekommenderar att du synkroniserar trophy-information med servern via menyn [Trophies]." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="0x721C5EFE" src="Om du vill använda den här funktionen går du till [Inställningar] &gt; [PlayStation™Network] &gt; [Inställningar för automatisk uppdatering] på hemskärmen och aktiverar sedan [Ladda upp sparade data till onlinelagringsutrymmet]." />
+</stringset>

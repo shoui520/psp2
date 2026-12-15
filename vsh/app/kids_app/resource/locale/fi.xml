@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_psn" src="Tietoja PlayStation™Network-verkosta" />
+  <string id="0x93BF7876" src="PlayStation™Network on verkkopalvelu, jolla saat lisää sisältöä PlayStation®-tuotteisiin.&#xA;&#xA;Luomalla Sony Entertainment Network -tilin ja kirjautumalla sisään PlayStation™Network-verkkoon tilin haltija voi suorittaa seuraavia toimenpiteitä:" />
+  <string id="0x4184C1B6" src="Chattailla tai vaihtaa viestejä muiden pelaajien kanssa" />
+  <string id="0xB0EDC2CF" src="Ystävystyä muihin pelaajiin" />
+  <string id="0x3F6D80B4" src="Pelata verkkopelejä" />
+  <string id="0x05716C91" src="Tehdä ostoksia PlayStation®Store-kaupassa" />
+  <string id="0x9BF6078B" src="Voit määrittää lapsesi tilille (alatilille) kuukausittaisen ostorajan sekä rajoittaa chat-ominisuuksien käyttöä." />
+  <string id="msg_about_ratings_pc" src="Luokitukset ja lapsilukko" />
+  <string id="0x165FC81E" src="Taso %1: Ikä vähintään %2" />
+  <string id="0xE2C12B9A" src="Näytetyt iät ovat vain suuntaa-antavia.Muuta asetusta lapsellesi sopivalle tasolle." />
+  <string id="msg_back" src="Takaisin" />
+  <string id="0x92B38D91" src="Tällä sovelluksella voidaan näyttää Internet-sivustoja." />
+  <string id="0xFAC97F49" src="Voit lisätä tai vähentää lapsesi pelaamisaikaa tällä järjestelmällä tälle päivälle." />
+  <string id="msg_change_passcode" src="Vaihda salakoodi" />
+  <string id="0xD9C87BDD" src="Järjestelmä sulkee kaikki käytössä olevat sovellukset ottaakseen käyttöön kaikki asetusten muutokset.&#xA;Haluatko jatkaa?" />
+  <string id="msg_do_not_restrict" src="Älä rajoita" />
+  <string id="0xFBFD1826" src="Tämä sovellus on tarkoitettu sähköpostiviestien näyttämiseen, lähettämiseen ja vastaanottamiseen omalla sähköpostitililläsi." />
+  <string id="0xC4661A3B" src="http://doc.dl.playstation.net/doc/legal/" />
+  <string id="msg_features" src="Ominaisuudet" />
+  <string id="0x8FEEBD4B" src="Rajoita päivää kohti" />
+  <string id="msg_friday_cap" src="Perjantai" />
+  <string id="msg_games" src="Pelit" />
+  <string id="msg_hint" src="Vihje" />
+  <string id="msg_hours" src="Tunnit" />
+  <string id="msg_level_variable" src="Taso %1" />
+  <string id="0x4AEAF53B" src="Voit siirtyä sovelluksesta takaisin LiveArea™-näyttöön painamalla PS-näppäintä." />
+  <string id="msg_location_data" src="Sijaintitiedot" />
+  <string id="msg_minutes" src="Minuutit" />
+  <string id="msg_monday_cap" src="Maanantai" />
+  <string id="msg_off" src="Pois päältä" />
+  <string id="0x39CAF7B7" src="Päivää kohti: enintään %1" />
+  <string id="msg_parental_controls" src="Lapsilukko" />
+  <string id="0x32400CCC" src="Estetty" />
+  <string id="0x029D5E3F" src="Rajoita tämän järjestelmän ominaisuuksien käyttöä." />
+  <string id="0xD096DC8A" src="Voit pelata pelejä, joilla on seuraava luokitus." />
+  <string id="0xD2B0C909" src="Rajoita pelien ja videoiden käyttöä seuraavan tason perusteella." />
+  <string id="0xE6D0BF6E" src="Tällä sovelluksella voit rajoittaa lapsesi pelaamisen kestoa ja käytettävissä olevia ominaisuuksia tässä järjestelmässä." />
+  <string id="0xD043B4A2" src="Sijaintitiedot saadaan GPS-signaalista, Wi-Fi-tukiasemista ja matkapuhelinverkon tukiasemista, ja eräät sovellukset käyttävät näitä tietoja eri tavoin. Jos et estä sijaintitietojen käyttöä, muut käyttäjät saattavat pystyä selvittämään lapsesi sijainnin." />
+  <string id="0xBC0B7FC3" src="Sijaintitiedot saadaan Wi-Fi-tukiasemista, ja eräät sovellukset käyttävät näitä tietoja eri tavoin. Jos et estä sijaintitietojen käyttöä, muut käyttäjät saattavat pystyä selvittämään lapsesi sijainnin." />
+  <string id="0x803D03B1" src="Ei estetty" />
+  <string id="0xB6D777DC" src="Ei rajoitettu" />
+  <string id="0x0E688EA2" src="Osittain estetty" />
+  <string id="0x012FE234" src="Rajoita tämän järjestelmän pelaamisen kestoaikaa." />
+  <string id="0xD65B305D" src="Rajoitettu päivän perusteella" />
+  <string id="0x8E1028D4" src="Vaihda tälle päivälle" />
+  <string id="0xC2BFDE31" src="Voit lisätä tai vähentää lapsesi pelaamisaikaa tällä järjestelmällä tälle päivälle. Tämä asetus on voimassa keskiyöhön saakka." />
+  <string id="0x6C2BE848" src="* Voit tilata turvapalvelun, joka estää lapsesi pääsyn haitallisille verkkosivustoille." />
+  <string id="0xD13E80E5" src="Pelaamisen kesto" />
+  <string id="0xFD88A493" src="* Pelaamisen kestoon ei lasketa tämän sovelluksen käyttämiseen tai käyttöjärjestelmän päivittämiseen tarvittavaa aikaa." />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0xE7040418" src="Tämä sovellus on tarkoitettu esimerkiksi pelien tai videoiden kaltaisen sisällön ostamiseen verkossa. Pelien esittelyversioita ja mainosvideoita voidaan ladata myös ilmaiseksi." />
+  <string id="msg_remaining_duration" src="Jäljellä oleva kestoaika" />
+  <string id="0x142EC76A" src="Jäljellä oleva pelaamisaika tänään" />
+  <string id="0x5B99501D" src="Rajoita päivän yhteiskestoa" />
+  <string id="msg_saturday_cap" src="Lauantai" />
+  <string id="msg_sunday_cap" src="Sunnuntai" />
+  <string id="msg_thursday_cap" src="Torstai" />
+  <string id="msg_to_parent" src="Vanhemmalle tai huoltajalle:" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_tuesday_cap" src="Tiistai" />
+  <string id="msg_users_guide" src="Käyttöopas" />
+  <string id="msg_wednesday_cap" src="Keskiviikko" />
+</stringset>

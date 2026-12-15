@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_download" src="Kunne ikke laste ned." />
+  <string id="0x1783055C" src="Du kan nå laste ned innholdet du forhåndsbestilte." />
+  <string id="0x4352A51B" src="Trophy-informasjon har blitt synkronisert med serveren." />
+  <string id="0xA3417EFA" src="De lagrede dataene har blitt lastet opp til online lagring." />
+</stringset>

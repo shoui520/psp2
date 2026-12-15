@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDB8748F7" src="Do you want to cancel creating a panoramic image?" />
+  <string id="msg_creating_panoramic_image" src="Creating a panoramic image..." />
+  <string id="0x0EA63FB7" src="Could not create a panoramic image." />
+  <string id="msg_error_low_system_memory" src="System memory is low." />
+  <string id="0xC1DD3600" src="Cannot access the memory card." />
+  <string id="0x0937BB56" src="You need a memory card to use this application.&#xA;With a memory card, you can take photos using the camera in this system, and import images from a PS3™ system or a PC." />
+  <string id="0x1F2B913E" src="Could not obtain location data.&#xA;Connect this system to the Internet, and then select [Retry].&#xA;&#xA;Location data cannot be obtained in areas without Wi-Fi location services." />
+  <string id="0xA249FC93" src="Could not obtain location data.&#xA;Connect this system to the Internet or go outdoors where interference will be minimal, and then select [Retry].&#xA;It may take several minutes to obtain location data without an Internet connection." />
+  <string id="msg_error_occurred" src="An error has occurred." />
+  <string id="msg_error_play_this_image" src="Cannot display this image." />
+  <string id="0x640EE6A7" src="Could not save the image." />
+  <string id="0xEE40D220" src="The orientation of this system is not correct." />
+  <string id="0x667764E6" src="Freeform" />
+  <string id="0x8453D3DC" src="Create a panoramic image by taking up to %1 photos in the order you want." />
+  <string id="0x3C32F323" src="Some photos were not used because they were not overlapped with other photos." />
+  <string id="0x05A18DB7" src="＜Hints for Taking Photos＞" />
+  <string id="0x8892A798" src="Align the view so it fits in the frame, and keep this system stationary until a photo is taken." />
+  <string id="0x1B2BCD44" src="Overlap the edges of the photos by about 1/3." />
+  <string id="msg_horizontal" src="Horizontal (360°)" />
+  <string id="msg_horizontal_info" src="Create a horizontal panoramic image by taking up to %1 photos." />
+  <string id="0xDF706CAA" src="You can change this setting by going to the home screen and selecting [Settings] &gt; [Location Data]." />
+  <string id="0x7EBE715A" src="To obtain location data, you must go to the home screen and select [Settings] &gt; [Network] &gt; [Wi-Fi Settings] and then turn [Wi-Fi] on." />
+  <string id="msg_mc_full" src="There is not enough free space on the memory card." />
+  <string id="msg_no_images" src="There are no images." />
+  <string id="msg_obtaining_location_data" src="Obtaining location data...&#xA;Please wait." />
+  <string id="msg_omnidirectional" src="Omnidirectional" />
+  <string id="msg_omnidirectional_info" src="Create a panoramic image in all directions by taking up to %1 photos." />
+  <string id="msg_panoramic_camera" src="Panoramic Camera" />
+  <string id="msg_panoramic_modes" src="Panoramic Modes" />
+  <string id="msg_photos" src="Photos" />
+  <string id="0x73360D7F" src="You can save location data for the images you take.&#xA;Do you want to allow this application to use location data?" />
+  <string id="msg_retry_vb" src="Retry" />
+  <string id="0x3EBA78D2" src="Press the R button." />
+  <string id="0x9C264E13" src="Align the view so it fits in the frame and press the R button." />
+  <string id="0x5F8198E0" src="Overlap the edges of the photos by about 1/3 and press the R button." />
+  <string id="0x682CAB4D" src="Align the view so it fits in the frame." />
+  <string id="msg_vertical" src="Vertical" />
+  <string id="msg_vertical_info" src="Create a vertical panoramic image by taking up to %1 photos." />
+  <string id="0x394E64BA" src="Tall and Wide" />
+  <string id="0xEBB43374" src="Create a tall and wide panoramic image by taking up to %1 photos." />
+</stringset>

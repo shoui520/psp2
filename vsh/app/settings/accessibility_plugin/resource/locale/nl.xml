@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_bold_text" src="Vetgedrukte tekst" />
+  <string id="msg_acc_button_assign" src="Toetstoewijzingen" />
+  <string id="msg_acc_button_assign_enable" src="Aangepaste toetstoewijzingen inschakelen" />
+  <string id="msg_acc_button_change" src="Toetstoewijzingen aanpassen" />
+  <string id="msg_acc_cancel_zoom" src="Zoom annuleren" />
+  <string id="msg_acc_contrast" src="Hoog contrast" />
+  <string id="msg_acc_contrast_info" src="Pas de kleuren van tekst en achtergronden aan om de duidelijkheid van dingen op het scherm te verbeteren." />
+  <string id="0x4876DD81" src="Je kunt deze functie alleen gebruiken met controller 1." />
+  <string id="msg_acc_invert_colors" src="Kleuren omkeren" />
+  <string id="msg_acc_larger_text" src="Grotere tekst" />
+  <string id="msg_acc_quick_menu" src="Toevoegen aan snelmenu" />
+  <string id="msg_acc_quick_menu_info" src="Voeg toegankelijkheidsinstellingen toe aan het snelmenu. Houd de PS-toets ingedrukt om het snelmenu weer te geven." />
+  <string id="0x63A47EB9" src=" + :" />
+  <string id="msg_accessibility" src="Toegankelijkheid" />
+  <string id="msg_advanced_settings" src="Geavanceerde instellingen" />
+  <string id="msg_black" src="Zwart" />
+  <string id="msg_blue" src="Blauw" />
+  <string id="msg_cc_captions" src="Ondertitels" />
+  <string id="msg_cc_captions_background_color" src="Achtergrondkleur" />
+  <string id="msg_cc_captions_background_opacity" src="Ondoorzichtigheid van achtergrond" />
+  <string id="msg_cc_captions_window_color" src="Vensterkleur" />
+  <string id="msg_cc_captions_window_opacity" src="Ondoorzichtigheid van venster" />
+  <string id="msg_cc_characters" src="Karakters" />
+  <string id="msg_cc_characters_color" src="Kleur" />
+  <string id="msg_cc_characters_edge" src="Randen" />
+  <string id="msg_cc_characters_edge_color" src="Randkleur" />
+  <string id="msg_cc_characters_font" src="Lettertype" />
+  <string id="msg_cc_characters_opacity" src="Ondoorzichtigheid" />
+  <string id="msg_cc_characters_size" src="Grootte" />
+  <string id="msg_cc_edge_depressed" src="Onder oppervlak" />
+  <string id="msg_cc_edge_drop_shadowed" src="Met valschaduw" />
+  <string id="msg_cc_edge_none" src="Geen" />
+  <string id="msg_cc_edge_raised" src="Boven oppervlak" />
+  <string id="msg_cc_edge_uniform" src="Gelijkmatig" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="0xD9C87BDD" src="Het systeem zal alle applicaties die in gebruik zijn sluiten om de wijzigingen van je instellingen toe te passen.&#xA;Wil je doorgaan?" />
+  <string id="msg_closed_captioning" src="Ondertitels voor slechthorenden" />
+  <string id="msg_confirm_kakutei" src="Bevestigen" />
+  <string id="msg_cyan" src="Cyaan" />
+  <string id="msg_display_cc_content_specified" src="Ondertitels voor slechthorenden weergeven zoals aangegeven door content" />
+  <string id="0x9DEBE345" src="Lettertype %1" />
+  <string id="msg_green" src="Groen" />
+  <string id="msg_magenta" src="Magenta" />
+  <string id="msg_move_vb" src="Verplaatsen" />
+  <string id="msg_red" src="Rood" />
+  <string id="msg_reset_vb" src="Herstellen" />
+  <string id="msg_show_closed_captioning" src="Ondertitels voor slechthorenden weergeven" />
+  <string id="msg_white" src="Wit" />
+  <string id="msg_yellow" src="Geel" />
+  <string id="msg_zoom" src="Zoomen" />
+</stringset>

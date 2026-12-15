@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_psn" src="Mehr Informationen über PlayStation™Network" />
+  <string id="0x93BF7876" src="PlayStation™Network ist ein Online-Service für mehr PlayStation®-Produkte.&#xA;&#xA;Durch Erstellen eines Sony Entertainment Network-Kontos und Anmelden bei PlayStation™Network kann der Kontoinhaber die folgenden Aktionen durchführen:" />
+  <string id="0x4184C1B6" src="Mit anderen Spielern chatten oder Nachrichten austauschen" />
+  <string id="0xB0EDC2CF" src="Mit anderen Spielern Freundschaften schließen" />
+  <string id="0x3F6D80B4" src="Online-Spiele spielen" />
+  <string id="0x05716C91" src="Im PlayStation®Store einkaufen" />
+  <string id="0x9BF6078B" src="Du kannst für das Konto deines Kindes (Unterkonto) ein monatliches Ausgabelimit zum Einkaufen festlegen und die Verwendung der Chat-Funktionen einschränken." />
+  <string id="msg_about_ratings_pc" src="Informationen zur Altersfreigabe und Kindersicherung" />
+  <string id="0x165FC81E" src="Stufe %1: Ab %2 Jahren" />
+  <string id="0xE2C12B9A" src="Die Altersangaben sind nur Richtwerte. Wähle die für dein Kind angemessene Einstellung." />
+  <string id="msg_back" src="Zurück" />
+  <string id="0x92B38D91" src="Diese Anwendung dient zum Anzeigen von Internet-Websites." />
+  <string id="0xFAC97F49" src="Du kannst die Dauer, die dein Kind auf diesem System spielen darf, für den heutigen Tag erhöhen oder verringern." />
+  <string id="msg_change_passcode" src="Passcode ändern" />
+  <string id="0xD9C87BDD" src="Das System schließt alle geöffneten Anwendungen, um die geänderten Einstellungen zu übernehmen.&#xA;Möchtest du fortfahren?" />
+  <string id="msg_do_not_restrict" src="Nicht einschränken" />
+  <string id="0xFBFD1826" src="Diese Anwendung dient zum Anzeigen, Senden und Empfangen von E-Mails über dein E-Mail-Konto." />
+  <string id="0xC4661A3B" src="http://doc.dl.playstation.net/doc/legal/" />
+  <string id="msg_features" src="Funktionen" />
+  <string id="0x8FEEBD4B" src="Pro Tag einschränken" />
+  <string id="msg_friday_cap" src="Freitag" />
+  <string id="msg_games" src="Spiele" />
+  <string id="msg_hint" src="Hinweis" />
+  <string id="msg_hours" src="Stunden" />
+  <string id="msg_level_variable" src="Stufe %1" />
+  <string id="0x4AEAF53B" src="Drücke die PS-Taste, um zum LiveArea™-Bildschirm zurückzukehren." />
+  <string id="msg_location_data" src="Standortdaten" />
+  <string id="msg_minutes" src="Minuten" />
+  <string id="msg_monday_cap" src="Montag" />
+  <string id="msg_off" src="Aus" />
+  <string id="0x39CAF7B7" src="Pro Tag: Bis zu %1" />
+  <string id="msg_parental_controls" src="Kindersicherung" />
+  <string id="0x32400CCC" src="Blockiert" />
+  <string id="0x029D5E3F" src="Verwendung der Funktionen dieses Systems einschränken." />
+  <string id="0xD096DC8A" src="Spiele mit den folgenden Bewertungen dürfen gespielt werden." />
+  <string id="0xD2B0C909" src="Verwendung von Spielen und Videos anhand der folgenden Stufe einschränken." />
+  <string id="0xE6D0BF6E" src="Mit dieser Anwendung kannst du die Spieldauer deines Kindes und die Funktionen, die dein Kind auf diesem System verwenden kann, einschränken." />
+  <string id="0xD043B4A2" src="Standortdaten werden über GPS, Wi-Fi Access Points und Basisstationen von Mobilfunknetzen bezogen und werden von einigen Anwendungen auf verschiedene Weise verwendet. Wenn du Standortdaten nicht blockierst, ist der Standort deines Kindes möglicherweise für andere erkennbar." />
+  <string id="0xBC0B7FC3" src="Standortdaten werden über Wi-Fi Access Points bezogen und von einigen Anwendungen auf verschiedene Weise verwendet. Wenn du Standortdaten nicht blockierst, ist der Standort deines Kindes möglicherweise für andere erkennbar." />
+  <string id="0x803D03B1" src="Nicht blockiert" />
+  <string id="0xB6D777DC" src="Nicht eingeschränkt" />
+  <string id="0x0E688EA2" src="Teilweise blockiert" />
+  <string id="0x012FE234" src="Spieldauer für dieses System einschränken." />
+  <string id="0xD65B305D" src="Tageweise eingeschränkt" />
+  <string id="0x8E1028D4" src="Für heute ändern" />
+  <string id="0xC2BFDE31" src="Du kannst die Dauer, die dein Kind auf diesem System spielen darf, für den heutigen Tag erhöhen oder verringern. Diese Einstellung gilt bis Mitternacht." />
+  <string id="0x6C2BE848" src="* Du kannst einen Kindersicherungsservice abonnieren, der verhindert, dass dein Kind auf gefährdende Websites zugreift." />
+  <string id="0xD13E80E5" src="Spieldauer" />
+  <string id="0xFD88A493" src="* Die Spieldauer umfasst nicht die Zeit, in der diese Anwendung verwendet oder die System-Software aktualisiert wird." />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0xE7040418" src="Mit dieser Anwendung kannst du online Inhalte wie Spiele und Videos kaufen. Außerdem können kostenlos Spieledemos und Werbefilme heruntergeladen werden." />
+  <string id="msg_remaining_duration" src="Restliche Dauer" />
+  <string id="0x142EC76A" src="Verbleibende Spieldauer am heutigen Tag" />
+  <string id="0x5B99501D" src="Gesamtzeit pro Tag einschränken" />
+  <string id="msg_saturday_cap" src="Samstag" />
+  <string id="msg_sunday_cap" src="Sonntag" />
+  <string id="msg_thursday_cap" src="Donnerstag" />
+  <string id="msg_to_parent" src="Für Eltern oder Erziehungsberechtigte:" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_tuesday_cap" src="Dienstag" />
+  <string id="msg_users_guide" src="Benutzerhandbuch" />
+  <string id="msg_wednesday_cap" src="Mittwoch" />
+</stringset>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Huidige versie:" id="0xE279F399" />
-  <string src="Je moet de systeemsoftware updaten." id="msg_system_software_update_required" />
-  <string src="Je moet de systeemsoftware updaten naar versie %1 of hoger." id="0x6B6BD4E3" />
-  <string src="Je moet de systeemsoftware van dit systeem updaten." id="msg_system_system_software_update_required" />
-  <string src="De systeemsoftware updaten" id="msg_update_system_software" />
-</stringset>

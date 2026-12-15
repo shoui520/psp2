@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_forgot_your_passcode" src="パスコードをお忘れですか？" />
+  <string id="msg_restore_system" src="本機を初期化する" />
+  <string id="msg_restore_system_conf" src="設定が初期値に戻り、本体メモリーのすべてのデータが削除されます。&#xA;本当によろしいですか？" />
+  <string id="msg_restored_restart_system" src="初期化しました。&#xA;本機を再起動します。" />
+  <string id="msg_restoring_notice" src="初期化中です...&#xA;電源を切らないでください。" />
+  <string id="0x2EFA0C22" src="パスコードを忘れた場合、画面ロックを解除するには本機を初期化する必要があります。" />
+  <string id="0xAD2E8AB4" src="画面ロックを解除できません。&#xA;しばらくしてからもう一度試してください。" />
+</stringset>

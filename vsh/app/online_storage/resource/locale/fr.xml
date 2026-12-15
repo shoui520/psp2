@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_auto_upload" src="Téléchargement en amont automatique des données sauvegardées" />
+  <string id="msg_auto_upload_info" src="Les données sauvegardées mises à jour sont automatiquement téléchargées en amont sur le stockage en ligne une fois par jour. Si des applications sont utilisées lorsque le système est connecté au stockage en ligne, le téléchargement en amont des données sauvegardées risque de ne pas pouvoir s'effectuer.&#xA;Pour utiliser cette fonctionnalité, allez à l'écran d'accueil et sélectionnez [Paramètres] &gt; [PlayStation™Network] &gt; [Paramètres de mise à jour automatique], puis activez [Télécharger en amont les données sauvegardées sur le stockage en ligne]." />
+  <string id="0x54749B26" src="Pour activer [Téléchargement en amont automatique des données sauvegardées] pour cette carte mémoire, les données sauvegardées vont maintenant être téléchargées en amont sur le stockage en ligne.&#xA;Continuer ?" />
+  <string id="msg_cancel_copy_conf" src="Annuler la copie ?" />
+  <string id="0xEAC623C8" src="Ce système est connecté via un réseau mobile.&#xA;Pour transférer du contenu volumineux, il est recommandé d'utiliser une connexion Wi-Fi." />
+  <string id="msg_copy_conf" src="Copier les données sauvegardées ?" />
+  <string id="0xFA5A0133" src="Les éléments de contenu sélectionnés vont être copiés sur le stockage en ligne." />
+  <string id="0x1E07F787" src="Les éléments de contenu sélectionnés vont être copiés sur ce système." />
+  <string id="msg_copying" src="Copie en cours..." />
+  <string id="0x2F2CEEC7" src="Télécharger les données sauvegardées" />
+  <string id="msg_download_vb" src="Télécharger" />
+  <string id="msg_eligible" src="Autorisé" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Le niveau de batterie est faible.&#xA;Il est recommandé de brancher l'adaptateur AC et de charger la batterie avant d'effectuer cette opération." />
+  <string id="0xA56B2FDB" src="La connexion au stockage en ligne a échoué." />
+  <string id="0x7DB2ECAB" src="La copie du contenu a échoué." />
+  <string id="0xDA61CA71" src="La copie du contenu suivant a échoué." />
+  <string id="msg_error_copy_some_content_items" src="La copie de certains éléments de contenu a échoué." />
+  <string id="0x45CEF25C" src="Aucune carte PS Vita insérée." />
+  <string id="0xE4F4362F" src="Espace libre insuffisant sur le stockage en ligne.&#xA;Au moins %1 d'espace libre supplémentaire sont nécessaires." />
+  <string id="0x0F5F3AC8" src="Impossible de copier.&#xA;Le nombre maximal d'éléments de contenu que vous pouvez sauvegarder sur le stockage en ligne sera dépassé." />
+  <string id="0xF022D7C1" src="Pour effectuer cette opération, vous devez insérer une carte mémoire dans ce système." />
+  <string id="0xEC1A6BD0" src="Activation impossible de [Téléchargement en amont automatique des données sauvegardées]." />
+  <string id="0x78B7633F" src="Vous pouvez effectuer les actions suivantes." />
+  <string id="0xB6A0A693" src="Carte PS Vita" />
+  <string id="msg_hint" src="Indice" />
+  <string id="msg_history_application_in_use" src="L'application était en cours d'utilisation." />
+  <string id="msg_ineligible" src="Non autorisé" />
+  <string id="msg_location" src="Emplacement" />
+  <string id="msg_mc" src="Carte mémoire" />
+  <string id="msg_mc_full_variable_freespace" src="Espace libre insuffisant sur la carte mémoire.&#xA;Au moins %1 d'espace libre supplémentaire sont nécessaires." />
+  <string id="msg_minutes_left_variable" src="%1 minutes restantes" />
+  <string id="0x98F0A155" src="L'application pour ces données sauvegardées n'est pas installée, ou la carte PS Vita de cette application n'est pas insérée." />
+  <string id="msg_no_gc_this_application" src="La carte PS Vita de cette application n'est pas insérée." />
+  <string id="msg_online_storage" src="Stockage en ligne" />
+  <string id="0xBE40B4E8" src="Écraser les données sauvegardées ?" />
+  <string id="0xA73DD8A2" src="Les données sauvegardées sur ce système peuvent être corrompues.&#xA;Écraser ces données sauvegardées ?" />
+  <string id="0xFB153C13" src="Pour effectuer cette opération, l'application va être fermée.&#xA;Continuer ?" />
+  <string id="0x75BC4D56" src="Système PS Vita" />
+  <string id="0x7A7A76A2" src="Système PS TV" />
+  <string id="0xAA1E51B1" src="Vous pouvez facilement accéder au stockage en ligne à partir d'ici. Seuls les membres de PlayStation®Plus ont accès à la fonctionnalité de stockage en ligne." />
+  <string id="msg_saveddata_copy_not_allowed" src="La copie de ces données sauvegardées est interdite." />
+  <string id="msg_saveddata_other_player_owns" src="Les données sauvegardées appartiennent à un autre joueur." />
+  <string id="0xAB1B87A7" src="Ces données sauvegardées sont utilisées par les applications suivantes. Si vous les copiez, les données sauvegardées pour ces applications seront écrasées." />
+  <string id="msg_seconds_left_variable" src="%1 secondes restantes" />
+  <string id="msg_size" src="Taille" />
+  <string id="0x2CA92B34" src="Une connexion Wi-Fi est nécessaire pour transférer des éléments de contenu d'un total de %1 ou plus à la fois." />
+  <string id="msg_trophy_earning" src="Obtention de trophées" />
+  <string id="0x3AEA820A" src="Activer [Téléchargement en amont automatique des données sauvegardées]" />
+  <string id="msg_updated" src="Mis à jour" />
+  <string id="msg_upload" src="Téléchargement en amont" />
+  <string id="msg_upload_saveddata" src="Télécharger en amont les données sauvegardées" />
+  <string id="msg_uploaded" src="Téléchargée en amont" />
+</stringset>

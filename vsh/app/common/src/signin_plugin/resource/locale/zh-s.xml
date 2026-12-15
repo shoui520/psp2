@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD2344581" src="所谓活动，是您与朋友在PlayStation®产品上的各种活动（比如打通游戏关卡、获得奖杯以及购买商品等）的记录。" />
+  <string id="msg_anyone" src="任何人" />
+  <string id="msg_do_not_share2" src="不公开" />
+  <string id="0x7BDF597D" src="(Email地址)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xE788934E" src="若要登陆，请先设定您的信息公开范围。" />
+  <string id="msg_friends_of_friends" src="朋友的朋友" />
+  <string id="msg_friends_only" src="仅限朋友" />
+  <string id="msg_privacy_settings" src="隐私设定" />
+  <string id="0xE2847E60" src="输入登陆信息" />
+  <string id="msg_share_activities" src="公开活动" />
+  <string id="msg_share_friends_list" src="公开朋友列表" />
+  <string id="msg_signin_id" src="登陆ID" />
+  <string id="msg_signin_psn" src="登陆PlayStation™Network" />
+</stringset>

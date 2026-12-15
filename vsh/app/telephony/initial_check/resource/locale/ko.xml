@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_enter_pin" src="PIN을 입력해 주십시오." />
+  <string id="msg_enter_puk" src="PIN 잠금해제 키(PUK)를 입력해 주십시오." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="PIN 잠금을 해제하지 못했습니다.&#xA;이용하시는 이동통신 사업자에게 문의해 주십시오." />
+  <string id="msg_error_pin_incorrect" src="PIN이 틀립니다.&#xA;다시 입력해 주십시오." />
+  <string id="msg_error_pin_locked_need_puk" src="PIN이 잠겨 있습니다.&#xA;잠금을 해제하시려면 PIN 잠금해제 키(PUK)를 입력해야 합니다." />
+  <string id="msg_error_pin_mismatch" src="PIN이 일치하지 않습니다." />
+  <string id="msg_error_puk_incorrect" src="PIN 잠금해제 키(PUK)가 틀립니다. 다시 입력해 주십시오." />
+  <string id="0x3E4CE1D1" src="고객님의 PlayStation®Vita로 AT&amp;T Mobile Broadband Network를 이용하여 PlayStation™Network에 액세스하거나 게임을 더 재미있게 즐기거나 인터넷 서핑을 할 수 있습니다.&#xA;지금 바로 AT&amp;T Mobile Broadband 서비스를 신청하시겠습니까?" />
+  <string id="0x33D0B25C" src="이용하실 이동통신 네트워크 서비스의 액세스 포인트명(APN)을 선택해 주십시오." />
+  <string id="0xFCAF8766" src="나중에 신청하기/이미 가입되어 있음" />
+  <string id="0x906A9696" src="지금 신청하기" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0xB4C8C319" src="고객님의 PlayStation®Vita로 이동통신 네트워크를 이용하여 데이터 통신을 할 수 있습니다.&#xA;이동통신 네트워크를 이용하기 위한 준비중입니다." />
+  <string id="msg_reenter_new_pin" src="새 PIN을 다시 한번 입력해 주십시오." />
+  <string id="msg_set_later" src="나중에 설정하기" />
+  <string id="msg_set_new_pin" src="새 PIN(4~8 자리)을 설정해 주십시오." />
+  <string id="msg_times_left_variable" src="남은 횟수: %1" />
+</stringset>

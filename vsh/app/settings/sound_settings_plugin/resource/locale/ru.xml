@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="Через %1 мин." />
+  <string id="msg_automatic" src="Автоматически" />
+  <string id="msg_automatic_recommended" src="Автоматический (рекомендуется)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="Ограничивает максимальный уровень громкости для наушников. Это поможет снизить шум, распространяющийся за пределы наушников, и риск не услышать то, что происходит вокруг вас." />
+  <string id="0x081156BE" src="Настройка [AVLS] будет отключена.&#xA;Чтобы избежать повреждения органов слуха, не прослушивайте звук на большой громкости в течение долгого времени. Через %1 ч. воспроизведения звука настройка [AVLS] будет автоматически включена." />
+  <string id="msg_brightness" src="Яркость" />
+  <string id="0xD9C87BDD" src="Система закроет все запущенные приложения, чтобы внесенные изменения вступили в силу.&#xA;Продолжить?" />
+  <string id="msg_display_area_settings" src="Настройки области отображения" />
+  <string id="msg_display_area_settings_guide" src="Экраны этой системы будут отображаться в области, окруженной рамкой.&#xA;&#xA;Отрегулируйте эту рамку по размеру телевизионного изображения." />
+  <string id="msg_enter" src="Ввод" />
+  <string id="msg_full_rgb" src="Полный" />
+  <string id="msg_limited" src="Ограниченный" />
+  <string id="msg_mute_automatically" src="Автоматически выключать звук" />
+  <string id="msg_mute_automatically_info" src="Выключать звук из динамиков этой системы, когда наушники отсоединяются от разъема гарнитуры. Для включения звука нажмите кнопку VOL." />
+  <string id="msg_off" src="Выключить" />
+  <string id="msg_resolution" src="Разрешение" />
+  <string id="msg_rgb_range" src="Диапазон RGB" />
+  <string id="msg_rgb_range_info" src="Установите диапазон RGB. Изменяйте его только при использовании устройства HDMI, которое не может передать правильную информацию о диапазоне RGB." />
+  <string id="0xEBC1859B" src="Уменьшить" />
+  <string id="0x496E7D63" src="Увеличить" />
+  <string id="msg_sound_display" src="Звук и изображение" />
+  <string id="msg_start_screensaver" src="Запустить хранитель экрана" />
+  <string id="msg_system_music" src="Фоновая музыка системы" />
+</stringset>

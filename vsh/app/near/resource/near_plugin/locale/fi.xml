@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Hyväksy" />
+  <string id="0xB036D3DF" src="Käyttäjän %1 tapahtumat" />
+  <string id="msg_cancel_vb" src="Peruuta" />
+  <string id="msg_canceling" src="Peruutetaan...&#xA;Odota hetki." />
+  <string id="msg_clear_all" src="Tyhjennä kaikki" />
+  <string id="0xE575FEFD" src="Jatka" />
+  <string id="0xBBFBA77B" src="Löysit %1 pelitavaraa!" />
+  <string id="msg_error_data_corrupted" src="Tieto on vioittunut." />
+  <string id="0x2D81C553" src="Nykyistä sijaintiasi ei tunnistettu.&#xA;Yritä uudelleen myöhemmin." />
+  <string id="0x963BE1C9" src="Ei voitu ladata." />
+  <string id="0x1F2B913E" src="Sijaintitietojen hakeminen epäonnistui.&#xA;Sinun on yhdistettävä PS Vita -järjestelmä Internetiin.&#xA;&#xA;Sijaintitietoja ei voida hakea alueilla, joissa ei ole Wi-Fi-sijaintipalveluja." />
+  <string id="0xA249FC93" src="Sijaintitietojen hakeminen epäonnistui.&#xA;Sinun on yhdistettävä PS Vita -järjestelmä Internetiin tai siirryttävä ulkotiloihin, jossa häiriöitä on mahdollisimman vähän.&#xA;Ilman Internet-yhteyttä sijaintitietojen hakeminen voi kestää useita minuutteja." />
+  <string id="msg_error_occurred" src="Virhe on tapahtunut." />
+  <string id="msg_error_server_maintenance" src="Palvelin on tällä hetkellä pois käytöstä huoltotöiden vuoksi." />
+  <string id="msg_error_this_service_maintenance" src="Palvelua huolletaan parhaillaan." />
+  <string id="msg_error_this_service_unavailable_your_country" src="Tämä palvelu ei ole saatavilla maassasi/alueellasi." />
+  <string id="0x7D0776AD" src="Ladataan..." />
+  <string id="msg_location_data" src="Sijaintitiedot" />
+  <string id="0x7EBE715A" src="Jos haluat hakea sijaintitiedot, sinun on siirryttävä aloitusnäyttöön ja valittava [Asetukset] &gt; [Verkko] &gt; [Wi-Fi-asetukset] ja kytkettävä sitten [Wi-Fi]-ominaisuus käyttöön." />
+  <string id="msg_near_1_mile" src="1 maili" />
+  <string id="0xB44F45FD" src="Yhteensopivuus" />
+  <string id="0x1E408E36" src="Hae sijaintitieto automaattisesti säännöllisin väliajoin" />
+  <string id="0x6916D8F1" src="Salli -sovelluksen suorittaa automaattiset sijaintipäivitykset" />
+  <string id="0x52CA78B8" src="Napsauta alla merkiksi siitä, oletko lukenut ja hyväksynyt near-palvelun käyttöehdot ja hyväksytkö kaikki muut near-palvelun käyttöehdoissa ilmoitetut ehdot, käytännöt ja/tai lausunnot , jos niitä on." />
+  <string id="0x38876342" src="Do you want to delete this Game Good?" />
+  <string id="0xDA2A0F9F" src="Haluatko palata peliruutuun?" />
+  <string id="0x17CDD6E5" src="Pelitavaran lataaminen onnistui!&#xA;Haluatko palata peliruutuun?" />
+  <string id="0x4B2F6059" src="Tietosi on ladattu palveluun, mutta  -sovelluksen päivitys ei ole vielä valmis.&#xA;Haluatko varmasti palata peliisi?&#xA;Jos palaat peliisi ennen kuin -sovelluksen päivitys on valmis, et ehkä löydä uusia pelitavaroita tai saa päivitettyä tietoa." />
+  <string id="0xD2855526" src="This Game Good is locked. Do you really want to delete it?" />
+  <string id="0x08D3D10D" src="Yritetäänkö vielä yhdistää PSN℠-verkkoon?&#xA;&#xA;Jos valitset &quot;ei&quot;, niin -sovelluksen Palveluehtoja ei näytetä." />
+  <string id="0x598166F2" src="Pelitavara ladattu.&#xA;&#xA;Haluaisitko tästä lähtien ladata automaattisesti kaikki löytämäsi tämän pelin pelitavarat?" />
+  <string id="0x870CA2AF" src="Peruuta päivitys ja siirry asetuksiin." />
+  <string id="0x5554869B" src="Et voi tällä hetkellä käyttää tätä toimintoa, joko siksi että et ole tarpeeksi vanha tai siksi että sitä ei ole saatavilla alueellasi." />
+  <string id="0x65CD1B06" src="Aseta yksityinen vyöhyke %1 tähän sijaintiin." />
+  <string id="0xACCB240E" src="Lapsilukkoasetus estää lähettämisen." />
+  <string id="0x481F087E" src="Minkä pelin yhteydessä haluat käyttää tätä pelitavaraa?" />
+  <string id="0x01989B72" src="Löydöt" />
+  <string id="0x586A3BBB" src="Yritetäänkö yhdistää uudelleen PSN℠-verkkoon?&#xA; Jos valitset &quot;Ei&quot;, niin &quot;near&quot;-sovelluksen Tietosuojakäytäntöä ei näytetä." />
+  <string id="0xC061DBB0" src="Yritetäänkö yhdistää uudelleen PSN℠-verkkoon?&#xA; Jos valitset &quot;Ei&quot;, PSN℠:n Palveluehtoja ei näytetä." />
+  <string id="0x3B595276" src="Jatka -sovelluksen käyttämistä" />
+  <string id="0x0806C5AD" src="Vanhentuu %1 päivän kuluttua" />
+  <string id="0xC6D7DF26" src="Jaa online-tunnus" />
+  <string id="0x2127C128" src="Tähänastiset löydöt:" />
+  <string id="0x4CE3D41C" src="Tänään kuljettu matka" />
+  <string id="0xC65D3972" src="Muista asetukseni" />
+  <string id="0xBE7F073D" src="Pelitavara ladattu. Jotta voisit käyttää tätä pelitavaraa, sinun pitää asentaa sille yhteensopiva peli." />
+  <string id="0xC1240EFD" src="Hauskaa" />
+  <string id="0xB7865CAA" src="Riemukasta" />
+  <string id="0xA5D53C3C" src="Kiehtovaa" />
+  <string id="0x40D4AE93" src="Palkitsevaa" />
+  <string id="0x054DAA89" src="Siistiä" />
+  <string id="0x5E1FC49D" src="Lumoavaa" />
+  <string id="0xDA963A1B" src="Ihmeellistä" />
+  <string id="0x6032AA79" src="Miellyttävää" />
+  <string id="0x33EDCE11" src="Liikuttavaa" />
+  <string id="0x783607C6" src="Mitä ihmiset ajattelevat" />
+  <string id="0x3FCD675F" src="Kohtausten määrä:" />
+  <string id="0x08E1F762" src="Sijaintitietojasi päivitetään parhaillaan automaattisesti.&#xA;Odota, että automaattinen päivitys loppuu, ennen kuin muutat asetuksia." />
+  <string id="0x470DBE35" src="-sijaintitietojasi päivitetään parhaillaan. Odota, kunnes päivitys on valmis ennen kuin muutat mitään asetuksia." />
+  <string id="0x60A0250C" src="Olet jo määrittänyt enimmäismäärän yksityisiä vyöhykkeitä.&#xA;Jotta voit määrittää uuden yksityisen vyöhykkeen, poista ensin sellainen, jota et enää tarvitse." />
+  <string id="0x2675924A" src="Et voi asettaa kaikkia pelejä yksityisiksi." />
+  <string id="0xA1E6E987" src="Olet kirjautunut ulos PSN℠-verkosta. &#xA;Jotta voit käyttää &quot;near&quot;-sovellusta, kirjaudu PSN℠-verkkoon." />
+  <string id="0x94984C0B" src="Sinulla ei ole yhtään peliä." />
+  <string id="0xDA83D4E0" src="Et voi tällä hetkellä käyttää tätä toimintoa, joko siksi että et ole tarpeeksi vanha tai siksi että sitä ei ole saatavilla alueellasi." />
+  <string id="0x8907CE0B" src="Et ole antanut &quot;near&quot;-sovellukselle lupaa käyttää sijaintitietojasi.&#xA;Jotta voit käyttää tätä toimintoa, anna ensin &quot;near&quot;-sovellukselle lupa käyttää sijaintitietojasi Asetukset&gt;Sijaintitiedot-valikossa tai &quot;near&quot;-sovelluksen Asetukset-näytössä." />
+  <string id="0xEC90C045" src="&quot;near&quot; ei voi tällä hetkellä hakea sijaintitietoja. Ota sijaintitiedot käyttöön hyödyntääksesi tätä toimintoa." />
+  <string id="0xFAFF7775" src="Tiedonsiirrossa palvelimen kanssa ilmeni ongelma." />
+  <string id="0x0EFC20E9" src="Et voi päivittää juuri nyt.&#xA;Odota ainakin 10 minuuttia päivitysten välissä." />
+  <string id="0x48571ECC" src="Odota vähintään 1 tunti ennen kuin päivität uudelleen samassa sijainnissa." />
+  <string id="0xB9522BE4" src="-sovelluksen Palveluehtoja on päivitetty." />
+  <string id="0x1F6EC1DB" src="Paikallinen lista on vilkas." />
+  <string id="0x61270D4E" src="Paikallinen lista suorastaan vilisee!" />
+  <string id="0x9B23B7BD" src="Listassa on mukana %1 ihmistä." />
+  <string id="0x361390CF" src="Olet tavannut ystäväluettelossasi olevan käyttäjän %1!" />
+  <string id="0x725353A4" src="Löysit pelitavaran!" />
+  <string id="0x3DD7E604" src="Korkea lämpöarvo, %1 ihmistä pelaa!" />
+  <string id="0xD18EA6C1" src="Olet löytänyt uuden pelin!" />
+  <string id="0x538574F0" src="Autio sijainti löydetty! " />
+  <string id="0x01755FA4" src="Suosiopiikki!" />
+  <string id="0xD96C0512" src="Olet tavannut ystäväluettelossasi olevan käyttäjän %1 %2 kertaa." />
+  <string id="0x8AA8B4F1" src="Olet tavannut käyttäjän %1 %2 kertaa." />
+  <string id="0xAEA79603" src="Listahuippu pelaavien ihmisten määrässä!" />
+  <string id="0x6E985D79" src="Et ole hiljattain pelannut yhtään pelejä, joten päivitystäsi käsitellään nimettömänä.&#xA;&#xA;Anna ihmisten ympärilläsi tietää, mitä pelejä pelaat, niin näet samalla, mitä he pelaavat. " />
+  <string id="0x663B0683" src="Sinulla ei ole jaettavaa tietoa peleistäsi. Muuta Yksityiset pelit -asetuksiasi tai pelaa peliä, jota et ole asettanut yksityiseksi peliksi. " />
+  <string id="0x3F4EEDC6" src="Ystävälista" />
+  <string id="0xBFF8F955" src="Jotta voisit katsella tätä pelitavaraa, sinun täytyy suorittaa järjestelmän ohjelmistopäivitys." />
+  <string id="0xD9E559AD" src="Tämä on jo lähetetty." />
+  <string id="0xCEF399B2" src="Vanhentuneiden pelitavaroiden lukitus poistettu. Kun lähdet Löydöt-näytöstä, nämä pelitavarat poistetaan." />
+  <string id="0xD5D33BC7" src="Ei vielä lähetetty." />
+  <string id="0x50831C6D" src="Sinun on päivitettävä peli ennen kuin voit käyttää tätä pelitavaraa." />
+  <string id="0x3403A183" src="Jaetut pelit" />
+  <string id="0x6F50B4C3" src="Olen lukenut ja hyväksyn edellä mainitut Googlen käyttöehdot." />
+  <string id="0x6747CB32" src="Jotta voit jatkaa, sinun on myös luettava ja hyväksyttävä Google Mapsin : Käyttöehdot (Google Mapsin käyttöehdot, Legal Notices, Acceptable Use Policy)." />
+  <string id="0xB0A468C9" src="Nämä käyttöehdot ovat luettavissa valitsemalla [Asetukset] &gt; [Järjestelmä] &gt; [Google Mapsin : Käyttöehdot]." />
+  <string id="0x79230A7A" src="Google Mapsin : Käyttöehdot" />
+  <string id="0x9453FBF2" src="Vanhentunut" />
+  <string id="0xCF1A4775" src="Lämpöarvo" />
+  <string id="msg_near_help" src="Ohje" />
+  <string id="0xBA850FDF" src="Vanhentuu %1 tunnin kuluttua" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x5C2A1184" src="Et ole jakanut online-tunnustasi." />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="0x15923729" src="&quot;near&quot;-sovelluksen käyttämistä varten on sitouduttava Palveluehtoihin.&#xA;&#xA;Haluatko lopettaa?" />
+  <string id="0x464D9FD8" src="…" />
+  <string id="0x638B05B1" src="Seuraavat tiedot lähetettiin:" />
+  <string id="0xB7EEBDE3" src="Paina oikeassa yläkulmassa olevaa Päivitä-painiketta hakeaksesi tietoa ympäristöstäsi." />
+  <string id="0xD4D04964" src="Kutsu ystäviäsi &quot;near&quot;-sovellukseen" />
+  <string id="0xF2BAB300" src="Se on hauskempi ystävien kanssa!" />
+  <string id="0x32886512" src="Sinulla on jo maksimimäärä pelitavaroita. Voit löytää uusia pelitavaroita vapauttamalla kohteet, joita et enää tarvitse." />
+  <string id="0xE3B86E16" src="Tämä kohde on vanhentunut." />
+  <string id="0x06F853EC" src="Pelitavaran lataaminen onnistui!" />
+  <string id="0xA4088612" src="Pelitavarat" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="Viimeisin kohtaussijainti:" />
+  <string id="msg_near_launch_app" src="Käynnistä sovellus" />
+  <string id="msg_near_launch_game" src="Käynnistä peli" />
+  <string id="0x6CF9BAC8" src="Alle 1 km" />
+  <string id="msg_near_less_than_1_mile" src="Alle 1 maili" />
+  <string id="0x7AC4BC69" src="Sijaintitietojasi ei voitu hakea." />
+  <string id="0x3B1AD304" src="Sijaintitietoja ei voitu hakea. Tämän sijainnin tiedot päivitetään, kun yhdistät uudestaan Internetiin. " />
+  <string id="msg_near_location_data_obtained" src="Sijaintitiedot saatu!" />
+  <string id="0xE36A4BA1" src="Sijaintitietojasi ei voitu hakea.&#xA;&quot;near&quot; käyttää aiemmin haettuja sijaintitietoja." />
+  <string id="0x200BC521" src="Sijaintitietojasi ei voitu hakea.&#xA;&quot;near&quot; käyttää aiemmin haettuja sijaintitietoja.&#xA;Lähettää..." />
+  <string id="0x45089E5E" src="Sijaintitiedot saatu!&#xA;Lähettää..." />
+  <string id="0x07D242F6" src="Sijainti %1" />
+  <string id="0x240E5EF6" src="Jaetut sijainnit" />
+  <string id="0x37A120E0" src="Karttaa ei voida näyttää juuri nyt" />
+  <string id="msg_near_mile" src="maili" />
+  <string id="msg_near_miles" src="mailia" />
+  <string id="0xC90FF511" src="Olet löytänyt ensimmäisen pelitavarasi (napauta vilkaistaksesi!)" />
+  <string id="0x075739A0" src="Olet rekisteröinyt ensimmäisen sijaintisi (napauta vilkaistaksesi!)" />
+  <string id="0x24062D85" src="Olet kohdannut toisen pelaajan (napauta vilkaistaksesi!)" />
+  <string id="0x1D00D618" src=" -sovelluksen Palveluehdot" />
+  <string id="0x60E12F2C" src="Löysit %1 pelitavaraa!" />
+  <string id="0xA24CFC43" src="Löysit pelitavaran!" />
+  <string id="0x256945A7" src="Ainakin yhden sijainnin paikallisessa listassa oli suuri muutos." />
+  <string id="0x27997546" src="%1 ihmistä pelaa lähistöllä." />
+  <string id="0xEA34CC5E" src="1 ihminen pelaa lähistöllä." />
+  <string id="0xE5DD9EFF" src="Sijaintitietosi päivitettiin automaattisesti online-tunnuksesi avulla." />
+  <string id="0xEA26C46B" src="Sijaintitietosi päivitettiin automaattisesti nimettömästi." />
+  <string id="msg_near_no_data" src="Ei tietoja" />
+  <string id="0x7F63BA08" src="Ei hiljattain pelattuja pelejä." />
+  <string id="0x6B4EAD44" src="Et voi löytää pelitavaroita, koska et jaa online-tunnustasi. Jakoasetuksia voi muuttaa &quot;near&quot;-sovelluksen Asetukset-näytössä." />
+  <string id="0x2095C0A6" src="Sitä pelitavaraa ei enää saa. Yritä etsiä lisää pelitavaroita." />
+  <string id="0x06A1B1A6" src="Jos jaat online-tunnuksesi, voit löytää toisia pelaajia. &#xA;Online-tunnuksen jakoasetuksia voi muuttaa &quot;near&quot;-sovelluksen Asetukset-näytössä milloin tahansa." />
+  <string id="0x708674AF" src="Ei vielä asetettu" />
+  <string id="0xA3D5A208" src="Listatietoja ei ole juuri nyt saatavilla." />
+  <string id="msg_near_no_show_due_to_age" src="Joitain toimintoja tai tietoja ei ehkä voi käyttää, joko siksi, että et ole tarpeeksi vanha tai koska niitä ei ole saatavilla alueellasi." />
+  <string id="0x07C599F7" src="Äskettäisten sijaintien historia on tyhjä. Tallenna nykyinen sijaintisi koskettamalla -sovelluksen Päivitä-painiketta." />
+  <string id="0x435A53C1" src="Automaattiset -päivitykset ovat käytössä. Se tarkoittaa sitä, että &quot;near&quot; päivittyy automaattisesti, ellei sitä päivitetä manuaalisesti." />
+  <string id="0x79F631C7" src="Automaattiset sijaintipäivitykset ovat tällä hetkellä käytössä. Se tarkoittaa sitä, että sijaintisi tallennetaan silloinkin, kun &quot;near&quot; ei ole käytössä." />
+  <string id="msg_near_number_of_people_playing" src="Pelaajien määrä" />
+  <string id="0x731172F4" src="Haetaan sijaintia..." />
+  <string id="0x99B0916A" src="Haetaan sijaintitietojasi..." />
+  <string id="msg_near_on" src="Päällä" />
+  <string id="0x6F56903F" src="kerran" />
+  <string id="0xEF4F066F" src="Jakamisen asetukset" />
+  <string id="msg_near_players" src="Pelaajat" />
+  <string id="0xCEADAC82" src="Yksityiset vyöhykkeet" />
+  <string id="0xAFEB09E2" src="Yksityisen vyöhykkeen asetukset" />
+  <string id="0x01D43F3E" src="Yksityiset pelit" />
+  <string id="0x216866B2" src="Yksityinen vyöhyke %1" />
+  <string id="0x5B9EA261" src="PSN℠-verkon Palveluehdot" />
+  <string id="0x4FD70370" src="Matkusteluhistoria" />
+  <string id="0x71205B31" src="Voit valita, että sinulta ei kysytä vahvistusta aina, kun &quot;near&quot; jakaa tietojasi." />
+  <string id="0xB7D43212" src="Valitse sijainnit, joiden tietoja et halua jakaa muiden pelaajien kanssa. Näillä vyöhykkeillä sinua käsitellään nimettömänä pelaajana." />
+  <string id="0xA734F6E4" src="Kun olet yksityiseksi vyöhykkeeksi määritetyssä sijainnissa, muut näkevät sinut nimettömänä, vaikka olisit jakanut online-tunnuksesi. Voit määrittää enintään 5 yksityistä vyöhykettä." />
+  <string id="0xB7867CE3" src="Valitse pelit, joiden tietoja et halua jakaa muiden pelaajien kanssa. &#xA;&#xA;Täällä tekemäsi muutokset vaikuttavat vain &quot;near&quot;-sovellukseen, eivät PlayStation®Vita -järjestelmäsi Jaa tapahtumat -asetukseen." />
+  <string id="0x7FD68907" src="Jos otat toiminnon käyttöön,  päivittää sijaintitietosi automaattisesti, jos et ole itse päivittänyt -sovellusta vähään aikaan." />
+  <string id="0x13A08638" src="Jos annat &quot;near&quot;-sovelluksen käyttää sijaintitietojasi, voit jakaa tietoja sijainnistasi ja pelaamistasi peleistä muiden lähellä olevien PS Vita -järjestelmän käyttäjien kanssa.&#xA;&#xA;Tietoja käyntipaikoistasi lähetetään palvelimelle Internetin välityksellä. Jos päätät jakaa online-tunnuksesi, muut ihmiset voivat katsoa näitä tietoja.&#xA;&#xA;Lisätietoja on &quot;near&quot;-käyttöopaassa." />
+  <string id="0x46A4A0D3" src="Päivitit nimettömänä tästä sijainnista." />
+  <string id="0x72F1505B" src="Päivitit nimettömänä, koska tämä sijainti on asetettu Yksityiseksi vyöhykkeeksi." />
+  <string id="0xC2AB272A" src="Päivitit nimettömänä tästä sijainnista, koska et ole hiljattain pelannut yhtään peliä." />
+  <string id="0x33D08FCA" src="Matkustelututka" />
+  <string id="0xC673D10D" src="Lataa pelitavaraa..." />
+  <string id="0xABB3B545" src="Pelihistoria" />
+  <string id="msg_near_return_to_game" src="Palaa peliin" />
+  <string id="0x2352111E" src="Minkä pelin yhteydessä haluaisit käyttää tätä pelitavaraa?" />
+  <string id="msg_near_sending" src="Lähettää..." />
+  <string id="0x3422851E" src="Aseta tämä sijainti yksityiseksi vyöhykkeeksi" />
+  <string id="msg_near_settings" src="Asetukset" />
+  <string id="0x8CBF996C" src="Miksi et kokeilisi online-tunnuksesi jakamista?&#xA;Kun teet online-tunnuksestasi julkisen, pääset näkemään, mitkä pelit ovat suosituimpia oman online-tunnuksensa jakavien ystäviesi keskuudessa.&#xA;Online-tunnuksen jakoasetuksia voi muuttaa &quot;near&quot;-sovelluksen Asetukset-näytössä." />
+  <string id="0xED9C52F0" src="Miksi et kokeilisi online-tunnuksesi jakamista?&#xA;&#xA;Pääset katsomaan tietoja peleistä asettamalla Jaa online-tunnus -asetukseksi &quot;Päällä&quot; Jakamisen asetukset -kohdassa." />
+  <string id="msg_near_shared_locations" src="Jaetut sijainnit" />
+  <string id="0x15B9ECD1" src="Vanhentuu pian" />
+  <string id="0x7DED3C32" src="Paikallinen lista" />
+  <string id="0x4D3D0FBA" src="Anna &quot;near&quot;-sovelluksen päivittää sijainti automaattisesti" />
+  <string id="msg_near_tip_29" src="Et ole vielä hyväksynyt &quot;near&quot;-sovelluksen Palveluehtoja. Jotta voisit käyttää &quot;near&quot;-sovelluksen toimintoja, sinun pitää painaa PS-näppäintä ja palata LiveArea™ -alueelle." />
+  <string id="0xACA4E230" src="Pelaajien ääni" />
+  <string id="0xA115FDFE" src="Kuljettu matka" />
+  <string id="0x23E569EF" src="Matkustelulista" />
+  <string id="0x4BAC4B4D" src="Mitä jos alottaisit painamalla pyöreää painiketta vasemmassa alakulmassa tutkiaksesi sijaintia, jossa olet parhaillaan?" />
+  <string id="msg_near_touch_download_button" src="Kosketa Lataa-painiketta vasemmassa alanurkassa ladataksesi pelitavarat." />
+  <string id="0xA258DC3A" src="Kosketa -sovelluksen Päivitä-painiketta." />
+  <string id="0x4EAA0CBB" src="Tietoja ei voitu hakea." />
+  <string id="0x36A8C8F3" src="&quot;near&quot;-päivitys peruttu." />
+  <string id="0x47224A02" src="Voimassa klo&#xA;%2&#xA;%1" />
+  <string id="0xA941CAAA" src="Voit päivittää uudestaan &#xA;1 minuutin kuluttua." />
+  <string id="0x5FE079BA" src="Et voi päivittää heti uudestaan samasta sijainnista.&#xA;Voit päivittää uudestaan %1 minuutin kuluttua." />
+  <string id="0x1B6607E5" src="Voit päivittää uudestaan &#xA;%1 minuutin kuluttua." />
+  <string id="0xE38C35C6" src="Et voi päivittää heti uudestaan samasta sijainnista.&#xA;Voit päivittää uudestaan %1 minuutin kuluttua." />
+  <string id="0x194AADA7" src="Selvitä asia jakamalla online-tunnuksesi &quot;near&quot;-sovelluksella." />
+  <string id="0x2668071E" src="Mietitkö koskaan, mitä lähistön ihmiset pelaavat?" />
+  <string id="0xE1C44AFA" src="Selvitä se &quot;near&quot;-sovelluksen avulla." />
+  <string id="0x1AADC511" src="Mietitkö koskaan, mitä lähistön ihmiset pelaavat?" />
+  <string id="0xC4CE6C64" src="Napauta &quot;Valitse hymiöitä!&quot;, jos haluat kertoa mielipiteesi tästä pelistä." />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x62652E03" src="Suunnilleen %1 km säteellä." />
+  <string id="0x829F6675" src="%1 mailia" />
+  <string id="0x4302EB8F" src="kertaa" />
+  <string id="0x837D91F2" src="Valitse hymiöitä!" />
+  <string id="0xBE9CB1A4" src="Hiljattaiset löydöt:" />
+  <string id="msg_no" src="Ei" />
+  <string id="0x0F4DD10B" src="Tämä sisältö ei ole vielä myynnissä tai enää myytävänä." />
+  <string id="msg_not_accept" src="Älä hyväksy" />
+  <string id="msg_off" src="Pois päältä" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_pp" src="Tietosuojakäytäntö" />
+  <string id="0xF0D8EAA1" src="Sulje ja käynnistä sovellus uudelleen." />
+  <string id="msg_retry_vb" src="Yritä uudelleen" />
+  <string id="msg_start_vb" src="Käynnistä" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Tämän sovelluksen chat- ja viestitysominaisuuksien käyttöä ei sallita tilillesi." />
+  <string id="0xD8971180" src="Kohteen [near] näytön asettelu on uudistettu ja käytettävyyttä on parannettu.&#xA;Ystävien tapahtumalista on siirretty LiveArea™ -näyttöön kohdassa [Ystävät]." />
+  <string id="msg_update_new_features" src="Uutta versiossa %1" />
+  <string id="msg_wait" src="Odota hetki..." />
+  <string id="msg_yes" src="Kyllä" />
+</stringset>

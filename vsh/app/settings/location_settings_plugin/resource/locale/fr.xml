@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x10601D30" src="L'utilisation des données géographiques n'est pas autorisée par les restrictions d'âge." />
+  <string id="0x5AAF0082" src="L'utilisation des données géographiques n'est pas autorisée dans votre pays/région." />
+  <string id="0xE1FE3C09" src="L'utilisation des données géographiques n'est pas autorisée par le contrôle parental." />
+  <string id="msg_location_data" src="Données géographiques" />
+  <string id="msg_location_data_info" src="Si vous activez ce paramètre, vous autoriserez l'utilisation de données géographiques pour les applications sélectionnées. Ces données géographiques seront obtenues via le GPS, les points d'accès Wi-Fi et les stations de base du réseau mobile." />
+  <string id="msg_location_data_info_wifi" src="Si vous activez ce paramètre, vous autoriserez l'utilisation de données géographiques pour les applications sélectionnées. Ces données géographiques seront obtenues à partir des points d'accès Wi-Fi." />
+  <string id="msg_use_location_data" src="Utiliser les données géographiques" />
+</stringset>

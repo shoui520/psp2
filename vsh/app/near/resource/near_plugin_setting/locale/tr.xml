@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x5BD44424" src="Oyun Eşyası otomatik indirme ayarları" />
+  <string id="0x0976BE9D" src="Otomatik Çalıştır ayarı kapatılmış. Başlık ekranı üzerindeki Ayarlar'dan bu ayarı açabilirsin." />
+  <string id="0x235C0A95" src="Hakkında bilgi paylaşmak istemediğin oyunları seç." />
+  <string id="0xF8FB90F7" src="Uzaklık Birimi" />
+  <string id="0x03364294" src="Oyun Eşyası Ayarları" />
+  <string id="msg_near_loading_map" src="Harita yükleniyor…" />
+  <string id="0x0D3EB8F0" src="Bunu Açık hale getirdiğin takdirde &quot;near&quot;, konum verini düzenli aralıklarla otomatik olarak alacak. &quot;near&quot; çalışmazken bile konumuna ilişkin bilgi alacak. Alınan konum verisi, bir sonraki güncellemende yüklenecek." />
+  <string id="0xCD672D3E" src="Çevrimiçi ID'ni paylaşırsan konum verin, oynadığın oyunlar gibi bilgiler diğer oyuncularla paylaşılacak. Aynı zamanda sana yakın olan Arkadaşlarını bulabilir ve diğer oyuncularla Oyun Eşyalarını takas edebilirsin. [Kişisel Oyunlar] ve [Kişisel Alanlar]'daki bilgilerin paylaşılmamasını seçebilirsin.&#xA;Bu ayarı kapatırsan konum verin, oynadığın oyunlar gibi bilgiler sunucuya gönderilecek, ancak çevrimiçi ID'in paylaşılmayacak." />
+  <string id="0x1538D3C7" src="Her ekran için eğitimi yeniden etkinleştirir." />
+  <string id="0x88F290A1" src="Bu ayar etkinleştirilmişse sadece oynadığın oyunlar için Oyun Eşyaları keşfedeceksin.&#xA;Henüz oynamadığın oyunlar için artık Oyun Eşyası keşfedemeyeceksin." />
+  <string id="0x0AED6CB1" src="Eğitimi Yeniden Göster" />
+  <string id="0xED3F8418" src="Sadece oynadığın oyunların Oyun Eşyaları'nı keşfet." />
+  <string id="0xE17AA1A5" src="Tüm &quot;near&quot; verini silecek olursan, keşfettiğin Oyun Eşyaları, karşılaştığın insanlara ilişkin veriler ve çizelge verisi silinecek." />
+  <string id="0x78AC1514" src="Tüm &quot;near&quot; Verisini Sil" />
+  <string id="0x09FE0899" src="Oyun Eşyaları'nı otomatik olarak indirmek istediğin oyun isimlerini seç." />
+  <string id="0x6B897273" src="Eğitim yeniden etkinleştirilirken bir hata meydana geldi." />
+  <string id="0x9C457994" src="Eğitim yeniden etkinleştirildi." />
+  <string id="0x6E40B6FA" src="&quot;near&quot;ın konum verini kullanmasına izin ver" />
+  <string id="0x281682EC" src="Bu PS Vita Sistemi'nin konum verini kullanmasına izin ver" />
+</stringset>

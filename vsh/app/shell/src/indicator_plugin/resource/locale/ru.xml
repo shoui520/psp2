@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_added_home" src="Приложение добавлено на начальный экран." />
+  <string id="0xC195603F" src="Звук чата для функции [Тусовка] отключен." />
+  <string id="0x938A03B0" src="Звук чата для функции [Тусовка] включен." />
+  <string id="0x95C00005" src="Аккумулятор разряжен." />
+  <string id="msg_cancel_copy_conf" src="Отменить копирование?" />
+  <string id="msg_cancel_download_conf" src="Отменить эту операцию загрузки?" />
+  <string id="0xA1F6B06B" src="Отменить эту операцию установки?&#xA;В случае отмены также будут удалены файлы, загруженные для этой операции установки." />
+  <string id="0xDC0CC888" src="Содержимое добавлено в [%1]." />
+  <string id="msg_copied" src="Копирование завершено." />
+  <string id="msg_delete_all" src="Удалить все" />
+  <string id="0xAF9B2409" src="Уведомления будут удалены." />
+  <string id="0x79FFD62E" src="Для загрузки этих данных необходимо соединение Wi-Fi." />
+  <string id="msg_download_waiting" src="Ожидание загрузки..." />
+  <string id="msg_downloaded" src="Загрузка завершена." />
+  <string id="msg_downloading" src="Идет загрузка..." />
+  <string id="msg_error_copy_some_content_items" src="Не удалось скопировать некоторые элементы данных." />
+  <string id="0x77F396A2" src="Не удалось выполнить установку." />
+  <string id="0x806B7BB4" src="%1 присутствует(-ют) в сети." />
+  <string id="msg_hint" src="Подсказка" />
+  <string id="0x501258E7" src="Ожидание установки..." />
+  <string id="msg_installed" src="Установка завершена." />
+  <string id="msg_installing" src="Идет установка..." />
+  <string id="msg_invalid_sim" src="SIM-карта недействительна" />
+  <string id="0x45118BFD" src="Нравится: %1" />
+  <string id="0xBB947386" src="Экран LiveArea™ обновлен." />
+  <string id="msg_locked_sim" src="SIM-карта заблокирована" />
+  <string id="msg_minutes_left_variable" src="Осталось минут: %1" />
+  <string id="msg_music" src="Музыка" />
+  <string id="0xA3C092EA" src="Сеть отключена" />
+  <string id="msg_no_notifications" src="Уведомления отсутствуют." />
+  <string id="msg_no_signal" src="Нет сигнала" />
+  <string id="msg_no_sim" src="SIM-карта отсутствует" />
+  <string id="0x1FDD00D9" src="Кто-то прокомментировал событие с %1." />
+  <string id="0xC4466DF5" src="Кто-то прокомментировал событие с вами." />
+  <string id="0xF6E39738" src="Кому-то понравилось событие с вами, и он оставил комментарий." />
+  <string id="0xC9DAFF06" src="Кому-то понравилось событие с вами." />
+  <string id="msg_pause_all" src="Приостановить все" />
+  <string id="0x5E8BF0EA" src="Приостановить" />
+  <string id="msg_paused" src="Приостановлено" />
+  <string id="msg_photo" src="Фото" />
+  <string id="msg_resume_all" src="Продолжить все" />
+  <string id="0xBFC5A69F" src="Продолжить" />
+  <string id="msg_seconds_left_variable" src="Осталось секунд: %1" />
+  <string id="0x0C1F8D33" src="Вы получили приз!" />
+  <string id="0x2EBF0133" src="Друзей на тусовке: %1." />
+  <string id="0x4B2101A3" src="%1 на тусовке." />
+  <string id="0x724C252A" src="%1 присоединился(-ась) к тусовке." />
+  <string id="msg_videos" src="Видеоматериалы" />
+  <string id="msg_waiting_copy" src="Ожидание копирования..." />
+  <string id="msg_you_have_friend_requests" src="У вас есть запросы на добавление Друга." />
+</stringset>

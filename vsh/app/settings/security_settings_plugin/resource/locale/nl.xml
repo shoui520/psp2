@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_change_passcode" src="Toegangscode wijzigen" />
+  <string id="msg_pc_security" src="Beveiliging" />
+  <string id="msg_require_passcode_unlock" src="Bevestig de toegangscode bij het vrijgeven" />
+  <string id="msg_screen_lock_passcode" src="Schermblokkering" />
+</stringset>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+  </stringtable>
+  <templatetable>
+    <template id="_bt_dialog_template" fast_open="1">
+      <dialog id="bt_dialog" style="_common_default_style_dialog" exclusive_list="base_frame,base_fill">
+        <layout_dialog size="760, 440" adjust="0, 0" children_adjust_x="3" children_adjust_y="3" layout_type="0" />
+        <plane id="base_frame" texture="_common_texture_dialog_frame">
+          <layout_hint adjust="1, 1" />
+        </plane>
+        <plane id="base_fill" style="_common_style_plane_dialog" texture="_common_texture_dialog_fill_white">
+          <layout_hint adjust="1, 1" />
+        </plane>
+        <plane id="menuitem_plane" style="_common_style_plane_transparent">
+          <layout_hint id="0xDA39A3EE" size="760, 440" adjust="2, 2" />
+          <box id="bt_dialog_box1" style="_common_default_style_dialog_box">
+            <layout_box pos="0, 32, 0" layout_type="1" max_size="660, 480, 0" space="20" />
+            <text id="bt_dialog_title" style="style_dialog_text">
+              <layout_hint pos="0, 0" size="660, 0, 0" adjust="0, 2, 0" />
+            </text>
+          </box>
+          <box id="bt_dialog_box2" style="_common_default_style_dialog_box">
+            <layout_box id="default" pos="0, -173" adjust="2, 2" children_adjust_y="1" children_align_x="0" layout_type="2" space="40" />
+            <button id="bt_dialog_button_cancel" style="_common_default_style_dialog_button" label="msg_cancel_vb">
+              <layout_hint id="default" size="314, 0" adjust="0, 2, 0" />
+            </button>
+            <button id="bt_dialog_button_ok" style="_common_default_style_dialog_button" label="msg_ok">
+              <layout_hint id="default" size="314, 0" adjust="0, 2, 0" />
+            </button>
+          </box>
+        </plane>
+      </dialog>
+    </template>
+    <template id="template_passkey_text_box">
+      <text_box id="bt_dialog_text_box" style="style_dialog_text_box">
+        <layout_hint pos="0, -30" size="662, 48" />
+      </text_box>
+    </template>
+    <template id="template_passkey_text_label">
+      <text id="bt_dialog_text_label" style="style_dialog_text_label">
+        <layout_hint pos="0, -30" size="662, 48" align="0, 0" adjust="2, 2" />
+      </text>
+    </template>
+    <template id="0xDFEA422B" fast_open="1">
+      <plane id="0xD593DAAC" style="style_plane_footer">
+        <layout_hint id="0xDA39A3EE" align="0, 2">
+          <resolution id="landscape" pos="0, -192" size="960, 160" />
+        </layout_hint>
+      </plane>
+    </template>
+    <template id="template_bt_guide_text" fast_open="1">
+      <text id="bt_guide_text" style="style_guide_text">
+        <layout_hint id="0xDA39A3EE" pos="0, 0" size="760, 0" align="0, 6" adjust="0, 2" />
+      </text>
+    </template>
+  </templatetable>
+  <styletable>
+    <style_box id="style_dialog_box" color="1, 1, 1, 0" />
+    <style_text id="style_dialog_text" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="0" align_y="1" font_size="26" line_pitch="40" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_text_box id="style_dialog_text_box" sound="_common_sound_text_box" left_margin="12" planeobj="planeobj" right_margin="12" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="0" align_y="1" font_size="26" line_pitch="40" text_align="0" word_wrap="1" />
+      <planeobj id="planeobj" texture0="_common_texture_text_box" />
+    </style_text_box>
+    <style_text id="style_dialog_text_label" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="0" align_y="1" font_size="26" line_pitch="50" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_text id="style_guide_text" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" align_y="1" font_size="20" line_pitch="30" word_wrap="1" />
+    </style_text>
+    <style_plane id="style_plane_footer" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="tex_header" />
+    </style_plane>
+  </styletable>
+  <texturetable>
+    <texture id="tex_icon_pc" type="texture/gim" src="texture/tex_icon_pc.gim" compress="on" />
+    <texture id="0xDBA1D01C" type="texture/gim" src="texture/0xDBA1D01C.gim" compress="on" />
+    <texture id="tex_icon_headset" type="texture/gim" src="texture/tex_icon_headset.gim" compress="on" />
+    <texture id="0x6DAAFE81" type="texture/gim" src="texture/0x6DAAFE81.gim" compress="on" />
+    <texture id="0xE8F9533A" type="texture/gim" src="texture/0xE8F9533A.gim" compress="on" />
+    <texture id="0x124945B2" type="texture/gim" src="texture/0x124945B2.gim" compress="on" />
+    <texture id="0x5C6CBBB2" type="texture/gim" src="texture/0x5C6CBBB2.gim" compress="on" />
+    <texture id="0xB637AD02" type="texture/gim" src="texture/0xB637AD02.gim" compress="on" />
+    <texture id="0x3AEC463E" type="texture/gim" src="texture/0x3AEC463E.gim" compress="on" />
+    <texture id="0xA6C087BD" type="texture/gim" src="texture/0xA6C087BD.gim" compress="on" />
+    <texture id="0x8C05C704" type="texture/gim" src="texture/0x8C05C704.gim" compress="on" />
+    <texture id="0xA4C6091A" type="texture/gim" src="texture/0xA4C6091A.gim" compress="on" />
+    <texture id="0xB03F173C" type="texture/gim" src="texture/0xB03F173C.gim" compress="on" />
+    <texture id="0x2B24D25B" type="texture/gim" src="texture/0x2B24D25B.gim" compress="on" />
+    <texture id="tex_header" type="texture/gim" src="texture/tex_header.gim" compress="on" div_mode="3x1" div_ratio_h="0.48" />
+  </texturetable>
+</resource>

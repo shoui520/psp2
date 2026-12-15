@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_assign_buttons" src="Tildeling af knapper" />
+  <string id="msg_assign_buttons_info" src="Indstiller systemets knapper til at bruges ligesom den trådløse controller til PS3™-systemet." />
+  <string id="msg_assign_buttons_type1_info" src="Du kan bruge systemets knapper på samme måde som knapperne på den trådløse controller til PS3™-systemet." />
+  <string id="msg_assign_buttons_type2_info" src="Du kan bruge systemets knapper på samme måde som knapperne på den trådløse controller til PS3™-systemet. Du kan også bruge kombinationerne vist her." />
+  <string id="msg_assign_buttons_type3_info" src="Du kan bruge systemets knapper på samme måde som knapperne på den trådløse controller til PS3™-systemet. Du kan også bruge din bagside-touchpad i stedet for L2/R2/L3/R3-knapperne." />
+  <string id="msg_back" src="Tilbage" />
+  <string id="msg_cancel_vb" src="Afbryd" />
+  <string id="msg_change_connected_ps3" src="Skift forbundet PS3™-system" />
+  <string id="msg_connect_via_internet" src="Opret forbindelse via internet" />
+  <string id="msg_connect_via_private_network" src="Opret forbindelse via privat netværk" />
+  <string id="msg_do_not_display_again" src="Vis ikke igen" />
+  <string id="msg_error_connection_ps3_another_device" src="Kunne ikke oprette forbindelse til PS3™-systemet.&#xA;En anden enhed er forbundet til PS3™-systemet ved hjælp af Remote Play." />
+  <string id="msg_error_connection_ps3_remoteplay" src="Kunne ikke oprette forbindelse til PS3™-systemet.&#xA;Kontroller at du har valgt [Netværk] &gt; [Remote Play] på dit PS3™-system." />
+  <string id="msg_error_connection_ps3_signin" src="Kunne ikke oprette forbindelse til PS3™-systemet.&#xA;Kontroller at du er logget ind til PlayStation™Network på dit PS3™-system ved hjælp af den konto, der er knyttet til dette system." />
+  <string id="msg_error_connection_ps3_signin_remoteplay" src="Kunne ikke oprette forbindelse til PS3™-systemet.&#xA;Kontroller at du er logget ind til PlayStation™Network på dit PS3™-system ved hjælp af den konto, der er knyttet til dette system, og at du har valgt [Netværk] &gt; [Remote Play] på dit PS3™-system." />
+  <string id="msg_error_ps3_connect_timeout" src="Kunne ikke forbinde til PS3™-systemet indenfor tidsgrænsen." />
+  <string id="msg_error_ps3_no_registration" src="Dette system er ikke registreret på PS3™-systemet, som du ønsker at forbinde til.&#xA;Registrer systemet med PS3™-systemet igen under [Indstillinger] &gt; [Skift forbundet PS3™-system]." />
+  <string id="0x7909D710" src="Kunne ikke registrere dette system.&#xA;Det maksimale antal enheder, der kan registreres på PS3™-systemet, er blevet nået." />
+  <string id="0x6FE8747C" src="Kunne ikke registrere dette system.&#xA;Gå til [Indstillinger] &gt; [Remote Play indstillinger] &gt; [Registrer enhed] på dit PS3™-system, kontroller at du har valgt [PS Vita-system], og indtast derefter det korrekte nummer." />
+  <string id="msg_error_remoteplay_terminated_ps3" src="Remote Play forbindelsen blev afbrudt fra PS3™-systemet." />
+  <string id="msg_error_update_ps3" src="Du skal opdatere systemsoftwaren til PS3™-systemet." />
+  <string id="msg_image_quality" src="Billedkvalitet" />
+  <string id="msg_image_quality_info" src="Indstiller billedkvaliteten. Hvis du øger billedkvaliteten, kan det ske at audio/video kommer til at hakke i visse netværksmiljøer." />
+  <string id="msg_minus1" src="-1" />
+  <string id="msg_next" src="Næste" />
+  <string id="msg_no" src="Nej" />
+  <string id="msg_nrml" src="Normal" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_plus1" src="+1" />
+  <string id="msg_register_vb" src="Registrer" />
+  <string id="msg_registered_remoteplay_preparation_private" src="Registreringen er udført.&#xA;&#xA;Inden du starter Remote Play, skal du vælge [Netværk] &gt; [Remote Play] på dit PS3™-system." />
+  <string id="0x422319B9" src="Registreret på:" />
+  <string id="msg_registering" src="Registrerer...&#xA;Vent venligst." />
+  <string id="msg_remoteplay_connection_method_select" src="Vælg hvordan du ønsker at oprette forbindelse til Remote Play." />
+  <string id="msg_remoteplay_enter_number" src="For at registrere skal du indtaste tallet, der vises på dit PS3™-systems skærm i følgende felt." />
+  <string id="0x82475C8B" src="Remote Play er en funktion, der gør det muligt at bruge dit PS3™-system fra en fjern placering ved hjælp af dette system." />
+  <string id="msg_remoteplay_need_registration_ps3_preperation" src="Du skal først registrere dette system med PS3™-systemet.&#xA;På PS3™-systemet, gå til [Indstillinger] &gt; [Remote Play indstillinger] &gt; [Registrer enhed], og vælg derefter [PS Vita-system]." />
+  <string id="0x96381593" src="Du skal bruge dette systems knapper under Remote Play." />
+  <string id="msg_remoteplay_preparation_internet" src="For at bruge Remote Play, skal du logge ind til PlayStation™Network på dit PS3™-system ved hjælp af den konto, der er knyttet til dette system.&#xA;Derudover skal du vælge [Netværk] &gt; [Remote Play] på dit PS3™-system.&#xA;&#xA;Hvis [Indstillinger] &gt; [Remote Play indstillinger] &gt; [Remote Start] er sat på [Aktivér] på dit PS3™-system, kan en forbindelse oprettes, selv hvis dit PS3™-system er slukket." />
+  <string id="msg_remoteplay_preparation_private" src="For at bruge Remote Play, skal du vælge [Netværk] &gt; [Remote Play] på dit PS3™-system.&#xA;&#xA;Hvis [Indstillinger] &gt; [Remote Play indstillinger] &gt; [Remote Start] er sat på [Aktivér] på dit PS3™-system, kan systemet oprette en forbindelse, selv hvis PS3™-systemet er slukket." />
+  <string id="msg_remoteplay_ps3_preparation_overwrite" src="På PS3™-systemet som du ønsker at oprette forbindelse til, skal du gå til [Indstillinger] &gt; [Remote Play indstillinger] &gt; [Registrer enhed], og derefter vælge [PS Vita-system]." />
+  <string id="0x92C46A49" src="Denne knap fungerer på samme måde som PS-knappen på den trådløse controller til PS3™-systemet." />
+  <string id="msg_restore_application_settings_conf" src="Indstillingerne for dette program bliver ændrede til standardværdier.&#xA;Er du sikker på, at du ønsker at fortsætte?" />
+  <string id="msg_restore_application_settings_info" src="Hvis du gendanner indstillinger, bliver indstillingerne for dette program ændrede til standardværdier." />
+  <string id="msg_restore_settings" src="Gendan indstillinger" />
+  <string id="msg_restore_system" src="Gendan systemet" />
+  <string id="msg_restore_system_info" src="Hvis du gendanner systemet, bliver indstillingerne gendannede til standardværdier og alle data i systemlageret bliver slettede." />
+  <string id="msg_restore_vb" src="Gendan" />
+  <string id="msg_restored" src="Gendanning udført." />
+  <string id="msg_settings" src="Indstillinger" />
+  <string id="msg_system_system_software_update_required" src="Du skal opdatere systemsoftwaren til systemet." />
+  <string id="msg_type" src="Type" />
+  <string id="msg_update_system_software" src="Opdater systemsoftware" />
+  <string id="msg_wait" src="Vent venligst..." />
+  <string id="msg_yes" src="Ja" />
+</stringset>

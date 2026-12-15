@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x96DA3F40" src="Om PlayStation®Plus" />
+  <string id="msg_activities" src="Aktiviteter" />
+  <string id="0x0F573462" src="har köpt &quot;%1&quot; från PlayStation®Store." />
+  <string id="0xCFF033DD" src="har vunnit en platinatrophy i &quot;%1&quot;!" />
+  <string id="0xC5CA08B9" src="har vunnit en trophy i &quot;%1&quot;!" />
+  <string id="0x86001C94" src="Gilla" />
+  <string id="0x3B7FB379" src="%1 gillar detta." />
+  <string id="0x93748B2C" src="%1 och %2 gillar detta." />
+  <string id="0x26E19230" src="%1 personer gillar detta." />
+  <string id="0xF3046794" src="spelar &quot;%1&quot; för första gången." />
+  <string id="0x272A5FCD" src="har förbeställt &quot;%1&quot; på PlayStation®Store." />
+  <string id="0x12194889" src="har förbeställt &quot;%1&quot; till rabatterat pris via PlayStation®Plus." />
+  <string id="0x0B682F67" src="har förbeställt &quot;%1&quot;, tillgängligt exklusivt via PlayStation®Plus." />
+  <string id="0x93A35CCD" src="har köpt &quot;%1&quot; till rabatterat pris via PlayStation®Plus." />
+  <string id="0x39B84BCB" src="har köpt &quot;%1&quot;, tillgängligt exklusivt via PlayStation®Plus." />
+  <string id="0xBDEE67BA" src="har givit &quot;%1&quot; betyget 1 stjärna på PlayStation®Store." />
+  <string id="0x65771825" src="har givit &quot;%1&quot; betyget %2 stjärnor på PlayStation®Store." />
+  <string id="0x9553B3F9" src="har fått &quot;%1&quot; från PlayStation®Store gratis." />
+  <string id="0x9194BFEB" src="har fått &quot;%1&quot; från PlayStation®Plus som en medlemsförmån." />
+  <string id="0xD84B37B5" src="har fått &quot;%1&quot;, tillgängligt exklusivt via PlayStation®Plus." />
+  <string id="msg_apply_all" src="Använd för alla" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Batterinivån är låg.&#xA;Anslut AC-adaptern." />
+  <string id="0x47E9FB6A" src="Den här sidan använder platsdata.&#xA;Vill du fortsätta?" />
+  <string id="msg_bullet" src="・" />
+  <string id="msg_cancel_vb" src="Avbryt" />
+  <string id="msg_certificate" src="Certifikat" />
+  <string id="0x45285D4B" src="Kommentarer %1" />
+  <string id="0x38C3968C" src="Bekräfta" />
+  <string id="0x9DCC19EB" src="Anslut till PC" />
+  <string id="msg_connecting_wait" src="Ansluter...&#xA;Vänta." />
+  <string id="msg_copy_vb" src="Kopiera" />
+  <string id="msg_cut_vb" src="Klipp ut" />
+  <string id="msg_ddmm_april" src="april" />
+  <string id="msg_ddmm_august" src="augusti" />
+  <string id="msg_ddmm_dd_variable" src="%1" />
+  <string id="msg_ddmm_december" src="december" />
+  <string id="msg_ddmm_february" src="februari" />
+  <string id="msg_ddmm_january" src="januari" />
+  <string id="msg_ddmm_july" src="juli" />
+  <string id="msg_ddmm_june" src="juni" />
+  <string id="msg_ddmm_march" src="mars" />
+  <string id="msg_ddmm_may" src="maj" />
+  <string id="msg_ddmm_november" src="november" />
+  <string id="msg_ddmm_october" src="oktober" />
+  <string id="msg_ddmm_september" src="september" />
+  <string id="msg_delete" src="Radera" />
+  <string id="0xAE6156BD" src="Den här aktiviteten kommer att raderas." />
+  <string id="0xA4D8B748" src="Den här kommentaren kommer att raderas." />
+  <string id="msg_display_certificate" src="Visa certifikat" />
+  <string id="msg_do_not_copy" src="Kopiera inte" />
+  <string id="0x306C5B4A" src="Du kan även ladda ned Innehållshanterarassistenten från följande webbplats:" />
+  <string id="0x073045E0" src="har vunnit en platinatrophy från PlayStation™Network i &quot;%1&quot;!" />
+  <string id="0xF5F2E472" src="har vunnit %2 trophies från PlayStation™Network i &quot;%1&quot;!" />
+  <string id="0x084C2F87" src="har vunnit en trophy från PlayStation™Network i &quot;%1&quot;!" />
+  <string id="0x49E0F3AD" src="Vill du aktivera de pluginprogram som den här sidan använder?" />
+  <string id="0xBB3E6D51" src="Gå till hemskärmen och välj [Inställningar] &gt; [PlayStation™Network] &gt; [Systemaktivering] och aktivera sedan det här systemet." />
+  <string id="0x1CC9D5B2" src="Den här aktiviteten finns inte längre." />
+  <string id="0xA9FEC161" src="[Flygplansläge] är aktiverat." />
+  <string id="0x6FF4BFE4" src="Tillgång till PlayStation™Network från det här kontot har blockerats eller tillfälligt stängts av." />
+  <string id="0x391BA5FA" src="Tillgång till PlayStation™Network från det här systemet har blockerats eller tillfälligt stängts av." />
+  <string id="0xFD293287" src="Sidans säkerhet kunde inte bekräftas.&#xA;CN-namnet på certifikatet från servern överensstämmer inte med värdnamnet.&#xA;&#xA;Vill du visa sidan ändå?" />
+  <string id="0xEABDF968" src="Sidans säkerhet kunde inte bekräftas.&#xA;&#xA;Vill du visa sidan ändå?" />
+  <string id="0x482464CD" src="Sidans säkerhet kunde inte bekräftas.&#xA;Certifikatet från servern är ogiltigt.&#xA;&#xA;Vill du visa sidan ändå?" />
+  <string id="0xEED49A5B" src="Sidans säkerhet kunde inte bekräftas.&#xA;Det här systemet har inte det CA-rotcertifikat som servern tillhandahöll.&#xA;&#xA;Vill du visa sidan ändå?" />
+  <string id="0x279C428D" src="Sidans säkerhet kunde inte bekräftas.&#xA;Certifikatet från servern har gått ut eller har inte börjat gälla ännu.&#xA;&#xA;Vill du visa sidan ändå?" />
+  <string id="msg_error_connect_device" src="Kunde inte ansluta till enheten." />
+  <string id="0x4ECF42BA" src="[Anslut till Internet] är avstängt." />
+  <string id="0xEF8264A0" src="Kunde inte ansluta till PC:n.&#xA;Det här systemets databas skapas på PC:n." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Kunde inte ansluta till PC:n.&#xA;Kontrollera att Innehållshanterarassistenten körs på PC:n.&#xA;Om Innehållshanterarassistenten körs visas en ikon i notisfältet." />
+  <string id="msg_error_connect_ps3" src="Kunde inte ansluta till PS3™-systemet." />
+  <string id="msg_error_connect_server" src="Kunde inte ansluta till servern." />
+  <string id="0x139C1684" src="Kunde inte ansluta till servern.&#xA;Ett DNS-fel har inträffat." />
+  <string id="0xF529C1FD" src="Kunde inte ansluta till servern eller enheten." />
+  <string id="msg_error_connection_server_disconnect" src="Anslutningen till servern har kopplats från." />
+  <string id="0x56911DD9" src="Anslutningen till servern eller enheten har kopplats från." />
+  <string id="msg_error_continue_file_corrupted" src="Filen är skadad. Du kan inte fortsätta använda applikationen.&#xA;Stäng applikationen." />
+  <string id="msg_error_data_corrupted" src="Data är skadade." />
+  <string id="msg_error_database_corrupted_restart_system" src="Databasen är skadad.&#xA;Det här systemet startar om." />
+  <string id="msg_error_database_corrupted_restart_system_guide" src="Databasen är skadad.&#xA;Starta om det här systemet." />
+  <string id="0x439A4511" src="Det går inte att använda en DNS-server.&#xA;Ingen DNS-server har konfigurerats. Om du valde [Manuell] under [Inställningar för IP-adress] eller [DNS-inställningar] när du konfigurerade Internet-anslutningen för det här systemet kontrollerar du att [Primär DNS] och [Sekundär DNS] har angetts korrekt. I annat fall kanske systemet inte har hämtat någon IP-adress än." />
+  <string id="0x95A908A1" src="Det går inte att använda en DNS-server.&#xA;DNS-servern svarade inte inom tidsgränsen. Om du valde [Manuell] under [Inställningar för IP-adress] eller [DNS-inställningar] när du konfigurerade Internet-anslutningen för det här systemet kontrollerar du att [Primär DNS] och [Sekundär DNS] har angetts korrekt." />
+  <string id="msg_error_download" src="Kunde inte ladda ned." />
+  <string id="0x65E8C179" src="Ett allvarligt fel har uppstått.&#xA;Kontakta teknisk support om du vill ha hjälp." />
+  <string id="0x42D4C19B" src="Du måste logga in på PlayStation™Network för att använda den här funktionen." />
+  <string id="msg_error_file_corrupted" src="Filen är skadad." />
+  <string id="msg_error_internet_connection" src="Kunde inte ansluta till Internet." />
+  <string id="0x94802D34" src="Kunde inte ansluta till Internet.&#xA;Systemet är anslutet i ad hoc-läge." />
+  <string id="msg_error_javascript" src="Ett JavaScript-fel har inträffat." />
+  <string id="0x88A7E424" src="Kunde inte ladda filen." />
+  <string id="0x963BE1C9" src="Kunde inte laddas." />
+  <string id="0xC1DCF0FA" src="Du måste acceptera Tjänstevillkoren / Användaravtalet och Sekretesspolicyn på nytt för att logga in." />
+  <string id="msg_error_need_tosua_subaccount" src="Du måste be ägaren av det associerade huvudkontot hjälpa dig logga in.&#xA;&#xA;＜Till föräldern eller vårdnadshavaren＞&#xA;För att ägaren till underkontot ska kunna logga in måste du acceptera Tjänstevillkor / Användaravtal och Sekretesspolicy igen med användning av ditt huvudkonto." />
+  <string id="msg_error_network_connection" src="Kunde inte ansluta till nätverket." />
+  <string id="msg_error_occurred" src="Ett fel har inträffat." />
+  <string id="0x62DB7093" src="Ett fel har inträffat.&#xA;Stäng och starta om applikationen." />
+  <string id="msg_error_pc_disconnected" src="PC:n har kopplats ifrån." />
+  <string id="msg_error_ps3_disconnected" src="PS3™-systemet har kopplats ifrån." />
+  <string id="0x7EBE508C" src="Avsluta all programvara som du kör på PS3™-systemet." />
+  <string id="msg_error_psn_busy" src="PlayStation™Network är upptaget." />
+  <string id="msg_error_psn_closed" src="PlayStation™Network är inte längre tillgängligt." />
+  <string id="msg_error_psn_connect_timeout" src="Kunde inte ansluta till PlayStation™Network inom tidsgränsen." />
+  <string id="msg_error_psn_maintenance" src="PlayStation™Network underhålls för närvarande." />
+  <string id="0x5A036228" src="Kunde inte spara filen." />
+  <string id="msg_error_server_connect_timeout" src="Kunde inte ansluta till servern inom tidsgränsen." />
+  <string id="msg_error_server_maintenance" src="Servern är inte tillgänglig på grund av underhåll." />
+  <string id="0xA5412FDD" src="Kunde inte ansluta till servern eller enheten inom tidsgränsen." />
+  <string id="0xAFAAB7E2" src="Du måste logga in med kontot som är länkat till det här systemet." />
+  <string id="0xDF801FBC" src="Kunde inte kommunicera via SSL." />
+  <string id="0xF91B07B7" src="Det har inträffat ett allvarligt fel i systemprogramvaran.&#xA;Det här systemet startar om." />
+  <string id="msg_error_this_operation_not_available_currently" src="Den här åtgärden är inte tillgänglig för närvarande." />
+  <string id="msg_error_this_operation_unavailable_subaccount" src="Du kan inte utföra den här åtgärden med ditt konto (underkonto)." />
+  <string id="msg_error_this_service_busy" src="Denna tjänst är upptagen." />
+  <string id="msg_error_this_service_closed" src="Den här tjänsten är inte längre tillgänglig." />
+  <string id="msg_error_this_service_maintenance" src="Denna tjänst underhålls för närvarande." />
+  <string id="msg_error_this_service_unavailable_subaccount" src="Du kan inte använda den här tjänsten med ditt konto (underkonto)." />
+  <string id="msg_error_this_service_unavailable_your_country" src="Denna tjänst är inte tillgänglig i ditt land/din region." />
+  <string id="0x7D59BF0C" src="Det gick inte att ansluta till servern.&#xA;Du har anslutit till den för många gånger, och åtkomsten begränsas därför. Försök igen senare." />
+  <string id="0x3893A86A" src="Du är inte inloggad på PlayStation™Network." />
+  <string id="0xC5199337" src="Ditt konto får inte använda aktivitetsfunktionen." />
+  <string id="0xC85BE980" src="Den här funktionen är endast tillgänglig för PlayStation®Plus-medlemmar.&#xA;&#xA;Prenumerera på PlayStation®Plus för att dra nytta av de många förmånerna som följer med medlemskap." />
+  <string id="msg_error_while_network_connection" src="Nätverksanslutningen har kopplats från." />
+  <string id="0x2657A2DC" src="Anslutningen till PlayStation™Network har kopplats från." />
+  <string id="0xFD709328" src="[Wi-Fi] är avstängt." />
+  <string id="msg_error_wrong_signin_id_pw" src="Inloggnings-ID eller lösenord är felaktigt.&#xA;&#xA;Om 2-stegsverifiering är aktiverat måste du ange ett lösenord för enhetskonfiguration i fältet [Lösenord]. Kontrollera om du har fått ett SMS om ditt Sony Entertainment Network-konto på mobilen." />
+  <string id="msg_expired" src="Utlöpt" />
+  <string id="msg_expires" src="Utlöper" />
+  <string id="0x048E6010" src="Kunde inte logga in på Facebook." />
+  <string id="msg_forgot_your_pw" src="Har du glömt ditt lösenord?" />
+  <string id="msg_friday" src="fredag" />
+  <string id="0x2BD3B846" src="Gå till PlayStation®Store" />
+  <string id="0xD89D9FDF" src="Dolda trophies: %1" />
+  <string id="msg_hidden_trophy" src="Dold trophy" />
+  <string id="0xE07E110A" src="Installera Innehållshanterarassistenten" />
+  <string id="0xB8ED3566" src="Installera Innehållshanterarassistenten på din PC.&#xA;Du kan ladda ned Innehållshanterarassistenten från följande webbplats." />
+  <string id="0xBB8E69D5" src="Slutför installationen av Innehållshanterarassistenten på din PC." />
+  <string id="msg_issued" src="Utfärdat den" />
+  <string id="msg_issued_by" src="Utfärdat av" />
+  <string id="msg_issued_to" src="Utfärdat till" />
+  <string id="0x3399C6FF" src="Den nya sidan öppnas i ett nytt fönster.&#xA;Vill du fortsätta?" />
+  <string id="0x7D0776AD" src="Laddar..." />
+  <string id="msg_mmdd_april" src="April" />
+  <string id="msg_mmdd_august" src="Augusti" />
+  <string id="msg_mmdd_dd_variable" src="%1" />
+  <string id="msg_mmdd_december" src="December" />
+  <string id="msg_mmdd_february" src="Februari" />
+  <string id="msg_mmdd_january" src="Januari" />
+  <string id="msg_mmdd_july" src="Juli" />
+  <string id="msg_mmdd_june" src="Juni" />
+  <string id="msg_mmdd_march" src="Mars" />
+  <string id="msg_mmdd_may" src="Maj" />
+  <string id="msg_mmdd_november" src="November" />
+  <string id="msg_mmdd_october" src="Oktober" />
+  <string id="msg_mmdd_september" src="September" />
+  <string id="msg_monday" src="måndag" />
+  <string id="msg_more" src="Mer" />
+  <string id="msg_no" src="Nej" />
+  <string id="msg_no_activities" src="Inga aktiviteter ännu." />
+  <string id="0xEEA137F3" src="Kan inte hitta &quot;%1&quot;.&#xA;Vill du leta på PlayStation®Store?" />
+  <string id="msg_not_connected_no_ap" src="Inte ansluten.&#xA;Du måste välja eller spara en åtkomstpunkt." />
+  <string id="msg_notification_mobile_network_feature_disabled_guide" src="Funktionen i det mobila nätverket kan avaktiveras när den här applikationen används." />
+  <string id="msg_notification_network_features_disabled_guide" src="Nätverksfunktionerna kan avaktiveras när den här applikationen används." />
+  <string id="msg_ok" src="OK" />
+  <string id="0x0989E4AB" src="1 timme sedan" />
+  <string id="0x93D80BE7" src="1 minut sedan" />
+  <string id="msg_overwrite_save" src="Skriv över" />
+  <string id="msg_paste_vb" src="Klistra in" />
+  <string id="0xE027C6B3" src="Avsluta all programvara som du kör på PS3™-systemet." />
+  <string id="0xEF8B3350" src="Ditt lösenord är inte giltigt längre.&#xA;Du måste ändra ditt lösenord." />
+  <string id="msg_pw" src="Lösenord" />
+  <string id="0x29A8044E" src="Du omdirigeras till en icke krypterad sida.&#xA;Vill du fortsätta?" />
+  <string id="0xBC69061A" src="Uppgifterna du angav måste skickas på nytt för att visa sidan.&#xA;Vill du fortsätta?" />
+  <string id="msg_saturday" src="lördag" />
+  <string id="msg_save_new" src="Spara ny" />
+  <string id="msg_select_all" src="Välj alla" />
+  <string id="0x7D946C1F" src="När installationen har slutförts väljer du [Anslut till PC]." />
+  <string id="msg_select_vb" src="Markera" />
+  <string id="msg_send_vb" src="Skicka" />
+  <string id="msg_sending" src="Skickar..." />
+  <string id="msg_serial_number" src="Serienummer" />
+  <string id="msg_signed_out_psn" src="Du har loggat ut från PlayStation™Network." />
+  <string id="msg_signup" src="Anmäl dig" />
+  <string id="msg_solution_check_isp" src="Kontakta din Internetleverantör för att kontrollera status för din Internet-anslutning." />
+  <string id="msg_solution_check_psn_status" src="Om du har problem med att ansluta till PlayStation™Network kontrollerar du status för PlayStation™Network på Sony Interactive Entertainments webbplats för din region." />
+  <string id="msg_solution_check_server_status" src="Om du har problem med att ansluta till en server utanför PlayStation™Network kontrollerar du status för den servern." />
+  <string id="msg_solution_download_content_again" src="Du måste ladda ned applikationen på nytt via [Nedladdningslista] i [PS Store]." />
+  <string id="msg_solution_restart_ap" src="Starta om din åtkomstpunkt (trådlös LAN-router)." />
+  <string id="msg_solution_restart_system" src="Starta om det här systemet." />
+  <string id="msg_solution_restore_ap" src="Återställ din åtkomstpunkt och gå sedan till hemskärmen och välj [Inställningar] &gt; [Nätverk] &gt; [Wi-Fi-inställningar] för att ansluta till åtkomstpunkten på nytt. Mer information finns i bruksanvisningen för åtkomstpunkten." />
+  <string id="0xEF8F2AD5" src="Återställ din åtkomstpunkt och gå sedan till hemskärmen och välj [Inställningar] &gt; [Nätverk] &gt; [Inställningar för Internet-anslutning] för att ansluta till åtkomstpunkten på nytt. Mer information finns i bruksanvisningen för åtkomstpunkten." />
+  <string id="msg_solution_try_connection_test" src="Gå till hemskärmen och välj [Inställningar] &gt; [Nätverk] &gt; [Test av Internet-anslutning] för att kontrollera status för din Internet-anslutning." />
+  <string id="msg_solution_update_ap" src="Uppdatera åtkomstpunktens fasta programvara till den senaste versionen. Mer information finns i bruksanvisningen för åtkomstpunkten." />
+  <string id="0x970B3DDE" src="Kontrollera att Innehållshanterarassistenten körs.&#xA;Om Innehållshanterarassistenten körs visas en ikon i notisfältet." />
+  <string id="0xD5914D6C" src="Stoppa JavaScript på den här sidan" />
+  <string id="0xB155EB5E" src="Sluta gilla" />
+  <string id="0x5B1457AD" src="Anmäl" />
+  <string id="0x0D47D642" src="Börja prenumerera på PlayStation®Plus" />
+  <string id="msg_suggested_actions" src="Rekommenderade åtgärder" />
+  <string id="msg_suggested_actions_pc" src="Rekommenderade åtgärder (PC)" />
+  <string id="msg_suggested_actions_ps3" src="Rekommenderade åtgärder (PS3™-system)" />
+  <string id="msg_sunday" src="söndag" />
+  <string id="msg_system_software_update_required" src="Du måste uppdatera systemprogramvaran." />
+  <string id="msg_system_system_software_update_required" src="Du måste uppdatera det här systemets systemprogramvara." />
+  <string id="msg_thursday" src="torsdag" />
+  <string id="0xB6398A70" src="Brons" />
+  <string id="0x783FEE2E" src="Guld" />
+  <string id="0x73394904" src="Platina" />
+  <string id="0x9E13A191" src="Silver" />
+  <string id="msg_try_followings" src="Försök med följande." />
+  <string id="0xEEE47B91" src="Installera Innehållshanterarassistenten på din PC.&#xA;När du väljer [Installera Innehållshanterarassistenten] startar installationen på din PC." />
+  <string id="msg_tuesday" src="tisdag" />
+  <string id="0x70B7CB99" src="Gå till hemskärmen på det här systemet, välj [Inställningar] &gt; [System] och stäng av alternativet [USB-laddning]." />
+  <string id="0x546D7C0E" src="Uppdatera Innehållshanterarassistenten på din PC." />
+  <string id="0x54B013F8" src="Uppdatera systemprogramvaran för PS3™-systemet." />
+  <string id="msg_update_system_software" src="Uppdatera systemprogramvaran" />
+  <string id="msg_user_name" src="Användarnamn" />
+  <string id="msg_variable_days" src="%1 dagar" />
+  <string id="msg_variable_days_ago" src="%1 dagar sedan" />
+  <string id="msg_variable_hours_ago" src="%1 timmar sedan" />
+  <string id="msg_variable_minutes_ago" src="%1 minuter sedan" />
+  <string id="msg_variable_months_ago" src="%1 månader sedan" />
+  <string id="msg_variable_percent" src="%1%%" />
+  <string id="0xE46189C1" src="%1" />
+  <string id="msg_wait" src="Vänta..." />
+  <string id="msg_wednesday" src="onsdag" />
+  <string id="msg_wifi_connection_required_application" src="Du måste använda Wi-Fi för att använda den här applikationen." />
+  <string id="msg_wifi_connection_required_operation" src="Du måste använda Wi-Fi för att göra detta." />
+  <string id="msg_write_comment" src="Skriv kommentar" />
+  <string id="msg_yes" src="Ja" />
+</stringset>

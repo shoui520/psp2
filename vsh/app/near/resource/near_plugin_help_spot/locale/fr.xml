@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Aide" />
+  <string id="0x06E91980" src="Joueurs ne partageant pas leur ID en ligne" />
+  <string id="0xF94F303E" src="Signe &quot;!&quot;" />
+  <string id="msg_near_game_icon" src="Icône du jeu" />
+  <string id="0x7621E389" src="Icône Éléments" />
+  <string id="msg_near_heart_mark" src="Signe &quot;coeur&quot;" />
+  <string id="0x3E2E7D86" src="Les utilisateurs ne partageant pas leur ID en ligne." />
+  <string id="0x8E508330" src="S'affiche à côté des jeux découverts pour la première fois." />
+  <string id="0x8C7F9F1E" src="S'affiche à côté des éléments découverts pour la première fois." />
+  <string id="0x79CB3FA4" src="Cliquez pour voir l'écran Avis des joueurs." />
+  <string id="0x6191C5C1" src="S'affiche à côté des jeux à l'indice d'attrait élevé." />
+  <string id="0xE17E1C81" src="Cliquez pour voir l'écran du classement local." />
+  <string id="0x334C0846" src="Cliquez pour voir la liste des jeux auxquels vous avez joué récemment." />
+  <string id="0xC8B9D48E" src="Vous permet de voir les utilisateurs de &quot;near&quot; et les éléments à proximité." />
+  <string id="0x4E1BE289" src="S'affiche à côté des jeux ayant gagné de nombreux joueurs." />
+  <string id="0xC6696A9F" src="Cliquez pour voir la liste des jeux auxquels vous avez le plus joué récemment." />
+  <string id="0x9811BF6D" src="Si vous ne partagez pas votre ID en ligne, vous ne pourrez pas voir les informations des autres utilisateurs sur le Radar. &#xA;Vous ne pourrez pas non plus découvrir d'éléments de jeu." />
+  <string id="msg_near_local_chart_button" src="Icône du classement local" />
+  <string id="0x666FBEF1" src="Joueurs partageant leur ID en ligne" />
+  <string id="0x33D08FCA" src="Radar" />
+  <string id="0x243F4F8D" src="Signe &quot;haut&quot;" />
+  <string id="0x96EDB0AE" src="Vous" />
+  <string id="0x9BC2C343" src="Vous (si vous ne partagez pas votre ID en ligne)" />
+</stringset>

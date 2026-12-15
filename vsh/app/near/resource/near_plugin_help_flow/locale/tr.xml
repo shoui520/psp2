@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Yardım" />
+  <string id="0x9FC7D639" src="Otomatik Ayak İzleri" />
+  <string id="0xF94F303E" src="&quot;!&quot; İşareti" />
+  <string id="msg_near_game_icon" src="Oyun İkonu" />
+  <string id="0xB11B9144" src="Oyun Eşyası Butonu" />
+  <string id="0x7621E389" src="Oyun Eşyaları İkonu" />
+  <string id="msg_near_heart_mark" src="Kalp İşareti" />
+  <string id="0x09EAAE21" src="&quot;near&quot;ın konumunu otomatik olarak kaydettiği yerleri gösterir." />
+  <string id="0x8E508330" src="İlk kez keşfettiğin oyunların yanında görüntülenir." />
+  <string id="0x8C7F9F1E" src="İlk kez keşfettiğin Oyun Eşyaları'nın yanında görüntülenir." />
+  <string id="0x0EB792C9" src="&quot;near&quot; ile bulduğun Oyun Eşyaları'nı görmek için dokun." />
+  <string id="0x6191C5C1" src="Yüksek Cazibe Seviyesi'ne sahip oyunların yanında görüntülenir." />
+  <string id="0x24D1A775" src=" güncelleme butonuna bastığın yerler." />
+  <string id="0x677DB0D7" src="O konumda karşılaşılan insan sayısını görüntüler." />
+  <string id="0x8559D2E7" src="Yolda Çizelge ekranını görmek için tıkla." />
+  <string id="0xF2362BCD" src="Etrafı gezerken &quot;near&quot; tarafından keşfedilmiş veriye göz at." />
+  <string id="0x4E1BE289" src="Oyuncu sayısı önemli ölçüde artmış oyunların yanında görüntülenir." />
+  <string id="0x24CECAFC" src="Bu butona dokunmak şu anki konumun ve bulunduğun yerlerin tamamı hakkında sunucuya veri yüklemeni sağlayacak ve tüm &quot;near&quot; ekranlarını güncelleyecek.&#xA;Aynı zamanda tüm Oyun Eşyaları'nın yüklenmesini ve yakındaki Oyun Eşyaları'nın keşfedilmesini sağlayacak." />
+  <string id="0xF7D9AEB1" src=" güncelleme butonuna bastığın yerler." />
+  <string id="0xF4702391" src="Manuel Ayak İzleri" />
+  <string id="0x1BE5079B" src=" Güncelleme Butonu" />
+  <string id="0x2BBEEA28" src="Karşılaşılan İnsan Sayısı" />
+  <string id="msg_near_out_and_about_chart_button" src="Yolda Çizelge Butonu" />
+  <string id="0x4FD70370" src="Yolda Geçmişi" />
+  <string id="0x243F4F8D" src="Yukarı İşareti" />
+  <string id="0x238C49E4" src="Güncelleme Damgası" />
+</stringset>

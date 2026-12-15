@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="msg_ap_password_enter" src="액세스 포인트의 비밀번호를 입력해 주십시오." />
+  <string id="msg_connect_internet_conf" src="인터넷에 접속하면 애드혹 모드에서의 접속이 끊어집니다.&#xA;계속하시겠습니까?" />
+  <string id="0x25D12C74" src="LAN 케이블을 본 기기에 연결해 주십시오." />
+  <string id="msg_connecting" src="접속중입니다... (%1)" />
+  <string id="0xB653A742" src="액세스 포인트에 접속하지 못했습니다.&#xA;보안 방식이 틀렸을 가능성이 있습니다." />
+  <string id="0x27E1BF18" src="시간 내에 액세스 포인트에 접속하지 못했습니다." />
+  <string id="0x5D325893" src="액세스 포인트에 접속하지 못했습니다.&#xA;액세스 포인트의 전파가 약할 가능성이 있습니다." />
+  <string id="0x52D3CD67" src="액세스 포인트에 접속하지 못했습니다.&#xA;WPA 비밀번호가 틀렸을 가능성이 있습니다." />
+  <string id="0x86672A8D" src="액세스 포인트는 본 기기에 %1 개까지만 등록할 수 있습니다." />
+  <string id="0x52FBEA92" src="DHCP 서버와 통신하지 못했습니다." />
+  <string id="0xEB96F41C" src="입력된 내용이 바르지 않습니다.&#xA;비밀번호는 16 진수(0~9, a~f, A~F)를 이용한 10 글자 혹은 26 글자, 또는 ASCII 문자(영문자, 숫자, 기호)를 이용한 5 글자 혹은 13글자입니다." />
+  <string id="0xC3E0306A" src="입력된 내용이 바르지 않습니다.&#xA;비밀번호는 16 진수(0~9, a~f, A~F)를 이용한 64글자, 또는 ASCII 문자(영문자, 숫자, 기호)를 이용한 8~63 글자입니다." />
+  <string id="msg_error_invalid_character" src="사용할 수 없는 문자가 입력되었습니다." />
+  <string id="0x10F96F60" src="액세스 포인트가 검색되지 않습니다.&#xA;액세스 포인트의 전파가 약하거나 SSID가 틀렸을 가능성이 있습니다." />
+  <string id="0x50C42E45" src="PPPoE 서버와 통신하지 못했습니다." />
+  <string id="0x97B84973" src="SSID에 무효한 문자가 포함되어 있습니다." />
+  <string id="0x3B7051CD" src="PPPoE 유저명 혹은 비밀번호가 틀립니다." />
+  <string id="msg_hide_pw" src="비밀번호 표시하지 않기" />
+  <string id="msg_lan_cable" src="LAN 케이블" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="msg_save_ap_manually" src="액세스 포인트를 수동으로 등록하기" />
+  <string id="0x0B265DA0" src="보안 방식:" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi_on_conf" src="네트워크 기능을 사용하기 위해 [Wi-Fi]를 켜기로 설정하시겠습니까?" />
+  <string id="msg_wifi_settings" src="Wi-Fi 설정" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+</stringset>

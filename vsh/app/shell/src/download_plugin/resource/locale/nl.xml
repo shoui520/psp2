@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_content_download_conf" src="Wil je het downloaden annuleren?" />
+  <string id="msg_cancel_download_conf" src="Wil je deze download annuleren?" />
+  <string id="msg_close_following_application" src="De volgende applicatie wordt gesloten." />
+  <string id="0x7F4A477F" src="Ga naar [Downloadlijst] om te downloaden." />
+  <string id="0x79FFD62E" src="Een Wi-Fi-verbinding is nodig om deze content te downloaden." />
+  <string id="msg_downloading" src="Bezig met downloaden..." />
+  <string id="msg_downloading_notice" src="Bezig met downloaden...&#xA;Verwijder de PS Vita-kaart niet." />
+  <string id="0xC5A15D9D" src="Kan niet downloaden.&#xA;Voer een PS Vita-kaart in en probeer dan opnieuw te downloaden." />
+  <string id="0xD09E6F9D" src="Kan niet downloaden.&#xA;Een Wi-Fi-verbinding is nodig om deze content te downloaden." />
+  <string id="0x77F396A2" src="Kan niet installeren." />
+  <string id="0xBD7DC5C6" src="Kan niet installeren.&#xA;Kan applicatie niet vinden voor deze add-on data." />
+  <string id="0xA07D67EF" src="Kan niet installeren.&#xA;Voer een PS Vita-kaart in en probeer dan opnieuw te downloaden." />
+  <string id="0xB80E5DBE" src="Ga naar het beginscherm, selecteer [Instellingen] &gt; [PlayStation™Network] &gt; [Systeemactivatie], activeer dit systeem en update vervolgens de applicatie. Je kunt de applicatie updaten door het pictogram updaten te gebruiken op het LiveArea™-scherm." />
+  <string id="0x351AC947" src="De applicatie kon niet worden gevonden." />
+  <string id="0x1E313DB7" src="De volgende applicatie zal starten en de add-on data zal worden geïnstalleerd.&#xA;Wil je doorgaan?" />
+  <string id="0x8548139A" src="* Wanneer de add-on data is geïnstalleerd, staan deze ook ter beschikking voor andere applicaties." />
+  <string id="msg_installing" src="Bezig met installeren..." />
+  <string id="msg_minutes_left_variable" src="%1 minuten resterend" />
+  <string id="0x07EBF66D" src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" />
+  <string id="msg_psm_runtime" src="PSM-runtime-pakket" />
+  <string id="msg_seconds_left_variable" src="%1 seconden resterend" />
+  <string id="0x6C570743" src="Download de add-on data opnieuw." />
+  <string id="0x6FC5BC4A" src="Om deze add-on data te installeren, open het LiveArea™-scherm voor deze applicatie en start de applicatie." />
+  <string id="msg_system_update" src="Systeemupdate" />
+  <string id="msg_update_close_application_conf" src="Wil je de applicatie sluiten en de update uitvoeren?" />
+</stringset>

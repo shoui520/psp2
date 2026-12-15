@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_after_1hour" src="Po 1 godz" />
+  <string id="msg_after_2hours" src="Po 2 godz" />
+  <string id="msg_after_3hours" src="Po 3 godz" />
+  <string id="msg_after_4hours" src="Po 4 godz" />
+  <string id="0x8CDE6F08" src="Po 1 min" />
+  <string id="0x190A08AC" src="Po %1 min" />
+  <string id="msg_enter_standby_mode_automatically" src="Automatycznie przejdź do trybu czuwania" />
+  <string id="msg_off" src="Wył." />
+  <string id="msg_power_saving_settings" src="Ustawienia oszczędzania energii" />
+  <string id="msg_turn_off_wireless_controller_automatically" src="Automatycznie wyłącz kontrolery bezprzewodowe" />
+  <string id="msg_wifi_power_save_mode" src="Używaj Wi-Fi w trybie oszczędzania energii" />
+</stringset>

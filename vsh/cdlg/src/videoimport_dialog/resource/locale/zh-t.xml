@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="全部" />
+  <string id="msg_copyright" src="著作權" />
+  <string id="msg_date" src="日期" />
+  <string id="msg_description" src="說明" />
+  <string id="0xC1DD3600" src="無法存取記憶卡。" />
+  <string id="msg_error_no_mc" src="未插入記憶卡。" />
+  <string id="0x0305CB59" src="由於已設定家長監控，因此不允許使用此內容。" />
+  <string id="msg_folders" src="資料夾" />
+  <string id="msg_information" src="資訊" />
+  <string id="msg_level_variable" src="等級 %1" />
+  <string id="msg_name" src="名稱" />
+  <string id="msg_no_playlists" src="找不到播放目錄。" />
+  <string id="msg_no_videos" src="找不到影像。" />
+  <string id="msg_none" src="無" />
+  <string id="msg_other" src="其他" />
+  <string id="msg_parental_controls" src="家長監控" />
+  <string id="msg_playing_time" src="播放時間" />
+  <string id="msg_resolution" src="解析度" />
+  <string id="msg_size" src="檔案大小" />
+  <string id="msg_updated" src="更新日" />
+  <string id="msg_videos" src="影像" />
+  <string id="msg_wait" src="請稍候……" />
+</stringset>

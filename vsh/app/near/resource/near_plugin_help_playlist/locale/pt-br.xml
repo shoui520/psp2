@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Ajuda" />
+  <string id="msg_near_check_mark" src="Sinal de marcação" />
+  <string id="0xF94F303E" src="Ponto de &quot;!&quot;" />
+  <string id="msg_near_game_icon" src="Ícone do jogo" />
+  <string id="0x7621E389" src="Ícone de produtos" />
+  <string id="0x94F8FAC5" src="Exibido ao lado dos jogos que você possui." />
+  <string id="0x8E508330" src="Exibido ao lado dos jogos que você descobriu pela primeira vez." />
+  <string id="0x8C7F9F1E" src="Exibido ao lado dos produtos que você descobriu pela primeira vez." />
+  <string id="0x79CB3FA4" src="Toque para exibir a tela Voz dos Jogadores." />
+  <string id="0x5D032341" src="Toque para iniciar o jogo." />
+  <string id="0xFF4E7AAB" src="Toque para exibir a tela Detalhes dos produtos." />
+  <string id="0x6C21399C" src="Toque para exibir a tela Perfil." />
+  <string id="0xE8A036D4" src="Veja os últimos 5 jogos que essa pessoa jogou." />
+  <string id="0xC53F4E61" src="Exibido ao lado dos produtos que você fez upload para o servidor.&#xA;Toque para exibir os detalhes do produto." />
+  <string id="0x53C6D7E5" src="Aparecerá quando um jogador tiver produtos que você ainda não recebeu. &#xA;Toque para ver os detalhes dos produtos." />
+  <string id="0x26ADCA67" src="Exibido ao lado dos produtos que você não fez upload para o servidor.&#xA;Toque para exibir os detalhes do produto." />
+  <string id="0x85308902" src="Toque para exibir a tela Perfil." />
+  <string id="msg_near_player_avatar" src="Avatar do jogador" />
+  <string id="0xABB3B545" src="Histórico de jogo" />
+  <string id="0xF6FD0F4F" src="Produtos atualizados" />
+  <string id="0xC319F0D3" src="Produtos não descobertos" />
+  <string id="0x7911C42A" src="Produtos" />
+  <string id="0x96EDB0AE" src="Você" />
+</stringset>

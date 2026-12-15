@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Zurück" />
+  <string id="msg_cancel_vb" src="Abbrechen" />
+  <string id="0x31F9D584" src="Mit der Cross-Controller-Funktion kannst du ein Spiel auf zwei Bildschirmen spielen, wenn du dieses System und ein PS3™-System drahtlos verbindest. Diese Anwendung richtet dieses System für die Nutzung der Cross-Controller-Funktion ein. Folge den Bildschirmanweisungen, um die erforderliche Anwendung auf das System herunterzuladen." />
+  <string id="msg_downloading" src="Download läuft ..." />
+  <string id="msg_error_download" src="Herunterladen gescheitert." />
+  <string id="0x162E8F16" src="Herunterladen gescheitert.&#xA;Du kannst derzeit keine weiteren Downloads starten. Warte bitte und versuche das Herunterladen dann erneut." />
+  <string id="0x14CAE26F" src="Herunterladen gescheitert.&#xA;Nicht genügend freier Speicherplatz auf der Speicherkarte. Bitte schaffe mindestens %1 freien Speicherplatz und versuche das Herunterladen dann erneut." />
+  <string id="0xD86752E2" src="Herunterladen gescheitert.&#xA;Bitte stecke eine Speicherkarte ein und versuche das Herunterladen dann erneut." />
+  <string id="msg_error_occurred" src="Ein Fehler ist aufgetreten." />
+  <string id="msg_error_update_ps3" src="Du musst die System-Software des PS3™-Systems aktualisieren." />
+  <string id="msg_following_application_installed" src="Die folgende Anwendung ist bereits installiert." />
+  <string id="msg_next" src="Weiter" />
+  <string id="0xF0C10BDE" src="Herunterladen wird vorbereitet ...&#xA;Warte bitte." />
+  <string id="0x662418BD" src="Drücke die PS-Taste. Nach deiner Rückkehr zum LiveArea™-Bildschirm beginnt die Installation der Anwendung.&#xA;Durch Auswählen der installierten Anwendung auf dem Home-Bildschirm kannst du das Spiel mit der Cross-Controller-Funktion spielen." />
+  <string id="0x2CB97886" src="Starte auf deinem PS3™-System Software, die die Cross-Controller-Funktion unterstützt." />
+  <string id="msg_start_vb" src="Starten" />
+  <string id="msg_system_system_software_update_required" src="Du musst die System-Software dieses Systems aktualisieren." />
+  <string id="msg_update_system_software" src="System-Software aktualisieren" />
+</stringset>

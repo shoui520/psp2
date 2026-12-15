@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow_media_forwarding_other_devices" src="Consenti inoltro contenuto multimediale da altri dispositivi" />
+  <string id="msg_application" src="Applicazione" />
+  <string id="msg_application_update_file_download" src="Download del file di aggiornamento dell'applicazione" />
+  <string id="msg_auto_start_settings" src="Impostazioni di avvio automatico" />
+  <string id="msg_auto_start_settings_info" src="Ti consente di specificare quali applicazioni e funzioni si avvieranno automaticamente. Se disattivi uno o più elementi visualizzati, tali applicazioni e funzioni non si avvieranno automaticamente." />
+  <string id="msg_capacity" src="Capacità" />
+  <string id="0xD9C87BDD" src="Il sistema chiuderà tutte le applicazioni in uso per rispecchiare le modifiche apportate alle impostazioni.&#xA;Vuoi continuare?" />
+  <string id="msg_checking" src="Verifica in corso..." />
+  <string id="msg_close_applications_conf" src="Il sistema chiuderà tutte le applicazioni in uso.&#xA;Vuoi continuare?" />
+  <string id="msg_date" src="Data" />
+  <string id="msg_delete_passcode" src="Elimina codice d'accesso" />
+  <string id="msg_delete_passcode_conf" src="Il codice d'accesso sarà eliminato." />
+  <string id="msg_delete_psm_runtime_conf" src="Il pacchetto runtime PSM sarà eliminato." />
+  <string id="msg_download" src="Download" />
+  <string id="msg_error_code" src="Codice di errore" />
+  <string id="0x162E8F16" src="Impossibile scaricare.&#xA;Al momento non puoi effettuare altri download. Attendi qualche minuto e quindi ritenta il download." />
+  <string id="0x14CAE26F" src="Impossibile scaricare.&#xA;Spazio libero insufficiente sulla scheda di memoria. Prova a liberare almeno %1 di spazio sulla scheda di memoria e quindi ritenta il download." />
+  <string id="msg_error_history" src="Cronologia errori" />
+  <string id="msg_error_no_mc" src="Nessuna scheda di memoria inserita." />
+  <string id="msg_failed" src="Operazione fallita" />
+  <string id="msg_free_space" src="Spazio libero" />
+  <string id="msg_hdmi_device_link" src="Abilita collegamento dispositivo HDMI" />
+  <string id="msg_iccid" src="ICCID" />
+  <string id="msg_imei" src="IMEI" />
+  <string id="msg_intellectual_property_notices" src="Avvisi sulla proprietà intellettuale" />
+  <string id="msg_mac_address" src="Indirizzo MAC" />
+  <string id="msg_mac_address_lan" src="Indirizzo MAC (cavo di rete LAN)" />
+  <string id="0x88949CE2" src="Indirizzo MAC (Wi-Fi)" />
+  <string id="0xF9149E84" src="Gestione contenuti su scheda di memoria" />
+  <string id="msg_mc" src="Scheda di memoria" />
+  <string id="msg_media_forwarding_settings" src="Impostazioni inoltro contenuto multimediale" />
+  <string id="msg_message" src="Messaggio" />
+  <string id="0x7D9EEEB2" src="1 minuto" />
+  <string id="msg_minutes_variable" src="%1 minuti" />
+  <string id="msg_mobile_network" src="Rete mobile" />
+  <string id="msg_nat_type" src="Tipo NAT" />
+  <string id="msg_no_history" src="Nessuna cronologia." />
+  <string id="0xB7548437" src="Impossibile scaricare tramite il sistema." />
+  <string id="0xAF524F0E" src="1 giorno" />
+  <string id="0x3A1A5491" src="1 ora" />
+  <string id="msg_passcode" src="Codice d'accesso" />
+  <string id="msg_phone_number" src="Numero di telefono" />
+  <string id="0xF0C10BDE" src="Preparazione del download in corso...&#xA;Attendi." />
+  <string id="msg_psm_runtime" src="Pacchetto runtime PSM" />
+  <string id="0x71577CCC" src="Download del file di aggiornamento del pacchetto runtime PSM in corso...&#xA;Puoi verificare l'avanzamento del download nella lista delle notifiche." />
+  <string id="0x86A9B626" src="È già installata la versione più recente del pacchetto runtime PSM." />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x4E499760" src="È disponibile una nuova versione del pacchetto runtime PSM.&#xA;L'aggiornamento verrà avviato." />
+  <string id="0x6E21B39D" src="È stato scaricato il file di aggiornamento per il pacchetto runtime PSM." />
+  <string id="msg_remote_start" src="Abilita l'accensione del sistema dalla rete" />
+  <string id="msg_reset_date" src="Ultimo ripristino" />
+  <string id="msg_reset_vb" src="Ripristina" />
+  <string id="0x9276B07D" src="PlayStation®4, PlayStation®3, PSP™ (PlayStation®Portable) e scheda PlayStation®Vita sono i nomi di suoi prodotti." />
+  <string id="0xC7F4B209" src="&quot;%1&quot; e &quot;PlayStation&quot; sono marchi registrati di Sony Interactive Entertainment Inc." />
+  <string id="0x824507B5" src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot; e &quot;LIVEAREA&quot; sono marchi commerciali della stessa società." />
+  <string id="0xA885DCA2" src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;PocketStation&quot;, &quot;nasne&quot; e &quot;LIVEAREA&quot; sono marchi commerciali della stessa società." />
+  <string id="0xB51D6C4F" src="Imposta un codice d'accesso per consentire l'inoltro del contenuto multimediale da altri dispositivi." />
+  <string id="msg_system" src="Sistema" />
+  <string id="msg_system_information" src="Informazioni sul sistema" />
+  <string id="msg_system_software" src="Software di sistema" />
+  <string id="msg_time" src="Durata" />
+  <string id="msg_type_variable" src="Tipo %1" />
+  <string id="0x033882EE" src="Non impostato" />
+  <string id="msg_update_vb" src="Aggiorna" />
+  <string id="msg_upload" src="Caricamento" />
+  <string id="msg_usage" src="Uso" />
+  <string id="msg_usage_reset_conf" src="I dati di uso verranno ripristinati." />
+  <string id="msg_usb_power_supply" src="Alimentazione tramite USB" />
+  <string id="0xCFD0D2DC" src="Per consentire la modifica dell'impostazione, la connessione USB verrà interrotta e quindi ripristinata.&#xA;Vuoi continuare?" />
+  <string id="msg_use_system_button" src="Comando con i tasti su questo sistema" />
+  <string id="msg_use_system_button_info" src="I tasti di questo sistema possono essere usati anche per gestire la schermata principale e le applicazioni. Questa impostazione funziona solo con alcune funzioni." />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="%1 ore" />
+  <string id="msg_version_variable" src="Versione %1" />
+</stringset>

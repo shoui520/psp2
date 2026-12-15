@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_change_passcode" src="Alterar código de acesso" />
+  <string id="msg_pc_security" src="Segurança" />
+  <string id="msg_require_passcode_unlock" src="Confirmar código de acesso ao desbloquear" />
+  <string id="msg_screen_lock_passcode" src="Bloqueio de ecrã" />
+</stringset>

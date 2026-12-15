@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="The file is corrupt." />
+  <string id="msg_error_occurred" src="An error has occurred." />
+  <string id="0xF91B07B7" src="A serious error has occurred in the system software.&#xA;This system will restart." />
+  <string id="msg_error_update_failed" src="Could not complete the update." />
+  <string id="msg_error_update_failed_try_again" src="Could not complete the update.&#xA;This system will restart automatically and try to update again." />
+  <string id="msg_error_updatefile_wrong_region" src="This system software cannot be used with this system." />
+  <string id="msg_firmware_update" src="Firmware Update" />
+  <string id="msg_minutes_left_variable" src="%1 Minutes Left" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="Press and hold the power button until the power is off, and then restart this system.&#xA;After starting, this system will automatically start the update again." />
+  <string id="msg_seconds_left_variable" src="%1 Seconds Left" />
+  <string id="msg_system_update" src="System Update" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="Try the following." />
+  <string id="msg_update_latest_ver" src="The latest version of the system software is already installed." />
+  <string id="0x6DACBDA5" src="Installing the firmware...&#xA;Do not power off this system during installation.&#xA;After the installation is complete, this system will restart automatically to complete the update." />
+  <string id="msg_update_updating_auto_restart" src="Installing the system software...&#xA;Do not power off this system during installation.&#xA;After the installation is complete, this system will restart automatically to complete the update." />
+  <string id="msg_wait" src="Please wait..." />
+</stringset>

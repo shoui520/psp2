@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x92D8479C" src="Uygulamanın yeni bir sürümü mevcut." />
+  <string id="0x3B975349" src="Uygulamanın yeni bir sürümü mevcut.&#xA;LiveArea™ ekranına geri dönmeniz ve uygulamayı güncellemeniz gerekiyor.&#xA;LiveArea™ ekranındaki güncelleme simgesini kullanarak uygulamayı güncelleyebilirsiniz." />
+  <string id="0xA7CA1358" src="Bu uygulamanın en son sürümü önceden kuruldu." />
+  <string id="0x9DB77422" src="Uygulama güncelleme dosyası indiriliyor...&#xA;İndirmenin ilerleyişini bildirim listesinden kontrol edebilirsiniz." />
+  <string id="0xE575FEFD" src="Devam" />
+  <string id="msg_download_vb" src="İndir" />
+  <string id="0x16C20204" src="Uygulama güncelleme dosyası indiriliyor...&#xA;İndirme tamamlandıktan sonra, LiveArea™ ekranına geri dönmeniz ve uygulamayı güncellemeniz gerekir.&#xA;LiveArea™ ekranındaki güncelleme simgesini kullanarak uygulamayı güncelleyebilirsiniz." />
+  <string id="0x162E8F16" src="İndirilemedi.&#xA;Şu anda başka içerik indiremezsiniz. Lütfen biraz bekleyin ve indirmeyi tekrar deneyin." />
+  <string id="0x14CAE26F" src="İndirilemedi.&#xA;Hafıza kartında yeterli boş alan yok. Hafıza kartında en az %1 boş alan oluşturun ve ardından tekrar indirmeyi deneyin." />
+  <string id="0x45CEF25C" src="PS Vita kartı takılı değil." />
+  <string id="msg_error_no_mc" src="Hafıza kartı takılı değil." />
+  <string id="0x26FCB046" src="Bunu yapmak için oynadığınız oyundan çıkmanız gerekir." />
+  <string id="msg_retry_vb" src="Tekrar Dene" />
+  <string id="msg_start_vb" src="Başlat" />
+  <string id="0xAC710A16" src="Bu uygulamayı güncellemek için sistem yazılım güncellemesi gerekir. Uygulamayı güncellemeyi iptal etmek ve sistem yazılımını güncellemek istiyor musunuz?" />
+  <string id="0x382B7C4E" src="Bu uygulama için güncelleme dosyası indirildi.&#xA;Uygulamayı kapatarak güncelleme yapmak istiyor musunuz?" />
+  <string id="msg_update_vb" src="Güncelle" />
+  <string id="msg_version_variable" src="Sürüm %1" />
+</stringset>

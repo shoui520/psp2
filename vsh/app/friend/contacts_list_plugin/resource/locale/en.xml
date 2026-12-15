@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Accept" />
+  <string id="msg_anyone" src="Anyone" />
+  <string id="msg_blocked" src="Blocked." />
+  <string id="0xC00ED735" src="Players Blocked" />
+  <string id="msg_clear_history" src="Clear History" />
+  <string id="msg_clear_history_conf" src="The history will be cleared." />
+  <string id="msg_delete_all" src="Delete All" />
+  <string id="msg_details" src="Details" />
+  <string id="msg_do_not_share2" src="No One" />
+  <string id="msg_error_application_signin_required" src="You must sign in to PlayStation™Network to use this application." />
+  <string id="0x5B08C8FB" src="Cannot display any more pages." />
+  <string id="msg_friend_requests" src="Friend Requests" />
+  <string id="msg_friends" src="Friends" />
+  <string id="msg_friends_of_friends" src="Friends of Friends" />
+  <string id="msg_friends_only" src="Friends Only" />
+  <string id="0x3A9E0B1C" src="By adding Friends, you can play games with players no matter where they are. Friends can also send messages and compare trophies with each other.&#xA;Sign up for PlayStation™Network to enjoy the Friends feature." />
+  <string id="msg_no_friends" src="No Friends yet." />
+  <string id="0xB43A8290" src="By adding Friends, you can play games with players no matter where they are. Friends can also send messages and compare trophies with each other." />
+  <string id="msg_no_history" src="There is no history." />
+  <string id="msg_no_players" src="There are no players." />
+  <string id="0x75F6D671" src="There are no players in your shared play history." />
+  <string id="msg_open_vb" src="Open" />
+  <string id="msg_played" src="Played" />
+  <string id="0xA1C23453" src="Sign up for PlayStation™Network." />
+  <string id="0x59CAB969" src="You can select up to %1 players." />
+  <string id="msg_send_friend_request" src="Send Friend Request" />
+  <string id="msg_share_range" src="Share Range:" />
+  <string id="msg_shared_play_history" src="Shared Play History" />
+  <string id="msg_sign_in" src="Sign In" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Waiting for Friend response." />
+  <string id="msg_with_note" src="With note" />
+  <string id="msg_you_have_friend_requests" src="You have Friend requests." />
+</stringset>

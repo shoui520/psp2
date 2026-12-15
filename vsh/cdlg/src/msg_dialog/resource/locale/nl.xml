@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x12D2FCCA" src="Schakel de microfoon in.&#xA;Houd de PS-toets ingedrukt tot het snelmenu wordt weergegeven en verifieer of [Microfoon uitschakelen] uit staat.&#xA;En ook, stop het gebruik van de microfoonfunctie in alle andere applicaties." />
+  <string id="0x9E608CE0" src="De microfoon is uitgeschakeld.&#xA;Houd de PS-toets ingedrukt als je de microfoon wilt gebruiken tot het snelmenu wordt weergegeven en verifieer of [Microfoon uitschakelen] uit staat.&#xA;En ook, stop het gebruik van de microfoonfunctie in alle andere applicaties." />
+  <string id="0x3B975349" src="Een nieuwe versie van de applicatie is beschikbaar.&#xA;Je moet teruggaan naar het LiveArea™-scherm en vervolgens de applicatie updaten.&#xA;Je kunt de applicatie updaten door het pictogram updaten te gebruiken op het LiveArea™-scherm." />
+  <string id="0xB639F7A7" src="Verplaats je weg van de bron van interferentie, of regel het kompas in door dit systeem te bewegen zoals onderaan weergegeven." />
+  <string id="0x16C20204" src="Bezig met het downloaden van applicatie-updatebestand...&#xA;Als de download is voltooid, moet je teruggaan naar het LiveArea™-scherm en vervolgens de applicatie updaten.&#xA;Je kunt de applicatie updaten door het pictogram updaten te gebruiken op het LiveArea™-scherm." />
+  <string id="0x168C16F5" src="Kan de applicatie niet langer gebruiken.&#xA;Geen geheugenkaart ingevoerd." />
+  <string id="0x5C2163B5" src="Kon geen trofeeën verdienen.&#xA;Je kunt geen trofeeën verdienen in deze applicatie." />
+  <string id="msg_error_no_mc" src="Geen geheugenkaart ingevoerd." />
+  <string id="msg_error_no_microphone" src="Geen microfoon verbonden." />
+  <string id="0x1F2B913E" src="Kan geen locatiedata verkrijgen.&#xA;Verbind dit systeem met internet en selecteer [Opnieuw].&#xA;&#xA;Het is niet mogelijk locatiedata te verkrijgen in gebieden zonder Wi-Fi-locatieservices." />
+  <string id="0xA249FC93" src="Kan geen locatiedata verkrijgen.&#xA;Verbind dit systeem met internet of ga naar buiten waar minimale interferentie is en selecteer [Opnieuw].&#xA;Zonder internetverbinding kan het enkele minuten duren tot er locatiedata zijn verkregen." />
+  <string id="0x8C381E9E" src="Kan geen locatiedata verkrijgen.&#xA;Je moet dit systeem verbinden met internet of ga naar buiten waar minimale interferentie is.&#xA;Zonder internetverbinding kan het enkele minuten duren tot er locatiedata zijn verkregen." />
+  <string id="0xA7BB34D9" src="Kan geen locatiedata verkrijgen.&#xA;Je moet dit systeem verbinden met internet.&#xA;&#xA;Het is niet mogelijk locatiedata te verkrijgen in gebieden zonder Wi-Fi-locatieservices." />
+  <string id="msg_error_save_content_db_over" src="Je kunt niet meer content-items opslaan in [%1]." />
+  <string id="0xF9106F83" src="Kan het bestand niet opslaan.&#xA;Er is onvoldoende vrije ruimte op de geheugenkaart. Om je voortgang in de applicatie te kunnen opslaan, moet je tenminste %1 vrije ruimte maken.&#xA;&#xA;Om vrije ruimte te maken, druk je op de PS-toets om deze applicatie te pauzeren en verwijder je vervolgens andere applicaties of content." />
+  <string id="0x1AC16F95" src="Deze handeling kan niet worden uitgevoerd.&#xA;Geen geheugenkaart ingevoerd." />
+  <string id="0x7EBE715A" src="Om locatiedata te verkrijgen moet je naar het beginscherm gaan en [Instellingen] &gt; [Netwerk] &gt; [Wi-Fi-instellingen] selecteren en [Wi-Fi] inschakelen." />
+  <string id="0xBCCBBDC5" src="Om locatiedata te verkrijgen moet je naar het beginscherm gaan en [Instellingen] &gt; [Netwerk] &gt; [Wi-Fi-instellingen], [Wi-Fi] inschakelen, en [Opnieuw] selecteren." />
+  <string id="msg_mc_full" src="Er is onvoldoende vrije ruimte op de geheugenkaart." />
+  <string id="0x5BCB9248" src="Er is onvoldoende vrije ruimte op de geheugenkaart.&#xA;Om de applicatie te kunnen blijven gebruiken, moet je tenminste %1 vrije ruimte maken.&#xA;&#xA;Druk op de PS-toets om deze applicatie te pauzeren en verwijder andere applicaties of content." />
+  <string id="0x6EBE5C6E" src="Netwerkfuncties voor deze applicatie zijn tijdelijk niet beschikbaar.&#xA;&#xA;De planning is dat ze op de volgende datum weer beschikbaar zijn:" />
+  <string id="msg_network_feature_suspended_short" src="Netwerkfuncties voor deze applicatie zijn tijdelijk niet beschikbaar." />
+  <string id="msg_obtaining_location_data" src="Bezig met ophalen van locatiedata...&#xA;Een ogenblik geduld." />
+  <string id="msg_photos" src="Foto's" />
+  <string id="msg_retry_vb" src="Opnieuw" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Het gebruik van het chat en berichten functies is niet toegestaan voor je account." />
+  <string id="0x8F07A8DC" src="Omwille van leeftijdsbeperkingen kun je PlayStation™Network niet gebruiken in deze applicatie." />
+  <string id="0xE0B62D22" src="Er is nog geen content beschikbaar." />
+</stringset>

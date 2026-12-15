@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_delete_conf" src="Отменить удаление?" />
+  <string id="msg_cancel_load_conf" src="Отменить загрузку?" />
+  <string id="msg_cancel_save_conf" src="Отменить сохранение?" />
+  <string id="msg_delete_completed" src="Удаление завершено." />
+  <string id="0x6E27AEA7" src="Удалить эти сохраненные данные?" />
+  <string id="msg_details" src="Подробности" />
+  <string id="0x168C16F5" src="Невозможно продолжать использовать приложение.&#xA;Карта памяти не вставлена." />
+  <string id="msg_error_no_saveddata" src="Отсутствуют сохраненные данные." />
+  <string id="0x1B884F44" src="Нет сохраненных данных, которые можно использовать с этим приложением.&#xA;Если нужные сохраненные данные находятся на карте PS Vita, выберите значок импорта сохраненных данных на экране LiveArea™." />
+  <string id="0xF9106F83" src="Не удалось сохранить файл.&#xA;На карте памяти недостаточно свободного места. Для сохранения процента выполнения приложения необходимо не менее %1 свободного места.&#xA;&#xA;Для освобождения места нажмите кнопку PS, чтобы приостановить приложение, и удалите другие приложения или данные." />
+  <string id="0x1AC16F95" src="Невозможно завершить данную операцию.&#xA;Карта памяти не вставлена." />
+  <string id="msg_free_space" src="Свободное место" />
+  <string id="msg_load" src="Загрузить" />
+  <string id="msg_load_completed" src="Загрузка завершена." />
+  <string id="msg_loading" src="Идет загрузка..." />
+  <string id="0x5BCB9248" src="На карте памяти недостаточно свободного места.&#xA;Чтобы продолжить использование приложения, необходимо не менее %1 свободного места.&#xA;&#xA;Нажмите кнопку PS, чтобы приостановить приложение, и удалите другие приложения или данные." />
+  <string id="msg_name" src="Название" />
+  <string id="msg_new_saveddata" src="Новые сохраненные данные" />
+  <string id="msg_save" src="Сохранить" />
+  <string id="msg_save_completed" src="Сохранение завершено." />
+  <string id="msg_save_data_conf" src="Сохранить данные?" />
+  <string id="msg_saving" src="Идет сохранение..." />
+  <string id="0x461CAB40" src="Идет сохранение...&#xA;Не выключайте систему и не закрывайте приложение." />
+  <string id="msg_size" src="Размер" />
+  <string id="msg_this_saveddata_load_conf" src="Загрузить эти сохраненные данные?" />
+  <string id="msg_this_saveddata_overwrite_conf" src="Перезаписать сохраненные данные?" />
+  <string id="msg_updated" src="Обновлен" />
+  <string id="msg_value_none" src="-" />
+</stringset>

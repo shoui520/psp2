@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_change_vb" src="变更" />
+  <string id="0xC1DD3600" src="无法存取存储卡。" />
+  <string id="msg_full" src="全" />
+  <string id="msg_hint" src="提示" />
+  <string id="msg_normal" src="标准" />
+  <string id="0xF8D7E8CF" src="未连接" />
+  <string id="msg_ok" src="OK" />
+  <string id="0x2BE32A35" src="" />
+  <string id="0xC1FD253D" src="" />
+  <string id="0x711EE443" src="" />
+  <string id="0xC1715468" src="" />
+  <string id="0x0AA4A52B" src="" />
+  <string id="0x31A96DFB" src="" />
+  <string id="0xA07D2D09" src="" />
+  <string id="0xAB324EE9" src="" />
+  <string id="0x7F29F148" src="" />
+  <string id="0x5B2BF717" src="" />
+  <string id="0x83FF4CED" src="" />
+  <string id="0x9F244717" src="" />
+  <string id="0xF4D26999" src="" />
+  <string id="0x6C32A953" src="" />
+  <string id="0x2C66955A" src="" />
+  <string id="0xA797D183" src="要将此画面截图保存至存储卡吗？" />
+  <string id="msg_saving_pls_wait" src="正在保存…&#xA;请稍等。" />
+  <string id="msg_screen_mode" src="屏幕模式" />
+  <string id="msg_screenshot" src="画面截图" />
+  <string id="msg_settings" src="设定" />
+</stringset>

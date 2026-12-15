@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x18CED72C" src="Operatörün Web Sitesine Bağlan" />
+  <string id="0x12690FE6" src="Ağa bağlanılamadı.&#xA;Bir mobil ağ hizmetine kaydolursanız, kullanabileceğiniz bir Wi-Fi erişim noktası olmasa dahi bir ağa bağlanabilirsiniz. [Ağ Operatörü] seçeneğinden operatörün web sitesine erişerek mevcut tarifeniz hakkında bilgi edinebilirsiniz." />
+  <string id="0x1A5F02E9" src="Bir mobil ağ özelliğinde hata oluştu.&#xA;Yardım için teknik destek ekibiyle iletişime geçin." />
+  <string id="0x74A07C67" src="Mobil ağ ile bağlantınız kesildi.&#xA;[Ağ Operatörü] seçeneğinden operatörün web sitesine erişerek tarifeniz hakkında bilgi edinebilirsiniz." />
+  <string id="0x4313D568" src="SIM kart çıkarıldı.&#xA;SIM kartı takmadan ya da çıkarmadan önce bu sistemi kapatmanız gerekir.&#xA;&#xA;Mobil ağı kullanmak için sistemi kapatın, SIM kartı takın ve ardından sistemi yeniden başlatın." />
+  <string id="0xFD3F5273" src="Sistem ısındı. [Mobil Ağ] kapatıldı." />
+  <string id="msg_notification_new_message" src="Yeni mesajlarınız var." />
+  <string id="msg_operator_notices" src="Operatör Uyarıları" />
+  <string id="0x66BE45EC" src="SIM kart takıldı.&#xA;SIM kartı takmadan ya da çıkarmadan önce sistemi kapatmanız gerekir.&#xA;&#xA;Sistem yeniden başlatılacak." />
+  <string id="msg_start_network_operator" src="[Ağ Operatörü] Seçeneğini Başlat" />
+  <string id="msg_update_mobile_network_firmware" src="Mobil ağ sabit yazılımını güncellemeniz gerekir." />
+</stringset>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_delete_conf" src="削除をキャンセルしますか？" />
+  <string id="msg_cancel_load_conf" src="ロードをキャンセルしますか？" />
+  <string id="msg_cancel_save_conf" src="セーブをキャンセルしますか？" />
+  <string id="msg_delete_completed" src="削除しました。" />
+  <string id="0x6E27AEA7" src="このセーブデータを削除しますか？" />
+  <string id="msg_details" src="詳細" />
+  <string id="0x168C16F5" src="アプリケーションを続けられません。&#xA;メモリーカードが入っていません。" />
+  <string id="msg_error_no_saveddata" src="セーブデータがありません。" />
+  <string id="0x1B884F44" src="このアプリケーションで利用できるセーブデータがありません。&#xA;利用するセーブデータがPS Vitaカードにある場合は、LiveArea™のセーブデータ取り込みアイコンを選んでください。" />
+  <string id="0xF9106F83" src="セーブできませんでした。&#xA;メモリーカードの空き容量が不足しています。アプリケーションの進み具合をセーブするには、%1以上の空き容量を用意する必要があります。&#xA;&#xA;空き容量を用意するには、PSボタンを押してこのアプリケーションを一時停止し、他のアプリケーションやコンテンツを削除してください。" />
+  <string id="0x1AC16F95" src="この操作はできません。&#xA;メモリーカードが入っていません。" />
+  <string id="msg_free_space" src="空き容量" />
+  <string id="msg_load" src="ロード" />
+  <string id="msg_load_completed" src="ロードしました。" />
+  <string id="msg_loading" src="ロード中です..." />
+  <string id="0x5BCB9248" src="メモリーカードの空き容量が不足しています。&#xA;アプリケーションを続けるには、%1以上の空き容量を用意する必要があります。&#xA;&#xA;PSボタンを押してこのアプリケーションを一時停止し、他のアプリケーションやコンテンツを削除してください。" />
+  <string id="msg_name" src="名前" />
+  <string id="msg_new_saveddata" src="新しいセーブデータ" />
+  <string id="msg_save" src="セーブ" />
+  <string id="msg_save_completed" src="セーブしました。" />
+  <string id="msg_save_data_conf" src="データをセーブしますか？" />
+  <string id="msg_saving" src="セーブ中です..." />
+  <string id="0x461CAB40" src="セーブ中です...&#xA;電源を切ったり、アプリケーションを終了したりしないでください。" />
+  <string id="msg_size" src="サイズ" />
+  <string id="msg_this_saveddata_load_conf" src="このセーブデータをロードしますか？" />
+  <string id="msg_this_saveddata_overwrite_conf" src="このセーブデータを上書きしますか？" />
+  <string id="msg_updated" src="更新日" />
+  <string id="msg_value_none" src="-" />
+</stringset>

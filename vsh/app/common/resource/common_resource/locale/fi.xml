@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x96DA3F40" src="Tietoja PlayStation®Plus-palvelusta" />
+  <string id="msg_activities" src="Tapahtumat" />
+  <string id="0x0F573462" src="on ostanut sisällön &quot;%1&quot; PlayStation®Store-kaupasta." />
+  <string id="0xCFF033DD" src="on ansainnut platinatrophyn kohteessa &quot;%1&quot;!" />
+  <string id="0xC5CA08B9" src="on ansainnut trophyn pelissä &quot;%1&quot;!" />
+  <string id="0x86001C94" src="Tykkää" />
+  <string id="0x3B7FB379" src="%1 tykkää tästä." />
+  <string id="0x93748B2C" src="%1 ja %2 tykkäävät tästä." />
+  <string id="0x26E19230" src="%1 henkilöä tykkää tästä." />
+  <string id="0xF3046794" src="pelaa peliä &quot;%1&quot; ensimmäistä kertaa." />
+  <string id="0x272A5FCD" src="on ennakkotilannut sisällön &quot;%1&quot; PlayStation®Store-kaupasta." />
+  <string id="0x12194889" src="on ennakkotilannut sisällön &quot;%1&quot; PlayStation®Plus-jäsenille myönnettävään alennushintaan." />
+  <string id="0x0B682F67" src="on ennakkotilannut sisällön &quot;%1&quot;, joka on ainoastaan PlayStation®Plus-jäsenten saatavissa." />
+  <string id="0x93A35CCD" src="on ostanut sisällön &quot;%1&quot; PlayStation®Plus-jäsenille myönnettävään alennushintaan." />
+  <string id="0x39B84BCB" src="on ostanut sisällön &quot;%1&quot;, joka on ainoastaan PlayStation®Plus-jäsenten saatavissa." />
+  <string id="0xBDEE67BA" src="on antanut kohteelle &quot;%1&quot; 1 tähden PlayStation®Store-kaupassa." />
+  <string id="0x65771825" src="on antanut kohteelle &quot;%1&quot; %2 tähteä PlayStation®Store-kaupassa." />
+  <string id="0x9553B3F9" src="on saanut ilmaiseksi sisällön &quot;%1&quot; PlayStation®Store-kaupasta." />
+  <string id="0x9194BFEB" src="on saanut sisällön &quot;%1&quot; PlayStation®Plus-jäsenetuna." />
+  <string id="0xD84B37B5" src="on vastaanottanut sisällön &quot;%1&quot;, joka on ainoastaan PlayStation®Plus-jäsenten saatavissa." />
+  <string id="msg_apply_all" src="Käytä kaikkiin" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Akun varaus on alhainen.&#xA;Kytke verkkolaite." />
+  <string id="0x47E9FB6A" src="Tämä sivu käyttää sijaintitietoja.&#xA;Haluatko jatkaa?" />
+  <string id="msg_bullet" src="・" />
+  <string id="msg_cancel_vb" src="Peruuta" />
+  <string id="msg_certificate" src="Varmenne" />
+  <string id="0x45285D4B" src="Kommentteja %1" />
+  <string id="0x38C3968C" src="Vahvista" />
+  <string id="0x9DCC19EB" src="Muodosta yhteys tietokoneeseen" />
+  <string id="msg_connecting_wait" src="Luodaan yhteyttä...&#xA;Odota hetki." />
+  <string id="msg_copy_vb" src="Kopioi" />
+  <string id="msg_cut_vb" src="Leikkaa" />
+  <string id="msg_ddmm_april" src="huhtikuuta" />
+  <string id="msg_ddmm_august" src="elokuuta" />
+  <string id="msg_ddmm_dd_variable" src="%1." />
+  <string id="msg_ddmm_december" src="joulukuuta" />
+  <string id="msg_ddmm_february" src="helmikuuta" />
+  <string id="msg_ddmm_january" src="tammikuuta" />
+  <string id="msg_ddmm_july" src="heinäkuuta" />
+  <string id="msg_ddmm_june" src="kesäkuuta" />
+  <string id="msg_ddmm_march" src="maaliskuuta" />
+  <string id="msg_ddmm_may" src="toukokuuta" />
+  <string id="msg_ddmm_november" src="marraskuuta" />
+  <string id="msg_ddmm_october" src="lokakuuta" />
+  <string id="msg_ddmm_september" src="syyskuuta" />
+  <string id="msg_delete" src="Poista" />
+  <string id="0xAE6156BD" src="Tämä tapahtuma poistetaan." />
+  <string id="0xA4D8B748" src="Tämä kommentti poistetaan." />
+  <string id="msg_display_certificate" src="Näytä varmenne" />
+  <string id="msg_do_not_copy" src="Älä kopioi" />
+  <string id="0x306C5B4A" src="Voit ladata sisällönhallinta-avun seuraavasta verkkosivustosta:" />
+  <string id="0x073045E0" src="on ansainnut platinatrophyn PlayStation™Network-verkosta pelissä &quot;%1&quot;!" />
+  <string id="0xF5F2E472" src="on ansainnut %2 trophya PlayStation™Network-verkosta pelissä &quot;%1&quot;!" />
+  <string id="0x084C2F87" src="on ansainnut trophyn PlayStation™Network-verkosta pelissä &quot;%1&quot;!" />
+  <string id="0x49E0F3AD" src="Haluatko ottaa tälle sivulle upotetut laajennukset käyttöön?" />
+  <string id="0xBB3E6D51" src="Siirry aloitusnäyttöön, valitse [Asetukset] &gt; [PlayStation™Network] &gt; [Järjestelmän aktivointi] ja aktivoi sitten tämä järjestelmä." />
+  <string id="0x1CC9D5B2" src="Tätä tapahtumaa ei enää ole." />
+  <string id="0xA9FEC161" src="[Lentotila] on käytössä." />
+  <string id="0x6FF4BFE4" src="Tältä tililtä pääsy PlayStation™Network-verkkoon on kielletty tai väliaikaisesti estetty." />
+  <string id="0x391BA5FA" src="Tästä järjestelmästä pääsy PlayStation™Network-verkkoon on kielletty tai väliaikaisesti estetty." />
+  <string id="0xFD293287" src="Sivun suojausta ei voida vahvistaa.&#xA;Palvelimen antaman varmenteen CN ei vastaa isäntäpalvelimen nimeä.&#xA;&#xA;Haluatko näyttää sivun?" />
+  <string id="0xEABDF968" src="Sivun suojausta ei voida vahvistaa.&#xA;&#xA;Haluatko näyttää sivun?" />
+  <string id="0x482464CD" src="Sivun suojausta ei voida vahvistaa.&#xA;Palvelimen antama varmenne on virheellinen.&#xA;&#xA;Haluatko näyttää sivun?" />
+  <string id="0xEED49A5B" src="Sivun suojausta ei voida vahvistaa.&#xA;Tässä järjestelmässä ei ole palvelimen antamaa CA-juurivarmennetta.&#xA;&#xA;Haluatko näyttää sivun?" />
+  <string id="0x279C428D" src="Sivun suojausta ei voida vahvistaa.&#xA;Palvelimen antama varmenne on vanhentunut tai se ei ole vielä voimassa.&#xA;&#xA;Haluatko näyttää sivun?" />
+  <string id="msg_error_connect_device" src="Laitteeseen ei saatu yhteyttä." />
+  <string id="0x4ECF42BA" src="[Yhdistä Internetiin] on pois päältä." />
+  <string id="0xEF8264A0" src="Tietokoneeseen ei saatu yhteyttä.&#xA;Tämän järjestelmän tietokantaa luodaan tietokoneelle." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Tietokoneeseen ei saatu yhteyttä.&#xA;Tarkasta, että tietokoneella on käynnissä sisällönhallinta-apu.&#xA;Kun sisällönhallinta-apu on käynnissä, ilmoitusalueelle ilmestyy siitä ilmoittava kuvake." />
+  <string id="msg_error_connect_ps3" src="PS3™-järjestelmään ei saatu yhteyttä." />
+  <string id="msg_error_connect_server" src="Palvelimeen ei saatu yhteyttä." />
+  <string id="0x139C1684" src="Palvelimeen ei saatu yhteyttä.&#xA;DNS-virhe." />
+  <string id="0xF529C1FD" src="Palvelimeen tai laitteeseen ei saatu yhteyttä." />
+  <string id="msg_error_connection_server_disconnect" src="Yhteys palvelimeen on katkaistu." />
+  <string id="0x56911DD9" src="Yhteys palvelimeen tai laitteeseen on katkaistu." />
+  <string id="msg_error_continue_file_corrupted" src="Tiedosto on vioittunut. Et voi jatkaa sovelluksen käyttämistä.&#xA;Sulje sovellus." />
+  <string id="msg_error_data_corrupted" src="Tieto on vioittunut." />
+  <string id="msg_error_database_corrupted_restart_system" src="Tietokanta on vioittunut.&#xA;Tämä järjestelmä käynnistyy uudelleen." />
+  <string id="msg_error_database_corrupted_restart_system_guide" src="Tietokanta on vioittunut.&#xA;Käynnistä tämä järjestelmä uudelleen." />
+  <string id="0x439A4511" src="DNS-palvelin ei ole käytettävissä.&#xA;DNS-palvelinta ei ole määritetty. Jos valitsit [Manuaalinen] kohdassa [IP-osoitteen asetukset] tai [DNS-asetukset], kun määritit tämän järjestelmän Internet-yhteyden, vahvista, että [Ensisijainen DNS] ja [Toissijainen DNS] on määritetty oikein. Muissa tapauksissa järjestelmä ei ole ehkä vielä saanut IP-osoitetta." />
+  <string id="0x95A908A1" src="DNS-palvelin ei ole käytettävissä.&#xA;DNS-palvelin ei ole vastannut aikarajan sisällä. Jos valitsit [Manuaalinen] kohdassa [IP-osoitteen asetukset] tai [DNS-asetukset], kun määritit tämän järjestelmän Internet-yhteyden, vahvista, että [Ensisijainen DNS] ja [Toissijainen DNS] on määritetty oikein." />
+  <string id="msg_error_download" src="Ei voitu ladata." />
+  <string id="0x65E8C179" src="Vakava virhe.&#xA;Ota yhteys tekniseen tukeen." />
+  <string id="0x42D4C19B" src="Sinun on kirjauduttava PlayStation™Network-verkkoon, jotta voit käyttää tätä ominaisuutta." />
+  <string id="msg_error_file_corrupted" src="Tiedosto on vioittunut." />
+  <string id="msg_error_internet_connection" src="Internetiin ei saatu yhteyttä." />
+  <string id="0x94802D34" src="Internetiin ei saatu yhteyttä.&#xA;Järjestelmä on yhdistetty ad hoc -tilassa." />
+  <string id="msg_error_javascript" src="JavaScript-virhe." />
+  <string id="0x88A7E424" src="Tiedostoa ei voitu ladata." />
+  <string id="0x963BE1C9" src="Ei voitu ladata." />
+  <string id="0xC1DCF0FA" src="Jotta voit kirjautua sisään, sinun on hyväksyttävä uudelleen palveluehdot/käyttösopimus sekä tietosuojakäytäntö." />
+  <string id="msg_error_need_tosua_subaccount" src="Sinun on pyydettävä päätilin haltijalta apua sisäänkirjautumisessa.&#xA;&#xA;＜Huomautus vanhemmalle tai huoltajalle＞&#xA;Jotta alatilin haltija voi kirjautua sisään järjestelmään, sinun on hyväksyttävä uudelleen palveluehdot/käyttösopimus ja tietosuojakäytäntö käyttäen päätiliäsi." />
+  <string id="msg_error_network_connection" src="Verkkoon ei saatu yhteyttä." />
+  <string id="msg_error_occurred" src="Virhe on tapahtunut." />
+  <string id="0x62DB7093" src="Virhe on tapahtunut.&#xA;Sulje ja käynnistä sovellus uudelleen." />
+  <string id="msg_error_pc_disconnected" src="Yhteys tietokoneeseen on katkaistu." />
+  <string id="msg_error_ps3_disconnected" src="Yhteys PS3™-järjestelmään on katkaistu." />
+  <string id="0x7EBE508C" src="Sulje kaikki PS3™-järjestelmässä käynnissä olevat ohjelmistot." />
+  <string id="msg_error_psn_busy" src="PlayStation™Network on varattu." />
+  <string id="msg_error_psn_closed" src="PlayStation™Network-verkko ei ole enää käytettävissä." />
+  <string id="msg_error_psn_connect_timeout" src="PlayStation™Network-verkkoon ei saatu yhteyttä aikarajan sisällä." />
+  <string id="msg_error_psn_maintenance" src="PlayStation™Network-verkkoa huolletaan parhaillaan." />
+  <string id="0x5A036228" src="Tiedostoa ei voitu tallentaa." />
+  <string id="msg_error_server_connect_timeout" src="Palvelimeen ei saatu yhteyttä aikarajan sisällä." />
+  <string id="msg_error_server_maintenance" src="Palvelin on tällä hetkellä pois käytöstä huoltotöiden vuoksi." />
+  <string id="0xA5412FDD" src="Palvelimeen tai laitteeseen ei saatu yhteyttä aikarajan sisällä." />
+  <string id="0xAFAAB7E2" src="Sinun on kirjauduttava sisään tähän järjestelmään yhdistetyllä tilillä." />
+  <string id="0xDF801FBC" src="Ei voitu siirtää tietoja SSL-yhteyskäytännöllä." />
+  <string id="0xF91B07B7" src="Käyttöjärjestelmässä on tapahtunut vakava virhe.&#xA;Tämä järjestelmä käynnistyy uudelleen." />
+  <string id="msg_error_this_operation_not_available_currently" src="Toimenpide on väliaikaisesti poissa käytöstä." />
+  <string id="msg_error_this_operation_unavailable_subaccount" src="Et voi suorittaa tätä toimenpidettä käyttäjätililläsi (alatili)." />
+  <string id="msg_error_this_service_busy" src="Palvelu on varattu." />
+  <string id="msg_error_this_service_closed" src="Tämä palvelu ei ole enää käytettävissä." />
+  <string id="msg_error_this_service_maintenance" src="Palvelua huolletaan parhaillaan." />
+  <string id="msg_error_this_service_unavailable_subaccount" src="Et voi käyttää tätä palvelua käyttäjätililläsi (alatili)." />
+  <string id="msg_error_this_service_unavailable_your_country" src="Tämä palvelu ei ole saatavilla maassasi/alueellasi." />
+  <string id="0x7D59BF0C" src="Palvelimeen ei saatu yhteyttä.&#xA;Olet käyttänyt sitä liian usein, joten käyttöä on rajoitettu. Yritä uudelleen myöhemmin." />
+  <string id="0x3893A86A" src="Et ole kirjautunut sisään PlayStation™Network-verkkoon." />
+  <string id="0xC5199337" src="Tilillesi ei sallita tapahtumat-ominaisuuden käyttöä." />
+  <string id="0xC85BE980" src="Tämä ominaisuus on vain PlayStation®Plus-jäsenille.&#xA;&#xA;Liity PlayStation®Plus-jäseneksi päästäksesi nauttimaan monista jäsenyyden mukana tulevista eduista." />
+  <string id="msg_error_while_network_connection" src="Verkkoyhteys on katkaistu." />
+  <string id="0x2657A2DC" src="Yhteys PlayStation™Network-verkkoon on katkaistu." />
+  <string id="0xFD709328" src="[Wi-Fi] on pois käytöstä." />
+  <string id="msg_error_wrong_signin_id_pw" src="Sisäänkirjautumistunnus tai salasana on virheellinen.&#xA;&#xA;Jos kaksivaiheinen varmistus on käytössä, sinun on annettava laiteasetusten salasana [Salasana]-kenttään. Tarkista, oletko saanut matkapuhelimeesi Sony Entertainment Network -tiliäsi koskevan tekstiviestin." />
+  <string id="msg_expired" src="Umpeutunut" />
+  <string id="msg_expires" src="Umpeutuu" />
+  <string id="0x048E6010" src="Ei voitu kirjautua Facebookiin." />
+  <string id="msg_forgot_your_pw" src="Unohditko salasanasi?" />
+  <string id="msg_friday" src="perjantai" />
+  <string id="0x2BD3B846" src="Siirry PlayStation®Store-kauppaan" />
+  <string id="0xD89D9FDF" src="Piilotetut trophyt: %1" />
+  <string id="msg_hidden_trophy" src="Piilotettu trophy" />
+  <string id="0xE07E110A" src="Asenna sisällönhallinta-apu" />
+  <string id="0xB8ED3566" src="Asenna sisällönhallinta-apu tietokoneellesi.&#xA;Voit ladata sisällönhallinta-avun seuraavasta verkkosivustosta." />
+  <string id="0xBB8E69D5" src="Suorita sisällönhallinta-avun asennus tietokoneellasi." />
+  <string id="msg_issued" src="Myöntämispäivä" />
+  <string id="msg_issued_by" src="Myöntäjä" />
+  <string id="msg_issued_to" src="Myönnetty" />
+  <string id="0x3399C6FF" src="Uusi sivu avautuu eri ikkunaan.&#xA;Haluatko jatkaa?" />
+  <string id="0x7D0776AD" src="Ladataan..." />
+  <string id="msg_mmdd_april" src="Huhtikuun" />
+  <string id="msg_mmdd_august" src="Elokuun" />
+  <string id="msg_mmdd_dd_variable" src="%1." />
+  <string id="msg_mmdd_december" src="Joulukuun" />
+  <string id="msg_mmdd_february" src="Helmikuun" />
+  <string id="msg_mmdd_january" src="Tammikuun" />
+  <string id="msg_mmdd_july" src="Heinäkuun" />
+  <string id="msg_mmdd_june" src="Kesäkuun" />
+  <string id="msg_mmdd_march" src="Maaliskuun" />
+  <string id="msg_mmdd_may" src="Toukokuun" />
+  <string id="msg_mmdd_november" src="Marraskuun" />
+  <string id="msg_mmdd_october" src="Lokakuun" />
+  <string id="msg_mmdd_september" src="Syyskuun" />
+  <string id="msg_monday" src="maanantai" />
+  <string id="msg_more" src="Lisää" />
+  <string id="msg_no" src="Ei" />
+  <string id="msg_no_activities" src="Ei vielä tapahtumia." />
+  <string id="0xEEA137F3" src="Peliä &quot;%1&quot; ei löydy.&#xA;Haluatko katsoa PlayStation®Store-kauppaa?" />
+  <string id="msg_not_connected_no_ap" src="Ei yhteyttä.&#xA;Sinun on valittava tai tallennettava tukiasema." />
+  <string id="msg_notification_mobile_network_feature_disabled_guide" src="Mobiiliverkko-ominaisuus saatetaan poistaa käytöstä tämän sovelluksen käytön ajaksi." />
+  <string id="msg_notification_network_features_disabled_guide" src="Verkko-ominaisuudet saatetaan poistaa käytöstä tämän sovelluksen käytön ajaksi." />
+  <string id="msg_ok" src="OK" />
+  <string id="0x0989E4AB" src="1 tunti sitten" />
+  <string id="0x93D80BE7" src="1 minuutti sitten" />
+  <string id="msg_overwrite_save" src="Päällekirjoita" />
+  <string id="msg_paste_vb" src="Liitä" />
+  <string id="0xE027C6B3" src="Sulje kaikki PS3™-järjestelmässä käynnissä olevat ohjelmistot." />
+  <string id="0xEF8B3350" src="Salasanasi ei ole enää voimassa.&#xA;Sinun on vaihdettava salasanasi." />
+  <string id="msg_pw" src="Salasana" />
+  <string id="0x29A8044E" src="Sinut ohjataan salaamattomalle sivulle.&#xA;Haluatko jatkaa?" />
+  <string id="0xBC69061A" src="Jos haluat näyttää sivun, syöttämäsi tiedot on lähetettävä uudelleen.&#xA;Haluatko jatkaa?" />
+  <string id="msg_saturday" src="lauantai" />
+  <string id="msg_save_new" src="Tallenna uusi" />
+  <string id="msg_select_all" src="Valitse kaikki" />
+  <string id="0x7D946C1F" src="Kun asennus on valmis, valitse [Muodosta yhteys tietokoneeseen]." />
+  <string id="msg_select_vb" src="Valitse" />
+  <string id="msg_send_vb" src="Lähetä" />
+  <string id="msg_sending" src="Lähetetään..." />
+  <string id="msg_serial_number" src="Sarjanumero" />
+  <string id="msg_signed_out_psn" src="Olet kirjautunut ulos PlayStation™Network-verkosta." />
+  <string id="msg_signup" src="Luo tili" />
+  <string id="msg_solution_check_isp" src="Tarkista Internet-yhteytesi tila Internet-palveluntarjoajaltasi." />
+  <string id="msg_solution_check_psn_status" src="Jos et saa muodostettua yhteyttä PlayStation™Network-verkkoon, tarkista PlayStation™Network-verkon tila oman alueesi Sony Interactive Entertainment -sivustosta." />
+  <string id="msg_solution_check_server_status" src="Jos et saa muodostettua yhteyttä PlayStation™Network-verkon ulkopuoliseen palvelimeen, tarkista kyseisen palvelimen tila." />
+  <string id="msg_solution_download_content_again" src="Sinun on ladattava sovellus uudelleen [PS Store] -kaupan [Latauslista]-luettelosta." />
+  <string id="msg_solution_restart_ap" src="Käynnistä tukiasemasi uudelleen (langaton lähiverkkoreititin)." />
+  <string id="msg_solution_restart_system" src="Käynnistä tämä järjestelmä uudelleen." />
+  <string id="msg_solution_restore_ap" src="Palauta tukiasemasi alkuasetukset ja siirry sitten aloitusnäyttöön ja valitse [Asetukset] &gt; [Verkko] &gt; [Wi-Fi-asetukset], jotta tukiasemaan muodostetaan uusi yhteys. Lisätietoja on tukiaseman käyttöoppaassa." />
+  <string id="0xEF8F2AD5" src="Palauta tukiasemasi alkuasetukset ja siirry sitten aloitusnäyttöön ja valitse [Asetukset] &gt; [Verkko] &gt; [Internet-yhteyden asetukset], jotta tukiasemaan muodostetaan uusi yhteys. Lisätietoja on tukiaseman käyttöoppaassa." />
+  <string id="msg_solution_try_connection_test" src="Siirry aloitusnäyttöön ja valitse [Asetukset] &gt; [Verkko] &gt; [Internet-yhteyden testaus], jotta voit tarkistaa Internet-yhteytesi tilan." />
+  <string id="msg_solution_update_ap" src="Päivitä tukiaseman laiteohjelmisto uusimpaan versioon. Lisätietoja on tukiaseman käyttöoppaassa." />
+  <string id="0x970B3DDE" src="Tarkasta, että sisällönhallinta-apu on käynnissä.&#xA;Kun sisällönhallinta-apu on käynnissä, ilmoitusalueelle ilmestyy siitä ilmoittava kuvake." />
+  <string id="0xD5914D6C" src="Pysäytä tämän sivun JavaScript" />
+  <string id="0xB155EB5E" src="Älä tykkää" />
+  <string id="0x5B1457AD" src="Ilmoittaminen" />
+  <string id="0x0D47D642" src="Liity PlayStation®Plus-jäseneksi" />
+  <string id="msg_suggested_actions" src="Suositellut toimenpiteet" />
+  <string id="msg_suggested_actions_pc" src="Suositellut toimenpiteet (tietokone)" />
+  <string id="msg_suggested_actions_ps3" src="Suositellut toimenpiteet (PS3™-järjestelmä)" />
+  <string id="msg_sunday" src="sunnuntai" />
+  <string id="msg_system_software_update_required" src="Sinun on päivitettävä käyttöjärjestelmä." />
+  <string id="msg_system_system_software_update_required" src="Sinun on päivitettävä tämän järjestelmän käyttöjärjestelmä." />
+  <string id="msg_thursday" src="torstai" />
+  <string id="0xB6398A70" src="Pronssi" />
+  <string id="0x783FEE2E" src="Kulta" />
+  <string id="0x73394904" src="Platina" />
+  <string id="0x9E13A191" src="Hopea" />
+  <string id="msg_try_followings" src="Kokeile seuraavaa." />
+  <string id="0xEEE47B91" src="Asenna sisällönhallinta-apu tietokoneellesi.&#xA;Kun valitset [Asenna sisällönhallinta-apu], se asennetaan tietokoneellesi." />
+  <string id="msg_tuesday" src="tiistai" />
+  <string id="0x70B7CB99" src="Siirry tässä järjestelmässä aloitusnäyttöön, valitse [Asetukset] &gt; [Järjestelmä] ja poista [USB-virtalähde] käytöstä." />
+  <string id="0x546D7C0E" src="Päivitä tietokoneesi sisällönhallinta-apu." />
+  <string id="0x54B013F8" src="Päivitä PS3™-järjestelmän käyttöjärjestelmä." />
+  <string id="msg_update_system_software" src="Päivitä käyttöjärjestelmä" />
+  <string id="msg_user_name" src="Käyttäjätunnus" />
+  <string id="msg_variable_days" src="%1 päivää" />
+  <string id="msg_variable_days_ago" src="%1 päivää sitten" />
+  <string id="msg_variable_hours_ago" src="%1 tuntia sitten" />
+  <string id="msg_variable_minutes_ago" src="%1 minuuttia sitten" />
+  <string id="msg_variable_months_ago" src="%1 kuukautta sitten" />
+  <string id="msg_variable_percent" src="%1%%" />
+  <string id="0xE46189C1" src="%1" />
+  <string id="msg_wait" src="Odota hetki..." />
+  <string id="msg_wednesday" src="keskiviikko" />
+  <string id="msg_wifi_connection_required_application" src="Sinun on käytettävä Wi-Fi-yhteyttä, jotta voit käyttää tätä sovellusta." />
+  <string id="msg_wifi_connection_required_operation" src="Jotta voit tehdä tämän, sinun on käytettävä Wi-Fi-yhteyttä." />
+  <string id="msg_write_comment" src="Kirjoita kommentti" />
+  <string id="msg_yes" src="Kyllä" />
+</stringset>

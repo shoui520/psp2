@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_installer" src="Instalador de la aplicación" />
+  <string id="0x9D6D3E2A" src="Para mostrar el instalador de la aplicación en otro momento, entra en el modo de edición en la pantalla de inicio y luego activa [Mostrar el instalador de la aplicación] desde [Información] para la aplicación. Se mostrará el instalador la próxima vez que introduzcas la tarjeta PS Vita." />
+  <string id="msg_do_not_display_again" src="No mostrar otra vez" />
+  <string id="0xBD7DC5C6" src="No se ha podido instalar.&#xA;No se ha podido encontrar la aplicación para este contenido adicional." />
+  <string id="0xF022D7C1" src="Para realizar esta operación, debes insertar una tarjeta de memoria en el sistema." />
+  <string id="0x1AC16F95" src="No se puede realizar esta operación.&#xA;No hay ninguna tarjeta de memoria insertada." />
+  <string id="0x96F41016" src="Se ha extraído la tarjeta PS Vita." />
+  <string id="0xD9B20643" src="Para instalar los datos del contenido adicional, se cerrarán las siguientes aplicaciones.&#xA;¿Quieres continuar?" />
+  <string id="0x2118E71C" src="Los datos de este contenido adicional ya están instalados.&#xA;¿Quieres instalarlos de nuevo?" />
+  <string id="msg_installing" src="Instalando..." />
+  <string id="msg_mc_full_variable_freespace" src="No hay suficiente espacio libre en la tarjeta de memoria.&#xA;Se necesita al menos %1 de espacio adicional." />
+  <string id="msg_select_application_install" src="Selecciona una aplicación para instalar en el sistema." />
+  <string id="msg_wait" src="Espera un momento..." />
+</stringset>

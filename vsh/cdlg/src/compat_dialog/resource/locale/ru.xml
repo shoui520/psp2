@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_analog_mode" src="Аналоговый режим" />
+  <string id="0x56B19917" src="Если используемое программное обеспечение не поддерживает [Аналоговый режим], выберите [Цифровой режим]." />
+  <string id="msg_assign_buttons" src="Назначить кнопки" />
+  <string id="msg_assign_controllers" src="Назначить контроллеры" />
+  <string id="msg_assign_left_stick" src="Назначить левый джойстик" />
+  <string id="msg_assign_rear_touch_pad" src="Назначить заднюю сенсорную панель" />
+  <string id="0x4C8E569B" src="Четыре области задней сенсорной панели можно использовать точно также, как и кнопки L1/R1/L2/R2/L3/R3 контроллера системы PlayStation®.&#xA;Выберите область для использования вместо кнопки." />
+  <string id="0x01C0F9D7" src="Четыре угла сенсорного экрана можно использовать точно также, как и кнопки контроллера системы PlayStation®.&#xA;Выберите угол для использования вместо кнопки." />
+  <string id="0xD0ADBD4F" src="Назначить участки сенсорного экрана" />
+  <string id="0x4E12E3E6" src="Четыре угла сенсорного экрана можно использовать точно также, как и кнопки системы PSP™.&#xA;Выберите угол для использования вместо кнопки." />
+  <string id="msg_bilinear_filtering" src="Билинейная фильтрация" />
+  <string id="msg_camera" src="Камера" />
+  <string id="0x1FC6848D" src="Очистить" />
+  <string id="msg_color_space_psp" src="Цветовое пространство (система PSP™)" />
+  <string id="msg_controller_settings" src="Настройки контроллера" />
+  <string id="0xE64A01AB" src="Кнопки этой системы можно использовать таким же образом, как кнопки контроллера системы PlayStation®. Вместо кнопок L2/R2/L3/R3 можно использовать заднюю сенсорную панель." />
+  <string id="0xC8DE6122" src="Контроллер %1" />
+  <string id="msg_copying_saved_data" src="セーブデータをコピー中です..." />
+  <string id="msg_custom" src="Специальный" />
+  <string id="0x2BD67D6B" src="Песни, изображения или видео, созданные в программном обеспечении PSP™Game, сохраняются на карте памяти как данные для всего программного обеспечения PSP™Game. Если включить этот параметр, все такие материалы будут удаляться после каждого запуска программного обеспечения PSP™Game.&#xA;* Учтите, что песни, изображения и видео, сохраненные в [Музыка], [Фотографии] и [Видеоматериалы], не удаляются." />
+  <string id="msg_delete_pspgame_stored_content" src="Удалить сохраненные материалы PSP™Game" />
+  <string id="0xEFD60057" src="Эти сохраненные данные будут удалены." />
+  <string id="msg_digital_mode" src="Цифровой режим" />
+  <string id="msg_disc_load_speed" src="Скорость загрузки диска" />
+  <string id="0xFC100BE4" src="В зависимости от игры результат действия данной функции может быть малоэффективным, или игра может не поддерживать высокую скорость загрузки диска. В этом случае выберите вариант [Обычная]." />
+  <string id="msg_do_not_use" src="Не использовать" />
+  <string id="0x73F8B20B" src="Не удалось удалить эти сохраненные данные." />
+  <string id="0x20932BA7" src="Не удалось импортировать эти сохраненные данные." />
+  <string id="0xC1DD3600" src="Нет доступа к карте памяти." />
+  <string id="0x073B4655" src="Использование данного приложения запрещено родительским контролем." />
+  <string id="0x832192AF" src="В виртуальной Memory Card отсутствуют свободные блоки." />
+  <string id="0x70DF988C" src="Виртуальная Memory Card повреждена." />
+  <string id="0x18FFFC08" src="Нет доступа к виртуальной Memory Card." />
+  <string id="msg_fast" src="Высокая" />
+  <string id="msg_front" src="Передняя" />
+  <string id="msg_full" src="Полный" />
+  <string id="msg_hint" src="Подсказка" />
+  <string id="0x46394767" src="Если во время работы программного обеспечения формата PlayStation® нажать и удерживать кнопку PS, появится быстрое меню, в котором можно изменить [Настройки]." />
+  <string id="0xAE65C7CD" src="Если во время работы программного обеспечения PSP™Game нажать и удерживать кнопку PS, появится быстрое меню, в котором можно изменить [Настройки]." />
+  <string id="0x6DA73638" src="Импорт" />
+  <string id="msg_keep_proportions" src="Сохранить пропорции" />
+  <string id="0xE7C17E0B" src="Управление Memory Card" />
+  <string id="0xD65F6E3D" src="Теперь эта Memory Card находится в гнезде %1." />
+  <string id="msg_normal" src="Обычная" />
+  <string id="0xF35D0E8D" src="Учтите, что в аналоговом режиме кнопки, назначенные левому джойстику, отключены." />
+  <string id="0xDD63221B" src="Учтите, что в аналоговом режиме кнопки, назначенные левому и правому джойстикам, отключены." />
+  <string id="msg_nrml" src="Обычная" />
+  <string id="msg_original" src="Исходный" />
+  <string id="msg_other_settings" src="Другие настройки" />
+  <string id="msg_plus1" src="+1" />
+  <string id="msg_plus2" src="+2" />
+  <string id="0xD50604BC" src="この設定は、PSボタンを押し続けてクイックメニューを表示し、[Настройки] &gt; [Управление Memory Card]であとで変更できます。" />
+  <string id="0xCE4DEDE8" src="差込口1をメモリーカードからPocketStation™に変更しますか？&#xA;&#xA;PocketStation™に変更すると、以下のことができます。" />
+  <string id="0x00631A41" src="PlayStation®とPocketStation™でデータをやり取りする。" />
+  <string id="0x14227099" src="ゲームをPocketStation™にダウンロードする。" />
+  <string id="0x5D3813FE" src="PocketStation™をメモリーカードとして使う。" />
+  <string id="0x006A5F82" src="差込口1をメモリーカードからPocketStation™に変更しました。&#xA;&#xA;差込口1のメモリーカードのセーブデータをPocketStation™にコピーしますか？&#xA;&#xA;セーブデータのコピーはあとでもできます。PSボタンを押し続けてクイックメニューを表示し、[設定] &gt; [メモリーカード管理]を選んでください。" />
+  <string id="0x3BEB9104" src="PocketStation™を並べて表示する" />
+  <string id="0xC3426E99" src="いいえ" />
+  <string id="0x16FE7B5E" src="差込口1のPocketStation™です。" />
+  <string id="0xDC5D73BA" src="メモリーカードに変更する" />
+  <string id="0x0B8E9ABD" src="PocketStation™に変更する" />
+  <string id="0xB3756864" src="はい" />
+  <string id="msg_pocketstation" src="PocketStation™" />
+  <string id="msg_rear" src="Задняя" />
+  <string id="msg_reset_game" src="Сбросить игру" />
+  <string id="0x39539A5B" src="Будет выполнен сброс игры." />
+  <string id="0xE09DA907" src="Текущая игра будет сброшена, и будет запущен диск %1." />
+  <string id="msg_right_stick" src="Правый джойстик" />
+  <string id="0xA797D183" src="Сохранить этот снимок экрана на карте памяти?" />
+  <string id="msg_saving_pls_wait" src="Идет сохранение...&#xA;Подождите." />
+  <string id="msg_screen_mode" src="Режим экрана" />
+  <string id="msg_screenshot" src="Снимок экрана" />
+  <string id="msg_select_button" src="Выберите кнопку." />
+  <string id="0x2BB38947" src="Сейчас используется диск %1.&#xA;После сброса игры выберите необходимый диск." />
+  <string id="0x2D5D9886" src="Сейчас используется диск %1.&#xA;Выберите диск, на который необходимо переключиться." />
+  <string id="0x745920F7" src="Будет выполнено переключение на диск %1.&#xA;Если в игре не отобразился запрос на переключение диска, то может быть, не удастся продолжить игру.&#xA;Продолжить?" />
+  <string id="msg_settings" src="Настройки" />
+  <string id="0x9918811E" src="Стандартн" />
+  <string id="msg_switch_discs" src="Переключить диск" />
+  <string id="0xC9FBAEA6" src="Не удалось переключить диск.&#xA;В игре не было запроса на переключение диска. Чтобы начать игру с другого диска, выберите [Сбросить игру]." />
+  <string id="0xDC48BDF1" src="Не удалось переключить диск.&#xA;Чтобы начать игру с другого диска, выберите [Сбросить игру]." />
+  <string id="0xBA0FB414" src="Сменить режим" />
+  <string id="msg_this_saveddata_overwrite_conf" src="Перезаписать сохраненные данные?" />
+  <string id="msg_volume_adjustment" src="Регулировка громкости" />
+  <string id="msg_zoom" src="Масштаб" />
+  <string id="0xBA385291" src="-" />
+  <string id="0x46C3F08C" src="" />
+  <string id="0x94E12371" src="" />
+  <string id="0xAE839285" src="" />
+  <string id="0x13C6DBDA" src=" " />
+  <string id="0x035E6E92" src="&#xA;" />
+  <string id="0x6B46F095" src=" " />
+  <string id="0x63E6BB15" src=" " />
+  <string id="0xE605C570" src="-" />
+  <string id="0x4B17F812" src="" />
+  <string id="0xAD402B43" src="" />
+  <string id="0x147AEFFB" src="" />
+  <string id="0xF48E0C1E" src="" />
+  <string id="0x07F40832" src="" />
+  <string id="0xDAE47455" src="" />
+  <string id="0x1D92234A" src="" />
+  <string id="0x1DB888B8" src="" />
+  <string id="0xF67ACA92" src="" />
+  <string id="0x74FB776D" src="" />
+  <string id="0xB8025C4F" src="" />
+  <string id="0x67EBEDB8" src="" />
+  <string id="0xDC2628F1" src="" />
+  <string id="0xBB46EE36" src="" />
+  <string id="0xD67F4B27" src="" />
+  <string id="0x2C0A39D3" src="" />
+  <string id="0xC7FAD127" src="" />
+  <string id="0x209E586F" src="" />
+  <string id="0xAD86EA1C" src="" />
+  <string id="0xA394A863" src="" />
+  <string id="0xEB5AD064" src="" />
+  <string id="0xB2161CF7" src="" />
+  <string id="0x45C0565B" src="" />
+  <string id="0x0A3AD465" src="" />
+  <string id="0xC6143009" src="" />
+  <string id="0xDE77A9AC" src="" />
+  <string id="0xE691B4BE" src="" />
+  <string id="0x9A537BAA" src="" />
+  <string id="0xC82DCC1A" src="" />
+  <string id="0xF0D12EE2" src="" />
+  <string id="0xBE7E0B43" src="-" />
+  <string id="0xB4F2BB7C" src=":" />
+  <string id="0xB7BCDBE6" src="" />
+  <string id="0x90AB32AC" src="Pocket Station" />
+  <string id="0xA958E04E" src="PS画面に戻る" />
+  <string id="0x6293972C" src="" />
+</stringset>

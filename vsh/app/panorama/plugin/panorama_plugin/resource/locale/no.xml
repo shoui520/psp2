@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDB8748F7" src="Vil du avbryte oppretting av et panoramabilde?" />
+  <string id="msg_creating_panoramic_image" src="Oppretter et panoramabilde..." />
+  <string id="0x0EA63FB7" src="Kunne ikke lage et panoramabilde." />
+  <string id="msg_error_low_system_memory" src="Lite arbeidsminne er ledig." />
+  <string id="0xC1DD3600" src="Får ikke tilgang til minnekortet." />
+  <string id="0x0937BB56" src="Du må ha et minnekort for å bruke dette programmet.&#xA;Med et minnekort kan du ta bilder ved bruk av kameraet i dette systemet og importere bilder fra et PS3™-system eller en PC." />
+  <string id="0x1F2B913E" src="Kunne ikke hente posisjonsdata.&#xA;Koble dette systemet til Internett og velg deretter [Prøv på nytt].&#xA;&#xA;Posisjonsdata kan ikke hentes i områder uten Wi-Fi-baserte posisjonstjenester." />
+  <string id="0xA249FC93" src="Kunne ikke hente posisjonsdata.&#xA;Koble dette systemet til Internett eller gå utendørs der forstyrrelsene vil være minimale, og velg deretter [Prøv på nytt].&#xA;Det kan ta flere minutter å hente posisjonsdata uten en internett-tilkobling." />
+  <string id="msg_error_occurred" src="Det har oppstått en feil." />
+  <string id="msg_error_play_this_image" src="Kan ikke vise dette bildet." />
+  <string id="0x640EE6A7" src="Kunne ikke lagre bildet." />
+  <string id="0xEE40D220" src="Retningen til dette systemet er ikke riktig." />
+  <string id="0x667764E6" src="Fritt format" />
+  <string id="0x8453D3DC" src="Lag et panoramabilde ved å ta opptil %1 bilder i den rekkefølgen du vil." />
+  <string id="0x3C32F323" src="Noen bilder ble ikke brukt, fordi de var ikke overlappet med andre bilder." />
+  <string id="0x05A18DB7" src="＜Hint for å ta bilder＞" />
+  <string id="0x8892A798" src="Juster visningen, slik at den passer i rammen, og hold dette systemet stille til du har tatt et bilde." />
+  <string id="0x1B2BCD44" src="Overlapp kantene til bildene med ca. 1/3." />
+  <string id="msg_horizontal" src="Horisontalt (360°)" />
+  <string id="msg_horizontal_info" src="Lag et horisontalt panoramabilde ved å ta opptil %1 bilder." />
+  <string id="0xDF706CAA" src="Du kan endre denne innstillingen ved å gå til hjem-skjermen og velge [Innstillinger] &gt; [Posisjonsdata]." />
+  <string id="0x7EBE715A" src="For å hente posisjonsdata, må du gå til hjem-skjermen og velge [Innstillinger] &gt; [Nettverk] &gt; [Wi-Fi-innstillinger] og deretter slå på [Wi-Fi]." />
+  <string id="msg_mc_full" src="Det er ikke nok ledig plass på minnekortet." />
+  <string id="msg_no_images" src="Det er ingen bilder." />
+  <string id="msg_obtaining_location_data" src="Henter posisjonsdata...&#xA;Vennligst vent." />
+  <string id="msg_omnidirectional" src="Rundstrålende" />
+  <string id="msg_omnidirectional_info" src="Lag et panoramabilde i alle retninger ved å ta opptil %1 bilder." />
+  <string id="msg_panoramic_camera" src="Panoramakamera" />
+  <string id="msg_panoramic_modes" src="Panoramamodi" />
+  <string id="msg_photos" src="Bilder" />
+  <string id="0x73360D7F" src="Du kan lagre posisjonsdata for bildene du tar.&#xA;Vil du tillate at dette programmet bruker posisjonsdata?" />
+  <string id="msg_retry_vb" src="Prøv på nytt" />
+  <string id="0x3EBA78D2" src="Trykk på R-knappen." />
+  <string id="0x9C264E13" src="Juster visningen, slik at den passer i rammen og trykk på R-knappen." />
+  <string id="0x5F8198E0" src="Overlapp kantene til bildene med ca. 1/3, og trykk på R-knappen." />
+  <string id="0x682CAB4D" src="Juster visningen, slik at den passer i rammen." />
+  <string id="msg_vertical" src="Vertikalt" />
+  <string id="msg_vertical_info" src="Lag et vertikalt panoramabilde ved å ta opptil %1 bilder." />
+  <string id="0x394E64BA" src="Høyt og bredt" />
+  <string id="0xEBB43374" src="Lag et høyt og bredt panoramabilde ved å ta opptil %1 bilder." />
+</stringset>

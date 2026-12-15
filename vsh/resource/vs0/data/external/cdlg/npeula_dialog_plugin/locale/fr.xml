@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Accepter" id="msg_accept" />
-  <string src="Ne pas accepter" id="msg_not_accept" />
-  <string src="Conditions d'utilisation et Accord utilisateur / Charte de confidentialité" id="msg_tosua_pp" />
-</stringset>

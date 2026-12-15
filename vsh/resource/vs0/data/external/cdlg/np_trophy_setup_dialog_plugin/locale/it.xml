@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Impossibile preparare l'applicazione all'avvio." id="0xC67DC466" />
-  <string src="Spazio libero insufficiente sulla scheda di memoria." id="msg_mc_full" />
-  <string src="Preparazione per l'avvio dell'applicazione..." id="msg_preparing_start_application" />
-  <string src="Spazio insufficiente per salvare le informazioni sui trofei.&#xA;Le informazioni sui trofei per la seguente applicazione saranno eliminate. Vuoi continuare?" id="0x4B303AAB" />
-  <string src="* Queste informazioni sui trofei non sono state salvate sul server." id="0xC667793A" />
-</stringset>

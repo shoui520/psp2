@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hjelp" />
+  <string id="msg_near_check_mark" src="Hakemerke" />
+  <string id="0xF94F303E" src="&quot;!&quot;-ikon" />
+  <string id="msg_near_game_icon" src="Spill-ikon" />
+  <string id="0x7621E389" src="Spillgodsaker-ikon" />
+  <string id="0x94F8FAC5" src="Vises ved siden av spill du har." />
+  <string id="0x8E508330" src="Vises ved siden av spill du har oppdaget for første gang." />
+  <string id="0x8C7F9F1E" src="Vises ved siden av spillgodsaker du har oppdaget for første gang." />
+  <string id="0x79CB3FA4" src="Trykk for å se på Spillernes oppfatning-skjermen." />
+  <string id="0x5D032341" src="Trykk for å starte et spill." />
+  <string id="0xFF4E7AAB" src="Trykk for å se på skjermen med detaljer om spillgodsaker." />
+  <string id="0x6C21399C" src="Trykk for å se på profilskjermen." />
+  <string id="0xE8A036D4" src="Se de siste 5 spillene denne personen har spilt." />
+  <string id="0xC53F4E61" src="Vises ved siden av spillgodsaker du har lastet opp til serveren.&#xA;Trykk for å se detaljer om spillgodsaker." />
+  <string id="0x53C6D7E5" src="Vises når en spiller har en spillgodsak du ikke har fått ennå. &#xA;Trykk for å få informasjon om spillgodsaker." />
+  <string id="0x26ADCA67" src="Vises ved siden av spillgodsaker du ikke har lastet opp til serveren ennå.&#xA;Trykk for å se detaljer om spillgodsaker." />
+  <string id="0x85308902" src="Trykk for å se på profilskjermen." />
+  <string id="msg_near_player_avatar" src="Spilleravatar" />
+  <string id="0xABB3B545" src="Spillogg" />
+  <string id="0xF6FD0F4F" src="Opplastede spillgodsaker" />
+  <string id="0xC319F0D3" src="Spillgodsaker som ikke er oppdaget" />
+  <string id="0x7911C42A" src="Spillgodsaker" />
+  <string id="0x96EDB0AE" src="Deg" />
+</stringset>

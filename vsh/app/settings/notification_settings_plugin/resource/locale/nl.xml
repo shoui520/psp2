@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copy_status" src="Kopieerstatus" />
+  <string id="msg_display_on_screen" src="Weergeven op scherm" />
+  <string id="msg_download_status" src="Downloadstatus" />
+  <string id="msg_friend_requests" src="Vriendschapsverzoeken" />
+  <string id="msg_light_up_notification_lamp" src="Oplichten meldingsindicator" />
+  <string id="msg_light_up_psbutton" src="Oplichten PS-toets" />
+  <string id="msg_make_sound" src="Geluid afspelen" />
+  <string id="msg_notification_alert" src="Notificatie alarmen inschakelen" />
+  <string id="msg_notifications" src="Meldingen" />
+  <string id="msg_online_status_friends" src="Onlinestatus van vrienden" />
+  <string id="msg_update_status_livearea" src="Vernieuwingsstatus van LiveArea™-scherm" />
+</stringset>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="전체" />
+  <string id="msg_copyright" src="저작권" />
+  <string id="msg_date" src="날짜" />
+  <string id="msg_description" src="설명" />
+  <string id="0xC1DD3600" src="메모리 카드에 액세스할 수 없습니다." />
+  <string id="msg_error_no_mc" src="메모리 카드가 들어있지 않습니다." />
+  <string id="0x0305CB59" src="자녀보호 기능에 의해 이 콘텐츠의 이용이 허용되지 않습니다." />
+  <string id="msg_folders" src="폴더" />
+  <string id="msg_information" src="정보" />
+  <string id="msg_level_variable" src="레벨 %1" />
+  <string id="msg_name" src="이름" />
+  <string id="msg_no_playlists" src="재생 목록이 없습니다." />
+  <string id="msg_no_videos" src="비디오가 없습니다." />
+  <string id="msg_none" src="없음" />
+  <string id="msg_other" src="기타" />
+  <string id="msg_parental_controls" src="자녀보호 기능" />
+  <string id="msg_playing_time" src="재생 시간" />
+  <string id="msg_resolution" src="해상도" />
+  <string id="msg_size" src="크기" />
+  <string id="msg_updated" src="갱신일" />
+  <string id="msg_videos" src="비디오" />
+  <string id="msg_wait" src="잠시 기다려 주십시오..." />
+</stringset>

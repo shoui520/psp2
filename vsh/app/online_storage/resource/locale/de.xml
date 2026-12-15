@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_auto_upload" src="Auto-Upload der gespeicherten Daten" />
+  <string id="msg_auto_upload_info" src="Die aktualisierten gespeicherten Daten werden automatisch einmal am Tag in den Online-Speicher hochgeladen. Werden Anwendungen gerade verwendet, wenn das System sich mit dem Online-Speicher verbindet, können die gespeicherten Daten nicht hochgeladen werden.&#xA;Um diese Funktion zu verwenden, gehe zu [Einstellungen] &gt; [PlayStation™Network] &gt; [Einstellungen für automatische Aktualisierung] auf dem Home-Bildschirm und schalte dann [Gespeicherte Daten in Online-Speicher hochladen] ein." />
+  <string id="0x54749B26" src="Um [Auto-Upload der gespeicherten Daten] für diese Speicherkarte einzuschalten, werden die gespeicherten Daten jetzt in den Online-Speicher hochgeladen.&#xA;Möchtest du fortfahren?" />
+  <string id="msg_cancel_copy_conf" src="Möchtest du den Kopiervorgang abbrechen?" />
+  <string id="0xEAC623C8" src="Dieses System ist über ein mobiles Netzwerk verbunden.&#xA;Um umfangreiche Inhalte zu übertragen, wird empfohlen, Wi-Fi zu verwenden." />
+  <string id="msg_copy_conf" src="Möchtest du die gespeicherten Daten kopieren?" />
+  <string id="0xFA5A0133" src="Die ausgewählten Inhaltsobjekte werden in den Online-Speicher kopiert." />
+  <string id="0x1E07F787" src="Die ausgewählten Inhaltsobjekte werden auf dieses System kopiert." />
+  <string id="msg_copying" src="Kopiert ..." />
+  <string id="0x2F2CEEC7" src="Gespeicherte Daten herunterladen" />
+  <string id="msg_download_vb" src="Herunterladen" />
+  <string id="msg_eligible" src="Berechtigt" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Die Batterie ist fast leer.&#xA;Es wird empfohlen, vor dem Start dieses Vorgangs den Netzanschluss zu verbinden und den Akku aufzuladen." />
+  <string id="0xA56B2FDB" src="Verbindung mit dem Online-Speicher gescheitert." />
+  <string id="0x7DB2ECAB" src="Kopieren des Inhalts gescheitert." />
+  <string id="0xDA61CA71" src="Kopieren folgender Inhalte gescheitert." />
+  <string id="msg_error_copy_some_content_items" src="Kopieren einiger Inhaltsobjekte gescheitert." />
+  <string id="0x45CEF25C" src="Es ist keine PS Vita-Karte eingesteckt." />
+  <string id="0xE4F4362F" src="Nicht genügend freier Speicherplatz im Online-Speicher.&#xA;Es werden mindestens %1 mehr Speicherplatz benötigt." />
+  <string id="0x0F5F3AC8" src="Kopieren nicht möglich.&#xA;Die maximale Anzahl an Inhaltsobjekten, die im Online-Speicher gespeichert werden können, wird überschritten." />
+  <string id="0xF022D7C1" src="Um diesen Vorgang auszuführen, stecke eine Speicherkarte in dieses System ein." />
+  <string id="0xEC1A6BD0" src="Einschalten von [Auto-Upload der gespeicherten Daten] gescheitert." />
+  <string id="0x78B7633F" src="Du kannst folgende Aktionen ausführen." />
+  <string id="0xB6A0A693" src="PS Vita-Karte" />
+  <string id="msg_hint" src="Hinweis" />
+  <string id="msg_history_application_in_use" src="Die Anwendung wurde bereits verwendet." />
+  <string id="msg_ineligible" src="Nicht berechtigt" />
+  <string id="msg_location" src="Speicherort" />
+  <string id="msg_mc" src="Speicherkarte" />
+  <string id="msg_mc_full_variable_freespace" src="Nicht genügend freier Speicherplatz auf der Speicherkarte.&#xA;Es werden mindestens %1 mehr Speicherplatz benötigt." />
+  <string id="msg_minutes_left_variable" src="Noch %1 Minuten" />
+  <string id="0x98F0A155" src="Die Anwendung für diese gespeicherten Daten ist nicht installiert oder die PS Vita-Karte für diese Anwendung ist nicht eingesteckt." />
+  <string id="msg_no_gc_this_application" src="Die PS Vita-Karte für diese Anwendung ist nicht eingesteckt." />
+  <string id="msg_online_storage" src="Online-Speicher" />
+  <string id="0xBE40B4E8" src="Möchtest du die gespeicherten Daten überschreiben?" />
+  <string id="0xA73DD8A2" src="Die gespeicherten Daten auf diesem System sind möglicherweise defekt.&#xA;Möchtest du sie mit diesen gespeicherten Daten überschreiben?" />
+  <string id="0xFB153C13" src="Zum Ausführen dieses Vorgangs wird die Anwendung geschlossen.&#xA;Möchtest du fortfahren?" />
+  <string id="0x75BC4D56" src="PS Vita-System" />
+  <string id="0x7A7A76A2" src="PS TV-System" />
+  <string id="0xAA1E51B1" src="Du kannst von hier einfach auf den Online-Speicher zugreifen. Diese Online-Speicherfunktion steht ausschließlich PlayStation®Plus-Mitgliedern zur Verfügung." />
+  <string id="msg_saveddata_copy_not_allowed" src="Kopieren dieser gespeicherten Daten ist verboten." />
+  <string id="msg_saveddata_other_player_owns" src="Die gespeicherten Daten gehören einem anderen Spieler." />
+  <string id="0xAB1B87A7" src="Diese gespeicherten Daten werden in den unten aufgeführten Anwendungen verwendet. Wenn du sie kopierst, werden die gespeicherten Daten für diese Anwendungen überschrieben." />
+  <string id="msg_seconds_left_variable" src="Noch %1 Sekunden" />
+  <string id="msg_size" src="Größe" />
+  <string id="0x2CA92B34" src="Es ist eine Wi-Fi-Verbindung erforderlich, um mehr als %1 Inhaltsobjekte gleichzeitig zu übertragen." />
+  <string id="msg_trophy_earning" src="Verdienen von Trophäen" />
+  <string id="0x3AEA820A" src="[Auto-Upload der gespeicherten Daten] einschalten" />
+  <string id="msg_updated" src="Aktualisiert" />
+  <string id="msg_upload" src="Upload" />
+  <string id="msg_upload_saveddata" src="Gespeicherte Daten hochladen" />
+  <string id="msg_uploaded" src="Hochgeladen" />
+</stringset>

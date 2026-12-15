@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDE911D67" src="Télécommande BD" />
+  <string id="msg_bt" src="Fonctionnalité Bluetooth®" />
+  <string id="msg_bt_audio_device" src="Périphérique audio" />
+  <string id="msg_bt_device_name" src="Nom du périphérique" />
+  <string id="msg_bt_device_name_variable" src="Nom du périphérique : %1" />
+  <string id="msg_bt_device_settings" src="Paramètres périphériques Bluetooth®" />
+  <string id="msg_bt_devices" src="Périphériques Bluetooth®" />
+  <string id="msg_bt_human_interface_device" src="Périphérique d'interface humaine" />
+  <string id="msg_bt_profile" src="Profils" />
+  <string id="0x3FD1A2F2" src="A2DP" />
+  <string id="0xAF247F9B" src="AVRCP" />
+  <string id="0x29425383" src="HID" />
+  <string id="0x9B55DA7E" src="HSP" />
+  <string id="msg_bt_search_information" src="Si le périphérique Bluetooth® auquel vous souhaitez vous connecter n'apparaît pas, consultez son mode d'emploi." />
+  <string id="msg_bt_type" src="Type" />
+  <string id="msg_confirm_bt_passkey_bt_device" src="Vérifiez que la clé d'identification suivante est bien affichée sur le périphérique Bluetooth®." />
+  <string id="msg_connect_this_bt_device_conf" src="Enregistrer ce périphérique Bluetooth® ?" />
+  <string id="msg_connect_vb" src="Connexion" />
+  <string id="msg_connected" src="Connecté. (%1)" />
+  <string id="msg_connecting" src="Connexion en cours... (%1)" />
+  <string id="0x41A5F13F" src="Manette sans fil DUALSHOCK™4" />
+  <string id="0xD2362A12" src="Manette sans fil pour système PS3™" />
+  <string id="msg_disconnect" src="Déconnexion" />
+  <string id="msg_enter_bt_passkey" src="Saisissez la clé d'identification du périphérique Bluetooth®." />
+  <string id="msg_enter_bt_passkey_bt_device" src="Saisissez la clé d'identification suivante sur le périphérique Bluetooth®, puis confirmez dans les 30 secondes." />
+  <string id="msg_error_bt_device_connect" src="La connexion au périphérique Bluetooth® a échoué." />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="La connexion au périphérique Bluetooth® a échoué.&#xA;Ce système ne peut sauvegarder que %1 périphériques Bluetooth®." />
+  <string id="0x2435EF48" src="La connexion au périphérique Bluetooth® a échoué.&#xA;Vous ne pouvez enregistrer que %1 périphériques Bluetooth® en même temps." />
+  <string id="0x72D8ECB4" src="La connexion au périphérique Bluetooth® a échoué.&#xA;Vous ne pouvez connecter que %1 périphériques Bluetooth® de ce type en même temps." />
+  <string id="msg_error_bt_device_connect_timeout" src="La connexion au périphérique Bluetooth® dans le temps imparti a échoué." />
+  <string id="msg_error_connect_no_supported_profile" src="Aucun profil compatible avec ce système trouvé." />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="Soit la clé d'identification saisie n'était pas correcte, soit le périphérique Bluetooth® a annulé la connexion." />
+  <string id="msg_mic_priority_bt" src="Microphone du périphérique Bluetooth® prioritaire" />
+  <string id="msg_mic_priority_bt_info" src="Le microphone du périphérique Bluetooth® sera prioritaire sur le microphone de ce système." />
+  <string id="msg_network" src="Réseau" />
+  <string id="msg_not_connected" src="Non connecté." />
+  <string id="msg_not_connected_airplanemode" src="Non connecté.&#xA;[Mode avion] activé." />
+  <string id="0x3F059E52" src="Non connecté.&#xA;Aucun périphérique Bluetooth® enregistré." />
+  <string id="msg_operate_bt_device_to_connect" src="Pour vous connecter, appuyez sur une touche du périphérique Bluetooth®." />
+  <string id="msg_passkey_variable" src="Clé d'identification : %1" />
+  <string id="msg_searching" src="Recherche en cours..." />
+  <string id="msg_unknown" src="Inconnu" />
+  <string id="msg_wireless_controllers" src="Manettes sans fil" />
+</stringset>

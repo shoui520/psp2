@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+  </stringtable>
+  <templatetable>
+    <template id="0x25344D12">
+      <plane id="0xFC077DFF" style="_common_style_plane_transparent" />
+      <text id="0xFF78B8F1" label="msg_cc_sample" />
+      <text id="0x3FA11F9D" label="msg_cc_sample" />
+    </template>
+  </templatetable>
+  <texturetable>
+    <texture id="0xCA3D9FCB" type="texture/gim" src="texture/0xCA3D9FCB.gim" compress="on" />
+    <texture id="0x19FDE058" type="texture/gim" src="texture/0x19FDE058.gim" compress="on" />
+    <texture id="0x1B668378" type="texture/gim" src="texture/0x1B668378.gim" compress="on" />
+    <texture id="0x9432167A" type="texture/gim" src="texture/0x9432167A.gim" compress="on" />
+    <texture id="0x3C579A48" type="texture/gim" src="texture/0x3C579A48.gim" compress="on" />
+    <texture id="0xBBCC4DF7" type="texture/gim" src="texture/0xBBCC4DF7.gim" compress="on" />
+    <texture id="tex_header_separator" type="texture/gim" src="texture/tex_header_separator.gim" compress="on" />
+    <texture id="tex_list_80px" type="texture/gim" src="texture/tex_list_80px.gim" compress="on" div_mode="3x1" div_ratio_h="0.49" margin_h="1" margin_v="1" />
+    <texture id="0xD0A272A1" type="texture/gim" src="texture/0xD0A272A1.gim" compress="on" div_mode="3x1" div_ratio_h="0.49" margin_h="1" margin_v="1" />
+    <texture id="color_fill" type="texture/gim" src="texture/color_fill.gim" compress="on" />
+    <texture id="color_border" type="texture/gim" src="texture/color_border.gim" compress="on" />
+    <texture id="edge_none" type="texture/gim" src="texture/edge_none.gim" compress="on" />
+    <texture id="edge_raised" type="texture/gim" src="texture/edge_raised.gim" compress="on" />
+    <texture id="edge_depressed" type="texture/gim" src="texture/edge_depressed.gim" compress="on" />
+    <texture id="edge_uniform" type="texture/gim" src="texture/edge_uniform.gim" compress="on" />
+    <texture id="0x2C05724A" type="texture/gim" src="texture/0x2C05724A.gim" compress="on" />
+    <texture id="ds4" type="texture/gim" src="texture/ds4.gim" compress="on" />
+    <texture id="0xD5AC810C" type="texture/gim" src="texture/0xD5AC810C.gim" compress="on" />
+    <texture id="0x9EF301D8" type="texture/gim" src="texture/0x9EF301D8.gim" compress="on" />
+    <texture id="0x3951AAF8" type="texture/gim" src="texture/0x3951AAF8.gim" compress="on" />
+    <texture id="0x10C63BB6" type="texture/gim" src="texture/0x10C63BB6.gim" compress="on" />
+    <texture id="0x582B191E" type="texture/gim" src="texture/0x582B191E.gim" compress="on" />
+    <texture id="0x81921B8C" type="texture/gim" src="texture/0x81921B8C.gim" compress="on" />
+    <texture id="0x3F847C9B" type="texture/gim" src="texture/0x3F847C9B.gim" compress="on" />
+    <texture id="0xC51A29DC" type="texture/gim" src="texture/0xC51A29DC.gim" compress="on" />
+    <texture id="0xF5B540AB" type="texture/gim" src="texture/0xF5B540AB.gim" compress="on" />
+    <texture id="0x5DBA5DE5" type="texture/gim" src="texture/0x5DBA5DE5.gim" compress="on" />
+    <texture id="0xB2282A18" type="texture/gim" src="texture/0xB2282A18.gim" compress="on" />
+    <texture id="0x5CB88590" type="texture/gim" src="texture/0x5CB88590.gim" compress="on" />
+    <texture id="ds3" type="texture/gim" src="texture/ds3.gim" compress="on" />
+    <texture id="0x0DDAA1DF" type="texture/gim" src="texture/0x0DDAA1DF.gim" compress="on" />
+    <texture id="0x3FA2B5A2" type="texture/gim" src="texture/0x3FA2B5A2.gim" compress="on" />
+    <texture id="0xD9069C92" type="texture/gim" src="texture/0xD9069C92.gim" compress="on" />
+    <texture id="0x5B4D8689" type="texture/gim" src="texture/0x5B4D8689.gim" compress="on" />
+    <texture id="0xFCE9D312" type="texture/gim" src="texture/0xFCE9D312.gim" compress="on" />
+    <texture id="0xB94FC11C" type="texture/gim" src="texture/0xB94FC11C.gim" compress="on" />
+    <texture id="0xDF47E8D9" type="texture/gim" src="texture/0xDF47E8D9.gim" compress="on" />
+    <texture id="0x4B26DD32" type="texture/gim" src="texture/0x4B26DD32.gim" compress="on" />
+    <texture id="0x99C5BF90" type="texture/png" src="texture/0x99C5BF90.png" compress="on" />
+    <texture id="0x4D838421" type="texture/gim" src="texture/0x4D838421.gim" compress="on" />
+    <texture id="0x500529B0" type="texture/gim" src="texture/0x500529B0.gim" compress="on" />
+    <texture id="0xC6E9141F" type="texture/gim" src="texture/0xC6E9141F.gim" compress="on" />
+    <texture id="vita" type="texture/gim" src="texture/vita.gim" compress="on" />
+    <texture id="0x2A724673" type="texture/gim" src="texture/0x2A724673.gim" compress="on" />
+    <texture id="0xC43C363F" type="texture/gim" src="texture/0xC43C363F.gim" compress="on" />
+    <texture id="0xBD9F8C0F" type="texture/gim" src="texture/0xBD9F8C0F.gim" compress="on" />
+    <texture id="0x499AF9E8" type="texture/gim" src="texture/0x499AF9E8.gim" compress="on" />
+    <texture id="0x53B6126C" type="texture/gim" src="texture/0x53B6126C.gim" compress="on" />
+    <texture id="0x5A2658FA" type="texture/gim" src="texture/0x5A2658FA.gim" compress="on" />
+    <texture id="0xD3B6D232" type="texture/gim" src="texture/0xD3B6D232.gim" compress="on" />
+    <texture id="0x041F38DC" type="texture/gim" src="texture/0x041F38DC.gim" compress="on" />
+    <texture id="0xF2863B16" type="texture/gim" src="texture/0xF2863B16.gim" compress="on" />
+    <texture id="0x6EDFFD4C" type="texture/gim" src="texture/0x6EDFFD4C.gim" compress="on" />
+    <texture id="tex_arrow" type="texture/gim" src="texture/tex_arrow.gim" compress="on" />
+    <texture id="0x943D4B80" type="texture/gim" src="texture/0x943D4B80.gim" compress="on" />
+  </texturetable>
+</resource>

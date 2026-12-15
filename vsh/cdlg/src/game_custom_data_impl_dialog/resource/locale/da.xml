@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xF61D18D6" src="Accepter denne vigtige besked fra spil" />
+  <string id="msg_add_to" src="Tilføj modtager" />
+  <string id="msg_add_vb" src="Tilføj" />
+  <string id="msg_already_used" src="Allerede brugt" />
+  <string id="msg_asterisk" src="*" />
+  <string id="msg_delete_draft_message_conf" src="Den meddelelse du skriver vil blive slettet.&#xA;Ønsker du at fortsætte?" />
+  <string id="0x415CD0EE" src="Sendt fra et PS3™-system." />
+  <string id="msg_edit_vb" src="Rediger" />
+  <string id="0x8C111A52" src="Forløbet tid: %1" />
+  <string id="msg_enter_onlineid" src="Indtast online ID'et." />
+  <string id="0xB84276B7" src="Kan ikke føje en blokeret spiller til modtagere." />
+  <string id="msg_error_display_message_size_over" src="Kan ikke vise alle oplysninger.&#xA;Meddelelsen er for stor." />
+  <string id="msg_error_low_system_memory" src="Systemhukommelsen er lav." />
+  <string id="msg_error_message_attachment_number_over" src="Du kan kun vedhæfte op til %1 filer til en meddelelse." />
+  <string id="msg_error_message_file_deleted" src="Filen, du prøver at sende, er blevet slettet." />
+  <string id="msg_error_message_file_size_over" src="Den vedhæftede fil er for stor." />
+  <string id="msg_error_message_wrong_online_id" src="Følgende online ID er ikke registreret.&#xA;Kontroller at du har indtastet det korrekte online ID." />
+  <string id="msg_error_refresh_failed" src="Kunne ikke opdatere." />
+  <string id="msg_error_send_message" src="Kunne ikke sende meddelelsen." />
+  <string id="msg_error_send_message_sent_full" src="Kunne ikke sende meddelelsen.&#xA;Mappen [Sendt] er fyldt." />
+  <string id="msg_error_send_message_size_over" src="Meddelelsen er for stor." />
+  <string id="0xF98E171F" src="Filen er ikke kompatibel med dette program." />
+  <string id="msg_expire_variable" src="Udløber %1" />
+  <string id="msg_friends" src="Venner" />
+  <string id="msg_friends_of_friends" src="Venners venner" />
+  <string id="msg_from" src="Fra" />
+  <string id="0xAAF5E15D" src="Denne vigtige besked fra spil kan ikke accepteres fra dette system." />
+  <string id="msg_invalid_this_file" src="Dette element er ikke længere tilgængeligt." />
+  <string id="msg_invited_players_only" src="Kun inviterede spillere" />
+  <string id="msg_join_this_game" src="Deltag i dette spil" />
+  <string id="msg_messages" src="Meddelelser" />
+  <string id="0x24DDE8F1" src="Du har modtaget en vigtig besked fra spillet." />
+  <string id="msg_online_id" src="Online ID" />
+  <string id="msg_online_id_notice12" src="Indtast mellem 3 og 16 tegn." />
+  <string id="msg_online_id_notice2" src="Du kan anvende bogstaver, tal, bindestreg og understregningstegn." />
+  <string id="msg_online_id_notice3" src="Det første tegn skal være et bogstav." />
+  <string id="msg_party_party" src="Party" />
+  <string id="0xAC30F199" src="Spillere: %1" />
+  <string id="msg_reenter_online_id_conditions" src="Vær venlig at indtaste dit online ID igen og sørg for, at det opfylder følgende betingelser:" />
+  <string id="msg_shared_play_history" src="Delt spilhistorik" />
+  <string id="0x6C471988" src="Et eksternt websted vil blive vist." />
+  <string id="msg_to" src="Til" />
+  <string id="msg_updated" src="Opdateret" />
+</stringset>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Acceptera" />
+  <string id="msg_adhoc_name" src="Ange ett användarnamn.&#xA;Användarnamnet kan visas på andra enheter när du använder vissa funktioner, till exempel vid nätverksspel." />
+  <string id="msg_asterisk" src="*" />
+  <string id="0xC00ED735" src="Blockerade spelare" />
+  <string id="msg_change_username" src="Ändra användarnamn" />
+  <string id="msg_decide_later" src="Bestäm senare" />
+  <string id="0x72C78A9E" src="Radera alla vänförfrågningar som har tagits emot" />
+  <string id="0xB1EA63C2" src="Alla vänförfrågningar du har tagit emot kommer att raderas." />
+  <string id="msg_delete_request" src="Radera förfrågan" />
+  <string id="0x5BD2476A" src="Kunde inte lägga till vän." />
+  <string id="msg_error_application_signin_required" src="Du måste logga in på PlayStation™Network för att använda den här applikationen." />
+  <string id="0x381D49B7" src="Kunde inte radera vissa vänförfrågningar." />
+  <string id="0xF30D6AE0" src="Den här vänförfrågan har redan avbrutits." />
+  <string id="0x42E7DEF4" src="Du kan inte lägga till fler vänner." />
+  <string id="0x09481E25" src="Du har redan lagt till den här spelaren som vän." />
+  <string id="0x16B2AB72" src="Sök efter en PlayStation™Network-spelare och visa spelarens profil eller skicka en vänförfrågan." />
+  <string id="msg_friend_requests" src="Vänförfrågningar" />
+  <string id="msg_friends" src="Vänner" />
+  <string id="0x3A9E0B1C" src="Genom att lägga till vänner kan du spela med andra oavsett var de befinner sig. Vänner kan även skicka meddelanden och jämföra trophies med varandra.&#xA;Anmäl dig till PlayStation™Network för att använda Vänner-funktionen." />
+  <string id="0xB43A8290" src="Genom att lägga till vänner kan du spela med andra oavsett var de befinner sig. Vänner kan även skicka meddelanden och jämföra trophies med varandra." />
+  <string id="0xA1752B6E" src="Kunde inte hitta detta online-ID." />
+  <string id="msg_no_players" src="Det finns inga spelare." />
+  <string id="msg_no_players_found" src="Inga spelare hittades." />
+  <string id="0xD270FCA1" src="Kommentar:" />
+  <string id="msg_online_id" src="Online-ID" />
+  <string id="msg_online_id_notice12" src="Ange mellan 3 och 16 tecken." />
+  <string id="msg_online_id_notice2" src="Du kan använda bokstäver, siffror, bindestreck (-) och understreck (_)." />
+  <string id="msg_online_id_notice3" src="Det första tecknet måste vara en bokstav." />
+  <string id="msg_online_status" src="Onlinestatus" />
+  <string id="msg_open_vb" src="Öppna" />
+  <string id="0x3504056F" src="Mottaget" />
+  <string id="msg_reenter_online_id_conditions" src="Skriv in ditt online-ID på nytt och kontrollera att det uppfyller följande krav:" />
+  <string id="msg_reenter_username_conditions" src="Skriv in användarnamnet på nytt och kontrollera att det uppfyller följande krav:" />
+  <string id="msg_search" src="Sök" />
+  <string id="0x1C52B0F2" src="Skickat" />
+  <string id="msg_sign_in" src="Logga in" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Väntar på svar från vän." />
+  <string id="msg_with_note" src="Med kommentar" />
+</stringset>

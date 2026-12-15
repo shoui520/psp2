@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hjelp" />
+  <string id="0x06E91980" src="Spillere med udelt Online-ID" />
+  <string id="0xF94F303E" src="&quot;!&quot;-ikon" />
+  <string id="msg_near_game_icon" src="Spill-ikon" />
+  <string id="0x7621E389" src="Spillgodsaker-ikon" />
+  <string id="msg_near_heart_mark" src="Hjerte-ikon" />
+  <string id="0x3E2E7D86" src="Brukere som ikke har delt Online-ID-en sin." />
+  <string id="0x8E508330" src="Vises ved siden av spill du har oppdaget for første gang." />
+  <string id="0x8C7F9F1E" src="Vises ved siden av spillgodsaker du har oppdaget for første gang." />
+  <string id="0x79CB3FA4" src="Trykk for å se på Spillernes oppfatning-skjermen." />
+  <string id="0x6191C5C1" src="Vises ved siden av spill med høy Godt likt-rangering." />
+  <string id="0xE17E1C81" src="Trykk for å se på skjermen for lokal tabell." />
+  <string id="0x334C0846" src="Trykk for å få opp en liste over nylig spilte spill." />
+  <string id="0xC8B9D48E" src="Lar deg se &quot;near&quot;-brukere og spillgodsaker i nærheten." />
+  <string id="0x4E1BE289" src="Vises ved siden av spill der antall spillere har økt dramatisk." />
+  <string id="0xC6696A9F" src="Trykk for å få opp en liste over spillene du har spilt i det siste." />
+  <string id="0x9811BF6D" src="Hvis du velger å ikke dele online-ID-en din, kan du ikke se informasjon om andre folk på Rundt omkring-radaren. Du kan heller ikke oppdage spillgodsaker." />
+  <string id="msg_near_local_chart_button" src="Lokal tabell-knapp" />
+  <string id="0x666FBEF1" src="Spillere med delt Online-ID" />
+  <string id="0x33D08FCA" src="Rundt omkring-radar" />
+  <string id="0x243F4F8D" src="Opp-ikon" />
+  <string id="0x96EDB0AE" src="Deg" />
+  <string id="0x9BC2C343" src="Deg (når du velger å ikke dele online-ID-en)" />
+</stringset>

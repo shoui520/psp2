@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copying_updatefile" src="Kopierer...&#xA;Efter kopieringen er udført, vil systemet genstarte automatisk og installere den nye systemsoftware." />
+  <string id="msg_downloading_updatefile" src="Downloader...&#xA;Efter download er udført, vil systemet automatisk genstarte og derefter installere den nye systemsoftware." />
+  <string id="msg_minutes_left_variable" src="%1 minutter tilbage" />
+  <string id="msg_seconds_left_variable" src="%1 sekunder tilbage" />
+  <string id="msg_system_update" src="Systemopdatering" />
+  <string id="msg_wait" src="Vent venligst..." />
+</stringset>

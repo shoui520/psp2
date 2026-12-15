@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xF61D18D6" src="Hyväksy tämä pelihälytys" />
+  <string id="msg_add_to" src="Lisää vastaanottaja" />
+  <string id="msg_add_vb" src="Lisää" />
+  <string id="0xC6846CC4" src="Paina PS-näppäintä ja pidä se painettuna, kunnes pikavalikko tulee näyttöön, ja kytke sitten [Poista mikrofoni käytöstä] -asetus pois päältä." />
+  <string id="msg_asterisk" src="*" />
+  <string id="0x0B81414D" src="Jos haluat käyttää tätä ominaisuutta, valitse [Asetukset] &gt; [Järjestelmä] &gt; [Automaattisen käynnistyksen asetukset] ja ota sitten asetus käyttöön tälle sovellukselle." />
+  <string id="0xE5278FA5" src="Tähän peli-istuntoon ei voida liittyä juuri nyt.&#xA;Yritä uudelleen myöhemmin." />
+  <string id="msg_change_title" src="Muuta nimikettä" />
+  <string id="msg_clear_all" src="Tyhjennä kaikki" />
+  <string id="msg_create_message" src="Luo viesti" />
+  <string id="msg_delete_message_conf" src="Valitut viestit poistetaan." />
+  <string id="msg_delete_this_message_conf" src="Tämä viesti poistetaan." />
+  <string id="0x415CD0EE" src="Lähetetty PS3™-järjestelmästä." />
+  <string id="msg_downloading" src="Ladataan..." />
+  <string id="msg_elapsed_time" src="Kulunut aika" />
+  <string id="msg_enter_onlineid" src="Anna online-tunnus." />
+  <string id="msg_enter_title" src="Anna nimike." />
+  <string id="0xB84276B7" src="Estettyä pelaajaa ei voida lisätä vastaanottajiin." />
+  <string id="0x10285DAD" src="Vastaanottajia ei voitu lisätä." />
+  <string id="msg_error_application_signin_required" src="Sinun on kirjauduttava PlayStation™Network-verkkoon, jotta voit käyttää tätä sovellusta." />
+  <string id="0xA4C20057" src="Nimikettä ei voida muuttaa." />
+  <string id="msg_error_delete_some_messages" src="Joitain viestejä ei voitu poistaa." />
+  <string id="msg_error_delete_this_message" src="Tätä viestiä ei voitu poistaa." />
+  <string id="0xC13237B6" src="Ei voitu liittyä peli-istuntoon.&#xA;Peli-istuntoa ei ole olemassa." />
+  <string id="msg_error_low_system_memory" src="Järjestelmän muisti on loppumassa." />
+  <string id="msg_error_message_file_deleted" src="Tiedosto, jota yrität lähettää, on poistettu." />
+  <string id="msg_error_message_file_size_over" src="Liitetty tiedosto on liian suuri." />
+  <string id="msg_error_message_wrong_online_id" src="Seuraavaa online-tunnusta ei ole rekisteröity.&#xA;Tarkista, että olet antanut oikean online-tunnuksen." />
+  <string id="msg_error_no_mc" src="Muistikorttia ei ole asetettu." />
+  <string id="msg_error_no_microphone" src="Mikrofonia ei ole yhdistetty." />
+  <string id="msg_error_occurred_following_application" src="Seuraavassa sovelluksessa on tapahtunut virhe." />
+  <string id="msg_error_occurred_restart_system" src="Virhe on tapahtunut.&#xA;Käynnistä tämä järjestelmä uudelleen." />
+  <string id="0x99B38383" src="Sinun on suljettava [Ryhmä]-sovellus, jotta voit tallentaa ääniviestin." />
+  <string id="0x34E0C5B7" src="Sinun on suljettava [Ryhmä]-sovellus, jotta voit toistaa ääniviestin." />
+  <string id="0xC3B97034" src="Valitsemaasi ryhmää ei enää ole." />
+  <string id="msg_error_play_this_image" src="Tätä kuvaa ei voi näyttää." />
+  <string id="msg_error_refresh_failed" src="Virkistys epäonnistui." />
+  <string id="0x640EE6A7" src="Kuvaa ei voitu tallentaa." />
+  <string id="msg_error_send_message" src="Viestiä ei voitu lähettää." />
+  <string id="0xF98E171F" src="Tiedosto ei ole yhteensopiva tämän sovelluksen kanssa." />
+  <string id="msg_every_one_hour" src="Joka tunti" />
+  <string id="msg_every_variable_minutes" src="Joka %1. minuutti" />
+  <string id="msg_expire_variable" src="Umpeutuu %1" />
+  <string id="msg_folder_imporatant_notices" src="Tärkeät ilmoitukset" />
+  <string id="msg_friends" src="Ystävät" />
+  <string id="0xAAF5E15D" src="Tätä pelihälytystä ei voida hyväksyä tästä järjestelmästä." />
+  <string id="msg_invalid_this_file" src="Tämä kohde ei ole enää käytettävissä." />
+  <string id="msg_invitations" src="Kutsut" />
+  <string id="msg_join_this_party" src="Liity tähän ryhmään" />
+  <string id="0x8B86CCB8" src="Liity tähän peli-istuntoon" />
+  <string id="msg_messages" src="Viestit" />
+  <string id="0xFFE1B931" src="Mikrofoni on kytketty pois päältä." />
+  <string id="msg_no_account_signup_messages" src="Voit lähettää viestejä muille pelaajille, jotka käyttävät PlayStation™Network-verkkoa.&#xA;Luo tili PlayStation™Network-verkkoon, jotta voit käyttää toimintoa [Viestit]." />
+  <string id="msg_no_destination_address" src="Lisää pelaajat, joille haluat lähettää viestin." />
+  <string id="msg_no_message" src="Viestejä ei ole." />
+  <string id="0x64C716E0" src="Tämän järjestelmän ilmoitukset" />
+  <string id="msg_off" src="Pois päältä" />
+  <string id="0xC554D33C" src="Pelihälytykset" />
+  <string id="msg_online_id" src="Online-tunnus" />
+  <string id="msg_online_id_notice12" src="Syötä 3 - 16 merkkiä." />
+  <string id="msg_online_id_notice2" src="Voit käyttää kirjaimia, numeroita, väliviivoja (-) ja alaviivoja (_)." />
+  <string id="msg_online_id_notice3" src="Ensimmäisen merkin on oltava kirjain." />
+  <string id="msg_party_party" src="Ryhmä" />
+  <string id="msg_play" src="Toista" />
+  <string id="msg_play_voice" src="Toista ääniviesti" />
+  <string id="0x06FA09E9" src="Istunnossa olevat pelaajat" />
+  <string id="0x9363C04A" src="Ryhmässä olevat pelaajat" />
+  <string id="0xCDB7ACFA" src="Tähän peli-istuntoon voidaan liittyä vain tästä järjestelmästä." />
+  <string id="msg_recieve_automatically" src="Vastaanota automaattisesti" />
+  <string id="msg_record" src="Tallenna" />
+  <string id="msg_record_voice" src="Tallenna ääniviesti" />
+  <string id="msg_reenter_online_id_conditions" src="Anna online-tunnus uudelleen ja varmista, että se täyttää seuraavat ehdot:" />
+  <string id="msg_saving_pls_wait" src="Tallennetaan...&#xA;Odota hetki." />
+  <string id="0xD956A0D8" src="%1 s" />
+  <string id="msg_select_image" src="Valitse kuva" />
+  <string id="0x59CAB969" src="Voit valita enintään %1 pelaajaa." />
+  <string id="msg_settings" src="Asetukset" />
+  <string id="msg_shared_play_history" src="Yhteinen pelihistoria" />
+  <string id="0x6C471988" src="Ulkoinen sivusto avautuu." />
+  <string id="msg_sign_in" src="Kirjaudu sisään" />
+  <string id="msg_status" src="Tila" />
+  <string id="msg_stop" src="Pysäytä" />
+  <string id="msg_take_photo" src="Ota valokuva" />
+  <string id="msg_title_player" src="Pelaaja" />
+  <string id="msg_to" src="Vastaanottaja" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Tämän sovelluksen chat- ja viestitysominaisuuksien käyttöä ei sallita tilillesi." />
+  <string id="msg_updated" src="Päivitetty" />
+  <string id="msg_view_all" src="Näytä kaikki" />
+  <string id="msg_view_vb" src="Näytä" />
+  <string id="msg_write_message" src="Luo viesti" />
+</stringset>

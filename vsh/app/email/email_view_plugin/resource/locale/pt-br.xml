@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="Adicionar conta de email" />
+  <string id="msg_all" src="Tudo" />
+  <string id="msg_assign_folders" src="Atribuir pastas" />
+  <string id="msg_body_text" src="Corpo de texto" />
+  <string id="msg_clear_all" src="Limpar tudo" />
+  <string id="msg_delete_message_conf" src="As mensagens selecionadas serão excluídas." />
+  <string id="msg_deleting_notice" src="Excluindo...&#xA;Não remova o cartão de memória nem desligue o sistema." />
+  <string id="msg_email_accounts" src="Contas de email" />
+  <string id="msg_error_delete_some_messages" src="Não foi possível excluir algumas mensagens." />
+  <string id="0x74B88089" src="Não é possível carregar mais mensagens." />
+  <string id="msg_from" src="De" />
+  <string id="msg_inbox" src="Caixa de entrada" />
+  <string id="msg_mail_drafts" src="Rascunhos" />
+  <string id="msg_mail_sent" src="Enviados" />
+  <string id="msg_mc" src="Cartão de memória" />
+  <string id="msg_minutes_left_variable" src="Faltam %1 minutos" />
+  <string id="msg_move_to_inbox" src="Mover para [Caixa de entrada]" />
+  <string id="msg_no_email_account_add_email_account" src="Você pode enviar e receber mensagens de email nesse sistema.&#xA;Adicione uma conta de email para usar o recurso de email." />
+  <string id="msg_no_matching_results" src="Nenhum resultado correspondente à pesquisa." />
+  <string id="msg_no_message" src="Não há nenhuma mensagem." />
+  <string id="0xA38F1291" src="Não há nenhuma mensagem sendo enviada." />
+  <string id="0x2D833E2C" src="Não há mais mensagens." />
+  <string id="msg_outbox" src="Caixa de saída" />
+  <string id="msg_search" src="Pesquisar" />
+  <string id="msg_seconds_left_variable" src="Faltam %1 segundos" />
+  <string id="0x0A644EE1" src="Mover para" />
+  <string id="msg_server" src="Servidor" />
+  <string id="msg_settings" src="Configurações" />
+  <string id="msg_subject" src="Assunto" />
+  <string id="msg_to" src="Para" />
+  <string id="msg_trash" src="Lixeira" />
+</stringset>

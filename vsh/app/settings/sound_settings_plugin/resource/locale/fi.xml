@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="%1 minuutin kuluttua" />
+  <string id="msg_automatic" src="Automaattinen" />
+  <string id="msg_automatic_recommended" src="Automaattinen (suositus)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="Rajaa kuulokkeiden äänenvoimakkuuden enimmäisarvon. Tämä voi auttaa vähentämään kuulokkeidesi melupäästöjä sekä riskejä, jotka aiheutuvat siitä, ettet kuule, mitä ympärilläsi tapahtuu." />
+  <string id="0x081156BE" src="[AVLS] poistetaan käytöstä.&#xA;Mahdollisen kuulovaurion välttämiseksi älä kuuntele pitkiä aikoja suurella äänenvoimakkuusasetuksella. %1 tunnin äänentoiston jälkeen [AVLS] otetaan käyttöön automaattisesti." />
+  <string id="msg_brightness" src="Kirkkaus" />
+  <string id="0xD9C87BDD" src="Järjestelmä sulkee kaikki käytössä olevat sovellukset ottaakseen käyttöön kaikki asetusten muutokset.&#xA;Haluatko jatkaa?" />
+  <string id="msg_display_area_settings" src="Näyttöalueen asetukset" />
+  <string id="msg_display_area_settings_guide" src="Tämän järjestelmän näytöt näkyvät rajatulla alueella.&#xA;&#xA;Säädä aluetta niin, että se sopii TV-ruudulle." />
+  <string id="msg_enter" src="Vahvista" />
+  <string id="msg_full_rgb" src="Täysi" />
+  <string id="msg_limited" src="Rajattu" />
+  <string id="msg_mute_automatically" src="Mykistä automaattisesti" />
+  <string id="msg_mute_automatically_info" src="Mykistä ääni tämän järjestelmän kaiuttimista, kun kuulokkeiden yhteys kuulokeliitäntään on katkaistu. Poista mykistys painamalla VOL-näppäintä." />
+  <string id="msg_off" src="Pois päältä" />
+  <string id="msg_resolution" src="Resoluutio" />
+  <string id="msg_rgb_range" src="RGB-alue" />
+  <string id="msg_rgb_range_info" src="Aseta RGB-alue. Muuta tätä asetusta vain, jos käytät HDMI-laitetta, joka ei lähetä RGB-alueen tietoja oikein." />
+  <string id="0xEBC1859B" src="Pienennä" />
+  <string id="0x496E7D63" src="Suurenna" />
+  <string id="msg_sound_display" src="Ääni ja näyttö" />
+  <string id="msg_start_screensaver" src="Käynnistä näytönsäästin" />
+  <string id="msg_system_music" src="Järjestelmän musiikki" />
+</stringset>

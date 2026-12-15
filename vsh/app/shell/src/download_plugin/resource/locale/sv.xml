@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_content_download_conf" src="Vill du avbryta nedladdningen?" />
+  <string id="msg_cancel_download_conf" src="Vill du avbryta den här nedladdningen?" />
+  <string id="msg_close_following_application" src="Följande applikation stängs." />
+  <string id="0x7F4A477F" src="Gå till [Nedladdningslista] för att ladda ned." />
+  <string id="0x79FFD62E" src="En Wi-Fi-anslutning krävs för att ladda ned det här innehållet." />
+  <string id="msg_downloading" src="Laddar ned..." />
+  <string id="msg_downloading_notice" src="Laddar ned...&#xA;Ta inte ut PS Vita-kortet." />
+  <string id="0xC5A15D9D" src="Kunde inte ladda ned.&#xA;Sätt i ett PS Vita-kort och försök sedan ladda ned på nytt." />
+  <string id="0xD09E6F9D" src="Kunde inte ladda ned.&#xA;En Wi-Fi-anslutning krävs för att ladda ned det här innehållet." />
+  <string id="0x77F396A2" src="Kunde inte installera." />
+  <string id="0xBD7DC5C6" src="Kunde inte installera.&#xA;Kunde inte hitta applikationen för dessa tilläggsdata." />
+  <string id="0xA07D67EF" src="Kunde inte installera.&#xA;Sätt i ett PS Vita-kort och försök sedan ladda ned på nytt." />
+  <string id="0xB80E5DBE" src="Gå till hemskärmen, välj [Inställningar] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktivera det här systemet och uppdatera därefter applikationen. Du kan uppdatera applikationen med hjälp av uppdateringsikonen på LiveArea™-skärmen." />
+  <string id="0x351AC947" src="Kunde inte hitta applikationen." />
+  <string id="0x1E313DB7" src="Följande applikation kommer att starta och dess tilläggsdata kommer att installeras.&#xA;Vill du fortsätta?" />
+  <string id="0x8548139A" src="* När dessa tilläggsdata är installerade blir de även tillgängliga för andra applikationer som använder dem." />
+  <string id="msg_installing" src="Installerar..." />
+  <string id="msg_minutes_left_variable" src="%1 minuter kvar" />
+  <string id="0x07EBF66D" src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" />
+  <string id="msg_psm_runtime" src="PSM exekveringspaket" />
+  <string id="msg_seconds_left_variable" src="%1 sekunder kvar" />
+  <string id="0x6C570743" src="Ladda ned dessa tilläggsdata på nytt." />
+  <string id="0x6FC5BC4A" src="Om du vill installera dessa tilläggsdata öppnar du LiveArea™-skärmen för den här applikationen och startar sedan applikationen." />
+  <string id="msg_system_update" src="Systemuppdatering" />
+  <string id="msg_update_close_application_conf" src="Vill du stänga applikationen och installera uppdateringen?" />
+</stringset>

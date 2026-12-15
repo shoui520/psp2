@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="동의" />
+  <string id="msg_not_accept" src="동의하지 않음" />
+  <string id="msg_tosua_pp" src="이용약관 / 개인정보 보호정책" />
+</stringset>

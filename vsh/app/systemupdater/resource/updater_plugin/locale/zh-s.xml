@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="文件已损坏。" />
+  <string id="msg_error_occurred" src="发生了错误。" />
+  <string id="0xF91B07B7" src="系统软件发生了严重的错误。&#xA;本主机将重新启动。" />
+  <string id="msg_error_update_failed" src="无法完成升级。" />
+  <string id="msg_error_update_failed_try_again" src="无法完成升级。&#xA;本主机将会自动重新启动，并再次升级。" />
+  <string id="msg_error_updatefile_wrong_region" src="本主机无法使用此系统软件。" />
+  <string id="msg_firmware_update" src="固件升级" />
+  <string id="msg_minutes_left_variable" src="剩余 %1分钟" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="请按住电源键不放，直到电源关闭，然后再重新启动本主机。&#xA;启动后，本主机将会自动再次开始升级。" />
+  <string id="msg_seconds_left_variable" src="剩余 %1秒" />
+  <string id="msg_system_update" src="系统升级" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="请尝试以下方法。" />
+  <string id="msg_update_latest_ver" src="已安装最新版本的系统软件。" />
+  <string id="0x6DACBDA5" src="正在安装固件…&#xA;在安装中请勿关闭主机电源。&#xA;安装完毕后，本主机将会自动重新启动以完成升级。" />
+  <string id="msg_update_updating_auto_restart" src="正在安装系统软件…&#xA;在安装中请勿关闭主机电源。&#xA;安装完毕后，本主机将会自动重新启动以完成升级。" />
+  <string id="msg_wait" src="请稍等…" />
+</stringset>

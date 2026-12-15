@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x60E12F2C" src="Je hebt %1 game-goodies gevonden met &quot;near&quot;!" />
+  <string id="0xA24CFC43" src="Je hebt een game-goodie gevonden met &quot;near&quot;!" />
+  <string id="0x256945A7" src="Voor één of meer locaties in de plaatselijke lijst zijn grote wijzigingen doorgevoerd." />
+  <string id="0x27997546" src="%1  personen spelen in de buurt." />
+  <string id="0xEA34CC5E" src="1 persoon speelt in de buurt." />
+  <string id="0xE5DD9EFF" src="Je locatiedata zijn automatisch bijgewerkt via je online-id." />
+  <string id="0xEA26C46B" src="Je locatiedata zijn anoniem en automatisch bijgewerkt." />
+  <string id="0x2FACB2E7" src="Automatische &quot;near&quot;-update mislukt" />
+  <string id="0x0EA4C2BA" src="&quot;near&quot;-update mislukt." />
+</stringset>

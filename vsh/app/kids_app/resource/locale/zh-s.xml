@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_psn" src="关于PlayStation™Network" />
+  <string id="0x93BF7876" src="PlayStation™Network是可为PlayStation®产品增添更多乐趣的在线服务。&#xA;&#xA;创建Sony Entertainment Network账号，并登陆PlayStation™Network，可进行以下操作。" />
+  <string id="0x4184C1B6" src="和其他玩家聊天或交换信息" />
+  <string id="0xB0EDC2CF" src="和其他玩家成为朋友" />
+  <string id="0x3F6D80B4" src="游玩在线游戏" />
+  <string id="0x05716C91" src="在PlayStation®Store购物" />
+  <string id="0x9BF6078B" src="关于儿童账号（子账号），可设定购物限额，或限制使用聊天功能。" />
+  <string id="msg_about_ratings_pc" src="关于评级及视听者限制" />
+  <string id="0x165FC81E" src="级别 %1：%2岁以上" />
+  <string id="0xE2C12B9A" src="显示的年龄为参考数值。请为儿童设定为适当级别。" />
+  <string id="msg_back" src="返回" />
+  <string id="0x92B38D91" src="此应用程序可浏览互联网上的网站。" />
+  <string id="0xFAC97F49" src="可增减今天儿童能游玩本主机的时间。" />
+  <string id="msg_change_passcode" src="变更通行码" />
+  <string id="0xD9C87BDD" src="即将关闭所有使用中的应用程序，以变更设定。&#xA;要继续吗？" />
+  <string id="msg_do_not_restrict" src="不限制" />
+  <string id="0xFBFD1826" src="可通过此应用程序使用您的Email账号，浏览和收发电子邮件。" />
+  <string id="0xC4661A3B" src="http://doc.dl.playstation.net/doc/legal/" />
+  <string id="msg_features" src="功能" />
+  <string id="0x8FEEBD4B" src="限制1天可游玩的时间" />
+  <string id="msg_friday_cap" src="星期五" />
+  <string id="msg_games" src="游戏" />
+  <string id="msg_hint" src="提示" />
+  <string id="msg_hours" src="小时" />
+  <string id="msg_level_variable" src="级别 %1" />
+  <string id="0x4AEAF53B" src="若要返回至LiveArea™，请按下PS键。" />
+  <string id="msg_location_data" src="位置数据" />
+  <string id="msg_minutes" src="分钟" />
+  <string id="msg_monday_cap" src="星期一" />
+  <string id="msg_off" src="关" />
+  <string id="0x39CAF7B7" src="一天最多%1" />
+  <string id="msg_parental_controls" src="视听者限制" />
+  <string id="0x32400CCC" src="已封锁" />
+  <string id="0x029D5E3F" src="限制使用本主机的功能。" />
+  <string id="0xD096DC8A" src="可游玩以下分级的游戏。" />
+  <string id="0xD2B0C909" src="以下列级别限制使用游戏和视频影像。" />
+  <string id="0xE6D0BF6E" src="此应用程序可限制儿童游玩本主机的时间或使用的功能。" />
+  <string id="0xD043B4A2" src="位置数据会通过GPS或Wi-Fi接入点，移动网络基地台获得，部分应用程序会依各种目的使用位置数据。若不封锁位置数据的使用，他人可能会知道儿童身处何地。" />
+  <string id="0xBC0B7FC3" src="位置数据会通过Wi-Fi接入点获得，部分应用程序会依各种目的使用位置数据。若不封锁位置数据的使用，他人可能会知道儿童身处何地。" />
+  <string id="0x803D03B1" src="未封锁" />
+  <string id="0xB6D777DC" src="未限制" />
+  <string id="0x0E688EA2" src="部分封锁" />
+  <string id="0x012FE234" src="限制游玩本主机的时间。" />
+  <string id="0xD65B305D" src="按天限制" />
+  <string id="0x8E1028D4" src="仅变更今天的设定" />
+  <string id="0xC2BFDE31" src="可增减今天儿童能游玩本主机的时间。此设定截至午夜前均有效。" />
+  <string id="0x6C2BE848" src="*可加入网络安全服务以避免儿童存取有害网站。" />
+  <string id="0xD13E80E5" src="游玩时间" />
+  <string id="0xFD88A493" src="* 使用此应用程序的时间和升级系统软件的时间，不包含在游玩时间内。" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0xE7040418" src="通过此应用程序，可在线购买游戏或视频影像等内容。也可免费下载游戏体验版或宣传影片。" />
+  <string id="msg_remaining_duration" src="剩余时间" />
+  <string id="0x142EC76A" src="今天剩余的游玩时间" />
+  <string id="0x5B99501D" src="限制每天游玩时间" />
+  <string id="msg_saturday_cap" src="星期六" />
+  <string id="msg_sunday_cap" src="星期日" />
+  <string id="msg_thursday_cap" src="星期四" />
+  <string id="msg_to_parent" src="家长或监护人请注意：" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_tuesday_cap" src="星期二" />
+  <string id="msg_users_guide" src="用户指南" />
+  <string id="msg_wednesday_cap" src="星期三" />
+</stringset>

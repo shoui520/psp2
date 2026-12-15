@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_account" src="Hesap" />
+  <string id="msg_add_caldav_account" src="Bir CalDAV hesabı ekleyin." />
+  <string id="msg_add_calender" src="Takvim Ekle" />
+  <string id="0xDEBE7753" src="Etkinlik ekleyeceğiniz kutuya basılı tutun." />
+  <string id="0x1AE65E2F" src="Etkinlik ekleyeceğiniz kutuyu seçin ve eklemek için %1 düğmesine basılı tutun." />
+  <string id="0xB97FED8B" src="Favorilerden Sil" />
+  <string id="msg_add_to_favorites" src="Favorilere Ekle" />
+  <string id="msg_add_vb" src="Ekle" />
+  <string id="msg_address" src="Adres" />
+  <string id="msg_all" src="Tümü" />
+  <string id="msg_all_day" src="Tüm Gün" />
+  <string id="msg_am" src="AM" />
+  <string id="msg_application" src="Uygulama" />
+  <string id="0xA6FD1D6D" src="Tekrar İzin Ver" />
+  <string id="msg_back" src="Geri" />
+  <string id="msg_bullet" src="・" />
+  <string id="0x3AFE7DC3" src="Sağlayıcıları bu hizmetleri sonlandırdığı için aşağıdaki takvimler silindi." />
+  <string id="msg_calender" src="Takvim" />
+  <string id="0x2E1DB659" src="Takvim Rengi" />
+  <string id="0x745CC50A" src="Bu sistemde takvimler kaydedin ve yönetin." />
+  <string id="0x2B4B0E29" src="PlayStation® ile ilgili etkinlikleri takviminizde görüntüleyin." />
+  <string id="0x0D0202D2" src="Kullandığınız takvim hizmetleri ile senkronize edin." />
+  <string id="0x1569EBCF" src="Takvimleri Yönet" />
+  <string id="msg_calender_services" src="Takvim Hizmetleri" />
+  <string id="0xE21F95C2" src="Takvim Hizmetleri (Google)" />
+  <string id="0x33786187" src="Takvim Hizmetleri (Diğer)" />
+  <string id="0xE29970D6" src="Bu Sisteme Kaydedilecek Takvim" />
+  <string id="0x2E5C222A" src="Düzenlemeyi iptal etmek istiyor musunuz?" />
+  <string id="msg_cancel_vb" src="İptal" />
+  <string id="msg_change_all_events" src="Tüm Etkinlikleri Değiştir" />
+  <string id="0xEA387A66" src="Yalnızca Bu Etkinliği Değiştir" />
+  <string id="0x5DC7FBC0" src=":" />
+  <string id="msg_copy_vb" src="Kopyala" />
+  <string id="msg_daily" src="Günlük" />
+  <string id="0x68F30FD5" src="%1.%2.%3 %4" />
+  <string id="0xB29010AF" src="%1.%2.%3" />
+  <string id="msg_day" src="Gün" />
+  <string id="msg_day_color" src="Gün Rengi" />
+  <string id="msg_default_view" src="Varsayılan Görünüm" />
+  <string id="msg_delete" src="Sil" />
+  <string id="msg_delete_all_events" src="Tüm Etkinlikleri Sil" />
+  <string id="0x364C6B7D" src="Bu takvim bu sistemden silinecek." />
+  <string id="0xA8425FC1" src="Bu hesap bilgileri bu sistemden silinecek. Hesabın takvimleri ve etkinlikleri de silinecek." />
+  <string id="0xE11D679D" src="Yalnızca Bu Etkinliği Sil" />
+  <string id="0x7761B590" src="Bu etkinlik silinecek." />
+  <string id="msg_description" src="Açıklama" />
+  <string id="0xDDF56E78" src="Açıklama" />
+  <string id="msg_edit_vb" src="Düzenle" />
+  <string id="msg_ends" src="Bitiş" />
+  <string id="0x370C09F6" src="Bu sisteme kaydedilecek takvim için Özel, İş veya Kişisel gibi bir ad girin." />
+  <string id="msg_enter_onlineid" src="Çevrimiçi kimlik girin." />
+  <string id="msg_enter_password_caldav" src="CalDAV hesabının şifresini girin." />
+  <string id="0x90EB8549" src="Takvim uygulama veritabanı bozuk.&#xA;Veritabanını biçimlendirmek istiyor musunuz?" />
+  <string id="0x7C6117D9" src="Aynı adı taşıyan bir takvim zaten var." />
+  <string id="0xADBBD5B6" src="Takvim hizmetlerini en fazla %1 hesapla senkronize edebilirsiniz." />
+  <string id="0x282AD0C9" src="Bu sisteme en fazla %1 takvim kaydedebilirsiniz." />
+  <string id="0xE7FABDAB" src="Engellenen oyuncular eklenemiyor." />
+  <string id="0xAD51E96C" src="Bu takvim silinemiyor.&#xA;Bu sisteme en az bir takvim kaydetmiş olmanız gerekir. Bu uygulamayı artık kullanmak istemiyorsanız, [Ayarlar] &gt; [Takvim Uygulama Veritabanını Biçimlendir] seçeneğini belirleyin." />
+  <string id="0x9868C67E" src="Bu etkinlik artık yok." />
+  <string id="0x33E7232D" src="Daha fazla etkinlik eklenemiyor." />
+  <string id="msg_error_information_incorrect" src="Girdiğiniz bilgiler hatalı." />
+  <string id="msg_error_message_wrong_online_id" src="Şu çevrimiçi kimlik kayıtlı değil.&#xA;Doğru çevrimiçi kimliği girdiğinizden emin olun." />
+  <string id="0x5197ACEA" src="Bu uygulamayı kullanmak için hafıza kartına ihtiyacınız var." />
+  <string id="msg_error_occurred" src="Bir hata oluştu." />
+  <string id="0xB80B2EA0" src="Şu takvim hizmetleriyle senkronize edilemedi:" />
+  <string id="0xDD1990C3" src="Şifre yanlış ya da bu uygulamaya izin verilemedi." />
+  <string id="0xF23823D5" src="Senkronize edilirken etkinlik oluşturulamıyor." />
+  <string id="0x9DD1E872" src="Bazı takvim hizmetleriyle senkronize edilemedi." />
+  <string id="0x5EAEC2A5" src="Bazı takvim hizmetleriyle senkronize edilemedi.&#xA;Daha fazla etkinlik eklenemiyor." />
+  <string id="0x9209684B" src="Bazı takvim hizmetleriyle senkronize edilemedi.&#xA;Hafıza kartında yeterli boş alan yok." />
+  <string id="0xB198A7B2" src="Bu takvim hizmetleri hesabı önceden eklendi." />
+  <string id="msg_event" src="Etkinlik" />
+  <string id="0x5F717A7A" src="Bu etkinlik, tekrarlanacak şekilde ayarlandı." />
+  <string id="msg_events" src="Etkinlikler" />
+  <string id="msg_every_one_hour" src="Saatte Bir" />
+  <string id="0x45A67E0E" src="Her %1 Saatte Bir" />
+  <string id="msg_every_variable_minutes" src="Her %1 Dakikada Bir" />
+  <string id="msg_favorites" src="Favoriler" />
+  <string id="msg_format_calender_database" src="Takvim Uygulama Veritabanını Biçimlendir" />
+  <string id="0x3A196613" src="Takvim uygulama veritabanını biçimlendirirseniz, bu sistemdeki tüm takvimler silinir. Takvim hizmetinin tüm hesap bilgileri, takvimler ve etkinlikler de bu sistemden silinir.&#xA;Devam etmek istediğinizden emin misiniz?" />
+  <string id="msg_friday_1letter" src="Cu" />
+  <string id="msg_friday_3letters" src="Cum" />
+  <string id="msg_friday_cap" src="Cuma" />
+  <string id="msg_friends" src="Arkadaşlar" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_google" src="Google" />
+  <string id="msg_information" src="Bilgi" />
+  <string id="msg_initial_setup" src="Başlangıç Ayarları" />
+  <string id="msg_initial_setup_completed" src="Başlangıç ayarları tamamlandı." />
+  <string id="0xF12FEFAE" src="Hafıza kartında başka PS Vita sisteminin veya PS TV sisteminin takvim uygulama veritabanı kayıtlı.&#xA;Bu hafıza kartıyla [Takvim] kullanmak için takvim uygulama veritabanını bu hafıza kartında biçimlendirmeniz gerekir.&#xA;Veritabanını biçimlendirmek istiyor musunuz?" />
+  <string id="msg_mc_full" src="Hafıza kartında yeterli boş alan yok." />
+  <string id="msg_minutes_left_variable" src="%1 Dakika Kaldı" />
+  <string id="msg_mmyyyy_apr_variable" src="Nis %1" />
+  <string id="msg_mmyyyy_aug_variable" src="Ağu %1" />
+  <string id="msg_mmyyyy_dec_variable" src="Ara %1" />
+  <string id="msg_mmyyyy_feb_variable" src="Şub %1" />
+  <string id="msg_mmyyyy_jan_variable" src="Oca %1" />
+  <string id="msg_mmyyyy_jul_variable" src="Tem %1" />
+  <string id="msg_mmyyyy_jun_variable" src="Haz %1" />
+  <string id="msg_mmyyyy_mar_variable" src="Mar %1" />
+  <string id="msg_mmyyyy_may_variable" src="May %1" />
+  <string id="msg_mmyyyy_nov_variable" src="Kas %1" />
+  <string id="msg_mmyyyy_oct_variable" src="Eki %1" />
+  <string id="msg_mmyyyy_sep_variable" src="Eyl %1" />
+  <string id="msg_monday_1letter" src="Pt" />
+  <string id="msg_monday_3letters" src="Pzt" />
+  <string id="msg_monday_cap" src="Pazartesi" />
+  <string id="msg_month" src="Ay" />
+  <string id="msg_monthly" src="Aylık" />
+  <string id="0x19637ADF" src="Takvimim" />
+  <string id="msg_my_event" src="Etkinliğim" />
+  <string id="msg_name" src="Ad" />
+  <string id="msg_new" src="Yeni" />
+  <string id="msg_next" src="İleri" />
+  <string id="msg_no" src="Hayır" />
+  <string id="msg_no_calendar" src="Takvim yok." />
+  <string id="msg_no_events" src="Etkinlik yok." />
+  <string id="msg_no_matching_results" src="Eşleşen sonuç yok." />
+  <string id="msg_none" src="Yok" />
+  <string id="0xBA6188D7" src="Bildirim" />
+  <string id="msg_off" src="Kapalı" />
+  <string id="msg_ok" src="Tamam" />
+  <string id="msg_one_day_before" src="1 Gün Önce" />
+  <string id="0x0989E4AB" src="1 Saat Önce" />
+  <string id="msg_one_hour_before" src="1 Saat Önce" />
+  <string id="msg_online_id" src="Çevrimiçi Kimlik" />
+  <string id="msg_online_id_notice12" src="3 ila 16 karakter girin." />
+  <string id="msg_online_id_notice2" src="Harf, rakam, kısa çizgi (-) ve alt çizgi (_) kullanabilirsiniz." />
+  <string id="msg_online_id_notice3" src="İlk karakter harf olmalıdır." />
+  <string id="msg_online_id_notice7" src="Şifrenizi çevrimiçi kimlik olarak kullanmayın." />
+  <string id="msg_other" src="Diğer" />
+  <string id="msg_party_party" src="Grup" />
+  <string id="msg_place" src="Yer" />
+  <string id="0x75BC4D56" src="PS Vita Sistemi" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_provider" src="Sağlayıcı" />
+  <string id="0xE25F7403" src="PlayStation® ile İlgili Etkinlikler" />
+  <string id="0x0605E4D8" src="Hakkında bilgi sahibi olmak istediğiniz bilgi kategorilerini seçerek PlayStation® ile ilgili etkinlikleri takviminizde görüntüleyebilirsiniz. Bu hizmet ücretsizdir." />
+  <string id="0xDE64C427" src="Yeni!&#xA;PlayStation® ile İlgili Etkinlikler" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="msg_pw" src="Şifre" />
+  <string id="msg_reenter_online_id_conditions" src="Lütfen çevrimiçi kimliği aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" />
+  <string id="0x5B00DD35" src="Bu etkinliğin tekrarlarını da silmek istiyor musunuz?" />
+  <string id="0x1EB983BE" src="Tekrar" />
+  <string id="msg_saturday_1letter" src="Ct" />
+  <string id="msg_saturday_3letter" src="Cts" />
+  <string id="msg_saturday_cap" src="Cumartesi" />
+  <string id="msg_search_newer" src="Daha Yeni Etkinlikleri Ara" />
+  <string id="msg_search_older" src="Daha Eski Etkinlikleri Ara" />
+  <string id="0x417BD89F" src="Kullanmakta olduğunuz ve senkronize etmek istediğiniz takvim hizmetini seçin." />
+  <string id="0x59CAB969" src="En fazla %1 oyuncu seçebilirsiniz." />
+  <string id="msg_send_by_email" src="E-posta ile Gönder" />
+  <string id="0xCE463E1E" src="[Mesajlar] ile Gönder" />
+  <string id="0x92DD3DFE" src="Bu etkinliği [Mesajlar] kullanarak silmek istiyor musunuz?" />
+  <string id="msg_set_by_service" src="Hizmet Ayarlarına Göre" />
+  <string id="0x70C28DD6" src="Bu sistem ile uyumlu olmayan bir format belirlendi. Bu ayarı değiştirirseniz, [Hizmet Ayarlarına Göre] seçeneğini tekrar belirleyemezsiniz.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_settings" src="Ayarlar" />
+  <string id="msg_share_on_twitter" src="Twitter'da Paylaş" />
+  <string id="msg_shared_play_history" src="Paylaşılan Oyun Geçmişi" />
+  <string id="0x06CB03C2" src="Senkronize Etme" />
+  <string id="msg_starts" src="Başlama Tarihi" />
+  <string id="msg_subscribe" src="Abone Ol" />
+  <string id="msg_sunday_1letter" src="Pa" />
+  <string id="msg_sunday_3letters" src="Paz" />
+  <string id="msg_sunday_cap" src="Pazar" />
+  <string id="msg_sync_with_calender_services" src="Takvim Hizmetleriyle Senkronize Et" />
+  <string id="msg_sync_with_calender_services_automatically" src="Takvim Hizmetleriyle Otomatik Olarak Senkronize Et" />
+  <string id="msg_syncing" src="Senkronize ediliyor..." />
+  <string id="0xCEB795D7" src="Bu uygulama ile aşağıdaki eylemleri gerçekleştirebilirsiniz:" />
+  <string id="msg_this_system" src="Bu Sistem" />
+  <string id="msg_thursday_1letter" src="Pe" />
+  <string id="msg_thursday_3letters" src="Per" />
+  <string id="msg_thursday_cap" src="Perşembe" />
+  <string id="msg_title" src="Başlık" />
+  <string id="msg_title_player" src="Oyuncu" />
+  <string id="msg_tuesday_1letter" src="Sa" />
+  <string id="msg_tuesday_3letters" src="Sal" />
+  <string id="msg_tuesday_cap" src="Salı" />
+  <string id="msg_unsubscribe" src="Abonelikten Çık" />
+  <string id="msg_update_pw" src="Şifreyi Güncelle" />
+  <string id="msg_user_name" src="Kullanıcı adı" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_minutes_ago" src="%1 Dakika Önce" />
+  <string id="msg_variable_minutes_before" src="%1 Dakika Önce" />
+  <string id="msg_wait" src="Lütfen bekleyin..." />
+  <string id="msg_wednesday_1letter" src="Ça" />
+  <string id="msg_wednesday_3letters" src="Çar" />
+  <string id="msg_wednesday_cap" src="Çarşamba" />
+  <string id="msg_week" src="Hafta" />
+  <string id="msg_week_starts" src="Hafta Başı" />
+  <string id="msg_weekly" src="Haftalık" />
+  <string id="msg_yearly" src="Yıllık" />
+  <string id="msg_yes" src="Evet" />
+  <string id="0xA8136506" src="Bu uygulamaya izin verilemedi." />
+  <string id="0x7FE9C006" src="Google Web Sitesine Git" />
+  <string id="0x5391B51E" src="Anahtar Sözcük" />
+  <string id="0x053B2488" src="Giriş" />
+  <string id="0x012623D5" src="Google web sitesine giriş yapın ve bu uygulamaya izin verin." />
+  <string id="0xB7A09531" src="Bugün" />
+</stringset>

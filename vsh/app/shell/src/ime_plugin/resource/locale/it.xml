@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xBAAA38F8" src="Inserisci il codice d'accesso per sbloccare lo schermo." />
+  <string id="msg_language_cn_s" src="Cinese - semplificato" />
+  <string id="msg_language_cn_t" src="Cinese - tradizionale" />
+  <string id="msg_language_cn_t_hongkong" src="Cinese - tradizionale (Hong Kong)" />
+  <string id="msg_language_cn_t_taiwan" src="Cinese - tradizionale (Taiwan)" />
+  <string id="msg_language_de" src="Tedesco" />
+  <string id="msg_language_dk" src="Danese" />
+  <string id="msg_language_en_uk" src="Inglese (Regno Unito)" />
+  <string id="msg_language_en_us" src="Inglese (Stati Uniti)" />
+  <string id="msg_language_es" src="Spagnolo" />
+  <string id="msg_language_fi" src="Finlandese" />
+  <string id="msg_language_fr" src="Francese" />
+  <string id="msg_language_it" src="Italiano" />
+  <string id="msg_language_jp" src="Giapponese" />
+  <string id="msg_language_kr" src="Coreano" />
+  <string id="msg_language_nl" src="Olandese" />
+  <string id="msg_language_no" src="Norvegese" />
+  <string id="msg_language_pl" src="Polacco" />
+  <string id="msg_language_pt_br" src="Portoghese (Brasile)" />
+  <string id="msg_language_pt_pt" src="Portoghese (Portogallo)" />
+  <string id="msg_language_ru" src="Russo" />
+  <string id="msg_language_se" src="Svedese" />
+  <string id="msg_language_tr" src="Turco" />
+  <string id="0xCC1F4158" src="Alt + Invio: Interruzione riga" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_standard_qwerty" src="Standard (QWERTY)" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

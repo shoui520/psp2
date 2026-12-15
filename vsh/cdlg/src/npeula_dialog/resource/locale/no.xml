@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Godta" />
+  <string id="msg_not_accept" src="Ikke godta" />
+  <string id="msg_tosua_pp" src="Tjenestevilkår og brukeravtale/personvernerklæring" />
+</stringset>

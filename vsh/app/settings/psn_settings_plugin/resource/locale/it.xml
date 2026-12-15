@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_me" src="Informazioni personali" />
+  <string id="msg_about_ratings_pc" src="Informazioni su classificazioni e controllo genitori" />
+  <string id="msg_about_us" src="Contatti" />
+  <string id="msg_accept" src="Accetta" />
+  <string id="msg_account_information" src="Informazioni sull'account" />
+  <string id="msg_activate" src="Attiva" />
+  <string id="0xD51567F8" src="Attivazione completata." />
+  <string id="0x014471BD" src="Attivazione in corso...&#xA;Attendi." />
+  <string id="0xD2344581" src="Nelle attività sono registrate le azioni eseguite da te sui prodotti PlayStation® (ad esempio, superamento di livelli di gioco, guadagno di trofei e acquisto di prodotti)." />
+  <string id="msg_address1" src="Indirizzo stradale 1" />
+  <string id="msg_address2" src="Indirizzo stradale 2" />
+  <string id="0x4DC129F7" src="" />
+  <string id="msg_address3" src="Indirizzo stradale 3" />
+  <string id="0xE5318E62" src="" />
+  <string id="msg_allow" src="Consenti" />
+  <string id="msg_allow_access_from_games" src="Consenti accesso da applicazioni" />
+  <string id="msg_allow_access_from_games_info" src="Le applicazioni che supportano Facebook possono accedere alle informazioni di base nel tuo profilo su Facebook e possono mostrarle ad altri utenti di quelle applicazioni. Queste informazioni di base includono nome, foto del profilo, sesso, reti, ID utente, elenco degli amici e tutte le altre informazioni condivise pubblicamente." />
+  <string id="msg_anyone" src="Chiunque" />
+  <string id="msg_asterisk" src="*" />
+  <string id="msg_automatic_update_settings" src="Impostazioni aggiornamento automatico" />
+  <string id="msg_avatar" src="Avatar" />
+  <string id="0xFF84CC98" src="Dopo la modifica dell'ID di accesso, verrà inviato un messaggio per verificare l'indirizzo di email. Verifica di aver inserito l'indirizzo di email corretto." />
+  <string id="msg_change_subaccount_pw" src="Modifica password per questo account secondario" />
+  <string id="msg_chat_ugm" src="Chat/contenuti multimediali generati dagli utenti" />
+  <string id="0xE1264A77" src="Per impedire a questo account secondario di utilizzare le funzioni di chat e di visualizzare contenuti multimediali generati dagli utenti, seleziona [Non consentire]." />
+  <string id="msg_city" src="Città" />
+  <string id="msg_close_applications_conf" src="Il sistema chiuderà tutte le applicazioni in uso.&#xA;Vuoi continuare?" />
+  <string id="msg_confirm_kakutei" src="Conferma" />
+  <string id="msg_confirm_this_email_address" src="Questo indirizzo di email è corretto?" />
+  <string id="msg_content_restriction" src="" />
+  <string id="msg_content_restriction_info_jp" src="" />
+  <string id="msg_content_restriction_jp" src="" />
+  <string id="msg_copyright_trademark_notice" src="Avvisi su copyright e marchi" />
+  <string id="msg_country_residence" src="Paese/Regione di residenza" />
+  <string id="msg_deactivate" src="Disattiva" />
+  <string id="0xFCEA0DF6" src="Il sistema sarà disattivato.&#xA;Se il sistema è disattivato, non puoi usare contenuto di cui è proprietario questo account.&#xA;Vuoi continuare?" />
+  <string id="0xE42FC6C5" src="Disattivazione completata." />
+  <string id="msg_delete_account_information" src="Elimina informazioni sull'account" />
+  <string id="msg_delete_account_information_info" src="Le informazioni sull'account di Facebook salvate su questo sistema verranno eliminate." />
+  <string id="msg_delete_twitter_account_information_info" src="Le informazioni sull'account Twitter che vengono salvate su questo sistema verranno eliminate." />
+  <string id="msg_do_not_allow" src="Non consentire" />
+  <string id="msg_do_not_receive" src="Nessuno" />
+  <string id="msg_do_not_share2" src="Nessuno" />
+  <string id="msg_download_application_updatefile" src="Scarica i file di aggiornamento per le applicazioni" />
+  <string id="msg_download_system_updatefile" src="Scarica i file di aggiornamento per il software di sistema" />
+  <string id="0x782AD116" src="" />
+  <string id="0x7BDF597D" src="(Indirizzo di email)" />
+  <string id="0x353BC01D" src="È stato inviato un messaggio di email a &quot;%1&quot;.&#xA;Attieniti alle istruzioni riportate nel messaggio per completare il processo." />
+  <string id="msg_enter_password" src="Inserisci la password." />
+  <string id="0x21FE7D2C" src="Inserisci una password che soddisfi le seguenti condizioni." />
+  <string id="0xFE9FF86A" src="Impossibile attivare il sistema.&#xA;Riprova più tardi." />
+  <string id="msg_error_address_invalid" src="Devi inserire un indirizzo valido." />
+  <string id="0xB6EC6B9B" src="Le funzioni di Facebook non sono più disponibili sul sistema PS Vita o sul sistema PS TV." />
+  <string id="0x4F66B4F0" src="Impossibile attivare questo sistema.&#xA;Il tuo account ha già %1 dispositivi portatili attivati per il contenuto di gioco. Per poter attivare questo sistema, devi prima disattivare uno di questi altri dispositivi portatili. Per informazioni dettagliate, consulta la guida per l'utente." />
+  <string id="msg_error_invalid_character" src="Hai inserito un carattere non valido." />
+  <string id="0x07EB1F13" src="Le informazioni inserite non possono essere usate per [Informazioni personali].&#xA;Inserisci informazioni diverse." />
+  <string id="msg_error_no_mc" src="Nessuna scheda di memoria inserita." />
+  <string id="0x7398FC27" src="La password non è corretta." />
+  <string id="0x71FCAB00" src="Impossibile attivare questo sistema.&#xA;Il tuo account ha già %1 dispositivi attivati per PlayStation®Mobile. Per poter attivare questo sistema, devi prima disattivare uno di questi altri dispositivi. Per informazioni dettagliate, consulta la guida per l'utente." />
+  <string id="msg_error_sign_in" src="Impossibile effettuare l'accesso." />
+  <string id="msg_error_use_this_service_subaccount" src="L'uso di questa funzione non è consentito per il tuo account." />
+  <string id="0xED1F4838" src="Impossibile attivare questo sistema.&#xA;Il tuo account ha già %1 dispositivi portatili attivati per il contenuto video/musica. Per poter attivare questo sistema, devi prima disattivare uno di questi altri dispositivi portatili. Per informazioni dettagliate, consulta la guida per l'utente." />
+  <string id="0x832354E8" src="Impossibile attivare questo sistema.&#xA;Il tuo account ha già %1 dispositivi attivati per il contenuto video/musica. Per poter attivare questo sistema, devi prima disattivare uno di questi altri dispositivi. Per informazioni dettagliate, consulta la guida per l'utente." />
+  <string id="msg_error_wrong_email_address" src="L'ID di accesso (indirizzo di email) non è corretto." />
+  <string id="msg_facebook" src="Facebook" />
+  <string id="msg_female" src="F" />
+  <string id="msg_first_name" src="Nome" />
+  <string id="msg_friends_of_friends" src="Amici di amici" />
+  <string id="msg_friends_only" src="Solo amici" />
+  <string id="msg_from_anyone" src="Chiunque" />
+  <string id="msg_from_friends" src="Solo amici" />
+  <string id="msg_from_friends_of_friends" src="Amici di amici" />
+  <string id="msg_game" src="Gioco" />
+  <string id="msg_gender_optional" src="Sesso (facoltativo)" />
+  <string id="msg_health_warnings" src="Avvertenze per la salute" />
+  <string id="msg_language" src="Lingua" />
+  <string id="0xB3AA9CC8" src="Arabo" />
+  <string id="msg_language_cn_s" src="Cinese - semplificato" />
+  <string id="msg_language_cn_t" src="Cinese - tradizionale" />
+  <string id="msg_language_de" src="Tedesco" />
+  <string id="msg_language_dk" src="Danese" />
+  <string id="msg_language_en_uk" src="Inglese (Regno Unito)" />
+  <string id="msg_language_en_us" src="Inglese (Stati Uniti)" />
+  <string id="0x5369E4E9" src="Spagnolo (Spagna)" />
+  <string id="0x2E6697B4" src="Spagnolo (America Latina)" />
+  <string id="msg_language_fi" src="Finlandese" />
+  <string id="msg_language_fr_ca" src="Francese (Canada)" />
+  <string id="msg_language_fr_fr" src="Francese (Francia)" />
+  <string id="msg_language_it" src="Italiano" />
+  <string id="msg_language_jp" src="Giapponese" />
+  <string id="msg_language_kr" src="Coreano" />
+  <string id="msg_language_nl" src="Olandese" />
+  <string id="msg_language_no" src="Norvegese" />
+  <string id="msg_language_pl" src="Polacco" />
+  <string id="msg_language_pt_br" src="Portoghese (Brasile)" />
+  <string id="msg_language_pt_pt" src="Portoghese (Portogallo)" />
+  <string id="msg_language_ru" src="Russo" />
+  <string id="msg_language_se" src="Svedese" />
+  <string id="msg_language_tr" src="Turco" />
+  <string id="msg_last_name" src="Cognome" />
+  <string id="msg_lookup_postal_code_jp_kr" src="" />
+  <string id="msg_male" src="M" />
+  <string id="0x55A2615E" src="" />
+  <string id="0x4CD46A36" src="Lingue conosciute %1" />
+  <string id="msg_no_account_signup" src="Benvenuto in PlayStation™Network!&#xA;Iscriviti a PlayStation™Network." />
+  <string id="0x28CF3186" src="Non ci sono avatar.&#xA;È possibile acquistare avatar da PlayStation®Store." />
+  <string id="0xF4DC83C7" src="" />
+  <string id="msg_not_accept" src="Non accettare" />
+  <string id="msg_not_signed_in" src="Accesso non eseguito." />
+  <string id="0xCFC45A25" src="Le notifiche saranno inviate all'indirizzo di email del tuo account." />
+  <string id="msg_online_id" src="ID online" />
+  <string id="msg_optin" src="" />
+  <string id="0xFF627BE7" src="" />
+  <string id="msg_optin_jp" src="" />
+  <string id="msg_optin_scee" src="Sony Interactive Entertainment Europe Limited, le nostre consociate e le società che lavorano per noi desiderano tenerti aggiornato sulla vasta gamma di prodotti e servizi per PlayStation®, come pure su offerte, prodotti e servizi di un gruppo scelto di società di terzi. Se desideri ricevere queste informazioni per posta ed email, contrassegna le caselle appropriate qui sotto." />
+  <string id="msg_optin_yes_psn" src="" />
+  <string id="0x14E19884" src="" />
+  <string id="0x07E0C05F" src="" />
+  <string id="0x79A97571" src="" />
+  <string id="msg_optin_yes_psn_scee" src="Sì, desidero ricevere informazioni sui prodotti e i servizi di PlayStation®." />
+  <string id="0x52FF29A9" src="" />
+  <string id="0xF77CE591" src="" />
+  <string id="msg_optin_yes_psnpartner_scee" src="Sì, desidero ricevere informazioni da un gruppo scelto di società di terzi." />
+  <string id="0xE4A56C8B" src="" />
+  <string id="msg_panel" src="Pannello" />
+  <string id="msg_password_reenter" src="Reinserisci password" />
+  <string id="msg_postal_code" src="Codice postale" />
+  <string id="msg_pp" src="Informativa sulla privacy" />
+  <string id="msg_privacy_settings" src="Impostazioni privacy" />
+  <string id="msg_profile" src="Profilo" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_publish_purchase_stories" src="Condividi informazioni sugli acquisti" />
+  <string id="msg_publish_purchase_stories_info" src="Condividi su Facebook le informazioni sui prodotti acquistati in PlayStation®Store. Se non vuoi condividerle, disattiva questa impostazione. Attivando questa impostazione, puoi scegliere di condividere o meno queste informazioni ogni volta che effettui un acquisto." />
+  <string id="msg_publish_rate_stories" src="Condividi informazioni sulle classifiche" />
+  <string id="msg_publish_rate_stories_info" src="Condividi su Facebook le informazioni sui contenuti classificati in PlayStation®Store. Se non vuoi condividerle, disattiva questa impostazione. Attiva questa impostazione per poter scegliere se condividere le informazioni ogni volta che classifichi del contenuto." />
+  <string id="msg_publish_trophy_stories" src="Condividi informazioni sui trofei" />
+  <string id="msg_publish_trophy_stories_info" src="Se attivi questa impostazione, le informazioni relative ai trofei guadagnati saranno condivise su Facebook." />
+  <string id="msg_pw_notice1" src="Inserisci almeno otto caratteri." />
+  <string id="msg_pw_notice12_short" src="* Usa almeno otto caratteri che comprendano sia numeri che lettere" />
+  <string id="msg_pw_notice2" src="Usa almeno una lettera e un numero." />
+  <string id="msg_pw_notice3" src="Non usare la stessa lettera o numero in sequenza per tre o più volte." />
+  <string id="msg_pw_notice4" src="Devi inserire correttamente la password due volte." />
+  <string id="msg_pw_notice5" src="La distinzione fra lettere maiuscole e minuscole è rilevante." />
+  <string id="msg_pw_notice5_short" src="* La distinzione fra lettere maiuscole e minuscole è rilevante" />
+  <string id="msg_pw_notice6" src="Non usare l'ID di accesso (indirizzo di email) o l'ID online." />
+  <string id="msg_pw_notice7" src="Non riutilizzare una password che si sta utilizzando per altri account e servizi." />
+  <string id="0x9BF6DAD5" src="La nuova password deve essere diversa da quella precedente." />
+  <string id="msg_receive_friend_request" src="Ricevi richieste amico" />
+  <string id="msg_receive_message" src="Ricevi messaggi" />
+  <string id="msg_receive_message_info" src="Restringe il gruppo di giocatori dai quali è possibile ricevere messaggi." />
+  <string id="msg_reenter_pw_conditions" src="Inserisci di nuovo la password, verificando che soddisfi le seguenti condizioni:" />
+  <string id="msg_share_activities" src="Condividi attività" />
+  <string id="msg_share_friends_list" src="Condividi elenco amici" />
+  <string id="msg_share_trophies_info" src="Imposta il gruppo di giocatori che può visualizzare i tuoi trofei.&#xA;Puoi selezionare le applicazioni per le quali possono essere visualizzati i trofei con [Trofei]." />
+  <string id="msg_show_trophies" src="Mostra trofei" />
+  <string id="msg_sign_in" src="Accedi" />
+  <string id="msg_sign_out" src="Esci" />
+  <string id="msg_signed_in" src="Accesso eseguito." />
+  <string id="msg_signin_id" src="ID di accesso" />
+  <string id="msg_signin_id_unavailable" src="Impossibile usare l'ID di accesso (indirizzo di email) inserito.&#xA;Inserisci un altro indirizzo di email." />
+  <string id="msg_software_usage_terms_scee" src="Condizioni di utilizzo del software" />
+  <string id="msg_spending_limit_monthly" src="Limite di spesa (mensile)" />
+  <string id="msg_spending_limit_monthly_info" src="Imposta l'importo dei fondi che possono essere spesi mensilmente da questo account secondario." />
+  <string id="msg_state" src="Stato/Provincia" />
+  <string id="msg_state_hk" src="" />
+  <string id="msg_state_tw" src="" />
+  <string id="msg_sub_account_management" src="Gestione account secondario" />
+  <string id="msg_sync_trophy_info_with_server" src="Sincronizza le informazioni sui trofei con il server" />
+  <string id="msg_system_activation" src="Attivazione sistema" />
+  <string id="0x48EA3A73" src="Alcuni tipi di contenuto disponibili in PlayStation®Store possono essere usati solo su un numero limitato di dispositivi per ogni account. Il numero di dispositivi che è possibile usare dipende dal tipo di contenuto. Puoi gestire i dispositivi su cui usare il contenuto attivando e disattivando dispositivi." />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tosua" src="Termini di servizio e Condizioni d'uso" />
+  <string id="msg_tosua_pp" src="Termini di servizio e Condizioni d'uso / Informativa sulla privacy" />
+  <string id="msg_twitter" src="Twitter" />
+  <string id="msg_unlimited" src="Nessun limite" />
+  <string id="msg_update_automatically" src="Aggiorna automaticamente" />
+  <string id="msg_upload_saveddata_online_storage" src="Carica i dati salvati nell'area di archiviazione online" />
+  <string id="msg_upload_saveddata_online_storage_info" src="I dati aggiornati salvati vengono caricati automaticamente nell'area di archiviazione online una volta al giorno.&#xA;Per caricare automaticamente i dati salvati per ogni applicazione, seleziona l'icona PlayStation®Plus nella schermata LiveArea™ di ogni applicazione e attiva [Caricamento automatico dei dati salvati]." />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_video_music" src="Video / Musica" />
+</stringset>

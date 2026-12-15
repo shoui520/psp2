@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xC67DC466" src="Kunde inte förbereda applikationen för start." />
+  <string id="msg_mc_full" src="Det finns inte tillräckligt med ledigt utrymme på minneskortet." />
+  <string id="msg_preparing_start_application" src="Förbereder start av applikationen..." />
+  <string id="0x4B303AAB" src="Det finns inte tillräckligt med utrymme för att spara trophy-informationen.&#xA;Trophy-informationen från följande applikation kommer att raderas. Vill du fortsätta?" />
+  <string id="0xC667793A" src="* Den här trophy-informationen sparas inte på servern." />
+</stringset>

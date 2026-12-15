@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDB8748F7" src="Möchtest du die Erstellung eines Panoramabilds abbrechen?" />
+  <string id="msg_creating_panoramic_image" src="Panoramabild wird erstellt ..." />
+  <string id="0x0EA63FB7" src="Panoramabild konnte nicht erstellt werden." />
+  <string id="msg_error_low_system_memory" src="Zu wenig Betriebsspeicher." />
+  <string id="0xC1DD3600" src="Zugriff auf Speicherkarte gescheitert." />
+  <string id="0x0937BB56" src="Für die Nutzung dieser Anwendung benötigst du eine Speicherkarte.&#xA;Mit einer Speicherkarte kannst du mithilfe der Kamera in diesem System Fotos aufnehmen und Bilder von einem PS3™-System oder einem PC importieren." />
+  <string id="0x1F2B913E" src="Abrufen von Standortdaten gescheitert.&#xA;Verbinde dieses System mit dem Internet und wähle dann [Wiederholen] aus.&#xA;&#xA;Standortdaten können in Gegenden ohne Wi-Fi-Standortdienste nicht abgerufen werden." />
+  <string id="0xA249FC93" src="Abrufen von Standortdaten gescheitert.&#xA;Verbinde dieses System mit dem Internet oder gehe ins Freie, wo nur minimale Störungen vorhanden sind, und wähle dann [Wiederholen] aus.&#xA;Das Abrufen von Standortdaten ohne Internetverbindung kann einige Minuten dauern." />
+  <string id="msg_error_occurred" src="Ein Fehler ist aufgetreten." />
+  <string id="msg_error_play_this_image" src="Anzeigen dieses Bildes nicht möglich." />
+  <string id="0x640EE6A7" src="Speichern des Bildes gescheitert." />
+  <string id="0xEE40D220" src="Die Ausrichtung dieses Systems ist nicht richtig." />
+  <string id="0x667764E6" src="Freiform" />
+  <string id="0x8453D3DC" src="Erstelle ein Panoramabild, indem du bis zu %1 Fotos in der gewünschten Reihenfolge aufnimmst." />
+  <string id="0x3C32F323" src="Einige Fotos wurden nicht verwendet, weil sie sich mit keinen anderen Fotos überlappen." />
+  <string id="0x05A18DB7" src="＜Tipps für Fotoaufnahmen＞" />
+  <string id="0x8892A798" src="Richte die Ansicht so aus, dass sie in den Rahmen passt, und halte dieses System still, bis ein Foto aufgenommen wurde." />
+  <string id="0x1B2BCD44" src="Lasse die Kanten der Fotos um ca. 1/3 überschneiden." />
+  <string id="msg_horizontal" src="Horizontal (360°)" />
+  <string id="msg_horizontal_info" src="Erstelle ein horizontales Panoramabild, indem du bis zu %1 Fotos aufnimmst." />
+  <string id="0xDF706CAA" src="Du kannst diese Einstellung im Home-Bildschirm unter [Einstellungen] &gt; [Standortdaten] ändern." />
+  <string id="0x7EBE715A" src="Um Standortdaten abzurufen, musst du im Home-Bildschirm [Einstellungen] &gt; [Netzwerk] &gt; [Wi-Fi-Einstellungen] auswählen und dann [Wi-Fi] einschalten." />
+  <string id="msg_mc_full" src="Nicht genügend freier Speicherplatz auf der Speicherkarte." />
+  <string id="msg_no_images" src="Es gibt keine Bilder." />
+  <string id="msg_obtaining_location_data" src="Ruft Standortdaten ab ...&#xA;Warte bitte." />
+  <string id="msg_omnidirectional" src="In alle Richtungen" />
+  <string id="msg_omnidirectional_info" src="Erstelle ein Panoramabild in alle Richtungen, indem du bis zu %1 Fotos aufnimmst." />
+  <string id="msg_panoramic_camera" src="Panoramakamera" />
+  <string id="msg_panoramic_modes" src="Panoramamodi" />
+  <string id="msg_photos" src="Fotos" />
+  <string id="0x73360D7F" src="Du kannst Standortdaten von Bildern speichern.&#xA;Möchtest du die Verwendung von Standortdaten für diese Anwendung zulassen?" />
+  <string id="msg_retry_vb" src="Wiederholen" />
+  <string id="0x3EBA78D2" src="Drücke die R-Taste." />
+  <string id="0x9C264E13" src="Richte die Ansicht aus, sodass sie in den Rahmen passt, und drücke dann die R-Taste." />
+  <string id="0x5F8198E0" src="Lasse die Kanten der Fotos um ca. 1/3 überschneiden und drücke die R-Taste." />
+  <string id="0x682CAB4D" src="Richte die Ansicht aus, sodass sie in den Rahmen past." />
+  <string id="msg_vertical" src="Vertikal" />
+  <string id="msg_vertical_info" src="Erstelle ein vertikales Panoramabild, indem du bis zu %1 Fotos aufnimmst." />
+  <string id="0x394E64BA" src="Hoch und breit" />
+  <string id="0xEBB43374" src="Erstelle ein hohes und breites Panoramabild, indem du bis zu %1 Fotos aufnimmst." />
+</stringset>

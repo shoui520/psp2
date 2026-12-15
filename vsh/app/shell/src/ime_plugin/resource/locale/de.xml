@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xBAAA38F8" src="Gib den Passcode ein, um den Bildschirm zu entsperren." />
+  <string id="msg_language_cn_s" src="Chinesisch - Vereinfacht" />
+  <string id="msg_language_cn_t" src="Chinesisch - Traditionell" />
+  <string id="msg_language_cn_t_hongkong" src="Chinesisch - Traditionell (Hongkong)" />
+  <string id="msg_language_cn_t_taiwan" src="Chinesisch - Traditionell (Taiwan)" />
+  <string id="msg_language_de" src="Deutsch" />
+  <string id="msg_language_dk" src="Dänisch" />
+  <string id="msg_language_en_uk" src="Englisch (Großbritannien)" />
+  <string id="msg_language_en_us" src="Englisch (USA)" />
+  <string id="msg_language_es" src="Spanisch" />
+  <string id="msg_language_fi" src="Finnisch" />
+  <string id="msg_language_fr" src="Französisch" />
+  <string id="msg_language_it" src="Italienisch" />
+  <string id="msg_language_jp" src="Japanisch" />
+  <string id="msg_language_kr" src="Koreanisch" />
+  <string id="msg_language_nl" src="Niederländisch" />
+  <string id="msg_language_no" src="Norwegisch" />
+  <string id="msg_language_pl" src="Polnisch" />
+  <string id="msg_language_pt_br" src="Portugiesisch (Brasilien)" />
+  <string id="msg_language_pt_pt" src="Portugiesisch (Portugal)" />
+  <string id="msg_language_ru" src="Russisch" />
+  <string id="msg_language_se" src="Schwedisch" />
+  <string id="msg_language_tr" src="Türkisch" />
+  <string id="0xCC1F4158" src="Alt + Eingabetaste: Zeilenwechsel" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_standard_qwerty" src="Standard (QWERTY)" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

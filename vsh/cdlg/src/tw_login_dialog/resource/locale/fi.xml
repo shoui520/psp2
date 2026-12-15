@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD191B101" src="Käyttäjätunnus/sähköpostiosoite tai salasana on virheellinen." />
+  <string id="0xCA7627CB" src="Kirjaudu sisään" />
+  <string id="0x2C95E14C" src="Jos sinulla ei ole Twitter-tiliä, luo tili osoitteessa twitter.com käyttäen tietokonetta." />
+  <string id="0x45175C47" src="Käyttäjätunnus tai sähköpostiosoite" />
+  <string id="msg_twitter" src="Twitter" />
+</stringset>

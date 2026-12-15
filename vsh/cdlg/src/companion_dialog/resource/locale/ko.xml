@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xBB6D6B9F" src="R2" />
+  <string id="0x1E4CC66E" src="L2" />
+  <string id="0xFB8108B4" src="1" />
+  <string id="0x3F7D3232" src="2" />
+  <string id="0x4E36E4D6" src="3" />
+  <string id="0x69117A85" src="4" />
+  <string id="0x189663DB" src="5" />
+  <string id="0xC723A3E4" src="6" />
+  <string id="0xF7E34160" src="7" />
+  <string id="0x562B297D" src="8" />
+  <string id="0xD67D67F2" src="9" />
+  <string id="0x08B09508" src="0" />
+  <string id="msg_back" src="돌아가기" />
+  <string id="msg_connecting_ps4" src="PS4™에 접속중입니다..." />
+  <string id="msg_error_passcode_incorrect" src="비밀번호가 틀립니다." />
+  <string id="0x6E34F330" src="시간 내에 PS4™에 접속하지 못했습니다." />
+  <string id="0x51BDE75D" src="PS4™를 등록하지 못했습니다." />
+  <string id="0xFAAB5B27" src="번호가 틀립니다." />
+  <string id="0x8B81A07C" src="다른 유저의 번호가 입력되어 있습니다.&#xA;PS4™에 로그인하여 [설정] &gt; [리모트 플레이 접속 설정] &gt; [기기 등록하기]를 선택한 후 PS4™ 화면의 번호를 본 기기에 입력해 주십시오." />
+  <string id="msg_in_standby_mode" src="대기 모드 상태" />
+  <string id="0x790CCC4F" src="PS4™에 로그인할 패스코드를 입력해 주십시오." />
+  <string id="0x8A5D28C3" src="PS4™에 로그인하지 못했습니다." />
+  <string id="0x7315D978" src="PS4™에 로그인하지 못했습니다.&#xA;PS4™에는 동시에 4 명까지만 로그인할 수 있습니다." />
+  <string id="msg_powered_on" src="전원 켜짐" />
+  <string id="0x48C77813" src="PS4™에서 [설정] &gt; [리모트 플레이 접속 설정] &gt; [기기 등록하기]를 선택한 후 표시되는 번호를 아래의 공란에 입력해 주십시오." />
+  <string id="msg_register_vb" src="등록" />
+  <string id="0xF83D2B89" src="등록중입니다..." />
+  <string id="msg_searching_ps4" src="PS4™를 검색중입니다..." />
+  <string id="0x2042087F" src="PS4™가 검색되지 않습니다." />
+  <string id="0x4DDF4C2E" src="접속할 PS4™를 선택해 주십시오." />
+  <string id="0xE5F5677C" src="PS4™의 전원을 켜고 있습니다..." />
+  <string id="0xE9742534" src="PS4™의 시스템 소프트웨어를 업데이트해 주십시오." />
+</stringset>

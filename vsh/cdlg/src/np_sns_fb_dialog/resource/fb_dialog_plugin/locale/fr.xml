@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow" src="Permettre" />
+  <string id="msg_do_not_allow" src="Ne pas permettre" />
+  <string id="0xB6EC6B9B" src="Les fonctionnalités Facebook ne sont plus disponibles sur le système PS Vita ou le système PS TV." />
+  <string id="0x550F495B" src="La fonctionnalité Facebook de cette application n'est plus disponible." />
+  <string id="0xCB616026" src="La connexion au serveur Facebook a échoué.&#xA;Merci de réessayer ultérieurement." />
+  <string id="msg_error_use_this_service_subaccount" src="Votre compte n'est pas autorisé à utiliser cette fonctionnalité." />
+  <string id="msg_facebook" src="Facebook" />
+  <string id="0x9256C1F4" src="&quot;%1&quot; demande la permission d'accéder aux informations de base de votre profil Facebook. Autoriser l'accès à vos informations de base ?&#xA;Si vous sélectionnez [Permettre], les applications compatibles avec Facebook auront accès à vos informations de base et pourront les afficher à d'autres utilisateurs de ces applications. Les informations de base incluent votre nom, votre photo de profil, votre sexe, vos réseaux, votre identifiant, votre liste d'amis, ainsi que toutes les informations que vous avez choisies de partager avec tout le monde.&#xA;Pour modifier ce paramètre ultérieurement, allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Autoriser l'accès aux applications]." />
+  <string id="msg_fb_email" src="Adresse électronique" />
+  <string id="0xFAC09E9B" src="L'adresse électronique ou le mot de passe n'est pas correcte." />
+  <string id="msg_fb_login" src="Connexion" />
+  <string id="0xBC990EBE" src="&quot;%1&quot; demande la permission d'accéder aux informations de base de votre profil Facebook.&#xA;Si vous vous connectez à Facebook depuis cet écran, les applications compatibles avec Facebook auront accès à vos informations de base et pourront les afficher à d'autres utilisateurs de ces applications. Les informations de base incluent votre nom, votre photo de profil, votre sexe, vos réseaux, votre identifiant, votre liste d'amis, ainsi que toutes les informations que vous avez choisies de partager avec tout le monde.&#xA;Pour modifier ce paramètre ultérieurement, allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Autoriser l'accès aux applications]." />
+  <string id="msg_fb_request_for_permission" src="Demande de permission d'accès" />
+  <string id="0x1979F4A8" src="&quot;%1&quot; demande la permission d'effectuer l'action suivante :" />
+  <string id="0x301B1E2A" src="Si vous ne possédez pas de compte Facebook, inscrivez-vous sur www.facebook.com depuis un PC." />
+</stringset>

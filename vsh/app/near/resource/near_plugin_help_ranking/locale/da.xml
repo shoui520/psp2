@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hjælp" />
+  <string id="msg_near_check_mark" src="Afkrydsnings-mærke" />
+  <string id="0xF94F303E" src="&quot;!&quot;-mærke" />
+  <string id="0x3F4EEDC6" src="Venneliste" />
+  <string id="msg_near_game_icon" src="Spilikon" />
+  <string id="msg_near_heart_mark" src="Hjerte-mærke" />
+  <string id="0x94F8FAC5" src="Vises ved siden af de spil, du allerede ejer." />
+  <string id="0x8E508330" src="Vises ved siden af de spil, du har opdaget for første gang." />
+  <string id="0xDD88C089" src="Et skema, der viser hvilke spil, dine venner spiller." />
+  <string id="0x79CB3FA4" src="Tap for at se skærmen Spillermening. " />
+  <string id="0x6191C5C1" src="Vises ved siden af spil med høj Buzz-rang." />
+  <string id="0xFEA5A8E2" src="Et skema, der viser, hvilke spil, der bliver spillet i de områder, vist på skærmen Ude i verden-radar." />
+  <string id="0xD858E0CD" src="Tap for at se en liste over dine venner, der spiller dette spil lige nu. " />
+  <string id="0xA7536C22" src="Et skema, der viser, hvilke spil, der blev spillet i de områder, du har besøgt." />
+  <string id="0x41997C70" src="Tap for at sortere spillene efter Buzz-rang." />
+  <string id="0x8184DBD5" src="Tap for at sortere spillene efter hvor mange mennesker, der spiller dem." />
+  <string id="0x2E76C2BC" src="Tap for at sortere spillene efter antallet af venner, der spiller dem." />
+  <string id="0x4E1BE289" src="Vises ved siden af spil, hvor antallet af spillere er steget kraftigt." />
+  <string id="0x3F408157" src="Vises ved siden af spil, der er er steget i rang." />
+  <string id="0x0F0966E7" src="Venner spiller" />
+  <string id="msg_near_sort_by_buzz_rating" src="Sortér efter Buzz-rang" />
+  <string id="0xB600331C" src="Sortér efter popularitet" />
+  <string id="0xA8555522" src="Sortér efter antallet af venner, der spiller" />
+  <string id="0x7DED3C32" src="Lokalt skema" />
+  <string id="0x23E569EF" src="Ude i verden-skema" />
+  <string id="0x243F4F8D" src="Op-mærke" />
+</stringset>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3F0957DC" src="发现新版的应用程序。&#xA;请在主画面选择[Cross-Controller]，再次将应用程序下载至本主机。" />
+  <string id="msg_cancel_vb" src="取消" />
+  <string id="msg_error_occurred" src="发生了错误。" />
+  <string id="msg_error_update_ps3" src="需升级PS3™的系统软件。" />
+  <string id="msg_system_system_software_update_required" src="需升级本主机的系统软件。" />
+  <string id="0x87C4F76C" src="以下的PS3™软件需要升级。" />
+  <string id="msg_update_system_software" src="升级系统软件" />
+  <string id="msg_wait" src="请稍等…" />
+</stringset>

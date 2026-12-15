@@ -32,7 +32,7 @@ The factory-use factTest (`NGP/kermit/src/application/factTest`) for 3.50 was al
 * `sys/`: kernel (`sys/internal/kernel/src/`), drivers and target DECI4P (`sys/internal/driver/src/`, `sys/internal/driver/src/dfmgr/`), usermode libraries (`sys/internal/usermode/src/`, including `crt/`), TrustZone (`sys/internal/secure/`), and host/CP DECI (`sys/internal/deci/`).
 * `security/`: CMeP code, such as `os0:sm` modules, `first_loader`, `second_loader` and `secure_kernel`.
 * `ssl/`: RSA BSAFE MES 3.2.1 (`ssl/mes3.2.1/{CRYPTOCME,MES}`).
-* `vsh/`: system software UI (`vsh/paf/`, `vsh/browsercore/psp2/`, `vsh/lowlayer/`, `vsh/cdlg/src/`, `vsh/app/`, and `vsh/app/common/src/`).
+* `vsh/`: system software UI (`vsh/paf/`, `vsh/browsercore/psp2/`, `vsh/lowlayer/`, `vsh/cdlg/src/`, `vsh/app/`, and `vsh/app/common/{include,src,resource}/`), with each app/plugin/dialog owning its own `resource/` directory for PAF RCO XMLs and locales.
 * `third-party-libs-psp2/`: third-party OpenSSL/curl sources linked by WebKit.
 * `compat/`: the Vita/ARM-side of PspEmu (`NPXS10028`).
 * `sys661/`: ePSP firmware and bootloader (`pcff`, `pcbc`).
@@ -48,7 +48,7 @@ The factory-use factTest (`NGP/kermit/src/application/factTest`) for 3.50 was al
     * `kermit`: factory tests for the SoC (ARM, Venezia, ePSP)
 
 ### Build & Tooling
-* `release/`: lists of what each firmware release contains (`<FW>.list` and `modules.tsv`).
+* `release/`: lists of what each firmware release contains (`<FW>.list`, `modules.tsv`, and `resources.tsv`).
 * `sys/sdk/target/src/`: Sony SDK static libraries modules link (`base64`, `deflt`, `fpu`, `heap`, `hmac`, `md5`, `mt19937`, `scepng`, `sfmt*`, `sha*`).
 * `cmake/`, `tools/`, `contrib/`: build scripts, tooling, and pristine upstream code.
 * `toolchains/`: the compilers' recipes, `toolchains/libgcc` (GCC runtime), and `toolchains/libsnc` (SNC runtime).

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copying_updatefile" src="Kopioidaan...&#xA;Kun kopiointi on valmis, tämä järjestelmä käynnistyy automaattisesti uudelleen ja asentaa sitten uuden käyttöjärjestelmän." />
+  <string id="msg_downloading_updatefile" src="Ladataan...&#xA;Kun lataus on valmis, tämä järjestelmä käynnistyy automaattisesti uudelleen ja asentaa sitten uuden laiteohjelmiston." />
+  <string id="msg_minutes_left_variable" src="%1 minuuttia jäljellä" />
+  <string id="msg_seconds_left_variable" src="%1 sekuntia jäljellä" />
+  <string id="msg_system_update" src="Järjestelmäpäivitys" />
+  <string id="msg_wait" src="Odota hetki..." />
+</stringset>

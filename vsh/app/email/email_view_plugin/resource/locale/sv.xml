@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="Lägg till e-postkonto" />
+  <string id="msg_all" src="Alla" />
+  <string id="msg_assign_folders" src="Tilldela mappar" />
+  <string id="msg_body_text" src="Brödtext" />
+  <string id="msg_clear_all" src="Återställ alla" />
+  <string id="msg_delete_message_conf" src="De markerade meddelandena kommer att raderas." />
+  <string id="msg_deleting_notice" src="Raderar...&#xA;Ta inte ut minneskortet och stäng inte av systemet." />
+  <string id="msg_email_accounts" src="E-postkonton" />
+  <string id="msg_error_delete_some_messages" src="Kunde inte radera vissa meddelanden." />
+  <string id="0x74B88089" src="Kan inte ladda några fler meddelanden." />
+  <string id="msg_from" src="Från" />
+  <string id="msg_inbox" src="Inkorg" />
+  <string id="msg_mail_drafts" src="Utkast" />
+  <string id="msg_mail_sent" src="Skickat" />
+  <string id="msg_mc" src="Minneskort" />
+  <string id="msg_minutes_left_variable" src="%1 minuter kvar" />
+  <string id="msg_move_to_inbox" src="Flytta till [Inkorg]" />
+  <string id="msg_no_email_account_add_email_account" src="Du kan skicka och ta emot e-post på det här systemet.&#xA;Lägg till ett e-postkonto om du vill använda e-postfunktionen." />
+  <string id="msg_no_matching_results" src="Det finns inga matchande träffar." />
+  <string id="msg_no_message" src="Det finns inga meddelanden." />
+  <string id="0xA38F1291" src="Det finns inga meddelanden som sänds." />
+  <string id="0x2D833E2C" src="Det finns inga fler meddelanden." />
+  <string id="msg_outbox" src="Utkorg" />
+  <string id="msg_search" src="Sök" />
+  <string id="msg_seconds_left_variable" src="%1 sekunder kvar" />
+  <string id="0x0A644EE1" src="Flytta till" />
+  <string id="msg_server" src="Server" />
+  <string id="msg_settings" src="Inställningar" />
+  <string id="msg_subject" src="Ämne" />
+  <string id="msg_to" src="Till" />
+  <string id="msg_trash" src="Papperskorg" />
+</stringset>

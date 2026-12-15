@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_debug_settings" src="★Debug Settings" />
+  <string id="msg_on" src="On" />
+  <string id="msg_off" src="Off" />
+  <string id="msg_am" src="AM" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_disable" src="Disable" />
+  <string id="msg_enable" src="Enable" />
+  <string id="msg_full" src="Full" />
+  <string id="msg_restart_system" src="To reflect the settings, restart the system." />
+  <string id="msg_please_wait" src="Please wait…" />
+  <string id="msg_error_dialog" src="An error has occurred." />
+  <string id="0x34EA1A97" src="Your PS Vita system will restart to reflect the settings." />
+  <string id="msg_bp" src="Boot Parameters" />
+  <string id="msg_bp_release_check_mode" src="Release Check Mode" />
+  <string id="msg_release_mode" src="Release Mode" />
+  <string id="msg_development_mode" src="Development Mode" />
+  <string id="msg_bp_release_mode_console" src="Release Mode Console" />
+  <string id="msg_bp_memory_size" src="Memory Size" />
+  <string id="msg_console_size" src="Console Size" />
+  <string id="msg_development_tool_size" src="Development Tool Size" />
+  <string id="msg_bp_dolce_emu" src="PS TV Emulation" />
+  <string id="msg_bp_extra_tty" src="Extra TTY" />
+  <string id="msg_update" src="System Update" />
+  <string id="msg_update_server_url" src="Update Server URL" />
+  <string id="msg_update_pup_list_flag" src="Show PUP List" />
+  <string id="msg_update_enable_host0" src="Enable Host0" />
+  <string id="msg_update_enable_tool_pup_check" src="NP System Update Check" />
+  <string id="msg_update_enable_media" src="Enable Media" />
+  <string id="msg_network" src="Network" />
+  <string id="msg_network_packet_capture" src="Packet Capture" />
+  <string id="msg_network_emulation" src="Network Emulation" />
+  <string id="msg_disabled" src="Disabled" />
+  <string id="msg_1" src="1 (Send packet delay = 100msec)" />
+  <string id="msg_2" src="2 (Send bandwidth limit = 128kbps)" />
+  <string id="msg_3" src="3 (Send packet loss = 5%)" />
+  <string id="msg_4" src="4 (3G)" />
+  <string id="msg_usb_ethernet" src="USB Ethernet" />
+  <string id="msg_wifi" src="Wi-Fi" />
+  <string id="msg_network_intermittent_connection" src="Intermittent Connection" />
+  <string id="msg_network_fake_3g_interface" src="Fake 3G Interface" />
+  <string id="msg_network_dns_for_3g_connection" src="DNS for 3G Connection" />
+  <string id="msg_network_dns_for_3g_connection_primary" src="Primary DNS" />
+  <string id="msg_network_dns_for_3g_connection_secondary" src="Secondary DNS" />
+  <string id="msg_network_nat_traversal_info" src="NAT Traversal Information" />
+  <string id="msg_stun_status" src="STUN Status" />
+  <string id="msg_nat_type" src="NAT Type" />
+  <string id="msg_mapped_address" src="Mapped Address" />
+  <string id="msg_mapping_policy" src="Mapping Policy" />
+  <string id="msg_port_preservation" src="Port Preservation" />
+  <string id="msg_delta" src="Delta" />
+  <string id="msg_network_psp_adhoc_ssid_prefix" src="PSP Adhoc SSID prefix" />
+  <string id="0xA5A41413" src="Please enter 3 letters." />
+  <string id="msg_network_ssl_cert_ignorable" src="SSL Cert Ignorable" />
+  <string id="msg_np" src="PlayStation™Network" />
+  <string id="msg_multi_accounts" src="Account Selection" />
+  <string id="msg_multi_accounts_create_new_account" src="Create New Account" />
+  <string id="msg_guest_signin_birthday" src="Guest Birthday" />
+  <string id="0x45E44192" src="The Guest Birthday is invalid." />
+  <string id="msg_guest_signin_year" src="Year" />
+  <string id="msg_guest_signin_month" src="Month" />
+  <string id="msg_guest_signin_day" src="Day" />
+  <string id="msg_guest_signin_country" src="Guest Country" />
+  <string id="msg_guest_signin_language" src="Guest Language" />
+  <string id="msg_multi_accounts_create" src="Create" />
+  <string id="msg_multi_accounts_create_confirm" src="Your PS Vita system will restart to switch to the newly created account." />
+  <string id="msg_signin_id" src="Sign-In ID" />
+  <string id="msg_multi_accounts_switch" src="Switch to Selected Account" />
+  <string id="msg_multi_accounts_switch_confirm" src="Your PS Vita system will restart to switch to the account." />
+  <string id="msg_multi_accounts_delete" src="Delete Selected Account" />
+  <string id="msg_multi_accounts_delete_confirm" src="The account will be deleted." />
+  <string id="msg_np_label_account_local_setting" src="Account Local Settings" />
+  <string id="msg_np_account_name" src="Account Name" />
+  <string id="msg_np_env" src="NP Environment" />
+  <string id="msg_np_nav_only" src="Nav-only NP" />
+  <string id="msg_np_fake_plus" src="Fake Plus" />
+  <string id="msg_np_label_grobal_setting" src="Global Settings" />
+  <string id="msg_np_debug" src="NP Debug" />
+  <string id="msg_np_in_game_commerce_debug" src="In-Game Commerce Debug" />
+  <string id="msg_fake_sku_and_metadata" src="Fake SKU and Metadata" />
+  <string id="msg_empty_store" src="Empty Store" />
+  <string id="msg_np_service_id" src="Service ID" />
+  <string id="msg_np_ad_clock_diff" src="PlayStation®Store Ad Clock" />
+  <string id="msg_error_no_datetime_setting" src="To perform this operation, go to [Settings]&gt;[Date and Time Settings]&gt;[Date and Time], and select [Set via Internet] to set the time and date." />
+  <string id="msg_np_geo_filtering" src="Geo Filtering for PlayStation®Store" />
+  <string id="msg_normal" src="Normal" />
+  <string id="msg_always_succeed" src="Always Succeed" />
+  <string id="msg_always_fail" src="Always Fail" />
+  <string id="msg_np_upgradable_app_debug" src="Upgradable App Debug" />
+  <string id="msg_trial" src="Trial" />
+  <string id="msg_np_patch_test" src="Patch Test" />
+  <string id="msg_np_tpps_proxy" src="TPPS Proxy" />
+  <string id="msg_not_use" src="Do Not Use" />
+  <string id="msg_use" src="Use" />
+  <string id="msg_np_tpps_proxy_address" src="Address" />
+  <string id="msg_np_tpps_proxy_port" src="Port" />
+  <string id="0x19042E9A" src="Set a number from the range 1-65535." />
+  <string id="msg_np_tpps_proxy_user_name" src="User Name" />
+  <string id="msg_np_tpps_proxy_password" src="Password" />
+  <string id="msg_np_trophy_setup_dialog_debug" src="Trophy Setup Dialog Debug" />
+  <string id="msg_np_npdrm_loose_setting" src="NPDRM Loose Setting" />
+  <string id="msg_allow_account_switching" src="Allow Account Switching" />
+  <string id="msg_np_web_api_fake_rate_limit" src="Web API Rate Limit Threshold" />
+  <string id="msg_always_error" src="Always Error" />
+  <string id="msg_10_percent" src="10%" />
+  <string id="msg_20_percent" src="20%" />
+  <string id="msg_30_percent" src="30%" />
+  <string id="msg_40_percent" src="40%" />
+  <string id="msg_50_percent" src="50%" />
+  <string id="msg_60_percent" src="60%" />
+  <string id="msg_70_percent" src="70%" />
+  <string id="msg_80_percent" src="80%" />
+  <string id="msg_90_percent" src="90%" />
+  <string id="msg_100_percent" src="100%" />
+  <string id="msg_np_ignore_titleid" src="Ignore NpTitleId set by API in Development Mode" />
+  <string id="msg_mobile" src="Mobile Network" />
+  <string id="msg_mobile_carrier_test_mode" src="Carrier Test Mode" />
+  <string id="msg_mobile_carrier_test_info" src="Carrier Test Information" />
+  <string id="msg_mobile_carrier_test_operation" src="Carrier Test Operation" />
+  <string id="msg_mobile_delete_all_sms_msg" src="Delete All SMS Messages" />
+  <string id="msg_delete_all_sms_confirm" src="All SMS Messages will be deleted." />
+  <string id="msg_mobile_forbidden_phone0" src="Forbidden Phone0" />
+  <string id="msg_mobile_reboot_system" src="Reboot System" />
+  <string id="msg_reboot_system_confirm" src="Your PS Vita system will restart." />
+  <string id="msg_mobile_reboot_system_with_safe_mode" src="Reboot System with Safe Mode" />
+  <string id="msg_mobile_carrier_test_info_detail" src="Carrier test info detail" />
+  <string id="msg_mobile_usb_setting" src="USB Setting" />
+  <string id="msg_only_for_3g_model" src="This setting is only for the 3G model." />
+  <string id="msg_mobile_telephony_registry" src="Telephony Registries" />
+  <string id="msg_telephony_registry_use_debug_settings" src="Use Debug Settings" />
+  <string id="msg_telephony_registry_is_com_exist" src="Is Com Exist" />
+  <string id="msg_telephony_registry_target_operator" src="Target Operator" />
+  <string id="msg_telephony_registry_product_target_operator" src="Product Target Operator" />
+  <string id="msg_telephony_registry_antenna_disp_type" src="Antenna Disp Type" />
+  <string id="msg_telephony_registry_uid" src="UID" />
+  <string id="msg_telephony_registry_operator_site" src="Operator Site" />
+  <string id="msg_mobile_logging" src="Logging" />
+  <string id="msg_logging_telephony" src="Telephony" />
+  <string id="msg_usb" src="USB" />
+  <string id="msg_sd" src="SD" />
+  <string id="msg_logging_bbmc" src="BBMC" />
+  <string id="msg_logging_network" src="Network" />
+  <string id="msg_mobile_show_ads" src="Show Ads" />
+  <string id="msg_location" src="Location Data" />
+  <string id="msg_location_debug_permission" src="Emulate Permission" />
+  <string id="msg_location_debug_permission_status" src="Permission Status" />
+  <string id="msg_not_yet_accessed" src="Not Yet Accessed" />
+  <string id="msg_deny" src="Deny" />
+  <string id="msg_allow" src="Allow" />
+  <string id="msg_location_device_model" src="Device Model" />
+  <string id="msg_sys_dependent_model" src="System Dependent Model" />
+  <string id="msg_emulation_model" src="Emulation Model" />
+  <string id="msg_wifi_model" src="Wi-Fi Model" />
+  <string id="msg_location_make_ap_invisible" src="Make AP Invisible" />
+  <string id="msg_system" src="System" />
+  <string id="msg_system_button_behavior" src="○ Button Behavior" />
+  <string id="msg_enter" src="Enter" />
+  <string id="msg_back" src="Back" />
+  <string id="msg_system_slow_card_mode" src="Slow Card Mode" />
+  <string id="msg_system_trc_check_notifications" src="TRC Check Notifications" />
+  <string id="msg_system_gpi_switch" src="GPI Switch" />
+  <string id="msg_system_playlog_clock" src="Playlog Clock" />
+  <string id="msg_local" src="Local" />
+  <string id="msg_system_boot_time_notifications" src="Boot Time Notifications" />
+  <string id="msg_system_auto_standby" src="Auto Standby" />
+  <string id="msg_system_fake_remaining_battery_level" src="Fake Remaining Battery Level" />
+  <string id="msg_system_fake_remaining_battery_current_level" src="Current Level (%)" />
+  <string id="0xD000CCBD" src="Set a number from the range 10-100." />
+  <string id="msg_system_fake_remaining_battery_time_to_empty" src="Time to Empty (sec)" />
+  <string id="0x57F16B1A" src="Set a number from the range 5-3600." />
+  <string id="msg_system_fake_remaining_battery_start" src="Start" />
+  <string id="msg_system_hdmi_audio_output" src="HDMI Audio Output" />
+  <string id="msg_system_hdmi_rgb_full_range" src="HDMI RGB Full Range" />
+  <string id="msg_limited" src="Limited" />
+  <string id="msg_reset_hdmi_cable" src="To reflect the settings, unplug the hdmi cable and then plug it in again." />
+  <string id="msg_system_check_emu_compatible_list" src="Check Emu Compatible List" />
+  <string id="msg_system_skip_launch_check" src="Skip Launchable Application Check" />
+  <string id="msg_system_prx_debug" src="PRX Debug" />
+  <string id="msg_system_shell_crash_test" src="Shell Crash Test" />
+  <string id="msg_system_app_crash_test" src="System Application Crash Test" />
+  <string id="msg_system_app_crash_test2" src="System Application(Dialog Mode) Crash Test" />
+  <string id="msg_system_debug_network_clock" src="Debug Network Clock" />
+  <string id="msg_system_reset_network_clock" src="Reset Network Clock" />
+  <string id="msg_system_reset_network_clock_success" src="Network clock has been reset." />
+  <string id="msg_system_special_backup_key" src="Special Backup Key" />
+  <string id="msg_system_fake_avls_timer" src="Force AVLS Timer" />
+  <string id="msg_system_fake_avls_timer_sec" src="Timer(sec)" />
+  <string id="0x9CD20B95" src="Set a number from the range 0-100000." />
+  <string id="msg_system_fake_avls_timer_set" src="Set" />
+  <string id="msg_system_mc_emulation" src="MC Emulation" />
+  <string id="msg_system_skip_patch_download" src="Skip Patch Download on CMA" />
+  <string id="msg_system_analog_stick_deadzone" src="Deadzone Check of Analog Sticks" />
+  <string id="msg_system_analog_stick_check_target" src="Check Target of Analog Sticks" />
+  <string id="msg_analog_stick_right" src="Right Stick" />
+  <string id="msg_analog_stick_left" src="Left Stick" />
+  <string id="msg_analog_stick_dual" src="Dual Sticks" />
+  <string id="msg_system_analog_stick_check_mode" src="Check Mode" />
+  <string id="msg_check_mode_deadzone_auto_walk" src="Deadzone Auto Walk" />
+  <string id="msg_check_mode_max_value_limit" src="Maximum Value Limitation" />
+  <string id="msg_system_auto_folder_creation" src="Auto Creation of Folder on Home" />
+  <string id="msg_system_format_marlin_personal_data" src="Format Marlin Personal Data" />
+  <string id="msg_format_marlin_personal_data_confirm" src="Marlin personal data will be deleted." />
+  <string id="msg_system_format_teleport_list_data" src="Format Teleport List Data" />
+  <string id="msg_format_teleport_list_data_confirm" src="Teleport list data will be deleted." />
+  <string id="msg_system_force_rebuild_database" src="Force Rebuild Database" />
+  <string id="msg_system_force_rebuild_all_sys_db" src="All System Database" />
+  <string id="msg_force_rebuild_database_confirm" src="Your PS Vita system will restart to rebuid selected database." />
+  <string id="msg_system_force_rebuild_application_db" src="Application Database" />
+  <string id="msg_system_force_rebuild_photo_db" src="Photo Database" />
+  <string id="msg_system_force_rebuild_music_db" src="Music Database" />
+  <string id="msg_system_force_rebuild_video_db" src="Video Database" />
+  <string id="msg_system_initial_setup" src="Initial Setup" />
+  <string id="msg_not_completed" src="Not Completed" />
+  <string id="msg_completed" src="Completed" />
+  <string id="msg_system_region_settings" src="Region Settings" />
+  <string id="msg_japan" src="Japan" />
+  <string id="msg_north_america" src="North America" />
+  <string id="msg_oceania" src="Oceania" />
+  <string id="msg_uk" src="UK" />
+  <string id="msg_europe" src="Europe" />
+  <string id="msg_korea" src="Korea" />
+  <string id="msg_southest_asia" src="Southeast Asia" />
+  <string id="msg_taiwan" src="Taiwan" />
+  <string id="msg_china" src="China" />
+  <string id="msg_russia" src="Russia" />
+  <string id="msg_mexico" src="Mexico" />
+  <string id="msg_system_fake_registry_error" src="Fake Registry Error" />
+  <string id="msg_system_fake_registry_error_code" src="Error Code" />
+  <string id="msg_system_fake_registry_error_counter" src="Counter" />
+  <string id="msg_system_fake_registry_error_enable" src="Enable Fake Error" />
+  <string id="msg_fake_registry_error_enable_confirm" src="Your PS Vita system will restart to enable fake error." />
+  <string id="msg_system_restore_debug_settings" src="Restore Debug Settings" />
+  <string id="msg_restore_debug_settings_info" src="Your PS Vita system will restart to restore the following settings." />
+  <string id="0xE4B92B1F" src="Neighborhood Settings" />
+  <string id="0x15E41A78" src="Setting for Internal Developers" />
+  <string id="0x0B64CADC" src="HDMI Video Output Settings" />
+  <string id="0x2EA3D2FE" src="System - Use Default PRX Runtime Library" />
+  <string id="0x74A5D9BB" src="System - SharedFB Timeout" />
+  <string id="0xB4B36BDF" src="System - Shell Watch Dog" />
+  <string id="0x03C97D67" src="Browser - Forcibly Create Webcore Mini" />
+  <string id="0x0DC33DBD" src="Browser - Foreground Download" />
+  <string id="0x0FC105FE" src="Webcore - Load Plugin from Host" />
+  <string id="0xBE0D181F" src="Core Dump - Host Path" />
+  <string id="0x4F30799B" src="Core Dump - Forced Dump on Devmode" />
+  <string id="0x5ABB391F" src="Core Dump - Behave CEX on Devkit" />
+  <string id="0x487A13EE" src="Core Dump - Always Encrypt Dump" />
+  <string id="msg_system_show_info" src="Show Information" />
+  <string id="msg_front_touch_panel" src="Front Touch Panel" />
+  <string id="msg_rear_touch_pad" src="Rear Touch Pad" />
+  <string id="msg_touch_vendor_id" src="Touch Vendor ID" />
+  <string id="msg_touch_firmware_revision" src="Touch Firmware Revision" />
+  <string id="msg_touch_configration_revision" src="Touch Configration Revision" />
+  <string id="msg_motion_sensor" src="Motion Sensor" />
+  <string id="msg_motion_firmware_revision" src="Motion Firmware Revision" />
+  <string id="0x4113B73E" src="Motion Sensor Hardware Information" />
+  <string id="msg_motion_firmware_loader_revision" src="Motion Firmware Loader Revision" />
+  <string id="msg_system_dualshock4_usb_control" src="DUALSHOCK4 USB Control" />
+  <string id="msg_coredump" src="Core Dump" />
+  <string id="msg_coredump_level" src="Dump Level" />
+  <string id="msg_mini_dump" src="Mini Dump" />
+  <string id="msg_full_dump" src="Full Dump" />
+  <string id="msg_coredump_uploader" src="Uploader" />
+  <string id="msg_coredump_uploader_enable" src="Enable Uploader" />
+  <string id="msg_coredump_uploader_url" src="Uploader URL" />
+  <string id="0x5225D0B2" src="Corefiles will be uploaded to this URL when the process crashes.           &#xA;&#xA;Caution: Corefiles include game internal info such as the memory state.&#xA;Confirm the server security before setting the URL." />
+  <string id="msg_coredump_uploader_auto" src="Auto Upload" />
+  <string id="msg_coredump_cr" src="Crash Report" />
+  <string id="msg_coredump_cr_keep_corefiles" src="Keep Corefiles" />
+  <string id="msg_coredump_copy" src="Copy" />
+  <string id="msg_coredump_delete" src="Delete" />
+  <string id="msg_no_item" src="No item" />
+  <string id="msg_select_all" src="Select All" />
+  <string id="msg_clear_all" src="Clear All" />
+  <string id="msg_copy" src="Copy" />
+  <string id="msg_delete" src="Delete" />
+  <string id="msg_copying" src="Copying..." />
+  <string id="msg_deleting" src="Deleting..." />
+  <string id="msg_activation" src="Activation" />
+  <string id="msg_activate_by_storage" src="Activate by Storage" />
+  <string id="0x3BE494BE" src="Invalid Activation File." />
+  <string id="0x50100E96" src="No Activation File Found." />
+  <string id="0x0935438F" src="Newer Activation File is required." />
+  <string id="msg_activate_by_connecting_pc" src="Activate by Connecting PC" />
+  <string id="0xBD8A4E77" src="File not found on PC." />
+  <string id="0x049C9E88" src="Could not connect to PC." />
+  <string id="msg_show_expire_date" src="Show Expiration Date" />
+  <string id="msg_expire_date" src="This DevKit/TestKit expires in " />
+  <string id="0x4A2E073A" src="This DevKit/TestKit is expired. See &quot;DevKit/TestKit Activation User's Guide&quot;." />
+  <string id="msg_error_lic_invalid_state" src="The backup battery has failed." />
+  <string id="msg_error_lic_enotinitialized" src="This DevKit/TestKit is not activated." />
+  <string id="msg_error_rtc_initialized" src="Cannot check expiration date. Please set date via Internet." />
+  <string id="msg_show_activation_key" src="Show Activation Key" />
+  <string id="msg_photo" src="Photo Settings" />
+  <string id="msg_enable_qa_screenshot" src="Enable QA ScreenShot" />
+  <string id="msg_photo_screenshot_file_format" src="ScreenShot File Format" />
+  <string id="msg_jpeg" src="JPEG" />
+  <string id="msg_bmp" src="BMP" />
+  <string id="msg_export_photo_db" src="Export Photo DB" />
+  <string id="msg_export_photo_db_confirm" src="The Photo DB on VITA will be copied to the host0:." />
+  <string id="0x8CE16AEA" src="Copy completed." />
+  <string id="msg_import_photo_db" src="Import Photo DB" />
+  <string id="msg_import_photo_db_confirm" src="The Photo DB on host0: will be copied to the VITA." />
+  <string id="msg_game" src="Game" />
+  <string id="msg_game_debug_info" src="Debug Info" />
+  <string id="msg_game_fake_no_memory_card" src="Fake No Memory Card" />
+  <string id="msg_game_fake_free_space" src="Fake Free Space (FS)" />
+  <string id="msg_game_fake_free_space_quota" src="Fake Free Space (Quota)" />
+  <string id="msg_game_fake_contents_max" src="Fake Contents Max" />
+  <string id="msg_game_fake_save_data_slot_broken" src="Fake Save Data Slot Broken" />
+  <string id="msg_fake_save_data_target_slot" src="Target Slot" />
+  <string id="0xF31B1D0D" src="Set a number from the range 0-255." />
+  <string id="msg_game_fake_trophy_earning" src="Fake Trophy Earning" />
+  <string id="msg_game_init_safe_memory" src="Init Safe Memory" />
+  <string id="msg_game_add_data_psvita" src="Add-On Data (PS Vita)" />
+  <string id="msg_empr" src="EMPR Test" />
+  <string id="msg_video" src="Video Player" />
+  <string id="msg_video_profile_free" src="Profile Free" />
+  <string id="msg_restart_video_app" src="To reflect the settings, restart Video application." />
+  <string id="msg_video_debug_mode" src="Debug Mode" />
+  <string id="msg_video_60i_display_mode" src="60i Display Mode" />
+  <string id="msg_30p" src="30p" />
+  <string id="msg_60p" src="60p" />
+  <string id="msg_console" src="Console Info" />
+  <string id="msg_console_interval_time" src="Interval Time" />
+  <string id="msg_libgxm" src="Graphics Library (libgxm)" />
+  <string id="msg_libgxm_debug_for_game" src="Use Debug Version of libgxm for Game" />
+  <string id="msg_psnow" src="PS Now" />
+  <string id="msg_psnow_app_cached_url" src="App cached URL" />
+  <string id="msg_dtcpip" src="DTCP-IP" />
+  <string id="msg_dtcpip_reset" src="Reset" />
+  <string id="msg_dtcpip_reset_success" src="DTCP-IP has been reset." />
+  <string id="msg_launch" src="Launch Application" />
+  <string id="msg_launch_package_installer" src="Package Installer" />
+  <string id="msg_launch_ps_store" src="PS Store" />
+  <string id="msg_idu" src="IDU Settings" />
+  <string id="msg_idu_operation_mode" src="Operation Mode" />
+  <string id="msg_cex_normal" src="CEX Normal" />
+  <string id="msg_idu_mode" src="IDU" />
+  <string id="0xBFBBFF70" src="Your PS Vita system will be turned off to reflect the settings." />
+  <string id="msg_idu_auto_system_update" src="IDU Auto System Update" />
+  <string id="msg_downloader" src="Content Downloader" />
+</stringset>

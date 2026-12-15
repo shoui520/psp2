@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x60E12F2C" src="Du har hittat %1 spelgods!" />
+  <string id="0xA24CFC43" src="Du har hittat ett spelgods!" />
+  <string id="0x256945A7" src="Det har skett en stor förändring av en lokal tabell på en eller flera platser." />
+  <string id="0x27997546" src="%1 människor spelar i närheten." />
+  <string id="0xEA34CC5E" src="1 människa spelar i närheten." />
+  <string id="0xE5DD9EFF" src="Dina platsdata uppdaterades automatiskt med ditt Online-ID." />
+  <string id="0xEA26C46B" src="Dina platsdata uppdaterades automatiskt anonymt." />
+  <string id="0x2FACB2E7" src="Automatisk &quot;near&quot;-uppdatering misslyckades." />
+  <string id="0x0EA4C2BA" src="&quot;near&quot;-uppdatering misslyckades." />
+</stringset>

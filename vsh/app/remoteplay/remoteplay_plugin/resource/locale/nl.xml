@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_assign_buttons" src="Toetsen toewijzen" />
+  <string id="msg_assign_buttons_info" src="Stelt de toetsen van dit systeem in om net zo gebruikt te worden als de draadloze controller van het PS3™-systeem." />
+  <string id="msg_assign_buttons_type1_info" src="Je kunt de toetsen van dit systeem op dezelfde manier gebruiken als de toetsen van de draadloze controller van het PS3™-systeem." />
+  <string id="msg_assign_buttons_type2_info" src="Je kunt de toetsen van dit systeem op dezelfde manier gebruiken als de toetsen van de draadloze controller van het PS3™-systeem. Je kunt de combinaties die hier worden weergegeven ook gebruiken." />
+  <string id="msg_assign_buttons_type3_info" src="Je kunt de toetsen van dit systeem op dezelfde manier gebruiken als de toetsen van de draadloze controller van het PS3™-systeem. Je kunt ook het achter-touchpad gebruiken in plaats van de L2/R2/L3/R3-toetsen." />
+  <string id="msg_back" src="Terug" />
+  <string id="msg_cancel_vb" src="Annuleren" />
+  <string id="msg_change_connected_ps3" src="Verbonden PS3™-systeem wijzigen" />
+  <string id="msg_connect_via_internet" src="Verbind via internet" />
+  <string id="msg_connect_via_private_network" src="Verbind via privénetwerk" />
+  <string id="msg_do_not_display_again" src="Niet meer weergeven" />
+  <string id="msg_error_connection_ps3_another_device" src="Kon niet met het PS3™-systeem verbinden.&#xA;Een ander apparaat is verbonden met het PS3™-systeem via Remote Play." />
+  <string id="msg_error_connection_ps3_remoteplay" src="Kan niet met het PS3™-systeem verbinden.&#xA;Controleer of je [Netwerk] &gt; [Remote Play] hebt geselecteerd op je PS3™-systeem." />
+  <string id="msg_error_connection_ps3_signin" src="Kan niet met het PS3™-systeem verbinden.&#xA;Controleer of je bent aangemeld bij PlayStation™Network op je PS3™-systeem met de account die gekoppeld is aan dit systeem." />
+  <string id="msg_error_connection_ps3_signin_remoteplay" src="Kan niet met het PS3™-systeem verbinden.&#xA;Controleer of je bent aangemeld bij PlayStation™Network op je PS3™-systeem met dezelfde account die gekoppeld is aan dit systeem en dat je [Netwerk] &gt; [Remote Play] op je PS3™-systeem hebt geselecteerd." />
+  <string id="msg_error_ps3_connect_timeout" src="Kan niet met het PS3™-systeem verbinden binnen de tijdslimiet." />
+  <string id="msg_error_ps3_no_registration" src="Dit systeem is niet geregistreerd op het PS3™-systeem waarmee je wilt verbinden.&#xA;Registreer dit systeem opnieuw op het PS3™-systeem via [Instellingen] &gt; [Verbonden PS3™-systeem wijzigen]." />
+  <string id="0x7909D710" src="Kan dit systeem niet registreren.&#xA;Het maximaal aantal apparaten dat op het PS3™-systeem kan worden geregistreerd, is bereikt." />
+  <string id="0x6FE8747C" src="Kan dit systeem niet registreren.&#xA;Op je PS3™-systeem, ga naar [Instellingen] &gt; [Remote Play-instellingen] &gt; [Apparaat registreren], controleer of je [PS Vita-systeem] hebt geselecteerd, en voer dan het correcte nummer in." />
+  <string id="msg_error_remoteplay_terminated_ps3" src="De Remote Play-verbinding werd beëindigd vanaf het PS3™-systeem." />
+  <string id="msg_error_update_ps3" src="Je moet de systeemsoftware van het PS3™-systeem updaten." />
+  <string id="msg_image_quality" src="Beeldkwaliteit" />
+  <string id="msg_image_quality_info" src="Stelt de beeldkwaliteit in. Indien je de beeldkwaliteit verhoogt kan er in sommige netwerkomgevingen overslaan van video en geluid optreden." />
+  <string id="msg_minus1" src="-1" />
+  <string id="msg_next" src="Volgende" />
+  <string id="msg_no" src="Nee" />
+  <string id="msg_nrml" src="Normaal" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_plus1" src="+1" />
+  <string id="msg_register_vb" src="Registreren" />
+  <string id="msg_registered_remoteplay_preparation_private" src="Registratie voltooid.&#xA;&#xA;Selecteer [Netwerk] &gt; [Remote Play] op je PS3™-systeem voor je Remote Play start." />
+  <string id="0x422319B9" src="Geregistreerd onder:" />
+  <string id="msg_registering" src="Bezig met registreren...&#xA;Een ogenblik geduld." />
+  <string id="msg_remoteplay_connection_method_select" src="Kies hoe je verbinding wilt maken voor Remote Play." />
+  <string id="msg_remoteplay_enter_number" src="Om te registreren voer je het nummer in dat wordt weergegeven op het scherm van je PS3™-systeem in het volgende veld." />
+  <string id="0x82475C8B" src="Remote Play is een functie die je toestaat om met dit systeem vanaf een andere locatie op je PS3™-systeem te spelen." />
+  <string id="msg_remoteplay_need_registration_ps3_preperation" src="Eerst moet je dit systeem registreren op het PS3™-systeem.&#xA;Ga op je PS3™-systeem naar [Instellingen] &gt; [Remote Play-instellingen] &gt; [Apparaat registreren] en selecteer dan [PS Vita-systeem]." />
+  <string id="0x96381593" src="Je moet de toetsen van dit systeem gebruiken tijdens Remote Play." />
+  <string id="msg_remoteplay_preparation_internet" src="Om Remote Play te gebruiken moet je je aanmelden bij PlayStation™Network op je PS3™-systeem met de account die gekoppeld is aan dit systeem.&#xA;Daarnaast moet jet [Netwerk] &gt; [Remote Play] selecteren op je PS3™-systeem.&#xA;&#xA;Als [Instellingen] &gt; [Remote Play-instellingen] &gt; [Remote-start] zijn ingesteld op [Aan] op je PS3™-systeem kan er verbinding worden gemaakt, zelfs wanneer het PS3™-systeem is uitgeschakeld." />
+  <string id="msg_remoteplay_preparation_private" src="Als je Remote Play wilt gebruiken, moet je eerst [Netwerk] &gt; [Remote Play] op je PS3™-systeem selecteren.&#xA;&#xA;Als [Instellingen] &gt; [Remote Play-instellingen] &gt; [Remote-start] zijn ingesteld op [Aan] op je PS3™-systeem, kan het systeem verbinding maken, zelfs wanneer het PS3™-systeem is uitgeschakeld." />
+  <string id="msg_remoteplay_ps3_preparation_overwrite" src="Ga op het PS3™-systeem waarmee je wilt verbinden naar [Instellingen] &gt; [Remote Play-instellingen] &gt; [Apparaat registreren] en selecteer dan [PS Vita-systeem]." />
+  <string id="0x92C46A49" src="Deze toets werkt op dezelfde manier als de PS-toets op de draadloze controller voor het PS3™-systeem." />
+  <string id="msg_restore_application_settings_conf" src="De instellingen voor deze applicatie worden teruggezet naar de standaardwaarden.&#xA;Weet je zeker dat je wilt doorgaan?" />
+  <string id="msg_restore_application_settings_info" src="Als je de instellingen herstelt worden de instellingen voor deze applicatie teruggezet naar de standaardwaarden." />
+  <string id="msg_restore_settings" src="Instellingen herstellen" />
+  <string id="msg_restore_system" src="Dit systeem herstellen" />
+  <string id="msg_restore_system_info" src="Als je dit systeem herstelt, worden alle instellingen hersteld naar de standaardwaarden en worden alle data in de systeemopslag verwijderd." />
+  <string id="msg_restore_vb" src="Herstellen" />
+  <string id="msg_restored" src="Herstellen voltooid." />
+  <string id="msg_settings" src="Instellingen" />
+  <string id="msg_system_system_software_update_required" src="Je moet de systeemsoftware van dit systeem updaten." />
+  <string id="msg_type" src="Type" />
+  <string id="msg_update_system_software" src="De systeemsoftware updaten" />
+  <string id="msg_wait" src="Een ogenblik geduld..." />
+  <string id="msg_yes" src="Ja" />
+</stringset>

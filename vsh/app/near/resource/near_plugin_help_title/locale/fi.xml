@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x14258F7F" src="Internet-selain" />
+  <string id="0x8C1E0C5C" src="Ohje" />
+  <string id="msg_near_check_mark" src="Ruksi" />
+  <string id="0xF94F303E" src="&quot;!&quot;  " />
+  <string id="msg_near_game_icon" src="Pelikuvake" />
+  <string id="0xCF1A4775" src="Lämpöarvo" />
+  <string id="0x1CD51E94" src="Tämä on pelin keskimääräinen lämpöarvo. Pelin lämpöarvo kertoo, miten innoissaan ihmiset siitä ovat." />
+  <string id="0x94F8FAC5" src="Näkyy omistamiesi pelien vieressä." />
+  <string id="0x8E508330" src="Näkyy sellaisten pelien vieressä, jotka olet löytänyt ensimmäistä kertaa." />
+  <string id="0x5D032341" src="Napauta aloittaaksesi pelin." />
+  <string id="0x13BD174B" src="Napauta avataksesi verkkoselaimen ja etsiäksesi peliä." />
+  <string id="0xE6B159AF" src="Näyttää miten monta ihmistä lähistöllä pelaa peliä." />
+  <string id="0xD0BE1484" src="Tämän kautta voit nähdä, mitä peliä pelanneet ovat siitä ajatelleet." />
+  <string id="0xBE8D3868" src="Napauta, niin voit tarkastella kohtaamiesi ihmisten hymiöitä." />
+  <string id="0x538EE0C4" src="Napauta, niin voit tarkastella niiden ihmisten hymiöitä, joiden kanssa olet pelannut PlayStation®Network-palvelussa." />
+  <string id="0xDEAD7FEB" src="Napauta, niin voit tarkastella ystäviesi hymiöitä." />
+  <string id="0x888B93C9" src="Napauta siirtyäksesi PlayStation®Storeen ja nähdäksesi tietoja pelistä." />
+  <string id="msg_near_number_of_people_playing" src="Pelaajien määrä" />
+  <string id="0xACA4E230" src="Pelaajien ääni" />
+  <string id="0x09C00D56" src="Ystävät" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

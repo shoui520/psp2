@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Alle" />
+  <string id="msg_copyright" src="Copyright" />
+  <string id="msg_date" src="Dato" />
+  <string id="msg_description" src="Beskrivelse" />
+  <string id="0xC1DD3600" src="Kan ikke få adgang til hukommelseskortet." />
+  <string id="msg_error_no_mc" src="Intet hukommelseskort er indsat." />
+  <string id="0x0305CB59" src="Anvendelse af dette indhold er ikke tilladt på grund af forældrekontrol." />
+  <string id="msg_folders" src="Mapper" />
+  <string id="msg_information" src="Information" />
+  <string id="msg_level_variable" src="Niveau %1" />
+  <string id="msg_name" src="Navn" />
+  <string id="msg_no_playlists" src="Der er ingen spillelister." />
+  <string id="msg_no_videos" src="Der er ingen videoer." />
+  <string id="msg_none" src="Ingen" />
+  <string id="msg_other" src="Andet" />
+  <string id="msg_parental_controls" src="Forældrekontrol" />
+  <string id="msg_playing_time" src="Spilletid" />
+  <string id="msg_resolution" src="Opløsning" />
+  <string id="msg_size" src="Størrelse" />
+  <string id="msg_updated" src="Opdateret" />
+  <string id="msg_videos" src="Videoer" />
+  <string id="msg_wait" src="Vent venligst..." />
+</stringset>

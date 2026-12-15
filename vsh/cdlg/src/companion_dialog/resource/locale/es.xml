@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xBB6D6B9F" src="R2" />
+  <string id="0x1E4CC66E" src="L2" />
+  <string id="0xFB8108B4" src="1" />
+  <string id="0x3F7D3232" src="2" />
+  <string id="0x4E36E4D6" src="3" />
+  <string id="0x69117A85" src="4" />
+  <string id="0x189663DB" src="5" />
+  <string id="0xC723A3E4" src="6" />
+  <string id="0xF7E34160" src="7" />
+  <string id="0x562B297D" src="8" />
+  <string id="0xD67D67F2" src="9" />
+  <string id="0x08B09508" src="0" />
+  <string id="msg_back" src="Atrás" />
+  <string id="msg_connecting_ps4" src="Conectando al sistema PS4™..." />
+  <string id="msg_error_passcode_incorrect" src="La clave no es correcta." />
+  <string id="0x6E34F330" src="No se ha podido conectar al sistema PS4™ dentro del tiempo límite." />
+  <string id="0x51BDE75D" src="No se ha podido registrar el sistema PS4™." />
+  <string id="0xFAAB5B27" src="El número no es correcto." />
+  <string id="0x8B81A07C" src="Se ha introducido el número de otro usuario.&#xA;Entra en el sistema PS4™ con tu nombre de usuario, selecciona [Ajustes] &gt; [Ajustes de conexión del Uso a distancia] &gt; [Añadir dispositivo] e introduce el número mostrado en la pantalla del sistema PS4™ en este sistema." />
+  <string id="msg_in_standby_mode" src="En modo de espera" />
+  <string id="0x790CCC4F" src="Introduce la clave para entrar en el sistema PS4™." />
+  <string id="0x8A5D28C3" src="No se ha podido entrar en el sistema PS4™." />
+  <string id="0x7315D978" src="No se ha podido entrar en el sistema PS4™.&#xA;Solo 4 personas pueden entrar en el sistema PS4™ al mismo tiempo." />
+  <string id="msg_powered_on" src="Encendido" />
+  <string id="0x48C77813" src="En el sistema PS4™, selecciona [Ajustes] &gt; [Ajustes de conexión del Uso a distancia] &gt; [Añadir dispositivo] e introduce el número mostrado en la pantalla en el campo siguiente:" />
+  <string id="msg_register_vb" src="Registrar" />
+  <string id="0xF83D2B89" src="Registrando..." />
+  <string id="msg_searching_ps4" src="Buscando el sistema PS4™..." />
+  <string id="0x2042087F" src="No se ha encontrado un sistema PS4™." />
+  <string id="0x4DDF4C2E" src="Selecciona el sistema PS4™ al que te quieres conectar." />
+  <string id="0xE5F5677C" src="Encendiendo el sistema PS4™..." />
+  <string id="0xE9742534" src="Actualiza el software del sistema del sistema PS4™." />
+</stringset>

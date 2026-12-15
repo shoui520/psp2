@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8E721668" src="Hvis du blokerer denne spiller, vil du ikke længere kunne modtage meddelelser fra denne spiller.&#xA;Ønsker du at fortsætte?" />
+  <string id="0x0CF0F42C" src="Hvis du blokerer denne spiller, vil vedkommende blive fjernet fra venner. Du vil ikke længere kunne modtage meddelelser fra denne spiller.&#xA;Ønsker du at fortsætte?" />
+  <string id="0x7ADF35E4" src="Problemet vil blive anmeldt til Sony Interactive Entertainment.&#xA;Bemærk, at hvis du afgiver en fejlagtig anmeldelse, kan det medføre, at adgang til PlayStation™Network med din Sony Entertainment Network-konto bliver blokeret eller midlertidigt suspenderet.&#xA;&#xA;Læs følgende oplysninger omhyggeligt, og vælg derefter [OK]." />
+  <string id="0x4B8DC85E" src="Kunne ikke blokere." />
+  <string id="0x78A2D8E3" src="Kan ikke blokere flere spillere." />
+  <string id="msg_from" src="Fra" />
+  <string id="0xB332D6A7" src="Du kan anmelde en bruger, der overtræder PlayStation™Network Ydelsesbetingelser og Brugeraftale til Sony Interactive Entertainment (&quot;SIE&quot;). Hvis en bruger ikke overtræder Community Code of Conduct, som beskrevet i PlayStation™Network Ydelsesbetingelser og Brugeraftale, bedes du undlade at indsende en anmeldelse. Hvis du indsender en falsk anmeldelse, kan du risikere, at din Sony Entertainment Network-konto bliver lukket eller midlertidigt suspenderet for adgang til PlayStation™Network. SIE oplyser ikke status eller resultat af individuelle anmeldelser til individuelle brugere." />
+  <string id="0xE37B2EBD" src="* Filer vedhæftet meddelelsen bliver også sendt til SIE." />
+  <string id="0xE2971D26" src="Voksen - Vold" />
+  <string id="0x78063ED0" src="Udgiver sig for at være SIE-repræsentant/ordstyrer" />
+  <string id="0x9DE3773C" src="Udgiver sig for at være en anden bruger" />
+  <string id="0x87E6FAC1" src="Anstødeligt online ID" />
+  <string id="0xAFC0895E" src="Anmoder om Sony Entertainment Network-oplysninger eller personlige oplysninger" />
+  <string id="0x5958D05D" src="Voksen - Sexuelt indhold" />
+  <string id="0x4B48FADE" src="Voksen - Narkotika" />
+  <string id="0x93EE28EE" src="Anstødelig - Bandeord eller ubehagelig sprogbrug" />
+  <string id="0x0BC66AE0" src="Anstødelig - Diskrimination (køn, race, etnicitet, religion)" />
+  <string id="0x409EC58D" src="Pression/chikane" />
+  <string id="0x3C10B2CF" src="Annoncering" />
+  <string id="0xE7954BD9" src="Bagvaskelse" />
+  <string id="0x8AA9E346" src="Copyright" />
+  <string id="0xDDA742F6" src="Anmeldt til Sony Interactive Entertainment." />
+  <string id="0x130C411B" src="Anmeldt til Sony Interactive Entertainment.&#xA;&#xA;Vil du blokere %1?" />
+  <string id="0x55DCBF44" src="Fortrolighedspolitik / Ydelsesbetingelser" />
+  <string id="0xA1752B6E" src="Kunne ikke finde online ID'et." />
+  <string id="0xB6B8BFBB" src="Vælg venligst" />
+  <string id="msg_reason" src="Årsag" />
+  <string id="msg_received" src="Modtaget" />
+  <string id="msg_report_vb" src="Rapporter" />
+  <string id="0x77E106CA" src="Vælg årsagen til rapporten." />
+</stringset>

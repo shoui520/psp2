@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="Après %1 minutes" />
+  <string id="msg_automatic" src="Automatique" />
+  <string id="msg_automatic_recommended" src="Automatique (recommandé)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="Limite le volume maximum des écouteurs. Permet de réduire les sons s'échappant des écouteurs, favorisant ainsi une meilleure écoute des bruits extérieurs qui vous entourent." />
+  <string id="0x081156BE" src="[AVLS] sera désactivé.&#xA;Pour éviter toute perte d'audition, n'écoutez pas à fort volume pendant de longues périodes. Après %1 heures de lecture audio, [AVLS] sera automatiquement activé." />
+  <string id="msg_brightness" src="Luminosité" />
+  <string id="0xD9C87BDD" src="Le système va fermer toutes les applications en cours d'utilisation afin de tenir compte des modifications apportées à vos paramètres.&#xA;Continuer ?" />
+  <string id="msg_display_area_settings" src="Paramètres de la zone d'affichage" />
+  <string id="msg_display_area_settings_guide" src="Les écrans de ce système s'afficheront dans la zone encadrée.&#xA;&#xA;Ajustez la zone pour y faire tenir l'affichage TV." />
+  <string id="msg_enter" src="Valider" />
+  <string id="msg_full_rgb" src="Complète" />
+  <string id="msg_limited" src="Limitée" />
+  <string id="msg_mute_automatically" src="Mettre automatiquement en sourdine" />
+  <string id="msg_mute_automatically_info" src="Mettre en sourdine le système audio des haut-parleurs de ce système lorsque les écouteurs sont déconnectés de la sortie casque. Pour activer le système audio, appuyez sur une touche VOL." />
+  <string id="msg_off" src="Désactivé" />
+  <string id="msg_resolution" src="Résolution" />
+  <string id="msg_rgb_range" src="Gamme RGB" />
+  <string id="msg_rgb_range_info" src="Définir la gamme RGB. Modifiez ce paramètre uniquement lorsque le périphérique HDMI que vous utilisez n'envoie pas correctement les informations concernant la gamme RGB." />
+  <string id="0xEBC1859B" src="Réduire" />
+  <string id="0x496E7D63" src="Agrandir" />
+  <string id="msg_sound_display" src="Son et affichage" />
+  <string id="msg_start_screensaver" src="Lancer l'économiseur d'écran" />
+  <string id="msg_system_music" src="Musique système" />
+</stringset>

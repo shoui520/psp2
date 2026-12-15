@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_account" src="Konto" />
+  <string id="msg_add_caldav_account" src="Legg til en CalDAV-konto." />
+  <string id="msg_add_calender" src="Legg til kalender" />
+  <string id="0xDEBE7753" src="Berør og hold inne en plass for å legge til en hendelse der." />
+  <string id="0x1AE65E2F" src="Velg en plass og hold %1-knappen inne for å legge til en hendelse der." />
+  <string id="0xB97FED8B" src="Slett fra favoritter" />
+  <string id="msg_add_to_favorites" src="Legg til i favoritter" />
+  <string id="msg_add_vb" src="Legg til" />
+  <string id="msg_address" src="Adresse" />
+  <string id="msg_all" src="Alle" />
+  <string id="msg_all_day" src="Hele dagen" />
+  <string id="msg_am" src="AM" />
+  <string id="msg_application" src="Program" />
+  <string id="0xA6FD1D6D" src="Godkjenn på nytt" />
+  <string id="msg_back" src="Tilbake" />
+  <string id="msg_bullet" src="・" />
+  <string id="0x3AFE7DC3" src="Følgende kalendere er slettet, fordi leverandørene av dem har sluttet med disse tjenestene." />
+  <string id="msg_calender" src="Kalender" />
+  <string id="0x2E1DB659" src="Kalenderfarge" />
+  <string id="0x745CC50A" src="Lagre og administrere kalendere på dette systemet." />
+  <string id="0x2B4B0E29" src="Vise hendelser forbundet med PlayStation® på kalenderen din." />
+  <string id="0x0D0202D2" src="Synkronisere med kalendertjenester du bruker." />
+  <string id="0x1569EBCF" src="Administrer kalendere" />
+  <string id="msg_calender_services" src="Kalendertjenester" />
+  <string id="0xE21F95C2" src="Kalendertjenester (Google)" />
+  <string id="0x33786187" src="Kalendertjenester (andre)" />
+  <string id="0xE29970D6" src="Kalender du vil lagre på dette systemet" />
+  <string id="0x2E5C222A" src="Vil du avbryte redigering?" />
+  <string id="msg_cancel_vb" src="Avbryt" />
+  <string id="msg_change_all_events" src="Endre alle hendelser" />
+  <string id="0xEA387A66" src="Endre bare denne hendelsen" />
+  <string id="0x5DC7FBC0" src=":" />
+  <string id="msg_copy_vb" src="Kopier" />
+  <string id="msg_daily" src="Daglig" />
+  <string id="0x68F30FD5" src="%4, %1.%2.%3" />
+  <string id="0xB29010AF" src="%1.%2.%3" />
+  <string id="msg_day" src="Dag" />
+  <string id="msg_day_color" src="Dagfarge" />
+  <string id="msg_default_view" src="Standardvisning" />
+  <string id="msg_delete" src="Slett" />
+  <string id="msg_delete_all_events" src="Slett alle hendelser" />
+  <string id="0x364C6B7D" src="Kalenderen vil bli slettet fra dette systemet." />
+  <string id="0xA8425FC1" src="Disse kontoopplysningene vil bli slettet fra dette systemet. Kalenderne og hendelsene for kontoen vil også bli slettet." />
+  <string id="0xE11D679D" src="Slett bare denne hendelsen" />
+  <string id="0x7761B590" src="Denne hendelsen vil bli slettet." />
+  <string id="msg_description" src="Beskrivelse" />
+  <string id="0xDDF56E78" src="Beskrivelse" />
+  <string id="msg_edit_vb" src="Rediger" />
+  <string id="msg_ends" src="Slutter" />
+  <string id="0x370C09F6" src="Skriv inn et navn på en kalender som vil bli lagret på dette systemet, for eksempel privat, jobb eller personlig." />
+  <string id="msg_enter_onlineid" src="Tast inn online-ID-en." />
+  <string id="msg_enter_password_caldav" src="Skriv inn passordet for CalDAV-kontoen." />
+  <string id="0x90EB8549" src="Databasen for kalenderprogrammet er korrupt.&#xA;Vil du formatere databasen?" />
+  <string id="0x7C6117D9" src="En kalender med samme navn eksisterer allerede." />
+  <string id="0xADBBD5B6" src="Du kan bare synkronisere med opptil %1 kontoer for kalendertjenester." />
+  <string id="0x282AD0C9" src="Du kan lagre opptil %1 kalendere på dette systemet." />
+  <string id="0xE7FABDAB" src="Kan ikke legge til blokkerte spillere." />
+  <string id="0xAD51E96C" src="Kan ikke slette denne kalenderen.&#xA;Du må ha minst én kalender lagret på dette systemet. Hvis du ikke vil bruke dette programmet lengre, velger du [Innstillinger] &gt; [Formater database for kalenderprogram]." />
+  <string id="0x9868C67E" src="Denne hendelsen finnes ikke lenger." />
+  <string id="0x33E7232D" src="Kan ikke legge til flere hendelser." />
+  <string id="msg_error_information_incorrect" src="Den innskrevne informasjonen er ikke korrekt." />
+  <string id="msg_error_message_wrong_online_id" src="Følgende online-ID er ikke registrert.&#xA;Kontroller at du har skrevet inn riktig online-ID." />
+  <string id="0x5197ACEA" src="Du må ha et minnekort for å bruke dette programmet." />
+  <string id="msg_error_occurred" src="Det har oppstått en feil." />
+  <string id="0xB80B2EA0" src="Kunne ikke synkronisere med følgende kalendertjenester:" />
+  <string id="0xDD1990C3" src="Ugyldig passord, eller programmet kan ikke godkjennes." />
+  <string id="0xF23823D5" src="Kan ikke opprette en hendelse mens synkronisering pågår." />
+  <string id="0x9DD1E872" src="Kunne ikke synkronisere med enkelte kalendertjenester." />
+  <string id="0x5EAEC2A5" src="Kunne ikke synkronisere med enkelte kalendertjenester.&#xA;Kan ikke legge til flere hendelser." />
+  <string id="0x9209684B" src="Kunne ikke synkronisere med enkelte kalendertjenester.&#xA;Det er ikke nok ledig plass på minnekortet." />
+  <string id="0xB198A7B2" src="Denne kontoen for kalendertjenester er allerede lagt til." />
+  <string id="msg_event" src="Hendelse" />
+  <string id="0x5F717A7A" src="Denne hendelsen er satt til å gjentas." />
+  <string id="msg_events" src="Hendelser" />
+  <string id="msg_every_one_hour" src="Hver time" />
+  <string id="0x45A67E0E" src="Hver %1 time" />
+  <string id="msg_every_variable_minutes" src="Hvert %1 minutt" />
+  <string id="msg_favorites" src="Favoritter" />
+  <string id="msg_format_calender_database" src="Formater database for kalenderprogram" />
+  <string id="0x3A196613" src="Hvis du formaterer databasen for kalenderprogrammet, vil alle kalendere, som er lagret på dette systemet, bli slettet. Alle kontoopplysninger for kalendertjenester, kalendere og hendelser vil også bli slettet fra dette systemet.&#xA;Er du sikker på at du vil fortsette?" />
+  <string id="msg_friday_1letter" src="F" />
+  <string id="msg_friday_3letters" src="Fre" />
+  <string id="msg_friday_cap" src="Fredag" />
+  <string id="msg_friends" src="Venner" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_google" src="Google" />
+  <string id="msg_information" src="Informasjon" />
+  <string id="msg_initial_setup" src="Oppstartsinnstilling" />
+  <string id="msg_initial_setup_completed" src="Den første innstillingen er fullført." />
+  <string id="0xF12FEFAE" src="En database for kalenderprogrammet fra et annet PS Vita- eller PS TV-system er lagret på minnekortet.&#xA;Hvis du vil bruke [Kalender] med dette minnekortet, må du formatere databasen for kalenderprogrammet på dette minnekortet.&#xA;Vil du formatere databasen?" />
+  <string id="msg_mc_full" src="Det er ikke nok ledig plass på minnekortet." />
+  <string id="msg_minutes_left_variable" src="%1 minutter gjenstår" />
+  <string id="msg_mmyyyy_apr_variable" src="Apr %1" />
+  <string id="msg_mmyyyy_aug_variable" src="Aug %1" />
+  <string id="msg_mmyyyy_dec_variable" src="Des %1" />
+  <string id="msg_mmyyyy_feb_variable" src="Feb %1" />
+  <string id="msg_mmyyyy_jan_variable" src="Jan %1" />
+  <string id="msg_mmyyyy_jul_variable" src="Jul %1" />
+  <string id="msg_mmyyyy_jun_variable" src="Jun %1" />
+  <string id="msg_mmyyyy_mar_variable" src="Mar %1" />
+  <string id="msg_mmyyyy_may_variable" src="Mai %1" />
+  <string id="msg_mmyyyy_nov_variable" src="Nov %1" />
+  <string id="msg_mmyyyy_oct_variable" src="Okt %1" />
+  <string id="msg_mmyyyy_sep_variable" src="Sep %1" />
+  <string id="msg_monday_1letter" src="M" />
+  <string id="msg_monday_3letters" src="Man" />
+  <string id="msg_monday_cap" src="Mandag" />
+  <string id="msg_month" src="Måned" />
+  <string id="msg_monthly" src="Månedlig" />
+  <string id="0x19637ADF" src="Min kalender" />
+  <string id="msg_my_event" src="Min hendelse" />
+  <string id="msg_name" src="Navn" />
+  <string id="msg_new" src="Ny" />
+  <string id="msg_next" src="Neste" />
+  <string id="msg_no" src="Nei" />
+  <string id="msg_no_calendar" src="Det finnes ingen kalendere." />
+  <string id="msg_no_events" src="Det er ingen hendelser." />
+  <string id="msg_no_matching_results" src="Det er ingen resultater som passer." />
+  <string id="msg_none" src="Ingen" />
+  <string id="0xBA6188D7" src="Varsling" />
+  <string id="msg_off" src="Av" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1 dag før" />
+  <string id="0x0989E4AB" src="1 time siden" />
+  <string id="msg_one_hour_before" src="1 time før" />
+  <string id="msg_online_id" src="Online-ID" />
+  <string id="msg_online_id_notice12" src="Skriv inn mellom 3 og 16 tegn." />
+  <string id="msg_online_id_notice2" src="Du kan bruke bokstaver, tall, bindestrek (-) og understrek (_)." />
+  <string id="msg_online_id_notice3" src="Det første tegnet må være en bokstav." />
+  <string id="msg_online_id_notice7" src="Ikke bruk passordet ditt som online-ID." />
+  <string id="msg_other" src="Annet" />
+  <string id="msg_party_party" src="Gruppe" />
+  <string id="msg_place" src="Sted" />
+  <string id="0x75BC4D56" src="PS Vita-system" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_provider" src="Leverandør" />
+  <string id="0xE25F7403" src="Hendelser forbundet med PlayStation®" />
+  <string id="0x0605E4D8" src="Du kan vise hendelser som er forbundet med PlayStation® på kalenderen din ved å velge informasjonskategorier du vil vite om. Denne tjenesten er gratis." />
+  <string id="0xDE64C427" src="Nytt!&#xA;Hendelser forbundet med PlayStation®" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="msg_pw" src="Passord" />
+  <string id="msg_reenter_online_id_conditions" src="Vennligst skriv inn online-IDen på nytt, og sørg for at den tilfredsstiller følgende krav:" />
+  <string id="0x5B00DD35" src="Vil du også slette repetisjonene av denne hendelsen?" />
+  <string id="0x1EB983BE" src="Gjentas" />
+  <string id="msg_saturday_1letter" src="L" />
+  <string id="msg_saturday_3letter" src="Lør" />
+  <string id="msg_saturday_cap" src="Lørdag" />
+  <string id="msg_search_newer" src="Søk i nyere hendelser" />
+  <string id="msg_search_older" src="Søk i eldre hendelser" />
+  <string id="0x417BD89F" src="Velg en kalendertjeneste du bruker som du vil synkronisere med." />
+  <string id="0x59CAB969" src="Du kan velge opptil %1 spillere." />
+  <string id="msg_send_by_email" src="Send via e-post" />
+  <string id="0xCE463E1E" src="Send via [Meldinger]" />
+  <string id="0x92DD3DFE" src="Vil du sende denne hendelsen via [Meldinger]?" />
+  <string id="msg_set_by_service" src="Etter tjenesteinnstillinger" />
+  <string id="0x70C28DD6" src="Det er innstilt et format som ikke ikke er kompatibelt med dette systemet. Hvis du endrer denne innstillingen, kan du ikke velge [Etter tjenesteinnstillinger] på nytt.&#xA;Vil du fortsette?" />
+  <string id="msg_settings" src="Innstillinger" />
+  <string id="msg_share_on_twitter" src="Del på Twitter" />
+  <string id="msg_shared_play_history" src="Delt spillehistorikk" />
+  <string id="0x06CB03C2" src="Ikke synkroniser" />
+  <string id="msg_starts" src="Begynner" />
+  <string id="msg_subscribe" src="Abonner" />
+  <string id="msg_sunday_1letter" src="S" />
+  <string id="msg_sunday_3letters" src="Søn" />
+  <string id="msg_sunday_cap" src="Søndag" />
+  <string id="msg_sync_with_calender_services" src="Synkroniser med kalendertjenester" />
+  <string id="msg_sync_with_calender_services_automatically" src="Synkroniser med kalendertjenester automatisk" />
+  <string id="msg_syncing" src="Synkroniserer..." />
+  <string id="0xCEB795D7" src="Du kan utføre følgende handlinger med dette programmet:" />
+  <string id="msg_this_system" src="Dette systemet" />
+  <string id="msg_thursday_1letter" src="T" />
+  <string id="msg_thursday_3letters" src="Tor" />
+  <string id="msg_thursday_cap" src="Torsdag" />
+  <string id="msg_title" src="Tittel" />
+  <string id="msg_title_player" src="Spiller" />
+  <string id="msg_tuesday_1letter" src="T" />
+  <string id="msg_tuesday_3letters" src="Tir" />
+  <string id="msg_tuesday_cap" src="Tirsdag" />
+  <string id="msg_unsubscribe" src="Opphev abonnement" />
+  <string id="msg_update_pw" src="Oppdater passord" />
+  <string id="msg_user_name" src="Brukernavn" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_minutes_ago" src="%1 minutter siden" />
+  <string id="msg_variable_minutes_before" src="%1 minutter før" />
+  <string id="msg_wait" src="Vennligst vent..." />
+  <string id="msg_wednesday_1letter" src="O" />
+  <string id="msg_wednesday_3letters" src="Ons" />
+  <string id="msg_wednesday_cap" src="Onsdag" />
+  <string id="msg_week" src="Uke" />
+  <string id="msg_week_starts" src="Ukestart" />
+  <string id="msg_weekly" src="Ukentlig" />
+  <string id="msg_yearly" src="Årlig" />
+  <string id="msg_yes" src="Ja" />
+  <string id="0xA8136506" src="Kunne ikke godkjenne dette programmet." />
+  <string id="0x7FE9C006" src="Gå til Google-nettstedet" />
+  <string id="0x5391B51E" src="Nøkkelord" />
+  <string id="0x053B2488" src="Logg på" />
+  <string id="0x012623D5" src="Logg på Google-nettstedet og godkjenn dette programmet." />
+  <string id="0xB7A09531" src="I dag" />
+</stringset>

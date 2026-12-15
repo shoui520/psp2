@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD2344581" src="Tapahtumat tarkoittavat taltioituja asioita, jotka sinä ja ystäväsi olette tehneet PlayStation® -tuotteissa (esim. pelivaiheiden selvittämistä, trophyjen ansaitsemista ja tuotteiden ostamista)." />
+  <string id="msg_anyone" src="Kuka tahansa" />
+  <string id="msg_do_not_share2" src="Ei kukaan" />
+  <string id="0x7BDF597D" src="(Sähköpostiosoite)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xE788934E" src="Jotta voit kirjautua sisään, sinun on määritettävä, kuinka laajalti tietosi jaetaan." />
+  <string id="msg_friends_of_friends" src="Ystävien ystävät" />
+  <string id="msg_friends_only" src="Vain ystävät" />
+  <string id="msg_privacy_settings" src="Tietosuoja-asetukset" />
+  <string id="0xE2847E60" src="Anna sisäänkirjautumistiedot" />
+  <string id="msg_share_activities" src="Jaa tapahtumat" />
+  <string id="msg_share_friends_list" src="Jaa ystävät-lista" />
+  <string id="msg_signin_id" src="Sisäänkirjautumistunnus" />
+  <string id="msg_signin_psn" src="Kirjaudu sisään PlayStation™Network-verkkoon" />
+</stringset>

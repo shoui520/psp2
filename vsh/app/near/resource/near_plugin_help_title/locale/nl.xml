@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x14258F7F" src="Internetbrowser" />
+  <string id="0x8C1E0C5C" src="Help" />
+  <string id="msg_near_check_mark" src="Vinkje" />
+  <string id="0xF94F303E" src="&quot;!&quot;-symbool" />
+  <string id="msg_near_game_icon" src="Spelicoontje" />
+  <string id="0xCF1A4775" src="Waardering" />
+  <string id="0x1CD51E94" src="Dit is de gemiddelde waardering. De waardering geeft aan hoe enthousiast spelers zijn over een game." />
+  <string id="0x94F8FAC5" src="Wordt getoond naast games die je bezit." />
+  <string id="0x8E508330" src="Wordt getoond naast games die je voor het eerst hebt ontdekt." />
+  <string id="0x5D032341" src="Tik om te beginnen met spelen." />
+  <string id="0x13BD174B" src="Tik om naar de browser te gaan zodat je naar een titel kunt zoeken." />
+  <string id="0xE6B159AF" src="Toont het aantal spelers in de buurt dat de game speelt." />
+  <string id="0xD0BE1484" src="Hiermee zie je wat spelers van de game vonden." />
+  <string id="0xBE8D3868" src="Tik om de emoticons van ontmoette spelers te bekijken." />
+  <string id="0x538EE0C4" src="Tik om de emoticons te bekijken van vrienden met wie je hebt gespeeld op PlayStation®Network." />
+  <string id="0xDEAD7FEB" src="Tik om de emoticons van vrienden te bekijken." />
+  <string id="0x888B93C9" src="Tik om naar de PlayStation®Store te gaan en informatie over de game te zien." />
+  <string id="msg_near_number_of_people_playing" src="Aantal spelers" />
+  <string id="0xACA4E230" src="Mijn mening" />
+  <string id="0x09C00D56" src="Vrienden" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

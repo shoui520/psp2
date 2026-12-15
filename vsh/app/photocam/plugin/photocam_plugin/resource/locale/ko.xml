@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="전체" />
+  <string id="msg_application" src="애플리케이션" />
+  <string id="msg_bg_copy_change_connecting_device" src="접속 기기를 변경하면 완료되지 않은 복사는 취소됩니다.&#xA;계속하시겠습니까?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="지금은 백그라운드에서 복사할 수 없습니다." />
+  <string id="0x19C3F1EE" src="복사할 위치에 유사한 파일이 있는 경우, 파일 복사는 건너뜁니다." />
+  <string id="msg_bg_copy_start" src="백그라운드에서 복사합니다." />
+  <string id="msg_by_month" src="월별" />
+  <string id="msg_camera" src="카메라" />
+  <string id="msg_camera_images" src="카메라 이미지" />
+  <string id="msg_cancel_copy_conf" src="복사를 취소하시겠습니까?" />
+  <string id="msg_cancel_delete_conf" src="삭제를 취소하시겠습니까?" />
+  <string id="msg_change_device" src="기기 변경하기" />
+  <string id="msg_change_vb" src="변경" />
+  <string id="msg_clear_all" src="모두 해제" />
+  <string id="msg_connect_ps3_pc" src="PS3™ 또는 PC와 접속해야 합니다." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_to_device" src="기기와 접속하기" />
+  <string id="msg_copy_in_background" src="백그라운드에서 복사하기" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="선택한 콘텐츠를 본 기기의 메모리 카드에 복사합니다." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="선택한 콘텐츠를 PC에 복사합니다." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="선택한 콘텐츠를 PS3™에 복사합니다." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="선택한 재생 목록을 본 기기의 메모리 카드에 복사합니다." />
+  <string id="0x8E372052" src="비디오를 재생하시려면 본 기기에 복사해 주십시오." />
+  <string id="msg_delete_playlist_conf" src="선택한 재생 목록을 삭제합니다." />
+  <string id="msg_delete_selected_items_conf" src="선택한 콘텐츠를 삭제합니다." />
+  <string id="msg_delete_this_content_conf" src="이 콘텐츠를 삭제합니다." />
+  <string id="msg_edit_name" src="이름 편집하기" />
+  <string id="msg_enter_passcode_media_forwarding" src="미디어 전송을 허가하기 위한 PS TV의 비밀번호를 입력해 주십시오." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="배터리 전력이 부족합니다.&#xA;AC 어댑터를 연결하여 충전하신 후 이 조작을 하시기를 권합니다.&#xA;이 조작을 계속하시겠습니까?" />
+  <string id="msg_error_connect_device" src="기기와 접속하지 못했습니다." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [콘텐츠 관리] before you perform this operation." />
+  <string id="0x23F0DAB8" src="PC와 접속하지 못했습니다." />
+  <string id="msg_error_connect_pc_start_content_manager" src="PC와 접속하지 못했습니다.&#xA;이 조작을 하기 전에 [콘텐츠 관리]에서 PC와 접속할 수 있는지 확인해 주십시오." />
+  <string id="0x4C221479" src="PC의 기록 미디어와 접속하지 못했습니다." />
+  <string id="msg_error_connect_ps3" src="PS3™와 접속하지 못했습니다." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="PS3™와 접속하지 못했습니다.&#xA;이 조작을 하기 전에 [콘텐츠 관리]에서 PS3™와 접속할 수 있는지 확인해 주십시오." />
+  <string id="msg_error_connection_systemtv_disconnect" src="PS TV와의 접속이 끊어졌습니다." />
+  <string id="msg_error_copy_content_prohibited" src="이 콘텐츠는 복사할 수 없습니다." />
+  <string id="msg_error_copy_content_readonly" src="이 콘텐츠는 읽기 전용입니다." />
+  <string id="msg_error_copy_file_readonly" src="이 폴더는 읽기 전용입니다." />
+  <string id="msg_error_copy_select_variable_content_items" src="한번에 %1 콘텐츠까지 선택할 수 있습니다." />
+  <string id="msg_error_copy_some_content_items" src="일부 콘텐츠를 복사하지 못했습니다." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="일부 콘텐츠를 복사하지 못했습니다." />
+  <string id="msg_error_db_over" src="복사할 수 없습니다.&#xA;[%1]에 저장할 수 있는 최대 콘텐츠 수를 넘었습니다." />
+  <string id="msg_error_delete_some_content_items" src="일부 콘텐츠를 삭제하지 못했습니다." />
+  <string id="msg_error_delete_some_playlists" src="일부 재생 목록을 삭제하지 못했습니다." />
+  <string id="0xD0F637B3" src="이 콘텐츠를 삭제하지 못했습니다." />
+  <string id="0x5E0A21CE" src="[마이크를 무효화하기]가 켜기로 설정되어 있습니다." />
+  <string id="msg_error_low_system_memory" src="시스템 메모리가 부족합니다." />
+  <string id="0xC1DD3600" src="메모리 카드에 액세스할 수 없습니다." />
+  <string id="0x4BB08AF0" src="비디오를 촬영할 수 없습니다.&#xA;[파티]에서 파티에 참가하고 있습니다." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x9A23A9ED" src="복사할 수 있는 콘텐츠가 없습니다." />
+  <string id="msg_error_no_mc" src="메모리 카드가 들어있지 않습니다." />
+  <string id="0x0937BB56" src="이 애플리케이션을 이용하시려면 메모리 카드가 필요합니다.&#xA;메모리 카드가 있으면 본 기기의 카메라를 사용하여 사진을 찍거나, PS3™나 PC에서 이미지를 가져올 수 있습니다." />
+  <string id="msg_error_no_systemtv_found" src="PS TV가 검색되지 않습니다." />
+  <string id="0x1F2B913E" src="위치 데이터를 취득하지 못했습니다.&#xA;본 기기를 인터넷에 접속한 후 [재시도]를 선택해 주십시오.&#xA;&#xA;Wi-Fi 로케이션 서비스가 지원되지 않는 지역에서는 위치 데이터를 취득할 수 없습니다." />
+  <string id="0xA249FC93" src="위치 데이터를 취득하지 못했습니다.&#xA;본 기기를 인터넷에 접속하거나 장애물이 없는 야외로 이동하여 [재시도]를 선택해 주십시오.&#xA;인터넷에 접속할 수 없을 때는 위치 데이터 취득에 몇 분이 걸리는 경우가 있습니다." />
+  <string id="msg_error_passcode_incorrect" src="비밀번호가 틀립니다." />
+  <string id="msg_error_pc_full" src="PC의 빈 용량이 부족합니다." />
+  <string id="msg_error_pc_full_variable_freespace" src="PC의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." />
+  <string id="msg_error_pc_storage_media_disconnected" src="PC의 기록 미디어의 접속이 끊어졌습니다." />
+  <string id="msg_error_play_this_image" src="이 이미지는 표시할 수 없습니다." />
+  <string id="msg_error_ps3_full" src="PS3™의 빈 용량이 부족합니다." />
+  <string id="msg_error_ps3_full_variable_freespace" src="PS3™의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." />
+  <string id="0x860651D7" src="같은 이름의 폴더가 이미 있습니다." />
+  <string id="msg_error_save_content_db_over" src="더 이상 콘텐츠를 [%1]에 저장할 수 없습니다." />
+  <string id="0x640EE6A7" src="이미지를 저장하지 못했습니다." />
+  <string id="0xA8EC7AD5" src="비디오를 저장하지 못했습니다." />
+  <string id="0xBEF4B7A4" src="현재 일시적으로 이 조작을 할 수 없습니다.&#xA;PS TV에서 미디어를 재생하고 있습니다." />
+  <string id="msg_error_transport_play" src="PS TV에서 재생하지 못했습니다." />
+  <string id="msg_error_transport_play_application_in_use" src="PS TV에서 재생하지 못했습니다.&#xA;PS TV에서 애플리케이션을 사용중입니다." />
+  <string id="0xA9AACF57" src="PS TV에서 재생하지 못했습니다.&#xA;PS TV의 빈 용량이 부족합니다." />
+  <string id="msg_error_transport_update_system_software_necessary" src="PS TV의 시스템 소프트웨어를 업데이트해 주십시오." />
+  <string id="msg_error_unsupported_file" src="본 기기가 대응하지 않는 파일입니다." />
+  <string id="msg_error_video_recording_stopped" src="비디오 촬영을 정지했습니다." />
+  <string id="0x1F20582E" src="비디오 촬영을 정지했습니다.&#xA;%1 분까지만 촬영할 수 있습니다." />
+  <string id="msg_fast" src="빠르게" />
+  <string id="msg_folders" src="폴더" />
+  <string id="msg_gallery" src="갤러리" />
+  <string id="0xDF706CAA" src="이 설정은 홈 화면에서 [설정] &gt; [위치 데이터]를 선택하면 변경할 수 있습니다." />
+  <string id="0x7EBE715A" src="위치 데이터를 취득하시려면 홈 화면에서 [설정] &gt; [네트워크] &gt; [Wi-Fi 설정]에서 [Wi-Fi]를 켜기로 설정해야합니다." />
+  <string id="0xC0C88A6D" src="PlayStation®Store에서 찾기" />
+  <string id="msg_mc_full" src="메모리 카드의 빈 용량이 부족합니다." />
+  <string id="msg_mc_full_variable_freespace" src="메모리 카드의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." />
+  <string id="msg_minutes_left_variable" src="남은 시간 %1 분" />
+  <string id="msg_mmyyyy_apr_variable" src="%1년 4월" />
+  <string id="msg_mmyyyy_aug_variable" src="%1년 8월" />
+  <string id="msg_mmyyyy_dec_variable" src="%1년 12월" />
+  <string id="msg_mmyyyy_feb_variable" src="%1년 2월" />
+  <string id="msg_mmyyyy_jan_variable" src="%1년 1월" />
+  <string id="msg_mmyyyy_jul_variable" src="%1년 7월" />
+  <string id="msg_mmyyyy_jun_variable" src="%1년 6월" />
+  <string id="msg_mmyyyy_mar_variable" src="%1년 3월" />
+  <string id="msg_mmyyyy_may_variable" src="%1년 5월" />
+  <string id="msg_mmyyyy_nov_variable" src="%1년 11월" />
+  <string id="msg_mmyyyy_oct_variable" src="%1년 10월" />
+  <string id="msg_mmyyyy_sep_variable" src="%1년 9월" />
+  <string id="msg_mobile_network" src="이동통신 네트워크 서비스" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="[콘텐츠 관리]를 이용하면 PS3™ 나 PC 로부터 콘텐츠를 복사할 수 있습니다." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="[콘텐츠 관리]를 이용하면 PC로부터 콘텐츠를 복사할 수 있습니다." />
+  <string id="msg_no_images" src="이미지가 없습니다." />
+  <string id="msg_no_playlists" src="재생 목록이 없습니다." />
+  <string id="0xA0455A38" src="PS 버튼과 START 버튼을 동시에 누르면 스크린샷을 찍을 수 있습니다." />
+  <string id="msg_none" src="없음" />
+  <string id="msg_nrml" src="표준" />
+  <string id="msg_obtaining_location_data" src="위치 데이터를 취득중입니다...&#xA;잠시 기다려 주십시오." />
+  <string id="msg_other" src="기타" />
+  <string id="msg_panoramic_camera" src="파노라마 카메라" />
+  <string id="msg_pc" src="PC" />
+  <string id="msg_photos" src="사진" />
+  <string id="0x73360D7F" src="촬영할 이미지에 위치 데이터를 기록할 수 있습니다.&#xA;이 애플리케이션에서의 위치 데이터 이용을 허용하시겠습니까?" />
+  <string id="0x67E1BE95" src="PS TV에서 미디어를 재생하고 있습니다." />
+  <string id="msg_playlists" src="재생 목록" />
+  <string id="msg_ps3" src="PS3™" />
+  <string id="0xE96EF50C" src="사진" />
+  <string id="msg_refresh_vb" src="새로고침" />
+  <string id="msg_retry_vb" src="재시도" />
+  <string id="msg_rotate_screen_automatically" src="자동으로 스크린 회전하기" />
+  <string id="msg_same_file_exists" src="유사한 파일이 있습니다." />
+  <string id="msg_saving_pls_wait" src="저장중입니다...&#xA;잠시 기다려 주십시오." />
+  <string id="msg_screenshot" src="스크린샷" />
+  <string id="msg_seconds_left_variable" src="남은 시간 %1 초" />
+  <string id="msg_send_by_email" src="이메일로 보내기" />
+  <string id="0xCE463E1E" src="[메시지]로 보내기" />
+  <string id="msg_sepia" src="세피아" />
+  <string id="msg_set_as_start_screen" src="시작 화면으로 설정되었습니다." />
+  <string id="msg_settings" src="설정" />
+  <string id="msg_slide" src="슬라이드" />
+  <string id="msg_slideshow_speed" src="슬라이드 쇼 속도" />
+  <string id="msg_slideshow_style" src="슬라이드 쇼 스타일" />
+  <string id="msg_slow" src="느리게" />
+  <string id="msg_sort" src="정렬" />
+  <string id="msg_start_content_manager" src="[콘텐츠 관리] 시작하기" />
+  <string id="msg_toy_camera" src="토이 카메라" />
+  <string id="0x6DFB625B" src="잘라서 저장하기" />
+  <string id="msg_unknown" src="알 수 없음" />
+  <string id="msg_use_as_start_screen" src="시작 화면으로 하기" />
+  <string id="msg_vivid" src="비비드" />
+  <string id="msg_wait" src="잠시 기다려 주십시오..." />
+</stringset>

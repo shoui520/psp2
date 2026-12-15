@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Esteettömyys" />
+  <string id="msg_accessories" src="Laitteet" />
+  <string id="msg_back" src="Takaisin" />
+  <string id="msg_clear_learning_dictionary" src="Tyhjennä oppimissanasto" />
+  <string id="msg_clear_learning_dictionary_conf" src="Jos tyhjennät oppimissanaston, sanat, jotka tämä järjestelmä on lisännyt automaattisesti kirjoittaessasi, poistetaan." />
+  <string id="msg_clear_vb" src="Tyhjennä" />
+  <string id="msg_close_applications_conf" src="Järjestelmä sulkee kaikki käytössä olevat sovellukset.&#xA;Haluatko jatkaa?" />
+  <string id="msg_date_time" src="Päiväys ja aika" />
+  <string id="0xE42FC6C5" src="Aktivoinnin poisto suoritettu." />
+  <string id="msg_error_clear_learning_dictionary" src="Ei pystytty tyhjentämään oppimissanastoa." />
+  <string id="msg_error_format" src="Ei voitu alustaa." />
+  <string id="0xD74FBAA8" src="Ei voitu alustaa.&#xA;Tämä järjestelmä käynnistyy uudelleen." />
+  <string id="msg_error_no_mc" src="Muistikorttia ei ole asetettu." />
+  <string id="msg_error_restore" src="Ei voitu palauttaa." />
+  <string id="msg_format_mc" src="Alusta muistikortti" />
+  <string id="0xBFC9F606" src="Kaikki muistikortin tiedot poistetaan.&#xA;Oletko varma, että haluat jatkaa?" />
+  <string id="0x5246DD9E" src="Jos alustat muistikortin, kaikki sen tiedot poistetaan." />
+  <string id="msg_format_restore" src="Alusta" />
+  <string id="msg_format_vb" src="Alusta" />
+  <string id="0xDBCD0C43" src="Alustus suoritettu.&#xA;Tämä järjestelmä käynnistyy uudelleen." />
+  <string id="0xA5B3C266" src="Alustetaan...&#xA;Älä poista muistikorttia tai sammuta järjestelmää." />
+  <string id="msg_home_screen" src="Aloitusnäyttö" />
+  <string id="msg_internal_memory_card" src="Sisäinen muistikortti" />
+  <string id="msg_language" src="Kieli" />
+  <string id="msg_learning_dictionary_cleared" src="Oppimissanasto on tyhjennetty." />
+  <string id="msg_location_data" src="Sijaintitiedot" />
+  <string id="msg_network" src="Verkko" />
+  <string id="msg_next" src="Seuraava" />
+  <string id="msg_notifications" src="Ilmoitukset" />
+  <string id="msg_parental_controls" src="Lapsilukko" />
+  <string id="msg_pc_security" src="Tietoturva" />
+  <string id="msg_power_saving_settings" src="Virransäästöasetukset" />
+  <string id="0x796596DB" src="Irrotettava muistikortti" />
+  <string id="msg_restart_system" src="Tämä järjestelmä käynnistyy uudelleen." />
+  <string id="msg_restore_settings" src="Palauta asetukset" />
+  <string id="msg_restore_settings_conf" src="Asetukset palautetaan oletusarvoihinsa.&#xA;Oletko varma, että haluat jatkaa?" />
+  <string id="msg_restore_settings_info" src="Jos palautat asetukset, seuraavat asetukset palautetaan oletusarvoihinsa." />
+  <string id="msg_restore_system" src="Palauta tämä järjestelmä" />
+  <string id="msg_restore_system_conf" src="Asetukset palautetaan oletusarvoihinsa ja kaikki tiedot järjestelmän tallennustilassa poistetaan.&#xA;Oletko varma, että haluat jatkaa?" />
+  <string id="0x36194D69" src="Tämä järjestelmä on aktivoitu Sony Entertainment Network -tilin kanssa. Jos palautat tämän järjestelmän, et pysty poistamaan myöhemmin tämän järjestelmän aktivointia.&#xA;&#xA;Haluatko poistaa tämän järjestelmän aktivoinnin ennen palauttamista?" />
+  <string id="msg_restore_system_info" src="Jos palautat tämän järjestelmän, asetukset palautetaan oletusarvoihinsa ja kaikki tiedot järjestelmän tallennustilassa poistetaan." />
+  <string id="msg_restore_vb" src="Palauta" />
+  <string id="0x635CAC6F" src="Palautus valmis.&#xA;Haluatko myös alustaa muistikortin?" />
+  <string id="msg_restored_restart_system" src="Palautus valmis.&#xA;Tämä järjestelmä käynnistyy uudelleen." />
+  <string id="msg_restoring_notice" src="Palautetaan ennalleen...&#xA;Älä sammuta järjestelmää." />
+  <string id="msg_sound_display" src="Ääni ja näyttö" />
+  <string id="msg_start_screen" src="Käynnistysnäyttö" />
+  <string id="msg_system" src="Järjestelmä" />
+  <string id="msg_theme_background" src="Teema ja tausta" />
+</stringset>

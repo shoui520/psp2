@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Accessibility" />
+  <string id="msg_accessories" src="Devices" />
+  <string id="msg_back" src="Back" />
+  <string id="msg_clear_learning_dictionary" src="Clear Learning Dictionary" />
+  <string id="msg_clear_learning_dictionary_conf" src="If you clear the learning dictionary, terms that were added automatically by this system as you type will be deleted." />
+  <string id="msg_clear_vb" src="Clear" />
+  <string id="msg_close_applications_conf" src="The system will close all applications in use.&#xA;Do you want to continue?" />
+  <string id="msg_date_time" src="Date &amp; Time" />
+  <string id="0xE42FC6C5" src="Deactivating complete." />
+  <string id="msg_error_clear_learning_dictionary" src="Could not clear the learning dictionary." />
+  <string id="msg_error_format" src="Could not format." />
+  <string id="0xD74FBAA8" src="Could not format.&#xA;This system will restart." />
+  <string id="msg_error_no_mc" src="No memory card is inserted." />
+  <string id="msg_error_restore" src="Could not restore." />
+  <string id="msg_format_mc" src="Format Memory Card" />
+  <string id="0xBFC9F606" src="All data on the memory card will be deleted.&#xA;Are you sure you want to continue?" />
+  <string id="0x5246DD9E" src="If you format a memory card, all data on the memory card will be deleted." />
+  <string id="msg_format_restore" src="Format" />
+  <string id="msg_format_vb" src="Format" />
+  <string id="0xDBCD0C43" src="Formatting complete.&#xA;This system will restart." />
+  <string id="0xA5B3C266" src="Formatting...&#xA;Do not remove the memory card or power off the system." />
+  <string id="msg_home_screen" src="Home Screen" />
+  <string id="msg_internal_memory_card" src="Internal Memory Card" />
+  <string id="msg_language" src="Language" />
+  <string id="msg_learning_dictionary_cleared" src="The learning dictionary has been cleared." />
+  <string id="msg_location_data" src="Location Data" />
+  <string id="msg_network" src="Network" />
+  <string id="msg_next" src="Next" />
+  <string id="msg_notifications" src="Notifications" />
+  <string id="msg_parental_controls" src="Parental Controls" />
+  <string id="msg_pc_security" src="Security" />
+  <string id="msg_power_saving_settings" src="Power Save Settings" />
+  <string id="0x796596DB" src="Removable Memory Card" />
+  <string id="msg_restart_system" src="This system will restart." />
+  <string id="msg_restore_settings" src="Restore Settings" />
+  <string id="msg_restore_settings_conf" src="The settings will be returned to default values.&#xA;Are you sure you want to continue?" />
+  <string id="msg_restore_settings_info" src="If you restore settings, the following settings will be returned to default values." />
+  <string id="msg_restore_system" src="Restore This System" />
+  <string id="msg_restore_system_conf" src="Settings will be restored to default values, and all data in system storage will be deleted.&#xA;Are you sure you want to continue?" />
+  <string id="0x36194D69" src="This system is activated with a Sony Entertainment Network account. If you restore this system, you will not be able to deactivate it later.&#xA;&#xA;Do you want to deactivate this system before restoring?" />
+  <string id="msg_restore_system_info" src="If you restore this system, settings will be restored to default values, and all data in system storage will be deleted." />
+  <string id="msg_restore_vb" src="Restore" />
+  <string id="0x635CAC6F" src="Restoring complete.&#xA;Do you want to format the memory card also?" />
+  <string id="msg_restored_restart_system" src="Restoring complete.&#xA;This system will restart." />
+  <string id="msg_restoring_notice" src="Restoring...&#xA;Do not power off the system." />
+  <string id="msg_sound_display" src="Sound &amp; Display" />
+  <string id="msg_start_screen" src="Start Screen" />
+  <string id="msg_system" src="System" />
+  <string id="msg_theme_background" src="Theme &amp; Background" />
+</stringset>

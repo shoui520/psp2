@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Help" />
+  <string id="msg_near_download_button" src="Download Button" />
+  <string id="0xF94F303E" src="&quot;!&quot; Mark" />
+  <string id="0xA2FA3BA9" src="Availability Period" />
+  <string id="msg_near_game_icon" src="Game Icon" />
+  <string id="0x52314B59" src="Game Goods Details" />
+  <string id="0x25185818" src="Tap to download Game Goods." />
+  <string id="0x8C7F9F1E" src="Displayed next to Game Goods you have discovered for the first time." />
+  <string id="0xE0201FE0" src="Game Goods whose availability period has expired will disappear." />
+  <string id="0x5D032341" src="Tap to begin game." />
+  <string id="0x034ECD9D" src="Shows detailed information about the Game Goods you have discovered." />
+  <string id="0x31E6AAE7" src="Tap to lock Game Goods.&#xA;Locked Game Goods will not be deleted, even if you exceed the maximum number of Game Goods." />
+  <string id="0x6C21399C" src="Tap to view the Profile screen." />
+  <string id="0x888B93C9" src="Tap to go to the PlayStation®Store and see information about the game." />
+  <string id="0xE8792704" src="Will be displayed in the list of unsent Game Goods." />
+  <string id="0x28F180C8" src="Will be displayed in the list of unsent Game Goods." />
+  <string id="0x29E519FE" src="Will be displayed in the list of sent Game Goods." />
+  <string id="0xC6696A9F" src="Tap to see a list of the games you've played most recently." />
+  <string id="0xF7C6DA9B" src="Lock" />
+  <string id="msg_near_player_avatar" src="Player Avatar" />
+  <string id="0xD01FA442" src="Unsent Icon" />
+  <string id="0xA3BB4A51" src="Unsent" />
+  <string id="0x83D47E19" src="Sent" />
+  <string id="0x96EDB0AE" src="You" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

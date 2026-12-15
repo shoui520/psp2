@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Terug" />
+  <string id="msg_cancel_vb" src="Annuleren" />
+  <string id="0x31F9D584" src="Met de functie Cross-Controller kun je gamen met twee beeldschermen door dit systeem en een PS3™-systemen draadloos met elkaar te verbinden. Deze applicatie configureert dit systeem voor gebruik van de functie Cross-Controller. Volg de instructies op het scherm om de vereiste applicatie naar dit systeem te downloaden." />
+  <string id="msg_downloading" src="Bezig met downloaden..." />
+  <string id="msg_error_download" src="Kan niet downloaden." />
+  <string id="0x162E8F16" src="Kan niet downloaden.&#xA;Je kunt nu geen downloads meer uitvoeren. Wacht een ogenblik en probeer dan opnieuw te downloaden." />
+  <string id="0x14CAE26F" src="Kan niet downloaden.&#xA;Er is onvoldoende vrije ruimte op de geheugenkaart. Maak tenminste %1 ruimte vrij op de geheugenkaart en probeer dan opnieuw te downloaden." />
+  <string id="0xD86752E2" src="Kan niet downloaden.&#xA;Voer een geheugenkaart in en probeer dan opnieuw te downloaden." />
+  <string id="msg_error_occurred" src="Er is een fout opgetreden." />
+  <string id="msg_error_update_ps3" src="Je moet de systeemsoftware van het PS3™-systeem updaten." />
+  <string id="msg_following_application_installed" src="De volgende applicatie is reeds geïnstalleerd." />
+  <string id="msg_next" src="Volgende" />
+  <string id="0xF0C10BDE" src="Bezig met voorbereiden van het downloaden...&#xA;Een ogenblik geduld." />
+  <string id="0x662418BD" src="Druk op de PS-toets. Nadat je bent teruggekeerd naar het LiveArea™-scherm wordt de installatie van de applicatie gestart.&#xA;Je kunt de game spelen met de functie Cross-Controller door de geïnstalleerde applicatie in het beginscherm te selecteren." />
+  <string id="0x2CB97886" src="Start op je PS3™-systeem de software die de functie Cross-Controller ondersteunt." />
+  <string id="msg_start_vb" src="Starten" />
+  <string id="msg_system_system_software_update_required" src="Je moet de systeemsoftware van dit systeem updaten." />
+  <string id="msg_update_system_software" src="De systeemsoftware updaten" />
+</stringset>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Ohje" />
+  <string id="0xB44F45FD" src="Yhteensopivuus" />
+  <string id="msg_near_check_mark" src="Ruksi" />
+  <string id="0x01989B72" src="Löydöt" />
+  <string id="0x28C83326" src="Ladattavat" />
+  <string id="0x3FCD675F" src="Kohtausten määrä:" />
+  <string id="0xF94F303E" src="&quot;!&quot;  " />
+  <string id="msg_near_game_icon" src="Pelikuvake" />
+  <string id="0x7621E389" src="Pelitavarat-kuvake" />
+  <string id="0x661B7DCB" src="Näyttää, miten kauan aikaa sinä ja ystäväsi olette pelanneet samoja pelejä." />
+  <string id="0x94F8FAC5" src="Näkyy omistamiesi pelien vieressä." />
+  <string id="0xE95D93EE" src="Tarkista täältä, mitä pelitavaroita olet löytänyt." />
+  <string id="0x5772927C" src="Näkyy niiden pelitavaroiden vieressä, joita et ole vielä ladannut." />
+  <string id="0x9AFFA710" src="Näyttää, miten useasti olet ollut tämän pelaajan lähellä." />
+  <string id="0x8E508330" src="Näkyy sellaisten pelien vieressä, jotka olet löytänyt ensimmäistä kertaa." />
+  <string id="0x8C7F9F1E" src="Näkyy sellaisten pelitavaroiden vieressä, jotka olet löytänyt ensimmäistä kertaa." />
+  <string id="0x79CB3FA4" src="Napauta, niin voit tarkastella Pelaajien ääni -näyttöä." />
+  <string id="0xFF4E7AAB" src="Napauta, niin voit tarkastella Pelitavaroiden tiedot -näyttöä." />
+  <string id="0xDF1FF610" src="Näkyy lukittujen pelitavaroiden vieressä." />
+  <string id="0x33EC047E" src="Näyttää tähän mennessä löytämiesi pelitavaroiden kokonaismäärän." />
+  <string id="0x2E07A0AD" src="Näyttää tähän mennessä löytämiesi pelien kokonaismäärän." />
+  <string id="0xECCA2761" src="Näyttää tähän mennessä kohtaamiesi pelaajien kokonaismäärän." />
+  <string id="0xFCD67B78" src="Näyttää tähän mennessä kulkemasi kokonaismatkan." />
+  <string id="0xC6696A9F" src="Napauta nähdäksesi listan peleistä, joita olet pelannut hiljattain." />
+  <string id="0xF8B57028" src="Lukitut pelitavarat" />
+  <string id="0xB831CC77" src="Pelitavaroiden määrä" />
+  <string id="msg_near_number_of_games" src="Pelien määrä" />
+  <string id="0xC61B7FD1" src="Pelaajien määrä" />
+  <string id="0xA115FDFE" src="Kuljettu matka" />
+  <string id="0x96EDB0AE" src="Sinä" />
+</stringset>

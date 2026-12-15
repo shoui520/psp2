@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6F6BB579" src="Ważność tej aplikacji wygaśnie za %1 min." />
+  <string id="msg_application_updated" src="Aplikacja została zaktualizowana." />
+  <string id="msg_back" src="Wstecz" />
+  <string id="msg_choose_background_page" src="Wybierz tło dla strony." />
+  <string id="msg_create_folder" src="Utwórz katalog" />
+  <string id="0xDE6EF897" src="Ta aplikacja zostanie usunięta.&#xA;&#xA;Aby usunąć zapisane dane z aplikacji, przejdź do ekranu głównego i wybierz opcję [Menedżer zawartości]." />
+  <string id="0x73A4CFC1" src="Ta aplikacja zostanie usunięta.&#xA;&#xA;Aby usunąć zapisane i dodatkowe dane z aplikacji, przejdź do ekranu głównego i wybierz opcję [Menedżer zawartości]." />
+  <string id="0x98BB2925" src="Nie włożono karty PS Vita dla tej aplikacji.&#xA;Ikona zostanie usunięta, lecz inne dane pozostaną." />
+  <string id="0xBD0DD6F9" src="Aplikacja i wszystkie powiązane dane, w tym zapisane dane, zostaną usunięte." />
+  <string id="0x2F039495" src="Wszystkie dane powiązane z tą aplikacją, w tym zapisane dane, zostaną usunięte." />
+  <string id="0xDF34D480" src="このアプリケーションに関連するすべてのデータ(セーブデータを含む)、テレビ録画保存領域を削除します。" />
+  <string id="0x6E27AEA7" src="Czy chcesz usunąć te zapisane dane?" />
+  <string id="msg_display_application_installer" src="Wyświetl instalator aplikacji" />
+  <string id="msg_eligible" src="Spełnia warunki" />
+  <string id="msg_enter" src="Wejście" />
+  <string id="0xC1223B2B" src="Przejdź do ekranu głównego, wybierz opcje [Ustawienia] &gt; [PlayStation™Network] &gt; [Aktywacja systemu], aktywuj ten system, a następnie zainstaluj aplikację. Aplikację można zainstalować, wybierając powiadomienie dla tej aplikacji z listy powiadomień." />
+  <string id="0xD0F637B3" src="Nie można usunąć tej zawartości." />
+  <string id="0x33045A31" src="Plik na karcie PS Vita jest uszkodzony." />
+  <string id="0x338DFC50" src="Aby korzystać z aplikacji na karcie PS Vita, musisz włożyć kartę pamięci." />
+  <string id="0x4C148EAD" src="Ta sama aplikacja znajduje się na karcie pamięci.&#xA;Aby korzystać z aplikacji na karcie PS Vita, należy usunąć identyczną aplikację z karty pamięci, a następnie włożyć ponownie kartę PS Vita." />
+  <string id="0x94C9A0BA" src="Nie można korzystać z aplikacji znajdującej się na tej karcie PS Vita.&#xA;Już zainstalowano ikonę tej aplikacji." />
+  <string id="0x77F396A2" src="Nie można zainstalować pliku." />
+  <string id="0x43562173" src="Już zainstalowano ikonę tej aplikacji.&#xA;Aby zainstalować tę aplikację, sprawdź, czy włożono kartę PS Vita dla tej aplikacji, a następnie usuń ikonę aplikacji z ekranu głównego. Aplikację można zainstalować, wybierając powiadomienie dla tej aplikacji z listy powiadomień." />
+  <string id="0xB30BDC23" src="Brak danych." />
+  <string id="0x45CEF25C" src="Nie włożono karty PS Vita." />
+  <string id="0x888126CA" src="Ta sama aplikacja jest również zapisana na karcie pamięci.&#xA;Czy chcesz usunąć tę aplikację z karty pamięci i korzystać z aplikacji z poziomu karty systemu PS Vita?&#xA;W takiej sytuacji nadal będzie możliwe korzystanie z danych dodatków oraz zapisanych danych." />
+  <string id="0x78D452F9" src="Nie udało się uruchomić aplikacji." />
+  <string id="msg_error_unsupported_file" src="Ten plik jest niezgodny z tym systemem." />
+  <string id="msg_folders" src="Katalogi" />
+  <string id="0x96F41016" src="Wyjęto kartę systemu PS Vita." />
+  <string id="0x02BC18CC" src="W tym systemie znajduje się następująca liczba aplikacji: %1. Ekran główny może wyświetlić do %2 aplikacji. Aby wyświetlić brakujące aplikacje, należy usunąć %3 z aplikacji i uruchomić ponownie system." />
+  <string id="0xD90C6DBC" src="Niektóre aplikacje nie są wyświetlane. Ekran główny może wyświetlić do 100 aplikacji i folderów.&#xA;Aby wyświetlić więcej aplikacji, umieść je w folderach. Następnie uruchom ponownie system." />
+  <string id="0xA0AE6FE3" src="Niektóre aplikacje nie są wyświetlane. Ekran główny może wyświetlić do 100 aplikacji.&#xA;Aby wyświetlić więcej aplikacji, przejdź do trybu edycji, utwórz foldery i umieść w nich aplikacje. Następnie uruchom ponownie system." />
+  <string id="0x5F460356" src="Niektóre aplikacje nie są wyświetlane.&#xA;Uruchom ponownie system, aby wyświetlić aplikacje." />
+  <string id="msg_ineligible" src="Nie spełnia warunków" />
+  <string id="msg_information" src="Informacje" />
+  <string id="msg_installing" src="Instalowanie..." />
+  <string id="0x0D4CC6BA" src="Instalowanie pliku aktualizacji..." />
+  <string id="msg_intellectual_property_notices" src="Informacje dotyczące własności intelektualnej" />
+  <string id="msg_level_variable" src="Poziom %1" />
+  <string id="msg_mc_full" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca." />
+  <string id="0xE205DEB0" src="Menu" />
+  <string id="msg_move_mode" src="Tryb przenoszenia" />
+  <string id="msg_name" src="Nazwa" />
+  <string id="msg_no_history" src="Brak historii." />
+  <string id="msg_no_time_limit" src="Nie ma limitu czasu" />
+  <string id="msg_none" src="Brak" />
+  <string id="msg_open_vb" src="Otwórz" />
+  <string id="msg_parental_controls" src="Kontrola rodzicielska" />
+  <string id="msg_power" src="Zasilanie" />
+  <string id="msg_psm_runtime" src="Pakiet środowiska uruchomieniowego PSM" />
+  <string id="0xB7077687" src="Ekran główny może wyświetlić do %1 aplikacji. Należy usunąć co najmniej jedną aplikację, a następnie ponownie włożyć kartę PS Vita." />
+  <string id="0x9B75504E" src="Ekran główny może wyświetlić do 100 aplikacji i folderów.&#xA;Aby wyświetlić więcej aplikacji, umieść je w folderach. Następnie włóż ponownie kartę PS Vita." />
+  <string id="0x4502AFC3" src="Ekran główny może wyświetlić do 100 aplikacji.&#xA;Aby wyświetlić więcej aplikacji, przejdź do trybu edycji, utwórz foldery i umieść w nich aplikacje. Następnie włóż ponownie kartę PS Vita." />
+  <string id="0x26FCB046" src="Aby to zrobić, musisz zakończyć grę, w którą grasz." />
+  <string id="msg_remaining_time" src="Pozostały czas" />
+  <string id="msg_size" src="Rozmiar" />
+  <string id="msg_starts" src="Rozpoczęcie" />
+  <string id="0xF0595DD6" src="★ Check" />
+  <string id="0x68A12EA6" src="★ Debug Utility" />
+  <string id="0x65053379" src="★ Delete AddCont" />
+  <string id="0xE20B7EBE" src="Do you want to delete this add-on data?" />
+  <string id="0x7EE4CDFE" src="★ Delete All Savedata" />
+  <string id="0xD37AC965" src="Do you want to delete the saved data for this application?&#xA;All other accounts' saved data for this application will also be deleted." />
+  <string id="0xB06B97AB" src="★ Delete Patch" />
+  <string id="0xF6F78373" src="Do you want to delete this patch?" />
+  <string id="0xDA081F12" src="★ Delete Savedata" />
+  <string id="0x57F9BFC0" src="★ Generate Core File" />
+  <string id="0xC2400D6D" src="★ Save Data Account" />
+  <string id="0xFCB9D3CC" src="★ Save Data Quota" />
+  <string id="0x892E5852" src="&quot;%1&quot;, &quot;PlayStation&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;%5&quot;, &quot;%6&quot;, &quot;PocketStation&quot;, &quot;%7&quot;, &quot;%8&quot;, &quot;%9&quot;, &quot;DUALSHOCK&quot;, &quot;LIVEAREA&quot;, &quot;nasne&quot; oraz &quot;SHARE FACTORY&quot; to zastrzeżone znaki towarowe lub znaki towarowe firmy Sony Interactive Entertainment Inc. &quot;Sony Entertainment Network&quot; to znak towarowy firmy Sony Corporation.&#xA;Library Programs ©Sony Interactive Entertainment Inc." />
+  <string id="msg_trophy_earning" src="Zdobywanie trofeów" />
+  <string id="msg_update_history" src="Historia aktualizacji" />
+  <string id="msg_updated" src="Zaktualizowano" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_version" src="Wersja" />
+  <string id="msg_version_variable" src="Wersja %1" />
+</stringset>

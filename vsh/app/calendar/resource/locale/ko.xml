@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_account" src="계정" />
+  <string id="msg_add_caldav_account" src="CalDAV 계정을 등록해 주십시오." />
+  <string id="msg_add_calender" src="캘린더 추가하기" />
+  <string id="0xDEBE7753" src="일정을 추가하시려면 해당 일을 터치한 후 유지해 주십시오." />
+  <string id="0x1AE65E2F" src="일정을 추가하시려면 해당 일을 선택한 후 %1 버튼을 계속 눌러 주십시오." />
+  <string id="0xB97FED8B" src="즐겨찾기에서 삭제하기" />
+  <string id="msg_add_to_favorites" src="즐겨찾기에 추가하기" />
+  <string id="msg_add_vb" src="추가" />
+  <string id="msg_address" src="주소" />
+  <string id="msg_all" src="전체" />
+  <string id="msg_all_day" src="종일" />
+  <string id="msg_am" src="AM" />
+  <string id="msg_application" src="애플리케이션" />
+  <string id="0xA6FD1D6D" src="다시 인증하기" />
+  <string id="msg_back" src="돌아가기" />
+  <string id="msg_bullet" src="・" />
+  <string id="0x3AFE7DC3" src="제공자가 서비스를 종료한 관계로 아래의 캘린더를 삭제했습니다." />
+  <string id="msg_calender" src="캘린더" />
+  <string id="0x2E1DB659" src="캘린더 색" />
+  <string id="0x745CC50A" src="본 기기에 캘린더를 저장하고 관리하기." />
+  <string id="0x2B4B0E29" src="PlayStation®에 관련된 이벤트를 캘린더에 표시하기." />
+  <string id="0x0D0202D2" src="사용중인 캘린더 서비스와 동기화하기." />
+  <string id="0x1569EBCF" src="캘린더 관리하기" />
+  <string id="msg_calender_services" src="캘린더 서비스" />
+  <string id="0xE21F95C2" src="캘린더 서비스 (Google)" />
+  <string id="0x33786187" src="캘린더 서비스 (기타)" />
+  <string id="0xE29970D6" src="본 기기에 저장할 캘린더" />
+  <string id="0x2E5C222A" src="편집을 취소하시겠습니까?" />
+  <string id="msg_cancel_vb" src="취소" />
+  <string id="msg_change_all_events" src="모든 일정 변경하기" />
+  <string id="0xEA387A66" src="이 일정만 변경하기" />
+  <string id="0x5DC7FBC0" src=":" />
+  <string id="msg_copy_vb" src="복사" />
+  <string id="msg_daily" src="매일" />
+  <string id="0x68F30FD5" src="%1/%2/%3(%4)" />
+  <string id="0xB29010AF" src="%1/%2/%3" />
+  <string id="msg_day" src="일" />
+  <string id="msg_day_color" src="요일별 색" />
+  <string id="msg_default_view" src="기본 화면" />
+  <string id="msg_delete" src="삭제" />
+  <string id="msg_delete_all_events" src="모든 일정 삭제하기" />
+  <string id="0x364C6B7D" src="이 캘린더를 본 기기에서 삭제합니다." />
+  <string id="0xA8425FC1" src="이 계정의 정보를 본 기기에서 삭제합니다. 이 계정의 캘린더와 일정도 삭제됩니다." />
+  <string id="0xE11D679D" src="이 일정만 삭제하기" />
+  <string id="0x7761B590" src="이 일정을 삭제합니다." />
+  <string id="msg_description" src="설명" />
+  <string id="0xDDF56E78" src="내용" />
+  <string id="msg_edit_vb" src="편집" />
+  <string id="msg_ends" src="종료" />
+  <string id="0x370C09F6" src="본 기기에 저장할 캘린더명을 입력해 주십시오.(개인, 업무, 놀이 등)" />
+  <string id="msg_enter_onlineid" src="온라인 ID를 입력해 주십시오." />
+  <string id="msg_enter_password_caldav" src="CalDAV 계정의 비밀번호를 입력해 주십시오." />
+  <string id="0x90EB8549" src="캘린더 애플리케이션의 데이터베이스가 손상되어 있습니다.&#xA;데이터베이스를 초기화하시겠습니까?" />
+  <string id="0x7C6117D9" src="같은 이름의 캘린더가 이미 있습니다." />
+  <string id="0xADBBD5B6" src="동기화 가능한 캘린더 서비스의 계정은 %1 개까지입니다." />
+  <string id="0x282AD0C9" src="본 기기에 저장 가능한 캘린더는 %1 개까지입니다." />
+  <string id="0xE7FABDAB" src="차단한 플레이어는 추가할 수 없습니다." />
+  <string id="0xAD51E96C" src="이 캘린더는 삭제할 수 없습니다.&#xA;본 기기에 1 개 이상의 캘린더가 저장되어 있어야 합니다. 더 이상 이 애플리케이션을 사용하지 않을 경우에는 [설정] &gt; [캘린더 애플리케이션의 데이터베이스 초기화하기]를 선택해 주십시오." />
+  <string id="0x9868C67E" src="이 일정은 존재하지 않습니다." />
+  <string id="0x33E7232D" src="더 이상 일정을 추가할 수 없습니다." />
+  <string id="msg_error_information_incorrect" src="입력한 정보가 틀립니다." />
+  <string id="msg_error_message_wrong_online_id" src="아래의 온라인 ID는 등록되어 있지 않습니다.&#xA;온라인 ID가 바르게 입력되어 있는지 확인해 주십시오." />
+  <string id="0x5197ACEA" src="이 애플리케이션을 이용하시려면 메모리 카드가 필요합니다." />
+  <string id="msg_error_occurred" src="에러가 발생했습니다." />
+  <string id="0xB80B2EA0" src="아래의 캘린더 서비스와 동기화하지 못했습니다." />
+  <string id="0xDD1990C3" src="비밀번호가 틀리거나 이 애플리케이션을 인증하지 못했습니다." />
+  <string id="0xF23823D5" src="동기화 중에는 일정을 작성할 수 없습니다." />
+  <string id="0x9DD1E872" src="일부 캘린더 서비스와 동기화하지 못했습니다." />
+  <string id="0x5EAEC2A5" src="일부 캘린더 서비스와 동기화하지 못했습니다.&#xA;더 이상 일정을 추가할 수 없습니다." />
+  <string id="0x9209684B" src="일부 캘린더 서비스와 동기화하지 못했습니다.&#xA;메모리 카드의 빈 용량이 부족합니다." />
+  <string id="0xB198A7B2" src="이 캘린더 서비스의 계정은 이미 추가되어 있습니다." />
+  <string id="msg_event" src="일정" />
+  <string id="0x5F717A7A" src="이 일정은 반복으로 설정되어 있습니다." />
+  <string id="msg_events" src="일정" />
+  <string id="msg_every_one_hour" src="1 시간마다" />
+  <string id="0x45A67E0E" src="%1 시간마다" />
+  <string id="msg_every_variable_minutes" src="%1 분마다" />
+  <string id="msg_favorites" src="즐겨찾기" />
+  <string id="msg_format_calender_database" src="캘린더 애플리케이션의 데이터베이스 초기화하기" />
+  <string id="0x3A196613" src="캘린더 애플리케이션의 데이터베이스를 초기화하면 본 기기에 저장된 모든 캘린더가 삭제됩니다. 또한 모든 캘린더 서비스의 계정 정보, 캘린더, 일정이 본 기기에서 삭제됩니다.&#xA;정말 계속하시겠습니까?" />
+  <string id="msg_friday_1letter" src="금" />
+  <string id="msg_friday_3letters" src="금" />
+  <string id="msg_friday_cap" src="금요일" />
+  <string id="msg_friends" src="친구" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_google" src="Google" />
+  <string id="msg_information" src="정보" />
+  <string id="msg_initial_setup" src="초기 설정" />
+  <string id="msg_initial_setup_completed" src="초기 설정이 완료되었습니다." />
+  <string id="0xF12FEFAE" src="메모리 카드에 다른 PS Vita 또는 PS TV의 캘린더 애플리케이션 데이터베이스가 저장되어 있습니다.&#xA;이 메모리 카드로 [캘린더]를 사용하시려면 이 메모리 카드의 캘린더 애플리케이션 데이터베이스를 초기화해야 합니다.&#xA;데이터베이스를 초기화하시겠습니까?" />
+  <string id="msg_mc_full" src="메모리 카드의 빈 용량이 부족합니다." />
+  <string id="msg_minutes_left_variable" src="남은 시간 %1 분" />
+  <string id="msg_mmyyyy_apr_variable" src="%1년 4월" />
+  <string id="msg_mmyyyy_aug_variable" src="%1년 8월" />
+  <string id="msg_mmyyyy_dec_variable" src="%1년 12월" />
+  <string id="msg_mmyyyy_feb_variable" src="%1년 2월" />
+  <string id="msg_mmyyyy_jan_variable" src="%1년 1월" />
+  <string id="msg_mmyyyy_jul_variable" src="%1년 7월" />
+  <string id="msg_mmyyyy_jun_variable" src="%1년 6월" />
+  <string id="msg_mmyyyy_mar_variable" src="%1년 3월" />
+  <string id="msg_mmyyyy_may_variable" src="%1년 5월" />
+  <string id="msg_mmyyyy_nov_variable" src="%1년 11월" />
+  <string id="msg_mmyyyy_oct_variable" src="%1년 10월" />
+  <string id="msg_mmyyyy_sep_variable" src="%1년 9월" />
+  <string id="msg_monday_1letter" src="월" />
+  <string id="msg_monday_3letters" src="월" />
+  <string id="msg_monday_cap" src="월요일" />
+  <string id="msg_month" src="월" />
+  <string id="msg_monthly" src="매월" />
+  <string id="0x19637ADF" src="내 캘린더" />
+  <string id="msg_my_event" src="내 일정" />
+  <string id="msg_name" src="이름" />
+  <string id="msg_new" src="NEW" />
+  <string id="msg_next" src="다음" />
+  <string id="msg_no" src="아니요" />
+  <string id="msg_no_calendar" src="캘린더가 없습니다." />
+  <string id="msg_no_events" src="일정이 없습니다." />
+  <string id="msg_no_matching_results" src="일치하는 결과가 없습니다." />
+  <string id="msg_none" src="없음" />
+  <string id="0xBA6188D7" src="알림" />
+  <string id="msg_off" src="끄기" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1 일 전" />
+  <string id="0x0989E4AB" src="1 시간 전" />
+  <string id="msg_one_hour_before" src="1 시간 전" />
+  <string id="msg_online_id" src="온라인 ID" />
+  <string id="msg_online_id_notice12" src="3~16 문자 이내로 입력해 주십시오." />
+  <string id="msg_online_id_notice2" src="영문, 숫자, 하이픈(-), 언더바(_)를 사용할 수 있습니다." />
+  <string id="msg_online_id_notice3" src="첫 글자는 영문으로 입력해 주십시오." />
+  <string id="msg_online_id_notice7" src="온라인 ID와 같은 비밀번호를 사용할 수 없습니다." />
+  <string id="msg_other" src="기타" />
+  <string id="msg_party_party" src="파티" />
+  <string id="msg_place" src="장소" />
+  <string id="0x75BC4D56" src="PS Vita" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_provider" src="제공자" />
+  <string id="0xE25F7403" src="PlayStation® 관련 이벤트" />
+  <string id="0x0605E4D8" src="알고 싶은 정보의 종류를 선택한 후 자신의 캘린더에 PlayStation®에 관한 일정을 표시할 수 있습니다. 이 서비스는 무료입니다." />
+  <string id="0xDE64C427" src="New!&#xA;PlayStation® 관련 추천" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="msg_pw" src="비밀번호" />
+  <string id="msg_reenter_online_id_conditions" src="아래의 조건에 맞는지 확인하신 후 온라인 ID를 다시 입력해 주십시오." />
+  <string id="0x5B00DD35" src="이 일정의 반복도 삭제하시겠습니까?" />
+  <string id="0x1EB983BE" src="반복" />
+  <string id="msg_saturday_1letter" src="토" />
+  <string id="msg_saturday_3letter" src="토" />
+  <string id="msg_saturday_cap" src="토요일" />
+  <string id="msg_search_newer" src="더 최근 일정 검색하기" />
+  <string id="msg_search_older" src="더 오래된 일정 검색하기" />
+  <string id="0x417BD89F" src="사용하시는 캘린더 서비스 중에서 동기화할 것을 선택해 주십시오." />
+  <string id="0x59CAB969" src="%1 명까지 선택할 수 있습니다." />
+  <string id="msg_send_by_email" src="이메일로 보내기" />
+  <string id="0xCE463E1E" src="[메시지]로 보내기" />
+  <string id="0x92DD3DFE" src="이 일정을 [메시지]로 보내시겠습니까?" />
+  <string id="msg_set_by_service" src="서비스 설정에 따름" />
+  <string id="0x70C28DD6" src="본 기기가 대응하지 않는 형식이 설정되어 있습니다. 이 설정을 변경하면 [서비스 설정에 따름]을 다시 선택할 수 없습니다.&#xA;계속하시겠습니까?" />
+  <string id="msg_settings" src="설정" />
+  <string id="msg_share_on_twitter" src="Twitter로 공유하기" />
+  <string id="msg_shared_play_history" src="함께 게임한 이력" />
+  <string id="0x06CB03C2" src="동기화하지 않음" />
+  <string id="msg_starts" src="개시" />
+  <string id="msg_subscribe" src="구독" />
+  <string id="msg_sunday_1letter" src="일" />
+  <string id="msg_sunday_3letters" src="일" />
+  <string id="msg_sunday_cap" src="일요일" />
+  <string id="msg_sync_with_calender_services" src="캘린더 서비스와 동기화하기" />
+  <string id="msg_sync_with_calender_services_automatically" src="자동으로 캘린더 서비스와 동기화하기" />
+  <string id="msg_syncing" src="동기화 중입니다..." />
+  <string id="0xCEB795D7" src="이 애플리케이션으로 아래의 일을 할 수 있습니다." />
+  <string id="msg_this_system" src="본 기기" />
+  <string id="msg_thursday_1letter" src="목" />
+  <string id="msg_thursday_3letters" src="목" />
+  <string id="msg_thursday_cap" src="목요일" />
+  <string id="msg_title" src="타이틀" />
+  <string id="msg_title_player" src="플레이어" />
+  <string id="msg_tuesday_1letter" src="화" />
+  <string id="msg_tuesday_3letters" src="화" />
+  <string id="msg_tuesday_cap" src="화요일" />
+  <string id="msg_unsubscribe" src="구독해지" />
+  <string id="msg_update_pw" src="비밀번호 갱신하기" />
+  <string id="msg_user_name" src="유저명" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_minutes_ago" src="%1 분 전" />
+  <string id="msg_variable_minutes_before" src="%1 분 전" />
+  <string id="msg_wait" src="잠시 기다려 주십시오..." />
+  <string id="msg_wednesday_1letter" src="수" />
+  <string id="msg_wednesday_3letters" src="수" />
+  <string id="msg_wednesday_cap" src="수요일" />
+  <string id="msg_week" src="주" />
+  <string id="msg_week_starts" src="한 주의 시작" />
+  <string id="msg_weekly" src="매주" />
+  <string id="msg_yearly" src="매년" />
+  <string id="msg_yes" src="예" />
+  <string id="0xA8136506" src="이 애플리케이션을 인증할 수 없습니다." />
+  <string id="0x7FE9C006" src="Google 웹사이트로 이동" />
+  <string id="0x5391B51E" src="키워드" />
+  <string id="0x053B2488" src="로그인" />
+  <string id="0x012623D5" src="Google 웹사이트에 로그인하여 본 애플리케이션을 인증해 주십시오." />
+  <string id="0xB7A09531" src="오늘" />
+</stringset>

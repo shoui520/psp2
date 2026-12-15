@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_album_one" src="1 Albüm" />
+  <string id="msg_albums" src="Albümler" />
+  <string id="msg_albums_variable" src="%1 Albüm" />
+  <string id="msg_all" src="Tümü" />
+  <string id="msg_artists" src="Sanatçılar" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Pil seviyesi düşük.&#xA;AC adaptörünü bağlayın." />
+  <string id="msg_bg_copy_change_connecting_device" src="Bağlı cihazı değiştirirseniz, tamamlanmayan kopyalama işlemleri iptal edilecek.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="Şu anda arka planda kopyalanamıyor." />
+  <string id="msg_bg_copy_file_playlist" src="Dosya, kopyalama hedefindeki dosya ile aynı görünüyorsa, o dosya atlanır. Ayrıca, kopyalama hedefindeki bir çalma listesi ile aynı adı taşıyan bir çalma listesi varsa, bu liste kopyalanmaz." />
+  <string id="msg_bg_copy_start" src="Kopyalama arka planda gerçekleşecek." />
+  <string id="msg_cancel_copy_conf" src="Kopyalamayı iptal etmek istiyor musunuz?" />
+  <string id="msg_cancel_delete_conf" src="Silmeyi iptal etmek istiyor musunuz?" />
+  <string id="msg_cancel_vb" src="İptal" />
+  <string id="msg_change_vb" src="Değiştir" />
+  <string id="msg_clear_all" src="Tümünü Temizle" />
+  <string id="msg_connect_ps3_pc" src="PS3™ sistemine ya da bilgisayara bağlanmanız gerekir." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_systemtv" src="Bilgisayara bağlanmanız gerekir." />
+  <string id="msg_connect_to_device" src="Cihaza Bağlan" />
+  <string id="msg_copy_in_background" src="Arka Planda Kopyala" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="Seçilen içerik öğeleri bu sistemin hafıza kartına kopyalanacak." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="Seçilen içerik öğeleri bilgisayara kopyalanacak." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="Seçilen içerik öğeleri PS3™ sistemine kopyalanacak." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="Seçilen çalma listeleri bu sistemin hafıza kartına kopyalanacak." />
+  <string id="msg_copy_vb" src="Kopyala" />
+  <string id="msg_copyright_protection_information_invalid" src="Telif hakkı koruma bilgisi geçersiz." />
+  <string id="msg_corrupted_file" src="Bozuk Dosya" />
+  <string id="msg_delete" src="Sil" />
+  <string id="msg_delete_playlist_conf" src="Seçilen çalma listeleri silinecek." />
+  <string id="msg_delete_selected_items_conf" src="Seçilen içerik öğeleri silinecek." />
+  <string id="msg_directbar" src="A,B,C,Ç,D,E,F,G,H,I,İ,J,K,L,M,N,O,P,R,S,Ş,T,U,V,Y,Z,#" />
+  <string id="msg_eq_heavy" src="Heavy" />
+  <string id="msg_eq_jazz" src="Jazz" />
+  <string id="msg_eq_pops" src="Pop" />
+  <string id="msg_eq_unique" src="Benzersiz" />
+  <string id="msg_equalizer" src="Ekolayzer" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Pil seviyesi düşük.&#xA;Bu işlemi gerçekleştirmeden önce AC adaptörünü bağlamanız ve pili şarj etmeniz tavsiye edilir." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="Pil seviyesi düşük.&#xA;Bu işlemi gerçekleştirmeden önce AC adaptörünü bağlamanız ve pili şarj etmeniz tavsiye edilir.&#xA;Bu işleme devam etmek istiyor musunuz?" />
+  <string id="msg_error_connect_device" src="Cihaza bağlanılamadı." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [İçerik Yöneticisi] before you perform this operation." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Bilgisayara bağlanılamadı.&#xA;İçerik Yöneticisi Asistanının bilgisayarda çalıştığından emin olun.&#xA;İçerik Yöneticisi Asistanı çalışırken, bildirim alanında bir simge görüntülenir." />
+  <string id="msg_error_connect_pc_start_content_manager" src="Bilgisayara bağlanılamadı.&#xA;Bu işlemi gerçekleştirmeden önce [İçerik Yöneticisi] seçeneğini kullanarak bilgisayara bağlanıp bağlanamadığınızı kontrol edin." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="PS3™ sistemine bağlanılamadı.&#xA;Bu işlemi gerçekleştirmeden önce [İçerik Yöneticisi] seçeneğini kullanarak PS3™ sistemine bağlanıp bağlanamadığınızı kontrol edin." />
+  <string id="msg_error_copy_content_prohibited" src="Bu içerik kopyalanamıyor." />
+  <string id="msg_error_copy_content_readonly" src="Bu içerik salt okunur." />
+  <string id="msg_error_copy_file_readonly" src="Bu klasör salt okunur." />
+  <string id="msg_error_copy_select_variable_content_items" src="Bir defada en fazla %1 içerik öğesi seçebilirsiniz." />
+  <string id="msg_error_copy_select_variable_playlists" src="Bir defada en fazla %1 çalma listesi seçebilirsiniz." />
+  <string id="msg_error_copy_some_content_items" src="Bazı içerik öğeleri kopyalanamadı." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="Bazı içerik öğeleri kopyalanamıyor." />
+  <string id="msg_error_copy_some_playlists" src="Bazı çalma listeleri kopyalanamadı." />
+  <string id="msg_error_database_corrupted_restart_system_guide" src="Veritabanı bozuk.&#xA;Sistemi yeniden başlatın." />
+  <string id="msg_error_db_over" src="Kopyalanamıyor.&#xA;[%1] uygulamasına kaydedebileceğiniz içerik öğesi sayısı üst sınırı aşılacak." />
+  <string id="msg_error_delete_some_content_items" src="Bazı içerik öğeleri silinemedi." />
+  <string id="msg_error_delete_some_playlists" src="Bazı çalma listeleri silinemedi." />
+  <string id="msg_error_file_corrupted" src="Dosya bozuk." />
+  <string id="msg_error_max_number_content_items_over" src="Kopyalanamıyor.&#xA;Kaydedebileceğiniz çalma listesi sayısı üst sınırı aşılacak." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="msg_error_no_mc" src="Hafıza kartı takılı değil." />
+  <string id="msg_error_no_mc_music" src="Bu uygulamayı kullanmak için hafıza kartına ihtiyacınız var.&#xA;Hafıza kartıyla PS3™ sisteminden ya da bilgisayardan şarkıları içe aktarabilirsiniz." />
+  <string id="msg_error_no_song_play" src="Çalınabilecek şarkı yok." />
+  <string id="msg_error_occurred" src="Bir hata oluştu." />
+  <string id="msg_error_pc_disconnected" src="Bilgisayarın bağlantısı kesildi." />
+  <string id="msg_error_pc_full" src="Bilgisayarda yeterli boş alan yok." />
+  <string id="msg_error_pc_full_variable_freespace" src="Bilgisayarda yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Bilgisayarın depolama ortamının bağlantısı kesildi." />
+  <string id="msg_error_play_mc_full_other_songs" src="Hafıza kartında yeterli boş alan yok.&#xA;Bu şarkıyı oynatmak için en az %1 boş alan sağlamanız gerekir.&#xA;&#xA;Ancak, diğer şarkıları oynatmak mümkün olabilir." />
+  <string id="msg_error_play_song" src="Bu şarkı çalınamıyor." />
+  <string id="msg_error_play_song_close_party_application" src="Şarkı çalmak için [Grup] uygulamasını seçmeniz gerekir." />
+  <string id="msg_error_ps3_disconnected" src="PS3™ sisteminin bağlantısı kesildi." />
+  <string id="msg_error_ps3_full" src="PS3™ sisteminde yeterli boş alan yok." />
+  <string id="msg_error_ps3_full_variable_freespace" src="PS3™ sisteminde yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." />
+  <string id="msg_error_select_content_eligibility" src="Bu içeriği seçemezsiniz." />
+  <string id="msg_error_this_operation_not_available_currently" src="Bu işlem geçici olarak yürütülemiyor." />
+  <string id="msg_error_unsupported_file" src="Bu dosya, bu sistemle uyumlu değil." />
+  <string id="msg_frequently_played" src="Sık Çalınanlar" />
+  <string id="msg_genres" src="Türler" />
+  <string id="0x0FCB3AA2" src="Klasörlerde kayıtlı çalma listelerini ekle" />
+  <string id="msg_mc_full" src="Hafıza kartında yeterli boş alan yok." />
+  <string id="msg_mc_full_variable_freespace" src="Hafıza kartında yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." />
+  <string id="msg_minutes_left_variable" src="%1 Dakika Kaldı" />
+  <string id="msg_music" src="Müzik" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="[İçerik Yöneticisi] özelliğini kullanarak PS3™ sisteminden ya da bilgisayardan içerik kopyalayabilirsiniz." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="[İçerik Yöneticisi] özelliğini kullanarak bir bilgisayardan içerik kopyalayabilirsiniz." />
+  <string id="msg_no_matching_results" src="Eşleşen sonuç yok." />
+  <string id="msg_no_playlists" src="Çalma listesi yok." />
+  <string id="msg_no_song" src="Şarkı yok." />
+  <string id="msg_no_song_available" src="Mevcut şarkı yok." />
+  <string id="msg_off" src="Kapalı" />
+  <string id="msg_ok" src="Tamam" />
+  <string id="msg_one_result" src="1 Sonuç" />
+  <string id="msg_pc" src="Bilgisayar" />
+  <string id="msg_playlist_same_name" src="Aynı adı taşıyan bir çalma listesi zaten var." />
+  <string id="msg_playlists" src="Çalma Listeleri" />
+  <string id="msg_ps3" src="PS3™ Sistemi" />
+  <string id="msg_ps3_category_music" src="Müzik" />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Veritabanı yeniden oluşturuluyor...&#xA;Sistemi kapatmayın." />
+  <string id="msg_recently_added" src="En Son Eklenenler" />
+  <string id="msg_recently_played" src="En Son Çalınanlar" />
+  <string id="msg_refresh_vb" src="Yenile" />
+  <string id="msg_repeat" src="Tekrarla" />
+  <string id="msg_same_file_exists" src="Bu dosyalar aynı görünüyor." />
+  <string id="msg_seconds_left_variable" src="%1 Saniye Kaldı" />
+  <string id="msg_select_all" src="Tümünü Seç" />
+  <string id="msg_shuffle" src="Karıştır" />
+  <string id="msg_shuffle_play_all" src="Karışık Çal (Tümü)" />
+  <string id="msg_song_one" src="1 Şarkı" />
+  <string id="msg_songs" src="Şarkılar" />
+  <string id="msg_songs_variable" src="%1 Şarkı" />
+  <string id="msg_start_content_manager" src="[İçerik Yöneticisi]'ni Başlat" />
+  <string id="msg_unknown" src="Bilinmiyor" />
+  <string id="msg_unsupported_file" src="Desteklenmeyen Dosya" />
+  <string id="msg_variable_results" src="%1 Sonuç" />
+  <string id="msg_various_artists" src="Çeşitli Sanatçılar" />
+  <string id="msg_volume_adjustment" src="Ses Ayarı" />
+  <string id="msg_wait" src="Lütfen bekleyin..." />
+</stringset>

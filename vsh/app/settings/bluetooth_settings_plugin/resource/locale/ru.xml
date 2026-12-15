@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDE911D67" src="Пульт дистанционного управления BD" />
+  <string id="msg_bt" src="Функция Bluetooth®" />
+  <string id="msg_bt_audio_device" src="Аудиоустройство" />
+  <string id="msg_bt_device_name" src="Название устройства" />
+  <string id="msg_bt_device_name_variable" src="Название устройства: %1" />
+  <string id="msg_bt_device_settings" src="Настройки устройств Bluetooth®" />
+  <string id="msg_bt_devices" src="Устройства Bluetooth®" />
+  <string id="msg_bt_human_interface_device" src="Устройство интерфейса человек-машина" />
+  <string id="msg_bt_profile" src="Профили" />
+  <string id="0x3FD1A2F2" src="A2DP" />
+  <string id="0xAF247F9B" src="AVRCP" />
+  <string id="0x29425383" src="HID" />
+  <string id="0x9B55DA7E" src="HSP" />
+  <string id="msg_bt_search_information" src="Если устройство Bluetooth®, которое вы хотите подключить, не найдено, то обратитесь к руководству по эксплуатации устройства." />
+  <string id="msg_bt_type" src="Тип" />
+  <string id="msg_confirm_bt_passkey_bt_device" src="Убедитесь, что следующий код доступа отображается на устройстве Bluetooth®." />
+  <string id="msg_connect_this_bt_device_conf" src="Зарегистрировать это устройство Bluetooth®?" />
+  <string id="msg_connect_vb" src="Подсоединить" />
+  <string id="msg_connected" src="Соединение установлено. (%1)" />
+  <string id="msg_connecting" src="Идет соединение... (%1)" />
+  <string id="0x41A5F13F" src="Беспроводной контроллер DUALSHOCK™4" />
+  <string id="0xD2362A12" src="Беспроводной контроллер для системы PS3™" />
+  <string id="msg_disconnect" src="Отсоединить" />
+  <string id="msg_enter_bt_passkey" src="Введите код доступа устройства Bluetooth®." />
+  <string id="msg_enter_bt_passkey_bt_device" src="Введите следующий код доступа на устройстве Bluetooth®, а затем подтвердите ввод в течение 30 секунд." />
+  <string id="msg_error_bt_device_connect" src="Не удалось установить соединение с устройством Bluetooth®." />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="Не удалось установить соединение с устройством Bluetooth®.&#xA;Эта система может сохранять не более %1 устройств Bluetooth®." />
+  <string id="0x2435EF48" src="Не удалось установить соединение с устройством Bluetooth®.&#xA;Вы можете сохранять не более %1 устройств Bluetooth®." />
+  <string id="0x72D8ECB4" src="Не удалось установить соединение с устройством Bluetooth®.&#xA;Одновременно можно подключить не более %1 устройство Bluetooth® этого типа." />
+  <string id="msg_error_bt_device_connect_timeout" src="Не удалось установить соединение с устройством Bluetooth® в пределах заданного времени." />
+  <string id="msg_error_connect_no_supported_profile" src="Не удалось найти профиль, поддерживаемый этой системой." />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="Мог быть указан неправильный код доступа, или устройство Bluetooth® отменило соединение." />
+  <string id="msg_mic_priority_bt" src="Приоритет микрофона на устройстве Bluetooth®" />
+  <string id="msg_mic_priority_bt_info" src="Микрофон на устройстве Bluetooth® будет иметь приоритет над микрофоном этой системы." />
+  <string id="msg_network" src="Сеть" />
+  <string id="msg_not_connected" src="Соединение не установлено." />
+  <string id="msg_not_connected_airplanemode" src="Соединение не установлено.&#xA;[Режим авиаперелета] включен." />
+  <string id="0x3F059E52" src="Соединение не установлено.&#xA;Зарегистрированные устройства Bluetooth® отсутствуют." />
+  <string id="msg_operate_bt_device_to_connect" src="Для подключения нажмите любую кнопку на устройстве Bluetooth®." />
+  <string id="msg_passkey_variable" src="Код доступа: %1" />
+  <string id="msg_searching" src="Идет поиск..." />
+  <string id="msg_unknown" src="Неизвестно" />
+  <string id="msg_wireless_controllers" src="Беспроводной контроллер" />
+</stringset>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xC67DC466" src="Kan de applicatie niet voorbereiden om te starten." />
+  <string id="msg_mc_full" src="Er is onvoldoende vrije ruimte op de geheugenkaart." />
+  <string id="msg_preparing_start_application" src="Bezig met het voorbereiden voor het starten van de applicatie..." />
+  <string id="0x4B303AAB" src="Er is onvoldoende ruimte om de trofee-informatie op te slaan.&#xA;Trofee-informatie voor de volgende applicatie wordt verwijderd. Wil je doorgaan?" />
+  <string id="0xC667793A" src="* Deze trofee-informatie wordt niet opgeslagen op de server." />
+</stringset>

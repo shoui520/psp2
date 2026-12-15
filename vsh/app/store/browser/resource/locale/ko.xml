@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_2ch" src="2 Ch" />
+  <string id="msg_51ch" src="5.1 Ch" />
+  <string id="msg_about_ratings_pc" src="연령제한에 대하여" />
+  <string id="msg_about_us" src="회사소개" />
+  <string id="msg_add_funds" src="지갑 충전" />
+  <string id="0x807B0147" src="[지갑 충전]을 선택하는 것은 이용약관에 동의하고 충전함을 의미합니다. 지갑에 충전된 금액은 환불되지 않습니다." />
+  <string id="0x66E36966" src="" />
+  <string id="0x0DE3FF85" src="" />
+  <string id="0x2DE1DBC3" src="자동 충전 설정" />
+  <string id="msg_add_funds_wallet" src="지갑 충전하기" />
+  <string id="msg_address1" src="주소1" />
+  <string id="msg_address2" src="" />
+  <string id="msg_address3" src="" />
+  <string id="msg_aired" src="방영" />
+  <string id="msg_all" src="전체" />
+  <string id="msg_amount" src="합계" />
+  <string id="0xF8E4F3A1" src="(그림/만화)" />
+  <string id="msg_aspect_ratio" src="가로세로비" />
+  <string id="msg_asterisk" src="*" />
+  <string id="msg_audio" src="음성" />
+  <string id="0x696C7EE8" src="(원작/작가)" />
+  <string id="0xB195D146" src="정기 서비스에 가입하면 [자동 충전]이 켜기로 변경됩니다. 만약 자동 갱신시에 지갑 잔액이 부족하면 등록된 신용카드에서 지갑으로 부족분(충전 가능한 최소 금액 이상)이 자동으로 충전되게 됩니다. 자세한 내용은 이용약관을 참조해 주십시오.&#xA;이 설정을 변경하시려면 구매가 완료된 후에 [구매 관리] &gt; [자동 충전 설정]에서 수행해 주십시오." />
+  <string id="0x83E21783" src="자동 충전" />
+  <string id="0x9E0FFEE6" src="이 설정을 켜기로 하면 정기 서비스의 자동 갱신 또는 예약주문 시에 지갑 잔액이 부족하면 신용카드에서 지갑으로 자동 충전됩니다." />
+  <string id="0x1E9B278D" src="자동 갱신이 취소되었습니다.&#xA;(서비스는 유효기한까지 이용하실 수 있습니다.)" />
+  <string id="msg_automatic_renewal_restarted" src="자동 갱신을 재개했습니다." />
+  <string id="msg_avatar" src="아바타" />
+  <string id="msg_back" src="돌아가기" />
+  <string id="msg_billing_information" src="신용카드 정보" />
+  <string id="msg_buy_now" src="지금 구매" />
+  <string id="msg_cancel_automatic_renewal" src="자동 갱신 정지하기" />
+  <string id="0x4E103F32" src="예약주문 취소하기" />
+  <string id="0xD444A973" src="이 예약주문을 취소했습니다." />
+  <string id="0xF4F5C833" src="이 예약주문을 취소하시겠습니까?" />
+  <string id="msg_cast" src="출연" />
+  <string id="0x3E0CDFAF" src="이용요금" />
+  <string id="0x376AAC43" src="" />
+  <string id="0x39193667" src="충전 방법을 선택해 주십시오." />
+  <string id="msg_city" src="시" />
+  <string id="0x078858ED" src="" />
+  <string id="msg_confirm_kakutei" src="확인" />
+  <string id="msg_connect_to_network" src="네트워크에 접속하기" />
+  <string id="0xF6302672" src="" />
+  <string id="msg_content_does_not_work" src="콘텐츠가 동작하지 않음" />
+  <string id="msg_content_objectionable" src="불쾌한 콘텐츠" />
+  <string id="0x260BE884" src="이 콘텐츠의 대여 기간은 %1 일간입니다. 단, 재생가능 기간은 최초 재생으로부터 %2 시간 이내입니다.&#xA;자세한 사항은 이용약관을 참조해 주십시오." />
+  <string id="0xE575FEFD" src="계속" />
+  <string id="msg_copyright_trademark_notice" src="저작권/상표에 대하여" />
+  <string id="msg_country_gb_psn" src="United Kingdom" />
+  <string id="msg_country_hk_psn" src="Hong Kong" />
+  <string id="msg_country_ie_psn" src="Ireland" />
+  <string id="msg_country_jp_psn" src="Japan" />
+  <string id="msg_country_residence" src="거주 국가/지역" />
+  <string id="msg_country_sg_psn" src="Singapore" />
+  <string id="msg_country_tw_psn" src="Taiwan" />
+  <string id="msg_country_us_psn" src="United States" />
+  <string id="msg_credit_card" src="신용카드" />
+  <string id="0xB245E547" src="이 콘텐츠를 이용하시려면 고객님의 계정에 신용카드를 등록해야 합니다.&#xA;신용카드 정보를 등록하시겠습니까?" />
+  <string id="0xB2652B02" src="유효기한" />
+  <string id="0x01E16B30" src="카드 명의자" />
+  <string id="0x0A603F1E" src="" />
+  <string id="0xED922D2E" src="카드 번호" />
+  <string id="0xE7B3A25F" src="CVC 코드" />
+  <string id="0x600FCB50" src="* 신용카드의 3자리 혹은 4자리 번호" />
+  <string id="0x2D445884" src="" />
+  <string id="0x5A989DC1" src="신용카드 종류" />
+  <string id="msg_credits" src="저자" />
+  <string id="msg_crew" src="스태프" />
+  <string id="0x9C634E21" src="(감독)" />
+  <string id="0x64B4C559" src="(제작)" />
+  <string id="0xB679DF99" src="(각본)" />
+  <string id="0x7F836BAB" src="현재의 지갑 잔액" />
+  <string id="msg_date" src="날짜" />
+  <string id="msg_date_of_birth" src="생년월일" />
+  <string id="0xB657D9B4" src="신용카드 정보 삭제하기" />
+  <string id="0xB7BA60BA" src="신용카드 정보를 삭제합니다." />
+  <string id="msg_description" src="설명" />
+  <string id="msg_details" src="상세" />
+  <string id="msg_download_automatically" src="자동 다운로드하기" />
+  <string id="0x7F4A477F" src="다운로드하시려면 [다운로드 리스트]에서 실행해 주십시오." />
+  <string id="msg_download_list" src="다운로드 리스트" />
+  <string id="msg_download_vb" src="다운로드" />
+  <string id="msg_end" src="종료" />
+  <string id="msg_enter_password" src="비밀번호를 입력해 주십시오." />
+  <string id="0x8800E40B" src="제%1회" />
+  <string id="0xC5C27BF9" src="연령제한에 의해 이 콘텐츠를 이용하실 수 없습니다." />
+  <string id="0x5F5F9E4B" src="이 애플리케이션을 이용하시려면 네트워크에 접속해야 합니다." />
+  <string id="msg_error_application_signin_required" src="이 애플리케이션을 이용하시려면 PlayStation™Network에 로그인해야 합니다." />
+  <string id="0x7626CC76" src="충전(입금)하지 못했습니다.&#xA;지갑의 한도액을 넘습니다." />
+  <string id="msg_error_cannot_use_information" src="입력한 정보를 사용하실 수 없습니다." />
+  <string id="0x69350AA6" src="이 콘텐츠를 재다운로드할 수 없습니다." />
+  <string id="0xD284CD71" src="신용카드의 유효기간이 만료되었습니다.&#xA;다른 신용카드를 사용해 주십시오." />
+  <string id="0x2F91F6E4" src="다운로드하지 못했습니다.&#xA;본 기기를 인증하지 못했습니다. 잠시 후 다시 시도해 주십시오." />
+  <string id="0x3D47B979" src="다운로드하지 못했습니다.&#xA;잠시 후 다시 다운로드해 주십시오. 잠시 후에도 다운로드할 수 없는 경우에는 알림 리스트에서 다운로드 또는 설치가 완료되지 않은 콘텐츠의 알림을 선택한 후 다운로드 또는 설치를 완료하셔야 합니다." />
+  <string id="0xF454BE52" src="다운로드하지 못했습니다.&#xA;고객님의 계정에는 게임에 대해 이미 %1 대의 휴대용 기기가 인증되어 있습니다. 이 콘텐츠를 다운로드하시려면 먼저 다른 휴대용 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." />
+  <string id="0x14CAE26F" src="다운로드하지 못했습니다.&#xA;메모리 카드의 빈 용량이 부족합니다. 메모리 스틱에 %1 이상의 빈 용량을 확보한 후 다시 다운로드해 주십시오." />
+  <string id="0xA078FAF0" src="다운로드하지 못했습니다.&#xA;이 콘텐츠의 애플리케이션을 설치하거나, 이 콘텐츠의 애플리케이션이 있는 PS Vita 카드를 넣은 후 다시 다운로드해 주십시오." />
+  <string id="0xC5A15D9D" src="다운로드하지 못했습니다.&#xA;PS Vita 카드를 넣은 후 다시 다운로드해 주십시오." />
+  <string id="0xD86752E2" src="다운로드하지 못했습니다.&#xA;메모리 카드를 넣은 후 다시 다운로드해 주십시오." />
+  <string id="0x2F828A7B" src="다운로드하지 못했습니다.&#xA;시스템 소프트웨어를 업데이트한 후 다시 다운로드해 주십시오." />
+  <string id="0x05429023" src="다운로드하지 못했습니다.&#xA;고객님의 계정에는 PlayStation®Mobile에 대해 이미 %1 대의 기기가 인증되어 있습니다. 이 콘텐츠를 다운로드하시려면 먼저 다른 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." />
+  <string id="0x6E0F89DD" src="다운로드하지 못했습니다.&#xA;고객님의 계정에는 비디오/음악에 대해 이미 %1 대의 휴대용 기기가 인증되어 있습니다. 이 콘텐츠를 다운로드하시려면 먼저 다른 휴대용 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." />
+  <string id="0x83EC0C83" src="다운로드하지 못했습니다.&#xA;고객님의 계정에는 비디오/음악에 대해 이미 %1 대의 기기가 인증되어 있습니다. 이 콘텐츠를 다운로드하시려면 먼저 다른 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." />
+  <string id="0xD09E6F9D" src="다운로드하지 못했습니다.&#xA;이 콘텐츠를 다운로드하시려면 Wi-Fi로 접속해야 합니다." />
+  <string id="0x77F396A2" src="설치하지 못했습니다." />
+  <string id="0xA07D67EF" src="설치하지 못했습니다.&#xA;PS Vita 카드를 넣은 후 다시 다운로드해 주십시오." />
+  <string id="0xDDB985B6" src="신용카드 정보가 유효하지 않습니다.&#xA;바르게 입력되어 있는지 확인해 주십시오." />
+  <string id="0x6273DCDF" src="등록되어 있는 신용카드 정보가 유효하지 않습니다.&#xA;유효한 신용카드 정보를 입력해 주십시오." />
+  <string id="0xDC2FE7CB" src="입력 내용이 틀리거나 유효하지 않을 가능성이 있습니다.&#xA;바르게 입력되었는지 확인해 주십시오." />
+  <string id="0xC4115AB1" src="고객님의 계정은 PlayStation™Network를 이용하기 위한 조건을 충족하지 않습니다." />
+  <string id="0x079BB341" src="고객님의 계정으로는 PlayStation™Network를 이용할 수 없습니다.&#xA;자세한 사항은 PC에서 아래의 웹사이트를 참조해 주십시오.&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0x7398FC27" src="비밀번호가 틀립니다." />
+  <string id="0x34931D1D" src="다운로드하지 못했습니다.&#xA;예약주문의 지불 처리가 완료되지 않았습니다. 잠시 후 다시 시도해 주십시오.&#xA;&#xA;지갑 잔액이 부족한 경우에는 지갑에 충전해 주십시오." />
+  <string id="0xD569869B" src="한번에 %1 개까지만 구매할 수 있습니다." />
+  <string id="msg_error_purchase_game_activated_system_over" src="구매하지 못했습니다.&#xA;고객님의 계정에는 게임에 대해 이미 %1 대의 휴대용 기기가 인증되어 있습니다. 이 콘텐츠를 구매하시려면 먼저 다른 휴대용 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." />
+  <string id="0x0B9F6FA3" src="구매하지 못했습니다.&#xA;고객님의 계정에는 PlayStation®Mobile에 대해 이미 %1 대의 기기가 인증되어 있습니다. 이 콘텐츠를 구매하시려면 먼저 다른 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." />
+  <string id="0xC0D2FA55" src="구매하지 못했습니다.&#xA;고객님의 계정에는 비디오/음악에 대해 이미 %1 대의 휴대용 기기가 인증되어 있습니다. 이 콘텐츠를 구매하시려면 먼저 다른 휴대용 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." />
+  <string id="0x40299134" src="구매하지 못했습니다.&#xA;고객님의 계정에는 비디오/음악에 대해 이미 %1 대의 기기가 인증되어 있습니다. 이 콘텐츠를 구매하시려면 먼저 다른 기기의 인증을 해제해야 합니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." />
+  <string id="0x3498373E" src="이 신용카드 정보는 이 이상 계정에 등록할 수 없습니다." />
+  <string id="0x72A0AEA5" src="신용카드 정보를 등록할 수 없습니다.&#xA;신용카드의 등록 내용 및 이용 상황을 확인하신 다음, 며칠 후에 다시 시도해 주십시오." />
+  <string id="0x1AB1F233" src="고객님의 계정(서브 계정)으로는 이 조작을 하실 수 없습니다. 마스터 계정(보호자)과 상담해 주십시오.&#xA;&#xA;＜보호자님께＞&#xA;서브 계정의 비밀번호를 모르시는 경우에는 PC에서 아래의 웹사이트 혹은 PS3™에서 마스터 계정으로 로그인하여 서브 계정의 비밀번호를 변경해 주십시오.&#xA;https://store.playstation.com/login.gvm" />
+  <string id="msg_error_select_content_eligibility" src="이 콘텐츠는 선택할 수 없습니다." />
+  <string id="0xD6E95551" src="구매할 수 없습니다.&#xA;월 사용 한도액을 넘었습니다.&#xA;&#xA;월 사용 한도액:%1&#xA;사용액:%2" />
+  <string id="0x57C1B47D" src="1 개의 마스터 계정에 등록 가능한 서브 계정의 수는 6 개까지입니다." />
+  <string id="0x435D36BE" src="고객님의 계정으로는 이 콘텐츠를 이용하실 수 없습니다." />
+  <string id="0x37764D74" src="이 콘텐츠는 PlayStation®Plus 회원 전용입니다.&#xA;&#xA;PlayStation®Plus에 가입하여 다양한 특전을 즐겨 보세요." />
+  <string id="0x5E3B4CBE" src="자동 다운로드 예정일:" />
+  <string id="0xBCE5BE8B" src="지갑에서의 결제 예정일:" />
+  <string id="0xC45CA07B" src="이용가능 예정일:" />
+  <string id="0x010D881C" src="공개하지 않음" />
+  <string id="0x9EC72C80" src="공개하기" />
+  <string id="msg_first_name" src="이름" />
+  <string id="msg_free" src="무료" />
+  <string id="msg_fullscreen" src="풀 스크린" />
+  <string id="msg_funding_amount" src="충전 금액" />
+  <string id="0x1F0C5D21" src="신용카드로 %1을 충전하시겠습니까?&#xA;&#xA;%2 %3" />
+  <string id="0x5A7F2138" src="지갑에 충전되었습니다." />
+  <string id="msg_genre" src="장르" />
+  <string id="msg_get_now" src="지금 받기" />
+  <string id="0x7BBA1B64" src="신고를 보내려면 아래의 주의 사항을 읽으신 후 동의하셔야 합니다." />
+  <string id="0x32A6B7E9" src="위의 주의 사항을 읽고 이해하였으며, 이 애플리케이션에 불쾌감을 유발하는 콘텐츠가 포함되어 있음을 신고합니다." />
+  <string id="0x10580612" src="콘텐츠를 다운로드할 수 없다" />
+  <string id="0x228A3C83" src="콘텐츠가 제대로 진행되지 않는다" />
+  <string id="0x687DDEF0" src="기타" />
+  <string id="0xBC6B4833" src="콘텐츠를 설치할 수 없다" />
+  <string id="0x8513F0CB" src="콘텐츠가 멈춘다" />
+  <string id="0x8BF3B791" src="추가 콘텐츠를 다운로드 또는 설치할 수 없다" />
+  <string id="0x53F84741" src="추가 콘텐츠가 멈춘다" />
+  <string id="0xE1A6F49F" src="유저 콘텐츠를 다운로드할 수 없다" />
+  <string id="0xBE50095F" src="유저 콘텐츠가 멈춘다" />
+  <string id="0x32418721" src="사운드에 문제가 있다" />
+  <string id="0x745321F7" src="콘텐츠 조작에 문제가 있다" />
+  <string id="0x1389D0DF" src="신고하는 내용과 문제를 확인할 방법을 입력해 주십시오." />
+  <string id="0x2C9347C4" src="본 양식은 불쾌감을 유발하는 콘텐츠를 신고하는 목적으로 사용해 주십시오." />
+  <string id="0xBF792AE6" src="신고하시려면 문제를 확인하는 방법을 포함하여 기재해 주십시오." />
+  <string id="0xC8C11892" src="다운로드한 콘텐츠가 동작하지 않는 경우를 신고하기 위해 본 양식을 사용하지 마십시오. [콘텐츠가 동작하지 않음]을 사용해 주십시오." />
+  <string id="0xB5070030" src="다운로드한 콘텐츠에 대한 일반적인 코멘트 및 감상을 송신하기 위해 본 양식을 사용하지 마십시오." />
+  <string id="0x6C96C9AB" src="콘텐츠의 연령제한이 부적절함을 신고하기 위해 본 양식을 사용하지 마십시오. 콘텐츠 제공자 또는 연령별 등급 심의 기관에 직접 신고해 주십시오." />
+  <string id="0x830855FB" src="신고 내용에는 개인 정보를 포함하지 마십시오." />
+  <string id="0x85E7CD36" src="Sony Interactive Entertainment는 접수한 신고에 대해 적절한 조사를 실시합니다. Sony Interactive Entertainment는 신고 내용에 대해 개별적으로 답을 드리지 않습니다." />
+  <string id="0x5D007A47" src="본 양식으로 허위 신고를 하는 경우 이용 규칙 위반으로 간주합니다." />
+  <string id="0x9DADA390" src="상세한 이유를 선택해 주십시오." />
+  <string id="msg_hd" src="HD" />
+  <string id="msg_health_warnings" src="건강상 유의사항" />
+  <string id="msg_language" src="언어" />
+  <string id="msg_language_cn" src="중국어" />
+  <string id="msg_language_cn_s" src="중국어 - 간체자" />
+  <string id="msg_language_cn_t" src="중국어 - 번체자" />
+  <string id="msg_language_de" src="독일어" />
+  <string id="msg_language_dk" src="덴마크어" />
+  <string id="msg_language_en" src="영어" />
+  <string id="msg_language_es" src="스페인어" />
+  <string id="msg_language_fi" src="핀란드어" />
+  <string id="msg_language_fr" src="프랑스어" />
+  <string id="msg_language_it" src="이탈리아어" />
+  <string id="msg_language_jp" src="일본어" />
+  <string id="msg_language_kr" src="한국어" />
+  <string id="msg_language_nl" src="네덜란드어" />
+  <string id="msg_language_no" src="노르웨이어" />
+  <string id="msg_language_pl" src="폴란드어" />
+  <string id="msg_language_pt" src="포르투갈어" />
+  <string id="msg_language_ru" src="러시아어" />
+  <string id="msg_language_se" src="스웨덴어" />
+  <string id="msg_last_name" src="성" />
+  <string id="0x2F4002D8" src="지갑 잔액 조정" />
+  <string id="0x357808F2" src="지갑 충전" />
+  <string id="0x3959F2AD" src="취소" />
+  <string id="0xD1DABECE" src="충전 금액 환불" />
+  <string id="0xDD9BD11D" src="충전" />
+  <string id="0x00736CF7" src="신용카드 환불" />
+  <string id="0xE21B3FF3" src="상품 구매" />
+  <string id="0xC4C24965" src="예약주문" />
+  <string id="0x73489B40" src="프로모션 코드" />
+  <string id="0xC33B8749" src="환불" />
+  <string id="0xAFC20B03" src="PlayStation™Network Card" />
+  <string id="0x6BF16CC9" src="지갑에서 결제" />
+  <string id="0xD74D5D1F" src="지갑으로 환불" />
+  <string id="0xB5E543A9" src="회사소개 / 개인정보 보호정책 / 이용약관 / 건강상 유의사항" />
+  <string id="0xE7CA5B11" src="재생 시간" />
+  <string id="msg_lookup_postal_code_jp_kr" src="주소 검색" />
+  <string id="0x85B820BB" src="" />
+  <string id="0xD5728300" src="메모리 카드의 빈 용량이 부족합니다.&#xA;이 콘텐츠를 다운로드하시려면 메모리 카드에 %1 이상의 빈 용량이 필요합니다.&#xA;&#xA;홈 화면에서 편집 모드로 하면 사용하지 않는 애플리케이션을 삭제할 수 있습니다. 또한 애플리케이션을 삭제하시기 전에 [콘텐츠 관리]에서 애플리케이션을 PS3™ 및 PC에 복사할 수도 있습니다." />
+  <string id="msg_minutes_variable" src="%1 분" />
+  <string id="msg_name" src="이름" />
+  <string id="msg_next" src="다음" />
+  <string id="0x24E19407" src="다음 자동 갱신일" />
+  <string id="0x0F4DD10B" src="이 콘텐츠는 아직 판매되지 않거나 판매가 종료되었을 가능성이 있습니다." />
+  <string id="0x86A8C1AB" src="콘텐츠가 없습니다." />
+  <string id="msg_no_history" src="이력이 없습니다." />
+  <string id="msg_no_hyphens_required" src="* 숫자만 입력" />
+  <string id="0xF4DC83C7" src="* 숫자만 입력" />
+  <string id="msg_no_ratings" src="별점이 없습니다." />
+  <string id="0x64B14CFF" src="다운로드할 수 없습니다." />
+  <string id="0xB7548437" src="본 기기에서는 다운로드할 수 없습니다." />
+  <string id="0x45CFEAE2" src="1 건의 별점" />
+  <string id="msg_one_result" src="1 건의 결과" />
+  <string id="0x719E4273" src="" />
+  <string id="0x9CF72ABD" src="" />
+  <string id="0x2B54F0C3" src="" />
+  <string id="0x71D208BA" src="" />
+  <string id="0x26E1F733" src="현재, 예약주문에 한해 접수하고 있습니다." />
+  <string id="msg_options" src="옵션" />
+  <string id="msg_own" src="구매" />
+  <string id="msg_pages" src="페이지 수" />
+  <string id="msg_pc_security" src="보안" />
+  <string id="msg_playing_time" src="재생 시간" />
+  <string id="0xB6B8BFBB" src="선택해 주십시오" />
+  <string id="0x8D4166C2" src="" />
+  <string id="msg_postal_code" src="우편번호" />
+  <string id="msg_pp" src="개인정보 보호정책" />
+  <string id="0x392F32DC" src="예약주문" />
+  <string id="0xF0C10BDE" src="다운로드 준비중입니다...&#xA;잠시 기다려 주십시오." />
+  <string id="msg_ps_store" src="PS Store" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x202DD141" src="PlayStation™Network Card" />
+  <string id="0x6471E28F" src="이 PlayStation™Network Card의 금액은 %1입니다.&#xA;이 금액을 지갑에 충전하시겠습니까?" />
+  <string id="0xEF8B3350" src="고객님의 비밀번호는 더 이상 사용하실 수 없습니다.&#xA;반드시 비밀번호를 변경해 주십시오." />
+  <string id="0x5B7A0FB6" src="PlayStation®Plus" />
+  <string id="0x92C4ADAE" src="PlayStation®Plus에 가입하시면 아래의 특별 가격으로 이 콘텐츠를 구매할 수 있습니다." />
+  <string id="msg_publish_story_to_facebook" src="Publish Story to Facebook?" />
+  <string id="0x5DFB7C26" src="평가한 상품의 정보를 Facebook에 공개하시겠습니까?" />
+  <string id="msg_published" src="출판" />
+  <string id="msg_purchase_at_retail_price" src="정상 가격으로 구매하기" />
+  <string id="msg_pw_notice12_short" src="* 영문자와 숫자 포함, 최소 8 자리 이상" />
+  <string id="msg_rate_info" src="별의 개수로 콘텐츠를 평가해 주십시오.&#xA;별의 개수가 많을수록 좋은 평가를 의미합니다." />
+  <string id="0x539B5795" src="이 콘텐츠를 구매한 유저만 별점을 줄 수 있습니다." />
+  <string id="0x855117E3" src="별점주기" />
+  <string id="0x9365FE29" src="이 콘텐츠의 평가를 활동으로 게시하시겠습니까?&#xA;게시하면 [설정] &gt; [PlayStation™Network] &gt; [프라이버시 설정]에서 설정하신 공개 범위의 플레이어에게 공개됩니다." />
+  <string id="msg_reason" src="이유" />
+  <string id="msg_redeem_codes" src="코드 번호 입력하기" />
+  <string id="0x3ABC67C1" src="이동통신 네트워크 서비스로 접속하고 있습니다.&#xA;%1 이상의 콘텐츠는 Wi-Fi로 접속하지 않으면 다운로드할 수 없습니다. Wi-Fi로 접속하면 자동으로 다운로드를 시작합니다.&#xA;계속하시겠습니까?" />
+  <string id="0x8A5918D1" src="PlayStation™Network Card 번호 또는 프로모션 코드를 입력해 주십시오." />
+  <string id="0x0B97087B" src="본 아이템의 이용은, 이용약관 혹은 특정 조건이 있는 경우 그 해당 조건에 따릅니다.&#xA;이 콘텐츠를 이용하시기 전에 &quot;건강상 유의사항&quot;을 참조해 주십시오." />
+  <string id="msg_released" src="상영" />
+  <string id="msg_remaining" src="잔여" />
+  <string id="msg_rent" src="대여" />
+  <string id="msg_rent_now" src="지금 대여" />
+  <string id="msg_report_inappropriate_content" src="부적절한 콘텐츠로 신고하기" />
+  <string id="0xA9BB0109" src="이 콘텐츠에 부적절하다고 생각되는 내용이 포함되어 있음을 Sony Interactive Entertainment에 신고합니다." />
+  <string id="0xD4A29472" src="Sony Interactive Entertainment에 신고했습니다." />
+  <string id="msg_report_vb" src="신고" />
+  <string id="msg_require_password_at_checkout" src="구매시에 비밀번호 확인하기" />
+  <string id="0x00ABEB1E" src="이 설정은 자신의 계정(마스터 계정)에만 유효합니다." />
+  <string id="msg_restart_automatic_renewal" src="자동 갱신 재개하기" />
+  <string id="msg_retail_price" src="정상 가격" />
+  <string id="msg_retry_vb" src="재시도" />
+  <string id="msg_sd" src="SD" />
+  <string id="msg_search" src="검색" />
+  <string id="0x9C496FAE" src="시즌%1" />
+  <string id="0xD6AD5C0A" src="충전 금액을 선택해 주십시오." />
+  <string id="0xFE244A86" src="상품 선택하기" />
+  <string id="0x541FC4C4" src="상품 선택하기" />
+  <string id="0x77E106CA" src="신고 이유를 선택해 주십시오." />
+  <string id="0x6E403FA0" src="서비스 리스트" />
+  <string id="0x01C19689" src="상태" />
+  <string id="0x4463D98B" src="종료" />
+  <string id="0x463731D1" src="이용중" />
+  <string id="0xABBD2537" src="이용중 (자동 갱신은 정지)" />
+  <string id="0x1F7765CE" src="구매일" />
+  <string id="0x03906C9D" src="이용 항목" />
+  <string id="msg_sign_in" src="로그인" />
+  <string id="msg_signin_id" src="로그인 ID" />
+  <string id="msg_size" src="크기" />
+  <string id="msg_start" src="시작" />
+  <string id="msg_start_vb" src="시작" />
+  <string id="msg_starts" src="개시" />
+  <string id="msg_state" src="도" />
+  <string id="msg_state_hk" src="" />
+  <string id="msg_state_tw" src="" />
+  <string id="0x62AE4001" src="PlayStation®Store는 무료*로 액세스하여 전용 신규 게임, 게임 추가 아이템, 트레일러와 무료 체험판을 다운로드 받을 수 있는 유일한 공간입니다.&#xA;*온라인 접속이 필요합니다." />
+  <string id="0x53D5C0D9" src="" />
+  <string id="msg_store_game" src="게임" />
+  <string id="msg_store_video" src="비디오" />
+  <string id="msg_subscription" src="정기 서비스" />
+  <string id="msg_subtitles" src="자막" />
+  <string id="msg_system_software_update_required" src="시스템 소프트웨어를 업데이트해 주십시오." />
+  <string id="0xC4DA12FC" src="" />
+  <string id="msg_tosua" src="이용약관" />
+  <string id="msg_transaction_history" src="이용 내역" />
+  <string id="msg_transaction_management" src="구매 관리" />
+  <string id="msg_transaction_number" src="주문 번호" />
+  <string id="msg_transaction_type" src="구매 내역" />
+  <string id="0x200E802D" src="" />
+  <string id="msg_update_system_software" src="시스템 소프트웨어 업데이트하기" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_exclusive" src="%1 한정" />
+  <string id="msg_variable_ratings" src="%1 건의 별점" />
+  <string id="msg_variable_results" src="%1 건의 결과" />
+  <string id="msg_wallet" src="지갑" />
+  <string id="msg_widescreen" src="와이드 스크린" />
+  <string id="msg_you_may_like" src="추천 아이템" />
+</stringset>

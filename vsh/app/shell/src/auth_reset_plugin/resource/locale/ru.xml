@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_forgot_your_passcode" src="Забыли секретный код?" />
+  <string id="msg_restore_system" src="Восстановить эту систему" />
+  <string id="msg_restore_system_conf" src="Для всех настроек будут восстановлены значения по умолчанию, и все данные в системном накопителе будут удалены.&#xA;Продолжить?" />
+  <string id="msg_restored_restart_system" src="Восстановление завершено.&#xA;Эта система перезапустится." />
+  <string id="msg_restoring_notice" src="Идет восстановление...&#xA;Не выключайте питание системы." />
+  <string id="0x2EFA0C22" src="Если вы забыли секретный код, то для разблокирования экрана необходимо восстановить эту систему." />
+  <string id="0xAD2E8AB4" src="Невозможно разблокировать экран.&#xA;Повторите попытку позже." />
+</stringset>

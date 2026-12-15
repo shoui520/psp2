@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_internet_connection_settings" src="Ustawienia połączenia internetowego" />
+  <string id="msg_internet_connection_status" src="Stan połączenia z Internetem" />
+  <string id="msg_internet_connection_test" src="Test połączenia z Internetem" />
+  <string id="msg_mobile_network_settings" src="Ustawienia sieci telefonii komórkowej" />
+  <string id="msg_network" src="Sieć" />
+  <string id="msg_wifi_settings" src="Ustawienia sieci Wi-Fi" />
+</stringset>

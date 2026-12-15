@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDE911D67" src="BD Remote Control" />
+  <string id="msg_bt" src="Bluetooth® Feature" />
+  <string id="msg_bt_audio_device" src="Audio Device" />
+  <string id="msg_bt_device_name" src="Device Name" />
+  <string id="msg_bt_device_name_variable" src="Device Name: %1" />
+  <string id="msg_bt_device_settings" src="Bluetooth® Device Settings" />
+  <string id="msg_bt_devices" src="Bluetooth® Devices" />
+  <string id="msg_bt_human_interface_device" src="Human Interface Device" />
+  <string id="msg_bt_profile" src="Profiles" />
+  <string id="0x3FD1A2F2" src="A2DP" />
+  <string id="0xAF247F9B" src="AVRCP" />
+  <string id="0x29425383" src="HID" />
+  <string id="0x9B55DA7E" src="HSP" />
+  <string id="msg_bt_search_information" src="If the Bluetooth® device you want to connect to is not found, refer to the device's instruction manual." />
+  <string id="msg_bt_type" src="Type" />
+  <string id="msg_confirm_bt_passkey_bt_device" src="Check that the following pass key is displayed on the Bluetooth® device." />
+  <string id="msg_connect_this_bt_device_conf" src="Do you want to register this Bluetooth® device?" />
+  <string id="msg_connect_vb" src="Connect" />
+  <string id="msg_connected" src="Connected. (%1)" />
+  <string id="msg_connecting" src="Connecting... (%1)" />
+  <string id="0x41A5F13F" src="DUALSHOCK™4 Wireless Controller" />
+  <string id="0xD2362A12" src="Wireless Controller for PS3™ System" />
+  <string id="msg_disconnect" src="Disconnect" />
+  <string id="msg_enter_bt_passkey" src="Enter the pass key of the Bluetooth® device." />
+  <string id="msg_enter_bt_passkey_bt_device" src="Enter the following pass key on the Bluetooth® device, and then confirm your entry within 30 seconds." />
+  <string id="msg_error_bt_device_connect" src="Could not connect with the Bluetooth® device." />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="Could not connect with the Bluetooth® device.&#xA;This system can only save %1 Bluetooth® devices." />
+  <string id="0x2435EF48" src="Could not connect with the Bluetooth® device.&#xA;You can only connect up to %1 Bluetooth® devices at the same time." />
+  <string id="0x72D8ECB4" src="Could not connect with the Bluetooth® device.&#xA;You can only connect up to %1 Bluetooth® devices of that type at the same time." />
+  <string id="msg_error_bt_device_connect_timeout" src="Could not connect with the Bluetooth® device within the time limit." />
+  <string id="msg_error_connect_no_supported_profile" src="Could not find a profile supported by this system." />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="The pass key may not be correct, or your Bluetooth® device may have cancelled the connection." />
+  <string id="msg_mic_priority_bt" src="Prioritise Bluetooth® Device Microphone" />
+  <string id="msg_mic_priority_bt_info" src="The microphone on the Bluetooth® device will be prioritised over this system's microphone." />
+  <string id="msg_network" src="Network" />
+  <string id="msg_not_connected" src="Not connected." />
+  <string id="msg_not_connected_airplanemode" src="Not connected.&#xA;[Flight Mode] is on." />
+  <string id="0x3F059E52" src="Not connected.&#xA;There are no registered Bluetooth® devices." />
+  <string id="msg_operate_bt_device_to_connect" src="To connect, press any button on the Bluetooth® device." />
+  <string id="msg_passkey_variable" src="Pass Key: %1" />
+  <string id="msg_searching" src="Searching..." />
+  <string id="msg_unknown" src="Unknown" />
+  <string id="msg_wireless_controllers" src="Wireless Controllers" />
+</stringset>

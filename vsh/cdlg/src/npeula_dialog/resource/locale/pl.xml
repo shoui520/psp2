@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Akceptuję" />
+  <string id="msg_not_accept" src="Nie akceptuję" />
+  <string id="msg_tosua_pp" src="Warunki świadczenia usługi i Umowa użytkownika/Polityka prywatności" />
+</stringset>

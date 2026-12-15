@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Accepter" />
+  <string id="msg_anyone" src="Tout le monde" />
+  <string id="msg_blocked" src="Bloqué." />
+  <string id="0xC00ED735" src="Joueurs bloqués" />
+  <string id="msg_clear_history" src="Effacer l'historique" />
+  <string id="msg_clear_history_conf" src="L'historique va être effacé." />
+  <string id="msg_delete_all" src="Supprimer tout" />
+  <string id="msg_details" src="Détails" />
+  <string id="msg_do_not_share2" src="Personne" />
+  <string id="msg_error_application_signin_required" src="Vous devez vous connecter à PlayStation™Network pour utiliser cette application." />
+  <string id="0x5B08C8FB" src="Impossible d'afficher plus de pages." />
+  <string id="msg_friend_requests" src="Demandes d'ami" />
+  <string id="msg_friends" src="Amis" />
+  <string id="msg_friends_of_friends" src="Amis d'amis" />
+  <string id="msg_friends_only" src="Amis uniquement" />
+  <string id="0x3A9E0B1C" src="En ajoutant des amis, vous pouvez jouer avec eux où qu'ils se trouvent. Vous pouvez envoyer des messages à vos amis et comparer vos trophées avec les leurs.&#xA;Inscrivez-vous à PlayStation™Network pour profiter de la fonctionnalité Amis." />
+  <string id="msg_no_friends" src="Aucun ami pour le moment." />
+  <string id="0xB43A8290" src="En ajoutant des amis, vous pouvez jouer avec eux où qu'ils se trouvent. Vous pouvez envoyer des messages à vos amis et comparer vos trophées avec les leurs." />
+  <string id="msg_no_history" src="Aucun historique." />
+  <string id="msg_no_players" src="Aucun joueur." />
+  <string id="0x75F6D671" src="Aucun joueur dans votre historique de parties communes." />
+  <string id="msg_open_vb" src="Ouvrir" />
+  <string id="msg_played" src="Dernière partie" />
+  <string id="0xA1C23453" src="Inscrivez-vous à PlayStation™Network." />
+  <string id="0x59CAB969" src="Vous pouvez sélectionner %1 joueurs maximum." />
+  <string id="msg_send_friend_request" src="Envoyer la demande d'ami" />
+  <string id="msg_share_range" src="Niveau de partage :" />
+  <string id="msg_shared_play_history" src="Historique des parties communes" />
+  <string id="msg_sign_in" src="Connexion" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="En attente d'une réponse d'un ami." />
+  <string id="msg_with_note" src="Avec remarque" />
+  <string id="msg_you_have_friend_requests" src="Vous avez reçu des demandes d'ami." />
+</stringset>

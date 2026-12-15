@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x18CED72C" src="Koble til operatørens nettsted" />
+  <string id="0x12690FE6" src="Kunne ikke koble til et nettverk.&#xA;Hvis du oppretter en konto for mobilnettverk, kan du koble til et nettverk selv når et Wi-Fi-tilgangspunkt ikke er tilgjengelig. Du finner informasjon om tilgjengelige planer ved å gå til operatørens nettsted i [Mobiloperatør]." />
+  <string id="0x1A5F02E9" src="Det har oppstått et problem med en mobilnettverkfunksjon.&#xA;Kontakt teknisk støtte for hjelp." />
+  <string id="0x74A07C67" src="Du har blitt koblet fra mobilnettverket.&#xA;Du finner informasjon om planen din ved å gå til operatørens nettsted i [Mobiloperatør]." />
+  <string id="0x4313D568" src="SIM-kortet er fjernet.&#xA;Du må slå av dette systemet før du setter inn eller fjerner SIM-kortet.&#xA;&#xA;For å bruke mobilnettverket, må du slå av dette systemet, sette inn SIM-kortet og deretter starte dette systemet på nytt." />
+  <string id="0xFD3F5273" src="Dette systemet er varmt. [Mobilt nettverk] ble slått av." />
+  <string id="msg_notification_new_message" src="Du har nye meldinger." />
+  <string id="msg_operator_notices" src="Beskjeder fra operatør" />
+  <string id="0x66BE45EC" src="SIM-kortet er satt inn.&#xA;Du må slå av dette systemet før du setter inn eller fjerner SIM-kortet.&#xA;&#xA;Dette systemet vil starte på nytt." />
+  <string id="msg_start_network_operator" src="Start [Mobiloperatør]" />
+  <string id="msg_update_mobile_network_firmware" src="Du må oppdatere fastvaren for mobilnettverket." />
+</stringset>

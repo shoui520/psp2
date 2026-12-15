@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_button_assign_enable" src="Включить измененное назначение кнопок" />
+  <string id="msg_acc_invert_colors" src="Инверсия цветов" />
+  <string id="msg_accessibility" src="Специальные возможности" />
+  <string id="msg_airplanemode" src="Режим авиаперелета" />
+  <string id="0x417EA976" src="Карта PS Vita извлечена. Приложение будет закрыто.&#xA;Если во время использования приложения, хранящегося на карте PS Vita, извлечь карту, то связанные с приложением данные могут быть повреждены." />
+  <string id="msg_brightness" src="Яркость" />
+  <string id="msg_bt" src="Функция Bluetooth®" />
+  <string id="0xA17CA3E1" src="Можно увеличить разрешенную продолжительность игры на этой системе на сегодня." />
+  <string id="msg_chat_prioritize_party" src="Приоритет звука чата для [Тусовка]" />
+  <string id="msg_chat_prioritize_party_info" src="Если включить этот параметр, звук чата в играх будет отключаться при использовании функции чата в отдельных приложениях, таких как [Тусовка]." />
+  <string id="msg_controller_number" src="Номер контроллера" />
+  <string id="msg_disable_microphone" src="Отключить микрофон" />
+  <string id="msg_enable_vibration" src="Разрешить вибрацию" />
+  <string id="msg_enter" src="Ввод" />
+  <string id="0x2F35EFB3" src="Произошла ошибка.&#xA;Эта система будет выключена." />
+  <string id="msg_error_play_song_close_party_application" src="Чтобы воспроизводить песни, необходимо закрыть приложение [Тусовка]." />
+  <string id="msg_error_save_content_db_over" src="Невозможно сохранить дополнительные элементы данных в [%1]." />
+  <string id="msg_error_screenshot_prohibited" src="Невозможно сделать снимок данного экрана." />
+  <string id="0x4FD0C3A8" src="Для выполнения этой операции экранная клавиатура будет закрыта.&#xA;Продолжить?" />
+  <string id="msg_master_volume" src="Общая громкость" />
+  <string id="msg_mc_full" src="На карте памяти недостаточно свободного места." />
+  <string id="0x12C27FEB" src="Чтобы использовать карту памяти, необходимо перезапустить эту систему.&#xA;Несохраненные результаты работы приложения будут утрачены.&#xA;Перезапустить сейчас?" />
+  <string id="0xB2D21358" src="Карта памяти извлечена.&#xA;Не извлекайте карту памяти во время использования этой системы. Если это сделать, то данные могут повредиться.&#xA;&#xA;Эта система будет перезапущена." />
+  <string id="msg_mobile_network" src="Сеть мобильной связи" />
+  <string id="msg_move_vb" src="Переместить" />
+  <string id="msg_music" src="Музыка" />
+  <string id="msg_network" src="Сеть" />
+  <string id="msg_network_feature_suspended_short" src="Сетевые функции этого приложения временно недоступны." />
+  <string id="msg_no_song" src="Песни отсутствуют." />
+  <string id="0xE6D0BF6E" src="Это приложение позволяет ограничить продолжительность игры вашего ребенка и доступные ему функции этой системы." />
+  <string id="0x8E1028D4" src="Изменить на сегодня" />
+  <string id="msg_photos" src="Фотографии" />
+  <string id="0x7F70126C" src="Сегодня вы уже не можете играть." />
+  <string id="0x3C9C49A1" src="Сегодня вы не можете играть." />
+  <string id="msg_power" src="Питание" />
+  <string id="msg_power_off" src="Выключить" />
+  <string id="msg_rear_touch_pad" src="Задняя сенсорная панель" />
+  <string id="0x142EC76A" src="Сколько вам осталось играть сегодня" />
+  <string id="msg_saving_pls_wait" src="Идет сохранение...&#xA;Подождите." />
+  <string id="msg_screenshot_no_mc" src="Чтобы сделать снимок экрана, необходима карта памяти." />
+  <string id="msg_settings" src="Настройки" />
+  <string id="msg_song_paused" src="Воспроизведение песни приостановлено." />
+  <string id="msg_standby" src="Ожидание" />
+  <string id="0x1CFA3ECA" src="Вы можете играть еще %1 мин." />
+  <string id="0x81BCB60A" src="Система [AVLS] включена." />
+  <string id="msg_to_parent" src="Для родителя или опекуна:" />
+  <string id="msg_touchscreen" src="Сенсорный экран" />
+  <string id="0xEFE71A68" src="Оба устройства" />
+  <string id="msg_unknown" src="Неизвестно" />
+  <string id="msg_use_touch_pointer" src="Использовать сенсорный указатель в играх" />
+  <string id="0x269D7709" src="Беспроводной контроллер можно использовать для имитирования действий касания при игре с программным обеспечением формата PlayStation®Vita и программным обеспечением формата PlayStation®Mobile." />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

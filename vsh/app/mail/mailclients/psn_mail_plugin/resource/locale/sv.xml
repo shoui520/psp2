@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xF61D18D6" src="Acceptera det här spelmeddelandet" />
+  <string id="msg_add_to" src="Lägg till mottagare" />
+  <string id="msg_add_vb" src="Lägg till" />
+  <string id="0xC6846CC4" src="Håll PS-knappen intryck tills snabbmenyn visas och stäng av [Avaktivera mikrofon]." />
+  <string id="msg_asterisk" src="*" />
+  <string id="0x0B81414D" src="För att använda den här funktionen, gå till [Inställningar] &gt; [System] &gt; [Autostartinställningar] och slå på inställningen för den här applikationen." />
+  <string id="0xE5278FA5" src="Det går inte att ansluta till den här spelsessionen nu.&#xA;Försök igen senare." />
+  <string id="msg_change_title" src="Ändra titel" />
+  <string id="msg_clear_all" src="Återställ alla" />
+  <string id="msg_create_message" src="Skapa meddelande" />
+  <string id="msg_delete_message_conf" src="De markerade meddelandena kommer att raderas." />
+  <string id="msg_delete_this_message_conf" src="Det här meddelandet kommer att raderas." />
+  <string id="0x415CD0EE" src="Skickat från ett PS3™-system." />
+  <string id="msg_downloading" src="Laddar ned..." />
+  <string id="msg_elapsed_time" src="Förfluten tid" />
+  <string id="msg_enter_onlineid" src="Ange online-ID:t." />
+  <string id="msg_enter_title" src="Ange en titel." />
+  <string id="0xB84276B7" src="Kan inte lägga till en blockerad spelare som mottagare." />
+  <string id="0x10285DAD" src="Det gick inte att lägga till mottagare." />
+  <string id="msg_error_application_signin_required" src="Du måste logga in på PlayStation™Network för att använda den här applikationen." />
+  <string id="0xA4C20057" src="Det gick inte att ändra titeln." />
+  <string id="msg_error_delete_some_messages" src="Kunde inte radera vissa meddelanden." />
+  <string id="msg_error_delete_this_message" src="Kunde inte radera det här meddelandet." />
+  <string id="0xC13237B6" src="Det gick inte att ansluta till spelsessionen.&#xA;Spelsessionen finns inte." />
+  <string id="msg_error_low_system_memory" src="Systemets arbetsminne är lågt." />
+  <string id="msg_error_message_file_deleted" src="Filen du försöker skicka har raderats." />
+  <string id="msg_error_message_file_size_over" src="Den bifogade filen är för stor." />
+  <string id="msg_error_message_wrong_online_id" src="Följande online-ID är inte registrerat.&#xA;Kontrollera att du har angivit rätt online-ID." />
+  <string id="msg_error_no_mc" src="Det finns inget minneskort isatt." />
+  <string id="msg_error_no_microphone" src="Ingen mikrofon har anslutits." />
+  <string id="msg_error_occurred_following_application" src="Det har inträffat ett fel i följande applikation." />
+  <string id="msg_error_occurred_restart_system" src="Ett fel har inträffat.&#xA;Starta om det här systemet." />
+  <string id="0x99B38383" src="Du måste stänga applikationen [Party] om du vill spela in ett röstmeddelande." />
+  <string id="0x34E0C5B7" src="Du måste stänga applikationen [Party] om du vill spela upp röstmeddelandet." />
+  <string id="0xC3B97034" src="Partyt du har valt finns inte längre." />
+  <string id="msg_error_play_this_image" src="Kan inte visa den här bilden." />
+  <string id="msg_error_refresh_failed" src="Kunde inte uppdatera." />
+  <string id="0x640EE6A7" src="Kunde inte spara bilden." />
+  <string id="msg_error_send_message" src="Kunde inte skicka meddelandet." />
+  <string id="0xF98E171F" src="Filen är inte kompatibel med den här applikationen." />
+  <string id="msg_every_one_hour" src="Varje timme" />
+  <string id="msg_every_variable_minutes" src="Varje %1 minuter" />
+  <string id="msg_expire_variable" src="Utlöper %1" />
+  <string id="msg_folder_imporatant_notices" src="Viktiga notiser" />
+  <string id="msg_friends" src="Vänner" />
+  <string id="0xAAF5E15D" src="Det går inte att acceptera det här spelmeddelandet från det här systemet." />
+  <string id="msg_invalid_this_file" src="Det här objektet är inte längre tillgängligt." />
+  <string id="msg_invitations" src="Inbjudningar" />
+  <string id="msg_join_this_party" src="Anslut till det här partyt" />
+  <string id="0x8B86CCB8" src="Anslut till den här spelsessionen" />
+  <string id="msg_messages" src="Meddelanden" />
+  <string id="0xFFE1B931" src="Mikrofonen har avaktiverats." />
+  <string id="msg_no_account_signup_messages" src="Du kan skicka meddelanden till andra spelare som använder PlayStation™Network.&#xA;Anmäl dig till PlayStation™Network om du vill använda [Meddelanden]." />
+  <string id="msg_no_destination_address" src="Lägg till de spelare du vill skicka meddelandet till." />
+  <string id="msg_no_message" src="Det finns inga meddelanden." />
+  <string id="0x64C716E0" src="Notiser från det här systemet" />
+  <string id="msg_off" src="Av" />
+  <string id="0xC554D33C" src="Spelmeddelanden" />
+  <string id="msg_online_id" src="Online-ID" />
+  <string id="msg_online_id_notice12" src="Ange mellan 3 och 16 tecken." />
+  <string id="msg_online_id_notice2" src="Du kan använda bokstäver, siffror, bindestreck (-) och understreck (_)." />
+  <string id="msg_online_id_notice3" src="Det första tecknet måste vara en bokstav." />
+  <string id="msg_party_party" src="Party" />
+  <string id="msg_play" src="Spela upp" />
+  <string id="msg_play_voice" src="Spela upp röstmeddelande" />
+  <string id="0x06FA09E9" src="Spelare i spelsessionen" />
+  <string id="0x9363C04A" src="Spelare på partyt" />
+  <string id="0xCDB7ACFA" src="Det går inte att delta i den här spelsessionen från det här systemet." />
+  <string id="msg_recieve_automatically" src="Ta emot automatiskt" />
+  <string id="msg_record" src="Spela in" />
+  <string id="msg_record_voice" src="Spela in röstmeddelande" />
+  <string id="msg_reenter_online_id_conditions" src="Skriv in ditt online-ID på nytt och kontrollera att det uppfyller följande krav:" />
+  <string id="msg_saving_pls_wait" src="Sparar...&#xA;Vänta." />
+  <string id="0xD956A0D8" src="%1 sek" />
+  <string id="msg_select_image" src="Välj bild" />
+  <string id="0x59CAB969" src="Du kan välja upp till %1 spelare." />
+  <string id="msg_settings" src="Inställningar" />
+  <string id="msg_shared_play_history" src="Delad spelhistorik" />
+  <string id="0x6C471988" src="Om du väljer det här öppnas en extern webbplats." />
+  <string id="msg_sign_in" src="Logga in" />
+  <string id="msg_status" src="Status" />
+  <string id="msg_stop" src="Stoppa" />
+  <string id="msg_take_photo" src="Ta foto" />
+  <string id="msg_title_player" src="Spelare" />
+  <string id="msg_to" src="Till" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Ditt konto får inte använda den här applikationens funktioner för chatt och meddelanden." />
+  <string id="msg_updated" src="Uppdaterat" />
+  <string id="msg_view_all" src="Visa alla" />
+  <string id="msg_view_vb" src="Visa" />
+  <string id="msg_write_message" src="Skapa meddelande" />
+</stringset>

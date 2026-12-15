@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_apn" src="APN" />
+  <string id="msg_back" src="Zurück" />
+  <string id="msg_canceling" src="Bricht ab ...&#xA;Warte bitte." />
+  <string id="msg_close_vb" src="Schließen" />
+  <string id="0x18CED72C" src="Mit Website des Anbieters verbinden" />
+  <string id="0x8847DEB2" src="Access to your account details" />
+  <string id="0xE98E892B" src="Weiter zur AT&amp;T-Website" />
+  <string id="0xCBB24A2C" src="Weiter zur Rogers-Website" />
+  <string id="0x577EE702" src="Für die Verbindung mit der Website des Anbieters wird die aktuelle Netzwerkverbindung getrennt.&#xA;Möchtest du fortfahren?" />
+  <string id="0x27BB2147" src="Verbindet mit Website des Anbieters ..." />
+  <string id="msg_enter_pin" src="Gib deine PIN ein." />
+  <string id="0xFBFBA8E3" src="Diese Anwendung ist nicht mit der SIM-Karte kompatibel, die derzeit in dieses System eingesteckt ist.&#xA;Um diese SIM-Karte zu verwenden, wähle im Home-Bildschirm unter [Einstellungen] &gt; [Netzwerk] &gt; [Einstellungen Mobiles Netzwerk] &gt; [APN-Einstellungen] &gt; [Manuell einstellen] aus und gib dann die erforderlichen Elemente ein." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="Entsperren der PIN gescheitert.&#xA;Kontaktiere deinen Mobilfunkanbieter." />
+  <string id="0x93F3312B" src="Verbindung zur Website des Anbieters gescheitert.&#xA;Möglicherweise ist dein Verlängerungszeitraum abgelaufen und dein Prepaid-Datenvertrag wurde beendet. Weitere Einzelheiten findest du auf der Website des Anbieters mithilfe eines PCs." />
+  <string id="0x67BF8B17" src="[Mobiles Netzwerk] ist ausgeschaltet." />
+  <string id="0x55BE9BF7" src="Access Point konnte nicht gefunden werden." />
+  <string id="0xA48B2F66" src="Keine SIM-Karte eingesteckt.&#xA;Um das mobile Netzwerk zu verwenden, schalte dieses System aus, stecke die SIM-Karte ein und starte das System dann neu." />
+  <string id="msg_error_pin_incorrect" src="Die PIN ist nicht korrekt.&#xA;Bitte gib sie erneut ein." />
+  <string id="msg_error_pin_locked_need_puk" src="Die PIN ist gesperrt.&#xA;Gib den Personal Unlocking Key (PUK) ein, um die PIN zu entsperren." />
+  <string id="0xF46A65A9" src="Konfiguration für Verwendung des mobilen Netzwerks gescheitert.&#xA;Bitte versuche es an einem Ort, an dem das Signal des mobilen Netzwerks empfangen werden kann, erneut." />
+  <string id="0xB903A54A" src="Die in das System eingesteckte SIM-Karte ist nicht mit diesem System kompatibel.&#xA;&#xA;Um ein mobiles Netzwerk zu verwenden, schalte das System aus, stecke eine kompatible SIM-Karte ein und starte das System anschließend neu." />
+  <string id="0x8EB94336" src="Select your connection:" />
+  <string id="0x3EA0154A" src="Du kannst das mobile Netzwerk auch später einrichten." />
+  <string id="0x44D0F983" src="Möchtest du eine Verbindung mit der Website des Anbieters des mobilen Netzwerks herstellen, um die Verwendung eines mobilen Netzwerks zu ermöglichen?" />
+  <string id="0x3E4CE1D1" src="Das PlayStation®Vita-System ermöglicht die Verwendung von AT&amp;T Mobile Broadband Network, um auf PlayStation™Network zuzugreifen, das Spielerlebnis zu verbessern und das Internet zu durchsuchen.&#xA;Möchtest du dich jetzt für den Dienst von AT&amp;T Mobile Broadband einschreiben?" />
+  <string id="0x33D0B25C" src="Wähle den Access-Point-Namen (APN) des gewünschten mobilen Netzwerks." />
+  <string id="0x79356603" src="Verbinden" />
+  <string id="0xAF425C05" src="Nicht verbinden" />
+  <string id="0xFCAF8766" src="Später einschreiben / Habe bereits einen Plan" />
+  <string id="0x906A9696" src="Jetzt einschreiben" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="0x211FF518" src="Auf der Website des Anbieters des mobilen Netzwerks kannst du die Auslastung des mobilen Netzwerks einsehen und die Abonnement-Einstellungen ändern." />
+  <string id="0xDF03EE7C" src="Nach der Verbindung mit der Website von AT&amp;T kannst du dich bei einer AT&amp;T DataConnect Pass-Sitzung einschreiben oder den Zahlungsplan betrachten." />
+  <string id="0xEC186A3B" src="Bleibe in Verbindung.&#xA;Aktiviere Rogers-Konnektivität auf diesem System." />
+  <string id="0xE7AABE22" src="Mobilfunkanbieter" />
+  <string id="msg_next" src="Weiter" />
+  <string id="msg_power_off" src="Ausschalten" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0x87EC1EB4" src="Das PlayStation®Vita-System ermöglicht die Übertragung von Daten über ein mobiles Netzwerk.&#xA;Bitte wähle [Weiter] aus, um die Mobiles-Netzwerk-Funktion des PS Vita-Systems zu aktivieren." />
+  <string id="0xB4C8C319" src="Mit dem PlayStation®Vita-System kannst du Daten über ein mobiles Netzwerk übertragen.&#xA;Konfiguriert Verwendung des mobilen Netzwerks ..." />
+  <string id="msg_set_later" src="Später einstellen" />
+  <string id="0x35F4C5F6" src="Die Aktivierung des mobilen Netzwerks kann einige Minuten dauern.&#xA;Bitte warte vor der Verwendung des mobilen Netzwerks einige Minuten." />
+  <string id="msg_times_left_variable" src="Verbleibende Versuche: %1" />
+  <string id="msg_unknown" src="Unbekannt" />
+</stringset>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_add_edit_term" src="Terim Ekle/Düzenle" />
+  <string id="msg_add_term" src="Terim Ekle" />
+  <string id="msg_auto_caps" src="Otomatik Büyük Harfe Çevirme" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xD9C87BDD" src="Sistem, değişiklikleri ayarlarınıza uygulamak için kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_clear_all" src="Tümünü Temizle" />
+  <string id="msg_delete_term_conf" src="Seçilen terimler silinecek." />
+  <string id="0xDF0385D6" src="Lütfen en az 2 harf girin." />
+  <string id="0x55820903" src="Bazı terimler silinemedi." />
+  <string id="0x8C66164B" src="Terim yok." />
+  <string id="0x95984587" src="Başka terim eklenemiyor." />
+  <string id="0xA63FA44B" src="[よみ]にはひらがなだけが登録できます。" />
+  <string id="msg_input_languages" src="Giriş Dilleri" />
+  <string id="msg_keyboards_add_terms" src="Klavyeler / Terim Ekle" />
+  <string id="msg_keyboards_add_terms_info" src="Metin girişi için kullanılacak dili (klavye) seçin. Sık kullanılan terimleri de sözlüğe ekleyebilirsiniz.&#xA;* Bazı diller için terim ekleyemezsiniz." />
+  <string id="msg_language" src="Dil" />
+  <string id="msg_language_cn_s" src="Çince - Basitleştirilmiş" />
+  <string id="msg_language_cn_t_hongkong" src="Çince - Geleneksel (Hong Kong)" />
+  <string id="msg_language_cn_t_taiwan" src="Çince – Geleneksel (Tayvan)" />
+  <string id="msg_language_de" src="Almanca" />
+  <string id="msg_language_dk" src="Danca" />
+  <string id="msg_language_en_uk" src="İngilizce (Birleşik Krallık)" />
+  <string id="msg_language_en_us" src="İngilizce (Amerika Birleşik Devletleri)" />
+  <string id="msg_language_es" src="İspanyolca" />
+  <string id="msg_language_fi" src="Fince" />
+  <string id="msg_language_fr" src="Fransızca" />
+  <string id="msg_language_it" src="İtalyanca" />
+  <string id="msg_language_jp" src="Japonca" />
+  <string id="msg_language_kr" src="Korece" />
+  <string id="msg_language_nl" src="Flemenkçe" />
+  <string id="msg_language_no" src="Norveççe" />
+  <string id="msg_language_pl" src="Lehçe" />
+  <string id="msg_language_pt_br" src="Portekizce (Brezilya)" />
+  <string id="msg_language_pt_pt" src="Portekizce (Portekiz)" />
+  <string id="msg_language_ru" src="Rusça" />
+  <string id="msg_language_se" src="İsveççe" />
+  <string id="msg_language_tr" src="Türkçe" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_predictive_text_entry" src="Tahminli Metin Girişi" />
+  <string id="msg_standard_qwerty" src="Standart (QWERTY)" />
+  <string id="msg_system_language" src="Sistem Dili" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tango" src="単語" />
+  <string id="msg_yomi" src="よみ" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

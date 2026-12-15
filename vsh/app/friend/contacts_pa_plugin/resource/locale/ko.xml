@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB036D3DF" src="%1님의 활동" />
+  <string id="msg_anyone" src="누구나" />
+  <string id="msg_do_not_share2" src="공개하지 않음" />
+  <string id="0x5B08C8FB" src="더 이상 페이지를 표시할 수 없습니다." />
+  <string id="msg_friends_of_friends" src="친구의 친구" />
+  <string id="msg_friends_only" src="친구" />
+  <string id="msg_share_range" src="공개 범위:" />
+  <string id="msg_value_none" src="-" />
+</stringset>

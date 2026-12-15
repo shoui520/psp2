@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_carddav_account" src="CardDAV-account toevoegen" />
+  <string id="msg_add_contact" src="Contactpersoon toevoegen" />
+  <string id="0x7081C28A" src="CardDAV-account toevoegen" />
+  <string id="msg_address" src="Adres" />
+  <string id="msg_advanced_settings" src="Geavanceerde instellingen" />
+  <string id="msg_back" src="Terug" />
+  <string id="0x9E3D5B48" src="Wil je de contactpersonen van de volgende account met de server synchroniseren?" />
+  <string id="msg_carddav_settings" src="CardDAV-instellingen" />
+  <string id="msg_checking" src="Bezig met controleren..." />
+  <string id="msg_contact_list" src="Lijst met contactpersonen" />
+  <string id="0x775DEEF8" src="Als je deze CardDAV-account verwijdert dan worden alle contactpersonen die aan deze CardDAV-account zijn toegevoegd ook uit systeemopslag verwijderd.&#xA;Wil je doorgaan?" />
+  <string id="0xAE684A86" src="De geselecteerde contactpersonen worden verwijderd.&#xA;Bepaalde contactpersonen van de CardDAV-account worden ook van de server verwijderd." />
+  <string id="msg_delete_contact_conf" src="De geselecteerde contactpersonen worden verwijderd." />
+  <string id="msg_delete_this_carddav_account" src="Deze CardDAV-account verwijderen" />
+  <string id="msg_directbar" src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" />
+  <string id="msg_edit_vb" src="Bewerken" />
+  <string id="0xED096C8B" src="De e-mailaccount is toegevoegd.&#xA;&#xA;Wil je de contactpersonen van deze account met de server synchroniseren?&#xA;Je kunt deze instelling altijd wijzigen in [CardDAV-instellingen] van de lijst met contactpersonen." />
+  <string id="msg_email_address" src="E-mailadres" />
+  <string id="0x65455417" src="Je kunt niet meer e-mailadressen toevoegen." />
+  <string id="0xC8F9E3BB" src="Je kunt slechts %1 e-mailadressen aan een contactpersoon toevoegen." />
+  <string id="msg_email_addresses" src="E-mailadressen" />
+  <string id="0x193D6E5E" src="Kan geen CardDAV-accounts meer toevoegen." />
+  <string id="msg_error_delete_some_contacts" src="Kan sommige contactpersonen niet verwijderen." />
+  <string id="msg_error_enter_name_mailaddress" src="Je moet een naam en een e-mailadres invoeren." />
+  <string id="msg_error_refresh_failed" src="Kan niet vernieuwen." />
+  <string id="0xA80498C0" src="Deze CardDAV-account is al toegevoegd." />
+  <string id="0x5186B12C" src="Kan de contactpersoon niet updaten op de server." />
+  <string id="msg_first_name" src="Voornaam" />
+  <string id="msg_format_contact_database" src="Database met contactpersonen formatteren" />
+  <string id="0x8463E056" src="Als je de database met contactpersonen formatteert, worden alle contactpersonen verwijderd en worden de standaardwaarden van de CardDAV-instellingen hersteld.&#xA;Weet je zeker dat je wilt doorgaan?" />
+  <string id="msg_last_name" src="Achternaam" />
+  <string id="msg_location" src="Locatie" />
+  <string id="0x938DC0E8" src="Je kunt slechts %1 CardDAV-accounts toevoegen aan dit systeem en je contactpersonen met de server synchroniseren.&#xA;Een CardDAV-account toevoegen." />
+  <string id="msg_no_contacts" src="Je hebt geen contactpersonen." />
+  <string id="0x5B99FF93" src="Met deze CardDAV-account kun je geen contactpersonen synchroniseren.&#xA;Wil je deze CardDAV-account toevoegen?" />
+  <string id="msg_primary_carddav_account" src="Primaire CardDAV-account" />
+  <string id="msg_server_name" src="Servernaam" />
+  <string id="msg_settings" src="Instellingen" />
+  <string id="0x9416F876" src="Kan niet synchroniseren met de server." />
+  <string id="0x829E1871" src="Bezig met het synchroniseren van contactpersonen met de server..." />
+  <string id="0xBD83C0A0" src="Wil je de geavanceerde instellingen voor deze CardDAV-account bewerken?" />
+  <string id="msg_this_system" src="Dit systeem" />
+  <string id="msg_yomi" src="よみ" />
+</stringset>

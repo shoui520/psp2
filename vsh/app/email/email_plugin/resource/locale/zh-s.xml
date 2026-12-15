@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_refresh_failed" src="无法更新。" />
+  <string id="msg_error_send_message" src="无法发送信息。" />
+  <string id="msg_error_this_operation_no_email_account" src="若要执行此操作，需先添加Email账号。" />
+  <string id="msg_unread_message_one" src="有1封未阅读信息。" />
+  <string id="msg_unread_message_variable" src="有%1封未阅读信息。" />
+  <string id="msg_updated" src="升级日期" />
+</stringset>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD2344581" src="Nelle attività sono registrate le azioni eseguite da te sui prodotti PlayStation® (ad esempio, superamento di livelli di gioco, guadagno di trofei e acquisto di prodotti)." />
+  <string id="msg_anyone" src="Chiunque" />
+  <string id="msg_do_not_share2" src="Nessuno" />
+  <string id="0x7BDF597D" src="(Indirizzo di email)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xE788934E" src="Per poter accedere, devi impostare in che misura vuoi condividere le informazioni." />
+  <string id="msg_friends_of_friends" src="Amici di amici" />
+  <string id="msg_friends_only" src="Solo amici" />
+  <string id="msg_privacy_settings" src="Impostazioni privacy" />
+  <string id="0xE2847E60" src="Inserisci i dati di accesso" />
+  <string id="msg_share_activities" src="Condividi attività" />
+  <string id="msg_share_friends_list" src="Condividi elenco amici" />
+  <string id="msg_signin_id" src="ID di accesso" />
+  <string id="msg_signin_psn" src="Esegui l'accesso a PlayStation™Network" />
+</stringset>

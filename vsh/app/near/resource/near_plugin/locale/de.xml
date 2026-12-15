@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Akzeptieren" />
+  <string id="0xB036D3DF" src="Aktivitäten von %1" />
+  <string id="msg_cancel_vb" src="Abbrechen" />
+  <string id="msg_canceling" src="Bricht ab ...&#xA;Bitte warten." />
+  <string id="msg_clear_all" src="Alles löschen" />
+  <string id="0xE575FEFD" src="Fortfahren" />
+  <string id="0xBBFBA77B" src="Du hast %1 Spielobjekte gefunden!" />
+  <string id="msg_error_data_corrupted" src="Die Daten sind defekt." />
+  <string id="0x2D81C553" src="Identifizierung des aktuellen Standorts gescheitert.&#xA;Bitte später erneut versuchen." />
+  <string id="0x963BE1C9" src="Laden gescheitert." />
+  <string id="0x1F2B913E" src="Abrufen von Standortdaten gescheitert.&#xA;Sie müssen das PS Vita-System mit dem Internet verbinden.&#xA;&#xA;Standortdaten können in Gegenden ohne Wi-Fi-Standortdienste nicht abgerufen werden." />
+  <string id="0xA249FC93" src="Abrufen von Standortdaten gescheitert.&#xA;Sie müssen das PS Vita-System mit dem Internet verbinden oder ins Freie gehen, wo nur minimale Störungen vorhanden sind.&#xA;Das Abrufen von Standortdaten ohne Internetverbindung kann einige Minuten dauern." />
+  <string id="msg_error_occurred" src="Ein Fehler ist aufgetreten." />
+  <string id="msg_error_server_maintenance" src="Der Server ist derzeit zu Wartungszwecken offline." />
+  <string id="msg_error_this_service_maintenance" src="Dieser Service wird zurzeit gewartet." />
+  <string id="msg_error_this_service_unavailable_your_country" src="Dieser Service ist in Ihrem Land/Ihrer Region nicht verfügbar." />
+  <string id="0x7D0776AD" src="Lädt ..." />
+  <string id="msg_location_data" src="Standortdaten" />
+  <string id="0x7EBE715A" src="Um Standortdaten abzurufen, müssen Sie im Home-Bildschirm [Einstellungen] &gt; [Netzwerk] &gt; [Wi-Fi-Einstellungen] auswählen und dann [Wi-Fi] einschalten." />
+  <string id="msg_near_1_mile" src="1 Meile" />
+  <string id="0xB44F45FD" src="Das passt!" />
+  <string id="0x1E408E36" src="Standort in regelmäßigen Abständen automatisch abrufen" />
+  <string id="0x6916D8F1" src="Autom. Standort-Aktual. von  aktivieren" />
+  <string id="0x52CA78B8" src="Bitte bestätigen Sie unten, ob Sie die Nutzungsbedingungen von near gelesen haben und sie akzeptieren, und ob Sie mit allen anderen, gegebenenfalls in den Nutzungsbedingungen von near enthaltenen Bedingungen, Richtlinien und/oder Angaben einverstanden sind." />
+  <string id="0x38876342" src="Do you want to delete this Game Good?" />
+  <string id="0xDA2A0F9F" src="Möchten Sie zum Spielbildschirm zurückkehren?" />
+  <string id="0x17CDD6E5" src="Spielobjekt erfolgreich heruntergeladen!&#xA;Zurück zum Spielbildschirm?" />
+  <string id="0x4B2F6059" src="Deine Daten wurden hochgeladen, aber das Update von  ist noch nicht abgeschlossen.&#xA;Möchtest du wirklich zu deinem Spiel zurückkehren?&#xA;Wenn du zu deinem Spiel zurückkehrst, bevor das Update von  abgeschlossen ist, könnte es sein, dass du keine neuen Spielobjekte mehr finden oder kein aktualisierten Daten mehr erhalten kannst." />
+  <string id="0xD2855526" src="This Game Good is locked. Do you really want to delete it?" />
+  <string id="0x08D3D10D" src="Noch mal mit dem PSN℠ verbinden?&#xA;&#xA;Wenn NEIN, werden die  Nutzungsbedingungen nicht angezeigt." />
+  <string id="0x598166F2" src="Spielobjekt heruntergeladen.&#xA;&#xA;Möchtest du von jetzt an für diesen Titel gefundene Spielobjekte automatisch herunterladen?" />
+  <string id="0x870CA2AF" src="Aktualisierung abbrechen und zu &quot;Einstellungen&quot; gehen." />
+  <string id="0x5554869B" src="Du kannst auf dieses Feature zurzeit nicht zugreifen, weil du dafür entweder nicht alt genug bist oder weil es für deine Region nicht verfügbar ist." />
+  <string id="0x65CD1B06" src="Diesen Ort als Privatbereich %1 markieren." />
+  <string id="0xACCB240E" src="Nicht versendbar wegen Kindersicherung." />
+  <string id="0x481F087E" src="Welches Spielobjekt mit welchem Spiel benutzen?" />
+  <string id="0x01989B72" src="Entdeckungen" />
+  <string id="0x586A3BBB" src="Noch mal mit dem PSN℠ verbinden?&#xA; Wenn NEIN, werden die &quot;near&quot; Datenschutzrichtlinien nicht angezeigt." />
+  <string id="0xC061DBB0" src="Noch mal mit dem PSN℠ verbinden?&#xA; Wenn NEIN, werden die PSN℠-Nutzungsbedingungen nicht angezeigt." />
+  <string id="0x3B595276" src="Weiter mit " />
+  <string id="0x0806C5AD" src="Tage bis Ablauf: %1" />
+  <string id="0xC6D7DF26" src="Online-ID sichtbar machen" />
+  <string id="0x2127C128" src="Bisherige Entdeckungen" />
+  <string id="0x4CE3D41C" src="Heute zurückgelegte Strecke" />
+  <string id="0xC65D3972" src="Einstellungen speichern" />
+  <string id="0xBE7F073D" src="Spielobjekt heruntergeladen. Du musst ein kompatibles Spiel installieren, damit du dieses Spielobjekt benutzen kannst." />
+  <string id="0xC1240EFD" src="Witzig" />
+  <string id="0xB7865CAA" src="Erheiternd" />
+  <string id="0xA5D53C3C" src="Spannend" />
+  <string id="0x40D4AE93" src="Lohnend" />
+  <string id="0x054DAA89" src="Cool" />
+  <string id="0x5E1FC49D" src="Hinreißend" />
+  <string id="0xDA963A1B" src="Wow" />
+  <string id="0x6032AA79" src="Angenehm" />
+  <string id="0x33EDCE11" src="Rührend" />
+  <string id="0x783607C6" src="Was Leute denken" />
+  <string id="0x3FCD675F" src="Wie oft begegnet:" />
+  <string id="0x08E1F762" src="Deine Standort-Daten werden zurzeit automatisch aktualisiert.&#xA;Bitte warte, bis die automatische Aktualisierung abgeschlossen ist, bevor du deine Einstellungen änderst." />
+  <string id="0x470DBE35" src="Deine  Standort-Daten werden zurzeit aktualisiert. Bitte warte, bis die Aktualisierung abgeschlossen ist, bevor du Einstellungen änderst." />
+  <string id="0x60A0250C" src="Die maximale Anzahl von Privatbereichen wurde erreicht.&#xA;Um einen neuen Privatbereich einzurichten, musst du zunächst einen löschen, den du nicht mehr benötigst." />
+  <string id="0x2675924A" src="Du kannst nicht alle Titel als &quot;privat&quot; einstellen." />
+  <string id="0xA1E6E987" src="Du bist nicht im PSN℠ angemeldet.&#xA;Du musst beim PSN℠ angemeldet sein, um &quot;near&quot; zu benutzen." />
+  <string id="0x94984C0B" src="Du hast keine Spiele." />
+  <string id="0xDA83D4E0" src="Du kannst auf dieses Feature zurzeit nicht zugreifen, weil du dafür entweder nicht alt genug bist oder weil es für deine Region nicht verfügbar ist." />
+  <string id="0x8907CE0B" src="Du hast &quot;near&quot; nicht erlaubt, deine Standortdaten zu verwenden.&#xA;Damit du diese Funktion benutzen kannst, musst du &quot;near&quot; zuvor über &quot;Einstellungen&quot; &gt; &quot;Standortdaten&quot; oder im &quot;near&quot;-Einstellungenmenü erlauben, deine Standortdaten zu verwenden." />
+  <string id="0xEC90C045" src="&quot;near&quot; kann zurzeit keine Standort-Daten abrufen. Bitte aktiviere &quot;Standort-Daten&quot;, damit du diese Funktion nutzen kannst." />
+  <string id="0xFAFF7775" src="Bei der Kommunikation mit dem Server ist ein Problem aufgetreten." />
+  <string id="0x0EFC20E9" src="Du kannst jetzt nicht aktualisieren.&#xA;Bitte warte bis zum neuen Versuch mind. 10 Minuten." />
+  <string id="0x48571ECC" src="Bitte warte mindestens 1 Stunde, bevor du am selben Standort erneut aktualisierst." />
+  <string id="0xB9522BE4" src="Die Nutzungsbedingungen von  wurden aktualisiert." />
+  <string id="0x1F6EC1DB" src="Die Lokale Tabelle hier ist besetzt." />
+  <string id="0x61270D4E" src="Die Lokale Tabelle hier meldet sich!" />
+  <string id="0x9B23B7BD" src="Tabelle basiert auf %1 Personen." />
+  <string id="0x361390CF" src="Du bist %1 aus deiner Freunde-Tabelle begegnet!" />
+  <string id="0x725353A4" src="Du hast ein Spielobjekt gefunden!" />
+  <string id="0x3DD7E604" src="Hohe Attraktivität, %1 Leute spielen es!" />
+  <string id="0xD18EA6C1" src="Du hast ein neues Spiel entdeckt!" />
+  <string id="0x538574F0" src="Unbelebten Bereich entdeckt!" />
+  <string id="0x01755FA4" src="Beliebtheitsschub!" />
+  <string id="0xD96C0512" src="Du bist %1 aus deiner Freunde-Tabelle %2 Mal begegnet." />
+  <string id="0x8AA8B4F1" src="Du bist %1 %2 Mal begegnet." />
+  <string id="0xAEA79603" src="Der Spitzenreiter! Kein Spiel hat mehr Spieler!" />
+  <string id="0x6E985D79" src="Da du in letzter Zeit nicht gespielt hast, wird dein Update als anonym behandelt.&#xA;&#xA;Lass die Leute in deiner Nähe wissen, welche Spiele du spielst, dann siehst du auch, welche Spiele sie gerade spielen." />
+  <string id="0x663B0683" src="Du hast keine Informationen, die du über deine Spiele mitteilen könntest. Ändere entweder deine &quot;Private Spiele&quot;-Einstellungen oder spiele ein Spiel, das du nicht als privates Spiel markiert hast." />
+  <string id="0x3F4EEDC6" src="Freunde-Tabelle" />
+  <string id="0xBFF8F955" src="Wenn du dir dieses Spielobjekt ansehen willst, musst du zuerst deine Systemsoftware aktualisieren." />
+  <string id="0xD9E559AD" src="Bereits gesendet." />
+  <string id="0xCEF399B2" src="Sperre für abgelaufene Spielobjekte wurde aufgehoben. Wenn du den &quot;Entdeckungen&quot;-Bildschirm verlässt, werden diese Spielobjekte gelöscht." />
+  <string id="0xD5D33BC7" src="Noch nicht gesendet" />
+  <string id="0x50831C6D" src="Du musst das Spiel aktualisieren, bevor du dieses Spielobjekt benutzen kannst." />
+  <string id="0x3403A183" src="Gemeinsame Spiele" />
+  <string id="0x6F50B4C3" src="Ich habe die Nutzungsbedingungen von Google gelesen und stimme diesen zu." />
+  <string id="0x6747CB32" src="Um fortzufahren, müssen Sie auch die Google Maps : Nutzungsbedingungen (Nutzungsbedingungen für Google Maps, Legal Notices, Acceptable Use Policy) lesen und akzeptieren." />
+  <string id="0xB0A468C9" src="Die Nutzungsbedingungen sind verfügbar unter [Einstellungen] &gt; [System] &gt; [Google Maps : Nutzungsbedingungen]." />
+  <string id="0x79230A7A" src="Google Maps : Nutzungsbedingungen" />
+  <string id="0x9453FBF2" src="Abgelaufen" />
+  <string id="0xCF1A4775" src="Attraktivität" />
+  <string id="msg_near_help" src="Hilfe" />
+  <string id="0xBA850FDF" src="Stunden bis Ablauf: %1" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x5C2A1184" src="Du hast deine Online-ID nicht sichtbar gemacht." />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="0x15923729" src="Du musst den Nutzungsbedingungen zustimmen, damit du &quot;near&quot; benutzen kannst.&#xA;&#xA;Möchtest du aufhören?" />
+  <string id="0x464D9FD8" src="…" />
+  <string id="0x638B05B1" src="Die folgenden Informationen wurden gesendet:" />
+  <string id="0xB7EEBDE3" src="Berühre oben rechts den Aktualisierungs-Button, um Daten aus deiner Umgebung abzurufen." />
+  <string id="0xD4D04964" src="Lade deine Freunde zu &quot;near&quot; ein." />
+  <string id="0xF2BAB300" src="Mit Freunden macht alles noch viel mehr Spaß!" />
+  <string id="0x32886512" src="Du hast bereits die maximale Anzahl von Spielobjekten erreicht. Gib nicht mehr benötigte Sachen frei, um neue Spielobjekte zu finden." />
+  <string id="0xE3B86E16" src="Dieser Gegenstand ist abgelaufen." />
+  <string id="0x06F853EC" src="Spielobjekt erfolgreich heruntergeladen!" />
+  <string id="0xA4088612" src="Spielobjekte" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="Ort zuletzt vorgefunden:" />
+  <string id="msg_near_launch_app" src="App starten" />
+  <string id="msg_near_launch_game" src="Spiel starten" />
+  <string id="0x6CF9BAC8" src="Weniger als 1 km" />
+  <string id="msg_near_less_than_1_mile" src="Weniger als 1 Meile" />
+  <string id="0x7AC4BC69" src="Deine Standortdaten konnten nicht abgerufen werden." />
+  <string id="0x3B1AD304" src="Standort-Daten konnten nicht abgerufen werden. Informationen über diesen Standort werden aktualisiert, wenn du wieder ins Internet gehst. " />
+  <string id="msg_near_location_data_obtained" src="Standortdaten erhalten!" />
+  <string id="0xE36A4BA1" src="Deine Standort-Daten konnten nicht abgerufen werden.&#xA;&quot;near&quot; verwendet die zuletzt abgerufenen Standort-Daten." />
+  <string id="0x200BC521" src="Deine Standort-Daten konnten nicht abgerufen werden.&#xA;&quot;near&quot;  verwendet die zuletzt abgerufenen Standort-Daten.&#xA;Senden ..." />
+  <string id="0x45089E5E" src="Standort-Daten erhalten!&#xA;Senden ..." />
+  <string id="0x07D242F6" src="Standort um %1" />
+  <string id="0x240E5EF6" src="Gemeinsame Standorte" />
+  <string id="0x37A120E0" src="Die Karte kann zurzeit nicht angezeigt werden." />
+  <string id="msg_near_mile" src="Meile" />
+  <string id="msg_near_miles" src="Meilen" />
+  <string id="0xC90FF511" src="Du hast dein erstes Spielobjekt gefunden. (Tippe drauf, um dir das anzuschauen!)" />
+  <string id="0x075739A0" src="Du hast deinen ersten Standort registriert. (Tippe drauf, um dir das anzuschauen!)" />
+  <string id="0x24062D85" src="Du hast einen weiteren Spieler getroffen. (Tippe drauf, um dir das anzuschauen!)" />
+  <string id="0x1D00D618" src=" - Nutzungsbedingungen" />
+  <string id="0x60E12F2C" src="Du hast %1 Spielobjekte gefunden!" />
+  <string id="0xA24CFC43" src="Du hast ein Spielobjekt gefunden!" />
+  <string id="0x256945A7" src="An mindestens einem Ort hat es bei einer Lokalen Tabelle größere Veränderungen gegeben." />
+  <string id="0x27997546" src="%1 Personen spielen in der Nähe." />
+  <string id="0xEA34CC5E" src="1 Person spielt in der Nähe." />
+  <string id="0xE5DD9EFF" src="Deine Standort-Daten wurden unter Benutzung deiner Online-ID automatisch aktualisiert." />
+  <string id="0xEA26C46B" src="Deine Standort-Daten wurden anonym automatisch aktualisiert." />
+  <string id="msg_near_no_data" src="Keine Daten" />
+  <string id="0x7F63BA08" src="Keine kürzlich gespielten Spiele." />
+  <string id="0x6B4EAD44" src="Du kannst keine Spielobjekte finden, weil du deine Online-ID nicht sichtbar gemacht hast. Du kannst deine Einstellungen für die Sichtbarkeit im &quot;Einstellungen&quot;-Bildschirm von &quot;near&quot; ändern." />
+  <string id="0x2095C0A6" src="Dieses Spielobjekt ist nicht mehr verfügbar. Suche nach neuen Spielobjekten." />
+  <string id="0x06A1B1A6" src="Wenn du deine Online-ID sichtbar machst, kannst du andere Spieler finden. Du kannst Einstellungen für die sichtbare Online-ID jederzeit im &quot;Einstellungen&quot;-Bildschirm von &quot;near&quot; ändern." />
+  <string id="0x708674AF" src="Noch nicht eingerichtet" />
+  <string id="0xA3D5A208" src="Zurzeit sind keine Tabellendaten verfügbar." />
+  <string id="msg_near_no_show_due_to_age" src="Einige Features oder Daten sind möglicherweise nicht verfügbar, weil du entweder noch nicht alt genug bist oder sie in deiner Region nicht verfügbar sind." />
+  <string id="0x07C599F7" src="Der Standort-Verlauf ist zurzeit leer. Berühre den  Aktualisierungs-Button, um den aktuellen Standort zu speichern." />
+  <string id="0x435A53C1" src="Die automatische -Aktualisierung ist zurzeit aktiviert. Das bedeutet, dass sich &quot;near&quot; automatisch aktualisiert, wenn es nicht manuell aktiviert wird." />
+  <string id="0x79F631C7" src="Die automatische Standort-Aktualisierung ist zurzeit aktiviert. Das bedeutet, dass dein Standort auch dann festgehalten wird, wenn &quot;near&quot; selbst gerade nicht aktiv ist." />
+  <string id="msg_near_number_of_people_playing" src="Anzahl spielender Leute" />
+  <string id="0x731172F4" src="Standort wird abgerufen ..." />
+  <string id="0x99B0916A" src="Deine Standortdaten werden abgerufen ..." />
+  <string id="msg_near_on" src="EIN" />
+  <string id="0x6F56903F" src="Mal" />
+  <string id="0xEF4F066F" src="Sichtbarkeitseinstellungen" />
+  <string id="msg_near_players" src="Spieler" />
+  <string id="0xCEADAC82" src="Privatbereiche" />
+  <string id="0xAFEB09E2" src="Privatbereich-Einstellungen" />
+  <string id="0x01D43F3E" src="Private Spiele" />
+  <string id="0x216866B2" src="Privatbereich %1" />
+  <string id="0x5B9EA261" src="Nutzungsbedingungen von PSN℠" />
+  <string id="0x4FD70370" src="Unterwegs-Verlauf" />
+  <string id="0x71205B31" src="Du kannst einstellen, dass &quot;near&quot; nicht jedes Mal nachfragt, wenn &quot;near&quot; deine Daten übermittelt." />
+  <string id="0xB7D43212" src="Wähle die Standorte aus, deren Informationen du nicht mit anderen Spielern teilen möchtest. In diesen Bereichen wirst du als anonymer Spieler gehandelt." />
+  <string id="0xA734F6E4" src="Wenn du dich an einem als Privatbereich markierten Ort befindest, bleibst du für andere Personen anonym, selbst wenn du deine Online-ID sichtbar gemacht hast. Du kannst bis zu 5 Privatbereiche definieren." />
+  <string id="0xB7867CE3" src="Wähle die Spiele aus, deren Informationen du nicht mit anderen Spielern teilen möchtest. &#xA;&#xA;Hier vorgenommene Änderungen gelten nur für &quot;near&quot; und wirken sich nicht auf die &quot;Aktivitäten teilen&quot;-Einstellung deines PlayStation®Vita-Systems aus." />
+  <string id="0x7FD68907" src="Wenn du diese Option aktivierst, aktualisiert  automatisch deine Standort-Daten, wenn du sie eine Zeit lang nicht von Hand in  aktualisiert hast." />
+  <string id="0x13A08638" src="Wenn du erlaubst, dass &quot;near&quot; auf deine Standortdaten zugreift, kannst du mit anderen in der Nähe befindlichen Besitzern von PS Vita-Systemen Informationen über euren Standort und eure Spiele austauschen.&#xA;&#xA;Informationen über die Orte, die du besuchst, werden dann per Internet an einen Server geschickt. Wenn du deine Online-ID sichtbar machst, können auch andere Personen diese Informationen sehen.&#xA;&#xA;Weitere Informationen findest du im Benutzerhandbuch von &quot;near&quot;." />
+  <string id="0x46A4A0D3" src="Du hast an diesem Standort anonym aktualisiert." />
+  <string id="0x72F1505B" src="Du hast anonym aktualisiert, da dieser Standort als Privatbereich markiert ist." />
+  <string id="0xC2AB272A" src="Du hast an diesem Standort anonym aktualisiert, da du in letzter Zeit keine Spiele gespielt hast." />
+  <string id="0x33D08FCA" src="Unterwegs-Radar" />
+  <string id="0xC673D10D" src="Spielobjekt wird heruntergeladen ..." />
+  <string id="0xABB3B545" src="Spielverlauf" />
+  <string id="msg_near_return_to_game" src="Zurück zum Spiel" />
+  <string id="0x2352111E" src="Mit welchem Titel möchtest du dieses Spielobjekt benutzen?" />
+  <string id="msg_near_sending" src="Senden ..." />
+  <string id="0x3422851E" src="Diesen Ort als Privatbereich markieren" />
+  <string id="msg_near_settings" src="Einstellungen" />
+  <string id="0x8CBF996C" src="Möchtest du vielleicht deine Online-ID sichtbar machen?&#xA;Wenn du deine Online-ID sichtbar machst, kannst du sehen, welche Spiele bei Freunden, die ebenfalls ihre Online-IDs sichtbar gemacht haben, am beliebtesten sind.&#xA;Du kannst deine Einstellungen für die sichtbare Online-ID im &quot;Einstellungen&quot;-Bildschirm von &quot;near&quot; ändern." />
+  <string id="0xED9C52F0" src="Möchtest du vielleicht deine ID online sichtbar machen?&#xA;&#xA;Wenn du Informationen über Spiele ansehen willst, musst du &quot;Online-ID sichtbar machen&quot; in &quot;Sichtbarkeitseinstellungen&quot; auf &quot;EIN&quot; stellen." />
+  <string id="msg_near_shared_locations" src="Gemeinsame Standorte" />
+  <string id="0x15B9ECD1" src="Läuft bald ab" />
+  <string id="0x7DED3C32" src="Lokale Tabelle" />
+  <string id="0x4D3D0FBA" src="&quot;near&quot; soll Standort-Daten automatisch aktualisieren" />
+  <string id="msg_near_tip_29" src="Du hast den Nutzungsbedingungen von &quot;near&quot; noch nicht zugestimmt. Damit du die verschiedenen bei &quot;near&quot; verfügbaren Funktionen nutzen kannst, musst du die PS-Taste drücken und zur LiveArea™ zurückkehren." />
+  <string id="0xACA4E230" src="Spielermeinung" />
+  <string id="0xA115FDFE" src="Zurückgelegte Strecke" />
+  <string id="0x23E569EF" src="Unterwegs-Tabelle" />
+  <string id="0x4BAC4B4D" src="Warum fängst du nicht einfach an, indem du den runden Button unten links berührst, um deinen aktuellen Standort zu erkunden?" />
+  <string id="msg_near_touch_download_button" src="Berühre den Download-Button unten links, um Spielobjekte herunterzuladen." />
+  <string id="0xA258DC3A" src="Berühre den  Aktualisierungs-Button." />
+  <string id="0x4EAA0CBB" src="Daten konnten nicht abgerufen werden." />
+  <string id="0x36A8C8F3" src="Aktualisierung von &quot;near&quot; abgebrochen." />
+  <string id="0x47224A02" src="Gültig bis&#xA;%2&#xA;%1" />
+  <string id="0xA941CAAA" src="Du kannst in 1 Minute wieder &#xA;aktualisieren." />
+  <string id="0x5FE079BA" src="Du kannst am selben Ort nicht gleich wieder aktualisieren.&#xA;Du kannst in 1 Minute wieder aktualisieren." />
+  <string id="0x1B6607E5" src="Du kannst in %1 Minuten wieder aktualisieren." />
+  <string id="0xE38C35C6" src="Du kannst am selben Ort nicht gleich wieder aktualisieren.&#xA;Du kannst in %1 Minuten wieder aktualisieren." />
+  <string id="0x194AADA7" src="Mach deine Online-ID mit &quot;near&quot; sichtbar, dann wirst du es erleben." />
+  <string id="0x2668071E" src="Interessiert es dich, was andere Spieler in der Nähe spielen? " />
+  <string id="0xE1C44AFA" src="Finde es mit &quot;near&quot; heraus." />
+  <string id="0x1AADC511" src="Interessiert es dich, was andere Spieler in der Nähe spielen? " />
+  <string id="0xC4CE6C64" src="Tippe auf &quot;Suche dir Emoticons aus!&quot;, um deine Meinung über dieses Spiel mitzuteilen." />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x62652E03" src="Umkreis von ca. %1 km." />
+  <string id="0x829F6675" src="%1 Meilen" />
+  <string id="0x4302EB8F" src="Mal" />
+  <string id="0x837D91F2" src="Suche dir Emoticons aus!" />
+  <string id="0xBE9CB1A4" src="Neueste Entdeckungen:" />
+  <string id="msg_no" src="Nein" />
+  <string id="0x0F4DD10B" src="Dieser Inhalt steht möglicherweise noch nicht oder nicht mehr zum Verkauf." />
+  <string id="msg_not_accept" src="Nicht akzeptieren" />
+  <string id="msg_off" src="Aus" />
+  <string id="msg_ok" src="O. K." />
+  <string id="msg_pp" src="Datenschutzrichtlinien" />
+  <string id="0xF0D8EAA1" src="Anwendung schließen und neu starten." />
+  <string id="msg_retry_vb" src="Wiederholen" />
+  <string id="msg_start_vb" src="Starten" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Die Verwendung der Chat- und Messaging-Funktionen dieser Anwendung ist mit diesem Konto nicht erlaubt." />
+  <string id="0xD8971180" src="Das Bildschirmlayout von [near] wurde geändert und die Benutzerfreundlichkeit wurde verbessert.&#xA;Die Aktivitätenliste für Freunde wurde in den LiveArea™-Bildschirm von [Freunde] verschoben." />
+  <string id="msg_update_new_features" src="Neue Funktionen in  Version %1" />
+  <string id="msg_wait" src="Bitte warten ..." />
+  <string id="msg_yes" src="Ja" />
+</stringset>

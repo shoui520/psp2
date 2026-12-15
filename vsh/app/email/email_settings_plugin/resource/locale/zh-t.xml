@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_email_account" src="新增電子郵件帳戶" />
+  <string id="msg_add_email_as_bcc" src="將自己的電子郵件位址加入BCC" />
+  <string id="msg_advanced_settings" src="詳細設定" />
+  <string id="msg_apop" src="APOP" />
+  <string id="msg_assign_folders" src="指定資料夾" />
+  <string id="msg_authentication" src="認證方式" />
+  <string id="0x0B81414D" src="若要啟用此機能，請進入主頁畫面的[設定] &gt; [系統] &gt; [自動啟動設定]啟用此應用程式。" />
+  <string id="msg_back" src="返回" />
+  <string id="msg_checking" src="確認中……" />
+  <string id="msg_cram_md5" src="CRAM-MD5" />
+  <string id="0xC2FF2112" src="若刪除此電子郵件帳戶，此電子郵件帳戶的訊息也會從記憶卡中刪除。&#xA;確定要繼續嗎？" />
+  <string id="0x8A4DCEEB" src="從[垃圾桶]刪除時也從伺服器刪除" />
+  <string id="msg_delete_this_account" src="刪除此電子郵件帳戶" />
+  <string id="0x57761897" src="若指定伺服器的資料夾，保存於記憶卡的 [%1] 的訊息會被刪除。&#xA;確定要繼續嗎？" />
+  <string id="msg_deleting_notice" src="刪除中……&#xA;請勿拔除記憶卡或關閉電源。" />
+  <string id="msg_digest_md5" src="DIGEST-MD5" />
+  <string id="0xED096C8B" src="已新增電子郵件帳戶。&#xA;&#xA;確定要讓帳戶的伺服器與連絡人同步嗎？&#xA;此設定亦可在連絡人名單的[CardDAV設定]隨時變更。" />
+  <string id="msg_email_address" src="電子郵件位址" />
+  <string id="msg_error_email_account_over" src="無法追加更多電子郵件帳戶。" />
+  <string id="msg_error_incorrect_information_email_address" src="輸入的內容不正確。&#xA;請確認輸入的電子郵件位址是否正確。" />
+  <string id="msg_error_information_incorrect" src="輸入的資訊錯誤。" />
+  <string id="0xA80498C0" src="此CardDAV帳戶已被追加。" />
+  <string id="msg_error_this_email_account_already_added" src="此電子郵件帳戶已被追加。" />
+  <string id="msg_every_one_hour" src="每小時" />
+  <string id="msg_every_variable_minutes" src="每%1分" />
+  <string id="0x80E88F53" src="替電子郵件應用程式資料庫格式化" />
+  <string id="0xB0649DAC" src="替電子郵件應用程式資料庫格式化後，會完全刪除電子郵件帳戶內所有的資訊和訊息。&#xA;確定要繼續嗎？" />
+  <string id="msg_gmail" src="Gmail™" />
+  <string id="msg_google_mail" src="Google Mail™" />
+  <string id="msg_host_name" src="Host Name（主機名稱）" />
+  <string id="msg_imap" src="IMAP" />
+  <string id="msg_imap_before_smtp" src="IMAP before SMTP" />
+  <string id="0xA159A6E1" src="LOGIN" />
+  <string id="msg_incoming_mail_setting" src="內收郵件設定" />
+  <string id="msg_mail_drafts" src="草稿" />
+  <string id="msg_mail_example_com" src="mail.example.com" />
+  <string id="msg_mail_sent" src="寄件備份" />
+  <string id="msg_mc" src="記憶卡" />
+  <string id="msg_minutes_left_variable" src="剩下 %1分鐘" />
+  <string id="msg_name" src="名稱" />
+  <string id="0xC89ADD37" src="收件人會看到的你的名字" />
+  <string id="msg_not_send_add_this_email_account_conf" src="此電子郵件帳戶無法收發訊息。&#xA;確定要追加此電子郵件帳戶嗎？" />
+  <string id="msg_off" src="關" />
+  <string id="msg_other" src="其他" />
+  <string id="msg_outgoing_mail_setting" src="外寄郵件設定" />
+  <string id="msg_plain" src="PLAIN" />
+  <string id="msg_pop" src="POP" />
+  <string id="msg_pop_before_smtp" src="POP before SMTP" />
+  <string id="msg_port" src="Port" />
+  <string id="msg_primary_email_account" src="第1個電子郵件帳戶" />
+  <string id="msg_protocol" src="通訊協定" />
+  <string id="msg_recieve_automatically" src="自動接收" />
+  <string id="msg_seconds_left_variable" src="剩下 %1秒" />
+  <string id="msg_settings" src="設定" />
+  <string id="msg_signature" src="署名" />
+  <string id="msg_smtp_example_com" src="smtp.example.com" />
+  <string id="msg_ssl" src="SSL" />
+  <string id="msg_starttls" src="STARTTLS" />
+  <string id="0x9416F876" src="無法與伺服器同步。" />
+  <string id="0x829E1871" src="連絡人與伺服器同步中……" />
+  <string id="0x729A2777" src="確定要編輯此電子郵件帳戶的詳細設定嗎？" />
+  <string id="msg_trash" src="垃圾桶" />
+  <string id="msg_user_pass" src="USER/PASS" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_yahoo" src="Yahoo!" />
+  <string id="msg_yahoo_japan" src="Yahoo!® JAPAN" />
+</stringset>

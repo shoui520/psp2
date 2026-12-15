@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Accepteren" />
+  <string id="msg_back" src="Terug" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Het batterij niveau is laag.&#xA;Verbind de wisselstroomadapter." />
+  <string id="0x341316A3" src="Het batterij niveau is laag.&#xA;Verbind de AC-adapter en wacht tot de batterij is opgeladen.&#xA;&#xA;De update start automatisch wanneer het oplaadniveau voldoende is om de update uit te voeren." />
+  <string id="msg_cancel_vb" src="Annuleren" />
+  <string id="0xA3B857E9" src="Verbind de draadloze controller met de USB-kabel en druk vervolgens op de PS-toets." />
+  <string id="msg_connect_pc_internet" src="Verbind de PC met het internet." />
+  <string id="0xBBBB4C20" src="Verbind het PS3™-systeem met het internet." />
+  <string id="0xF596DFBC" src="Verbind dit systeem met een PC via een USB-kabel." />
+  <string id="msg_connect_system_ps3_usb" src="Verbind dit systeem met een PS3™-systeem via een USB-kabel." />
+  <string id="0x08760540" src="Bezig met kopiëren van updatebestand..." />
+  <string id="msg_detailed_information_sce_site" src="Voor details, bezoek de Sony Interactive Entertainment website voor je regio." />
+  <string id="0xBCF367FF" src="" />
+  <string id="0x52611FF8" src="" />
+  <string id="msg_enter" src="Bevestigen" />
+  <string id="0xC7E36C83" src="Het batterij niveau is laag.&#xA;Je moet de AC-adapter verbinden en de batterij opladen voor het uitvoeren van de update." />
+  <string id="0xEF8264A0" src="Kan niet met de PC verbinden.&#xA;De database voor dit systeem wordt op de PC aangemaakt." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Kan niet met de PC verbinden.&#xA;Controleer of assistent content manager wordt uitgevoerd op de PC.&#xA;Als assistent content manager wordt uitgevoerd, verschijnt er een pictogram in het systeemvak." />
+  <string id="msg_error_connect_ps3" src="Kan niet met het PS3™-systeem verbinden." />
+  <string id="msg_error_connect_server" src="Kan niet met de server verbinden." />
+  <string id="0x65E8C179" src="Er is een onherstelbare fout opgetreden.&#xA;Neem contact op met de technische ondersteuningslijn voor assistentie." />
+  <string id="msg_error_file_corrupted" src="Het bestand is beschadigd." />
+  <string id="msg_error_find_update_file" src="Kan het updatebestand niet vinden." />
+  <string id="0x3D51E1F3" src="Kan geen updatebestand voor versie %1 of later vinden." />
+  <string id="0x97F5C722" src="Geen toegang tot de PS Vita-kaart." />
+  <string id="0x45CEF25C" src="Geen PS Vita-kaart ingevoerd." />
+  <string id="msg_error_no_mc" src="Geen geheugenkaart ingevoerd." />
+  <string id="msg_error_occurred" src="Er is een fout opgetreden." />
+  <string id="msg_error_pc_disconnected" src="De PC is niet meer verbonden." />
+  <string id="msg_error_ps3_disconnected" src="Het PS3™-systeem is niet meer verbonden." />
+  <string id="msg_error_server_connect_timeout" src="Kan niet met de server verbinden binnen de tijdslimiet." />
+  <string id="msg_error_server_maintenance" src="De server is op dit moment niet beschikbaar vanwege onderhoud." />
+  <string id="0xF91B07B7" src="Er is een onherstelbare fout opgetreden in de systeemsoftware.&#xA;Dit systeem wordt opnieuw gestart." />
+  <string id="0x40A9F32D" src="Een systeemsoftwarefout is opgetreden .&#xA;Het systeem is gestart in veilige modus.&#xA;&#xA;Selecteer een item in het menu dat op het volgende scherm wordt weergegeven om het probleem op te lossen." />
+  <string id="msg_error_updatefile_wrong_region" src="De software van dit systeem kan niet worden gebruikt met dit systeem." />
+  <string id="msg_format_mc" src="Geheugenkaart formatteren" />
+  <string id="0xBFC9F606" src="Alle data op de geheugenkaart worden verwijderd.&#xA;Weet je zeker dat je wilt doorgaan?" />
+  <string id="0xC6EEDE60" src="Alle data op de geheugenkaarten (intern en verwisselbaar) worden verwijderd.&#xA;Weet je zeker dat je wilt doorgaan?" />
+  <string id="0xA5B3C266" src="Bezig met formatteren...&#xA;Verwijder de geheugenkaart niet en schakel het systeem niet uit." />
+  <string id="0x96F41016" src="De PS Vita-kaart is verwijderd." />
+  <string id="0x1B35862A" src="Als je de gebruikersovereenkomst niet accepteert, kun je de update niet uitvoeren.&#xA;Wil je de update annuleren?" />
+  <string id="msg_new_updatefile_found" src="Een nieuwe versie van de systeemsoftware is beschikbaar." />
+  <string id="msg_next" src="Volgende" />
+  <string id="msg_no" src="Nee" />
+  <string id="msg_not_accept" src="Niet accepteren" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_preparing" src="Bezig met voorbereiden..." />
+  <string id="0x119D4699" src="Het kan enkele uren duren om de database te reconstrueren.&#xA;Weet je zeker dat je wilt doorgaan?" />
+  <string id="0x39497B68" src="Een PS Vita-kaart met een updatebestand met versie %1 of hoger is vereist." />
+  <string id="msg_restore_system" src="Dit systeem herstellen" />
+  <string id="msg_restore_system_conf" src="Instellingen worden hersteld naar standaardwaarden en alle data in de systeemopslag worden verwijderd.&#xA;Weet je zeker dat je wilt doorgaan?" />
+  <string id="msg_restoring_notice" src="Bezig met herstellen...&#xA;Schakel het systeem niet uit." />
+  <string id="msg_safe_mode" src="Veilige modus" />
+  <string id="0x206E7194" src="* Je moet de toetsen van dit systeem gebruiken om dit menu te bedienen." />
+  <string id="msg_safemode_rebuild_database" src="Database reconstrueren" />
+  <string id="msg_safemode_restart_system" src="Start dit systeem opnieuw" />
+  <string id="msg_system_update" src="Systeemupdate" />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="Wil je de systeemsoftware updaten?&#xA;&#xA;Schakel het systeem niet uit tijdens de installatie. Door dit te doen kun je het systeem beschadigen.&#xA;Nadat de installatie is gestart, kan de vorige versie van de systeemsoftware niet meer worden teruggezet." />
+  <string id="msg_update_gc" src="Update van PS Vita-kaart" />
+  <string id="msg_update_latest_ver" src="De meest recente versie van de systeemsoftware is al geïnstalleerd." />
+  <string id="msg_update_new_features" src="Nieuwe functies in versie %1" />
+  <string id="msg_update_pc" src="Update met behulp van verbinding met PC" />
+  <string id="msg_update_ps3" src="Update door te verbinden met een PS3™-systeem" />
+  <string id="msg_update_system_software" src="De systeemsoftware updaten" />
+  <string id="msg_update_usb_storage" src="Updaten vanaf USB-opslagapparaat" />
+  <string id="msg_update_usb_storage_guide" src="Maak verbinding met een USB-opslagapparaat waarop zich een updatebestand bevindt voor versie %1 of later.&#xA;De draadloze controller kan worden verwijderd.&#xA;Je kunt het updatebestand downloaden op de website van Sony Interactive Entertainment." />
+  <string id="msg_update_vb" src="Update" />
+  <string id="msg_version_variable" src="Versie %1" />
+  <string id="msg_wait" src="Een ogenblik geduld..." />
+  <string id="msg_yes" src="Ja" />
+</stringset>

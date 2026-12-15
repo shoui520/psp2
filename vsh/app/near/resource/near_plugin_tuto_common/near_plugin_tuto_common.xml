@@ -1,0 +1,1023 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="0xF7F62DAE" version="0.1" type="normal">
+  <pagetable>
+    <page id="0x97F6FAC0">
+      <group id="0x9B58A8DA">
+        <layout_hint id="0xDA39A3EE" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+      </group>
+    </page>
+  </pagetable>
+  <templatetable>
+    <template id="0x4392197E">
+      <group id="0xEAD66BBD">
+        <layout_hint id="0x3EB281EB" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        <plane id="0xF6ACFA27" style="0x6791B49D" texture="0xF932D4C9">
+          <layout_hint id="0x66E432FD" pos="0, 0, 0" size="960, 544, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0xA80986E3" style="0xF3F3BCD5" texture="0xFEDAAAFB">
+          <layout_hint id="0x1DDAF844" pos="16, 0, 0" size="700, 240, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <button id="0x5CD9D14C" style="0x5C98D893" texture="0x96B53165">
+            <layout_hint id="0xA3C200EE" pos="0, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0xAD01972E" style="0x2EEB6D59" auto_scroll="0">
+              <layout_hint id="0x96DAFFE7" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <button id="0x6BB413EF" style="0xA8C3D034" texture="0x96B53165">
+            <layout_hint id="0xD44FE5ED" pos="-177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x2BBA17B4" style="0x1657D37C" auto_scroll="0">
+              <layout_hint id="0x76A45573" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <button id="0xD0175180" style="0x19CBB45B" texture="0x96B53165">
+            <layout_hint id="0xE3B88762" pos="177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x9D339363" style="0xA5580A77" auto_scroll="0">
+              <layout_hint id="0x0E27B7CE" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <group id="0xCB6CA973">
+            <layout_hint id="0x281A61EB" pos="-16, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x1BC33B89" style="0x112BF66D" auto_scroll="0">
+              <layout_hint id="0x8E141212" pos="16, 102, 0" size="660, 140, 0" rot="0, 0, 0" alpha="1" align="0, 7, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </group>
+        </plane>
+      </group>
+    </template>
+    <template id="0x8C09EC28">
+      <group id="0xFE1FB268">
+        <layout_hint id="0xBBA4A5BE" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        <plane id="0x5F57D38D" style="0x38F3A9C1" texture="0xB50231FF">
+          <layout_hint id="0xB97A9396" pos="0, -16, 0" size="960, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <button id="0xB82164A4" style="0xE246861C" texture="0xF9370187">
+          <layout_hint id="0x8C2B56DB" pos="304, -232, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <text id="0x9D339363" style="0xFD61FE10" auto_scroll="0">
+            <layout_hint id="0xA332707E" pos="0, 6, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </text>
+        </button>
+        <group id="0xCB6CA973">
+          <layout_hint id="0x9C41B88F" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <text id="0xD5195028" style="0x38CCDA46" auto_scroll="0">
+            <layout_hint id="0xA21C48D3" pos="0, 8, 0" size="480, 48, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </text>
+        </group>
+      </group>
+    </template>
+    <template id="0xFD251C92">
+      <group id="0x0A0F3EA9">
+        <layout_hint id="0x0BE80749" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        <plane id="0x5F57D38D" style="0xF073C3A3" texture="0x636D9411">
+          <layout_hint id="0x23C37244" pos="0, -16, 0" size="960, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0xF1FBCFFE" style="0xFB460A3C" texture="0x0174827F">
+            <layout_hint id="0xBB6DEB02" pos="-226, 0, 0" size="424, 258, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+        </plane>
+        <button id="0xB82164A4" style="0x6DE79B0F" texture="0xAFCACF18" enable_long_press_text_auto_scroll="0">
+          <layout_hint id="0x6F2C295A" pos="304, -232, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <focus_hint focus_offset="0, 5, 0" focus_shape="0" focus_size="310, 46, 0" />
+          <text id="0x9D339363" style="0x4821B663" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+            <layout_hint id="0x72A312C4" pos="0, 6, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </text>
+        </button>
+        <button id="0xF2C0A8C4" style="0xE944A7E3" texture="0xAFCACF18" enable_long_press_text_auto_scroll="0">
+          <layout_hint id="0xAE9C170A" pos="-304, -232, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <focus_hint focus_offset="0, 5, 0" focus_shape="0" focus_size="310, 46, 0" />
+          <text id="0x2BBA17B4" style="0x4821B663" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+            <layout_hint id="0xC1C88EC6" pos="0, 6, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </text>
+        </button>
+        <group id="0xCB6CA973">
+          <layout_hint id="0xBBA60337" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <text id="0xD5195028" style="0xCB5CAE8B" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+            <layout_hint id="0x48DEC1A1" pos="0, 164, 0" size="800, 48, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </text>
+          <text id="0x1BC33B89" style="0xD48FD120" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+            <layout_hint id="0xFAE6C4AC" pos="210, 94, 0" size="420, 260, 0" rot="0, 0, 0" alpha="1" align="0, 7, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </text>
+          <plane id="0x57C20A0F" style="0xBFD217B9">
+            <layout_hint id="0x3DF50D84" pos="-226, -16, 0" size="384, 218, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+        </group>
+      </group>
+    </template>
+    <template id="0xFEAA8DFB">
+      <group id="0x220208F7">
+        <layout_hint id="0x0DDEAAD9" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        <plane id="0xD1B4166A" style="0xB2FCCFE6" texture="0xB679943D">
+          <layout_hint id="0x899754E6" pos="-73, -16, 0" size="814, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0xCA33022C" style="0x291C86FD" texture="0xB679943D">
+          <layout_hint id="0x7E2336B0" pos="407, -225, 0" size="146, 94, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0xA2A07A33" style="0xA99579B3" texture="0xB679943D">
+          <layout_hint id="0x00AF445F" pos="407, 106, 0" size="146, 268, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x23D98194" style="0xC6B2DE0D">
+          <layout_hint id="0x3DBA78B1" pos="409, -103, 0" size="150, 150, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0x66995334" style="0x8CA9A2BF" texture="0xE4B39907">
+            <layout_hint id="0x36F03A7C" pos="0, 0, 0" size="150, 150, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x94FEF58C" style="0x8CA9A2BF" texture="0x9E3D48FE">
+            <layout_hint id="0xB42A9C7D" pos="0, 0, 0" size="170, 170, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+        </plane>
+        <plane id="0x51F596F8" style="0xF2332070" texture="0x63815D62">
+          <layout_hint id="0xC3EB7546" pos="-52, -120, 0" size="700, 240, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0xB2F53EA1" style="0x8CA9A2BF" texture="0x3E62B20C">
+            <layout_hint id="0xF415B1C1" pos="366, 8, 0" size="32, 32, 0" rot="0, 0, 4.71239" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <button id="0xF2C0A8C4" style="0x87C09A6F" texture="0x798CA102" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0x573459BF" pos="-177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x2BBA17B4" style="0x8E1A4D1F" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x27F6CBBA" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <button id="0xB82164A4" style="0xFAE668E1" texture="0x798CA102" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0x89E6EB36" pos="177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x9D339363" style="0x8E1A4D1F" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0xECC8A82E" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <group id="0xCB6CA973">
+            <layout_hint id="0x66243C8E" pos="52, 120, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x1BC33B89" style="0xA7C8C5E9" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x0FF9553D" pos="-52, -18, 0" size="660, 140, 0" rot="0, 0, 0" alpha="1" align="0, 7, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </group>
+        </plane>
+      </group>
+    </template>
+    <template id="0x081B869C">
+      <group id="0xE70E2C42">
+        <layout_hint id="0x1F8B6DF9" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        <plane id="0xD1B4166A" style="0x1F4B63E3" texture="0x9569D78C">
+          <layout_hint id="0x1A58B934" pos="-412, 110, 0" size="136, 136, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x4D5579CD" style="0x4A94A94B" texture="0x9569D78C">
+          <layout_hint id="0x17C98883" pos="0, -115, 0" size="960, 314, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0xA2A07A33" style="0xBED9D4EC" texture="0x9569D78C">
+          <layout_hint id="0xA9C7F77C" pos="405, 110, 0" size="150, 136, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x64EFF748" style="0xBD59A054" texture="0x9569D78C">
+          <layout_hint id="0x992BAE89" pos="0, 209, 0" size="960, 62, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x23D98194" style="0x64496E6E">
+          <layout_hint id="0x7DA685C8" pos="-7, 110, 0" size="676, 136, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0xEB693E33" style="0x526B84E7" texture="0x75111951">
+            <layout_hint id="0xD688D2EF" pos="0, 0, 0" size="676, 136, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x94FEF58C" style="0x3DF1616C" texture="0xD7AC9C86">
+            <layout_hint id="0x67C48784" pos="0, 0, 0" size="716, 176, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+        </plane>
+        <plane id="0x51F596F8" style="0xA9437996" texture="0x394239DC">
+          <layout_hint id="0xA8E109C0" pos="4, -120, 0" size="700, 240, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0xB2F53EA1" style="0xE124B2FC" texture="0xA27E0984">
+            <layout_hint id="0x9ED4F5B7" pos="-195, 136, 0" size="32, 32, 0" rot="0, 0, 1.5708" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <button id="0xF2C0A8C4" style="0x07EF48F7" texture="0x3D1EFCEB" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0xFB6D32CE" pos="-177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x2BBA17B4" style="0x00150B10" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x2A118C73" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <button id="0xB82164A4" style="0x3CBDF0EA" texture="0x3D1EFCEB" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0x43D5FFF1" pos="177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x9D339363" style="0x00150B10" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x5F777104" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <group id="0xCB6CA973">
+            <layout_hint id="0x122AC027" pos="-4, 120, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x1BC33B89" style="0x501E9C21" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x7CD91098" pos="4, -20, 0" size="660, 140, 0" rot="0, 0, 0" alpha="1" align="0, 7, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </group>
+        </plane>
+      </group>
+    </template>
+    <template id="0x3960B236">
+      <group id="0xE60245EE">
+        <layout_hint id="0x75530A16" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        <plane id="0xD1B4166A" style="0xF081C385" texture="0x4F2D3634">
+          <layout_hint id="0x2631C699" pos="-80, -16, 0" size="800, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0xCA33022C" style="0x2BFCEB1A" texture="0x4F2D3634">
+          <layout_hint id="0xFE97EE4B" pos="400, -96, 0" size="160, 352, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x23D98194" style="0x619B33F7">
+          <layout_hint id="0xFDC4E7EF" pos="410, 170, 0" size="180, 180, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0x0089F2E8" style="0xFD529452" texture="0xCC54AE96">
+            <layout_hint id="0x1B811714" pos="0, 0, 0" size="180, 180, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x94FEF58C" style="0xFD529452" texture="0x6C5F4D4B">
+            <layout_hint id="0xF5248555" pos="0, 0, 0" size="220, 220, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+        </plane>
+        <plane id="0x51F596F8" style="0x36FB22F2" texture="0xB75F6A02">
+          <layout_hint id="0xE6541749" pos="-52, 85, 0" size="700, 240, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0xB2F53EA1" style="0xFD529452" texture="0xEB7F8032">
+            <layout_hint id="0xD1EC24B7" pos="366, 73, 0" size="32, 32, 0" rot="0, 0, -1.5708" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <button id="0xF2C0A8C4" style="0xE052C93B" texture="0xE9914759" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0xA7B64FE9" pos="-177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x2BBA17B4" style="0xC2D07FDE" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0xC9E71796" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <button id="0xB82164A4" style="0x76949CF7" texture="0xE9914759" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0x1E7E70A6" pos="177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x9D339363" style="0xC2D07FDE" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x7DCFAA4E" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <group id="0xCB6CA973">
+            <layout_hint id="0xD35E9CA7" pos="52, -85, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x1BC33B89" style="0x8641AA5C" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0xD4A34F60" pos="-52, 185, 0" size="660, 140, 0" rot="0, 0, 0" alpha="1" align="0, 7, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </group>
+        </plane>
+      </group>
+    </template>
+    <template id="0xB3C44E79">
+      <group id="0xB5637F04">
+        <layout_hint id="0x551CDAE3" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        <plane id="0x8CECE4AB" style="0xDAF76804" texture="0xE9CAC0A2">
+          <layout_hint id="0x07B30194" pos="56, -16, 0" size="848, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x5A1D7475" style="0x8EF04F2D" texture="0xE9CAC0A2">
+          <layout_hint id="0x123509A8" pos="-424, 89, 0" size="112, 304, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x61C1BBE7" style="0x04E86C57" texture="0xE9CAC0A2">
+          <layout_hint id="0x90000461" pos="-424, -243, 0" size="112, 60, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x23D98194" style="0xBE81390B">
+          <layout_hint id="0x354C05FB" pos="-443, -138, 0" size="150, 150, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0x845D7C70" style="0x044FA561" texture="0x5C0758F7">
+            <layout_hint id="0xF09075C5" pos="0, 0, 0" size="150, 150, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x94FEF58C" style="0x044FA561" texture="0x1E3B8B68">
+            <layout_hint id="0x2689F949" pos="0, 0, 0" size="170, 170, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+        </plane>
+        <plane id="0x0528CF8E" style="0x07D4BEDE" texture="0xEEE4B225">
+          <layout_hint id="0x6E832DC6" pos="24, -120, 0" size="700, 240, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0x5E0CB2C8" style="0x044FA561" texture="0xB1DAAADB">
+            <layout_hint id="0x17BCE501" pos="-366, -22, 0" size="32, 32, 0" rot="0, 0, -3.14159" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <button id="0xF2C0A8C4" style="0xEEC65779" texture="0x6CCD0B73" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0x7900D5A7" pos="-177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x2BBA17B4" style="0xC6B4DD06" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x2162D978" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <button id="0xB82164A4" style="0xD2BD94E6" texture="0x6CCD0B73" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0x543AE1DA" pos="177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x9D339363" style="0xC6B4DD06" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x98D0F1AB" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <group id="0xCB6CA973">
+            <layout_hint id="0xC3131CA0" pos="-24, 120, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x1BC33B89" style="0x4D664814" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x0F670D96" pos="24, -18, 0" size="660, 140, 0" rot="0, 0, 0" alpha="1" align="0, 7, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </group>
+        </plane>
+      </group>
+    </template>
+    <template id="0x9537976B">
+      <group id="0xF63907E5">
+        <layout_hint id="0x4EBD94F7" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        <plane id="0xE9DE32E9" style="0x03E3E400" texture="0xB781A825">
+          <layout_hint id="0x557AEB58" pos="-73, -16, 0" size="814, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0xB8E77E17" style="0x46A88185" texture="0xB781A825">
+          <layout_hint id="0x43D744BE" pos="407, 51, 0" size="146, 380, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x23D98194" style="0xF8E9650B">
+          <layout_hint id="0x0B56F7CC" pos="409, -214, 0" size="150, 150, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0xBAD571A2" style="0xA174784C" texture="0xE747A8E2">
+            <layout_hint id="0xC7282013" pos="0, 0, 0" size="150, 150, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x94FEF58C" style="0xA174784C" texture="0x081F3C8A">
+            <layout_hint id="0x74180B82" pos="0, 0, 0" size="170, 170, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+        </plane>
+        <plane id="0x463450B4" style="0x6A4ED34E" texture="0xEA0A8806">
+          <layout_hint id="0x6E9C9F3E" pos="-52, -120, 0" size="700, 240, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0x27D30EE6" style="0xA174784C" texture="0xD4A11EBE">
+            <layout_hint id="0x203E3C54" pos="366, -46, 0" size="32, 32, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <button id="0xF2C0A8C4" style="0xD989AEDC" texture="0xFFB0A9AB" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0x4640A92A" pos="-177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x2BBA17B4" style="0xFC288BBA" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x07B5E655" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <button id="0xB82164A4" style="0x2EC0BED0" texture="0xFFB0A9AB" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0x2315C5D3" pos="177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x9D339363" style="0xFC288BBA" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0xADDC790C" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <group id="0xCB6CA973">
+            <layout_hint id="0xF7CD843D" pos="52, 120, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x1BC33B89" style="0x1633C3C2" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x7760918B" pos="-52, -18, 0" size="660, 140, 0" rot="0, 0, 0" alpha="1" align="0, 7, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </group>
+        </plane>
+      </group>
+    </template>
+    <template id="0x8E5A96F0">
+      <group id="0xFF01034E">
+        <layout_hint id="0x3D4D178E" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        <plane id="0x39CAF49E" style="0x049291F8" texture="0xF3A403F7">
+          <layout_hint id="0x96402864" pos="-402, -16, 0" size="156, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x478AAB57" style="0x729F7D5E" texture="0xF3A403F7">
+          <layout_hint id="0x4FBE4CC0" pos="-18, -124, 0" size="612, 296, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0xF6CDE063" style="0xA35CE8BA" texture="0xF3A403F7">
+          <layout_hint id="0xA7694BE4" pos="-18, 178, 0" size="612, 124, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x70465755" style="0x904E09E3" texture="0xF3A403F7">
+          <layout_hint id="0x3B82EA04" pos="384, -16, 0" size="192, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x23D98194" style="0x947FEE1A">
+          <layout_hint id="0x8212A51C" pos="-18, 71, 0" size="614, 94, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0x8F89D159" style="0x88525D4A" texture="0x5E4E50BB">
+            <layout_hint id="0x0B9DB72F" pos="0, 0, 0" size="614, 94, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x94FEF58C" style="0x8ADA1772" texture="0x6D51FFAB">
+            <layout_hint id="0x000303DA" pos="0, 0, 0" size="654, 134, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+        </plane>
+        <plane id="0xCC0F106B" style="0xDF96ADB1" texture="0x40146AF3">
+          <layout_hint id="0x637C1A4C" pos="8, -138, 0" size="700, 240, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0xE30AD8DB" style="0x25D7FED9" texture="0x2F1B6E5B">
+            <layout_hint id="0x4B37E6AA" pos="-196, 136, 0" size="32, 32, 0" rot="0, 0, 1.5708" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <button id="0xF2C0A8C4" style="0xCE06D2AC" texture="0xDE5F26EE" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0xEF23E973" pos="-177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x2BBA17B4" style="0x8C818B3E" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0xD20B3282" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <button id="0xB82164A4" style="0x301DA78B" texture="0xDE5F26EE" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0xAA02E86D" pos="177, -92, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x9D339363" style="0x8C818B3E" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x4A2F7DFE" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <group id="0xCB6CA973">
+            <layout_hint id="0x39ABA68A" pos="-8, 138, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x1BC33B89" style="0x1540CF81" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0xA4820565" pos="8, -38, 0" size="660, 140, 0" rot="0, 0, 0" alpha="1" align="0, 7, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </group>
+        </plane>
+      </group>
+    </template>
+    <template id="0xEF93252C">
+      <group id="0xDC0B6139">
+        <layout_hint id="0x8E0D5C0F" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        <plane id="0xAA88ADC8" style="0xA9506F7A" texture="0xE3283017">
+          <layout_hint id="0x0F270CDD" pos="-392, -16, 0" size="176, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x7E877D86" style="0x82BCD21E" texture="0xE3283017">
+          <layout_hint id="0x1AD53718" pos="475, -16, 0" size="10, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x3EEE76D2" style="0x7FB3AD0F" texture="0xE3283017">
+          <layout_hint id="0xE24D3015" pos="83, -140, 0" size="774, 264, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0xBDAED99D" style="0x74B465C0" texture="0xE3283017">
+          <layout_hint id="0x9DF22A60" pos="83, 183, 0" size="774, 114, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x23D98194" style="0x58ACD27F">
+          <layout_hint id="0xF763FADB" pos="83, 60, 0" size="776, 136, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0xA7CCAB42" style="0xC71648F6" texture="0xE65C3010">
+            <layout_hint id="0xED62D34F" pos="0, 0, 0" size="776, 136, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x94FEF58C" style="0xE40032BF" texture="0x556D04DC">
+            <layout_hint id="0x6AD9DDE1" pos="0, 0, 0" size="816, 176, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+        </plane>
+        <plane id="0xAE603264" style="0x34FADA23" texture="0xD498A90F">
+          <layout_hint id="0xF4B36F19" pos="12, -156, 0" size="700, 200, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0xD5B33DBE" style="0x451396CF" texture="0xC78046FE">
+            <layout_hint id="0xFF7BCF94" pos="-238, 116, 0" size="32, 32, 0" rot="0, 0, 1.5708" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <button id="0xF2C0A8C4" style="0x2086846E" texture="0x25D0F8F8" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0x4552A416" pos="-177, -72, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x2BBA17B4" style="0xBE22E1A6" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x77E6E958" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <button id="0xB82164A4" style="0x17BC8FF2" texture="0x25D0F8F8" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0xD4B1FF79" pos="177, -72, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x9D339363" style="0xBE22E1A6" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x8283A980" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <group id="0xCB6CA973">
+            <layout_hint id="0xEE4D1CB8" pos="-12, 156, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x1BC33B89" style="0x633CDBA4" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x966723CD" pos="12, -76, 0" size="660, 100, 0" rot="0, 0, 0" alpha="1" align="0, 7, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </group>
+        </plane>
+      </group>
+    </template>
+    <template id="0x706DDD9F">
+      <group id="0xAC1380EE">
+        <layout_hint id="0xCB0CF3A6" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        <plane id="0xCB2359C6" style="0xCF8E7A34" texture="0xA716FB6B">
+          <layout_hint id="0xEF833957" pos="-426, -16, 0" size="110, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0xF1E0E413" style="0x11967B74" texture="0xA716FB6B">
+          <layout_hint id="0x18A3C0B5" pos="-296, 93, 0" size="150, 296, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x8ABB1287" style="0xB012BFFC" texture="0xA716FB6B">
+          <layout_hint id="0x94CA28E6" pos="130, -16, 0" size="702, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0xC7303405" style="0x787219FF" texture="0xA716FB6B">
+          <layout_hint id="0x2C572F12" pos="-296, -239, 0" size="150, 68, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x23D98194" style="0xC0451524">
+          <layout_hint id="0xDC196F11" pos="-296, -130, 0" size="150, 150, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0x48107957" style="0x1780254A" texture="0xBD8E0DC0">
+            <layout_hint id="0x10E4C6F1" pos="0, 0, 0" size="150, 150, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x94FEF58C" style="0x1780254A" texture="0x4A83D056">
+            <layout_hint id="0x2D5325A3" pos="0, 0, 0" size="170, 170, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+        </plane>
+        <plane id="0xBE8CF2A7" style="0xF47E10B2" texture="0x29368CBB">
+          <layout_hint id="0x2624A132" pos="-19, 92, 0" size="700, 200, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0x1708915B" style="0x1780254A" texture="0x981CFC07">
+            <layout_hint id="0xEADDCB56" pos="-286, -116, 0" size="32, 32, 0" rot="0, 0, 3.14159" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <button id="0xF2C0A8C4" style="0xE11D9584" texture="0xE3C65F0E" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0x50223244" pos="-177, -72, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x2BBA17B4" style="0x2A1C903D" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x8486186B" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <button id="0xB82164A4" style="0xEF391A0A" texture="0xE3C65F0E" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0x9BD9DBA2" pos="177, -72, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x9D339363" style="0x2A1C903D" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x8A501DB7" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <group id="0xCB6CA973">
+            <layout_hint id="0xE1981320" pos="19, -92, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x1BC33B89" style="0x79D452FB" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x09102DEB" pos="-19, 172, 0" size="660, 100, 0" rot="0, 0, 0" alpha="1" align="0, 7, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </group>
+        </plane>
+      </group>
+    </template>
+    <template id="0x49FB9189">
+      <group id="0x3454915E">
+        <layout_hint id="0x53D71235" pos="0, 0, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        <plane id="0x3B31C567" style="0xCA7F29C8" texture="0xDF5E2A35">
+          <layout_hint id="0x1A4CD36C" pos="-126, -16, 0" size="708, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0xA08F3298" style="0x2887B20E" texture="0xDF5E2A35">
+          <layout_hint id="0x7B0BCDAE" pos="335, -145, 0" size="214, 254, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0xE76C15DA" style="0x1468CC0A" texture="0xDF5E2A35">
+          <layout_hint id="0xD2E35629" pos="461, -16, 0" size="38, 512, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x1D7813A5" style="0x248050A9" texture="0xDF5E2A35">
+          <layout_hint id="0x98FAD876" pos="335, 151, 0" size="214, 180, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+        </plane>
+        <plane id="0x23D98194" style="0xA1727746">
+          <layout_hint id="0x88ACF9C5" pos="335, 21, 0" size="216, 80, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0x2F5DE2C8" style="0x943F9429" texture="0x851E3A2A">
+            <layout_hint id="0x1C05A6F1" pos="0, 0, 0" size="216, 80, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <plane id="0x94FEF58C" style="0x267625DE" texture="0x505105CB">
+            <layout_hint id="0x0E8FB94C" pos="0, 0, 0" size="256, 120, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+        </plane>
+        <plane id="0x4C86EED6" style="0x292EFFC4" texture="0xD4E2E864">
+          <layout_hint id="0xCF53B369" pos="12, -156, 0" size="700, 200, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          <plane id="0xB81FF33B" style="0xA7864DE9" texture="0xC8B4CC21">
+            <layout_hint id="0xAB8BDE7F" pos="252, 116, 0" size="32, 32, 0" rot="0, 0, 1.5708" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+          </plane>
+          <button id="0xF2C0A8C4" style="0xEBCDADD3" texture="0x0711039D" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0x85D16D06" pos="-177, -72, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x2BBA17B4" style="0xE0860FE6" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x869919A4" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <button id="0xB82164A4" style="0x7FB9F48B" texture="0x0711039D" enable_long_press_text_auto_scroll="0">
+            <layout_hint id="0xF5E0B6B4" pos="177, -72, 0" size="330, 56, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x9D339363" style="0xE0860FE6" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x64E6FD8F" pos="0, 5, 0" size="280, 32, 0" rot="0, 0, 0" alpha="1" align="0, 4, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </button>
+          <group id="0xCB6CA973">
+            <layout_hint id="0x810C3FBB" pos="-12, 156, 0" size="0, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            <text id="0x1BC33B89" style="0x070928DB" auto_scroll="0" long_press_text_auto_scroll_mode="0">
+              <layout_hint id="0x3EE04ABD" pos="12, -76, 0" size="660, 100, 0" rot="0, 0, 0" alpha="1" align="0, 7, 0" adjust="0, 0, 0" origin="0, 0, 0" anchor="4, 4, 4" />
+            </text>
+          </group>
+        </plane>
+      </group>
+    </template>
+  </templatetable>
+  <styletable>
+    <style_plane id="0x6791B49D" color="1, 1, 1, 0.5" planeobj="0xB7B840E1">
+      <planeobj id="0xB7B840E1" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+    </style_plane>
+    <style_plane id="0xF3F3BCD5" color="1, 1, 1, 1" planeobj="0xBB965FA5">
+      <planeobj id="0xBB965FA5" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xFEDAAAFB" />
+    </style_plane>
+    <style_button id="0x5C98D893" color="1, 1, 1, 1" bg_obj="0xD7732A24" glow_obj="0xCA2D14AF">
+      <planeobj id="0xD7732A24" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0xCA2D14AF" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xB78B45F3" />
+    </style_button>
+    <style_button id="0xA8C3D034" color="1, 1, 1, 1" bg_obj="0x53E9206C" glow_obj="0xF3124329">
+      <planeobj id="0x53E9206C" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0xF3124329" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xB78B45F3" />
+    </style_button>
+    <style_button id="0x19CBB45B" color="1, 1, 1, 1" bg_obj="0xC94C43F7" glow_obj="0x64D1374D">
+      <planeobj id="0xC94C43F7" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0x64D1374D" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xB78B45F3" />
+    </style_button>
+    <style_text id="0x2EEB6D59" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x2038B9D3" top_margin="0">
+      <textobj id="0x2038B9D3" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0x1657D37C" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0xDEF72F60" top_margin="0">
+      <textobj id="0xDEF72F60" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0xA5580A77" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x366F1319" top_margin="0">
+      <textobj id="0x366F1319" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0x112BF66D" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0xD457DEC5" top_margin="0">
+      <textobj id="0xD457DEC5" align_x="0" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="0" ellipsis="0" emboss="0" font_color="0.196078, 0.196078, 0.196078, 1" font_size="26" line_pitch="0" line_space="19" mask="0" oblique="0" shadow="1" shadow_color="0.376471, 0.376471, 0.376471, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="1" />
+    </style_text>
+    <style_plane id="0x38F3A9C1" color="1, 1, 1, 1" planeobj="0x847DFD24">
+      <planeobj id="0x847DFD24" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 60, 32" />
+    </style_plane>
+    <style_button id="0xE246861C" color="1, 1, 1, 1" bg_obj="0xB22CE41C" glow_obj="0xE43609AF">
+      <planeobj id="0xB22CE41C" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0xE43609AF" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x37D29DC2" />
+    </style_button>
+    <style_text id="0xFD61FE10" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0xE4784631" top_margin="0">
+      <textobj id="0xE4784631" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0x38CCDA46" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x93CBBB87" top_margin="0">
+      <textobj id="0x93CBBB87" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="0" font_color="0.196078, 0.196078, 0.196078, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="1" shadow_color="0.12549, 0.12549, 0.12549, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_plane id="0xF073C3A3" color="1, 1, 1, 1" planeobj="0xE804CF51">
+      <planeobj id="0xE804CF51" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 60, 32" />
+    </style_plane>
+    <style_plane id="0xFB460A3C" color="1, 1, 1, 1" planeobj="0xA4F38816">
+      <planeobj id="0xA4F38816" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.00235999, 1, 1.00236" />
+    </style_plane>
+    <style_plane id="0xBFD217B9" color="1, 1, 1, 1" />
+    <style_button id="0x6DE79B0F" color="1, 1, 1, 1" bg_obj="0x9769AF8A" glow_obj="0x7B10ADC9">
+      <planeobj id="0x9769AF8A" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0x7B10ADC9" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x44AC95CE" />
+    </style_button>
+    <style_button id="0xE944A7E3" color="1, 1, 1, 1" bg_obj="0x8E6F6918" glow_obj="0x1E07C8B3">
+      <planeobj id="0x8E6F6918" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0x1E07C8B3" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x44AC95CE" />
+    </style_button>
+    <style_text id="0x4821B663" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x8D6806E3" top_margin="0">
+      <textobj id="0x8D6806E3" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0xCB5CAE8B" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0xF51AB51F" top_margin="0">
+      <textobj id="0xF51AB51F" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="0" font_color="0.196078, 0.196078, 0.196078, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="1" shadow_color="0.12549, 0.12549, 0.12549, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0xD48FD120" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0xBB01541D" top_margin="0">
+      <textobj id="0xBB01541D" align_x="0" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="0" ellipsis="0" emboss="0" font_color="0.196078, 0.196078, 0.196078, 1" font_size="26" line_pitch="0" line_space="19" mask="0" oblique="0" shadow="1" shadow_color="0.12549, 0.12549, 0.12549, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="1" />
+    </style_text>
+    <style_plane id="0xB2FCCFE6" color="1, 1, 1, 0.5" planeobj="0x802E81F3">
+      <planeobj id="0x802E81F3" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0.371007, 1.73438, 0.628993" />
+    </style_plane>
+    <style_plane id="0x291C86FD" color="1, 1, 1, 0.5" planeobj="0xB92DE85B">
+      <planeobj id="0xB92DE85B" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0.066691, 1, 0.933309" />
+    </style_plane>
+    <style_plane id="0xA99579B3" color="1, 1, 1, 0.5" planeobj="0xB2B638D5">
+      <planeobj id="0xB2B638D5" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 0.544776, 1" />
+    </style_plane>
+    <style_plane id="0xC6B2DE0D" color="0, 0, 0, 0" />
+    <style_plane id="0x8CA9A2BF" color="1, 1, 1, 1" planeobj="0x4B3C4640">
+      <planeobj id="0x4B3C4640" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+    </style_plane>
+    <style_plane id="0xF2332070" color="1, 1, 1, 1" planeobj="0xF9D65E49">
+      <planeobj id="0xF9D65E49" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x63815D62" />
+    </style_plane>
+    <style_button id="0x87C09A6F" color="1, 1, 1, 1" bg_obj="0x368470C4" glow_obj="0x755C09AA">
+      <planeobj id="0x368470C4" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0x755C09AA" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xFC6A49B3" />
+    </style_button>
+    <style_button id="0xFAE668E1" color="1, 1, 1, 1" bg_obj="0x955F2126" glow_obj="0xFD424678">
+      <planeobj id="0x955F2126" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0xFD424678" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xFC6A49B3" />
+    </style_button>
+    <style_text id="0x8E1A4D1F" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x1C6A7E2E" top_margin="0">
+      <textobj id="0x1C6A7E2E" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0xA7C8C5E9" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x7B0ACC98" top_margin="0">
+      <textobj id="0x7B0ACC98" align_x="0" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="0" ellipsis="0" emboss="0" font_color="0.196078, 0.196078, 0.196078, 1" font_size="26" line_pitch="0" line_space="19" mask="0" oblique="0" shadow="1" shadow_color="0.376471, 0.376471, 0.376471, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="1" />
+    </style_text>
+    <style_plane id="0x1F4B63E3" color="1, 1, 1, 0.5" planeobj="0x8F8A72DC">
+      <planeobj id="0x8F8A72DC" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1.73438, 1" />
+    </style_plane>
+    <style_plane id="0x4A94A94B" color="1, 1, 1, 0.5" planeobj="0x274E9F2A">
+      <planeobj id="0x274E9F2A" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0.149107, 1, 0.850893" />
+    </style_plane>
+    <style_plane id="0xBED9D4EC" color="1, 1, 1, 0.5" planeobj="0xE0367601">
+      <planeobj id="0xE0367601" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0.093333, 1, 0.906667" />
+    </style_plane>
+    <style_plane id="0xBD59A054" color="1, 1, 1, 0.5" planeobj="0xF819D5B2">
+      <planeobj id="0xF819D5B2" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0.411607, 1, 0.588393" />
+    </style_plane>
+    <style_plane id="0x64496E6E" color="0, 0, 0, 0" />
+    <style_plane id="0x526B84E7" color="1, 1, 1, 1" planeobj="0xF4A34A43">
+      <planeobj id="0xF4A34A43" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.00295997, 1, 1.00296" texture0="0x75111951" />
+    </style_plane>
+    <style_plane id="0x3DF1616C" color="1, 1, 1, 1" planeobj="0xF2DEE06B">
+      <planeobj id="0xF2DEE06B" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.000319958, 1, 1.00032" texture0="0xD7AC9C86" />
+    </style_plane>
+    <style_plane id="0xA9437996" color="1, 1, 1, 1" planeobj="0x5A1D1147">
+      <planeobj id="0x5A1D1147" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x394239DC" />
+    </style_plane>
+    <style_plane id="0xE124B2FC" color="1, 1, 1, 1" planeobj="0xCA263D9C">
+      <planeobj id="0xCA263D9C" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+    </style_plane>
+    <style_button id="0x07EF48F7" color="1, 1, 1, 1" bg_obj="0xA6505022" glow_obj="0xFF396C6A">
+      <planeobj id="0xA6505022" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0xFF396C6A" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x1B17ADF6" />
+    </style_button>
+    <style_button id="0x3CBDF0EA" color="1, 1, 1, 1" bg_obj="0xCA097532" glow_obj="0xAC087D1F">
+      <planeobj id="0xCA097532" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0xAC087D1F" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x1B17ADF6" />
+    </style_button>
+    <style_text id="0x00150B10" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x4464DB1B" top_margin="0">
+      <textobj id="0x4464DB1B" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0x501E9C21" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x88EE2B30" top_margin="0">
+      <textobj id="0x88EE2B30" align_x="0" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="0" ellipsis="0" emboss="0" font_color="0.196078, 0.196078, 0.196078, 1" font_size="26" line_pitch="0" line_space="19" mask="0" oblique="0" shadow="1" shadow_color="0.376471, 0.376471, 0.376471, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="1" />
+    </style_text>
+    <style_plane id="0xF081C385" color="1, 1, 1, 0.5" planeobj="0xFD9B047A">
+      <planeobj id="0xFD9B047A" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0.36, 1.73438, 0.64" />
+    </style_plane>
+    <style_plane id="0x2BFCEB1A" color="1, 1, 1, 0.5" planeobj="0x742E746E">
+      <planeobj id="0x742E746E" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 0.821212, 1" />
+    </style_plane>
+    <style_plane id="0x619B33F7" color="0, 0, 0, 0" />
+    <style_plane id="0xFD529452" color="1, 1, 1, 1" planeobj="0xB1C8FC1A">
+      <planeobj id="0xB1C8FC1A" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+    </style_plane>
+    <style_plane id="0x36FB22F2" color="1, 1, 1, 1" planeobj="0xA1771794">
+      <planeobj id="0xA1771794" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xB75F6A02" />
+    </style_plane>
+    <style_button id="0xE052C93B" color="1, 1, 1, 1" bg_obj="0x850493EF" glow_obj="0xE863A70D">
+      <planeobj id="0x850493EF" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0xE863A70D" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xE01F5CBC" />
+    </style_button>
+    <style_button id="0x76949CF7" color="1, 1, 1, 1" bg_obj="0x2AC38E9B" glow_obj="0x215ADA8B">
+      <planeobj id="0x2AC38E9B" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0x215ADA8B" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xE01F5CBC" />
+    </style_button>
+    <style_text id="0xC2D07FDE" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x6FFC4231" top_margin="0">
+      <textobj id="0x6FFC4231" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0x8641AA5C" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x0D5A35E7" top_margin="0">
+      <textobj id="0x0D5A35E7" align_x="0" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="0" ellipsis="0" emboss="0" font_color="0.196078, 0.196078, 0.196078, 1" font_size="26" line_pitch="0" line_space="19" mask="0" oblique="0" shadow="1" shadow_color="0.376471, 0.376471, 0.376471, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="1" />
+    </style_text>
+    <style_plane id="0xDAF76804" color="1, 1, 1, 0.5" planeobj="0x2A26353E">
+      <planeobj id="0x2A26353E" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.00564003, 1, 1.00564" />
+    </style_plane>
+    <style_plane id="0x8EF04F2D" color="1, 1, 1, 0.5" planeobj="0x5F9AB578">
+      <planeobj id="0x5F9AB578" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.40187, 0.368421, 1.40187" />
+    </style_plane>
+    <style_plane id="0x04E86C57" color="1, 1, 1, 0.5" planeobj="0x348F0A3E">
+      <planeobj id="0x348F0A3E" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0.062417, 1, 0.937583" />
+    </style_plane>
+    <style_plane id="0xBE81390B" color="0, 0, 0, 0" />
+    <style_plane id="0x044FA561" color="1, 1, 1, 1" planeobj="0x5021C33A">
+      <planeobj id="0x5021C33A" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+    </style_plane>
+    <style_plane id="0x07D4BEDE" color="1, 1, 1, 1" planeobj="0x48F50A6B">
+      <planeobj id="0x48F50A6B" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xEEE4B225" />
+    </style_plane>
+    <style_button id="0xEEC65779" color="1, 1, 1, 1" bg_obj="0x1F2A8E7B" glow_obj="0x2C227FA7">
+      <planeobj id="0x1F2A8E7B" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0x2C227FA7" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x534776B0" />
+    </style_button>
+    <style_button id="0xD2BD94E6" color="1, 1, 1, 1" bg_obj="0xAB99133B" glow_obj="0x6D5E99D6">
+      <planeobj id="0xAB99133B" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0x6D5E99D6" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x534776B0" />
+    </style_button>
+    <style_text id="0xC6B4DD06" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x3BB0EC93" top_margin="0">
+      <textobj id="0x3BB0EC93" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0x4D664814" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x30F6E731" top_margin="0">
+      <textobj id="0x30F6E731" align_x="0" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="0" ellipsis="0" emboss="0" font_color="0.196078, 0.196078, 0.196078, 1" font_size="26" line_pitch="0" line_space="19" mask="0" oblique="0" shadow="1" shadow_color="0.376471, 0.376471, 0.376471, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="1" />
+    </style_text>
+    <style_plane id="0x03E3E400" color="1, 1, 1, 0.5" planeobj="0x2BED4DFA">
+      <planeobj id="0x2BED4DFA" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0.371007, 1.73438, 0.628993" />
+    </style_plane>
+    <style_plane id="0x46A88185" color="1, 1, 1, 0.5" planeobj="0x7DE49F8F">
+      <planeobj id="0x7DE49F8F" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 0.384211, 1" />
+    </style_plane>
+    <style_plane id="0xF8E9650B" color="0, 0, 0, 0" />
+    <style_plane id="0xA174784C" color="1, 1, 1, 1" planeobj="0x9ACE84BC">
+      <planeobj id="0x9ACE84BC" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+    </style_plane>
+    <style_plane id="0x6A4ED34E" color="1, 1, 1, 1" planeobj="0x733C6E1C">
+      <planeobj id="0x733C6E1C" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xEA0A8806" />
+    </style_plane>
+    <style_button id="0xD989AEDC" color="1, 1, 1, 1" bg_obj="0x82713DE5" glow_obj="0x404F6AAA">
+      <planeobj id="0x82713DE5" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0x404F6AAA" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xFD12101C" />
+    </style_button>
+    <style_button id="0x2EC0BED0" color="1, 1, 1, 1" bg_obj="0x9FA01E35" glow_obj="0xCD42CF16">
+      <planeobj id="0x9FA01E35" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0xCD42CF16" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xFD12101C" />
+    </style_button>
+    <style_text id="0xFC288BBA" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0xC0480705" top_margin="0">
+      <textobj id="0xC0480705" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0x1633C3C2" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0xCA89DC36" top_margin="0">
+      <textobj id="0xCA89DC36" align_x="0" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="0" ellipsis="0" emboss="0" font_color="0.196078, 0.196078, 0.196078, 1" font_size="26" line_pitch="0" line_space="19" mask="0" oblique="0" shadow="1" shadow_color="0.376471, 0.376471, 0.376471, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="1" />
+    </style_text>
+    <style_plane id="0x049291F8" color="1, 1, 1, 0.5" planeobj="0x282DDB34">
+      <planeobj id="0x282DDB34" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1.03906, 1" />
+    </style_plane>
+    <style_plane id="0x729F7D5E" color="1, 1, 1, 0.5" planeobj="0x1619C1B3">
+      <planeobj id="0x1619C1B3" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.03723, 1, 1.03723" />
+    </style_plane>
+    <style_plane id="0xA35CE8BA" color="1, 1, 1, 0.5" planeobj="0x13E1DB17">
+      <planeobj id="0x13E1DB17" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.01214, 1, 1.01214" />
+    </style_plane>
+    <style_plane id="0x904E09E3" color="1, 1, 1, 0.5" planeobj="0x0D773F6A">
+      <planeobj id="0x0D773F6A" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1.07813, 1" />
+    </style_plane>
+    <style_plane id="0x947FEE1A" color="0, 0, 0, 0" />
+    <style_plane id="0x88525D4A" color="1, 1, 1, 1" planeobj="0x99496D77">
+      <planeobj id="0x99496D77" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0.00335699, 1, 0.996643" texture0="0x5E4E50BB" />
+    </style_plane>
+    <style_plane id="0x8ADA1772" color="1, 1, 1, 1" planeobj="0xCDA244CB">
+      <planeobj id="0xCDA244CB" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0.000120997, 1, 0.999879" texture0="0x6D51FFAB" />
+    </style_plane>
+    <style_plane id="0xDF96ADB1" color="1, 1, 1, 1" planeobj="0x2B695DC1">
+      <planeobj id="0x2B695DC1" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x40146AF3" />
+    </style_plane>
+    <style_plane id="0x25D7FED9" color="1, 1, 1, 1" planeobj="0xA6984FF8">
+      <planeobj id="0xA6984FF8" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+    </style_plane>
+    <style_button id="0xCE06D2AC" color="1, 1, 1, 1" bg_obj="0x54AF8AD4" glow_obj="0x7BD9F77F">
+      <planeobj id="0x54AF8AD4" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0x7BD9F77F" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x8FB209C9" />
+    </style_button>
+    <style_button id="0x301DA78B" color="1, 1, 1, 1" bg_obj="0x72B6609C" glow_obj="0xE98B788D">
+      <planeobj id="0x72B6609C" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0xE98B788D" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x8FB209C9" />
+    </style_button>
+    <style_text id="0x8C818B3E" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x5C726390" top_margin="0">
+      <textobj id="0x5C726390" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0x1540CF81" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x799A9193" top_margin="0">
+      <textobj id="0x799A9193" align_x="0" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="0" ellipsis="0" emboss="0" font_color="0.196078, 0.196078, 0.196078, 1" font_size="26" line_pitch="0" line_space="19" mask="0" oblique="0" shadow="1" shadow_color="0.376471, 0.376471, 0.376471, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="1" />
+    </style_text>
+    <style_plane id="0xA9506F7A" color="1, 1, 1, 0.5" planeobj="0x6B07F7A8">
+      <planeobj id="0x6B07F7A8" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1.07813, 1" />
+    </style_plane>
+    <style_plane id="0x82BCD21E" color="1, 1, 1, 0.5" planeobj="0x79F2DD0B">
+      <planeobj id="0x79F2DD0B" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 0.753906, 1" />
+    </style_plane>
+    <style_plane id="0x7FB3AD0F" color="1, 1, 1, 0.5" planeobj="0x9F3E685C">
+      <planeobj id="0x9F3E685C" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.01109, 1, 1.01109" />
+    </style_plane>
+    <style_plane id="0x74B465C0" color="1, 1, 1, 0.5" planeobj="0x2D3C34F4">
+      <planeobj id="0x2D3C34F4" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.01229, 1, 1.01229" />
+    </style_plane>
+    <style_plane id="0x58ACD27F" color="0, 0, 0, 0" />
+    <style_plane id="0xC71648F6" color="1, 1, 1, 1" planeobj="0xD06567B8">
+      <planeobj id="0xD06567B8" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0.00515503, 1, 0.994845" texture0="0xE65C3010" />
+    </style_plane>
+    <style_plane id="0xE40032BF" color="1, 1, 1, 1" planeobj="0x77AF926A">
+      <planeobj id="0x77AF926A" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.000390053, 1, 1.00039" texture0="0x556D04DC" />
+    </style_plane>
+    <style_plane id="0x34FADA23" color="1, 1, 1, 1" planeobj="0x566D4F7E">
+      <planeobj id="0x566D4F7E" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xD498A90F" />
+    </style_plane>
+    <style_plane id="0x451396CF" color="1, 1, 1, 1" planeobj="0x07437BEB">
+      <planeobj id="0x07437BEB" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+    </style_plane>
+    <style_button id="0x2086846E" color="1, 1, 1, 1" bg_obj="0x67CE89D8" glow_obj="0xE86CA301">
+      <planeobj id="0x67CE89D8" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0xE86CA301" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x467C3E1A" />
+    </style_button>
+    <style_button id="0x17BC8FF2" color="1, 1, 1, 1" bg_obj="0xAEB7B450" glow_obj="0x5A714E20">
+      <planeobj id="0xAEB7B450" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0x5A714E20" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x467C3E1A" />
+    </style_button>
+    <style_text id="0xBE22E1A6" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x22F509C6" top_margin="0">
+      <textobj id="0x22F509C6" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0x633CDBA4" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x8A8B3C67" top_margin="0">
+      <textobj id="0x8A8B3C67" align_x="0" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="0" ellipsis="0" emboss="0" font_color="0.196078, 0.196078, 0.196078, 1" font_size="26" line_pitch="0" line_space="19" mask="0" oblique="0" shadow="1" shadow_color="0.376471, 0.376471, 0.376471, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="1" />
+    </style_text>
+    <style_plane id="0xCF8E7A34" color="1, 1, 1, 0.5" planeobj="0x5CA2AAC7">
+      <planeobj id="0x5CA2AAC7" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 0.996094, 1" />
+    </style_plane>
+    <style_plane id="0x11967B74" color="1, 1, 1, 0.5" planeobj="0xA26BDC44">
+      <planeobj id="0xA26BDC44" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 0.977345, 1" />
+    </style_plane>
+    <style_plane id="0xB012BFFC" color="1, 1, 1, 0.5" planeobj="0x316948C9">
+      <planeobj id="0x316948C9" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.00206995, 1, 1.00207" />
+    </style_plane>
+    <style_plane id="0x787219FF" color="1, 1, 1, 0.5" planeobj="0x29A6AC72">
+      <planeobj id="0x29A6AC72" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0.546667, 1.47059, 0.453333" />
+    </style_plane>
+    <style_plane id="0xC0451524" color="0, 0, 0, 0" />
+    <style_plane id="0x1780254A" color="1, 1, 1, 1" planeobj="0x9D32F3F2">
+      <planeobj id="0x9D32F3F2" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+    </style_plane>
+    <style_plane id="0xF47E10B2" color="1, 1, 1, 1" planeobj="0xB86FEDAA">
+      <planeobj id="0xB86FEDAA" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x29368CBB" />
+    </style_plane>
+    <style_button id="0xE11D9584" color="1, 1, 1, 1" bg_obj="0x67EBA1CA" glow_obj="0x0AC0C194">
+      <planeobj id="0x67EBA1CA" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0x0AC0C194" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xAEB1877D" />
+    </style_button>
+    <style_button id="0xEF391A0A" color="1, 1, 1, 1" bg_obj="0xDC9AD46D" glow_obj="0xCFA8B0F7">
+      <planeobj id="0xDC9AD46D" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0xCFA8B0F7" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xAEB1877D" />
+    </style_button>
+    <style_text id="0x2A1C903D" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x310103E4" top_margin="0">
+      <textobj id="0x310103E4" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0x79D452FB" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0xD1754131" top_margin="0">
+      <textobj id="0xD1754131" align_x="0" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="0" ellipsis="0" emboss="0" font_color="0.196078, 0.196078, 0.196078, 1" font_size="26" line_pitch="0" line_space="19" mask="0" oblique="0" shadow="1" shadow_color="0.376471, 0.376471, 0.376471, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="1" />
+    </style_text>
+    <style_plane id="0xCA7F29C8" color="1, 1, 1, 0.5" planeobj="0xB13C5D15">
+      <planeobj id="0xB13C5D15" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0.00410903, 1, 0.995891" />
+    </style_plane>
+    <style_plane id="0x2887B20E" color="1, 1, 1, 0.5" planeobj="0x055FE2DE">
+      <planeobj id="0x055FE2DE" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.03125, 0.84252, 1.03125" />
+    </style_plane>
+    <style_plane id="0x1468CC0A" color="1, 1, 1, 0.5" planeobj="0x74D86235">
+      <planeobj id="0x74D86235" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.34375, 0.0742188, 1.34375" />
+    </style_plane>
+    <style_plane id="0x248050A9" color="1, 1, 1, 0.5" planeobj="0xFFFB7F6D">
+      <planeobj id="0xFFFB7F6D" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, -0.18487, 1, 1.18487" />
+    </style_plane>
+    <style_plane id="0xA1727746" color="0, 0, 0, 0" />
+    <style_plane id="0x943F9429" color="1, 1, 1, 1" planeobj="0xE3EA5898">
+      <planeobj id="0xE3EA5898" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0x851E3A2A" />
+    </style_plane>
+    <style_plane id="0x267625DE" color="1, 1, 1, 1" planeobj="0x43424FA3">
+      <planeobj id="0x43424FA3" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 6.80089e-05, 1, 0.999932" texture0="0x505105CB" />
+    </style_plane>
+    <style_plane id="0x292EFFC4" color="1, 1, 1, 1" planeobj="0xC9C4AEC0">
+      <planeobj id="0xC9C4AEC0" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xD4E2E864" />
+    </style_plane>
+    <style_plane id="0xA7864DE9" color="1, 1, 1, 1" planeobj="0x4FE8979B">
+      <planeobj id="0x4FE8979B" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+    </style_plane>
+    <style_button id="0xEBCDADD3" color="1, 1, 1, 1" bg_obj="0x58DF6A30" glow_obj="0x5F11C09C">
+      <planeobj id="0x58DF6A30" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0x5F11C09C" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xCC9B406A" />
+    </style_button>
+    <style_button id="0x7FB9F48B" color="1, 1, 1, 1" bg_obj="0x9C4F5DB6" glow_obj="0x77985D6E">
+      <planeobj id="0x9C4F5DB6" blend="1" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" />
+      <planeobj id="0x77985D6E" blend="2" scale_mode_x="0" scale_mode_y="0" scale_value="1, 1, 1" tex_region="0, 0, 1, 1" texture0="0xCC9B406A" />
+    </style_button>
+    <style_text id="0xE0860FE6" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0x90364781" top_margin="0">
+      <textobj id="0x90364781" align_x="1" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="1" ellipsis="0" emboss="1" font_color="1, 1, 1, 1" font_size="28" line_pitch="0" line_space="0" mask="0" oblique="0" shadow="0" shadow_color="0, 0, 0, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="0" />
+    </style_text>
+    <style_text id="0x070928DB" color="1, 1, 1, 1" bottom_margin="0" left_margin="0" right_margin="0" textobj="0xC63C9628" top_margin="0">
+      <textobj id="0xC63C9628" align_x="0" align_y="1" adjust_x="0" adjust_y="0" back_color="0, 0, 0, 0" bold="0" ellipsis="0" emboss="0" font_color="0.196078, 0.196078, 0.196078, 1" font_size="26" line_pitch="0" line_space="19" mask="0" oblique="0" shadow="1" shadow_color="0.376471, 0.376471, 0.376471, 0.4" strike="0" strike_color="0, 0, 0, 0" underline="0" underline_color="0, 0, 0, 0" word_wrap="1" />
+    </style_text>
+  </styletable>
+  <texturetable>
+    <texture id="0xF932D4C9" type="texture/gim" src="texture/0xF932D4C9.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xFEDAAAFB" type="texture/gim" src="texture/0xFEDAAAFB.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x96B53165" type="texture/gim" src="texture/0x96B53165.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xB78B45F3" type="texture/gim" src="texture/0xB78B45F3.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xB50231FF" type="texture/gim" src="texture/0xB50231FF.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xF9370187" type="texture/gim" src="texture/0x96B53165.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0x37D29DC2" type="texture/gim" src="texture/0xB78B45F3.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0x636D9411" type="texture/gim" src="texture/0xB50231FF.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x0174827F" type="texture/gim" src="texture/0x0174827F.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xAFCACF18" type="texture/gim" src="texture/0x96B53165.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0x44AC95CE" type="texture/gim" src="texture/0xB78B45F3.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xB679943D" type="texture/gim" src="texture/0xF932D4C9.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xE4B39907" type="texture/gim" src="texture/0xE4B39907.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x9E3D48FE" type="texture/gim" src="texture/0x9E3D48FE.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x63815D62" type="texture/gim" src="texture/0xFEDAAAFB.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x3E62B20C" type="texture/gim" src="texture/0x3E62B20C.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x798CA102" type="texture/gim" src="texture/0x96B53165.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xFC6A49B3" type="texture/gim" src="texture/0xB78B45F3.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0x9569D78C" type="texture/gim" src="texture/0xF932D4C9.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x75111951" type="texture/gim" src="texture/0x75111951.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xD7AC9C86" type="texture/gim" src="texture/0xD7AC9C86.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x394239DC" type="texture/gim" src="texture/0xFEDAAAFB.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xA27E0984" type="texture/gim" src="texture/0x3E62B20C.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x3D1EFCEB" type="texture/gim" src="texture/0x96B53165.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0x1B17ADF6" type="texture/gim" src="texture/0xB78B45F3.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0x4F2D3634" type="texture/gim" src="texture/0xF932D4C9.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xCC54AE96" type="texture/gim" src="texture/0xCC54AE96.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x6C5F4D4B" type="texture/gim" src="texture/0x6C5F4D4B.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xB75F6A02" type="texture/gim" src="texture/0xFEDAAAFB.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xEB7F8032" type="texture/gim" src="texture/0x3E62B20C.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xE9914759" type="texture/gim" src="texture/0x96B53165.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xE01F5CBC" type="texture/gim" src="texture/0xB78B45F3.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xE9CAC0A2" type="texture/gim" src="texture/0xF932D4C9.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x5C0758F7" type="texture/gim" src="texture/0xE4B39907.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x1E3B8B68" type="texture/gim" src="texture/0x9E3D48FE.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xEEE4B225" type="texture/gim" src="texture/0xFEDAAAFB.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xB1DAAADB" type="texture/gim" src="texture/0x3E62B20C.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x6CCD0B73" type="texture/gim" src="texture/0x96B53165.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0x534776B0" type="texture/gim" src="texture/0xB78B45F3.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xB781A825" type="texture/gim" src="texture/0xF932D4C9.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xE747A8E2" type="texture/gim" src="texture/0xE4B39907.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x081F3C8A" type="texture/gim" src="texture/0x9E3D48FE.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xEA0A8806" type="texture/gim" src="texture/0xFEDAAAFB.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xD4A11EBE" type="texture/gim" src="texture/0x3E62B20C.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xFFB0A9AB" type="texture/gim" src="texture/0x96B53165.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xFD12101C" type="texture/gim" src="texture/0xB78B45F3.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xF3A403F7" type="texture/gim" src="texture/0xF932D4C9.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x5E4E50BB" type="texture/gim" src="texture/0x75111951.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x6D51FFAB" type="texture/gim" src="texture/0xD7AC9C86.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x40146AF3" type="texture/gim" src="texture/0xFEDAAAFB.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x2F1B6E5B" type="texture/gim" src="texture/0x3E62B20C.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xDE5F26EE" type="texture/gim" src="texture/0x96B53165.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0x8FB209C9" type="texture/gim" src="texture/0xB78B45F3.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xE3283017" type="texture/gim" src="texture/0xF932D4C9.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xE65C3010" type="texture/gim" src="texture/0x75111951.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x556D04DC" type="texture/gim" src="texture/0xD7AC9C86.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xD498A90F" type="texture/gim" src="texture/0xFEDAAAFB.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xC78046FE" type="texture/gim" src="texture/0x3E62B20C.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x25D0F8F8" type="texture/gim" src="texture/0x96B53165.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0x467C3E1A" type="texture/gim" src="texture/0xB78B45F3.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xA716FB6B" type="texture/gim" src="texture/0xF932D4C9.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xBD8E0DC0" type="texture/gim" src="texture/0xE4B39907.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x4A83D056" type="texture/gim" src="texture/0x9E3D48FE.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x29368CBB" type="texture/gim" src="texture/0xFEDAAAFB.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x981CFC07" type="texture/gim" src="texture/0x3E62B20C.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xE3C65F0E" type="texture/gim" src="texture/0x96B53165.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xAEB1877D" type="texture/gim" src="texture/0xB78B45F3.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xDF5E2A35" type="texture/gim" src="texture/0xF932D4C9.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x851E3A2A" type="texture/gim" src="texture/0x75111951.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x505105CB" type="texture/gim" src="texture/0xD7AC9C86.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xD4E2E864" type="texture/gim" src="texture/0xFEDAAAFB.gim" compress="on" div_mode="3x3" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xC8B4CC21" type="texture/gim" src="texture/0x3E62B20C.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x0711039D" type="texture/gim" src="texture/0x96B53165.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xCC9B406A" type="texture/gim" src="texture/0xB78B45F3.gim" compress="on" div_ratio_h="0.33333, 0.33333" div_ratio_v="0.33333, 0.33333" div_ratio_stretch="0, 0" />
+    <texture id="0xCF1F7C9F" type="texture/gim" src="texture/0xCF1F7C9F.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xDB9AA245" type="texture/gim" src="texture/0xDB9AA245.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x5AC63DCF" type="texture/gim" src="texture/0x5AC63DCF.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x4D1A298A" type="texture/gim" src="texture/0x4D1A298A.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x659AF745" type="texture/gim" src="texture/0x659AF745.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x048DC156" type="texture/gim" src="texture/0x048DC156.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xFC161E5D" type="texture/gim" src="texture/0xFC161E5D.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x2A1CB17C" type="texture/gim" src="texture/0x2A1CB17C.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xA2FF5E58" type="texture/gim" src="texture/0xA2FF5E58.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x1BAE93B2" type="texture/gim" src="texture/0x1BAE93B2.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xCFA637C0" type="texture/gim" src="texture/0xCFA637C0.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xB3C4F28B" type="texture/gim" src="texture/0xB3C4F28B.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x697FE0D6" type="texture/gim" src="texture/0x697FE0D6.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xBDE924FD" type="texture/gim" src="texture/0xBDE924FD.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0xD362A23E" type="texture/gim" src="texture/0xD362A23E.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x71C39739" type="texture/gim" src="texture/0x71C39739.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+    <texture id="0x302A23CF" type="texture/gim" src="texture/0x302A23CF.gim" compress="on" div_ratio_h="0.333333, 0.333333" div_ratio_v="0.333333, 0.333333" div_ratio_stretch="0, 0" />
+  </texturetable>
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+</resource>

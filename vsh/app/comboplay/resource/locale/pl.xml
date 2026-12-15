@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Wstecz" />
+  <string id="msg_cancel_vb" src="Anuluj" />
+  <string id="0x31F9D584" src="Funkcja Cross-Controller umożliwia granie w gry na dwóch ekranach dzięki bezprzewodowemu połączeniu tego systemu i systemu PS3™. Ta aplikacja skonfiguruje ten system do używania funkcji Cross-Controller. Postępuj zgodnie z instrukcjami na ekranie, aby pobrać wymaganą aplikację do tego systemu." />
+  <string id="msg_downloading" src="Pobieranie..." />
+  <string id="msg_error_download" src="Nie można pobrać zawartości." />
+  <string id="0x162E8F16" src="Nie można pobrać zawartości.&#xA;Nie można pobrać więcej zawartości. Poczekaj chwilę, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0x14CAE26F" src="Nie można pobrać zawartości.&#xA;Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca. Zwolnij co najmniej %1 wolnego miejsca na karcie pamięci, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="0xD86752E2" src="Nie można pobrać zawartości.&#xA;Włóż kartę pamięci, a następnie spróbuj ponownie pobrać zawartość." />
+  <string id="msg_error_occurred" src="Wystąpił błąd." />
+  <string id="msg_error_update_ps3" src="Należy zaktualizować oprogramowanie systemu PS3™." />
+  <string id="msg_following_application_installed" src="Następująca aplikacja jest już zainstalowana." />
+  <string id="msg_next" src="Dalej" />
+  <string id="0xF0C10BDE" src="Przygotowywanie do pobierania...&#xA;Czekaj." />
+  <string id="0x662418BD" src="Naciśnij przycisk PS. Po powrocie do ekranu LiveArea™ rozpocznie się instalacja aplikacji.&#xA;Aby grać z wykorzystanie funkcji Cross-Controller, wybierz zainstalowaną aplikację na ekranie głównym." />
+  <string id="0x2CB97886" src="W systemie PS3™ uruchom oprogramowanie obsługujące funkcję Cross-Controller." />
+  <string id="msg_start_vb" src="Rozpocznij" />
+  <string id="msg_system_system_software_update_required" src="Należy zaktualizować oprogramowanie tego systemu." />
+  <string id="msg_update_system_software" src="Aktualizuj oprogramowanie systemu" />
+</stringset>

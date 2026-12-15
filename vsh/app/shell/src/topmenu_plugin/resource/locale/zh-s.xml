@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x196A8882" src="此应用程序的有效期至%1。&#xA;但是若选择[立即使用]，仅能使用此应用程序%2分钟。" />
+  <string id="0x8A9C5A77" src="立即使用" />
+  <string id="0xF3FACBC8" src="此应用程序的有效期已过，无法启动。&#xA;要在PlayStation®Store查看吗？" />
+  <string id="0xD61086CD" src="已将聊天语音的输入和输出切换至[%1]。" />
+  <string id="0xD9C87BDD" src="即将关闭所有使用中的应用程序，以变更设定。&#xA;要继续吗？" />
+  <string id="msg_close_following_application" src="下列应用程序即将关闭。" />
+  <string id="0x3C7A21CB" src="关闭在线游玩，回到LiveArea™。&#xA;要继续吗？" />
+  <string id="0xE1CCB7A5" src="本内容尚未开始提供，因此无法使用。" />
+  <string id="0xE4B54869" src="本应用程序尚未开始提供，因此无法使用。" />
+  <string id="0xA963B33D" src="本内容有效期已过，因此无法使用。" />
+  <string id="0xE3A39BE7" src="本应用程序的有效期限已过，因此无法使用。" />
+  <string id="msg_copyright_protection_information_invalid" src="著作权保护信息不正确。" />
+  <string id="0x1395DEC6" src="此应用程序的保存数据已损坏。&#xA;要还原以下本主机自动备份的保存数据，并启动应用程序吗？" />
+  <string id="0xC0B0D24C" src="上次使用本主机时发生了问题，主机未正确关闭电源。" />
+  <string id="0x65D76F91" src="此应用程序的保存数据已损坏。&#xA;若要启动此应用程序，需先删除保存数据。若删除了保存数据，将重头开始此应用程序。&#xA;要删除保存数据吗？" />
+  <string id="0x8A82F72A" src="添加页面" />
+  <string id="0xE9848392" src="排列图标" />
+  <string id="0x4CFA990E" src="选择页面的背景" />
+  <string id="0x85A17602" src="删除应用程序" />
+  <string id="0xC0BAF022" src="使用文件夹管理应用程序" />
+  <string id="0x4FAA26B5" src="已开启编辑模式。可进行以下操作。" />
+  <string id="0x8F6E1B40" src="启动应用程序时，[分辨率]的设定将变更为[%1]。&#xA;要继续吗？&#xA;&#xA;可进入主画面选择[设定] &gt; [声音&amp; 显示器]变更此设定。" />
+  <string id="0xBB293247" src="请进入主画面选择[设定] &gt; [PlayStation™Network] &gt; [设备认证] 为本主机进行认证，再进行安装。在最新资讯列表选择此内容的最新资讯，即可安装内容。" />
+  <string id="0xFE9FF86A" src="无法认证本主机。&#xA;请稍后再试。" />
+  <string id="0x1DF465B7" src="无法启动此应用程序。&#xA;需进入[PS Store]的[下载列表]再次下载此应用程序。" />
+  <string id="0xC1223B2B" src="请进入主画面选择[设定] &gt; [PlayStation™Network] &gt; [设备认证] 为本主机进行认证，再进行安装。在最新资讯列表选择此应用程序的最新资讯，即可安装应用程序。" />
+  <string id="0x3CD248DC" src="无法启动此应用程序。&#xA;此应用程序的所有者为其它玩家。" />
+  <string id="msg_error_application_signin_required" src="若要使用此应用程序，需登陆 PlayStation™Network。" />
+  <string id="0x3367D528" src="无法还原保存数据。&#xA;&#xA;若要启动此应用程序，需先删除保存数据。若删除保存数据，需从头开始应用程序。&#xA;要删除保存数据吗？" />
+  <string id="0x33045A31" src="PS Vita卡的文件已毁损。" />
+  <string id="0x4F66B4F0" src="无法认证本主机。&#xA;您的账号已认证%1台便携设备以使用游戏内容。若要认证本主机，需先解除其他便携设备的认证。详情请参阅用户指南。" />
+  <string id="0x338DFC50" src="若要使用此PS Vita卡的应用程序，请插入存储卡。" />
+  <string id="0x77F396A2" src="无法安装。" />
+  <string id="0xC29F0C5C" src="请先关闭此应用程序，再进行安装。在最新资讯列表选择此应用程序的最新资讯，即可安装应用程序。" />
+  <string id="0xB80E5DBE" src="请进入主画面选择[设定] &gt; [PlayStation™Network] &gt; [设备认证] 为本主机进行认证，然后进行升级。可使用LiveArea™上的升级图标执行升级。" />
+  <string id="0x351AC947" src="找不到应用程序。" />
+  <string id="msg_error_no_mc" src="没有插入存储卡。" />
+  <string id="0x93B8400D" src="未插入存储卡。&#xA;您在本应用程序上的进度将不会保存。&#xA;使用应用程序中无法插入存储卡。&#xA;&#xA;仍要启动此应用程序吗？" />
+  <string id="msg_error_occurred_following_application" src="以下应用程序发生了错误。" />
+  <string id="msg_error_occurred_system_software" src="系统软件发生了错误。" />
+  <string id="0x073B4655" src="由于已设定视听者限制，因此不允许使用此应用程序。" />
+  <string id="0x0305CB59" src="由于已设定视听者限制，因此不允许使用此内容。" />
+  <string id="0x71FCAB00" src="无法认证本主机。&#xA;您的账号已认证%1台设备以使用PlayStation®Mobile。若要认证本主机，需先解除其他设备的认证。详情请参阅用户指南。" />
+  <string id="0x78D452F9" src="无法启动此应用程序。" />
+  <string id="0x33633CE3" src="因区域码的限制，无法启动本应用程序。" />
+  <string id="0x67FA8BCA" src="此应用程序若支持PlayStation®TV，请升级应用程序。" />
+  <string id="0xAD0AFA76" src="本主机无法使用此应用程序。" />
+  <string id="0xC8C5355C" src="若要启动此应用程序，需先通过互联网设定日期与时间。&#xA;请进入主画面选择[设定] &gt; [日期&amp;时间] &gt; [日期&amp;时间设定] &gt; [通过互联网进行设定] &gt; [立即设定]。" />
+  <string id="0xED1F4838" src="无法认证本主机。&#xA;您的账号已认证%1台便携设备以使用视频影像／音乐内容。若要认证本主机，需先解除其他便携设备的认证。详情请参阅用户指南。" />
+  <string id="msg_hint" src="提示" />
+  <string id="msg_home" src="主页" />
+  <string id="0xCEEC77B3" src="这里是主画面。主画面是启动应用程序的地方。&#xA;请轻触[Welcome Park]图标，启动应用程序吧。" />
+  <string id="0x9F7A6BF6" src="这里是主画面。主画面是启动应用程序的地方。&#xA;您可将许多应用程序放到主画面上。" />
+  <string id="0xFAA62AAC" src="您可将许多应用程序放到主画面上。&#xA;在画面上下滑碰即可翻动页面。" />
+  <string id="0x9555B330" src="这里是应用程序的LiveArea™。&#xA;若要启动应用程序，请轻触[开始]。" />
+  <string id="0x3588A3F0" src="这里是应用程序的LiveArea™。" />
+  <string id="0xE43462E7" src="若要从应用程序返回至LiveArea™，请按下PS键。" />
+  <string id="0x1B9B561F" src="若要启动应用程序，请选择[开始]。" />
+  <string id="msg_mc_full_variable_freespace" src="存储卡没有足够的空余容量。&#xA;需要至少%1以上的空余容量。" />
+  <string id="msg_need_following_application" src="需要以下应用程序。" />
+  <string id="0xE2E5C458" src="找不到此应用程序。&#xA;要前往PlayStation®Store寻找吗？" />
+  <string id="0xF427480D" src="请插入此应用程序的PS Vita卡。" />
+  <string id="0xEFD369F5" src="若要启动此应用程序，需安装PSM运行时间包。&#xA;即将安装PSM运行时间包。" />
+  <string id="0x7A7A76A2" src="PS TV" />
+  <string id="0x66A9010C" src="キャンセル" />
+  <string id="0xDC7DFB0F" src="PocketStation™がインストールされていません。&#xA;PlayStation®Storeからダウンロードしてください。" />
+  <string id="0x7C7429E5" src="PlayStation®Storeへ" />
+  <string id="0xF0C10BDE" src="正在准备下载…&#xA;请稍等。" />
+  <string id="0x4E499760" src="检测到新版本的PSM运行时间包。&#xA;将开始升级。" />
+  <string id="0xF74289A3" src="已下载PSM运行时间包的升级文件。&#xA;要关闭应用程序，并执行升级吗？" />
+  <string id="0x0F777502" src="此游戏为串流游戏服务PlayStation™Now的游戏。&#xA;请在PlayStation®Store下载[PlayStation™Now]。" />
+  <string id="0x5A15F18F" src="若要关闭应用程序，请由画面右上角滑动至左下角，将LiveArea™撕下。" />
+  <string id="0x91F58A2F" src="若要关闭应用程序，请持续按住%1键，直至LiveArea™画面剥离。" />
+  <string id="msg_report_error" src="报告此问题" />
+  <string id="msg_sign_in" src="登陆" />
+  <string id="0x6C570743" src="请再次下载追加数据。" />
+  <string id="0xFAFC464F" src="请再次下载应用程序。" />
+  <string id="0x147BBE8C" src="请升级应用程序。" />
+  <string id="0x18ADB62B" src="请再次升级应用程序。" />
+  <string id="0x6787C895" src="请升级系统软件。" />
+  <string id="0xA55FB28E" src="若要暂停应用程序并返回LiveArea™，请按下PS键。" />
+  <string id="0x922D915E" src="为了启动[PlayStation™Now]，将启用[使用本主机的按键操作]。&#xA;&#xA;此设定可稍后在主画面的[设定] &gt; [系统]变更。" />
+  <string id="0x69972FDC" src="存储卡的空余容量已降至%1以下。" />
+  <string id="0x211A328E" src="只有第一个使用应用程序的玩家才能获得奖杯。&#xA;若要获得奖杯，需先删除与此应用程序相关的所有数据，再启动应用程序。" />
+  <string id="0x5123F49E" src="只有第一个使用应用程序的玩家才能获得奖杯。&#xA;若要获得奖杯，需先将第一个使用此应用程序之玩家的Sony Entertainment Network账号关联至本主机。" />
+  <string id="0x5766D57E" src="您无法获得此应用程序的奖杯。&#xA;仍要启动此应用程序吗？" />
+  <string id="msg_update_application" src="升级应用程序" />
+  <string id="0xD7635F8F" src="请再次升级此应用程序。可使用LiveArea™上的升级图标升级应用程序。" />
+  <string id="0x8337B618" src="需升级此应用程序。&#xA;可使用LiveArea™上的升级图标升级应用程序。" />
+  <string id="0xFC441CEF" src="若要使用此功能，需先升级以下的应用程序。" />
+  <string id="0x382B7C4E" src="已下载此应用程序的升级文件。&#xA;要关闭应用程序，并执行升级吗？" />
+  <string id="0x4FFE059F" src="要现在升级吗？" />
+  <string id="msg_version_variable" src="%1版本" />
+</stringset>

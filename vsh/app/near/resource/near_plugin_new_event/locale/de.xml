@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x60E12F2C" src="Du hast %1 Spielobjekte gefunden!" />
+  <string id="0xA24CFC43" src="Du hast ein Spielobjekt gefunden!" />
+  <string id="0x256945A7" src="An mindestens einem Ort hat es bei einer Lokalen Tabelle größere Veränderungen gegeben." />
+  <string id="0x27997546" src="%1 Personen spielen in der Nähe." />
+  <string id="0xEA34CC5E" src="1 Person spielt in der Nähe." />
+  <string id="0xE5DD9EFF" src="Deine Standort-Daten wurden unter Benutzung deiner Online-ID automatisch aktualisiert." />
+  <string id="0xEA26C46B" src="Deine Standort-Daten wurden anonym automatisch aktualisiert." />
+  <string id="0x2FACB2E7" src="Automatische Aktualisierung von &quot;near&quot; ist fehlgeschlagen." />
+  <string id="0x0EA4C2BA" src="Aktualisierung von &quot;near&quot; ist fehlgeschlagen." />
+</stringset>

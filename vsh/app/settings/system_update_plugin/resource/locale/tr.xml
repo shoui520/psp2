@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Kabul Et" />
+  <string id="0x92D8479C" src="Uygulamanın yeni bir sürümü mevcut." />
+  <string id="msg_back" src="Geri" />
+  <string id="0x341316A3" src="Pil seviyesi düşük.&#xA;AC adaptörünü bağlayın ve pilin şarj edilmesini bekleyin.&#xA;&#xA;Pil seviyesi güncelleme işlemi için yeterli olduğunda güncelleme otomatik olarak başlatılacak." />
+  <string id="msg_cancel_update_conf" src="Güncelleme işlemini iptal etmek istiyor musunuz?" />
+  <string id="msg_cancel_update_conf_next_time" src="Güncelleme işlemini iptal etmek istiyor musunuz?&#xA;İptal ederseniz, bir sonraki güncellemenizde sistem indirmeye kaldığı yerden devam eder." />
+  <string id="msg_close_applications_conf" src="Sistem, kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_connect_pc_internet" src="Bilgisayarı İnternete bağlayın." />
+  <string id="0xBBBB4C20" src="PS3™ sistemini İnternete bağlayın." />
+  <string id="0xF596DFBC" src="Bu sistemi bilgisayarınıza USB kablosuyla bağlayın." />
+  <string id="msg_connect_system_ps3_usb" src="Bu sistemi PS3™ sisteminize USB kablosuyla bağlayın." />
+  <string id="0xC3906886" src="Bu sistem, mobil ağ kullanılarak bağlandı.&#xA;Büyük içerik indirmek için Wi-Fi kullanmanız önerilir." />
+  <string id="msg_copying_updatefile" src="Kopyalanıyor...&#xA;Kopyalama tamamlandığında, sistem otomatik olarak yeniden başlatılacak ve yeni sistem yazılımı kurulacak." />
+  <string id="msg_detailed_information_sce_site" src="Ayrıntılı bilgi için bölgenizin Sony Interactive Entertainment web sitesini ziyaret edin." />
+  <string id="msg_downloading_updatefile" src="İndiriliyor...&#xA;İndirme tamamlandığında, sistem otomatik olarak yeniden başlatılacak ve yeni sistem yazılımı kurulacak." />
+  <string id="0xC7E36C83" src="Pil seviyesi düşük.&#xA;AC adaptörünü bağlamanız ve güncellemeyi gerçekleştirmeden önce pili şarj etmeniz gerekir." />
+  <string id="0x33045A31" src="PS Vita kartındaki bir dosya bozuk." />
+  <string id="0x97F5C722" src="PS Vita kartına erişilemiyor." />
+  <string id="0xF1032ABE" src="PS Vita kartı doğru takılmamış.&#xA;PS Vita kartını tekrar takın." />
+  <string id="0x45CEF25C" src="PS Vita kartı takılı değil." />
+  <string id="0xACC0CCC8" src="Şu uygulamayı bilgisayara kurun." />
+  <string id="msg_error_update_failed" src="Güncelleme tamamlanamadı." />
+  <string id="msg_error_update_failed_try_again" src="Güncelleme tamamlanamadı.&#xA;Sistem otomatik olarak yeniden başlatılacak ve güncellemeyi tekrar deneyecek." />
+  <string id="msg_error_updatefile_wrong_region" src="Bu sistem yazılımı bu sistemle birlikte kullanılamaz." />
+  <string id="msg_firmware_update" src="Sabit Yazılım Güncellemesi" />
+  <string id="0x96F41016" src="PS Vita kartı çıkarıldı." />
+  <string id="msg_minutes_left_variable" src="%1 Dakika Kaldı" />
+  <string id="0x1B35862A" src="Kullanıcı sözleşmesini kabul etmezseniz, güncellemeyi gerçekleştiremezsiniz.&#xA;Güncelleme işlemini iptal etmek istiyor musunuz?" />
+  <string id="msg_new_updatefile_found" src="Sistem yazılımının yeni bir sürümü mevcut." />
+  <string id="msg_next" src="İleri" />
+  <string id="msg_not_accept" src="Kabul Etme" />
+  <string id="0x39497B68" src="%1 sürümünün ya da daha sonraki bir sürümün güncelleme dosyasını içeren bir PS Vita kartı gerekir." />
+  <string id="msg_seconds_left_variable" src="%1 Saniye Kaldı" />
+  <string id="msg_system_update" src="Sistem Güncelleme" />
+  <string id="0x435B898B" src="Cannot find the file." />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_internet" src="Update Using Internet" />
+  <string id="msg_tool_update_using_mtp" src="Update Using MTP" />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="Sistem yazılımını güncellemek istiyor musunuz?&#xA;&#xA;Kurulum sırasında sistemi kapatmayın. Yoksa sistem zarar görebilir.&#xA;Kurulum başladığında, sistem yazılımının önceki sürümüne geri dönemezsiniz." />
+  <string id="msg_update_gc" src="PS Vita Kartından Güncelle" />
+  <string id="msg_update_later_ver" src="Sistem yazılımının sonraki sürümü önceden kuruldu." />
+  <string id="msg_update_latest_ver" src="Sistem yazılımının en son sürümü önceden kuruldu." />
+  <string id="0xF68F828D" src="Mobil ağ sabit yazılımını güncellemek istiyor musunuz?" />
+  <string id="0x22CE828A" src="İndiriliyor...&#xA;İndirme tamamlandığında, sistem otomatik olarak yeniden başlatılır ve yeni sabit yazılım kurulur." />
+  <string id="msg_update_new_features" src="%1 Sürümündeki Yeni Özellikler" />
+  <string id="msg_update_pc" src="Bilgisayara Bağlanarak Güncelle" />
+  <string id="msg_update_pc_info2" src="Bu sistemi USB kablosu ve bilgisayarın ağ bağlantısını kullanarak İnternet üzerinden güncelleyin.&#xA;&#xA;Öncelikle şu uygulamayı bilgisayara kurmanız gerekir.&#xA;İçerik Yöneticisi Asistanı" />
+  <string id="msg_update_ps3" src="PS3™ Sistemine Bağlanarak Güncelle" />
+  <string id="msg_update_ps3_info2" src="Bu sistemi PS3™ sistemine USB kablosu ve PS3™ sisteminin ağ özelliğini kullanarak İnternet üzerinden güncelleyin." />
+  <string id="msg_update_updating_auto_restart" src="Sistem yazılımı kuruluyor...&#xA;Kurulum sırasında bu sistemi kapatmayın.&#xA;Kurulum tamamlandığında, sistem güncellemeyi tamamlamak için otomatik olarak yeniden başlatılır." />
+  <string id="msg_update_vb" src="Güncelle" />
+  <string id="msg_update_wifi" src="Wi-Fi Kullanarak Güncelle" />
+  <string id="msg_update_wifi_info" src="Bu sistemin ağ özelliğini (Wi-Fi) kullanarak İnternet üzerinden güncelleyin." />
+  <string id="msg_update_wifi_mn_info_jp" src="Bu sistemin ağ özelliğini (Wi-Fi/Mobil Ağ) kullanarak İnternet üzerinden güncelleyin." />
+  <string id="msg_update_wifi_mn_jp" src="Wi-Fi/Mobil Ağ Kullanarak Güncelle" />
+  <string id="0x1F1A3C4E" src="Şu güncelleme dosyası indirildi.&#xA;Sistem yazılımını bu güncelleme dosyasıyla güncellemek istiyor musunuz?" />
+  <string id="msg_version_variable" src="Sürüm %1" />
+  <string id="msg_wifi_on_conf" src="Ağ özelliklerini kullanmak için [Wi-Fi] özelliğini açmak istiyor musunuz?" />
+</stringset>

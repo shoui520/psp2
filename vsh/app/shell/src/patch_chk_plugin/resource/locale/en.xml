@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x92D8479C" src="A new version of the application is available." />
+  <string id="0x3B975349" src="A new version of the application is available.&#xA;You must go back to the LiveArea™ screen and then update the application.&#xA;You can update the application using the update icon on the LiveArea™ screen." />
+  <string id="0xA7CA1358" src="The latest version of the application is already installed." />
+  <string id="0x9DB77422" src="Downloading the application update file...&#xA;You can check the progress of the download in the notification list." />
+  <string id="0xE575FEFD" src="Continue" />
+  <string id="msg_download_vb" src="Download" />
+  <string id="0x16C20204" src="Downloading the application update file...&#xA;After the download is complete, you must go back to the LiveArea™ screen and then update the application.&#xA;You can update the application using the update icon on the LiveArea™ screen." />
+  <string id="0x162E8F16" src="Could not download.&#xA;You cannot perform any more downloads now. Please wait a while and then try to download again." />
+  <string id="0x14CAE26F" src="Could not download.&#xA;There is not enough free space on the memory card. Create at least %1 free space on the memory card, and then try to download again." />
+  <string id="0x45CEF25C" src="No PS Vita card is inserted." />
+  <string id="msg_error_no_mc" src="No memory card is inserted." />
+  <string id="0x26FCB046" src="You must quit the game you are playing to do this." />
+  <string id="msg_retry_vb" src="Retry" />
+  <string id="msg_start_vb" src="Start" />
+  <string id="0xAC710A16" src="To update this application, a system software update is required. Do you want to cancel updating the application and update the system software?" />
+  <string id="0x382B7C4E" src="The update file for this application has been downloaded.&#xA;Do you want to close the application and perform the update?" />
+  <string id="msg_update_vb" src="Update" />
+  <string id="msg_version_variable" src="Version %1" />
+</stringset>

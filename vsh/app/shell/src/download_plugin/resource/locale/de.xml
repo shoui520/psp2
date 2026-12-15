@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_content_download_conf" src="Möchtest du den Download abbrechen?" />
+  <string id="msg_cancel_download_conf" src="Möchtest du diesen Download abbrechen?" />
+  <string id="msg_close_following_application" src="Folgende Anwendung wird geschlossen." />
+  <string id="0x7F4A477F" src="Bitte rufe [Download-Liste] auf, um Herunterladen zu starten." />
+  <string id="0x79FFD62E" src="Für das Herunterladen dieses Inhalts wird eine Wi-Fi-Verbindung benötigt." />
+  <string id="msg_downloading" src="Download läuft ..." />
+  <string id="msg_downloading_notice" src="Download läuft ...&#xA;Entferne die PS Vita-Karte nicht." />
+  <string id="0xC5A15D9D" src="Herunterladen gescheitert.&#xA;Bitte stecke eine PS Vita-Karte ein und versuche das Herunterladen dann erneut." />
+  <string id="0xD09E6F9D" src="Herunterladen gescheitert.&#xA;Für das Herunterladen dieses Inhalts wird eine Wi-Fi-Verbindung benötigt." />
+  <string id="0x77F396A2" src="Installieren gescheitert." />
+  <string id="0xBD7DC5C6" src="Installieren gescheitert.&#xA;Anwendung für diese Addon-Daten nicht gefunden." />
+  <string id="0xA07D67EF" src="Installieren gescheitert.&#xA;Bitte stecke eine PS Vita-Karte ein und versuche das Herunterladen dann erneut." />
+  <string id="0xB80E5DBE" src="Bitte wähle auf dem Home-Bildschirm [Einstellungen] &gt; [PlayStation™Network] &gt; [Systemaktivierung] aus, aktiviere dieses System und aktualisiere dann die Anwendung. Die Aktualisierung der Anwendung kann mit dem Update-Symbol auf dem LiveArea™-Bildschirm durchgeführt werden." />
+  <string id="0x351AC947" src="Anwendung nicht gefunden." />
+  <string id="0x1E313DB7" src="Die folgende Anwendung wird gestartet, und die Addon-Daten werden installiert.&#xA;Möchtest du fortfahren?" />
+  <string id="0x8548139A" src="* Nach der Installation sind die Addon-Daten auch in anderen Anwendungen verfügbar, die sie verwenden." />
+  <string id="msg_installing" src="Installiert ..." />
+  <string id="msg_minutes_left_variable" src="Noch %1 Minuten" />
+  <string id="0x07EBF66D" src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" />
+  <string id="msg_psm_runtime" src="PSM-Runtime-Paket" />
+  <string id="msg_seconds_left_variable" src="Noch %1 Sekunden" />
+  <string id="0x6C570743" src="Die Addon-Daten erneut herunterladen." />
+  <string id="0x6FC5BC4A" src="Um diese Addon-Daten zu installieren, öffne bitte den LiveArea™-Bildschirm für diese Anwendung und starte dann die Anwendung." />
+  <string id="msg_system_update" src="System-Aktualisierung" />
+  <string id="msg_update_close_application_conf" src="Möchtest du die Anwendung schließen und die Aktualisierung durchführen?" />
+</stringset>

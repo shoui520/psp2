@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_device" src="Dodaj urządzenie" />
+  <string id="msg_back" src="Wstecz" />
+  <string id="msg_clear_all" src="Wyczyść wszystko" />
+  <string id="0xF32AE2F4" src="W systemie PS3™ ustaw [Ustawienia] &gt; [Ustawienia systemu] &gt; [Podłącz system PS Vita przy użyciu sieci] na [Wł.]." />
+  <string id="msg_connect_nasne" src="Connect to a nasne™ system" />
+  <string id="0xA1C0EF13" src="The nasne™ system and this system must be connected to the same local network." />
+  <string id="msg_connect_pc" src="Połącz z komputerem PC" />
+  <string id="0x7FA80BEC" src="Należy włączyć opcję [Połącz z systemem PS Vita lub PS TV poprzez sieć] w obszarze [Ustawienia połączenia sieciowego] aplikacji Asystent menedżera zawartości." />
+  <string id="0x1E7FE5F5" src="Komputer PC i ten system muszą być połączone z tą samą siecią lokalną." />
+  <string id="msg_connect_ps3" src="Połącz z systemem PS3™" />
+  <string id="0xAD17A28D" src="System PS3™ i ten system muszą zostać połączone z tą samą siecią lokalną." />
+  <string id="0xF596DFBC" src="Podłącz ten system do komputera PC za pomocą przewodu USB." />
+  <string id="msg_connect_system_ps3_usb" src="Podłącz ten system do systemu PS3™ za pomocą przewodu USB." />
+  <string id="msg_delete_devices" src="Usuń urządzenia" />
+  <string id="0xACF92773" src="Zaznaczone urządzenia zostaną usunięte." />
+  <string id="0x77A896E7" src="Zarejestrowane urządzenia" />
+  <string id="0x6E965B76" src="Wprowadź numer wyświetlany na podłączanym urządzeniu." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x23F0DAB8" src="Nie udało się nawiązać połączenia z komputerem PC." />
+  <string id="0x6EC6EF58" src="Nie można nawiązać połączenia z systemem PS3™.&#xA;Zamknij wszystkie programy uruchomione w systemie PS3™." />
+  <string id="0x3547FD1E" src="Nie można zarejestrować więcej systemów PS Vita lub PS TV w wybranym urządzeniu.&#xA;Usuń z wybranego urządzenia niepotrzebne systemy PS Vita lub PS TV i spróbuj powtórzyć rejestrację." />
+  <string id="0x3C60BCA6" src="Urządzenie jest obecnie połączone z innym systemem PS Vita lub PS TV.&#xA;Odłącz inny system PS Vita lub PS TV i spróbuj ponownie." />
+  <string id="0xA3D86968" src="If [Manual] is selected for [Media Server Settings] &gt; [Client Settings] &gt; [Register Clients] in nasne™ HOME, select [Allow] for this system under [Client Device Management]." />
+  <string id="0xE21D116C" src="Nie można zarejestrować urządzenia." />
+  <string id="0x362E6447" src="Nie można dodać więcej urządzeń." />
+  <string id="0x271A8E12" src="Nie można zarejestrować urządzenia w określonym czasie." />
+  <string id="0xFF33D064" src="Nie można zarejestrować urządzenia.&#xA;Nie wprowadzono prawidłowego numeru." />
+  <string id="0x2C8AC020" src="Wprowadzony numer jest nieprawidłowy.&#xA;Wprowadź numer ponownie." />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_next" src="Dalej" />
+  <string id="msg_online_storage" src="Dysk internetowy" />
+  <string id="msg_pc" src="Komputer PC" />
+  <string id="0xFA9B1EF3" src="Czy na komputerze PC, z którym chcesz połączyć ten system, jest już zainstalowana aplikacja Asystent menedżera zawartości?" />
+  <string id="msg_ps3" src="System PS3™" />
+  <string id="msg_register_device" src="Zarejestruj urządzenie" />
+  <string id="0x1261602B" src="Urządzenie jest zarejestrowane." />
+  <string id="0x13F923AB" src="Podłączane urządzenie musi być zarejestrowane w tym systemie." />
+  <string id="msg_register_vb" src="Zarejestruj" />
+  <string id="msg_registering" src="Rejestrowanie...&#xA;Czekaj." />
+  <string id="msg_select_device" src="Wybierz urządzenie, z którym chcesz się połączyć." />
+  <string id="0x1A651D5E" src="Wybierz metodę łączenia z urządzeniem." />
+  <string id="0x1B8B3B10" src="Zainstaluj aplikację Asystent menedżera zawartości na komputerze PC.&#xA;&#xA;Podłącz ten system do komputera przy użyciu przewodu USB i wybierz opcję [Zainstaluj aplikację Asystent menedżera zawartości], aby rozpocząć instalowanie aplikacji na komputerze PC." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="msg_usb_cable" src="Przewód USB" />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

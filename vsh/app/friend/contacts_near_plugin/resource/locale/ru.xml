@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB44F45FD" src="Совместимость!" />
+  <string id="0x2127C128" src="Ваши находки до этого момента:" />
+  <string id="0x3FCD675F" src="Количество встреч:" />
+  <string id="0xCF1A4775" src="Сила притяжения" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x95FCD201" src="Ваш сетевой идентификатор в данный момент скрыт от других пользователей. &#xA;&#xA;После опубликования сетевого идентификатора вы сможете искать игровые товары и видеть других игроков поблизости.&#xA;Сменить статус сетевого идентификатора на публичный можно на экране &quot;Настройки&quot; приложения &quot;near&quot;." />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="msg_near_km" src="км" />
+  <string id="0x6B3C9232" src="Прошлая встреча в:" />
+  <string id="0x07D242F6" src="Местоположение: %1" />
+  <string id="msg_near_mile" src="миля" />
+  <string id="msg_near_miles" src="мили" />
+  <string id="0x6F56903F" src="раз" />
+  <string id="0xABB3B545" src="Журнал игр" />
+  <string id="msg_near_recently_visited_locations" src="Недавно посещено:" />
+  <string id="0x4302EB8F" src="раз(а)" />
+</stringset>

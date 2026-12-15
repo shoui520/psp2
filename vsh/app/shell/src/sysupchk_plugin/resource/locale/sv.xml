@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xE279F399" src="Aktuell version:" />
+  <string id="msg_system_software_update_required" src="Du måste uppdatera systemprogramvaran." />
+  <string id="0x6B6BD4E3" src="Du måste uppdatera systemprogramvaran till version %1 eller senare." />
+  <string id="msg_system_system_software_update_required" src="Du måste uppdatera det här systemets systemprogramvara." />
+  <string id="msg_update_system_software" src="Uppdatera systemprogramvaran" />
+</stringset>

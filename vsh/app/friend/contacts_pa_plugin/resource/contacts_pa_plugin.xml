@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="contacts_pa_plugin" version="0.1" type="normal">
+  <pagetable>
+    <page id="0xB0D306BC">
+      <plane id="0x484E5D7D">
+        <plane id="0xE16B0438" style="0xD612F859" texture="0x18D66D2D">
+          <layout_hint pos="0, 208, 0" size="960, 64, 0" align="0, 0, 0" />
+          <text id="0x7D878398" style="title_text_style">
+            <layout_hint id="type1" pos="0, 0, 0" size="820, 0, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 2, 0" />
+          </text>
+          <text id="0xA63FD26E" style="0x7A1C80E8">
+            <layout_hint id="type1" pos="406, 4, 0" size="250, 0, 0" rot="0, 0, 0" alpha="1" align="2, 1, 0" adjust="0, 2, 0" />
+          </text>
+          <text id="0xE6626C23" style="0x7A1C80E8">
+            <layout_hint id="type1" pos="406, -18, 0" size="250, 0, 0" rot="0, 0, 0" alpha="1" align="2, 1, 0" adjust="0, 2, 0" />
+          </text>
+        </plane>
+        <button id="0x067BB882" style="button_style_close" sound="sound_button_back">
+          <layout_hint id="type1" pos="-448, 208, 0" size="46, 46, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+        </button>
+        <plane_button id="0x16741CB5" style="0xF680ECCB" sound="0x32A6785F">
+          <layout_hint id="type1" pos="444, 208, 0" size="64, 64, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+          <focus_hint focus_shape="4" focus_size="78, 78, 0" />
+        </plane_button>
+      </plane>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_text id="0x7A1C80E8" color="1, 1, 1, 1" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="2" align_y="2" font_size="16" shadow="1" text_align="0" />
+    </style_text>
+    <style_text id="0x966DFB67" color="1, 1, 1, 1" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" align_y="1" bold="0" font_size="28" shadow="1" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_plane id="0xD612F859" color="1, 1, 1, 1" planeobj="plane_obj">
+      <planeobj id="plane_obj" />
+    </style_plane>
+    <style_text id="title_text_style" color="1, 1, 1, 1" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" align_y="0" bold="1" font_size="32" shadow="1" text_align="0" />
+    </style_text>
+    <style_button id="button_style_close" bg_obj="bg_obj" glow_obj="glow_obj">
+      <planeobj id="bg_obj" texture0="_common_texture_close_button" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_close_button_glow" />
+    </style_button>
+    <style_plane_button id="0xF680ECCB" glow_obj="glow_obj" image_obj="bg_obj">
+      <planeobj id="bg_obj" texture0="0xD8146AE7" />
+      <planeobj id="glow_obj" blend="2" scale_value="1.2, 1.2" texture0="_common_texture_icon_glow" />
+    </style_plane_button>
+  </styletable>
+  <texturetable>
+    <texture id="0xD8146AE7" type="texture/gim" src="texture/0xD8146AE7.gim" compress="on" />
+    <texture id="0x18D66D2D" type="texture/gim" src="texture/0x18D66D2D.gim" compress="on" div_mode="3x3" div_ratio_h="0.49" div_ratio_v="0.33" />
+  </texturetable>
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <templatetable>
+    <template id="0x5437D393">
+      <text id="0xE14084F3" style="0x966DFB67">
+        <layout_hint pos="0, 55, 0" size="700, 0, 0" align="0, 0, 0" adjust="0, 2, 0" />
+      </text>
+    </template>
+    <template id="template_option_button" fast_open="1">
+      <corner_button id="button_option" style="_common_style_corner_bottom_right">
+        <layout_hint pos="480, -506" anchor="4, 4" />
+      </corner_button>
+    </template>
+  </templatetable>
+  <soundindextable>
+    <sound_button id="sound_button_ok" decide="_common_snd01" />
+    <sound_button id="sound_button_cancel" decide="_common_snd02" />
+    <sound_button id="sound_button_back" decide="_common_snd03" />
+    <sound_button id="0x32A6785F" decide="_common_snd01" />
+  </soundindextable>
+</resource>

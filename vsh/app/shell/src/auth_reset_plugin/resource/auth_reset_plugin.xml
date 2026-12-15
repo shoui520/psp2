@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <texturetable>
+    <texture id="tex_settings_bg" type="texture/gim" src="texture/tex_settings_bg.gim" compress="on" />
+  </texturetable>
+  <pagetable>
+    <page id="0xEBFD7CA1">
+      <plane id="0x0A97CDA2" style="style_plane_base_page">
+        <layout_hint id="0xDA39A3EE" size="960, 544" />
+        <text id="0x2A7D8034" style="style_text_description_text" label="0xAD2E8AB4">
+          <layout_hint id="0xDA39A3EE" pos="0, 146" size="780, 100" align="0, 2" />
+        </text>
+        <button id="0x22476AF5" style="_common_default_style_button" sound="_common_sound_button_enter" label="msg_ok">
+          <layout_hint pos="0, -100" size="0, 54" align="0, 1" adjust="2, 0" />
+        </button>
+        <button id="0x66C5B888" style="_common_default_style_button" sound="_common_sound_button_enter" label="msg_forgot_your_passcode">
+          <layout_hint pos="0, -200" size="0, 54" align="0, 1" adjust="2, 0" />
+        </button>
+      </plane>
+    </page>
+    <page id="0x25D731E4">
+      <plane id="0x163DB2DF" style="style_plane_base_page">
+        <layout_hint id="0xDA39A3EE" size="960, 544" />
+        <text id="0xA5A0B951" style="style_text_description_text" label="0x2EFA0C22">
+          <layout_hint id="0xDA39A3EE" pos="0, 61" size="780, 422" align="0, 0" />
+        </text>
+        <box id="0x956AFC43" style="_common_default_style_box">
+          <layout_box id="0xDA39A3EE" pos="0, -150" children_align_y="2" layout_type="2" space="40" />
+          <button id="0xF542D489" style="_common_default_style_button" sound="_common_sound_button_enter" label="msg_cancel_vb">
+            <focus_hint down_id="0xF542D489" right_id="0x09364391" up_id="0xF542D489" />
+            <layout_hint size="0, 54" align="0, 1" adjust="2, 0" />
+          </button>
+          <button id="0x09364391" style="_common_default_style_button" sound="_common_sound_button_enter" label="msg_restore_system">
+            <focus_hint down_id="0x09364391" left_id="0xF542D489" up_id="0x09364391" />
+            <layout_hint size="0, 54" align="0, 1" adjust="2, 0" />
+          </button>
+        </box>
+      </plane>
+    </page>
+    <page id="0xC1A0CA5C">
+      <plane id="0x87D03A3D" style="style_plane_base_page">
+        <layout_hint id="0xDA39A3EE" size="960, 544" />
+        <text id="0xA7661EB4" style="style_text_description_text" label="msg_restoring_notice">
+          <layout_hint id="0xDA39A3EE" pos="0, 0" size="780, 100" align="0, 0" />
+        </text>
+      </plane>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane id="style_plane_base_page" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="tex_settings_bg" />
+    </style_plane>
+    <style_text id="style_text_description_text" left_margin="10" right_margin="10" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" align_y="1" bold="1" ellipsis="0" font_size="28" word_wrap="1" />
+    </style_text>
+  </styletable>
+  <templatetable />
+</resource>

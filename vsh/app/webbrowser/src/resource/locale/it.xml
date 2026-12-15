@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_bookmark" src="Aggiungi segnalibro" />
+  <string id="msg_address" src="Indirizzo" />
+  <string id="0xEDE61DC4" src="Tocca qui per inserire un indirizzo" />
+  <string id="0x1E9EDA3C" src="Seleziona qui per inserire un indirizzo" />
+  <string id="msg_allow_cookie" src="Consenti cookie" />
+  <string id="msg_back" src="Indietro" />
+  <string id="msg_bookmarks" src="Segnalibri" />
+  <string id="0x87001029" src="Chiudi tutte le finestre" />
+  <string id="0xA012D3A5" src="Tutte le finestre saranno chiuse." />
+  <string id="msg_clear_cache" src="Cancella cache" />
+  <string id="msg_clear_cache_conf" src="La memoria della cache sarà cancellata." />
+  <string id="msg_clear_history" src="Cancella cronologia" />
+  <string id="msg_clear_history_conf" src="Il contenuto della cronologia sarà cancellato." />
+  <string id="msg_clear_search_history" src="Cancella cronologia delle ricerche" />
+  <string id="msg_clear_search_history_conf" src="La cronologia delle ricerche sarà cancellata." />
+  <string id="0xE575FEFD" src="Continua" />
+  <string id="msg_create_folder" src="Crea cartella" />
+  <string id="0x548E79E8" src="I segnalibri selezionati saranno eliminati." />
+  <string id="msg_delete_cookies" src="Elimina cookie" />
+  <string id="msg_delete_cookies_conf" src="Tutti i cookie saranno eliminati." />
+  <string id="msg_edit_vb" src="Modifica" />
+  <string id="msg_enable_flash_player" src="Abilita Flash® Player" />
+  <string id="msg_enable_javascript" src="Abilita JavaScript" />
+  <string id="0x49A4C525" src="Impossibile aggiungere altri segnaposto." />
+  <string id="0x9C88E2D7" src="Impossibile cancellare la cronologia." />
+  <string id="0x1FB564E1" src="Impossibile creare altre cartelle." />
+  <string id="0x70D19287" src="Impossibile eliminare dei segnaposto." />
+  <string id="msg_error_display_page" src="Impossibile visualizzare la pagina." />
+  <string id="0x526227F6" src="Impossibile visualizzare la pagina.&#xA;Per visualizzare la pagina, prova a chiudere la seguente applicazione." />
+  <string id="msg_error_save" src="Impossibile salvare." />
+  <string id="msg_history" src="Cronologia" />
+  <string id="msg_location" src="Posizione" />
+  <string id="msg_name" src="Nome" />
+  <string id="0x46D592C4" src="Se chiudi e riavvii l'applicazione, l'impostazione sarà modificata." />
+  <string id="0xB8AD56AB" src="Non ci sono segnalibri." />
+  <string id="msg_no_history" src="Nessuna cronologia." />
+  <string id="msg_open_in_new_window" src="Apri in una nuova finestra" />
+  <string id="msg_open_vb" src="Apri" />
+  <string id="msg_pc_security" src="Sicurezza" />
+  <string id="msg_save_image" src="Salva immagine" />
+  <string id="msg_search" src="Cerca" />
+  <string id="0x463731D1" src="In uso" />
+  <string id="msg_settings" src="Impostazioni" />
+  <string id="msg_share_on_twitter" src="Condividi su Twitter" />
+  <string id="msg_sort" src="Ordina" />
+  <string id="msg_start_vb" src="Avvia" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_use_pointer" src="Usa puntatore" />
+  <string id="0xB4A12CEE" src="Se premi il tasto L o R mentre tocchi lo schermo, viene visualizzato un puntatore sotto il dito. Sollevando il dito dallo schermo, viene selezionata la posizione sotto al puntatore." />
+  <string id="msg_use_rear_touch_pad" src="Usa touch pad posteriore" />
+  <string id="msg_window" src="Finestra" />
+</stringset>

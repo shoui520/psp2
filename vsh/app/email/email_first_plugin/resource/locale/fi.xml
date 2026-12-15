@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB03CB216" src="Poistetaan vioittuneita tietoja sähköpostisovelluksen tietokannasta..." />
+  <string id="msg_email" src="Sähköposti" />
+  <string id="0x1889AD91" src="Sähköpostisovelluksen tietokannan alustus on suoritettu.&#xA;&#xA;Haluatko poistaa yhteystietoluettelon?" />
+  <string id="0x1A959A70" src="Sähköpostisovelluksen tietokanta on vioittunut.&#xA;Haluatko alustaa tietokannan?" />
+  <string id="0x5197ACEA" src="Tarvitset muistikortin tämän sovelluksen käyttämiseksi." />
+  <string id="0x80E88F53" src="Alusta sähköpostisovelluksen tietokanta" />
+  <string id="0xC016CC1B" src="Sähköpostisovelluksen tietokantaa alustetaan...&#xA;Älä poista muistikorttia tai sammuta järjestelmää." />
+  <string id="0xE27EAA78" src="PS Vita -järjestelmään syötetty muistikortti sisältää toisen PS TV -järjestelmän sähköpostisovelluksen tietokannan.&#xA;Käyttääksesi [Sähköposti] tällä muistikortilla sinun on alustettava tämän muistikortin sähköpostisovelluksen tietokanta.&#xA;Haluatko alustaa tietokannan?" />
+  <string id="0x10CBBDE6" src="Käyttääksesi [Sähköposti] tällä muistikortilla sinun on alustettava tälle muistikortille tallennettu sähköpostisovelluksen tietokanta." />
+  <string id="msg_mc_full" src="Muistikortilla ei ole tarpeeksi vapaata tilaa." />
+  <string id="msg_minutes_left_variable" src="%1 minuuttia jäljellä" />
+  <string id="0x9BBC0F9E" src="Tietokanta on rakennettava uudelleen.&#xA;Tietokannan uudelleenrakennus voi kestää hetken." />
+  <string id="0xF0D8EAA1" src="Sulje ja käynnistä sovellus uudelleen." />
+  <string id="0x89C2D46C" src="Alusta sähköpostisovelluksen tietokanta." />
+  <string id="msg_seconds_left_variable" src="%1 sekuntia jäljellä" />
+</stringset>

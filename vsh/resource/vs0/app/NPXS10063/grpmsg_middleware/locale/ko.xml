@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="%1님이 초대했습니다." id="msg_invitaion_received" />
-  <string src="[메시지]는 PlayStation™Network를 이용하는 플레이어 간에 메시지를 송수신할 수 있는 애플리케이션입니다.&#xA;메시지를 자동으로 수신하시려면 [설정]에서 수신 간격을 15 분~1 시간으로 설정해 주십시오." id="0xF38729BE" />
-  <string src="[메시지]를 사용할 수 있게 되었습니다" id="0x81FD65CE" />
-  <string src="새 메시지가 있습니다." id="msg_notification_new_message" />
-  <string src="%1님이 파티에 초대했습니다." id="msg_party_invitaion_received" />
-  <string src="본 기기" id="msg_this_system" />
-</stringset>

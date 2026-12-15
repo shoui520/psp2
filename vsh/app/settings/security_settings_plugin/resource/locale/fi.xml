@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_change_passcode" src="Vaihda salakoodi" />
+  <string id="msg_pc_security" src="Tietoturva" />
+  <string id="msg_require_passcode_unlock" src="Vahvista salakoodi poistaessasi lukitusta" />
+  <string id="msg_screen_lock_passcode" src="Näytön lukitus" />
+</stringset>

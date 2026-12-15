@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x12D2FCCA" src="Włącz mikrofon.&#xA;Naciśnij i przytrzymaj przycisk PS do momentu wyświetlenia menu podręcznego, a następnie sprawdź, czy opcja [Wyłącz mikrofon] jest wyłączona.&#xA;Przestań też korzystać z funkcji mikrofonu w innych aplikacjach." />
+  <string id="0x9E608CE0" src="Mikrofon jest wyłączony.&#xA;Aby użyć mikrofonu, naciśnij i przytrzymaj przycisk PS do momentu wyświetlenia menu podręcznego, a następnie sprawdź, czy opcja [Wyłącz mikrofon] jest wyłączona.&#xA;Przestań też korzystać z funkcji mikrofonu w innych aplikacjach." />
+  <string id="0x3B975349" src="Dostępna jest nowa wersja aplikacji.&#xA;Należy wrócić do ekranu LiveArea™, a następnie aktualizować aplikację.&#xA;Aplikację można zaktualizować, korzystając z ikony aktualizacji dostępnej na ekranie LiveArea™." />
+  <string id="0xB639F7A7" src="Odsuń się od źródła zakłóceń lub skoryguj kompas, przenosząc ten system tak jak pokazano poniżej." />
+  <string id="0x16C20204" src="Pobieranie pliku aktualizacji aplikacji...&#xA;Po zakończeniu pobierania należy wrócić do ekranu LiveArea™, a następnie aktualizować aplikację.&#xA;Aplikację można zaktualizować, korzystając z ikony aktualizacji dostępnej na ekranie LiveArea™." />
+  <string id="0x168C16F5" src="Nie można kontynuować używania aplikacji.&#xA;Nie włożono karty pamięci." />
+  <string id="0x5C2163B5" src="Nie można zdobyć trofeów.&#xA;W tej aplikacji nie ma możliwości uzyskania trofeów." />
+  <string id="msg_error_no_mc" src="Nie włożono karty pamięci." />
+  <string id="msg_error_no_microphone" src="Nie podłączono mikrofonu." />
+  <string id="0x1F2B913E" src="Nie można uzyskać danych lokalizacji.&#xA;Podłącz ten system do Internetu, a następnie wybierz opcję [Spróbuj ponownie].&#xA;&#xA;Nie można uzyskać danych lokalizacji w obszarach bez usług lokalizacji Wi-Fi." />
+  <string id="0xA249FC93" src="Nie można uzyskać danych lokalizacji.&#xA;Podłącz ten system do Internetu lub wyjdź na zewnątrz, gdzie zakłócenia będą minimalne, a następnie wybierz opcję [Spróbuj ponownie].&#xA;Uzyskanie danych lokalizacji bez połączenia internetowego może zająć kilka minut." />
+  <string id="0x8C381E9E" src="Nie można uzyskać danych lokalizacji.&#xA;Należy podłączyć ten system do Internetu lub wyjść na zewnątrz, gdzie zakłócenia będą minimalne.&#xA;Uzyskanie danych lokalizacji bez połączenia internetowego może zająć kilka minut." />
+  <string id="0xA7BB34D9" src="Nie można uzyskać danych lokalizacji.&#xA;Należy podłączyć ten system do Internetu.&#xA;&#xA;Nie można uzyskać danych lokalizacji w obszarach bez usług lokalizacji Wi-Fi." />
+  <string id="msg_error_save_content_db_over" src="Nie można zapisać więcej elementów zawartości w obszarze [%1]." />
+  <string id="0xF9106F83" src="Nie można zapisać pliku.&#xA;Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca. Aby zapisać postęp w aplikacji, należy uzyskać co najmniej %1 wolnego miejsca.&#xA;&#xA;Aby uzyskać wolne miejsce, naciśnij przycisk PS w celu wstrzymania działania tej aplikacji, a następnie usuń inne aplikacje lub zawartość." />
+  <string id="0x1AC16F95" src="Nie można wykonać tej operacji.&#xA;Nie włożono karty pamięci." />
+  <string id="0x7EBE715A" src="Aby uzyskać dane lokalizacji, należy przejść do ekranu głównego i wybrać opcje [Ustawienia] &gt; [Sieć] &gt; [Ustawienia sieci Wi-Fi], a następnie włączyć opcję [Wi-Fi]." />
+  <string id="0xBCCBBDC5" src="Aby uzyskać dane lokalizacji, przejdź do ekranu głównego, wybierz opcje [Ustawienia] &gt; [Sieć] &gt; [Ustawienia sieci Wi-Fi], włącz opcję [Wi-Fi], a następnie wybierz opcję [Spróbuj ponownie]." />
+  <string id="msg_mc_full" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca." />
+  <string id="0x5BCB9248" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca.&#xA;Aby kontynuować korzystanie z tej aplikacji, należy uzyskać co najmniej %1 wolnego miejsca.&#xA;&#xA;Naciśnij przycisk PS, aby wstrzymać działanie tej aplikacji, a następnie usuń inne aplikacje lub zawartość." />
+  <string id="0x6EBE5C6E" src="Funkcje sieciowe tej aplikacji są tymczasowo niedostępne.&#xA;&#xA;Zgodnie z planem zostaną udostępnione ponownie do tej daty:" />
+  <string id="msg_network_feature_suspended_short" src="Funkcje sieciowe tej aplikacji są tymczasowo niedostępne." />
+  <string id="msg_obtaining_location_data" src="Uzyskiwanie danych lokalizacji...&#xA;Czekaj." />
+  <string id="msg_photos" src="Zdjęcia" />
+  <string id="msg_retry_vb" src="Spróbuj ponownie" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="W przypadku konta użytkownika nie jest dozwolone użycie funkcji czatu i przesyłania wiadomości w aplikacji." />
+  <string id="0x8F07A8DC" src="Ze względu na ograniczenia wiekowe nie możesz używać funkcji sieci PlayStation™Network w tej aplikacji." />
+  <string id="0xE0B62D22" src="Zawartość nie jest jeszcze dostępna." />
+</stringset>

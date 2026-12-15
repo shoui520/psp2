@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xF0AAFC73" src="Forklar problemet (valgfritt)" />
+  <string id="0x90AB7CD7" src="Sony Interactive Entertainment (&quot;SIE&quot;) ønsker å innhente en rapport om programvareproblemet som oppstod på dette systemet.&#xA;Rapporten vil inneholde informasjon om din bruk av systemet så vel som informasjon om maskinvaren og programvaren. Den kan også inneholde personlige opplysninger, som for eksempel Sony Entertainment Network-kontoopplysninger, innhold som er lagret på dette systemet og e-postadressen din, dersom disse opplysningene ble brukt på systemet da problemet oppstod.&#xA;Rapporten vil bare bli brukt av SIE og av utvikleren av den programvaren som var i bruk, for å forbedre kvaliteten på produkter og tjenester." />
+  <string id="0x1DECDF47" src="Hvis du vil rapportere dette problemet til Sony Interactive Entertainment, må du lese følgende informasjon nøye og deretter velge [OK]." />
+  <string id="0xFD98F2D1" src="Vil du rapportere dette problemet til Sony Interactive Entertainment?" />
+  <string id="msg_error_occurred_following_application" src="Det har oppstått en feil i det følgende programmet." />
+  <string id="msg_error_occurred_system_software" src="Det har oppstått en feil i systemprogramvaren." />
+  <string id="msg_minutes_left_variable" src="%1 minutter gjenstår" />
+  <string id="msg_report_error" src="Rapporter dette problemet" />
+  <string id="0xBC4F1D39" src="Rapporten har blitt sendt.&#xA;Takk for samarbeidet." />
+  <string id="msg_seconds_left_variable" src="%1 sekunder gjenstår" />
+</stringset>

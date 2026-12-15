@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x5BD44424" src="Ajustes de download automático de produtos" />
+  <string id="0x0976BE9D" src="O ajuste de Lançamento Automático está desativado. Você pode ativar esse ajuste na opção de Ajustes na tela do título." />
+  <string id="0x235C0A95" src="Escolha os jogos nos quais você não quer compartilhar informações." />
+  <string id="0xF8FB90F7" src="Unidade de distância" />
+  <string id="0x03364294" src="Ajustes de produtos" />
+  <string id="msg_near_loading_map" src="Carregando mapa..." />
+  <string id="0x0D3EB8F0" src="Se você ativar essa opção, o &quot;near&quot; obterá seus dados de localização automaticamente em intervalos regulares. O &quot;near&quot; obterá sua localização mesmo quando não estiver sendo executado. Será feito o upload dos dados de localização obtidos quando você fizer a próxima atualização." />
+  <string id="0xCD672D3E" src="Se você compartilhar sua ID Online, informações como sua localização e os jogos que já concluiu serão compartilhadas com outros jogadores. Você também pode encontrar Amigos que estão perto de você e trocar produtos com outros jogadores. Você pode escolher as informações que não deseja compartilhar em [Jogos Particulares] e em [Áreas Privadas].&#xA;Se você desativar esse ajuste, informações como seus dados de localização e os jogos que já concluiu serão enviadas ao servidor, mas sua ID Online não será compartilhada." />
+  <string id="0x1538D3C7" src="Reativa o tutorial em todas as telas novamente." />
+  <string id="0x88F290A1" src="Se esta configuração estiver habilitada, você só poderá descobrir produtos para os jogos que jogou. &#xA;Você não poderá mais descobrir produtos para jogos que ainda não jogou." />
+  <string id="0x0AED6CB1" src="Mostrar o tutorial novamente" />
+  <string id="0xED3F8418" src="Descubra apenas produtos para jogos que você jogou." />
+  <string id="0xE17AA1A5" src="Se você excluir todos os dados do &quot;near&quot;, os produtos que descobriu, os dados de pessoas que encontrou e os dados do quadro serão excluídos." />
+  <string id="0x78AC1514" src="Excluir todos os dados do &quot;near&quot;" />
+  <string id="0x09FE0899" src="Escolha os títulos para os quais você deseja habilitar o download automático de produtos." />
+  <string id="0x6B897273" src="Ocorreu um erro enquanto o tutorial estava sendo reativado. " />
+  <string id="0x9C457994" src="O tutorial foi reativado. " />
+  <string id="0x6E40B6FA" src="Permitir que o &quot;near&quot; use seus dados de localização" />
+  <string id="0x281682EC" src="Permitir que o sistema PS Vita use seus dados de localização" />
+</stringset>

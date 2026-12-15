@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Ayuda" />
+  <string id="msg_near_check_mark" src="Marca de verificación" />
+  <string id="0xF94F303E" src="Exclamación" />
+  <string id="0x3F4EEDC6" src="Tabla de amigos" />
+  <string id="msg_near_game_icon" src="Icono del juego" />
+  <string id="msg_near_heart_mark" src="Corazón" />
+  <string id="0x94F8FAC5" src="Se muestra al lado de los juegos que tienes." />
+  <string id="0x8E508330" src="Se muestra al lado de los juegos que has descubierto por primera vez." />
+  <string id="0xDD88C089" src="Una tabla que muestra a qué juegan tus amigos." />
+  <string id="0x79CB3FA4" src="Toca para ver la pantalla de Voz de los jugadores." />
+  <string id="0x6191C5C1" src="Se muestra al lado de juegos con Enganche alto." />
+  <string id="0xFEA5A8E2" src="Una tabla que muestra a qué juegos se juega en las ubicaciones que muestra la pantalla del Radar de paseo." />
+  <string id="0xD858E0CD" src="Toca para ver un listado de los amigos que están jugando ahora a ese juego." />
+  <string id="0xA7536C22" src="Una tabla que muestra a qué juegos se jugaba en las ubicaciones en las que has estado." />
+  <string id="0x41997C70" src="Toca para ordenar los juegos según el Enganche." />
+  <string id="0x8184DBD5" src="Toca para ordenar los juegos según el número de jugadores." />
+  <string id="0x2E76C2BC" src="Toca para ordenar los juegos según el número de amigos que juegan." />
+  <string id="0x4E1BE289" src="Se muestra al lado de juegos en los que el número de jugadores ha aumentado drásticamente." />
+  <string id="0x3F408157" src="Se muestra al lado de juegos que han subido en la clasificación." />
+  <string id="0x0F0966E7" src="Amigos jugando" />
+  <string id="msg_near_sort_by_buzz_rating" src="Ordenar por Enganche" />
+  <string id="0xB600331C" src="Ordenar por popularidad" />
+  <string id="0xA8555522" src="Ordenar por número de amigos jugando" />
+  <string id="0x7DED3C32" src="Tabla local" />
+  <string id="0x23E569EF" src="Tabla de paseo" />
+  <string id="0x243F4F8D" src="Marca &quot;Arriba&quot;" />
+</stringset>

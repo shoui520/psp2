@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <texturetable>
+    <texture id="tex_new" type="texture/gim" src="texture/tex_new.gim" compress="on" />
+    <texture id="tex_title_bar" type="texture/gim" src="texture/tex_title_bar.gim" compress="on" div_mode="3x3" div_ratio_h="0.47" div_ratio_v="0.33" />
+    <texture id="tex_new_indicator" type="texture/gim" src="texture/tex_new_indicator.gim" compress="on" margin_h="30, 0" margin_v="0, 32" />
+    <texture id="tex_psm_runtime" type="texture/png" src="texture/tex_psm_runtime.png" />
+    <texture id="tex_PSF_tm" type="texture/gim" src="texture/tex_PSF_tm.gim" compress="on" />
+    <texture id="tex_PS4_tm" type="texture/gim" src="texture/tex_PS4_tm.gim" compress="on" />
+    <texture id="tex_PS3_tm" type="texture/gim" src="texture/tex_PS3_tm.gim" compress="on" />
+    <texture id="tex_PS_Vita_tm" type="texture/gim" src="texture/tex_PS_Vita_tm.gim" compress="on" />
+    <texture id="tex_PSP_tm" type="texture/gim" src="texture/tex_PSP_tm.gim" compress="on" />
+    <texture id="tex_PSN_tm" type="texture/gim" src="texture/tex_PSN_tm.gim" compress="on" />
+    <texture id="tex_access_netfront_r" type="texture/gim" src="texture/tex_access_netfront_r.gim" compress="on" />
+    <texture id="tex_access_netfront_tm" type="texture/gim" src="texture/tex_access_netfront_tm.gim" compress="on" />
+    <texture id="tex_Asiasoft" type="texture/gim" src="texture/tex_Asiasoft.gim" compress="on" />
+    <texture id="tex_Fontworks" type="texture/gim" src="texture/tex_Fontworks.gim" compress="on" />
+    <texture id="0xEEB5CE84" type="texture/gim" src="texture/0xEEB5CE84.gim" compress="on" />
+    <texture id="tex_iWnn" type="texture/gim" src="texture/tex_iWnn.gim" compress="on" />
+    <texture id="tex_qualcomm" type="texture/gim" src="texture/tex_qualcomm.gim" compress="on" />
+    <texture id="tex_RSA" type="texture/gim" src="texture/tex_RSA.gim" compress="on" />
+    <texture id="tex_app_icon" type="texture/gim" src="texture/tex_app_icon.gim" compress="on" />
+    <texture id="tex_parental_lock_icon" type="texture/gim" src="texture/tex_parental_lock_icon.gim" compress="on" />
+    <texture id="tex_refresh" type="texture/gim" src="texture/tex_refresh.gim" compress="on" />
+    <texture id="tex_notice_line" type="texture/gim" src="texture/tex_notice_line.gim" compress="on" div_mode="3x3" div_ratio_h="0.49" margin_h="1" margin_v="1" />
+    <texture id="tex_updater" type="texture/gim" src="texture/tex_updater.gim" compress="on" />
+    <texture id="0x5D38829E" type="texture/gim" src="texture/0x5D38829E.gim" compress="on" />
+    <texture id="0x5B04453F" type="texture/gim" src="texture/0x5B04453F.gim" compress="on" div_mode="3x3" div_ratio_h="0.49" margin_h="1" margin_v="1" />
+  </texturetable>
+  <templatetable>
+    <template id="0x333B4A9D">
+      <plane id="error_new" style="_common_default_style_plane">
+        <layout_hint id="0xDA39A3EE" pos="-362, 0" size="44, 44" align="0, 0" adjust="0, 0" />
+      </plane>
+      <text id="error_code" style="0x44638DAA">
+        <layout_hint id="0xDA39A3EE" pos="-330, 13" size="0, 0" align="1, 4" adjust="2, 2" />
+      </text>
+      <text id="error_date" style="0xE935A098">
+        <layout_hint id="0xDA39A3EE" pos="330, 13" size="0, 0" align="2, 4" adjust="2, 2" />
+      </text>
+      <text id="error_msg" style="0xE935A098">
+        <layout_hint id="0xDA39A3EE" pos="-330, -16" size="660, 0" align="1, 4" adjust="0, 2" />
+      </text>
+    </template>
+    <template id="0xE572EED0" fast_open="1">
+      <rich_text id="0x1C527E36" style="rich_text_style_base">
+        <layout_hint size="900, 448" align="1, 2" adjust="2, 0" />
+      </rich_text>
+    </template>
+    <template id="0x326F3C8F" fast_open="1">
+      <text id="0x1C527E36" style="text_style_base">
+        <layout_hint size="900, 0" align="1, 4" adjust="0, 2" />
+      </text>
+    </template>
+    <template id="0xA14C1D2A" fast_open="1">
+      <box id="text_hbox" style="_common_default_style_dialog_box">
+        <layout_box size="900" adjust="0, 2" children_align_y="2" layout_type="2" />
+        <text id="bullet" style="text_style_base">
+          <layout_hint adjust="2, 2" />
+        </text>
+        <text id="text" style="text_style_base">
+          <layout_hint adjust="1, 2" />
+        </text>
+      </box>
+    </template>
+    <template id="0xD64BB40A">
+      <box id="0x2206C9B4" style="_common_default_style_box">
+        <layout_box id="0xDA39A3EE" children_align_y="2" layout_type="2" space="10" />
+        <text id="0x1AA0A6CC" style="0xE249B765">
+          <layout_hint size="120, 60" />
+        </text>
+        <text id="0x050B3AD8" style="0xE249B765">
+          <layout_hint size="120, 60" />
+        </text>
+        <text id="0xDE677C4C" style="0xE249B765">
+          <layout_hint size="120, 60" />
+        </text>
+        <text id="0x6AED886D" style="0xE249B765">
+          <layout_hint size="120, 60" />
+        </text>
+      </box>
+    </template>
+  </templatetable>
+  <styletable>
+    <style_text id="0x44638DAA" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" bold="1" font_size="28" />
+    </style_text>
+    <style_text id="0xE935A098" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" ellipsis="1" font_size="20" />
+    </style_text>
+    <style_text id="0x2CCA1026" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" font_size="28" line_pitch="40" word_wrap="1" />
+    </style_text>
+    <style_rich_text id="rich_text_style_base" bg_obj="bg_obj">
+      <planeobj id="bg_obj" color="1, 1, 1, 0" />
+    </style_rich_text>
+    <style_text id="text_style_base" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" font_size="24" line_pitch="28" word_wrap="1" />
+    </style_text>
+    <style_text id="0xE249B765" bottom_margin="3" left_margin="50" right_margin="0" textobj="textobj" top_margin="3">
+      <textobj id="textobj" color="1, 1, 1, 1" font_size="34" />
+    </style_text>
+    <style_text id="0x22CE9D54" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" ellipsis="0" font_size="20" line_pitch="26" text_align="0" word_wrap="1" />
+    </style_text>
+  </styletable>
+</resource>

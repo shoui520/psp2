@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x63D6EAFD" src="O nível da bateria do controle %1 está baixo." />
+  <string id="msg_enter_current_passcode" src="Insira o seu código de acesso atual." />
+  <string id="0x9259FDD8" src="Insira o código de acesso do controle parental." />
+  <string id="0xBAAA38F8" src="Insira o código de acesso para desbloquear a tela." />
+  <string id="msg_error_passcode_incorrect" src="O código de acesso não está correto." />
+  <string id="0xA07755BF" src="O código de acesso não está correto.&#xA;Insira-o novamente.&#xA;(Vezes restantes: %1)" />
+  <string id="0x4BA5296B" src="É preciso aguardar algum tempo para desbloquear a tela.&#xA;Tente novamente mais tarde." />
+  <string id="msg_error_passcode_mismatch" src="Os códigos de acesso não coincidem." />
+  <string id="0x13BD7346" src="Não é possível fornecer mais energia ao dispositivo USB.&#xA;Desconecte o dispositivo USB." />
+  <string id="0x816BA07F" src="Esse sistema está quente demais, então, ele entrará em modo de espera." />
+  <string id="msg_power_off" src="Desligar" />
+  <string id="0x544D19AA" src="Todos os aplicativos serão fechados e o sistema será desligado. Selecione essa opção antes de desconectar o cabo de alimentação CA.&#xA;&#xA;Para ligar esse sistema na próxima vez em que usá-lo, pressione o botão de alimentação do mesmo." />
+  <string id="msg_press_ps_button" src="Pressione o botão PS." />
+  <string id="msg_reenter_new_passcode" src="Insira o novo código de acesso novamente." />
+  <string id="msg_reenter_passcode" src="Insira o seu código de acesso novamente." />
+  <string id="msg_set_new_passcode" src="Defina um novo código de acesso." />
+  <string id="msg_set_pc_passcode" src="Defina um código de acesso para o controle parental." />
+  <string id="msg_set_unlock_screen_passcode" src="Defina um código de acesso para desbloquear a tela." />
+  <string id="msg_standby" src="Colocar em espera" />
+  <string id="0xB1894295" src="Você pode ligar esse sistema rapidamente na próxima vez em que usá-lo. Também é possível carregar um controle sem fio. Não desconecte o cabo de alimentação CA enquanto o sistema estiver no modo de espera.&#xA;&#xA;Para ligar o sistema novamente, pressione o botão PS no controle sem fio." />
+  <string id="0xD826FADB" src="Esse dispositivo não é compatível." />
+  <string id="0xD38DFCDA" src="Não é possível conectar mais controles sem fio." />
+</stringset>

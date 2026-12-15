@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_delete_conf" src="삭제를 취소하시겠습니까?" />
+  <string id="msg_cancel_load_conf" src="불러오기를 취소하시겠습니까?" />
+  <string id="msg_cancel_save_conf" src="저장을 취소하시겠습니까?" />
+  <string id="msg_delete_completed" src="삭제했습니다." />
+  <string id="0x6E27AEA7" src="이 저장 데이터를 삭제하시겠습니까?" />
+  <string id="msg_details" src="상세" />
+  <string id="0x168C16F5" src="애플리케이션을 계속할 수 없습니다.&#xA;메모리 카드가 들어있지 않습니다." />
+  <string id="msg_error_no_saveddata" src="저장 데이터가 없습니다." />
+  <string id="0x1B884F44" src="이 애플리케이션에서 이용할 수 있는 저장 데이터가 없습니다.&#xA;이용할 저장 데이터가 PS Vita 카드에 있는 경우에는 LiveArea™의 저장 데이터 가져오기 아이콘을 선택해 주십시오." />
+  <string id="0xF9106F83" src="저장하지 못했습니다.&#xA;메모리 카드의 빈 용량이 부족합니다. 애플리케이션의 진행 상태를 저장하려면 %1 이상의 빈 용량이 필요합니다.&#xA;&#xA;빈 용량을 확보하시려면 PS 버튼을 눌러 이 애플리케이션을 일시 정지하신 후 다른 애플리케이션 및 콘텐츠를 삭제해 주십시오." />
+  <string id="0x1AC16F95" src="이 조작을 할 수 없습니다.&#xA;메모리 카드가 들어있지 않습니다." />
+  <string id="msg_free_space" src="빈 용량" />
+  <string id="msg_load" src="불러오기" />
+  <string id="msg_load_completed" src="불러오기를 완료했습니다." />
+  <string id="msg_loading" src="불러오기 중입니다..." />
+  <string id="0x5BCB9248" src="메모리 카드의 빈 용량이 부족합니다.&#xA;애플리케이션을 계속하려면 %1 이상의 빈 용량이 필요합니다.&#xA;&#xA;PS 버튼을 눌러 이 애플리케이션을 일시 정지하신 후 다른 애플리케이션 및 콘텐츠를 삭제해 주십시오." />
+  <string id="msg_name" src="이름" />
+  <string id="msg_new_saveddata" src="새 저장 데이터" />
+  <string id="msg_save" src="저장" />
+  <string id="msg_save_completed" src="저장했습니다." />
+  <string id="msg_save_data_conf" src="데이터를 저장하시겠습니까?" />
+  <string id="msg_saving" src="저장중입니다..." />
+  <string id="0x461CAB40" src="저장중입니다…&#xA;전원을 끄거나 애플리케이션을 종료하지 마십시오." />
+  <string id="msg_size" src="크기" />
+  <string id="msg_this_saveddata_load_conf" src="이 저장 데이터를 불러오시겠습니까?" />
+  <string id="msg_this_saveddata_overwrite_conf" src="이 저장 데이터를 덮어쓰시겠습니까?" />
+  <string id="msg_updated" src="갱신일" />
+  <string id="msg_value_none" src="-" />
+</stringset>

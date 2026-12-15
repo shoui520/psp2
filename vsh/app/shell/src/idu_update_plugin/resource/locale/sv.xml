@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copying_updatefile" src="Kopierar...&#xA;När kopieringen har slutförts startar det här systemet om automatiskt och installerar den nya systemprogramvaran." />
+  <string id="msg_downloading_updatefile" src="Laddar ned...&#xA;När nedladdningen är slutförd kommer det här systemet automatiskt att startas om och den nya systemprogramvaran installeras." />
+  <string id="msg_minutes_left_variable" src="%1 minuter kvar" />
+  <string id="msg_seconds_left_variable" src="%1 sekunder kvar" />
+  <string id="msg_system_update" src="Systemuppdatering" />
+  <string id="msg_wait" src="Vänta..." />
+</stringset>

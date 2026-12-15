@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="关于此画面" />
+  <string id="msg_near_download_button" src="下载键" />
+  <string id="0xF94F303E" src="「！」符号" />
+  <string id="0xA2FA3BA9" src="有效期限" />
+  <string id="msg_near_game_icon" src="游戏图标" />
+  <string id="0x52314B59" src="道具详细信息" />
+  <string id="0x25185818" src="轻碰即可下载道具。" />
+  <string id="0x8C7F9F1E" src="显示新找到的道具。" />
+  <string id="0xE0201FE0" src="有效期限已过的道具将被删除。" />
+  <string id="0x5D032341" src="轻碰即可开始游玩游戏。" />
+  <string id="0x034ECD9D" src="显示所找到道具的详细说明。" />
+  <string id="0x31E6AAE7" src="轻碰即可锁定道具。&#xA;即使所持道具已满，被锁定的道具也不会被删除。" />
+  <string id="0x6C21399C" src="轻碰即可阅览[简介]画面。" />
+  <string id="0x888B93C9" src="轻碰即可移动至PlayStation®Store，阅览该游戏的信息。" />
+  <string id="0xE8792704" src="会显示于未传送的道具上。" />
+  <string id="0x28F180C8" src="会显示于未传送的道具中。" />
+  <string id="0x29E519FE" src="会显示于已传送的道具中。" />
+  <string id="0xC6696A9F" src="轻碰即可阅览您最近游玩的游戏。" />
+  <string id="0xF7C6DA9B" src="锁定" />
+  <string id="msg_near_player_avatar" src="玩家的虚拟形象" />
+  <string id="0xD01FA442" src="未传送图标" />
+  <string id="0xA3BB4A51" src="未传送" />
+  <string id="0x83D47E19" src="已传送" />
+  <string id="0x96EDB0AE" src="您" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

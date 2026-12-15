@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Terug" />
+  <string id="0x1BE5079B" src=" bijwerken" />
+  <string id="msg_near_skip" src="Overslaan" />
+  <string id="0x2C2620C3" src="Dit is de lijst met games die in jouw omgeving worden gespeeld." />
+  <string id="0x5E348B3E" src="Tik om de game-informatie te bekijken." />
+  <string id="0xF97FC646" src="Dit is de lijst met alle games die zijn gespeeld in de gebieden die jij hebt bezocht." />
+  <string id="0x1B5870E1" src="Bekijk hier de ontdekte game-goodies." />
+  <string id="0x6DA59F38" src="Deel je online-id en tik op de knop  bijwerken om game-goodies te ontdekken." />
+  <string id="0x3CA49D44" src="Game-goodies zoeken" />
+  <string id="0xB323C1DC" src="Bekijk je gevonden game-goodie." />
+  <string id="0x263BD6D3" src="Vergrendel game-goodies, zodat ze niet automatisch worden verwijderd bij ruimtegebrek." />
+  <string id="0x9D4792F6" src="Vergrendelknop" />
+  <string id="0x9B6661CD" src="Raak aan om game-goodie te downloaden" />
+  <string id="0xE57FE17D" src="Je kunt de game starten als het downloaden is afgerond." />
+  <string id="0xAE26EB50" src="Game starten" />
+  <string id="0xAA44D250" src="Ontdek meer over games die jouw interesse hebben in de PlayStation®Store." />
+  <string id="0xF1FBF74F" src="Ga naar de PlayStation®Store" />
+  <string id="0xEE99288D" src="Als je &quot;near&quot; voor het eerst start, verschijnt er een uitleg. Druk op Overslaan om deze uitleg te negeren." />
+  <string id="0x351D12AE" src="Instructies over het gebruik van &quot;near&quot;" />
+  <string id="0x0EB630B5" src="Druk op de knop  bijwerken om de profielen van mensen in de buurt te bekijken en game-goodies te ontdekken en uploaden." />
+  <string id="0x51559ADB" src="Tik op de knop  bijwerken om het uit te proberen! " />
+  <string id="0x9D91EB61" src="Game-goodies die je ontdekt met &quot;near&quot; worden opgeslagen in Ontdekkingen. Tik op de knop om een kijkje te nemen." />
+  <string id="0xB072E062" src="Je hebt nog geen game-goodies gevonden. Deel je online-id en werk &quot;near&quot; bij om je zoektocht te beginnen en game-goodies te downloaden." />
+  <string id="0x01DF75BC" src="Deel je online-id met anderen!" />
+  <string id="0xA1D751A8" src="Je kunt je online-id delen door hier te tikken en naar [Instellingen &gt; Instellingen voor delen &gt; Online-id delen] te gaan. " />
+  <string id="0xB3F83351" src="Je kunt informatie over bezochte locaties bekijken in de Eropuit-geschiedenis." />
+  <string id="0x85D07688" src="Tik om te zien welke spelers en games in de buurt zijn." />
+  <string id="0xD4A71F94" src="Met &quot;near&quot; kun je games beoordelen met emoticons en zien welke emoticons anderen hebben gebruikt." />
+  <string id="0xD462BFC7" src="Deel je online-id en zie wat anderen denken over verschillende games." />
+  <string id="0x7C8E0033" src="Bekijk wat anderen vinden" />
+  <string id="0x9983BCE0" src="Ontdek meer informatie over games die jouw interesse hebben in de PlayStation®Store of op internet." />
+  <string id="0xB33103F4" src="Ga naar de PlayStation®Store" />
+  <string id="0xB24C8334" src="Laat anderen weten wat jij van deze game vindt door emoticons te gebruiken." />
+  <string id="0xADDF946C" src="Kies een aantal emoticons!" />
+  <string id="0xCBE3DABD" src="De Waardering van een game wordt bepaald door hoe vaak en hoelang een game wordt gespeeld." />
+  <string id="0xA8B0FA5B" src="Je vindt andere spelers en game-goodies in je omgeving door je online-id te delen." />
+  <string id="0x12A4C6F7" src="Tik op de knop Lijsten om de klassering voor dit gebied te zien." />
+  <string id="0x531EC8E7" src="Wil je deze uitleg overslaan?" />
+  <string id="0x63975B5F" src="Overslaan?" />
+  <string id="0x467081A6" src="Om de uitleg opnieuw te bekijken selecteer je Uitleg opnieuw bekijken in de instellingen van &quot;near&quot;." />
+  <string id="0x634BD152" src="Uitleg opnieuw bekijken" />
+  <string id="0x2EDC1DB8" src="Welkom bij &quot;near&quot;!" />
+  <string id="0xAE7F96D2" src="&quot;near&quot; is een toepassing waarmee je kunt zien wat mensen in je omgeving spelen." />
+  <string id="0x594F5C2D" src="Wat is &quot;near&quot;?" />
+  <string id="0x64FBD016" src="Je kunt spellijsten bekijken, zien wie welke games speelt en game-goodies ontdekken voor de games die jij speelt." />
+  <string id="0x8ECC7891" src="Wat kan ik allemaal met &quot;near&quot;?" />
+  <string id="0xD416B70A" src="Als je Eropuit bent, kun je zien welke games populair zijn in die locatie." />
+  <string id="0x48B675A8" src="Lijst voor deze locatie" />
+  <string id="0xA232247B" src="Je kunt verder profielen bekijken van spelers op dezelfde locatie." />
+  <string id="0x0B5714ED" src="In &quot;near&quot; kun je gespeelde games beoordelen met emoticons. Bekijk welke emoticons anderen hebben gebruikt." />
+  <string id="0x50B41EDE" src="Je kunt ook game-goodies ontdekken voor je games." />
+  <string id="0x989A4B36" src="Als je &quot;near&quot; gebruikt en iets tegenkomt dat je niet begrijpt, kun je gedetailleerde informatie over een applicatie vinden in het hulpmenu." />
+  <string id="0x31A38F22" src="Hulp is dichtbij!" />
+  <string id="msg_next" src="Volgende" />
+</stringset>

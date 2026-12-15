@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="この画面について" />
+  <string id="0xB44F45FD" src="気が合う！" />
+  <string id="msg_near_check_mark" src="チェックマーク" />
+  <string id="0x01989B72" src="アイテム一覧" />
+  <string id="0x28C83326" src="ダウンロード可能" />
+  <string id="0x3FCD675F" src="あなたとのすれ違い" />
+  <string id="0xF94F303E" src="「！」マーク" />
+  <string id="msg_near_game_icon" src="ゲームのアイコン" />
+  <string id="0x7621E389" src="アイテムのアイコン" />
+  <string id="0x661B7DCB" src="あなたとどれぐらい同じゲームを遊んでいるかを表示します。" />
+  <string id="0x94F8FAC5" src="あなたが持っているゲームに表示されます。" />
+  <string id="0xE95D93EE" src="あなたが発見したアイテムの一覧を見ることができます。" />
+  <string id="0x5772927C" src="まだダウンロードしていないアイテムに表示されます。" />
+  <string id="0x9AFFA710" src="そのプレーヤーの近くにいた回数が表示されます。" />
+  <string id="0x8E508330" src="初めて見つけたゲームに表示されます。" />
+  <string id="0x8C7F9F1E" src="新しく見つけたアイテムに表示されます。" />
+  <string id="0x79CB3FA4" src="タップすると、[プレーヤーの声]を見ることができます。" />
+  <string id="0xFF4E7AAB" src="タップすると、[アイテム詳細]を見ることができます。" />
+  <string id="0xDF1FF610" src="ロックされているアイテムに表示されます。" />
+  <string id="0x33EC047E" src="あなたがこれまでに見つけたアイテムの総数です。" />
+  <string id="0x2E07A0AD" src="あなたがこれまでに見つけたゲームの総数です。" />
+  <string id="0xECCA2761" src="あなたがこれまでにすれ違ったプレーヤーの総数です。" />
+  <string id="0xFCD67B78" src="あなたがこれまでに移動した総距離です。" />
+  <string id="0xC6696A9F" src="タップすると、あなたの最近遊んだゲームを見ることができます。" />
+  <string id="0xF8B57028" src="アイテムをロック中" />
+  <string id="0xB831CC77" src="アイテムの数" />
+  <string id="msg_near_number_of_games" src="ゲームの数" />
+  <string id="0xC61B7FD1" src="プレーヤーの数" />
+  <string id="0xA115FDFE" src="移動距離" />
+  <string id="0x96EDB0AE" src="あなた" />
+</stringset>

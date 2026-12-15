@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application" src="Application" />
+  <string id="0xC3906886" src="Ce système est connecté via un réseau mobile.&#xA;Pour télécharger du contenu volumineux, il est recommandé d'utiliser une connexion Wi-Fi." />
+  <string id="0xF6F43670" src="Pour vérifier la progression du téléchargement, appuyez sur la touche PS, puis touchez l'indicateur de notification dans le coin supérieur droit de l'écran." />
+  <string id="msg_download_vb" src="Télécharger" />
+  <string id="msg_downloading" src="Téléchargement en cours..." />
+  <string id="0x162E8F16" src="Le téléchargement a échoué.&#xA;Aucun téléchargement supplémentaire possible pour le moment. Veuillez patienter avant de réessayer." />
+  <string id="0x14CAE26F" src="Le téléchargement a échoué.&#xA;Espace libre insuffisant sur la carte mémoire. Libérez au moins %1 sur la carte mémoire, puis essayez de relancer le téléchargement." />
+  <string id="0xD86752E2" src="Le téléchargement a échoué.&#xA;Insérez une carte mémoire, puis essayez de relancer le téléchargement." />
+  <string id="0xD09E6F9D" src="Le téléchargement a échoué.&#xA;Une connexion Wi-Fi est nécessaire pour télécharger ce contenu." />
+  <string id="msg_error_low_system_memory" src="Mémoire système insuffisante." />
+  <string id="msg_error_save_content_db_over" src="Vous ne pouvez plus sauvegarder d'éléments de contenu dans [%1]." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="Une connexion Wi-Fi est nécessaire pour télécharger en amont du contenu de %1 ou plus." />
+  <string id="msg_mc_full" src="Espace libre insuffisant sur la carte mémoire." />
+  <string id="msg_music" src="Musique" />
+  <string id="msg_name" src="Nom" />
+  <string id="0xB7548437" src="Téléchargement impossible depuis ce système." />
+  <string id="msg_photos" src="Photos" />
+  <string id="0xDBF9FEB4" src="Le téléchargement de tout contenu de %1 ou plus commencera automatiquement lorsque vous vous connecterez en Wi-Fi." />
+  <string id="0xE27ED614" src="Sauvegarder" />
+  <string id="msg_size" src="Taille" />
+  <string id="msg_unknown" src="Inconnu" />
+  <string id="msg_videos" src="Vidéos" />
+</stringset>

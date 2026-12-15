@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow_media_forwarding_other_devices" src="Tillåt vidarebefordran av media från andra enheter" />
+  <string id="msg_application" src="Applikation" />
+  <string id="msg_application_update_file_download" src="Ladda ned applikationsuppdateringsfil" />
+  <string id="msg_auto_start_settings" src="Autostartinställningar" />
+  <string id="msg_auto_start_settings_info" src="Anger vilka applikationer och funktioner som ska starta automatiskt. Om du stänger av något av de alternativ som visas startar inte dessa applikationer och funktioner längre automatiskt." />
+  <string id="msg_capacity" src="Kapacitet" />
+  <string id="0xD9C87BDD" src="Systemet kommer att stänga alla aktiva applikationer för att uppdatera inställningarna.&#xA;Vill du fortsätta?" />
+  <string id="msg_checking" src="Kontrollerar..." />
+  <string id="msg_close_applications_conf" src="Systemet kommer att stänga alla aktiva applikationer.&#xA;Vill du fortsätta?" />
+  <string id="msg_date" src="Datum" />
+  <string id="msg_delete_passcode" src="Radera säkerhetskod" />
+  <string id="msg_delete_passcode_conf" src="Säkerhetskoden kommer att raderas." />
+  <string id="msg_delete_psm_runtime_conf" src="PSM exekveringspaket raderas." />
+  <string id="msg_download" src="Nedladdning" />
+  <string id="msg_error_code" src="Felkod" />
+  <string id="0x162E8F16" src="Kunde inte ladda ned.&#xA;Du kan inte utföra fler nedladdningar nu. Vänta en stund och försök sedan ladda ned på nytt." />
+  <string id="0x14CAE26F" src="Kunde inte ladda ned.&#xA;Det finns inte tillräckligt med ledigt utrymme på minneskortet. Frigör minst %1 ledigt utrymme på minneskortet och försök sedan ladda ned på nytt." />
+  <string id="msg_error_history" src="Felhistorik" />
+  <string id="msg_error_no_mc" src="Det finns inget minneskort isatt." />
+  <string id="msg_failed" src="Misslyckades" />
+  <string id="msg_free_space" src="Ledigt utrymme" />
+  <string id="msg_hdmi_device_link" src="Aktivera länk till HDMI-enhet" />
+  <string id="msg_iccid" src="ICCID" />
+  <string id="msg_imei" src="IMEI" />
+  <string id="msg_intellectual_property_notices" src="Meddelande om upphovsrätt" />
+  <string id="msg_mac_address" src="MAC-adress" />
+  <string id="msg_mac_address_lan" src="MAC-adress (LAN-kabel)" />
+  <string id="0x88949CE2" src="MAC-adress (Wi-Fi)" />
+  <string id="0xF9149E84" src="Hantera innehåll på minneskort" />
+  <string id="msg_mc" src="Minneskort" />
+  <string id="msg_media_forwarding_settings" src="Inställningar för vidarebefordran av media" />
+  <string id="msg_message" src="Meddelande" />
+  <string id="0x7D9EEEB2" src="1 minut" />
+  <string id="msg_minutes_variable" src="%1 minuter" />
+  <string id="msg_mobile_network" src="Mobilt nätverk" />
+  <string id="msg_nat_type" src="NAT-typ" />
+  <string id="msg_no_history" src="Det finns ingen historik." />
+  <string id="0xB7548437" src="Kan inte ladda ned med det här systemet." />
+  <string id="0xAF524F0E" src="1 dag" />
+  <string id="0x3A1A5491" src="1 timme" />
+  <string id="msg_passcode" src="Säkerhetskod" />
+  <string id="msg_phone_number" src="Telefonnummer" />
+  <string id="0xF0C10BDE" src="Förbereder nedladdning...&#xA;Vänta." />
+  <string id="msg_psm_runtime" src="PSM exekveringspaket" />
+  <string id="0x71577CCC" src="Laddar ned uppdateringsfilen för PSM exekveringspaket...&#xA;Du kan kontrollera nedladdningens status i notislistan." />
+  <string id="0x86A9B626" src="Den senaste versionen av PSM exekveringspaket har redan installerats." />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x4E499760" src="En ny version av PSM exekveringspaketet är tillgänglig.&#xA;Uppdateringen startar." />
+  <string id="0x6E21B39D" src="Uppdateringsfilen för PSM exekveringspaket har laddats ned." />
+  <string id="msg_remote_start" src="Aktivera start av det här systemet från nätverket" />
+  <string id="msg_reset_date" src="Senaste återställning" />
+  <string id="msg_reset_vb" src="Återställ" />
+  <string id="0x9276B07D" src="PlayStation®4, PlayStation®3, PSP™ (PlayStation®Portable) och PlayStation®Vita-kort är produktnamn som tillhör företaget." />
+  <string id="0xC7F4B209" src="&quot;%1&quot; och &quot;PlayStation&quot; är registrerade varumärken som tillhör Sony Interactive Entertainment Inc." />
+  <string id="0x824507B5" src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot; och &quot;LIVEAREA&quot; är varumärken som tillhör samma företag." />
+  <string id="0xA885DCA2" src="&quot;%1&quot;, &quot;%2&quot;, &quot;%3&quot;, &quot;%4&quot;, &quot;PocketStation&quot;, &quot;nasne&quot; och &quot;LIVEAREA&quot; är varumärken som tillhör samma företag." />
+  <string id="0xB51D6C4F" src="Ställ in en säkerhetskod för att tillåta vidarebefordran av media från andra enheter." />
+  <string id="msg_system" src="System" />
+  <string id="msg_system_information" src="Systeminformation" />
+  <string id="msg_system_software" src="Systemprogramvara" />
+  <string id="msg_time" src="Tid" />
+  <string id="msg_type_variable" src="Typ %1" />
+  <string id="0x033882EE" src="Inte angett" />
+  <string id="msg_update_vb" src="Uppdatera" />
+  <string id="msg_upload" src="Uppladdning" />
+  <string id="msg_usage" src="Användning" />
+  <string id="msg_usage_reset_conf" src="Alla användningsdata återställs." />
+  <string id="msg_usb_power_supply" src="USB-laddning" />
+  <string id="0xCFD0D2DC" src="Om du vill ändra inställningen måste USB-anslutningen avbrytas och därefter återupprättas.&#xA;Vill du fortsätta?" />
+  <string id="msg_use_system_button" src="Kontrollera med knappar på det här systemet" />
+  <string id="msg_use_system_button_info" src="Knapparna på det här systemet kan även användas för att kontrollera hemskärmen och applikationer. Den här inställningen fungerar bara med vissa funktioner." />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="%1 timmar" />
+  <string id="msg_version_variable" src="Version %1" />
+</stringset>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_device" src="Cihaz Ekle" />
+  <string id="msg_back" src="Geri" />
+  <string id="msg_clear_all" src="Tümünü Temizle" />
+  <string id="0xF32AE2F4" src="PS3™ sisteminizde, [Ayarlar] &gt; [Sistem Ayarları] &gt; [Ağı Kullanarak PS Vita Sistemine Bağlan] seçeneğini [Açık] olarak ayarlayın." />
+  <string id="msg_connect_nasne" src="Connect to a nasne™ system" />
+  <string id="0xA1C0EF13" src="The nasne™ system and this system must be connected to the same local network." />
+  <string id="msg_connect_pc" src="Bilgisayara Bağlan" />
+  <string id="0x7FA80BEC" src="İçerik Yöneticisi Asistanının [Ağ Bağlantısı Ayarları] altındaki [Ağ Kullanarak PS Vita Sistemine veya PS TV Sistemine Bağlan] seçeneğini etkinleştirmeniz gerekir." />
+  <string id="0x1E7FE5F5" src="Bilgisayar ve bu sistem aynı yerel ağa bağlı olmalıdır." />
+  <string id="msg_connect_ps3" src="PS3™ Sistemine Bağlan" />
+  <string id="0xAD17A28D" src="PS3™ sistemi ile bu sistemin aynı yerel ağa bağlı olması gerekir." />
+  <string id="0xF596DFBC" src="Bu sistemi bilgisayarınıza USB kablosuyla bağlayın." />
+  <string id="msg_connect_system_ps3_usb" src="Bu sistemi PS3™ sisteminize USB kablosuyla bağlayın." />
+  <string id="msg_delete_devices" src="Cihazları Sil" />
+  <string id="0xACF92773" src="Seçilen cihazlar silinecek." />
+  <string id="0x77A896E7" src="Kaydedilen Cihazlar" />
+  <string id="0x6E965B76" src="Bağlandığınız cihazda görüntülenen rakamı girin." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x23F0DAB8" src="Bilgisayara bağlanılamadı." />
+  <string id="0x6EC6EF58" src="PS3™ sistemine bağlanılamadı.&#xA;PS3™ sisteminde çalıştırdığınız tüm yazılımlardan çıkın." />
+  <string id="0x3547FD1E" src="Seçilen cihaza daha fazla PS Vita sistemi veya PS TV sistemi kaydedilemiyor.&#xA;Gereksiz PS Vita sistemlerini ve PS TV sistemlerini seçilen cihazdan silin ve ardından tekrar kaydetmeyi deneyin." />
+  <string id="0x3C60BCA6" src="Bu cihaz şu anda başka bir PS Vita sistemine veya PS TV sistemine bağlı.&#xA;Diğer PS Vita sisteminin veya PS TV sisteminin bağlantısını kesin ve ardından tekrar deneyin." />
+  <string id="0xA3D86968" src="If [Manual] is selected for [Media Server Settings] &gt; [Client Settings] &gt; [Register Clients] in nasne™ HOME, select [Allow] for this system under [Client Device Management]." />
+  <string id="0xE21D116C" src="Cihaz kaydedilemedi." />
+  <string id="0x362E6447" src="Daha fazla cihaz eklenemiyor." />
+  <string id="0x271A8E12" src="Zaman sınırı içerisinde cihaz kaydedilemedi." />
+  <string id="0xFF33D064" src="Cihaz kaydedilemedi.&#xA;Doğru rakam girilmedi." />
+  <string id="0x2C8AC020" src="Girdiğiniz rakam hatalı.&#xA;Lütfen rakamı tekrar girin." />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_next" src="İleri" />
+  <string id="msg_online_storage" src="Çevrimiçi Depolama Alanı" />
+  <string id="msg_pc" src="Bilgisayar" />
+  <string id="0xFA9B1EF3" src="Bu sistemi bağlamak istediğiniz bilgisayarda İçerik Yöneticisi Asistanı zaten kurulu mu?" />
+  <string id="msg_ps3" src="PS3™ Sistemi" />
+  <string id="msg_register_device" src="Cihazı Kaydet" />
+  <string id="0x1261602B" src="Cihaz kaydedildi." />
+  <string id="0x13F923AB" src="Bağlandığınız cihaz, bu sistemde kayıtlı olmalıdır." />
+  <string id="msg_register_vb" src="Kaydet" />
+  <string id="msg_registering" src="Kaydediliyor...&#xA;Lütfen bekleyin." />
+  <string id="msg_select_device" src="Bağlanacak cihazı seçin." />
+  <string id="0x1A651D5E" src="Cihaza bağlanma yöntemini seçin." />
+  <string id="0x1B8B3B10" src="Bilgisayarınıza İçerik Yöneticisi Asistanını kurun.&#xA;&#xA;Bu sistemi USB kablosu kullanarak bilgisayara bağlayın; [İçerik Yöneticisi Asistanını Kur] seçeneğini belirlediğinizde bilgisayarınızda kurulum başlar." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="msg_usb_cable" src="USB Kablosu" />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

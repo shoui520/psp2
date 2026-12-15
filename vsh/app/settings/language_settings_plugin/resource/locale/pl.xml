@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_add_edit_term" src="Dodaj/Edytuj termin" />
+  <string id="msg_add_term" src="Dodaj termin" />
+  <string id="msg_auto_caps" src="Automatyczne stosowanie wielkich liter" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xD9C87BDD" src="System zamknie wszystkie używane aplikacje w celu zastosowania zmian ustawień.&#xA;Czy chcesz kontynuować?" />
+  <string id="msg_clear_all" src="Wyczyść wszystko" />
+  <string id="msg_delete_term_conf" src="Zaznaczone terminy zostaną usunięte." />
+  <string id="0xDF0385D6" src="Wprowadź co najmniej 2 litery." />
+  <string id="0x55820903" src="Nie można usunąć niektórych terminów." />
+  <string id="0x8C66164B" src="Brak terminów." />
+  <string id="0x95984587" src="Nie można dodać więcej terminów." />
+  <string id="0xA63FA44B" src="[よみ]にはひらがなだけが登録できます。" />
+  <string id="msg_input_languages" src="Języki wprowadzania" />
+  <string id="msg_keyboards_add_terms" src="Klawiatury/dodawanie wyrazów" />
+  <string id="msg_keyboards_add_terms_info" src="Wybierz język (klawiaturę) dla wprowadzania tekstu. Można także dodawać do słownika często używane terminy.&#xA;* W przypadku niektórych języków nie można dodawać terminów." />
+  <string id="msg_language" src="Język" />
+  <string id="msg_language_cn_s" src="Chiński - uproszczony" />
+  <string id="msg_language_cn_t_hongkong" src="Chiński - tradycyjny (Hongkong)" />
+  <string id="msg_language_cn_t_taiwan" src="Chiński - tradycyjny (Tajwan)" />
+  <string id="msg_language_de" src="Niemiecki" />
+  <string id="msg_language_dk" src="Duński" />
+  <string id="msg_language_en_uk" src="Angielski (Wielka Brytania)" />
+  <string id="msg_language_en_us" src="Angielski (Stany Zjednoczone)" />
+  <string id="msg_language_es" src="Hiszpański" />
+  <string id="msg_language_fi" src="Fiński" />
+  <string id="msg_language_fr" src="Francuski" />
+  <string id="msg_language_it" src="Włoski" />
+  <string id="msg_language_jp" src="Japoński" />
+  <string id="msg_language_kr" src="Koreański" />
+  <string id="msg_language_nl" src="Holenderski" />
+  <string id="msg_language_no" src="Norweski" />
+  <string id="msg_language_pl" src="Polski" />
+  <string id="msg_language_pt_br" src="Portugalski (Brazylia)" />
+  <string id="msg_language_pt_pt" src="Portugalski (Portugalia)" />
+  <string id="msg_language_ru" src="Rosyjski" />
+  <string id="msg_language_se" src="Szwedzki" />
+  <string id="msg_language_tr" src="Turecki" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_predictive_text_entry" src="Przewidywanie wpisywanego tekstu" />
+  <string id="msg_standard_qwerty" src="Standard (QWERTY)" />
+  <string id="msg_system_language" src="Język systemu" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tango" src="単語" />
+  <string id="msg_yomi" src="よみ" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

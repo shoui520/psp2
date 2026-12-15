@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_title" src="DUALSHOCK®4 Pairing" />
+  <string id="msg_init" src="Initializing..." />
+  <string id="msg_search" src="Keep pressing PS + SHARE buttons." />
+  <string id="msg_connect" src="Connecting..." />
+  <string id="msg_wait" src="Checking controller port..." />
+  <string id="msg_ok" src="OK!" />
+  <string id="msg_error" src="An error occurred." />
+</stringset>

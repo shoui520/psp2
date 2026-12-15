@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3F0957DC" src="새 버전의 애플리케이션이 있습니다.&#xA;홈 화면에서 [크로스 컨트롤러]를 선택한 후 다시 한번 본 기기에 애플리케이션을 다운로드해 주십시오." />
+  <string id="msg_cancel_vb" src="취소" />
+  <string id="msg_error_occurred" src="에러가 발생했습니다." />
+  <string id="msg_error_update_ps3" src="PS3™의 시스템 소프트웨어를 업데이트해야 합니다." />
+  <string id="msg_system_system_software_update_required" src="본 기기의 시스템 소프트웨어를 업데이트해 주십시오." />
+  <string id="0x87C4F76C" src="아래의 PS3™의 소프트웨어를 업데이트해야 합니다." />
+  <string id="msg_update_system_software" src="시스템 소프트웨어 업데이트하기" />
+  <string id="msg_wait" src="잠시 기다려 주십시오..." />
+</stringset>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD2344581" src="Etkinlikler, PlayStation® ürünlerinde yaptıklarınızın kayıtlarıdır (oyun aşamalarını temizleme, kupa kazanma ve ürün satın alma gibi)." />
+  <string id="msg_anyone" src="Herkes" />
+  <string id="msg_do_not_share2" src="Hiç Kimse" />
+  <string id="0x7BDF597D" src="(E-posta Adresi)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xE788934E" src="Giriş yapmak için bilgilerinizin ne ölçüde paylaşılacağını belirlemeniz gerekir." />
+  <string id="msg_friends_of_friends" src="Arkadaşlarımın Arkadaşları" />
+  <string id="msg_friends_only" src="Yalnızca Arkadaşlar" />
+  <string id="msg_privacy_settings" src="Gizlilik Ayarları" />
+  <string id="0xE2847E60" src="Giriş Bilgilerini Gir" />
+  <string id="msg_share_activities" src="Etkinlikleri Paylaş" />
+  <string id="msg_share_friends_list" src="Arkadaşlar Listesini Paylaş" />
+  <string id="msg_signin_id" src="Giriş Kimliği" />
+  <string id="msg_signin_psn" src="PlayStation™Network'e Giriş Yap" />
+</stringset>

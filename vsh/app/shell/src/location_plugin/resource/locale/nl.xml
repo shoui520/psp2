@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x914564A1" src="Wil je toestaan dat deze applicatie locatiedata gebruikt?" />
+  <string id="0x10601D30" src="Het gebruik van locatiedata is niet toegestaan omwille van leeftijdsbeperkingen." />
+  <string id="0x5AAF0082" src="Het gebruik van locatiedata is niet toegestaan in je land/regio." />
+  <string id="0xE1FE3C09" src="Het gebruik van locatiedata is niet toegestaan omwille van ouderlijk toezicht." />
+  <string id="0x0D3148F7" src="Deze functie kan niet worden gebruikt met dit systeem." />
+  <string id="msg_error_this_service_unavailable_your_country" src="Deze service is niet beschikbaar in je land/regio." />
+  <string id="msg_location_data" src="Locatiedata" />
+  <string id="0xA1D4342B" src="Om locatiedata te gebruiken, ga naar het beginscherm en selecteer [Instellingen] &gt; [Locatiedata] en schakel [Locatiedata gebruiken] aan.&#xA;Wil je deze instelling nu wijzigen?" />
+  <string id="0xDF706CAA" src="Je kunt deze instelling wijzigen door naar het beginscherm te gaan en [Instellingen] &gt; [Locatiedata] te selecteren." />
+  <string id="msg_no" src="Nee" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_this_application_location_data_guide" src="Deze applicatie maakt gebruik van locatiedata." />
+  <string id="msg_yes" src="Ja" />
+</stringset>

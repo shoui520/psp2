@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x7F1C4188" src="Wird die Speicherkarte mit deinem Konto verknüpft, kann diese Speicherkarte nur in einem PS Vita-System oder PS TV-System verwendet werden, das mit deinem Konto verknüpft ist.&#xA;Möchtest du wirklich fortfahren?" />
+  <string id="0x2F0FDA04" src="Du kannst diese Speicherkarte nicht mit diesem System verwenden." />
+  <string id="0x4372F3E5" src="Die Datenbank ist defekt und wird neu aufgebaut.&#xA;Der Neuaufbau der Datenbank kann einige Stunden dauern." />
+  <string id="0xE1755737" src="Zugriff auf interne Speicherkarte gescheitert.&#xA;Die Datenübertragung wird abgebrochen und dieses System wird neu gestartet." />
+  <string id="0xE31363FD" src="Zugriff auf austauschbare Speicherkarte gescheitert.&#xA;Dieses System wird neu gestartet." />
+  <string id="0x6208FEB0" src="Ein Fehler ist aufgetreten.&#xA;Einige Anwendungen können nicht angezeigt werden." />
+  <string id="0x1FE56E02" src="Um diese Speicherkarte verwenden zu können, muss die System-Software aktualisiert werden.&#xA;&#xA;Diese Speicherkarte kann jedoch mit diesem System verwendet werden, wenn sie formatiert wird. Zum Formatieren der Speicherkarte wähle bitte im Home-Bildschirm [Einstellungen] &gt; [Formatieren] &gt; [Speicherkarte formatieren] aus." />
+  <string id="0xBFC9F606" src="Alle Daten auf der Speicherkarte werden gelöscht.&#xA;Möchtest du wirklich fortfahren?" />
+  <string id="msg_format_vb" src="Formatieren" />
+  <string id="0xDBCD0C43" src="Formatieren abgeschlossen.&#xA;Dieses System wird neu gestartet." />
+  <string id="0xA5B3C266" src="Formatiert ...&#xA;Bitte entferne die Speicherkarte nicht und schalte das System nicht aus." />
+  <string id="0x57D86071" src="Der Ort zur Datenspeicherung für dieses System wird von der internen Speicherkarte auf die austauschbare Speicherkarte geändert." />
+  <string id="0xEEFD752A" src="Solange die austauschbare Speicherkarte eingesteckt ist, kannst du die interne Speicherkarte nicht verwenden." />
+  <string id="0x617C2203" src="Wenn du sie nicht überträgst, bleiben die Daten auf der internen Speicherkarte vorhanden, aber du kannst die interne Speicherkarte nicht verwenden, solange die austauschbare Speicherkarte eingesteckt ist." />
+  <string id="0x81FAF791" src="Möchtest du die Daten von der internen Speicherkarte auf die austauschbare Speicherkarte übertragen?" />
+  <string id="0x682F4DDD" src="Wenn du sie überträgst, werden alle Daten auf der internen Speicherkarte gelöscht." />
+  <string id="0x9D88B5C4" src="Eine neue austauschbare Speicherkarte wurde eingesteckt.&#xA;Der Ort zur Datenspeicherung für dieses System wird von der internen Speicherkarte auf die austauschbare Speicherkarte geändert." />
+  <string id="0x4598B9C1" src="Um das Konto zu verknüpfen, wähle im Home-Bildschirm [Einstellungen] &gt; [PlayStation™Network] aus.&#xA;Das Konto kann auch verknüpft werden, indem dieses System mit einem PS3™-System oder einem PC verbunden wird. Wähle in diesem Fall auf dem Home-Bildschirm [Inhaltsmanager] aus." />
+  <string id="0x7CED4EC5" src="Die im System eingesteckte Speicherkarte ist mit einem Sony Entertainment Network-Konto verknüpft.&#xA;Ist das deine Speicherkarte?" />
+  <string id="0xCE7F15F5" src="Die im System eingesteckte Speicherkarte ist mit folgendem Sony Entertainment Network-Konto verknüpft." />
+  <string id="0x142ED955" src="Die im System eingesteckte Speicherkarte wurde bereits mit einem anderen PS Vita-System oder PS TV-System verwendet.&#xA;Möchtest du diese Speicherkarte mit deinem Sony Entertainment Network-Konto verknüpfen?" />
+  <string id="msg_minutes_left_variable" src="Noch %1 Minuten" />
+  <string id="0xDAF4E0DA" src="Du musst die Speicherkarte formatieren, um sie mit diesem System verwenden zu können.&#xA;Beim Formatieren der Speicherkarte werden alle Daten auf der Speicherkarte gelöscht." />
+  <string id="0x75F9AFC4" src="Die in dieses System eingesteckte Speicherkarte ist mit einem Sony Entertainment Network-Konto verknüpft.&#xA;Du musst diese Speicherkarte formatieren, um sie mit diesem System verwenden zu können.&#xA;Beim Formatieren der Speicherkarte werden alle Daten auf der Speicherkarte gelöscht." />
+  <string id="0x89413B60" src="Um diese Speicherkarte mit diesem System zu verwenden, verknüpfe bitte folgendes Konto mit dem System und starte das System dann neu." />
+  <string id="0x9B588507" src="Um diese Speicherkarte mit diesem System zu verwenden, verknüpfe bitte das System mit dem Konto, das mit der Speicherkarte verknüpft ist, und starte das System dann neu." />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Die Datenbank wird neu aufgebaut ...&#xA;Bitte schalte das System nicht aus." />
+  <string id="0xE9E96D14" src="Um das Konto zu verknüpfen, wähle im Home-Bildschirm [Einstellungen] &gt; [PlayStation™Network] aus." />
+  <string id="msg_seconds_left_variable" src="Noch %1 Sekunden" />
+  <string id="0xC26807BB" src="Daten werden übertragen ...&#xA;Nach der Übertragung wird dieses System automatisch neu gestartet." />
+  <string id="0xBD7F478E" src="Die Datenbank wird aktualisiert ...&#xA;Bitte schalte das System nicht aus." />
+  <string id="msg_your_account_conf" src="Ist dies dein Konto?" />
+</stringset>

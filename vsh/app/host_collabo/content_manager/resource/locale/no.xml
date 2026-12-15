@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="Du er logget inn på PlayStation™Network på PS3™-systemet ved bruk av følgende konto." />
+  <string id="msg_applications" src="Programmer" />
+  <string id="msg_auto_upload" src="Automatisk opplasting av lagrede data" />
+  <string id="msg_auto_upload_info" src="De oppdaterte lagrede dataene lastes opp automatisk til online lagring én gang om dagen. Hvis noen programmer brukes når systemet er koblet til online lagring, kan det hende at det ikke er mulig å laste opp de lagrede dataene.&#xA;For å bruke denne funksjonen, går du til hjem-skjermen og velger [Innstillinger] &gt; [PlayStation™Network] &gt; [Automatiske oppdateringsinnstillinger] og slår deretter på [Last opp lagrede data til online lagring]." />
+  <string id="msg_backing_up" src="Sikkerhetskopierer...&#xA;Ikke slå av systemet eller fjern USB-kabelen eller minnekortet under sikkerhetskopieringen." />
+  <string id="0x536ED3E9" src="Sikkerhetskopierer...&#xA;Ikke slå av systemet eller fjern minnekortet under sikkerhetskopieringen. Sørg også for å ikke koble systemet fra nettverket." />
+  <string id="msg_backup" src="Ta sikkerhetskopi" />
+  <string id="0x8EA41287" src="Sikkerhetskopiering fullført." />
+  <string id="0x5985F47A" src="Sikkerhetskopiering fullført.&#xA;Enkelte filer er skadet, og kunne ikke sikkerhetskopieres." />
+  <string id="msg_backup_conf" src="Vil du sikkerhetskopiere dataene som er lagret på minnekortet og i systemminnet på dette systemet til den tilkoblede enheten?" />
+  <string id="0x44106B8B" src="Kan ikke lagre flere sikkerhetskopierte filer.&#xA;Systemet vil overskrive følgende fil.&#xA;Vil du fortsette?" />
+  <string id="msg_backup_utility" src="Sikkerhetskopiering" />
+  <string id="0xAEC7C430" src="Sikkerhetskopierer lagrede data på minnekortet og i systemminnet på dette systemet til den tilkoblede enheten. Hvis du gjenopprettet den sikkerhetskopierte filen til et annet PS Vita- eller PS TV-system, kan bruken av noe av innholdet være begrenset. Se brukerhåndboken for detaljer." />
+  <string id="msg_bg_copy_change_connecting_device" src="Hvis du bytter den tilkoblede enheten, vil kopiering, som ikke er fullført, bli avbrutt.&#xA;Vil du fortsette?" />
+  <string id="0xC18A4F19" src="Gjenoppretting fullført." />
+  <string id="0xF0A5B781" src="Vil du gjenopprette den sikkerhetskopierte filen?&#xA;Hvis du gjenoppretter den sikkerhetskopierte filen, vil minnekortet og systemminnet til dette systemet bli formatert, og all data, som lagrede data, vil bli overskrevet.&#xA;&#xA;Etter at du har startet gjenopprettingen, kan du ikke gå tilbake. Ikke slå av systemet eller fjern USB-kabelen eller minnekortet i løpet av gjenopprettingen. Det kan føre til at systemet blir skadet." />
+  <string id="0x659237E2" src="Velg hvilken sikkerhetskopierte fil du ønsker å gjenopprette." />
+  <string id="0xE5D08DD7" src="Vil du gjenopprette den sikkerhetskopierte filen?&#xA;Hvis du gjenoppretter den sikkerhetskopierte filen, vil minnekortet og systemminnet til dette systemet bli formatert, og all data, som lagrede data, vil bli overskrevet.&#xA;&#xA;Etter at du har startet gjenopprettingen, kan du ikke gå tilbake. Ikke slå av systemet eller fjern minnekortet i løpet av gjenopprettingen. Pass også på at du å ikke kobler systemet fra nettverket. Dette kan føre til at det blir skadet." />
+  <string id="0xD0873A61" src="Gjenoppretter...&#xA;Ikke slå av systemet eller fjern USB-kabelen eller minnekortet i løpet av gjenopprettingen." />
+  <string id="0xAAE791B5" src="Gjenoppretter...&#xA;Ikke slå av systemet eller fjern minnekortet i løpet av gjenopprettingen. Sørg også for å ikke koble systemet fra nettverket." />
+  <string id="0x9F0E1923" src="Vil du avbryte sikkerhetskopieringen?" />
+  <string id="0x699CB777" src="Vil du avbryte gjenopprettingen?" />
+  <string id="msg_change_vb" src="Endre" />
+  <string id="msg_clear_all" src="Slett alle" />
+  <string id="msg_close_applications_conf" src="Systemet vil lukke alle programmer som er i bruk.&#xA;Vil du fortsette?" />
+  <string id="msg_connect_pc" src="Koble til en PC" />
+  <string id="msg_connect_ps3" src="Koble til et PS3™-system" />
+  <string id="msg_connect_system_ps3_usb" src="Koble dette systemet til et PS3™-system ved bruk av en USB-kabel." />
+  <string id="msg_connected_device" src="Tilkoblet enhet" />
+  <string id="msg_content_manager" src="Innholdsadministrator" />
+  <string id="msg_copy_content" src="Kopier innhold" />
+  <string id="0x30BF6EE7" src="Overfør innhold, som programmer eller lagrede data, ved å koble dette systemet til en annen enhet. Du kan også sikkerhetskopiere data som er lagret på minnekortet og i systemminnet." />
+  <string id="msg_copy_saved_data" src="Kopier lagrede data" />
+  <string id="0xA988949E" src="Vil du slette den sikkerhetskopierte filen?" />
+  <string id="msg_delete_backup_files" src="Slett sikkerhetskopierte filer" />
+  <string id="0xD3390D86" src="De valgte sikkerhetskopierte filene vil bli slettet." />
+  <string id="0x42BB2495" src="Ledig plass på enhet" />
+  <string id="msg_email" src="E-post" />
+  <string id="0xCA5D7A4B" src="Kunne ikke sikkerhetskopiere dataene." />
+  <string id="0x1757778A" src="Kunne ikke sikkerhetskopiere data.&#xA;Det er en grense for størrelsen på filer som kan lagres på det tilkoblede lagringsmediet." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Batterinivået er lavt.&#xA;Det anbefales at du kobler til en AC-adapter og lader batteriet før du utfører denne operasjonen." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x4C221479" src="Kunne ikke koble til PC-ens lagringsmedia." />
+  <string id="msg_error_content_manager_connect_pc_internet" src="Du må koble PC-en til Internett for å bruke Innholdsadministrator." />
+  <string id="msg_error_content_manager_connect_ps3_internet" src="Du må koble PS3™-systemet til Internett for å bruke Innholdsadministrator." />
+  <string id="msg_error_copy_file_readonly" src="Denne mappen er skrivebeskyttet." />
+  <string id="msg_error_delete_some_backup_files" src="Kunne ikke slette enkelte sikkerhetskopierte filer." />
+  <string id="msg_error_history" src="Feilhistorikk" />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="0x5197ACEA" src="Du må ha et minnekort for å bruke dette programmet." />
+  <string id="0x7398FC27" src="Feil passord." />
+  <string id="msg_error_pc_full" src="Det er ikke nok ledig plass på PC-en." />
+  <string id="msg_error_ps3_full" src="Det er ikke nok ledig plass på PS3™-systemet." />
+  <string id="0x77F8EA0D" src="Kunne ikke gjenopprette den sikkerhetskopierte filen." />
+  <string id="0x2573F4EE" src="Filstørrelse" />
+  <string id="msg_free_space" src="Ledig plass" />
+  <string id="0xF9149E84" src="Administrer innhold på minnekort" />
+  <string id="0xA7D9E261" src="Bekreft mengden av ledig plass på minnekortet, og slett unødvendig innhold, for eksempel programmer eller lagrede data." />
+  <string id="msg_mc_full" src="Det er ikke nok ledig plass på minnekortet." />
+  <string id="msg_minutes_left_variable" src="%1 minutter gjenstår" />
+  <string id="msg_music" src="Musikk" />
+  <string id="msg_name" src="Navn" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="msg_next" src="Neste" />
+  <string id="0x7621820D" src="Det finnes ingen sikkerhetskopierte filer." />
+  <string id="msg_online_storage" src="Online lagring" />
+  <string id="msg_other" src="Annet" />
+  <string id="msg_pc" src="PC" />
+  <string id="0x3AB23104" src="PC → Dette systemet" />
+  <string id="msg_photo" src="Foto" />
+  <string id="0x75BC4D56" src="PS Vita-system" />
+  <string id="0x7A7A76A2" src="PS TV-system" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™-system" />
+  <string id="msg_ps3_signed_out_psn" src="Du har blitt logget av PlayStation™Network på PS3™-systemet." />
+  <string id="0xD1B68A06" src="PS3™-system → Dette systemet" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/annet" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_restart_system" src="Dette systemet vil starte på nytt." />
+  <string id="msg_restore" src="Gjenopprett" />
+  <string id="0xE1B8E5D3" src="Systemet er gjenopprettet fra sikkerhetskopiert data, men noe av innholdet for de følgende programmene er kanskje ikke gjenopprettet." />
+  <string id="msg_saveddata" src="Lagrede data" />
+  <string id="msg_seconds_left_variable" src="%1 sekunder gjenstår" />
+  <string id="0x093BE117" src="Velg lagrede data" />
+  <string id="msg_signin_id" src="Påloggings-ID" />
+  <string id="msg_size" src="Størrelse" />
+  <string id="msg_store_video" src="Video" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="Dette systemet → PC" />
+  <string id="0x0AD0C22F" src="Dette systemet → PS3™-system" />
+  <string id="0x75CA6EFC" src="Systembruk" />
+  <string id="0xE809CC07" src="Nedlastingsbruk" />
+  <string id="msg_theme" src="Tema" />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0xE1E984D7" src="Det finnes trophy-informasjon som ikke er lagret på serveren. Trophy-informasjon kan ikke sikkerhetskopieres.&#xA;Det anbefales at du synkroniserer trophy-informasjonen din med serveren i [Trophies]." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="0x721C5EFE" src="For å bruke denne funksjonen må du gå til [Innstillinger] &gt; [PlayStation™Network] &gt; [Automatiske oppdateringsinnstillinger] på hjem-skjermen og deretter slå på [Last opp lagrede data til online lagring]." />
+</stringset>

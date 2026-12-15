@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x18CED72C" src="Opret forbindelse til operatørens websted" />
+  <string id="0x12690FE6" src="Kunne ikke oprette forbindelse til et netværk.&#xA;Hvis du opretter en konto til en mobil netværkstjeneste, kan du oprette forbindelse til et netværk, selvom der ikke er et tilgængeligt Wi-Fi-adgangspunkt. Du kan finde information om tilgængelige aftaler på operatørens websted under [Mobiloperatør]." />
+  <string id="0x1A5F02E9" src="Et problem er opstået med en mobil netværksfunktion.&#xA;Kontakt venligst teknisk support for at få hjælp." />
+  <string id="0x74A07C67" src="Din forbindelse til det mobile netværk er blevet afbrudt.&#xA;Du kan finde information om din aftale på operatørens websted under [Mobiloperatør]." />
+  <string id="0x4313D568" src="SIM-kortet er blevet fjernet.&#xA;Du skal slukke for systemet, før du indsætter eller fjerner SIM-kortet.&#xA;&#xA;For at bruge det mobile netværk skal du slukke for systemet, indsætte SIM-kortet og derefter genstarte systemet." />
+  <string id="0xFD3F5273" src="Dette system er varmt. [Mobilt netværk] er blevet slukket." />
+  <string id="msg_notification_new_message" src="Du har nye meddelelser." />
+  <string id="msg_operator_notices" src="Beskeder fra operatøren" />
+  <string id="0x66BE45EC" src="SIM-kortet er blevet indsat.&#xA;Du skal slukke for systemet, før du indsætter eller fjerner SIM-kortet.&#xA;&#xA;System genstartes." />
+  <string id="msg_start_network_operator" src="Start [Mobiloperatør]" />
+  <string id="msg_update_mobile_network_firmware" src="Du skal opdatere firmwaren til mobilt netværk." />
+</stringset>

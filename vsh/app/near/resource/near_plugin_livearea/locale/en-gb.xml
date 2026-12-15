@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xE575FEFD" src="Continue" />
+  <string id="0x78D452F9" src="Could not start the application." />
+  <string id="0x7D0776AD" src="Loading..." />
+  <string id="0x52920289" src="An error has occurred when trying to delete data.&#xA;&#xA;Please restart &quot;near&quot; before trying again." />
+  <string id="0xE3E172C7" src="Failed to delete. Press &quot;OK&quot; to close &quot;near&quot; and its LiveArea™. Please close the corresponding game of the &quot;near&quot; game good and try again. " />
+  <string id="0x221A5284" src="Could not start the application. You must delete all &quot;near&quot; data before continuing. Any discovered items, nearby people and rankings will be erased once &quot;near's&quot; data has been deleted. " />
+  <string id="0x90BC03C2" src="The application could not be started. Please reboot the PS Vita and try again. " />
+  <string id="0x9CFC2D09" src="Launch Automatically" />
+  <string id="0x87807EDC" src="Use &quot;near&quot; to find out what people around you are playing." />
+  <string id="0xA5B76643" src="All &quot;near&quot; data was deleted.&#xA;&#xA;&quot;near&quot; must restart before you can use it again." />
+  <string id="0x1E535358" src="Delete All" />
+  <string id="0xEE22330E" src="Deleting...&#xA;Do not power off the system." />
+  <string id="0xA941CAAA" src="You can update again in &#xA;1 minute." />
+  <string id="0x1B6607E5" src="You can update again after &#xA;%1 minutes." />
+  <string id="msg_start_vb" src="Start" />
+</stringset>

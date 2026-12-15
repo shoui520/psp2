@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="すべて" />
+  <string id="msg_application" src="アプリケーション" />
+  <string id="msg_by_month" src="月別" />
+  <string id="msg_camera_images" src="カメラ画像" />
+  <string id="0xC1DD3600" src="メモリーカードにアクセスできません。" />
+  <string id="msg_error_no_mc" src="メモリーカードが入っていません。" />
+  <string id="msg_gallery" src="ギャラリー" />
+  <string id="msg_mmyyyy_apr_variable" src="%1年 4月" />
+  <string id="msg_mmyyyy_aug_variable" src="%1年 8月" />
+  <string id="msg_mmyyyy_dec_variable" src="%1年 12月" />
+  <string id="msg_mmyyyy_feb_variable" src="%1年 2月" />
+  <string id="msg_mmyyyy_jan_variable" src="%1年 1月" />
+  <string id="msg_mmyyyy_jul_variable" src="%1年 7月" />
+  <string id="msg_mmyyyy_jun_variable" src="%1年 6月" />
+  <string id="msg_mmyyyy_mar_variable" src="%1年 3月" />
+  <string id="msg_mmyyyy_may_variable" src="%1年 5月" />
+  <string id="msg_mmyyyy_nov_variable" src="%1年 11月" />
+  <string id="msg_mmyyyy_oct_variable" src="%1年 10月" />
+  <string id="msg_mmyyyy_sep_variable" src="%1年 9月" />
+  <string id="msg_no_images" src="画像がありません。" />
+  <string id="msg_no_playlists" src="プレイリストがありません。" />
+  <string id="msg_none" src="なし" />
+  <string id="msg_other" src="その他" />
+  <string id="msg_photos" src="フォト" />
+  <string id="msg_playlists" src="プレイリスト" />
+  <string id="0xBEFF62F3" src="PNG" />
+  <string id="msg_screenshot" src="スクリーンショット" />
+  <string id="msg_wait" src="しばらくお待ちください..." />
+</stringset>

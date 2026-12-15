@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xBAAA38F8" src="화면잠금 해제를 위한 비밀번호를 입력해 주십시오." />
+  <string id="msg_language_cn_s" src="중국어 - 간체자" />
+  <string id="msg_language_cn_t" src="중국어 - 번체자" />
+  <string id="msg_language_cn_t_hongkong" src="중국어 - 번체자 (홍콩)" />
+  <string id="msg_language_cn_t_taiwan" src="중국어 - 번체자 (대만)" />
+  <string id="msg_language_de" src="독일어" />
+  <string id="msg_language_dk" src="덴마크어" />
+  <string id="msg_language_en_uk" src="영어 (영국)" />
+  <string id="msg_language_en_us" src="영어 (미국)" />
+  <string id="msg_language_es" src="스페인어" />
+  <string id="msg_language_fi" src="핀란드어" />
+  <string id="msg_language_fr" src="프랑스어" />
+  <string id="msg_language_it" src="이탈리아어" />
+  <string id="msg_language_jp" src="일본어" />
+  <string id="msg_language_kr" src="한국어" />
+  <string id="msg_language_nl" src="네덜란드어" />
+  <string id="msg_language_no" src="노르웨이어" />
+  <string id="msg_language_pl" src="폴란드어" />
+  <string id="msg_language_pt_br" src="포르투갈어 (브라질)" />
+  <string id="msg_language_pt_pt" src="포르투갈어 (포르투갈)" />
+  <string id="msg_language_ru" src="러시아어" />
+  <string id="msg_language_se" src="스웨덴어" />
+  <string id="msg_language_tr" src="터키어" />
+  <string id="0xCC1F4158" src="Alt + Enter: 줄 바꿈" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_standard_qwerty" src="표준 (QWERTY)" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

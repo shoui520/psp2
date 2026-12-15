@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x10601D30" src="El uso de datos de ubicación no está permitido por restricciones de edad." />
+  <string id="0x5AAF0082" src="El uso de datos de ubicación no está permitido en tu país/región." />
+  <string id="0xE1FE3C09" src="El uso de datos de ubicación no está permitido por los ajustes de control paterno." />
+  <string id="msg_location_data" src="Datos de ubicación" />
+  <string id="msg_location_data_info" src="Si enciendes este ajuste, permitirás usar los datos de ubicación en las aplicaciones seleccionadas. Los datos de ubicación se obtendrán por GPS, puntos de acceso Wi-Fi y estaciones base de red móvil." />
+  <string id="msg_location_data_info_wifi" src="Si enciendes este ajuste, permitirás usar los datos de ubicación en las aplicaciones seleccionadas. Los datos de ubicación se obtendrán a través de puntos de acceso Wi-Fi." />
+  <string id="msg_use_location_data" src="Usar datos de ubicación" />
+</stringset>

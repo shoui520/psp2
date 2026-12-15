@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_address" src="Osoite" />
+  <string id="msg_adhoc_channel" src="Ad hoc -tilan kanava" />
+  <string id="msg_adhoc_channel_info" src="Määritä Ad hoc -tilassa käytettävä kanava. Valitse sama kanava kuin henkilö, johon haluat muodostaa yhteyden. Jos valitset [Automaattinen], tämä järjestelmä valitsee kanavan automaattisesti." />
+  <string id="msg_advanced_settings" src="Lisäasetukset" />
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="0x04FCB32B" src="Paina ja pidä pohjassa tukiaseman &quot;AOSS Button&quot; -näppäintä kunnes AOSS-merkkivalo alkaa vilkkua.&#xA;Jos näppäintä ei paineta 2 minuutin sisällä, operaatio peruutetaan." />
+  <string id="msg_ap" src="Tukiasemat" />
+  <string id="msg_ap_info" src="Näyttää tallennetut ja lähellä olevat tukiasemat." />
+  <string id="msg_ap_password_enter" src="Syötä tukiaseman salasana." />
+  <string id="0xA1A3E3D7" src="Tallennus suoritettu." />
+  <string id="0xA99C2AAB" src="Tallennus suoritettu.&#xA;Tukiasema käynnistyy uudelleen. Voi kulua hetki, ennen kuin tukiasema on valmis." />
+  <string id="msg_automatic" src="Automaattinen" />
+  <string id="msg_bssid" src="BSSID" />
+  <string id="msg_canceling" src="Peruutetaan...&#xA;Odota hetki." />
+  <string id="msg_channel" src="Kanava" />
+  <string id="msg_checking" src="Tarkistetaan..." />
+  <string id="0x66DD7E46" src="Tarkistetaan verkkoympäristöä...&#xA;Odota hetki." />
+  <string id="msg_connect_internet" src="Yhdistä Internetiin" />
+  <string id="0x25D12C74" src="Yhdistä LAN-kaapeli tähän järjestelmään." />
+  <string id="msg_connect_vb" src="Luo yhteys" />
+  <string id="msg_connected" src="Yhteys muodostettu. (%1)" />
+  <string id="msg_connected_adhoc" src="Yhteys muodostotettu Ad hoc -tilassa." />
+  <string id="msg_connecting" src="Luodaan yhteyttä... (%1)" />
+  <string id="msg_connecting_ap" src="Otetaan yhteyttä tukiasemaan..." />
+  <string id="msg_connection_method" src="Yhteystapa" />
+  <string id="msg_connection_speed_download" src="Yhteysnopeus (lataus)*" />
+  <string id="msg_connection_speed_indemnity" src="* Yhteysnopeudet ovat vain arvioita." />
+  <string id="msg_connection_speed_upload" src="Yhteysnopeus (lähetys)*" />
+  <string id="msg_connection_test_completed" src="Yhteytesti suoritettu." />
+  <string id="msg_default_gateway" src="Oletusyhdyskäytävä" />
+  <string id="msg_delete_this_ap_conf" src="Tämä tukiasema poistetaan." />
+  <string id="msg_dhcp_host_name" src="DHCP-isännän nimi" />
+  <string id="msg_dns_settings" src="DNS-asetukset" />
+  <string id="msg_do_not_connect_ap_automatically" src="Älä muodosta automaattisesti yhteyttä tähän tukiasemaan" />
+  <string id="msg_do_not_use" src="Älä käytä" />
+  <string id="msg_easy_settings" src="Helppo määritys" />
+  <string id="msg_easy_settings_complete" src="Asetukset Internet-yhteyden muodostamiseen LAN-kaapelilla on päivitetty." />
+  <string id="msg_enter_manually" src="Syötä manuaalisesti" />
+  <string id="0xB653A742" src="Tukiasemaan ei saatu yhteyttä.&#xA;Suojausmenetelmä on ehkä virheellinen." />
+  <string id="0x27E1BF18" src="Tukiasemaan ei saatu yhteyttä aikarajan sisällä." />
+  <string id="0x5D325893" src="Tukiasemaan ei saatu yhteyttä.&#xA;Tukiaseman signaali voi olla heikko." />
+  <string id="0x52D3CD67" src="Tukiasemaan ei saatu yhteyttä.&#xA;WPA-salasana saattaa olla väärä." />
+  <string id="0x86672A8D" src="Voit tallentaa vain %1 tukiasemaa tähän järjestelmään." />
+  <string id="0x4D177A59" src="Tukiasemaa ei saatu tallennettua aikarajan sisällä." />
+  <string id="0xA4A07417" src="Yhteys tukiasemaan on katkaistu." />
+  <string id="0x52FBEA92" src="DHCP-palvelimen kanssa ei voitu siirtää tietoja." />
+  <string id="0x41AC2D86" src="Syötetyt tiedot ovat virheellisiä.&#xA;Anna numero %1-%2." />
+  <string id="0xEB96F41C" src="Syötetyt tiedot ovat virheellisiä.&#xA;Salasanan on sisällettävä joko 10 tai 26 heksadesimaalista merkkiä (0-9, a-f ja A-F) tai 5 tai 13 ASCII-merkkiä (kirjainta, numeroa ja symbolia)." />
+  <string id="0xC3E0306A" src="Syötetyt tiedot ovat virheellisiä.&#xA;Salasanan on sisällettävä joko 64 heksadesimaalista merkkiä (0-9, a-f ja A-F) tai 8-63 ASCII-merkkiä (kirjainta, numeroa ja symbolia)." />
+  <string id="msg_error_invalid_character" src="Olet syöttänyt virheellisen merkin." />
+  <string id="0xF28B37FB" src="Olet syöttänyt virheellisen merkin.&#xA;Sinun on käytettävä ASCII-merkkejä (kirjaimia, numeroita ja symboleita)." />
+  <string id="0x8AEB7905" src="Olet syöttänyt virheellisen merkin.&#xA;Sinun on käytettävä numeroita ja pisteitä (.)." />
+  <string id="0xF2A5DACD" src="IP-osoitetta ei saatu haettua aikarajan sisällä." />
+  <string id="0xC6743586" src="IP-osoitetta ei saatu haettua aikarajan sisällä.&#xA;WEP-salasana saattaa olla väärä." />
+  <string id="0x55BE9BF7" src="Tukiasemaa ei löytynyt." />
+  <string id="0x10F96F60" src="Tukiasemaa ei löytynyt.&#xA;Tukiaseman signaali voi olla heikko tai SSID voi olla väärä." />
+  <string id="0x875DCDE1" src="Tämä järjestelmä ei tue tukiaseman suojausmenetelmää." />
+  <string id="0x50C42E45" src="PPPoE-palvelimen kanssa ei voitu siirtää tietoja." />
+  <string id="0x4C205C7A" src="Lähellä on liikaa tukiasemia, eikä tukiasemaasi voitu tallentaa.&#xA;Yritä uudelleen myöhemmin." />
+  <string id="0xAA56B0E2" src="Ei voitu muodostaa yhteyttä mihinkään tallennetuista tukiasemista." />
+  <string id="0xAF35D0AB" src="Kirjaudu sisään siirtymällä aloitusnäyttöön ja valitsemalla [Asetukset] &gt; [PlayStation™Network] &gt; [Kirjaudu sisään]." />
+  <string id="0x97D0D495" src="Tätä SSID-tunnusta käyttävä tukiasema on jo tallennettu." />
+  <string id="0x97B84973" src="SSID sisältää virheellisiä merkkejä." />
+  <string id="0x3B7051CD" src="PPPoE-käyttäjätunnus tai -salasana ei ole oikea." />
+  <string id="0x0DDF4EC9" src="Sisäänkirjautumistunnus tai salasana on virheellinen." />
+  <string id="msg_failed" src="Epäonnistui" />
+  <string id="msg_hide_pw" src="Piilota salasana" />
+  <string id="msg_internet_connection" src="Internet-yhteys" />
+  <string id="msg_internet_connection_settings" src="Internet-yhteyden asetukset" />
+  <string id="msg_internet_connection_status" src="Internet-yhteyden tila" />
+  <string id="msg_internet_connection_test" src="Internet-yhteyden testaus" />
+  <string id="msg_ip_address" src="IP-osoite" />
+  <string id="msg_ipaddress_settings" src="IP-osoitteen asetukset" />
+  <string id="msg_lan_cable" src="LAN-kaapeli" />
+  <string id="msg_mac_address" src="MAC-osoite" />
+  <string id="msg_manual" src="Manuaalinen" />
+  <string id="msg_mobile_network" src="Matkapuhelinverkko" />
+  <string id="msg_mtu" src="MTU" />
+  <string id="msg_mtu_settings" src="MTU-asetukset" />
+  <string id="msg_name" src="Nimi" />
+  <string id="0x6CB9864E" src="Nimi:" />
+  <string id="msg_nat_type" src="NAT-tyyppi" />
+  <string id="msg_nat_type3_info" src="Kun NAT-tyyppi on 3, tämän järjestelmän verkko-ominaisuudet saattavat olla rajoitettuja. Jos haluat lisätietoja, tutustu käyttöohjeeseen." />
+  <string id="msg_network" src="Verkko" />
+  <string id="msg_next" src="Seuraava" />
+  <string id="msg_none" src="Ei" />
+  <string id="msg_not_connected_airplanemode" src="Ei yhteyttä.&#xA;[Lentotila] on käytössä." />
+  <string id="msg_not_connected_ap_not_found" src="Ei yhteyttä.&#xA;Ei voi muodostaa yhteyttä mihinkään tallennetuista tukiasemista." />
+  <string id="0xF8D7E8CF" src="Ei yhteyttä" />
+  <string id="msg_obtain_ipaddress" src="Hanki IP-osoite" />
+  <string id="msg_obtaining_ipaddress" src="Hankitaan IP-osoitetta..." />
+  <string id="msg_off" src="Pois päältä" />
+  <string id="0x2C798777" src="PIN-koodi:" />
+  <string id="msg_port" src="Portti" />
+  <string id="msg_pppoe" src="PPPoE" />
+  <string id="msg_pppoe_pw" src="PPPoE-salasana" />
+  <string id="msg_pppoe_user_name" src="PPPoE-käyttäjätunnus" />
+  <string id="msg_primedns" src="Ensisijainen DNS" />
+  <string id="msg_proxyserver" src="Välipalvelin" />
+  <string id="msg_psn_signin" src="Sisäänkirjautuminen PlayStation™Network-verkkoon" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="0x8EB2ABD7" src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="0xEA9809F3" src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be cancelled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="msg_router_no_ipfragments_info" src="Reititin ei välttämättä tue IP-sirpalepaketteja, ja jotkin tämän järjestelmän verkko-ominaisuudet voivat olla rajoitettuja. Ota yhteyttä reitittimen valmistajaan lisätietoja varten." />
+  <string id="msg_save_ap_automatically" src="Tallenna tukiasema automaattisesti" />
+  <string id="msg_save_ap_manually" src="Tallenna tukiasema manuaalisesti" />
+  <string id="msg_searching" src="Haetaan..." />
+  <string id="msg_seconddns" src="Toissijainen DNS" />
+  <string id="msg_security_method" src="Suojausmenetelmä" />
+  <string id="0x0B265DA0" src="Suojausmenetelmä:" />
+  <string id="msg_set_later" src="Määritä myöhemmin" />
+  <string id="msg_show_ap_settings2" src="Näytä Wi-Fi-asetukset automaattisesti" />
+  <string id="msg_show_ap_settings_info2" src="Näyttää Wi-Fi-asetukset automaattisesti, kun et pysty muodostamaan yhteyttä tallennettuun tukiasemaan." />
+  <string id="msg_signal_strength" src="Signaalin voimakkuus" />
+  <string id="msg_ssid" src="SSID" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_subnetmask" src="Aliverkon peite" />
+  <string id="msg_successful" src="Onnistui" />
+  <string id="msg_tool_usb_ethernet" src="★ USB Ethernet" />
+  <string id="msg_type_variable" src="Tyyppi %1" />
+  <string id="0x47630BD7" src="%1 kb/s" />
+  <string id="0x7D3C5C5A" src="%1 Mb/s" />
+  <string id="msg_use" src="Käytä" />
+  <string id="0x33403E53" src="Käytä LAN-kaapelia" />
+  <string id="msg_use_wifi" src="Käytä Wi-Fi-yhteyttä" />
+  <string id="msg_use_wps_pin_method" src="Käytä WPS-PIN-koodimenetelmää" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi" src="Wi-Fi" />
+  <string id="msg_wifi_settings" src="Wi-Fi-asetukset" />
+  <string id="msg_wpa2psk_aes" src="WPA2-PSK (AES)" />
+  <string id="msg_wpa2psk_tkip" src="WPA2-PSK (TKIP)" />
+  <string id="msg_wpapsk_aes" src="WPA-PSK (AES)" />
+  <string id="msg_wpapsk_tkip" src="WPA-PSK (TKIP)" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+  <string id="0xE95A0234" src="Paina tukiaseman WPS-painiketta.&#xA;Jos painiketta ei paineta 2 minuutin sisällä, tallennus peruutetaan." />
+  <string id="0x46473F15" src="Syötä tukiasemalle seuraava PIN-koodi." />
+</stringset>

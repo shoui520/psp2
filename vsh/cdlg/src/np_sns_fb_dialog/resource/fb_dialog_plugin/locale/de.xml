@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_allow" src="Zulassen" />
+  <string id="msg_do_not_allow" src="Nicht zulassen" />
+  <string id="0xB6EC6B9B" src="Die Facebook-Funktionen im PS Vita-System oder PS TV-System sind nicht mehr verfügbar." />
+  <string id="0x550F495B" src="Die Facebook-Funktion für diese Anwendung ist nicht mehr verfügbar." />
+  <string id="0xCB616026" src="Verbindung zum Facebook-Server gescheitert.&#xA;Bitte versuche es später erneut." />
+  <string id="msg_error_use_this_service_subaccount" src="Die Verwendung dieser Funktion ist mit diesem Konto nicht erlaubt." />
+  <string id="msg_facebook" src="Facebook" />
+  <string id="0x9256C1F4" src="&quot;%1&quot; bittet um Erlaubnis, auf die allgemeinen Informationen in deinem Facebook-Profil zuzugreifen. Soll der Zugriff auf allgemeine Informationen zugelassen werden?&#xA;Wird [Zulassen] ausgewählt, können Anwendungen, die Facebook unterstützen, auf deine allgemeinen Informationen zugreifen und sie anderen Benutzern in jenen Anwendungen anzeigen. Zu den allgemeinen Informationen gehören dein Name, dein Profilbild, dein Geschlecht, deine Netzwerke, deine Benutzer-ID, deine Freundeliste und alle anderen Informationen, die du allen verfügbar gemacht hast.&#xA;Um diese Einstellung später zu ändern, gehe zum Home-Bildschirm und wähle [Einstellungen] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Zugriff aus Anwendungen zulassen] aus." />
+  <string id="msg_fb_email" src="E-Mail" />
+  <string id="0xFAC09E9B" src="Die E-Mail-Adresse oder das Passwort ist nicht richtig." />
+  <string id="msg_fb_login" src="Anmelden" />
+  <string id="0xBC990EBE" src="&quot;%1&quot; bittet um Erlaubnis, auf die allgemeinen Informationen in deinem Facebook-Profil zuzugreifen.&#xA;Wenn du dich auf diesem Bildschirm bei Facebook anmeldest, können Anwendungen, die Facebook unterstützen, auf deine allgemeinen Informationen zugreifen und sie anderen Benutzern in jenen Anwendungen anzeigen. Zu den allgemeinen Informationen gehören dein Name, dein Profilbild, dein Geschlecht, deine Netzwerke, deine Benutzer-ID, deine Freundeliste und alle anderen Informationen, die du allen verfügbar gemacht hast.&#xA;Um diese Einstellung später zu ändern, gehe zum Home-Bildschirm und wähle [Einstellungen] &gt; [PlayStation™Network] &gt; [Facebook] &gt; [Zugriff aus Anwendungen zulassen] aus." />
+  <string id="msg_fb_request_for_permission" src="Bitte um Zugangsberechtigung" />
+  <string id="0x1979F4A8" src="&quot;%1&quot; erbittet Erlaubnis für folgende Aktion:" />
+  <string id="0x301B1E2A" src="Schreibe dich mithilfe eines PCs auf www.facebook.com für ein Konto ein, falls kein Facebook-Konto vorhanden ist." />
+</stringset>

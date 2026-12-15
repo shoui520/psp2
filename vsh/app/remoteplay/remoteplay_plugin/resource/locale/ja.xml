@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_assign_buttons" src="ボタンを割り当てる" />
+  <string id="msg_assign_buttons_info" src="本機のボタンをPS3™のワイヤレスコントローラーとして使用するための設定です。" />
+  <string id="msg_assign_buttons_type1_info" src="本機のボタンをPS3™のワイヤレスコントローラーのボタンと同じように使用できます。" />
+  <string id="msg_assign_buttons_type2_info" src="本機のボタンをPS3™のワイヤレスコントローラーのボタンと同じように使用できます。また、表示された組み合わせの操作もできます。" />
+  <string id="msg_assign_buttons_type3_info" src="本機のボタンをPS3™のワイヤレスコントローラーのボタンと同じように使用できます。また、背面タッチパッドをL2/R2/L3/R3ボタンとして使用できます。" />
+  <string id="msg_back" src="戻る" />
+  <string id="msg_cancel_vb" src="キャンセル" />
+  <string id="msg_change_connected_ps3" src="接続するPS3™を変更する" />
+  <string id="msg_connect_via_internet" src="インターネット経由で接続する" />
+  <string id="msg_connect_via_private_network" src="家庭内で接続する" />
+  <string id="msg_do_not_display_again" src="次回から表示しない" />
+  <string id="msg_error_connection_ps3_another_device" src="PS3™と接続できませんでした。&#xA;他の機器がPS3™にリモートプレイで接続中です。" />
+  <string id="msg_error_connection_ps3_remoteplay" src="PS3™と接続できませんでした。&#xA;PS3™で[ネットワーク] &gt; [リモートプレイ]を選んでいるかをご確認ください。" />
+  <string id="msg_error_connection_ps3_signin" src="PS3™と接続できませんでした。&#xA;本機に登録したアカウントで、PS3™からPlayStation™Networkにサインインしているかをご確認ください。" />
+  <string id="msg_error_connection_ps3_signin_remoteplay" src="PS3™と接続できませんでした。&#xA;本機に登録したアカウントで、PS3™からPlayStation™Networkにサインインしているか、またPS3™で[ネットワーク] &gt; [リモートプレイ]を選んでいるかをご確認ください。" />
+  <string id="msg_error_ps3_connect_timeout" src="時間内にPS3™に接続できませんでした。" />
+  <string id="msg_error_ps3_no_registration" src="接続するPS3™に本機が登録されていません。&#xA;[設定] &gt; [接続するPS3™を変更する]を選んで、本機をPS3™に登録し直してください。" />
+  <string id="0x7909D710" src="本機を登録できませんでした。&#xA;PS3™に登録できる機器の数が上限に達しています。" />
+  <string id="0x6FE8747C" src="本機を登録できませんでした。&#xA;PS3™の[設定] &gt; [リモートプレイ設定] &gt; [機器登録]で[PS Vita]を選んでいるかを確認して、正しい番号を入力してください。" />
+  <string id="msg_error_remoteplay_terminated_ps3" src="リモートプレイの接続がPS3™から切断されました。" />
+  <string id="msg_error_update_ps3" src="PS3™のシステムソフトウェアのアップデートが必要です。" />
+  <string id="msg_image_quality" src="画質" />
+  <string id="msg_image_quality_info" src="画質を設定します。お使いのネットワーク環境により、画質を上げると映像や音声が途切れる場合があります。" />
+  <string id="msg_minus1" src="-1" />
+  <string id="msg_next" src="次へ" />
+  <string id="msg_no" src="いいえ" />
+  <string id="msg_nrml" src="標準" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_plus1" src="+1" />
+  <string id="msg_register_vb" src="登録" />
+  <string id="msg_registered_remoteplay_preparation_private" src="登録しました。&#xA;&#xA;リモートプレイを始める前に、PS3™で[ネットワーク] &gt; [リモートプレイ]を選んでください。" />
+  <string id="0x422319B9" src="登録先:" />
+  <string id="msg_registering" src="登録中です...&#xA;しばらくお待ちください。" />
+  <string id="msg_remoteplay_connection_method_select" src="リモートプレイの接続方法を選んでください。" />
+  <string id="msg_remoteplay_enter_number" src="PS3™の画面に表示されている番号を以下のボックスに入力して、登録してください。" />
+  <string id="0x82475C8B" src="リモートプレイは、離れたところにあるPS3™を本機を使って遊ぶ機能です。" />
+  <string id="msg_remoteplay_need_registration_ps3_preperation" src="はじめに本機をPS3™に登録する必要があります。&#xA;PS3™の[設定] &gt; [リモートプレイ設定] &gt; [機器登録]で、[PS Vita]を選んでください。" />
+  <string id="0x96381593" src="リモートプレイ中は、本機のボタンを使ってください。" />
+  <string id="msg_remoteplay_preparation_internet" src="リモートプレイをするには、本機に登録したアカウントで、PS3™からPlayStation™Networkにサインインしてください。&#xA;また、PS3™で[ネットワーク] &gt; [リモートプレイ]を選んでください。&#xA;&#xA;PS3™で[設定] &gt; [リモートプレイ設定] &gt; [リモート起動]を[入]に設定している場合は、PS3™の電源を切った状態からでも接続できます。" />
+  <string id="msg_remoteplay_preparation_private" src="リモートプレイをするには、PS3™で[ネットワーク] &gt; [リモートプレイ]を選んでください。&#xA;&#xA;PS3™で[設定] &gt; [リモートプレイ設定] &gt; [リモート起動]を[入]に設定している場合は、PS3™の電源を切った状態からでも接続できます。" />
+  <string id="msg_remoteplay_ps3_preparation_overwrite" src="接続するPS3™の[設定] &gt; [リモートプレイ設定] &gt; [機器登録]で、[PS Vita]を選んでください。" />
+  <string id="0x92C46A49" src="このボタンはPS3™のワイヤレスコントローラーのPSボタンと同じ動作をします。" />
+  <string id="msg_restore_application_settings_conf" src="このアプリケーションの設定が初期値に戻ります。&#xA;本当によろしいですか？" />
+  <string id="msg_restore_application_settings_info" src="設定を初期化すると、このアプリケーションの設定が初期値に戻ります。" />
+  <string id="msg_restore_settings" src="設定を初期化する" />
+  <string id="msg_restore_system" src="本機を初期化する" />
+  <string id="msg_restore_system_info" src="本機を初期化すると、設定が初期値に戻り、本体メモリーのすべてのデータが削除されます。" />
+  <string id="msg_restore_vb" src="初期化" />
+  <string id="msg_restored" src="初期化しました。" />
+  <string id="msg_settings" src="設定" />
+  <string id="msg_system_system_software_update_required" src="本機のシステムソフトウェアをアップデートしてください。" />
+  <string id="msg_type" src="タイプ" />
+  <string id="msg_update_system_software" src="システムソフトウェアをアップデートする" />
+  <string id="msg_wait" src="しばらくお待ちください..." />
+  <string id="msg_yes" src="はい" />
+</stringset>

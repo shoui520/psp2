@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_album_one" src="1 앨범" />
+  <string id="msg_albums" src="앨범" />
+  <string id="msg_albums_variable" src="%1 앨범" />
+  <string id="msg_all" src="전체" />
+  <string id="msg_artists" src="아티스트" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="배터리의 전력 레벨이 낮아졌습니다.&#xA;AC 어댑터를 연결해 주십시오." />
+  <string id="msg_bg_copy_change_connecting_device" src="접속 기기를 변경하면 완료되지 않은 복사는 취소됩니다.&#xA;계속하시겠습니까?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="지금은 백그라운드에서 복사할 수 없습니다." />
+  <string id="msg_bg_copy_file_playlist" src="복사할 위치에 유사한 파일이 있는 경우, 파일 복사는 건너뜁니다. 또한 같은 이름의 재생 목록이 있는 경우에도 재생 목록 복사는 건너뜁니다." />
+  <string id="msg_bg_copy_start" src="백그라운드에서 복사합니다." />
+  <string id="msg_cancel_copy_conf" src="복사를 취소하시겠습니까?" />
+  <string id="msg_cancel_delete_conf" src="삭제를 취소하시겠습니까?" />
+  <string id="msg_cancel_vb" src="취소" />
+  <string id="msg_change_vb" src="변경" />
+  <string id="msg_clear_all" src="모두 해제" />
+  <string id="msg_connect_ps3_pc" src="PS3™ 또는 PC와 접속해야 합니다." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_systemtv" src="PC와 접속해야 합니다." />
+  <string id="msg_connect_to_device" src="기기와 접속하기" />
+  <string id="msg_copy_in_background" src="백그라운드에서 복사하기" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="선택한 콘텐츠를 본 기기의 메모리 카드에 복사합니다." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="선택한 콘텐츠를 PC에 복사합니다." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="선택한 콘텐츠를 PS3™에 복사합니다." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="선택한 재생 목록을 본 기기의 메모리 카드에 복사합니다." />
+  <string id="msg_copy_vb" src="복사" />
+  <string id="msg_copyright_protection_information_invalid" src="저작권 보호 정보가 올바르지 않습니다." />
+  <string id="msg_corrupted_file" src="손상된 파일" />
+  <string id="msg_delete" src="삭제" />
+  <string id="msg_delete_playlist_conf" src="선택한 재생 목록을 삭제합니다." />
+  <string id="msg_delete_selected_items_conf" src="선택한 콘텐츠를 삭제합니다." />
+  <string id="msg_directbar" src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" />
+  <string id="msg_eq_heavy" src="헤비" />
+  <string id="msg_eq_jazz" src="재즈" />
+  <string id="msg_eq_pops" src="팝" />
+  <string id="msg_eq_unique" src="유니크" />
+  <string id="msg_equalizer" src="이퀄라이저" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="배터리 전력이 부족합니다.&#xA;AC 어댑터를 연결하여 충전하신 후 이 조작을 하시기를 권합니다." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="배터리 전력이 부족합니다.&#xA;AC 어댑터를 연결하여 충전하신 후 이 조작을 하시기를 권합니다.&#xA;이 조작을 계속하시겠습니까?" />
+  <string id="msg_error_connect_device" src="기기와 접속하지 못했습니다." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [콘텐츠 관리] before you perform this operation." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="PC와 접속하지 못했습니다.&#xA;PC에서 콘텐츠 관리 도우미가 기동되어 있는지 확인해 주십시오.&#xA;콘텐츠 관리 도우미가 기동되어 있으면 알림 영역에 아이콘이 표시됩니다." />
+  <string id="msg_error_connect_pc_start_content_manager" src="PC와 접속하지 못했습니다.&#xA;이 조작을 하기 전에 [콘텐츠 관리]에서 PC와 접속할 수 있는지 확인해 주십시오." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="PS3™와 접속하지 못했습니다.&#xA;이 조작을 하기 전에 [콘텐츠 관리]에서 PS3™와 접속할 수 있는지 확인해 주십시오." />
+  <string id="msg_error_copy_content_prohibited" src="이 콘텐츠는 복사할 수 없습니다." />
+  <string id="msg_error_copy_content_readonly" src="이 콘텐츠는 읽기 전용입니다." />
+  <string id="msg_error_copy_file_readonly" src="이 폴더는 읽기 전용입니다." />
+  <string id="msg_error_copy_select_variable_content_items" src="한번에 %1 콘텐츠까지 선택할 수 있습니다." />
+  <string id="msg_error_copy_select_variable_playlists" src="한번에 %1 재생목록까지 선택할 수 있습니다." />
+  <string id="msg_error_copy_some_content_items" src="일부 콘텐츠를 복사하지 못했습니다." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="일부 콘텐츠를 복사하지 못했습니다." />
+  <string id="msg_error_copy_some_playlists" src="일부 재생 목록을 복사하지 못했습니다." />
+  <string id="msg_error_database_corrupted_restart_system_guide" src="데이터베이스가 손상되어 있습니다.&#xA;본 기기를 재기동해 주십시오." />
+  <string id="msg_error_db_over" src="복사할 수 없습니다.&#xA;[%1]에 저장할 수 있는 최대 콘텐츠 수를 넘었습니다." />
+  <string id="msg_error_delete_some_content_items" src="일부 콘텐츠를 삭제하지 못했습니다." />
+  <string id="msg_error_delete_some_playlists" src="일부 재생 목록을 삭제하지 못했습니다." />
+  <string id="msg_error_file_corrupted" src="파일이 손상되어 있습니다." />
+  <string id="msg_error_max_number_content_items_over" src="복사할 수 없습니다.&#xA;저장할 수 있는 최대 재생 목록수를 넘었습니다." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="msg_error_no_mc" src="메모리 카드가 들어있지 않습니다." />
+  <string id="msg_error_no_mc_music" src="이 애플리케이션을 이용하시려면 메모리 카드가 필요합니다.&#xA;메모리 카드가 있으면 PS3™나 PC에서 곡을 가져올 수 있습니다." />
+  <string id="msg_error_no_song_play" src="재생할 수 있는 곡이 없습니다." />
+  <string id="msg_error_occurred" src="에러가 발생했습니다." />
+  <string id="msg_error_pc_disconnected" src="PC의 접속이 끊어졌습니다." />
+  <string id="msg_error_pc_full" src="PC의 빈 용량이 부족합니다." />
+  <string id="msg_error_pc_full_variable_freespace" src="PC의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." />
+  <string id="msg_error_pc_storage_media_disconnected" src="PC의 기록 미디어의 접속이 끊어졌습니다." />
+  <string id="msg_error_play_mc_full_other_songs" src="메모리 카드의 빈 용량이 부족합니다.&#xA;이 곡을 재생하시려면 %1 이상의 빈 용량이 필요합니다.&#xA;&#xA;단, 다른 곡은 재생 가능할 수 있습니다." />
+  <string id="msg_error_play_song" src="이 곡은 재생할 수 없습니다." />
+  <string id="msg_error_play_song_close_party_application" src="곡을 재생하시려면 [파티]의 애플리케이션을 종료해 주십시오." />
+  <string id="msg_error_ps3_disconnected" src="PS3™의 접속이 끊어졌습니다." />
+  <string id="msg_error_ps3_full" src="PS3™의 빈 용량이 부족합니다." />
+  <string id="msg_error_ps3_full_variable_freespace" src="PS3™의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." />
+  <string id="msg_error_select_content_eligibility" src="이 콘텐츠는 선택할 수 없습니다." />
+  <string id="msg_error_this_operation_not_available_currently" src="현재 일시적으로 이 조작을 할 수 없습니다." />
+  <string id="msg_error_unsupported_file" src="본 기기가 대응하지 않는 파일입니다." />
+  <string id="msg_frequently_played" src="자주 듣는 곡" />
+  <string id="msg_genres" src="장르" />
+  <string id="0x0FCB3AA2" src="폴더 내의 재생 목록도 포함하기" />
+  <string id="msg_mc_full" src="메모리 카드의 빈 용량이 부족합니다." />
+  <string id="msg_mc_full_variable_freespace" src="메모리 카드의 빈 용량이 부족합니다.&#xA;%1 이상의 빈 용량이 필요합니다." />
+  <string id="msg_minutes_left_variable" src="남은 시간 %1 분" />
+  <string id="msg_music" src="음악" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="[콘텐츠 관리]를 이용하면 PS3™ 나 PC 로부터 콘텐츠를 복사할 수 있습니다." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="[콘텐츠 관리]를 이용하면 PC로부터 콘텐츠를 복사할 수 있습니다." />
+  <string id="msg_no_matching_results" src="일치하는 결과가 없습니다." />
+  <string id="msg_no_playlists" src="재생 목록이 없습니다." />
+  <string id="msg_no_song" src="곡이 없습니다." />
+  <string id="msg_no_song_available" src="곡이 없습니다." />
+  <string id="msg_off" src="끄기" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_result" src="1 건의 결과" />
+  <string id="msg_pc" src="PC" />
+  <string id="msg_playlist_same_name" src="같은 이름의 재생 목록이 있습니다." />
+  <string id="msg_playlists" src="재생 목록" />
+  <string id="msg_ps3" src="PS3™" />
+  <string id="msg_ps3_category_music" src="음악" />
+  <string id="msg_rebuilding_database_do_not_power_off" src="데이터베이스를 재구축 중입니다...&#xA;전원을 끄지 마십시오." />
+  <string id="msg_recently_added" src="최근에 추가한 곡" />
+  <string id="msg_recently_played" src="최근에 들은 곡" />
+  <string id="msg_refresh_vb" src="새로고침" />
+  <string id="msg_repeat" src="반복" />
+  <string id="msg_same_file_exists" src="유사한 파일이 있습니다." />
+  <string id="msg_seconds_left_variable" src="남은 시간 %1 초" />
+  <string id="msg_select_all" src="모두 선택" />
+  <string id="msg_shuffle" src="셔플" />
+  <string id="msg_shuffle_play_all" src="셔플로 재생 (전체)" />
+  <string id="msg_song_one" src="1 곡" />
+  <string id="msg_songs" src="곡" />
+  <string id="msg_songs_variable" src="%1 곡" />
+  <string id="msg_start_content_manager" src="[콘텐츠 관리] 시작하기" />
+  <string id="msg_unknown" src="알 수 없음" />
+  <string id="msg_unsupported_file" src="대응하지 않는 파일" />
+  <string id="msg_variable_results" src="%1 건의 결과" />
+  <string id="msg_various_artists" src="Various Artists" />
+  <string id="msg_volume_adjustment" src="음량 조정" />
+  <string id="msg_wait" src="잠시 기다려 주십시오..." />
+</stringset>

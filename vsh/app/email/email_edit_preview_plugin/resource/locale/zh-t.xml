@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x50BD1388" src="新增至已登錄的連絡人" />
+  <string id="0xD5D93582" src="新增連絡人" />
+  <string id="msg_bcc" src="BCC" />
+  <string id="0x61730501" src="* 無法接收部分檔案。" />
+  <string id="msg_cc" src="CC" />
+  <string id="msg_create_message" src="新增訊息" />
+  <string id="0x5DBF3BA7" src="使用電子郵件建立訊息" />
+  <string id="msg_delete_this_message_conf" src="刪除此訊息。" />
+  <string id="msg_do_not_save" src="不保存" />
+  <string id="msg_email" src="電子郵件" />
+  <string id="msg_error_delete_this_message" src="無法刪除此訊息。" />
+  <string id="msg_error_display_message_size_over" src="無法顯示所有內容。&#xA;訊息過大。" />
+  <string id="msg_error_incorrect_information_email_address" src="輸入的內容不正確。&#xA;請確認輸入的電子郵件位址是否正確。" />
+  <string id="msg_error_message_attachment_number_over" src="最多只可附加%1個檔案至訊息中。" />
+  <string id="msg_error_message_file_size_over" src="附件過大。" />
+  <string id="msg_error_save" src="無法保存。" />
+  <string id="msg_error_unsupported_file" src="這是本主機無法支援的檔案。" />
+  <string id="msg_forward" src="轉寄" />
+  <string id="msg_from" src="寄件人" />
+  <string id="0xC05DFE5E" src="將此訊息移動至[收件箱]。&#xA;確定要繼續嗎？" />
+  <string id="msg_quoted_notes" src="%2在%1寄出以下訊息：" />
+  <string id="msg_reply" src="回覆" />
+  <string id="msg_reply_all" src="回覆所有人" />
+  <string id="msg_save_draft_message_conf" src="確定要保存建立中的訊息嗎？" />
+  <string id="msg_save_vb" src="保存" />
+  <string id="msg_saving_pls_wait" src="保存中……&#xA;請稍候。" />
+  <string id="msg_select_image" src="選擇圖像" />
+  <string id="msg_subject" src="標題" />
+  <string id="msg_take_photo" src="拍攝相片" />
+  <string id="msg_to" src="收件人" />
+  <string id="msg_view_vb" src="顯示" />
+</stringset>

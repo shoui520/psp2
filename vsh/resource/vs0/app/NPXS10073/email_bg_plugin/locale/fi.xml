@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Sinulla on uusia viestejä." id="msg_notification_new_message" />
-  <string src="Sinulla on 1 lukematon viesti." id="msg_unread_message_one" />
-  <string src="Sinulla on %1 lukematonta viestiä." id="msg_unread_message_variable" />
-</stringset>

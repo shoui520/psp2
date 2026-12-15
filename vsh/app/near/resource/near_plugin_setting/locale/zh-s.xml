@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x5BD44424" src="自动下载道具设定" />
+  <string id="0x0976BE9D" src="[自动启动设定]目前设为停用。可在主页画面选择[设定] &gt; [系统]变更此设定。" />
+  <string id="0x235C0A95" src="请选择不想公开的游戏" />
+  <string id="0xF8FB90F7" src="距离单位" />
+  <string id="0x03364294" src="道具设定" />
+  <string id="msg_near_loading_map" src="正在读取地图…" />
+  <string id="0x0D3EB8F0" src="启用此设定后，&quot;near&quot;将定期取得位置数据。即使没有启动&quot;near&quot;，仍会自动取得位置数据。取得的位置数据将于更新时使用。" />
+  <string id="0xCD672D3E" src="公开在线ID后，可以和其它玩家分享关于您的位置数据和所玩游戏的信息。此外，也能找到在附近的朋友，或和其它玩家交换道具。若不想分享信息，可进入[隐私内容]或[隐私地区]进行设定。若关闭此设定，您的位置数据和所玩游戏的信息虽然会被发送至服务器，但您的在线ID并不会被公开。" />
+  <string id="0x1538D3C7" src="再次显示各个画面中的教学模式。" />
+  <string id="0x88F290A1" src="若启用此设定，您将只会发现曾游玩过游戏的道具。&#xA;将无法发现您未游玩过游戏的道具。" />
+  <string id="0x0AED6CB1" src="再次显示教学模式" />
+  <string id="0xED3F8418" src="只会发现曾游玩过游戏的道具。" />
+  <string id="0xE17AA1A5" src="若删除所有&quot;near&quot;的数据，你找到的道具、遇过的人和排行榜等记录即会被删除。" />
+  <string id="0x78AC1514" src="删除所有&quot;near&quot;的数据" />
+  <string id="0x09FE0899" src="请从已安装的游戏中，选择要自动下载道具的游戏。" />
+  <string id="0x6B897273" src="再次显示教学模式的处理失败。" />
+  <string id="0x9C457994" src="请进入各个画面再次观看教学模式。" />
+  <string id="0x6E40B6FA" src="允许在&quot;near&quot;使用位置数据" />
+  <string id="0x281682EC" src="允许在PS Vita使用位置数据" />
+</stringset>

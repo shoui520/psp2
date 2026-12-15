@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="No se ha podido descargar." id="msg_error_download" />
-  <string src="Ahora puedes descargar el contenido que has reservado." id="0x1783055C" />
-  <string src="Se ha sincronizado la información de trofeos con el servidor." id="0x4352A51B" />
-  <string src="Se han subido los datos guardados al almacenamiento online." id="0xA3417EFA" />
-</stringset>

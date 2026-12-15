@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_guide" src="USBケーブルで「VITA」をパソコンに接続してください。" />
+  <string id="msg_connect_pc_install_cma_guide" src="パソコンに[コンテンツ管理アシスタント]を必ずインストールしてから、USBケーブルで「VITA」をパソコンに接続してください。&#xA;[コンテンツ管理アシスタント]は以下のWebサイトからダウンロードできます。" />
+  <string id="0x4DF6D49E" src="メモリーカードが入っていません。&#xA;このアプリケーションを始める前に、メモリーカードを入れてください。" />
+  <string id="0x351AC947" src="アプリケーションが見つかりませんでした。" />
+  <string id="msg_exit" src="終了" />
+  <string id="0x75E1D4F9" src="ファイルを受信しています.." />
+  <string id="msg_state_exec_expand" src="パッケージを展開しています.." />
+  <string id="msg_state_exec_promote" src="アプリケーションを登録しています.." />
+  <string id="0xC76783C3" src="失敗しました.." />
+  <string id="0x078DE111" src="失敗しました(不正なファイルです)" />
+  <string id="0x1A12CE52" src="完了しました!" />
+  <string id="msg_ok" src="OK" />
+  <string id="0x246A0EB9" src="選択したパッケージをインストールします。" />
+  <string id="msg_conf_install_pkg" src="以下のパッケージをインストールします。" />
+  <string id="msg_successful" src="成功" />
+  <string id="msg_failed" src="失敗" />
+  <string id="msg_conf_cancel_install_pkg" src="このインストールをキャンセルしますか？" />
+  <string id="msg_no_pkg_file" src="パッケージファイルがありません。" />
+  <string id="msg_clear_all" src="すべて解除" />
+  <string id="msg_copying_saved_data" src="セーブデータをコピー中です.." />
+  <string id="msg_deleting_saved_data" src="削除中です.." />
+  <string id="msg_executing" src="処理中です.." />
+  <string id="0x01EB4F15" src="Savedata was not found." />
+  <string id="0xF6D3D8AE" src="Invalid savedata format." />
+  <string id="0x2236C9A4" src="User %1 does not exist." />
+  <string id="0x53B46102" src="Application %1 is not installed." />
+  <string id="0xDF546EB4" src="No application using savedata %1 is installed." />
+  <string id="0x2C5F1D5E" src="There is not enough free space on the memory card." />
+  <string id="0x9D777676" src="Could not delete some savedata." />
+</stringset>

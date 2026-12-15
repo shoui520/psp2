@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Alles" />
+  <string id="msg_copyright" src="Auteursrecht" />
+  <string id="msg_date" src="Datum" />
+  <string id="msg_description" src="Beschrijving" />
+  <string id="0xC1DD3600" src="Geen toegang tot de geheugenkaart." />
+  <string id="msg_error_no_mc" src="Geen geheugenkaart ingevoerd." />
+  <string id="0x0305CB59" src="Het gebruik van deze content is niet toegestaan omwille van ouderlijk toezicht." />
+  <string id="msg_folders" src="Mappen" />
+  <string id="msg_information" src="Informatie" />
+  <string id="msg_level_variable" src="Niveau %1" />
+  <string id="msg_name" src="Naam" />
+  <string id="msg_no_playlists" src="Er zijn geen afspeellijsten." />
+  <string id="msg_no_videos" src="Er zijn geen video's." />
+  <string id="msg_none" src="Geen" />
+  <string id="msg_other" src="Andere" />
+  <string id="msg_parental_controls" src="Ouderlijk toezicht" />
+  <string id="msg_playing_time" src="Afspeeltijd" />
+  <string id="msg_resolution" src="Resolutie" />
+  <string id="msg_size" src="Grootte" />
+  <string id="msg_updated" src="Geüpdatet" />
+  <string id="msg_videos" src="Video's" />
+  <string id="msg_wait" src="Een ogenblik geduld..." />
+</stringset>

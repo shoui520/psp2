@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_button_assign_enable" src="ボタンの割り当てを有効にする" />
+  <string id="msg_acc_invert_colors" src="色を反転する" />
+  <string id="msg_accessibility" src="アクセシビリティ" />
+  <string id="msg_airplanemode" src="機内モード" />
+  <string id="0x417EA976" src="PS Vitaカードが抜かれました。アプリケーションを終了します。&#xA;PS Vitaカードのアプリケーションを使用中にPS Vitaカードを抜くと、アプリケーションに関連するデータが壊れる可能性があります。" />
+  <string id="msg_brightness" src="明るさ" />
+  <string id="msg_bt" src="Bluetooth®機能" />
+  <string id="0xA17CA3E1" src="お子様が本機で遊ぶ時間を今日だけ増やせます。" />
+  <string id="msg_chat_prioritize_party" src="チャット音声を[パーティー]優先にする" />
+  <string id="msg_chat_prioritize_party_info" src="この設定をオンにすると、[パーティー]などの特定のアプリケーションでチャット機能を使っているときは、ゲームのチャット音声を無効にします。" />
+  <string id="msg_controller_number" src="コントローラー番号" />
+  <string id="msg_disable_microphone" src="マイクを無効にする" />
+  <string id="msg_enable_vibration" src="振動を有効にする" />
+  <string id="msg_enter" src="決定" />
+  <string id="0x2F35EFB3" src="エラーが起きました。&#xA;本機の電源を切ります。" />
+  <string id="msg_error_play_song_close_party_application" src="曲を再生するには、[パーティー]のアプリケーションを終了してください。" />
+  <string id="msg_error_save_content_db_over" src="これ以上のコンテンツを[%1]では保存できません。" />
+  <string id="msg_error_screenshot_prohibited" src="この画面ではスクリーンショットは撮れません。" />
+  <string id="0x4FD0C3A8" src="この操作をするために、画面キーボードを閉じます。&#xA;よろしいですか？" />
+  <string id="msg_master_volume" src="主音量" />
+  <string id="msg_mc_full" src="メモリーカードの空き容量が不足しています。" />
+  <string id="0x12C27FEB" src="メモリーカードを使用するには、本機を再起動する必要があります。&#xA;セーブしていないアプリケーションの進み具合は失われます。&#xA;今すぐ再起動しますか？" />
+  <string id="0xB2D21358" src="メモリーカードが抜かれました。&#xA;本機の使用中は、メモリーカードを抜かないでください。データが壊れる可能性があります。&#xA;&#xA;本機を再起動します。" />
+  <string id="msg_mobile_network" src="モバイルネットワーク" />
+  <string id="msg_move_vb" src="移動" />
+  <string id="msg_music" src="ミュージック" />
+  <string id="msg_network" src="ネットワーク" />
+  <string id="msg_network_feature_suspended_short" src="このアプリケーションのネットワーク機能は一時的にご利用になれません。" />
+  <string id="msg_no_song" src="曲がありません。" />
+  <string id="0xE6D0BF6E" src="このアプリケーションでは、お子様が本機で遊ぶ時間やご利用になれる機能を制限できます。" />
+  <string id="0x8E1028D4" src="今日だけ変更する" />
+  <string id="msg_photos" src="フォト" />
+  <string id="0x7F70126C" src="今日はもうあそべません。" />
+  <string id="0x3C9C49A1" src="今日はあそべません。" />
+  <string id="msg_power" src="電源" />
+  <string id="msg_power_off" src="電源を切る" />
+  <string id="msg_rear_touch_pad" src="背面タッチパッド" />
+  <string id="0x142EC76A" src="今日あそべる時間(のこり)" />
+  <string id="msg_saving_pls_wait" src="保存中です...&#xA;しばらくお待ちください。" />
+  <string id="msg_screenshot_no_mc" src="スクリーンショットを撮るには、メモリーカードが必要です。" />
+  <string id="msg_settings" src="設定" />
+  <string id="msg_song_paused" src="曲を一時停止しました。" />
+  <string id="msg_standby" src="スタンバイ" />
+  <string id="0x1CFA3ECA" src="今日あそべる時間はあと%1分です。" />
+  <string id="0x81BCB60A" src="[AVLS]をオンにしました。" />
+  <string id="msg_to_parent" src="保護者の方へ:" />
+  <string id="msg_touchscreen" src="タッチスクリーン" />
+  <string id="0xEFE71A68" src="両面" />
+  <string id="msg_unknown" src="不明" />
+  <string id="msg_use_touch_pointer" src="ゲームでタッチポインターを使う" />
+  <string id="0x269D7709" src="PlayStation®Vita規格ソフトウェアとPlayStation®Mobile規格ソフトウェアで、ワイヤレスコントローラーを使って仮想的にタッチ操作ができます。" />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

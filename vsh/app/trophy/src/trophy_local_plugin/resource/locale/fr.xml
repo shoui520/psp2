@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_details" src="Détails" />
+  <string id="msg_earned" src="Obtenu" />
+  <string id="msg_name" src="Nom" />
+  <string id="0x6B60E9D1" src="Aucun trophée.&#xA;Pour obtenir des trophées, utilisez une application compatible avec cette fonctionnalité." />
+  <string id="msg_not_earned" src="Pas obtenu" />
+  <string id="msg_original" src="Original" />
+  <string id="msg_restoring_trophy_information_notice" src="Restauration des informations de trophées...&#xA;Ne pas éteindre le système." />
+  <string id="msg_sort" src="Trier" />
+  <string id="msg_sync_with_server" src="Synchroniser avec le serveur" />
+  <string id="0xB26BE50D" src="Corrupt Data" />
+  <string id="0x5FB4E3B5" src="★ Delete" />
+  <string id="0x63BC7D81" src="★ Delete All" />
+  <string id="0x1D0A6783" src="All trophy information saved on this system will be deleted." />
+  <string id="0x53818ECA" src="This trophy information saved on this system will be deleted." />
+  <string id="0x691957A3" src="You cannot perform this operation." />
+  <string id="0x274DC355" src="★ Lock" />
+  <string id="0xAE8F0C8E" src="★ Lock All" />
+  <string id="0x87BB69B7" src="★ Unlock" />
+  <string id="0x959F71A9" src="★ Unlock All" />
+  <string id="0xC5D9579B" src="Please wait..." />
+  <string id="msg_trophies" src="Trophées" />
+  <string id="msg_trophy_grade" src="Rang" />
+  <string id="msg_trophy_progress" src="Progression" />
+  <string id="msg_updated" src="Mis à jour" />
+</stringset>

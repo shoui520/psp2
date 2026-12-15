@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_delete_conf" src="Deseja cancelar a exclusão?" />
+  <string id="msg_cancel_load_conf" src="Deseja cancelar o carregamento?" />
+  <string id="msg_cancel_save_conf" src="Deseja cancelar o salvamento?" />
+  <string id="msg_delete_completed" src="Exclusão concluída." />
+  <string id="0x6E27AEA7" src="Deseja excluir esses dados salvos?" />
+  <string id="msg_details" src="Detalhes" />
+  <string id="0x168C16F5" src="Não é possível continuar usando o aplicativo.&#xA;Não há nenhum cartão de memória inserido." />
+  <string id="msg_error_no_saveddata" src="Não há dados salvos." />
+  <string id="0x1B884F44" src="Não há dados salvos que podem ser usados com este aplicativo.&#xA;Se os dados salvos que você deseja usar estiverem em um cartão PS Vita, selecione o ícone &quot;importar dados salvos&quot; na tela LiveArea™." />
+  <string id="0xF9106F83" src="Não foi possível salvar o arquivo.&#xA;Não há espaço livre suficiente no cartão de memória. Para salvar o seu progresso no aplicativo, crie pelo menos %1 de espaço livre.&#xA;&#xA;Para criar espaço livre, pressione o botão PS para pausar esse aplicativo e exclua outros aplicativos ou conteúdo." />
+  <string id="0x1AC16F95" src="Não é possível realizar essa operação.&#xA;Não há nenhum cartão de memória inserido." />
+  <string id="msg_free_space" src="Espaço livre" />
+  <string id="msg_load" src="Carregar" />
+  <string id="msg_load_completed" src="Carregamento concluído." />
+  <string id="msg_loading" src="Carregando..." />
+  <string id="0x5BCB9248" src="Não há espaço livre suficiente no cartão de memória.&#xA;Para continuar usando o aplicativo, crie pelo menos %1 de espaço livre.&#xA;&#xA;Pressione o botão PS para pausar o aplicativo e exclua outros aplicativos ou conteúdo." />
+  <string id="msg_name" src="Nome" />
+  <string id="msg_new_saveddata" src="Novos dados salvos" />
+  <string id="msg_save" src="Salvar" />
+  <string id="msg_save_completed" src="Gravação concluída." />
+  <string id="msg_save_data_conf" src="Deseja salvar os dados?" />
+  <string id="msg_saving" src="Salvando..." />
+  <string id="0x461CAB40" src="Salvando...&#xA;Não desligue o sistema nem feche o aplicativo." />
+  <string id="msg_size" src="Tamanho" />
+  <string id="msg_this_saveddata_load_conf" src="Deseja carregar esses dados salvos?" />
+  <string id="msg_this_saveddata_overwrite_conf" src="Deseja substituir esses dados salvos?" />
+  <string id="msg_updated" src="Atualizado" />
+  <string id="msg_value_none" src="-" />
+</stringset>

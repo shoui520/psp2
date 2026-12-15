@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="更新できませんでした。" id="msg_error_refresh_failed" />
-  <string src="メッセージを送信できませんでした。" id="msg_error_send_message" />
-  <string src="この操作をするには、Eメールアカウントを追加する必要があります。" id="msg_error_this_operation_no_email_account" />
-  <string src="1通の未読のメッセージがあります。" id="msg_unread_message_one" />
-  <string src="%1通の未読のメッセージがあります。" id="msg_unread_message_variable" />
-  <string src="更新日" id="msg_updated" />
-</stringset>

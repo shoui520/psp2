@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="Dodaj konto e-mail" />
+  <string id="msg_all" src="Wszystko" />
+  <string id="msg_assign_folders" src="Przypisz katalogi" />
+  <string id="msg_body_text" src="Treść" />
+  <string id="msg_clear_all" src="Wyczyść wszystko" />
+  <string id="msg_delete_message_conf" src="Zaznaczone wiadomości zostaną usunięte." />
+  <string id="msg_deleting_notice" src="Usuwanie...&#xA;Nie wyjmuj karty pamięci ani nie wyłączaj systemu." />
+  <string id="msg_email_accounts" src="Konta e-mail" />
+  <string id="msg_error_delete_some_messages" src="Nie można usunąć niektórych wiadomości." />
+  <string id="0x74B88089" src="Nie można załadować więcej wiadomości." />
+  <string id="msg_from" src="Od" />
+  <string id="msg_inbox" src="Skrzynka odbiorcza" />
+  <string id="msg_mail_drafts" src="Wersje robocze" />
+  <string id="msg_mail_sent" src="Wysłano" />
+  <string id="msg_mc" src="Karta pamięci" />
+  <string id="msg_minutes_left_variable" src="Pozostało %1 min" />
+  <string id="msg_move_to_inbox" src="Przenieś do obszaru [Skrzynka odbiorcza]" />
+  <string id="msg_no_email_account_add_email_account" src="W tym systemie można wysyłać i odbierać wiadomości e-mail.&#xA;Dodaj konto e-mail, aby korzystać z poczty elektronicznej." />
+  <string id="msg_no_matching_results" src="Brak zgodnych wyników." />
+  <string id="msg_no_message" src="Brak wiadomości." />
+  <string id="0xA38F1291" src="Brak wysyłanych wiadomości." />
+  <string id="0x2D833E2C" src="Nie ma więcej wiadomości." />
+  <string id="msg_outbox" src="Skrzynka nadawcza" />
+  <string id="msg_search" src="Wyszukaj" />
+  <string id="msg_seconds_left_variable" src="Pozostało %1 s" />
+  <string id="0x0A644EE1" src="Przenieś do" />
+  <string id="msg_server" src="Serwer" />
+  <string id="msg_settings" src="Ustawienia" />
+  <string id="msg_subject" src="Temat" />
+  <string id="msg_to" src="Do" />
+  <string id="msg_trash" src="Kosz" />
+</stringset>

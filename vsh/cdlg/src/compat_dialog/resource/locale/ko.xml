@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_analog_mode" src="아날로그 모드" />
+  <string id="0x56B19917" src="사용중인 소프트웨어가 [아날로그 모드]에 대응하지 않는 경우에는 [디지털 모드]를 선택해 주십시오." />
+  <string id="msg_assign_buttons" src="버튼 할당하기" />
+  <string id="msg_assign_controllers" src="컨트롤러 할당하기" />
+  <string id="msg_assign_left_stick" src="왼쪽 스틱 할당하기" />
+  <string id="msg_assign_rear_touch_pad" src="후면 터치패드 할당하기" />
+  <string id="0x4C8E569B" src="후면 터치패드의 네 영역을 PlayStation®의 컨트롤러의 L1/R1/L2/R2/L3/R3 버튼처럼 사용할 수 있습니다.&#xA;버튼으로 사용할 영역을 선택해 주십시오." />
+  <string id="0x01C0F9D7" src="터치스크린의 네 모서리를 PlayStation® 의 컨트롤러 버튼처럼 사용할 수 있습니다.&#xA;버튼으로 사용할 곳을 선택해 주십시오." />
+  <string id="0xD0ADBD4F" src="터치스크린 할당하기" />
+  <string id="0x4E12E3E6" src="터치스크린의 네 모서리를 PSP™의 버튼처럼 사용할 수 있습니다.&#xA;버튼으로 사용할 곳을 선택해 주십시오." />
+  <string id="msg_bilinear_filtering" src="바이리니어 필터링" />
+  <string id="msg_camera" src="카메라" />
+  <string id="0x1FC6848D" src="클리어" />
+  <string id="msg_color_space_psp" src="색공간(PSP™)" />
+  <string id="msg_controller_settings" src="컨트롤러 설정" />
+  <string id="0xE64A01AB" src="본 기기의 버튼을 PlayStation®의 컨트롤러의 버튼처럼 사용할 수 있습니다. 또한 후면 터치패드를 L2/R2/L3/R3 버튼으로 사용할 수 있습니다." />
+  <string id="0xC8DE6122" src="컨트롤러 %1" />
+  <string id="msg_copying_saved_data" src="セーブデータをコピー中です..." />
+  <string id="msg_custom" src="사용자 정의" />
+  <string id="0x2BD67D6B" src="PSP™Game에서 작성된 곡, 이미지, 비디오는 하나의 PSP™Game의 데이터로 메모리 카드에 저장됩니다. 이 설정을 켜기로 하면 PSP™Game을 시작할 때마다 이러한 모든 콘텐츠를 자동으로 삭제합니다.&#xA;* [음악], [사진], [비디오]에 저장되어 있는 곡이나 이미지, 비디오는 삭제되지 않습니다." />
+  <string id="msg_delete_pspgame_stored_content" src="PSP™Game이 저장하고 있는 콘텐츠 삭제하기" />
+  <string id="0xEFD60057" src="이 저장 데이터를 삭제합니다." />
+  <string id="msg_digital_mode" src="디지털 모드" />
+  <string id="msg_disc_load_speed" src="디스크 읽기 속도" />
+  <string id="0xFC100BE4" src="게임에 따라서는 본 기능의 효과를 느끼기 어렵거나 고속 읽기에 대응하지 않는 것도 있습니다. 그러한 경우에는 [표준]을 선택해 주십시오." />
+  <string id="msg_do_not_use" src="사용하지 않음" />
+  <string id="0x73F8B20B" src="이 저장 데이터를 삭제하지 못했습니다." />
+  <string id="0x20932BA7" src="이 저장 데이터를 가져오지 못했습니다." />
+  <string id="0xC1DD3600" src="메모리 카드에 액세스할 수 없습니다." />
+  <string id="0x073B4655" src="자녀보호 기능에 의해 이 애플리케이션의 이용이 허용되지 않습니다." />
+  <string id="0x832192AF" src="가상 Memory Card의 빈 블록이 없습니다." />
+  <string id="0x70DF988C" src="가상 Memory Card가 손상되어 있습니다." />
+  <string id="0x18FFFC08" src="가상 Memory Card에 액세스할 수 없습니다." />
+  <string id="msg_fast" src="빠르게" />
+  <string id="msg_front" src="전면" />
+  <string id="msg_full" src="전체" />
+  <string id="msg_hint" src="알아두기" />
+  <string id="0x46394767" src="PlayStation® 규격 소프트웨어 플레이 중에 PS 버튼을 계속 누르고 있으면 빠른 메뉴가 표시되어 [설정]을 변경할 수 있습니다." />
+  <string id="0xAE65C7CD" src="PSP™Game 플레이 중에 PS 버튼을 계속 누르고 있으면 빠른 메뉴가 표시되어 [설정]을 변경할 수 있습니다." />
+  <string id="0x6DA73638" src="가져오기" />
+  <string id="msg_keep_proportions" src="가로세로비율 고정하기" />
+  <string id="0xE7C17E0B" src="Memory Card 유틸리티" />
+  <string id="0xD65F6E3D" src="슬롯 %1의 Memory Card입니다." />
+  <string id="msg_normal" src="표준" />
+  <string id="0xF35D0E8D" src="아날로그 모드에서는 왼쪽 스틱의 할당이 무효화되므로 주의해 주십시오." />
+  <string id="0xDD63221B" src="아날로그 모드에서는 왼쪽/오른쪽 스틱의 할당이 무효화되므로 주의해 주십시오." />
+  <string id="msg_nrml" src="표준" />
+  <string id="msg_original" src="오리지널" />
+  <string id="msg_other_settings" src="기타 설정" />
+  <string id="msg_plus1" src="+1" />
+  <string id="msg_plus2" src="+2" />
+  <string id="0xD50604BC" src="この設定は、PSボタンを押し続けてクイックメニューを表示し、[설정] &gt; [Memory Card 유틸리티]であとで変更できます。" />
+  <string id="0xCE4DEDE8" src="差込口1をメモリーカードからPocketStation™に変更しますか？&#xA;&#xA;PocketStation™に変更すると、以下のことができます。" />
+  <string id="0x00631A41" src="PlayStation®とPocketStation™でデータをやり取りする。" />
+  <string id="0x14227099" src="ゲームをPocketStation™にダウンロードする。" />
+  <string id="0x5D3813FE" src="PocketStation™をメモリーカードとして使う。" />
+  <string id="0x006A5F82" src="差込口1をメモリーカードからPocketStation™に変更しました。&#xA;&#xA;差込口1のメモリーカードのセーブデータをPocketStation™にコピーしますか？&#xA;&#xA;セーブデータのコピーはあとでもできます。PSボタンを押し続けてクイックメニューを表示し、[設定] &gt; [メモリーカード管理]を選んでください。" />
+  <string id="0x3BEB9104" src="PocketStation™を並べて表示する" />
+  <string id="0xC3426E99" src="いいえ" />
+  <string id="0x16FE7B5E" src="差込口1のPocketStation™です。" />
+  <string id="0xDC5D73BA" src="メモリーカードに変更する" />
+  <string id="0x0B8E9ABD" src="PocketStation™に変更する" />
+  <string id="0xB3756864" src="はい" />
+  <string id="msg_pocketstation" src="PocketStation™" />
+  <string id="msg_rear" src="후면" />
+  <string id="msg_reset_game" src="게임 리셋하기" />
+  <string id="0x39539A5B" src="게임을 리셋합니다." />
+  <string id="0xE09DA907" src="현재의 게임을 리셋하고 디스크 %1(을)를 시작합니다." />
+  <string id="msg_right_stick" src="오른쪽 스틱" />
+  <string id="0xA797D183" src="이 스크린샷을 메모리 카드에 저장하시겠습니까?" />
+  <string id="msg_saving_pls_wait" src="저장중입니다...&#xA;잠시 기다려 주십시오." />
+  <string id="msg_screen_mode" src="스크린 모드" />
+  <string id="msg_screenshot" src="스크린샷" />
+  <string id="msg_select_button" src="버튼을 선택해 주십시오." />
+  <string id="0x2BB38947" src="현재의 디스크는 디스크 %1입니다.&#xA;리셋 후에 사용할 디스크를 선택해 주십시오." />
+  <string id="0x2D5D9886" src="현재의 디스크는 디스크 %1입니다.&#xA;교체 후의 디스크를 선택해 주십시오." />
+  <string id="0x745920F7" src="디스크 %1로 교체합니다.&#xA;게임에서 디스크 교체 지시가 없는 경우, 게임을 계속할 수 없을 가능성이 있습니다.&#xA;계속하시겠습니까?" />
+  <string id="msg_settings" src="설정" />
+  <string id="0x9918811E" src="표준" />
+  <string id="msg_switch_discs" src="디스크 교체하기" />
+  <string id="0xC9FBAEA6" src="디스크를 교체할 수 없습니다.&#xA;게임에서 디스크 교체 지시가 없습니다. 다른 디스크의 게임을 시작하시려면 [게임 리셋하기]를 선택해 주십시오." />
+  <string id="0xDC48BDF1" src="디스크를 교체할 수 없습니다.&#xA;다른 디스크의 게임을 시작하시려면 [게임 리셋하기]를 선택해 주십시오." />
+  <string id="0xBA0FB414" src="모드 전환" />
+  <string id="msg_this_saveddata_overwrite_conf" src="이 저장 데이터를 덮어쓰시겠습니까?" />
+  <string id="msg_volume_adjustment" src="음량 조정" />
+  <string id="msg_zoom" src="줌" />
+  <string id="0xBA385291" src="-" />
+  <string id="0x46C3F08C" src="" />
+  <string id="0x94E12371" src="" />
+  <string id="0xAE839285" src="" />
+  <string id="0x13C6DBDA" src=" " />
+  <string id="0x035E6E92" src="&#xA;" />
+  <string id="0x6B46F095" src=" " />
+  <string id="0x63E6BB15" src=" " />
+  <string id="0xE605C570" src="-" />
+  <string id="0x4B17F812" src="" />
+  <string id="0xAD402B43" src="" />
+  <string id="0x147AEFFB" src="" />
+  <string id="0xF48E0C1E" src="" />
+  <string id="0x07F40832" src="" />
+  <string id="0xDAE47455" src="" />
+  <string id="0x1D92234A" src="" />
+  <string id="0x1DB888B8" src="" />
+  <string id="0xF67ACA92" src="" />
+  <string id="0x74FB776D" src="" />
+  <string id="0xB8025C4F" src="" />
+  <string id="0x67EBEDB8" src="" />
+  <string id="0xDC2628F1" src="" />
+  <string id="0xBB46EE36" src="" />
+  <string id="0xD67F4B27" src="" />
+  <string id="0x2C0A39D3" src="" />
+  <string id="0xC7FAD127" src="" />
+  <string id="0x209E586F" src="" />
+  <string id="0xAD86EA1C" src="" />
+  <string id="0xA394A863" src="" />
+  <string id="0xEB5AD064" src="" />
+  <string id="0xB2161CF7" src="" />
+  <string id="0x45C0565B" src="" />
+  <string id="0x0A3AD465" src="" />
+  <string id="0xC6143009" src="" />
+  <string id="0xDE77A9AC" src="" />
+  <string id="0xE691B4BE" src="" />
+  <string id="0x9A537BAA" src="" />
+  <string id="0xC82DCC1A" src="" />
+  <string id="0xF0D12EE2" src="" />
+  <string id="0xBE7E0B43" src="-" />
+  <string id="0xB4F2BB7C" src=":" />
+  <string id="0xB7BCDBE6" src="" />
+  <string id="0x90AB32AC" src="Pocket Station" />
+  <string id="0xA958E04E" src="PS画面に戻る" />
+  <string id="0x6293972C" src="" />
+</stringset>

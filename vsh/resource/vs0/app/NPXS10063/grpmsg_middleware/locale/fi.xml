@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Olet saanut kutsun käyttäjältä %1." id="msg_invitaion_received" />
-  <string src="[Viestit] on sovellus, jonka kautta PlayStation™Network-verkkoa käyttävät pelaajat voivat lähettää toisilleen viestejä ja vastaanottaa niitä.&#xA;Voit saada viestit automaattisesti määrittämällä niiden vastaanottovälin 15 minuutin ja 1 tunnin välille kohdassa [Asetukset]." id="0xF38729BE" />
-  <string src="[Viestit] on nyt käytettävissä" id="0x81FD65CE" />
-  <string src="Sinulla on uusia viestejä." id="msg_notification_new_message" />
-  <string src="Olet saanut kutsun ryhmään käyttäjältä %1." id="msg_party_invitaion_received" />
-  <string src="Tämä järjestelmä" id="msg_this_system" />
-</stringset>

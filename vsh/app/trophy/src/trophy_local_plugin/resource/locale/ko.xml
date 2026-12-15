@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_details" src="상세" />
+  <string id="msg_earned" src="획득일" />
+  <string id="msg_name" src="이름" />
+  <string id="0x6B60E9D1" src="트로피가 없습니다.&#xA;트로피에 대응하는 애플리케이션으로 즐기시면 트로피를 획득할 수 있습니다." />
+  <string id="msg_not_earned" src="미획득" />
+  <string id="msg_original" src="오리지널" />
+  <string id="msg_restoring_trophy_information_notice" src="트로피 정보를 복구중입니다...&#xA;전원을 끄지 마십시오." />
+  <string id="msg_sort" src="정렬" />
+  <string id="msg_sync_with_server" src="서버와 동기화하기" />
+  <string id="0xB26BE50D" src="Corrupt Data" />
+  <string id="0x5FB4E3B5" src="★ Delete" />
+  <string id="0x63BC7D81" src="★ Delete All" />
+  <string id="0x1D0A6783" src="All trophy information saved on this system will be deleted." />
+  <string id="0x53818ECA" src="This trophy information saved on this system will be deleted." />
+  <string id="0x691957A3" src="You cannot perform this operation." />
+  <string id="0x274DC355" src="★ Lock" />
+  <string id="0xAE8F0C8E" src="★ Lock All" />
+  <string id="0x87BB69B7" src="★ Unlock" />
+  <string id="0x959F71A9" src="★ Unlock All" />
+  <string id="0xC5D9579B" src="Please wait..." />
+  <string id="msg_trophies" src="트로피 수" />
+  <string id="msg_trophy_grade" src="그레이드" />
+  <string id="msg_trophy_progress" src="달성률" />
+  <string id="msg_updated" src="갱신일" />
+</stringset>

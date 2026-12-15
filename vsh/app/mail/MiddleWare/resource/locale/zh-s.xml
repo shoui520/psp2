@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_invitaion_received" src="收到来自%1的邀请。" />
+  <string id="0xF38729BE" src="[信息]是让使用PlayStation™Network的玩家可彼此收发信息的应用程序。&#xA;若要自动接收信息，请进入[设定]将接收间隔设为15分钟~1小时。" />
+  <string id="0x81FD65CE" src="已可使用[信息]了" />
+  <string id="msg_notification_new_message" src="有新信息。" />
+  <string id="msg_party_invitaion_received" src="收到来自%1的派对邀请。" />
+  <string id="msg_this_system" src="本主机" />
+</stringset>

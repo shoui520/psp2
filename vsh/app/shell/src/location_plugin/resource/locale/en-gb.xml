@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x914564A1" src="Do you want to allow this application to use location data?" />
+  <string id="0x10601D30" src="The use of location data is not allowed due to age restrictions." />
+  <string id="0x5AAF0082" src="The use of location data is not allowed in your country/region." />
+  <string id="0xE1FE3C09" src="The use of location data is not allowed due to parental controls." />
+  <string id="0x0D3148F7" src="This feature cannot be used with this system." />
+  <string id="msg_error_this_service_unavailable_your_country" src="This service is not available in your country/region." />
+  <string id="msg_location_data" src="Location Data" />
+  <string id="0xA1D4342B" src="To use location data, go to the home screen and select [Settings] &gt; [Location Data] and then turn [Use Location Data] on.&#xA;Do you want to change this setting now?" />
+  <string id="0xDF706CAA" src="You can change this setting by going to the home screen and selecting [Settings] &gt; [Location Data]." />
+  <string id="msg_no" src="No" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_this_application_location_data_guide" src="This application uses location data." />
+  <string id="msg_yes" src="Yes" />
+</stringset>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_auto_upload" src="Kaydedilmiş Verileri Otomatik Yükleme" />
+  <string id="msg_auto_upload_info" src="Güncellenmiş kayıtlı veriler, çevrimiçi depolama alanına günde bir kez otomatik olarak yüklenir. Sistem çevrimiçi depolama alanına bağlandığında herhangi bir uygulama kullanımda ise kayıtlı verileri yüklemek mümkün olmayabilir.&#xA;Bu özelliği kullanmak için, giriş ekranına gidin ve [Ayarlar] &gt; [PlayStation™Network] &gt; [Otomatik Güncelleme Ayarları] adımlarını izleyin ve ardından [Kaydedilen Verileri Çevrimiçi Depolama Alanına Yükle] seçeneğini etkinleştirin." />
+  <string id="0x54749B26" src="Bu hafıza kartında [Kaydedilmiş Verileri Otomatik Yükleme] özelliğini açmak için kayıtlı veriler şimdi çevrimiçi depolama alanına yüklenecek.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_cancel_copy_conf" src="Kopyalamayı iptal etmek istiyor musunuz?" />
+  <string id="0xEAC623C8" src="Bu sistem, mobil ağ kullanılarak bağlandı.&#xA;Büyük içerik aktarmak için Wi-Fi kullanmanız önerilir." />
+  <string id="msg_copy_conf" src="Kaydedilen verileri kopyalamak istiyor musunuz?" />
+  <string id="0xFA5A0133" src="Seçilen içerik öğeleri çevrimiçi depolama alanına kopyalanacak." />
+  <string id="0x1E07F787" src="Seçilen içerik öğeleri bu sisteme kopyalanacak." />
+  <string id="msg_copying" src="Kopyalanıyor..." />
+  <string id="0x2F2CEEC7" src="Kayıtlı Verileri İndir" />
+  <string id="msg_download_vb" src="İndir" />
+  <string id="msg_eligible" src="Uygun" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Pil seviyesi düşük.&#xA;Bu işlemi gerçekleştirmeden önce AC adaptörünü bağlamanız ve pili şarj etmeniz tavsiye edilir." />
+  <string id="0xA56B2FDB" src="Çevrimiçi depolama alanına bağlanılamadı." />
+  <string id="0x7DB2ECAB" src="İçerik kopyalanamadı." />
+  <string id="0xDA61CA71" src="Şu içerik kopyalanamadı." />
+  <string id="msg_error_copy_some_content_items" src="Bazı içerik öğeleri kopyalanamadı." />
+  <string id="0x45CEF25C" src="PS Vita kartı takılı değil." />
+  <string id="0xE4F4362F" src="Çevrimiçi depolama alanında yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." />
+  <string id="0x0F5F3AC8" src="Kopyalanamıyor.&#xA;Çevrimiçi depolama alanında kaydedebileceğiniz içerik öğesi sayısı üst sınırı aşılacak." />
+  <string id="0xF022D7C1" src="Bu işlemi yapmak için bu sisteme hafıza kartı takmanız gerekir." />
+  <string id="0xEC1A6BD0" src="[Kaydedilmiş Verileri Otomatik Yükleme] özelliği açılamadı." />
+  <string id="0x78B7633F" src="Aşağıdaki eylemleri gerçekleştirebilirsiniz." />
+  <string id="0xB6A0A693" src="PS Vita Kartı" />
+  <string id="msg_hint" src="İpucu" />
+  <string id="msg_history_application_in_use" src="Uygulama kullanımdaydı." />
+  <string id="msg_ineligible" src="Uygun değil" />
+  <string id="msg_location" src="Konum" />
+  <string id="msg_mc" src="Hafıza Kartı" />
+  <string id="msg_mc_full_variable_freespace" src="Hafıza kartında yeterli boş alan yok.&#xA;En az %1 daha alan gerekli." />
+  <string id="msg_minutes_left_variable" src="%1 Dakika Kaldı" />
+  <string id="0x98F0A155" src="Bu kayıtlı veriler için uygulama kurulu değil veya bu uygulama için PS Vita kartı takılı değil." />
+  <string id="msg_no_gc_this_application" src="Bu uygulama için PS Vita kartı takılı değil." />
+  <string id="msg_online_storage" src="Çevrimiçi Depolama Alanı" />
+  <string id="0xBE40B4E8" src="Kaydedilen verilerin üzerine yazmak istiyor musunuz?" />
+  <string id="0xA73DD8A2" src="Bu sistemde kayıtlı veriler bozuk olabilir.&#xA;Bu kayıtlı verilerin üzerine yazmak istiyor musunuz?" />
+  <string id="0xFB153C13" src="Bu işlemi gerçekleştirmek için uygulama kapatılacak.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="0x75BC4D56" src="PS Vita Sistemi" />
+  <string id="0x7A7A76A2" src="PS TV Sistemi" />
+  <string id="0xAA1E51B1" src="Çevrimiçi depolama alanına buradan kolaylıkla erişebilirsiniz. Çevrimiçi depolama özelliği, yalnızca PlayStation®Plus üyeleri tarafından kullanılabilir." />
+  <string id="msg_saveddata_copy_not_allowed" src="Bu kayıtlı verilerin kopyalanması yasak." />
+  <string id="msg_saveddata_other_player_owns" src="Kayıtlı veriler başka bir oyuncuya ait." />
+  <string id="0xAB1B87A7" src="Bu kayıtlı veriler aşağıdaki uygulamalarda kullanılıyor. Bunları kopyalarsanız, bu uygulamalar için kayıtlı verilerin üzerine yazılacak." />
+  <string id="msg_seconds_left_variable" src="%1 Saniye Kaldı" />
+  <string id="msg_size" src="Boyut" />
+  <string id="0x2CA92B34" src="Toplam %1 ya da daha fazla içerik öğesini bir defada aktarmak için Wi-Fi bağlantısı gerekir." />
+  <string id="msg_trophy_earning" src="Kupa Kazanma" />
+  <string id="0x3AEA820A" src="[Kaydedilmiş Verileri Otomatik Yükleme] Özelliğini Aç" />
+  <string id="msg_updated" src="Güncelleme Tarihi" />
+  <string id="msg_upload" src="Karşıya Yükle" />
+  <string id="msg_upload_saveddata" src="Kayıtlı Verileri Yükle" />
+  <string id="msg_uploaded" src="Yüklendi" />
+</stringset>

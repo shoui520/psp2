@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Accetta" />
+  <string id="0x3887A5A3" src="Correggi indirizzo di email" />
+  <string id="0x976C1117" src="Puoi correggere l'indirizzo di email eseguendo le seguenti operazioni." />
+  <string id="0xC0B25283" src="Visita il seguente sito web usando un PC." />
+  <string id="0xB956EA1F" src="Esegui l'accesso con &quot;%1&quot;." />
+  <string id="msg_date_of_birth" src="Data di nascita" />
+  <string id="msg_dd" src="GG" />
+  <string id="0x7BDF597D" src="(Indirizzo di email)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xCFEF0105" src="È stato inviato un messaggio di email a &quot;%1&quot;.&#xA;Attieniti alle istruzioni riportate nel messaggio per cambiare la password dal PC." />
+  <string id="0x4CC124E8" src="Se l'indirizzo di email non è valido, annulla questa operazione." />
+  <string id="0xAFA4C918" src="In tal caso, procurati un indirizzo di email valido e rivolgiti al supporto tecnico per ricevere assistenza." />
+  <string id="0x128E2B03" src="" />
+  <string id="0x353BC01D" src="È stato inviato un messaggio di email a &quot;%1&quot;.&#xA;Attieniti alle istruzioni riportate nel messaggio per completare il processo." />
+  <string id="0x0966AF96" src="Sarà inviato un messaggio da PlayStation™Network al seguente indirizzo di email.&#xA;Attieniti alle istruzioni riportate nel messaggio per cambiare la password dal PC." />
+  <string id="0x21FE7D2C" src="Inserisci una password che soddisfi le seguenti condizioni." />
+  <string id="msg_error_cannot_use_information" src="Le informazioni inserite non possono essere usate." />
+  <string id="0x3ACC69B1" src="L'indirizzo di email non è stato verificato. È stato inviato un messaggio di email a &quot;%1&quot;. Attieniti alle istruzioni riportate nel messaggio per completare il processo." />
+  <string id="msg_error_invalid_character" src="Hai inserito un carattere non valido." />
+  <string id="0x34055AB3" src="I Termini di servizio/Condizioni d'uso e l'Informativa sulla privacy sono stati modificati.&#xA;Per accedere, devi accettare di nuovo i Termini di servizio/Condizioni d'uso e l'Informativa sulla privacy." />
+  <string id="0x1AB1F233" src="Impossibile eseguire questa operazione con il tuo account (account secondario). Devi rivolgerti al titolare dell'account master associato.&#xA;&#xA;＜Nota per genitori e tutori＞&#xA;Se non conosci la password per l'account secondario, accedi al tuo account master dal sistema PS3™, o dal seguente sito Web se usi un PC, quindi reimposta la password dell'account secondario.&#xA;https://store.playstation.com/login.gvm" />
+  <string id="msg_error_wrong_email_address" src="L'ID di accesso (indirizzo di email) non è corretto." />
+  <string id="0xF3A620DD" src="http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="msg_language" src="Lingua" />
+  <string id="msg_mm" src="MM" />
+  <string id="0x44BA1BEF" src="Se non accetti i Termini di servizio/Condizioni d'uso e l'Informativa sulla privacy, non puoi usare PlayStation™Network.&#xA;&#xA;Vuoi annullare l'accesso?" />
+  <string id="msg_next" src="Seguente" />
+  <string id="msg_not_accept" src="Non accettare" />
+  <string id="msg_notices" src="＜Avviso＞" />
+  <string id="0x8F322688" src="Se selezioni [OK] in questa schermata, verrà inviato un messaggio di email a &quot;%1&quot;.&#xA;Attieniti alle istruzioni riportate nel messaggio per cambiare la password dal PC." />
+  <string id="msg_password_reenter" src="Reinserisci password" />
+  <string id="msg_pw_notice1" src="Inserisci almeno otto caratteri." />
+  <string id="msg_pw_notice12_short" src="* Usa almeno otto caratteri che comprendano sia numeri che lettere" />
+  <string id="msg_pw_notice2" src="Usa almeno una lettera e un numero." />
+  <string id="msg_pw_notice3" src="Non usare la stessa lettera o numero in sequenza per tre o più volte." />
+  <string id="msg_pw_notice4" src="Devi inserire correttamente la password due volte." />
+  <string id="msg_pw_notice5" src="La distinzione fra lettere maiuscole e minuscole è rilevante." />
+  <string id="msg_pw_notice6" src="Non usare l'ID di accesso (indirizzo di email) o l'ID online." />
+  <string id="msg_pw_notice7" src="Non riutilizzare una password che si sta utilizzando per altri account e servizi." />
+  <string id="0x9BF6DAD5" src="La nuova password deve essere diversa da quella precedente." />
+  <string id="msg_reenter_pw_conditions" src="Inserisci di nuovo la password, verificando che soddisfi le seguenti condizioni:" />
+  <string id="msg_refresh_vb" src="Aggiorna" />
+  <string id="0x3D421641" src="La password è stata cambiata." />
+  <string id="msg_send_message_again" src="Invia di nuovo il messaggio" />
+  <string id="msg_set_new_password" src="Imposta una nuova password." />
+  <string id="msg_signin_id" src="ID di accesso" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tosua_pp" src="Termini di servizio e Condizioni d'uso / Informativa sulla privacy" />
+  <string id="msg_yyyy" src="AAAA" />
+</stringset>

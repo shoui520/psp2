@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_vb" src="Annuler" />
+  <string id="msg_canceling" src="Annulation en cours...&#xA;Merci de patienter." />
+  <string id="msg_error_data_corrupted" src="Les données sont corrompues." />
+  <string id="0x1F2B913E" src="La réception des données géographiques a échoué.&#xA;Vous devez connecter le système PS Vita à Internet.&#xA;&#xA;La réception des données géographiques ne peut s'effectuer dans les zones non couvertes par les services de localisation Wi-Fi." />
+  <string id="0xA249FC93" src="La réception des données géographiques a échoué.&#xA;Vous devez connecter le système PS Vita à Internet ou vous déplacer à l'extérieur, où les interférences seront réduites.&#xA;Sans connexion Internet, la réception des données géographiques peut prendre plusieurs minutes." />
+  <string id="msg_error_occurred" src="Une erreur est survenue." />
+  <string id="msg_error_this_service_closed" src="Ce service n'est plus disponible." />
+  <string id="msg_error_this_service_maintenance" src="Ce service est actuellement en cours de maintenance." />
+  <string id="msg_location_data" src="Données géographiques" />
+  <string id="0x7EBE715A" src="Pour recevoir les données géographiques, vous devez accéder à l'écran d'accueil et sélectionner [Paramètres] &gt; [Réseau] &gt; [Paramètres Wi-Fi] et activer [Wi-Fi]." />
+  <string id="msg_near_1_mile" src="1 mile" />
+  <string id="0x4B2F6059" src="Les données ont été envoyées mais la mise à jour de  n'est pas terminée.&#xA;Voulez-vous retourner au jeu ?&#xA;Si vous retournez au jeu avant la fin de la mise à jour de , vous risquez de ne plus pouvoir découvrir de nouveaux éléments de jeu ou obtenir des données mises à jour." />
+  <string id="0x4CE3D41C" src="Distance parcourue aujourd'hui" />
+  <string id="0xA1E6E987" src="Vous vous êtes déconnecté de PSN℠.&#xA;Vous devez être connecté à PSN℠ pour utiliser &quot;near&quot;." />
+  <string id="0xE0B6F62B" src="Vos données de &quot;near&quot; n'ont pas été supprimées. Veuillez lancer &quot;near&quot; et supprimer toutes les données. Voulez-vous lancer &quot;near&quot; ?" />
+  <string id="0x8907CE0B" src="&quot;near&quot; ne peut pas utiliser vos données géographiques.&#xA;Pour utiliser cette fonctionnalité, vous devez autoriser &quot;near&quot; à utiliser vos données géographiques dans le menu Paramètres&gt;Données géographiques ou via l'écran Paramètres de &quot;near&quot;." />
+  <string id="0xFAFF7775" src="Un problème de communication avec le serveur s'est produit." />
+  <string id="0x638B05B1" src="Les informations suivantes ont été envoyées :" />
+  <string id="0xE3B86E16" src="Cet élément a expiré." />
+  <string id="0x06F853EC" src="Élément de jeu téléchargé !" />
+  <string id="0x6CF9BAC8" src="Moins de 1 km" />
+  <string id="msg_near_less_than_1_mile" src="Moins de 1 mile" />
+  <string id="0x7AC4BC69" src="Impossible de récupérer les données de localisation." />
+  <string id="0x3B1AD304" src="La réception des données géographiques a échoué. Les informations sur ce lieu seront mises à jour lorsque la connexion Internet sera rétablie." />
+  <string id="0x200BC521" src="Impossible de récupérer les données géographiques.&#xA;&quot;near&quot; va utiliser les données géographiques précédentes.&#xA;Envoi..." />
+  <string id="0x45089E5E" src="Données géographiques récupérées !&#xA;Envoi..." />
+  <string id="0x2095C0A6" src="Cet élément de jeu n'est plus disponible. Faites une nouvelle recherche." />
+  <string id="0x99B0916A" src="Récupération des données de localisation..." />
+  <string id="0xC673D10D" src="Téléchargement de l'élément de jeu..." />
+  <string id="msg_near_return_to_game" src="Retourner au jeu" />
+  <string id="0x2DE5514A" src="Mise à jour. Veuillez patienter." />
+  <string id="0x1E66B191" src="Voulez-vous procéder à la mise à jour de &quot;near&quot; ?" />
+  <string id="0xE3E3FE7D" src="Votre compte est soumis au contrôle parental. Impossible d'envoyer des éléments de jeu incluant du contenu généré par l'utilisateur." />
+  <string id="0x76040224" src="Either you need to connect to the Host PC via a USB cable or no memory card is inserted." />
+  <string id="0xFDBFAA9A" src="Les Conditions d'utilisation de &quot;near&quot; ont été mises à jour. Veuillez lancer &quot;near&quot; pour les consulter. Voulez-vous lancer &#xA; &quot;near&quot; maintenant ?" />
+  <string id="0x502E0C7F" src="Aucun contenu à partager disponible. Vous devez modifier les paramètres de Jeux privés ou jouer à un jeu qui n'est pas privé." />
+  <string id="0x6238C2C8" src="Impossible d'accéder aux éléments de jeu car votre ID en ligne n'est pas publique. Veuillez ouvrir &quot;near&quot; et partager votre ID en ligne. Voulez-vous lancer &quot;near&quot; maintenant ?" />
+  <string id="0xBED8E7AB" src="Lancer &quot;near&quot;" />
+  <string id="0x5D1410FF" src="Réception d'informations de &quot;near&quot;..." />
+  <string id="0xEFCC21CE" src="La mise à jour de &quot;near&quot; est terminée." />
+  <string id="0x690CFAB8" src="Vous n'avez pas encore utilisé &quot;near&quot;. Veuillez lancer &quot;near&quot; et consulter les Conditions d'utilisation. Voulez-vous lancer &#xA; &quot;near&quot; ?" />
+  <string id="0x03FC5E10" src="Impossible d'accéder aux éléments de jeu avec les paramètres de partage actuels. Ouvrez &quot;Paramètres de partage&quot; dans &quot;near&quot;, puis consultez &quot;Retenir mes paramètres&quot;.&#xA;Voulez-vous lancer &quot;near&quot; maintenant ?" />
+  <string id="0xEC2103B6" src="Téléchargement des éléments de jeu. Veuillez ouvrir &quot;near&quot; et attendre la fin du téléchargement. Voulez-vous lancer &#xA; &quot;near&quot; ?" />
+  <string id="0xD31A08E6" src="Continuer le jeu" />
+  <string id="0x5B1C22D8" src="Continuer la mise à jour de &quot;near&quot;" />
+  <string id="msg_near_sending" src="Envoi..." />
+  <string id="0xA115FDFE" src="Distance parcourue" />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x829F6675" src="%1 miles" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_retry_vb" src="Réessayer" />
+  <string id="msg_wait" src="Merci de patienter..." />
+</stringset>

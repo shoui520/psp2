@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Skift adgangskode" id="msg_change_passcode" />
-  <string src="Sikkerhed" id="msg_pc_security" />
-  <string src="Bekræft adgangskode når du åbner den låste skærm" id="msg_require_passcode_unlock" />
-  <string src="Skærmlås" id="msg_screen_lock_passcode" />
-</stringset>

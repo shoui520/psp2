@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="Adicionar conta de correio eletrónico" />
+  <string id="msg_all" src="Todas" />
+  <string id="msg_assign_folders" src="Atribuir pastas" />
+  <string id="msg_body_text" src="Corpo da mensagem" />
+  <string id="msg_clear_all" src="Limpar todos" />
+  <string id="msg_delete_message_conf" src="As mensagens selecionadas serão eliminadas." />
+  <string id="msg_deleting_notice" src="A eliminar...&#xA;Não remova o cartão de memória ou desligue o sistema." />
+  <string id="msg_email_accounts" src="Contas de correio eletrónico" />
+  <string id="msg_error_delete_some_messages" src="Não foi possível eliminar algumas mensagens." />
+  <string id="0x74B88089" src="Não é possível carregar mais mensagens." />
+  <string id="msg_from" src="De" />
+  <string id="msg_inbox" src="A receber" />
+  <string id="msg_mail_drafts" src="Rascunhos" />
+  <string id="msg_mail_sent" src="Enviada" />
+  <string id="msg_mc" src="Cartão de memória" />
+  <string id="msg_minutes_left_variable" src="Restam %1 minutos" />
+  <string id="msg_move_to_inbox" src="Mover para [A receber]" />
+  <string id="msg_no_email_account_add_email_account" src="Pode enviar e receber mensagens de correio eletrónico neste sistema.&#xA;Adicione uma conta de correio eletrónico para utilizar a funcionalidade de correio eletrónico." />
+  <string id="msg_no_matching_results" src="Não há resultados correspondentes." />
+  <string id="msg_no_message" src="Não existem mensagens." />
+  <string id="0xA38F1291" src="Não existem mensagens a ser enviadas." />
+  <string id="0x2D833E2C" src="Não existem mais mensagens." />
+  <string id="msg_outbox" src="A enviar" />
+  <string id="msg_search" src="Pesquisa" />
+  <string id="msg_seconds_left_variable" src="Restam %1 segundos" />
+  <string id="0x0A644EE1" src="Mover para" />
+  <string id="msg_server" src="Servidor" />
+  <string id="msg_settings" src="Definições" />
+  <string id="msg_subject" src="Assunto" />
+  <string id="msg_to" src="Para" />
+  <string id="msg_trash" src="Lixo" />
+</stringset>

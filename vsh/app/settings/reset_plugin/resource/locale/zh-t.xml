@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="協助工具" />
+  <string id="msg_accessories" src="周邊機器" />
+  <string id="msg_back" src="返回" />
+  <string id="msg_clear_learning_dictionary" src="刪除學習辭典" />
+  <string id="msg_clear_learning_dictionary_conf" src="刪除學習辭典後，將完全刪除輸入文字時本主機自動追加的單字。" />
+  <string id="msg_clear_vb" src="刪除" />
+  <string id="msg_close_applications_conf" src="結束所有使用中的應用程式。&#xA;確定要繼續嗎？" />
+  <string id="msg_date_time" src="日期&amp;時間" />
+  <string id="0xE42FC6C5" src="已解除驗證。" />
+  <string id="msg_error_clear_learning_dictionary" src="無法刪除學習辭典。" />
+  <string id="msg_error_format" src="無法進行格式化。" />
+  <string id="0xD74FBAA8" src="無法進行格式化。&#xA;即將重新啟動本主機。" />
+  <string id="msg_error_no_mc" src="未插入記憶卡。" />
+  <string id="msg_error_restore" src="無法恢復預設。" />
+  <string id="msg_format_mc" src="替記憶卡格式化" />
+  <string id="0xBFC9F606" src="完全刪除記憶卡內的所有資料。&#xA;確定要繼續嗎？" />
+  <string id="0x5246DD9E" src="替記憶卡格式化後，會完全刪除記憶卡內的所有資料。" />
+  <string id="msg_format_restore" src="格式化" />
+  <string id="msg_format_vb" src="格式化" />
+  <string id="0xDBCD0C43" src="已完成格式化。&#xA;即將重新啟動本主機。" />
+  <string id="0xA5B3C266" src="格式化進行中……&#xA;請勿拔除記憶卡或關閉電源。" />
+  <string id="msg_home_screen" src="主頁畫面" />
+  <string id="msg_internal_memory_card" src="內置記憶卡" />
+  <string id="msg_language" src="語言" />
+  <string id="msg_learning_dictionary_cleared" src="已刪除學習辭典。" />
+  <string id="msg_location_data" src="位置資料" />
+  <string id="msg_network" src="網路" />
+  <string id="msg_next" src="繼續" />
+  <string id="msg_notifications" src="最新資訊" />
+  <string id="msg_parental_controls" src="家長監控" />
+  <string id="msg_pc_security" src="安全性（加密）" />
+  <string id="msg_power_saving_settings" src="省電設定" />
+  <string id="0x796596DB" src="外接式記憶卡" />
+  <string id="msg_restart_system" src="即將重新啟動本主機。" />
+  <string id="msg_restore_settings" src="恢復預設" />
+  <string id="msg_restore_settings_conf" src="將設定回復為初期設定。&#xA;確定要繼續嗎?" />
+  <string id="msg_restore_settings_info" src="恢復預設後，以下的設定將回復為初期設定。" />
+  <string id="msg_restore_system" src="替本主機格式化" />
+  <string id="msg_restore_system_conf" src="將設定回復為初期設定，並完全刪除主機記憶體內的所有資料。&#xA;確定要繼續嗎？" />
+  <string id="0x36194D69" src="本主機已由Sony Entertainment Network帳戶驗證。格式化後便無法解除本主機的驗證。&#xA;&#xA;確定要在格式化前解除本主機的驗證嗎？" />
+  <string id="msg_restore_system_info" src="替本主機格式化後，設定會回復為初期設定，主機記憶體內的所有資料也會完全被刪除。" />
+  <string id="msg_restore_vb" src="恢復預設" />
+  <string id="0x635CAC6F" src="已完成格式化。&#xA;要繼續替記憶卡格式化嗎？" />
+  <string id="msg_restored_restart_system" src="已完成格式化。&#xA;即將重新啟動本主機。" />
+  <string id="msg_restoring_notice" src="重設中……&#xA;請勿關閉電源。" />
+  <string id="msg_sound_display" src="聲音&amp;顯示器" />
+  <string id="msg_start_screen" src="開始畫面" />
+  <string id="msg_system" src="系統" />
+  <string id="msg_theme_background" src="主題&amp;背景" />
+</stringset>

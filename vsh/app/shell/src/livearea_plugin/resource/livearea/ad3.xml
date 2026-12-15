@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="0x580A2FE7" version="0.1" type="normal">
+  <templatetable>
+    <template id="template_content_zone_layout">
+      <group id="frame1">
+        <layout_hint pos="-266, 96, 0" size="308, 136" />
+      </group>
+      <group id="frame2">
+        <layout_hint pos="-266, -26, 0" size="308, 108" />
+      </group>
+      <group id="frame3">
+        <layout_hint pos="-266, -128, 0" size="308, 96" />
+      </group>
+      <group id="frame4">
+        <layout_hint pos="-266, -213, 0" size="308, 74" />
+      </group>
+      <group id="frame5">
+        <layout_hint pos="154, 113, 0" size="532, 102" />
+      </group>
+      <group id="frame6">
+        <layout_hint pos="154, 11, 0" size="532, 102" />
+      </group>
+      <group id="frame7">
+        <layout_hint pos="154, -91" size="532, 102" />
+      </group>
+      <group id="frame8">
+        <layout_hint pos="154, -196, 0" size="532, 108" />
+      </group>
+    </template>
+  </templatetable>
+</resource>

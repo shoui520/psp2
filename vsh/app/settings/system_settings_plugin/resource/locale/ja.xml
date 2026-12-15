@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="アクセシビリティ" />
+  <string id="msg_accessories" src="周辺機器" />
+  <string id="msg_airplanemode" src="機内モード" />
+  <string id="msg_airplanemode_info" src="本機のすべてのネットワーク機能を使用できないようにします。&#xA;航空機内など、電波を発生する機器の使用が禁止されている場所では、この設定をオンにしてください。" />
+  <string id="msg_date_time" src="日付&amp;時刻" />
+  <string id="0x2F35EFB3" src="エラーが起きました。&#xA;本機の電源を切ります。" />
+  <string id="msg_format_restore" src="初期化" />
+  <string id="msg_language" src="言語" />
+  <string id="msg_location_data" src="位置データ" />
+  <string id="msg_network" src="ネットワーク" />
+  <string id="msg_notifications" src="お知らせ" />
+  <string id="msg_pc_security" src="セキュリティー" />
+  <string id="msg_power_saving_settings" src="省電力設定" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_settings" src="設定" />
+  <string id="msg_sound_display" src="サウンド&amp;ディスプレイ" />
+  <string id="msg_system" src="システム" />
+  <string id="msg_system_update" src="システムアップデート" />
+  <string id="msg_theme_background" src="テーマ&amp;背景" />
+</stringset>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Accetta" />
+  <string id="msg_anyone" src="Chiunque" />
+  <string id="msg_blocked" src="Bloccato." />
+  <string id="0xC00ED735" src="Giocatori bloccati" />
+  <string id="msg_clear_history" src="Cancella cronologia" />
+  <string id="msg_clear_history_conf" src="Il contenuto della cronologia sarà cancellato." />
+  <string id="msg_delete_all" src="Elimina tutto" />
+  <string id="msg_details" src="Dettagli" />
+  <string id="msg_do_not_share2" src="Nessuno" />
+  <string id="msg_error_application_signin_required" src="Per usare questa applicazione, devi eseguire l'accesso a PlayStation™Network." />
+  <string id="0x5B08C8FB" src="Impossibile visualizzare altre pagine." />
+  <string id="msg_friend_requests" src="Richieste amico" />
+  <string id="msg_friends" src="Amici" />
+  <string id="msg_friends_of_friends" src="Amici di amici" />
+  <string id="msg_friends_only" src="Solo amici" />
+  <string id="0x3A9E0B1C" src="L'aggiunta di amici ti consente di giocare con altri giocatori in tutto il mondo. Gli amici possono inoltre scambiarsi messaggi e confrontare i trofei.&#xA;Per usare la funzione Amici, iscriviti a PlayStation™Network." />
+  <string id="msg_no_friends" src="Ancora nessun amico." />
+  <string id="0xB43A8290" src="L'aggiunta di amici ti consente di giocare con altri giocatori in tutto il mondo. Gli amici possono inoltre scambiarsi messaggi e confrontare i trofei." />
+  <string id="msg_no_history" src="Nessuna cronologia." />
+  <string id="msg_no_players" src="Non ci sono giocatori." />
+  <string id="0x75F6D671" src="Non ci sono giocatori nella cronologia dei giochi condivisi." />
+  <string id="msg_open_vb" src="Apri" />
+  <string id="msg_played" src="Giocato" />
+  <string id="0xA1C23453" src="Iscriviti a PlayStation™Network." />
+  <string id="0x59CAB969" src="Puoi selezionare fino a %1 giocatori." />
+  <string id="msg_send_friend_request" src="Invia richiesta amico" />
+  <string id="msg_share_range" src="Ambito condivisione:" />
+  <string id="msg_shared_play_history" src="Cronologia giochi condivisi" />
+  <string id="msg_sign_in" src="Accedi" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="In attesa della risposta dell'amico." />
+  <string id="msg_with_note" src="Con nota" />
+  <string id="msg_you_have_friend_requests" src="Hai delle richieste amico." />
+</stringset>

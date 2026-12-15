@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_to_calendar" src="Lägg till i kalender" />
+  <string id="msg_address" src="Adress" />
+  <string id="msg_all_day" src="Hela dagen" />
+  <string id="msg_application" src="Applikation" />
+  <string id="msg_cancel_vb" src="Avbryt" />
+  <string id="msg_daily" src="Varje dag" />
+  <string id="0xB29010AF" src="%1-%2-%3" />
+  <string id="0xDDF56E78" src="Beskrivning" />
+  <string id="msg_ends" src="Slutar" />
+  <string id="0xD3150B19" src="Kunde inte lägga till vissa händelser." />
+  <string id="0x3FA09698" src="Den bifogade filen är skadad." />
+  <string id="0x6AAD8393" src="Första inställningen för [Kalender] har inte slutförts. Innan du utför den här åtgärden väljer du [Kalender] på hemskärmen och slutför den första inställningen." />
+  <string id="0x33E7232D" src="Kan inte lägga till fler händelser." />
+  <string id="msg_error_message_file_size_over" src="Den bifogade filen är för stor." />
+  <string id="0x566D82DF" src="Det gick inte att öppna den här filen.&#xA;Antalet händelser i filen överstiger %1." />
+  <string id="msg_event" src="Händelse" />
+  <string id="msg_events" src="Händelser" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_mc_full" src="Det finns inte tillräckligt med ledigt utrymme på minneskortet." />
+  <string id="msg_monthly" src="Varje månad" />
+  <string id="0xBA6188D7" src="Notis" />
+  <string id="msg_off" src="Av" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1 dag innan" />
+  <string id="msg_one_hour_before" src="1 timme innan" />
+  <string id="msg_place" src="Plats" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0x1EB983BE" src="Upprepas" />
+  <string id="msg_select_calendar" src="Välj en kalender." />
+  <string id="msg_set_by_service" src="Av tjänstinställningar" />
+  <string id="msg_starts" src="Börjar" />
+  <string id="msg_title_player" src="Spelare" />
+  <string id="msg_variable_minutes_before" src="%1 minuter innan" />
+  <string id="msg_wait" src="Vänta..." />
+  <string id="msg_weekly" src="Varje vecka" />
+  <string id="msg_yearly" src="Varje år" />
+</stringset>

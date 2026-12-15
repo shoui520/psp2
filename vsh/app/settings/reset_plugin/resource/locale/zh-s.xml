@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="协助工具" />
+  <string id="msg_accessories" src="周边设备" />
+  <string id="msg_back" src="返回" />
+  <string id="msg_clear_learning_dictionary" src="删除学习词典" />
+  <string id="msg_clear_learning_dictionary_conf" src="若删除学习词典，输入文字时由本主机自动添加的词语将被删除。" />
+  <string id="msg_clear_vb" src="删除" />
+  <string id="msg_close_applications_conf" src="将关闭所有使用中的应用程序。&#xA;要继续吗？" />
+  <string id="msg_date_time" src="日期&amp;时间" />
+  <string id="0xE42FC6C5" src="已解除认证。" />
+  <string id="msg_error_clear_learning_dictionary" src="无法删除学习词典。" />
+  <string id="msg_error_format" src="无法格式化。" />
+  <string id="0xD74FBAA8" src="无法格式化。&#xA;本主机将重新启动。" />
+  <string id="msg_error_no_mc" src="没有插入存储卡。" />
+  <string id="msg_error_restore" src="无法初始化。" />
+  <string id="msg_format_mc" src="格式化存储卡" />
+  <string id="0xBFC9F606" src="删除存储卡上的所有数据。&#xA;要继续吗？" />
+  <string id="0x5246DD9E" src="若格式化存储卡，存储卡上的所有数据将被删除。" />
+  <string id="msg_format_restore" src="格式化" />
+  <string id="msg_format_vb" src="格式化" />
+  <string id="0xDBCD0C43" src="格式化完毕。&#xA;本主机将重新启动。" />
+  <string id="0xA5B3C266" src="正在格式化…&#xA;请勿拔取存储卡或关闭主机电源。" />
+  <string id="msg_home_screen" src="主画面" />
+  <string id="msg_internal_memory_card" src="内置存储卡" />
+  <string id="msg_language" src="语言" />
+  <string id="msg_learning_dictionary_cleared" src="已删除学习词典。" />
+  <string id="msg_location_data" src="位置数据" />
+  <string id="msg_network" src="网络" />
+  <string id="msg_next" src="继续" />
+  <string id="msg_notifications" src="最新资讯" />
+  <string id="msg_parental_controls" src="视听者限制" />
+  <string id="msg_pc_security" src="加密" />
+  <string id="msg_power_saving_settings" src="省电设定" />
+  <string id="0x796596DB" src="外接式存储卡" />
+  <string id="msg_restart_system" src="本主机将重新启动。" />
+  <string id="msg_restore_settings" src="初始化设定" />
+  <string id="msg_restore_settings_conf" src="设定将恢复到初始状态。&#xA;确定要继续吗？" />
+  <string id="msg_restore_settings_info" src="若将设定初始化，以下的设定将恢复到初始状态。" />
+  <string id="msg_restore_system" src="初始化本主机" />
+  <string id="msg_restore_system_conf" src="设定将恢复到初始状态，主机内存中的所有数据将被删除。&#xA;确定要继续吗？" />
+  <string id="0x36194D69" src="本主机已由Sony Entertainment Network账号认证。若初始化系统，将无法再解除本主机的认证。&#xA;&#xA;要在初始化之前解除本主机的认证吗？" />
+  <string id="msg_restore_system_info" src="若初始化本主机，设定将恢复到初始状态，主机内存中的所有数据将被删除。" />
+  <string id="msg_restore_vb" src="初始化" />
+  <string id="0x635CAC6F" src="初始化完毕。&#xA;要继续格式化存储卡吗？" />
+  <string id="msg_restored_restart_system" src="初始化完毕。&#xA;本主机将重新启动。" />
+  <string id="msg_restoring_notice" src="正在初始化…&#xA;请勿关闭主机电源。" />
+  <string id="msg_sound_display" src="声音&amp; 显示器" />
+  <string id="msg_start_screen" src="开始画面" />
+  <string id="msg_system" src="系统" />
+  <string id="msg_theme_background" src="主题&amp;背景" />
+</stringset>

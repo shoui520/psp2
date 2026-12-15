@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_to_calendar" src="캘린더에 추가하기" />
+  <string id="msg_address" src="주소" />
+  <string id="msg_all_day" src="종일" />
+  <string id="msg_application" src="애플리케이션" />
+  <string id="msg_cancel_vb" src="취소" />
+  <string id="msg_daily" src="매일" />
+  <string id="0xB29010AF" src="%1/%2/%3" />
+  <string id="0xDDF56E78" src="내용" />
+  <string id="msg_ends" src="종료" />
+  <string id="0xD3150B19" src="일부 일정을 추가하지 못했습니다." />
+  <string id="0x3FA09698" src="첨부 파일이 손상되어 있습니다." />
+  <string id="0x6AAD8393" src="[캘린더]의 초기 설정을 완료하지 못했습니다. 이 조작을 하시기 전에 홈 화면에서 [캘린더]를 선택한 후 초기 설정을 완료해 주십시오." />
+  <string id="0x33E7232D" src="더 이상 일정을 추가할 수 없습니다." />
+  <string id="msg_error_message_file_size_over" src="첨부 파일이 너무 큽니다." />
+  <string id="0x566D82DF" src="이 파일을 열 수 없습니다.&#xA;파일에 포함된 일정이 %1 건을 넘었습니다." />
+  <string id="msg_event" src="일정" />
+  <string id="msg_events" src="일정" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_mc_full" src="메모리 카드의 빈 용량이 부족합니다." />
+  <string id="msg_monthly" src="매월" />
+  <string id="0xBA6188D7" src="알림" />
+  <string id="msg_off" src="끄기" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1 일 전" />
+  <string id="msg_one_hour_before" src="1 시간 전" />
+  <string id="msg_place" src="장소" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0x1EB983BE" src="반복" />
+  <string id="msg_select_calendar" src="캘린더를 선택해 주십시오." />
+  <string id="msg_set_by_service" src="서비스 설정에 따름" />
+  <string id="msg_starts" src="개시" />
+  <string id="msg_title_player" src="플레이어" />
+  <string id="msg_variable_minutes_before" src="%1 분 전" />
+  <string id="msg_wait" src="잠시 기다려 주십시오..." />
+  <string id="msg_weekly" src="매주" />
+  <string id="msg_yearly" src="매년" />
+</stringset>

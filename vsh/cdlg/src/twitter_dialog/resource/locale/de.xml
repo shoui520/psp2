@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x30064EF1" src="Die Verwendung dieser Funktion ist mit diesem Twitter-Konto nicht erlaubt." />
+  <string id="msg_error_use_this_service_subaccount" src="Die Verwendung dieser Funktion ist mit diesem Konto nicht erlaubt." />
+  <string id="msg_twi_allow_access_from_this_application_conf" src="Möchtest du mit dieser Anwendung auf Twitter zugreifen?" />
+  <string id="msg_twi_change_this_setting_later_guide" src="Um diese Einstellung später zu ändern, gehe zum Home-Bildschirm und wähle [Einstellungen] &gt; [PlayStation™Network] &gt; [Twitter] aus." />
+  <string id="0xD191B101" src="Benutzername/E-Mail oder Passwort ist nicht richtig." />
+  <string id="msg_twi_no_bind" src="Wenn du deine Twitter-Kontoinformationen auf diesem System speicherst, kannst du aus Anwendungen, die Twitter unterstützen, twittern.&#xA;Sollen deine Twitter-Kontoinformationen auf dem System gespeichert werden?" />
+  <string id="msg_twi_tweet" src="Twittern" />
+  <string id="msg_twi_tweet_guide" src="Hier tippen, um zu twittern" />
+  <string id="msg_twi_tweet_guide_tv" src="Hier auswählen, um zu twittern" />
+</stringset>

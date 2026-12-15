@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_close_following_application" src="Følgende program vil lukkes." />
+  <string id="0x1B884F44" src="Det er ingen lagrede data som kan brukes med dette programmet.&#xA;Hvis du vil bruke lagrede data fra et PS Vita-kort, velger du ikonet &quot;importer lagrede data&quot; på LiveArea™-skjermen." />
+  <string id="0xF022D7C1" src="For å utføre denne operasjonen, må du sette et minnekort på dette systemet." />
+  <string id="0x9A7F2947" src="Hvis du vil bruke lagrede data fra andre programmer, må du sette et minnekort i dette systemet." />
+  <string id="0x96F41016" src="PS Vita-kortet er fjernet." />
+  <string id="0x11B4B2CB" src="Importert:" />
+  <string id="0xE09B09FE" src="Det er tidligere importert lagrede data fra et annet program på minnekortet.&#xA;Systemet vil overskrive følgende lagrede data.&#xA;Vil du fortsette?" />
+  <string id="0xF5D58B09" src="Importerer...&#xA;Vennligst vent." />
+  <string id="msg_mc_full_variable_freespace" src="Det er ikke nok ledig plass på minnekortet.&#xA;Minst %1 mer plass er nødvendig." />
+  <string id="0xF427480D" src="Sett inn et PS Vita-kort som inneholder dette programmet." />
+  <string id="0x6212544A" src="Fant ikke lagrede data på PS Vita-kortet som kan brukes med dette programmet." />
+  <string id="0xBEACCC29" src="Lagrede data fra et annet program kan nå brukes.&#xA;Start dette programmet." />
+  <string id="0xA32DECCC" src="Fant lagrede data på PS Vita-kortet som kan brukes med dette programmet.&#xA;Ønsker du å importere de lagrede dataene?" />
+  <string id="0x9C9F529B" src="Dette programmet kan bruke lagrede data fra andre programmer." />
+  <string id="0xD9D6CCDA" src="* Hvis de lagrede dataene du ønsker å bruke er på et PS Vita-kort, setter du i PS Vita-kortet og velger deretter [OK]." />
+</stringset>

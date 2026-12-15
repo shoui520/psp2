@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_carddav_account" src="Add CardDAV Account" />
+  <string id="msg_add_contact" src="Add Contact" />
+  <string id="0x7081C28A" src="Add CardDAV Account" />
+  <string id="msg_address" src="Address" />
+  <string id="msg_advanced_settings" src="Advanced Settings" />
+  <string id="msg_back" src="Back" />
+  <string id="0x9E3D5B48" src="Do you want to sync the contacts with the server of the following account?" />
+  <string id="msg_carddav_settings" src="CardDAV Settings" />
+  <string id="msg_checking" src="Checking..." />
+  <string id="msg_contact_list" src="Contact List" />
+  <string id="0x775DEEF8" src="If you delete this CardDAV account, any contact that has been added to this CardDAV account will also be deleted from system storage.&#xA;Do you want to continue?" />
+  <string id="0xAE684A86" src="The selected contacts will be deleted.&#xA;Some of the contacts will also be deleted from the server of the CardDAV account." />
+  <string id="msg_delete_contact_conf" src="The selected contacts will be deleted." />
+  <string id="msg_delete_this_carddav_account" src="Delete this CardDAV Account" />
+  <string id="msg_directbar" src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" />
+  <string id="msg_edit_vb" src="Edit" />
+  <string id="0xED096C8B" src="The email account is added.&#xA;&#xA;Do you want to sync the contacts with the server of this account?&#xA;You can change this setting in [CardDAV Settings] from the contact list at any time." />
+  <string id="msg_email_address" src="Email Address" />
+  <string id="0x65455417" src="You cannot add any more email addresses." />
+  <string id="0xC8F9E3BB" src="You can only add up to %1 email addresses to a contact." />
+  <string id="msg_email_addresses" src="Email Addresses" />
+  <string id="0x193D6E5E" src="Cannot add any more CardDAV accounts." />
+  <string id="msg_error_delete_some_contacts" src="Could not delete some contacts." />
+  <string id="msg_error_enter_name_mailaddress" src="You must enter a name and an email address." />
+  <string id="msg_error_refresh_failed" src="Could not refresh." />
+  <string id="0xA80498C0" src="This CardDAV account has already been added." />
+  <string id="0x5186B12C" src="Could not update the contact on the server." />
+  <string id="msg_first_name" src="First Name" />
+  <string id="msg_format_contact_database" src="Format Contact Database" />
+  <string id="0x8463E056" src="If you format the contact database, all contacts will be deleted and the CardDAV settings will be returned to default values.&#xA;Are you sure you want to continue?" />
+  <string id="msg_last_name" src="Last Name" />
+  <string id="msg_location" src="Location" />
+  <string id="0x938DC0E8" src="You can add up to %1 CardDAV accounts to this system and sync your contacts with the server.&#xA;Add a CardDAV account." />
+  <string id="msg_no_contacts" src="You have no contacts." />
+  <string id="0x5B99FF93" src="You cannot sync contacts with this CardDAV account.&#xA;Do you want to add this CardDAV account?" />
+  <string id="msg_primary_carddav_account" src="Primary CardDAV Account" />
+  <string id="msg_server_name" src="Server Name" />
+  <string id="msg_settings" src="Settings" />
+  <string id="0x9416F876" src="Could not sync with the server." />
+  <string id="0x829E1871" src="Syncing contacts with the server..." />
+  <string id="0xBD83C0A0" src="Do you want to edit the advanced settings for this CardDAV account?" />
+  <string id="msg_this_system" src="This System" />
+  <string id="msg_yomi" src="よみ" />
+</stringset>

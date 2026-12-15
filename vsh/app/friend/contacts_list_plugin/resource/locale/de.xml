@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Akzeptieren" />
+  <string id="msg_anyone" src="Jedem" />
+  <string id="msg_blocked" src="Blockiert." />
+  <string id="0xC00ED735" src="Spieler blockiert" />
+  <string id="msg_clear_history" src="Verlauf löschen" />
+  <string id="msg_clear_history_conf" src="Der Verlauf wird gelöscht." />
+  <string id="msg_delete_all" src="Alle löschen" />
+  <string id="msg_details" src="Einzelheiten" />
+  <string id="msg_do_not_share2" src="Niemandem" />
+  <string id="msg_error_application_signin_required" src="Bitte melde dich bei PlayStation™Network an, um diese Anwendung zu verwenden." />
+  <string id="0x5B08C8FB" src="Es können keine weiteren Seiten angezeigt werden." />
+  <string id="msg_friend_requests" src="Freundesanfragen" />
+  <string id="msg_friends" src="Freunde" />
+  <string id="msg_friends_of_friends" src="Freunden von Freunden" />
+  <string id="msg_friends_only" src="Nur Freunden" />
+  <string id="0x3A9E0B1C" src="Wenn du Freunde hinzufügst, kannst du mit anderen Spielern spielen, egal wo sich diese befinden. Freunde können sich gegenseitig Nachrichten senden und Trophäen vergleichen.&#xA;Schreibe dich beim PlayStation™Network ein, um die Freundefunktion nutzen zu können." />
+  <string id="msg_no_friends" src="Noch keine Freunde." />
+  <string id="0xB43A8290" src="Wenn du Freunde hinzufügst, kannst du mit anderen Spielern spielen, egal wo sich diese befinden. Freunde können sich gegenseitig Nachrichten senden und Trophäen vergleichen." />
+  <string id="msg_no_history" src="Es gibt keinen Verlauf." />
+  <string id="msg_no_players" src="Es gibt keine Spieler." />
+  <string id="0x75F6D671" src="In eurem gemeinsamen Spielverlauf sind keine Spieler." />
+  <string id="msg_open_vb" src="Öffnen" />
+  <string id="msg_played" src="Gespielt" />
+  <string id="0xA1C23453" src="Schreibe dich für das PlayStation™Network ein." />
+  <string id="0x59CAB969" src="Du kannst bis zu %1 Spieler auswählen." />
+  <string id="msg_send_friend_request" src="Freundesanfrage senden" />
+  <string id="msg_share_range" src="Freigeben für:" />
+  <string id="msg_shared_play_history" src="Gemeinsamer Spielverlauf" />
+  <string id="msg_sign_in" src="Anmelden" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Wartet auf Antwort des Freundes." />
+  <string id="msg_with_note" src="Mit Hinweis" />
+  <string id="msg_you_have_friend_requests" src="Du hast Freundesanfragen." />
+</stringset>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_after_1hour" src="Après 1 heure" />
+  <string id="msg_after_2hours" src="Après 2 heures" />
+  <string id="msg_after_3hours" src="Après 3 heures" />
+  <string id="msg_after_4hours" src="Après 4 heures" />
+  <string id="0x8CDE6F08" src="Après 1 minute" />
+  <string id="0x190A08AC" src="Après %1 minutes" />
+  <string id="msg_enter_standby_mode_automatically" src="Passer automatiquement en mode veille" />
+  <string id="msg_off" src="Désactivé" />
+  <string id="msg_power_saving_settings" src="Paramètres de gestion de l'alimentation" />
+  <string id="msg_turn_off_wireless_controller_automatically" src="Éteindre automatiquement les manettes sans fil" />
+  <string id="msg_wifi_power_save_mode" src="Utiliser une connexion Wi-Fi en mode d'économie d'énergie" />
+</stringset>

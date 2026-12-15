@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xF61D18D6" src="Bu Oyun Bildirimini Kabul Et" />
+  <string id="msg_add_to" src="Alıcı Ekle" />
+  <string id="msg_add_vb" src="Ekle" />
+  <string id="0xC6846CC4" src="PS düğmesine basın ve hızlı menü görüntülenene kadar basılı tutun, ardından [Mikrofonu Devre Dışı Bırak] seçeneğini kapatın." />
+  <string id="msg_asterisk" src="*" />
+  <string id="0x0B81414D" src="Bu özelliği kullanmak için [Ayarlar] &gt; [Sistem] &gt; [Otomatik Başlatma Ayarları] adımlarını izleyin ve ardından bu uygulama için bu seçeneği açık olarak ayarlayın." />
+  <string id="0xE5278FA5" src="Bu oyun oturumuna şu an katılamıyorsunuz.&#xA;Lütfen daha sonra tekrar deneyin." />
+  <string id="msg_change_title" src="Başlığı Değiştir" />
+  <string id="msg_clear_all" src="Tümünü Temizle" />
+  <string id="msg_create_message" src="Mesaj Yaz" />
+  <string id="msg_delete_message_conf" src="Seçilen mesajlar silinecek." />
+  <string id="msg_delete_this_message_conf" src="Bu mesaj silinecek." />
+  <string id="0x415CD0EE" src="Bir PS3™ sisteminden gönderildi." />
+  <string id="msg_downloading" src="İndiriliyor..." />
+  <string id="msg_elapsed_time" src="Geçen Süre" />
+  <string id="msg_enter_onlineid" src="Çevrimiçi kimlik girin." />
+  <string id="msg_enter_title" src="Bir başlık girin." />
+  <string id="0xB84276B7" src="Engellenen bir oyuncu alıcılara eklenemiyor." />
+  <string id="0x10285DAD" src="Alıcı eklenemedi." />
+  <string id="msg_error_application_signin_required" src="Bu uygulamayı kullanmak için PlayStation™Network'e giriş yapmanız gerekiyor." />
+  <string id="0xA4C20057" src="Başlık değiştirilemedi." />
+  <string id="msg_error_delete_some_messages" src="Bazı mesajlar silinemedi." />
+  <string id="msg_error_delete_this_message" src="Bu mesaj silinemedi." />
+  <string id="0xC13237B6" src="Oyun oturumuna katılamadınız.&#xA;Böyle bir oyun oturumu yok." />
+  <string id="msg_error_low_system_memory" src="Sistem hafızası düşük." />
+  <string id="msg_error_message_file_deleted" src="Göndermek istediğiniz dosya silindi." />
+  <string id="msg_error_message_file_size_over" src="Ekli dosya çok büyük." />
+  <string id="msg_error_message_wrong_online_id" src="Şu çevrimiçi kimlik kayıtlı değil.&#xA;Doğru çevrimiçi kimliği girdiğinizden emin olun." />
+  <string id="msg_error_no_mc" src="Hafıza kartı takılı değil." />
+  <string id="msg_error_no_microphone" src="Mikrofon bağlı değil." />
+  <string id="msg_error_occurred_following_application" src="Şu uygulamada bir hata oluştu." />
+  <string id="msg_error_occurred_restart_system" src="Bir hata oluştu.&#xA;Sistemi yeniden başlatın." />
+  <string id="0x99B38383" src="Sesli mesaj kaydetmek için [Grup] uygulamasını kapatmanız gerekir." />
+  <string id="0x34E0C5B7" src="Sesli mesajı oynatmak için [Grup] uygulamasını kapatmanız gerekir." />
+  <string id="0xC3B97034" src="Seçtiğiniz grup artık yok." />
+  <string id="msg_error_play_this_image" src="Bu görüntü gösterilemiyor." />
+  <string id="msg_error_refresh_failed" src="Yenilenemedi." />
+  <string id="0x640EE6A7" src="Görüntü kaydedilemedi." />
+  <string id="msg_error_send_message" src="Mesaj gönderilemedi." />
+  <string id="0xF98E171F" src="Dosya bu uygulama ile uyumlu değil." />
+  <string id="msg_every_one_hour" src="Saatte Bir" />
+  <string id="msg_every_variable_minutes" src="Her %1 Dakikada Bir" />
+  <string id="msg_expire_variable" src="Sona Erme Tarihi: %1" />
+  <string id="msg_folder_imporatant_notices" src="Önemli Bildirimler" />
+  <string id="msg_friends" src="Arkadaşlar" />
+  <string id="0xAAF5E15D" src="Bu oyun bildirimi bu sistemden kabul edilemez." />
+  <string id="msg_invalid_this_file" src="Bu öğe artık yok." />
+  <string id="msg_invitations" src="Davetler" />
+  <string id="msg_join_this_party" src="Bu Gruba Katıl" />
+  <string id="0x8B86CCB8" src="Bu Oyun Oturumuna Katıl" />
+  <string id="msg_messages" src="Mesajlar" />
+  <string id="0xFFE1B931" src="Mikrofon devre dışı bırakıldı." />
+  <string id="msg_no_account_signup_messages" src="PlayStation™Network kullanan diğer oyunculara mesaj gönderebilirsiniz.&#xA;[Mesajlar] özelliğini kullanmak için PlayStation™Network'e kaydolun." />
+  <string id="msg_no_destination_address" src="Mesajı göndermek istediğiniz oyuncuları ekleyin." />
+  <string id="msg_no_message" src="Mesaj yok." />
+  <string id="0x64C716E0" src="Bu Sistemin Bildirimleri" />
+  <string id="msg_off" src="Kapalı" />
+  <string id="0xC554D33C" src="Oyun Bildirimleri" />
+  <string id="msg_online_id" src="Çevrimiçi Kimlik" />
+  <string id="msg_online_id_notice12" src="3 ila 16 karakter girin." />
+  <string id="msg_online_id_notice2" src="Harf, rakam, kısa çizgi (-) ve alt çizgi (_) kullanabilirsiniz." />
+  <string id="msg_online_id_notice3" src="İlk karakter harf olmalıdır." />
+  <string id="msg_party_party" src="Grup" />
+  <string id="msg_play" src="Oynat" />
+  <string id="msg_play_voice" src="Sesli Mesajı Oynat" />
+  <string id="0x06FA09E9" src="Oyun Oturumundaki Oyuncular" />
+  <string id="0x9363C04A" src="Gruptaki Oyuncular" />
+  <string id="0xCDB7ACFA" src="Bu oyun oturumuna bu sistemden katılamazsınız." />
+  <string id="msg_recieve_automatically" src="Otomatik Olarak Al" />
+  <string id="msg_record" src="Kaydet" />
+  <string id="msg_record_voice" src="Sesli Mesaj Kaydet" />
+  <string id="msg_reenter_online_id_conditions" src="Lütfen çevrimiçi kimliği aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" />
+  <string id="msg_saving_pls_wait" src="Kaydediliyor...&#xA;Lütfen bekleyin." />
+  <string id="0xD956A0D8" src="%1 sn" />
+  <string id="msg_select_image" src="Görüntü Seç" />
+  <string id="0x59CAB969" src="En fazla %1 oyuncu seçebilirsiniz." />
+  <string id="msg_settings" src="Ayarlar" />
+  <string id="msg_shared_play_history" src="Paylaşılan Oyun Geçmişi" />
+  <string id="0x6C471988" src="Başka bir web sitesi görüntülenecek." />
+  <string id="msg_sign_in" src="Giriş" />
+  <string id="msg_status" src="Durum" />
+  <string id="msg_stop" src="Durdur" />
+  <string id="msg_take_photo" src="Fotoğraf Çek" />
+  <string id="msg_title_player" src="Oyuncu" />
+  <string id="msg_to" src="Kime" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Hesabınızın bu uygulamanın sohbet ve mesajlaşma özelliklerini kullanmasına izin verilmiyor." />
+  <string id="msg_updated" src="Güncelleme Tarihi" />
+  <string id="msg_view_all" src="Tümünü Görüntüle" />
+  <string id="msg_view_vb" src="Görüntüle" />
+  <string id="msg_write_message" src="Mesaj Yaz" />
+</stringset>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Принимать" />
+  <string id="0x92D8479C" src="Имеется новая версия приложения." />
+  <string id="msg_back" src="Назад" />
+  <string id="0x341316A3" src="Аккумулятор разряжен.&#xA;Подключите блок питания и дождитесь зарядки батареи.&#xA;&#xA;Обновление начнется автоматически, когда уровень заряда будет достаточно высоким для выполнения обновления." />
+  <string id="msg_cancel_update_conf" src="Отменить обновление?" />
+  <string id="msg_cancel_update_conf_next_time" src="Отменить обновление?&#xA;Если отменить обновление, то при следующем его запуске система начнет загрузку с этой точки." />
+  <string id="msg_close_applications_conf" src="Система закроет все используемые приложения.&#xA;Продолжить?" />
+  <string id="msg_connect_pc_internet" src="Подключите компьютер к Интернету." />
+  <string id="0xBBBB4C20" src="Подключите систему PS3™ к Интернету." />
+  <string id="0xF596DFBC" src="Подключите эту систему к компьютеру с помощью кабеля USB." />
+  <string id="msg_connect_system_ps3_usb" src="Подключите эту систему к системе PS3™ с помощью кабеля USB." />
+  <string id="0xC3906886" src="Эта система подключена через сеть мобильной связи.&#xA;Для загрузки данных большого объема рекомендуется использовать Wi-Fi." />
+  <string id="msg_copying_updatefile" src="Идет копирование...&#xA;После завершения копирования эта система автоматически перезапустится, а затем установит новое системное программное обеспечение." />
+  <string id="msg_detailed_information_sce_site" src="За подробностями обращайтесь на веб-сайт компании Sony Interactive Entertainment вашего региона." />
+  <string id="msg_downloading_updatefile" src="Идет загрузка...&#xA;После завершения загрузки эта система автоматически перезапустится, а затем установит новое системное программное обеспечение." />
+  <string id="0xC7E36C83" src="Аккумулятор разряжен.&#xA;Необходимо подключить адаптер переменного тока и зарядить аккумулятор, прежде чем выполнять обновление." />
+  <string id="0x33045A31" src="Файл на карте PS Vita поврежден." />
+  <string id="0x97F5C722" src="Нет доступа к карте PS Vita." />
+  <string id="0xF1032ABE" src="Карта PS Vita вставлена неправильно.&#xA;Повторно вставьте карту PS Vita." />
+  <string id="0x45CEF25C" src="Карта PS Vita не вставлена." />
+  <string id="0xACC0CCC8" src="Установите на компьютер следующее приложение." />
+  <string id="msg_error_update_failed" src="Не удалось завершить обновление." />
+  <string id="msg_error_update_failed_try_again" src="Не удалось завершить обновление.&#xA;Эта система автоматически перезапустится и повторит попытку обновления." />
+  <string id="msg_error_updatefile_wrong_region" src="Это системное программное обеспечение нельзя использовать в этой системе." />
+  <string id="msg_firmware_update" src="Обновление прошивки" />
+  <string id="0x96F41016" src="Карта PS Vita извлечена." />
+  <string id="msg_minutes_left_variable" src="Осталось минут: %1" />
+  <string id="0x1B35862A" src="Если не принять условия пользовательского соглашения, то обновление будет невозможно.&#xA;Отменить обновление?" />
+  <string id="msg_new_updatefile_found" src="Имеется новая версия системного программного обеспечения." />
+  <string id="msg_next" src="Далее" />
+  <string id="msg_not_accept" src="Не принимать" />
+  <string id="0x39497B68" src="Необходима карта PS Vita с файлом обновления версии не ниже %1." />
+  <string id="msg_seconds_left_variable" src="Осталось секунд: %1" />
+  <string id="msg_system_update" src="Обновление системы" />
+  <string id="0x435B898B" src="Cannot find the file." />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_internet" src="Update Using Internet" />
+  <string id="msg_tool_update_using_mtp" src="Update Using MTP" />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="Обновить системное программное обеспечение?&#xA;&#xA;Не выключайте систему во время установки. Это может привести к повреждению системы.&#xA;После запуска установки возврат к предыдущей версии системного программного обеспечения невозможен." />
+  <string id="msg_update_gc" src="Обновление с карты PS Vita" />
+  <string id="msg_update_later_ver" src="Более поздняя версия системного программного обеспечения уже установлена." />
+  <string id="msg_update_latest_ver" src="Установлена самая последняя версия системного программного обеспечения." />
+  <string id="0xF68F828D" src="Обновить прошивку сети мобильной связи?" />
+  <string id="0x22CE828A" src="Идет загрузка...&#xA;После завершения загрузки эта система автоматически перезапустится, а затем установит новую прошивку." />
+  <string id="msg_update_new_features" src="Новые функции в версии %1" />
+  <string id="msg_update_pc" src="Обновить путем подключения к компьютеру" />
+  <string id="msg_update_pc_info2" src="Обновить через Интернет путем подключения этой системы к компьютеру с помощью кабеля USB и использования сетевого подключения.&#xA;&#xA;Необходимо сначала установить на компьютер следующее приложение.&#xA;Помощник управления данными" />
+  <string id="msg_update_ps3" src="Обновить путем подключения к системе PS3™" />
+  <string id="msg_update_ps3_info2" src="Обновить через Интернет путем подключения этой системы к системе PS3™ с помощью кабеля USB и использования сетевой функции системы PS3™." />
+  <string id="msg_update_updating_auto_restart" src="Идет установка системного программного обеспечения...&#xA;Не выключайте систему во время установки.&#xA;После завершения установки эта система автоматически перезапустится, чтобы завершить обновление." />
+  <string id="msg_update_vb" src="Обновление" />
+  <string id="msg_update_wifi" src="Обновить с использованием Wi-Fi" />
+  <string id="msg_update_wifi_info" src="Обновить через Интернет с использованием сетевой функции этой системы (Wi-Fi)." />
+  <string id="msg_update_wifi_mn_info_jp" src="Обновить через Интернет с использованием сетевой функции этой системы (Wi-Fi/сети мобильной связи)." />
+  <string id="msg_update_wifi_mn_jp" src="Обновить с использованием Wi-Fi/сети мобильной связи" />
+  <string id="0x1F1A3C4E" src="Загружен следующий файл обновления.&#xA;Обновить системное программное обеспечение с использованием этого файла обновления?" />
+  <string id="msg_version_variable" src="Версия %1" />
+  <string id="msg_wifi_on_conf" src="Включить [Wi-Fi] для использования сетевых функций?" />
+</stringset>

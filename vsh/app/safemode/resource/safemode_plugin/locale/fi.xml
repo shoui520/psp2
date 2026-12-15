@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Hyväksy" />
+  <string id="msg_back" src="Takaisin" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Akun varaus on alhainen.&#xA;Kytke verkkolaite." />
+  <string id="0x341316A3" src="Akun varaus on alhainen.&#xA;Kytke muuntajaa ja odota, että akku latautuu.&#xA;&#xA;Päivitys alkaa automaattisesti, kun lataustaso on riittävä päivityksen suorittamiseen." />
+  <string id="msg_cancel_vb" src="Peruuta" />
+  <string id="0xA3B857E9" src="Yhdistä langaton ohjain USB-kaapelilla ja paina sitten PS-näppäintä." />
+  <string id="msg_connect_pc_internet" src="Yhdistä tietokone Internetiin." />
+  <string id="0xBBBB4C20" src="Yhdistä PS3™-järjestelmä Internetiin." />
+  <string id="0xF596DFBC" src="Yhdistä tämä järjestelmä tietokoneeseen USB-kaapelilla." />
+  <string id="msg_connect_system_ps3_usb" src="Yhdistä tämä järjestelmä PS3™-järjestelmään USB-kaapelilla." />
+  <string id="0x08760540" src="Kopioidaan päivitystiedostoa..." />
+  <string id="msg_detailed_information_sce_site" src="Jos haluat tarkempia tietoja, käy oman alueesi Sony Interactive Entertainment -sivustossa." />
+  <string id="0xBCF367FF" src="" />
+  <string id="0x52611FF8" src="" />
+  <string id="msg_enter" src="Vahvista" />
+  <string id="0xC7E36C83" src="Akun varaus on alhainen.&#xA;Kytke muuntaja ja lataa akku ennen päivityksen suorittamista." />
+  <string id="0xEF8264A0" src="Tietokoneeseen ei saatu yhteyttä.&#xA;Tämän järjestelmän tietokantaa luodaan tietokoneelle." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Tietokoneeseen ei saatu yhteyttä.&#xA;Tarkasta, että tietokoneella on käynnissä sisällönhallinta-apu.&#xA;Kun sisällönhallinta-apu on käynnissä, ilmoitusalueelle ilmestyy siitä ilmoittava kuvake." />
+  <string id="msg_error_connect_ps3" src="PS3™-järjestelmään ei saatu yhteyttä." />
+  <string id="msg_error_connect_server" src="Palvelimeen ei saatu yhteyttä." />
+  <string id="0x65E8C179" src="Vakava virhe.&#xA;Ota yhteys tekniseen tukeen." />
+  <string id="msg_error_file_corrupted" src="Tiedosto on vioittunut." />
+  <string id="msg_error_find_update_file" src="Päivitystiedostoa ei löydy." />
+  <string id="0x3D51E1F3" src="Version %1 tai uudemman päivitystiedostoa ei löydy." />
+  <string id="0x97F5C722" src="PS Vita -korttiin ei saada yhteyttä." />
+  <string id="0x45CEF25C" src="PS Vita -korttia ei ole asetettu." />
+  <string id="msg_error_no_mc" src="Muistikorttia ei ole asetettu." />
+  <string id="msg_error_occurred" src="Virhe on tapahtunut." />
+  <string id="msg_error_pc_disconnected" src="Yhteys tietokoneeseen on katkaistu." />
+  <string id="msg_error_ps3_disconnected" src="Yhteys PS3™-järjestelmään on katkaistu." />
+  <string id="msg_error_server_connect_timeout" src="Palvelimeen ei saatu yhteyttä aikarajan sisällä." />
+  <string id="msg_error_server_maintenance" src="Palvelin on tällä hetkellä pois käytöstä huoltotöiden vuoksi." />
+  <string id="0xF91B07B7" src="Käyttöjärjestelmässä on tapahtunut vakava virhe.&#xA;Tämä järjestelmä käynnistyy uudelleen." />
+  <string id="0x40A9F32D" src="Käyttöjärjestelmävirhe.&#xA;Järjestelmä on käynnistetty vikasietotilassa.&#xA;&#xA;Ratkaise ongelma valitsemalla kohde seuraavassa näytössä näkyvästä valikosta." />
+  <string id="msg_error_updatefile_wrong_region" src="Tätä käyttöjärjestelmää ei voi käyttää tämän järjestelmän kanssa." />
+  <string id="msg_format_mc" src="Alusta muistikortti" />
+  <string id="0xBFC9F606" src="Kaikki muistikortin tiedot poistetaan.&#xA;Oletko varma, että haluat jatkaa?" />
+  <string id="0xC6EEDE60" src="Kaikki muistikorttien (sisäisen ja irrotettavan) tiedot poistetaan.&#xA;Oletko varma, että haluat jatkaa?" />
+  <string id="0xA5B3C266" src="Alustetaan...&#xA;Älä poista muistikorttia tai sammuta järjestelmää." />
+  <string id="0x96F41016" src="PS Vita -kortti on poistettu." />
+  <string id="0x1B35862A" src="Jos et hyväksy käyttösopimusta, et voi suorittaa päivitystä.&#xA;Haluatko peruuttaa päivityksen?" />
+  <string id="msg_new_updatefile_found" src="Käyttöjärjestelmästä on saatavissa uusi versio." />
+  <string id="msg_next" src="Seuraava" />
+  <string id="msg_no" src="Ei" />
+  <string id="msg_not_accept" src="Älä hyväksy" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_preparing" src="Valmistellaan..." />
+  <string id="0x119D4699" src="Tietokannan uudelleenrakennus voi kestää muutaman tunnin.&#xA;Oletko varma, että haluat jatkaa?" />
+  <string id="0x39497B68" src="Tarvitaan PS Vita -kortti, joka sisältää version %1 tai uudemman version päivitystiedoston." />
+  <string id="msg_restore_system" src="Palauta tämä järjestelmä" />
+  <string id="msg_restore_system_conf" src="Asetukset palautetaan oletusarvoihinsa ja kaikki tiedot järjestelmän tallennustilassa poistetaan.&#xA;Oletko varma, että haluat jatkaa?" />
+  <string id="msg_restoring_notice" src="Palautetaan ennalleen...&#xA;Älä sammuta järjestelmää." />
+  <string id="msg_safe_mode" src="Vikasietotila" />
+  <string id="0x206E7194" src="* Tätä valikkoa ohjataan tämän järjestelmän painikkeilla." />
+  <string id="msg_safemode_rebuild_database" src="Rakenna tietokanta uudelleen" />
+  <string id="msg_safemode_restart_system" src="Käynnistä tämä järjestelmä uudelleen" />
+  <string id="msg_system_update" src="Järjestelmäpäivitys" />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="Haluatko päivittää käyttöjärjestelmän?&#xA;&#xA;Älä sammuta järjestelmää asennuksen aikana. Se voi vahingoittaa järjestelmää.&#xA;Kun päivitys on aloitettu, et enää voi palata käyttöjärjestelmän edelliseen versioon." />
+  <string id="msg_update_gc" src="Päivitä PS Vita -kortilta" />
+  <string id="msg_update_latest_ver" src="Käyttöjärjestelmän viimeisin versio on jo asennettu." />
+  <string id="msg_update_new_features" src="Uutta versiossa %1" />
+  <string id="msg_update_pc" src="Päivitä muodostamalla yhteys tietokoneeseen" />
+  <string id="msg_update_ps3" src="Päivitä muodostamalla yhteys PS3™-järjestelmään" />
+  <string id="msg_update_system_software" src="Päivitä käyttöjärjestelmä" />
+  <string id="msg_update_usb_storage" src="Päivitä USB-tallennuslaitteesta" />
+  <string id="msg_update_usb_storage_guide" src="Yhdistä USB-tallennuslaite, jossa on version %1 tai uudemman päivitystiedosto.&#xA;Langaton ohjain voidaan poistaa.&#xA;Voit ladata päivitystiedoston Sony Interactive Entertainment -verkkosivustolta." />
+  <string id="msg_update_vb" src="Päivitä" />
+  <string id="msg_version_variable" src="Versio %1" />
+  <string id="msg_wait" src="Odota hetki..." />
+  <string id="msg_yes" src="Kyllä" />
+</stringset>

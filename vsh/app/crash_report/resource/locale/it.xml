@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xF0AAFC73" src="Spiega il problema (facoltativo)" />
+  <string id="0x90AB7CD7" src="Sony Interactive Entertainment (&quot;SIE&quot;) desidera ottenere un resoconto del problema software che si è verificato sul sistema.&#xA;Nel resoconto saranno incluse informazioni sull'uso di questo sistema e informazioni sull'hardware e sul software. È possibile che vengano inclusi anche dati personali quali le informazioni sull'account Sony Entertainment Network, il contenuto salvato sul sistema e l'indirizzo di e-mail dell'utente, se tali informazioni erano in uso sul sistema nel momento in cui si è verificato il problema.&#xA;Questo resoconto verrà usato esclusivamente da SIE e dallo sviluppatore del software in esecuzione, al fine di migliorare la qualità dei prodotti e dei servizi." />
+  <string id="0x1DECDF47" src="Se si desidera segnalare il problema a Sony Interactive Entertainment, leggere attentamente le seguenti informazioni, quindi selezionare [OK]." />
+  <string id="0xFD98F2D1" src="Segnalare il problema a Sony Interactive Entertainment?" />
+  <string id="msg_error_occurred_following_application" src="Si è verificato un errore nella seguente applicazione." />
+  <string id="msg_error_occurred_system_software" src="Si è verificato un errore nel software di sistema." />
+  <string id="msg_minutes_left_variable" src="Tempo rimanente: %1 minuti" />
+  <string id="msg_report_error" src="Segnala questo problema" />
+  <string id="0xBC4F1D39" src="Il resoconto è stato inviato.&#xA;Grazie della collaborazione." />
+  <string id="msg_seconds_left_variable" src="Tempo rimanente: %1 secondi" />
+</stringset>

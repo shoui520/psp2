@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Принимать" />
+  <string id="msg_adhoc_name" src="Введите имя пользователя.&#xA;Имя пользователя может отображаться на других устройствах при использовании таких функций, как сетевые игры." />
+  <string id="msg_asterisk" src="*" />
+  <string id="0xC00ED735" src="Заблокированные игроки" />
+  <string id="msg_change_username" src="Изменить имя пользователя" />
+  <string id="msg_decide_later" src="Решить позже" />
+  <string id="0x72C78A9E" src="Удалить все запросы на добавление Друга" />
+  <string id="0xB1EA63C2" src="Все запросы на добавление Друга будут удалены." />
+  <string id="msg_delete_request" src="Удалить запрос" />
+  <string id="0x5BD2476A" src="Не удалось добавить Друга." />
+  <string id="msg_error_application_signin_required" src="Для использования этого приложения необходимо войти в сеть PlayStation™Network." />
+  <string id="0x381D49B7" src="Не удалось удалить некоторые запросы на добавление в друзья." />
+  <string id="0xF30D6AE0" src="Запрос на добавление Друга уже отменен." />
+  <string id="0x42E7DEF4" src="Добавление дополнительных Друзей невозможно." />
+  <string id="0x09481E25" src="Вы уже добавили этого игрока в качестве Друга." />
+  <string id="0x16B2AB72" src="Найдите игрока в сети PlayStation™Network и просмотрите профиль игрока или отправьте запрос на дружбу." />
+  <string id="msg_friend_requests" src="Запросы на добавление Друга" />
+  <string id="msg_friends" src="Друзья" />
+  <string id="0x3A9E0B1C" src="Добавив Друзей, можно играть с ними в игры, независимо от того, где они находятся. Друзья могут также отправлять сообщения и сравнивать призы.&#xA;Для использования функции &quot;Друзья&quot; зарегистрируйтесь в сети PlayStation™Network." />
+  <string id="0xB43A8290" src="Добавив Друзей, можно играть с ними в игры, независимо от того, где они находятся. Друзья могут также отправлять сообщения и сравнивать призы." />
+  <string id="0xA1752B6E" src="Не удалось найти сетевой идентификатор." />
+  <string id="msg_no_players" src="Нет игроков." />
+  <string id="msg_no_players_found" src="Игроки не найдены." />
+  <string id="0xD270FCA1" src="Примечание:" />
+  <string id="msg_online_id" src="Сетевой идентификатор" />
+  <string id="msg_online_id_notice12" src="Введите от 3 до 16 символов." />
+  <string id="msg_online_id_notice2" src="Можно использовать буквы и цифры, а также знаки дефиса (-) и подчеркивания (_)." />
+  <string id="msg_online_id_notice3" src="Первым символом должна быть буква." />
+  <string id="msg_online_status" src="Статус в сети" />
+  <string id="msg_open_vb" src="Открыть" />
+  <string id="0x3504056F" src="Полученные" />
+  <string id="msg_reenter_online_id_conditions" src="Повторно введите сетевой идентификатор и убедитесь, что он соответствует следующим условиям:" />
+  <string id="msg_reenter_username_conditions" src="Повторно введите имя пользователя и убедитесь, что оно соответствует следующим условиям:" />
+  <string id="msg_search" src="Поиск" />
+  <string id="0x1C52B0F2" src="Отправленные" />
+  <string id="msg_sign_in" src="Войти в сеть" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Ожидание ответа Друга." />
+  <string id="msg_with_note" src="С примечанием" />
+</stringset>

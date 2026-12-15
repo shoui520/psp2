@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x10601D30" src="Platsdata kan inte användas på grund av åldersbegränsningar." />
+  <string id="0x5AAF0082" src="Det är inte tillåtet att använda platsdata i ditt land/din region." />
+  <string id="0xE1FE3C09" src="Platsdata kan inte användas på grund av föräldrakontroller." />
+  <string id="msg_location_data" src="Platsdata" />
+  <string id="msg_location_data_info" src="Om du aktiverar den här inställningen tillåter du att utvalda applikationer använder platsdata. Platsdata hämtas från GPS, åtkomstpunkter för Wi-Fi och basstationer för mobila nätverk." />
+  <string id="msg_location_data_info_wifi" src="Om du aktiverar den här inställningen tillåter du att utvalda applikationer använder platsdata. Platsdata hämtas från åtkomstpunkter för Wi-Fi." />
+  <string id="msg_use_location_data" src="Använd platsdata" />
+</stringset>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Принимать" id="msg_accept" />
-  <string src="Не принимать" id="msg_not_accept" />
-  <string src="Условия обслуживания и Лицензионное соглашение / Политика конфиденциальности" id="msg_tosua_pp" />
-</stringset>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_saving_pls_wait" src="저장중입니다...&#xA;잠시 기다려 주십시오." />
+  <string id="0x8D5A87E3" src="이 이미지를 사용하시겠습니까?" />
+</stringset>

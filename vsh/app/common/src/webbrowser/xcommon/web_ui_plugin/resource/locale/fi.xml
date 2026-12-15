@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application" src="Sovellus" />
+  <string id="0xC3906886" src="Tämä järjestelmä on yhdistetty matkapuhelinverkon kautta.&#xA;Suurikokoisen sisällön lataamiseen suosittelemme Wi-Fi-yhteyden käyttöä." />
+  <string id="0xF6F43670" src="Tarkasta latauksen edistyminen painamalla PS-näppäintä ja napauta sitten näytön oikean yläkulman ilmoitusilmaisinta." />
+  <string id="msg_download_vb" src="Lataa" />
+  <string id="msg_downloading" src="Ladataan..." />
+  <string id="0x162E8F16" src="Ei voitu ladata.&#xA;Et voi suorittaa lisää latauksia nyt. Odota hetki ja yritä sitten ladata uudelleen." />
+  <string id="0x14CAE26F" src="Ei voitu ladata.&#xA;Muistikortilla ei ole tarpeeksi vapaata tilaa. Vapauta vähintään %1 tilaa muistikortilta ja yritä ladata uudelleen." />
+  <string id="0xD86752E2" src="Ei voitu ladata.&#xA;Aseta muistikortti ja yritä ladata uudelleen." />
+  <string id="0xD09E6F9D" src="Ei voitu ladata.&#xA;Tämän sisällön lataamiseen tarvitaan Wi-Fi-yhteys." />
+  <string id="msg_error_low_system_memory" src="Järjestelmän muisti on loppumassa." />
+  <string id="msg_error_save_content_db_over" src="Et voi tallentaa enää lisää sisältökohteita sovellukseen [%1]." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="Sisällön, jonka koko on %1 tai enemmän, lähettämiseen tarvitaan Wi-Fi-yhteys." />
+  <string id="msg_mc_full" src="Muistikortilla ei ole tarpeeksi vapaata tilaa." />
+  <string id="msg_music" src="Musiikki" />
+  <string id="msg_name" src="Nimi" />
+  <string id="0xB7548437" src="Ei voi ladata tätä järjestelmää käyttämällä." />
+  <string id="msg_photos" src="Valokuvat" />
+  <string id="0xDBF9FEB4" src="Sisällön, jonka koko on %1 tai enemmän, lataus alkaa automaattisesti, kun luot Wi-Fi-yhteyden." />
+  <string id="0xE27ED614" src="Tallenna" />
+  <string id="msg_size" src="Koko" />
+  <string id="msg_unknown" src="Tuntematon" />
+  <string id="msg_videos" src="Videot" />
+</stringset>

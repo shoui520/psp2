@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x60E12F2C" src="%1 개의 아이템을 발견했습니다." />
+  <string id="0xA24CFC43" src="1 개의 아이템을 발견했습니다." />
+  <string id="0x256945A7" src="이전 순위에서 크게 변동이 있는 지점이 있습니다." />
+  <string id="0x27997546" src="%1 명이 가까운 곳에서 게임을 플레이하고 있습니다." />
+  <string id="0xEA34CC5E" src="1 명이 가까운 곳에서 게임을 플레이하고 있습니다." />
+  <string id="0xE5DD9EFF" src="온라인 ID 공개 상태로 자동 갱신이 이루어졌습니다." />
+  <string id="0xEA26C46B" src="익명으로 자동 갱신이 이루어졌습니다." />
+  <string id="0x2FACB2E7" src="자동 near 갱신에 실패했습니다." />
+  <string id="0x0EA4C2BA" src="near 갱신에 실패했습니다." />
+</stringset>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="Filen er korrupt." />
+  <string id="msg_error_occurred" src="Det har oppstått en feil." />
+  <string id="0xF91B07B7" src="Det har oppstått en alvorlig feil på systemprogramvaren.&#xA;Dette systemet vil starte på nytt." />
+  <string id="msg_error_update_failed" src="Kunne ikke fullføre oppdateringen." />
+  <string id="msg_error_update_failed_try_again" src="Kunne ikke fullføre oppdateringen.&#xA;Dette systemet kommer til å starte automatisk og prøve å oppdatere på nytt." />
+  <string id="msg_error_updatefile_wrong_region" src="Denne systemprogramvaren kan ikke brukes med dette systemet." />
+  <string id="msg_firmware_update" src="Fastvareoppdatering" />
+  <string id="msg_minutes_left_variable" src="%1 minutter gjenstår" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="Trykk og hold power-knappen nede til strømmen er av, og start deretter dette systemet på nytt.&#xA;Etter å ha startet, vil dette systemet automatisk starte oppdateringen på nytt." />
+  <string id="msg_seconds_left_variable" src="%1 sekunder gjenstår" />
+  <string id="msg_system_update" src="Systemoppdatering" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="Prøv følgende." />
+  <string id="msg_update_latest_ver" src="Den siste versjonen av systemprogramvare er allerede installert." />
+  <string id="0x6DACBDA5" src="Installerer fastvaren...&#xA;Ikke slå av dette systemet under installasjonen.&#xA;Etter at installasjonen er fullført, kommer dette systemet til å starte på nytt automatisk for å fullføre oppdateringen." />
+  <string id="msg_update_updating_auto_restart" src="Installerer systemprogramvaren...&#xA;Ikke slå av dette systemet under installasjonen.&#xA;Etter at installasjonen er fullført, kommer dette systemet til å starte på nytt automatisk for å fullføre oppdateringen." />
+  <string id="msg_wait" src="Vennligst vent..." />
+</stringset>

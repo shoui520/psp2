@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="Il file è danneggiato." />
+  <string id="msg_error_occurred" src="Si è verificato un errore." />
+  <string id="0xF91B07B7" src="Si è verificato un errore grave nel software di sistema.&#xA;Il sistema verrà riavviato." />
+  <string id="msg_error_update_failed" src="Impossibile completare l'aggiornamento." />
+  <string id="msg_error_update_failed_try_again" src="Impossibile completare l'aggiornamento.&#xA;Il sistema si riavvierà automaticamente e proverà di nuovo ad eseguire l'aggiornamento." />
+  <string id="msg_error_updatefile_wrong_region" src="Impossibile usare questo software di sistema con questo sistema." />
+  <string id="msg_firmware_update" src="Aggiornamento del firmware" />
+  <string id="msg_minutes_left_variable" src="Tempo rimanente: %1 minuti" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="Tieni premuto il tasto di accensione finché il sistema non si spenga, quindi riavvia il sistema.&#xA;Al riavvio, il sistema ricomincerà automaticamente l'aggiornamento." />
+  <string id="msg_seconds_left_variable" src="Tempo rimanente: %1 secondi" />
+  <string id="msg_system_update" src="Aggiornamento del sistema" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="Prova a fare così." />
+  <string id="msg_update_latest_ver" src="La versione più recente del software di sistema è già installata." />
+  <string id="0x6DACBDA5" src="Installazione del firmware in corso...&#xA;Non spegnere il sistema durante l'installazione.&#xA;Al termine dell'installazione, il sistema si riavvierà automaticamente per completare l'aggiornamento." />
+  <string id="msg_update_updating_auto_restart" src="Installazione del software di sistema in corso...&#xA;Non spegnere il sistema durante l'installazione.&#xA;Al termine dell'installazione, il sistema si riavvierà automaticamente per completare l'aggiornamento." />
+  <string id="msg_wait" src="Attendi..." />
+</stringset>

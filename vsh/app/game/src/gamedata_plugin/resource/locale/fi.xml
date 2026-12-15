@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_addondata" src="Lisätiedot" />
+  <string id="0x05866819" src="Toisen pelaajan lisätiedot" />
+  <string id="0xB963894F" src="Lisätiedot (PSP™)" />
+  <string id="0x10B4CDEE" src="Lisätiedot (PS Vita)" />
+  <string id="msg_applications" src="Sovellukset" />
+  <string id="msg_applications_ps" src="Sovellukset (PlayStation®)" />
+  <string id="0xA1BABE73" src="Sovellukset (PlayStation®Mobile)" />
+  <string id="msg_applications_psp_other" src="Sovellukset (PSP™/muu)" />
+  <string id="0x727A2558" src="Sovellukset (PS Vita)" />
+  <string id="msg_auto_upload" src="Tallennettujen tietojen automaattinen lähetys" />
+  <string id="0x22CB7A83" src="Jos otat käyttöön [Tallennettujen tietojen automaattinen lähetys] -asetuksen tässä muistikortissa, sinun on nyt lähetettävä tallennetut tiedot verkkotallennustilaan." />
+  <string id="msg_bg_copy_fail_copy_continue" src="Kopiointia ei voida suorittaa taustalla juuri nyt." />
+  <string id="msg_bg_copy_start" src="Kopiointi suoritetaan taustalla." />
+  <string id="msg_cancel_content_download_conf" src="Haluatko peruuttaa lataamisen?" />
+  <string id="msg_cancel_copy_conf" src="Haluatko peruuttaa kopioinnin?" />
+  <string id="msg_cancel_delete_conf" src="Haluatko peruuttaa poistamisen?" />
+  <string id="0x5CC9B98E" src="Sovelluksen päivitystiedoston lataaminen on peruutettu.&#xA;Voit päivittää tämän sovelluksen kopioimalla sen PS3™-järjestelmästäsi uudelleen." />
+  <string id="0xD6F884FE" src="Jos peruutat sovelluksen päivitystiedoston lataamisen, sisältökohteiden kopiointi peruutetaan.&#xA;Haluatko jatkaa?" />
+  <string id="msg_checking" src="Tarkistetaan..." />
+  <string id="msg_clear_all" src="Tyhjennä kaikki" />
+  <string id="msg_close_following_application" src="Seuraava sovellus suljetaan." />
+  <string id="0xDB90F695" src="Valitut sovellukset ja kaikki niihin liittyvät tiedot, mukaan lukien tallennetut tiedot, poistetaan.&#xA;PS Vita -korttien sovelluksia ei kuitenkaan poisteta." />
+  <string id="0x11126D51" src="Valitut sovellukset ja kaikki niihin liittyvät tiedot poistetaan." />
+  <string id="0xC61971D6" src="テレビ録画保存領域も削除します。" />
+  <string id="0x9545EFCD" src="Verkkotallennustilaan ei saatu yhteyttä.&#xA;Tähän järjestelmään tallennetut tiedot näytetään." />
+  <string id="msg_connect_ps3_pc" src="Sinun on muodostettava yhteys PS3™-järjestelmään tai tietokoneeseen." />
+  <string id="0xEAC623C8" src="Tämä järjestelmä on yhdistetty matkapuhelinverkon kautta.&#xA;Suurikokoisen sisällön siirtämiseen suosittelemme Wi-Fi-yhteyden käyttöä." />
+  <string id="0x11855B63" src="Voit kopioida vain sellaiset sovellukset, jotka tilisi omistaa." />
+  <string id="0x4AC0E11A" src="Aloitusnäytössä ei ole tilaa tämän sisällön kopiointiin. Vapauta tilaa aloitusnäytöstä ja yritä sitten kopioida uudelleen." />
+  <string id="msg_copy_in_background" src="Kopioi taustalla" />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="0xFA5A0133" src="Valitut sisältökohteet kopioidaan verkkotallennustilaan." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="Valitut sisältökohteet kopioidaan tietokoneelle." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="Valitut sisältökohteet kopioidaan PS3™-järjestelmään." />
+  <string id="0x1E07F787" src="Valitut sisältökohteet kopioidaan tähän järjestelmään." />
+  <string id="0xF3355ADD" src="Valitut sisältökohteet kopioidaan tähän järjestelmään.&#xA;Jos joillekin sovelluksille on olemassa uudempi versio, niiden päivitystiedostot ladataan.&#xA;PS3™-järjestelmään tallennetut lähdesisältökohteet poistetaan.&#xA;Haluatko jatkaa?" />
+  <string id="msg_copying" src="Kopioidaan..." />
+  <string id="msg_corrupted_file" src="Vioittunut tiedosto" />
+  <string id="0x75D2699D" src="Valitut lisätietokohteet poistetaan." />
+  <string id="0x386419E9" src="Valitut tallennetut tietokohteet poistetaan." />
+  <string id="msg_delete_selected_items_conf" src="Valitut sisältökohteet poistetaan." />
+  <string id="0x6E27AEA7" src="Haluatko poistaa nämä tallennetut tiedot?" />
+  <string id="msg_details" src="Lisätiedot" />
+  <string id="0xC3AB7F4D" src="Poistettavat tiedot:" />
+  <string id="0xB45C649E" src="Ladataan sovelluksen päivitystiedostoa..." />
+  <string id="msg_eligible" src="Kelpo" />
+  <string id="0xCCA77B2E" src="Seuraavia sisältökohteita ei voitu ladata automaattisesti." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Akun varaus on alhainen.&#xA;Suosittelemme, että yhdistät muuntajan akkuun ja lataat akun, ennen kuin suoritat tämän toimenpiteen." />
+  <string id="0x93F3312B" src="Operaattorin verkkosivustoon ei saatu yhteyttä.&#xA;Uusimisjaksosi on voinut päättyä ja ennakkoon maksettu dataliittymäsi on saatettu sulkea. Katso lisätietoja operaattorin verkkosivustosta käyttäen tietokonetta." />
+  <string id="0x312E0EA9" src="Ei voi kopioida sisältökohteita, joiden aloituspäivä on tulevaisuudessa." />
+  <string id="msg_error_copy_content_prohibited" src="Tätä sisältöä ei voi kopioida." />
+  <string id="msg_error_copy_file_readonly" src="Tämä kansio on kirjoitussuojattu." />
+  <string id="0xDA61CA71" src="Seuraavaa sisältöä ei voitu kopioida." />
+  <string id="msg_error_copy_some_content_items" src="Joitain sisältökohteita ei voitu kopioida." />
+  <string id="0x1D8E791B" src="Ei voitu kopioida.&#xA;Tililläsi on jo %1 kannettavaa laitetta, jotka on aktivoitu pelisisältöä varten. Jotta voit kopioida sisällön, sinun on ensin poistettava aktivointi jostakin näistä muista kannettavista laitteista. Jos haluat lisätietoja, tutustu käyttöohjeeseen." />
+  <string id="0xFD01DE21" src="Tiedosto on vioittunut.&#xA;Lataa sovellus tai lisätiedot uudelleen." />
+  <string id="0xD4FC9291" src="Joitain lisätietokohteita ei voitu poistaa." />
+  <string id="msg_error_delete_some_content_items" src="Joitain sisältökohteita ei voitu poistaa." />
+  <string id="0xF8ADC321" src="Joitain tallennettuja tietokohteita ei voitu poistaa." />
+  <string id="0x3C60BCA6" src="Tämä laite on tällä hetkellä yhdistetty toiseen PS Vita- tai PS TV -järjestelmään.&#xA;Katkaise yhteys toiseen PS Vita- tai PS TV -järjestelmään ja yritä uudelleen." />
+  <string id="0x8782A8C7" src="Tämän sovelluksen päivitystiedostoa ei voitu ladata." />
+  <string id="0x29A5C1C0" src="Voit päivittää tämän sovelluksen kopioimalla sen PS3™-järjestelmästäsi uudelleen." />
+  <string id="0x87614938" src="Tämän sovelluksen päivitystiedostoa ei voitu ladata.&#xA;Voit päivittää tämän sovelluksen vapauttamalla vähintään %1 tallennustilaa muistikortilta. Voit päivittää tämän sovelluksen kopioimalla sen PS3™-järjestelmästäsi uudelleen." />
+  <string id="0x169D5E9A" src="Yhdistettyyn tallennusvälineeseen tallennettavien tiedostojen kokoa on rajoitettu." />
+  <string id="msg_error_history" src="Virhehistoria" />
+  <string id="0xCD0A3775" src="Saman sovelluksen kuvake on jo asennettu." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x8E675B5C" src="Lisätietoja ei ole." />
+  <string id="msg_error_no_saveddata" src="Tallennettua tietoa ei ole saatavilla." />
+  <string id="0xE4F4362F" src="Verkkotallennustilassa ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." />
+  <string id="0x0F5F3AC8" src="Ei voi kopioida.&#xA;Verkkotallennustilaan tallennettavien sisältökohteiden enimmäismäärä ylittyy." />
+  <string id="msg_error_pc_full" src="Tietokoneella ei ole tarpeeksi vapaata tilaa." />
+  <string id="msg_error_pc_full_variable_freespace" src="Tietokoneella ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Yhteys tietokoneen tallennusvälineeseen on katkaistu." />
+  <string id="msg_error_ps3_full" src="PS3™-järjestelmässä ei ole tarpeeksi vapaata tilaa." />
+  <string id="msg_error_ps3_full_variable_freespace" src="PS3™-järjestelmässä ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." />
+  <string id="0x362E6447" src="Useampia laitteita ei voi lisätä." />
+  <string id="0x8F30A2EE" src="Sama sovellus on muistikortilla." />
+  <string id="msg_error_same_application_nasne" src="The same application is on the nasne™ system." />
+  <string id="msg_error_same_application_pc" src="Sama sovellus on tietokoneella." />
+  <string id="msg_error_same_application_ps3" src="Sama sovellus on PS3™-järjestelmässä." />
+  <string id="0x5BD3BA98" src="[Tallennettujen tietojen automaattinen lähetys]-asetusta ei voitu ottaa käyttöön joillekin tallennetuille tiedoille." />
+  <string id="msg_error_turned_off_auto_upload_mc" src="[Tallennettujen tietojen automaattinen lähetys] on asetettu pois päältä tässä muistikortissa." />
+  <string id="0xBAABDEEE" src="Latausta ei voitu suorittaa aikarajan sisällä." />
+  <string id="0x832192AF" src="Virtuaalisessa Memory Card -muistikortissa ei ole vapaita muistilohkoja." />
+  <string id="0x70DF988C" src="Virtuaalinen Memory Card -muistikortti on vioittunut." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="Sisällön, jonka koko on %1 tai enemmän, lähettämiseen tarvitaan Wi-Fi-yhteys." />
+  <string id="msg_expire_variable" src="Umpeutuu %1" />
+  <string id="msg_free_space" src="Vapaa tila" />
+  <string id="0xB6A0A693" src="PS Vita -kortti" />
+  <string id="msg_history_application_in_use" src="Sovellus oli käytössä." />
+  <string id="msg_history_online_storage_full" src="Verkkotallennustilassa ei ole tarpeeksi tilaa." />
+  <string id="msg_ineligible" src="Epäkelpo" />
+  <string id="msg_level_variable" src="Taso %1" />
+  <string id="msg_location" src="Sijainti" />
+  <string id="0xF9149E84" src="Hallitse muistikortin sisältöä" />
+  <string id="msg_mc" src="Muistikortti" />
+  <string id="msg_mc_full" src="Muistikortilla ei ole tarpeeksi vapaata tilaa." />
+  <string id="msg_mc_full_variable_freespace" src="Muistikortilla ei ole tarpeeksi vapaata tilaa.&#xA;Tarvitaan vähintään %1 lisää vapaata tilaa." />
+  <string id="msg_minutes_left_variable" src="%1 minuuttia jäljellä" />
+  <string id="msg_minutes_variable" src="%1 minuuttia" />
+  <string id="msg_name" src="Nimi" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="0xE833E509" src="Näiden lisätietojen sovellusta ei ole asennettu tähän järjestelmään." />
+  <string id="0x86A8C1AB" src="Sisältökohteita ei ole." />
+  <string id="0x98F0A155" src="Näiden tallennettujen tietojen sovellusta ei ole asennettu tai PS Vita -korttia ei ole asetettu tätä sovellusta varten." />
+  <string id="msg_no_gc_this_application" src="PS Vita -korttia ei ole asetettu tätä sovellusta varten." />
+  <string id="msg_no_history" src="Ei historiaa." />
+  <string id="msg_no_time_limit" src="Ei aikarajoitusta" />
+  <string id="0x543C30AF" src="Sisäistä muistikorttia ei ole luotu PS3™-järjestelmään.&#xA;Siirry valikkoon [Pelit] &gt; [Memory Card -työkalu] &gt; [Luo uusi sisäinen Memory Card -muistikortti] ja luo uusi sisäinen muistikortti PS3™-järjestelmään, ennen kuin suoritat tämän toimenpiteen." />
+  <string id="0x68FC8DA9" src="Virtuaalista muistikorttia ei ole luotu tähän järjestelmään.&#xA;Sinun on luotava virtuaalinen muistikortti tähän järjestelmään, ennen kuin suoritat tämän toimenpiteen. Käynnistä mikä tahansa PlayStation®-muotoinen ohjelmisto tässä järjestelmässä luodaksesi automaattisesti virtuaalisen muistikortin." />
+  <string id="msg_online_storage" src="Verkkotallennustila" />
+  <string id="msg_online_storage_over" src="Verkkotallennustilaan tallennettavien sisältökohteiden enimmäismäärä ylittyy." />
+  <string id="0xC1DA3604" src="Tämän järjestelmän tallennetut tiedot ovat vioittuneet.&#xA;Haluatko kirjoittaa kaikkien tähän sovellukseen liittyvien tietojen päälle, mukaan lukien tallennetut tiedot?" />
+  <string id="0x4646D6BE" src="Tämän järjestelmän tallennetut tiedot ovat vioittuneet.&#xA;Haluatko kirjoittaa tämän sovelluksen ja kaikkien siihen liittyvien tietojen päälle, mukaan lukien tallennetut tiedot?" />
+  <string id="0x3CF18238" src="Haluatko kirjoittaa tämän sovelluksen ja kaikkien siihen liittyvien tietojen päälle?" />
+  <string id="0x03792579" src="Haluatko kirjoittaa kaikkien tähän sovellukseen liittyvien tietojen päälle?" />
+  <string id="0xBE40B4E8" src="Haluatko kirjoittaa tallennetun tiedon päälle?" />
+  <string id="0xA73DD8A2" src="Tähän järjestelmään tallennetut tiedot voivat olla vioittuneet.&#xA;Haluatko kirjoittaa tallennettujen tietojen päälle?" />
+  <string id="msg_parental_controls" src="Lapsilukko" />
+  <string id="msg_pc" src="Tietokone" />
+  <string id="0x3AB23104" src="Tietokone → Tämä järjestelmä" />
+  <string id="0x75BC4D56" src="PS Vita -järjestelmä" />
+  <string id="0x7A7A76A2" src="PS TV -järjestelmä" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™-järjestelmä" />
+  <string id="0x45FC6EF9" src="PS3™-järjestelmään ladatut sovellukset" />
+  <string id="0xD1B68A06" src="PS3™-järjestelmä → Tämä järjestelmä" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/muu" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x26FCB046" src="Jotta voit tehdä tämän, sinun on suljettava pelaamasi peli." />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_remaining_time" src="Jäljellä oleva aika" />
+  <string id="msg_saveddata" src="Tallennetut tiedot" />
+  <string id="msg_saveddata_copy_not_allowed" src="Näiden tallennettujen tietojen kopioiminen on kielletty." />
+  <string id="msg_saveddata_other_player_owns" src="Tallennetut tiedot kuuluvat toiselle pelaajalle." />
+  <string id="0x194EE2E4" src="Tallennetut tiedot (PlayStation®)" />
+  <string id="0xDD8CE5E8" src="Tallennetut tiedot (PSP™/muu)" />
+  <string id="0x6E6F6984" src="Tallennetut tiedot (PSP™/PlayStation®/muu)" />
+  <string id="0x69AA1E47" src="Tallennetut tiedot (PS Vita)" />
+  <string id="0x961B23F2" src="* Näitä tallennettuja tietoja käytetään seuraavissa sovelluksissa." />
+  <string id="0xAB1B87A7" src="Seuraavat sovellukset käyttävät näitä tallennettuja tietoja. Jos kopioit ne, näiden sovellusten tallennettujen tietojen päälle kirjoitetaan." />
+  <string id="msg_seconds_left_variable" src="%1 sekuntia jäljellä" />
+  <string id="msg_size" src="Koko" />
+  <string id="msg_starts" src="Alkaa" />
+  <string id="0xE44D3DA0" src="Alkaa %1" />
+  <string id="0xA67B438C" src="PS Vita- tai PS TV -järjestelmästä kopioidut sovellukset" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="Tämä järjestelmä → tietokone" />
+  <string id="0x0AD0C22F" src="Tämä järjestelmä→ PS3™-järjestelmä" />
+  <string id="0x4DF49CA9" src="Tämä sisältö on vanhentunut tai tämän sisällön omistaja on toinen pelaaja." />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0x2CA92B34" src="Sisältökohteiden, joiden koko on kerrallaan yhteensä %1 tai enemmän, lataamiseen tarvitaan Wi-Fi-yhteys." />
+  <string id="msg_trophy_earning" src="Trophyjen ansaitseminen" />
+  <string id="msg_updated" src="Päivitetty" />
+  <string id="msg_uploaded" src="Lähetetty" />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="%1 tuntia" />
+  <string id="msg_version" src="Versio" />
+</stringset>

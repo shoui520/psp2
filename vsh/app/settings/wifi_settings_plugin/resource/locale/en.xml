@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_address" src="Address" />
+  <string id="msg_adhoc_channel" src="Ad Hoc Mode Channel" />
+  <string id="msg_adhoc_channel_info" src="Set a channel for use in ad hoc mode. Choose the same channel as the person you want to connect with. If you choose [Automatic], this system will automatically select the channel." />
+  <string id="msg_advanced_settings" src="Advanced Settings" />
+  <string id="msg_aoss" src="AOSS™" />
+  <string id="0x04FCB32B" src="Press and hold the &quot;AOSS Button&quot; of the access point until the AOSS indicator starts blinking.&#xA;If you don't press the button within 2 minutes, the operation will be canceled." />
+  <string id="msg_ap" src="Access Points" />
+  <string id="msg_ap_info" src="Displays saved access points and nearby access points." />
+  <string id="msg_ap_password_enter" src="Enter the password for the access point." />
+  <string id="0xA1A3E3D7" src="Saving complete." />
+  <string id="0xA99C2AAB" src="Saving complete.&#xA;The access point will restart. It may take some time for the access point to be ready." />
+  <string id="msg_automatic" src="Automatic" />
+  <string id="msg_bssid" src="BSSID" />
+  <string id="msg_canceling" src="Canceling...&#xA;Please wait." />
+  <string id="msg_channel" src="Channel" />
+  <string id="msg_checking" src="Checking..." />
+  <string id="0x66DD7E46" src="Checking network environment...&#xA;Please wait." />
+  <string id="msg_connect_internet" src="Connect to the Internet" />
+  <string id="0x25D12C74" src="Connect a LAN cable to this system." />
+  <string id="msg_connect_vb" src="Connect" />
+  <string id="msg_connected" src="Connected. (%1)" />
+  <string id="msg_connected_adhoc" src="Connected in ad hoc mode." />
+  <string id="msg_connecting" src="Connecting... (%1)" />
+  <string id="msg_connecting_ap" src="Connecting to the access point..." />
+  <string id="msg_connection_method" src="Connection Method" />
+  <string id="msg_connection_speed_download" src="Connection Speed (Download)*" />
+  <string id="msg_connection_speed_indemnity" src="* Connection speeds are estimates only." />
+  <string id="msg_connection_speed_upload" src="Connection Speed (Upload)*" />
+  <string id="msg_connection_test_completed" src="Connection test complete." />
+  <string id="msg_default_gateway" src="Default Gateway" />
+  <string id="msg_delete_this_ap_conf" src="This access point will be deleted." />
+  <string id="msg_dhcp_host_name" src="DHCP Host Name" />
+  <string id="msg_dns_settings" src="DNS Settings" />
+  <string id="msg_do_not_connect_ap_automatically" src="Do not automatically connect to this access point" />
+  <string id="msg_do_not_use" src="Do Not Use" />
+  <string id="msg_easy_settings" src="Easy Setup" />
+  <string id="msg_easy_settings_complete" src="The settings for connecting to the Internet using a LAN cable have been updated." />
+  <string id="msg_enter_manually" src="Enter Manually" />
+  <string id="0xB653A742" src="Could not connect to the access point.&#xA;The security method may not be correct." />
+  <string id="0x27E1BF18" src="Could not connect to the access point within the time limit." />
+  <string id="0x5D325893" src="Could not connect to the access point.&#xA;The access point signal may be weak." />
+  <string id="0x52D3CD67" src="Could not connect to the access point.&#xA;The password for WPA may not be correct." />
+  <string id="0x86672A8D" src="You can only save %1 access points on this system." />
+  <string id="0x4D177A59" src="Could not save the access point within the time limit." />
+  <string id="0xA4A07417" src="The connection to the access point has been lost." />
+  <string id="0x52FBEA92" src="Could not communicate with the DHCP server." />
+  <string id="0x41AC2D86" src="The information entered is not correct.&#xA;You must enter a number from %1 to %2." />
+  <string id="0xEB96F41C" src="The information entered is not correct.&#xA;The password must contain either 10 or 26 hexadecimal digits (0-9, a-f, and A-F), or 5 or 13 ASCII characters (letters, numbers, and symbols)." />
+  <string id="0xC3E0306A" src="The information entered is not correct.&#xA;The password must contain either 64 hexadecimal digits (0-9, a-f, and A-F), or from 8 to 63 ASCII characters (letters, numbers, and symbols)." />
+  <string id="msg_error_invalid_character" src="You have entered an invalid character." />
+  <string id="0xF28B37FB" src="You have entered an invalid character.&#xA;You must use ASCII characters (letters, numbers, and symbols)." />
+  <string id="0x8AEB7905" src="You have entered an invalid character.&#xA;You must use numbers and dots (.)." />
+  <string id="0xF2A5DACD" src="Could not obtain an IP address within the time limit." />
+  <string id="0xC6743586" src="Could not obtain an IP address within the time limit.&#xA;The password for WEP may not be correct." />
+  <string id="0x55BE9BF7" src="Could not find the access point." />
+  <string id="0x10F96F60" src="Could not find the access point.&#xA;The access point signal may be weak or the SSID may not be correct." />
+  <string id="0x875DCDE1" src="This system does not support the access point's security method." />
+  <string id="0x50C42E45" src="Could not communicate with the PPPoE server." />
+  <string id="0x4C205C7A" src="There are too many access points nearby and your access point could not be saved.&#xA;Please try again later." />
+  <string id="0xAA56B0E2" src="Could not connect to any of your saved access points." />
+  <string id="0xAF35D0AB" src="To sign in, go to the home screen and select [Settings] &gt; [PlayStation™Network] &gt; [Sign In]." />
+  <string id="0x97D0D495" src="The access point that is using this SSID has already been saved." />
+  <string id="0x97B84973" src="The SSID contains invalid characters." />
+  <string id="0x3B7051CD" src="The PPPoE username or password is not correct." />
+  <string id="0x0DDF4EC9" src="The sign-in ID or password is not correct." />
+  <string id="msg_failed" src="Failed" />
+  <string id="msg_hide_pw" src="Hide Password" />
+  <string id="msg_internet_connection" src="Internet Connection" />
+  <string id="msg_internet_connection_settings" src="Internet Connection Settings" />
+  <string id="msg_internet_connection_status" src="Internet Connection Status" />
+  <string id="msg_internet_connection_test" src="Internet Connection Test" />
+  <string id="msg_ip_address" src="IP Address" />
+  <string id="msg_ipaddress_settings" src="IP Address Settings" />
+  <string id="msg_lan_cable" src="LAN Cable" />
+  <string id="msg_mac_address" src="MAC Address" />
+  <string id="msg_manual" src="Manual" />
+  <string id="msg_mobile_network" src="Mobile Network" />
+  <string id="msg_mtu" src="MTU" />
+  <string id="msg_mtu_settings" src="MTU Settings" />
+  <string id="msg_name" src="Name" />
+  <string id="0x6CB9864E" src="Name:" />
+  <string id="msg_nat_type" src="NAT Type" />
+  <string id="msg_nat_type3_info" src="If the NAT type is type 3, the network features of this system may be restricted. For details, refer to the user's guide." />
+  <string id="msg_network" src="Network" />
+  <string id="msg_next" src="Next" />
+  <string id="msg_none" src="None" />
+  <string id="msg_not_connected_airplanemode" src="Not connected.&#xA;[Flight Mode] is on." />
+  <string id="msg_not_connected_ap_not_found" src="Not connected.&#xA;Cannot connect to any of your saved access points." />
+  <string id="0xF8D7E8CF" src="Not Connected" />
+  <string id="msg_obtain_ipaddress" src="Obtain IP Address" />
+  <string id="msg_obtaining_ipaddress" src="Obtaining IP address..." />
+  <string id="msg_off" src="Off" />
+  <string id="0x2C798777" src="PIN:" />
+  <string id="msg_port" src="Port" />
+  <string id="msg_pppoe" src="PPPoE" />
+  <string id="msg_pppoe_pw" src="PPPoE Password" />
+  <string id="msg_pppoe_user_name" src="PPPoE Username" />
+  <string id="msg_primedns" src="Primary DNS" />
+  <string id="msg_proxyserver" src="Proxy Server" />
+  <string id="msg_psn_signin" src="PlayStation™Network Sign-In" />
+  <string id="msg_psspot" src="PlayStation®Spot" />
+  <string id="msg_rakurakuwlanstart" src="Rakuraku WLAN Start" />
+  <string id="0x8EB2ABD7" src="Press and hold the &quot;Rakuraku Start Button&quot; of the access point until the &quot;POWER&quot; LED blinks in [Green].&#xA;If you don't press the button within 1 minute, the operation will be canceled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="0xEA9809F3" src="Press the &quot;Rakuraku Start Button&quot; again. Press and hold until the &quot;POWER&quot; LED turns [Orange].&#xA;If you don't press the button within 30 seconds, the operation will be canceled.&#xA;*Please see the manual of the product appending, about the connection method of the product without &quot;Rakuraku Start Button&quot;." />
+  <string id="msg_router_no_ipfragments_info" src="The router in use may not support IP fragment packets, and some network features of this system may be restricted. For details, contact the router manufacturer." />
+  <string id="msg_save_ap_automatically" src="Save Access Point Automatically" />
+  <string id="msg_save_ap_manually" src="Save Access Point Manually" />
+  <string id="msg_searching" src="Searching..." />
+  <string id="msg_seconddns" src="Secondary DNS" />
+  <string id="msg_security_method" src="Security Method" />
+  <string id="0x0B265DA0" src="Security Method:" />
+  <string id="msg_set_later" src="Set Later" />
+  <string id="msg_show_ap_settings2" src="Display Wi-Fi Settings Automatically" />
+  <string id="msg_show_ap_settings_info2" src="Displays Wi-Fi settings automatically when you cannot connect to a saved access point." />
+  <string id="msg_signal_strength" src="Signal Strength" />
+  <string id="msg_ssid" src="SSID" />
+  <string id="0x36BBC887" src="SSID:" />
+  <string id="msg_subnetmask" src="Subnet Mask" />
+  <string id="msg_successful" src="Successful" />
+  <string id="msg_tool_usb_ethernet" src="★ USB Ethernet" />
+  <string id="msg_type_variable" src="Type %1" />
+  <string id="0x47630BD7" src="%1 kbps" />
+  <string id="0x7D3C5C5A" src="%1 Mbps" />
+  <string id="msg_use" src="Use" />
+  <string id="0x33403E53" src="Use a LAN Cable" />
+  <string id="msg_use_wifi" src="Use Wi-Fi" />
+  <string id="msg_use_wps_pin_method" src="Use WPS PIN Method" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_wep" src="WEP" />
+  <string id="msg_wifi" src="Wi-Fi" />
+  <string id="msg_wifi_settings" src="Wi-Fi Settings" />
+  <string id="msg_wpa2psk_aes" src="WPA2-PSK (AES)" />
+  <string id="msg_wpa2psk_tkip" src="WPA2-PSK (TKIP)" />
+  <string id="msg_wpapsk_aes" src="WPA-PSK (AES)" />
+  <string id="msg_wpapsk_tkip" src="WPA-PSK (TKIP)" />
+  <string id="msg_wpapsk_wpa2psk" src="WPA-PSK / WPA2-PSK" />
+  <string id="msg_wps" src="WPS" />
+  <string id="0xE95A0234" src="Press the access point's WPS button.&#xA;If you do not press the button within 2 minutes, the save will be canceled." />
+  <string id="0x46473F15" src="Enter the following PIN in the access point." />
+</stringset>

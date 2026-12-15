@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hjelp" />
+  <string id="0xB44F45FD" src="Spillerkompatibilitet" />
+  <string id="msg_near_check_mark" src="Hakemerke" />
+  <string id="0x01989B72" src="Oppdagelser" />
+  <string id="0x28C83326" src="Nedlastbart" />
+  <string id="0x3FCD675F" src="Antall møter:" />
+  <string id="0xF94F303E" src="&quot;!&quot;-ikon" />
+  <string id="msg_near_game_icon" src="Spill-ikon" />
+  <string id="0x7621E389" src="Spillgodsaker-ikon" />
+  <string id="0x661B7DCB" src="Viser hvor lenge dere har spilt de samme spillene. " />
+  <string id="0x94F8FAC5" src="Vises ved siden av spill du har." />
+  <string id="0xE95D93EE" src="Her kan du sjekke hvilke spillgodsaker du har oppdaget." />
+  <string id="0x5772927C" src="Vises ved siden av spillgodsaker du ikke har lastet ned ennå." />
+  <string id="0x9AFFA710" src="Viser antall ganger du har vært i nærheten av denne spilleren." />
+  <string id="0x8E508330" src="Vises ved siden av spill du har oppdaget for første gang." />
+  <string id="0x8C7F9F1E" src="Vises ved siden av spillgodsaker du har oppdaget for første gang." />
+  <string id="0x79CB3FA4" src="Trykk for å se på Spillernes oppfatning-skjermen." />
+  <string id="0xFF4E7AAB" src="Trykk for å se på skjermen med detaljer om spillgodsaker." />
+  <string id="0xDF1FF610" src="Vises ved siden av låste spillgodsaker." />
+  <string id="0x33EC047E" src="Viser totalt antall spillgodsaker du har oppdaget så langt." />
+  <string id="0x2E07A0AD" src="Viser totalt antall spill du har oppdaget så langt." />
+  <string id="0xECCA2761" src="Viser totalt antall spillere du har møtt så langt." />
+  <string id="0xFCD67B78" src="Viser total distanse du har beveget deg så langt." />
+  <string id="0xC6696A9F" src="Trykk for å få opp en liste over spillene du har spilt i det siste." />
+  <string id="0xF8B57028" src="Låste spillgodsaker" />
+  <string id="0xB831CC77" src="Antall spillgodsaker" />
+  <string id="msg_near_number_of_games" src="Antall spill" />
+  <string id="0xC61B7FD1" src="Antall spillere" />
+  <string id="0xA115FDFE" src="Distanse tilbakelagt" />
+  <string id="0x96EDB0AE" src="Deg" />
+</stringset>

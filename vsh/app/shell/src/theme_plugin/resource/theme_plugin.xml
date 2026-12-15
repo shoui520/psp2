@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="theme_plugin" version="0.1" type="normal">
+  <pagetable>
+    <page id="0x42AD35CF">
+      <plane id="0x7C40DCBD" style="0xF1A1C4D6">
+        <layout_hint id="layout_horizontal" size="960, 544, 0" />
+        <group id="0xE09DDA68">
+          <layout_hint id="layout_horizontal" size="960, 544, 0" />
+          <plane_button id="widget_button_close" style="_common_style_close_button">
+            <layout_hint pos="-442, 236, 0" size="46, 46, 0" />
+            <focus_hint left_id="widget_button_close" up_id="widget_button_close" />
+          </plane_button>
+          <text id="widget_text_title" style="style_text_title">
+            <layout_hint pos="0, 224" size="816, 48" align="0, 5, 0" />
+          </text>
+          <list_view id="0x705146E9" style="list_view_style" w_sbar_h="sbar_h">
+            <layout_hint pos="0, -32, 0" size="816, 480" />
+            <focus_hint up_id="widget_button_close" />
+            <scrollbar_touch id="sbar_h" style="scrollbar_touch_style" scroll_type="1">
+              <layout_hint size="0, 14" />
+            </scrollbar_touch>
+          </list_view>
+          <plane id="0x47C94853" texture="_common_texture_check_mark">
+            <layout_hint size="60, 60" />
+          </plane>
+        </group>
+      </plane>
+    </page>
+  </pagetable>
+  <templatetable>
+    <template id="0xF4FC2953">
+      <plane id="0x211BED7E">
+        <layout_hint size="360, 192" />
+      </plane>
+      <plane id="0xE0272C80" texture="0xE3D268A9">
+        <layout_hint size="360, 192" />
+      </plane>
+      <plane_button id="0xB49AA1E0" style="0x5B98B484">
+        <layout_hint size="360, 192" />
+        <focus_hint focus_shape="2" />
+      </plane_button>
+    </template>
+  </templatetable>
+  <styletable>
+    <style_text id="style_text_title" color="1, 1, 1, 1" textobj="obj_text">
+      <textobj id="obj_text" color="1, 1, 1, 1" align_x="1" align_y="2" bold="1" ellipsis="1" font_size="32" text_align="1" />
+    </style_text>
+    <style_list_view id="list_view_style" color="0, 0, 0, 0" bg_obj="obj_bg">
+      <planeobj id="obj_bg" />
+    </style_list_view>
+    <style_scrollbar_touch id="scrollbar_touch_style" base_obj="base_obj" min_size="14" slider_obj="slider_obj">
+      <planeobj id="base_obj" scale_mode_y="1" texture0="_common_texture_scrollbar_base" />
+      <planeobj id="slider_obj" scale_mode_y="1" texture0="_common_texture_scrollbar_slider" />
+    </style_scrollbar_touch>
+    <style_plane id="0xF1A1C4D6" color="0, 0, 0, 0.7" planeobj="obj_plane">
+      <planeobj id="obj_plane" />
+    </style_plane>
+    <style_plane_button id="0x5B98B484" color="1, 1, 1, 1" glow_obj="obj_glow" image_obj="obj_plane">
+      <planeobj id="obj_plane" />
+      <planeobj id="obj_glow" color="1, 1, 1, 1" blend="2" texture0="tex_thumbnail_glow" />
+    </style_plane_button>
+  </styletable>
+  <stringtable />
+  <texturetable>
+    <texture id="0xE3D268A9" type="texture/gim" src="texture/0xE3D268A9.gim" compress="on" />
+    <texture id="tex_thumbnail_glow" type="texture/gim" src="texture/tex_thumbnail_glow.gim" compress="on" div_mode="3x3" div_ratio_h="0.45" div_ratio_v="0.45" margin_h="5, 5" margin_v="5, 5" />
+  </texturetable>
+</resource>

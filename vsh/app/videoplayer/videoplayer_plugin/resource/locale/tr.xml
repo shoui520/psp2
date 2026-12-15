@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD7857D27" src="Mobil ağ kullanılarak bağlanıldı.&#xA;Bilgilerin yüklenmesi ve görüntülenmesi biraz zaman alabilir." />
+  <string id="msg_accessibility" src="Erişilebilirlik" />
+  <string id="msg_advanced_settings" src="Gelişmiş Ayarlar" />
+  <string id="msg_audio_language" src="Ses Dili" />
+  <string id="msg_audio_options" src="Ses Seçenekleri" />
+  <string id="msg_back" src="Geri" />
+  <string id="msg_black" src="Siyah" />
+  <string id="msg_blue" src="Mavi" />
+  <string id="msg_cc_captions" src="Altyazılar" />
+  <string id="msg_cc_captions_background_color" src="Arka Plan Rengi" />
+  <string id="msg_cc_captions_background_opacity" src="Arka Plan Saydamlığı" />
+  <string id="msg_cc_captions_window_color" src="Pencere Rengi" />
+  <string id="msg_cc_captions_window_opacity" src="Pencere Saydamlığı" />
+  <string id="msg_cc_characters" src="Karakterler" />
+  <string id="msg_cc_characters_color" src="Renk" />
+  <string id="msg_cc_characters_edge" src="Kenarlar" />
+  <string id="msg_cc_characters_edge_color" src="Kenar Rengi" />
+  <string id="msg_cc_characters_font" src="Yazı Tipi" />
+  <string id="msg_cc_characters_opacity" src="Saydamlık" />
+  <string id="msg_cc_characters_size" src="Boyut" />
+  <string id="msg_cc_edge_depressed" src="Bastırılmış" />
+  <string id="msg_cc_edge_drop_shadowed" src="Kabartı Gölgeli" />
+  <string id="msg_cc_edge_none" src="Yok" />
+  <string id="msg_cc_edge_raised" src="Kabartılmış" />
+  <string id="msg_cc_edge_uniform" src="Tek Tip" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="msg_change_device" src="Cihazı Değiştir" />
+  <string id="msg_chapter" src="Bölüm" />
+  <string id="msg_chapter_variable" src="Bölüm %1" />
+  <string id="msg_closed_captioning" src="Altyazılar" />
+  <string id="msg_continuous_playback" src="Sürekli Oynatma" />
+  <string id="msg_cyan" src="Camgöbeği" />
+  <string id="msg_default" src="Varsayılan" />
+  <string id="msg_deinterlace_method" src="Sıralı Tarama Yöntemi" />
+  <string id="msg_display_cc_content_specified" src="Altyazıları İçerik Tarafından Belirlenmiş Olarak Görüntüle" />
+  <string id="msg_display_content_specified" src="Altyazıları İçerik Tarafından Belirlenmiş Olarak Görüntüle" />
+  <string id="msg_enter_passcode_media_forwarding" src="PS TV sisteminde medya yönlendirmeye izin vermek için geçiş kodunu girin." />
+  <string id="msg_error_connection_systemtv_disconnect" src="PS TV sistemi ile bağlantı kaybedildi." />
+  <string id="0xC21E9549" src="Telif haklarıyla korunan videoların medya yönlendirmesi gerçekleştirilemiyor." />
+  <string id="0xAEBC67BB" src="Bu adrese sahip video yok." />
+  <string id="msg_error_no_mc" src="Hafıza kartı takılı değil." />
+  <string id="msg_error_no_systemtv_found" src="PS TV sistemi bulunamıyor." />
+  <string id="msg_error_passcode_incorrect" src="Geçiş kodu yanlış." />
+  <string id="0xF2A45467" src="Hafıza kartında yeterli boş alan yok.&#xA;Bu videoyu oynatmak için en az %1 boş alan sağlamanız gerekir.&#xA;&#xA;Ancak, diğer videoları oynatmak mümkün olabilir." />
+  <string id="0x8E752F7F" src="Bu video oynatılamıyor." />
+  <string id="msg_error_transport_play" src="PS TV sisteminde oynatılamadı." />
+  <string id="msg_error_transport_play_application_in_use" src="PS TV sisteminde oynatılamadı.&#xA;PS TV sisteminde bir uygulama kullanılıyor." />
+  <string id="0x324089F4" src="PS TV sisteminde oynatılamadı.&#xA;[%1] PS TV sisteminde kurulu değil." />
+  <string id="msg_error_transport_play_not_registered" src="PS TV sisteminde oynatılamadı.&#xA;PS TV sisteminde, bu sisteme bağlı cihazı kaydetmeniz gerekir. PS TV sisteminin giriş ekranındaki [İçerik Yöneticisi] seçeneğini başlatın ve ardından bu sisteme bağlı cihazı seçin." />
+  <string id="0x4DCE4F15" src="PS TV sisteminde [%1] uygulamasını güncellemeniz gerekir." />
+  <string id="msg_error_transport_update_system_software_necessary" src="PS TV sisteminin sistem yazılımını güncellemeniz gerekir." />
+  <string id="0x9DEBE345" src="Yazı Tipi %1" />
+  <string id="msg_green" src="Yeşil" />
+  <string id="msg_interval_1min" src="1 Dakikalık Aralıklar" />
+  <string id="msg_interval_min" src="%1 Dakikalık Aralıklar" />
+  <string id="msg_interval_sec" src="%1 Saniyelik Aralıklar" />
+  <string id="msg_language_cn" src="Çince" />
+  <string id="msg_language_de" src="Almanca" />
+  <string id="msg_language_dk" src="Danca" />
+  <string id="msg_language_en" src="İngilizce" />
+  <string id="msg_language_es" src="İspanyolca" />
+  <string id="msg_language_fi" src="Fince" />
+  <string id="msg_language_fr" src="Fransızca" />
+  <string id="msg_language_it" src="İtalyanca" />
+  <string id="msg_language_jp" src="Japonca" />
+  <string id="msg_language_kr" src="Korece" />
+  <string id="msg_language_nl" src="Flemenkçe" />
+  <string id="msg_language_no" src="Norveççe" />
+  <string id="msg_language_pl" src="Lehçe" />
+  <string id="msg_language_pt" src="Portekizce" />
+  <string id="msg_language_ru" src="Rusça" />
+  <string id="msg_language_se" src="İsveççe" />
+  <string id="msg_language_tr" src="Türkçe" />
+  <string id="msg_left" src="Sol" />
+  <string id="0x0B76E8C3" src="Sol + Sağ" />
+  <string id="msg_magenta" src="Macenta" />
+  <string id="msg_my_language_preference" src="Dil Tercihim" />
+  <string id="msg_normal" src="Normal" />
+  <string id="msg_off" src="Kapalı" />
+  <string id="msg_original" src="Orijinal" />
+  <string id="0x67E1BE95" src="Medya, PS TV sisteminde oynatılıyor." />
+  <string id="msg_red" src="Kırmızı" />
+  <string id="msg_repeat" src="Tekrarla" />
+  <string id="msg_reset_vb" src="Sıfırla" />
+  <string id="msg_right" src="Sağ" />
+  <string id="msg_scene_search" src="Sahne Arama" />
+  <string id="msg_screen_mode" src="Ekran Modu" />
+  <string id="msg_settings" src="Ayarlar" />
+  <string id="msg_show_closed_captioning" src="Altyazıları Göster" />
+  <string id="msg_skip_lr_buttons" src="L/R düğmeleriyle geç" />
+  <string id="msg_subtitle_language" src="Altyazı Dili" />
+  <string id="msg_subtitle_settings" src="Altyazı Ayarları" />
+  <string id="msg_teleport_close_following_application_conf" src="Bu işlemi gerçekleştirmek için PS TV sisteminde kullanımda olan şu uygulama kapatılacak.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_type_variable" src="Tip %1" />
+  <string id="msg_variable_percent" src="%%%1" />
+  <string id="0xB48942BE" src="%1 Saniye" />
+  <string id="msg_video_language_setting_info" src="Tercih ettiğiniz dil bu videoda kullanılamıyorsa, oynatma mevcut bir dilde başlayacaktır." />
+  <string id="msg_volume" src="Ses" />
+  <string id="msg_white" src="Beyaz" />
+  <string id="msg_yellow" src="Sarı" />
+  <string id="msg_zoom" src="Yakınlaştırma" />
+</stringset>

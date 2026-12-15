@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="PS3™에서는 아래의 계정으로 PlayStation™Network에 로그인되어 있습니다." />
+  <string id="msg_applications" src="애플리케이션" />
+  <string id="msg_auto_upload" src="저장 데이터 자동 업로드" />
+  <string id="msg_auto_upload_info" src="하루에 한 번, 갱신된 저장 데이터를 자동으로 온라인 스토리지에 업로드합니다. 온라인 스토리지와의 접속시에 애플리케이션을 사용하고 있으면 업로드할 수 없는 경우가 있습니다.&#xA;이 기능을 활성화하시려면 홈 화면의 [설정] &gt; [PlayStation™Network] &gt; [자동 업데이트 설정]에서 [저장 데이터를 온라인 스토리지에 업로드하기]를 켜기로 설정해 주십시오." />
+  <string id="msg_backing_up" src="백업중입니다...&#xA;백업중에는 전원을 끄거나 USB 케이블을 빼지 마십시오." />
+  <string id="0x536ED3E9" src="백업중입니다...&#xA;백업중에는 전원을 끄거나 메모리 카드를 빼지 마십시오. 또한 네트워크 접속이 끊어지지 않도록 주의해 주십시오." />
+  <string id="msg_backup" src="백업" />
+  <string id="0x8EA41287" src="백업했습니다." />
+  <string id="0x5985F47A" src="백업했습니다.&#xA;일부 파일이 손상되어 있어 백업하지 못했습니다." />
+  <string id="msg_backup_conf" src="본 기기의 메모리 카드 및 본체 메모리에 저장된 데이터를, 접속한 기기에 백업하시겠습니까?" />
+  <string id="0x44106B8B" src="더 이상 백업 파일을 저장할 수 없습니다.&#xA;아래의 파일을 덮어쓰기합니다.&#xA;계속하시겠습니까?" />
+  <string id="msg_backup_utility" src="백업 유틸리티" />
+  <string id="0xAEC7C430" src="본 기기의 메모리 카드 및 본체 메모리에 저장된 데이터를, 접속한 기기에 백업합니다. 다른 PS Vita 또는 PS TV에 백업 파일을 복원한 경우에는 일부 콘텐츠의 이용이 제한되는 경우가 있습니다. 자세한 사항은 사용자 가이드를 참조해 주십시오." />
+  <string id="msg_bg_copy_change_connecting_device" src="접속 기기를 변경하면 완료되지 않은 복사는 취소됩니다.&#xA;계속하시겠습니까?" />
+  <string id="0xC18A4F19" src="복원했습니다." />
+  <string id="0xF0A5B781" src="백업 파일을 복원하시겠습니까?&#xA;복원하면 본 기기의 메모리 카드와 본체 메모리가 포맷되어 저장 데이터 등의 모든 데이터가 덮어쓰기됩니다.&#xA;&#xA;복원을 시작한 후에는 이전 상태로 되돌릴 수 없습니다. 복원중에는 절대 본 기기의 전원을 끄거나 메모리 카드를 빼지 마십시오. 시스템에 문제를 일으킬 가능성이 있습니다." />
+  <string id="0x659237E2" src="복원할 백업 파일을 선택해 주십시오." />
+  <string id="0xE5D08DD7" src="백업 파일을 복원하시겠습니까?&#xA;복원하면 본 기기의 메모리 카드와 본체 메모리가 포맷되어 저장 데이터 등의 모든 데이터가 덮어쓰기됩니다.&#xA;&#xA;복원을 시작한 후에는 이전 상태로 되돌릴 수 없습니다. 복원중에는 절대 본 기기의 전원을 끄거나 메모리 카드를 빼지 마십시오. 또한 네트워크 접속이 끊어지지 않도록 주의해 주십시오. 시스템에 문제를 일으킬 가능성이 있습니다." />
+  <string id="0xD0873A61" src="복원중입니다...&#xA;복원중에는 절대 전원을 끄거나 USB 케이블 및 메모리 카드를 빼지 마십시오." />
+  <string id="0xAAE791B5" src="복원중입니다...&#xA;복원중에는 절대 전원을 끄거나 메모리 카드를 빼지 마십시오. 또한 네트워크 접속이 끊어지지 않도록 주의해 주십시오." />
+  <string id="0x9F0E1923" src="백업을 취소하시겠습니까?" />
+  <string id="0x699CB777" src="복원을 취소하시겠습니까?" />
+  <string id="msg_change_vb" src="변경" />
+  <string id="msg_clear_all" src="모두 해제" />
+  <string id="msg_close_applications_conf" src="사용중인 모든 애플리케이션을 종료합니다.&#xA;계속하시겠습니까" />
+  <string id="msg_connect_pc" src="PC와 접속하기" />
+  <string id="msg_connect_ps3" src="PS3™와 접속하기" />
+  <string id="msg_connect_system_ps3_usb" src="USB 케이블로 본 기기를 PS3™에 연결해 주십시오." />
+  <string id="msg_connected_device" src="접속한 기기" />
+  <string id="msg_content_manager" src="콘텐츠 관리" />
+  <string id="msg_copy_content" src="콘텐츠 복사하기" />
+  <string id="0x30BF6EE7" src="본 기기를 다른 기기와 접속하여 애플리케이션이나 저장 데이터 등의 콘텐츠를 전송합니다. 또한 메모리 카드나 본체 메모리에 저장된 데이터의 백업을 할 수 있습니다." />
+  <string id="msg_copy_saved_data" src="저장 데이터 복사하기" />
+  <string id="0xA988949E" src="백업 파일을 삭제하시겠습니까?" />
+  <string id="msg_delete_backup_files" src="백업 파일 삭제하기" />
+  <string id="0xD3390D86" src="선택한 백업 파일을 삭제합니다." />
+  <string id="0x42BB2495" src="기기의 빈 용량" />
+  <string id="msg_email" src="이메일" />
+  <string id="0xCA5D7A4B" src="데이터를 백업하지 못했습니다." />
+  <string id="0x1757778A" src="데이터를 백업할 수 없습니다.&#xA;접속된 기록 미디어에 저장할 수 있는 파일 사이즈에는 한계가 있습니다." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="배터리 전력이 부족합니다.&#xA;AC 어댑터를 연결하여 충전하신 후 이 조작을 하시기를 권합니다." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x4C221479" src="PC의 기록 미디어와 접속하지 못했습니다." />
+  <string id="msg_error_content_manager_connect_pc_internet" src="콘텐츠 관리를 이용하시려면 PC를 인터넷에 접속해 주십시오." />
+  <string id="msg_error_content_manager_connect_ps3_internet" src="콘텐츠 관리를 이용하시려면 PS3™를 인터넷에 접속해 주십시오." />
+  <string id="msg_error_copy_file_readonly" src="이 폴더는 읽기 전용입니다." />
+  <string id="msg_error_delete_some_backup_files" src="일부 백업 파일을 삭제하지 못했습니다." />
+  <string id="msg_error_history" src="에러 이력" />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="0x5197ACEA" src="이 애플리케이션을 이용하시려면 메모리 카드가 필요합니다." />
+  <string id="0x7398FC27" src="비밀번호가 틀립니다." />
+  <string id="msg_error_pc_full" src="PC의 빈 용량이 부족합니다." />
+  <string id="msg_error_ps3_full" src="PS3™의 빈 용량이 부족합니다." />
+  <string id="0x77F8EA0D" src="백업 파일을 복원하지 못했습니다." />
+  <string id="0x2573F4EE" src="파일 크기" />
+  <string id="msg_free_space" src="빈 용량" />
+  <string id="0xF9149E84" src="메모리 카드의 콘텐츠 관리하기" />
+  <string id="0xA7D9E261" src="메모리 카드의 빈 용량을 확인하거나 불필요한 애플리케이션 및 저장 데이터 등의 콘텐츠를 삭제할 수 있습니다." />
+  <string id="msg_mc_full" src="메모리 카드의 빈 용량이 부족합니다." />
+  <string id="msg_minutes_left_variable" src="남은 시간 %1 분" />
+  <string id="msg_music" src="음악" />
+  <string id="msg_name" src="이름" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="msg_next" src="다음" />
+  <string id="0x7621820D" src="백업 파일이 없습니다." />
+  <string id="msg_online_storage" src="온라인 스토리지" />
+  <string id="msg_other" src="기타" />
+  <string id="msg_pc" src="PC" />
+  <string id="0x3AB23104" src="PC → 본 기기" />
+  <string id="msg_photo" src="사진" />
+  <string id="0x75BC4D56" src="PS Vita" />
+  <string id="0x7A7A76A2" src="PS TV" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™" />
+  <string id="msg_ps3_signed_out_psn" src="PS3™의 PlayStation™Network에서 로그아웃했습니다." />
+  <string id="0xD1B68A06" src="PS3™ → 본 기기" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/기타" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_restart_system" src="본 기기를 재기동합니다." />
+  <string id="msg_restore" src="복원" />
+  <string id="0xE1B8E5D3" src="백업 파일을 복원했지만 아래의 애플리케이션에서 일부 콘텐츠를 복원하지 못했을 가능성이 있습니다." />
+  <string id="msg_saveddata" src="저장 데이터" />
+  <string id="msg_seconds_left_variable" src="남은 시간 %1 초" />
+  <string id="0x093BE117" src="저장 데이터 선택하기" />
+  <string id="msg_signin_id" src="로그인 ID" />
+  <string id="msg_size" src="크기" />
+  <string id="msg_store_video" src="비디오" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="본 기기 → PC" />
+  <string id="0x0AD0C22F" src="본 기기 → PS3™" />
+  <string id="0x75CA6EFC" src="시스템 사용" />
+  <string id="0xE809CC07" src="다운로드 사용" />
+  <string id="msg_theme" src="테마" />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0xE1E984D7" src="서버에 저장되어있지 않은 트로피 정보가 있습니다. 트로피 정보는 백업되지 않습니다.&#xA;[트로피]에서 트로피 정보를 서버와 동기화하시기를 권합니다." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="0x721C5EFE" src="이 기능을 활성화하시려면 홈 화면의 [설정] &gt; [PlayStation™Network] &gt; [자동 업데이트 설정]에서 [저장 데이터를 온라인 스토리지에 업로드하기]를 켜기로 설정해 주십시오." />
+</stringset>

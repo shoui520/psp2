@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Ajuda" />
+  <string id="msg_near_check_mark" src="Visto" />
+  <string id="0xF94F303E" src="Ponto de &quot;!&quot;" />
+  <string id="msg_near_game_icon" src="Ícone do Jogo" />
+  <string id="0x7621E389" src="Ícone dos Itens de Jogo" />
+  <string id="0x94F8FAC5" src="É mostrado junto dos jogos que tens." />
+  <string id="0x8E508330" src="É mostrado junto dos jogos que descobriste pela primeira vez." />
+  <string id="0x8C7F9F1E" src="É mostrado junto dos Itens de Jogo que descobriste pela primeira vez." />
+  <string id="0x79CB3FA4" src="Toca para ver o ecrã da Opinião dos Jogadores." />
+  <string id="0x5D032341" src="Toca para iniciar o jogo." />
+  <string id="0xFF4E7AAB" src="Toca para ver o ecrã de Itens de Jogo." />
+  <string id="0x6C21399C" src="Toca para ver o ecrã de Perfil." />
+  <string id="0xE8A036D4" src="Vê os últimos 5 jogos que esta pessoa jogou." />
+  <string id="0xC53F4E61" src="É mostrado junto dos Itens de Jogo que transferiste para o servidor.&#xA;Toca para ver o ecrã de Detalhes de Itens de Jogo." />
+  <string id="0x53C6D7E5" src="Exibido quando o jogador tem Itens de Jogo que tu ainda não recebeste. &#xA;Toca para veres os detalhes dos Itens de Jogo." />
+  <string id="0x26ADCA67" src="É mostrado junto dos Itens de Jogo que ainda não enviaste para o servidor.&#xA;Toca para ver o ecrã de Detalhes de Itens de Jogo." />
+  <string id="0x85308902" src="Toca para ver o ecrã de Perfil." />
+  <string id="msg_near_player_avatar" src="Avatar do Jogador" />
+  <string id="0xABB3B545" src="Histórico de Jogo" />
+  <string id="0xF6FD0F4F" src="Itens de Jogo Enviados" />
+  <string id="0xC319F0D3" src="Itens de Jogo Por Descobrir" />
+  <string id="0x7911C42A" src="Itens de Jogo" />
+  <string id="0x96EDB0AE" src="Tu" />
+</stringset>

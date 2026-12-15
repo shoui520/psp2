@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_internet_connection_settings" src="Innstilling for Internettforbindelse" />
+  <string id="msg_internet_connection_status" src="Status for Internett-forbindelse" />
+  <string id="msg_internet_connection_test" src="Test for Internett-forbindelse" />
+  <string id="msg_mobile_network_settings" src="Innstillinger for mobilnettverk" />
+  <string id="msg_network" src="Nettverk" />
+  <string id="msg_wifi_settings" src="Wi-Fi-innstillinger" />
+</stringset>

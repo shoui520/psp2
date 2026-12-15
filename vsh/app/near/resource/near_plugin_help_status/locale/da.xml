@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hjælp" />
+  <string id="0xB44F45FD" src="Spillerkompatibilitet" />
+  <string id="msg_near_check_mark" src="Afkrydsnings-mærke" />
+  <string id="0x01989B72" src="Opdagelser" />
+  <string id="0x28C83326" src="Kan downloades" />
+  <string id="0x3FCD675F" src="Antal møder:" />
+  <string id="0xF94F303E" src="&quot;!&quot;-mærke" />
+  <string id="msg_near_game_icon" src="Spilikon" />
+  <string id="0x7621E389" src="Spilgenstande-ikon" />
+  <string id="0x661B7DCB" src="Viser hvor længe I har spillet de samme spil." />
+  <string id="0x94F8FAC5" src="Vises ved siden af de spil, du allerede ejer." />
+  <string id="0xE95D93EE" src="Se spilgenstande, du har opdaget her." />
+  <string id="0x5772927C" src="Vises ved siden af spil, som du endnu ikke har downloadet." />
+  <string id="0x9AFFA710" src="Viser det antal gange, du har været i nærheden af denne spiller." />
+  <string id="0x8E508330" src="Vises ved siden af de spil, du har opdaget for første gang." />
+  <string id="0x8C7F9F1E" src="Vises ved siden af de spilgenstande, du har opdaget for første gang." />
+  <string id="0x79CB3FA4" src="Tap for at se skærmen Spillermening. " />
+  <string id="0xFF4E7AAB" src="Tap for at se skærmen Detaljer for spilgenstande." />
+  <string id="0xDF1FF610" src="Vises ved siden af låste spilgenstande." />
+  <string id="0x33EC047E" src="Viser det samlede antal spilgenstande, som du har opdaget indtil videre." />
+  <string id="0x2E07A0AD" src="Viser det samlede antal af spil, som du har opdaget indtil videre." />
+  <string id="0xECCA2761" src="Viser det samlede antal spillere, som du har mødt indtil videre." />
+  <string id="0xFCD67B78" src="Viser den samlede distance, du har bevæget dig indtil videre." />
+  <string id="0xC6696A9F" src="Tap for at se en liste over de spil, som du sidst har spillet." />
+  <string id="0xF8B57028" src="Låste spilgenstande" />
+  <string id="0xB831CC77" src="Antal spilgenstande" />
+  <string id="msg_near_number_of_games" src="Antal spil" />
+  <string id="0xC61B7FD1" src="Antal spillere" />
+  <string id="0xA115FDFE" src="Afstand tilbagelagt" />
+  <string id="0x96EDB0AE" src="Dig" />
+</stringset>

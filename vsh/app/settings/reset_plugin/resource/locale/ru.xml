@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Специальные возможности" />
+  <string id="msg_accessories" src="Устройства" />
+  <string id="msg_back" src="Назад" />
+  <string id="msg_clear_learning_dictionary" src="Очистить обучающийся словарь" />
+  <string id="msg_clear_learning_dictionary_conf" src="Если очистить обучающийся словарь, то будут удалены слова, автоматически добавленные этой системой во время ввода текста." />
+  <string id="msg_clear_vb" src="Очистить" />
+  <string id="msg_close_applications_conf" src="Система закроет все используемые приложения.&#xA;Продолжить?" />
+  <string id="msg_date_time" src="Дата и время" />
+  <string id="0xE42FC6C5" src="Деактивация завершена." />
+  <string id="msg_error_clear_learning_dictionary" src="Не удалось очистить обучающийся словарь." />
+  <string id="msg_error_format" src="Не удалось отформатировать." />
+  <string id="0xD74FBAA8" src="Не удалось отформатировать.&#xA;Эта система перезапустится." />
+  <string id="msg_error_no_mc" src="Карта памяти не вставлена." />
+  <string id="msg_error_restore" src="Не удалось восстановить." />
+  <string id="msg_format_mc" src="Форматирование карты памяти" />
+  <string id="0xBFC9F606" src="Все данные на карте памяти будут удалены.&#xA;Продолжить?" />
+  <string id="0x5246DD9E" src="При форматировании все данные на карте памяти будут удалены." />
+  <string id="msg_format_restore" src="Формат" />
+  <string id="msg_format_vb" src="Формат" />
+  <string id="0xDBCD0C43" src="Форматирование завершено.&#xA;Эта система перезапустится." />
+  <string id="0xA5B3C266" src="Идет форматирование...&#xA;Не извлекайте карту памяти и не выключайте питание системы." />
+  <string id="msg_home_screen" src="Начальный экран" />
+  <string id="msg_internal_memory_card" src="Внутренняя карта памяти" />
+  <string id="msg_language" src="Язык" />
+  <string id="msg_learning_dictionary_cleared" src="Обучающийся словарь очищен." />
+  <string id="msg_location_data" src="Данные о местоположении" />
+  <string id="msg_network" src="Сеть" />
+  <string id="msg_next" src="Далее" />
+  <string id="msg_notifications" src="Уведомления" />
+  <string id="msg_parental_controls" src="Родительский контроль" />
+  <string id="msg_pc_security" src="Безопасность" />
+  <string id="msg_power_saving_settings" src="Настройки энергосбережения" />
+  <string id="0x796596DB" src="Съемная карта памяти" />
+  <string id="msg_restart_system" src="Эта система перезапустится." />
+  <string id="msg_restore_settings" src="Восстановить настройки" />
+  <string id="msg_restore_settings_conf" src="Для всех настроек будут возвращены значения по умолчанию.&#xA;Продолжить?" />
+  <string id="msg_restore_settings_info" src="При восстановлении настроек для следующих параметров будут возвращены значения по умолчанию." />
+  <string id="msg_restore_system" src="Восстановить эту систему" />
+  <string id="msg_restore_system_conf" src="Для всех настроек будут восстановлены значения по умолчанию, и все данные в системном накопителе будут удалены.&#xA;Продолжить?" />
+  <string id="0x36194D69" src="Эта система активирована для работы с учетной записью Sony Entertainment Network. В случае восстановления системы вы не сможете деактивировать ее в дальнейшем.&#xA;&#xA;Деактивировать эту систему перед восстановлением?" />
+  <string id="msg_restore_system_info" src="При восстановлении этой системы для всех настроек будут возвращены значения по умолчанию, и все данные в системном накопителе будут удалены." />
+  <string id="msg_restore_vb" src="Восстановить" />
+  <string id="0x635CAC6F" src="Восстановление завершено.&#xA;Форматировать также карту памяти?" />
+  <string id="msg_restored_restart_system" src="Восстановление завершено.&#xA;Эта система перезапустится." />
+  <string id="msg_restoring_notice" src="Идет восстановление...&#xA;Не выключайте питание системы." />
+  <string id="msg_sound_display" src="Звук и изображение" />
+  <string id="msg_start_screen" src="Экран запуска" />
+  <string id="msg_system" src="Система" />
+  <string id="msg_theme_background" src="Тема и Фон" />
+</stringset>

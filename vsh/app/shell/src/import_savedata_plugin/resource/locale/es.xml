@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_close_following_application" src="La siguiente aplicación se cerrará." />
+  <string id="0x1B884F44" src="No hay datos guardados que se puedan usar con esta aplicación.&#xA;Si los datos guardados que quieres usar se encuentran en una tarjeta PS Vita, selecciona el icono para importar datos guardados en la pantalla LiveArea™." />
+  <string id="0xF022D7C1" src="Para realizar esta operación, debes insertar una tarjeta de memoria en el sistema." />
+  <string id="0x9A7F2947" src="Para usar datos guardados de otras aplicaciones, debes insertar una tarjeta de memoria en el sistema." />
+  <string id="0x96F41016" src="Se ha extraído la tarjeta PS Vita." />
+  <string id="0x11B4B2CB" src="Importado:" />
+  <string id="0xE09B09FE" src="En la tarjeta de memoria hay datos guardados importados anteriormente de otra aplicación.&#xA;El sistema sobrescribirá los siguientes datos guardados.&#xA;¿Quieres continuar?" />
+  <string id="0xF5D58B09" src="Importando...&#xA;Espera un momento." />
+  <string id="msg_mc_full_variable_freespace" src="No hay suficiente espacio libre en la tarjeta de memoria.&#xA;Se necesita al menos %1 de espacio adicional." />
+  <string id="0xF427480D" src="Inserta una tarjeta PS Vita que contenga esta aplicación." />
+  <string id="0x6212544A" src="No se han encontrado datos guardados en la tarjeta PS Vita que se puedan usar con esta aplicación." />
+  <string id="0xBEACCC29" src="Ahora se pueden utilizar los datos guardados por otra aplicación.&#xA;Iniciar esta aplicación." />
+  <string id="0xA32DECCC" src="Se han encontrado datos guardados que se pueden usar con esta aplicación en la tarjeta PS Vita.&#xA;¿Deseas importar los datos guardados?" />
+  <string id="0x9C9F529B" src="Esta aplicación puede usar datos guardados por otras aplicaciones." />
+  <string id="0xD9D6CCDA" src="* Si los datos guardados que quieres usar están en una tarjeta PS Vita, inserta la tarjeta PS Vita y luego selecciona [OK]." />
+</stringset>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_bookmark" src="Add Bookmark" />
+  <string id="msg_address" src="Address" />
+  <string id="0xEDE61DC4" src="Tap here to enter an address" />
+  <string id="0x1E9EDA3C" src="Select here to enter an address" />
+  <string id="msg_allow_cookie" src="Allow Cookies" />
+  <string id="msg_back" src="Back" />
+  <string id="msg_bookmarks" src="Bookmarks" />
+  <string id="0x87001029" src="Close All Windows" />
+  <string id="0xA012D3A5" src="All windows will be closed." />
+  <string id="msg_clear_cache" src="Clear Cache" />
+  <string id="msg_clear_cache_conf" src="Cache memory will be cleared." />
+  <string id="msg_clear_history" src="Clear History" />
+  <string id="msg_clear_history_conf" src="The history will be cleared." />
+  <string id="msg_clear_search_history" src="Clear Search History" />
+  <string id="msg_clear_search_history_conf" src="The search history will be cleared." />
+  <string id="0xE575FEFD" src="Continue" />
+  <string id="msg_create_folder" src="Create Folder" />
+  <string id="0x548E79E8" src="The selected bookmarks will be deleted." />
+  <string id="msg_delete_cookies" src="Delete Cookies" />
+  <string id="msg_delete_cookies_conf" src="All cookies will be deleted." />
+  <string id="msg_edit_vb" src="Edit" />
+  <string id="msg_enable_flash_player" src="Enable Flash® Player" />
+  <string id="msg_enable_javascript" src="Enable JavaScript" />
+  <string id="0x49A4C525" src="Cannot add any more bookmarks." />
+  <string id="0x9C88E2D7" src="Could not clear the history." />
+  <string id="0x1FB564E1" src="Cannot create any more folders." />
+  <string id="0x70D19287" src="Could not delete some bookmarks." />
+  <string id="msg_error_display_page" src="Cannot display the page." />
+  <string id="0x526227F6" src="Cannot display the page.&#xA;To display the page, try closing the following application." />
+  <string id="msg_error_save" src="Could not save." />
+  <string id="msg_history" src="History" />
+  <string id="msg_location" src="Location" />
+  <string id="msg_name" src="Name" />
+  <string id="0x46D592C4" src="If you close this application and then restart it, the setting will be changed." />
+  <string id="0xB8AD56AB" src="There are no bookmarks." />
+  <string id="msg_no_history" src="There is no history." />
+  <string id="msg_open_in_new_window" src="Open in New Window" />
+  <string id="msg_open_vb" src="Open" />
+  <string id="msg_pc_security" src="Security" />
+  <string id="msg_save_image" src="Save Image" />
+  <string id="msg_search" src="Search" />
+  <string id="0x463731D1" src="In Use" />
+  <string id="msg_settings" src="Settings" />
+  <string id="msg_share_on_twitter" src="Share on Twitter" />
+  <string id="msg_sort" src="Sort" />
+  <string id="msg_start_vb" src="Start" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_use_pointer" src="Use Pointer" />
+  <string id="0xB4A12CEE" src="If you press the L or R button while touching the screen, a pointer is displayed under your finger. When you lift your finger from the screen, the location under the pointer is selected." />
+  <string id="msg_use_rear_touch_pad" src="Use Rear Touch Pad" />
+  <string id="msg_window" src="Window" />
+</stringset>

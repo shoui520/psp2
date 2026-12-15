@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_bookmark" src="添加书签" />
+  <string id="msg_address" src="地址" />
+  <string id="0xEDE61DC4" src="轻触此处输入网址" />
+  <string id="0x1E9EDA3C" src="选择此处输入网址" />
+  <string id="msg_allow_cookie" src="允许Cookie" />
+  <string id="msg_back" src="返回" />
+  <string id="msg_bookmarks" src="收藏夹" />
+  <string id="0x87001029" src="关闭所有窗口" />
+  <string id="0xA012D3A5" src="将关闭所有窗口。" />
+  <string id="msg_clear_cache" src="清除Cache" />
+  <string id="msg_clear_cache_conf" src="Cache将被清除。" />
+  <string id="msg_clear_history" src="清除历史记录" />
+  <string id="msg_clear_history_conf" src="将清除历史记录。" />
+  <string id="msg_clear_search_history" src="清除搜索历史记录" />
+  <string id="msg_clear_search_history_conf" src="将清除搜索历史记录。" />
+  <string id="0xE575FEFD" src="继续" />
+  <string id="msg_create_folder" src="创建文件夹" />
+  <string id="0x548E79E8" src="将删除所选择的书签。" />
+  <string id="msg_delete_cookies" src="删除Cookie" />
+  <string id="msg_delete_cookies_conf" src="所有Cookie都将被删除。" />
+  <string id="msg_edit_vb" src="编辑" />
+  <string id="msg_enable_flash_player" src="启用Flash® Player" />
+  <string id="msg_enable_javascript" src="启用JavaScript" />
+  <string id="0x49A4C525" src="无法添加更多书签。" />
+  <string id="0x9C88E2D7" src="无法清除历史记录。" />
+  <string id="0x1FB564E1" src="无法创建更多文件夹。" />
+  <string id="0x70D19287" src="无法删除部分书签。" />
+  <string id="msg_error_display_page" src="无法显示页面。" />
+  <string id="0x526227F6" src="无法显示页面。&#xA;若要显示页面，可尝试关闭下列应用程序。" />
+  <string id="msg_error_save" src="无法保存。" />
+  <string id="msg_history" src="历史记录" />
+  <string id="msg_location" src="位置" />
+  <string id="msg_name" src="名称" />
+  <string id="0x46D592C4" src="关闭此应用程序并重新启动，即可变更设定。" />
+  <string id="0xB8AD56AB" src="没有书签。" />
+  <string id="msg_no_history" src="没有历史记录。" />
+  <string id="msg_open_in_new_window" src="打开新视窗" />
+  <string id="msg_open_vb" src="打开" />
+  <string id="msg_pc_security" src="加密" />
+  <string id="msg_save_image" src="保存图像" />
+  <string id="msg_search" src="搜索" />
+  <string id="0x463731D1" src="使用中" />
+  <string id="msg_settings" src="设定" />
+  <string id="msg_share_on_twitter" src="分享至Twitter" />
+  <string id="msg_sort" src="排列" />
+  <string id="msg_start_vb" src="开始" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_use_pointer" src="使用指针" />
+  <string id="0xB4A12CEE" src="触摸屏幕的同时按下L或R键，手指触摸的位置上即会显示指针。手指离开屏幕后，即可选取指针的所在位置。" />
+  <string id="msg_use_rear_touch_pad" src="使用背面触摸板" />
+  <string id="msg_window" src="窗口" />
+</stringset>

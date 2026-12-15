@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x7F1C4188" src="Se colleghi la scheda di memoria al tuo account, potrai usarla solo con un sistema PS Vita o un sistema PS TV collegato al tuo account.&#xA;Vuoi davvero continuare?" />
+  <string id="0x2F0FDA04" src="Non puoi usare questa scheda di memoria con questo sistema." />
+  <string id="0x4372F3E5" src="Il database è danneggiato e verrà ricostruito.&#xA;La ricostruzione del database potrebbe richiedere alcune ore." />
+  <string id="0xE1755737" src="Impossibile accedere alla scheda di memoria interna.&#xA;Il trasferimento dei dati verrà annullato e il sistema verrà riavviato." />
+  <string id="0xE31363FD" src="Impossibile accedere alla scheda di memoria rimovibile.&#xA;Il sistema verrà riavviato." />
+  <string id="0x6208FEB0" src="Si è verificato un errore.&#xA;Impossibile visualizzare alcune applicazioni." />
+  <string id="0x1FE56E02" src="Per usare questa scheda di memoria, devi aggiornare il software di sistema.&#xA;&#xA;Tuttavia puoi usare questa scheda di memoria con questo sistema se la formatti. Per formattare la scheda di memoria, vai alla schermata principale e seleziona [Impostazioni] &gt; [Formattazione] &gt; [Formatta scheda di memoria]." />
+  <string id="0xBFC9F606" src="Tutti i dati sulla scheda di memoria saranno eliminati.&#xA;Vuoi davvero continuare?" />
+  <string id="msg_format_vb" src="Formatta" />
+  <string id="0xDBCD0C43" src="Formattazione completata.&#xA;Il sistema verrà riavviato." />
+  <string id="0xA5B3C266" src="Formattazione in corso...&#xA;Non rimuovere la scheda di memoria né spegnere il sistema." />
+  <string id="0x57D86071" src="La posizione in cui salvare i dati di questo sistema cambierà dalla scheda di memoria interna alla scheda di memoria rimovibile." />
+  <string id="0xEEFD752A" src="Impossibile usare la scheda di memoria interna mentre la scheda di memoria rimovibile è inserita." />
+  <string id="0x617C2203" src="Se non esegui il trasferimento, i dati resteranno nella scheda di memoria interna ma non potrai usare questa scheda mentre la scheda di memoria rimovibile è inserita." />
+  <string id="0x81FAF791" src="Vuoi trasferire i dati dalla scheda di memoria interna alla scheda di memoria rimovibile?" />
+  <string id="0x682F4DDD" src="Se esegui il trasferimento, i dati sulla scheda di memoria interna saranno eliminati." />
+  <string id="0x9D88B5C4" src="Viene inserita una nuova scheda di memoria rimovibile.&#xA;La posizione in cui salvare i dati di questo sistema cambierà dalla scheda di memoria interna alla scheda di memoria rimovibile." />
+  <string id="0x4598B9C1" src="Per collegare l'account, vai alla schermata principale e seleziona [Impostazioni] &gt; [PlayStation™Network].&#xA;Puoi collegare l'account anche connettendo questo sistema a un sistema PS3™ o PC. In questo caso seleziona [Gestione contenuto] dalla schermata principale." />
+  <string id="0x7CED4EC5" src="La scheda di memoria inserita nel sistema è collegata a un account di Sony Entertainment Network.&#xA;È la tua scheda di memoria?" />
+  <string id="0xCE7F15F5" src="La scheda di memoria inserita nel sistema è collegata al seguente account di Sony Entertainment Network." />
+  <string id="0x142ED955" src="Una scheda di memoria inserita nel sistema è stata usata con un altro sistema PS Vita o sistema PS TV.&#xA;Vuoi collegare questa scheda di memoria al tuo account di Sony Entertainment Network?" />
+  <string id="msg_minutes_left_variable" src="Tempo rimanente: %1 minuti" />
+  <string id="0xDAF4E0DA" src="Per usare la scheda di memoria con questo sistema, devi formattarla.&#xA;Se formatti la scheda di memoria, tutti i dati sulla scheda di memoria saranno eliminati." />
+  <string id="0x75F9AFC4" src="La scheda di memoria inserita in questo sistema è collegata a un account di Sony Entertainment Network.&#xA;Per usare questa scheda di memoria con questo sistema, devi formattarla.&#xA;Se formatti la scheda di memoria, tutti i dati sulla scheda di memoria saranno eliminati." />
+  <string id="0x89413B60" src="Per usare questa scheda di memoria con questo sistema, collega il seguente account a questo sistema e quindi riavvia il sistema." />
+  <string id="0x9B588507" src="Per usare questa scheda di memoria con questo sistema, collega questo sistema all'account collegato alla scheda di memoria e quindi riavvia il sistema." />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Ricostruzione del database in corso...&#xA;Non spegnere il sistema." />
+  <string id="0xE9E96D14" src="Per collegare l'account, vai alla schermata principale e seleziona [Impostazioni] &gt; [PlayStation™Network]." />
+  <string id="msg_seconds_left_variable" src="Tempo rimanente: %1 secondi" />
+  <string id="0xC26807BB" src="Trasferimento dati in corso...&#xA;Al termine del trasferimento, il sistema sarà riavviato automaticamente." />
+  <string id="0xBD7F478E" src="Aggiornamento del database in corso...&#xA;Non spegnere il sistema." />
+  <string id="msg_your_account_conf" src="Questo è il tuo account?" />
+</stringset>

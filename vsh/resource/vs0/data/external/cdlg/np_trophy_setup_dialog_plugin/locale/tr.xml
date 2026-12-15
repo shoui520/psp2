@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Uygulama başlatma için hazırlanamadı." id="0xC67DC466" />
-  <string src="Hafıza kartında yeterli boş alan yok." id="msg_mc_full" />
-  <string src="Uygulama başlatma için hazırlanıyor..." id="msg_preparing_start_application" />
-  <string src="Kupa bilgisini kaydetmek için yeterli alan yok.&#xA;Şu uygulama için kupa bilgisi silinecek. Devam etmek istiyor musunuz?" id="0x4B303AAB" />
-  <string src="* Bu kupa bilgisi sunucuda kayıtlı değil." id="0xC667793A" />
-</stringset>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Hyväksy" id="msg_accept" />
-  <string src="Älä hyväksy" id="msg_not_accept" />
-  <string src="Palveluehdot ja käyttösopimus / tietosuojakäytäntö" id="msg_tosua_pp" />
-</stringset>

@@ -1860,6 +1860,60 @@ def _format_hash_attr(hv: int, hash_map: Dict[int, str]) -> str:
     return f"0x{hv:08X}"
 
 
+# Elements whose binary CXML form carries a compiler-computed origsize attribute.
+# Confirmed 100% across all 345 retail/devkit/debug Vita RCOs (sounddata never carries origsize).
+_ORIGSIZE_FILE_TAGS = frozenset({"locale", "texture", "override_texture", "file", "model"})
+
+# Canonical Sony authoring attribute order (id first, then structural/asset/layout attrs).
+_CANONICAL_ATTR_ORDER: Tuple[str, ...] = (
+    "id",
+    "version",
+    "type",
+    "model_type",
+    "resolution",
+    "org_id",
+    "style",
+    "template",
+    "texture",
+    "sound",
+    "src",
+    "left",
+    "right",
+    "rate",
+    "compress",
+    "origsize",
+    "ignore_make_surface_first",
+    "div_mode",
+    "div_ratio_h",
+    "div_ratio_v",
+    "div_ratio_stretch",
+    "margin_h",
+    "margin_v",
+    "fast_open",
+    "pos",
+    "size",
+    "rot",
+    "color",
+    "alpha",
+    "align",
+    "align_x",
+    "align_y",
+    "adjust",
+    "origin",
+    "anchor",
+    "layouter",
+    "on_init",
+    "on_prepare",
+    "on_ready",
+)
+_CANONICAL_ATTR_RANK: Dict[str, int] = {name: i for i, name in enumerate(_CANONICAL_ATTR_ORDER)}
+_C_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def _attr_sort_key(attr: CxmlAttr) -> Tuple[int, str]:
+    return (_CANONICAL_ATTR_RANK.get(attr.name, len(_CANONICAL_ATTR_ORDER)), attr.name)
+
+
 def _serialize_cxml_to_xml(
     doc: CxmlDoc,
     out_dir: Optional[Path],
@@ -1872,6 +1926,8 @@ def _serialize_cxml_to_xml(
     extract_locales: bool = True,
     keep_raw_rcs: bool = False,
     keep_raw_files: bool = False,
+    omit_origsize: bool = True,
+    canonical_attrs: bool = True,
 ) -> str:
     """Serialize a parsed CxmlDoc to XML, extracting/decompiling embedded files."""
     lines: List[str] = ['<?xml version="1.0" encoding="utf-8"?>\n']
@@ -1935,6 +1991,8 @@ def _serialize_cxml_to_xml(
                         rcs_doc,
                         out_dir=None,
                         hash_map=hash_map,
+                        omit_origsize=omit_origsize,
+                        canonical_attrs=canonical_attrs,
                     )
                     dest = out_dir / rel
                     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -1966,9 +2024,9 @@ def _serialize_cxml_to_xml(
             ident = _sanitize_filename(_id_label(node, hash_map) or f"off_{orig_off:x}")
             ext = _mime_ext(mime, "vag")
             if attr.name in ("left", "right"):
-                rel = unique_rel(f"sounddata/{ident}_{attr.name}.{ext}")
+                rel = unique_rel(f"sound/{ident}_{attr.name}.{ext}")
             else:
-                rel = unique_rel(f"sounddata/{ident}.{ext}")
+                rel = unique_rel(f"sound/{ident}.{ext}")
             if extract_sounds:
                 write_bytes(rel, payload)
         elif tag == "model":
@@ -2004,7 +2062,26 @@ def _serialize_cxml_to_xml(
         parts = [f"{indent}<{node.tag}"]
         non_schema_types: List[str] = []
 
-        for attr in node.attrs:
+        # Determine whether origsize on this node is pure compiler-derived metadata
+        drop_origsize = False
+        if omit_origsize and node.tag in _ORIGSIZE_FILE_TAGS:
+            orig_attr = node.get_attr("origsize")
+            file_attrs = [a for a in node.attrs if a.atype == ATTR_FILE]
+            if orig_attr is not None and orig_attr.atype == ATTR_INT and file_attrs:
+                if node.tag == "locale":
+                    drop_origsize = True
+                else:
+                    comp_a = node.get_attr("compress")
+                    is_comp = comp_a is not None and comp_a.atype == ATTR_STRING and comp_a.value == "on"
+                    raw_p = zlib.decompress(file_attrs[0].value[2]) if is_comp else file_attrs[0].value[2]  # type: ignore[index]
+                    if int(orig_attr.value) == len(raw_p):
+                        drop_origsize = True
+
+        ordered_attrs = sorted(node.attrs, key=_attr_sort_key) if canonical_attrs else list(node.attrs)
+
+        for attr in ordered_attrs:
+            if drop_origsize and attr.name == "origsize":
+                continue
             schema_t = resolve_schema_attr_type(node.tag, attr.name)
             if schema_t != attr.atype:
                 non_schema_types.append(f"{attr.name}={ATTR_TYPE_TO_NAME[attr.atype]}")
@@ -2074,6 +2151,8 @@ def decompile_file(
     extract_locales: bool = True,
     keep_raw_rcs: bool = False,
     keep_raw_files: bool = False,
+    omit_origsize: bool = True,
+    canonical_attrs: bool = True,
 ) -> Path:
     """Decompile an .rco or .rcs binary into XML (+ extracted asset tree)."""
     data = input_path.read_bytes()
@@ -2082,7 +2161,13 @@ def decompile_file(
 
     if doc.magic == b"RCSF":
         # Standalone .rcs -> single .xml file
-        xml_text = _serialize_cxml_to_xml(doc, out_dir=None, hash_map=hmap)
+        xml_text = _serialize_cxml_to_xml(
+            doc,
+            out_dir=None,
+            hash_map=hmap,
+            omit_origsize=omit_origsize,
+            canonical_attrs=canonical_attrs,
+        )
         if out_dir is None:
             xml_path = input_path.with_suffix(".xml")
         elif out_dir.suffix.lower() == ".xml":
@@ -2094,14 +2179,21 @@ def decompile_file(
         xml_path.write_text(xml_text, encoding="utf-8")
         return xml_path
 
-    # RCOF (or generic CXML) -> directory with <stem>.xml + asset folders
+    # RCOF (or generic CXML) -> directory with <stem>.xml + asset folders (or explicit .xml path)
     if out_dir is None:
-        out_dir = input_path.parent / input_path.stem
-    out_dir.mkdir(parents=True, exist_ok=True)
+        xml_dir = input_path.parent / input_path.stem
+        xml_path = xml_dir / f"{input_path.stem}.xml"
+    elif out_dir.suffix.lower() == ".xml":
+        xml_dir = out_dir.parent
+        xml_path = out_dir
+    else:
+        xml_dir = out_dir
+        xml_path = xml_dir / f"{input_path.stem}.xml"
+    xml_dir.mkdir(parents=True, exist_ok=True)
 
     xml_text = _serialize_cxml_to_xml(
         doc,
-        out_dir=out_dir,
+        out_dir=xml_dir,
         hash_map=hmap,
         extract_textures=extract_textures,
         extract_sounds=extract_sounds,
@@ -2110,8 +2202,9 @@ def decompile_file(
         extract_locales=extract_locales,
         keep_raw_rcs=keep_raw_rcs,
         keep_raw_files=keep_raw_files,
+        omit_origsize=omit_origsize,
+        canonical_attrs=canonical_attrs,
     )
-    xml_path = out_dir / f"{input_path.stem}.xml"
     xml_path.write_text(xml_text, encoding="utf-8")
     return xml_path
 
@@ -2398,13 +2491,17 @@ class _CxmlBuilder:
             name_off = self.add_string(elem.tag)
             real_attrs = get_real_attrs(elem)
 
-            # Pre-check if compress="on" needs origsize added or updated
+            # Pre-check if this file element needs compiler-computed origsize added or updated.
+            # Sony's RCO compiler always emits origsize on locale/texture/override_texture/file/model
+            # (both compressed and uncompressed), and never on sounddata.
             has_compress_on = elem.attrib.get("compress") == "on"
             file_orig_size: Optional[int] = None
             has_origsize_attr = any(k == "origsize" for k, _, _ in real_attrs)
+            needs_origsize = (elem.tag in _ORIGSIZE_FILE_TAGS or has_compress_on) and any(
+                t == ATTR_FILE for _, _, t in real_attrs
+            )
 
-            # If compress="on" and any ATTR_FILE is present without an origsize attr, append origsize
-            if has_compress_on and not has_origsize_attr and any(t == ATTR_FILE for _, _, t in real_attrs):
+            if needs_origsize and not has_origsize_attr:
                 real_attrs.append(("origsize", "0", ATTR_INT))
 
             # Reserve ElementBin (28 bytes)
@@ -2481,8 +2578,8 @@ class _CxmlBuilder:
 
                 _ATTR_STRUCT.pack_into(self.tree, aoff, aname_off, atype, v1, v2)
 
-            # Synchronize origsize automatically when compress="on"
-            if has_compress_on and file_orig_size is not None and origsize_slot_off is not None:
+            # Synchronize origsize automatically from the actual uncompressed payload size
+            if needs_origsize and file_orig_size is not None and origsize_slot_off is not None:
                 _I32_STRUCT.pack_into(self.tree, origsize_slot_off + 8, file_orig_size)
 
             # Recurse into children, wiring sibling & child links
@@ -2576,6 +2673,122 @@ def compile_xml_to_bytes(
     return builder.compile_element_tree(root)
 
 
+def _collect_symbol_tables(
+    root: ET.Element,
+    base_dir: Path,
+) -> List[Tuple[str, List[Tuple[int, int, str, Optional[str], Optional[str], Optional[str], Optional[str]]]]]:
+    """Collect (table_tag, [(hash, depth, name, src, left, right, mime), ...]) for .rch / .rcd emission."""
+    tables: List[Tuple[str, List[Tuple[int, int, str, Optional[str], Optional[str], Optional[str], Optional[str]]]]] = []
+
+    def walk_table(
+        parent: ET.Element,
+        depth: int,
+        out: List[Tuple[int, int, str, Optional[str], Optional[str], Optional[str], Optional[str]]],
+    ) -> None:
+        for ch in parent:
+            id_val = ch.attrib.get("id")
+            if id_val and not _HEX_HASH_RE.match(id_val):
+                hv = parse_hash_value(id_val)
+                out.append((
+                    hv,
+                    depth,
+                    id_val,
+                    ch.attrib.get("src"),
+                    ch.attrib.get("left"),
+                    ch.attrib.get("right"),
+                    ch.attrib.get("type"),
+                ))
+            walk_table(ch, depth + 1, out)
+
+    for tbl in root:
+        entries: List[Tuple[int, int, str, Optional[str], Optional[str], Optional[str], Optional[str]]] = []
+        if tbl.tag == "stringtable":
+            # Collect string IDs from the first available decompiled locale XML (preferring en, then ja)
+            locales = list(tbl)
+            locales.sort(key=lambda e: (0 if e.attrib.get("id") == "en" else (1 if e.attrib.get("id") == "ja" else 2)))
+            for loc in locales:
+                src = loc.attrib.get("src")
+                if not src:
+                    continue
+                loc_path = base_dir / src
+                if loc_path.is_file() and loc_path.suffix.lower() == ".xml":
+                    loc_root = ET.parse(loc_path).getroot()
+                    for st in loc_root:
+                        sid = st.attrib.get("id")
+                        if sid and not _HEX_HASH_RE.match(sid):
+                            entries.append((parse_hash_value(sid), 0, sid, None, None, None, None))
+                    break
+        else:
+            walk_table(tbl, 0, entries)
+        if entries:
+            tables.append((tbl.tag, entries))
+    return tables
+
+
+def generate_rch_text(xml_path: Path) -> str:
+    """Generate a Sony-style <plugin>.rch resource ID C/C++ header from an authored RCO XML."""
+    root = ET.parse(xml_path).getroot()
+    stem = root.attrib.get("id") or xml_path.stem
+    if _HEX_HASH_RE.match(stem):
+        stem = xml_path.stem
+    guard = re.sub(r"[^A-Za-z0-9_]", "_", stem).upper() + "_RCH"
+    tables = _collect_symbol_tables(root, xml_path.parent)
+
+    lines: List[str] = [
+        f"/* Auto-generated resource ID header for {stem} (from {xml_path.name}). */",
+        f"#ifndef {guard}",
+        f"#define {guard}",
+        "",
+    ]
+    seen_names: Dict[str, int] = {}
+    for tbl_tag, entries in tables:
+        sec_lines: List[str] = []
+        for hv, _depth, name, *_ in entries:
+            if not _C_IDENT_RE.match(name):
+                continue
+            prev = seen_names.get(name)
+            if prev is not None:
+                continue
+            seen_names[name] = hv
+            sec_lines.append(f"#define {name} 0x{hv:08X}u")
+        if sec_lines:
+            lines.append(f"/* <{tbl_tag}> */")
+            lines.extend(sec_lines)
+            lines.append("")
+    lines.append(f"#endif /* {guard} */")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def generate_rcd_text(xml_path: Path) -> str:
+    """Generate a Sony-format <plugin>.rcd resource debug symbol file from an authored RCO XML."""
+    root = ET.parse(xml_path).getroot()
+    stem = root.attrib.get("id") or xml_path.stem
+    if _HEX_HASH_RE.match(stem):
+        stem = xml_path.stem
+    tables = _collect_symbol_tables(root, xml_path.parent)
+
+    lines: List[str] = [
+        f"#               {stem} - resource debug symbol file",
+        "",
+    ]
+    for tbl_tag, entries in tables:
+        lines.append(f"# <{tbl_tag}>")
+        for hv, depth, name, src, left, right, mime in entries:
+            rec = f"key:{hv:08x}({depth}) id:{name}"
+            if src:
+                rec += f",src:{src}"
+            if left:
+                rec += f",left:{left}"
+            if right:
+                rec += f",right:{right}"
+            if mime:
+                rec += f",type:{mime}"
+            lines.append(rec)
+        lines.append("")
+    return "\n".join(lines)
+
+
 def compile_file(
     xml_path: Path,
     out_path: Path,
@@ -2587,8 +2800,10 @@ def compile_file(
     compress_level: int = 9,
     allow_missing_files: bool = False,
     placeholder_textures: bool = False,
+    out_rch: Optional[Path] = None,
+    out_rcd: Optional[Path] = None,
 ) -> int:
-    """Compile XML to output .rco/.rcs file; returns written byte count."""
+    """Compile XML to output .rco/.rcs file (and optional .rch/.rcd); returns written byte count."""
     data = compile_xml_to_bytes(
         xml_path,
         magic=magic,
@@ -2601,6 +2816,12 @@ def compile_file(
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_bytes(data)
+    if out_rch is not None:
+        out_rch.parent.mkdir(parents=True, exist_ok=True)
+        out_rch.write_text(generate_rch_text(xml_path), encoding="utf-8")
+    if out_rcd is not None:
+        out_rcd.parent.mkdir(parents=True, exist_ok=True)
+        out_rcd.write_text(generate_rcd_text(xml_path), encoding="utf-8")
     return len(data)
 
 
@@ -2620,7 +2841,13 @@ def _build_offset_to_path(root: CxmlNode) -> Dict[int, str]:
     return mapping
 
 
-def compare_cxml_docs(orig: CxmlDoc, rebuilt: CxmlDoc, context: str = "") -> List[str]:
+def compare_cxml_docs(
+    orig: CxmlDoc,
+    rebuilt: CxmlDoc,
+    context: str = "",
+    *,
+    strict_attr_order: bool = False,
+) -> List[str]:
     """Deeply compare two CxmlDocs for 100% semantic & bit-level equivalence."""
     diffs: List[str] = []
     prefix = f"{context}: " if context else ""
@@ -2650,7 +2877,18 @@ def compare_cxml_docs(orig: CxmlDoc, rebuilt: CxmlDoc, context: str = "") -> Lis
         is_comp_a = comp_a is not None and comp_a.atype == ATTR_STRING and comp_a.value == "on"
         is_comp_b = comp_b is not None and comp_b.atype == ATTR_STRING and comp_b.value == "on"
 
-        for aa, ba in zip(a.attrs, b.attrs):
+        if strict_attr_order:
+            attr_pairs = list(zip(a.attrs, b.attrs))
+        else:
+            b_by_name = {x.name: x for x in b.attrs}
+            if len(b_by_name) != len(b.attrs) or {x.name for x in a.attrs} != set(b_by_name.keys()):
+                diffs.append(
+                    f"{prefix}{path}: attr names {[x.name for x in a.attrs]} != {[x.name for x in b.attrs]}"
+                )
+                return
+            attr_pairs = [(aa, b_by_name[aa.name]) for aa in a.attrs]
+
+        for aa, ba in attr_pairs:
             if aa.name != ba.name or aa.atype != ba.atype:
                 diffs.append(
                     f"{prefix}{path}: attr ({aa.name},{ATTR_TYPE_TO_NAME[aa.atype]}) != "
@@ -2690,7 +2928,12 @@ def compare_cxml_docs(orig: CxmlDoc, rebuilt: CxmlDoc, context: str = "") -> Lis
                     # Recursively verify embedded RCSF document (ignores leaked tail bytes after wstringtable)
                     a_rcs = parse_cxml_bytes(a_raw, strict_paf=True)
                     b_rcs = parse_cxml_bytes(b_raw, strict_paf=True)
-                    sub = compare_cxml_docs(a_rcs, b_rcs, context=f"{path}[locale]")
+                    sub = compare_cxml_docs(
+                        a_rcs,
+                        b_rcs,
+                        context=f"{path}[locale]",
+                        strict_attr_order=strict_attr_order,
+                    )
                     diffs.extend(sub)
                 elif a_raw != b_raw:
                     diffs.append(
@@ -2757,6 +3000,8 @@ def _cmd_decompile(args: argparse.Namespace) -> int:
         extract_locales=not no_all,
         keep_raw_rcs=args.keep_raw_rcs,
         keep_raw_files=args.keep_raw_files,
+        omit_origsize=not args.keep_origsize,
+        canonical_attrs=not args.raw_attr_order,
     )
     print(f"Decompiled -> {xml_path}")
     return 0
@@ -2779,6 +3024,8 @@ def _cmd_compile(args: argparse.Namespace) -> int:
         compress_level=args.compress_level,
         allow_missing_files=args.allow_missing_files,
         placeholder_textures=args.placeholder_textures,
+        out_rch=args.out_rch,
+        out_rcd=args.out_rcd,
     )
     print(f"Compiled -> {out_path} ({nbytes} bytes)")
     return 0
@@ -2818,7 +3065,7 @@ def _cmd_verify(args: argparse.Namespace) -> int:
     b_bytes = args.rebuilt.read_bytes()
     a_doc = parse_cxml_bytes(a_bytes, strict_paf=True)
     b_doc = parse_cxml_bytes(b_bytes, strict_paf=True)
-    diffs = compare_cxml_docs(a_doc, b_doc)
+    diffs = compare_cxml_docs(a_doc, b_doc, strict_attr_order=args.strict_attr_order)
     if diffs:
         print(f"MISMATCH ({len(diffs)} diffs):")
         for d in diffs:
@@ -3928,11 +4175,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_dec.add_argument("--no-extract-all", action="store_true", help="Write only the main XML (skip all embedded assets/locales)")
     p_dec.add_argument("--keep-raw-rcs", action="store_true", help="Keep embedded locale .rcs binary instead of decompiling to XML")
     p_dec.add_argument("--keep-raw-files", action="store_true", help="Keep embedded <file> blobs raw instead of decoding known formats to JSON")
+    p_dec.add_argument("--keep-origsize", action="store_true", help="Keep compiler-generated origsize attributes in decompiled XML")
+    p_dec.add_argument("--raw-attr-order", action="store_true", help="Preserve binary CXML attribute order instead of Sony canonical order")
     p_dec.set_defaults(func=_cmd_decompile)
 
     p_cmp = sub.add_parser("compile", help="Compile XML (+ assets) into .rco or .rcs binary")
     p_cmp.add_argument("input", type=Path)
     p_cmp.add_argument("-o", "--output", type=Path, default=None, help="Output .rco/.rcs file path")
+    p_cmp.add_argument("--out-rch", type=Path, default=None, help="Optional Sony-style .rch C/C++ resource ID header output path")
+    p_cmp.add_argument("--out-rcd", type=Path, default=None, help="Optional Sony-format .rcd resource debug symbol file output path")
     p_cmp.add_argument("--assets-dir", type=Path, action="append", help="Fallback asset search directory (repeatable)")
     p_cmp.add_argument("--assets-rco", type=Path, action="append", help="Fallback reference .rco binary to pull unextracted textures/sounds/models from (repeatable)")
     p_cmp.add_argument("--compress-level", type=int, default=9, help="zlib level for compress=\"on\" entries (default: 9)")
@@ -3949,6 +4200,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_ver = sub.add_parser("verify", help="Verify 100% lossless equivalence of two .rco/.rcs files")
     p_ver.add_argument("orig", type=Path)
     p_ver.add_argument("rebuilt", type=Path)
+    p_ver.add_argument("--strict-attr-order", action="store_true", help="Require identical binary CXML attribute ordering")
     p_ver.set_defaults(func=_cmd_verify)
 
     p_rt = sub.add_parser("roundtrip", help="Decompile -> compile -> verify one or more files/directories")

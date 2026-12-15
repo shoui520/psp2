@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_addondata" src="追加データ" />
+  <string id="0x05866819" src="他のプレーヤーの追加データ" />
+  <string id="0xB963894F" src="追加データ (PSP™)" />
+  <string id="0x10B4CDEE" src="追加データ (PS Vita)" />
+  <string id="msg_applications" src="アプリケーション" />
+  <string id="msg_applications_ps" src="アプリケーション (PlayStation®)" />
+  <string id="0xA1BABE73" src="アプリケーション (PlayStation®Mobile)" />
+  <string id="msg_applications_psp_other" src="アプリケーション (PSP™/その他)" />
+  <string id="0x727A2558" src="アプリケーション (PS Vita)" />
+  <string id="msg_auto_upload" src="セーブデータ自動アップロード" />
+  <string id="0x22CB7A83" src="このメモリーカードについて[セーブデータ自動アップロード]をオンにするには、今すぐセーブデータをオンラインストレージにアップロードする必要があります。" />
+  <string id="msg_bg_copy_fail_copy_continue" src="ただいまバックグラウンドでコピーできません。" />
+  <string id="msg_bg_copy_start" src="バックグラウンドでコピーします。" />
+  <string id="msg_cancel_content_download_conf" src="ダウンロードをキャンセルしますか？" />
+  <string id="msg_cancel_copy_conf" src="コピーをキャンセルしますか？" />
+  <string id="msg_cancel_delete_conf" src="削除をキャンセルしますか？" />
+  <string id="0x5CC9B98E" src="アプリケーションのアップデートファイルのダウンロードをキャンセルしました。&#xA;もう一度PS3™からこのアプリケーションをコピーすることでアップデートできます。" />
+  <string id="0xD6F884FE" src="アプリケーションのアップデートファイルのダウンロードをキャンセルすると、コンテンツのコピーもキャンセルされます。&#xA;よろしいですか？" />
+  <string id="msg_checking" src="確認中です..." />
+  <string id="msg_clear_all" src="すべて解除" />
+  <string id="msg_close_following_application" src="以下のアプリケーションを終了します。" />
+  <string id="0xDB90F695" src="選択したアプリケーションと、関連するすべてのデータ(セーブデータを含む)を削除します。&#xA;ただし、PS Vitaカードのアプリケーションは削除されません。" />
+  <string id="0x11126D51" src="選択したアプリケーションと、関連するすべてのデータを削除します。" />
+  <string id="0xC61971D6" src="テレビ録画保存領域も削除します。" />
+  <string id="0x9545EFCD" src="オンラインストレージと接続できませんでした。&#xA;本機に保存されている情報を表示します。" />
+  <string id="msg_connect_ps3_pc" src="PS3™またはパソコンと接続する必要があります。" />
+  <string id="0xEAC623C8" src="モバイルネットワークで接続しています。&#xA;大きなサイズのコンテンツを転送するには、Wi-Fiを使うことをお勧めします。" />
+  <string id="0x11855B63" src="あなたのアカウントが所有者のアプリケーションだけがコピーできます。" />
+  <string id="0x4AC0E11A" src="このコンテンツをコピーできる空きがホーム画面にありません。ホーム画面に空きを用意してから、もう一度コピーしてください。" />
+  <string id="msg_copy_in_background" src="バックグラウンドでコピーする" />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="選択したコンテンツをnasne™にコピーします。" />
+  <string id="0xFA5A0133" src="選択したコンテンツをオンラインストレージにコピーします。" />
+  <string id="msg_copy_selected_content_items_pc_conf" src="選択したコンテンツをパソコンにコピーします。" />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="選択したコンテンツをPS3™にコピーします。" />
+  <string id="0x1E07F787" src="選択したコンテンツを本機にコピーします。" />
+  <string id="0xF3355ADD" src="選択したコンテンツを本機にコピーします。&#xA;アプリケーションの最新のバージョンがあれば、アップデートファイルをダウンロードします。&#xA;PS3™に保存されている元のコンテンツは削除されます。&#xA;よろしいですか？" />
+  <string id="msg_copying" src="コピー中です..." />
+  <string id="msg_corrupted_file" src="壊れたファイル" />
+  <string id="0x75D2699D" src="選択した追加データを削除します。" />
+  <string id="0x386419E9" src="選択したセーブデータを削除します。" />
+  <string id="msg_delete_selected_items_conf" src="選択したコンテンツを削除します。" />
+  <string id="0x6E27AEA7" src="このセーブデータを削除しますか？" />
+  <string id="msg_details" src="詳細" />
+  <string id="0xC3AB7F4D" src="削除するデータ:" />
+  <string id="0xB45C649E" src="アプリケーションのアップデートファイルをダウンロード中です..." />
+  <string id="msg_eligible" src="権利あり" />
+  <string id="0xCCA77B2E" src="以下のコンテンツを自動でアップロードできませんでした。" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="電池残量が少なくなっています。&#xA;ACアダプターを接続して充電してから、この操作をすることをおすすめします。" />
+  <string id="0x93F3312B" src="オペレーターのWebサイトに接続できませんでした。&#xA;更新期間が過ぎて、プリペイドデータプランが解約されている可能性があります。詳しくはパソコンでオペレーターのWebサイトをご確認ください。" />
+  <string id="0x312E0EA9" src="開始日前のコンテンツはコピーできません。" />
+  <string id="msg_error_copy_content_prohibited" src="このコンテンツはコピーできません。" />
+  <string id="msg_error_copy_file_readonly" src="このフォルダーは読み取り専用です。" />
+  <string id="0xDA61CA71" src="以下のコンテンツをコピーできませんでした。" />
+  <string id="msg_error_copy_some_content_items" src="いくつかのコンテンツをコピーできませんでした。" />
+  <string id="0x1D8E791B" src="コピーできませんでした。&#xA;あなたのアカウントでは、ゲームについてすでに%1台のポータブル機器が認証されています。コンテンツをコピーするには、まず他のポータブル機器を認証解除する必要があります。詳しくはユーザーズガイドをご覧ください。" />
+  <string id="0xFD01DE21" src="ファイルが壊れています。&#xA;アプリケーションまたは追加データをもう一度ダウンロードしてください。" />
+  <string id="0xD4FC9291" src="いくつかの追加データを削除できませんでした。" />
+  <string id="msg_error_delete_some_content_items" src="いくつかのコンテンツを削除できませんでした。" />
+  <string id="0xF8ADC321" src="いくつかのセーブデータを削除できませんでした。" />
+  <string id="0x3C60BCA6" src="現在、この機器は他のPS VitaまたはPS TVと接続されています。&#xA;他のPS VitaまたはPS TVとの接続を切断してから、もう一度試してください。" />
+  <string id="0x8782A8C7" src="このアプリケーションのアップデートファイルをダウンロードできませんでした。" />
+  <string id="0x29A5C1C0" src="もう一度PS3™からこのアプリケーションをコピーすることでアップデートできます。" />
+  <string id="0x87614938" src="このアプリケーションのアップデートファイルをダウンロードできませんでした。&#xA;このアプリケーションをアップデートするには、メモリーカードに%1以上の空き容量を用意してください。もう一度PS3™からこのアプリケーションをコピーすることでアップデートできます。" />
+  <string id="0x169D5E9A" src="接続された記録メディアに保存できるファイルのサイズに上限があります。" />
+  <string id="msg_error_history" src="エラー履歴" />
+  <string id="0xCD0A3775" src="同じアプリケーションのアイコンがすでにインストールされています。" />
+  <string id="msg_error_nasne_full" src="nasne™の空き容量が不足しています。" />
+  <string id="msg_error_nasne_full_variable_freespace" src="nasne™の空き容量が不足しています。&#xA;空き容量があと%1以上必要です。" />
+  <string id="0x8E675B5C" src="追加データがありません。" />
+  <string id="msg_error_no_saveddata" src="セーブデータがありません。" />
+  <string id="0xE4F4362F" src="オンラインストレージの空き容量が不足しています。&#xA;空き容量があと%1以上必要です。" />
+  <string id="0x0F5F3AC8" src="コピーできません。&#xA;オンラインストレージに保存できるコンテンツ数の上限を超えています。" />
+  <string id="msg_error_pc_full" src="パソコンの空き容量が不足しています。" />
+  <string id="msg_error_pc_full_variable_freespace" src="パソコンの空き容量が不足しています。&#xA;空き容量があと%1以上必要です。" />
+  <string id="msg_error_pc_storage_media_disconnected" src="パソコンの記録メディアが切断されました。" />
+  <string id="msg_error_ps3_full" src="PS3™の空き容量が不足しています。" />
+  <string id="msg_error_ps3_full_variable_freespace" src="PS3™の空き容量が不足しています。&#xA;空き容量があと%1以上必要です。" />
+  <string id="0x362E6447" src="これ以上の機器は登録できません。" />
+  <string id="0x8F30A2EE" src="メモリーカードに同じアプリケーションがあります。" />
+  <string id="msg_error_same_application_nasne" src="nasne™に同じアプリケーションがあります。" />
+  <string id="msg_error_same_application_pc" src="パソコンに同じアプリケーションがあります。" />
+  <string id="msg_error_same_application_ps3" src="PS3™に同じアプリケーションがあります。" />
+  <string id="0x5BD3BA98" src="いくつかのセーブデータについて、[セーブデータ自動アップロード]をオンにできませんでした。" />
+  <string id="msg_error_turned_off_auto_upload_mc" src="このメモリーカードからの[セーブデータ自動アップロード]がオフになりました。" />
+  <string id="0xBAABDEEE" src="時間内にアップロードできませんでした。" />
+  <string id="0x832192AF" src="仮想メモリーカードの空きブロックがありません。" />
+  <string id="0x70DF988C" src="仮想メモリーカードが壊れています。" />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="%1以上のコンテンツをアップロードするには、Wi-Fiで接続する必要があります。" />
+  <string id="msg_expire_variable" src="期限 %1" />
+  <string id="msg_free_space" src="空き容量" />
+  <string id="0xB6A0A693" src="PS Vitaカード" />
+  <string id="msg_history_application_in_use" src="アプリケーションを使用していました。" />
+  <string id="msg_history_online_storage_full" src="オンラインストレージの空き容量が不足していました。" />
+  <string id="msg_ineligible" src="権利なし" />
+  <string id="msg_level_variable" src="レベル %1" />
+  <string id="msg_location" src="場所" />
+  <string id="0xF9149E84" src="メモリーカードのコンテンツを管理する" />
+  <string id="msg_mc" src="メモリーカード" />
+  <string id="msg_mc_full" src="メモリーカードの空き容量が不足しています。" />
+  <string id="msg_mc_full_variable_freespace" src="メモリーカードの空き容量が不足しています。&#xA;空き容量があと%1以上必要です。" />
+  <string id="msg_minutes_left_variable" src="残り %1分" />
+  <string id="msg_minutes_variable" src="%1分" />
+  <string id="msg_name" src="名前" />
+  <string id="msg_nasne" src="nasne™" />
+  <string id="0x99118D6F" src="nasne™ → 本機" />
+  <string id="0xE833E509" src="この追加データのアプリケーションが本機にインストールされていません。" />
+  <string id="0x86A8C1AB" src="コンテンツがありません。" />
+  <string id="0x98F0A155" src="このセーブデータのアプリケーションがインストールされていないか、アプリケーションのPS Vitaカードが入っていません。" />
+  <string id="msg_no_gc_this_application" src="このアプリケーションのPS Vitaカードが入っていません。" />
+  <string id="msg_no_history" src="履歴はありません。" />
+  <string id="msg_no_time_limit" src="期限なし" />
+  <string id="0x543C30AF" src="PS3™に仮想メモリーカードが作成されていません。&#xA;この操作をする前に、PS3™で[ゲーム] &gt; [メモリーカード管理] &gt; [新しい仮想メモリーカードの作成]を選んで、PS3™に仮想メモリーカードを作成してください。" />
+  <string id="0x68FC8DA9" src="本機に仮想メモリーカードが作成されていません。&#xA;この操作をする前に、本機に仮想メモリーカードを作成する必要があります。仮想メモリーカードを自動で作成するために、本機でPlayStation®規格ソフトウェアを始めてください。" />
+  <string id="msg_online_storage" src="オンラインストレージ" />
+  <string id="msg_online_storage_over" src="オンラインストレージに保存できるコンテンツ数の上限を超えています。" />
+  <string id="0xC1DA3604" src="本機のセーブデータは壊れているため使えません。&#xA;このアプリケーションに関連するすべてのデータ(セーブデータを含む)を上書きしますか？" />
+  <string id="0x4646D6BE" src="本機のセーブデータは壊れているため使えません。&#xA;このアプリケーションと、関連するすべてのデータ(セーブデータを含む)を上書きしますか？" />
+  <string id="0x3CF18238" src="このアプリケーションと、関連するすべてのデータを上書きしますか？" />
+  <string id="0x03792579" src="このアプリケーションに関連するすべてのデータを上書きしますか？" />
+  <string id="0xBE40B4E8" src="セーブデータを上書きしますか？" />
+  <string id="0xA73DD8A2" src="本機のセーブデータは壊れている可能性があります。&#xA;このセーブデータで上書きしますか？" />
+  <string id="msg_parental_controls" src="ペアレンタルコントロール" />
+  <string id="msg_pc" src="パソコン" />
+  <string id="0x3AB23104" src="パソコン → 本機" />
+  <string id="0x75BC4D56" src="PS Vita" />
+  <string id="0x7A7A76A2" src="PS TV" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™" />
+  <string id="0x45FC6EF9" src="PS3™でダウンロードしたアプリケーション" />
+  <string id="0xD1B68A06" src="PS3™ → 本機" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/その他" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x26FCB046" src="この操作をするには、プレイ中のゲームを終了してください。" />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_remaining_time" src="残り時間" />
+  <string id="msg_saveddata" src="セーブデータ" />
+  <string id="msg_saveddata_copy_not_allowed" src="このセーブデータのコピーは禁止されています。" />
+  <string id="msg_saveddata_other_player_owns" src="他のプレーヤーのセーブデータです。" />
+  <string id="0x194EE2E4" src="セーブデータ (PlayStation®)" />
+  <string id="0xDD8CE5E8" src="セーブデータ (PSP™/その他)" />
+  <string id="0x6E6F6984" src="セーブデータ (PSP™/PlayStation®/その他)" />
+  <string id="0x69AA1E47" src="セーブデータ (PS Vita)" />
+  <string id="0x961B23F2" src="* このセーブデータは以下のアプリケーションで使用します。" />
+  <string id="0xAB1B87A7" src="このセーブデータは以下のアプリケーションで使用します。コピーすると、これらのアプリケーションのセーブデータが上書きされます。" />
+  <string id="msg_seconds_left_variable" src="残り %1秒" />
+  <string id="msg_size" src="サイズ" />
+  <string id="msg_starts" src="開始" />
+  <string id="0xE44D3DA0" src="開始 %1" />
+  <string id="0xA67B438C" src="PS VitaまたはPS TVからコピーしたアプリケーション" />
+  <string id="0x7D7F3541" src="本機 → nasne™" />
+  <string id="0x4BD8435A" src="本機 → パソコン" />
+  <string id="0x0AD0C22F" src="本機 → PS3™" />
+  <string id="0x4DF49CA9" src="このコンテンツは期限が切れているか、このコンテンツの所有者が他のプレーヤーです。" />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0x2CA92B34" src="一度に転送するコンテンツの合計が%1以上の場合は、Wi-Fiで接続する必要があります。" />
+  <string id="msg_trophy_earning" src="トロフィー獲得" />
+  <string id="msg_updated" src="更新日" />
+  <string id="msg_uploaded" src="アップロードした日" />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="%1時間" />
+  <string id="msg_version" src="バージョン" />
+</stringset>

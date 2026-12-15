@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Tout" />
+  <string id="msg_bg_copy_change_connecting_device" src="Si vous modifiez le périphérique connecté, les opérations de copie non terminées seront annulées.&#xA;Continuer ?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="Impossible d'effectuer la copie en arrière-plan pour le moment." />
+  <string id="0x19C3F1EE" src="Dans le cas d'une copie, si un fichier paraît identique au fichier de destination, il sera ignoré." />
+  <string id="msg_bg_copy_start" src="La copie va se faire en arrière-plan." />
+  <string id="msg_cancel_copy_conf" src="Annuler la copie ?" />
+  <string id="msg_cancel_delete_conf" src="Annuler la suppression ?" />
+  <string id="msg_change_vb" src="Modifier" />
+  <string id="msg_clear_all" src="Décocher tout" />
+  <string id="msg_connect_ps3_pc" src="Vous devez vous connecter à un système PS3™ ou à un PC." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_systemtv" src="Vous devez vous connecter à un PC." />
+  <string id="msg_connect_to_device" src="Connecter au périphérique" />
+  <string id="0xF6791834" src="Certains éléments de contenu vont être supprimés du système PS3™ lors de leur copie vers ce système." />
+  <string id="0x9B20EB2F" src="Certains éléments de contenu vont être supprimés de ce système lors de leur copie vers le système PS3™." />
+  <string id="0xFF270D8C" src="Si vous copiez ce contenu sur ce système, il sera supprimé du système PS3™." />
+  <string id="0x2567B2C8" src="Si vous copiez ce contenu sur le système PS3™, il sera supprimé de ce système." />
+  <string id="0xE1CCB7A5" src="Ce contenu n'a pas atteint sa date de début et n'est pas encore disponible." />
+  <string id="0xA963B33D" src="Ce contenu a expiré et n'est plus disponible." />
+  <string id="msg_copy_in_background" src="Copier en arrière-plan" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="Les éléments de contenu sélectionnés vont être copiés sur la carte mémoire de ce système." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="Les éléments de contenu sélectionnés vont être copiés sur le PC." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="Les éléments de contenu sélectionnés vont être copiés sur le système PS3™." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="Les listes de lecture sélectionnées vont être copiées sur la carte mémoire de ce système." />
+  <string id="msg_copy_vb" src="Copier" />
+  <string id="0x8E372052" src="Pour lire une vidéo, vous devez la copier sur ce système." />
+  <string id="msg_copyright" src="Droits d'auteur" />
+  <string id="msg_copyright_protection_information_invalid" src="Les informations de protection des droits d'auteur ne sont pas valides." />
+  <string id="msg_date" src="Date" />
+  <string id="msg_delete" src="Supprimer" />
+  <string id="0x4D610141" src="Ce contenu va être supprimé.&#xA;Vous ne pourrez plus le télécharger depuis PlayStation®Store.&#xA;Continuer ?" />
+  <string id="msg_delete_playlist_conf" src="Les listes de lecture sélectionnées vont être supprimées." />
+  <string id="msg_delete_selected_items_conf" src="Les éléments de contenu sélectionnés vont être supprimés." />
+  <string id="msg_description" src="Description" />
+  <string id="msg_edit_name" src="Modifier le nom" />
+  <string id="0xBB3E6D51" src="Allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [PlayStation™Network] &gt; [Activation du système], puis activez ce système." />
+  <string id="0x72D8731D" src="Ce contenu n'est pas utilisable.&#xA;Ce contenu appartient à un autre joueur." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="Le niveau de batterie est faible.&#xA;Il est recommandé de brancher l'adaptateur AC et de charger la batterie avant d'effectuer cette opération.&#xA;Continuer cette opération ?" />
+  <string id="msg_error_connect_device" src="La connexion au périphérique a échoué." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Gestionnaire de contenu] before you perform this operation." />
+  <string id="msg_error_connect_pc_start_content_manager" src="La connexion au PC a échoué.&#xA;Vérifiez que vous pouvez vous connecter au PC via [Gestionnaire de contenu] avant d'effectuer cette opération." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="La connexion au système PS3™ a échoué.&#xA;Vérifiez que vous pouvez vous connecter au système PS3™ via [Gestionnaire de contenu] avant d'effectuer cette opération." />
+  <string id="0x312E0EA9" src="Impossible de copier des éléments de contenu n'ayant pas encore atteint leur date de début." />
+  <string id="0x507CA4BA" src="Impossible de copier des éléments de contenu ayant expiré." />
+  <string id="0x7DB2ECAB" src="La copie du contenu a échoué." />
+  <string id="msg_error_copy_content_prohibited" src="Impossible de copier ce contenu." />
+  <string id="msg_error_copy_content_readonly" src="Ce contenu est en lecture seule." />
+  <string id="msg_error_copy_file_readonly" src="Ce dossier est en lecture seule." />
+  <string id="0xE85870A4" src="Impossible de copier des fichiers non compatibles avec ce système." />
+  <string id="0x4B646F0C" src="Impossible de copier du contenu HD acheté sur PlayStation®Store." />
+  <string id="msg_error_copy_select_variable_content_items" src="Vous ne pouvez sélectionner que %1 éléments de contenu à la fois." />
+  <string id="msg_error_copy_some_content_items" src="La copie de certains éléments de contenu a échoué." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="Impossible de copier certains éléments de contenu." />
+  <string id="0x6E553172" src="La copie de certains éléments de contenu a échoué.&#xA;Votre compte a déjà un autre système PS3™ d'activé pour du contenu vidéo. Pour pouvoir copier ces éléments de contenu, vous devez d'abord désactiver l'autre système PS3™. Pour plus de détails, veuillez consulter le mode d'emploi en ligne du système PS3™." />
+  <string id="0x4991047B" src="La copie de certains éléments de contenu a échoué.&#xA;Votre compte a déjà activé %1 périphériques pour utiliser du contenu vidéo/musical. Pour pouvoir copier ces éléments de contenu sur le système PS3™, vous devez d'abord désactiver l'un des autres périphériques. Pour plus de détails, consultez le guide de l'utilisateur." />
+  <string id="0x094B19AA" src="La copie de certains éléments de contenu a échoué.&#xA;Votre compte a déjà activé %1 périphériques portables pour utiliser du contenu vidéo/musical. Pour pouvoir copier ces éléments de contenu, vous devez d'abord désactiver l'un des autres périphériques portables. Pour plus de détails, consultez le guide de l'utilisateur." />
+  <string id="0x0DC93BBC" src="La copie de certains éléments de contenu a échoué.&#xA;Votre compte a déjà activé %1 périphériques pour utiliser du contenu vidéo/musical. Pour pouvoir copier ces éléments de contenu, vous devez d'abord désactiver l'un des autres périphériques. Pour plus de détails, consultez le guide de l'utilisateur." />
+  <string id="msg_error_copy_some_playlists" src="La copie de certaines listes de lecture a échoué." />
+  <string id="msg_error_db_over" src="Impossible de copier.&#xA;Le nombre maximal d'éléments de contenu que vous pouvez sauvegarder sous [%1] sera dépassé." />
+  <string id="msg_error_delete_some_content_items" src="Certains éléments de contenu n'ont pas pu être supprimés." />
+  <string id="msg_error_file_corrupted" src="Le fichier est corrompu." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x9A23A9ED" src="Aucun élément de contenu à copier." />
+  <string id="0x581EE332" src="Vous avez besoin d'une carte mémoire pour utiliser cette application.&#xA;Avec une carte mémoire, vous pouvez acheter des vidéos sur PlayStation®Store et importer des vidéos depuis un système PS3™ ou un PC." />
+  <string id="msg_error_occurred" src="Une erreur est survenue." />
+  <string id="msg_error_pc_disconnected" src="Le PC a été déconnecté." />
+  <string id="msg_error_pc_full" src="Espace libre insuffisant sur le PC." />
+  <string id="msg_error_pc_full_variable_freespace" src="Espace libre insuffisant sur le PC.&#xA;Au moins %1 d'espace libre supplémentaire sont nécessaires." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Le support de stockage du PC a été déconnecté." />
+  <string id="0x0305CB59" src="Le contrôle parental n'autorise pas l'utilisation de ce contenu." />
+  <string id="0x8E752F7F" src="Impossible de lire cette vidéo." />
+  <string id="msg_error_ps3_disconnected" src="Le système PS3™ a été déconnecté." />
+  <string id="msg_error_ps3_full" src="Espace libre insuffisant sur le système PS3™." />
+  <string id="msg_error_ps3_full_variable_freespace" src="Espace libre insuffisant sur le système PS3™.&#xA;Au moins %1 d'espace libre supplémentaire sont nécessaires." />
+  <string id="0x860651D7" src="Un dossier du même nom existe déjà." />
+  <string id="msg_error_unsupported_file" src="Ce fichier n'est pas compatible avec ce système." />
+  <string id="0x2026FF58" src="Pour utiliser ce contenu, vous devez définir la date et l'heure via Internet.&#xA;Allez sur l'écran d'accueil et sélectionnez [Paramètres] &gt; [Date et heure] &gt; [Réglages date et heure] &gt; [Définir par Internet] &gt; [Définir maintenant]." />
+  <string id="msg_expire_variable" src="Expire le %1" />
+  <string id="msg_expired" src="A expiré" />
+  <string id="msg_expires" src="Expiration" />
+  <string id="msg_folders" src="Dossiers" />
+  <string id="msg_information" src="Informations" />
+  <string id="msg_level_variable" src="Niveau %1" />
+  <string id="msg_mc_full" src="Espace libre insuffisant sur la carte mémoire." />
+  <string id="msg_mc_full_variable_freespace" src="Espace libre insuffisant sur la carte mémoire.&#xA;Au moins %1 d'espace libre supplémentaire sont nécessaires." />
+  <string id="msg_minutes_left_variable" src="%1 minutes restantes" />
+  <string id="msg_name" src="Nom" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="Vous pouvez copier du contenu depuis un système PS3™ ou un PC via le [Gestionnaire de contenu]." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="Vous pouvez copier du contenu depuis un PC via le [Gestionnaire de contenu]." />
+  <string id="msg_no_matching_results" src="Aucun résultat." />
+  <string id="msg_no_playlists" src="Aucune liste de lecture." />
+  <string id="msg_no_time_limit" src="Aucune limite de temps" />
+  <string id="msg_no_videos" src="Aucune vidéo." />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_result" src="1 résultat" />
+  <string id="msg_parental_controls" src="Contrôle parental" />
+  <string id="msg_pc" src="PC" />
+  <string id="msg_playing_time" src="Durée de lecture" />
+  <string id="msg_produced" src="Produit le" />
+  <string id="msg_ps3" src="Système PS3™" />
+  <string id="0xA6E6914F" src="Vidéo" />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Reconstruction de la base de données...&#xA;Ne pas éteindre le système." />
+  <string id="0x8270B8D2" src="Programmes enregistrés" />
+  <string id="msg_refresh_vb" src="Actualiser" />
+  <string id="msg_remaining_time" src="Temps restant" />
+  <string id="msg_rented" src="En location" />
+  <string id="msg_resolution" src="Résolution" />
+  <string id="msg_same_file_exists" src="Ces fichiers semblent être identiques." />
+  <string id="msg_seconds_left_variable" src="%1 secondes restantes" />
+  <string id="msg_select_all" src="Sélectionner tout" />
+  <string id="msg_size" src="Taille" />
+  <string id="msg_sort" src="Trier" />
+  <string id="msg_start_content_manager" src="Lancer le [Gestionnaire de contenu]" />
+  <string id="msg_starts" src="Début" />
+  <string id="msg_time_limit_after_playback" src="(ou %1 heures après la lecture initiale)" />
+  <string id="msg_unknown" src="Inconnu" />
+  <string id="msg_updated" src="Mis à jour" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_days" src="%1 jours" />
+  <string id="msg_variable_results" src="%1 résultats" />
+  <string id="msg_videos" src="Vidéos" />
+  <string id="msg_wait" src="Merci de patienter..." />
+</stringset>

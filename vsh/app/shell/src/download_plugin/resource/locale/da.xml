@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_content_download_conf" src="Ønsker du at afbryde download af filen?" />
+  <string id="msg_cancel_download_conf" src="Ønsker du at afbryde denne download?" />
+  <string id="msg_close_following_application" src="Følgende program bliver lukket." />
+  <string id="0x7F4A477F" src="Gå til [Downloadliste] for at downloade." />
+  <string id="0x79FFD62E" src="En Wi-Fi-forbindelse er påkrævet for at downloade dette indhold." />
+  <string id="msg_downloading" src="Downloader..." />
+  <string id="msg_downloading_notice" src="Downloader...&#xA;Fjern ikke PS Vita-kortet." />
+  <string id="0xC5A15D9D" src="Kunne ikke downloade.&#xA;Indsæt et PS Vita-kort, og prøv derefter at downloade igen." />
+  <string id="0xD09E6F9D" src="Kunne ikke downloade.&#xA;En Wi-Fi-forbindelse er påkrævet for at downloade dette indhold." />
+  <string id="0x77F396A2" src="Kunne ikke installere." />
+  <string id="0xBD7DC5C6" src="Kunne ikke installere.&#xA;Kan ikke finde programmet til disse add-on data." />
+  <string id="0xA07D67EF" src="Kunne ikke installere.&#xA;Indsæt et PS Vita-kort, og prøv derefter at downloade igen." />
+  <string id="0xB80E5DBE" src="Gå til hjemmeskærmen, vælg [Indstillinger] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktivér dette system, og opdater derefter programmet. Du kan opdatere programmet ved hjælp af opdateringsikonet på LiveArea™-skærmen." />
+  <string id="0x351AC947" src="Kunne ikke finde programmet." />
+  <string id="0x1E313DB7" src="Følgende program starter, og add-on data bliver installeret.&#xA;Ønsker du at fortsætte?" />
+  <string id="0x8548139A" src="* Når add-on data installeres, er de ogås tilgængelige for andre programmer, der bruger dem." />
+  <string id="msg_installing" src="Installerer..." />
+  <string id="msg_minutes_left_variable" src="%1 minutter tilbage" />
+  <string id="0x07EBF66D" src="PocketStation™はそのアプリケーションのLiveArea™から始められます。" />
+  <string id="msg_psm_runtime" src="PSM kørselspakke" />
+  <string id="msg_seconds_left_variable" src="%1 sekunder tilbage" />
+  <string id="0x6C570743" src="Download add-on dataene igen." />
+  <string id="0x6FC5BC4A" src="For at installere disse add-on data skal du åbne LiveArea™-skærmen for dette program og derefter starte programmet." />
+  <string id="msg_system_update" src="Systemopdatering" />
+  <string id="msg_update_close_application_conf" src="Ønsker du at lukke programmet og udføre opdateringen?" />
+</stringset>

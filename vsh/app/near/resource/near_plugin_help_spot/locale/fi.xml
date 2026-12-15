@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Ohje" />
+  <string id="0x06E91980" src="Pelaajat, joiden online-tunnus ei ole jaettu." />
+  <string id="0xF94F303E" src="&quot;!&quot;  " />
+  <string id="msg_near_game_icon" src="Pelikuvake" />
+  <string id="0x7621E389" src="Pelitavarat-kuvake" />
+  <string id="msg_near_heart_mark" src="Sydän" />
+  <string id="0x3E2E7D86" src="Käyttäjät, jotka eivät ole jakaneet online-tunnustaan." />
+  <string id="0x8E508330" src="Näkyy sellaisten pelien vieressä, jotka olet löytänyt ensimmäistä kertaa." />
+  <string id="0x8C7F9F1E" src="Näkyy sellaisten pelitavaroiden vieressä, jotka olet löytänyt ensimmäistä kertaa." />
+  <string id="0x79CB3FA4" src="Napauta, niin voit tarkastella Pelaajien ääni -näyttöä." />
+  <string id="0x6191C5C1" src="Näkyy sellaisten pelien vieressä, joilla on korkea lämpöarvo." />
+  <string id="0xE17E1C81" src="Napauta, niin voit tarkastella Paikallinen lista -näyttöä." />
+  <string id="0x334C0846" src="Napauta nähdäksesi listan hiljattain pelatuista peleistä." />
+  <string id="0xC8B9D48E" src="Tämän avulla näet lähistön &quot;near&quot;-käyttäjät ja pelitavarat." />
+  <string id="0x4E1BE289" src="Näkyy sellaisten pelien vieressä, joiden pelaajamäärät ovat nousseet rajusti." />
+  <string id="0xC6696A9F" src="Napauta nähdäksesi listan peleistä, joita olet pelannut hiljattain." />
+  <string id="0x9811BF6D" src="Jos päätät olla jakamatta online-tunnustasi, et voi nähdä toisten ihmisten tietoja Matkustelututkassa.&#xA;Et myöskään voi löytää pelitavaroita." />
+  <string id="msg_near_local_chart_button" src="Paikallinen lista -painike" />
+  <string id="0x666FBEF1" src="Pelaajat, joiden online-tunnus on jaettu." />
+  <string id="0x33D08FCA" src="Matkustelututka" />
+  <string id="0x243F4F8D" src="Ylös-nuoli" />
+  <string id="0x96EDB0AE" src="Sinä" />
+  <string id="0x9BC2C343" src="Sinä (kun päätät olla jakamatta online-tunnustasi)" />
+</stringset>

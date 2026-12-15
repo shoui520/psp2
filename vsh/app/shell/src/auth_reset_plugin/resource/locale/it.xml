@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_forgot_your_passcode" src="Codice di accesso smarrito?" />
+  <string id="msg_restore_system" src="Ripristina il sistema" />
+  <string id="msg_restore_system_conf" src="Le impostazioni predefinite saranno ripristinate e tutti i dati nella memoria di archiviazione del sistema saranno eliminati.&#xA;Vuoi davvero continuare?" />
+  <string id="msg_restored_restart_system" src="Ripristino completato.&#xA;Questo sistema verrà riavviato." />
+  <string id="msg_restoring_notice" src="Ripristino in corso...&#xA;Non spegnere il sistema." />
+  <string id="0x2EFA0C22" src="Se smarrisci il codice di accesso, devi ripristinare il sistema per sbloccare la schermata." />
+  <string id="0xAD2E8AB4" src="Impossibile sbloccare la schermata.&#xA;Riprova più tardi." />
+</stringset>

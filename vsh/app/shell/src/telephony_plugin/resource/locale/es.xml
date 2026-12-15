@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x18CED72C" src="Conectar al sitio web del operador" />
+  <string id="0x12690FE6" src="No se ha podido conectar a una red.&#xA;Si te inscribes en un servicio de red móvil, podrás conectarte a una red incluso cuando no esté disponible un punto de acceso Wi-Fi. Puedes encontrar información sobre los planes disponibles si accedes al sitio web del operador en [Operador de red]." />
+  <string id="0x1A5F02E9" src="Ha ocurrido un problema con una función de red móvil.&#xA;Contacta a la asistencia técnica para obtener ayuda." />
+  <string id="0x74A07C67" src="Has sido desconectado de la red móvil.&#xA;Puedes encontrar información sobre tu plan si accedes al sitio web del operador en [Operador de red]." />
+  <string id="0x4313D568" src="Se ha extraído la tarjeta SIM.&#xA;Debes apagar el sistema antes de insertar o extraer la tarjeta SIM.&#xA;&#xA;Para usar una red móvil, apaga el sistema, inserta la tarjeta SIM y vuelve a encender el sistema." />
+  <string id="0xFD3F5273" src="El sistema se ha calentado. [Red móvil] se ha apagado." />
+  <string id="msg_notification_new_message" src="Tienes mensajes nuevos." />
+  <string id="msg_operator_notices" src="Avisos del operador" />
+  <string id="0x66BE45EC" src="Se ha insertado la tarjeta SIM.&#xA;Debes apagar el sistema antes de insertar o extraer la tarjeta SIM.&#xA;&#xA;El sistema se reiniciará." />
+  <string id="msg_start_network_operator" src="Iniciar [Operador de red]" />
+  <string id="msg_update_mobile_network_firmware" src="Debes actualizar el firmware de red móvil." />
+</stringset>

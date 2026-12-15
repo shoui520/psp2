@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x7F1C4188" src="Hafıza kartını hesabınızla ilişkilendirirseniz, bu hafıza kartını yalnızca hesabınızla ilişkilendirilmiş bir PS Vita sisteminde veya PS TV sisteminde kullanabilirsiniz.&#xA;Devam etmek istediğinizden emin misiniz?" />
+  <string id="0x2F0FDA04" src="Bu hafıza kartını bu sistemle kullanamazsınız." />
+  <string id="0x4372F3E5" src="Veritabanı bozuk ve yeniden oluşturulacak.&#xA;Veritabanının yeniden oluşturulması bir kaç saat sürebilir." />
+  <string id="0xE1755737" src="Dahili hafıza kartına erişilemiyor.&#xA;Veri aktarımı iptal edilecek ve sistem yeniden başlatılacak." />
+  <string id="0xE31363FD" src="Çıkarılabilir hafıza kartına erişilemiyor.&#xA;Sistem yeniden başlatılacak." />
+  <string id="0x6208FEB0" src="Bir hata oluştu.&#xA;Bazı uygulamalar görüntülenemiyor." />
+  <string id="0x1FE56E02" src="Bu hafıza kartını kullanmak için sistem yazılımını güncellemeniz gerekir.&#xA;&#xA;Fakat, hafıza kartını biçimlendirirseniz bu sistemle kullanabilirsiniz. Hafıza kartını biçimlendirmek için giriş ekranına gidin ve [Ayarlar] &gt; [Biçimlendir] &gt; [Hafıza Kartını Biçimlendir] seçeneklerini belirleyin." />
+  <string id="0xBFC9F606" src="Hafıza kartındaki tüm veriler silinecek.&#xA;Devam etmek istediğinizden emin misiniz?" />
+  <string id="msg_format_vb" src="Biçimlendir" />
+  <string id="0xDBCD0C43" src="Biçimlendirme tamamlandı.&#xA;Sistem yeniden başlatılacak." />
+  <string id="0xA5B3C266" src="Biçimlendiriliyor...&#xA;Hafıza kartını çıkarmayın ya da sistemi kapatmayın." />
+  <string id="0x57D86071" src="Bu sistemin veri kaydetme konumu, dahili hafıza kartından çıkarılabilir hafıza kartına değiştirilecek." />
+  <string id="0xEEFD752A" src="Çıkarılabilir hafıza kartı takılıyken dahili hafıza kartını kullanamazsınız." />
+  <string id="0x617C2203" src="Aktarmazsanız, dahili hafıza kartındaki veriler kalır, ancak çıkarılabilir hafıza kartı takılıyken dahili hafıza kartını kullanamazsınız." />
+  <string id="0x81FAF791" src="Dahili hafıza kartındaki verileri çıkarılabilir hafıza kartına aktarmak istiyor musunuz?" />
+  <string id="0x682F4DDD" src="Aktarırsanız, dahili hafıza kartındaki veriler silinir." />
+  <string id="0x9D88B5C4" src="Yeni bir çıkarılabilir hafıza kartı takıldı.&#xA;Bu sistemin veri kaydetme konumu, dahili hafıza kartından çıkarılabilir hafıza kartına değiştirilecek." />
+  <string id="0x4598B9C1" src="Hesabı ilişkilendirmek için giriş ekranına gidin ve [Ayarlar] &gt; [PlayStation™Network] seçeneklerini belirleyin.&#xA;Hesabı, bu sistemi bir PS3™ sistemine ya da bilgisayara bağlayarak da ilişkilendirebilirsiniz. Bu durumda, giriş ekranında [İçerik Yöneticisi] seçeneğini belirleyin." />
+  <string id="0x7CED4EC5" src="Sisteminizde takılı hafıza kartı, bir Sony Entertainment Network hesabıyla ilişkilendirilmiş.&#xA;Bu sizin hafıza kartınız mı?" />
+  <string id="0xCE7F15F5" src="Sisteminizde takılı hafıza kartı, şu Sony Entertainment Network hesabıyla ilişkilendirilmiş." />
+  <string id="0x142ED955" src="Başka bir PS Vita sistemiyle veya PS TV sistemiyle kullanılan bir hafıza kartı takılı.&#xA;Bu hafıza kartını Sony Entertainment Network hesabınızla ilişkilendirmek istiyor musunuz?" />
+  <string id="msg_minutes_left_variable" src="%1 Dakika Kaldı" />
+  <string id="0xDAF4E0DA" src="Hafıza kartını bu sistemle kullanmak için hafıza kartını biçimlendirmeniz gerekir.&#xA;Hafıza kartını biçimlendirirseniz, hafıza kartındaki tüm veriler silinir." />
+  <string id="0x75F9AFC4" src="Bu sistemde takılı hafıza kartı, bir Sony Entertainment Network hesabıyla ilişkilendirilmiş.&#xA;Bu hafıza kartını bu sistemle kullanmak için hafıza kartını biçimlendirmeniz gerekir.&#xA;Hafıza kartını biçimlendirirseniz, hafıza kartındaki tüm veriler silinir." />
+  <string id="0x89413B60" src="Bu hafıza kartını bu sistemle kullanmak için şu hesabı sistem ile ilişkilendirin ve sistemi yeniden başlatın." />
+  <string id="0x9B588507" src="Bu hafıza kartını bu sistemle kullanmak için sistemi hafıza kartıyla ilişkilendirilmiş olan hesap ile ilişkilendirin ve sistemi yeniden başlatın." />
+  <string id="msg_rebuilding_database_do_not_power_off" src="Veritabanı yeniden oluşturuluyor...&#xA;Sistemi kapatmayın." />
+  <string id="0xE9E96D14" src="Hesabı ilişkilendirmek için giriş ekranına gidin ve [Ayarlar] &gt; [PlayStation™Network] seçeneklerini belirleyin." />
+  <string id="msg_seconds_left_variable" src="%1 Saniye Kaldı" />
+  <string id="0xC26807BB" src="Veriler aktarılıyor...&#xA;Aktarma tamamlandıktan sonra, sistem otomatik olarak yeniden başlatılacak." />
+  <string id="0xBD7F478E" src="Veritabanı güncelleniyor...&#xA;Sistemi kapatmayın." />
+  <string id="msg_your_account_conf" src="Bu sizin hesabınız mı?" />
+</stringset>

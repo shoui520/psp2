@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hjælp" />
+  <string id="msg_near_check_mark" src="Afkrydsnings-mærke" />
+  <string id="0xF94F303E" src="&quot;!&quot;-mærke" />
+  <string id="msg_near_game_icon" src="Spilikon" />
+  <string id="0x7621E389" src="Spilgenstande-ikon" />
+  <string id="0x94F8FAC5" src="Vises ved siden af de spil, du allerede ejer." />
+  <string id="0x8E508330" src="Vises ved siden af de spil, du har opdaget for første gang." />
+  <string id="0x8C7F9F1E" src="Vises ved siden af de spilgenstande, du har opdaget for første gang." />
+  <string id="0x79CB3FA4" src="Tap for at se skærmen Spillermening. " />
+  <string id="0x5D032341" src="Tap for at starte spillet." />
+  <string id="0xFF4E7AAB" src="Tap for at se skærmen Detaljer for spilgenstande." />
+  <string id="0x6C21399C" src="Tap for at se skærmen Profil." />
+  <string id="0xE8A036D4" src="Se de seneste fem spil, som denne person har spillet." />
+  <string id="0xC53F4E61" src="Vises ved siden af spilgenstande, som du har uploadet til serveren.&#xA;Tap for at se skærmen med detaljer for spilgenstande." />
+  <string id="0x53C6D7E5" src="Bliver vist, når en spiller har spilgenstande, som du endnu ikke har modtaget. &#xA;Tap for at se oplysninger om spilgenstande." />
+  <string id="0x26ADCA67" src="Vises ved siden af spilgenstande, som du endnu ikke har uploadet til serveren.&#xA;Tap for at se skærmen med detaljer for spilgenstande." />
+  <string id="0x85308902" src="Tap for at se skærmen Profil." />
+  <string id="msg_near_player_avatar" src="Spilleravatar" />
+  <string id="0xABB3B545" src="Spiloversigt" />
+  <string id="0xF6FD0F4F" src="Uploadede spilgenstande" />
+  <string id="0xC319F0D3" src="Uopdagede spilgenstande" />
+  <string id="0x7911C42A" src="Spilgenstande" />
+  <string id="0x96EDB0AE" src="Dig" />
+</stringset>

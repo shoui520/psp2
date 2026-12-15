@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x10601D30" src="Het gebruik van locatiedata is niet toegestaan omwille van leeftijdsbeperkingen." />
+  <string id="0x5AAF0082" src="Het gebruik van locatiedata is niet toegestaan in je land/regio." />
+  <string id="0xE1FE3C09" src="Het gebruik van locatiedata is niet toegestaan omwille van ouderlijk toezicht." />
+  <string id="msg_location_data" src="Locatiedata" />
+  <string id="msg_location_data_info" src="Als je deze instelling inschakelt, sta je toe dat de locatiedata wordt gebruikt in de geselecteerde applicaties. De locatiedata wordt verkregen van de GPS, Wi-Fi-toegangspunten en basisstations van mobiele netwerken." />
+  <string id="msg_location_data_info_wifi" src="Als je deze instelling inschakelt, sta je toe dat de locatiedata wordt gebruikt in de geselecteerde applicaties. De locatiedata wordt verkregen van Wi-Fi-toegangspunten." />
+  <string id="msg_use_location_data" src="Locatiedata gebruiken" />
+</stringset>

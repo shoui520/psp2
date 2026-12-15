@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_vb" src="İptal Et" />
+  <string id="msg_canceling" src="İptal ediliyor…&#xA;Lütfen bekle." />
+  <string id="msg_error_data_corrupted" src="Veri bozuk." />
+  <string id="0x1F2B913E" src="Konum verisi alınamadı.&#xA;PS Vita sistemini İnternet'e bağlamalısın.&#xA;&#xA;Wi-Fi konum hizmetlerinin bulunmadığı yerlerde konum verisi alınamaz." />
+  <string id="0xA249FC93" src="Konum verisi alınamadı.&#xA;PS Vita sistemini İnternet'e bağlamalı ya da parazitin en az olduğu bir dış mekana gitmelisin.&#xA;İnternet bağlantısı olmadan konum verisinin alınması birkaç dakika sürebilir." />
+  <string id="msg_error_occurred" src="Bir hata meydana geldi." />
+  <string id="msg_error_this_service_closed" src="Bu hizmet artık kullanılamıyor." />
+  <string id="msg_error_this_service_maintenance" src="Bu hizmet şu an bakım altında." />
+  <string id="msg_location_data" src="Konum Verisi" />
+  <string id="0x7EBE715A" src="Konum verisi almak için ana ekrana giderek [Ayarlar] &gt; [Ağ] &gt; [Wi-Fi Ayarları]'nı seçmeli ve [Wi-Fi]'yi açmalısın." />
+  <string id="msg_near_1_mile" src="1 mil" />
+  <string id="0x4B2F6059" src="Verin yüklendi ancak  Güncellemesi henüz bitmedi.&#xA;Oyununa dönmek istediğine emin misin?&#xA; Güncellemesi bitmeden önce oyununa dönecek olursan yeni Oyun Eşyaları bulamayabilir veya güncellenmiş veri alamayabilirsin." />
+  <string id="0x4CE3D41C" src="Bugün Kat Edilen Mesafe" />
+  <string id="0xA1E6E987" src="PSN℠ oturumunu kapattın.&#xA;&quot;near&quot;ı kullanmak için lütfen PSN℠ oturumunu aç." />
+  <string id="0xE0B6F62B" src="&quot;near&quot; verin silinmedi. Lütfen &quot;near&quot;ı başlat ve tüm veriyi sil. &quot;near&quot; başlatılsın mı?" />
+  <string id="0x8907CE0B" src="&quot;near&quot;a konum verini kullanması için izin vermedin.&#xA;Bu işlevi kullanmak için öncelikle, Ayarlar&gt;Konum Verisi menüsünden ya da &quot;near&quot; Ayarlar ekranından &quot;near&quot;a konum verini kullanması için izin vermelisin." />
+  <string id="0xFAFF7775" src="Sunucuyla iletişim kurmada bir sorun gerçekleşti." />
+  <string id="0x638B05B1" src="Aşağıdaki bilgi gönderildi:" />
+  <string id="0xE3B86E16" src="Bu eşyanın süresi dolmuş." />
+  <string id="0x06F853EC" src="Oyun Eşyası başarıyla indirildi!" />
+  <string id="0x6CF9BAC8" src="1 km'den az" />
+  <string id="msg_near_less_than_1_mile" src="1 milden az" />
+  <string id="0x7AC4BC69" src="Konumun için veri alınamadı." />
+  <string id="0x3B1AD304" src="Konum verisi alınamadı. Bu konum hakkındaki bilgi internete yeniden bağlandığında güncellenecek." />
+  <string id="0x200BC521" src="Konumun için veri alınamadı.&#xA;&quot;near&quot; daha önce alınmış konum verisini kullanacak.&#xA;Gönderiliyor…" />
+  <string id="0x45089E5E" src="Konum verisi alındı!&#xA;Gönderiliyor…" />
+  <string id="0x2095C0A6" src="Bu Oyun Eşyası artık mevcut değil. Daha fazla Oyun Eşyası araştırmayı dene." />
+  <string id="0x99B0916A" src="Konumun için veri alınıyor…" />
+  <string id="0xC673D10D" src="Oyun Eşyası indiriliyor…" />
+  <string id="msg_near_return_to_game" src="Oyuna Geri Dön" />
+  <string id="0x2DE5514A" src="Güncelleniyor. Lütfen bekle." />
+  <string id="0x1E66B191" src="Bir &quot;near&quot; güncellemesi gerçekleştirmek ister misin?" />
+  <string id="0xE3E3FE7D" src="Hesabının sohbet kısıtlamaları aktif durumdadır bu sebeple kullanıcı tarafından üretilmiş Oyun Eşyalarını gönderme izni verilmemektedir." />
+  <string id="0x76040224" src="Either you need to connect to the Host PC via a USB cable or no memory card is inserted." />
+  <string id="0xFDBFAA9A" src="&quot;near&quot; Hizmet Kullanım Şartları güncellendi. Yeniden gözden geçirmek için lütfen &quot;near&quot;ı başlat. &#xA; &quot;near&quot; şimdi başlatılsın mı?" />
+  <string id="0x502E0C7F" src="Paylaşılabilir içerik mevcut değil. Kişisel Oyun Ayarları'nı değiştirmen ya da Kişisel Oyun olarak ayarlanmamış bir oyunu oynaman gerekiyor." />
+  <string id="0x6238C2C8" src="Çevrimiçi ID'ni paylaşmadığından dolayı Oyun Eşyaları'na erişim sağlanılamıyor. Lütfen &quot;near&quot;ı aç ve ID'ni insanlara açık hale getir. &quot;near&quot; şimdi başlatılsın mı?" />
+  <string id="0xBED8E7AB" src="&quot;near&quot;ı başlat" />
+  <string id="0x5D1410FF" src="&quot;near&quot;dan bilgi alınıyor…" />
+  <string id="0xEFCC21CE" src="&quot;near&quot; güncellemesi tamamlandı." />
+  <string id="0x690CFAB8" src="Henüz &quot;near&quot;ı kullanmadın. Lütfen near'ı başlat ve Hizmet Kullanım Şartları'nı gözden geçir. &#xA; &quot;near&quot; başlatılsın mı?" />
+  <string id="0x03FC5E10" src="Mevcut Paylaşım Ayarları ile Oyun Eşyaları'na erişilemez. &quot;near&quot; içerisindeki &quot;Paylaşım Ayarları&quot;nı aç ve &quot;Ayarlarımı hatırla&quot;yı etkinleştir. &#xA; &quot;near&quot; şimdi başlatılsın mı?" />
+  <string id="0xEC2103B6" src="Oyun Eşyaları indiriliyor. Lütfen &quot;near&quot;ı aç ve indirme işleminin bitmesini bekle. &#xA; &quot;near&quot; başlatılsın mı?" />
+  <string id="0xD31A08E6" src="Oyuna devam et" />
+  <string id="0x5B1C22D8" src="&quot;near&quot; güncellemene devam et" />
+  <string id="msg_near_sending" src="Gönderiliyor…" />
+  <string id="0xA115FDFE" src="Kat Edilen Mesafe" />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x829F6675" src="%1 mil" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_retry_vb" src="Yeniden Dene" />
+  <string id="msg_wait" src="Lütfen bekle…" />
+</stringset>

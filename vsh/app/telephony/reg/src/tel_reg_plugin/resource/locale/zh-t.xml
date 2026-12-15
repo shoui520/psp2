@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_apn" src="APN" />
+  <string id="msg_back" src="返回" />
+  <string id="msg_canceling" src="取消中……&#xA;請稍候。" />
+  <string id="msg_close_vb" src="關閉" />
+  <string id="0x18CED72C" src="連接至營運商的網站" />
+  <string id="0x8847DEB2" src="Access to your account details" />
+  <string id="0xE98E892B" src="前往AT&amp;T的網站" />
+  <string id="0xCBB24A2C" src="前往Rogers的網站" />
+  <string id="0x577EE702" src="為連接至營運商的網站，將切斷目前連線中的網路。&#xA;確定要繼續嗎？" />
+  <string id="0x27BB2147" src="正在連接至營運商的網站……" />
+  <string id="msg_enter_pin" src="請輸入PIN碼。" />
+  <string id="0xFBFBA8E3" src="此應用程式不支援本主機目前插入的SIM卡。&#xA;若要使用此SIM卡，請在主頁畫面選擇[設定] &gt; [網路] &gt; [行動網路設定] &gt; [APN設定] &gt; [手動設定]，輸入所需的項目。" />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="無法解除PIN碼的鎖定。&#xA;請聯絡您使用的行動網路營運商。" />
+  <string id="0x93F3312B" src="無法連接至營運商的網站。&#xA;更新期間已過，預付資料計畫可能已被解約。詳情請透過個人電腦前往營運商的網站確認。" />
+  <string id="0x67BF8B17" src="[行動網路]目前設為停用。" />
+  <string id="0x55BE9BF7" src="找不到無線基地台。" />
+  <string id="0xA48B2F66" src="未插入SIM卡。&#xA;若想使用行動網路，請先關閉本主機的電源再插入SIM卡，然後重新啟動本主機。" />
+  <string id="msg_error_pin_incorrect" src="PIN碼錯誤。&#xA;請重新輸入。" />
+  <string id="msg_error_pin_locked_need_puk" src="PIN碼被鎖上。&#xA;若要解鎖，需輸入PIN碼的解鎖碼（PUK碼）。" />
+  <string id="0xF46A65A9" src="無法進行行動網路的使用設定。&#xA;請到可接收行動網路訊號的場所再試一次。" />
+  <string id="0xB903A54A" src="已插入不支援本主機的SIM卡。&#xA;&#xA;若要使用行動網路，請先關閉本主機的電源再插入支援的SIM卡，然後重新啟動本主機。" />
+  <string id="0x8EB94336" src="Select your connection:" />
+  <string id="0x3EA0154A" src="可稍後再執行行動網路的使用手續。" />
+  <string id="0x44D0F983" src="確定要連接至行動網路營運商的網站執行行動網路的使用手續嗎？" />
+  <string id="0x3E4CE1D1" src="您的PlayStation®Vita可使用AT&amp;T Mobile Broadband Network進入PlayStation™Network，更盡情地遊玩遊戲或瀏覽網際網路。&#xA;確定要申請AT&amp;T Mobile Broadband的服務嗎？" />
+  <string id="0x33D0B25C" src="請選擇要使用的行動網路無線基地台名稱(APN)。" />
+  <string id="0x79356603" src="連線" />
+  <string id="0xAF425C05" src="不連線" />
+  <string id="0xFCAF8766" src="稍後再申請／已加入服務計畫" />
+  <string id="0x906A9696" src="立即申請" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="0x211FF518" src="可連接至行動網路營運商的網站，確認、變更行動網路的使用情形或服務契約內容。" />
+  <string id="0xDF03EE7C" src="可連接至AT&amp;T的網站，進行DataConnect Pass連接的申請，或確認收費服務計畫的詳細內容。" />
+  <string id="0xEC186A3B" src="保持連線。&#xA;請進入本主機啟用Rogers連線。" />
+  <string id="0xE7AABE22" src="行動網路營運商" />
+  <string id="msg_next" src="繼續" />
+  <string id="msg_power_off" src="關閉電源" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0x87EC1EB4" src="您的PlayStation®Vita可使用行動網路進行資料通訊。&#xA;若要啟用PS Vita的行動網路機能，請選擇[繼續]。" />
+  <string id="0xB4C8C319" src="您的PlayStation®Vita可使用行動網路進行資料通訊。&#xA;正在進行行動網路的使用設定……" />
+  <string id="msg_set_later" src="稍後再設定" />
+  <string id="0x35F4C5F6" src="啟用行動網路可能需要花費數分鐘。&#xA;請稍後再使用行動網路。" />
+  <string id="msg_times_left_variable" src="剩餘次數：%1" />
+  <string id="msg_unknown" src="不明" />
+</stringset>

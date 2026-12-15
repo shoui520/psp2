@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="접근성" />
+  <string id="msg_accessories" src="주변기기" />
+  <string id="msg_airplanemode" src="기내 모드" />
+  <string id="msg_airplanemode_info" src="본 기기의 모든 네트워크 기능을 사용할 수 없게 됩니다.&#xA;항공기 기내 등 전파가 발생되는 기기의 사용이 금지된 장소에서는 이 설정을 켜기로 설정해 주십시오." />
+  <string id="msg_date_time" src="날짜 &amp; 시각" />
+  <string id="0x2F35EFB3" src="에러가 발생했습니다.&#xA;본 기기의 전원을 끕니다." />
+  <string id="msg_format_restore" src="초기화" />
+  <string id="msg_language" src="언어" />
+  <string id="msg_location_data" src="위치 데이터" />
+  <string id="msg_network" src="네트워크" />
+  <string id="msg_notifications" src="알림" />
+  <string id="msg_pc_security" src="보안" />
+  <string id="msg_power_saving_settings" src="절전 모드 설정" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_settings" src="설정" />
+  <string id="msg_sound_display" src="사운드 &amp; 디스플레이" />
+  <string id="msg_system" src="시스템" />
+  <string id="msg_system_update" src="시스템 업데이트" />
+  <string id="msg_theme_background" src="테마 &amp; 배경" />
+</stringset>

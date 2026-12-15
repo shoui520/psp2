@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB03CB216" src="Eliminando datos dañados de la base de datos de la aplicación de correo electrónico..." />
+  <string id="msg_email" src="Correo electrónico" />
+  <string id="0x1889AD91" src="Formateo de la base de datos de correo electrónico completado.&#xA;&#xA;¿Quieres eliminar la lista de contactos?" />
+  <string id="0x1A959A70" src="La base de datos de la aplicación de correo electrónico está dañada.&#xA;¿Quieres formatear la base de datos?" />
+  <string id="0x5197ACEA" src="Necesitas una tarjeta de memoria para usar esta aplicación." />
+  <string id="0x80E88F53" src="Formatear la base de datos de aplicación de correo electrónico" />
+  <string id="0xC016CC1B" src="Formateando la base de datos de la aplicación de correo electrónico...&#xA;No extraigas la tarjeta de memoria ni apagues el sistema." />
+  <string id="0xE27EAA78" src="Está insertada una tarjeta de memoria qu incluye una base de datos de aplicación de correo electrónico de otro sistema PS Vita o sistema PS TV.&#xA;Para usar [Correo electrónico] con esta tarjeta de memoria, debes formatear la base de datos de aplicación de correo electrónico en esta tarjeta de memoria.&#xA;¿Quieres formatear la base de datos?" />
+  <string id="0x10CBBDE6" src="Para usar [Correo electrónico] con esta tarjeta de memoria, debes formatear la base de datos de aplicación de correo electrónico guardada en esta tarjeta de memoria." />
+  <string id="msg_mc_full" src="No hay suficiente espacio libre en la tarjeta de memoria." />
+  <string id="msg_minutes_left_variable" src="%1 minutos restantes" />
+  <string id="0x9BBC0F9E" src="Es necesario reconstruir la base de datos.&#xA;Reconstruir la base de datos puede llevar un tiempo." />
+  <string id="0xF0D8EAA1" src="Cierra y reinicia la aplicación." />
+  <string id="0x89C2D46C" src="Formatea la base de datos de la aplicación de correo electrónico." />
+  <string id="msg_seconds_left_variable" src="%1 segundos restantes" />
+</stringset>

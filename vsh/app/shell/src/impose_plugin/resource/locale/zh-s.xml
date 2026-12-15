@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_button_assign_enable" src="启用按键配置" />
+  <string id="msg_acc_invert_colors" src="颜色对调" />
+  <string id="msg_accessibility" src="协助工具" />
+  <string id="msg_airplanemode" src="飞行模式" />
+  <string id="0x417EA976" src="PS Vita卡已被取出。即将关闭应用程序。&#xA;使用PS Vita卡中的应用程序时若将卡拔出，应用程序的相关数据可能会损坏。" />
+  <string id="msg_brightness" src="亮度" />
+  <string id="msg_bt" src="Bluetooth®功能" />
+  <string id="0xA17CA3E1" src="仅增加今天允许儿童游玩本主机的时间。" />
+  <string id="msg_chat_prioritize_party" src="将聊天语音设为[派对]优先" />
+  <string id="msg_chat_prioritize_party_info" src="若启用此设定，当通过[派对]等特定的应用程序使用聊天功能时，会停用游戏的聊天语音。" />
+  <string id="msg_controller_number" src="控制器编号" />
+  <string id="msg_disable_microphone" src="停用麦克风" />
+  <string id="msg_enable_vibration" src="启动震动" />
+  <string id="msg_enter" src="确定" />
+  <string id="0x2F35EFB3" src="发生了错误。&#xA;即将关闭本主机的电源。" />
+  <string id="msg_error_play_song_close_party_application" src="若要播放歌曲，需先关闭[派对]应用程序。" />
+  <string id="msg_error_save_content_db_over" src="无法在[%1]中保存更多内容。" />
+  <string id="msg_error_screenshot_prohibited" src="此画面无法拍摄画面截图。" />
+  <string id="0x4FD0C3A8" src="进行此操作时会关闭屏幕键盘。&#xA;要继续吗？" />
+  <string id="msg_master_volume" src="主音量" />
+  <string id="msg_mc_full" src="存储卡没有足够的空余容量。" />
+  <string id="0x12C27FEB" src="若要使用存储卡，需先重新启动本主机。&#xA;将会丢失未保存的应用程序进度。&#xA;要立刻重新启动吗？" />
+  <string id="0xB2D21358" src="存储卡已被取出。&#xA;使用本主机时请勿拔取存储卡，否则可能导致数据损坏。&#xA;&#xA;本主机将重新启动。" />
+  <string id="msg_mobile_network" src="移动网络" />
+  <string id="msg_move_vb" src="移动" />
+  <string id="msg_music" src="音乐" />
+  <string id="msg_network" src="网络" />
+  <string id="msg_network_feature_suspended_short" src="暂时无法使用此应用程序的网络功能。" />
+  <string id="msg_no_song" src="没有歌曲。" />
+  <string id="0xE6D0BF6E" src="此应用程序可限制儿童游玩本主机的时间或使用的功能。" />
+  <string id="0x8E1028D4" src="仅变更今天的设定" />
+  <string id="msg_photos" src="照片" />
+  <string id="0x7F70126C" src="今天已无法游玩。" />
+  <string id="0x3C9C49A1" src="今天无法游玩。" />
+  <string id="msg_power" src="电源" />
+  <string id="msg_power_off" src="关闭电源" />
+  <string id="msg_rear_touch_pad" src="背面触摸板" />
+  <string id="0x142EC76A" src="今天剩余的游玩时间" />
+  <string id="msg_saving_pls_wait" src="正在保存…&#xA;请稍等。" />
+  <string id="msg_screenshot_no_mc" src="若要拍摄画面截图，需准备存储卡。" />
+  <string id="msg_settings" src="设定" />
+  <string id="msg_song_paused" src="已暂停歌曲。" />
+  <string id="msg_standby" src="待命" />
+  <string id="0x1CFA3ECA" src="今天可游玩的时间还剩%1分钟。" />
+  <string id="0x81BCB60A" src="已启用[AVLS]。" />
+  <string id="msg_to_parent" src="家长或监护人请注意：" />
+  <string id="msg_touchscreen" src="触摸屏幕" />
+  <string id="0xEFE71A68" src="双面" />
+  <string id="msg_unknown" src="不明" />
+  <string id="msg_use_touch_pointer" src="在游戏中使用触摸指示器" />
+  <string id="0x269D7709" src="PlayStation®Vita规格软件和PlayStation®Mobile规格软件可使用无线控制器模拟触摸操作。" />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

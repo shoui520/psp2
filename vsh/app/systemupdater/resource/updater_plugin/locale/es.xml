@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="El archivo está dañado." />
+  <string id="msg_error_occurred" src="Ha ocurrido un error." />
+  <string id="0xF91B07B7" src="Se ha producido un error grave en el software del sistema.&#xA;El sistema se reiniciará." />
+  <string id="msg_error_update_failed" src="No se ha podido completar la actualización." />
+  <string id="msg_error_update_failed_try_again" src="No se ha podido completar la actualización.&#xA;El sistema se reiniciará automáticamente e intentará actualizar de nuevo." />
+  <string id="msg_error_updatefile_wrong_region" src="Este software del sistema no puede usarse con este sistema." />
+  <string id="msg_firmware_update" src="Actualización del firmware" />
+  <string id="msg_minutes_left_variable" src="%1 minutos restantes" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="Mantén pulsado el botón de encendido hasta que se apague el sistema y después vuelve a iniciarlo.&#xA;Tras iniciar, el sistema volverá a iniciar la actualización automáticamente." />
+  <string id="msg_seconds_left_variable" src="%1 segundos restantes" />
+  <string id="msg_system_update" src="Actualización del sistema" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="Intenta lo siguiente." />
+  <string id="msg_update_latest_ver" src="Ya está instalada la versión más reciente del software del sistema." />
+  <string id="0x6DACBDA5" src="Instalando el firmware...&#xA;No apagues el sistema durante la instalación.&#xA;Cuando la instalación se haya completado, el sistema se reiniciará automáticamente para completar la actualización." />
+  <string id="msg_update_updating_auto_restart" src="Instalando el software del sistema...&#xA;No apagues el sistema durante la instalación.&#xA;Cuando la instalación se haya completado, este sistema se reiniciará automáticamente para completar la actualización." />
+  <string id="msg_wait" src="Espera un momento..." />
+</stringset>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_enter_pin" src="Gib deine PIN ein." />
+  <string id="msg_enter_puk" src="Gib den Personal Unlocking Key (PUK) ein." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="Entsperren der PIN gescheitert.&#xA;Kontaktiere deinen Mobilfunkanbieter." />
+  <string id="msg_error_pin_incorrect" src="Die PIN ist nicht korrekt.&#xA;Bitte gib sie erneut ein." />
+  <string id="msg_error_pin_locked_need_puk" src="Die PIN ist gesperrt.&#xA;Gib den Personal Unlocking Key (PUK) ein, um die PIN zu entsperren." />
+  <string id="msg_error_pin_mismatch" src="Die PIN stimmt nicht überein." />
+  <string id="msg_error_puk_incorrect" src="Der Personal Unlocking Key (PUK) ist nicht korrekt. Bitte gib ihn erneut ein." />
+  <string id="0x3E4CE1D1" src="Das PlayStation®Vita-System ermöglicht die Verwendung von AT&amp;T Mobile Broadband Network, um auf PlayStation™Network zuzugreifen, das Spielerlebnis zu verbessern und das Internet zu durchsuchen.&#xA;Möchtest du dich jetzt für den Dienst von AT&amp;T Mobile Broadband einschreiben?" />
+  <string id="0x33D0B25C" src="Wähle den Access-Point-Namen (APN) des gewünschten mobilen Netzwerks." />
+  <string id="0xFCAF8766" src="Später einschreiben / Habe bereits einen Plan" />
+  <string id="0x906A9696" src="Jetzt einschreiben" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0xB4C8C319" src="Mit dem PlayStation®Vita-System kannst du Daten über ein mobiles Netzwerk übertragen.&#xA;Konfiguriert Verwendung des mobilen Netzwerks ..." />
+  <string id="msg_reenter_new_pin" src="Gib deine neue PIN erneut ein." />
+  <string id="msg_set_later" src="Später einstellen" />
+  <string id="msg_set_new_pin" src="Bestimme eine neue PIN (4-8 Zeichen)." />
+  <string id="msg_times_left_variable" src="Verbleibende Versuche: %1" />
+</stringset>

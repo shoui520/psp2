@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_assign_buttons" src="Botões Atribuir" />
+  <string id="msg_assign_buttons_info" src="Define os botões deste sistema para serem utilizados como comando sem fios do sistema PS3™." />
+  <string id="msg_assign_buttons_type1_info" src="Pode utilizar os botões deste sistema da mesma forma que os botões do comando sem fios do sistema PS3™." />
+  <string id="msg_assign_buttons_type2_info" src="Pode utilizar os botões deste sistema da mesma forma que os botões do comando sem fios do sistema PS3™. Também pode utilizar as combinações aqui apresentadas." />
+  <string id="msg_assign_buttons_type3_info" src="Pode utilizar os botões deste sistema da mesma forma que os botões do comando sem fios do sistema PS3™. Também pode utilizar o painel tátil traseiro em vez dos botões L2/R2/L3/R3." />
+  <string id="msg_back" src="Retroceder" />
+  <string id="msg_cancel_vb" src="Cancelar" />
+  <string id="msg_change_connected_ps3" src="Alterar sistema PS3™ ligado" />
+  <string id="msg_connect_via_internet" src="Ligar através da Internet" />
+  <string id="msg_connect_via_private_network" src="Ligar através de rede privada" />
+  <string id="msg_do_not_display_again" src="Não apresentar de novo" />
+  <string id="msg_error_connection_ps3_another_device" src="Não foi possível ligar ao sistema PS3™.&#xA;Está ligado outro dispositivo ao sistema PS3™ a utilizar a Reprodução remota." />
+  <string id="msg_error_connection_ps3_remoteplay" src="Não foi possível ligar ao sistema PS3™.&#xA;Verifique se selecionou [Rede] &gt; [Reprodução remota] no seu sistema PS3™." />
+  <string id="msg_error_connection_ps3_signin" src="Não foi possível ligar ao sistema PS3™.&#xA;Verifique se tem uma sessão iniciada na PlayStation™Network no seu sistema PS3™, utilizando a conta vinculada a este sistema." />
+  <string id="msg_error_connection_ps3_signin_remoteplay" src="Não foi possível ligar ao sistema PS3™.&#xA;Verifique se tem uma sessão iniciada na PlayStation™Network no seu sistema PS3™, utilizando a conta vinculada a este sistema, e se selecionou [Rede] &gt; [Reprodução remota] no seu sistema PS3™." />
+  <string id="msg_error_ps3_connect_timeout" src="Não foi possível ligar ao sistema PS3™ dentro do limite de tempo." />
+  <string id="msg_error_ps3_no_registration" src="Este sistema não está registado no sistema PS3™ ao qual se pretende ligar.&#xA;Registe novamente este sistema no sistema PS3™ em [Definições] &gt; [Alterar sistema PS3™ ligado]." />
+  <string id="0x7909D710" src="Não foi possível registar este sistema.&#xA;Foi atingido o número máximo de dispositivos que podem ser registados no sistema PS3™." />
+  <string id="0x6FE8747C" src="Não foi possível registar este sistema.&#xA;No sistema PS3™, vá até [Definições] &gt; [Definições de Reprodução Remota] &gt; [Registar o Dispositivo], verifique se selecionou [Sistema PS Vita] e, em seguida, introduza o número correto." />
+  <string id="msg_error_remoteplay_terminated_ps3" src="A ligação de Reprodução remota foi terminada no sistema PS3™." />
+  <string id="msg_error_update_ps3" src="Deverá atualizar o software de sistema do sistema PS3™." />
+  <string id="msg_image_quality" src="Qualidade da imagem" />
+  <string id="msg_image_quality_info" src="Define a qualidade da imagem. Se aumentar a qualidade da imagem, é possível que ocorram avanços de áudio/vídeo em certos ambientes de rede." />
+  <string id="msg_minus1" src="-1" />
+  <string id="msg_next" src="Seguinte" />
+  <string id="msg_no" src="Não" />
+  <string id="msg_nrml" src="Normal" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_plus1" src="+1" />
+  <string id="msg_register_vb" src="Registar" />
+  <string id="msg_registered_remoteplay_preparation_private" src="O registo está concluído.&#xA;&#xA;Antes de iniciar a Reprodução remota, selecione [Rede] &gt; [Reprodução remota] no seu sistema PS3™." />
+  <string id="0x422319B9" src="Registado com:" />
+  <string id="msg_registering" src="A registar...&#xA;Por favor, aguarde." />
+  <string id="msg_remoteplay_connection_method_select" src="Escolha a forma de ligação para a Reprodução remota." />
+  <string id="msg_remoteplay_enter_number" src="Para registar, introduza o número apresentado no ecrã do seu sistema PS3™ no campo seguinte." />
+  <string id="0x82475C8B" src="A Reprodução remota é uma funcionalidade que permite utilizar o sistema PS3™ a partir de uma localização remota, utilizando este sistema." />
+  <string id="msg_remoteplay_need_registration_ps3_preperation" src="Deverá primeiro registar este sistema no sistema PS3™.&#xA;No seu sistema PS3™, aceda a [Definições] &gt; [Definições de Reprodução Remota] &gt; [Registar o Dispositivo] e, em seguida, selecione [Sistema PS Vita]." />
+  <string id="0x96381593" src="Tem de utilizar os botões deste sistema durante a Reprodução remota." />
+  <string id="msg_remoteplay_preparation_internet" src="Para utilizar a Reprodução remota, tem de iniciar sessão na PlayStation™Network no seu sistema PS3™ utilizando a conta vinculada a este sistema.&#xA;Além disso, tem de selecionar [Rede] &gt; [Reprodução remota] no seu sistema PS3™.&#xA;&#xA;Se [Definições] &gt; [Definições de reprodução remota] &gt; [Início remoto] tiver sido definido como [Ligado] no seu sistema PS3™, uma ligação poderá ser estabelecida mesmo se o seu sistema PS3™ estiver desligado." />
+  <string id="msg_remoteplay_preparation_private" src="Para utilizar a Reprodução remota, deverá selecionar [Rede] &gt; [Reprodução remota] no seu sistema PS3™.&#xA;&#xA;Se [Definições] &gt; [Definições de reprodução remota] &gt; [Início remoto] tiver sido definido como [Ligado] no seu sistema PS3™, o sistema pode estabelecer uma ligação mesmo quando o sistema PS3™ estiver desligado." />
+  <string id="msg_remoteplay_ps3_preparation_overwrite" src="No sistema PS3™ ao qual se pretende ligar, aceda a [Definições] &gt; [Definições de Reprodução Remota] &gt; [Registar o Dispositivo] e, em seguida, selecione [Sistema PS Vita]." />
+  <string id="0x92C46A49" src="O funcionamento deste botão é semelhante ao do botão PS no comando sem fios do sistema PS3™." />
+  <string id="msg_restore_application_settings_conf" src="As definições desta aplicação serão repostas para os valores predefinidos.&#xA;Tem a certeza de que pretende continuar?" />
+  <string id="msg_restore_application_settings_info" src="Se restaurar as definições, as definições desta aplicação serão repostas para os valores predefinidos." />
+  <string id="msg_restore_settings" src="Restaurar definições" />
+  <string id="msg_restore_system" src="Restaurar este sistema" />
+  <string id="msg_restore_system_info" src="Se restaurar este sistema, as definições serão restauradas para os valores predefinidos e todos os dados existentes no armazenamento do sistema serão eliminados." />
+  <string id="msg_restore_vb" src="Restaurar" />
+  <string id="msg_restored" src="Restauro concluído." />
+  <string id="msg_settings" src="Definições" />
+  <string id="msg_system_system_software_update_required" src="Deverá atualizar o software deste sistema." />
+  <string id="msg_type" src="Tipo" />
+  <string id="msg_update_system_software" src="Atualizar software de sistema" />
+  <string id="msg_wait" src="Por favor, aguarde..." />
+  <string id="msg_yes" src="Sim" />
+</stringset>

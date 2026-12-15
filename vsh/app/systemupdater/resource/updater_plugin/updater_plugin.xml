@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="updater_plugin" version="0.1" type="normal">
+  <pagetable>
+    <page id="page_bg">
+      <plane id="plane_bg" style="plane_style1" texture="tex_settings_bg">
+        <layout_hint id="landscape" pos="0, 272, 0" size="960, 544, 0" alpha="1" align="0, 2, 0" />
+      </plane>
+      <plane id="header" style="plane_style1" texture="tex_header_separator">
+        <layout_hint id="landscape" pos="0, 208, 0" size="960, 2, 0" alpha="1" align="0, 2, 0" />
+      </plane>
+    </page>
+    <page id="0x443F6BEE">
+      <text id="0x35E86C67" style="text_title" label="msg_system_update" selection_mode="0">
+        <layout_hint id="type1" pos="0, 272, 0" size="780, 64, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </text>
+      <box id="0xB4144FD3">
+        <layout_box id="0x7261693A" pos="0, 8" size="780, 64, 0" adjust="0, 0, 0" children_align_x="2" layout_type="2" space="8" space_adjust="0" />
+        <busyindicator id="0xC2D50EE4" style="style_busyindicator" texture="_common_texture_busy">
+          <layout_hint size="32, 32, 0" />
+        </busyindicator>
+        <text id="0x135F08CF" style="0x7FFAF11D" label="msg_wait">
+          <layout_hint size="780, 80" align="1, 0, 0" adjust="2, 2, 0" />
+        </text>
+      </box>
+    </page>
+    <page id="page_updating">
+      <text id="text_updating_header" style="text_title" label="msg_system_update" selection_mode="0">
+        <layout_hint id="type1" pos="0, 272, 0" size="780, 64, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </text>
+      <box id="box_updating">
+        <layout_box id="layout_updating" pos="0, 178" size="780, 356, 0" align="0, 2, 0" adjust="0, 0, 0" origin="0, 2" bottom_margin="0" boundary_mode_y="1" children_align_y="2" layout_type="1" space="50" space_adjust="0" top_margin="0" />
+        <text id="text_updating" style="text_updating" label="msg_update_updating_auto_restart">
+          <layout_hint size="780, 156, 0" align="0, 2, 0" adjust="2, 2, 0" />
+        </text>
+        <progressbar id="progressbar" style="_common_default_style_progressbar" label_mode="0" label_pos_mode="4" signal_anim="1" w_label="text_label">
+          <layout_hint id="tate" size="780, 44, 0" />
+          <text id="text_label" style="text_style">
+            <layout_hint id="tate" adjust="2, 2, 2" />
+          </text>
+          <text id="text_minutes" style="text_style_progress" label="msg_minutes_left_variable">
+            <layout_hint id="0xDA39A3EE" size="0, 0, 0" align="2, 1, 0" adjust="2, 2, 0" anchor="2, 2" />
+          </text>
+        </progressbar>
+      </box>
+    </page>
+    <page id="page_wizard_bg" template="page_template1" />
+    <page id="page_wizard_fg" />
+  </pagetable>
+  <styletable>
+    <style_plane id="plane_style1" color="1, 1, 1, 1" planeobj="plane_obj1">
+      <planeobj id="plane_obj1" />
+    </style_plane>
+    <style_text id="text_title" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" align_y="1" back_color="1, 1, 0, 0" bold="1" font_size="32" />
+    </style_text>
+    <style_text id="0x7FFAF11D" color="1, 1, 1, 1" textobj="textobj_style1">
+      <textobj id="textobj_style1" color="1, 1, 1, 1" align_x="0" align_y="1" font_size="28" word_wrap="1" />
+    </style_text>
+    <style_text id="text_updating" color="1, 1, 1, 1" textobj="textobj_style1">
+      <textobj id="textobj_style1" color="1, 1, 1, 1" align_x="0" align_y="1" font_size="28" line_pitch="40" word_wrap="1" />
+    </style_text>
+    <style_progressbar id="progressbar_style" bar_fore_obj="bar_fore_obj_style" base_obj="base_obj_style">
+      <planeobj id="base_obj_style" color="1, 1, 1, 1" />
+      <planeobj id="bar_fore_obj_style" color="0, 0.8, 0.3, 1" />
+    </style_progressbar>
+    <style_text id="text_style" textobj="textobj_style">
+      <textobj id="textobj_style" font_size="24" />
+    </style_text>
+    <style_text id="text_style_progress" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" font_size="24" text_align="0" />
+    </style_text>
+    <style_busyindicator id="style_busyindicator" ball_size="8" />
+  </styletable>
+  <texturetable>
+    <texture id="tex_settings_bg" type="texture/png" src="texture/tex_settings_bg.png" />
+    <texture id="tex_header_separator" type="texture/gim" src="texture/tex_header_separator.gim" />
+  </texturetable>
+  <stringtable>
+    <locale id="en" src="locale/en.xml" />
+    <locale id="en-gb" src="locale/en-gb.xml" />
+    <locale id="ja" src="locale/ja.xml" />
+    <locale id="fr" src="locale/fr.xml" />
+    <locale id="es" src="locale/es.xml" />
+    <locale id="de" src="locale/de.xml" />
+    <locale id="it" src="locale/it.xml" />
+    <locale id="nl" src="locale/nl.xml" />
+    <locale id="pt-br" src="locale/pt-br.xml" />
+    <locale id="pt" src="locale/pt.xml" />
+    <locale id="ru" src="locale/ru.xml" />
+    <locale id="ko" src="locale/ko.xml" />
+    <locale id="zh-t" src="locale/zh-t.xml" />
+    <locale id="zh-s" src="locale/zh-s.xml" />
+    <locale id="fi" src="locale/fi.xml" />
+    <locale id="sv" src="locale/sv.xml" />
+    <locale id="da" src="locale/da.xml" />
+    <locale id="no" src="locale/no.xml" />
+    <locale id="pl" src="locale/pl.xml" />
+    <locale id="tr" src="locale/tr.xml" />
+  </stringtable>
+</resource>

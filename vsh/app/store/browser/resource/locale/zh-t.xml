@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_2ch" src="2 ch" />
+  <string id="msg_51ch" src="5.1 ch" />
+  <string id="msg_about_ratings_pc" src="關於分級及視聽年齡限制" />
+  <string id="msg_about_us" src="關於我們" />
+  <string id="msg_add_funds" src="預付電子錢包" />
+  <string id="0x807B0147" src="" />
+  <string id="0x66E36966" src="選擇[預付電子錢包]後，即代表您已同意使用條款及用戶合約，並決定預付。" />
+  <string id="0x0DE3FF85" src="注意：&#xA;需申請郵寄發票之客戶，請於預付電子錢包後5日內與本公司顧客服務聯絡，電話0809 079 888，以便再次確認郵寄發票地址及發票開立內容。&#xA;（上班時間：星期一至星期日, 9:00 至20:00）" />
+  <string id="0x2DE1DBC3" src="自動預付電子錢包設定" />
+  <string id="msg_add_funds_wallet" src="預付電子錢包" />
+  <string id="msg_address1" src="地址1" />
+  <string id="msg_address2" src="地址2" />
+  <string id="msg_address3" src="地址3" />
+  <string id="msg_aired" src="放映" />
+  <string id="msg_all" src="全部" />
+  <string id="msg_amount" src="金額" />
+  <string id="0xF8E4F3A1" src="(漫畫)" />
+  <string id="msg_aspect_ratio" src="縱橫比" />
+  <string id="msg_asterisk" src="*" />
+  <string id="msg_audio" src="聲音" />
+  <string id="0x696C7EE8" src="(原作)" />
+  <string id="0xB195D146" src="若加入定期服務，[自動預付電子錢包]即會自動啟用。在執行自動更新而電子錢包餘額不足時，會自動從目前登錄的信用卡將不足金額（最小相等於可預付的最低金額）預付至電子錢包。詳細請參閱使用條款及用戶合約。&#xA;若要變更此設定，請在完成本次購物後，進入[購買管理] &gt; [自動預付電子錢包設定]執行操作。" />
+  <string id="0x83E21783" src="自動預付電子錢包" />
+  <string id="0x9E0FFEE6" src="若啟用此設定，在執行定期服務的自動更新或預購付款而電子錢包餘額不足時，會自動從信用卡預付電子錢包。" />
+  <string id="0x1E9B278D" src="自動更新已停止。&#xA;（本服務仍可於有效期限內使用。）" />
+  <string id="msg_automatic_renewal_restarted" src="已再次啟用自動更新。" />
+  <string id="msg_avatar" src="個人造型" />
+  <string id="msg_back" src="返回" />
+  <string id="msg_billing_information" src="信用卡資料" />
+  <string id="msg_buy_now" src="立即購買" />
+  <string id="msg_cancel_automatic_renewal" src="停止自動更新" />
+  <string id="0x4E103F32" src="取消預購" />
+  <string id="0xD444A973" src="已取消此項預購。" />
+  <string id="0xF4F5C833" src="是否要取消此項預購？" />
+  <string id="msg_cast" src="演員" />
+  <string id="0x3E0CDFAF" src="費用" />
+  <string id="0x376AAC43" src="" />
+  <string id="0x39193667" src="請選擇預付方式。" />
+  <string id="msg_city" src="地區／鄉鎮市" />
+  <string id="0x078858ED" src="" />
+  <string id="msg_confirm_kakutei" src="確定" />
+  <string id="msg_connect_to_network" src="與網路連線" />
+  <string id="0xF6302672" src="" />
+  <string id="msg_content_does_not_work" src="內容無法正常動作" />
+  <string id="msg_content_objectionable" src="內容令人反感" />
+  <string id="0x260BE884" src="本內容的租看期限為%1日。但僅能於首次播放後%2小時內播放。&#xA;詳細說明請參閱使用條款。" />
+  <string id="0xE575FEFD" src="繼續" />
+  <string id="msg_copyright_trademark_notice" src="著作權及商標通告" />
+  <string id="msg_country_gb_psn" src="United Kingdom" />
+  <string id="msg_country_hk_psn" src="香港" />
+  <string id="msg_country_ie_psn" src="Ireland" />
+  <string id="msg_country_jp_psn" src="Japan" />
+  <string id="msg_country_residence" src="居住之國家／地區" />
+  <string id="msg_country_sg_psn" src="Singapore" />
+  <string id="msg_country_tw_psn" src="台灣" />
+  <string id="msg_country_us_psn" src="United States" />
+  <string id="msg_credit_card" src="信用卡" />
+  <string id="0xB245E547" src="若要利用此內容，需先在您的帳戶登錄信用卡資料。&#xA;確定要登錄信用卡資料嗎？" />
+  <string id="0xB2652B02" src="有效期限" />
+  <string id="0x01E16B30" src="持卡人姓名" />
+  <string id="0x0A603F1E" src="" />
+  <string id="0xED922D2E" src="信用卡卡號" />
+  <string id="0xE7B3A25F" src="信用卡安全碼" />
+  <string id="0x600FCB50" src="* 信用卡上3或4個數字的安全碼" />
+  <string id="0x2D445884" src="" />
+  <string id="0x5A989DC1" src="信用卡類別" />
+  <string id="msg_credits" src="作者" />
+  <string id="msg_crew" src="幕後人員" />
+  <string id="0x9C634E21" src="（導演）" />
+  <string id="0x64B4C559" src="（監製）" />
+  <string id="0xB679DF99" src="（編劇）" />
+  <string id="0x7F836BAB" src="電子錢包目前餘額" />
+  <string id="msg_date" src="日期" />
+  <string id="msg_date_of_birth" src="出生日期" />
+  <string id="0xB657D9B4" src="刪除信用卡資料" />
+  <string id="0xB7BA60BA" src="刪除信用卡資料。" />
+  <string id="msg_description" src="說明" />
+  <string id="msg_details" src="詳細內容" />
+  <string id="msg_download_automatically" src="自動下載" />
+  <string id="0x7F4A477F" src="若要進行下載，請進入[下載一覽]執行操作。" />
+  <string id="msg_download_list" src="下載一覽" />
+  <string id="msg_download_vb" src="下載" />
+  <string id="msg_end" src="結束" />
+  <string id="msg_enter_password" src="請輸入密碼。" />
+  <string id="0x8800E40B" src="第%1集" />
+  <string id="0xC5C27BF9" src="由於年齡限制，您無法使用此內容。" />
+  <string id="0x5F5F9E4B" src="若要使用此應用程式，需先與網路連線。" />
+  <string id="msg_error_application_signin_required" src="若要使用此應用程式，需先登入PlayStation™Network。" />
+  <string id="0x7626CC76" src="無法預付。&#xA;預付後會超過電子錢包的預付金額上限。" />
+  <string id="msg_error_cannot_use_information" src="您輸入的資料無法使用。" />
+  <string id="0x69350AA6" src="無法再次下載此內容。" />
+  <string id="0xD284CD71" src="此信用卡有效期限已過。&#xA;請使用其他信用卡。" />
+  <string id="0x2F91F6E4" src="無法下載。&#xA;無法驗證本主機。請稍後再試。" />
+  <string id="0x3D47B979" src="無法下載。&#xA; 請稍後再下載。若稍後仍無法下載，需在最新資訊一覽選擇尚未下載或安裝完成的內容之最新資訊，完成下載或安裝操作。" />
+  <string id="0xF454BE52" src="無法下載。&#xA;您的帳戶已驗證%1台攜帶型主機以使用遊戲內容。若要下載此內容，需先解除其他攜帶型主機的驗證。詳情請參閱用戶指南。" />
+  <string id="0x14CAE26F" src="無法下載。&#xA;記憶卡的可用容量不足。請在記憶卡準備%1以上的可用容量後再次下載。" />
+  <string id="0xA078FAF0" src="無法下載。&#xA;請先安裝此內容的應用程式，或先插入應用程式的PS Vita卡，再次下載。" />
+  <string id="0xC5A15D9D" src="無法下載。&#xA;請插入PS Vita卡後再次下載。" />
+  <string id="0xD86752E2" src="無法下載。&#xA;請插入記憶卡後再次下載。" />
+  <string id="0x2F828A7B" src="無法下載。&#xA;請先更新系統軟件後再次下載。" />
+  <string id="0x05429023" src="無法下載。&#xA;您的帳戶已驗證%1台攜帶型主機以使用PlayStation®Mobile。若要下載此內容，需先解除其他裝置的驗證。詳情請參閱用戶指南。" />
+  <string id="0x6E0F89DD" src="無法下載。&#xA;您的帳戶已驗證%1台攜帶型主機以使用影像／音樂。若要下載此內容，需先解除其他攜帶型主機的驗證。詳情請參閱用戶指南。" />
+  <string id="0x83EC0C83" src="無法下載。&#xA;您的帳戶已驗證%1台裝置以使用影像／音樂。若要下載此內容，需先解除其他裝置的驗證。詳情請參閱用戶指南。" />
+  <string id="0xD09E6F9D" src="無法下載。&#xA;若要下載此內容，需以Wi-Fi連線。" />
+  <string id="0x77F396A2" src="無法安裝。" />
+  <string id="0xA07D67EF" src="無法安裝。&#xA;請插入PS Vita卡後再次下載。" />
+  <string id="0xDDB985B6" src="信用卡資料無效。&#xA;請確認您輸入的內容是否正確。" />
+  <string id="0x6273DCDF" src="已登錄的信用卡資料無效。&#xA;請輸入有效的信用卡資料。" />
+  <string id="0xDC2FE7CB" src="您輸入的卡號可能錯誤或無效。&#xA;請確認您輸入的內容是否正確。" />
+  <string id="0xC4115AB1" src="您的帳戶並未符合使用PlayStation™Network的條件。" />
+  <string id="0x079BB341" src="您的帳戶無法利用PlayStation™Network。&#xA;詳情請透過個人電腦瀏覽以下網站。&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0x7398FC27" src="密碼錯誤。" />
+  <string id="0x34931D1D" src="無法下載。&#xA;您預購的商品尚未完成付款處理。請稍後再試。&#xA;&#xA;若電子錢包餘額不足，請預付電子錢包。" />
+  <string id="0xD569869B" src="一次能購買最多%1。" />
+  <string id="msg_error_purchase_game_activated_system_over" src="無法購買。&#xA;您的帳戶已驗證%1台攜帶型主機以使用遊戲內容。若要購買此內容，需先解除其他攜帶型主機的驗證。詳情請參閱用戶指南。" />
+  <string id="0x0B9F6FA3" src="無法購買。&#xA;您的帳戶已驗證%1台裝置以使用PlayStation®Mobile。若要購買此內容，需先解除其他裝置的驗證。詳情請參閱用戶指南。" />
+  <string id="0xC0D2FA55" src="無法購買。&#xA;您的帳戶已驗證%1台攜帶型主機以使用影像／音樂。若要購買此內容，需先解除其他攜帶型主機的驗證。詳情請參閱用戶指南。" />
+  <string id="0x40299134" src="無法購買。&#xA;您的帳戶已驗證%1台裝置以使用影像／音樂。若要購買此內容，需先解除其他裝置的驗證。詳情請參閱用戶指南。" />
+  <string id="0x3498373E" src="此信用卡資料已無法登錄在更多帳戶。" />
+  <string id="0x72A0AEA5" src="無法登錄信用卡資料。&#xA;請確認信用卡的登錄內容及使用狀況，數天後再嘗試登錄。" />
+  <string id="0x1AB1F233" src="您的帳戶（副帳戶）無法進行此項操作。請向主帳戶（監護人）提出執行此項操作的請求。&#xA;&#xA;＜監護人請注意＞&#xA;若不清楚副帳戶的密碼，請利用個人電腦進入以下網站並使用主帳戶登入，或透過PS3™進行登入，再變更副帳戶的密碼。&#xA;https://store.playstation.com/login.gvm" />
+  <string id="msg_error_select_content_eligibility" src="無法選擇此內容。" />
+  <string id="0xD6E95551" src="無法購買。&#xA;已超過每月的使用上限。&#xA;&#xA;使用上限（每月）：%1&#xA;已使用金額： %2" />
+  <string id="0x57C1B47D" src="1個主帳戶最多僅可登錄6個副帳戶。" />
+  <string id="0x435D36BE" src="您的帳戶無法使用此內容。" />
+  <string id="0x37764D74" src="此內容只供PlayStation®Plus會員專用。&#xA;&#xA;加入PlayStation®Plus即可專享多種會員優惠。" />
+  <string id="0x5E3B4CBE" src="自動下載日（預定）：" />
+  <string id="0xBCE5BE8B" src="電子錢包付款日（預定）：" />
+  <string id="0xC45CA07B" src="開始使用日（預定）：" />
+  <string id="0x010D881C" src="不公開" />
+  <string id="0x9EC72C80" src="公開" />
+  <string id="msg_first_name" src="名字" />
+  <string id="msg_free" src="免費" />
+  <string id="msg_fullscreen" src="全螢幕" />
+  <string id="msg_funding_amount" src="預付金額" />
+  <string id="0x1F0C5D21" src="確定要使用您的信用卡預付%1嗎？&#xA;&#xA;%2 %3" />
+  <string id="0x5A7F2138" src="已預付至電子錢包。" />
+  <string id="msg_genre" src="類型" />
+  <string id="msg_get_now" src="立即取得" />
+  <string id="0x7BBA1B64" src="若要傳送報告，需先閱讀並同意以下注意事項。" />
+  <string id="0x32A6B7E9" src="我已閱讀上列注意事項，並報告此應用程式內含令人反感的內容。" />
+  <string id="0x10580612" src="無法下載內容" />
+  <string id="0x228A3C83" src="無法繼續執行內容" />
+  <string id="0x687DDEF0" src="其他" />
+  <string id="0xBC6B4833" src="無法安裝內容" />
+  <string id="0x8513F0CB" src="內容畫面凍結" />
+  <string id="0x8BF3B791" src="無法下載或安裝追加內容" />
+  <string id="0x53F84741" src="追加內容畫面凍結" />
+  <string id="0xE1A6F49F" src="無法下載使用者內容" />
+  <string id="0xBE50095F" src="使用者內容畫面凍結" />
+  <string id="0x32418721" src="聲音有問題" />
+  <string id="0x745321F7" src="操作內容時有問題" />
+  <string id="0x1389D0DF" src="請輸入報告內容及確認問題的方法。" />
+  <string id="0x2C9347C4" src="此表格用作報告令人反感的內容。" />
+  <string id="0xBF792AE6" src="請在報告中註明確認問題的方法。" />
+  <string id="0xC8C11892" src="請勿使用此表格報告無法正常動作的下載內容。請使用[內容無法正常動作]。" />
+  <string id="0xB5070030" src="請勿使用此表格發表對下載內容的一般留言或感想。" />
+  <string id="0x6C96C9AB" src="請勿使用此表格報告內容的年齡限制不當。請直接向內容提供商或分級制度審查機構報告。" />
+  <string id="0x830855FB" src="請勿在報告內提供個人資料。" />
+  <string id="0x85E7CD36" src="Sony Interactive Entertainment會對舉報進行適當調查。Sony Interactive Entertainment不會對舉報內容進行個別回答。" />
+  <string id="0x5D007A47" src="若使用此表格進行虛假報告，即屬違反使用條款。" />
+  <string id="0x9DADA390" src="請選擇詳細理由。" />
+  <string id="msg_hd" src="HD" />
+  <string id="msg_health_warnings" src="健康警告" />
+  <string id="msg_language" src="語言" />
+  <string id="msg_language_cn" src="中文" />
+  <string id="msg_language_cn_s" src="簡體中文" />
+  <string id="msg_language_cn_t" src="繁體中文" />
+  <string id="msg_language_de" src="德文" />
+  <string id="msg_language_dk" src="丹麥文" />
+  <string id="msg_language_en" src="英文" />
+  <string id="msg_language_es" src="西班牙文" />
+  <string id="msg_language_fi" src="芬蘭文" />
+  <string id="msg_language_fr" src="法文" />
+  <string id="msg_language_it" src="義大利文" />
+  <string id="msg_language_jp" src="日文" />
+  <string id="msg_language_kr" src="韓文" />
+  <string id="msg_language_nl" src="荷蘭文" />
+  <string id="msg_language_no" src="挪威文" />
+  <string id="msg_language_pl" src="波蘭文" />
+  <string id="msg_language_pt" src="葡萄牙文" />
+  <string id="msg_language_ru" src="俄文" />
+  <string id="msg_language_se" src="瑞典文" />
+  <string id="msg_last_name" src="姓氏" />
+  <string id="0x2F4002D8" src="調整餘額" />
+  <string id="0x357808F2" src="電子錢包儲值" />
+  <string id="0x3959F2AD" src="取消" />
+  <string id="0xD1DABECE" src="取消儲值（退款）" />
+  <string id="0xDD9BD11D" src="儲值" />
+  <string id="0x00736CF7" src="信用卡退款" />
+  <string id="0xE21B3FF3" src="購買商品" />
+  <string id="0xC4C24965" src="預購" />
+  <string id="0x73489B40" src="PlayStation™Network優待券代碼" />
+  <string id="0xC33B8749" src="調整退款" />
+  <string id="0xAFC20B03" src="PlayStation™Network Card（預付卡）" />
+  <string id="0x6BF16CC9" src="以電子錢包支付" />
+  <string id="0xD74D5D1F" src="電子錢包退款" />
+  <string id="0xB5E543A9" src="關於我們 / 私隱政策 / 使用條款 / 健康警告" />
+  <string id="0xE7CA5B11" src="播放時間" />
+  <string id="msg_lookup_postal_code_jp_kr" src="" />
+  <string id="0x85B820BB" src="" />
+  <string id="0xD5728300" src="記憶卡的可用容量不足。&#xA;若要下載此內容，記憶卡需準備%1以上的可用容量。&#xA;&#xA;在主頁畫面進入編輯模式，即可刪除已不使用的應用程式。此外，刪除應用程式前，亦可在[內容管理]將應用程式複製至PS3™或個人電腦。" />
+  <string id="msg_minutes_variable" src="%1分鐘" />
+  <string id="msg_name" src="名稱" />
+  <string id="msg_next" src="繼續" />
+  <string id="0x24E19407" src="下次自動更新日期" />
+  <string id="0x0F4DD10B" src="此內容可能尚未開始販賣，或販賣期間已結束。" />
+  <string id="0x86A8C1AB" src="找不到內容。" />
+  <string id="msg_no_history" src="找不到履歷。" />
+  <string id="msg_no_hyphens_required" src="* 只需輸入數字" />
+  <string id="0xF4DC83C7" src="" />
+  <string id="msg_no_ratings" src="沒有評價" />
+  <string id="0x64B14CFF" src="無法下載。" />
+  <string id="0xB7548437" src="無法使用本主機下載。" />
+  <string id="0x45CFEAE2" src="1件評價" />
+  <string id="msg_one_result" src="1 件結果" />
+  <string id="0x719E4273" src="" />
+  <string id="0x9CF72ABD" src="" />
+  <string id="0x2B54F0C3" src="" />
+  <string id="0x71D208BA" src="" />
+  <string id="0x26E1F733" src="目前只接受預購。" />
+  <string id="msg_options" src="選項" />
+  <string id="msg_own" src="販售" />
+  <string id="msg_pages" src="頁數" />
+  <string id="msg_pc_security" src="安全性（加密）" />
+  <string id="msg_playing_time" src="播放時間" />
+  <string id="0xB6B8BFBB" src="請選擇" />
+  <string id="0x8D4166C2" src="" />
+  <string id="msg_postal_code" src="郵遞區號" />
+  <string id="msg_pp" src="私隱政策" />
+  <string id="0x392F32DC" src="預購" />
+  <string id="0xF0C10BDE" src="正在準備下載……&#xA;請稍候。" />
+  <string id="msg_ps_store" src="PS Store" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x202DD141" src="PlayStation™Network Card（預付卡）" />
+  <string id="0x6471E28F" src="此PlayStation™Network Card（預付卡）的金額為%1。&#xA;確定要將此金額預付至電子錢包嗎？" />
+  <string id="0xEF8B3350" src="您的密碼已無法使用。&#xA;您必需變更密碼。" />
+  <string id="0x5B7A0FB6" src="PlayStation®Plus" />
+  <string id="0x92C4ADAE" src="加入PlayStation®Plus後，即可按以下優惠價格購買本內容。" />
+  <string id="msg_publish_story_to_facebook" src="Publish Story to Facebook?" />
+  <string id="0x5DFB7C26" src="確定要在Facebook公開評價了的內容情報嗎？" />
+  <string id="msg_published" src="出版" />
+  <string id="msg_purchase_at_retail_price" src="以原價購買" />
+  <string id="msg_pw_notice12_short" src="* 同時包含英文字母和數字，最少8字以上" />
+  <string id="msg_rate_info" src="請以星星的數目對內容進行評價。&#xA;星星的數目越多，代表評價越高。" />
+  <string id="0x539B5795" src="只有已購買此內容的使用者可進行評價。" />
+  <string id="0x855117E3" src="評價" />
+  <string id="0x9365FE29" src="確定要將此內容評價發佈為行動嗎？&#xA;發佈後會公開予[設定] &gt; [PlayStation™Network] &gt; [私隱設定]設定之公開範圍的玩者觀看。" />
+  <string id="msg_reason" src="理由" />
+  <string id="msg_redeem_codes" src="輸入代碼" />
+  <string id="0x3ABC67C1" src="正使用行動網路連線。&#xA;若未連接Wi-Fi，則無法下載%1以上的內容。連接Wi-Fi後，即會自動開始下載。&#xA;確定要繼續嗎？" />
+  <string id="0x8A5918D1" src="請輸入PlayStation™Network Card（預付卡）／優待劵的卡號或代碼。" />
+  <string id="0x0B97087B" src="本商品之使用受使用條款的限制，若有任何特定條件亦受其限制。&#xA;開始使用本內容前請參閱&quot;健康警告&quot;。" />
+  <string id="msg_released" src="公開" />
+  <string id="msg_remaining" src="剩餘" />
+  <string id="msg_rent" src="出租" />
+  <string id="msg_rent_now" src="立即租看" />
+  <string id="msg_report_inappropriate_content" src="報告為不當內容" />
+  <string id="0xA9BB0109" src="向Sony Interactive Entertainment舉報此內容為不當內容。" />
+  <string id="0xD4A29472" src="已向Sony Interactive Entertainment送出舉報。" />
+  <string id="msg_report_vb" src="報告" />
+  <string id="msg_require_password_at_checkout" src="購物時確認密碼" />
+  <string id="0x00ABEB1E" src="此設定只適用於您的帳戶（主帳戶）。" />
+  <string id="msg_restart_automatic_renewal" src="再次啟用自動更新" />
+  <string id="msg_retail_price" src="原價" />
+  <string id="msg_retry_vb" src="重試" />
+  <string id="msg_sd" src="SD" />
+  <string id="msg_search" src="搜尋" />
+  <string id="0x9C496FAE" src="第%1季" />
+  <string id="0xD6AD5C0A" src="請選擇預付金額。" />
+  <string id="0xFE244A86" src="選擇商品" />
+  <string id="0x541FC4C4" src="選擇商品" />
+  <string id="0x77E106CA" src="請選擇報告的理由。" />
+  <string id="0x6E403FA0" src="服務一覽" />
+  <string id="0x01C19689" src="使用情形" />
+  <string id="0x4463D98B" src="結束" />
+  <string id="0x463731D1" src="利用中" />
+  <string id="0xABBD2537" src="利用中（已停用自動更新）" />
+  <string id="0x1F7765CE" src="日期" />
+  <string id="0x03906C9D" src="項目" />
+  <string id="msg_sign_in" src="登入" />
+  <string id="msg_signin_id" src="登入ID" />
+  <string id="msg_size" src="檔案大小" />
+  <string id="msg_start" src="開始" />
+  <string id="msg_start_vb" src="啟動" />
+  <string id="msg_starts" src="開始" />
+  <string id="msg_state" src="區域／縣市" />
+  <string id="msg_state_hk" src="區域／縣市" />
+  <string id="msg_state_tw" src="區域／縣市" />
+  <string id="0x62AE4001" src="PlayStation®Store滿載大量獨家下載遊戲、遊戲追加內容、宣傳影片及免費遊戲體驗版。為您的PS Vita追加更多豐富內容，今天就來免費*進入PlayStation®Store看看吧！&#xA;*需與網路連線。" />
+  <string id="0x53D5C0D9" src="" />
+  <string id="msg_store_game" src="遊戲" />
+  <string id="msg_store_video" src="影像" />
+  <string id="msg_subscription" src="定期服務" />
+  <string id="msg_subtitles" src="字幕" />
+  <string id="msg_system_software_update_required" src="請更新系統軟件。" />
+  <string id="0xC4DA12FC" src="" />
+  <string id="msg_tosua" src="使用條款及用戶合約" />
+  <string id="msg_transaction_history" src="利用履歷" />
+  <string id="msg_transaction_management" src="購買管理" />
+  <string id="msg_transaction_number" src="交易序號" />
+  <string id="msg_transaction_type" src="交易內容" />
+  <string id="0x200E802D" src="" />
+  <string id="msg_update_system_software" src="更新系統軟件" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_exclusive" src="%1專用" />
+  <string id="msg_variable_ratings" src="%1件評價" />
+  <string id="msg_variable_results" src="%1件結果" />
+  <string id="msg_wallet" src="電子錢包" />
+  <string id="msg_widescreen" src="寬螢幕" />
+  <string id="msg_you_may_like" src="相關項目" />
+</stringset>

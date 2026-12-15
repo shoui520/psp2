@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_addondata" src="Данные дополнения" />
+  <string id="0x05866819" src="Данные дополнения другого игрока" />
+  <string id="0xB963894F" src="Данные дополнения (PSP™)" />
+  <string id="0x10B4CDEE" src="Данные дополнения (PS Vita)" />
+  <string id="msg_applications" src="Приложения" />
+  <string id="msg_applications_ps" src="Приложения (PlayStation®)" />
+  <string id="0xA1BABE73" src="Приложения (PlayStation®Mobile)" />
+  <string id="msg_applications_psp_other" src="Приложения (PSP™/другое)" />
+  <string id="0x727A2558" src="Приложения (PS Vita)" />
+  <string id="msg_auto_upload" src="Автозагрузка сохраненных данных" />
+  <string id="0x22CB7A83" src="Для включения функции [Автозагрузка сохраненных данных] для этой карты памяти необходимо загрузить сохраненные данные в сетевое хранилище." />
+  <string id="msg_bg_copy_fail_copy_continue" src="Копирование в фоновом режиме сейчас невозможно." />
+  <string id="msg_bg_copy_start" src="Копирование будет проведено в фоновом режиме." />
+  <string id="msg_cancel_content_download_conf" src="Отменить операцию загрузку?" />
+  <string id="msg_cancel_copy_conf" src="Отменить копирование?" />
+  <string id="msg_cancel_delete_conf" src="Отменить удаление?" />
+  <string id="0x5CC9B98E" src="Загрузка файла обновления приложения отменена.&#xA;Для обновления этого приложения можно снова скопировать его из вашей системы PS3™." />
+  <string id="0xD6F884FE" src="Если отменить загрузку файла обновления приложения, копирование элементов данных также будет отменено.&#xA;Продолжить?" />
+  <string id="msg_checking" src="Идет проверка..." />
+  <string id="msg_clear_all" src="Очистить все" />
+  <string id="msg_close_following_application" src="Следующее приложение будет закрыто." />
+  <string id="0xDB90F695" src="Выбранные приложения и все связанные с ними данные, в том числе сохраненные данные, будут удалены.&#xA;Однако приложения на картах PS Vita удалены не будут." />
+  <string id="0x11126D51" src="Выбранные приложения и все связанные с ними данные будут удалены." />
+  <string id="0xC61971D6" src="テレビ録画保存領域も削除します。" />
+  <string id="0x9545EFCD" src="Не удалось подключиться к сетевому хранилищу.&#xA;Буде показана информация, сохраненная в этой системе." />
+  <string id="msg_connect_ps3_pc" src="Необходимо подключиться к системе PS3™ или к компьютеру." />
+  <string id="0xEAC623C8" src="Эта система подключена через сеть мобильной связи.&#xA;Для переноса данных большого объема рекомендуется использовать Wi-Fi." />
+  <string id="0x11855B63" src="Можно копировать только те приложения, владельцем которых является ваша учетная запись." />
+  <string id="0x4AC0E11A" src="На начальном экране нет места для копирования этих данных. Освободите место на начальном экране и повторите копирование." />
+  <string id="msg_copy_in_background" src="Копировать в фоновом режиме" />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="0xFA5A0133" src="Выбранные элементы данных будут скопированы в сетевую память." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="Выбранные элементы данных будут скопированы на компьютер." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="Выбранные элементы данных будут скопированы в систему PS3™." />
+  <string id="0x1E07F787" src="Выбранные элементы данных будут скопированы в эту систему." />
+  <string id="0xF3355ADD" src="Выбранные элементы данных будут скопированы в эту систему.&#xA;При наличии более поздних версий приложений их файлы обновления будут загружены.&#xA;Исходные элементы данных, которые были сохранены в системе PS3™, будут удалены.&#xA;Продолжить?" />
+  <string id="msg_copying" src="Идет копирование..." />
+  <string id="msg_corrupted_file" src="Поврежденный файл" />
+  <string id="0x75D2699D" src="Выбранные дополнительные данные будут удалены." />
+  <string id="0x386419E9" src="Выбранные сохраненные данные будут удалены." />
+  <string id="msg_delete_selected_items_conf" src="Выбранные элементы данных будут удалены." />
+  <string id="0x6E27AEA7" src="Удалить эти сохраненные данные?" />
+  <string id="msg_details" src="Подробности" />
+  <string id="0xC3AB7F4D" src="Удаляемые данные:" />
+  <string id="0xB45C649E" src="Загрузка файла обновления приложения..." />
+  <string id="msg_eligible" src="Допущен" />
+  <string id="0xCCA77B2E" src="Не удалось автоматически загрузить в сеть следующие элементы данных." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Аккумулятор разряжен.&#xA;Рекомендуется подключить адаптер переменного тока и зарядить аккумулятор, прежде чем выполнять данную операцию." />
+  <string id="0x93F3312B" src="Не удалось подключиться к веб-сайту оператора.&#xA;Возможно, закончился период обновления, и ваш предоплаченный план использования данных был отменен. За дополнительной информацией обращайтесь на веб-сайт оператора на компьютере." />
+  <string id="0x312E0EA9" src="Еще не наступила дата начала некоторых элементы данных, и их нельзя скопировать." />
+  <string id="msg_error_copy_content_prohibited" src="Невозможно скопировать эти данныет." />
+  <string id="msg_error_copy_file_readonly" src="Эта папка доступна только для чтения." />
+  <string id="0xDA61CA71" src="Не удалось скопировать следующие данные." />
+  <string id="msg_error_copy_some_content_items" src="Не удалось скопировать некоторые элементы данных." />
+  <string id="0x1D8E791B" src="Не удалось скопировать.&#xA;В вашей учетной записи уже активировано %1 портативных устройств(а) для игровых данных. Чтобы скопировать данные, сначала необходимо отключить одно из указанных портативных устройств. За дополнительной информацией обращайтесь к руководству пользователя." />
+  <string id="0xFD01DE21" src="Файл поврежден.&#xA;Загрузите приложение или дополнительные данные заново." />
+  <string id="0xD4FC9291" src="Не удалось удалить некоторые дополнительные данные." />
+  <string id="msg_error_delete_some_content_items" src="Не удалось удалить некоторые элементы данных." />
+  <string id="0xF8ADC321" src="Не удалось удалить некоторые сохраненные данные." />
+  <string id="0x3C60BCA6" src="Это устройство сейчас подключено к другой системе PS Vita или системе PS TV.&#xA;Отключите другую систему PS Vita или систему PS TV и повторите попытку." />
+  <string id="0x8782A8C7" src="Не удалось загрузить файл обновления для этого приложения." />
+  <string id="0x29A5C1C0" src="Для обновления этого приложения можно снова скопировать его из вашей системы PS3™." />
+  <string id="0x87614938" src="Не удалось загрузить файл обновления для этого приложения.&#xA;Чтобы обновить приложение, освободите не менее %1 на карте памяти. Для обновления этого приложения можно снова скопировать его из вашей системы PS3™." />
+  <string id="0x169D5E9A" src="Размер файлов, которые можно сохранить на подключенном носителе информации, ограничен." />
+  <string id="msg_error_history" src="Хронология ошибок" />
+  <string id="0xCD0A3775" src="Значок для такого же приложения уже установлен." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x8E675B5C" src="Отсутствуют данные дополнений." />
+  <string id="msg_error_no_saveddata" src="Отсутствуют сохраненные данные." />
+  <string id="0xE4F4362F" src="Недостаточно свободного места в сетевой памяти.&#xA;Требуется еще как минимум %1 свободного места." />
+  <string id="0x0F5F3AC8" src="Не удалось скопировать.&#xA;Будет превышено максимальное количество объектов данных, которые можно сохранить в сетевой памяти." />
+  <string id="msg_error_pc_full" src="На компьютере недостаточно свободного места." />
+  <string id="msg_error_pc_full_variable_freespace" src="На компьютере недостаточно свободного места.&#xA;Требуется еще как минимум %1 свободного места." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Носитель информации компьютера был отключен." />
+  <string id="msg_error_ps3_full" src="В системе PS3™ недостаточно свободного места." />
+  <string id="msg_error_ps3_full_variable_freespace" src="В системе PS3™ недостаточно свободного места.&#xA;Требуется еще как минимум %1 свободного места." />
+  <string id="0x362E6447" src="Добавление дополнительных устройств невозможно." />
+  <string id="0x8F30A2EE" src="Такое же приложение содержит карта памяти." />
+  <string id="msg_error_same_application_nasne" src="The same application is on the nasne™ system." />
+  <string id="msg_error_same_application_pc" src="Такое же приложение содержит компьютер." />
+  <string id="msg_error_same_application_ps3" src="Такое же приложение содержит система PS3™." />
+  <string id="0x5BD3BA98" src="Не удалось включить функцию [Автозагрузка сохраненных данных] для некоторых сохраненных данных." />
+  <string id="msg_error_turned_off_auto_upload_mc" src="Функция [Автозагрузка сохраненных данных] выключена для этой карты памяти." />
+  <string id="0xBAABDEEE" src="Не удалось завершить загрузку в сеть в пределах заданного времени." />
+  <string id="0x832192AF" src="В виртуальной Memory Card отсутствуют свободные блоки." />
+  <string id="0x70DF988C" src="Виртуальная Memory Card повреждена." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="Для загрузки в сеть %1 и более данных необходимо соединение Wi-Fi." />
+  <string id="msg_expire_variable" src="Истекает %1" />
+  <string id="msg_free_space" src="Свободное место" />
+  <string id="0xB6A0A693" src="Карта PS Vita" />
+  <string id="msg_history_application_in_use" src="Приложение было занято." />
+  <string id="msg_history_online_storage_full" src="В сетевой памяти было недостаточно свободного места." />
+  <string id="msg_ineligible" src="Не допущен" />
+  <string id="msg_level_variable" src="Уровень %1" />
+  <string id="msg_location" src="Местоположение" />
+  <string id="0xF9149E84" src="Управление данными на карте памяти" />
+  <string id="msg_mc" src="Карта памяти" />
+  <string id="msg_mc_full" src="На карте памяти недостаточно свободного места." />
+  <string id="msg_mc_full_variable_freespace" src="На карте памяти недостаточно свободного места.&#xA;Требуется еще как минимум %1 свободного места." />
+  <string id="msg_minutes_left_variable" src="Осталось минут: %1" />
+  <string id="msg_minutes_variable" src="Минут: %1" />
+  <string id="msg_name" src="Название" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="0xE833E509" src="Приложение, использующее данные этого дополнения, не установлено в этой системе." />
+  <string id="0x86A8C1AB" src="Отсутствуют элементы данных." />
+  <string id="0x98F0A155" src="Приложение для этих сохраненных данных не установлено, или карта PS Vita для этого приложения не вставлена." />
+  <string id="msg_no_gc_this_application" src="Не вставлена карта PS Vita для данного приложения." />
+  <string id="msg_no_history" src="Хронология отсутствует." />
+  <string id="msg_no_time_limit" src="Нет ограничений" />
+  <string id="0x543C30AF" src="В системе PS3™ не была создана внутренняя карта памяти.&#xA;Перед выполнением этой операции перейдите в меню [Игра] &gt; [Утилита управления Memory Card] &gt; [Создать новую внутреннюю Memory Card] и создайте новую внутреннюю карту памяти в системе PS3™." />
+  <string id="0x68FC8DA9" src="В этой системе не была созданная виртуальная карта памяти.&#xA;Перед выполнением этой операции нужно создать виртуальную карту памяти в этой системе. Запустите в этой системе любое программное обеспечение формата PlayStation®, чтобы автоматически создать виртуальную карту памяти." />
+  <string id="msg_online_storage" src="Сетевая память" />
+  <string id="msg_online_storage_over" src="Будет превышено максимальное количество объектов данных, которые можно сохранить в сетевой памяти." />
+  <string id="0xC1DA3604" src="Сохраненные данные в этой системе повреждены.&#xA;Перезаписать все данные, связанные с этим приложением, включая сохраненные данные?" />
+  <string id="0x4646D6BE" src="Сохраненные данные в этой системе повреждены.&#xA;Перезаписать это приложение и все связанные с ним данные, включая сохраненные данные?" />
+  <string id="0x3CF18238" src="Перезаписать данное приложение и все связанные с ним данные?" />
+  <string id="0x03792579" src="Перезаписать все данные, связанные с данным приложением?" />
+  <string id="0xBE40B4E8" src="Перезаписать сохраненные данные?" />
+  <string id="0xA73DD8A2" src="Возможно, повреждены данные, сохраненные в этой системе.&#xA;Заменить их этими сохраненными данными?" />
+  <string id="msg_parental_controls" src="Родительский контроль" />
+  <string id="msg_pc" src="Компьютер" />
+  <string id="0x3AB23104" src="Компьютер → эта система" />
+  <string id="0x75BC4D56" src="Система PS Vita" />
+  <string id="0x7A7A76A2" src="Система PS TV" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="Система PS3™" />
+  <string id="0x45FC6EF9" src="Приложения, загруженные в систему PS3™" />
+  <string id="0xD1B68A06" src="Система PS3™ → эта система" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/другое" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x26FCB046" src="Для этого необходимо выйти из текущей игры." />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_remaining_time" src="Оставшееся время" />
+  <string id="msg_saveddata" src="Сохраненные данные" />
+  <string id="msg_saveddata_copy_not_allowed" src="Копирование этих сохраненных данных не разрешается." />
+  <string id="msg_saveddata_other_player_owns" src="Сохраненные данные принадлежат другому игроку." />
+  <string id="0x194EE2E4" src="Сохраненные данные (PlayStation®)" />
+  <string id="0xDD8CE5E8" src="Сохраненные данные (PSP™/другое)" />
+  <string id="0x6E6F6984" src="Сохраненные данные (PSP™/PlayStation®/другое)" />
+  <string id="0x69AA1E47" src="Сохраненные данные (PS Vita)" />
+  <string id="0x961B23F2" src="* Эти сохраненные данные используются в следующих приложениях." />
+  <string id="0xAB1B87A7" src="Эти сохраненные данные используются следующими приложениями. Если скопировать их, сохраненные данные для этих приложений будут перезаписаны." />
+  <string id="msg_seconds_left_variable" src="Осталось секунд: %1" />
+  <string id="msg_size" src="Размер" />
+  <string id="msg_starts" src="Начинается" />
+  <string id="0xE44D3DA0" src="Начинается %1" />
+  <string id="0xA67B438C" src="Приложения, скопированные из системы PS Vita или системы PS TV" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="Эта система → компьютер" />
+  <string id="0x0AD0C22F" src="Эта система → система PS3™" />
+  <string id="0x4DF49CA9" src="Время действия этих данных истекло, или они принадлежат другому игроку." />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0x2CA92B34" src="Для передачи элементов данных общим объемом %1 или более за один раз необходимо соединение Wi-Fi." />
+  <string id="msg_trophy_earning" src="Полученные призы" />
+  <string id="msg_updated" src="Обновлен" />
+  <string id="msg_uploaded" src="Загружен в сеть" />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="Часов: %1" />
+  <string id="msg_version" src="Версия" />
+</stringset>

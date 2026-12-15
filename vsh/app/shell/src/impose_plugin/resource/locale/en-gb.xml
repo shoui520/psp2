@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_button_assign_enable" src="Enable Custom Button Assignments" />
+  <string id="msg_acc_invert_colors" src="Invert Colours" />
+  <string id="msg_accessibility" src="Accessibility" />
+  <string id="msg_airplanemode" src="Flight Mode" />
+  <string id="0x417EA976" src="The PS Vita card has been removed. The application will close.&#xA;If you remove the PS Vita card while using an application on the card, the data related to the application may become corrupt." />
+  <string id="msg_brightness" src="Brightness" />
+  <string id="msg_bt" src="Bluetooth® Feature" />
+  <string id="0xA17CA3E1" src="You can increase the duration your child can play on this system for today." />
+  <string id="msg_chat_prioritize_party" src="Prioritise Chat Audio for [Party]" />
+  <string id="msg_chat_prioritize_party_info" src="If you turn this setting on, chat audio in games will be disabled when you are using the chat feature in particular applications such as [Party]." />
+  <string id="msg_controller_number" src="Controller Number" />
+  <string id="msg_disable_microphone" src="Disable Microphone" />
+  <string id="msg_enable_vibration" src="Enable Vibration" />
+  <string id="msg_enter" src="Enter" />
+  <string id="0x2F35EFB3" src="An error has occurred.&#xA;This system will be powered off." />
+  <string id="msg_error_play_song_close_party_application" src="To play songs, you must close the [Party] application." />
+  <string id="msg_error_save_content_db_over" src="You cannot save any more content items in [%1]." />
+  <string id="msg_error_screenshot_prohibited" src="You cannot take a screenshot of this screen." />
+  <string id="0x4FD0C3A8" src="To perform this operation, the on-screen keyboard will be closed.&#xA;Do you want to continue?" />
+  <string id="msg_master_volume" src="Master Volume" />
+  <string id="msg_mc_full" src="There is not enough free space on the memory card." />
+  <string id="0x12C27FEB" src="To use the memory card, you must restart this system.&#xA;Unsaved progress in an application will be lost.&#xA;Do you want to restart now?" />
+  <string id="0xB2D21358" src="The memory card has been removed.&#xA;Do not remove the memory card while the system is in use. If you do, the data may become corrupt.&#xA;&#xA;This system will restart." />
+  <string id="msg_mobile_network" src="Mobile Network" />
+  <string id="msg_move_vb" src="Move" />
+  <string id="msg_music" src="Music" />
+  <string id="msg_network" src="Network" />
+  <string id="msg_network_feature_suspended_short" src="Network features for this application are temporarily unavailable." />
+  <string id="msg_no_song" src="There are no songs." />
+  <string id="0xE6D0BF6E" src="With this application, you can restrict the duration your child can play and the features your child can use on this system." />
+  <string id="0x8E1028D4" src="Change for Today" />
+  <string id="msg_photos" src="Photos" />
+  <string id="0x7F70126C" src="You cannot play any more today." />
+  <string id="0x3C9C49A1" src="You cannot play today." />
+  <string id="msg_power" src="Power" />
+  <string id="msg_power_off" src="Power Off" />
+  <string id="msg_rear_touch_pad" src="Rear Touch Pad" />
+  <string id="0x142EC76A" src="Remaining Duration You Can Play Today" />
+  <string id="msg_saving_pls_wait" src="Saving...&#xA;Please wait." />
+  <string id="msg_screenshot_no_mc" src="You need a memory card to take a screenshot." />
+  <string id="msg_settings" src="Settings" />
+  <string id="msg_song_paused" src="The song has been paused." />
+  <string id="msg_standby" src="Standby" />
+  <string id="0x1CFA3ECA" src="You can play for %1 more minutes." />
+  <string id="0x81BCB60A" src="[AVLS] has been turned on." />
+  <string id="msg_to_parent" src="To Parent or Guardian:" />
+  <string id="msg_touchscreen" src="Touchscreen" />
+  <string id="0xEFE71A68" src="Both" />
+  <string id="msg_unknown" src="Unknown" />
+  <string id="msg_use_touch_pointer" src="Use Touch Pointer in Games" />
+  <string id="0x269D7709" src="You can use a wireless controller to simulate touch operations when you play PlayStation®Vita format software and PlayStation®Mobile format software." />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

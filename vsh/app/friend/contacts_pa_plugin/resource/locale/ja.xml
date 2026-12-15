@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB036D3DF" src="%1さんのアクティビティー" />
+  <string id="msg_anyone" src="誰にでも" />
+  <string id="msg_do_not_share2" src="公開しない" />
+  <string id="0x5B08C8FB" src="これ以上のページは表示できません。" />
+  <string id="msg_friends_of_friends" src="フレンドのフレンドまで" />
+  <string id="msg_friends_only" src="フレンドまで" />
+  <string id="msg_share_range" src="公開範囲:" />
+  <string id="msg_value_none" src="-" />
+</stringset>

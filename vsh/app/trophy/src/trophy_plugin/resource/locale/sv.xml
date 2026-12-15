@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x1A84FF81" src="Kunde inte återställa trophy-informationen." />
+  <string id="msg_hint" src="Tips" />
+  <string id="msg_mc_full" src="Det finns inte tillräckligt med ledigt utrymme på minneskortet." />
+  <string id="0xDB741A68" src="PS Vita-&#xA;system" />
+  <string id="0x2EABC991" src="PS TV-&#xA;system" />
+  <string id="0xE084F6C4" src="PlayStation™&#xA;Network" />
+  <string id="0x9416F876" src="Kunde inte synkronisera med servern." />
+  <string id="0xFE3B7B44" src="Synkroniserar trophy-information med servern..." />
+  <string id="msg_syncing" src="Synkroniserar..." />
+  <string id="0x691957A3" src="You cannot perform this operation." />
+  <string id="0xA6ECB032" src="Trophy-informationen som sparats på PlayStation™Network-servern kommer att visas." />
+  <string id="0x4D6AEC73" src="Trophy-informationen som sparats på det här systemet kommer att visas." />
+</stringset>

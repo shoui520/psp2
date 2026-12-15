@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_delete_conf" src="Ønsker du at afbryde sletningen?" />
+  <string id="msg_cancel_load_conf" src="Ønsker du at afbryde indlæsningen?" />
+  <string id="msg_cancel_save_conf" src="Ønsker du at afbryde lagringen?" />
+  <string id="msg_delete_completed" src="Sletning udført." />
+  <string id="0x6E27AEA7" src="Ønsker du at slette disse gemte data?" />
+  <string id="msg_details" src="Detaljer" />
+  <string id="0x168C16F5" src="Kan ikke fortsætte med at bruge programmet.&#xA;Intet hukommelseskort er indsat." />
+  <string id="msg_error_no_saveddata" src="Der er ingen gemte data." />
+  <string id="0x1B884F44" src="Der er ingen gemte data, som kan bruges med dette program.&#xA;Hvis de gemte data, du vil bruge, findes på et PS Vita-kort, skal du vælge &quot;importer gemte data&quot;-ikonet på LiveArea™-skærmen." />
+  <string id="0xF9106F83" src="Kunne ikke gemme filen.&#xA;Der er ikke nok ledig plads på hukommelseskortet. Du skal skabe mindst %1 ledig plads for at gemme dit forløb i programmet.&#xA;&#xA;Tryk på PS-knappen for at sætte programmet på pause, og slet derefter de andre programmer eller indhold for at skabe den ledige plads." />
+  <string id="0x1AC16F95" src="Kan ikke udføre denne handling.&#xA;Intet hukommelseskort er indsat." />
+  <string id="msg_free_space" src="Ledig plads" />
+  <string id="msg_load" src="Indlæs" />
+  <string id="msg_load_completed" src="Indlæsning udført." />
+  <string id="msg_loading" src="Indlæser..." />
+  <string id="0x5BCB9248" src="Der er ikke nok ledig plads på hukommelseskortet.&#xA;Du skal skabe mindst %1 ledig plads for at fortsætte med at bruge programmet.&#xA;&#xA;Tryk på PS-knappen for at sætte programmet på pause, og slet derefter de andre programmer eller indhold." />
+  <string id="msg_name" src="Navn" />
+  <string id="msg_new_saveddata" src="Nye gemte data" />
+  <string id="msg_save" src="Gem" />
+  <string id="msg_save_completed" src="Lagring udført." />
+  <string id="msg_save_data_conf" src="Ønsker du at gemme dataene?" />
+  <string id="msg_saving" src="Gemmer..." />
+  <string id="0x461CAB40" src="Gemmer...&#xA;Undlad at slukke for systemet eller lukke programmet." />
+  <string id="msg_size" src="Størrelse" />
+  <string id="msg_this_saveddata_load_conf" src="Ønsker du at indlæse disse gemte data?" />
+  <string id="msg_this_saveddata_overwrite_conf" src="Ønsker du at overskrive disse gemte data?" />
+  <string id="msg_updated" src="Opdateret" />
+  <string id="msg_value_none" src="-" />
+</stringset>

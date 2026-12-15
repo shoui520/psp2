@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale id="en" src="locale/en.xml" compress="on" />
+  </stringtable>
+  <texturetable>
+    <texture id="tex_spin_base" type="texture/gim" src="texture/tex_spin_base.gim" compress="on" div_mode="3x3" div_ratio_h="0.4" div_ratio_v="0.43" />
+    <texture id="tex_spin_center" type="texture/gim" src="texture/tex_spin_center.gim" compress="on" div_mode="3x3" div_ratio_h="0.33" div_ratio_v="0.4" />
+    <texture id="tex_spin_line_highlight" type="texture/gim" src="texture/tex_spin_line_highlight.gim" compress="on" />
+    <texture id="tex_spin_line_shadow" type="texture/gim" src="texture/tex_spin_line_shadow.gim" compress="on" />
+  </texturetable>
+  <styletable>
+    <style_text id="style_text_info" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" bold="0" ellipsis="0" font_size="28" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_text id="style_text_label" textobj="textobj1">
+      <textobj id="textobj1" color="1, 1, 1, 1" align_x="0" align_y="1" bold="0" font_size="28" word_wrap="0" />
+    </style_text>
+  </styletable>
+  <templatetable>
+    <template id="0x43C1F1A8">
+      <plane id="0x02F1A0B8" style="_common_style_plane_transparent">
+        <layout_hint pos="0, 0" size="660, 32" adjust="0, 0" />
+      </plane>
+      <text id="info_text" style="style_text_info">
+        <layout_hint pos="0, 0" size="660, 0" align="0, 0" adjust="0, 2" anchor="0, 0" />
+      </text>
+    </template>
+    <template id="template_system_info">
+      <box id="front_touch_panel">
+        <layout_box id="0xDA39A3EE" adjust="1, 2" top_margin="32" />
+        <text id="0xFEE41611" style="style_text_label" label="msg_front_touch_panel">
+          <layout_hint id="0xDA39A3EE" pos="160, 0" size="525, 0" align="2, 0" adjust="0, 2" />
+        </text>
+        <text id="0x68431731" style="style_text_label" label="msg_touch_vendor_id">
+          <layout_hint id="0xDA39A3EE" pos="160, -48" size="505, 0" align="2, 0" adjust="0, 2" />
+        </text>
+        <text id="0x74730949" style="style_text_info">
+          <layout_hint id="0xDA39A3EE" pos="250, -48" size="130, 0" align="1, 0" adjust="0, 2" />
+        </text>
+        <text id="0x7E40CD13" style="style_text_label" label="msg_touch_firmware_revision">
+          <layout_hint id="0xDA39A3EE" pos="160, -88" size="505, 0" align="2, 0" adjust="0, 2" />
+        </text>
+        <text id="0x3D99809D" style="style_text_info">
+          <layout_hint id="0xDA39A3EE" pos="250, -88" size="130, 0" align="1, 0" adjust="0, 2" />
+        </text>
+        <text id="0x339D4F28" style="style_text_label" label="msg_touch_configration_revision">
+          <layout_hint id="0xDA39A3EE" pos="160, -128" size="505, 0" align="2, 0" adjust="0, 2" />
+        </text>
+        <text id="0x10F0C5C0" style="style_text_info">
+          <layout_hint id="0xDA39A3EE" pos="250, -128" size="130, 0" align="1, 0" adjust="0, 2" />
+        </text>
+      </box>
+      <box id="rear_touch_pad">
+        <layout_box id="0xDA39A3EE" adjust="1, 2" top_margin="32" />
+        <text id="0x214F4914" style="style_text_label" label="msg_rear_touch_pad">
+          <layout_hint id="0xDA39A3EE" pos="160, 0" size="525, 0" align="2, 0" adjust="0, 2" />
+        </text>
+        <text id="0xD76CB672" style="style_text_label" label="msg_touch_vendor_id">
+          <layout_hint id="0xDA39A3EE" pos="160, -48" size="505, 0" align="2, 0" adjust="0, 2" />
+        </text>
+        <text id="0x74E201CF" style="style_text_info">
+          <layout_hint id="0xDA39A3EE" pos="250, -48" size="130, 0" align="1, 0" adjust="0, 2" />
+        </text>
+        <text id="0x26EA215F" style="style_text_label" label="msg_touch_firmware_revision">
+          <layout_hint id="0xDA39A3EE" pos="160, -88" size="505, 0" align="2, 0" adjust="0, 2" />
+        </text>
+        <text id="0x56440706" style="style_text_info">
+          <layout_hint id="0xDA39A3EE" pos="250, -88" size="130, 0" align="1, 0" adjust="0, 2" />
+        </text>
+        <text id="0xC43E2FD1" style="style_text_label" label="msg_touch_configration_revision">
+          <layout_hint id="0xDA39A3EE" pos="160, -128" size="505, 0" align="2, 0" adjust="0, 2" />
+        </text>
+        <text id="0x71924346" style="style_text_info">
+          <layout_hint id="0xDA39A3EE" pos="250, -128" size="130, 0" align="1, 0" adjust="0, 2" />
+        </text>
+      </box>
+      <box id="motion_sensor">
+        <layout_box id="0xDA39A3EE" adjust="1, 2" bottom_margin="32" top_margin="32" />
+        <text id="0x0BE930A0" style="style_text_label" label="msg_motion_sensor">
+          <layout_hint id="0xDA39A3EE" pos="160, 0" size="525, 0" align="2, 0" adjust="0, 2" />
+        </text>
+        <text id="0xED7CDC75" style="style_text_label" label="msg_motion_firmware_revision">
+          <layout_hint id="0xDA39A3EE" pos="160, -48" size="505, 0" align="2, 0" adjust="0, 2" />
+        </text>
+        <text id="0x88BE76F7" style="style_text_info">
+          <layout_hint id="0xDA39A3EE" pos="250, -48" size="130, 0" align="1, 0" adjust="0, 2" />
+        </text>
+        <text id="0x22EE8EA5" style="style_text_label" label="0x4113B73E">
+          <layout_hint id="0xDA39A3EE" pos="160, -88" size="505, 0" align="2, 0" adjust="0, 2" />
+        </text>
+        <text id="0x24B55ABE" style="style_text_info">
+          <layout_hint id="0xDA39A3EE" pos="250, -88" size="130, 0" align="1, 0" adjust="0, 2" />
+        </text>
+        <text id="motion_firmware_loader_revision_label" style="style_text_label" label="msg_motion_firmware_loader_revision">
+          <layout_hint id="0xDA39A3EE" pos="160, -128" size="505, 0" align="2, 0" adjust="0, 2" />
+        </text>
+        <text id="motion_firmware_loader_revision_value" style="style_text_info">
+          <layout_hint id="0xDA39A3EE" pos="250, -128" size="130, 0" align="1, 0" adjust="0, 2" />
+        </text>
+      </box>
+    </template>
+    <template id="0x87705479">
+      <box id="0xD05F8F74">
+        <layout_box id="0xDA39A3EE" adjust="2, 2" bottom_margin="0" layout_type="1" space="15" top_margin="32" />
+        <template_ref id="0x13940F5A" template="0x1D4286FF" />
+        <template_ref id="0xB60B197E" template="0x1D4286FF" />
+        <template_ref id="0x51C70003" template="0x1D4286FF" />
+        <template_ref id="0xE482A366" template="0x1D4286FF" />
+        <template_ref id="0xDBE8F04E" template="0x1D4286FF" />
+        <template_ref id="0x263B8825" template="0x1D4286FF" />
+      </box>
+    </template>
+    <template id="0x1D4286FF">
+      <box id="0x7A716086">
+        <layout_box id="0xDA39A3EE" adjust="2, 2" bottom_margin="0" layout_type="2" space="50" top_margin="0" />
+        <text id="info_label" style="style_text_label">
+          <layout_hint id="0xDA39A3EE" pos="0, 0" size="250, 0" align="0, 0" adjust="0, 2" />
+        </text>
+        <text id="info_value" style="style_text_info">
+          <layout_hint id="0xDA39A3EE" pos="0, 0" size="450, 0" align="0, 0" adjust="0, 2" />
+        </text>
+      </box>
+    </template>
+    <template id="0xF26D3A44" fast_open="1">
+      <check_box id="0x88EC20EF" style="_common_default_style_check_box">
+        <layout_hint pos="-309, 0" size="46, 46" anchor="0, 0" />
+      </check_box>
+    </template>
+  </templatetable>
+</resource>

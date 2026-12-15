@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x60E12F2C" src="¡Has conseguido %1 Objetos!" />
+  <string id="0xA24CFC43" src="¡Has conseguido un Objeto!" />
+  <string id="0x256945A7" src="Ha habido un gran cambio en una tabla local de una o más ubicaciones." />
+  <string id="0x27997546" src="%1 personas jugando cerca." />
+  <string id="0xEA34CC5E" src="1 persona jugando cerca." />
+  <string id="0xE5DD9EFF" src="Tus datos de ubicación se han actualizado automáticamente usando tu ID online." />
+  <string id="0xEA26C46B" src="Tus datos de ubicación se han actualizado automáticamente de forma anónima." />
+  <string id="0x2FACB2E7" src="Error al actualizar &quot;near&quot; automáticamente." />
+  <string id="0x0EA4C2BA" src="Error al actualizar &quot;near&quot;." />
+</stringset>

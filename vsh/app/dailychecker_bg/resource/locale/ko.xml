@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_download" src="다운로드하지 못했습니다." />
+  <string id="0x1783055C" src="예약주문한 콘텐츠를 다운로드할 수 있게 되었습니다." />
+  <string id="0x4352A51B" src="트로피 정보를 서버와 동기화했습니다." />
+  <string id="0xA3417EFA" src="저장 데이터를 온라인 스토리지에 업로드했습니다." />
+</stringset>

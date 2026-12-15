@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_button_assign_enable" src="啟用按鈕配置" />
+  <string id="msg_acc_invert_colors" src="顏色對調" />
+  <string id="msg_accessibility" src="協助工具" />
+  <string id="msg_airplanemode" src="飛航模式" />
+  <string id="0x417EA976" src="PS Vita卡已被取出。即將結束所有應用程式。&#xA;使用PS Vita卡的應用程式時若將PS Vita卡拔出，應用程式的相關資料可能會毀損。" />
+  <string id="msg_brightness" src="亮度" />
+  <string id="msg_bt" src="Bluetooth®機能" />
+  <string id="0xA17CA3E1" src="僅增加今天兒童能遊玩本主機的時間。" />
+  <string id="msg_chat_prioritize_party" src="將聊天語音設為[Party]優先" />
+  <string id="msg_chat_prioritize_party_info" src="若啟用此設定，當透過[Party]等特定的應用程式使用聊天機能時，會停用遊戲的聊天語音。" />
+  <string id="msg_controller_number" src="控制器編號" />
+  <string id="msg_disable_microphone" src="停用麥克風" />
+  <string id="msg_enable_vibration" src="啟用震動機能" />
+  <string id="msg_enter" src="決定" />
+  <string id="0x2F35EFB3" src="發生錯誤。&#xA;即將關閉本主機的電源。" />
+  <string id="msg_error_play_song_close_party_application" src="若要播放樂曲，請先結束[Party]的應用程式。" />
+  <string id="msg_error_save_content_db_over" src="無法保存更多內容至[%1]。" />
+  <string id="msg_error_screenshot_prohibited" src="此畫面無法拍攝螢幕截圖。" />
+  <string id="0x4FD0C3A8" src="進行此操作時會關閉螢幕鍵盤。&#xA;確定要繼續嗎？" />
+  <string id="msg_master_volume" src="主音量" />
+  <string id="msg_mc_full" src="記憶卡的可用容量不足。" />
+  <string id="0x12C27FEB" src="若要使用記憶卡，需先重新啟動本主機。&#xA;將會失去未保存的應用程式進度。&#xA;確定要立刻重新啟動嗎？" />
+  <string id="0xB2D21358" src="記憶卡已被取出。&#xA;使用本主機時請不要拔除記憶卡，否則可能導致資料毀損。&#xA;&#xA;即將重新啟動本主機。" />
+  <string id="msg_mobile_network" src="行動網路" />
+  <string id="msg_move_vb" src="移動" />
+  <string id="msg_music" src="音樂" />
+  <string id="msg_network" src="網路" />
+  <string id="msg_network_feature_suspended_short" src="暫時無法使用此應用程式的網路機能。" />
+  <string id="msg_no_song" src="找不到樂曲。" />
+  <string id="0xE6D0BF6E" src="此應用程式可限制兒童遊玩本主機的時間或使用的機能。" />
+  <string id="0x8E1028D4" src="僅變更今天的設定" />
+  <string id="msg_photos" src="相片" />
+  <string id="0x7F70126C" src="今天已無法遊玩。" />
+  <string id="0x3C9C49A1" src="今天無法遊玩。" />
+  <string id="msg_power" src="電源" />
+  <string id="msg_power_off" src="關閉電源" />
+  <string id="msg_rear_touch_pad" src="背面觸碰板" />
+  <string id="0x142EC76A" src="今天剩餘的遊玩時間" />
+  <string id="msg_saving_pls_wait" src="保存中……&#xA;請稍候。" />
+  <string id="msg_screenshot_no_mc" src="若要拍攝螢幕截圖，需準備記憶卡。" />
+  <string id="msg_settings" src="設定" />
+  <string id="msg_song_paused" src="已暫停樂曲。" />
+  <string id="msg_standby" src="待命" />
+  <string id="0x1CFA3ECA" src="今天可遊玩的時間剩下%1分鐘。" />
+  <string id="0x81BCB60A" src="已啟用[AVLS]。" />
+  <string id="msg_to_parent" src="監護人請注意：" />
+  <string id="msg_touchscreen" src="觸碰螢幕" />
+  <string id="0xEFE71A68" src="雙面" />
+  <string id="msg_unknown" src="不明" />
+  <string id="msg_use_touch_pointer" src="在遊戲使用觸碰指標" />
+  <string id="0x269D7709" src="PlayStation®Vita規格軟件和PlayStation®Mobile規格軟件可使用無線控制器模擬觸碰操作。" />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

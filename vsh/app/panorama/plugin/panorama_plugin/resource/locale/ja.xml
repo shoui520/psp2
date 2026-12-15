@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDB8748F7" src="パノラマ画像の作成をキャンセルしますか？" />
+  <string id="msg_creating_panoramic_image" src="パノラマ画像を作成中です..." />
+  <string id="0x0EA63FB7" src="パノラマ画像を作成できませんでした。" />
+  <string id="msg_error_low_system_memory" src="システムメモリーが不足しています。" />
+  <string id="0xC1DD3600" src="メモリーカードにアクセスできません。" />
+  <string id="0x0937BB56" src="このアプリケーションをご利用になるには、メモリーカードが必要です。&#xA;メモリーカードがあると、本機のカメラを使って写真を撮ったり、PS3™やパソコンから画像を取り込んだりできます。" />
+  <string id="0x1F2B913E" src="位置データを取得できませんでした。&#xA;本機をインターネットに接続して、[リトライ]を選んでください。&#xA;&#xA;Wi-Fiロケーションサービスがないエリアにいるときには、位置データは取得できません。" />
+  <string id="0xA249FC93" src="位置データを取得できませんでした。&#xA;本機をインターネットに接続するか、遮蔽物のない屋外に移動して、[リトライ]を選んでください。&#xA;インターネットに接続できない場合は、位置データの取得に数分かかることがあります。" />
+  <string id="msg_error_occurred" src="エラーが起きました。" />
+  <string id="msg_error_play_this_image" src="この画像は表示できません。" />
+  <string id="0x640EE6A7" src="画像を保存できませんでした。" />
+  <string id="0xEE40D220" src="本機の向きが正しくありません。" />
+  <string id="0x667764E6" src="フリーフォーム" />
+  <string id="0x8453D3DC" src="最大で%1枚の写真を好きな順番で撮影し、パノラマ画像を作成します。" />
+  <string id="0x3C32F323" src="いくつかの写真は、他の写真と重なっていなかったため、使用されませんでした。" />
+  <string id="0x05A18DB7" src="＜写真を撮影するときのヒント＞" />
+  <string id="0x8892A798" src="画像をフレームに重ねたら、写真が撮影されるまで本機を動かさない。" />
+  <string id="0x1B2BCD44" src="写真の端が1/3程度ずつ重なるようにする。" />
+  <string id="msg_horizontal" src="横 (360°)" />
+  <string id="msg_horizontal_info" src="最大で%1枚の写真を撮影し、横のパノラマ画像を作成します。" />
+  <string id="0xDF706CAA" src="この設定は、ホーム画面で[設定] &gt; [位置データ]を選ぶと変更できます。" />
+  <string id="0x7EBE715A" src="位置データを取得するには、ホーム画面で[設定] &gt; [ネットワーク] &gt; [Wi-Fi設定]を選んで、[Wi-Fi]をオンにする必要があります。" />
+  <string id="msg_mc_full" src="メモリーカードの空き容量が不足しています。" />
+  <string id="msg_no_images" src="画像がありません。" />
+  <string id="msg_obtaining_location_data" src="位置データを取得中です...&#xA;しばらくお待ちください。" />
+  <string id="msg_omnidirectional" src="全天球" />
+  <string id="msg_omnidirectional_info" src="最大で%1枚の写真を撮影し、全方向のパノラマ画像を作成します。" />
+  <string id="msg_panoramic_camera" src="パノラマカメラ" />
+  <string id="msg_panoramic_modes" src="パノラマモード" />
+  <string id="msg_photos" src="フォト" />
+  <string id="0x73360D7F" src="撮影する画像に位置データを記録することができます。&#xA;このアプリケーションでの位置データの利用を許可しますか？" />
+  <string id="msg_retry_vb" src="リトライ" />
+  <string id="0x3EBA78D2" src="Rボタンを押してください。" />
+  <string id="0x9C264E13" src="画像をフレームに重ねて、Rボタンを押してください。" />
+  <string id="0x5F8198E0" src="写真の端が1/3程度重なるようにして、Rボタンを押してください。" />
+  <string id="0x682CAB4D" src="画像をフレームに重ねてください。" />
+  <string id="msg_vertical" src="縦" />
+  <string id="msg_vertical_info" src="最大で%1枚の写真を撮影し、縦のパノラマ画像を作成します。" />
+  <string id="0x394E64BA" src="広角" />
+  <string id="0xEBB43374" src="最大で%1枚の写真を撮影し、縦にも横にも広いパノラマ画像を作成します。" />
+</stringset>

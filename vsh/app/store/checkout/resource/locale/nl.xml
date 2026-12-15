@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_ratings_pc" src="Informatie over classificatie en ouderlijk toezicht" />
+  <string id="msg_about_us" src="Contact" />
+  <string id="msg_add_funds" src="Bedrag toevoegen" />
+  <string id="0x807B0147" src="Door [Bedrag toevoegen] te selecteren, ga je akkoord met het toevoegen van geld aan je portemonnee in overeenstemming met de Servicevoorwaarden / Gebruiksovereenkomst. Geld dat is toegevoegd aan de portemonnee kan niet worden teruggestort." />
+  <string id="0x66E36966" src="" />
+  <string id="0x0DE3FF85" src="" />
+  <string id="msg_add_funds_wallet" src="Geld toevoegen aan portemonnee" />
+  <string id="msg_address1" src="Straatnaam 1" />
+  <string id="msg_address2" src="Straatnaam 2" />
+  <string id="msg_address3" src="Straatnaam 3" />
+  <string id="msg_amount_removed_master_account_wallet" src="Dit bedrag wordt vanuit de master-account portemonnee afgeschreven." />
+  <string id="0xB195D146" src="Als je je op deze service abonneert, wordt [Automatisch geld toevoegen] ingeschakeld. Indien de portemonnee onvoldoende geld heeft wanneer een automatisch abonnement dient te worden verlengd, wordt deze automatisch aangevuld vanuit de opgeslagen creditcard (tenminste het minimumbedrag wordt aangevuld). Voor details raadpleeg de Servicevoorwaarden / Gebruikersovereenkomst.&#xA;Ga als je deze instelling wilt wijzigen naar [Transactiebeheer] &gt; [Instellingen voor automatisch geld toevoegen] nadat je je aankoop hebt voltooid." />
+  <string id="0x02E16068" src="Deze content wordt na %1 automatisch naar dit systeem gedownload.&#xA;&#xA;Als je dit niet automatisch wilt downloaden, ga dan naar [Downloadlijst], selecteer [Opties] voor deze content en schakel [Automatisch downloaden] uit." />
+  <string id="0x33EA8B31" src="Deze content wordt na %1 automatisch naar dit systeem gedownload." />
+  <string id="msg_back" src="Terug" />
+  <string id="0x590DB7A1" src="Voeg je creditcardgegevens toe, of bewerk of verwijder deze. Het is niet mogelijk een PayPal-account toe te voegen of te verwijderen." />
+  <string id="msg_billing_information" src="Factuurgegevens" />
+  <string id="0x376AAC43" src="" />
+  <string id="0x39193667" src="Kies op welke manier je geld wilt toevoegen." />
+  <string id="msg_city" src="Plaats" />
+  <string id="msg_confirm_kakutei" src="Bevestigen" />
+  <string id="0xA941BC32" src="Vooruitbestellen en betalen" />
+  <string id="0xBCCFF9A6" src="Door [Vooruitbestellen en betalen] te selecteren, ga je akkoord met voltooiing van deze vooruitbestelling in overeenstemming met de Servicevoorwaarden. Het bedrag wordt naar verwachting tussen %1 en %2 vanuit je portemonnee betaald. Lees de &quot;Gezondheidswaarschuwing&quot; voordat je deze content gebruikt." />
+  <string id="msg_confirm_purchase" src="Bestellen en betalen" />
+  <string id="0x9C48BBF9" src="Door [Bestellen en betalen] te selecteren, ga je akkoord met het voltooien van de aankoop in overeenstemming met de servicevoorwaarden / gebruikersovereenkomst. Lees de &quot;Gezondheidswaarschuwing&quot; voor het gebruik van deze content." />
+  <string id="0xC3906886" src="Dit systeem is verbonden via een mobiel netwerk.&#xA;Voor het downloaden van grote content wordt het aangeraden dat je Wi-Fi gebruikt." />
+  <string id="0xF6302672" src="" />
+  <string id="0x9DC6799F" src="Dit systeem is verbonden via een mobiel netwerk.&#xA;Je kunt dit product kopen maar je kunt geen content downloaden van %1 of meer tot het systeem een Wi-Fi-verbinding heeft. Als je dit product koopt, wordt de download automatisch gestart nadat er een Wi-Fi-verbinding tot stand is gekomen.&#xA;&#xA;Wil je dit product kopen?" />
+  <string id="0x260BE884" src="De huurperiode van deze content is %1 dagen. Maar de content kan slechts %2 uren afgespeeld worden na de eerste keer afspelen.&#xA;Voor details, raadpleeg de servicevoorwaarden / gebruikersovereenkomst." />
+  <string id="msg_copyright_trademark_notice" src="Opmerkingen omtrent auteursrecht en handelsmerk" />
+  <string id="msg_country_residence" src="Inwoner van land/regio" />
+  <string id="msg_cpf_number" src="" />
+  <string id="msg_credit_card" src="Creditcard" />
+  <string id="0xB245E547" src="Om deze content te gebruiken moet je eerst je factuurgegevens op je account opslaan.&#xA;Wil je je factuurgegevens opslaan?" />
+  <string id="0x656B4005" src="De voor je account geregistreerde creditcard is momenteel niet beschikbaar.&#xA;Gebruik een PlayStation™Network Card of wacht ongeveer een dag." />
+  <string id="0xB2652B02" src="Geldig tot" />
+  <string id="0x01E16B30" src="Naam kaarthouder" />
+  <string id="0x0A603F1E" src="" />
+  <string id="0xED922D2E" src="Kaartnummer" />
+  <string id="0xE7B3A25F" src="Cardveiligheidscode" />
+  <string id="0x600FCB50" src="* Dit is de 3- of 4-cijferige code op je card" />
+  <string id="0x2D445884" src="" />
+  <string id="0x5A989DC1" src="Type kaart" />
+  <string id="0x7F836BAB" src="Huidig bedrag in de portemonnee" />
+  <string id="0xB657D9B4" src="Factuurgegevens wissen" />
+  <string id="0xB7BA60BA" src="Je factuurgegevens worden gewist." />
+  <string id="msg_download_automatically" src="Automatisch downloaden" />
+  <string id="0x7F4A477F" src="Ga naar [Downloadlijst] om te downloaden." />
+  <string id="msg_download_list" src="Downloadlijst" />
+  <string id="0xF6F43670" src="Om de voortgang van het downloaden te controleren, druk je op de PS-toets en tik je vervolgens op de meldingsindicator bovenaan rechts op het scherm." />
+  <string id="0xA58EFE2C" src="Om de voortgang van het downloaden te controleren, druk je op de PS-toets en selecteer je vervolgens de meldingsindicator bovenaan rechts op het scherm." />
+  <string id="msg_download_vb" src="Downloaden" />
+  <string id="msg_downloading_notice" src="Bezig met downloaden...&#xA;Verwijder de PS Vita-kaart niet." />
+  <string id="msg_enter_password" src="Voer je wachtwoord in." />
+  <string id="0x8800E40B" src="Aflevering %1" />
+  <string id="0xFE9FF86A" src="Kan dit systeem niet activeren.&#xA;Probeer het later opnieuw." />
+  <string id="0x3BB785E2" src="Kan geen geld toevoegen aan de portemonnee." />
+  <string id="msg_error_address_invalid" src="Je moet een geldig adres invoeren." />
+  <string id="0xC5C27BF9" src="Deze content is niet beschikbaar omwille van leeftijdsbeperkingen." />
+  <string id="0x7626CC76" src="Kan geen geld toevoegen.&#xA;Het maximale toevoegbedrag wordt overschreden." />
+  <string id="0x69350AA6" src="Deze content kan niet opnieuw worden gedownload." />
+  <string id="0xD284CD71" src="De creditcard is niet langer geldig.&#xA;Gebruik een andere creditcard." />
+  <string id="0x2F91F6E4" src="Kan niet downloaden.&#xA;Kan dit systeem niet activeren. Probeer het later opnieuw." />
+  <string id="0x3D47B979" src="Kan niet downloaden.&#xA;Wacht een ogenblik en probeer dan opnieuw te downloaden. Als je nog steeds niet kunt downloaden, moet je meldingen selecteren in de lijst met meldingen voor content-items die niet zijn gedownload of geïnstalleerd en de downloads of installaties voltooien." />
+  <string id="0xF454BE52" src="Kan niet downloaden.&#xA;Je account heeft al %1 draagbare apparaten geactiveerd voor game-content. Om deze content te downloaden, moet je eerst één van de andere draagbare apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." />
+  <string id="0x14CAE26F" src="Kan niet downloaden.&#xA;Er is onvoldoende vrije ruimte op de geheugenkaart. Maak tenminste %1 ruimte vrij op de geheugenkaart en probeer dan opnieuw te downloaden." />
+  <string id="0xA078FAF0" src="Kan niet downloaden.&#xA;Installeer de applicatie of voer een PS Vita-kaart in met de applicatie voor deze content en probeer dan opnieuw te downloaden." />
+  <string id="0xC5A15D9D" src="Kan niet downloaden.&#xA;Voer een PS Vita-kaart in en probeer dan opnieuw te downloaden." />
+  <string id="0xD86752E2" src="Kan niet downloaden.&#xA;Voer een geheugenkaart in en probeer dan opnieuw te downloaden." />
+  <string id="0x2F828A7B" src="Kan niet downloaden.&#xA;Update de systeemsoftware en probeer dan opnieuw te downloaden." />
+  <string id="0x05429023" src="Kan niet downloaden.&#xA;Op je account zijn al %1 apparaten geactiveerd voor PlayStation®Mobile. Als je deze content wilt downloaden, moet je eerst een van deze andere apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." />
+  <string id="0x6E0F89DD" src="Kan niet downloaden.&#xA;Je account heeft al %1 draagbare apparaten geactiveerd voor video/muziek content. Om deze content te downloaden, moet je eerst één van de andere draagbare apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." />
+  <string id="0x83EC0C83" src="Kan niet downloaden.&#xA;Je account heeft al %1 apparaten geactiveerd voor video/muziek content. Als je deze content wilt downloaden, moet je eerst een van deze andere apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." />
+  <string id="0xD09E6F9D" src="Kan niet downloaden.&#xA;Een Wi-Fi-verbinding is nodig om deze content te downloaden." />
+  <string id="0x77F396A2" src="Kan niet installeren." />
+  <string id="0xA07D67EF" src="Kan niet installeren.&#xA;Voer een PS Vita-kaart in en probeer dan opnieuw te downloaden." />
+  <string id="0xDDB985B6" src="De creditcardgegevens zijn niet geldig.&#xA;Controleer of je deze correct hebt ingevoerd." />
+  <string id="0x6273DCDF" src="De opgeslagen creditcardgegevens zijn niet geldig.&#xA;Voer geldige creditcardgegevens in." />
+  <string id="0xDC2FE7CB" src="De code die je hebt ingevoerd is niet correct of kan ongeldig zijn.&#xA;Controleer of je deze correct hebt ingevoerd." />
+  <string id="0x45CEF25C" src="Geen PS Vita-kaart ingevoerd." />
+  <string id="0x7C20382D" src="Geen Memory Card.&#xA;Zorg ervoor dat er op de verwachte automatische-downloaddatum een Memory Card is geplaatst." />
+  <string id="0x7398FC27" src="Het wachtwoord is incorrect." />
+  <string id="0x073B4655" src="Het gebruik van deze applicatie is niet toegestaan omwille van ouderlijk toezicht." />
+  <string id="0x34931D1D" src="Kan niet downloaden.&#xA;Het betalingsproces voor de vooruitbestelling is niet volledig. Probeer het later opnieuw.&#xA;&#xA;Als je portemonnee niet genoeg geld bevat, moet je een bedrag aan je portemonnee toevoegen." />
+  <string id="0xD569869B" src="De limiet voor één afzonderlijke aankoop is %1." />
+  <string id="msg_error_purchase_game_activated_system_over" src="Kan de aankoop niet voltooien.&#xA;Je account heeft al %1 draagbare apparaten geactiveerd voor game-content. Om deze content aan te kopen, moet je eerst één van de andere draagbare apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." />
+  <string id="0x06B4C1E4" src="Kan de aankoop niet voltooien.&#xA;De master-account portemonnee bevat onvoldoende geld." />
+  <string id="0x0B9F6FA3" src="Kan de aankoop niet voltooien.&#xA;Op je account zijn al %1 apparaten geactiveerd voor PlayStation®Mobile. Als je deze content wilt kopen, moet je eerst één van deze andere apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." />
+  <string id="0xC0D2FA55" src="Kan de aankoop niet voltooien.&#xA;Je account heeft al %1 draagbare apparaten geactiveerd voor video/muziek content. Om deze content aan te kopen, moet je eerst één van de andere draagbare apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." />
+  <string id="0x40299134" src="Kan de aankoop niet voltooien.&#xA;Je account heeft al %1 apparaten geactiveerd voor video/muziek content. Als je deze content wilt kopen, moet je eerst één van deze andere apparaten deactiveren. Raadpleeg de gebruikershandleiding voor details." />
+  <string id="0x3498373E" src="Je kunt deze creditcardgegevens niet meer voor andere accounts gebruiken." />
+  <string id="0x72A0AEA5" src="De creditcardgegevens kunnen niet worden geüpdatet.&#xA;Controleer de opgeslagen informatie en de gebruiksstatus van je creditcard en probeer opnieuw over enkele dagen." />
+  <string id="msg_error_select_content_eligibility" src="Deze content kan niet worden geselecteerd." />
+  <string id="0xD6E95551" src="Kan de aankoop niet voltooien.&#xA;De maandelijkse bestedingslimiet voor deze account is bereikt.&#xA;&#xA;Bestedingslimiet: %1&#xA;Besteed bedrag: %2" />
+  <string id="0x435D36BE" src="Deze content is niet beschikbaar voor gebruik met je account." />
+  <string id="0x5E3B4CBE" src="Verwachte datum voor automatisch downloaden:" />
+  <string id="0xC45CA07B" src="Verwachte speeldatum:" />
+  <string id="0x010D881C" src="Niet delen" />
+  <string id="0x9EC72C80" src="Delen" />
+  <string id="msg_free" src="Gratis" />
+  <string id="msg_funding_amount" src="Toevoegbedrag" />
+  <string id="0x7E8ED575" src="Je portemonnee wordt aangevuld met de creditcard behorende bij je account.&#xA;* Het minimale toevoegbedrag is %1. Bedragen toegevoegd aan je portemonnee zijn niet terug te vorderen." />
+  <string id="0x17B23E48" src="" />
+  <string id="0x5D4B8CB4" src="" />
+  <string id="0x1F0C5D21" src="Wil je %1 toevoegen aan je portemonnee via je creditcard?&#xA;&#xA;%2 %3" />
+  <string id="0x5A7F2138" src="Het geld is toegevoegd aan de portemonnee." />
+  <string id="msg_hd" src="HD" />
+  <string id="msg_health_warnings" src="Gezondheidswaarschuwing" />
+  <string id="0x6C04DFF8" src="De portemonnee beschikt niet over voldoende geld.&#xA;Wil je geld toevoegen?" />
+  <string id="0xB5E543A9" src="Contact / Privacybeleid / Servicevoorwaarden / Gezondheidswaarschuwing" />
+  <string id="msg_lookup_postal_code_jp_kr" src="" />
+  <string id="0xD5728300" src="Er is onvoldoende vrije ruimte op de geheugenkaart.&#xA;Om deze content te downloaden is er minstens %1 meer ruimte nodig.&#xA;&#xA;Als je de bewerken-modus opent op het beginscherm, kun je ongebruikte applicaties verwijderen. Voordat je applicaties verwijdert, kun je ze kopiëren naar een PS3™-systeem of PC met [Content manager]." />
+  <string id="msg_minutes_left_variable" src="%1 minuten resterend" />
+  <string id="msg_mm" src="MM" />
+  <string id="msg_next" src="Volgende" />
+  <string id="0x3D2D1CD6" src="Voer een PS Vita-kaart in met de applicatie voor deze content." />
+  <string id="0x86A8C1AB" src="Er zijn geen content-items." />
+  <string id="msg_no_hyphens_required" src="* Geen koppeltekens vereist" />
+  <string id="0xF4DC83C7" src="" />
+  <string id="0x64B14CFF" src="Kan niet downloaden." />
+  <string id="0xB7548437" src="Kan niet met dit systeem downloaden." />
+  <string id="0x719E4273" src="" />
+  <string id="0x9CF72ABD" src="" />
+  <string id="0x2B54F0C3" src="" />
+  <string id="0x71D208BA" src="" />
+  <string id="msg_options" src="Opties" />
+  <string id="msg_own" src="Bezitten" />
+  <string id="0xA3AE0082" src="PayPal kan niet worden gebruikt." />
+  <string id="msg_phone_number" src="Telefoonnummer" />
+  <string id="0x8D4166C2" src="" />
+  <string id="msg_postal_code" src="Postcode" />
+  <string id="msg_pp" src="Privacybeleid" />
+  <string id="0xF0C10BDE" src="Bezig met voorbereiden van het downloaden...&#xA;Een ogenblik geduld." />
+  <string id="0xDBF9FEB4" src="Content van %1 of meer start automatisch met downloaden wanneer je verbinding maakt via Wi-Fi." />
+  <string id="msg_psm_runtime" src="PSM-runtime-pakket" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="0x202DD141" src="PlayStation™Network Card" />
+  <string id="0x6471E28F" src="Deze PlayStation™Network Card heeft een waarde van %1.&#xA;Wil je dit bedrag aan je portemonnee toevoegen?" />
+  <string id="msg_publish_story_to_facebook" src="Publish Story to Facebook?" />
+  <string id="0x20267A09" src="Wil je een informatie op Facebook delen over het product dat je hebt gekocht?" />
+  <string id="0x905DD1C4" src="Wil je je aankoop van dit product als een activiteit publiceren?&#xA;Als je dat doet wordt deze gedeeld met de groep spelers die je instelt onder [Instellingen] &gt; [PlayStation™Network] &gt; [Privacy-instellingen]." />
+  <string id="msg_purchase_confirmation" src="Bevestiging aankoop" />
+  <string id="msg_pw_notice12_short" src="* Gebruik tenminste acht karakters bestaande uit letters en cijfers" />
+  <string id="0x26FCB046" src="Als je aan het spelen bent moet je het spel beëindigen om dit te doen." />
+  <string id="msg_redeem_codes" src="Codes inwisselen" />
+  <string id="0x8A5918D1" src="Voer het nummer van de PlayStation™Network Card of de promotiecode in." />
+  <string id="0x0B97087B" src="Het gebruik van dit item is onderworpen aan onze servicevoorwaarden en elke specifieke voorwaarde toepasselijk op de promotie.&#xA;Lees de &quot;Gezondheidswaarschuwing&quot; voor het gebruik van deze content." />
+  <string id="0x0903F42B" src="Bedrag in de portemonnee na de aankoop" />
+  <string id="msg_rent" src="Huur" />
+  <string id="msg_sd" src="SD" />
+  <string id="msg_search" src="Zoeken" />
+  <string id="0x9C496FAE" src="Seizoen %1" />
+  <string id="0xD6AD5C0A" src="Kies hoeveel geld je wilt toevoegen." />
+  <string id="msg_software_usage_terms_scee" src="Voorwaarden voor softwaregebruik" />
+  <string id="msg_state" src="Staat/Provincie" />
+  <string id="msg_state_hk" src="" />
+  <string id="msg_state_tw" src="" />
+  <string id="msg_store_game" src="Game" />
+  <string id="msg_store_video" src="Video" />
+  <string id="0x5AC3451D" src="" />
+  <string id="0xC4DA12FC" src="" />
+  <string id="0x57DF2A07" src="Bedankt. Je aankoop is voltooid." />
+  <string id="msg_tosua" src="Servicevoorwaarden en gebruikersovereenkomst" />
+  <string id="msg_total_purchase_price" src="Prijs totaal" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_ratings" src="%1 stemmen" />
+  <string id="msg_wallet" src="Portemonnee" />
+  <string id="msg_yyyy" src="JJJJ" />
+</stringset>

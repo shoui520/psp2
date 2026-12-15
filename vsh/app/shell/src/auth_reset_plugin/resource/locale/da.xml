@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_forgot_your_passcode" src="Har du glemt din adgangskode?" />
+  <string id="msg_restore_system" src="Gendan systemet" />
+  <string id="msg_restore_system_conf" src="Indstillinger bliver gendannede til standardværdier og alle data i systemlageret bliver slettede.&#xA;Er du sikker på, at du ønsker at fortsætte?" />
+  <string id="msg_restored_restart_system" src="Gendanning udført.&#xA;Systemet genstartes." />
+  <string id="msg_restoring_notice" src="Gendanner...&#xA;Sluk venligst ikke for systemet." />
+  <string id="0x2EFA0C22" src="Hvis du glemmer din adgangskode, skal du gendanne systemet for at låse skærmen op." />
+  <string id="0xAD2E8AB4" src="Kan ikke låse skærmen op.&#xA;Prøv venligst igen senere." />
+</stringset>

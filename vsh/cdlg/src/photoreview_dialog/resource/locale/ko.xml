@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_low_system_memory" src="시스템 메모리가 부족합니다." />
+  <string id="msg_error_no_mc" src="메모리 카드가 들어있지 않습니다." />
+  <string id="msg_error_play_this_image" src="이 이미지는 표시할 수 없습니다." />
+  <string id="msg_error_save_content_db_over" src="더 이상 콘텐츠를 [%1]에 저장할 수 없습니다." />
+  <string id="0x640EE6A7" src="이미지를 저장하지 못했습니다." />
+  <string id="msg_error_unsupported_file" src="본 기기가 대응하지 않는 파일입니다." />
+  <string id="msg_mc_full" src="메모리 카드의 빈 용량이 부족합니다." />
+  <string id="msg_photos" src="사진" />
+  <string id="0x13AFB3A4" src="이 이미지를 저장합니다." />
+  <string id="msg_saving_pls_wait" src="저장중입니다...&#xA;잠시 기다려 주십시오." />
+</stringset>

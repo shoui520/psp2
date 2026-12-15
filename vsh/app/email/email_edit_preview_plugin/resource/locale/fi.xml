@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x50BD1388" src="Lisää olemassa olevaan yhteystietoon" />
+  <string id="0xD5D93582" src="Lisää uusi yhteystieto" />
+  <string id="msg_bcc" src="Piilokopio" />
+  <string id="0x61730501" src="* Joitain tiedostoja ei voitu vastaanottaa." />
+  <string id="msg_cc" src="Kopio" />
+  <string id="msg_create_message" src="Luo viesti" />
+  <string id="0x5DBF3BA7" src="Luo viesti käyttämällä sähköpostia" />
+  <string id="msg_delete_this_message_conf" src="Tämä viesti poistetaan." />
+  <string id="msg_do_not_save" src="Älä tallenna" />
+  <string id="msg_email" src="Sähköposti" />
+  <string id="msg_error_delete_this_message" src="Tätä viestiä ei voitu poistaa." />
+  <string id="msg_error_display_message_size_over" src="Kaikkia tietoja ei voida näyttää.&#xA;Viesti on liian suuri." />
+  <string id="msg_error_incorrect_information_email_address" src="Syötetyt tiedot ovat virheellisiä.&#xA;Tarkista, että olet antanut oikean sähköpostiosoitteen." />
+  <string id="msg_error_message_attachment_number_over" src="Viestiin voidaan liittää enintään %1 tiedostoa." />
+  <string id="msg_error_message_file_size_over" src="Liitetty tiedosto on liian suuri." />
+  <string id="msg_error_save" src="Ei voitu tallentaa." />
+  <string id="msg_error_unsupported_file" src="Tämä tiedosto ei ole yhteensopiva tämän järjestelmän kanssa." />
+  <string id="msg_forward" src="Välitä" />
+  <string id="msg_from" src="Lähettäjä" />
+  <string id="0xC05DFE5E" src="Tämä viesti siirretään [Saapuneet]-kansioon.&#xA;Haluatko jatkaa?" />
+  <string id="msg_quoted_notes" src="%1 %2 kirjoitti:" />
+  <string id="msg_reply" src="Vastaa" />
+  <string id="msg_reply_all" src="Vastaa kaikille" />
+  <string id="msg_save_draft_message_conf" src="Haluatko tallentaa viestin, jota olet luomassa?" />
+  <string id="msg_save_vb" src="Tallenna" />
+  <string id="msg_saving_pls_wait" src="Tallennetaan...&#xA;Odota hetki." />
+  <string id="msg_select_image" src="Valitse kuva" />
+  <string id="msg_subject" src="Aihe" />
+  <string id="msg_take_photo" src="Ota valokuva" />
+  <string id="msg_to" src="Vastaanottaja" />
+  <string id="msg_view_vb" src="Näytä" />
+</stringset>

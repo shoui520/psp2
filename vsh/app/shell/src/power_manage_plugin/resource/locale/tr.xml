@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x63D6EAFD" src="%1 numaralı kontrol cihazının pil seviyesi düşük." />
+  <string id="msg_enter_current_passcode" src="Mevcut geçiş kodunuzu girin." />
+  <string id="0x9259FDD8" src="Ebeveyn kontrolü için geçiş kodunu girin." />
+  <string id="0xBAAA38F8" src="Ekran kilidini açmak için geçiş kodunu girin." />
+  <string id="msg_error_passcode_incorrect" src="Geçiş kodu yanlış." />
+  <string id="0xA07755BF" src="Geçiş kodu yanlış.&#xA;Kodu tekrar girin.&#xA;(Kalan Deneme Sayısı: %1)" />
+  <string id="0x4BA5296B" src="Belirli bir süre geçmeden ekran kilidini açamazsınız.&#xA;Lütfen daha sonra tekrar deneyin." />
+  <string id="msg_error_passcode_mismatch" src="Geçiş kodları eşleşmiyor." />
+  <string id="0x13BD7346" src="USB cihazına daha fazla güç sağlanamıyor.&#xA;USB cihazının bağlantısını kesin." />
+  <string id="0x816BA07F" src="Sistem çok ısındı; bekleme moduna girecek." />
+  <string id="msg_power_off" src="Kapat" />
+  <string id="0x544D19AA" src="Tüm uygulamalar kapatılacak ve sistem kapanacak. AC güç kablosunu elektrik prizinden çekmeden önce bu seçeneği belirleyin.&#xA;&#xA;Bir sonraki kullanışınızda bu sistemi açmak için sistem üzerindeki güç düğmesine basın." />
+  <string id="msg_press_ps_button" src="PS düğmesine basın." />
+  <string id="msg_reenter_new_passcode" src="Yeni geçiş kodunuzu tekrar girin." />
+  <string id="msg_reenter_passcode" src="Geçiş kodunuzu tekrar girin." />
+  <string id="msg_set_new_passcode" src="Yeni bir geçiş kodu belirleyin." />
+  <string id="msg_set_pc_passcode" src="Ebeveyn kontrolü için bir geçiş kodu belirleyin." />
+  <string id="msg_set_unlock_screen_passcode" src="Ekran kilidini açmak için bir geçiş kodu belirleyin." />
+  <string id="msg_standby" src="Beklemeye Al" />
+  <string id="0xB1894295" src="Bir sonraki kullanışınızda bu sistemi hemen açabilirsiniz. Bir kablosuz kontrol cihazını da şarj edebilirsiniz. Sistem bekleme modundayken AC güç kablosunu elektrik prizinden çekmeyin.&#xA;&#xA;Bu sistemi tekrar açmak için kablosuz kontrol cihazındaki PS düğmesine basın." />
+  <string id="0xD826FADB" src="Bu cihaz desteklenmiyor." />
+  <string id="0xD38DFCDA" src="Başka kablosuz kontrol cihazına bağlanılamıyor." />
+</stringset>

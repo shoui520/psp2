@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application" src="Aplicativo" />
+  <string id="0xC3906886" src="Esse sistema está conectado usando uma rede móvel.&#xA;Para baixar conteúdos grandes, recomenda-se que você use Wi-Fi." />
+  <string id="0xF6F43670" src="Para verificar o progresso do download, pressione o botão PS e toque no indicador de notificação, no canto superior direito da tela." />
+  <string id="msg_download_vb" src="Fazer download" />
+  <string id="msg_downloading" src="Fazendo download..." />
+  <string id="0x162E8F16" src="Não foi possível fazer o download.&#xA;Você não pode fazer mais nenhum download agora. Aguarde um momento e tente fazer o download novamente." />
+  <string id="0x14CAE26F" src="Não foi possível fazer o download.&#xA;Não há espaço livre suficiente no cartão de memória. Crie pelo menos %1 de espaço livre no cartão de memória e tente fazer o download novamente." />
+  <string id="0xD86752E2" src="Não foi possível fazer o download.&#xA;Insira um cartão de memória e tente fazer o download novamente." />
+  <string id="0xD09E6F9D" src="Não foi possível fazer o download.&#xA;Uma conexão Wi-Fi é necessária para fazer o download desse conteúdo." />
+  <string id="msg_error_low_system_memory" src="A memória do sistema está baixa." />
+  <string id="msg_error_save_content_db_over" src="Você não pode salvar mais itens de conteúdo em [%1]." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="Uma conexão Wi-Fi é necessária para fazer upload de conteúdo com %1 ou mais." />
+  <string id="msg_mc_full" src="Não há espaço livre suficiente no cartão de memória." />
+  <string id="msg_music" src="Música" />
+  <string id="msg_name" src="Nome" />
+  <string id="0xB7548437" src="Não é possível fazer o download usando esse sistema." />
+  <string id="msg_photos" src="Fotos" />
+  <string id="0xDBF9FEB4" src="O download do conteúdo de %1 ou mais será iniciado automaticamente quando você se conectar via Wi-Fi." />
+  <string id="0xE27ED614" src="Salvar" />
+  <string id="msg_size" src="Tamanho" />
+  <string id="msg_unknown" src="Desconhecido" />
+  <string id="msg_videos" src="Vídeos" />
+</stringset>

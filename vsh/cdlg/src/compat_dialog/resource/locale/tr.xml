@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_analog_mode" src="Analog Mod" />
+  <string id="0x56B19917" src="Kullanılan yazılım [Analog Mod]'u desteklemiyorsa, [Dijital Mod]'u seçin." />
+  <string id="msg_assign_buttons" src="Düğmeleri Ata" />
+  <string id="msg_assign_controllers" src="Kontrol Cihazları Ata" />
+  <string id="msg_assign_left_stick" src="Sol Çubuğu Ata" />
+  <string id="msg_assign_rear_touch_pad" src="Arka Dokunmatik Yüzeye Ata" />
+  <string id="0x4C8E569B" src="Arka dokunmatik yüzeyin dört bölgesini, PlayStation® sisteminin kontrol cihazındaki L1/R1/L2/R2/L3/R3 düğmeleriyle aynı şekilde kullanabilirsiniz.&#xA;Düğme olarak kullanmak istediğiniz bir bölge seçin." />
+  <string id="0x01C0F9D7" src="Dokunmatik ekranın dört köşesini, PlayStation® sisteminin kontrol cihazındaki düğmelerle aynı şekilde kullanabilirsiniz.&#xA;Düğme olarak kullanmak istediğiniz bir köşe seçin." />
+  <string id="0xD0ADBD4F" src="Dokunmatik Ekrana Ata" />
+  <string id="0x4E12E3E6" src="Dokunmatik ekranın dört köşesini, PSP™ sistemindeki düğmelerle aynı şekilde kullanabilirsiniz.&#xA;Düğme olarak kullanmak istediğiniz bir köşe seçin." />
+  <string id="msg_bilinear_filtering" src="Çift Doğrusal Filtreleme" />
+  <string id="msg_camera" src="Kamera" />
+  <string id="0x1FC6848D" src="Temizle" />
+  <string id="msg_color_space_psp" src="Renk Uzayı (PSP™ Sistemi)" />
+  <string id="msg_controller_settings" src="Kontrol Cihazı Ayarları" />
+  <string id="0xE64A01AB" src="Bu sistemin düğmelerini, PlayStation® sisteminin kontrol cihazının düğmeleri gibi kullanabilirsiniz. Arka dokunmatik yüzeyi L2/R2/L3/R3 düğmelerinin yerine de kullanabilirsiniz." />
+  <string id="0xC8DE6122" src="Kontrol Cihazı %1" />
+  <string id="msg_copying_saved_data" src="セーブデータをコピー中です..." />
+  <string id="msg_custom" src="Özel" />
+  <string id="0x2BD67D6B" src="PSP™Game yazılımının oluşturduğu şarkılar, görüntüler veya videolar, tüm PSP™Game yazılımlarının verileri olarak hafıza kartına kaydedilir. Bu ayarı etkinleştirirseniz, tüm bu içerikler bir PSP™Game yazılımını her başlatmanızda silinir.&#xA;* [Müzik], [Fotoğraflar] ve [Videolar] altında kayıtlı şarkılar, görüntüler ve videolar silinmez." />
+  <string id="msg_delete_pspgame_stored_content" src="PSP™Game'de Kayıtlı İçeriği Sil" />
+  <string id="0xEFD60057" src="Bu kayıtlı veriler silinecek." />
+  <string id="msg_digital_mode" src="Dijital Mod" />
+  <string id="msg_disc_load_speed" src="Disk Yükleme Hızı" />
+  <string id="0xFC100BE4" src="Bazı oyunlarda bu özelliğin etkisini görmek zor olabilir ya da hızlı disk yükleme desteklenmeyebilir. Bu durumda [Normal] seçeneğini belirleyin." />
+  <string id="msg_do_not_use" src="Kullanma" />
+  <string id="0x73F8B20B" src="Bu kayıtlı veri silinemedi." />
+  <string id="0x20932BA7" src="Bu kayıtlı veriler içe aktarılamadı." />
+  <string id="0xC1DD3600" src="Hafıza kartına erişilemiyor." />
+  <string id="0x073B4655" src="Ebeveyn kontrolleri nedeniyle bu uygulamanın kullanımına izin verilmiyor." />
+  <string id="0x832192AF" src="Sanal Memory Card'da boş blok yok." />
+  <string id="0x70DF988C" src="Sanal Memory Card bozuk." />
+  <string id="0x18FFFC08" src="Sanal Memory Card'a erişilemiyor." />
+  <string id="msg_fast" src="Hızlı" />
+  <string id="msg_front" src="Ön" />
+  <string id="msg_full" src="Tam" />
+  <string id="msg_hint" src="İpucu" />
+  <string id="0x46394767" src="PlayStation® formatındaki yazılımı oynatırken PS düğmesini basılı tutarsanız, bir hızlı menü görüntülenir ve [Ayarlar] seçeneğini değiştirebilirsiniz." />
+  <string id="0xAE65C7CD" src="PSP™Game yazılımını oynatırken PS düğmesini basılı tutarsanız, bir hızlı menü görüntülenir ve [Ayarlar] seçeneğini değiştirebilirsiniz." />
+  <string id="0x6DA73638" src="İçe Aktar" />
+  <string id="msg_keep_proportions" src="Oranları Koru" />
+  <string id="0xE7C17E0B" src="Memory Card Yardımcı Programı" />
+  <string id="0xD65F6E3D" src="Bu Memory Card şu anda %1. yuvada." />
+  <string id="msg_normal" src="Normal" />
+  <string id="0xF35D0E8D" src="Sol çubuğa atanan düğmeler analog modda devre dışı bırakılır." />
+  <string id="0xDD63221B" src="Sol ve sağ çubuğa atanan düğmeler analog modda devre dışı bırakılır." />
+  <string id="msg_nrml" src="Normal" />
+  <string id="msg_original" src="Orijinal" />
+  <string id="msg_other_settings" src="Diğer Ayarlar" />
+  <string id="msg_plus1" src="+1" />
+  <string id="msg_plus2" src="+2" />
+  <string id="0xD50604BC" src="この設定は、PSボタンを押し続けてクイックメニューを表示し、[Ayarlar] &gt; [Memory Card Yardımcı Programı]であとで変更できます。" />
+  <string id="0xCE4DEDE8" src="差込口1をメモリーカードからPocketStation™に変更しますか？&#xA;&#xA;PocketStation™に変更すると、以下のことができます。" />
+  <string id="0x00631A41" src="PlayStation®とPocketStation™でデータをやり取りする。" />
+  <string id="0x14227099" src="ゲームをPocketStation™にダウンロードする。" />
+  <string id="0x5D3813FE" src="PocketStation™をメモリーカードとして使う。" />
+  <string id="0x006A5F82" src="差込口1をメモリーカードからPocketStation™に変更しました。&#xA;&#xA;差込口1のメモリーカードのセーブデータをPocketStation™にコピーしますか？&#xA;&#xA;セーブデータのコピーはあとでもできます。PSボタンを押し続けてクイックメニューを表示し、[設定] &gt; [メモリーカード管理]を選んでください。" />
+  <string id="0x3BEB9104" src="PocketStation™を並べて表示する" />
+  <string id="0xC3426E99" src="いいえ" />
+  <string id="0x16FE7B5E" src="差込口1のPocketStation™です。" />
+  <string id="0xDC5D73BA" src="メモリーカードに変更する" />
+  <string id="0x0B8E9ABD" src="PocketStation™に変更する" />
+  <string id="0xB3756864" src="はい" />
+  <string id="msg_pocketstation" src="PocketStation™" />
+  <string id="msg_rear" src="Arka" />
+  <string id="msg_reset_game" src="Oyunu Sıfırla" />
+  <string id="0x39539A5B" src="Oyun sıfırlanacak." />
+  <string id="0xE09DA907" src="Geçerli oyun sıfırlanacak ve Disk %1 başlatılacak." />
+  <string id="msg_right_stick" src="Sağ Çubuk" />
+  <string id="0xA797D183" src="Bu ekran görüntüsünü hafıza kartına kaydetmek istiyor musunuz?" />
+  <string id="msg_saving_pls_wait" src="Kaydediliyor...&#xA;Lütfen bekleyin." />
+  <string id="msg_screen_mode" src="Ekran Modu" />
+  <string id="msg_screenshot" src="Ekran Görüntüsü" />
+  <string id="msg_select_button" src="Düğme seçin." />
+  <string id="0x2BB38947" src="Geçerli disk, Disk %1.&#xA;Oyun sıfırlandıktan sonra kullanmak istediğiniz diski seçin." />
+  <string id="0x2D5D9886" src="Geçerli disk, Disk %1.&#xA;Geçiş yapmak istediğiniz diski seçin." />
+  <string id="0x745920F7" src="%1 numaralı diske geçilecek.&#xA;Oyun disk geçişi yapmanızı istemediyse, oyuna devam edemeyebilirsiniz.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_settings" src="Ayarlar" />
+  <string id="0x9918811E" src="Standart" />
+  <string id="msg_switch_discs" src="Disk Geçişi Yap" />
+  <string id="0xC9FBAEA6" src="Disk geçişi yapılamıyor.&#xA;Oyun disk geçişi yapmanızı istemedi. Oyunu farklı bir diskte başlatmak için [Oyunu Sıfırla] seçeneğini belirleyin." />
+  <string id="0xDC48BDF1" src="Disk geçişi yapılamıyor.&#xA;Oyunu farklı bir diskte başlatmak için [Oyunu Sıfırla] seçeneğini belirleyin." />
+  <string id="0xBA0FB414" src="Modu Değiştir" />
+  <string id="msg_this_saveddata_overwrite_conf" src="Bu kayıtlı verilerin üzerine yazmak istiyor musunuz?" />
+  <string id="msg_volume_adjustment" src="Ses Ayarı" />
+  <string id="msg_zoom" src="Yakınlaştırma" />
+  <string id="0xBA385291" src="-" />
+  <string id="0x46C3F08C" src="" />
+  <string id="0x94E12371" src="" />
+  <string id="0xAE839285" src="" />
+  <string id="0x13C6DBDA" src=" " />
+  <string id="0x035E6E92" src="&#xA;" />
+  <string id="0x6B46F095" src=" " />
+  <string id="0x63E6BB15" src=" " />
+  <string id="0xE605C570" src="-" />
+  <string id="0x4B17F812" src="" />
+  <string id="0xAD402B43" src="" />
+  <string id="0x147AEFFB" src="" />
+  <string id="0xF48E0C1E" src="" />
+  <string id="0x07F40832" src="" />
+  <string id="0xDAE47455" src="" />
+  <string id="0x1D92234A" src="" />
+  <string id="0x1DB888B8" src="" />
+  <string id="0xF67ACA92" src="" />
+  <string id="0x74FB776D" src="" />
+  <string id="0xB8025C4F" src="" />
+  <string id="0x67EBEDB8" src="" />
+  <string id="0xDC2628F1" src="" />
+  <string id="0xBB46EE36" src="" />
+  <string id="0xD67F4B27" src="" />
+  <string id="0x2C0A39D3" src="" />
+  <string id="0xC7FAD127" src="" />
+  <string id="0x209E586F" src="" />
+  <string id="0xAD86EA1C" src="" />
+  <string id="0xA394A863" src="" />
+  <string id="0xEB5AD064" src="" />
+  <string id="0xB2161CF7" src="" />
+  <string id="0x45C0565B" src="" />
+  <string id="0x0A3AD465" src="" />
+  <string id="0xC6143009" src="" />
+  <string id="0xDE77A9AC" src="" />
+  <string id="0xE691B4BE" src="" />
+  <string id="0x9A537BAA" src="" />
+  <string id="0xC82DCC1A" src="" />
+  <string id="0xF0D12EE2" src="" />
+  <string id="0xBE7E0B43" src="-" />
+  <string id="0xB4F2BB7C" src=":" />
+  <string id="0xB7BCDBE6" src="" />
+  <string id="0x90AB32AC" src="Pocket Station" />
+  <string id="0xA958E04E" src="PS画面に戻る" />
+  <string id="0x6293972C" src="" />
+</stringset>

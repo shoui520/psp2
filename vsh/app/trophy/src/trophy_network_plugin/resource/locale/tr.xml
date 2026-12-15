@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_compare_trophies" src="Kupaları Karşılaştır" />
+  <string id="msg_compare_trophies_info" src="Kupalarınızı diğer oyuncuların kupalarıyla karşılaştırabilirsiniz.&#xA;Kupaları karşılaştırmak için [Arkadaşlar] ya da [Paylaşılan Oyun Geçmişi] alanlarından bir oyuncu seçin." />
+  <string id="0x3049C89F" src="Sunucuya bağlanılamadı.&#xA;Bu sistemde kayıtlı kupa bilgisi görüntülenecek. Sistemde kaydedilebilecek kupa bilgisi sınırlıdır. Sunucu ile düzenli olarak senkronize etmeniz önerilir." />
+  <string id="msg_connect_to_network" src="Ağa Bağlan" />
+  <string id="msg_details" src="Ayrıntılı Bilgi" />
+  <string id="msg_do_not_compare" src="Karşılaştırma" />
+  <string id="msg_earned" src="Kazanıldığı Tarih" />
+  <string id="0xBC2AEDB6" src="Kazanıldığı Tarih (%1)" />
+  <string id="0x2B35BA50" src="Bu özelliği kullanmak için bir ağa bağlanmanız gerekir." />
+  <string id="msg_format" src="Format" />
+  <string id="msg_friends" src="Arkadaşlar" />
+  <string id="msg_hint" src="İpucu" />
+  <string id="msg_name" src="Ad" />
+  <string id="0x6B60E9D1" src="Kupa yok.&#xA;Kupa özelliğini destekleyen bir uygulamayı kullanarak kupa kazanabilirsiniz." />
+  <string id="msg_not_earned" src="Kazanılmadı" />
+  <string id="msg_original" src="Orijinal" />
+  <string id="msg_privacy_settings" src="Gizlilik Ayarları" />
+  <string id="msg_rarity" src="Enderlik" />
+  <string id="msg_refresh_vb" src="Yenile" />
+  <string id="msg_shared_play_history" src="Paylaşılan Oyun Geçmişi" />
+  <string id="0x894CC4FE" src="Bu Oyunun Kupalarını Göster" />
+  <string id="0xF0FA389F" src="Bu seçeneği açık olarak ayarlarsanız, bu uygulamadaki kupalarınız ayarladığınız oyuncu grubu tarafından görülebilir.&#xA;Giriş ekranına gidip [Ayarlar] &gt; [PlayStation™Network] &gt; [Gizlilik Ayarları] seçeneklerini belirleyerek bu grubu ayarlayabilirsiniz." />
+  <string id="msg_sort" src="Sırala" />
+  <string id="0xFE3B7B44" src="Kupa bilgisi sunucu ile senkronize ediliyor..." />
+  <string id="msg_trophies" src="Kupalar" />
+  <string id="msg_trophy_grade" src="Derece" />
+  <string id="msg_trophy_progress" src="İlerleme" />
+  <string id="0xC28A6974" src="İlerleme (%1)" />
+  <string id="0xFDF2F069" src="Aşırı Ender" />
+  <string id="0xB7122621" src="Çok Ender" />
+  <string id="0x53BDEA68" src="Ender" />
+  <string id="0x6A401E17" src="Yaygın" />
+  <string id="msg_updated" src="Güncelleme Tarihi" />
+  <string id="msg_value_none" src="-" />
+</stringset>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_update_file_download" src="下载应用程序的升级文件" />
+  <string id="msg_download_system_updatefile" src="下载系统软件的升级文件" />
+  <string id="msg_email" src="Email" />
+  <string id="msg_messages" src="信息" />
+  <string id="msg_refresh_livearea" src="更新LiveArea™" />
+  <string id="msg_system_update" src="系统升级" />
+  <string id="msg_update_online_status" src="更新PlayStation™Network的在线状态" />
+</stringset>

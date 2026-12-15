@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Ajuda" />
+  <string id="0x06E91980" src="Jogadores com ID online não compartilhada." />
+  <string id="0xF94F303E" src="Ponto de &quot;!&quot;" />
+  <string id="msg_near_game_icon" src="Ícone do jogo" />
+  <string id="0x7621E389" src="Ícone de produtos" />
+  <string id="msg_near_heart_mark" src="Sinal de coração" />
+  <string id="0x3E2E7D86" src="Usuários que não compartilharam a ID online." />
+  <string id="0x8E508330" src="Exibido ao lado dos jogos que você descobriu pela primeira vez." />
+  <string id="0x8C7F9F1E" src="Exibido ao lado dos produtos que você descobriu pela primeira vez." />
+  <string id="0x79CB3FA4" src="Toque para exibir a tela Voz dos Jogadores." />
+  <string id="0x6191C5C1" src="Exibido ao lado dos jogos com classificação de emoção alta." />
+  <string id="0xE17E1C81" src="Toque para exibir a tela Quadro Local." />
+  <string id="0x334C0846" src="Toque para ver uma lista de jogos jogados recentemente." />
+  <string id="0xC8B9D48E" src="Permite que você veja usuários  do &quot;near&quot; e produtos próximos." />
+  <string id="0x4E1BE289" src="Exibido ao lado dos jogos cujo número de jogadores aumentou muito." />
+  <string id="0xC6696A9F" src="Toque para ver uma lista dos jogos que você jogou mais recentemente." />
+  <string id="0x9811BF6D" src="Se escolher não compartilhar sua ID Online, você não poderá ver informações sobre outras pessoas no Radar do Passeando.&#xA;Também não poderá descobrir produtos." />
+  <string id="msg_near_local_chart_button" src="Botão Quadro Local" />
+  <string id="0x666FBEF1" src="Jogadores com ID online compartilhada" />
+  <string id="0x33D08FCA" src="Radar do Passeando" />
+  <string id="0x243F4F8D" src="Sinal para cima" />
+  <string id="0x96EDB0AE" src="Você" />
+  <string id="0x9BC2C343" src="Você (quando escolhe não compart. a ID Online)" />
+</stringset>

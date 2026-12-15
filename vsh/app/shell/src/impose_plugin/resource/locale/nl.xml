@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_button_assign_enable" src="Aangepaste toetstoewijzingen inschakelen" />
+  <string id="msg_acc_invert_colors" src="Kleuren omkeren" />
+  <string id="msg_accessibility" src="Toegankelijkheid" />
+  <string id="msg_airplanemode" src="Vliegtuigmodus" />
+  <string id="0x417EA976" src="De PS Vita-kaart is verwijdert. De applicatie wordt gesloten.&#xA;Als je de PS Vita-kaart verwijdert terwijl je een applicatie op de kaart gebruikt, kan data die gerelateerd zijn aan de applicatie beschadigd raken." />
+  <string id="msg_brightness" src="Helderheid" />
+  <string id="msg_bt" src="Bluetooth®-functie" />
+  <string id="0xA17CA3E1" src="Je kunt de duur verhogen die je kind vandaag met dit systeem speelt." />
+  <string id="msg_chat_prioritize_party" src="Prioriteren chataudio voor [Party]" />
+  <string id="msg_chat_prioritize_party_info" src="Als je deze instelling inschakelt, dan wordt chataudio in games uitgeschakeld wanneer je de chatfunctie gebruikt in bepaalde applicaties zoals [Party]." />
+  <string id="msg_controller_number" src="Controllernummer" />
+  <string id="msg_disable_microphone" src="Microfoon uitschakelen" />
+  <string id="msg_enable_vibration" src="Trillen inschakelen" />
+  <string id="msg_enter" src="Bevestigen" />
+  <string id="0x2F35EFB3" src="Er is een fout opgetreden.&#xA;Dit systeem wordt uitgeschakeld." />
+  <string id="msg_error_play_song_close_party_application" src="Om nummers af te kunnen spelen moet je eerst de applicatie [Party] sluiten." />
+  <string id="msg_error_save_content_db_over" src="Je kunt niet meer content-items opslaan in [%1]." />
+  <string id="msg_error_screenshot_prohibited" src="Je kunt geen screenshot nemen van dit scherm." />
+  <string id="0x4FD0C3A8" src="Om deze bewerking uit te voeren wordt het schermtoetsenbord gesloten.&#xA;Wil je doorgaan?" />
+  <string id="msg_master_volume" src="Master-volume" />
+  <string id="msg_mc_full" src="Er is onvoldoende vrije ruimte op de geheugenkaart." />
+  <string id="0x12C27FEB" src="Om de geheugenkaart te gebruiken, moet je dit systeem opnieuw starten.&#xA;Niet-opgeslagen wijzigingen in een applicatie zullen verloren gaan.&#xA;Wil je nu opnieuw starten?" />
+  <string id="0xB2D21358" src="De geheugenkaart is verwijderd.&#xA;Verwijder de geheugenkaart niet terwijl dit systeem in gebruik is. Als je dat doet, kunnen de data beschadigd raken.&#xA;&#xA;Dit systeem wordt opnieuw gestart." />
+  <string id="msg_mobile_network" src="Mobiel netwerk" />
+  <string id="msg_move_vb" src="Verplaatsen" />
+  <string id="msg_music" src="Muziek" />
+  <string id="msg_network" src="Netwerk" />
+  <string id="msg_network_feature_suspended_short" src="Netwerkfuncties voor deze applicatie zijn tijdelijk niet beschikbaar." />
+  <string id="msg_no_song" src="Er zijn geen nummers." />
+  <string id="0xE6D0BF6E" src="Met deze applicatie kun je de speelduur van je kind beperken en bepalen welke functies van dit systeem je kind kan gebruiken." />
+  <string id="0x8E1028D4" src="Wijzigen voor vandaag" />
+  <string id="msg_photos" src="Foto's" />
+  <string id="0x7F70126C" src="Je kunt vandaag niet meer op dit systeem spelen." />
+  <string id="0x3C9C49A1" src="Je kunt vandaag niet op dit systeem spelen." />
+  <string id="msg_power" src="Stroom" />
+  <string id="msg_power_off" src="Uitschakelen" />
+  <string id="msg_rear_touch_pad" src="Achter-touchpad" />
+  <string id="0x142EC76A" src="Je resterende speelduur vandaag" />
+  <string id="msg_saving_pls_wait" src="Bezig met opslaan...&#xA;Een ogenblik geduld." />
+  <string id="msg_screenshot_no_mc" src="Je hebt een geheugenkaart nodig om een screenshot te nemen." />
+  <string id="msg_settings" src="Instellingen" />
+  <string id="msg_song_paused" src="Het nummer is gepauzeerd." />
+  <string id="msg_standby" src="Stand-by" />
+  <string id="0x1CFA3ECA" src="Je kunt gedurende %1 minuten niet meer op dit systeem spelen." />
+  <string id="0x81BCB60A" src="[AVLS] is ingeschakeld." />
+  <string id="msg_to_parent" src="Voor ouders of voogd:" />
+  <string id="msg_touchscreen" src="Touchscreen" />
+  <string id="0xEFE71A68" src="Beide" />
+  <string id="msg_unknown" src="Onbekend" />
+  <string id="msg_use_touch_pointer" src="Aanraakaanwijzer in games gebruiken" />
+  <string id="0x269D7709" src="Je kunt een draadloze controller gebruiken om aanraakbewerkingen te simuleren wanneer je PlayStation®Vita-formatteringssoftware en PlayStation®Mobile-formatteringssoftware speelt." />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

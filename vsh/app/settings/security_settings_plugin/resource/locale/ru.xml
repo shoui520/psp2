@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_change_passcode" src="Изменить секретный код" />
+  <string id="msg_pc_security" src="Безопасность" />
+  <string id="msg_require_passcode_unlock" src="Подтвердите секретный код при разблокировании" />
+  <string id="msg_screen_lock_passcode" src="Блокировка экрана" />
+</stringset>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_psn" src="PlayStation™Network Hakkında" />
+  <string id="0x93BF7876" src="PlayStation™Network, PlayStation® ürünleri sayesinde daha fazlasını edinmenizi sağlayan çevrimiçi bir hizmettir.&#xA;&#xA;Sony Entertainment Network hesabı oluşturup PlayStation™Network'e giriş yaparak hesap sahibi şu eylemleri gerçekleştirebilir:" />
+  <string id="0x4184C1B6" src="Diğer oyuncularla sohbet etmek ve mesajlaşmak" />
+  <string id="0xB0EDC2CF" src="Diğer oyuncularla Arkadaş olmak" />
+  <string id="0x3F6D80B4" src="Çevrimiçi oyunlar oynamak" />
+  <string id="0x05716C91" src="PlayStation®Store'da alışveriş yapmak" />
+  <string id="0x9BF6078B" src="Çocuğunuzun hesabı (alt hesap) için alışverişe yönelik aylık harcama limiti belirleyebilir ve sohbet özelliklerinin kullanımını sınırlayabilirsiniz." />
+  <string id="msg_about_ratings_pc" src="Puanlamalar ve Ebeveyn Kontrolleri" />
+  <string id="0x165FC81E" src="Seviye %1: %2 Yaş ve Üstü" />
+  <string id="0xE2C12B9A" src="Görüntülenen yaşlar, yalnızca tahminidir. Ayarı, çoğunuza uygun bir seviye ile değiştirin." />
+  <string id="msg_back" src="Geri" />
+  <string id="0x92B38D91" src="Bu uygulama, İnternet sitelerinin görüntülenmesi içindir." />
+  <string id="0xFAC97F49" src="Çocuğunuzun bu sistemde oyun oynayabileceği süreyi bugün için uzatabilir ya da kısaltabilirsiniz." />
+  <string id="msg_change_passcode" src="Geçiş Kodunu Değiştir" />
+  <string id="0xD9C87BDD" src="Sistem, değişiklikleri ayarlarınıza uygulamak için kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_do_not_restrict" src="Sınırlama" />
+  <string id="0xFBFD1826" src="Bu uygulama, e-posta hesabınızı kullanarak e-postaları görüntülemeniz, göndermeniz ve almanız içindir." />
+  <string id="0xC4661A3B" src="http://doc.dl.playstation.net/doc/legal/" />
+  <string id="msg_features" src="Özellikler" />
+  <string id="0x8FEEBD4B" src="Güne göre Sınırla" />
+  <string id="msg_friday_cap" src="Cuma" />
+  <string id="msg_games" src="Oyunlar" />
+  <string id="msg_hint" src="İpucu" />
+  <string id="msg_hours" src="Saat" />
+  <string id="msg_level_variable" src="Seviye %1" />
+  <string id="0x4AEAF53B" src="LiveArea™ ekranına geri dönmek için PS düğmesine basın." />
+  <string id="msg_location_data" src="Konum Verileri" />
+  <string id="msg_minutes" src="Dakika" />
+  <string id="msg_monday_cap" src="Pazartesi" />
+  <string id="msg_off" src="Kapalı" />
+  <string id="0x39CAF7B7" src="Gün Başına: En fazla %1" />
+  <string id="msg_parental_controls" src="Ebeveyn Kontrolleri" />
+  <string id="0x32400CCC" src="Engellendi" />
+  <string id="0x029D5E3F" src="Bu sistemin özelliklerinin kullanımını sınırlayın." />
+  <string id="0xD096DC8A" src="Şu derecelendirmelere sahip oyunlar oynanabilir." />
+  <string id="0xD2B0C909" src="Oyunların ve videoların kullanımını şu düzeye göre sınırlayın." />
+  <string id="0xE6D0BF6E" src="Bu uygulama ile çocuğunuzun oynama süresini ve bu sistemde kullanabileceği özellikleri sınırlayabilirsiniz." />
+  <string id="0xD043B4A2" src="Konum verileri GPS, Wi-Fi erişim noktaları ve mobil ağ baz istasyonlarından alınmakta olup, bazı uygulamalar tarafından farklı şekillerde kullanılır. Konum verilerinin kullanımını engellemezseniz, çocuğunuzun konumu başkaları tarafından tespit edilebilir." />
+  <string id="0xBC0B7FC3" src="Konum verileri Wi-Fi erişim noktalarından alınmakta olup bazı uygulamalar tarafından farklı şekillerde kullanılır. Konum verilerinin kullanımını engellemezseniz, çocuğunuzun konumu başkaları tarafından tespit edilebilir." />
+  <string id="0x803D03B1" src="Engellenmedi" />
+  <string id="0xB6D777DC" src="Sınırlanmadı" />
+  <string id="0x0E688EA2" src="Kısmen Engellendi" />
+  <string id="0x012FE234" src="Bu sistemde oyun oynanabilecek süreyi sınırlayın." />
+  <string id="0xD65B305D" src="Günle Sınırlı" />
+  <string id="0x8E1028D4" src="Bugün için Değiştir" />
+  <string id="0xC2BFDE31" src="Çocuğunuzun bu sistemde oyun oynayabileceği süreyi bugün için uzatabilir ya da kısaltabilirsiniz. Bu ayar, gece yarısına kadar geçerlidir." />
+  <string id="0x6C2BE848" src="* Çocuğunuzun zararlı web sitelerine erişmesini engellemek için bir güvenlik hizmetine abone olabilirsiniz." />
+  <string id="0xD13E80E5" src="Oyun Oynama Süresi" />
+  <string id="0xFD88A493" src="* Oyun oynama süresine, bu uygulamanın kullanıldığı veya sistem yazılımının güncellendiği süre dahil değildir." />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0xE7040418" src="Bu uygulama, oyun ve video gibi içeriklerin çevrimiçi alışverişine yöneliktir. Oyun demoları ve tanıtım videoları da ücretsiz olarak indirilebilir." />
+  <string id="msg_remaining_duration" src="Kalan Süre" />
+  <string id="0x142EC76A" src="Bugün Oynayabileceğiniz Kalan Süre" />
+  <string id="0x5B99501D" src="Günlük Toplam Süreyi Sınırla" />
+  <string id="msg_saturday_cap" src="Cumartesi" />
+  <string id="msg_sunday_cap" src="Pazar" />
+  <string id="msg_thursday_cap" src="Perşembe" />
+  <string id="msg_to_parent" src="Ebeveyne ya da Yasal Vasiye:" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_tuesday_cap" src="Salı" />
+  <string id="msg_users_guide" src="Kullanım Kılavuzu" />
+  <string id="msg_wednesday_cap" src="Çarşamba" />
+</stringset>

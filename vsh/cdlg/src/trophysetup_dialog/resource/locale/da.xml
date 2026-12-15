@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xC67DC466" src="Kunne ikke forberede programmet til at starte." />
+  <string id="msg_mc_full" src="Der er ikke nok ledig plads på hukommelseskortet." />
+  <string id="msg_preparing_start_application" src="Forbereder start af programmet..." />
+  <string id="0x4B303AAB" src="Der er ikke nok plads til at gemme trophy-informationer.&#xA;Trophy-information for følgende program vil blive slettet. Ønsker du at fortsætte?" />
+  <string id="0xC667793A" src="* Disse trophy-informationer er ikke gemt på serveren." />
+</stringset>

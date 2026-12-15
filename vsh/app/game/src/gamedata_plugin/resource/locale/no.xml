@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_addondata" src="Tilleggsdata" />
+  <string id="0x05866819" src="En annen spillers tilleggsdata" />
+  <string id="0xB963894F" src="Tilleggsdata (PSP™)" />
+  <string id="0x10B4CDEE" src="Tilleggsdata (PS Vita)" />
+  <string id="msg_applications" src="Programmer" />
+  <string id="msg_applications_ps" src="Programmer (PlayStation®)" />
+  <string id="0xA1BABE73" src="Programmer (PlayStation®Mobile)" />
+  <string id="msg_applications_psp_other" src="Programmer (PSP™/annet)" />
+  <string id="0x727A2558" src="Programmer (PS Vita)" />
+  <string id="msg_auto_upload" src="Automatisk opplasting av lagrede data" />
+  <string id="0x22CB7A83" src="For å slå på [Automatisk opplasting av lagrede data] for dette minnekortet, må du laste opp de lagrede dataene til online lagring nå." />
+  <string id="msg_bg_copy_fail_copy_continue" src="Kan ikke kopiere i bakgrunnen nå." />
+  <string id="msg_bg_copy_start" src="Kopiering vil bli utført i bakgrunnen." />
+  <string id="msg_cancel_content_download_conf" src="Vil du avbryte nedlastingen?" />
+  <string id="msg_cancel_copy_conf" src="Vil du avbryte kopieringen?" />
+  <string id="msg_cancel_delete_conf" src="Vil du avbryte slettingen?" />
+  <string id="0x5CC9B98E" src="Nedlasting av programoppdateringsfilen er blitt avbrutt.&#xA;Du kan oppdatere dette programmet ved å kopiere det fra PS3™-systemet på nytt." />
+  <string id="0xD6F884FE" src="Hvis du avbryter nedlastingen av programmets oppdateringsfil, vil kopiering av innholdselementer bli avbrutt.&#xA;Vil du fortsette?" />
+  <string id="msg_checking" src="Sjekker..." />
+  <string id="msg_clear_all" src="Slett alle" />
+  <string id="msg_close_following_application" src="Følgende program vil lukkes." />
+  <string id="0xDB90F695" src="De valgte programmene og alle de tilknyttede dataene, inkludert lagrede data, vil bli slettet.&#xA;Programmene på PS Vita-kort vil imidletid ikke bli slettet." />
+  <string id="0x11126D51" src="De valgte programmene og all relatert data vil bli slettet." />
+  <string id="0xC61971D6" src="テレビ録画保存領域も削除します。" />
+  <string id="0x9545EFCD" src="Kunne ikke koble til online lagring.&#xA;Informasjonen som er lagret på dette systemet, vil bli vist." />
+  <string id="msg_connect_ps3_pc" src="Du må koble til et PS3™-system eller en PC." />
+  <string id="0xEAC623C8" src="Dette systemet er tilkoblet ved bruk av et mobilnettverk.&#xA;Hvis du skal overføre store mengder innhold, anbefales det at du bruker Wi-Fi." />
+  <string id="0x11855B63" src="Du kan kun kopiere programmer som eies av din konto." />
+  <string id="0x4AC0E11A" src="Det er ikke plass på hjem-skjermen for å kopiere dette innholdet. Frigjør plass på hjem-skjermen, og prøv deretter å kopiere det på nytt." />
+  <string id="msg_copy_in_background" src="Kopier i bakgrunnen" />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="0xFA5A0133" src="De valgte innholdselementene vil bli kopiert til online lagring." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="De valgte innholdselementene vil bli kopiert til PC-en." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="De valgte innholdselementene vil bli kopiert til PS3™-systemet." />
+  <string id="0x1E07F787" src="De valgte innholdselementene vil bli kopiert til dette systemet." />
+  <string id="0xF3355ADD" src="De valgte innholdselementene vil bli kopiert til dette systemet.&#xA;Hvis det foreligger nyere versjoner av noen programmer, vil oppdateringsfiler bli lastet ned.&#xA;Kildeinnholdselementene som er lagret på PS3™-systemet, vil bli slettet.&#xA;Vil du fortsette?" />
+  <string id="msg_copying" src="Kopierer..." />
+  <string id="msg_corrupted_file" src="Korrupt fil" />
+  <string id="0x75D2699D" src="De valgte tilleggsdataelementene vil bli slettet." />
+  <string id="0x386419E9" src="De valgte lagrede dataelementene vil bli slettet." />
+  <string id="msg_delete_selected_items_conf" src="De valgte innholdselementene vil bli slettet." />
+  <string id="0x6E27AEA7" src="Vil du slette disse lagrede dataene?" />
+  <string id="msg_details" src="Detaljer" />
+  <string id="0xC3AB7F4D" src="Data som skal slettes:" />
+  <string id="0xB45C649E" src="Laster ned programoppdateringsfilen..." />
+  <string id="msg_eligible" src="Valgbar" />
+  <string id="0xCCA77B2E" src="Kunne ikke laste opp de følgende innholdselementene automatisk." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Batterinivået er lavt.&#xA;Det anbefales at du kobler til en AC-adapter og lader batteriet før du utfører denne operasjonen." />
+  <string id="0x93F3312B" src="Kunne ikke koble til operatørens nettsted.&#xA;Det kan hende at fornyelsesperioden din har utløpt og den forhåndsbetalte dataplanen din har blitt avbrutt. Hvis du vil ha flere detaljer, kan du se operatørens nettside ved å bruke en PC." />
+  <string id="0x312E0EA9" src="Kan ikke kopiere innholdselementer som ennå ikke har nådd startdatoen sin." />
+  <string id="msg_error_copy_content_prohibited" src="Kan ikke kopiere dette innholdet." />
+  <string id="msg_error_copy_file_readonly" src="Denne mappen er skrivebeskyttet." />
+  <string id="0xDA61CA71" src="Kunne ikke kopiere følgende innhold." />
+  <string id="msg_error_copy_some_content_items" src="Kunne ikke kopiere enkelte innholdselementer." />
+  <string id="0x1D8E791B" src="Kunne ikke kopiere.&#xA;Kontoen din har allerede %1 bærbare enheter som er aktivert for spillinnhold. For å kopiere dette innholdet, må du først deaktivere en av disse andre bærbare enhetene. Se brukerhåndboken for detaljer." />
+  <string id="0xFD01DE21" src="Filen er korrupt.&#xA;Last ned programmet eller tilleggsdata på nytt." />
+  <string id="0xD4FC9291" src="Kunne ikke slette visse tilleggsdataelementer." />
+  <string id="msg_error_delete_some_content_items" src="Kunne ikke slette enkelte innholdselementer." />
+  <string id="0xF8ADC321" src="Kunne ikke slette visse lagrede dataelementer." />
+  <string id="0x3C60BCA6" src="Denne enheten er for øyeblikket koblet til et annet PS Vita- eller PS TV-system.&#xA;Koble fra det andre PS Vita- eller PS TV-systemet, og prøv deretter på nytt." />
+  <string id="0x8782A8C7" src="Kunne ikke laste ned oppdateringsfilen for dette programmet." />
+  <string id="0x29A5C1C0" src="Du kan oppdatere dette programmet ved å kopiere det fra PS3™-systemet på nytt." />
+  <string id="0x87614938" src="Kunne ikke laste ned oppdateringsfilen for dette programmet.&#xA;Hvis du vil oppdatere dette programmet, må du opprette minst %1 ledig plass på minnekortet. Du kan oppdatere dette programmet ved å kopiere det fra PS3™-systemet på nytt." />
+  <string id="0x169D5E9A" src="Det er en grense for størrelsen på filer som kan lagres på det tilkoblede lagringsmediet." />
+  <string id="msg_error_history" src="Feilhistorikk" />
+  <string id="0xCD0A3775" src="Et ikon for samme program er allerede installert." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x8E675B5C" src="Det finnes ingen tilleggsdata." />
+  <string id="msg_error_no_saveddata" src="Det finnes ingen lagret data." />
+  <string id="0xE4F4362F" src="Det er ikke nok ledig plass i online lagring.&#xA;Minst %1 mer plass er nødvendig." />
+  <string id="0x0F5F3AC8" src="Kan ikke kopiere.&#xA;Maksimalt antall innholdselementer du kan lagre i online lagring, vil bli overskredet." />
+  <string id="msg_error_pc_full" src="Det er ikke nok ledig plass på PC-en." />
+  <string id="msg_error_pc_full_variable_freespace" src="Det er ikke nok ledig plass på PC-en.&#xA;Minst %1 mer plass er nødvendig." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Lagringsmedia på PC-en har blitt frakoblet." />
+  <string id="msg_error_ps3_full" src="Det er ikke nok ledig plass på PS3™-systemet." />
+  <string id="msg_error_ps3_full_variable_freespace" src="Det er ikke nok ledig plass på PS3™-systemet.&#xA;Minst %1 mer plass er nødvendig." />
+  <string id="0x362E6447" src="Kan ikke legge til flere enheter." />
+  <string id="0x8F30A2EE" src="Det samme programmet er på minnekortet." />
+  <string id="msg_error_same_application_nasne" src="The same application is on the nasne™ system." />
+  <string id="msg_error_same_application_pc" src="Det samme programmet er på PC-en." />
+  <string id="msg_error_same_application_ps3" src="Det samme programmet er på PS3™-systemet." />
+  <string id="0x5BD3BA98" src="Kunne ikke slå på [Automatisk opplasting av lagrede data] for enkelte lagrede data." />
+  <string id="msg_error_turned_off_auto_upload_mc" src="[Automatisk opplasting av lagrede data] ble slått av for dette minnekortet." />
+  <string id="0xBAABDEEE" src="Kunne ikke fullføre opplasting innen tidsbegrensningen." />
+  <string id="0x832192AF" src="Det finnes ingen ledige blokker på det virtuelle Memory Card kortet." />
+  <string id="0x70DF988C" src="Det virtuelle Memory Card kortet er skadet." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="En Wi-Fi-tilkobling er nødvendig for å laste opp innhold på %1 eller mer." />
+  <string id="msg_expire_variable" src="Utløper %1" />
+  <string id="msg_free_space" src="Ledig plass" />
+  <string id="0xB6A0A693" src="PS Vita-kort" />
+  <string id="msg_history_application_in_use" src="Programmet var i bruk." />
+  <string id="msg_history_online_storage_full" src="Det var ikke nok plass i online lagring." />
+  <string id="msg_ineligible" src="Ikke valgbar" />
+  <string id="msg_level_variable" src="Nivå %1" />
+  <string id="msg_location" src="Posisjon" />
+  <string id="0xF9149E84" src="Administrer innhold på minnekort" />
+  <string id="msg_mc" src="Minnekort" />
+  <string id="msg_mc_full" src="Det er ikke nok ledig plass på minnekortet." />
+  <string id="msg_mc_full_variable_freespace" src="Det er ikke nok ledig plass på minnekortet.&#xA;Minst %1 mer plass er nødvendig." />
+  <string id="msg_minutes_left_variable" src="%1 minutter gjenstår" />
+  <string id="msg_minutes_variable" src="%1 minutter" />
+  <string id="msg_name" src="Navn" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="0xE833E509" src="Programmet for disse tilleggsdataene er ikke installert på dette systemet." />
+  <string id="0x86A8C1AB" src="Det er ingen innholdselementer." />
+  <string id="0x98F0A155" src="Programmet for disse lagrede dataene er ikke installert eller PS Vita-kortet for dette programmet er ikke satt inn." />
+  <string id="msg_no_gc_this_application" src="PS Vita-kortet for dette programmet er ikke satt inn." />
+  <string id="msg_no_history" src="Det finnes ingen historikk." />
+  <string id="msg_no_time_limit" src="Ingen tidsgrense" />
+  <string id="0x543C30AF" src="Det er ikke opprettet et internt minnekort på PS3™-systemet.&#xA;Gå til [Spill] &gt; [Memory Card tjeneste] &gt; [Lag nytt internt Memory Card] og opprett deretter et internt minnekort på PS3™-systemet før du utfører denne funksjonen." />
+  <string id="0x68FC8DA9" src="Det er ikke opprettet et virtuelt minnekort på dette systemet.&#xA;Du må opprette et virtuelt minnekort på dette systemet før du utfører denne funksjonen. Start hvilken som helst programvare med PlayStation®-format på dette systemet for å opprette et virtuelt minnekort automatisk." />
+  <string id="msg_online_storage" src="Online lagring" />
+  <string id="msg_online_storage_over" src="Maksimalt antall innholdselementer du kan lagre i online lagring, vil bli overskredet." />
+  <string id="0xC1DA3604" src="De lagrede dataene på dette systemet er korrupt.&#xA;Vil du overskrive all data som er tilknyttet dette programmet, inkludert lagret data?" />
+  <string id="0x4646D6BE" src="De lagrede dataene på dette systemet er korrupt.&#xA;Vil du overskrive dette programmet og all data som er tilknyttet dette programmet, inkludert lagret data?" />
+  <string id="0x3CF18238" src="Vil du overskrive dette programmet og alle dets tilknyttede data?" />
+  <string id="0x03792579" src="Ønsker du å overskrive alle data tilknyttet dette programmet?" />
+  <string id="0xBE40B4E8" src="Vil du overskrive de lagrede dataene?" />
+  <string id="0xA73DD8A2" src="De lagrede dataene på dette systemet kan være korrupte.&#xA;Vil du overskrive med disse lagrede dataene?" />
+  <string id="msg_parental_controls" src="Foreldrekontroll" />
+  <string id="msg_pc" src="PC" />
+  <string id="0x3AB23104" src="PC → Dette systemet" />
+  <string id="0x75BC4D56" src="PS Vita-system" />
+  <string id="0x7A7A76A2" src="PS TV-system" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™-system" />
+  <string id="0x45FC6EF9" src="Programmer er lastet ned på PS3™ Systemet" />
+  <string id="0xD1B68A06" src="PS3™-system → Dette systemet" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/annet" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x26FCB046" src="Du må avslutte spillet du spiller for å gjøre dette." />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_remaining_time" src="Gjenværende tid" />
+  <string id="msg_saveddata" src="Lagrede data" />
+  <string id="msg_saveddata_copy_not_allowed" src="Kopiering av disse lagrede dataene er forbudt." />
+  <string id="msg_saveddata_other_player_owns" src="De lagrede dataene tilhører en annen spiller." />
+  <string id="0x194EE2E4" src="Lagret data (PlayStation®)" />
+  <string id="0xDD8CE5E8" src="Lagret data (PSP™/annet)" />
+  <string id="0x6E6F6984" src="Lagret data (PSP™/PlayStation®/annet)" />
+  <string id="0x69AA1E47" src="Lagret data (PS Vita)" />
+  <string id="0x961B23F2" src="* Disse lagrede data brukes i følgende programmer." />
+  <string id="0xAB1B87A7" src="Disse lagrede dataene brukes av de følgende programmene. Hvis du kopierer dem, vil de lagrede dataene for disse programmene bli overskrevet." />
+  <string id="msg_seconds_left_variable" src="%1 sekunder gjenstår" />
+  <string id="msg_size" src="Størrelse" />
+  <string id="msg_starts" src="Begynner" />
+  <string id="0xE44D3DA0" src="Starter %1" />
+  <string id="0xA67B438C" src="Programmer er kopiert fra PS Vita- eller PS TV-systemet" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="Dette systemet → PC" />
+  <string id="0x0AD0C22F" src="Dette systemet → PS3™-system" />
+  <string id="0x4DF49CA9" src="Dette innholdet er utløpt på dato, eller eieren av dette innholdet er en annen spiller." />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0x2CA92B34" src="Det kreves en Wi-Fi-tilkobling for å overføre innholdselementer som er større enn %1 om gangen." />
+  <string id="msg_trophy_earning" src="Trophy-oppnåing" />
+  <string id="msg_updated" src="Oppdatert" />
+  <string id="msg_uploaded" src="Lastet opp" />
+  <string id="msg_value_none" src="-" />
+  <string id="0x95E84DEB" src="%1 timer" />
+  <string id="msg_version" src="Versjon" />
+</stringset>

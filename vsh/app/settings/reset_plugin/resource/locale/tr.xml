@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Erişilebilirlik" />
+  <string id="msg_accessories" src="Cihazlar" />
+  <string id="msg_back" src="Geri" />
+  <string id="msg_clear_learning_dictionary" src="Öğrenen Sözlüğü Temizle" />
+  <string id="msg_clear_learning_dictionary_conf" src="Öğrenen sözlüğü temizlerseniz, bu sistemin siz yazdıkça otomatik olarak eklediği terimler silinir." />
+  <string id="msg_clear_vb" src="Temizle" />
+  <string id="msg_close_applications_conf" src="Sistem, kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_date_time" src="Tarih &amp; Saat" />
+  <string id="0xE42FC6C5" src="Devre dışı bırakma tamamlandı." />
+  <string id="msg_error_clear_learning_dictionary" src="Öğrenen sözlük temizlenemedi." />
+  <string id="msg_error_format" src="Biçimlendirilemedi." />
+  <string id="0xD74FBAA8" src="Biçimlendirilemedi.&#xA;Sistem yeniden başlatılacak." />
+  <string id="msg_error_no_mc" src="Hafıza kartı takılı değil." />
+  <string id="msg_error_restore" src="Geri yüklenemedi." />
+  <string id="msg_format_mc" src="Hafıza Kartını Biçimlendir" />
+  <string id="0xBFC9F606" src="Hafıza kartındaki tüm veriler silinecek.&#xA;Devam etmek istediğinizden emin misiniz?" />
+  <string id="0x5246DD9E" src="Hafıza kartını biçimlendirirseniz, hafıza kartındaki tüm veriler silinir." />
+  <string id="msg_format_restore" src="Biçimlendir" />
+  <string id="msg_format_vb" src="Biçimlendir" />
+  <string id="0xDBCD0C43" src="Biçimlendirme tamamlandı.&#xA;Sistem yeniden başlatılacak." />
+  <string id="0xA5B3C266" src="Biçimlendiriliyor...&#xA;Hafıza kartını çıkarmayın ya da sistemi kapatmayın." />
+  <string id="msg_home_screen" src="Giriş Ekranı" />
+  <string id="msg_internal_memory_card" src="Dahili Hafıza Kartı" />
+  <string id="msg_language" src="Dil" />
+  <string id="msg_learning_dictionary_cleared" src="Öğrenen sözlük temizlendi." />
+  <string id="msg_location_data" src="Konum Verileri" />
+  <string id="msg_network" src="Ağ" />
+  <string id="msg_next" src="İleri" />
+  <string id="msg_notifications" src="Bildirimler" />
+  <string id="msg_parental_controls" src="Ebeveyn Kontrolleri" />
+  <string id="msg_pc_security" src="Güvenlik" />
+  <string id="msg_power_saving_settings" src="Güç Tasarrufu Ayarları" />
+  <string id="0x796596DB" src="Çıkarılabilir Hafıza Kartı" />
+  <string id="msg_restart_system" src="Sistem yeniden başlatılacak." />
+  <string id="msg_restore_settings" src="Ayarları Geri Yükle" />
+  <string id="msg_restore_settings_conf" src="Ayarlar varsayılan değerlerine geri döndürülecek.&#xA;Devam etmek istediğinizden emin misiniz?" />
+  <string id="msg_restore_settings_info" src="Ayarları geri yüklerseniz, aşağıdaki ayarlar varsayılan değerlerine geri döndürülür." />
+  <string id="msg_restore_system" src="Sistemi Geri Yükle" />
+  <string id="msg_restore_system_conf" src="Ayarlar, varsayılan ayarlarına geri yüklenecek ve sistem depolama alanındaki tüm veriler silinecek.&#xA;Devam etmek istediğinizden emin misiniz?" />
+  <string id="0x36194D69" src="Bu sistem bir Sony Entertainment Network hesabı ile etkinleştirildi. Sistemi geri yüklerseniz, daha sonra devre dışı bırakamazsınız.&#xA;&#xA;Geri yüklemeden önce sistemi devre dışı bırakmak istiyor musunuz?" />
+  <string id="msg_restore_system_info" src="Bu sistemi geri yüklerseniz, ayarlarınız varsayılan değerlerine geri yüklenir ve sistem depolama alanındaki tüm veriler silinir." />
+  <string id="msg_restore_vb" src="Geri Yükle" />
+  <string id="0x635CAC6F" src="Geri yükleme tamamlandı.&#xA;Ayrıca hafıza kartını biçimlendirmek istiyor musunuz?" />
+  <string id="msg_restored_restart_system" src="Geri yükleme tamamlandı.&#xA;Sistem yeniden başlatılacak." />
+  <string id="msg_restoring_notice" src="Geri yükleniyor...&#xA;Sistemi kapatmayın." />
+  <string id="msg_sound_display" src="Ses &amp; Görüntü" />
+  <string id="msg_start_screen" src="Başlangıç Ekranı" />
+  <string id="msg_system" src="Sistem" />
+  <string id="msg_theme_background" src="Tema &amp; Arkaplan" />
+</stringset>

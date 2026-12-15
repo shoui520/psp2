@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Accept" />
+  <string id="0x92D8479C" src="A new version of the application is available." />
+  <string id="msg_back" src="Back" />
+  <string id="0x341316A3" src="The battery level is low.&#xA;Connect the AC adaptor and then wait for the battery to charge.&#xA;&#xA;The update will start automatically when the charge level is high enough to perform the update." />
+  <string id="msg_cancel_update_conf" src="Do you want to cancel the update?" />
+  <string id="msg_cancel_update_conf_next_time" src="Do you want to cancel the update?&#xA;If you cancel, the next time you update, the system will start downloading from this point." />
+  <string id="msg_close_applications_conf" src="The system will close all applications in use.&#xA;Do you want to continue?" />
+  <string id="msg_connect_pc_internet" src="Connect the PC to the Internet." />
+  <string id="0xBBBB4C20" src="Connect the PS3™ system to the Internet." />
+  <string id="0xF596DFBC" src="Connect this system to a PC using a USB cable." />
+  <string id="msg_connect_system_ps3_usb" src="Connect this system to a PS3™ system using a USB cable." />
+  <string id="0xC3906886" src="This system is connected using a mobile network.&#xA;For downloading large content, it is recommended that you use Wi-Fi." />
+  <string id="msg_copying_updatefile" src="Copying...&#xA;After copying is complete, this system will restart automatically and install the new system software." />
+  <string id="msg_detailed_information_sce_site" src="For details, visit the Sony Interactive Entertainment website for your region." />
+  <string id="msg_downloading_updatefile" src="Downloading...&#xA;After the download is complete, this system will restart automatically and then install the new system software." />
+  <string id="0xC7E36C83" src="The battery level is low.&#xA;You must connect the AC adaptor and charge the battery before performing the update." />
+  <string id="0x33045A31" src="A file on the PS Vita card is corrupt." />
+  <string id="0x97F5C722" src="Cannot access the PS Vita card." />
+  <string id="0xF1032ABE" src="The PS Vita card is not inserted correctly.&#xA;Insert the PS Vita card again." />
+  <string id="0x45CEF25C" src="No PS Vita card is inserted." />
+  <string id="0xACC0CCC8" src="Install the following application on the PC." />
+  <string id="msg_error_update_failed" src="Could not complete the update." />
+  <string id="msg_error_update_failed_try_again" src="Could not complete the update.&#xA;This system will restart automatically and try to update again." />
+  <string id="msg_error_updatefile_wrong_region" src="This system software cannot be used with this system." />
+  <string id="msg_firmware_update" src="Firmware Update" />
+  <string id="0x96F41016" src="The PS Vita card has been removed." />
+  <string id="msg_minutes_left_variable" src="%1 Minutes Left" />
+  <string id="0x1B35862A" src="If you do not accept the user agreement, you cannot perform the update.&#xA;Do you want to cancel the update?" />
+  <string id="msg_new_updatefile_found" src="A new version of the system software is available." />
+  <string id="msg_next" src="Next" />
+  <string id="msg_not_accept" src="Do Not Accept" />
+  <string id="0x39497B68" src="A PS Vita card that contains an update file of version %1 or later is required." />
+  <string id="msg_seconds_left_variable" src="%1 Seconds Left" />
+  <string id="msg_system_update" src="System Update" />
+  <string id="0x435B898B" src="Cannot find the file." />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_internet" src="Update Using Internet" />
+  <string id="msg_tool_update_using_mtp" src="Update Using MTP" />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="Do you want to update the system software?&#xA;&#xA;Do not power off the system during installation. Doing so may cause damage to the system.&#xA;After the installation has started, you cannot go back to the previous version of the system software." />
+  <string id="msg_update_gc" src="Update from PS Vita Card" />
+  <string id="msg_update_later_ver" src="The later version of the system software is already installed." />
+  <string id="msg_update_latest_ver" src="The latest version of the system software is already installed." />
+  <string id="0xF68F828D" src="Do you want to update the mobile network firmware?" />
+  <string id="0x22CE828A" src="Downloading...&#xA;After the download is complete, this system will restart automatically and then install the new firmware." />
+  <string id="msg_update_new_features" src="New Features in Version %1" />
+  <string id="msg_update_pc" src="Update by Connecting to a PC" />
+  <string id="msg_update_pc_info2" src="Update via the Internet by connecting this system to a PC with a USB cable and using the PC's network connection.&#xA;&#xA;You must first install the following application on the PC.&#xA;Content Manager Assistant" />
+  <string id="msg_update_ps3" src="Update by Connecting to a PS3™ System" />
+  <string id="msg_update_ps3_info2" src="Update via the Internet by connecting this system to a PS3™ system with a USB cable and using the PS3™ system's network feature." />
+  <string id="msg_update_updating_auto_restart" src="Installing the system software...&#xA;Do not power off this system during installation.&#xA;After the installation is complete, this system will restart automatically to complete the update." />
+  <string id="msg_update_vb" src="Update" />
+  <string id="msg_update_wifi" src="Update Using Wi-Fi" />
+  <string id="msg_update_wifi_info" src="Update via the Internet using this system's network feature (Wi-Fi)." />
+  <string id="msg_update_wifi_mn_info_jp" src="Update via the Internet using this system's network feature (Wi-Fi/Mobile Network)." />
+  <string id="msg_update_wifi_mn_jp" src="Update Using Wi-Fi/Mobile Network" />
+  <string id="0x1F1A3C4E" src="The following update file has been downloaded.&#xA;Do you want to update the system software with this update file?" />
+  <string id="msg_version_variable" src="Version %1" />
+  <string id="msg_wifi_on_conf" src="Do you want to turn [Wi-Fi] on to use network features?" />
+</stringset>

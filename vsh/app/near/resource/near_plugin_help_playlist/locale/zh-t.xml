@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="關於此畫面" />
+  <string id="msg_near_check_mark" src="打勾符號" />
+  <string id="0xF94F303E" src="「！」符號" />
+  <string id="msg_near_game_icon" src="遊戲圖示" />
+  <string id="0x7621E389" src="道具圖示" />
+  <string id="0x94F8FAC5" src="顯示於您持有的遊戲。" />
+  <string id="0x8E508330" src="顯示於第一次找到的遊戲。" />
+  <string id="0x8C7F9F1E" src="顯示新找到的道具。" />
+  <string id="0x79CB3FA4" src="輕碰即可閱覽[玩者迴響]。" />
+  <string id="0x5D032341" src="輕碰即可開始遊玩遊戲。" />
+  <string id="0xFF4E7AAB" src="輕碰即可閱覽[道具詳細資料]。" />
+  <string id="0x6C21399C" src="輕碰即可閱覽[個人資料]。" />
+  <string id="0xE8A036D4" src="可閱覽最多5個此玩者最近遊玩的遊戲。" />
+  <string id="0xC53F4E61" src="顯示於您傳送至伺服器的道具。&#xA;輕碰即可閱覽[道具詳細資料]。" />
+  <string id="0x53C6D7E5" src="會於仍有未從該玩者獲得的道具時顯示。&#xA;輕碰可確認道具的內容。" />
+  <string id="0x26ADCA67" src="顯示於未傳送至伺服器的道具。&#xA;輕碰即可閱覽[道具詳細資料]。" />
+  <string id="0x85308902" src="輕碰即可閱覽[個人資料]。" />
+  <string id="msg_near_player_avatar" src="玩者的個人造型" />
+  <string id="0xABB3B545" src="最近遊玩的遊戲" />
+  <string id="0xF6FD0F4F" src="已傳送的道具" />
+  <string id="0xC319F0D3" src="未發現的道具" />
+  <string id="0x7911C42A" src="未傳送的道具" />
+  <string id="0x96EDB0AE" src="您" />
+</stringset>

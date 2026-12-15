@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xBAAA38F8" src="Ange säkerhetskoden för att låsa upp skärmen." />
+  <string id="msg_language_cn_s" src="Kinesiska - förenklad" />
+  <string id="msg_language_cn_t" src="Kinesiska - traditionell" />
+  <string id="msg_language_cn_t_hongkong" src="Kinesiska - traditionell (Hongkong)" />
+  <string id="msg_language_cn_t_taiwan" src="Kinesiska - traditionell (Taiwan)" />
+  <string id="msg_language_de" src="Tyska" />
+  <string id="msg_language_dk" src="Danska" />
+  <string id="msg_language_en_uk" src="Engelska (Storbritannien)" />
+  <string id="msg_language_en_us" src="Engelska (USA)" />
+  <string id="msg_language_es" src="Spanska" />
+  <string id="msg_language_fi" src="Finska" />
+  <string id="msg_language_fr" src="Franska" />
+  <string id="msg_language_it" src="Italienska" />
+  <string id="msg_language_jp" src="Japanska" />
+  <string id="msg_language_kr" src="Koreanska" />
+  <string id="msg_language_nl" src="Holländska" />
+  <string id="msg_language_no" src="Norska" />
+  <string id="msg_language_pl" src="Polska" />
+  <string id="msg_language_pt_br" src="Portugisiska (Brasilien)" />
+  <string id="msg_language_pt_pt" src="Portugisiska (Portugal)" />
+  <string id="msg_language_ru" src="Ryska" />
+  <string id="msg_language_se" src="Svenska" />
+  <string id="msg_language_tr" src="Turkiska" />
+  <string id="0xCC1F4158" src="Alt + Enter: Radbrytning" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_standard_qwerty" src="Standard (QWERTY)" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

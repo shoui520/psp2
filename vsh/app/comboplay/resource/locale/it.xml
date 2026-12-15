@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Indietro" />
+  <string id="msg_cancel_vb" src="Annulla" />
+  <string id="0x31F9D584" src="Grazie a Cross-Controller, potrai giocare a uno stesso gioco utilizzando due schermi, connettendo in modalità wireless questo sistema e un sistema PS3™. Questa applicazione permette di configurare questo sistema per l'impiego della funzione Cross-Controller. Segui le istruzioni visualizzate per scaricare l'applicazione richiesta su questo sistema." />
+  <string id="msg_downloading" src="Download in corso..." />
+  <string id="msg_error_download" src="Impossibile scaricare." />
+  <string id="0x162E8F16" src="Impossibile scaricare.&#xA;Al momento non puoi effettuare altri download. Attendi qualche minuto e quindi ritenta il download." />
+  <string id="0x14CAE26F" src="Impossibile scaricare.&#xA;Spazio libero insufficiente sulla scheda di memoria. Prova a liberare almeno %1 di spazio sulla scheda di memoria e quindi ritenta il download." />
+  <string id="0xD86752E2" src="Impossibile scaricare.&#xA;Inserisci una scheda di memoria e quindi ritenta il download." />
+  <string id="msg_error_occurred" src="Si è verificato un errore." />
+  <string id="msg_error_update_ps3" src="Devi aggiornare il software del sistema PS3™." />
+  <string id="msg_following_application_installed" src="L'applicazione seguente è già installata." />
+  <string id="msg_next" src="Seguente" />
+  <string id="0xF0C10BDE" src="Preparazione del download in corso...&#xA;Attendi." />
+  <string id="0x662418BD" src="Premi il tasto PS. Una volta tornati alla schermata LiveArea™, verrà avviata l'installazione dell'applicazione.&#xA;Per giocare utilizzando la funzione Cross-Controller, seleziona l'applicazione installata dalla schermata principale." />
+  <string id="0x2CB97886" src="Sul sistema PS3™, avvia il software che supporta la funzione Cross-Controller." />
+  <string id="msg_start_vb" src="Avvia" />
+  <string id="msg_system_system_software_update_required" src="Devi aggiornare il software di sistema del sistema." />
+  <string id="msg_update_system_software" src="Aggiorna software di sistema" />
+</stringset>

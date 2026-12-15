@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_forgot_your_passcode" src="Har du glemt sikkerhetskoden din?" />
+  <string id="msg_restore_system" src="Gjenopprett dette systemet" />
+  <string id="msg_restore_system_conf" src="Innstillingene vil bli gjenopprettet til standardverdier, og alle data i systemminnet vil bli slettet.&#xA;Er du sikker på at du vil fortsette?" />
+  <string id="msg_restored_restart_system" src="Gjenoppretting fullført.&#xA;Dette systemet vil starte på nytt." />
+  <string id="msg_restoring_notice" src="Gjenoppretter...&#xA;Slå ikke av systemet." />
+  <string id="0x2EFA0C22" src="Hvis du glemmer sikkerhetskoden din, må du gjenopprette dette systemet for å låse opp skjermen." />
+  <string id="0xAD2E8AB4" src="Kan ikke låse opp skjermen.&#xA;Vennligst prøv igjen senere." />
+</stringset>

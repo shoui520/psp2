@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="Eメールアカウントを登録する" />
+  <string id="msg_all" src="すべて" />
+  <string id="msg_assign_folders" src="フォルダーを割り当てる" />
+  <string id="msg_body_text" src="本文" />
+  <string id="msg_clear_all" src="すべて解除" />
+  <string id="msg_delete_message_conf" src="選択したメッセージを削除します。" />
+  <string id="msg_deleting_notice" src="削除中です...&#xA;メモリーカードを抜いたり、電源を切ったりしないでください。" />
+  <string id="msg_email_accounts" src="Eメールアカウント" />
+  <string id="msg_error_delete_some_messages" src="いくつかのメッセージを削除できませんでした。" />
+  <string id="0x74B88089" src="これ以上のメッセージは読み込めません。" />
+  <string id="msg_from" src="差出人" />
+  <string id="msg_inbox" src="受信ボックス" />
+  <string id="msg_mail_drafts" src="下書き" />
+  <string id="msg_mail_sent" src="送信済み" />
+  <string id="msg_mc" src="メモリーカード" />
+  <string id="msg_minutes_left_variable" src="残り %1分" />
+  <string id="msg_move_to_inbox" src="[受信ボックス]に移動" />
+  <string id="msg_no_email_account_add_email_account" src="本機でEメールを送受信することができます。&#xA;Eメールの機能を使うにはEメールアカウントを登録してください。" />
+  <string id="msg_no_matching_results" src="一致する結果はありませんでした。" />
+  <string id="msg_no_message" src="メッセージがありません。" />
+  <string id="0xA38F1291" src="送信中のメッセージはありません。" />
+  <string id="0x2D833E2C" src="これ以上のメッセージはありません。" />
+  <string id="msg_outbox" src="送信ボックス" />
+  <string id="msg_search" src="検索" />
+  <string id="msg_seconds_left_variable" src="残り %1秒" />
+  <string id="0x0A644EE1" src="移動先" />
+  <string id="msg_server" src="サーバー" />
+  <string id="msg_settings" src="設定" />
+  <string id="msg_subject" src="件名" />
+  <string id="msg_to" src="宛先" />
+  <string id="msg_trash" src="ゴミ箱" />
+</stringset>

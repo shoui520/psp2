@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_create_partition" src="Create MSC reserved area." />
+  <string id="msg_delete_partition" src="Delete MSC reserved area" />
+  <string id="0xD7C77472" src="Start MSC mode" />
+  <string id="msg_empr" src="EMPR Test" />
+  <string id="0x41069DD5" src="%1％" />
+  <string id="msg_productid_str" src="SCSI Product ID" />
+  <string id="msg_productid_psp" src="&quot;PSP&quot; MC" />
+  <string id="msg_productid_psvita" src="&quot;PS Vita&quot; MC" />
+  <string id="msg_productid_pspss" src="&quot;PSP&quot; SS" />
+  <string id="msg_debug_str" src="☆ EMPR debugging parameters" />
+  <string id="msg_wait_str" src="USB Connection/Disconnection wait" />
+  <string id="msg_wait_def" src="0.1 [sec]" />
+  <string id="msg_wait_1sec" src="1.0 [sec]" />
+  <string id="msg_wait_3sec" src="3.0 [sec]" />
+  <string id="msg_wait_5sec" src="5.0 [sec]" />
+  <string id="msg_wait_10sec" src="10.0 [sec]" />
+  <string id="msg_filename_str" src="MSC image file name" />
+  <string id="msg_fat_img" src="ux0:umass/fat.img" />
+  <string id="msg_media_id" src="ux0:umass/(media-id).img" />
+  <string id="msg_useapputil" src="Create/Delete reserved area with apputil" />
+  <string id="msg_off" src="off" />
+  <string id="msg_on" src="on" />
+</stringset>

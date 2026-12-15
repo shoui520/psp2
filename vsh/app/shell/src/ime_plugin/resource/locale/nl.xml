@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xBAAA38F8" src="Voer de toegangscode in voor het deblokkeren van het scherm." />
+  <string id="msg_language_cn_s" src="Chinees - Vereenvoudigd" />
+  <string id="msg_language_cn_t" src="Chinees - Traditioneel" />
+  <string id="msg_language_cn_t_hongkong" src="Chinees - Traditioneel (Hongkong)" />
+  <string id="msg_language_cn_t_taiwan" src="Chinees - Traditioneel (Taiwan)" />
+  <string id="msg_language_de" src="Duits" />
+  <string id="msg_language_dk" src="Deens" />
+  <string id="msg_language_en_uk" src="Engels (Verenigd Koninkrijk)" />
+  <string id="msg_language_en_us" src="Engels (Verenigde Staten)" />
+  <string id="msg_language_es" src="Spaans" />
+  <string id="msg_language_fi" src="Fins" />
+  <string id="msg_language_fr" src="Frans" />
+  <string id="msg_language_it" src="Italiaans" />
+  <string id="msg_language_jp" src="Japans" />
+  <string id="msg_language_kr" src="Koreaans" />
+  <string id="msg_language_nl" src="Nederlands" />
+  <string id="msg_language_no" src="Noors" />
+  <string id="msg_language_pl" src="Pools" />
+  <string id="msg_language_pt_br" src="Portugees (Brazilië)" />
+  <string id="msg_language_pt_pt" src="Portugees (Portugal)" />
+  <string id="msg_language_ru" src="Russisch" />
+  <string id="msg_language_se" src="Zweeds" />
+  <string id="msg_language_tr" src="Turks" />
+  <string id="0xCC1F4158" src="Alt + Enter: regeleinde" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_standard_qwerty" src="Standaard (QWERTY)" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

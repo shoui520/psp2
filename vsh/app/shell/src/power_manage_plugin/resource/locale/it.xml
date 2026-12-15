@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x63D6EAFD" src="La batteria per il controller %1 è quasi scarica." />
+  <string id="msg_enter_current_passcode" src="Inserisci il codice d'accesso attuale." />
+  <string id="0x9259FDD8" src="Inserisci il codice d'accesso per il filtro contenuti." />
+  <string id="0xBAAA38F8" src="Inserisci il codice d'accesso per sbloccare lo schermo." />
+  <string id="msg_error_passcode_incorrect" src="Il codice d'accesso non è corretto." />
+  <string id="0xA07755BF" src="Il codice d'accesso non è corretto.&#xA;Inseriscilo di nuovo.&#xA;(Tentativi rimasti: %1)" />
+  <string id="0x4BA5296B" src="Puoi sbloccare la schermata solo dopo un determinato intervallo di tempo.&#xA;Riprova più tardi." />
+  <string id="msg_error_passcode_mismatch" src="I codici d'accesso non corrispondono." />
+  <string id="0x13BD7346" src="Impossibile alimentare il dispositivo USB.&#xA;Disconnetti il dispositivo USB." />
+  <string id="0x816BA07F" src="Il sistema si è scaldato troppo ed entrerà in modalità di attesa." />
+  <string id="msg_power_off" src="Spegni" />
+  <string id="0x544D19AA" src="Tutte le applicazioni verranno chiuse e il sistema verrà spento. Seleziona questo tasto prima di scollegare il cavo di alimentazione AC.&#xA;&#xA;Per attivare il sistema al prossimo utilizzo, premi il tasto di accensione del sistema." />
+  <string id="msg_press_ps_button" src="Premi il tasto PS." />
+  <string id="msg_reenter_new_passcode" src="Reinserisci il nuovo codice d'accesso." />
+  <string id="msg_reenter_passcode" src="Inserisci di nuovo il codice d'accesso." />
+  <string id="msg_set_new_passcode" src="Imposta un nuovo codice d'accesso." />
+  <string id="msg_set_pc_passcode" src="Imposta un codice d'accesso per il filtro contenuti." />
+  <string id="msg_set_unlock_screen_passcode" src="Imposta un codice d'accesso per sbloccare lo schermo." />
+  <string id="msg_standby" src="Entra in modalità di attesa" />
+  <string id="0xB1894295" src="Puoi attivare rapidamente il sistema al prossimo utilizzo. Puoi anche caricare un controller wireless. Non scollegare il cavo di alimentazione AC mentre il sistema è in modalità di attesa.&#xA;&#xA;Per riattivare il sistema, premi il tasto PS sul controller wireless." />
+  <string id="0xD826FADB" src="Questo dispositivo non è supportato." />
+  <string id="0xD38DFCDA" src="Impossibile connettere altri controller wireless." />
+</stringset>

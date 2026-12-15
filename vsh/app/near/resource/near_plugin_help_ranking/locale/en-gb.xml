@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Help" />
+  <string id="msg_near_check_mark" src="Tick Mark" />
+  <string id="0xF94F303E" src="&quot;!&quot; Mark" />
+  <string id="0x3F4EEDC6" src="Friend Chart" />
+  <string id="msg_near_game_icon" src="Game Icon" />
+  <string id="msg_near_heart_mark" src="Heart Mark" />
+  <string id="0x94F8FAC5" src="Displayed next to games you own." />
+  <string id="0x8E508330" src="Displayed next to games you have discovered for the first time." />
+  <string id="0xDD88C089" src="A chart showing which games your friends are playing." />
+  <string id="0x79CB3FA4" src="Tap to view the Players' Voice screen." />
+  <string id="0x6191C5C1" src="Displayed next to games with high Buzz Ratings." />
+  <string id="0xFEA5A8E2" src="A chart showing which games are being played in locations displayed on the Out-and-About Radar screen." />
+  <string id="0xD858E0CD" src="Tap to see a list of friends who are currently playing that game." />
+  <string id="0xA7536C22" src="A chart showing which games were being played in locations you have visited." />
+  <string id="0x41997C70" src="Tap to sort games in order of Buzz Rating." />
+  <string id="0x8184DBD5" src="Tap to sort games in order of the number of people playing them." />
+  <string id="0x2E76C2BC" src="Tap to sort games in order of the number of friends playing them." />
+  <string id="0x4E1BE289" src="Displayed next to games whose number of players has increased dramatically." />
+  <string id="0x3F408157" src="Displayed next to games that have gone up in rank." />
+  <string id="0x0F0966E7" src="Friends Playing" />
+  <string id="msg_near_sort_by_buzz_rating" src="Sort by Buzz Rating" />
+  <string id="0xB600331C" src="Sort by Popularity" />
+  <string id="0xA8555522" src="Sort by Number of Friends Playing" />
+  <string id="0x7DED3C32" src="Local Chart" />
+  <string id="0x23E569EF" src="Out-and-About Chart" />
+  <string id="0x243F4F8D" src="Up Mark" />
+</stringset>

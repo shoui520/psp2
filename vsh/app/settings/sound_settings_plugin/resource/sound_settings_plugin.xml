@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <styletable>
+    <style_slidebar id="style_slider" bar_obj="0x158D23BE" base_obj="baseobj" slider_glow_obj="0x7CC6955B" slider_obj="0xA5FBFA5B">
+      <planeobj id="baseobj" scale_mode_y="1" texture0="_common_texture_progressbar_base" />
+      <planeobj id="0x158D23BE" color="0, 0, 0, 0" />
+      <planeobj id="0xA5FBFA5B" scale_mode_x="1" scale_mode_y="1" texture0="_common_texture_progressbar_slider" />
+      <planeobj id="0x7CC6955B" scale_mode_x="1" scale_mode_y="1" scale_value="2, 2" texture0="_common_texture_progressbar_slider_glow" />
+    </style_slidebar>
+    <style_text id="0x2C35122D" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" bold="0" ellipsis="0" font_size="28" line_pitch="40" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_text id="0x9C21E3C1" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" bold="0" ellipsis="0" font_size="20" text_align="0" word_wrap="0" />
+    </style_text>
+  </styletable>
+  <texturetable>
+    <texture id="0x940317CD" type="texture/gim" src="texture/0x940317CD.gim" compress="on" />
+    <texture id="0xD51A8F65" type="texture/gim" src="texture/0xD51A8F65.gim" compress="on" />
+    <texture id="0xADEA3C87" type="texture/gim" src="texture/0xADEA3C87.gim" compress="on" />
+    <texture id="0x040C7F25" type="texture/gim" src="texture/0x040C7F25.gim" compress="on" />
+    <texture id="0xA62A06B6" type="texture/gim" src="texture/0xA62A06B6.gim" compress="on" />
+    <texture id="0x197E45EA" type="texture/gim" src="texture/0x197E45EA.gim" compress="on" />
+    <texture id="0x5F12CC14" type="texture/gim" src="texture/0x5F12CC14.gim" compress="on" />
+    <texture id="0xE4CC44E3" type="texture/gim" src="texture/0xE4CC44E3.gim" compress="on" div_mode="3x3" div_ratio_h="0.45" div_ratio_v="0.45" margin_h="2" margin_v="2" />
+  </texturetable>
+  <pagetable />
+  <templatetable>
+    <template id="brightness">
+      <plane id="brightness_plane" style="_common_style_plane_transparent">
+        <layout_hint id="0xDA39A3EE" pos="0, 0" size="960, 384" />
+        <slidebar id="brightness_slider" style="style_slider" slider_size="60, 60" touch_mode="0">
+          <layout_hint id="0xDA39A3EE" pos="0, 24" size="520, 12" />
+          <plane id="0x75284726" texture="0xD51A8F65" hit_ignore="1">
+            <layout_hint id="0xDA39A3EE" pos="-310, 0" size="56, 56" />
+          </plane>
+          <plane id="0x4E417C71" texture="0x940317CD" hit_ignore="1">
+            <layout_hint id="0xDA39A3EE" pos="310, 0" size="56, 56" />
+          </plane>
+        </slidebar>
+      </plane>
+    </template>
+    <template id="_da_template_main">
+      <plane id="base_plane" texture="0xE4CC44E3">
+        <layout_hint id="0xDA39A3EE" pos="0, 0" size="960, 544" />
+        <plane id="corner_top_left" texture="0x5F12CC14">
+          <layout_hint id="0xDA39A3EE" pos="-450, 242" size="60, 60" align="0, 0" anchor="0, 0" />
+        </plane>
+        <plane id="corner_top_right" texture="0x5F12CC14">
+          <layout_hint id="0xDA39A3EE" pos="450, 242" size="60, 60" align="0, 0" anchor="0, 0" />
+        </plane>
+        <plane id="corner_bottom_left" texture="0x5F12CC14">
+          <layout_hint id="0xDA39A3EE" pos="-450, -242" size="60, 60" align="0, 0" anchor="0, 0" />
+        </plane>
+        <plane id="corner_bottom_right" texture="0x5F12CC14">
+          <layout_hint id="0xDA39A3EE" pos="450, -242" size="60, 60" align="0, 0" anchor="0, 0" />
+        </plane>
+        <box id="base_box" style="_common_default_style_box">
+          <layout_box id="0xDA39A3EE" pos="0, 0" size="0, 0" align="0, 0" adjust="2, 2" children_align_x="0" layout_type="1" space="0" />
+          <text id="guide" style="0x2C35122D">
+            <layout_hint id="0xDA39A3EE" pos="0, 0" size="768, 0" adjust="0, 2" />
+          </text>
+          <plane id="0x1160E909" style="_common_style_plane_transparent">
+            <layout_hint id="0xDA39A3EE" size="768, 68" />
+          </plane>
+          <box id="button_guide1" style="_common_default_style_box">
+            <layout_box id="0xDA39A3EE" pos="0, 0" size="0, 0" align="0, 0" adjust="2, 2" children_align_x="1" layout_type="1" space="22" />
+            <box id="up" style="_common_default_style_box">
+              <layout_box id="0xDA39A3EE" pos="0, 0" size="0, 0" align="0, 0" adjust="2, 2" layout_type="2" space="10" />
+              <plane id="up_button" texture="0x197E45EA" hit_ignore="1">
+                <layout_hint id="0xDA39A3EE" pos="0, 0" size="36, 36" />
+              </plane>
+              <text id="up_guide" style="0x9C21E3C1" label="0x496E7D63">
+                <layout_hint id="0xDA39A3EE" pos="0, -25" size="0, 0" align="0, 6" adjust="2, 2" anchor="0, 2" />
+              </text>
+            </box>
+            <box id="down" style="_common_default_style_box">
+              <layout_box id="0xDA39A3EE" pos="0, 0" size="0, 0" align="0, 0" adjust="2, 2" layout_type="2" space="10" />
+              <plane id="down_button" texture="0xA62A06B6" hit_ignore="1">
+                <layout_hint id="0xDA39A3EE" pos="0, 0" size="36, 36" />
+              </plane>
+              <text id="down_guide" style="0x9C21E3C1" label="0xEBC1859B">
+                <layout_hint id="0xDA39A3EE" pos="0, -25" size="0, 0" align="0, 6" adjust="2, 2" anchor="0, 2" />
+              </text>
+            </box>
+          </box>
+          <plane id="0xC8E04F5B" style="_common_style_plane_transparent">
+            <layout_hint id="0xDA39A3EE" size="768, 50" />
+          </plane>
+          <box id="button_guide2" style="_common_default_style_box">
+            <layout_box id="0xDA39A3EE" pos="0, 0" size="0, 0" align="0, 0" adjust="2, 2" children_align_y="0" layout_type="2" space="42" />
+            <box id="cross" style="_common_default_style_box">
+              <layout_box id="0xDA39A3EE" pos="0, 0" size="0, 0" align="0, 0" adjust="2, 2" layout_type="2" space="10" />
+              <plane id="cross_button" texture="0x040C7F25" hit_ignore="1">
+                <layout_hint id="0xDA39A3EE" pos="0, 0" size="36, 36" />
+              </plane>
+              <text id="cross_guide" style="0x9C21E3C1">
+                <layout_hint id="0xDA39A3EE" pos="0, -25" size="0, 0" align="0, 6" adjust="2, 2" anchor="0, 2" />
+              </text>
+            </box>
+            <box id="circle" style="_common_default_style_box">
+              <layout_box id="0xDA39A3EE" pos="0, 0" size="0, 0" align="0, 0" adjust="2, 2" layout_type="2" space="10" />
+              <plane id="circle_button" texture="0xADEA3C87" hit_ignore="1">
+                <layout_hint id="0xDA39A3EE" pos="0, 0" size="36, 36" />
+              </plane>
+              <text id="circle_guide" style="0x9C21E3C1">
+                <layout_hint id="0xDA39A3EE" pos="0, -25" size="0, 0" align="0, 6" adjust="2, 2" anchor="0, 2" />
+              </text>
+            </box>
+          </box>
+        </box>
+      </plane>
+    </template>
+  </templatetable>
+</resource>

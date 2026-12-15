@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xEFD884C5" src="이메일 계정 등록하기" />
+  <string id="msg_all" src="전체" />
+  <string id="msg_assign_folders" src="폴더 할당하기" />
+  <string id="msg_body_text" src="본문" />
+  <string id="msg_clear_all" src="모두 해제" />
+  <string id="msg_delete_message_conf" src="선택한 메시지를 삭제합니다." />
+  <string id="msg_deleting_notice" src="삭제중입니다...&#xA;메모리 카드를 빼거나 전원을 끄지 마십시오." />
+  <string id="msg_email_accounts" src="이메일 계정" />
+  <string id="msg_error_delete_some_messages" src="일부 메시지를 삭제하지 못했습니다." />
+  <string id="0x74B88089" src="더 이상 메시지를 불러올 수 없습니다." />
+  <string id="msg_from" src="보낸 사람" />
+  <string id="msg_inbox" src="받은메일함" />
+  <string id="msg_mail_drafts" src="임시보관함" />
+  <string id="msg_mail_sent" src="보낸메일함" />
+  <string id="msg_mc" src="메모리 카드" />
+  <string id="msg_minutes_left_variable" src="남은 시간 %1 분" />
+  <string id="msg_move_to_inbox" src="[받은메일함]으로 이동" />
+  <string id="msg_no_email_account_add_email_account" src="본 기기에서 이메일을 송수신할 수 있습니다.&#xA;이메일 기능을 사용하시려면 이메일 계정을 등록해 주십시오." />
+  <string id="msg_no_matching_results" src="일치하는 결과가 없습니다." />
+  <string id="msg_no_message" src="메시지가 없습니다." />
+  <string id="0xA38F1291" src="전송중인 메시지가 없습니다." />
+  <string id="0x2D833E2C" src="더 이상 메시지가 없습니다." />
+  <string id="msg_outbox" src="보낼메일함" />
+  <string id="msg_search" src="검색" />
+  <string id="msg_seconds_left_variable" src="남은 시간 %1 초" />
+  <string id="0x0A644EE1" src="이동위치" />
+  <string id="msg_server" src="서버" />
+  <string id="msg_settings" src="설정" />
+  <string id="msg_subject" src="제목" />
+  <string id="msg_to" src="받는 사람" />
+  <string id="msg_trash" src="휴지통" />
+</stringset>

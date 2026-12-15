@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x14258F7F" src="İnternet Tarayıcısı" />
+  <string id="0x8C1E0C5C" src="Yardım" />
+  <string id="msg_near_check_mark" src="Çentik İşareti" />
+  <string id="0xF94F303E" src="&quot;!&quot; İşareti" />
+  <string id="msg_near_game_icon" src="Oyun İkonu" />
+  <string id="0xCF1A4775" src="Cazibe Seviyesi" />
+  <string id="0x1CD51E94" src="Bu herkesin Cazibe Seviyesi'nin ortalamasıdır. Bir oyunun Cazibe Seviyesi herkesin o oyun hakkında ne kadar heyecanlandığını söyler." />
+  <string id="0x94F8FAC5" src="Sahip olduğun oyunların yanında görüntülenir." />
+  <string id="0x8E508330" src="İlk kez keşfettiğin oyunların yanında görüntülenir." />
+  <string id="0x5D032341" src="Oyunu başlatmak için tıkla." />
+  <string id="0x13BD174B" src="İnternet tarayıcısını açmak ve oyunun adıyla arama yapmak için tıkla." />
+  <string id="0xE6B159AF" src="Oyunu oynayan yakında ne kadar insan olduğunu gösterir." />
+  <string id="0xD0BE1484" src="Oyunu oynamış olan herkesin oyun hakkında ne düşündüğünü görmeni sağlar." />
+  <string id="0xBE8D3868" src="Karşılaştığın insanların Emotikonlar'ını görmek için tıkla." />
+  <string id="0x538EE0C4" src="PlayStation®Network üzerinden oyun oynadığın insanların Emotikonlar'ını görmek için tıkla." />
+  <string id="0xDEAD7FEB" src="Arkadaşlarının Emotikonlar'ını görmek için tıkla." />
+  <string id="0x888B93C9" src="PlayStation®Store'a gitmek ve oyun hakkındaki bilgileri görmek için tıkla." />
+  <string id="msg_near_number_of_people_playing" src="Oynayan İnsan Sayısı" />
+  <string id="0xACA4E230" src="Oyuncuların Sesi" />
+  <string id="0x09C00D56" src="Arkadaşlar" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

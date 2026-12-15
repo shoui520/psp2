@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Tilgængelighed" />
+  <string id="msg_accessories" src="Tilbehør" />
+  <string id="msg_airplanemode" src="Flytilstand" />
+  <string id="msg_airplanemode_info" src="Deaktiverer alle netværksfunktionerne på dette system.&#xA;Aktivér denne funktion på steder, hvor brugen af enheder, der udsender radiobølger er forbudt, for eksempel på et fly." />
+  <string id="msg_date_time" src="Dato og tid" />
+  <string id="0x2F35EFB3" src="Der er opstået en fejl.&#xA;Systemet vil blive slukket." />
+  <string id="msg_format_restore" src="Format" />
+  <string id="msg_language" src="Sprog" />
+  <string id="msg_location_data" src="Positionsdata" />
+  <string id="msg_network" src="Netværk" />
+  <string id="msg_notifications" src="Meddelelsen" />
+  <string id="msg_pc_security" src="Sikkerhed" />
+  <string id="msg_power_saving_settings" src="Strømspareindstillinger" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_settings" src="Indstillinger" />
+  <string id="msg_sound_display" src="Lyd og display" />
+  <string id="msg_system" src="System" />
+  <string id="msg_system_update" src="Systemopdatering" />
+  <string id="msg_theme_background" src="Tema og baggrund" />
+</stringset>

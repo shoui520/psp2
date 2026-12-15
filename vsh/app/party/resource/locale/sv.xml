@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_am" src="AM" />
+  <string id="0x2B48489F" src="Du äger nu partyt." />
+  <string id="0xE5278FA5" src="Det går inte att ansluta till den här spelsessionen nu.&#xA;Försök igen senare." />
+  <string id="msg_chat_events" src="Chatt och händelser" />
+  <string id="msg_chat_prioritize_party" src="Prioritera chattljud för [Party]" />
+  <string id="0x5A221362" src="Om du aktiverar det här alternativet avaktiveras chattljud in och ut i andra applikationer när du deltar i ett party.&#xA;När du använder en annan applikation kan du ändra den här inställningen genom att trycka på PS-knappen tills menyn visas." />
+  <string id="0x078246E7" src="Kontrollerar spelsessionsstatus...&#xA;Vänta." />
+  <string id="msg_choose_who_join_party" src="Välj vilka som får ansluta till det här partyt." />
+  <string id="msg_clear_all" src="Återställ alla" />
+  <string id="msg_connect_to_network" src="Anslut till ett nätverk" />
+  <string id="msg_create_party" src="Skapa party" />
+  <string id="0x18548E97" src="Vill du skapa ett nytt party?&#xA;Om du skapar ett party måste du lämna det party du redan är ansluten till." />
+  <string id="0x12F4D8E5" src="Ge ditt party ett namn." />
+  <string id="0x5F5F9E4B" src="Du måste ansluta till ett nätverk om du vill använda den här applikationen." />
+  <string id="0x17274BD4" src="Röstchatt är inte tillgängligt på grund av ett nätverksfel.&#xA;När NAT-typen är typ 3 kan nätverksfunktionerna för det här systemet vara begränsade. Mer information finns i användarhandboken." />
+  <string id="0xED19AAB7" src="Kunde inte skapa partyt.&#xA;Försök igen senare." />
+  <string id="0x8DA1D0E0" src="Du kan inte lägga till fler favoriter." />
+  <string id="0xC1886458" src="Du kan bara bjuda in högst %1 personer åt gången." />
+  <string id="0x0D3A6169" src="Kunde inte ansluta till partyt.&#xA;En spelare som du har blockerat deltar på partyt." />
+  <string id="0x97AE7AE0" src="Kunde inte ansluta till partyt.&#xA;Försök igen senare." />
+  <string id="0x09D0B5B8" src="Det gick inte att ansluta till spelsessionen." />
+  <string id="0xA92391CF" src="Det gick inte att ansluta till spelsessionen.&#xA;Alla platser i spelsessionen är upptagna." />
+  <string id="0xC13237B6" src="Det gick inte att ansluta till spelsessionen.&#xA;Spelsessionen finns inte." />
+  <string id="0x4E07444B" src="Det gick inte att ansluta till spelsessionen inom tidsgränsen." />
+  <string id="0xCF30AFED" src="Du får inte ansluta till det här partyt." />
+  <string id="0x18DF17CE" src="Kunde inte utestänga följande spelare eftersom de redan har lämnat." />
+  <string id="0xC3B97034" src="Partyt du har valt finns inte längre." />
+  <string id="0xC357A8F1" src="Partyt du har valt är fullt." />
+  <string id="0xCFF4C187" src="Kunde inte ansluta till PlayStation™Network." />
+  <string id="msg_error_send_message" src="Kunde inte skicka meddelandet." />
+  <string id="0xE455AED0" src="Favoriter och historik" />
+  <string id="msg_friends" src="Vänner" />
+  <string id="msg_friends_of_friends" src="Vänners vänner" />
+  <string id="msg_invitations" src="Inbjudningar" />
+  <string id="msg_invite" src="Bjud in" />
+  <string id="msg_invited_players_only" src="Endast inbjudna spelare" />
+  <string id="0x91032E34" src="Vill du ansluta till det här partyt?&#xA;Om du ansluter till ett party måste du lämna det party du redan är ansluten till." />
+  <string id="msg_join_this_game_conf" src="Vill du ansluta till det här spelet?" />
+  <string id="msg_joined" src="Anslöt" />
+  <string id="msg_kick_out" src="Utestäng" />
+  <string id="msg_kicked_out_party" src="Du har blivit utestängd från partyt." />
+  <string id="msg_leave" src="Lämna" />
+  <string id="0x252B43B6" src="Vill du lämna partyt?" />
+  <string id="msg_mail_sent" src="Skickat" />
+  <string id="0xBB416404" src="Vill du ansluta till mitt party?" />
+  <string id="0x7EAB2DBD" src="Vill du ansluta till mitt party?&#xA;%1 föreslog att bjuda in dig." />
+  <string id="msg_messages" src="Meddelanden" />
+  <string id="0xD83B5CD7" src="Det finns inga favoriter och ingen historik." />
+  <string id="0x2CAF8211" src="Det finns inga vänner du kan bjuda in." />
+  <string id="0x8B4BF479" src="Det finns inga vänner du kan föreslå." />
+  <string id="0x6B0F130B" src="Det finns inte några inbjudningar." />
+  <string id="0xA0900751" src="Du deltar inte längre på partyt." />
+  <string id="0xF25D3FBB" src="Det finns inga partyn som dina vänner är med på." />
+  <string id="msg_optimize_volume" src="Optimera volym" />
+  <string id="0x98719C9F" src="Om du aktiverar det här alternativet skruvas chattljud in och ut ned i andra applikationer när du deltar i ett party." />
+  <string id="msg_party" src="Party" />
+  <string id="0x45B4D2F9" src="Skapa ett party och bjud in dina vänner.&#xA;På ett party kan du använda röstchatt och spela spel med upp till %1 vänner." />
+  <string id="0x4288FBD6" src="%1s party" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_settings" src="Inställningar" />
+  <string id="msg_sign_in" src="Logga in" />
+  <string id="msg_suggest" src="Föreslå" />
+  <string id="msg_to" src="Till" />
+  <string id="0x44D6C624" src="%1 har anslutit till en omgång av &quot;%2&quot; online." />
+  <string id="0x8027D6BB" src="%1 har anslutit till partyt." />
+  <string id="0xE1B8A3ED" src="%1 har lämnat partyt." />
+  <string id="0x435F2EBD" src="(%1 spelare)" />
+  <string id="0xB84D0612" src="%1 har börjat spela &quot;%2&quot;." />
+  <string id="0xF7076EA5" src="%1 föreslog att bjuda in %2." />
+</stringset>

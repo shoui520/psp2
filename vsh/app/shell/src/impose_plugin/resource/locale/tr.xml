@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_button_assign_enable" src="Özel Düğme Atamalarını Etkinleştir" />
+  <string id="msg_acc_invert_colors" src="Renkleri Ters Çevir" />
+  <string id="msg_accessibility" src="Erişilebilirlik" />
+  <string id="msg_airplanemode" src="Uçuş Modu" />
+  <string id="0x417EA976" src="PS Vita kartı çıkarıldı. Uygulama kapatılacak.&#xA;Karttaki bir uygulamayı kullanırken PS Vita kartını çıkarırsanız, uygulamayla ilgili veriler bozulabilir." />
+  <string id="msg_brightness" src="Parlaklık" />
+  <string id="msg_bt" src="Bluetooth® Özelliği" />
+  <string id="0xA17CA3E1" src="Çocuğunuzun bu sistemde oyun oynayabileceği süreyi bugün için uzatabilirsiniz." />
+  <string id="msg_chat_prioritize_party" src="[Grup] için Sohbet Sesini Önceliklendir" />
+  <string id="msg_chat_prioritize_party_info" src="Bu seçeneği açık olarak ayarlarsanız, [Grup] gibi belirli uygulamalarda sohbet özelliğini kullandığınızda, oyunlardaki sohbet sesi devre dışı bırakılır." />
+  <string id="msg_controller_number" src="Kontrol Cihazı Numarası" />
+  <string id="msg_disable_microphone" src="Mikrofonu Devre Dışı Bırak" />
+  <string id="msg_enable_vibration" src="Titreşimi Etkinleştir" />
+  <string id="msg_enter" src="Giriş" />
+  <string id="0x2F35EFB3" src="Bir hata oluştu.&#xA;Sistem kapatılacak." />
+  <string id="msg_error_play_song_close_party_application" src="Şarkı çalmak için [Grup] uygulamasını seçmeniz gerekir." />
+  <string id="msg_error_save_content_db_over" src="[%1] uygulamasına daha fazla içerik öğesi kaydedemezsiniz." />
+  <string id="msg_error_screenshot_prohibited" src="Bu ekranın ekran görüntüsünü alamazsınız." />
+  <string id="0x4FD0C3A8" src="Bu işlemi gerçekleştirmek için ekran klavyesi kapatılacak.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_master_volume" src="Ana Ses" />
+  <string id="msg_mc_full" src="Hafıza kartında yeterli boş alan yok." />
+  <string id="0x12C27FEB" src="Hafıza kartını kullanmak için bu sistemi yeniden başlatmanız gerekiyor.&#xA;Uygulamada kaydedilmeyen ilerleme kaybedilecek.&#xA;Şimdi yeniden başlatmak istiyor musunuz?" />
+  <string id="0xB2D21358" src="Hafıza kartı çıkarıldı.&#xA;Bu sistem kullanımdayken hafıza kartını çıkarmayın. Çıkarırsanız veriler bozulabilir.&#xA;&#xA;Sistem yeniden başlatılacak." />
+  <string id="msg_mobile_network" src="Mobil Ağ" />
+  <string id="msg_move_vb" src="Taşı" />
+  <string id="msg_music" src="Müzik" />
+  <string id="msg_network" src="Ağ" />
+  <string id="msg_network_feature_suspended_short" src="Bu uygulamanın ağ özellikleri geçici olarak kullanılamıyor." />
+  <string id="msg_no_song" src="Şarkı yok." />
+  <string id="0xE6D0BF6E" src="Bu uygulama ile çocuğunuzun oynama süresini ve bu sistemde kullanabileceği özellikleri sınırlayabilirsiniz." />
+  <string id="0x8E1028D4" src="Bugün için Değiştir" />
+  <string id="msg_photos" src="Fotoğraflar" />
+  <string id="0x7F70126C" src="Bugün daha fazla oyun oynayamazsınız." />
+  <string id="0x3C9C49A1" src="Bugün oyun oynayamazsınız." />
+  <string id="msg_power" src="Güç" />
+  <string id="msg_power_off" src="Kapat" />
+  <string id="msg_rear_touch_pad" src="Arka Dokunmatik Yüzey" />
+  <string id="0x142EC76A" src="Bugün Oynayabileceğiniz Kalan Süre" />
+  <string id="msg_saving_pls_wait" src="Kaydediliyor...&#xA;Lütfen bekleyin." />
+  <string id="msg_screenshot_no_mc" src="Ekran görüntüsü almak için hafıza kartına ihtiyacınız var." />
+  <string id="msg_settings" src="Ayarlar" />
+  <string id="msg_song_paused" src="Şarkı duraklatıldı." />
+  <string id="msg_standby" src="Beklemeye Al" />
+  <string id="0x1CFA3ECA" src="%1 dakika daha oyun oynayabilirsiniz." />
+  <string id="0x81BCB60A" src="[AVLS] açıldı." />
+  <string id="msg_to_parent" src="Ebeveyne ya da Yasal Vasiye:" />
+  <string id="msg_touchscreen" src="Dokunmatik Ekran" />
+  <string id="0xEFE71A68" src="Her İkisi" />
+  <string id="msg_unknown" src="Bilinmiyor" />
+  <string id="msg_use_touch_pointer" src="Oyunlarda Dokunmatik İmleç Kullan" />
+  <string id="0x269D7709" src="PlayStation®Vita formatındaki yazılımları ve PlayStation®Mobile formatındaki yazılımları oynatırken, dokunmatik işlemleri yürütmek için kablosuz kontrol cihazını kullanabilirsiniz." />
+  <string id="msg_wifi" src="Wi-Fi" />
+</stringset>

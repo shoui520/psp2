@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="接受" />
+  <string id="msg_adhoc_name" src="請輸入使用者名稱。&#xA;使用者名稱可能於使用網路遊戲等機能時顯示於其他的裝置上。" />
+  <string id="msg_asterisk" src="*" />
+  <string id="0xC00ED735" src="封鎖中的玩者" />
+  <string id="msg_change_username" src="變更使用者名稱" />
+  <string id="msg_decide_later" src="稍後再決定" />
+  <string id="0x72C78A9E" src="刪除所有已接收的加入好友請求" />
+  <string id="0xB1EA63C2" src="刪除所有已接收的加入好友請求。" />
+  <string id="msg_delete_request" src="刪除請求" />
+  <string id="0x5BD2476A" src="無法追加為好友。" />
+  <string id="msg_error_application_signin_required" src="若要使用此應用程式，需先登入PlayStation™Network。" />
+  <string id="0x381D49B7" src="無法刪除部分加入好友請求。" />
+  <string id="0xF30D6AE0" src="此加入好友請求已被取消。" />
+  <string id="0x42E7DEF4" src="已無法追加更多好友了。" />
+  <string id="0x09481E25" src="已將此玩者追加為好友。" />
+  <string id="0x16B2AB72" src="可搜尋PlayStation™Network的玩者，查看個人資料或傳送加入好友請求。" />
+  <string id="msg_friend_requests" src="加入好友請求" />
+  <string id="msg_friends" src="好友" />
+  <string id="0x3A9E0B1C" src="成為好友後，可和身處異地的玩者一起遊玩遊戲。此外，也可與好友互相傳送訊息或比較獎盃。&#xA;若想享受好友機能的樂趣，請登錄PlayStation™Network。" />
+  <string id="0xB43A8290" src="成為好友後，可和身處異地的玩者一起遊玩遊戲。此外，也可與好友互相傳送訊息或比較獎盃。" />
+  <string id="0xA1752B6E" src="找不到線上ID。" />
+  <string id="msg_no_players" src="找不到玩者。" />
+  <string id="msg_no_players_found" src="找不到玩者。" />
+  <string id="0xD270FCA1" src="留言：" />
+  <string id="msg_online_id" src="線上ID" />
+  <string id="msg_online_id_notice12" src="必須由3至16個字組成。" />
+  <string id="msg_online_id_notice2" src="可使用英文字母、數字、連字號(-)或下劃線(_)。" />
+  <string id="msg_online_id_notice3" src="頭一個字請使用英文字母。" />
+  <string id="msg_online_status" src="登入狀態" />
+  <string id="msg_open_vb" src="開啟" />
+  <string id="0x3504056F" src="已接收" />
+  <string id="msg_reenter_online_id_conditions" src="請確認已符合以下條件，並重新輸入線上ID。" />
+  <string id="msg_reenter_username_conditions" src="請確認符合以下條件，並重新輸入使用者名稱。" />
+  <string id="msg_search" src="搜尋" />
+  <string id="0x1C52B0F2" src="已傳送" />
+  <string id="msg_sign_in" src="登入" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="正在等候好友回應。" />
+  <string id="msg_with_note" src="附加留言" />
+</stringset>

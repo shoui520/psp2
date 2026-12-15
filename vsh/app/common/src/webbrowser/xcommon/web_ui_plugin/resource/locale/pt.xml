@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application" src="Aplicação" />
+  <string id="0xC3906886" src="Este sistema liga-se através de uma rede móvel.&#xA;Para transferir conteúdo de tamanho grande, recomenda-se que utilize uma ligação Wi-Fi." />
+  <string id="0xF6F43670" src="Para verificar o progresso da transferência, prima o botão PS e, em seguida, toque no indicador de notificação no canto superior direito do ecrã." />
+  <string id="msg_download_vb" src="Transferir" />
+  <string id="msg_downloading" src="A transferir..." />
+  <string id="0x162E8F16" src="Não foi possível transferir.&#xA;De momento não é possível efetuar mais transferências. Aguarde uns minutos e, em seguida, tente transferir novamente." />
+  <string id="0x14CAE26F" src="Não foi possível transferir.&#xA;Não existe espaço livre suficiente no cartão de memória. Crie, pelo menos, %1 de espaço livre no cartão de memória e, em seguida, tente transferir novamente." />
+  <string id="0xD86752E2" src="Não foi possível transferir.&#xA;Insira um cartão de memória e, em seguida, tente transferir novamente." />
+  <string id="0xD09E6F9D" src="Não foi possível transferir.&#xA;É necessária uma ligação Wi-Fi para transferir este conteúdo." />
+  <string id="msg_error_low_system_memory" src="A memória do sistema está baixa." />
+  <string id="msg_error_save_content_db_over" src="Não é possível guardar mais itens de conteúdo em [%1]." />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="É necessária uma ligação Wi-Fi para enviar conteúdo de %1 ou mais." />
+  <string id="msg_mc_full" src="Não existe espaço livre suficiente no cartão de memória." />
+  <string id="msg_music" src="Música" />
+  <string id="msg_name" src="Nome" />
+  <string id="0xB7548437" src="Não é possível transferir utilizando este sistema." />
+  <string id="msg_photos" src="Fotografias" />
+  <string id="0xDBF9FEB4" src="O conteúdo de %1 ou mais começará a ser transferido automaticamente quando ligar através de Wi-Fi." />
+  <string id="0xE27ED614" src="Guardar" />
+  <string id="msg_size" src="Tamanho" />
+  <string id="msg_unknown" src="Desconhecido" />
+  <string id="msg_videos" src="Vídeos" />
+</stringset>

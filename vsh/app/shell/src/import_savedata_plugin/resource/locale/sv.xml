@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_close_following_application" src="Följande applikation stängs." />
+  <string id="0x1B884F44" src="Det finns inga sparade data som kan användas med den här applikationen.&#xA;Om du vill använda sparade data från ett PS Vita-kort väljer du ikonen &quot;importera sparade data&quot; på LiveArea™-skärmen." />
+  <string id="0xF022D7C1" src="Du måste sätta i ett minneskort i det här systemet om du vill utföra den här åtgärden." />
+  <string id="0x9A7F2947" src="Om du vill använda sparade data från andra applikationer måste du sätta i ett minneskort i det här systemet." />
+  <string id="0x96F41016" src="PS Vita-kortet har tagits bort." />
+  <string id="0x11B4B2CB" src="Importerat:" />
+  <string id="0xE09B09FE" src="Det finns tidigare importerade sparade data från en annan applikation på minneskortet.&#xA;Systemet kommer att skriva över följande sparade data.&#xA;Vill du fortsätta?" />
+  <string id="0xF5D58B09" src="Importerar...&#xA;Vänta." />
+  <string id="msg_mc_full_variable_freespace" src="Det finns inte tillräckligt med ledigt utrymme på minneskortet.&#xA;Minst %1 mer ledigt utrymme behövs." />
+  <string id="0xF427480D" src="Sätt i ett PS Vita-kort som innehåller den här applikationen." />
+  <string id="0x6212544A" src="Det gick inte att hitta sparade data som kan användas med den här applikationen på PS Vita-kortet." />
+  <string id="0xBEACCC29" src="Sparade data från en annan applikation kan nu användas.&#xA;Starta applikationen." />
+  <string id="0xA32DECCC" src="Sparade data som kan användas med den här applikationen hittades på PS Vita-kortet.&#xA;Vill du importera sparade data?" />
+  <string id="0x9C9F529B" src="Den här applikationen kan använda sparade data från andra applikationer." />
+  <string id="0xD9D6CCDA" src="* Om du vill använda sparade data från ett PS Vita-kort, sätt i PS Vita-kortet och välj [OK]." />
+</stringset>

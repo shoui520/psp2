@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Je hebt nieuwe berichten." id="msg_notification_new_message" />
-  <string src="Je hebt 1 ongelezen bericht." id="msg_unread_message_one" />
-  <string src="Je hebt %1 ongelezen berichten." id="msg_unread_message_variable" />
-</stringset>

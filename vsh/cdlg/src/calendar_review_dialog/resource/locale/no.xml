@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_to_calendar" src="Legg til i kalender" />
+  <string id="msg_address" src="Adresse" />
+  <string id="msg_all_day" src="Hele dagen" />
+  <string id="msg_application" src="Program" />
+  <string id="msg_cancel_vb" src="Avbryt" />
+  <string id="msg_daily" src="Daglig" />
+  <string id="0xB29010AF" src="%1.%2.%3" />
+  <string id="0xDDF56E78" src="Beskrivelse" />
+  <string id="msg_ends" src="Slutter" />
+  <string id="0xD3150B19" src="Kunne ikke legge til enkelte hendelser." />
+  <string id="0x3FA09698" src="Den vedlagte filen er korrupt." />
+  <string id="0x6AAD8393" src="Oppstartinnstillinger for [Kalender] er ikke fullført. Før du utfører denne operasjonen, velger du [Kalender] på hjem-skjermen og fullfører oppstartinnstillingene." />
+  <string id="0x33E7232D" src="Kan ikke legge til flere hendelser." />
+  <string id="msg_error_message_file_size_over" src="Den vedlagte filen er for stor." />
+  <string id="0x566D82DF" src="Kunne ikke åpne denne filen.&#xA;Antallet hendelser i denne filen overskrider %1." />
+  <string id="msg_event" src="Hendelse" />
+  <string id="msg_events" src="Hendelser" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_mc_full" src="Det er ikke nok ledig plass på minnekortet." />
+  <string id="msg_monthly" src="Månedlig" />
+  <string id="0xBA6188D7" src="Varsling" />
+  <string id="msg_off" src="Av" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1 dag før" />
+  <string id="msg_one_hour_before" src="1 time før" />
+  <string id="msg_place" src="Sted" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0x1EB983BE" src="Gjentas" />
+  <string id="msg_select_calendar" src="Velg en kalender." />
+  <string id="msg_set_by_service" src="Etter tjenesteinnstillinger" />
+  <string id="msg_starts" src="Begynner" />
+  <string id="msg_title_player" src="Spiller" />
+  <string id="msg_variable_minutes_before" src="%1 minutter før" />
+  <string id="msg_wait" src="Vennligst vent..." />
+  <string id="msg_weekly" src="Ukentlig" />
+  <string id="msg_yearly" src="Årlig" />
+</stringset>

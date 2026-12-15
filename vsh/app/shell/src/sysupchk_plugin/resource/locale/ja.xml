@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xE279F399" src="現在のバージョン:" />
+  <string id="msg_system_software_update_required" src="システムソフトウェアをアップデートしてください。" />
+  <string id="0x6B6BD4E3" src="システムソフトウェアをバージョン%1以上にアップデートしてください。" />
+  <string id="msg_system_system_software_update_required" src="本機のシステムソフトウェアをアップデートしてください。" />
+  <string id="msg_update_system_software" src="システムソフトウェアをアップデートする" />
+</stringset>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x5BD44424" src="自動下載道具設定" />
+  <string id="0x0976BE9D" src="[自動啟動設定]目前設為停用。可在主頁畫面選擇[設定] &gt; [系統]變更此設定。" />
+  <string id="0x235C0A95" src="請選擇不想公開的遊戲" />
+  <string id="0xF8FB90F7" src="距離單位" />
+  <string id="0x03364294" src="道具設定" />
+  <string id="msg_near_loading_map" src="地圖讀取中……" />
+  <string id="0x0D3EB8F0" src="啟用此設定後，&quot;near&quot;將定期取得位置資料。即使沒有啟動&quot;near&quot;，仍會自動取得位置資料。取得的位置資料將於更新時使用。" />
+  <string id="0xCD672D3E" src="公開線上ID後，可和其他玩者分享您的位置資料和所玩遊戲的資訊。此外，也可尋找在附近的好友，或和其他玩者交換道具。若不想公開特定資訊，可進入[私隱內容]或[私隱地區]進行設定。若關閉此設定，您的位置資料和所玩遊戲的資訊雖然會被傳送至伺服器，但您的線上ID不會被公開。" />
+  <string id="0x1538D3C7" src="再次顯示各個畫面中的教學模式。" />
+  <string id="0x88F290A1" src="若啟用此設定，您將只會發現曾遊玩過的遊戲之道具。&#xA;將無法發現您未遊玩過的遊戲之道具。" />
+  <string id="0x0AED6CB1" src="再次顯示教學模式" />
+  <string id="0xED3F8418" src="只會發現曾遊玩的遊戲之道具" />
+  <string id="0xE17AA1A5" src="若刪除所有&quot;near&quot;的資料，你找到的道具、遇過的人和排行榜等記錄即會被刪除。" />
+  <string id="0x78AC1514" src="刪除所有&quot;near&quot;的資料" />
+  <string id="0x09FE0899" src="請從已安裝的遊戲中，選擇要自動下載道具的遊戲。" />
+  <string id="0x6B897273" src="再次顯示教學模式的處理失敗。" />
+  <string id="0x9C457994" src="請進入各個畫面再次觀看教學模式。" />
+  <string id="0x6E40B6FA" src="在&quot;near&quot;使用位置資料" />
+  <string id="0x281682EC" src="在PS Vita使用位置資料" />
+</stringset>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3F0957DC" src="新しいバージョンのアプリケーションがあります。&#xA;ホーム画面で[クロスコントローラー]を選んで、もう一度本機にアプリケーションをダウンロードしてください。" />
+  <string id="msg_cancel_vb" src="キャンセル" />
+  <string id="msg_error_occurred" src="エラーが起きました。" />
+  <string id="msg_error_update_ps3" src="PS3™のシステムソフトウェアのアップデートが必要です。" />
+  <string id="msg_system_system_software_update_required" src="本機のシステムソフトウェアをアップデートしてください。" />
+  <string id="0x87C4F76C" src="以下のPS3™のソフトウェアをアップデートする必要があります。" />
+  <string id="msg_update_system_software" src="システムソフトウェアをアップデートする" />
+  <string id="msg_wait" src="しばらくお待ちください..." />
+</stringset>

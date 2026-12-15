@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Ajuda" />
+  <string id="0xB44F45FD" src="Boa combinação!" />
+  <string id="msg_near_check_mark" src="Sinal de marcação" />
+  <string id="0x01989B72" src="Produtos" />
+  <string id="0x28C83326" src="Download disponível" />
+  <string id="0x3FCD675F" src="Número de encontros:" />
+  <string id="0xF94F303E" src="Ponto de &quot;!&quot;" />
+  <string id="msg_near_game_icon" src="Ícone do jogo" />
+  <string id="0x7621E389" src="Ícone de produtos" />
+  <string id="0x661B7DCB" src="Mostra quanto tempo vocês passaram jogando os mesmos jogos." />
+  <string id="0x94F8FAC5" src="Exibido ao lado dos jogos que você possui." />
+  <string id="0xE95D93EE" src="Confira os produtos descobertos aqui." />
+  <string id="0x5772927C" src="Exibido ao lado dos produtos que você ainda não fez download." />
+  <string id="0x9AFFA710" src="Mostra o número de vezes que você esteve perto deste jogador." />
+  <string id="0x8E508330" src="Exibido ao lado dos jogos que você descobriu pela primeira vez." />
+  <string id="0x8C7F9F1E" src="Exibido ao lado dos produtos que você descobriu pela primeira vez." />
+  <string id="0x79CB3FA4" src="Toque para exibir a tela Voz dos Jogadores." />
+  <string id="0xFF4E7AAB" src="Toque para exibir a tela Detalhes dos produtos." />
+  <string id="0xDF1FF610" src="Exibido ao lado dos produtos bloqueados." />
+  <string id="0x33EC047E" src="Mostra o número total de produtos que você já descobriu." />
+  <string id="0x2E07A0AD" src="Mostra o número total de jogos que você já descobriu." />
+  <string id="0xECCA2761" src="Mostra o número total de jogadores que você já encontrou." />
+  <string id="0xFCD67B78" src="Mostra a distância total que você já percorreu." />
+  <string id="0xC6696A9F" src="Toque para ver uma lista dos jogos que você jogou mais recentemente." />
+  <string id="0xF8B57028" src="Produtos bloqueados" />
+  <string id="0xB831CC77" src="Número de produtos" />
+  <string id="msg_near_number_of_games" src="Número de jogos" />
+  <string id="0xC61B7FD1" src="Número de jogadores" />
+  <string id="0xA115FDFE" src="Distância percorrida" />
+  <string id="0x96EDB0AE" src="Você" />
+</stringset>

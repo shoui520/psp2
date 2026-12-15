@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="Na %1 minuten" />
+  <string id="msg_automatic" src="Automatisch" />
+  <string id="msg_automatic_recommended" src="Automatisch (aanbevolen)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="Begrenst het maximale volume voor koptelefoons. Dit kan nuttig zijn om het ontsnappen van geluid van de koptelefoons te verminderen evenals de risico's van het niet kunnen horen wat er zich in je omgeving afspeelt." />
+  <string id="0x081156BE" src="[AVLS] wordt uitgeschakeld.&#xA;Om mogelijke gehoorschade te voorkomen, word je aangeraden niet gedurende langere perioden naar een hoog volumeniveau te luisteren. Na %1 uur afspelen van audio wordt [AVLS] automatisch ingeschakeld." />
+  <string id="msg_brightness" src="Helderheid" />
+  <string id="0xD9C87BDD" src="Het systeem zal alle applicaties die in gebruik zijn sluiten om de wijzigingen van je instellingen toe te passen.&#xA;Wil je doorgaan?" />
+  <string id="msg_display_area_settings" src="Instellingen voor weergavegebied" />
+  <string id="msg_display_area_settings_guide" src="Schermen van dit systeem worden in het kader weergegeven.&#xA;&#xA;Pas het gebied aan zodat dit in het tv-scherm past." />
+  <string id="msg_enter" src="Bevestigen" />
+  <string id="msg_full_rgb" src="Volledig" />
+  <string id="msg_limited" src="Gelimiteerd" />
+  <string id="msg_mute_automatically" src="Automatisch dempen" />
+  <string id="msg_mute_automatically_info" src="Demp de audio van de luidsprekers van dit systeem wanneer de koptelefoon niet meer is verbonden met de headset-aansluiting. Druk op een VOL-toets om het dempen van de audio ongedaan te maken." />
+  <string id="msg_off" src="Uit" />
+  <string id="msg_resolution" src="Resolutie" />
+  <string id="msg_rgb_range" src="RGB-bereik" />
+  <string id="msg_rgb_range_info" src="Stel het RGB-bereik in. Wijzig dit alleen wanneer je een HDMI-apparaat gebruikt dat RGB-bereikinformatie niet correct verzendt." />
+  <string id="0xEBC1859B" src="Verkleinen" />
+  <string id="0x496E7D63" src="Vergroten" />
+  <string id="msg_sound_display" src="Geluid en weergave" />
+  <string id="msg_start_screensaver" src="Schermbeveiliging starten" />
+  <string id="msg_system_music" src="Systeemmuziek" />
+</stringset>

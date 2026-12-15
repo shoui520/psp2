@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_auto_upload" src="Automatisk överföring av sparade data" />
+  <string id="msg_auto_upload_info" src="Uppdaterade, sparade data laddas upp till onlinelagringsutrymmet en gång om dagen. Om någon applikation används när systemet ansluts till onlinelagringsutrymmet kanske det inte går att ladda upp sparade data.&#xA;Om du vill använda den här funktionen går du till hemskärmen och väljer [Inställningar] &gt; [PlayStation™Network] &gt; [Inställningar för automatisk uppdatering] och aktiverar sedan [Ladda upp sparade data till onlinelagringsutrymmet]." />
+  <string id="0x54749B26" src="Sparade data överförs nu till onlinelagringsutrymmet så att [Automatisk överföring av sparade data] kan aktiveras för det här minneskortet.&#xA;Vill du fortsätta?" />
+  <string id="msg_cancel_copy_conf" src="Vill du avbryta kopieringen?" />
+  <string id="0xEAC623C8" src="Det här systemet är anslutet med ett mobilt nätverk.&#xA;Om du överför mycket innehåll rekommenderar vi att du använder Wi-Fi." />
+  <string id="msg_copy_conf" src="Vill du kopiera sparade data?" />
+  <string id="0xFA5A0133" src="De markerade innehållsobjekten kommer att kopieras till onlinelagringsutrymmet." />
+  <string id="0x1E07F787" src="De markerade innehållsobjekten kommer att kopieras till det här systemet." />
+  <string id="msg_copying" src="Kopierar..." />
+  <string id="0x2F2CEEC7" src="Ladda ned sparade data" />
+  <string id="msg_download_vb" src="Ladda ned" />
+  <string id="msg_eligible" src="Möjligt" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Batterinivån är låg.&#xA;Vi rekommenderar att du ansluter AC-adaptern och laddar batteriet innan du utför den här åtgärden." />
+  <string id="0xA56B2FDB" src="Kunde inte ansluta till onlinelagringsutrymmet." />
+  <string id="0x7DB2ECAB" src="Det gick inte att kopiera innehållet." />
+  <string id="0xDA61CA71" src="Kunde inte kopiera följande innehåll." />
+  <string id="msg_error_copy_some_content_items" src="Kunde inte kopiera vissa innehållsobjekt." />
+  <string id="0x45CEF25C" src="Det finns inget PS Vita-kort isatt." />
+  <string id="0xE4F4362F" src="Det finns inte tillräckligt mycket ledigt utrymme i onlinelagringsutrymmet.&#xA;Minst %1 mer ledigt utrymme behövs." />
+  <string id="0x0F5F3AC8" src="Kan inte kopiera.&#xA;Högsta tillåtna antal innehållsobjekt du kan spara i onlinelagringsutrymmet kommer att överskridas." />
+  <string id="0xF022D7C1" src="Du måste sätta i ett minneskort i det här systemet om du vill utföra den här åtgärden." />
+  <string id="0xEC1A6BD0" src="Det gick inte att aktivera [Automatisk överföring av sparade data]." />
+  <string id="0x78B7633F" src="Du kan utföra följande åtgärder." />
+  <string id="0xB6A0A693" src="PS Vita-kort" />
+  <string id="msg_hint" src="Tips" />
+  <string id="msg_history_application_in_use" src="Applikationen användes." />
+  <string id="msg_ineligible" src="Inte möjligt" />
+  <string id="msg_location" src="Sökväg" />
+  <string id="msg_mc" src="Minneskort" />
+  <string id="msg_mc_full_variable_freespace" src="Det finns inte tillräckligt med ledigt utrymme på minneskortet.&#xA;Minst %1 mer ledigt utrymme behövs." />
+  <string id="msg_minutes_left_variable" src="%1 minuter kvar" />
+  <string id="0x98F0A155" src="Applikationen för dessa sparade data har inte installerats eller PS Vita-kortet för den här applikationen har inte satts i." />
+  <string id="msg_no_gc_this_application" src="PS Vita-kortet för den här applikationen är inte isatt." />
+  <string id="msg_online_storage" src="Onlinelagringsutrymme" />
+  <string id="0xBE40B4E8" src="Vill du skriva över sparade data?" />
+  <string id="0xA73DD8A2" src="Sparade data i det här systemet kan vara skadade.&#xA;Vill du skriva över med dessa sparade data?" />
+  <string id="0xFB153C13" src="Applikationen stängs så att den här åtgärden kan utföras.&#xA;Vill du fortsätta?" />
+  <string id="0x75BC4D56" src="PS Vita-system" />
+  <string id="0x7A7A76A2" src="PS TV-system" />
+  <string id="0xAA1E51B1" src="Du kommer enkelt åt onlinelagringsutrymmet härifrån. Funktionen för onlinelagringsutrymmet är bara tillgänglig för PlayStation®Plus-medlemmar." />
+  <string id="msg_saveddata_copy_not_allowed" src="Det är förbjudet att kopiera dessa sparade data." />
+  <string id="msg_saveddata_other_player_owns" src="Sparade data tillhör en annan spelare." />
+  <string id="0xAB1B87A7" src="Dessa sparade data används av följande applikationer. Om du kopierar dem kommer sparade data för dessa applikationer att skrivas över." />
+  <string id="msg_seconds_left_variable" src="%1 sekunder kvar" />
+  <string id="msg_size" src="Storlek" />
+  <string id="0x2CA92B34" src="En Wi-Fi-anslutning krävs för att överföra innehållsobjekt som har en storlek på %1 eller mer åt gången." />
+  <string id="msg_trophy_earning" src="Vinna trophy" />
+  <string id="0x3AEA820A" src="Aktivera [Automatisk överföring av sparade data]" />
+  <string id="msg_updated" src="Uppdaterat" />
+  <string id="msg_upload" src="Uppladdning" />
+  <string id="msg_upload_saveddata" src="Ladda upp sparade data" />
+  <string id="msg_uploaded" src="Uppladdad" />
+</stringset>

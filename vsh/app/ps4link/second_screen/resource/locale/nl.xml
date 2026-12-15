@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x265DA6ED" src="BACK" />
+  <string id="0x2FB5E079" src="De verbinding met het PS4™-systeem wordt verbroken.&#xA;Wil je doorgaan?" />
+  <string id="0xB52CBCF5" src="Kan niet met het PS4™-systeem verbinden." />
+  <string id="0xDC11191D" src="De verbinding met het PS4™-systeem is verbroken." />
+  <string id="0x526227F6" src="Kan de pagina niet weergeven.&#xA;Probeer de volgende applicatie te sluiten als je de pagina wilt weergeven." />
+  <string id="0x319BD43B" src="Dit scherm is momenteel niet in gebruik." />
+  <string id="0x83E8E2F1" src="Kan het scherm vanaf het PS4™-systeem niet weergeven." />
+  <string id="0x2150A70F" src="OPTIONS" />
+  <string id="msg_retry_vb" src="Opnieuw" />
+  <string id="0x43EA310F" src="Vegen: navigeren" />
+  <string id="0xB686DC24" src="Tikken: bevestigen" />
+</stringset>

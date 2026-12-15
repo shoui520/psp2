@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_email_account" src="Adicionar conta de correio eletrónico" />
+  <string id="msg_add_email_as_bcc" src="Adicionar o meu endereço de correio eletrónico como Bcc" />
+  <string id="msg_advanced_settings" src="Definições avançadas" />
+  <string id="msg_apop" src="APOP" />
+  <string id="msg_assign_folders" src="Atribuir pastas" />
+  <string id="msg_authentication" src="Autenticação" />
+  <string id="0x0B81414D" src="Para utilizar esta funcionalidade, vá para [Definições] &gt; [Sistema] &gt; [Definições de auto-arranque] e, em seguida, ligue a definição para esta aplicação." />
+  <string id="msg_back" src="Retroceder" />
+  <string id="msg_checking" src="A verificar..." />
+  <string id="msg_cram_md5" src="CRAM-MD5" />
+  <string id="0xC2FF2112" src="Se eliminar esta conta de correio eletrónico, quaisquer mensagens associadas a esta conta de correio eletrónico serão também eliminadas deste cartão de memória.&#xA;Pretende continuar?" />
+  <string id="0x8A4DCEEB" src="Eliminar a partir do servidor durante a eliminação a partir do [Lixo]" />
+  <string id="msg_delete_this_account" src="Eliminar esta conta de correio eletrónico" />
+  <string id="0x57761897" src="Se atribuir a pasta no servidor, as mensagens armazenadas de [%1] no cartão de memória serão eliminadas.&#xA;Pretende continuar?" />
+  <string id="msg_deleting_notice" src="A eliminar...&#xA;Não remova o cartão de memória ou desligue o sistema." />
+  <string id="msg_digest_md5" src="DIGEST-MD5" />
+  <string id="0xED096C8B" src="A conta de correio eletrónico foi adicionada.&#xA;&#xA;Pretende sincronizar os contactos com o servidor desta conta?&#xA;Pode alterar esta definição em [Definições do CardDAV] na lista de contactos a qualquer momento." />
+  <string id="msg_email_address" src="Endereço de correio eletrónico" />
+  <string id="msg_error_email_account_over" src="Não é possível adicionar mais contas de correio eletrónico." />
+  <string id="msg_error_incorrect_information_email_address" src="As informações introduzidas não estão corretas.&#xA;Verifique se introduziu o endereço de correio eletrónico correto." />
+  <string id="msg_error_information_incorrect" src="As informações introduzidas não estão corretas." />
+  <string id="0xA80498C0" src="Esta conta do CardDAV já foi adicionada." />
+  <string id="msg_error_this_email_account_already_added" src="Esta conta de correio eletrónico já foi adicionada." />
+  <string id="msg_every_one_hour" src="De hora em hora" />
+  <string id="msg_every_variable_minutes" src="Cada %1 minutos" />
+  <string id="0x80E88F53" src="Formatar base de dados da aplicação de correio eletrónico" />
+  <string id="0xB0649DAC" src="Se formatar a base de dados da aplicação de correio eletrónico, todas as informações e mensagens das contas de correio eletrónico serão eliminadas.&#xA;Tem a certeza de que pretende continuar?" />
+  <string id="msg_gmail" src="Gmail™" />
+  <string id="msg_google_mail" src="Google Mail™" />
+  <string id="msg_host_name" src="Nome do anfitrião" />
+  <string id="msg_imap" src="IMAP" />
+  <string id="msg_imap_before_smtp" src="IMAP before SMTP" />
+  <string id="0xA159A6E1" src="LOGIN" />
+  <string id="msg_incoming_mail_setting" src="Definições do correio recebido" />
+  <string id="msg_mail_drafts" src="Rascunhos" />
+  <string id="msg_mail_example_com" src="mail.example.com" />
+  <string id="msg_mail_sent" src="Enviada" />
+  <string id="msg_mc" src="Cartão de memória" />
+  <string id="msg_minutes_left_variable" src="Restam %1 minutos" />
+  <string id="msg_name" src="Nome" />
+  <string id="0xC89ADD37" src="O seu nome tal como é apresentado aos destinatários" />
+  <string id="msg_not_send_add_this_email_account_conf" src="Não é possível enviar ou receber mensagens com esta conta de correio eletrónico.&#xA;Pretende adicionar esta conta de correio eletrónico?" />
+  <string id="msg_off" src="Desligado" />
+  <string id="msg_other" src="Outros" />
+  <string id="msg_outgoing_mail_setting" src="Definições do correio enviado" />
+  <string id="msg_plain" src="PLAIN" />
+  <string id="msg_pop" src="POP" />
+  <string id="msg_pop_before_smtp" src="POP before SMTP" />
+  <string id="msg_port" src="Porta" />
+  <string id="msg_primary_email_account" src="Conta de correio eletrónico primária" />
+  <string id="msg_protocol" src="Protocolo" />
+  <string id="msg_recieve_automatically" src="Receber automaticamente" />
+  <string id="msg_seconds_left_variable" src="Restam %1 segundos" />
+  <string id="msg_settings" src="Definições" />
+  <string id="msg_signature" src="Assinatura" />
+  <string id="msg_smtp_example_com" src="smtp.example.com" />
+  <string id="msg_ssl" src="SSL" />
+  <string id="msg_starttls" src="STARTTLS" />
+  <string id="0x9416F876" src="Não foi possível sincronizar com o servidor." />
+  <string id="0x829E1871" src="A sincronizar os contactos com o servidor..." />
+  <string id="0x729A2777" src="Pretende editar as definições avançadas para esta conta de correio eletrónico?" />
+  <string id="msg_trash" src="Lixo" />
+  <string id="msg_user_pass" src="USER/PASS" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_yahoo" src="Yahoo!" />
+  <string id="msg_yahoo_japan" src="Yahoo!® JAPAN" />
+</stringset>

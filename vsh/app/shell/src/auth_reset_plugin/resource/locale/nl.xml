@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_forgot_your_passcode" src="Toegangscode vergeten?" />
+  <string id="msg_restore_system" src="Dit systeem herstellen" />
+  <string id="msg_restore_system_conf" src="Instellingen worden hersteld naar standaardwaarden en alle data in de systeemopslag worden verwijderd.&#xA;Weet je zeker dat je wilt doorgaan?" />
+  <string id="msg_restored_restart_system" src="Herstellen voltooid.&#xA;Dit systeem wordt opnieuw gestart." />
+  <string id="msg_restoring_notice" src="Bezig met herstellen...&#xA;Schakel het systeem niet uit." />
+  <string id="0x2EFA0C22" src="Als je je toegangscode vergeet, moet je dit systeem herstellen om het scherm te deblokkeren." />
+  <string id="0xAD2E8AB4" src="Kan het scherm niet deblokkeren.&#xA;Probeer het later opnieuw a.u.b." />
+</stringset>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Accetta" />
+  <string id="msg_adhoc_name" src="Inserisci un nome utente.&#xA;Il nome utente può essere visualizzato su altri dispositivi se usi certe funzioni, ad esempio i giochi in rete." />
+  <string id="msg_asterisk" src="*" />
+  <string id="0xC00ED735" src="Giocatori bloccati" />
+  <string id="msg_change_username" src="Cambia nome utente" />
+  <string id="msg_decide_later" src="Decidi più tardi" />
+  <string id="0x72C78A9E" src="Elimina tutte le richieste amico ricevute" />
+  <string id="0xB1EA63C2" src="Tutte le richieste amico ricevute saranno eliminate." />
+  <string id="msg_delete_request" src="Elimina richiesta" />
+  <string id="0x5BD2476A" src="Impossibile aggiungere amico." />
+  <string id="msg_error_application_signin_required" src="Per usare questa applicazione, devi eseguire l'accesso a PlayStation™Network." />
+  <string id="0x381D49B7" src="Impossibile eliminare alcune richieste amico." />
+  <string id="0xF30D6AE0" src="Questa richiesta amico è stata già annullata." />
+  <string id="0x42E7DEF4" src="Non puoi aggiungere altri amici." />
+  <string id="0x09481E25" src="Hai già aggiunto questo giocatore come amico." />
+  <string id="0x16B2AB72" src="Cerca un giocatore PlayStation™Network e visualizzane il profilo oppure invia una richiesta amico." />
+  <string id="msg_friend_requests" src="Richieste amico" />
+  <string id="msg_friends" src="Amici" />
+  <string id="0x3A9E0B1C" src="L'aggiunta di amici ti consente di giocare con altri giocatori in tutto il mondo. Gli amici possono inoltre scambiarsi messaggi e confrontare i trofei.&#xA;Per usare la funzione Amici, iscriviti a PlayStation™Network." />
+  <string id="0xB43A8290" src="L'aggiunta di amici ti consente di giocare con altri giocatori in tutto il mondo. Gli amici possono inoltre scambiarsi messaggi e confrontare i trofei." />
+  <string id="0xA1752B6E" src="Impossibile trovare l'ID online." />
+  <string id="msg_no_players" src="Non ci sono giocatori." />
+  <string id="msg_no_players_found" src="Nessun giocatore trovato." />
+  <string id="0xD270FCA1" src="Nota:" />
+  <string id="msg_online_id" src="ID online" />
+  <string id="msg_online_id_notice12" src="Inserisci da 3 a 16 caratteri." />
+  <string id="msg_online_id_notice2" src="Puoi usare lettere, numeri, trattini (-) e segni di sottolineatura (_)." />
+  <string id="msg_online_id_notice3" src="Il primo carattere deve essere una lettera." />
+  <string id="msg_online_status" src="Stato online" />
+  <string id="msg_open_vb" src="Apri" />
+  <string id="0x3504056F" src="Ricevute" />
+  <string id="msg_reenter_online_id_conditions" src="Inserisci di nuovo l'ID online, verificando che soddisfi le seguenti condizioni:" />
+  <string id="msg_reenter_username_conditions" src="Inserisci di nuovo il nome utente, verificando che soddisfi le seguenti condizioni:" />
+  <string id="msg_search" src="Cerca" />
+  <string id="0x1C52B0F2" src="Inviate" />
+  <string id="msg_sign_in" src="Accedi" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="In attesa della risposta dell'amico." />
+  <string id="msg_with_note" src="Con nota" />
+</stringset>

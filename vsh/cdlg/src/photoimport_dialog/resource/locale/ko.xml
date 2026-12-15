@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="전체" />
+  <string id="msg_application" src="애플리케이션" />
+  <string id="msg_by_month" src="월별" />
+  <string id="msg_camera_images" src="카메라 이미지" />
+  <string id="0xC1DD3600" src="메모리 카드에 액세스할 수 없습니다." />
+  <string id="msg_error_no_mc" src="메모리 카드가 들어있지 않습니다." />
+  <string id="msg_gallery" src="갤러리" />
+  <string id="msg_mmyyyy_apr_variable" src="%1년 4월" />
+  <string id="msg_mmyyyy_aug_variable" src="%1년 8월" />
+  <string id="msg_mmyyyy_dec_variable" src="%1년 12월" />
+  <string id="msg_mmyyyy_feb_variable" src="%1년 2월" />
+  <string id="msg_mmyyyy_jan_variable" src="%1년 1월" />
+  <string id="msg_mmyyyy_jul_variable" src="%1년 7월" />
+  <string id="msg_mmyyyy_jun_variable" src="%1년 6월" />
+  <string id="msg_mmyyyy_mar_variable" src="%1년 3월" />
+  <string id="msg_mmyyyy_may_variable" src="%1년 5월" />
+  <string id="msg_mmyyyy_nov_variable" src="%1년 11월" />
+  <string id="msg_mmyyyy_oct_variable" src="%1년 10월" />
+  <string id="msg_mmyyyy_sep_variable" src="%1년 9월" />
+  <string id="msg_no_images" src="이미지가 없습니다." />
+  <string id="msg_no_playlists" src="재생 목록이 없습니다." />
+  <string id="msg_none" src="없음" />
+  <string id="msg_other" src="기타" />
+  <string id="msg_photos" src="사진" />
+  <string id="msg_playlists" src="재생 목록" />
+  <string id="0xBEFF62F3" src="" />
+  <string id="msg_screenshot" src="스크린샷" />
+  <string id="msg_wait" src="잠시 기다려 주십시오..." />
+</stringset>

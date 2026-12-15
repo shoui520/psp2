@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="Etter %1 minutter" />
+  <string id="msg_automatic" src="Automatisk" />
+  <string id="msg_automatic_recommended" src="Automatisk (anbefales)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="Begrenser maksimum volum for hodetelefoner. Dette kan hjelpe med å redusere lydutslipp fra hodetelefonene, så vel som risikoen ved å ikke høre hva som foregår rundt deg." />
+  <string id="0x081156BE" src="[AVLS] blir slått av.&#xA;Lytt ikke med høyt volumnivå i lengre perioder for å unngå mulig hørselsskade. Etter %1 timer med lydavspilling, blir [AVLS] automatisk slått på." />
+  <string id="msg_brightness" src="Lysstyrke" />
+  <string id="0xD9C87BDD" src="Systemet vil lukke alle programmer som er i bruk for å reflektere endringene på innstillingene dine.&#xA;Vil du fortsette?" />
+  <string id="msg_display_area_settings" src="Vis områdeinnstillinger" />
+  <string id="msg_display_area_settings_guide" src="Skjermbilder fra dette systemet vil vises i området i boksen.&#xA;&#xA;Juster området slik at det passer til TV-skjermen." />
+  <string id="msg_enter" src="Bekreft" />
+  <string id="msg_full_rgb" src="Full" />
+  <string id="msg_limited" src="Begrenset" />
+  <string id="msg_mute_automatically" src="Demp automatisk" />
+  <string id="msg_mute_automatically_info" src="Demp lyden fra høyttalerne på dette systemet når hodetelefonene kobles fra headset-kontakten. Hvis du vil slå på lyden igjen, trykker du på en VOL-knapp." />
+  <string id="msg_off" src="Av" />
+  <string id="msg_resolution" src="Oppløsning" />
+  <string id="msg_rgb_range" src="RGB-område" />
+  <string id="msg_rgb_range_info" src="Still inn RGB-området. Endre bare dette når du bruker en HDMI-enhet som ikke sender RGB-områdeinformasjon på riktig måte." />
+  <string id="0xEBC1859B" src="Forminsk" />
+  <string id="0x496E7D63" src="Forstørr" />
+  <string id="msg_sound_display" src="Lyd og visning" />
+  <string id="msg_start_screensaver" src="Start skjermsparer" />
+  <string id="msg_system_music" src="Systemmusikk" />
+</stringset>

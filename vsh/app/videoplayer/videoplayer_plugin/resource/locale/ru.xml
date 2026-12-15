@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD7857D27" src="Подключено через мобильную сеть.&#xA;Загрузка и отображение информации могут занять некоторое время." />
+  <string id="msg_accessibility" src="Специальные возможности" />
+  <string id="msg_advanced_settings" src="Дополнительные настройки" />
+  <string id="msg_audio_language" src="Язык аудио" />
+  <string id="msg_audio_options" src="Параметры аудио" />
+  <string id="msg_back" src="Назад" />
+  <string id="msg_black" src="Черный" />
+  <string id="msg_blue" src="Синий" />
+  <string id="msg_cc_captions" src="Субтитры" />
+  <string id="msg_cc_captions_background_color" src="Цвет фона" />
+  <string id="msg_cc_captions_background_opacity" src="Непрозрачность фона" />
+  <string id="msg_cc_captions_window_color" src="Цвет окна" />
+  <string id="msg_cc_captions_window_opacity" src="Непрозрачность окна" />
+  <string id="msg_cc_characters" src="Игровые персонажи" />
+  <string id="msg_cc_characters_color" src="Цвет" />
+  <string id="msg_cc_characters_edge" src="Края" />
+  <string id="msg_cc_characters_edge_color" src="Цвет краев" />
+  <string id="msg_cc_characters_font" src="Шрифт" />
+  <string id="msg_cc_characters_opacity" src="Непрозрачность" />
+  <string id="msg_cc_characters_size" src="Размер" />
+  <string id="msg_cc_edge_depressed" src="Углубленный" />
+  <string id="msg_cc_edge_drop_shadowed" src="С тенью" />
+  <string id="msg_cc_edge_none" src="Отсутствует" />
+  <string id="msg_cc_edge_raised" src="Поднятый" />
+  <string id="msg_cc_edge_uniform" src="Одинаковый" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="msg_change_device" src="Сменить устройство" />
+  <string id="msg_chapter" src="Раздел" />
+  <string id="msg_chapter_variable" src="Раздел %1" />
+  <string id="msg_closed_captioning" src="Скрытые субтитры" />
+  <string id="msg_continuous_playback" src="Непрерывное воспроизведение" />
+  <string id="msg_cyan" src="Голубой" />
+  <string id="msg_default" src="По умолчанию" />
+  <string id="msg_deinterlace_method" src="Метод деинтерлейсинга" />
+  <string id="msg_display_cc_content_specified" src="Показывать скрытые субтитры согласно данным" />
+  <string id="msg_display_content_specified" src="Показывать субтитры согласно данным" />
+  <string id="msg_enter_passcode_media_forwarding" src="Введите секретный код, чтобы разрешить пересылку мультимедиа для системы PS TV." />
+  <string id="msg_error_connection_systemtv_disconnect" src="Подключение к системе PS TV прервано." />
+  <string id="0xC21E9549" src="Невозможно выполнить пересылку видео, защищенных от копирования." />
+  <string id="0xAEBC67BB" src="По этому адресу нет видео." />
+  <string id="msg_error_no_mc" src="Карта памяти не вставлена." />
+  <string id="msg_error_no_systemtv_found" src="Не удалось найти систему PS TV." />
+  <string id="msg_error_passcode_incorrect" src="Неправильный секретный код." />
+  <string id="0xF2A45467" src="На карте памяти недостаточно свободного места.&#xA;Для воспроизведения этого видео необходимо не менее %1 свободного места.&#xA;&#xA;Однако воспроизведение других видео возможно." />
+  <string id="0x8E752F7F" src="Не удается воспроизвести этот видеоматериал." />
+  <string id="msg_error_transport_play" src="Не удалось воспроизвести в системе PS TV." />
+  <string id="msg_error_transport_play_application_in_use" src="Не удалось воспроизвести в системе PS TV.&#xA;В системе PS TV используется приложение." />
+  <string id="0x324089F4" src="Не удалось воспроизвести в системе PS TV.&#xA;Приложение [%1] не установлено в системе PS TV." />
+  <string id="msg_error_transport_play_not_registered" src="Не удалось воспроизвести в системе PS TV.&#xA;В системе PS TV следует зарегистрировать устройство, подключенное к этой системе. На начальном экране системы PS TV запустите [Управление данными], а затем выберите устройство, подключенное к этой системе." />
+  <string id="0x4DCE4F15" src="Необходимо обновить приложение [%1] в системе PS TV." />
+  <string id="msg_error_transport_update_system_software_necessary" src="Необходимо обновить системное программное обеспечение системы PS TV." />
+  <string id="0x9DEBE345" src="Шрифт %1" />
+  <string id="msg_green" src="Зеленый" />
+  <string id="msg_interval_1min" src="Интервал в 1 минуту" />
+  <string id="msg_interval_min" src="Интервал в %1 минуты" />
+  <string id="msg_interval_sec" src="Интервал в %1 секунды" />
+  <string id="msg_language_cn" src="Китайский" />
+  <string id="msg_language_de" src="Немецкий" />
+  <string id="msg_language_dk" src="Датский" />
+  <string id="msg_language_en" src="Английский" />
+  <string id="msg_language_es" src="Испанский" />
+  <string id="msg_language_fi" src="Финский" />
+  <string id="msg_language_fr" src="Французский" />
+  <string id="msg_language_it" src="Итальянский" />
+  <string id="msg_language_jp" src="Японский" />
+  <string id="msg_language_kr" src="Корейский" />
+  <string id="msg_language_nl" src="Голландский" />
+  <string id="msg_language_no" src="Норвежский" />
+  <string id="msg_language_pl" src="Польский" />
+  <string id="msg_language_pt" src="Португальский" />
+  <string id="msg_language_ru" src="Русский" />
+  <string id="msg_language_se" src="Шведский" />
+  <string id="msg_language_tr" src="турецкий" />
+  <string id="msg_left" src="Влево" />
+  <string id="0x0B76E8C3" src="Влево + Вправо" />
+  <string id="msg_magenta" src="Пурпурный" />
+  <string id="msg_my_language_preference" src="Мои языковые предпочтения" />
+  <string id="msg_normal" src="Обычная" />
+  <string id="msg_off" src="Выключить" />
+  <string id="msg_original" src="Исходный" />
+  <string id="0x67E1BE95" src="В системе PS TV воспроизводится мультимедиа." />
+  <string id="msg_red" src="Красный" />
+  <string id="msg_repeat" src="Повтор" />
+  <string id="msg_reset_vb" src="Сбросить" />
+  <string id="msg_right" src="Вправо" />
+  <string id="msg_scene_search" src="Поиск эпизодов" />
+  <string id="msg_screen_mode" src="Режим экрана" />
+  <string id="msg_settings" src="Настройки" />
+  <string id="msg_show_closed_captioning" src="Показывать скрытые субтитры" />
+  <string id="msg_skip_lr_buttons" src="Пропустить с помощью кнопок L/R" />
+  <string id="msg_subtitle_language" src="Язык субтитров" />
+  <string id="msg_subtitle_settings" src="Настройки субтитров" />
+  <string id="msg_teleport_close_following_application_conf" src="Для выполнения этого действия будет закрыто следующее используемое в системе PS TV приложение.&#xA;Продолжить?" />
+  <string id="msg_type_variable" src="Тип %1" />
+  <string id="msg_variable_percent" src="%1%%" />
+  <string id="0xB48942BE" src="Секунд: %1" />
+  <string id="msg_video_language_setting_info" src="Если в используемом видеоматериале предпочтительный язык недоступен, то воспроизведение начнется на доступном языке." />
+  <string id="msg_volume" src="Громкость" />
+  <string id="msg_white" src="Белый" />
+  <string id="msg_yellow" src="Желтый" />
+  <string id="msg_zoom" src="Масштаб" />
+</stringset>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Akceptuję" />
+  <string id="msg_back" src="Wstecz" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="Niski poziom naładowania baterii.&#xA;Podłącz zasilacz sieciowy." />
+  <string id="0x341316A3" src="Niski poziom naładowania baterii.&#xA;Podłącz zasilacz prądu zmiennego, a następnie poczekaj na naładowanie baterii.&#xA;&#xA;Aktualizowanie rozpocznie się automatycznie, gdy poziom naładowania baterii będzie wystarczający do przeprowadzenia aktualizacji." />
+  <string id="msg_cancel_vb" src="Anuluj" />
+  <string id="0xA3B857E9" src="Podłącz kontroler bezprzewodowy przy użyciu przewodu USB, a następnie naciśnij przycisk PS." />
+  <string id="msg_connect_pc_internet" src="Podłącz komputer PC do Internetu." />
+  <string id="0xBBBB4C20" src="Podłącz system PS3™ do Internetu." />
+  <string id="0xF596DFBC" src="Podłącz ten system do komputera PC za pomocą przewodu USB." />
+  <string id="msg_connect_system_ps3_usb" src="Podłącz ten system do systemu PS3™ za pomocą przewodu USB." />
+  <string id="0x08760540" src="Kopiowanie pliku aktualizacji..." />
+  <string id="msg_detailed_information_sce_site" src="Aby uzyskać szczegółowe informacje na ten temat, odwiedź witrynę firmy Sony Interactive Entertainment." />
+  <string id="0xBCF367FF" src="" />
+  <string id="0x52611FF8" src="" />
+  <string id="msg_enter" src="Wejście" />
+  <string id="0xC7E36C83" src="Niski poziom naładowania baterii.&#xA;Przed wykonaniem aktualizacji należy podłączyć zasilacz prądu zmiennego i naładować baterię." />
+  <string id="0xEF8264A0" src="Nie udało się nawiązać połączenia z komputerem PC.&#xA;Trwa tworzenie bazy danych dla tego systemu na komputerze PC." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="Nie udało się nawiązać połączenia z komputerem PC.&#xA;Sprawdź, czy na komputerze PC jest uruchomiona aplikacja Asystent menedżera zawartości.&#xA;Jeśli aplikacja Asystent menedżera zawartości jest uruchomiona, w obszarze powiadomień jest wyświetlana ikona." />
+  <string id="msg_error_connect_ps3" src="Nie można nawiązać połączenia z systemem PS3™." />
+  <string id="msg_error_connect_server" src="Nie można nawiązać połączenia z serwerem." />
+  <string id="0x65E8C179" src="Wystąpił poważny błąd.&#xA;Aby uzyskać pomoc, skontaktuj się z działem pomocy technicznej." />
+  <string id="msg_error_file_corrupted" src="Plik jest uszkodzony." />
+  <string id="msg_error_find_update_file" src="Nie można znaleźć pliku aktualizacji." />
+  <string id="0x3D51E1F3" src="Nie można znaleźć pliku aktualizacji dla wersji %1 lub nowszej." />
+  <string id="0x97F5C722" src="Nie można uzyskać dostępu do karty PS Vita." />
+  <string id="0x45CEF25C" src="Nie włożono karty PS Vita." />
+  <string id="msg_error_no_mc" src="Nie włożono karty pamięci." />
+  <string id="msg_error_occurred" src="Wystąpił błąd." />
+  <string id="msg_error_pc_disconnected" src="Komputer PC został odłączony." />
+  <string id="msg_error_ps3_disconnected" src="System PS3™ został odłączony." />
+  <string id="msg_error_server_connect_timeout" src="Nie można nawiązać połączenia z serwerem w określonym czasie." />
+  <string id="msg_error_server_maintenance" src="Serwer jest obecnie wyłączony z powodu prac konserwacyjnych." />
+  <string id="0xF91B07B7" src="Wystąpił poważny błąd w oprogramowaniu systemowym.&#xA;System zostanie ponownie uruchomiony." />
+  <string id="0x40A9F32D" src="Wystąpił błąd oprogramowania systemu.&#xA;System został uruchomiony w trybie bezpiecznym.&#xA;&#xA;Aby rozwiązać problem, wybierz element z menu wyświetlonego na następnym ekranie." />
+  <string id="msg_error_updatefile_wrong_region" src="Tej wersji oprogramowania systemu nie można używać z tym systemem." />
+  <string id="msg_format_mc" src="Formatuj kartę pamięci" />
+  <string id="0xBFC9F606" src="Wszystkie dane na karcie pamięci zostaną usunięte.&#xA;Czy na pewno chcesz kontynuować?" />
+  <string id="0xC6EEDE60" src="Wszystkie dane na kartach pamięci (wewnętrznej i wymiennej) zostaną usunięte.&#xA;Czy na pewno chcesz kontynuować?" />
+  <string id="0xA5B3C266" src="Formatowanie...&#xA;Nie wyjmuj karty pamięci ani nie wyłączaj systemu." />
+  <string id="0x96F41016" src="Wyjęto kartę systemu PS Vita." />
+  <string id="0x1B35862A" src="Jeśli nie zaakceptujesz umowy użytkownika, nie będzie można przeprowadzić aktualizacji.&#xA;Czy chcesz anulować tę aktualizację?" />
+  <string id="msg_new_updatefile_found" src="Dostępna jest najnowsza wersja oprogramowania systemu." />
+  <string id="msg_next" src="Dalej" />
+  <string id="msg_no" src="Nie" />
+  <string id="msg_not_accept" src="Nie akceptuję" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_preparing" src="Przygotowywanie..." />
+  <string id="0x119D4699" src="Odbudowywanie bazy danych może potrwać kilka godzin.&#xA;Czy na pewno chcesz kontynuować?" />
+  <string id="0x39497B68" src="Jest wymagana karta PS Vita zawierająca plik aktualizacji w wersji %1 lub nowszej." />
+  <string id="msg_restore_system" src="Przywróć system" />
+  <string id="msg_restore_system_conf" src="Zostaną przywrócone wartości domyślne ustawień, a wszystkie dane przechowywane w pamięci masowej systemu zostaną usunięte.&#xA;Czy na pewno chcesz kontynuować?" />
+  <string id="msg_restoring_notice" src="Przywracanie...&#xA;Nie wyłączaj systemu." />
+  <string id="msg_safe_mode" src="Tryb bezpieczny" />
+  <string id="0x206E7194" src="* Obsługa tego menu jest możliwa za pomocą przycisków tego systemu." />
+  <string id="msg_safemode_rebuild_database" src="Ponownie zbuduj bazę danych" />
+  <string id="msg_safemode_restart_system" src="Uruchom ponownie system" />
+  <string id="msg_system_update" src="Aktualizacja systemu" />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="Czy chcesz zaktualizować oprogramowanie systemu?&#xA;&#xA;Podczas przeprowadzania instalacji nie należy wyłączać systemu. Może to spowodować uszkodzenie systemu.&#xA;Po rozpoczęciu instalacji nie można przywrócić poprzedniej wersji oprogramowania systemu." />
+  <string id="msg_update_gc" src="Zaktualizuj z karty PS Vita" />
+  <string id="msg_update_latest_ver" src="Najnowsza wersja oprogramowania systemu jest już zainstalowana." />
+  <string id="msg_update_new_features" src="Nowe funkcje w wersji %1" />
+  <string id="msg_update_pc" src="Aktualizuj przez połączenie z komputerem PC" />
+  <string id="msg_update_ps3" src="Aktualizuj przez połączenie z systemem PS3™" />
+  <string id="msg_update_system_software" src="Aktualizuj oprogramowanie systemu" />
+  <string id="msg_update_usb_storage" src="Aktualizuj z urządzenia pamięci masowej USB" />
+  <string id="msg_update_usb_storage_guide" src="Podłącz urządzenie pamięci masowej USB, które zawiera plik aktualizacji dla wersji %1 lub nowszej.&#xA;Można odłączyć kontroler bezprzewodowy.&#xA;Możesz pobrać plik aktualizacji z witryny Sony Interactive Entertainment." />
+  <string id="msg_update_vb" src="Aktualizuj" />
+  <string id="msg_version_variable" src="Wersja %1" />
+  <string id="msg_wait" src="Czekaj..." />
+  <string id="msg_yes" src="Tak" />
+</stringset>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copyright_protection_information_invalid" src="著作權保護資訊無效。" />
+  <string id="msg_default" src="原音" />
+  <string id="msg_enter_edit_mode" src="進入編輯模式" />
+  <string id="0x72D8731D" src="無法使用此內容。&#xA;此內容之所有者為其他玩者。" />
+  <string id="msg_error_low_system_memory" src="系統記憶體不足。" />
+  <string id="msg_error_unsupported_file" src="這是本主機無法支援的檔案。" />
+  <string id="msg_home_screen_backgrounds" src="主頁畫面的背景" />
+  <string id="0xC6ED3F28" src="從主頁畫面進入編輯模式，即可變更各頁面的背景。" />
+  <string id="msg_information" src="資訊" />
+  <string id="0xC0C88A6D" src="在PlayStation®Store尋找" />
+  <string id="msg_name" src="名稱" />
+  <string id="msg_provider" src="提供者" />
+  <string id="0xBD1E674B" src="圖像" />
+  <string id="msg_size" src="檔案大小" />
+  <string id="msg_start_screen" src="開始畫面" />
+  <string id="msg_theme" src="主題" />
+  <string id="msg_theme_background" src="主題&amp;背景" />
+  <string id="0xF45047E9" src="刪除此主題。" />
+  <string id="msg_updated" src="更新日" />
+  <string id="msg_version" src="版本" />
+</stringset>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_bookmark" src="Lesezeichen hinzufügen" />
+  <string id="msg_address" src="Adresse" />
+  <string id="0xEDE61DC4" src="Tippe hier, um eine Adresse einzugeben" />
+  <string id="0x1E9EDA3C" src="Wähle dies aus, um eine Adresse einzugeben" />
+  <string id="msg_allow_cookie" src="Cookies zulassen" />
+  <string id="msg_back" src="Zurück" />
+  <string id="msg_bookmarks" src="Lesezeichen" />
+  <string id="0x87001029" src="Alle Fenster schließen" />
+  <string id="0xA012D3A5" src="Alle Fenster werden geschlossen." />
+  <string id="msg_clear_cache" src="Cache leeren" />
+  <string id="msg_clear_cache_conf" src="Cache-Speicher wird geleert." />
+  <string id="msg_clear_history" src="Verlauf löschen" />
+  <string id="msg_clear_history_conf" src="Der Verlauf wird gelöscht." />
+  <string id="msg_clear_search_history" src="Suchverlauf löschen" />
+  <string id="msg_clear_search_history_conf" src="Der Suchverlauf wird gelöscht." />
+  <string id="0xE575FEFD" src="Fortfahren" />
+  <string id="msg_create_folder" src="Ordner erstellen" />
+  <string id="0x548E79E8" src="Die ausgewählten Lesezeichen werden gelöscht." />
+  <string id="msg_delete_cookies" src="Cookies löschen" />
+  <string id="msg_delete_cookies_conf" src="Alle Cookies werden gelöscht." />
+  <string id="msg_edit_vb" src="Bearbeiten" />
+  <string id="msg_enable_flash_player" src="Flash® Player aktivieren" />
+  <string id="msg_enable_javascript" src="JavaScript aktivieren" />
+  <string id="0x49A4C525" src="Hinzufügen weiterer Lesezeichen nicht möglich." />
+  <string id="0x9C88E2D7" src="Löschen des Verlaufs gescheitert." />
+  <string id="0x1FB564E1" src="Es können keine weiteren Ordner erstellt werden." />
+  <string id="0x70D19287" src="Löschen einiger Lesezeichen gescheitert." />
+  <string id="msg_error_display_page" src="Anzeigen der Seite gescheitert." />
+  <string id="0x526227F6" src="Anzeigen der Seite gescheitert.&#xA;Um die Seite anzuzeigen, schließe bitte folgende Anwendung." />
+  <string id="msg_error_save" src="Speichern gescheitert." />
+  <string id="msg_history" src="Verlauf" />
+  <string id="msg_location" src="Speicherort" />
+  <string id="msg_name" src="Name" />
+  <string id="0x46D592C4" src="Die Änderung der Einstellung tritt nach dem Neustart der Anwendung in Kraft." />
+  <string id="0xB8AD56AB" src="Es gibt keine Lesezeichen." />
+  <string id="msg_no_history" src="Es gibt keinen Verlauf." />
+  <string id="msg_open_in_new_window" src="In neuem Fenster öffnen" />
+  <string id="msg_open_vb" src="Öffnen" />
+  <string id="msg_pc_security" src="Sicherheit" />
+  <string id="msg_save_image" src="Bild speichern" />
+  <string id="msg_search" src="Suchen" />
+  <string id="0x463731D1" src="Gewählt" />
+  <string id="msg_settings" src="Einstellungen" />
+  <string id="msg_share_on_twitter" src="Auf Twitter teilen" />
+  <string id="msg_sort" src="Sortieren" />
+  <string id="msg_start_vb" src="Starten" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_use_pointer" src="Zeiger verwenden" />
+  <string id="0xB4A12CEE" src="Wenn du die L- oder R-Taste drückst, während du den Bildschirm berührst, wird unter deinem Finger ein Zeiger angezeigt. Wenn du deinen Finger vom Bildschirm hebst, wird die Stelle unter dem Zeiger ausgewählt." />
+  <string id="msg_use_rear_touch_pad" src="Rückseiten-Touchpad verwenden" />
+  <string id="msg_window" src="Fenster" />
+</stringset>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <texturetable>
+    <texture id="0xD155CAB6" type="texture/gim" src="texture/0xD155CAB6.gim" compress="on" />
+    <texture id="tex_output_area" type="texture/gim" src="texture/tex_output_area.gim" compress="on" div_mode="3x3" div_ratio_h="0.33" div_ratio_v="0.33" />
+    <texture id="0xB9529BAF" type="texture/gim" src="texture/0xB9529BAF.gim" compress="on" />
+  </texturetable>
+  <pagetable>
+    <page id="0x892604C8">
+      <plane id="0xD1312BD0" style="0x1F248C0B">
+        <layout_hint id="0xDA39A3EE" size="960, 544" />
+        <text_box id="0xE9AD18B1" edit_auto_transition_mode="0" edit_mode="1" ime_type="6" max_length="4" password_mode="1" />
+      </plane>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane id="0x1F248C0B" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="0xB9529BAF" />
+    </style_plane>
+    <style_text id="style_text_title_text" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" align_y="1" bold="1" font_size="32" />
+    </style_text>
+    <style_text id="style_text_description_text" left_margin="10" right_margin="10" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" align_y="1" bold="1" ellipsis="0" font_size="28" word_wrap="1" />
+    </style_text>
+    <style_plane id="style_plane_output_area" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="tex_output_area" />
+    </style_plane>
+    <style_plane id="0x83113B55" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="0xD155CAB6" />
+    </style_plane>
+  </styletable>
+  <templatetable>
+    <template id="template_output_area">
+      <box id="box_auth_pw_output_area" style="_common_default_style_box">
+        <layout_box id="0xDA39A3EE" children_align_y="2" layout_type="2" space="10" />
+        <plane id="0xEBB268FE" style="style_plane_output_area">
+          <layout_hint size="120, 60" />
+          <plane id="plane_auth_pw_asterisk1" style="0x83113B55">
+            <layout_hint size="36, 36" />
+          </plane>
+        </plane>
+        <plane id="0x63B57E88" style="style_plane_output_area">
+          <layout_hint size="120, 60" />
+          <plane id="plane_auth_pw_asterisk2" style="0x83113B55">
+            <layout_hint size="36, 36" />
+          </plane>
+        </plane>
+        <plane id="0xB7BC48F4" style="style_plane_output_area">
+          <layout_hint size="120, 60" />
+          <plane id="plane_auth_pw_asterisk3" style="0x83113B55">
+            <layout_hint size="36, 36" />
+          </plane>
+        </plane>
+        <plane id="0xE455CE89" style="style_plane_output_area">
+          <layout_hint size="120, 60" />
+          <plane id="plane_auth_pw_asterisk4" style="0x83113B55">
+            <layout_hint size="36, 36" />
+          </plane>
+        </plane>
+      </box>
+    </template>
+  </templatetable>
+</resource>

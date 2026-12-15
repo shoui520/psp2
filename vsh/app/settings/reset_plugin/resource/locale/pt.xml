@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Acessibilidade" />
+  <string id="msg_accessories" src="Dispositivos" />
+  <string id="msg_back" src="Retroceder" />
+  <string id="msg_clear_learning_dictionary" src="Limpar dicionário de aprendizagem" />
+  <string id="msg_clear_learning_dictionary_conf" src="Se limpar o dicionário de aprendizagem, as palavras que foram adicionadas automaticamente por este sistema, à medida que foi escrevendo, serão eliminadas." />
+  <string id="msg_clear_vb" src="Limpar" />
+  <string id="msg_close_applications_conf" src="O sistema fechará todas as aplicações em utilização.&#xA;Pretende continuar?" />
+  <string id="msg_date_time" src="Data e hora" />
+  <string id="0xE42FC6C5" src="Desativação concluída." />
+  <string id="msg_error_clear_learning_dictionary" src="Não foi possível limpar o dicionário de aprendizagem." />
+  <string id="msg_error_format" src="Não foi possível formatar." />
+  <string id="0xD74FBAA8" src="Não foi possível formatar.&#xA;Este sistema será reiniciado." />
+  <string id="msg_error_no_mc" src="Não está inserido nenhum cartão de memória." />
+  <string id="msg_error_restore" src="Não foi possível restaurar." />
+  <string id="msg_format_mc" src="Formatar o cartão de memória" />
+  <string id="0xBFC9F606" src="Todos os dados no cartão de memória serão eliminados.&#xA;Tem a certeza de que pretende continuar?" />
+  <string id="0x5246DD9E" src="Se formatar um cartão de memória, todos os dados incluídos no mesmo serão eliminados." />
+  <string id="msg_format_restore" src="Formatar" />
+  <string id="msg_format_vb" src="Formatar" />
+  <string id="0xDBCD0C43" src="Formatação concluída.&#xA;Este sistema será reiniciado." />
+  <string id="0xA5B3C266" src="A formatar...&#xA;Não remova o cartão de memória ou desligue o sistema." />
+  <string id="msg_home_screen" src="Ecrã de início" />
+  <string id="msg_internal_memory_card" src="Cartão de memória interno" />
+  <string id="msg_language" src="Idioma" />
+  <string id="msg_learning_dictionary_cleared" src="O dicionário de aprendizagem foi limpo." />
+  <string id="msg_location_data" src="Dados geográficos" />
+  <string id="msg_network" src="Rede" />
+  <string id="msg_next" src="Seguinte" />
+  <string id="msg_notifications" src="Notificações" />
+  <string id="msg_parental_controls" src="Controlo parental" />
+  <string id="msg_pc_security" src="Segurança" />
+  <string id="msg_power_saving_settings" src="Definições de poupança de energia" />
+  <string id="0x796596DB" src="Cartão de memória amovível" />
+  <string id="msg_restart_system" src="Este sistema será reiniciado." />
+  <string id="msg_restore_settings" src="Restaurar definições" />
+  <string id="msg_restore_settings_conf" src="As definições serão repostas para os valores predefinidos.&#xA;Tem a certeza de que pretende continuar?" />
+  <string id="msg_restore_settings_info" src="Se restaurar as definições, as definições seguintes serão repostas para os valores predefinidos." />
+  <string id="msg_restore_system" src="Restaurar este sistema" />
+  <string id="msg_restore_system_conf" src="As definições serão restauradas para os valores predefinidos e todos os dados no armazenamento do sistema serão eliminados.&#xA;Tem a certeza de que pretende continuar?" />
+  <string id="0x36194D69" src="Este sistema está ativado com uma conta Sony Entertainment Network. Se restaurar este sistema, não será possível desativar o mesmo posteriormente.&#xA;&#xA;Pretende desativar este sistema antes de iniciar o restauro?" />
+  <string id="msg_restore_system_info" src="Se restaurar este sistema, as definições serão restauradas para os valores predefinidos e todos os dados existentes no armazenamento do sistema serão eliminados." />
+  <string id="msg_restore_vb" src="Restaurar" />
+  <string id="0x635CAC6F" src="Restauro concluído.&#xA;Pretende formatar também o cartão de memória?" />
+  <string id="msg_restored_restart_system" src="Restauro concluído.&#xA;Este sistema será reiniciado." />
+  <string id="msg_restoring_notice" src="A restaurar...&#xA;Não desligue o sistema." />
+  <string id="msg_sound_display" src="Som e apresentação" />
+  <string id="msg_start_screen" src="Ecrã inicial" />
+  <string id="msg_system" src="Sistema" />
+  <string id="msg_theme_background" src="Tema e fundo" />
+</stringset>

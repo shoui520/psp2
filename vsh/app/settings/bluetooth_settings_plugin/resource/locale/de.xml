@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDE911D67" src="BD-Fernbedienung" />
+  <string id="msg_bt" src="Bluetooth®-Funktion" />
+  <string id="msg_bt_audio_device" src="Audiogerät" />
+  <string id="msg_bt_device_name" src="Gerätebezeichnung" />
+  <string id="msg_bt_device_name_variable" src="Gerätebezeichnung: %1" />
+  <string id="msg_bt_device_settings" src="Bluetooth®-Geräte-Einstellungen" />
+  <string id="msg_bt_devices" src="Bluetooth®-Geräte" />
+  <string id="msg_bt_human_interface_device" src="Eingabegerät" />
+  <string id="msg_bt_profile" src="Profile" />
+  <string id="0x3FD1A2F2" src="A2DP" />
+  <string id="0xAF247F9B" src="AVRCP" />
+  <string id="0x29425383" src="HID" />
+  <string id="0x9B55DA7E" src="HSP" />
+  <string id="msg_bt_search_information" src="Wird das Bluetooth®-Gerät, das verbunden werden soll, nicht gefunden, lies bitte die Bedienungsanleitung des Geräts." />
+  <string id="msg_bt_type" src="Typ" />
+  <string id="msg_confirm_bt_passkey_bt_device" src="Stelle sicher, dass der folgende Pass-Key auf dem Bluetooth®-Gerät angezeigt wird." />
+  <string id="msg_connect_this_bt_device_conf" src="Möchtest du dieses Bluetooth®-Gerät registrieren?" />
+  <string id="msg_connect_vb" src="Verbinden" />
+  <string id="msg_connected" src="Verbunden. (%1)" />
+  <string id="msg_connecting" src="Verbindet ... (%1)" />
+  <string id="0x41A5F13F" src="DUALSHOCK™4 Wireless-Controller" />
+  <string id="0xD2362A12" src="Wireless-Controller für PS3™-System" />
+  <string id="msg_disconnect" src="Verbindung trennen" />
+  <string id="msg_enter_bt_passkey" src="Gib den Pass-Key des Bluetooth®-Geräts ein." />
+  <string id="msg_enter_bt_passkey_bt_device" src="Gib auf dem Bluetooth®-Gerät den folgenden Pass-Key ein und bestätige die Eingabe innerhalb von 30 Sekunden." />
+  <string id="msg_error_bt_device_connect" src="Verbindung mit dem Bluetooth®-Gerät gescheitert." />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="Verbindung mit dem Bluetooth®-Gerät gescheitert.&#xA;Dieses System kann nur %1 Bluetooth®-Geräte speichern." />
+  <string id="0x2435EF48" src="Verbindung mit dem Bluetooth®-Gerät gescheitert.&#xA;Es können maximal %1 Bluetooth®-Geräte gleichzeitig verbunden werden." />
+  <string id="0x72D8ECB4" src="Verbindung mit dem Bluetooth®-Gerät gescheitert.&#xA;Es können maximal %1 Bluetooth®-Geräte dieser Art gleichzeitig verbunden werden." />
+  <string id="msg_error_bt_device_connect_timeout" src="Es konnte innerhalb der erlaubten Zeit keine Verbindung mit dem Bluetooth®-Gerät hergestellt werden." />
+  <string id="msg_error_connect_no_supported_profile" src="Es wurde kein von diesem System unterstütztes Profil gefunden." />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="Der Pass-Key ist möglicherweise falsch oder dein Bluetooth®-Gerät hat die Verbindung abgebrochen." />
+  <string id="msg_mic_priority_bt" src="Priorität auf Mikrofon des Bluetooth®-Geräts" />
+  <string id="msg_mic_priority_bt_info" src="Das Mikrofon des Bluetooth®-Geräts hat Priorität vor dem Mikrofon dieses Systems." />
+  <string id="msg_network" src="Netzwerk" />
+  <string id="msg_not_connected" src="Nicht verbunden." />
+  <string id="msg_not_connected_airplanemode" src="Nicht verbunden.&#xA;[Flugmodus] ist eingeschaltet." />
+  <string id="0x3F059E52" src="Nicht verbunden.&#xA;Es gibt keine registrierten Bluetooth®-Geräte." />
+  <string id="msg_operate_bt_device_to_connect" src="Drücke eine beliebige Taste des Bluetooth®-Geräts, um Letzteres zu verbinden." />
+  <string id="msg_passkey_variable" src="Pass-Key: %1" />
+  <string id="msg_searching" src="Sucht ..." />
+  <string id="msg_unknown" src="Unbekannt" />
+  <string id="msg_wireless_controllers" src="Wireless-Controller" />
+</stringset>

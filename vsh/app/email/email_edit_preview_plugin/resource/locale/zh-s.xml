@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x50BD1388" src="添加至已有联系人" />
+  <string id="0xD5D93582" src="添加新的联系人" />
+  <string id="msg_bcc" src="BCC" />
+  <string id="0x61730501" src="* 无法接收部分文件。" />
+  <string id="msg_cc" src="CC" />
+  <string id="msg_create_message" src="创建信息" />
+  <string id="0x5DBF3BA7" src="使用Email创建信息" />
+  <string id="msg_delete_this_message_conf" src="信息将被删除。" />
+  <string id="msg_do_not_save" src="不保存" />
+  <string id="msg_email" src="Email" />
+  <string id="msg_error_delete_this_message" src="无法删除此信息。" />
+  <string id="msg_error_display_message_size_over" src="无法显示所有内容。&#xA;信息过大。" />
+  <string id="msg_error_incorrect_information_email_address" src="输入的信息不正确。&#xA;请确认输入的Email地址是否正确。" />
+  <string id="msg_error_message_attachment_number_over" src="最多只可在信息中附加%1个文件。" />
+  <string id="msg_error_message_file_size_over" src="附件过大。" />
+  <string id="msg_error_save" src="无法保存。" />
+  <string id="msg_error_unsupported_file" src="这是本主机不支持的文件。" />
+  <string id="msg_forward" src="转发" />
+  <string id="msg_from" src="寄件人" />
+  <string id="0xC05DFE5E" src="将此信息移动至[收件箱]。&#xA;要继续吗？" />
+  <string id="msg_quoted_notes" src="%2在%1发出以下信息：" />
+  <string id="msg_reply" src="回信" />
+  <string id="msg_reply_all" src="回复所有人" />
+  <string id="msg_save_draft_message_conf" src="要保存正在创建的信息吗？" />
+  <string id="msg_save_vb" src="保存" />
+  <string id="msg_saving_pls_wait" src="正在保存…&#xA;请稍等。" />
+  <string id="msg_select_image" src="选择图像" />
+  <string id="msg_subject" src="标题" />
+  <string id="msg_take_photo" src="拍摄照片" />
+  <string id="msg_to" src="收件人" />
+  <string id="msg_view_vb" src="显示" />
+</stringset>

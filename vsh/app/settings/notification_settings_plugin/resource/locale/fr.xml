@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copy_status" src="Copier l'état" />
+  <string id="msg_display_on_screen" src="Afficher à l'écran" />
+  <string id="msg_download_status" src="État du téléchargement" />
+  <string id="msg_friend_requests" src="Demandes d'ami" />
+  <string id="msg_light_up_notification_lamp" src="Allumer l'indicateur de notifications" />
+  <string id="msg_light_up_psbutton" src="Allumer la touche PS" />
+  <string id="msg_make_sound" src="Jouer le son" />
+  <string id="msg_notification_alert" src="Activer les alertes de notification" />
+  <string id="msg_notifications" src="Notifications" />
+  <string id="msg_online_status_friends" src="État en ligne des amis" />
+  <string id="msg_update_status_livearea" src="État d'actualisation de l'écran LiveArea™" />
+</stringset>

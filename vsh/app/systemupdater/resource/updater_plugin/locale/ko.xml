@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="파일이 손상되어 있습니다." />
+  <string id="msg_error_occurred" src="에러가 발생했습니다." />
+  <string id="0xF91B07B7" src="시스템 소프트웨어에 심각한 에러가 발생했습니다.&#xA;본 기기를 재기동합니다." />
+  <string id="msg_error_update_failed" src="업데이트하지 못했습니다." />
+  <string id="msg_error_update_failed_try_again" src="업데이트하지 못했습니다.&#xA;본 기기가 자동으로 재기동하여 다시 한번 업데이트합니다." />
+  <string id="msg_error_updatefile_wrong_region" src="이 시스템 소프트웨어는 본 기기에는 이용하실 수 없습니다." />
+  <string id="msg_firmware_update" src="펌웨어 업데이트" />
+  <string id="msg_minutes_left_variable" src="남은 시간 %1 분" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="전원 버튼을 전원이 꺼질 때까지 누른 후 다시 본 기기를 기동해 주십시오.&#xA;기동하면 본 기기가 자동으로 다시 업데이트를 시작합니다." />
+  <string id="msg_seconds_left_variable" src="남은 시간 %1 초" />
+  <string id="msg_system_update" src="시스템 업데이트" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="아래의 방법을 시도해 보십시오." />
+  <string id="msg_update_latest_ver" src="최신 버전의 시스템 소프트웨어가 설치되어 있습니다." />
+  <string id="0x6DACBDA5" src="펌웨어를 설치중입니다...&#xA;설치중에는 절대 전원을 끄지 마십시오.&#xA;설치 후에 본 기기가 자동으로 재기동하여 업데이트를 완료합니다." />
+  <string id="msg_update_updating_auto_restart" src="시스템 소프트웨어를 설치중입니다...&#xA;설치중에는 절대 전원을 끄지 마십시오.&#xA;설치 후에 본 기기가 자동으로 재기동하여 업데이트를 완료합니다." />
+  <string id="msg_wait" src="잠시 기다려 주십시오..." />
+</stringset>

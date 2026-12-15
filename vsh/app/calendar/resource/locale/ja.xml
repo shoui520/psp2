@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_account" src="アカウント" />
+  <string id="msg_add_caldav_account" src="CalDAVアカウントを登録してください。" />
+  <string id="msg_add_calender" src="カレンダーを追加する" />
+  <string id="0xDEBE7753" src="予定を追加するには、その枠をタッチし続けてください。" />
+  <string id="0x1AE65E2F" src="予定を追加するには、その枠を選んで%1ボタンを押し続けてください。" />
+  <string id="0xB97FED8B" src="お気に入りから削除する" />
+  <string id="msg_add_to_favorites" src="お気に入りに追加する" />
+  <string id="msg_add_vb" src="追加" />
+  <string id="msg_address" src="アドレス" />
+  <string id="msg_all" src="すべて" />
+  <string id="msg_all_day" src="終日" />
+  <string id="msg_am" src="AM" />
+  <string id="msg_application" src="アプリケーション" />
+  <string id="0xA6FD1D6D" src="認証をやり直す" />
+  <string id="msg_back" src="戻る" />
+  <string id="msg_bullet" src="・" />
+  <string id="0x3AFE7DC3" src="提供者がサービスを終了したため、以下のカレンダーを削除しました。" />
+  <string id="msg_calender" src="カレンダー" />
+  <string id="0x2E1DB659" src="カレンダーの色" />
+  <string id="0x745CC50A" src="本機にカレンダーを保存して、管理する。" />
+  <string id="0x2B4B0E29" src="PlayStation®に関連するおすすめをカレンダーに表示する。" />
+  <string id="0x0D0202D2" src="お使いのカレンダーサービスと同期する。" />
+  <string id="0x1569EBCF" src="カレンダーを管理する" />
+  <string id="msg_calender_services" src="カレンダーサービス" />
+  <string id="0xE21F95C2" src="カレンダーサービス(Google)" />
+  <string id="0x33786187" src="カレンダーサービス(その他)" />
+  <string id="0xE29970D6" src="本機に保存するカレンダー" />
+  <string id="0x2E5C222A" src="編集をキャンセルしますか？" />
+  <string id="msg_cancel_vb" src="キャンセル" />
+  <string id="msg_change_all_events" src="すべての予定を変更する" />
+  <string id="0xEA387A66" src="この予定だけ変更する" />
+  <string id="0x5DC7FBC0" src=":" />
+  <string id="msg_copy_vb" src="コピー" />
+  <string id="msg_daily" src="毎日" />
+  <string id="0x68F30FD5" src="%1/%2/%3 (%4)" />
+  <string id="0xB29010AF" src="%1/%2/%3" />
+  <string id="msg_day" src="日" />
+  <string id="msg_day_color" src="曜日の色" />
+  <string id="msg_default_view" src="はじめの見え方" />
+  <string id="msg_delete" src="削除" />
+  <string id="msg_delete_all_events" src="すべての予定を削除する" />
+  <string id="0x364C6B7D" src="このカレンダーを本機から削除します。" />
+  <string id="0xA8425FC1" src="このアカウント情報を本機から削除します。このアカウントのカレンダーと予定も削除されます。" />
+  <string id="0xE11D679D" src="この予定だけ削除する" />
+  <string id="0x7761B590" src="この予定を削除します。" />
+  <string id="msg_description" src="説明" />
+  <string id="0xDDF56E78" src="内容" />
+  <string id="msg_edit_vb" src="編集" />
+  <string id="msg_ends" src="終了" />
+  <string id="0x370C09F6" src="本機に保存するカレンダーの名前を入力してください。(プライベート、仕事、遊びなど)" />
+  <string id="msg_enter_onlineid" src="オンラインIDを入力してください。" />
+  <string id="msg_enter_password_caldav" src="CalDAVアカウントのパスワードを入力してください。" />
+  <string id="0x90EB8549" src="カレンダーアプリケーションデータベースが壊れています。&#xA;データベースを初期化しますか？" />
+  <string id="0x7C6117D9" src="同じ名前のカレンダーがあります。" />
+  <string id="0xADBBD5B6" src="同期できるカレンダーサービスのアカウントは%1個までです。" />
+  <string id="0x282AD0C9" src="本機に保存できるカレンダーは%1個までです。" />
+  <string id="0xE7FABDAB" src="ブロックしているプレーヤーは追加できません。" />
+  <string id="0xAD51E96C" src="このカレンダーは削除できません。&#xA;本機に1個以上のカレンダーを保存しておく必要があります。もうこのアプリケーションを使わない場合は、[設定] &gt; [カレンダーアプリケーションデータベースを初期化する]を選んでください。" />
+  <string id="0x9868C67E" src="この予定はもうありません。" />
+  <string id="0x33E7232D" src="これ以上の予定は追加できません。" />
+  <string id="msg_error_information_incorrect" src="入力した情報が間違っています。" />
+  <string id="msg_error_message_wrong_online_id" src="以下のオンラインIDは登録されていません。&#xA;正しいオンラインIDが入力されているか確認してください。" />
+  <string id="0x5197ACEA" src="このアプリケーションをご利用になるには、メモリーカードが必要です。" />
+  <string id="msg_error_occurred" src="エラーが起きました。" />
+  <string id="0xB80B2EA0" src="以下のカレンダーサービスと同期できませんでした。" />
+  <string id="0xDD1990C3" src="パスワードが間違っているか、このアプリケーションを認証できませんでした。" />
+  <string id="0xF23823D5" src="同期中は予定を作成できません。" />
+  <string id="0x9DD1E872" src="いくつかのカレンダーサービスと同期できませんでした。" />
+  <string id="0x5EAEC2A5" src="いくつかのカレンダーサービスと同期できませんでした。&#xA;これ以上の予定は追加できません。" />
+  <string id="0x9209684B" src="いくつかのカレンダーサービスと同期できませんでした。&#xA;メモリーカードの空き容量が不足しています。" />
+  <string id="0xB198A7B2" src="このカレンダーサービスのアカウントはすでに追加されています。" />
+  <string id="msg_event" src="予定" />
+  <string id="0x5F717A7A" src="この予定には繰り返しが設定されています。" />
+  <string id="msg_events" src="予定" />
+  <string id="msg_every_one_hour" src="1時間ごと" />
+  <string id="0x45A67E0E" src="%1時間ごと" />
+  <string id="msg_every_variable_minutes" src="%1分ごと" />
+  <string id="msg_favorites" src="お気に入り" />
+  <string id="msg_format_calender_database" src="カレンダーアプリケーションデータベースを初期化する" />
+  <string id="0x3A196613" src="カレンダーアプリケーションデータベースを初期化すると、すべての本機に保存されているカレンダーが削除されます。また、すべてのカレンダーサービスのアカウント情報、カレンダー、予定も本機から削除されます。&#xA;本当によろしいですか？" />
+  <string id="msg_friday_1letter" src="金" />
+  <string id="msg_friday_3letters" src="金" />
+  <string id="msg_friday_cap" src="金曜日" />
+  <string id="msg_friends" src="フレンド" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_google" src="Google" />
+  <string id="msg_information" src="情報" />
+  <string id="msg_initial_setup" src="はじめの設定" />
+  <string id="msg_initial_setup_completed" src="初めの設定が完了しました。" />
+  <string id="0xF12FEFAE" src="メモリーカードに他のPS VitaまたはPS TVのカレンダーアプリケーションデータベースが保存されています。&#xA;このメモリーカードで[カレンダー]を使うには、このメモリーカードのカレンダーアプリケーションデータベースを初期化する必要があります。&#xA;データベースを初期化しますか？" />
+  <string id="msg_mc_full" src="メモリーカードの空き容量が不足しています。" />
+  <string id="msg_minutes_left_variable" src="残り %1分" />
+  <string id="msg_mmyyyy_apr_variable" src="%1年 4月" />
+  <string id="msg_mmyyyy_aug_variable" src="%1年 8月" />
+  <string id="msg_mmyyyy_dec_variable" src="%1年 12月" />
+  <string id="msg_mmyyyy_feb_variable" src="%1年 2月" />
+  <string id="msg_mmyyyy_jan_variable" src="%1年 1月" />
+  <string id="msg_mmyyyy_jul_variable" src="%1年 7月" />
+  <string id="msg_mmyyyy_jun_variable" src="%1年 6月" />
+  <string id="msg_mmyyyy_mar_variable" src="%1年 3月" />
+  <string id="msg_mmyyyy_may_variable" src="%1年 5月" />
+  <string id="msg_mmyyyy_nov_variable" src="%1年 11月" />
+  <string id="msg_mmyyyy_oct_variable" src="%1年 10月" />
+  <string id="msg_mmyyyy_sep_variable" src="%1年 9月" />
+  <string id="msg_monday_1letter" src="月" />
+  <string id="msg_monday_3letters" src="月" />
+  <string id="msg_monday_cap" src="月曜日" />
+  <string id="msg_month" src="月" />
+  <string id="msg_monthly" src="毎月" />
+  <string id="0x19637ADF" src="マイカレンダー" />
+  <string id="msg_my_event" src="予定" />
+  <string id="msg_name" src="名前" />
+  <string id="msg_new" src="New" />
+  <string id="msg_next" src="次へ" />
+  <string id="msg_no" src="いいえ" />
+  <string id="msg_no_calendar" src="カレンダーはありません。" />
+  <string id="msg_no_events" src="予定はありません。" />
+  <string id="msg_no_matching_results" src="一致する結果はありませんでした。" />
+  <string id="msg_none" src="なし" />
+  <string id="0xBA6188D7" src="通知" />
+  <string id="msg_off" src="オフ" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1日前" />
+  <string id="0x0989E4AB" src="1時間前" />
+  <string id="msg_one_hour_before" src="1時間前" />
+  <string id="msg_online_id" src="オンラインID" />
+  <string id="msg_online_id_notice12" src="3～16文字で入力してください。" />
+  <string id="msg_online_id_notice2" src="英字、数字、ハイフン(-)、アンダーバー(_)が使えます。" />
+  <string id="msg_online_id_notice3" src="初めの文字は英字にしてください。" />
+  <string id="msg_online_id_notice7" src="オンラインIDにはパスワードと同じものは使用できません。" />
+  <string id="msg_other" src="その他" />
+  <string id="msg_party_party" src="パーティー" />
+  <string id="msg_place" src="場所" />
+  <string id="0x75BC4D56" src="PS Vita" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_provider" src="提供者" />
+  <string id="0xE25F7403" src="PlayStation®に関連するおすすめ" />
+  <string id="0x0605E4D8" src="知りたい情報の種類を選んで、あなたのカレンダーにPlayStation®に関連する予定を表示できます。このサービスは無料です。" />
+  <string id="0xDE64C427" src="New!&#xA;PlayStation®に関連するおすすめ" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="msg_pw" src="パスワード" />
+  <string id="msg_reenter_online_id_conditions" src="以下の条件に合うことを確認して、オンラインIDを入力し直してください。" />
+  <string id="0x5B00DD35" src="この予定の繰り返しも削除しますか？" />
+  <string id="0x1EB983BE" src="繰り返し" />
+  <string id="msg_saturday_1letter" src="土" />
+  <string id="msg_saturday_3letter" src="土" />
+  <string id="msg_saturday_cap" src="土曜日" />
+  <string id="msg_search_newer" src="これより新しい予定を検索する" />
+  <string id="msg_search_older" src="これより古い予定を検索する" />
+  <string id="0x417BD89F" src="お使いのカレンダーサービスで同期したいものを選んでください。" />
+  <string id="0x59CAB969" src="選べるプレーヤーは%1人までです。" />
+  <string id="msg_send_by_email" src="Eメールで送る" />
+  <string id="0xCE463E1E" src="[メッセージ]で送る" />
+  <string id="0x92DD3DFE" src="この予定を[メッセージ]で送りますか？" />
+  <string id="msg_set_by_service" src="サービス設定により" />
+  <string id="0x70C28DD6" src="本機が対応していない形式が設定されています。この設定を変更すると、[サービス設定により]をもう一度選ぶことはできません。&#xA;よろしいですか？" />
+  <string id="msg_settings" src="設定" />
+  <string id="msg_share_on_twitter" src="Twitterで共有する" />
+  <string id="msg_shared_play_history" src="一緒に遊んだ履歴" />
+  <string id="0x06CB03C2" src="同期しない" />
+  <string id="msg_starts" src="開始" />
+  <string id="msg_subscribe" src="登録" />
+  <string id="msg_sunday_1letter" src="日" />
+  <string id="msg_sunday_3letters" src="日" />
+  <string id="msg_sunday_cap" src="日曜日" />
+  <string id="msg_sync_with_calender_services" src="カレンダーサービスと同期する" />
+  <string id="msg_sync_with_calender_services_automatically" src="自動でカレンダーサービスと同期する" />
+  <string id="msg_syncing" src="同期中です..." />
+  <string id="0xCEB795D7" src="このアプリケーションでは以下のことができます。" />
+  <string id="msg_this_system" src="本機" />
+  <string id="msg_thursday_1letter" src="木" />
+  <string id="msg_thursday_3letters" src="木" />
+  <string id="msg_thursday_cap" src="木曜日" />
+  <string id="msg_title" src="タイトル" />
+  <string id="msg_title_player" src="プレーヤー" />
+  <string id="msg_tuesday_1letter" src="火" />
+  <string id="msg_tuesday_3letters" src="火" />
+  <string id="msg_tuesday_cap" src="火曜日" />
+  <string id="msg_unsubscribe" src="登録解除" />
+  <string id="msg_update_pw" src="パスワードを更新する" />
+  <string id="msg_user_name" src="ユーザー名" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_minutes_ago" src="%1分前" />
+  <string id="msg_variable_minutes_before" src="%1分前" />
+  <string id="msg_wait" src="しばらくお待ちください..." />
+  <string id="msg_wednesday_1letter" src="水" />
+  <string id="msg_wednesday_3letters" src="水" />
+  <string id="msg_wednesday_cap" src="水曜日" />
+  <string id="msg_week" src="週" />
+  <string id="msg_week_starts" src="週の始まり" />
+  <string id="msg_weekly" src="毎週" />
+  <string id="msg_yearly" src="毎年" />
+  <string id="msg_yes" src="はい" />
+  <string id="0xA8136506" src="このアプリケーションを認証できませんでした。" />
+  <string id="0x7FE9C006" src="GoogleのWebサイトへ" />
+  <string id="0x5391B51E" src="キーワード" />
+  <string id="0x053B2488" src="ログイン" />
+  <string id="0x012623D5" src="GoogleのWebサイトにログインして、このアプリケーションを認証してください。" />
+  <string id="0xB7A09531" src="今日" />
+</stringset>

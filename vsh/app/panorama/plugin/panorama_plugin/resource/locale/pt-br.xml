@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDB8748F7" src="Deseja cancelar a criação de uma imagem panorâmica?" />
+  <string id="msg_creating_panoramic_image" src="Criando uma imagem panorâmica..." />
+  <string id="0x0EA63FB7" src="Não foi possível criar uma imagem panorâmica." />
+  <string id="msg_error_low_system_memory" src="A memória do sistema está baixa." />
+  <string id="0xC1DD3600" src="Não é possível acessar o cartão de memória." />
+  <string id="0x0937BB56" src="É preciso ter um cartão de memória para usar esse aplicativo.&#xA;Com um cartão de memória, você pode tirar fotos usando a câmera desse sistema e importar imagens de um sistema PS3™ ou um PC." />
+  <string id="0x1F2B913E" src="Não foi possível obter dados de localização.&#xA;Conecte esse sistema à Internet e depois selecione [Tentar novamente].&#xA;&#xA;Não é possível obter dados de localização em áreas sem serviços de Wi-Fi no local." />
+  <string id="0xA249FC93" src="Não foi possível obter dados de localização.&#xA;Conecte esse sistema à Internet ou saia ao ar livre, onde a interferência será mínima, e depois selecione [Tentar novamente].&#xA;Pode levar vários minutos para obter os dados de localização sem uma conexão à Internet." />
+  <string id="msg_error_occurred" src="Ocorreu um erro." />
+  <string id="msg_error_play_this_image" src="Essa imagem não pode ser mostrada." />
+  <string id="0x640EE6A7" src="Não foi possível salvar a imagem." />
+  <string id="0xEE40D220" src="A orientação desse sistema não está correta." />
+  <string id="0x667764E6" src="Formato livre" />
+  <string id="0x8453D3DC" src="Crie uma imagem panorâmica tirando até %1 fotos na ordem que você quiser." />
+  <string id="0x3C32F323" src="Algumas fotos não foram usadas porque elas não estavam sobrepostas a outras fotos." />
+  <string id="0x05A18DB7" src="＜Dicas para tirar fotos＞" />
+  <string id="0x8892A798" src="Alinhe a visualização de modo que se encaixe na moldura e mantenha esse sistema parado até que a foto seja tirada." />
+  <string id="0x1B2BCD44" src="Sobreponha as bordas das fotos em aproximadamente 1/3." />
+  <string id="msg_horizontal" src="Horizontal (360°)" />
+  <string id="msg_horizontal_info" src="Crie uma imagem panorâmica horizontal tirando até %1 fotos." />
+  <string id="0xDF706CAA" src="Você pode alterar essa configuração indo até a tela principal e selecionando [Configurações] &gt; [Dados de localização]." />
+  <string id="0x7EBE715A" src="Para obter dados de localização, você deve ir até a tela principal e selecionar [Configurações] &gt; [Rede] &gt; [Configurações de Wi-Fi] e depois ativar [Wi-Fi]." />
+  <string id="msg_mc_full" src="Não há espaço livre suficiente no cartão de memória." />
+  <string id="msg_no_images" src="Não há nenhuma imagem." />
+  <string id="msg_obtaining_location_data" src="Obtendo dados de localização...&#xA;Aguarde." />
+  <string id="msg_omnidirectional" src="Onidirecional" />
+  <string id="msg_omnidirectional_info" src="Crie uma imagem panorâmica em todas as direções tirando até %1 fotos." />
+  <string id="msg_panoramic_camera" src="Câmera panorâmica" />
+  <string id="msg_panoramic_modes" src="Modos panorâmicos" />
+  <string id="msg_photos" src="Fotos" />
+  <string id="0x73360D7F" src="Você pode salvar os dados de localização das imagens que fizer.&#xA;Deseja permitir que esse aplicativo use os dados de localização?" />
+  <string id="msg_retry_vb" src="Tentar novamente" />
+  <string id="0x3EBA78D2" src="Pressione o botão R." />
+  <string id="0x9C264E13" src="Alinhe a visualização de modo que se encaixe na moldura e pressione o botão R." />
+  <string id="0x5F8198E0" src="Sobreponha as bordas das fotos em aproximadamente 1/3 e pressione o botão R." />
+  <string id="0x682CAB4D" src="Alinhe a visualização de modo que se encaixe na moldura." />
+  <string id="msg_vertical" src="Vertical" />
+  <string id="msg_vertical_info" src="Crie uma imagem panorâmica vertical tirando até %1 fotos." />
+  <string id="0x394E64BA" src="Alto e largo" />
+  <string id="0xEBB43374" src="Crie uma imagem panorâmica alta e larga tirando até %1 fotos." />
+</stringset>

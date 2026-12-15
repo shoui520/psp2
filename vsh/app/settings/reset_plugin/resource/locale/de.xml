@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Barrierefreiheit" />
+  <string id="msg_accessories" src="Geräte" />
+  <string id="msg_back" src="Zurück" />
+  <string id="msg_clear_learning_dictionary" src="Lernendes Wörterbuch zurücksetzen" />
+  <string id="msg_clear_learning_dictionary_conf" src="Wenn du das lernende Wörterbuch zurücksetzt, werden alle von diesem System automatisch hinzugefügten Wörter gelöscht." />
+  <string id="msg_clear_vb" src="Zurücksetzen" />
+  <string id="msg_close_applications_conf" src="Das System schließt alle geöffneten Anwendungen.&#xA;Möchtest du fortfahren?" />
+  <string id="msg_date_time" src="Datum und Uhrzeit" />
+  <string id="0xE42FC6C5" src="Deaktivierung abgeschlossen." />
+  <string id="msg_error_clear_learning_dictionary" src="Zurücksetzen des lernenden Wörterbuchs gescheitert." />
+  <string id="msg_error_format" src="Formatierung gescheitert." />
+  <string id="0xD74FBAA8" src="Formatierung gescheitert.&#xA;Dieses System wird neu gestartet." />
+  <string id="msg_error_no_mc" src="Keine Speicherkarte eingesteckt." />
+  <string id="msg_error_restore" src="Wiederherstellung gescheitert." />
+  <string id="msg_format_mc" src="Speicherkarte formatieren" />
+  <string id="0xBFC9F606" src="Alle Daten auf der Speicherkarte werden gelöscht.&#xA;Möchtest du wirklich fortfahren?" />
+  <string id="0x5246DD9E" src="Wenn du eine Speicherkarte formatierst, werden alle Daten auf der Speicherkarte gelöscht." />
+  <string id="msg_format_restore" src="Formatieren" />
+  <string id="msg_format_vb" src="Formatieren" />
+  <string id="0xDBCD0C43" src="Formatieren abgeschlossen.&#xA;Dieses System wird neu gestartet." />
+  <string id="0xA5B3C266" src="Formatiert ...&#xA;Bitte entferne die Speicherkarte nicht und schalte das System nicht aus." />
+  <string id="msg_home_screen" src="Home-Bildschirm" />
+  <string id="msg_internal_memory_card" src="Interne Speicherkarte" />
+  <string id="msg_language" src="Sprache" />
+  <string id="msg_learning_dictionary_cleared" src="Das lernende Wörterbuch wurde zurückgesetzt." />
+  <string id="msg_location_data" src="Standortdaten" />
+  <string id="msg_network" src="Netzwerk" />
+  <string id="msg_next" src="Weiter" />
+  <string id="msg_notifications" src="Mitteilungen" />
+  <string id="msg_parental_controls" src="Kindersicherung" />
+  <string id="msg_pc_security" src="Sicherheit" />
+  <string id="msg_power_saving_settings" src="Energiespar-Einstellungen" />
+  <string id="0x796596DB" src="Austauschbare Speicherkarte" />
+  <string id="msg_restart_system" src="Dieses System wird neu gestartet." />
+  <string id="msg_restore_settings" src="Einstellungen wiederherstellen" />
+  <string id="msg_restore_settings_conf" src="Die Standardwerte der Einstellungen werden wiederhergestellt.&#xA;Möchtest du wirklich fortfahren?" />
+  <string id="msg_restore_settings_info" src="Wenn du Einstellungen wiederherstellst, werden die Standardwerte der folgenden Einstellungen wiederhergestellt." />
+  <string id="msg_restore_system" src="Dieses System wiederherstellen" />
+  <string id="msg_restore_system_conf" src="Die Standardwerte der Einstellungen werden wiederhergestellt und alle Daten im Systemspeicher werden gelöscht.&#xA;Möchtest du wirklich fortfahren?" />
+  <string id="0x36194D69" src="Dieses System wird mit einem Sony Entertainment Network-Konto aktiviert. Wenn du das System wiederherstellst, kannst du es später nicht deaktivieren.&#xA;&#xA;Möchtest du das System vor der Wiederherstellung deaktivieren?" />
+  <string id="msg_restore_system_info" src="Wenn du dieses System wiederherstellst, werden die Standardwerte aller Einstellungen wiederhergestellt und alle Daten im Systemspeicher gelöscht." />
+  <string id="msg_restore_vb" src="Wiederherstellen" />
+  <string id="0x635CAC6F" src="Wiederherstellung abgeschlossen.&#xA;Möchtest du die Speicherkarte ebenfalls formatieren?" />
+  <string id="msg_restored_restart_system" src="Wiederherstellung abgeschlossen.&#xA;Dieses System wird neu gestartet." />
+  <string id="msg_restoring_notice" src="Wiederherstellung läuft ...&#xA;Bitte schalte das System nicht aus." />
+  <string id="msg_sound_display" src="Sound und Anzeige" />
+  <string id="msg_start_screen" src="Startbildschirm" />
+  <string id="msg_system" src="System" />
+  <string id="msg_theme_background" src="Design und Hintergrund" />
+</stringset>

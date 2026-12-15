@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="El nombre de usuario/correo electrónico o la contraseña es incorrecto." id="0xD191B101" />
-  <string src="Iniciar sesión" id="0xCA7627CB" />
-  <string src="Si no tienes una cuenta de Twitter, registra una en twitter.com desde un PC." id="0x2C95E14C" />
-  <string src="Nombre de usuario o correo electrónico" id="0x45175C47" />
-  <string src="Twitter" id="msg_twitter" />
-</stringset>

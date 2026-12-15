@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application" src="應用程式" />
+  <string id="0xC3906886" src="正使用行動網路連線。&#xA;若要下載檔案較大的內容，建議您使用Wi-Fi下載。" />
+  <string id="0xF6F43670" src="若要確認下載進度，請按下PS按鈕，並輕碰畫面右上方的最新資訊指示燈。" />
+  <string id="msg_download_vb" src="下載" />
+  <string id="msg_downloading" src="下載中……" />
+  <string id="0x162E8F16" src="無法下載。&#xA;無法下載更多項目。請稍後再次下載。" />
+  <string id="0x14CAE26F" src="無法下載。&#xA;記憶卡的可用容量不足。請在記憶卡準備%1以上的可用容量後再次下載。" />
+  <string id="0xD86752E2" src="無法下載。&#xA;請插入記憶卡後再次下載。" />
+  <string id="0xD09E6F9D" src="無法下載。&#xA;若要下載此內容，需以Wi-Fi連線。" />
+  <string id="msg_error_low_system_memory" src="系統記憶體不足。" />
+  <string id="msg_error_save_content_db_over" src="無法保存更多內容至[%1]。" />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="若要上傳%1以上的內容，需以Wi-Fi連線。" />
+  <string id="msg_mc_full" src="記憶卡的可用容量不足。" />
+  <string id="msg_music" src="音樂" />
+  <string id="msg_name" src="名稱" />
+  <string id="0xB7548437" src="無法使用本主機下載。" />
+  <string id="msg_photos" src="相片" />
+  <string id="0xDBF9FEB4" src="%1以上的內容，會於以Wi-Fi連線後自動開始下載。" />
+  <string id="0xE27ED614" src="保存" />
+  <string id="msg_size" src="檔案大小" />
+  <string id="msg_unknown" src="不明" />
+  <string id="msg_videos" src="影像" />
+</stringset>

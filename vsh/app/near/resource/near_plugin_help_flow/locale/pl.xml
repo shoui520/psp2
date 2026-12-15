@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Pomoc" />
+  <string id="0x9FC7D639" src="Automatyczne ślady" />
+  <string id="0xF94F303E" src="Znak &quot;!&quot;" />
+  <string id="msg_near_game_icon" src="Ikona gry" />
+  <string id="0xB11B9144" src="Przycisk elementów gry" />
+  <string id="0x7621E389" src="Ikona elementów gry" />
+  <string id="msg_near_heart_mark" src="Znak serca" />
+  <string id="0x09EAAE21" src="Pokazuje miejsca, w których &quot;near&quot; automatycznie zapisał Twoje położenie." />
+  <string id="0x8E508330" src="Wyświetlany obok gier, które odkryto po raz pierwszy." />
+  <string id="0x8C7F9F1E" src="Wyświetlany obok elementów gry, które odkryto po raz pierwszy." />
+  <string id="0x0EB792C9" src="Dotknij, aby przejrzeć elementy gry znalezione przy użyciu &quot;near&quot;." />
+  <string id="0x6191C5C1" src="Wyświetlany obok gier z wysokim wskaźnikiem grywalności." />
+  <string id="0x24D1A775" src="Pokazuje miejsca, w których naciśnięto przycisk aktualizacji ." />
+  <string id="0x677DB0D7" src="Wyświetla liczbę osób spotkanych w poszczególnych miejscach." />
+  <string id="0x8559D2E7" src="Stuknij, by wyświetlić ekran Tabeli podróży." />
+  <string id="0xF2362BCD" src="Sprawdź dane zebrane przez &quot;near&quot; podczas podróży." />
+  <string id="0x4E1BE289" src="Wyświetlany obok gier, których liczba graczy znacząco wzrosła." />
+  <string id="0x24CECAFC" src="Dotknięcie tego przycisku wyśle dane na temat Twojego obecnego położenia i odwiedzonych miejsc na serwer, a następnie zaktualizuje wszystkie ekrany &quot;near&quot;. &#xA;Wyśle także Twoje elementy gry oraz odkryje pobliskie elementy gry." />
+  <string id="0xF7D9AEB1" src="Pokazuje miejsca, w których naciśnięto przycisk aktualizacji ." />
+  <string id="0xF4702391" src="Ręczne ślady" />
+  <string id="0x1BE5079B" src="Przycisk aktualizacji " />
+  <string id="0x2BBEEA28" src="Liczba spotkanych osób" />
+  <string id="msg_near_out_and_about_chart_button" src="Przycisk Tabeli podróży" />
+  <string id="0x4FD70370" src="Historia podróży" />
+  <string id="0x243F4F8D" src="Znak w górę" />
+  <string id="0x238C49E4" src="Stempel aktualizacji" />
+</stringset>

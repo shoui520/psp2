@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_auto_upload" src="Caricamento automatico dei dati salvati" />
+  <string id="msg_auto_upload_info" src="I dati aggiornati salvati vengono caricati automaticamente nell'area di archiviazione online una volta al giorno. Se le applicazioni sono in uso quando il sistema si connette all'area di archiviazione online, potrebbe non essere possibile caricare i dati salvati.&#xA;Per usare questa funzione, vai alla schermata principale e seleziona [Impostazioni] &gt; [PlayStation™Network] &gt; [Impostazioni aggiornamento automatico], quindi attiva [Carica i dati salvati nell'area di archiviazione online]." />
+  <string id="0x54749B26" src="Per attivare [Caricamento automatico dei dati salvati] per questa scheda di memoria, i dati salvati verranno ora caricati nell'area di archiviazione online.&#xA;Vuoi continuare?" />
+  <string id="msg_cancel_copy_conf" src="Vuoi annullare la copia?" />
+  <string id="0xEAC623C8" src="Il sistema è connesso tramite rete mobile.&#xA;Per trasferire contenuti di grandi dimensioni, ti consigliamo di usare la connessione Wi-Fi." />
+  <string id="msg_copy_conf" src="Vuoi copiare i dati salvati?" />
+  <string id="0xFA5A0133" src="Gli elementi di contenuto selezionati saranno copiati nell'area di archiviazione online." />
+  <string id="0x1E07F787" src="Gli elementi di contenuto selezionati saranno copiati su questo sistema." />
+  <string id="msg_copying" src="Copia in corso..." />
+  <string id="0x2F2CEEC7" src="Scaricare i dati salvati" />
+  <string id="msg_download_vb" src="Scarica" />
+  <string id="msg_eligible" src="Idoneo" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="La batteria è quasi scarica.&#xA;Ti consigliamo di connettere l'adattatore AC e di caricare la batteria prima di effettuare questa operazione." />
+  <string id="0xA56B2FDB" src="Impossibile connettersi all'area di archiviazione online." />
+  <string id="0x7DB2ECAB" src="Impossibile copiare il contenuto." />
+  <string id="0xDA61CA71" src="Impossibile copiare il seguente contenuto." />
+  <string id="msg_error_copy_some_content_items" src="Impossibile copiare alcuni elementi di contenuto." />
+  <string id="0x45CEF25C" src="Nessuna scheda PS Vita inserita." />
+  <string id="0xE4F4362F" src="Spazio libero insufficiente nell'area di archiviazione online.&#xA;Occorre avere almeno %1 di spazio in più." />
+  <string id="0x0F5F3AC8" src="Impossibile eseguire la copia.&#xA;Verrà superato il numero massimo di elementi di contenuto che puoi salvare nell'area di archiviazione online." />
+  <string id="0xF022D7C1" src="Per eseguire questa operazione, devi inserire una scheda di memoria in questo sistema." />
+  <string id="0xEC1A6BD0" src="Impossibile attivare [Caricamento automatico dei dati salvati]." />
+  <string id="0x78B7633F" src="Puoi eseguire le seguenti operazioni." />
+  <string id="0xB6A0A693" src="Scheda PS Vita" />
+  <string id="msg_hint" src="Suggerimento" />
+  <string id="msg_history_application_in_use" src="Applicazione in uso." />
+  <string id="msg_ineligible" src="Non idoneo" />
+  <string id="msg_location" src="Posizione" />
+  <string id="msg_mc" src="Scheda di memoria" />
+  <string id="msg_mc_full_variable_freespace" src="Spazio libero insufficiente sulla scheda di memoria.&#xA;Occorre avere almeno %1 di spazio in più." />
+  <string id="msg_minutes_left_variable" src="Tempo rimanente: %1 minuti" />
+  <string id="0x98F0A155" src="L'applicazione per questi dati salvati non è installata o la scheda PS Vita per questa applicazione non è inserita." />
+  <string id="msg_no_gc_this_application" src="La scheda PS Vita per questa applicazione non è inserita." />
+  <string id="msg_online_storage" src="Archiviazione online" />
+  <string id="0xBE40B4E8" src="Vuoi sovrascrivere i dati salvati?" />
+  <string id="0xA73DD8A2" src="I dati salvati sul sistema potrebbero essere danneggiati.&#xA;Vuoi sovrascrivere con questi dati salvati?" />
+  <string id="0xFB153C13" src="Per eseguire questa operazione, l'applicazione verrà chiusa.&#xA;Vuoi continuare?" />
+  <string id="0x75BC4D56" src="Sistema PS Vita" />
+  <string id="0x7A7A76A2" src="Sistema PS TV" />
+  <string id="0xAA1E51B1" src="Puoi accedere facilmente all'area di archiviazione online da qui. La funzione di archiviazione online è disponibile solo per i membri di PlayStation®Plus." />
+  <string id="msg_saveddata_copy_not_allowed" src="È vietato copiare questi dati salvati." />
+  <string id="msg_saveddata_other_player_owns" src="I dati salvati appartengono a un altro giocatore." />
+  <string id="0xAB1B87A7" src="Questi dati salvati sono utilizzati dalle seguenti applicazioni. I dati salvati per queste applicazioni saranno sovrascritti se li copi." />
+  <string id="msg_seconds_left_variable" src="Tempo rimanente: %1 secondi" />
+  <string id="msg_size" src="Dimensione" />
+  <string id="0x2CA92B34" src="Per trasferire contemporaneamente elementi di contenuto per un totale di %1 o più, è necessaria una connessione Wi-Fi." />
+  <string id="msg_trophy_earning" src="Guadagno di trofei" />
+  <string id="0x3AEA820A" src="Attivare [Caricamento automatico dei dati salvati]" />
+  <string id="msg_updated" src="Aggiornato" />
+  <string id="msg_upload" src="Caricamento" />
+  <string id="msg_upload_saveddata" src="Caricare i dati salvati" />
+  <string id="msg_uploaded" src="Caricati" />
+</stringset>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDE911D67" src="BD遙控器" />
+  <string id="msg_bt" src="Bluetooth®機能" />
+  <string id="msg_bt_audio_device" src="聲音裝置" />
+  <string id="msg_bt_device_name" src="裝置暱稱" />
+  <string id="msg_bt_device_name_variable" src="裝置暱稱： %1" />
+  <string id="msg_bt_device_settings" src="設定Bluetooth®裝置" />
+  <string id="msg_bt_devices" src="Bluetooth®裝置" />
+  <string id="msg_bt_human_interface_device" src="人性化介面裝置" />
+  <string id="msg_bt_profile" src="設定檔（Profile）" />
+  <string id="0x3FD1A2F2" src="A2DP" />
+  <string id="0xAF247F9B" src="AVRCP" />
+  <string id="0x29425383" src="HID" />
+  <string id="0x9B55DA7E" src="HSP" />
+  <string id="msg_bt_search_information" src="找不到想連接的Bluetooth®裝置時，請參閱裝置隨附的使用說明書。" />
+  <string id="msg_bt_type" src="裝置類型" />
+  <string id="msg_confirm_bt_passkey_bt_device" src="請確認以下的通行鑰是否顯示在Bluetooth®裝置上。" />
+  <string id="msg_connect_this_bt_device_conf" src="要登錄此Bluetooth®裝置嗎？" />
+  <string id="msg_connect_vb" src="連線" />
+  <string id="msg_connected" src="已連接。(%1)" />
+  <string id="msg_connecting" src="連線中…… (%1)" />
+  <string id="0x41A5F13F" src="DUALSHOCK™4 無線控制器" />
+  <string id="0xD2362A12" src="PS3™的無線控制器" />
+  <string id="msg_disconnect" src="切斷" />
+  <string id="msg_enter_bt_passkey" src="請輸入Bluetooth®裝置的通行鑰。" />
+  <string id="msg_enter_bt_passkey_bt_device" src="請在30秒內將以下通行鑰輸入至Bluetooth®裝置，並確定輸入。" />
+  <string id="msg_error_bt_device_connect" src="無法與Bluetooth®裝置連線。" />
+  <string id="msg_error_bt_device_connect_bt_device_over" src="無法與Bluetooth®裝置連線。&#xA;最多只可登錄%1台Bluetooth®裝置至本主機。" />
+  <string id="0x2435EF48" src="無法與Bluetooth®裝置連線。&#xA;最多只可同時連接%1台Bluetooth®裝置。" />
+  <string id="0x72D8ECB4" src="無法與Bluetooth®裝置連線。&#xA;最多只可同時連接%1台此種類的Bluetooth®裝置。" />
+  <string id="msg_error_bt_device_connect_timeout" src="無法在限時內與Bluetooth®裝置連線。" />
+  <string id="msg_error_connect_no_supported_profile" src="找不到本主機支援的設定檔（Profile）。" />
+  <string id="msg_error_connect_wrong_passkey_cancelled" src="通行鑰可能錯誤，或Bluetooth®裝置已取消連線。" />
+  <string id="msg_mic_priority_bt" src="優先使用Bluetooth®裝置的麥克風" />
+  <string id="msg_mic_priority_bt_info" src="Bluetooth®裝置的麥克風比本主機的麥克風優先使用。" />
+  <string id="msg_network" src="網路" />
+  <string id="msg_not_connected" src="未連線。" />
+  <string id="msg_not_connected_airplanemode" src="未連線。&#xA;[飛航模式]啟用中。" />
+  <string id="0x3F059E52" src="未連線。&#xA;尚未登錄任何Bluetooth®裝置。" />
+  <string id="msg_operate_bt_device_to_connect" src="若要連線，請按下Bluetooth®裝置的任何一個按鈕。" />
+  <string id="msg_passkey_variable" src="通行鑰： %1" />
+  <string id="msg_searching" src="搜尋中……" />
+  <string id="msg_unknown" src="不明" />
+  <string id="msg_wireless_controllers" src="無線控制器" />
+</stringset>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Back" />
+  <string id="msg_cancel_vb" src="Cancel" />
+  <string id="0x31F9D584" src="The Cross-Controller feature enables you to enjoy a game using dual screens by wirelessly connecting this system and a PS3™ system. This application will set up this system for use of the Cross-Controller feature. Follow the on-screen instructions to download the required application to this system." />
+  <string id="msg_downloading" src="Downloading..." />
+  <string id="msg_error_download" src="Could not download." />
+  <string id="0x162E8F16" src="Could not download.&#xA;You cannot perform any more downloads now. Please wait a while and then try to download again." />
+  <string id="0x14CAE26F" src="Could not download.&#xA;There is not enough free space on the memory card. Create at least %1 free space on the memory card, and then try to download again." />
+  <string id="0xD86752E2" src="Could not download.&#xA;Insert a memory card, and then try to download again." />
+  <string id="msg_error_occurred" src="An error has occurred." />
+  <string id="msg_error_update_ps3" src="You must update the system software of the PS3™ system." />
+  <string id="msg_following_application_installed" src="The following application is already installed." />
+  <string id="msg_next" src="Next" />
+  <string id="0xF0C10BDE" src="Preparing to download...&#xA;Please wait." />
+  <string id="0x662418BD" src="Press the PS button. After you go back to the LiveArea™ screen, installation of the application will start.&#xA;You can play the game using the Cross-Controller feature by selecting the installed application on the home screen." />
+  <string id="0x2CB97886" src="On your PS3™ system, start software that supports the Cross-Controller feature." />
+  <string id="msg_start_vb" src="Start" />
+  <string id="msg_system_system_software_update_required" src="You must update the system software of this system." />
+  <string id="msg_update_system_software" src="Update System Software" />
+</stringset>

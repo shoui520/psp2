@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x92D8479C" src="Een nieuwe versie van de applicatie is beschikbaar." />
+  <string id="0x3B975349" src="Een nieuwe versie van de applicatie is beschikbaar.&#xA;Je moet teruggaan naar het LiveArea™-scherm en vervolgens de applicatie updaten.&#xA;Je kunt de applicatie updaten door het pictogram updaten te gebruiken op het LiveArea™-scherm." />
+  <string id="0xA7CA1358" src="De meest recente versie van de applicatie is al geïnstalleerd." />
+  <string id="0x9DB77422" src="Bezig met het downloaden van applicatie-updatebestand...&#xA;Je kunt de voortgang van het downloaden volgen in de lijst met meldingen." />
+  <string id="0xE575FEFD" src="Doorgaan" />
+  <string id="msg_download_vb" src="Downloaden" />
+  <string id="0x16C20204" src="Bezig met het downloaden van applicatie-updatebestand...&#xA;Als de download is voltooid, moet je teruggaan naar het LiveArea™-scherm en vervolgens de applicatie updaten.&#xA;Je kunt de applicatie updaten door het pictogram updaten te gebruiken op het LiveArea™-scherm." />
+  <string id="0x162E8F16" src="Kan niet downloaden.&#xA;Je kunt nu geen downloads meer uitvoeren. Wacht een ogenblik en probeer dan opnieuw te downloaden." />
+  <string id="0x14CAE26F" src="Kan niet downloaden.&#xA;Er is onvoldoende vrije ruimte op de geheugenkaart. Maak tenminste %1 ruimte vrij op de geheugenkaart en probeer dan opnieuw te downloaden." />
+  <string id="0x45CEF25C" src="Geen PS Vita-kaart ingevoerd." />
+  <string id="msg_error_no_mc" src="Geen geheugenkaart ingevoerd." />
+  <string id="0x26FCB046" src="Als je aan het spelen bent moet je het spel beëindigen om dit te doen." />
+  <string id="msg_retry_vb" src="Opnieuw" />
+  <string id="msg_start_vb" src="Starten" />
+  <string id="0xAC710A16" src="Om deze applicatie te updaten is een update van de systeemsoftware vereist. Wil je het updaten van de applicatie annuleren en de systeemsoftware updaten?" />
+  <string id="0x382B7C4E" src="Het updatebestand voor deze applicatie is gedownload.&#xA;Wil je de applicatie sluiten en de update uitvoeren?" />
+  <string id="msg_update_vb" src="Update" />
+  <string id="msg_version_variable" src="Versie %1" />
+</stringset>

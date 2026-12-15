@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application" src="アプリケーション" />
+  <string id="0xC3906886" src="モバイルネットワークで接続しています。&#xA;大きなサイズのコンテンツをダウンロードするには、Wi-Fiを使うことをお勧めします。" />
+  <string id="0xF6F43670" src="ダウンロードの進み具合を確認するには、PSボタンを押して画面右上のお知らせインジケーターをタップしてください。" />
+  <string id="msg_download_vb" src="ダウンロード" />
+  <string id="msg_downloading" src="ダウンロード中です..." />
+  <string id="0x162E8F16" src="ダウンロードできませんでした。&#xA;これ以上のダウンロードはできません。しばらくしてからもう一度ダウンロードしてください。" />
+  <string id="0x14CAE26F" src="ダウンロードできませんでした。&#xA;メモリーカードの空き容量が不足しています。メモリーカードに%1以上の空き容量を用意してからもう一度ダウンロードしてください。" />
+  <string id="0xD86752E2" src="ダウンロードできませんでした。&#xA;メモリーカードを入れてから、もう一度ダウンロードしてください。" />
+  <string id="0xD09E6F9D" src="ダウンロードできませんでした。&#xA;このコンテンツをダウンロードするには、Wi-Fiで接続する必要があります。" />
+  <string id="msg_error_low_system_memory" src="システムメモリーが不足しています。" />
+  <string id="msg_error_save_content_db_over" src="これ以上のコンテンツを[%1]では保存できません。" />
+  <string id="msg_error_wifi_connection_required_upload_over_variable" src="%1以上のコンテンツをアップロードするには、Wi-Fiで接続する必要があります。" />
+  <string id="msg_mc_full" src="メモリーカードの空き容量が不足しています。" />
+  <string id="msg_music" src="ミュージック" />
+  <string id="msg_name" src="名前" />
+  <string id="0xB7548437" src="本機ではダウンロードできません。" />
+  <string id="msg_photos" src="フォト" />
+  <string id="0xDBF9FEB4" src="%1以上のコンテンツのダウンロードは、Wi-Fiで接続されたときに自動的に始まります。" />
+  <string id="0xE27ED614" src="保存" />
+  <string id="msg_size" src="サイズ" />
+  <string id="msg_unknown" src="不明" />
+  <string id="msg_videos" src="ビデオ" />
+</stringset>

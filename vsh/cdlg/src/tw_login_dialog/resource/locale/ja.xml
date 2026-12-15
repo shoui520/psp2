@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD191B101" src="ユーザー名/メールアドレスか、パスワードが間違っています。" />
+  <string id="0xCA7627CB" src="ログイン" />
+  <string id="0x2C95E14C" src="Twitterのアカウントをお持ちでない場合は、パソコンでtwitter.com からアカウントを作成してください。" />
+  <string id="0x45175C47" src="ユーザー名、またはメールアドレス" />
+  <string id="msg_twitter" src="Twitter" />
+</stringset>

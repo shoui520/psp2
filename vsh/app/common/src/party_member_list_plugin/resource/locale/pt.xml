@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_no_players" src="Não há jogadores." />
+  <string id="msg_no_players_party" src="Não há jogadores.&#xA;Não entrou na festa." />
+  <string id="msg_party_party" src="Festa" />
+  <string id="0x59CAB969" src="Pode selecionar até %1 jogadores." />
+</stringset>

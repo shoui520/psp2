@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_to_calendar" src="Add to Calendar" />
+  <string id="msg_address" src="Address" />
+  <string id="msg_all_day" src="All Day" />
+  <string id="msg_application" src="Application" />
+  <string id="msg_cancel_vb" src="Cancel" />
+  <string id="msg_daily" src="Daily" />
+  <string id="0xB29010AF" src="%1/%2/%3" />
+  <string id="0xDDF56E78" src="Description" />
+  <string id="msg_ends" src="Ends" />
+  <string id="0xD3150B19" src="Could not add some events." />
+  <string id="0x3FA09698" src="The attached file is corrupt." />
+  <string id="0x6AAD8393" src="Initial setup for [Calendar] is not complete. Before performing this operation, select [Calendar] from the home screen and complete the initial setup." />
+  <string id="0x33E7232D" src="Cannot add any more events." />
+  <string id="msg_error_message_file_size_over" src="The attached file is too large." />
+  <string id="0x566D82DF" src="Could not open this file.&#xA;The number of events in this file exceeds %1." />
+  <string id="msg_event" src="Event" />
+  <string id="msg_events" src="Events" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_mc_full" src="There is not enough free space on the memory card." />
+  <string id="msg_monthly" src="Monthly" />
+  <string id="0xBA6188D7" src="Notification" />
+  <string id="msg_off" src="Off" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1 Day Before" />
+  <string id="msg_one_hour_before" src="1 Hour Before" />
+  <string id="msg_place" src="Place" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0x1EB983BE" src="Repeats" />
+  <string id="msg_select_calendar" src="Select a calendar." />
+  <string id="msg_set_by_service" src="By Service Settings" />
+  <string id="msg_starts" src="Starts" />
+  <string id="msg_title_player" src="Player" />
+  <string id="msg_variable_minutes_before" src="%1 Minutes Before" />
+  <string id="msg_wait" src="Please wait..." />
+  <string id="msg_weekly" src="Weekly" />
+  <string id="msg_yearly" src="Yearly" />
+</stringset>

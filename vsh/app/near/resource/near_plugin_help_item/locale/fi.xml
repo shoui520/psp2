@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Ohje" />
+  <string id="msg_near_download_button" src="Lataa-painike" />
+  <string id="0xF94F303E" src="&quot;!&quot;  " />
+  <string id="0xA2FA3BA9" src="Saatavuusaika" />
+  <string id="msg_near_game_icon" src="Pelikuvake" />
+  <string id="0x52314B59" src="Pelitavaroiden tiedot" />
+  <string id="0x25185818" src="Napauta ladataksesi pelitavaroita." />
+  <string id="0x8C7F9F1E" src="Näkyy sellaisten pelitavaroiden vieressä, jotka olet löytänyt ensimmäistä kertaa." />
+  <string id="0xE0201FE0" src="Pelitavarat, joiden saatavuusaika päättyy, katoavat." />
+  <string id="0x5D032341" src="Napauta aloittaaksesi pelin." />
+  <string id="0x034ECD9D" src="Näyttää yksityiskohtaista tietoa löytämistäsi pelitavaroista." />
+  <string id="0x31E6AAE7" src="Napauta lukitaksesi pelitavaroita.&#xA;Lukittuja pelitavaroita ei poisteta, vaikka ylittäisit pelitavaroiden sallitun enimmäismäärän." />
+  <string id="0x6C21399C" src="Napauta, niin voit tarkastella Profiili-näyttöä." />
+  <string id="0x888B93C9" src="Napauta siirtyäksesi PlayStation®Storeen ja nähdäksesi tietoja pelistä." />
+  <string id="0xE8792704" src="Näytetään lähettämättömien pelitavaroiden luettelossa." />
+  <string id="0x28F180C8" src="Näytetään lähettämättömien pelitavaroiden luettelossa." />
+  <string id="0x29E519FE" src="Näytetään lähetettyjen pelitavaroiden luettelossa." />
+  <string id="0xC6696A9F" src="Napauta nähdäksesi listan peleistä, joita olet pelannut hiljattain." />
+  <string id="0xF7C6DA9B" src="Lukko" />
+  <string id="msg_near_player_avatar" src="Pelaajan avatar" />
+  <string id="0xD01FA442" src="Lähettämättömät-kuvake" />
+  <string id="0xA3BB4A51" src="Lähettämättömät" />
+  <string id="0x83D47E19" src="Lähetetyt" />
+  <string id="0x96EDB0AE" src="Sinä" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

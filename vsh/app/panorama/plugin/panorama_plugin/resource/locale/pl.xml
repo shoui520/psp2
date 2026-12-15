@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xDB8748F7" src="Czy chcesz anulować tworzenie panoramicznego zdjęcia?" />
+  <string id="msg_creating_panoramic_image" src="Tworzenie panoramicznego zdjęcia..." />
+  <string id="0x0EA63FB7" src="Nie można utworzyć panoramicznego zdjęcia." />
+  <string id="msg_error_low_system_memory" src="Mało wolnej pamięci systemu." />
+  <string id="0xC1DD3600" src="Nie można uzyskać dostępu do karty pamięci." />
+  <string id="0x0937BB56" src="Aby korzystać z tej aplikacji, konieczna jest karta pamięci.&#xA;Karta pamięci pozwala wykonywać zdjęcia kamerą, w którą jest wyposażony ten system, a także importować obrazy z systemu PS3™ oraz z komputera PC." />
+  <string id="0x1F2B913E" src="Nie można uzyskać danych lokalizacji.&#xA;Podłącz ten system do Internetu, a następnie wybierz opcję [Spróbuj ponownie].&#xA;&#xA;Nie można uzyskać danych lokalizacji w obszarach bez usług lokalizacji Wi-Fi." />
+  <string id="0xA249FC93" src="Nie można uzyskać danych lokalizacji.&#xA;Podłącz ten system do Internetu lub wyjdź na zewnątrz, gdzie zakłócenia będą minimalne, a następnie wybierz opcję [Spróbuj ponownie].&#xA;Uzyskanie danych lokalizacji bez połączenia internetowego może zająć kilka minut." />
+  <string id="msg_error_occurred" src="Wystąpił błąd." />
+  <string id="msg_error_play_this_image" src="Nie można wyświetlić tego obrazu." />
+  <string id="0x640EE6A7" src="Nie można zapisać obrazu." />
+  <string id="0xEE40D220" src="Położenie systemu nie jest prawidłowe." />
+  <string id="0x667764E6" src="Dowolnie" />
+  <string id="0x8453D3DC" src="Utwórz zdjęcie panoramiczne, wykonując w dowolnej kolejności do %1 zdjęć." />
+  <string id="0x3C32F323" src="Niektóre zdjęcia nie zostały użyte, ponieważ nie nachodziły na inne zdjęcia." />
+  <string id="0x05A18DB7" src="＜Wskazówki dot. fotografowania＞" />
+  <string id="0x8892A798" src="Dopasuj widok tak, aby mieścił się w ramce, i trzymaj system nieruchomo, aż do wykonania zdjęcia." />
+  <string id="0x1B2BCD44" src="Krawędzie zdjęć powinny na siebie nachodzi w około 1/3." />
+  <string id="msg_horizontal" src="Poziomy (360°)" />
+  <string id="msg_horizontal_info" src="Utwórz poziome zdjęcie panoramiczne, wykonując do %1 zdjęć." />
+  <string id="0xDF706CAA" src="Można zmienić to ustawienie, przechodząc do ekranu głównego i wybierając opcje [Ustawienia] &gt; [Dane lokalizacji]." />
+  <string id="0x7EBE715A" src="Aby uzyskać dane lokalizacji, należy przejść do ekranu głównego i wybrać opcje [Ustawienia] &gt; [Sieć] &gt; [Ustawienia sieci Wi-Fi], a następnie włączyć opcję [Wi-Fi]." />
+  <string id="msg_mc_full" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca." />
+  <string id="msg_no_images" src="Brak obrazów." />
+  <string id="msg_obtaining_location_data" src="Uzyskiwanie danych lokalizacji...&#xA;Czekaj." />
+  <string id="msg_omnidirectional" src="We wszystkich kierunkach" />
+  <string id="msg_omnidirectional_info" src="Utwórz zdjęcie panoramiczne we wszystkich kierunkach, wykonując do %1 zdjęć." />
+  <string id="msg_panoramic_camera" src="Kamera panoramiczna" />
+  <string id="msg_panoramic_modes" src="Tryby panoramiczne" />
+  <string id="msg_photos" src="Zdjęcia" />
+  <string id="0x73360D7F" src="Można zapisać dane lokalizacji, w której zrobiono zdjęcie.&#xA;Czy chcesz zezwolić tej aplikacji na korzystanie z danych lokalizacji?" />
+  <string id="msg_retry_vb" src="Spróbuj ponownie" />
+  <string id="0x3EBA78D2" src="Naciśnij przycisk R." />
+  <string id="0x9C264E13" src="Dopasuj widok tak, aby zmieścił się w ramce i naciśnij przycisk R." />
+  <string id="0x5F8198E0" src="Ustaw krawędzie zdjęć tak, aby nachodziły na siebie w około 1/3 i naciśnij przycisk R." />
+  <string id="0x682CAB4D" src="Dopasuj widok tak, aby zmieścił się w ramce." />
+  <string id="msg_vertical" src="Pionowy" />
+  <string id="msg_vertical_info" src="Utwórz pionowe zdjęcie panoramiczne, wykonując do %1 zdjęć." />
+  <string id="0x394E64BA" src="Wysoki i szeroki" />
+  <string id="0xEBB43374" src="Utwórz wysokie i szerokie zdjęcie panoramiczne, wykonując do %1 zdjęć." />
+</stringset>

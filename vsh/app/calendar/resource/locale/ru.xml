@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_account" src="Учетная запись" />
+  <string id="msg_add_caldav_account" src="Добавьте учетную запись CalDAV." />
+  <string id="msg_add_calender" src="Добавить календарь" />
+  <string id="0xDEBE7753" src="Коснитесь и удерживайте временной диапазон, чтобы добавить здесь событие." />
+  <string id="0x1AE65E2F" src="Выберите временной диапазон, нажмите и удерживайте кнопку %1, чтобы добавить здесь событие." />
+  <string id="0xB97FED8B" src="Удалить из Избранного" />
+  <string id="msg_add_to_favorites" src="Добавить в Избранное" />
+  <string id="msg_add_vb" src="Добавить" />
+  <string id="msg_address" src="Адрес" />
+  <string id="msg_all" src="Все" />
+  <string id="msg_all_day" src="Весь день" />
+  <string id="msg_am" src="AM" />
+  <string id="msg_application" src="Приложение" />
+  <string id="0xA6FD1D6D" src="Повторить авторизацию" />
+  <string id="msg_back" src="Назад" />
+  <string id="msg_bullet" src="・" />
+  <string id="0x3AFE7DC3" src="Следующие календари удалены, так как их поставщики прекратили поддержку данных служб." />
+  <string id="msg_calender" src="Календарь" />
+  <string id="0x2E1DB659" src="Цвет календаря" />
+  <string id="0x745CC50A" src="Сохранять календари на этой системе и управлять ими." />
+  <string id="0x2B4B0E29" src="Отображать в календаре события, связанные с PlayStation®." />
+  <string id="0x0D0202D2" src="Выполнять синхронизацию с используемыми службами календаря." />
+  <string id="0x1569EBCF" src="Управление календарями" />
+  <string id="msg_calender_services" src="Службы календаря" />
+  <string id="0xE21F95C2" src="Службы календаря (Google)" />
+  <string id="0x33786187" src="Службы календаря (другие)" />
+  <string id="0xE29970D6" src="Календарь для сохранения на этой системе" />
+  <string id="0x2E5C222A" src="Отменить редактирование?" />
+  <string id="msg_cancel_vb" src="Отмена" />
+  <string id="msg_change_all_events" src="Изменить все события" />
+  <string id="0xEA387A66" src="Изменить только это событие" />
+  <string id="0x5DC7FBC0" src=":" />
+  <string id="msg_copy_vb" src="Копировать" />
+  <string id="msg_daily" src="Раз в день" />
+  <string id="0x68F30FD5" src="%4, %1.%2.%3" />
+  <string id="0xB29010AF" src="%1.%2.%3" />
+  <string id="msg_day" src="День" />
+  <string id="msg_day_color" src="Цвет дня" />
+  <string id="msg_default_view" src="Стандартный вид" />
+  <string id="msg_delete" src="Удалить" />
+  <string id="msg_delete_all_events" src="Удалить все события" />
+  <string id="0x364C6B7D" src="Этот календарь будет удален из этой системы." />
+  <string id="0xA8425FC1" src="Данные этой учетной записи будут удалены из этой системы. Календари и события учетной записи также будут удалены." />
+  <string id="0xE11D679D" src="Удалить только это событие" />
+  <string id="0x7761B590" src="Это событие будет удалено." />
+  <string id="msg_description" src="Описание" />
+  <string id="0xDDF56E78" src="Описание" />
+  <string id="msg_edit_vb" src="Изменить" />
+  <string id="msg_ends" src="Конец" />
+  <string id="0x370C09F6" src="Введите название для календаря, который будет сохранен на этой системе, например, &quot;Закрытый&quot;, &quot;Рабочий&quot; или &quot;Личный&quot;." />
+  <string id="msg_enter_onlineid" src="Введите сетевой идентификатор." />
+  <string id="msg_enter_password_caldav" src="Введите пароль для учетной записи CalDAV." />
+  <string id="0x90EB8549" src="База данных приложения календаря повреждена.&#xA;Отформатировать базу данных?" />
+  <string id="0x7C6117D9" src="Календарь с таким названием уже существует." />
+  <string id="0xADBBD5B6" src="Можно синхронизировать до %1 учетных записей служб календаря." />
+  <string id="0x282AD0C9" src="В этой системе можно сохранить до %1 календарей." />
+  <string id="0xE7FABDAB" src="Невозможно добавить заблокированных игроков." />
+  <string id="0xAD51E96C" src="Невозможно удалить этот календарь.&#xA;На этой системе должен быть сохранен хотя бы один календарь. Если вы больше не хотите пользоваться этим приложением, выберите меню [Настройки] &gt; [Форматировать базу данных приложения календаря]." />
+  <string id="0x9868C67E" src="Это событие больше не существует." />
+  <string id="0x33E7232D" src="Добавление дополнительных событий невозможно." />
+  <string id="msg_error_information_incorrect" src="Введена неверная информация." />
+  <string id="msg_error_message_wrong_online_id" src="Следующий сетевой идентификатор не зарегистрирован.&#xA;Убедитесь, что введен правильный сетевой идентификатор." />
+  <string id="0x5197ACEA" src="Чтобы использовать данное приложение, необходима карта памяти." />
+  <string id="msg_error_occurred" src="Произошла ошибка." />
+  <string id="0xB80B2EA0" src="Не удалось синхронизироваться со следующими службами календаря:" />
+  <string id="0xDD1990C3" src="Неверный пароль, или это приложение невозможно авторизовать." />
+  <string id="0xF23823D5" src="Во время синхронизации нельзя создать событие." />
+  <string id="0x9DD1E872" src="Не удалось синхронизироваться с некоторыми службами календаря." />
+  <string id="0x5EAEC2A5" src="Не удалось синхронизироваться с некоторыми службами календаря.&#xA;Добавление дополнительных событий невозможно." />
+  <string id="0x9209684B" src="Не удалось синхронизироваться с некоторыми службами календаря.&#xA;На карте памяти недостаточно свободного места." />
+  <string id="0xB198A7B2" src="Эта учетная запись служб календаря уже добавлена." />
+  <string id="msg_event" src="Событие" />
+  <string id="0x5F717A7A" src="Это событие сделано повторяющимся." />
+  <string id="msg_events" src="События" />
+  <string id="msg_every_one_hour" src="Каждый час" />
+  <string id="0x45A67E0E" src="Каждые %1 ч" />
+  <string id="msg_every_variable_minutes" src="Каждые %1 мин." />
+  <string id="msg_favorites" src="Выбранное" />
+  <string id="msg_format_calender_database" src="Форматировать базу данных приложения календаря" />
+  <string id="0x3A196613" src="При форматировании базы данных приложения календаря все календари, хранящиеся в этой системе, будут удалены. Все данные учетных записей служб календаря, календари и события также будут удалены из этой системы.&#xA;Продолжить?" />
+  <string id="msg_friday_1letter" src="П" />
+  <string id="msg_friday_3letters" src="Пт" />
+  <string id="msg_friday_cap" src="Пятница" />
+  <string id="msg_friends" src="Друзья" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_google" src="Google" />
+  <string id="msg_information" src="Информация" />
+  <string id="msg_initial_setup" src="Начальная установка" />
+  <string id="msg_initial_setup_completed" src="Начальная настройка завершена." />
+  <string id="0xF12FEFAE" src="База данных приложения календаря из другой системы PS Vita или системы PS TV сохранена на карте памяти.&#xA;Для использования функции [Календарь] с данной картой памяти необходимо отформатировать базу данных приложения календаря на этой карте памяти.&#xA;Отформатировать базу данных?" />
+  <string id="msg_mc_full" src="На карте памяти недостаточно свободного места." />
+  <string id="msg_minutes_left_variable" src="Осталось минут: %1" />
+  <string id="msg_mmyyyy_apr_variable" src="Апр. %1" />
+  <string id="msg_mmyyyy_aug_variable" src="Авг. %1" />
+  <string id="msg_mmyyyy_dec_variable" src="Дек. %1" />
+  <string id="msg_mmyyyy_feb_variable" src="Фев. %1" />
+  <string id="msg_mmyyyy_jan_variable" src="Янв. %1" />
+  <string id="msg_mmyyyy_jul_variable" src="Июль %1" />
+  <string id="msg_mmyyyy_jun_variable" src="Июнь %1" />
+  <string id="msg_mmyyyy_mar_variable" src="Март %1" />
+  <string id="msg_mmyyyy_may_variable" src="Май %1" />
+  <string id="msg_mmyyyy_nov_variable" src="Нояб. %1" />
+  <string id="msg_mmyyyy_oct_variable" src="Окт. %1" />
+  <string id="msg_mmyyyy_sep_variable" src="Сент. %1" />
+  <string id="msg_monday_1letter" src="П" />
+  <string id="msg_monday_3letters" src="Пн" />
+  <string id="msg_monday_cap" src="Понедельник" />
+  <string id="msg_month" src="Месяц" />
+  <string id="msg_monthly" src="Раз в месяц" />
+  <string id="0x19637ADF" src="Мой календарь" />
+  <string id="msg_my_event" src="Мое событие" />
+  <string id="msg_name" src="Название" />
+  <string id="msg_new" src="Новое" />
+  <string id="msg_next" src="Далее" />
+  <string id="msg_no" src="Нет" />
+  <string id="msg_no_calendar" src="Календари отсутствуют." />
+  <string id="msg_no_events" src="Нет событий." />
+  <string id="msg_no_matching_results" src="Нет подходящих результатов." />
+  <string id="msg_none" src="Отсутствует" />
+  <string id="0xBA6188D7" src="Уведомление" />
+  <string id="msg_off" src="Выключить" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="За 1 день" />
+  <string id="0x0989E4AB" src="1 час назад" />
+  <string id="msg_one_hour_before" src="За 1 час" />
+  <string id="msg_online_id" src="Сетевой идентификатор" />
+  <string id="msg_online_id_notice12" src="Введите от 3 до 16 символов." />
+  <string id="msg_online_id_notice2" src="Можно использовать буквы и цифры, а также знаки дефиса (-) и подчеркивания (_)." />
+  <string id="msg_online_id_notice3" src="Первым символом должна быть буква." />
+  <string id="msg_online_id_notice7" src="Не используйте пароль в качестве сетевого идентификатора." />
+  <string id="msg_other" src="Другие" />
+  <string id="msg_party_party" src="Тусовка" />
+  <string id="msg_place" src="Место" />
+  <string id="0x75BC4D56" src="Система PS Vita" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_provider" src="Поставщик" />
+  <string id="0xE25F7403" src="События, связанные с PlayStation®" />
+  <string id="0x0605E4D8" src="В календаре могут отображаться события, связанные с PlayStation®; для этого необходимо выбрать категории информации, которую вы хотите получать. Эта услуга бесплатна." />
+  <string id="0xDE64C427" src="Новинка!&#xA;События, связанные с PlayStation®" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="msg_pw" src="Пароль" />
+  <string id="msg_reenter_online_id_conditions" src="Повторно введите сетевой идентификатор и убедитесь, что он соответствует следующим условиям:" />
+  <string id="0x5B00DD35" src="Удалить также повторения этого события?" />
+  <string id="0x1EB983BE" src="Повтор" />
+  <string id="msg_saturday_1letter" src="С" />
+  <string id="msg_saturday_3letter" src="Сб" />
+  <string id="msg_saturday_cap" src="Суббота" />
+  <string id="msg_search_newer" src="Поиск новых событий" />
+  <string id="msg_search_older" src="Поиск старых событий" />
+  <string id="0x417BD89F" src="Выберите используемую вами службу календаря, которую требуется синхронизировать." />
+  <string id="0x59CAB969" src="Можно выбрать не более %1 игроков." />
+  <string id="msg_send_by_email" src="Отправить по электронной почте" />
+  <string id="0xCE463E1E" src="Отправить с помощью [Сообщения]" />
+  <string id="0x92DD3DFE" src="Отправить это событие с помощью [Сообщения]?" />
+  <string id="msg_set_by_service" src="По настройкам службы" />
+  <string id="0x70C28DD6" src="Задан формат, несовместимый с этой системой. Если изменить эту настройку, выбрать [По настройкам службы] еще раз будет невозможно.&#xA;Продолжить?" />
+  <string id="msg_settings" src="Настройки" />
+  <string id="msg_share_on_twitter" src="Опубликовать в Twitter" />
+  <string id="msg_shared_play_history" src="Хронология общих игр" />
+  <string id="0x06CB03C2" src="Не синхронизировать" />
+  <string id="msg_starts" src="Начинается" />
+  <string id="msg_subscribe" src="Подписаться" />
+  <string id="msg_sunday_1letter" src="В" />
+  <string id="msg_sunday_3letters" src="Вс" />
+  <string id="msg_sunday_cap" src="Воскресенье" />
+  <string id="msg_sync_with_calender_services" src="Синхронизировать со службами календаря" />
+  <string id="msg_sync_with_calender_services_automatically" src="Автоматически синхронизировать со службами календаря" />
+  <string id="msg_syncing" src="Синхронизация..." />
+  <string id="0xCEB795D7" src="С этим приложением можно выполнять следующие действия:" />
+  <string id="msg_this_system" src="Эта система" />
+  <string id="msg_thursday_1letter" src="Ч" />
+  <string id="msg_thursday_3letters" src="Чт" />
+  <string id="msg_thursday_cap" src="Четверг" />
+  <string id="msg_title" src="Название" />
+  <string id="msg_title_player" src="Игрок" />
+  <string id="msg_tuesday_1letter" src="В" />
+  <string id="msg_tuesday_3letters" src="Вт" />
+  <string id="msg_tuesday_cap" src="Вторник" />
+  <string id="msg_unsubscribe" src="Отказаться от подписки" />
+  <string id="msg_update_pw" src="Обновить пароль" />
+  <string id="msg_user_name" src="Имя пользователя" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_minutes_ago" src="%1 мин. назад" />
+  <string id="msg_variable_minutes_before" src="За %1 мин" />
+  <string id="msg_wait" src="Подождите..." />
+  <string id="msg_wednesday_1letter" src="С" />
+  <string id="msg_wednesday_3letters" src="Ср" />
+  <string id="msg_wednesday_cap" src="Среда" />
+  <string id="msg_week" src="Неделя" />
+  <string id="msg_week_starts" src="Начало недели" />
+  <string id="msg_weekly" src="Раз в неделю" />
+  <string id="msg_yearly" src="Раз в год" />
+  <string id="msg_yes" src="Да" />
+  <string id="0xA8136506" src="Не удалось удостоверить это приложение." />
+  <string id="0x7FE9C006" src="Перейти на веб-сайт Google" />
+  <string id="0x5391B51E" src="Ключевое слово" />
+  <string id="0x053B2488" src="Войти" />
+  <string id="0x012623D5" src="Войдите на веб-сайт Google и удостоверьте это приложение." />
+  <string id="0xB7A09531" src="Сегодня" />
+</stringset>

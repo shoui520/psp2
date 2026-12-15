@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_download" src="Could not download." />
+  <string id="0x1783055C" src="You can now download the content you pre-ordered." />
+  <string id="0x4352A51B" src="Trophy information has been synced with the server." />
+  <string id="0xA3417EFA" src="The saved data has been uploaded to online storage." />
+</stringset>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_cancel_vb" src="Cancel" />
+  <string id="msg_canceling" src="Canceling...&#xA;Please wait." />
+  <string id="msg_error_data_corrupted" src="The data is corrupt." />
+  <string id="0x1F2B913E" src="Could not obtain location data.&#xA;You must connect the PS Vita system to the Internet.&#xA;&#xA;Location data cannot be obtained in areas without Wi-Fi location services." />
+  <string id="0xA249FC93" src="Could not obtain location data.&#xA;You must connect the PS Vita system to the Internet or go outdoors where interference will be minimal.&#xA;It may take several minutes to obtain location data without an Internet connection." />
+  <string id="msg_error_occurred" src="An error has occurred." />
+  <string id="msg_error_this_service_closed" src="This service is no longer available." />
+  <string id="msg_error_this_service_maintenance" src="This service is currently undergoing maintenance." />
+  <string id="msg_location_data" src="Location Data" />
+  <string id="0x7EBE715A" src="To obtain location data, you must go to the home screen and select [Settings] &gt; [Network] &gt; [Wi-Fi Settings] and then turn [Wi-Fi] on." />
+  <string id="msg_near_1_mile" src="1 mile" />
+  <string id="0x4B2F6059" src="Your data has been uploaded but the  Update hasn't finished yet.&#xA;Are you sure you want to return to your game?&#xA;If you return to your game before the  Update has finished, you might not be able to find  new Game Goods or get updated data." />
+  <string id="0x4CE3D41C" src="Distance Traveled Today" />
+  <string id="0xA1E6E987" src="You are signed out of PSN℠.&#xA;To use &quot;near&quot;, please sign in to PSN℠." />
+  <string id="0xE0B6F62B" src="Your &quot;near&quot; data was not deleted. Please launch &quot;near&quot; and delete all data. Launch &quot;near?&quot;" />
+  <string id="0x8907CE0B" src="You haven't given &quot;near&quot; permission to use your location data.&#xA;To use this function, first give &quot;near&quot; permission to use your location data in the Settings&gt;Location Data menu or on the &quot;near&quot; Settings screen." />
+  <string id="0xFAFF7775" src="There was a problem communicating with the server." />
+  <string id="0x638B05B1" src="The following information was sent:" />
+  <string id="0xE3B86E16" src="This item has expired." />
+  <string id="0x06F853EC" src="Game Good downloaded successfully!" />
+  <string id="0x6CF9BAC8" src="Up to 1 km" />
+  <string id="msg_near_less_than_1_mile" src="Less than 1 mile" />
+  <string id="0x7AC4BC69" src="Could not obtain data for your location." />
+  <string id="0x3B1AD304" src="Could not obtain location data. This location's information will be updated when you connect to the internet again. " />
+  <string id="0x200BC521" src="Could not obtain data for your location.&#xA; will use previously obtained location data.&#xA;Sending..." />
+  <string id="0x45089E5E" src="Location data obtained!&#xA;Sending..." />
+  <string id="0x2095C0A6" src="That Game Good is no longer available. Try searching for more Game Goods." />
+  <string id="0x99B0916A" src="Obtaining data for your location..." />
+  <string id="0xC673D10D" src="Downloading Game Good..." />
+  <string id="msg_near_return_to_game" src="Return to Game" />
+  <string id="0x2DE5514A" src="Updating. Please wait." />
+  <string id="0x1E66B191" src="Would you like to perform a &quot;near&quot; update?" />
+  <string id="0xE3E3FE7D" src="Your account has parental controls enabled that prevent you sending Game Goods containing user generated content." />
+  <string id="0x76040224" src="Either you need to connect to the Host PC via a USB cable or no memory card is inserted." />
+  <string id="0xFDBFAA9A" src="The &quot;near&quot; Terms of Service has been updated. Please launch &quot;near&quot; to review. Launch &#xA; &quot;near&quot; now?" />
+  <string id="0x502E0C7F" src="No sharable content available. You will need to change the Private Game Settings or play a game that isn't set as a Private Game" />
+  <string id="0x6238C2C8" src="Game Goods cannot be accessed because you are not sharing your online ID. Please open &quot;near&quot; and make your ID public. Launch &quot;near&quot; now?" />
+  <string id="0xBED8E7AB" src="Launch &quot;near&quot;" />
+  <string id="0x5D1410FF" src="Receiving information from &quot;near&quot;…" />
+  <string id="0xEFCC21CE" src="The &quot;near&quot; update has finished." />
+  <string id="0x690CFAB8" src="You have not used &quot;near&quot; yet. Please launch near and review the Terms of Service. Launch &#xA; &quot;near?&quot;" />
+  <string id="0x03FC5E10" src="Game Goods cannot be accessed with the current Sharing Settings. Open &quot;Sharing Settings&quot; in &quot;near&quot; and check &quot;Do not ask my permission again.&quot;&#xA;Launch &quot;near&quot; now?" />
+  <string id="0xEC2103B6" src="Downloading Game Goods. Please open &quot;near&quot; and wait for the download to finish. Launch &#xA; &quot;near?&quot;" />
+  <string id="0xD31A08E6" src="Continue game" />
+  <string id="0x5B1C22D8" src="Continue your &quot;near&quot; update" />
+  <string id="msg_near_sending" src="Sending..." />
+  <string id="0xA115FDFE" src="Distance Traveled" />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x829F6675" src="%1 miles" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_retry_vb" src="Retry" />
+  <string id="msg_wait" src="Please wait..." />
+</stringset>

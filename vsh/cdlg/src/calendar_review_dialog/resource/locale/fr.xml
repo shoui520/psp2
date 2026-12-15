@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_to_calendar" src="Ajouter au calendrier" />
+  <string id="msg_address" src="Adresse" />
+  <string id="msg_all_day" src="Toute la journée" />
+  <string id="msg_application" src="Application" />
+  <string id="msg_cancel_vb" src="Annuler" />
+  <string id="msg_daily" src="Tous les jours" />
+  <string id="0xB29010AF" src="%1/%2/%3" />
+  <string id="0xDDF56E78" src="Description" />
+  <string id="msg_ends" src="Fin" />
+  <string id="0xD3150B19" src="Certains messages n'ont pas pu être ajoutés." />
+  <string id="0x3FA09698" src="Le fichier joint est corrompu." />
+  <string id="0x6AAD8393" src="L'installation initiale de [Calendrier] n'est pas terminée. Avant d'effectuer cette opération, sélectionnez [Calendrier] sur l'écran d'accueil et terminez l'installation initiale." />
+  <string id="0x33E7232D" src="Impossible d'ajouter plus d'événements." />
+  <string id="msg_error_message_file_size_over" src="La taille du fichier joint est trop importante." />
+  <string id="0x566D82DF" src="Impossible d'ouvrir ce fichier.&#xA;Il y a plus de %1 événements dans ce fichier." />
+  <string id="msg_event" src="Événement" />
+  <string id="msg_events" src="Événements" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_mc_full" src="Espace libre insuffisant sur la carte mémoire." />
+  <string id="msg_monthly" src="Tous les mois" />
+  <string id="0xBA6188D7" src="Notification" />
+  <string id="msg_off" src="Désactivé" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1 jour avant" />
+  <string id="msg_one_hour_before" src="1 heure avant" />
+  <string id="msg_place" src="Emplacement" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0x1EB983BE" src="Répétition" />
+  <string id="msg_select_calendar" src="Sélectionnez un calendrier." />
+  <string id="msg_set_by_service" src="Selon les paramètres de service" />
+  <string id="msg_starts" src="Début" />
+  <string id="msg_title_player" src="Joueur" />
+  <string id="msg_variable_minutes_before" src="%1 minutes avant" />
+  <string id="msg_wait" src="Merci de patienter..." />
+  <string id="msg_weekly" src="Toutes les semaines" />
+  <string id="msg_yearly" src="Tous les ans" />
+</stringset>

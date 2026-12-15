@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="关于此画面" />
+  <string id="msg_near_check_mark" src="打勾符号" />
+  <string id="0xF94F303E" src="「！」符号" />
+  <string id="0x3F4EEDC6" src="朋友排行榜" />
+  <string id="msg_near_game_icon" src="游戏图标" />
+  <string id="msg_near_heart_mark" src="心形符号" />
+  <string id="0x94F8FAC5" src="显示于您持有的游戏。" />
+  <string id="0x8E508330" src="显示于第一次找到的游戏。" />
+  <string id="0xDD88C089" src="朋友所游玩游戏的排行榜。" />
+  <string id="0x79CB3FA4" src="轻碰即可阅览[玩家之声]画面。" />
+  <string id="0x6191C5C1" src="显示于喜爱程度高的游戏。" />
+  <string id="0xFEA5A8E2" src="[外出雷达]画面所显示的位置中，大家所游玩游戏的排行榜。" />
+  <string id="0xD858E0CD" src="轻碰即可确认正在游玩该游戏的朋友名单。" />
+  <string id="0xA7536C22" src="在您曾经到过的位置中，大家所游玩游戏的排行榜。" />
+  <string id="0x41997C70" src="轻碰即可依喜爱程度高低排列游戏顺序。" />
+  <string id="0x8184DBD5" src="轻碰即可依人数多少排列游戏顺序。" />
+  <string id="0x2E76C2BC" src="轻碰即可依正在游玩的朋友人数多少排列游戏顺序。" />
+  <string id="0x4E1BE289" src="显示于游玩人数大幅增加的游戏。" />
+  <string id="0x3F408157" src="显示于排名上升的游戏。" />
+  <string id="0x0F0966E7" src="正在游玩的朋友人数" />
+  <string id="msg_near_sort_by_buzz_rating" src="依喜爱程度排列" />
+  <string id="0xB600331C" src="依人数排列" />
+  <string id="0xA8555522" src="依朋友人数排列" />
+  <string id="0x7DED3C32" src="本区排行榜" />
+  <string id="0x23E569EF" src="综合排行榜" />
+  <string id="0x243F4F8D" src="向上符号" />
+</stringset>

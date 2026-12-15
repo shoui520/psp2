@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x196A8882" src="Dette programmet utløper den %1.&#xA;Etter at du velger [Bruk nå], vil du imidlertid bare ha %2 minutter på deg til å bruke dette programmet." />
+  <string id="0x8A9C5A77" src="Bruk nå" />
+  <string id="0xF3FACBC8" src="Dette programmet har utløpt og kan ikke startes.&#xA;Vil du ta en titt i PlayStation®Store?" />
+  <string id="0xD61086CD" src="Chat-lyd inngang og utgang er innstilt på [%1]." />
+  <string id="0xD9C87BDD" src="Systemet vil lukke alle programmer som er i bruk for å reflektere endringene på innstillingene dine.&#xA;Vil du fortsette?" />
+  <string id="msg_close_following_application" src="Følgende program vil lukkes." />
+  <string id="0x3C7A21CB" src="Nettverksøkten vil lukkes, og du vil gå tilbake til LiveArea™-skjermen.&#xA;Vil du fortsette?" />
+  <string id="0xE1CCB7A5" src="Dette innholdet har ikke nådd sin startdato og er ikke tilgjengelig ennå." />
+  <string id="0xE4B54869" src="Dette programmet har ikke nådd sin startdato og er ikke tilgjengelig ennå." />
+  <string id="0xA963B33D" src="Innholdet er utløpt og er ikke lenger tilgjengelig." />
+  <string id="0xE3A39BE7" src="Dette programmet har utløpt og kan ikke startes." />
+  <string id="msg_copyright_protection_information_invalid" src="Innformasjonen om opphavsrettsbeskyttelse er ikke gyldig." />
+  <string id="0x1395DEC6" src="De lagrede dataene for dette programmet er skadet.&#xA;Vil du gjenopprette følgende lagrede data som ble sikkerhetskopiert av dette systemet, og deretter starte programmet?" />
+  <string id="0xC0B0D24C" src="Det oppsto et problem forrige gang dette systemet ble brukt, og det slo seg ikke av på korrekt måte." />
+  <string id="0x65D76F91" src="De lagrede dataene for dette programmet er skadet.&#xA;For å starte dette programmet, må du slette de lagrede dataene. Hvis du sletter de lagrede dataene, må du starte programmet fra begynnelsen.&#xA;Vil du slette de lagrede dataene?" />
+  <string id="0x8A82F72A" src="Legge til sider" />
+  <string id="0xE9848392" src="Organisere ikoner" />
+  <string id="0x4CFA990E" src="Velge bakgrunner for sider" />
+  <string id="0x85A17602" src="Slette programmer" />
+  <string id="0xC0BAF022" src="Administrere programmer i mapper" />
+  <string id="0x4FAA26B5" src="Du er i redigeringsmodus. Du kan utføre følgende handlinger:" />
+  <string id="0x8F6E1B40" src="For å starte programmet blir innstillingen for [Oppløsning] endret til [%1].&#xA;Vil du fortsette?&#xA;&#xA;For å endre denne innstillingen senere kan du gå til hjem-skjermen og velge [Innstillinger] &gt; [Lyd og visning]." />
+  <string id="0xBB293247" src="Gå til hjem-skjermen, velg [Innstillinger] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktiver dette systemet og installer deretter dette innholdet. Du kan installere dette innholdet ved å velge varslingen for det i varslingslisten." />
+  <string id="0xFE9FF86A" src="Kunne ikke aktivere dette systemet.&#xA;Vennligst prøv igjen senere." />
+  <string id="0x1DF465B7" src="Kan ikke starte dette programmet.&#xA;Du må laste ned programmet på nytt fra [Nedlastingsliste] i [PS Store]." />
+  <string id="0xC1223B2B" src="Gå til hjem-skjermen, velg [Innstillinger] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktiver dette systemet og installer deretter programmet. Du kan installere programmet ved å velge varslingen for dette programmet i varslingslisten." />
+  <string id="0x3CD248DC" src="Kan ikke starte dette programmet.&#xA;Eieren av dette programmet er en annen spiller." />
+  <string id="msg_error_application_signin_required" src="Du må logge på PlayStation™Network for å bruke dette programmet." />
+  <string id="0x3367D528" src="Kan ikke gjenopprette lagret data.&#xA;&#xA;For å starte dette programmet, må du slette de lagrede dataene. Hvis du sletter de lagrede dataene, må du starte programmet fra begynnelsen.&#xA;Vil du slette de lagrede dataene?" />
+  <string id="0x33045A31" src="En fil på PS Vita-kortet er korrupt." />
+  <string id="0x4F66B4F0" src="Kunne ikke aktivere dette systemet.&#xA;Kontoen din har allerede %1 bærbare enheter som er aktivert for spillinnhold. For å aktivere dette systemet må du først deaktivere en av disse andre bærbare enhetene. Se brukerhåndboken for detaljer." />
+  <string id="0x338DFC50" src="Du må sette inn et minnekort for å bruke programmet på dette PS Vita-kortet." />
+  <string id="0x77F396A2" src="Kunne ikke installere." />
+  <string id="0xC29F0C5C" src="Lukk dette programmet og installer etterpå. Du kan installere programmet ved å velge varslingen for dette programmet i varslingslisten." />
+  <string id="0xB80E5DBE" src="Gå til hjem-skjermen, velg [Innstillinger] &gt; [PlayStation™Network] &gt; [Systemaktivering], aktiver dette systemet og oppdater deretter programmet. Du kan oppdatere programmet ved bruk av oppdateringsikonet på LiveArea™-skjermen." />
+  <string id="0x351AC947" src="Kunne ikke finne programmet." />
+  <string id="msg_error_no_mc" src="Det er ikke satt inn noe minnekort." />
+  <string id="0x93B8400D" src="Det er ikke satt inn noe minnekort.&#xA;Fremdriften din på dette programmet vil ikke bli lagret.&#xA;Du kan ikke sette inn et minnekort mens du bruker et program.&#xA;&#xA;Vil du fortsatt starte dette programmet?" />
+  <string id="msg_error_occurred_following_application" src="Det har oppstått en feil i det følgende programmet." />
+  <string id="msg_error_occurred_system_software" src="Det har oppstått en feil i systemprogramvaren." />
+  <string id="0x073B4655" src="Bruken av dette programmet er ikke tillatt på grunn av foreldrekontroll." />
+  <string id="0x0305CB59" src="Bruken av dette innholdet er ikke tillatt på grunn av foreldrekontroll." />
+  <string id="0x71FCAB00" src="Kunne ikke aktivere dette systemet.&#xA;Kontoen har allerede %1 enheter aktivert for PlayStation®Mobile. Hvis du vil aktivere dette systemet, må du først deaktivere én av disse andre enhetene. Se brukerhåndboken for detaljer." />
+  <string id="0x78D452F9" src="Kunne ikke starte programmet." />
+  <string id="0x33633CE3" src="Kan ikke starte programmet på grunn av områdebegrensninger." />
+  <string id="0x67FA8BCA" src="Hvis dette programmet blir støttet av PlayStation®TV-systemet, må du oppdatere programmet." />
+  <string id="0xAD0AFA76" src="Dette programmet kan ikke brukes med dette systemet." />
+  <string id="0xC8C5355C" src="For å starte dette programmet, må du innstille dato og klokkeslett via Internett.&#xA;Gå til hjem-skjermen og velg [Innstillinger] &gt; [Dato og tid] &gt; [Dato og tidsinnstillinger] &gt; [Innstill over Internett] &gt; [Innstill nå]." />
+  <string id="0xED1F4838" src="Kunne ikke aktivere dette systemet.&#xA;Kontoen din har allerede %1 bærbare enheter aktivert for video-/musikkinnhold. For å aktivere dette systemet, må du først deaktivere en av disse andre bærbare enhetene. Se brukerhåndboken for detaljer." />
+  <string id="msg_hint" src="Hint" />
+  <string id="msg_home" src="Hjem" />
+  <string id="0xCEEC77B3" src="Dette er hjem-skjermen. Hjem-skjermen er der du starter programmer.&#xA;Trykk på [Velkomstparken]-ikonet for å begynne." />
+  <string id="0x9F7A6BF6" src="Dette er hjem-skjermen. Hjem-skjermen er der du starter programmer.&#xA;Du kan legge mange programmer på din hjem-skjerm." />
+  <string id="0xFAA62AAC" src="Du kan legge mange programmer på din hjem-skjerm.&#xA;Flikk skjermen opp og ned for å flytte fra side til side." />
+  <string id="0x9555B330" src="Dette er programmets LiveArea™-skjerm.&#xA;Trykk på [Start] for å starte programmet." />
+  <string id="0x3588A3F0" src="Dette er programmets LiveArea™-skjerm." />
+  <string id="0xE43462E7" src="Trykk på PS-knappen for å gå tilbake til LiveArea™-skjermen fra programmet." />
+  <string id="0x1B9B561F" src="Velg [Start] for å starte programmet." />
+  <string id="msg_mc_full_variable_freespace" src="Det er ikke nok ledig plass på minnekortet.&#xA;Minst %1 mer plass er nødvendig." />
+  <string id="msg_need_following_application" src="Du trenger følgende program." />
+  <string id="0xE2E5C458" src="Kan ikke finne dette programmet.&#xA;Vil du lete i PlayStation®Store?" />
+  <string id="0xF427480D" src="Sett inn et PS Vita-kort som inneholder dette programmet." />
+  <string id="0xEFD369F5" src="PSM runtime-pakken kreves for å starte dette programmet.&#xA;Systemet vil installere PSM runtime-pakken." />
+  <string id="0x7A7A76A2" src="PS TV-system" />
+  <string id="0x66A9010C" src="キャンセル" />
+  <string id="0xDC7DFB0F" src="PocketStation™がインストールされていません。&#xA;PlayStation®Storeからダウンロードしてください。" />
+  <string id="0x7C7429E5" src="PlayStation®Storeへ" />
+  <string id="0xF0C10BDE" src="Forbereder nedlasting...&#xA;Vennligst vent." />
+  <string id="0x4E499760" src="En ny versjon av PSM runtime-pakken er tilgjengelig.&#xA;Oppdateringen starter." />
+  <string id="0xF74289A3" src="Oppdateringsfilen for PSM runtime-pakken er lastet ned.&#xA;Vil du lukke programmet og utføre oppdateringen?" />
+  <string id="0x0F777502" src="Dette spillet er streamet med PlayStation™Now-tjenesten.&#xA;Last ned [PlayStation™Now] fra PlayStation®Store." />
+  <string id="0x5A15F18F" src="For å lukke et program, blar du LiveArea™-skjermen fra øvre høyre hjørne til nedre venstre hjørne." />
+  <string id="0x91F58A2F" src="For å lukke et program, trykker og holder du nede %1-knappen inntil LiveArea™-skjermen blas." />
+  <string id="msg_report_error" src="Rapporter dette problemet" />
+  <string id="msg_sign_in" src="Logg på" />
+  <string id="0x6C570743" src="Last ned tilleggsdataene på nytt." />
+  <string id="0xFAFC464F" src="Last ned programmet på nytt." />
+  <string id="0x147BBE8C" src="Oppdater programmet." />
+  <string id="0x18ADB62B" src="Oppdater programmet igjen." />
+  <string id="0x6787C895" src="Oppdater systemprogramvaren." />
+  <string id="0xA55FB28E" src="Trykk på PS-knappen for å sette et program på pause og gå tilbake til LiveArea™-skjermen." />
+  <string id="0x922D915E" src="For å starte [PlayStation™Now], vil [Kontroller med knapper på dette systemet] bli slått på.&#xA;&#xA;For å endre denne innstillingen senere kan du gå til hjem-skjermen og velge [Innstillinger] &gt; [System]." />
+  <string id="0x69972FDC" src="Det er mindre enn %1 ledig plass på minnekortet." />
+  <string id="0x211A328E" src="Kun den første spilleren som bruker et program kan oppnå trophies.&#xA;For å oppnå trophies må du slette all data tilknyttet dette programmet og start deretter programmet." />
+  <string id="0x5123F49E" src="Kun den første spilleren som bruker et program kan oppnå trophies.&#xA;For å oppnå trophies må du koble Sony Entertainment Network-kontoen til den første spilleren som bruker dette programmet med dette systemet." />
+  <string id="0x5766D57E" src="Du kan ikke oppnå trophies i dette programmet.&#xA;Vil du fortsatt starte dette programmet?" />
+  <string id="msg_update_application" src="Oppdater program" />
+  <string id="0xD7635F8F" src="Oppdater dette programmet igjen. Du kan oppdatere programmet ved bruk av oppdateringsikonet på LiveArea™-skjermen." />
+  <string id="0x8337B618" src="Du må oppdatere dette programmet.&#xA;Du kan oppdatere programmet ved bruk av oppdateringsikonet på LiveArea™-skjermen." />
+  <string id="0xFC441CEF" src="Hvis du vil bruke denne funksjonen, må det følgende programmet oppdateres." />
+  <string id="0x382B7C4E" src="Oppdateringsfilen for dette programmet er lastet ned.&#xA;Vil du lukke programmet og utføre oppdateringen?" />
+  <string id="0x4FFE059F" src="Vil du oppdatere nå?" />
+  <string id="msg_version_variable" src="Versjon %1" />
+</stringset>

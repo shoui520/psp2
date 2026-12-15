@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="safemode" version="0.1" type="normal">
+  <pagetable>
+    <page id="0xB7F92DBC">
+      <box id="0x8274B926">
+        <layout_box id="0x1821AE59" pos="0, 211, 0" size="780, 300, 0" align="0, 2, 0" adjust="0, 0, 0" origin="0, 2" bottom_margin="0" boundary_mode_y="1" children_align_y="2" layout_type="1" space="40" space_adjust="0" top_margin="0" />
+        <text id="0xD255DCFA" style="text_style1" label="0x40A9F32D">
+          <layout_hint size="780, 250, 0" align="0, 2, 0" adjust="2, 2, 0" />
+        </text>
+        <button id="button_ok" style="button_style" label="msg_ok">
+          <layout_hint id="type1" size="160, 60, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+        </button>
+      </box>
+      <text id="0xFC0B5DD4" style="text_style_menu" label="0x206E7194" selection_mode="1">
+        <layout_hint id="type1" pos="-390, -189, 0" size="780, 28, 0" rot="0, 0, 0" alpha="1" align="1, 1, 0" adjust="0, 2, 0" />
+      </text>
+      <text id="text_enter" style="text_style_menu" label="msg_enter" selection_mode="1">
+        <layout_hint id="type1" pos="-471, -260, 0" size="272, 28, 0" rot="0, 0, 0" alpha="1" align="1, 1, 0" adjust="0, 2, 0" />
+      </text>
+    </page>
+    <page id="page_menu">
+      <text id="0x0A58C328" style="text_title" label="msg_safe_mode" selection_mode="0">
+        <layout_hint id="type1" pos="0, 272, 0" size="780, 64, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </text>
+      <button id="0xAAFCB3C6" style="menu_button_style" label="msg_safemode_restart_system">
+        <layout_hint id="type1" pos="0, 202, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <button id="button_rebuild_database" style="menu_button_style" label="msg_safemode_rebuild_database">
+        <layout_hint id="type1" pos="0, 132, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <button id="0x09568192" style="menu_button_style" label="msg_format_mc">
+        <layout_hint id="type1" pos="0, 62, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <button id="0xF1CCACB2" style="menu_button_style" label="msg_restore_system">
+        <layout_hint id="type1" pos="0, -8, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <button id="button_update" style="menu_button_style" label="msg_update_system_software">
+        <layout_hint id="type1" pos="0, -78, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <text id="0xFC0B5DD4" style="text_style_menu" label="0x206E7194" selection_mode="1">
+        <layout_hint id="type1" pos="-360, -204, 0" size="720, 28, 0" rot="0, 0, 0" alpha="1" align="1, 1, 0" adjust="0, 2, 0" />
+      </text>
+      <text id="text_enter" style="text_style_menu" label="msg_enter" selection_mode="1">
+        <layout_hint id="type1" pos="-471, -260, 0" size="272, 28, 0" rot="0, 0, 0" alpha="1" align="1, 1, 0" adjust="0, 2, 0" />
+      </text>
+    </page>
+    <page id="page_rebuild_database" template="0x632DCE97">
+      <text id="text_rebuild_database" style="text_style1" label="0x119D4699" selection_mode="1">
+        <layout_hint id="type1" pos="0, 212, 0" size="640, 350, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 2, 0" />
+      </text>
+    </page>
+    <page id="0x2D8A6A44" template="0x632DCE97">
+      <text id="0xDB2D70C8" style="text_style1" label="0xBFC9F606" selection_mode="1">
+        <layout_hint id="type1" pos="0, 212, 0" size="640, 350, 0" alpha="1" align="0, 2, 0" adjust="0, 2, 0" />
+      </text>
+    </page>
+    <page id="0xD58277C4">
+      <box id="0x982BB851">
+        <layout_box id="0xF2CBCFAE" pos="0, -2" size="780, 120, 0" adjust="0, 0, 0" children_align_x="2" layout_type="2" space="8" space_adjust="0" />
+        <busyindicator id="0x5F982A27" style="style_busyindicator" texture="_common_texture_busy">
+          <layout_hint size="32, 32, 0" align="1, 2, 0" />
+        </busyindicator>
+        <text id="0x85969101" style="text_style1" label="0xA5B3C266">
+          <layout_hint size="780, 80" align="1, 2, 0" adjust="2, 2, 0" />
+        </text>
+      </box>
+    </page>
+    <page id="0x8BB74877" template="0x632DCE97">
+      <text id="0x5C030222" style="text_style1" label="msg_restore_system_conf" selection_mode="1">
+        <layout_hint id="type1" pos="0, 212, 0" size="640, 350, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 2, 0" />
+      </text>
+    </page>
+    <page id="0xA8F36671">
+      <box id="0xC632FADF">
+        <layout_box id="0x35C68266" pos="0, -2" size="780, 120, 0" adjust="0, 0, 0" children_align_x="2" layout_type="2" space="8" space_adjust="0" />
+        <busyindicator id="0x5F982A27" style="style_busyindicator" texture="_common_texture_busy">
+          <layout_hint size="32, 32, 0" align="1, 2, 0" />
+        </busyindicator>
+        <text id="0xD60782DB" style="text_style1" label="msg_restoring_notice">
+          <layout_hint size="780, 80" align="1, 2, 0" adjust="2, 2, 0" />
+        </text>
+      </box>
+    </page>
+    <page id="page_system_update">
+      <button id="0x40CBAF3B" style="menu_button_style" label="msg_update_ps3">
+        <layout_hint id="type1" pos="0, 212, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <button id="0xE9FEB887" style="menu_button_style" label="msg_update_pc">
+        <layout_hint id="type1" pos="0, 142, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <button id="0xE6D4929C" style="menu_button_style" label="msg_update_gc">
+        <layout_hint id="type1" pos="0, 72, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <button id="0x1AF83403" style="menu_button_style" label="msg_cancel_vb">
+        <layout_hint id="type1" pos="0, 2, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <text id="text_enter" style="text_style_menu" label="msg_enter" selection_mode="1">
+        <layout_hint id="type1" pos="-471, -260, 0" size="272, 28, 0" rot="0, 0, 0" alpha="1" align="1, 1, 0" adjust="0, 2, 0" />
+      </text>
+    </page>
+    <page id="0xAB0C42F8">
+      <text id="0x9CBB15EA" style="text_title" label="msg_system_update" selection_mode="0">
+        <layout_hint id="type1" pos="0, 272, 0" size="780, 64, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </text>
+      <box id="0xE6135979">
+        <layout_box id="0x25AEF111" pos="0, 8" size="780, 64, 0" adjust="0, 0, 0" children_align_x="2" layout_type="2" space="8" space_adjust="0" />
+        <busyindicator id="0xC2D50EE4" style="style_busyindicator" texture="_common_texture_busy">
+          <layout_hint size="32, 32, 0" />
+        </busyindicator>
+        <text id="0xDB52EFDE" style="text_style1" label="msg_wait">
+          <layout_hint size="780, 80" align="1, 0, 0" adjust="2, 2, 0" />
+        </text>
+      </box>
+      <button id="0x7AE0B311" style="button_style" label="msg_cancel_vb">
+        <layout_hint id="type1" pos="-460, -200, 0" size="260, 70, 0" rot="0, 0, 0" alpha="1" align="1, 2, 0" adjust="2, 0, 0" />
+      </button>
+    </page>
+    <page id="0x68D23696">
+      <text id="0x9CBB15EA" style="text_title" label="msg_system_update" selection_mode="0">
+        <layout_hint id="type1" pos="0, 272, 0" size="780, 64, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </text>
+      <text id="text_new_updatefile_found" style="text_style2" label="msg_new_updatefile_found" selection_mode="1">
+        <layout_hint id="type1" pos="0, 48, 0" size="780, 100, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 2, 0" />
+      </text>
+      <text id="text_version_variable" style="text_style2" label="msg_version_variable" selection_mode="1">
+        <layout_hint id="type1" pos="0, -30, 0" size="780, 32, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 2, 0" />
+      </text>
+      <button id="0x9BBFCDCA" style="button_style" label="msg_cancel_vb">
+        <layout_hint id="type1" pos="-460, -200, 0" size="260, 70, 0" rot="0, 0, 0" alpha="1" align="1, 2, 0" adjust="2, 0, 0" />
+      </button>
+      <button id="0x0331111C" style="button_style" label="msg_next">
+        <layout_hint id="type1" pos="460, -200, 0" size="260, 70, 0" rot="0, 0, 0" alpha="1" align="2, 2, 0" adjust="2, 0, 0" />
+      </button>
+    </page>
+    <page id="0x5404540A">
+      <text id="0x9CBB15EA" style="text_title" label="msg_system_update" selection_mode="0">
+        <layout_hint id="type1" pos="0, 272, 0" size="780, 64, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </text>
+      <text id="text_updating" style="text_style4" label="msg_preparing">
+        <layout_hint id="type1" pos="0, 22, 0" size="780, 60, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+      </text>
+      <progressbar id="progressbar" style="_common_default_style_progressbar" label_mode="0" label_pos_mode="4" signal_anim="1" w_label="text_label">
+        <layout_hint id="tate" pos="0, 0, 0" size="780, 20, 0" />
+        <text id="text_label" style="0x3BC504BB">
+          <layout_hint id="tate" adjust="2, 2, 2" />
+        </text>
+      </progressbar>
+      <button id="0xC5517340" style="button_style" label="msg_cancel_vb">
+        <layout_hint id="type1" pos="-460, -200, 0" size="260, 70, 0" rot="0, 0, 0" alpha="1" align="1, 2, 0" adjust="2, 0, 0" />
+      </button>
+    </page>
+    <page id="page_eula">
+      <text id="0x9CBB15EA" style="text_title" label="msg_system_update" selection_mode="0">
+        <layout_hint id="type1" pos="0, 272, 0" size="780, 64, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </text>
+      <rich_text id="rich_text_eula" style="rich_text_style_eula" w_sbar_v="scrollbar_eula">
+        <layout_hint pos="10, 208" size="940, 480" align="0, 2" />
+        <group id="button_base_eula">
+          <layout_hint size="0, 103" align="0, 1" adjust="1, 0" anchor="0, 2" />
+          <button id="0x4E2C8D7A" style="button_style" label="msg_not_accept">
+            <layout_hint pos="0, 0" size="0, 70" align="1, 2" adjust="2, 0" anchor="1, 0" />
+          </button>
+          <button id="button_eula_accept" style="button_style" label="msg_accept">
+            <layout_hint pos="-20, 0" size="0, 70" align="2, 2" adjust="2, 0" anchor="2, 0" />
+          </button>
+        </group>
+        <scrollbar id="scrollbar_eula" style="scrollbar_style_eula">
+          <layout_hint size="6, 0, 0" />
+        </scrollbar>
+      </rich_text>
+    </page>
+    <page id="page_new_features">
+      <text id="0x9CBB15EA" style="text_title" label="msg_system_update" selection_mode="0">
+        <layout_hint id="type1" pos="0, 272, 0" size="780, 64, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </text>
+      <text id="text_new_features" style="text_style2" label="0xDA39A3EE" selection_mode="1">
+        <layout_hint id="type1" pos="0, 212, 0" size="780, 64, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </text>
+      <plane id="0x9D6DBE13" style="plane_style1" texture="0x14DB0915">
+        <layout_hint id="landscape" pos="4, 16, 0" size="844, 260, 0" alpha="1" align="0, 0, 0" />
+      </plane>
+      <rich_text id="0x55B06619" style="0xE6177705" w_sbar_v="0x6CC33576">
+        <layout_hint pos="0, 16" size="830, 254, 0" />
+        <scrollbar id="0x6CC33576" style="0xC9DBB910">
+          <layout_hint size="6, 0, 0" />
+        </scrollbar>
+      </rich_text>
+      <text id="text_detailed_information" style="text_style3" label="msg_detailed_information_sce_site" selection_mode="1">
+        <layout_hint id="type1" pos="0, -130, 0" size="830, 350, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 2, 0" />
+      </text>
+      <button id="0x192422AD" style="button_style" label="msg_cancel_vb">
+        <layout_hint id="type1" pos="-460, -200, 0" size="260, 70, 0" rot="0, 0, 0" alpha="1" align="1, 2, 0" adjust="2, 0, 0" />
+      </button>
+      <button id="0xF45C6F9B" style="button_style" label="msg_next">
+        <layout_hint id="type1" pos="460, -200, 0" size="260, 70, 0" rot="0, 0, 0" alpha="1" align="2, 2, 0" adjust="2, 0, 0" />
+      </button>
+    </page>
+    <page id="0x5C079D07">
+      <text id="0x9CBB15EA" style="text_title" label="msg_system_update" selection_mode="0">
+        <layout_hint id="type1" pos="0, 272, 0" size="780, 64, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </text>
+      <text id="0x42701E5C" style="text_style1" label="msg_update_conf" selection_mode="1">
+        <layout_hint id="type1" pos="0, 178, 0" size="800, 350, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 2, 0" />
+      </text>
+      <box id="0x852A1748">
+        <layout_box id="0xFF3A1072" pos="-460, -200, 0" size="780, 70, 0" align="1, 2, 0" adjust="2, 0, 0" children_align_x="2" layout_type="2" space="9" space_adjust="0" />
+        <button id="0x4CCB3E8D" style="button_style" label="msg_cancel_vb">
+          <layout_hint id="type1" size="260, 70, 0" rot="0, 0, 0" alpha="1" align="1, 2, 0" adjust="2, 0, 0" />
+        </button>
+        <button id="0x9808DB83" style="button_style" label="msg_back">
+          <layout_hint id="type1" size="260, 70, 0" rot="0, 0, 0" alpha="1" align="1, 2, 0" adjust="2, 0, 0" />
+        </button>
+      </box>
+      <button id="0xE985C038" style="button_style" label="msg_update_vb">
+        <layout_hint id="type1" pos="460, -200, 0" size="260, 70, 0" rot="0, 0, 0" alpha="1" align="2, 2, 0" adjust="2, 0, 0" />
+      </button>
+    </page>
+    <page id="0x4A880CFC">
+      <box id="0xCBB60726">
+        <layout_box id="0xFFD23284" pos="0, -2" size="780, 120, 0" adjust="0, 0, 0" children_align_x="2" layout_type="2" space="8" space_adjust="0" />
+        <text id="0xD7CAF7DF" style="text_style1" label="0xA3B857E9">
+          <layout_hint size="780, 80" align="1, 2, 0" adjust="2, 2, 0" />
+        </text>
+      </box>
+    </page>
+    <page id="0x0BF085B5">
+      <button id="0xE7785AF6" style="menu_button_style" label="msg_update_usb_storage">
+        <layout_hint id="type1" pos="0, 212, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <button id="0xA7B2770C" style="menu_button_style" label="msg_update_gc">
+        <layout_hint id="type1" pos="0, 142, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <button id="0x2FBB361B" style="menu_button_style" label="msg_cancel_vb">
+        <layout_hint id="type1" pos="0, 72, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <text id="text_enter" style="text_style_menu" label="msg_enter" selection_mode="1">
+        <layout_hint id="type1" pos="-471, -260, 0" size="272, 28, 0" rot="0, 0, 0" alpha="1" align="1, 1, 0" adjust="0, 2, 0" />
+      </text>
+    </page>
+    <page id="0xCA764704">
+      <box id="0xB8BBE443">
+        <layout_box id="0xE8486585" pos="0, 0, 0" size="780, 300, 0" align="0, 0, 0" adjust="0, 0, 0" origin="0, 2" bottom_margin="0" boundary_mode_y="1" children_align_y="2" layout_type="1" space="40" space_adjust="0" top_margin="0" />
+        <text id="0xEC6A8286" style="text_style1" label="msg_update_usb_storage_guide">
+          <layout_hint size="780, 250, 0" align="0, 2, 0" adjust="2, 2, 0" />
+        </text>
+        <button id="0xB0BE37A8" style="button_style" label="msg_cancel_vb">
+          <layout_hint id="type1" size="160, 60, 0" rot="0, 0, 0" alpha="1" align="0, 0, 0" adjust="0, 0, 0" />
+        </button>
+      </box>
+      <text id="text_enter" style="text_style_menu" label="msg_enter" selection_mode="1">
+        <layout_hint id="type1" pos="-471, -260, 0" size="272, 28, 0" rot="0, 0, 0" alpha="1" align="1, 1, 0" adjust="0, 2, 0" />
+      </text>
+    </page>
+    <page id="0x0802EF6D">
+      <box id="0x806EA444">
+        <layout_box id="0x835CB784" pos="0, -2" size="780, 120, 0" adjust="0, 0, 0" children_align_x="2" layout_type="2" space="8" space_adjust="0" />
+        <text id="0x60F7B71D" style="text_style1" label="0xA3B857E9">
+          <layout_hint size="780, 80" align="1, 2, 0" adjust="2, 2, 0" />
+        </text>
+      </box>
+    </page>
+    <page id="0x75FD0519">
+      <button id="0x2BB4DF9E" style="menu_button_style" label="msg_update_pc">
+        <layout_hint id="type1" pos="0, 212, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <button id="0x72A611B7" style="menu_button_style" label="msg_update_gc">
+        <layout_hint id="type1" pos="0, 142, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <button id="0xF585D1B7" style="menu_button_style" label="msg_cancel_vb">
+        <layout_hint id="type1" pos="0, 72, 0" size="760, 60, 0" rot="0, 0, 0" alpha="1" align="0, 2, 0" adjust="0, 0, 0" />
+      </button>
+      <text id="text_enter" style="text_style_menu" label="msg_enter" selection_mode="1">
+        <layout_hint id="type1" pos="-471, -260, 0" size="272, 28, 0" rot="0, 0, 0" alpha="1" align="1, 1, 0" adjust="0, 2, 0" />
+      </text>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane id="plane_style1" color="1, 1, 1, 1" planeobj="plane_obj1">
+      <planeobj id="plane_obj1" />
+    </style_plane>
+    <style_text id="text_title" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" align_y="1" back_color="1, 1, 0, 0" bold="1" font_size="32" />
+    </style_text>
+    <style_text id="text_style_menu" color="1, 1, 1, 1" textobj="textobj_style_menu">
+      <textobj id="textobj_style_menu" color="1, 1, 1, 1" align_x="0" align_y="1" font_size="20" line_pitch="28" word_wrap="1" />
+    </style_text>
+    <style_text id="text_style1" color="1, 1, 1, 1" textobj="textobj_style1">
+      <textobj id="textobj_style1" color="1, 1, 1, 1" align_x="0" align_y="1" font_size="28" line_pitch="40" word_wrap="1" />
+    </style_text>
+    <style_text id="text_style2" color="1, 1, 1, 1" textobj="textobj_style2">
+      <textobj id="textobj_style2" color="1, 1, 1, 1" align_x="1" align_y="1" font_size="28" word_wrap="1" />
+    </style_text>
+    <style_text id="0x3BC504BB" color="1, 1, 1, 1" textobj="0xD2F7C13D">
+      <textobj id="0xD2F7C13D" color="1, 1, 1, 1" align_x="1" align_y="1" font_size="24" />
+    </style_text>
+    <style_text id="text_style3" color="1, 1, 1, 1" textobj="textobj_style1">
+      <textobj id="textobj_style1" color="1, 1, 1, 1" align_x="0" align_y="1" font_size="24" line_pitch="28" word_wrap="1" />
+    </style_text>
+    <style_text id="text_style4" color="1, 1, 1, 1" textobj="textobj_style4">
+      <textobj id="textobj_style4" color="1, 1, 1, 1" align_x="1" align_y="0" font_size="28" word_wrap="1" />
+    </style_text>
+    <style_button id="menu_button_style" color="1, 1, 1, 1" label_obj="label_button" left_margin="20">
+      <textobj id="label_button" color="1, 1, 1, 1" align_x="0" align_y="1" adjust_x="0" adjust_y="1" font_size="28" word_wrap="1" />
+    </style_button>
+    <style_button id="button_style" color="1, 1, 1, 1" label_obj="label_button" left_margin="20" right_margin="20">
+      <textobj id="label_button" color="1, 1, 1, 1" align_x="1" align_y="1" adjust_x="1" adjust_y="1" font_size="28" />
+    </style_button>
+    <style_text_box id="text_box1_style" textobj="textobj">
+      <textobj id="textobj" size="0, 0" align_x="0" align_y="0" ellipsis="0" font_color="1, 1, 1, 1" font_size="20" text_align="0" word_wrap="1" />
+    </style_text_box>
+    <style_busyindicator id="style_busyindicator" ball_size="8" />
+    <style_rich_text id="rich_text_style_eula" bg_obj="bg_obj" sbar_v_margin="12">
+      <planeobj id="bg_obj" color="0, 0, 0, 1" />
+    </style_rich_text>
+    <style_scrollbar id="scrollbar_style_eula" base_obj="base_obj" slider_obj="slider_obj">
+      <planeobj id="base_obj" texture0="_common_texture_scrollbar_base" />
+      <planeobj id="slider_obj" texture0="_common_texture_scrollbar_slider" />
+    </style_scrollbar>
+    <style_rich_text id="0xE6177705" bg_obj="bg_obj">
+      <planeobj id="bg_obj" color="0, 0, 0, 1" />
+    </style_rich_text>
+    <style_scrollbar id="0xC9DBB910" base_obj="base_obj" slider_obj="slider_obj">
+      <planeobj id="base_obj" texture0="_common_texture_scrollbar_base" />
+      <planeobj id="slider_obj" texture0="_common_texture_scrollbar_slider" />
+    </style_scrollbar>
+  </styletable>
+  <texturetable>
+    <texture id="0x14DB0915" type="texture/gim" src="texture/0x14DB0915.gim" compress="on" div_mode="3x3" div_ratio_v="0.4772" />
+  </texturetable>
+  <stringtable>
+    <locale id="en" src="locale/en.xml" compress="off" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="off" />
+    <locale id="ja" src="locale/ja.xml" compress="off" />
+    <locale id="fr" src="locale/fr.xml" compress="off" />
+    <locale id="es" src="locale/es.xml" compress="off" />
+    <locale id="de" src="locale/de.xml" compress="off" />
+    <locale id="it" src="locale/it.xml" compress="off" />
+    <locale id="nl" src="locale/nl.xml" compress="off" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="off" />
+    <locale id="pt" src="locale/pt.xml" compress="off" />
+    <locale id="ru" src="locale/ru.xml" compress="off" />
+    <locale id="ko" src="locale/ko.xml" compress="off" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="off" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="off" />
+    <locale id="fi" src="locale/fi.xml" compress="off" />
+    <locale id="sv" src="locale/sv.xml" compress="off" />
+    <locale id="da" src="locale/da.xml" compress="off" />
+    <locale id="no" src="locale/no.xml" compress="off" />
+    <locale id="pl" src="locale/pl.xml" compress="off" />
+    <locale id="tr" src="locale/tr.xml" compress="off" />
+  </stringtable>
+  <templatetable>
+    <template id="0x632DCE97">
+      <button id="button_no" style="button_style" label="msg_no">
+        <layout_hint id="type1" pos="-140, -200, 0" size="160, 60, 0" rot="0, 0, 0" alpha="1" align="0, 1, 0" adjust="0, 0, 0" />
+      </button>
+      <button id="button_yes" style="button_style" label="msg_yes">
+        <layout_hint id="type1" pos="140, -200, 0" size="160, 60, 0" rot="0, 0, 0" alpha="1" align="0, 1, 0" adjust="0, 0, 0" />
+      </button>
+      <text id="text_enter" style="text_style_menu" label="msg_enter" selection_mode="1">
+        <layout_hint id="type1" pos="-471, -260, 0" size="272, 28, 0" rot="0, 0, 0" alpha="1" align="1, 1, 0" adjust="0, 2, 0" />
+      </text>
+    </template>
+  </templatetable>
+</resource>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x63D6EAFD" src="コントローラー%1のバッテリー残量が少なくなっています。" />
+  <string id="msg_enter_current_passcode" src="現在のパスコードを入力してください。" />
+  <string id="0x9259FDD8" src="ペアレンタルコントロールのパスコードを入力してください。" />
+  <string id="0xBAAA38F8" src="画面ロック解除のパスコードを入力してください。" />
+  <string id="msg_error_passcode_incorrect" src="パスコードが間違っています。" />
+  <string id="0xA07755BF" src="パスコードが間違っています。&#xA;入力し直してください。&#xA;(残り回数: %1)" />
+  <string id="0x4BA5296B" src="所定の時間が過ぎるまで、画面ロックの解除ができなくなりました。&#xA;しばらくしてからもう一度試してください。" />
+  <string id="msg_error_passcode_mismatch" src="パスコードが一致しません。" />
+  <string id="0x13BD7346" src="USB機器にこれ以上の電力を供給できません。&#xA; USB機器を取り外してください。" />
+  <string id="0x816BA07F" src="本機の温度が高すぎるので、スタンバイモードにします。" />
+  <string id="msg_power_off" src="電源を切る" />
+  <string id="0x544D19AA" src="すべてのアプリケーションを終了して、本機の電源を切ります。電源コードを抜く前には、こちらを選んでください。&#xA;&#xA;次回に電源を入れるときは、本体の電源ボタンを押してください。" />
+  <string id="msg_press_ps_button" src="PSボタンを押してください。" />
+  <string id="msg_reenter_new_passcode" src="新しいパスコードをもう一度入力してください。" />
+  <string id="msg_reenter_passcode" src="パスコードをもう一度入力してください。" />
+  <string id="msg_set_new_passcode" src="新しいパスコードを設定してください。" />
+  <string id="msg_set_pc_passcode" src="ペアレンタルコントロールのパスコードを設定してください。" />
+  <string id="msg_set_unlock_screen_passcode" src="画面ロック解除のパスコードを設定してください。" />
+  <string id="msg_standby" src="スタンバイ" />
+  <string id="0xB1894295" src="次回に使うとき、すばやく電源を入れることができます。また、ワイヤレスコントローラーを充電できます。スタンバイモード中は電源コードを抜かないでください。&#xA;&#xA;次回に電源を入れるときは、ワイヤレスコントローラーのPSボタンを押してください。" />
+  <string id="0xD826FADB" src="この機器には対応していません。" />
+  <string id="0xD38DFCDA" src="これ以上のワイヤレスコントローラーは接続できません。" />
+</stringset>

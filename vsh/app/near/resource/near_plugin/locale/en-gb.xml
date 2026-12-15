@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Accept" />
+  <string id="0xB036D3DF" src="%1's Activities" />
+  <string id="msg_cancel_vb" src="Cancel" />
+  <string id="msg_canceling" src="Cancelling...&#xA;Please wait." />
+  <string id="msg_clear_all" src="Clear All" />
+  <string id="0xE575FEFD" src="Continue" />
+  <string id="0xBBFBA77B" src="You found %1 Game Goods!" />
+  <string id="msg_error_data_corrupted" src="The data is corrupt." />
+  <string id="0x2D81C553" src="Could not identify your current location.&#xA;Please try again later." />
+  <string id="0x963BE1C9" src="Could not load." />
+  <string id="0x1F2B913E" src="Could not obtain location data.&#xA;You must connect the PS Vita system to the Internet.&#xA;&#xA;Location data cannot be obtained in areas without Wi-Fi location services." />
+  <string id="0xA249FC93" src="Could not obtain location data.&#xA;You must connect the PS Vita system to the Internet or go outdoors where interference will be minimal.&#xA;It may take several minutes to obtain location data without an Internet connection." />
+  <string id="msg_error_occurred" src="An error has occurred." />
+  <string id="msg_error_server_maintenance" src="The server is currently down for maintenance." />
+  <string id="msg_error_this_service_maintenance" src="This service is currently undergoing maintenance." />
+  <string id="msg_error_this_service_unavailable_your_country" src="This service is not available in your country/region." />
+  <string id="0x7D0776AD" src="Loading..." />
+  <string id="msg_location_data" src="Location Data" />
+  <string id="0x7EBE715A" src="To obtain location data, you must go to the home screen and select [Settings] &gt; [Network] &gt; [Wi-Fi Settings] and then turn [Wi-Fi] on." />
+  <string id="msg_near_1_mile" src="1 mile" />
+  <string id="0xB44F45FD" src="Gamer Match" />
+  <string id="0x1E408E36" src="Obtain location automatically at regular intervals" />
+  <string id="0x6916D8F1" src="Turn on  automatic location updates" />
+  <string id="0x52CA78B8" src="Please click below to indicate whether you have read and accept the near Terms of Service and agree to all other terms, policies and/or statements indicated in the near Terms of Service, if any." />
+  <string id="0x38876342" src="Do you want to delete this Game Good?" />
+  <string id="0xDA2A0F9F" src="Do you want to return to the game screen?" />
+  <string id="0x17CDD6E5" src="Updating...&#xA;Do you want to return to the game screen?" />
+  <string id="0x4B2F6059" src="Your data has been uploaded but the  Update hasn't finished yet.&#xA;Are you sure you want to return to your game?&#xA;If you return to your game before the  Update has finished, you might not be able to find  new Game Goods or get updated data." />
+  <string id="0xD2855526" src="This Game Good is locked. Do you really want to delete it?" />
+  <string id="0x08D3D10D" src="Try to reconnect to PSN℠?&#xA;&#xA;If you select no then the  Terms of Service will not be displayed." />
+  <string id="0x598166F2" src="Game Good downloaded.&#xA;&#xA;Would you like to automatically download Game Goods you discover for this title from now on?" />
+  <string id="0x870CA2AF" src="Cancel updating  and go to Settings." />
+  <string id="0x5554869B" src="You do not currently have access to this feature, either because you are not old enough or it is not available for your region." />
+  <string id="0x65CD1B06" src="Set Private Zone %1 to this location." />
+  <string id="0xACCB240E" src="Unable to send due to parental controls." />
+  <string id="0x481F087E" src="Use this Game Good with which game?" />
+  <string id="0x01989B72" src="Discoveries" />
+  <string id="0x586A3BBB" src="Try to reconnect to PSN℠?&#xA; If you select no then the &quot;near&quot; Privacy Policy will not be displayed." />
+  <string id="0xC061DBB0" src="Try to reconnect to PSN℠?&#xA; If you select no then the PSN℠ Terms of Service will not be displayed." />
+  <string id="0x3B595276" src="Continue " />
+  <string id="0x0806C5AD" src="Days until expiry: %1" />
+  <string id="0xC6D7DF26" src="Share Online ID" />
+  <string id="0x2127C128" src="Discoveries so far:" />
+  <string id="0x4CE3D41C" src="Distance Travelled Today" />
+  <string id="0xC65D3972" src="Remember my settings" />
+  <string id="0xBE7F073D" src="Game Good downloaded. In order to use this Game Good you'll need to install a compatible game." />
+  <string id="0xC1240EFD" src="Funny" />
+  <string id="0xB7865CAA" src="Exhilarating" />
+  <string id="0xA5D53C3C" src="Engrossing" />
+  <string id="0x40D4AE93" src="Rewarding" />
+  <string id="0x054DAA89" src="Cool" />
+  <string id="0x5E1FC49D" src="Captivating" />
+  <string id="0xDA963A1B" src="Amazing" />
+  <string id="0x6032AA79" src="Heartwarming" />
+  <string id="0x33EDCE11" src="Moving" />
+  <string id="0x783607C6" src="What People Think" />
+  <string id="0x3FCD675F" src="Number of encounters:" />
+  <string id="0x08E1F762" src="Your location data is currently being automatically updated.&#xA;Please wait for the automatic update to finish before changing your settings." />
+  <string id="0x470DBE35" src="Your  location data is currently being updated. Please wait for the update to finish before changing any settings." />
+  <string id="0x60A0250C" src="You already have the maximum number of Private Zones.&#xA;To set a new Private Zone, first delete one that you no longer need." />
+  <string id="0x2675924A" src="You cannot set all titles to private." />
+  <string id="0xA1E6E987" src="You are signed out of PSN℠.&#xA;To use &quot;near&quot;, please sign in to PSN℠." />
+  <string id="0x94984C0B" src="You don't have any games." />
+  <string id="0xDA83D4E0" src="You do not currently have access to this feature, either because you are not old enough or it is not available for your region." />
+  <string id="0x8907CE0B" src="You haven't given &quot;near&quot; permission to use your location data.&#xA;To use this function, first give &quot;near&quot; permission to use your location data in the Settings&gt;Location Data menu or on the &quot;near&quot; Settings screen." />
+  <string id="0xEC90C045" src="&quot;near&quot; cannot currently obtain location data. Please enable location data to use this function." />
+  <string id="0xFAFF7775" src="There was a problem communicating with the server." />
+  <string id="0x0EFC20E9" src="You can't update right now.&#xA;Please leave at least 10 minutes between updates." />
+  <string id="0x48571ECC" src="Please wait at least 1 hour before updating again in the same location." />
+  <string id="0xB9522BE4" src="The  Terms of Service have been updated." />
+  <string id="0x1F6EC1DB" src="The Local Chart here is busy." />
+  <string id="0x61270D4E" src="The Local Chart here is buzzing!" />
+  <string id="0x9B23B7BD" src="Chart based on %1 people." />
+  <string id="0x361390CF" src="You've encountered %1 from your friends list!" />
+  <string id="0x725353A4" src="You found a Game Good!" />
+  <string id="0x3DD7E604" src="High Buzz Rating with %1 people playing!" />
+  <string id="0xD18EA6C1" src="You've discovered a new game!" />
+  <string id="0x538574F0" src="Unpopulated location discovered!" />
+  <string id="0x01755FA4" src="Popularity surge!" />
+  <string id="0xD96C0512" src="You've encountered %1 from your friends list %2 times." />
+  <string id="0x8AA8B4F1" src="You've encountered %1 %2 times." />
+  <string id="0xAEA79603" src="Topping the charts for number of people playing!" />
+  <string id="0x6E985D79" src="You haven't played any games recently so your update will be treated as anonymous.&#xA;&#xA;Let people around you know what games you are playing and you will see what games they are playing too." />
+  <string id="0x663B0683" src="You don't have any information to share about your games. Either change your Private Games settings or play a game that you haven't set as a Private Game." />
+  <string id="0x3F4EEDC6" src="Friend Chart" />
+  <string id="0xBFF8F955" src="In order to view this Game Good you need to perform a system software update." />
+  <string id="0xD9E559AD" src="Already sent" />
+  <string id="0xCEF399B2" src="Expired Game Goods lock removed. When you leave the Discoveries screen, these Game Goods will be deleted." />
+  <string id="0xD5D33BC7" src="Not yet sent" />
+  <string id="0x50831C6D" src="You must update the game before you can use this Game Good." />
+  <string id="0x3403A183" src="Shared Games" />
+  <string id="0x6F50B4C3" src="I have read and agree to the Google Terms above." />
+  <string id="0x6747CB32" src="To proceed, you must also read and accept the Google Maps : Terms of Use (Google Maps Terms of Service, Legal Notices, Acceptable Use Policy)." />
+  <string id="0xB0A468C9" src="These terms are available at [Settings] &gt; [System] &gt; [Google Maps : Terms of Use]." />
+  <string id="0x79230A7A" src="Google Maps : Terms of Use" />
+  <string id="0x9453FBF2" src="Expired" />
+  <string id="0xCF1A4775" src="Buzz Rating" />
+  <string id="msg_near_help" src="Help" />
+  <string id="0xBA850FDF" src="Hours until expiry: %1" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x5C2A1184" src="You aren't sharing your online ID." />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="0x15923729" src="To use &quot;near&quot;, you must agree to the Terms of Service.&#xA;&#xA;Would you like to quit?" />
+  <string id="0x464D9FD8" src="…" />
+  <string id="0x638B05B1" src="The following information was sent:" />
+  <string id="0xB7EEBDE3" src="Press the update button in the top-right to retrieve data from your surroundings." />
+  <string id="0xD4D04964" src="Invite your friends to &quot;near&quot;." />
+  <string id="0xF2BAB300" src="It's more fun with friends!" />
+  <string id="0x32886512" src="You already have the maximum amount of Game Goods. To discover new Game Goods, unlock any you no longer need." />
+  <string id="0xE3B86E16" src="This item has expired." />
+  <string id="0x06F853EC" src="Game Good downloaded successfully!" />
+  <string id="0xA4088612" src="Game Goods" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="Location last encountered:" />
+  <string id="msg_near_launch_app" src="Launch Application" />
+  <string id="msg_near_launch_game" src="Launch Game" />
+  <string id="0x6CF9BAC8" src="Less than 1 km" />
+  <string id="msg_near_less_than_1_mile" src="Less than 1 mile" />
+  <string id="0x7AC4BC69" src="Could not obtain data for your location." />
+  <string id="0x3B1AD304" src="Could not obtain location data. This location's information will be updated when you connect to the internet again. " />
+  <string id="msg_near_location_data_obtained" src="Location data obtained!" />
+  <string id="0xE36A4BA1" src="Could not obtain data for your location.&#xA; &quot;near&quot; will use previously obtained location data." />
+  <string id="0x200BC521" src="Could not obtain data for your location.&#xA;&quot;near&quot; will use previously obtained location data.&#xA;Sending..." />
+  <string id="0x45089E5E" src="Location data obtained!&#xA;Sending..." />
+  <string id="0x07D242F6" src="Location at %1" />
+  <string id="0x240E5EF6" src="Shared Locations" />
+  <string id="0x37A120E0" src="The map cannot be displayed at the moment" />
+  <string id="msg_near_mile" src="mile" />
+  <string id="msg_near_miles" src="miles" />
+  <string id="0xC90FF511" src="You've found your first Game Good (tap to check it out!)" />
+  <string id="0x075739A0" src="You've registered your first location (tap to check it out!)" />
+  <string id="0x24062D85" src="You've encountered another player (tap to check it out!)" />
+  <string id="0x1D00D618" src=" Terms of Service" />
+  <string id="0x60E12F2C" src="You found  %1 Game Goods!" />
+  <string id="0xA24CFC43" src="You found a Game Good!" />
+  <string id="0x256945A7" src="There was a big change to a Local Chart in one or more locations." />
+  <string id="0x27997546" src="%1 people playing nearby." />
+  <string id="0xEA34CC5E" src="1 person playing nearby." />
+  <string id="0xE5DD9EFF" src="Your location data was automatically updated using your online ID." />
+  <string id="0xEA26C46B" src="Your location data was automatically updated anonymously." />
+  <string id="msg_near_no_data" src="No data" />
+  <string id="0x7F63BA08" src="No games recently played." />
+  <string id="0x6B4EAD44" src="You can't discover Game Goods as you're not sharing your online ID. You can change your sharing preferences on the &quot;near&quot; Settings screen." />
+  <string id="0x2095C0A6" src="That Game Good is no longer available. Try searching for more Game Goods." />
+  <string id="0x06A1B1A6" src="If you are sharing your online ID, you will be able to find other players. &#xA;You can change online ID sharing settings on the &quot;near&quot; settings screen at any time." />
+  <string id="0x708674AF" src="Not yet set" />
+  <string id="0xA3D5A208" src="There's currently no Chart data available." />
+  <string id="msg_near_no_show_due_to_age" src="Some features or data may not be available, either because you are not old enough or it is not available in your region. " />
+  <string id="0x07C599F7" src="Your recent location history is empty. Touch the  update button to record your current location." />
+  <string id="0x435A53C1" src="Currently automatic  updates are turned on. This means that &quot;near&quot; will update automatically if not updated manually." />
+  <string id="0x79F631C7" src="Currently automatic location updates are turned on. This means that your location will be recorded even when &quot;near&quot; isn't running." />
+  <string id="msg_near_number_of_people_playing" src="Number of People Playing" />
+  <string id="0x731172F4" src="Obtaining location..." />
+  <string id="0x99B0916A" src="Obtaining data for your location..." />
+  <string id="msg_near_on" src="On" />
+  <string id="0x6F56903F" src="time" />
+  <string id="0xEF4F066F" src="Sharing Settings" />
+  <string id="msg_near_players" src="Players" />
+  <string id="0xCEADAC82" src="Private Zones" />
+  <string id="0xAFEB09E2" src="Private Zone Settings" />
+  <string id="0x01D43F3E" src="Private Games" />
+  <string id="0x216866B2" src="Private Zone %1" />
+  <string id="0x5B9EA261" src="PSN℠ Terms of Service" />
+  <string id="0x4FD70370" src="Out-and-About History" />
+  <string id="0x71205B31" src="You can choose not to be asked for permission each time &quot;near&quot; shares your data." />
+  <string id="0xB7D43212" src="Choose the locations you do not want to share information about with other players. In these zones, you will be treated as an anonymous player." />
+  <string id="0xA734F6E4" src="When you're in a location you've set as a Private Zone, you'll appear anonymous to other people even if you're sharing your online ID. You can define up to 5 Private Zones." />
+  <string id="0xB7867CE3" src="Choose the games you do not want to share information about with other players. &#xA;&#xA;Changes you make here only apply to &quot;near&quot; and will not affect the Share Activities setting of your PlayStation®Vita system." />
+  <string id="0x7FD68907" src="If you switch this to on,  will automatically update your location data if you haven't manually updated in  for a while." />
+  <string id="0x13A08638" src="If you allow &quot;near&quot; to access your location data, you will be able to share information about your location and the games you are playing with other nearby PS Vita System owners.&#xA;&#xA;Information on the places you visit will be sent to a server over the internet. If you choose to make your online ID public, this information could be viewable by other people.&#xA;&#xA;For more information, please refer to the &quot;near&quot; User's Guide." />
+  <string id="0x46A4A0D3" src="You updated anonymously at this location." />
+  <string id="0x72F1505B" src="You updated anonymously as this location is set as a Private Zone." />
+  <string id="0xC2AB272A" src="You updated anonymously at this location as you haven't played any games recently." />
+  <string id="0x33D08FCA" src="Out-and-About Radar" />
+  <string id="0xC673D10D" src="Downloading Game Good..." />
+  <string id="0xABB3B545" src="Play History" />
+  <string id="msg_near_return_to_game" src="Return to Game" />
+  <string id="0x2352111E" src="Which title would you like to use this Game Good with?" />
+  <string id="msg_near_sending" src="Sending..." />
+  <string id="0x3422851E" src="Set this location as a Private Zone" />
+  <string id="msg_near_settings" src="Settings" />
+  <string id="0x8CBF996C" src="Why not try sharing your online ID?&#xA;When you make your online ID public, you'll be able to see which games are the most popular with friends also sharing their online IDs.&#xA;You can change your online ID sharing settings on the &quot;near&quot; Settings Screen." />
+  <string id="0xED9C52F0" src="Why not try sharing your online ID?&#xA;&#xA;To view information about games, set Share Online ID to 'On' in Sharing Settings." />
+  <string id="msg_near_shared_locations" src="Shared Locations" />
+  <string id="0x15B9ECD1" src="Expires Soon" />
+  <string id="0x7DED3C32" src="Local Chart" />
+  <string id="0x4D3D0FBA" src="Allow &quot;near&quot; to update location automatically" />
+  <string id="msg_near_tip_29" src="You haven't agreed to the &quot;near&quot; Terms of Service yet.To use the various functions available through &quot;near&quot;, you will need to press the PS button and return to the LiveArea™." />
+  <string id="0xACA4E230" src="Players' Voice" />
+  <string id="0xA115FDFE" src="Distance Travelled" />
+  <string id="0x23E569EF" src="Out-and-About Chart" />
+  <string id="0x4BAC4B4D" src="To begin with, why not try pressing the round button in the bottom-left to investigate your current location?" />
+  <string id="msg_near_touch_download_button" src="Touch the Download button in the bottom left to download Game Goods." />
+  <string id="0xA258DC3A" src="Touch the  update button." />
+  <string id="0x4EAA0CBB" src="Unable to retrieve data." />
+  <string id="0x36A8C8F3" src="&quot;near&quot; Update Cancelled." />
+  <string id="0x47224A02" src="Valid till&#xA;%2&#xA;%1" />
+  <string id="0xA941CAAA" src="You can update again in &#xA;1 minute." />
+  <string id="0x5FE079BA" src="You can't update straight away in the same location.&#xA;You'll be able to update again in 1 minute." />
+  <string id="0x1B6607E5" src="You can update again after &#xA;%1 minutes." />
+  <string id="0xE38C35C6" src="You can't update straight away in the same location.&#xA;You'll be able to update again in %1 minutes." />
+  <string id="0x194AADA7" src="Try sharing your online ID with &quot;near&quot; to find out." />
+  <string id="0x2668071E" src="Ever wonder what games people nearby are playing? " />
+  <string id="0xE1C44AFA" src="Find out with &quot;near&quot;." />
+  <string id="0x1AADC511" src="Ever wonder what games people nearby are playing? " />
+  <string id="0xC4CE6C64" src="Tap &quot;Pick Some Emoticons!&quot; to share your opinion of this game." />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x62652E03" src="Approx. %1 km radius." />
+  <string id="0x829F6675" src="%1 miles" />
+  <string id="0x4302EB8F" src="times" />
+  <string id="0x837D91F2" src="Pick Some Emoticons!" />
+  <string id="0xBE9CB1A4" src="Recent discoveries:" />
+  <string id="msg_no" src="No" />
+  <string id="0x0F4DD10B" src="This content may not yet be for sale or is no longer for sale." />
+  <string id="msg_not_accept" src="Do Not Accept" />
+  <string id="msg_off" src="Off" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_pp" src="Privacy Policy" />
+  <string id="0xF0D8EAA1" src="Close and restart the application." />
+  <string id="msg_retry_vb" src="Retry" />
+  <string id="msg_start_vb" src="Start" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Use of this application's chat and messaging features is not allowed for your account." />
+  <string id="0xD8971180" src="The screen layout of [near] has been revised, and the usability has been improved.&#xA;The activities list for Friends has been moved to the LiveArea™ screen of [Friends]." />
+  <string id="msg_update_new_features" src="New Features in Version %1" />
+  <string id="msg_wait" src="Please wait..." />
+  <string id="msg_yes" src="Yes" />
+</stringset>

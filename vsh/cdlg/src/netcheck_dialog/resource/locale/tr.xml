@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_adhoc_connecting" src="Geçici modda bağlanıyor...&#xA;Lütfen bekleyin." />
+  <string id="msg_connect_adhoc_conf" src="Geçici modda bağlanırsanız, internet bağlantısı kesilecek.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_connect_internet_conf" src="İnternete bağlanırsanız, geçici moddaki bağlantı kesilecek.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="0xCE443D25" src="PlayStation™Network'e bağlanıyor...&#xA;Lütfen bekleyin." />
+  <string id="0xC5C27BF9" src="Bu içerik yaş kısıtlamaları nedeniyle kullanılamıyor." />
+  <string id="0xA1C23453" src="PlayStation™Network'e kaydolun." />
+  <string id="msg_wifi_on_conf" src="Ağ özelliklerini kullanmak için [Wi-Fi] özelliğini açmak istiyor musunuz?" />
+</stringset>

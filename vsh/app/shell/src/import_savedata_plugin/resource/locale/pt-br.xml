@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_close_following_application" src="O seguinte aplicativo será fechado." />
+  <string id="0x1B884F44" src="Não há dados salvos que podem ser usados com este aplicativo.&#xA;Se os dados salvos que você deseja usar estiverem em um cartão PS Vita, selecione o ícone &quot;importar dados salvos&quot; na tela LiveArea™." />
+  <string id="0xF022D7C1" src="Para realizar essa operação, você deve inserir um cartão de memória nesse sistema." />
+  <string id="0x9A7F2947" src="Para usar dados salvos de outros aplicativos, você deve inserir um cartão de memória nesse sistema." />
+  <string id="0x96F41016" src="O cartão PS Vita foi removido." />
+  <string id="0x11B4B2CB" src="Importado:" />
+  <string id="0xE09B09FE" src="Há dados salvos importados anteriormente de outro aplicativo no cartão de memória.&#xA;O sistema substituirá os seguintes dados salvos.&#xA;Deseja continuar?" />
+  <string id="0xF5D58B09" src="Importando...&#xA;Aguarde." />
+  <string id="msg_mc_full_variable_freespace" src="Não há espaço livre suficiente no cartão de memória.&#xA;São necessários pelo menos mais %1 de espaço." />
+  <string id="0xF427480D" src="Insira um cartão PS Vita que contenha esse aplicativo." />
+  <string id="0x6212544A" src="Não foi possível encontrar os dados salvos que podem ser usados com esse aplicativo no cartão PS Vita." />
+  <string id="0xBEACCC29" src="Os dados salvos de outro aplicativo podem agora ser usados.&#xA;Iniciar esse aplicativo." />
+  <string id="0xA32DECCC" src="Os dados salvos que podem ser usados com esse aplicativo foram encontrados no cartão PS Vita.&#xA;Deseja importar os dados salvos?" />
+  <string id="0x9C9F529B" src="Este aplicativo pode usar dados salvos de outros aplicativos." />
+  <string id="0xD9D6CCDA" src="* Se os dados salvos que você deseja usar estão em um cartão PS Vita, insira o cartão PS Vita e, em seguida, selecione [OK]." />
+</stringset>

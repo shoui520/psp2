@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x63D6EAFD" src="Wyczerpuje się bateria kontrolera %1." />
+  <string id="msg_enter_current_passcode" src="Wprowadź bieżący kod dostępu." />
+  <string id="0x9259FDD8" src="Wprowadź kod dostępu kontroli rodzicielskiej." />
+  <string id="0xBAAA38F8" src="Wprowadź kod dostępu odblokowywania ekranu." />
+  <string id="msg_error_passcode_incorrect" src="Kod dostępu jest nieprawidłowy." />
+  <string id="0xA07755BF" src="Kod dostępu jest nieprawidłowy.&#xA;Wprowadź go ponownie.&#xA;(Pozostała liczba prób: %1)" />
+  <string id="0x4BA5296B" src="Nie można odblokować ekranu, jeśli nie upłynął określony czas.&#xA;Spróbuj ponownie później." />
+  <string id="msg_error_passcode_mismatch" src="Kody dostępu są niezgodne." />
+  <string id="0x13BD7346" src="Nie można dostarczyć więcej zasilania do urządzenia USB.&#xA;Odłącz urządzenie USB." />
+  <string id="0x816BA07F" src="System jest przegrzany, więc przejdzie do trybu czuwania." />
+  <string id="msg_power_off" src="Wyłącz" />
+  <string id="0x544D19AA" src="Wszystkie aplikacje zostaną zamknięte i system zostanie wyłączony. Wybierz tę opcję przed odłączeniem kabla zasilania sieciowego.&#xA;&#xA;Aby włączyć system, gdy następnym razem będziesz go używać, naciśnij przycisk zasilania." />
+  <string id="msg_press_ps_button" src="Naciśnij przycisk PS." />
+  <string id="msg_reenter_new_passcode" src="Wprowadź ponownie nowy kod dostępu." />
+  <string id="msg_reenter_passcode" src="Wprowadź ponownie kod dostępu." />
+  <string id="msg_set_new_passcode" src="Ustaw nowy kod dostępu." />
+  <string id="msg_set_pc_passcode" src="Ustaw kod dostępu kontroli rodzicielskiej." />
+  <string id="msg_set_unlock_screen_passcode" src="Ustaw kod dostępu odblokowywania ekranu." />
+  <string id="msg_standby" src="Tryb czuwania" />
+  <string id="0xB1894295" src="Możesz szybko włączyć system, gdy będziesz go używać następnym razem. Możesz też ładować kontroler bezprzewodowy. Nie odłączaj kabla zasilania sieciowego, gdy system jest w trybie czuwania.&#xA;&#xA;Aby ponownie włączyć system, naciśnij przycisk PS na kontrolerze bezprzewodowym." />
+  <string id="0xD826FADB" src="To urządzenie nie jest obsługiwane." />
+  <string id="0xD38DFCDA" src="Nie można podłączyć więcej kontrolerów bezprzewodowych." />
+</stringset>

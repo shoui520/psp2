@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_installer" src="Installatieprogramma voor applicatie" />
+  <string id="0x9D6D3E2A" src="Om het installatieprogramma voor de applicatie later weer te geven, ga je in het beginscherm naar de bewerken-modus en zet je [Installatieprogramma voor applicatie weergeven] aan vanuit [Informatie] voor de applicatie. Het installatieprogramma wordt de volgende keer weergegeven dat je de PS Vita-kaart plaatst." />
+  <string id="msg_do_not_display_again" src="Niet meer weergeven" />
+  <string id="0xBD7DC5C6" src="Kan niet installeren.&#xA;Kan applicatie niet vinden voor deze add-on data." />
+  <string id="0xF022D7C1" src="Om deze bewerking te kunnen uitvoeren, moet je een geheugenkaart in dit systeem plaatsen." />
+  <string id="0x1AC16F95" src="Deze handeling kan niet worden uitgevoerd.&#xA;Geen geheugenkaart ingevoerd." />
+  <string id="0x96F41016" src="De PS Vita-kaart is verwijderd." />
+  <string id="0xD9B20643" src="Als je deze add-on data wilt installeren, wordt de volgende applicatie gesloten.&#xA;Wil je doorgaan?" />
+  <string id="0x2118E71C" src="Deze add-on data zijn al geïnstalleerd.&#xA;Wil je deze opnieuw installeren?" />
+  <string id="msg_installing" src="Bezig met installeren..." />
+  <string id="msg_mc_full_variable_freespace" src="Er is onvoldoende vrije ruimte op de geheugenkaart.&#xA;Er is minstens %1 meer ruimte nodig." />
+  <string id="msg_select_application_install" src="Selecteer een applicatie om op dit systeem te installeren." />
+  <string id="msg_wait" src="Een ogenblik geduld..." />
+</stringset>

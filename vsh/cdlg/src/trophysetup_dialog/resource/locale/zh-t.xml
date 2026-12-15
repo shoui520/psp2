@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xC67DC466" src="無法準備啟動此應用程式。" />
+  <string id="msg_mc_full" src="記憶卡的可用容量不足。" />
+  <string id="msg_preparing_start_application" src="正在準備啟動應用程式……" />
+  <string id="0x4B303AAB" src="保存獎盃資訊的容量不足。&#xA;即將刪除下列應用程式的獎盃資訊。確定要繼續嗎？" />
+  <string id="0xC667793A" src="* 此獎盃資訊未保存在伺服器上。" />
+</stringset>

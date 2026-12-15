@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="アクセシビリティ" />
+  <string id="msg_accessories" src="周辺機器" />
+  <string id="msg_back" src="戻る" />
+  <string id="msg_clear_learning_dictionary" src="学習辞書を消去する" />
+  <string id="msg_clear_learning_dictionary_conf" src="学習辞書を消去すると、本機が文字入力時に自動的に追加した単語が削除されます。" />
+  <string id="msg_clear_vb" src="消去" />
+  <string id="msg_close_applications_conf" src="使用中のすべてのアプリケーションを終了します。&#xA;よろしいですか？" />
+  <string id="msg_date_time" src="日付&amp;時刻" />
+  <string id="0xE42FC6C5" src="認証解除しました。" />
+  <string id="msg_error_clear_learning_dictionary" src="学習辞書を消去できませんでした。" />
+  <string id="msg_error_format" src="フォーマットできませんでした。" />
+  <string id="0xD74FBAA8" src="フォーマットできませんでした。&#xA;本機を再起動します。" />
+  <string id="msg_error_no_mc" src="メモリーカードが入っていません。" />
+  <string id="msg_error_restore" src="初期化できませんでした。" />
+  <string id="msg_format_mc" src="メモリーカードをフォーマットする" />
+  <string id="0xBFC9F606" src="メモリーカードのすべてのデータが削除されます。&#xA;本当によろしいですか？" />
+  <string id="0x5246DD9E" src="メモリーカードをフォーマットすると、メモリーカードのすべてのデータが削除されます。" />
+  <string id="msg_format_restore" src="初期化" />
+  <string id="msg_format_vb" src="フォーマット" />
+  <string id="0xDBCD0C43" src="フォーマットしました。&#xA;本機を再起動します。" />
+  <string id="0xA5B3C266" src="フォーマット中です...&#xA;メモリーカードを抜いたり、電源を切ったりしないでください。" />
+  <string id="msg_home_screen" src="ホーム画面" />
+  <string id="msg_internal_memory_card" src="内蔵メモリーカード" />
+  <string id="msg_language" src="言語" />
+  <string id="msg_learning_dictionary_cleared" src="学習辞書を消去しました。" />
+  <string id="msg_location_data" src="位置データ" />
+  <string id="msg_network" src="ネットワーク" />
+  <string id="msg_next" src="次へ" />
+  <string id="msg_notifications" src="お知らせ" />
+  <string id="msg_parental_controls" src="ペアレンタルコントロール" />
+  <string id="msg_pc_security" src="セキュリティー" />
+  <string id="msg_power_saving_settings" src="省電力設定" />
+  <string id="0x796596DB" src="外部メモリーカード" />
+  <string id="msg_restart_system" src="本機を再起動します。" />
+  <string id="msg_restore_settings" src="設定を初期化する" />
+  <string id="msg_restore_settings_conf" src="設定が初期値に戻ります。&#xA;本当によろしいですか？" />
+  <string id="msg_restore_settings_info" src="設定を初期化すると、以下の設定が初期値に戻ります。" />
+  <string id="msg_restore_system" src="本機を初期化する" />
+  <string id="msg_restore_system_conf" src="設定が初期値に戻り、本体メモリーのすべてのデータが削除されます。&#xA;本当によろしいですか？" />
+  <string id="0x36194D69" src="本機はSony Entertainment Networkのアカウントで認証されています。本機を初期化すると、あとで認証解除することはできません。&#xA;&#xA;初期化する前に本機を認証解除しますか？" />
+  <string id="msg_restore_system_info" src="本機を初期化すると、設定が初期値に戻り、本体メモリーのすべてのデータが削除されます。" />
+  <string id="msg_restore_vb" src="初期化" />
+  <string id="0x635CAC6F" src="初期化しました。&#xA;続けてメモリーカードをフォーマットしますか？" />
+  <string id="msg_restored_restart_system" src="初期化しました。&#xA;本機を再起動します。" />
+  <string id="msg_restoring_notice" src="初期化中です...&#xA;電源を切らないでください。" />
+  <string id="msg_sound_display" src="サウンド&amp;ディスプレイ" />
+  <string id="msg_start_screen" src="スタート画面" />
+  <string id="msg_system" src="システム" />
+  <string id="msg_theme_background" src="テーマ&amp;背景" />
+</stringset>

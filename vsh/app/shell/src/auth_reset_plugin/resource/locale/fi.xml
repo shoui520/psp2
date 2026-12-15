@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_forgot_your_passcode" src="Unohditko salakoodisi?" />
+  <string id="msg_restore_system" src="Palauta tämä järjestelmä" />
+  <string id="msg_restore_system_conf" src="Asetukset palautetaan oletusarvoihinsa ja kaikki tiedot järjestelmän tallennustilassa poistetaan.&#xA;Oletko varma, että haluat jatkaa?" />
+  <string id="msg_restored_restart_system" src="Palautus valmis.&#xA;Tämä järjestelmä käynnistyy uudelleen." />
+  <string id="msg_restoring_notice" src="Palautetaan ennalleen...&#xA;Älä sammuta järjestelmää." />
+  <string id="0x2EFA0C22" src="Jos unohdat salakoodisi, sinun on palautettava tämä järjestelmä ennalleen näytön lukituksen poistamiseksi." />
+  <string id="0xAD2E8AB4" src="Näytön lukitusta ei voi poistaa.&#xA;Yritä uudelleen myöhemmin." />
+</stringset>

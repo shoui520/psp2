@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_download" src="Le téléchargement a échoué." />
+  <string id="0x1783055C" src="Vous pouvez désormais télécharger le contenu que vous avez précommandé." />
+  <string id="0x4352A51B" src="Les informations de trophées ont été synchronisées avec le serveur." />
+  <string id="0xA3417EFA" src="Les données sauvegardées ont été téléchargées en amont sur le stockage en ligne." />
+</stringset>

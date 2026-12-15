@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_after_1hour" src="Через 1 час" />
+  <string id="msg_after_2hours" src="Через 2 часа" />
+  <string id="msg_after_3hours" src="Через 3 часа" />
+  <string id="msg_after_4hours" src="Через 4 часа" />
+  <string id="0x8CDE6F08" src="Через 1 мин." />
+  <string id="0x190A08AC" src="Через %1 мин." />
+  <string id="msg_enter_standby_mode_automatically" src="Автоматически переходить в режим ожидания" />
+  <string id="msg_off" src="Выключить" />
+  <string id="msg_power_saving_settings" src="Настройки энергосбережения" />
+  <string id="msg_turn_off_wireless_controller_automatically" src="Автоматически выключать беспроводной контроллер" />
+  <string id="msg_wifi_power_save_mode" src="Использовать Wi-Fi в режиме энергосбережения" />
+</stringset>

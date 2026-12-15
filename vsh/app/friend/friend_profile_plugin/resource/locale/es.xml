@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_me" src="Acerca de mí" />
+  <string id="0x3C990E33" src="Aceptar" />
+  <string id="msg_activity" src="Actividad" />
+  <string id="msg_anyone" src="Cualquiera" />
+  <string id="0x8E721668" src="Si bloqueas a este jugador, ya no podrás recibir mensajes de este jugador.&#xA;¿Quieres continuar?" />
+  <string id="0x0CF0F42C" src="Si bloqueas a este jugador, se eliminará al jugador de amigos. Ya no podrás recibir mensajes de este jugador.&#xA;¿Quieres continuar?" />
+  <string id="0xD3AC9C04" src="Bloquear" />
+  <string id="msg_blocked" src="Bloqueado." />
+  <string id="msg_cancel_friend_request" src="Cancelar solicitud de amistad" />
+  <string id="msg_cancel_friend_request_conf" src="Se cancelará la solicitud de amistad ." />
+  <string id="0xE5278FA5" src="En este momento no es posible unirse a esta sesión de juego.&#xA;Por favor, inténtalo más tarde." />
+  <string id="0x078246E7" src="Comprobando el estado de la sesión de juego...&#xA;Espera un momento." />
+  <string id="msg_clear_history" src="Eliminar registro de llamadas" />
+  <string id="msg_clear_history_conf" src="Se eliminará el historial." />
+  <string id="0x83163A26" src="Agregar una nota." />
+  <string id="msg_delete_request" src="Eliminar solicitud" />
+  <string id="msg_details" src="Detalles" />
+  <string id="msg_do_not_share2" src="Nadie" />
+  <string id="msg_edit_profile" src="Editar perfil" />
+  <string id="msg_elapsed_time" src="Tiempo transcurrido" />
+  <string id="0x5BD2476A" src="No se ha podido agregar a este amigo." />
+  <string id="0x4B8DC85E" src="No se ha podido bloquear." />
+  <string id="0x78A2D8E3" src="No se puede bloquear a más jugadores." />
+  <string id="0xDF3A52EE" src="No se ha podido cancelar la solicitud de amistad." />
+  <string id="0x5B08C8FB" src="No se pueden mostrar más páginas." />
+  <string id="0xF30D6AE0" src="Ya se ha cancelado esta solicitud de amistad." />
+  <string id="msg_error_friend_request_deleted" src="Ya se ha eliminado esta solicitud de amistad." />
+  <string id="0x42E7DEF4" src="No puedes agregar más amigos." />
+  <string id="0x09D0B5B8" src="No has podido unirte a la sesión de juego." />
+  <string id="0xA92391CF" src="No has podido unirte a la sesión de juego.&#xA;La sesión de juego está llena." />
+  <string id="0xC13237B6" src="No has podido unirte a la sesión de juego.&#xA;La sesión de juego no existe." />
+  <string id="0x4E07444B" src="No has podido unirte a la sesión de juego dentro del tiempo límite." />
+  <string id="0x510F3268" src="No se ha podido desbloquear a este jugador." />
+  <string id="0xA636E532" src="No se ha podido eliminar al jugador de tus amigos." />
+  <string id="0x1624167B" src="Este jugador está bloqueado. Primero debes desbloquear al jugador para enviar una solicitud de amistad." />
+  <string id="0xCBF5BE2B" src="La solicitud de amistad no se ha podido enviar debido a los ajustes del receptor." />
+  <string id="0x97D915CF" src="La solicitud de amistad no se ha podido enviar debido a los ajustes de privacidad del receptor." />
+  <string id="0x469A788C" src="El grupo o la sesión de juego han terminado." />
+  <string id="0x09481E25" src="Ya has agregado a este jugador como amigo." />
+  <string id="0x245E8B84" src="Ya has eliminado a este jugador de amigos." />
+  <string id="0xC90600C8" src="Ya has enviado una solicitud de amistad a este jugador." />
+  <string id="msg_friends" src="Amigos" />
+  <string id="msg_friends_of_friends" src="Amigos de amigos" />
+  <string id="0xBA872019" src="Amigos de %1" />
+  <string id="msg_friends_only" src="Solo amigos" />
+  <string id="msg_hint" src="Sugerencia" />
+  <string id="msg_join" src="Unirse" />
+  <string id="msg_join_this_party" src="Unirse a este grupo" />
+  <string id="0x8B86CCB8" src="Unirse a esta sesión de juego" />
+  <string id="0xB3AA9CC8" src="Árabe" />
+  <string id="msg_language_cn_s" src="Chino - Simplificado" />
+  <string id="msg_language_cn_t" src="Chino - Tradicional" />
+  <string id="msg_language_de" src="Alemán" />
+  <string id="msg_language_dk" src="Danés" />
+  <string id="msg_language_en" src="Inglés" />
+  <string id="msg_language_en_uk" src="Inglés (Reino Unido)" />
+  <string id="msg_language_en_us" src="Inglés (Estados Unidos)" />
+  <string id="0x5369E4E9" src="Español (España)" />
+  <string id="0x2E6697B4" src="Español (Latinoamérica)" />
+  <string id="msg_language_fi" src="Finlandés" />
+  <string id="msg_language_fr_ca" src="Francés (Canadá)" />
+  <string id="msg_language_fr_fr" src="Francés (Francia)" />
+  <string id="msg_language_it" src="Italiano" />
+  <string id="msg_language_jp" src="Japonés" />
+  <string id="msg_language_kr" src="Coreano" />
+  <string id="msg_language_nl" src="Holandés" />
+  <string id="msg_language_no" src="Noruego" />
+  <string id="msg_language_pl" src="Polaco" />
+  <string id="msg_language_pt" src="Portugués" />
+  <string id="msg_language_pt_br" src="Portugués (Brasil)" />
+  <string id="msg_language_pt_pt" src="Portugués (Portugal)" />
+  <string id="msg_language_ru" src="Ruso" />
+  <string id="msg_language_se" src="Sueco" />
+  <string id="msg_language_tr" src="Turco" />
+  <string id="msg_level" src="Nivel" />
+  <string id="msg_my_languages" src="Mis idiomas" />
+  <string id="msg_no_friends" src="Todavía no hay amigos." />
+  <string id="msg_no_history" src="No hay historial." />
+  <string id="0xA1752B6E" src="No se ha encontrado el ID online." />
+  <string id="msg_not_friend_yet" src="Aún no son amigos." />
+  <string id="msg_not_public" src="(Privado)" />
+  <string id="msg_number_of_players" src="Número de jugadores" />
+  <string id="msg_party" src="Grupos" />
+  <string id="0xEFAA9D1C" src="El grupo en el que estás" />
+  <string id="msg_played" src="Jugaron el" />
+  <string id="0xAC30F199" src="Jugadores: %1" />
+  <string id="0x06FA09E9" src="Jugadores en esta sesión de juego" />
+  <string id="0x9363C04A" src="Jugadores en el Grupo" />
+  <string id="msg_remove_from_friends" src="Eliminar de amigos" />
+  <string id="0x421C8EAB" src="Se eliminará a este jugador de amigos." />
+  <string id="msg_select_panel" src="Seleccionar un marco" />
+  <string id="0xBCB8906B" src="Cambia el tema de tu cuenta seleccionando un marco." />
+  <string id="msg_send_friend_request" src="Enviar solicitud de amistad" />
+  <string id="0xA2FC2E2D" src="La sesión de juego en la que estás" />
+  <string id="msg_share_range" src="Compartiendo con:" />
+  <string id="msg_shared_play_history" src="Historial de juego compartido" />
+  <string id="msg_status" src="Estado" />
+  <string id="msg_trophies" src="Trofeos" />
+  <string id="msg_unblock" src="Desbloquear" />
+  <string id="msg_unblock_conf" src="Desbloquear a este jugador." />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Esperando respuesta de amigo." />
+  <string id="0xB3A3DFB4" src="Tienes una solicitud de amistad de este jugador." />
+  <string id="msg_you_have_friend_requests" src="Tienes solicitudes de amistad." />
+  <string id="0xB44F45FD" src="Compatibilidad" />
+  <string id="0x3FCD675F" src="Número de encuentros:" />
+  <string id="0xD4D04964" src="Invita a tus amigos a &quot;near&quot;." />
+  <string id="0xF2BAB300" src="¡Es más divertido con amigos!" />
+  <string id="0xB16D951B" src="Aquí puedes ver qué información compartes de tu ID online." />
+  <string id="0x0B3A6339" src="Toca para ver qué información compartes de tu ID online." />
+  <string id="0x94DAF8E3" src="Aquí puedes ver qué información de tu ID online has establecido como privada." />
+  <string id="0xCE9D6A0C" src="Toca para ver qué información de tu ID online has establecido como privada." />
+  <string id="0x6F56903F" src="vez" />
+  <string id="0x8D1EC72B" src="?" />
+  <string id="0x194AADA7" src="Comparte tu ID online con &quot;near&quot; para averiguarlo." />
+  <string id="0x2668071E" src="¿Te has preguntado a qué juega la gente que tienes cerca?" />
+  <string id="0x915A7A5A" src="Mira a qué están jugando tus amigos." />
+  <string id="0x5C5B377D" src="Usa &quot;near&quot; para ver información sobre tus amigos." />
+  <string id="0xE1C44AFA" src="Averígualo con &quot;near&quot;." />
+  <string id="0x1AADC511" src="¿Te has preguntado a qué juega la gente que tienes cerca?" />
+  <string id="0x4302EB8F" src="veces" />
+</stringset>

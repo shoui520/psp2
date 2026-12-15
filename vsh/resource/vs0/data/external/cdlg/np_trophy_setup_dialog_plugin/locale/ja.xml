@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="アプリケーションを始める準備ができませんでした。" id="0xC67DC466" />
-  <string src="メモリーカードの空き容量が不足しています。" id="msg_mc_full" />
-  <string src="アプリケーションを始める準備中です..." id="msg_preparing_start_application" />
-  <string src="トロフィー情報を保存する容量が不足しています。&#xA;以下のアプリケーションのトロフィー情報を削除します。よろしいですか？" id="0x4B303AAB" />
-  <string src="* このトロフィー情報はサーバーに保存されていません。" id="0xC667793A" />
-</stringset>

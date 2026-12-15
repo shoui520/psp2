@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD191B101" src="Nazwa użytkownika/adres e-mail lub hasło są nieprawidłowe." />
+  <string id="0xCA7627CB" src="Zaloguj się" />
+  <string id="0x2C95E14C" src="Jeśli nie posiadasz konta w serwisie Twitter, skorzystaj z PC, aby zapisać się w witrynie twitter.com." />
+  <string id="0x45175C47" src="Nazwa użytkownika lub adres e-mail" />
+  <string id="msg_twitter" src="Twitter" />
+</stringset>

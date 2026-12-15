@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="Die Datei ist defekt." />
+  <string id="msg_error_occurred" src="Ein Fehler ist aufgetreten." />
+  <string id="0xF91B07B7" src="Ein schwerer Fehler in der System-Software ist aufgetreten.&#xA;Dieses System wird neu gestartet." />
+  <string id="msg_error_update_failed" src="Aktualisierung konnte nicht abgeschlossen werden." />
+  <string id="msg_error_update_failed_try_again" src="Aktualisierung konnte nicht abgeschlossen werden.&#xA;Dieses System wird automatisch neu gestartet, um die Aktualisierung erneut zu versuchen." />
+  <string id="msg_error_updatefile_wrong_region" src="Diese System-Software kann mit diesem System nicht verwendet werden." />
+  <string id="msg_firmware_update" src="Firmware-Aktualisierung" />
+  <string id="msg_minutes_left_variable" src="Noch %1 Minuten" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="Bitte halte die Power-Taste gedrückt, bis das System ausgeschaltet ist, und starte dieses System anschließend neu.&#xA;Nach dem Start des Systems wird die Aktualisierung automatisch neu gestartet." />
+  <string id="msg_seconds_left_variable" src="Noch %1 Sekunden" />
+  <string id="msg_system_update" src="System-Aktualisierung" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="Bitte Folgendes versuchen." />
+  <string id="msg_update_latest_ver" src="Es ist bereits die aktuellste Version der System-Software installiert." />
+  <string id="0x6DACBDA5" src="Installiert Firmware ...&#xA;Schalte dieses System während der Installation nicht aus.&#xA;Nach der Installation wird das System automatisch neu gestartet, um die Aktualisierung abzuschließen." />
+  <string id="msg_update_updating_auto_restart" src="Installiert System-Software ...&#xA;Schalte dieses System während der Installation nicht aus.&#xA;Nach der Installation wird das System automatisch neu gestartet, um die Aktualisierung abzuschließen." />
+  <string id="msg_wait" src="Warte bitte ..." />
+</stringset>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_1080i" src="1080i" />
+  <string id="msg_480p" src="480p" />
+  <string id="msg_720p" src="720p" />
+  <string id="0x190A08AC" src="%1分後" />
+  <string id="msg_automatic" src="自動" />
+  <string id="msg_automatic_recommended" src="自動(推奨)" />
+  <string id="msg_avls" src="AVLS" />
+  <string id="msg_avls_info" src="ヘッドホンの音量の上限を設定する機能です。音もれや、周囲の音が聞こえなくなる危険を減らすことができます。" />
+  <string id="0x081156BE" src="[AVLS]をオフにします。&#xA;聴力損傷の可能性を避けるために、長時間、大音量で聴き続けないでください。再生時間が%1時間になると、[AVLS]は自動的にオンになります。" />
+  <string id="msg_brightness" src="明るさ" />
+  <string id="0xD9C87BDD" src="設定を変更するために、使用中のすべてのアプリケーションを終了します。&#xA;よろしいですか？" />
+  <string id="msg_display_area_settings" src="表示エリア設定" />
+  <string id="msg_display_area_settings_guide" src="四角で囲まれたエリアに本機の画面が表示されます。&#xA;&#xA;テレビの画面に合わせてエリアを調節してください。" />
+  <string id="msg_enter" src="決定" />
+  <string id="msg_full_rgb" src="フル" />
+  <string id="msg_limited" src="リミテッド" />
+  <string id="msg_mute_automatically" src="自動で消音する" />
+  <string id="msg_mute_automatically_info" src="ヘッドホン/マイク端子からヘッドホンが外れたときに、本機のスピーカーの音声を自動的に消音します。VOLボタンを押すと、音声の消音を解除します。" />
+  <string id="msg_off" src="オフ" />
+  <string id="msg_resolution" src="解像度" />
+  <string id="msg_rgb_range" src="RGBレンジ" />
+  <string id="msg_rgb_range_info" src="RGBレンジを設定します。RGBレンジの情報を正しく出力しないHDMI機器をお使いの場合にだけ変更します。" />
+  <string id="0xEBC1859B" src="小さく" />
+  <string id="0x496E7D63" src="大きく" />
+  <string id="msg_sound_display" src="サウンド&amp;ディスプレイ" />
+  <string id="msg_start_screensaver" src="スクリーンセーバーをはじめる" />
+  <string id="msg_system_music" src="システムのミュージック" />
+</stringset>

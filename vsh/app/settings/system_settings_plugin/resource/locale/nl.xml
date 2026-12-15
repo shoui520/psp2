@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accessibility" src="Toegankelijkheid" />
+  <string id="msg_accessories" src="Apparaten" />
+  <string id="msg_airplanemode" src="Vliegtuigmodus" />
+  <string id="msg_airplanemode_info" src="Schakelt alle netwerkfuncties van dit systeem uit.&#xA;Schakel deze instelling in op plaatsen waar het gebruik van apparaten die radiogolven genereren verboden is, zoals in een vliegtuig." />
+  <string id="msg_date_time" src="Datum en tijd" />
+  <string id="0x2F35EFB3" src="Er is een fout opgetreden.&#xA;Dit systeem wordt uitgeschakeld." />
+  <string id="msg_format_restore" src="Formatteren" />
+  <string id="msg_language" src="Taal" />
+  <string id="msg_location_data" src="Locatiedata" />
+  <string id="msg_network" src="Netwerk" />
+  <string id="msg_notifications" src="Meldingen" />
+  <string id="msg_pc_security" src="Beveiliging" />
+  <string id="msg_power_saving_settings" src="Instellingen voor energiebesparing" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_settings" src="Instellingen" />
+  <string id="msg_sound_display" src="Geluid en weergave" />
+  <string id="msg_system" src="Systeem" />
+  <string id="msg_system_update" src="Systeemupdate" />
+  <string id="msg_theme_background" src="Thema en achtergrond" />
+</stringset>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="Użytkownik jest wpisany do sieci PlayStation™Network w systemie PS3™ przy użyciu następującego konta." />
+  <string id="0xE7D5442E" src="Następujące konto jest połączone z tym systemem." />
+  <string id="0x5F75FF0D" src="Aby powiązać to konto, należy najpierw wpisać się do sieci PlayStation™Network za pomocą danych tego konta z poziomu systemu PS3™, komputera PC lub innego urządzenia.&#xA;&#xA;Jeśli korzystasz z komputera PC, możesz wpisać się w następującej witrynie internetowej." />
+  <string id="msg_connect_pc_internet" src="Podłącz komputer PC do Internetu." />
+  <string id="0x7BDF597D" src="(Adres e-mail)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xDD71D45A" src="Wprowadź informacje dotyczące konta w sieci Sony Entertainment Network, które zamierzasz powiązać z tym systemem." />
+  <string id="0xF3B1ACFE" src="Dostęp do sieci PlayStation™Network z podłączonego urządzenia jest zablokowany lub chwilowo zawieszony." />
+  <string id="0x079BB341" src="Nie można korzystać z sieci PlayStation™Network za pomocą tego konta.&#xA;Aby uzyskać informacje szczegółowe, odwiedź następującą witrynę internetową na komputerze PC.&#xA;http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="0x7398FC27" src="Hasło jest nieprawidłowe." />
+  <string id="msg_link_this_account" src="Połącz to konto" />
+  <string id="0x6D436732" src="Połącz to konto z tym systemem." />
+  <string id="0x30F128D7" src="Aby korzystać z aplikacji, należy połączyć ten system z kontem w sieci Sony Entertainment Network.&#xA;Wpisz się do sieci PlayStation™Network za pomocą systemu PS3™, korzystając z konta, które chcesz połączyć z tym systemem." />
+  <string id="0x0A34576C" src="Do korzystania z tej aplikacji jest wymagane konto w sieci Sony Entertainment Network.&#xA;Aby kontynuować, zapisz się do sieci PlayStation™Network za pomocą systemu PS3™." />
+  <string id="0x7C5F3473" src="Należy powiązać swoje konto w sieci Sony Entertainment Network z tym systemem.&#xA;Jeśli masz już utworzone konto, powiąż je z systemem na następnym ekranie.&#xA;Jeśli nie masz konta, przejdź do poniższej witryny internetowej na komputerze PC, utwórz konto, a następnie przejdź do następnego ekranu." />
+  <string id="0xA1C23453" src="Zapisz się do sieci PlayStation™Network." />
+  <string id="msg_ps3_sign_in" src="Wpisz się do sieci PlayStation™Network za pomocą systemu PS3™." />
+  <string id="0xC6DA8E3C" src="Wpisz się do sieci PlayStation™Network za pomocą systemu PS3™, korzystając z tego konta." />
+  <string id="msg_ps3_signed_out_psn" src="Użytkownik został wypisany z sieci PlayStation™Network w systemie PS3™." />
+  <string id="msg_signin_id" src="Identyfikator wpisu" />
+  <string id="0x086B25D1" src="Używaj" />
+  <string id="0xABBB5D05" src="Czy chcesz użyć tego konta z tym systemem?" />
+</stringset>

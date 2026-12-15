@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_close_following_application" src="Następująca aplikacja zostanie zamknięta." />
+  <string id="0x1B884F44" src="Nie ma żadnych zapisanych danych, których można użyć w tej aplikacji.&#xA;Jeżeli zapisane dane, których chcesz użyć, znajdują się na karcie PS Vita, wybierz ikonę &quot;importuj zapisane dane&quot; na ekranie LiveArea™." />
+  <string id="0xF022D7C1" src="Aby wykonać tę operację, należy włożyć kartę pamięci do tego systemu." />
+  <string id="0x9A7F2947" src="Aby użyć zapisanych danych z innych aplikacji, należy włożyć kartę pamięci do tego systemu." />
+  <string id="0x96F41016" src="Wyjęto kartę systemu PS Vita." />
+  <string id="0x11B4B2CB" src="Zaimportowano:" />
+  <string id="0xE09B09FE" src="Na karcie pamięci znajdują się zaimportowane wcześniej zapisane dane z innej aplikacji.&#xA;System zastąpi następujące zapisane dane.&#xA;Czy chcesz kontynuować?" />
+  <string id="0xF5D58B09" src="Trwa importowanie...&#xA;Czekaj." />
+  <string id="msg_mc_full_variable_freespace" src="Na karcie pamięci nie ma wystarczającej ilości wolnego miejsca.&#xA;Potrzeba co najmniej %1 więcej miejsca." />
+  <string id="0xF427480D" src="Włóż kartę PS Vita zawierającą tę aplikację." />
+  <string id="0x6212544A" src="Na karcie PS Vita nie znaleziono zapisanych danych, których można użyć w tej aplikacji." />
+  <string id="0xBEACCC29" src="Zapisane dane z innej aplikacji są teraz gotowe do użycia.&#xA;Uruchom tę aplikację." />
+  <string id="0xA32DECCC" src="Na karcie PS Vita znaleziono zapisane dane, których można użyć w tej aplikacji.&#xA;Czy chcesz zaimportować zapisane dane?" />
+  <string id="0x9C9F529B" src="Ta aplikacja może użyć zapisanych danych z innych aplikacji." />
+  <string id="0xD9D6CCDA" src="* Jeżeli zapisane dane, których chcesz użyć, znajdują się na karcie PS Vita, włóż kartę PS Vita, a następnie wybierz opcję [OK]." />
+</stringset>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_psn" src="Om PlayStation™Network" />
+  <string id="0x93BF7876" src="PlayStation™Network är en onlinetjänst som används för att få ut mer av PlayStation®-produkter.&#xA;&#xA;Genom att skapa ett Sony Entertainment Network-konto och logga in på PlayStation™Network kan kontoinnehavaren utföra följande åtgärder:" />
+  <string id="0x4184C1B6" src="Chatta eller utbyta meddelanden med andra spelare" />
+  <string id="0xB0EDC2CF" src="Bli vän med andra spelare" />
+  <string id="0x3F6D80B4" src="Spela onlinespel" />
+  <string id="0x05716C91" src="Handla i PlayStation®Store" />
+  <string id="0x9BF6078B" src="För ditt barns konto (underkonto) kan du ställa in en köpgräns (per månad) och begränsa användningen av chattfunktioner." />
+  <string id="msg_about_ratings_pc" src="Om åldersmärkning och föräldrakontroller" />
+  <string id="0x165FC81E" src="Nivå %1: %2 år eller äldre" />
+  <string id="0xE2C12B9A" src="De åldrar som visas är endast ungefärliga. Ändra nivån till den inställning som passar bäst för ditt barn." />
+  <string id="msg_back" src="Tillbaka" />
+  <string id="0x92B38D91" src="Den här applikationen är till för att visa webbplatser på Internet." />
+  <string id="0xFAC97F49" src="Du kan öka eller minska den tid som ditt barn kan spela på det här systemet idag." />
+  <string id="msg_change_passcode" src="Ändra säkerhetskoden" />
+  <string id="0xD9C87BDD" src="Systemet kommer att stänga alla aktiva applikationer för att uppdatera inställningarna.&#xA;Vill du fortsätta?" />
+  <string id="msg_do_not_restrict" src="Begränsa inte" />
+  <string id="0xFBFD1826" src="Den här applikationen är avsedd för att visa, skicka och ta emot e-postmeddelanden med ditt e-postkonto." />
+  <string id="0xC4661A3B" src="http://doc.dl.playstation.net/doc/legal/" />
+  <string id="msg_features" src="Funktioner" />
+  <string id="0x8FEEBD4B" src="Begränsa per dag" />
+  <string id="msg_friday_cap" src="Fredag" />
+  <string id="msg_games" src="Spel" />
+  <string id="msg_hint" src="Tips" />
+  <string id="msg_hours" src="Timmar" />
+  <string id="msg_level_variable" src="Nivå %1" />
+  <string id="0x4AEAF53B" src="Gå tillbaka till LiveArea™-skärmen och tryck på PS-knappen." />
+  <string id="msg_location_data" src="Platsdata" />
+  <string id="msg_minutes" src="Minuter" />
+  <string id="msg_monday_cap" src="Måndag" />
+  <string id="msg_off" src="Av" />
+  <string id="0x39CAF7B7" src="Per dag: Upp till %1" />
+  <string id="msg_parental_controls" src="Föräldrakontroll" />
+  <string id="0x32400CCC" src="Blockerade" />
+  <string id="0x029D5E3F" src="Begränsa användningen av det här systemets funktioner." />
+  <string id="0xD096DC8A" src="Spel med följande klassificeringar kan spelas." />
+  <string id="0xD2B0C909" src="Begränsa användning av spel och videor baserat på följande nivå." />
+  <string id="0xE6D0BF6E" src="Med den här applikationen kan du begränsa hur länge ditt barn kan spela och de funktioner som ditt barn kan använda på det här systemet." />
+  <string id="0xD043B4A2" src="Platsdata hämtas från GPS, åtkomstpunkter för Wi-Fi och basstationer för mobila nätverk och används på olika sätt av olika applikationer. Om du inte blockerar användning av platsdata kan det vara möjligt för andra att se var ditt barn befinner sig." />
+  <string id="0xBC0B7FC3" src="Platsdata hämtas från åtkomstpunkter för Wi-Fi och används på olika sätt av olika applikationer. Om du inte blockerar användning av platsdata kan det vara möjligt för andra att se var ditt barn befinner sig." />
+  <string id="0x803D03B1" src="Inte blockerade" />
+  <string id="0xB6D777DC" src="Inte begränsad" />
+  <string id="0x0E688EA2" src="Delvis blockerade" />
+  <string id="0x012FE234" src="Begränsa hur länge det går att spela på det här systemet." />
+  <string id="0xD65B305D" src="Begränsad per dag" />
+  <string id="0x8E1028D4" src="Ändra för idag" />
+  <string id="0xC2BFDE31" src="Du kan öka eller minska den tid som ditt barn kan spela på det här systemet idag. Den här inställningen gäller fram till midnatt." />
+  <string id="0x6C2BE848" src="* Du kan prenumerera på en säkerhetstjänst som hindrar ditt barn från att komma åt skadliga webbplatser." />
+  <string id="0xD13E80E5" src="Speltid" />
+  <string id="0xFD88A493" src="* Speltiden inkluderar inte den tid då den här applikationen används eller då systemprogramvaran uppdateras." />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="0xE7040418" src="Den här applikationen används för att handla innehåll som spel och videofilmer online. Du kan också ladda ned demospel och reklamfilmer gratis." />
+  <string id="msg_remaining_duration" src="Återstående tid" />
+  <string id="0x142EC76A" src="Återstående tid som du kan spela idag" />
+  <string id="0x5B99501D" src="Total daglig begränsning" />
+  <string id="msg_saturday_cap" src="Lördag" />
+  <string id="msg_sunday_cap" src="Söndag" />
+  <string id="msg_thursday_cap" src="Torsdag" />
+  <string id="msg_to_parent" src="Till förälder eller vårdnadshavare:" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_tuesday_cap" src="Tisdag" />
+  <string id="msg_users_guide" src="Användarhandbok" />
+  <string id="msg_wednesday_cap" src="Onsdag" />
+</stringset>

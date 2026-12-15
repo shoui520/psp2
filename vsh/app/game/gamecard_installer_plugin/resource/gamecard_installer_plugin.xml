@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource id="gamecard_installer_plugin" version="0.1" type="normal">
+  <pagetable>
+    <page id="page_bg">
+      <plane id="bg" style="plane_style_bg">
+        <layout_hint size="960, 544" />
+      </plane>
+    </page>
+    <page id="0x8E7551EC">
+      <plane id="bg" style="0x2871BEB6">
+        <layout_hint size="960, 544" />
+        <group id="group_header">
+          <layout_hint pos="0, 240" size="960, 64" align="0, 2" />
+          <text style="text_style_title" label="msg_application_installer">
+            <layout_hint adjust="2, 2" />
+          </text>
+          <button id="header_close" style="button_style_close">
+            <layout_hint pos="33, 0" size="46, 46" anchor="1, 0" />
+            <focus_hint direct_key="32" down_id="0x362F9710" left_id="header_close" up_id="header_close" />
+          </button>
+        </group>
+        <text style="0xE59CDAFF" label="msg_select_application_install">
+          <layout_hint pos="0, 164" size="960, 0" align="0, 2" adjust="2, 2" />
+        </text>
+        <box id="0xA78E63D8">
+          <layout_hint pos="0, 102" align="0, 2" />
+        </box>
+      </plane>
+    </page>
+  </pagetable>
+  <styletable>
+    <style_plane id="plane_style_bg" color="0, 0, 0, 0" planeobj="planeobj">
+      <planeobj id="planeobj" />
+    </style_plane>
+    <style_plane id="0x2871BEB6" color="0, 0, 0, 1" planeobj="planeobj">
+      <planeobj id="planeobj" />
+    </style_plane>
+    <style_text id="text_style_title" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" bold="1" font_size="32" word_wrap="1" />
+    </style_text>
+    <style_text id="0xE59CDAFF" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" bold="0" ellipsis="1" font_size="28" shadow="0" word_wrap="0" />
+    </style_text>
+    <style_button id="button_style_close" bg_obj="bg_obj" glow_obj="glow_obj">
+      <planeobj id="bg_obj" texture0="_common_texture_close_button" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_close_button_glow" />
+    </style_button>
+    <style_list_item id="0x2CAB56AF" bg_obj="bg_obj">
+      <planeobj id="bg_obj" color="1, 1, 1, 1" />
+    </style_list_item>
+    <style_image_button id="0x07507341" color="1, 1, 1, 1" bg_obj="0xFC36DB26" glow_obj="style_basic_item_button_glow" image_back_obj="0x004BC2F0" image_margin="12" image_obj="0xA4111416" label_obj="0xD84A2E5C" layout_type_x="1" layout_type_y="0">
+      <planeobj id="0xFC36DB26" color="1, 1, 1, 0" />
+      <textobj id="0xD84A2E5C" color="1, 1, 1, 1" align_y="1" bold="1" ellipsis="1" font_size="28" line_space="4" />
+      <planeobj id="0xA4111416" size="64, 64, 0" scale_mode_x="3" scale_mode_y="3" texture1="tex_icon_mask64" />
+      <planeobj id="0x004BC2F0" size="64, 64, 0" scale_mode_x="3" scale_mode_y="3" />
+      <planeobj id="style_basic_item_button_glow" blend="2" scale_mode_x="2" scale_mode_y="2" scale_value="804, 80, 0" texture0="tex_list_80px_glow" />
+    </style_image_button>
+    <style_plane id="0x217FFB8F" color="1, 1, 1, 1" planeobj="obj_plane">
+      <planeobj id="obj_plane" texture1="0xD33EC202" />
+    </style_plane>
+    <style_text id="0x96BCB184" color="1, 1, 1, 1" textobj="text_obj1">
+      <textobj id="text_obj1" align_x="0" align_y="1" ellipsis="1" font_size="26" line_pitch="30" max_line_count="2" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_text id="0x4CBE400B" color="1, 1, 1, 1" textobj="text_obj1">
+      <textobj id="text_obj1" align_x="1" align_y="0" ellipsis="1" font_size="26" line_pitch="30" max_line_count="2" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_text id="0x6079B357" color="1, 1, 1, 1" textobj="text_obj1">
+      <textobj id="text_obj1" align_x="1" align_y="0" ellipsis="1" font_size="26" line_pitch="30" max_line_count="2" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_text id="0xBB5CE787" left_margin="20" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="0" align_y="1" font_size="26" text_align="0" word_wrap="1" />
+    </style_text>
+    <style_image_button id="0x94469447" color="1, 1, 1, 1" bg_obj="0xFC36DB26" image_margin="20" image_obj="0xA4111416" label_obj="0xD84A2E5C" layout_type_x="1" layout_type_y="0">
+      <planeobj id="0xFC36DB26" color="1, 1, 1, 0" />
+      <textobj id="0xD84A2E5C" color="1, 1, 1, 1" align_y="1" bold="1" ellipsis="1" font_size="28" line_space="4" word_wrap="1" />
+      <planeobj id="0xA4111416" size="144, 80, 0" scale_mode_x="3" scale_mode_y="3" />
+    </style_image_button>
+    <style_text id="0x80463359" textobj="textobj_style">
+      <textobj id="textobj_style" color="1, 1, 1, 1" align_y="1" ellipsis="1" font_size="26" line_pitch="30" line_space="4" max_line_count="2" word_wrap="1" />
+    </style_text>
+  </styletable>
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+    <locale id="en" src="locale/en.xml" compress="on" />
+    <locale id="en-gb" src="locale/en-gb.xml" compress="on" />
+    <locale id="fr" src="locale/fr.xml" compress="on" />
+    <locale id="es" src="locale/es.xml" compress="on" />
+    <locale id="de" src="locale/de.xml" compress="on" />
+    <locale id="it" src="locale/it.xml" compress="on" />
+    <locale id="nl" src="locale/nl.xml" compress="on" />
+    <locale id="pt" src="locale/pt.xml" compress="on" />
+    <locale id="pt-br" src="locale/pt-br.xml" compress="on" />
+    <locale id="ru" src="locale/ru.xml" compress="on" />
+    <locale id="ko" src="locale/ko.xml" compress="on" />
+    <locale id="zh-t" src="locale/zh-t.xml" compress="on" />
+    <locale id="zh-s" src="locale/zh-s.xml" compress="on" />
+    <locale id="fi" src="locale/fi.xml" compress="on" />
+    <locale id="sv" src="locale/sv.xml" compress="on" />
+    <locale id="da" src="locale/da.xml" compress="on" />
+    <locale id="no" src="locale/no.xml" compress="on" />
+    <locale id="pl" src="locale/pl.xml" compress="on" />
+    <locale id="tr" src="locale/tr.xml" compress="on" />
+  </stringtable>
+  <texturetable>
+    <texture id="tex_icon_mask64" type="texture/gim" src="texture/tex_icon_mask64.gim" compress="on" />
+    <texture id="tex_list_80px" type="texture/gim" src="texture/tex_list_80px.gim" compress="on" div_mode="3x1" div_ratio_h="0.49" margin_h="1" margin_v="1" />
+    <texture id="tex_list_80px_glow" type="texture/gim" src="texture/tex_list_80px_glow.gim" compress="on" div_mode="3x1" div_ratio_h="0.49" margin_h="1" margin_v="1" />
+    <texture id="0x264C5084" type="texture/gim" src="texture/0x264C5084.gim" compress="on" />
+    <texture id="0xD33EC202" type="texture/gim" src="texture/0xD33EC202.gim" compress="on" />
+  </texturetable>
+  <templatetable>
+    <template id="0xBDCE4EBD">
+      <file_list id="0x362F9710">
+        <layout_hint pos="0, 89" size="960, 276" align="0, 2" adjust="0, 2" />
+        <focus_hint down_id="0x85490300" left_id="header_close" right_id="0x362F9710" up_id="header_close" />
+      </file_list>
+      <text id="0x6B9B1E2B" style="0xE59CDAFF" label="msg_do_not_display_again">
+        <layout_hint pos="-348, -229" size="624, 0" align="1, 0" adjust="2, 2" />
+      </text>
+      <check_box id="0x85490300">
+        <layout_hint pos="348, -229" size="64, 64" align="2, 0" adjust="0, 2" />
+        <focus_hint down_id="0x85490300" left_id="header_close" right_id="0x85490300" up_id="0x362F9710" />
+      </check_box>
+    </template>
+    <template id="0x8FC1EE86">
+      <file_list id="0x362F9710">
+        <layout_hint pos="0, 102" size="960, 374" align="0, 2" adjust="0, 2" />
+        <focus_hint down_id="0x85490300" left_id="header_close" right_id="0x362F9710" up_id="header_close" />
+      </file_list>
+    </template>
+    <template id="template_listitem">
+      <list_item id="listitem_target_application" style="0x2CAB56AF">
+        <layout_hint size="804, 80, 0" adjust="0, 0, 0" />
+        <app_icon_simple id="0xB88BCE53" appearance="0" enable_tap="0">
+          <layout_hint pos="64, 0" size="64, 64" align="1, 0" adjust="2, 2" anchor="1, 0" />
+        </app_icon_simple>
+        <image_button id="imgbtn_item_button" style="0x07507341">
+          <layout_hint pos="-18, 0" size="640, 0, 0" adjust="0, 1, 0" />
+          <focus_hint focus_shape="3" focus_size="960, 80, 0" />
+        </image_button>
+      </list_item>
+    </template>
+    <template id="0x9AC337E5">
+      <dialog id="dialog_base" style="_common_default_style_dialog" exclusive_list="base_frame,base_fill">
+        <layout_dialog size="620, 0" adjust="0, 0" layout_type="0" min_size="620, 240" />
+        <plane id="base_frame" texture="_common_texture_dialog_frame">
+          <layout_hint adjust="1, 1" />
+        </plane>
+        <plane id="base_fill" style="_common_style_plane_dialog" texture="_common_texture_dialog_fill_white">
+          <layout_hint adjust="1, 1" />
+        </plane>
+      </dialog>
+    </template>
+    <template id="0x81B9F4C1">
+      <dialog id="dialog_base" style="_common_default_style_dialog" exclusive_list="base_frame,base_fill">
+        <layout_dialog size="690, 0" adjust="0, 0" layout_type="0" min_size="690, 340" />
+        <plane id="base_frame" texture="_common_texture_dialog_frame">
+          <layout_hint adjust="1, 1" />
+        </plane>
+        <plane id="base_fill" style="_common_style_plane_dialog" texture="_common_texture_dialog_fill_white">
+          <layout_hint adjust="1, 1" />
+        </plane>
+      </dialog>
+    </template>
+    <template id="0xE3650494">
+      <dialog id="dialog_base" style="_common_default_style_dialog" exclusive_list="base_frame,base_fill">
+        <layout_dialog size="760, 0" adjust="0, 0" layout_type="0" min_size="760, 440" />
+        <plane id="base_frame" texture="_common_texture_dialog_frame">
+          <layout_hint adjust="1, 1" />
+        </plane>
+        <plane id="base_fill" style="_common_style_plane_dialog" texture="_common_texture_dialog_fill_white">
+          <layout_hint adjust="1, 1" />
+        </plane>
+      </dialog>
+    </template>
+    <template id="0x388D5CD6">
+      <plane id="dummy">
+        <plane id="dialog_image" style="0x217FFB8F">
+          <layout_hint pos="-205, 39" size="96, 96" anchor="1, 0" />
+        </plane>
+        <text id="dialog_title" style="0x96BCB184">
+          <layout_hint pos="-131, 55" size="384, 64" align="1, 0" adjust="0, 2" />
+        </text>
+        <text id="dialog_text1" style="0x96BCB184">
+          <layout_hint pos="-131, -12" size="384, 32" align="1, 1" adjust="0, 2" />
+        </text>
+        <progressbar id="dialog_progressbar1" style="_common_default_style_progressbar" label_pos_mode="4" signal_anim="1" w_label="dialog_progressbar_text">
+          <layout_hint pos="0, -43" size="506, 30" />
+          <text id="dialog_progressbar_text" style="_common_style_text_progressbar_label">
+            <layout_hint adjust="2, 2" />
+          </text>
+        </progressbar>
+      </plane>
+    </template>
+    <template id="0xA0C5B14F">
+      <plane id="dummy">
+        <plane id="dialog_image">
+          <layout_hint pos="-205, 69" size="96, 96" anchor="1, 0" />
+        </plane>
+        <text id="dialog_title" style="0x96BCB184">
+          <layout_hint pos="-131, 85" size="384, 64" align="1, 0" adjust="0, 2" />
+        </text>
+        <text id="dialog_text1" style="0x96BCB184">
+          <layout_hint pos="-131, 22" size="384, 32" align="1, 1" adjust="0, 2" />
+        </text>
+        <progressbar id="dialog_progressbar1" style="_common_default_style_progressbar" label_pos_mode="4" signal_anim="1" w_label="dialog_progressbar_text">
+          <layout_hint pos="0, -73" size="506, 30" />
+          <text id="dialog_progressbar_text" style="_common_style_text_progressbar_label">
+            <layout_hint adjust="2, 2" />
+          </text>
+        </progressbar>
+      </plane>
+    </template>
+    <template id="0x6AE5E21C">
+      <plane id="dummy">
+        <text id="dialog_title" style="0x96BCB184">
+          <layout_hint pos="-131, 37" size="384, 96" align="1, 0" adjust="0, 0" />
+          <plane id="dialog_image" style="0x217FFB8F">
+            <layout_hint pos="-74, 2" size="96, 96" anchor="1, 0" />
+          </plane>
+        </text>
+        <text id="dialog_text1" style="0x96BCB184">
+          <layout_hint pos="-131, -43" size="384" align="1, 0" adjust="0, 2" />
+          <busyindicator id="busyindicator" style="_common_style_busyindicator_8" texture="_common_texture_busy">
+            <layout_hint pos="-74, 0" size="32, 32" anchor="1, 0" />
+          </busyindicator>
+        </text>
+      </plane>
+    </template>
+    <template id="0xE137F40B">
+      <plane id="dummy">
+        <text id="dialog_title" style="0x96BCB184">
+          <layout_hint pos="-240, 37" size="480, 96" align="1, 0" adjust="0, 0" />
+        </text>
+        <text id="dialog_text1" style="0x96BCB184">
+          <layout_hint pos="-131, -43" size="384" align="1, 0" adjust="0, 2" />
+          <busyindicator id="busyindicator" style="_common_style_busyindicator_8" texture="_common_texture_busy">
+            <layout_hint pos="-74, 0" size="32, 32" anchor="1, 0" />
+          </busyindicator>
+        </text>
+      </plane>
+    </template>
+    <template id="0x663E4D5C">
+      <plane id="dummy">
+        <group>
+          <layout_hint pos="0, 160" size="0, 64" adjust="1, 0" />
+          <plane id="dialog_image" style="0x217FFB8F">
+            <layout_hint pos="-298, 0" size="64, 64" align="0, 0" />
+          </plane>
+          <text id="dialog_title" style="0x96BCB184">
+            <layout_hint pos="-248, 0" size="578, 64" align="1, 0" />
+          </text>
+        </group>
+        <text id="dialog_subtitle" style="0x4CBE400B">
+          <layout_hint pos="0, 0" size="506, 64" align="0, 1" adjust="0, 0" />
+        </text>
+        <text id="dialog_text1" style="0x6079B357">
+          <layout_hint pos="0, -52" size="384, 32" align="0, 1" adjust="0, 2" />
+        </text>
+        <progressbar id="dialog_progressbar1" style="_common_default_style_progressbar" label_pos_mode="4" signal_anim="1" w_label="dialog_progressbar_text">
+          <layout_hint pos="0, -83" size="506, 30" />
+          <text id="dialog_progressbar_text" style="_common_style_text_progressbar_label">
+            <layout_hint adjust="2, 2" />
+          </text>
+        </progressbar>
+      </plane>
+    </template>
+    <template id="0x74B26E4D">
+      <plane id="dummy">
+        <group>
+          <layout_hint pos="0, 160" size="0, 64" adjust="1, 0" />
+          <text id="dialog_title" style="0x96BCB184">
+            <layout_hint pos="-322, 0" size="644, 64" align="1, 0" />
+          </text>
+        </group>
+        <text id="dialog_subtitle" style="0x4CBE400B">
+          <layout_hint pos="0, 0" size="506, 64" align="0, 1" adjust="0, 0" />
+        </text>
+        <text id="dialog_text1" style="0x6079B357">
+          <layout_hint pos="0, -52" size="384, 32" align="0, 1" adjust="0, 2" />
+        </text>
+        <progressbar id="dialog_progressbar1" style="_common_default_style_progressbar" label_pos_mode="4" signal_anim="1" w_label="dialog_progressbar_text">
+          <layout_hint pos="0, -83" size="506, 30" />
+          <text id="dialog_progressbar_text" style="_common_style_text_progressbar_label">
+            <layout_hint adjust="2, 2" />
+          </text>
+        </progressbar>
+      </plane>
+    </template>
+    <template id="0x676BCD37">
+      <group id="0xF984BB59">
+        <layout_hint size="660, 124, 0" />
+        <plane id="plane_icon" style="0x217FFB8F">
+          <layout_hint pos="-330, 0, 0" size="64, 64, 0" align="1, 0, 0" />
+        </plane>
+        <text id="text_title" style="0xBB5CE787">
+          <layout_hint pos="-266, 0, 0" size="532, 0, 0" align="1, 0, 0" adjust="0, 2, 0" />
+        </text>
+      </group>
+    </template>
+    <template id="0x60162092">
+      <box id="dialog_box1" style="_common_default_style_dialog_box">
+        <layout_box id="default" bottom_margin="24" layout_type="1" top_margin="16" />
+        <template_ref id="dialog_title" template="_common_template_dialog_title" />
+        <template_ref id="dialog_view_box" template="0x099748D5" />
+        <button id="dialog_button1" style="_common_default_style_dialog_button">
+          <layout_hint id="default" adjust="2, 2" />
+        </button>
+      </box>
+    </template>
+    <template id="0x763D786E">
+      <box id="dialog_box1" style="_common_default_style_dialog_box">
+        <layout_box id="default" bottom_margin="24" layout_type="1" top_margin="16" />
+        <template_ref id="dialog_title" template="_common_template_dialog_title" />
+        <template_ref id="dialog_view_box" template="template_dialog_view_box" />
+        <template_ref id="dialog_button_box" template="0x85E95FEB" />
+      </box>
+    </template>
+    <template id="0xA9531B63">
+      <box id="dialog_box1" style="_common_default_style_dialog_box">
+        <layout_box id="default" bottom_margin="24" layout_type="1" top_margin="16" />
+        <template_ref id="dialog_title" template="_common_template_dialog_title" />
+        <template_ref id="dialog_view_box" template="0x099748D5" />
+        <template_ref id="dialog_button_box" template="0x85E95FEB" />
+      </box>
+    </template>
+    <template id="template_dialog_view_box">
+      <group>
+        <layout_hint size="0, 64" adjust="1, 0" />
+        <plane id="0x522F9988" style="0x217FFB8F">
+          <layout_hint pos="-298, 0" size="64, 64" align="0, 0" />
+        </plane>
+        <text id="0x63798F15" style="0x80463359">
+          <layout_hint pos="-248, 0" size="578, 64" align="1, 0" />
+        </text>
+      </group>
+      <box id="dialog_view_gradation" style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation">
+        <layout_box size="736, 258" adjust="0, 1" bottom_margin="12" />
+        <scroll_view id="dialog_view" style="_common_style_scroll_view_transparent" snap_anim_time="0" w_sbar_v="vertical_scroll_bar">
+          <layout_hint size="736, 0" adjust="0, 1" />
+          <scrollbar id="vertical_scroll_bar" style="_common_default_style_scrollbar" scroll_type="0">
+            <layout_hint size="5, 0" />
+          </scrollbar>
+          <box id="dialog_view_box" style="_common_default_style_dialog_box">
+            <layout_box align="0, 2" adjust="1, 2" bottom_margin="26" layout_type="1" space="10" top_margin="26" />
+            <text id="dialog_text1" style="_common_style_dialog_text">
+              <layout_hint pos="0, 96" size="660, 0" adjust="0, 2" />
+            </text>
+          </box>
+        </scroll_view>
+        <plane id="top_gradation" style="_common_style_plane_dialog" texture="0x8C8546BC">
+          <layout_hint size="660, 30" align="0, 2" anchor="0, 2" />
+        </plane>
+        <plane id="bottom_gradation" style="_common_style_plane_dialog" texture="0x524141AC">
+          <layout_hint pos="0, -1" size="660, 30" align="0, 1" anchor="0, 1" />
+        </plane>
+      </box>
+    </template>
+    <template id="0x099748D5">
+      <group>
+        <layout_hint size="0, 64" adjust="1, 0" />
+        <text id="0x63798F15" style="0x80463359">
+          <layout_hint pos="-330, 0" size="660, 64" align="1, 0" />
+        </text>
+      </group>
+      <box id="dialog_view_gradation" style="_common_default_style_dialog_box" exclusive_list="top_gradation, bottom_gradation">
+        <layout_box size="736, 258" adjust="0, 1" bottom_margin="12" />
+        <scroll_view id="dialog_view" style="_common_style_scroll_view_transparent" snap_anim_time="0" w_sbar_v="vertical_scroll_bar">
+          <layout_hint size="736, 0" adjust="0, 1" />
+          <scrollbar id="vertical_scroll_bar" style="_common_default_style_scrollbar" scroll_type="0">
+            <layout_hint size="5, 0" />
+          </scrollbar>
+          <box id="dialog_view_box" style="_common_default_style_dialog_box">
+            <layout_box align="0, 2" adjust="1, 2" bottom_margin="26" layout_type="1" space="10" top_margin="26" />
+            <text id="dialog_text1" style="_common_style_dialog_text">
+              <layout_hint pos="0, 96" size="660, 0" adjust="0, 2" />
+            </text>
+          </box>
+        </scroll_view>
+        <plane id="top_gradation" style="_common_style_plane_dialog" texture="0x8C8546BC">
+          <layout_hint size="660, 30" align="0, 2" anchor="0, 2" />
+        </plane>
+        <plane id="bottom_gradation" style="_common_style_plane_dialog" texture="0x524141AC">
+          <layout_hint pos="0, -1" size="660, 30" align="0, 1" anchor="0, 1" />
+        </plane>
+      </box>
+    </template>
+  </templatetable>
+</resource>

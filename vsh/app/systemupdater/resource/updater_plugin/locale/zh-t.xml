@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="檔案已毀損。" />
+  <string id="msg_error_occurred" src="發生錯誤。" />
+  <string id="0xF91B07B7" src="系統軟件發生嚴重錯誤。&#xA;即將重新啟動本主機。" />
+  <string id="msg_error_update_failed" src="無法更新。" />
+  <string id="msg_error_update_failed_try_again" src="無法更新。&#xA;本主機將自動重新啟動，再次進行更新。" />
+  <string id="msg_error_updatefile_wrong_region" src="此系統軟件無法用於本主機。" />
+  <string id="msg_firmware_update" src="更新軔體" />
+  <string id="msg_minutes_left_variable" src="剩下 %1分鐘" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="請按住電源按鈕不放直到電源關閉，然後再重新啟動本主機。&#xA;啟動後，本主機會自動再次開始更新。" />
+  <string id="msg_seconds_left_variable" src="剩下 %1秒" />
+  <string id="msg_system_update" src="系統更新" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="請嘗試以下方法。" />
+  <string id="msg_update_latest_ver" src="已安裝最新版本的系統軟件。" />
+  <string id="0x6DACBDA5" src="軔體安裝中……&#xA;請絕對不要在安裝時關閉本主機的電源。&#xA;安裝完成後，本主機會自動重新啟動，完成更新。" />
+  <string id="msg_update_updating_auto_restart" src="系統軟件安裝中……&#xA;請絕對不要在安裝時關閉電源。&#xA;安裝完成後，本主機會自動重新啟動，完成更新。" />
+  <string id="msg_wait" src="請稍候……" />
+</stringset>

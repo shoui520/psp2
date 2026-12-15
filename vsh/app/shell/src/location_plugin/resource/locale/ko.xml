@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x914564A1" src="이 애플리케이션에서의 위치 데이터 이용을 허용하시겠습니까?" />
+  <string id="0x10601D30" src="연령제한에 의해 위치 데이터의 이용이 허용되지 않습니다." />
+  <string id="0x5AAF0082" src="고객님의 국가/지역에서는 위치 데이터의 이용이 허용되지 않습니다." />
+  <string id="0xE1FE3C09" src="자녀보호 기능에 의해 위치 데이터의 이용이 허용되지 않습니다." />
+  <string id="0x0D3148F7" src="이 기능은 본 기기에서는 이용하실 수 없습니다." />
+  <string id="msg_error_this_service_unavailable_your_country" src="이 서비스는 고객님의 국가/지역에서는 이용하실 수 없습니다." />
+  <string id="msg_location_data" src="위치 데이터" />
+  <string id="0xA1D4342B" src="위치 데이터를 이용하시려면 홈 화면에서 [설정] &gt; [위치 데이터]를 선택하여 [위치 데이터 이용하기]를 켜기로 설정해 주십시오.&#xA;이 설정을 지금 변경하시겠습니까?" />
+  <string id="0xDF706CAA" src="이 설정은 홈 화면에서 [설정] &gt; [위치 데이터]를 선택하면 변경할 수 있습니다." />
+  <string id="msg_no" src="아니요" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_this_application_location_data_guide" src="이 애플리케이션은 위치 데이터를 이용합니다." />
+  <string id="msg_yes" src="예" />
+</stringset>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="この画面について" />
+  <string id="0x9FC7D639" src="自動あしあと" />
+  <string id="0xF94F303E" src="「！」マーク" />
+  <string id="msg_near_game_icon" src="ゲームのアイコン" />
+  <string id="0xB11B9144" src="アイテムボタン" />
+  <string id="0x7621E389" src="アイテムのアイコン" />
+  <string id="msg_near_heart_mark" src="ハートマーク" />
+  <string id="0x09EAAE21" src="&quot;near&quot;が自動的に記録していた場所です。" />
+  <string id="0x8E508330" src="初めて見つけたゲームに表示されます。" />
+  <string id="0x8C7F9F1E" src="新しく見つけたアイテムに表示されます。" />
+  <string id="0x0EB792C9" src="&quot;near&quot;で見つけたアイテムを見ることができます。" />
+  <string id="0x6191C5C1" src="お気に入り度が高いゲームに表示されます。" />
+  <string id="0x24D1A775" src="あなたが更新ボタンを押した場所です。" />
+  <string id="0x677DB0D7" src="その場所で近くにいた人数の表示です。" />
+  <string id="0x8559D2E7" src="タップすると、[総合ランキング]を見ることができます。" />
+  <string id="0xF2362BCD" src="あなたが移動している間に、&quot;near&quot;が発見した情報を見ることができます。" />
+  <string id="0x4E1BE289" src="遊んでいる人数が大きく増えているゲームに表示されます。" />
+  <string id="0x24CECAFC" src="このボタンをタップすると、現在地を含む、あなたの移動履歴がサーバーに送られ、&quot;near&quot;の各画面が更新されます。&#xA;同時に、自分のアイテムを送って、まわりのアイテムが見つかります。" />
+  <string id="0xF7D9AEB1" src="あなたが更新ボタンを押した場所です。" />
+  <string id="0xF4702391" src="手動あしあと" />
+  <string id="0x1BE5079B" src="更新ボタン" />
+  <string id="0x2BBEEA28" src="近くにいた人数" />
+  <string id="msg_near_out_and_about_chart_button" src="総合ランキングボタン" />
+  <string id="0x4FD70370" src="おでかけ先での発見" />
+  <string id="0x243F4F8D" src="アップマーク" />
+  <string id="0x238C49E4" src="更新スタンプ" />
+</stringset>

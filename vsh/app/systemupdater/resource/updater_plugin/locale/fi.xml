@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_error_file_corrupted" src="Tiedosto on vioittunut." />
+  <string id="msg_error_occurred" src="Virhe on tapahtunut." />
+  <string id="0xF91B07B7" src="Käyttöjärjestelmässä on tapahtunut vakava virhe.&#xA;Tämä järjestelmä käynnistyy uudelleen." />
+  <string id="msg_error_update_failed" src="Päivityksen suoritus ei onnistunut." />
+  <string id="msg_error_update_failed_try_again" src="Päivityksen suoritus ei onnistunut.&#xA;Tämä järjestelmä käynnistyy automaattisesti uudelleen ja yrittää päivittyä uudelleen." />
+  <string id="msg_error_updatefile_wrong_region" src="Tätä käyttöjärjestelmää ei voi käyttää tämän järjestelmän kanssa." />
+  <string id="msg_firmware_update" src="Laiteohjelmistopäivitys" />
+  <string id="msg_minutes_left_variable" src="%1 minuuttia jäljellä" />
+  <string id="msg_ok" src="OK" />
+  <string id="0xDE678A06" src="Paina virtapainike pohjaan ja pidä sitä painettuna, kunnes virta katkeaa ja käynnistä sitten tämä järjestelmä uudelleen.&#xA;Käynnistyksen jälkeen tämä järjestelmä käynnistää päivityksen automaattisesti uudelleen." />
+  <string id="msg_seconds_left_variable" src="%1 sekuntia jäljellä" />
+  <string id="msg_system_update" src="Järjestelmäpäivitys" />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_try_followings" src="Kokeile seuraavaa." />
+  <string id="msg_update_latest_ver" src="Käyttöjärjestelmän viimeisin versio on jo asennettu." />
+  <string id="0x6DACBDA5" src="Asennetaan laiteohjelmistoa...&#xA;Älä sammuta tätä järjestelmää asennuksen aikana.&#xA;Kun asennus on valmis, tämä järjestelmä käynnistyy automaattisesti uudelleen suorittaakseen päivityksen loppuun." />
+  <string id="msg_update_updating_auto_restart" src="Asennetaan käyttöjärjestelmää...&#xA;Älä sammuta tätä järjestelmää asennuksen aikana.&#xA;Kun asennus on valmis, tämä järjestelmä käynnistyy automaattisesti uudelleen suorittaakseen päivityksen loppuun." />
+  <string id="msg_wait" src="Odota hetki..." />
+</stringset>

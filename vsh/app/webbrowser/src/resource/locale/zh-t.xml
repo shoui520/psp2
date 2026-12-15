@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_bookmark" src="追加書籤" />
+  <string id="msg_address" src="位址" />
+  <string id="0xEDE61DC4" src="輕碰此處輸入網址" />
+  <string id="0x1E9EDA3C" src="選擇此處輸入網址" />
+  <string id="msg_allow_cookie" src="允許Cookie" />
+  <string id="msg_back" src="返回" />
+  <string id="msg_bookmarks" src="書籤" />
+  <string id="0x87001029" src="關閉所有視窗" />
+  <string id="0xA012D3A5" src="關閉所有視窗。" />
+  <string id="msg_clear_cache" src="消除Cache（快取記憶體）" />
+  <string id="msg_clear_cache_conf" src="消除Cache（快取記憶體）。" />
+  <string id="msg_clear_history" src="刪除履歷" />
+  <string id="msg_clear_history_conf" src="刪除履歷。" />
+  <string id="msg_clear_search_history" src="刪除搜尋履歷" />
+  <string id="msg_clear_search_history_conf" src="將刪除搜尋履歷。" />
+  <string id="0xE575FEFD" src="繼續" />
+  <string id="msg_create_folder" src="新增資料夾" />
+  <string id="0x548E79E8" src="刪除目前選擇的書籤。" />
+  <string id="msg_delete_cookies" src="刪除Cookie" />
+  <string id="msg_delete_cookies_conf" src="刪除所有Cookie。" />
+  <string id="msg_edit_vb" src="編輯" />
+  <string id="msg_enable_flash_player" src="啟用Flash® Player" />
+  <string id="msg_enable_javascript" src="啟用JavaScript" />
+  <string id="0x49A4C525" src="無法追加更多書籤。" />
+  <string id="0x9C88E2D7" src="無法消除履歷。" />
+  <string id="0x1FB564E1" src="無法建立更多資料夾。" />
+  <string id="0x70D19287" src="無法刪除部分書籤。" />
+  <string id="msg_error_display_page" src="無法顯示網頁。" />
+  <string id="0x526227F6" src="無法顯示網頁。&#xA;若要顯示網頁，可嘗試結束下列應用程式。" />
+  <string id="msg_error_save" src="無法保存。" />
+  <string id="msg_history" src="履歷" />
+  <string id="msg_location" src="位置" />
+  <string id="msg_name" src="名稱" />
+  <string id="0x46D592C4" src="結束此應用程式並重新啟動，即可變更設定。" />
+  <string id="0xB8AD56AB" src="找不到書籤。" />
+  <string id="msg_no_history" src="找不到履歷。" />
+  <string id="msg_open_in_new_window" src="新增視窗開啟超連結" />
+  <string id="msg_open_vb" src="開啟" />
+  <string id="msg_pc_security" src="安全性（加密）" />
+  <string id="msg_save_image" src="保存圖像" />
+  <string id="msg_search" src="搜尋" />
+  <string id="0x463731D1" src="利用中" />
+  <string id="msg_settings" src="設定" />
+  <string id="msg_share_on_twitter" src="分享至Twitter" />
+  <string id="msg_sort" src="排列" />
+  <string id="msg_start_vb" src="啟動" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_use_pointer" src="使用指標" />
+  <string id="0xB4A12CEE" src="觸碰螢幕的同時按下L或R按鈕，手指觸碰的位置上即會顯示指標。手指離開螢幕後，即可選取指標的所在位置。" />
+  <string id="msg_use_rear_touch_pad" src="使用背面觸碰板" />
+  <string id="msg_window" src="視窗" />
+</stringset>

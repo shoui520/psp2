@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_apn" src="APN" />
+  <string id="msg_back" src="Terug" />
+  <string id="msg_canceling" src="Bezig met annuleren...&#xA;Een ogenblik geduld." />
+  <string id="msg_close_vb" src="Sluiten" />
+  <string id="0x18CED72C" src="Verbinden met de website van de operator" />
+  <string id="0x8847DEB2" src="Access to your account details" />
+  <string id="0xE98E892B" src="Ga naar de website van AT&amp;T" />
+  <string id="0xCBB24A2C" src="Ga naar de website van Rogers" />
+  <string id="0x577EE702" src="Om met de website van de operator te verbinden, wordt de verbinding met het netwerk, waarmee je nu verbonden bent, verbroken.&#xA;Wil je doorgaan?" />
+  <string id="0x27BB2147" src="Bezig met verbinding maken met de website van de operator..." />
+  <string id="msg_enter_pin" src="Voer je PIN in." />
+  <string id="0xFBFBA8E3" src="Deze applicatie is niet compatibel met de SIM-kaart die momenteel is ingevoerd in dit systeem.&#xA;Ga, om deze SIM-kaart te gebruiken naar het beginscherm en selecteer [Instellingen] &gt; [Netwerk] &gt; [Mobiele netwerkinstellingen] &gt; [APN-instellingen] &gt; [Handmatig instellen], en voer daarna de noodzakelijke items in." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="Kan de PIN niet deblokkeren.&#xA;Neem contact op met je mobiele netwerkoperator." />
+  <string id="0x93F3312B" src="Kon geen verbinding maken met de website van de operator.&#xA;Je verlengingsperiode is mogelijk voorbij en je vooruitbetaalde dataplan kan geannuleerd zijn. Voor meer bijzonderheden raadpleeg je de website van de operator met behulp van een PC." />
+  <string id="0x67BF8B17" src="[Mobiel netwerk] is uitgeschakeld." />
+  <string id="0x55BE9BF7" src="Kan het toegangspunt niet vinden." />
+  <string id="0xA48B2F66" src="Geen SIM-kaart ingevoerd.&#xA;Om het mobiele netwerk te gebruiken, moet je dit systeem uitschakelen, de SIM-kaart invoeren en dan dit systeem opnieuw starten." />
+  <string id="msg_error_pin_incorrect" src="De PIN is incorrect.&#xA;Voer deze opnieuw in." />
+  <string id="msg_error_pin_locked_need_puk" src="De PIN is geblokkeerd.&#xA;Je moet de Personal Unlocking Key (PUK) invoeren om de PIN te deblokkeren." />
+  <string id="0xF46A65A9" src="Kan het gebruik van het mobiele netwerk niet instellen.&#xA;Probeer opnieuw op een locatie waar je het signaal van het mobiele netwerk kunt ontvangen." />
+  <string id="0xB903A54A" src="De SIM-kaart die in je systeem is ingevoerd is niet compatibel met dit systeem.&#xA;&#xA;Om een mobiel netwerk te gebruiken, moet je dit systeem uitschakelen, de SIM-kaart invoeren en dan het systeem opnieuw starten." />
+  <string id="0x8EB94336" src="Select your connection:" />
+  <string id="0x3EA0154A" src="Je kunt je mobiele netwerk later instellen." />
+  <string id="0x44D0F983" src="Wil je verbinding maken met het mobiele netwerk van de website van de operator zodat je de nodige instellingen kunt doen voor het gebruik van het mobiele netwerk?" />
+  <string id="0x3E4CE1D1" src="Met je PlayStation®Vita-systeem kun je toegang krijgen tot PlayStation™Network, verbeteren van gameplay en surfen op internet, allemaal op het AT&amp;T Mobile Broadband Network.&#xA;Wil je je nu inschrijven voor de service van AT&amp;T Mobile Broadband?" />
+  <string id="0x33D0B25C" src="Kies de naam van het toegangspunt (APN) voor het mobiele netwerk dat je wilt gebruiken." />
+  <string id="0x79356603" src="Verbinding maken" />
+  <string id="0xAF425C05" src="Geen verbinding maken" />
+  <string id="0xFCAF8766" src="Later inschrijven / Heb al een plan" />
+  <string id="0x906A9696" src="Nu inschrijven" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="0x211FF518" src="Door te verbinden met de website van je mobiele netwerkoperator, kun je het gebruik van het mobiele netwerk of de gewijzigde details van je plan bekijken." />
+  <string id="0xDF03EE7C" src="Door verbinding te maken met de website van AT&amp;T kun je je aanmelden voor een AT&amp;T DataConnect Pass-sessie of je tariefgegevens raadplegen." />
+  <string id="0xEC186A3B" src="Sta in verbinding.&#xA;Activeer Rogers-connectiviteit op dit systeem." />
+  <string id="0xE7AABE22" src="Mobiele netwerkoperator" />
+  <string id="msg_next" src="Volgende" />
+  <string id="msg_power_off" src="Uitschakelen" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0x87EC1EB4" src="Met je PlayStation®Vita-systeem kun je data overdragen via een mobiel netwerk.&#xA;Selecteer [Volgende] om de functie mobiel netwerk van het PS Vita-systeem in te schakelen." />
+  <string id="0xB4C8C319" src="Met je PlayStation®Vita-systeem kun je data overdragen via een mobiel netwerk.&#xA;Bezig met het instellen van het gebruik van het mobiele netwerk..." />
+  <string id="msg_set_later" src="Later instellen" />
+  <string id="0x35F4C5F6" src="Het kan enkele minuten duren voor het mobiele netwerk is ingeschakeld.&#xA;Wacht enkele minuten vooraleer te proberen het mobiele netwerk te gebruiken." />
+  <string id="msg_times_left_variable" src="Aantal keren resterend: %1" />
+  <string id="msg_unknown" src="Onbekend" />
+</stringset>

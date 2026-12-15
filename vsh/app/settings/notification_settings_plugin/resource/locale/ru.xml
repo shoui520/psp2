@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copy_status" src="Копировать статус" />
+  <string id="msg_display_on_screen" src="Показывать на экране" />
+  <string id="msg_download_status" src="Статус загрузки" />
+  <string id="msg_friend_requests" src="Запросы на добавление Друга" />
+  <string id="msg_light_up_notification_lamp" src="Подсветка индикатора уведомлений" />
+  <string id="msg_light_up_psbutton" src="Подсветка кнопки PS" />
+  <string id="msg_make_sound" src="Звуковой сигнал" />
+  <string id="msg_notification_alert" src="Включить сигналы уведомления" />
+  <string id="msg_notifications" src="Уведомления" />
+  <string id="msg_online_status_friends" src="Онлайновый статус друзей" />
+  <string id="msg_update_status_livearea" src="Статус обновления экрана LiveArea™" />
+</stringset>

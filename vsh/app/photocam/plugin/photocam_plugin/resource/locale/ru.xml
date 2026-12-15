@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Все" />
+  <string id="msg_application" src="Приложение" />
+  <string id="msg_bg_copy_change_connecting_device" src="Если сменить подключенное устройство, незавершенные операции копирования будут отменены.&#xA;Продолжить?" />
+  <string id="msg_bg_copy_fail_copy_continue" src="Копирование в фоновом режиме сейчас невозможно." />
+  <string id="0x19C3F1EE" src="Если файл копируется сам в себя, он будет пропущен." />
+  <string id="msg_bg_copy_start" src="Копирование будет проведено в фоновом режиме." />
+  <string id="msg_by_month" src="По месяцам" />
+  <string id="msg_camera" src="Камера" />
+  <string id="msg_camera_images" src="Изображения с камеры" />
+  <string id="msg_cancel_copy_conf" src="Отменить копирование?" />
+  <string id="msg_cancel_delete_conf" src="Отменить удаление?" />
+  <string id="msg_change_device" src="Сменить устройство" />
+  <string id="msg_change_vb" src="Изменить" />
+  <string id="msg_clear_all" src="Очистить все" />
+  <string id="msg_connect_ps3_pc" src="Необходимо подключиться к системе PS3™ или к компьютеру." />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_to_device" src="Подключиться к устройству" />
+  <string id="msg_copy_in_background" src="Копировать в фоновом режиме" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="Выбранные элементы данных будут скопированы на карту памяти этой системы." />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="Выбранные элементы данных будут скопированы на компьютер." />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="Выбранные элементы данных будут скопированы в систему PS3™." />
+  <string id="msg_copy_selected_playlists_mc_conf" src="Выбранные списки воспроизведения будут скопированы на карту памяти этой системы." />
+  <string id="0x8E372052" src="Чтобы воспроизвести видео, его необходимо скопировать в эту систему." />
+  <string id="msg_delete_playlist_conf" src="Выбранные списки воспроизведения будут удалены." />
+  <string id="msg_delete_selected_items_conf" src="Выбранные элементы данных будут удалены." />
+  <string id="msg_delete_this_content_conf" src="Эти данные будут удалены." />
+  <string id="msg_edit_name" src="Изменить название" />
+  <string id="msg_enter_passcode_media_forwarding" src="Введите секретный код, чтобы разрешить пересылку мультимедиа для системы PS TV." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="Аккумулятор разряжен.&#xA;Рекомендуется подключить адаптер переменного тока и зарядить аккумулятор, прежде чем выполнять данную операцию.&#xA;Продолжить операцию?" />
+  <string id="msg_error_connect_device" src="Не удалось подключиться к устройству." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [Управление данными] before you perform this operation." />
+  <string id="0x23F0DAB8" src="Не удалось подключиться к компьютеру." />
+  <string id="msg_error_connect_pc_start_content_manager" src="Не удалось подключиться к компьютеру.&#xA;Убедитесь в возможности подключения к компьютеру, используя [Управление данными], прежде чем выполнять данную операцию." />
+  <string id="0x4C221479" src="Не удалось подключиться к носителю информации компьютера." />
+  <string id="msg_error_connect_ps3" src="Не удалось подключиться к системе PS3™." />
+  <string id="msg_error_connect_ps3_start_content_manager" src="Не удалось подключиться к системе PS3™.&#xA;Убедитесь в возможности подключения к системе PS3™, используя [Управление данными], прежде чем выполнять данную операцию." />
+  <string id="msg_error_connection_systemtv_disconnect" src="Подключение к системе PS TV прервано." />
+  <string id="msg_error_copy_content_prohibited" src="Невозможно скопировать эти данныет." />
+  <string id="msg_error_copy_content_readonly" src="Эти данные доступны только для чтения." />
+  <string id="msg_error_copy_file_readonly" src="Эта папка доступна только для чтения." />
+  <string id="msg_error_copy_select_variable_content_items" src="Можно одновременно выбрать до %1 элементов данных." />
+  <string id="msg_error_copy_some_content_items" src="Не удалось скопировать некоторые элементы данных." />
+  <string id="msg_error_copy_some_content_items_prohibited" src="Не удалось скопировать некоторые элементы данных." />
+  <string id="msg_error_db_over" src="Не удалось скопировать.&#xA;Будет превышено максимальное количество элементов данных, которые можно сохранить в [%1]." />
+  <string id="msg_error_delete_some_content_items" src="Не удалось удалить некоторые элементы данных." />
+  <string id="msg_error_delete_some_playlists" src="Не удалось удалить некоторые списки воспроизведения." />
+  <string id="0xD0F637B3" src="Не удалось удалить эти данные." />
+  <string id="0x5E0A21CE" src="Параметр [Отключить микрофон] включен." />
+  <string id="msg_error_low_system_memory" src="Недостаточно оперативной памяти." />
+  <string id="0xC1DD3600" src="Нет доступа к карте памяти." />
+  <string id="0x4BB08AF0" src="Не удалось записать видео.&#xA;Вы присоединились к тусовке с помощью элемента [Тусовка]." />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="0x9A23A9ED" src="Отсутствуют элементы данных, которые можно скопировать." />
+  <string id="msg_error_no_mc" src="Карта памяти не вставлена." />
+  <string id="0x0937BB56" src="Чтобы использовать данное приложение, необходима карта памяти.&#xA;Используя карту памяти, можно делать фотографии камерой этой системы, а также импортировать изображения из системы PS3™ или из компьютера." />
+  <string id="msg_error_no_systemtv_found" src="Не удалось найти систему PS TV." />
+  <string id="0x1F2B913E" src="Не удалось получить данные о местоположении.&#xA;Подключите эту систему к Интернету, а затем выберите [Повторить].&#xA;&#xA;Данные о местоположении невозможно получить там, где нет служб локализации Wi-Fi." />
+  <string id="0xA249FC93" src="Не удалось получить данные о местоположении.&#xA;Подключите эту систему к Интернету или выйдите на открытое место, где помехи будут минимальными, а затем выберите [Повторить].&#xA;Получение данных о местоположении без подключения к Интернету может занять несколько минут." />
+  <string id="msg_error_passcode_incorrect" src="Неправильный секретный код." />
+  <string id="msg_error_pc_full" src="На компьютере недостаточно свободного места." />
+  <string id="msg_error_pc_full_variable_freespace" src="На компьютере недостаточно свободного места.&#xA;Требуется еще как минимум %1 свободного места." />
+  <string id="msg_error_pc_storage_media_disconnected" src="Носитель информации компьютера был отключен." />
+  <string id="msg_error_play_this_image" src="Не удается отобразить это изображение." />
+  <string id="msg_error_ps3_full" src="В системе PS3™ недостаточно свободного места." />
+  <string id="msg_error_ps3_full_variable_freespace" src="В системе PS3™ недостаточно свободного места.&#xA;Требуется еще как минимум %1 свободного места." />
+  <string id="0x860651D7" src="Папка с таким именем уже существует." />
+  <string id="msg_error_save_content_db_over" src="Невозможно сохранить дополнительные элементы данных в [%1]." />
+  <string id="0x640EE6A7" src="Не удалось сохранить изображение." />
+  <string id="0xA8EC7AD5" src="Не удалось сохранить видео." />
+  <string id="0xBEF4B7A4" src="Эта операция временно недоступна.&#xA;В системе PS TV воспроизводится мультимедиа." />
+  <string id="msg_error_transport_play" src="Не удалось воспроизвести в системе PS TV." />
+  <string id="msg_error_transport_play_application_in_use" src="Не удалось воспроизвести в системе PS TV.&#xA;В системе PS TV используется приложение." />
+  <string id="0xA9AACF57" src="Не удалось воспроизвести в системе PS TV.&#xA;В системе PS TV недостаточно свободного места." />
+  <string id="msg_error_transport_update_system_software_necessary" src="Необходимо обновить системное программное обеспечение системы PS TV." />
+  <string id="msg_error_unsupported_file" src="Этот файл несовместим с этой системой." />
+  <string id="msg_error_video_recording_stopped" src="Запись видео остановлена." />
+  <string id="0x1F20582E" src="Запись видео остановлена.&#xA;Можно записать не более %1 мин. видео." />
+  <string id="msg_fast" src="Высокая" />
+  <string id="msg_folders" src="Папки" />
+  <string id="msg_gallery" src="Галерея" />
+  <string id="0xDF706CAA" src="Данную настройку можно изменить, перейдя к начальному экрану и выбрав [Настройки] &gt; [Данные о местоположении]." />
+  <string id="0x7EBE715A" src="Для получения данных о местоположении перейдите на начальный экран, выберите [Настройки] &gt; [Сеть] &gt; [Настройки Wi-Fi], а затем включите [Wi-Fi]." />
+  <string id="0xC0C88A6D" src="Поиск в PlayStation®Store" />
+  <string id="msg_mc_full" src="На карте памяти недостаточно свободного места." />
+  <string id="msg_mc_full_variable_freespace" src="На карте памяти недостаточно свободного места.&#xA;Требуется еще как минимум %1 свободного места." />
+  <string id="msg_minutes_left_variable" src="Осталось минут: %1" />
+  <string id="msg_mmyyyy_apr_variable" src="Апр. %1" />
+  <string id="msg_mmyyyy_aug_variable" src="Авг. %1" />
+  <string id="msg_mmyyyy_dec_variable" src="Дек. %1" />
+  <string id="msg_mmyyyy_feb_variable" src="Фев. %1" />
+  <string id="msg_mmyyyy_jan_variable" src="Янв. %1" />
+  <string id="msg_mmyyyy_jul_variable" src="Июль %1" />
+  <string id="msg_mmyyyy_jun_variable" src="Июнь %1" />
+  <string id="msg_mmyyyy_mar_variable" src="Март %1" />
+  <string id="msg_mmyyyy_may_variable" src="Май %1" />
+  <string id="msg_mmyyyy_nov_variable" src="Нояб. %1" />
+  <string id="msg_mmyyyy_oct_variable" src="Окт. %1" />
+  <string id="msg_mmyyyy_sep_variable" src="Сент. %1" />
+  <string id="msg_mobile_network" src="Сеть мобильной связи" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="Можно скопировать данные из системы PS3™ или компьютера с помощью функции [Управление данными]." />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="Можно скопировать данные с компьютера с помощью функции [Управление данными]." />
+  <string id="msg_no_images" src="Изображения отсутствуют." />
+  <string id="msg_no_playlists" src="Списки воспроизведения отсутствуют." />
+  <string id="0xA0455A38" src="Можно сделать снимок экрана, одновременно нажав кнопку PS и кнопку START." />
+  <string id="msg_none" src="Отсутствует" />
+  <string id="msg_nrml" src="Обычная" />
+  <string id="msg_obtaining_location_data" src="Получение данных о местоположении...&#xA;Подождите." />
+  <string id="msg_other" src="Другие" />
+  <string id="msg_panoramic_camera" src="Панорамная камера" />
+  <string id="msg_pc" src="Компьютер" />
+  <string id="msg_photos" src="Фотографии" />
+  <string id="0x73360D7F" src="Вы можете сохранять данные о местоположении для ваших снимков.&#xA;Разрешить данному приложению использовать данные о местоположении?" />
+  <string id="0x67E1BE95" src="В системе PS TV воспроизводится мультимедиа." />
+  <string id="msg_playlists" src="Списки воспроизведения" />
+  <string id="msg_ps3" src="Система PS3™" />
+  <string id="0xE96EF50C" src="Фото" />
+  <string id="msg_refresh_vb" src="Обновить" />
+  <string id="msg_retry_vb" src="Повторить" />
+  <string id="msg_rotate_screen_automatically" src="Автоматически поворачивать экран" />
+  <string id="msg_same_file_exists" src="Эти файлы одинаковы." />
+  <string id="msg_saving_pls_wait" src="Идет сохранение...&#xA;Подождите." />
+  <string id="msg_screenshot" src="Снимок экрана" />
+  <string id="msg_seconds_left_variable" src="Осталось секунд: %1" />
+  <string id="msg_send_by_email" src="Отправить по электронной почте" />
+  <string id="0xCE463E1E" src="Отправить с помощью [Сообщения]" />
+  <string id="msg_sepia" src="Сепия" />
+  <string id="msg_set_as_start_screen" src="Выбранный экран запуска." />
+  <string id="msg_settings" src="Настройки" />
+  <string id="msg_slide" src="Слайд" />
+  <string id="msg_slideshow_speed" src="Скорость слайд-шоу" />
+  <string id="msg_slideshow_style" src="Стиль слайд-шоу" />
+  <string id="msg_slow" src="Низкая" />
+  <string id="msg_sort" src="Сортировка" />
+  <string id="msg_start_content_manager" src="Запустить [Управление данными]" />
+  <string id="msg_toy_camera" src="Фотолюбитель" />
+  <string id="0x6DFB625B" src="Обрезать и сохранить" />
+  <string id="msg_unknown" src="Неизвестно" />
+  <string id="msg_use_as_start_screen" src="Использовать в качестве экрана запуска" />
+  <string id="msg_vivid" src="Яркий" />
+  <string id="msg_wait" src="Подождите..." />
+</stringset>

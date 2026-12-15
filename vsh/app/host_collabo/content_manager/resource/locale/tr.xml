@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="Şu hesabı kullanarak PS3™ sisteminde PlayStation™Network'e giriş yaptınız." />
+  <string id="msg_applications" src="Uygulamalar" />
+  <string id="msg_auto_upload" src="Kaydedilmiş Verileri Otomatik Yükleme" />
+  <string id="msg_auto_upload_info" src="Güncellenmiş kayıtlı veriler, çevrimiçi depolama alanına günde bir kez otomatik olarak yüklenir. Sistem çevrimiçi depolama alanına bağlandığında herhangi bir uygulama kullanımda ise kayıtlı verileri yüklemek mümkün olmayabilir.&#xA;Bu özelliği kullanmak için, giriş ekranına gidin ve [Ayarlar] &gt; [PlayStation™Network] &gt; [Otomatik Güncelleme Ayarları] adımlarını izleyin ve ardından [Kaydedilen Verileri Çevrimiçi Depolama Alanına Yükle] seçeneğini etkinleştirin." />
+  <string id="msg_backing_up" src="Yedekleniyor...&#xA;Yedekleme sırasında sistemi kapatmayın, USB kablosunu ya da hafıza kartını çıkarmayın." />
+  <string id="0x536ED3E9" src="Yedekleniyor...&#xA;Yedekleme sırasında sistemi kapatmayın veya hafıza kartını çıkarmayın. Sistemin ağ bağlantısını kesmediğinizden emin olun." />
+  <string id="msg_backup" src="Yedekle" />
+  <string id="0x8EA41287" src="Yedekleme tamamlandı." />
+  <string id="0x5985F47A" src="Yedekleme tamamlandı.&#xA;Bazı dosyalar bozuk ve yedeklenemedi." />
+  <string id="msg_backup_conf" src="Hafıza kartında ve bu sistemin sistem depolama alanında kayıtlı verileri bağlı cihaza yedeklemek istiyor musunuz?" />
+  <string id="0x44106B8B" src="Daha fazla yedekleme dosyası kaydedilemiyor.&#xA;Sistem şu dosyanın üzerine yazacak.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_backup_utility" src="Yedekleme Yardımcı Programı" />
+  <string id="0xAEC7C430" src="Hafıza kartında ve bu sistemin sistem depolama alanında kayıtlı verileri bağlı cihaza yedekler. Yedekleme dosyasını başka bir PS Vita sistemine veya PS TV sistemine geri yüklerseniz, bazı içeriklerin kullanımı kısıtlanabilir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." />
+  <string id="msg_bg_copy_change_connecting_device" src="Bağlı cihazı değiştirirseniz, tamamlanmayan kopyalama işlemleri iptal edilecek.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="0xC18A4F19" src="Geri yükleme tamamlandı." />
+  <string id="0xF0A5B781" src="Yedekleme dosyasını geri yüklemek istiyor musunuz?&#xA;Yedekleme dosyasını geri yüklerseniz, hafıza kartı ile bu sistemin sistem depolama alanı biçimlendirilir ve kayıtlı veriler gibi tüm verilerin üzerine yazılır.&#xA;&#xA;Geri yükleme işlemini başlattığınızda, geri dönemezsiniz. Geri yükleme sırasında sistemi kapatmayın, USB kablosunu ya da hafıza kartını çıkarmayın. Yoksa sistem zarar görebilir." />
+  <string id="0x659237E2" src="Geri yüklenecek yedekleme dosyasını seçin." />
+  <string id="0xE5D08DD7" src="Yedekleme dosyasını geri yüklemek istiyor musunuz?&#xA;Yedekleme dosyasını geri yüklerseniz, hafıza kartı ile bu sistemin sistem depolama alanı biçimlendirilir ve kayıtlı veriler gibi tüm verilerin üzerine yazılır.&#xA;&#xA;Geri yükleme işlemini başlattığınızda, geri dönemezsiniz. Geri yükleme sırasında sistemi kapatmayın veya hafıza kartını çıkarmayın. Ayrıca, sistemin ağ bağlantısını kesmediğinizden emin olun. Yoksa sistem zarar görebilir." />
+  <string id="0xD0873A61" src="Geri yükleniyor...&#xA;Geri yükleme sırasında sistemi kapatmayın, USB kablosunu ya da hafıza kartını çıkarmayın." />
+  <string id="0xAAE791B5" src="Geri yükleniyor...&#xA;Geri yükleme sırasında sistemi kapatmayın veya hafıza kartını çıkarmayın. Sistemin ağ bağlantısını kesmediğinizden emin olun." />
+  <string id="0x9F0E1923" src="Yedeklemeyi iptal etmek istiyor musunuz?" />
+  <string id="0x699CB777" src="Geri yüklemeyi iptal etmek istiyor musunuz?" />
+  <string id="msg_change_vb" src="Değiştir" />
+  <string id="msg_clear_all" src="Tümünü Temizle" />
+  <string id="msg_close_applications_conf" src="Sistem, kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_connect_pc" src="Bilgisayara Bağlan" />
+  <string id="msg_connect_ps3" src="PS3™ Sistemine Bağlan" />
+  <string id="msg_connect_system_ps3_usb" src="Bu sistemi PS3™ sisteminize USB kablosuyla bağlayın." />
+  <string id="msg_connected_device" src="Bağlı Cihaz" />
+  <string id="msg_content_manager" src="İçerik Yöneticisi" />
+  <string id="msg_copy_content" src="İçeriği Kopyala" />
+  <string id="0x30BF6EE7" src="Bu sistemi başka bir cihaza bağlayarak uygulamalar ya da kayıtlı veriler gibi içerikleri aktarın. Ayrıca hafıza kartında ve sistem depolama alanında kayıtlı verileri yedekleyebilirsiniz." />
+  <string id="msg_copy_saved_data" src="Kayıtlı Verileri Kopyala" />
+  <string id="0xA988949E" src="Yedekleme dosyasını silmek istiyor musunuz?" />
+  <string id="msg_delete_backup_files" src="Yedekleme Dosyalarını Sil" />
+  <string id="0xD3390D86" src="Seçilen yedekleme dosyaları silinecek." />
+  <string id="0x42BB2495" src="Cihazdaki Boş Alan" />
+  <string id="msg_email" src="E-posta" />
+  <string id="0xCA5D7A4B" src="Veriler yedeklenemedi." />
+  <string id="0x1757778A" src="Veriler yedeklenemedi.&#xA;Bağlı depolama ortamında kaydedilebilecek dosyaların boyutu sınırlıdır." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Pil seviyesi düşük.&#xA;Bu işlemi gerçekleştirmeden önce AC adaptörünü bağlamanız ve pili şarj etmeniz tavsiye edilir." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x4C221479" src="Bilgisayarın depolama ortamına bağlanılamadı." />
+  <string id="msg_error_content_manager_connect_pc_internet" src="İçerik Yöneticisi'ni kullanmak için bilgisayarı İnternete bağlamanız gerekir." />
+  <string id="msg_error_content_manager_connect_ps3_internet" src="İçerik Yöneticisi'ni kullanmak için PS3™ sistemini İnternete bağlamanız gerekir." />
+  <string id="msg_error_copy_file_readonly" src="Bu klasör salt okunur." />
+  <string id="msg_error_delete_some_backup_files" src="Bazı yedekleme dosyaları silinemedi." />
+  <string id="msg_error_history" src="Hata Geçmişi" />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="0x5197ACEA" src="Bu uygulamayı kullanmak için hafıza kartına ihtiyacınız var." />
+  <string id="0x7398FC27" src="Şifre yanlış." />
+  <string id="msg_error_pc_full" src="Bilgisayarda yeterli boş alan yok." />
+  <string id="msg_error_ps3_full" src="PS3™ sisteminde yeterli boş alan yok." />
+  <string id="0x77F8EA0D" src="Yedekleme dosyası geri yüklenemedi." />
+  <string id="0x2573F4EE" src="Dosya Boyutu" />
+  <string id="msg_free_space" src="Boş Alan" />
+  <string id="0xF9149E84" src="Hafıza Kartındaki İçeriği Yönet" />
+  <string id="0xA7D9E261" src="Hafıza kartındaki boş alan miktarını doğrulayın ve uygulamalar ya da kayıtlı veriler gibi gereksiz içerikleri silin." />
+  <string id="msg_mc_full" src="Hafıza kartında yeterli boş alan yok." />
+  <string id="msg_minutes_left_variable" src="%1 Dakika Kaldı" />
+  <string id="msg_music" src="Müzik" />
+  <string id="msg_name" src="Ad" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="msg_next" src="İleri" />
+  <string id="0x7621820D" src="Yedekleme dosyası yok." />
+  <string id="msg_online_storage" src="Çevrimiçi Depolama Alanı" />
+  <string id="msg_other" src="Diğer" />
+  <string id="msg_pc" src="Bilgisayar" />
+  <string id="0x3AB23104" src="Bilgisayar → Bu Sistem" />
+  <string id="msg_photo" src="Fotoğraf" />
+  <string id="0x75BC4D56" src="PS Vita Sistemi" />
+  <string id="0x7A7A76A2" src="PS TV Sistemi" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™ Sistemi" />
+  <string id="msg_ps3_signed_out_psn" src="PS3™ sisteminde PlayStation™Network'ten çıkış yaptınız." />
+  <string id="0xD1B68A06" src="PS3™ Sistemi → Bu Sistem" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/Diğer" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_restart_system" src="Sistem yeniden başlatılacak." />
+  <string id="msg_restore" src="Geri Yükle" />
+  <string id="0xE1B8E5D3" src="Sistem, yedekleme verilerinden geri yüklendi, ancak aşağıdaki uygulamalar için bazı içerikler geri yüklenmemiş olabilir." />
+  <string id="msg_saveddata" src="Kayıtlı Veriler" />
+  <string id="msg_seconds_left_variable" src="%1 Saniye Kaldı" />
+  <string id="0x093BE117" src="Kayıtlı Verileri Seç" />
+  <string id="msg_signin_id" src="Giriş Kimliği" />
+  <string id="msg_size" src="Boyut" />
+  <string id="msg_store_video" src="Video" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="Bu Sistem → Bilgisayar" />
+  <string id="0x0AD0C22F" src="Bu Sistem → PS3™ Sistemi" />
+  <string id="0x75CA6EFC" src="Sistem Kullanımı" />
+  <string id="0xE809CC07" src="İndirmedeki Kullanım" />
+  <string id="msg_theme" src="Tema" />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0xE1E984D7" src="Sunucuda kaydedilmemiş kupa bilgileri var. Kupa bilgisi yedeklenemez.&#xA;Kupa bilgilerinizi [Kupalar] alanından sunucu ile senkronize etmeniz önerilir." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="0x721C5EFE" src="Bu özelliği kullanmak için, giriş ekranındaki [Ayarlar] &gt; [PlayStation™Network] &gt; [Otomatik Güncelleme Ayarları] adımlarını izleyin ve ardından [Kaydedilen Verileri Çevrimiçi Depolama Alanına Yükle] seçeneğini etkinleştirin." />
+</stringset>

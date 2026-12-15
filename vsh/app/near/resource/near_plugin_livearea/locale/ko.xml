@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xE575FEFD" src="계속" />
+  <string id="0x78D452F9" src="애플리케이션을 시작하지 못했습니다." />
+  <string id="0x7D0776AD" src="불러오기 중입니다..." />
+  <string id="0x52920289" src="초기화에 실패했습니다.&#xA;&quot;OK&quot;를 누르면 &quot;near&quot;와 해당 LiveArea™가 종료됩니다.&#xA; &quot;near&quot;를 다시 기동하여 초기화를 재시도해 주십시오." />
+  <string id="0xE3E172C7" src="초기화하지 못했습니다. &quot;OK&quot;를 누르면 &quot;near&quot;와 그 LiveArea™가 종료됩니다. &quot;near&quot;의 아이템에 대응하는 게임을 종료하신 후  &quot;near&quot;를 다시 시작해 주십시오." />
+  <string id="0x221A5284" src="애플리케이션을 시작하지 못했습니다. &quot;near&quot;를 초기화해야 합니다. &quot;near&quot;의 데이터를 초기화하면 발견한 아이템 및 가까이 있던 사람, 순위 등의 기록이 삭제됩니다." />
+  <string id="0x90BC03C2" src="애플리케이션을 시작하지 못했습니다. PS Vita를 재기동한 후 다시 시도해 주십시오." />
+  <string id="0x9CFC2D09" src="자동 설정" />
+  <string id="0x87807EDC" src="&quot;near&quot;를 이용하여 주변의 플레이어가&#xA;어떤 게임을 플레이하고 있는지 알아봅시다." />
+  <string id="0xA5B76643" src="초기화했습니다.&#xA;&quot;OK&quot;를 누르면 &quot;near&quot;와 해당 LiveArea™가 종료됩니다.&#xA;&quot;near&quot;를 이용하시려면 &quot;near&quot;를 다시 시작해 주십시오." />
+  <string id="0x1E535358" src="초기화" />
+  <string id="0xEE22330E" src="초기화 중입니다...&#xA;전원을 끄지 마십시오." />
+  <string id="0xA941CAAA" src="연속으로 갱신하시려면&#xA;1 분 후에 가능합니다." />
+  <string id="0x1B6607E5" src="연속으로 갱신하시려면&#xA;%1 분 후에 가능합니다." />
+  <string id="msg_start_vb" src="시작" />
+</stringset>

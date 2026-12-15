@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_apn" src="APN" />
+  <string id="msg_apn_settings" src="APN-asetukset" />
+  <string id="msg_apn_settings_info" src="Määritä tukiaseman nimi (APN), käyttäjätunnus ja salasana verkolle, johon haluat muodostaa yhteyden. Jos haluat lisätietoja, ota yhteys matkapuhelinverkko-operaattoriisi." />
+  <string id="msg_automatic" src="Automaattinen" />
+  <string id="msg_cancel_delete_conf" src="Haluatko peruuttaa poistamisen?" />
+  <string id="msg_change_pin" src="Vaihda PIN-koodi" />
+  <string id="msg_clear_all" src="Tyhjennä kaikki" />
+  <string id="msg_data_roaming" src="Dataverkkovierailu" />
+  <string id="0xAE9D9440" src="[Dataverkkovierailu] kytketään käyttöön.&#xA;&#xA;Sinulta voidaan veloittaa verkkovierailumaksuja palvelusopimuksesi mukaisesti. Jos haluat lisätietoja, ota yhteys matkapuhelinverkko-operaattoriisi." />
+  <string id="0x226FFBE6" src="APN-asetukset poistetaan." />
+  <string id="0x563CED8E" src="Valitut ilmoitukset poistetaan." />
+  <string id="msg_enter_current_pin" src="Anna nykyinen PIN-koodisi." />
+  <string id="msg_enter_pin" src="Anna PIN-koodisi." />
+  <string id="msg_enter_puk" src="Anna henkilökohtainen lukituksenpurkuavaimesi (PUK)." />
+  <string id="msg_enter_sim_unblock_code" src="Enter the SIM unblock code." />
+  <string id="msg_enter_sim_unlock_code" src="Enter the SIM unlock code." />
+  <string id="0xCE7F88BE" src="Valittuun operaattoriin ei saatu yhteyttä." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="PIN-koodin lukitusta ei voitu purkaa.&#xA;Ota yhteys matkapuhelinverkko-operaattoriisi." />
+  <string id="0x999697AE" src="Joitain ilmoituksia ei voitu poistaa." />
+  <string id="0x71633739" src="Sinun on rekisteröidyttävä AT&amp;T DataConnect Pass -palvelun istuntoon, jotta voit käyttää tätä ominaisuutta.&#xA;Valitse aloitusnäytöstä [Verkko-operaattori] ja jatka asennukseen." />
+  <string id="0x517155E8" src="Operaattoreita ei ole käytettävissä." />
+  <string id="0xA48B2F66" src="SIM-korttia ei ole asetettu.&#xA;Jos haluat käyttää matkapuhelinverkkoa, sammuta tämä järjestelmä, aseta SIM-kortti ja käynnistä tämä järjestelmä uudelleen." />
+  <string id="msg_error_pin_incorrect" src="PIN-koodi on virheellinen.&#xA;Anna se uudelleen." />
+  <string id="msg_error_pin_locked_need_puk" src="PIN-koodi on lukittu.&#xA;Sinun on poistettava PIN-koodin lukitus antamalla henkilökohtainen lukituksenpurkuavaimesi (PUK)." />
+  <string id="msg_error_pin_mismatch" src="PIN-koodi ei täsmää." />
+  <string id="msg_error_puk_incorrect" src="Henkilökohtainen lukituksenpurkuavaimesi (PUK) on virheellinen. Anna se uudelleen." />
+  <string id="0xB903A54A" src="Järjestelmään asetettu SIM-kortti ei ole yhteensopiva tämän järjestelmän kanssa.&#xA;&#xA;Jos haluat käyttää matkapuhelinverkkoa, sammuta tämä järjestelmä, aseta yhteensopiva SIM-kortti ja käynnistä tämä järjestelmä uudelleen." />
+  <string id="0xB724DB71" src="The SIM unblock code is not correct.&#xA;Enter it again." />
+  <string id="0x8B921BB8" src="Could not clear this system's SIM lock.&#xA;The mobile network feature has been permanently disabled." />
+  <string id="0xDC4B45BA" src="The SIM unlock code is not correct.&#xA;Enter it again." />
+  <string id="0xDBE5717D" src="You are no longer able to use mobile networks.&#xA;You must enter the SIM unblock code to clear this system's SIM lock." />
+  <string id="msg_firmware_update" src="Laiteohjelmistopäivitys" />
+  <string id="msg_lock_sim_card" src="Lukitse SIM-kortti" />
+  <string id="msg_lock_sim_card_info" src="Jos otat tämän asetuksen käyttöön, SIM-kortti lukitaan." />
+  <string id="msg_manual" src="Manuaalinen" />
+  <string id="msg_mobile_network" src="Matkapuhelinverkko" />
+  <string id="msg_mobile_network_info" src="Järjestelmä muodostaa matkapuhelinverkkoyhteyden, kun Wi-Fi ei ole käytettävissä. Jos poistat tämän asetuksen käytöstä, et voi muodostaa matkapuhelinverkkoyhteyttä." />
+  <string id="msg_mobile_network_settings" src="Matkapuhelinverkon asetukset" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="0xABBF7526" src="Ei ilmoituksia." />
+  <string id="msg_not_connected_airplanemode" src="Ei yhteyttä.&#xA;[Lentotila] on käytössä." />
+  <string id="msg_operator_notices" src="Operaattorin ilmoitukset" />
+  <string id="0x3AD1333A" src="Voit muodostaa yhteyden vain, jos operaattorillasi on yhteiskäyttösopimus valitun operaattorin kanssa.&#xA;Sinulta voidaan veloittaa verkkovierailumaksuja palvelusopimuksesi mukaisesti. Jos haluat lisätietoja, ota yhteys matkapuhelinverkko-operaattoriisi." />
+  <string id="msg_operator_settings" src="Operaattorin asetukset" />
+  <string id="msg_operator_settings_info" src="Määrittää menetelmän, jolla muodostetaan yhteys operaattoriin. Jos määrität arvoksi [Automaattinen], tämä järjestelmä valitsee operaattorin automaattisesti käytettävissä olevien operaattorien joukosta. Jos määrität arvoksi [Manuaalinen], voit valita haluamasi operaattorin." />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="msg_reenter_new_pin" src="Anna uusi PIN-koodisi uudelleen." />
+  <string id="msg_set_manually" src="Määritä manuaalisesti" />
+  <string id="msg_set_new_pin" src="Määritä uusi PIN-koodi (4-8 numeroa)." />
+  <string id="msg_sim_card_settings" src="SIM-kortin asetukset" />
+  <string id="msg_times_left_variable" src="Kertoja jäljellä: %1" />
+  <string id="msg_unlock_system_simlock" src="★ Clear This System's SIM Lock" />
+  <string id="0x43691A5D" src="SIM lock cleared.&#xA;To use a mobile network, restart this system." />
+</stringset>

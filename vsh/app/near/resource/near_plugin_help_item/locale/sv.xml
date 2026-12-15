@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hjälp" />
+  <string id="msg_near_download_button" src="Nedladdningsknapp" />
+  <string id="0xF94F303E" src="&quot;!&quot;-märke" />
+  <string id="0xA2FA3BA9" src="Tillgänglighetsperiod" />
+  <string id="msg_near_game_icon" src="Spelikon" />
+  <string id="0x52314B59" src="Spelgodsdetaljer" />
+  <string id="0x25185818" src="Tryck för att ladda ned spelgods." />
+  <string id="0x8C7F9F1E" src="Visas bredvid spelgods som du har upptäckt för första gången." />
+  <string id="0xE0201FE0" src="Spelgods vars tillgänglighetsperiod har gått ut kommer att försvinna." />
+  <string id="0x5D032341" src="Tryck för att starta spelet." />
+  <string id="0x034ECD9D" src="Visar detaljerad information om spelgodsen du har upptäckt." />
+  <string id="0x31E6AAE7" src="Tryck för att låsa spelgods.&#xA;Låsta spelgods kommer inte att raderas, även om du överskrider maxantalet spelgods." />
+  <string id="0x6C21399C" src="Tryck för att se profilskärmen." />
+  <string id="0x888B93C9" src="Tryck för att gå till PlayStation®Store och se information om spelet." />
+  <string id="0xE8792704" src="Kommer visas i listan över ej skickade spelgods." />
+  <string id="0x28F180C8" src="Kommer visas i listan över ej skickade spelgods." />
+  <string id="0x29E519FE" src="Kommer visas i listan över skickade spelgods." />
+  <string id="0xC6696A9F" src="Tryck för att se en lista på spel du nyligen har spelat." />
+  <string id="0xF7C6DA9B" src="Lås" />
+  <string id="msg_near_player_avatar" src="Spelaravatar" />
+  <string id="0xD01FA442" src="Ej skickat-ikon" />
+  <string id="0xA3BB4A51" src="Ej skickat" />
+  <string id="0x83D47E19" src="Skickat" />
+  <string id="0x96EDB0AE" src="Du" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

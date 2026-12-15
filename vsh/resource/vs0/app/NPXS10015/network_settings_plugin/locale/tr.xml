@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="İnternet Bağlantısı Ayarları" id="msg_internet_connection_settings" />
-  <string src="İnternet Bağlantısı Durumu" id="msg_internet_connection_status" />
-  <string src="İnternet Bağlantısı Testi" id="msg_internet_connection_test" />
-  <string src="Mobil Ağ Ayarları" id="msg_mobile_network_settings" />
-  <string src="Ağ" id="msg_network" />
-  <string src="Wi-Fi Ayarları" id="msg_wifi_settings" />
-</stringset>

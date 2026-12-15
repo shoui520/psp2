@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_adjust_daylight_saving_automatically" src="Justér sommertidsindstillinger automatisk" />
+  <string id="msg_am" src="AM" />
+  <string id="msg_date_format" src="Datoformat" />
+  <string id="msg_date_time" src="Dato og tid" />
+  <string id="msg_date_time_settings" src="Dato- og tidsindstillinger" />
+  <string id="msg_dmy" src="DD/MM/ÅÅÅÅ" />
+  <string id="msg_mdy" src="MM/DD/ÅÅÅÅ" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_set_automatically" src="Indstil automatisk" />
+  <string id="msg_set_automatically_info2" src="Dato og tid indstilles automatisk en gang om dagen." />
+  <string id="msg_set_manually" src="Indstil manuelt" />
+  <string id="msg_set_now" src="Indstil nu" />
+  <string id="msg_set_via_internet" src="Indstil via Internet" />
+  <string id="msg_time_format" src="Tidsformat" />
+  <string id="msg_time_format_12" src="12 timers ur" />
+  <string id="msg_time_format_24" src="24 timers ur" />
+  <string id="msg_timezone" src="Tidszone" />
+  <string id="msg_tz_abu_dhabi" src="UTC+04:00 Abu Dhabi" />
+  <string id="msg_tz_adelaide" src="UTC+09:30 Adelaide" />
+  <string id="msg_tz_alaska" src="UTC-09:00 Alaska" />
+  <string id="msg_tz_algiers" src="UTC+01:00 Algier" />
+  <string id="msg_tz_american_samoa" src="UTC-11:00 Amerikansk Samoa" />
+  <string id="msg_tz_amman" src="UTC+02:00 Amman" />
+  <string id="msg_tz_amsterdam" src="UTC+01:00 Amsterdam" />
+  <string id="msg_tz_andorra_la_vella" src="UTC+01:00 Andorra la Vella" />
+  <string id="msg_tz_arizona" src="UTC-07:00 Arizona" />
+  <string id="msg_tz_astana" src="UTC+06:00 Astana" />
+  <string id="msg_tz_athens" src="UTC+02:00 Athen" />
+  <string id="msg_tz_atlantic_canada" src="UTC-04:00 Atlantic (Canada)" />
+  <string id="msg_tz_azores" src="UTC-01:00 Azorerne" />
+  <string id="msg_tz_baghdad" src="UTC+03:00 Bagdad" />
+  <string id="msg_tz_baku" src="UTC+04:00 Baku" />
+  <string id="msg_tz_bangkok" src="UTC+07:00 Bangkok" />
+  <string id="msg_tz_beijing" src="UTC+08:00 Peking" />
+  <string id="msg_tz_beirut" src="UTC+02:00 Beirut" />
+  <string id="msg_tz_belgrade" src="UTC+01:00 Beograd" />
+  <string id="msg_tz_berlin" src="UTC+01:00 Berlin" />
+  <string id="msg_tz_bern" src="UTC+01:00 Bern" />
+  <string id="msg_tz_bishkek" src="UTC+06:00 Bishkek" />
+  <string id="msg_tz_blanc_sablon" src="UTC-04:00 Blanc-Sablon" />
+  <string id="msg_tz_bogota" src="UTC-05:00 Bogota" />
+  <string id="msg_tz_bratislava" src="UTC+01:00 Bratislavia" />
+  <string id="msg_tz_brisbane" src="UTC+10:00 Brisbane" />
+  <string id="msg_tz_brussels" src="UTC+01:00 Bruxelles" />
+  <string id="msg_tz_bucharest" src="UTC+02:00 Bukarest" />
+  <string id="msg_tz_budapest" src="UTC+01:00 Budapest" />
+  <string id="msg_tz_buenos_aires" src="UTC-03:00 Buenos Aires" />
+  <string id="msg_tz_cairo" src="UTC+02:00 Kairo" />
+  <string id="msg_tz_calcutta" src="UTC+05:30 Calcutta" />
+  <string id="msg_tz_caracas" src="UTC-04:30 Caracas" />
+  <string id="msg_tz_casablanca" src="UTC+00:00 Casablanca" />
+  <string id="msg_tz_central_america" src="UTC-06:00 Mellemamerika" />
+  <string id="msg_tz_central_time_us_canada" src="UTC-06:00 Central Time (US, Canada)" />
+  <string id="msg_tz_chihuahua" src="UTC-07:00 Chihuahua" />
+  <string id="msg_tz_coordinated_universal_time_minus02" src="UTC-02:00 Coordinated Universal Time-02" />
+  <string id="msg_tz_copenhagen" src="UTC+01:00 København" />
+  <string id="msg_tz_damascus" src="UTC+02:00 Damaskus" />
+  <string id="msg_tz_darwin" src="UTC+09:30 Darwin" />
+  <string id="msg_tz_dhaka" src="UTC+06:00 Dhaka" />
+  <string id="msg_tz_dublin" src="UTC+00:00 Dublin" />
+  <string id="msg_tz_eastern_time_us_canada" src="UTC-05:00 Eastern Time (US, Canada)" />
+  <string id="msg_tz_guadalajara" src="UTC-06:00 Guadalajara" />
+  <string id="msg_tz_hawaii" src="UTC-10:00 Hawaii" />
+  <string id="msg_tz_helsinki" src="UTC+02:00 Helsinki" />
+  <string id="msg_tz_hong_kong" src="UTC+08:00 Hongkong" />
+  <string id="msg_tz_independent_state_of_samoa" src="UTC+13:00 Samoa" />
+  <string id="msg_tz_istanbul" src="UTC+02:00 Istanbul" />
+  <string id="msg_tz_jerusalem" src="UTC+02:00 Jerusalem" />
+  <string id="msg_tz_johannesburg" src="UTC+02:00 Johannesburg" />
+  <string id="msg_tz_kabul" src="UTC+04:30 Kabul" />
+  <string id="msg_tz_karachi" src="UTC+05:00 Karachi" />
+  <string id="msg_tz_kathmandu" src="UTC+05:45 Kathmandu" />
+  <string id="msg_tz_kiev" src="UTC+02:00 Kiev" />
+  <string id="msg_tz_kuala_lumpur" src="UTC+08:00 Kuala Lumpur" />
+  <string id="msg_tz_kuwait_city" src="UTC+03:00 Kuwait City" />
+  <string id="msg_tz_la_paz" src="UTC-04:00 La Paz" />
+  <string id="msg_tz_lima" src="UTC-05:00 Lima" />
+  <string id="msg_tz_lisbon" src="UTC+00:00 Lissabon" />
+  <string id="msg_tz_ljubljana" src="UTC+01:00 Ljubljana" />
+  <string id="msg_tz_london" src="UTC+00:00 London" />
+  <string id="msg_tz_luxembourg" src="UTC+01:00 Luxembourg" />
+  <string id="msg_tz_madrid" src="UTC+01:00 Madrid" />
+  <string id="msg_tz_manama" src="UTC+03:00 Manama" />
+  <string id="msg_tz_manaus" src="UTC-04:00 Manaus" />
+  <string id="msg_tz_mexico_city" src="UTC-06:00 Mexico City" />
+  <string id="msg_tz_mid_atlantic" src="UTC-02:00 Mid-Atlantic" />
+  <string id="msg_tz_midway_islands" src="UTC-11:00 Midwayøerne" />
+  <string id="msg_tz_minsk" src="UTC+03:00 Minsk" />
+  <string id="msg_tz_monaco" src="UTC+01:00 Monaco" />
+  <string id="msg_tz_monterrey" src="UTC-06:00 Monterrey" />
+  <string id="msg_tz_moscow" src="UTC+03:00 Moskva" />
+  <string id="msg_tz_mountain_time_us_canada" src="UTC-07:00 Mountain Time (US, Canada)" />
+  <string id="msg_tz_muscat" src="UTC+04:00 Muscat" />
+  <string id="msg_tz_newfoundland" src="UTC-03:30 Newfoundland" />
+  <string id="msg_tz_nicosia" src="UTC+02:00 Nicosia" />
+  <string id="msg_tz_noumea" src="UTC+11:00 Noumea" />
+  <string id="msg_tz_oslo" src="UTC+01:00 Oslo" />
+  <string id="msg_tz_pacific_time_us_canada" src="UTC-08:00 Pacific Time (US, Canada)" />
+  <string id="msg_tz_panama_city" src="UTC-05:00 Panama City" />
+  <string id="msg_tz_paris" src="UTC+01:00 Paris" />
+  <string id="msg_tz_perth" src="UTC+08:00 Perth" />
+  <string id="msg_tz_prague" src="UTC+01:00 Prag" />
+  <string id="msg_tz_puerto_rico" src="UTC-04:00 Puerto Rico" />
+  <string id="msg_tz_quito" src="UTC-05:00 Quito" />
+  <string id="msg_tz_reykjavik" src="UTC+00:00 Reykjavik" />
+  <string id="msg_tz_riga" src="UTC+02:00 Riga" />
+  <string id="msg_tz_rio_de_janeiro" src="UTC-03:00 Rio de Janeiro" />
+  <string id="msg_tz_riyadh" src="UTC+03:00 Riyadh" />
+  <string id="msg_tz_rome" src="UTC+01:00 Rom" />
+  <string id="msg_tz_san_jose" src="UTC-06:00 San Jose (Costa Rica)" />
+  <string id="msg_tz_san_marino" src="UTC+01:00 San Marino" />
+  <string id="msg_tz_santiago" src="UTC-04:00 Santiago" />
+  <string id="msg_tz_sao_paulo" src="UTC-03:00 Sao Paulo" />
+  <string id="msg_tz_sarajevo" src="UTC+01:00 Sarajevo" />
+  <string id="msg_tz_seoul" src="UTC+09:00 Seoul" />
+  <string id="msg_tz_singapore" src="UTC+08:00 Singapore" />
+  <string id="msg_tz_skopje" src="UTC+01:00 Skopje" />
+  <string id="msg_tz_sofia" src="UTC+02:00 Sofia" />
+  <string id="msg_tz_stockholm" src="UTC+01:00 Stockholm" />
+  <string id="msg_tz_suva" src="UTC+12:00 Suvu" />
+  <string id="msg_tz_sydney" src="UTC+10:00 Sydney" />
+  <string id="msg_tz_taipei" src="UTC+08:00 Taipei" />
+  <string id="msg_tz_tallinn" src="UTC+02:00 Tallinn" />
+  <string id="msg_tz_tashkent" src="UTC+05:00 Tasjkent" />
+  <string id="msg_tz_tbilisi" src="UTC+04:00 Tbilisi" />
+  <string id="msg_tz_tehran" src="UTC+03:30 Teheran" />
+  <string id="msg_tz_tijuana" src="UTC-08:00 Tijuana" />
+  <string id="msg_tz_tirana" src="UTC+01:00 Tirana" />
+  <string id="msg_tz_tokyo" src="UTC+09:00 Tokyo" />
+  <string id="msg_tz_tunis" src="UTC+01:00 Tunesien" />
+  <string id="msg_tz_vaduz" src="UTC+01:00 Vaduz" />
+  <string id="msg_tz_valletta" src="UTC+01:00 Valletta" />
+  <string id="msg_tz_vienna" src="UTC+01:00 Wien" />
+  <string id="msg_tz_vilnius" src="UTC+02:00 Vilnius" />
+  <string id="msg_tz_warsaw" src="UTC+01:00 Warszawa" />
+  <string id="msg_tz_wellington" src="UTC+12:00 Wellington" />
+  <string id="msg_tz_windhoek" src="UTC+01:00 Windhoek" />
+  <string id="msg_tz_yerevan" src="UTC+04:00 Yerevan" />
+  <string id="msg_tz_zagreb" src="UTC+01:00 Zagreb" />
+  <string id="msg_ymd" src="ÅÅÅÅ/MM/DD" />
+</stringset>

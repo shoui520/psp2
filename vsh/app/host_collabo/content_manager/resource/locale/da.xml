@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x6C83B943" src="Du er logget ind på PlayStation™Network på PS3™-systemet ved hjælp af følgende konto." />
+  <string id="msg_applications" src="Programmer" />
+  <string id="msg_auto_upload" src="Automatisk upload af gemte data" />
+  <string id="msg_auto_upload_info" src="Det opdaterede gemte data overføres automatisk til online lageret én gang om dagen. Hvis der er programmer i brug, når systemet er forbundet til online lageret, vil det måske ikke være muligt at uploade det gemte data.&#xA;For at bruge denne funktion skal du gå til hjemmeskærm og vælge [Indstillinger] &gt; [PlayStation™Network] &gt; [Automatiske opdateringsindstillinger] og derefter aktivere [Upload gemte data til online lager]." />
+  <string id="msg_backing_up" src="Sikkerhedskopierer...&#xA;Sluk ikke for systemet, og fjern ikke USB-kablet eller hukommelseskortet under sikkerhedskopieringen." />
+  <string id="0x536ED3E9" src="Sikkerhedskopierer...&#xA;Sluk ikke for systemet eller fjern ikke hukommelseskortet under sikkerhedskopiering. Sørg også for at systemet ikke afbrydes fra netværket." />
+  <string id="msg_backup" src="Sikkerhedskopier" />
+  <string id="0x8EA41287" src="Sikkerhedskopiering udført." />
+  <string id="0x5985F47A" src="Sikkerhedskopiering udført.&#xA;Visse filer er defekte og kunne ikke sikkerhedskopieres." />
+  <string id="msg_backup_conf" src="Ønsker du at sikkerhedskopiere dataene, der er gemt på hukommelseskortet og i dette systems systemlager, til den tilsluttede enhed?" />
+  <string id="0x44106B8B" src="Kan ikke gemme flere sikkerhedskopier.&#xA;Systemet vil overskrive følgende fil.&#xA;Ønsker du at fortsætte?" />
+  <string id="msg_backup_utility" src="Redskab til sikkerhedskopiering" />
+  <string id="0xAEC7C430" src="Sikkerhedskopierer dataene, der er gemt på hukommelseskortet og i systemets systemlager, til den tilsluttede enhed. Hvis du gendanner sikkerhedskopien på et andet PS Vita-system eller PS TV-system, kan brugen af visse funktioner være begrænset. Se i brugervejledningen for at få flere oplysninger." />
+  <string id="msg_bg_copy_change_connecting_device" src="Hvis du udskifter den tilsluttede enhed, vil kopifunktioner, som ikke er færdige, blive annulleret.&#xA;Ønsker du at fortsætte?" />
+  <string id="0xC18A4F19" src="Gendannelse udført." />
+  <string id="0xF0A5B781" src="Ønsker du at gendanne sikkerhedskopien?&#xA;Hvis du gendanner sikkerhedskopien, bliver hukommelseskortet og systemets systemlager formateret, og alle data, såsom gemte data, bliver overskrevet.&#xA;&#xA;Efter du er begyndt at gendanne, er der ingen vej tilbage. Sluk ikke for systemet, og fjern ikke USB-kablet eller hukommelseskortet under gendannelsen. Dette kan forårsage skade på systemet." />
+  <string id="0x659237E2" src="Vælg sikkerhedskopien, der skal gendannes." />
+  <string id="0xE5D08DD7" src="Ønsker du at gendanne sikkerhedskopien?&#xA;Hvis du gendanner sikkerhedskopien, bliver hukommelseskortet og systemets systemlager formateret, og alle data, såsom gemte data, bliver overskrevet.&#xA;&#xA;Efter du er begyndt at gendanne, er der ingen vej tilbage. Sluk ikke for systemet og fjern ikke hukommelseskortet under gendannelsen. Sørg også for at systemet ikke afbrydes fra netværket. Dette kan forårsage skade på systemet." />
+  <string id="0xD0873A61" src="Gendanner...&#xA;Sluk ikke for systemet, og fjern ikke USB-kablet eller hukommelseskortet under gendannelsen." />
+  <string id="0xAAE791B5" src="Gendanner...&#xA;Sluk ikke for systemet og fjern ikke hukommelseskortet under gendannelsen. Sørg også for at systemet ikke afbrydes fra netværket." />
+  <string id="0x9F0E1923" src="Ønsker du at afbryde sikkerhedskopieringen?" />
+  <string id="0x699CB777" src="Ønsker du at afbryde gendannelsen?" />
+  <string id="msg_change_vb" src="Skift" />
+  <string id="msg_clear_all" src="Ryd alle" />
+  <string id="msg_close_applications_conf" src="Systemet vil lukke alle programmer, der er i brug.&#xA;Ønsker du at fortsætte?" />
+  <string id="msg_connect_pc" src="Forbind til en PC" />
+  <string id="msg_connect_ps3" src="Forbind til et PS3™-system" />
+  <string id="msg_connect_system_ps3_usb" src="Forbind systemet til et PS3™-system ved hjælp af et USB-kabel." />
+  <string id="msg_connected_device" src="Forbundet enhed" />
+  <string id="msg_content_manager" src="Indholdsadministrator" />
+  <string id="msg_copy_content" src="Kopiér indhold" />
+  <string id="0x30BF6EE7" src="Overfør indhold, såsom programmer eller gemte data ved at forbinde systemet til en anden enhed. Du kan også sikkerhedskopiere data, som er gemt på hukommelseskortet og i systemlageret." />
+  <string id="msg_copy_saved_data" src="Kopiér gemte data" />
+  <string id="0xA988949E" src="Ønsker du at slette sikkerhedskopien?" />
+  <string id="msg_delete_backup_files" src="Slet sikkerhedskopier" />
+  <string id="0xD3390D86" src="De valgte sikkerhedskopier vil blive slettet." />
+  <string id="0x42BB2495" src="Ledig plads på enheden" />
+  <string id="msg_email" src="E-mail" />
+  <string id="0xCA5D7A4B" src="Kunne ikke sikkerhedskopiere dataene." />
+  <string id="0x1757778A" src="Kunne ikke sikkerhedskopiere dataene.&#xA;Der er en begrænsning på størrelsen af de filer, der kan gemmes på det forbundne lagringsmedie." />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="Batteriniveauet er lavt.&#xA;Det anbefales, at du forbinder AC adapteren og oplader batteriet, før du foretager denne handling." />
+  <string id="0xA10A32B5" src="Could not connect to the nasne™ system." />
+  <string id="0x8ACFBFAA" src="Could not connect to the nasne™ system.&#xA;The database for this system is being created on the nasne™ system." />
+  <string id="0x4C221479" src="Kunne ikke oprette forbindelse til PC'ens lagringsmedie." />
+  <string id="msg_error_content_manager_connect_pc_internet" src="Du sal forbinde PC'en med internettet for at bruge Indholdsadministrator." />
+  <string id="msg_error_content_manager_connect_ps3_internet" src="Du skal forbinde PS3™-systemet med internettet for at bruge Indholdsadministrator." />
+  <string id="msg_error_copy_file_readonly" src="Denne mappe er skrivebeskyttet." />
+  <string id="msg_error_delete_some_backup_files" src="Kunne ikke slette visse sikkerhedskopier." />
+  <string id="msg_error_history" src="Fejlhistorik" />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="0x5197ACEA" src="Du skal bruge et hukommelseskort for at bruge dette program." />
+  <string id="0x7398FC27" src="Adgangskoden er ikke korrekt." />
+  <string id="msg_error_pc_full" src="Der er ikke nok ledig plads på PC'en." />
+  <string id="msg_error_ps3_full" src="Der er ikke nok ledig plads på PS3™-systemet." />
+  <string id="0x77F8EA0D" src="Kunne ikke gendanne sikkerhedskopien." />
+  <string id="0x2573F4EE" src="Filstørrelse" />
+  <string id="msg_free_space" src="Ledig plads" />
+  <string id="0xF9149E84" src="Administrér indhold på hukommelseskort" />
+  <string id="0xA7D9E261" src="Kontrollér mængden af ledig plads på hukommelseskortet og slet unødvendigt indhold, såsom programmer eller gemte data." />
+  <string id="msg_mc_full" src="Der er ikke nok ledig plads på hukommelseskortet." />
+  <string id="msg_minutes_left_variable" src="%1 minutter tilbage" />
+  <string id="msg_music" src="Musik" />
+  <string id="msg_name" src="Navn" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="0x99118D6F" src="nasne™ System → This System" />
+  <string id="msg_next" src="Næste" />
+  <string id="0x7621820D" src="Der er ingen sikkerhedskopierede filer." />
+  <string id="msg_online_storage" src="Online lager" />
+  <string id="msg_other" src="Andet" />
+  <string id="msg_pc" src="PC" />
+  <string id="0x3AB23104" src="PC → dette system" />
+  <string id="msg_photo" src="Foto" />
+  <string id="0x75BC4D56" src="PS Vita-system" />
+  <string id="0x7A7A76A2" src="PS TV-system" />
+  <string id="msg_playstation" src="PlayStation®" />
+  <string id="msg_ps3" src="PS3™-system" />
+  <string id="msg_ps3_signed_out_psn" src="Du er blevet logget ud fra PlayStation™Network på PS3™-systemet." />
+  <string id="0xD1B68A06" src="PS3™-system → dette system" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psp_other" src="PSP™/andet" />
+  <string id="msg_psvita" src="PS Vita" />
+  <string id="0x9789C77D" src="電子書籍データ" />
+  <string id="msg_restart_system" src="Systemet genstartes." />
+  <string id="msg_restore" src="Gendan" />
+  <string id="0xE1B8E5D3" src="Systemet blev gendannet fra sikkerhedskopidataene, men noget af indholdet for de følgende programmer er måske ikke blevet gendannet." />
+  <string id="msg_saveddata" src="Gemte data" />
+  <string id="msg_seconds_left_variable" src="%1 sekunder tilbage" />
+  <string id="0x093BE117" src="Vælg gemte data" />
+  <string id="msg_signin_id" src="Log ind-ID" />
+  <string id="msg_size" src="Størrelse" />
+  <string id="msg_store_video" src="Video" />
+  <string id="0x7D7F3541" src="This System → nasne™ System" />
+  <string id="0x4BD8435A" src="Dette system → PC" />
+  <string id="0x0AD0C22F" src="Dette system → PS3™-system" />
+  <string id="0x75CA6EFC" src="Systembrug" />
+  <string id="0xE809CC07" src="Downloadbrug" />
+  <string id="msg_theme" src="Tema" />
+  <string id="0x00940C25" src="テレビ録画保存領域" />
+  <string id="0xE1E984D7" src="Der er trophy-informationer, som ikke er blevet gemt på serveren. Trophy-informationer kan ikke sikkerhedskopieres.&#xA;Det anbefales, at du synkroniserer dine trophy-informationer med serveren i [Trophies]." />
+  <string id="0x590737FF" src="Update the system software of the nasne™ system." />
+  <string id="0x721C5EFE" src="For at benytte denne funktion, skal du gå til [Indstillinger] &gt; [PlayStation™Network] &gt; [Automatiske opdateringsindstillinger] på hjemmeskærmen og derefter aktivere [Upload gemte data til online lager]." />
+</stringset>

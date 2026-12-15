@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xD2344581" src="アクティビティーは、PlayStation®製品であなたがしたこと(ゲームでのステージのクリアやトロフィーの獲得、商品の購入など)の記録です。" />
+  <string id="msg_anyone" src="誰にでも" />
+  <string id="msg_do_not_share2" src="公開しない" />
+  <string id="0x7BDF597D" src="(Eメールアドレス)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xE788934E" src="サインインするには、あなたの情報の公開範囲を設定してください。" />
+  <string id="msg_friends_of_friends" src="フレンドのフレンドまで" />
+  <string id="msg_friends_only" src="フレンドまで" />
+  <string id="msg_privacy_settings" src="プライバシー設定" />
+  <string id="0xE2847E60" src="サインイン情報を入力する" />
+  <string id="msg_share_activities" src="アクティビティーを公開する" />
+  <string id="msg_share_friends_list" src="フレンドリストを公開する" />
+  <string id="msg_signin_id" src="サインインID" />
+  <string id="msg_signin_psn" src="PlayStation™Networkにサインインする" />
+</stringset>

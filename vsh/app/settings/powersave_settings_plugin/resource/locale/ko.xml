@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_after_1hour" src="1 시간 후" />
+  <string id="msg_after_2hours" src="2 시간 후" />
+  <string id="msg_after_3hours" src="3 시간 후" />
+  <string id="msg_after_4hours" src="4 시간 후" />
+  <string id="0x8CDE6F08" src="1 분 후" />
+  <string id="0x190A08AC" src="%1 분 후" />
+  <string id="msg_enter_standby_mode_automatically" src="대기 모드로 자동 전환하기" />
+  <string id="msg_off" src="끄기" />
+  <string id="msg_power_saving_settings" src="절전 모드 설정" />
+  <string id="msg_turn_off_wireless_controller_automatically" src="자동으로 무선 컨트롤러의 전원 끄기" />
+  <string id="msg_wifi_power_save_mode" src="Wi-Fi를 절전 모드로 사용하기" />
+</stringset>

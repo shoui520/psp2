@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Принимать" />
+  <string id="0x3887A5A3" src="Исправить адрес электронной почты" />
+  <string id="0x976C1117" src="Адрес электронной почты можно исправить, выполнив следующие действия." />
+  <string id="0xC0B25283" src="Посетите указанный веб-сайт с компьютера." />
+  <string id="0xB956EA1F" src="Войдите в сеть под именем &quot;%1&quot;." />
+  <string id="msg_date_of_birth" src="Дата рождения" />
+  <string id="msg_dd" src="ДД" />
+  <string id="0x7BDF597D" src="(Адрес электронной почты)" />
+  <string id="0xB459CB1F" src="myname@example.com" />
+  <string id="0xCFEF0105" src="Сообщение отправлено на адрес электронной почты &quot;%1&quot;.&#xA;Следуйте инструкциям в сообщении, чтобы изменить пароль с помощью компьютера." />
+  <string id="0x4CC124E8" src="Если этот адрес электронной почты недействителен, то отмените данную операцию." />
+  <string id="0xAFA4C918" src="В таком случае получите действительный адрес электронной почты и обратитесь за помощью в службу технической поддержки." />
+  <string id="0x128E2B03" src="" />
+  <string id="0x353BC01D" src="Сообщение отправлено на адрес электронной почты &quot;%1&quot;.&#xA;Выполните приведенные в сообщении инструкции для завершения процесса." />
+  <string id="0x0966AF96" src="На следующий адрес электронной почты будет отправлено сообщение от PlayStation™Network.&#xA;Следуйте инструкциям в сообщении, чтобы изменить пароль с помощью компьютера." />
+  <string id="0x21FE7D2C" src="Введите пароль и убедитесь, что он соответствует следующим условиям." />
+  <string id="msg_error_cannot_use_information" src="Использование указанных данных невозможно." />
+  <string id="0x3ACC69B1" src="Адрес электронной почты еще не подтвержден. Сообщение отправлено на адрес электронной почты &quot;%1&quot;. Выполните приведенные в сообщении инструкции для завершения процесса." />
+  <string id="msg_error_invalid_character" src="Введен недопустимый символ." />
+  <string id="0x34055AB3" src="Условия обслуживания / Лицензионное соглашение и Политика конфиденциальности изменились.&#xA;Для входа в сеть необходимо повторно принять Условия обслуживания / Лицензионное соглашение и Политику конфиденциальности." />
+  <string id="0x1AB1F233" src="С вашей учетной записью (дополнительной учетной записью) нельзя выполнять эту операцию. Вы должны попросить владельца соответствующей основной учетной записи выполнить эту операцию.&#xA;&#xA;＜Примечание для родителя или опекуна＞&#xA;Если вам неизвестен пароль дополнительной учетной записи, то войдите в основную учетную запись из системы PS3™ или со следующего веб-сайта с помощью компьютера, а затем сбросьте пароль дополнительной учетной записи.&#xA;https://store.playstation.com/login.gvm" />
+  <string id="msg_error_wrong_email_address" src="Идентификатор входа в сеть (адрес электронной почты) недействителен." />
+  <string id="0xF3A620DD" src="http://account.sonyentertainmentnetwork.com/psn" />
+  <string id="msg_language" src="Язык" />
+  <string id="msg_mm" src="ММ" />
+  <string id="0x44BA1BEF" src="Если не принять условия обслуживания / лицензионное соглашение и политику конфиденциальности, то использовать сеть PlayStation™Network будет невозможно.&#xA;&#xA;Отменить регистрацию?" />
+  <string id="msg_next" src="Далее" />
+  <string id="msg_not_accept" src="Не принимать" />
+  <string id="msg_notices" src="＜Примечания＞" />
+  <string id="0x8F322688" src="При выборе [OK] на данном экране, будет отправлено сообщение электронной почты адресату &quot;%1&quot;.&#xA;Следуйте инструкциям в сообщении, чтобы изменить пароль с помощью компьютера." />
+  <string id="msg_password_reenter" src="Повторно введите пароль" />
+  <string id="msg_pw_notice1" src="Введите не менее восьми знаков." />
+  <string id="msg_pw_notice12_short" src="* Не менее восьми символов (обязательно присутствие цифр и букв)" />
+  <string id="msg_pw_notice2" src="Используйте как минимум одну букву и одну цифру." />
+  <string id="msg_pw_notice3" src="Не используйте одну и ту же букву (цифру) три или более раза подряд." />
+  <string id="msg_pw_notice4" src="Необходимо правильно ввести пароль два раза." />
+  <string id="msg_pw_notice5" src="При вводе учитывается регистр букв." />
+  <string id="msg_pw_notice6" src="Не используйте ваш идентификатор входа в сеть (адрес электронной почты) или сетевой идентификатор." />
+  <string id="msg_pw_notice7" src="Не используйте пароль, который уже использовался для других учетных записей и служб." />
+  <string id="0x9BF6DAD5" src="Новый пароль должен отличаться от предыдущего." />
+  <string id="msg_reenter_pw_conditions" src="Повторно введите пароль и убедитесь, что он соответствует следующим условиям:" />
+  <string id="msg_refresh_vb" src="Обновить" />
+  <string id="0x3D421641" src="Пароль изменен." />
+  <string id="msg_send_message_again" src="Отправить сообщение снова" />
+  <string id="msg_set_new_password" src="Задайте новый пароль." />
+  <string id="msg_signin_id" src="Идентификатор входа в сеть" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tosua_pp" src="Условия обслуживания и Лицензионное соглашение / Политика конфиденциальности" />
+  <string id="msg_yyyy" src="ГГГГ" />
+</stringset>

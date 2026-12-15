@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_enter_current_passcode" src="Enter your current passcode." />
+  <string id="0x9259FDD8" src="Enter the passcode for parental control." />
+  <string id="0xBAAA38F8" src="Enter the passcode to unlock the screen." />
+  <string id="msg_error_passcode_incorrect" src="The passcode is not correct." />
+  <string id="0xA07755BF" src="The passcode is not correct.&#xA;Enter it again.&#xA;(Times Left: %1)" />
+  <string id="0x4BA5296B" src="You cannot unlock the screen until a certain amount of time has passed.&#xA;Please try again later." />
+  <string id="msg_error_passcode_mismatch" src="The passcodes do not match." />
+  <string id="msg_reenter_new_passcode" src="Re-enter your new passcode." />
+  <string id="msg_reenter_passcode" src="Re-enter your passcode." />
+  <string id="msg_set_new_passcode" src="Set a new passcode." />
+  <string id="msg_set_pc_passcode" src="Set a passcode for parental control." />
+  <string id="msg_set_unlock_screen_passcode" src="Set a passcode to unlock the screen." />
+</stringset>

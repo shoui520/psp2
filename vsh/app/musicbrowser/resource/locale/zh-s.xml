@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_album_one" src="1张专辑" />
+  <string id="msg_albums" src="专辑" />
+  <string id="msg_albums_variable" src="%1张专辑" />
+  <string id="msg_all" src="全部" />
+  <string id="msg_artists" src="艺人" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="电池电量低。&#xA;请连接交流电源转接器。" />
+  <string id="msg_bg_copy_change_connecting_device" src="若变更连接中的设备，未完成的复制将被取消。&#xA;要继续吗？" />
+  <string id="msg_bg_copy_fail_copy_continue" src="现在无法在后台复制。" />
+  <string id="msg_bg_copy_file_playlist" src="保存位置若有类似的文件，会跳过文件的复制。若有相同名称的播放列表，也会跳过播放列表的复制。" />
+  <string id="msg_bg_copy_start" src="将在后台复制。" />
+  <string id="msg_cancel_copy_conf" src="要取消复制吗？" />
+  <string id="msg_cancel_delete_conf" src="要取消删除吗？" />
+  <string id="msg_cancel_vb" src="取消" />
+  <string id="msg_change_vb" src="变更" />
+  <string id="msg_clear_all" src="全部清除" />
+  <string id="msg_connect_ps3_pc" src="需连接PS3™或电脑。" />
+  <string id="msg_connect_ps3_pc_nasne" src="You must connect to a PS3™ system, a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_nasne_systemtv" src="You must connect to a nasne™ system or a PC." />
+  <string id="msg_connect_ps3_pc_systemtv" src="需连接电脑。" />
+  <string id="msg_connect_to_device" src="与设备连接" />
+  <string id="msg_copy_in_background" src="在后台复制" />
+  <string id="msg_copy_selected_content_items_mc_conf" src="将选择的内容复制至本主机的存储卡。" />
+  <string id="msg_copy_selected_content_items_nasne_conf" src="The selected content items will be copied to the nasne™ system." />
+  <string id="msg_copy_selected_content_items_pc_conf" src="将选择的内容复制至电脑。" />
+  <string id="msg_copy_selected_content_items_ps3_conf" src="将选择的内容复制至PS3™。" />
+  <string id="msg_copy_selected_playlists_mc_conf" src="将选择的播放列表复制至本主机的存储卡。" />
+  <string id="msg_copy_vb" src="复制" />
+  <string id="msg_copyright_protection_information_invalid" src="著作权保护信息不正确。" />
+  <string id="msg_corrupted_file" src="损坏的文件" />
+  <string id="msg_delete" src="删除" />
+  <string id="msg_delete_playlist_conf" src="将删除所选择的播放列表。" />
+  <string id="msg_delete_selected_items_conf" src="删除选择的内容项目。" />
+  <string id="msg_directbar" src="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#" />
+  <string id="msg_eq_heavy" src="重低音" />
+  <string id="msg_eq_jazz" src="爵士" />
+  <string id="msg_eq_pops" src="流行" />
+  <string id="msg_eq_unique" src="独特" />
+  <string id="msg_equalizer" src="均衡器" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_conf" src="电池电量低。&#xA;建议连接交流电源转接器充电后，再进行此项操作。" />
+  <string id="msg_error_battlevel_low_recommend_charge_battery_continue_conf" src="电池电量低。&#xA;建议连接交流电源转接器充电后，再进行此项操作。&#xA;要继续执行此项操作吗？" />
+  <string id="msg_error_connect_device" src="无法连接设备。" />
+  <string id="msg_error_connect_nasne_start_content_manager" src="Could not connect to the nasne™ system.&#xA;Check that you can connect to the nasne™ system using [内容管理] before you perform this operation." />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="无法与电脑连接。&#xA;请确认电脑中的内容管里助手是否已启动。&#xA;若内容管理助手已启动，通知区域上会显示图标。" />
+  <string id="msg_error_connect_pc_start_content_manager" src="无法连接电脑。&#xA;执行此项操作前，请进入[内容管理]确认是否可与电脑连接。" />
+  <string id="msg_error_connect_ps3_start_content_manager" src="无法连接PS3™。&#xA;执行此项操作前，请进入[内容管理]确认是否可与PS3™连接。" />
+  <string id="msg_error_copy_content_prohibited" src="无法复制此内容。" />
+  <string id="msg_error_copy_content_readonly" src="此为只读内容。" />
+  <string id="msg_error_copy_file_readonly" src="此为只读文件夹。" />
+  <string id="msg_error_copy_select_variable_content_items" src="一次最多仅能选择%1项内容。" />
+  <string id="msg_error_copy_select_variable_playlists" src="一次最多仅能选择%1个播放列表。" />
+  <string id="msg_error_copy_some_content_items" src="无法复制部分内容。" />
+  <string id="msg_error_copy_some_content_items_prohibited" src="无法复制部分内容。" />
+  <string id="msg_error_copy_some_playlists" src="无法复制部分播放列表。" />
+  <string id="msg_error_database_corrupted_restart_system_guide" src="数据库已损坏。&#xA;请重新启动本主机。" />
+  <string id="msg_error_db_over" src="无法复制。&#xA;已超过[%1]内可保存的内容数量上限。" />
+  <string id="msg_error_delete_some_content_items" src="无法删除部分内容项目。" />
+  <string id="msg_error_delete_some_playlists" src="无法删除部分播放列表。" />
+  <string id="msg_error_file_corrupted" src="文件已损坏。" />
+  <string id="msg_error_max_number_content_items_over" src="无法复制。&#xA;已超过可保存的播放列表数量上限。" />
+  <string id="msg_error_nasne_disconnected" src="The nasne™ system has been disconnected." />
+  <string id="msg_error_nasne_full" src="There is not enough free space on the nasne™ system." />
+  <string id="msg_error_nasne_full_variable_freespace" src="There is not enough free space on the nasne™ system.&#xA;At least %1 more space is needed." />
+  <string id="msg_error_no_mc" src="没有插入存储卡。" />
+  <string id="msg_error_no_mc_music" src="若要使用此应用程序，需准备存储卡。&#xA;用存储卡即可从PS3™或电脑输入歌曲。" />
+  <string id="msg_error_no_song_play" src="没有可以播放的歌曲。" />
+  <string id="msg_error_occurred" src="发生了错误。" />
+  <string id="msg_error_pc_disconnected" src="与电脑间的连接已断开。" />
+  <string id="msg_error_pc_full" src="电脑的空余容量不足。" />
+  <string id="msg_error_pc_full_variable_freespace" src="电脑的空余容量不足。&#xA;需要至少%1以上的空余容量。" />
+  <string id="msg_error_pc_storage_media_disconnected" src="与电脑的存储设备间的连接已断开。" />
+  <string id="msg_error_play_mc_full_other_songs" src="存储卡没有足够的空余容量。&#xA;若要播放此歌曲，需准备%1以上的空余容量。&#xA;&#xA;但可能可以播放其它歌曲。" />
+  <string id="msg_error_play_song" src="无法播放此歌曲。" />
+  <string id="msg_error_play_song_close_party_application" src="若要播放歌曲，需先关闭[派对]应用程序。" />
+  <string id="msg_error_ps3_disconnected" src="与PS3™间的连接已断开。" />
+  <string id="msg_error_ps3_full" src="PS3™的空余容量不足。" />
+  <string id="msg_error_ps3_full_variable_freespace" src="PS3™的空余容量不足。&#xA;需要至少%1以上的空余容量。" />
+  <string id="msg_error_select_content_eligibility" src="无法选择此内容。" />
+  <string id="msg_error_this_operation_not_available_currently" src="暂时无法进行此项操作。" />
+  <string id="msg_error_unsupported_file" src="这是本主机不支持的文件。" />
+  <string id="msg_frequently_played" src="最常播放的歌曲" />
+  <string id="msg_genres" src="类型" />
+  <string id="0x0FCB3AA2" src="包含文件夹内的播放列表" />
+  <string id="msg_mc_full" src="存储卡没有足够的空余容量。" />
+  <string id="msg_mc_full_variable_freespace" src="存储卡没有足够的空余容量。&#xA;需要至少%1以上的空余容量。" />
+  <string id="msg_minutes_left_variable" src="剩余 %1分钟" />
+  <string id="msg_music" src="音乐" />
+  <string id="msg_nasne" src="nasne™ System" />
+  <string id="msg_no_content_content_manager_guide" src="可使用[内容管理]从PS3™或电脑复制内容。" />
+  <string id="msg_no_content_content_manager_guide_systemtv" src="通过[内容管理]可从电脑复制内容。" />
+  <string id="msg_no_matching_results" src="没有匹配的结果。" />
+  <string id="msg_no_playlists" src="没有播放列表。" />
+  <string id="msg_no_song" src="没有歌曲。" />
+  <string id="msg_no_song_available" src="没有歌曲。" />
+  <string id="msg_off" src="关" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_result" src="1个结果" />
+  <string id="msg_pc" src="电脑" />
+  <string id="msg_playlist_same_name" src="已有同名的播放列表存在。" />
+  <string id="msg_playlists" src="播放列表" />
+  <string id="msg_ps3" src="PS3™" />
+  <string id="msg_ps3_category_music" src="音乐" />
+  <string id="msg_rebuilding_database_do_not_power_off" src="正在重新构筑数据库…&#xA;请勿关闭主机电源。" />
+  <string id="msg_recently_added" src="最近增加的歌曲" />
+  <string id="msg_recently_played" src="最近播放的歌曲" />
+  <string id="msg_refresh_vb" src="刷新" />
+  <string id="msg_repeat" src="重复播放" />
+  <string id="msg_same_file_exists" src="找到类似文件。" />
+  <string id="msg_seconds_left_variable" src="剩余 %1秒" />
+  <string id="msg_select_all" src="全部选择" />
+  <string id="msg_shuffle" src="随机播放" />
+  <string id="msg_shuffle_play_all" src="随机播放（全部）" />
+  <string id="msg_song_one" src="1首歌曲" />
+  <string id="msg_songs" src="歌曲" />
+  <string id="msg_songs_variable" src="%1首歌曲" />
+  <string id="msg_start_content_manager" src="启动[内容管理]" />
+  <string id="msg_unknown" src="不明" />
+  <string id="msg_unsupported_file" src="不支持的文件" />
+  <string id="msg_variable_results" src="%1个结果" />
+  <string id="msg_various_artists" src="数名艺人" />
+  <string id="msg_volume_adjustment" src="音量调整" />
+  <string id="msg_wait" src="请稍等…" />
+</stringset>

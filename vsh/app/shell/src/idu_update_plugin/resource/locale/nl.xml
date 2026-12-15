@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_copying_updatefile" src="Bezig met kopiëren...&#xA;Nadat het kopiëren is voltooid, wordt dit systeem automatisch opnieuw gestart en wordt de nieuwe systeemsoftware geïnstalleerd." />
+  <string id="msg_downloading_updatefile" src="Bezig met downloaden...&#xA;Nadat het downloaden is voltooid, wordt dit systeem automatisch opnieuw gestart en wordt de nieuwe systeemsoftware geïnstalleerd." />
+  <string id="msg_minutes_left_variable" src="%1 minuten resterend" />
+  <string id="msg_seconds_left_variable" src="%1 seconden resterend" />
+  <string id="msg_system_update" src="Systeemupdate" />
+  <string id="msg_wait" src="Een ogenblik geduld..." />
+</stringset>

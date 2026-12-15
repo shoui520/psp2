@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Ajuda" />
+  <string id="msg_near_check_mark" src="Sinal de marcação" />
+  <string id="0xF94F303E" src="Ponto de &quot;!&quot;" />
+  <string id="0x3F4EEDC6" src="Quadro de Amigos" />
+  <string id="msg_near_game_icon" src="Ícone do jogo" />
+  <string id="msg_near_heart_mark" src="Sinal de coração" />
+  <string id="0x94F8FAC5" src="Exibido ao lado dos jogos que você possui." />
+  <string id="0x8E508330" src="Exibido ao lado dos jogos que você descobriu pela primeira vez." />
+  <string id="0xDD88C089" src="Um quadro que mostra quais jogos seus amigos estão jogando." />
+  <string id="0x79CB3FA4" src="Toque para exibir a tela Voz dos Jogadores." />
+  <string id="0x6191C5C1" src="Exibido ao lado dos jogos com classificação de emoção alta." />
+  <string id="0xFEA5A8E2" src="Um quadro que mostra quais jogos estão sendo jogados nas localizações exibidas na tela Radar do passeando." />
+  <string id="0xD858E0CD" src="Toque para ver uma lista de amigos que estão atualmente jogando esse jogo." />
+  <string id="0xA7536C22" src="Um quadro que mostra quais jogos estão sendo jogados nas localizações que você visitou." />
+  <string id="0x41997C70" src="Toque para classificar os jogos de acordo com a classificação de emoção." />
+  <string id="0x8184DBD5" src="Toque para classificar os jogos de acordo com o número de pessoas que estão jogando ele." />
+  <string id="0x2E76C2BC" src="Toque para classificar de acordo com o número de amigos jogando." />
+  <string id="0x4E1BE289" src="Exibido ao lado dos jogos cujo número de jogadores aumentou muito." />
+  <string id="0x3F408157" src="Exibido ao lado dos jogos que subiram na classificação." />
+  <string id="0x0F0966E7" src="Amigos jogando" />
+  <string id="msg_near_sort_by_buzz_rating" src="Classificar por classificação de emoção" />
+  <string id="0xB600331C" src="Classificar por popularidade" />
+  <string id="0xA8555522" src="Classificar por número de amigos jogando" />
+  <string id="0x7DED3C32" src="Quadro Local" />
+  <string id="0x23E569EF" src="Quadro do Passeando" />
+  <string id="0x243F4F8D" src="Sinal para cima" />
+</stringset>

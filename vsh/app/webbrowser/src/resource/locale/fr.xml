@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_bookmark" src="Ajouter signet" />
+  <string id="msg_address" src="Adresse" />
+  <string id="0xEDE61DC4" src="Touchez ici pour saisir une adresse" />
+  <string id="0x1E9EDA3C" src="Sélectionnez ici pour saisir une adresse" />
+  <string id="msg_allow_cookie" src="Autoriser les cookies" />
+  <string id="msg_back" src="Précédent" />
+  <string id="msg_bookmarks" src="Signets" />
+  <string id="0x87001029" src="Fermer toutes les fenêtres" />
+  <string id="0xA012D3A5" src="Toutes les fenêtres vont être fermées." />
+  <string id="msg_clear_cache" src="Vider le cache" />
+  <string id="msg_clear_cache_conf" src="La mémoire du cache sera effacée." />
+  <string id="msg_clear_history" src="Effacer l'historique" />
+  <string id="msg_clear_history_conf" src="L'historique va être effacé." />
+  <string id="msg_clear_search_history" src="Effacer l'historique des recherches" />
+  <string id="msg_clear_search_history_conf" src="L'historique des recherches sera effacé." />
+  <string id="0xE575FEFD" src="Continuer" />
+  <string id="msg_create_folder" src="Créer dossier" />
+  <string id="0x548E79E8" src="Les signets sélectionnés vont être supprimés." />
+  <string id="msg_delete_cookies" src="Supprimer les cookies" />
+  <string id="msg_delete_cookies_conf" src="Tous les cookies seront supprimés." />
+  <string id="msg_edit_vb" src="Modifier" />
+  <string id="msg_enable_flash_player" src="Activer Flash® Player" />
+  <string id="msg_enable_javascript" src="Activer JavaScript" />
+  <string id="0x49A4C525" src="Impossible d'ajouter d'autres signets." />
+  <string id="0x9C88E2D7" src="L'historique n'a pas pu être effacé." />
+  <string id="0x1FB564E1" src="Impossible de créer plus de dossiers." />
+  <string id="0x70D19287" src="Certains signets n'ont pas pu être supprimés." />
+  <string id="msg_error_display_page" src="L'affichage de la page a échoué." />
+  <string id="0x526227F6" src="L'affichage de la page a échoué.&#xA;Pour afficher la page, essayez de fermer l'application suivante." />
+  <string id="msg_error_save" src="La sauvegarde a échoué." />
+  <string id="msg_history" src="Historique" />
+  <string id="msg_location" src="Emplacement" />
+  <string id="msg_name" src="Nom" />
+  <string id="0x46D592C4" src="Si vous fermez, puis relancez cette application, le paramètre sera modifié." />
+  <string id="0xB8AD56AB" src="Aucun signet." />
+  <string id="msg_no_history" src="Aucun historique." />
+  <string id="msg_open_in_new_window" src="Ouvrir dans une nouvelle fenêtre" />
+  <string id="msg_open_vb" src="Ouvrir" />
+  <string id="msg_pc_security" src="Sécurité" />
+  <string id="msg_save_image" src="Sauvegarder l'image" />
+  <string id="msg_search" src="Recherche" />
+  <string id="0x463731D1" src="En cours" />
+  <string id="msg_settings" src="Paramètres" />
+  <string id="msg_share_on_twitter" src="Partager sur Twitter" />
+  <string id="msg_sort" src="Trier" />
+  <string id="msg_start_vb" src="Démarrer" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_use_pointer" src="Utiliser le pointeur" />
+  <string id="0xB4A12CEE" src="Si vous appuyez sur la touche L ou R tout en touchant l'écran, un pointeur s'affiche sous votre doigt. Lorsque vous relevez votre doigt de l'écran, l'emplacement sous le pointeur est sélectionné." />
+  <string id="msg_use_rear_touch_pad" src="Utiliser le pavé tactile arrière" />
+  <string id="msg_window" src="Fenêtre" />
+</stringset>

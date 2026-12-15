@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xF61D18D6" src="Acceptera det här spelmeddelandet" />
+  <string id="msg_add_to" src="Lägg till mottagare" />
+  <string id="msg_add_vb" src="Lägg till" />
+  <string id="msg_already_used" src="Redan använd" />
+  <string id="msg_asterisk" src="*" />
+  <string id="msg_delete_draft_message_conf" src="Meddelandet du skapar kommer att raderas.&#xA;Vill du fortsätta?" />
+  <string id="0x415CD0EE" src="Skickat från ett PS3™-system." />
+  <string id="msg_edit_vb" src="Redigera" />
+  <string id="msg_enter_onlineid" src="Ange online-ID:t." />
+  <string id="0xB84276B7" src="Kan inte lägga till en blockerad spelare som mottagare." />
+  <string id="msg_error_display_message_size_over" src="Kan inte visa all information.&#xA;Meddelandet är för stort." />
+  <string id="msg_error_low_system_memory" src="Systemets arbetsminne är lågt." />
+  <string id="msg_error_message_attachment_number_over" src="Du kan bifoga högst %1 filer i ett meddelande." />
+  <string id="msg_error_message_file_deleted" src="Filen du försöker skicka har raderats." />
+  <string id="msg_error_message_file_size_over" src="Den bifogade filen är för stor." />
+  <string id="msg_error_message_wrong_online_id" src="Följande online-ID är inte registrerat.&#xA;Kontrollera att du har angivit rätt online-ID." />
+  <string id="msg_error_refresh_failed" src="Kunde inte uppdatera." />
+  <string id="msg_error_send_message" src="Kunde inte skicka meddelandet." />
+  <string id="msg_error_send_message_sent_full" src="Kunde inte skicka meddelandet.&#xA;Din [Skickat]-mapp är full." />
+  <string id="msg_error_send_message_size_over" src="Meddelandet är för stort." />
+  <string id="0xF98E171F" src="Filen är inte kompatibel med den här applikationen." />
+  <string id="msg_expire_variable" src="Utlöper %1" />
+  <string id="msg_friends" src="Vänner" />
+  <string id="msg_from" src="Från" />
+  <string id="msg_invalid_this_file" src="Det här objektet är inte längre tillgängligt." />
+  <string id="0x8B86CCB8" src="Anslut till den här spelsessionen" />
+  <string id="msg_messages" src="Meddelanden" />
+  <string id="msg_no_destination_address" src="Lägg till de spelare du vill skicka meddelandet till." />
+  <string id="msg_online_id" src="Online-ID" />
+  <string id="msg_online_id_notice12" src="Ange mellan 3 och 16 tecken." />
+  <string id="msg_online_id_notice2" src="Du kan använda bokstäver, siffror, bindestreck (-) och understreck (_)." />
+  <string id="msg_online_id_notice3" src="Det första tecknet måste vara en bokstav." />
+  <string id="msg_party_party" src="Party" />
+  <string id="msg_reenter_online_id_conditions" src="Skriv in ditt online-ID på nytt och kontrollera att det uppfyller följande krav:" />
+  <string id="msg_shared_play_history" src="Delad spelhistorik" />
+  <string id="msg_to" src="Till" />
+  <string id="msg_updated" src="Uppdaterat" />
+</stringset>

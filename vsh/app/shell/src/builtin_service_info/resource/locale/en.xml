@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_application_update_file_download" src="Application Update File Download" />
+  <string id="msg_download_system_updatefile" src="Download Update File for System Software" />
+  <string id="msg_email" src="Email" />
+  <string id="msg_messages" src="Messages" />
+  <string id="msg_refresh_livearea" src="Refresh LiveArea™ Screen" />
+  <string id="msg_system_update" src="System Update" />
+  <string id="msg_update_online_status" src="Update Online Status for PlayStation™Network" />
+</stringset>

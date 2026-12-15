@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Godta" />
+  <string id="0x92D8479C" src="En ny versjon av programmet er tilgjengelig." />
+  <string id="msg_back" src="Tilbake" />
+  <string id="0x341316A3" src="Batterinivået er lavt.&#xA;Koble til AC-adapteren og vent deretter til at batteriet begynner å lade.&#xA;&#xA;Oppdateringen vil starte automatisk når ladingsnivået er høyt nok til å utføre oppdateringen." />
+  <string id="msg_cancel_update_conf" src="Vil du avbryte oppdateringen?" />
+  <string id="msg_cancel_update_conf_next_time" src="Vil du avbryte oppdateringen?&#xA;Hvis du avbryter, kommer systemet til å starte nedlastingen fra dette punktet neste gang du oppdaterer." />
+  <string id="msg_close_applications_conf" src="Systemet vil lukke alle programmer som er i bruk.&#xA;Vil du fortsette?" />
+  <string id="msg_connect_pc_internet" src="Koble PC-en til Internettet." />
+  <string id="0xBBBB4C20" src="Koble PS3™-systemet til Internettet." />
+  <string id="0xF596DFBC" src="Koble dette systemet til en PC ved bruk av en USB-kabel." />
+  <string id="msg_connect_system_ps3_usb" src="Koble dette systemet til et PS3™-system ved bruk av en USB-kabel." />
+  <string id="0xC3906886" src="Dette systemet er tilkoblet ved bruk av et mobilnettverk.&#xA;Hvis du skal laste ned store mengder innhold, anbefales det at du bruker Wi-Fi." />
+  <string id="msg_copying_updatefile" src="Kopierer...&#xA;Etter at kopieringen er fullført, vil dette systemet starte på nytt automatisk og deretter installere den nye systemprogramvaren." />
+  <string id="msg_detailed_information_sce_site" src="For flere detaljer, kan du gå til Sony Interactive Entertainment nettstedet for ditt område." />
+  <string id="msg_downloading_updatefile" src="Laster ned...&#xA;Etter at nedlastingen er fullført, vil dette systemet starte på nytt automatisk og deretter installere den nye systemprogramvaren." />
+  <string id="0xC7E36C83" src="Batterinivået er lavt.&#xA;Du må koble til et AC-adapter og lade batteriet før du utfører oppdateringen." />
+  <string id="0x33045A31" src="En fil på PS Vita-kortet er korrupt." />
+  <string id="0x97F5C722" src="Får ikke tilgang til PS Vita-kortet." />
+  <string id="0xF1032ABE" src="PS Vita-kortet er ikke satt inn riktig.&#xA;Sett inn PS Vita-kortet på nytt." />
+  <string id="0x45CEF25C" src="Det er ikke satt inn noe PS Vita-kort." />
+  <string id="0xACC0CCC8" src="Installer følgende program på PC-en." />
+  <string id="msg_error_update_failed" src="Kunne ikke fullføre oppdateringen." />
+  <string id="msg_error_update_failed_try_again" src="Kunne ikke fullføre oppdateringen.&#xA;Dette systemet kommer til å starte automatisk og prøve å oppdatere på nytt." />
+  <string id="msg_error_updatefile_wrong_region" src="Denne systemprogramvaren kan ikke brukes med dette systemet." />
+  <string id="msg_firmware_update" src="Fastvareoppdatering" />
+  <string id="0x96F41016" src="PS Vita-kortet er fjernet." />
+  <string id="msg_minutes_left_variable" src="%1 minutter gjenstår" />
+  <string id="0x1B35862A" src="Hvis du ikke godtar brukeravtalen, kan du ikke utføre denne oppdateringen.&#xA;Vil du avbryte oppdateringen?" />
+  <string id="msg_new_updatefile_found" src="En ny versjon av systemprogramvaren er tilgjengelig." />
+  <string id="msg_next" src="Neste" />
+  <string id="msg_not_accept" src="Ikke godta" />
+  <string id="0x39497B68" src="Et PS Vita-kort som inneholder oppdateringsfilen av versjon %1 eller senere er nødvendig." />
+  <string id="msg_seconds_left_variable" src="%1 sekunder gjenstår" />
+  <string id="msg_system_update" src="Systemoppdatering" />
+  <string id="0x435B898B" src="Cannot find the file." />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_internet" src="Update Using Internet" />
+  <string id="msg_tool_update_using_mtp" src="Update Using MTP" />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="Vil du oppdatere systemprogramvaren?&#xA;&#xA;Ikke slå av systemet under installasjonen. Det kan føre til at systemet blir skadet.&#xA;Når oppdateringen har startet, kan du ikke gå tilbake til en tidligere versjon av systemets programvare." />
+  <string id="msg_update_gc" src="Oppdater fra PS Vita-kort" />
+  <string id="msg_update_later_ver" src="Den siste versjonen av systemprogramvare er allerede installert." />
+  <string id="msg_update_latest_ver" src="Den siste versjonen av systemprogramvare er allerede installert." />
+  <string id="0xF68F828D" src="Vil du oppdatere fastvaren for mobilnettverket?" />
+  <string id="0x22CE828A" src="Laster ned...&#xA;Etter at nedlastingen er fullført, vil dette systemet starte på nytt automatisk og deretter installere den nye fastvaren." />
+  <string id="msg_update_new_features" src="Nye funksjoner i versjon %1" />
+  <string id="msg_update_pc" src="Oppdater ved å koble til en PC" />
+  <string id="msg_update_pc_info2" src="Oppdater via Internett ved å koble dette systemet til en PC med en USB-kabel og bruke PC-ens nettverkstilkobling.&#xA;&#xA;Først må du installere følgende program på PC-en.&#xA;Innholdsadministrator-assistent" />
+  <string id="msg_update_ps3" src="Oppdater ved å koble til et PS3™-system" />
+  <string id="msg_update_ps3_info2" src="Oppdater via Internett ved å koble dette systemet til et PS3™-system med en USB-kabel og bruke PS3™-systemets nettverksfunksjon." />
+  <string id="msg_update_updating_auto_restart" src="Installerer systemprogramvaren...&#xA;Ikke slå av dette systemet under installasjonen.&#xA;Etter at installasjonen er fullført, kommer dette systemet til å starte på nytt automatisk for å fullføre oppdateringen." />
+  <string id="msg_update_vb" src="Oppdater" />
+  <string id="msg_update_wifi" src="Oppdater ved bruk av Wi-Fi" />
+  <string id="msg_update_wifi_info" src="Oppdater via Internett ved bruk av dette systemets nettverksfunksjon (Wi-Fi)." />
+  <string id="msg_update_wifi_mn_info_jp" src="Oppdater via Internett ved bruk av dette systemets nettverksfunksjon (Wi-Fi/mobilnettverk)." />
+  <string id="msg_update_wifi_mn_jp" src="Oppdater ved bruk av Wi-Fi/mobilnettverk" />
+  <string id="0x1F1A3C4E" src="Følgende oppdateringsfil har blitt lastet ned.&#xA;Vil du oppdatere systemprogramvaren med denne oppdateringsfilen?" />
+  <string id="msg_version_variable" src="Versjon %1" />
+  <string id="msg_wifi_on_conf" src="Vil du slå på [Wi-Fi] for å bruke nettverksfunksjonene?" />
+</stringset>

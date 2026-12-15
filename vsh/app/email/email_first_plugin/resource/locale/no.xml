@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB03CB216" src="Sletter korrupt data i e-postprogramdatabasen..." />
+  <string id="msg_email" src="E-post" />
+  <string id="0x1889AD91" src="Formattering av e-postprogramdatabase fullført.&#xA;&#xA;Vil du slette kontaktlisten?" />
+  <string id="0x1A959A70" src="E-postprogramdatabasen er korrupt.&#xA;Vil du formatere databasen?" />
+  <string id="0x5197ACEA" src="Du må ha et minnekort for å bruke dette programmet." />
+  <string id="0x80E88F53" src="Formatere e-postprogramdatabase" />
+  <string id="0xC016CC1B" src="Formatterer e-postprogramdatabase...&#xA;Ikke fjern minnekortet eller slå av systemet." />
+  <string id="0xE27EAA78" src="Et minnekort i dette systemet inneholder en e-postprogramdatabase fra et annet PS Vita- eller PS TV-system.&#xA;Hvis du vil bruke [E-post] med dette minnekortet, må du formatere e-postprogramdatabasen på dette minnekortet.&#xA;Vil du formatere databasen?" />
+  <string id="0x10CBBDE6" src="Hvis du vil bruke [E-post] med dette minnekortet, må du formatere e-postprogramdatabasen som er lagret på minnekortet." />
+  <string id="msg_mc_full" src="Det er ikke nok ledig plass på minnekortet." />
+  <string id="msg_minutes_left_variable" src="%1 minutter gjenstår" />
+  <string id="0x9BBC0F9E" src="Databasen må gjenopprettes.&#xA;Det kan ta litt tid å gjenopprette databasen." />
+  <string id="0xF0D8EAA1" src="Lukk og start programmet på nytt." />
+  <string id="0x89C2D46C" src="Formater e-postprogramdatabasen." />
+  <string id="msg_seconds_left_variable" src="%1 sekunder gjenstår" />
+</stringset>

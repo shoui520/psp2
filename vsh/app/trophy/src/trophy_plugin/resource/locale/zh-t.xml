@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x1A84FF81" src="無法修復獎盃資訊。" />
+  <string id="msg_hint" src="提示" />
+  <string id="msg_mc_full" src="記憶卡的可用容量不足。" />
+  <string id="0xDB741A68" src="PS Vita" />
+  <string id="0x2EABC991" src="PS TV" />
+  <string id="0xE084F6C4" src="PlayStation™&#xA;Network" />
+  <string id="0x9416F876" src="無法與伺服器同步。" />
+  <string id="0xFE3B7B44" src="獎盃資訊與伺服器同步中……" />
+  <string id="msg_syncing" src="同步中……" />
+  <string id="0x691957A3" src="You cannot perform this operation." />
+  <string id="0xA6ECB032" src="顯示保存於PlayStation™Network伺服器的獎盃資訊。" />
+  <string id="0x4D6AEC73" src="顯示保存於本主機的獎盃資訊。" />
+</stringset>

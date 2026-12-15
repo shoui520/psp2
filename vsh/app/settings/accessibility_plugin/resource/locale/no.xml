@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_acc_bold_text" src="Tekst med fet skrift" />
+  <string id="msg_acc_button_assign" src="Knappetildelinger" />
+  <string id="msg_acc_button_assign_enable" src="Aktiver brukerdefinerte knappetildelinger" />
+  <string id="msg_acc_button_change" src="Brukerdefiner knappetildelinger" />
+  <string id="msg_acc_cancel_zoom" src="Avbryt zoom" />
+  <string id="msg_acc_contrast" src="Stor kontrast" />
+  <string id="msg_acc_contrast_info" src="Juster fargene på teksten og bakgrunnene for å forbedre klarheten til elementene på skjermen." />
+  <string id="0x4876DD81" src="Du kan bare bruke denne funksjonen med kontroller 1." />
+  <string id="msg_acc_invert_colors" src="Inverter farger" />
+  <string id="msg_acc_larger_text" src="Større tekst" />
+  <string id="msg_acc_quick_menu" src="Legg til på hurtigmeny" />
+  <string id="msg_acc_quick_menu_info" src="Legg til innstillinger for tilgjengelighet på hurtigmenyen. Trykk og hold ned PS-knappen for å vise hurtigmenyen." />
+  <string id="0x63A47EB9" src=" + :" />
+  <string id="msg_accessibility" src="Tilgjengelighet" />
+  <string id="msg_advanced_settings" src="Avanserte innstillinger" />
+  <string id="msg_black" src="Svart" />
+  <string id="msg_blue" src="Blå" />
+  <string id="msg_cc_captions" src="Undertekster" />
+  <string id="msg_cc_captions_background_color" src="Bakgrunnsfarge" />
+  <string id="msg_cc_captions_background_opacity" src="Bakgrunnsopasitet" />
+  <string id="msg_cc_captions_window_color" src="Vindusfarge" />
+  <string id="msg_cc_captions_window_opacity" src="Vindusopasitet" />
+  <string id="msg_cc_characters" src="Karakterer" />
+  <string id="msg_cc_characters_color" src="Farge" />
+  <string id="msg_cc_characters_edge" src="Kanter" />
+  <string id="msg_cc_characters_edge_color" src="Kantfarge" />
+  <string id="msg_cc_characters_font" src="Skrift" />
+  <string id="msg_cc_characters_opacity" src="Opasitet" />
+  <string id="msg_cc_characters_size" src="Størrelse" />
+  <string id="msg_cc_edge_depressed" src="Senket" />
+  <string id="msg_cc_edge_drop_shadowed" src="Skygge" />
+  <string id="msg_cc_edge_none" src="Ingen" />
+  <string id="msg_cc_edge_raised" src="Hevet" />
+  <string id="msg_cc_edge_uniform" src="Ensartet" />
+  <string id="msg_cc_sample" src="This is a sample of the text." />
+  <string id="0xD9C87BDD" src="Systemet vil lukke alle programmer som er i bruk for å reflektere endringene på innstillingene dine.&#xA;Vil du fortsette?" />
+  <string id="msg_closed_captioning" src="Undertekster for hørselshemmede" />
+  <string id="msg_confirm_kakutei" src="Bekreft" />
+  <string id="msg_cyan" src="Cyan" />
+  <string id="msg_display_cc_content_specified" src="Vis undertekster for hørselshemmede som spesifisert etter innhold" />
+  <string id="0x9DEBE345" src="Skrifttype %1" />
+  <string id="msg_green" src="Grønn" />
+  <string id="msg_magenta" src="Magenta" />
+  <string id="msg_move_vb" src="Flytt" />
+  <string id="msg_red" src="Rød" />
+  <string id="msg_reset_vb" src="Nullstill" />
+  <string id="msg_show_closed_captioning" src="Vis undertekster for hørselshemmede" />
+  <string id="msg_white" src="Hvit" />
+  <string id="msg_yellow" src="Gul" />
+  <string id="msg_zoom" src="Zoom" />
+</stringset>

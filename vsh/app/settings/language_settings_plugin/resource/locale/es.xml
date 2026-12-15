@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_50on" src="五十音" />
+  <string id="msg_add_edit_term" src="Agregar/Editar término" />
+  <string id="msg_add_term" src="Agregar término" />
+  <string id="msg_auto_caps" src="Mayúsculas automáticas" />
+  <string id="msg_cangjie" src="倉頡" />
+  <string id="0xD9C87BDD" src="El sistema cerrará todas las aplicaciones abiertas para aplicar los cambios en tus ajustes.&#xA;¿Quieres continuar?" />
+  <string id="msg_clear_all" src="Borrar todo" />
+  <string id="msg_delete_term_conf" src="Se eliminarán los términos seleccionados." />
+  <string id="0xDF0385D6" src="Introduce al menos 2 letras." />
+  <string id="0x55820903" src="No se han podido eliminar algunos términos." />
+  <string id="0x8C66164B" src="No hay términos." />
+  <string id="0x95984587" src="No se pueden agregar más términos." />
+  <string id="0xA63FA44B" src="[よみ]にはひらがなだけが登録できます。" />
+  <string id="msg_input_languages" src="Idiomas de entrada" />
+  <string id="msg_keyboards_add_terms" src="Teclados/agregar términos" />
+  <string id="msg_keyboards_add_terms_info" src="Elige el idioma (teclado) para usar al introducir texto. También podrás agregar términos usados con frecuencia al diccionario.&#xA;* No puedes agregar términos a algunos idiomas." />
+  <string id="msg_language" src="Idioma" />
+  <string id="msg_language_cn_s" src="Chino - Simplificado" />
+  <string id="msg_language_cn_t_hongkong" src="Chino - Tradicional (Hong Kong)" />
+  <string id="msg_language_cn_t_taiwan" src="Chino - Tradicional (Taiwán)" />
+  <string id="msg_language_de" src="Alemán" />
+  <string id="msg_language_dk" src="Danés" />
+  <string id="msg_language_en_uk" src="Inglés (Reino Unido)" />
+  <string id="msg_language_en_us" src="Inglés (Estados Unidos)" />
+  <string id="msg_language_es" src="Español" />
+  <string id="msg_language_fi" src="Finlandés" />
+  <string id="msg_language_fr" src="Francés" />
+  <string id="msg_language_it" src="Italiano" />
+  <string id="msg_language_jp" src="Japonés" />
+  <string id="msg_language_kr" src="Coreano" />
+  <string id="msg_language_nl" src="Holandés" />
+  <string id="msg_language_no" src="Noruego" />
+  <string id="msg_language_pl" src="Polaco" />
+  <string id="msg_language_pt_br" src="Portugués (Brasil)" />
+  <string id="msg_language_pt_pt" src="Portugués (Portugal)" />
+  <string id="msg_language_ru" src="Ruso" />
+  <string id="msg_language_se" src="Sueco" />
+  <string id="msg_language_tr" src="Turco" />
+  <string id="msg_pinyin" src="拼音" />
+  <string id="msg_predictive_text_entry" src="Autocompletar textos" />
+  <string id="msg_standard_qwerty" src="Estándar (QWERTY)" />
+  <string id="msg_system_language" src="Idioma del sistema" />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tango" src="単語" />
+  <string id="msg_yomi" src="よみ" />
+  <string id="msg_zhuyin" src="注音" />
+</stringset>

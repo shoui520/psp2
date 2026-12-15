@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_to" src="Adicione destinatário" />
+  <string id="msg_add_vb" src="Adicionar" />
+  <string id="msg_already_used" src="Já utilizado" />
+  <string id="msg_asterisk" src="*" />
+  <string id="0xE5278FA5" src="Não é possível entrar nesta sessão de jogo agora.&#xA;Por favor, tente novamente mais tarde." />
+  <string id="msg_delete_draft_message_conf" src="A mensagem que está a criar será eliminada.&#xA;Pretende continuar?" />
+  <string id="0x415CD0EE" src="Enviado a partir de um sistema PS3™." />
+  <string id="msg_edit_vb" src="Editar" />
+  <string id="msg_elapsed_time" src="Tempo decorrido" />
+  <string id="0x8C111A52" src="Tempo decorrido: %1" />
+  <string id="msg_enter_onlineid" src="Introduza o ID online." />
+  <string id="0xB84276B7" src="Não é possível adicionar um jogador bloqueado aos destinatários." />
+  <string id="0x1DD3CE6E" src="Não é possível convidar jogadores porque a sessão de jogo terminou." />
+  <string id="msg_error_display_message_size_over" src="Não é possível apresentar todas as informações.&#xA;A mensagem é demasiado longa." />
+  <string id="0xC13237B6" src="Não foi possível entrar na sessão de jogo.&#xA;A sessão de jogo não existe." />
+  <string id="msg_error_low_system_memory" src="A memória do sistema está baixa." />
+  <string id="msg_error_message_attachment_number_over" src="Apenas pode anexar até %1 ficheiros a uma mensagem." />
+  <string id="msg_error_message_file_deleted" src="O ficheiro que está a tentar enviar foi eliminado." />
+  <string id="msg_error_message_file_size_over" src="O ficheiro anexado é demasiado grande." />
+  <string id="msg_error_message_wrong_online_id" src="O ID online seguinte não está registado.&#xA;Verifique se introduziu o ID online correto." />
+  <string id="msg_error_refresh_failed" src="Não foi possível atualizar." />
+  <string id="msg_error_send_message" src="Não foi possível enviar a mensagem." />
+  <string id="msg_error_send_message_sent_full" src="Não foi possível enviar a mensagem.&#xA;A pasta [Enviada] está cheia." />
+  <string id="msg_error_send_message_size_over" src="A mensagem é demasiado longa." />
+  <string id="0xF98E171F" src="O ficheiro não é compatível com esta aplicação." />
+  <string id="msg_expire_variable" src="Expira %1" />
+  <string id="msg_friends" src="Amigos" />
+  <string id="msg_friends_of_friends" src="Amigos de amigos" />
+  <string id="msg_from" src="De" />
+  <string id="msg_invalid_this_file" src="Este item já não está disponível." />
+  <string id="msg_invited_players_only" src="Apenas jogadores convidados" />
+  <string id="0x8B86CCB8" src="Entrar nesta sessão de jogo" />
+  <string id="msg_messages" src="Mensagens" />
+  <string id="0x8CEF111B" src="Recebeu um convite." />
+  <string id="msg_online_id" src="ID Online" />
+  <string id="msg_online_id_notice12" src="Introduza entre 3 a 16 carateres." />
+  <string id="msg_online_id_notice2" src="É possível utilizar letras, números, hífens (-) e caráter de sublinhado (_)." />
+  <string id="msg_online_id_notice3" src="O primeiro caráter deve ser uma letra." />
+  <string id="msg_party_party" src="Grupo" />
+  <string id="0xAC30F199" src="Jogadores: %1" />
+  <string id="0x06FA09E9" src="Jogadores na sessão de jogo" />
+  <string id="0xCDB7ACFA" src="Não é possível entrar nesta sessão de jogo a partir deste sistema." />
+  <string id="msg_reenter_online_id_conditions" src="Introduza novamente o ID online, certificando-se de que cumpre os seguintes requisitos:" />
+  <string id="msg_shared_play_history" src="Histórico de jogos partilhados" />
+  <string id="msg_start_this_game" src="Iniciar este jogo" />
+  <string id="msg_status" src="Estado" />
+  <string id="msg_title_player" src="Jogador" />
+  <string id="msg_to" src="Para" />
+  <string id="msg_updated" src="Atualizado" />
+  <string id="msg_view_all" src="Visualizar tudo" />
+</stringset>

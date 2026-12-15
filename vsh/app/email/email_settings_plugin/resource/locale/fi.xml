@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_email_account" src="Lisää sähköpostitili" />
+  <string id="msg_add_email_as_bcc" src="Lisää sähköpostiosoitteeni piilokopioksi" />
+  <string id="msg_advanced_settings" src="Lisäasetukset" />
+  <string id="msg_apop" src="APOP" />
+  <string id="msg_assign_folders" src="Määritä kansiot" />
+  <string id="msg_authentication" src="Todennus" />
+  <string id="0x0B81414D" src="Jos haluat käyttää tätä ominaisuutta, valitse [Asetukset] &gt; [Järjestelmä] &gt; [Automaattisen käynnistyksen asetukset] ja ota sitten asetus käyttöön tälle sovellukselle." />
+  <string id="msg_back" src="Takaisin" />
+  <string id="msg_checking" src="Tarkistetaan..." />
+  <string id="msg_cram_md5" src="CRAM-MD5" />
+  <string id="0xC2FF2112" src="Jos poistat tämän sähköpostitilin, myös siihen liittyvät viestit poistetaan tältä muistikortilta.&#xA;Haluatko jatkaa?" />
+  <string id="0x8A4DCEEB" src="Poista myös palvelimelta [Roskakori]-kansiosta poistamisen yhteydessä" />
+  <string id="msg_delete_this_account" src="Poista tämä sähköpostili" />
+  <string id="0x57761897" src="Jos määrität palvelimella olevan kansion, muistikortille [%1]-kansioon tallennetut viestit poistetaan.&#xA;Haluatko jatkaa?" />
+  <string id="msg_deleting_notice" src="Poistetaan...&#xA;Älä poista muistikorttia tai sammuta järjestelmää." />
+  <string id="msg_digest_md5" src="DIGEST-MD5" />
+  <string id="0xED096C8B" src="Sähköpostitili on lisätty.&#xA;&#xA;Haluatko synkronoida yhteystiedot tämän tilin palvelimen kanssa?&#xA;Voit muuttaa tätä asetusta milloin tahansa yhteystietoluettelon kohdassa [CardDAV-asetukset]." />
+  <string id="msg_email_address" src="Sähköpostiosoite" />
+  <string id="msg_error_email_account_over" src="Sähköpostitilejä ei voi enää lisätä." />
+  <string id="msg_error_incorrect_information_email_address" src="Syötetyt tiedot ovat virheellisiä.&#xA;Tarkista, että olet antanut oikean sähköpostiosoitteen." />
+  <string id="msg_error_information_incorrect" src="Syöttämäsi tiedot ovat virheellisiä." />
+  <string id="0xA80498C0" src="Tämä CardDAV-tili on jo lisätty." />
+  <string id="msg_error_this_email_account_already_added" src="Tämä sähköpostitili on jo lisätty." />
+  <string id="msg_every_one_hour" src="Joka tunti" />
+  <string id="msg_every_variable_minutes" src="Joka %1. minuutti" />
+  <string id="0x80E88F53" src="Alusta sähköpostisovelluksen tietokanta" />
+  <string id="0xB0649DAC" src="Jos alustat sähköpostisovelluksen tietokannan, kaikki sähköpostitilin tiedot ja viestit poistetaan.&#xA;Oletko varma, että haluat jatkaa?" />
+  <string id="msg_gmail" src="Gmail™" />
+  <string id="msg_google_mail" src="Google Mail™" />
+  <string id="msg_host_name" src="Isäntäpalvelimen nimi" />
+  <string id="msg_imap" src="IMAP" />
+  <string id="msg_imap_before_smtp" src="IMAP before SMTP" />
+  <string id="0xA159A6E1" src="LOGIN" />
+  <string id="msg_incoming_mail_setting" src="Saapuneen postin asetukset" />
+  <string id="msg_mail_drafts" src="Luonnokset" />
+  <string id="msg_mail_example_com" src="mail.example.com" />
+  <string id="msg_mail_sent" src="Lähetetty" />
+  <string id="msg_mc" src="Muistikortti" />
+  <string id="msg_minutes_left_variable" src="%1 minuuttia jäljellä" />
+  <string id="msg_name" src="Nimi" />
+  <string id="0xC89ADD37" src="Vastaanottajalle näkyvä nimesi" />
+  <string id="msg_not_send_add_this_email_account_conf" src="Et voi lähettää tai vastaanottaa viestejä tällä sähköpostitilillä.&#xA;Haluatko lisätä tämän sähköpostitilin?" />
+  <string id="msg_off" src="Pois päältä" />
+  <string id="msg_other" src="Muu" />
+  <string id="msg_outgoing_mail_setting" src="Lähtevän postin asetukset" />
+  <string id="msg_plain" src="PLAIN" />
+  <string id="msg_pop" src="POP" />
+  <string id="msg_pop_before_smtp" src="POP before SMTP" />
+  <string id="msg_port" src="Portti" />
+  <string id="msg_primary_email_account" src="Ensisijainen sähköpostitili" />
+  <string id="msg_protocol" src="Protokolla" />
+  <string id="msg_recieve_automatically" src="Vastaanota automaattisesti" />
+  <string id="msg_seconds_left_variable" src="%1 sekuntia jäljellä" />
+  <string id="msg_settings" src="Asetukset" />
+  <string id="msg_signature" src="Allekirjoitus" />
+  <string id="msg_smtp_example_com" src="smtp.example.com" />
+  <string id="msg_ssl" src="SSL" />
+  <string id="msg_starttls" src="STARTTLS" />
+  <string id="0x9416F876" src="Palvelimen kanssa ei voitu synkronoida." />
+  <string id="0x829E1871" src="Synkronoidaan yhteystietoja palvelimen kanssa..." />
+  <string id="0x729A2777" src="Haluatko muokata tämän sähköpostitilin lisäasetuksia?" />
+  <string id="msg_trash" src="Roskakori" />
+  <string id="msg_user_pass" src="USER/PASS" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_yahoo" src="Yahoo!" />
+  <string id="msg_yahoo_japan" src="Yahoo!® JAPAN" />
+</stringset>

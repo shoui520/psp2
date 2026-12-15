@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Настройки соединения с Интернетом" id="msg_internet_connection_settings" />
-  <string src="Состояние соединения с Интернетом" id="msg_internet_connection_status" />
-  <string src="Проверка соединения с Интернетом" id="msg_internet_connection_test" />
-  <string src="Настройки сети мобильной связи" id="msg_mobile_network_settings" />
-  <string src="Сеть" id="msg_network" />
-  <string src="Настройки Wi-Fi" id="msg_wifi_settings" />
-</stringset>

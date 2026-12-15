@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="同意" />
+  <string id="msg_back" src="返回" />
+  <string id="msg_battlevel_low_connect_acadaptor" src="电池电量低。&#xA;请连接交流电源转接器。" />
+  <string id="0x341316A3" src="电池电量低。&#xA;请连接交流电源转接器，等待电池充电。&#xA;&#xA;充电至升级所需的电量后，即会自动开始升级。" />
+  <string id="msg_cancel_vb" src="取消" />
+  <string id="0xA3B857E9" src="请使用USB连接线连接无线控制器，并按下PS键。" />
+  <string id="msg_connect_pc_internet" src="请将电脑与互联网连接。" />
+  <string id="0xBBBB4C20" src="请将PS3™与互联网连接。" />
+  <string id="0xF596DFBC" src="请使用USB连接线连接本主机与电脑。" />
+  <string id="msg_connect_system_ps3_usb" src="请使用USB连接线连接本主机与PS3™。" />
+  <string id="0x08760540" src="正在复制升级文件…" />
+  <string id="msg_detailed_information_sce_site" src="详情请参阅各区域的Sony Interactive Entertainment网站。" />
+  <string id="0xBCF367FF" src="" />
+  <string id="0x52611FF8" src="" />
+  <string id="msg_enter" src="确定" />
+  <string id="0xC7E36C83" src="电池电量低。&#xA;请连接交流电源转接器充电后，再进行升级。" />
+  <string id="0xEF8264A0" src="无法与电脑连接。&#xA;电脑正在创建本主机专用数据库。" />
+  <string id="msg_error_connect_pc_start_cma_guide2" src="无法与电脑连接。&#xA;请确认电脑中的内容管里助手是否已启动。&#xA;若内容管理助手已启动，通知区域上会显示图标。" />
+  <string id="msg_error_connect_ps3" src="无法连接PS3™。" />
+  <string id="msg_error_connect_server" src="无法连接服务器。" />
+  <string id="0x65E8C179" src="发生了严重的错误。&#xA;请拨打服务热线寻求技术支持。" />
+  <string id="msg_error_file_corrupted" src="文件已损坏。" />
+  <string id="msg_error_find_update_file" src="找不到升级文件。" />
+  <string id="0x3D51E1F3" src="找不到%1版本及以上的升级文件。" />
+  <string id="0x97F5C722" src="无法存取PS Vita卡。" />
+  <string id="0x45CEF25C" src="未插入PS Vita卡。" />
+  <string id="msg_error_no_mc" src="没有插入存储卡。" />
+  <string id="msg_error_occurred" src="发生了错误。" />
+  <string id="msg_error_pc_disconnected" src="与电脑间的连接已断开。" />
+  <string id="msg_error_ps3_disconnected" src="与PS3™间的连接已断开。" />
+  <string id="msg_error_server_connect_timeout" src="无法在限定时间内连接服务器。" />
+  <string id="msg_error_server_maintenance" src="当前服务器正在维护中。" />
+  <string id="0xF91B07B7" src="系统软件发生了严重的错误。&#xA;本主机将重新启动。" />
+  <string id="0x40A9F32D" src="系统软件发生错误。&#xA;系统已启动安全模式。&#xA;&#xA;若要解决问题，请在下一画面显示的菜单选择项目。" />
+  <string id="msg_error_updatefile_wrong_region" src="本主机无法使用此系统软件。" />
+  <string id="msg_format_mc" src="格式化存储卡" />
+  <string id="0xBFC9F606" src="删除存储卡上的所有数据。&#xA;要继续吗？" />
+  <string id="0xC6EEDE60" src="删除存储卡（包括内置及外接式）上的所有数据。&#xA;要继续吗？" />
+  <string id="0xA5B3C266" src="正在格式化…&#xA;请勿拔取存储卡或关闭主机电源。" />
+  <string id="0x96F41016" src="PS Vita卡已被取出。" />
+  <string id="0x1B35862A" src="若不同意使用协议，即无法进行升级。&#xA;要取消升级吗？" />
+  <string id="msg_new_updatefile_found" src="检测到新版本的系统软件。" />
+  <string id="msg_next" src="继续" />
+  <string id="msg_no" src="否" />
+  <string id="msg_not_accept" src="不同意" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_preparing" src="正在准备…" />
+  <string id="0x119D4699" src="重新构筑数据库可能需要花费数小时。&#xA;确定要继续吗？" />
+  <string id="0x39497B68" src="需准备含有%1或以上版本升级文件的PS Vita卡。" />
+  <string id="msg_restore_system" src="初始化本主机" />
+  <string id="msg_restore_system_conf" src="设定将恢复到初始状态，主机内存中的所有数据将被删除。&#xA;确定要继续吗？" />
+  <string id="msg_restoring_notice" src="正在初始化…&#xA;请勿关闭主机电源。" />
+  <string id="msg_safe_mode" src="安全模式" />
+  <string id="0x206E7194" src="*若要操作此菜单，请使用本主机的按键。" />
+  <string id="msg_safemode_rebuild_database" src="重新构筑数据库" />
+  <string id="msg_safemode_restart_system" src="重新启动本主机" />
+  <string id="msg_system_update" src="系统升级" />
+  <string id="0xCBCC509C" src="One or more settings are not valid." />
+  <string id="msg_tool_select_development_mode" src="Select [Development Mode] under [Release Check Mode]." />
+  <string id="msg_tool_update_using_storage_media" src="Update Using Storage Media" />
+  <string id="msg_update_conf" src="要升级系统软件吗？&#xA;&#xA;在安装中请勿关闭主机电源。否则可能会对主机造成伤害。&#xA;安装后将无法返回以前的版本。" />
+  <string id="msg_update_gc" src="使用PS Vita卡升级" />
+  <string id="msg_update_latest_ver" src="已安装最新版本的系统软件。" />
+  <string id="msg_update_new_features" src="%1版本的追加功能" />
+  <string id="msg_update_pc" src="连接至电脑进行升级" />
+  <string id="msg_update_ps3" src="连接至PS3™进行升级" />
+  <string id="msg_update_system_software" src="升级系统软件" />
+  <string id="msg_update_usb_storage" src="使用USB存储设备升级" />
+  <string id="msg_update_usb_storage_guide" src="请连接保存了%1版本以上升级文件的USB存储设备。&#xA;可拔除无线控制器。&#xA;升级文件可从Sony Interactive Entertainment 的网站下载。" />
+  <string id="msg_update_vb" src="升级" />
+  <string id="msg_version_variable" src="%1版本" />
+  <string id="msg_wait" src="请稍等…" />
+  <string id="msg_yes" src="是" />
+</stringset>

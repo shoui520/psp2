@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x265DA6ED" src="BACK" />
+  <string id="0x2FB5E079" src="La connexion au système PS4™ va être interrompue.&#xA;Continuer ?" />
+  <string id="0xB52CBCF5" src="Connexion impossible au système PS4™." />
+  <string id="0xDC11191D" src="La connexion au système PS4™ a été interrompue." />
+  <string id="0x526227F6" src="L'affichage de la page a échoué.&#xA;Pour afficher la page, essayez de fermer l'application suivante." />
+  <string id="0x319BD43B" src="Cet écran n'est pas utilisé actuellement." />
+  <string id="0x83E8E2F1" src="Impossible d'afficher l'écran depuis le système PS4™." />
+  <string id="0x2150A70F" src="OPTIONS" />
+  <string id="msg_retry_vb" src="Réessayer" />
+  <string id="0x43EA310F" src="Faire glisser le doigt : naviguer" />
+  <string id="0xB686DC24" src="Toucher : valider" />
+</stringset>

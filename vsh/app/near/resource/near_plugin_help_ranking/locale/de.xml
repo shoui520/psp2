@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x8C1E0C5C" src="Hilfe" />
+  <string id="msg_near_check_mark" src="Häkchen-Symbol" />
+  <string id="0xF94F303E" src="&quot;!&quot;-Symbol" />
+  <string id="0x3F4EEDC6" src="Freunde-Tabelle" />
+  <string id="msg_near_game_icon" src="Spielsymbol" />
+  <string id="msg_near_heart_mark" src="Herz-Symbol" />
+  <string id="0x94F8FAC5" src="Wird neben Spielen angezeigt, die du besitzt." />
+  <string id="0x8E508330" src="Wird neben Spielen angezeigt, die du zum ersten Mal entdeckt hast." />
+  <string id="0xDD88C089" src="Eine Tabelle, die anzeigt, welche Spiele deine Freunde spielen." />
+  <string id="0x79CB3FA4" src="Tippen bringt dich zum &quot;Spielermeinung&quot;-Bildschirm." />
+  <string id="0x6191C5C1" src="Wird neben Spielen mit hoher Attraktivität angezeigt." />
+  <string id="0xFEA5A8E2" src="Eine Tabelle, die anzeigt, welche Spiele an Orten gespielt werden, die auf dem &quot;Unterwegs&quot;-Radarbildschirm sichtbar sind." />
+  <string id="0xD858E0CD" src="Tippen, um eine Liste der Freunde aufzurufen, die das Spiel zurzeit spielen." />
+  <string id="0xA7536C22" src="Eine Tabelle, die anzeigt, welche Spiele an von dir besuchten Orten gespielt wurden." />
+  <string id="0x41997C70" src="Tippen, um Spiele nach ihrer Attraktivität zu sortieren." />
+  <string id="0x8184DBD5" src="Tippen, um Spiele danach zu sortieren, wie viele Leute sie spielen." />
+  <string id="0x2E76C2BC" src="Tippen, um Spiele danach zu sortieren, wie viele Freunde sie spielen." />
+  <string id="0x4E1BE289" src="Wird neben Spielen angezeigt, bei denen die Spielerzahl erheblich zugenommen hat." />
+  <string id="0x3F408157" src="Wird neben Spielen angezeigt, die im Rang aufgestiegen sind." />
+  <string id="0x0F0966E7" src="Spielende Freunde" />
+  <string id="msg_near_sort_by_buzz_rating" src="Nach Attraktivität sortieren" />
+  <string id="0xB600331C" src="Nach Beliebtheit sortieren" />
+  <string id="0xA8555522" src="Nach Anzahl spielender Freunde sortieren" />
+  <string id="0x7DED3C32" src="Lokale Tabelle" />
+  <string id="0x23E569EF" src="Unterwegs-Tabelle" />
+  <string id="0x243F4F8D" src="Aufwärts-Symbol" />
+</stringset>

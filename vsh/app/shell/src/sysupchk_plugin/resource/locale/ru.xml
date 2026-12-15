@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xE279F399" src="Действительная версия:" />
+  <string id="msg_system_software_update_required" src="Необходимо обновить системное программное обеспечение." />
+  <string id="0x6B6BD4E3" src="Необходимо обновить системное программное обеспечение до версии %1 или более поздней версии." />
+  <string id="msg_system_system_software_update_required" src="Необходимо обновить системное программное обеспечение этой системы." />
+  <string id="msg_update_system_software" src="Обновить системное программное обеспечение" />
+</stringset>

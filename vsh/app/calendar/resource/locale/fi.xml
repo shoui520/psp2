@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_account" src="Tili" />
+  <string id="msg_add_caldav_account" src="Lisää CalDAV-tili." />
+  <string id="msg_add_calender" src="Lisää kalenteri" />
+  <string id="0xDEBE7753" src="Lisää tapahtuma haluamaasi vapaaseen kohtaan koskettamalla ja pitämällä kohtaa kosketettuna." />
+  <string id="0x1AE65E2F" src="Lisää tapahtuma haluamaasi vapaaseen kohtaan valitsemalla kohta ja pitämällä %1-näppäintä painettuna." />
+  <string id="0xB97FED8B" src="Poista suosikeista" />
+  <string id="msg_add_to_favorites" src="Lisää suosikkeihin" />
+  <string id="msg_add_vb" src="Lisää" />
+  <string id="msg_address" src="Osoite" />
+  <string id="msg_all" src="Kaikki" />
+  <string id="msg_all_day" src="Koko päivä" />
+  <string id="msg_am" src="AM" />
+  <string id="msg_application" src="Sovellus" />
+  <string id="0xA6FD1D6D" src="Valtuuta uudelleen" />
+  <string id="msg_back" src="Takaisin" />
+  <string id="msg_bullet" src="・" />
+  <string id="0x3AFE7DC3" src="Seuraavat kalenterit on poistettu, koska palveluntarjoajat ovat lopettaneet kyseiset palvelut." />
+  <string id="msg_calender" src="Kalenteri" />
+  <string id="0x2E1DB659" src="Kalenterin väri" />
+  <string id="0x745CC50A" src="Tallenna ja hallitse tämän järjestelmän kalentereita." />
+  <string id="0x2B4B0E29" src="Näytä PlayStation®:iin liittyvät tapahtumat kalenterissasi." />
+  <string id="0x0D0202D2" src="Synkronoi käyttämiesi kalenteripalvelujen kanssa." />
+  <string id="0x1569EBCF" src="Hallitse kalentereita" />
+  <string id="msg_calender_services" src="Kalenteripalvelut" />
+  <string id="0xE21F95C2" src="Kalenteripalvelut (Google)" />
+  <string id="0x33786187" src="Kalenteripalvelut (muu)" />
+  <string id="0xE29970D6" src="Tähän järjestelmään tallennettava kalenteri" />
+  <string id="0x2E5C222A" src="Haluatko peruuttaa muokkauksen?" />
+  <string id="msg_cancel_vb" src="Peruuta" />
+  <string id="msg_change_all_events" src="Vaihda kaikki tapahtumat" />
+  <string id="0xEA387A66" src="Vaihda vain tämä tapahtuma" />
+  <string id="0x5DC7FBC0" src=":" />
+  <string id="msg_copy_vb" src="Kopioi" />
+  <string id="msg_daily" src="Päivittäin" />
+  <string id="0x68F30FD5" src="%4 %1.%2.%3" />
+  <string id="0xB29010AF" src="%1.%2.%3" />
+  <string id="msg_day" src="Päivä" />
+  <string id="msg_day_color" src="Päivän väri" />
+  <string id="msg_default_view" src="Oletusnäkymä" />
+  <string id="msg_delete" src="Poista" />
+  <string id="msg_delete_all_events" src="Poista kaikki tapahtumat" />
+  <string id="0x364C6B7D" src="Tämä kalenteri poistetaan tästä järjestelmästä." />
+  <string id="0xA8425FC1" src="Tämän tilin tiedot poistetaan tästä järjestelmästä. Myös tilin kalenterit ja tapahtumat poistetaan." />
+  <string id="0xE11D679D" src="Poista vain tämä tapahtuma" />
+  <string id="0x7761B590" src="Tämä tapahtuma poistetaan." />
+  <string id="msg_description" src="Kuvaus" />
+  <string id="0xDDF56E78" src="Kuvaus" />
+  <string id="msg_edit_vb" src="Muokkaa" />
+  <string id="msg_ends" src="Päättyy" />
+  <string id="0x370C09F6" src="Anna tähän järjestelmään tallennettavan kalenterin nimi, kuten Yksityinen, Työ tai Oma." />
+  <string id="msg_enter_onlineid" src="Anna online-tunnus." />
+  <string id="msg_enter_password_caldav" src="Anna CalDAV-tilin salasana." />
+  <string id="0x90EB8549" src="Kalenterisovelluksen tietokanta on vioittunut.&#xA;Haluatko alustaa tietokannan?" />
+  <string id="0x7C6117D9" src="Samanniminen kalenteri on jo olemassa." />
+  <string id="0xADBBD5B6" src="Kalenteripalveluilla voit synkroida enintään %1 tilin kanssa." />
+  <string id="0x282AD0C9" src="Voit tallentaa tähän järjestelmään enintään %1 kalenteria." />
+  <string id="0xE7FABDAB" src="Estettyjä pelaajia ei voida lisätä." />
+  <string id="0xAD51E96C" src="Tätä kalenteria ei voida poistaa.&#xA;Tässä järjestelmässä on oltava tallennettuna vähintään yksi kalenteri. Jos et halua enää käyttää tätä sovellusta, valitse [Asetukset] &gt; [Alusta kalenterisovelluksen tietokanta]." />
+  <string id="0x9868C67E" src="Tätä tapahtumaa ei enää ole." />
+  <string id="0x33E7232D" src="Tapahtumia ei voida enää lisätä." />
+  <string id="msg_error_information_incorrect" src="Syöttämäsi tiedot ovat virheellisiä." />
+  <string id="msg_error_message_wrong_online_id" src="Seuraavaa online-tunnusta ei ole rekisteröity.&#xA;Tarkista, että olet antanut oikean online-tunnuksen." />
+  <string id="0x5197ACEA" src="Tarvitset muistikortin tämän sovelluksen käyttämiseksi." />
+  <string id="msg_error_occurred" src="Virhe on tapahtunut." />
+  <string id="0xB80B2EA0" src="Seuraavien kalenteripalvelujen kanssa ei voitu synkronoida:" />
+  <string id="0xDD1990C3" src="Salasana ei ole oikein tai tätä sovellusta ei voitu valtuuttaa." />
+  <string id="0xF23823D5" src="Tapahtumaa ei voida luoda synkronoinnin aikana." />
+  <string id="0x9DD1E872" src="Joidenkin kalenteripalvelujen kanssa ei voitu synkronoida." />
+  <string id="0x5EAEC2A5" src="Kaikkien kalenteripalvelujen kanssa ei voitu synkronoida.&#xA;Tapahtumia ei voida enää lisätä." />
+  <string id="0x9209684B" src="Kaikkien kalenteripalvelujen kanssa ei voitu synkronoida.&#xA;Muistikortilla ei ole tarpeeksi vapaata tilaa." />
+  <string id="0xB198A7B2" src="Tämä kalenteripalvelutili on jo lisätty." />
+  <string id="msg_event" src="Tapahtuma" />
+  <string id="0x5F717A7A" src="Tämä tapahtuma on asetettu toistuvaksi." />
+  <string id="msg_events" src="Tapahtumat" />
+  <string id="msg_every_one_hour" src="Joka tunti" />
+  <string id="0x45A67E0E" src="%1 tunnin välein" />
+  <string id="msg_every_variable_minutes" src="Joka %1. minuutti" />
+  <string id="msg_favorites" src="Suosikit" />
+  <string id="msg_format_calender_database" src="Alusta kalenterisovelluksen tietokanta" />
+  <string id="0x3A196613" src="Jos alustat kalenterisovelluksen tietokannan, kaikki tähän järjestelmään tallennetut kalenterit poistetaan. Myös kaikki kalenteripalvelun tilitiedot, kalenterit ja tapahtumat poistetaan tästä järjestelmästä.&#xA;Oletko varma, että haluat jatkaa?" />
+  <string id="msg_friday_1letter" src="P" />
+  <string id="msg_friday_3letters" src="Pe" />
+  <string id="msg_friday_cap" src="Perjantai" />
+  <string id="msg_friends" src="Ystävät" />
+  <string id="0x0FA17713" src="%1 - %2" />
+  <string id="msg_google" src="Google" />
+  <string id="msg_information" src="Info" />
+  <string id="msg_initial_setup" src="Alkumääritys" />
+  <string id="msg_initial_setup_completed" src="Alkuasennus on suoritettu." />
+  <string id="0xF12FEFAE" src="Muistikortille on tallennettu toisen PS Vita- tai PS TV -järjestelmän kalenterisovelluksen tietokanta.&#xA;Käyttääksesi [Kalenteri] tällä muistikortilla sinun on alustettava tämän muistikortin sähköpostisovelluksen tietokanta.&#xA;Haluatko alustaa tietokannan?" />
+  <string id="msg_mc_full" src="Muistikortilla ei ole tarpeeksi vapaata tilaa." />
+  <string id="msg_minutes_left_variable" src="%1 minuuttia jäljellä" />
+  <string id="msg_mmyyyy_apr_variable" src="Huhtikuu %1" />
+  <string id="msg_mmyyyy_aug_variable" src="Elokuu %1" />
+  <string id="msg_mmyyyy_dec_variable" src="Joulukuu %1" />
+  <string id="msg_mmyyyy_feb_variable" src="Helmikuu %1" />
+  <string id="msg_mmyyyy_jan_variable" src="Tammikuu %1" />
+  <string id="msg_mmyyyy_jul_variable" src="Heinäkuu %1" />
+  <string id="msg_mmyyyy_jun_variable" src="Kesäkuu %1" />
+  <string id="msg_mmyyyy_mar_variable" src="Maaliskuu %1" />
+  <string id="msg_mmyyyy_may_variable" src="Toukokuu %1" />
+  <string id="msg_mmyyyy_nov_variable" src="Marraskuu %1" />
+  <string id="msg_mmyyyy_oct_variable" src="Lokakuu %1" />
+  <string id="msg_mmyyyy_sep_variable" src="Syyskuu %1" />
+  <string id="msg_monday_1letter" src="M" />
+  <string id="msg_monday_3letters" src="Ma" />
+  <string id="msg_monday_cap" src="Maanantai" />
+  <string id="msg_month" src="Kuukausi" />
+  <string id="msg_monthly" src="Kuukausittain" />
+  <string id="0x19637ADF" src="Oma kalenteri" />
+  <string id="msg_my_event" src="Oma tapahtuma" />
+  <string id="msg_name" src="Nimi" />
+  <string id="msg_new" src="Uusi" />
+  <string id="msg_next" src="Seuraava" />
+  <string id="msg_no" src="Ei" />
+  <string id="msg_no_calendar" src="Kalentereita ei ole." />
+  <string id="msg_no_events" src="Ei tapahtumia." />
+  <string id="msg_no_matching_results" src="Täsmääviä tuloksia ei ole." />
+  <string id="msg_none" src="Ei" />
+  <string id="0xBA6188D7" src="Ilmoitus" />
+  <string id="msg_off" src="Pois päältä" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_one_day_before" src="1 päivä ennen" />
+  <string id="0x0989E4AB" src="1 tunti sitten" />
+  <string id="msg_one_hour_before" src="1 tunti ennen" />
+  <string id="msg_online_id" src="Online-tunnus" />
+  <string id="msg_online_id_notice12" src="Syötä 3 - 16 merkkiä." />
+  <string id="msg_online_id_notice2" src="Voit käyttää kirjaimia, numeroita, väliviivoja (-) ja alaviivoja (_)." />
+  <string id="msg_online_id_notice3" src="Ensimmäisen merkin on oltava kirjain." />
+  <string id="msg_online_id_notice7" src="Älä käytä salasanaasi online-tunnuksenasi." />
+  <string id="msg_other" src="Muu" />
+  <string id="msg_party_party" src="Ryhmä" />
+  <string id="msg_place" src="Paikka" />
+  <string id="0x75BC4D56" src="PS Vita -järjestelmä" />
+  <string id="msg_pm" src="PM" />
+  <string id="msg_provider" src="Palveluntarjoaja" />
+  <string id="0xE25F7403" src="PlayStation®:iin liittyvät tapahtumat" />
+  <string id="0x0605E4D8" src="Voit näyttää PlayStation®:iin liittyvät tapahtumat kalenterissasi valitsemalla sellaiset tietoluokat, joista haluat tietoa. Tämä palvelu on maksuton." />
+  <string id="0xDE64C427" src="Uutta!&#xA;PlayStation®-järjestelmään liittyvät tapahtumat" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+  <string id="msg_pw" src="Salasana" />
+  <string id="msg_reenter_online_id_conditions" src="Anna online-tunnus uudelleen ja varmista, että se täyttää seuraavat ehdot:" />
+  <string id="0x5B00DD35" src="Haluatko poistaa myös tämän tapahtuman toiston?" />
+  <string id="0x1EB983BE" src="Toistetaan" />
+  <string id="msg_saturday_1letter" src="L" />
+  <string id="msg_saturday_3letter" src="La" />
+  <string id="msg_saturday_cap" src="Lauantai" />
+  <string id="msg_search_newer" src="Etsi uudempia tapahtumia" />
+  <string id="msg_search_older" src="Etsi vanhempia tapahtumia" />
+  <string id="0x417BD89F" src="Valitse käyttämäsi kalenteripalvelu, jonka kanssa haluat synkronoida." />
+  <string id="0x59CAB969" src="Voit valita enintään %1 pelaajaa." />
+  <string id="msg_send_by_email" src="Lähetä sähköpostilla" />
+  <string id="0xCE463E1E" src="Käytä lähetyksessä: [Viestit]" />
+  <string id="0x92DD3DFE" src="Haluatko lähettää tämän tapahtuman käyttämällä toimintoa [Viestit]?" />
+  <string id="msg_set_by_service" src="Palvelun asetuksien mukaisesti" />
+  <string id="0x70C28DD6" src="Valittu muoto ei ole yhteensopiva tämän järjestelmän kanssa. Jos muutat tämän asetuksen, et voi valita kohtaa [Palvelun asetuksien mukaisesti] uudelleen.&#xA;Haluatko jatkaa?" />
+  <string id="msg_settings" src="Asetukset" />
+  <string id="msg_share_on_twitter" src="Jaa Twitterissä" />
+  <string id="msg_shared_play_history" src="Yhteinen pelihistoria" />
+  <string id="0x06CB03C2" src="Älä synkronoi" />
+  <string id="msg_starts" src="Alkaa" />
+  <string id="msg_subscribe" src="Tilaa" />
+  <string id="msg_sunday_1letter" src="S" />
+  <string id="msg_sunday_3letters" src="Su" />
+  <string id="msg_sunday_cap" src="Sunnuntai" />
+  <string id="msg_sync_with_calender_services" src="Synkronoi kalenteripalvelujen kanssa" />
+  <string id="msg_sync_with_calender_services_automatically" src="Synkronoi automaattisesti kalenteripalvelujen kanssa" />
+  <string id="msg_syncing" src="Synkronoidaan..." />
+  <string id="0xCEB795D7" src="Tällä sovelluksella voit suorittaa seuraavat toimenpiteet:" />
+  <string id="msg_this_system" src="Tämä järjestelmä" />
+  <string id="msg_thursday_1letter" src="T" />
+  <string id="msg_thursday_3letters" src="To" />
+  <string id="msg_thursday_cap" src="Torstai" />
+  <string id="msg_title" src="Nimi" />
+  <string id="msg_title_player" src="Pelaaja" />
+  <string id="msg_tuesday_1letter" src="T" />
+  <string id="msg_tuesday_3letters" src="Ti" />
+  <string id="msg_tuesday_cap" src="Tiistai" />
+  <string id="msg_unsubscribe" src="Peruuta tilaus" />
+  <string id="msg_update_pw" src="Päivitä salasana" />
+  <string id="msg_user_name" src="Käyttäjätunnus" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_variable_minutes_ago" src="%1 minuuttia sitten" />
+  <string id="msg_variable_minutes_before" src="%1 minuuttia ennen" />
+  <string id="msg_wait" src="Odota hetki..." />
+  <string id="msg_wednesday_1letter" src="K" />
+  <string id="msg_wednesday_3letters" src="Ke" />
+  <string id="msg_wednesday_cap" src="Keskiviikko" />
+  <string id="msg_week" src="Viikko" />
+  <string id="msg_week_starts" src="Viikon alku" />
+  <string id="msg_weekly" src="Viikoittain" />
+  <string id="msg_yearly" src="Vuosittain" />
+  <string id="msg_yes" src="Kyllä" />
+  <string id="0xA8136506" src="Tätä sovellusta ei voitu valtuuttaa." />
+  <string id="0x7FE9C006" src="Siirry Google-sivustoon" />
+  <string id="0x5391B51E" src="Avainsana" />
+  <string id="0x053B2488" src="Kirjaudu sisään" />
+  <string id="0x012623D5" src="Kirjaudu sisään Google-sivustoon ja valtuuta tämä sovellus." />
+  <string id="0xB7A09531" src="Tänään" />
+</stringset>

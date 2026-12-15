@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_all" src="Все" />
+  <string id="msg_application" src="Приложение" />
+  <string id="msg_by_month" src="По месяцам" />
+  <string id="msg_camera_images" src="Изображения с камеры" />
+  <string id="0xC1DD3600" src="Нет доступа к карте памяти." />
+  <string id="msg_error_no_mc" src="Карта памяти не вставлена." />
+  <string id="msg_gallery" src="Галерея" />
+  <string id="msg_mmyyyy_apr_variable" src="Апр. %1" />
+  <string id="msg_mmyyyy_aug_variable" src="Авг. %1" />
+  <string id="msg_mmyyyy_dec_variable" src="Дек. %1" />
+  <string id="msg_mmyyyy_feb_variable" src="Фев. %1" />
+  <string id="msg_mmyyyy_jan_variable" src="Янв. %1" />
+  <string id="msg_mmyyyy_jul_variable" src="Июль %1" />
+  <string id="msg_mmyyyy_jun_variable" src="Июнь %1" />
+  <string id="msg_mmyyyy_mar_variable" src="Март %1" />
+  <string id="msg_mmyyyy_may_variable" src="Май %1" />
+  <string id="msg_mmyyyy_nov_variable" src="Нояб. %1" />
+  <string id="msg_mmyyyy_oct_variable" src="Окт. %1" />
+  <string id="msg_mmyyyy_sep_variable" src="Сент. %1" />
+  <string id="msg_no_images" src="Изображения отсутствуют." />
+  <string id="msg_no_playlists" src="Списки воспроизведения отсутствуют." />
+  <string id="msg_none" src="Отсутствует" />
+  <string id="msg_other" src="Другие" />
+  <string id="msg_photos" src="Фотографии" />
+  <string id="msg_playlists" src="Списки воспроизведения" />
+  <string id="0xBEFF62F3" src="" />
+  <string id="msg_screenshot" src="Снимок экрана" />
+  <string id="msg_wait" src="Подождите..." />
+</stringset>

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_about_me" src="Hakkımda" />
+  <string id="msg_about_ratings_pc" src="Puanlamalar ve Ebeveyn Kontrolleri" />
+  <string id="msg_about_us" src="Bize Ulaşın" />
+  <string id="msg_accept" src="Kabul Et" />
+  <string id="msg_account_information" src="Hesap Bilgileri" />
+  <string id="msg_activate" src="Etkinleştir" />
+  <string id="0xD51567F8" src="Etkinleştirme tamamlandı." />
+  <string id="0x014471BD" src="Etkinleştiriliyor...&#xA;Lütfen bekleyin." />
+  <string id="0xD2344581" src="Etkinlikler, PlayStation® ürünlerinde yaptıklarınızın kayıtlarıdır (oyun aşamalarını temizleme, kupa kazanma ve ürün satın alma gibi)." />
+  <string id="msg_address1" src="Adres 1" />
+  <string id="msg_address2" src="Adres 2" />
+  <string id="0x4DC129F7" src="" />
+  <string id="msg_address3" src="Adres 3" />
+  <string id="0xE5318E62" src="" />
+  <string id="msg_allow" src="İzin Ver" />
+  <string id="msg_allow_access_from_games" src="Uygulamalardan Erişime İzin Ver" />
+  <string id="msg_allow_access_from_games_info" src="Facebook'u destekleyen uygulamalar Facebook profilinizdeki temel bilgilere erişebilir ve bunları uygulamalardaki diğer kullanıcılar için görüntüleyebilir. Adınız, profil resminiz, cinsiyetiniz, ağlarınız, kullanıcı kimliğiniz, arkadaş listeniz ve herkesle paylaştığınız diğer tüm bilgiler temel bilgiler kapsamına girer." />
+  <string id="msg_anyone" src="Herkes" />
+  <string id="msg_asterisk" src="*" />
+  <string id="msg_automatic_update_settings" src="Otomatik Güncelleme Ayarları" />
+  <string id="msg_avatar" src="Avatar" />
+  <string id="0xFF84CC98" src="Giriş kimliği değiştirildikten sonra e-posta adresinizi doğrulamanız için bir mesaj gönderilir. Doğru e-posta adresini girdiğinizden emin olun." />
+  <string id="msg_change_subaccount_pw" src="Bu Alt Hesabın Şifresini Değiştirin" />
+  <string id="msg_chat_ugm" src="Sohbet/Kullanıcının Oluşturduğu Medya" />
+  <string id="0xE1264A77" src="Bu alt hesabın, sohbet özelliklerini kullanmasını ve kullanıcının oluşturduğu medyayı görüntülemesini engellemek için [İzin Verme] seçeneğini belirleyin." />
+  <string id="msg_city" src="İlçe" />
+  <string id="msg_close_applications_conf" src="Sistem, kullanımda olan tüm uygulamaları kapatacak.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="msg_confirm_kakutei" src="Onayla" />
+  <string id="msg_confirm_this_email_address" src="Bu e-posta adresi doğru mu?" />
+  <string id="msg_content_restriction" src="" />
+  <string id="msg_content_restriction_info_jp" src="" />
+  <string id="msg_content_restriction_jp" src="" />
+  <string id="msg_copyright_trademark_notice" src="Telif Hakkı ve Ticari Marka Bildirimleri" />
+  <string id="msg_country_residence" src="Yaşadığınız Ülke/Bölge" />
+  <string id="msg_deactivate" src="Devre Dışı Bırak" />
+  <string id="0xFCEA0DF6" src="Bu sistem devre dışı bırakılacak.&#xA;Sistem devre dışı bırakıldığında, bu hesaba ait içerikleri kullanamayacaksınız.&#xA;Devam etmek istiyor musunuz?" />
+  <string id="0xE42FC6C5" src="Devre dışı bırakma tamamlandı." />
+  <string id="msg_delete_account_information" src="Hesap Bilgilerini Sil" />
+  <string id="msg_delete_account_information_info" src="Bu sistemde kayıtlı Facebook hesap bilgileri silinecek." />
+  <string id="msg_delete_twitter_account_information_info" src="Bu sistemde kayıtlı Twitter hesap bilgileri silinecek." />
+  <string id="msg_do_not_allow" src="İzin Verme" />
+  <string id="msg_do_not_receive" src="Hiç Kimse" />
+  <string id="msg_do_not_share2" src="Hiç Kimse" />
+  <string id="msg_download_application_updatefile" src="Uygulamalar için Güncelleme Dosyalarını İndir" />
+  <string id="msg_download_system_updatefile" src="Sistem Yazılımı için Güncelleme Dosyasını İndir" />
+  <string id="0x782AD116" src="" />
+  <string id="0x7BDF597D" src="(E-posta Adresi)" />
+  <string id="0x353BC01D" src="&quot;%1&quot; adresine bir e-posta mesajı gönderildi.&#xA;İşlemi tamamlamak için mesajdaki talimatları izleyin." />
+  <string id="msg_enter_password" src="Şifrenizi girin." />
+  <string id="0x21FE7D2C" src="Lütfen şifreyi aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin." />
+  <string id="0xFE9FF86A" src="Sistem etkinleştirilemedi.&#xA;Lütfen daha sonra tekrar deneyin." />
+  <string id="msg_error_address_invalid" src="Geçerli bir adres girmeniz gerekiyor." />
+  <string id="0xB6EC6B9B" src="PS Vita sistemi ya da PS TV sistemindeki Facebook özellikleri artık kullanılamıyor." />
+  <string id="0x4F66B4F0" src="Sistem etkinleştirilemedi.&#xA;Hesabınızda oyun içeriği için etkinleştirilmiş %1 taşınabilir cihaz zaten var. Bu sistemi etkinleştirmek için öncelikle diğer taşınabilir cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." />
+  <string id="msg_error_invalid_character" src="Geçersiz bir karakter girdiniz." />
+  <string id="0x07EB1F13" src="Girdiğiniz bilgiler [Hakkımda] bölümü için kullanılamıyor.&#xA;Lütfen farklı bilgiler girin." />
+  <string id="msg_error_no_mc" src="Hafıza kartı takılı değil." />
+  <string id="0x7398FC27" src="Şifre yanlış." />
+  <string id="0x71FCAB00" src="Sistem etkinleştirilemedi.&#xA;Hesabınızda zaten PlayStation®Mobile için etkinleştirilmiş %1 cihaz var. Bu sistemi etkinleştirmek için öncelikle bu cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." />
+  <string id="msg_error_sign_in" src="Giriş yapılamıyor." />
+  <string id="msg_error_use_this_service_subaccount" src="Hesabınızda bu özelliğin kullanılmasına izin verilmiyor." />
+  <string id="0xED1F4838" src="Sistem etkinleştirilemedi.&#xA;Hesabınızda video/müzik içeriği için etkinleştirilmiş %1 taşınabilir cihaz zaten var. Bu sistemi etkinleştirmek için öncelikle diğer taşınabilir cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." />
+  <string id="0x832354E8" src="Sistem etkinleştirilemedi.&#xA;Hesabınızda video/müzik içeriği için etkinleştirilmiş %1 cihaz zaten var. Bu sistemi etkinleştirmek için öncelikle bu cihazlardan birini devre dışı bırakmanız gerekir. Ayrıntılı bilgi için kullanım kılavuzuna bakın." />
+  <string id="msg_error_wrong_email_address" src="Giriş kimliği (e-posta adresi) yanlış." />
+  <string id="msg_facebook" src="Facebook" />
+  <string id="msg_female" src="Kadın" />
+  <string id="msg_first_name" src="Adı" />
+  <string id="msg_friends_of_friends" src="Arkadaşlarımın Arkadaşları" />
+  <string id="msg_friends_only" src="Yalnızca Arkadaşlar" />
+  <string id="msg_from_anyone" src="Herkes" />
+  <string id="msg_from_friends" src="Yalnızca Arkadaşlar" />
+  <string id="msg_from_friends_of_friends" src="Arkadaşlarımın Arkadaşları" />
+  <string id="msg_game" src="Oyun" />
+  <string id="msg_gender_optional" src="Cinsiyet (İsteğe Bağlı)" />
+  <string id="msg_health_warnings" src="Sağlık Uyarıları" />
+  <string id="msg_language" src="Dil" />
+  <string id="0xB3AA9CC8" src="Arapça" />
+  <string id="msg_language_cn_s" src="Çince - Basitleştirilmiş" />
+  <string id="msg_language_cn_t" src="Çince - Geleneksel" />
+  <string id="msg_language_de" src="Almanca" />
+  <string id="msg_language_dk" src="Danca" />
+  <string id="msg_language_en_uk" src="İngilizce (Birleşik Krallık)" />
+  <string id="msg_language_en_us" src="İngilizce (Amerika Birleşik Devletleri)" />
+  <string id="0x5369E4E9" src="İspanyolca (İspanya)" />
+  <string id="0x2E6697B4" src="İspanyolca (Latin Amerika)" />
+  <string id="msg_language_fi" src="Fince" />
+  <string id="msg_language_fr_ca" src="Fransızca (Kanada)" />
+  <string id="msg_language_fr_fr" src="Fransızca (Fransa)" />
+  <string id="msg_language_it" src="İtalyanca" />
+  <string id="msg_language_jp" src="Japonca" />
+  <string id="msg_language_kr" src="Korece" />
+  <string id="msg_language_nl" src="Flemenkçe" />
+  <string id="msg_language_no" src="Norveççe" />
+  <string id="msg_language_pl" src="Lehçe" />
+  <string id="msg_language_pt_br" src="Portekizce (Brezilya)" />
+  <string id="msg_language_pt_pt" src="Portekizce (Portekiz)" />
+  <string id="msg_language_ru" src="Rusça" />
+  <string id="msg_language_se" src="İsveççe" />
+  <string id="msg_language_tr" src="Türkçe" />
+  <string id="msg_last_name" src="Soyadı" />
+  <string id="msg_lookup_postal_code_jp_kr" src="" />
+  <string id="msg_male" src="Erkek" />
+  <string id="0x55A2615E" src="" />
+  <string id="0x4CD46A36" src="Dillerim %1" />
+  <string id="msg_no_account_signup" src="PlayStation™Network'e Hoş Geldiniz!&#xA;PlayStation™Network'e kaydolun." />
+  <string id="0x28CF3186" src="Avatar yok.&#xA;PlayStation®Store'dan avatar satın alabilirsiniz." />
+  <string id="0xF4DC83C7" src="" />
+  <string id="msg_not_accept" src="Kabul Etme" />
+  <string id="msg_not_signed_in" src="Giriş yapılmadı." />
+  <string id="0xCFC45A25" src="Bildirimler hesabınızın e-posta adresine gönderilecek." />
+  <string id="msg_online_id" src="Çevrimiçi Kimlik" />
+  <string id="msg_optin" src="" />
+  <string id="0xFF627BE7" src="" />
+  <string id="msg_optin_jp" src="" />
+  <string id="msg_optin_scee" src="Sony Interactive Entertainment Europe Limited, bağlı şirketleri ve bizim için çalışan şirketler, geniş bir yelpazedeki PlayStation® ürünleri ve hizmetlerinin yanı sıra belirli üçüncü taraf şirketlerinin teklifleri, ürünleri ve hizmetleri hakkında sizi bilgilendirmekten memnuniyet duyacaktır. Bu bilgileri posta ve e-posta yoluyla almak isterseniz, aşağıda ilgili kutuları işaretleyin." />
+  <string id="msg_optin_yes_psn" src="" />
+  <string id="0x14E19884" src="" />
+  <string id="0x07E0C05F" src="" />
+  <string id="0x79A97571" src="" />
+  <string id="msg_optin_yes_psn_scee" src="Evet, PlayStation® ürünleri ve hizmetleri hakkında bilgi almak istiyorum." />
+  <string id="0x52FF29A9" src="" />
+  <string id="0xF77CE591" src="" />
+  <string id="msg_optin_yes_psnpartner_scee" src="Evet, belirli üçüncü taraf şirketlerinden bilgi almak istiyorum." />
+  <string id="0xE4A56C8B" src="" />
+  <string id="msg_panel" src="Panel" />
+  <string id="msg_password_reenter" src="Şifreyi Yeniden Gir" />
+  <string id="msg_postal_code" src="Posta Kodu" />
+  <string id="msg_pp" src="Gizlilik İlkesi" />
+  <string id="msg_privacy_settings" src="Gizlilik Ayarları" />
+  <string id="msg_profile" src="Profil" />
+  <string id="msg_psmobile" src="PlayStation®Mobile" />
+  <string id="msg_psn" src="PlayStation™Network" />
+  <string id="msg_publish_purchase_stories" src="Satın Alma Bilgilerini Paylaş" />
+  <string id="msg_publish_purchase_stories_info" src="PlayStation®Store'da satın aldığınız ürünlere ilişkin bilgileri Facebook'ta paylaşır. Hiçbir bilgiyi paylaşmak istemiyorsanız, bu seçeneği kapalı olarak ayarlayın. Bu seçeneği açık olarak ayarlarsanız, her ürün alışınızda bunu paylaşıp paylaşmayacağınızı belirleyebilirsiniz." />
+  <string id="msg_publish_rate_stories" src="Puanlama Bilgilerini Paylaş" />
+  <string id="msg_publish_rate_stories_info" src="PlayStation®Store'da puanladığınız içerik öğelerine ilişkin bilgileri Facebook'ta paylaşır. Hiçbir bilgiyi paylaşmak istemiyorsanız, bu seçeneği kapalı olarak ayarlayın. Bu seçeneği açık olarak ayarlarsanız, her içerik puanlamanızda bunu paylaşıp paylaşmayacağınızı belirleyebilirsiniz." />
+  <string id="msg_publish_trophy_stories" src="Kupa Bilgilerini Paylaş" />
+  <string id="msg_publish_trophy_stories_info" src="Bu seçeneği açık olarak ayarlarsanız, kazandığınız kupalara ilişkin bilgiler Facebook'ta paylaşılacak." />
+  <string id="msg_pw_notice1" src="En az 8 karakter girin." />
+  <string id="msg_pw_notice12_short" src="* Harflerden ve rakamlardan oluşan en az 8 karakter kullanın" />
+  <string id="msg_pw_notice2" src="En az bir harf ve bir rakam kullanın." />
+  <string id="msg_pw_notice3" src="Ayrı harf ya da rakamı art arda 3 ya da daha fazla kez kullanmayın." />
+  <string id="msg_pw_notice4" src="Şifreyi 2 kez doğru girmeniz gerekir." />
+  <string id="msg_pw_notice5" src="Harfler, büyük-küçük harfe duyarlıdır." />
+  <string id="msg_pw_notice5_short" src="* Harfler, büyük-küçük harfe duyarlıdır" />
+  <string id="msg_pw_notice6" src="Giriş kimliğinizi (e-posta adresi) ya da çevrimiçi kimliğinizi kullanmayın." />
+  <string id="msg_pw_notice7" src="Diğer hesaplar ve hizmetler için kullandığınız bir şifreyi tekrar kullanmayın." />
+  <string id="0x9BF6DAD5" src="Yeni şifre, önceki şifrenizden farklı olmalıdır." />
+  <string id="msg_receive_friend_request" src="Arkadaşlık İsteklerini Al" />
+  <string id="msg_receive_message" src="Kimler Mesaj Gönderebilir" />
+  <string id="msg_receive_message_info" src="Mesaj alabildiğiniz oyuncu grubunu sınırlar." />
+  <string id="msg_reenter_pw_conditions" src="Lütfen şifrenizi aşağıdaki koşullara uygun olduğundan emin olarak tekrar girin:" />
+  <string id="msg_share_activities" src="Etkinlikleri Paylaş" />
+  <string id="msg_share_friends_list" src="Arkadaşlar Listesini Paylaş" />
+  <string id="msg_share_trophies_info" src="Kupalarınızı görebilecek oyuncular grubunu ayarlar.&#xA;[Kupalar] ile kupaların görülebileceği uygulamaları seçebilirsiniz." />
+  <string id="msg_show_trophies" src="Kupaları Göster" />
+  <string id="msg_sign_in" src="Giriş" />
+  <string id="msg_sign_out" src="Çıkış" />
+  <string id="msg_signed_in" src="Giriş yapıldı." />
+  <string id="msg_signin_id" src="Giriş Kimliği" />
+  <string id="msg_signin_id_unavailable" src="Girdiğiniz giriş kimliği (e-posta adresi) kullanılamıyor.&#xA;Lütfen başka bir e-posta adresi girin." />
+  <string id="msg_software_usage_terms_scee" src="Yazılım Kullanım Koşulları" />
+  <string id="msg_spending_limit_monthly" src="Harcama Limiti (Aylık)" />
+  <string id="msg_spending_limit_monthly_info" src="Bu alt hesap kullanılarak her ay harcanabilecek para miktarını ayarlayın." />
+  <string id="msg_state" src="İl" />
+  <string id="msg_state_hk" src="" />
+  <string id="msg_state_tw" src="" />
+  <string id="msg_sub_account_management" src="Alt Hesap Yönetimi" />
+  <string id="msg_sync_trophy_info_with_server" src="Kupa Bilgilerini Sunucu ile Senkronize Et" />
+  <string id="msg_system_activation" src="Sistem Etkinleştirme" />
+  <string id="0x48EA3A73" src="PlayStation®Store'da bulunan bazı içerik türleri, hesap başına yalnızca sınırlı sayıda cihazda kullanılabilir. Kullanılabilecek cihaz sayısı, içerik tipine göre değişir. İçeriği kullandığınız cihazları, bunları etkinleştirerek ve devre dışı bırakarak yönetebilirsiniz." />
+  <string id="msg_system_language_cn_s" src="简体中文" />
+  <string id="msg_system_language_cn_t" src="繁體中文" />
+  <string id="msg_system_language_de" src="Deutsch" />
+  <string id="msg_system_language_dk" src="Dansk" />
+  <string id="msg_system_language_en_uk" src="English (United Kingdom)" />
+  <string id="msg_system_language_en_us" src="English (United States)" />
+  <string id="msg_system_language_es" src="Español" />
+  <string id="msg_system_language_fi" src="Suomi" />
+  <string id="msg_system_language_fr" src="Français" />
+  <string id="msg_system_language_it" src="Italiano" />
+  <string id="msg_system_language_jp" src="日本語" />
+  <string id="msg_system_language_kr" src="한국어" />
+  <string id="msg_system_language_nl" src="Nederlands" />
+  <string id="msg_system_language_no" src="Norsk" />
+  <string id="msg_system_language_pl" src="Polski" />
+  <string id="msg_system_language_pt_br" src="Português (Brasil)" />
+  <string id="msg_system_language_pt_pt" src="Português (Portugal)" />
+  <string id="msg_system_language_ru" src="Русский" />
+  <string id="msg_system_language_se" src="Svenska" />
+  <string id="msg_system_language_tr" src="Türkçe" />
+  <string id="msg_tosua" src="Hizmet Koşulları ve Kullanıcı Sözleşmesi" />
+  <string id="msg_tosua_pp" src="Hizmet Koşulları ve Kullanıcı Sözleşmesi / Gizlilik İlkesi" />
+  <string id="msg_twitter" src="Twitter" />
+  <string id="msg_unlimited" src="Sınırsız" />
+  <string id="msg_update_automatically" src="Otomatik Güncelle" />
+  <string id="msg_upload_saveddata_online_storage" src="Kaydedilen Verileri Çevrimiçi Depolama Alanına Yükle" />
+  <string id="msg_upload_saveddata_online_storage_info" src="Güncellenmiş kayıtlı veriler, çevrimiçi depolama alanına günde bir kez otomatik olarak yüklenir.&#xA;Her bir uygulama için kayıtlı verileri otomatik olarak yüklemek için her uygulamanın LiveArea™ ekranında PlayStation®Plus simgesini seçin ve [Kaydedilmiş Verileri Otomatik Yükleme] özelliğini açık olarak ayarlayın." />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_video_music" src="Video / Müzik" />
+</stringset>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="Tillbaka" />
+  <string id="0x8D81A833" src="请使用USB连接线连接无线控制器，并按下PS键。" />
+  <string id="0x4F23B1B8" src="請使用USB連接線連接無線控制器，並按下PS按鈕。" />
+  <string id="0xE95465FE" src="Schließe den Wireless-Controller über das USB-Kabel an und drücke dann die PS-Taste." />
+  <string id="0x9266843B" src="Tilslut den trådløse controller ved hjælp af USB-kablet og tryk derefter på PS-knappen." />
+  <string id="0x170DD1CB" src="Connect the wireless controller using the USB cable, and then press the PS button." />
+  <string id="0xF7B83340" src="Connect the wireless controller using the USB cable, and then press the PS button." />
+  <string id="0xF7F7B3F2" src="Conecta el mando inalámbrico mediante un cable USB y luego pulsa el botón PS." />
+  <string id="0x6FCC2B23" src="Yhdistä langaton ohjain USB-kaapelilla ja paina sitten PS-näppäintä." />
+  <string id="0x49FF0B5F" src="Connectez la manette sans fil à l'aide d'un câble USB, puis appuyez sur la touche PS." />
+  <string id="0xD52DCE59" src="Connetti il controller wireless mediante il cavo USB e quindi premi il tasto PS." />
+  <string id="0xE2D82094" src="ワイヤレスコントローラーをUSBケーブルで接続して、PSボタンを押してください。" />
+  <string id="0xA4C8E278" src="무선 컨트롤러를 USB 케이블로 연결한 후 PS 버튼을 눌러 주십시오." />
+  <string id="0x7D5E7399" src="Verbind de draadloze controller via de USB-kabel en druk vervolgens op de PS-toets." />
+  <string id="0xA33E9D48" src="Koble til den trådløse kontrolleren med en USB-kabel, og trykk deretter på PS-knappen." />
+  <string id="0x6B0857B6" src="Podłącz kontroler bezprzewodowy przy użyciu przewodu USB, a następnie naciśnij przycisk PS." />
+  <string id="0x144EFD6D" src="Conecte o controle sem fio usando o cabo USB e pressione o botão PS." />
+  <string id="0xC7CBC6FC" src="Ligue o comando sem fios utilizando o cabo USB e, em seguida, prima o botão PS." />
+  <string id="0x7983C341" src="Подсоедините беспроводной контроллер при помощи кабеля USB и нажмите кнопку PS." />
+  <string id="0xBAEFB896" src="Anslut den trådlösa handkontrollen med en USB-kabel och tryck sedan på PS-knappen." />
+  <string id="0x53FEF4C8" src="USB kablosu kullanarak kablosuz kontrol cihazını bağlayın ve ardından PS düğmesine basın." />
+  <string id="msg_display_area_settings_guide_systemtv_ae" src="Skärmar från PlayStation®TV-systemet visas i den inramade rutan.&#xA;&#xA;Justera storleken så att den passar TV-skärmen." />
+  <string id="msg_enter" src="Bekräfta" />
+  <string id="msg_lang_select" src="Välj ett språk." />
+  <string id="msg_next" src="Nästa" />
+  <string id="0xEBC1859B" src="Förminska" />
+  <string id="0x496E7D63" src="Förstora" />
+</stringset>

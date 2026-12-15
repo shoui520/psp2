@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_bookmark" src="Agregar marcador" />
+  <string id="msg_address" src="Dirección" />
+  <string id="0xEDE61DC4" src="Toca aquí para introducir una dirección" />
+  <string id="0x1E9EDA3C" src="Selecciona aquí para introducir una dirección" />
+  <string id="msg_allow_cookie" src="Permitir cookies" />
+  <string id="msg_back" src="Atrás" />
+  <string id="msg_bookmarks" src="Marcadores" />
+  <string id="0x87001029" src="Cerrar todas las ventanas" />
+  <string id="0xA012D3A5" src="Se cerrarán todas las ventanas." />
+  <string id="msg_clear_cache" src="Borrar caché" />
+  <string id="msg_clear_cache_conf" src="La memoria caché se borrará." />
+  <string id="msg_clear_history" src="Eliminar registro de llamadas" />
+  <string id="msg_clear_history_conf" src="Se eliminará el historial." />
+  <string id="msg_clear_search_history" src="Borrar historial de búsquedas" />
+  <string id="msg_clear_search_history_conf" src="Se borrará el historial de búsquedas." />
+  <string id="0xE575FEFD" src="Continuar" />
+  <string id="msg_create_folder" src="Crear carpeta" />
+  <string id="0x548E79E8" src="Se eliminarán los marcadores seleccionados." />
+  <string id="msg_delete_cookies" src="Eliminar cookies" />
+  <string id="msg_delete_cookies_conf" src="Se eliminarán todas las cookies." />
+  <string id="msg_edit_vb" src="Editar" />
+  <string id="msg_enable_flash_player" src="Activar Flash® Player" />
+  <string id="msg_enable_javascript" src="Activar JavaScript" />
+  <string id="0x49A4C525" src="No se pueden añadir más marcadores." />
+  <string id="0x9C88E2D7" src="No se ha podido borrar el historial." />
+  <string id="0x1FB564E1" src="No se pueden crear más carpetas." />
+  <string id="0x70D19287" src="No se han podido eliminar algunos marcadores." />
+  <string id="msg_error_display_page" src="No se puede mostrar la página." />
+  <string id="0x526227F6" src="No se puede mostrar la página.&#xA;Para mostrar la página, prueba a cerrar la siguiente aplicación." />
+  <string id="msg_error_save" src="No se ha podido guardar." />
+  <string id="msg_history" src="Historial" />
+  <string id="msg_location" src="Ubicación" />
+  <string id="msg_name" src="Nombre" />
+  <string id="0x46D592C4" src="Si cierras esta aplicación y la reinicias, el ajuste cambiará." />
+  <string id="0xB8AD56AB" src="No hay marcadores." />
+  <string id="msg_no_history" src="No hay historial." />
+  <string id="msg_open_in_new_window" src="Abrir en ventana nueva" />
+  <string id="msg_open_vb" src="Abrir" />
+  <string id="msg_pc_security" src="Seguridad" />
+  <string id="msg_save_image" src="Guardar imagen" />
+  <string id="msg_search" src="Buscar" />
+  <string id="0x463731D1" src="En uso" />
+  <string id="msg_settings" src="Ajustes" />
+  <string id="msg_share_on_twitter" src="Compartir en Twitter" />
+  <string id="msg_sort" src="Ordenar" />
+  <string id="msg_start_vb" src="Iniciar" />
+  <string id="msg_trendmicro" src="Trend Micro Web Security" />
+  <string id="msg_use_pointer" src="Usar puntero" />
+  <string id="0xB4A12CEE" src="Si pulsas el botón L o R mientras tocas la pantalla, se mostrará un puntero debajo de tu dedo. Al levantar el dedo de la pantalla, se selecciona la ubicación debajo del puntero." />
+  <string id="msg_use_rear_touch_pad" src="Usar el panel táctil trasero" />
+  <string id="msg_window" src="Ventana" />
+</stringset>

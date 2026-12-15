@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Kabul Et" />
+  <string id="msg_anyone" src="Herkes" />
+  <string id="msg_blocked" src="Engellendi." />
+  <string id="0xC00ED735" src="Engellenen Oyuncular" />
+  <string id="msg_clear_history" src="Geçmişi Temizle" />
+  <string id="msg_clear_history_conf" src="Geçmiş temizlenecek." />
+  <string id="msg_delete_all" src="Tümünü Sil" />
+  <string id="msg_details" src="Ayrıntılı Bilgi" />
+  <string id="msg_do_not_share2" src="Hiç Kimse" />
+  <string id="msg_error_application_signin_required" src="Bu uygulamayı kullanmak için PlayStation™Network'e giriş yapmanız gerekiyor." />
+  <string id="0x5B08C8FB" src="Daha fazla sayfa görüntülenemiyor." />
+  <string id="msg_friend_requests" src="Arkadaşlık İstekleri" />
+  <string id="msg_friends" src="Arkadaşlar" />
+  <string id="msg_friends_of_friends" src="Arkadaşlarımın Arkadaşları" />
+  <string id="msg_friends_only" src="Yalnızca Arkadaşlar" />
+  <string id="0x3A9E0B1C" src="Arkadaşlar ekleyerek, farklı yerlerdeki oyuncularla oyun oynayabilirsiniz. Arkadaşlar aynı zamanda birbirlerine mesaj gönderebilir ve kupalarını karşılaştırabilirler.&#xA;PlayStation™Network'e kaydolun ve Arkadaşlar özelliğini kullanmanın keyfini yaşayın." />
+  <string id="msg_no_friends" src="Henüz Arkadaş eklenmemiş." />
+  <string id="0xB43A8290" src="Arkadaşlar ekleyerek, farklı yerlerdeki oyuncularla oyun oynayabilirsiniz. Arkadaşlar aynı zamanda birbirlerine mesaj gönderebilir ve kupalarını karşılaştırabilirler." />
+  <string id="msg_no_history" src="Geçmiş bilgisi yok." />
+  <string id="msg_no_players" src="Oyuncu yok." />
+  <string id="0x75F6D671" src="Paylaşılan oyun geçmişinizde oyuncu yok." />
+  <string id="msg_open_vb" src="Aç" />
+  <string id="msg_played" src="Oynandığı Tarih" />
+  <string id="0xA1C23453" src="PlayStation™Network'e kaydolun." />
+  <string id="0x59CAB969" src="En fazla %1 oyuncu seçebilirsiniz." />
+  <string id="msg_send_friend_request" src="Arkadaşlık İsteği Gönder" />
+  <string id="msg_share_range" src="Paylaşma Durumu:" />
+  <string id="msg_shared_play_history" src="Paylaşılan Oyun Geçmişi" />
+  <string id="msg_sign_in" src="Giriş" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Arkadaşlık isteğinize yanıt bekleniyor." />
+  <string id="msg_with_note" src="Not ekle" />
+  <string id="msg_you_have_friend_requests" src="Arkadaşlık istekleriniz var." />
+</stringset>

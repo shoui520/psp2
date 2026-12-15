@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_back" src="戻る" />
+  <string id="msg_cancel_vb" src="キャンセル" />
+  <string id="0x31F9D584" src="クロスコントローラーは、本機とPS3™をワイヤレスで接続して2つの画面でゲームを楽しむ機能です。このアプリケーションでは、クロスコントローラーを使うために本機の準備をします。画面の指示に従って、必要なアプリケーションを本機にダウンロードしてください。" />
+  <string id="msg_downloading" src="ダウンロード中です..." />
+  <string id="msg_error_download" src="ダウンロードできませんでした。" />
+  <string id="0x162E8F16" src="ダウンロードできませんでした。&#xA;これ以上のダウンロードはできません。しばらくしてからもう一度ダウンロードしてください。" />
+  <string id="0x14CAE26F" src="ダウンロードできませんでした。&#xA;メモリーカードの空き容量が不足しています。メモリーカードに%1以上の空き容量を用意してからもう一度ダウンロードしてください。" />
+  <string id="0xD86752E2" src="ダウンロードできませんでした。&#xA;メモリーカードを入れてから、もう一度ダウンロードしてください。" />
+  <string id="msg_error_occurred" src="エラーが起きました。" />
+  <string id="msg_error_update_ps3" src="PS3™のシステムソフトウェアのアップデートが必要です。" />
+  <string id="msg_following_application_installed" src="以下のアプリケーションがすでにインストールされています。" />
+  <string id="msg_next" src="次へ" />
+  <string id="0xF0C10BDE" src="ダウンロードの準備中です...&#xA;しばらくお待ちください。" />
+  <string id="0x662418BD" src="PSボタンを押してください。LiveArea™に戻ると、アプリケーションのインストールが始まります。&#xA;ホーム画面でインストールされたアプリケーションを選ぶと、クロスコントローラー機能を使ってゲームをプレイできます。" />
+  <string id="0x2CB97886" src="PS3™で、クロスコントローラー対応のソフトウェアを始めてください。" />
+  <string id="msg_start_vb" src="はじめる" />
+  <string id="msg_system_system_software_update_required" src="本機のシステムソフトウェアをアップデートしてください。" />
+  <string id="msg_update_system_software" src="システムソフトウェアをアップデートする" />
+</stringset>

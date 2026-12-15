@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x63D6EAFD" src="O nível da bateria do comando %1 está baixo." />
+  <string id="msg_enter_current_passcode" src="Introduza o seu código de acesso atual." />
+  <string id="0x9259FDD8" src="Introduza o código de acesso para o controlo parental." />
+  <string id="0xBAAA38F8" src="Introduza o código de acesso para desbloquear o ecrã." />
+  <string id="msg_error_passcode_incorrect" src="O código de acesso não está correto." />
+  <string id="0xA07755BF" src="O código de acesso não está correto.&#xA;Introduza-o novamente.&#xA;(Tentativas restantes: %1)" />
+  <string id="0x4BA5296B" src="O ecrã só pode ser desbloqueado após um determinado período de tempo.&#xA;Por favor, tente novamente mais tarde." />
+  <string id="msg_error_passcode_mismatch" src="Os códigos de acesso não coincidem." />
+  <string id="0x13BD7346" src="Não é possível fornecer mais energia ao dispositivo USB.&#xA;Desligue o dispositivo USB." />
+  <string id="0x816BA07F" src="Este sistema está demasiado quente, pelo que entrará no modo de espera." />
+  <string id="msg_power_off" src="Desligar" />
+  <string id="0x544D19AA" src="Todas as aplicações serão fechadas e o sistema será desligado. Selecione esta opção antes de desligar o cabo de alimentação de CA.&#xA;&#xA;Para ligar este sistema da próxima vez que o utilizar, prima o botão de alimentação no mesmo." />
+  <string id="msg_press_ps_button" src="Prima o botão PS." />
+  <string id="msg_reenter_new_passcode" src="Introduza novamente o código de acesso novo." />
+  <string id="msg_reenter_passcode" src="Introduza novamente o código de acesso." />
+  <string id="msg_set_new_passcode" src="Defina um novo código de acesso." />
+  <string id="msg_set_pc_passcode" src="Defina um código de acesso para o controlo parental." />
+  <string id="msg_set_unlock_screen_passcode" src="Defina um código de acesso para desbloquear o ecrã." />
+  <string id="msg_standby" src="Colocar no modo de espera" />
+  <string id="0xB1894295" src="Pode ligar este sistema rapidamente da próxima vez que o utilizar. Pode também carregar um comando sem fios. Não desligue o cabo de alimentação de CA enquanto o sistema estiver no modo de espera.&#xA;&#xA;Para ligar o sistema novamente, prima o botão PS no comando sem fios." />
+  <string id="0xD826FADB" src="Este dispositivo não é compatível." />
+  <string id="0xD38DFCDA" src="Não é possível ligar mais comandos sem fios." />
+</stringset>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_enter_pin" src="Wprowadź kod PIN." />
+  <string id="msg_enter_puk" src="Wprowadź prywatny klucz odblokowania (kod PUK)." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="Nie można odblokować kodu PIN.&#xA;Skontaktuj się z operatorem sieci telefonii komórkowej." />
+  <string id="msg_error_pin_incorrect" src="Kod PIN jest nieprawidłowy.&#xA;Wprowadź go ponownie." />
+  <string id="msg_error_pin_locked_need_puk" src="Kod PIN jest zablokowany.&#xA;W celu odblokowania kodu PIN należy wprowadzić prywatny klucz odblokowania (kod PUK)." />
+  <string id="msg_error_pin_mismatch" src="Kod PIN jest niezgodny." />
+  <string id="msg_error_puk_incorrect" src="Prywatny klucz odblokowania (kod PUK) jest nieprawidłowy. Wprowadź go ponownie." />
+  <string id="0x3E4CE1D1" src="Korzystając z systemu PlayStation®Vita, możesz uzyskać dostęp do sieci PlayStation™Network, rozszerzyć opcje gry, a także surfować po Internecie, wszystko to w sieci AT&amp;T Mobile Broadband Network.&#xA;Czy chcesz się teraz zapisać do usługi AT&amp;T Mobile Broadband?" />
+  <string id="0x33D0B25C" src="Wybierz nazwę punktu dostępu (APN) do sieci telefonii komórkowej, z której chcesz korzystać." />
+  <string id="0xFCAF8766" src="Zarejestruj się później / Mam już plan" />
+  <string id="0x906A9696" src="Zarejestruj się teraz" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="0xB4C8C319" src="Dzięki systemowi PlayStation®Vita można przesyłać dane za pośrednictwem sieci telefonii komórkowej.&#xA;Konfigurowanie ustawień korzystania z sieci telefonii komórkowej..." />
+  <string id="msg_reenter_new_pin" src="Wprowadź ponownie nowy kod PIN." />
+  <string id="msg_set_later" src="Ustaw później" />
+  <string id="msg_set_new_pin" src="Ustaw nowy kod PIN (4–8 znaków)." />
+  <string id="msg_times_left_variable" src="Pozostała liczba prób: %1" />
+</stringset>

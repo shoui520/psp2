@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource version="0.1" type="normal">
+  <stringtable>
+    <locale id="ja" src="locale/ja.xml" compress="on" />
+  </stringtable>
+  <styletable>
+    <style_plane id="0x1DC86AAC" planeobj="planeobj">
+      <planeobj id="planeobj" color="0, 0, 0, 0" />
+    </style_plane>
+    <style_progressbar id="progressbar_style" bar_fore_obj="bar_fore_obj_style" base_obj="base_obj_style">
+      <planeobj id="base_obj_style" color="1, 1, 1, 1" texture0="0xC664945F" />
+      <planeobj id="bar_fore_obj_style" color="0, 0.8, 0.3, 1" texture0="0x0D50A229" />
+    </style_progressbar>
+    <style_text id="text_style_progress" textobj="textobj">
+      <textobj id="textobj" color="1, 1, 1, 1" align_x="1" font_size="28" text_align="0" />
+    </style_text>
+    <style_plane id="style_plane_footer" planeobj="planeobj">
+      <planeobj id="planeobj" texture0="tex_footer" />
+    </style_plane>
+    <style_button id="style_button_footer" adjust_min_size="146, 46" bg_obj="bg_obj_style" glow_obj="glow_obj" label_obj="label_obj_style" left_margin="20" right_margin="20">
+      <planeobj id="bg_obj_style" texture0="_common_texture_button" />
+      <planeobj id="glow_obj" blend="2" texture0="_common_texture_button_glow" />
+      <textobj id="label_obj_style" align_x="1" align_y="1" adjust_x="1" adjust_y="1" ellipsis="0" font_size="28" word_wrap="0" />
+    </style_button>
+    <style_list_view id="0xA15896DA" color="0, 0, 0, 0" sbar_v_margin="6, 6, 12" />
+  </styletable>
+  <texturetable>
+    <texture id="0xC664945F" type="texture/gim" src="texture/0xC664945F.gim" compress="on" div_mode="3x1" />
+    <texture id="0x0D50A229" type="texture/gim" src="texture/0x0D50A229.gim" compress="on" div_mode="3x1" />
+  </texturetable>
+  <pagetable />
+  <templatetable>
+    <template id="0x87261476">
+      <plane id="0xD6B0E9E1" style="0x1DC86AAC">
+        <layout_hint id="0xDA39A3EE">
+          <resolution id="landscape" pos="0, 0" size="960, 352" />
+        </layout_hint>
+        <progressbar id="0x0B3E885A" style="progressbar_style" label_mode="0" label_pos_mode="4" w_label="0xA0EC6277">
+          <layout_hint id="0xDA39A3EE" size="780, 20, 0" />
+          <text id="0xA0EC6277" style="text_style_progress">
+            <layout_hint id="0xDA39A3EE" adjust="2, 2, 2" />
+          </text>
+          <text id="0x15D4FD70" style="text_style_progress">
+            <layout_hint id="0xDA39A3EE" pos="0, 50" adjust="2, 2, 0" />
+          </text>
+        </progressbar>
+        <text id="0xFA3688AB" style="text_style_progress">
+          <layout_hint id="0xDA39A3EE" pos="0, 0" adjust="2, 2, 0" />
+        </text>
+      </plane>
+    </template>
+  </templatetable>
+</resource>

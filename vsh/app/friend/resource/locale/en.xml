@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Accept" />
+  <string id="msg_adhoc_name" src="Enter a username.&#xA;The username may be displayed on other devices when you use features such as network games." />
+  <string id="msg_asterisk" src="*" />
+  <string id="0xC00ED735" src="Players Blocked" />
+  <string id="msg_change_username" src="Change Username" />
+  <string id="msg_decide_later" src="Decide Later" />
+  <string id="0x72C78A9E" src="Delete All Friend Requests Received" />
+  <string id="0xB1EA63C2" src="All Friend requests you have received will be deleted." />
+  <string id="msg_delete_request" src="Delete Request" />
+  <string id="0x5BD2476A" src="Could not add Friend." />
+  <string id="msg_error_application_signin_required" src="You must sign in to PlayStation™Network to use this application." />
+  <string id="0x381D49B7" src="Could not delete some Friend requests." />
+  <string id="0xF30D6AE0" src="This Friend request has already been canceled." />
+  <string id="0x42E7DEF4" src="You cannot add any more Friends." />
+  <string id="0x09481E25" src="You have already added this player as a Friend." />
+  <string id="0x16B2AB72" src="Search for a PlayStation™Network player and view the player's profile, or send a Friend request." />
+  <string id="msg_friend_requests" src="Friend Requests" />
+  <string id="msg_friends" src="Friends" />
+  <string id="0x3A9E0B1C" src="By adding Friends, you can play games with players no matter where they are. Friends can also send messages and compare trophies with each other.&#xA;Sign up for PlayStation™Network to enjoy the Friends feature." />
+  <string id="0xB43A8290" src="By adding Friends, you can play games with players no matter where they are. Friends can also send messages and compare trophies with each other." />
+  <string id="0xA1752B6E" src="Could not find the online ID." />
+  <string id="msg_no_players" src="There are no players." />
+  <string id="msg_no_players_found" src="No players found." />
+  <string id="0xD270FCA1" src="Note:" />
+  <string id="msg_online_id" src="Online ID" />
+  <string id="msg_online_id_notice12" src="Enter from 3 to 16 characters." />
+  <string id="msg_online_id_notice2" src="You can use letters, numbers, hyphens (-) and underscores (_)." />
+  <string id="msg_online_id_notice3" src="The first character must be a letter." />
+  <string id="msg_online_status" src="Online Status" />
+  <string id="msg_open_vb" src="Open" />
+  <string id="0x3504056F" src="Received" />
+  <string id="msg_reenter_online_id_conditions" src="Please enter the online ID again, making sure it meets the following conditions:" />
+  <string id="msg_reenter_username_conditions" src="Please enter the username again, making sure it meets the following conditions:" />
+  <string id="msg_search" src="Search" />
+  <string id="0x1C52B0F2" src="Sent" />
+  <string id="msg_sign_in" src="Sign In" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Waiting for Friend response." />
+  <string id="msg_with_note" src="With note" />
+</stringset>

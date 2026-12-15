@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_add_email_account" src="Lägg till e-postkonto" />
+  <string id="msg_add_email_as_bcc" src="Lägg till min e-postadress som dold kopia" />
+  <string id="msg_advanced_settings" src="Avancerade inställningar" />
+  <string id="msg_apop" src="APOP" />
+  <string id="msg_assign_folders" src="Tilldela mappar" />
+  <string id="msg_authentication" src="Autentisering" />
+  <string id="0x0B81414D" src="För att använda den här funktionen, gå till [Inställningar] &gt; [System] &gt; [Autostartinställningar] och slå på inställningen för den här applikationen." />
+  <string id="msg_back" src="Tillbaka" />
+  <string id="msg_checking" src="Kontrollerar..." />
+  <string id="msg_cram_md5" src="CRAM-MD5" />
+  <string id="0xC2FF2112" src="Om du raderar det här e-postkontot kommer eventuella meddelanden som är kopplade till det här e-postkontot också att tas bort från minneskortet.&#xA;Vill du fortsätta?" />
+  <string id="0x8A4DCEEB" src="Radera från server vid radering från [Papperskorg]" />
+  <string id="msg_delete_this_account" src="Radera det här e-postkontot" />
+  <string id="0x57761897" src="Om du tilldelar mappen på servern kommer meddelanden som lagrats för [%1] på minneskortet att raderas.&#xA;Vill du fortsätta?" />
+  <string id="msg_deleting_notice" src="Raderar...&#xA;Ta inte ut minneskortet och stäng inte av systemet." />
+  <string id="msg_digest_md5" src="DIGEST-MD5" />
+  <string id="0xED096C8B" src="E-postkontot har lagts till.&#xA;&#xA;Vill du synkronisera kontakterna med det här kontots server?&#xA;Du kan ändra den här inställningen i [CardDAV-inställningar] från kontaktlistan när som helst." />
+  <string id="msg_email_address" src="E-postadress" />
+  <string id="msg_error_email_account_over" src="Kan inte lägga till fler e-postkonton." />
+  <string id="msg_error_incorrect_information_email_address" src="Informationen som angavs är felaktig.&#xA;Kontrollera att du har angivit rätt e-postadress." />
+  <string id="msg_error_information_incorrect" src="Informationen du angav är felaktig." />
+  <string id="0xA80498C0" src="Det här CardDAV-kontot har redan lagts till." />
+  <string id="msg_error_this_email_account_already_added" src="Det här e-postkontot har redan lagts till." />
+  <string id="msg_every_one_hour" src="Varje timme" />
+  <string id="msg_every_variable_minutes" src="Varje %1 minuter" />
+  <string id="0x80E88F53" src="Formatera e-postapplikationens databas" />
+  <string id="0xB0649DAC" src="Om du formaterar e-postapplikationens databas raderas all e-postkontoinformation och alla meddelanden.&#xA;Är du säker på att du vill fortsätta?" />
+  <string id="msg_gmail" src="Gmail™" />
+  <string id="msg_google_mail" src="Google Mail™" />
+  <string id="msg_host_name" src="Värdnamn" />
+  <string id="msg_imap" src="IMAP" />
+  <string id="msg_imap_before_smtp" src="IMAP before SMTP" />
+  <string id="0xA159A6E1" src="LOGIN" />
+  <string id="msg_incoming_mail_setting" src="Inställningar för inkommande post" />
+  <string id="msg_mail_drafts" src="Utkast" />
+  <string id="msg_mail_example_com" src="mail.example.com" />
+  <string id="msg_mail_sent" src="Skickat" />
+  <string id="msg_mc" src="Minneskort" />
+  <string id="msg_minutes_left_variable" src="%1 minuter kvar" />
+  <string id="msg_name" src="Namn" />
+  <string id="0xC89ADD37" src="Ditt namn som det visas för mottagare" />
+  <string id="msg_not_send_add_this_email_account_conf" src="Du kan inte skicka eller ta emot meddelanden med det här e-postkontot.&#xA;Vill du lägga till det här e-postkontot?" />
+  <string id="msg_off" src="Av" />
+  <string id="msg_other" src="Övrigt" />
+  <string id="msg_outgoing_mail_setting" src="Inställningar för utgående post" />
+  <string id="msg_plain" src="PLAIN" />
+  <string id="msg_pop" src="POP" />
+  <string id="msg_pop_before_smtp" src="POP before SMTP" />
+  <string id="msg_port" src="Port" />
+  <string id="msg_primary_email_account" src="Primärt e-postkonto" />
+  <string id="msg_protocol" src="Protokoll" />
+  <string id="msg_recieve_automatically" src="Ta emot automatiskt" />
+  <string id="msg_seconds_left_variable" src="%1 sekunder kvar" />
+  <string id="msg_settings" src="Inställningar" />
+  <string id="msg_signature" src="Signatur" />
+  <string id="msg_smtp_example_com" src="smtp.example.com" />
+  <string id="msg_ssl" src="SSL" />
+  <string id="msg_starttls" src="STARTTLS" />
+  <string id="0x9416F876" src="Kunde inte synkronisera med servern." />
+  <string id="0x829E1871" src="Synkroniserar kontakter med servern..." />
+  <string id="0x729A2777" src="Vill du redigera de avancerade inställningarna för det här e-postkontot?" />
+  <string id="msg_trash" src="Papperskorg" />
+  <string id="msg_user_pass" src="USER/PASS" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_yahoo" src="Yahoo!" />
+  <string id="msg_yahoo_japan" src="Yahoo!® JAPAN" />
+</stringset>

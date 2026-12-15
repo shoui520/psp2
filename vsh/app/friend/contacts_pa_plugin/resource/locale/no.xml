@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0xB036D3DF" src="%1s Aktiviteter" />
+  <string id="msg_anyone" src="Alle" />
+  <string id="msg_do_not_share2" src="Ingen" />
+  <string id="0x5B08C8FB" src="Kan ikke vise flere sider." />
+  <string id="msg_friends_of_friends" src="Venners venner" />
+  <string id="msg_friends_only" src="Kun venner" />
+  <string id="msg_share_range" src="Del med:" />
+  <string id="msg_value_none" src="-" />
+</stringset>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x14258F7F" src="Internetbrowser" />
+  <string id="0x8C1E0C5C" src="Hjælp" />
+  <string id="msg_near_check_mark" src="Afkrydsnings-mærke" />
+  <string id="0xF94F303E" src="&quot;!&quot;-mærke" />
+  <string id="msg_near_game_icon" src="Spilikon" />
+  <string id="0xCF1A4775" src="Buzz-rang" />
+  <string id="0x1CD51E94" src="Dette er gennemsnittet af alles Buzz-rang. Et spils Buzz-rang viser, hvor begejstrede alle er for spillet." />
+  <string id="0x94F8FAC5" src="Vises ved siden af de spil, du allerede ejer." />
+  <string id="0x8E508330" src="Vises ved siden af de spil, du har opdaget for første gang." />
+  <string id="0x5D032341" src="Tap for at starte spillet." />
+  <string id="0x13BD174B" src="Tap for at åbne en internetbrowser og søge efter spiltitlen." />
+  <string id="0xE6B159AF" src="Viser antallet af folk i nærheden, der spiller spillet." />
+  <string id="0xD0BE1484" src="Lader dig se hvad alle, der har prøvet spillet, syntes om det." />
+  <string id="0xBE8D3868" src="Tryk for at se humørikoner for de personer, du har mødt." />
+  <string id="0x538EE0C4" src="Tap for at se humørikoner for de personer, du har spillet med på PlayStation®Network." />
+  <string id="0xDEAD7FEB" src="Tap for at se dine venners humørikoner." />
+  <string id="0x888B93C9" src="Tap for at gå til PlayStation®Store og få flere oplysninger om spillet." />
+  <string id="msg_near_number_of_people_playing" src="Antal personer, der spiller" />
+  <string id="0xACA4E230" src="Spillermening" />
+  <string id="0x09C00D56" src="Venner" />
+  <string id="0x444B9D9F" src="PlayStation®Store" />
+</stringset>

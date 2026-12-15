@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x3C990E33" src="Принимать" />
+  <string id="msg_anyone" src="Все" />
+  <string id="msg_blocked" src="Заблокирован." />
+  <string id="0xC00ED735" src="Заблокированные игроки" />
+  <string id="msg_clear_history" src="Очистить хронологию" />
+  <string id="msg_clear_history_conf" src="Хронология будет очищена." />
+  <string id="msg_delete_all" src="Удалить все" />
+  <string id="msg_details" src="Подробности" />
+  <string id="msg_do_not_share2" src="Никто" />
+  <string id="msg_error_application_signin_required" src="Для использования этого приложения необходимо войти в сеть PlayStation™Network." />
+  <string id="0x5B08C8FB" src="Невозможно отобразить дополнительные страницы." />
+  <string id="msg_friend_requests" src="Запросы на добавление Друга" />
+  <string id="msg_friends" src="Друзья" />
+  <string id="msg_friends_of_friends" src="Друзья Друзей" />
+  <string id="msg_friends_only" src="Только Друзья" />
+  <string id="0x3A9E0B1C" src="Добавив Друзей, можно играть с ними в игры, независимо от того, где они находятся. Друзья могут также отправлять сообщения и сравнивать призы.&#xA;Для использования функции &quot;Друзья&quot; зарегистрируйтесь в сети PlayStation™Network." />
+  <string id="msg_no_friends" src="Друзей пока нет." />
+  <string id="0xB43A8290" src="Добавив Друзей, можно играть с ними в игры, независимо от того, где они находятся. Друзья могут также отправлять сообщения и сравнивать призы." />
+  <string id="msg_no_history" src="Хронология отсутствует." />
+  <string id="msg_no_players" src="Нет игроков." />
+  <string id="0x75F6D671" src="В вашей хронологии общих игр нет игроков." />
+  <string id="msg_open_vb" src="Открыть" />
+  <string id="msg_played" src="Сыграно" />
+  <string id="0xA1C23453" src="Зарегистрироваться в PlayStation™Network." />
+  <string id="0x59CAB969" src="Можно выбрать не более %1 игроков." />
+  <string id="msg_send_friend_request" src="Отправить запрос на добавление Друга" />
+  <string id="msg_share_range" src="Степень доступа:" />
+  <string id="msg_shared_play_history" src="Хронология общих игр" />
+  <string id="msg_sign_in" src="Войти в сеть" />
+  <string id="msg_value_none" src="-" />
+  <string id="msg_waiting_for_friend_response" src="Ожидание ответа Друга." />
+  <string id="msg_with_note" src="С примечанием" />
+  <string id="msg_you_have_friend_requests" src="У вас есть запросы на добавление Друга." />
+</stringset>

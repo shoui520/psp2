@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_apn" src="APN" />
+  <string id="msg_apn_settings" src="APN-Einstellungen" />
+  <string id="msg_apn_settings_info" src="Bestimmt Access-Point-Namen (APN), Benutzernamen und Passwort des Netzwerks, mit dem eine Verbindung hergestellt werden soll. Weitere Informationen sind vom Mobilfunkanbieter erhältlich." />
+  <string id="msg_automatic" src="Automatisch" />
+  <string id="msg_cancel_delete_conf" src="Möchtest du den Löschvorgang abbrechen?" />
+  <string id="msg_change_pin" src="PIN ändern" />
+  <string id="msg_clear_all" src="Alles löschen" />
+  <string id="msg_data_roaming" src="Daten-Roaming" />
+  <string id="0xAE9D9440" src="[Daten-Roaming] wird eingeschaltet.&#xA;&#xA;Abhängig von dem betreffenden Vertrag fallen möglicherweise Roaming-Gebühren an. Weitere Informationen sind vom Mobilfunkanbieter erhältlich." />
+  <string id="0x226FFBE6" src="APN-Einstellungen werden gelöscht." />
+  <string id="0x563CED8E" src="Die ausgewählten Hinweise werden gelöscht." />
+  <string id="msg_enter_current_pin" src="Gib deine aktuelle PIN ein." />
+  <string id="msg_enter_pin" src="Gib deine PIN ein." />
+  <string id="msg_enter_puk" src="Gib den Personal Unlocking Key (PUK) ein." />
+  <string id="msg_enter_sim_unblock_code" src="Enter the SIM unblock code." />
+  <string id="msg_enter_sim_unlock_code" src="Enter the SIM unlock code." />
+  <string id="0xCE7F88BE" src="Verbindung mit dem ausgewählten Anbieter gescheitert." />
+  <string id="msg_error_cannot_unlock_pin_contact_operator" src="Entsperren der PIN gescheitert.&#xA;Kontaktiere deinen Mobilfunkanbieter." />
+  <string id="0x999697AE" src="Löschen einiger Hinweise gescheitert." />
+  <string id="0x71633739" src="Um diese Funktion zu nutzen, musst du dich für eine AT&amp;T DataConnect Pass-Sitzung einschreiben.&#xA;Wähle auf dem Home-Bildschirm [Netzanbieter] aus und fahren mit dem Setup fort." />
+  <string id="0x517155E8" src="Keine Anbieter verfügbar." />
+  <string id="0xA48B2F66" src="Keine SIM-Karte eingesteckt.&#xA;Um das mobile Netzwerk zu verwenden, schalte dieses System aus, stecke die SIM-Karte ein und starte das System dann neu." />
+  <string id="msg_error_pin_incorrect" src="Die PIN ist nicht korrekt.&#xA;Bitte gib sie erneut ein." />
+  <string id="msg_error_pin_locked_need_puk" src="Die PIN ist gesperrt.&#xA;Gib den Personal Unlocking Key (PUK) ein, um die PIN zu entsperren." />
+  <string id="msg_error_pin_mismatch" src="Die PIN stimmt nicht überein." />
+  <string id="msg_error_puk_incorrect" src="Der Personal Unlocking Key (PUK) ist nicht korrekt. Bitte gib ihn erneut ein." />
+  <string id="0xB903A54A" src="Die in das System eingesteckte SIM-Karte ist nicht mit diesem System kompatibel.&#xA;&#xA;Um ein mobiles Netzwerk zu verwenden, schalte das System aus, stecke eine kompatible SIM-Karte ein und starte das System anschließend neu." />
+  <string id="0xB724DB71" src="The SIM unblock code is not correct.&#xA;Enter it again." />
+  <string id="0x8B921BB8" src="Could not clear this system's SIM lock.&#xA;The mobile network feature has been permanently disabled." />
+  <string id="0xDC4B45BA" src="The SIM unlock code is not correct.&#xA;Enter it again." />
+  <string id="0xDBE5717D" src="You are no longer able to use mobile networks.&#xA;You must enter the SIM unblock code to clear this system's SIM lock." />
+  <string id="msg_firmware_update" src="Firmware-Aktualisierung" />
+  <string id="msg_lock_sim_card" src="SIM-Karte sperren" />
+  <string id="msg_lock_sim_card_info" src="Wenn du diese Einstellung einschaltest, wird die SIM-Karte gesperrt." />
+  <string id="msg_manual" src="Manuell" />
+  <string id="msg_mobile_network" src="Mobiles Netzwerk" />
+  <string id="msg_mobile_network_info" src="Das System stellt die Verbindung über ein mobiles Netzwerk her, wenn kein Wi-Fi verfügbar ist. Wenn du diese Einstellung ausschaltest, kannst du keine Verbindung über ein mobiles Netzwerk herstellen." />
+  <string id="msg_mobile_network_settings" src="Einstellungen Mobiles Netzwerk" />
+  <string id="msg_moperau_flat_jp" src="mopera U (Flat Rate)" />
+  <string id="0xABBF7526" src="Es gibt keine Hinweise." />
+  <string id="msg_not_connected_airplanemode" src="Nicht verbunden.&#xA;[Flugmodus] ist eingeschaltet." />
+  <string id="msg_operator_notices" src="Hinweise des Netzanbieters" />
+  <string id="0x3AD1333A" src="Du kannst eine Verbindung nur dann herstellen, wenn der Anbieter eine Roaming-Vereinbarung mit dem ausgewählten Anbieter hat.&#xA;Abhängig von dem betreffenden Vertrag fallen möglicherweise Roaming-Gebühren an. Weitere Informationen sind vom Mobilfunkanbieter erhältlich." />
+  <string id="msg_operator_settings" src="Anbieter-Einstellungen" />
+  <string id="msg_operator_settings_info" src="Bestimmt die Methode für die Verbindung mit einem Netzanbieter. Mit der Einstellung [Automatisch] wählt dieses System automatisch einen der verfügbaren Netzanbieter aus. Mit der Einstellung [Manuell] kann der gewünschte Netzanbieter ausgewählt werden." />
+  <string id="msg_prepaid_hs_jp" src="Prepaid (FOMA High Speed)" />
+  <string id="msg_prepaid_jp" src="Prepaid" />
+  <string id="msg_reenter_new_pin" src="Gib deine neue PIN erneut ein." />
+  <string id="msg_set_manually" src="Manuell einstellen" />
+  <string id="msg_set_new_pin" src="Bestimme eine neue PIN (4-8 Zeichen)." />
+  <string id="msg_sim_card_settings" src="SIM-Karten-Einstellungen" />
+  <string id="msg_times_left_variable" src="Verbleibende Versuche: %1" />
+  <string id="msg_unlock_system_simlock" src="★ Clear This System's SIM Lock" />
+  <string id="0x43691A5D" src="SIM lock cleared.&#xA;To use a mobile network, restart this system." />
+</stringset>

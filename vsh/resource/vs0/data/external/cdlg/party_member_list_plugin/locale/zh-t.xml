@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="找不到玩者。" id="msg_no_players" />
-  <string src="找不到玩者。&#xA;您目前沒有參加派對。" id="msg_no_players_party" />
-  <string src="派對" id="msg_party_party" />
-  <string src="最多僅可選擇%1位玩者。" id="0x59CAB969" />
-</stringset>

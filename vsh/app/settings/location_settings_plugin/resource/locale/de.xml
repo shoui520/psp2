@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x10601D30" src="Die Verwendung von Standortdaten ist aufgrund von Altersbeschränkungen nicht möglich." />
+  <string id="0x5AAF0082" src="Die Verwendung von Standortdaten ist in deinem Land/deiner Region nicht zulässig." />
+  <string id="0xE1FE3C09" src="Die Verwendung von Standortdaten ist aufgrund der Kindersicherung nicht möglich." />
+  <string id="msg_location_data" src="Standortdaten" />
+  <string id="msg_location_data_info" src="Wenn du diese Einstellung einschaltest, werden in den ausgewählten Anwendungen Standortdaten verwendet. Die Standortdaten werden über GPS, Wi-Fi Access Points und die Basisstationen mobiler Netzwerke bezogen." />
+  <string id="msg_location_data_info_wifi" src="Wenn du diese Einstellung einschaltest, werden in den ausgewählten Anwendungen Standortdaten verwendet. Die Standortdaten werden über Wi-Fi Access Points bezogen." />
+  <string id="msg_use_location_data" src="Standortdaten verwenden" />
+</stringset>

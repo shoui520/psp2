@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_adhoc_connecting" src="Muodostetaan yhteyttä Ad hoc -tilassa...&#xA;Odota hetki." />
+  <string id="msg_connect_adhoc_conf" src="Jos muodostat yhteyden Ad hoc -tilassa, Internet-yhteys katkaistaan.&#xA;Haluatko jatkaa?" />
+  <string id="msg_connect_internet_conf" src="Jos muodostat yhteyden Internetiin, Ad hoc -tilassa oleva yhteys katkaistaan.&#xA;Haluatko jatkaa?" />
+  <string id="0xCE443D25" src="Muodostetaan yhteyttä PlayStation™Network-verkkoon...&#xA;Odota hetki." />
+  <string id="0xC5C27BF9" src="Tämä sisältö ei ole käytettävissä ikärajoituksista johtuen." />
+  <string id="0xA1C23453" src="Luo tili PlayStation™Network-verkkoon." />
+  <string id="msg_wifi_on_conf" src="Haluatko kytkeä [Wi-Fi]-ominaisuuden käyttöön käyttääksesi verkko-ominaisuuksia?" />
+</stringset>

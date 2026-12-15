@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_no_players" src="Det finns inga spelare." />
+  <string id="msg_no_players_party" src="Det finns inga spelare.&#xA;Du har inte anslutit till festen." />
+  <string id="msg_party_party" src="Fest" />
+  <string id="0x59CAB969" src="Du kan välja upp till %1 spelare." />
+</stringset>

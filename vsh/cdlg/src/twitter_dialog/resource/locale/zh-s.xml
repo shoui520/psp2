@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="0x30064EF1" src="您的Twitter账号不允许使用此功能。" />
+  <string id="msg_error_use_this_service_subaccount" src="您的账号不允许使用此功能。" />
+  <string id="msg_twi_allow_access_from_this_application_conf" src="要允许此应用程序存取Twitter吗？" />
+  <string id="msg_twi_change_this_setting_later_guide" src="此设定可稍后进入主画面的[设定] &gt; [PlayStation™Network] &gt; [Twitter]进行变更。" />
+  <string id="0xD191B101" src="用户名 / 电子邮件地址或密码不正确。" />
+  <string id="msg_twi_no_bind" src="将Twitter的账号信息保存至本主机后，即可通过支持Twitter的应用程序发推。&#xA;要将Twitter的账号信息保存至本主机吗？" />
+  <string id="msg_twi_tweet" src="发推" />
+  <string id="msg_twi_tweet_guide" src="轻触此处创建发推" />
+  <string id="msg_twi_tweet_guide_tv" src="选择此处创建发推" />
+</stringset>

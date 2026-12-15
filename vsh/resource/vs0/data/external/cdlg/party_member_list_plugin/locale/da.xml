@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<stringset>
-  <string src="Der er ingen spillere." id="msg_no_players" />
-  <string src="Der er ingen spillere.&#xA;Du deltager ikke i dette party." id="msg_no_players_party" />
-  <string src="Party" id="msg_party_party" />
-  <string src="Du kan vælge op til %1 spillere." id="0x59CAB969" />
-</stringset>

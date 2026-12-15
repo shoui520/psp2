@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<stringset>
+  <string id="msg_accept" src="Accepter" />
+  <string id="0xB036D3DF" src="%1s aktiviteter" />
+  <string id="msg_cancel_vb" src="Afbryd" />
+  <string id="msg_canceling" src="Afbryder...&#xA;Vent venligst." />
+  <string id="msg_clear_all" src="Ryd alle" />
+  <string id="0xE575FEFD" src="Fortsæt" />
+  <string id="0xBBFBA77B" src="Du fandt %1 spilgenstande!" />
+  <string id="msg_error_data_corrupted" src="Data er defekt." />
+  <string id="0x2D81C553" src="Kunne ikke fastslå din nuværende position.&#xA;Prøv venligst igen senere." />
+  <string id="0x963BE1C9" src="Kunne ikke indlæse." />
+  <string id="0x1F2B913E" src="Kunne ikke hente positionsdata.&#xA;Du skal forbinde PS Vita-systemet til internettet.&#xA;&#xA;Positionsdata kan ikke hentes i områder uden Wi-Fi-positionstjenester." />
+  <string id="0xA249FC93" src="Kunne ikke hente positionsdata.&#xA;Du skal forbinde PS Vita-systemet til internettet eller gå udenfor, hvor der vil være minimal interferens.&#xA;Det kan tage adskillige minutter at hente positionsdata uden en internetforbindelse." />
+  <string id="msg_error_occurred" src="Der er opstået en fejl." />
+  <string id="msg_error_server_maintenance" src="Serveren er nede i øjeblikket for vedligeholdelse." />
+  <string id="msg_error_this_service_maintenance" src="Denne service er i øjeblikket under vedligeholdelse." />
+  <string id="msg_error_this_service_unavailable_your_country" src="Denne tjeneste er ikke tilgængelig i dit land/område." />
+  <string id="0x7D0776AD" src="Indlæser..." />
+  <string id="msg_location_data" src="Positionsdata" />
+  <string id="0x7EBE715A" src="For at hente positionsdata skal du gå til hjemmeskærmen og vælge [Indstillinger] &gt; [Netværk] &gt; [Wi-Fi indstillinger] og derefter aktivere [Wi-Fi]." />
+  <string id="msg_near_1_mile" src="1 mil" />
+  <string id="0xB44F45FD" src="Spillerkompatibilitet" />
+  <string id="0x1E408E36" src="Hent automatisk placering regelmæssigt" />
+  <string id="0x6916D8F1" src="Lad  benytte automatiske placeringsopdateringer" />
+  <string id="0x52CA78B8" src="Klik nedenfor for at indikere, at du har læst og accepteret ydelsesbetingelserne for &quot;near&quot;, og at du godkender alle øvrige betingelser, retningslinjer og/eller bekendtgørelser, der nævnes i betingelserne for brug af &quot;near&quot;, hvis der er nogen." />
+  <string id="0x38876342" src="Do you want to delete this Game Good?" />
+  <string id="0xDA2A0F9F" src="Ønsker du at vende tilbage til spilskærmen?" />
+  <string id="0x17CDD6E5" src="Spilgenstand downloadet!&#xA;Ønsker du at vende tilbage til spilskærmen?" />
+  <string id="0x4B2F6059" src="Dine data er blevet uploadet, men -opdateringen er ikke færdig endnu.&#xA;Er du sikker på, at du vil vende tilbage til dit spil?&#xA;Hvis du vender tilbage til spillet, inden -opdateringen er færdig, kan du muligvis ikke finde nye spilgenstande eller opdaterede data." />
+  <string id="0xD2855526" src="This Game Good is locked. Do you really want to delete it?" />
+  <string id="0x08D3D10D" src="Prøv at etablere forb. til PSN℠ igen?&#xA;&#xA;Hvis du vælger nej, vil serviceebet. for  ikke blive vist." />
+  <string id="0x598166F2" src="Spilgenstande downloadet.&#xA;&#xA;Ønsker du at modtage automatisk downloadet  spilgenstande for dette spil fremover?" />
+  <string id="0x870CA2AF" src="Annullér opdateringen, og gå til Indstillinger." />
+  <string id="0x5554869B" src="Du har i øjeblikket ikke adgang til denne feature, enten fordi du ikke er gammel nok, eller fordi den ikke er tilgængelig i din region." />
+  <string id="0x65CD1B06" src="Angiv denne placering som privat zone %1." />
+  <string id="0xACCB240E" src="Kan ikke sende pga. forældrekontrol." />
+  <string id="0x481F087E" src="Hvilket spil vil du bruge denne spilgenstand med?" />
+  <string id="0x01989B72" src="Opdagelser" />
+  <string id="0x586A3BBB" src="Prøv at etablere forbindelse til PSN℠? &#xA; Hvis du vælger nej, vil &quot;near&quot; fortrolighedspolitiken ikke blive vist." />
+  <string id="0xC061DBB0" src="Vil du prøve at genetablere forbindelsen til PSN℠?&#xA; Hvis du vælger nej, vil servicebetingelserne for PSN℠ ikke blive vist." />
+  <string id="0x3B595276" src="Fortsæt " />
+  <string id="0x0806C5AD" src="Dage indtil udløb: %1" />
+  <string id="0xC6D7DF26" src="Del online-ID" />
+  <string id="0x2127C128" src="Dine opdagelser indtil nu:" />
+  <string id="0x4CE3D41C" src="Afstand tilbagelagt i dag" />
+  <string id="0xC65D3972" src="Husk mine indstillinger" />
+  <string id="0xBE7F073D" src="Spilgenstand downloadet. Du skal installere et kompatibelt spil for at kunne bruge denne spilgenstand." />
+  <string id="0xC1240EFD" src="Sjov" />
+  <string id="0xB7865CAA" src="Munter" />
+  <string id="0xA5D53C3C" src="Opslugende" />
+  <string id="0x40D4AE93" src="Taknemmelig" />
+  <string id="0x054DAA89" src="Sej" />
+  <string id="0x5E1FC49D" src="Fortryllende" />
+  <string id="0xDA963A1B" src="Utroligt" />
+  <string id="0x6032AA79" src="Rart" />
+  <string id="0x33EDCE11" src="Bevæget" />
+  <string id="0x783607C6" src="Hvad andre synes" />
+  <string id="0x3FCD675F" src="Antal møder:" />
+  <string id="0x08E1F762" src="Dine positionsdata er ved at blive opdateret automatisk.&#xA;Vent venligst på, at den automatiske opdatering bliver færdig, før du ændrer indstillinger." />
+  <string id="0x470DBE35" src="Dine -positionsdata er ved at blive opdateret. Vent, til opdateringen er færdig, før du ændrer indstillingerne." />
+  <string id="0x60A0250C" src="Du har allerede det maksimale antal private zoner.&#xA;Hvis du vil angive en ny privat zone, skal du først slette én, du ikke længere har brug for." />
+  <string id="0x2675924A" src="Ikke alle titler kan sættes til &quot;privat&quot;." />
+  <string id="0xA1E6E987" src="Du er logget ud af PSN℠.&#xA;Du skal logge på PSN℠, hvis du vil bruge &quot;near&quot;." />
+  <string id="0x94984C0B" src="Du har ikke nogen spil." />
+  <string id="0xDA83D4E0" src="Du har i øjeblikket ikke adgang til denne feature, enten fordi du ikke er gammel nok, eller fordi den ikke er tilgængelig i din region." />
+  <string id="0x8907CE0B" src="Du har ikke givet &quot;near&quot; tilladelse til at bruge dine positionsdata.&#xA;Hvis du vil benytte denne funktion, skal du først give &quot;near&quot; tilladelse til at bruge dine positionsdata i menuen Indstillinger&gt; Positionsdata eller i menuen Indstillinger for &quot;near&quot;." />
+  <string id="0xEC90C045" src="&quot;near&quot; kan ikke hente positionsdata i øjeblikket. Slå positionsdata til for at bruge denne funktion." />
+  <string id="0xFAFF7775" src="Der opstod et problem under kommunikation med serveren." />
+  <string id="0x0EFC20E9" src="Du kan ikke opdatere lige nu.&#xA;Vent mindst 10 minutter mellem opdateringer." />
+  <string id="0x48571ECC" src="Vent venligst mindst 1 time, før du opdaterer igen fra samme placering." />
+  <string id="0xB9522BE4" src="Servicebetingelser for  er opdateret." />
+  <string id="0x1F6EC1DB" src="Den lokale liste her er optaget!" />
+  <string id="0x61270D4E" src="Den lokale liste her er meget aktiv!" />
+  <string id="0x9B23B7BD" src="Skema baseret på %1 personer." />
+  <string id="0x361390CF" src="Du har mødt %1 fra din venneliste!" />
+  <string id="0x725353A4" src="Du fandt en spilgenstand!" />
+  <string id="0x3DD7E604" src="Høj Buzz-rang med %1 personer, der spiller!" />
+  <string id="0xD18EA6C1" src="Du fandt et nyt spil!" />
+  <string id="0x538574F0" src="Sted uden personer fundet!" />
+  <string id="0x01755FA4" src="Stor popularitet!" />
+  <string id="0xD96C0512" src="Du har mødt %1 fra din venneliste %2 gange." />
+  <string id="0x8AA8B4F1" src="Du har mødt %1 %2 gange." />
+  <string id="0xAEA79603" src="På toppen af listen over antal personer, der spiller!" />
+  <string id="0x6E985D79" src="Du har ikke spillet nogen spil for nylig, så din opdatering vil blive behandlet anonymt.&#xA;&#xA;Fortæl dine omgivelser, hvilke spil du spiller, så kan du også se, hvilke spil de spiller." />
+  <string id="0x663B0683" src="Du har ikke nogen informationer at dele om dine spil. Tilpas enten dine private spil-indstillinger eller spil et spil, som du ikke har angivet som privat spil." />
+  <string id="0x3F4EEDC6" src="Venneliste" />
+  <string id="0xBFF8F955" src="Du skal opdatere dit softwaresystem for at se denne spilgenstand." />
+  <string id="0xD9E559AD" src="Allerede sendt" />
+  <string id="0xCEF399B2" src="Fjernet lås på forældede spilgenstande. Når du forlader skærmen Opdagelser, vil disse spilgenstande blive slettet." />
+  <string id="0xD5D33BC7" src="Ikke sendt endnu" />
+  <string id="0x50831C6D" src="Du skal opdatere spillet, inden du kan bruge denne spilgenstand." />
+  <string id="0x3403A183" src="Delte spil" />
+  <string id="0x6F50B4C3" src="Jeg har læst og accepterer Googles vilkår ovenfor." />
+  <string id="0x6747CB32" src="Du skal også læse og acceptere Google Maps : Servicevilkår (Google Maps - Vilkår og Betingelser, Legal Notices, Acceptable Use Policy)." />
+  <string id="0xB0A468C9" src="Disse vilkår er tilgængelige under [Indstillinger] &gt; [System] &gt; [Google Maps : Servicevilkår]." />
+  <string id="0x79230A7A" src="Google Maps : Servicevilkår" />
+  <string id="0x9453FBF2" src="Udløbet" />
+  <string id="0xCF1A4775" src="Buzz-rang" />
+  <string id="msg_near_help" src="Hjælp" />
+  <string id="0xBA850FDF" src="Timer indtil udløb: %1" />
+  <string id="0x49DE6FFA" src="-" />
+  <string id="0x5C2A1184" src="Dit online-ID er ikke delt." />
+  <string id="0xE7FB7E8B" src="---" />
+  <string id="0x15923729" src="For at bruge &quot;near&quot;, skal du acceptere servicebetingelserne.&#xA;&#xA;Vil du afslutte?" />
+  <string id="0x464D9FD8" src="…" />
+  <string id="0x638B05B1" src="Følgende oplysninger blev sendt:" />
+  <string id="0xB7EEBDE3" src="Tryk på opdateringsknappen i øverste højre hjørne for at hente data fra dine omgivelser." />
+  <string id="0xD4D04964" src="Invitér dine venner til &quot;near&quot;." />
+  <string id="0xF2BAB300" src="Det er sjovere med venner!" />
+  <string id="0x32886512" src="Du har allerede det maksimale antal spilgenstande. Fjern låsen ved genstande, du ikke længere behøver, for at finde nye spilgenstande." />
+  <string id="0xE3B86E16" src="Denne genstand er udløbet." />
+  <string id="0x06F853EC" src="Spilgenstand downloadet!" />
+  <string id="0xA4088612" src="Spilgenstande" />
+  <string id="msg_near_km" src="km" />
+  <string id="0x6B3C9232" src="Sted sidst set:" />
+  <string id="msg_near_launch_app" src="Start program" />
+  <string id="msg_near_launch_game" src="Start spil" />
+  <string id="0x6CF9BAC8" src="Mindre end 1 km" />
+  <string id="msg_near_less_than_1_mile" src="Mindre end 1 mil" />
+  <string id="0x7AC4BC69" src="Kunne ikke hente data for din position." />
+  <string id="0x3B1AD304" src="Kunne ikke hente positionsdata. Oplysningerne for denne position bliver ikke opdateret, når du opretter forbindelse til internettet igen. " />
+  <string id="msg_near_location_data_obtained" src="Positionsdata hentet!" />
+  <string id="0xE36A4BA1" src="Kunne ikke hente data for din position.&#xA;&quot;near&quot; vil bruge tidligere hentede positionsdata." />
+  <string id="0x200BC521" src="Kunne ikke hente data for din position.&#xA;&quot;near&quot; vil bruge tidligere hentede positionsdata.&#xA;Sender ..." />
+  <string id="0x45089E5E" src="Positionsdata hentet!&#xA;Sender ..." />
+  <string id="0x07D242F6" src="Position kl. %1" />
+  <string id="0x240E5EF6" src="Delte placeringer" />
+  <string id="0x37A120E0" src="Kortet kan ikke vises lige nu" />
+  <string id="msg_near_mile" src="mil" />
+  <string id="msg_near_miles" src="mil" />
+  <string id="0xC90FF511" src="Du har fundet din første spilgenstand (tap for at se den!)" />
+  <string id="0x075739A0" src="Du har registreret din første position (tap for at se den!)" />
+  <string id="0x24062D85" src="Du har mødt en anden spiller (tap for at se vedkommende!)" />
+  <string id="0x1D00D618" src="Ydelsesbetingelser for " />
+  <string id="0x60E12F2C" src="Du fandt %1 spilgenstande!" />
+  <string id="0xA24CFC43" src="Du fandt en spilgenstand!" />
+  <string id="0x256945A7" src="Der opstod en stor ændring i en lokal liste for én eller flere placeringer." />
+  <string id="0x27997546" src="%1 personer spiller i nærheden." />
+  <string id="0xEA34CC5E" src="1 person spiller i nærheden." />
+  <string id="0xE5DD9EFF" src="Dine positionsdata blev opdateret automatisk med dit online-ID." />
+  <string id="0xEA26C46B" src="Dine positionsdata blev automatisk opdateret anonymt." />
+  <string id="msg_near_no_data" src="Ingen data" />
+  <string id="0x7F63BA08" src="Ingen spil spillet for nylig." />
+  <string id="0x6B4EAD44" src="Du kan ikke finde spilgenstande, når du ikke deler dit online-ID. Du kan ændre dine delingsindstillinger på skærmen Indstillinger for &quot;near&quot;." />
+  <string id="0x2095C0A6" src="Denne spilgenstand er ikke længere tilgængelig.Prøv at søge efter flere spilgenstande." />
+  <string id="0x06A1B1A6" src="Hvis du deler dit online-ID, kan du finde andre spillere. &#xA;Du kan til hver en tid ændre indstillingerne for deling af dit online-ID på skærmen med indstillinger for &quot;near&quot; ." />
+  <string id="0x708674AF" src="Ikke angivet endnu" />
+  <string id="0xA3D5A208" src="Der er ingen skemadata tilgængelige." />
+  <string id="msg_near_no_show_due_to_age" src="Enkelte data eller features vil ikke blive vist, enten fordi du ikke er gammel nok eller de ikke er tilgængelige i din region." />
+  <string id="0x07C599F7" src="Din oversigt over seneste placeringer er tom. Tryk på -opdateringsknappen for at finde din nuværende placering." />
+  <string id="0x435A53C1" src="Automatiske  placeringsopdateringer er slået til. Det betyder, at &quot;near&quot; bliver opdateret automatisk, hvis du ikke gør det manuelt." />
+  <string id="0x79F631C7" src="Automatiske placeringsopdateringer er slået til. Det betyder, at din placering vil blive registreret, selv når &quot;near&quot; ikke kører." />
+  <string id="msg_near_number_of_people_playing" src="Antal personer, der spiller" />
+  <string id="0x731172F4" src="Henter placering ..." />
+  <string id="0x99B0916A" src="Henter data for din position ..." />
+  <string id="msg_near_on" src="Tændt" />
+  <string id="0x6F56903F" src="gang" />
+  <string id="0xEF4F066F" src="Delingsindstillinger" />
+  <string id="msg_near_players" src="Spillere" />
+  <string id="0xCEADAC82" src="Private zoner" />
+  <string id="0xAFEB09E2" src="Indstillinger for privat zone" />
+  <string id="0x01D43F3E" src="Private spil" />
+  <string id="0x216866B2" src="Privat zone %1" />
+  <string id="0x5B9EA261" src="Servicebetingelser for PSN℠" />
+  <string id="0x4FD70370" src="Ude i verden-oversigt" />
+  <string id="0x71205B31" src="Du kan vælge ikke at blive spurgt om tilladelse, hver gang &quot;near&quot; deler dine data." />
+  <string id="0xB7D43212" src="Vælg de placeringer, du ikke vil dele oplysninger om med andre spillere. I disse zoner bliver du ikke identificeret personligt." />
+  <string id="0xA734F6E4" src="Når du er på en placering, du har angivet som privat zone, vil du være anonym for alle andre, også selvom du deler dit online-ID. Du kan definere op til fem private zoner." />
+  <string id="0xB7867CE3" src="Vælg de spil, du ikke vil dele oplysninger om med andre spillere. &#xA;&#xA;Ændringer, du foretager her, vil kun påvirke &quot;near&quot; og vil derfor ikke påvirke dine indstillinger for Del aktiviteter for dit PlayStation®Vita-system." />
+  <string id="0x7FD68907" src="Hvis du aktiverer denne funktion, vil  automatisk opdatere dine positionsdata, hvis du ikke har opdateret  manuelt i et stykke tid." />
+  <string id="0x13A08638" src="Hvis du lader &quot;near&quot; hente dine positionsdata, vil du kunne dele oplysninger om din position og de spil, du spiller, med andre, der har et PS Vita-system i nærheden.&#xA;&#xA;Oplysninger om steder, du besøger, vil blive sendt til en server over internettet. Hvis du vælger at gøre dit online-ID offentligt, kan disse oplysninger ses af andre personer.&#xA;&#xA;Se venligst i brugervejledningen til &quot;near&quot; for at få yderligere oplysninger." />
+  <string id="0x46A4A0D3" src="Du har opdateret anonymt fra denne placering." />
+  <string id="0x72F1505B" src="Du har opdateret anonymt, da denne placering er angivet som privat zone." />
+  <string id="0xC2AB272A" src="Du har opdateret anonymt fra denne placering, fordi du ikke har spillet nogen spil for nylig." />
+  <string id="0x33D08FCA" src="Ude i verden-radar" />
+  <string id="0xC673D10D" src="Henter spilgenstand ..." />
+  <string id="0xABB3B545" src="Spiloversigt" />
+  <string id="msg_near_return_to_game" src="Vend tilbage til spillet" />
+  <string id="0x2352111E" src="Hvilket spil ønsker du at bruge denne spilgenstand med?" />
+  <string id="msg_near_sending" src="Sender ..." />
+  <string id="0x3422851E" src="Angiv denne placering som en privat zone" />
+  <string id="msg_near_settings" src="Indstillinger" />
+  <string id="0x8CBF996C" src="Hvad med at prøve at dele dit online-ID?&#xA;Når du gør dit online-ID offentligt, vil du kunne se, hvilke spil der er mest populære hos dine venner, og også dele deres online-ID'er.&#xA;Du kan ændre dine delingsindstillinger for online-ID i menuen Indstillinger for &quot;near&quot;." />
+  <string id="0xED9C52F0" src="Hvad med at prøve at dele dit online-ID?&#xA;&#xA;Hvis du vil se oplysninger om spil, skal du indstille Del online-ID til &quot;Til&quot; i delingsindstillinger." />
+  <string id="msg_near_shared_locations" src="Delte placeringer" />
+  <string id="0x15B9ECD1" src="Udløber snart" />
+  <string id="0x7DED3C32" src="Lokalt skema" />
+  <string id="0x4D3D0FBA" src="Lad &quot;near&quot; opdatere placering automatisk" />
+  <string id="msg_near_tip_29" src="Du har endnu ikke accepteret ydelsesbetingelserne for &quot;near&quot;. Du skal trykke på PS-knappen og vende tilbage til LiveArea™ for at kunne bruge de tilgængelige funktioner gennem &quot;near&quot;." />
+  <string id="0xACA4E230" src="Spillermening" />
+  <string id="0xA115FDFE" src="Afstand tilbagelagt" />
+  <string id="0x23E569EF" src="Ude i verden-skema" />
+  <string id="0x4BAC4B4D" src="Hvorfor starter du ikke med at trykke på den runde knap i det nederste venstre hjørne for at undersøge din nuværende position?" />
+  <string id="msg_near_touch_download_button" src="Tryk på download-knappen i nederste venstre hjørne for at downloade spilgenstande." />
+  <string id="0xA258DC3A" src="Tryk på -opdateringsknappen." />
+  <string id="0x4EAA0CBB" src="Kunne ikke hente data." />
+  <string id="0x36A8C8F3" src="Opdateringen af &quot;near&quot; blev annulleret." />
+  <string id="0x47224A02" src="Gyldig indtil&#xA;%2&#xA;%1" />
+  <string id="0xA941CAAA" src="Du kan opdatere igen om &#xA;1 minut." />
+  <string id="0x5FE079BA" src="Du kan ikke opdatere fra samme sted lige med det samme.&#xA;Du kan først opdatere igen om 1 minut." />
+  <string id="0x1B6607E5" src="Du kan opdatere igen efter &#xA;%1 minutter." />
+  <string id="0xE38C35C6" src="Du kan ikke opdatere fra samme sted lige med det samme.&#xA;Du kan først opdatere igen om %1 minutter." />
+  <string id="0x194AADA7" src="Prøv at dele dit online-ID med &quot;near&quot; for at finde ud af det." />
+  <string id="0x2668071E" src="Spekulerer du nogle gange på, hvad folk i nærheden spiller?" />
+  <string id="0xE1C44AFA" src="Find ud af det med &quot;near&quot;." />
+  <string id="0x1AADC511" src="Spekulerer du nogle gange på, hvad folk i nærheden spiller?" />
+  <string id="0xC4CE6C64" src="Tap på &quot;Vælg humørikoner!&quot; for at dele din mening om spillet." />
+  <string id="0x32C4E1C0" src="%1 km" />
+  <string id="0x62652E03" src="Ca. %1 km radius" />
+  <string id="0x829F6675" src="%1 mil" />
+  <string id="0x4302EB8F" src="gange" />
+  <string id="0x837D91F2" src="Vælg humørikoner!" />
+  <string id="0xBE9CB1A4" src="Seneste opdagelser:" />
+  <string id="msg_no" src="Nej" />
+  <string id="0x0F4DD10B" src="Dette indhold er måske ikke til salg endnu, eller det sælges ikke længere." />
+  <string id="msg_not_accept" src="Accepter ikke" />
+  <string id="msg_off" src="Sluk" />
+  <string id="msg_ok" src="OK" />
+  <string id="msg_pp" src="Fortrolighedspolitik" />
+  <string id="0xF0D8EAA1" src="Luk og genstart programmet." />
+  <string id="msg_retry_vb" src="Prøv igen" />
+  <string id="msg_start_vb" src="Start" />
+  <string id="msg_trc_error_use_chatmessage_application_subaccount" src="Brug af chat- og meddelelsefunktionerne i dette program er ikke tilladt for din konto." />
+  <string id="0xD8971180" src="Skærmlayoutet af [near] er blevet revideret og anvendeligheden er blevet forbedret.&#xA;Aktivitetslisten for venner er blevet flyttet til LiveArea™-skærmen for [Venner]." />
+  <string id="msg_update_new_features" src="Nye funktioner i version %1" />
+  <string id="msg_wait" src="Vent venligst..." />
+  <string id="msg_yes" src="Ja" />
+</stringset>
