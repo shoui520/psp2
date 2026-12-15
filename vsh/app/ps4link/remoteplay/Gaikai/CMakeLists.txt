@@ -22,6 +22,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	AvcDecoderVita.cpp
 	AudioOutVita.cpp
 	HttpClientVita.cpp
+	RendererBase.cpp
 	FileUtil.cpp
 	heap.cpp
 	network.cpp
@@ -42,6 +43,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	gaikai-utils/src/Crypt.cpp
 	gaikai-utils/src/CryptWorker.cpp
 	gaikai-utils/src/FecCodec.cpp
+	gaikai-utils/src/FecFrameCodec.cpp
+	gaikai-utils/src/PredecErc.c
 	gaikai-utils/src/ReedSolomon.c
 	gaikai-utils/src/thread/CriticalSectionVita.cpp
 	gaikai-utils/src/thread/GaikaiConditionVita.cpp
@@ -83,8 +86,8 @@ target_link_options(${PSP2_TARGET} PRIVATE
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/sys/internal/usermode/src")
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/error.c PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-Tp")
-set_source_files_properties(player.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
-set_property(SOURCE player.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${PSP2_SRC}/contrib/cjson-70984d4;$ENV{PSP2_SDK}/target/include")
+set_source_files_properties(player.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
+set_property(SOURCE player.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${PSP2_SRC}/contrib/cjson-70984d4;$ENV{PSP2_SDK}/target/include")
 set_source_files_properties(heap.cpp PROPERTIES COMPILE_OPTIONS "-fno-rtti;-fno-exceptions")
 set_source_files_properties(
 	gaikai-utils/src/ByteOrder.cpp
@@ -101,6 +104,8 @@ set_source_files_properties(
 	gaikai-utils/src/Crypt.cpp
 	gaikai-utils/src/CryptWorker.cpp
 	gaikai-utils/src/FecCodec.cpp
+	gaikai-utils/src/FecFrameCodec.cpp
+	gaikai-utils/src/PredecErc.c
 	gaikai-utils/src/ReedSolomon.c
 	gaikai-utils/src/thread/CriticalSectionVita.cpp
 	gaikai-utils/src/thread/GaikaiConditionVita.cpp
@@ -344,6 +349,55 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=galois_inverse
 	-Wl,--undefined=jerasure_make_decoding_matrix
 	-Wl,--undefined=jerasure_erasures_to_erased
+	-Wl,--undefined=jerasure_print_matrix
+	-Wl,--undefined=predec_erc_init
+	-Wl,--undefined=predec_erc_free
+	-Wl,--undefined=predec_erc_conceal
+	-Wl,--undefined=predec_erc_get_log2_max_frame_num
+	-Wl,--undefined=predec_erc_get_frame_num
+	-Wl,--undefined=predec_erc_conceal_frame
+	-Wl,--undefined=_ZN13FecFrameCodec12ensureBufferEjb
+	-Wl,--undefined=_ZN13FecFrameCodecC1Ev
+	-Wl,--undefined=_ZN13FecFrameCodecC2Ev
+	-Wl,--undefined=_ZN13FecFrameCodec13freePredecErcEv
+	-Wl,--undefined=_ZN13FecFrameCodecD0Ev
+	-Wl,--undefined=_ZN13FecFrameCodecD1Ev
+	-Wl,--undefined=_ZN13FecFrameCodecD2Ev
+	-Wl,--undefined=_ZN13FecFrameCodec13errorToStringENS_11ErrorResultE
+	-Wl,--undefined=_ZN13FecFrameCodec5resetEjjjb
+	-Wl,--undefined=_ZN13FecFrameCodec9addPacketEPKvjjiPK12FecSliceInfo
+	-Wl,--undefined=_ZN13FecFrameCodec15setEncodePacketEPKvjj
+	-Wl,--undefined=_ZN13FecFrameCodec13assembleFrameEbPj
+	-Wl,--undefined=_ZN13FecFrameCodec14collectPacketsERSt6vectorIPhSaIS1_EERS0_IiSaIiEERS0_IjSaIjEE
+	-Wl,--undefined=_ZN13FecFrameCodec24collectMultiSlicePacketsERSt6vectorIPhSaIS1_EERS0_IiSaIiEERS0_IjSaIjEEj
+	-Wl,--undefined=_ZN13FecFrameCodec9decodeFecEv
+	-Wl,--undefined=_ZN13FecFrameCodec11decodeFrameEPj
+	-Wl,--undefined=_ZN13FecFrameCodec20concealMissingFramesEPjiRSt6vectorIjSaIjEES4_
+	-Wl,--undefined=_ZN13FecFrameCodec11encodeFrameEv
+	-Wl,--undefined=_ZNK13FecFrameCodec17getBufferCapacityEv
+	-Wl,--undefined=_ZN13FecFrameCodec9align4PadEj
+	-Wl,--undefined=_ZN13FecFrameCodec13initPredecErcEPhi
+	-Wl,--undefined=_ZN13FecFrameCodec20appendConcealedFrameEPjRSt6vectorIjSaIjEE
+	-Wl,--undefined=_Z19gk_createRenderableiPv
+	-Wl,--undefined=_Z20gk_destroyRenderableP10Renderable
+	-Wl,--undefined=_Z13gk_unpackFontP13FontGlyphInfoPhii
+	-Wl,--undefined=_ZN12RendererBaseC1Ev
+	-Wl,--undefined=_ZN12RendererBaseC2Ev
+	-Wl,--undefined=_ZN12RendererBaseD0Ev
+	-Wl,--undefined=_ZN12RendererBaseD1Ev
+	-Wl,--undefined=_ZN12RendererBaseD2Ev
+	-Wl,--undefined=_ZN12RendererBase17startRenderThreadEv
+	-Wl,--undefined=_ZN12RendererBase16stopRenderThreadEv
+	-Wl,--undefined=_ZN12RendererBase11setInstanceEPS_
+	-Wl,--undefined=_ZN12RendererBase11getInstanceEv
+	-Wl,--undefined=_ZN12RendererBase13addRenderableEP10Renderable
+	-Wl,--undefined=_ZN12RendererBase16removeRenderableEP10Renderable
+	-Wl,--undefined=_ZN12RendererBase11renderFrameEv
+	-Wl,--undefined=_ZN12RendererBase11layoutGlyphEcPKfS1_ffPfS2_S2_S2_S2_S2_S2_S2_S2_S2_
+	-Wl,--undefined=_ZN12RendererBase13onThreadStartEPv
+	-Wl,--undefined=_ZN12RendererBase11onThreadEndEPv
+	-Wl,--undefined=_ZN12RendererBase12onThreadTickEPv
+	-Wl,--undefined=_ZN12RendererBase18processDeleteQueueEv
 	-Wl,--undefined=opus_decoder_create
 	-Wl,--undefined=opus_decode
 	-Wl,--undefined=opus_decoder_destroy

@@ -42,6 +42,7 @@ int jerasure_make_decoding_matrix(CauchyMatrix *ctx, int *erased, int *decodingM
 void jerasure_matrix_encode(CauchyMatrix *ctx, uint8_t **dataPtrs, uint8_t **codingPtrs, size_t size);
 int *jerasure_erasures_to_erased(int k, int m, int *erasures);
 int jerasure_matrix_decode(CauchyMatrix *ctx, int *erasures, uint8_t **dataPtrs, uint8_t **codingPtrs, size_t size);
+void jerasure_print_matrix(int *matrix, int rows, int cols, int w);
 
 #ifdef __cplusplus
 }

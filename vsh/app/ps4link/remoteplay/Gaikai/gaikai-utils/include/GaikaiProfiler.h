@@ -121,6 +121,24 @@ public:
 	EventStack *m_stack;
 };
 
+class GaikaiProfilerScope {
+public:
+	GaikaiProfilerScope(GaikaiProfiler *profiler, int category, int frameId)
+		: m_profiler(profiler)
+	{
+		if (GaikaiProfiler::isEnabled() && m_profiler != 0)
+			m_profiler->beginScope(category, frameId);
+	}
+
+	~GaikaiProfilerScope()
+	{
+		if (GaikaiProfiler::isEnabled() && m_profiler != 0)
+			m_profiler->endScope();
+	}
+
+	GaikaiProfiler *m_profiler;
+};
+
 class GaikaiProfilerAggregator {
 public:
 	GaikaiProfilerAggregator();

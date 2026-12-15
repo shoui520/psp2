@@ -1,6 +1,7 @@
 #include "ReedSolomon.h"
 #include "heap.h"
 
+#include <stdio.h>
 #include <string.h>
 
 void galois_destroy(GaloisTable *gf)
@@ -459,4 +460,26 @@ int jerasure_matrix_decode(CauchyMatrix *ctx, int *erasures, uint8_t **dataPtrs,
 	gk_free(dmIds);
 	gk_free(decodingMatrix);
 	return 0;
+}
+
+void jerasure_print_matrix(int *matrix, int rows, int cols, int w)
+{
+	char buf[30];
+	size_t fw;
+	if (w == 32) {
+		fw = 10;
+	} else {
+		snprintf(buf, sizeof(buf), "%u", (unsigned int)((1 << w) - 1));
+		fw = strlen(buf);
+	}
+
+	int i, j;
+	for (i = 0; i < rows; ++i) {
+		for (j = 0; j < cols; ++j) {
+			if (j != 0)
+				printf(" ");
+			printf("%*u", (int)fw, matrix[i * cols + j]);
+		}
+		printf("\n");
+	}
 }
