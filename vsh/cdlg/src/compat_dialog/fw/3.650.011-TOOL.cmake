@@ -328,11 +328,11 @@ set(MODULE_IMPORT_FUNCS
 	SceCommonGuiDialog_CCFCD9A6
 	SceCommonGuiDialog_D44D1EFB
 	SceCommonDialogMain_05EFC635
-	SceCommonDialogMain_5739BC42
+	_ZN16CommonDialogMain17UnlockSharedMutexE16CommonDialogType
 	SceCommonDialogMain_75F10F83
-	SceCommonDialogMain_877BB562
-	SceCommonDialogMain_B9D0E5A8
-	SceCommonDialogMain_DD2CAC30
+	_ZN16CommonDialogMain10ShowDimmerEv
+	_ZN16CommonDialogMain15LockSharedMutexE16CommonDialogType
+	_ZN16CommonDialogMain13GetWorkMemoryE16CommonDialogType
 	sce_paf_abs
 	sce_paf_wcschr
 	sce_paf_strchr
@@ -435,7 +435,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf5graph11SurfaceCLUTC1EPNS0_11SurfacePoolE9ImageModei
 	_ZN3paf5graph7Surface4CopyEiPKv10ImageOrderii
 	_ZN3paf5graph11SurfaceCLUT6AddRefEv
-	ScePafGraphics_F4986A3A
+	_ZN3paf5graph11SurfaceCLUT4CopyEPKv
 	_ZN3paf5graph11SurfaceCLUT7ReleaseEv
 	_ZN3paf6thread9CallQueue7EnqueueEPKcPFvPvES4_
 	_ZN3paf3job7JobItem6CancelEv
@@ -477,7 +477,7 @@ set(MODULE_IMPORT_FUNCS
 	ScePafWidget_21125870
 	_ZN3paf2ui6Widget7GetQuatEiPS1_RKNS_4math10quaternionE
 	_ZN3paf2ui6Widget22GetAlignOffsetToCenterEi
-	ScePafWidget_29BCC252
+	_ZN3paf2ui5Scene17GetResolutionSizeEPiS2_
 	_ZN3paf2ui12AnimListenerC1EPNS_5TimerEPNS0_6WidgetEPFvS3_PS1_PvS7_S7_ES9_S7_
 	ScePafWidget_2B1A1493
 	_ZN3paf2ui6Widget7GetSizeEi
@@ -489,7 +489,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui8listview11ItemFactory4StopERNS2_9StopParamE
 	_ZN3paf2ui6Widget12SetPinchModeEj
 	_ZN3paf2ui8ListView13SetScrollTypeENS1_10ScrollTypeE
-	ScePafWidget_42C5A4D4
+	_ZN3paf2ui6Widget8SetModalEjj
 	_ZN3paf2ui8ListView9BlockSyncEv
 	ScePafWidget_44B22ACA
 	_ZN3paf2ui4Text18SetLayoutAttributeENS_5graph19TextLayoutAttributeEi
@@ -537,7 +537,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui8ListView17SetGenerateMarginERKNS_4math2v2E
 	ScePafWidget_B1C23134
 	_ZN3paf2ui8ListView20SetSegmentLayoutTypeEiNS1_10LayoutTypeE
-	ScePafWidget_B4A4660B
+	_ZN3paf2ui11Environment11EnableFocusEbib
 	ScePafWidget_B61B0E90
 	_ZN3paf2ui6Button8TypeNameEv
 	_ZNK3paf2ui6Widget8GetChildEi

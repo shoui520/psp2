@@ -39,16 +39,16 @@ class NearDialogPluginApiScope {
 public:
 	NearDialogPluginApiScope(const char *name) : m_name(name)
 	{
-		int ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_NEAR);
+		int ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_NEAR);
 		if (ret != SCE_OK) {
 			m_ret = ret;
 			m_work = NULL;
 			return;
 		}
-		m_work = (CommonDialogNearParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_NEAR);
+		m_work = (CommonDialogNearParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_NEAR);
 		if (m_work == NULL) {
 			m_ret = NEAR_DIALOG_PLUGIN_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NEAR);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NEAR);
 			return;
 		}
 		sce_paf_strncpy(m_work->apiName, name, sizeof(m_work->apiName));
@@ -62,7 +62,7 @@ public:
 			return;
 		if (sce_paf_strncmp(m_work->apiName, m_name, sizeof(m_work->apiName)) == 0) {
 			sce_paf_memset(m_work->apiName, 0, sizeof(m_work->apiName));
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NEAR);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NEAR);
 		}
 	}
 
@@ -419,7 +419,7 @@ static void nearDialogPluginInit(Plugin *plugin)
 static void nearDialogPluginStart(Plugin *plugin)
 {
 	common::MainThreadCallList::Register(OnUpdate, NULL);
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 static void nearDialogPluginStop(Plugin *plugin)

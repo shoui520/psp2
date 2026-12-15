@@ -31,17 +31,13 @@
 #include <common_gui_dialog.h>
 #include "src/furl_stack.h"
 #include "src/remote_play/ui/remoteplay_ui_devreg.h"
+#include "../cdlg_main/common_dialog_main.h"
 
 extern "C" {
 extern void (*__start__Zinit_array[])(void);
 extern void (*__stop__Zinit_array[])(void);
 void *__dso_handle = &__dso_handle;
 void __cxa_finalize(void *dso);
-SceInt32 SceCommonDialogMain_B9D0E5A8(SceInt32 slot);
-void *SceCommonDialogMain_DD2CAC30(SceInt32 slot);
-SceInt32 SceCommonDialogMain_5739BC42(SceInt32 slot);
-SceInt32 SceCommonDialogMain_05EFC635(SceInt32 slot);
-SceInt32 SceCommonDialogMain_75F10F83(SceInt32 slot);
 void *sce_paf_memcpy(void *dst, const void *src, SceSize size);
 void *sce_paf_memset(void *dst, int c, SceSize size);
 int sce_paf_strncmp(const char *lhs, const char *rhs, SceSize n);
@@ -61,7 +57,7 @@ SceInt32 SceCompanionUtil_2B0EF5F8(void *orbisInfo, void *dialogParam);
 SceInt32 SceCompanionUtil_C93BB8F0(void *orbisInfo);
 }
 
-static const SceInt32 kDialogSlotCompanion = 24;
+static const CommonDialogType kDialogSlotCompanion = COMMON_DIALOG_TYPE_COMPANION;
 static const SceInt32 kRegKeyOrbisList = 9757472;
 static const SceInt32 kRegKeyOrbisCount = 5209696;
 static const SceInt32 kErrCommonDialogLock = (SceInt32)0x80930063;
@@ -754,9 +750,9 @@ SceInt32 CompanionDialogManager::InitUI(paf::Plugin *plugin)
 	if (g_sceneManager == NULL)
 		g_sceneManager = new CompanionSceneManager();
 
-	if (SceCommonDialogMain_B9D0E5A8(kDialogSlotCompanion) == 0) {
+	if (CommonDialogMain::LockSharedMutex(kDialogSlotCompanion) == 0) {
 		CompanionSharedWork *work = static_cast<CompanionSharedWork *>(
-			SceCommonDialogMain_DD2CAC30(kDialogSlotCompanion));
+			CommonDialogMain::GetWorkMemory(kDialogSlotCompanion));
 		if (work != NULL) {
 			sce_paf_strncpy(work->lockTag, "InitiazeleUI", sizeof(work->lockTag));
 			work->lockTag[sizeof(work->lockTag) - 1] = '\0';
@@ -765,10 +761,10 @@ SceInt32 CompanionDialogManager::InitUI(paf::Plugin *plugin)
 			if (sce_paf_strncmp(work->lockTag, "InitiazeleUI", sizeof(work->lockTag)) != 0)
 				return kErrCommonDialogUnlock;
 			sce_paf_memset(work->lockTag, 0, sizeof(work->lockTag));
-			if (SceCommonDialogMain_5739BC42(kDialogSlotCompanion) != 0)
+			if (CommonDialogMain::UnlockSharedMutex(kDialogSlotCompanion) != 0)
 				return kErrCommonDialogUnlock;
 		} else {
-			SceCommonDialogMain_5739BC42(kDialogSlotCompanion);
+			CommonDialogMain::UnlockSharedMutex(kDialogSlotCompanion);
 		}
 	}
 
@@ -778,12 +774,12 @@ SceInt32 CompanionDialogManager::InitUI(paf::Plugin *plugin)
 
 __attribute__((noinline)) SceInt32 CompanionDialogManager::SetResult(const CompanionDialogResult *result)
 {
-	if (SceCommonDialogMain_B9D0E5A8(kDialogSlotCompanion) != 0)
+	if (CommonDialogMain::LockSharedMutex(kDialogSlotCompanion) != 0)
 		return kErrCommonDialogLock;
 	CompanionSharedWork *work = static_cast<CompanionSharedWork *>(
-		SceCommonDialogMain_DD2CAC30(kDialogSlotCompanion));
+		CommonDialogMain::GetWorkMemory(kDialogSlotCompanion));
 	if (work == NULL) {
-		SceCommonDialogMain_5739BC42(kDialogSlotCompanion);
+		CommonDialogMain::UnlockSharedMutex(kDialogSlotCompanion);
 		return kErrCommonDialogLock;
 	}
 	sce_paf_strncpy(work->lockTag, "SetResult", sizeof(work->lockTag));
@@ -792,7 +788,7 @@ __attribute__((noinline)) SceInt32 CompanionDialogManager::SetResult(const Compa
 	if (sce_paf_strncmp(work->lockTag, "SetResult", sizeof(work->lockTag)) != 0)
 		return kErrCommonDialogUnlock;
 	sce_paf_memset(work->lockTag, 0, sizeof(work->lockTag));
-	if (SceCommonDialogMain_5739BC42(kDialogSlotCompanion) != 0)
+	if (CommonDialogMain::UnlockSharedMutex(kDialogSlotCompanion) != 0)
 		return kErrCommonDialogUnlock;
 	return 0;
 }
@@ -828,12 +824,12 @@ __attribute__((noinline)) SceInt32 CompanionDialogManager::Stop(paf::Plugin *plu
 
 SceInt32 CompanionDialogManager::ConnectToOrbis(CompanionOrbisConnectInfo *info)
 {
-	if (SceCommonDialogMain_B9D0E5A8(kDialogSlotCompanion) != 0)
+	if (CommonDialogMain::LockSharedMutex(kDialogSlotCompanion) != 0)
 		return kErrCommonDialogLock;
 	CompanionSharedWork *work = static_cast<CompanionSharedWork *>(
-		SceCommonDialogMain_DD2CAC30(kDialogSlotCompanion));
+		CommonDialogMain::GetWorkMemory(kDialogSlotCompanion));
 	if (work == NULL) {
-		SceCommonDialogMain_5739BC42(kDialogSlotCompanion);
+		CommonDialogMain::UnlockSharedMutex(kDialogSlotCompanion);
 		return kErrCommonDialogLock;
 	}
 	sce_paf_strncpy(work->lockTag, "connectToOrbis", sizeof(work->lockTag));
@@ -855,7 +851,7 @@ SceInt32 CompanionDialogManager::ConnectToOrbis(CompanionOrbisConnectInfo *info)
 	if (sce_paf_strncmp(work->lockTag, "connectToOrbis", sizeof(work->lockTag)) != 0)
 		return kErrCommonDialogUnlock;
 	sce_paf_memset(work->lockTag, 0, sizeof(work->lockTag));
-	if (SceCommonDialogMain_5739BC42(kDialogSlotCompanion) != 0)
+	if (CommonDialogMain::UnlockSharedMutex(kDialogSlotCompanion) != 0)
 		return kErrCommonDialogUnlock;
 	return 0;
 }

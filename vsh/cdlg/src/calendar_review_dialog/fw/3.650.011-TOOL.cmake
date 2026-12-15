@@ -592,11 +592,11 @@ set(MODULE_IMPORT_FUNCS
 	SceCommonGuiDialog_BC311DC0
 	SceCommonGuiDialog_CCFCD9A6
 	SceCommonDialogMain_05EFC635
-	SceCommonDialogMain_5739BC42
+	_ZN16CommonDialogMain17UnlockSharedMutexE16CommonDialogType
 	SceCommonDialogMain_75F10F83
-	SceCommonDialogMain_877BB562
-	SceCommonDialogMain_B9D0E5A8
-	SceCommonDialogMain_DD2CAC30
+	_ZN16CommonDialogMain10ShowDimmerEv
+	_ZN16CommonDialogMain15LockSharedMutexE16CommonDialogType
+	_ZN16CommonDialogMain13GetWorkMemoryE16CommonDialogType
 	sce_paf_memmove
 	sce_paf_strtoul
 	sce_paf_malloc
@@ -839,7 +839,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui8filelist10CellSource11IsDraggableEv
 	_ZN3paf2ui8listview11ItemFactory4StopERNS2_9StopParamE
 	_ZN3paf2ui8ListView13SetScrollTypeENS1_10ScrollTypeE
-	ScePafWidget_42C5A4D4
+	_ZN3paf2ui6Widget8SetModalEjj
 	_ZN3paf2ui8ListView9BlockSyncEv
 	ScePafWidget_44B22ACA
 	ScePafWidget_4588699E
@@ -853,7 +853,7 @@ set(MODULE_IMPORT_FUNCS
 	ScePafWidget_55D83675
 	_ZN3paf2ui6Widget9SetParentEPS1_S2_i
 	ScePafWidget_5A9793B0
-	ScePafWidget_5B94F2B4
+	_ZN3paf2ui8ListView13SetViewMarginERKNS_4math2v2EPNS_5TimerE
 	_ZN3paf2ui11ImageButton8TypeNameEv
 	_ZN3paf2ui8filelist10CellSource13GetVisualizerERNS1_19VisualizerBindParamE
 	_ZN3paf2ui4Text17GetStyleAttributeENS_5graph18TextStyleAttributeEjRf
@@ -908,7 +908,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui8ListView10DeleteCellEiij
 	_ZN3paf2ui6Widget9SetAdjustEjjj
 	_ZN3paf2ui6ButtonC1EPNS0_6WidgetEPNS2_11CreateParamE
-	ScePafWidget_DA5F91F8
+	_ZN3paf2ui4Text16AttachScrollViewEPNS0_14ScrollViewBaseE
 	_ZN3paf2ui8ListView15GetGeneratedNumEv
 	ScePafWidget_DB0FFD33
 	_ZN3paf2ui8ListItem11GetListItemEPNS0_6WidgetE

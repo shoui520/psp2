@@ -292,7 +292,7 @@ static __attribute__((noinline)) void crossControllerDialogStart(Plugin *plugin)
 {
 	CommonDialogCrossControllerParam *work;
 
-	work = (CommonDialogCrossControllerParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_CROSS_CONTROLLER);
+	work = (CommonDialogCrossControllerParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_CROSS_CONTROLLER);
 	crossControllerDialogOpen(work, plugin);
 }
 
@@ -300,7 +300,7 @@ static __attribute__((noinline)) void crossControllerDialogStop(Plugin *plugin)
 {
 	CommonDialogCrossControllerParam *work;
 
-	work = (CommonDialogCrossControllerParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_CROSS_CONTROLLER);
+	work = (CommonDialogCrossControllerParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_CROSS_CONTROLLER);
 	common::MainThreadCallList::Unregister(crossControllerDialogUpdate, work);
 	plugin->PageCloseAll();
 	crossControllerDialogCloseSocket(work);

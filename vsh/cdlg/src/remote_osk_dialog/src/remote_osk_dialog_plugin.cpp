@@ -43,13 +43,13 @@ class RemoteOskDialogPluginApiScope {
 public:
 	RemoteOskDialogPluginApiScope(const char *name, int &ret) : m_name(name), m_work(NULL)
 	{
-		ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_REMOTE_OSK);
+		ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_REMOTE_OSK);
 		if (ret != SCE_OK)
 			return;
-		m_work = (CommonDialogRemoteOskParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_REMOTE_OSK);
+		m_work = (CommonDialogRemoteOskParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_REMOTE_OSK);
 		if (m_work == NULL) {
 			ret = REMOTE_OSK_DIALOG_PLUGIN_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_REMOTE_OSK);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_REMOTE_OSK);
 			return;
 		}
 		sce_paf_strncpy(m_work->apiName, name, sizeof(m_work->apiName));
@@ -63,7 +63,7 @@ public:
 			return;
 		if (sce_paf_strncmp(m_work->apiName, m_name, sizeof(m_work->apiName)) == 0) {
 			sce_paf_memset(m_work->apiName, 0, sizeof(m_work->apiName));
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_REMOTE_OSK);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_REMOTE_OSK);
 		}
 	}
 

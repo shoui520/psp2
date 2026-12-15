@@ -653,10 +653,10 @@ set(MODULE_IMPORT_FUNCS
 	SceCommonGuiDialog_A6422883
 	SceCommonGuiDialog_BC311DC0
 	SceCommonDialogMain_05EFC635
-	SceCommonDialogMain_5739BC42
+	_ZN16CommonDialogMain17UnlockSharedMutexE16CommonDialogType
 	SceCommonDialogMain_75F10F83
-	SceCommonDialogMain_B9D0E5A8
-	SceCommonDialogMain_DD2CAC30
+	_ZN16CommonDialogMain15LockSharedMutexE16CommonDialogType
+	_ZN16CommonDialogMain13GetWorkMemoryE16CommonDialogType
 	sce_paf_malloc
 	sce_paf_wcschr
 	sce_paf_strchr
@@ -850,7 +850,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui8filelist7Manager8FinalizeEv
 	_ZN3paf2ui6Widget7GetQuatEiPS1_RKNS_4math10quaternionE
 	_ZN3paf2ui6Widget22GetAlignOffsetToCenterEi
-	ScePafWidget_29BCC252
+	_ZN3paf2ui5Scene17GetResolutionSizeEPiS2_
 	_ZN3paf2ui6Widget7GetSizeEi
 	_ZN3paf2ui6Widget8FindAnimEi
 	_ZN3paf2ui8CheckBox8TypeNameEv
@@ -862,7 +862,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui8listview11ItemFactory4StopERNS2_9StopParamE
 	_ZN3paf2ui6Widget10SetForwardEPS1_
 	_ZN3paf2ui8filelist7Manager8PostTaskENS2_9QueueTypeEPKcPFvPvES6_
-	ScePafWidget_42C5A4D4
+	_ZN3paf2ui6Widget8SetModalEjj
 	ScePafWidget_44B22ACA
 	ScePafWidget_4588699E
 	ScePafWidget_46F36554

@@ -309,12 +309,12 @@ set(MODULE_IMPORT_FUNCS
 	SceCommonGuiDialog_BC311DC0
 	SceCommonGuiDialog_CCFCD9A6
 	SceCommonDialogMain_05EFC635
-	SceCommonDialogMain_5739BC42
+	_ZN16CommonDialogMain17UnlockSharedMutexE16CommonDialogType
 	SceCommonDialogMain_68330971
 	SceCommonDialogMain_75F10F83
-	SceCommonDialogMain_877BB562
-	SceCommonDialogMain_B9D0E5A8
-	SceCommonDialogMain_DD2CAC30
+	_ZN16CommonDialogMain10ShowDimmerEv
+	_ZN16CommonDialogMain15LockSharedMutexE16CommonDialogType
+	_ZN16CommonDialogMain13GetWorkMemoryE16CommonDialogType
 	sce_paf_malloc
 	sce_paf_wcschr
 	sce_paf_strchr
@@ -423,7 +423,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui8filelist7Manager8FinalizeEv
 	_ZN3paf2ui6Widget7GetQuatEiPS1_RKNS_4math10quaternionE
 	_ZN3paf2ui6Widget22GetAlignOffsetToCenterEi
-	ScePafWidget_29BCC252
+	_ZN3paf2ui5Scene17GetResolutionSizeEPiS2_
 	_ZN3paf2ui6Widget7GetSizeEi
 	_ZN3paf2ui6Widget8FindAnimEi
 	_ZN3paf2ui8CheckBox8TypeNameEv

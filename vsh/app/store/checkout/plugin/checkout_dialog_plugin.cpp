@@ -130,7 +130,7 @@ static void checkoutDialogStart(Plugin *plugin)
 	} version;
 	int i;
 
-	work = (CommonDialogStoreCheckoutParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_CHECKOUT);
+	work = (CommonDialogStoreCheckoutParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_CHECKOUT);
 	version.sw.size = sizeof(version.sw);
 	s_plugin = NULL;
 	s_aborted = false;
@@ -233,7 +233,7 @@ static void checkoutDialogResult(SceInt32 result, SceInt32 npError)
 {
 	CommonDialogStoreCheckoutParam *work;
 
-	work = (CommonDialogStoreCheckoutParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_CHECKOUT);
+	work = (CommonDialogStoreCheckoutParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_CHECKOUT);
 	work->result.npError = npError;
 	work->result.result = result;
 	SceCommonDialogMain_05EFC635(COMMON_DIALOG_TYPE_CHECKOUT);
@@ -251,7 +251,7 @@ static void checkoutDialogLoadFinish(Plugin *plugin)
 	CommonDialogStoreCheckoutParam *work;
 	StoreCheckoutPluginInterface *iface;
 
-	work = (CommonDialogStoreCheckoutParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_CHECKOUT);
+	work = (CommonDialogStoreCheckoutParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_CHECKOUT);
 	s_plugin = plugin;
 	iface = (StoreCheckoutPluginInterface *)plugin->GetInterface(STORE_CHECKOUT_PLUGIN_INTERFACE_VERSION);
 	if (iface != NULL) {
@@ -266,5 +266,5 @@ static void checkoutDialogLoadFinish(Plugin *plugin)
 			iface->setDimmerColor(&dimmerColor);
 		}
 	}
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }

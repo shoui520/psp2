@@ -48,14 +48,14 @@ static int LockFriendList2Work(CommonDialogFriendList2Work **outWork, const char
 			       int lineNumber)
 {
 	(void)lineNumber;
-	int ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_FRIENDLIST2);
+	int ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_FRIENDLIST2);
 
 	if (ret >= 0) {
 		CommonDialogFriendList2Work *work =
-			(CommonDialogFriendList2Work *)SceCommonDialogMain_DD2CAC30(
+			(CommonDialogFriendList2Work *)CommonDialogMain::GetWorkMemory(
 				COMMON_DIALOG_TYPE_FRIENDLIST2);
 		if (work == NULL) {
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_FRIENDLIST2);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_FRIENDLIST2);
 			return FRIENDLIST2_ERROR_NO_WORK_MEMORY;
 		}
 		sce_paf_strncpy(work->apiName, apiName, sizeof(work->apiName) - 1);
@@ -72,7 +72,7 @@ static int UnlockFriendList2Work(CommonDialogFriendList2Work *work, const char *
 	if (sce_paf_strncmp(work->apiName, apiName, sizeof(work->apiName)) != 0)
 		return FRIENDLIST2_ERROR_API_MISMATCH;
 	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-	return SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_FRIENDLIST2);
+	return CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_FRIENDLIST2);
 }
 
 static void OnFriendSelectUnloaded(const char *pluginName)

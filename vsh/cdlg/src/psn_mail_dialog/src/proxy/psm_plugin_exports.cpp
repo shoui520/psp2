@@ -55,9 +55,10 @@ void SceNpMessageDialogPlugin_C80065AA(paf::Plugin *plugin)
 	sce_paf_memset(&param, 0, sizeof(param));
 	sce_paf_memset(&state, 0, sizeof(state));
 
-	SceCommonDialogMain_B9D0E5A8(5);
+	CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_NP_MESSAGE);
 	psm_proxy::CommonDialogNpMessageWork *work =
-		static_cast<psm_proxy::CommonDialogNpMessageWork *>(SceCommonDialogMain_DD2CAC30(5));
+		static_cast<psm_proxy::CommonDialogNpMessageWork *>(
+			CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_NP_MESSAGE));
 	sce_paf_strncpy(work->apiName, "getParams", sizeof(work->apiName) - 1);
 	work->apiName[sizeof(work->apiName) - 1] = '\0';
 	if (work != NULL) {
@@ -65,7 +66,7 @@ void SceNpMessageDialogPlugin_C80065AA(paf::Plugin *plugin)
 		state = work->state;
 	}
 	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-	SceCommonDialogMain_5739BC42(5);
+	CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NP_MESSAGE);
 
 	char component[32];
 	sce_paf_memset(component, 0, sizeof(component));
@@ -88,30 +89,32 @@ void SceNpMessageDialogPlugin_C80065AA(paf::Plugin *plugin)
 void SceNpMessageDialogPlugin_618894C6(paf::Plugin *plugin)
 {
 	(void)plugin;
-	SceCommonDialogMain_B9D0E5A8(5);
+	CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_NP_MESSAGE);
 	psm_proxy::CommonDialogNpMessageWork *work =
-		static_cast<psm_proxy::CommonDialogNpMessageWork *>(SceCommonDialogMain_DD2CAC30(5));
+		static_cast<psm_proxy::CommonDialogNpMessageWork *>(
+			CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_NP_MESSAGE));
 	sce_paf_strncpy(work->apiName, "setDialogResults", sizeof(work->apiName) - 1);
 	work->apiName[sizeof(work->apiName) - 1] = '\0';
 	if (work != NULL && psm_proxy::g_app != NULL)
 		psm_proxy::g_app->WriteDialogResults(work);
 	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-	SceCommonDialogMain_5739BC42(5);
+	CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NP_MESSAGE);
 }
 
 /* Plugin exit callback (0x47DA49AB) */
 void SceNpMessageDialogPlugin_47DA49AB(paf::Plugin *plugin)
 {
 	(void)plugin;
-	SceCommonDialogMain_B9D0E5A8(5);
+	CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_NP_MESSAGE);
 	psm_proxy::CommonDialogNpMessageWork *work =
-		static_cast<psm_proxy::CommonDialogNpMessageWork *>(SceCommonDialogMain_DD2CAC30(5));
+		static_cast<psm_proxy::CommonDialogNpMessageWork *>(
+			CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_NP_MESSAGE));
 	sce_paf_strncpy(work->apiName, "setSendData", sizeof(work->apiName) - 1);
 	work->apiName[sizeof(work->apiName) - 1] = '\0';
 	if (work != NULL && psm_proxy::g_app != NULL)
 		psm_proxy::g_app->WriteSendData(work);
 	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-	SceCommonDialogMain_5739BC42(5);
+	CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NP_MESSAGE);
 
 	paf::string launchUri;
 	if (psm_proxy::g_app != NULL) {

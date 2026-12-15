@@ -25,11 +25,9 @@
 #include "tw_lx_oauth.h"
 #include "tw_dialog_common.h"
 #include "tw_login_page.h"
+#include "../cdlg_main/common_dialog_main.h"
 
 using namespace paf;
-
-/* Common dialog slot index for Twitter login */
-#define COMMON_DIALOG_TYPE_TW_LOGIN	21
 
 /* Work memory layout (matches vsh/cdlg/src/cdlg_mgr/tw_login_dialog.cpp) */
 struct TwLoginDialogParam {
@@ -59,13 +57,8 @@ struct CommonDialogTwLoginParam {
 	char apiName[64];
 };
 
-/* SceCommonDialogMain imports */
+/* CRT runtime hooks */
 extern "C" {
-int SceCommonDialogMain_05EFC635(int dialogType);
-int SceCommonDialogMain_5739BC42(int dialogType);
-int SceCommonDialogMain_75F10F83(int dialogType);
-int SceCommonDialogMain_B9D0E5A8(int dialogType);
-CommonDialogTwLoginParam *SceCommonDialogMain_DD2CAC30(int dialogType);
 void __cxa_finalize(void *dsoHandle);
 extern void (*__start__Zinit_array[])(void);
 extern void (*__stop__Zinit_array[])(void);
@@ -139,12 +132,12 @@ void TwLoginDialogBase::OnStart()
 {
 	m_pageMgr.OnStart();
 	common::MainThreadCallList::Register(OnUpdate, this);
-	if (SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_TW_LOGIN) != 0)
+	if (CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_TW_LOGIN) != 0)
 		return;
-	CommonDialogTwLoginParam *work = SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_TW_LOGIN);
+	CommonDialogTwLoginParam *work = static_cast<CommonDialogTwLoginParam *>(CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_TW_LOGIN));
 
 	if (work == NULL) {
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TW_LOGIN);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TW_LOGIN);
 		return;
 	}
 	sce_paf_strncpy(work->apiName, "Start", sizeof(work->apiName));
@@ -174,7 +167,7 @@ void TwLoginDialogBase::OnStart()
 	OpenPage(TW_PAGE_LOGIN_ID);
 	if (sce_paf_strncmp(work->apiName, "Start", sizeof(work->apiName)) == 0) {
 		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TW_LOGIN);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TW_LOGIN);
 	}
 }
 
@@ -186,12 +179,12 @@ __attribute__((noinline)) void TwLoginDialogBase::OnStop()
 
 void TwLoginDialogBase::FinishDialog(SceInt32 resultCode)
 {
-	if (SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_TW_LOGIN) != 0)
+	if (CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_TW_LOGIN) != 0)
 		return;
-	CommonDialogTwLoginParam *work = SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_TW_LOGIN);
+	CommonDialogTwLoginParam *work = static_cast<CommonDialogTwLoginParam *>(CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_TW_LOGIN));
 
 	if (work == NULL) {
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TW_LOGIN);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TW_LOGIN);
 		return;
 	}
 	sce_paf_strncpy(work->apiName, "Term", sizeof(work->apiName));
@@ -212,7 +205,7 @@ void TwLoginDialogBase::FinishDialog(SceInt32 resultCode)
 	SceCommonDialogMain_05EFC635(COMMON_DIALOG_TYPE_TW_LOGIN);
 	if (sce_paf_strncmp(work->apiName, "Term", sizeof(work->apiName)) == 0) {
 		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TW_LOGIN);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TW_LOGIN);
 	}
 }
 
@@ -238,7 +231,7 @@ void TwLoginDialogBase::OnUpdate(void *arg)
 {
 	TwLoginDialogBase *self = (TwLoginDialogBase *)arg;
 
-	if (SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_TW_LOGIN) != 0) {
+	if (CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_TW_LOGIN) != 0) {
 		self->m_errorDialog.Close();
 		self->m_waitDialog.Close();
 		common::MainThreadCallList::Unregister(OnUpdate, self);
@@ -247,10 +240,10 @@ void TwLoginDialogBase::OnUpdate(void *arg)
 			SceCommonDialogMain_05EFC635(COMMON_DIALOG_TYPE_TW_LOGIN);
 		return;
 	}
-	CommonDialogTwLoginParam *work = SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_TW_LOGIN);
+	CommonDialogTwLoginParam *work = static_cast<CommonDialogTwLoginParam *>(CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_TW_LOGIN));
 
 	if (work == NULL) {
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TW_LOGIN);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TW_LOGIN);
 		self->m_errorDialog.Close();
 		self->m_waitDialog.Close();
 		common::MainThreadCallList::Unregister(OnUpdate, self);
@@ -278,7 +271,7 @@ void TwLoginDialogBase::OnUpdate(void *arg)
 	}
 	if (sce_paf_strncmp(work->apiName, "OnUpdate", sizeof(work->apiName)) == 0) {
 		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TW_LOGIN);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TW_LOGIN);
 	}
 }
 

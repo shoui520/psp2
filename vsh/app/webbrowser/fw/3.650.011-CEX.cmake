@@ -189,7 +189,7 @@ set(MODULE_IMPORT_FUNCS
 	ScePafMisc_1BE491D4
 	_ZN3paf12MallocBuffer8AllocateEj
 	_ZN3paf3UrlD1Ev
-	ScePafMisc_2984E347
+	_ZN3paf4http6ClientC1ERKNS1_11CreateParamE
 	_ZNK3paf4math4rect4leftEv
 	_ZN3paf5image5Image11ConvertModeE9ImageModeNS0_20ImageConvertModeTypeE
 	_ZNK3paf4math4rect6bottomEv
@@ -435,7 +435,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui6Widget6SetPosEPKNS0_14ResolutionDataEjPNS_5TimerEiifPFvS6_PNS0_12AnimListenerEPvS9_S9_ES9_
 	_ZN3paf2ui11ImageButton23SetTextureCrossFadeAnimEfi
 	_ZN3paf2ui18ListViewStyleParamC1Ev
-	ScePafWidget_10E22E5A
+	_ZN3paf2ui7TextBox12SetPasteModeEb
 	_ZN3paf2ui8ListView14SetItemFactoryEPNS0_8listview11ItemFactoryE
 	_ZN3paf2ui10ScrollView8TypeNameEv
 	ScePafWidget_13B246E0
@@ -452,7 +452,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui8filelist7Manager8FinalizeEv
 	_ZN3paf2ui6Widget7GetQuatEiPS1_RKNS_4math10quaternionE
 	_ZN3paf2ui6Widget22GetAlignOffsetToCenterEi
-	ScePafWidget_29BCC252
+	_ZN3paf2ui5Scene17GetResolutionSizeEPiS2_
 	_ZN3paf2ui6Widget7GetSizeEi
 	_ZN3paf2ui6Widget8FindAnimEi
 	_ZN3paf2ui8CheckBox8TypeNameEv
@@ -468,7 +468,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui3Box18SetChildrenAdjustYENS1_14ChildrenAdjustEf
 	_ZN3paf2ui8ListView13SetScrollTypeENS1_10ScrollTypeE
 	_ZN3paf2ui8filelist7Manager8PostTaskENS2_9QueueTypeEPKcPFvPvES6_
-	ScePafWidget_42C5A4D4
+	_ZN3paf2ui6Widget8SetModalEjj
 	_ZN3paf2ui6Widget12KillAnimTypeEi
 	_ZN3paf2ui8ListView9BlockSyncEv
 	ScePafWidget_44B22ACA
@@ -487,7 +487,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui6Widget9SetParentEPS1_S2_i
 	_ZN3paf2ui8ListView10GetCellNumEi
 	ScePafWidget_5A9793B0
-	ScePafWidget_5B94F2B4
+	_ZN3paf2ui8ListView13SetViewMarginERKNS_4math2v2EPNS_5TimerE
 	_ZN3paf2ui11ImageButton8TypeNameEv
 	_ZN3paf2ui7TextBox8TypeNameEv
 	_ZN3paf2ui8filelist10CellSource13GetVisualizerERNS1_19VisualizerBindParamE
@@ -551,7 +551,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui8ListView18SetCellSizeDefaultEiRKNS_4math2v4E
 	_ZN3paf2ui11ImageButton14SetTextureSizeERKNS_4math2v3E
 	_ZN3paf2ui8ListView15GetGeneratedPosEi
-	ScePafWidget_A6B659BB
+	_ZN3paf2ui11Environment13IsFocusEnableEi
 	ScePafWidget_A96A0B4A
 	_ZN3paf2ui7TextBox12SetMaxLengthEj
 	_ZN3paf2ui8ListView17SetGenerateMarginERKNS_4math2v2E
@@ -562,7 +562,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui4Text18GetLayoutAttributeENS_5graph19TextLayoutAttributeERf
 	_ZN3paf2ui13SlidingDrawer8TypeNameEv
 	_ZN3paf2ui6Button8TypeNameEv
-	ScePafWidget_B778A1D6
+	_ZN3paf2ui8ListView13GetViewMarginEi
 	_ZNK3paf2ui6Widget8GetChildEi
 	ScePafWidget_B93118F3
 	_ZN3paf2ui7Handler19DeleteEventCallbackEiPFviPS1_PNS0_5EventEPvES5_
@@ -606,7 +606,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui8filelist10Visualizer5StartEv
 	_ZN3paf2ui7Handler16AddEventListenerEiPNS0_13EventListenerEb
 	_ZNK3paf2ui8filelist10Visualizer9IsInheritEPKc
-	ScePafWidget_FD8DE7ED
+	_ZN3paf2ui8ListView10GetListPosERKNS_4math2v2E
 	ScePafWidget_FF5BC957
 	SceDbutil_010CF165
 	SceDbutil_055C641E
@@ -752,7 +752,7 @@ set(MODULE_IMPORT_FUNCS
 	ScePafWebMapView_047488BB
 	_ZN3paf2ui7WebView16EnableJavaScriptEb
 	ScePafWebMapView_1A4B5229
-	ScePafWebMapView_2257B9D1
+	_ZNK3paf2ui11ContextInfo6GetUrlEi
 	ScePafWebMapView_23039C08
 	ScePafWebMapView_253DB37C
 	ScePafWebMapView_273F200C
@@ -773,32 +773,32 @@ set(MODULE_IMPORT_FUNCS
 	ScePafWebMapView_638C21EC
 	ScePafWebMapView_6390A828
 	_ZN3paf2ui7WebView11StopLoadingEv
-	ScePafWebMapView_6AB6565E
+	_ZNK3paf2ui11ContextInfo11GetTouchPosEv
 	ScePafWebMapView_6E0719FB
 	ScePafWebMapView_73CB415E
-	ScePafWebMapView_76308DE9
+	_ZNK3paf2ui11ContextInfo7GetSizeEi
 	_ZN3paf2ui16IWebViewListenerC2Ev
 	ScePafWebMapView_7B01B9F2
 	_ZN3paf2ui7WebView9GoForwardEv
-	ScePafWebMapView_87B4E1BA
+	_ZN3paf2ui7WebView12ResumeCursorEv
 	ScePafWebMapView_88D9990F
 	ScePafWebMapView_92D72C40
 	_ZN3paf2ui15WebViewDelegateD2Ev
 	ScePafWebMapView_A575D49F
-	ScePafWebMapView_A7F41266
+	_ZNK3paf2ui11ContextInfo8GetCountEv
 	_ZN3paf2ui7WebView12EnableCookieEb
 	ScePafWebMapView_B8CFECAE
 	ScePafWebMapView_C2581D7F
-	ScePafWebMapView_C5C8EC0B
+	_ZN3paf2ui7WebView13SetViewConfigEi
 	ScePafWebMapView_CA33FB5C
 	_ZN3paf2ui15WebViewDelegateC2Ev
 	_ZN3paf2ui7WebView8TypeNameEv
 	ScePafWebMapView_DBC34D76
 	ScePafWebMapView_DE7C5CBE
 	ScePafWebMapView_DF9BB931
-	ScePafWebMapView_E30F3BCA
+	_ZNK3paf2ui11ContextInfo9GetFormatEi
 	ScePafWebMapView_E889CED1
-	ScePafWebMapView_E8D993DB
+	_ZNK3paf2ui11ContextInfo7GetTypeEi
 	ScePafWebMapView_EE99BD02
 	ScePafWebMapView_EF1F4D89
 	ScePafWebMapView_F2D31841

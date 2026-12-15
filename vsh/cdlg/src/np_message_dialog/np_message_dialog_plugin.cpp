@@ -149,14 +149,14 @@ public:
 	NpMessageDialogApiScope(const char *apiName, SceInt32 &ret)
 		: m_apiName(apiName), m_work(NULL)
 	{
-		ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_NP_MESSAGE);
+		ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_NP_MESSAGE);
 		if (ret != SCE_OK)
 			return;
-		m_work = (CommonDialogNpMessageParam *)SceCommonDialogMain_DD2CAC30(
+		m_work = (CommonDialogNpMessageParam *)CommonDialogMain::GetWorkMemory(
 			COMMON_DIALOG_TYPE_NP_MESSAGE);
 		if (m_work == NULL) {
 			ret = NP_MESSAGE_DIALOG_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NP_MESSAGE);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NP_MESSAGE);
 			return;
 		}
 		sce_paf_strncpy(m_work->apiName, apiName, sizeof(m_work->apiName));
@@ -170,7 +170,7 @@ public:
 			return;
 		if (sce_paf_strncmp(m_work->apiName, m_apiName, sizeof(m_work->apiName)) == 0) {
 			sce_paf_memset(m_work->apiName, 0, sizeof(m_work->apiName));
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NP_MESSAGE);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NP_MESSAGE);
 		}
 	}
 
@@ -716,8 +716,8 @@ static void CbLoadImplPlugin(SceInt32 result, common::SharedPtr<job::JobItem> it
 		return;
 	}
 	char rcoPath[128];
-	if (SceCommonDialogMain_1DE9E1A7(rcoPath, sizeof(rcoPath),
-					 "np_message_dialog_impl_plugin.rco", 1) < 0)
+	if (CommonDialogMain::GetResourceFilePath(rcoPath, sizeof(rcoPath),
+					 "np_message_dialog_impl_plugin.rco", true) < 0)
 		return;
 
 	Plugin::InitParam initParam;

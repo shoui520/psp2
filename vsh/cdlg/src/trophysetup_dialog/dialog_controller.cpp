@@ -30,7 +30,7 @@ static inline void closeDialog(TrophySetupDialogController *controller)
 static inline void showDimmer(TrophySetupDialogController *controller)
 {
 	if (!controller->m_dimmerShown)
-		SceCommonDialogMain_877BB562();
+		CommonDialogMain::ShowDimmer();
 }
 
 TrophySetupDialogController *TrophySetupDialogController::GetInstance()
@@ -41,7 +41,7 @@ TrophySetupDialogController *TrophySetupDialogController::GetInstance()
 int TrophySetupDialogController::Close(bool hideDimmer)
 {
 	if (hideDimmer && m_dimmerShown)
-		SceCommonDialogMain_FDED47DB();
+		CommonDialogMain::HideDimmer();
 	closeDialog(this);
 	m_state = TROPHY_SETUP_DIALOG_STATE_NONE;
 	return 0;
@@ -91,7 +91,7 @@ int TrophySetupDialogController::ShowProcessing()
 int TrophySetupDialogController::Hide()
 {
 	if (m_dimmerShown)
-		SceCommonDialogMain_FDED47DB();
+		CommonDialogMain::HideDimmer();
 	closeDialog(this);
 	m_state = TROPHY_SETUP_DIALOG_STATE_NONE;
 	return 0;

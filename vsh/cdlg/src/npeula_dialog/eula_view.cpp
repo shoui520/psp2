@@ -109,7 +109,7 @@ int EulaView::Open(Plugin *plugin)
 {
 	CommonDialogNpEulaParam *work;
 
-	work = (CommonDialogNpEulaParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_NPEULA);
+	work = (CommonDialogNpEulaParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_NPEULA);
 	if (work->option == NPEULA_MODE_NOTICE)
 		m_mode = 1;
 	else

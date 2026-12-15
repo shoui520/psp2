@@ -40,13 +40,13 @@ class PhotoReviewPluginApiScope {
 public:
 	PhotoReviewPluginApiScope(const char *name, int &ret) : m_ret(ret), m_name(name), m_work(NULL)
 	{
-		ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_PHOTOREVIEW);
+		ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_PHOTOREVIEW);
 		if (ret != SCE_OK)
 			return;
-		m_work = (CommonDialogPhotoReviewParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_PHOTOREVIEW);
+		m_work = (CommonDialogPhotoReviewParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_PHOTOREVIEW);
 		if (m_work == NULL) {
 			ret = PHOTOREVIEW_PLUGIN_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_PHOTOREVIEW);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_PHOTOREVIEW);
 			return;
 		}
 		sce_paf_strncpy(m_work->apiName, name, sizeof(m_work->apiName));
@@ -64,7 +64,7 @@ public:
 			ret = PHOTOREVIEW_PLUGIN_ERROR_API_NAME;
 		} else {
 			sce_paf_memset(m_work->apiName, 0, sizeof(m_work->apiName));
-			ret = SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_PHOTOREVIEW);
+			ret = CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_PHOTOREVIEW);
 			if (ret == SCE_OK)
 				return;
 		}
@@ -234,7 +234,7 @@ static void photoReviewDialogPluginStart(Plugin *plugin)
 	if (s_dialog != NULL)
 		s_dialog->Start(plugin);
 	common::MainThreadCallList::Register(OnUpdate, NULL);
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 static void photoReviewDialogPluginStop(Plugin *plugin)

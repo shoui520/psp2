@@ -150,12 +150,12 @@ void TwitterDialogBase::OnStart()
 {
 	m_pageMgr.OnStart();
 	common::MainThreadCallList::Register(OnUpdate, this);
-	if (SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_TWITTER) != 0)
+	if (CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_TWITTER) != 0)
 		return;
-	CommonDialogTwitterParam *work = SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_TWITTER);
+	CommonDialogTwitterParam *work = static_cast<CommonDialogTwitterParam *>(CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_TWITTER));
 
 	if (work == NULL) {
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TWITTER);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TWITTER);
 		return;
 	}
 	sce_paf_strncpy(work->apiName, "Start", sizeof(work->apiName));
@@ -202,7 +202,7 @@ void TwitterDialogBase::OnStart()
 
 	if (sce_paf_strncmp(work->apiName, "Start", sizeof(work->apiName)) == 0) {
 		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TWITTER);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TWITTER);
 	}
 }
 
@@ -214,12 +214,12 @@ __attribute__((noinline)) void TwitterDialogBase::OnStop()
 
 void TwitterDialogBase::FinishDialog(SceInt32 resultCode)
 {
-	if (SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_TWITTER) != 0)
+	if (CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_TWITTER) != 0)
 		return;
-	CommonDialogTwitterParam *work = SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_TWITTER);
+	CommonDialogTwitterParam *work = static_cast<CommonDialogTwitterParam *>(CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_TWITTER));
 
 	if (work == NULL) {
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TWITTER);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TWITTER);
 		return;
 	}
 	sce_paf_strncpy(work->apiName, "Term", sizeof(work->apiName));
@@ -245,7 +245,7 @@ void TwitterDialogBase::FinishDialog(SceInt32 resultCode)
 
 	if (sce_paf_strncmp(work->apiName, "Term", sizeof(work->apiName)) == 0) {
 		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TWITTER);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TWITTER);
 	}
 }
 
@@ -307,7 +307,7 @@ void TwitterDialogBase::OnUpdate(void *arg)
 {
 	TwitterDialogBase *self = (TwitterDialogBase *)arg;
 
-	if (SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_TWITTER) != 0) {
+	if (CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_TWITTER) != 0) {
 		self->m_errorDialog.Close();
 		self->m_waitDialog.Close();
 		common::MainThreadCallList::Unregister(OnUpdate, self);
@@ -316,10 +316,10 @@ void TwitterDialogBase::OnUpdate(void *arg)
 			SceCommonDialogMain_05EFC635(COMMON_DIALOG_TYPE_TWITTER);
 		return;
 	}
-	CommonDialogTwitterParam *work = SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_TWITTER);
+	CommonDialogTwitterParam *work = static_cast<CommonDialogTwitterParam *>(CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_TWITTER));
 
 	if (work == NULL) {
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TWITTER);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TWITTER);
 		self->m_errorDialog.Close();
 		self->m_waitDialog.Close();
 		common::MainThreadCallList::Unregister(OnUpdate, self);
@@ -383,7 +383,7 @@ void TwitterDialogBase::OnUpdate(void *arg)
 
 	if (sce_paf_strncmp(work->apiName, "OnUpdate", sizeof(work->apiName)) == 0) {
 		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TWITTER);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TWITTER);
 	}
 }
 

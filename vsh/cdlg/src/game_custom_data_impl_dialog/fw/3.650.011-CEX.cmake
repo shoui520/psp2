@@ -424,9 +424,9 @@ set(MODULE_IMPORT_FUNCS
 	sceAppMgrAppParamGetString
 	sceAppMgrAppDataMount
 	sceAppMgrGetStatusByName
-	SceCommonDialogMain_5739BC42
-	SceCommonDialogMain_B9D0E5A8
-	SceCommonDialogMain_DD2CAC30
+	_ZN16CommonDialogMain17UnlockSharedMutexE16CommonDialogType
+	_ZN16CommonDialogMain15LockSharedMutexE16CommonDialogType
+	_ZN16CommonDialogMain13GetWorkMemoryE16CommonDialogType
 	sceGxmSetFragmentTexture
 	sceGxmSetUniformDataF
 	sceGxmSetVertexStream
@@ -629,7 +629,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui8listview11ItemFactory4StopERNS2_9StopParamE
 	ScePafWidget_40347A42
 	_ZN3paf2ui8ListView13SetScrollTypeENS1_10ScrollTypeE
-	ScePafWidget_42C5A4D4
+	_ZN3paf2ui6Widget8SetModalEjj
 	_ZN3paf2ui8ListView9BlockSyncEv
 	ScePafWidget_44B22ACA
 	_ZN3paf2ui4Text18SetLayoutAttributeENS_5graph19TextLayoutAttributeEi
@@ -687,7 +687,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf2ui6Button8TypeNameEv
 	_ZNK3paf2ui6Widget8GetChildEi
 	_ZN3paf2ui7Handler19DeleteEventCallbackEiPFviPS1_PNS0_5EventEPvES5_
-	ScePafWidget_BDEF4D3F
+	_ZN3paf2ui10ScrollView13SetViewMarginERKNS_4math2v4E
 	_ZN3paf2ui8ListItem12GetCellIndexEv
 	_ZN3paf2ui8ListView10DeleteCellEiij
 	_ZN3paf2ui6Widget9SetAdjustEjjj

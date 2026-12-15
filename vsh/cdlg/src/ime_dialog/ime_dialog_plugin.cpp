@@ -38,13 +38,13 @@ class ImeDialogPluginApiScope {
 public:
 	ImeDialogPluginApiScope(const char *name, int &ret) : m_name(name), m_work(NULL)
 	{
-		ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_IME);
+		ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_IME);
 		if (ret != SCE_OK)
 			return;
-		m_work = (CommonDialogImeParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_IME);
+		m_work = (CommonDialogImeParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_IME);
 		if (m_work == NULL) {
 			ret = IME_DIALOG_PLUGIN_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_IME);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_IME);
 			return;
 		}
 		sce_paf_strncpy(m_work->apiName, name, sizeof(m_work->apiName));
@@ -58,7 +58,7 @@ public:
 			return;
 		if (sce_paf_strncmp(m_work->apiName, m_name, sizeof(m_work->apiName)) == 0) {
 			sce_paf_memset(m_work->apiName, 0, sizeof(m_work->apiName));
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_IME);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_IME);
 		}
 	}
 

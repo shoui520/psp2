@@ -38,13 +38,13 @@ class TrophySetupPluginApiScope {
 public:
 	TrophySetupPluginApiScope(const char *name, int &ret) : m_ret(ret), m_name(name), m_work(NULL)
 	{
-		ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_TROPHY_SETUP);
+		ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_TROPHY_SETUP);
 		if (ret != SCE_OK)
 			return;
-		m_work = (CommonDialogTrophySetupParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_TROPHY_SETUP);
+		m_work = (CommonDialogTrophySetupParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_TROPHY_SETUP);
 		if (m_work == NULL) {
 			ret = TROPHY_SETUP_PLUGIN_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TROPHY_SETUP);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TROPHY_SETUP);
 			return;
 		}
 		sceClibStrncpy(m_work->apiName, name, sizeof(m_work->apiName));
@@ -62,7 +62,7 @@ public:
 			ret = TROPHY_SETUP_PLUGIN_ERROR_API_NAME;
 		} else {
 			sceClibMemset(m_work->apiName, 0, sizeof(m_work->apiName));
-			ret = SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_TROPHY_SETUP);
+			ret = CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_TROPHY_SETUP);
 			if (ret == SCE_OK)
 				return;
 		}

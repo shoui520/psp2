@@ -50,8 +50,8 @@ static const char s_npEnvTable2[4][17] = {
 
 static void applyDialogBackground(const CommonDialogNetCheckParam *work, bool useAgeRestriction)
 {
-	SceCommonDialogMain_C62B845D();
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowInfobar();
+	CommonDialogMain::ShowDimmer();
 
 	math::v4 color(0.0f, 0.0f, 0.0f, 1.0f);
 	bool usePsnBg = false;
@@ -98,13 +98,13 @@ static bool isSupportedNpEnv(int tableId)
 static void netCheckOnUpdate(void *userArg)
 {
 	(void)userArg;
-	if (SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_NETCHECK) != 0)
+	if (CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_NETCHECK) != 0)
 		return;
 
 	CommonDialogNetCheckParam *work = (CommonDialogNetCheckParam *)
-		SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_NETCHECK);
+		CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_NETCHECK);
 	if (work == NULL) {
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NETCHECK);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NETCHECK);
 		return;
 	}
 
@@ -147,7 +147,7 @@ static void netCheckOnUpdate(void *userArg)
 
 	if (sce_paf_strncmp(work->apiName, "OnUpdate", sizeof(work->apiName)) == 0) {
 		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NETCHECK);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NETCHECK);
 	}
 }
 
@@ -159,7 +159,7 @@ static void netCheckPluginSetParam(Plugin::InitParam2 *param)
 static void netCheckPluginInit(Plugin *plugin)
 {
 	CommonDialogNetCheckParam *work = (CommonDialogNetCheckParam *)
-		SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_NETCHECK);
+		CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_NETCHECK);
 	if (work != NULL) {
 		SceNetCheckDialogMode mode = work->param.mode;
 		if (mode != SCE_NETCHECK_DIALOG_MODE_ADHOC_CONN &&
@@ -206,13 +206,13 @@ static void netCheckPluginInit(Plugin *plugin)
 static void netCheckPluginStart(Plugin *plugin)
 {
 	(void)plugin;
-	if (SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_NETCHECK) != 0)
+	if (CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_NETCHECK) != 0)
 		return;
 
 	CommonDialogNetCheckParam *work = (CommonDialogNetCheckParam *)
-		SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_NETCHECK);
+		CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_NETCHECK);
 	if (work == NULL) {
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NETCHECK);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NETCHECK);
 		return;
 	}
 
@@ -261,7 +261,7 @@ static void netCheckPluginStart(Plugin *plugin)
 
 	if (sce_paf_strncmp(work->apiName, "Start", sizeof(work->apiName)) == 0) {
 		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NETCHECK);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NETCHECK);
 	}
 }
 
@@ -275,15 +275,15 @@ static void netCheckPluginExit(Plugin *plugin)
 {
 	(void)plugin;
 	DestroySubsystems();
-	SceCommonDialogMain_FDED47DB();
+	CommonDialogMain::HideDimmer();
 
-	if (SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_NETCHECK) != 0)
+	if (CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_NETCHECK) != 0)
 		return;
 
 	CommonDialogNetCheckParam *work = (CommonDialogNetCheckParam *)
-		SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_NETCHECK);
+		CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_NETCHECK);
 	if (work == NULL) {
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NETCHECK);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NETCHECK);
 		return;
 	}
 
@@ -327,7 +327,7 @@ static void netCheckPluginExit(Plugin *plugin)
 
 	if (sce_paf_strncmp(work->apiName, "Exit", sizeof(work->apiName)) == 0) {
 		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NETCHECK);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NETCHECK);
 	}
 }
 

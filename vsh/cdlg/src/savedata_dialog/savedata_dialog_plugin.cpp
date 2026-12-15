@@ -60,14 +60,14 @@ public:
 	SaveDataDialogPluginApiScope(const char *apiName, SceInt32 &ret)
 		: m_apiName(apiName), m_work(NULL)
 	{
-		ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_SAVEDATA);
+		ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_SAVEDATA);
 		if (ret != SCE_OK)
 			return;
-		m_work = (CommonDialogSaveDataParam *)SceCommonDialogMain_DD2CAC30(
+		m_work = (CommonDialogSaveDataParam *)CommonDialogMain::GetWorkMemory(
 			COMMON_DIALOG_TYPE_SAVEDATA);
 		if (m_work == NULL) {
 			ret = SAVEDATA_DIALOG_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_SAVEDATA);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_SAVEDATA);
 			return;
 		}
 		sce_paf_strncpy(m_work->apiName, apiName, sizeof(m_work->apiName));
@@ -81,7 +81,7 @@ public:
 			return;
 		if (sce_paf_strncmp(m_work->apiName, m_apiName, sizeof(m_work->apiName)) == 0) {
 			sce_paf_memset(m_work->apiName, 0, sizeof(m_work->apiName));
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_SAVEDATA);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_SAVEDATA);
 		}
 	}
 
@@ -458,7 +458,7 @@ static void saveDataDialogPluginStart(Plugin *plugin)
 	queueConfig.reserved = NULL;
 	queueConfig.jobQueue = NULL;
 	PluginJobQueue::Initialize(&queueConfig);
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 static void saveDataDialogPluginStop(Plugin *plugin)

@@ -52,10 +52,10 @@ static void OnPluginStart(paf::Plugin *plugin)
 	sce_paf_memset(&paramCopy, 0, sizeof(paramCopy));
 	sce_paf_memset(&stateCopy, 0, sizeof(stateCopy));
 
-	SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_INVITATION);
+	CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_INVITATION);
 	CommonDialogInvitationParam *work =
 		static_cast<CommonDialogInvitationParam *>(
-			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_INVITATION));
+			CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_INVITATION));
 	sce_paf_strncpy(work->apiName, "getParams", sizeof(work->apiName) - 1);
 	work->apiName[sizeof(work->apiName) - 1] = '\0';
 	if (work != NULL) {
@@ -75,7 +75,7 @@ static void OnPluginStart(paf::Plugin *plugin)
 			       sizeof(stateCopy.savedBody));
 	}
 	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-	SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_INVITATION);
+	CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_INVITATION);
 
 	char component[32];
 	sce_paf_memset(component, 0, sizeof(component));
@@ -88,17 +88,17 @@ static void OnPluginStart(paf::Plugin *plugin)
 
 	if (s_app != NULL) {
 		if (s_app->Initialize(&stateCopy, &paramCopy, &commId) != 0) {
-			SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_INVITATION);
+			CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_INVITATION);
 			CommonDialogInvitationParam *resWork =
 				static_cast<CommonDialogInvitationParam *>(
-					SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_INVITATION));
+					CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_INVITATION));
 			sce_paf_strncpy(resWork->apiName, "setDialogResults",
 					sizeof(resWork->apiName) - 1);
 			resWork->apiName[sizeof(resWork->apiName) - 1] = '\0';
 			if (resWork != NULL)
 				s_app->WriteDialogResults(resWork);
 			sce_paf_memset(resWork->apiName, 0, sizeof(resWork->apiName));
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_INVITATION);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_INVITATION);
 			sceInvitationDialogAbort();
 		}
 	}
@@ -108,32 +108,32 @@ static void OnPluginStop(paf::Plugin *plugin)
 {
 	(void)plugin;
 
-	SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_INVITATION);
+	CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_INVITATION);
 	CommonDialogInvitationParam *work =
 		static_cast<CommonDialogInvitationParam *>(
-			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_INVITATION));
+			CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_INVITATION));
 	sce_paf_strncpy(work->apiName, "setDialogResults", sizeof(work->apiName) - 1);
 	work->apiName[sizeof(work->apiName) - 1] = '\0';
 	if (work != NULL && s_app != NULL)
 		s_app->WriteDialogResults(work);
 	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-	SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_INVITATION);
+	CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_INVITATION);
 }
 
 static void OnPluginExit(paf::Plugin *plugin)
 {
 	(void)plugin;
 
-	SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_INVITATION);
+	CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_INVITATION);
 	CommonDialogInvitationParam *work =
 		static_cast<CommonDialogInvitationParam *>(
-			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_INVITATION));
+			CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_INVITATION));
 	sce_paf_strncpy(work->apiName, "setSendData", sizeof(work->apiName) - 1);
 	work->apiName[sizeof(work->apiName) - 1] = '\0';
 	if (work != NULL && s_app != NULL)
 		s_app->WriteSendData(work);
 	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-	SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_INVITATION);
+	CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_INVITATION);
 
 	if (s_app != NULL) {
 		s_app->Terminate();

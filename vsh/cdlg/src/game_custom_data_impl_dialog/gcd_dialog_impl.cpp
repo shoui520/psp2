@@ -46,10 +46,10 @@ static void OnPluginStart(paf::Plugin *plugin)
 	sce_paf_memset(&paramCopy, 0, sizeof(paramCopy));
 	sce_paf_memset(&stateCopy, 0, sizeof(stateCopy));
 
-	SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
+	CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 	CommonDialogGameCustomDataParam *work =
 		static_cast<CommonDialogGameCustomDataParam *>(
-			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA));
+			CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA));
 	sce_paf_strncpy(work->apiName, "getParams", sizeof(work->apiName) - 1);
 	work->apiName[sizeof(work->apiName) - 1] = '\0';
 	if (work != NULL) {
@@ -66,7 +66,7 @@ static void OnPluginStart(paf::Plugin *plugin)
 		stateCopy.reservedPad = 0;
 	}
 	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-	SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
+	CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 
 	char component[32];
 	sce_paf_memset(component, 0, sizeof(component));
@@ -79,17 +79,17 @@ static void OnPluginStart(paf::Plugin *plugin)
 
 	if (s_app != NULL) {
 		if (s_app->Initialize(&stateCopy, &paramCopy, &commId) != 0) {
-			SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
+			CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 			CommonDialogGameCustomDataParam *resWork =
 				static_cast<CommonDialogGameCustomDataParam *>(
-					SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA));
+					CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA));
 			sce_paf_strncpy(resWork->apiName, "setDialogResults",
 					sizeof(resWork->apiName) - 1);
 			resWork->apiName[sizeof(resWork->apiName) - 1] = '\0';
 			if (resWork != NULL)
 				s_app->WriteDialogResults(resWork);
 			sce_paf_memset(resWork->apiName, 0, sizeof(resWork->apiName));
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 			sceGameCustomDataDialogAbort();
 		}
 	}
@@ -99,32 +99,32 @@ static void OnPluginStop(paf::Plugin *plugin)
 {
 	(void)plugin;
 
-	SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
+	CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 	CommonDialogGameCustomDataParam *work =
 		static_cast<CommonDialogGameCustomDataParam *>(
-			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA));
+			CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA));
 	sce_paf_strncpy(work->apiName, "setDialogResults", sizeof(work->apiName) - 1);
 	work->apiName[sizeof(work->apiName) - 1] = '\0';
 	if (work != NULL && s_app != NULL)
 		s_app->WriteDialogResults(work);
 	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-	SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
+	CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 }
 
 static void OnPluginExit(paf::Plugin *plugin)
 {
 	(void)plugin;
 
-	SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
+	CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 	CommonDialogGameCustomDataParam *work =
 		static_cast<CommonDialogGameCustomDataParam *>(
-			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA));
+			CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA));
 	sce_paf_strncpy(work->apiName, "setSendData", sizeof(work->apiName) - 1);
 	work->apiName[sizeof(work->apiName) - 1] = '\0';
 	if (work != NULL && s_app != NULL)
 		s_app->WriteSendData(work);
 	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-	SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
+	CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 
 	paf::string launchUri;
 	if (s_app != NULL) {

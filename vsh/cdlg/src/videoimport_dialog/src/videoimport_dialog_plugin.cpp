@@ -121,14 +121,14 @@ public:
 		  m_apiName(apiName),
 		  m_work(NULL)
 	{
-		err = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_VIDEOIMPORT);
+		err = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_VIDEOIMPORT);
 		if (err != SCE_OK)
 			return;
 		m_work = (CommonDialogVideoImportParam *)
-			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_VIDEOIMPORT);
+			CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_VIDEOIMPORT);
 		if (m_work == NULL) {
 			err = VIDEOIMPORT_DIALOG_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_VIDEOIMPORT);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_VIDEOIMPORT);
 			return;
 		}
 		sce_paf_strncpy(m_work->apiName, apiName, sizeof(m_work->apiName));
@@ -145,7 +145,7 @@ public:
 			ret = VIDEOIMPORT_DIALOG_ERROR_API_NAME;
 		} else {
 			sce_paf_memset(m_work->apiName, 0, sizeof(m_work->apiName));
-			ret = SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_VIDEOIMPORT);
+			ret = CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_VIDEOIMPORT);
 			if (ret == SCE_OK)
 				return;
 		}
@@ -294,7 +294,7 @@ static void videoImportPluginStart(Plugin *plugin)
 	SceInt32 processType = (SceInt32)plugin->GetArg("process_type", NULL);
 	if (processType == 0) {
 		common::MainThreadCallList::Register(OnUpdate, NULL);
-		SceCommonDialogMain_877BB562();
+		CommonDialogMain::ShowDimmer();
 	}
 }
 

@@ -128,7 +128,7 @@ set(MODULE_IMPORT_FUNCS
 	SceCommonGuiDialog_BC311DC0
 	SceCommonDialogMain_05EFC635
 	SceCommonDialogMain_75F10F83
-	SceCommonDialogMain_DD2CAC30
+	_ZN16CommonDialogMain13GetWorkMemoryE16CommonDialogType
 	sce_paf_malloc
 	ScePafStdc__ZdlPv
 	__cxa_pure_virtual
@@ -148,7 +148,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf4http11Transaction16GetContentLengthERy
 	_ZN3paf4http11Transaction6GetURLERNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE
 	_ZN3paf12MallocBuffer8AllocateEj
-	ScePafMisc_2984E347
+	_ZN3paf4http6ClientC1ERKNS1_11CreateParamE
 	_ZN3paf6Module12SetInterfaceEiPv
 	_ZN3paf4http11TransactionC1ERNS0_6ClientE
 	_ZN3paf4http6ClientD1Ev

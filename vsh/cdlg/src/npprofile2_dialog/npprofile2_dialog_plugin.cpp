@@ -4435,10 +4435,10 @@ __attribute__((noinline))
 static SceInt32 LockWorkMemory(CommonDialogNpProfileParam **outWork, const char *apiName, int line)
 {
 	(void)line;
-	SceInt32 ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_NPPROFILE2);
+	SceInt32 ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_NPPROFILE2);
 	if (ret >= 0) {
 		CommonDialogNpProfileParam *work = static_cast<CommonDialogNpProfileParam *>(
-			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_NPPROFILE2));
+			CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_NPPROFILE2));
 		if (work == NULL) {
 			ret = kErrDialogLockFail;
 		} else {
@@ -4447,7 +4447,7 @@ static SceInt32 LockWorkMemory(CommonDialogNpProfileParam **outWork, const char 
 			*outWork = work;
 		}
 		if (ret < 0)
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NPPROFILE2);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NPPROFILE2);
 	}
 	return ret;
 }
@@ -4460,7 +4460,7 @@ static SceInt32 UnlockWorkMemory(CommonDialogNpProfileParam *work, const char *a
 	if (sce_paf_strncmp(work->apiName, apiName, sizeof(work->apiName)) != 0)
 		return kErrDialogUnlockFail;
 	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-	return SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NPPROFILE2);
+	return CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NPPROFILE2);
 }
 
 /* 0x8100050e */

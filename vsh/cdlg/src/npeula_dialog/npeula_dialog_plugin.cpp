@@ -158,7 +158,7 @@ void EulaDialog::Init(Plugin *plugin)
 	CommonDialogNpEulaParam *work;
 
 	m_plugin = plugin;
-	work = (CommonDialogNpEulaParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_NPEULA);
+	work = (CommonDialogNpEulaParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_NPEULA);
 	m_npCommId = work->npCommId;
 	m_version = work->version;
 	m_option = work->option != 0;
@@ -307,7 +307,7 @@ void EulaDialog::Finish(SceInt32 result, SceInt32 errorCode)
 {
 	CommonDialogNpEulaParam *work;
 
-	work = (CommonDialogNpEulaParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_NPEULA);
+	work = (CommonDialogNpEulaParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_NPEULA);
 	work->result = result;
 	work->errorCode = errorCode;
 	work->resultVersion = m_resultVersion;

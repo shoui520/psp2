@@ -139,11 +139,11 @@ set(MODULE_IMPORT_FUNCS
 	SceCommonGuiDialog_BC311DC0
 	SceCommonGuiDialog_CCFCD9A6
 	SceCommonDialogMain_05EFC635
-	SceCommonDialogMain_5739BC42
+	_ZN16CommonDialogMain17UnlockSharedMutexE16CommonDialogType
 	SceCommonDialogMain_75F10F83
-	SceCommonDialogMain_877BB562
-	SceCommonDialogMain_B9D0E5A8
-	SceCommonDialogMain_DD2CAC30
+	_ZN16CommonDialogMain10ShowDimmerEv
+	_ZN16CommonDialogMain15LockSharedMutexE16CommonDialogType
+	_ZN16CommonDialogMain13GetWorkMemoryE16CommonDialogType
 	sce_paf_wcschr
 	sce_paf_strchr
 	ScePafStdc__ZdlPv

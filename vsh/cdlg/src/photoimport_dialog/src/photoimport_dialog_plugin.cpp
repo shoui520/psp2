@@ -138,14 +138,14 @@ public:
 		  m_apiName(apiName),
 		  m_work(NULL)
 	{
-		err = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_PHOTOIMPORT);
+		err = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_PHOTOIMPORT);
 		if (err != SCE_OK)
 			return;
 		m_work = (CommonDialogPhotoImportParam *)
-			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_PHOTOIMPORT);
+			CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_PHOTOIMPORT);
 		if (m_work == NULL) {
 			err = PHOTOIMPORT_DIALOG_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_PHOTOIMPORT);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_PHOTOIMPORT);
 			return;
 		}
 		sce_paf_strncpy(m_work->apiName, apiName, sizeof(m_work->apiName));
@@ -162,7 +162,7 @@ public:
 			ret = PHOTOIMPORT_DIALOG_ERROR_API_NAME;
 		} else {
 			sce_paf_memset(m_work->apiName, 0, sizeof(m_work->apiName));
-			ret = SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_PHOTOIMPORT);
+			ret = CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_PHOTOIMPORT);
 			if (ret == SCE_OK)
 				return;
 		}
@@ -298,7 +298,7 @@ static void photoImportPluginStart(Plugin *plugin)
 	SceInt32 processType = (SceInt32)plugin->GetArg("process_type", NULL);
 	if (processType == 0) {
 		common::MainThreadCallList::Register(OnUpdate, NULL);
-		SceCommonDialogMain_877BB562();
+		CommonDialogMain::ShowDimmer();
 	}
 }
 

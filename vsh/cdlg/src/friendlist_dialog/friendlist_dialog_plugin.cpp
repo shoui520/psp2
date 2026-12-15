@@ -109,14 +109,14 @@ public:
 		: m_work(NULL),
 		  m_apiName(apiName)
 	{
-		err = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_FRIENDLIST);
+		err = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_FRIENDLIST);
 		if (err != SCE_OK)
 			return;
 		m_work = (CommonDialogFriendListParam *)
-			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_FRIENDLIST);
+			CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_FRIENDLIST);
 		if (m_work == NULL) {
 			err = -1;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_FRIENDLIST);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_FRIENDLIST);
 			return;
 		}
 		sce_paf_strncpy(m_work->apiName, apiName, sizeof(m_work->apiName));
@@ -130,7 +130,7 @@ public:
 			return;
 		if (sce_paf_strncmp(m_work->apiName, m_apiName, sizeof(m_work->apiName)) == 0) {
 			sce_paf_memset(m_work->apiName, 0, sizeof(m_work->apiName));
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_FRIENDLIST);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_FRIENDLIST);
 		}
 	}
 

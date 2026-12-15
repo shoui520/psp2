@@ -21,9 +21,7 @@
 #include "../tw_login_dialog/tw_lx.h"
 #include "../tw_login_dialog/tw_lx_oauth.h"
 #include "../tw_login_dialog/tw_dialog_common.h"
-
-/* Common dialog slot index for Twitter dialog */
-#define COMMON_DIALOG_TYPE_TWITTER	20
+#include "../cdlg_main/common_dialog_main.h"
 
 /* Twitter dialog modes and page IDs */
 #define TWITTER_MODE_TWEET		1
@@ -148,12 +146,6 @@ enum TweetJobId {
 
 /* External imports shared across Twitter dialog TUs */
 extern "C" {
-int SceCommonDialogMain_05EFC635(int dialogType);
-int SceCommonDialogMain_5739BC42(int dialogType);
-int SceCommonDialogMain_75F10F83(int dialogType);
-int SceCommonDialogMain_B9D0E5A8(int dialogType);
-CommonDialogTwitterParam *SceCommonDialogMain_DD2CAC30(int dialogType);
-
 SceInt32 sceNpManagerGetChatRestrictionFlag(SceInt32 *flag);
 SceInt32 sceAppMgrAppParamGetString(SceUID pid, SceInt32 param, char *str, SceSize len);
 SceInt32 sceKernelGetModelForCDialog(void);

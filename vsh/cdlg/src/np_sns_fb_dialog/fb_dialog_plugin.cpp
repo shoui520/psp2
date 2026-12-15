@@ -149,9 +149,9 @@ static void OnUpdate(void *userdata)
 	CommonDialogNpSnsFacebookParam *work = NULL;
 
 	(void)userdata;
-	ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_NP_SNS_FB);
+	ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_NP_SNS_FB);
 	if (ret == 0) {
-		work = (CommonDialogNpSnsFacebookParam *)SceCommonDialogMain_DD2CAC30(
+		work = (CommonDialogNpSnsFacebookParam *)CommonDialogMain::GetWorkMemory(
 			COMMON_DIALOG_TYPE_NP_SNS_FB);
 		if (work != NULL) {
 			sce_paf_strncpy(work->apiName, "OnUpdate", sizeof(work->apiName));
@@ -165,7 +165,7 @@ static void OnUpdate(void *userdata)
 			}
 		} else {
 			ret = FB_DIALOG_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NP_SNS_FB);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NP_SNS_FB);
 		}
 	}
 	if (ret < 0) {
@@ -175,7 +175,7 @@ static void OnUpdate(void *userdata)
 	}
 	if (work != NULL && sce_paf_strncmp(work->apiName, "OnUpdate", sizeof(work->apiName)) == 0) {
 		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NP_SNS_FB);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NP_SNS_FB);
 	}
 }
 
@@ -219,9 +219,9 @@ static void FbDialogPluginExit(Plugin *plugin)
 static void OnReturnPlugin(SceInt32 result, SceInt32 internalResult,
 			   const SceNpSnsFacebookLongAccessTokenResult *token)
 {
-	if (SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_NP_SNS_FB) == 0) {
+	if (CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_NP_SNS_FB) == 0) {
 		CommonDialogNpSnsFacebookParam *work =
-			(CommonDialogNpSnsFacebookParam *)SceCommonDialogMain_DD2CAC30(
+			(CommonDialogNpSnsFacebookParam *)CommonDialogMain::GetWorkMemory(
 				COMMON_DIALOG_TYPE_NP_SNS_FB);
 
 		if (work != NULL) {
@@ -229,12 +229,12 @@ static void OnReturnPlugin(SceInt32 result, SceInt32 internalResult,
 			work->apiName[sizeof(work->apiName) - 1] = '\0';
 			SetDialogResult(work, result, internalResult, token);
 		} else {
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NP_SNS_FB);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NP_SNS_FB);
 		}
 		if (work != NULL &&
 		    sce_paf_strncmp(work->apiName, "OnReturnPlugin", sizeof(work->apiName)) == 0) {
 			sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NP_SNS_FB);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NP_SNS_FB);
 		}
 	}
 	Plugin::UnloadAsync("fb_dialog_plugin", OnUnloadFbDialogPlugin, 0);
@@ -248,9 +248,9 @@ static void OnLoadFbDialogPlugin(Plugin *plugin)
 	SceInt32 startMode = 0;
 
 	sce_paf_memset(&startParam, 0, sizeof(startParam));
-	ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_NP_SNS_FB);
+	ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_NP_SNS_FB);
 	if (ret == 0) {
-		work = (CommonDialogNpSnsFacebookParam *)SceCommonDialogMain_DD2CAC30(
+		work = (CommonDialogNpSnsFacebookParam *)CommonDialogMain::GetWorkMemory(
 			COMMON_DIALOG_TYPE_NP_SNS_FB);
 		if (work != NULL) {
 			sce_paf_strncpy(work->apiName, "OnLoadFbDialogPlugin",
@@ -258,7 +258,7 @@ static void OnLoadFbDialogPlugin(Plugin *plugin)
 			work->apiName[sizeof(work->apiName) - 1] = '\0';
 		} else {
 			ret = FB_DIALOG_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NP_SNS_FB);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NP_SNS_FB);
 		}
 	}
 	if (ret == 0) {
@@ -336,7 +336,7 @@ static void OnLoadFbDialogPlugin(Plugin *plugin)
 	if (work != NULL &&
 	    sce_paf_strncmp(work->apiName, "OnLoadFbDialogPlugin", sizeof(work->apiName)) == 0) {
 		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NP_SNS_FB);
+		CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_NP_SNS_FB);
 	}
 }
 

@@ -285,7 +285,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZNK3paf9Framework15GetCommonStringERKNS_7IDParamE
 	_ZN3paf9Framework8InstanceEv
 	_ZN3paf2ui11Environment9ShowFocusEi
-	ScePafWidget_B4A4660B
+	_ZN3paf2ui11Environment11EnableFocusEbib
 	_ZNK3paf2ui6Widget8GetChildEi
 	_ZN3paf2ui11Environment9HideFocusEi
 	sceRegMgrGetKeyInt

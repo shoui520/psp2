@@ -582,13 +582,17 @@ int SceCommonDialogMain_05EFC635(int dialogType)
 	return SCE_OK;
 }
 
-__attribute__((noinline)) void *SceCommonDialogMain_DD2CAC30(int dialogType)
+namespace CommonDialogMain {
+
+__attribute__((noinline)) void *GetWorkMemory(CommonDialogType dialogType)
 {
 	int i = findSlot(dialogType);
 
 	if (i < 0)
 		return NULL;
 	return g_work->slot[i].workMemory;
+}
+
 }
 
 bool SceCommonDialogMain_75F10F83(int dialogType)
@@ -600,7 +604,9 @@ bool SceCommonDialogMain_75F10F83(int dialogType)
 	return g_work->slot[i].paramReady;
 }
 
-Plugin *SceCommonDialogMain_2E153774(int dialogType)
+namespace CommonDialogMain {
+
+Plugin *GetPlugin(CommonDialogType dialogType)
 {
 	int i = findSlot(dialogType);
 
@@ -609,7 +615,7 @@ Plugin *SceCommonDialogMain_2E153774(int dialogType)
 	return g_work->slot[i].plugin;
 }
 
-int SceCommonDialogMain_B9D0E5A8(int dialogType)
+int LockSharedMutex(CommonDialogType dialogType)
 {
 	int i = findSlot(dialogType);
 	int ret;
@@ -623,7 +629,7 @@ int SceCommonDialogMain_B9D0E5A8(int dialogType)
 	return ret;
 }
 
-int SceCommonDialogMain_36DF1E1B(int dialogType)
+int TryLockSharedMutex(CommonDialogType dialogType)
 {
 	int i = findSlot(dialogType);
 	int ret;
@@ -639,7 +645,7 @@ int SceCommonDialogMain_36DF1E1B(int dialogType)
 	return ret;
 }
 
-int SceCommonDialogMain_5739BC42(int dialogType)
+int UnlockSharedMutex(CommonDialogType dialogType)
 {
 	int i = findSlot(dialogType);
 	int ret;
@@ -651,6 +657,8 @@ int SceCommonDialogMain_5739BC42(int dialogType)
 		return COMMON_DIALOG_ERROR_LOCK_NOT_OWNED;
 	CDLG_ASSERT(ret == SCE_OK);
 	return ret;
+}
+
 }
 
 int SceCommonDialogMain_68330971(int dialogType, int userData)
@@ -672,23 +680,25 @@ int SceCommonDialogMain_E33EFFA5(int dialogType)
 	return g_work->slot[i].userData;
 }
 
-__attribute__((noinline)) int SceCommonDialogMain_1DE9E1A7(char *path, SceSize size, const char *name,
-						      int option)
+namespace CommonDialogMain {
+
+__attribute__((noinline)) int GetResourceFilePath(char *path, SceSize size, const char *name,
+						  bool option)
 {
 	sceSblQafMgrIsAllowRemoteSysmoduleLoad();
 	sceClibSnprintf(path, size, "vs0:data/external/cdlg/%s", name);
 	return SCE_OK;
 }
 
-__attribute__((noinline)) int SceCommonDialogMain_C224F846(char *path, SceSize size, const char *name,
-						      int option)
+__attribute__((noinline)) int GetModuleFilePath(char *path, SceSize size, const char *name,
+						bool option)
 {
 	sceSblQafMgrIsAllowRemoteSysmoduleLoad();
 	sceClibSnprintf(path, size, "vs0:sys/external/%s", name);
 	return SCE_OK;
 }
 
-__attribute__((noinline)) int SceCommonDialogMain_60E5D4E7(void)
+__attribute__((noinline)) int GetSystemLocale(void)
 {
 	int language;
 	int ret;
@@ -698,17 +708,17 @@ __attribute__((noinline)) int SceCommonDialogMain_60E5D4E7(void)
 	return getLocale(language);
 }
 
-__attribute__((noinline)) void SceCommonDialogMain_877BB562(void)
+__attribute__((noinline)) void ShowDimmer(void)
 {
 	thread::CallQueue::main_thread_callqueue.Enqueue("SceCommonDialogMain", showDimmer, NULL);
 }
 
-void SceCommonDialogMain_FDED47DB(void)
+void HideDimmer(void)
 {
 	thread::CallQueue::main_thread_callqueue.Enqueue("SceCommonDialogMain", hideDimmer, NULL);
 }
 
-void SceCommonDialogMain_C62B845D(void)
+void ShowInfobar(void)
 {
 	SceAppMgrAppStatus status;
 	int ret;
@@ -723,6 +733,8 @@ void SceCommonDialogMain_C62B845D(void)
 		ret = sceAppMgrSetInfobarStateForCommonDialog(1, 0, 0);
 		CDLG_ASSERT_RESULT(ret);
 	}
+}
+
 }
 
 /* an empty function, and below g_work a global that points to it; nothing reads either (the
@@ -757,8 +769,8 @@ void msgSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "msg_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_msg.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "msg_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_msg.suprx", true);
 	param->init.name = "msg_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -777,8 +789,8 @@ void savedataSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "savedata_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_savedata.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "savedata_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_savedata.suprx", true);
 	param->init.name = "savedata_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -797,8 +809,8 @@ void netcheckSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "netcheck_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_netcheck.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "netcheck_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_netcheck.suprx", true);
 	param->init.name = "NetCheckDialog";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -820,8 +832,8 @@ void imeSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "ime_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_ime.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "ime_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_ime.suprx", true);
 	param->init.name = "ime_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -846,8 +858,8 @@ void npMessageSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "np_message_dialog_impl_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_np_message.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "np_message_dialog_impl_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_np_message.suprx", true);
 	param->init.name = "np_message_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -855,7 +867,7 @@ void npMessageSetPluginParam(CommonDialogPluginParam *param)
 	param->extraCount = 32;
 	param->extraSize = 0x300000;
 	param->init.private_heap_size = 0;
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 void friendlistSetFrameworkParam(Framework::InitParam *param)
@@ -870,15 +882,15 @@ void friendlistSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "friendlist_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_friendlist.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "friendlist_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_friendlist.suprx", true);
 	param->init.name = "friendlist_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
 	param->init.private_heap_size = 0;
 	param->extraCount = 32;
 	param->extraSize = 0x20000;
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 void friendlistTerm(void *arg)
@@ -898,9 +910,9 @@ void photoImportSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "photoimport_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_photoimport.suprx", 1);
-	dialogParam = (const CommonDialogPhotoImportParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_PHOTOIMPORT);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "photoimport_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_photoimport.suprx", true);
+	dialogParam = (const CommonDialogPhotoImportParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_PHOTOIMPORT);
 	param->init.name = "photoimport_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -912,7 +924,7 @@ void npProfile2SetFrameworkParam(Framework::InitParam *param)
 {
 	sce_paf_printf_dummy();
 	param->allow_button_control = true;
-	param->locale = SceCommonDialogMain_60E5D4E7();
+	param->locale = CommonDialogMain::GetSystemLocale();
 	param->surface_pool_size = 0x160000;
 	param->text_surface_pool_size = 0x50000;
 }
@@ -921,7 +933,7 @@ void npProfile2SetPluginParam(CommonDialogPluginParam *param)
 {
 	char modulePath[128];
 
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_npprofile2.suprx", 1);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_npprofile2.suprx", true);
 	param->init.name = "npprofile2_dialog_plugin";
 	param->init.module_file = modulePath;
 	param->init.private_heap_size = 0;
@@ -944,8 +956,8 @@ void trophySetupSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "np_trophy_setup_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_np_trophy_setup.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "np_trophy_setup_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_np_trophy_setup.suprx", true);
 	param->init.name = "trophysetup_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -970,9 +982,9 @@ void photoReviewSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "photoreview_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_photoreview.suprx", 1);
-	dialogParam = (const CommonDialogPhotoReviewParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_PHOTOREVIEW);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "photoreview_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_photoreview.suprx", true);
+	dialogParam = (const CommonDialogPhotoReviewParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_PHOTOREVIEW);
 	param->init.name = "photoreview_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -992,8 +1004,8 @@ void checkoutSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "store_checkout_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_checkout.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "store_checkout_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_checkout.suprx", true);
 	param->init.name = "store_checkout_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -1015,15 +1027,15 @@ void cameraImportSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "cameraimport_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_cameraimport.suprx", 1);
-	dialogParam = (const CommonDialogCameraImportParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_CAMERAIMPORT);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "cameraimport_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_cameraimport.suprx", true);
+	dialogParam = (const CommonDialogCameraImportParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_CAMERAIMPORT);
 	param->init.name = "cameraimport_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
 	param->init.private_heap_size = 0x100000;
 	param->init.draw_priority = dialogParam->drawPriority;
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 void compatSetFrameworkParam(Framework::InitParam *param)
@@ -1038,14 +1050,14 @@ void compatSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "compat_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_compat.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "compat_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_compat.suprx", true);
 	param->init.name = "compat_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
 	param->init.private_heap_size = 0;
 	param->init.option = 20;
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 void compatTerm(void *arg)
@@ -1062,14 +1074,14 @@ void npSnsFbSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "np_sns_fb_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_np_sns_fb.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "np_sns_fb_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_np_sns_fb.suprx", true);
 	param->init.name = "np_sns_fb_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
 	param->extraCount = 32;
 	param->extraSize = 0x300000;
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 void npEulaSetFrameworkParam(Framework::InitParam *param)
@@ -1084,15 +1096,15 @@ void npEulaSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "npeula_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_npeula.suprx", 1);
-	dialogParam = (const CommonDialogNpEulaParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_NPEULA);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "npeula_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_npeula.suprx", true);
+	dialogParam = (const CommonDialogNpEulaParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_NPEULA);
 	param->init.name = "npeula_dialog";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
 	param->init.private_heap_size = 0;
 	param->init.draw_priority = dialogParam->drawPriority;
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 void crossControllerSetFrameworkParam(Framework::InitParam *param)
@@ -1105,14 +1117,14 @@ void crossControllerSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "cross_controller_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_cross_controller.suprx", 1);
-	dialogParam = (const CommonDialogCrossControllerParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_CROSS_CONTROLLER);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "cross_controller_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_cross_controller.suprx", true);
+	dialogParam = (const CommonDialogCrossControllerParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_CROSS_CONTROLLER);
 	param->init.name = "cross_controller_dialog";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
 	param->init.draw_priority = dialogParam->drawPriority;
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 void crossControllerTerm(void *arg)
@@ -1130,8 +1142,8 @@ void twLoginSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "tw_login_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_tw_login.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "tw_login_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_tw_login.suprx", true);
 	param->init.name = "tw_login_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -1152,8 +1164,8 @@ void twitterSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "twitter_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_twitter.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "twitter_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_twitter.suprx", true);
 	param->init.name = "twitter_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -1172,8 +1184,8 @@ void nearSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "near_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_near.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "near_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_near.suprx", true);
 	param->init.name = "near_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -1194,9 +1206,9 @@ void videoImportSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "videoimport_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_videoimport.suprx", 1);
-	dialogParam = (const CommonDialogVideoImportParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_VIDEOIMPORT);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "videoimport_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_videoimport.suprx", true);
+	dialogParam = (const CommonDialogVideoImportParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_VIDEOIMPORT);
 	param->init.name = "videoimport_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -1217,9 +1229,9 @@ void calendarReviewSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "calendar_review_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_calendar_review.suprx", 1);
-	dialogParam = (const CommonDialogCalendarReviewParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_CALENDAR_REVIEW);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "calendar_review_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_calendar_review.suprx", true);
+	dialogParam = (const CommonDialogCalendarReviewParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_CALENDAR_REVIEW);
 	param->init.name = "calendar_review_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -1238,7 +1250,7 @@ void friendlist2SetPluginParam(CommonDialogPluginParam *param)
 {
 	char modulePath[128];
 
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_friendlist2.suprx", 1);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_friendlist2.suprx", true);
 	param->init.name = "friendlist2_dialog_plugin";
 	param->init.module_file = modulePath;
 	param->init.private_heap_size = 0;
@@ -1261,14 +1273,14 @@ void companionSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "companion_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_companion.suprx", 1);
-	dialogParam = (const CommonDialogCompanionParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_COMPANION);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "companion_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_companion.suprx", true);
+	dialogParam = (const CommonDialogCompanionParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_COMPANION);
 	param->init.name = "companion_dialog";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
 	param->init.draw_priority = dialogParam->drawPriority;
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 void gameCustomDataSetFrameworkParam(Framework::InitParam *param)
@@ -1288,8 +1300,8 @@ void gameCustomDataSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "game_custom_data_dialog_impl_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_game_custom_data.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "game_custom_data_dialog_impl_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_game_custom_data.suprx", true);
 	param->init.name = "game_custom_data_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -1297,7 +1309,7 @@ void gameCustomDataSetPluginParam(CommonDialogPluginParam *param)
 	param->extraCount = 32;
 	param->extraSize = 0x300000;
 	param->init.private_heap_size = 0;
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 void invitationSetFrameworkParam(Framework::InitParam *param)
@@ -1317,8 +1329,8 @@ void invitationSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "invitation_dialog_impl_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_invitation.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "invitation_dialog_impl_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_invitation.suprx", true);
 	param->init.name = "invitation_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
@@ -1326,7 +1338,7 @@ void invitationSetPluginParam(CommonDialogPluginParam *param)
 	param->extraCount = 32;
 	param->extraSize = 0x300000;
 	param->init.private_heap_size = 0;
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 void pocketStationSetFrameworkParam(Framework::InitParam *param)
@@ -1341,14 +1353,14 @@ void pocketStationSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "pocketstation_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_pocketstation.suprx", 1);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "pocketstation_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_pocketstation.suprx", true);
 	param->init.name = "pocketstation_dialog_plugin";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
 	param->init.private_heap_size = 0;
 	param->init.option = 20;
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 void pocketStationTerm(void *arg)
@@ -1366,14 +1378,14 @@ void remoteOskSetPluginParam(CommonDialogPluginParam *param)
 	char resourcePath[128];
 	char modulePath[128];
 
-	SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath), "remote_osk_dialog_plugin.rco", 1);
-	SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath), "libcdlg_remote_osk.suprx", 1);
-	dialogParam = (const CommonDialogRemoteOskParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_REMOTE_OSK);
+	CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath), "remote_osk_dialog_plugin.rco", true);
+	CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath), "libcdlg_remote_osk.suprx", true);
+	dialogParam = (const CommonDialogRemoteOskParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_REMOTE_OSK);
 	param->init.name = "remote_osk_dialog";
 	param->init.resource_file = resourcePath;
 	param->init.module_file = modulePath;
 	param->init.draw_priority = dialogParam->drawPriority;
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 const CommonDialogModuleInfo s_moduleInfoTable[] = {

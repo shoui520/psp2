@@ -217,8 +217,8 @@ class InvitationDialogWork {
 public:
 	InvitationDialogWork(const char *function)
 	{
-		SceCommonDialogMain_B9D0E5A8(PLUGIN_DIALOG_TYPE);
-		m_work = (PluginWorkParam *)SceCommonDialogMain_DD2CAC30(PLUGIN_DIALOG_TYPE);
+		CommonDialogMain::LockSharedMutex(PLUGIN_DIALOG_TYPE);
+		m_work = (PluginWorkParam *)CommonDialogMain::GetWorkMemory(PLUGIN_DIALOG_TYPE);
 		plugin_strncpy(m_work->apiName, function, sizeof(m_work->apiName) - 1);
 		m_work->apiName[sizeof(m_work->apiName) - 1] = '\0';
 	}
@@ -226,7 +226,7 @@ public:
 	~InvitationDialogWork()
 	{
 		plugin_memset(m_work->apiName, 0, sizeof(m_work->apiName));
-		SceCommonDialogMain_5739BC42(PLUGIN_DIALOG_TYPE);
+		CommonDialogMain::UnlockSharedMutex(PLUGIN_DIALOG_TYPE);
 	}
 
 	PluginWorkParam *m_work;
@@ -847,11 +847,11 @@ void InvitationDialogThread::EntryFunction()
 			Request(INVITATION_DIALOG_REQUEST_IMPL);
 			continue;
 		case INVITATION_DIALOG_REQUEST_IMPL: {
-			if (SceCommonDialogMain_1DE9E1A7(resourcePath, sizeof(resourcePath),
-							 PLUGIN_IMPL_RESOURCE, 1) < 0)
+			if (CommonDialogMain::GetResourceFilePath(resourcePath, sizeof(resourcePath),
+							 PLUGIN_IMPL_RESOURCE, true) < 0)
 				break;
-			if (SceCommonDialogMain_C224F846(modulePath, sizeof(modulePath),
-							 PLUGIN_IMPL_MODULE, 1) < 0)
+			if (CommonDialogMain::GetModuleFilePath(modulePath, sizeof(modulePath),
+							 PLUGIN_IMPL_MODULE, true) < 0)
 				break;
 			Plugin::InitParam init;
 

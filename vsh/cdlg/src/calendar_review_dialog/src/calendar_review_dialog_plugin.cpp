@@ -34,14 +34,14 @@ public:
 	CalendarReviewPluginApiScope(const char *name, int &ret)
 		: m_ret(ret), m_name(name), m_work(NULL)
 	{
-		ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_CALENDAR_REVIEW);
+		ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_CALENDAR_REVIEW);
 		if (ret != SCE_OK)
 			return;
-		m_work = (CommonDialogCalendarReviewParam *)SceCommonDialogMain_DD2CAC30(
+		m_work = (CommonDialogCalendarReviewParam *)CommonDialogMain::GetWorkMemory(
 			COMMON_DIALOG_TYPE_CALENDAR_REVIEW);
 		if (m_work == NULL) {
 			ret = CALENDAR_REVIEW_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_CALENDAR_REVIEW);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_CALENDAR_REVIEW);
 			return;
 		}
 		sce_paf_strncpy(m_work->apiName, name, sizeof(m_work->apiName));
@@ -59,7 +59,7 @@ public:
 			ret = CALENDAR_REVIEW_ERROR_API_NAME;
 		} else {
 			sce_paf_memset(m_work->apiName, 0, sizeof(m_work->apiName));
-			ret = SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_CALENDAR_REVIEW);
+			ret = CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_CALENDAR_REVIEW);
 			if (ret == SCE_OK)
 				return;
 		}
@@ -227,7 +227,7 @@ static void calendarReviewDialogPluginStart(Plugin *plugin)
 	if (s_dialog != NULL)
 		s_dialog->Start(plugin);
 	common::MainThreadCallList::Register(OnUpdate, NULL);
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 static void calendarReviewDialogPluginStop(Plugin *plugin)

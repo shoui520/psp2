@@ -402,7 +402,7 @@ set(MODULE_IMPORT_FUNCS
 	_ZN3paf9LocalFile11GetFileSizeEPKc
 	_ZN3paf12MallocBuffer8AllocateEj
 	_ZN3paf3UrlD1Ev
-	ScePafMisc_2984E347
+	_ZN3paf4http6ClientC1ERKNS1_11CreateParamE
 	_ZN3paf5image5Image11ConvertModeE9ImageModeNS0_20ImageConvertModeTypeE
 	_ZN3paf8datetime8DateTimeD1Ev
 	_ZN3paf3Dir5CloseEv

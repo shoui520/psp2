@@ -40,13 +40,13 @@ class MsgDialogPluginApiScope {
 public:
 	MsgDialogPluginApiScope(const char *name, int &ret) : m_name(name), m_work(NULL)
 	{
-		ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_MSG);
+		ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_MSG);
 		if (ret != SCE_OK)
 			return;
-		m_work = (CommonDialogMsgParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_MSG);
+		m_work = (CommonDialogMsgParam *)CommonDialogMain::GetWorkMemory(COMMON_DIALOG_TYPE_MSG);
 		if (m_work == NULL) {
 			ret = MSG_DIALOG_PLUGIN_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_MSG);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_MSG);
 			return;
 		}
 		sce_paf_strncpy(m_work->apiName, name, sizeof(m_work->apiName));
@@ -60,7 +60,7 @@ public:
 			return;
 		if (sce_paf_strncmp(m_work->apiName, m_name, sizeof(m_work->apiName)) == 0) {
 			sce_paf_memset(m_work->apiName, 0, sizeof(m_work->apiName));
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_MSG);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_MSG);
 		}
 	}
 
@@ -334,7 +334,7 @@ static void msgDialogPluginInit(Plugin *plugin)
 static void msgDialogPluginStart(Plugin *plugin)
 {
 	common::MainThreadCallList::Register(OnUpdate, NULL);
-	SceCommonDialogMain_877BB562();
+	CommonDialogMain::ShowDimmer();
 }
 
 static void msgDialogPluginStop(Plugin *plugin)

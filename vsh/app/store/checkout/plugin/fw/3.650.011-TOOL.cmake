@@ -45,8 +45,8 @@ set(MODULE_IMPORT_FUNCS
 	sceKernelGetSystemSwVersion
 	SceCommonDialogMain_05EFC635
 	SceCommonDialogMain_75F10F83
-	SceCommonDialogMain_877BB562
-	SceCommonDialogMain_DD2CAC30
+	_ZN16CommonDialogMain10ShowDimmerEv
+	_ZN16CommonDialogMain13GetWorkMemoryE16CommonDialogType
 	ScePafStdc__ZdlPv
 	sce_paf_memcpy
 	sce_paf_strcmp

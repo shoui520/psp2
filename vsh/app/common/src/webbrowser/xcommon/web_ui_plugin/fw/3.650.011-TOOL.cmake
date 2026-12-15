@@ -499,7 +499,7 @@ set(MODULE_IMPORT_FUNCS
 	scePafWidgetSetFontSize
 	_ZN3paf2ui8listview11ItemFactory4StopERNS2_9StopParamE
 	_ZN3paf2ui3Box18SetChildrenAdjustYENS1_14ChildrenAdjustEf
-	ScePafWidget_42C5A4D4
+	_ZN3paf2ui6Widget8SetModalEjj
 	_ZN3paf2ui8ListView9BlockSyncEv
 	ScePafWidget_44B22ACA
 	ScePafWidget_4588699E

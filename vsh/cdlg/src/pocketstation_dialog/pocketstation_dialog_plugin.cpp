@@ -42,14 +42,14 @@ public:
 	PocketStationPluginApiScope(const char *apiName, SceInt32 &ret)
 		: m_apiName(apiName), m_work(NULL)
 	{
-		ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_POCKETSTATION);
+		ret = CommonDialogMain::LockSharedMutex(COMMON_DIALOG_TYPE_POCKETSTATION);
 		if (ret != SCE_OK)
 			return;
-		m_work = (CommonDialogPocketStationParam *)SceCommonDialogMain_DD2CAC30(
+		m_work = (CommonDialogPocketStationParam *)CommonDialogMain::GetWorkMemory(
 			COMMON_DIALOG_TYPE_POCKETSTATION);
 		if (m_work == NULL) {
 			ret = POCKETSTATION_DIALOG_ERROR_NO_WORK_MEMORY;
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_POCKETSTATION);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_POCKETSTATION);
 			return;
 		}
 		sce_paf_strncpy(m_work->apiName, apiName, sizeof(m_work->apiName));
@@ -63,7 +63,7 @@ public:
 			return;
 		if (sce_paf_strncmp(m_work->apiName, m_apiName, sizeof(m_work->apiName)) == 0) {
 			sce_paf_memset(m_work->apiName, 0, sizeof(m_work->apiName));
-			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_POCKETSTATION);
+			CommonDialogMain::UnlockSharedMutex(COMMON_DIALOG_TYPE_POCKETSTATION);
 		}
 	}
 
