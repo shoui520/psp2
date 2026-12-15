@@ -19,6 +19,8 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	gaikai-player.c
 	player.cpp
+	AvcDecoderVita.cpp
+	AudioOutVita.cpp
 	FileUtil.cpp
 	heap.cpp
 	network.cpp
@@ -62,8 +64,8 @@ target_link_options(${PSP2_TARGET} PRIVATE
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/sys/internal/usermode/src")
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/error.c PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-Tp")
-set_source_files_properties(player.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
-set_property(SOURCE player.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${PSP2_SRC}/contrib/cjson-70984d4;$ENV{PSP2_SDK}/target/include")
+set_source_files_properties(player.cpp AvcDecoderVita.cpp AudioOutVita.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
+set_property(SOURCE player.cpp AvcDecoderVita.cpp AudioOutVita.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${PSP2_SRC}/contrib/cjson-70984d4;$ENV{PSP2_SDK}/target/include")
 set_source_files_properties(heap.cpp PROPERTIES COMPILE_OPTIONS "-fno-rtti;-fno-exceptions")
 set_source_files_properties(
 	gaikai-utils/src/ByteOrder.cpp
@@ -260,6 +262,16 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_Z25gk_user_malloc_stats_fastPSt19malloc_managed_size
 	-Wl,--undefined=_Z26gk_user_malloc_usable_sizePv
 	-Wl,--undefined=_Z23gk_realloc_for_memalignPvj
+	-Wl,--undefined=_Z10avcdecInitiii
+	-Wl,--undefined=_Z10avcdecTermv
+	-Wl,--undefined=_Z18avcdecSetupPictureP14AvcDecodeFrame
+	-Wl,--undefined=_Z14avcdecDecodeAuPvji
+	-Wl,--undefined=_Z22avcdecDecodeGetPictureP14AvcDecodeFramei
+	-Wl,--undefined=_Z14avcdecLogErrorPKci
+	-Wl,--undefined=_Z16videodecLogErrorPKci
+	-Wl,--undefined=_Z12audioOutInitii
+	-Wl,--undefined=_Z13audioOutWritePcj
+	-Wl,--undefined=_Z12audioOutTermv
 	-Wl,--undefined=galois_logtable_multiply
 	-Wl,--undefined=galois_logtable_divide
 	-Wl,--undefined=galois_ilog
