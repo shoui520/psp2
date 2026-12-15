@@ -7,7 +7,6 @@ static const LdTlsDescRegionInfo tlsRegion = {
 };
 const LdTlsDescRegionInfo *_sceLdTlsModuleInfo = &tlsRegion;
 
-STUB(gaikai_player_051973D3)
 STUB(gaikai_player_078F7CD2)
 STUB(gaikai_player_0DF5624D)
 STUB(gaikai_player_0E746D31)

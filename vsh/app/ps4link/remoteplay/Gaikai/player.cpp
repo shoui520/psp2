@@ -1,9 +1,21 @@
 #include "gaikai-player.h"
 
+static unsigned char enabledFlags;
+
+static void EnableFlag(unsigned char bit)
+{
+	enabledFlags |= 1U << bit;
+}
+
 extern "C" {
 
 bool gaikai_player_2520A7EF;
 bool gaikai_player_733A06B7;
+
+void gaikai_player_051973D3(unsigned char bit)
+{
+	EnableFlag(bit);
+}
 
 bool gaikai_player_9F3DD0E3(unsigned char flags)
 {
