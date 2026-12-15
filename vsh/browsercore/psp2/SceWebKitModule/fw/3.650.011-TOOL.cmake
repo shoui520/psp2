@@ -37,12 +37,12 @@ set(MODULE_IMPORT_FUNCS
 	cairo_surface_destroy
 	ubrk_preceding
 	ScePsp2Compat_sqlite3_column_name16
-	ScePsp2Compat_0E94C27E
+	_ZN4Manx14NetworkProfile16setCookieEnabledEb
 	cairo_get_miter_limit
 	ubrk_isBoundary
-	ScePsp2Compat_0F4C8C7F
+	_ZN4Manx14NetworkProfile8isOnLineEv
 	ScePsp2Compat_sqlite3_extended_result_codes
-	ScePsp2Compat_101DD872
+	_ZN4Manx9X509chain5getAtEi
 	ScePsp2Compat_FT_Open_Face
 	freescrachpadpath
 	unorm_normalize
@@ -50,13 +50,13 @@ set(MODULE_IMPORT_FUNCS
 	png_process_data_pause
 	cairo_get_operator
 	ScePsp2Compat_FT_Select_Charmap
-	ScePsp2Compat_14492354
+	_ZN4Manx14NetworkProfile10initializeEv
 	ucol_getStrength
 	cairo_fill_preserve
 	_ZN4Manx6Locale11getLanguageEv
 	ScePsp2Compat_FT_MulFix
 	u_strToLower
-	ScePsp2Compat_15F2F1F4
+	_ZN4Manx14NetworkProfile14mountUploadDirEv
 	u_isprint
 	cairo_rectangle
 	png_set_expand
@@ -71,9 +71,9 @@ set(MODULE_IMPORT_FUNCS
 	ucsdet_open
 	cairo_matrix_init_scale
 	cairo_glyph_path
-	ScePsp2Compat_1FCCE6B6
+	_ZN4Manx14NetworkProfile9ipAddressEb
 	utext_close
-	ScePsp2Compat_201981A4
+	_ZN4Manx11WebSecurity10convertURLEbPKcPciPiRb
 	cairo_pop_group_to_source
 	cairo_paint
 	cairo_pattern_set_matrix
@@ -108,12 +108,12 @@ set(MODULE_IMPORT_FUNCS
 	unlink
 	jpeg_resync_to_restart
 	cairo_set_source
-	ScePsp2Compat_340BCE5D
+	_ZN4Manx9WorkQueue6createEPKc
 	ucnv_setFallback
 	u_getIntPropertyValue
 	inflateEnd
 	_ZN4Manx10FontStream4sizeEPv
-	ScePsp2Compat_36EB2B7A
+	_ZN4Manx11DNSPrefetch8finalizeEv
 	cairo_font_face_set_user_data
 	ucnv_close
 	cairo_set_miter_limit
@@ -128,13 +128,13 @@ set(MODULE_IMPORT_FUNCS
 	xmlSwitchEncoding
 	ScePsp2Compat_sqlite3_prepare16_v2
 	cairo_mask_surface
-	ScePsp2Compat_3CCDEB72
+	_ZN4Manx21ResourceRequestLogger11isLoggerUrlEPKc
 	cairo_image_surface_get_stride
 	u_charType
 	cairo_stroke_extents
 	cairo_image_surface_get_data
 	cairo_image_surface_create_for_data
-	ScePsp2Compat_408157D3
+	_ZN4Manx16getGenericFamilyEPKwj
 	pthread_setspecific
 	ubrk_open
 	curl_easy_send
@@ -142,7 +142,7 @@ set(MODULE_IMPORT_FUNCS
 	ScePsp2Compat_42712DBB
 	cairo_surface_write_to_png_stream
 	pthread_mutex_trylock
-	ScePsp2Compat_438772B7
+	_ZN4Manx11WebSecurity30getBlockedPageOnFilterProxyURLEv
 	u_isalnum
 	ScePsp2Compat_FT_Done_Face
 	ScePsp2Compat_sqlite3_column_type
@@ -153,7 +153,7 @@ set(MODULE_IMPORT_FUNCS
 	ubrk_current
 	UCNV_FROM_U_CALLBACK_SUBSTITUTE
 	pthread_cond_wait
-	ScePsp2Compat_49AB36FF
+	sfmt19937_genrand_buffer
 	close
 	cairo_surface_reference
 	jpeg_save_markers
@@ -168,7 +168,7 @@ set(MODULE_IMPORT_FUNCS
 	curl_multi_setopt
 	getenv
 	cairo_scaled_font_reference
-	ScePsp2Compat_501B0C2C
+	_ZN4Manx21ResourceRequestLogger13startIfEnableEPv
 	bind
 	ScePsp2Compat_sqlite3_bind_parameter_count
 	ScePsp2Compat_sqlite3_open16
@@ -182,23 +182,23 @@ set(MODULE_IMPORT_FUNCS
 	ScePsp2Compat_sqlite3_bind_text16
 	xmlStrndup
 	u_charDirection
-	ScePsp2Compat_5403B076
+	_ZN4Manx6CookieD1Ev
 	usearch_setText
 	cairo_rotate
 	cairo_region_union_rectangle
-	ScePsp2Compat_54E92110
+	malloc_current_inuse_size
 	pthread_cond_signal
 	opendir
 	cairo_pattern_set_extend
 	ScePsp2Compat_sqlite3_column_decltype16
 	ScePsp2Compat_sqlite3_column_blob
-	ScePsp2Compat_56AEA165
+	_ZN4Manx6Screen5widthEv
 	ScePsp2Compat_sqlite3_finalize
 	jpeg_read_scanlines
 	cairo_font_options_set_hint_metrics
 	ScePsp2Compat_583B7DF7
 	cairo_in_stroke
-	ScePsp2Compat_58C0A5C2
+	_ZN4Manx11WebSecurity26isBlockedPageOnFilterProxyElll
 	cairo_matrix_init_identity
 	u_strToUpper
 	cairo_pattern_destroy
@@ -216,9 +216,9 @@ set(MODULE_IMPORT_FUNCS
 	png_set_progressive_read_fn
 	uset_contains
 	ucnv_getName
-	ScePsp2Compat_60D5DC3D
+	_ZN4Manx11DNSPrefetch10initializeEv
 	closedir
-	ScePsp2Compat_6163181E
+	_ZN4Manx12getFontScaleEPKwj
 	ucnv_setSubstChars
 	uset_addRange
 	ScePsp2Compat_sqlite3_get_autocommit
@@ -231,7 +231,7 @@ set(MODULE_IMPORT_FUNCS
 	xmlGetPredefinedEntity
 	lseek
 	gettimeofday
-	ScePsp2Compat_692EB79D
+	_ZN4Manx14NetworkProfile11netCtlCheckEv
 	cairo_user_to_device_distance
 	cairo_ft_font_face_create_for_ft_face
 	uloc_addLikelySubtags
@@ -249,15 +249,15 @@ set(MODULE_IMPORT_FUNCS
 	cairo_set_source_rgb
 	recv
 	u_foldCase
-	ScePsp2Compat_723DC560
-	ScePsp2Compat_72ACDBD0
+	_ZN4Manx14NetworkProfile16unMountUploadDirEv
+	_ZN4Manx11MediaPlayer6createEPNS_17MediaPlayerClientE
 	ucol_getLocaleByType
 	jpeg_calc_output_dimensions
 	cairo_set_source_surface
 	cairo_get_target
 	ScePsp2Compat_73DDFB32
 	cairo_set_fill_rule
-	ScePsp2Compat_757E1F83
+	_ZN4Manx8X509cinf8notAfterEv
 	cairo_get_current_point
 	cairo_show_glyphs
 	ScePsp2Compat_FT_New_Memory_Face
@@ -268,13 +268,13 @@ set(MODULE_IMPORT_FUNCS
 	png_get_tRNS
 	curl_share_init
 	cairo_close_path
-	ScePsp2Compat_7A8B4089
+	_ZN4Manx21ResourceRequestLogger9AdminPageC1EPKc
 	ScePsp2Compat_sqlite3_value_double
-	ScePsp2Compat_7BF6982C
+	sfmt19937_init_by_array
 	ucol_strcoll
-	ScePsp2Compat_7CDAD06D
-	ScePsp2Compat_7D92D628
-	ScePsp2Compat_7DAB2E59
+	_ZNK4Manx6Cookie8httpOnlyEv
+	_ZN4Manx6Screen15availableHeightEv
+	_ZN4Manx3Ssl9sslctxfunEPvS1_
 	rmdir
 	pthread_once
 	cairo_status
@@ -284,15 +284,15 @@ set(MODULE_IMPORT_FUNCS
 	pthread_kill
 	cairo_arc
 	cairo_ft_font_face_set_synthesize
-	ScePsp2Compat_804CBD30
-	ScePsp2Compat_80F226CF
+	_ZN4Manx8X509cinf9notBeforeEv
+	_ZN4Manx3Ssl10SslContextC2Ev
 	png_get_valid
 	FT_Init_FreeType
 	curl_slist_free_all
 	ScePsp2Compat_sqlite3_busy_handler
 	cairo_get_fill_rule
 	dirname
-	ScePsp2Compat_838F87D8
+	_ZN4Manx8X509cinf15serialNumberStrEPPc
 	png_destroy_read_struct
 	png_error
 	pthread_getattr_np
@@ -314,7 +314,7 @@ set(MODULE_IMPORT_FUNCS
 	cairo_region_create_rectangle
 	pthread_detach
 	jpeg_finish_decompress
-	ScePsp2Compat_8EA8CEE6
+	malloc_max_inuse_size
 	cairo_paint_with_alpha
 	cairo_translate
 	cairo_push_group
@@ -322,14 +322,14 @@ set(MODULE_IMPORT_FUNCS
 	cairo_get_source
 	ScePsp2Compat_sqlite3_bind_int64
 	ScePsp2Compat_sqlite3_close
-	ScePsp2Compat_91CFA4F0
+	pthread_getstack_np
 	cairo_set_operator
-	ScePsp2Compat_91E639A0
+	_ZN4Manx8X509cinf7subjectEv
 	_ZN4Manx8Memblock8allocateEjjb
 	getpid
 	ScePsp2Compat_sqlite3_step
 	curl_global_init
-	ScePsp2Compat_92D8F469
+	_ZN4Manx3Ssl8finalizeEv
 	u_charMirror
 	ucnv_getCanonicalName
 	ucsdet_close
@@ -343,9 +343,9 @@ set(MODULE_IMPORT_FUNCS
 	ubrk_getRuleStatus
 	pthread_mutex_unlock
 	ScePsp2Compat_FT_Get_Char_Index
-	ScePsp2Compat_9BF4B45D
+	_ZN4Manx21ResourceRequestLogger9AdminPage4htmlEv
 	png_create_read_struct
-	ScePsp2Compat_9D865FA3
+	_ZN4Manx21ResourceRequestLogger9AdminPage4sizeEv
 	ScePsp2Compat_9D907EF8
 	readdir_r
 	u_ispunct
@@ -354,14 +354,14 @@ set(MODULE_IMPORT_FUNCS
 	cairo_font_options_set_hint_style
 	ucnv_getStandardName
 	cairo_destroy
-	ScePsp2Compat_A150300C
+	_ZN4Manx6Screen14availableWidthEv
 	cairo_create
 	cairo_scaled_font_extents
-	ScePsp2Compat_A1B3570E
+	_ZN4Manx11MediaPlayer12supportsTypeEPKcS2_
 	cairo_user_to_device
 	sched_yield
 	ScePsp2Compat_sqlite3_errmsg
-	ScePsp2Compat_A39F7F61
+	_ZN4Manx11WebSecurity22isBlockPageResourceURLEPKc
 	cairo_font_options_destroy
 	ScePsp2Compat_sqlite3_column_bytes16
 	cairo_matrix_multiply
@@ -376,20 +376,20 @@ set(MODULE_IMPORT_FUNCS
 	xmlByteConsumed
 	ucol_close
 	cairo_ft_scaled_font_lock_face
-	ScePsp2Compat_A9D6A715
+	_ZN4Manx11DNSPrefetch20addDNSResolveRequestEPKcPFvvE
 	ubrk_first
 	cairo_font_options_set_antialias
 	cairo_reference
 	curl_multi_timeout
 	ucnv_setToUCallBack
-	ScePsp2Compat_ABED0B9F
+	_ZN4Manx3Ssl10SslContextD2Ev
 	ucsdet_detectAll
 	cairo_pattern_set_filter
-	ScePsp2Compat_ADC70F62
+	_ZN4Manx11WebSecurity15activatedStatusEv
 	ScePsp2Compat_sqlite3_column_int64
 	curl_easy_init
 	cairo_get_dash_count
-	ScePsp2Compat_AFEE1BCF
+	_ZN4Manx27monotonicallyIncreasingTimeEv
 	cairo_clip_extents
 	uset_close
 	ucnv_countAliases
@@ -407,15 +407,15 @@ set(MODULE_IMPORT_FUNCS
 	xmlRegisterInputCallbacks
 	png_get_interlace_type
 	_ZN4Manx10FontStream7destroyEPv
-	ScePsp2Compat_B6EAD7BF
+	_ZN4Manx14NetworkProfile8finalizeEv
 	xmlCtxtGetLastError
 	ScePsp2Compat_B6FDA7D1
-	ScePsp2Compat_B77D9329
+	_ZN4Manx7RunLoop3runEv
 	pthread_attr_destroy
 	uset_openPattern
 	pthread_cond_broadcast
 	ubrk_setText
-	ScePsp2Compat_BB24F7A4
+	_ZN4Manx14NetworkProfile12proxyEnabledEv
 	ubrk_previous
 	inflateInit2_
 	ucol_setAttribute
@@ -441,12 +441,12 @@ set(MODULE_IMPORT_FUNCS
 	_ZN4Manx14NetworkProfile13cookieEnabledEv
 	pthread_equal
 	cairo_get_dash
-	ScePsp2Compat_C88EF069
+	_ZN4Manx17getBaselineOffsetEPKwj
 	mkdir
 	_ZN4Manx18getDefaultFontPathEv
 	ucsdet_enableInputFilter
 	pthread_attr_getstack
-	ScePsp2Compat_CD642342
+	_ZN4Manx14NetworkProfile22setOnLineStateCallbackEPFvbE
 	pthread_cond_init_sce
 	cairo_image_surface_get_height
 	pthread_cond_destroy
@@ -455,8 +455,8 @@ set(MODULE_IMPORT_FUNCS
 	ScePsp2Compat_sqlite3_reset
 	shutdown
 	_ZN4Manx11getFontPathEPKwj
-	ScePsp2Compat_D2CC8E3D
-	ScePsp2Compat_D2D472A4
+	_ZN4Manx7RunLoop7currentEv
+	_ZN4Manx9X509chainD1Ev
 	ScePsp2Compat_sqlite3_interrupt
 	uset_addAll
 	UCNV_TO_U_CALLBACK_SUBSTITUTE
@@ -467,20 +467,20 @@ set(MODULE_IMPORT_FUNCS
 	cairo_set_dash
 	makescrachpadpath
 	curl_easy_reset
-	ScePsp2Compat_DA1CC003
+	_ZN4Manx3Ssl21sslctxfunForWebSocketEPvS1_
 	curl_easy_perform
 	png_get_image_width
-	ScePsp2Compat_DB1042F8
+	_ZN4Manx3Ssl10initializeEv
 	cairo_save
 	udat_close
 	ScePsp2Compat_sqlite3_expired
 	deflate
 	_ZN4Manx7RunLoop4initEv
 	pthread_attr_setname_sce
-	ScePsp2Compat_DFBC6A44
+	_ZN4Manx8X509cinf15convertTime64_tEPNS_4DateE
 	curl_easy_strerror
-	ScePsp2Compat_E0CAF974
-	ScePsp2Compat_E0D800D1
+	_ZNK4Manx6Cookie14netscapeCookieEv
+	_ZN4Manx6Screen6heightEv
 	ScePsp2Compat_sqlite3_value_type
 	ScePsp2Compat_sqlite3_column_double
 	_ZN4Manx11getFontNameEPKwjPKcRNS_17FontSynthesisHintE
@@ -495,8 +495,8 @@ set(MODULE_IMPORT_FUNCS
 	png_create_info_struct
 	ucsdet_setText
 	scrachpadmatch
-	ScePsp2Compat_E8F61AA1
-	ScePsp2Compat_E961736D
+	_ZN4Manx8X509name7onelineEPcj
+	_ZN4Manx11WebSecurity17isUnblockedDomainEPKc
 	png_set_gamma
 	usearch_setPattern
 	ScePsp2Compat_FT_Reference_Face
@@ -512,11 +512,11 @@ set(MODULE_IMPORT_FUNCS
 	cairo_set_antialias
 	ScePsp2Compat_sqlite3_errcode
 	cairo_scaled_font_text_extents
-	ScePsp2Compat_F03D07D9
+	_ZN4Manx11WebSecurity15filterReturnURLEPKcS2_S2_PciPiRb
 	jpeg_std_error
 	jpeg_input_complete
 	ubrk_setUText
-	ScePsp2Compat_F189A9B0
+	_ZN4Manx21ResourceRequestLogger9AdminPageD1Ev
 	jpeg_has_multiple_scans
 	cairo_set_line_width
 	pa_pop_marker
@@ -531,17 +531,17 @@ set(MODULE_IMPORT_FUNCS
 	curl_multi_cleanup
 	cairo_region_create
 	write
-	ScePsp2Compat_FB2FA593
+	_ZN4Manx9X509chainC1EPKS0_
 	xmlCtxtUseOptions
 	pthread_mutexattr_settype
 	png_set_gray_to_rgb
-	ScePsp2Compat_FBD91FB9
-	ScePsp2Compat_FCD8087F
+	_ZN4Manx6Cookie6createEPKcS2_S2_
+	_ZN4Manx7RunLoop4pollEv
 	cairo_transform
 	socket
 	cairo_ft_scaled_font_unlock_face
 	cairo_scaled_font_create
-	ScePsp2Compat_FE7B70D6
+	_ZN4Manx8X509cinf6issuerEv
 	xmlGetDocEntity
 	cairo_has_current_point
 	cairo_line_to
@@ -658,7 +658,7 @@ set(MODULE_IMPORT_FUNCS
 set(MODULE_IMPORT_VARS
 	xmlMalloc
 	xmlFree
-	ScePsp2Compat_E687DB64
+	_ZN4Manx3Ssl10SslContext21postNotifyOriginFrameE
 	__stack_chk_guard
 	_ZSt7nothrow
 	_Stderr
