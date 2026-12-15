@@ -52,7 +52,11 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_stop
 	-Wl,--undefined=getargc
 	-Wl,--undefined=getargv
+	-Wl,--undefined=_ZN11near_common12AppDataMount15ReleaseInstanceEv
 )
+# Keep near_common::existsFile out-of-line in isFormatting() like Sony
+set_source_files_properties(../near_common/near_common_ext.cpp PROPERTIES
+	COMPILE_OPTIONS -Xautoinlinesize=16)
 set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x100000;PAF_PRX_LOADER_KEEP_UNLOAD"
 )

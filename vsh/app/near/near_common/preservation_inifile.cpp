@@ -936,6 +936,7 @@ int PreservationIniFile::loadLocked(int *outValidFiles, bool *outRecreated, int 
 }
 
 /* 0x810060ec */
+__attribute__((noinline))
 int PreservationIniFile::Load(int *outValidFiles, bool *outRecreated, int *outMissingKeys)
 {
 	m_mutex.Lock();

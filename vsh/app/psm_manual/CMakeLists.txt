@@ -19,7 +19,15 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/vsh/paf"
 	"${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src")
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections -Wl,--defsym=sceProcessParam=__sce_process_param)
+target_link_options(${PSP2_TARGET} PRIVATE
+	-Wl,--gc-sections
+	-Wl,--defsym=sceProcessParam=__sce_process_param
+	-Wl,--undefined=_Z24pafPrxLoaderUnloadModulejjPvjPi
+	-Wl,--undefined=_stop
+	-Wl,--undefined=getargc
+	-Wl,--undefined=getargv
+	-Wl,--undefined=screenShotForwardOff
+	-Wl,--undefined=screenShotForwardOn)
 # Keep paf::map::operator[] out-of-line in main() to match Sony's inlining
 set_source_files_properties(psm_manual.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0)
 set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES

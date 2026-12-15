@@ -13,7 +13,15 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/vsh/paf/include" "${PSP2_SRC}/vsh/paf")
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections -Wl,--defsym=sceProcessParam=__sce_process_param)
+target_link_options(${PSP2_TARGET} PRIVATE
+	-Wl,--gc-sections
+	-Wl,--defsym=sceProcessParam=__sce_process_param
+	-Wl,--undefined=_Z24pafPrxLoaderUnloadModulejjPvjPi
+	-Wl,--undefined=_stop
+	-Wl,--undefined=getargc
+	-Wl,--undefined=getargv
+	-Wl,--undefined=screenShotForwardOff
+	-Wl,--undefined=screenShotForwardOn)
 set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS "SCE_CRT0_SDK_VERSION=0x03650011;exit=sce_paf_private_exit")
 set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROPERTIES

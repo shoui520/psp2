@@ -24,7 +24,16 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/vsh/lowlayer/src/ipmi"
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections -Wl,--defsym=sceProcessParam=__sce_process_param)
+target_link_options(${PSP2_TARGET} PRIVATE
+	-Wl,--gc-sections
+	-Wl,--defsym=sceProcessParam=__sce_process_param
+	-Wl,--undefined=_Z24pafPrxLoaderUnloadModulejjPvjPi
+	-Wl,--undefined=_stop
+	-Wl,--undefined=getargc
+	-Wl,--undefined=getargv)
+# Keep ConvertDxt1Job::getMpoImageOffset out-of-line in Run() like Sony
+set_source_files_properties(convert_dxt1_job.cpp PROPERTIES
+	COMPILE_OPTIONS -Xautoinlinesize=30)
 set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0xA80000;PAF_PRX_LOADER_KEEP_UNLOAD"
 )
