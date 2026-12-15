@@ -4,6 +4,7 @@ string(REPLACE "/" "_" PSP2_TARGET "${m}")
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	gaikai-player.c
 	player.cpp
+	network.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_prx.c
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED SCE_CRT0_LIBC_TLS)

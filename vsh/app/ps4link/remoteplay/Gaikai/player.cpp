@@ -11,6 +11,28 @@ extern "C" {
 
 bool gaikai_player_2520A7EF;
 bool gaikai_player_733A06B7;
+bool gaikai_player_063C751F;
+BindPorts gaikai_player_6FF5F99C;
+
+unsigned int playerHeapSize = 12 * 1024 * 1024;
+unsigned int threadAffinityMask = 0x70000;
+bool nongameApp;
+
+bool gaikai_player_3AA2CB50(const RemotePlayInitParam *param)
+{
+	if (!gaikai_player_733A06B7) {
+		gaikai_player_063C751F = false;
+		if (param) {
+			playerHeapSize = param->useHeapSize ? param->heapSize : playerHeapSize;
+			threadAffinityMask = param->useAffinityMask ? param->affinityMask : threadAffinityMask;
+			nongameApp = param->nongameApp;
+			SetBindPort(param->bindPort);
+			gaikai_player_6FF5F99C = param->ports;
+		}
+		gaikai_player_733A06B7 = true;
+	}
+	return gaikai_player_733A06B7;
+}
 
 void gaikai_player_051973D3(unsigned char bit)
 {

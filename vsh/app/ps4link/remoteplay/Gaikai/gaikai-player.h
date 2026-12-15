@@ -5,6 +5,25 @@ struct PlayerImpl;
 struct PlayerListener;
 struct PlayerListenerAdapter;
 struct cJSON;
+struct BindPorts {
+	unsigned short streamBindPort;
+	unsigned short senkushaBindPort;
+};
+
+struct RemotePlayInitParam {
+	unsigned int heapSize;
+	unsigned int affinityMask;
+	unsigned short bindPort;
+	BindPorts ports;
+	unsigned char flags;
+	bool nongameApp;
+	unsigned char reserved;
+	bool useHeapSize;
+	bool useAffinityMask;
+};
+
+void SetBindPort(unsigned short port);
+
 
 class GaikaiPlayer {
 public:
