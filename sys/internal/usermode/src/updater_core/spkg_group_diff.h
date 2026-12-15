@@ -69,7 +69,11 @@ private:
 	int allocateImageMemBlock(void);
 	int setupMemoryFs(void);
 	int parseManifestSerialNumber(void);
+#ifdef UPDATER_CORE_EXPAND_ERROR_TABLES
+	__attribute__((noinline)) int extractManifest(SceUID pupFd);
+#else
 	int extractManifest(SceUID pupFd);
+#endif
 
 	char *m_manifestBuffer;
 	SpkgEntry m_manifestSpkg;

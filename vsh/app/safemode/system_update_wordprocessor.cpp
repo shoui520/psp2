@@ -338,7 +338,11 @@ int WordProcessor::endElement(void *userData, const char *name, int length)
 	if (tagName == "str") {
 		if (m_inStr && m_text != "##SKIP##" && m_text.length() != 0) {
 			paf::common::EncodedString conv;
+#ifdef WORDPROCESSOR_USE_CSTR_ENCODED_STRING
+			ScePafMisc_09BAD2FF(&conv, m_text, paf::common::EncodedString::Encoding_Utf8);
+#else
 			ScePafMisc_069F8E86(&conv, m_text, paf::common::EncodedString::Encoding_Utf8);
+#endif
 			const wchar_t *ws = ScePafMisc_53948F03(&conv);
 			paf::wstring wide;
 			if (ws != NULL)
@@ -347,7 +351,11 @@ int WordProcessor::endElement(void *userData, const char *name, int length)
 				m_listener->onWordParsed(0, wide);
 			else if (m_strKind == 1)
 				m_listener->onWordParsed(1, wide);
+#ifdef WORDPROCESSOR_USE_CSTR_ENCODED_STRING
+			ScePafMisc_B45A7521(&conv);
+#else
 			ScePafMisc_4B6BCFAF(reinterpret_cast<paf::common::SjisString *>(&conv));
+#endif
 		}
 		m_inStr = false;
 		m_text.assign(NULL, 0);

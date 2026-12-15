@@ -19,6 +19,12 @@ SystemUpdateJob::SystemUpdateJob(SystemUpdateListener *listener)
 	m_result.detail = 0;
 }
 
+#ifdef SYSTEM_UPDATE_JOB_OUTLINE_DTOR
+SystemUpdateJob::~SystemUpdateJob()
+{
+}
+#endif
+
 void SystemUpdateJob::SetResult(SystemUpdateResult result)
 {
 	m_result = result;

@@ -47,7 +47,11 @@ static __attribute__((noinline)) int telClientInvokeCheckDownload(IPMI::Client *
 	return (err == 0) ? retVal : err;
 }
 
+#ifdef TEL_CLIENT_NOINLINE_GET_DOWNLOAD_LIMIT
+static __attribute__((noinline)) int telClientInvokeGetDownloadLimit(
+#else
 static inline __attribute__((always_inline)) int telClientInvokeGetDownloadLimit(
+#endif
 	IPMI::Client *client, const void *headerBuf, int serviceType, SceInt64 *outLimit)
 {
 	int retVal = 0;

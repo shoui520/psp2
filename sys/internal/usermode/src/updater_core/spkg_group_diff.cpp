@@ -231,6 +231,54 @@ int SpkgGroupDiff::unmountTargetPartition(void)
 
 int SpkgGroupDiff::convertErrorCodeUpdateResult(int packageType, int error)
 {
+#ifdef UPDATER_CORE_EXPAND_ERROR_TABLES
+	switch (packageType) {
+	case 21:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x80180745;
+		case SCE_SBL_US_ERROR_MISMATCH: return 0x80180746;
+		case SCE_SBL_US_ERROR_UP_TO_DATE: return 0x80180747;
+		case SCE_SBL_US_ERROR_BAD_VERSION: return SCE_SBL_US_ERROR_BAD_VERSION;
+		case SCE_SBL_US_ERROR_IO: return 0x80180749;
+		case SCE_SBL_US_ERROR_TRY_AGAIN: return 0x8018074a;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x8018074b;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x8018074c;
+		case SCE_SBL_US_ERROR_BAD_MAGIC: return 0x8018074d;
+		case SCE_SBL_US_ERROR_PLATFORM: return SCE_SBL_US_ERROR_PLATFORM;
+		default: return error;
+		}
+	case 22:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x80180755;
+		case SCE_SBL_US_ERROR_MISMATCH: return 0x80180756;
+		case SCE_SBL_US_ERROR_UP_TO_DATE: return 0x80180757;
+		case SCE_SBL_US_ERROR_BAD_VERSION: return SCE_SBL_US_ERROR_BAD_VERSION;
+		case SCE_SBL_US_ERROR_IO: return 0x80180759;
+		case SCE_SBL_US_ERROR_TRY_AGAIN: return 0x8018075a;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x8018075b;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x8018075c;
+		case SCE_SBL_US_ERROR_BAD_MAGIC: return 0x8018075d;
+		case SCE_SBL_US_ERROR_PLATFORM: return SCE_SBL_US_ERROR_PLATFORM;
+		default: return error;
+		}
+	case 28:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x80180895;
+		case SCE_SBL_US_ERROR_MISMATCH: return 0x80180896;
+		case SCE_SBL_US_ERROR_UP_TO_DATE: return 0x80180897;
+		case SCE_SBL_US_ERROR_BAD_VERSION: return SCE_SBL_US_ERROR_BAD_VERSION;
+		case SCE_SBL_US_ERROR_IO: return 0x80180899;
+		case SCE_SBL_US_ERROR_TRY_AGAIN: return 0x8018089a;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x8018089b;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x8018089c;
+		case SCE_SBL_US_ERROR_BAD_MAGIC: return 0x8018089d;
+		case SCE_SBL_US_ERROR_PLATFORM: return SCE_SBL_US_ERROR_PLATFORM;
+		default: return error;
+		}
+	default:
+		return 0;
+	}
+#else
 	int base;
 
 	if (packageType == 21)
@@ -264,10 +312,38 @@ int SpkgGroupDiff::convertErrorCodeUpdateResult(int packageType, int error)
 	default:
 		return error;
 	}
+#endif
 }
 
 int SpkgGroupDiff::convertErrorCodeUpdateStatus(int packageType, int error)
 {
+#ifdef UPDATER_CORE_EXPAND_ERROR_TABLES
+	switch (packageType) {
+	case 21:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x80180741;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x80180742;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x80180743;
+		default: return error;
+		}
+	case 22:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x80180751;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x80180752;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x80180753;
+		default: return error;
+		}
+	case 28:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x80180891;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x80180892;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x80180893;
+		default: return error;
+		}
+	default:
+		return 0;
+	}
+#else
 	int base;
 
 	if (packageType == 21)
@@ -287,6 +363,7 @@ int SpkgGroupDiff::convertErrorCodeUpdateStatus(int packageType, int error)
 	default:
 		return error;
 	}
+#endif
 }
 
 int SpkgGroupDiff::convertErrorCodeUpdateRequest(int packageType, int error)
@@ -334,6 +411,30 @@ int SpkgGroupDiff::convertErrorCodeUpdateRequest(int packageType, int error)
 			return error;
 		}
 	}
+#ifdef UPDATER_CORE_EXPAND_ERROR_TABLES
+	if (packageType == 28) {
+		switch (error) {
+		case SCE_SBL_US_ERROR_NOT_PERMITTED:
+			return 0x80180881;
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT:
+			return 0x80180882;
+		case SCE_SBL_US_ERROR_INVALID_OP:
+			return 0x80180883;
+		case SCE_SBL_US_ERROR_IO:
+			return 0x80180884;
+		case SCE_SBL_US_ERROR_TRY_AGAIN:
+			return 0x80180885;
+		case SCE_SBL_US_ERROR_NO_MEMORY:
+			return 0x80180886;
+		case SCE_SBL_US_ERROR_BAD_MAGIC:
+			return 0x80180887;
+		case SCE_SBL_US_ERROR_NOT_FOUND:
+			return 0x80180888;
+		default:
+			return error;
+		}
+	}
+#endif
 	return 0;
 }
 
@@ -490,6 +591,40 @@ int SpkgGroupDiff::flushImageAndCommit(SceUID pupFd)
 
 int SpkgGroupDiff::convertErrorCodeGetExtract(int packageType, int error)
 {
+#ifdef UPDATER_CORE_EXPAND_ERROR_TABLES
+	switch (packageType) {
+	case 21:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x80180701;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x80180702;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x80180703;
+		default: return error;
+		}
+	case 22:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x80180709;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x8018070a;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x8018070b;
+		default: return error;
+		}
+	case 4:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x80180711;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x80180712;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x80180713;
+		default: return error;
+		}
+	case 28:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x80180715;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x80180716;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x80180717;
+		default: return error;
+		}
+	default:
+		return 0;
+	}
+#else
 	int base;
 
 	if (packageType == 21)
@@ -511,10 +646,73 @@ int SpkgGroupDiff::convertErrorCodeGetExtract(int packageType, int error)
 	default:
 		return error;
 	}
+#endif
 }
 
 int SpkgGroupDiff::convertErrorCodeExtractResult(int packageType, int error)
 {
+#ifdef UPDATER_CORE_EXPAND_ERROR_TABLES
+	switch (packageType) {
+	case 21:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x801806d5;
+		case SCE_SBL_US_ERROR_MISMATCH: return 0x801806d6;
+		case SCE_SBL_US_ERROR_UP_TO_DATE: return 0x801806d7;
+		case SCE_SBL_US_ERROR_BAD_VERSION: return SCE_SBL_US_ERROR_BAD_VERSION;
+		case SCE_SBL_US_ERROR_IO: return 0x801806d9;
+		case SCE_SBL_US_ERROR_TRY_AGAIN: return 0x801806da;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x801806db;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x801806dc;
+		case SCE_SBL_US_ERROR_BAD_MAGIC: return 0x801806dd;
+		case SCE_SBL_US_ERROR_PLATFORM: return SCE_SBL_US_ERROR_PLATFORM;
+		default: return error;
+		}
+	case 22:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x801806e5;
+		case SCE_SBL_US_ERROR_MISMATCH: return 0x801806e6;
+		case SCE_SBL_US_ERROR_UP_TO_DATE: return 0x801806e7;
+		case SCE_SBL_US_ERROR_BAD_VERSION: return SCE_SBL_US_ERROR_BAD_VERSION;
+		case SCE_SBL_US_ERROR_IO: return 0x801806e9;
+		case SCE_SBL_US_ERROR_TRY_AGAIN: return 0x801806ea;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x801806eb;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x801806ec;
+		case SCE_SBL_US_ERROR_BAD_MAGIC: return 0x801806ed;
+		case SCE_SBL_US_ERROR_PLATFORM: return SCE_SBL_US_ERROR_PLATFORM;
+		default: return error;
+		}
+	case 4:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x801806f5;
+		case SCE_SBL_US_ERROR_MISMATCH: return 0x801806f6;
+		case SCE_SBL_US_ERROR_UP_TO_DATE: return 0x801806f7;
+		case SCE_SBL_US_ERROR_BAD_VERSION: return SCE_SBL_US_ERROR_BAD_VERSION;
+		case SCE_SBL_US_ERROR_IO: return 0x801806f9;
+		case SCE_SBL_US_ERROR_TRY_AGAIN: return 0x801806fa;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x801806fb;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x801806fc;
+		case SCE_SBL_US_ERROR_BAD_MAGIC: return 0x801806fd;
+		case SCE_SBL_US_ERROR_PLATFORM: return SCE_SBL_US_ERROR_PLATFORM;
+		default: return error;
+		}
+	case 28:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x80180875;
+		case SCE_SBL_US_ERROR_MISMATCH: return 0x80180876;
+		case SCE_SBL_US_ERROR_UP_TO_DATE: return 0x80180877;
+		case SCE_SBL_US_ERROR_BAD_VERSION: return SCE_SBL_US_ERROR_BAD_VERSION;
+		case SCE_SBL_US_ERROR_IO: return 0x80180879;
+		case SCE_SBL_US_ERROR_TRY_AGAIN: return 0x8018087a;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x8018087b;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x8018087c;
+		case SCE_SBL_US_ERROR_BAD_MAGIC: return 0x8018087d;
+		case SCE_SBL_US_ERROR_PLATFORM: return SCE_SBL_US_ERROR_PLATFORM;
+		default: return error;
+		}
+	default:
+		return 0;
+	}
+#else
 	int base;
 
 	if (packageType == 21)
@@ -550,10 +748,45 @@ int SpkgGroupDiff::convertErrorCodeExtractResult(int packageType, int error)
 	default:
 		return error;
 	}
+#endif
 }
 
 int SpkgGroupDiff::convertErrorCodeExtractStatus(int packageType, int error)
 {
+#ifdef UPDATER_CORE_EXPAND_ERROR_TABLES
+	switch (packageType) {
+	case 21:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x801806d1;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x801806d2;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x801806d3;
+		default: return error;
+		}
+	case 22:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x801806e1;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x801806e2;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x801806e3;
+		default: return error;
+		}
+	case 4:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x801806f1;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x801806f2;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x801806f3;
+		default: return error;
+		}
+	case 28:
+		switch (error) {
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x80180871;
+		case SCE_SBL_US_ERROR_NOT_FOUND: return 0x80180872;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x80180873;
+		default: return error;
+		}
+	default:
+		return 0;
+	}
+#else
 	int base;
 
 	if (packageType == 21)
@@ -575,10 +808,53 @@ int SpkgGroupDiff::convertErrorCodeExtractStatus(int packageType, int error)
 	default:
 		return error;
 	}
+#endif
 }
 
 int SpkgGroupDiff::convertErrorCodeExtractRequest(int packageType, int error)
 {
+#ifdef UPDATER_CORE_EXPAND_ERROR_TABLES
+	switch (packageType) {
+	case 21:
+		switch (error) {
+		case SCE_SBL_US_ERROR_NOT_PERMITTED: return 0x801806b1;
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x801806b2;
+		case SCE_SBL_US_ERROR_INVALID_OP: return 0x801806b3;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x801806b4;
+		case SCE_SBL_US_ERROR_BAD_MAGIC: return 0x801806b5;
+		default: return error;
+		}
+	case 22:
+		switch (error) {
+		case SCE_SBL_US_ERROR_NOT_PERMITTED: return 0x801806b9;
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x801806ba;
+		case SCE_SBL_US_ERROR_INVALID_OP: return 0x801806bb;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x801806bc;
+		case SCE_SBL_US_ERROR_BAD_MAGIC: return 0x801806bd;
+		default: return error;
+		}
+	case 4:
+		switch (error) {
+		case SCE_SBL_US_ERROR_NOT_PERMITTED: return 0x801806c1;
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x801806c2;
+		case SCE_SBL_US_ERROR_INVALID_OP: return 0x801806c3;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x801806c4;
+		case SCE_SBL_US_ERROR_BAD_MAGIC: return 0x801806c5;
+		default: return error;
+		}
+	case 28:
+		switch (error) {
+		case SCE_SBL_US_ERROR_NOT_PERMITTED: return 0x801806c7;
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: return 0x801806c8;
+		case SCE_SBL_US_ERROR_INVALID_OP: return 0x801806c9;
+		case SCE_SBL_US_ERROR_NO_MEMORY: return 0x801806ca;
+		case SCE_SBL_US_ERROR_BAD_MAGIC: return 0x801806cb;
+		default: return error;
+		}
+	default:
+		return 0;
+	}
+#else
 	int base;
 
 	if (packageType == 21)
@@ -604,6 +880,7 @@ int SpkgGroupDiff::convertErrorCodeExtractRequest(int packageType, int error)
 	default:
 		return error;
 	}
+#endif
 }
 
 int SpkgGroupDiff::extractSpkg(SceUID pupFd, const SpkgEntry *entry, void *outputBuffer)

@@ -101,6 +101,14 @@ int UpdateListProcessor::Bgdl_8113329E(void)
 	return m_result;
 }
 
+#ifdef SYSTEM_UPDATE_OVERRIDE_SAX_STUBS
+int UpdateListProcessor::startDocument(void *userData)
+{
+	(void)userData;
+	return 0;
+}
+#endif
+
 int UpdateListProcessor::startElement(void *userData, const char *name, int length,
 				      const bXCe::AttributeList *attrList)
 {
@@ -561,12 +569,37 @@ int UpdateListProcessor::endElement(void *userData, const char *name, int length
 	return stop;
 }
 
+#ifdef SYSTEM_UPDATE_OVERRIDE_SAX_STUBS
+int UpdateListProcessor::endDocument(void *userData)
+{
+	(void)userData;
+	return 0;
+}
+
+int UpdateListProcessor::skippedText(void *userData, int type, const char *text, int length)
+{
+	(void)userData;
+	(void)type;
+	(void)text;
+	(void)length;
+	return 0;
+}
+#endif
+
 /* an entity's text read as the element's text */
 int UpdateListProcessor::entityData(void *userData, int entityType, const char *name, int length)
 {
 	characters(userData, name, length);
 	return 0;
 }
+
+#ifdef SYSTEM_UPDATE_OVERRIDE_SAX_STUBS
+void UpdateListProcessor::fatalError(void *userData, int errorCode)
+{
+	(void)userData;
+	(void)errorCode;
+}
+#endif
 
 UpdateListReader::UpdateListReader(SystemUpdateList *list, SceSize max) : UpdateListProcessor(list)
 {

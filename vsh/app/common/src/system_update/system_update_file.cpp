@@ -357,6 +357,23 @@ SystemUpdateResult SystemUpdateCtrl::Bgdl_81131A18(string version, string url, s
 	return result;
 }
 
+#ifdef SYSTEM_UPDATE_IDU_EXTENSIONS
+SystemUpdateResult SystemUpdateCtrl::CreateInfo(string version, string url, string lastModified,
+						SceInt64 offset, SceInt64 size, int state,
+						SystemUpdateInfo *info)
+{
+	SystemUpdateResult result = Bgdl_81131A18(version, url, lastModified,
+						  offset, size, state, info);
+	if (result.error == 0)
+		result = Bgdl_81130F2A(m_infoPath);
+	if (result.error == 0)
+		result = Bgdl_81131168(*info);
+	if (result.error != 0)
+		Bgdl_811310CA();
+	return result;
+}
+#endif
+
 bool SystemUpdateCtrl::Bgdl_81131ABC(void)
 {
 	return LocalFile::Exists(m_pupPath);

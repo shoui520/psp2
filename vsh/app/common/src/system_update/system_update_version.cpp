@@ -213,6 +213,13 @@ void Bgdl_811363D6(SceInt64 size)
 	s_updateSize = size;
 }
 
+#ifdef SYSTEM_UPDATE_IDU_EXTENSIONS
+SceInt64 systemUpdateGetUpdateSize(void)
+{
+	return s_updateSize;
+}
+#endif
+
 /* the update list's log: formatted, then dropped (the release build prints nothing) */
 void Bgdl_811363E4(bool enabled, const char *file, int line, const char *fmt, ...)
 {

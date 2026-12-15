@@ -35,9 +35,13 @@ class SystemUpdateJob : public paf::common::SlotJobItem {
 public:
 	SystemUpdateJob(SystemUpdateListener *listener);	/* (0x811329B0) */
 
+#ifdef SYSTEM_UPDATE_JOB_OUTLINE_DTOR
+	virtual ~SystemUpdateJob();
+#else
 	virtual ~SystemUpdateJob()
 	{
 	}
+#endif
 
 	virtual void Cancel();					/* (0x81132A24) */
 

@@ -16,6 +16,9 @@ paf::wstring Bgdl_8113614A(void);				/* the same, in UTF-16 */
 int Bgdl_811361A0(int *productCode);				/* the console's product code */
 int Bgdl_811361D4(paf::string *region);				/* its CDN region */
 void Bgdl_811363D6(SceInt64 size);				/* the update's size */
+#ifdef SYSTEM_UPDATE_IDU_EXTENSIONS
+SceInt64 systemUpdateGetUpdateSize(void);
+#endif
 void Bgdl_811363E4(bool enabled, const char *file, int line, const char *fmt, ...);
 
 #endif

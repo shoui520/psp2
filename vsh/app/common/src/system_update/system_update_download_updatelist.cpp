@@ -356,6 +356,15 @@ SystemUpdateResult Bgdl_8112FFEA(SystemUpdateData *data, string *url, SceInt64 *
 }
 
 /* the list's first entry: its image's url and its version given */
+#ifdef SYSTEM_UPDATE_IDU_EXTENSIONS
+SystemUpdateListDownloadJob::SystemUpdateListDownloadJob(SystemUpdateListener *listener,
+							 paf::string *version, paf::string *url,
+							 SystemUpdateList *list, int type)
+	: SystemUpdateDownloadJob(listener, list, type), m_url(url), m_version(version)
+{
+}
+#endif
+
 void SystemUpdateListDownloadJob::Finish(int result)
 {
 	SystemUpdateResult res = GetResult();

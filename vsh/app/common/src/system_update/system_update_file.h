@@ -57,6 +57,11 @@ public:
 	SystemUpdateResult Bgdl_81131A18(paf::string version, paf::string url, paf::string lastModified,
 					 SceInt64 offset, SceInt64 size, int state,
 					 SystemUpdateInfo *info);
+#ifdef SYSTEM_UPDATE_IDU_EXTENSIONS
+	SystemUpdateResult CreateInfo(paf::string version, paf::string url, paf::string lastModified,
+				      SceInt64 offset, SceInt64 size, int state,
+				      SystemUpdateInfo *info);
+#endif
 	bool Bgdl_81131ABC(void);					/* the update is there */
 	SystemUpdateResult Bgdl_81131AC6(SystemUpdateInfo *info, bool *there, bool resuming);
 	bool Bgdl_81131B54(void);					/* its information is there */

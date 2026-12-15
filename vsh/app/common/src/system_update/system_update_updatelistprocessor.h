@@ -73,11 +73,21 @@ public:
 	{
 	}
 
+#ifdef SYSTEM_UPDATE_OVERRIDE_SAX_STUBS
+	virtual int startDocument(void *userData);
+#endif
 	virtual int startElement(void *userData, const char *name, int length,
 				 const bXCe::AttributeList *attrList);
 	virtual int characters(void *userData, const char *ch, int length);
 	virtual int endElement(void *userData, const char *name, int length);
+#ifdef SYSTEM_UPDATE_OVERRIDE_SAX_STUBS
+	virtual int endDocument(void *userData);
+	virtual int skippedText(void *userData, int type, const char *text, int length);
+#endif
 	virtual int entityData(void *userData, int entityType, const char *name, int length);
+#ifdef SYSTEM_UPDATE_OVERRIDE_SAX_STUBS
+	virtual void fatalError(void *userData, int errorCode);
+#endif
 
 	int Bgdl_81133210(void);					/* Initialize */
 	int Bgdl_8113329E(void);					/* the list's result */

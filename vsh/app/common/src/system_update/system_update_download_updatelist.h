@@ -54,6 +54,10 @@ public:
 		: SystemUpdateDownloadJob(listener, list, type)
 	{
 	}
+#ifdef SYSTEM_UPDATE_IDU_EXTENSIONS
+	SystemUpdateListDownloadJob(SystemUpdateListener *listener, paf::string *version,
+				    paf::string *url, SystemUpdateList *list, int type);
+#endif
 
 	virtual ~SystemUpdateListDownloadJob()
 	{
