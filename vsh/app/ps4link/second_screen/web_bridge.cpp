@@ -194,7 +194,7 @@ bool IsValidUriTask::Start(const string &uri)
 	return false;
 }
 
-IsValidUriTask *IsValidUriTask::Create(WebBridge *bridge, WebView *view, const string &uri)
+__attribute__((noinline)) IsValidUriTask *IsValidUriTask::Create(WebBridge *bridge, WebView *view, const string &uri)
 {
 	IsValidUriTask *task = new IsValidUriTask(bridge, view);
 	if (task == NULL) {
@@ -389,8 +389,8 @@ bool InitializeTask::Start(const string &host, const string &port)
 	return m_job.get() != NULL;
 }
 
-InitializeTask *InitializeTask::Create(WebBridge *bridge, WebView *view,
-				       const string &host, const string &port)
+__attribute__((noinline)) InitializeTask *InitializeTask::Create(WebBridge *bridge, WebView *view,
+								 const string &host, const string &port)
 {
 	InitializeTask *task = new InitializeTask(bridge, view);
 	if (task == NULL)
@@ -439,7 +439,7 @@ static void ParsePhotoParams(const string &query, bool *reduction, int *maxSize)
 	*maxSize = maxSz;
 }
 
-static WebBridgeTask *HandleSetSleepPrevention(const string &mode)
+__attribute__((noinline)) static WebBridgeTask *HandleSetSleepPrevention(const string &mode)
 {
 	if (sce_paf_strcmp(mode.c_str(), string("0").c_str()) == 0)
 		g_pageManager->SetKeepOledOn(false);
@@ -534,16 +534,14 @@ void WebBridge::HandleRequest(WebView *view, const Url &url)
 		bool reduction = false;
 		int maxSize = 0;
 		ParsePhotoParams(query, &reduction, &maxSize);
-		(void)reduction;
-		(void)maxSize;
+		m_activeTask = CreateTakePictureTask(this, view, reduction, maxSize);
 	} else if (StartsWith(urlStr, "scepsapp2ndscreenex://selectPhoto2?")) {
 		string prefix("scepsapp2ndscreenex://selectPhoto2?");
 		string query = urlStr.substr(prefix.size(), string::npos);
 		bool reduction = false;
 		int maxSize = 0;
 		ParsePhotoParams(query, &reduction, &maxSize);
-		(void)reduction;
-		(void)maxSize;
+		m_activeTask = CreateSelectPhotoTask(this, view, reduction, maxSize);
 	} else if (StartsWith(urlStr, "scepsapp2ndscreenex://setSleepPrevention?mode=")) {
 		string prefix("scepsapp2ndscreenex://setSleepPrevention?mode=");
 		string mode = urlStr.substr(prefix.size(), string::npos);

@@ -157,10 +157,20 @@ public:
 	virtual void OnConfirm(paf::ui::WebView *view, const paf::common::String &msg);
 
 	bool IsOtherAppRunning();
-	bool IsLoaded() const { return m_loaded; }
+	bool IsLoaded() const;
+	void SetLoaded();
+	void ClearLoaded();
+	void SetBaseUrl(const paf::Url &url);
+	bool IsBusy() const;
+	bool ShowAppLaunchDialog(SceUID appId, uint32_t msgId);
+	void ShowWaitDialog();
+	bool QuitOtherApp();
 	void StopLoading();
 	void StartLoadPoll();
 	static void OnLoadPoll(void *userdata);
+	static void OnAppDialogPoll(void *userdata);
+	static void OnWaitDialogPoll(void *userdata);
+	static void SetAppDialogCallback(void *cb);
 
 	WebBridge m_bridge;
 	bool m_loaded;
@@ -168,28 +178,132 @@ public:
 	uint32_t m_pollCount;
 };
 
+struct TouchPadController {
+	paf::ui::Widget *m_root;
+	int32_t m_activeDir;
+	int32_t m_padX;
+	int32_t m_padY;
+	int32_t m_padW;
+	int32_t m_padH;
+	int32_t m_touchId;
+	int32_t m_lastX;
+	int32_t m_lastY;
+	int32_t m_gestureState;
+	int32_t m_swipeDir;
+	int32_t m_padAlign;
+	uint64_t m_startTimeMs;
+	uint64_t m_elapsedMs;
+	int32_t m_anchorX;
+	int32_t m_anchorY;
+	uint8_t m_dirAnimDone[4][2];
+	uint8_t m_longPressActive;
+	uint8_t m_longPressAnimDone;
+	uint8_t m_longPressReleasePending;
+	uint8_t m_reserved;
+
+	paf::ui::Widget *FindDirGlow(int dir);
+	void Init(paf::ui::Widget *root);
+	void Term();
+	bool OnTouchDown(int x, int y);
+	void SetDirection(int dir);
+	void ShowLongPressRing(int x, int y);
+	void OnTouchMove(int x, int y);
+	void ShowTapRing(int x, int y);
+	void OnTouchUp(int x, int y);
+	static void OnMainThreadUpdate(void *userdata);
+	static void OnDirAnimFinish(paf::Timer *t, paf::ui::AnimListener *listener,
+				    void *tickCtx, void *userCtx, void *extraCtx);
+	static void OnTapRingFinish(paf::Timer *t, paf::ui::AnimListener *listener,
+				    void *tickCtx, void *userCtx, void *extraCtx);
+	static void OnLongPressRingFinish(paf::Timer *t, paf::ui::AnimListener *listener,
+					  void *tickCtx, void *userCtx, void *extraCtx);
+};
+
+struct TouchButtonController {
+	paf::ui::Widget *m_root;
+	int32_t m_padAlign;
+	uint64_t m_startTimeMs;
+	uint64_t m_elapsedMs;
+	uint8_t m_sent;
+	uint8_t m_outOfBounds;
+	uint8_t m_reserved[2];
+	uint32_t m_buttonHash;
+	int32_t m_centerX;
+	int32_t m_centerY;
+	int32_t m_hitW;
+	int32_t m_hitH;
+	int32_t m_touchId;
+	int32_t m_lastX;
+	int32_t m_lastY;
+
+	paf::ui::Widget *FindButtonGlow(uint32_t hash);
+	void Init(paf::ui::Widget *root);
+	void SendButton();
+	bool OnTouchDown(uint32_t hash, int x, int y, int cx, int cy, int w, int h);
+	void OnTouchMove(int x, int y);
+	void OnTouchUp();
+};
+
 class TopMenuPage : public SecondScreenPageBase {
 public:
 	TopMenuPage(paf::Plugin *plugin, const paf::IDParam &pageId);
 	virtual ~TopMenuPage();
 
+	virtual void OnCreate() {}
+	virtual void OnDestroy() {}
+	virtual void OnInit(paf::ui::Widget *root);
+	virtual void OnOpen() {}
+	virtual void OnClose() {}
+	virtual void OnActivate() {}
+	virtual void OnDeactivate() {}
+	virtual void OnFocusIn() {}
+	virtual void OnFocusOut() {}
+	virtual void OnBack() {}
+	virtual void OnUpdate();
+
 	paf::ui::WebView *FindWebView();
 	static paf::ui::WebView *GetWebView();
 	static bool IsBusy();
+	static void OnAppDialogClosed();
 
-	int32_t m_sessionId;
-	int32_t m_mode;
+	void CloseCurrentTemplate();
+	void ShowBusyTemplate();
+	void StartCompanion();
+	void RestoreInfobarAndFadeOut();
+	void CloseControllerOverlay(bool keepSending);
+	void HideWebView();
+	void ShowWebView();
+	void ShowAppErrorTemplate();
+	void UpdateWebViewState();
+	void OpenControllerOverlay();
+	void SetupMainScreen();
+	void UpdateCompanionDialog();
+	void UpdateNetCheckDialog();
+	void OpenRemoteOsk();
+	void OnCompanionEvent(uint16_t event, void *data);
+
+	static void OnRetryButton(int32_t type, paf::ui::Handler *self,
+				  paf::ui::Event *event, void *userdata);
+	static void OnToolbarButton(int32_t type, paf::ui::Handler *self,
+				    paf::ui::Event *event, void *userdata);
+	static void OnCompanionSystemCallback(int event);
+	static void OnCompanionCallback(uint16_t event, void *data);
+	static void OnKillWebCoreFinished(WebBridgeJobItem *job, void *userdata, int result);
+
+	SceUID m_companionMemBlock;
 	int32_t m_subState;
+	uint32_t m_templateId;
 	uint8_t m_connected;
-	uint16_t m_port;
-	uint8_t m_hasHost;
-	uint16_t m_hostPort;
-	uint8_t m_audioEnabled;
-	uint8_t m_videoEnabled;
-	int32_t m_errorCode;
-	uint8_t m_dialogOpen;
+	uint16_t m_sysEvent;
+	uint8_t m_disconnected;
+	uint16_t m_companionState;
+	uint8_t m_hasSecondScreen;
+	uint8_t m_hasWebApp;
+	int32_t m_webAppPort;
+	uint8_t m_webViewVisible;
 	int32_t m_dialogState;
-	uint8_t m_sessionData[0x98];
+	TouchPadController m_touchPad;
+	TouchButtonController m_touchBtn;
 	WebViewController m_webView;
 	bool m_closing;
 };
@@ -271,13 +385,114 @@ extern SecondScreenPageManager *g_pageManager;
 extern SecondScreenEventManager *g_eventManager;
 extern TopMenuPage *g_topMenuPage;
 extern uint32_t g_companionSystemParam;
+extern int32_t g_dialogId;
 extern int32_t g_dialogStatus;
+
+struct CommonGuiDialogLayout;
+
+struct ImageExportInfo {
+	int format;
+	uint32_t orientation;
+	uint32_t width;
+	uint32_t height;
+};
+
+struct WebExporterParam {
+	paf::ui::WebView *view;
+	paf::string callback;
+	int format;
+	size_t totalSize;
+};
+
+class WebExporter {
+public:
+	WebExporter(const WebExporterParam &param);
+	~WebExporter();
+
+	uint32_t GetChunkCount() const;
+	int SendFinish(int errCode);
+	int WriteChunk(const void *data, size_t size);
+
+	static WebExporter *Start(const WebExporterParam &param);
+	static int Finish(WebExporter *exp, int errCode);
+	static int Write(WebExporter *exp, const void *data, size_t size);
+
+	paf::ui::WebView *m_view;
+	paf::string m_callback;
+	int m_format;
+	size_t m_totalSize;
+	WebBridgeMemBlock *m_workBuf;
+	size_t m_written;
+	int m_chunkIndex;
+};
+
+class CommonDialogBase {
+public:
+	typedef void (*DialogCallback)(void *userdata, int result);
+
+	CommonDialogBase();
+	virtual ~CommonDialogBase();
+	virtual void Abort();
+	virtual bool OnUpdate() = 0;
+	virtual int OnOpen(DialogCallback cb, void *userdata) = 0;
+	virtual void OnFinish() = 0;
+
+	int Open(DialogCallback cb, void *userdata);
+	static void OnMainThreadUpdate(void *userdata);
+
+	bool m_abortRequested;
+	DialogCallback m_callback;
+	void *m_userdata;
+};
+
+class WebBridgeDialogTask : public WebBridgeTask {
+public:
+	WebBridgeDialogTask(WebBridge *bridge, paf::ui::WebView *view, const char *callbackName);
+	virtual ~WebBridgeDialogTask();
+	virtual void Cancel(bool abort);
+	virtual CommonDialogBase *CreateDialog() = 0;
+	virtual void OnDialogSuccess() = 0;
+
+	bool Start();
+	void FinishWithError(int errCode);
+	void HandleDialogResult(int result);
+	static void OnDialogFinished(void *userdata, int result);
+
+	CommonDialogBase *m_dialog;
+	paf::string m_callback;
+};
 
 int GetCompanionSystemParam(int *language, unsigned int *dateFormat, int *timeFormat,
 			    int *timeZone, int *summerTime);
 int GetDialogStatus();
 bool IsDialogIdle();
 bool IsDialogOpen();
+int OpenCommonDialog(const wchar_t *text, const CommonGuiDialogLayout *layout);
+int OpenCommonDialogById(paf::Plugin *plugin, uint32_t stringId, const CommonGuiDialogLayout *layout);
+int OpenAppDialog(paf::Plugin *plugin, uint32_t stringId, paf::graph::Surface *icon, const wchar_t *appTitle);
+int SetProgressBarRange(int minVal, int maxVal);
+int SetProgressBarValue(int value);
+int ClearDialogState();
+int CloseCommonDialog();
+bool IsWaitDialogCanceled();
+int OpenWaitCancelDialog();
+int CloseWaitDialog();
+int OpenProgressDialog(int minVal, int maxVal);
+int UpdateProgressDialog(int value);
+paf::common::SharedPtr<paf::job::JobItem> EnqueueKillWebCoreJob(WebBridgeJobItem::FinishCallback cb, void *userdata);
+size_t GetWebExporterChunkSize();
+paf::common::SharedPtr<paf::job::JobItem> EnqueueExportFileJob(
+	const paf::string &path, const ImageExportInfo &info,
+	bool reduction, uint32_t maxSize,
+	paf::ui::WebView *view, const paf::string &callback,
+	WebBridgeJobItem::FinishCallback cb, void *userdata);
+paf::common::SharedPtr<paf::job::JobItem> EnqueueExportMemJob(
+	WebBridgeMemBlock *memBlock, SceSize size, const ImageExportInfo &info,
+	bool reduction, uint32_t maxSize,
+	paf::ui::WebView *view, const paf::string &callback,
+	WebBridgeJobItem::FinishCallback cb, void *userdata);
+WebBridgeTask *CreateTakePictureTask(WebBridge *bridge, paf::ui::WebView *view, bool reduction, int maxSize);
+WebBridgeTask *CreateSelectPhotoTask(WebBridge *bridge, paf::ui::WebView *view, bool reduction, int maxSize);
 paf::common::SharedPtr<paf::job::JobItem> EnqueueWebBridgeJob(paf::job::JobItem *item);
 paf::string BuildErrorJs(const paf::string &callback, int errCode);
 int SendErrorJs(paf::ui::WebView *view, const paf::string &callback, int errCode);

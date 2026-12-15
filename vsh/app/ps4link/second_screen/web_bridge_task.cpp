@@ -168,3 +168,14 @@ int WebBridgeTask::SendError(WebView *view, const string &callback, int errCode)
 		errCode = 6;
 	return SendErrorJs(view, callback, errCode);
 }
+
+CommonDialogBase::~CommonDialogBase()
+{
+}
+
+WebBridgeDialogTask::~WebBridgeDialogTask()
+{
+	if (m_dialog != NULL)
+		delete m_dialog;
+	m_dialog = NULL;
+}

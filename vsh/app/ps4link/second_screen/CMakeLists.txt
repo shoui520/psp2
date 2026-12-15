@@ -11,10 +11,18 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	page_manager.cpp
 	top_menu_page.cpp
 	web_view_controller.cpp
+	dialog_manager.cpp
 	web_bridge.cpp
 	web_bridge_task.cpp
+	web_bridge_dialog.cpp
+	web_exporter.cpp
+	image_exporter.cpp
+	png_enc.c
+	${PSP2_SRC}/sys/sdk/target/src/base64/base64.c
+	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/mp4rec_png.c
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_impl_g.cpp
+	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_accessor.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appdb.cpp
 	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
 	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
@@ -52,6 +60,7 @@ target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog"
 	"${PSP2_SRC}/sys/sdk/target/include"
 	"${PSP2_SRC}/sys/internal/include"
+	"${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec"
 	"${PSP2_SRC}/contrib/sqlite-3.7.6.3"
 )
 set_source_files_properties(${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
@@ -75,14 +84,12 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=sceZlibIsValid
 	-Wl,--undefined=sceZlibDecompress
 	-Wl,--undefined=sceZlibGetInfo
+	-Wl,--undefined=sceZlibGetCompressedData
 	-Wl,--undefined=sceZlibAdler32
 	-Wl,--undefined=sceDeflateDecompress
 	-Wl,--undefined=sceDeflateDecompressPartial
+	-Wl,--undefined=_scePngConvert24to32
 	-Wl,--undefined=_Z15MsgDialogFormatPKwS0_S0_S0_S0_S0_S0_S0_S0_S0_S0_S0_
-	-Wl,--undefined=SceCommonGuiDialog_3EA370C9
-	-Wl,--undefined=SceCommonGuiDialog_BC311DC0
-	-Wl,--undefined=SceCommonGuiDialog_D3F78BA5
-	-Wl,--undefined=SceCommonGuiDialog_CCFCD9A6
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE
 	PSP2_STRIP_UNUSED
@@ -92,22 +99,9 @@ target_compile_definitions(${PSP2_TARGET} PRIVATE
 target_compile_options(${PSP2_TARGET} PRIVATE
 	$<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions -fno-rtti>
 )
+# Entry points kept from static archives/SDK utilities.
 target_link_options(${PSP2_TARGET} PRIVATE
-	# Keep the client entry points while their Second Screen callers are being recovered.
-	-Wl,--undefined=_ZN15AppInfoSClientGC1Ev
-	-Wl,--undefined=_ZN15AppInfoSClientG9TerminateEv
-	-Wl,--undefined=_ZN15AppInfoSClientGD1Ev
-	-Wl,--undefined=_ZN15AppInfoSClientG10InitializeEv
-	-Wl,--undefined=_ZN15AppInfoSClientG10GetAppInfoEPKN3paf12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEPNS0_6common9SharedPtrINS0_3mapIj9LsdbValueNS0_4lessIjEENS4_ISC_EEEEEE
-	-Wl,--undefined=_ZN15AppInfoSClientG13FindTitleIconEPKN3paf12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEPNS0_6common9SharedPtrI8LsdbIconEEb
-)
-# Entry points used by the plugin and companion dialog callbacks.
-target_link_options(${PSP2_TARGET} PRIVATE
-	-Wl,--undefined=_ZN23SecondScreenPageManager12RegisterPageEjP20SecondScreenPageBase
-	-Wl,--undefined=_ZN23SecondScreenPageManager13SetKeepOledOnEb
-	-Wl,--undefined=_ZN12SecondScreen10SetAddressEPKht
-	-Wl,--undefined=_ZNK12SecondScreen14GetSurfacePoolEv
-	-Wl,--undefined=_ZNK12SecondScreen16IsAbortRequestedEv
-	-Wl,--undefined=_Z15GetDialogStatusv
-	-Wl,--undefined=_Z12IsDialogOpenv
+	-Wl,--undefined=sceBase64Decoder
+	-Wl,--undefined=scePngEncGetOutputSize
+	-Wl,--undefined=scePngGetOutputInfo
 )
