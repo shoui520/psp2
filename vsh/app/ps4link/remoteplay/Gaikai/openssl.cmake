@@ -1480,5 +1480,7 @@ file(WRITE "${GAIKAI_OPENSSL_KEEP_RSP}" "-u BIO_clear_flags
 -u CRYPTO_gcm128_tag
 -u CRYPTO_gcm128_new
 -u CRYPTO_gcm128_release
+-u SMIME_read_ASN1
+-u SMIME_text
 ")
 set(GAIKAI_OPENSSL_KEEP_OPTS "-Wl,@${GAIKAI_OPENSSL_KEEP_RSP}")

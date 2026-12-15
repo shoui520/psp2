@@ -21,6 +21,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	player.cpp
 	AvcDecoderVita.cpp
 	AudioOutVita.cpp
+	HttpClientVita.cpp
 	FileUtil.cpp
 	heap.cpp
 	network.cpp
@@ -41,6 +42,19 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	gaikai-utils/src/thread/GaikaiConditionVita.cpp
 	gaikai-utils/src/thread/GaikaiEvent.cpp
 	gaikai-utils/src/thread/ThreadVita.cpp
+	tak-p/PacketCodec.cpp
+	tak-p/PacketCodecV4.cpp
+	tak-p/PacketCodecV5.cpp
+	tak-p/PacketCodecV6.cpp
+	tak-p/PacketCodecV7.cpp
+	tak-p/InputCodecV4.cpp
+	tak-p/InputCodecV6.cpp
+	tak-p/VideoHeaderV4.cpp
+	tak-p/VideoHeaderV5.cpp
+	tak-p/VideoHeaderV7.cpp
+	tak-p/AudioHeaderV4.cpp
+	tak-p/AudioHeaderV5.cpp
+	tak-p/AudioHeaderV7.cpp
 	${GAIKAI_OPUS_SOURCES}
 	${GAIKAI_OPENSSL_SOURCES}
 	${GAIKAI_PROTOBUF_SOURCES}
@@ -64,8 +78,8 @@ target_link_options(${PSP2_TARGET} PRIVATE
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/sys/internal/usermode/src")
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/error.c PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-Tp")
-set_source_files_properties(player.cpp AvcDecoderVita.cpp AudioOutVita.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
-set_property(SOURCE player.cpp AvcDecoderVita.cpp AudioOutVita.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${PSP2_SRC}/contrib/cjson-70984d4;$ENV{PSP2_SDK}/target/include")
+set_source_files_properties(player.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
+set_property(SOURCE player.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${PSP2_SRC}/contrib/cjson-70984d4;$ENV{PSP2_SDK}/target/include")
 set_source_files_properties(heap.cpp PROPERTIES COMPILE_OPTIONS "-fno-rtti;-fno-exceptions")
 set_source_files_properties(
 	gaikai-utils/src/ByteOrder.cpp
@@ -83,9 +97,22 @@ set_source_files_properties(
 	gaikai-utils/src/thread/GaikaiConditionVita.cpp
 	gaikai-utils/src/thread/GaikaiEvent.cpp
 	gaikai-utils/src/thread/ThreadVita.cpp
+	tak-p/PacketCodec.cpp
+	tak-p/PacketCodecV4.cpp
+	tak-p/PacketCodecV5.cpp
+	tak-p/PacketCodecV6.cpp
+	tak-p/PacketCodecV7.cpp
+	tak-p/InputCodecV4.cpp
+	tak-p/InputCodecV6.cpp
+	tak-p/VideoHeaderV4.cpp
+	tak-p/VideoHeaderV5.cpp
+	tak-p/VideoHeaderV7.cpp
+	tak-p/AudioHeaderV4.cpp
+	tak-p/AudioHeaderV5.cpp
+	tak-p/AudioHeaderV7.cpp
 	PROPERTIES
 	COMPILE_OPTIONS "-O2;-fno-rtti;-fno-exceptions"
-	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${PSP2_SRC}/contrib/cjson-70984d4;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;$ENV{PSP2_SDK}/target/include"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${PSP2_SRC}/contrib/cjson-70984d4;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include"
 )
 set_source_files_properties(
 	gaikai-utils/src/Base64.cpp
@@ -272,6 +299,34 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_Z12audioOutInitii
 	-Wl,--undefined=_Z13audioOutWritePcj
 	-Wl,--undefined=_Z12audioOutTermv
+	-Wl,--undefined=_ZN14HttpClientVitaC1Ev
+	-Wl,--undefined=_ZN14HttpClientVitaC2Ev
+	-Wl,--undefined=_ZN14HttpClientVitaD1Ev
+	-Wl,--undefined=_ZN14HttpClientVitaD2Ev
+	-Wl,--undefined=_ZN14HttpClientVita4initEv
+	-Wl,--undefined=_ZN14HttpClientVita4termEv
+	-Wl,--undefined=_ZN14HttpClientVita14downloadToFileEPKcS1_
+	-Wl,--undefined=_ZN14HttpClientVita16downloadToBufferEPKcPPvPj
+	-Wl,--undefined=_ZN11PacketCodec6createEj
+	-Wl,--undefined=_ZN11PacketCodec18isVersionSupportedEj
+	-Wl,--undefined=_ZN11PacketCodec13getPacketTypeEPKh
+	-Wl,--undefined=_ZNK11PacketCodec10getVersionEv
+	-Wl,--undefined=_ZN11PacketCodec20decodeControlMessageEPKhjPN6google8protobuf11MessageLiteE
+	-Wl,--undefined=_ZN11PacketCodec20encodeControlMessageEPKN6google8protobuf11MessageLiteEPhjj
+	-Wl,--undefined=_ZN11PacketCodec25getControlMessageWireSizeEPKN6google8protobuf11MessageLiteE
+	-Wl,--undefined=_ZN11PacketCodec21decodeSenkushaMessageEPKhjPN6google8protobuf11MessageLiteE
+	-Wl,--undefined=_ZN11PacketCodec21encodeSenkushaMessageEPKN6google8protobuf11MessageLiteEPhjj
+	-Wl,--undefined=_ZN11PacketCodec26getSenkushaMessageWireSizeEPKN6google8protobuf11MessageLiteE
+	-Wl,--undefined=_ZN11PacketCodecC1Ev
+	-Wl,--undefined=_ZN18RumbleFeedbackBaseD0Ev
+	-Wl,--undefined=_ZN18RumbleFeedbackBaseD1Ev
+	-Wl,--undefined=_ZN13PacketCodecV7C2Ev
+	-Wl,--undefined=_ZN13PacketCodecV7D2Ev
+	-Wl,--undefined=_ZN12InputCodecV6C2Ev
+	-Wl,--undefined=_ZN13VideoHeaderV7C2Ev
+	-Wl,--undefined=_ZN13VideoHeaderV7D2Ev
+	-Wl,--undefined=_ZN13AudioHeaderV7C2Ev
+	-Wl,--undefined=_ZN13AudioHeaderV7D2Ev
 	-Wl,--undefined=galois_logtable_multiply
 	-Wl,--undefined=galois_logtable_divide
 	-Wl,--undefined=galois_ilog
@@ -304,6 +359,8 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=opus_packet_get_nb_frames
 	-Wl,--undefined=opus_packet_get_nb_samples
 	-Wl,--undefined=opus_packet_parse
+	-Wl,--undefined=quant_coarse_energy
+	-Wl,--undefined=amp2Log2
 	-Wl,--undefined=quant_energy_finalise
 	-Wl,--undefined=quant_fine_energy
 	-Wl,--undefined=silk_gains_ID
