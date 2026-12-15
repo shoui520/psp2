@@ -1,4 +1,21 @@
 #include "gaikai-player.h"
+#include <iostream>
+#include <math.h>
+#include <string.h>
+
+class Quantizer {
+public:
+	Quantizer(float minimum, float maximum, unsigned char bits)
+		: m_minimum(minimum), m_maximum(maximum),
+		  m_scale(((1 << bits) - 1) / (maximum - minimum)) {}
+
+private:
+	float m_minimum;
+	float m_maximum;
+	float m_scale;
+};
+
+static Quantizer quantizer(-1.0f / sqrtf(2.0f), 1.0f / sqrtf(2.0f), 9);
 
 static unsigned char enabledFlags;
 
@@ -32,6 +49,14 @@ bool gaikai_player_3AA2CB50(const RemotePlayInitParam *param)
 		gaikai_player_733A06B7 = true;
 	}
 	return gaikai_player_733A06B7;
+}
+
+bool gaikai_player_971FB64B(unsigned char flags)
+{
+	RemotePlayInitParam param;
+	memset(&param, 0, sizeof(param));
+	param.flags = flags;
+	return gaikai_player_3AA2CB50(&param);
 }
 
 void gaikai_player_051973D3(unsigned char bit)

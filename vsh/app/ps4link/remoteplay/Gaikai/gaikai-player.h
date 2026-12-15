@@ -6,6 +6,8 @@ struct PlayerListener;
 struct PlayerListenerAdapter;
 struct cJSON;
 struct BindPorts {
+	BindPorts() : streamBindPort(0), senkushaBindPort(0) {}
+
 	unsigned short streamBindPort;
 	unsigned short senkushaBindPort;
 };
