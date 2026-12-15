@@ -2,6 +2,7 @@ enable_language(CXX)
 set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml vsh/app/common/src/dbutil/exports.yml)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	libSceSecondScreen.c
+	second_screen.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_impl_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appdb.cpp
@@ -44,4 +45,14 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_ZN15AppInfoSClientG10InitializeEv
 	-Wl,--undefined=_ZN15AppInfoSClientG10GetAppInfoEPKN3paf12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEPNS0_6common9SharedPtrINS0_3mapIj9LsdbValueNS0_4lessIjEENS4_ISC_EEEEEE
 	-Wl,--undefined=_ZN15AppInfoSClientG13FindTitleIconEPKN3paf12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEPNS0_6common9SharedPtrI8LsdbIconEEb
+)
+# Entry points used by the plugin and companion dialog callbacks.
+target_link_options(${PSP2_TARGET} PRIVATE
+	-Wl,--undefined=_ZN23SecondScreenSurfacePoolC1Ev
+	-Wl,--undefined=_ZN23SecondScreenSurfacePoolD1Ev
+	-Wl,--undefined=_ZN23SecondScreenSurfacePool10InitializeEv
+	-Wl,--undefined=_ZN23SecondScreenSurfacePool9TerminateEv
+	-Wl,--undefined=_ZN12SecondScreen10SetAddressEPKht
+	-Wl,--undefined=_ZNK12SecondScreen14GetSurfacePoolEv
+	-Wl,--undefined=_ZNK12SecondScreen16IsAbortRequestedEv
 )

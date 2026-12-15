@@ -42,6 +42,4 @@ int module_stop(SceSize argSize, const void *argp)
 	return 0;
 }
 
-STUB(sceSecondScreenTerm)
 STUB(sceSecondScreenInit)
-STUB(sceSecondScreenGetStatus)
