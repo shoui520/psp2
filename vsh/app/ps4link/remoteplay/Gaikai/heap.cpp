@@ -3,6 +3,7 @@
 #include <mspace.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 #include <new>
 
 struct HeapEntry {
@@ -161,6 +162,32 @@ __attribute__((noinline)) void *gk_memalign(size_t alignment, size_t size)
 	}
 	decrement(&readers);
 	return ptr;
+}
+
+void *gk_reallocalign(void *ptr, size_t size, size_t alignment)
+{
+	waitForHeapAccess(writers);
+	increment(&readers);
+	void *result = NULL;
+	uintptr_t address = reinterpret_cast<uintptr_t>(ptr);
+	for (int index = 0; index < heapCount; ++index) {
+		if (address >= heaps[index].begin && address < heaps[index].end) {
+			result = mspace_reallocalign(heaps[index].space, ptr, size, alignment);
+			if (result == NULL) {
+				result = gk_memalign(alignment, size);
+				memcpy(result, ptr, size);
+				gk_free(ptr);
+			}
+			break;
+		}
+	}
+	decrement(&readers);
+	return result;
+}
+
+void *gk_realloc(void *ptr, size_t size)
+{
+	return gk_reallocalign(ptr, size, 16);
 }
 
 void *operator new(size_t size)

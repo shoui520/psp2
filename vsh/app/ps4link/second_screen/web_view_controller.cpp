@@ -159,6 +159,45 @@ void WebViewController::OnEvent12(WebView *view, const Url &url)
 	m_bridge.HandleRequest(view, url);
 }
 
+uint32_t g_companionSystemParam;
+int32_t g_dialogStatus;
+
+int GetCompanionSystemParam(int *language, unsigned int *dateFormat, int *timeFormat,
+			    int *timeZone, int *summerTime)
+{
+	*language = 0;
+	*dateFormat = 0;
+	*timeFormat = 0;
+	*timeZone = 0;
+	*summerTime = 0;
+
+	uint32_t param = g_companionSystemParam;
+	if ((param & 0x100) == 0)
+		return 0;
+
+	*language = (uint8_t)param >> 2;
+	*dateFormat = (param >> 11) & 3;
+	*timeFormat = (param & 0x200) != 0;
+	*timeZone = (int)((((param >> 13) & 0x7FF) << 21)) >> 21;
+	*summerTime = (param & 0x400) != 0;
+	return 1;
+}
+
+int GetDialogStatus()
+{
+	return g_dialogStatus;
+}
+
+bool IsDialogIdle()
+{
+	return g_dialogStatus == 0;
+}
+
+bool IsDialogOpen()
+{
+	return g_dialogStatus > 1 && g_dialogStatus <= 3;
+}
+
 void WebViewController::OnHistoryChanged(WebView *, bool, bool)
 {
 }

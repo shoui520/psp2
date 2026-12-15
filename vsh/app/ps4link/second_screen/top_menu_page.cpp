@@ -32,6 +32,17 @@ paf::ui::WebView *TopMenuPage::GetWebView()
 	return NULL;
 }
 
+bool TopMenuPage::IsBusy()
+{
+	if (g_topMenuPage == NULL)
+		return false;
+	if (!IsDialogIdle())
+		return true;
+	if (g_topMenuPage->m_dialogState == 1)
+		return true;
+	return g_topMenuPage->m_subState == 12;
+}
+
 TopMenuPage::TopMenuPage(paf::Plugin *plugin, const paf::IDParam &pageId)
 	: SecondScreenPageBase(plugin, pageId),
 	  m_sessionId(-1), m_mode(0), m_subState(0),

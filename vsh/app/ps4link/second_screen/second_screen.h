@@ -10,6 +10,7 @@
 #include <url/url.h>
 #include <plugin.h>
 #include <webview/web_view.h>
+#include <job/job.h>
 
 namespace paf {
 class Plugin;
@@ -76,10 +77,45 @@ public:
 	paf::ui::Widget *m_root;
 };
 
+class WebBridgeJobItem : public paf::job::JobItem {
+public:
+	typedef void (*FinishCallback)(WebBridgeJobItem *job, void *userdata, int result);
+
+	WebBridgeJobItem(const char *name, FinishCallback cb, void *userdata);
+	virtual ~WebBridgeJobItem();
+	virtual void Finish(int result);
+
+	FinishCallback m_finishCallback;
+	void *m_userdata;
+};
+
+class WebBridgeMemBlock {
+public:
+	WebBridgeMemBlock(const char *name, int type, size_t size);
+	static WebBridgeMemBlock *Create(const char *name, int type, size_t size);
+	static void Destroy(WebBridgeMemBlock *block);
+
+	paf::string m_name;
+	int m_type;
+	SceUID m_uid;
+	void *m_base;
+	size_t m_size;
+};
+
+class WebBridge;
+
 class WebBridgeTask {
 public:
-	virtual ~WebBridgeTask() {}
-	virtual void Cancel(bool abort) = 0;
+	WebBridgeTask(WebBridge *bridge, paf::ui::WebView *view);
+	virtual ~WebBridgeTask();
+	virtual void Cancel(bool abort);
+
+	bool IsCanceled() const;
+	void Finish(bool isInit);
+	static int SendError(paf::ui::WebView *view, const paf::string &callback, int errCode);
+
+	WebBridge *m_bridge;
+	paf::ui::WebView *m_view;
 };
 
 class WebBridge {
@@ -93,6 +129,7 @@ public:
 	void SetUrl(const paf::Url &url);
 	paf::Url GetUrl() const;
 	void HandleRequest(paf::ui::WebView *view, const paf::Url &url);
+	int CheckAccess();
 	void FinishTask(bool isInitTask);
 
 	paf::string m_baseUrl;
@@ -138,6 +175,7 @@ public:
 
 	paf::ui::WebView *FindWebView();
 	static paf::ui::WebView *GetWebView();
+	static bool IsBusy();
 
 	int32_t m_sessionId;
 	int32_t m_mode;
@@ -232,5 +270,18 @@ extern SecondScreenPluginManager *g_pluginManager;
 extern SecondScreenPageManager *g_pageManager;
 extern SecondScreenEventManager *g_eventManager;
 extern TopMenuPage *g_topMenuPage;
+extern uint32_t g_companionSystemParam;
+extern int32_t g_dialogStatus;
+
+int GetCompanionSystemParam(int *language, unsigned int *dateFormat, int *timeFormat,
+			    int *timeZone, int *summerTime);
+int GetDialogStatus();
+bool IsDialogIdle();
+bool IsDialogOpen();
+paf::common::SharedPtr<paf::job::JobItem> EnqueueWebBridgeJob(paf::job::JobItem *item);
+paf::string BuildErrorJs(const paf::string &callback, int errCode);
+int SendErrorJs(paf::ui::WebView *view, const paf::string &callback, int errCode);
+paf::string BuildBoolJs(const paf::string &callback, bool value);
+int SendBoolJs(paf::ui::WebView *view, const paf::string &callback, bool value);
 
 #endif

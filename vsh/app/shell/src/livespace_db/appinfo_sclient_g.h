@@ -19,6 +19,7 @@ public:
 	int FindTitleIcon(const paf::string *titleId, LsdbIconPtr *icon, bool theme);
 	int FindTitles(LsdbQueryCondition *conditions, paf::vector<paf::string> *titleIds,
 		       unsigned int flags);
+	int GetUriTitle(const char *uri, paf::string *titleId, unsigned int flags);
 
 	dbutil::Connection *m_connection;
 	dbutil::RefPtr<dbutil::Statement> m_stmt;
@@ -35,6 +36,7 @@ public:
 	int FindTitleIcon(const paf::string *titleId, LsdbIconPtr *icon, bool theme);
 	int FindTitles(LsdbQueryCondition *conditions, paf::vector<paf::string> *titleIds,
 		       unsigned int flags);
+	int GetUriTitle(const char *uri, paf::string *titleId, unsigned int flags);
 
 	AppInfoSClientImplG *m_impl;
 };

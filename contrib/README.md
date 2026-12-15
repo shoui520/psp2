@@ -50,6 +50,7 @@ upstream. When a build needs another file, add it from the same release.
 | libpng-1.5.10 | libpng 1.5.10 | the library sources libpaf links, headers, `arm/filter_neon.S`, LICENSE, README | libpaf (`vsh/paf/src/misc/image/libpng`, with Sony's configuration) |
 | netbsd-2.1, netbsd-3.0 | NetBSD `syssrc` 2.1 and 3.0 | the network stack files and the system headers net_ps reads | net_ps, net_ps_dev, wlanbt (through `net_ps/include`) |
 | opencv-2.1.0 | OpenCV 2.1.0 (`OpenCV-2.1.0.tar.bz2`, includes bundled `3rdparty/flann`) | `include/opencv/`, `3rdparty/flann/`, and the `src/cxcore/` and `src/cv/` sources Welcome Park links, `license.txt`, `README` (`PROVENANCE.md`) | Welcome Park (`wp/prog/wp`) |
+| openssl-1.0.1l | OpenSSL 1.0.1l (`OpenSSL_1_0_1l`, 2015-01-15) | `e_os.h`, `e_os2.h`, `include/openssl/`, non-test C sources/headers under `crypto/`, `LICENSE`, `README` (`PROVENANCE.md`) | PS4 Link Gaikai Player (`vsh/app/ps4link/remoteplay/Gaikai`, `openssl.cmake`) |
 | opus-1.1 | Opus 1.1 (`opus-1.1.tar.gz`) | `include/`, decoder and common sources/headers under `src/`, `celt/`, `silk/`, `COPYING`, `README` (`PROVENANCE.md`) | PS4 Link Gaikai Player (`vsh/app/ps4link/remoteplay/Gaikai`, `opus.cmake`) |
 | rt2860-7bc30c23 | Linux staging rt2860 `cmm_wpa.c` | the file | bootimage wlanbt |
 | stm32f10x-fwlib-2.0.3 | ST's STM32F10x Firmware Library V2.0.3 | the drivers motionC uses | `NGP/barkley/` (`src/STM32/EWARMv5`, with `src/STM32/Libraries/fwlib.patch`) |

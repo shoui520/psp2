@@ -122,3 +122,19 @@ int AppInfoSClientImplG::FindTitles(LsdbQueryCondition *conditions,
 	s_appInfoSClientGMutex.Unlock();
 	return result;
 }
+
+int AppInfoSClientImplG::GetUriTitle(const char *uri, paf::string *titleId, unsigned int flags)
+{
+	s_appInfoSClientGMutex.Lock();
+	if (m_connection == NULL || m_connection->Begin(0) != 0) {
+		s_appInfoSClientGMutex.Unlock();
+		return LSDB_ERROR_NOT_READY;
+	}
+	if (m_connection == NULL)
+		return LSDB_ERROR_NOT_READY;
+
+	int result = AppDbGetUriTitle(m_connection, uri, flags, titleId);
+	m_connection->Rollback();
+	s_appInfoSClientGMutex.Unlock();
+	return result;
+}

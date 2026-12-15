@@ -12,6 +12,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	top_menu_page.cpp
 	web_view_controller.cpp
 	web_bridge.cpp
+	web_bridge_task.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_impl_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appdb.cpp
@@ -86,6 +87,7 @@ target_link_options(${PSP2_TARGET} PRIVATE
 target_compile_definitions(${PSP2_TARGET} PRIVATE
 	PSP2_STRIP_UNUSED
 	PAF_V3_ALWAYS_INLINE
+	PAF_SHARED_PTR_RELAXED
 )
 target_compile_options(${PSP2_TARGET} PRIVATE
 	$<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions -fno-rtti>
@@ -106,4 +108,6 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_ZN12SecondScreen10SetAddressEPKht
 	-Wl,--undefined=_ZNK12SecondScreen14GetSurfacePoolEv
 	-Wl,--undefined=_ZNK12SecondScreen16IsAbortRequestedEv
+	-Wl,--undefined=_Z15GetDialogStatusv
+	-Wl,--undefined=_Z12IsDialogOpenv
 )

@@ -59,3 +59,10 @@ int AppInfoSClientG::FindTitles(LsdbQueryCondition *conditions,
 		return LSDB_ERROR_NOT_READY;
 	return m_impl->FindTitles(conditions, titleIds, flags);
 }
+
+int AppInfoSClientG::GetUriTitle(const char *uri, paf::string *titleId, unsigned int flags)
+{
+	if (m_impl == NULL)
+		return LSDB_ERROR_NOT_READY;
+	return m_impl->GetUriTitle(uri, titleId, flags);
+}
