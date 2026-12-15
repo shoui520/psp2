@@ -8,7 +8,7 @@
 #include <thread/thread.h>
 
 extern "C" {
-void *ScePafStdc_3CF19248(size_t size, paf::memory::HeapAllocator *heap);
+void *_ZnajPN3paf6memory13HeapAllocatorE(size_t size, paf::memory::HeapAllocator *heap);
 }
 
 class ImeUnit;
@@ -67,7 +67,7 @@ struct ImeCandidateEntry {
 
 	static inline void *operator new[](size_t size, paf::memory::HeapAllocator *heap)
 	{
-		return ScePafStdc_3CF19248(size, heap);
+		return _ZnajPN3paf6memory13HeapAllocatorE(size, heap);
 	}
 
 	ImeString text;

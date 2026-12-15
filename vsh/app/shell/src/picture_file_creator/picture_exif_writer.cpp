@@ -247,7 +247,7 @@ PictureExifApp1Writer::PictureExifApp1Writer()
 	  m_ifdEntryBase(0)
 {
 	m_buffer = static_cast<uint8_t *>(
-		ScePafStdc_3CF19248(m_bufferSize, pictureWorkHeapGet()));
+		_ZnajPN3paf6memory13HeapAllocatorE(m_bufferSize, pictureWorkHeapGet()));
 }
 
 PictureExifApp1Writer::~PictureExifApp1Writer()
@@ -449,7 +449,7 @@ PictureMakerNoteWriter::PictureMakerNoteWriter()
 	  m_active(false)
 {
 	m_buffer = static_cast<uint8_t *>(
-		ScePafStdc_3CF19248(m_capacity, pictureWorkHeapGet()));
+		_ZnajPN3paf6memory13HeapAllocatorE(m_capacity, pictureWorkHeapGet()));
 }
 
 PictureMakerNoteWriter::~PictureMakerNoteWriter()

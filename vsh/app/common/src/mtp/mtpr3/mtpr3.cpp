@@ -442,7 +442,7 @@ int module_stop(SceSize arglen, const void *argp)
 }
 
 /* 0x81000008: get connection state */
-int SceMtpr3_3F679F17(int *outConnected)
+int MTPR3GetConnectionInfo(int *outConnected)
 {
 	if (outConnected == NULL)
 		return MTPR3_ERROR_INVALID_ARGUMENT;
@@ -493,7 +493,7 @@ int SceMtpr3_3F679F17(int *outConnected)
 }
 
 /* 0x810000f6: get current MTP interface */
-int SceMtpr3_6C3E64F9(int *outInterface)
+int MTPR3GetCurrentInterface(int *outInterface)
 {
 	if (outInterface == NULL)
 		return MTPR3_ERROR_INVALID_ARGUMENT;
@@ -515,7 +515,7 @@ int SceMtpr3_6C3E64F9(int *outInterface)
 }
 
 /* 0x8100016a: get host kind (PS3 / PC) */
-int SceMtpr3_811BF760(int *outHostKind)
+int MTPR3GetHostInfo(int *outHostKind)
 {
 	if (outHostKind == NULL)
 		return MTPR3_ERROR_INVALID_ARGUMENT;
@@ -588,7 +588,7 @@ int SceMtpr3_811BF760(int *outHostKind)
 }
 
 /* 0x810003aa: get NP account XML info from host */
-int SceMtpr3_E3C57CF1(Mtpr3HostAccountXmlInfo *outAccount)
+int MTPR3GetNpAccountInfo(Mtpr3HostAccountXmlInfo *outAccount)
 {
 	int err = 0;
 	if (outAccount == NULL)
@@ -669,7 +669,7 @@ int SceMtpr3_E3C57CF1(Mtpr3HostAccountXmlInfo *outAccount)
 }
 
 /* 0x810007f4: verify NP signInId + password against host */
-int SceMtpr3_4CF037DD(const Mtpr3AccountCredential *cred, bool *outVerified)
+int MTPR3CheckPassword(const Mtpr3AccountCredential *cred, bool *outVerified)
 {
 	if (cred == NULL || outVerified == NULL)
 		return MTPR3_ERROR_INVALID_ARGUMENT;
@@ -752,7 +752,7 @@ int SceMtpr3_4CF037DD(const Mtpr3AccountCredential *cred, bool *outVerified)
 }
 
 /* 0x810009de: set accountId on host */
-int SceMtpr3_D4B9A16E(const SceInt8 accountId[8])
+int MTPR3SetAccountId(const SceInt8 accountId[8])
 {
 	if (accountId == NULL)
 		return MTPR3_ERROR_INVALID_ARGUMENT;
@@ -828,7 +828,7 @@ int SceMtpr3_D4B9A16E(const SceInt8 accountId[8])
 }
 
 /* 0x81000b3c: authenticate and fetch NP account details from host */
-int SceMtpr3_B6934EC0(const Mtpr3AccountCredential *cred, int *outServerError,
+int MTPR3RequestSignIn(const Mtpr3AccountCredential *cred, int *outServerError,
 		      Mtpr3NpAccountResult *outResult)
 {
 	if (cred == NULL || outResult == NULL || outServerError == NULL)

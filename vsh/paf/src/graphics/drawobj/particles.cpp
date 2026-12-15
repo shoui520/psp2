@@ -149,7 +149,7 @@ static void CreateGlareRampTexture(common::SharedPtr<arl::Texture2D> &out_tex, u
 		}
 	}
 
-	ScePafGraphics_309D2902(out_tex.get(), 0, out_tex->m_desc.m_width,
+	_ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(out_tex.get(), 0, out_tex->m_desc.m_width,
 				out_tex->m_desc.m_height, out_tex->m_desc.m_format,
 				out_tex->m_desc.m_levels, &pixels[0]);
 	out_tex->setWrapS(arl::TEXTURE_WRAP_CLAMP_FULL_BORDER);

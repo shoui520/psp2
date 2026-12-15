@@ -75,7 +75,7 @@ static __attribute__((noinline)) int syscallGetResolutionInfoInternal(SceUInt32 
 static __attribute__((noinline)) int syscallGetMaximumFrameBufResolution(int *width,
 		int *height) /* name unknown */
 {
-	int ret = SceDisplayForDriver_5AFE6CD3(width, height);
+	int ret = sceDisplayGetMaximumFrameBufResolution(width, height);
 
 	if (ret < 0)
 		ret |= 0x40000000;

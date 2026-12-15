@@ -188,5 +188,5 @@ SceShellSvc:
         - _ZTVN11BlockingIpc6ServerE: 0x41D521B4
         - _ZTVN4IPMI7SessionE: 0x7DEDA068
         - _ZTVN4IPMI6ServerE: 0x89E30D08
-        - SceIpmi_9DA8C301: 0x9DA8C301
+        - _ZN4IPMI20gConsoleOutputConfigE: 0x9DA8C301
         - _ZTVN4IPMI6ClientE: 0xC4379635

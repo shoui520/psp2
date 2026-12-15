@@ -332,7 +332,7 @@ thread::Mutex SurfacePool::m_list_mutex("ScePafSurfacePoolList", 0);
 using namespace paf;
 using namespace paf::graph;
 
-int32_t ScePafGraphics_404AC3D7(SurfacePool *pool)
+int32_t _ZN3paf5graph11SurfacePool17GetDebugPrintFlagEv(SurfacePool *pool)
 {
 	if (pool->m_allocator != NULL)
 		return pool->m_allocator->IsDbgPrintEnabled();

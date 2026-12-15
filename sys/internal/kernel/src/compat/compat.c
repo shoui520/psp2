@@ -1498,7 +1498,7 @@ int compatProcessStopHandler(SceUID pid, int event,
 		memset(&gCompatActivationData, 0, sizeof(gCompatActivationData));
 	}
 color:
-	SceDisplayForDriver_8D79D187(0, gCompatColorSpaceMode);
+	sceDisplaySetColorSpaceMode(0, gCompatColorSpaceMode);
 	return 0;
 hardwareFailed:
 	sceKernelUnlockMutex(gCompatMutex, 1);
@@ -1529,7 +1529,7 @@ int compatSetDisplayConfig(int resolution, int colorSpaceMode)
 	result = sceDisplaySetFrameBuf(&param.frameBuf, 1);
 	if (result < 0)
 		return result;
-	return SceDisplayForDriver_8D79D187(0, colorSpaceMode);
+	return sceDisplaySetColorSpaceMode(0, colorSpaceMode);
 }
 
 int sceCompatGetPrimaryHead(void)
@@ -1766,7 +1766,7 @@ int compatGetPeripheralState(int mode)
 {
 	switch (mode) {
 	case 1:
-		return SceHpremoteForDriver_7E69EDA4();
+		return sceHprmIsHeadphoneExist();
 	case 2:
 		return scePowerGetBatteryLifePercent();
 	case 3:
@@ -2085,7 +2085,7 @@ int compatAvailableColorSpaceSetting(void)
 		sceSyscallLeave(syscall);
 		result = 0;
 		if (head >= 0 &&
-			SceDisplayForDriver_8D9A1CCE(head, &type) == 1) {
+			sceDisplayGetDeviceType(head, &type) == 1) {
 			type &= 3;
 			result = type == 3;
 		}

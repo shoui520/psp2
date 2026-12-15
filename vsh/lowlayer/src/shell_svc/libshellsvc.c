@@ -29,4 +29,4 @@ int module_stop(SceSize argSize, const void *pArgBlock)
  * A 4-byte SceIpmi variable nothing in the library reads (0x8101305c in .bss). Its other
  * SceIpmi variables are the IPMI classes' vtables, exported under their own names.
  */
-int SceIpmi_9DA8C301;
+int _ZN4IPMI20gConsoleOutputConfigE;

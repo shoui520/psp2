@@ -373,7 +373,7 @@ const wchar_t *WidgetParam::GetString(const IDParam &id)
 }
 
 /* the texture of the ID from the parameter's plugin, NULL without one; Set calls it whole */
-__attribute__((noinline)) paf::intrusive_ptr<paf::graph::Surface> ScePafResource_31C3B828(paf::ui::WidgetParam *param,
+__attribute__((noinline)) paf::intrusive_ptr<paf::graph::Surface> _ZN3paf2ui11WidgetParam10GetTextureERKNS_7IDParamE(paf::ui::WidgetParam *param,
 								 const paf::IDParam &id)
 {
 	if (param->m_plugin == NULL)
@@ -391,10 +391,10 @@ int32_t WidgetParam::Set()
 	if (widget == NULL)
 		return -1;
 	if (m_texture_id.m_idhash != 0)
-		widget->SetTexture(ScePafResource_31C3B828(this, m_texture_id));
+		widget->SetTexture(_ZN3paf2ui11WidgetParam10GetTextureERKNS_7IDParamE(this, m_texture_id));
 	for (list<IndexedRef>::iterator it = m_texture_list.begin(); it != m_texture_list.end(); ++it) {
 		if (it->id.m_idhash != 0)
-			m_widget->SetTexture(ScePafResource_31C3B828(this, it->id), it->index, 0);
+			m_widget->SetTexture(_ZN3paf2ui11WidgetParam10GetTextureERKNS_7IDParamE(this, it->id), it->index, 0);
 	}
 	for (list<IndexedRef>::iterator it = m_string_list.begin(); it != m_string_list.end(); ++it) {
 		if (it->id.m_idhash != 0)
@@ -458,20 +458,20 @@ int32_t WidgetParam::Write(common::SharedPtr<File> fp, uint32_t type, uint32_t i
 }
 
 /* attaches the parameter to the widget, dropping its delete callback from the old one */
-int32_t ScePafResource_190E99A6(paf::ui::WidgetParam *param, paf::ui::Widget *widget)
+int32_t _ZN3paf2ui11WidgetParam6AttachEPNS0_6WidgetE(paf::ui::WidgetParam *param, paf::ui::Widget *widget)
 {
 	if (param->m_widget == widget)
 		return 0;
 	if (param->m_widget != NULL)
-		param->m_widget->RemoveDeleteCB(ScePafResource_2B873BCD, param);
+		param->m_widget->RemoveDeleteCB(_ZN3paf2ui11WidgetParam9delete_cbEPNS0_6WidgetEPv, param);
 	param->m_widget = widget;
 	return 0;
 }
 
 /* the old widget's delete callback: the parameter forgets it */
-void ScePafResource_2B873BCD(paf::ui::Widget *widget, void *param)
+void _ZN3paf2ui11WidgetParam9delete_cbEPNS0_6WidgetEPv(paf::ui::Widget *widget, void *param)
 {
-	ScePafResource_190E99A6(static_cast<paf::ui::WidgetParam *>(param), NULL);
+	_ZN3paf2ui11WidgetParam6AttachEPNS0_6WidgetE(static_cast<paf::ui::WidgetParam *>(param), NULL);
 }
 
 namespace paf {

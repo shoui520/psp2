@@ -373,11 +373,11 @@ void sce_paf_free(void *ptr);
 void *sce_paf_memset(void *dest, int value, size_t count);
 int sce_paf_memcmp(const void *left, const void *right, size_t count);
 void *sce_paf_memcpy(void *dest, const void *src, size_t count);
-void *ScePafStdc_5883A6E3(void *dest, const void *src, size_t count);
+void *ScePafStdc_memcpy(void *dest, const void *src, size_t count);
 int sce_paf_snprintf(char *dest, size_t maxLen, const char *format, ...);
 char *sce_paf_strncpy(char *dest, const char *src, size_t count);
 int sce_paf_strncmp(const char *left, const char *right, size_t count);
-int ScePafMisc_DFF0CA06(const char *path);
+int _ZN3paf3Dir15RemoveRecursiveEPKc(const char *path);
 
 #define mlndlMemSet(dest, value, count) sce_paf_memset((dest), (value), (count))
 #define mlndlMemCmp(left, right, count) sce_paf_memcmp((left), (right), (count))
@@ -385,7 +385,7 @@ int ScePafMisc_DFF0CA06(const char *path);
 #define mlndlAlloc(poolSelector, size) sce_paf_malloc((size))
 #define mlndlRealloc(poolSelector, block, size) ScePafStdc_0ADEA3AD((block), (size))
 #define mlndlFree(poolSelector, block) sce_paf_free((block))
-#define mlndlCopyBytes(dest, src, count) ScePafStdc_5883A6E3((dest), (src), (count))
+#define mlndlCopyBytes(dest, src, count) ScePafStdc_memcpy((dest), (src), (count))
 #define mlndlFormatString(dest, maxLen, ...) sce_paf_snprintf((dest), (maxLen), __VA_ARGS__)
 #define mlndlStrNCpy(dest, src, count) sce_paf_strncpy((dest), (src), (count))
 #define mlndlStrNCmp(left, right, count) sce_paf_strncmp((left), (right), (count))

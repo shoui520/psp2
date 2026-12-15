@@ -60,7 +60,7 @@ static inline int npManagerWaitBlockingIpc(int reqId, const BlockingIpc::Client:
 
 	ret = SceIpmi_7E079E19(s_npManagerIpcClient, handle, NULL);
 	if (ret == BLOCKING_IPC_ERROR_TIMEOUT) {
-		SceIpmi_48E072C8(s_npManagerIpcClient, reqId);
+		_ZN11BlockingIpc6Client12abortRequestEi(s_npManagerIpcClient, reqId);
 		return NP_MANAGER_ERROR_REQUEST_TIMEOUT;
 	}
 	if (ret < 0)
@@ -74,7 +74,7 @@ static inline int npManagerEndBlockingIpc(int reqId, int ret)
 {
 	int ret2;
 
-	ret2 = SceIpmi_8A0BAC4E(s_npManagerIpcClient, reqId);
+	ret2 = _ZN11BlockingIpc6Client14endBlockingIpcEi(s_npManagerIpcClient, reqId);
 	if (ret2 < 0)
 		return ret2;
 	return ret;
@@ -89,7 +89,7 @@ static inline int npManagerCreateRequest(int type)
 	if (s_npManagerIpcClient == NULL)
 		return SCE_NP_MANAGER_ERROR_NOT_INITIALIZED;
 	param = type;
-	ret = SceIpmi_367CEF82(s_npManagerIpcClient, &reqId, &param, sizeof(param));
+	ret = _ZN11BlockingIpc6Client13createRequestEPiPKvj(s_npManagerIpcClient, &reqId, &param, sizeof(param));
 	if (ret < 0)
 		return ret;
 	return reqId;
@@ -101,7 +101,7 @@ static inline int npManagerDestroyRequest(int reqId)
 
 	if (s_npManagerIpcClient == NULL)
 		return SCE_NP_MANAGER_ERROR_NOT_INITIALIZED;
-	ret = SceIpmi_5ECD40E9(s_npManagerIpcClient, reqId);
+	ret = _ZN11BlockingIpc6Client14destroyRequestEi(s_npManagerIpcClient, reqId);
 	if (ret >= 0)
 		return ret;
 	switch (ret) {
@@ -120,7 +120,7 @@ static inline int npManagerAbortRequest(int reqId)
 
 	if (s_npManagerIpcClient == NULL)
 		return SCE_NP_MANAGER_ERROR_NOT_INITIALIZED;
-	ret = SceIpmi_48E072C8(s_npManagerIpcClient, reqId);
+	ret = _ZN11BlockingIpc6Client12abortRequestEi(s_npManagerIpcClient, reqId);
 	if (ret >= 0)
 		return ret;
 	if (ret == BLOCKING_IPC_ERROR_REQUEST_NOT_FOUND)
@@ -166,7 +166,7 @@ int npManagerIpcInit(void)
 		ret = SCE_NP_MANAGER_ERROR_OUT_OF_MEMORY;
 		goto error_client;
 	}
-	ret = SceIpmi_BC3A3031(&s_npManagerIpcClient, &config, memory);
+	ret = _ZN11BlockingIpc6Client6createEPPS0_PKNS0_6ConfigEPv(&s_npManagerIpcClient, &config, memory);
 	if (ret != 0) {
 		npManagerFree(memory);
 		s_npManagerIpcClient = NULL;
@@ -175,12 +175,12 @@ int npManagerIpcInit(void)
 	ret = SceShellSvc_D943CE15(NP_MANAGER_EVENT_REQUEST, npManagerIpcEventHandler, NULL);
 	if (ret < 0)
 		goto error_client;
-	ret = SceIpmi_2C6DB642(s_npManagerIpcClient);
+	ret = _ZN11BlockingIpc6Client7connectEv(s_npManagerIpcClient);
 	if (ret == 0)
 		return 0;
 error_client:
 	if (s_npManagerIpcClient != NULL) {
-		SceIpmi_A20BB95B(s_npManagerIpcClient);
+		_ZN11BlockingIpc6Client7destroyEv(s_npManagerIpcClient);
 		npManagerFree(memory);
 		s_npManagerIpcClient = NULL;
 	}
@@ -204,8 +204,8 @@ int npManagerIpcTerm(void)
 		npManagerFree(s_npManagerIpcMutex);
 		s_npManagerIpcMutex = NULL;
 	}
-	SceIpmi_3554D4B0(s_npManagerIpcClient);
-	SceIpmi_A20BB95B(s_npManagerIpcClient);
+	_ZN11BlockingIpc6Client10disconnectEv(s_npManagerIpcClient);
+	_ZN11BlockingIpc6Client7destroyEv(s_npManagerIpcClient);
 	npManagerFree(s_npManagerIpcClient);
 	s_npManagerIpcClient = NULL;
 	return 0;
@@ -374,7 +374,7 @@ int SceNpManager_2FE3625C(int reqId, void *data1, void *data2)
 			ret = npManagerIpcFinish_2FE3625C(SceIpmi_1372C7B7(s_npManagerIpcClient),
 							  requestId, buf1, buf2);
 	}
-	ret2 = SceIpmi_8A0BAC4E(s_npManagerIpcClient, reqId);
+	ret2 = _ZN11BlockingIpc6Client14endBlockingIpcEi(s_npManagerIpcClient, reqId);
 	if (ret2 < 0)
 		return ret2;
 	if (data1 != NULL)
@@ -1091,7 +1091,7 @@ int SceNpManager_4110B787(SceNpAuthOAuthRequestId *reqId)
 	if (s_npManagerIpcClient == NULL)
 		return SCE_NP_MANAGER_ERROR_NOT_INITIALIZED;
 	param = NP_MANAGER_REQUEST_OAUTH;
-	ret = SceIpmi_367CEF82(s_npManagerIpcClient, &id, &param, sizeof(param));
+	ret = _ZN11BlockingIpc6Client13createRequestEPiPKvj(s_npManagerIpcClient, &id, &param, sizeof(param));
 	if (ret >= 0)
 		*reqId = id;
 	return ret;
@@ -1125,7 +1125,7 @@ int SceNpManager_FDE78C74(int reqId, void *buf)
 				ret = npManagerIpcFinish_FDE78C74(SceIpmi_1372C7B7(s_npManagerIpcClient),
 								  requestId, buf);
 		}
-		SceIpmi_8A0BAC4E(s_npManagerIpcClient, reqId);
+		_ZN11BlockingIpc6Client14endBlockingIpcEi(s_npManagerIpcClient, reqId);
 	}
 	return ret;
 }
@@ -1152,7 +1152,7 @@ int npAuthGetAuthorizationCode(SceNpAuthOAuthRequestId reqId,
 					SceIpmi_1372C7B7(s_npManagerIpcClient), requestId, authCode,
 					issuerId);
 		}
-		SceIpmi_8A0BAC4E(s_npManagerIpcClient, reqId);
+		_ZN11BlockingIpc6Client14endBlockingIpcEi(s_npManagerIpcClient, reqId);
 	}
 	return ret;
 }
@@ -1179,7 +1179,7 @@ int npAuthGetAuthorizationCodeEx(SceNpAuthOAuthRequestId reqId, const SceNpClien
 					SceIpmi_1372C7B7(s_npManagerIpcClient), requestId, authCode,
 					issuerId);
 		}
-		SceIpmi_8A0BAC4E(s_npManagerIpcClient, reqId);
+		_ZN11BlockingIpc6Client14endBlockingIpcEi(s_npManagerIpcClient, reqId);
 	}
 	return ret;
 }

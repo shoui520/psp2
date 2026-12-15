@@ -343,12 +343,12 @@ public:
 
 /* the style planes are made with (blend 1, depth 4), exported as its word: a DrawStyle constant
    would be constructed at load time, Sony's is in .rodata (no Sony name found) */
-extern "C" const uint32_t ScePafGraphics_E5D2E9F9;
+extern "C" const uint32_t _ZN3paf5graph27DEFAULT_PLANEOBJ_DRAW_STYLEE;
 
 /* that style as a DrawStyle (name ours) */
 static inline __attribute__((always_inline)) const DrawStyle &PlaneObjStyle()
 {
-	return reinterpret_cast<const DrawStyle &>(ScePafGraphics_E5D2E9F9);
+	return reinterpret_cast<const DrawStyle &>(_ZN3paf5graph27DEFAULT_PLANEOBJ_DRAW_STYLEE);
 }
 
 }

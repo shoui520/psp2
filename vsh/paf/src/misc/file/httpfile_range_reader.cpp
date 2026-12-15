@@ -447,7 +447,7 @@ int32_t HttpFileRangeReader::Open()
 	if (m_range_enabled) {
 		HttpHeader header(m_request_headers);
 
-		ScePafMisc_E21E796D(&header, "Range");
+		_ZN3paf14HttpHeaderList12RemoveHeaderEPKc(&header, "Range");
 
 		HttpFileReaderParam param;
 
@@ -490,7 +490,7 @@ int32_t HttpFileRangeReader::Open()
 	{
 		HttpHeader header(m_request_headers);
 
-		ScePafMisc_E21E796D(&header, "Range");
+		_ZN3paf14HttpHeaderList12RemoveHeaderEPKc(&header, "Range");
 
 		HttpFileReaderParam param;
 
@@ -531,7 +531,7 @@ int32_t HttpFileRangeReader::Open()
 	if (m_range_enabled) {
 		/* Ask first whether the server answers ranges at all. */
 		config = HttpFileReaderConfig::Clone(m_config);
-		ScePafMisc_E21E796D(&config->header, "Range");
+		_ZN3paf14HttpHeaderList12RemoveHeaderEPKc(&config->header, "Range");
 		config->method = "HEAD";
 		m_reader = new HttpFileHttpReader(config);
 		if (m_reader == NULL)
@@ -557,7 +557,7 @@ int32_t HttpFileRangeReader::Open()
 		m_reader = NULL;
 	}
 	config = HttpFileReaderConfig::Clone(m_config);
-	ScePafMisc_E21E796D(&config->header, "Range");
+	_ZN3paf14HttpHeaderList12RemoveHeaderEPKc(&config->header, "Range");
 	m_reader = new HttpFileHttpReader(config);
 	if (m_reader == NULL)
 		return SCE_PAF_ERROR_FILE_NO_MEMORY;
@@ -697,7 +697,7 @@ int32_t HttpFileRangeReader::Read(void *buf, size_t nbyte)
 			char range[64] = { 0 };
 
 			if (FormatRange(range, sizeof(range), nbyte))
-				ScePafMisc_1156F852(&header, "Range", range, true);
+				_ZN3paf14HttpHeaderList9AddHeaderEPKcS2_b(&header, "Range", range, true);
 
 			HttpFileReaderParam param;
 
@@ -733,7 +733,7 @@ int32_t HttpFileRangeReader::Read(void *buf, size_t nbyte)
 			char range[64] = { 0 };
 
 			if (FormatRange(range, sizeof(range), nbyte))
-				ScePafMisc_1156F852(&config->header, "Range", range, true);
+				_ZN3paf14HttpHeaderList9AddHeaderEPKcS2_b(&config->header, "Range", range, true);
 			m_reader = new HttpFileHttpReader(config);
 			if (m_reader == NULL)
 				return SCE_PAF_ERROR_FILE_NO_MEMORY;
@@ -748,7 +748,7 @@ int32_t HttpFileRangeReader::Read(void *buf, size_t nbyte)
 			switch (m_reader->GetResponse()->code) {
 			case 206: {
 				ret = HttpFileRangeReaderParseContentRange(
-					this, ScePafMisc_82171187(m_reader->GetResponseHeaders(),
+					this, _ZNK3paf14HttpHeaderList8GetValueEPKci(m_reader->GetResponseHeaders(),
 								  "Content-Range", 0));
 				if (ret != 0) {
 					ret = SCE_PAF_ERROR_FILE_INVALID_CONTENT_RANGE;

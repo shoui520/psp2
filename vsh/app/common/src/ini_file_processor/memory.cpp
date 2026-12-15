@@ -99,7 +99,7 @@ IniAllocatorRef *iniAllocatorRefRelease(IniAllocatorRef *ref)
 				++g_poolsDestroyed;
 			}
 		}
-		ScePafStdc_1B77082E(ref->ops);
+		ScePafStdc__ZdlPv(ref->ops);
 	}
 	ref->owned = false;
 	ref->ops = NULL;
@@ -116,7 +116,7 @@ int iniAllocatorRefSet(IniAllocatorRef *ref, const IniConfig *config)
 	if (ref->ops != NULL) {
 		iniAllocatorRefRelease(ref);
 	}
-	copy = (IniAllocatorOps *)ScePafStdc_FC5CD359(sizeof(*copy));
+	copy = (IniAllocatorOps *)ScePafStdc__Znwj(sizeof(*copy));
 	if (copy != NULL) {
 		IniAllocatorOps *source = config->ops;
 
@@ -139,7 +139,7 @@ int iniAllocatorRefCreatePool(IniAllocatorRef *ref, SceSize size)
 		return SCE_INI_FILE_PROCESSOR_ERROR_INVALID_ARGUMENT;
 	if (ref->ops != NULL)
 		iniAllocatorRefRelease(ref);
-	pool = (IniPool *)ScePafStdc_FC5CD359(sizeof(*pool));
+	pool = (IniPool *)ScePafStdc__Znwj(sizeof(*pool));
 	if (pool == NULL)
 		return SCE_INI_FILE_PROCESSOR_ERROR_OUT_OF_MEMORY;
 	pool->alloc = iniPoolAlloc;

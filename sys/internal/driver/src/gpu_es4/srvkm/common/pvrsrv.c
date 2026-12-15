@@ -432,7 +432,7 @@ int SceGpuEs4ForDriver_990338F6(GpuTraceInfo *info)
 		info->gpuXbarClockFrequency = scePowerGetGpuXbarClockFrequency() * 1000000U;
 		info->armClockFrequency = scePowerGetArmClockFrequency() * 1000000U;
 		info->timebaseFrequency = SceSysrootForDriver_BFD8F2A2() * 1000000U;
-		info->sysClockFrequency = ScePowerForDriver_C63DACD5() * 1000000U;
+		info->sysClockFrequency = scePowerGetSysClockFrequency() * 1000000U;
 		info->busClockFrequency = scePowerGetBusClockFrequency() * 1000000U;
 		if (info->gpuClockFrequency[0] == 166000000U)
 			info->gpuClockFrequency[0] = 166500000U;
@@ -440,7 +440,7 @@ int SceGpuEs4ForDriver_990338F6(GpuTraceInfo *info)
 			info->gpuClockFrequency[1] = 166500000U;
 		if (info->gpuXbarClockFrequency == 166000000U)
 			info->gpuXbarClockFrequency = 166500000U;
-		info->wirelessState = ScePowerForDriver_06AF03DB(0);
+		info->wirelessState = scePowerGetUsingWirelessProc(0);
 	}
 	return PVRSRV_OK;
 }

@@ -2786,7 +2786,7 @@ int ds3ReadButtons(int port, struct ctrlNativeSample *output)
 		}
 		if (device->powerStateChecked == 0) {
 			device->powerStateChecked = 1;
-			if (ScePowerForDriver_394DE492() == 0)
+			if (scePowerGetDisplayActive() == 0)
 				report[4] |= 1;
 			leftX = report[6];
 		}
@@ -2890,7 +2890,7 @@ int ds3ReadButtons(int port, struct ctrlNativeSample *output)
 		}
 		if (device->powerStateChecked == 0) {
 			device->powerStateChecked = 1;
-			if (ScePowerForDriver_394DE492() == 0)
+			if (scePowerGetDisplayActive() == 0)
 				report[7] |= 1;
 		}
 		result = 40;

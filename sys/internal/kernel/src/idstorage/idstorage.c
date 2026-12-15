@@ -603,7 +603,7 @@ int sceIdStorageGetFreeLeaves(void)
 	return ret;
 }
 
-int SceIdStorageForDriver_31E08AFB(void)
+int sceIdStorageEnumId(void)
 {
 	int ret = sceKernelLockMutex(storage.mutex, 1, NULL);
 

@@ -36,10 +36,10 @@ void FrameBufferCopy::init(ArlInstance &gl)
 
 		m_textures[i] = common::SharedPtr<Texture2D>(new Texture2D(allocator));
 
-		SurfaceSize size = ScePafGraphics_AC339F46(&gl);
+		SurfaceSize size = _ZNK3paf5graph3arl11ArlInstance26GetFrameBufferInternalSizeEv(&gl);
 
-		ScePafGraphics_C4BD3558(m_textures[i].get(), size.m_width, size.m_height,
-					ScePafGraphics_96173730(&gl), 0, ScePafGraphics_BB119805(&gl));
+		_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(m_textures[i].get(), size.m_width, size.m_height,
+					_ZNK3paf5graph3arl11ArlInstance20GetFrameBufferFormatEv(&gl), 0, _ZNK3paf5graph3arl11ArlInstance26GetFrameBufferSurfaceFlagsEv(&gl));
 	}
 
 	m_fbo = common::SharedPtr<FrameBufferObject>(new FrameBufferObject());

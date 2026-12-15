@@ -167,7 +167,7 @@ void PageTurnRenderer::MakeDistanceTexture(common::SharedPtr<arl::TextureObject>
 
 	arl::Texture2D *object = static_cast<arl::Texture2D *>(texture.get());
 
-	ScePafGraphics_309D2902(object, 0, object->m_desc.m_width, object->m_desc.m_height,
+	_ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(object, 0, object->m_desc.m_width, object->m_desc.m_height,
 				object->m_desc.m_format, object->m_desc.m_levels, levels.ptr);
 	texture->setWrapS(arl::TEXTURE_WRAP_CLAMP_FULL_BORDER);
 	texture->setWrapT(arl::TEXTURE_WRAP_CLAMP_FULL_BORDER);

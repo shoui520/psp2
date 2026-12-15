@@ -152,7 +152,7 @@ int MtpServiceSessionMgr::clear(IPMI::Session *session)
 			for (paf::list<MtpContextMapping *>::iterator it =
 				     m_slots[i].contexts.begin();
 			     it != m_slots[i].contexts.end(); ++it) {
-				SceLibMtp_1021F75F((*it)->contextId);
+				sceMtpCancelExecution((*it)->contextId);
 				sce_paf_free(*it);
 			}
 			m_slots[i].contexts.clear();
@@ -198,7 +198,7 @@ int MtpServiceSessionMgr::cancelByProcessId(SceUID pid)
 
 	for (paf::list<MtpContextMapping *>::iterator it = m_slots[slotIndex].contexts.begin();
 	     it != m_slots[slotIndex].contexts.end(); ++it) {
-		SceLibMtp_1021F75F((*it)->contextId);
+		sceMtpCancelExecution((*it)->contextId);
 	}
 	m_slots[slotIndex].hostReset = 0;
 	unlock();

@@ -19,8 +19,8 @@ SceInt32 SceLibLocationInternal_A8531ABF(SceLocationHandle handle, SceUInt32 tim
 					 SceLocationLocationInfo *linfo);
 SceInt32 SceLibLocationInternal_29267421(SceLocationHandle handle, SceRtcTick timestamp,
 					 SceUInt32 timeout, SceLocationLocationInfo *linfo);
-SceInt32 SceLibLocationInternal_EEF11F68(const LocationAllocator *allocator);
-SceInt32 SceLibLocationInternal_209228A3(SceLocationHandle handle, const SceWChar16 *firstText,
+SceInt32 sceLocationSetHeapAllocator(const LocationAllocator *allocator);
+SceInt32 sceLocationConfirmSetMessage(SceLocationHandle handle, const SceWChar16 *firstText,
 					 const SceWChar16 *secondText, SceUInt32 arg);
 }
 

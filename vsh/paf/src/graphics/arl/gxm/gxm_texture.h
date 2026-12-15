@@ -319,11 +319,11 @@ extern "C" {
 /* requests the texture's mip levels be generated: nothing to do on GXM */
 void ScePafGraphics_FF97623F(paf::graph::arl::TextureObject *texture, float quality);
 /* sets up a 2D texture's surface for the size, format and levels given */
-bool ScePafGraphics_C4BD3558(paf::graph::arl::Texture2D *texture, int32_t width,
+bool _ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(paf::graph::arl::Texture2D *texture, int32_t width,
 			     int32_t height, ImageMode format, uint32_t levels,
 			     paf::graph::arl::SurfaceFlags flags);
 /* copies an image into a mip level of a texture whose surface is set up */
-int ScePafGraphics_309D2902(paf::graph::arl::Texture2D *texture, int32_t level, int32_t width,
+int _ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(paf::graph::arl::Texture2D *texture, int32_t level, int32_t width,
 			    int32_t height, ImageMode format, uint32_t levels, const void *data);
 /* loads an image file into a 2D texture, its levels from the image's array */
 bool ScePafGraphics_7C53C58A(paf::common::SharedPtr<paf::graph::arl::Texture2D> texture,
@@ -346,9 +346,9 @@ CreateTexture(common::SharedPtr<VramAllocator> allocator, SurfaceSize size, cons
 {
 	common::SharedPtr<Texture2D> texture(new Texture2D(allocator));
 
-	ScePafGraphics_C4BD3558(texture.get(), size.m_width, size.m_height, FORMAT, levels, flags);
+	_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(texture.get(), size.m_width, size.m_height, FORMAT, levels, flags);
 	if (data != NULL)
-		ScePafGraphics_309D2902(texture.get(), 0, size.m_width, size.m_height, FORMAT, levels,
+		_ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(texture.get(), 0, size.m_width, size.m_height, FORMAT, levels,
 					data);
 	return texture;
 }

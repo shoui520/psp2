@@ -2389,11 +2389,11 @@ inline WidgetStyleParam::~WidgetStyleParam()
 
 extern "C" {
 /* gives the widget parameter its widget, dropping its delete callback from the old one */
-int32_t ScePafResource_190E99A6(paf::ui::WidgetParam *param, paf::ui::Widget *widget);
+int32_t _ZN3paf2ui11WidgetParam6AttachEPNS0_6WidgetE(paf::ui::WidgetParam *param, paf::ui::Widget *widget);
 /* the delete callback of a widget parameter's widget: the parameter forgets it */
-void ScePafResource_2B873BCD(paf::ui::Widget *widget, void *param);
+void _ZN3paf2ui11WidgetParam9delete_cbEPNS0_6WidgetEPv(paf::ui::Widget *widget, void *param);
 /* the texture of the ID from the widget parameter's plugin, NULL without a plugin */
-paf::intrusive_ptr<paf::graph::Surface> ScePafResource_31C3B828(paf::ui::WidgetParam *param,
+paf::intrusive_ptr<paf::graph::Surface> _ZN3paf2ui11WidgetParam10GetTextureERKNS_7IDParamE(paf::ui::WidgetParam *param,
 								 const paf::IDParam &id);
 }
 
@@ -2405,7 +2405,7 @@ namespace ui {
 inline WidgetParam::~WidgetParam()
 {
 	if (m_widget != NULL)
-		m_widget->RemoveDeleteCB(ScePafResource_2B873BCD, this);
+		m_widget->RemoveDeleteCB(_ZN3paf2ui11WidgetParam9delete_cbEPNS0_6WidgetEPv, this);
 }
 
 }

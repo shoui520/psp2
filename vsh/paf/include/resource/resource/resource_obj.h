@@ -220,7 +220,7 @@ int32_t ScePafResource_42E4E566(paf::resource::ResourceObj *rscobj, int32_t loca
 void ScePafResource_556665FC(paf::resource::ResourceObj *rscobj,
 			     paf::memory::HeapAllocator *heap, bool create, bool shared);
 /* closes the resource's file */
-int32_t ScePafResource_CEED7338(paf::resource::ResourceObj *rscobj);
+int32_t _ZN3paf8resource11ResourceObj9CloseFileEv(paf::resource::ResourceObj *rscobj);
 /* the cxml allocator of a resource on the heap of its userdata (0x8106ead8, name ours) */
 void ResourceObjCxmlAllocator(paf::cxml::AllocationType type, void *userdata, void *old_addr,
 			      size_t required_size, void **addr, size_t *size);
@@ -250,12 +250,12 @@ int32_t ScePafResource_65C0FDF9(const paf::resource::ResourceObj *rscobj,
 				const paf::cxml::Element &elm, void **addr1, uint32_t *size1,
 				void **addr2, uint32_t *size2, int32_t *samplerate, uint32_t *type);
 /* reads the texture and model tables' files into a buffer on heap, and lets them go */
-int32_t ScePafResource_B72D030D(paf::resource::ResourceObj *rscobj, uint32_t align,
+int32_t _ZN3paf8resource11ResourceObj16LoadTextureTableEjPNS_6memory13HeapAllocatorE(paf::resource::ResourceObj *rscobj, uint32_t align,
 				paf::memory::HeapAllocator *heap);
-void ScePafResource_D60FF214(paf::resource::ResourceObj *rscobj, paf::memory::HeapAllocator *heap);
-int32_t ScePafResource_933C078B(paf::resource::ResourceObj *rscobj, uint32_t align,
+void _ZN3paf8resource11ResourceObj18UnloadTextureTableEPNS_6memory13HeapAllocatorE(paf::resource::ResourceObj *rscobj, paf::memory::HeapAllocator *heap);
+int32_t _ZN3paf8resource11ResourceObj14LoadModelTableEjPNS_6memory13HeapAllocatorE(paf::resource::ResourceObj *rscobj, uint32_t align,
 				paf::memory::HeapAllocator *heap);
-void ScePafResource_C240421A(paf::resource::ResourceObj *rscobj, paf::memory::HeapAllocator *heap);
+void _ZN3paf8resource11ResourceObj16UnloadModelTableEPNS_6memory13HeapAllocatorE(paf::resource::ResourceObj *rscobj, paf::memory::HeapAllocator *heap);
 /*
  * reads the sound table's files, into the common resource's shared storage when shared (made
  * when create, else opened), else on heap

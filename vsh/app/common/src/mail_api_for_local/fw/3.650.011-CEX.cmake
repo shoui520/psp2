@@ -68,23 +68,23 @@ set(MODULE_IMPORT_FUNCS
 	sceSysmoduleUnloadModuleInternalWithArg
 	sceSysmoduleLoadModuleInternalWithArg
 	sce_paf_malloc
-	ScePafStdc_19BB4B73
-	ScePafStdc_1B77082E
-	ScePafStdc_2730262C
+	ScePafStdc_abort
+	ScePafStdc__ZdlPv
+	__cxa_pure_virtual
 	sce_paf_memcpy
 	sce_paf_free
 	sce_paf_snprintf
-	ScePafStdc_5883A6E3
+	ScePafStdc_memcpy
 	sce_paf_strcmp
-	ScePafStdc_75ECC54E
+	ScePafStdc_memset
 	sce_paf_private_exit
 	sce_paf_private_atexit
-	ScePafStdc_C95732BB
+	ScePafStdc___aeabi_atexit
 	ScePafStdc_D608246A
 	sce_paf_memset
 	sce_paf_strlen
-	ScePafStdc_FC5CD359
-	ScePafCommon_23A39B05
+	ScePafStdc__Znwj
+	_ZN3paf6common11Utf8ToUtf16ERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPNS1_IwNS2_IwEENS4_IwEEEEi
 	sceKernelSendMsgPipe
 	sceKernelLoadStartModule
 	__stack_chk_fail
@@ -104,7 +104,7 @@ set(MODULE_IMPORT_FUNCS
 	sceKernelCloseMsgPipe
 )
 set(MODULE_IMPORT_VARS
-	ScePafStdc_610F2F91
-	ScePafStdc_B4A712A7
+	_ZN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE12empty_stringE
+	_ZN3paf12basic_stringIwNS_11char_traitsIwEENS_9allocatorIwEEE12empty_stringE
 	__stack_chk_guard
 )

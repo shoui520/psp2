@@ -166,7 +166,7 @@ struct GpsEmuContext {
 };
 
 extern "C" {
-void *ScePafStdc_3CF19248(SceSize size, void *heap);
+void *_ZnajPN3paf6memory13HeapAllocatorE(SceSize size, void *heap);
 int sce_paf_atoi(const char *str);
 double sce_paf_atof(const char *str);
 long sce_paf_strtol(const char *str, char **endPtr, int base);
@@ -987,7 +987,7 @@ static int gpsEmuStartInternal(const char *nmeaPath)
 	s_gpsEmuBufferCursor = 0;
 	s_gpsEmuSmallFileLoaded = 0;
 
-	char *readBuf = static_cast<char *>(ScePafStdc_3CF19248(GPS_EMU_READ_BUFFER_SIZE, g_locationHeap));
+	char *readBuf = static_cast<char *>(_ZnajPN3paf6memory13HeapAllocatorE(GPS_EMU_READ_BUFFER_SIZE, g_locationHeap));
 	s_gpsEmuStorage.readBuffer = readBuf;
 	if (readBuf == NULL) {
 		sceIoClose(fd);

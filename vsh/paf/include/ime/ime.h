@@ -145,7 +145,7 @@ int32_t sceImeVshSetCaretGeometry(void *ime, const SceImeVshCaretGeometry *geome
 /* the text and the caret's index in it */
 int32_t sceImeVshUpdateContext(void *ime, const wchar_t *text, uint32_t caret);
 /* the caret at the index in the preedit text */
-int32_t ScePafLowlayer_5CE62E49(void *ime, uint32_t index);
+int32_t sceImeVshSetCaretIndexInPreedit(void *ime, uint32_t index);
 /* closes the IME */
 int32_t sceImeVshClose(void *ime);
 int32_t sceImeConfigSet(uint64_t language, int32_t id, int32_t value);

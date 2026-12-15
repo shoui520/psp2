@@ -13,7 +13,7 @@ extern "C" {
 
 /* a value of the location service's own, read over a connection of its own: SceMsgDialogPlugin
    reads its bits 2 and 4 to pick its location messages */
-SceInt32 SceLibLocation_C1CFEC92(SceUInt32 *value);
+SceInt32 sceLocationGetDeviceStatus(SceUInt32 *value);
 
 #ifdef __cplusplus
 }

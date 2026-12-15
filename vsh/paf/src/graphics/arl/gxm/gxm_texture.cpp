@@ -154,7 +154,7 @@ Texture2D::~Texture2D()
 }
 }
 
-bool ScePafGraphics_C4BD3558(Texture2D *texture, int32_t width, int32_t height, ImageMode format,
+bool _ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(Texture2D *texture, int32_t width, int32_t height, ImageMode format,
 			     uint32_t levels, SurfaceFlags flags)
 {
 	return texture->alloc(TextureDesc(width, height, format, levels), 1, 0, flags);
@@ -173,7 +173,7 @@ bool Texture2D::init(const common::SharedPtr<TextureObject> &other)
 }
 }
 
-int ScePafGraphics_309D2902(Texture2D *texture, int32_t level, int32_t width, int32_t height,
+int _ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(Texture2D *texture, int32_t level, int32_t width, int32_t height,
 			    ImageMode format, uint32_t levels, const void *data)
 {
 	if (texture->m_desc.m_width == 0 || texture->m_desc.m_height == 0)

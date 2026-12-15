@@ -48,7 +48,7 @@ void VideoProfilerMpePath::Parse()
 	SceSize size = root - m_path + 1;
 	if (size > VIDEO_PROFILER_PATH_MAX)
 		return;
-	m_rootPath = (char *)ScePafStdc_3CF19248(size, VideoProfilerGetHeap());
+	m_rootPath = (char *)_ZnajPN3paf6memory13HeapAllocatorE(size, VideoProfilerGetHeap());
 	sce_paf_strncpy(m_rootPath, m_path, size);
 	m_rootPath[size - 1] = '\0';
 

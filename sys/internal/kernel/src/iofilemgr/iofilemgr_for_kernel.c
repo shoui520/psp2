@@ -8,9 +8,9 @@
 #include "iofilemgr_internal.h"
 #include <fios2/fios2_errors.h>
 
-void *g_ioFiosDcloseEnabled __attribute__((section(".data"))) = SceFios2KernelForDriver_DD7627EC;
-void *g_ioFiosDopenEnabled __attribute__((section(".data"))) = SceFios2KernelForDriver_3B329E86;
-void *g_ioFiosOpenEnabled __attribute__((section(".data"))) = SceFios2KernelForDriver_0F456345;
+void *g_ioFiosDcloseEnabled __attribute__((section(".data"))) = sceFiosKernelOverlayDHCloseSyncForDriver;
+void *g_ioFiosDopenEnabled __attribute__((section(".data"))) = sceFiosKernelOverlayDHOpenSyncForDriver;
+void *g_ioFiosOpenEnabled __attribute__((section(".data"))) = sceFiosKernelOverlayResolveSyncForDriver;
 
 /* the flags that may create or change the file: the overlay resolves them for writing */
 #define IO_OPEN_WRITE_FLAGS	(SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC)
@@ -30,7 +30,7 @@ SceUID SceIofilemgrForDriver_C3D34965(SceUID pid, const char *path, int flags, S
 	if (resolved == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
 
-	ret = SceFios2KernelForDriver_0F456345(pid, forWrite, path, resolved, 0x400);
+	ret = sceFiosKernelOverlayResolveSyncForDriver(pid, forWrite, path, resolved, 0x400);
 	if (ret < 0)
 		goto error;
 	fd = sceIoOpen(resolved, flags, mode);
@@ -93,7 +93,7 @@ SceUID sceIoDopenInternal(const char *dirname)
 		goto out;
 	}
 
-	ret = SceFios2KernelForDriver_3B329E86(&handle, dirname, 0, 0xff);
+	ret = sceFiosKernelOverlayDHOpenSyncForDriver(&handle, dirname, 0, 0xff);
 	if (ret < 0) {
 		fd = convertFiosError(ret);
 		if (fd != SCE_ERROR_ERRNO_ENODEV) {
@@ -131,7 +131,7 @@ SceUID sceIoDopenInternal(const char *dirname)
 decrement:
 	decrement_user_fd_count(pid, thid, 0);
 close:
-	SceFios2KernelForDriver_DD7627EC(handle);
+	sceFiosKernelOverlayDHCloseSyncForDriver(handle);
 restore:
 	res = setThreadIoPriority(old);
 	SCE_DBG_ASSERT(res == 0, 288);
@@ -167,7 +167,7 @@ int sceIoDreadInternal(SceUID fd, SceIoDirent *dir)
 	if (old == SCE_ERROR_ERRNO_EINVAL)
 		return old;
 
-	ret = SceFios2KernelForDriver_28E28A58(handle, dir);
+	ret = sceFiosKernelOverlayDHReadSyncForDriver(handle, dir);
 	if (ret == 0)
 		ret = 1;
 	else if (ret == SCE_FIOS_ERROR_EOF)	/* no more entries */
@@ -188,7 +188,7 @@ int sceIoDcloseInternal(SceUID fd)
 	if (g_ioFiosDcloseEnabled != NULL) {
 		handle = SceIofilemgrForDriver_338DCD68(fd, &ret);
 		if (handle != 0) {
-			ret = SceFios2KernelForDriver_DD7627EC(handle);
+			ret = sceFiosKernelOverlayDHCloseSyncForDriver(handle);
 			if (ret != 0) {
 				ret = convertFiosError(ret);
 			} else {

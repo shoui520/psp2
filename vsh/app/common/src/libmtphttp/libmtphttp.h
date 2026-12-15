@@ -21,8 +21,8 @@ SceInt32 SceLibMtpHttp_D35D8424(void);
 SceInt32 SceLibMtpHttp_3E17312F(SceSslMemoryPoolStats *currentStat);
 
 /* the SceHttp counterparts */
-SceInt32 SceLibMtpHttp_D82F7256(SceSize poolSize);
-SceInt32 SceLibMtpHttp_DF9A48DA(void);
+SceInt32 sceMtpHttpInit(SceSize poolSize);
+SceInt32 sceMtpHttpTerm(void);
 SceInt32 SceLibMtpHttp_5B31E373(SceHttpMemoryPoolStats *currentStat);
 SceInt32 SceLibMtpHttp_505331F6(const char *userAgent, SceInt32 httpVer, SceBool autoProxyConf);
 SceInt32 SceLibMtpHttp_314CE923(SceInt32 tmplId);
@@ -33,8 +33,8 @@ SceInt32 SceLibMtpHttp_72684CF8(SceInt32 reqId);
 SceInt32 SceLibMtpHttp_D2904E5A(SceInt32 reqId, const void *postData, SceSize size);
 SceInt32 SceLibMtpHttp_1D6F97E9(SceInt32 reqId);
 SceInt32 SceLibMtpHttp_7BA117AA(SceInt32 reqId, SceULong64 *contentLength);
-SceInt32 SceLibMtpHttp_E6895A35(SceInt32 reqId, SceInt32 *statusCode);
-SceInt32 SceLibMtpHttp_601596DC(SceInt32 reqId, void *data, SceSize size);
+SceInt32 sceMtpHttpGetStatusCode(SceInt32 reqId, SceInt32 *statusCode);
+SceInt32 sceMtpHttpReadData(SceInt32 reqId, void *data, SceSize size);
 SceInt32 SceLibMtpHttp_0E6897BC(SceInt32 id, const char *name, const char *value, SceUInt32 mode);
 SceInt32 SceLibMtpHttp_6A8BF9D5(SceInt32 id, const char *name);
 SceInt32 SceLibMtpHttp_94B3A908(SceInt32 id, SceHttpAuthInfoCallback cbfunc, void *userArg);

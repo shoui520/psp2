@@ -273,24 +273,24 @@ SceUInt32 vshRtcUnregisterSecureAlarmCallback(SceUID cb)
 
 SceUInt32 vshDisplaySetInvertColors(int head, int enable)
 {
-	VSH_BRIDGE(SceDisplayForDriver_19140ACD(head, enable));
+	VSH_BRIDGE(sceDisplaySetInvertColors(head, enable));
 }
 
 int vshDisplaySetViewportConf(SceUInt32 head, SceUInt32 plane,
 			      const SceDisplayViewportConf *conf)
 {
-	VSH_BRIDGE(SceDisplayForDriver_EE5EB52D(head, plane, conf));
+	VSH_BRIDGE(sceDisplaySetViewportConf(head, plane, conf));
 }
 
 int vshDisplayGetActualViewportConf(SceUInt32 head, SceUInt32 plane,
 				    SceDisplayViewportConf *conf)
 {
-	VSH_BRIDGE(SceDisplayForDriver_40ACFE51(head, plane, conf));
+	VSH_BRIDGE(sceDisplayGetActualViewportConf(head, plane, conf));
 }
 
 SceUInt32 vshDisplayRegisterFrameBufCallback(SceUID cb)
 {
-	VSH_BRIDGE_UID(cb, SceDisplayForDriver_6E22990E(uid));
+	VSH_BRIDGE_UID(cb, sceDisplayRegisterFrameBufCallback(uid));
 }
 
 SceUInt32 vshCtrlSetIdleCancelKey(int a, int b, int c, int d)
@@ -398,27 +398,27 @@ SceUInt32 vshPowerRequestColdReset(void)
 
 SceUInt32 vshPowerSetPowerSwMode(int mode)
 {
-	VSH_BRIDGE(ScePowerForDriver_C1853BA7(mode));
+	VSH_BRIDGE(scePowerSetPowerSwModeForUser(mode));
 }
 
 SceUInt32 vshPowerSetStandbyButtonPushTime(int time)
 {
-	VSH_BRIDGE(ScePowerForDriver_675A84ED(time));
+	VSH_BRIDGE(scePowerSetStandbyButtonPushTime(time));
 }
 
 SceUInt32 vshPowerSetPsButtonPushTime(int time)
 {
-	VSH_BRIDGE(ScePowerForDriver_CF8F0529(time));
+	VSH_BRIDGE(scePowerSetPsButtonPushTime(time));
 }
 
 SceUInt32 vshPowerGetWakeupFactor(void)
 {
-	VSH_BRIDGE(ScePowerForDriver_9F26222A());
+	VSH_BRIDGE(scePowerGetWakeupFactor());
 }
 
 SceUInt32 vshPowerSetBatteryFakeStatus(const struct PowerBatteryFakeStatus *status)
 {
-	VSH_BRIDGE(ScePowerForDriver_0C6973B8(status));
+	VSH_BRIDGE(scePowerSetBatteryFakeStatus(status));
 }
 
 SceUInt32 vshPowerRequestHibernate(void)

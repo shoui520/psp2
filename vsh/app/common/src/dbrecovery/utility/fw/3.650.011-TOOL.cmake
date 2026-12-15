@@ -33,16 +33,16 @@ set(MODULE_IMPORT_FUNCS
 	SceShellSvc_B31E7F1C
 	__stack_chk_fail
 	sceAppMgrGetStatusByAppId
-	ScePafStdc_1B77082E
-	ScePafStdc_D41FD265
-	ScePafStdc_FC5CD359
-	ScePafThread_23B8F66F
-	ScePafToplevel_F72FC59E
+	ScePafStdc__ZdlPv
+	sce_paf_printf_dummy
+	ScePafStdc__Znwj
+	_ZN3paf6thread9CallQueue7EnqueueEPKcPFvPvES4_
+	_ZN3paf9Framework8InstanceEv
 	SceCommonGuiDialog_20B141F1
 	SceCommonGuiDialog_696DB9C9
 )
 set(MODULE_IMPORT_VARS
 	__stack_chk_guard
-	ScePafStdc_B4A712A7
-	ScePafThread_83CE85DD
+	_ZN3paf12basic_stringIwNS_11char_traitsIwEENS_9allocatorIwEEE12empty_stringE
+	_ZN3paf6thread9CallQueue21main_thread_callqueueE
 )

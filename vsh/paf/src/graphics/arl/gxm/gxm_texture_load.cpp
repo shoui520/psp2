@@ -44,7 +44,7 @@ bool ScePafGraphics_7C53C58A(common::SharedPtr<Texture2D> texture, const string 
 
 	if (image->GetMode() != ImageMode_DXT1 && image->GetMode() != ImageMode_DXT3 &&
 	    image->GetMode() != ImageMode_DXT5) {
-		ScePafGraphics_C4BD3558(texture.get(), width, height, mode, levels, flags);
+		_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(texture.get(), width, height, mode, levels, flags);
 		for (uint32_t level = 0; level < levels; ++level) {
 			image::ImagePoint pos(level, 0);
 
@@ -52,7 +52,7 @@ bool ScePafGraphics_7C53C58A(common::SharedPtr<Texture2D> texture, const string 
 
 			image::ImageBuffer data = image->ToBuffer(true);
 
-			ScePafGraphics_309D2902(texture.get(), level, width, height, mode, levels,
+			_ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(texture.get(), level, width, height, mode, levels,
 						data.buff);
 			width >>= 1;
 			height >>= 1;

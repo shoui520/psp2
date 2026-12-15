@@ -81,7 +81,7 @@ paf::memory::HeapAllocator *pictureWorkHeapGet(void);
 void pictureWorkHeapClear(void);
 
 extern "C" {
-void *ScePafStdc_3CF19248(size_t size, void *heap);
+void *_ZnajPN3paf6memory13HeapAllocatorE(size_t size, void *heap);
 }
 
 /* Abstract output stream */

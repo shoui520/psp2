@@ -60,21 +60,21 @@ set(MODULE_IMPORT_FUNCS
 	sce_paf_memmove
 	sce_paf_strtok_r
 	sce_paf_strncmp
-	ScePafStdc_2730262C
+	__cxa_pure_virtual
 	sce_paf_memcpy
-	ScePafStdc_5883A6E3
+	ScePafStdc_memcpy
 	sce_paf_atoi
 	sce_paf_strcmp
-	ScePafStdc_6AB297BE
+	ScePafStdc___cxa_guard_release
 	sce_paf_strcasecmp
-	ScePafStdc_75ECC54E
+	ScePafStdc_memset
 	sce_paf_memcmp
 	sce_paf_strncasecmp
-	ScePafStdc_C95732BB
-	ScePafStdc_CB26B866
+	ScePafStdc___aeabi_atexit
+	ScePafStdc___cxa_guard_acquire
 	sce_paf_memset
 	sce_paf_strncpy
-	ScePafStdc_F36BABE3
+	ScePafStdc___cxa_finalize
 	sce_paf_strlen
 	SceSqliteVsh_0EF04E45
 	SceSqliteVsh_11AD1CD1

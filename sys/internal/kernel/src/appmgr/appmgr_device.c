@@ -2858,7 +2858,7 @@ int sceAppMgrSetDisplayMergeConf(SceUInt32 setting, SceUInt32 alpha)
 	g_appmgrDisplayMergeSetting = setting;
 	g_appmgrDisplayMergeAlpha = alpha;
 #endif
-	mergeResult = SceDisplayForDriver_6B198052(0, setting, alpha);
+	mergeResult = sceDisplaySetMergeConf(0, setting, alpha);
 	if (mergeResult < 0) {
 		g_appmgrMainMutexOwner = -1;
 		result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
@@ -2875,7 +2875,7 @@ int sceAppMgrSetDisplayMergeConf(SceUInt32 setting, SceUInt32 alpha)
 		}
 		return mergeResult;
 	}
-	mergeResult = SceDisplayForDriver_6B198052(1, g_appmgrDisplayMergeSetting,
+	mergeResult = sceDisplaySetMergeConf(1, g_appmgrDisplayMergeSetting,
 		g_appmgrDisplayMergeAlpha);
 	g_appmgrMainMutexOwner = -1;
 	if (mergeResult < 0) {
@@ -2999,8 +2999,8 @@ inline __attribute__((always_inline)) int _SetDisplayOwner(SceUInt32 plane, SceU
 	APPMGR_DEVICE_ASSERT_UNLOCKED(2026, "_SetDisplayOwner");
 	if (plane > 1)
 		return (int)SCE_APPMGR_ERROR_PARAM;
-	SceDisplayForDriver_B54962A1(0, plane, pid);
-	SceDisplayForDriver_B54962A1(1, plane, pid);
+	sceDisplaySetOwner(0, plane, pid);
+	sceDisplaySetOwner(1, plane, pid);
 	if (plane == 0) {
 		if (g_appmgrDebugNotifier != NULL)
 			g_appmgrDebugNotifier(23, pid, g_appmgrDevice.displayOwner[0], 0);

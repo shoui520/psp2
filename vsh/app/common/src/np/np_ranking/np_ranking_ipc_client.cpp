@@ -36,13 +36,13 @@ int scoreIpcOpen(void *initFlag)
 	if (mem == NULL)
 		return SCE_NP_COMMUNITY_ERROR_OUT_OF_MEMORY;
 
-	int ret = SceIpmi_BC3A3031(&s_scoreIpcClient, &config, mem);
+	int ret = _ZN11BlockingIpc6Client6createEPPS0_PKNS0_6ConfigEPv(&s_scoreIpcClient, &config, mem);
 	if (ret != 0) {
 		scoreMemFree(mem);
 		return ret;
 	}
 
-	ret = SceIpmi_2C6DB642(s_scoreIpcClient);
+	ret = _ZN11BlockingIpc6Client7connectEv(s_scoreIpcClient);
 	if (ret != 0) {
 		switch (ret) {
 		case NP_SCORE_IPMI_ERR_UNAVAILABLE:
@@ -54,7 +54,7 @@ int scoreIpcOpen(void *initFlag)
 		default:
 			break;
 		}
-		SceIpmi_A20BB95B(s_scoreIpcClient);
+		_ZN11BlockingIpc6Client7destroyEv(s_scoreIpcClient);
 		scoreMemFree(mem);
 		s_scoreIpcClient = NULL;
 		return ret;
@@ -62,7 +62,7 @@ int scoreIpcOpen(void *initFlag)
 
 	ret = scoreIpcStubOpen(SceIpmi_1372C7B7(s_scoreIpcClient), initFlag);
 	if (ret < 0) {
-		SceIpmi_A20BB95B(s_scoreIpcClient);
+		_ZN11BlockingIpc6Client7destroyEv(s_scoreIpcClient);
 		scoreMemFree(mem);
 		s_scoreIpcClient = NULL;
 		return ret;
@@ -74,7 +74,7 @@ int scoreIpcOpen(void *initFlag)
 	sceClibSnprintf(evfName, sizeof(evfName) - 1, "%s_%08x", "SceNpScoreIpc", pid);
 	SceUID evfId = sceKernelOpenEventFlag(evfName);
 	if (evfId < 0) {
-		SceIpmi_A20BB95B(s_scoreIpcClient);
+		_ZN11BlockingIpc6Client7destroyEv(s_scoreIpcClient);
 		scoreMemFree(mem);
 		s_scoreIpcClient = NULL;
 		return evfId;
@@ -92,11 +92,11 @@ int scoreIpcClose(void)
 	int closeFlag = 0;
 	sceKernelCloseEventFlag(s_scoreIpcEventFlagId);
 	scoreIpcStubClose(SceIpmi_1372C7B7(s_scoreIpcClient), &closeFlag);
-	int ret = SceIpmi_3554D4B0(s_scoreIpcClient);
+	int ret = _ZN11BlockingIpc6Client10disconnectEv(s_scoreIpcClient);
 	if (ret == NP_SCORE_IPMI_ERR_NOT_CONNECTED)
 		return ret;
 
-	SceIpmi_A20BB95B(s_scoreIpcClient);
+	_ZN11BlockingIpc6Client7destroyEv(s_scoreIpcClient);
 	scoreMemFree(s_scoreIpcClient);
 	s_scoreIpcClient = NULL;
 	return 0;
@@ -107,7 +107,7 @@ int scoreIpcCreateRequest(int *reqIdOut, const NpScoreCreateRequestParam *param)
 	if (s_scoreIpcClient == NULL)
 		return SCE_NP_COMMUNITY_ERROR_NOT_INITIALIZED;
 
-	int ret = SceIpmi_367CEF82(s_scoreIpcClient, reqIdOut, param, sizeof(*param));
+	int ret = _ZN11BlockingIpc6Client13createRequestEPiPKvj(s_scoreIpcClient, reqIdOut, param, sizeof(*param));
 	if (ret == BLOCKING_IPC_ERROR_NO_FREE_REQUEST)
 		return SCE_NP_COMMUNITY_ERROR_TOO_MANY_OBJECTS;
 	return ret;
@@ -118,7 +118,7 @@ int scoreIpcDestroyRequest(int reqId)
 	if (s_scoreIpcClient == NULL)
 		return SCE_NP_COMMUNITY_ERROR_NOT_INITIALIZED;
 
-	int ret = SceIpmi_5ECD40E9(s_scoreIpcClient, reqId);
+	int ret = _ZN11BlockingIpc6Client14destroyRequestEi(s_scoreIpcClient, reqId);
 	switch (ret) {
 	case BLOCKING_IPC_ERROR_REQUEST_NOT_FOUND:
 	case BLOCKING_IPC_ERROR_REQUEST_BUSY:
@@ -135,7 +135,7 @@ int scoreIpcAbortRequest(int reqId)
 	if (s_scoreIpcClient == NULL)
 		return SCE_NP_COMMUNITY_ERROR_NOT_INITIALIZED;
 
-	int ret = SceIpmi_48E072C8(s_scoreIpcClient, reqId);
+	int ret = _ZN11BlockingIpc6Client12abortRequestEi(s_scoreIpcClient, reqId);
 	if (ret == BLOCKING_IPC_ERROR_REQUEST_NOT_FOUND)
 		return SCE_NP_COMMUNITY_ERROR_INVALID_ID;
 	return ret;

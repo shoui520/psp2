@@ -140,6 +140,6 @@ public:
 }
 
 /* whether the pool's allocator prints its messages (Sony's name not found) */
-extern "C" int32_t ScePafGraphics_404AC3D7(paf::graph::SurfacePool *pool);
+extern "C" int32_t _ZN3paf5graph11SurfacePool17GetDebugPrintFlagEv(paf::graph::SurfacePool *pool);
 
 #endif

@@ -39,9 +39,9 @@ set(MODULE_IMPORT_FUNCS
 	sceClibMspaceFree
 	sceClibMspaceDestroy
 	sceKernelCreateLwMutex
-	SceLibLocation_0341758B
+	sceLocationGetMode
 	SceLibLocation_41C1E68F
-	SceLibLocation_4C8B6F21
+	sceLocationGetClientInfo
 	SceLibLocation_5C7185D2
 	SceLibLocation_EFC9BD25
 )

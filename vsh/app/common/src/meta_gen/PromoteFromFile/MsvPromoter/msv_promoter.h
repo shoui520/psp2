@@ -104,12 +104,12 @@ struct DbField {
 	{
 	}
 
-	/* PAF's operator new[](size_t, HeapAllocator *), imported as ScePafStdc_3CF19248:
+	/* PAF's operator new[](size_t, HeapAllocator *), imported as _ZnajPN3paf6memory13HeapAllocatorE:
 	 * NULL without a heap */
 	static inline __attribute__((always_inline)) void *operator new[](
 		size_t size, paf::memory::HeapAllocator *allocator) throw()
 	{
-		return ScePafStdc_3CF19248(size, allocator);
+		return _ZnajPN3paf6memory13HeapAllocatorE(size, allocator);
 	}
 };
 
@@ -141,12 +141,12 @@ struct ColumnSpec {
 		return *this;
 	}
 
-	/* PAF's operator new[](size_t, HeapAllocator *), imported as ScePafStdc_3CF19248:
+	/* PAF's operator new[](size_t, HeapAllocator *), imported as _ZnajPN3paf6memory13HeapAllocatorE:
 	 * NULL without a heap */
 	static inline __attribute__((always_inline)) void *operator new[](
 		size_t size, paf::memory::HeapAllocator *allocator) throw()
 	{
-		return ScePafStdc_3CF19248(size, allocator);
+		return _ZnajPN3paf6memory13HeapAllocatorE(size, allocator);
 	}
 };
 

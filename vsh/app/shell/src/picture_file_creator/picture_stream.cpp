@@ -132,9 +132,9 @@ PictureFileStream::PictureFileStream(uint32_t totalBufSize)
 
 	if (m_bufSize != 0) {
 		m_buffers[0] = static_cast<uint8_t *>(
-			ScePafStdc_3CF19248(m_bufSize, s_pictureWorkHeap));
+			_ZnajPN3paf6memory13HeapAllocatorE(m_bufSize, s_pictureWorkHeap));
 		m_buffers[1] = static_cast<uint8_t *>(
-			ScePafStdc_3CF19248(m_bufSize, s_pictureWorkHeap));
+			_ZnajPN3paf6memory13HeapAllocatorE(m_bufSize, s_pictureWorkHeap));
 		if (m_buffers[0] == NULL || m_buffers[1] == NULL) {
 			m_bufSize = 0;
 			if (m_buffers[0] != NULL) {
@@ -343,7 +343,7 @@ int PictureFileStream::CopyTo(PictureOutputStream *dst)
 		return ret;
 
 	uint8_t *copyBuf = static_cast<uint8_t *>(
-		ScePafStdc_3CF19248(1024, s_pictureWorkHeap));
+		_ZnajPN3paf6memory13HeapAllocatorE(1024, s_pictureWorkHeap));
 	if (copyBuf == NULL)
 		return PIC_CREATOR_ERROR_OUT_OF_MEMORY;
 

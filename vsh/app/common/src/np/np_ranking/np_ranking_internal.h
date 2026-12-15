@@ -265,16 +265,16 @@ extern "C" {
 int SceNpManager_96DF1B76(SceNpCommunicationConfig *commConf);
 
 SceSize SceIpmi_296D44D4(const BlockingIpc::Client::Config *config);
-int SceIpmi_BC3A3031(BlockingIpc::Client **clientOut, const BlockingIpc::Client::Config *config,
+int _ZN11BlockingIpc6Client6createEPPS0_PKNS0_6ConfigEPv(BlockingIpc::Client **clientOut, const BlockingIpc::Client::Config *config,
 		     void *memory);
-int SceIpmi_2C6DB642(BlockingIpc::Client *client);
-int SceIpmi_3554D4B0(BlockingIpc::Client *client);
-int SceIpmi_A20BB95B(BlockingIpc::Client *client);
+int _ZN11BlockingIpc6Client7connectEv(BlockingIpc::Client *client);
+int _ZN11BlockingIpc6Client10disconnectEv(BlockingIpc::Client *client);
+int _ZN11BlockingIpc6Client7destroyEv(BlockingIpc::Client *client);
 IPMI::Client *SceIpmi_1372C7B7(BlockingIpc::Client *client);
-int SceIpmi_367CEF82(BlockingIpc::Client *client, int *reqIdOut, const void *param,
+int _ZN11BlockingIpc6Client13createRequestEPiPKvj(BlockingIpc::Client *client, int *reqIdOut, const void *param,
 		     SceSize paramSize);
-int SceIpmi_5ECD40E9(BlockingIpc::Client *client, int reqId);
-int SceIpmi_48E072C8(BlockingIpc::Client *client, int reqId);
+int _ZN11BlockingIpc6Client14destroyRequestEi(BlockingIpc::Client *client, int reqId);
+int _ZN11BlockingIpc6Client12abortRequestEi(BlockingIpc::Client *client, int reqId);
 }
 
 /* np_ranking_memory.cpp */

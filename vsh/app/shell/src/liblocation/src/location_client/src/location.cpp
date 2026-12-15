@@ -339,7 +339,7 @@ SceInt32 sceLocationSetGpsEmulationFile(unsigned char *filename)
 }
 
 /* a value of the location service's own, read over a connection of its own */
-SceInt32 SceLibLocation_C1CFEC92(SceUInt32 *value)
+SceInt32 sceLocationGetDeviceStatus(SceUInt32 *value)
 {
 	IpcClientInfo *info;
 	SceInt32 result;
@@ -395,7 +395,7 @@ void SceLibLocation_991AF2D0(SceInt32 *pPriority, SceInt32 *pCpuAffinityMask)
 }
 
 /* the handle's client, while the library runs as the mode the caller expects */
-IpcClientInfo *SceLibLocation_4C8B6F21(SceLocationHandle handle)
+IpcClientInfo *sceLocationGetClientInfo(SceLocationHandle handle)
 {
 	SceUInt32 mode = IpcClientList::getInstance()->getMode();
 
@@ -406,7 +406,7 @@ IpcClientInfo *SceLibLocation_4C8B6F21(SceLocationHandle handle)
 	return NULL;
 }
 
-SceUInt32 SceLibLocation_0341758B(void)
+SceUInt32 sceLocationGetMode(void)
 {
 	return IpcClientList::getInstance()->getMode();
 }

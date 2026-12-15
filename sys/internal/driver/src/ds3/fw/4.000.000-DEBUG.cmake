@@ -140,7 +140,7 @@ set(MODULE_IMPORT_FUNCS
 	SceCtrlForDriver_AA36F578
 	SceMotionDevForDriver_7FD06731
 	SceTouchForDriver_03C3AC7C
-	ScePowerForDriver_394DE492
+	scePowerGetDisplayActive
 	sceRegMgrGetKeyInt
 	sceRegMgrSystemParamGetInt
 	SceSysconForDriver_CBD6D8BC

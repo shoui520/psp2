@@ -339,7 +339,7 @@ int TtmlElement::ParseLength(char *str, int index, int screen, float *length)
 			    str[i] != ' ') {
 				suffix = &str[i];
 				if (i != 0 && n == index) {
-					number = (char *)ScePafStdc_3CF19248(i + 1,
+					number = (char *)_ZnajPN3paf6memory13HeapAllocatorE(i + 1,
 									     VideoProfilerGetHeap());
 					if (number == NULL)
 						return 0;

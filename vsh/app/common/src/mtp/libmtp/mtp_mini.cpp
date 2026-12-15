@@ -100,7 +100,7 @@ int sceMtpBeginHttpGetPropertyWithUrl(const char *url, int arg, SceUInt32 *conte
 	return ret;
 }
 
-int SceLibMtp_54CDF039(SceUInt32 contextId, int arg1, int arg2)
+int sceMtpEndHttpGetPropertyWithUrl(SceUInt32 contextId, int arg1, int arg2)
 {
 	int result[2];
 
@@ -143,7 +143,7 @@ int sceMtpSendData(SceUInt32 contextId, const void *data, SceSize size, SceSize 
 	return ret;
 }
 
-int SceLibMtp_77793BF2(SceUInt32 contextId, int result)
+int sceMtpSetResponse(SceUInt32 contextId, int result)
 {
 	MtpContext *context = NULL;
 	int ret;
@@ -204,7 +204,7 @@ static inline void _cancelTransaction(void)
 		MTP_ERR("MINI:", 66, "mtpCoreSendEvent failed: 0x%x\n", ret);
 }
 
-int SceLibMtp_1021F75F(SceUInt32 contextId)
+int sceMtpCancelExecution(SceUInt32 contextId)
 {
 	MtpContext *cancel = NULL;
 	MtpContext *context = NULL;

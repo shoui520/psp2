@@ -452,7 +452,7 @@ set(MODULE_IMPORT_FUNCS
 	SceModulemgrForDriver_BBE1771C
 	sceBbmcTurnOnForDriver
 	sceBbmcTurnOffForDriver
-	SceBbmcForDriver_4281E476
+	sceBbmcDLUpdaterCheckComVersionForDriver
 	sceBbmcResumeSubscriberCallbackForDriver
 	sceBbmcSubscribeFeatureIdForDriver
 	sceBbmcDLUpdaterGetSequenceForDriver

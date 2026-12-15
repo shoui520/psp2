@@ -11,69 +11,69 @@ SceBbmc:
       version: 1
       nid: 0x2907BCF0
       functions:
-        - SceBbmcForDriver_009C73D2: 0x009C73D2
-        - SceBbmcForDriver_07ADDA90: 0x07ADDA90
+        - sceBbmcFileRefreshResponseForDriver: 0x009C73D2
+        - sceBbmcGetIdStorageFrom3GModuleForDriver: 0x07ADDA90
         - sceBbmcSMSReadDoneForDriver: 0x0819A4DD
         - sceBbmcSMSSendForDriver: 0x0AF6520F
         - sceBbmcTurnOnForDriver: 0x192D641F
         - sceBbmcSMSReadAckForDriver: 0x1B122CE5
-        - SceBbmcForDriver_24EE6E9C: 0x24EE6E9C
-        - SceBbmcForDriver_2930DB51: 0x2930DB51
+        - sceBbmcReadSimContentDoneForDriver: 0x24EE6E9C
+        - sceBbmcGetFileRefreshDetailForDriver: 0x2930DB51
         - sceBbmcDLQDownloadSlotImageForDriver: 0x2CD4131A
         - sceBbmcTurnOffForDriver: 0x393E70CB
-        - SceBbmcForDriver_399EF002: 0x399EF002
-        - SceBbmcForDriver_3D06FDB0: 0x3D06FDB0
-        - SceBbmcForDriver_3D27000A: 0x3D27000A
-        - SceBbmcForDriver_4281E476: 0x4281E476
+        - sceBbmcGetProactiveCmdForDriver: 0x399EF002
+        - sceBbmcGetCKStatusForDriver: 0x3D06FDB0
+        - sceBbmcPacketReleasePDPContextForDriver: 0x3D27000A
+        - sceBbmcDLUpdaterCheckComVersionForDriver: 0x4281E476
         - sceBbmcResumeSubscriberCallbackForDriver: 0x435858B1
         - sceBbmcDLQConfirmChangePartitionForDriver: 0x44217A55
         - sceBbmcSMSGetListStartForDriver: 0x454DF20B
         - sceBbmcUnblockPinForDriver: 0x46C5F794
-        - SceBbmcForDriver_503C7E0B: 0x503C7E0B
+        - sceBbmcNetworkScanDoneForDriver: 0x503C7E0B
         - sceBbmcSubscribeFeatureIdForDriver: 0x580A3C06
-        - SceBbmcForDriver_683D19BF: 0x683D19BF
+        - sceBbmcDepersonalizeCKForDriver: 0x683D19BF
         - sceBbmcDLUpdaterGetSequenceForDriver: 0x6A56F88C
-        - SceBbmcForDriver_6AD4053A: 0x6AD4053A
+        - sceBbmcUnblockCKForDriver: 0x6AD4053A
         - sceBbmcDLQBackupEFSNVForDriver: 0x6F3697F6
-        - SceBbmcForDriver_739274F3: 0x739274F3
-        - SceBbmcForDriver_75FA68D3: 0x75FA68D3
+        - sceBbmcNetworkScanAbortForDriver: 0x739274F3
+        - sceBbmcNetworkAttachForDriver: 0x75FA68D3
         - sceBbmcSetupSetValueForDriver: 0x77030C3C
         - sceBbmcDLUpdaterGetArchiveVersionForDriver: 0x7CB72009
-        - SceBbmcForDriver_7EA964B6: 0x7EA964B6
-        - SceBbmcForDriver_864E6CA0: 0x864E6CA0
+        - sceBbmcPacketIfClearControlFlagForDriver: 0x7EA964B6
+        - sceBbmcSimGetPLMNModeBitForDriver: 0x864E6CA0
         - sceBbmcDLQRestoreEFSNVForDriver: 0x8820F7C4
         - sceBbmcDLGetSwdlErrorForDriver: 0x891AFA0C
         - sceBbmcVerifyPinForDriver: 0x8AAC6F1E
         - sceBbmcSetupGetValueStartForDriver: 0x902D3CAC
-        - SceBbmcForDriver_92D7C12C: 0x92D7C12C
-        - SceBbmcForDriver_93E5345A: 0x93E5345A
+        - sceBbmcNetGetRejectCauseForDriver: 0x92D7C12C
+        - sceBbmcTerminalResponseCmdForDriver: 0x93E5345A
         - sceBbmcDLUpdaterContinueForDriver: 0x94A31A9C
         - sceBbmcSMSReadStartForDriver: 0x9611C253
         - sceBbmcReserveOperationModeForDriver: 0xA41FA509
         - sceBbmcGetPinStatusForDriver: 0xA5E182D0
         - sceBbmcGetNetworkInfoForDriver: 0xA9467106
-        - SceBbmcForDriver_A9CF664F: 0xA9CF664F
+        - sceBbmcGetFailureInfoForDriver: 0xA9CF664F
         - sceBbmcDLUpdaterStartForDriver: 0xACB0EC17
-        - SceBbmcForDriver_B17A056F: 0xB17A056F
-        - SceBbmcForDriver_B7E650A9: 0xB7E650A9
-        - SceBbmcForDriver_BC3C8942: 0xBC3C8942
-        - SceBbmcForDriver_BF550F4A: 0xBF550F4A
+        - sceBbmcGetComFirmVersionForDriver: 0xB17A056F
+        - sceBbmcDLQAbortForDriver: 0xB7E650A9
+        - sceBbmcPacketIfGetControlFlagForDriver: 0xBC3C8942
+        - sceBbmcPacketGetLastCallEndReasonForDriver: 0xBF550F4A
         - sceBbmcSMSGetListDoneForDriver: 0xC35ECB1F
         - sceBbmcDLQDownloadSafeImageForDriver: 0xC835DB15
         - SceBbmcForDriver_D16D0845: 0xD16D0845
-        - SceBbmcForDriver_D288E771: 0xD288E771
+        - sceBbmcReadSimContentStartForDriver: 0xD288E771
         - SceBbmcForDriver_D98DB926: 0xD98DB926
         - sceBbmcUnsubscribeFeatureForDriver: 0xDCE38C84
-        - SceBbmcForDriver_E09808A2: 0xE09808A2
+        - sceBbmcPacketGetCurrentBearerTechForDriver: 0xE09808A2
         - sceBbmcSetLPMModeForDriver: 0xE39F8435
         - sceBbmcSetupGetValueDoneForDriver: 0xE767F32C
         - sceBbmcClearEventForDriver: 0xE83B73CA
         - sceBbmcDLUpdaterGetPkgIdForDriver: 0xE89B746D
-        - SceBbmcForDriver_EBC5D3DB: 0xEBC5D3DB
+        - sceBbmcNetworkScanStartForDriver: 0xEBC5D3DB
         - sceBbmcGetDriverInfoForDriver: 0xF2DABC5B
-        - SceBbmcForDriver_F4C8482D: 0xF4C8482D
-        - SceBbmcForDriver_FB3DA35E: 0xFB3DA35E
-        - SceBbmcForDriver_FCF6A1EA: 0xFCF6A1EA
+        - sceBbmcEnvelopeCmdForDriver: 0xF4C8482D
+        - sceBbmcPacketIfSetControlFlagForDriver: 0xFB3DA35E
+        - sceBbmcDLUpdaterGetLatestArchiveVersionForDriver: 0xFCF6A1EA
     SceBbmc:
       syscall: true
       version: 1

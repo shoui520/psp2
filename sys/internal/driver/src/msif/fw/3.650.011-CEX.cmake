@@ -154,8 +154,8 @@ set(MODULE_IMPORT_FUNCS
 	ScePervasiveForDriver_A3569FF1
 	ScePervasiveForDriver_CB0F15CD
 	ScePervasiveForDriver_F9E7B023
-	ScePowerForDriver_1BA2FCAE
-	ScePowerForDriver_EFD3C963
+	scePowerSetIdleCallback
+	scePowerTick
 	SceSysconForDriver_CBD6D8BC
 )
 set(MODULE_IMPORT_VARS

@@ -77,23 +77,23 @@ set(MODULE_IMPORT_FUNCS
 	ScebXCe_CACFBB2D
 	ScebXCe_DE200527
 	sce_paf_malloc
-	ScePafStdc_1B77082E
+	ScePafStdc__ZdlPv
 	sce_paf_memcpy
 	sce_paf_strtoll
 	sce_paf_free
 	sce_paf_snprintf
 	sce_paf_atoi
 	sce_paf_strcmp
-	ScePafStdc_75ECC54E
-	ScePafStdc_C95732BB
+	ScePafStdc_memset
+	ScePafStdc___aeabi_atexit
 	sce_paf_strncat
-	ScePafStdc_D41FD265
+	sce_paf_printf_dummy
 	ScePafStdc_D608246A
 	sce_paf_memset
 	sce_paf_strncpy
-	ScePafStdc_F36BABE3
+	ScePafStdc___cxa_finalize
 	sce_paf_strlen
-	ScePafStdc_FC5CD359
+	ScePafStdc__Znwj
 	sceKernelDeleteLwMutex
 	__stack_chk_fail
 	sceKernelLockLwMutex
@@ -114,6 +114,6 @@ set(MODULE_IMPORT_FUNCS
 	_ZN4IPMI6Client6createEPPS0_PKNS0_6ConfigEPvS6_
 )
 set(MODULE_IMPORT_VARS
-	ScePafStdc_610F2F91
+	_ZN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE12empty_stringE
 	__stack_chk_guard
 )

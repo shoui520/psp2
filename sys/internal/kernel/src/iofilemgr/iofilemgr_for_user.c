@@ -11,7 +11,7 @@
 #include <kernel/syscall.h>
 #include "iofilemgr_internal.h"
 
-void *g_ioFiosPathEnabled __attribute__((section(".data"))) = SceFios2KernelForDriver_0F456345;
+void *g_ioFiosPathEnabled __attribute__((section(".data"))) = sceFiosKernelOverlayResolveSyncForDriver;
 
 /* the "critical" bit of an SCE error: a bad fd from a process (name unknown) */
 #define IO_ERROR_CRITICAL	0x40000000
@@ -19,7 +19,7 @@ void *g_ioFiosPathEnabled __attribute__((section(".data"))) = SceFios2KernelForD
 /* the size of a path the overlay resolves */
 #define IO_FIOS_PATH_SIZE	0x400
 
-/* SceFios2KernelForDriver_0F456345: resolve for reading or for writing (names unknown) */
+/* sceFiosKernelOverlayResolveSyncForDriver: resolve for reading or for writing (names unknown) */
 #define IO_FIOS_RESOLVE_READ	0
 #define IO_FIOS_RESOLVE_WRITE	1
 
@@ -188,7 +188,7 @@ int sceIoRemoveForUser(const char *file)
 	resolved = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 	if (resolved == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
-	ret = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_WRITE, file, resolved,
+	ret = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_WRITE, file, resolved,
 					       IO_FIOS_PATH_SIZE);
 	if (ret < 0)
 		ret = ioFiosError(ret);
@@ -212,7 +212,7 @@ int sceIoRenameForUser(const char *oldname, const char *newname)
 	resolvedOld = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 	if (resolvedOld == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
-	ret = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_WRITE, oldname, resolvedOld,
+	ret = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_WRITE, oldname, resolvedOld,
 					       IO_FIOS_PATH_SIZE);
 	if (ret < 0) {
 		ret = ioFiosError(ret);
@@ -222,7 +222,7 @@ int sceIoRenameForUser(const char *oldname, const char *newname)
 			sceKernelFreeHeapMemory(g_ioVfsHeapUid, resolvedOld);
 			return SCE_KERNEL_ERROR_NO_MEMORY;
 		}
-		ret = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_WRITE, newname,
+		ret = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_WRITE, newname,
 						       resolvedNew, IO_FIOS_PATH_SIZE);
 		if (ret < 0)
 			ret = ioFiosError(ret);
@@ -248,7 +248,7 @@ int sceIoMkdirForUser(const char *dir, SceMode mode)
 	resolved = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 	if (resolved == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
-	ret = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_WRITE, dir, resolved,
+	ret = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_WRITE, dir, resolved,
 					       IO_FIOS_PATH_SIZE);
 	if (ret < 0)
 		ret = ioFiosError(ret);
@@ -272,7 +272,7 @@ int sceIoRmdirForUser(const char *path)
 	resolved = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 	if (resolved == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
-	ret = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_WRITE, path, resolved,
+	ret = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_WRITE, path, resolved,
 					       IO_FIOS_PATH_SIZE);
 	if (ret < 0)
 		ret = ioFiosError(ret);
@@ -342,7 +342,7 @@ int sceIoGetstatForUser(const char *file, SceIoStat *stat)
 	resolved = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 	if (resolved == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
-	ret = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_READ, file, resolved,
+	ret = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_READ, file, resolved,
 					       IO_FIOS_PATH_SIZE);
 	if (ret < 0)
 		ret = ioFiosError(ret);
@@ -366,7 +366,7 @@ int sceIoChstatForUser(const char *file, SceIoStat *stat, int bits)
 	resolved = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 	if (resolved == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
-	ret = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_WRITE, file, resolved,
+	ret = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_WRITE, file, resolved,
 					       IO_FIOS_PATH_SIZE);
 	if (ret < 0)
 		ret = ioFiosError(ret);
@@ -390,7 +390,7 @@ int sceIoSyncForUser(const char *device, unsigned int flag)
 	resolved = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 	if (resolved == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
-	ret = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_WRITE, device, resolved,
+	ret = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_WRITE, device, resolved,
 					       IO_FIOS_PATH_SIZE);
 	if (ret < 0)
 		ret = ioFiosError(ret);
@@ -574,7 +574,7 @@ int sceIoGetstatByFdForUser(SceUID fd, SceIoStat *stat)
 		if (handle == 0) {
 			ret = sceIoGetstatByFd(guid, stat);
 		} else {
-			err = SceFios2KernelForDriver_2649408B(handle, stat);
+			err = sceFiosKernelOverlayDHStatSyncForDriver(handle, stat);
 			if (err < 0)
 				err = ioFiosError(err);
 			ret = err;
@@ -599,7 +599,7 @@ int sceIoChstatByFdForUser(SceUID fd, SceIoStat *stat, int bits)
 		if (handle == 0) {
 			ret = sceIoChstatByFd(guid, stat, bits);
 		} else {
-			err = SceFios2KernelForDriver_35E7E75C(handle, stat, bits);
+			err = sceFiosKernelOverlayDHChstatSyncForDriver(handle, stat, bits);
 			if (err < 0)
 				err = ioFiosError(err);
 			ret = err;
@@ -624,7 +624,7 @@ int sceIoSyncByFdForUser(SceUID fd, unsigned int flag)
 		if (handle == 0) {
 			ret = sceIoSyncByFd(guid, flag);
 		} else {
-			err = SceFios2KernelForDriver_990F46A5(handle, flag);
+			err = sceFiosKernelOverlayDHSyncSyncForDriver(handle, flag);
 			if (err < 0)
 				err = ioFiosError(err);
 			ret = err;
@@ -649,7 +649,7 @@ SceUID sceIoOpenAsyncForUser(const char *file, int flags, SceMode mode, void *as
 		resolved = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 		if (resolved == NULL)
 			return SCE_KERNEL_ERROR_NO_MEMORY;
-		fd = SceFios2KernelForDriver_0F456345(pid, resolveMode, file, resolved,
+		fd = sceFiosKernelOverlayResolveSyncForDriver(pid, resolveMode, file, resolved,
 						      IO_FIOS_PATH_SIZE);
 		if (fd < 0) {
 			fd = ioFiosError(fd);
@@ -746,7 +746,7 @@ SceUID sceIoRemoveAsyncForUser(const char *file, void *asyncParam)
 		resolved = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 		if (resolved == NULL)
 			return SCE_KERNEL_ERROR_NO_MEMORY;
-		fd = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_WRITE, file, resolved,
+		fd = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_WRITE, file, resolved,
 						      IO_FIOS_PATH_SIZE);
 		if (fd < 0) {
 			fd = ioFiosError(fd);
@@ -877,7 +877,7 @@ SceUID sceIoMkdirAsyncForUser(const char *file, SceMode mode, void *asyncParam)
 		resolved = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 		if (resolved == NULL)
 			return SCE_KERNEL_ERROR_NO_MEMORY;
-		fd = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_WRITE, file, resolved,
+		fd = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_WRITE, file, resolved,
 						      IO_FIOS_PATH_SIZE);
 		if (fd < 0) {
 			fd = ioFiosError(fd);
@@ -907,7 +907,7 @@ SceUID sceIoRmdirAsyncForUser(const char *file, void *asyncParam)
 		resolved = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 		if (resolved == NULL)
 			return SCE_KERNEL_ERROR_NO_MEMORY;
-		fd = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_WRITE, file, resolved,
+		fd = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_WRITE, file, resolved,
 						      IO_FIOS_PATH_SIZE);
 		if (fd < 0) {
 			fd = ioFiosError(fd);
@@ -938,7 +938,7 @@ SceUID sceIoRenameAsyncForUser(const char *oldname, const char *newname, void *a
 		resolvedOld = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 		if (resolvedOld == NULL)
 			return SCE_KERNEL_ERROR_NO_MEMORY;
-		ret = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_WRITE, oldname, resolvedOld,
+		ret = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_WRITE, oldname, resolvedOld,
 						       IO_FIOS_PATH_SIZE);
 		if (ret < 0) {
 			ret = ioFiosError(ret);
@@ -948,7 +948,7 @@ SceUID sceIoRenameAsyncForUser(const char *oldname, const char *newname, void *a
 				sceKernelFreeHeapMemory(g_ioVfsHeapUid, resolvedOld);
 				return SCE_KERNEL_ERROR_NO_MEMORY;
 			}
-			ret = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_WRITE, newname,
+			ret = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_WRITE, newname,
 							       resolvedNew, IO_FIOS_PATH_SIZE);
 			if (ret < 0)
 				ret = ioFiosError(ret);
@@ -983,7 +983,7 @@ SceUID sceIoChstatAsyncForUser(const char *file, SceIoStat *stat, int bits,
 		resolved = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 		if (resolved == NULL)
 			return SCE_KERNEL_ERROR_NO_MEMORY;
-		ret = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_WRITE, file, resolved,
+		ret = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_WRITE, file, resolved,
 						       IO_FIOS_PATH_SIZE);
 		if (ret < 0) {
 			ret = ioFiosError(ret);
@@ -1024,7 +1024,7 @@ SceUID sceIoGetstatAsyncForUser(const char *file, SceIoStat *stat, void *asyncPa
 		resolved = sceKernelAllocHeapMemory(g_ioVfsHeapUid, IO_FIOS_PATH_SIZE);
 		if (resolved == NULL)
 			return SCE_KERNEL_ERROR_NO_MEMORY;
-		fd = SceFios2KernelForDriver_0F456345(pid, IO_FIOS_RESOLVE_READ, file, resolved,
+		fd = sceFiosKernelOverlayResolveSyncForDriver(pid, IO_FIOS_RESOLVE_READ, file, resolved,
 						      IO_FIOS_PATH_SIZE);
 		if (fd < 0) {
 			fd = ioFiosError(fd);

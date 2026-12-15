@@ -192,6 +192,6 @@ SceAvcodecUser:
         - sceCodecEngineAllocMemoryFromUnmapMemBlock: 0x1A3A53E5
         - sceCodecEngineFreeMemoryFromUnmapMemBlock: 0x6A31831D
         - sceCodecEngineCloseUnmapMemBlock: 0x95EA3B3E
-        - SceCodecEngineUser_9A5E7B2F: 0x9A5E7B2F
-        - SceCodecEngineUser_9AD7E66F: 0x9AD7E66F
+        - sceCodecEngineChangeNumWorkerCoresMax: 0x9A5E7B2F
+        - sceCodecEngineChangeNumWorkerCoresDefault: 0x9AD7E66F
         - sceCodecEngineOpenUnmapMemBlock: 0xF0B4C892

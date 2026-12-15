@@ -56,7 +56,7 @@ int showBootLogo(SceUInt32 head) /* name unknown */
 	if (ret < 0)
 		return ret;
 	for (alpha = 0; alpha != 0x102; alpha += 3) {
-		SceDisplayForDriver_6B198052(head, 4, alpha);
+		sceDisplaySetMergeConf(head, 4, alpha);
 		sceDisplayWaitVblankStart();
 	}
 	return 0;
@@ -69,7 +69,7 @@ int freeBootLogo(SceUInt32 head) /* name unknown */
 	block = sceKernelAtomicGetAndAnd32(&bootLogoBlock, 0);
 	if (block > 0) {
 		sceDisplaySetFrameBufInternal(head, 0, NULL, 1);
-		SceDisplayForDriver_B54962A1(head, 0, -1);
+		sceDisplaySetOwner(head, 0, -1);
 		sceKernelFreeMemBlock(block);
 	}
 	return 0;

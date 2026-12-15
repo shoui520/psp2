@@ -131,7 +131,7 @@ uint32_t scePowerGetBusClockFrequency(void)
 	return s_powerClockControl.frequencies.busClockFrequency;
 }
 
-int ScePowerForDriver_A902CDDF(int frequency)
+int scePowerSetDmac5ClockFrequency(int frequency)
 {
 	uint32_t demand = s_powerClockControl.busVoltageTable[2];
 	unsigned int selector;
@@ -159,7 +159,7 @@ int ScePowerForDriver_A902CDDF(int frequency)
 	return powerSetBusRailClockRaw(1, frequency, selector, demand);
 }
 
-uint32_t ScePowerForDriver_F1E14EA9(void)
+uint32_t scePowerGetDmac5ClockFrequency(void)
 {
 	return s_powerClockControl.frequencies.dmac5ClockFrequency;
 }
@@ -201,7 +201,7 @@ uint32_t scePowerGetCameraBusClockFrequency(void)
 }
 
 /* The system clock keeps the requested frequency; only two selectors exist. */
-int ScePowerForDriver_0E333BEC(int frequency)
+int scePowerSetSysClockFrequency(int frequency)
 {
 	uint32_t demand;
 	unsigned int selector;
@@ -220,7 +220,7 @@ int ScePowerForDriver_0E333BEC(int frequency)
 	return powerSetBusRailClockRaw(3, frequency, selector, demand);
 }
 
-uint32_t ScePowerForDriver_C63DACD5(void)
+uint32_t scePowerGetSysClockFrequency(void)
 {
 	return s_powerClockControl.frequencies.sysClockFrequency;
 }
@@ -368,7 +368,7 @@ static inline __attribute__((always_inline)) int setMediaClock(unsigned int lane
 	return 0;
 }
 
-int ScePowerForDriver_621BD8FD(int frequency)
+int scePowerSetVeneziaClockFrequency(int frequency)
 {
 	uint32_t demand = s_powerClockControl.mediaVoltageTable[3];
 	unsigned int selector;
@@ -401,12 +401,12 @@ int ScePowerForDriver_621BD8FD(int frequency)
 	return setMediaClock(0, frequency, selector, demand);
 }
 
-uint32_t ScePowerForDriver_64641E6A(void)
+uint32_t scePowerGetVeneziaClockFrequency(void)
 {
 	return s_powerClockControl.frequencies.veneziaClockFrequency;
 }
 
-int ScePowerForDriver_E5573571(int frequency)
+int scePowerSetVipClockFrequency(int frequency)
 {
 	uint32_t demand = s_powerClockControl.mediaVoltageTable[2];
 	unsigned int selector;
@@ -436,7 +436,7 @@ int ScePowerForDriver_E5573571(int frequency)
 	return setMediaClock(1, frequency, selector, demand);
 }
 
-uint32_t ScePowerForDriver_0E58FCDF(void)
+uint32_t scePowerGetVipClockFrequency(void)
 {
 	return s_powerClockControl.frequencies.vipClockFrequency;
 }
@@ -746,12 +746,12 @@ void powerRestoreClockRuntime(void)
 	s_powerClockControl.railVoltage[3] = gpuVoltage;
 
 	scePowerSetBusClockFrequency(s_powerClockControl.frequencies.busClockFrequency);
-	ScePowerForDriver_A902CDDF(s_powerClockControl.frequencies.dmac5ClockFrequency);
+	scePowerSetDmac5ClockFrequency(s_powerClockControl.frequencies.dmac5ClockFrequency);
 	scePowerSetCameraBusClockFrequency(s_powerClockControl.frequencies.cameraBusClockFrequency);
-	ScePowerForDriver_0E333BEC(s_powerClockControl.frequencies.sysClockFrequency);
+	scePowerSetSysClockFrequency(s_powerClockControl.frequencies.sysClockFrequency);
 	scePowerSetArmClockFrequency(s_powerClockControl.frequencies.armClockFrequency);
-	ScePowerForDriver_621BD8FD(s_powerClockControl.frequencies.veneziaClockFrequency);
-	ScePowerForDriver_E5573571(s_powerClockControl.frequencies.vipClockFrequency);
+	scePowerSetVeneziaClockFrequency(s_powerClockControl.frequencies.veneziaClockFrequency);
+	scePowerSetVipClockFrequency(s_powerClockControl.frequencies.vipClockFrequency);
 	scePowerSetGpuXbarClockFrequency(s_powerClockControl.frequencies.gpuXbarClockFrequency);
 	scePowerSetGpuClockFrequencyInternal(s_powerClockControl.frequencies.gpuClockFrequency[0],
 					      s_powerClockControl.frequencies.gpuClockFrequency[1]);

@@ -233,7 +233,7 @@ int appmgrAddInvalidOverlay(SceUID pid, const char *driveId,
 	if (pid == 0)
 		pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_17E65A1C(pid, &overlay, overlayId);
+	result = sceFiosKernelOverlayAddForProcessForDriver(pid, &overlay, overlayId);
 	sceKernelSetThreadAccessLevel(permission);
 	return result;
 }
@@ -300,7 +300,7 @@ int appmgrAddVirtualMountOverlay(SceUID pid, AppmgrVirtualMount *mount)
 	overlay.dst[291] = '\0';
 	overlay.pid = pid;
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_17E65A1C(pid, &overlay, &mount->overlayId);
+	result = sceFiosKernelOverlayAddForProcessForDriver(pid, &overlay, &mount->overlayId);
 	sceKernelSetThreadAccessLevel(permission);
 	return result;
 }
@@ -369,7 +369,7 @@ int appmgrReadParamSfo(SceUID pid, const char *path, int isSfoPath,
 			goto out;
 	} else {
 		permission = sceKernelSetThreadAccessLevel(128);
-		result = SceFios2KernelForDriver_0F456345(pid, 0, path, g_appmgrDirectoryPath,
+		result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, path, g_appmgrDirectoryPath,
 							  sizeof(g_appmgrDirectoryPath));
 		sceKernelSetThreadAccessLevel(permission);
 		if (result != 0)
@@ -1151,7 +1151,7 @@ int appmgrReadKeystone(SceUID pid, const char *driveId, void *keystone)
 	snprintf(keyPath, sizeof(keyPath), "%ssce_sys/%s", driveId, "keystone");
 	if (pid == 0)
 		pid = sceKernelGetProcessId();
-	result = SceFios2KernelForDriver_0F456345(pid, 0, keyPath, resolvedPath, 292);
+	result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, keyPath, resolvedPath, 292);
 	if (result == 0) {
 		fd = sceIoOpen(resolvedPath, 1, 0);
 		result = fd;
@@ -1175,7 +1175,7 @@ static inline int appmgrRemoveOverlay(SceUID pid, SceFiosOverlayID overlayId)
 	if (pid == 0)
 		pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_23247EFB(pid, overlayId);
+	result = sceFiosKernelOverlayRemoveForProcessForDriver(pid, overlayId);
 	sceKernelSetThreadAccessLevel(permission);
 	return result;
 }
@@ -2375,7 +2375,7 @@ int appmgrSetPfsAcidDirectory(const char *path, const char *directory)
 	}
 	pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_0F456345(pid, 0, path, resolvedPath, 292);
+	result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, path, resolvedPath, 292);
 	sceKernelSetThreadAccessLevel(permission);
 	if (result >= 0) {
 		resolvedPath[15] = 0;
@@ -2419,7 +2419,7 @@ int appmgrUnmountPfsAcidDirectory(const char *drive, const char *directory)
 	memset(resolvedPath, 0, 292);
 	pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_0F456345(pid, 0, path, resolvedPath, 292);
+	result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, path, resolvedPath, 292);
 	sceKernelSetThreadAccessLevel(permission);
 	if (result < 0)
 		goto free;
@@ -2649,7 +2649,7 @@ int appmgrUnmountDrive(SceUID pid, struct AppmgrMountHolder *holder,
 		if (pid == 0)
 			targetPid = sceKernelGetProcessId();
 		permission = sceKernelSetThreadAccessLevel(128);
-		result = SceFios2KernelForDriver_23247EFB(targetPid, overlayId);
+		result = sceFiosKernelOverlayRemoveForProcessForDriver(targetPid, overlayId);
 		sceKernelSetThreadAccessLevel(permission);
 		if (result != 0)
 			return result;
@@ -3835,7 +3835,7 @@ cleanup:
 	if (mount->overlayId != 0) {
 		target = pid != 0 ? pid : sceKernelGetProcessId();
 		permission = sceKernelSetThreadAccessLevel(128);
-		SceFios2KernelForDriver_23247EFB(target, mount->overlayId);
+		sceFiosKernelOverlayRemoveForProcessForDriver(target, mount->overlayId);
 		sceKernelSetThreadAccessLevel(permission);
 	}
 	if (mount->pfsMount != NULL)
@@ -4476,7 +4476,7 @@ int appmgrResolveLaunchDirectory(const char *path,
 	memset(resolved, 0, 292);
 	pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_0F456345(pid, 0, directory, resolved, 292);
+	result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, directory, resolved, 292);
 	sceKernelSetThreadAccessLevel(permission);
 	if (result < 0)
 		goto free_path;
@@ -4555,7 +4555,7 @@ int appmgrMountPfsAcidDirectory(const char *drive, const char *directory)
 	snprintf(path, sizeof(path), "%s%s", drive, directory);
 	pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_0F456345(pid, 0, path, resolvedPath, 292);
+	result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, path, resolvedPath, 292);
 	sceKernelSetThreadAccessLevel(permission);
 	if (result < 0)
 		goto free;
@@ -6015,7 +6015,7 @@ int appmgrMountProcessContent(SceUID pid, SceUInt32 mountFlags, const char *path
 			}
 			memset(sfoPath, 0, 292);
 			permission = sceKernelSetThreadAccessLevel(128);
-			result = SceFios2KernelForDriver_0F456345(owner, 0, "app0:/sce_sys/param2.sfo",
+			result = sceFiosKernelOverlayResolveSyncForDriver(owner, 0, "app0:/sce_sys/param2.sfo",
 								  sfoPath, 292);
 			sceKernelSetThreadAccessLevel(permission);
 			if (result != 0) {
@@ -6423,7 +6423,7 @@ systemMounts:
 			strncpy(overlay.dst, mapOverlay->dst, 292);
 			overlay.dst[291] = '\0';
 			overlay.pid = owner;
-			status = SceFios2KernelForDriver_17E65A1C(owner, &overlay, &overlayId);
+			status = sceFiosKernelOverlayAddForProcessForDriver(owner, &overlay, &overlayId);
 			if (status != 0) {
 				result = APPMGR_ERROR_MAPFILE_PARSE;
 				sceAppMgrMapFilePrintMappingError(status);
@@ -6497,7 +6497,7 @@ failed:
 			continue;
 		owner = pid ? pid : sceKernelGetProcessId();
 		permission = sceKernelSetThreadAccessLevel(128);
-		status = SceFios2KernelForDriver_23247EFB(owner, content->overlayIds[index]);
+		status = sceFiosKernelOverlayRemoveForProcessForDriver(owner, content->overlayIds[index]);
 		sceKernelSetThreadAccessLevel(permission);
 		if (status != 0)
 			break;
@@ -7033,7 +7033,7 @@ int sceAppMgrLoadSaveDataSystemFile(const char *path, void *buffer, SceSize size
 	}
 	pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_0F456345(pid, 0, path, resolvedPath, sizeof(resolvedPath));
+	result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, path, resolvedPath, sizeof(resolvedPath));
 	sceKernelSetThreadAccessLevel(permission);
 	if (result < 0) {
 		result = APPMGR_ERROR_INVALID_ARGUMENT;
@@ -7203,7 +7203,7 @@ int sceAppMgrUpdateSaveDataParam(const char *path)
 	}
 	pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_0F456345(pid, 0, path, resolvedPath, 292);
+	result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, path, resolvedPath, 292);
 	sceKernelSetThreadAccessLevel(permission);
 	if (result < 0)
 		goto free;
@@ -7490,7 +7490,7 @@ lock:
 	}
 	pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_0F456345(pid, 0, drive, resolvedPath, sizeof(resolvedPath));
+	result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, drive, resolvedPath, sizeof(resolvedPath));
 	sceKernelSetThreadAccessLevel(permission);
 	if (result < 0)
 		goto unlock;
@@ -8195,7 +8195,7 @@ int sceAppMgrFakeSaveDataCreateMount(const char *path, ScePfsRndDriveId *mountPo
 	memset(metadataPath, 0, 292);
 	pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_0F456345(pid, 0, path, resolved, 292);
+	result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, path, resolved, 292);
 	sceKernelSetThreadAccessLevel(permission);
 	if (result < 0)
 		goto failed;
@@ -8413,7 +8413,7 @@ int appmgrResolvePath(const char *path, SceUID pid, char *output, SceSize size)
 	if (pid == 0)
 		pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_0F456345(pid, 0, path, output, size);
+	result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, path, output, size);
 	sceKernelSetThreadAccessLevel(permission);
 	return result;
 }
@@ -8428,7 +8428,7 @@ int sceAppMgrGetRawPath(char *path, char *resolvedPath, int capacity)
 
 	if (size >= 292)
 		size = 292;
-	result = SceFios2KernelForDriver_0F456345(pid, 0, path, resolvedPath, size);
+	result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, path, resolvedPath, size);
 	sceKernelSetThreadAccessLevel(permission);
 	sceSyscallLeave(syscall);
 	return result;
@@ -8486,7 +8486,7 @@ int appmgrResolveRawPath(const char *path, SceUID pid, char *output, SceSize siz
 	if (pid == 0)
 		pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_0F456345(pid, 0, path, resolvedPath, 292);
+	result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, path, resolvedPath, 292);
 	sceKernelSetThreadAccessLevel(permission);
 	if (result >= 0) {
 		length = size >= 292 ? 292 : size;
@@ -8858,7 +8858,7 @@ resolvePath:
 	resolvedPath = cleanup->resolvedPath;
 	pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	result = SceFios2KernelForDriver_0F456345(pid, 0, appPath, resolvedPath, 292);
+	result = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, appPath, resolvedPath, 292);
 	sceKernelSetThreadAccessLevel(permission);
 	if (result < 0)
 		goto error;
@@ -9026,7 +9026,7 @@ int sceAppMgrRdrfpMount(unsigned int type, const char *path, const SceAppMgrRdrf
 	memset(resolved, 0, 292);
 	pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
-	resolveResult = SceFios2KernelForDriver_0F456345(pid, 0, path, resolved, 292);
+	resolveResult = sceFiosKernelOverlayResolveSyncForDriver(pid, 0, path, resolved, 292);
 	sceKernelSetThreadAccessLevel(permission);
 	if (resolveResult < 0)
 		goto badPath;

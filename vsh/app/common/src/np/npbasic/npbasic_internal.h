@@ -53,10 +53,10 @@ extern SceInt32 sceKernelGetSystemTime(SceKernelSysClock *pClock);
 extern int sceNpBasicUnregisterJoinGameAckHandler(void);
 extern int SceNpManager_96DF1B76(const SceNpCommunicationId **ppCommId);
 extern SceSize SceIpmi_006EFA9D(const IpmiWrapper::Client::Config *pConfig);
-extern int SceIpmi_22625598(IpmiWrapper::Client **ppClient, const IpmiWrapper::Client::Config *pConfig, void *pMemory);
-extern int SceIpmi_B56BAC7F(IpmiWrapper::Client *pClient);
-extern int SceIpmi_B943F5D9(IpmiWrapper::Client *pClient);
-extern int SceIpmi_D73C03D2(IpmiWrapper::Client *pClient);
+extern int _ZN11IpmiWrapper6Client6createEPPS0_PKNS0_6ConfigEPv(IpmiWrapper::Client **ppClient, const IpmiWrapper::Client::Config *pConfig, void *pMemory);
+extern int _ZN11IpmiWrapper6Client7connectEv(IpmiWrapper::Client *pClient);
+extern int _ZN11IpmiWrapper6Client10disconnectEv(IpmiWrapper::Client *pClient);
+extern int _ZN11IpmiWrapper6Client7destroyEv(IpmiWrapper::Client *pClient);
 #ifdef __cplusplus
 }
 #endif

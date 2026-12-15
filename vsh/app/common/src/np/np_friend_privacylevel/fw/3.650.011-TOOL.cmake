@@ -83,7 +83,7 @@ set(MODULE_IMPORT_FUNCS
 	sce_paf_memcpy
 	sce_paf_strtoll
 	sce_paf_snprintf
-	ScePafStdc_5883A6E3
+	ScePafStdc_memcpy
 	sce_paf_atoi
 	sce_paf_strcmp
 	sce_paf_strncat

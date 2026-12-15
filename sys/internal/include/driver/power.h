@@ -22,7 +22,7 @@ typedef void (*PowerProcessFlagsCallback)(SceUID pid, uint32_t flags, void *argu
  */
 typedef int (*PowerProcessIdleCallback)();
 
-/* ScePowerForDriver_0C6973B8's argument */
+/* scePowerSetBatteryFakeStatus's argument */
 struct PowerBatteryFakeStatus {
 	uint32_t size;
 	uint32_t remainingCapacity;
@@ -31,50 +31,50 @@ struct PowerBatteryFakeStatus {
 };
 
 /* vitasdk: kscePowerSetIdleCallback */
-int ScePowerForDriver_1BA2FCAE(uint32_t timerId, uint32_t tickFlags, uint64_t interval,
+int scePowerSetIdleCallback(uint32_t timerId, uint32_t tickFlags, uint64_t interval,
 			      PowerIdleCallback callback, void *argument);
 /* vitasdk: kscePowerSetProcessIdleCallback */
-int ScePowerForDriver_0856FD0A(PowerProcessIdleCallback callback, void *argument);
+int scePowerSetProcessIdleCallback(PowerProcessIdleCallback callback, void *argument);
 /* vitasdk: kscePowerSetBatteryFakeStatus */
-int ScePowerForDriver_0C6973B8(const volatile struct PowerBatteryFakeStatus *status);
+int scePowerSetBatteryFakeStatus(const volatile struct PowerBatteryFakeStatus *status);
 
 int scePowerRegisterCallback(SceUID callbackId);
 int scePowerSetCameraBusClockFrequency(int mhz);
 /* vitasdk: kscePowerSetIdleTimer */
-int ScePowerForDriver_6BC26FC7(uint32_t timerId, uint64_t interval);
-uint32_t ScePowerForDriver_9F26222A(void);	/* vitasdk: kscePowerGetWakeupFactor */
-uint32_t ScePowerForDriver_D8759B55(void);	/* vitasdk: kscePowerGetDisplayMaxBrightness */
+int scePowerSetIdleTimer(uint32_t timerId, uint64_t interval);
+uint32_t scePowerGetWakeupFactor(void);	/* vitasdk: kscePowerGetWakeupFactor */
+uint32_t scePowerGetDisplayMaxBrightness(void);	/* vitasdk: kscePowerGetDisplayMaxBrightness */
 int scePowerIsPowerOnline(void);
 int ScePowerForDriver_FE35B73D(PowerWirelessCallback callback, void *argument);
 int ScePowerForDriver_B24263F0(unsigned int index,
 	PowerProcessFlagsCallback callback, void *argument);
-SceUInt32 ScePowerForDriver_394DE492(void);
+SceUInt32 scePowerGetDisplayActive(void);
 
-int ScePowerForDriver_06AF03DB(SceUID pid);
+int scePowerGetUsingWirelessProc(SceUID pid);
 int ScePowerForDriver_711C68DF(void (*before)(uint32_t, uint32_t, int, void *), void *beforeArgument,
 			      void (*after)(uint32_t, uint32_t, int, void *), void *afterArgument);
 int ScePowerForDriver_8C0D2051(uint32_t *out);
 int scePowerSetWakeupCondition(uint32_t mask, int enabled);
-int ScePowerForDriver_90285886(void);	/* vitasdk: kscePowerBatteryDisableUsbCharging */
-uint32_t ScePowerForDriver_733F973B(void);	/* vitasdk: kscePowerBatteryEnableUsbCharging */
-int ScePowerForDriver_E4E3C316(uint32_t status);	/* vitasdk: kscePowerBatterySetUsbStatus */
-int ScePowerForDriver_ACC857A4(void);	/* vitasdk: kscePowerBatteryStopUsbCharging */
+int scePowerBatteryDisableUsbCharging(void);	/* vitasdk: kscePowerBatteryDisableUsbCharging */
+uint32_t scePowerBatteryEnableUsbCharging(void);	/* vitasdk: kscePowerBatteryEnableUsbCharging */
+int scePowerBatterySetUsbStatus(uint32_t status);	/* vitasdk: kscePowerBatterySetUsbStatus */
+int scePowerBatteryStopUsbCharging(void);	/* vitasdk: kscePowerBatteryStopUsbCharging */
 int scePowerGetGpuClockFrequencyInternal(uint32_t *first, uint32_t *second);
-int ScePowerForDriver_642E0AF2(SceUID pid);	/* vitasdk: kscePowerGetGpuClockFrequencyProc */
-uint32_t ScePowerForDriver_64641E6A(void);	/* vitasdk: kscePowerGetVeneziaClockFrequency */
+int scePowerGetGpuClockFrequencyProc(SceUID pid);	/* vitasdk: kscePowerGetGpuClockFrequencyProc */
+uint32_t scePowerGetVeneziaClockFrequency(void);	/* vitasdk: kscePowerGetVeneziaClockFrequency */
 int ScePowerForDriver_08951418(void);	/* vitasdk: kscePowerRequestHibernate */
 int scePowerRequestShutdown(uint32_t argument);
 int scePowerSetCompatClockFrequency(int frequency);
 int scePowerSetGpuClockFrequencyInternal(int first, int second);
 /* vitasdk: kscePowerSetGpuClockFrequencyProc */
-int ScePowerForDriver_B104EFE2(SceUID pid, int frequency);
-int ScePowerForDriver_C1853BA7(uint32_t mode);	/* vitasdk: kscePowerSetPowerSwMode */
-int ScePowerForDriver_0CD21B1F(uint32_t mode);	/* vitasdk: kscePowerSetPowerSwMode2 */
-int ScePowerForDriver_CF8F0529(uint32_t time);	/* vitasdk: kscePowerSetPsButtonPushTime */
-int ScePowerForDriver_675A84ED(uint32_t time);	/* vitasdk: kscePowerSetStandbyButtonPushTime */
-int ScePowerForDriver_621BD8FD(int frequency);	/* vitasdk: kscePowerSetVeneziaClockFrequency */
-int ScePowerForDriver_E5573571(int frequency);	/* vitasdk: kscePowerSetVipClockFrequency */
-int ScePowerForDriver_EFD3C963(uint32_t mask);	/* vitasdk: kscePowerTick */
+int scePowerSetGpuClockFrequencyProc(SceUID pid, int frequency);
+int scePowerSetPowerSwModeForUser(uint32_t mode);	/* vitasdk: kscePowerSetPowerSwMode */
+int scePowerSetPowerSwMode(uint32_t mode);	/* vitasdk: kscePowerSetPowerSwMode2 */
+int scePowerSetPsButtonPushTime(uint32_t time);	/* vitasdk: kscePowerSetPsButtonPushTime */
+int scePowerSetStandbyButtonPushTime(uint32_t time);	/* vitasdk: kscePowerSetStandbyButtonPushTime */
+int scePowerSetVeneziaClockFrequency(int frequency);	/* vitasdk: kscePowerSetVeneziaClockFrequency */
+int scePowerSetVipClockFrequency(int frequency);	/* vitasdk: kscePowerSetVipClockFrequency */
+int scePowerTick(uint32_t mask);	/* vitasdk: kscePowerTick */
 uint32_t scePowerCancelRequest(void);
 int scePowerGetBatteryLifePercent(void);
 uint32_t scePowerGetGpuXbarClockFrequency(void);
@@ -85,52 +85,52 @@ int scePowerSetArmClockFrequency(int frequency);
 int scePowerSetBusClockFrequency(int frequency);
 int scePowerSetGpuXbarClockFrequency(int frequency);
 
-uint32_t ScePowerForDriver_0074EF9B(void);	/* vitasdk: kscePowerGetResumeCount */
+uint32_t scePowerGetResumeCount(void);	/* vitasdk: kscePowerGetResumeCount */
 int scePowerRequestResume(void);
 int ScePowerForDriver_0D56C601(void);
 int ScePowerForDriver_0D80B917(SceUID pid);
-int ScePowerForDriver_0E333BEC(int frequency);	/* vitasdk: kscePowerSetSysClockFrequency */
-uint32_t ScePowerForDriver_0E58FCDF(void);	/* vitasdk: kscePowerGetVipClockFrequency */
-uint32_t ScePowerForDriver_165CE085(void);	/* vitasdk: kscePowerGetPowerSwMode */
-int ScePowerForDriver_166922EC(void);	/* vitasdk: kscePowerBatteryForbidCharging */
+int scePowerSetSysClockFrequency(int frequency);	/* vitasdk: kscePowerSetSysClockFrequency */
+uint32_t scePowerGetVipClockFrequency(void);	/* vitasdk: kscePowerGetVipClockFrequency */
+uint32_t scePowerGetPowerSwMode(void);	/* vitasdk: kscePowerGetPowerSwMode */
+int scePowerBatteryForbidCharging(void);	/* vitasdk: kscePowerBatteryForbidCharging */
 /* vitasdk: kscePowerSetBusClockFrequencyProc */
-int ScePowerForDriver_20A33D58(SceUID pid, int frequency);
-int ScePowerForDriver_23BB0A60(void);	/* vitasdk: kscePowerWlanDeactivate */
-int ScePowerForDriver_2777A517(SceUID pid);	/* vitasdk: kscePowerGetBusClockFrequencyProc */
-int ScePowerForDriver_2784A6BD(SceUID pid);
-int ScePowerForDriver_2875994B(void);	/* vitasdk: kscePowerRequestSoftReset */
-int ScePowerForDriver_2B51FE2F(void);
-int ScePowerForDriver_2E9000F7(SceUID pid);	/* vitasdk: kscePowerGetArmClockFrequencyProc */
+int scePowerSetBusClockFrequencyProc(SceUID pid, int frequency);
+int scePowerWlanDeactivate(void);	/* vitasdk: kscePowerWlanDeactivate */
+int scePowerGetBusClockFrequencyProc(SceUID pid);	/* vitasdk: kscePowerGetBusClockFrequencyProc */
+int scePowerGetUsingWlanProc(SceUID pid);
+int scePowerRequestSuspendTouchAndGo(void);	/* vitasdk: kscePowerRequestSoftReset */
+int scePowerGetWlanActivity(void);
+int scePowerGetArmClockFrequencyProc(SceUID pid);	/* vitasdk: kscePowerGetArmClockFrequencyProc */
 int ScePowerForDriver_38415146(uint32_t value);
-int ScePowerForDriver_3951AF53(void);	/* vitasdk: kscePowerEncodeUBattery */
+int scePowerEncodeUBattery(void);	/* vitasdk: kscePowerEncodeUBattery */
 int ScePowerForDriver_4159E0D9(SceUID pid);
-int ScePowerForDriver_43D5CE1D(uint32_t brightness);	/* vitasdk: kscePowerSetDisplayBrightness */
-int ScePowerForDriver_4A69163A(SceUID pid, uint32_t enabled);
+int scePowerSetDisplayBrightness(uint32_t brightness);	/* vitasdk: kscePowerSetDisplayBrightness */
+int scePowerSetUsingWlanProc(SceUID pid, uint32_t enabled);
 int ScePowerForDriver_5210A6FE(SceUID pid);
 int ScePowerForDriver_627A89C6(void);
-int ScePowerForDriver_62C5406C(SceUID pid);	/* vitasdk: kscePowerGetGpuXbarClockFrequencyProc */
+int scePowerGetGpuXbarClockFrequencyProc(SceUID pid);	/* vitasdk: kscePowerGetGpuXbarClockFrequencyProc */
 int ScePowerForDriver_660D5AB4(uint32_t timerId);
 int ScePowerForDriver_661D670D(SceUID pid, uint32_t enabled);
 uint32_t scePowerGetCameraBusClockFrequency(void);
-int ScePowerForDriver_6D2CA84B(void);	/* vitasdk: kscePowerWlanActivate */
-int ScePowerForDriver_77027B6B(uint32_t limit);	/* vitasdk: kscePowerSetDisplayMaxBrightness */
+int scePowerWlanActivate(void);	/* vitasdk: kscePowerWlanActivate */
+int scePowerSetDisplayMaxBrightness(uint32_t limit);	/* vitasdk: kscePowerSetDisplayMaxBrightness */
 /* vitasdk: kscePowerSetArmClockFrequencyProc */
-int ScePowerForDriver_86CB5218(SceUID pid, int frequency);
+int scePowerSetArmClockFrequencyProc(SceUID pid, int frequency);
 /* vitasdk: kscePowerSetGpuXbarClockFrequencyProc */
-int ScePowerForDriver_8D18F728(SceUID pid, int frequency);
+int scePowerSetGpuXbarClockFrequencyProc(SceUID pid, int frequency);
 int ScePowerForDriver_991BDEAF(uint32_t timerId, uint32_t mask);
 int ScePowerForDriver_A6FF5997(uint32_t state);	/* vitasdk: kscePowerSetCallbackState */
-int ScePowerForDriver_A902CDDF(int frequency);	/* vitasdk: kscePowerSetDmac5ClockFrequency */
+int scePowerSetDmac5ClockFrequency(int frequency);	/* vitasdk: kscePowerSetDmac5ClockFrequency */
 int ScePowerForDriver_C62B6164(void (*callback)(uint32_t, void *), uint32_t threshold, void *argument);
-uint32_t ScePowerForDriver_C63DACD5(void);	/* vitasdk: kscePowerGetSysClockFrequency */
+uint32_t scePowerGetSysClockFrequency(void);	/* vitasdk: kscePowerGetSysClockFrequency */
 int ScePowerForDriver_C715F4F0(SceUID pid);
 uint32_t scePowerGetCompatClockFrequency(void);
 int ScePowerForDriver_D516D446(uint32_t *state);
-int ScePowerForDriver_DD3D4DAC(void);	/* vitasdk: kscePowerBatteryPermitCharging */
+int scePowerBatteryPermitCharging(void);	/* vitasdk: kscePowerBatteryPermitCharging */
 /* vitasdk: kscePowerGetIdleTimer */
-int ScePowerForDriver_EDC13FE5(uint32_t timerId, uint64_t *elapsedOut, uint64_t *remainingOut);
-uint32_t ScePowerForDriver_F1E14EA9(void);	/* vitasdk: kscePowerGetDmac5ClockFrequency */
-int ScePowerForDriver_FB5C3C75(SceUID pid, uint32_t unused, uint64_t interval);
+int scePowerGetIdleTimer(uint32_t timerId, uint64_t *elapsedOut, uint64_t *remainingOut);
+uint32_t scePowerGetDmac5ClockFrequency(void);	/* vitasdk: kscePowerGetDmac5ClockFrequency */
+int scePowerSetIdleTimerCountProc(SceUID pid, uint32_t unused, uint64_t interval);
 int scePowerBatteryUpdateInfo(void);
 int scePowerGetBatteryChargingStatus(void);
 int scePowerGetBatteryCycleCount(void);

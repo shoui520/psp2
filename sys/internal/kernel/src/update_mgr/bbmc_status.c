@@ -14,7 +14,7 @@ int BbmcUtilGetStatus(uint32_t *status)
 		return 0;
 	}
 	if (!result) {
-		result = SceBbmcForDriver_4281E476(
+		result = sceBbmcDLUpdaterCheckComVersionForDriver(
 			updateBbmcContext.subscriber.subscriberId, &resultStatus);
 		if (!result)
 			*status = resultStatus;

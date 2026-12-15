@@ -162,7 +162,7 @@ int sceMsifInitCallback(uint32_t kind, void *argument)
 	} else {
 		/* The loader resolves this address through the import reference list. */
 		int (*volatile idleCallback)(uint32_t, uint32_t, uint64_t,
-			PowerIdleCallback, void *) = ScePowerForDriver_1BA2FCAE;
+			PowerIdleCallback, void *) = scePowerSetIdleCallback;
 
 		if (idleCallback == NULL) {
 #if FW_DEBUG
@@ -170,7 +170,7 @@ int sceMsifInitCallback(uint32_t kind, void *argument)
 				"Can't set msif Idle Callback. link not resolved\n");
 #endif
 		} else {
-			result = ScePowerForDriver_1BA2FCAE(4, 0x200, 1000000,
+			result = scePowerSetIdleCallback(4, 0x200, 1000000,
 				sceMsifIdleCallback, NULL);
 			if (result >= 0)
 				gMsifContext.mediaAccessTickEnabled = 1;
@@ -626,7 +626,7 @@ int sceMsifReadSector(uint32_t sector, uint8_t *data, unsigned int count)
 	}
 tick:
 	if (gMsifContext.mediaAccessTickEnabled) {
-		int tickResult = ScePowerForDriver_EFD3C963(16);
+		int tickResult = scePowerTick(16);
 
 #if FW_DEBUG
 		if (tickResult < 0)
@@ -932,7 +932,7 @@ int SceMsifForDriver_D0307849(SceMsInfo *info)
 		(uint16_t)(handle->systemInformation.assemblyDate[4] +
 			(handle->systemInformation.assemblyDate[3] << 8)) <= 0x616;
 	if (gMsifContext.mediaAccessTickEnabled) {
-		result = ScePowerForDriver_EFD3C963(16);
+		result = scePowerTick(16);
 #if FW_DEBUG
 		if (result < 0)
 			SceDebugForDriver_D9703808(1, 0,
@@ -1089,7 +1089,7 @@ expected_delay:
 	}
 tick:
 	if (gMsifContext.mediaAccessTickEnabled) {
-		int tickResult = ScePowerForDriver_EFD3C963(16);
+		int tickResult = scePowerTick(16);
 
 #if FW_DEBUG
 		if (tickResult < 0)
@@ -1180,7 +1180,7 @@ int sceMsifZerofillSector(uint32_t sector, unsigned int count)
 		currentSector += sectors;
 	} while (remaining);
 	if (gMsifContext.mediaAccessTickEnabled) {
-		int tickResult = ScePowerForDriver_EFD3C963(16);
+		int tickResult = scePowerTick(16);
 
 #if FW_DEBUG
 		if (tickResult < 0)
@@ -1217,7 +1217,7 @@ int sceMsifFormat(int mode)
 			"0x%x %d\n", result, 2068);
 	}
 	if (gMsifContext.mediaAccessTickEnabled) {
-		int tickResult = ScePowerForDriver_EFD3C963(16);
+		int tickResult = scePowerTick(16);
 
 #if FW_DEBUG
 		if (tickResult < 0)
@@ -1273,7 +1273,7 @@ int sceMsifGetMediaId(uint8_t *mediaId)
 		goto unlock;
 	}
 	if (gMsifContext.mediaAccessTickEnabled) {
-		int tickResult = ScePowerForDriver_EFD3C963(16);
+		int tickResult = scePowerTick(16);
 
 #if FW_DEBUG
 		if (tickResult < 0)

@@ -41,7 +41,7 @@ SceInt32 SceNpCommonPs4_EB1B7375(void *parserCtx, const void *schema,
 						 void *),
 				 void *userData);
 paf::memory::HeapAllocator *GetGlobalHeapAllocator(void);
-void ScePafMisc_E9C6A564(paf::common::SharedPtr<paf::Buffer> *out, size_t size,
+void _ZN3paf15HeapAllocBuffer8AllocateEjPNS_6memory13HeapAllocatorE(paf::common::SharedPtr<paf::Buffer> *out, size_t size,
 			 paf::memory::HeapAllocator *allocator);
 }
 
@@ -901,7 +901,7 @@ SharedPtr<Buffer> FriendLibAllocBuffer(size_t size)
 {
 	SharedPtr<Buffer> out;
 
-	ScePafMisc_E9C6A564(&out, size, s_libAllocator);
+	_ZN3paf15HeapAllocBuffer8AllocateEjPNS_6memory13HeapAllocatorE(&out, size, s_libAllocator);
 	return out;
 }
 

@@ -237,43 +237,43 @@ set(MODULE_IMPORT_FUNCS
 	SceSqliteVsh_FE4D6E4D
 	sce_paf_malloc
 	sce_paf_strchr
-	ScePafStdc_1B77082E
+	ScePafStdc__ZdlPv
 	sce_paf_strncmp
-	ScePafStdc_2730262C
+	__cxa_pure_virtual
 	sce_paf_memcpy
 	sce_paf_free
 	sce_paf_snprintf
 	sce_paf_atoi
 	sce_paf_strcmp
-	ScePafStdc_C95732BB
+	ScePafStdc___aeabi_atexit
 	sce_paf_strncat
-	ScePafStdc_D41FD265
+	sce_paf_printf_dummy
 	ScePafStdc_D608246A
 	sce_paf_memset
 	sce_paf_strncpy
-	ScePafStdc_F36BABE3
+	ScePafStdc___cxa_finalize
 	sce_paf_strlen
 	sce_paf_strrchr
-	ScePafStdc_FC5CD359
-	ScePafMisc_00383A45
-	ScePafMisc_1702CD72
-	ScePafMisc_220C5418
-	ScePafMisc_2DBDFC13
-	ScePafMisc_499F4FAA
-	ScePafMisc_55E04F37
-	ScePafMisc_5A26025A
-	ScePafMisc_8523A173
+	ScePafStdc__Znwj
+	_ZN3paf9LocalFile5CloseEv
+	_ZN3paf9LocalFile10RenameFileEPKcS2_
+	_ZN3paf12MallocBuffer8AllocateEj
+	_ZN3paf8datetime8DateTimeD1Ev
+	_ZN3paf9LocalFile4OpenEPKNS_4File7OpenArgE
+	_ZN3paf9LocalFile5IsEofEv
+	_ZN3paf9LocalFile5WriteEPKvj
+	_ZN3paf8datetime8DateTimeC1Ettttttj
 	_ZN3paf6memory13HeapAllocator14sce_paf_mallocEj
-	ScePafMisc_932FCF17
-	ScePafMisc_93900EA9
+	_ZN3paf9LocalFileD1Ev
+	_ZN3paf9LocalFile7GetstatEPKcPNS_13LocalFileStatE
 	sce_paf_misc_does_file_exist
-	ScePafMisc_BD49E2B3
-	ScePafMisc_C8CA2008
+	_ZN3paf9LocalFile4ReadEPvj
+	_ZN3paf9LocalFile10RemoveFileEPKc
 	_ZN3paf6memory13HeapAllocator12sce_paf_freeEPv
-	ScePafMisc_DFE98F6E
-	ScePafMisc_EBEC6951
-	ScePafMisc_FDCD1121
-	ScePafToplevel_F72FC59E
+	_ZN3paf9LocalFileC1Ev
+	_ZN3paf9LocalFile6ExistsEPKc
+	_ZN3paf3Dir15CreateRecursiveEPKcj
+	_ZN3paf9Framework8InstanceEv
 	sceKernelCreateMsgPipe
 	sceKernelWaitSema
 	sceKernelSendMsgPipe
@@ -322,24 +322,24 @@ set(MODULE_IMPORT_FUNCS
 	sceKernelSignalSema
 	sceKernelDeleteMsgPipe
 	sceKernelSetEventFlag
-	ScePafThread_26225225
-	ScePafThread_4CE6D88B
-	ScePafThread_4EA3A3D5
-	ScePafThread_52F363A9
-	ScePafThread_60910895
-	ScePafThread_6E829BD8
-	ScePafThread_733814FD
-	ScePafThread_7EA6B501
-	ScePafThread_8CCECAC9
-	ScePafThread_9100D580
-	ScePafThread_95F9C45F
-	ScePafThread_A5D3F1B5
-	ScePafThread_AD04A33D
-	ScePafThread_BA5BD169
-	ScePafThread_C4BD9753
-	ScePafThread_C5F24067
-	ScePafThread_F95B2895
-	ScePafThread_F9FFA0BE
+	_ZN3paf6thread4Cond4WaitEi
+	_ZN3paf6thread6Thread10IsCanceledEv
+	_ZN3paf6thread5Mutex4LockEv
+	_ZN3paf6thread4CondD1Ev
+	_ZN3paf6thread6Thread5StartEv
+	_ZN3paf6thread6ThreadC2EijPKcPKNS1_6OptionE
+	_ZN3paf6thread4Cond6NotifyEv
+	_ZN3paf6thread6ThreadD2Ev
+	_ZN3paf6thread6RMutexD1Ev
+	_ZN3paf6thread5Mutex6UnlockEv
+	_ZN3paf6thread6RMutex6UnlockEv
+	_ZN3paf6thread5MutexC1EPKci
+	_ZN3paf6thread5MutexD1Ev
+	_ZN3paf6thread4CondC1ERNS0_5MutexEPKci
+	_ZN3paf6thread6RMutexC1EPKci
+	_ZN3paf6thread6Thread4JoinEv
+	_ZN3paf6thread6Thread6CancelEv
+	_ZN3paf6thread6RMutex4LockEv
 	sceKernelIsCDialogAvailable
 	sceKernelPowerUnlock
 	sceKernelPowerLock
@@ -347,6 +347,6 @@ set(MODULE_IMPORT_FUNCS
 	sceAppMgrIsPidShellAndCrashed
 )
 set(MODULE_IMPORT_VARS
-	ScePafStdc_610F2F91
+	_ZN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE12empty_stringE
 	__stack_chk_guard
 )

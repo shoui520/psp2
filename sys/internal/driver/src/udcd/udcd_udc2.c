@@ -191,7 +191,7 @@ SceUInt32 udcdCookieAlarm(void *argp)
 	if (SceGpioForDriver_129DF5AC(0, 5) == 0)
 		cookie = SceGpioForDriver_129DF5AC(0, 0xc);
 	controller->cookieTimer = -1;
-	if (ScePowerForDriver_394DE492() != 0)
+	if (scePowerGetDisplayActive() != 0)
 		sceKernelPowerTick(0);
 	if (cookie == 0) {
 		state->activationState = SCE_UDCD_STATUS_IS_CHARGING;
@@ -383,11 +383,11 @@ void udcdControllerDisconnect(int bus, SceKernelIntrStatus *status)
 			sceKernelCancelAlarm(controller->cookieTimer);
 		if (controller->board == 1)
 			sceGpioPortClear(0, 0x18);
-		ScePowerForDriver_E4E3C316(0);
+		scePowerBatterySetUsbStatus(0);
 		sceGpioPortClear(1, 3);
 	}
 	ScePervasiveForDriver_4F64DEF6(bus);
-	if (ScePowerForDriver_394DE492() != 0)
+	if (scePowerGetDisplayActive() != 0)
 		sceKernelPowerTick(0);
 }
 
@@ -466,7 +466,7 @@ int udcdStopController(int bus, SceKernelIntrStatus *status)
 		udcdCancelEndpointRequests(number, status, bus);
 	}
 	if (controller->board != 0) {
-		ScePowerForDriver_E4E3C316(0);
+		scePowerBatterySetUsbStatus(0);
 		if (state->controllerResumed != 1)
 			goto release;
 		sceGpioPortClear(1, 3);
@@ -711,7 +711,7 @@ int udcdDetectCookie(int wake)
 									  udcdCookieAlarm, NULL);
 			if (controller->board == 1)
 				sceGpioPortSet(0, 0x18);
-			ScePowerForDriver_E4E3C316(2);
+			scePowerBatterySetUsbStatus(2);
 			sceKernelEnableIntr(0x9b);
 			sceKernelEnableIntr(0x9c);
 		}
@@ -774,7 +774,7 @@ static inline __attribute__((always_inline)) void udcdVbusConnectedImpl(int bus,
 			sceKernelEnableIntr(intr);
 			sceKernelEnableIntr(intr + 1);
 		}
-		if (ScePowerForDriver_394DE492() != 0)
+		if (scePowerGetDisplayActive() != 0)
 			sceKernelPowerTick(0);
 	} else if (state->cableState == SCE_UDCD_STATUS_CABLE_DISCONNECTED && SceGpioForDriver_129DF5AC(0, 5) == 0) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&state->lock, *status);
@@ -1439,7 +1439,7 @@ setup:
 		case 9:		/* SET_CONFIGURATION */
 			if (state->connectionState != SCE_UDCD_STATUS_CONNECTION_NEW && control->wValue == 1) {
 				if (controller->board != 0)
-					ScePowerForDriver_E4E3C316(3);
+					scePowerBatterySetUsbStatus(3);
 				state->connectionState = SCE_UDCD_STATUS_CONNECTION_ESTABLISHED;
 				udcdUpdateStateEvent(bus);
 				udcdAttachDrivers(&status, bus);
@@ -1468,7 +1468,7 @@ setup:
 		if (state->connectionState == SCE_UDCD_STATUS_CONNECTION_ESTABLISHED) {
 			udcdDetachDrivers(&status, bus);
 			if (controller->board != 0)
-				ScePowerForDriver_E4E3C316(2);
+				scePowerBatterySetUsbStatus(2);
 		}
 		for (number = 0; number != 8; number++)
 			udcdCancelEndpointRequests(number, &status, bus);
@@ -1519,11 +1519,11 @@ setup:
 							udcdAbortEndpoint(number, bus);
 					udcdAttachDrivers(&status, bus);
 					if (controller->board != 0)
-						ScePowerForDriver_E4E3C316(3);
+						scePowerBatterySetUsbStatus(3);
 					state->activationState = SCE_UDCD_STATUS_ACTIVATED;
 					udcdUpdateStateEvent(bus);
 				} else if (controller->board != 0) {
-					ScePowerForDriver_E4E3C316(2);
+					scePowerBatterySetUsbStatus(2);
 				}
 			}
 		} else if (state->connectionState != SCE_UDCD_STATUS_CONNECTION_SUSPENDED) {
@@ -1533,8 +1533,8 @@ setup:
 			udcdUpdateStateEvent(bus);
 			state->suspendState = UDCD_BUS_SUSPENDED;
 			if (controller->board != 0) {
-				ScePowerForDriver_ACC857A4();
-				ScePowerForDriver_E4E3C316(4);
+				scePowerBatteryStopUsbCharging();
+				scePowerBatterySetUsbStatus(4);
 			}
 			controller->registers->powerControl = 2;
 			if (controller->savedConnectionState == 2)
@@ -1586,7 +1586,7 @@ int udcdSuspendCharging(void)
 	if (udcdControllers[2].board != 0 && state->controllerState == UDCD_CONTROLLER_STARTED && state->cableState == SCE_UDCD_STATUS_CABLE_CONNECTED) {
 		if (state->connectionState != SCE_UDCD_STATUS_CONNECTION_ESTABLISHED)
 			SceSysconForDriver_59DC5938(5);
-		ScePowerForDriver_E4E3C316(4);
+		scePowerBatterySetUsbStatus(4);
 	}
 	return 0;
 }

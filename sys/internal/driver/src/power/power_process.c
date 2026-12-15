@@ -31,7 +31,7 @@ static inline __attribute__((always_inline)) void updateGpuWirelessLimits(void)
 	}
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&s_powerIdleLock, intrState);
 	unlimited = powerGpuLimitOverride() || maximum < 166 || !(flags & 3);
-	ScePowerForDriver_77027B6B(unlimited ? 0x10000 : 0xc4ec);
+	scePowerSetDisplayMaxBrightness(unlimited ? 0x10000 : 0xc4ec);
 	powerNotifyWirelessLimit(unlimited);
 	powerUnlockClockControl();
 }
@@ -92,7 +92,7 @@ void powerRecomputeClockFrequencies(void)
 	scePowerSetGpuXbarClockFrequency(xbar);
 	scePowerSetGpuClockFrequencyInternal(gpu, gpu);
 	unlimited = powerGpuLimitOverride() || gpu < 166 || !(flags & 3);
-	ScePowerForDriver_77027B6B(unlimited ? 0x10000 : 0xc4ec);
+	scePowerSetDisplayMaxBrightness(unlimited ? 0x10000 : 0xc4ec);
 	powerNotifyWirelessLimit(unlimited);
 	if (powerGpuLimitOverride())
 		flags &= ~0x30U;
@@ -181,7 +181,7 @@ void powerCreateProcessState(SceUID pid)
 	    sceKernelGetRemoteKPLS(SCE_KERNEL_PROCESS_ID,
 			s_processStorageKey, (void **)&state, 0) >= 0) {
 		state->clockFrequency[POWER_PROCESS_CLOCK_BUS] = 55;
-		if (SceDisplayForDriver_8D9A1CCE(1, NULL))
+		if (sceDisplayGetDeviceType(1, NULL))
 			state->clockFrequency[POWER_PROCESS_CLOCK_BUS] = 222;
 		state->clockFrequency[POWER_PROCESS_CLOCK_ARM] = 41;
 		state->clockFrequency[POWER_PROCESS_CLOCK_GPU] = 41;
@@ -293,7 +293,7 @@ out:
 	return result;
 }
 
-int ScePowerForDriver_20A33D58(SceUID pid, int frequency)
+int scePowerSetBusClockFrequencyProc(SceUID pid, int frequency)
 {
 	return setProcessClockFrequency(pid, frequency, POWER_PROCESS_CLOCK_BUS, 0);
 }
@@ -322,7 +322,7 @@ int getProcessClockFrequency(SceUID pid, enum PowerProcessClock clock, int sysca
 	return result;
 }
 
-int ScePowerForDriver_2777A517(SceUID pid)
+int scePowerGetBusClockFrequencyProc(SceUID pid)
 {
 	return getProcessClockFrequency(pid,
 			POWER_PROCESS_CLOCK_BUS, 0);
@@ -334,7 +334,7 @@ int scePowerGetBusClockFrequencyForUser(void)
 			POWER_PROCESS_CLOCK_BUS, 1);
 }
 
-int ScePowerForDriver_86CB5218(SceUID pid, int frequency)
+int scePowerSetArmClockFrequencyProc(SceUID pid, int frequency)
 {
 	return setProcessClockFrequency(pid, frequency, POWER_PROCESS_CLOCK_ARM, 0);
 }
@@ -344,7 +344,7 @@ int scePowerSetArmClockFrequencyForUser(int frequency)
 	return setProcessClockFrequency(0, frequency, POWER_PROCESS_CLOCK_ARM, 1);
 }
 
-int ScePowerForDriver_2E9000F7(SceUID pid)
+int scePowerGetArmClockFrequencyProc(SceUID pid)
 {
 	return getProcessClockFrequency(pid,
 			POWER_PROCESS_CLOCK_ARM, 0);
@@ -356,7 +356,7 @@ int scePowerGetArmClockFrequencyForUser(void)
 			POWER_PROCESS_CLOCK_ARM, 1);
 }
 
-int ScePowerForDriver_8D18F728(SceUID pid, int frequency)
+int scePowerSetGpuXbarClockFrequencyProc(SceUID pid, int frequency)
 {
 	return setProcessClockFrequency(pid, frequency, POWER_PROCESS_CLOCK_GPU_XBAR, 0);
 }
@@ -366,7 +366,7 @@ int scePowerSetGpuXbarClockFrequencyForUser(int frequency)
 	return setProcessClockFrequency(0, frequency, POWER_PROCESS_CLOCK_GPU_XBAR, 1);
 }
 
-int ScePowerForDriver_62C5406C(SceUID pid)
+int scePowerGetGpuXbarClockFrequencyProc(SceUID pid)
 {
 	return getProcessClockFrequency(pid,
 			POWER_PROCESS_CLOCK_GPU_XBAR, 0);
@@ -403,7 +403,7 @@ static inline __attribute__((always_inline)) int setProcessGpuFrequency(SceUID p
 	return result;
 }
 
-int ScePowerForDriver_B104EFE2(SceUID pid, int frequency)
+int scePowerSetGpuClockFrequencyProc(SceUID pid, int frequency)
 {
 	return setProcessGpuFrequency(pid, frequency);
 }
@@ -421,7 +421,7 @@ int scePowerSetGpuClockFrequency(int frequency)
 	return result;
 }
 
-int ScePowerForDriver_642E0AF2(SceUID pid)
+int scePowerGetGpuClockFrequencyProc(SceUID pid)
 {
 	return getProcessClockFrequency(pid,
 			POWER_PROCESS_CLOCK_GPU, 0);
@@ -505,7 +505,7 @@ int ScePowerForDriver_5210A6FE(SceUID pid)
 	return getProcessWirelessState(pid, 5, 0);
 }
 
-int ScePowerForDriver_4A69163A(SceUID pid, uint32_t enabled)
+int scePowerSetUsingWlanProc(SceUID pid, uint32_t enabled)
 {
 	return setProcessWirelessFlags(pid, 1, enabled);
 }
@@ -524,12 +524,12 @@ int scePowerSetUsingWireless(uint32_t enabled)
 	return result;
 }
 
-int ScePowerForDriver_06AF03DB(SceUID pid)
+int scePowerGetUsingWirelessProc(SceUID pid)
 {
 	return getProcessWirelessState(pid, 2, 0);
 }
 
-int ScePowerForDriver_2784A6BD(SceUID pid)
+int scePowerGetUsingWlanProc(SceUID pid)
 {
 	return getProcessWirelessState(pid, 0, 0);
 }

@@ -201,7 +201,7 @@ bool PropertyList::HasValue(const IDParam &id) const
 /* a word of the file's data ahead of the empty strings, nothing in this module reads it (name
    after the NID) */
 extern "C" {
-uint32_t ScePafCommon_55A149D9;
+uint32_t _ZN3paf15common_internal21exit_halt_assert_loopE;
 }
 
 string StringElement::s_empty_string;

@@ -23,7 +23,7 @@ public:
 	/* 0x81432774 */
 	virtual int Run()
 	{
-		return SceLibMtp_1021F75F(m_contextId);
+		return sceMtpCancelExecution(m_contextId);
 	}
 
 	virtual void Finish(int result) { (void)result; }
@@ -305,7 +305,7 @@ static inline __attribute__((always_inline)) int scheduleAsyncContext(IPMI::Sess
 static int endGetNumOfObject(IPMI::Session *session, SceUInt32 requestId, SceUInt32 contextId)
 {
 	SceUInt32 numObjects = 0;
-	int mtpRes = SceLibMtp_123CA37E(contextId, &numObjects);
+	int mtpRes = sceMtpEndGetNumOfObject(contextId, &numObjects);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -322,7 +322,7 @@ static int endGetNumOfObject(IPMI::Session *session, SceUInt32 requestId, SceUIn
 /* 0x812BB272 */
 static int endGetObjectMetadata(IPMI::Session *session, SceUInt32 requestId, SceUInt32 contextId)
 {
-	int mtpRes = SceLibMtp_4F285949(contextId);
+	int mtpRes = sceMtpEndGetObjectMetadata(contextId);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -362,7 +362,7 @@ static int endImportObject(IPMI::Session *session, SceUInt32 requestId, SceUInt3
 /* 0x812BB3B0 */
 static int endExportObject(IPMI::Session *session, SceUInt32 requestId, SceUInt32 contextId)
 {
-	int mtpRes = SceLibMtp_8F3DBF97(contextId);
+	int mtpRes = sceMtpEndExportObject(contextId);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -380,7 +380,7 @@ static int endExportObject(IPMI::Session *session, SceUInt32 requestId, SceUInt3
 static int endCreateHostDir(IPMI::Session *session, SceUInt32 requestId, SceUInt32 contextId)
 {
 	SceUInt32 dirHandle = 0;
-	int mtpRes = SceLibMtp_549279DC(contextId, &dirHandle);
+	int mtpRes = sceMtpEndCreateHostDir(contextId, &dirHandle);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -449,7 +449,7 @@ static int endCreateHostFile(IPMI::Session *session, SceUInt32 requestId, SceUIn
 /* 0x812BB652 */
 static int endGetObjectThumbnail(IPMI::Session *session, SceUInt32 requestId, SceUInt32 contextId)
 {
-	int mtpRes = SceLibMtp_709C09B8(contextId);
+	int mtpRes = sceMtpEndGetObjectThumbnail(contextId);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -467,7 +467,7 @@ static int endGetObjectThumbnail(IPMI::Session *session, SceUInt32 requestId, Sc
 /* 0x812BB6C8 */
 static int endGetObjectStatus(IPMI::Session *session, SceUInt32 requestId, SceUInt32 contextId)
 {
-	int mtpRes = SceLibMtp_7A229158(contextId);
+	int mtpRes = sceMtpEndGetObjectStatus(contextId);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -485,7 +485,7 @@ static int endGetObjectStatus(IPMI::Session *session, SceUInt32 requestId, SceUI
 /* 0x812BB73E */
 static int endDeleteObject(IPMI::Session *session, SceUInt32 requestId, SceUInt32 contextId)
 {
-	int mtpRes = SceLibMtp_F988D2EE(contextId);
+	int mtpRes = sceMtpEndDeleteObject(contextId);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -523,7 +523,7 @@ static int endHttpGetPropertyWithUrl(IPMI::Session *session, SceUInt32 requestId
 {
 	SceUInt8 contentLength[8];
 	SceUInt8 propertyHeader[16];
-	int mtpRes = SceLibMtp_54CDF039(contextId, (int)(uintptr_t)contentLength,
+	int mtpRes = sceMtpEndHttpGetPropertyWithUrl(contextId, (int)(uintptr_t)contentLength,
 					(int)(uintptr_t)propertyHeader);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
@@ -542,7 +542,7 @@ static int endHttpGetPropertyWithUrl(IPMI::Session *session, SceUInt32 requestId
 /* 0x812BB8CE */
 static int endGetSystemSetting(IPMI::Session *session, SceUInt32 requestId, SceUInt32 contextId)
 {
-	int mtpRes = SceLibMtp_D5FB089F(contextId);
+	int mtpRes = sceMtpEndGetSystemSetting(contextId);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -598,7 +598,7 @@ static int endGetNpAccountInfo(IPMI::Session *session, SceUInt32 requestId, SceU
 static int endReadObjectWithOffset(IPMI::Session *session, SceUInt32 requestId,
 				   SceUInt32 contextId)
 {
-	int mtpRes = SceLibMtp_7FDDA203(contextId);
+	int mtpRes = sceMtpEndReadObjectWithOffset(contextId);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -676,7 +676,7 @@ static int endGetTotalObjectSize(IPMI::Session *session, SceUInt32 requestId, Sc
 {
 	SceUInt32 objectCount = 0;
 	SceUInt64 totalBytes = 0;
-	int mtpRes = SceLibMtp_4239328A(contextId, &objectCount, &totalBytes);
+	int mtpRes = sceMtpEndGetTotalObjectSize(contextId, &objectCount, &totalBytes);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -716,7 +716,7 @@ static int endNpDrmGetRtc(IPMI::Session *session, SceUInt32 requestId, SceUInt32
 	int httpStatus = 0;
 	SceUInt8 rtcResponse[304];
 	sce_paf_memset(rtcResponse, 0, sizeof(rtcResponse));
-	int mtpRes = SceLibMtp_2D3DD76D(contextId, rtcResponse, &httpStatus);
+	int mtpRes = sceMtpEndNpDrmGetRtc(contextId, rtcResponse, &httpStatus);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -738,7 +738,7 @@ static int endNpDrmActivate(IPMI::Session *session, SceUInt32 requestId, SceUInt
 	SceUInt32 resultFlags = 0;
 	SceUInt8 actDatBuf[4240];
 	sce_paf_memset(actDatBuf, 0, sizeof(actDatBuf));
-	int mtpRes = SceLibMtp_48DE8672(contextId, actDatBuf, &httpStatus, &npError, &resultFlags);
+	int mtpRes = sceMtpEndNpDrmActivate(contextId, actDatBuf, &httpStatus, &npError, &resultFlags);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -778,7 +778,7 @@ static int endNpDrmGetLicense(IPMI::Session *session, SceUInt32 requestId, SceUI
 	int httpStatus = 0;
 	SceUInt8 licenseBuf[516];
 	sce_paf_memset(licenseBuf, 0, sizeof(licenseBuf));
-	int mtpRes = SceLibMtp_D9EEE248(contextId, licenseBuf, &httpStatus);
+	int mtpRes = sceMtpEndNpDrmGetLicense(contextId, licenseBuf, &httpStatus);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -865,7 +865,7 @@ static int endSearchObject(IPMI::Session *session, SceUInt32 requestId, SceUInt3
 {
 	SceUInt32 numFound = 0;
 	SceUInt32 searchId = 0xFFFFFFFFu;
-	int mtpRes = SceLibMtp_BBCC3F5B(contextId, &numFound, &searchId);
+	int mtpRes = sceMtpEndSearchObject(contextId, &numFound, &searchId);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -881,7 +881,7 @@ static int endSearchObject(IPMI::Session *session, SceUInt32 requestId, SceUInt3
 /* 0x812BC35E */
 static int endHandover(IPMI::Session *session, SceUInt32 requestId, SceUInt32 contextId)
 {
-	int mtpRes = SceLibMtp_462A6667(contextId);
+	int mtpRes = sceMtpEndHandover(contextId);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -916,7 +916,7 @@ static int endResumeExportObject(IPMI::Session *session, SceUInt32 requestId, Sc
 static int endResumeImportObject(IPMI::Session *session, SceUInt32 requestId, SceUInt32 contextId)
 {
 	SceUInt64 objectId = 0;
-	int mtpRes = SceLibMtp_83242E03(contextId, &objectId);
+	int mtpRes = sceMtpEndResumeImportObject(contextId, &objectId);
 	g_mtpServer.deleteContext(session, requestId);
 	int ret = g_mtpServer.lockSession(session);
 	if (ret >= 0) {
@@ -1225,7 +1225,7 @@ static int beginSetSystemSetting(IPMI::Session *session, SceUInt32 requestId,
 				 int settingId, int settingValue)
 {
 	SceUInt32 contextId = 0;
-	int ret = SceLibMtp_CFA3A9DA(settingId, settingValue, &contextId);
+	int ret = SceLibMtp_sceMtpBeginSetSystemSetting(settingId, settingValue, &contextId);
 	if (ret != 0) {
 		sceClibPrintf(
 			"[MTP %s] Error %s(%u): sceMtpBeginSetSystemSetting failed: 0x%x\n",
@@ -1532,7 +1532,7 @@ static int beginMtpRpcNetOperation(IPMI::Session *session, SceUInt32 requestId,
 {
 	SceUInt32 contextId = 0;
 	SceSize zeroSize = 0;
-	int ret = SceLibMtp_D6C90706(request, size, &contextId);
+	int ret = sceMtpBeginRpcNetOperation(request, size, &contextId);
 	if (ret != 0) {
 		sceClibPrintf("[MTP %s] Error %s(%u): sceMtpBeginRpcNetOperation failed: 0x%x\n",
 			      "SERVICE", "BeginMtpRpcNetOperation", 1688, ret);
@@ -1969,7 +1969,7 @@ static int syncSetDataPhaseResult(IPMI::Session *session, SceUInt32 ticket, int 
 	SceUInt32 contextId = 0;
 	int res = g_mtpServer.getContext(session, ticket, &contextId);
 	if (res >= 0)
-		res = SceLibMtp_77793BF2(contextId, phaseResult);
+		res = sceMtpSetResponse(contextId, phaseResult);
 	return res;
 }
 
@@ -2004,40 +2004,40 @@ static int syncCheckHostReset(IPMI::Session *session, SceUInt32 *outWasReset)
 /* 0x812BA206 */
 static int syncMarlinActivate(SceUInt32 accountFlag, SceUInt32 *outStatus, SceUInt32 *outErr)
 {
-	return SceLibMtp_C12DE479(accountFlag, outStatus, outErr);
+	return sceMtpExecMarlinActivation(accountFlag, outStatus, outErr);
 }
 
 /* 0x812BA214 */
 static int syncMarlinDeactivate(SceUInt32 accountFlag, SceUInt32 *outStatus, SceUInt32 *outErr)
 {
-	return SceLibMtp_24369599(accountFlag, outStatus, outErr);
+	return sceMtpExecMarlinDeactivation(accountFlag, outStatus, outErr);
 }
 
 /* 0x812BA222 */
 static int syncMarlinLicenseMove(const char *path, SceUInt32 contentId, SceUInt32 licenseFlags,
 				 SceUInt32 *outStatus)
 {
-	return SceLibMtp_A55E6AB6(path, contentId, licenseFlags, outStatus);
+	return sceMtpExecMarlinLicenseMove(path, contentId, licenseFlags, outStatus);
 }
 
 /* 0x812BA234 */
 static int syncMarlinLicenseCopy(const char *path, SceUInt32 contentId, SceUInt32 licenseFlags,
 				 SceUInt32 *outStatus)
 {
-	return SceLibMtp_0BC34F1F(path, contentId, licenseFlags, outStatus);
+	return sceMtpExecMarlinLicenseCopy(path, contentId, licenseFlags, outStatus);
 }
 
 /* 0x812BA246 */
 static int syncMarlinLicenseCheck(const char *path, SceUInt32 contentId, SceUInt32 licenseFlags,
 				  SceUInt32 *outStatus)
 {
-	return SceLibMtp_542F3064(path, contentId, licenseFlags, outStatus);
+	return sceMtpExecMarlinLicenseCheck(path, contentId, licenseFlags, outStatus);
 }
 
 /* 0x812BA258 */
 static int syncMarlinSharedInfoAcq(const char *path, SceUInt32 requestFlags, SceUInt32 *outStatus)
 {
-	return SceLibMtp_E35C1C83(path, requestFlags, outStatus);
+	return sceMtpExecMarlinSharedInfoAcq(path, requestFlags, outStatus);
 }
 
 /* 0x812BA266 */
@@ -2061,7 +2061,7 @@ static int syncGetObjectData(SceUInt32 objectIdLow, SceUInt32 objectIdHigh, void
 /* 0x812BA28E */
 static int syncSetBgCopyFlag(int enabled)
 {
-	return SceLibMtp_6BB1C852(enabled);
+	return sceMtpSetResumeFlag(enabled);
 }
 
 /* 0x812BA3DC */
@@ -2231,7 +2231,7 @@ static int syncGetPublicStatus(int *outStatus)
 	if (outStatus == NULL)
 		return MTP_SVC_ERROR_INVALID_ARGUMENT;
 	int progress = 0;
-	*outStatus = SceLibMtp_08C00AFC(&progress);
+	*outStatus = sceMtpGetStatus(&progress);
 	return 0;
 }
 

@@ -6901,7 +6901,7 @@ __attribute__((noinline)) int activateVeneziaVipDebugger(VeneziaVipState *state,
 		}
 	}
 	__asm__ volatile("dmb sy" ::: "memory");
-	ScePowerForDriver_E5573571(g_veneziaVipClockFrequencies[storage->mode]);
+	scePowerSetVipClockFrequency(g_veneziaVipClockFrequencies[storage->mode]);
 	startVeneziaVipProcessorCapture(storage->count, state);
 	return 0;
 }
@@ -6913,7 +6913,7 @@ __attribute__((noinline)) int stopVeneziaVipDebugger(VeneziaVipState *state, Ven
 {
 	ScePervasiveForDriver_31C0A98B();
 	ScePervasiveForDriver_EBE9C84E();
-	ScePowerForDriver_E5573571(0);
+	scePowerSetVipClockFrequency(0);
 	if (state->callbackState) {
 		stopVeneziaVipProcessorCapture(storage->count, state);
 		state->activeProcess = NULL;

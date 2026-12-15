@@ -158,7 +158,7 @@ int ScePamgrForDriver_E9E45545(uint32_t registration, const uint32_t *controls)
 	return setTraceBitControls(controls);
 }
 
-int ScePamgrForDriver_A1E448E7(uint32_t registration,
+int sceKernelPaSetBookmarkInterruptByKey(uint32_t registration,
 			     const struct PamgrSampleConfig *config)
 {
 	if (registration == 0 || registration != pamgrState.registrationId)
@@ -176,7 +176,7 @@ int ScePamgrForDriver_D4FBC37D(uint32_t registration, uint32_t unused,
 	return 0;
 }
 
-int ScePamgrForDriver_E8FF4812(uint32_t registration,
+int sceKernelPaSetupBookmarkBufferByKey(uint32_t registration,
 			     const struct PamgrTraceBufferConfig *config)
 {
 	if (registration == 0 || registration != pamgrState.registrationId)

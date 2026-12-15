@@ -198,7 +198,7 @@ static inline int SendRequest(int index, void *pEvent, int requestId)
 	}
 	ret = SceIpmi_7E079E19(g_pClients[index], pEvent, 0);
 	if (ret == IPMI_ERROR_ABORTED) {
-		SceIpmi_48E072C8(g_pClients[index], requestId);
+		_ZN11BlockingIpc6Client12abortRequestEi(g_pClients[index], requestId);
 		return SNSFB_INTERNAL_ERROR_REQUEST_FAILED;
 	}
 	if (ret >= 0) {
@@ -927,7 +927,7 @@ static NOINLINE int CreateClient(int index, SceInt32 *pMode, int useLibraryHeap,
 			return SNSFB_INTERNAL_ERROR_OUT_OF_MEMORY;
 		}
 	}
-	ret = SceIpmi_BC3A3031(&g_pClients[index], &config, pMemory);
+	ret = _ZN11BlockingIpc6Client6createEPPS0_PKNS0_6ConfigEPv(&g_pClients[index], &config, pMemory);
 	if (ret != 0) {
 		if (g_allocators[index].useLibraryHeap != 0) {
 			FreeMemory(pMemory);
@@ -936,7 +936,7 @@ static NOINLINE int CreateClient(int index, SceInt32 *pMode, int useLibraryHeap,
 		}
 		return ret;
 	}
-	ret = SceIpmi_2C6DB642(g_pClients[index]);
+	ret = _ZN11BlockingIpc6Client7connectEv(g_pClients[index]);
 	if (ret != 0) {
 		if (ret > IPMI_ERROR_BUSY) {
 			if (ret == IPMI_ERROR_UNAVAILABLE) {
@@ -945,7 +945,7 @@ static NOINLINE int CreateClient(int index, SceInt32 *pMode, int useLibraryHeap,
 		} else if (ret > IPMI_ERROR_REFUSED) {
 			ret = SNSFB_INTERNAL_ERROR_EXCEEDS_MAX;
 		}
-		SceIpmi_A20BB95B(g_pClients[index]);
+		_ZN11BlockingIpc6Client7destroyEv(g_pClients[index]);
 		if (g_allocators[index].useLibraryHeap != 0) {
 			FreeMemory(pMemory);
 		} else {
@@ -957,7 +957,7 @@ static NOINLINE int CreateClient(int index, SceInt32 *pMode, int useLibraryHeap,
 	pClient = SceIpmi_1372C7B7(g_pClients[index]);
 	ret = StartSession(pClient, pMode);
 	if (ret < 0) {
-		SceIpmi_A20BB95B(g_pClients[index]);
+		_ZN11BlockingIpc6Client7destroyEv(g_pClients[index]);
 		if (g_allocators[index].useLibraryHeap != 0) {
 			FreeMemory(pMemory);
 		} else {
@@ -978,9 +978,9 @@ static NOINLINE int DestroyClient(int index)
 	}
 	status = 0;
 	StopSession(SceIpmi_1372C7B7(g_pClients[index]), &status);
-	ret = SceIpmi_3554D4B0(g_pClients[index]);
+	ret = _ZN11BlockingIpc6Client10disconnectEv(g_pClients[index]);
 	if (ret != IPMI_ERROR_NO_RESULT) {
-		SceIpmi_A20BB95B(g_pClients[index]);
+		_ZN11BlockingIpc6Client7destroyEv(g_pClients[index]);
 		if (g_allocators[index].useLibraryHeap != 0) {
 			FreeMemory(g_pClients[index]);
 		} else {
@@ -1007,7 +1007,7 @@ static NOINLINE int ReserveRequest(int index, int *pRequestId)
 	if (pRequestId == NULL) {
 		return SNSFB_INTERNAL_ERROR_INVALID_ARGUMENT;
 	}
-	ret = SceIpmi_367CEF82(g_pClients[index], pRequestId, 0, NULL);
+	ret = _ZN11BlockingIpc6Client13createRequestEPiPKvj(g_pClients[index], pRequestId, 0, NULL);
 	if (ret == IPMI_ERROR_NO_FREE_REQUEST) {
 		return SNSFB_INTERNAL_ERROR_EXCEEDS_MAX;
 	}
@@ -1021,7 +1021,7 @@ static NOINLINE int ResetRequests(int index, int unused)
 	if (g_pClients[index] == NULL) {
 		return SNSFB_INTERNAL_ERROR_NOT_INITIALIZED;
 	}
-	ret = SceIpmi_5ECD40E9(g_pClients[index], unused);
+	ret = _ZN11BlockingIpc6Client14destroyRequestEi(g_pClients[index], unused);
 	if (ret > IPMI_ERROR_INVALID_ARGUMENT && ret <= IPMI_ERROR_INVALID_REQUEST) {
 		return SNSFB_INTERNAL_ERROR_INVALID_ARGUMENT;
 	}
@@ -1035,7 +1035,7 @@ static NOINLINE int AbortRequest(int index, int requestId)
 	if (g_pClients[index] == NULL) {
 		return SNSFB_INTERNAL_ERROR_NOT_INITIALIZED;
 	}
-	ret = SceIpmi_48E072C8(g_pClients[index], requestId);
+	ret = _ZN11BlockingIpc6Client12abortRequestEi(g_pClients[index], requestId);
 	if (ret == IPMI_ERROR_INVALID_ID) {
 		return SNSFB_INTERNAL_ERROR_INVALID_ARGUMENT;
 	}
@@ -1069,7 +1069,7 @@ static NOINLINE int InvokeMethod02(int index, int requestId, int *pValue0, int *
 			*pValue1 = response.value1;
 		}
 	}
-	SceIpmi_8A0BAC4E(g_pClients[index], requestId);
+	_ZN11BlockingIpc6Client14endBlockingIpcEi(g_pClients[index], requestId);
 	return ret;
 }
 
@@ -1096,7 +1096,7 @@ static NOINLINE int InvokeMethod04(int index, int requestId, const char *pString
 	if (ret >= 0) {
 		ret = ReceiveResult05(SceIpmi_1372C7B7(g_pClients[index]), callId, response);
 	}
-	SceIpmi_8A0BAC4E(g_pClients[index], requestId);
+	_ZN11BlockingIpc6Client14endBlockingIpcEi(g_pClients[index], requestId);
 	return ret;
 }
 
@@ -1125,7 +1125,7 @@ static NOINLINE int InvokeMethod06(int index, int requestId, const char *pString
 			*pResult = response.value;
 		}
 	}
-	SceIpmi_8A0BAC4E(g_pClients[index], requestId);
+	_ZN11BlockingIpc6Client14endBlockingIpcEi(g_pClients[index], requestId);
 	return ret;
 }
 
@@ -1154,7 +1154,7 @@ static NOINLINE int InvokeMethod08(int index, int requestId, int value0, const c
 			*pResult = response.value;
 		}
 	}
-	SceIpmi_8A0BAC4E(g_pClients[index], requestId);
+	_ZN11BlockingIpc6Client14endBlockingIpcEi(g_pClients[index], requestId);
 	return ret;
 }
 
@@ -1183,7 +1183,7 @@ static NOINLINE int InvokeMethod0A(int index, int requestId, int value0, const c
 			*pResult = response.value;
 		}
 	}
-	SceIpmi_8A0BAC4E(g_pClients[index], requestId);
+	_ZN11BlockingIpc6Client14endBlockingIpcEi(g_pClients[index], requestId);
 	return ret;
 }
 
@@ -1213,7 +1213,7 @@ static NOINLINE int InvokeMethod0C(int index, int requestId, int value, const vo
 			sceClibMemcpy_safe(pOut, response.data, 0x1810);
 		}
 	}
-	SceIpmi_8A0BAC4E(g_pClients[index], requestId);
+	_ZN11BlockingIpc6Client14endBlockingIpcEi(g_pClients[index], requestId);
 	return ret;
 }
 
@@ -1240,7 +1240,7 @@ static NOINLINE int InvokeMethod0E(int index, int requestId, const void *pData, 
 			sceClibMemcpy_safe(pOut, response.data, 0x204);
 		}
 	}
-	SceIpmi_8A0BAC4E(g_pClients[index], requestId);
+	_ZN11BlockingIpc6Client14endBlockingIpcEi(g_pClients[index], requestId);
 	return ret;
 }
 
@@ -1267,7 +1267,7 @@ static NOINLINE int InvokeMethod1E(int index, int requestId, const char *pString
 	if (ret >= 0) {
 		ret = ReceiveResult1F(SceIpmi_1372C7B7(g_pClients[index]), callId, &status, pOut);
 	}
-	SceIpmi_8A0BAC4E(g_pClients[index], requestId);
+	_ZN11BlockingIpc6Client14endBlockingIpcEi(g_pClients[index], requestId);
 	return ret;
 }
 
@@ -1294,7 +1294,7 @@ static NOINLINE int InvokeMethod20(int index, int requestId, const char *pString
 	if (ret >= 0) {
 		ret = ReceiveResult21(SceIpmi_1372C7B7(g_pClients[index]), callId, &status, pOut);
 	}
-	SceIpmi_8A0BAC4E(g_pClients[index], requestId);
+	_ZN11BlockingIpc6Client14endBlockingIpcEi(g_pClients[index], requestId);
 	return ret;
 }
 
@@ -1323,7 +1323,7 @@ static NOINLINE int InvokeMethod10(int index, int requestId, const char *pString
 			sceClibMemcpy_safe(pOut, response.data, 0x108);
 		}
 	}
-	SceIpmi_8A0BAC4E(g_pClients[index], requestId);
+	_ZN11BlockingIpc6Client14endBlockingIpcEi(g_pClients[index], requestId);
 	return ret;
 }
 
@@ -1352,7 +1352,7 @@ static NOINLINE int InvokeMethod12(int index, int requestId, const char *pString
 			sceClibMemcpy_safe(pOut, response.data, 0x108);
 		}
 	}
-	SceIpmi_8A0BAC4E(g_pClients[index], requestId);
+	_ZN11BlockingIpc6Client14endBlockingIpcEi(g_pClients[index], requestId);
 	return ret;
 }
 

@@ -11,7 +11,7 @@ SceLibLocation:
       version: 1
       nid: 0x924D86D7
       functions:
-        - SceLibLocation_0341758B: 0x0341758B
+        - sceLocationGetMode: 0x0341758B
         - sceLocationStartHeadingCallback: 0x07D4DFE0
         - sceLocationInit: 0x09C4F674
         - SceLibLocation_0C0BB66A: 0x0C0BB66A
@@ -24,7 +24,7 @@ SceLibLocation:
         - SceLibLocation_2311B24A: 0x2311B24A
         - SceLibLocation_41C1E68F: 0x41C1E68F
         - sceLocationGetPermission: 0x482622C6
-        - SceLibLocation_4C8B6F21: 0x4C8B6F21
+        - sceLocationGetClientInfo: 0x4C8B6F21
         - sceLocationGetHeading: 0x4E9E5ED9
         - SceLibLocation_5C7185D2: 0x5C7185D2
         - sceLocationCancelGetLocation: 0x71503251
@@ -36,7 +36,7 @@ SceLibLocation:
         - SceLibLocation_991AF2D0: 0x991AF2D0
         - sceLocationSetThreadParameter: 0xAA026B53
         - sceLocationReopen: 0xB1F55065
-        - SceLibLocation_C1CFEC92: 0xC1CFEC92
+        - sceLocationGetDeviceStatus: 0xC1CFEC92
         - sceLocationConfirm: 0xC895E567
         - sceLocationOpen: 0xDD271661
         - sceLocationSetGpsEmulationFile: 0xDE0A9EA4

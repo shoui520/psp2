@@ -189,71 +189,71 @@ set(MODULE_IMPORT_FUNCS
 	sceIoRename
 	__sce_aeabi_ldiv0
 	sce_paf_malloc
-	ScePafStdc_1B77082E
+	ScePafStdc__ZdlPv
 	sce_paf_strncmp
-	ScePafStdc_2730262C
+	__cxa_pure_virtual
 	sce_paf_memcpy
 	sce_paf_free
 	sce_paf_atoll
 	sce_paf_snprintf
 	sce_paf_vsnprintf
 	sce_paf_atoi
-	ScePafStdc_5C468294
+	ScePafStdc__ZdaPv
 	sce_paf_strcmp
-	ScePafStdc_6AB297BE
-	ScePafStdc_75ECC54E
-	ScePafStdc_C95732BB
-	ScePafStdc_CB26B866
-	ScePafStdc_D41FD265
+	ScePafStdc___cxa_guard_release
+	ScePafStdc_memset
+	ScePafStdc___aeabi_atexit
+	ScePafStdc___cxa_guard_acquire
+	sce_paf_printf_dummy
 	ScePafStdc_D608246A
-	ScePafStdc_D8CC1AFE
+	ScePafStdc__Znaj
 	sce_paf_tolower
 	sce_paf_strtol
 	sce_paf_memset
 	sce_paf_strncpy
-	ScePafStdc_F36BABE3
+	ScePafStdc___cxa_finalize
 	sce_paf_strlen
-	ScePafStdc_FC5CD359
-	ScePafMisc_1702CD72
-	ScePafMisc_17B87641
-	ScePafMisc_198A4C81
-	ScePafMisc_2DBDFC13
-	ScePafMisc_2EAB756A
-	ScePafMisc_40573275
-	ScePafMisc_57258920
-	ScePafMisc_8523A173
+	ScePafStdc__Znwj
+	_ZN3paf9LocalFile10RenameFileEPKcS2_
+	_ZNK3paf8datetime8DateTimeltERKS1_
+	_ZN3paf3Dir6CreateEPKc
+	_ZN3paf8datetime8DateTimeD1Ev
+	_ZN3paf9LocalFile6IsFileEPKc
+	_ZN3paf3Dir6RemoveEPKc
+	_ZN3paf11inputdevice6UnlockEj
+	_ZN3paf8datetime8DateTimeC1Ettttttj
 	_ZN3paf6memory13HeapAllocator14sce_paf_mallocEj
-	ScePafMisc_93900EA9
+	_ZN3paf9LocalFile7GetstatEPKcPNS_13LocalFileStatE
 	scePafCreateHeap
-	ScePafMisc_C8CA2008
+	_ZN3paf9LocalFile10RemoveFileEPKc
 	_ZN3paf6memory13HeapAllocator12sce_paf_freeEPv
-	ScePafMisc_DFF0CA06
-	ScePafMisc_E39FA610
-	ScePafMisc_E4516D60
-	ScePafMisc_EBEC6951
-	ScePafMisc_F99966E5
-	ScePafMisc_FDCD1121
-	ScePafThread_1ABA2C42
-	ScePafThread_4EA3A3D5
-	ScePafThread_789B263C
-	ScePafThread_88061E60
-	ScePafThread_8CCECAC9
-	ScePafThread_9100D580
-	ScePafThread_93F7A9D6
-	ScePafThread_95F9C45F
-	ScePafThread_A59ABB3B
-	ScePafThread_A5D3F1B5
-	ScePafThread_AD04A33D
-	ScePafThread_C4BD9753
-	ScePafThread_EEDBA99E
-	ScePafThread_F4C3881C
-	ScePafThread_F9FFA0BE
-	ScePafToplevel_2FB738A8
-	ScePafToplevel_F72FC59E
-	ScePafWidget_8D159AAE
+	_ZN3paf3Dir15RemoveRecursiveEPKc
+	_ZN3paf3Dir15CreateRecursiveEPKc
+	_ZN3paf3rtc12ParseRFC3339EPyPKc
+	_ZN3paf9LocalFile6ExistsEPKc
+	_ZN3paf11inputdevice4LockEj
+	_ZN3paf3Dir15CreateRecursiveEPKcj
+	_ZN3paf3job8JobQueueD1Ev
+	_ZN3paf6thread5Mutex4LockEv
+	_ZN3paf3job8JobQueue9WaitEmptyEv
+	_ZN3paf3job8JobQueue14CancelAllItemsEv
+	_ZN3paf6thread6RMutexD1Ev
+	_ZN3paf6thread5Mutex6UnlockEv
+	_ZN3paf3job8JobQueue7EnqueueERNS_6common9SharedPtrINS0_7JobItemEEE
+	_ZN3paf6thread6RMutex6UnlockEv
+	_ZNK3paf3job8JobQueue8NumItemsEv
+	_ZN3paf6thread5MutexC1EPKci
+	_ZN3paf6thread5MutexD1Ev
+	_ZN3paf6thread6RMutexC1EPKci
+	_ZN3paf3job8JobQueueC1EPKcPKNS1_6OptionE
+	_ZN3paf3job8JobQueue6OptionC1Ev
+	_ZN3paf6thread6RMutex4LockEv
+	_ZN3paf9Framework22GetEnvironmentInstanceEv
+	_ZN3paf9Framework8InstanceEv
+	_ZN3paf2ui11Environment9ShowFocusEi
 	ScePafWidget_B4A4660B
-	ScePafWidget_B8CA08DA
-	ScePafWidget_EDB64DE2
+	_ZNK3paf2ui6Widget8GetChildEi
+	_ZN3paf2ui11Environment9HideFocusEi
 	sceKernelPowerTick
 	sceKernelPowerUnlock
 	sceKernelPowerLock
@@ -307,5 +307,5 @@ set(MODULE_IMPORT_FUNCS
 )
 set(MODULE_IMPORT_VARS
 	__stack_chk_guard
-	ScePafStdc_610F2F91
+	_ZN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE12empty_stringE
 )

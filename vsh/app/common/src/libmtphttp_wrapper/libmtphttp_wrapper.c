@@ -102,8 +102,8 @@ static const SslFunctions mtpSslFunctions = {
 };
 
 static const HttpFunctions mtpHttpFunctions = {
-	SceLibMtpHttp_D82F7256,
-	SceLibMtpHttp_DF9A48DA,
+	sceMtpHttpInit,
+	sceMtpHttpTerm,
 	SceLibMtpHttp_5B31E373,
 	SceLibMtpHttp_505331F6,
 	SceLibMtpHttp_314CE923,
@@ -114,8 +114,8 @@ static const HttpFunctions mtpHttpFunctions = {
 	SceLibMtpHttp_D2904E5A,
 	SceLibMtpHttp_1D6F97E9,
 	SceLibMtpHttp_7BA117AA,
-	SceLibMtpHttp_E6895A35,
-	SceLibMtpHttp_601596DC,
+	sceMtpHttpGetStatusCode,
+	sceMtpHttpReadData,
 	SceLibMtpHttp_0E6897BC,
 	SceLibMtpHttp_6A8BF9D5,
 	SceLibMtpHttp_94B3A908,

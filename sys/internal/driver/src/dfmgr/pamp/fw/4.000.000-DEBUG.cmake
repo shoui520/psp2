@@ -134,18 +134,18 @@ set(MODULE_IMPORT_FUNCS
 	sceKernelPaAddGpuTraceByKey
 	sceKernelPaUnregister
 	sceKernelPaAddArmTraceByKey
-	ScePamgrForDriver_6005FDAA
-	ScePamgrForDriver_7F3814A4
+	sceKernelPaGetBookmarkChannelEnable
+	sceKernelPaGetGpuSampledData
 	ScePamgrForDriver_80CA3B39
 	ScePamgrForDriver_81764B21
 	ScePamgrForDriver_95F4079E
 	sceKernelPaRemoveGpuTraceByKey
-	ScePamgrForDriver_A1E448E7
+	sceKernelPaSetBookmarkInterruptByKey
 	ScePamgrForDriver_A708D62A
 	sceKernelPaRemoveArmTraceByKey
 	ScePamgrForDriver_D9EFF812
 	sceKernelPaRemoveBusTraceByKey
-	ScePamgrForDriver_E8FF4812
+	sceKernelPaSetupBookmarkBufferByKey
 	sceKernelPaGetTimebaseFrequency
 	sceKernelPaSetupTraceBufferByKey
 	ScePamgrForDriver_FB04BBEF

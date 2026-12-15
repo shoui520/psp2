@@ -15,7 +15,7 @@ SceIdStorage:
         - sceIdStorageWriteLeaf: 0x1FA4D135
         - sceIdStorageDeleteLeaf: 0x2C97AB36
         - sceIdStorageIsReadOnly: 0x2D633688
-        - SceIdStorageForDriver_31E08AFB: 0x31E08AFB
+        - sceIdStorageEnumId: 0x31E08AFB
         - sceIdStorageGetFreeLeaves: 0x37833CB8
         - sceIdStorageFlush: 0x3AD32523
         - sceIdStorageRestart: 0x60B647A5

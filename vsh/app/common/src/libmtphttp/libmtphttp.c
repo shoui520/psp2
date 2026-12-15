@@ -39,12 +39,12 @@ SceInt32 SceLibMtpHttp_3E17312F(SceSslMemoryPoolStats *currentStat)
 	return sceSslGetMemoryPoolStats(currentStat);
 }
 
-SceInt32 SceLibMtpHttp_D82F7256(SceSize poolSize)
+SceInt32 sceMtpHttpInit(SceSize poolSize)
 {
 	return sceHttpInit(poolSize);
 }
 
-SceInt32 SceLibMtpHttp_DF9A48DA(void)
+SceInt32 sceMtpHttpTerm(void)
 {
 	return sceHttpTerm();
 }
@@ -99,12 +99,12 @@ SceInt32 SceLibMtpHttp_7BA117AA(SceInt32 reqId, SceULong64 *contentLength)
 	return sceHttpGetResponseContentLength(reqId, contentLength);
 }
 
-SceInt32 SceLibMtpHttp_E6895A35(SceInt32 reqId, SceInt32 *statusCode)
+SceInt32 sceMtpHttpGetStatusCode(SceInt32 reqId, SceInt32 *statusCode)
 {
 	return sceHttpGetStatusCode(reqId, statusCode);
 }
 
-SceInt32 SceLibMtpHttp_601596DC(SceInt32 reqId, void *data, SceSize size)
+SceInt32 sceMtpHttpReadData(SceInt32 reqId, void *data, SceSize size)
 {
 	return sceHttpReadData(reqId, data, size);
 }

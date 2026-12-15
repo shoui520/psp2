@@ -98,7 +98,7 @@ int VideoProfilerFileReader::Open(const VideoProfilerStreamParam *param,
 				VideoProfilerStreamBlock *block = &m_state->blocks[i];
 
 				if (m_state->blockSize != 0) {
-					block->buffer = (SceUChar8 *)ScePafStdc_3CF19248(
+					block->buffer = (SceUChar8 *)_ZnajPN3paf6memory13HeapAllocatorE(
 						m_state->blockSize, VideoProfilerGetHeap());
 					if (block->buffer == NULL) {
 						allocated = false;
@@ -403,7 +403,7 @@ int VideoProfilerBufferedFileReader::Open(const VideoProfilerStreamParam *param,
 	}
 	m_bufferSize = bufferSize;
 	m_position = position;
-	m_buffer = (SceUChar8 *)ScePafStdc_3CF19248(bufferSize, VideoProfilerGetHeap());
+	m_buffer = (SceUChar8 *)_ZnajPN3paf6memory13HeapAllocatorE(bufferSize, VideoProfilerGetHeap());
 	if (m_buffer == NULL)
 		return VIDEO_PROFILER_ERROR_NO_MEMORY;
 

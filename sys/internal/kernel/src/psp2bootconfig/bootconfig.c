@@ -84,44 +84,44 @@ static inline __attribute__((always_inline)) int DebugChannelEnabled(void)
 {
 	return SceKblForKernel_sceKernelCheckDipsw(0xc1) &&
 	       !sceSblAimgrIsCEX() &&
-	       !SceKblForKernel_5945F065() &&
-	       !SceKblForKernel_C3DDDE15();
+	       !sceSblAimgrIsDEX() &&
+	       !sceSblAimgrIsDiag();
 }
 #endif
 
 int module_start(SceSize args, void *argp)
 {
-	SceKblForKernel_6D7A1F18(s_coreModules, s_coreUid, ARRAY_SIZE(s_coreModules), 0);
+	sceKernelBootLoadModules(s_coreModules, s_coreUid, ARRAY_SIZE(s_coreModules), 0);
 
 #if FW_DEVKIT
 	if (DebugChannelEnabled()) {
 		int flags = SceKblForKernel_sceKernelCheckDipsw(0xd2) != 0;
 
-		SceKblForKernel_6D7A1F18(s_debugModules, s_debugUid,
+		sceKernelBootLoadModules(s_debugModules, s_debugUid,
 					 ARRAY_SIZE(s_debugModules), flags);
 		if (sceSblQafManagerIsAllowKernelDebug()) {
-			SceKblForKernel_6D7A1F18(s_sdbgpModule, s_sdbgpUid, 1, flags);
-			SceKblForKernel_6D7A1F18(s_sdrfpModule, s_sdrfpUid, 1, flags);
+			sceKernelBootLoadModules(s_sdbgpModule, s_sdbgpUid, 1, flags);
+			sceKernelBootLoadModules(s_sdrfpModule, s_sdrfpUid, 1, flags);
 		}
 	}
 #endif
 
 	__builtin_memcpy(s_device, s_deviceModules, sizeof(s_device));
 
-	if (SceKblForKernel_B6D00D6D() == 0) {
+	if (sceSblAimgrIsGenuineDolce() == 0) {
 		SceKblForKernel_D3A516D5(s_hardwareFlags);
 		s_device[2] = (s_hardwareFlags[0] & PANEL_LCD) ? "lcd.skprx" : "oled.skprx";
 	} else {
 		s_device[2] = NULL;
 	}
 
-	if (SceKblForKernel_838466E9() == 0 ||
-	    (sceSblAimgrIsCEX() == 0 && SceKblForKernel_5945F065() == 0))
+	if (sceSblAimgrIsVITA() == 0 ||
+	    (sceSblAimgrIsCEX() == 0 && sceSblAimgrIsDEX() == 0))
 		s_device[3] = "hdmi.skprx";
 
-	SceKblForKernel_6D7A1F18(s_device, s_deviceUid, ARRAY_SIZE(s_device), 0);
-	SceKblForKernel_261F2747();
-	SceKblForKernel_79241ACF();
+	sceKernelBootLoadModules(s_device, s_deviceUid, ARRAY_SIZE(s_device), 0);
+	sceSdStandaloneExit();
+	sceAuthMgrExit();
 	return 0;
 }
 
@@ -131,9 +131,9 @@ int module_bootstart(SceSize args, void *argp)
 
 	SceKblForKernel_DDB3A1A8(args);
 	*(void **)(param + BOOTPARAM_FUNC0) = SceKblForKernel_08E9FAEB;
-	*(void **)(param + BOOTPARAM_FUNC1) = SceKblForKernel_13A5ABEF;
-	*(SceUInt32 *)(param + BOOTPARAM_VALUE0) = SceKblForKernel_9B868276();
-	*(SceUInt32 *)(param + BOOTPARAM_VALUE1) = SceKblForKernel_C011935A();
+	*(void **)(param + BOOTPARAM_FUNC1) = sceKernelPrintf;
+	*(SceUInt32 *)(param + BOOTPARAM_VALUE0) = sceKernelGetDebugPutchar();
+	*(SceUInt32 *)(param + BOOTPARAM_VALUE1) = sceKernelGetDebugLevel();
 
 	sceKernelBootBootModules(s_coreUid, ARRAY_SIZE(s_coreUid), 4, argp);
 
@@ -146,7 +146,7 @@ int module_bootstart(SceSize args, void *argp)
 #endif
 
 	SceKblForKernel_sceKernelSysrootThreadMgrStartAfterProcess();
-	SceKblForKernel_9F4F3F98();
+	sceKernelBootDisableCorelock();
 	SceKblForKernel_sceKernelSysrootProcessmgrStart2();
 	SceKblForKernel_sceKernelSysrootIofilemgrStart();
 

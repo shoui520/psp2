@@ -102,7 +102,7 @@ int VideoProfilerPath::Normalize(char *path, char **normalized)
 
 	int size = length + m_omittedSlashes + 1;
 	const char *tail = rest + slashes;
-	*normalized = (char *)ScePafStdc_3CF19248(size, VideoProfilerGetHeap());
+	*normalized = (char *)_ZnajPN3paf6memory13HeapAllocatorE(size, VideoProfilerGetHeap());
 	if (*normalized == NULL)
 		return VIDEO_PROFILER_ERROR_NO_MEMORY;
 
@@ -194,7 +194,7 @@ inline int VideoProfilerPath::Split()
 	}
 	m_directoryCount = directoryCount;
 	if (directoryCount > 0) {
-		m_directories = (char **)ScePafStdc_3CF19248(directoryCount * sizeof(char *),
+		m_directories = (char **)_ZnajPN3paf6memory13HeapAllocatorE(directoryCount * sizeof(char *),
 							     VideoProfilerGetHeap());
 		if (m_directories == NULL)
 			return VIDEO_PROFILER_ERROR_NO_MEMORY;
@@ -230,7 +230,7 @@ inline int VideoProfilerPath::Split()
 		int size = directoryCount + total + 1;
 		if (size > VIDEO_PROFILER_PATH_MAX)
 			return VIDEO_PROFILER_ERROR_INVALID_ARGUMENT;
-		m_directory = (char *)ScePafStdc_3CF19248(size, VideoProfilerGetHeap());
+		m_directory = (char *)_ZnajPN3paf6memory13HeapAllocatorE(size, VideoProfilerGetHeap());
 		if (m_directory == NULL)
 			return VIDEO_PROFILER_ERROR_NO_MEMORY;
 		sce_paf_memset(m_directory, 0, size);
@@ -274,7 +274,7 @@ void VideoProfilerPath::Set(const char *path)
 		delete[] m_path;
 		m_path = NULL;
 	}
-	m_path = (char *)ScePafStdc_3CF19248(size, VideoProfilerGetHeap());
+	m_path = (char *)_ZnajPN3paf6memory13HeapAllocatorE(size, VideoProfilerGetHeap());
 	if (m_path == NULL)
 		return;
 	sce_paf_strncpy(m_path, path, size);
@@ -398,7 +398,7 @@ int VideoProfilerPath::MakePath(const char *drive, const char *extension, char *
 	int size = driveLength + directoryLength + nameLength + extensionLength + 1;
 	if (size > VIDEO_PROFILER_PATH_MAX)
 		return VIDEO_PROFILER_ERROR_INVALID_ARGUMENT;
-	*path = (char *)ScePafStdc_3CF19248(size, VideoProfilerGetHeap());
+	*path = (char *)_ZnajPN3paf6memory13HeapAllocatorE(size, VideoProfilerGetHeap());
 	if (*path == NULL)
 		return VIDEO_PROFILER_ERROR_NO_MEMORY;
 	sce_paf_memset(*path, 0, size);

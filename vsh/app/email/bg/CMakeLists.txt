@@ -57,8 +57,8 @@ target_compile_options(${PSP2_TARGET} PRIVATE
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--gc-sections
 	-Wl,--defsym=sceProcessParam=__sce_process_param
-	-Wl,--defsym,ScePafStdc_FC5CD359=_Znwj
-	-Wl,--defsym,ScePafStdc_1B77082E=_ZdlPv
+	-Wl,--defsym,ScePafStdc__Znwj=_Znwj
+	-Wl,--defsym,ScePafStdc__ZdlPv=_ZdlPv
 	-Wl,--undefined=sceSysmoduleUnloadModuleInternalWithArgUser
 	-Wl,--undefined=sceSha1BlockInit
 	-Wl,--undefined=_stop

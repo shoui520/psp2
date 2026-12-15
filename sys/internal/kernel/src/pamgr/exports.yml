@@ -38,11 +38,11 @@ ScePamgr:
         - sceKernelPaUnregister: 0x5A04D868
         - sceKernelPaAddArmTraceByKey: 0x5D3D46E4
         - ScePamgrForDriver_5EFEB00D: 0x5EFEB00D
-        - ScePamgrForDriver_6005FDAA: 0x6005FDAA
+        - sceKernelPaGetBookmarkChannelEnable: 0x6005FDAA
         - ScePamgrForDriver_606C98CD: 0x606C98CD
         - sceKernelPerfArmPmonReset: 0x7A0A8469
         - ScePamgrForDriver_7F0EE7B3: 0x7F0EE7B3
-        - ScePamgrForDriver_7F3814A4: 0x7F3814A4
+        - sceKernelPaGetGpuSampledData: 0x7F3814A4
         - sceKernelPerfArmPmonSetCounterValue: 0x7FEC4022
         - ScePamgrForDriver_80CA3B39: 0x80CA3B39
         - ScePamgrForDriver_81764B21: 0x81764B21
@@ -50,7 +50,7 @@ ScePamgr:
         - ScePamgrForDriver_95E2A1C5: 0x95E2A1C5
         - ScePamgrForDriver_95F4079E: 0x95F4079E
         - sceKernelPaRemoveGpuTraceByKey: 0x9935D8EF
-        - ScePamgrForDriver_A1E448E7: 0xA1E448E7
+        - sceKernelPaSetBookmarkInterruptByKey: 0xA1E448E7
         - ScePamgrForDriver_A708D62A: 0xA708D62A
         - ScePamgrForDriver_A8C0A636: 0xA8C0A636
         - ScePamgrForDriver_A9DD2CB8: 0xA9DD2CB8
@@ -68,7 +68,7 @@ ScePamgr:
         - sceKernelPaAddBusTraceByKey: 0xDEC5313E
         - ScePamgrForDriver_E0D151F4: 0xE0D151F4
         - ScePamgrForDriver_E4AF5A5D: 0xE4AF5A5D
-        - ScePamgrForDriver_E8FF4812: 0xE8FF4812
+        - sceKernelPaSetupBookmarkBufferByKey: 0xE8FF4812
         - ScePamgrForDriver_E9E45545: 0xE9E45545
         - sceKernelPaGetTimebaseFrequency: 0xEB70556B
         - sceKernelPerfArmPmonStop: 0xED86717F

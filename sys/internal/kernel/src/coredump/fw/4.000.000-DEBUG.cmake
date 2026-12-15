@@ -431,7 +431,7 @@ set(MODULE_IMPORT_FUNCS
 	SceUlobjMgrForDriver_ADAAA961
 	sceUlobjMgrGetIdForFiber
 	SceUlobjMgrForDriver_FFC8C811
-	SceDisplayForDriver_3BC165EF
+	sceDisplayGetProcFrameBufInternal
 	sceDisplayGetPrimaryHead
 	SceSdifForDriver_6A71987F
 	SceMsifForDriver_D0307849

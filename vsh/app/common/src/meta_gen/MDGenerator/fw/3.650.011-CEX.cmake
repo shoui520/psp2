@@ -99,7 +99,7 @@ set(MODULE_IMPORT_FUNCS
 	SceDbutil_F87A8B85
 	sce_paf_malloc
 	sce_paf_strchr
-	ScePafStdc_1B77082E
+	ScePafStdc__ZdlPv
 	sce_paf_fopen
 	sce_paf_strncmp
 	sce_paf_memcpy
@@ -112,23 +112,23 @@ set(MODULE_IMPORT_FUNCS
 	sce_paf_memset
 	sce_paf_strlen
 	sce_paf_fseek
-	ScePafStdc_FC5CD359
-	ScePafMisc_14432321
-	ScePafMisc_2DBDFC13
-	ScePafMisc_2E8E9CBB
-	ScePafMisc_59979922
-	ScePafMisc_7C86911E
-	ScePafMisc_8523A173
-	ScePafMisc_93900EA9
-	ScePafMisc_95F2C107
-	ScePafMisc_A4F553B0
-	ScePafMisc_B3B5DF38
-	ScePafMisc_D2E471DC
-	ScePafMisc_FFE8F348
-	ScePafThread_4EA3A3D5
-	ScePafThread_9100D580
-	ScePafThread_A5D3F1B5
-	ScePafThread_AD04A33D
+	ScePafStdc__Znwj
+	_ZNK3paf6Module12GetInterfaceEi
+	_ZN3paf8datetime8DateTimeD1Ev
+	_ZN3paf3Dir5CloseEv
+	_ZN3paf8datetime8DateTime3UTCEv
+	_ZN3paf6ModuleD1Ev
+	_ZN3paf8datetime8DateTimeC1Ettttttj
+	_ZN3paf9LocalFile7GetstatEPKcPNS_13LocalFileStatE
+	_ZN3paf3Dir4OpenEPKc
+	_ZN3paf3Dir4ReadEPNS_6DirEntE
+	_ZN3paf6ModuleC1EPKcS2_iPKNS0_11ExtraOptionE
+	_ZN3paf6Module9GetStatusEv
+	_ZN3paf3DirC1Ev
+	_ZN3paf6thread5Mutex4LockEv
+	_ZN3paf6thread5Mutex6UnlockEv
+	_ZN3paf6thread5MutexC1EPKci
+	_ZN3paf6thread5MutexD1Ev
 	__stack_chk_fail
 )
 set(MODULE_IMPORT_VARS
@@ -141,6 +141,6 @@ set(MODULE_IMPORT_VARS
 	SceMp3Promoter_4D6FC690
 	SceAACPromoter_CB9AB056
 	SceRiffPromoter_974CC698
-	ScePafStdc_610F2F91
+	_ZN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE12empty_stringE
 	__stack_chk_guard
 )

@@ -229,16 +229,16 @@ set(MODULE_IMPORT_FUNCS
 	sceDisplayDisableHead
 	sceDisplayWaitVblankStartCB
 	sceDisplayWaitVblankStart
-	SceDisplayForDriver_AF5EE5BE
+	sceDisplaySetOutputMode
 	sceCtrlReadBufferPositive
 	SceCtrlForDriver_FF9D4DD4
 	SceMotionDevForDriver_031AF7A1
 	sceMotionDevIsReady
-	SceHpremoteForDriver_7735C403
+	sceHprmShutdown
 	sceLedSetMode
 	scePowerRequestColdReset
 	scePowerIsBatteryExist
-	ScePowerForDriver_0CD21B1F
+	scePowerSetPowerSwMode
 	scePowerGetBatteryLifePercent
 	scePowerSetGpuClockFrequencyInternal
 	scePowerRequestStandby
@@ -247,7 +247,7 @@ set(MODULE_IMPORT_FUNCS
 	scePowerSetBusClockFrequency
 	scePowerSetCameraBusClockFrequency
 	scePowerCancelRequest
-	ScePowerForDriver_E4E3C316
+	scePowerBatterySetUsbStatus
 	SceUdcdForDriver_2D91F8C3
 	sceUdcdGetDeviceState
 	SceMtpIfForDriver_05408B5B

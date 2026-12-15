@@ -46,16 +46,16 @@ set(MODULE_IMPORT_NIDS
 set(MODULE_IMPORT_FUNCS
 	SceIpmi_1372C7B7
 	SceIpmi_296D44D4
-	SceIpmi_2C6DB642
-	SceIpmi_3554D4B0
-	SceIpmi_367CEF82
-	SceIpmi_48E072C8
-	SceIpmi_5ECD40E9
+	_ZN11BlockingIpc6Client7connectEv
+	_ZN11BlockingIpc6Client10disconnectEv
+	_ZN11BlockingIpc6Client13createRequestEPiPKvj
+	_ZN11BlockingIpc6Client12abortRequestEi
+	_ZN11BlockingIpc6Client14destroyRequestEi
 	SceIpmi_7C002FEC
 	SceIpmi_7E079E19
-	SceIpmi_8A0BAC4E
-	SceIpmi_A20BB95B
-	SceIpmi_BC3A3031
+	_ZN11BlockingIpc6Client14endBlockingIpcEi
+	_ZN11BlockingIpc6Client7destroyEv
+	_ZN11BlockingIpc6Client6createEPPS0_PKNS0_6ConfigEPv
 	sceClibStrlcpy
 	sceClibMemcpy_safe
 	__stack_chk_fail

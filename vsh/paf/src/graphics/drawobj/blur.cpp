@@ -118,7 +118,7 @@ common::SharedPtr<arl::Texture2D> Blur::GetTemporary(const common::SharedPtr<arl
 	arl::ArlInstance *gl = arl::Gl();
 	common::SharedPtr<arl::Texture2D> texture(new arl::Texture2D(gl->m_default_allocator));
 
-	ScePafGraphics_C4BD3558(texture.get(), like->m_desc.m_width, like->m_desc.m_height,
+	_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(texture.get(), like->m_desc.m_width, like->m_desc.m_height,
 				like->m_desc.m_format, like->m_desc.m_levels, like->m_storage->m_flags);
 	ClampToBorder(texture.get());
 	m_temporaries.push_back(texture);
@@ -230,12 +230,12 @@ void Blur::Capture(common::SharedPtr<arl::Texture2D> texture, arl::SurfaceSize s
 		flags.Set(arl::TEXTURE).Set(arl::COLOR_SURFACE);
 		m_capture = common::SharedPtr<arl::Texture2D>(new arl::Texture2D(gl->m_default_allocator));
 		flags.Set(arl::TEXTURE_ALLOC_MIPMAPS).Set(arl::COLOR_SURFACE_SCALE_NONE);
-		ScePafGraphics_C4BD3558(m_capture.get(), width >> 1, height >> 1, format, 4, flags);
+		_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(m_capture.get(), width >> 1, height >> 1, format, 4, flags);
 		ClampToBorder(m_capture.get());
 		for (uint32_t i = 0; i != NUM_LEVELS; i++) {
 			m_levels[i] = common::SharedPtr<arl::Texture2D>(
 				new arl::Texture2D(gl->m_default_allocator));
-			ScePafGraphics_C4BD3558(m_levels[i].get(), width >> (i + 2), height >> (i + 2),
+			_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(m_levels[i].get(), width >> (i + 2), height >> (i + 2),
 						format, levels, flags);
 			ClampToBorder(m_levels[i].get());
 		}

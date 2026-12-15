@@ -158,7 +158,7 @@ int MtpServiceWorker::execSendRecvJob()
 		}
 	}
 
-	SceLibMtp_492421F7(m_transferBuffer);
+	sceMtpReleaseBuffer(m_transferBuffer);
 
 	lock();
 	m_jobPending = 0;
@@ -309,7 +309,7 @@ int MtpServiceWorker::setRecvJob(IPMI::Session *session, SceUInt32 requestId,
 	int ret = setSendRecvJob(session, requestId, contextId, buf, size, 1);
 	unlock();
 	if (ret < 0)
-		SceLibMtp_492421F7(buf);
+		sceMtpReleaseBuffer(buf);
 	return ret;
 }
 
@@ -329,6 +329,6 @@ int MtpServiceWorker::setSendJob(IPMI::Session *session, SceUInt32 requestId,
 	int ret = setSendRecvJob(session, requestId, contextId, buf, size, 0);
 	unlock();
 	if (ret < 0)
-		SceLibMtp_492421F7(buf);
+		sceMtpReleaseBuffer(buf);
 	return ret;
 }

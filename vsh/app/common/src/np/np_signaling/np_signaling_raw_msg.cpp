@@ -7,11 +7,11 @@
 
 extern "C" {
 extern SceSize SceIpmi_006EFA9D(const IpmiWrapper::Client::Config *config);
-extern int SceIpmi_22625598(IpmiWrapper::Client **clientOut,
+extern int _ZN11IpmiWrapper6Client6createEPPS0_PKNS0_6ConfigEPv(IpmiWrapper::Client **clientOut,
 			    const IpmiWrapper::Client::Config *config, void *memory);
-extern int SceIpmi_B56BAC7F(IpmiWrapper::Client *client);
-extern int SceIpmi_B943F5D9(IpmiWrapper::Client *client);
-extern int SceIpmi_D73C03D2(IpmiWrapper::Client *client);
+extern int _ZN11IpmiWrapper6Client7connectEv(IpmiWrapper::Client *client);
+extern int _ZN11IpmiWrapper6Client10disconnectEv(IpmiWrapper::Client *client);
+extern int _ZN11IpmiWrapper6Client7destroyEv(IpmiWrapper::Client *client);
 extern IPMI::Client *SceIpmi_9EE9496B(IpmiWrapper::Client *client);
 }
 
@@ -99,9 +99,9 @@ int sigRawMsgClientCreate(int type, SceSize maxSize, int queueCount)
 		if (s_rawClient->clientMemory == NULL) {
 			ret = NP_IMPS_RAW_ERR_MSPACE;
 		} else {
-			ret = SceIpmi_22625598(&s_rawClient->client, &config, s_rawClient->clientMemory);
+			ret = _ZN11IpmiWrapper6Client6createEPPS0_PKNS0_6ConfigEPv(&s_rawClient->client, &config, s_rawClient->clientMemory);
 			if (ret >= 0) {
-				ret = SceIpmi_B56BAC7F(s_rawClient->client);
+				ret = _ZN11IpmiWrapper6Client7connectEv(s_rawClient->client);
 				if (ret >= 0) {
 					ret = sigIpmiRegisterType(
 						SceIpmi_9EE9496B(s_rawClient->client), type);
@@ -110,9 +110,9 @@ int sigRawMsgClientCreate(int type, SceSize maxSize, int queueCount)
 						s_rawClient->maxSize = maxSize;
 						return ret;
 					}
-					SceIpmi_B943F5D9(s_rawClient->client);
+					_ZN11IpmiWrapper6Client10disconnectEv(s_rawClient->client);
 				}
-				SceIpmi_D73C03D2(s_rawClient->client);
+				_ZN11IpmiWrapper6Client7destroyEv(s_rawClient->client);
 			}
 			sceClibMspaceFree(s_rawMspace, s_rawClient->clientMemory);
 			s_rawClient->clientMemory = NULL;
@@ -133,8 +133,8 @@ int sigRawMsgClientDestroy(void)
 		return NP_IMPS_RAW_ERR_NOT_CREATED;
 
 	sigIpmiUnregisterType(SceIpmi_9EE9496B(s_rawClient->client), s_rawClient->type);
-	SceIpmi_B943F5D9(s_rawClient->client);
-	SceIpmi_D73C03D2(s_rawClient->client);
+	_ZN11IpmiWrapper6Client10disconnectEv(s_rawClient->client);
+	_ZN11IpmiWrapper6Client7destroyEv(s_rawClient->client);
 	sceClibMspaceFree(s_rawMspace, s_rawClient->clientMemory);
 	s_rawClient->clientMemory = NULL;
 	sceClibMspaceFree(s_rawMspace, s_rawClient);

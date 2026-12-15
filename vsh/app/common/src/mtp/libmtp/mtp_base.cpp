@@ -338,12 +338,12 @@ void *SceLibMtp_DA13726B(SceSize size)
 	return mtpUtilMallocAlign(MTP_BUFFER_ALIGN, allocSize);
 }
 
-void SceLibMtp_492421F7(void *buf)
+void sceMtpReleaseBuffer(void *buf)
 {
 	mtpUtilFree(buf);
 }
 
-int SceLibMtp_08C00AFC(int *progress)
+int sceMtpGetStatus(int *progress)
 {
 	return mtpCoreGetPublicStatus(progress);
 }
@@ -370,7 +370,7 @@ int sceMtpBeginGetNumOfObject(int arg1, int arg2, SceUInt32 *contextId)
 	return ret;
 }
 
-int SceLibMtp_123CA37E(SceUInt32 contextId, void *result)
+int sceMtpEndGetNumOfObject(SceUInt32 contextId, void *result)
 {
 	return mtpIfEndCommon(contextId, result, NULL);
 }
@@ -403,7 +403,7 @@ int sceMtpBeginGetObjectMetadata(int arg1, int arg2, int arg3, int arg4,
 	return ret;
 }
 
-int SceLibMtp_4F285949(SceUInt32 contextId)
+int sceMtpEndGetObjectMetadata(SceUInt32 contextId)
 {
 	return mtpIfEndCommon(contextId, NULL, NULL);
 }
@@ -496,7 +496,7 @@ int sceMtpBeginExportObjectWithCheck(SceUInt64 arg1, SceUInt64 arg2, SceUInt32 *
 	return ret;
 }
 
-int SceLibMtp_8F3DBF97(SceUInt32 contextId)
+int sceMtpEndExportObject(SceUInt32 contextId)
 {
 	return mtpIfEndCommon(contextId, NULL, "ExportObject");
 }
@@ -524,7 +524,7 @@ int sceMtpBeginCreateHostDir(int arg1, int arg2, int arg3, SceUInt32 *contextId)
 	return ret;
 }
 
-int SceLibMtp_549279DC(SceUInt32 contextId, void *result)
+int sceMtpEndCreateHostDir(SceUInt32 contextId, void *result)
 {
 	return mtpIfEndCommon(contextId, result, NULL);
 }
@@ -634,7 +634,7 @@ int sceMtpBeginGetObjectStatus2(int arg1, int arg2, int arg3, SceUInt32 *context
 	return ret;
 }
 
-int SceLibMtp_7A229158(SceUInt32 contextId)
+int sceMtpEndGetObjectStatus(SceUInt32 contextId)
 {
 	return mtpIfEndCommon(contextId, NULL, NULL);
 }
@@ -661,7 +661,7 @@ int sceMtpBeginGetObjectThumbnail(int arg1, int arg2, SceUInt32 *contextId)
 	return ret;
 }
 
-int SceLibMtp_709C09B8(SceUInt32 contextId)
+int sceMtpEndGetObjectThumbnail(SceUInt32 contextId)
 {
 	return mtpIfEndCommon(contextId, NULL, NULL);
 }
@@ -688,7 +688,7 @@ int sceMtpBeginDeleteObject(int arg1, SceUInt32 *contextId)
 	return ret;
 }
 
-int SceLibMtp_F988D2EE(SceUInt32 contextId)
+int sceMtpEndDeleteObject(SceUInt32 contextId)
 {
 	return mtpIfEndCommon(contextId, NULL, NULL);
 }
@@ -720,12 +720,12 @@ int sceMtpBeginSetSystemSetting(int setting, SceUInt32 *contextId)
 	return ret;
 }
 
-int SceLibMtp_D5FB089F(SceUInt32 contextId)
+int sceMtpEndGetSystemSetting(SceUInt32 contextId)
 {
 	return mtpIfEndCommon(contextId, NULL, NULL);
 }
 
-int SceLibMtp_CFA3A9DA(int arg1, int arg2, SceUInt32 *contextId)
+int SceLibMtp_sceMtpBeginSetSystemSetting(int arg1, int arg2, SceUInt32 *contextId)
 {
 	MtpContext *context;
 	int ret;
@@ -805,7 +805,7 @@ int sceMtpBeginReadObjectWithOffset(int arg1, int unused, SceUInt64 offset, SceU
 	return ret;
 }
 
-int SceLibMtp_7FDDA203(SceUInt32 contextId)
+int sceMtpEndReadObjectWithOffset(SceUInt32 contextId)
 {
 	return mtpIfEndCommon(contextId, NULL, NULL);
 }
@@ -922,7 +922,7 @@ int sceMtpBeginGetTotalObjectSize(int arg1, SceUInt32 *contextId)
 	return ret;
 }
 
-int SceLibMtp_4239328A(SceUInt32 contextId, SceUInt32 low, SceUInt32 high)
+int sceMtpEndGetTotalObjectSize(SceUInt32 contextId, SceUInt32 low, SceUInt32 high)
 {
 	SceUInt32 result[2];
 
@@ -983,7 +983,7 @@ int sceMtpBeginNpDrmGetRtc(const void *request, SceSize size, SceUInt32 *context
 	return ret;
 }
 
-int SceLibMtp_2D3DD76D(SceUInt32 contextId, void *arg2, void *arg3)
+int sceMtpEndNpDrmGetRtc(SceUInt32 contextId, void *arg2, void *arg3)
 {
 	void *result[2];
 
@@ -1017,7 +1017,7 @@ int sceMtpBeginNpDrmActivate(SceUInt32 arg, const void *request, SceSize size,
 	return ret;
 }
 
-int SceLibMtp_48DE8672(SceUInt32 contextId, void *arg2, void *arg3, void *arg4, void *arg5)
+int sceMtpEndNpDrmActivate(SceUInt32 contextId, void *arg2, void *arg3, void *arg4, void *arg5)
 {
 	void *result[4];
 
@@ -1089,7 +1089,7 @@ int sceMtpBeginNpDrmGetLicense(const void *rtc, const void *licenseId, SceSize s
 	return ret;
 }
 
-int SceLibMtp_D9EEE248(SceUInt32 contextId, void *arg2, void *arg3)
+int sceMtpEndNpDrmGetLicense(SceUInt32 contextId, void *arg2, void *arg3)
 {
 	void *result[2];
 
@@ -1123,32 +1123,32 @@ int SceLibMtp_6211F119(int type, SceUInt32 offset, const void *data, SceSize siz
 	return mtpMarlinSetInfo(type, offset, data, size);
 }
 
-int SceLibMtp_C12DE479(SceUInt32 arg1, SceUInt32 *arg2, SceUInt32 *arg3)
+int sceMtpExecMarlinActivation(SceUInt32 arg1, SceUInt32 *arg2, SceUInt32 *arg3)
 {
 	return mtpExecMarlinActivation(0, arg1, arg2, arg3);
 }
 
-int SceLibMtp_24369599(SceUInt32 arg1, SceUInt32 *arg2, SceUInt32 *arg3)
+int sceMtpExecMarlinDeactivation(SceUInt32 arg1, SceUInt32 *arg2, SceUInt32 *arg3)
 {
 	return mtpExecMarlinDeactivation(0, arg1, arg2, arg3);
 }
 
-int SceLibMtp_A55E6AB6(const char *arg1, SceSize arg2, SceUInt32 arg3, int arg4)
+int sceMtpExecMarlinLicenseMove(const char *arg1, SceSize arg2, SceUInt32 arg3, int arg4)
 {
 	return mtpExecMarlinLicenseMove(0, arg1, arg2, arg3, arg4);
 }
 
-int SceLibMtp_0BC34F1F(const char *arg1, SceSize arg2, SceUInt32 arg3, int arg4)
+int sceMtpExecMarlinLicenseCopy(const char *arg1, SceSize arg2, SceUInt32 arg3, int arg4)
 {
 	return mtpExecMarlinLicenseCopy(0, arg1, arg2, arg3, arg4);
 }
 
-int SceLibMtp_542F3064(const char *arg1, SceSize arg2, SceUInt32 arg3, SceUInt32 *arg4)
+int sceMtpExecMarlinLicenseCheck(const char *arg1, SceSize arg2, SceUInt32 arg3, SceUInt32 *arg4)
 {
 	return mtpExecMarlinLicenseCheck(0, arg1, arg2, arg3, arg4);
 }
 
-int SceLibMtp_E35C1C83(const char *arg1, SceSize arg2, SceUInt32 *arg3)
+int sceMtpExecMarlinSharedInfoAcq(const char *arg1, SceSize arg2, SceUInt32 *arg3)
 {
 	return mtpExecMarlinSharedInfoAcq(0, arg1, arg2, arg3);
 }
@@ -1248,7 +1248,7 @@ int SceLibMtp_9310EEEF(SceInt64 objectId, MtpObjectData *data)
 	return mtpObjGetObjectData(logical, uniqueId, data);
 }
 
-int SceLibMtp_6BB1C852(int arg)
+int sceMtpSetResumeFlag(int arg)
 {
 	return mtpContextSetResumeContextId(arg);
 }
@@ -1481,7 +1481,7 @@ int SceLibMtp_B7984D4C(int *started)
 	return mtpCoreIsStarted(started);
 }
 
-int SceLibMtp_CBE8187A(void)
+int sceMtpSleep(void)
 {
 	return mtpCoreSleep();
 }
@@ -1491,7 +1491,7 @@ int SceLibMtp_965F1CD0(void)
 	return mtpCoreWake(0);
 }
 
-int SceLibMtp_D6C90706(const void *data, SceSize size, SceUInt32 *contextId)
+int sceMtpBeginRpcNetOperation(const void *data, SceSize size, SceUInt32 *contextId)
 {
 	MtpContext *context;
 	int ret;
@@ -1620,7 +1620,7 @@ int sceMtpBeginSearchObject(int arg1, int arg2, int arg3, SceUInt32 *contextId)
 	return ret;
 }
 
-int SceLibMtp_BBCC3F5B(SceUInt32 contextId, SceUInt32 *numFound, SceUInt32 *searchId)
+int sceMtpEndSearchObject(SceUInt32 contextId, SceUInt32 *numFound, SceUInt32 *searchId)
 {
 	MtpSearchResult result;
 
@@ -1651,7 +1651,7 @@ int sceMtpBeginHandover(int arg, SceUInt32 *contextId)
 	return ret;
 }
 
-int SceLibMtp_462A6667(SceUInt32 contextId)
+int sceMtpEndHandover(SceUInt32 contextId)
 {
 	return mtpIfEndCommon(contextId, NULL, NULL);
 }

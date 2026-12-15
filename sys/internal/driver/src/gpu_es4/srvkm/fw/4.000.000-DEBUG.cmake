@@ -226,15 +226,15 @@ set(MODULE_IMPORT_FUNCS
 	SceSystimerForDriver_BF8D42B0
 	SceSystimerForDriver_CCCD1EE3
 	sceKernelSysTimerAlloc
-	ScePowerForDriver_06AF03DB
+	scePowerGetUsingWirelessProc
 	scePowerGetGpuXbarClockFrequency
 	scePowerGetGpuClockFrequencyInternal
 	scePowerGetBusClockFrequency
-	ScePowerForDriver_642E0AF2
+	scePowerGetGpuClockFrequencyProc
 	ScePowerForDriver_711C68DF
 	scePowerGetArmClockFrequency
-	ScePowerForDriver_B104EFE2
-	ScePowerForDriver_C63DACD5
+	scePowerSetGpuClockFrequencyProc
+	scePowerGetSysClockFrequency
 	sceRtcGetCurrentClockLocalTime
 	sceKernelRegisterProcEventHandler
 	sceKernelUnregisterProcEventHandler

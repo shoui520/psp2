@@ -66,7 +66,7 @@ static const void *const libraryEntries[LIBRARY_NFUNC]
 	sceKernelCpuId,					/* B506A10E */
 	SceSblAIMgrForDriver_274663A0,			/* B6C9ACF1 */
 	SceSblAIMgrForDriver_C6E83F34,			/* B6D00D6D */
-	SceKblForKernel_C011935A,			/* C011935A */
+	sceKernelGetDebugLevel,			/* C011935A */
 	SceSblAIMgrForDriver_6D5A3FC9,			/* C3DDDE15 */
 	sceKernelSysrootIofilemgrStart,			/* C7B77991 */
 	sceKernelCheckDipsw,				/* C8F4DE71 */

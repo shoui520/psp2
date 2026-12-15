@@ -331,9 +331,9 @@ public:
 /* the instanced draws, the index array repeated every wrap indices (names of the parameters
    ours) */
 extern "C" {
-void ScePafGraphics_72FB29E9(paf::graph::arl::ArlInstance *gl,
+void _ZN3paf5graph3arl11VertexArray19DrawArraysInstancedERNS1_11ArlInstanceENS1_9PrimitiveEij(paf::graph::arl::ArlInstance *gl,
 			     paf::graph::arl::Primitive primitive, uint32_t count, uint32_t wrap);
-void ScePafGraphics_AE5BBA4B(paf::graph::arl::IndexArray *indices,
+void _ZN3paf5graph3arl10IndexArray13drawInstancedERNS1_11ArlInstanceENS1_9PrimitiveEjj(paf::graph::arl::IndexArray *indices,
 			     paf::graph::arl::ArlInstance *gl,
 			     paf::graph::arl::Primitive primitive, uint32_t count, uint32_t wrap);
 }

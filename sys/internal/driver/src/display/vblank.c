@@ -408,17 +408,17 @@ int sceDisplayWaitVblankStartInternal(int head)
 	return waitVblankStart(head, 1);
 }
 
-int SceDisplayForDriver_8F3C0E19(int head)
+int sceDisplayWaitVblankStartCBInternal(int head)
 {
 	return waitVblankStartCB(head, 1);
 }
 
-int SceDisplayForDriver_32287576(int head, unsigned int vcount)
+int sceDisplayWaitVblankStartMultiInternal(int head, unsigned int vcount)
 {
 	return waitVblankStart(head, vcount);
 }
 
-int SceDisplayForDriver_61421AAF(int head, unsigned int vcount)
+int sceDisplayWaitVblankStartMultiCBInternal(int head, unsigned int vcount)
 {
 	return waitVblankStartCB(head, vcount);
 }
@@ -463,22 +463,22 @@ int sceDisplayWaitVblankStartMultiCBForUser(SceUInt32 vcount)
 	return waitVblankStartCB(primaryHead, vcount);
 }
 
-int SceDisplayForDriver_12A77662(SceUInt32 head, SceUInt32 plane)
+int sceDisplayWaitSetFrameBufInternal(SceUInt32 head, SceUInt32 plane)
 {
 	return waitVblank(head, 1, (plane & 1) << 2 | 2);
 }
 
-int SceDisplayForDriver_35466D63(SceUInt32 head, SceUInt32 plane)
+int sceDisplayWaitSetFrameBufCBInternal(SceUInt32 head, SceUInt32 plane)
 {
 	return waitVblank(head, 1, (plane & 1) << 2 | 3);
 }
 
-int SceDisplayForDriver_F83C95B1(SceUInt32 head, SceUInt32 plane, SceUInt32 vcount)
+int sceDisplayWaitSetFrameBufMultiInternal(SceUInt32 head, SceUInt32 plane, SceUInt32 vcount)
 {
 	return waitVblank(head, vcount, (plane & 1) << 2 | 2);
 }
 
-int SceDisplayForDriver_6DC8F0F5(SceUInt32 head, SceUInt32 plane, SceUInt32 vcount)
+int sceDisplayWaitSetFrameBufMultiCBInternal(SceUInt32 head, SceUInt32 plane, SceUInt32 vcount)
 {
 	return waitVblank(head, vcount, (plane & 1) << 2 | 3);
 }
@@ -523,7 +523,7 @@ int sceDisplayWaitSetFrameBufMultiCBForUser(SceUInt32 vcount)
 	return waitSetFrameBufCB(primaryHead, vcount);
 }
 
-int SceDisplayForDriver_4AE2A2B1(int head, SceUID uid)
+int sceDisplayRegisterVblankStartCallbackInternal(int head, SceUID uid)
 {
 	if ((SceUInt32)head > 2)
 		return SCE_DISPLAY_ERROR_INVALID_HEAD;
@@ -555,7 +555,7 @@ int sceDisplayRegisterVblankStartCallbackForUser(SceUID uid)
 	return ret;
 }
 
-int SceDisplayForDriver_B027433E(int head, SceUID uid)
+int sceDisplayUnregisterVblankStartCallbackInternal(int head, SceUID uid)
 {
 	if ((SceUInt32)head > 2)
 		return SCE_DISPLAY_ERROR_INVALID_HEAD;

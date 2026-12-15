@@ -146,7 +146,7 @@ int VideoProfilerUtf8ToUtf16Be(const char *utf8, int, void *utf16, SceUInt32 *le
 int VideoProfilerUtf16BeToUtf8(const void *utf16, int length, char *utf8, SceSize *size)
 {
 	SceSize bufferSize = length * sizeof(SceWChar16) + sizeof(SceWChar16);
-	SceUInt8 *buffer = (SceUInt8 *)ScePafStdc_3CF19248(bufferSize, VideoProfilerGetHeap());
+	SceUInt8 *buffer = (SceUInt8 *)_ZnajPN3paf6memory13HeapAllocatorE(bufferSize, VideoProfilerGetHeap());
 	const SceUInt8 *in = (const SceUInt8 *)utf16;
 	SceUInt8 *out;
 

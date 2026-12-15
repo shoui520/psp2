@@ -1002,7 +1002,7 @@ int VideoProfilerMp4Movie::ParseAvc(const FflMp4VisualEntryInfo *entry, FflMp4Sa
 	if (ret != 0)
 		return ret;
 
-	SceUInt8 *spsData = (SceUInt8 *)ScePafStdc_3CF19248(spsSize, VideoProfilerGetHeap());
+	SceUInt8 *spsData = (SceUInt8 *)_ZnajPN3paf6memory13HeapAllocatorE(spsSize, VideoProfilerGetHeap());
 
 	ret = VideoProfilerConvertFflError(SceLibFflMp4_098F049C(m_hndl->GetFile(), list, 1, 1,
 								 spsSize, spsData));
@@ -1010,7 +1010,7 @@ int VideoProfilerMp4Movie::ParseAvc(const FflMp4VisualEntryInfo *entry, FflMp4Sa
 		ret = VideoProfilerConvertFflError(SceLibFflMp4_2DB26DE3(m_hndl->GetFile(), list, 1, 1,
 									 &ppsSize));
 		if (ret == 0) {
-			ppsData = (SceUInt8 *)ScePafStdc_3CF19248(ppsSize, VideoProfilerGetHeap());
+			ppsData = (SceUInt8 *)_ZnajPN3paf6memory13HeapAllocatorE(ppsSize, VideoProfilerGetHeap());
 			ret = VideoProfilerConvertFflError(SceLibFflMp4_46FBC6C6(m_hndl->GetFile(),
 										 list, 1, 1, ppsSize,
 										 ppsData));
@@ -1060,7 +1060,7 @@ int VideoProfilerMp4Movie::ParseAvc(const FflMp4VisualEntryInfo *entry, FflMp4Sa
 								ret = 0;
 						} else {
 							info->hasFramePacking = true;
-							seiData = (SceUInt8 *)ScePafStdc_3CF19248(seiSize, VideoProfilerGetHeap());
+							seiData = (SceUInt8 *)_ZnajPN3paf6memory13HeapAllocatorE(seiSize, VideoProfilerGetHeap());
 							ret = VideoProfilerConvertFflError(SceLibFflMp4_871C4DC4(
 								m_hndl->GetFile(), list, 1, seiSize, seiData));
 							if (ret != 0) {
@@ -1108,7 +1108,7 @@ int VideoProfilerMp4Movie::ParseMpeg4(const FflMp4VisualEntryInfo *entry,
 		info->averageBitrate = config.avg_bitrate;
 		info->maxBitrate = config.max_bitrate;
 		info->configSize = config.dsi_size;
-		info->config = (SceUInt8 *)ScePafStdc_3CF19248(config.dsi_size, VideoProfilerGetHeap());
+		info->config = (SceUInt8 *)_ZnajPN3paf6memory13HeapAllocatorE(config.dsi_size, VideoProfilerGetHeap());
 		if (info->config == NULL) {
 			ret = VIDEO_PROFILER_ERROR_NO_MEMORY;
 		} else {
@@ -1271,7 +1271,7 @@ int VideoProfilerMp4Movie::ParseAac(const FflMp4AudioEntryInfo *entry, FflMp4Sam
 		info->sampleRate = entry->sample_rate_int;
 		info->channelCount = entry->channel_count;
 		info->configSize = config.dsi_size;
-		info->config = (SceUInt8 *)ScePafStdc_3CF19248(config.dsi_size, VideoProfilerGetHeap());
+		info->config = (SceUInt8 *)_ZnajPN3paf6memory13HeapAllocatorE(config.dsi_size, VideoProfilerGetHeap());
 		if (info->config == NULL) {
 			ret = VIDEO_PROFILER_ERROR_NO_MEMORY;
 		} else {

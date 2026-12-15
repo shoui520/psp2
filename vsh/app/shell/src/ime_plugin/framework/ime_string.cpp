@@ -110,7 +110,7 @@ ImeString::ImeString(const ImeString &other)
 		sce_paf_memset(&m_inline0, 0, bytes);
 	} else {
 		uint16_t *buf = static_cast<uint16_t *>(
-			ScePafStdc_3CF19248(bytes, ImeGetStringHeap()));
+			_ZnajPN3paf6memory13HeapAllocatorE(bytes, ImeGetStringHeap()));
 		m_ptr = buf;
 		m_inline0 = 0;
 		sce_paf_memset(buf, 0, (static_cast<size_t>(m_capacity) + 1u) << 1);

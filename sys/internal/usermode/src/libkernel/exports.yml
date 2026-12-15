@@ -414,9 +414,9 @@ SceLibKernel:
       version: 1
       nid: 0xA2B3EA8F
       functions:
-        - SceKernelForVM_010BB885: 0x010BB885
-        - SceKernelForVM_70F3F49D: 0x70F3F49D
-        - SceKernelForVM_F5F8F795: 0xF5F8F795
+        - SceKernelForVM_sceKernelGetThreadContextForVM: 0x010BB885
+        - SceKernelForVM_sceKernelResumeThreadForVM: 0x70F3F49D
+        - SceKernelForVM_sceKernelSuspendThreadForVM: 0xF5F8F795
     SceLibRng:
       syscall: false
       version: 1
@@ -428,9 +428,9 @@ SceLibKernel:
       version: 1
       nid: 0x5FEEA076
       functions:
-        - SceKernelForMono_1BECC64C: 0x1BECC64C
-        - SceKernelForMono_38839DA2: 0x38839DA2
-        - SceKernelForMono_92A0964D: 0x92A0964D
-        - SceKernelForMono_9A6D085B: 0x9A6D085B
-        - SceKernelForMono_AD210F16: 0xAD210F16
-        - SceKernelForMono_E513151F: 0xE513151F
+        - sceKernelWaitExceptionForMono: 0x1BECC64C
+        - sceKernelSuspendThreadForMono: 0x38839DA2
+        - sceKernelSetThreadContextForMono: 0x92A0964D
+        - sceKernelResumeThreadForMono: 0x9A6D085B
+        - sceKernelGetThreadContextForMono: 0xAD210F16
+        - sceKernelWaitExceptionCBForMono: 0xE513151F

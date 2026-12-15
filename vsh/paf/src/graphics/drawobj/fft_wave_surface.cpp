@@ -184,7 +184,7 @@ void FFTWaveSurface::Init(arl::SurfaceSize size)
 	m_texture = common::SharedPtr<arl::Texture2D>(
 		new arl::Texture2D(arl::Gl()->m_default_allocator));
 	m_desc = arl::TextureDesc(m_width, m_height, ImageMode_A16FP, 0);
-	ScePafGraphics_C4BD3558(m_texture.get(), m_desc.m_width, m_desc.m_height, m_desc.m_format,
+	_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(m_texture.get(), m_desc.m_width, m_desc.m_height, m_desc.m_format,
 				m_desc.m_levels, arl::SurfaceFlags());
 	m_texels.resize(m_width * m_height);
 	InitPhases();
@@ -225,7 +225,7 @@ void FFTWaveSurface::Update(bool paused, bool unused)
 	}
 	arl::TextureDesc desc = m_desc;
 
-	ScePafGraphics_309D2902(m_texture.get(), 0, desc.m_width, desc.m_height, desc.m_format,
+	_ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(m_texture.get(), 0, desc.m_width, desc.m_height, desc.m_format,
 				desc.m_levels, m_texels.ptr);
 }
 

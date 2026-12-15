@@ -352,7 +352,7 @@ int SceLibLocationPermission_35A05111(SceUInt32 *outCount)
 	return LocationPermissionClient::GetInstance()->GetAppNum(outCount);
 }
 
-int SceLibLocationPermission_04B96CDD(SceUInt32 index, LocationPermissionAppInfo *outInfo)
+int sceLocationPermissionGetInfo(SceUInt32 index, LocationPermissionAppInfo *outInfo)
 {
 	if (outInfo == NULL)
 		return LOCPERM_ERROR_NULL_ARG;

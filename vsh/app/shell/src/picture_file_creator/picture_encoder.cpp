@@ -2668,7 +2668,7 @@ static int encodeJpegMcuStream(const PictureJpegMcuParam *param)
 	uint32_t mcuBufSize = 16u * mcuH + 2u * uvStride * (mcuH / uvDivY);
 
 	HeapAllocator *workHeap = pictureWorkHeapGet();
-	uint8_t *mcuBuf = static_cast<uint8_t *>(ScePafStdc_3CF19248(mcuBufSize, workHeap));
+	uint8_t *mcuBuf = static_cast<uint8_t *>(_ZnajPN3paf6memory13HeapAllocatorE(mcuBufSize, workHeap));
 	uint8_t *jpegChunk = NULL;
 	void *encCtx = NULL;
 	int ret = 0;
@@ -2682,13 +2682,13 @@ static int encodeJpegMcuStream(const PictureJpegMcuParam *param)
 		if (param->feeder->BindSink(&mcuSink) != 0) {
 			ret = PIC_CREATOR_ERROR_GENERIC;
 		} else {
-			jpegChunk = static_cast<uint8_t *>(ScePafStdc_3CF19248(1024, workHeap));
+			jpegChunk = static_cast<uint8_t *>(_ZnajPN3paf6memory13HeapAllocatorE(1024, workHeap));
 			if (jpegChunk == NULL) {
 				ret = PIC_CREATOR_ERROR_OUT_OF_MEMORY;
 			} else {
 				int ctxSize = sceJpegArmEncoderGetContextSize();
 				if (ctxSize > 0)
-					encCtx = ScePafStdc_3CF19248(static_cast<size_t>(ctxSize),
+					encCtx = _ZnajPN3paf6memory13HeapAllocatorE(static_cast<size_t>(ctxSize),
 								     workHeap);
 				if (encCtx == NULL) {
 					ret = PIC_CREATOR_ERROR_OUT_OF_MEMORY;
@@ -2914,7 +2914,7 @@ static int encodeJpegPicture(const PictureJpegEncodeParam *param)
 			}
 		} else {
 			thumbMemBuf = static_cast<uint8_t *>(
-				ScePafStdc_3CF19248(PIC_THUMB_MEM_BUFFER_SIZE, workHeap));
+				_ZnajPN3paf6memory13HeapAllocatorE(PIC_THUMB_MEM_BUFFER_SIZE, workHeap));
 			if (thumbMemBuf == NULL) {
 				ret = PIC_CREATOR_ERROR_OUT_OF_MEMORY;
 			} else {

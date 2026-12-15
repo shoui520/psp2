@@ -28,45 +28,45 @@ void *_ZnwjPN3paf6memory13HeapAllocatorE(size_t size, HeapAllocator *allocator)
 	return allocator ? HeapAllocatorMalloc(allocator, size) : NULL;
 }
 
-void *ScePafStdc_3CF19248(size_t size, HeapAllocator *allocator)
+void *_ZnajPN3paf6memory13HeapAllocatorE(size_t size, HeapAllocator *allocator)
 {
 	return allocator ? HeapAllocatorMalloc(allocator, size) : NULL;
 }
 
-void *ScePafStdc_5B828DF7(size_t size, size_t alignment,
+void *_ZnwjjPN3paf6memory13HeapAllocatorE(size_t size, size_t alignment,
 			  HeapAllocator *allocator)
 {
 	return allocator ? HeapAllocatorMemalign(allocator, alignment, size)
 			 : NULL;
 }
 
-void *ScePafStdc_6FE032F8(size_t size, size_t alignment,
+void *_ZnajjPN3paf6memory13HeapAllocatorE(size_t size, size_t alignment,
 			  HeapAllocator *allocator)
 {
 	return allocator ? HeapAllocatorMemalign(allocator, alignment, size)
 			 : NULL;
 }
 
-void ScePafStdc_D04CBFC0(void *ptr, HeapAllocator *allocator)
+void _ZdlPvPN3paf6memory13HeapAllocatorE(void *ptr, HeapAllocator *allocator)
 {
 	if (allocator && ptr)
 		HeapAllocatorFree(allocator, ptr);
 }
 
-void ScePafStdc_BE896EAF(void *ptr, HeapAllocator *allocator)
+void _ZdaPvPN3paf6memory13HeapAllocatorE(void *ptr, HeapAllocator *allocator)
 {
 	if (allocator && ptr)
 		HeapAllocatorFree(allocator, ptr);
 }
 
-void ScePafStdc_46A0F0D9(void *ptr, size_t unused1, size_t unused2,
+void _ZdlPvjjPN3paf6memory13HeapAllocatorE(void *ptr, size_t unused1, size_t unused2,
 			 HeapAllocator *allocator)
 {
 	if (allocator && ptr)
 		HeapAllocatorFree(allocator, ptr);
 }
 
-void ScePafStdc_F22F2F50(void *ptr, size_t unused1, size_t unused2,
+void _ZdaPvjjPN3paf6memory13HeapAllocatorE(void *ptr, size_t unused1, size_t unused2,
 			 HeapAllocator *allocator)
 {
 	if (allocator && ptr)

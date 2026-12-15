@@ -27,21 +27,21 @@ void SceNpManager_9554802B(const void *data1, const void *data2, const void *dat
 
 /* SceIpmi BlockingIpc::Client exports */
 SceSize SceIpmi_296D44D4(const BlockingIpc::Client::Config *pConfig);
-int SceIpmi_BC3A3031(BlockingIpc::Client **ppClient,
+int _ZN11BlockingIpc6Client6createEPPS0_PKNS0_6ConfigEPv(BlockingIpc::Client **ppClient,
 		     const BlockingIpc::Client::Config *pConfig, void *pMemory);
-int SceIpmi_2C6DB642(BlockingIpc::Client *pClient);
-int SceIpmi_3554D4B0(BlockingIpc::Client *pClient);
-int SceIpmi_A20BB95B(BlockingIpc::Client *pClient);
+int _ZN11BlockingIpc6Client7connectEv(BlockingIpc::Client *pClient);
+int _ZN11BlockingIpc6Client10disconnectEv(BlockingIpc::Client *pClient);
+int _ZN11BlockingIpc6Client7destroyEv(BlockingIpc::Client *pClient);
 IPMI::Client *SceIpmi_1372C7B7(BlockingIpc::Client *pClient);
-int SceIpmi_367CEF82(BlockingIpc::Client *pClient, int *pRequestId,
+int _ZN11BlockingIpc6Client13createRequestEPiPKvj(BlockingIpc::Client *pClient, int *pRequestId,
 		     const void *pParam, SceSize paramSize);
-int SceIpmi_5ECD40E9(BlockingIpc::Client *pClient, int requestId);
-int SceIpmi_48E072C8(BlockingIpc::Client *pClient, int requestId);
+int _ZN11BlockingIpc6Client14destroyRequestEi(BlockingIpc::Client *pClient, int requestId);
+int _ZN11BlockingIpc6Client12abortRequestEi(BlockingIpc::Client *pClient, int requestId);
 int SceIpmi_7C002FEC(BlockingIpc::Client *pClient, int requestId,
 		     BlockingIpc::Client::Handle *pHandle);
 int SceIpmi_7E079E19(BlockingIpc::Client *pClient,
 		     const BlockingIpc::Client::Handle *pHandle, SceUInt32 *pTimeout);
-int SceIpmi_8A0BAC4E(BlockingIpc::Client *pClient, int requestId);
+int _ZN11BlockingIpc6Client14endBlockingIpcEi(BlockingIpc::Client *pClient, int requestId);
 }
 
 /* SceNpTrophy error codes (0x805516xx) */

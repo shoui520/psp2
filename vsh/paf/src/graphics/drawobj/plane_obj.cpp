@@ -23,7 +23,7 @@
 namespace paf {
 namespace graph {
 
-extern "C" const uint32_t ScePafGraphics_E5D2E9F9 = 0x41;
+extern "C" const uint32_t _ZN3paf5graph27DEFAULT_PLANEOBJ_DRAW_STYLEE = 0x41;
 
 using arl::ArlInstance;
 using arl::IndexArray;

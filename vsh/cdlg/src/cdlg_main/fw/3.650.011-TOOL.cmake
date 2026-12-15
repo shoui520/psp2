@@ -94,40 +94,40 @@ set(MODULE_IMPORT_FUNCS
 	sceClibPrintf
 	sceKernelIsCDialogAvailable
 	sceKernelSignalSema
-	ScePafStdc_1B77082E
+	ScePafStdc__ZdlPv
 	sce_paf_strncmp
 	sce_paf_memcpy
-	ScePafStdc_D41FD265
+	sce_paf_printf_dummy
 	ScePafStdc_D608246A
 	sce_paf_memset
 	sce_paf_strlen
-	ScePafStdc_FC5CD359
-	ScePafMisc_57258920
+	ScePafStdc__Znwj
+	_ZN3paf11inputdevice6UnlockEj
 	ScePafCommon_6CF3A3C8
 	ScePafCommon_B48C9BDC
-	ScePafThread_0164145D
-	ScePafThread_23B8F66F
-	ScePafToplevel_01EFE482
-	ScePafToplevel_048A608E
-	ScePafToplevel_12E33958
-	ScePafToplevel_1ADB3A22
-	ScePafToplevel_2FB738A8
-	ScePafToplevel_32CE0577
-	ScePafToplevel_3F0DB1BF
-	ScePafToplevel_400F84CE
-	ScePafToplevel_907BA948
-	ScePafToplevel_9A4B0DC4
-	ScePafToplevel_A5560E60
-	ScePafToplevel_E2860A99
-	ScePafToplevel_F702E40A
-	ScePafToplevel_F72FC59E
-	ScePafWidget_1A678CB4
-	ScePafWidget_20AD4B92
+	_ZN3paf6thread9CallQueue9WaitEmptyEv
+	_ZN3paf6thread9CallQueue7EnqueueEPKcPFvPvES4_
+	_ZN3paf9Framework6UpdateEPv
+	_ZN3paf9Framework25UnLoadCommonResourceAsyncEPFvvE
+	_ZN3paf9Framework3RunEv
+	_ZN3paf6Plugin11UnloadAsyncEPS0_PFvPKcEi
+	_ZN3paf9Framework22GetEnvironmentInstanceEv
+	_ZN3paf9FrameworkD1Ev
+	_ZN3paf9Framework23LoadCommonResourceAsyncEPFvvE
+	_ZN3paf6Plugin9InitParamC1Ev
+	_ZN3paf9Framework10SampleInitEPNS0_9InitParamE
+	_ZN3paf9Framework15RequestShutdownEv
+	_ZN3paf9Framework9InitParamC1Ev
+	_ZN3paf9FrameworkC1ERKNS0_9InitParamE
+	_ZN3paf6Plugin9LoadAsyncERKNS0_9InitParamEPFvPS0_Ei
+	_ZN3paf9Framework8InstanceEv
+	_ZN3paf2ui5PlaneC1EPNS0_6WidgetEPNS2_11CreateParamE
+	_ZN3paf2ui6CameraC1EPNS0_6WidgetEPNS2_11CreateParamE
 	ScePafWidget_4588699E
 	ScePafWidget_529FB877
-	ScePafWidget_627CDA4E
-	ScePafWidget_CCD58ACB
-	ScePafWidget_ECB1A10D
+	_ZN3paf2ui6Widget8SetColorERKNS_4math2v4EPNS_5TimerEiifPFvS7_PNS0_12AnimListenerEPvSA_SA_ESA_
+	_ZN3paf2ui6Widget9SetAdjustEjjj
+	_ZN3paf2ui5SceneC1EPNS0_11EnvironmentEiPNS0_6Widget11CreateParamEPNS0_10ResolutionEi
 	ScePafWidget_FF5BC957
 	sceSblQafMgrIsAllowRemoteSysmoduleLoad
 	sceRegMgrSystemParamGetInt
@@ -140,6 +140,6 @@ set(MODULE_IMPORT_FUNCS
 )
 set(MODULE_IMPORT_VARS
 	__stack_chk_guard
-	ScePafStdc_610F2F91
-	ScePafThread_83CE85DD
+	_ZN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE12empty_stringE
+	_ZN3paf6thread9CallQueue21main_thread_callqueueE
 )

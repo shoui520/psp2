@@ -108,9 +108,9 @@ int avConfigInitializeHdmiOutput(void)
 	if (avConfigConfiguration.settings.hdcpState == 1)
 		avConfigConfiguration.settings.hdcpState = 2;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
-	SceDisplayForDriver_AF5EE5BE(1, vic, fullRange);
-	SceDisplayForDriver_EB390A76(scale, 1, 0, flags);
-	SceDisplayForDriver_EB390A76(scale, 1, 1, flags);
+	sceDisplaySetOutputMode(1, vic, fullRange);
+	sceDisplaySetScaleConf(scale, 1, 0, flags);
+	sceDisplaySetScaleConf(scale, 1, 1, flags);
 	sceDisplayEnableHead(1);
 	audio.source = 1;
 	audio.coding = 1;
@@ -385,7 +385,7 @@ selectRange:
 		outputVic = -1;
 		break;
 	}
-	result = SceDisplayForDriver_AF5EE5BE(1, outputVic, fullRange);
+	result = sceDisplaySetOutputMode(1, outputVic, fullRange);
 	if (result < 0)
 		goto error;
 	result = sceDisplayEnableHead(1);
@@ -467,9 +467,9 @@ int avConfigSetHdmiScalingRatio(const AvConfigScalingRatio *ratio)
 	if (ratio->size > sizeof(*ratio))
 		return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 	scale = (float)ratio->ratio / 1000000000.0f;
-	result = SceDisplayForDriver_EB390A76(scale, 1, 0, 1);
+	result = sceDisplaySetScaleConf(scale, 1, 0, 1);
 	if (result >= 0)
-		return SceDisplayForDriver_EB390A76(scale, 1, 1, 1);
+		return sceDisplaySetScaleConf(scale, 1, 1, 1);
 	return result;
 }
 

@@ -21,7 +21,7 @@ SceLibMtpHttp:
         - SceLibMtpHttp_505331F6: 0x505331F6
         - SceLibMtpHttp_54F6A581: 0x54F6A581
         - SceLibMtpHttp_5B31E373: 0x5B31E373
-        - SceLibMtpHttp_601596DC: 0x601596DC
+        - sceMtpHttpReadData: 0x601596DC
         - SceLibMtpHttp_6A8BF9D5: 0x6A8BF9D5
         - SceLibMtpHttp_6DB1F55B: 0x6DB1F55B
         - SceLibMtpHttp_72684CF8: 0x72684CF8
@@ -35,8 +35,8 @@ SceLibMtpHttp:
         - SceLibMtpHttp_D063DA59: 0xD063DA59
         - SceLibMtpHttp_D2904E5A: 0xD2904E5A
         - SceLibMtpHttp_D35D8424: 0xD35D8424
-        - SceLibMtpHttp_D82F7256: 0xD82F7256
+        - sceMtpHttpInit: 0xD82F7256
         - SceLibMtpHttp_D92810E0: 0xD92810E0
-        - SceLibMtpHttp_DF9A48DA: 0xDF9A48DA
-        - SceLibMtpHttp_E6895A35: 0xE6895A35
+        - sceMtpHttpTerm: 0xDF9A48DA
+        - sceMtpHttpGetStatusCode: 0xE6895A35
         - SceLibMtpHttp_F42C62FF: 0xF42C62FF

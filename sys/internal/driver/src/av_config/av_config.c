@@ -161,7 +161,7 @@ void avConfigCtrlButtonCallback(uint32_t buttons, uint32_t previous, void *argum
 void avConfigHdmiEventCallback(int event)
 {
 	if (event & 2) {
-		if ((ScePowerForDriver_9F26222A() & 0x7f) != 28)
+		if ((scePowerGetWakeupFactor() & 0x7f) != 28)
 			sceHdmiCecCmdOneTouchPlay(0);
 	}
 }
@@ -188,10 +188,10 @@ int _sceAVConfigResumePhase1Main(int resume, int eventId, void *args, void *opt)
 				avConfigRefreshAudioDevices();
 				avConfigGetSettings(&avConfigState.settings);
 				brightness = avConfigState.settings.brightness;
-				maximum = ScePowerForDriver_D8759B55();
+				maximum = scePowerGetDisplayMaxBrightness();
 				if (maximum >= brightness)
 					maximum = brightness;
-				ScePowerForDriver_43D5CE1D(maximum);
+				scePowerSetDisplayBrightness(maximum);
 				sceKernelSetEventFlag(avConfigState.eventFlag, 16);
 				avConfigResumeActive = resume;
 				avConfigEnableAudioDevices(resume);
@@ -224,14 +224,14 @@ int _sceAVConfigResumePhase1Main(int resume, int eventId, void *args, void *opt)
 		result = 0;
 		if (avConfigHdmiAvailable == 1) {
 			if (SceSblAIMgrForDriver_4273B97B() != 0) {
-				if (ScePowerForDriver_394DE492() != 0) {
+				if (scePowerGetDisplayActive() != 0) {
 					result = SceHdmiForDriver_B04F5B6A();
 					if (result < 0)
 						SCE_DBG_ASSERT_CHECK_LR(0, 1086, lr);
 					else
 						result = 0;
 				}
-			} else if (ScePowerForDriver_394DE492() == 0) {
+			} else if (scePowerGetDisplayActive() == 0) {
 				result = SceHdmiForDriver_EA486A37(0);
 				if (result < 0)
 					SCE_DBG_ASSERT_CHECK_LR(0, 1097, lr);
@@ -346,10 +346,10 @@ int _sceAVConfigThread(SceSize arglen, void *argp)
 					avConfigState.settings.shutterVolume);
 	avConfigGetSettings(&avConfigState.settings);
 	volume = avConfigState.settings.brightness;
-	bits = ScePowerForDriver_D8759B55();
+	bits = scePowerGetDisplayMaxBrightness();
 	if (bits < volume)
 		volume = bits;
-	ScePowerForDriver_43D5CE1D(volume);
+	scePowerSetDisplayBrightness(volume);
 	avConfigSetEventFlag(16);
 	avConfigResumeActive = 1;
 	avConfigEnableAudioDevices(1);
@@ -359,7 +359,7 @@ int _sceAVConfigThread(SceSize arglen, void *argp)
 	volume = avConfigState.settings.masterVolume;
 	if (SceSblAIMgrForDriver_71608CA3() != 0 && volume <= 30)
 		SceAudioForDriver_15FB30DF(avConfigMasterVolumeGain[volume]);
-	SceHpremoteForDriver_D22913DB(avConfigHpremoteCallback, NULL);
+	sceHprmSetConnectCallback(avConfigHpremoteCallback, NULL);
 	result = sceKernelCreateCallback("SceAVConfigBt", 0, avConfigBtCallback, NULL);
 	SceBtForDriver_120AC1F7(result, 0x100be060ULL);
 	if (avConfigHdmiAvailable == 1) {
@@ -438,7 +438,7 @@ int _sceAVConfigThread(SceSize arglen, void *argp)
 		avConfigGetSettings(&avConfigState.settings);
 		if (bits & 16) {
 			for (retries = 10; retries != 0; --retries) {
-				if (SceHpremoteForDriver_71B5FB67() == 1)
+				if (sceHprmGetHpDetect() == 1)
 					break;
 				sceKernelDelayThread(40000);
 			}
@@ -497,15 +497,15 @@ int _sceAVConfigThread(SceSize arglen, void *argp)
 			goto iterationComplete;
 		}
 		if (bits & 0x10000000) {
-			SceDisplayForDriver_9E3C6DC6(0, 0);
+			sceDisplaySetBrightness(0, 0);
 			goto iterationComplete;
 		}
 		if (bits & 0x20000000) {
-			SceDisplayForDriver_9E3C6DC6(0, 2);
+			sceDisplaySetBrightness(0, 2);
 			goto iterationComplete;
 		}
 		if (bits & 0x40000000) {
-			SceDisplayForDriver_9E3C6DC6(0, 0);
+			sceDisplaySetBrightness(0, 0);
 			goto iterationComplete;
 		}
 		initializeHdmi = avConfigInitializeHdmiOutput;
@@ -953,13 +953,13 @@ int sceAVConfigSetDisplayBrightness(unsigned int brightness)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) == 1) {
-		maximum = ScePowerForDriver_D8759B55();
+		maximum = scePowerGetDisplayMaxBrightness();
 		if (maximum < brightness)
 			brightness = maximum;
 		intr = sceKernelSpinlockLowLockCpuSuspendIntr(&avConfigConfiguration.lock);
 		avConfigConfiguration.settings.brightness = brightness;
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
-		ScePowerForDriver_43D5CE1D(brightness);
+		scePowerSetDisplayBrightness(brightness);
 		result = 0;
 	} else {
 		result = SCE_ERROR_ERRNO_ENOSYS;
@@ -975,7 +975,7 @@ int sceAVConfigGetDisplayMaxBrightness(unsigned int *brightness)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) == 1) {
-		maximum = ScePowerForDriver_D8759B55();
+		maximum = scePowerGetDisplayMaxBrightness();
 		if (sceKernelCopyToUser(brightness, &maximum, sizeof(maximum)) != 0)
 			result = SCE_AVCONFIG_ERROR_COPY_FAILED;
 		else
@@ -1014,10 +1014,10 @@ int sceAVConfigSetAutoSuspend2(unsigned int interval)
 
 	if (sceSblACMgrIsSystemProgram(0) == 1) {
 		timeout = (SceUInt64)interval * 1000000;
-		ScePowerForDriver_6BC26FC7(0, timeout);
+		scePowerSetIdleTimer(0, timeout);
 		if (SceSblAIMgrForDriver_71608CA3() == 0)
-			ScePowerForDriver_6BC26FC7(1, timeout);
-		ScePowerForDriver_6BC26FC7(2, timeout);
+			scePowerSetIdleTimer(1, timeout);
+		scePowerSetIdleTimer(2, timeout);
 		result = 0;
 	} else {
 		result = SCE_ERROR_ERRNO_ENOSYS;
@@ -1056,10 +1056,10 @@ int sceAVConfigClearAutoSuspend2(void)
 		dimmingTime = 60000000;
 	}
 	sceKernelPowerTick(0);
-	ScePowerForDriver_6BC26FC7(0, suspendTime);
+	scePowerSetIdleTimer(0, suspendTime);
 	if (SceSblAIMgrForDriver_71608CA3() == 0)
-		ScePowerForDriver_6BC26FC7(1, dimmingTime);
-	ScePowerForDriver_6BC26FC7(2, (SceUInt64)interval * 1000000);
+		scePowerSetIdleTimer(1, dimmingTime);
+	scePowerSetIdleTimer(2, (SceUInt64)interval * 1000000);
 	result = 0;
 out:
 	sceSyscallLeave(syscall);
@@ -1092,10 +1092,10 @@ int sceAVConfigSetAutoSuspend(unsigned int interval)
 		dimmingTime = 60000000;
 	}
 	sceKernelPowerTick(0);
-	ScePowerForDriver_6BC26FC7(0, suspendTime);
+	scePowerSetIdleTimer(0, suspendTime);
 	if (SceSblAIMgrForDriver_71608CA3() == 0)
-		ScePowerForDriver_6BC26FC7(1, dimmingTime);
-	ScePowerForDriver_6BC26FC7(2, (SceUInt64)interval * 1000000);
+		scePowerSetIdleTimer(1, dimmingTime);
+	scePowerSetIdleTimer(2, (SceUInt64)interval * 1000000);
 	result = 0;
 out:
 	sceSyscallLeave(syscall);
@@ -1113,7 +1113,7 @@ int sceAVConfigSetAutoDisplayDimming(unsigned int interval)
 			intr = sceKernelSpinlockLowLockCpuSuspendIntr(&avConfigConfiguration.lock);
 			avConfigConfiguration.settings.dimmingInterval = interval;
 			sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
-			ScePowerForDriver_6BC26FC7(1, (SceUInt64)interval * 1000000);
+			scePowerSetIdleTimer(1, (SceUInt64)interval * 1000000);
 			result = 0;
 		} else {
 			result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
@@ -1139,10 +1139,10 @@ int sceAVConfigSetDisplayColorSpaceMode(int mode)
 			avConfigConfiguration.settings.colorSpaceMode = mode;
 			sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
 			if (mode != 1) {
-				result = SceDisplayForDriver_8D79D187(0, 0);
+				result = sceDisplaySetColorSpaceMode(0, 0);
 				SceCompatForDriver_6EBD9E01(0);
 			} else {
-				result = SceDisplayForDriver_8D79D187(0, 2);
+				result = sceDisplaySetColorSpaceMode(0, 2);
 				SceCompatForDriver_6EBD9E01(2);
 			}
 		}
@@ -1345,9 +1345,9 @@ int sceAVConfigDisplayOn(void)
 		if (avConfigDisplayStarted == 0) {
 			if (avConfigAudioDevicesEnabled == 1) {
 				devices = SceHpremoteForDriver_2229EF51() == 1 ? 2 : 0;
-				if (SceHpremoteForDriver_219C58F1() == 1)
+				if (sceHprmIsMicrophoneExist() == 1)
 					devices |= 0x400;
-				if (SceHpremoteForDriver_71B5FB67() == 1)
+				if (sceHprmGetHpDetect() == 1)
 					devices |= 4;
 				if (SceSblAIMgrForDriver_71608CA3() == 0)
 					devices |= 1;
@@ -1744,14 +1744,14 @@ void avConfigRefreshAudioDevices(void)
 	sceAudioInSelectInput(input);
 	if (avConfigDisplayStarted == 1) {
 		devices = SceSblAIMgrForDriver_71608CA3() == 0;
-		if (SceHpremoteForDriver_71B5FB67() == 1)
+		if (sceHprmGetHpDetect() == 1)
 			devices |= 4;
 		if (SceHpremoteForDriver_2229EF51() == 1)
 			devices |= 2;
 	} else {
 		devices = 0;
 	}
-	if (SceHpremoteForDriver_219C58F1() == 1)
+	if (sceHprmIsMicrophoneExist() == 1)
 		devices |= 0x400;
 	if (SceSblAIMgrForDriver_71608CA3() == 0)
 		devices |= 0x100;
@@ -1816,7 +1816,7 @@ void avConfigInitializeConfiguration(int enableAvls, int shutterVolume)
 		}
 	}
 	if (SceSblAIMgrForDriver_71608CA3() != 0) {
-		brightness = ScePowerForDriver_D8759B55();
+		brightness = scePowerGetDisplayMaxBrightness();
 	} else {
 		retries = 5;
 		while (sceRegMgrGetKeyInt(avConfigDisplayCategory,
@@ -1890,14 +1890,14 @@ readSuspendInterval:
 	sceAudioInSelectInput(input);
 	if (avConfigDisplayStarted == 1) {
 		devices = SceSblAIMgrForDriver_71608CA3() == 0;
-		if (SceHpremoteForDriver_71B5FB67() == 1)
+		if (sceHprmGetHpDetect() == 1)
 			devices |= 4;
 		if (SceHpremoteForDriver_2229EF51() == 1)
 			devices |= 2;
 	} else {
 		devices = 0;
 	}
-	if (SceHpremoteForDriver_219C58F1() == 1)
+	if (sceHprmIsMicrophoneExist() == 1)
 		devices |= 0x400;
 	if (SceSblAIMgrForDriver_71608CA3() == 0)
 		devices |= 0x100;

@@ -33,39 +33,39 @@ set(MODULE_IMPORT_FUNCS
 	sce_paf_memmove
 	sce_paf_malloc
 	sce_paf_private_strtok
-	ScePafStdc_19BB4B73
+	ScePafStdc_abort
 	sce_paf_strchr
 	sce_paf_memchr
 	sce_paf_strncmp
 	sce_paf_look_ctype_table
-	ScePafStdc_2730262C
+	__cxa_pure_virtual
 	sce_paf_memcpy
 	sce_paf_free
-	ScePafStdc_3CF19248
+	_ZnajPN3paf6memory13HeapAllocatorE
 	sce_paf_snprintf
 	sce_paf_vsnprintf
-	ScePafStdc_5883A6E3
-	ScePafStdc_6AB297BE
-	ScePafStdc_75ECC54E
+	ScePafStdc_memcpy
+	ScePafStdc___cxa_guard_release
+	ScePafStdc_memset
 	sce_paf_memcmp
-	ScePafStdc_AD9500EF
-	ScePafStdc_C95732BB
-	ScePafStdc_CB26B866
+	ScePafStdc___cxa_atexit
+	ScePafStdc___aeabi_atexit
+	ScePafStdc___cxa_guard_acquire
 	ScePafStdc_D00387E7
-	ScePafStdc_D41FD265
+	sce_paf_printf_dummy
 	ScePafStdc_D608246A
 	sce_paf_memset
 	sce_paf_strncpy
-	ScePafStdc_F36BABE3
+	ScePafStdc___cxa_finalize
 	sce_paf_strlen
-	ScePafMisc_039D7846
+	_ZN3paf6memory13HeapAllocator13sce_paf_mtrimEv
 	scePafMallocAlignWithContext
 	scePafReallocWithContext
 	_ZN3paf6memory13HeapAllocator14sce_paf_mallocEj
-	ScePafMisc_A4554B25
-	ScePafMisc_B90DBCA6
-	ScePafMisc_C565FD29
-	ScePafMisc_CE6EB459
+	_ZN3paf17TimerListenerList10UnregisterEPNS_13TimerListenerE
+	_ZN3paf17TimerListenerList13ListenerParamC1EPNS_13TimerListenerEbPvS4_
+	_ZN3paf17TimerListenerList8RegisterERKNS0_13ListenerParamE
+	_ZN3paf13TimerListenerD2Ev
 	_ZN3paf6memory13HeapAllocator12sce_paf_freeEPv
 	sceRegMgrGetKeyBin
 	sceRegMgrGetKeyInt
@@ -188,6 +188,6 @@ set(MODULE_IMPORT_FUNCS
 	ScebXCe_FDD13EBC
 )
 set(MODULE_IMPORT_VARS
-	ScePafMisc_A55320A6
+	_ZN3paf17TimerListenerList14s_default_listE
 	__stack_chk_guard
 )

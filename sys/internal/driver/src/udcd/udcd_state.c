@@ -291,9 +291,9 @@ static inline __attribute__((always_inline)) void udcdApplyUsbCharging(int bus)
 		}
 	}
 	if (enabled)
-		ScePowerForDriver_733F973B();
+		scePowerBatteryEnableUsbCharging();
 	else
-		ScePowerForDriver_90285886();
+		scePowerBatteryDisableUsbCharging();
 	scePowerSetWakeupCondition(0x8000, enabled);
 }
 

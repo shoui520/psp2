@@ -99,10 +99,10 @@ set(MODULE_IMPORT_FUNCS
 	ScePsp2Compat_101DD872
 	ScePsp2Compat_135A4618
 	ScePsp2Compat_210B7D23
-	ScePsp2Compat_4F5A3726
-	ScePsp2Compat_606C68D1
+	getenv
+	setenv
 	ScePsp2Compat_91E639A0
-	ScePsp2Compat_9A44F009
+	stat
 	ScePsp2Compat_FE79607A
 	SceWebKit_03784AF0
 	SceWebKit_03C79CA5

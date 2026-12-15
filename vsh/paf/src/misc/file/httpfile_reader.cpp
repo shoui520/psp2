@@ -242,10 +242,10 @@ int32_t HttpFileHttpReader::Open()
 	string user_agent;
 	string referer;
 
-	user_agent.assign(ScePafMisc_82171187(&m_request_headers, HttpFileReader::header_user_agent, 0));
-	ScePafMisc_E21E796D(&m_request_headers, HttpFileReader::header_user_agent);
-	referer.assign(ScePafMisc_82171187(&m_request_headers, HttpFileReader::header_referer, 0));
-	ScePafMisc_E21E796D(&m_request_headers, HttpFileReader::header_referer);
+	user_agent.assign(_ZNK3paf14HttpHeaderList8GetValueEPKci(&m_request_headers, HttpFileReader::header_user_agent, 0));
+	_ZN3paf14HttpHeaderList12RemoveHeaderEPKc(&m_request_headers, HttpFileReader::header_user_agent);
+	referer.assign(_ZNK3paf14HttpHeaderList8GetValueEPKci(&m_request_headers, HttpFileReader::header_referer, 0));
+	_ZN3paf14HttpHeaderList12RemoveHeaderEPKc(&m_request_headers, HttpFileReader::header_referer);
 
 	SceHttpMethods method_id = SCE_HTTP_METHOD_GET;
 
@@ -323,7 +323,7 @@ int32_t HttpFileHttpReader::Open()
 
 			header.id = m_request_id;
 			header.mode = SCE_HTTP_HEADER_OVERWRITE;
-			ScePafMisc_5D64A09C(&m_request_headers, AddHeader, &header);
+			_ZNK3paf14HttpHeaderList11EnumHeadersEPFiPKcS2_PvES3_(&m_request_headers, AddHeader, &header);
 			if (m_accept_encoding_gzip == 1)
 				sceHttpSetAcceptEncodingGZIPEnabled(m_request_id, 1);
 			else if (m_accept_encoding_gzip == 0)
@@ -339,7 +339,7 @@ int32_t HttpFileHttpReader::Open()
 		m_lock.ReaderUnlock();
 		ret = sceHttpSendRequest(request_id, m_msg_body, m_msg_body_len);
 	}
-	ScePafMisc_F39DF886(&m_response_headers);
+	_ZN3paf14HttpHeaderList5ClearEv(&m_response_headers);
 	{
 		m_lock.ReaderLock();
 
@@ -351,8 +351,8 @@ int32_t HttpFileHttpReader::Open()
 		size_t header_size;
 
 		if (sceHttpGetAllResponseHeaders(request_id, &header, &header_size) == 0) {
-			ScePafMisc_EA63635D(&m_response, header, header_size);
-			ScePafMisc_DBF32F34(&m_response_headers, header, header_size);
+			_ZN3paf14HttpStatusLine12ParseRawLineEPKcj(&m_response, header, header_size);
+			_ZN3paf14HttpHeaderList12ParseRawDataEPKcj(&m_response_headers, header, header_size);
 		}
 	}
 	if (ret != 0) {
@@ -428,10 +428,10 @@ int32_t HttpFileHttpReader::Open()
 	string user_agent;
 	string referer;
 
-	user_agent.assign(ScePafMisc_82171187(&config->header, HttpFileReader::header_user_agent, 0));
-	ScePafMisc_E21E796D(&config->header, HttpFileReader::header_user_agent);
-	referer.assign(ScePafMisc_82171187(&config->header, HttpFileReader::header_referer, 0));
-	ScePafMisc_E21E796D(&config->header, HttpFileReader::header_referer);
+	user_agent.assign(_ZNK3paf14HttpHeaderList8GetValueEPKci(&config->header, HttpFileReader::header_user_agent, 0));
+	_ZN3paf14HttpHeaderList12RemoveHeaderEPKc(&config->header, HttpFileReader::header_user_agent);
+	referer.assign(_ZNK3paf14HttpHeaderList8GetValueEPKci(&config->header, HttpFileReader::header_referer, 0));
+	_ZN3paf14HttpHeaderList12RemoveHeaderEPKc(&config->header, HttpFileReader::header_referer);
 
 	const char *http_version = config->version;
 	int32_t version = SCE_HTTP_VERSION_1_0;
@@ -505,7 +505,7 @@ int32_t HttpFileHttpReader::Open()
 
 			header.id = m_request_id;
 			header.mode = SCE_HTTP_HEADER_OVERWRITE;
-			ScePafMisc_5D64A09C(&config->header, AddHeader, &header);
+			_ZNK3paf14HttpHeaderList11EnumHeadersEPFiPKcS2_PvES3_(&config->header, AddHeader, &header);
 			if (config->accept_encoding_gzip == 1)
 				sceHttpSetAcceptEncodingGZIPEnabled(m_request_id, 1);
 			else if (config->accept_encoding_gzip == 0)
@@ -542,7 +542,7 @@ int32_t HttpFileHttpReader::Open()
 			m_result[2] = 0;
 		}
 	}
-	ScePafMisc_F39DF886(&m_response_headers);
+	_ZN3paf14HttpHeaderList5ClearEv(&m_response_headers);
 	{
 		m_lock.ReaderLock();
 
@@ -554,8 +554,8 @@ int32_t HttpFileHttpReader::Open()
 		size_t header_size;
 
 		if (sceHttpGetAllResponseHeaders(request_id, &header, &header_size) == 0) {
-			ScePafMisc_EA63635D(&m_response, header, header_size);
-			ScePafMisc_DBF32F34(&m_response_headers, header, header_size);
+			_ZN3paf14HttpStatusLine12ParseRawLineEPKcj(&m_response, header, header_size);
+			_ZN3paf14HttpHeaderList12ParseRawDataEPKcj(&m_response_headers, header, header_size);
 		}
 	}
 	if (ret != 0)

@@ -630,12 +630,12 @@ void ScePafGraphics_EA8C8FA0(paf::graph::arl::ArlInstance *gl,
 void ScePafGraphics_AA7B8DB5(paf::graph::arl::ArlInstance *gl, paf::graph::arl::Rect rect,
 			     int32_t height);
 /* the GXM context and shader patcher set up, and torn down */
-void ScePafGraphics_9AA25028(paf::graph::arl::ArlInstance *gl,
+void _ZN3paf5graph3arl11ArlInstance10initializeERKNS1_10InitOptionE(paf::graph::arl::ArlInstance *gl,
 			     const paf::graph::arl::InitParam &param);
-void ScePafGraphics_38161BF3(paf::graph::arl::ArlInstance *gl);
+void _ZN3paf5graph3arl11ArlInstance8finalizeEv(paf::graph::arl::ArlInstance *gl);
 /* the ArlInstance Gl() returns made and set up, and torn down */
-void ScePafGraphics_38901781(const paf::graph::arl::InitParam &param);
-void ScePafGraphics_501B8EB8(void);
+void _ZN3paf5graph3arl11ArlInstance10InitializeERKNS1_10InitOptionE(const paf::graph::arl::InitParam &param);
+void _ZN3paf5graph3arl11ArlInstance8FinalizeEv(void);
 /* the scissor and the viewport on top of the stack */
 void ScePafGraphics_56C831A9(paf::graph::arl::ArlInstance *gl,
 			     const paf::graph::arl::Rect &scissor);
@@ -672,10 +672,10 @@ void ScePafGraphics_E4B3B1D2(paf::graph::arl::ArlInstance *gl);
 /* the frame counted and its time measured, in seconds */
 void ScePafGraphics_0240F825(paf::graph::arl::ArlInstance *gl);
 /* the format, size and memory of the surface the next scene draws into */
-paf::graph::arl::SurfaceFlags ScePafGraphics_BB119805(paf::graph::arl::ArlInstance *gl);
-paf::graph::arl::SurfaceSize ScePafGraphics_641E3FAE(paf::graph::arl::ArlInstance *gl);
-paf::graph::arl::SurfaceSize ScePafGraphics_AC339F46(paf::graph::arl::ArlInstance *gl);
-ImageMode ScePafGraphics_96173730(paf::graph::arl::ArlInstance *gl);
+paf::graph::arl::SurfaceFlags _ZNK3paf5graph3arl11ArlInstance26GetFrameBufferSurfaceFlagsEv(paf::graph::arl::ArlInstance *gl);
+paf::graph::arl::SurfaceSize _ZNK3paf5graph3arl11ArlInstance18GetFrameBufferSizeEv(paf::graph::arl::ArlInstance *gl);
+paf::graph::arl::SurfaceSize _ZNK3paf5graph3arl11ArlInstance26GetFrameBufferInternalSizeEv(paf::graph::arl::ArlInstance *gl);
+ImageMode _ZNK3paf5graph3arl11ArlInstance20GetFrameBufferFormatEv(paf::graph::arl::ArlInstance *gl);
 }
 
 #endif

@@ -20,10 +20,9 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
 # the C++ runtime of the module is ScePafStdc's: its imports serve under the names the compiler asks for
 target_link_options(${PSP2_TARGET} PRIVATE
-	-Wl,--defsym,__cxa_guard_acquire=ScePafStdc_CB26B866
-	-Wl,--defsym,__cxa_guard_release=ScePafStdc_6AB297BE
-	-Wl,--defsym,__aeabi_atexit=ScePafStdc_C95732BB
-	-Wl,--defsym,__cxa_pure_virtual=ScePafStdc_2730262C
-	-Wl,--defsym,_ZdlPv=ScePafStdc_1B77082E)
+	-Wl,--defsym,__cxa_guard_acquire=ScePafStdc___cxa_guard_acquire
+	-Wl,--defsym,__cxa_guard_release=ScePafStdc___cxa_guard_release
+	-Wl,--defsym,__aeabi_atexit=ScePafStdc___aeabi_atexit
+	-Wl,--defsym,_ZdlPv=ScePafStdc__ZdlPv)
 # Sony's psp2ld --strip-unused dropped what nothing references
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)

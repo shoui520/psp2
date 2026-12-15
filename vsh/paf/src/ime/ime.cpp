@@ -1066,7 +1066,7 @@ int32_t sceImeVshUpdateContext(void *ime, const wchar_t *text, uint32_t caret)
 	return ret;
 }
 
-int32_t ScePafLowlayer_5CE62E49(void *ime, uint32_t index)
+int32_t sceImeVshSetCaretIndexInPreedit(void *ime, uint32_t index)
 {
 	ImeVshContext *ctx = (ImeVshContext *)ime;
 	int32_t ret;

@@ -87,9 +87,9 @@ int npImpsRawMsgClientCreate(int type, SceSize maxSize, int queueCount)
 				if (s_client->clientMemory == NULL) {
 					result = NP_IMPS_RAW_MSG_ERROR_MSPACE;
 				} else {
-					result = SceIpmi_22625598(&s_client->client, &config, s_client->clientMemory);
+					result = _ZN11IpmiWrapper6Client6createEPPS0_PKNS0_6ConfigEPv(&s_client->client, &config, s_client->clientMemory);
 					if (result >= 0) {
-						result = SceIpmi_B56BAC7F(s_client->client);
+						result = _ZN11IpmiWrapper6Client7connectEv(s_client->client);
 						if (result >= 0) {
 							result = npBasicRequest_90035(SceIpmi_9EE9496B((int)s_client->client), type);
 							if (result >= 0) {
@@ -97,9 +97,9 @@ int npImpsRawMsgClientCreate(int type, SceSize maxSize, int queueCount)
 								s_client->maxSize = maxSize;
 								return result;
 							}
-							SceIpmi_B943F5D9(s_client->client);
+							_ZN11IpmiWrapper6Client10disconnectEv(s_client->client);
 						}
-						SceIpmi_D73C03D2(s_client->client);
+						_ZN11IpmiWrapper6Client7destroyEv(s_client->client);
 					}
 					sceClibMspaceFree(s_mspace, s_client->clientMemory);
 					s_client->clientMemory = NULL;
@@ -121,8 +121,8 @@ int npImpsRawMsgClientDestroy(void)
 	if (s_client == NULL)
 		return NP_IMPS_RAW_MSG_ERROR_NOT_CREATED;
 	npBasicRequest_90036(SceIpmi_9EE9496B((int)s_client->client), s_client->type);
-	SceIpmi_B943F5D9(s_client->client);
-	SceIpmi_D73C03D2(s_client->client);
+	_ZN11IpmiWrapper6Client10disconnectEv(s_client->client);
+	_ZN11IpmiWrapper6Client7destroyEv(s_client->client);
 	sceClibMspaceFree(s_mspace, s_client->clientMemory);
 	s_client->clientMemory = NULL;
 	sceClibMspaceFree(s_mspace, s_client);

@@ -45,7 +45,7 @@ graph::SurfacePool *GetDefaultSurfacePool();
 
 extern "C" {
 int sceShutterSoundPlay(int mode, int option);
-void ScePafWidget_730AA895(paf::ui::Widget *w, uint32_t flags, bool recursive);
+void _ZN3paf2ui6Widget14SetGestureMaskEjb(paf::ui::Widget *w, uint32_t flags, bool recursive);
 int sceKernelGetSystemSwVersion(void *info);
 }
 

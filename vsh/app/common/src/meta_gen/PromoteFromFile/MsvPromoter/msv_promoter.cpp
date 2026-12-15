@@ -408,7 +408,7 @@ int MsvPromoter::Initialize(DbContext *dbCtx)
 	};
 
 	m_langMapCount = 23;
-	m_langMap = (LangMapEntry *)ScePafStdc_3CF19248(sizeof(LangMapEntry) * m_langMapCount,
+	m_langMap = (LangMapEntry *)_ZnajPN3paf6memory13HeapAllocatorE(sizeof(LangMapEntry) * m_langMapCount,
 						       g_msvHeapOps.get_allocator_fn());
 	if (m_langMap == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;

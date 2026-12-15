@@ -147,7 +147,7 @@ int ds3BdRemoconCallback(int notifyId, int notifyCount, int notifyArg, void *use
 					}
 				} else {
 					ds3BdRemocon.inputReady = 1;
-					if (ScePowerForDriver_394DE492() == 0) {
+					if (scePowerGetDisplayActive() == 0) {
 						timer = SceThreadmgrForDriver_C58DF384("SceBDRmcPS", 40000,
 									       ds3BdRemoconReleaseTimer, NULL);
 						if (timer >= 0)

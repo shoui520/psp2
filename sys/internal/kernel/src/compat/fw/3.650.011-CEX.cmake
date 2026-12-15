@@ -188,11 +188,11 @@ set(MODULE_IMPORT_FUNCS
 	sceIdStorageLookup
 	sceDisplaySetFrameBuf
 	SceDisplayForDriver_332C5410
-	SceDisplayForDriver_8D79D187
-	SceDisplayForDriver_8D9A1CCE
+	sceDisplaySetColorSpaceMode
+	sceDisplayGetDeviceType
 	sceDisplayGetResolutionInfoInternal
 	sceDisplayGetPrimaryHead
-	SceHpremoteForDriver_7E69EDA4
+	sceHprmIsHeadphoneExist
 	scePowerGetBatteryLifePercent
 	scePowerIsSuspendRequired
 	scePowerGetBatteryLifeTime

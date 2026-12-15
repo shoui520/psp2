@@ -261,7 +261,7 @@ void powerThermalCallback(int enable, void *argp)
 
 int powerInitializeDefaultIdleTimer(void)
 {
-	ScePowerForDriver_1BA2FCAE(0, 0, 0,
+	scePowerSetIdleCallback(0, 0, 0,
 				powerDefaultIdleCallback, NULL);
 	return 0;
 }
@@ -519,20 +519,20 @@ void powerNotifyProcessFlags(SceUID pid, uint32_t flags)
 
 /* Native module-global WLAN byte; startup and broader state aliases unresolved. */
 
-int ScePowerForDriver_6D2CA84B(void)
+int scePowerWlanActivate(void)
 {
 	s_powerCallbackControl.wlanActive = 1;
 	return 0;
 }
 
-int ScePowerForDriver_23BB0A60(void)
+int scePowerWlanDeactivate(void)
 {
 	s_powerCallbackControl.wlanActive = 0;
 	return 0;
 }
 
 /* Preserve the raw byte; Sony's internal function name is unresolved. */
-int ScePowerForDriver_2B51FE2F(void)
+int scePowerGetWlanActivity(void)
 {
 	return s_powerCallbackControl.wlanActive;
 }

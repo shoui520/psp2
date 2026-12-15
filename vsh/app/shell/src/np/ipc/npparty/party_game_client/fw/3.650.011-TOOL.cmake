@@ -38,11 +38,11 @@ set(MODULE_IMPORT_NIDS
 )
 set(MODULE_IMPORT_FUNCS
 	SceIpmi_006EFA9D
-	SceIpmi_22625598
+	_ZN11IpmiWrapper6Client6createEPPS0_PKNS0_6ConfigEPv
 	SceIpmi_9EE9496B
-	SceIpmi_B56BAC7F
-	SceIpmi_B943F5D9
-	SceIpmi_D73C03D2
+	_ZN11IpmiWrapper6Client7connectEv
+	_ZN11IpmiWrapper6Client10disconnectEv
+	_ZN11IpmiWrapper6Client7destroyEv
 	sceKernelDeleteLwMutex
 	__stack_chk_fail
 	sceClibMspaceCreate

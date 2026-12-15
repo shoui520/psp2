@@ -50,10 +50,10 @@ _Static_assert(sizeof(struct PamgrArmTraceConfig) == 0xc, "PamgrArmTraceConfig s
 _Static_assert(sizeof(struct PamgrTraceBufferConfig) == 0xc, "PamgrTraceBufferConfig size");
 
 /* pamgr.c */
-int ScePamgrForDriver_6005FDAA(unsigned int mask, uint32_t *selection);
+int sceKernelPaGetBookmarkChannelEnable(unsigned int mask, uint32_t *selection);
 int sceKernelPaInsertBookmark(unsigned int bank, unsigned int index, uint32_t value);
 uint32_t ScePamgrForDriver_80CA3B39(void);
-int ScePamgrForDriver_7F3814A4(uint32_t *values);
+int sceKernelPaGetGpuSampledData(uint32_t *values);
 uint32_t sceKernelPaGetTraceBufferSize(unsigned int buffer);
 uint64_t sceKernelPaGetTimebaseValue(void);	/* a 64-bit timestamp */
 unsigned int sceKernelPaGetTimebaseFrequency(void);
@@ -69,8 +69,8 @@ int sceKernelPaAddCounterTraceByKey(uint32_t registration,
 int sceKernelPaRemoveCounterTraceByKey(uint32_t registration);
 int sceKernelPaSetupTraceBufferByKey(uint32_t registration,
 		const struct PamgrPrimaryTraceConfig *config);
-int ScePamgrForDriver_A1E448E7(uint32_t registration, const struct PamgrSampleConfig *config);
-int ScePamgrForDriver_E8FF4812(uint32_t registration,
+int sceKernelPaSetBookmarkInterruptByKey(uint32_t registration, const struct PamgrSampleConfig *config);
+int sceKernelPaSetupBookmarkBufferByKey(uint32_t registration,
 		const struct PamgrTraceBufferConfig *config);
 int sceKernelPaSetBookmarkChannelEnableByKey(uint32_t registration, unsigned int mask, uint32_t selection);
 int ScePamgrForDriver_95F4079E(uint32_t registration, uint32_t pointer);

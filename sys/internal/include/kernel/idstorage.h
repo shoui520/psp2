@@ -19,7 +19,7 @@ int sceIdStorageCreateLeaf(uint32_t leaf);
 int sceIdStorageWriteLeaf(SceSize leaf, const void *buffer);
 int sceIdStorageDeleteLeaf(uint32_t leaf);
 int sceIdStorageIsReadOnly(void);
-int SceIdStorageForDriver_31E08AFB(void);	/* vitasdk: ksceIdStorageEnumId */
+int sceIdStorageEnumId(void);	/* vitasdk: ksceIdStorageEnumId */
 int sceIdStorageGetFreeLeaves(void);
 int sceIdStorageFlush(void);
 int sceIdStorageRestart(int flush);

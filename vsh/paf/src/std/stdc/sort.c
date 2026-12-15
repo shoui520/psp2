@@ -6,7 +6,7 @@
 extern unsigned int __stack_chk_guard;
 
 __attribute__((noinline))
-void *ScePafStdc_E8BD0273(void *base, size_t element_size,
+void *_qsort0(void *base, size_t element_size,
 		int (*compare)(const void *, const void *),
 		int32_t first, int32_t last)
 {
@@ -42,10 +42,10 @@ void *ScePafStdc_E8BD0273(void *base, size_t element_size,
 		}
 	} while (first <= last);
 	if (last > initial_first)
-		ScePafStdc_E8BD0273(base, element_size, compare,
+		_qsort0(base, element_size, compare,
 			initial_first, last);
 	if (first < initial_last)
-		ScePafStdc_E8BD0273(base, element_size, compare,
+		_qsort0(base, element_size, compare,
 			first, initial_last);
 	return &__stack_chk_guard;
 }
@@ -55,6 +55,6 @@ void sce_paf_qsort(void *base, size_t count, size_t element_size,
 {
 	if (!base || !element_size || !compare || !count)
 		return;
-	ScePafStdc_E8BD0273(base, element_size, compare, 0,
+	_qsort0(base, element_size, compare, 0,
 		(int32_t)((uint32_t)count - 1));
 }

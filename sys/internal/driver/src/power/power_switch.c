@@ -45,9 +45,9 @@ static const SuspendPowerCallbacks s_powerSuspendCallbacks = {
 	.requestSuspend = scePowerRequestSuspend,
 	.requestColdReset = scePowerRequestColdReset,
 	.requestShutdown = scePowerRequestShutdown,
-	.powerTick = ScePowerForDriver_EFD3C963,
+	.powerTick = scePowerTick,
 	.tickProcess = powerTickProcessForPid,
-	.setIdleCallback = ScePowerForDriver_1BA2FCAE,
+	.setIdleCallback = scePowerSetIdleCallback,
 	.expireIdleTimer = ScePowerForDriver_660D5AB4,
 	.addIdleTimerMask = ScePowerForDriver_991BDEAF,
 };
@@ -469,10 +469,10 @@ int powerSwitchTransition(uint32_t mode)
 	}
 	if (displayOff) {
 		powerSwitchDisplay(0, 0);
-		ScePowerForDriver_EFD3C963(1);
+		scePowerTick(1);
 	} else {
 		powerSwitchDisplay(1, 0);
-		ScePowerForDriver_EFD3C963(0);
+		scePowerTick(0);
 	}
 	SceSysconForDriver_901D6CD4(0);
 	SceCtrlForDriver_C8CE3E43(1);
@@ -538,14 +538,14 @@ int powerSwitchWorker(SceSize args, void *argp)
 
 		buttons = s_powerSwitchState.controllerButtons;
 		if (held && (buttons & s_powerSwitchState.controllerMask)) {
-			if (!ScePowerForDriver_394DE492())
+			if (!scePowerGetDisplayActive())
 				continue;
 			woke = 0;
 			buttons = 0;
 		} else {
 			pressed = buttons & (SCE_CTRL_POWER | SCE_CTRL_INTERCEPTED);
 			held = 0;
-			if (ScePowerForDriver_394DE492()) {
+			if (scePowerGetDisplayActive()) {
 				woke = 0;
 			} else if (pressed) {
 				/* the first press only wakes the display */
@@ -890,7 +890,7 @@ int powerInitializeSwitchHardware(void)
 }
 
 /* Native display handler specialized for off with no LED work request. */
-int ScePowerForDriver_0CD21B1F(uint32_t mode)
+int scePowerSetPowerSwMode(uint32_t mode)
 {
 	if (mode & ~7U)
 		return SCE_POWER_ERROR_INVALID_VALUE;
@@ -900,7 +900,7 @@ int ScePowerForDriver_0CD21B1F(uint32_t mode)
 	return 0;
 }
 
-int ScePowerForDriver_C1853BA7(uint32_t mode)
+int scePowerSetPowerSwModeForUser(uint32_t mode)
 {
 	uint32_t context;
 
@@ -914,7 +914,7 @@ int ScePowerForDriver_C1853BA7(uint32_t mode)
 	return 0;
 }
 
-uint32_t ScePowerForDriver_165CE085(void)
+uint32_t scePowerGetPowerSwMode(void)
 {
 	uint32_t mode = s_powerSwitchState.secondaryMode;
 	uint32_t otherMode = s_powerSwitchState.primaryMode;
@@ -922,13 +922,13 @@ uint32_t ScePowerForDriver_165CE085(void)
 	return mode | otherMode;
 }
 
-int ScePowerForDriver_675A84ED(uint32_t time)
+int scePowerSetStandbyButtonPushTime(uint32_t time)
 {
 	s_powerSwitchState.standbyButtonPushTime = time;
 	return 0;
 }
 
-int ScePowerForDriver_CF8F0529(uint32_t time)
+int scePowerSetPsButtonPushTime(uint32_t time)
 {
 	s_powerSwitchState.psButtonPushTime = time;
 	return 0;
@@ -1008,7 +1008,7 @@ int scePowerRequestDisplayOn(void)
 	return 0;
 }
 
-int ScePowerForDriver_2875994B(void)
+int scePowerRequestSuspendTouchAndGo(void)
 {
 	uint32_t context = sceSyscallEnter();
 
@@ -1032,7 +1032,7 @@ int scePowerRequestResume(void)
 	return 0;
 }
 
-int ScePowerForDriver_3951AF53(void)
+int scePowerEncodeUBattery(void)
 {
 	uint32_t pattern;
 	int result;
@@ -1055,7 +1055,7 @@ int ScePowerForDriver_3951AF53(void)
 	return result < 0 ? result : 0;
 }
 
-uint32_t ScePowerForDriver_0074EF9B(void)
+uint32_t scePowerGetResumeCount(void)
 {
 	return s_powerSwitchState.resumeCount;
 }
@@ -1076,7 +1076,7 @@ int ScePowerForDriver_D516D446(uint32_t *state)
 	return 0;
 }
 
-uint32_t ScePowerForDriver_9F26222A(void)
+uint32_t scePowerGetWakeupFactor(void)
 {
 	return s_powerSwitchState.wakeupFactor;
 }

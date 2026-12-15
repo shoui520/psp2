@@ -103,7 +103,7 @@ int32_t AACPromoter::ParseUuidPayload()
 			return -1;
 	}
 
-	uint8_t *buf = (uint8_t *)ScePafStdc_3CF19248(rem, g_musicHeapOps.getAllocatorFn());
+	uint8_t *buf = (uint8_t *)_ZnajPN3paf6memory13HeapAllocatorE(rem, g_musicHeapOps.getAllocatorFn());
 	if (buf == NULL)
 		return -1;
 

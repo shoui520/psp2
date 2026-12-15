@@ -100,13 +100,13 @@ static int callbackThreadEntry(SceSize argSize, void *pArgBlock)
 	return 0;
 }
 
-int SceAvcdecForPlayer_3C1FFE1F(SceUInt32 codecType, const SceAvcdecQueryDecoderInfo *pQuery,
+int sceAvcdecForPlayerQueryDecoderMemSize(SceUInt32 codecType, const SceAvcdecQueryDecoderInfo *pQuery,
 				SceAvcdecDecoderInfo *pDecoderInfo)
 {
 	return sceAvcdecQueryDecoderMemSize(codecType, pQuery, pDecoderInfo);
 }
 
-int SceAvcdecForPlayer_DD3E7360(SceUInt32 codecType, const SceAvcdecQueryDecoderInfo *pQuery,
+int sceAvcdecForPlayerQueryDecoderMemSizeNongameapp(SceUInt32 codecType, const SceAvcdecQueryDecoderInfo *pQuery,
 				SceAvcdecDecoderInfo *pDecoderInfo)
 {
 	return sceAvcdecQueryDecoderMemSizeNongameapp(codecType, pQuery, pDecoderInfo);
@@ -291,19 +291,19 @@ static inline __attribute__((always_inline)) int createPlayer(SceUInt32 codecTyp
 	return ret;
 }
 
-int SceAvcdecForPlayer_B2EBD4EE(SceUInt32 codecType, SceAvcdecPlayer *player,
+int sceAvcdecForPlayerCreateDecoder(SceUInt32 codecType, SceAvcdecPlayer *player,
 				const SceAvcdecQueryDecoderInfo *pDecoderInfo)
 {
 	return createPlayer(codecType, player, pDecoderInfo, false);
 }
 
-int SceAvcdecForPlayer_C2569BD6(SceUInt32 codecType, SceAvcdecPlayer *player,
+int sceAvcdecForPlayerCreateDecoderNongameapp(SceUInt32 codecType, SceAvcdecPlayer *player,
 				const SceAvcdecQueryDecoderInfo *pDecoderInfo)
 {
 	return createPlayer(codecType, player, pDecoderInfo, true);
 }
 
-int SceAvcdecForPlayer_58335367(SceAvcdecPlayer *player)
+int sceAvcdecForPlayerDeleteDecoder(SceAvcdecPlayer *player)
 {
 	if (player == NULL)
 		return SCE_AVCDEC_PLAYER_ERROR_INVALID_POINTER;
@@ -338,7 +338,7 @@ static inline __attribute__((always_inline)) bool beginDecode(SceAvcdecPlayer *p
 }
 
 /* decodes a NAL AU, waiting while the decoder's buffer is full */
-int SceAvcdecForPlayer_291780A0(SceAvcdecPlayer *player, const VeneziaVipVideoInput *pAu)
+int sceAvcdecForPlayerDecodeAuNalAu(SceAvcdecPlayer *player, const VeneziaVipVideoInput *pAu)
 {
 	SceUInt timeout = 1;
 	SceUInt32 outBits = 0;
@@ -418,7 +418,7 @@ out:
 }
 
 /* decodes an AU, waiting while the decoder's buffer is full */
-int SceAvcdecForPlayer_EB436C3B(SceAvcdecPlayer *player, const SceAvcdecAu *pAu)
+int sceAvcdecForPlayerDecodeAu(SceAvcdecPlayer *player, const SceAvcdecAu *pAu)
 {
 	SceUInt timeout = 1;
 	SceUInt32 outBits = 0;
@@ -501,7 +501,7 @@ out:
  * Gets the decoded pictures, waiting until there are some; after a stop or flush, the
  * remaining ones, and *pState says which (SCE_AVCDEC_PLAYER_STATE_STOPPED or _FLUSHED).
  */
-int SceAvcdecForPlayer_44C56742(SceAvcdecPlayer *player, SceAvcdecArrayPicture *pArrayPicture,
+int sceAvcdecForPlayerGetPicture(SceAvcdecPlayer *player, SceAvcdecArrayPicture *pArrayPicture,
 				SceUInt32 *pState, SceAvcdecPlayerPictureInfo *pInfo)
 {
 	SceUInt timeout = 1;
@@ -606,25 +606,25 @@ static inline __attribute__((always_inline)) int signalPlayer(SceAvcdecPlayer *p
 }
 
 /* cancels a NAL AU decode call's wait */
-int SceAvcdecForPlayer_32A8BBA9(SceAvcdecPlayer *player)
+int sceAvcdecForPlayerCancelDecodeAuNalAu(SceAvcdecPlayer *player)
 {
 	return signalPlayer(player, false, SCE_AVCDEC_PLAYER_EVF_NAL_AU_CANCEL);
 }
 
 /* cancels an AU decode call's wait */
-int SceAvcdecForPlayer_7A3AB6D6(SceAvcdecPlayer *player)
+int sceAvcdecForPlayerCancelDecodeAu(SceAvcdecPlayer *player)
 {
 	return signalPlayer(player, false, SCE_AVCDEC_PLAYER_EVF_AU_CANCEL);
 }
 
 /* cancels a get-picture call's wait */
-int SceAvcdecForPlayer_8D489544(SceAvcdecPlayer *player)
+int sceAvcdecForPlayerCancelGetPicture(SceAvcdecPlayer *player)
 {
 	return signalPlayer(player, true, SCE_AVCDEC_PLAYER_EVF_PICTURE_CANCEL);
 }
 
 /* stops the decoder: the waiting calls end, and the next decode restarts it */
-int SceAvcdecForPlayer_4904E8C9(SceAvcdecPlayer *player)
+int sceAvcdecForPlayerDecodeStop(SceAvcdecPlayer *player)
 {
 	SceAvcdecArrayPicture arrayPicture;
 	int ret;
@@ -649,7 +649,7 @@ int SceAvcdecForPlayer_4904E8C9(SceAvcdecPlayer *player)
 }
 
 /* flushes the decoder: the waiting calls end, and the next decode restarts it */
-int SceAvcdecForPlayer_B6BAAF04(SceAvcdecPlayer *player)
+int sceAvcdecForPlayerDecodeFlush(SceAvcdecPlayer *player)
 {
 	int ret;
 

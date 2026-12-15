@@ -230,7 +230,7 @@ int TtmlReader::Initialize(const char *path)
 
 		if (err == 0) {
 			if (buffer == NULL)
-				buffer = (char *)ScePafStdc_3CF19248(0x8000, VideoProfilerGetHeap());
+				buffer = (char *)_ZnajPN3paf6memory13HeapAllocatorE(0x8000, VideoProfilerGetHeap());
 			if (buffer != NULL) {
 				if (file == NULL)
 					err = VideoProfilerCreateFileReadCache(trackPath, &file, 0x10000);

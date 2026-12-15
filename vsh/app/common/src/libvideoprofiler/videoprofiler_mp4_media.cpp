@@ -223,7 +223,7 @@ int VideoProfilerMp4Media::LoadValueList(int *key)
 		return ret;
 
 	if (values[0] == 0) {
-		m_valueList->values = (SceUInt32 *)ScePafStdc_3CF19248(
+		m_valueList->values = (SceUInt32 *)_ZnajPN3paf6memory13HeapAllocatorE(
 			m_valueList->count * sizeof(SceUInt32), VideoProfilerGetHeap());
 		sce_paf_memcpy(m_valueList->values, values,
 			       m_valueList->count * sizeof(SceUInt32));
@@ -231,7 +231,7 @@ int VideoProfilerMp4Media::LoadValueList(int *key)
 		SceUInt32 *copy;
 
 		m_valueList->count++;
-		copy = (SceUInt32 *)ScePafStdc_3CF19248(m_valueList->count * sizeof(SceUInt32),
+		copy = (SceUInt32 *)_ZnajPN3paf6memory13HeapAllocatorE(m_valueList->count * sizeof(SceUInt32),
 							 VideoProfilerGetHeap());
 		m_valueList->values = copy;
 		copy[0] = 0;
@@ -1063,7 +1063,7 @@ int VideoProfilerMp4Media::LoadMetaData()
 		meta.size = item.size;
 		meta.utf16 = item.utf16 != 0;
 		meta.data = NULL;
-		meta.data = ScePafStdc_3CF19248(item.size, VideoProfilerGetHeap());
+		meta.data = _ZnajPN3paf6memory13HeapAllocatorE(item.size, VideoProfilerGetHeap());
 		if (meta.data == NULL)
 			break;
 		ret = VideoProfilerConvertFflError(SceLibFflMp4_93606451(

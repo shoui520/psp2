@@ -100,11 +100,7 @@ target_compile_definitions(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 target_link_options(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 	-Wl,--gc-sections
 	-Wl,--defsym=SceIpmi_006EFA9D=_ZN11IpmiWrapper6Client13getBufferSizeEPKNS0_6ConfigE
-	-Wl,--defsym=SceIpmi_22625598=_ZN11IpmiWrapper6Client6createEPPS0_PKNS0_6ConfigEPv
 	-Wl,--defsym=SceIpmi_9EE9496B=_ZN11IpmiWrapper6Client9getClientEv
-	-Wl,--defsym=SceIpmi_B56BAC7F=_ZN11IpmiWrapper6Client7connectEv
-	-Wl,--defsym=SceIpmi_B943F5D9=_ZN11IpmiWrapper6Client10disconnectEv
-	-Wl,--defsym=SceIpmi_D73C03D2=_ZN11IpmiWrapper6Client7destroyEv
 	-Wl,--defsym=_ZN3paf5graph7TextObj17SetStyleAttributeENS0_18TextStyleAttributeEjjb=_ZN3paf5graph7TextObj17SetStyleAttributeENS0_18TextStyleAttributeEjjf
 	-Wl,--defsym=_ZN3paf2ui8ListView13SetScrollTypeENS1_10ScrollTypeE=_ZN4npp220ContactsNearSetParamEPN3paf6Plugin10InitParam2E
 	-Wl,--defsym=_Z18PopupListViewPopToi=_Z19shellPopupListClosej

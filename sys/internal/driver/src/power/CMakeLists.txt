@@ -20,6 +20,6 @@ set_source_files_properties(power.c PROPERTIES
 
 # The clock and idle units were built at -O3: the original inlines the bus,
 # dmac5, camera and system clock setters into powerRestoreClockRuntime, and
-# unrolls ScePowerForDriver_6BC26FC7's timer propagation loop.
+# unrolls scePowerSetIdleTimer's timer propagation loop.
 set_source_files_properties(power_clock.c power_idle.c PROPERTIES
 	COMPILE_OPTIONS "-O3")

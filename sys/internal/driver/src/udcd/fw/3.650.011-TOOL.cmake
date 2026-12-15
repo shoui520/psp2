@@ -100,12 +100,12 @@ set(MODULE_IMPORT_FUNCS
 	sceGpioPortClear
 	SceSysconForDriver_59DC5938
 	SceSysconForDriver_CBD6D8BC
-	ScePowerForDriver_394DE492
-	ScePowerForDriver_733F973B
+	scePowerGetDisplayActive
+	scePowerBatteryEnableUsbCharging
 	ScePowerForDriver_8C0D2051
-	ScePowerForDriver_90285886
-	ScePowerForDriver_ACC857A4
-	ScePowerForDriver_E4E3C316
+	scePowerBatteryDisableUsbCharging
+	scePowerBatteryStopUsbCharging
+	scePowerBatterySetUsbStatus
 	scePowerSetWakeupCondition
 	ScePervasiveForDriver_13CC07C9
 	ScePervasiveForDriver_4F64DEF6

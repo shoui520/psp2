@@ -403,10 +403,10 @@ set(MODULE_IMPORT_FUNCS
 	sceRtcSetAlarmTick
 	SceRtcForDriver_E39F2ABE
 	SceRtcForDriver_EDDC2325
-	SceDisplayForDriver_19140ACD
-	SceDisplayForDriver_40ACFE51
-	SceDisplayForDriver_6E22990E
-	SceDisplayForDriver_EE5EB52D
+	sceDisplaySetInvertColors
+	sceDisplayGetActualViewportConf
+	sceDisplayRegisterFrameBufCallback
+	sceDisplaySetViewportConf
 	SceHdmiForDriver_291F000B
 	SceHdmiForDriver_6D2D10D8
 	sceHdmiCecEnableCec
@@ -423,12 +423,12 @@ set(MODULE_IMPORT_FUNCS
 	sceLedSetMode
 	scePowerRequestColdReset
 	ScePowerForDriver_08951418
-	ScePowerForDriver_0C6973B8
-	ScePowerForDriver_675A84ED
+	scePowerSetBatteryFakeStatus
+	scePowerSetStandbyButtonPushTime
 	scePowerRequestShutdown
-	ScePowerForDriver_9F26222A
-	ScePowerForDriver_C1853BA7
-	ScePowerForDriver_CF8F0529
+	scePowerGetWakeupFactor
+	scePowerSetPowerSwModeForUser
+	scePowerSetPsButtonPushTime
 	SceSdifForDriver_36A2B01B
 	SceSdifForDriver_B9EA5B1E
 	sceSdifEnableSlowCardMode

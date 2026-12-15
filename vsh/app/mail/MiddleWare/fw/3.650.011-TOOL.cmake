@@ -62,9 +62,9 @@ set(MODULE_IMPORT_FUNCS
 	sceNpWebApiAbortRequest
 	sceHttpInit
 	sceHttpTerm
-	SceIpmi_2B646CEA
+	_ZN4IPMI6Server6createEPPS0_PKNS0_6ConfigEPvS6_
 	SceIpmi_391B02AA
-	SceIpmi_F089979A
+	_ZN4IPMI6Server12EventHandlerD2Ev
 	sceIoDevctl
 	sceKernelWaitSemaCB
 	sceKernelCreateSema
@@ -119,59 +119,59 @@ set(MODULE_IMPORT_FUNCS
 	ScePafStdc_0ADEA3AD
 	sce_paf_wcschr
 	sce_paf_private_strtok
-	ScePafStdc_19BB4B73
+	ScePafStdc_abort
 	sce_paf_strchr
-	ScePafStdc_1B77082E
+	ScePafStdc__ZdlPv
 	sce_paf_strncmp
-	ScePafStdc_2730262C
+	__cxa_pure_virtual
 	sce_paf_memcpy
 	sce_paf_free
 	sce_paf_atoll
 	sce_paf_snprintf
 	sce_paf_vsnprintf
-	ScePafStdc_5883A6E3
+	ScePafStdc_memcpy
 	sce_paf_atoi
 	sce_paf_strcmp
 	sce_paf_strcasecmp
-	ScePafStdc_75ECC54E
+	ScePafStdc_memset
 	sce_paf_toupper
 	sce_paf_private_exit
 	sce_paf_private_atexit
 	sce_paf_atof
 	sce_paf_wcslen
 	sce_paf_strtoull
-	ScePafStdc_C95732BB
+	ScePafStdc___aeabi_atexit
 	ScePafStdc_D608246A
 	sce_paf_memset
 	sce_paf_strncpy
 	sce_paf_strlen
 	sce_paf_swprintf
 	sce_paf_strrchr
-	ScePafStdc_FA5C2193
-	ScePafStdc_FC5CD359
-	ScePafMisc_2DBDFC13
-	ScePafMisc_6DB38377
-	ScePafMisc_6EC994D7
-	ScePafMisc_7C86911E
-	ScePafMisc_909913D9
-	ScePafMisc_B3B5DF38
-	ScePafMisc_D8B77FA4
-	ScePafMisc_F8D1975F
-	ScePafThread_4CE6D88B
-	ScePafThread_60910895
-	ScePafThread_651F4F81
-	ScePafThread_6E829BD8
-	ScePafThread_7EA6B501
-	ScePafThread_C5F24067
-	ScePafThread_F95B2895
-	ScePafResource_23B99133
+	sce_paf_vswprintf
+	ScePafStdc__Znwj
+	_ZN3paf8datetime8DateTimeD1Ev
+	_ZN3paf3rtc21GetCurrentNetworkTickEPy
+	_ZN3paf8datetime8DateTime24ConvertRtcTickToDateTimeEPy
+	_ZN3paf6ModuleD1Ev
+	_ZN3paf3rtc21ConvertUtcToLocalTimeEPKyPy
+	_ZN3paf6ModuleC1EPKcS2_iPKNS0_11ExtraOptionE
+	_ZN3paf8datetime8DateTime13GetDateFormatEv
+	_ZNK3paf8datetime8DateTime6FormatEPwjPKwb
+	_ZN3paf6thread6Thread10IsCanceledEv
+	_ZN3paf6thread6Thread5StartEv
+	_ZN3paf6thread5SleepEi
+	_ZN3paf6thread6ThreadC2EijPKcPKNS1_6OptionE
+	_ZN3paf6thread6ThreadD2Ev
+	_ZN3paf6thread6Thread4JoinEv
+	_ZN3paf6thread6Thread6CancelEv
+	_ZN3paf4cxml16DefaultAllocatorENS0_14AllocationTypeEPvS2_jPS2_Pj
 	ScePafResource_42E4E566
-	ScePafResource_55EB9585
-	ScePafResource_A667DEF2
-	ScePafResource_A70524AD
-	ScePafResource_B72D030D
-	ScePafResource_D60FF214
-	ScePafResource_F194FC6D
+	_ZNK3paf8resource11ResourceObj9GetStringEjPPKwPj
+	_ZNK3paf8resource11ResourceObj20GetTextureFromBufferEjPPvPjS4_
+	_ZN3paf8resource11ResourceObjC1EPKcPKNS1_6OptionE
+	_ZN3paf8resource11ResourceObj16LoadTextureTableEjPNS_6memory13HeapAllocatorE
+	_ZN3paf8resource11ResourceObj18UnloadTextureTableEPNS_6memory13HeapAllocatorE
+	_ZN3paf8resource11ResourceObjD1Ev
 	sceRtcParseDateTime
 	sceRtcGetCurrentTick
 	sceRtcGetTickResolution
@@ -226,17 +226,17 @@ set(MODULE_IMPORT_FUNCS
 	SceSqliteVsh_ED10F261
 	SceSqliteVsh_FE4D6E4D
 	mail_api_for_local_9CF6569E
-	ScePafCommon_06C015C6
-	ScePafCommon_23A39B05
-	ScePafToplevel_85A057E3
-	ScePafToplevel_F72FC59E
+	_ZN3paf6common11Utf16ToUtf8ERKNS_12basic_stringIwNS_11char_traitsIwEENS_9allocatorIwEEEEPNS1_IcNS2_IcEENS4_IcEEEE
+	_ZN3paf6common11Utf8ToUtf16ERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPNS1_IwNS2_IwEENS4_IwEEEEi
+	_ZNK3paf9Framework15GetCommonStringERKNS_7IDParamE
+	_ZN3paf9Framework8InstanceEv
 	SceShellSvc_8D4F9F2E
 	SceShellSvc_A0B067AC
 	SceShellSvc_B31E7F1C
 )
 set(MODULE_IMPORT_VARS
-	SceIpmi_1B0607E7
+	_ZTVN4IPMI6Server12EventHandlerE
 	__stack_chk_guard
-	ScePafStdc_610F2F91
-	ScePafStdc_B4A712A7
+	_ZN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE12empty_stringE
+	_ZN3paf12basic_stringIwNS_11char_traitsIwEENS_9allocatorIwEEE12empty_stringE
 )

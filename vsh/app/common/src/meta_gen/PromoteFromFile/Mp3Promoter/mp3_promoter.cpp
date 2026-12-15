@@ -228,7 +228,7 @@ int32_t Mp3Promoter::DecodeId3v1Field(const char *src, size_t len, paf::string *
 		--trimmedLen;
 	}
 
-	char *buf = (char *)ScePafStdc_3CF19248(trimmedLen + 1, g_musicHeapOps.getAllocatorFn());
+	char *buf = (char *)_ZnajPN3paf6memory13HeapAllocatorE(trimmedLen + 1, g_musicHeapOps.getAllocatorFn());
 	if (buf != NULL) {
 		sce_paf_memcpy(buf, src, trimmedLen);
 		buf[trimmedLen] = 0;

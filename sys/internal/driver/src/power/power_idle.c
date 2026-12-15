@@ -137,7 +137,7 @@ static inline __attribute__((always_inline)) void powerTickProcess(void)
 	state->lastIdleTick = s_powerIdleTimers.tickSnapshot;
 }
 
-int ScePowerForDriver_EFD3C963(uint32_t mask)
+int scePowerTick(uint32_t mask)
 {
 	volatile struct PowerIdleTimer *timer;
 	uint32_t selected = mask;
@@ -160,7 +160,7 @@ int ScePowerForDriver_EFD3C963(uint32_t mask)
 			continue;
 		}
 		if ((timer->tickFlags & (1U << 10)) &&
-		    !powerTickInternalPredicate() && !ScePowerForDriver_394DE492())
+		    !powerTickInternalPredicate() && !scePowerGetDisplayActive())
 			continue;
 		if (!timer->tickRecorded) {
 			snapshot = s_powerIdleTimers.tickSnapshot;
@@ -191,7 +191,7 @@ int powerTickProcessForPid(SceUID pid, uint32_t mask)
 	return 0;
 }
 
-int ScePowerForDriver_EDC13FE5(uint32_t timerId, uint64_t *elapsedOut,
+int scePowerGetIdleTimer(uint32_t timerId, uint64_t *elapsedOut,
 			 uint64_t *remainingOut)
 {
 	volatile struct PowerIdleTimer *timer;
@@ -209,7 +209,7 @@ int ScePowerForDriver_EDC13FE5(uint32_t timerId, uint64_t *elapsedOut,
 	return 0;
 }
 
-inline __attribute__((always_inline)) int ScePowerForDriver_6BC26FC7(uint32_t timerId, uint64_t interval)
+inline __attribute__((always_inline)) int scePowerSetIdleTimer(uint32_t timerId, uint64_t interval)
 {
 	struct PowerIdleTimer *timer;
 	uint32_t index;
@@ -268,7 +268,7 @@ uint32_t powerIsIdleTimer(uint32_t timerId)
 	return timer->idleState != 0;
 }
 
-int ScePowerForDriver_1BA2FCAE(uint32_t timerId, uint32_t tickFlags,
+int scePowerSetIdleCallback(uint32_t timerId, uint32_t tickFlags,
 			     uint64_t interval, PowerIdleCallback callback,
 			     void *argument)
 {
@@ -297,14 +297,14 @@ int ScePowerForDriver_1BA2FCAE(uint32_t timerId, uint32_t tickFlags,
 	return 0;
 }
 
-int ScePowerForDriver_0856FD0A(PowerProcessIdleCallback callback, void *argument)
+int scePowerSetProcessIdleCallback(PowerProcessIdleCallback callback, void *argument)
 {
 	s_powerIdleTimers.processCallback.callback = callback;
 	s_powerIdleTimers.processCallback.argument = argument;
 	return 0;
 }
 
-int ScePowerForDriver_FB5C3C75(SceUID pid, uint32_t unused,
+int scePowerSetIdleTimerCountProc(SceUID pid, uint32_t unused,
 				    uint64_t interval)
 {
 	struct PowerProcessState *state;
@@ -313,7 +313,7 @@ int ScePowerForDriver_FB5C3C75(SceUID pid, uint32_t unused,
 
 	(void)unused;
 	if (pid == SCE_KERNEL_ALL_PROCESS_ID)
-		return ScePowerForDriver_6BC26FC7(0, interval);
+		return scePowerSetIdleTimer(0, interval);
 	result = sceKernelGetRemoteKPLS(pid,
 			s_processStorageKey, (void **)&state, 0);
 	if (result < 0)

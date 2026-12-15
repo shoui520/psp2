@@ -485,20 +485,20 @@ datetime::DateTime HttpFileParseDate(const char *text);
 extern "C" {
 
 /* The exported header and status-line functions keep their NIDs. */
-void ScePafMisc_1156F852(paf::HttpHeader *self, const char *name, const char *value,
+void _ZN3paf14HttpHeaderList9AddHeaderEPKcS2_b(paf::HttpHeader *self, const char *name, const char *value,
 			 bool replace);
-int32_t ScePafMisc_E21E796D(paf::HttpHeader *self, const char *name);
-const char *ScePafMisc_82171187(const paf::HttpHeader *self, const char *name, int32_t index);
-int32_t ScePafMisc_5D64A09C(const paf::HttpHeader *self, paf::HttpHeaderCallback callback,
+int32_t _ZN3paf14HttpHeaderList12RemoveHeaderEPKc(paf::HttpHeader *self, const char *name);
+const char *_ZNK3paf14HttpHeaderList8GetValueEPKci(const paf::HttpHeader *self, const char *name, int32_t index);
+int32_t _ZNK3paf14HttpHeaderList11EnumHeadersEPFiPKcS2_PvES3_(const paf::HttpHeader *self, paf::HttpHeaderCallback callback,
 			    void *userdata);
-bool ScePafMisc_4EAE8284(const paf::HttpHeader *self, char *buf, size_t *size);
-int32_t ScePafMisc_DB5A6E15(paf::HttpHeader *self, const char *line, size_t len);
-int32_t ScePafMisc_DBF32F34(paf::HttpHeader *self, const char *header, size_t len);
-void ScePafMisc_F39DF886(paf::HttpHeader *self);
-bool ScePafMisc_37897945(const paf::HttpHeaderCompare *self, const paf::string &left,
+bool _ZNK3paf14HttpHeaderList10GetHeadersEPcPj(const paf::HttpHeader *self, char *buf, size_t *size);
+int32_t _ZN3paf14HttpHeaderList12ParseRawLineEPKcj(paf::HttpHeader *self, const char *line, size_t len);
+int32_t _ZN3paf14HttpHeaderList12ParseRawDataEPKcj(paf::HttpHeader *self, const char *header, size_t len);
+void _ZN3paf14HttpHeaderList5ClearEv(paf::HttpHeader *self);
+bool _ZN3paf14HttpHeaderList4LessclERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES9_(const paf::HttpHeaderCompare *self, const paf::string &left,
 			 const paf::string &right);
 
-bool ScePafMisc_EA63635D(paf::HttpResponse *self, const char *line, size_t len);
+bool _ZN3paf14HttpStatusLine12ParseRawLineEPKcj(paf::HttpResponse *self, const char *line, size_t len);
 
 int32_t ScePafMisc_ED1839C2(paf::HttpFile::OpenArg *self, int32_t value,
 			    paf::HttpFile::OpenArg::OptionType type);
@@ -508,7 +508,7 @@ void ScePafMisc_28BE7C38(paf::HttpFile *self,
 			 const paf::common::SharedPtr<paf::HttpFileReaderContext> &context);
 paf::common::SharedPtr<paf::HttpFileReaderContext> ScePafMisc_679B51BB(const paf::HttpFile *self);
 paf::common::SharedPtr<paf::HttpFileReaderContext> ScePafMisc_84A50E1F(size_t capacity);
-paf::common::SharedPtr<paf::HttpFile> ScePafMisc_BE023998(const char *path, uint32_t flag,
+paf::common::SharedPtr<paf::HttpFile> _ZN3paf8HttpFile7OpenUrlEPKcjjPiPb(const char *path, uint32_t flag,
 							   uint32_t mode, int32_t *error,
 							   const void *userdata);
 

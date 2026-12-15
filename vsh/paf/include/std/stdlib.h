@@ -15,7 +15,7 @@ void *sce_paf_realloc(void *ptr, size_t size);
 /* vitasdk: sce_paf_realloc */
 void *ScePafStdc_0ADEA3AD(void *ptr, size_t size);
 /* vitasdk: sce_paf_calloc */
-void *ScePafStdc_C9532982(size_t nitems, size_t size);
+void *sce_paf_calloc(size_t nitems, size_t size);
 int sce_paf_abs(int value);
 int sce_paf_atoi(const char *str);
 long long sce_paf_atoll(const char *str);

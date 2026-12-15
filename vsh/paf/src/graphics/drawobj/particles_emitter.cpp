@@ -81,7 +81,7 @@ common::SharedPtr<arl::Texture2D> GlareFalloffCache::Get(float power, float fall
 			}
 		}
 
-		ScePafGraphics_309D2902(m_texture.get(), 0, m_texture->m_desc.m_width,
+		_ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(m_texture.get(), 0, m_texture->m_desc.m_width,
 					m_texture->m_desc.m_height, m_texture->m_desc.m_format,
 					m_texture->m_desc.m_levels, &pixels[0]);
 	}
@@ -460,7 +460,7 @@ void ParticleEmitter::DrawPass(ParticlesVertParamsBase *vert, arl::VertShaderObj
 
 	uint32_t draw_count = m_render->m_slots[1 - (common::FrameCount() & 1)].m_count;
 
-	ScePafGraphics_AE5BBA4B(&m_graphics->m_quad_indices, gl, arl::TRIANGLES, 6 * draw_count, 6);
+	_ZN3paf5graph3arl10IndexArray13drawInstancedERNS1_11ArlInstanceENS1_9PrimitiveEjj(&m_graphics->m_quad_indices, gl, arl::TRIANGLES, 6 * draw_count, 6);
 
 	gl->m_dirty_vertex = 0;
 	gl->m_dirty_fragment = 0;

@@ -555,7 +555,7 @@ set(MODULE_IMPORT_FUNCS
 	scePfsAcidDirSet
 	scePfsApprove
 	SceSysconForDriver_CBD6D8BC
-	ScePowerForDriver_0856FD0A
+	scePowerSetProcessIdleCallback
 	scePowerRequestStandby
 	SceAudioForDriver_3440C1CA
 	SceAudioForDriver_629261CD
@@ -563,13 +563,13 @@ set(MODULE_IMPORT_FUNCS
 	SceAudioForDriver_E87902DF
 	SceAudioForDriver_F07D34C2
 	sceDisplaySetFrameBuf
-	SceDisplayForDriver_3BC165EF
-	SceDisplayForDriver_6B198052
-	SceDisplayForDriver_707EEE2E
-	SceDisplayForDriver_B54962A1
+	sceDisplayGetProcFrameBufInternal
+	sceDisplaySetMergeConf
+	sceDisplayCaptureFrameBufDMACInternal
+	sceDisplaySetOwner
 	SceDisplayForDriver_BC76296A
 	sceDisplayGetPrimaryHead
-	SceDisplayForDriver_D4C812E5
+	sceDisplayCaptureFrameBufIFTUInternal
 	SceTouchForDriver_3F3FBF69
 	SceCameraForDriver_E81EADE1
 	SceCameraForDriver_EB1CC2CA
@@ -584,9 +584,9 @@ set(MODULE_IMPORT_FUNCS
 	sceCoredumpTrigger
 	SceAVConfigForDriver_2A2E9042
 	SceAVConfigForDriver_91792D6F
-	SceFios2KernelForDriver_0F456345
-	SceFios2KernelForDriver_17E65A1C
-	SceFios2KernelForDriver_23247EFB
+	sceFiosKernelOverlayResolveSyncForDriver
+	sceFiosKernelOverlayAddForProcessForDriver
+	sceFiosKernelOverlayRemoveForProcessForDriver
 	SceRtcForDriver_401C0954
 	sceRtcGetCurrentClockLocalTime
 	sceRtcGetCurrentClock

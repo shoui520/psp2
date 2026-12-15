@@ -169,17 +169,17 @@ set(MODULE_IMPORT_FUNCS
 	SceAudioInForDriver_005A2A31
 	SceAudioInForDriver_3D164387
 	sceAudioInSelectInput
-	SceHpremoteForDriver_219C58F1
+	sceHprmIsMicrophoneExist
 	SceHpremoteForDriver_2229EF51
-	SceHpremoteForDriver_71B5FB67
-	SceHpremoteForDriver_D22913DB
+	sceHprmGetHpDetect
+	sceHprmSetConnectCallback
 	sceDisplayDisableHead
 	sceDisplayEnableHead
-	SceDisplayForDriver_8D79D187
-	SceDisplayForDriver_9E3C6DC6
-	SceDisplayForDriver_AF5EE5BE
+	sceDisplaySetColorSpaceMode
+	sceDisplaySetBrightness
+	sceDisplaySetOutputMode
 	sceDisplayGetResolutionInfoInternal
-	SceDisplayForDriver_EB390A76
+	sceDisplaySetScaleConf
 	SceBtForDriver_120AC1F7
 	SceBtForDriver_47F19727
 	SceBtForDriver_50710281
@@ -212,12 +212,12 @@ set(MODULE_IMPORT_FUNCS
 	sceRegMgrSystemParamGetInt
 	sceRegMgrSetKeyInt
 	scePowerRegisterCallback
-	ScePowerForDriver_394DE492
-	ScePowerForDriver_43D5CE1D
-	ScePowerForDriver_6BC26FC7
+	scePowerGetDisplayActive
+	scePowerSetDisplayBrightness
+	scePowerSetIdleTimer
 	scePowerIsPowerOnline
-	ScePowerForDriver_9F26222A
-	ScePowerForDriver_D8759B55
+	scePowerGetWakeupFactor
+	scePowerGetDisplayMaxBrightness
 	SceSysconForDriver_CBD6D8BC
 	sceIdStorageLookup
 	SceCompatForDriver_6EBD9E01

@@ -698,20 +698,20 @@ extern int sceMtpGetBgTaskInfo(SceUInt32 *taskId, int *taskType, paf::string *pa
 extern int sceMtpPauseExportObject(SceUInt32 contextId);
 
 extern int sceMtpBeginGetNumOfObject(int storageId, int formatCode, SceUInt32 *contextId);
-extern int SceLibMtp_123CA37E(SceUInt32 contextId, SceUInt32 *numObjects);
+extern int sceMtpEndGetNumOfObject(SceUInt32 contextId, SceUInt32 *numObjects);
 extern int sceMtpBeginGetObjectMetadata(int storageId, int formatCode, int offset, int count,
 					SceUInt32 *contextId);
-extern int SceLibMtp_4F285949(SceUInt32 contextId);
+extern int sceMtpEndGetObjectMetadata(SceUInt32 contextId);
 extern int sceMtpBeginImportObject(int category, const void *metadata, SceSize metadataSize,
 				   SceUInt32 *contextId, const void *extra, SceSize extraSize);
 extern int sceMtpEndImportObject(SceUInt32 contextId, SceUInt64 *objectId);
 extern int sceMtpBeginExportObjectWithCheck(SceUInt32 idLow, SceUInt32 idHigh,
 					    SceUInt32 flagsLow, SceUInt32 flagsHigh,
 					    SceUInt32 *contextId, int checkFlag);
-extern int SceLibMtp_8F3DBF97(SceUInt32 contextId);
+extern int sceMtpEndExportObject(SceUInt32 contextId);
 extern int sceMtpBeginCreateHostDir(const void *dirInfo, int parentId, int flags,
 				    SceUInt32 *contextId);
-extern int SceLibMtp_549279DC(SceUInt32 contextId, SceUInt32 *dirHandle);
+extern int sceMtpEndCreateHostDir(SceUInt32 contextId, SceUInt32 *dirHandle);
 extern int sceMtpBeginDeleteHostDir(const void *dirInfo, int dirHandle, int flags,
 				    SceUInt32 *contextId);
 extern int SceLibMtp_F2A1482E(SceUInt32 contextId);
@@ -721,22 +721,22 @@ extern int sceMtpBeginCreateHostFile(const void *fileInfo, int parentId, int fla
 				     SceUInt32 *contextId);
 extern int SceLibMtp_F195BEC6(SceUInt32 contextId, SceUInt32 *fileHandle);
 extern int sceMtpBeginGetObjectThumbnail(int objectHandle, int flags, SceUInt32 *contextId);
-extern int SceLibMtp_709C09B8(SceUInt32 contextId);
+extern int sceMtpEndGetObjectThumbnail(SceUInt32 contextId);
 extern int sceMtpBeginGetObjectStatus2(int objectHandle, const void *query, int querySize,
 				       SceUInt32 *contextId);
-extern int SceLibMtp_7A229158(SceUInt32 contextId);
+extern int sceMtpEndGetObjectStatus(SceUInt32 contextId);
 extern int sceMtpBeginDeleteObject(int objectHandle, SceUInt32 *contextId);
-extern int SceLibMtp_F988D2EE(SceUInt32 contextId);
+extern int sceMtpEndDeleteObject(SceUInt32 contextId);
 extern int sceMtpBeginSetSystemSetting(int settingId, SceUInt32 *contextId);
-extern int SceLibMtp_D5FB089F(SceUInt32 contextId);
-extern int SceLibMtp_CFA3A9DA(int settingId, int settingValue, SceUInt32 *contextId);
+extern int sceMtpEndGetSystemSetting(SceUInt32 contextId);
+extern int SceLibMtp_sceMtpBeginSetSystemSetting(int settingId, int settingValue, SceUInt32 *contextId);
 extern int SceLibMtp_EAA968F4(SceUInt32 contextId);
 extern int sceMtpBeginGetNpAccountInfo(int accountFlags, SceUInt32 *contextId);
 extern int SceLibMtp_DD5917EF(SceUInt32 contextId, SceUInt32 *outResult);
 extern int sceMtpBeginReadObjectWithOffset(int objectHandle, int unused,
 					   SceUInt64 offset, SceUInt64 readSize,
 					   SceUInt32 *contextId);
-extern int SceLibMtp_7FDDA203(SceUInt32 contextId);
+extern int sceMtpEndReadObjectWithOffset(SceUInt32 contextId);
 extern int sceMtpBeginWriteObjectWithOffset(int objectHandle, int unused,
 					    SceUInt64 offset, SceUInt64 writeSize,
 					    SceUInt32 *contextId);
@@ -747,15 +747,15 @@ extern int sceMtpBeginCheckSameObjectExist(SceUInt32 idLow, SceUInt32 idHigh,
 					   SceUInt32 *contextId);
 extern int SceLibMtp_905BB9E8(SceUInt32 contextId, SceUInt32 *exists);
 extern int sceMtpBeginGetTotalObjectSize(int category, SceUInt32 *contextId);
-extern int SceLibMtp_4239328A(SceUInt32 contextId, void *countOut, void *sizeOut);
+extern int sceMtpEndGetTotalObjectSize(SceUInt32 contextId, void *countOut, void *sizeOut);
 extern int sceMtpBeginSpecifiedObjectMetadata(int category, const void *handles, int count,
 					      SceUInt32 *contextId);
 extern int SceLibMtp_D4A132BD(SceUInt32 contextId);
 extern int sceMtpBeginNpDrmGetRtc(const void *request, SceSize size, SceUInt32 *contextId);
-extern int SceLibMtp_2D3DD76D(SceUInt32 contextId, void *rtcOut, int *httpStatus);
+extern int sceMtpEndNpDrmGetRtc(SceUInt32 contextId, void *rtcOut, int *httpStatus);
 extern int sceMtpBeginNpDrmActivate(SceUInt32 flags, const void *request, SceSize size,
 				    SceUInt32 *contextId);
-extern int SceLibMtp_48DE8672(SceUInt32 contextId, void *actDatOut, int *httpStatus,
+extern int sceMtpEndNpDrmActivate(SceUInt32 contextId, void *actDatOut, int *httpStatus,
 			      int *npError, SceUInt32 *resultFlags);
 extern int sceMtpBeginNpDrmDeactivate(SceUInt32 flags, const void *request, SceSize size,
 				      SceUInt32 *contextId);
@@ -763,8 +763,8 @@ extern int SceLibMtp_923FAB90(SceUInt32 contextId, int *httpStatus, int *npError
 			      SceUInt32 *resultFlags);
 extern int sceMtpBeginNpDrmGetLicense(const void *rtc, const void *licenseId, SceSize size,
 				      SceUInt32 *contextId);
-extern int SceLibMtp_D9EEE248(SceUInt32 contextId, void *licenseOut, int *httpStatus);
-extern int SceLibMtp_D6C90706(const void *request, SceSize size, SceUInt32 *contextId);
+extern int sceMtpEndNpDrmGetLicense(SceUInt32 contextId, void *licenseOut, int *httpStatus);
+extern int sceMtpBeginRpcNetOperation(const void *request, SceSize size, SceUInt32 *contextId);
 extern int SceLibMtp_6E2FE43A(SceUInt32 contextId, void *responseBuf, SceSize *responseSize);
 extern int sceMtpBeginRpcNetOperationSend(SceSize size, SceUInt32 *contextId);
 extern int SceLibMtp_D919C89C(SceUInt32 contextId, void *responseBuf, SceSize *responseSize);
@@ -774,18 +774,18 @@ extern int SceLibMtp_0311F66F(SceUInt32 contextId);
 extern int SceLibMtp_FB181427(int category, int flags, int operation, int *aborted);
 extern int sceMtpBeginSearchObject(int category, const void *query, int querySize,
 				   SceUInt32 *contextId);
-extern int SceLibMtp_BBCC3F5B(SceUInt32 contextId, SceUInt32 *numFound, SceUInt32 *searchId);
+extern int sceMtpEndSearchObject(SceUInt32 contextId, SceUInt32 *numFound, SceUInt32 *searchId);
 extern int sceMtpBeginHandover(int handoverParam, SceUInt32 *contextId);
-extern int SceLibMtp_462A6667(SceUInt32 contextId);
+extern int sceMtpEndHandover(SceUInt32 contextId);
 extern int sceMtpBeginResumeExportObject(SceUInt32 *contextId);
 extern int SceLibMtp_33B08344(SceUInt32 contextId);
 extern int sceMtpBeginResumeImportObject(int category, int unused,
 					 SceUInt64 offset, SceUInt64 resumeSize,
 					 const void *extra, SceUInt32 *contextId);
-extern int SceLibMtp_83242E03(SceUInt32 contextId, SceUInt64 *objectId);
+extern int sceMtpEndResumeImportObject(SceUInt32 contextId, SceUInt64 *objectId);
 
 extern void *SceLibMtp_DA13726B(SceSize size);
-extern void SceLibMtp_492421F7(void *buf);
+extern void sceMtpReleaseBuffer(void *buf);
 extern int SceLibMtp_0497FA87(SceUInt32 contextId, void *progressOut);
 extern int SceLibMtp_F6C15FE8(void *versionOut);
 extern int SceLibMtp_2EBE47B8(const char *mountPoint);
@@ -806,25 +806,25 @@ extern void SceLibMtp_AF9A2787(void);
 extern int SceLibMtp_965F1CD0(void);
 extern int SceLibMtp_B7984D4C(int *startedOut);
 extern void SceLibMtp_768EBC03(int timeoutSeconds);
-extern int SceLibMtp_08C00AFC(int *progressOut);
+extern int sceMtpGetStatus(int *progressOut);
 
 /* Marlin & object-map & net-MTP & bgcopy SceLibMtp imports */
 extern int SceLibMtp_C10B3D7C(int infoType, SceSize maxSize, SceUInt32 offset,
 			      void *buffer, SceSize *outSize);
 extern int SceLibMtp_6211F119(int infoType, SceUInt32 offset, const void *buffer, SceSize size);
-extern int SceLibMtp_C12DE479(SceUInt32 flags, SceUInt32 *outResult, SceUInt32 *outDetail);
-extern int SceLibMtp_24369599(SceUInt32 flags, SceUInt32 *outResult, SceUInt32 *outDetail);
-extern int SceLibMtp_A55E6AB6(const char *contentId, SceSize idSize, SceUInt32 flags,
+extern int sceMtpExecMarlinActivation(SceUInt32 flags, SceUInt32 *outResult, SceUInt32 *outDetail);
+extern int sceMtpExecMarlinDeactivation(SceUInt32 flags, SceUInt32 *outResult, SceUInt32 *outDetail);
+extern int sceMtpExecMarlinLicenseMove(const char *contentId, SceSize idSize, SceUInt32 flags,
 			      SceUInt32 *outResult);
-extern int SceLibMtp_0BC34F1F(const char *contentId, SceSize idSize, SceUInt32 flags,
+extern int sceMtpExecMarlinLicenseCopy(const char *contentId, SceSize idSize, SceUInt32 flags,
 			      SceUInt32 *outResult);
-extern int SceLibMtp_542F3064(const char *contentId, SceSize idSize, SceUInt32 flags,
+extern int sceMtpExecMarlinLicenseCheck(const char *contentId, SceSize idSize, SceUInt32 flags,
 			      SceUInt32 *outResult);
-extern int SceLibMtp_E35C1C83(const char *contentId, SceSize idSize, SceUInt32 *outResult);
+extern int sceMtpExecMarlinSharedInfoAcq(const char *contentId, SceSize idSize, SceUInt32 *outResult);
 extern int SceLibMtp_81BCF297(const void *objectData, SceUInt64 *objectIdOut);
 extern int SceLibMtp_E2A9E59C(SceUInt32 idLow, SceUInt32 idHigh);
 extern int SceLibMtp_9310EEEF(SceUInt32 idLow, SceUInt32 idHigh, void *objectDataOut);
-extern int SceLibMtp_6BB1C852(int bgCopyFlag);
+extern int sceMtpSetResumeFlag(int bgCopyFlag);
 extern int SceLibMtp_E107F90D(const char *path, SceUInt64 *objectIdOut);
 extern int SceLibMtp_EA4E8C39(SceUInt32 idLow, SceUInt32 idHigh, const void *updateData);
 extern int SceLibMtp_79F3EE1B(void);

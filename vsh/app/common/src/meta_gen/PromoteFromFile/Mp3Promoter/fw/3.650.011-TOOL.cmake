@@ -133,53 +133,53 @@ set(MODULE_IMPORT_FUNCS
 	sce_paf_malloc
 	sce_paf_private_strtok
 	sce_paf_strchr
-	ScePafStdc_1B77082E
+	ScePafStdc__ZdlPv
 	sce_paf_strncmp
 	sce_paf_look_ctype_table
-	ScePafStdc_261CAF72
+	GetGlobalHeapAllocator
 	sce_paf_memcpy
 	sce_paf_free
-	ScePafStdc_3CF19248
+	_ZnajPN3paf6memory13HeapAllocatorE
 	sce_paf_snprintf
 	sce_paf_atoi
-	ScePafStdc_5C468294
+	ScePafStdc__ZdaPv
 	sce_paf_memcmp
 	sce_paf_strncasecmp
 	sce_paf_wcslen
-	ScePafStdc_C95732BB
+	ScePafStdc___aeabi_atexit
 	ScePafStdc_D608246A
-	ScePafStdc_D8CC1AFE
+	ScePafStdc__Znaj
 	sce_paf_memset
 	sce_paf_strncpy
-	ScePafStdc_F36BABE3
+	ScePafStdc___cxa_finalize
 	sce_paf_strlen
-	ScePafStdc_FC5CD359
-	ScePafMisc_0990CC86
-	ScePafMisc_220C5418
-	ScePafMisc_2DBDFC13
+	ScePafStdc__Znwj
+	_ZN3paf12BufferedFileC1Ev
+	_ZN3paf12MallocBuffer8AllocateEj
+	_ZN3paf8datetime8DateTimeD1Ev
 	ScePafMisc_49706ED5
-	ScePafMisc_4B90AA0D
+	_ZN3paf6Module12SetInterfaceEiPv
 	ScePafMisc_7709D1B2
-	ScePafMisc_7C86911E
-	ScePafMisc_8523A173
+	_ZN3paf6ModuleD1Ev
+	_ZN3paf8datetime8DateTimeC1Ettttttj
 	_ZN3paf6memory13HeapAllocator14sce_paf_mallocEj
-	ScePafMisc_93900EA9
+	_ZN3paf9LocalFile7GetstatEPKcPNS_13LocalFileStatE
 	ScePafMisc_A7C6AF5C
 	ScePafMisc_AD3D3047
-	ScePafMisc_B3B5DF38
+	_ZN3paf6ModuleC1EPKcS2_iPKNS0_11ExtraOptionE
 	ScePafMisc_B45A7521
 	ScePafMisc_C3E27C0A
 	_ZN3paf6memory13HeapAllocator12sce_paf_freeEPv
 	ScePafMisc_DCBA2BD4
-	ScePafMisc_EBEC6951
-	ScePafCommon_06C015C6
-	ScePafCommon_23A39B05
+	_ZN3paf9LocalFile6ExistsEPKc
+	_ZN3paf6common11Utf16ToUtf8ERKNS_12basic_stringIwNS_11char_traitsIwEENS_9allocatorIwEEEEPNS1_IcNS2_IcEENS4_IcEEEE
+	_ZN3paf6common11Utf8ToUtf16ERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPNS1_IwNS2_IwEENS4_IwEEEEi
 	__stack_chk_fail
 	__sce_aeabi_idiv0
 	__sce_aeabi_ldiv0
 )
 set(MODULE_IMPORT_VARS
-	ScePafStdc_610F2F91
-	ScePafStdc_B4A712A7
+	_ZN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE12empty_stringE
+	_ZN3paf12basic_stringIwNS_11char_traitsIwEENS_9allocatorIwEEE12empty_stringE
 	__stack_chk_guard
 )

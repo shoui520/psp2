@@ -636,7 +636,7 @@ static inline int npBasicCreateIpmiWrapperClient(IpmiWrapper::Client::Config *co
 	g_state.ipcBuffer = (int)sceClibMspaceMalloc((void *)g_state.mspace, SceIpmi_006EFA9D(config));
 	result = NP_BASIC_ERROR_OUT_OF_MEMORY;
 	if (g_state.ipcBuffer != 0) {
-		result = SceIpmi_22625598((IpmiWrapper::Client **)&g_state.client, config, (void *)g_state.ipcBuffer);
+		result = _ZN11IpmiWrapper6Client6createEPPS0_PKNS0_6ConfigEPv((IpmiWrapper::Client **)&g_state.client, config, (void *)g_state.ipcBuffer);
 		sceClibMspaceFree((void *)g_state.mspace, (void *)g_state.ipcBuffer);
 		g_state.ipcBuffer = 0;
 	}
@@ -664,7 +664,7 @@ int sceNpBasicInit(void)
 		if (result >= 0) {
 			result = npBasicCreateIpmiWrapperClient(&config);
 			if (result >= 0) {
-				result = SceIpmi_B56BAC7F((IpmiWrapper::Client *)g_state.client);
+				result = _ZN11IpmiWrapper6Client7connectEv((IpmiWrapper::Client *)g_state.client);
 				client = g_state.client;
 				if (result >= 0) {
 					if (SceIpmi_9EE9496B(g_state.client) != NULL) {
@@ -681,10 +681,10 @@ int sceNpBasicInit(void)
 					} else {
 						result = NP_BASIC_ERROR_UNKNOWN;
 					}
-					SceIpmi_B943F5D9((IpmiWrapper::Client *)g_state.client);
+					_ZN11IpmiWrapper6Client10disconnectEv((IpmiWrapper::Client *)g_state.client);
 					client = g_state.client;
 				}
-				if (SceIpmi_D73C03D2((IpmiWrapper::Client *)client) >= 0) {
+				if (_ZN11IpmiWrapper6Client7destroyEv((IpmiWrapper::Client *)client) >= 0) {
 					g_state.client = 0;
 					sceClibMspaceFree((void *)g_state.mspace, (void *)g_state.ipcBuffer);
 				}
@@ -737,9 +737,9 @@ int sceNpBasicTerm(void)
 	result = npBasicStateDeleteMutex(&g_state);
 	if (result >= 0) {
 		if (SceIpmi_9EE9496B(g_state.client) != NULL) {
-			result = SceIpmi_B943F5D9((IpmiWrapper::Client *)g_state.client);
+			result = _ZN11IpmiWrapper6Client10disconnectEv((IpmiWrapper::Client *)g_state.client);
 			if (result >= 0) {
-				result = SceIpmi_D73C03D2((IpmiWrapper::Client *)g_state.client);
+				result = _ZN11IpmiWrapper6Client7destroyEv((IpmiWrapper::Client *)g_state.client);
 				if (result >= 0) {
 					g_state.client = 0;
 					sceClibMspaceFree((void *)g_state.mspace,
@@ -784,9 +784,9 @@ int sceNpBasicTerm(void)
 		result = npBasicStateDeleteMutex(&g_state);
 		if (result >= 0) {
 			if (SceIpmi_9EE9496B(g_state.client) != NULL) {
-				result = SceIpmi_B943F5D9((IpmiWrapper::Client *)g_state.client);
+				result = _ZN11IpmiWrapper6Client10disconnectEv((IpmiWrapper::Client *)g_state.client);
 				if (result >= 0) {
-					result = SceIpmi_D73C03D2((IpmiWrapper::Client *)g_state.client);
+					result = _ZN11IpmiWrapper6Client7destroyEv((IpmiWrapper::Client *)g_state.client);
 					if (result >= 0) {
 						g_state.client = 0;
 						sceClibMspaceFree((void *)g_state.mspace, (void *)g_state.ipcBuffer);
@@ -999,7 +999,7 @@ int SceNpBasic_999CC1E9(const int *mode)
 		if (result >= 0) {
 			result = npBasicCreateIpmiWrapperClient(&config);
 			if (result >= 0) {
-				result = SceIpmi_B56BAC7F((IpmiWrapper::Client *)g_state.client);
+				result = _ZN11IpmiWrapper6Client7connectEv((IpmiWrapper::Client *)g_state.client);
 				client = g_state.client;
 				if (result >= 0) {
 					if (SceIpmi_9EE9496B(g_state.client) != NULL) {
@@ -1012,10 +1012,10 @@ int SceNpBasic_999CC1E9(const int *mode)
 					} else {
 						result = NP_BASIC_ERROR_UNKNOWN;
 					}
-					SceIpmi_B943F5D9((IpmiWrapper::Client *)g_state.client);
+					_ZN11IpmiWrapper6Client10disconnectEv((IpmiWrapper::Client *)g_state.client);
 					client = g_state.client;
 				}
-				if (SceIpmi_D73C03D2((IpmiWrapper::Client *)client) >= 0) {
+				if (_ZN11IpmiWrapper6Client7destroyEv((IpmiWrapper::Client *)client) >= 0) {
 					g_state.client = 0;
 					sceClibMspaceFree((void *)g_state.mspace, (void *)g_state.ipcBuffer);
 				}

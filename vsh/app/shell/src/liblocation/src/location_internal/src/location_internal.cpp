@@ -66,7 +66,7 @@ extern "C" SceInt32 SceLibLocationInternal_29267421(SceLocationHandle handle, Sc
 }
 
 /* the system's allocator, here and in SceLibLocation */
-extern "C" SceInt32 SceLibLocationInternal_EEF11F68(const LocationAllocator *allocator)
+extern "C" SceInt32 sceLocationSetHeapAllocator(const LocationAllocator *allocator)
 {
 	int ret;
 
@@ -77,7 +77,7 @@ extern "C" SceInt32 SceLibLocationInternal_EEF11F68(const LocationAllocator *all
 }
 
 /* what the confirmation dialog of the system's request shows */
-extern "C" SceInt32 SceLibLocationInternal_209228A3(SceLocationHandle handle,
+extern "C" SceInt32 sceLocationConfirmSetMessage(SceLocationHandle handle,
 						    const SceWChar16 *firstText,
 						    const SceWChar16 *secondText, SceUInt32 arg)
 {

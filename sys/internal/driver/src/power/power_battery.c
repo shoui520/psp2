@@ -309,7 +309,7 @@ int scePowerBatteryUpdateInfo(void)
 	return 0;
 }
 
-int ScePowerForDriver_166922EC(void)
+int scePowerBatteryForbidCharging(void)
 {
 	SceKernelIntrStatus intrState;
 
@@ -328,7 +328,7 @@ int ScePowerForDriver_166922EC(void)
 	return 0;
 }
 
-int ScePowerForDriver_DD3D4DAC(void)
+int scePowerBatteryPermitCharging(void)
 {
 	SceKernelIntrStatus intrState;
 
@@ -347,7 +347,7 @@ int ScePowerForDriver_DD3D4DAC(void)
 	return 0;
 }
 
-int ScePowerForDriver_E4E3C316(uint32_t status)
+int scePowerBatterySetUsbStatus(uint32_t status)
 {
 	volatile struct PowerBatteryState *state = &s_powerBatteryBase.state;
 	SceKernelIntrStatus intrState;
@@ -377,7 +377,7 @@ int ScePowerForDriver_E4E3C316(uint32_t status)
 	return result;
 }
 
-uint32_t ScePowerForDriver_733F973B(void)
+uint32_t scePowerBatteryEnableUsbCharging(void)
 {
 	SceKernelIntrStatus intrState;
 	uint32_t previous;
@@ -397,7 +397,7 @@ uint32_t ScePowerForDriver_733F973B(void)
 	return previous;
 }
 
-int ScePowerForDriver_90285886(void)
+int scePowerBatteryDisableUsbCharging(void)
 {
 	SceKernelIntrStatus intrState;
 
@@ -414,7 +414,7 @@ int ScePowerForDriver_90285886(void)
 	return 0;
 }
 
-int ScePowerForDriver_ACC857A4(void)
+int scePowerBatteryStopUsbCharging(void)
 {
 	volatile struct PowerBatteryState *state = &s_powerBatteryBase.state;
 	SceKernelIntrStatus intrState;
@@ -883,7 +883,7 @@ int scePowerGetCaseTemp(void)
 	return s_powerBatteryBase.state.temperature;
 }
 
-int ScePowerForDriver_0C6973B8(const volatile struct PowerBatteryFakeStatus *status)
+int scePowerSetBatteryFakeStatus(const volatile struct PowerBatteryFakeStatus *status)
 {
 	int remaining;
 	uint32_t size, capacity, full, duration;

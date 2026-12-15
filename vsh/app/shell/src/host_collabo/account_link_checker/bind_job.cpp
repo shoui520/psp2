@@ -496,7 +496,7 @@ static int mtpr3GetNpAccountInfo(Mtpr3HostAccountXmlInfo *outAccount)
 			}
 		}
 
-		int endRet = SceLibMtp_D5FB089F(contextId);
+		int endRet = sceMtpEndGetSystemSetting(contextId);
 		if (endRet != 0) {
 			if (endRet == MTPR3_MTP_ERROR_PROTOCOL_ABORT || err == 0)
 				err = endRet;
@@ -544,7 +544,7 @@ static int mtpr3SetAccountId(const SceUInt8 accountIdBytes[8])
 
 	int err = mtpr3CheckHostNotBusy();
 	if (err == 0) {
-		err = SceLibMtp_CFA3A9DA(3, static_cast<int>(remainingToSend), &contextId);
+		err = SceLibMtp_sceMtpBeginSetSystemSetting(3, static_cast<int>(remainingToSend), &contextId);
 		if (err == 0) {
 			settingOpened = true;
 			err = mtpr3CheckHostNotBusy();

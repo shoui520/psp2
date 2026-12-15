@@ -761,7 +761,7 @@ int32_t ScePafToplevel_1AB2DB65(paf::Plugin *plugin, const paf::IDParam &id, paf
 /* the string of the ID's alias, as Plugin::GetString */
 const wchar_t *ScePafToplevel_D8801CA4(paf::Plugin *plugin, const paf::IDParam &id);
 void ScePafToplevel_4D79D4E2(paf::Plugin *plugin);
-paf::intrusive_ptr<paf::graph::Surface> ScePafToplevel_F13D2937(paf::Plugin *plugin, void *buf,
+paf::intrusive_ptr<paf::graph::Surface> _ZN3paf6Plugin11LoadTextureEPvjjbj(paf::Plugin *plugin, void *buf,
 								uint32_t size, uint32_t type,
 								bool compressed, uint32_t origsize);
 }

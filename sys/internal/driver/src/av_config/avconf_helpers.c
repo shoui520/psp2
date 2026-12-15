@@ -123,10 +123,10 @@ int avConfigSetSuspendInterval(unsigned int interval)
 		dimmingTime = 60000000;
 	}
 	sceKernelPowerTick(0);
-	ScePowerForDriver_6BC26FC7(0, suspendTime);
+	scePowerSetIdleTimer(0, suspendTime);
 	if (SceSblAIMgrForDriver_71608CA3() == 0)
-		ScePowerForDriver_6BC26FC7(1, dimmingTime);
-	ScePowerForDriver_6BC26FC7(2, (SceUInt64)interval * 1000000);
+		scePowerSetIdleTimer(1, dimmingTime);
+	scePowerSetIdleTimer(2, (SceUInt64)interval * 1000000);
 	return 0;
 }
 
@@ -139,7 +139,7 @@ int avConfigSetDimmingInterval(unsigned int interval)
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&avConfigConfiguration.lock);
 	avConfigConfiguration.settings.dimmingInterval = interval;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
-	ScePowerForDriver_6BC26FC7(1, (SceUInt64)interval * 1000000);
+	scePowerSetIdleTimer(1, (SceUInt64)interval * 1000000);
 	return 0;
 }
 
@@ -154,10 +154,10 @@ int avConfigSetDisplayColorSpaceMode(int mode)
 	avConfigConfiguration.settings.colorSpaceMode = mode;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
 	if (mode == 1) {
-		result = SceDisplayForDriver_8D79D187(0, 2);
+		result = sceDisplaySetColorSpaceMode(0, 2);
 		SceCompatForDriver_6EBD9E01(2);
 	} else {
-		result = SceDisplayForDriver_8D79D187(0, 0);
+		result = sceDisplaySetColorSpaceMode(0, 0);
 		SceCompatForDriver_6EBD9E01(0);
 	}
 	return result;

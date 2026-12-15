@@ -342,7 +342,7 @@ int npTrophyIpcCreateHandle(int kind, int *outHandleId)
 	sceClibMemset(&reqParam, 0, sizeof(reqParam));
 	reqParam = kind;
 
-	ret = SceIpmi_367CEF82(g_trophyIpcClient, &reqId, &reqParam, sizeof(reqParam));
+	ret = _ZN11BlockingIpc6Client13createRequestEPiPKvj(g_trophyIpcClient, &reqId, &reqParam, sizeof(reqParam));
 	if (ret < 0) {
 		*outHandleId = -1;
 		return ret;
@@ -358,7 +358,7 @@ int npTrophyIpcDestroyHandle(int handleId)
 	if (ret < 0)
 		return ret;
 
-	ret = SceIpmi_5ECD40E9(g_trophyIpcClient, handleId);
+	ret = _ZN11BlockingIpc6Client14destroyRequestEi(g_trophyIpcClient, handleId);
 	if (ret < 0) {
 		switch (ret) {
 		case BLOCKING_IPC_ERROR_REQUEST_NOT_FOUND:
@@ -379,7 +379,7 @@ int npTrophyIpcAbortHandle(int handleId)
 	if (ret < 0)
 		return ret;
 
-	ret = SceIpmi_48E072C8(g_trophyIpcClient, handleId);
+	ret = _ZN11BlockingIpc6Client12abortRequestEi(g_trophyIpcClient, handleId);
 	if (ret == BLOCKING_IPC_ERROR_REQUEST_NOT_FOUND)
 		return NP_TROPHY_ERR_INVALID_HANDLE;
 	return ret;
@@ -424,12 +424,12 @@ static int npTrophyIpcConnect(void)
 	if (mem == NULL) {
 		ret = NP_TROPHY_ERR_OUT_OF_MEMORY;
 	} else {
-		ret = SceIpmi_BC3A3031(&client, &cfg, mem);
+		ret = _ZN11BlockingIpc6Client6createEPPS0_PKNS0_6ConfigEPv(&client, &cfg, mem);
 		if (ret < 0) {
 			npTrophyHeapFree(mem);
 			return ret;
 		}
-		int connRet = SceIpmi_2C6DB642(client);
+		int connRet = _ZN11BlockingIpc6Client7connectEv(client);
 		if (connRet >= 0) {
 			g_trophyIpcClient = client;
 			return connRet;
@@ -438,7 +438,7 @@ static int npTrophyIpcConnect(void)
 	}
 
 	if (client != NULL) {
-		SceIpmi_A20BB95B(client);
+		_ZN11BlockingIpc6Client7destroyEv(client);
 		npTrophyHeapFree(mem);
 	}
 	return ret;
@@ -457,13 +457,13 @@ int npTrophyIpcTerm(void)
 	if (g_trophyIpcClient == NULL)
 		return NP_TROPHY_ERR_NOT_INIT;
 
-	int ret = SceIpmi_3554D4B0(g_trophyIpcClient);
+	int ret = _ZN11BlockingIpc6Client10disconnectEv(g_trophyIpcClient);
 	if (ret == IPMI_ERR_SESSION_BUSY)
 		return NP_TROPHY_ERR_BUSY;
 	if (ret < 0)
 		return ret;
 
-	SceIpmi_A20BB95B(g_trophyIpcClient);
+	_ZN11BlockingIpc6Client7destroyEv(g_trophyIpcClient);
 	npTrophyHeapFree(g_trophyIpcClient);
 	g_trophyIpcClient = NULL;
 	return 0;
@@ -480,7 +480,7 @@ int AsyncOp::end(int handleId, int *progressOut)
 {
 	(void)handleId;
 	if (requestId != -1) {
-		int ret = SceIpmi_8A0BAC4E(g_trophyIpcClient, requestId);
+		int ret = _ZN11BlockingIpc6Client14endBlockingIpcEi(g_trophyIpcClient, requestId);
 		if (ret < 0)
 			return ret;
 		if (progressOut != NULL)
@@ -494,7 +494,7 @@ int AsyncOp::end(int handleId, int *progressOut)
 AsyncOp::~AsyncOp()
 {
 	if (requestId != -1) {
-		if (SceIpmi_8A0BAC4E(g_trophyIpcClient, requestId) >= 0)
+		if (_ZN11BlockingIpc6Client14endBlockingIpcEi(g_trophyIpcClient, requestId) >= 0)
 			requestId = -1;
 	}
 }
@@ -538,7 +538,7 @@ int AsyncOp::wait(int handleId, int *progressOut)
 
 	ret = SceIpmi_7E079E19(g_trophyIpcClient, &ipcHandle, NULL);
 	if (ret == BLOCKING_IPC_ERROR_TIMEOUT) {
-		SceIpmi_48E072C8(g_trophyIpcClient, handleId);
+		_ZN11BlockingIpc6Client12abortRequestEi(g_trophyIpcClient, handleId);
 		return NP_TROPHY_ERR_UNKNOWN;
 	}
 	return (ret >= 0) ? 0 : ret;

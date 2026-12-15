@@ -143,7 +143,7 @@ inline __attribute__((noinline)) void InitBicubicTable(common::SharedPtr<arl::Te
 	float last = (float)(size - 1);
 
 	if (half) {
-		ScePafGraphics_C4BD3558(texture.get(), size, 1, ImageMode_WZYX16FP, 0,
+		_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(texture.get(), size, 1, ImageMode_WZYX16FP, 0,
 					arl::SurfaceFlags());
 
 		Half *texels = new Half[size * 4];
@@ -165,14 +165,14 @@ inline __attribute__((noinline)) void InitBicubicTable(common::SharedPtr<arl::Te
 			texel += 4;
 			x += step;
 		}
-		ScePafGraphics_309D2902(texture.get(), 0, size, 1, ImageMode_WZYX16FP, 0, texels);
+		_ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(texture.get(), 0, size, 1, ImageMode_WZYX16FP, 0, texels);
 		texture->setMagFilter(SCE_GXM_TEXTURE_FILTER_LINEAR);
 		texture->setMinFilter(SCE_GXM_TEXTURE_FILTER_LINEAR, false);
 		texture->setWrapS(arl::TEXTURE_WRAP_REPEAT);
 		texture->setWrapT(arl::TEXTURE_WRAP_REPEAT);
 		delete[] texels;
 	} else {
-		ScePafGraphics_C4BD3558(texture.get(), size, 1, ImageMode_RGBA8888, 0,
+		_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(texture.get(), size, 1, ImageMode_RGBA8888, 0,
 					arl::SurfaceFlags());
 
 		uint8_t *texels = new uint8_t[size * 4];
@@ -207,7 +207,7 @@ inline __attribute__((noinline)) void InitBicubicTable(common::SharedPtr<arl::Te
 			texel += 4;
 			x += step;
 		}
-		ScePafGraphics_309D2902(texture.get(), 0, size, 1, ImageMode_RGBA8888, 0, texels);
+		_ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(texture.get(), 0, size, 1, ImageMode_RGBA8888, 0, texels);
 		texture->setMagFilter(SCE_GXM_TEXTURE_FILTER_LINEAR);
 		texture->setMinFilter(SCE_GXM_TEXTURE_FILTER_LINEAR, false);
 		texture->setWrapS(arl::TEXTURE_WRAP_REPEAT);

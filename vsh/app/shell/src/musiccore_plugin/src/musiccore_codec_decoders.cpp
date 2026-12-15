@@ -19,7 +19,7 @@ void *sce_paf_memcpy(void *dst, const void *src, SceSize size);
 void *sce_paf_memmove(void *dst, const void *src, SceSize size);
 int sceKernelDeleteMutex(SceUID mutexId);
 int sceKernelUnlockMutex(SceUID mutexId, int unlockCount);
-void *ScePafStdc_3CF19248(SceSize size, void *heap);
+void *_ZnajPN3paf6memory13HeapAllocatorE(SceSize size, void *heap);
 int SceAudiocodec_E2AF3A54(void *ctrl, int codecType);
 int SceAudiocodec_1F9A3722(void *ctrl, int codecType);
 int SceAudiocodec_E827E04F(void *ctrl, int codecType);
@@ -1045,7 +1045,7 @@ BufRefPipe::BufRefPipe(int slotCount, PipeProducerControl *producer, PipeConsume
     , m_playPositionMs(-1)
     , m_lock("SceShellMusicCoreBufRefPipe")
 {
-    m_slots = (MediaFrameBuffer *)ScePafStdc_3CF19248(sizeof(MediaFrameBuffer) * (SceSize)slotCount,
+    m_slots = (MediaFrameBuffer *)_ZnajPN3paf6memory13HeapAllocatorE(sizeof(MediaFrameBuffer) * (SceSize)slotCount,
                                                       getLocalHeap());
     if (m_slots == NULL)
         return;

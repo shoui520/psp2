@@ -124,7 +124,7 @@ int mlndl_15B43EC9(int *outStatus)
 	return err;
 }
 
-int mlndl_C0F382A6(int32_t *outMaxConsole, int32_t *outCurrentConsole, const char *token)
+int sceMlnDrmExecActivation(int32_t *outMaxConsole, int32_t *outCurrentConsole, const char *token)
 {
 	MlndlSession *session = NULL;
 	MlndlStatusInfo statusInfo;
@@ -157,12 +157,12 @@ int mlndl_C0F382A6(int32_t *outMaxConsole, int32_t *outCurrentConsole, const cha
 	mlndlMarlinTerm();
 #ifdef MLNDL_VSH
 	if (err == (int)0x80104207)
-		ScePafMisc_DFF0CA06("tm0:nphome");
+		_ZN3paf3Dir15RemoveRecursiveEPKc("tm0:nphome");
 #endif
 	return err;
 }
 
-int mlndl_6731EACF(int32_t *outMaxConsole, int32_t *outCurrentConsole, const char *token)
+int sceMlnDrmExecDeactivation(int32_t *outMaxConsole, int32_t *outCurrentConsole, const char *token)
 {
 	MlndlSession *session = NULL;
 	MlndlStatusInfo statusInfo;

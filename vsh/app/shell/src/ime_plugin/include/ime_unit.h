@@ -17,13 +17,13 @@
 #include <libime/libime_api.h>
 
 extern "C" {
-void *ScePafStdc_3CF19248(size_t size, paf::memory::HeapAllocator *heap);
+void *_ZnajPN3paf6memory13HeapAllocatorE(size_t size, paf::memory::HeapAllocator *heap);
 }
 
 template <typename T>
 static inline T *ImeAllocPodArray(size_t count, paf::memory::HeapAllocator *heap)
 {
-	return static_cast<T *>(ScePafStdc_3CF19248(sizeof(T) * count, heap));
+	return static_cast<T *>(_ZnajPN3paf6memory13HeapAllocatorE(sizeof(T) * count, heap));
 }
 
 static inline void ImeFailAbort(void)

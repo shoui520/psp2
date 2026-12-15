@@ -41,8 +41,8 @@ struct IniAllocatorRef {
 /* placement new, which the library defines itself */
 void *operator new(size_t size, void *place);
 
-extern "C" void *ScePafStdc_FC5CD359(SceSize size);	/* allocate */
-extern "C" void ScePafStdc_1B77082E(void *ptr);		/* free */
+extern "C" void *ScePafStdc__Znwj(SceSize size);	/* allocate */
+extern "C" void ScePafStdc__ZdlPv(void *ptr);		/* free */
 
 extern int g_poolsCreated;	/* 0x81005010 */
 extern int g_poolsDestroyed;	/* 0x81005014 */

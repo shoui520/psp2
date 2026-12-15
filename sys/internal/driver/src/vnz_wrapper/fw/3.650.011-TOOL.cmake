@@ -211,9 +211,9 @@ set(MODULE_IMPORT_FUNCS
 	ScePervasiveForDriver_E2D8F6C3
 	ScePervasiveForDriver_EBE9C84E
 	ScePervasiveForDriver_FB01A2DD
-	ScePowerForDriver_621BD8FD
-	ScePowerForDriver_64641E6A
-	ScePowerForDriver_E5573571
+	scePowerSetVeneziaClockFrequency
+	scePowerGetVeneziaClockFrequency
+	scePowerSetVipClockFrequency
 	SceSysrootForDriver_483EF108
 	SceSysrootForDriver_49843C16
 	sceKernelApiDeclareTypeUInt32

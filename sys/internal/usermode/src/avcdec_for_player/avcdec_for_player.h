@@ -93,23 +93,23 @@ int formatString(char *destination, SceSize size, const char *format, ...);
 /* SceThreadmgrCoredumpTime's sceKernelExitThread */
 int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);
 
-int SceAvcdecForPlayer_3C1FFE1F(SceUInt32 codecType, const SceAvcdecQueryDecoderInfo *pQuery,
+int sceAvcdecForPlayerQueryDecoderMemSize(SceUInt32 codecType, const SceAvcdecQueryDecoderInfo *pQuery,
 				SceAvcdecDecoderInfo *pDecoderInfo);
-int SceAvcdecForPlayer_DD3E7360(SceUInt32 codecType, const SceAvcdecQueryDecoderInfo *pQuery,
+int sceAvcdecForPlayerQueryDecoderMemSizeNongameapp(SceUInt32 codecType, const SceAvcdecQueryDecoderInfo *pQuery,
 				SceAvcdecDecoderInfo *pDecoderInfo);
-int SceAvcdecForPlayer_B2EBD4EE(SceUInt32 codecType, SceAvcdecPlayer *player,
+int sceAvcdecForPlayerCreateDecoder(SceUInt32 codecType, SceAvcdecPlayer *player,
 				const SceAvcdecQueryDecoderInfo *pDecoderInfo);
-int SceAvcdecForPlayer_C2569BD6(SceUInt32 codecType, SceAvcdecPlayer *player,
+int sceAvcdecForPlayerCreateDecoderNongameapp(SceUInt32 codecType, SceAvcdecPlayer *player,
 				const SceAvcdecQueryDecoderInfo *pDecoderInfo);
-int SceAvcdecForPlayer_58335367(SceAvcdecPlayer *player);
-int SceAvcdecForPlayer_291780A0(SceAvcdecPlayer *player, const VeneziaVipVideoInput *pAu);
-int SceAvcdecForPlayer_EB436C3B(SceAvcdecPlayer *player, const SceAvcdecAu *pAu);
-int SceAvcdecForPlayer_44C56742(SceAvcdecPlayer *player, SceAvcdecArrayPicture *pArrayPicture,
+int sceAvcdecForPlayerDeleteDecoder(SceAvcdecPlayer *player);
+int sceAvcdecForPlayerDecodeAuNalAu(SceAvcdecPlayer *player, const VeneziaVipVideoInput *pAu);
+int sceAvcdecForPlayerDecodeAu(SceAvcdecPlayer *player, const SceAvcdecAu *pAu);
+int sceAvcdecForPlayerGetPicture(SceAvcdecPlayer *player, SceAvcdecArrayPicture *pArrayPicture,
 				SceUInt32 *pState, SceAvcdecPlayerPictureInfo *pInfo);
-int SceAvcdecForPlayer_32A8BBA9(SceAvcdecPlayer *player);
-int SceAvcdecForPlayer_7A3AB6D6(SceAvcdecPlayer *player);
-int SceAvcdecForPlayer_8D489544(SceAvcdecPlayer *player);
-int SceAvcdecForPlayer_4904E8C9(SceAvcdecPlayer *player);
-int SceAvcdecForPlayer_B6BAAF04(SceAvcdecPlayer *player);
+int sceAvcdecForPlayerCancelDecodeAuNalAu(SceAvcdecPlayer *player);
+int sceAvcdecForPlayerCancelDecodeAu(SceAvcdecPlayer *player);
+int sceAvcdecForPlayerCancelGetPicture(SceAvcdecPlayer *player);
+int sceAvcdecForPlayerDecodeStop(SceAvcdecPlayer *player);
+int sceAvcdecForPlayerDecodeFlush(SceAvcdecPlayer *player);
 
 #endif

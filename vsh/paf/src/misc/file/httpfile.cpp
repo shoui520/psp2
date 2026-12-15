@@ -270,14 +270,14 @@ int32_t HttpFile::CreateReader(const OpenArg *arg, HttpFileReader **out_reader)
 	int32_t count = arg->header.size();
 
 	for (int32_t i = 0; i < count; i++)
-		ScePafMisc_DB5A6E15(&header, arg->header[i].c_str(), arg->header[i].size());
-	if (ScePafMisc_82171187(&header, HttpFileReader::header_user_agent, 0) == NULL &&
+		_ZN3paf14HttpHeaderList12ParseRawLineEPKcj(&header, arg->header[i].c_str(), arg->header[i].size());
+	if (_ZNK3paf14HttpHeaderList8GetValueEPKci(&header, HttpFileReader::header_user_agent, 0) == NULL &&
 	    arg->user_agent.size() != 0)
-		ScePafMisc_1156F852(&header, HttpFileReader::header_user_agent,
+		_ZN3paf14HttpHeaderList9AddHeaderEPKcS2_b(&header, HttpFileReader::header_user_agent,
 				    arg->user_agent.c_str(), true);
-	if (ScePafMisc_82171187(&header, HttpFileReader::header_referer, 0) == NULL &&
+	if (_ZNK3paf14HttpHeaderList8GetValueEPKci(&header, HttpFileReader::header_referer, 0) == NULL &&
 	    arg->referer.size() != 0)
-		ScePafMisc_1156F852(&header, HttpFileReader::header_referer,
+		_ZN3paf14HttpHeaderList9AddHeaderEPKcS2_b(&header, HttpFileReader::header_referer,
 				    arg->referer.c_str(), true);
 
 	HttpFileReaderParam param;
@@ -341,11 +341,11 @@ int32_t HttpFile::CreateReader(const OpenArg *arg)
 	HttpHeader *header = &m_reader_param->header;
 
 	for (int32_t i = 0; i < count; i++)
-		ScePafMisc_DB5A6E15(header, arg->header[i].c_str(), arg->header[i].size());
-	if (ScePafMisc_82171187(header, HttpFileReader::header_user_agent, 0) == NULL && arg->user_agent.size() != 0)
-		ScePafMisc_1156F852(header, HttpFileReader::header_user_agent, arg->user_agent.c_str(), true);
-	if (ScePafMisc_82171187(header, HttpFileReader::header_referer, 0) == NULL && arg->referer.size() != 0)
-		ScePafMisc_1156F852(header, HttpFileReader::header_referer, arg->referer.c_str(), true);
+		_ZN3paf14HttpHeaderList12ParseRawLineEPKcj(header, arg->header[i].c_str(), arg->header[i].size());
+	if (_ZNK3paf14HttpHeaderList8GetValueEPKci(header, HttpFileReader::header_user_agent, 0) == NULL && arg->user_agent.size() != 0)
+		_ZN3paf14HttpHeaderList9AddHeaderEPKcS2_b(header, HttpFileReader::header_user_agent, arg->user_agent.c_str(), true);
+	if (_ZNK3paf14HttpHeaderList8GetValueEPKci(header, HttpFileReader::header_referer, 0) == NULL && arg->referer.size() != 0)
+		_ZN3paf14HttpHeaderList9AddHeaderEPKcS2_b(header, HttpFileReader::header_referer, arg->referer.c_str(), true);
 	m_reader_param->scheme = arg->scheme;
 	m_reader_param->host = arg->host;
 	m_reader_param->port = arg->port;
@@ -802,7 +802,7 @@ int32_t HttpFile::GetResponseHeader(const char *name, string &value) const
 	} else if (m_io_thread != NULL) {
 		ret = SCE_PAF_ERROR_FILE_BUSY;
 	} else {
-		value = ScePafMisc_82171187(m_http_reader->GetResponseHeaders(), name, 0);
+		value = _ZNK3paf14HttpHeaderList8GetValueEPKci(m_http_reader->GetResponseHeaders(), name, 0);
 		ret = SCE_PAF_OK;
 	}
 	m_lock_mutex.Unlock();
@@ -982,7 +982,7 @@ HttpFile::~HttpFile()
 }
 
 /* The opener the file system calls for http: paths; userdata says whether it may. */
-common::SharedPtr<HttpFile> ScePafMisc_BE023998(const char *path, uint32_t flag, uint32_t mode,
+common::SharedPtr<HttpFile> _ZN3paf8HttpFile7OpenUrlEPKcjjPiPb(const char *path, uint32_t flag, uint32_t mode,
 						 int32_t *error, const void *userdata)
 {
 	if (userdata == NULL || *(const bool *)userdata)
@@ -1086,13 +1086,13 @@ int32_t ScePafMisc_ED1839C2(HttpFile::OpenArg *self, int32_t value,
 	return SCE_PAF_OK;
 }
 
-bool ScePafMisc_37897945(const HttpHeaderCompare *self, const string &left, const string &right)
+bool _ZN3paf14HttpHeaderList4LessclERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES9_(const HttpHeaderCompare *self, const string &left, const string &right)
 {
 	return sce_paf_strcasecmp(left.c_str(), right.c_str()) > 0;
 }
 
 /* Adds value to name's values; replace drops the ones it had. */
-void ScePafMisc_1156F852(HttpHeader *self, const char *name, const char *value, bool replace)
+void _ZN3paf14HttpHeaderList9AddHeaderEPKcS2_b(HttpHeader *self, const char *name, const char *value, bool replace)
 {
 	HttpHeader::iterator it = self->find(string(name));
 
@@ -1106,7 +1106,7 @@ void ScePafMisc_1156F852(HttpHeader *self, const char *name, const char *value, 
 	}
 }
 
-int32_t ScePafMisc_E21E796D(HttpHeader *self, const char *name)
+int32_t _ZN3paf14HttpHeaderList12RemoveHeaderEPKc(HttpHeader *self, const char *name)
 {
 	HttpHeader::iterator it = self->find(string(name));
 
@@ -1116,12 +1116,12 @@ int32_t ScePafMisc_E21E796D(HttpHeader *self, const char *name)
 	return 1;
 }
 
-void ScePafMisc_F39DF886(HttpHeader *self)
+void _ZN3paf14HttpHeaderList5ClearEv(HttpHeader *self)
 {
 	self->_Tidy();
 }
 
-const char *ScePafMisc_82171187(const HttpHeader *self, const char *name, int32_t index)
+const char *_ZNK3paf14HttpHeaderList8GetValueEPKci(const HttpHeader *self, const char *name, int32_t index)
 {
 	HttpHeader::iterator it = const_cast<HttpHeader *>(self)->find(string(name));
 
@@ -1131,7 +1131,7 @@ const char *ScePafMisc_82171187(const HttpHeader *self, const char *name, int32_
 }
 
 /* Calls callback with each name and value until it returns other than 0. */
-int32_t ScePafMisc_5D64A09C(const HttpHeader *self, HttpHeaderCallback callback, void *userdata)
+int32_t _ZNK3paf14HttpHeaderList11EnumHeadersEPFiPKcS2_PvES3_(const HttpHeader *self, HttpHeaderCallback callback, void *userdata)
 {
 	if (callback == NULL)
 		return SCE_PAF_ERROR_FILE_INVALID_ARGUMENT;
@@ -1161,14 +1161,14 @@ struct HttpHeaderString {
 static int32_t HttpHeaderToStringCallback(const char *name, const char *value, void *userdata);
 
 /* The headers as "name: value\r\n" lines; size gives the room and gets the length. */
-bool ScePafMisc_4EAE8284(const HttpHeader *self, char *buf, size_t *size)
+bool _ZNK3paf14HttpHeaderList10GetHeadersEPcPj(const HttpHeader *self, char *buf, size_t *size)
 {
 	if (buf == NULL || size == NULL || *size == 0)
 		return false;
 
 	HttpHeaderString string = { buf, *size - 1, 0 };
 
-	if (ScePafMisc_5D64A09C(self, HttpHeaderToStringCallback, &string) != 0)
+	if (_ZNK3paf14HttpHeaderList11EnumHeadersEPFiPKcS2_PvES3_(self, HttpHeaderToStringCallback, &string) != 0)
 		return false;
 	buf[string.len] = '\0';
 	*size = string.len + 1;
@@ -1176,7 +1176,7 @@ bool ScePafMisc_4EAE8284(const HttpHeader *self, char *buf, size_t *size)
 }
 
 /* One "name: value" line; 1 when it is one. */
-int32_t ScePafMisc_DB5A6E15(HttpHeader *self, const char *line, size_t len)
+int32_t _ZN3paf14HttpHeaderList12ParseRawLineEPKcj(HttpHeader *self, const char *line, size_t len)
 {
 	if (line == NULL || len < 2)
 		return 0;
@@ -1212,14 +1212,14 @@ int32_t ScePafMisc_DB5A6E15(HttpHeader *self, const char *line, size_t len)
 }
 
 /* A block of header lines, a line folded where the next starts with a blank; the lines it could not read. */
-int32_t ScePafMisc_DBF32F34(HttpHeader *self, const char *header, size_t len)
+int32_t _ZN3paf14HttpHeaderList12ParseRawDataEPKcj(HttpHeader *self, const char *header, size_t len)
 {
 	size_t pos = 0;
 	size_t start = 0;
 	int32_t errors = 0;
 	bool terminated = false;
 
-	ScePafMisc_F39DF886(self);
+	_ZN3paf14HttpHeaderList5ClearEv(self);
 	if (header == NULL)
 		return 0;
 	if (len > 1) {
@@ -1230,7 +1230,7 @@ int32_t ScePafMisc_DBF32F34(HttpHeader *self, const char *header, size_t len)
 					pos += 3;
 				} else {
 					if (start < pos &&
-					    ScePafMisc_DB5A6E15(self, header + start, pos - start))
+					    _ZN3paf14HttpHeaderList12ParseRawLineEPKcj(self, header + start, pos - start))
 						errors++;
 					pos += 2;
 					start = pos;
@@ -1241,7 +1241,7 @@ int32_t ScePafMisc_DBF32F34(HttpHeader *self, const char *header, size_t len)
 			}
 		} while (pos + 1 < len);
 	}
-	if (!terminated && start < len && ScePafMisc_DB5A6E15(self, header + start, len - start))
+	if (!terminated && start < len && _ZN3paf14HttpHeaderList12ParseRawLineEPKcj(self, header + start, len - start))
 		errors++;
 	return errors;
 }
@@ -1255,7 +1255,7 @@ paf::HttpResponse::HttpResponse()
 }
 
 /* Reads a status line, "HTTP/<major>.<minor> <code><phrase>". */
-bool ScePafMisc_EA63635D(HttpResponse *self, const char *line, size_t len)
+bool _ZN3paf14HttpStatusLine12ParseRawLineEPKcj(HttpResponse *self, const char *line, size_t len)
 {
 	self->valid = false;
 	self->phrase.assign(NULL, 0);
@@ -1330,7 +1330,7 @@ paf::HttpResponse::HttpResponse(const char *line, size_t len)
 	minor = 0;
 	major = 0;
 	code = 0;
-	valid = ScePafMisc_EA63635D(this, line, len);
+	valid = _ZN3paf14HttpStatusLine12ParseRawLineEPKcj(this, line, len);
 }
 
 paf::HttpResponse::~HttpResponse()

@@ -17,20 +17,20 @@ SceLibMtp:
         - SceLibMtp_06123E14: 0x06123E14
         - SceLibMtp_06714DA7: 0x06714DA7
         - SceLibMtp_0898F989: 0x0898F989
-        - SceLibMtp_08C00AFC: 0x08C00AFC
-        - SceLibMtp_0BC34F1F: 0x0BC34F1F
-        - SceLibMtp_1021F75F: 0x1021F75F
-        - SceLibMtp_123CA37E: 0x123CA37E
+        - sceMtpGetStatus: 0x08C00AFC
+        - sceMtpExecMarlinLicenseCopy: 0x0BC34F1F
+        - sceMtpCancelExecution: 0x1021F75F
+        - sceMtpEndGetNumOfObject: 0x123CA37E
         - sceMtpStart: 0x128D0D05
         - sceMtpBeginNpDrmDeactivate: 0x13FD6153
         - sceMtpBeginSetSystemSetting: 0x231FB847
         - sceMtpCheckContextValid: 0x24130489
-        - SceLibMtp_24369599: 0x24369599
+        - sceMtpExecMarlinDeactivation: 0x24369599
         - sceMtpBeginGetObjectStatus2: 0x2747749A
         - SceLibMtp_27F8701C: 0x27F8701C
         - SceLibMtp_29FAC63B: 0x29FAC63B
         - SceLibMtp_2CA2CD16: 0x2CA2CD16
-        - SceLibMtp_2D3DD76D: 0x2D3DD76D
+        - sceMtpEndNpDrmGetRtc: 0x2D3DD76D
         - sceMtpBeginNpDrmActivate: 0x2DDD1CAB
         - SceLibMtp_2EBE47B8: 0x2EBE47B8
         - sceMtpBeginRpcNetOperationRecv: 0x32985803
@@ -41,21 +41,21 @@ SceLibMtp:
         - sceMtpTerminateExecution: 0x392B8D5E
         - SceLibMtp_39CEBDD1: 0x39CEBDD1
         - SceLibMtp_3AF2F5D8: 0x3AF2F5D8
-        - SceLibMtp_4239328A: 0x4239328A
+        - sceMtpEndGetTotalObjectSize: 0x4239328A
         - sceMtpBeginNpDrmGetLicense: 0x439C5B59
-        - SceLibMtp_462A6667: 0x462A6667
+        - sceMtpEndHandover: 0x462A6667
         - sceMtpBeginGetTotalObjectSize: 0x46CCEAEC
-        - SceLibMtp_48DE8672: 0x48DE8672
-        - SceLibMtp_492421F7: 0x492421F7
+        - sceMtpEndNpDrmActivate: 0x48DE8672
+        - sceMtpReleaseBuffer: 0x492421F7
         - SceLibMtp_4C1B7DBB: 0x4C1B7DBB
         - SceLibMtp_4CAFB048: 0x4CAFB048
         - SceLibMtp_4E2CF833: 0x4E2CF833
-        - SceLibMtp_4F285949: 0x4F285949
+        - sceMtpEndGetObjectMetadata: 0x4F285949
         - SceLibMtp_5120B22A: 0x5120B22A
         - SceLibMtp_520D2696: 0x520D2696
-        - SceLibMtp_542F3064: 0x542F3064
-        - SceLibMtp_549279DC: 0x549279DC
-        - SceLibMtp_54CDF039: 0x54CDF039
+        - sceMtpExecMarlinLicenseCheck: 0x542F3064
+        - sceMtpEndCreateHostDir: 0x549279DC
+        - sceMtpEndHttpGetPropertyWithUrl: 0x54CDF039
         - SceLibMtp_55B66FA0: 0x55B66FA0
         - SceLibMtp_56FA46BB: 0x56FA46BB
         - netMtpAssignHost: 0x5B4AF4B8
@@ -64,21 +64,21 @@ SceLibMtp:
         - SceLibMtp_66B08C7D: 0x66B08C7D
         - SceLibMtp_67DB4C13: 0x67DB4C13
         - sceMtpBeginHttpGetDataWithUrl: 0x6B7800B7
-        - SceLibMtp_6BB1C852: 0x6BB1C852
+        - sceMtpSetResumeFlag: 0x6BB1C852
         - SceLibMtp_6DBD4FF7: 0x6DBD4FF7
         - SceLibMtp_6E2FE43A: 0x6E2FE43A
-        - SceLibMtp_709C09B8: 0x709C09B8
+        - sceMtpEndGetObjectThumbnail: 0x709C09B8
         - SceLibMtp_71197C62: 0x71197C62
         - sceMtpResume: 0x7430E5A5
         - SceLibMtp_768EBC03: 0x768EBC03
-        - SceLibMtp_77793BF2: 0x77793BF2
+        - sceMtpSetResponse: 0x77793BF2
         - sceMtpBeginMoveHostDir: 0x77D6FB78
         - SceLibMtp_79F3EE1B: 0x79F3EE1B
         - sceMtpBeginCreateHostDir: 0x7A16D2CF
-        - SceLibMtp_7A229158: 0x7A229158
+        - sceMtpEndGetObjectStatus: 0x7A229158
         - sceMtpGetBgTaskInfo: 0x7C5DDDD6
         - sceMtpBeginSearchObject: 0x7E078352
-        - SceLibMtp_7FDDA203: 0x7FDDA203
+        - sceMtpEndReadObjectWithOffset: 0x7FDDA203
         - SceLibMtp_81BCF297: 0x81BCF297
         - sceMtpEndResumeImportObject: 0x83242E03
         - sceMtpBeginDeleteHostDir: 0x849AF30D
@@ -88,7 +88,7 @@ SceLibMtp:
         - SceLibMtp_8CD95681: 0x8CD95681
         - SceLibMtp_8E76FE4D: 0x8E76FE4D
         - sceMtpBeginRpcNetOperationSend: 0x8E7F11CB
-        - SceLibMtp_8F3DBF97: 0x8F3DBF97
+        - sceMtpEndExportObject: 0x8F3DBF97
         - SceLibMtp_905BB9E8: 0x905BB9E8
         - SceLibMtp_9144D0B4: 0x9144D0B4
         - SceLibMtp_923FAB90: 0x923FAB90
@@ -102,7 +102,7 @@ SceLibMtp:
         - SceLibMtp_981E220E: 0x981E220E
         - sceMtpBeginCreateHostFile: 0x9D5EC9F2
         - sceMtpBeginImportObject: 0xA19ECC66
-        - SceLibMtp_A55E6AB6: 0xA55E6AB6
+        - sceMtpExecMarlinLicenseMove: 0xA55E6AB6
         - SceLibMtp_A78FEA82: 0xA78FEA82
         - SceLibMtp_A824A205: 0xA824A205
         - sceMtpBeginDeleteObject: 0xAC538B75
@@ -113,36 +113,36 @@ SceLibMtp:
         - sceMtpGetHostInfo: 0xB6B6C7C0
         - SceLibMtp_B7984D4C: 0xB7984D4C
         - SceLibMtp_BB32CD0A: 0xBB32CD0A
-        - SceLibMtp_BBCC3F5B: 0xBBCC3F5B
+        - sceMtpEndSearchObject: 0xBBCC3F5B
         - sceMtpBeginGetObjectMetadata: 0xBD82BC51
         - SceLibMtp_BF311CC8: 0xBF311CC8
         - SceLibMtp_C10B3D7C: 0xC10B3D7C
-        - SceLibMtp_C12DE479: 0xC12DE479
+        - sceMtpExecMarlinActivation: 0xC12DE479
         - SceLibMtp_C5E9C54E: 0xC5E9C54E
         - sceMtpStop: 0xC7AC05E8
         - sceMtpBeginGetNumOfObject: 0xC92F9BD3
         - SceLibMtp_CA704934: 0xCA704934
-        - SceLibMtp_CBE8187A: 0xCBE8187A
+        - sceMtpSleep: 0xCBE8187A
         - sceMtpBeginNpDrmGetRtc: 0xCEAED3C0
         - sceMtpBeginExportObjectWithCheck: 0xCF7D70A6
         - sceMtpEndImportObject: 0xCF92F4CC
-        - SceLibMtp_CFA3A9DA: 0xCFA3A9DA
+        - SceLibMtp_sceMtpBeginSetSystemSetting: 0xCFA3A9DA
         - sceMtpBeginHandover: 0xCFCED21A
         - SceLibMtp_D4A132BD: 0xD4A132BD
         - sceMtpGetCurrentInterface: 0xD4E9D95E
         - sceMtpBeginResumeImportObject: 0xD52DCC7C
-        - SceLibMtp_D5FB089F: 0xD5FB089F
+        - sceMtpEndGetSystemSetting: 0xD5FB089F
         - SceLibMtp_D63692E8: 0xD63692E8
-        - SceLibMtp_D6C90706: 0xD6C90706
+        - sceMtpBeginRpcNetOperation: 0xD6C90706
         - SceLibMtp_D919C89C: 0xD919C89C
-        - SceLibMtp_D9EEE248: 0xD9EEE248
+        - sceMtpEndNpDrmGetLicense: 0xD9EEE248
         - SceLibMtp_DA13726B: 0xDA13726B
         - SceLibMtp_DD5917EF: 0xDD5917EF
         - SceLibMtp_DE41AE27: 0xDE41AE27
         - SceLibMtp_E107F90D: 0xE107F90D
         - sceMtpBeginGetNpAccountInfo: 0xE1B267DC
         - SceLibMtp_E2A9E59C: 0xE2A9E59C
-        - SceLibMtp_E35C1C83: 0xE35C1C83
+        - sceMtpExecMarlinSharedInfoAcq: 0xE35C1C83
         - sceMtpBeginHttpGetPropertyWithUrl: 0xE3727775
         - SceLibMtp_E3EBABB4: 0xE3EBABB4
         - SceLibMtp_E7542628: 0xE7542628
@@ -162,7 +162,7 @@ SceLibMtp:
         - sceMtpPauseExportObject: 0xF4CAB5A5
         - SceLibMtp_F6C15FE8: 0xF6C15FE8
         - SceLibMtp_F82B75F5: 0xF82B75F5
-        - SceLibMtp_F988D2EE: 0xF988D2EE
+        - sceMtpEndDeleteObject: 0xF988D2EE
         - SceLibMtp_FB181427: 0xFB181427
         - SceLibMtp_FC6D4772: 0xFC6D4772
         - sceMtpBeginWriteObjectWithOffset: 0xFFCB2181

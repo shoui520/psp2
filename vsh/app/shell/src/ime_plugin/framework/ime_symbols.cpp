@@ -161,7 +161,7 @@ int ImeSymbols::LoadFromFile()
 	uint32_t dataBytes = (fileSize - 4) & ~7u;
 	uint32_t count = (fileSize - 4) >> 3;
 	ImeSymbolEntry *buf = static_cast<ImeSymbolEntry *>(
-		ScePafStdc_3CF19248(dataBytes, ImeGetHeap()));
+		_ZnajPN3paf6memory13HeapAllocatorE(dataBytes, ImeGetHeap()));
 	if (buf == NULL) {
 		file->Close();
 		return -2146433118;

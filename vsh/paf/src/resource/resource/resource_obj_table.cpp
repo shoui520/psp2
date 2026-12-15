@@ -107,8 +107,8 @@ ReleaseBufferTable(ResourceObj *rscobj, memory::HeapAllocator *heap, void *&buff
  */
 /* two words the module has no use of (ahead of the storage in Sony's data; names after the NIDs) */
 extern "C" {
-uint32_t ScePafResource_31547F6C;
-uint32_t ScePafResource_E4C95CF7;
+uint32_t _ZN3paf11VisualParam25sm_callback_on_clicked_idE;
+uint32_t _ZN3paf11VisualParam30sm_callback_on_clicked_textureE;
 }
 
 SceUID s_sound_storage_uid = -1;
@@ -287,7 +287,7 @@ int32_t ScePafResource_42E4E566(ResourceObj *rscobj, int32_t locale, memory::Hea
  * the entry of this resolution or model where the texture has one. A texture to be made a
  * surface later is left empty.
  */
-int32_t ScePafResource_B72D030D(ResourceObj *rscobj, uint32_t align, memory::HeapAllocator *heap)
+int32_t _ZN3paf8resource11ResourceObj16LoadTextureTableEjPNS_6memory13HeapAllocatorE(ResourceObj *rscobj, uint32_t align, memory::HeapAllocator *heap)
 {
 	int32_t error;
 
@@ -426,14 +426,14 @@ int32_t ScePafResource_B72D030D(ResourceObj *rscobj, uint32_t align, memory::Hea
 }
 
 /* lets the texture table go */
-void ScePafResource_D60FF214(ResourceObj *rscobj, memory::HeapAllocator *heap)
+void _ZN3paf8resource11ResourceObj18UnloadTextureTableEPNS_6memory13HeapAllocatorE(ResourceObj *rscobj, memory::HeapAllocator *heap)
 {
 	ReleaseBufferTable(rscobj, heap, rscobj->m_texture_buffer, rscobj->m_textures,
 			   rscobj->m_num_textures);
 }
 
 /* reads the model table's files into one buffer, on heap, each at a multiple of align */
-int32_t ScePafResource_933C078B(ResourceObj *rscobj, uint32_t align, memory::HeapAllocator *heap)
+int32_t _ZN3paf8resource11ResourceObj14LoadModelTableEjPNS_6memory13HeapAllocatorE(ResourceObj *rscobj, uint32_t align, memory::HeapAllocator *heap)
 {
 	int32_t error;
 
@@ -520,7 +520,7 @@ int32_t ScePafResource_933C078B(ResourceObj *rscobj, uint32_t align, memory::Hea
 }
 
 /* lets the model table go */
-void ScePafResource_C240421A(ResourceObj *rscobj, memory::HeapAllocator *heap)
+void _ZN3paf8resource11ResourceObj16UnloadModelTableEPNS_6memory13HeapAllocatorE(ResourceObj *rscobj, memory::HeapAllocator *heap)
 {
 	ReleaseBufferTable(rscobj, heap, rscobj->m_model_buffer, rscobj->m_models,
 			   rscobj->m_num_models);
@@ -1122,7 +1122,7 @@ int32_t ResourceObj::SetSoundTable(uint32_t align)
 }
 
 /* closes the resource's file */
-int32_t ScePafResource_CEED7338(ResourceObj *rscobj)
+int32_t _ZN3paf8resource11ResourceObj9CloseFileEv(ResourceObj *rscobj)
 {
 	if (rscobj->m_rscfp.get() != NULL)
 		return rscobj->m_rscfp->Close();

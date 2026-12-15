@@ -28,11 +28,11 @@ int PVRSRVOpen(void)
 	if (PVRSRVProcessConnect(OSGetCurrentProcessIDKM(), 0) != PVRSRV_OK) {
 		result = -1;
 	} else {
-		result = ScePowerForDriver_642E0AF2(0);
+		result = scePowerGetGpuClockFrequencyProc(0);
 		if (result != 0)
 			result = 0;
 		else
-			ScePowerForDriver_B104EFE2(0, 111);
+			scePowerSetGpuClockFrequencyProc(0, 111);
 	}
 	LinuxUnLockMutex(&gPVRSRVLock);
 	sceSyscallLeave(context);

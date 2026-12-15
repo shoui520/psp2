@@ -47,24 +47,24 @@ set(MODULE_IMPORT_FUNCS
 	SceCommonDialogMain_75F10F83
 	SceCommonDialogMain_877BB562
 	SceCommonDialogMain_DD2CAC30
-	ScePafStdc_1B77082E
+	ScePafStdc__ZdlPv
 	sce_paf_memcpy
 	sce_paf_strcmp
-	ScePafStdc_C95732BB
+	ScePafStdc___aeabi_atexit
 	ScePafStdc_D608246A
 	sce_paf_memset
-	ScePafStdc_F36BABE3
+	ScePafStdc___cxa_finalize
 	sce_paf_strlen
-	ScePafStdc_FC5CD359
-	ScePafMisc_4B90AA0D
-	ScePafCommon_4A8115D5
-	ScePafCommon_6735B503
-	ScePafToplevel_1ADB3A22
-	ScePafToplevel_1DF2C6FD
-	ScePafToplevel_400F84CE
-	ScePafToplevel_F702E40A
+	ScePafStdc__Znwj
+	_ZN3paf6Module12SetInterfaceEiPv
+	_ZN3paf6common18MainThreadCallList10UnregisterEPFvPvES2_
+	_ZN3paf6common18MainThreadCallList8RegisterEPFvPvES2_
+	_ZN3paf6Plugin11UnloadAsyncEPS0_PFvPKcEi
+	_ZNK3paf6Plugin12GetInterfaceEi
+	_ZN3paf6Plugin9InitParamC1Ev
+	_ZN3paf6Plugin9LoadAsyncERKNS0_9InitParamEPFvPS0_Ei
 )
 set(MODULE_IMPORT_VARS
 	__stack_chk_guard
-	ScePafStdc_610F2F91
+	_ZN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE12empty_stringE
 )

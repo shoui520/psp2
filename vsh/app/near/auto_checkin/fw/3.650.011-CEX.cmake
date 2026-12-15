@@ -106,11 +106,11 @@ set(MODULE_IMPORT_FUNCS
 	sceAppMgrReceiveEvent
 	sceAppMgrAppDataMountById
 	sceAppMgrDestroyAppByAppId
-	SceIpmi_2B646CEA
-	SceIpmi_2DE2B1F0
-	SceIpmi_2E318972
+	_ZN4IPMI6Server6createEPPS0_PKNS0_6ConfigEPvS6_
+	_ZN4IPMI6Server12EventHandler21onAsyncMethodDispatchEPNS_7SessionEjjPvjS4_j
+	_ZN4IPMI6Server12EventHandler20onSyncMethodDispatchEPNS_7SessionEjPvjjS4_j
 	SceIpmi_391B02AA
-	SceIpmi_F089979A
+	_ZN4IPMI6Server12EventHandlerD2Ev
 	SceSqliteVsh_14D27083
 	SceSqliteVsh_1BEBC7B3
 	SceSqliteVsh_3E5BEB88
@@ -130,42 +130,42 @@ set(MODULE_IMPORT_FUNCS
 	sceTriggerUtilGetAutoStartStatus
 	sce_paf_malloc
 	sce_paf_wcschr
-	ScePafStdc_19BB4B73
+	ScePafStdc_abort
 	sce_paf_strchr
-	ScePafStdc_1B77082E
+	ScePafStdc__ZdlPv
 	sce_paf_strncmp
 	sce_paf_wcsncpy
-	ScePafStdc_261CAF72
-	ScePafStdc_2730262C
+	GetGlobalHeapAllocator
+	__cxa_pure_virtual
 	sce_paf_memcpy
 	sce_paf_strtoll
 	sce_paf_free
 	sce_paf_atoll
 	sce_paf_snprintf
 	sce_paf_vsnprintf
-	ScePafStdc_5883A6E3
+	ScePafStdc_memcpy
 	sce_paf_atoi
-	ScePafStdc_5C468294
+	ScePafStdc__ZdaPv
 	sce_paf_strcmp
-	ScePafStdc_6AB297BE
-	ScePafStdc_75ECC54E
+	ScePafStdc___cxa_guard_release
+	ScePafStdc_memset
 	sce_paf_toupper
 	sce_paf_srand
 	sce_paf_memcmp
 	sce_paf_private_exit
-	ScePafStdc_99E15A83
+	sce_paf_cosf
 	sce_paf_private_atexit
 	sce_paf_atof
 	sce_paf_memalign
 	sce_paf_wcslen
-	ScePafStdc_C3C6F821
-	ScePafStdc_C95732BB
+	sce_paf_sinf
+	ScePafStdc___aeabi_atexit
 	sce_paf_rand
-	ScePafStdc_CB26B866
+	ScePafStdc___cxa_guard_acquire
 	sce_paf_strncat
-	ScePafStdc_D41FD265
+	sce_paf_printf_dummy
 	ScePafStdc_D608246A
-	ScePafStdc_D8CC1AFE
+	ScePafStdc__Znaj
 	sce_paf_tolower
 	sce_paf_strtol
 	sce_paf_memset
@@ -173,121 +173,121 @@ set(MODULE_IMPORT_FUNCS
 	sce_paf_strlen
 	sce_paf_swprintf
 	sce_paf_strrchr
-	ScePafStdc_FC5CD359
-	ScePafMisc_00383A45
-	ScePafMisc_0286E577
-	ScePafMisc_050A790F
-	ScePafMisc_0853896D
-	ScePafMisc_0CC85E44
-	ScePafMisc_147115CE
-	ScePafMisc_1702CD72
-	ScePafMisc_17B87641
-	ScePafMisc_198A4C81
-	ScePafMisc_1E5D19F2
-	ScePafMisc_220C5418
-	ScePafMisc_269A36D7
-	ScePafMisc_2DBDFC13
-	ScePafMisc_2E8E9CBB
-	ScePafMisc_2EAB756A
+	ScePafStdc__Znwj
+	_ZN3paf9LocalFile5CloseEv
+	_ZN3paf8HttpFile5CloseEv
+	_ZN3paf17get_time_internalEv
+	_ZN3paf3rtc19ParseSQLiteDateTimeEPyPKc
+	_ZN3paf3rtc13FormatRFC3339EPcPKyi
+	_ZNK3paf5image5Image7GetModeEv
+	_ZN3paf9LocalFile10RenameFileEPKcS2_
+	_ZNK3paf8datetime8DateTimeltERKS1_
+	_ZN3paf3Dir6CreateEPKc
+	_ZNK3paf3Url13GetPathStringEv
+	_ZN3paf12MallocBuffer8AllocateEj
+	_ZN3paf3UrlD1Ev
+	_ZN3paf8datetime8DateTimeD1Ev
+	_ZN3paf3Dir5CloseEv
+	_ZN3paf9LocalFile6IsFileEPKc
 	ScePafMisc_30A8AD46
-	ScePafMisc_37A4ADA9
-	ScePafMisc_39910437
-	ScePafMisc_40573275
-	ScePafMisc_4384402A
-	ScePafMisc_499F4FAA
-	ScePafMisc_541FFC11
-	ScePafMisc_5598485B
-	ScePafMisc_55E04F37
-	ScePafMisc_57258920
-	ScePafMisc_581735E6
-	ScePafMisc_5A26025A
-	ScePafMisc_656E8C26
-	ScePafMisc_657B46A1
-	ScePafMisc_67BA6456
-	ScePafMisc_6DB38377
-	ScePafMisc_6EC994D7
-	ScePafMisc_70031E0C
-	ScePafMisc_8523A173
+	_ZN3paf8HttpFile7OpenArgC1Ev
+	_ZN3paf8HttpFile5AbortEv
+	_ZN3paf3Dir6RemoveEPKc
+	_ZN3paf3rtc12TickAddWeeksEPyPKyi
+	_ZN3paf9LocalFile4OpenEPKNS_4File7OpenArgE
+	_ZN3paf8HttpFileC1Ev
+	_ZNK3paf3Url16GetBaseUrlStringEv
+	_ZN3paf9LocalFile5IsEofEv
+	_ZN3paf11inputdevice6UnlockEj
+	_ZN3paf3rtc20FormatSQLiteDateTimeEPcjPKyc
+	_ZN3paf9LocalFile5WriteEPKvj
+	_ZN3paf3rtc14GetCurrentTickEPy
+	_ZNK3paf8HttpFile8IsOpenedEv
+	_ZN3paf3UrlC1ERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE
+	_ZN3paf3rtc21GetCurrentNetworkTickEPy
+	_ZN3paf8datetime8DateTime24ConvertRtcTickToDateTimeEPy
+	_ZN3paf8HttpFile4OpenEPKcjjPi
+	_ZN3paf8datetime8DateTimeC1Ettttttj
 	_ZN3paf6memory13HeapAllocator14sce_paf_mallocEj
-	ScePafMisc_8E656E2D
-	ScePafMisc_909913D9
-	ScePafMisc_932FCF17
-	ScePafMisc_93900EA9
+	_ZNK3paf8HttpFile15GetResponseCodeERt
+	_ZN3paf3rtc21ConvertUtcToLocalTimeEPKyPy
+	_ZN3paf9LocalFileD1Ev
+	_ZN3paf9LocalFile7GetstatEPKcPNS_13LocalFileStatE
 	sce_paf_misc_does_file_exist
-	ScePafMisc_95F2C107
-	ScePafMisc_967C0019
+	_ZN3paf3Dir4OpenEPKc
+	_ZN3paf8HttpFileD1Ev
 	scePafCreateHeap
-	ScePafMisc_A4F553B0
-	ScePafMisc_B9FB9BD6
-	ScePafMisc_BB870784
-	ScePafMisc_BD49E2B3
-	ScePafMisc_C341D895
-	ScePafMisc_C8CA2008
+	_ZN3paf3Dir4ReadEPNS_6DirEntE
+	_ZN3paf9LocalFile4OpenEPKcjjPi
+	_ZN3paf9LocalFile6ChstatEPKcPNS_13LocalFileStatEj
+	_ZN3paf9LocalFile4ReadEPvj
+	_ZN3paf5image5Image4OpenEPvjPNS_6memory13HeapAllocatorENS0_11ImageFormatE
+	_ZN3paf9LocalFile10RemoveFileEPKc
 	_ZN3paf6memory13HeapAllocator12sce_paf_freeEPv
-	ScePafMisc_D2221E7B
-	ScePafMisc_D77AEA5F
-	ScePafMisc_D8B77FA4
-	ScePafMisc_DE80BFD9
-	ScePafMisc_DFE98F6E
-	ScePafMisc_DFF0CA06
-	ScePafMisc_E39FA610
-	ScePafMisc_E4516D60
-	ScePafMisc_EBEBC3F0
-	ScePafMisc_EBEC6951
+	_ZN3paf8HttpFile4OpenEPKNS_4File7OpenArgE
+	_ZN3paf5image5Image12DetectFormatEPvj
+	_ZN3paf8datetime8DateTime13GetDateFormatEv
+	_ZN3paf8HttpFile7OpenArg8ParseUrlEPKc
+	_ZN3paf9LocalFileC1Ev
+	_ZN3paf3Dir15RemoveRecursiveEPKc
+	_ZN3paf3Dir15CreateRecursiveEPKc
+	_ZN3paf3rtc12ParseRFC3339EPyPKc
+	_ZNK3paf5image5Image9GetExtentEv
+	_ZN3paf9LocalFile6ExistsEPKc
 	ScePafMisc_ED1839C2
-	ScePafMisc_F8D1975F
-	ScePafMisc_F99966E5
-	ScePafMisc_FD8D09E7
-	ScePafMisc_FDCD1121
-	ScePafMisc_FFE8F348
-	ScePafCommon_0665AABD
-	ScePafCommon_298D25EE
-	ScePafCommon_448D4996
-	ScePafCommon_5AB8BCDE
-	ScePafCommon_5DF278C9
-	ScePafCommon_6DAE28DC
-	ScePafCommon_9067966F
-	ScePafCommon_9272D6E6
-	ScePafCommon_92A62443
-	ScePafCommon_96777934
-	ScePafCommon_CA54E4AB
-	ScePafThread_1ABA2C42
-	ScePafThread_318AD6B7
-	ScePafThread_4CE6D88B
-	ScePafThread_4EA3A3D5
-	ScePafThread_60910895
-	ScePafThread_651F4F81
-	ScePafThread_6E829BD8
-	ScePafThread_789B263C
-	ScePafThread_7EA6B501
-	ScePafThread_88061E60
-	ScePafThread_8CCECAC9
-	ScePafThread_9100D580
-	ScePafThread_93F7A9D6
-	ScePafThread_95F9C45F
-	ScePafThread_A59ABB3B
-	ScePafThread_A5D3F1B5
-	ScePafThread_AD04A33D
-	ScePafThread_C4BD9753
-	ScePafThread_C5F24067
-	ScePafThread_EEDBA99E
-	ScePafThread_F4C3881C
-	ScePafThread_F95B2895
-	ScePafThread_F9FFA0BE
-	ScePafResource_23B99133
+	_ZNK3paf8datetime8DateTime6FormatEPwjPKwb
+	_ZN3paf11inputdevice4LockEj
+	_ZN3paf8HttpFile4ReadEPvj
+	_ZN3paf3Dir15CreateRecursiveEPKcj
+	_ZN3paf3DirC1Ev
+	_ZNK3paf6common6String9GetStringEv
+	_ZN3paf6common6StringC1Ev
+	_ZN3paf6common6String18SetFormattedStringEPKcz
+	_ZN3paf6common6StringC1ERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE
+	_ZN3paf6common6StringC1EPKw
+	_ZN3paf6common6String5SplitERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE
+	_ZN3paf6common11string_util7mappingERNS_3mapINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES8_NS_4lessIS8_EENS6_IS8_EEEERKS8_jcc
+	_ZN3paf6common11string_util8tokenizeERNS_4listINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS6_IS8_EEEERKS8_jc
+	_ZN3paf6common4path4JoinERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES9_
+	_ZN3paf6common6StringD1Ev
+	_ZN3paf6common11string_util8ToStringEPKvj
+	_ZN3paf3job8JobQueueD1Ev
+	_ZN3paf6thread6Thread7IsAliveEv
+	_ZN3paf6thread6Thread10IsCanceledEv
+	_ZN3paf6thread5Mutex4LockEv
+	_ZN3paf6thread6Thread5StartEv
+	_ZN3paf6thread5SleepEi
+	_ZN3paf6thread6ThreadC2EijPKcPKNS1_6OptionE
+	_ZN3paf3job8JobQueue9WaitEmptyEv
+	_ZN3paf6thread6ThreadD2Ev
+	_ZN3paf3job8JobQueue14CancelAllItemsEv
+	_ZN3paf6thread6RMutexD1Ev
+	_ZN3paf6thread5Mutex6UnlockEv
+	_ZN3paf3job8JobQueue7EnqueueERNS_6common9SharedPtrINS0_7JobItemEEE
+	_ZN3paf6thread6RMutex6UnlockEv
+	_ZNK3paf3job8JobQueue8NumItemsEv
+	_ZN3paf6thread5MutexC1EPKci
+	_ZN3paf6thread5MutexD1Ev
+	_ZN3paf6thread6RMutexC1EPKci
+	_ZN3paf6thread6Thread4JoinEv
+	_ZN3paf3job8JobQueueC1EPKcPKNS1_6OptionE
+	_ZN3paf3job8JobQueue6OptionC1Ev
+	_ZN3paf6thread6Thread6CancelEv
+	_ZN3paf6thread6RMutex4LockEv
+	_ZN3paf4cxml16DefaultAllocatorENS0_14AllocationTypeEPvS2_jPS2_Pj
 	ScePafResource_42E4E566
-	ScePafResource_55EB9585
-	ScePafResource_A70524AD
-	ScePafResource_F194FC6D
-	ScePafToplevel_004D98CC
-	ScePafToplevel_1DF2C6FD
-	ScePafToplevel_2FB738A8
-	ScePafToplevel_85A057E3
-	ScePafToplevel_F72FC59E
-	ScePafWidget_8D159AAE
+	_ZNK3paf8resource11ResourceObj9GetStringEjPPKwPj
+	_ZN3paf8resource11ResourceObjC1EPKcPKNS1_6OptionE
+	_ZN3paf8resource11ResourceObjD1Ev
+	_ZN3paf6Plugin4FindEPKc
+	_ZNK3paf6Plugin12GetInterfaceEi
+	_ZN3paf9Framework22GetEnvironmentInstanceEv
+	_ZNK3paf9Framework15GetCommonStringERKNS_7IDParamE
+	_ZN3paf9Framework8InstanceEv
+	_ZN3paf2ui11Environment9ShowFocusEi
 	ScePafWidget_B4A4660B
-	ScePafWidget_B8CA08DA
-	ScePafWidget_EDB64DE2
+	_ZNK3paf2ui6Widget8GetChildEi
+	_ZN3paf2ui11Environment9HideFocusEi
 	sceRegMgrGetKeyInt
 	sceRegMgrGetKeyStr
 	sceHttpsDisableOptionPrivate
@@ -360,7 +360,7 @@ set(MODULE_IMPORT_FUNCS
 	sceLocationTerm
 	sceLocationGetPermission
 	sceLocationCancelGetLocation
-	SceLibLocation_C1CFEC92
+	sceLocationGetDeviceStatus
 	sceLocationOpen
 	sceNetCtlInit
 	SceNetCtl_777FE4C2
@@ -468,7 +468,7 @@ set(MODULE_IMPORT_FUNCS
 )
 set(MODULE_IMPORT_VARS
 	SceDbutil_0C4F3B07
-	ScePafStdc_610F2F91
-	ScePafStdc_B4A712A7
+	_ZN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE12empty_stringE
+	_ZN3paf12basic_stringIwNS_11char_traitsIwEENS_9allocatorIwEEE12empty_stringE
 	__stack_chk_guard
 )

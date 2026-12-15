@@ -418,7 +418,7 @@ int setTraceRecordMask(unsigned int mask, uint32_t selection)
 	return 0;
 }
 
-int ScePamgrForDriver_6005FDAA(unsigned int mask, uint32_t *selection)
+int sceKernelPaGetBookmarkChannelEnable(unsigned int mask, uint32_t *selection)
 {
 
 	if (!(pamgrState.pfmRegisters->traceControl & PFM_TRACE_ENABLED))
@@ -645,7 +645,7 @@ void ScePamgrForDriver_A9DD2CB8(PamgrSyscallEnterCallback enter,
 		SceIntrmgrForKernel_217AC350(dispatchSyscallEnter, dispatchSyscallLeave);
 }
 
-int ScePamgrForDriver_7F3814A4(uint32_t *values)
+int sceKernelPaGetGpuSampledData(uint32_t *values)
 {
 	ScePerfmonRegisters *pfm = pamgrState.pfmRegisters;
 

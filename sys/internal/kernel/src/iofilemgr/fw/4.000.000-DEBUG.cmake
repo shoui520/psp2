@@ -320,13 +320,13 @@ set(MODULE_IMPORT_FUNCS
 	ScePfsFacadeForKernel_7F9F4E49
 	ScePfsFacadeForKernel_BD5B21F6
 	ScePfsFacadeForKernel_CB622FFE
-	SceFios2KernelForDriver_0F456345
-	SceFios2KernelForDriver_2649408B
-	SceFios2KernelForDriver_28E28A58
-	SceFios2KernelForDriver_35E7E75C
-	SceFios2KernelForDriver_3B329E86
-	SceFios2KernelForDriver_990F46A5
-	SceFios2KernelForDriver_DD7627EC
+	sceFiosKernelOverlayResolveSyncForDriver
+	sceFiosKernelOverlayDHStatSyncForDriver
+	sceFiosKernelOverlayDHReadSyncForDriver
+	sceFiosKernelOverlayDHChstatSyncForDriver
+	sceFiosKernelOverlayDHOpenSyncForDriver
+	sceFiosKernelOverlayDHSyncSyncForDriver
+	sceFiosKernelOverlayDHCloseSyncForDriver
 )
 set(MODULE_IMPORT_VARS
 	__stack_chk_guard

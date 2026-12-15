@@ -83,7 +83,7 @@ void Renderer::CaptureBlur()
 {
 	arl::ArlInstance *gl = arl::Gl();
 
-	m_blur.Capture(*arl::Gl()->GetCopyTexture(0), ScePafGraphics_641E3FAE(gl),
+	m_blur.Capture(*arl::Gl()->GetCopyTexture(0), _ZNK3paf5graph3arl11ArlInstance18GetFrameBufferSizeEv(gl),
 		       math::v2(0.0f, 1.0f));
 }
 

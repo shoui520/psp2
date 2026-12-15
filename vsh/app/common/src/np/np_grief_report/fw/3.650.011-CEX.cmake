@@ -103,7 +103,7 @@ set(MODULE_IMPORT_NIDS
 )
 set(MODULE_IMPORT_FUNCS
 	sce_paf_memcpy
-	ScePafStdc_5883A6E3
+	ScePafStdc_memcpy
 	sce_paf_memset
 	sce_paf_strncpy
 	ScebXCe_11D1FC0D

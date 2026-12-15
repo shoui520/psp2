@@ -36,7 +36,7 @@ void *VideoProfilerRealloc(void *ptr, size_t size);
 void *VideoProfilerMemalign(size_t align, size_t size);
 void VideoProfilerFree(void *ptr);
 /* ScePafStdc's operator new[] from a heap (NULL without one) */
-extern "C" void *ScePafStdc_3CF19248(size_t size, paf::memory::HeapAllocator *heap);
+extern "C" void *_ZnajPN3paf6memory13HeapAllocatorE(size_t size, paf::memory::HeapAllocator *heap);
 
 /* paf's own heap */
 extern "C" paf::memory::HeapAllocator *GetGlobalHeapAllocator(void);

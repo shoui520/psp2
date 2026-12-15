@@ -7,61 +7,61 @@
 
 int sceFiosKernelOverlayAdd(SceFiosOverlay *overlay, SceFiosOverlayID *outId)
 {
-	return SceFios2KernelForDriver_2607EE4C(overlay, outId);
+	return sceFiosKernelOverlayAddForDriver(overlay, outId);
 }
 
 int sceFiosKernelOverlayRemove(SceFiosOverlayID id)
 {
-	return SceFios2KernelForDriver_2368FEB5(id);
+	return sceFiosKernelOverlayRemoveForDriver(id);
 }
 
 int sceFiosKernelOverlayGetInfo(SceFiosOverlayID id, SceFiosOverlay *outOverlay)
 {
-	return SceFios2KernelForDriver_725E6817(id, outOverlay);
+	return sceFiosKernelOverlayGetInfoForDriver(id, outOverlay);
 }
 
 int sceFiosKernelOverlayModify(SceFiosOverlayID id, SceFiosOverlay *overlay)
 {
-	return SceFios2KernelForDriver_7F8B960C(id, overlay);
+	return sceFiosKernelOverlayModifyForDriver(id, overlay);
 }
 
 int sceFiosKernelOverlayAddForProcess(SceUID pid, SceFiosOverlay *overlay, SceFiosOverlayID *outId)
 {
-	return SceFios2KernelForDriver_17E65A1C(pid, overlay, outId);
+	return sceFiosKernelOverlayAddForProcessForDriver(pid, overlay, outId);
 }
 
 int sceFiosKernelOverlayRemoveForProcess(SceUID pid, SceFiosOverlayID id)
 {
-	return SceFios2KernelForDriver_23247EFB(pid, id);
+	return sceFiosKernelOverlayRemoveForProcessForDriver(pid, id);
 }
 
 int sceFiosKernelOverlayGetInfoForProcess(SceUID pid, SceFiosOverlayID id, SceFiosOverlay *outOverlay)
 {
-	return SceFios2KernelForDriver_F1762BC2(pid, id, outOverlay);
+	return sceFiosKernelOverlayGetInfoForProcessForDriver(pid, id, outOverlay);
 }
 
 int sceFiosKernelOverlayModifyForProcess(SceUID pid, SceFiosOverlayID id, SceFiosOverlay *overlay)
 {
-	return SceFios2KernelForDriver_853EA82A(pid, id, overlay);
+	return sceFiosKernelOverlayModifyForProcessForDriver(pid, id, overlay);
 }
 
 int sceFiosKernelOverlayGetList(SceUID pid, unsigned int minOrder, unsigned int maxOrder,
 				SceFiosOverlayID *outIds, SceSize maxIds, SceSize *outCount)
 {
-	return SceFios2KernelForDriver_FF42AAF0(pid, minOrder, maxOrder, outIds, maxIds, outCount);
+	return sceFiosKernelOverlayGetListForDriver(pid, minOrder, maxOrder, outIds, maxIds, outCount);
 }
 
 int sceFiosKernelOverlayResolveSync(SceUID pid, int resolveFlag, const char *inPath, char *outPath,
 				    SceSize maxPath)
 {
-	return SceFios2KernelForDriver_0F456345(pid, resolveFlag, inPath, outPath, maxPath);
+	return sceFiosKernelOverlayResolveSyncForDriver(pid, resolveFlag, inPath, outPath, maxPath);
 }
 
 int sceFiosKernelOverlayResolveWithRangeSync(SceUID pid, int resolveFlag, const char *inPath,
 					     char *outPath, SceSize maxPath, uint8_t minOrder,
 					     uint8_t maxOrder)
 {
-	return SceFios2KernelForDriver_D3D968FC(pid, resolveFlag, inPath, outPath, maxPath,
+	return sceFiosKernelOverlayResolveWithRangeSyncForDriver(pid, resolveFlag, inPath, outPath, maxPath,
 							 minOrder, maxOrder);
 }
 
@@ -98,15 +98,15 @@ int sceFiosKernelOverlayDHSyncSync(SceFiosKernelDH *dh, int flag)
 
 int sceFiosKernelOverlayThreadSetDisabled(int disabled)
 {
-	return SceFios2KernelForDriver_03727E5E(disabled);
+	return sceFiosKernelOverlayThreadSetDisabledForDriver(disabled);
 }
 
 int sceFiosKernelOverlayThreadIsDisabled(void)
 {
-	return SceFios2KernelForDriver_E71192C5();
+	return sceFiosKernelOverlayThreadIsDisabledForDriver();
 }
 
 int sceFiosKernelOverlayGetRecommendedScheduler(int avail, const char *path)
 {
-	return SceFios2KernelForDriver_241BF0D6(avail, path);
+	return sceFiosKernelOverlayGetRecommendedSchedulerForDriver(avail, path);
 }

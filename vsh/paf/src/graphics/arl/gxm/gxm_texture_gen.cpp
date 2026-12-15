@@ -171,7 +171,7 @@ common::SharedPtr<Texture2D> ScePafGraphics_27C5476A(common::SharedPtr<VramAlloc
 				pixels.push_back((uint8_t)(value * 255.0f));
 			}
 		}
-		ScePafGraphics_309D2902(texture.get(), level, width, height,
+		_ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(texture.get(), level, width, height,
 					texture->m_desc.m_format, texture->m_desc.m_levels, &pixels[0]);
 		width >>= 1;
 		height >>= 1;

@@ -60,7 +60,7 @@ int32_t *GetTemporaryInitCheckFlag()
 static void *PatcherHostAlloc(void *user_data, uint32_t size);
 static void PatcherHostFree(void *user_data, void *mem);
 
-extern "C" void ScePafGraphics_9AA25028(ArlInstance *gl, const InitParam &param)
+extern "C" void _ZN3paf5graph3arl11ArlInstance10initializeERKNS1_10InitOptionE(ArlInstance *gl, const InitParam &param)
 {
 	GraphMem::Option ring_option;
 
@@ -181,7 +181,7 @@ extern "C" void ScePafGraphics_9AA25028(ArlInstance *gl, const InitParam &param)
 	s_notification_region = sceGxmGetNotificationRegion();
 }
 
-extern "C" void ScePafGraphics_38161BF3(ArlInstance *gl)
+extern "C" void _ZN3paf5graph3arl11ArlInstance8finalizeEv(ArlInstance *gl)
 {
 	sceGxmFinish(gl->m_context);
 	gl->m_next_scene = SceneData();
@@ -338,15 +338,15 @@ __attribute__((noinline)) void ScePafGraphics_AA7B8DB5(ArlInstance *gl, Rect rec
 			  -half.extract_y(), 0.5f, 0.5f);
 }
 
-void ScePafGraphics_38901781(const InitParam &param)
+void _ZN3paf5graph3arl11ArlInstance10InitializeERKNS1_10InitOptionE(const InitParam &param)
 {
 	s_instance = new ArlInstance();
-	ScePafGraphics_9AA25028(s_instance, param);
+	_ZN3paf5graph3arl11ArlInstance10initializeERKNS1_10InitOptionE(s_instance, param);
 }
 
-void ScePafGraphics_501B8EB8(void)
+void _ZN3paf5graph3arl11ArlInstance8FinalizeEv(void)
 {
-	ScePafGraphics_38161BF3(s_instance);
+	_ZN3paf5graph3arl11ArlInstance8finalizeEv(s_instance);
 	delete s_instance;
 	s_instance = NULL;
 }
@@ -884,7 +884,7 @@ static inline intrusive_ptr<Surface> NextSurface(ArlInstance *gl)
 	return intrusive_ptr<Surface>(gl->m_next_scene.m_surface);
 }
 
-SurfaceFlags ScePafGraphics_BB119805(ArlInstance *gl)
+SurfaceFlags _ZNK3paf5graph3arl11ArlInstance26GetFrameBufferSurfaceFlagsEv(ArlInstance *gl)
 {
 	ImageOrder order = NextSurface(gl)->GetOrder();
 	SurfaceFlags flags;
@@ -908,13 +908,13 @@ SurfaceFlags ScePafGraphics_BB119805(ArlInstance *gl)
 	return flags;
 }
 
-SurfaceSize ScePafGraphics_641E3FAE(ArlInstance *gl)
+SurfaceSize _ZNK3paf5graph3arl11ArlInstance18GetFrameBufferSizeEv(ArlInstance *gl)
 {
 	return SurfaceSize(NextSurface(gl)->GetWidth(), NextSurface(gl)->GetHeight());
 }
 
 /* the surface's size in pixels, its width from its stride */
-SurfaceSize ScePafGraphics_AC339F46(ArlInstance *gl)
+SurfaceSize _ZNK3paf5graph3arl11ArlInstance26GetFrameBufferInternalSizeEv(ArlInstance *gl)
 {
 	int32_t stride = NextSurface(gl)->GetStride();
 	int32_t bytes = BytesPerPixel(NextSurface(gl)->m_format);
@@ -922,7 +922,7 @@ SurfaceSize ScePafGraphics_AC339F46(ArlInstance *gl)
 	return SurfaceSize(stride / bytes, NextSurface(gl)->GetHeight());
 }
 
-ImageMode ScePafGraphics_96173730(ArlInstance *gl)
+ImageMode _ZNK3paf5graph3arl11ArlInstance20GetFrameBufferFormatEv(ArlInstance *gl)
 {
 	return NextSurface(gl)->m_format;
 }

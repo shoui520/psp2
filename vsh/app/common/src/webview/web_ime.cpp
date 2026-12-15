@@ -279,7 +279,7 @@ int ImeClose(WebViewIme *ime)
 
 int ImeTextChanged(WebViewIme *ime, int length)
 {
-	return ScePafLowlayer_5CE62E49(ime->m_ime, length);
+	return sceImeVshSetCaretIndexInPreedit(ime->m_ime, length);
 }
 
 int ImeUpdate(WebViewIme *ime)

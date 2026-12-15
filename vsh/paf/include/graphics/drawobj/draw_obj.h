@@ -349,12 +349,12 @@ public:
 
 /* the style draw objects are made with (blend 1, depth 1), exported as its word as the plane and
    text objects' are (no Sony name found) */
-extern "C" const uint32_t ScePafGraphics_560A9546;
+extern "C" const uint32_t _ZN3paf5graph18DEFAULT_DRAW_STYLEE;
 
 /* that style as a DrawStyle (name ours) */
 static inline __attribute__((always_inline)) const DrawStyle &DrawObjStyle()
 {
-	return reinterpret_cast<const DrawStyle &>(ScePafGraphics_560A9546);
+	return reinterpret_cast<const DrawStyle &>(_ZN3paf5graph18DEFAULT_DRAW_STYLEE);
 }
 
 }

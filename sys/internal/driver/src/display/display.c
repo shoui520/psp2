@@ -648,7 +648,7 @@ static int enableHead(SceUInt32 head) /* name unknown */
 		owner = h->plane[plane].owner;
 		if (owner != -1) {
 			h->plane[plane].owner = -1;
-			SceDisplayForDriver_B54962A1(head, plane, owner);
+			sceDisplaySetOwner(head, plane, owner);
 		}
 	}
 	h->enabled = 1;
@@ -931,7 +931,7 @@ int sceDisplayGetPrimaryHead(void)
 	return primaryHead;
 }
 
-int SceDisplayForDriver_8D9A1CCE(SceUInt32 head, SceUInt32 *type)
+int sceDisplayGetDeviceType(SceUInt32 head, SceUInt32 *type)
 {
 	SceUInt32 device, kind;
 
@@ -964,7 +964,7 @@ int SceDisplayForDriver_8D9A1CCE(SceUInt32 head, SceUInt32 *type)
 	return device;
 }
 
-int SceDisplayForDriver_AF5EE5BE(SceUInt32 head, SceUInt32 vic, SceUInt32 mode)
+int sceDisplaySetOutputMode(SceUInt32 head, SceUInt32 vic, SceUInt32 mode)
 {
 	SceUInt32 width, height, format, pixelSize;
 	SceKernelIntrStatus intr;
@@ -1060,7 +1060,7 @@ int SceDisplayForDriver_AF5EE5BE(SceUInt32 head, SceUInt32 vic, SceUInt32 mode)
 	return 0;
 }
 
-int SceDisplayForDriver_D2CED235(SceUInt32 head, SceUInt32 *vic, SceUInt32 *mode)
+int sceDisplayGetOutputMode(SceUInt32 head, SceUInt32 *vic, SceUInt32 *mode)
 {
 	DisplayHead *h;
 	SceKernelIntrStatus intr;
@@ -1361,7 +1361,7 @@ static inline __attribute__((always_inline)) int blankPlane(DisplayHead *h, SceU
 	return ret;
 }
 
-int SceDisplayForDriver_B54962A1(int head, int plane, SceUID pid)
+int sceDisplaySetOwner(int head, int plane, SceUID pid)
 {
 	DisplayHead *h;
 	DisplayProcessLocal *pls;
@@ -1421,7 +1421,7 @@ int SceDisplayForDriver_BC76296A(int enable)
 	return 0;
 }
 
-int __attribute__((pcs("aapcs-vfp"))) SceDisplayForDriver_EB390A76(float scale, SceUInt32 head,
+int __attribute__((pcs("aapcs-vfp"))) sceDisplaySetScaleConf(float scale, SceUInt32 head,
 							      SceUInt32 plane, SceUInt32 flags)
 {
 	DisplayHead *h;
@@ -1448,7 +1448,7 @@ int __attribute__((pcs("aapcs-vfp"))) SceDisplayForDriver_EB390A76(float scale, 
 	return 0;
 }
 
-int SceDisplayForDriver_6B198052(SceUInt32 head, SceUInt32 setting, SceUInt32 alpha)
+int sceDisplaySetMergeConf(SceUInt32 head, SceUInt32 setting, SceUInt32 alpha)
 {
 	DisplayHead *h;
 	SceKernelIntrStatus intr;
@@ -1478,7 +1478,7 @@ int SceDisplayForDriver_6B198052(SceUInt32 head, SceUInt32 setting, SceUInt32 al
 	return 0;
 }
 
-int SceDisplayForDriver_9E3C6DC6(SceUInt32 head, SceUInt32 brightness)
+int sceDisplaySetBrightness(SceUInt32 head, SceUInt32 brightness)
 {
 	int i, ret;
 
@@ -1518,7 +1518,7 @@ int SceDisplayForDriver_3D95D478(SceUInt32 head, int mode)
 	return lcdSetMode(mode);
 }
 
-int SceDisplayForDriver_19140ACD(int head, int enable)
+int sceDisplaySetInvertColors(int head, int enable)
 {
 	int i;
 
@@ -1536,7 +1536,7 @@ int SceDisplayForDriver_19140ACD(int head, int enable)
 	return 0;
 }
 
-int SceDisplayForDriver_8D79D187(SceUInt32 head, int mode)
+int sceDisplaySetColorSpaceMode(SceUInt32 head, int mode)
 {
 	int ret;
 
@@ -1550,7 +1550,7 @@ int SceDisplayForDriver_8D79D187(SceUInt32 head, int mode)
 	return ret;
 }
 
-int SceDisplayForDriver_EE5EB52D(SceUInt32 head, SceUInt32 plane, const SceDisplayViewportConf *conf)
+int sceDisplaySetViewportConf(SceUInt32 head, SceUInt32 plane, const SceDisplayViewportConf *conf)
 {
 	DisplayHead *h;
 	DisplayProcessLocal *pls;
@@ -1605,7 +1605,7 @@ int SceDisplayForDriver_EE5EB52D(SceUInt32 head, SceUInt32 plane, const SceDispl
 	return 0;
 }
 
-int SceDisplayForDriver_40ACFE51(SceUInt32 head, SceUInt32 plane, SceDisplayViewportConf *conf)
+int sceDisplayGetActualViewportConf(SceUInt32 head, SceUInt32 plane, SceDisplayViewportConf *conf)
 {
 	DisplayHead *h;
 	DisplayProcessLocal *pls;
@@ -1663,7 +1663,7 @@ int SceDisplayForDriver_40ACFE51(SceUInt32 head, SceUInt32 plane, SceDisplayView
 	return 0;
 }
 
-int SceDisplayForDriver_7911958E(SceUInt32 head, float *rate, int *interlaced)
+int sceDisplayGetRefreshRateInternal(SceUInt32 head, float *rate, int *interlaced)
 {
 	DisplayHead *h;
 	SceKernelIntrStatus intr;
@@ -1711,7 +1711,7 @@ int SceDisplayForDriver_332C5410(int head)
 	return SCE_DISPLAY_ERROR_INVALID_HEAD;
 }
 
-int SceDisplayForDriver_5AFE6CD3(int *width, int *height)
+int sceDisplayGetMaximumFrameBufResolution(int *width, int *height)
 {
 	DisplayProcessLocal *pls;
 	SceUInt32 flags;
@@ -2102,7 +2102,7 @@ int sceDisplayGetFrameBuf(SceDisplayFrameBuf *pParam, int sync)
 	return 0;
 }
 
-int SceDisplayForDriver_3BC165EF(SceUID pid, int head, int plane,
+int sceDisplayGetProcFrameBufInternal(SceUID pid, int head, int plane,
 				       SceDisplayFrameBufInfo *info)
 {
 	DisplayProcessLocal *pls;
@@ -2302,13 +2302,13 @@ unlockRange:
 	return ret;
 }
 
-int SceDisplayForDriver_D4C812E5(SceUID pid, SceUInt32 head, SceUInt32 plane,
+int sceDisplayCaptureFrameBufIFTUInternal(SceUID pid, SceUInt32 head, SceUInt32 plane,
 					   SceDisplayFrameBuf *fb)
 {
 	return captureFrameBufIftu(pid, head, plane, fb);
 }
 
-int SceDisplayForDriver_B0CED8BC(SceUID pid, SceDisplayFrameBuf *fb)
+int sceDisplayCaptureFrameBufIFTU(SceUID pid, SceDisplayFrameBuf *fb)
 {
 	return captureFrameBufIftu(pid, primaryHead, 0, fb);
 }
@@ -2451,18 +2451,18 @@ unlockRange:
 	return ret;
 }
 
-int SceDisplayForDriver_707EEE2E(SceUID pid, int head, int plane,
+int sceDisplayCaptureFrameBufDMACInternal(SceUID pid, int head, int plane,
 					   SceDisplayFrameBuf *fb)
 {
 	return captureFrameBufDmac(pid, head, plane, fb);
 }
 
-int SceDisplayForDriver_F116D0B4(SceUID pid, SceDisplayFrameBuf *fb)
+int sceDisplayCaptureFrameBufDMAC(SceUID pid, SceDisplayFrameBuf *fb)
 {
 	return captureFrameBufDmac(pid, primaryHead, 0, fb);
 }
 
-int SceDisplayForDriver_FA7CE579(int head, SceUID uid)
+int sceDisplayRegisterFrameBufCallbackInternal(int head, SceUID uid)
 {
 	int ret;
 
@@ -2477,7 +2477,7 @@ int SceDisplayForDriver_FA7CE579(int head, SceUID uid)
 	return 0;
 }
 
-int SceDisplayForDriver_6E22990E(SceUID uid)
+int sceDisplayRegisterFrameBufCallback(SceUID uid)
 {
 	SceUInt32 head = primaryHead;
 	int ret;

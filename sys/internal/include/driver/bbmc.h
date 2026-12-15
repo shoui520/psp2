@@ -159,32 +159,32 @@ struct BbmcStringPairList;
 /* bbmc.c */
 int SceBbmcForDriver_D98DB926(void);
 int SceBbmcForDriver_D16D0845(void);
-int SceBbmcForDriver_EBC5D3DB(int subscriberId);
-int SceBbmcForDriver_503C7E0B(int subscriberId, struct BbmcNetworkScanInfo *scan);
-int SceBbmcForDriver_739274F3(int subscriberId);
-int SceBbmcForDriver_75FA68D3(int subscriberId, SceInt32 attach);
-int SceBbmcForDriver_3D27000A(int subscriberId);
-int SceBbmcForDriver_BF550F4A(int subscriberId, struct BbmcCallEndReason *reason);
-int SceBbmcForDriver_FB3DA35E(int subscriberId, SceUInt32 flags);
-int SceBbmcForDriver_7EA964B6(int subscriberId, SceUInt32 flags);
-int SceBbmcForDriver_BC3C8942(int subscriberId, SceUInt32 *flags);
-int SceBbmcForDriver_E09808A2(int subscriberId, SceUInt32 *bearer);
-int SceBbmcForDriver_A9CF664F(SceInt32 *transition);
-int SceBbmcForDriver_399EF002(int subscriberId, struct BbmcProactiveCmd *command);
-int SceBbmcForDriver_93E5345A(int subscriberId, const struct BbmcTerminalResponse *response);
-int SceBbmcForDriver_F4C8482D(int subscriberId, const struct QmiCat2CommandOptions *options);
-int SceBbmcForDriver_2930DB51(int subscriberId, struct BbmcFileRefreshDetail *detail);
-int SceBbmcForDriver_009C73D2(int subscriberId, SceUInt32 response);
-int SceBbmcForDriver_D288E771(int subscriberId, const struct BbmcSimFile *file);
-int SceBbmcForDriver_24EE6E9C(int subscriberId, struct BbmcSimContentInfo *content);
-int SceBbmcForDriver_683D19BF(int subscriberId, const struct BbmcControlKeyParam *param);
-int SceBbmcForDriver_6AD4053A(int subscriberId, const struct BbmcControlKeyParam *param);
-int SceBbmcForDriver_3D06FDB0(int subscriberId, SceUInt32 featureId, struct QmiIndexedResponse *status);
-int SceBbmcForDriver_07ADDA90(int subscriberId, struct BbmcModemConfigurationLeaf *leaf);
-int SceBbmcForDriver_FCF6A1EA(int subscriberId, SceUInt32 *version);
-int SceBbmcForDriver_92D7C12C(int subscriberId, BbmcRejectCause *cause);
-int SceBbmcForDriver_864E6CA0(int subscriberId, SceUInt32 *value);
-int SceBbmcForDriver_B17A056F(int subscriberId, char *revision, SceSize size);
+int sceBbmcNetworkScanStartForDriver(int subscriberId);
+int sceBbmcNetworkScanDoneForDriver(int subscriberId, struct BbmcNetworkScanInfo *scan);
+int sceBbmcNetworkScanAbortForDriver(int subscriberId);
+int sceBbmcNetworkAttachForDriver(int subscriberId, SceInt32 attach);
+int sceBbmcPacketReleasePDPContextForDriver(int subscriberId);
+int sceBbmcPacketGetLastCallEndReasonForDriver(int subscriberId, struct BbmcCallEndReason *reason);
+int sceBbmcPacketIfSetControlFlagForDriver(int subscriberId, SceUInt32 flags);
+int sceBbmcPacketIfClearControlFlagForDriver(int subscriberId, SceUInt32 flags);
+int sceBbmcPacketIfGetControlFlagForDriver(int subscriberId, SceUInt32 *flags);
+int sceBbmcPacketGetCurrentBearerTechForDriver(int subscriberId, SceUInt32 *bearer);
+int sceBbmcGetFailureInfoForDriver(SceInt32 *transition);
+int sceBbmcGetProactiveCmdForDriver(int subscriberId, struct BbmcProactiveCmd *command);
+int sceBbmcTerminalResponseCmdForDriver(int subscriberId, const struct BbmcTerminalResponse *response);
+int sceBbmcEnvelopeCmdForDriver(int subscriberId, const struct QmiCat2CommandOptions *options);
+int sceBbmcGetFileRefreshDetailForDriver(int subscriberId, struct BbmcFileRefreshDetail *detail);
+int sceBbmcFileRefreshResponseForDriver(int subscriberId, SceUInt32 response);
+int sceBbmcReadSimContentStartForDriver(int subscriberId, const struct BbmcSimFile *file);
+int sceBbmcReadSimContentDoneForDriver(int subscriberId, struct BbmcSimContentInfo *content);
+int sceBbmcDepersonalizeCKForDriver(int subscriberId, const struct BbmcControlKeyParam *param);
+int sceBbmcUnblockCKForDriver(int subscriberId, const struct BbmcControlKeyParam *param);
+int sceBbmcGetCKStatusForDriver(int subscriberId, SceUInt32 featureId, struct QmiIndexedResponse *status);
+int sceBbmcGetIdStorageFrom3GModuleForDriver(int subscriberId, struct BbmcModemConfigurationLeaf *leaf);
+int sceBbmcDLUpdaterGetLatestArchiveVersionForDriver(int subscriberId, SceUInt32 *version);
+int sceBbmcNetGetRejectCauseForDriver(int subscriberId, BbmcRejectCause *cause);
+int sceBbmcSimGetPLMNModeBitForDriver(int subscriberId, SceUInt32 *value);
+int sceBbmcGetComFirmVersionForDriver(int subscriberId, char *revision, SceSize size);
 int sceBbmcGetNetworkInfoForDriver(struct BbmcNetworkInfo *info);
 int sceBbmcSubscribeFeatureIdForDriver(BbmcSubscribeFeatureIdParam *parameters);
 int sceBbmcUnsubscribeFeatureForDriver(int subscriberId);
@@ -215,7 +215,7 @@ int sceBbmcDLQDownloadSafeImageForDriver(int subscriberId, const struct BbmcStri
 int sceBbmcDLQDownloadSlotImageForDriver(int subscriberId,
 	const struct BbmcStringPairList *parameters);
 int sceBbmcDLGetSwdlErrorForDriver(int subscriberId, SceInt32 *error);
-int SceBbmcForDriver_B7E650A9(int subscriberId);
+int sceBbmcDLQAbortForDriver(int subscriberId);
 int sceBbmcDLQConfirmChangePartitionForDriver(int subscriberId);
 int sceBbmcDLUpdaterStartForDriver(int subscriberId, BbmcUpdatePackage *package);
 int sceBbmcDLUpdaterContinueForDriver(int subscriberId, BbmcUpdatePackage *package);
@@ -224,7 +224,7 @@ int sceBbmcDLUpdaterGetSequenceForDriver(int subscriberId, SceUInt32 *firstStatu
 	SceUInt32 *secondStatus, BbmcDriverInfo *info);
 int sceBbmcDLUpdaterGetPkgIdForDriver(int subscriberId, SceUInt32 *pkgId);
 /* not written in C yet: the prototype follows update_mgr's use (bbmc_status.c) */
-int SceBbmcForDriver_4281E476(int subscriberId, SceUInt32 *matches);
+int sceBbmcDLUpdaterCheckComVersionForDriver(int subscriberId, SceUInt32 *matches);
 
 /* usb_extif.c */
 int sceBbmcUsbExtIfStart(int mode);

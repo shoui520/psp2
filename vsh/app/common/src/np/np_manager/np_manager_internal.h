@@ -190,30 +190,30 @@ extern "C" {
 
 /* the SceIpmi library's IpmiWrapper::Client and BlockingIpc::Client methods (libshellsvc) */
 SceSize SceIpmi_006EFA9D(const IpmiWrapper::Client::Config *pConfig);	/* IpmiWrapper::Client::getBufferSize */
-int SceIpmi_22625598(IpmiWrapper::Client **ppClient, const IpmiWrapper::Client::Config *pConfig,
+int _ZN11IpmiWrapper6Client6createEPPS0_PKNS0_6ConfigEPv(IpmiWrapper::Client **ppClient, const IpmiWrapper::Client::Config *pConfig,
 		     void *pMemory);				/* IpmiWrapper::Client::create */
-int SceIpmi_B56BAC7F(IpmiWrapper::Client *pClient);		/* IpmiWrapper::Client::connect */
-int SceIpmi_B943F5D9(IpmiWrapper::Client *pClient);		/* IpmiWrapper::Client::disconnect */
-int SceIpmi_D73C03D2(IpmiWrapper::Client *pClient);		/* IpmiWrapper::Client::destroy */
+int _ZN11IpmiWrapper6Client7connectEv(IpmiWrapper::Client *pClient);		/* IpmiWrapper::Client::connect */
+int _ZN11IpmiWrapper6Client10disconnectEv(IpmiWrapper::Client *pClient);		/* IpmiWrapper::Client::disconnect */
+int _ZN11IpmiWrapper6Client7destroyEv(IpmiWrapper::Client *pClient);		/* IpmiWrapper::Client::destroy */
 IPMI::Client *SceIpmi_9EE9496B(IpmiWrapper::Client *pClient);	/* IpmiWrapper::Client::getClient */
 SceSize SceIpmi_296D44D4(const BlockingIpc::Client::Config *pConfig);	/* BlockingIpc::Client::getBufferSize */
-int SceIpmi_BC3A3031(BlockingIpc::Client **ppClient, const BlockingIpc::Client::Config *pConfig,
+int _ZN11BlockingIpc6Client6createEPPS0_PKNS0_6ConfigEPv(BlockingIpc::Client **ppClient, const BlockingIpc::Client::Config *pConfig,
 		     void *pMemory);				/* BlockingIpc::Client::create */
-int SceIpmi_2C6DB642(BlockingIpc::Client *pClient);		/* BlockingIpc::Client::connect */
-int SceIpmi_3554D4B0(BlockingIpc::Client *pClient);		/* BlockingIpc::Client::disconnect */
-int SceIpmi_A20BB95B(BlockingIpc::Client *pClient);		/* BlockingIpc::Client::destroy */
+int _ZN11BlockingIpc6Client7connectEv(BlockingIpc::Client *pClient);		/* BlockingIpc::Client::connect */
+int _ZN11BlockingIpc6Client10disconnectEv(BlockingIpc::Client *pClient);		/* BlockingIpc::Client::disconnect */
+int _ZN11BlockingIpc6Client7destroyEv(BlockingIpc::Client *pClient);		/* BlockingIpc::Client::destroy */
 IPMI::Client *SceIpmi_1372C7B7(BlockingIpc::Client *pClient);	/* BlockingIpc::Client::getClient */
-int SceIpmi_367CEF82(BlockingIpc::Client *pClient, int *pRequestId, const void *pParam,
+int _ZN11BlockingIpc6Client13createRequestEPiPKvj(BlockingIpc::Client *pClient, int *pRequestId, const void *pParam,
 		     SceSize paramSize);			/* BlockingIpc::Client::createRequest */
-int SceIpmi_5ECD40E9(BlockingIpc::Client *pClient,
+int _ZN11BlockingIpc6Client14destroyRequestEi(BlockingIpc::Client *pClient,
 				int requestId);	/* BlockingIpc::Client::destroyRequest */
-int SceIpmi_48E072C8(BlockingIpc::Client *pClient,
+int _ZN11BlockingIpc6Client12abortRequestEi(BlockingIpc::Client *pClient,
 				int requestId);	/* BlockingIpc::Client::abortRequest */
 int SceIpmi_7C002FEC(BlockingIpc::Client *pClient, int requestId,
 		     BlockingIpc::Client::Handle *pHandle);	/* BlockingIpc::Client::beginBlockingIpc */
 int SceIpmi_7E079E19(BlockingIpc::Client *pClient, const BlockingIpc::Client::Handle *pHandle,
 		     SceUInt32 *pTimeout);			/* BlockingIpc::Client::waitBlockingIpc */
-int SceIpmi_8A0BAC4E(BlockingIpc::Client *pClient,
+int _ZN11BlockingIpc6Client14endBlockingIpcEi(BlockingIpc::Client *pClient,
 				int requestId);	/* BlockingIpc::Client::endBlockingIpc */
 
 /* the shell's service client and events (libshellsvc) */

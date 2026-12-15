@@ -3366,7 +3366,7 @@ invalid:
 }
 
 /* feature 7 (update): posts command 123 */
-int SceBbmcForDriver_B7E650A9(int subscriberId)
+int sceBbmcDLQAbortForDriver(int subscriberId)
 {
 	BbmcControl *control = bbmcGetControl();
 	BbmcMessage *message;
@@ -3611,7 +3611,7 @@ invalidSubscriber:
 }
 
 /* feature 0: starts a network scan (command 149) */
-int SceBbmcForDriver_EBC5D3DB(int subscriberId)
+int sceBbmcNetworkScanStartForDriver(int subscriberId)
 {
 	BbmcControl *control = bbmcGetControl();
 	BbmcMessage *message;
@@ -3649,7 +3649,7 @@ out:
 }
 
 /* feature 0: hands out the finished network scan and ends it */
-int SceBbmcForDriver_503C7E0B(int subscriberId, BbmcNetworkScanInfo *scan)
+int sceBbmcNetworkScanDoneForDriver(int subscriberId, BbmcNetworkScanInfo *scan)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index, result;
@@ -3678,7 +3678,7 @@ int SceBbmcForDriver_503C7E0B(int subscriberId, BbmcNetworkScanInfo *scan)
 }
 
 /* feature 0: aborts the running network scan (command 151) */
-int SceBbmcForDriver_739274F3(int subscriberId)
+int sceBbmcNetworkScanAbortForDriver(int subscriberId)
 {
 	BbmcControl *control = bbmcGetControl();
 	BbmcMessage *message;
@@ -3718,7 +3718,7 @@ out:
 }
 
 /* feature 0: attaches to or detaches from the packet service (command 152) */
-int SceBbmcForDriver_75FA68D3(int subscriberId, SceInt32 attach)
+int sceBbmcNetworkAttachForDriver(int subscriberId, SceInt32 attach)
 {
 	BbmcControl *control = bbmcGetControl();
 	BbmcMessage *message;
@@ -3764,7 +3764,7 @@ busy:
 
 /* feature 5 (network interface): disconnects the network. As Sony's, a failed
  * lookup returns without leaving the critical section. */
-int SceBbmcForDriver_3D27000A(int subscriberId)
+int sceBbmcPacketReleasePDPContextForDriver(int subscriberId)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index;
@@ -3780,7 +3780,7 @@ int SceBbmcForDriver_3D27000A(int subscriberId)
 }
 
 /* feature 5: the reason the last packet data call ended */
-int SceBbmcForDriver_BF550F4A(int subscriberId, BbmcCallEndReason *reason)
+int sceBbmcPacketGetLastCallEndReasonForDriver(int subscriberId, BbmcCallEndReason *reason)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index;
@@ -3801,7 +3801,7 @@ int SceBbmcForDriver_BF550F4A(int subscriberId, BbmcCallEndReason *reason)
 }
 
 /* feature 5: sets packet interface control flags (command 113) */
-int SceBbmcForDriver_FB3DA35E(int subscriberId, SceUInt32 flags)
+int sceBbmcPacketIfSetControlFlagForDriver(int subscriberId, SceUInt32 flags)
 {
 	BbmcControl *control = bbmcGetControl();
 	BbmcMessage *message;
@@ -3841,7 +3841,7 @@ out:
 }
 
 /* feature 5: clears packet interface control flags (command 113) */
-int SceBbmcForDriver_7EA964B6(int subscriberId, SceUInt32 flags)
+int sceBbmcPacketIfClearControlFlagForDriver(int subscriberId, SceUInt32 flags)
 {
 	BbmcControl *control = bbmcGetControl();
 	BbmcMessage *message;
@@ -3881,7 +3881,7 @@ out:
 }
 
 /* feature 5: the packet interface control flags, once no change is pending */
-int SceBbmcForDriver_BC3C8942(int subscriberId, SceUInt32 *flags)
+int sceBbmcPacketIfGetControlFlagForDriver(int subscriberId, SceUInt32 *flags)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index, result;
@@ -3910,7 +3910,7 @@ int SceBbmcForDriver_BC3C8942(int subscriberId, SceUInt32 *flags)
 
 /* feature 5: the current bearer technology and its details. As Sony's, a failed
  * lookup returns without leaving the critical section. */
-int SceBbmcForDriver_E09808A2(int subscriberId, SceUInt32 *bearer)
+int sceBbmcPacketGetCurrentBearerTechForDriver(int subscriberId, SceUInt32 *bearer)
 {
 	BbmcControl *control = bbmcGetControl();
 	SceUInt32 technology, details;
@@ -4085,7 +4085,7 @@ unlock:
 
 /* the state the last transition left: current and target state, the step it
  * stopped at and its status (bbmcSaveTransitionState) */
-int SceBbmcForDriver_A9CF664F(SceInt32 *transition)
+int sceBbmcGetFailureInfoForDriver(SceInt32 *transition)
 {
 	BbmcControl *control = bbmcGetControl();
 	SceInt32 targetState, status;
@@ -4264,7 +4264,7 @@ freeMessage:
 }
 
 /* feature 4: copies out the last proactive command of the SIM toolkit (sceBbmcGetProactiveCmd) */
-int SceBbmcForDriver_399EF002(int subscriberId, BbmcProactiveCmd *command)
+int sceBbmcGetProactiveCmdForDriver(int subscriberId, BbmcProactiveCmd *command)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index, result;
@@ -4292,7 +4292,7 @@ int SceBbmcForDriver_399EF002(int subscriberId, BbmcProactiveCmd *command)
 }
 
 /* feature 4: answers a proactive command (sceBbmcTerminalResponseCmd) (command 167) */
-int SceBbmcForDriver_93E5345A(int subscriberId, const BbmcTerminalResponse *response)
+int sceBbmcTerminalResponseCmdForDriver(int subscriberId, const BbmcTerminalResponse *response)
 {
 	BbmcControl *control = bbmcGetControl();
 	BbmcMessage *message;
@@ -4336,7 +4336,7 @@ free:
 }
 
 /* feature 4: sends a SIM toolkit envelope (sceBbmcEnvelopeCmd) (command 169) */
-int SceBbmcForDriver_F4C8482D(int subscriberId, const QmiCat2CommandOptions *options)
+int sceBbmcEnvelopeCmdForDriver(int subscriberId, const QmiCat2CommandOptions *options)
 {
 	BbmcControl *control = bbmcGetControl();
 	BbmcMessage *message;
@@ -4380,7 +4380,7 @@ free:
 }
 
 /* feature 4: copies out the details of the last SIM file refresh (sceBbmcGetFileRefreshDetail) */
-int SceBbmcForDriver_2930DB51(int subscriberId, BbmcFileRefreshDetail *detail)
+int sceBbmcGetFileRefreshDetailForDriver(int subscriberId, BbmcFileRefreshDetail *detail)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index, result;
@@ -4408,7 +4408,7 @@ int SceBbmcForDriver_2930DB51(int subscriberId, BbmcFileRefreshDetail *detail)
 }
 
 /* feature 4: answers a SIM file refresh (sceBbmcFileRefreshResponse) (command 171) */
-int SceBbmcForDriver_009C73D2(int subscriberId, SceUInt32 response)
+int sceBbmcFileRefreshResponseForDriver(int subscriberId, SceUInt32 response)
 {
 	BbmcControl *control = bbmcGetControl();
 	BbmcMessage *message;
@@ -4451,8 +4451,8 @@ free:
 }
 
 /* feature 4: reads a SIM file (command 173); the content is taken with
- * SceBbmcForDriver_24EE6E9C (sceBbmcReadSimContentStart) */
-int SceBbmcForDriver_D288E771(int subscriberId, const BbmcSimFile *file)
+ * sceBbmcReadSimContentDoneForDriver (sceBbmcReadSimContentStart) */
+int sceBbmcReadSimContentStartForDriver(int subscriberId, const BbmcSimFile *file)
 {
 	BbmcControl *control = bbmcGetControl();
 	BbmcMessage *message;
@@ -4495,7 +4495,7 @@ free:
 }
 
 /* feature 4: the content of the SIM file read last (sceBbmcReadSimContentDone) */
-int SceBbmcForDriver_24EE6E9C(int subscriberId, BbmcSimContentInfo *content)
+int sceBbmcReadSimContentDoneForDriver(int subscriberId, BbmcSimContentInfo *content)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index, result;
@@ -4631,7 +4631,7 @@ out:
 
 /* feature 4: lifts the SIM lock of one personalization feature with its control
  * key (command 179, sceBbmcDepersonalizeCK) */
-int SceBbmcForDriver_683D19BF(int subscriberId, const BbmcControlKeyParam *param)
+int sceBbmcDepersonalizeCKForDriver(int subscriberId, const BbmcControlKeyParam *param)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index, result, i;
@@ -4674,7 +4674,7 @@ unlock:
 
 /* feature 4: unblocks the SIM lock of one personalization feature with its control
  * key (command 180, sceBbmcUnblockCK) */
-int SceBbmcForDriver_6AD4053A(int subscriberId, const BbmcControlKeyParam *param)
+int sceBbmcUnblockCKForDriver(int subscriberId, const BbmcControlKeyParam *param)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index, result, i;
@@ -4717,7 +4717,7 @@ unlock:
 
 /* feature 4: the control key status of one personalization feature
  * (sceBbmcGetCKStatus) */
-int SceBbmcForDriver_3D06FDB0(int subscriberId, SceUInt32 featureId, QmiIndexedResponse *status)
+int sceBbmcGetCKStatusForDriver(int subscriberId, SceUInt32 featureId, QmiIndexedResponse *status)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index, result, i;
@@ -4753,7 +4753,7 @@ unlock:
 
 /* feature 0: what the modem reported, in the layout of IdStorage leaf 0x113
  * (sceBbmcGetIdStorageFrom3GModule) */
-int SceBbmcForDriver_07ADDA90(int subscriberId, BbmcModemConfigurationLeaf *leaf)
+int sceBbmcGetIdStorageFrom3GModuleForDriver(int subscriberId, BbmcModemConfigurationLeaf *leaf)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index, result;
@@ -4909,7 +4909,7 @@ out:
 
 /* features 7 and 0: whether the modem firmware is the one the configuration
  * mode expects (sceBbmcDLUpdaterCheckComVersion) */
-int SceBbmcForDriver_4281E476(int subscriberId, SceUInt32 *matches)
+int sceBbmcDLUpdaterCheckComVersionForDriver(int subscriberId, SceUInt32 *matches)
 {
 	BbmcControl *control = bbmcGetControl();
 	const BbmcModeConfiguration *configuration;
@@ -5010,7 +5010,7 @@ out:
 
 /* features 7 and 0: the firmware archive version the configuration mode
  * expects (sceBbmcDLUpdaterGetLatestArchiveVersion) */
-int SceBbmcForDriver_FCF6A1EA(int subscriberId, SceUInt32 *version)
+int sceBbmcDLUpdaterGetLatestArchiveVersionForDriver(int subscriberId, SceUInt32 *version)
 {
 	BbmcControl *control = bbmcGetControl();
 	const BbmcModeConfiguration *configuration;
@@ -5101,7 +5101,7 @@ out:
 }
 
 /* feature 0: the network's last reject cause (sceBbmcNetGetRejectCause) */
-int SceBbmcForDriver_92D7C12C(int subscriberId, BbmcRejectCause *cause)
+int sceBbmcNetGetRejectCauseForDriver(int subscriberId, BbmcRejectCause *cause)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index, result;
@@ -5130,7 +5130,7 @@ int SceBbmcForDriver_92D7C12C(int subscriberId, BbmcRejectCause *cause)
 
 /* feature 4: the value the last SIM refresh command carried
  * (sceBbmcSimGetPLMNModeBit) */
-int SceBbmcForDriver_864E6CA0(int subscriberId, SceUInt32 *value)
+int sceBbmcSimGetPLMNModeBitForDriver(int subscriberId, SceUInt32 *value)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index, result;
@@ -5253,7 +5253,7 @@ out:
 }
 
 /* feature 0: the modem firmware revision string (sceBbmcGetComFirmVersion) */
-int SceBbmcForDriver_B17A056F(int subscriberId, char *revision, SceSize size)
+int sceBbmcGetComFirmVersionForDriver(int subscriberId, char *revision, SceSize size)
 {
 	BbmcControl *control = bbmcGetControl();
 	int index, result;
@@ -5748,7 +5748,7 @@ int sceBbmcNetworkScanStart(int subscriberId)
 	int ret = bbmcCheckUserPermission();
 
 	if (ret == 0)
-		ret = SceBbmcForDriver_EBC5D3DB(subscriberId);
+		ret = sceBbmcNetworkScanStartForDriver(subscriberId);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -5766,7 +5766,7 @@ int sceBbmcNetworkScanDone(int subscriberId, BbmcNetworkScanInfo *scan)
 	if (ret)
 		goto leave;
 	if (scan == NULL) {
-		ret = SceBbmcForDriver_503C7E0B(subscriberId, NULL);
+		ret = sceBbmcNetworkScanDoneForDriver(subscriberId, NULL);
 		goto leave;
 	}
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
@@ -5774,7 +5774,7 @@ int sceBbmcNetworkScanDone(int subscriberId, BbmcNetworkScanInfo *scan)
 		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
-	ret = SceBbmcForDriver_503C7E0B(subscriberId, buffer);
+	ret = sceBbmcNetworkScanDoneForDriver(subscriberId, buffer);
 	if (ret >= 0)
 		ret = sceKernelCopyToUser(scan, buffer, sizeof(*buffer));
 	bbmcFree(buffer);
@@ -5789,7 +5789,7 @@ int sceBbmcNetworkScanAbort(int subscriberId)
 	int ret = bbmcCheckUserPermission();
 
 	if (ret == 0)
-		ret = SceBbmcForDriver_739274F3(subscriberId);
+		ret = sceBbmcNetworkScanAbortForDriver(subscriberId);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -5800,7 +5800,7 @@ int sceBbmcNetworkAttach(int subscriberId, SceInt32 attach)
 	int ret = bbmcCheckUserPermission();
 
 	if (ret == 0)
-		ret = SceBbmcForDriver_75FA68D3(subscriberId, attach);
+		ret = sceBbmcNetworkAttachForDriver(subscriberId, attach);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -5817,7 +5817,7 @@ int sceBbmcNetGetRejectCause(int subscriberId, BbmcRejectCause *cause)
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
-	ret = SceBbmcForDriver_92D7C12C(subscriberId, &rejectCause);
+	ret = sceBbmcNetGetRejectCauseForDriver(subscriberId, &rejectCause);
 	if (ret >= 0)
 		ret = sceKernelCopyToUser(cause, &rejectCause, sizeof(rejectCause));
 leave:
@@ -5831,7 +5831,7 @@ int sceBbmcPacketReleasePDPContext(int subscriberId)
 	int ret = bbmcCheckUserPermission();
 
 	if (ret == 0)
-		ret = SceBbmcForDriver_3D27000A(subscriberId);
+		ret = sceBbmcPacketReleasePDPContextForDriver(subscriberId);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -5848,7 +5848,7 @@ int sceBbmcPacketGetLastCallEndReason(int subscriberId, BbmcCallEndReason *reaso
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
-	ret = SceBbmcForDriver_BF550F4A(subscriberId, &endReason);
+	ret = sceBbmcPacketGetLastCallEndReasonForDriver(subscriberId, &endReason);
 	if (ret >= 0)
 		ret = sceKernelCopyToUser(reason, &endReason, sizeof(endReason));
 leave:
@@ -5862,7 +5862,7 @@ int sceBbmcPacketIfSetControlFlag(int subscriberId, SceUInt32 flags)
 	int ret = bbmcCheckUserPermission();
 
 	if (ret == 0)
-		ret = SceBbmcForDriver_FB3DA35E(subscriberId, flags);
+		ret = sceBbmcPacketIfSetControlFlagForDriver(subscriberId, flags);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -5873,7 +5873,7 @@ int sceBbmcPacketIfClearControlFlag(int subscriberId, SceUInt32 flags)
 	int ret = bbmcCheckUserPermission();
 
 	if (ret == 0)
-		ret = SceBbmcForDriver_7EA964B6(subscriberId, flags);
+		ret = sceBbmcPacketIfClearControlFlagForDriver(subscriberId, flags);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -5890,7 +5890,7 @@ int sceBbmcPacketIfGetControlFlag(int subscriberId, SceUInt32 *flags)
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
-	ret = SceBbmcForDriver_BC3C8942(subscriberId, &controlFlags);
+	ret = sceBbmcPacketIfGetControlFlagForDriver(subscriberId, &controlFlags);
 	if (ret >= 0)
 		ret = sceKernelCopyToUser(flags, &controlFlags, sizeof(controlFlags));
 leave:
@@ -5910,7 +5910,7 @@ int sceBbmcPacketGetCurrentBearerTech(int subscriberId, SceUInt32 *bearer)
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
-	ret = SceBbmcForDriver_E09808A2(subscriberId, bearerTech);
+	ret = sceBbmcPacketGetCurrentBearerTechForDriver(subscriberId, bearerTech);
 	if (ret >= 0)
 		ret = sceKernelCopyToUser(bearer, bearerTech, sizeof(bearerTech));
 leave:
@@ -6104,7 +6104,7 @@ int sceBbmcDLQAbort(int subscriberId)
 	int ret = bbmcCheckUserPermission();
 
 	if (ret == 0)
-		ret = SceBbmcForDriver_B7E650A9(subscriberId);
+		ret = sceBbmcDLQAbortForDriver(subscriberId);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -6142,7 +6142,7 @@ int sceBbmcGetFailureInfo(SceInt32 *transition)
 	int ret = bbmcCheckUserPermission();
 
 	if (ret == 0) {
-		ret = SceBbmcForDriver_A9CF664F(failure);
+		ret = sceBbmcGetFailureInfoForDriver(failure);
 		if (ret >= 0)
 			ret = sceKernelCopyToUser(transition, failure, sizeof(failure));
 	}
@@ -6371,7 +6371,7 @@ int sceBbmcDLUpdaterGetLatestArchiveVersion(int subscriberId, SceUInt32 *version
 	int ret = bbmcCheckUserPermission();
 
 	if (ret == 0) {
-		ret = SceBbmcForDriver_FCF6A1EA(subscriberId, &latestVersion);
+		ret = sceBbmcDLUpdaterGetLatestArchiveVersionForDriver(subscriberId, &latestVersion);
 		if (ret >= 0 && version != NULL)
 			ret = sceKernelCopyToUser(version, &latestVersion, sizeof(latestVersion));
 	}
@@ -6386,7 +6386,7 @@ int sceBbmcDLUpdaterCheckComVersion(int subscriberId, SceUInt32 *matches)
 	int ret = bbmcCheckUserPermission();
 
 	if (ret == 0) {
-		ret = SceBbmcForDriver_4281E476(subscriberId, &versionMatches);
+		ret = sceBbmcDLUpdaterCheckComVersionForDriver(subscriberId, &versionMatches);
 		if (ret >= 0 && matches != NULL)
 			ret = sceKernelCopyToUser(matches, &versionMatches, sizeof(versionMatches));
 	}
@@ -6428,7 +6428,7 @@ int sceBbmcGetProactiveCmd(int subscriberId, BbmcProactiveCmd *command)
 		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
-	ret = SceBbmcForDriver_399EF002(subscriberId, buffer);
+	ret = sceBbmcGetProactiveCmdForDriver(subscriberId, buffer);
 	if (ret >= 0)
 		ret = sceKernelCopyToUser(command, buffer, sizeof(*buffer));
 	bbmcFree(buffer);
@@ -6459,7 +6459,7 @@ int sceBbmcTerminalResponseCmd(int subscriberId, const BbmcTerminalResponse *res
 	memset(buffer, 0, sizeof(*buffer));
 	ret = sceKernelCopyFromUser(buffer, response, sizeof(*buffer));
 	if (ret >= 0)
-		ret = SceBbmcForDriver_93E5345A(subscriberId, buffer);
+		ret = sceBbmcTerminalResponseCmdForDriver(subscriberId, buffer);
 	bbmcFree(buffer);
 leave:
 	sceSyscallLeave(saved);
@@ -6488,7 +6488,7 @@ int sceBbmcEnvelopeCmd(int subscriberId, const QmiCat2CommandOptions *options)
 	memset(buffer, 0, sizeof(*buffer));
 	ret = sceKernelCopyFromUser(buffer, options, sizeof(*buffer));
 	if (ret >= 0)
-		ret = SceBbmcForDriver_F4C8482D(subscriberId, buffer);
+		ret = sceBbmcEnvelopeCmdForDriver(subscriberId, buffer);
 	bbmcFree(buffer);
 leave:
 	sceSyscallLeave(saved);
@@ -6514,7 +6514,7 @@ int sceBbmcGetFileRefreshDetail(int subscriberId, BbmcFileRefreshDetail *detail)
 		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
-	ret = SceBbmcForDriver_2930DB51(subscriberId, buffer);
+	ret = sceBbmcGetFileRefreshDetailForDriver(subscriberId, buffer);
 	if (ret >= 0)
 		ret = sceKernelCopyToUser(detail, buffer, sizeof(*buffer));
 	bbmcFree(buffer);
@@ -6529,7 +6529,7 @@ int sceBbmcFileRefreshResponse(int subscriberId, SceUInt32 response)
 	int ret = bbmcCheckUserPermission();
 
 	if (ret == 0)
-		ret = SceBbmcForDriver_009C73D2(subscriberId, response);
+		ret = sceBbmcFileRefreshResponseForDriver(subscriberId, response);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -6556,7 +6556,7 @@ int sceBbmcReadSimContentStart(int subscriberId, const BbmcSimFile *file)
 	__builtin_memset(buffer, 0, sizeof(*buffer));
 	ret = sceKernelCopyFromUser(buffer, file, sizeof(*buffer));
 	if (ret >= 0)
-		ret = SceBbmcForDriver_D288E771(subscriberId, buffer);
+		ret = sceBbmcReadSimContentStartForDriver(subscriberId, buffer);
 	bbmcFree(buffer);
 leave:
 	sceSyscallLeave(saved);
@@ -6582,7 +6582,7 @@ int sceBbmcReadSimContentDone(int subscriberId, BbmcSimContentInfo *content)
 		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
-	ret = SceBbmcForDriver_24EE6E9C(subscriberId, buffer);
+	ret = sceBbmcReadSimContentDoneForDriver(subscriberId, buffer);
 	if (ret >= 0)
 		ret = sceKernelCopyToUser(content, buffer, sizeof(*buffer));
 	bbmcFree(buffer);
@@ -6655,7 +6655,7 @@ int sceBbmcDepersonalizeCK(int subscriberId, const BbmcControlKeyParam *param)
 	}
 	ret = sceKernelCopyFromUser(buffer, param, sizeof(*buffer));
 	if (ret >= 0)
-		ret = SceBbmcForDriver_683D19BF(subscriberId, buffer);
+		ret = sceBbmcDepersonalizeCKForDriver(subscriberId, buffer);
 	bbmcFree(buffer);
 leave:
 	sceSyscallLeave(saved);
@@ -6683,7 +6683,7 @@ int sceBbmcUnblockCK(int subscriberId, const BbmcControlKeyParam *param)
 	}
 	ret = sceKernelCopyFromUser(buffer, param, sizeof(*buffer));
 	if (ret >= 0)
-		ret = SceBbmcForDriver_6AD4053A(subscriberId, buffer);
+		ret = sceBbmcUnblockCKForDriver(subscriberId, buffer);
 	bbmcFree(buffer);
 leave:
 	sceSyscallLeave(saved);
@@ -6709,7 +6709,7 @@ int sceBbmcGetCKStatus(int subscriberId, SceUInt32 featureId, QmiIndexedResponse
 		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
-	ret = SceBbmcForDriver_3D06FDB0(subscriberId, featureId, buffer);
+	ret = sceBbmcGetCKStatusForDriver(subscriberId, featureId, buffer);
 	if (ret >= 0)
 		ret = sceKernelCopyToUser(status, buffer, sizeof(*buffer));
 	bbmcFree(buffer);
@@ -6730,7 +6730,7 @@ int sceBbmcSimGetPLMNModeBit(int subscriberId, SceUInt32 *value)
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
-	ret = SceBbmcForDriver_864E6CA0(subscriberId, &modeBit);
+	ret = sceBbmcSimGetPLMNModeBitForDriver(subscriberId, &modeBit);
 	if (ret >= 0)
 		ret = sceKernelCopyToUser(value, &modeBit, sizeof(modeBit));
 leave:
@@ -6757,7 +6757,7 @@ int sceBbmcGetIdStorageFrom3GModule(int subscriberId, BbmcModemConfigurationLeaf
 		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
-	ret = SceBbmcForDriver_07ADDA90(subscriberId, buffer);
+	ret = sceBbmcGetIdStorageFrom3GModuleForDriver(subscriberId, buffer);
 	if (ret >= 0)
 		ret = sceKernelCopyToUser(leaf, buffer, sizeof(*buffer));
 	bbmcFree(buffer);
@@ -6830,7 +6830,7 @@ int sceBbmcGetComFirmVersion(int subscriberId, char *revision, SceSize size)
 		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
-	ret = SceBbmcForDriver_B17A056F(subscriberId, buffer, size);
+	ret = sceBbmcGetComFirmVersionForDriver(subscriberId, buffer, size);
 	if (ret >= 0)
 		ret = sceKernelCopyToUser(revision, buffer, size);
 	bbmcFree(buffer);

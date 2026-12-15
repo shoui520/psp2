@@ -66,7 +66,7 @@ static inline int npImpsCreateClient(const IpmiWrapper::Client::Config *config)
 	s_npImps.clientMemory = memory;
 	if (memory == NULL)
 		return NP_IMPS_UTILITY_ERROR_OUT_OF_MEMORY;
-	ret = SceIpmi_22625598(&s_npImps.client, config, memory);
+	ret = _ZN11IpmiWrapper6Client6createEPPS0_PKNS0_6ConfigEPv(&s_npImps.client, config, memory);
 	if (ret < 0) {
 		s_npImps.free(s_npImps.clientMemory);
 		return ret;
@@ -110,12 +110,12 @@ int sceNpImpsUtilityForNpInfraInit(const NpAllocator *allocator)
 	ret = npImpsCreateClient(&config);
 	if (ret < 0)
 		goto error_delete_mutex;
-	ret = SceIpmi_B56BAC7F(s_npImps.client);
+	ret = _ZN11IpmiWrapper6Client7connectEv(s_npImps.client);
 	if (ret >= 0) {
 		s_npImps.initialized = true;
 		return 0;
 	}
-	SceIpmi_D73C03D2(s_npImps.client);
+	_ZN11IpmiWrapper6Client7destroyEv(s_npImps.client);
 	s_npImps.client = NULL;
 	s_npImps.free(s_npImps.clientMemory);
 error_delete_mutex:
@@ -137,8 +137,8 @@ int sceNpImpsUtilityForNpInfraTerm(void)
 	s_npImps.callback = NULL;
 	s_npImps.callbackArg = NULL;
 	sceKernelUnlockLwMutex(s_npImps.mutex, 1);
-	SceIpmi_B943F5D9(s_npImps.client);
-	SceIpmi_D73C03D2(s_npImps.client);
+	_ZN11IpmiWrapper6Client10disconnectEv(s_npImps.client);
+	_ZN11IpmiWrapper6Client7destroyEv(s_npImps.client);
 	s_npImps.client = NULL;
 	s_npImps.free(s_npImps.clientMemory);
 	sceKernelDeleteLwMutex(s_npImps.mutex);

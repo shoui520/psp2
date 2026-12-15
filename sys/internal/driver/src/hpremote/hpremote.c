@@ -361,7 +361,7 @@ int module_start(SceSize args, void *argp)
 	return 0;
 }
 
-int SceHpremoteForDriver_D22913DB(void (*handler)(int, int, int, int, int, void *), void *arg)
+int sceHprmSetConnectCallback(void (*handler)(int, int, int, int, int, void *), void *arg)
 {
 	int intr = sceKernelCpuSuspendIntr();
 
@@ -371,7 +371,7 @@ int SceHpremoteForDriver_D22913DB(void (*handler)(int, int, int, int, int, void 
 	return 0;
 }
 
-int SceHpremoteForDriver_C7154136(int callback)
+int sceHprmRegisterCallback(int callback)
 {
 	int intr = sceKernelCpuSuspendIntr(), i;
 
@@ -387,7 +387,7 @@ int SceHpremoteForDriver_C7154136(int callback)
 	return 0;
 }
 
-int SceHpremoteForDriver_68D64A0F(int callback)
+int sceHprmUnregisterCallback(int callback)
 {
 	int intr = sceKernelCpuSuspendIntr(), i;
 
@@ -403,7 +403,7 @@ int SceHpremoteForDriver_68D64A0F(int callback)
 	return 0;
 }
 
-int SceHpremoteForDriver_71B5FB67(void)
+int sceHprmGetHpDetect(void)
 {
 	return remote.input;
 }
@@ -413,34 +413,34 @@ int SceHpremoteForDriver_2229EF51(void)
 	return remote.multiType;
 }
 
-int SceHpremoteForDriver_7E69EDA4(void)
+int sceHprmIsHeadphoneExist(void)
 {
 	return remote.status[0] < 0 ? 0 : remote.status[0];
 }
 
-int SceHpremoteForDriver_208DB1BD(void)
+int sceHprmIsRemoteExist(void)
 {
 	return remote.status[1] < 0 ? 0 : remote.status[1];
 }
 
-int SceHpremoteForDriver_219C58F1(void)
+int sceHprmIsMicrophoneExist(void)
 {
 	return remote.status[2] < 0 ? 0 : remote.status[2];
 }
 
-int SceHpremoteForDriver_7735C403(void)
+int sceHprmShutdown(void)
 {
 	sceKernelSetEventFlag(remote.event, 0x40000000);
 	return 0;
 }
 
-int SceHpremoteForDriver_4D1E622C(void)
+int sceHprmReset(void)
 {
 	sceKernelSetEventFlag(remote.event, 8);
 	return 0;
 }
 
-int SceHpremoteForDriver_7B038374(void **state)
+int sceHprmGetInternalState(void **state)
 {
 	if (state)
 		*state = &remote;

@@ -172,7 +172,7 @@ int MtpResponderProto2::endDownload(void)
 	if (failed != false)
 		mode = PROTO2_CLOSE_FAILED;
 	MTPR2_PRINT_ERROR();
-	SceLibMtp_77793BF2((SceUInt32)handle, mode);
+	sceMtpSetResponse((SceUInt32)handle, mode);
 	sceKernelDelayThread(PROTO2_CLOSE_DELAY_US);
 	int ret = mtpIfEndCommon((SceUInt32)handle, NULL, NULL);
 	sceKernelDelayThread(PROTO2_CLOSE_DELAY_US);
@@ -307,7 +307,7 @@ int MtpResponderProto2::abortDownload(void)
 		return MTPR2_ERROR_CANCELED;
 	aborted = true;
 	MTPR2_PRINT_ERROR();
-	int ret = SceLibMtp_1021F75F((SceUInt32)handle);
+	int ret = sceMtpCancelExecution((SceUInt32)handle);
 	if (ret < 0)
 		MTPR2_PRINT_ERROR();
 	return ret;

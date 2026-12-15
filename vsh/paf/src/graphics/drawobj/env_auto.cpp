@@ -126,7 +126,7 @@ void EnvAuto::UpdateSphereMap()
 	}
 
 	texture = m_sphere_map.get();
-	ScePafGraphics_309D2902(texture, 0, texture->m_desc.m_width, texture->m_desc.m_height,
+	_ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(texture, 0, texture->m_desc.m_width, texture->m_desc.m_height,
 				texture->m_desc.m_format, texture->m_desc.m_levels, texels.ptr);
 	m_sphere_map->setWrapS(arl::TEXTURE_WRAP_CLAMP_FULL_BORDER);
 	m_sphere_map->setWrapT(arl::TEXTURE_WRAP_CLAMP_FULL_BORDER);
@@ -138,7 +138,7 @@ void EnvAuto::CreateCaptureTexture(common::SharedPtr<arl::Texture2D> &texture,
 	arl::ArlInstance *gl = arl::Gl();
 
 	texture = common::SharedPtr<arl::Texture2D>(new arl::Texture2D(gl->m_default_allocator));
-	ScePafGraphics_C4BD3558(texture.get(), size.m_width, size.m_height, ImageMode_RGBA8888, 0,
+	_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(texture.get(), size.m_width, size.m_height, ImageMode_RGBA8888, 0,
 				arl::SurfaceFlags()
 					.Set(arl::TEXTURE)
 					.Set(arl::COLOR_SURFACE)
@@ -309,10 +309,10 @@ void EnvAuto::CopyScreenForRefractions()
 		*shared = common::SharedPtr<arl::Texture2D>(new arl::Texture2D(gl->m_default_allocator));
 
 		arl::Texture2D *texture = shared->get();
-		arl::SurfaceSize size = ScePafGraphics_AC339F46(gl);
+		arl::SurfaceSize size = _ZNK3paf5graph3arl11ArlInstance26GetFrameBufferInternalSizeEv(gl);
 
-		ScePafGraphics_C4BD3558(texture, size.m_width, size.m_height,
-					ScePafGraphics_96173730(gl), 0, ScePafGraphics_BB119805(gl));
+		_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(texture, size.m_width, size.m_height,
+					_ZNK3paf5graph3arl11ArlInstance20GetFrameBufferFormatEv(gl), 0, _ZNK3paf5graph3arl11ArlInstance26GetFrameBufferSurfaceFlagsEv(gl));
 	}
 	gl->CopyTexImage2D(*shared, 0, 0, 0, (*shared)->m_desc.m_width,
 			   (*shared)->m_desc.m_height);

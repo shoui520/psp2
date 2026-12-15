@@ -81,13 +81,13 @@ set(MODULE_IMPORT_FUNCS
 	sceKernelFreeMemBlock
 	sceKernelGetMemBlockBase
 	sceKernelAllocMemBlock
-	ScePafStdc_1B77082E
-	ScePafStdc_2730262C
-	ScePafStdc_6AB297BE
-	ScePafStdc_C95732BB
-	ScePafStdc_CB26B866
-	ScePafStdc_F36BABE3
-	ScePafStdc_FC5CD359
+	ScePafStdc__ZdlPv
+	__cxa_pure_virtual
+	ScePafStdc___cxa_guard_release
+	ScePafStdc___aeabi_atexit
+	ScePafStdc___cxa_guard_acquire
+	ScePafStdc___cxa_finalize
+	ScePafStdc__Znwj
 )
 set(MODULE_IMPORT_VARS
 	__stack_chk_guard

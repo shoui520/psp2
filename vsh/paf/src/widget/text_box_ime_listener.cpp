@@ -420,7 +420,7 @@ int32_t TextBoxImeListener::NotifyCaretMove(TextBox *text_box)
 		m_text_box->GetCaretIndex(caret);
 		if (m_preedit_len != 0) {
 			if (caret >= m_preedit_index && m_preedit_index + m_preedit_len >= caret)
-				ScePafLowlayer_5CE62E49(m_ime, caret - m_preedit_index);
+				sceImeVshSetCaretIndexInPreedit(m_ime, caret - m_preedit_index);
 			else
 				sceImeVshConfirmPreedit(m_ime);
 		}

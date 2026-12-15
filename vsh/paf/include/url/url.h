@@ -88,8 +88,8 @@ private:
 
 /* Copies of GetUrlString and GetUrlWString; no name found for their NIDs. */
 extern "C" {
-paf::string ScePafMisc_14C9C3D8(const paf::Url *url);
-paf::wstring ScePafMisc_2E04CDAE(const paf::Url *url);
+paf::string _ZNK3paf3Url24GetStandardizedUrlStringEv(const paf::Url *url);
+paf::wstring _ZNK3paf3Url25GetStandardizedUrlWStringEv(const paf::Url *url);
 }
 
 #endif

@@ -56,7 +56,7 @@ void IndexArray::draw(ArlInstance &gl, Primitive primitive, uint32_t count)
 
 using namespace paf::graph::arl;
 
-void ScePafGraphics_72FB29E9(ArlInstance *gl, Primitive primitive, uint32_t count, uint32_t wrap)
+void _ZN3paf5graph3arl11VertexArray19DrawArraysInstancedERNS1_11ArlInstanceENS1_9PrimitiveEij(ArlInstance *gl, Primitive primitive, uint32_t count, uint32_t wrap)
 {
 	IndexArray *indices = gl->m_quad_indices;
 
@@ -65,7 +65,7 @@ void ScePafGraphics_72FB29E9(ArlInstance *gl, Primitive primitive, uint32_t coun
 	DrawDone(*gl);
 }
 
-void ScePafGraphics_AE5BBA4B(IndexArray *indices, ArlInstance *gl, Primitive primitive,
+void _ZN3paf5graph3arl10IndexArray13drawInstancedERNS1_11ArlInstanceENS1_9PrimitiveEjj(IndexArray *indices, ArlInstance *gl, Primitive primitive,
 			     uint32_t count, uint32_t wrap)
 {
 	sceGxmDrawInstanced(gl->m_context, (SceGxmPrimitiveType)primitive, indices->m_format,

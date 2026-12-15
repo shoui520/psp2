@@ -118,17 +118,17 @@ typedef struct IpmiClientConfig {
 typedef struct IpmiHandle IpmiHandle;
 
 extern SceSize SceIpmi_296D44D4(const IpmiClientConfig *pConfig);
-extern int SceIpmi_BC3A3031(IpmiHandle **ppHandle, const IpmiClientConfig *pConfig, void *pMemory);
-extern int SceIpmi_2C6DB642(IpmiHandle *pHandle);
+extern int _ZN11BlockingIpc6Client6createEPPS0_PKNS0_6ConfigEPv(IpmiHandle **ppHandle, const IpmiClientConfig *pConfig, void *pMemory);
+extern int _ZN11BlockingIpc6Client7connectEv(IpmiHandle *pHandle);
 extern IpmiClient *SceIpmi_1372C7B7(IpmiHandle *pHandle);
-extern int SceIpmi_3554D4B0(IpmiHandle *pHandle);
-extern int SceIpmi_367CEF82(IpmiHandle *pHandle, int *pRequestId, SceUInt32 flags, void *pReserved);
-extern int SceIpmi_48E072C8(IpmiHandle *pHandle, int requestId);
-extern int SceIpmi_5ECD40E9(IpmiHandle *pHandle, int option);
+extern int _ZN11BlockingIpc6Client10disconnectEv(IpmiHandle *pHandle);
+extern int _ZN11BlockingIpc6Client13createRequestEPiPKvj(IpmiHandle *pHandle, int *pRequestId, SceUInt32 flags, void *pReserved);
+extern int _ZN11BlockingIpc6Client12abortRequestEi(IpmiHandle *pHandle, int requestId);
+extern int _ZN11BlockingIpc6Client14destroyRequestEi(IpmiHandle *pHandle, int option);
 extern int SceIpmi_7C002FEC(IpmiHandle *pHandle, int requestId, void *pEvent);
 extern int SceIpmi_7E079E19(IpmiHandle *pHandle, void *pEvent, int timeout);
-extern int SceIpmi_8A0BAC4E(IpmiHandle *pHandle, int requestId);
-extern int SceIpmi_A20BB95B(IpmiHandle *pHandle);
+extern int _ZN11BlockingIpc6Client14endBlockingIpcEi(IpmiHandle *pHandle, int requestId);
+extern int _ZN11BlockingIpc6Client7destroyEv(IpmiHandle *pHandle);
 
 typedef void *SceClibMspace;
 

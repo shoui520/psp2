@@ -17,7 +17,7 @@
 #include <allocator/heap_allocator.h>
 
 extern "C" {
-void *ScePafStdc_3CF19248(SceSize size, void *heap);
+void *_ZnajPN3paf6memory13HeapAllocatorE(SceSize size, void *heap);
 }
 
 static inline void *musiccoreAllocFromPafHeap(SceSize size, void *heap)
@@ -506,7 +506,7 @@ FixedFramePipe::FixedFramePipe(uint32_t frameBytes, int slotCount,
     , m_lock("SceShellMusicCorePipe")
 {
     m_framePool = BufferPool::getInstance()->acquireTyped(6);
-    m_slots = (MediaFrameBuffer *)ScePafStdc_3CF19248(sizeof(MediaFrameBuffer) * (SceSize)slotCount,
+    m_slots = (MediaFrameBuffer *)_ZnajPN3paf6memory13HeapAllocatorE(sizeof(MediaFrameBuffer) * (SceSize)slotCount,
                                                       getLocalHeap());
     if (m_framePool == NULL || m_slots == NULL) {
         if (m_framePool != NULL) {

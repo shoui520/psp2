@@ -16,7 +16,7 @@
 #include "../MDGenerator/md_generator.h"
 
 extern "C" {
-void *ScePafStdc_3CF19248(size_t size, paf::memory::HeapAllocator *allocator);
+void *_ZnajPN3paf6memory13HeapAllocatorE(size_t size, paf::memory::HeapAllocator *allocator);
 paf::memory::HeapAllocator *GetGlobalHeapAllocator(void);
 }
 

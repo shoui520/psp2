@@ -1685,7 +1685,7 @@ public:
 
 		arl::Texture2D *texture = m_texture.get();
 
-		ScePafGraphics_309D2902(texture, 0, texture->m_desc.m_width, texture->m_desc.m_height,
+		_ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(texture, 0, texture->m_desc.m_width, texture->m_desc.m_height,
 					texture->m_desc.m_format, texture->m_desc.m_levels, levels.ptr);
 		m_texture->setWrapS(arl::TEXTURE_WRAP_CLAMP_FULL_BORDER);
 		m_texture->setWrapT(arl::TEXTURE_WRAP_CLAMP_FULL_BORDER);

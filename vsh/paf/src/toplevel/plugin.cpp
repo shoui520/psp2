@@ -309,7 +309,7 @@ void Plugin::UnloadResourceTable_Texture()
 {
 	if (m_resource_data != NULL)
 		return;
-	ScePafResource_D60FF214(m_rscobj, m_decode_heap);
+	_ZN3paf8resource11ResourceObj18UnloadTextureTableEPNS_6memory13HeapAllocatorE(m_rscobj, m_decode_heap);
 	m_texture_table_loaded = false;
 }
 
@@ -602,7 +602,7 @@ void Plugin::LoadResourceTable_Texture()
 {
 	if (m_resource_data != NULL)
 		return;
-	if (ScePafResource_B72D030D(m_rscobj, 64, m_decode_heap) == 0)
+	if (_ZN3paf8resource11ResourceObj16LoadTextureTableEjPNS_6memory13HeapAllocatorE(m_rscobj, 64, m_decode_heap) == 0)
 		m_texture_table_loaded = true;
 }
 
@@ -861,7 +861,7 @@ Plugin::Plugin(const InitParam *param)
 				    (m_option & Option_RememberSurface)) {
 					if (m_resource_data != NULL)
 						m_rscobj->SetTextureTable(64);
-					else if (ScePafResource_B72D030D(m_rscobj, 64, m_decode_heap) == 0)
+					else if (_ZN3paf8resource11ResourceObj16LoadTextureTableEjPNS_6memory13HeapAllocatorE(m_rscobj, 64, m_decode_heap) == 0)
 						m_texture_table_loaded = true;
 
 					cxml::Element table =
@@ -897,7 +897,7 @@ Plugin::Plugin(const InitParam *param)
 						if (m_rscobj != NULL) {
 							LoadResourceTable_Template();
 							if (m_rscobj != NULL && m_resource_data == NULL)
-								ScePafResource_CEED7338(m_rscobj);
+								_ZN3paf8resource11ResourceObj9CloseFileEv(m_rscobj);
 						}
 					}
 				}
@@ -1727,7 +1727,7 @@ ui::Widget *Plugin::CreateWidgetWithStyleType(ui::Widget *parent, const char *ty
 	if (wparam != NULL) {
 		wparam->m_id = id;
 		wparam->AttachPlugin(this);
-		ScePafResource_190E99A6(wparam, widget);
+		_ZN3paf2ui11WidgetParam6AttachEPNS0_6WidgetE(wparam, widget);
 		wparam->m_style_id = style;
 		info->m_wparam = wparam;
 		if (style_param != NULL)
@@ -2901,7 +2901,7 @@ void Plugin::SetNodeEntity_AddTexture(const IDParam &id, AddTextureInfo &info)
 }
 
 /* a texture loaded from the buffer into the plugin's surface pool */
-intrusive_ptr<graph::Surface> ScePafToplevel_F13D2937(Plugin *plugin, void *buf, uint32_t size,
+intrusive_ptr<graph::Surface> _ZN3paf6Plugin11LoadTextureEPvjjbj(Plugin *plugin, void *buf, uint32_t size,
 						      uint32_t type, bool compressed,
 						      uint32_t origsize)
 {

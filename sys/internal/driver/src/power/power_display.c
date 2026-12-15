@@ -46,9 +46,9 @@ int powerInitializeDisplayControl(void)
 		s_powerDisplayState.controllerIdleGate = 1;
 		s_powerDisplayState.ledWorkEnabled = 1;
 	}
-	ScePowerForDriver_1BA2FCAE(1, 0x400, 45000000,
+	scePowerSetIdleCallback(1, 0x400, 45000000,
 				powerDisplayIdleDimOrReset, NULL);
-	ScePowerForDriver_1BA2FCAE(2, 0x400, 60000000,
+	scePowerSetIdleCallback(2, 0x400, 60000000,
 				powerDisplayIdleExpired, NULL);
 	return 0;
 }
@@ -79,13 +79,13 @@ void powerRefreshDisplayBrightness(void)
 				continue;
 			brightness = powerGetDisplayHeadBrightness(head);
 			s_powerDisplayState.brightness[head] = brightness;
-			SceDisplayForDriver_9E3C6DC6(head, brightness);
+			sceDisplaySetBrightness(head, brightness);
 		}
 	}
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&s_powerIdleLock, intrState);
 }
 
-SceUInt32 ScePowerForDriver_394DE492(void)
+SceUInt32 scePowerGetDisplayActive(void)
 {
 	return s_powerDisplayState.displayEnabled;
 }
@@ -111,7 +111,7 @@ uint32_t powerSwitchDisplay(uint32_t enabled, uint32_t reason)
 			continue;
 		brightness = enabled ? powerGetDisplayHeadBrightness(head) : 0;
 		s_powerDisplayState.brightness[head] = brightness;
-		SceDisplayForDriver_9E3C6DC6(head, brightness);
+		sceDisplaySetBrightness(head, brightness);
 	}
 	if (enabled) {
 		SceCtrlForDriver_12C13A72(0, 0x0400ffff);
@@ -119,7 +119,7 @@ uint32_t powerSwitchDisplay(uint32_t enabled, uint32_t reason)
 		SceTouchForDriver_328E38B0(1, 1);
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&s_powerIdleLock, intrState);
 		powerNotifyCallback(POWER_CALLBACKARG_DISPLAY_OFF, 0, POWER_CALLBACKARG_DISPLAY_ON);
-		ScePowerForDriver_EFD3C963(0);
+		scePowerTick(0);
 	} else {
 		SceCtrlForDriver_12C13A72(0x0400ffff, 0);
 		SceTouchForDriver_328E38B0(0, 0);
@@ -156,14 +156,14 @@ void powerDisplayIdleExpired(uint32_t timerId, uint32_t elapsed,
 		if (!s_powerDisplayState.brightness[head])
 			continue;
 		s_powerDisplayState.brightness[head] = 0;
-		SceDisplayForDriver_9E3C6DC6(head, 0);
+		sceDisplaySetBrightness(head, 0);
 		if (sceDisplayGetPrimaryHead() == head)
 			primaryAffected = 1;
 	}
 	if (!primaryAffected)
 		return;
 	if ((s_powerDisplayState.controllerIdleGate &&
-	     !SceCtrlForDriver_FA88D837()) || (ScePowerForDriver_165CE085() & 4))
+	     !SceCtrlForDriver_FA88D837()) || (scePowerGetPowerSwMode() & 4))
 		powerSwitchDisplay(0, 2);
 	powerNotifyCallback(POWER_CALLBACKARG_DISPLAY_ON, POWER_CALLBACKARG_DISPLAY_OFF, 0);
 }
@@ -184,7 +184,7 @@ void powerDisplayIdleDimOrReset(uint32_t timerId, uint32_t elapsed,
 				continue;
 			if (s_powerDisplayState.brightness[head]) {
 				s_powerDisplayState.brightness[head] = 1;
-				SceDisplayForDriver_9E3C6DC6(head, 1);
+				sceDisplaySetBrightness(head, 1);
 			}
 		}
 		return;
@@ -192,7 +192,7 @@ void powerDisplayIdleDimOrReset(uint32_t timerId, uint32_t elapsed,
 	if (!s_powerDisplayState.displayEnabled) {
 		if ((s_powerDisplayState.controllerIdleGate &&
 		     !SceCtrlForDriver_FA88D837()) ||
-		    (ScePowerForDriver_165CE085() & 4))
+		    (scePowerGetPowerSwMode() & 4))
 			return;
 		powerSwitchDisplay(1, 1);
 	}
@@ -204,7 +204,7 @@ void powerDisplayIdleDimOrReset(uint32_t timerId, uint32_t elapsed,
 		    sceDisplayGetPrimaryHead() == head)
 			primaryRestored = 1;
 		s_powerDisplayState.brightness[head] = brightness;
-		SceDisplayForDriver_9E3C6DC6(head, brightness);
+		sceDisplaySetBrightness(head, brightness);
 	}
 	if (primaryRestored)
 		powerNotifyCallback(POWER_CALLBACKARG_DISPLAY_OFF, 0, POWER_CALLBACKARG_DISPLAY_ON);
@@ -215,10 +215,10 @@ int powerTickInternalPredicate(void)
 {
 	if (s_powerDisplayState.controllerIdleGate && !SceCtrlForDriver_FA88D837())
 		return 0;
-	return !(ScePowerForDriver_165CE085() & 4);
+	return !(scePowerGetPowerSwMode() & 4);
 }
 
-int ScePowerForDriver_43D5CE1D(uint32_t brightness)
+int scePowerSetDisplayBrightness(uint32_t brightness)
 {
 	uint32_t limit;
 	unsigned int head;
@@ -240,12 +240,12 @@ int ScePowerForDriver_43D5CE1D(uint32_t brightness)
 		}
 		s_powerDisplayState.brightness[head] = limit;
 		if (s_powerDisplayState.displayEnabled)
-			SceDisplayForDriver_9E3C6DC6(head, limit);
+			sceDisplaySetBrightness(head, limit);
 	}
 	return 0;
 }
 
-uint32_t ScePowerForDriver_D8759B55(void)
+uint32_t scePowerGetDisplayMaxBrightness(void)
 {
 	uint32_t first, second;
 	int status;
@@ -258,7 +258,7 @@ uint32_t ScePowerForDriver_D8759B55(void)
 	return status ? first : second;
 }
 
-int ScePowerForDriver_77027B6B(uint32_t limit)
+int scePowerSetDisplayMaxBrightness(uint32_t limit)
 {
 	uint32_t requested, maximum, previous;
 	unsigned int head;
@@ -283,7 +283,7 @@ int ScePowerForDriver_77027B6B(uint32_t limit)
 			continue;
 		s_powerDisplayState.brightness[head] = maximum;
 		if (s_powerDisplayState.displayEnabled)
-			SceDisplayForDriver_9E3C6DC6(head, maximum);
+			sceDisplaySetBrightness(head, maximum);
 	}
 	return 0;
 }

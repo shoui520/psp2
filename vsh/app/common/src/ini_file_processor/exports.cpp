@@ -5,7 +5,7 @@
 
 #include "ini_internal.h"
 
-extern "C" void ScePafStdc_F36BABE3(void *handle);	/* the module's end: runs what was registered to run at exit */
+extern "C" void ScePafStdc___cxa_finalize(void *handle);	/* the module's end: runs what was registered to run at exit */
 
 /* what the library keeps for a processor object: the implementation, the application's configuration and the
  * allocator the implementation takes its memory from */
@@ -29,7 +29,7 @@ __attribute__((noinline)) static void *iniModuleStart(void)
 
 __attribute__((noinline)) static int iniModuleStop(void)
 {
-	ScePafStdc_F36BABE3(&__dso_handle);
+	ScePafStdc___cxa_finalize(&__dso_handle);
 	return 0;
 }
 
@@ -59,7 +59,7 @@ IniConfig::IniConfig()
 
 IniFileProcessor::IniFileProcessor()
 {
-	IniHolder *holder = (IniHolder *)ScePafStdc_FC5CD359(sizeof(IniHolder));
+	IniHolder *holder = (IniHolder *)ScePafStdc__Znwj(sizeof(IniHolder));
 	IniHolder *made = NULL;
 
 	if (holder != NULL) {
@@ -90,7 +90,7 @@ IniFileProcessor::~IniFileProcessor()
 		}
 		if (holder != NULL) {
 			iniAllocatorRefRelease(&holder->allocator);
-			ScePafStdc_1B77082E(holder);
+			ScePafStdc__ZdlPv(holder);
 		}
 	}
 }

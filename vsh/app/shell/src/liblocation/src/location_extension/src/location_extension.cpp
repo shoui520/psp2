@@ -49,7 +49,7 @@ extern "C" SceInt32 sceLocationGetLocationWifiHistory(SceLocationHandle handle, 
 	if (list == NULL)
 		return SCE_LOCATION_ERROR_INVALID_HANDLE;
 	setClientList(list);
-	info = SceLibLocation_4C8B6F21(handle);
+	info = sceLocationGetClientInfo(handle);
 	if (info == NULL)
 		return SCE_LOCATION_ERROR_INVALID_HANDLE;
 	timestamp.tick = 0;
@@ -69,7 +69,7 @@ extern "C" SceInt32 sceLocationQueryLocationWifiHistory(SceLocationHandle handle
 	if (list == NULL)
 		return SCE_LOCATION_ERROR_INVALID_HANDLE;
 	setClientList(list);
-	info = SceLibLocation_4C8B6F21(handle);
+	info = sceLocationGetClientInfo(handle);
 	if (info == NULL)
 		return SCE_LOCATION_ERROR_INVALID_HANDLE;
 	return getLocationWifiHistory(list, info, true, timestamp, timeout, linfo);
@@ -83,7 +83,7 @@ extern "C" SceInt32 sceLocationCancelQueryLocationWifiHistory(SceLocationHandle 
 	list = SceLibLocation_EFC9BD25();
 	if (list == NULL)
 		return SCE_LOCATION_ERROR_INVALID_HANDLE;
-	info = SceLibLocation_4C8B6F21(handle);
+	info = sceLocationGetClientInfo(handle);
 	if (info == NULL)
 		return SCE_LOCATION_ERROR_INVALID_HANDLE;
 	return cancelQueryLocationWifiHistory(list, info);
@@ -109,7 +109,7 @@ int getLocationWifiHistory(IpcClientList *list, IpcClientInfo *info, bool query,
 	ret = locationServiceGetLocationWifiHistory(info->client, info->handle, query, false,
 						    timestamp, timeout, linfo);
 	if (ret == SCE_LOCATION_ERROR_INTERNAL_FILE_INVALID ||
-	    ((SceLibLocation_0341758B() & LOCATION_MODE_CONFIRM_MASK) ==
+	    ((sceLocationGetMode() & LOCATION_MODE_CONFIRM_MASK) ==
 		     SCE_LOCATION_MODE_CONFIRM_AUTO &&
 	     ret == SCE_LOCATION_INFO_DENIED_BY_USER)) {
 		events = query ? LOCATION_EVENTS_WIFI_HISTORY_QUERY : LOCATION_EVENTS_WIFI_HISTORY;
@@ -130,7 +130,7 @@ int getLocationWifiHistory(IpcClientList *list, IpcClientInfo *info, bool query,
 			}
 			if ((pattern & (LOCATION_EVENT_LOCATION_CANCELED |
 					LOCATION_EVENT_QUERY_CANCELED)) != 0) {
-				if ((SceLibLocation_0341758B() & LOCATION_MODE_CONFIRM_MASK) ==
+				if ((sceLocationGetMode() & LOCATION_MODE_CONFIRM_MASK) ==
 					    SCE_LOCATION_MODE_CONFIRM_AUTO &&
 				    list->confirmStatus == SCE_LOCATION_DIALOG_STATUS_RUNNING) {
 					list->confirmStatus = SCE_LOCATION_DIALOG_STATUS_FINISHED;

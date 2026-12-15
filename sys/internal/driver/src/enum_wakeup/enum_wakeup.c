@@ -61,7 +61,7 @@ int ewPowerOffThread(SceSize args, void *argp)
 					SCE_KERNEL_EVF_WAITMODE_OR |
 					SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT, &bits, NULL);
 		if (bits & EW_EVENT_CHARGED) {
-			ScePowerForDriver_E4E3C316(5);
+			scePowerBatterySetUsbStatus(5);
 			goto standby;
 		}
 		if (bits & (EW_EVENT_TIMER | EW_EVENT_DISPLAY_TIMER | EW_EVENT_SHUTDOWN))
@@ -116,7 +116,7 @@ void ewInitDisplay(void)
 	const SceUInt8 *p = ewIconPpm;
 	int i, j, ret;
 
-	ret = SceDisplayForDriver_AF5EE5BE(0, 0, 0);
+	ret = sceDisplaySetOutputMode(0, 0, 0);
 	if (ret < 0)
 		goto fail;
 	memset(&opt, 0, sizeof(opt));
@@ -229,7 +229,7 @@ int ewMainThread(SceSize args, void *argp)
 	sceLedSetMode(2, SCE_LED_MODE_OFF, NULL);
 	sceRegMgrGetKeyInt("/CONFIG/USB", "usb_charge_enable", &chargeEnable);
 	SceUdcdForDriver_2D91F8C3(chargeEnable);
-	ScePowerForDriver_0CD21B1F(0);
+	scePowerSetPowerSwMode(0);
 	if (SceQafMgrForDriver_52B4E164() != 0) {
 		ewReadButtons();
 		held = ewg.buttons.current;
@@ -278,7 +278,7 @@ clocks:
 			ScePervasiveForDriver_4F64DEF6(1);
 		ScePervasiveForDriver_E0711D42();
 		SceSysconForDriver_3FDD29D6(1, 0);
-		SceHpremoteForDriver_7735C403();
+		sceHprmShutdown();
 		SceClockgenForDriver_F0A0242D();
 		sceClockgenWlanBtClkDisable();
 		SceClockgenForDriver_82F39378();

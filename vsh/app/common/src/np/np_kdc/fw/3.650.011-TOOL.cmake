@@ -128,11 +128,11 @@ set(MODULE_IMPORT_FUNCS
 	SceMtpClient_9920926A
 	SceMtpClient_99E4CEED
 	SceMtpClient_BFB9E02B
-	ScePafStdc_1B77082E
+	ScePafStdc__ZdlPv
 	ScePafStdc_D608246A
-	ScePafStdc_FC5CD359
-	ScePafMisc_7C86911E
-	ScePafMisc_B3B5DF38
+	ScePafStdc__Znwj
+	_ZN3paf6ModuleD1Ev
+	_ZN3paf6ModuleC1EPKcS2_iPKNS0_11ExtraOptionE
 	_sceNpDrmPresetRifProvisionalFlag
 	_sceNpDrmCheckDrmReset
 	_sceNpDrmRemoveActData

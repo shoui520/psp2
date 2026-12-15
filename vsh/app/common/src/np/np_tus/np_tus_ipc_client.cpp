@@ -36,13 +36,13 @@ int tusIpcOpen(const SceUID *processId)
 	if (mem == NULL)
 		return SCE_NP_COMMUNITY_ERROR_OUT_OF_MEMORY;
 
-	int ret = SceIpmi_BC3A3031(&s_tusIpcClient, &config, mem);
+	int ret = _ZN11BlockingIpc6Client6createEPPS0_PKNS0_6ConfigEPv(&s_tusIpcClient, &config, mem);
 	if (ret != 0) {
 		tusMemFree(mem);
 		return ret;
 	}
 
-	ret = SceIpmi_2C6DB642(s_tusIpcClient);
+	ret = _ZN11BlockingIpc6Client7connectEv(s_tusIpcClient);
 	if (ret != 0) {
 		switch (ret) {
 		case NP_TUS_IPMI_ERR_UNAVAILABLE:
@@ -54,14 +54,14 @@ int tusIpcOpen(const SceUID *processId)
 		default:
 			break;
 		}
-		SceIpmi_A20BB95B(s_tusIpcClient);
+		_ZN11BlockingIpc6Client7destroyEv(s_tusIpcClient);
 		tusMemFree(mem);
 		return ret;
 	}
 
 	ret = tusIpcStubOpen(SceIpmi_1372C7B7(s_tusIpcClient), processId);
 	if (ret < 0) {
-		SceIpmi_A20BB95B(s_tusIpcClient);
+		_ZN11BlockingIpc6Client7destroyEv(s_tusIpcClient);
 		tusMemFree(mem);
 		s_tusIpcClient = NULL;
 		return ret;
@@ -72,7 +72,7 @@ int tusIpcOpen(const SceUID *processId)
 	sceClibSnprintf(evfName, sizeof(evfName) - 1, "%s_%08x", "SceNpTusIpc", *processId);
 	SceUID evfId = sceKernelOpenEventFlag(evfName);
 	if (evfId < 0) {
-		SceIpmi_A20BB95B(s_tusIpcClient);
+		_ZN11BlockingIpc6Client7destroyEv(s_tusIpcClient);
 		tusMemFree(mem);
 		s_tusIpcClient = NULL;
 		return evfId;
@@ -91,9 +91,9 @@ int tusIpcClose(void)
 	sceKernelCloseEventFlag(s_tusIpcEventFlagId);
 	tusIpcStubClose(SceIpmi_1372C7B7(s_tusIpcClient), &pid);
 
-	int ret = SceIpmi_3554D4B0(s_tusIpcClient);
+	int ret = _ZN11BlockingIpc6Client10disconnectEv(s_tusIpcClient);
 	if (ret != NP_TUS_IPMI_ERR_NOT_CONNECTED) {
-		SceIpmi_A20BB95B(s_tusIpcClient);
+		_ZN11BlockingIpc6Client7destroyEv(s_tusIpcClient);
 		tusMemFree(s_tusIpcClient);
 		s_tusIpcClient = NULL;
 		return 0;
@@ -106,7 +106,7 @@ int tusIpcCreateRequest(int *reqIdOut, const NpTusCreateRequestParam *param)
 	if (s_tusIpcClient == NULL)
 		return SCE_NP_COMMUNITY_ERROR_NOT_INITIALIZED;
 
-	int ret = SceIpmi_367CEF82(s_tusIpcClient, reqIdOut, param,
+	int ret = _ZN11BlockingIpc6Client13createRequestEPiPKvj(s_tusIpcClient, reqIdOut, param,
 				   sizeof(NpTusCreateRequestParam));
 	if (ret == -2146429149) /* 0x80101723 */
 		return SCE_NP_COMMUNITY_ERROR_TOO_MANY_OBJECTS;
@@ -118,7 +118,7 @@ int tusIpcDestroyRequest(int reqId)
 	if (s_tusIpcClient == NULL)
 		return SCE_NP_COMMUNITY_ERROR_NOT_INITIALIZED;
 
-	int ret = SceIpmi_5ECD40E9(s_tusIpcClient, reqId);
+	int ret = _ZN11BlockingIpc6Client14destroyRequestEi(s_tusIpcClient, reqId);
 	switch (ret) {
 	case -2146429152: /* 0x80101720 */
 	case -2146429151: /* 0x80101721 */
@@ -133,7 +133,7 @@ int tusIpcAbortRequest(int reqId)
 	if (s_tusIpcClient == NULL)
 		return SCE_NP_COMMUNITY_ERROR_NOT_INITIALIZED;
 
-	int ret = SceIpmi_48E072C8(s_tusIpcClient, reqId);
+	int ret = _ZN11BlockingIpc6Client12abortRequestEi(s_tusIpcClient, reqId);
 	if (ret == -2146429152) /* 0x80101720 */
 		return SCE_NP_COMMUNITY_ERROR_INVALID_ID;
 	return ret;

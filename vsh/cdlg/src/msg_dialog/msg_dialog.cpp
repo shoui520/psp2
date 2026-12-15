@@ -75,7 +75,7 @@ using namespace paf;
 #define MSG_DIALOG_MSG_LOCATION_FAILURE			0x7EBE715A
 #define MSG_DIALOG_MSG_LOCATION_FAILURE_RETRY		0xBCCBBDC5
 
-/* the location service's state bits (SceLibLocation_C1CFEC92) */
+/* the location service's state bits (sceLocationGetDeviceStatus) */
 #define MSG_DIALOG_LOCATION_NO_NETWORK		0x2
 #define MSG_DIALOG_LOCATION_DISABLED		0x4
 
@@ -695,7 +695,7 @@ static __attribute__((noinline)) int SysMsgLocation(SceUInt32 type, MsgDialogCon
 				break;
 			}
 		}
-		ret = SceLibLocation_C1CFEC92(&state);
+		ret = sceLocationGetDeviceStatus(&state);
 		if (ret < 0) {
 			if (ret == SCE_LOCATION_ERROR_UNINITIALIZED)
 				ret = SCE_MSG_DIALOG_ERROR_MODULE;

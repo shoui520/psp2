@@ -279,7 +279,7 @@ static void VcpCaptureFrame(const VcpRequest *req)
 	if (sceDisplayWaitVblankStartInternal(head) < 0)
 		goto no_frame;
 	info->size = sizeof(*info);
-	ret = SceDisplayForDriver_3BC165EF(pid, head, index, info);
+	ret = sceDisplayGetProcFrameBufInternal(pid, head, index, info);
 	if (ret < 0)
 		goto failed;
 	if (info->paddr == 0 || fb->pitch == 0 || fb->width == 0 || fb->height == 0)
@@ -301,7 +301,7 @@ static void VcpCaptureFrame(const VcpRequest *req)
 		fb->width = 960;
 		fb->height = 544;
 	}
-	ret = SceDisplayForDriver_707EEE2E(pid, head, index, fb);
+	ret = sceDisplayCaptureFrameBufDMACInternal(pid, head, index, fb);
 	if (ret < 0)
 		goto failed;
 	if (fb->pitch == 0 || fb->width == 0 || fb->height == 0)

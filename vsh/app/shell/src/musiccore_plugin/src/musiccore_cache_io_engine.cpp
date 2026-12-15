@@ -18,7 +18,7 @@
 
 extern "C" {
 void *sce_paf_memcpy(void *dst, const void *src, SceSize len);
-void *ScePafStdc_3CF19248(SceSize size, void *heap);
+void *_ZnajPN3paf6memory13HeapAllocatorE(SceSize size, void *heap);
 }
 
 static inline void *musiccoreAllocFromPafHeap(SceSize size, void *heap)
@@ -56,19 +56,19 @@ struct PrefetchWorkerArg;
 /* 0x8120305C */
 static uint8_t *allocByteArray(int count)
 {
-    return (uint8_t *)ScePafStdc_3CF19248((SceSize)count, getLocalHeap());
+    return (uint8_t *)_ZnajPN3paf6memory13HeapAllocatorE((SceSize)count, getLocalHeap());
 }
 
 /* 0x81203070 */
 static void *allocWordArray(int count)
 {
-    return ScePafStdc_3CF19248((SceSize)(4 * count), getLocalHeap());
+    return _ZnajPN3paf6memory13HeapAllocatorE((SceSize)(4 * count), getLocalHeap());
 }
 
 /* 0x81206DDC */
 static int64_t *allocInt64Array(int count)
 {
-    return (int64_t *)ScePafStdc_3CF19248((SceSize)(8 * count), getLocalHeap());
+    return (int64_t *)_ZnajPN3paf6memory13HeapAllocatorE((SceSize)(8 * count), getLocalHeap());
 }
 
 /* 208-byte CacheIoEngine object (vtable 0x81534504) */
@@ -371,7 +371,7 @@ int CacheIoEngine::initAsyncWorkers(const AsyncRingConfig *asyncConfigs)
     if (m_asyncStreamCount > 127 || asyncConfigs == NULL)
         return CACHE_ERR_INVALID_ARG;
 
-    m_asyncWakeEvents = (SyncEvent *)ScePafStdc_3CF19248(sizeof(SyncEvent) * m_asyncStreamCount, getLocalHeap());
+    m_asyncWakeEvents = (SyncEvent *)_ZnajPN3paf6memory13HeapAllocatorE(sizeof(SyncEvent) * m_asyncStreamCount, getLocalHeap());
     if (m_asyncWakeEvents != NULL) {
         for (uint8_t idx = 0; idx < m_asyncStreamCount; ++idx) {
             new (&m_asyncWakeEvents[idx]) SyncCond("SceShellMusicCoreCommonCond");
@@ -481,7 +481,7 @@ int CacheIoEngine::initAsyncCaches(const AsyncRingConfig *asyncConfigs)
     m_asyncSlotRefCounts = (int **)allocWordArray(m_asyncStreamCount);
     m_asyncRingRawBufs = (void **)allocWordArray(m_asyncStreamCount);
 
-    m_asyncLocks = (SyncMutex *)ScePafStdc_3CF19248(sizeof(SyncMutex) * m_asyncStreamCount, getLocalHeap());
+    m_asyncLocks = (SyncMutex *)_ZnajPN3paf6memory13HeapAllocatorE(sizeof(SyncMutex) * m_asyncStreamCount, getLocalHeap());
     if (m_asyncLocks != NULL) {
         for (uint8_t idx = 0; idx < m_asyncStreamCount; ++idx) {
             new (&m_asyncLocks[idx]) SyncMutex("SceShellMusicCoreCommonLock");

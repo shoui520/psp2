@@ -37,7 +37,7 @@ static inline int fiosOverlayThreadIsDisabled(void)
 	return disabled;
 }
 
-int SceFios2KernelForDriver_2607EE4C(SceFiosOverlay *overlay, SceFiosOverlayID *outId)
+int sceFiosKernelOverlayAddForDriver(SceFiosOverlay *overlay, SceFiosOverlayID *outId)
 {
 	SceUID pid = overlay != NULL ? overlay->pid : SceThreadmgrForDriver_FA54D49A();
 	SceUInt32 state = sceSyscallEnter();
@@ -51,7 +51,7 @@ int SceFios2KernelForDriver_2607EE4C(SceFiosOverlay *overlay, SceFiosOverlayID *
 	return ret;
 }
 
-int SceFios2KernelForDriver_17E65A1C(SceUID pid, SceFiosOverlay *overlay, SceFiosOverlayID *outId)
+int sceFiosKernelOverlayAddForProcessForDriver(SceUID pid, SceFiosOverlay *overlay, SceFiosOverlayID *outId)
 {
 	SceUInt32 state = sceSyscallEnter();
 	int ret;
@@ -64,7 +64,7 @@ int SceFios2KernelForDriver_17E65A1C(SceUID pid, SceFiosOverlay *overlay, SceFio
 	return ret;
 }
 
-int SceFios2KernelForDriver_2368FEB5(SceFiosOverlayID id)
+int sceFiosKernelOverlayRemoveForDriver(SceFiosOverlayID id)
 {
 	SceUID pid = SceThreadmgrForDriver_FA54D49A();
 	SceUInt32 state = sceSyscallEnter();
@@ -75,7 +75,7 @@ int SceFios2KernelForDriver_2368FEB5(SceFiosOverlayID id)
 	return ret;
 }
 
-int SceFios2KernelForDriver_23247EFB(SceUID pid, SceFiosOverlayID id)
+int sceFiosKernelOverlayRemoveForProcessForDriver(SceUID pid, SceFiosOverlayID id)
 {
 	SceUInt32 state = sceSyscallEnter();
 	int ret;
@@ -85,7 +85,7 @@ int SceFios2KernelForDriver_23247EFB(SceUID pid, SceFiosOverlayID id)
 	return ret;
 }
 
-int SceFios2KernelForDriver_725E6817(SceFiosOverlayID id, SceFiosOverlay *outOverlay)
+int sceFiosKernelOverlayGetInfoForDriver(SceFiosOverlayID id, SceFiosOverlay *outOverlay)
 {
 	SceUID pid = SceThreadmgrForDriver_FA54D49A();
 	SceUInt32 state = sceSyscallEnter();
@@ -99,7 +99,7 @@ int SceFios2KernelForDriver_725E6817(SceFiosOverlayID id, SceFiosOverlay *outOve
 	return ret;
 }
 
-int SceFios2KernelForDriver_F1762BC2(SceUID pid, SceFiosOverlayID id, SceFiosOverlay *outOverlay)
+int sceFiosKernelOverlayGetInfoForProcessForDriver(SceUID pid, SceFiosOverlayID id, SceFiosOverlay *outOverlay)
 {
 	SceUInt32 state = sceSyscallEnter();
 	int ret;
@@ -112,7 +112,7 @@ int SceFios2KernelForDriver_F1762BC2(SceUID pid, SceFiosOverlayID id, SceFiosOve
 	return ret;
 }
 
-int SceFios2KernelForDriver_7F8B960C(SceFiosOverlayID id, SceFiosOverlay *overlay)
+int sceFiosKernelOverlayModifyForDriver(SceFiosOverlayID id, SceFiosOverlay *overlay)
 {
 	SceUID pid = SceThreadmgrForDriver_FA54D49A();
 	SceUInt32 state = sceSyscallEnter();
@@ -126,7 +126,7 @@ int SceFios2KernelForDriver_7F8B960C(SceFiosOverlayID id, SceFiosOverlay *overla
 	return ret;
 }
 
-int SceFios2KernelForDriver_853EA82A(SceUID pid, SceFiosOverlayID id, SceFiosOverlay *overlay)
+int sceFiosKernelOverlayModifyForProcessForDriver(SceUID pid, SceFiosOverlayID id, SceFiosOverlay *overlay)
 {
 	SceUInt32 state = sceSyscallEnter();
 	int ret;
@@ -139,7 +139,7 @@ int SceFios2KernelForDriver_853EA82A(SceUID pid, SceFiosOverlayID id, SceFiosOve
 	return ret;
 }
 
-int SceFios2KernelForDriver_FF42AAF0(SceUID pid, unsigned int minOrder, unsigned int maxOrder,
+int sceFiosKernelOverlayGetListForDriver(SceUID pid, unsigned int minOrder, unsigned int maxOrder,
 				 SceFiosOverlayID *outIds, SceSize maxIds, SceSize *outCount)
 {
 	SceUInt32 state = sceSyscallEnter();
@@ -150,7 +150,7 @@ int SceFios2KernelForDriver_FF42AAF0(SceUID pid, unsigned int minOrder, unsigned
 	return ret;
 }
 
-int SceFios2KernelForDriver_0F456345(SceUID pid, int resolveFlag, const char *inPath, char *outPath,
+int sceFiosKernelOverlayResolveSyncForDriver(SceUID pid, int resolveFlag, const char *inPath, char *outPath,
 				     SceSize maxPath)
 {
 	SceFiosKernelResolveParam param = {};
@@ -178,7 +178,7 @@ int SceFios2KernelForDriver_0F456345(SceUID pid, int resolveFlag, const char *in
 	return ret;
 }
 
-int SceFios2KernelForDriver_D3D968FC(SceUID pid, int resolveFlag, const char *inPath,
+int sceFiosKernelOverlayResolveWithRangeSyncForDriver(SceUID pid, int resolveFlag, const char *inPath,
 					      char *outPath, SceSize maxPath, uint8_t minOrder,
 					      uint8_t maxOrder)
 {
@@ -207,7 +207,7 @@ int SceFios2KernelForDriver_D3D968FC(SceUID pid, int resolveFlag, const char *in
 }
 
 /* opens a directory handle in the caller's process heap */
-int SceFios2KernelForDriver_3B329E86(SceFiosKernelDH **outDH, const char *path, unsigned int minOrder,
+int sceFiosKernelOverlayDHOpenSyncForDriver(SceFiosKernelDH **outDH, const char *path, unsigned int minOrder,
 				     unsigned int maxOrder)
 {
 	SceFiosKernelProcessStorage *storage = NULL;
@@ -263,7 +263,7 @@ out:
 }
 
 /* reads the next entry of a directory handle */
-int SceFios2KernelForDriver_28E28A58(SceFiosKernelDH *dh, SceIoDirent *dirent)
+int sceFiosKernelOverlayDHReadSyncForDriver(SceFiosKernelDH *dh, SceIoDirent *dirent)
 {
 	SceUInt32 state = sceSyscallEnter();
 	int ret;
@@ -297,7 +297,7 @@ static inline int fiosDHForget(SceFiosKernelDH *dh)	/* name unknown */
 }
 
 /* closes a directory handle of the caller's */
-int SceFios2KernelForDriver_DD7627EC(SceFiosKernelDH *dh)
+int sceFiosKernelOverlayDHCloseSyncForDriver(SceFiosKernelDH *dh)
 {
 	SceUInt32 state = sceSyscallEnter();
 	int ret;
@@ -331,7 +331,7 @@ out:
 }
 
 /* the stat of the directory a handle lists */
-int SceFios2KernelForDriver_2649408B(SceFiosKernelDH *dh, SceIoStat *stat)
+int sceFiosKernelOverlayDHStatSyncForDriver(SceFiosKernelDH *dh, SceIoStat *stat)
 {
 	SceUInt32 state = sceSyscallEnter();
 	int ret;
@@ -352,7 +352,7 @@ int SceFios2KernelForDriver_2649408B(SceFiosKernelDH *dh, SceIoStat *stat)
 	return ret;
 }
 
-int SceFios2KernelForDriver_35E7E75C(SceFiosKernelDH *dh, SceIoStat *stat, int bits)
+int sceFiosKernelOverlayDHChstatSyncForDriver(SceFiosKernelDH *dh, SceIoStat *stat, int bits)
 {
 	SceUInt32 state = sceSyscallEnter();
 	int ret;
@@ -369,7 +369,7 @@ int SceFios2KernelForDriver_35E7E75C(SceFiosKernelDH *dh, SceIoStat *stat, int b
 	return ret;
 }
 
-int SceFios2KernelForDriver_990F46A5(SceFiosKernelDH *dh, int flag)
+int sceFiosKernelOverlayDHSyncSyncForDriver(SceFiosKernelDH *dh, int flag)
 {
 	SceUInt32 state = sceSyscallEnter();
 	int ret;
@@ -384,7 +384,7 @@ int SceFios2KernelForDriver_990F46A5(SceFiosKernelDH *dh, int flag)
 	return ret;
 }
 
-int SceFios2KernelForDriver_03727E5E(int disabled)
+int sceFiosKernelOverlayThreadSetDisabledForDriver(int disabled)
 {
 	SceFiosKernelThreadState *thread;
 	SceUInt32 state = sceSyscallEnter();
@@ -401,13 +401,13 @@ int SceFios2KernelForDriver_03727E5E(int disabled)
 	return ret;
 }
 
-int SceFios2KernelForDriver_E71192C5(void)
+int sceFiosKernelOverlayThreadIsDisabledForDriver(void)
 {
 	return fiosOverlayThreadIsDisabled();
 }
 
 /* a host0..host9 path is served best by the host scheduler */
-int SceFios2KernelForDriver_241BF0D6(int avail, const char *path)
+int sceFiosKernelOverlayGetRecommendedSchedulerForDriver(int avail, const char *path)
 {
 	SceUInt32 state = sceSyscallEnter();
 	int ret;

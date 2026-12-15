@@ -26,15 +26,15 @@ int sceMtpBeginHttpGetDataWithUrl(const char *url, int arg, SceUInt64 offset,
 	SceUInt32 *contextId);
 int SceLibMtp_520D2696(SceUInt32 contextId);
 int sceMtpBeginHttpGetPropertyWithUrl(const char *url, int arg, SceUInt32 *contextId);
-int SceLibMtp_54CDF039(SceUInt32 contextId, int arg1, int arg2);
+int sceMtpEndHttpGetPropertyWithUrl(SceUInt32 contextId, int arg1, int arg2);
 int SceLibMtp_CA704934(SceUInt32 contextId, void *data, SceSize size, SceSize *received,
 	SceUInt64 *totalSize);
 int sceMtpSendData(SceUInt32 contextId, const void *data, SceSize size, SceSize *sent,
 	SceUInt64 *totalSize);
-int SceLibMtp_77793BF2(SceUInt32 contextId, int result);
+int sceMtpSetResponse(SceUInt32 contextId, int result);
 int sceMtpGetHostInfo(struct MtpStatus *status);
 int SceLibMtp_F82B75F5(struct MtpStatus *status);
-int SceLibMtp_1021F75F(SceUInt32 contextId);
+int sceMtpCancelExecution(SceUInt32 contextId);
 int sceMtpTerminateExecution(void);
 
 #ifdef __cplusplus

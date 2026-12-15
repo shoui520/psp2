@@ -227,7 +227,7 @@ void WaitDummyVSync()
 
 void DevTerm()
 {
-	ScePafGraphics_501B8EB8();
+	_ZN3paf5graph3arl11ArlInstance8FinalizeEv();
 	GraphMem::Exit();
 #ifdef PAF_BUILD_2014
 	if (s_state.m_dev_param.frame_buffer_mode != FrameBuffer_Given)
@@ -394,7 +394,7 @@ int32_t DevInit(const DevInitParam &param)
 			       param.graph_heap_size_on_video_memory,
 			       GraphMem::ModeType_Normal);
 	}
-	ScePafGraphics_38901781(arl_param);
+	_ZN3paf5graph3arl11ArlInstance10InitializeERKNS1_10InitOptionE(arl_param);
 	s_state.m_dev_param = param;
 	common::internal::ResetFrameCount();
 	return 0;
@@ -466,7 +466,7 @@ int32_t DevInit(const DevInitParam &param)
 
 	arl_param.m_ring_buffer_size = param.display_list_size;
 	arl_param.m_memory_mode = s_state.m_frame_buffer_mode;
-	ScePafGraphics_38901781(arl_param);
+	_ZN3paf5graph3arl11ArlInstance10InitializeERKNS1_10InitOptionE(arl_param);
 	common::internal::ResetFrameCount();
 	return 0;
 }

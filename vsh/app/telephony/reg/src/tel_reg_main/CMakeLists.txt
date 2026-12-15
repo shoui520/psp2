@@ -40,8 +40,8 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_stop
 	-Wl,--undefined=getargc
 	-Wl,--undefined=getargv
-	-Wl,--defsym=_ZN3paf2ui15WebViewListenerC2Ev=ScePafWebMapView_794A8DD2
-	-Wl,--defsym=_ZN3paf2ui15WebViewListenerD2Ev=ScePafWebMapView_36FCBE5F
+	-Wl,--defsym=_ZN3paf2ui15WebViewListenerC2Ev=_ZN3paf2ui16IWebViewListenerC2Ev
+	-Wl,--defsym=_ZN3paf2ui15WebViewListenerD2Ev=_ZN3paf2ui16IWebViewListenerD2Ev
 	-Wl,--defsym=_ZN3paf2ui19WebViewDataListenerC2Ev=ScePafWebMapView_7B01B9F2
 	-Wl,--defsym=_ZN3paf2ui19WebViewDataListenerD2Ev=ScePafWebMapView_3BCB03B2
 	-Wl,--defsym=_ZN3paf2ui7WebView16OnWebCoreStartedEv=ScePafWebMapView_3C88A96E

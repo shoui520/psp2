@@ -35,7 +35,7 @@ inline DrawEnv::~DrawEnv()
 }
 
 const char DrawObj::m_drawobj_type[] = "DrawObj";
-extern "C" const uint32_t ScePafGraphics_560A9546 = 0x11;
+extern "C" const uint32_t _ZN3paf5graph18DEFAULT_DRAW_STYLEE = 0x11;
 bool DrawObj::s_safety;
 uint32_t DrawObj::s_dirty_count = 1;
 

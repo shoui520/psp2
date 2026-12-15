@@ -213,7 +213,7 @@ int sceAppMgrInit(void)
 	INIT_RESULT(result, 291);
 	initializeAppMgrDevice();
 	/* The provider's opaque registration type has an ignored int result. */
-	result = ScePowerForDriver_0856FD0A(
+	result = scePowerSetProcessIdleCallback(
 		(PowerProcessIdleCallback)appmgrProcessIdleCallback, NULL);
 #if FW_DEBUG
 	INIT_RESULT(result, 296);

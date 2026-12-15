@@ -123,7 +123,7 @@ SurfaceCLUT::SurfaceCLUT(SurfacePool *pool, ImageMode format, int32_t num_entry)
 	m_pool = pool;
 	if (pool != NULL) {
 		m_clut = pool->Allocate(64, m_clut_size);
-		if (m_clut == NULL && ScePafGraphics_404AC3D7(m_pool) != 0)
+		if (m_clut == NULL && _ZN3paf5graph11SurfacePool17GetDebugPrintFlagEv(m_pool) != 0)
 			sce_paf_printf_dummy();
 	}
 	m_clut_mutex.Lock();
@@ -449,7 +449,7 @@ int32_t Surface::Initialize(SurfacePool *pool, int32_t width, int32_t height, Im
 			else
 				m_mem.bp = pool->Allocate(align_bytes, m_page_size * num_page);
 		}
-		if ((num_page == 0 || m_mem.bp == NULL) && ScePafGraphics_404AC3D7(m_pool) != 0) {
+		if ((num_page == 0 || m_mem.bp == NULL) && _ZN3paf5graph11SurfacePool17GetDebugPrintFlagEv(m_pool) != 0) {
 			sce_paf_printf_dummy();
 			sce_paf_printf_dummy();
 		}
@@ -1070,7 +1070,7 @@ int32_t Surface::Initialize(SurfacePool *pool, int32_t width, int32_t height, Im
 	if (pool != NULL) {
 		if ((num_page == 0 ||
 		     (m_mem.bp = pool->Allocate(1 << m_mem.align, m_page_size * num_page)) == NULL) &&
-		    ScePafGraphics_404AC3D7(m_pool) != 0) {
+		    _ZN3paf5graph11SurfacePool17GetDebugPrintFlagEv(m_pool) != 0) {
 			sce_paf_printf_dummy();
 			sce_paf_printf_dummy();
 		}
@@ -1275,7 +1275,7 @@ int32_t Surface::Resize(int32_t width, int32_t height)
 	if (m_pool != NULL) {
 		m_mem.bp = m_pool->Allocate(1 << m_mem.align, m_page_size * m_num_page);
 		if (m_mem.bp == NULL) {
-			if (ScePafGraphics_404AC3D7(m_pool) != 0) {
+			if (_ZN3paf5graph11SurfacePool17GetDebugPrintFlagEv(m_pool) != 0) {
 				sce_paf_printf_dummy();
 				sce_paf_printf_dummy();
 			}

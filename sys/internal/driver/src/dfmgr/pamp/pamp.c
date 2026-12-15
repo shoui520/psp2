@@ -424,7 +424,7 @@ static int pampOpen(PampContext *ctx)
 	ctx->pmuConfig.eventMask0 = 0;
 	ctx->pmuConfig.base = ctx->trace[1].physical;
 	ctx->pmuConfig.eventMask1 = 0;
-	ScePamgrForDriver_E8FF4812(ctx->key, &ctx->pmuConfig);
+	sceKernelPaSetupBookmarkBufferByKey(ctx->key, &ctx->pmuConfig);
 	ScePamgrForDriver_D9EFF812(ctx->key, ctx->trace[0].physical);
 	ScePamgrForDriver_95F4079E(ctx->key, ctx->trace[1].physical);
 	sceKernelPaRemoveCounterTraceByKey(ctx->key);
@@ -516,7 +516,7 @@ static int pampAllocateTrace(PampContext *ctx)
 			return PAMP_STATUS_INVALID_ARGUMENT;
 		ctx->pmuConfig.base = ctx->trace[1].physical;
 		ctx->pmuConfig.size = ctx->trace[1].size;
-		return pampProtocolError(ScePamgrForDriver_E8FF4812(ctx->key, &ctx->pmuConfig));
+		return pampProtocolError(sceKernelPaSetupBookmarkBufferByKey(ctx->key, &ctx->pmuConfig));
 	}
 	return 0;
 }
@@ -674,7 +674,7 @@ static int pampSetPmu(PampContext *ctx)
 		return pampProtocolError(ret);
 	ctx->pmuConfig.eventMask0 = ctx->request.status >> 16;
 	ctx->pmuConfig.eventMask1 = data[0] >> 16;
-	ret = ScePamgrForDriver_E8FF4812(ctx->key, &ctx->pmuConfig);
+	ret = sceKernelPaSetupBookmarkBufferByKey(ctx->key, &ctx->pmuConfig);
 	if (ret)
 		return pampProtocolError(ret);
 	ctx->paConfig.control = data[1] & 1 ? ctx->paConfig.control & ~4u : ctx->paConfig.control | 4;
@@ -685,7 +685,7 @@ static int pampSetPmu(PampContext *ctx)
 	ctx->sampleConfig.bank0Control = data[2];
 	ctx->sampleConfig.bank1Control = data[3];
 	ctx->pmuFlags = data[1];
-	return pampProtocolError(ScePamgrForDriver_A1E448E7(ctx->key, &ctx->sampleConfig));
+	return pampProtocolError(sceKernelPaSetBookmarkInterruptByKey(ctx->key, &ctx->sampleConfig));
 }
 
 /* name unknown */
@@ -699,12 +699,12 @@ static int pampGetPmu(PampContext *ctx, PampPacket *packet)
 	if (ctx->state == PAMP_STATE_TRACING)
 		return PAMP_STATUS_WRONG_STATE;
 	memset(packet->data, 0, 0x14);
-	ret = ScePamgrForDriver_6005FDAA(0, &value);
+	ret = sceKernelPaGetBookmarkChannelEnable(0, &value);
 	if (ret)
 		return pampProtocolError(ret);
 	half[1] = ctx->pmuConfig.eventMask0;
 	half[0] = value;
-	ret = ScePamgrForDriver_6005FDAA(1, &value);
+	ret = sceKernelPaGetBookmarkChannelEnable(1, &value);
 	if (ret)
 		return pampProtocolError(ret);
 	packet->length = 0x14;
@@ -833,7 +833,7 @@ static int scePerfArmPmonOpen(int event, void *arg, void *opaque)
 					break;
 				}
 				memset(packet->data, 0, 0x10);
-				ScePamgrForDriver_7F3814A4(info);
+				sceKernelPaGetGpuSampledData(info);
 				memmove(packet->data, info, 0x10);
 				packet->length = 0x10;
 				status = PAMP_STATUS_OK;

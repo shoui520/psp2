@@ -1192,19 +1192,19 @@ SceUID sceIoPwriteAsyncForUser(SceUID fd, const void *data, SceSize size, SceOff
  * SceFiosKernelDH pointers.
  */
 /* vitasdk: ksceFiosKernelOverlayResolveSync */
-int SceFios2KernelForDriver_0F456345(SceUID pid, int resolveFlag, const char *inPath, char *outPath,
+int sceFiosKernelOverlayResolveSyncForDriver(SceUID pid, int resolveFlag, const char *inPath, char *outPath,
 				     SceSize maxPath);
 
 /* the overlay's directory calls (names unknown) */
-int SceFios2KernelForDriver_3B329E86(int *handle, const char *dirname, int a2, int a3);
-int SceFios2KernelForDriver_28E28A58(int handle, SceIoDirent *dir);
-int SceFios2KernelForDriver_DD7627EC(int handle);
+int sceFiosKernelOverlayDHOpenSyncForDriver(int *handle, const char *dirname, int a2, int a3);
+int sceFiosKernelOverlayDHReadSyncForDriver(int handle, SceIoDirent *dir);
+int sceFiosKernelOverlayDHCloseSyncForDriver(int handle);
 
 /* the Fios2 handle behind a dummy file (vfs.c) */
 
-int SceFios2KernelForDriver_2649408B(int handle, SceIoStat *stat);
-int SceFios2KernelForDriver_35E7E75C(int handle, const SceIoStat *stat, int bits);
-int SceFios2KernelForDriver_990F46A5(int handle, unsigned int flag);
+int sceFiosKernelOverlayDHStatSyncForDriver(int handle, SceIoStat *stat);
+int sceFiosKernelOverlayDHChstatSyncForDriver(int handle, const SceIoStat *stat, int bits);
+int sceFiosKernelOverlayDHSyncSyncForDriver(int handle, unsigned int flag);
 
 int sceIoSetProcessDefaultPriorityInternal(SceInt32 priority, int fromKernel);
 SceInt32 sceIoGetProcessDefaultPriorityInternal(int fromKernel);

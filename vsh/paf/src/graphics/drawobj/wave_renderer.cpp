@@ -79,7 +79,7 @@ WaveInstance::WaveInstance(int32_t index, int32_t size, int32_t resolution)
 	m_mesh.Fill(FlatWaveVertex());
 
 	m_textures[0] = common::SharedPtr<arl::Texture2D>(new arl::Texture2D(gl->m_default_allocator));
-	ScePafGraphics_C4BD3558(m_textures[0].get(), m_mesh.m_width, m_mesh.m_height,
+	_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(m_textures[0].get(), m_mesh.m_width, m_mesh.m_height,
 				ImageMode_WZYX16FP, 0,
 				arl::SurfaceFlags()
 					.Set(arl::COLOR_SURFACE)
@@ -88,7 +88,7 @@ WaveInstance::WaveInstance(int32_t index, int32_t size, int32_t resolution)
 					.Set(arl::COLOR_SURFACE_OUTPUT_REGISTER_SIZE_64BIT));
 
 	m_textures[1] = common::SharedPtr<arl::Texture2D>(new arl::Texture2D(gl->m_default_allocator));
-	ScePafGraphics_C4BD3558(m_textures[1].get(), m_mesh.m_width, m_mesh.m_height,
+	_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(m_textures[1].get(), m_mesh.m_width, m_mesh.m_height,
 				ImageMode_RGBA8888, 0,
 				arl::SurfaceFlags()
 					.Set(arl::COLOR_SURFACE)
@@ -97,7 +97,7 @@ WaveInstance::WaveInstance(int32_t index, int32_t size, int32_t resolution)
 					.Set(arl::COLOR_SURFACE_OUTPUT_REGISTER_SIZE_32BIT));
 
 	m_textures[2] = common::SharedPtr<arl::Texture2D>(new arl::Texture2D(gl->m_default_allocator));
-	ScePafGraphics_C4BD3558(m_textures[2].get(), m_mesh.m_width, m_mesh.m_height,
+	_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(m_textures[2].get(), m_mesh.m_width, m_mesh.m_height,
 				ImageMode_RGBA8888, 0,
 				arl::SurfaceFlags()
 					.Set(arl::COLOR_SURFACE)
@@ -158,8 +158,8 @@ void WaveRenderer::MakeLitTexture()
 			 arl::s_tile_size.m_height;
 
 	m_lit_texture = common::SharedPtr<arl::Texture2D>(new arl::Texture2D(gl->m_default_allocator));
-	ScePafGraphics_C4BD3558(m_lit_texture.get(), width, height, ScePafGraphics_96173730(gl), 0,
-				ScePafGraphics_BB119805(gl));
+	_ZN3paf5graph3arl9Texture2D13allocBuffer2DENS1_12TextureDescrENS_6common8EnumFlagINS1_16SurfaceFlagsBitsEjEE(m_lit_texture.get(), width, height, _ZNK3paf5graph3arl11ArlInstance20GetFrameBufferFormatEv(gl), 0,
+				_ZNK3paf5graph3arl11ArlInstance26GetFrameBufferSurfaceFlagsEv(gl));
 	m_lit_made = true;
 }
 
@@ -640,7 +640,7 @@ void WaveRenderer::Load(const string &dir, uint32_t count)
 
 		arl::Texture2D *texture = m_gradient.get();
 
-		ScePafGraphics_309D2902(texture, 0, texture->m_desc.m_width,
+		_ZN3paf5graph3arl9Texture2D10texImage2DEiNS1_12TextureDescrEPKv(texture, 0, texture->m_desc.m_width,
 					texture->m_desc.m_height, texture->m_desc.m_format,
 					texture->m_desc.m_levels, levels.ptr);
 		m_gradient->setWrapS(arl::TEXTURE_WRAP_CLAMP_FULL_BORDER);

@@ -842,8 +842,8 @@ SceWebKit:
         - SceWebKit_4C950E39: 0x4C950E39
         - SceWebKit_4CEA69FC: 0x4CEA69FC
         - SceWebKit_5313AB8E: 0x5313AB8E
-        - SceWebKit_5AC46C71: 0x5AC46C71
-        - SceWebKit_5F1B5B00: 0x5F1B5B00
+        - _ZTVSt14error_category: 0x5AC46C71
+        - _ZTVN7WebCore12EditorClientE: 0x5F1B5B00
         - SceWebKit_60C6C26F: 0x60C6C26F
         - SceWebKit_6284EC3A: 0x6284EC3A
         - SceWebKit_68B03AC5: 0x68B03AC5
@@ -875,14 +875,14 @@ SceWebKit:
         - SceWebKit_C405BE85: 0xC405BE85
         - SceWebKit_C5163A85: 0xC5163A85
         - SceWebKit_C7DACC98: 0xC7DACC98
-        - SceWebKit_D0066EB4: 0xD0066EB4
+        - _ZTVSt24_Iostream_error_category: 0xD0066EB4
         - SceWebKit_D515009E: 0xD515009E
         - SceWebKit_D5FE482E: 0xD5FE482E
-        - SceWebKit_D73E6AE8: 0xD73E6AE8
+        - _ZTVSt22_System_error_category: 0xD73E6AE8
         - SceWebKit_D82D8B77: 0xD82D8B77
         - SceWebKit_DC357BE7: 0xDC357BE7
         - SceWebKit_DDC029CB: 0xDDC029CB
-        - SceWebKit_DEA0B9DB: 0xDEA0B9DB
+        - _ZTVSt23_Generic_error_category: 0xDEA0B9DB
         - SceWebKit_E26EB272: 0xE26EB272
         - SceWebKit_E5BEF2C0: 0xE5BEF2C0
         - SceWebKit_EADC4C64: 0xEADC4C64

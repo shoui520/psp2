@@ -55,10 +55,10 @@ target_compile_options(${PSP2_TARGET} PRIVATE
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--gc-sections
 	-Wl,--defsym=sceProcessParam=__sce_process_param
-	-Wl,--defsym,ScePafStdc_FC5CD359=_Znwj
-	-Wl,--defsym,ScePafStdc_1B77082E=_ZdlPv
-	-Wl,--defsym,ScePafStdc_D8CC1AFE=_Znaj
-	-Wl,--defsym,ScePafStdc_5C468294=_ZdaPv
+	-Wl,--defsym,ScePafStdc__Znwj=_Znwj
+	-Wl,--defsym,ScePafStdc__ZdlPv=_ZdlPv
+	-Wl,--defsym,ScePafStdc__Znaj=_Znaj
+	-Wl,--defsym,ScePafStdc__ZdaPv=_ZdaPv
 	-Wl,--undefined=sceSysmoduleUnloadModuleInternalWithArgUser
 	-Wl,--undefined=_stop
 	-Wl,--undefined=getargc

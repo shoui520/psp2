@@ -361,9 +361,9 @@ set(MODULE_IMPORT_FUNCS
 	SceSysconForDriver_E26488B9
 	SceSysconForDriver_F93CF833
 	SceSysconForDriver_FF86F4C5
-	SceDisplayForDriver_8D9A1CCE
+	sceDisplayGetDeviceType
 	sceDisplayWaitVblankStart
-	SceDisplayForDriver_9E3C6DC6
+	sceDisplaySetBrightness
 	sceDisplayGetPrimaryHead
 	SceCtrlForDriver_03777131
 	SceCtrlForDriver_12C13A72
