@@ -3,6 +3,7 @@ set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml vsh/app/common/src/
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	libSceSecondScreen.c
 	second_screen.cpp
+	plugin.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_impl_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appdb.cpp
@@ -55,4 +56,8 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_ZN12SecondScreen10SetAddressEPKht
 	-Wl,--undefined=_ZNK12SecondScreen14GetSurfacePoolEv
 	-Wl,--undefined=_ZNK12SecondScreen16IsAbortRequestedEv
+	-Wl,--undefined=_ZN12SecondScreen13OnWebUIUnloadEPv
+	-Wl,--undefined=_ZN12SecondScreen8OnUnloadEPv
+	-Wl,--undefined=_ZN12SecondScreen6OnStopEPN3paf6PluginE
+	-Wl,--undefined=_ZN12SecondScreen6OnExitEPN3paf6PluginE
 )

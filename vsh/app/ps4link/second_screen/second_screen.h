@@ -3,7 +3,7 @@
 
 #include <scetypes.h>
 
-namespace paf { namespace graph { class SurfacePool; } }
+namespace paf { class Plugin; namespace graph { class SurfacePool; } }
 
 class SecondScreenSurfacePool {
 public:
@@ -25,6 +25,10 @@ public:
 	};
 
 	virtual ~SecondScreen();
+	static void OnWebUIUnload(void *userdata);
+	static void OnUnload(void *userdata);
+	static void OnStop(paf::Plugin *plugin);
+	static void OnExit(paf::Plugin *plugin);
 	void SetAddress(const unsigned char *address, unsigned short port);
 	paf::graph::SurfacePool *GetSurfacePool() const;
 	bool IsAbortRequested() const;
