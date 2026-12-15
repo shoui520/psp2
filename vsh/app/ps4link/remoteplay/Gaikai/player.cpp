@@ -1,7 +1,10 @@
 #include "gaikai-player.h"
+#include "FileUtil.h"
 #include "heap.h"
+#include <cJSON.h>
 #include <iostream>
 #include <math.h>
+#include <string>
 #include <string.h>
 
 class Quantizer {
@@ -95,6 +98,30 @@ bool gaikai_player_260B82F5(RemotePlayPlayer *player, RemotePlayPlayer::LaunchCa
 {
 	player->launchCallback = callback;
 	return true;
+}
+
+std::string gaikai_player_2676435F()
+{
+	return std::string("0.0.0.0");
+}
+
+bool gaikai_player_528E2ED8(RemotePlayPlayer *player, const char *configOrPath, bool isFile)
+{
+	bool ok = false;
+	if (player->impl) {
+		if (isFile) {
+			void *buf = 0;
+			FileUtil fileUtil;
+			fileUtil.readFile(configOrPath, &buf);
+			player->launchSlot = cJSON_Parse((const char *)buf);
+			ok = player->launchSlot != 0;
+			gk_free(buf);
+		} else {
+			player->launchSlot = cJSON_Parse(configOrPath);
+			ok = player->launchSlot != 0;
+		}
+	}
+	return ok;
 }
 
 PlayerListener *gaikai_player_1E069760(const GaikaiPlayer *player)

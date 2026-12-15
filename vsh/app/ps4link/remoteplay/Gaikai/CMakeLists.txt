@@ -29,6 +29,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	gaikai-utils/src/GaikaiLog.cpp
 	gaikai-utils/src/GaikaiTimeSync.cpp
 	gaikai-utils/src/GaikaiTimer.cpp
+	gaikai-utils/src/JsonUtil.cpp
 	gaikai-utils/src/PerfStats.cpp
 	gaikai-utils/src/Crypt.cpp
 	gaikai-utils/src/CryptWorker.cpp
@@ -62,7 +63,7 @@ target_link_options(${PSP2_TARGET} PRIVATE
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/sys/internal/usermode/src")
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/error.c PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-Tp")
 set_source_files_properties(player.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
-set_property(SOURCE player.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "$ENV{PSP2_SDK}/target/include")
+set_property(SOURCE player.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${PSP2_SRC}/contrib/cjson-70984d4;$ENV{PSP2_SDK}/target/include")
 set_source_files_properties(heap.cpp PROPERTIES COMPILE_OPTIONS "-fno-rtti;-fno-exceptions")
 set_source_files_properties(
 	gaikai-utils/src/ByteOrder.cpp
@@ -70,6 +71,7 @@ set_source_files_properties(
 	gaikai-utils/src/GaikaiError.cpp
 	gaikai-utils/src/GaikaiLog.cpp
 	gaikai-utils/src/GaikaiTimer.cpp
+	gaikai-utils/src/JsonUtil.cpp
 	gaikai-utils/src/PerfStats.cpp
 	gaikai-utils/src/Crypt.cpp
 	gaikai-utils/src/CryptWorker.cpp
@@ -81,7 +83,7 @@ set_source_files_properties(
 	gaikai-utils/src/thread/ThreadVita.cpp
 	PROPERTIES
 	COMPILE_OPTIONS "-O2;-fno-rtti;-fno-exceptions"
-	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;$ENV{PSP2_SDK}/target/include"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${PSP2_SRC}/contrib/cjson-70984d4;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;$ENV{PSP2_SDK}/target/include"
 )
 set_source_files_properties(
 	gaikai-utils/src/Base64.cpp
@@ -207,6 +209,57 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_ZN8FecCodec6decodeEPPhS1_Pi
 	-Wl,--undefined=_ZN8FecCodec9writeBE16EPht
 	-Wl,--undefined=_ZN8FecCodec8readBE16EPKh
+	-Wl,--undefined=_ZN10ScopedJsonC1EP5cJSON
+	-Wl,--undefined=_ZN10ScopedJsonC2EP5cJSON
+	-Wl,--undefined=_ZN10ScopedJsonD1Ev
+	-Wl,--undefined=_ZN10ScopedJsonD2Ev
+	-Wl,--undefined=_ZN10JsonReaderC1Ev
+	-Wl,--undefined=_ZN10JsonReaderC2Ev
+	-Wl,--undefined=_ZN10JsonReaderC1EPvPFvS0_PKcE
+	-Wl,--undefined=_ZN10JsonReaderC2EPvPFvS0_PKcE
+	-Wl,--undefined=_ZN10JsonReader12getTypedItemEP5cJSONPKcib
+	-Wl,--undefined=_Z24gk_cJSON_AddBoolToObjectP5cJSONPKcb
+	-Wl,--undefined=_Z12cJSON_IsBoolPK5cJSON
+	-Wl,--undefined=_Z13cJSON_GetBoolPK5cJSON
+	-Wl,--undefined=_Z19cJSON_DuplicateItemP5cJSON
+	-Wl,--undefined=_Z14cJSON_ToStringP5cJSONb
+	-Wl,--undefined=_Z18cJSON_LinkSiblingsP5cJSONS0_
+	-Wl,--undefined=_Z18cJSON_MergeObjectsP5cJSONS0_b
+	-Wl,--undefined=_ZN19SystemInfoInterface11sampleUsageEv
+	-Wl,--undefined=_ZNK19SystemInfoInterface6toJsonEP5cJSON
+	-Wl,--undefined=_Z15gk_malloc_statsPSt19malloc_managed_size
+	-Wl,--undefined=_Z20gk_malloc_stats_fastPSt19malloc_managed_size
+	-Wl,--undefined=_Z21gk_malloc_usable_sizePv
+	-Wl,--undefined=_Z14user_new_alignjj
+	-Wl,--undefined=_Z22user_new_align_nothrowjRKSt9nothrow_tj
+	-Wl,--undefined=_Z20user_new_array_alignj
+	-Wl,--undefined=_Z28user_new_array_align_nothrowjRKSt9nothrow_t
+	-Wl,--undefined=_Z19user_delete_nothrowPvRKSt9nothrow_t
+	-Wl,--undefined=_Z25user_delete_array_nothrowPvRKSt9nothrow_t
+	-Wl,--undefined=_Z17user_delete_alignPvj
+	-Wl,--undefined=_Z23user_delete_array_alignPvj
+	-Wl,--undefined=_ZnwjRKSt9nothrow_t
+	-Wl,--undefined=_ZnajRKSt9nothrow_t
+	-Wl,--undefined=_ZN9HeapEntry6mallocEj
+	-Wl,--undefined=_ZN9HeapEntry4freeEPv
+	-Wl,--undefined=_ZNK9HeapEntry8containsEPKv
+	-Wl,--undefined=_ZN9HeapEntry6callocEjj
+	-Wl,--undefined=_ZN9HeapEntry7reallocEPvj
+	-Wl,--undefined=_ZN9HeapEntry8memalignEjj
+	-Wl,--undefined=_ZN9HeapEntry12reallocalignEPvjj
+	-Wl,--undefined=_ZN9HeapEntry12malloc_statsEPSt19malloc_managed_size
+	-Wl,--undefined=_ZN9HeapEntry17malloc_stats_fastEPSt19malloc_managed_size
+	-Wl,--undefined=_Z18gaikai_malloc_initv
+	-Wl,--undefined=_Z22gaikai_malloc_finalizev
+	-Wl,--undefined=_Z14gk_user_mallocj
+	-Wl,--undefined=_Z12gk_user_freePv
+	-Wl,--undefined=_Z14gk_user_callocjj
+	-Wl,--undefined=_Z15gk_user_reallocPvj
+	-Wl,--undefined=_Z16gk_user_memalignjj
+	-Wl,--undefined=_Z20gk_user_malloc_statsPSt19malloc_managed_size
+	-Wl,--undefined=_Z25gk_user_malloc_stats_fastPSt19malloc_managed_size
+	-Wl,--undefined=_Z26gk_user_malloc_usable_sizePv
+	-Wl,--undefined=_Z23gk_realloc_for_memalignPvj
 	-Wl,--undefined=galois_logtable_multiply
 	-Wl,--undefined=galois_logtable_divide
 	-Wl,--undefined=galois_ilog

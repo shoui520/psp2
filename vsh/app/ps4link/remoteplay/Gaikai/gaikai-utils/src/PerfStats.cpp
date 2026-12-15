@@ -1,6 +1,35 @@
 #include "PerfStats.h"
+#include "JsonUtil.h"
 
 #include <algorithm>
+#include <cJSON.h>
+#include <string.h>
+
+void SystemInfoInterface::sampleUsage()
+{
+	double vals[4];
+	memset(vals, 0, sizeof(vals));
+	getMemUsage(vals);
+	getCpuUsage(vals);
+}
+
+void SystemInfoInterface::toJson(cJSON *obj) const
+{
+	if (!obj)
+		return;
+	cJSON_AddItemToObject(obj, "OS", cJSON_CreateString(m_osName.c_str()));
+	cJSON_AddItemToObject(obj, "OS Version", cJSON_CreateString(m_osVersion.c_str()));
+	gk_cJSON_AddBoolToObject(obj, "64-bit OS", m_is64BitOs);
+	cJSON_AddItemToObject(obj, "System RAM", cJSON_CreateNumber((double)m_systemRam));
+	cJSON_AddItemToObject(obj, "CPU", cJSON_CreateString(m_cpuName.c_str()));
+	cJSON_AddItemToObject(obj, "CPU Logical Cores", cJSON_CreateNumber((double)m_cpuLogicalCores));
+	cJSON_AddItemToObject(obj, "CPU Reported Speed", cJSON_CreateNumber((double)m_cpuReportedSpeed));
+	cJSON_AddItemToObject(obj, "CPU Score", cJSON_CreateNumber((double)m_cpuScore));
+	cJSON_AddItemToObject(obj, "GPU", cJSON_CreateString(m_gpuName.c_str()));
+	cJSON_AddItemToObject(obj, "GPU Dedicated RAM", cJSON_CreateNumber((double)m_gpuDedicatedRam));
+	cJSON_AddItemToObject(obj, "GPU Total RAM", cJSON_CreateNumber((double)m_gpuTotalRam));
+	cJSON_AddItemToObject(obj, "GPU Score", cJSON_CreateNumber((double)m_gpuScore));
+}
 
 void PerfStats::reserve(unsigned int count)
 {
