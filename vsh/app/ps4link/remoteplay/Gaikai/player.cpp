@@ -1,4 +1,5 @@
 #include "gaikai-player.h"
+#include "heap.h"
 #include <iostream>
 #include <math.h>
 #include <string.h>
@@ -137,6 +138,18 @@ void gaikai_player_3D8BA574(GaikaiPlayer *player)
 {
 	if (player->impl)
 		PlayerHook(player->impl);
+}
+
+bool gaikai_player_D72AB525(RemotePlayPlayer *player, const char *configuration)
+{
+	if (player->configuration)
+		gk_free(player->configuration);
+	size_t size = strlen(configuration) + 1;
+	player->configuration = static_cast<char *>(gk_malloc(size));
+	if (!player->configuration)
+		return false;
+	memcpy(player->configuration, configuration, size);
+	return true;
 }
 
 }

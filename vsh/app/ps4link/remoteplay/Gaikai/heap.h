@@ -1,0 +1,15 @@
+#ifndef GAIKAI_HEAP_H
+#define GAIKAI_HEAP_H
+
+#include <stddef.h>
+
+extern "C" {
+int gk_create_heap(void *base, size_t size);
+void gk_destroy_heap(int id);
+void *gk_malloc(size_t size);
+void *gk_calloc(size_t count, size_t size);
+void *gk_memalign(size_t alignment, size_t size);
+void gk_free(void *ptr);
+}
+
+#endif

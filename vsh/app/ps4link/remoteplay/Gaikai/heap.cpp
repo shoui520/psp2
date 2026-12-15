@@ -1,0 +1,180 @@
+#include "heap.h"
+#include <kernel/threadmgr.h>
+#include <mspace.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <new>
+
+struct HeapEntry {
+	uintptr_t begin;
+	uintptr_t end;
+	mspace space;
+};
+
+static const int maxHeaps = 8;
+static HeapEntry heaps[maxHeaps];
+static int heapCount;
+static int readers;
+static int writers;
+
+static inline __attribute__((always_inline)) int increment(int *counter)
+{
+	int previous;
+	do {
+		previous = __builtin_ldrex(counter);
+	} while (__builtin_strex(previous + 1, counter));
+	return previous;
+}
+
+static inline __attribute__((always_inline)) void decrement(int *counter)
+{
+	int previous;
+	do {
+		previous = __builtin_ldrex(counter);
+	} while (__builtin_strex(previous - 1, counter));
+}
+
+/* The Vita binary samples the opposing counter once, before the delay loop. */
+static inline __attribute__((always_inline)) void waitForHeapAccess(int busy)
+{
+	while (busy)
+		sceKernelDelayThread(1);
+}
+
+int gk_create_heap(void *base, size_t size)
+{
+	if (heapCount >= maxHeaps) {
+		printf("gk_create_heap():  Cannot create a new heap, out of heap entries\n");
+		return -1;
+	}
+	waitForHeapAccess(readers);
+	increment(&writers);
+	heaps[heapCount].begin = reinterpret_cast<uintptr_t>(base);
+	heaps[heapCount].end = reinterpret_cast<uintptr_t>(base) + size;
+	heaps[heapCount].space = mspace_create(base, size);
+	int id = increment(&heapCount);
+	decrement(&writers);
+	return id;
+}
+
+void gk_destroy_heap(int id)
+{
+	if (id < 0 || id >= maxHeaps) {
+		printf("gk_destroy_heap():  HeapID %d is out of range\n", id);
+		return;
+	}
+	waitForHeapAccess(readers);
+	increment(&writers);
+	int result = mspace_destroy(heaps[id].space);
+	if (result < 0)
+		printf("mspace_destroy() FAILED:  0x%08x\n", result);
+	heaps[id].begin = heaps[id].end = 0;
+	for (int index = id; index < heapCount - 1; ++index)
+		heaps[index] = heaps[index + 1];
+	decrement(&heapCount);
+	decrement(&writers);
+}
+
+__attribute__((noinline)) void gk_free(void *ptr)
+{
+	waitForHeapAccess(writers);
+	increment(&readers);
+	uintptr_t address = reinterpret_cast<uintptr_t>(ptr);
+	for (int index = 0; index < heapCount; ++index) {
+		if (address >= heaps[index].begin && address < heaps[index].end) {
+			mspace_free(heaps[index].space, ptr);
+			break;
+		}
+	}
+	decrement(&readers);
+}
+
+void *gk_malloc(size_t size)
+{
+	waitForHeapAccess(writers);
+	increment(&readers);
+	int end = heapCount;
+	int index = 0;
+	int step = 1;
+	if (size > 1024) {
+		index = end - 1;
+		end = -1;
+		step = -1;
+	}
+	void *ptr = NULL;
+	for (; index != end; index += step) {
+		ptr = mspace_malloc(heaps[index].space, size);
+		if (ptr)
+			break;
+	}
+	decrement(&readers);
+	return ptr;
+}
+
+void *gk_calloc(size_t count, size_t size)
+{
+	waitForHeapAccess(writers);
+	increment(&readers);
+	int end = heapCount;
+	int index = 0;
+	int step = 1;
+	if (size > 1024) {
+		index = end - 1;
+		end = -1;
+		step = -1;
+	}
+	void *ptr = NULL;
+	for (; index != end; index += step) {
+		ptr = mspace_calloc(heaps[index].space, count, size);
+		if (ptr)
+			break;
+	}
+	decrement(&readers);
+	return ptr;
+}
+
+__attribute__((noinline)) void *gk_memalign(size_t alignment, size_t size)
+{
+	waitForHeapAccess(writers);
+	increment(&readers);
+	int end = heapCount;
+	int index = 0;
+	int step = 1;
+	if (size > 1024) {
+		index = end - 1;
+		end = -1;
+		step = -1;
+	}
+	void *ptr = NULL;
+	if (alignment > 16) {
+		for (; index != end; index += step) {
+			ptr = mspace_memalign(heaps[index].space, alignment, size);
+			if (ptr)
+				break;
+		}
+	} else {
+		for (; index != end; index += step) {
+			ptr = mspace_malloc(heaps[index].space, size);
+			if (ptr)
+				break;
+		}
+	}
+	decrement(&readers);
+	return ptr;
+}
+
+void *operator new(size_t size)
+{
+	if (!size)
+		size = 1;
+	void *ptr;
+	while (!(ptr = gk_memalign(16, size)))
+		std::get_new_handler()();
+	return ptr;
+}
+
+void operator delete(void *ptr) throw()
+{
+	if (ptr)
+		gk_free(ptr);
+}
