@@ -1,0 +1,6 @@
+void main(
+	float2 aPosition,
+	out float4 vPosition : POSITION)
+{
+	vPosition = float4(aPosition, 1.0f, 1.0f);
+}

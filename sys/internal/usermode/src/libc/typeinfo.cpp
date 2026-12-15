@@ -109,6 +109,12 @@ extern const void *const _ZTVN10__cxxabiv119__pointer_type_infoE[];
 extern const char _ZTSv[];
 extern const _Fundamental_info _ZTIv = { _FUNDAMENTAL_VPTR, _ZTSv };
 extern const char _ZTSv[] = "v";
+#elif defined(SCE_LIBC_STATIC_VOID_AND_NULLPTR)
+extern const char _ZTSv[], _ZTSDn[];
+extern const _Fundamental_info _ZTIv = { _FUNDAMENTAL_VPTR, _ZTSv };
+extern const char _ZTSv[] = "v";
+extern const _Fundamental_info _ZTIDn = { _FUNDAMENTAL_VPTR, _ZTSDn };
+extern const char _ZTSDn[] = "Dn";
 #else
 #define _BUILTIN_TYPE_INFO(code) \
 	extern const char _ZTS##code[], _ZTSP##code[], _ZTSPK##code[]; \

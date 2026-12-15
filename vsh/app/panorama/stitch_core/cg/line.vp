@@ -1,0 +1,7 @@
+void main(
+	float3 aPosition,
+	uniform float4x4 uMatrix,
+	out float4 vPosition : POSITION)
+{
+	vPosition = mul(float4(aPosition, 1.0f), uMatrix);
+}

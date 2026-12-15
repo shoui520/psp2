@@ -1,69 +1,28 @@
-/*
- * SceStitcherCoreAdapter skeleton: export stubs.
- *
- * Generated (T2). Every body is a placeholder.
- */
+#include <scetypes.h>
 
-#include <skeleton.h>
+int _ExitInProgress = 0;
 
-STUB_MAIN(module_exit)
-STUB_MAIN(module_start)
-STUB_MAIN(module_stop)
+int main(void)
+{
+	return 0;
+}
 
-STUB(SceStitcherCoreAdapter_004BF1EE)
-STUB(StitcherCoreAdapter_LFD_GenerateControlPoints)
-STUB(StitcherCoreAdapter_CS_GetBackwordShaderOutputBuffer)
-STUB(StitcherCoreAdapter_CS_ExecuteBackwardShader)
-STUB(StitcherCoreAdapter_CS_Lock)
-STUB(SceStitcherCoreAdapter_19FC4CE6)
-STUB(StitcherCoreAdapter_CS_Create)
-STUB(StitcherCoreAdapter_NM_GetNeighborCount)
-STUB(SceStitcherCoreAdapter_2D87FCD6)
-STUB(SceStitcherCoreAdapter_2F537A22)
-STUB(StitcherCoreAdapter_ClearThreads)
-STUB(SceStitcherCoreAdapter_3A34578A)
-STUB(StitcherCoreAdapter_FGCP_GenerateControlPoints)
-STUB(SceStitcherCoreAdapter_44481BED)
-STUB(SceStitcherCoreAdapter_450EB218)
-STUB(SceStitcherCoreAdapter_476F753B)
-STUB(SceStitcherCoreAdapter_50849597)
-STUB(SceStitcherCoreAdapter_593F5A6A)
-STUB(StitcherCoreAdapter_NM_RemoveImage)
-STUB(StitcherCoreAdapter_CS_Release)
-STUB(SceStitcherCoreAdapter_656EA906)
-STUB(stitch_core_prx_42718086)
-STUB(SceStitcherCoreAdapter_6CF9BD71)
-STUB(SceStitcherCoreAdapter_6D03CAC7)
-STUB(StitcherCoreAdapter_LFD_GenerateMatchingPoints)
-STUB(StitcherCoreAdapter_DelayThread)
-STUB(SceStitcherCoreAdapter_7838B1AD)
-STUB(SceStitcherCoreAdapter_7FAEBC6B)
-STUB(StitcherCoreAdapter_LFD_RemoveImages)
-STUB(SceStitcherCoreAdapter_8811F96F)
-STUB(SceStitcherCoreAdapter_88C5F67B)
-STUB(SceStitcherCoreAdapter_8A15829F)
-STUB(SceStitcherCoreAdapter_8AD25381)
-STUB(SceStitcherCoreAdapter_8CFAF204)
-STUB(SceStitcherCoreAdapter_8DBE8E7B)
-STUB(SceStitcherCoreAdapter_8ED706E2)
-STUB(StitcherCoreAdapter_StitchingSetEventFlag)
-STUB(SceStitcherCoreAdapter_9C24AB83)
-STUB(SceStitcherCoreAdapter_9D240188)
-STUB(SceStitcherCoreAdapter_A4D4FDCD)
-STUB(StitcherCoreAdapter_StitchingDataAccessUnlock)
-STUB(SceStitcherCoreAdapter_A8F0FCA4)
-STUB(SceStitcherCoreAdapter_ADCADE9A)
-STUB(StitcherCoreAdapter_RequestThread)
-STUB(StitcherCoreAdapter_TryDeleteStitchingThread)
-STUB(StitcherCoreAdapter_NM_AddImage)
-STUB(SceStitcherCoreAdapter_C910E308)
-STUB(StitcherCoreAdapter_JoinThread)
-STUB(SceStitcherCoreAdapter_D164056C)
-STUB(SceStitcherCoreAdapter_D2398A5A)
-STUB(StitcherCoreAdapter_NotifyFinishedThread)
-STUB(StitcherCoreAdapter_PauseThreads)
-STUB(SceStitcherCoreAdapter_EA95C51C)
-STUB(StitcherCoreAdapter_NM_IsNeighbor)
-STUB(SceStitcherCoreAdapter_F4A7A167)
-STUB(StitcherCoreAdapter_StitchingDataAccessLock)
-STUB(StitcherCoreAdapter_StitchingWaitEventFlag)
+int module_start(SceSize args, const void *argp)
+{
+	(void)args;
+	(void)argp;
+	return 0;
+}
+
+int module_stop(SceSize args, const void *argp)
+{
+	(void)args;
+	(void)argp;
+	return 0;
+}
+
+void module_exit(SceSize args, const void *argp)
+{
+	(void)args;
+	(void)argp;
+}
