@@ -84,7 +84,13 @@ void npCommunityHmacSha1(const void *key, SceSize keyLen, const void *data, SceS
 }
 
 /* 0x813F5284 */
+#ifdef NP_COMMUNITY_INLINE_BASE64_ENCODE
+#define npCommunityBase64EncodeAlloc npCommunityBase64EncodeAllocInline
+static inline __attribute__((always_inline)) int
+npCommunityBase64EncodeAllocInline(char **outBase64, const void *src, SceSize srcLen)
+#else
 int npCommunityBase64EncodeAlloc(char **outBase64, const void *src, SceSize srcLen)
+#endif
 {
 	SceSize outCap = 4U * ((srcLen + 2U) / 3U) + 1U;
 	char *encoded = static_cast<char *>(npCommunityAlloc(outCap));

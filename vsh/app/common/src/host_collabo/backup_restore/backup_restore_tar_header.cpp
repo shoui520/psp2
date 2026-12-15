@@ -178,6 +178,12 @@ static inline void dumpRecord(int size)
 {
 	int i;
 
+#ifdef DIRECTORY_ARCHIVE_QUIET_DUMP
+	for (i = 0; i < size; i++) {
+	}
+	for (i = 0; i < size; i++) {
+	}
+#else
 	sce_paf_printf_dummy();
 	for (i = 0; i < size; i++) {
 		if (i % 16 == 0)
@@ -195,6 +201,7 @@ static inline void dumpRecord(int size)
 		if (i % 16 == 15)
 			sce_paf_printf_dummy();
 	}
+#endif
 }
 
 /* the version 1 header zeroes its time where version 2 zeroes its flags */
