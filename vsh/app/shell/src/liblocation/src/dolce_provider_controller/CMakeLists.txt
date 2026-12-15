@@ -107,4 +107,8 @@ set_source_files_properties(${LIBSNC_DIR}/rtti.c PROPERTIES
 )
 
 target_compile_definitions(vs0_tarpatch_vsh_shell_liblocation_dolce_provider PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(vs0_tarpatch_vsh_shell_liblocation_dolce_provider PRIVATE -Wl,--gc-sections)
+target_link_options(vs0_tarpatch_vsh_shell_liblocation_dolce_provider PRIVATE
+	-Wl,--gc-sections
+	# The original PRX retains the CRT wrapper even without callers.
+	-Wl,--undefined=atexit
+)
