@@ -1,7 +1,6 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <src/std/stdc++/atexit.h>
-#include <skeleton.h>
 
 void *__dso_handle;
 
@@ -41,5 +40,3 @@ int module_stop(SceSize argSize, const void *argp)
 	secondScreenModuleTerm();
 	return 0;
 }
-
-STUB(sceSecondScreenInit)

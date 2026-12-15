@@ -37,6 +37,7 @@ upstream. When a build needs another file, add it from the same release.
 | cp/util-linux-2.12r | util-linux 2.12r (Debian's orig tarball) | `fdisk/sfdisk.c`, `common.h`, `partname.c`, `disksize.c`, COPYING (`PROVENANCE.md`) | the sfdisk applet of the CP's `/bin/busybox` (`cp/rootfs/Makefile`, with `cp/rootfs/bin/util-linux-2.12r-sfdisk-sce.patch`) |
 | cp/netbsd-current-20001220 | NetBSD-current, 2000-12-20 (CVS) | `lib/libc/time/strptime.c` 1.22 (`PROVENANCE.md`) | the strptime() the CP's `/bin/busybox` carries (`cp/rootfs/Makefile`) |
 | bzip2-1.0.4 | bzip2 1.0.4 | the decompressor: `bzlib.c`, `decompress.c`, `huffman.c`, `crctable.c`, `randtable.c` and their headers | bbmc (updater, with patches) |
+| cjson-70984d4 | DaveGamble/cJSON (git `70984d4`, 2015-02-09) | `cJSON.c`, `cJSON.h`, `LICENSE`, `README` (`PROVENANCE.md`) | PS4 Link Gaikai Player (`vsh/app/ps4link/remoteplay/Gaikai`) |
 | dlmalloc-2.8.3 | Doug Lea's malloc 2.8.3 | `malloc.c` | libkernel (heap) |
 | dlmalloc-2.8.4 | Doug Lea's malloc 2.8.4 | `malloc.c` | sysmem, libpaf |
 | gcc-4.8-2014.05 | Sourcery CodeBench Lite 2014.05-28 GCC, the base of Sony's GCC | the ARM runtime files libkernel reads | libkernel (through `toolchains/libgcc`) |
@@ -49,6 +50,7 @@ upstream. When a build needs another file, add it from the same release.
 | libpng-1.5.10 | libpng 1.5.10 | the library sources libpaf links, headers, `arm/filter_neon.S`, LICENSE, README | libpaf (`vsh/paf/src/misc/image/libpng`, with Sony's configuration) |
 | netbsd-2.1, netbsd-3.0 | NetBSD `syssrc` 2.1 and 3.0 | the network stack files and the system headers net_ps reads | net_ps, net_ps_dev, wlanbt (through `net_ps/include`) |
 | opencv-2.1.0 | OpenCV 2.1.0 (`OpenCV-2.1.0.tar.bz2`, includes bundled `3rdparty/flann`) | `include/opencv/`, `3rdparty/flann/`, and the `src/cxcore/` and `src/cv/` sources Welcome Park links, `license.txt`, `README` (`PROVENANCE.md`) | Welcome Park (`wp/prog/wp`) |
+| opus-1.1 | Opus 1.1 (`opus-1.1.tar.gz`) | `include/`, decoder and common sources/headers under `src/`, `celt/`, `silk/`, `COPYING`, `README` (`PROVENANCE.md`) | PS4 Link Gaikai Player (`vsh/app/ps4link/remoteplay/Gaikai`, `opus.cmake`) |
 | rt2860-7bc30c23 | Linux staging rt2860 `cmm_wpa.c` | the file | bootimage wlanbt |
 | stm32f10x-fwlib-2.0.3 | ST's STM32F10x Firmware Library V2.0.3 | the drivers motionC uses | `NGP/barkley/` (`src/STM32/EWARMv5`, with `src/STM32/Libraries/fwlib.patch`) |
 | sce-dtrace-cddl-2015.01 | Sony's CDDL DTrace sources (the Vita SDK's libdtrace source package, 2015/01) | the kernel driver files and their headers | deci4p_dtracep |

@@ -1,9 +1,17 @@
 enable_language(CXX)
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml vsh/app/common/src/dbutil/exports.yml)
+set(MODULE_IMPORT_NAMES
+	vsh/paf/fw/3.650.011-CEX.exports.yml
+	vsh/paf/web_map_view/exports.yml
+	vsh/app/common/src/dbutil/exports.yml
+)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	libSceSecondScreen.c
 	second_screen.cpp
 	plugin.cpp
+	page_manager.cpp
+	top_menu_page.cpp
+	web_view_controller.cpp
+	web_bridge.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_impl_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appdb.cpp
@@ -93,15 +101,9 @@ target_link_options(${PSP2_TARGET} PRIVATE
 )
 # Entry points used by the plugin and companion dialog callbacks.
 target_link_options(${PSP2_TARGET} PRIVATE
-	-Wl,--undefined=_ZN23SecondScreenSurfacePoolC1Ev
-	-Wl,--undefined=_ZN23SecondScreenSurfacePoolD1Ev
-	-Wl,--undefined=_ZN23SecondScreenSurfacePool10InitializeEv
-	-Wl,--undefined=_ZN23SecondScreenSurfacePool9TerminateEv
+	-Wl,--undefined=_ZN23SecondScreenPageManager12RegisterPageEjP20SecondScreenPageBase
+	-Wl,--undefined=_ZN23SecondScreenPageManager13SetKeepOledOnEb
 	-Wl,--undefined=_ZN12SecondScreen10SetAddressEPKht
 	-Wl,--undefined=_ZNK12SecondScreen14GetSurfacePoolEv
 	-Wl,--undefined=_ZNK12SecondScreen16IsAbortRequestedEv
-	-Wl,--undefined=_ZN12SecondScreen13OnWebUIUnloadEPv
-	-Wl,--undefined=_ZN12SecondScreen8OnUnloadEPv
-	-Wl,--undefined=_ZN12SecondScreen6OnStopEPN3paf6PluginE
-	-Wl,--undefined=_ZN12SecondScreen6OnExitEPN3paf6PluginE
 )

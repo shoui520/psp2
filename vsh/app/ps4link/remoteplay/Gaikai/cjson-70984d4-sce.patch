@@ -1,0 +1,75 @@
+--- cJSON.c
++++ cJSON.c
+@@ -138,24 +138,18 @@
+ 		str=(char*)cJSON_malloc(64);	/* This is a nice tradeoff. */
+ 		if (str)
+ 		{
+-			if (fabs(floor(d)-d)<=DBL_EPSILON && fabs(d)<1.0e60)sprintf(str,"%.0f",d);
+-			else if (fabs(d)<1.0e-6 || fabs(d)>1.0e9)			sprintf(str,"%e",d);
+-			else												sprintf(str,"%f",d);
++			if (fabs(floor(d)-d)<=DBL_EPSILON && fabs(d)<1.0e60)snprintf(str,64,"%.0f",d);
++			else if (fabs(d)<1.0e-6 || fabs(d)>1.0e9)			snprintf(str,64,"%e",d);
++			else												snprintf(str,64,"%f",d);
+ 		}
+ 	}
+ 	return str;
+ }
+ 
+-static unsigned parse_hex4(const char *str)
++static inline unsigned parse_hex4(const char *str)
+ {
+ 	unsigned h=0;
+-	if (*str>='0' && *str<='9') h+=(*str)-'0'; else if (*str>='A' && *str<='F') h+=10+(*str)-'A'; else if (*str>='a' && *str<='f') h+=10+(*str)-'a'; else return 0;
+-	h=h<<4;str++;
+-	if (*str>='0' && *str<='9') h+=(*str)-'0'; else if (*str>='A' && *str<='F') h+=10+(*str)-'A'; else if (*str>='a' && *str<='f') h+=10+(*str)-'a'; else return 0;
+-	h=h<<4;str++;
+-	if (*str>='0' && *str<='9') h+=(*str)-'0'; else if (*str>='A' && *str<='F') h+=10+(*str)-'A'; else if (*str>='a' && *str<='f') h+=10+(*str)-'a'; else return 0;
+-	h=h<<4;str++;
+-	if (*str>='0' && *str<='9') h+=(*str)-'0'; else if (*str>='A' && *str<='F') h+=10+(*str)-'A'; else if (*str>='a' && *str<='f') h+=10+(*str)-'a'; else return 0;
++	sscanf(str,"%4x",&h);
+ 	return h;
+ }
+ 
+@@ -271,7 +265,7 @@
+ 				case '\n':	*ptr2++='n';	break;
+ 				case '\r':	*ptr2++='r';	break;
+ 				case '\t':	*ptr2++='t';	break;
+-				default: sprintf(ptr2,"u%04x",token);ptr2+=5;	break;	/* escape and print */
++				default: snprintf(ptr2,6,"u%04x",token);ptr2+=5;	break;	/* escape and print */
+ 			}
+ 		}
+ 	}
+@@ -287,7 +281,7 @@
+ static const char *parse_array(cJSON *item,const char *value);
+ static char *print_array(cJSON *item,int depth,int fmt);
+ static const char *parse_object(cJSON *item,const char *value);
+-static char *print_object(cJSON *item,int depth,int fmt);
++static inline __attribute__((always_inline)) char *print_object(cJSON *item,int depth,int fmt);
+ 
+ /* Utility to jump whitespace and cr/lf */
+ static const char *skip(const char *in) {while (in && *in && (unsigned char)*in<=32) in++; return in;}
+@@ -309,7 +303,14 @@
+ 	return c;
+ }
+ /* Default options for cJSON_Parse */
+-cJSON *cJSON_Parse(const char *value) {return cJSON_ParseWithOpts(value,0,0);}
++cJSON *cJSON_Parse(const char *value)
++{
++	cJSON *c=cJSON_New_Item();
++	ep=0;
++	if (!c) return 0;
++	if (!parse_value(c,skip(value))) {cJSON_Delete(c);return 0;}
++	return c;
++}
+ 
+ /* Render a cJSON item/entity/structure to text. */
+ char *cJSON_Print(cJSON *item)				{return print_value(item,0,1);}
+@@ -472,7 +473,7 @@
+ }
+ 
+ /* Render an object to text. */
+-static char *print_object(cJSON *item,int depth,int fmt)
++static inline __attribute__((always_inline)) char *print_object(cJSON *item,int depth,int fmt)
+ {
+ 	char **entries=0,**names=0;
+ 	char *out=0,*ptr,*ret,*str;int len=7,i=0,j;
