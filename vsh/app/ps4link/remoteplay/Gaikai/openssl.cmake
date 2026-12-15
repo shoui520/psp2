@@ -15,6 +15,9 @@ set(GAIKAI_OPENSSL_SOURCES
 	"${GAIKAI_OPENSSL_DIR}/crypto/modes/ctr128.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/modes/cfb128.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/modes/ofb128.c"
+	"${GAIKAI_OPENSSL_DIR}/crypto/modes/gcm128.c"
+	"${GAIKAI_OPENSSL_DIR}/crypto/modes/ccm128.c"
+	"${GAIKAI_OPENSSL_DIR}/crypto/modes/xts128.c"
 	# Core utilities (cryptlib, ex_data, stack, lhash, buffer, mem, err, bio, rand, objects)
 	"${GAIKAI_OPENSSL_DIR}/crypto/cryptlib.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/ex_data.c"
@@ -39,6 +42,7 @@ set(GAIKAI_OPENSSL_SOURCES
 	"${GAIKAI_OPENSSL_DIR}/crypto/err/err_prn.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/aes/asm/aes-armv4.S"
 	"${GAIKAI_OPENSSL_DIR}/crypto/aes/aes_misc.c"
+	"${GAIKAI_OPENSSL_DIR}/crypto/aes/aes_cbc.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/aes/aes_wrap.c"
 	"${CMAKE_CURRENT_SOURCE_DIR}/openssl_vita.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/objects/obj_dat.c"
@@ -386,6 +390,7 @@ set(GAIKAI_OPENSSL_SOURCES
 	"${GAIKAI_OPENSSL_DIR}/crypto/cms/cms_pwri.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/cms/cms_sd.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/cms/cms_smime.c"
+	"${GAIKAI_OPENSSL_DIR}/crypto/modes/asm/ghash-armv4.S"
 )
 
 set_source_files_properties(${GAIKAI_OPENSSL_SOURCES} PROPERTIES
@@ -398,17 +403,27 @@ set_source_files_properties(
 	"${GAIKAI_OPENSSL_DIR}/crypto/sha/sha256.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/sha/sha512.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/bn/bn_gf2m.c"
+	"${GAIKAI_OPENSSL_DIR}/crypto/modes/gcm128.c"
+	"${GAIKAI_OPENSSL_DIR}/crypto/modes/ccm128.c"
+	"${GAIKAI_OPENSSL_DIR}/crypto/modes/xts128.c"
 	PROPERTIES
-	COMPILE_DEFINITIONS "NDEBUG;OPENSSL_THREADS;SHA1_ASM;SHA256_ASM;SHA512_ASM;OPENSSL_BN_ASM_GF2m;L_ENDIAN;NO_SYS_TYPES_H;OPENSSL_IMPLEMENTS_strncasecmp;ossl_ssize_t=int;gmtime_r=gmtime_s;malloc=gk_malloc;free=gk_free;calloc=gk_calloc;realloc=gk_realloc"
+	COMPILE_DEFINITIONS "NDEBUG;OPENSSL_THREADS;SHA1_ASM;SHA256_ASM;SHA512_ASM;OPENSSL_BN_ASM_GF2m;GHASH_ASM;L_ENDIAN;NO_SYS_TYPES_H;OPENSSL_IMPLEMENTS_strncasecmp;ossl_ssize_t=int;gmtime_r=gmtime_s;malloc=gk_malloc;free=gk_free;calloc=gk_calloc;realloc=gk_realloc"
 )
 set_source_files_properties(
 	"${GAIKAI_OPENSSL_DIR}/crypto/armv4cpuid.S"
 	"${GAIKAI_OPENSSL_DIR}/crypto/aes/asm/aes-armv4.S"
 	"${GAIKAI_OPENSSL_DIR}/crypto/bn/asm/armv4-gf2m.S"
+	"${GAIKAI_OPENSSL_DIR}/crypto/modes/asm/ghash-armv4.S"
 	"${GAIKAI_OPENSSL_DIR}/crypto/sha/asm/sha1-armv4-large.S"
 	"${GAIKAI_OPENSSL_DIR}/crypto/sha/asm/sha256-armv4.S"
 	"${GAIKAI_OPENSSL_DIR}/crypto/sha/asm/sha512-armv4.S"
 	PROPERTIES
+	INCLUDE_DIRECTORIES "${GAIKAI_OPENSSL_DIR}/crypto"
+)
+set_source_files_properties(
+	"${GAIKAI_OPENSSL_DIR}/crypto/modes/asm/ghash-armv4.S"
+	PROPERTIES
+	COMPILE_DEFINITIONS "__ARM_ARCH__=4"
 	INCLUDE_DIRECTORIES "${GAIKAI_OPENSSL_DIR}/crypto"
 )
 set_source_files_properties(
@@ -1395,5 +1410,75 @@ file(WRITE "${GAIKAI_OPENSSL_KEEP_RSP}" "-u BIO_clear_flags
 -u v2i_GENERAL_NAME
 -u v2i_GENERAL_NAMES
 -u v2i_GENERAL_NAME_ex
+-u ASN1_STRING_print_ex_fp
+-u BIO_dump_indent_fp
+-u BN_BLINDING_convert
+-u BN_mod_sub
+-u DSO_flags
+-u DSO_set_method
+-u EC_KEY_clear_flags
+-u EC_KEY_precompute_mult
+-u EC_KEY_set_asn1_flag
+-u EC_KEY_set_conv_form
+-u EC_KEY_set_flags
+-u ERR_print_errors_fp
+-u EVP_CIPHER_CTX_clear_flags
+-u EVP_CIPHER_CTX_set_flags
+-u EVP_CipherFinal
+-u EVP_PKEY_asn1_set_private
+-u EVP_PKEY_meth_free
+-u EVP_PKEY_meth_get0_info
+-u NCONF_free
+-u NCONF_free_data
+-u NETSCAPE_SPKI_sign
+-u OBJ_new_nid
+-u PKCS12_decrypt_skey
+-u RAND_cleanup
+-u RSA_flags
+-u SHA384_Update
+-u X509V3_EXT_add_alias
+-u X509V3_EXT_cleanup
+-u X509V3_set_conf_lhash
+-u X509V3_set_ctx
+-u X509V3_string_free
+-u X509_ATTRIBUTE_get0_object
+-u X509_CRL_METHOD_free
+-u X509_REQ_set_version
+-u X509_REVOKED_add1_ext_i2d
+-u X509_STORE_CTX_set0_param
+-u X509_STORE_CTX_set_time
+-u X509_STORE_CTX_trusted_stack
+-u X509_STORE_set_depth
+-u X509_TRUST_set_default
+-u X509_VERIFY_PARAM_clear_flags
+-u X509_VERIFY_PARAM_set_purpose
+-u X509_VERIFY_PARAM_set_time
+-u X509_VERIFY_PARAM_set_trust
+-u X509_cmp_current_time
+-u X509_policy_node_get0_policy
+-u X509_policy_node_get0_qualifiers
+-u X509_policy_tree_get0_policies
+-u app_info_free
+-u do_all_fn_LHASH_DOALL_ARG
+-u do_all_sorted_fn
+-u get_issuer_sk
+-u i2a_ACCESS_DESCRIPTION
+-u mem_LHASH_COMP
+-u mem_LHASH_HASH
+-u mime_hdr_free
+-u mime_param_free
+-u print_fp
+-u write_fp
+-u CRYPTO_gcm128_init
+-u CRYPTO_gcm128_setiv
+-u CRYPTO_gcm128_aad
+-u CRYPTO_gcm128_encrypt
+-u CRYPTO_gcm128_decrypt
+-u CRYPTO_gcm128_encrypt_ctr32
+-u CRYPTO_gcm128_decrypt_ctr32
+-u CRYPTO_gcm128_finish
+-u CRYPTO_gcm128_tag
+-u CRYPTO_gcm128_new
+-u CRYPTO_gcm128_release
 ")
 set(GAIKAI_OPENSSL_KEEP_OPTS "-Wl,@${GAIKAI_OPENSSL_KEEP_RSP}")

@@ -22,7 +22,7 @@ endforeach()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/usrsctp-9ad9077-sce.patch")
 
 execute_process(
-	COMMAND patch -s -p1 -d "${GAIKAI_USRSCTP_PATCHED_DIR}" -i "${CMAKE_CURRENT_SOURCE_DIR}/usrsctp-9ad9077-sce.patch"
+	COMMAND patch -f -s -p1 -d "${GAIKAI_USRSCTP_PATCHED_DIR}" -i "${CMAKE_CURRENT_SOURCE_DIR}/usrsctp-9ad9077-sce.patch"
 	RESULT_VARIABLE gaikai_usrsctp_patch_result
 	ERROR_VARIABLE gaikai_usrsctp_patch_error
 )
