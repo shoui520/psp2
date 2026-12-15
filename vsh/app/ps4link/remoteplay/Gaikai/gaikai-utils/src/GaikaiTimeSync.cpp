@@ -45,3 +45,8 @@ void GaikaiTimeSync::syncServerTime(const std::string &timeStr)
 		m_stopwatch.m_timer.reset();
 	}
 }
+
+double GaikaiTimeSync::getServerTime()
+{
+	return m_offsetSeconds + m_stopwatch.elapsed();
+}

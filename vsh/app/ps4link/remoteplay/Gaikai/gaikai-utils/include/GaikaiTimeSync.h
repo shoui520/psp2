@@ -14,6 +14,7 @@ public:
 	static void destroyInstance();
 
 	void syncServerTime(const std::string &timeStr);
+	double getServerTime();
 
 private:
 	GaikaiTimeSync();

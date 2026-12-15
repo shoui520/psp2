@@ -70,6 +70,22 @@ public:
 		return false;
 	}
 
+	bool peek(T *outItem, int timeoutMs)
+	{
+		AutoLock lock(&m_lock);
+		if (waitForData(timeoutMs)) {
+			*outItem = m_queue.front();
+			return true;
+		}
+		return false;
+	}
+
+	bool empty()
+	{
+		AutoLock lock(&m_lock);
+		return m_queue.empty();
+	}
+
 	size_t size()
 	{
 		AutoLock lock(&m_lock);

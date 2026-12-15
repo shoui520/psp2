@@ -42,6 +42,7 @@ set(GAIKAI_OPENSSL_SOURCES
 	"${GAIKAI_OPENSSL_DIR}/crypto/err/err_prn.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/aes/asm/aes-armv4.S"
 	"${GAIKAI_OPENSSL_DIR}/crypto/aes/aes_misc.c"
+	"${GAIKAI_OPENSSL_DIR}/crypto/aes/aes_ecb.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/aes/aes_cbc.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/aes/aes_wrap.c"
 	"${CMAKE_CURRENT_SOURCE_DIR}/openssl_vita.c"
