@@ -25,6 +25,7 @@ struct RemotePlayInitParam {
 };
 
 void SetBindPort(unsigned short port);
+extern const char *gk_name_prefix;
 
 
 class GaikaiPlayer {

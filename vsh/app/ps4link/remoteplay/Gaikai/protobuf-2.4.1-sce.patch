@@ -1,0 +1,378 @@
+diff -ruN orig/src/google/protobuf/io/zero_copy_stream_impl.cc mod/src/google/protobuf/io/zero_copy_stream_impl.cc
+--- orig/src/google/protobuf/io/zero_copy_stream_impl.cc	2026-12-15 07:40:25.479733000 +0000
++++ mod/src/google/protobuf/io/zero_copy_stream_impl.cc	2026-12-15 07:54:55.403223205 +0000
+@@ -34,6 +34,8 @@
+ 
+ #ifdef _MSC_VER
+ #include <io.h>
++#elif defined(__psp2__)
++#include <stdio.h>
+ #else
+ #include <unistd.h>
+ #include <sys/types.h>
+@@ -60,6 +62,7 @@
+ 
+ namespace {
+ 
++#ifndef __psp2__
+ // EINTR sucks.
+ int close_no_eintr(int fd) {
+   int result;
+@@ -68,6 +71,7 @@
+   } while (result < 0 && errno == EINTR);
+   return result;
+ }
++#endif
+ 
+ }  // namespace
+ 
+@@ -106,8 +110,15 @@
+   : file_(file_descriptor),
+     close_on_delete_(false),
+     is_closed_(false),
++#ifdef __psp2__
++    handle_(new ProtobufFileHandle),
++#endif
+     errno_(0),
+     previous_seek_failed_(false) {
++#ifdef __psp2__
++  handle_->fd = file_descriptor;
++  handle_->fp = fdopen(file_descriptor, "r");
++#endif
+ }
+ 
+ FileInputStream::CopyingFileInputStream::~CopyingFileInputStream() {
+@@ -122,6 +133,23 @@
+   GOOGLE_CHECK(!is_closed_);
+ 
+   is_closed_ = true;
++#ifdef __psp2__
++  if (handle_ != NULL && handle_->fp != NULL) {
++    fclose(reinterpret_cast<FILE*>(handle_->fp));
++    handle_->fd = 0;
++    handle_->fp = NULL;
++  }
++  if (handle_ != NULL) {
++    if (handle_->fp != NULL) {
++      fclose(reinterpret_cast<FILE*>(handle_->fp));
++      handle_->fd = 0;
++      handle_->fp = NULL;
++    }
++    delete handle_;
++    handle_ = NULL;
++  }
++  return true;
++#else
+   if (close_no_eintr(file_) != 0) {
+     // The docs on close() do not specify whether a file descriptor is still
+     // open after close() fails with EIO.  However, the glibc source code
+@@ -131,6 +159,7 @@
+   }
+ 
+   return true;
++#endif
+ }
+ 
+ int FileInputStream::CopyingFileInputStream::Read(void* buffer, int size) {
+@@ -138,7 +167,11 @@
+ 
+   int result;
+   do {
++#ifdef __psp2__
++    result = fread(buffer, size, 1, reinterpret_cast<FILE*>(handle_->fp));
++#else
+     result = read(file_, buffer, size);
++#endif
+   } while (result < 0 && errno == EINTR);
+ 
+   if (result < 0) {
+@@ -152,6 +185,10 @@
+ int FileInputStream::CopyingFileInputStream::Skip(int count) {
+   GOOGLE_CHECK(!is_closed_);
+ 
++#ifdef __psp2__
++  previous_seek_failed_ = true;
++  return CopyingInputStream::Skip(count);
++#else
+   if (!previous_seek_failed_ &&
+       lseek(file_, count, SEEK_CUR) != (off_t)-1) {
+     // Seek succeeded.
+@@ -166,6 +203,7 @@
+     // Use the default implementation.
+     return CopyingInputStream::Skip(count);
+   }
++#endif
+ }
+ 
+ // ===================================================================
+@@ -205,7 +243,14 @@
+   : file_(file_descriptor),
+     close_on_delete_(false),
+     is_closed_(false),
++#ifdef __psp2__
++    handle_(new ProtobufFileHandle),
++#endif
+     errno_(0) {
++#ifdef __psp2__
++  handle_->fd = file_descriptor;
++  handle_->fp = fdopen(file_descriptor, "w");
++#endif
+ }
+ 
+ FileOutputStream::CopyingFileOutputStream::~CopyingFileOutputStream() {
+@@ -220,6 +265,23 @@
+   GOOGLE_CHECK(!is_closed_);
+ 
+   is_closed_ = true;
++#ifdef __psp2__
++  if (handle_ != NULL && handle_->fp != NULL) {
++    fclose(reinterpret_cast<FILE*>(handle_->fp));
++    handle_->fd = 0;
++    handle_->fp = NULL;
++  }
++  if (handle_ != NULL) {
++    if (handle_->fp != NULL) {
++      fclose(reinterpret_cast<FILE*>(handle_->fp));
++      handle_->fd = 0;
++      handle_->fp = NULL;
++    }
++    delete handle_;
++    handle_ = NULL;
++  }
++  return true;
++#else
+   if (close_no_eintr(file_) != 0) {
+     // The docs on close() do not specify whether a file descriptor is still
+     // open after close() fails with EIO.  However, the glibc source code
+@@ -229,6 +291,7 @@
+   }
+ 
+   return true;
++#endif
+ }
+ 
+ bool FileOutputStream::CopyingFileOutputStream::Write(
+@@ -241,7 +304,12 @@
+   while (total_written < size) {
+     int bytes;
+     do {
++#ifdef __psp2__
++      bytes = fwrite(buffer_base + total_written, size - total_written, 1,
++                     reinterpret_cast<FILE*>(handle_->fp));
++#else
+       bytes = write(file_, buffer_base + total_written, size - total_written);
++#endif
+     } while (bytes < 0 && errno == EINTR);
+ 
+     if (bytes <= 0) {
+diff -ruN orig/src/google/protobuf/io/zero_copy_stream_impl.h mod/src/google/protobuf/io/zero_copy_stream_impl.h
+--- orig/src/google/protobuf/io/zero_copy_stream_impl.h	2026-12-15 07:40:25.469517000 +0000
++++ mod/src/google/protobuf/io/zero_copy_stream_impl.h	2026-12-15 07:41:00.200017598 +0000
+@@ -108,10 +108,20 @@
+     int Skip(int count);
+ 
+    private:
++#ifdef __psp2__
++struct ProtobufFileHandle {
++  int fd;
++  void* fp;
++};
++#endif
++
+     // The file descriptor.
+     const int file_;
+     bool close_on_delete_;
+     bool is_closed_;
++#ifdef __psp2__
++    ProtobufFileHandle* handle_;
++#endif
+ 
+     // The errno of the I/O error, if one has occurred.  Otherwise, zero.
+     int errno_;
+@@ -189,10 +199,20 @@
+     bool Write(const void* buffer, int size);
+ 
+    private:
++#ifdef __psp2__
++struct ProtobufFileHandle {
++  int fd;
++  void* fp;
++};
++#endif
++
+     // The file descriptor.
+     const int file_;
+     bool close_on_delete_;
+     bool is_closed_;
++#ifdef __psp2__
++    ProtobufFileHandle* handle_;
++#endif
+ 
+     // The errno of the I/O error, if one has occurred.  Otherwise, zero.
+     int errno_;
+diff -ruN orig/src/google/protobuf/stubs/common.cc mod/src/google/protobuf/stubs/common.cc
+--- orig/src/google/protobuf/stubs/common.cc	2026-12-15 07:40:25.440841000 +0000
++++ mod/src/google/protobuf/stubs/common.cc	2026-12-15 07:54:55.365848414 +0000
+@@ -42,6 +42,9 @@
+ #define WIN32_LEAN_AND_MEAN  // We only need minimal includes
+ #include <windows.h>
+ #define snprintf _snprintf    // see comment in strutil.cc
++#elif defined(__psp2__)
++#include <kernel.h>
++extern const char *gk_name_prefix;
+ #elif defined(HAVE_PTHREAD)
+ #include <pthread.h>
+ #else
+@@ -282,6 +285,44 @@
+ #endif
+ }
+ 
++#elif defined(__psp2__)
++
++struct Mutex::Internal {
++  SceUID mutex;
++};
++
++static inline std::string gk_make_protobuf_mutex_name() {
++  if (gk_name_prefix != NULL) {
++    char buf[32];
++    snprintf(buf, sizeof(buf), "%s%s", gk_name_prefix, "protobuf_mutdx");
++    return std::string(buf);
++  }
++  return std::string("protobuf_mutdx");
++}
++
++Mutex::Mutex()
++  : mInternal(new Internal) {
++  std::string name = gk_make_protobuf_mutex_name();
++  mInternal->mutex = sceKernelCreateMutex(name.c_str(), SCE_KERNEL_ATTR_TH_PRIO, 0, NULL);
++}
++
++Mutex::~Mutex() {
++  sceKernelDeleteMutex(mInternal->mutex);
++  mInternal->mutex = 0;
++  delete mInternal;
++}
++
++void Mutex::Lock() {
++  sceKernelLockMutex(mInternal->mutex, 1, NULL);
++}
++
++void Mutex::Unlock() {
++  sceKernelUnlockMutex(mInternal->mutex, 1);
++}
++
++void Mutex::AssertHeld() {
++}
++
+ #elif defined(HAVE_PTHREAD)
+ 
+ struct Mutex::Internal {
+diff -ruN orig/src/google/protobuf/stubs/once.cc mod/src/google/protobuf/stubs/once.cc
+--- orig/src/google/protobuf/stubs/once.cc	2026-12-15 07:40:25.460054000 +0000
++++ mod/src/google/protobuf/stubs/once.cc	2026-12-15 07:54:55.385473497 +0000
+@@ -37,6 +37,11 @@
+ 
+ #ifdef _WIN32
+ #include <windows.h>
++#elif defined(__psp2__)
++#include <kernel.h>
++#include <stdio.h>
++#include <string>
++extern const char *gk_name_prefix;
+ #endif
+ 
+ #include <google/protobuf/stubs/once.h>
+@@ -82,6 +87,49 @@
+   LeaveCriticalSection(&internal_->critical_section);
+ }
+ 
++#elif defined(__psp2__)
++
++static inline std::string gk_make_protobuf_once_name() {
++  if (gk_name_prefix != NULL) {
++    char buf[32];
++    snprintf(buf, sizeof(buf), "%s%s", gk_name_prefix, "protobuf_mutdx");
++    return std::string(buf);
++  }
++  return std::string("protobuf_mutdx");
++}
++
++struct ProtobufOnceInternal {
++  ProtobufOnceInternal() {
++    std::string name = gk_make_protobuf_once_name();
++    mutex = sceKernelCreateMutex(name.c_str(), SCE_KERNEL_ATTR_TH_PRIO, 0, NULL);
++  }
++  ~ProtobufOnceInternal() {
++    sceKernelDeleteMutex(mutex);
++  }
++  SceUID mutex;
++};
++
++ProtobufOnceType::~ProtobufOnceType()
++{
++  delete internal_;
++  internal_ = NULL;
++}
++
++ProtobufOnceType::ProtobufOnceType() {
++  if (internal_ == NULL) internal_ = new ProtobufOnceInternal;
++}
++
++void ProtobufOnceType::Init(void (*init_func)()) {
++  if (internal_ == NULL) internal_ = new ProtobufOnceInternal;
++
++  sceKernelLockMutex(internal_->mutex, 1, NULL);
++  if (!initialized_) {
++    init_func();
++    initialized_ = true;
++  }
++  sceKernelUnlockMutex(internal_->mutex, 1);
++}
++
+ #endif
+ 
+ }  // namespace protobuf
+diff -ruN orig/src/google/protobuf/stubs/once.h mod/src/google/protobuf/stubs/once.h
+--- orig/src/google/protobuf/stubs/once.h	2026-12-15 07:40:25.449889000 +0000
++++ mod/src/google/protobuf/stubs/once.h	2026-12-15 07:41:00.175632682 +0000
+@@ -74,14 +74,14 @@
+ 
+ #include <google/protobuf/stubs/common.h>
+ 
+-#ifndef _WIN32
++#if !defined(_WIN32) && !defined(__psp2__)
+ #include <pthread.h>
+ #endif
+ 
+ namespace google {
+ namespace protobuf {
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__psp2__)
+ 
+ struct ProtobufOnceInternal;
+ 
+diff -ruN orig/src/google/protobuf/stubs/strutil.cc mod/src/google/protobuf/stubs/strutil.cc
+--- orig/src/google/protobuf/stubs/strutil.cc	2026-12-15 07:46:09.939357000 +0000
++++ mod/src/google/protobuf/stubs/strutil.cc	2026-12-15 07:47:00.168352552 +0000
+@@ -452,8 +452,8 @@
+              (last_hex_escape && isxdigit(*src)))) {
+           if (dest_len - used < 4) // need space for 4 letter escape
+             return -1;
+-          sprintf(dest + used, (use_hex ? "\\x%02x" : "\\%03o"),
+-                  static_cast<uint8>(*src));
++          snprintf(dest + used, dest_len - used, (use_hex ? "\\x%02x" : "\\%03o"),
++                   static_cast<uint8>(*src));
+           is_hex_escape = use_hex;
+           used += 4;
+         } else {
+@@ -1113,7 +1113,7 @@
+   // to divuldge the locale's radix character.  No, localeconv() is NOT
+   // thread-safe.
+   char temp[16];
+-  int size = sprintf(temp, "%.1f", 1.5);
++  int size = snprintf(temp, sizeof(temp), "%.1f", 1.5);
+   GOOGLE_CHECK_EQ(temp[0], '1');
+   GOOGLE_CHECK_EQ(temp[size-1], '5');
+   GOOGLE_CHECK_LE(size, 6);

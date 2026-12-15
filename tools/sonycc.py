@@ -165,7 +165,7 @@ def compile_argv(src, out, kind, defines, includes, opt, gcc=None, extra=(), mod
 	cxx = ['-Tp'] if '-Tp' in extra else []
 	extra = [e for e in extra if e != '-Tp']
 	# asm is a C++ keyword (the SDK's xkeycheck.h rejects redefining it)
-	asm = [] if src.suffix == '.cpp' or cxx else ['-Dasm=__asm__']
+	asm = [] if src.suffix in ('.cpp', '.cc', '.cxx') or cxx else ['-Dasm=__asm__']
 	dep = ['-MD', '-MF', win(depfile)] if depfile else []
 	return snc_command(opt, ['-Xthumb', *extra, *asm, *defines, *incs, *dep,
 				 '-c', *cxx, win(src), '-o', win(out)])

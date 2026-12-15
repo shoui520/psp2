@@ -200,7 +200,23 @@ void *operator new(size_t size)
 	return ptr;
 }
 
+void *operator new[](size_t size)
+{
+	if (!size)
+		size = 1;
+	void *ptr;
+	while (!(ptr = gk_memalign(16, size)))
+		std::get_new_handler()();
+	return ptr;
+}
+
 void operator delete(void *ptr) throw()
+{
+	if (ptr)
+		gk_free(ptr);
+}
+
+void operator delete[](void *ptr) throw()
 {
 	if (ptr)
 		gk_free(ptr);
