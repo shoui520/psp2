@@ -1,0 +1,3 @@
+#ifndef GAIKAI_USRSCTP_SYS_WAIT_H
+#define GAIKAI_USRSCTP_SYS_WAIT_H
+#endif

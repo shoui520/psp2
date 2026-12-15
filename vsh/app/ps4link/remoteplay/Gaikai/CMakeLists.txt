@@ -4,6 +4,7 @@ string(REPLACE "/" "_" PSP2_TARGET "${m}")
 include("${CMAKE_CURRENT_SOURCE_DIR}/opus.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/openssl.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/protobuf.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/usrsctp.cmake")
 set(gaikai_cjson_source "${CMAKE_CURRENT_BINARY_DIR}/cJSON.c")
 configure_file("${PSP2_SRC}/contrib/cjson-70984d4/cJSON.c" "${gaikai_cjson_source}" COPYONLY)
 execute_process(COMMAND patch -s "${gaikai_cjson_source}"
@@ -20,9 +21,15 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	player.cpp
 	heap.cpp
 	network.cpp
+	gaikai-utils/src/GaikaiError.cpp
+	gaikai-utils/src/GaikaiTimer.cpp
+	gaikai-utils/src/thread/CriticalSectionVita.cpp
+	gaikai-utils/src/thread/GaikaiConditionVita.cpp
+	gaikai-utils/src/thread/ThreadVita.cpp
 	${GAIKAI_OPUS_SOURCES}
 	${GAIKAI_OPENSSL_SOURCES}
 	${GAIKAI_PROTOBUF_SOURCES}
+	${GAIKAI_USRSCTP_SOURCES}
 	${gaikai_cjson_source}
 	${PSP2_SRC}/toolchains/libsnc/i32ops.c
 	${PSP2_SRC}/toolchains/libsnc/i64ops.c
@@ -45,6 +52,16 @@ set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/error.c PROPERTIES LAN
 set_source_files_properties(player.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
 set_property(SOURCE player.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "$ENV{PSP2_SDK}/target/include")
 set_source_files_properties(heap.cpp PROPERTIES COMPILE_OPTIONS "-fno-rtti;-fno-exceptions")
+set_source_files_properties(
+	gaikai-utils/src/GaikaiError.cpp
+	gaikai-utils/src/GaikaiTimer.cpp
+	gaikai-utils/src/thread/CriticalSectionVita.cpp
+	gaikai-utils/src/thread/GaikaiConditionVita.cpp
+	gaikai-utils/src/thread/ThreadVita.cpp
+	PROPERTIES
+	COMPILE_OPTIONS "-O2;-fno-rtti;-fno-exceptions"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;$ENV{PSP2_SDK}/target/include"
+)
 set_source_files_properties(${gaikai_cjson_source} PROPERTIES
 	COMPILE_DEFINITIONS "malloc=gk_malloc;free=gk_free"
 	INCLUDE_DIRECTORIES "${PSP2_SRC}/contrib/cjson-70984d4;$ENV{PSP2_SDK}/target/include"
@@ -91,4 +108,5 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=cJSON_GetArrayItem
 	${GAIKAI_OPENSSL_KEEP_OPTS}
 	${GAIKAI_PROTOBUF_KEEP_OPTS}
+	${GAIKAI_USRSCTP_KEEP_OPTS}
 )

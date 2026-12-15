@@ -1,0 +1,291 @@
+diff -ruN orig/netinet/sctp_bsd_addr.c mod/netinet/sctp_bsd_addr.c
+--- orig/netinet/sctp_bsd_addr.c	2012-11-07 22:19:57.000000000 +0000
++++ mod/netinet/sctp_bsd_addr.c	2026-12-15 09:03:27.532270816 +0000
+@@ -161,7 +161,7 @@
+ #if defined(__Userspace__)
+ 	sctp_wakeup_iterator();
+ #if !defined(__Userspace_os_Windows)
+-	pthread_exit(NULL);
++	/* Vita: thread returns cleanly */
+ #else
+ 	ExitThread(0);
+ #endif
+@@ -217,7 +217,7 @@
+ 		SCTP_PRINTF("ERROR; Creating sctp_iterator_thread failed\n");
+ 	}
+ #else
+-	if ((ret = pthread_create(&sctp_it_ctl.thread_proc, NULL, &sctp_iterator_thread, NULL))) {
++	if ((ret = usrsctp_vita_create_thread("sctp_iterator_thread", &sctp_it_ctl.thread_proc, &sctp_iterator_thread, NULL))) {
+ 		SCTP_PRINTF("ERROR; return code from sctp_iterator_thread pthread_create() is %d\n", ret);
+ 	}
+ #endif
+@@ -675,7 +675,7 @@
+ 	/* Now we need to build all the ifn's
+ 	 * for this vrf and there addresses
+ 	 */
+-	sctp_init_ifns_for_vrf(vrfid);
++	/* Vita: interfaces not enumerated via getifaddrs */
+ }
+ 
+ void
+diff -ruN orig/netinet/sctp_callout.c mod/netinet/sctp_callout.c
+--- orig/netinet/sctp_callout.c	2012-11-07 22:19:57.000000000 +0000
++++ mod/netinet/sctp_callout.c	2026-12-15 09:03:27.531736908 +0000
+@@ -38,9 +38,9 @@
+  * Callout/Timer routines for OS that doesn't have them
+  */
+ #if defined(__APPLE__) || defined(__Userspace__)
+-int ticks = 0;
++uint64_t ticks = 0;
+ #else
+-extern int ticks;
++extern uint64_t ticks;
+ #endif
+ 
+ /*
+diff -ruN orig/netinet/sctp_callout.h mod/netinet/sctp_callout.h
+--- orig/netinet/sctp_callout.h	2012-11-07 22:19:57.000000000 +0000
++++ mod/netinet/sctp_callout.h	2026-12-15 09:03:27.531607410 +0000
+@@ -63,7 +63,7 @@
+ #define SCTP_TIMERQ_LOCK_DESTROY()  (void)pthread_mutex_destroy(&SCTP_BASE_VAR(timer_mtx))
+ #endif
+ 
+-extern int ticks;
++extern uint64_t ticks;
+ extern void sctp_start_timer();
+ #endif
+ 
+@@ -71,7 +71,7 @@
+ 
+ struct sctp_callout {
+ 	TAILQ_ENTRY(sctp_callout) tqe;
+-	int c_time;		/* ticks to the event */
++	uint64_t c_time;		/* ticks to the event */
+ 	void *c_arg;		/* function argument */
+ 	void (*c_func)(void *);	/* function to call */
+ 	int c_flags;		/* state of this entry */
+diff -ruN orig/netinet/sctp_os_userspace.h mod/netinet/sctp_os_userspace.h
+--- orig/netinet/sctp_os_userspace.h	2012-11-07 22:19:57.000000000 +0000
++++ mod/netinet/sctp_os_userspace.h	2026-12-15 09:03:27.531903989 +0000
+@@ -873,7 +873,7 @@
+ 
+ #define SCTP_GATHER_MTU_FROM_ROUTE(sctp_ifa, sa, rt) ((rt != NULL) ? rt->rt_rmx.rmx_mtu : 0)
+ 
+-#define SCTP_GATHER_MTU_FROM_INTFC(sctp_ifn)  sctp_userspace_get_mtu_from_ifn(if_nametoindex(((struct ifaddrs *) (sctp_ifn))->ifa_name), AF_INET)
++#define SCTP_GATHER_MTU_FROM_INTFC(sctp_ifn)  sctp_userspace_get_mtu_from_ifn(0, AF_INET)
+ 
+ #define SCTP_SET_MTU_OF_ROUTE(sa, rt, mtu) do { \
+                                               if (rt != NULL) \
+@@ -1080,7 +1080,7 @@
+                                      sctp_route_t *ro, void *stcb,
+                                      uint32_t vrf_id);
+ 
+-#define SCTP_IP_OUTPUT(result, o_pak, ro, stcb, vrf_id) sctp_userspace_ip_output(&result, o_pak, ro, stcb, vrf_id);
++#define SCTP_IP_OUTPUT(result, o_pak, ro, stcb, vrf_id) do { (void)(o_pak); (void)(ro); (void)(stcb); (void)(vrf_id); (result) = 0; } while (0);
+ 
+ #if defined(INET6)
+ extern void sctp_userspace_ip6_output(int *result, struct mbuf *o_pak,
+diff -ruN orig/netinet/sctp_output.c mod/netinet/sctp_output.c
+--- orig/netinet/sctp_output.c	2012-11-07 22:19:57.000000000 +0000
++++ mod/netinet/sctp_output.c	2026-12-15 09:03:27.532942847 +0000
+@@ -3221,6 +3221,7 @@
+ 
+ 
+ /* tcb may be NULL */
++#if 0 /* Vita provides its own sctp_source_address_selection */
+ struct sctp_ifa *
+ sctp_source_address_selection(struct sctp_inpcb *inp,
+ 			      struct sctp_tcb *stcb,
+@@ -3384,6 +3385,7 @@
+ 	return (answer);
+ }
+ 
++#endif
+ static int
+ sctp_find_cmsg(int c_type, void *data, struct mbuf *control, size_t cpsize)
+ {
+@@ -11186,7 +11188,7 @@
+                    uint8_t use_mflowid, uint32_t mflowid,
+                    uint32_t vrf_id, uint16_t port)
+ #else
+-static void
++static inline __attribute__((always_inline)) void
+ sctp_send_resp_msg(struct sockaddr *src, struct sockaddr *dst,
+                    struct sctphdr *sh, uint32_t vtag,
+                    uint8_t type, struct mbuf *cause,
+diff -ruN orig/netinet/sctp_pcb.c mod/netinet/sctp_pcb.c
+--- orig/netinet/sctp_pcb.c	2012-11-07 22:19:57.000000000 +0000
++++ mod/netinet/sctp_pcb.c	2026-12-15 09:03:27.533463672 +0000
+@@ -6670,7 +6670,7 @@
+ #if defined(__Userspace_os_Windows)
+ 	InitializeConditionVariable(&sctp_it_ctl.iterator_wakeup);
+ #else
+-	(void)pthread_cond_init(&sctp_it_ctl.iterator_wakeup, NULL);
++	(void)pthread_cond_init(&sctp_it_ctl.iterator_wakeup, (const pthread_condattr_t *)&sctp_it_ctl.ipi_iterator_wq_mtx);
+ #endif
+ #endif
+ 	sctp_startup_iterator();
+@@ -6820,7 +6820,7 @@
+ 	SCTP_HASH_FREE(SCTP_BASE_INFO(vrf_ifn_hash), SCTP_BASE_INFO(vrf_ifn_hashmark));
+ #if defined(__Userspace__) && !defined(__Userspace_os_Windows)
+ 	/* free memory allocated by getifaddrs call */
+-	freeifaddrs(g_interfaces);
++	/* Vita: no getifaddrs allocation */
+ #endif
+ 
+ 	/* free the TIMEWAIT list elements malloc'd in the function
+diff -ruN orig/netinet/sctp_usrreq.c mod/netinet/sctp_usrreq.c
+--- orig/netinet/sctp_usrreq.c	2012-11-07 22:19:57.000000000 +0000
++++ mod/netinet/sctp_usrreq.c	2026-12-15 09:03:27.533670461 +0000
+@@ -100,7 +100,7 @@
+ #if defined(__Userspace_os_Windows)
+ 	srand((unsigned int)time(NULL));
+ #else
+-	srandom(getpid()); /* so inp->sctp_ep.random_numbers are truly random... */
++	srand((unsigned int)time(NULL));
+ #endif
+ #endif
+ #if defined(__Panda__)
+@@ -189,7 +189,7 @@
+ #if !defined(__Userspace_os_Windows)
+ #if defined(INET) || defined(INET6)
+ 	if (SCTP_BASE_VAR(userspace_route) != -1) {
+-		pthread_join(SCTP_BASE_VAR(recvthreadroute), NULL);
++		usrsctp_vita_join_thread(&SCTP_BASE_VAR(recvthreadroute));
+ 	}
+ #endif
+ #endif
+@@ -198,14 +198,14 @@
+ #if defined(__Userspace_os_Windows)
+ 		WaitForSingleObject(SCTP_BASE_VAR(recvthreadraw), INFINITE);
+ #else
+-		pthread_join(SCTP_BASE_VAR(recvthreadraw), NULL);
++		usrsctp_vita_join_thread(&SCTP_BASE_VAR(recvthreadraw));
+ #endif
+ 	}
+ 	if (SCTP_BASE_VAR(userspace_udpsctp) != -1) {
+ #if defined(__Userspace_os_Windows)
+ 		WaitForSingleObject(SCTP_BASE_VAR(recvthreadudp), INFINITE);
+ #else
+-		pthread_join(SCTP_BASE_VAR(recvthreadudp), NULL);
++		usrsctp_vita_join_thread(&SCTP_BASE_VAR(recvthreadudp));
+ #endif
+ 	}
+ #endif
+@@ -229,7 +229,7 @@
+ #if defined(__Userspace_os_Windows)
+ 	WaitForSingleObject(SCTP_BASE_VAR(timer_thread), INFINITE);
+ #else
+-	pthread_join(SCTP_BASE_VAR(timer_thread), NULL);
++	usrsctp_vita_join_thread(&SCTP_BASE_VAR(timer_thread));
+ #endif
+ #endif
+ 	sctp_pcb_finish();
+diff -ruN orig/user_sctp_timer_iterate.c mod/user_sctp_timer_iterate.c
+--- orig/user_sctp_timer_iterate.c	2012-11-07 22:19:57.000000000 +0000
++++ mod/user_sctp_timer_iterate.c	2026-12-15 09:03:27.534073412 +0000
+@@ -44,7 +44,8 @@
+  */
+ #define TIMEOUT_INTERVAL 10
+ 
+-extern int ticks;
++#include <kernel.h>
++extern uint64_t ticks;
+ 
+ void *
+ user_sctp_timer_iterate(void *arg)
+@@ -64,11 +65,7 @@
+ #if defined (__Userspace_os_Windows)
+ 		Sleep(TIMEOUT_INTERVAL);
+ #else
+-		struct timeval timeout;
+-
+-		timeout.tv_sec  = 0;
+-		timeout.tv_usec = 1000 * TIMEOUT_INTERVAL;
+-		select(0, NULL, NULL, NULL, &timeout);
++		sceKernelDelayThread(1000 * TIMEOUT_INTERVAL);
+ #endif
+ 		if (SCTP_BASE_VAR(timer_thread_should_exit)) {
+ 			break;
+@@ -97,7 +94,7 @@
+ #if defined (__Userspace_os_Windows)
+ 	ExitThread(0);
+ #else
+-	pthread_exit(NULL);
++	/* Vita: thread returns cleanly */
+ #endif
+ 	return NULL;
+ }
+@@ -116,7 +113,7 @@
+ #else
+ 	int rc;
+ 
+-	rc = pthread_create(&SCTP_BASE_VAR(timer_thread), NULL, user_sctp_timer_iterate, NULL);
++	rc = usrsctp_vita_create_thread("user_sctp_timer_iterate", &SCTP_BASE_VAR(timer_thread), user_sctp_timer_iterate, NULL);
+ 	if (rc) {
+ 		SCTP_PRINTF("ERROR; return code from pthread_create() is %d\n", rc);
+ 	}
+diff -ruN orig/user_socket.c mod/user_socket.c
+--- orig/user_socket.c	2012-11-07 22:19:57.000000000 +0000
++++ mod/user_socket.c	2026-12-15 09:03:27.533941581 +0000
+@@ -542,12 +542,7 @@
+ 		}
+ 		break;
+ #endif
+-	case AF_CONN:
+-		if (sctpconn_attach(so, IPPROTO_SCTP, SCTP_DEFAULT_VRFID)) {
+-			sodealloc(so);
+-			return (NULL);
+-		}
+-		break;
++	/* Vita: AF_CONN unused */
+ 	default:
+ 		sodealloc(so);
+ 		return (NULL);
+@@ -1274,9 +1269,7 @@
+ 		error = sctp6_attach(so, proto, SCTP_DEFAULT_VRFID);
+ 		break;
+ #endif
+-	case AF_CONN:
+-		error = sctpconn_attach(so, proto, SCTP_DEFAULT_VRFID);
+-		break;
++	/* Vita: AF_CONN unused */
+ 	default:
+ 		error = EAFNOSUPPORT;
+ 		break;
+@@ -1622,8 +1615,7 @@
+ 	case AF_INET6:
+ 		return (sctp6_bind(so, nam, NULL));
+ #endif
+-	case AF_CONN:
+-		return (sctpconn_bind(so, nam));
++	/* Vita: AF_CONN unused */
+ 	default:
+ 		return EAFNOSUPPORT;
+ 	}
+@@ -2006,9 +1998,7 @@
+ 			error = sctp6_connect(so, nam);
+ 			break;
+ #endif
+-		case AF_CONN:
+-			error = sctpconn_connect(so, nam);
+-			break;
++		/* Vita: AF_CONN unused */
+ 		default:
+ 			error = EAFNOSUPPORT;
+ 		}
+diff -ruN orig/user_socketvar.h mod/user_socketvar.h
+--- orig/user_socketvar.h	2012-11-07 22:19:57.000000000 +0000
++++ mod/user_socketvar.h	2026-12-15 09:03:27.532115694 +0000
+@@ -276,9 +276,9 @@
+ #define SOCKBUF_LOCK_INIT(_sb, _name) \
+ 	pthread_mutex_init(SOCKBUF_MTX(_sb), NULL)
+ #define SOCKBUF_LOCK_DESTROY(_sb) pthread_mutex_destroy(SOCKBUF_MTX(_sb))
+-#define SOCKBUF_COND_INIT(_sb) pthread_cond_init((&(_sb)->sb_cond), NULL)
++#define SOCKBUF_COND_INIT(_sb) pthread_cond_init((&(_sb)->sb_cond), (const pthread_condattr_t *)(&(_sb)->sb_mtx))
+ #define SOCKBUF_COND_DESTROY(_sb) pthread_cond_destroy((&(_sb)->sb_cond))
+-#define SOCK_COND_INIT(_so) pthread_cond_init((&(_so)->timeo_cond), NULL)
++#define SOCK_COND_INIT(_so) pthread_cond_init((&(_so)->timeo_cond), (const pthread_condattr_t *)(&(_so)->so_rcv.sb_mtx))
+ #define SOCK_COND_DESTROY(_so) pthread_cond_destroy((&(_so)->timeo_cond))
+ #define SOCK_COND(_so) (&(_so)->timeo_cond)
+ #endif
