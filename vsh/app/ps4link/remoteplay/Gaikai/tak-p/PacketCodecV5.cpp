@@ -163,3 +163,12 @@ int PacketCodecV5::encodeAudioHeader(const AudioPacketHeader *hdr, uint8_t *buf,
 	gk_writeBE32(buf + 4, hdr->getKeyPos());
 	return (int)wireSize;
 }
+
+class PacketCodecBaseV5 {
+public:
+	virtual ~PacketCodecBaseV5();
+};
+
+PacketCodecBaseV5::~PacketCodecBaseV5()
+{
+}

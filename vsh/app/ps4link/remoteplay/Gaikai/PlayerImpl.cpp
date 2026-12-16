@@ -709,3 +709,35 @@ bool gaikaiIsDebugFlagDisabled(uint8_t bit)
 	extern unsigned char enabledFlags;
 	return (enabledFlags & (1u << bit)) == 0;
 }
+
+unsigned int gk_atomic_inc(volatile unsigned int *counter)
+{
+	unsigned int previous;
+	do {
+		previous = __builtin_ldrex(counter);
+	} while (__builtin_strex(previous + 1u, counter));
+	return previous;
+}
+
+unsigned int gk_atomic_dec(volatile unsigned int *counter)
+{
+	unsigned int previous;
+	do {
+		previous = __builtin_ldrex(counter);
+	} while (__builtin_strex(previous - 1u, counter));
+	return previous;
+}
+
+template <typename T>
+struct OwnedPtr {
+	T *ptr;
+	~OwnedPtr()
+	{
+		T *p = ptr;
+		ptr = 0;
+		delete p;
+	}
+};
+
+template OwnedPtr<WorkerThread>::~OwnedPtr();
+template OwnedPtr<SessionListenerBase>::~OwnedPtr();

@@ -676,3 +676,20 @@ void operator delete[](void *ptr, const std::nothrow_t &) throw()
 	if (ptr)
 		gk_free(ptr);
 }
+
+extern "C" {
+extern void *__dso_handle;
+int __aeabi_atexit(void *obj, void (*dtor)(void *), void *dso);
+}
+
+extern void gk_noop_heap_finalize_stub();
+
+int gk_register_heap_finalize()
+{
+	return __aeabi_atexit(0, reinterpret_cast<void (*)(void *)>(gaikai_malloc_finalize), __dso_handle);
+}
+
+int gk_register_heap_noop()
+{
+	return __aeabi_atexit(0, reinterpret_cast<void (*)(void *)>(gk_noop_heap_finalize_stub), &__dso_handle);
+}

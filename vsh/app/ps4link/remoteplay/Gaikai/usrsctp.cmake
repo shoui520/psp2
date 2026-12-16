@@ -65,6 +65,7 @@ set_property(SOURCE
 	"${GAIKAI_USRSCTP_PATCHED_DIR}/netinet/sctp_usrreq.c"
 	"${GAIKAI_USRSCTP_DIR}/netinet/sctputil.c"
 	"${GAIKAI_USRSCTP_DIR}/netinet/sctp_indata.c"
+	"${GAIKAI_USRSCTP_PATCHED_DIR}/netinet/sctp_pcb.c"
 	APPEND PROPERTY COMPILE_DEFINITIONS "GAIKAI_RTFREE_NOINLINE"
 )
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/usrsctp_vita.cpp" PROPERTIES

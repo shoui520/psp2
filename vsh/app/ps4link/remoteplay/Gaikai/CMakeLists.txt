@@ -19,6 +19,8 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	gaikai-player.c
 	player.cpp
+	player_init.cpp
+	player_options.cpp
 	PlayerImpl.cpp
 	MediaDecoderVita.cpp
 	MediaFrame.cpp
@@ -38,6 +40,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	gaikai-utils/src/ByteOrder.cpp
 	gaikai-utils/src/DeviceIdVita.cpp
 	gaikai-utils/src/GaikaiError.cpp
+	gaikai-utils/src/GaikaiEmptyHooks.cpp
+	gaikai-utils/src/GaikaiLocaleInit.cpp
 	gaikai-utils/src/GaikaiHttp.cpp
 	gaikai-utils/src/GaikaiHttpBase.cpp
 	gaikai-utils/src/GaikaiHttpVita.cpp
@@ -108,6 +112,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	client/ClientConfigParser.cpp
 	client/GaikaiClient.cpp
 	client/StreamClient.cpp
+	client/StreamClientInit.cpp
 	${GAIKAI_OPUS_SOURCES}
 	${GAIKAI_OPENSSL_SOURCES}
 	${GAIKAI_PROTOBUF_SOURCES}
@@ -134,13 +139,15 @@ target_link_options(${PSP2_TARGET} PRIVATE
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/sys/internal/usermode/src")
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/error.c PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-Tp")
 set_source_files_properties(s64_shift_right_1bit.c PROPERTIES COMPILE_OPTIONS "-Xssp=all")
-set_source_files_properties(player.cpp PlayerImpl.cpp MediaDecoderVita.cpp MediaFrame.cpp DebugManager.cpp VideoFileIo.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
-set_property(SOURCE player.cpp PlayerImpl.cpp MediaDecoderVita.cpp MediaFrame.cpp DebugManager.cpp VideoFileIo.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/client;${CMAKE_CURRENT_SOURCE_DIR}/client/fsm;${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${PSP2_SRC}/contrib/cjson-70984d4;${PSP2_SRC}/contrib/opus-1.1/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include")
+set_source_files_properties(player.cpp player_init.cpp player_options.cpp PlayerImpl.cpp MediaDecoderVita.cpp MediaFrame.cpp DebugManager.cpp VideoFileIo.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
+set_property(SOURCE player.cpp player_init.cpp player_options.cpp PlayerImpl.cpp MediaDecoderVita.cpp MediaFrame.cpp DebugManager.cpp VideoFileIo.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/client;${CMAKE_CURRENT_SOURCE_DIR}/client/fsm;${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${PSP2_SRC}/contrib/cjson-70984d4;${PSP2_SRC}/contrib/opus-1.1/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include")
 set_source_files_properties(heap.cpp PROPERTIES COMPILE_OPTIONS "-fno-rtti;-fno-exceptions")
 set_source_files_properties(
 	gaikai-utils/src/ByteOrder.cpp
 	gaikai-utils/src/DeviceIdVita.cpp
 	gaikai-utils/src/GaikaiError.cpp
+	gaikai-utils/src/GaikaiEmptyHooks.cpp
+	gaikai-utils/src/GaikaiLocaleInit.cpp
 	gaikai-utils/src/GaikaiHttpBase.cpp
 	gaikai-utils/src/GaikaiProfiler.cpp
 	gaikai-utils/src/GaikaiSocket.cpp
@@ -208,6 +215,7 @@ set_source_files_properties(
 	client/ClientConfigParser.cpp
 	client/GaikaiClient.cpp
 	client/StreamClient.cpp
+	client/StreamClientInit.cpp
 	PROPERTIES
 	COMPILE_OPTIONS "-O3;-fno-rtti;-fno-exceptions"
 	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/client;${CMAKE_CURRENT_SOURCE_DIR}/client/fsm;${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${PSP2_SRC}/contrib/cjson-70984d4;${PSP2_SRC}/contrib/opus-1.1/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include"
@@ -2839,6 +2847,60 @@ file(WRITE "${GAIKAI_KEEP_RSP}" "
 -u _ZNSt10_Tree_compILb0ESt12_Tmap_traitsIi11DelayBucketSt4lessIiESaISt4pairIKiS1_EELb0EEED1Ev
 -u _ZNSt5queueIP8LogEntrySt5dequeIS1_SaIS1_EEED1Ev
 -u _ZNSt5queueIP19TakionMessagePacketSt5dequeIS1_SaIS1_EEED1Ev
+-u _ZN13DecodeThreadsD1Ev
+-u _ZN19CongestionFrameMaskC1Ev
+-u _ZNSt4pairISsSsED1Ev
+-u _ZNSaIiEC1ERKS_
+-u _ZNSt6vectorIiSaIiEE8_DestroyEPiS2_
+-u _Z13gk_atomic_incPVj
+-u _Z13gk_atomic_decPVj
+-u _ZN8OwnedPtrI12WorkerThreadED1Ev
+-u _ZN8OwnedPtrI19SessionListenerBaseED1Ev
+-u _ZNSt5dequeISsSaISsEED1Ev
+-u _ZNSt6vectorIiSaIiEE6resizeEjRKi
+-u _ZNK11ConfigValueISsE8getValueEv
+-u _Z15copyStringValueRKSs
+-u _ZN14GaikaiProfiler17getThreadInstanceEv
+-u _Z19gk_player_hook_noopPv
+-u _Z21gk_player_pair_noop_aPvS_
+-u _Z21gk_player_pair_noop_bPvS_
+-u _Z20gk_player_identity_aPv
+-u _Z20gk_player_identity_bPv
+-u _Z19gk_player_read_flagPKh
+-u _Z28gk_media_frame_get_timestampPK19MediaFrameTimestamp
+-u _Z22gk_init_locale_mbstatev
+-u _Z25gk_register_heap_finalizev
+-u _Z21gk_register_heap_noopv
+-u _ZNSt5dequeIPvSaIS0_EED1Ev
+-u _ZNSt5dequeIPcSaIS0_EED1Ev
+-u _ZNSt5dequeIPiSaIS0_EED1Ev
+-u _ZN17ConfigStringEntryD1Ev
+-u _ZN21ConfigTreeNodeDeleterD1Ev
+-u _ZN18ProfilerNodeHolderC1Ev
+-u _ZN17PacketCodecBaseV5D1Ev
+-u _ZN17PacketCodecBaseV5D0Ev
+-u _Z16gk_socket_stub_av
+-u _Z16gk_socket_stub_bv
+-u _Z26gk_noop_crypt_openssl_initv
+-u _Z19gk_noop_heap_hook_av
+-u _Z19gk_noop_heap_hook_bv
+-u _Z19gk_noop_heap_hook_cv
+-u _Z19gk_noop_heap_hook_dv
+-u _Z26gk_noop_heap_finalize_stubv
+-u _Z22gk_noop_condition_initv
+-u _Z21gk_noop_thread_init_av
+-u _Z21gk_noop_thread_init_bv
+-u _Z18gk_noop_error_initv
+-u _Z23gk_noop_stream_client_av
+-u _Z23gk_noop_stream_client_bv
+-u _Z23gk_noop_stream_client_cv
+-u _Z19gk_noop_client_initv
+-u _Z25gk_noop_static_audio_initv
+-u _Z23gk_noop_log_sender_initv
+-u _Z23gk_noop_byte_order_initv
+-u _Z22gk_noop_fec_codec_initv
+-u _Z25gk_noop_reed_solomon_initv
+-u _Z32gk_noop_protobuf_substitute_initv
 ")
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,@${GAIKAI_KEEP_RSP}

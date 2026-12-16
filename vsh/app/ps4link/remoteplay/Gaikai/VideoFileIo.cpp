@@ -116,7 +116,7 @@ VideoFileReader::VideoFileReader(const char *h264Path, const char *idxPath)
 	h264File.seekg(0, std::ios::end);
 	long h264Len = static_cast<long>(h264File.tellg());
 	h264File.seekg(0, std::ios::beg);
-	if (!h264File.fail() && h264Len > 0) {
+	if (h264File && h264Len > 0) {
 		m_h264Size = static_cast<size_t>(h264Len);
 		m_h264Data = static_cast<uint8_t *>(gk_alloc(m_h264Size));
 		h264File.read(reinterpret_cast<char *>(m_h264Data), static_cast<std::streamsize>(m_h264Size));

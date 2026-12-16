@@ -424,3 +424,5 @@ void EventMgr::run()
 		}
 	}
 }
+
+template std::deque<std::string>::~deque();

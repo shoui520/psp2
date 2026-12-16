@@ -4,6 +4,7 @@
  */
 
 #include <stdio.h>
+#include <google/protobuf/stubs/common.h>
 
 struct ProtobufFileHandle {
 	int fd;
@@ -19,4 +20,13 @@ int close_no_eintr(int fd, ProtobufFileHandle *handle)
 		handle->fp = NULL;
 	}
 	return 0;
+}
+
+struct ProtobufLibraryShutdown {
+	~ProtobufLibraryShutdown();
+};
+
+ProtobufLibraryShutdown::~ProtobufLibraryShutdown()
+{
+	google::protobuf::ShutdownProtobufLibrary();
 }

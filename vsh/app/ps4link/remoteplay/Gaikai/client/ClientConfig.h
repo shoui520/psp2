@@ -42,6 +42,7 @@ public:
 	virtual int getType() const = 0;
 
 	const T &get() const { return m_isSet ? m_value : m_default; }
+	T getValue() const { return m_isSet ? m_value : m_default; }
 	operator const T &() const { return get(); }
 
 	void set(const T &val)

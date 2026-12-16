@@ -1210,3 +1210,7 @@ void ProfilerMonitorThread::run()
 		sceKernelDelayThread(8000);
 	}
 }
+
+template std::deque<void *>::~deque();
+template std::deque<char *>::~deque();
+template std::deque<int *>::~deque();

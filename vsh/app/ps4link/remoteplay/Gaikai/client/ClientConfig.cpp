@@ -287,3 +287,30 @@ ClientConfig::ClientConfig()
 	, disableRPEncryption(false, "disableRPEncryption")
 {
 }
+
+template std::string ConfigValue<std::string>::getValue() const;
+
+std::string copyStringValue(const std::string &s)
+{
+	return s;
+}
+
+struct ConfigStringEntry {
+	std::string value;
+	~ConfigStringEntry();
+};
+
+ConfigStringEntry::~ConfigStringEntry()
+{
+}
+
+struct ConfigTreeNodeDeleter {
+	void *alloc;
+	void *head;
+	~ConfigTreeNodeDeleter();
+};
+
+ConfigTreeNodeDeleter::~ConfigTreeNodeDeleter()
+{
+	::operator delete(head);
+}

@@ -24,6 +24,13 @@ class Crypt;
 class SctpSocket;
 class TrpSocket;
 
+struct TakionTextMessage {
+	TakionTextMessage() : text() {}
+	~TakionTextMessage() {}
+
+	std::string text;
+};
+
 struct TakionMessagePacket {
 	enum PacketType {
 		TYPE_CONTROL = 0,
@@ -78,7 +85,7 @@ struct TakionMessagePacket {
 	GK::takion::proto::TakionMessage controlMsg;
 	VideoPacketHeader *videoHeader;
 	AudioPacketHeader *audioHeader;
-	std::string textMessage;
+	TakionTextMessage textMessage;
 	CongestionPacket congestion;
 	RumbleFeedbackBase *rumbleFeedback;
 	LedFeedbackV6 *ledFeedback;

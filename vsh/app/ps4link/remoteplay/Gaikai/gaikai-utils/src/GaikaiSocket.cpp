@@ -279,3 +279,13 @@ GaikaiLog *GaikaiSocket::getLogger()
 	static GaikaiLog *s_logger = GaikaiLog::getLogger(GaikaiLog::CATEGORY_SOCKET);
 	return s_logger;
 }
+
+void gk_socket_stub_a()
+{
+	gk_socket_stub_a();
+}
+
+void gk_socket_stub_b()
+{
+	gk_socket_stub_b();
+}

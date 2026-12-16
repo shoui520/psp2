@@ -158,6 +158,14 @@ GaikaiProfiler::~GaikaiProfiler()
 	m_stack = NULL;
 }
 
+GaikaiProfiler *GaikaiProfiler::getThreadInstance()
+{
+	if (g_tlsProfiler == NULL) {
+		g_tlsProfiler = new GaikaiProfiler();
+	}
+	return g_tlsProfiler;
+}
+
 GaikaiProfiler *GaikaiProfiler::getInstance()
 {
 	if (g_tlsProfiler == NULL) {
@@ -522,4 +530,17 @@ bool GaikaiProfilerAggregator::computeSummary(GaikaiProfilerSummary *summary)
 	}
 
 	return true;
+}
+
+struct ProfilerNodeHolder {
+	uint32_t header[2];
+	const void *vtable;
+	ProfilerNodeHolder();
+};
+
+static const void *const s_profilerNodeVtable[2] = { 0, 0 };
+
+ProfilerNodeHolder::ProfilerNodeHolder()
+	: vtable(s_profilerNodeVtable)
+{
 }

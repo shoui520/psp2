@@ -79,6 +79,7 @@ set_source_files_properties(${GAIKAI_PROTOBUF_SOURCES} PROPERTIES
 set(GAIKAI_PROTOBUF_KEEP_RSP "${CMAKE_CURRENT_BINARY_DIR}/protobuf_keep.rsp")
 file(WRITE "${GAIKAI_PROTOBUF_KEEP_RSP}" "-u _ZN2GK6takion5proto10BigPayload10SharedCtorEv
 -u _Z14close_no_eintriP18ProtobufFileHandle
+-u _ZN23ProtobufLibraryShutdownD1Ev
 -u _ZN2GK6takion5proto10BigPayload10descriptorEv
 -u _ZN2GK6takion5proto10BigPayload4SwapEPS2_
 -u _ZN2GK6takion5proto10BigPayload8CopyFromERKS2_

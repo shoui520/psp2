@@ -102,6 +102,7 @@ public:
 	GaikaiProfiler();
 	~GaikaiProfiler();
 
+	static GaikaiProfiler *getThreadInstance();
 	static GaikaiProfiler *getInstance();
 	static void releaseInstance();
 	static void onThreadExit(GaikaiThread *thread);

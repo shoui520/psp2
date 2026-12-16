@@ -548,7 +548,7 @@ int TakionConnection::send(const TakionMessagePacket &pkt)
 		break;
 	}
 	case TakionMessagePacket::TYPE_TEXT: {
-		encodedLen = m_codec->encodeTextMessage(pkt.textMessage, stackBuf, sizeof(stackBuf));
+		encodedLen = m_codec->encodeTextMessage(pkt.textMessage.text, stackBuf, sizeof(stackBuf));
 		netBuf.append(stackBuf, encodedLen);
 		break;
 	}
@@ -964,7 +964,7 @@ bool TakionConnection::decodePacket(uint8_t *data, int len, TakionMessagePacket 
 	case TakionMessagePacket::TYPE_TEXT:
 		if (m_codec == 0)
 			return false;
-		return m_codec->decodeTextMessage(data, len, outPkt->textMessage) > 0;
+		return m_codec->decodeTextMessage(data, len, outPkt->textMessage.text) > 0;
 
 	case TakionMessagePacket::TYPE_CONGESTION:
 		if (m_codec == 0)

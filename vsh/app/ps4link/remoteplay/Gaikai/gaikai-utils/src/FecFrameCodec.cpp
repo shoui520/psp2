@@ -491,3 +491,5 @@ bool FecFrameCodec::appendConcealedFrame(size_t *inOutSize, std::vector<size_t> 
 	frameSizes.push_back((size_t)pktSize);
 	return true;
 }
+
+template void std::vector<int>::resize(size_t, const int &);
