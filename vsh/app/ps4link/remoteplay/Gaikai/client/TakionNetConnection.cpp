@@ -289,7 +289,7 @@ void TakionNetConnection::close()
 	}
 	if (m_listener != 0) {
 		std::string empty;
-		m_listener->onDisconnect(empty, m_disconnectJson);
+		m_listener->onConnectionClosed(empty, m_disconnectJson);
 		m_listener = 0;
 	}
 	m_videoQueue = 0;
@@ -784,14 +784,14 @@ void TakionNetConnection::setGmacEnabled(bool enabled)
 void TakionNetConnection::handleKeyFrameRequest(const GK::takion::proto::TakionMessage &msg)
 {
 	if (m_listener != 0)
-		m_listener->onKeyFrameRequest((int)msg.servermessagepayload().payload().size());
+		m_listener->onServerMessage(msg.servermessagepayload().payload());
 }
 
 void TakionNetConnection::handleCongestion(const GK::takion::proto::TakionMessage &msg)
 {
 	if (m_listener != 0) {
 		int param = (int)msg.playtimeleftpayload().timeleft();
-		m_listener->onCongestion(param, (int)msg.playtimeleftpayload().reason().size());
+		m_listener->onPlayTimeLeft(param, msg.playtimeleftpayload().reason());
 	}
 }
 
@@ -799,7 +799,7 @@ void TakionNetConnection::handleFpsChange(const GK::takion::proto::TakionMessage
 {
 	if (m_listener != 0) {
 		int bitrate = (int)msg.connectionqualitypayload().targetbitrate();
-		m_listener->onFpsChange(bitrate);
+		m_listener->onConnectionQuality(bitrate, 0);
 	}
 }
 
@@ -811,12 +811,8 @@ void TakionNetConnection::handleStreamInfo(const GK::takion::proto::TakionMessag
 	if (m_audioProcessor != 0)
 		m_audioProcessor->initAudioDecoder(info);
 	m_gotStreamInfo = true;
-	if (m_listener != 0) {
-		int startTo = (int)info.starttimeout();
-		int afkTo = (int)info.afktimeout();
-		int afkDisc = (int)info.afktimeoutdisconnect();
-		m_listener->onStreamInfo(startTo, afkTo, afkDisc);
-	}
+	if (m_listener != 0)
+		m_listener->startDecodeThreads();
 }
 
 void TakionNetConnection::handleDisconnectMsg(const GK::takion::proto::TakionMessage &msg)
@@ -950,7 +946,7 @@ void *TakionNetConnection::recvThreadEntry(void *arg)
 			heartbeatTimer.reset();
 		} else if (heartbeatTimer.elapsed() > 15000.0) {
 			if (self->m_listener != 0)
-				self->m_listener->onBeforeHeartbeatTimeout();
+				self->m_listener->notifyClientReady();
 			ClientEventMgr eventMgr;
 			s_netLog->warn("heartbeat not received from server, shutting down");
 			self->m_disconnectJson = eventMgr.getEventJson(0x160029);
@@ -959,7 +955,7 @@ void *TakionNetConnection::recvThreadEntry(void *arg)
 			if (self->m_connection != 0)
 				host = self->m_connection->getHostName();
 			if (self->m_listener != 0)
-				self->m_listener->onHeartbeatTimeout(host);
+				self->m_listener->sendEventString(host);
 			break;
 		}
 
@@ -1023,26 +1019,26 @@ void TakionNetConnection::onRecvErrorCallback(void *userData, const std::string 
 {
 	TakionNetConnection *self = static_cast<TakionNetConnection *>(userData);
 	if (self != 0 && self->m_listener != 0)
-		self->m_listener->onRecvError(err);
+		self->m_listener->sendSocketErrorEvent(err);
 }
 
 void TakionNetConnection::onSendErrorCallback(void *userData, const std::string &err)
 {
 	TakionNetConnection *self = static_cast<TakionNetConnection *>(userData);
 	if (self != 0 && self->m_listener != 0)
-		self->m_listener->onSendError(err);
+		self->m_listener->sendSocketSuspendEvent(err);
 }
 
 void TakionNetConnection::onGmacErrorCallback(void *userData, uint32_t mismatchCount)
 {
 	TakionNetConnection *self = static_cast<TakionNetConnection *>(userData);
 	if (self != 0 && self->m_listener != 0)
-		self->m_listener->onGmacError(mismatchCount);
+		self->m_listener->sendTagMismatchEvent(mismatchCount);
 }
 
 void TakionNetConnection::onAudioGmacErrorCallback(void *userData, uint32_t mismatchCount)
 {
 	TakionNetConnection *self = static_cast<TakionNetConnection *>(userData);
 	if (self != 0 && self->m_listener != 0)
-		self->m_listener->onAudioGmacError(mismatchCount);
+		self->m_listener->resetPlayback();
 }

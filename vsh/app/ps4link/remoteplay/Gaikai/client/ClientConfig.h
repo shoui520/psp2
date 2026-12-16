@@ -14,6 +14,9 @@ public:
 	virtual ~ConfigValueBase() {}
 	virtual std::vector<std::string> getNames() const = 0;
 	virtual bool isSet() const = 0;
+	virtual bool parseString(const std::string &str) = 0;
+	virtual bool parseJson(const cJSON *item) = 0;
+	virtual int getType() const = 0;
 };
 
 template <typename T>

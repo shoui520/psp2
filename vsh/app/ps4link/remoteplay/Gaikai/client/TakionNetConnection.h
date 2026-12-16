@@ -47,20 +47,20 @@ public:
 class TakionNetListener {
 public:
 	virtual ~TakionNetListener() {}
-	virtual void onDisconnect(const std::string &reason, const std::string &eventJson) = 0;
-	virtual void onStreamInfo(const int &width, const int &height, const int &fps) = 0;
-	virtual void onFpsChange(const int &fps) = 0;
-	virtual void onCongestion(const int &bitrate, int param) = 0;
-	virtual void onKeyFrameRequest(int param) = 0;
+	virtual void onConnectionClosed(const std::string &reason, const std::string &eventJson) = 0;
+	virtual void startDecodeThreads() = 0;
+	virtual void onConnectionQuality(int targetBitrate, int quality) = 0;
+	virtual void onPlayTimeLeft(int timeLeft, const std::string &reason) = 0;
+	virtual void onServerMessage(const std::string &payload) = 0;
 	virtual bool decryptMedia(void *payload, size_t size, uint32_t keyPos) = 0;
 	virtual void encryptInput(void *payload, size_t size, int *outKeyPos) = 0;
 	virtual void onQueueFlushed(const int *flushedCount) = 0;
-	virtual void onHeartbeatTimeout(const std::string &hostName) = 0;
-	virtual void onBeforeHeartbeatTimeout() = 0;
-	virtual void onRecvError(const std::string &err) = 0;
-	virtual void onSendError(const std::string &err) = 0;
-	virtual void onGmacError(uint32_t mismatchCount) = 0;
-	virtual void onAudioGmacError(uint32_t mismatchCount) = 0;
+	virtual void sendEventString(const std::string &msg) = 0;
+	virtual void notifyClientReady() = 0;
+	virtual void sendSocketErrorEvent(const std::string &err) = 0;
+	virtual bool sendSocketSuspendEvent(const std::string &err) = 0;
+	virtual void sendTagMismatchEvent(uint32_t mismatchCount) = 0;
+	virtual void resetPlayback() = 0;
 };
 
 class TakionCaptureConnection : public TakionConnection {

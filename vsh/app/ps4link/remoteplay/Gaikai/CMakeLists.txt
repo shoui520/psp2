@@ -19,6 +19,8 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	gaikai-player.c
 	player.cpp
+	PlayerImpl.cpp
+	MediaDecoderVita.cpp
 	MediaFrame.cpp
 	DebugManager.cpp
 	VideoFileIo.cpp
@@ -103,6 +105,9 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	client/fsm/SimulationStates.cpp
 	client/fsm/TestConnectionFsm.cpp
 	client/fsm/HttpStateBase.cpp
+	client/ClientConfigParser.cpp
+	client/GaikaiClient.cpp
+	client/StreamClient.cpp
 	${GAIKAI_OPUS_SOURCES}
 	${GAIKAI_OPENSSL_SOURCES}
 	${GAIKAI_PROTOBUF_SOURCES}
@@ -126,8 +131,8 @@ target_link_options(${PSP2_TARGET} PRIVATE
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/sys/internal/usermode/src")
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/error.c PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-Tp")
-set_source_files_properties(player.cpp MediaFrame.cpp DebugManager.cpp VideoFileIo.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
-set_property(SOURCE player.cpp MediaFrame.cpp DebugManager.cpp VideoFileIo.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${PSP2_SRC}/contrib/cjson-70984d4;$ENV{PSP2_SDK}/target/include")
+set_source_files_properties(player.cpp PlayerImpl.cpp MediaDecoderVita.cpp MediaFrame.cpp DebugManager.cpp VideoFileIo.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
+set_property(SOURCE player.cpp PlayerImpl.cpp MediaDecoderVita.cpp MediaFrame.cpp DebugManager.cpp VideoFileIo.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/client;${CMAKE_CURRENT_SOURCE_DIR}/client/fsm;${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${PSP2_SRC}/contrib/cjson-70984d4;${PSP2_SRC}/contrib/opus-1.1/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include")
 set_source_files_properties(heap.cpp PROPERTIES COMPILE_OPTIONS "-fno-rtti;-fno-exceptions")
 set_source_files_properties(
 	gaikai-utils/src/ByteOrder.cpp
@@ -197,6 +202,9 @@ set_source_files_properties(
 	client/fsm/SimulationStates.cpp
 	client/fsm/TestConnectionFsm.cpp
 	client/fsm/HttpStateBase.cpp
+	client/ClientConfigParser.cpp
+	client/GaikaiClient.cpp
+	client/StreamClient.cpp
 	PROPERTIES
 	COMPILE_OPTIONS "-O3;-fno-rtti;-fno-exceptions"
 	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/client;${CMAKE_CURRENT_SOURCE_DIR}/client/fsm;${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${PSP2_SRC}/contrib/cjson-70984d4;${PSP2_SRC}/contrib/opus-1.1/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include"
@@ -1242,6 +1250,32 @@ file(WRITE "${GAIKAI_KEEP_RSP}" "
 -u _ZN7FsmBase6cancelEv
 -u _ZN8FsmEventC2ERKSs
 -u _ZNK8FsmState10isTerminalEv
+-u _Z26gk_client_send_packet_lossP12StreamClientjjj
+-u _Z28gk_client_send_playback_modeP12StreamClienti
+-u _Z28gk_client_send_corrupt_frameP12StreamClientjj
+-u _ZN10PlayerImplC2ERKSsS1_bbb
+-u _ZN10PlayerImplD2Ev
+-u _ZN10PlayerImpl14platformUpdateEv
+-u _ZN20PictureDecodeContextC2EP10PlayerImpl
+-u _ZN20PictureDecodeContextD2Ev
+-u _ZN12GaikaiClient10initQueuesEv
+-u _ZN12GaikaiClient13resetAfkTimerEPK10InputEvent
+-u _ZN12GaikaiClient14onAudioDecodedEPKvji
+-u _ZN12GaikaiClient15closeConnectionEv
+-u _ZN12GaikaiClient15feedAudioFramesEv
+-u _ZN12GaikaiClient16recordPerfSampleEv
+-u _ZN12GaikaiClient16sendConnectErrorEv
+-u _ZN12GaikaiClient17checkCorruptFrameEb
+-u _ZN12GaikaiClient17checkFsmAvailableEv
+-u _ZN12GaikaiClient18initAudioProcessorEv
+-u _ZN12GaikaiClient19feedNaluToProcessorEP14FrameProcessorP17VideoPacketHeaderPKhjPhiS6_iPiRSt6vectorIiSaIiEESB_
+-u _ZN12GaikaiClient20startConnectInternalEv
+-u _ZN12GaikaiClient22checkControllerChangesEv
+-u _ZN12GaikaiClient23updateConnectionQualityEv
+-u _ZN12GaikaiClientC2ERKSsS1_
+-u _ZN12GaikaiClientD2Ev
+-u _ZN13DecodeThreadsC2Ev
+-u _ZNK12GaikaiClient14isShuttingDownEv
 ")
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,@${GAIKAI_KEEP_RSP}
