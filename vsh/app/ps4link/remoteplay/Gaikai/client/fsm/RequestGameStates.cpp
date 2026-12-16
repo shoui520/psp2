@@ -105,6 +105,29 @@ static bool validateRequiredParams(const std::vector<const ConfigValueBase *> &o
 	return true;
 }
 
+bool validateLaunchOptions(ClientConfig *config, std::string &missingOut)
+{
+	std::vector<ConfigValueBase *> required;
+	required.push_back(&config->language);
+	required.push_back(&config->acceptButton);
+	required.push_back(&config->audioChannels);
+	required.push_back(&config->entitlementId);
+	required.push_back(&config->cloudEndpoint);
+	if (!config->anonymousStreaming.get()) {
+		required.push_back(&config->gkCloudAuthCode);
+		required.push_back(&config->gkPs3AuthCode);
+	}
+	required.push_back(&config->resolutionSetting);
+	required.push_back(&config->npEnv);
+	required.push_back(&config->videoEncoderProfile);
+	bool ok = true;
+	for (size_t i = 0; i < required.size(); ++i) {
+		if (!checkRequiredParam(required[i], missingOut))
+			ok = false;
+	}
+	return ok;
+}
+
 /* ========================================================================= */
 /* GenerateEndpointUrlState                                                  */
 /* ========================================================================= */

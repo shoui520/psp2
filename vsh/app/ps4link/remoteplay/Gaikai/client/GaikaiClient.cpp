@@ -1075,3 +1075,10 @@ void GaikaiClient::onQueueFlushed(const int *flushedCount)
 {
 	(void)flushedCount;
 }
+
+bool GaikaiClient::unwrapKeyPos(uint32_t keyPos, uint64_t *outKeyPos)
+{
+	if (!m_recvCrypt)
+		return false;
+	return m_recvCrypt->getKeyPos(keyPos, outKeyPos);
+}

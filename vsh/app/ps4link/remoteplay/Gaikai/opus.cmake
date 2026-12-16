@@ -74,3 +74,6 @@ set_source_files_properties(${GAIKAI_OPUS_SOURCES} PROPERTIES
 	COMPILE_DEFINITIONS "OPUS_BUILD;USE_ALLOCA;malloc=gk_malloc;free=gk_free;calloc=gk_calloc"
 	INCLUDE_DIRECTORIES "${OPUS_DIR}/include;${OPUS_DIR}/celt;${OPUS_DIR}/silk;${OPUS_DIR}/silk/float;${OPUS_DIR}/src"
 )
+set_property(SOURCE ${OPUS_DIR}/silk/LPC_inv_pred_gain.c ${OPUS_DIR}/silk/sort.c APPEND PROPERTY
+	COMPILE_DEFINITIONS "FIXED_POINT"
+)

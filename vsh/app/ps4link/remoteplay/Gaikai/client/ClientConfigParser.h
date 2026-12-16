@@ -8,8 +8,11 @@
 
 class ClientConfigParser {
 public:
+	virtual ~ClientConfigParser() {}
 	static std::string formatOption(const std::string &name, const cJSON *item);
 	bool applyJsonItem(ClientConfig *config, const cJSON *item);
+	bool applyJsonItem(ClientConfig *config, const cJSON *const *rootPtr);
+	bool setOption(ClientConfig *config, const char *key, const ConfigValueBase &val);
 	bool parseKeyValue(ClientConfig *config, const char *key, const char *value);
 	bool parseJson(ClientConfig *config, const char *jsonStr);
 	bool parseFile(ClientConfig *config, const char *path);

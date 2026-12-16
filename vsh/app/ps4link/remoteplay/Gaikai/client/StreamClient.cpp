@@ -1,4 +1,5 @@
 #include "StreamClient.h"
+#include "PlayerImpl.h"
 
 #include "GaikaiLog.h"
 #include "LogSender.h"
@@ -260,3 +261,14 @@ void gk_client_send_corrupt_frame(StreamClient *sc, uint32_t startFrame, uint32_
 	if (sc && sc->client)
 		sc->client->sendCorruptFrameRange(startFrame, endFrame);
 }
+
+void SessionListenerBase::onVideoFormat(int, int, int, int) {}
+void SessionListenerBase::onAudioFormat(int, int, int, bool, uint32_t) {}
+void SessionListenerBase::onVideoConfig(const StreamVideoPacket *) {}
+void SessionListenerBase::onVideoFrame(const StreamVideoPacket *) {}
+void SessionListenerBase::onAudioFrame(const StreamAudioPacket *) {}
+void SessionListenerBase::onRumble(const void *) {}
+void SessionListenerBase::onLed(const void *) {}
+void SessionListenerBase::onError(int, const std::string &) {}
+void SessionListenerBase::onStatus(int, const std::string &) {}
+void SessionListenerBase::onLog(int, int, const char *) {}

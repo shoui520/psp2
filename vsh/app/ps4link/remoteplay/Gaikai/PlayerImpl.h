@@ -78,16 +78,16 @@ struct PlayerListener {
 class SessionListenerBase {
 public:
 	virtual ~SessionListenerBase() {}
-	virtual void onVideoFormat(int width, int height, int fps, int profile) = 0;
-	virtual void onAudioFormat(int sampleRate, int bits, int channels, bool isFloat, uint32_t frameSize) = 0;
-	virtual void onVideoConfig(const StreamVideoPacket *pkt) = 0;
-	virtual void onVideoFrame(const StreamVideoPacket *pkt) = 0;
-	virtual void onAudioFrame(const StreamAudioPacket *pkt) = 0;
-	virtual void onRumble(const void *rumble) = 0;
-	virtual void onLed(const void *led) = 0;
-	virtual void onError(int code, const std::string &msg) = 0;
-	virtual void onStatus(int code, const std::string &msg) = 0;
-	virtual void onLog(int level, int cat, const char *msg) = 0;
+	virtual void onVideoFormat(int width, int height, int fps, int profile);
+	virtual void onAudioFormat(int sampleRate, int bits, int channels, bool isFloat, uint32_t frameSize);
+	virtual void onVideoConfig(const StreamVideoPacket *pkt);
+	virtual void onVideoFrame(const StreamVideoPacket *pkt);
+	virtual void onAudioFrame(const StreamAudioPacket *pkt);
+	virtual void onRumble(const void *rumble);
+	virtual void onLed(const void *led);
+	virtual void onError(int code, const std::string &msg);
+	virtual void onStatus(int code, const std::string &msg);
+	virtual void onLog(int level, int cat, const char *msg);
 	virtual void onPerfStats(const void *stats) = 0;
 	virtual void onProfilerSummary(const void *summary) = 0;
 };

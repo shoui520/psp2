@@ -1,4 +1,5 @@
 #include "ClientConfigParser.h"
+#include <stdio.h>
 
 #include "GaikaiLog.h"
 #include "JsonUtil.h"
@@ -201,4 +202,31 @@ bool ClientConfigParser::parseFile(ClientConfig *config, const char *path)
 	bool ok = parseJson(config, buf);
 	gk_free(buf);
 	return ok;
+}
+
+bool ClientConfigParser::applyJsonItem(ClientConfig *config, const cJSON *const *rootPtr)
+{
+	return applyJsonItem(config, *rootPtr);
+}
+
+bool ClientConfigParser::setOption(ClientConfig *config, const char *key, const ConfigValueBase &val)
+{
+	if (!config || !key)
+		return false;
+	if (val.getType() == 0) {
+		const StringOption &opt = static_cast<const StringOption &>(val);
+		return parseKeyValue(config, key, opt.get().c_str());
+	}
+	if (val.getType() == 1) {
+		const IntOption &opt = static_cast<const IntOption &>(val);
+		char buf[32];
+		snprintf(buf, sizeof(buf), "%d", opt.get());
+		return parseKeyValue(config, key, buf);
+	}
+	if (val.getType() == 2) {
+		const BoolOption &opt = static_cast<const BoolOption &>(val);
+		return parseKeyValue(config, key, opt.get() ? "true" : "false");
+	}
+	g_configParserLogger->warn("Unexpected parameter: %s ", key);
+	return false;
 }

@@ -49,6 +49,7 @@ public:
 	virtual bool decryptMedia(void *payload, size_t size, uint32_t keyPos);
 	virtual void encryptInput(void *payload, size_t size, int *outKeyPos);
 	virtual void onQueueFlushed(const int *flushedCount);
+	bool unwrapKeyPos(uint32_t keyPos, uint64_t *outKeyPos);
 	virtual void sendEventString(const std::string &msg);
 	virtual void notifyClientReady();
 	virtual void sendSocketErrorEvent(const std::string &err);

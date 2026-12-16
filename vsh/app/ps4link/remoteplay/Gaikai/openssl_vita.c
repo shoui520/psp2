@@ -15,6 +15,7 @@ unsigned char cleanse_ctr = 0;
 const unsigned int OPENSSL_armcap_P = 1;
 
 #define SCE_SFMT4253_ERROR_INVALID_POINTER	((SceInt32)0x80490500)
+#define SCE_SFMT4253_ERROR_INVALID_STATE	((SceInt32)0x80490501)
 #define SCE_SFMT4253_ARRAY_SIZE			34
 #define SCE_SFMT4253_N32			(SCE_SFMT4253_ARRAY_SIZE * 4)
 #define SCE_SFMT4253_POS1			17
@@ -123,6 +124,192 @@ __attribute__((noinline)) SceUInt32 sceSfmt4253GenRand32(SceSfmt4253Context *pCt
 	return (&pCtx->sfmt[0][0])[idx];
 }
 
+__attribute__((noinline)) SceUInt64 sceSfmt4253GenRand64(SceSfmt4253Context *pCtx)
+{
+	SceUInt32 idx = pCtx->idx;
+	const SceUInt32 *word;
+	SceUInt32 high;
+
+	if (idx >= SCE_SFMT4253_N32) {
+		SceUInt32 lo = _sceSfmt4253GenRandCore(pCtx);
+		pCtx->idx = 2;
+		return ((SceUInt64)pCtx->sfmt[0][1] << 32) | lo;
+	}
+	pCtx->idx = idx + 2 - (idx & 1);
+	word = &(&pCtx->sfmt[0][0])[idx];
+	high = (idx & 1) == 0 ? word[1] : 0;
+	return ((SceUInt64)high << 32) | word[0];
+}
+
+__attribute__((noinline)) SceInt32 _sceSfmt4253FillArrayCore(SceSfmt4253Context *pCtx, SceUInt32 *array, int size)
+{
+	const uint32x4_t mask = vld1q_u32(s_sfmt4253Mask);
+	SceUInt32 *state, *a, *b, *out;
+	uint32x4_t prev1, prev2, next;
+	int i, j;
+
+	pCtx->idx = SCE_SFMT4253_N32;
+	state = &pCtx->sfmt[0][0];
+	prev1 = vld1q_u32(&state[(SCE_SFMT4253_ARRAY_SIZE - 2) * 4]);
+	prev2 = vld1q_u32(&state[(SCE_SFMT4253_ARRAY_SIZE - 1) * 4]);
+	a = state;
+	b = &state[SCE_SFMT4253_POS1 * 4];
+	out = array;
+	for (i = 0; i < SCE_SFMT4253_ARRAY_SIZE - SCE_SFMT4253_POS1; i++) {
+		next = sfmt4253Recursion(vld1q_u32(a), vld1q_u32(b), prev1, prev2, mask);
+		a += 4;
+		b += 4;
+		prev1 = prev2;
+		prev2 = next;
+		vst1q_u32(out, next);
+		out += 4;
+	}
+	b = out - (SCE_SFMT4253_ARRAY_SIZE - SCE_SFMT4253_POS1) * 4;
+	for (; i < SCE_SFMT4253_ARRAY_SIZE; i++) {
+		next = sfmt4253Recursion(vld1q_u32(a), vld1q_u32(b), prev1, prev2, mask);
+		a += 4;
+		b += 4;
+		prev1 = prev2;
+		prev2 = next;
+		vst1q_u32(out, next);
+		out += 4;
+	}
+	if (i + SCE_SFMT4253_ARRAY_SIZE < size) {
+		a = out - SCE_SFMT4253_ARRAY_SIZE * 4;
+		b = a + SCE_SFMT4253_POS1 * 4;
+		do {
+			next = sfmt4253Recursion(vld1q_u32(a), vld1q_u32(b), prev1, prev2, mask);
+			a += 4;
+			b += 4;
+			prev1 = prev2;
+			prev2 = next;
+			vst1q_u32(out, next);
+			out += 4;
+			i++;
+		} while (i + SCE_SFMT4253_ARRAY_SIZE < size);
+	}
+	if (size < SCE_SFMT4253_ARRAY_SIZE * 2) {
+		const SceUInt32 *from = &array[(size - SCE_SFMT4253_ARRAY_SIZE) * 4];
+
+		for (j = size; j < SCE_SFMT4253_ARRAY_SIZE * 2; j++) {
+			vst1q_u32(state, vld1q_u32(from));
+			from += 4;
+			state += 4;
+		}
+	}
+	for (; i < size; i++) {
+		next = sfmt4253Recursion(vld1q_u32(a), vld1q_u32(b), prev1, prev2, mask);
+		a += 4;
+		b += 4;
+		prev1 = prev2;
+		prev2 = next;
+		vst1q_u32(out, next);
+		out += 4;
+		vst1q_u32(state, next);
+		state += 4;
+	}
+	return 0;
+}
+
+__attribute__((noinline)) SceInt32 sceSfmt4253FillArray64(SceSfmt4253Context *pCtx, SceUInt64 array[], SceUInt32 size)
+{
+	if (pCtx == NULL || array == NULL)
+		return SCE_SFMT4253_ERROR_INVALID_POINTER;
+	if ((size & 1) != 0)
+		return SCE_SFMT4253_ERROR_INVALID_STATE;
+	if (pCtx->idx != SCE_SFMT4253_N32 || (int)(size >> 1) < SCE_SFMT4253_ARRAY_SIZE)
+		return SCE_SFMT4253_ERROR_INVALID_STATE;
+	return _sceSfmt4253FillArrayCore(pCtx, (SceUInt32 *)array, (int)(size >> 1));
+}
+
+__attribute__((noinline)) SceInt32 sceSfmt4253FillArray32(SceSfmt4253Context *pCtx, SceUInt32 array[], SceUInt32 size)
+{
+	if (pCtx == NULL || array == NULL)
+		return SCE_SFMT4253_ERROR_INVALID_POINTER;
+	if ((size & 3) != 0)
+		return SCE_SFMT4253_ERROR_INVALID_STATE;
+	return sceSfmt4253FillArray64(pCtx, (SceUInt64 *)array, size >> 1);
+}
+
+__attribute__((noinline)) SceInt32 sceSfmt4253InitByArray(SceSfmt4253Context *pCtx, const SceUInt32 initkey[], SceUInt32 keylength)
+{
+	SceUInt32 *state, *cur, *mid, *prev, *midLag, *end, r;
+	int count, done, i, k;
+
+	if (pCtx == NULL || initkey == NULL)
+		return SCE_SFMT4253_ERROR_INVALID_POINTER;
+	pCtx->idx = SCE_SFMT4253_N32;
+	state = &pCtx->sfmt[0][0];
+	end = state + SCE_SFMT4253_N32;
+	for (cur = state; cur != end; cur++)
+		*cur = 0x8b8b8b8bU;
+	count = (int)keylength + 1 > SCE_SFMT4253_N32 ? (int)keylength + 1 : SCE_SFMT4253_N32;
+	cur = state;
+	mid = state + 64;
+	prev = state + 135;
+	midLag = state + 71;
+	i = 0;
+	done = -1;
+	do {
+		r = *cur ^ *mid ^ *prev;
+		r = 1664525U * (r ^ (r >> 27));
+		*mid += r;
+		if (initkey != NULL) {
+			if (i == 0) {
+				r += keylength;
+			} else {
+				r += *initkey++;
+				if (done + 1 == (int)keylength)
+					initkey = NULL;
+			}
+		}
+		r += (SceUInt32)i;
+		*cur = r;
+		*midLag += r;
+		i++;
+		done++;
+		cur++;
+		mid++;
+		prev++;
+		midLag++;
+		if (i >= SCE_SFMT4253_N32)
+			i = 0;
+		if (cur == end)
+			cur = state;
+		if (mid == end)
+			mid = state;
+		if (prev == end)
+			prev = state;
+		if (midLag == end)
+			midLag = state;
+	} while (done != count - 1);
+	for (k = SCE_SFMT4253_N32; k != 0; k--) {
+		r = *cur + *mid + *prev;
+		r = 1566083941U * (r ^ (r >> 27));
+		*mid ^= r;
+		r -= (SceUInt32)i;
+		*cur = r;
+		*midLag ^= r;
+		i++;
+		cur++;
+		mid++;
+		prev++;
+		midLag++;
+		if (i >= SCE_SFMT4253_N32)
+			i = 0;
+		if (cur == end)
+			cur = state;
+		if (mid == end)
+			mid = state;
+		if (prev == end)
+			prev = state;
+		if (midLag == end)
+			midLag = state;
+	}
+	_sceSfmt4253PeriodCertification(pCtx);
+	return 0;
+}
+
 int RAND_poll(void)
 {
 	SceSfmt4253Context ctx;
@@ -142,9 +329,23 @@ int RAND_poll(void)
 	return 1;
 }
 
+void EVP_set_pw_prompt(const char *prompt)
+{
+	(void)prompt;
+}
+
 char *EVP_get_pw_prompt(void)
 {
 	return NULL;
+}
+
+int EVP_read_pw_string(char *buf, int len, const char *prompt, int verify)
+{
+	(void)buf;
+	(void)len;
+	(void)prompt;
+	(void)verify;
+	return 0;
 }
 
 int EVP_read_pw_string_min(char *buf, int min, int len, const char *prompt, int verify)
