@@ -1,7 +1,7 @@
 #include "SocketTransport.h"
 
 SocketReceiver::SocketReceiver(GaikaiSocket *sock)
-	: m_socket(sock)
+	: PacketReceiver(sock)
 {
 }
 
@@ -14,7 +14,7 @@ int SocketReceiver::receive(void *buf, unsigned int size, void **outPayload, IpA
 }
 
 MuxSocketReceiver::MuxSocketReceiver(GaikaiSocket *sock)
-	: m_socket(sock)
+	: PacketReceiver(sock)
 {
 }
 

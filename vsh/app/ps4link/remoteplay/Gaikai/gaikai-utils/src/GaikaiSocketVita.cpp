@@ -160,10 +160,12 @@ GaikaiSocket *GaikaiSocketVita::accept()
 	return NULL;
 }
 
-int GaikaiSocketVita::listen(unsigned short port, int protocol, int family)
+int GaikaiSocketVita::listen(const std::string &host, unsigned short port, int protocol, int backlog, int family)
 {
+	(void)host;
 	(void)port;
 	(void)protocol;
+	(void)backlog;
 	(void)family;
 	getLogger()->error("Listen Not supported.");
 	return -1;

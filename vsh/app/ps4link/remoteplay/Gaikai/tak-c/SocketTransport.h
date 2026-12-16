@@ -8,9 +8,14 @@
 
 class PacketReceiver {
 public:
+	PacketReceiver(GaikaiSocket *sock) : m_socket(sock) {}
 	virtual ~PacketReceiver() {}
 	virtual int receive(void *buf, unsigned int size, void **outPayload, IpAddress *outIp, uint16_t *outPort) = 0;
 	virtual unsigned int getHeaderSize() const { return 0; }
+	GaikaiSocket *getSocket() const { return m_socket; }
+
+protected:
+	GaikaiSocket *m_socket;
 };
 
 class SocketReceiver : public PacketReceiver {
@@ -18,9 +23,6 @@ public:
 	SocketReceiver(GaikaiSocket *sock);
 	virtual ~SocketReceiver() {}
 	virtual int receive(void *buf, unsigned int size, void **outPayload, IpAddress *outIp, uint16_t *outPort);
-
-protected:
-	GaikaiSocket *m_socket;
 };
 
 class MuxSocketReceiver : public PacketReceiver {
@@ -29,18 +31,20 @@ public:
 	virtual ~MuxSocketReceiver() {}
 	virtual int receive(void *buf, unsigned int size, void **outPayload, IpAddress *outIp, uint16_t *outPort);
 	virtual unsigned int getHeaderSize() const;
-
-protected:
-	GaikaiSocket *m_socket;
 };
 
 class PacketSender {
 public:
+	PacketSender(GaikaiSocket *sock) : m_socket(sock) {}
 	virtual ~PacketSender() {}
 	virtual int send(const void *data, unsigned int size) = 0;
 	virtual int sendBuffers(const NetBuffer &buffers) = 0;
 	virtual int sendBuffersTo(const NetBuffer &buffers, const IpAddress &ip, uint16_t port) = 0;
 	virtual unsigned int getHeaderSize() const { return 0; }
+	GaikaiSocket *getSocket() const { return m_socket; }
+
+protected:
+	GaikaiSocket *m_socket;
 };
 
 class SocketSender : public PacketSender {
@@ -50,9 +54,6 @@ public:
 	virtual int send(const void *data, unsigned int size) { return -1; }
 	virtual int sendBuffers(const NetBuffer &buffers) { return -1; }
 	virtual int sendBuffersTo(const NetBuffer &buffers, const IpAddress &ip, uint16_t port);
-
-protected:
-	GaikaiSocket *m_socket;
 };
 
 class UdpSocketSender : public PacketSender {
@@ -64,7 +65,6 @@ public:
 	virtual int sendBuffersTo(const NetBuffer &buffers, const IpAddress &ip, uint16_t port);
 
 protected:
-	GaikaiSocket *m_socket;
 	IpAddress m_addr;
 	uint16_t m_port;
 };
@@ -79,9 +79,6 @@ public:
 	{
 		return sendBuffers(buffers);
 	}
-
-protected:
-	GaikaiSocket *m_socket;
 };
 
 class MuxSocketSender : public PacketSender {
@@ -97,7 +94,6 @@ public:
 	virtual unsigned int getHeaderSize() const;
 
 protected:
-	GaikaiSocket *m_socket;
 	uint8_t m_muxHeader[4];
 };
 

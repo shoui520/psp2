@@ -41,6 +41,7 @@ public:
 	void start(GaikaiRunnable *runnable);
 	void start(void *(*func)(void *), void *arg);
 	void yield();
+	void setName(const std::string &name);
 	int join();
 	static void exitThread();
 	static void registerStartCallback(void (*cb)(GaikaiThread *), bool remove);

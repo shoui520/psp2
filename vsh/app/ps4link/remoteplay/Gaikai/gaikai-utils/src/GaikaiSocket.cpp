@@ -66,10 +66,12 @@ void GaikaiSocket::close()
 	m_readAvailable = 0;
 }
 
-int GaikaiSocket::listen(unsigned short port, int protocol, int family)
+int GaikaiSocket::listen(const std::string &host, unsigned short port, int protocol, int backlog, int family)
 {
+	(void)host;
 	(void)port;
 	(void)protocol;
+	(void)backlog;
 	(void)family;
 	return -1;
 }

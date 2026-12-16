@@ -2,7 +2,7 @@
 #include "ByteOrder.h"
 
 SocketSender::SocketSender(GaikaiSocket *sock)
-	: m_socket(sock)
+	: PacketSender(sock)
 {
 }
 
@@ -12,7 +12,7 @@ int SocketSender::sendBuffersTo(const NetBuffer &buffers, const IpAddress &ip, u
 }
 
 UdpSocketSender::UdpSocketSender(GaikaiSocket *sock, const IpAddress &ip, uint16_t port)
-	: m_socket(sock), m_addr(ip), m_port(port)
+	: PacketSender(sock), m_addr(ip), m_port(port)
 {
 }
 
@@ -33,7 +33,7 @@ int UdpSocketSender::sendBuffersTo(const NetBuffer &buffers, const IpAddress &ip
 }
 
 ConnectedSocketSender::ConnectedSocketSender(GaikaiSocket *sock)
-	: m_socket(sock)
+	: PacketSender(sock)
 {
 }
 
@@ -48,7 +48,7 @@ int ConnectedSocketSender::sendBuffers(const NetBuffer &buffers)
 }
 
 MuxSocketSender::MuxSocketSender(GaikaiSocket *sock, uint32_t muxId)
-	: m_socket(sock)
+	: PacketSender(sock)
 {
 	gk_writeBE32(m_muxHeader, muxId);
 }

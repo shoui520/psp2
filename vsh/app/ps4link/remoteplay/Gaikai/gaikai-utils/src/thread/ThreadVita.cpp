@@ -308,3 +308,8 @@ void GaikaiThread::registerEndCallback(void (*cb)(GaikaiThread *), bool remove)
 	updateThreadCallbacks(s_endCallbacks, &s_endCallbackCount, cb, remove);
 	GaikaiThreadImpl::setEndCallback(onThreadEndCallbacks);
 }
+
+void GaikaiThread::setName(const std::string &name)
+{
+	m_name = name;
+}

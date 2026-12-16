@@ -15,6 +15,7 @@ public:
 
 	void reset();
 	double elapsed();
+	bool isExpired() const;
 	static uint64_t getSystemTimeUs();
 	static double convertTicks(uint64_t ticks, int unit);
 
@@ -30,6 +31,7 @@ public:
 	virtual ~GaikaiStopwatch();
 
 	__attribute__((always_inline)) double elapsed() { return m_timer.elapsed(); }
+	__attribute__((always_inline)) void reset() { m_timer.reset(); }
 
 	GaikaiTimer m_timer;
 };

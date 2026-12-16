@@ -17,7 +17,7 @@ public:
 	virtual int connect(const std::string &host, unsigned short port, int protocol, int family);
 	virtual GaikaiSocket *accept();
 	virtual void close();
-	virtual int listen(unsigned short port, int protocol, int family);
+	virtual int listen(const std::string &host, unsigned short port, int protocol, int backlog, int family);
 	virtual int receive(void *buf, size_t size);
 	virtual int receiveFrom(void *buf, size_t size, IpAddress *addr, unsigned short *port);
 	virtual int send(const void *buf, size_t size);
@@ -36,7 +36,6 @@ public:
 	virtual std::string getLastErrorString();
 	virtual bool setSocketDontFragment(int sock, bool df);
 
-	int m_addressFamily;
 	int m_protocol;
 	SceNetSockaddrIn m_addr;
 	unsigned int m_addrLen;

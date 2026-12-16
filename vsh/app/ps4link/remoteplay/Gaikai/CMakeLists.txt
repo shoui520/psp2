@@ -70,12 +70,16 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	tak-p/AudioHeaderV4.cpp
 	tak-p/AudioHeaderV5.cpp
 	tak-p/AudioHeaderV7.cpp
+	tak-c/InputPacketHistory.cpp
+	tak-c/TakionConnection.cpp
 	tak-c/SocketReceiver.cpp
 	tak-c/SocketSender.cpp
+	tak-c/TrpSocket.cpp
 	tak-c/TakionClock.cpp
 	tak-c/CongestionControl.cpp
 	tak-c/SctpSocket.cpp
 	tak-c/SctpTransport.cpp
+	tak-c/SenkushaClient.cpp
 	${GAIKAI_OPUS_SOURCES}
 	${GAIKAI_OPENSSL_SOURCES}
 	${GAIKAI_PROTOBUF_SOURCES}
@@ -138,8 +142,11 @@ set_source_files_properties(
 	tak-p/AudioHeaderV4.cpp
 	tak-p/AudioHeaderV5.cpp
 	tak-p/AudioHeaderV7.cpp
+	tak-c/InputPacketHistory.cpp
+	tak-c/TakionConnection.cpp
 	tak-c/SocketReceiver.cpp
 	tak-c/SocketSender.cpp
+	tak-c/TrpSocket.cpp
 	tak-c/TakionClock.cpp
 	tak-c/CongestionControl.cpp
 	PROPERTIES
@@ -168,11 +175,37 @@ set_source_files_properties(
 	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${GAIKAI_USRSCTP_PATCHED_DIR};${GAIKAI_USRSCTP_CONFIG_DIR};${GAIKAI_USRSCTP_DIR};$ENV{PSP2_SDK}/target/include"
 )
 set_source_files_properties(
+	tak-c/TrpSocket.cpp
+	PROPERTIES
+	COMPILE_DEFINITIONS "GAIKAI_NO_IPV6"
+	COMPILE_OPTIONS "-O2;-fno-rtti;-fno-exceptions"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;$ENV{PSP2_SDK}/target/include"
+)
+set_source_files_properties(
 	tak-c/SctpTransport.cpp
 	PROPERTIES
 	COMPILE_DEFINITIONS "GAIKAI_NO_IPV6"
 	COMPILE_OPTIONS "-O1;-fno-rtti;-fno-exceptions"
 	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;$ENV{PSP2_SDK}/target/include"
+)
+set_source_files_properties(
+	tak-c/InputPacketHistory.cpp
+	PROPERTIES
+	COMPILE_OPTIONS "-O2;-fno-rtti;-fno-exceptions"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include"
+)
+set_source_files_properties(
+	tak-c/TakionConnection.cpp
+	PROPERTIES
+	COMPILE_DEFINITIONS "__Userspace__;__Userspace_os_Vita__;INET;INET6;HAVE_SA_LEN;HAVE_SIN_LEN"
+	COMPILE_OPTIONS "-O2;-fno-rtti;-fno-exceptions"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_USRSCTP_PATCHED_DIR};${GAIKAI_USRSCTP_CONFIG_DIR};${GAIKAI_USRSCTP_DIR};$ENV{PSP2_SDK}/target/include"
+)
+set_source_files_properties(
+	tak-c/SenkushaClient.cpp
+	PROPERTIES
+	COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;$ENV{PSP2_SDK}/target/include"
 )
 set_source_files_properties(${gaikai_cjson_source} PROPERTIES
 	COMPILE_DEFINITIONS "malloc=gk_malloc;free=gk_free"
@@ -764,6 +797,65 @@ file(WRITE "${GAIKAI_KEEP_RSP}" "
 -u _Z20sctpTransportReceivePKvjRK9IpAddresstb
 -u _ZN13SctpInterfaceC2EjRK9IpAddressRKSs
 -u _ZN13SctpInterfaceD2Ev
+-u _ZN18InputPacketHistoryC1EjP16TakionConnection
+-u _ZN18InputPacketHistoryC2EjP16TakionConnection
+-u _ZN18InputPacketHistoryD1Ev
+-u _ZN18InputPacketHistoryD2Ev
+-u _ZN18InputPacketHistory5clearEv
+-u _ZN18InputPacketHistory8setCountEj
+-u _ZN18InputPacketHistory9addPacketERK10InputEvent
+-u _ZN18InputPacketHistory14encodeToPacketER10InputEvent
+-u _ZN18InputPacketHistory7nextSeqEPi
+-u _ZN18InputPacketHistory9serializeEP11InputHeaderPhj
+-u _ZN18InputPacketHistory11encodeInputEPK10InputEventP11InputHeaderPhj
+-u _ZN16TakionConnectionC1ERKSsthjP9TrpSocket
+-u _ZN16TakionConnectionC2ERKSsthjP9TrpSocket
+-u _ZN16TakionConnectionC1EP14ReliableSocketP12PacketSenderPS_S1_
+-u _ZN16TakionConnectionC2EP14ReliableSocketP12PacketSenderPS_S1_
+-u _ZN16TakionConnectionD1Ev
+-u _ZN16TakionConnectionD0Ev
+-u _ZN16TakionConnectionD2Ev
+-u _ZN16TakionConnection8initSctpEt
+-u _ZN16TakionConnection10finishSctpEv
+-u _ZN16TakionConnection13acceptSocketsEv
+-u _ZN16TakionConnection19calculateGmacHelperEP5CryptPKvjyPhPKhPi
+-u _ZN16TakionConnection16setMaxPacketSizeEt
+-u _ZN16TakionConnection11getHostNameEv
+-u _ZN16TakionConnection15setProtoVersionEj
+-u _ZN16TakionConnection21attachAcceptedSocketsEP14ReliableSocketP12PacketSenderPS_S1_
+-u _ZN16TakionConnection12setSendCryptEP5Crypt
+-u _ZN16TakionConnection12setRecvCryptEP5Crypt
+-u _ZNK16TakionConnection12getSendCryptEv
+-u _ZNK16TakionConnection12getRecvCryptEv
+-u _ZN16TakionConnection11compareTagsEPhiP5Crypt
+-u _ZNK16TakionConnection20getGmacMismatchCountEv
+-u _ZN16TakionConnection20addGmacMismatchCountEj
+-u _ZN16TakionConnection20setAudioGmacCallbackEPvPFvS0_jE
+-u _ZN16TakionConnection12addRecvBytesEy
+-u _ZN16TakionConnection20resetAndGetRecvBytesEv
+-u _ZNK16TakionConnection7isMuxedEv
+-u _ZN16TakionConnection16onReliablePacketEPKhiRK9IpAddresst
+-u _ZN9TrpSocketC1Ejjj
+-u _ZN9TrpSocketC2Ejjj
+-u _ZN9TrpSocketC1EPS_PKhRK9IpAddressb
+-u _ZN9TrpSocketC2EPS_PKhRK9IpAddressb
+-u _ZN9TrpSocketD1Ev
+-u _ZN9TrpSocketD0Ev
+-u _ZN9TrpSocketD2Ev
+-u _ZN9TrpSocket7sendRawEPvj
+-u _ZN9TrpSocket9sendRawToEPvjRK9IpAddresst
+-u _ZN14SenkushaClientC1ERK14SenkushaConfig
+-u _ZN14SenkushaClientC2ERK14SenkushaConfig
+-u _ZN14SenkushaClientD1Ev
+-u _ZN14SenkushaClientD2Ev
+-u _ZN14SenkushaClient7connectERKSst
+-u _ZN14SenkushaClient5closeEv
+-u _ZN14SenkushaClient7testRttEPSt6vectorIiSaIiEE
+-u _ZN14SenkushaClient7testMtuEi
+-u _ZN14SenkushaClient15testUpstreamMtuEPii
+-u _ZN14SenkushaClient13testBandwidthEPiPf
+-u _ZN14SenkushaClient5abortEv
+-u _ZN14SenkushaClient10resetAbortEv
 ")
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,@${GAIKAI_KEEP_RSP}

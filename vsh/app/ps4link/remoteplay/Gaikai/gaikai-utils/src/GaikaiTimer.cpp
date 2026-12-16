@@ -53,3 +53,9 @@ double GaikaiTimer::convertTicks(uint64_t ticks, int unit)
 GaikaiStopwatch::~GaikaiStopwatch()
 {
 }
+
+bool GaikaiTimer::isExpired() const
+{
+	uint64_t diff = sceKernelGetProcessTimeWide() - m_startTime;
+	return (double)diff / m_divisor >= m_offset;
+}
