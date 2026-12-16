@@ -71,7 +71,7 @@ private:
 
 class Task {
 public:
-	explicit Task(Callback *callback)
+	inline __attribute__((noinline)) explicit Task(Callback *callback)
 		: m_callback(callback)
 	{
 	}

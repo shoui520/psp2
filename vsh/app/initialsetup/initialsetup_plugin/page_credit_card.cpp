@@ -2,6 +2,7 @@
  * page_credit_card: Page 13 (credit card / billing details) of initialsetup_plugin
  * (0x81015180..0x8101b54c).
  */
+#define PAF_TEXTBOX_NOINLINE_IMEPARAM
 #include <std/stdio.h>
 #include <std/string>
 #include <common/string_util.h>

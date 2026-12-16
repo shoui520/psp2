@@ -78,6 +78,8 @@ public:
 
 #ifdef PAF_BUILD_2014
 	__attribute__((always_inline)) VertexArraySpec(SceGxmIndexSource index_source)
+#elif defined(PAF_PARTICLES_PURE_VIRTUAL)
+	__attribute__((noinline)) VertexArraySpec(SceGxmIndexSource index_source)
 #else
 	VertexArraySpec(SceGxmIndexSource index_source)
 #endif
@@ -140,6 +142,9 @@ class ArlInstance;
 /* the video memory a vertex array's vertices are in */
 class VertexBuffer {
 public:
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	__attribute__((noinline))
+#endif
 	VertexBuffer(const common::SharedPtr<VramAllocator> &allocator)
 		: m_memory(new SurfaceMemory(allocator))
 	{
@@ -153,6 +158,8 @@ class VertexArray {
 public:
 #ifdef PAF_BUILD_2014
 	__attribute__((always_inline)) VertexArray()
+#elif defined(PAF_PARTICLES_PURE_VIRTUAL)
+	__attribute__((noinline)) VertexArray()
 #else
 	VertexArray()
 #endif
@@ -211,6 +218,9 @@ public:
 	}
 
 	/* a buffer the vertices are put in later (the wave meshes') */
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	__attribute__((noinline))
+#endif
 	VertexArray(common::SharedPtr<VertexArraySpec> spec, common::SharedPtr<VertexBuffer> buffer)
 		: m_spec(spec), m_buffer(buffer)
 	{
@@ -218,6 +228,14 @@ public:
 
 	static void DrawArrays(ArlInstance &gl, Primitive primitive, int32_t first,
 			       uint32_t count);
+
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	inline __attribute__((noinline)) ~VertexArray()
+	{
+	}
+
+	inline __attribute__((noinline)) void Bind(ArlInstance *gl, uint32_t stream);
+#endif
 
 	common::SharedPtr<VertexArraySpec> m_spec;
 	common::SharedPtr<VertexBuffer> m_buffer;
@@ -243,12 +261,27 @@ public:
 	};
 
 	/* nothing, its format unset */
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	__attribute__((noinline)) IndexArray()
+#else
 	IndexArray()
+#endif
 	{
 	}
 #ifdef PAF_BUILD_2014
 	inline __attribute__((always_inline)) ~IndexArray()
 	{
+	}
+#elif defined(PAF_PARTICLES_PURE_VIRTUAL)
+	inline __attribute__((noinline)) ~IndexArray()
+	{
+	}
+
+	inline __attribute__((noinline)) IndexArray &operator=(const IndexArray &rhs)
+	{
+		m_memory = rhs.m_memory;
+		m_format = rhs.m_format;
+		return *this;
 	}
 #endif
 
@@ -303,6 +336,9 @@ public:
 	}
 
 	/* count indices of the format copied in, when there are any (the wave meshes' lines) */
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	__attribute__((noinline))
+#endif
 	IndexArray(common::SharedPtr<VramAllocator> allocator, const void *indices, uint32_t count,
 		   SceGxmIndexFormat format)
 		: m_memory(new IndexMemory(allocator)), m_format(format)

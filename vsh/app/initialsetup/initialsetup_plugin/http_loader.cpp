@@ -16,6 +16,9 @@
 
 extern "C" paf::memory::HeapAllocator *GetGlobalHeapAllocator(void);
 
+PAF_VECTOR_NOINLINE_PUSH_BACK(paf::common::SharedPtr<paf::HeapAllocBuffer>,
+			      paf::allocator<paf::common::SharedPtr<paf::HeapAllocBuffer> >)
+
 using namespace paf;
 
 namespace {

@@ -46,7 +46,11 @@ EarthVertex EarthVertexGenerator::operator()(const math::v2 &uv) const
 	return vertex;
 }
 
+#ifdef PAF_EARTH_NO_PATCHER
+static __attribute__((noinline)) void
+#else
 static inline __attribute__((always_inline)) void
+#endif
 FillEarthMesh(WaveMesh<EarthVertex> &mesh, const VertexGenerator<EarthVertex> &generator)
 {
 	if (mesh.m_index_count == 0)
@@ -258,6 +262,13 @@ EarthRenderer::EarthRenderer()
 {
 }
 
+#ifdef PAF_EARTH_NO_PATCHER
+template<>
+inline __attribute__((noinline)) ParamSetInstance<EarthParamSet>::~ParamSetInstance()
+{
+}
+#endif
+
 EarthRenderer::~EarthRenderer()
 {
 	delete m_shaders;
@@ -287,7 +298,11 @@ void EarthRenderer::Load(const string &dir)
 	m_mesh = WaveMesh<EarthVertex>(arl::SurfaceSize(64, 64),
 				       ScePafGraphics_4D1E289A(gl, arl::VertexArraySpec::ATTRIB0_F2,
 							       SCE_GXM_INDEX_SOURCE_INDEX_16BIT),
+#ifdef PAF_EARTH_NO_PATCHER
+				       gl->GetDefaultAllocator());
+#else
 				       gl->m_default_allocator);
+#endif
 	FillEarthMesh(m_mesh, generator);
 
 #ifdef PAF_EARTH_NO_PATCHER

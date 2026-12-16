@@ -377,6 +377,10 @@ int32_t sceAvPlayerPostInit(SceAvPlayerHandle h, SceAvPlayerPostInitData *pPostI
 	return player->controller->setDemuxVideoBufferSize(pPostInit->demuxVideoBufferSize);
 }
 
+#ifdef AVPLAYER_STATIC
+__attribute__((noinline)) void avMspaceDelete(void *ptr);
+#endif
+
 int32_t sceAvPlayerClose(SceAvPlayerHandle h)
 {
 	SceAvPlayerInstance *player = (SceAvPlayerInstance *)h;
@@ -400,8 +404,14 @@ int32_t sceAvPlayerClose(SceAvPlayerHandle h)
 	if (player->sourceFilter != NULL)
 		delete player->sourceFilter;
 
-	if (player->controller != NULL)
+	if (player->controller != NULL) {
+#ifdef AVPLAYER_STATIC
+		player->controller->~AvController();
+		avMspaceDelete(player->controller);
+#else
 		delete player->controller;
+#endif
+	}
 
 	player->initData.memoryReplacement.deallocate(
 	    player->initData.memoryReplacement.objectPointer, player->demuxHeapMem);
@@ -763,6 +773,12 @@ void *operator new(size_t size, void *placement)
 }
 
 void operator delete(void *ptr) throw()
+{
+	if (ptr != NULL)
+		sceClibMspaceFree(g_avCoreMspace, ptr);
+}
+#else
+__attribute__((noinline)) void avMspaceDelete(void *ptr)
 {
 	if (ptr != NULL)
 		sceClibMspaceFree(g_avCoreMspace, ptr);

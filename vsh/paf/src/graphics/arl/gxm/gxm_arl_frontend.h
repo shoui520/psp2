@@ -306,7 +306,11 @@ public:
 
 	/* the projection and the model view multiplied, worked out again when either changed
 	   (names ours) */
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	__attribute__((noinline)) math::matrix GetModelViewProjection()
+#else
 	math::matrix GetModelViewProjection()
+#endif
 	{
 #ifdef PAF_BUILD_2014
 		return m_projection.Top().m_matrix * m_view.Top().m_matrix * m_model.Top().m_matrix;
@@ -677,5 +681,20 @@ paf::graph::arl::SurfaceSize _ZNK3paf5graph3arl11ArlInstance18GetFrameBufferSize
 paf::graph::arl::SurfaceSize _ZNK3paf5graph3arl11ArlInstance26GetFrameBufferInternalSizeEv(paf::graph::arl::ArlInstance *gl);
 ImageMode _ZNK3paf5graph3arl11ArlInstance20GetFrameBufferFormatEv(paf::graph::arl::ArlInstance *gl);
 }
+
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+namespace paf {
+namespace graph {
+namespace arl {
+inline __attribute__((noinline)) void VertexArray::Bind(ArlInstance *gl, uint32_t stream)
+{
+	gl->m_dirty_vertex |= m_spec->m_kinds;
+	gl->m_dirty_fragment |= (1u << stream);
+	sceGxmSetVertexStream(gl->m_context, stream, m_buffer->m_memory->m_addr);
+}
+} /* namespace arl */
+} /* namespace graph */
+} /* namespace paf */
+#endif
 
 #endif

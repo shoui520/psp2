@@ -347,6 +347,11 @@ static __attribute__((noinline)) Vector4 MakeVector4ZeroW(const Vector3 &vec)
 {
 	return Vector4(vec, 0.0f);
 }
+#elif defined(PAF_PARTICLES_PURE_VIRTUAL)
+static __attribute__((noinline)) Vector4 MakeVector4ZeroW(const Vector3 &vec)
+{
+	return Vector4(vec, 0.0f);
+}
 #endif
 
 void ParticleEmitter::DrawPass(ParticlesVertParamsBase *vert, arl::VertShaderObject *vert_obj,
@@ -369,8 +374,12 @@ void ParticleEmitter::DrawPass(ParticlesVertParamsBase *vert, arl::VertShaderObj
 		arl::TextureSource(common::SharedPtr<arl::TextureObject>(m_graphics->m_glare_tex)));
 	vert->SetWorldScaleHack(unit);
 
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	math::matrix mvp = gl->GetModelViewProjection();
+#else
 	math::matrix mvp = gl->m_projection.Top().m_matrix * gl->m_view.Top().m_matrix *
 			   gl->m_model.Top().m_matrix;
+#endif
 
 	vert->SetModelviewProjection(mvp);
 
@@ -389,6 +398,12 @@ void ParticleEmitter::DrawPass(ParticlesVertParamsBase *vert, arl::VertShaderObj
 #ifdef PAF_BUILD_2014
 	Vector3 light_pos_scaled = m_lit.m_light_pos.getImpl() / floatInVec(unit);
 	Vector4 light_pos = MakeVector4WithW(light_pos_scaled, m_lit.m_specular_power);
+	Vector4 light_attn = MakeVector4ZeroW(m_lit.m_light_attn.getImpl());
+#elif defined(PAF_PARTICLES_PURE_VIRTUAL)
+	Vector4 light_pos = Vector4(m_lit.m_light_pos.getImpl()) / floatInVec(unit);
+
+	light_pos.setW(m_lit.m_specular_power);
+
 	Vector4 light_attn = MakeVector4ZeroW(m_lit.m_light_attn.getImpl());
 #else
 	Vector4 light_pos = Vector4(m_lit.m_light_pos.getImpl()) / floatInVec(unit);
@@ -447,6 +462,13 @@ void ParticleEmitter::DrawPass(ParticlesVertParamsBase *vert, arl::VertShaderObj
 	vert_obj->begin();
 	frag_obj->begin();
 
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	m_graphics->m_quad_vertices.Bind(gl, 1);
+
+	ParticleRenderSlot &slot = m_render->m_slots[1 - (common::FrameCount() & 1)];
+
+	slot.m_vertices.Bind(gl, 0);
+#else
 	gl->m_dirty_vertex |= m_graphics->m_quad_vertices.m_spec->m_kinds;
 	gl->m_dirty_fragment |= 2;
 	sceGxmSetVertexStream(gl->m_context, 1,
@@ -457,6 +479,7 @@ void ParticleEmitter::DrawPass(ParticlesVertParamsBase *vert, arl::VertShaderObj
 	gl->m_dirty_vertex |= slot.m_vertices.m_spec->m_kinds;
 	gl->m_dirty_fragment |= 1;
 	sceGxmSetVertexStream(gl->m_context, 0, slot.m_vertices.m_buffer->m_memory->m_addr);
+#endif
 
 	uint32_t draw_count = m_render->m_slots[1 - (common::FrameCount() & 1)].m_count;
 

@@ -6,6 +6,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	initialsetup_main/initialsetup_main.cpp
 	initialsetup_main/initialsetup_message_dialog_listener.cpp
 	initialsetup_main/particles_renderer.cpp
+	initialsetup_main/earth_draw_hook.cpp
 	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c
 	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_start.S
@@ -60,6 +61,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	initialsetup_plugin/telephony_client.cpp
 	initialsetup_plugin/datetime_setting_model.cpp
 	initialsetup_plugin/datetime_setting_view.cpp
+	initialsetup_plugin/datetime_setting_layouts.cpp
 	${PSP2_SRC}/vsh/app/common/src/webview/app_common_net.cpp
 	${PSP2_SRC}/vsh/app/common/src/webview/app_common_webview_listener.cpp
 	${PSP2_SRC}/vsh/app/common/src/webview/app_common_message_dialog_listener.cpp
@@ -124,7 +126,7 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--defsym=_ZN3paf2ui7WebView16OnWebCoreStartedEv=ScePafWebMapView_3C88A96E
 	-Wl,--defsym=_ZN3paf2ui7WebView13SetChosenFileERKNS_6common6StringES5_=ScePafWebMapView_B8CFECAE
 )
-set_source_files_properties(firstboot_plugin/firstboot_plugin.cpp firstboot_plugin/bgm_player_client.cpp initialsetup_plugin/telephony_client.cpp initialsetup_plugin/datetime_setting_view.cpp avplayer_plugin/avplayer_plugin.cpp bindlib/bindlib.cpp PROPERTIES
+set_source_files_properties(firstboot_plugin/firstboot_plugin.cpp firstboot_plugin/bgm_player_client.cpp initialsetup_plugin/telephony_client.cpp initialsetup_plugin/datetime_setting_view.cpp initialsetup_plugin/datetime_setting_layouts.cpp avplayer_plugin/avplayer_plugin.cpp bindlib/bindlib.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xautoinlinesize=0"
 )
 set_source_files_properties(initialsetup_plugin/footer_guide.cpp PROPERTIES
@@ -176,7 +178,7 @@ set_source_files_properties(${PSP2_SRC}/vsh/paf/src/graphics/drawobj/particles_p
 	COMPILE_DEFINITIONS "PAF_LIBRARY_BUILD;PAF_PARTICLES_PURE_VIRTUAL;PAF_NO_DEBUG_INPUT"
 	COMPILE_OPTIONS "-Xautoinlinesize=8"
 )
-set_source_files_properties(initialsetup_main/particles_renderer.cpp PROPERTIES
+set_source_files_properties(initialsetup_main/particles_renderer.cpp initialsetup_main/earth_draw_hook.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PARTICLES_PURE_VIRTUAL;PAF_EARTH_NO_PATCHER"
 )
 set_source_files_properties(${PSP2_SRC}/vsh/paf/src/graphics/drawobj/earth_renderer.cpp PROPERTIES

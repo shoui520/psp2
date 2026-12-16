@@ -10,6 +10,9 @@
 #include <graphics/drawobj/draw_env_flush.h>
 #include <graphics/drawobj/earth_obj.h>
 #include <graphics/drawobj/earth_renderer.h>
+#ifdef PAF_EARTH_NO_PATCHER
+#include <graphics/drawobj/effect_path.h>
+#endif
 #include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
 #include <math/using_vectormath/matrix.h>
 #include <math/using_vectormath/quaternion.h>
@@ -176,20 +179,4 @@ void EarthObj::CalcWorldMatrix(math::matrix &world_mat, const math::matrix &pare
 }
 
 }
-}
-
-void initialSetupRegisterDrawHook(paf::Framework *framework)
-{
-	if (framework != NULL) {
-		paf::ui::DrawHookParam param;
-
-		param.m_effect_renderer_factory = paf::graph::CreateEarthRenderer;
-		param.m_pre_draw = paf::graph::UpdateEarthLayers;
-		param.m_post_draw = paf::graph::FlushEarthLayers;
-
-		paf::ui::Environment *env = framework->GetEnvironmentInstance();
-
-		if (env != NULL)
-			ScePafWidget_1955B85D(env, &param);
-	}
 }

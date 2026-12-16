@@ -1,6 +1,9 @@
 /*
  * ParticlesGraphics and Particles top-level implementation (2014 PAF).
  */
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+#define PAF_STRING_NOINLINE_PLUS_CSTR
+#endif
 #include <stdint.h>
 #include <gxm.h>
 #include <vectormath.h>
@@ -48,6 +51,84 @@ SharedPtr<graph::arl::VertexBuffer>::operator=(const SharedPtr<graph::arl::Verte
 }
 }
 }
+#elif defined(PAF_PARTICLES_PURE_VIRTUAL)
+#include <common/shared_ptr.h>
+namespace paf {
+namespace graph {
+namespace arl {
+class VertexArraySpec;
+class VertexBuffer;
+class VramAllocator;
+class Texture2D;
+}
+}
+namespace common {
+template<>
+inline __attribute__((noinline))
+SharedPtr<graph::arl::VramAllocator>::SharedPtr(const SharedPtr<graph::arl::VramAllocator> &src)
+	: m_ptr(src.m_ptr), m_ref_counter(src.m_ref_counter)
+{
+	if (m_ptr != NULL)
+		m_ref_counter->inc_counter();
+}
+
+template<>
+template<>
+inline __attribute__((noinline))
+SharedPtr<graph::arl::VertexArraySpec>::SharedPtr(graph::arl::VertexArraySpec *ptr)
+{
+	init(ptr, (void (*)(graph::arl::VertexArraySpec *))&SharedPtr<graph::arl::VertexArraySpec>::DefaultDeleter);
+}
+
+template<>
+inline __attribute__((always_inline))
+SharedPtr<graph::arl::VertexBuffer>::SharedPtr(const SharedPtr<graph::arl::VertexBuffer> &src)
+	: m_ptr(src.m_ptr), m_ref_counter(src.m_ref_counter)
+{
+	if (m_ptr != NULL)
+		m_ref_counter->inc_counter();
+}
+
+template<>
+template<>
+inline __attribute__((noinline))
+SharedPtr<graph::arl::VertexBuffer>::SharedPtr(graph::arl::VertexBuffer *ptr)
+{
+	init(ptr, (void (*)(graph::arl::VertexBuffer *))&SharedPtr<graph::arl::VertexBuffer>::DefaultDeleter);
+}
+
+template<>
+inline __attribute__((noinline))
+SharedPtr<graph::arl::VertexBuffer>::~SharedPtr()
+{
+	Release();
+}
+
+template<>
+inline __attribute__((noinline))
+SharedPtr<graph::arl::Texture2D>::SharedPtr(const SharedPtr<graph::arl::Texture2D> &src)
+	: m_ptr(src.m_ptr), m_ref_counter(src.m_ref_counter)
+{
+	if (m_ptr != NULL)
+		m_ref_counter->inc_counter();
+}
+
+template<>
+template<>
+inline __attribute__((noinline))
+SharedPtr<graph::arl::Texture2D>::SharedPtr(graph::arl::Texture2D *ptr)
+{
+	init(ptr, (void (*)(graph::arl::Texture2D *))&SharedPtr<graph::arl::Texture2D>::DefaultDeleter);
+}
+
+template<>
+inline __attribute__((noinline))
+SharedPtr<graph::arl::Texture2D>::~SharedPtr()
+{
+	Release();
+}
+}
+}
 #endif
 
 #include <../src/graphics/arl/gxm/gxm_arl_frontend.h>
@@ -75,7 +156,48 @@ struct HalfQuad {
 } /* namespace graph */
 } /* namespace paf */
 
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+namespace paf {
+template<>
+inline __attribute__((noinline))
+vector<graph::HalfQuad, allocator<graph::HalfQuad> >::vector()
+	: ptr(NULL), count(0), limit(0)
+{
+}
+template<>
+inline __attribute__((noinline))
+basic_string<char, char_traits<char>, allocator<char> >::size_type
+basic_string<char, char_traits<char>, allocator<char> >::find(const char *str, size_type pos) const
+{
+	size_type len = char_traits<char>::length(str);
+
+	if (len == 0)
+		return pos <= count ? pos : npos;
+
+	size_type left = count - pos;
+
+	if (pos < count && len <= left) {
+		const char *at = ptr + pos;
+
+		do {
+			const char *found = char_traits<char>::find(at, *str);
+
+			if (found == NULL)
+				break;
+			if (char_traits<char>::compare(found, str, len) == 0)
+				return found - ptr;
+			left -= found - at + 1;
+			at = found + 1;
+		} while (left != 0);
+	}
+	return npos;
+}
+} /* namespace paf */
+PAF_VECTOR_NOINLINE_DTOR_TYPE(paf::graph::HalfQuad)
+PAF_VECTOR_NOINLINE_PUSH_BACK(paf::graph::HalfQuad, paf::allocator<paf::graph::HalfQuad>)
+#else
 PAF_VECTOR_INLINE_DTOR(paf::graph::HalfQuad)
+#endif
 
 namespace paf {
 namespace graph {
@@ -167,6 +289,31 @@ AddFloat4Attribute(common::SharedPtr<arl::VertexArraySpec> spec, uint32_t attr_i
 	*offset += 16;
 }
 
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+struct QuadUvWriter {
+	math::v2 *m_ptr;
+	uint32_t m_count;
+	uint32_t m_cap;
+
+	__attribute__((noinline)) QuadUvWriter(math::v2 *ptr, uint32_t cap, uint32_t count)
+		: m_ptr(ptr), m_count(count), m_cap(cap)
+	{
+	}
+
+	__attribute__((noinline)) math::v2 *Push(const math::v2 &uv)
+	{
+		math::v2 *dst = &m_ptr[m_count++];
+		*dst = uv;
+		return dst;
+	}
+};
+
+static __attribute__((noinline)) Vector4 ScaleVector4(const Vector4 &v, const float &s)
+{
+	return v * s;
+}
+#endif
+
 } /* namespace */
 
 ParticlesGraphics::ParticlesGraphics(const string &dir, uint32_t max_particles,
@@ -198,6 +345,21 @@ ParticlesGraphics::ParticlesGraphics(const string &dir, uint32_t max_particles,
 
 	math::v2 *quad_uv = (math::v2 *)m_quad_vertices.m_buffer->m_memory->m_addr;
 
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	QuadUvWriter uv_writer(quad_uv, 6, 0);
+
+	uv_writer.Push(math::v2(0.0f, 0.0f));
+	uv_writer.Push(math::v2(1.0f, 0.0f));
+	uv_writer.Push(math::v2(1.0f, 1.0f));
+	uv_writer.Push(math::v2(0.0f, 0.0f));
+	uv_writer.Push(math::v2(1.0f, 1.0f));
+	uv_writer.Push(math::v2(0.0f, 1.0f));
+
+	static const uint16_t s_quad_indices[6] = { 0, 1, 2, 3, 4, 5 };
+
+	m_quad_indices = arl::IndexArray(gl->GetDefaultAllocator(), s_quad_indices, 6,
+					 SCE_GXM_INDEX_FORMAT_U16);
+#else
 	quad_uv[0] = math::v2(0.0f, 0.0f);
 	quad_uv[1] = math::v2(1.0f, 0.0f);
 	quad_uv[2] = math::v2(1.0f, 1.0f);
@@ -209,6 +371,7 @@ ParticlesGraphics::ParticlesGraphics(const string &dir, uint32_t max_particles,
 
 	m_quad_indices = arl::IndexArray(gl->m_default_allocator, s_quad_indices, 6,
 					 SCE_GXM_INDEX_FORMAT_U16);
+#endif
 
 	m_iridescent_tex = common::SharedPtr<arl::Texture2D>(new arl::Texture2D(allocator));
 	if (dir.find("vs0") == string::npos)
@@ -249,8 +412,15 @@ ParticlesGraphics::ParticlesGraphics(const string &dir, uint32_t max_particles,
 		Vector3 axis_unit = axis * recipf(length(axis));
 		math::quaternion delta_quat = RotationFromAxisAngle(axis_unit, step_angle);
 		math::quaternion prod_quat = cur_quat * delta_quat;
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+		const float half_scale = 0.5f;
+		Vector4 blended = Vector4(cur_quat.getImpl()) +
+				  ScaleVector4(Vector4(prod_quat.getImpl()), half_scale) *
+					  (1.0f / 3.0f);
+#else
 		Vector4 blended = Vector4(cur_quat.getImpl()) +
 				  (Vector4(prod_quat.getImpl()) * 0.5f) * (1.0f / 3.0f);
+#endif
 
 		cur_quat = Pose::Normalize(math::quaternion(Quat(blended)));
 		rot_pixels.push_back(PackQuaternionHalf(cur_quat));
