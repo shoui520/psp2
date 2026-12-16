@@ -85,6 +85,15 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	tak-c/SctpSocket.cpp
 	tak-c/SctpTransport.cpp
 	tak-c/SenkushaClient.cpp
+	client/AudioStreamHeader.cpp
+	client/ClientConfig.cpp
+	client/MediaPacketQueue.cpp
+	client/TakionNetConnection.cpp
+	client/ClientEventMgr.cpp
+	client/FrameProcessor.cpp
+	client/OpusAudioDecoder.cpp
+	client/StaticAudioHeader.cpp
+	client/LogSender.cpp
 	${GAIKAI_OPUS_SOURCES}
 	${GAIKAI_OPENSSL_SOURCES}
 	${GAIKAI_PROTOBUF_SOURCES}
@@ -116,7 +125,6 @@ set_source_files_properties(
 	gaikai-utils/src/DeviceIdVita.cpp
 	gaikai-utils/src/GaikaiError.cpp
 	gaikai-utils/src/GaikaiHttpBase.cpp
-	gaikai-utils/src/GaikaiLog.cpp
 	gaikai-utils/src/GaikaiProfiler.cpp
 	gaikai-utils/src/GaikaiSocket.cpp
 	gaikai-utils/src/GaikaiTimer.cpp
@@ -156,9 +164,24 @@ set_source_files_properties(
 	tak-c/TrpSocket.cpp
 	tak-c/TakionClock.cpp
 	tak-c/CongestionControl.cpp
+	client/AudioStreamHeader.cpp
+	client/StaticAudioHeader.cpp
 	PROPERTIES
 	COMPILE_OPTIONS "-O2;-fno-rtti;-fno-exceptions"
-	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${PSP2_SRC}/contrib/cjson-70984d4;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/client;${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${PSP2_SRC}/contrib/cjson-70984d4;${PSP2_SRC}/contrib/opus-1.1/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include"
+)
+set_source_files_properties(
+	gaikai-utils/src/GaikaiLog.cpp
+	client/ClientConfig.cpp
+	client/MediaPacketQueue.cpp
+	client/TakionNetConnection.cpp
+	client/ClientEventMgr.cpp
+	client/FrameProcessor.cpp
+	client/OpusAudioDecoder.cpp
+	client/LogSender.cpp
+	PROPERTIES
+	COMPILE_OPTIONS "-O3;-fno-rtti;-fno-exceptions"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/client;${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${PSP2_SRC}/contrib/cjson-70984d4;${PSP2_SRC}/contrib/opus-1.1/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include"
 )
 set_source_files_properties(
 	gaikai-utils/src/Base64.cpp
@@ -954,6 +977,203 @@ file(WRITE "${GAIKAI_KEEP_RSP}" "
 -u _ZN10IpcChannel5writeEPKvjPi
 -u _ZN10IpcChannel5closeEv
 -u _ZN10IpcChannel6cancelEv
+-u _Z24gk_audioStreamHeaderSizev
+-u _Z29gk_serializeAudioStreamHeaderRK17AudioStreamHeaderPhj
+-u _ZN10BoolOption11parseStringERKSs
+-u _ZN10BoolOption9parseJsonEPK5cJSON
+-u _ZN10BoolOptionC1EbPKcS1_
+-u _ZN10BoolOptionC2EbPKcS1_
+-u _ZN10BoolOptionD0Ev
+-u _ZN10BoolOptionD1Ev
+-u _ZN10BoolOptionaSEb
+-u _ZN10CharOption11parseStringERKSs
+-u _ZN10CharOption9parseJsonEPK5cJSON
+-u _ZN10CharOptionC1EhPKcS1_PFbSsPhE
+-u _ZN10CharOptionC2EhPKcS1_PFbSsPhE
+-u _ZN10CharOptionD0Ev
+-u _ZN10CharOptionD1Ev
+-u _ZN11MediaPacketC1EP11MediaHeaderPhj
+-u _ZN11MediaPacketC1Ev
+-u _ZN11MediaPacketC2EP11MediaHeaderPhj
+-u _ZN11MediaPacketC2Ev
+-u _ZN11MediaPacketD1Ev
+-u _ZN11MediaPacketD2Ev
+-u _ZN11MediaPacketaSERS_
+-u _ZN12ClientConfigC1Ev
+-u _ZN12ClientConfigC2Ev
+-u _ZN12DoubleOption11parseStringERKSs
+-u _ZN12DoubleOption9parseJsonEPK5cJSON
+-u _ZN12DoubleOptionC1EdPKcS1_
+-u _ZN12DoubleOptionC2EdPKcS1_
+-u _ZN12DoubleOptionD0Ev
+-u _ZN12DoubleOptionD1Ev
+-u _ZN12DoubleOptionaSEd
+-u _ZN12StringOption11parseStringERKSs
+-u _ZN12StringOption9parseJsonEPK5cJSON
+-u _ZN12StringOptionC1ERKSsPKcS3_
+-u _ZN12StringOptionC2ERKSsPKcS3_
+-u _ZN12StringOptionD0Ev
+-u _ZN12StringOptionD1Ev
+-u _ZN12StringOptionaSERKSs
+-u _ZN14ClientEventMgrC1ERKSsS1_
+-u _ZN14ClientEventMgrC1Ev
+-u _ZN14ClientEventMgrC2ERKSsS1_
+-u _ZN14ClientEventMgrC2Ev
+-u _ZN14ClientEventMgrD0Ev
+-u _ZN14ClientEventMgrD1Ev
+-u _ZN14FrameProcessor10checkCodecEi
+-u _ZN14FrameProcessor13decodePayloadEPKhiiiPhiRSt6vectorIiSaIiEES6_
+-u _ZN14FrameProcessor17handleDecodeErrorEi
+-u _ZN14FrameProcessor17resetCorruptRangeEv
+-u _ZN14FrameProcessor5resetEv
+-u _ZN14FrameProcessor8decodeFBEPhiRSt6vectorIiSaIiEES4_ib
+-u _ZN14FrameProcessor8feedNaluEP17VideoPacketHeaderPKhjPhiS4_iPiRSt6vectorIiSaIiEES9_
+-u _ZN14FrameProcessorC1EbP17EventMgrInterfaceP19ClientEventListenerib
+-u _ZN14FrameProcessorC2EbP17EventMgrInterfaceP19ClientEventListenerib
+-u _ZN14FrameProcessorD0Ev
+-u _ZN14FrameProcessorD1Ev
+-u _ZN14FrameProcessorD2Ev
+-u _ZN16MediaPacketQueue10eraseRangeERSt4listIP11MediaPacketSaIS2_EESt14_List_iteratorISt9_List_valISt18_List_simple_typesIS2_ES3_SaIPSt10_List_nodeIS2_PvEESaISC_EEESH_
+-u _ZN16MediaPacketQueue10pushLockedEP11MediaPacket
+-u _ZN16MediaPacketQueue11flushLockedERSt4listIP11MediaPacketSaIS2_EE
+-u _ZN16MediaPacketQueue12createPacketEP11MediaHeaderPhj
+-u _ZN16MediaPacketQueue12deletePacketEP11MediaPacketb
+-u _ZN16MediaPacketQueue3addEP11MediaHeaderPhjPi
+-u _ZN16MediaPacketQueue3popER11MediaPacketi
+-u _ZN16MediaPacketQueue4initEPKcj
+-u _ZN16MediaPacketQueue5clearEv
+-u _ZN16MediaPacketQueue5flushEv
+-u _ZN16MediaPacketQueueC1Ei
+-u _ZN16MediaPacketQueueC2Ei
+-u _ZN16MediaPacketQueueD0Ev
+-u _ZN16MediaPacketQueueD1Ev
+-u _ZN16MediaPacketQueueD2Ev
+-u _ZN16OpusAudioDecoder6decodeEPKhiiiPhiRSt6vectorIiSaIiEES6_
+-u _ZN16OpusAudioDecoder6reinitEv
+-u _ZN16OpusAudioDecoder7destroyEv
+-u _ZN16OpusAudioDecoderC1EPKhj
+-u _ZN16OpusAudioDecoderC2EPKhj
+-u _ZN16OpusAudioDecoderD1Ev
+-u _ZN16OpusAudioDecoderD2Ev
+-u _ZN17AudioStreamHeaderC1EPKhj
+-u _ZN17AudioStreamHeaderC2EPKhj
+-u _ZN17StaticAudioHeader4initEv
+-u _ZN17StaticAudioHeader7encryptEPKvjPv
+-u _ZN17StaticAudioHeaderC1Ev
+-u _ZN17StaticAudioHeaderC2Ev
+-u _ZN17StaticAudioHeaderD1Ev
+-u _ZN17StaticAudioHeaderD2Ev
+-u _ZN19TakionNetConnection11enqueueSendEP19TakionMessagePacket
+-u _ZN19TakionNetConnection11sendMetricsEPK17ClientMetricEntry
+-u _ZN19TakionNetConnection12handlePacketEv
+-u _ZN19TakionNetConnection12sendFeedbackEPK10InputEvent
+-u _ZN19TakionNetConnection12setRecvCryptEP5Crypt
+-u _ZN19TakionNetConnection12setSendCryptEP5Crypt
+-u _ZN19TakionNetConnection13releaseBufferEP19TakionMessagePacket
+-u _ZN19TakionNetConnection13resetAvTimersEv
+-u _ZN19TakionNetConnection13sendFpsChangeEb
+-u _ZN19TakionNetConnection14drainSendQueueEi
+-u _ZN19TakionNetConnection14sendDisconnectEv
+-u _ZN19TakionNetConnection14sendPacketLossEjjj
+-u _ZN19TakionNetConnection14sendXmbCommandEi
+-u _ZN19TakionNetConnection14setGmacEnabledEb
+-u _ZN19TakionNetConnection15handleFpsChangeERKN2GK6takion5proto13TakionMessageE
+-u _ZN19TakionNetConnection15recvThreadEntryEPv
+-u _ZN19TakionNetConnection15sendStreamStartEv
+-u _ZN19TakionNetConnection15sendThreadEntryEPv
+-u _ZN19TakionNetConnection15setPlaybackModeEi
+-u _ZN19TakionNetConnection16handleCongestionERKN2GK6takion5proto13TakionMessageE
+-u _ZN19TakionNetConnection16handleStreamInfoERKN2GK6takion5proto13TakionMessageE
+-u _ZN19TakionNetConnection16sendAudioCaptureEb
+-u _ZN19TakionNetConnection16sendCorruptFrameEjj
+-u _ZN19TakionNetConnection16sendInputHistoryEv
+-u _ZN19TakionNetConnection16sendVideoCaptureEib
+-u _ZN19TakionNetConnection17sendClientInfoMsgEv
+-u _ZN19TakionNetConnection17setEncryptEnabledEb
+-u _ZN19TakionNetConnection19handleDisconnectMsgERKN2GK6takion5proto13TakionMessageE
+-u _ZN19TakionNetConnection19handleTakionMessageERKN2GK6takion5proto13TakionMessageE
+-u _ZN19TakionNetConnection19onGmacErrorCallbackEPvj
+-u _ZN19TakionNetConnection19onRecvErrorCallbackEPvRKSs
+-u _ZN19TakionNetConnection19onSendErrorCallbackEPvRKSs
+-u _ZN19TakionNetConnection21handleKeyFrameRequestERKN2GK6takion5proto13TakionMessageE
+-u _ZN19TakionNetConnection23sendBitrateDebugMessageEbf
+-u _ZN19TakionNetConnection24onAudioGmacErrorCallbackEPvj
+-u _ZN19TakionNetConnection24sendControllerConnectionEib
+-u _ZN19TakionNetConnection26sendLogOverlayDebugMessageEbih
+-u _ZN19TakionNetConnection5closeEv
+-u _ZN19TakionNetConnection7connectERK12ClientConfigPK10EcdhCryptoPvPKh
+-u _ZN19TakionNetConnection8sendLogsERKSs
+-u _ZN19TakionNetConnection8sendPingEv
+-u _ZN19TakionNetConnection8setReadyEv
+-u _ZN19TakionNetConnection9getBufferEv
+-u _ZN19TakionNetConnectionC1EP16MediaPacketQueueS1_P17TakionNetListenerP14FrameProcessorS5_
+-u _ZN19TakionNetConnectionC2EP16MediaPacketQueueS1_P17TakionNetListenerP14FrameProcessorS5_
+-u _ZN19TakionNetConnectionD0Ev
+-u _ZN19TakionNetConnectionD1Ev
+-u _ZN19TakionNetConnectionD2Ev
+-u _ZN23TakionCaptureConnection12decodePacketEPhiP19TakionMessagePacket
+-u _ZN23TakionCaptureConnectionC1ERKSsthjS1_
+-u _ZN23TakionCaptureConnectionD0Ev
+-u _ZN23TakionCaptureConnectionD1Ev
+-u _ZN23TakionCaptureConnectionD2Ev
+-u _ZN24TakionPlaybackConnection15setPlaybackModeEi
+-u _ZN24TakionPlaybackConnection3runEv
+-u _ZN24TakionPlaybackConnection4sendERK19TakionMessagePacket
+-u _ZN24TakionPlaybackConnection5closeEv
+-u _ZN24TakionPlaybackConnection7connectERKSsS1_S1_tPvPN2GK6takion5proto9EventCodeEbPFvS2_S1_ES2_S9_PFvS2_jE
+-u _ZN24TakionPlaybackConnectionC1ERKSs
+-u _ZN24TakionPlaybackConnectionC2ERKSs
+-u _ZN24TakionPlaybackConnectionD0Ev
+-u _ZN24TakionPlaybackConnectionD1Ev
+-u _ZN24TakionPlaybackConnectionD2Ev
+-u _ZN9IntOption11parseStringERKSs
+-u _ZN9IntOption9parseJsonEPK5cJSON
+-u _ZN9IntOptionC1EiPKcS1_
+-u _ZN9IntOptionC2EiPKcS1_
+-u _ZN9IntOptionD0Ev
+-u _ZN9IntOptionD1Ev
+-u _ZN9IntOptionaSEi
+-u _ZN9LogSender11getInstanceEv
+-u _ZN9LogSender14setSessionInfoERKSsS1_S1_
+-u _ZN9LogSender5flushEv
+-u _ZN9LogSender5onLogEiRKSs
+-u _ZN9LogSender6onStopEv
+-u _ZN9LogSender7onStartEv
+-u _ZN9LogSender8sendPostERKSsb
+-u _ZN9LogSender8shutdownEv
+-u _ZN9LogSender9waitReadyEv
+-u _ZN9LogSenderC1Ev
+-u _ZN9LogSenderC2Ev
+-u _ZN9LogSenderD1Ev
+-u _ZN9LogSenderD2Ev
+-u _ZNK10BoolOption7getTypeEv
+-u _ZNK10CharOption7getTypeEv
+-u _ZNK11ConfigValueISsE5isSetEv
+-u _ZNK11ConfigValueISsE8getNamesEv
+-u _ZNK11ConfigValueIbE5isSetEv
+-u _ZNK11ConfigValueIbE8getNamesEv
+-u _ZNK11ConfigValueIdE5isSetEv
+-u _ZNK11ConfigValueIdE8getNamesEv
+-u _ZNK11ConfigValueIhE5isSetEv
+-u _ZNK11ConfigValueIhE8getNamesEv
+-u _ZNK11ConfigValueIiE5isSetEv
+-u _ZNK11ConfigValueIiE8getNamesEv
+-u _ZNK12DoubleOption7getTypeEv
+-u _ZNK12StringOption5c_strEv
+-u _ZNK12StringOption7getTypeEv
+-u _ZNK14FrameProcessor15hasAudioDecoderEv
+-u _ZNK14FrameProcessor16getAudioChannelsEv
+-u _ZNK14FrameProcessor18getAudioFrameBytesEv
+-u _ZNK14FrameProcessor18getAudioSampleRateEv
+-u _ZNK14FrameProcessor21getAudioBitsPerSampleEv
+-u _ZNK17StaticAudioHeader7getDataEv
+-u _ZNK17StaticAudioHeader7getSizeEv
+-u _ZNK9IntOption7getTypeEv
+-u _ZThn4_N14ClientEventMgrD0Ev
+-u _ZThn4_N14ClientEventMgrD1Ev
+-u _ZThn756_N24TakionPlaybackConnection3runEv
+-u _ZThn756_N24TakionPlaybackConnectionD0Ev
+-u _ZThn756_N24TakionPlaybackConnectionD1Ev
 ")
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,@${GAIKAI_KEEP_RSP}
