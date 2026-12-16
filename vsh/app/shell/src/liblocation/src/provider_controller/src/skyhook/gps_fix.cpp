@@ -47,3 +47,10 @@ std::string SPI::GPSFix::toString() const
 }
 
 } /* namespace WPS */
+
+namespace std {
+template <>
+allocator<char>::allocator() _THROW0()
+{
+}
+}

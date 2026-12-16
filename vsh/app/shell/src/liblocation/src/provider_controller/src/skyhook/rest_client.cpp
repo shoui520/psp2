@@ -276,7 +276,8 @@ void HttpRequest::abort()
 
 /* 0x81019750, 0x8101978a */
 HttpRequest::HttpRequest(const char *loggerName)
-	: _logger(loggerName)
+	: SPI::CallbackTarget(loggerName)
+	, _logger(loggerName)
 	, _xhr(SPI::XmlHttpRequest::newInstance())
 	, _doneEvent(SPI::Event::newInstance())
 	, _reservedEvent(0)

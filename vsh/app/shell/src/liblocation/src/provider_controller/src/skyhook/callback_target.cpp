@@ -3,26 +3,16 @@
 #include <list>
 #include <memory>
 
-namespace std {
-template <>
-inline __attribute__((always_inline))
-auto_ptr<WPS::SPI::SharedPtr<WPS::SPI::Mutex> >::auto_ptr(
-	WPS::SPI::SharedPtr<WPS::SPI::Mutex> *p) _THROW0()
-	: _Myptr(p)
-{
-}
-} /* namespace std */
-
 namespace WPS {
 namespace SPI {
 
-static std::auto_ptr<SharedPtr<Mutex> > s_callbackMutex;
+std::auto_ptr<SharedPtr<Mutex> > CallbackTarget::s_callbackMutex;
 static CallbackTarget *s_callbackTable[32];
 static uint32_t s_nextCallbackHandle = 1;
 static std::list<CallbackTarget *> *s_deleteQueue = NULL;
 
 /* 0x81037abc */
-__attribute__((noinline)) static SharedPtr<Mutex> *createGlobalMutex()
+__attribute__((noinline)) SharedPtr<Mutex> *CallbackTarget::createGlobalMutex()
 {
 	return new SharedPtr<Mutex>(Mutex::newInstance());
 }
@@ -33,14 +23,6 @@ SharedPtr<Mutex> *CallbackTarget::getGlobalMutex()
 	if (s_callbackMutex.get() == NULL)
 		s_callbackMutex.reset(createGlobalMutex());
 	return s_callbackMutex.get();
-}
-
-/* 0x8103666c */
-CallbackTarget::CallbackTarget()
-	: _handle(0)
-	, _refCount(1)
-	, _mutex(*getGlobalMutex())
-{
 }
 
 /* 0x81011e44, 0x81011e8c, 0x81011ea0 */

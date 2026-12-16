@@ -1,3 +1,10 @@
+#include <xmemory0>
+
+namespace std {
+template <>
+allocator<char>::allocator() _THROW0();
+}
+
 #include "wps_spi.h"
 
 #include <algorithm>

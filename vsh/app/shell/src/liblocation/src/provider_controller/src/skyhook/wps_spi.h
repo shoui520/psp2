@@ -300,7 +300,7 @@ public:
 	};
 
 	/* 0x81037abc */
-	explicit SharedPtr(T *p = NULL)
+	inline __attribute__((always_inline)) explicit SharedPtr(T *p = NULL)
 		: _ctrl(NULL)
 	{
 		_ctrl = new Control;
@@ -310,7 +310,7 @@ public:
 		}
 	}
 
-	SharedPtr(const SharedPtr &other)
+	inline __attribute__((always_inline)) SharedPtr(const SharedPtr &other)
 		: _ctrl(other._ctrl)
 	{
 		if (_ctrl != NULL)
@@ -336,11 +336,53 @@ private:
 	Control *_ctrl;
 };
 
+#include <memory>
+
+} /* namespace SPI */
+} /* namespace WPS */
+
+namespace std {
+template <>
+inline __attribute__((always_inline))
+auto_ptr<WPS::SPI::SharedPtr<WPS::SPI::Mutex> >::auto_ptr(
+	WPS::SPI::SharedPtr<WPS::SPI::Mutex> *p) _THROW0()
+	: _Myptr(p)
+{
+}
+
+template <>
+inline __attribute__((always_inline))
+void auto_ptr<WPS::SPI::SharedPtr<WPS::SPI::Mutex> >::reset(
+	WPS::SPI::SharedPtr<WPS::SPI::Mutex> *p)
+{
+	if (_Myptr != p)
+		delete _Myptr;
+	_Myptr = p;
+}
+} /* namespace std */
+
+namespace WPS {
+namespace SPI {
+
 /* vtable 0x81081abc */
 class CallbackTarget {
 public:
 	/* 0x8103666c */
-	CallbackTarget();
+	__attribute__((noinline))
+	CallbackTarget()
+		: _handle(0)
+		, _refCount(1)
+		, _mutex(*initGlobalMutex())
+	{
+	}
+	/* 0x8104caa8 */
+	__attribute__((noinline))
+	explicit CallbackTarget(const char *)
+		: _handle(0)
+		, _refCount(1)
+		, _mutex(*initGlobalMutexInline())
+	{
+	}
 	/* 0x81011e44, 0x81011e8c, 0x81011ea0 */
 	virtual ~CallbackTarget();
 
@@ -361,6 +403,27 @@ public:
 
 private:
 	static SharedPtr<Mutex> *getGlobalMutex();
+	static SharedPtr<Mutex> *createGlobalMutex();
+	static inline __attribute__((always_inline)) SharedPtr<Mutex> *initGlobalMutex()
+	{
+		SharedPtr<Mutex> *m = s_callbackMutex.get();
+		if (m == NULL) {
+			m = createGlobalMutex();
+			s_callbackMutex.reset(m);
+		}
+		return m;
+	}
+	static inline __attribute__((always_inline)) SharedPtr<Mutex> *initGlobalMutexInline()
+	{
+		SharedPtr<Mutex> *m = s_callbackMutex.get();
+		if (m == NULL) {
+			m = new SharedPtr<Mutex>(Mutex::newInstance());
+			s_callbackMutex.reset(m);
+		}
+		return m;
+	}
+
+	static std::auto_ptr<SharedPtr<Mutex> > s_callbackMutex;
 
 	uint32_t _handle;
 	int _refCount;
