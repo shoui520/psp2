@@ -94,6 +94,15 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	client/OpusAudioDecoder.cpp
 	client/StaticAudioHeader.cpp
 	client/LogSender.cpp
+	client/fsm/ClientFsmBase.cpp
+	client/fsm/ForceLogoutFsm.cpp
+	client/fsm/FsmBase.cpp
+	client/fsm/RequestClientIdFsm.cpp
+	client/fsm/RequestGameFsm.cpp
+	client/fsm/RequestGameStates.cpp
+	client/fsm/SimulationStates.cpp
+	client/fsm/TestConnectionFsm.cpp
+	client/fsm/HttpStateBase.cpp
 	${GAIKAI_OPUS_SOURCES}
 	${GAIKAI_OPENSSL_SOURCES}
 	${GAIKAI_PROTOBUF_SOURCES}
@@ -179,9 +188,18 @@ set_source_files_properties(
 	client/FrameProcessor.cpp
 	client/OpusAudioDecoder.cpp
 	client/LogSender.cpp
+	client/fsm/ClientFsmBase.cpp
+	client/fsm/ForceLogoutFsm.cpp
+	client/fsm/FsmBase.cpp
+	client/fsm/RequestClientIdFsm.cpp
+	client/fsm/RequestGameFsm.cpp
+	client/fsm/RequestGameStates.cpp
+	client/fsm/SimulationStates.cpp
+	client/fsm/TestConnectionFsm.cpp
+	client/fsm/HttpStateBase.cpp
 	PROPERTIES
 	COMPILE_OPTIONS "-O3;-fno-rtti;-fno-exceptions"
-	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/client;${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${PSP2_SRC}/contrib/cjson-70984d4;${PSP2_SRC}/contrib/opus-1.1/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/client;${CMAKE_CURRENT_SOURCE_DIR}/client/fsm;${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${PSP2_SRC}/contrib/cjson-70984d4;${PSP2_SRC}/contrib/opus-1.1/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include"
 )
 set_source_files_properties(
 	gaikai-utils/src/Base64.cpp
@@ -1174,6 +1192,56 @@ file(WRITE "${GAIKAI_KEEP_RSP}" "
 -u _ZThn756_N24TakionPlaybackConnection3runEv
 -u _ZThn756_N24TakionPlaybackConnectionD0Ev
 -u _ZThn756_N24TakionPlaybackConnectionD1Ev
+-u _ZN14ForceLogoutFsmC1EP10StreamDataP8EventMgr
+-u _ZN18RequestClientIdFsmC1EP10StreamDataP8EventMgr
+-u _ZN14RequestGameFsmC1EP10StreamDataP8EventMgr
+-u _ZN17TestConnectionFsmC1EP10StreamDataP8EventMgr
+-u _ZN11StringGuardC2ERKSs
+-u _ZN11StringGuardD2Ev
+-u _ZN12GetLockStateC2ESsP13ClientFsmBaseb
+-u _ZN13ClientFsmBaseC1EP10StreamDataP8EventMgr
+-u _ZN13ClientFsmBase9setActiveEb
+-u _ZN13PollWaitStateC2ESsP13ClientFsmBaseb
+-u _ZN14ClientFsmStateC1ESsP13ClientFsmBaseb
+-u _ZN14CompletedStateC2ESsP13ClientFsmBaseb
+-u _ZN14ForceLogoutFsmC2EP10StreamDataP8EventMgr
+-u _ZN14ForceLogoutFsmD2Ev
+-u _ZN14RequestGameFsmC2EP10StreamDataP8EventMgr
+-u _ZN14RequestGameFsmD2Ev
+-u _ZN16GetClustersStateC2ESsP13ClientFsmBaseb
+-u _ZN16ReportErrorStateC2ESsP13ClientFsmBaseb
+-u _ZN17AllocateSlotStateC2ESsP13ClientFsmBaseb
+-u _ZN17PingClustersStateC2ESsP13ClientFsmBaseb
+-u _ZN17PingClustersStateD2Ev
+-u _ZN17SlotCycleFsmStateC2ESsP13ClientFsmBaseb
+-u _ZN17TestConnectionFsmC2EP10StreamDataP8EventMgr
+-u _ZN17TestConnectionFsmD2Ev
+-u _ZN18RequestClientIdFsmC2EP10StreamDataP8EventMgr
+-u _ZN18RequestClientIdFsmD2Ev
+-u _ZN18SelectClusterStateC2ESsP13ClientFsmBaseb
+-u _ZN19GetPSNClientIdStateC2ESsP13ClientFsmBaseb
+-u _ZN20ForceLogoutInitStateC2ESsP13ClientFsmBaseb
+-u _ZN20RequestGameInitStateC2ESsP13ClientFsmBaseb
+-u _ZN21GetAuthorizationStateC2ESsP13ClientFsmBaseb
+-u _ZN22CancelRequestGameStateC2ESsP13ClientFsmBaseb
+-u _ZN23TestConnectionInitState23validateRequiredOptionsER12ClientConfigRSs
+-u _ZN23TestConnectionInitStateC2ESsP13ClientFsmBaseb
+-u _ZN24GenerateEndpointUrlStateC2ESsP13ClientFsmBaseb
+-u _ZN24RequestClientIdInitState23validateRequiredOptionsER12ClientConfigRSs
+-u _ZN24RequestClientIdInitStateC2ESsP13ClientFsmBaseb
+-u _ZN24StreamTestAuthorizeStateC2ESsP13ClientFsmBaseb
+-u _ZN25GetAnonymousClientIdStateC2ESsP13ClientFsmBaseb
+-u _ZN25PerformBandwidthTestStateC2ESsP13ClientFsmBaseb
+-u _ZN25PerformBandwidthTestStateD2Ev
+-u _ZN25ReportConnectionTestStateC2ESsP13ClientFsmBaseb
+-u _ZN26ForceLogoutSimulationStateC2ESsP13ClientFsmBaseb
+-u _ZN26RequestGameSimulationStateC2ESsP13ClientFsmBaseb
+-u _ZN29TestConnectionSimulationStateC2ESsP13ClientFsmBaseb
+-u _ZN30RequestClientIdSimulationStateC2ESsP13ClientFsmBaseb
+-u _ZN7FsmBaseC1Ev
+-u _ZN7FsmBase6cancelEv
+-u _ZN8FsmEventC2ERKSs
+-u _ZNK8FsmState10isTerminalEv
 ")
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,@${GAIKAI_KEEP_RSP}

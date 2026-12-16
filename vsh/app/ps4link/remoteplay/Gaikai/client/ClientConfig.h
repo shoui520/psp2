@@ -9,8 +9,15 @@
 #include <string>
 #include <vector>
 
+class ConfigValueBase {
+public:
+	virtual ~ConfigValueBase() {}
+	virtual std::vector<std::string> getNames() const = 0;
+	virtual bool isSet() const = 0;
+};
+
 template <typename T>
-class ConfigValue {
+class ConfigValue : public ConfigValueBase {
 public:
 	ConfigValue(const T &defaultVal, const char *name, const char *alias = 0)
 		: m_isSet(false)
@@ -25,8 +32,8 @@ public:
 
 	virtual ~ConfigValue() {}
 
+	virtual std::vector<std::string> getNames() const { return m_names; }
 	virtual bool isSet() const { return m_isSet; }
-	virtual const std::vector<std::string> &getNames() const { return m_names; }
 	virtual bool parseString(const std::string &str) = 0;
 	virtual bool parseJson(const cJSON *item) = 0;
 	virtual int getType() const = 0;

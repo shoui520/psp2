@@ -12,7 +12,7 @@ public:
 	virtual void onPlayTimeLeft() {}
 	virtual void onServerMessage() {}
 	virtual void decryptMedia() {}
-	virtual void encryptInput() {}
+	virtual void onError(unsigned int eventCode, std::string payload) = 0;
 	virtual void onEvent(unsigned int eventCode, std::string payload) = 0;
 };
 
