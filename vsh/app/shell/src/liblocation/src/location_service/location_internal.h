@@ -207,9 +207,44 @@ public:
  * Debug telemetry/state snapshot owned by LocationLogger (432 bytes, allocated on demand
  * by debug API commands and updated by liblocation_provider and QualCommAdapter).
  */
+struct LocationGpsFixData {
+	SceDateTime time;
+	float hdop;
+	uint8_t fixQuality;
+	uint8_t fixType;
+	uint8_t noClock;
+	uint8_t reserved;
+	float latitude;
+	float longitude;
+	float altitude;
+	float geoidSeparation;
+	float speed;
+	float course;
+	float magneticCourse;
+};
+
 struct LocationGpsSnapshot {
-	char fixData[0x34];
+	LocationGpsFixData fixData;
 	GpsSatellites satellites;
+};
+
+struct BbmcCellEntry {
+	SceUInt32 cellId;
+	SceUInt32 timing;
+	SceUInt16 lac;
+	SceUInt16 mcc;
+	SceUInt16 mnc;
+	SceInt16 rssi;
+	SceUInt16 psc;
+	SceUInt16 reserved;
+};
+
+struct BbmcCellLocationInfo {
+	SceUInt32 radioIf;
+	SceUInt8 validFlag;
+	SceUInt8 numCell;
+	SceUInt8 reserved[2];
+	BbmcCellEntry cells[16];
 };
 
 struct LocationDebugInfo {
@@ -391,6 +426,13 @@ public:
 	SceSSize WriteRaw(const void *buf, SceSize size);
 	int SyncRaw();
 	SceUInt32 GetLogMask() const { return m_mask; }
+	SceUInt32 CheckLogMask(SceUInt32 mask);
+	int SetGpsSatelliteCount(int count);
+	int SetWifiApCount(int count);
+	int GetFakeWifiAs3g();
+	void AddSensorActiveMask(signed char bit);
+	int SetGpsSnapshot(const LocationGpsFixData *data, const GpsSatellites *satellites);
+	int SetCellInfo(int radioIf, const BbmcCellEntry *cell);
 
 	SceUID m_fd;
 	SceUInt32 m_mask;

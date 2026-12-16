@@ -720,3 +720,98 @@ int LocationLogTimeoutTask::OnNotify()
 	}
 	return 0;
 }
+
+#ifdef LIBLOCATION_PROVIDER
+SceUInt32 LocationLogger::CheckLogMask(SceUInt32 mask)
+{
+	return m_mask & mask;
+}
+
+int LocationLogger::SetGpsSatelliteCount(int count)
+{
+	if (m_debugInfo != NULL)
+		m_debugInfo->gpsSatelliteCount = count;
+	return 0;
+}
+
+int LocationLogger::SetWifiApCount(int count)
+{
+	if (m_debugInfo != NULL)
+		m_debugInfo->wifiApCount = count;
+	return 0;
+}
+
+int LocationLogger::GetFakeWifiAs3g()
+{
+	if (m_debugInfo != NULL)
+		return m_debugInfo->fakeWifiAs3g;
+	return 0;
+}
+
+void LocationLogger::AddSensorActiveMask(signed char bit)
+{
+	if (m_debugInfo != NULL)
+		m_debugInfo->sensorActiveMask |= bit;
+}
+
+int LocationLogger::SetGpsSnapshot(const LocationGpsFixData *data, const GpsSatellites *satellites)
+{
+	if (m_debugInfo != NULL) {
+		if (sceKernelLockLwMutex(&m_mutex, 1, NULL) == 0) {
+			sce_paf_memset(&m_debugInfo->gpsSnapshot.fixData, 0,
+				       sizeof(m_debugInfo->gpsSnapshot.fixData));
+			sce_paf_memset(&m_debugInfo->gpsSnapshot.satellites, 0,
+				       sizeof(m_debugInfo->gpsSnapshot.satellites));
+			if (data != NULL) {
+				m_debugInfo->gpsSnapshot.fixData.time = data->time;
+				m_debugInfo->gpsSnapshot.fixData.hdop = data->hdop;
+				m_debugInfo->gpsSnapshot.fixData.fixQuality = data->fixQuality;
+				m_debugInfo->gpsSnapshot.fixData.fixType = data->fixType;
+				m_debugInfo->gpsSnapshot.fixData.noClock = data->noClock;
+				m_debugInfo->gpsSnapshot.fixData.latitude = data->latitude;
+				m_debugInfo->gpsSnapshot.fixData.longitude = data->longitude;
+				m_debugInfo->gpsSnapshot.fixData.altitude = data->altitude;
+				m_debugInfo->gpsSnapshot.fixData.geoidSeparation = data->geoidSeparation;
+				m_debugInfo->gpsSnapshot.fixData.speed = data->speed;
+				m_debugInfo->gpsSnapshot.fixData.course = data->course;
+				m_debugInfo->gpsSnapshot.fixData.magneticCourse = data->magneticCourse;
+			}
+			if (satellites != NULL) {
+				m_debugInfo->gpsSnapshot.satellites.count = satellites->count;
+				for (int i = 0; i < m_debugInfo->gpsSnapshot.satellites.count; i++) {
+					m_debugInfo->gpsSnapshot.satellites.satellite[i].prn =
+						satellites->satellite[i].prn;
+					m_debugInfo->gpsSnapshot.satellites.satellite[i].elevation =
+						satellites->satellite[i].elevation;
+					m_debugInfo->gpsSnapshot.satellites.satellite[i].azimuth =
+						satellites->satellite[i].azimuth;
+					m_debugInfo->gpsSnapshot.satellites.satellite[i].snr =
+						satellites->satellite[i].snr;
+					m_debugInfo->gpsSnapshot.satellites.satellite[i].used =
+						satellites->satellite[i].used;
+				}
+			}
+			return sceKernelUnlockLwMutex(&m_mutex, 1);
+		}
+	}
+	return 0;
+}
+
+int LocationLogger::SetCellInfo(int radioIf, const BbmcCellEntry *cell)
+{
+	if (m_debugInfo != NULL) {
+		BbmcCellEntry *dst = reinterpret_cast<BbmcCellEntry *>(m_debugInfo->cellInfo);
+
+		dst->lac = cell->lac;
+		dst->mcc = cell->mcc;
+		m_debugInfo->cellRadioIf = radioIf;
+		dst->mnc = cell->mnc;
+		dst->cellId = cell->cellId;
+		dst->rssi = cell->rssi;
+		dst->timing = cell->timing;
+		dst->psc = cell->psc;
+		dst->reserved = cell->reserved;
+	}
+	return 0;
+}
+#endif

@@ -476,8 +476,16 @@ static void exception_cleanup(_Unwind_Reason_Code, _Unwind_Control_Block *ucbp)
 		}
 	else
 		{
-		if (ep->exceptionDestructor != 0)
-			ep->exceptionDestructor(ep + 1);
+		try
+			{
+			if (ep->exceptionDestructor != 0)
+				ep->exceptionDestructor(ep + 1);
+			}
+		catch (...)
+			{
+			emergency_buffer_free(__cxa_get_globals()->emergency_buffer, ep);
+			throw;
+			}
 		emergency_buffer_free(__cxa_get_globals()->emergency_buffer, ep);
 		}
 	}
