@@ -30,14 +30,22 @@ struct FontGlyphInfo {
 	float advanceF;
 };
 
+class RenderTexture {
+public:
+	virtual void bind() = 0;
+	virtual uint32_t getWidth() const = 0;
+	virtual uint32_t getHeight() const = 0;
+	virtual void upload() = 0;
+	virtual void unbind() = 0;
+	virtual void destroy() = 0;
+	virtual void release() = 0;
+};
+
 class Renderable {
 public:
 	virtual ~Renderable() {}
 	virtual void update() = 0;
 	virtual void render() = 0;
-	virtual void onAttach() = 0;
-	virtual void onDetach() = 0;
-	virtual void release() = 0;
 };
 
 typedef Renderable *(*CreateRenderableFn)(int type, void *param);
@@ -61,8 +69,8 @@ public:
 	virtual void destroyVertexBuffer() = 0;
 	virtual void drawVertexBuffer() = 0;
 	virtual void drawRect(const float *pos, const float *size, const float *color) {}
-	virtual void drawLine(const float *start, const float *end, const float *color) {}
-	virtual void drawText(const char *text, const float *pos, const float *color, float charWidth, float lineHeight) {}
+	virtual void drawImage(const float *pos, const float *size, const float *color, RenderTexture *tex) {}
+	virtual void drawText(const char *text, const float *pos, const float *size, const float *color) {}
 	virtual void onInitContext() = 0;
 	virtual void onCreateResources() = 0;
 	virtual void onDestroyContext() = 0;

@@ -14,6 +14,8 @@ void *gk_memalign(size_t alignment, size_t size);
 void *gk_reallocalign(void *ptr, size_t size, size_t alignment);
 void *gk_realloc(void *ptr, size_t size);
 void gk_free(void *ptr);
+void *gk_alloc(size_t size);
+void gk_dealloc(void *ptr);
 void *gk_aligned_malloc(size_t alignment, size_t size);
 void gk_aligned_free(void *ptr);
 #ifdef __cplusplus

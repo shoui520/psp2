@@ -27,11 +27,12 @@ public:
 
 class GaikaiStopwatch {
 public:
-	__attribute__((always_inline)) explicit GaikaiStopwatch(int unit) : m_timer(unit, 0.0) {}
+	explicit GaikaiStopwatch(int unit, double offset = 0.0) : m_timer(unit, offset) {}
 	virtual ~GaikaiStopwatch();
 
-	__attribute__((always_inline)) double elapsed() { return m_timer.elapsed(); }
-	__attribute__((always_inline)) void reset() { m_timer.reset(); }
+	double elapsed() { return m_timer.elapsed(); }
+	void reset() { m_timer.reset(); }
+	static uint64_t getSystemTimeUs() { return GaikaiTimer::getSystemTimeUs(); }
 
 	GaikaiTimer m_timer;
 };

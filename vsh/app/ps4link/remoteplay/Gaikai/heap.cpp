@@ -62,6 +62,16 @@ static inline __attribute__((always_inline)) void waitForHeapAccess(int busy)
 		sceKernelDelayThread(1);
 }
 
+void *gk_alloc(size_t size)
+{
+	return gk_malloc(size);
+}
+
+void gk_dealloc(void *ptr)
+{
+	gk_free(ptr);
+}
+
 void *gk_aligned_malloc(size_t alignment, size_t size)
 {
 	if (alignment < sizeof(void *))

@@ -19,6 +19,9 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	gaikai-player.c
 	player.cpp
+	MediaFrame.cpp
+	DebugManager.cpp
+	VideoFileIo.cpp
 	AvcDecoderVita.cpp
 	AudioOutVita.cpp
 	HttpClientVita.cpp
@@ -42,7 +45,9 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	gaikai-utils/src/GaikaiSocketVita.cpp
 	gaikai-utils/src/GaikaiTimeSync.cpp
 	gaikai-utils/src/GaikaiTimer.cpp
+	gaikai-utils/src/H264Util.cpp
 	gaikai-utils/src/IpAddress.cpp
+	gaikai-utils/src/IpcChannel.cpp
 	gaikai-utils/src/JsonUtil.cpp
 	gaikai-utils/src/NetBuffer.cpp
 	gaikai-utils/src/PerfStats.cpp
@@ -103,8 +108,8 @@ target_link_options(${PSP2_TARGET} PRIVATE
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/sys/internal/usermode/src")
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/error.c PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-Tp")
-set_source_files_properties(player.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
-set_property(SOURCE player.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${PSP2_SRC}/contrib/cjson-70984d4;$ENV{PSP2_SDK}/target/include")
+set_source_files_properties(player.cpp MediaFrame.cpp DebugManager.cpp VideoFileIo.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
+set_property(SOURCE player.cpp MediaFrame.cpp DebugManager.cpp VideoFileIo.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${PSP2_SRC}/contrib/cjson-70984d4;$ENV{PSP2_SDK}/target/include")
 set_source_files_properties(heap.cpp PROPERTIES COMPILE_OPTIONS "-fno-rtti;-fno-exceptions")
 set_source_files_properties(
 	gaikai-utils/src/ByteOrder.cpp
@@ -115,7 +120,9 @@ set_source_files_properties(
 	gaikai-utils/src/GaikaiProfiler.cpp
 	gaikai-utils/src/GaikaiSocket.cpp
 	gaikai-utils/src/GaikaiTimer.cpp
+	gaikai-utils/src/H264Util.cpp
 	gaikai-utils/src/IpAddress.cpp
+	gaikai-utils/src/IpcChannel.cpp
 	gaikai-utils/src/JsonUtil.cpp
 	gaikai-utils/src/NetBuffer.cpp
 	gaikai-utils/src/PerfStats.cpp
@@ -856,6 +863,97 @@ file(WRITE "${GAIKAI_KEEP_RSP}" "
 -u _ZN14SenkushaClient13testBandwidthEPiPf
 -u _ZN14SenkushaClient5abortEv
 -u _ZN14SenkushaClient10resetAbortEv
+-u gk_alloc
+-u gk_dealloc
+-u _ZN10MediaFrameC1EPKvjidbiib
+-u _ZN10MediaFrameC2EPKvjidbiib
+-u _ZN10MediaFrameC1ERKS_
+-u _ZN10MediaFrameC2ERKS_
+-u _ZN10MediaFrameD1Ev
+-u _ZN10MediaFrameD2Ev
+-u _ZN10MediaFrame15downsampleAudioERKS_
+-u _ZN10MediaFrame11allocBufferEj
+-u _ZN10MediaFrame18allocAlignedBufferEjj
+-u _ZN10MediaFrame10freeBufferEPv
+-u _ZN10MediaFrame17freeAlignedBufferEPv
+-u _ZN10MediaFrame13setAllocatorsEP14MediaAllocatorS1_
+-u _ZN15AudioFileWriterC1EP15GaikaiStopwatchPKcS3_
+-u _ZN15AudioFileWriterC2EP15GaikaiStopwatchPKcS3_
+-u _ZN15AudioFileWriterD1Ev
+-u _ZN15AudioFileWriterD2Ev
+-u _ZN15AudioFileWriter10writeFrameEPKvj
+-u _ZN15AudioFileWriter4openEjjjbj
+-u _ZN15AudioFileReaderC1EPKcS1_
+-u _ZN15AudioFileReaderC2EPKcS1_
+-u _ZN15AudioFileReaderD1Ev
+-u _ZN15AudioFileReaderD2Ev
+-u _ZN15AudioFileReader9readFrameEPPvPj
+-u _ZN15AudioFileReader6rewindEv
+-u _ZN15VideoFileWriterC1EP15GaikaiStopwatchPKcS3_S3_
+-u _ZN15VideoFileWriterC2EP15GaikaiStopwatchPKcS3_S3_
+-u _ZN15VideoFileWriterD1Ev
+-u _ZN15VideoFileWriterD2Ev
+-u _ZN15VideoFileWriter14writeH264FrameEPKvj
+-u _ZN15VideoFileWriter13writeYuvFrameEPKvj
+-u _ZN15VideoFileWriter4openEjjj
+-u _ZN15VideoFileWriter9setFormatEjjj
+-u _ZN15VideoFileWriter7openYuvEv
+-u _ZN15VideoFileReaderC1EPKcS1_
+-u _ZN15VideoFileReaderC2EPKcS1_
+-u _ZN15VideoFileReaderD1Ev
+-u _ZN15VideoFileReaderD2Ev
+-u _ZN15VideoFileReader9readFrameEPPvPj
+-u _ZN15VideoFileReader6rewindEv
+-u _ZN12DebugManagerC1EP10PlayerImpl
+-u _ZN12DebugManagerC2EP10PlayerImpl
+-u _ZN12DebugManagerD1Ev
+-u _ZN12DebugManagerD2Ev
+-u _ZN12DebugManager8getFlagsEv
+-u _ZN12DebugManager11runPlaybackEv
+-u _ZN12DebugManager12stopPlaybackEv
+-u _ZN12DebugManager18resetPlaybackClockEv
+-u _ZN12DebugManager15openVideoWriterEjjj
+-u _ZN12DebugManager15openAudioWriterEjjjbj
+-u _ZN12DebugManager15writeVideoFrameERK10MediaFrame
+-u _ZN12DebugManager15writeAudioFrameERK10MediaFrame
+-u _ZN12DebugManager13writeYuvFrameEPKvj
+-u _ZN12DebugManager17dumpCategoryStatsEPK27GaikaiProfilerCategoryStats
+-u _ZN12DebugManager17dumpFrameSnapshotEPK27GaikaiProfilerFrameSnapshot
+-u _ZN12DebugManager19dumpProfilerSummaryEPK21GaikaiProfilerSummary
+-u _ZN12DebugManager14fadeOutLoadingEv
+-u _ZN12DebugManager15setCurrentFrameEi
+-u _ZN12DebugManager18configureFromFlagsEv
+-u _ZN12DebugManager18readNextVideoFrameEP17StreamVideoPacketi
+-u _ZN12DebugManager12generateToneEif
+-u _ZN12DebugManager18readNextAudioFrameEP17StreamAudioPacketi
+-u _ZN12DebugManager15videoFeedThreadEPv
+-u _ZN12DebugManager15audioFeedThreadEPv
+-u _ZN12DebugManager16waitForTimestampEf
+-u _ZN12DebugOverlayC1EP12DebugManager
+-u _ZN12DebugOverlayC2EP12DebugManager
+-u _ZN12DebugOverlayD1Ev
+-u _ZN12DebugOverlayD2Ev
+-u _ZN12DebugOverlayD0Ev
+-u _ZN12DebugOverlay6updateEv
+-u _ZN12DebugOverlay6renderEv
+-u _ZN12DebugOverlay10loadAssetsEv
+-u _ZN12DebugOverlay12unloadAssetsEv
+-u _ZN12DebugOverlay12startFadeOutEv
+-u _ZN8H264Util15findNextNalUnitEPKhS1_
+-u _ZN8H264Util18getStartCodeLengthEPKh
+-u _ZN8H264Util21isFirstSliceOfPictureEPKhS1_
+-u _ZN8H264Util18findNextAccessUnitEPKhS1_
+-u _ZN10IpcChannelC1EPKcbb
+-u _ZN10IpcChannelC2EPKcbb
+-u _ZN10IpcChannelD1Ev
+-u _ZN10IpcChannelD2Ev
+-u _ZN10IpcChannel4openEPi
+-u _ZN10IpcChannel7connectEi
+-u _ZN10IpcChannel4readERSsPi
+-u _ZN10IpcChannel7readRawEPvjPi
+-u _ZN10IpcChannel5writeEPKvjPi
+-u _ZN10IpcChannel5closeEv
+-u _ZN10IpcChannel6cancelEv
 ")
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,@${GAIKAI_KEEP_RSP}

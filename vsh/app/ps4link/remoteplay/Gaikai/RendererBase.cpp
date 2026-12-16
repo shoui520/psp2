@@ -264,6 +264,6 @@ void RendererBase::processDeleteQueue()
 			notified = true;
 		}
 		if (item != 0)
-			item->release();
+			reinterpret_cast<RenderTexture *>(item)->release();
 	}
 }
