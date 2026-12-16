@@ -87,6 +87,12 @@ struct TileDescriptorVersionDesc {
 
 } /* namespace */
 
+/* 0x81051bd4 */
+bool compareTileDescriptorBySize(const TileDescriptor &a, const TileDescriptor &b)
+{
+	return a.size < b.size;
+}
+
 /* 0x8101a424 */
 TileCollection &Tiling::collectionForTile(const TileId &tile)
 {

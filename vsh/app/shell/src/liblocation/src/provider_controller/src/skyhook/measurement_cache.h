@@ -24,6 +24,15 @@ inline __attribute__((noinline)) LRUCache<ScanData, Location, ExactScanMatcher>:
 }
 
 template <>
+inline __attribute__((noinline)) Location &
+LRUCache<ScanData, Location, ExactScanMatcher>::insertFront(const ScanData &key, const Location &value)
+{
+	const Entry entry = std::make_pair(key, value);
+	pushFront(Entry(entry));
+	return _entries.front().second;
+}
+
+template <>
 inline __attribute__((noinline)) bool &
 LRUCache<ScanData, bool, ExactScanMatcher>::insertFront(const ScanData &key, const bool &value)
 {

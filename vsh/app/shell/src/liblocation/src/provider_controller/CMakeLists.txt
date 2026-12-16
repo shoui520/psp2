@@ -30,6 +30,7 @@ psp2_module(vs0_tarpatch_vsh_shell_liblocation_provider KIND user COMPILER snc S
 	${LIBC_DIR}/dinkumtls.c
 	${LIBC_DIR}/fclose.c
 	${LIBC_DIR}/fflush.c
+	src/skyhook/gps_fix.cpp
 	src/skyhook/logger.cpp
 	src/skyhook/mac.cpp
 	src/skyhook/psp_accelerometer_adapter.cpp
@@ -195,6 +196,7 @@ set_source_files_properties(src/skyhook/md4c.c src/skyhook/rijndael-alg-fst.c sr
 	COMPILE_OPTIONS -Os
 )
 set(SKYHOOK_CXX_SRCS
+	src/skyhook/gps_fix.cpp
 	src/skyhook/logger.cpp
 	src/skyhook/mac.cpp
 	src/skyhook/psp_accelerometer_adapter.cpp
@@ -319,6 +321,11 @@ set(LIBC_CXX_SRCS
 set_source_files_properties(${LIBC_CXX_SRCS} PROPERTIES
 	INCLUDE_DIRECTORIES "$ENV{PSP2_SDK}/target/include;${LIBC_DIR}/include;${LIBC_DIR}"
 	COMPILE_OPTIONS "-Xc+=exceptions;-Xstd=cpp11"
+)
+set_source_files_properties(
+	${LIBC_DIR}/terminate.cpp
+	${LIBC_DIR}/badalloc.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xc+=exceptions;-Xstd=cpp11;-include;${CMAKE_CURRENT_SOURCE_DIR}/src/libc_sti.h"
 )
 set_source_files_properties(
 	${LIBC_DIR}/cppsemantics_static.cpp
@@ -523,4 +530,5 @@ target_link_options(vs0_tarpatch_vsh_shell_liblocation_provider PRIVATE
 	-Wl,--undefined=_ZN3WPS14TileFormatWPS34initEPNS_3SPI8FileViewERKSs
 	-Wl,--undefined=_ZTVN3WPS14TileFormatWPS2E
 	-Wl,--undefined=_ZTVN3WPS14TileFormatWPS3E
+	-Wl,--undefined=_ZN3WPS27compareTileDescriptorBySizeERKNS_14TileDescriptorES2_
 )
