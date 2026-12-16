@@ -144,6 +144,12 @@ public:
 	bool setRecvCrypt(Crypt *crypt);
 	void setEncryptEnabled(bool enabled);
 	void setGmacEnabled(bool enabled);
+	void setPlaybackFlag();
+	void setAvTimeoutMs(int ms);
+	void setVideoDumpFlag(int flag);
+	void setAudioDumpFlag(int flag);
+	void setCryptParams(int a, int b);
+	int16_t encryptLowByte(int16_t val);
 
 	void setPort(uint16_t port) { m_port = port; }
 	uint16_t getPort() const { return m_port; }
@@ -203,6 +209,10 @@ private:
 	bool m_noVideo;
 	bool m_noAudio;
 	bool m_fatalError;
+	int m_cryptParamA;
+	int m_cryptParamB;
+	int m_videoDumpFlag;
+	int m_audioDumpFlag;
 };
 
 #endif

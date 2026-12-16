@@ -1,6 +1,16 @@
 #include "H264Util.h"
 
-static inline bool isStartCode(const uint8_t *ptr, const uint8_t *end)
+bool H264Util::isStartCode3(const uint8_t *ptr)
+{
+	return ptr[0] == 0 && ptr[1] == 0 && ptr[2] == 1;
+}
+
+bool H264Util::isStartCode4(const uint8_t *ptr)
+{
+	return ptr[0] == 0 && ptr[1] == 0 && ptr[2] == 0 && ptr[3] == 1;
+}
+
+bool H264Util::isStartCode(const uint8_t *ptr, const uint8_t *end)
 {
 	int remaining = static_cast<int>(end - ptr);
 	if (remaining >= 4) {

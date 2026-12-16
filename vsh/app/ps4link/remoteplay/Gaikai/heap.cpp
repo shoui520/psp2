@@ -659,7 +659,19 @@ void operator delete(void *ptr) throw()
 		gk_free(ptr);
 }
 
+void operator delete(void *ptr, const std::nothrow_t &) throw()
+{
+	if (ptr)
+		gk_free(ptr);
+}
+
 void operator delete[](void *ptr) throw()
+{
+	if (ptr)
+		gk_free(ptr);
+}
+
+void operator delete[](void *ptr, const std::nothrow_t &) throw()
 {
 	if (ptr)
 		gk_free(ptr);

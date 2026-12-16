@@ -1,6 +1,7 @@
 #include "SenkushaClient.h"
 #include "ByteOrder.h"
 #include "GaikaiLog.h"
+#include "JsonUtil.h"
 #include "PacketCodec.h"
 #include "senkusha.pb.h"
 
@@ -838,4 +839,113 @@ void SenkushaClient::logCallback(int level, const std::string &msg)
 	default:
 		break;
 	}
+}
+
+bool SenkushaConfig::parseJson(const std::string &json)
+{
+	cJSON *root = cJSON_Parse(json.c_str());
+	if (!root) {
+		const char *err = cJSON_GetErrorPtr();
+		g_senkushaLog->info("Error parsing client config at position %u",
+			static_cast<unsigned int>(err - json.c_str()));
+		return false;
+	}
+
+	ScopedJson scoped(root);
+	cJSON *senkusha = cJSON_GetObjectItem(root, "senkusha");
+	if (senkusha) {
+		cJSON *item = cJSON_GetObjectItem(senkusha, "server");
+		if (item && item->type == cJSON_String)
+			overrideHost = item->valuestring;
+		item = cJSON_GetObjectItem(senkusha, "gc");
+		if (item && item->type == cJSON_String)
+			stunHost = item->valuestring;
+		item = cJSON_GetObjectItem(senkusha, "key");
+		if (item && item->type == cJSON_String)
+			host = item->valuestring;
+		item = cJSON_GetObjectItem(senkusha, "debug");
+		if (item && cJSON_IsBool(item))
+			useStun = cJSON_GetBool(item);
+		cJSON *ports = cJSON_GetObjectItem(senkusha, "ports");
+		if (ports) {
+			for (cJSON *p = ports->child; p != 0; p = p->next) {
+				if (p->type == cJSON_Number)
+					localPort = static_cast<uint16_t>(p->valueint);
+			}
+		}
+	}
+
+	cJSON *tests = cJSON_GetObjectItem(root, "tests");
+	if (tests) {
+		cJSON *conn = cJSON_GetObjectItem(tests, "connect");
+		if (conn) {
+			cJSON *item = cJSON_GetObjectItem(conn, "rtt_timeout_ms");
+			if (item && item->type == cJSON_Number)
+				pingTimeoutMs = static_cast<uint32_t>(item->valueint);
+			item = cJSON_GetObjectItem(conn, "rtt_iterations");
+			if (item && item->type == cJSON_Number)
+				pingCount = item->valueint;
+			item = cJSON_GetObjectItem(conn, "command_timeout_ms");
+			if (item && item->type == cJSON_Number)
+				bwTimeoutMs = static_cast<uint32_t>(item->valueint);
+			item = cJSON_GetObjectItem(conn, "socket_timeout_ms");
+			if (item && item->type == cJSON_Number)
+				bwInitBw = static_cast<uint32_t>(item->valueint);
+		}
+		cJSON *mtuObj = cJSON_GetObjectItem(tests, "mtu");
+		if (mtuObj) {
+			cJSON *item = cJSON_GetObjectItem(mtuObj, "mtu_size");
+			if (item && item->type == cJSON_Number)
+				maxMtu = static_cast<uint32_t>(item->valueint);
+			item = cJSON_GetObjectItem(mtuObj, "mtu_timeout_ms");
+			if (item && item->type == cJSON_Number)
+				initialMtu = static_cast<uint32_t>(item->valueint);
+			item = cJSON_GetObjectItem(mtuObj, "mtu_min");
+			if (item && item->type == cJSON_Number)
+				minMtu = static_cast<uint32_t>(item->valueint);
+			item = cJSON_GetObjectItem(mtuObj, "mtu_retry");
+			if (item && item->type == cJSON_Number)
+				mtuRetries = item->valueint;
+		}
+		cJSON *stream = cJSON_GetObjectItem(tests, "stream");
+		if (stream) {
+			cJSON *item = cJSON_GetObjectItem(stream, "bw_kbps");
+			if (item && item->type == cJSON_Number)
+				bwMaxKbps = item->valueint;
+			item = cJSON_GetObjectItem(stream, "bw_fps");
+			if (item && item->type == cJSON_Number)
+				bwFps = static_cast<uint32_t>(item->valueint);
+			item = cJSON_GetObjectItem(stream, "bw_duration_ms");
+			if (item && item->type == cJSON_Number)
+				bwMainDurationMs = static_cast<uint32_t>(item->valueint);
+			item = cJSON_GetObjectItem(stream, "bw_loss_delta");
+			if (item && item->type == cJSON_Number)
+				bwLossStep = static_cast<float>(item->valuedouble);
+			item = cJSON_GetObjectItem(stream, "bw_multiplier");
+			if (item && item->type == cJSON_Number)
+				bwScaleFactor = static_cast<float>(item->valuedouble);
+			item = cJSON_GetObjectItem(stream, "bw_max_loss");
+			if (item && item->type == cJSON_Number)
+				bwMaxAvgLoss = static_cast<float>(item->valuedouble);
+			item = cJSON_GetObjectItem(stream, "bw_loss_window");
+			if (item && item->type == cJSON_Number)
+				bwLossWindow = static_cast<uint32_t>(item->valueint);
+			item = cJSON_GetObjectItem(stream, "bw_loss_thresh");
+			if (item && item->type == cJSON_Number)
+				bwTotalLossThreshold = static_cast<float>(item->valuedouble);
+			item = cJSON_GetObjectItem(stream, "bw_first_kbps");
+			if (item && item->type == cJSON_Number)
+				bwMinKbps = item->valueint;
+			item = cJSON_GetObjectItem(stream, "bw_first_duration_ms");
+			if (item && item->type == cJSON_Number)
+				bwPrelimDurationMs = static_cast<uint32_t>(item->valueint);
+			item = cJSON_GetObjectItem(stream, "bw_min_drop_kbps");
+			if (item && item->type == cJSON_Number)
+				bwStepKbps = item->valueint;
+			item = cJSON_GetObjectItem(stream, "bw_delay_ms");
+			if (item && item->type == cJSON_Number)
+				bwRetryDelayMs = static_cast<uint32_t>(item->valueint);
+		}
+	}
+	return true;
 }

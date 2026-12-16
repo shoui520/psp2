@@ -35,5 +35,6 @@ cJSON *cJSON_DuplicateItem(cJSON *item);
 std::string cJSON_ToString(cJSON *item, bool formatted);
 void cJSON_LinkSiblings(cJSON *prev, cJSON *next);
 void cJSON_MergeObjects(cJSON *dst, cJSON *src, bool overwrite);
+cJSON *cJSON_AppendChildren(cJSON *dst, cJSON *src);
 
 #endif

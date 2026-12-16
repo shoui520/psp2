@@ -5,6 +5,15 @@
 
 static GaikaiLog g_senkushaConfigLogger("SenkushaClientConfigLogger", 3, false);
 
+StreamClient::StreamClient()
+{
+	logOverlayEnabled = false;
+	client = 0;
+	logOverlayLevel = 0;
+	logOverlayLocation = 0;
+	active = true;
+}
+
 StreamClient *gk_client_create(const std::string &appName, const std::string &localIp)
 {
 	StreamClient *sc = new StreamClient();
@@ -151,6 +160,13 @@ void gk_client_send_log_overlay(StreamClient *sc, bool enable, int level, uint8_
 {
 	if (sc && sc->client)
 		sc->client->sendLogOverlayDebug(enable, level, location);
+}
+
+void gk_client_toggle_log_overlay(StreamClient *sc)
+{
+	sc->logOverlayEnabled = !sc->logOverlayEnabled;
+	sc->client->sendLogOverlayDebug(sc->logOverlayEnabled, sc->logOverlayLevel,
+		static_cast<uint8_t>(sc->logOverlayLocation));
 }
 
 void gk_client_send_bitrate_debug(StreamClient *sc, bool enable, float bitrate)

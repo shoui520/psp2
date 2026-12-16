@@ -15,6 +15,8 @@ public:
 
 	void reset();
 	double elapsed();
+	double lap();
+	double elapsedSinceLast() const;
 	bool isExpired() const;
 	static uint64_t getSystemTimeUs();
 	static double convertTicks(uint64_t ticks, int unit);

@@ -1042,3 +1042,46 @@ void TakionNetConnection::onAudioGmacErrorCallback(void *userData, uint32_t mism
 	if (self != 0 && self->m_listener != 0)
 		self->m_listener->resetPlayback();
 }
+
+void TakionNetConnection::setPlaybackFlag()
+{
+	m_isPlayback = true;
+}
+
+void TakionNetConnection::setAvTimeoutMs(int ms)
+{
+	m_avTimeoutMs = static_cast<uint32_t>(ms);
+}
+
+void TakionNetConnection::setVideoDumpFlag(int flag)
+{
+	m_videoDumpFlag = flag;
+}
+
+void TakionNetConnection::setAudioDumpFlag(int flag)
+{
+	m_audioDumpFlag = flag;
+}
+
+void TakionNetConnection::setCryptParams(int a, int b)
+{
+	m_cryptParamA = a;
+	m_cryptParamB = b;
+}
+
+int16_t TakionNetConnection::encryptLowByte(int16_t val)
+{
+	uint8_t srcBytes[2];
+	uint8_t dstBytes[2] = { 0, 0 };
+	memcpy(srcBytes, &val, sizeof(srcBytes));
+	int offset = m_isBigEndian ? 1 : 0;
+	if (m_cipher.encrypt(&srcBytes[offset], 1, &dstBytes[offset])) {
+		int16_t dstVal = 0;
+		memcpy(&dstVal, dstBytes, sizeof(dstVal));
+		s_netLog->trace("EncryptLowByte val %x : %x", val, dstVal);
+		return dstVal;
+	}
+	int16_t dstVal = 0;
+	memcpy(&dstVal, dstBytes, sizeof(dstVal));
+	return dstVal;
+}

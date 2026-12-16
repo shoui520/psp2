@@ -12,7 +12,7 @@
 #include <string>
 #include <string.h>
 
-static unsigned char enabledFlags;
+unsigned char enabledFlags;
 
 /* The four entry points share an empty implementation in the Vita player. */
 static void PlayerHook(PlayerImpl *)

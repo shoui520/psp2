@@ -94,7 +94,7 @@ static std::string buildSimulationEventJson(uint32_t eventCode, const std::strin
 	return cJSON_ToString(root, false);
 }
 
-static std::string buildStreamTestTimeJson()
+__attribute__((noinline)) std::string buildStreamTestTimeJson()
 {
 	cJSON *root = cJSON_CreateObject();
 	ScopedJson scoped(root);

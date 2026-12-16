@@ -41,6 +41,8 @@ struct SenkushaConfig {
 	int bwStepKbps;
 	uint32_t bwRetryDelayMs;
 	bool useMux;
+
+	bool parseJson(const std::string &json);
 };
 
 class SenkushaClient {

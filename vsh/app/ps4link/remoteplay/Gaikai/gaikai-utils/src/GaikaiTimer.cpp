@@ -32,6 +32,20 @@ double GaikaiTimer::elapsed()
 	return (double)(now - m_startTime) / m_divisor;
 }
 
+double GaikaiTimer::lap()
+{
+	SceUInt64 now = sceKernelGetProcessTimeWide();
+	double diff = (double)(now - m_lastTime) / m_divisor;
+	m_lastTime = now;
+	return diff;
+}
+
+double GaikaiTimer::elapsedSinceLast() const
+{
+	SceUInt64 now = sceKernelGetProcessTimeWide();
+	return (double)(now - m_lastTime) / m_divisor;
+}
+
 uint64_t GaikaiTimer::getSystemTimeUs()
 {
 	return sceKernelGetProcessTimeWide();

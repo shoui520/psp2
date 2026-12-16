@@ -439,6 +439,7 @@ set_source_files_properties(
 )
 set_source_files_properties(
 	"${GAIKAI_OPENSSL_DIR}/crypto/conf/conf_api.c"
+	"${GAIKAI_OPENSSL_DIR}/crypto/conf/conf_mod.c"
 	"${GAIKAI_OPENSSL_DIR}/crypto/x509/x509_vfy.c"
 	PROPERTIES
 	COMPILE_OPTIONS "-O3;-include;${GAIKAI_OPENSSL_CONFIG_DIR}/openssl_no_getenv.h"

@@ -313,3 +313,16 @@ void GaikaiThread::setName(const std::string &name)
 {
 	m_name = name;
 }
+
+void gk_invoke_thread_callbacks(void (**callbacks)(void *), int count, void *arg)
+{
+	int invoked = 0;
+	for (int i = 0; i < 32; ++i) {
+		if (count <= invoked)
+			break;
+		if (callbacks[i] != NULL) {
+			callbacks[i](arg);
+			++invoked;
+		}
+	}
+}

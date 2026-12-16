@@ -120,6 +120,7 @@ public:
 	bool sendAudioCaptureMsg(bool enable);
 	void notifyStreamResumed();
 	void startPerfMonitor(SystemInfoInterface *sysInfo);
+	void sendPerfMonitorStart();
 	void sendCorruptFrameRange(uint32_t startFrame, uint32_t endFrame);
 	void checkCorruptFrame(bool isVideo);
 

@@ -7,6 +7,8 @@
 #include <string>
 
 struct StreamClient {
+	StreamClient();
+
 	GaikaiClient *client;
 	bool logOverlayEnabled;
 	int logOverlayLevel;
@@ -38,6 +40,7 @@ bool gk_client_run(StreamClient *sc);
 void gk_client_stop(StreamClient *sc, const std::string &reason);
 void gk_client_set_fps_high(StreamClient *sc, bool highFps);
 void gk_client_send_log_overlay(StreamClient *sc, bool enable, int level, uint8_t location);
+void gk_client_toggle_log_overlay(StreamClient *sc);
 void gk_client_send_bitrate_debug(StreamClient *sc, bool enable, float bitrate);
 void gk_client_send_xmb(StreamClient *sc, int cmd);
 void gk_client_send_playback_mode(StreamClient *sc, int mode);

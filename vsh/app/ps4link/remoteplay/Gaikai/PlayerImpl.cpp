@@ -703,3 +703,9 @@ void PlayerImpl::initClient(const std::string &appName, const std::string &local
 	m_videoPumpThread = new WorkerThread("VideoPump Thread", 5, 0, videoPumpThreadProc, this, false, 0x8000);
 	std::memset(m_spsPpsBuf, 0, sizeof(m_spsPpsBuf));
 }
+
+bool gaikaiIsDebugFlagDisabled(uint8_t bit)
+{
+	extern unsigned char enabledFlags;
+	return (enabledFlags & (1u << bit)) == 0;
+}

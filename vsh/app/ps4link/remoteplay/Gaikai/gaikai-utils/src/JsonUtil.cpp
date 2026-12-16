@@ -134,3 +134,26 @@ void cJSON_MergeObjects(cJSON *dst, cJSON *src, bool overwrite)
 		}
 	}
 }
+
+cJSON *cJSON_AppendChildren(cJSON *dst, cJSON *src)
+{
+	if (dst && src) {
+		cJSON *tail = dst->child;
+		cJSON *srcChild = src->child;
+		if (tail) {
+			while (tail->next)
+				tail = tail->next;
+		}
+		if (srcChild) {
+			if (dst->child) {
+				tail->next = srcChild;
+				srcChild->prev = tail;
+			} else {
+				dst->child = srcChild;
+			}
+			src->child = 0;
+			return 0;
+		}
+	}
+	return dst;
+}

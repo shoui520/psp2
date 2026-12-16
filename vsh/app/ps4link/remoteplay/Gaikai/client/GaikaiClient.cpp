@@ -788,14 +788,19 @@ void GaikaiClient::notifyStreamResumed()
 	sendEventJson(m_listener, 0x00160039u, 0);
 }
 
-void GaikaiClient::startPerfMonitor(SystemInfoInterface *sysInfo)
+void GaikaiClient::sendPerfMonitorStart()
 {
-	m_systemInfo = sysInfo;
 	g_clientLogger->info("Performance monitor begins");
 	cJSON *obj = cJSON_CreateObject();
 	if (m_systemInfo)
 		m_systemInfo->toJson(obj);
 	sendEventJson(m_listener, 0x00160041u, obj);
+}
+
+void GaikaiClient::startPerfMonitor(SystemInfoInterface *sysInfo)
+{
+	m_systemInfo = sysInfo;
+	sendPerfMonitorStart();
 	m_perfSampleTimer.reset();
 }
 
