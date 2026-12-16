@@ -415,12 +415,197 @@ def object_split_text(data):
 	return bytes(out)
 
 
+def object_split_data(data):
+	"""Put each named object in `.rodata` / `.data` in its own section when safe so GNU ld
+	`--gc-sections` drops unreferenced function-pointer tables just like Sony's `psp2ld --strip-unused`.
+
+	Only splits a `.rodata` or `.data` section when:
+	- it has relocations (tables referencing code/data) and is not SHF_MERGE/SHF_STRINGS or COMDAT,
+	- every symbol in it (other than STT_SECTION and `$d`/`$a`/`$t` mapping symbols) is a
+	  non-overlapping STT_OBJECT starting at offset 0 with >= 2 distinct object starts,
+	- no relocation in any section references its STT_SECTION symbol or indexes across objects.
+	"""
+	for sec_name in ('.rodata', '.data'):
+		sections = Sections(data)
+		if struct.unpack_from('<HH', data, 16) != (1, 40):
+			return data
+		sec = sections.get(sec_name)
+		if sec is None or sec['size'] == 0 or sec['type'] != 1 or (sec['flags'] & 0x30):
+			continue
+		si = sec['index']
+		sec_rela = next((h for h in sections.headers if h['type'] == 4 and h['info'] == si), None)
+		if sec_rela is None or sec_rela['size'] == 0:
+			continue
+		in_group = False
+		for h in sections.headers:
+			if h['type'] == 17 and si in struct.unpack_from(f'<{h["size"] // 4}I', data, h['offset'])[1:]:
+				in_group = True
+				break
+		if in_group:
+			continue
+		symh = next((h for h in sections.headers if h['type'] == 2), None)
+		if symh is None:
+			continue
+		strh = sections.headers[symh['link']]
+		syms = [list(struct.unpack_from('<IIIBBH', data, o))
+			for o in range(symh['offset'], symh['offset'] + symh['size'], 16)]
+
+		objs = {}
+		unsafe = False
+		for sym in syms:
+			if sym[5] != si:
+				continue
+			stype = sym[3] & 0xf
+			sname = sections._str(strh, sym[0])
+			if stype == 3:  # STT_SECTION
+				continue
+			if stype == 0 and sname[:2] in ('$d', '$t', '$a'):
+				continue
+			if stype != 1 or not sname:
+				unsafe = True
+				break
+			start = sym[1]
+			if start not in objs or (sym[3] >> 4 == 1 and objs[start][1] != 1):
+				objs[start] = (sname, sym[3] >> 4, sym[2])
+		if unsafe:
+			continue
+		starts = sorted(objs)
+		if len(starts) < 2 or starts[0] != 0:
+			continue
+		ends = starts[1:] + [sec['size']]
+		# Verify no object extends past the next object's start
+		for k, (st, en) in enumerate(zip(starts, ends)):
+			if objs[st][2] > en - st:
+				unsafe = True
+				break
+		if unsafe:
+			continue
+
+		import bisect
+		def piece(offset):
+			return bisect.bisect_right(starts, offset) - 1
+
+		def relas(h):
+			return [list(r) for r in struct.iter_unpack('<IIi', sections.content(h))]
+
+		sec_syms = {i for i, sym in enumerate(syms) if (sym[3] & 0xf) == 3 and sym[5] == si}
+		for h in sections.headers:
+			if h['type'] != 4:
+				continue
+			for r_off, r_info, r_add in relas(h):
+				sidx = r_info >> 8
+				if sidx in sec_syms:
+					unsafe = True
+					break
+				if sidx < len(syms) and syms[sidx][5] == si:
+					base = syms[sidx][1]
+					k = piece(base)
+					target = base + r_add
+					if target < starts[k] or target > ends[k]:
+						unsafe = True
+						break
+			if unsafe:
+				break
+		if unsafe:
+			continue
+
+		raw_sec = sections.content(sec)
+		sec_records = relas(sec_rela)
+		out_sections, index_of, pieces_of = [], {}, {}
+		def add(h, content, name=None, **changes):
+			entry = dict(h, name=name or h['name'], content=content, **changes)
+			out_sections.append(entry)
+			return len(out_sections) - 1
+
+		for h in sections.headers:
+			i = h['index']
+			if i == si:
+				pieces_of[i] = []
+				for k, (st, en) in enumerate(zip(starts, ends)):
+					align = sec['addralign'] or 1
+					while align > 1 and st % align:
+						align //= 2
+					pieces_of[i].append(add(h, raw_sec[st:en], f'{sec_name}.{objs[st][0]}',
+								size=en - st, addralign=align))
+			elif i == sec_rela['index']:
+				pieces_of[i] = []
+				for k, (st, en) in enumerate(zip(starts, ends)):
+					recs = [(r[0] - st, r[1], r[2]) for r in sec_records if piece(r[0]) == k]
+					blob = b''.join(struct.pack('<IIi', *r) for r in recs)
+					pieces_of[i].append(add(h, blob, f'.rela{sec_name}.{objs[st][0]}',
+								size=len(blob), piece=k))
+			else:
+				index_of[i] = add(h, sections.content(h) if h['type'] != 8 else b'')
+
+		def remap(i):
+			if i == 0 or i >= 0xff00:
+				return i
+			if i in pieces_of:
+				return pieces_of[i][0]
+			return index_of[i]
+
+		for sym in syms:
+			if sym[5] == si:
+				if (sym[3] & 0xf) == 3:
+					sym[5] = pieces_of[si][0]
+				else:
+					k = piece(sym[1])
+					sym[1] -= starts[k]
+					sym[5] = pieces_of[si][k]
+			else:
+				sym[5] = remap(sym[5])
+		out_sections[index_of[symh['index']]]['content'] = b''.join(struct.pack('<IIIBBH', *s) for s in syms)
+
+		for h in out_sections:
+			old = h['index']
+			if old == si:
+				pass
+			elif old == sec_rela['index']:
+				h['link'], h['info'] = remap(h['link']), pieces_of[si][h['piece']]
+			else:
+				if h['link']:
+					h['link'] = remap(h['link'])
+				if h['type'] in (4, 9) or h['flags'] & 0x40:
+					h['info'] = remap(h['info'])
+				if h['type'] == 17:
+					words = struct.unpack_from(f'<{h["size"] // 4}I', h['content'])
+					h['content'] = struct.pack(f'<{len(words)}I', words[0], *map(remap, words[1:]))
+
+		shstr = bytearray(b'\0')
+		for h in out_sections:
+			h['name_offset'] = len(shstr) if h['name'] else 0
+			if h['name']:
+				shstr += h['name'].encode() + b'\0'
+		shstrndx = index_of[struct.unpack_from('<H', data, 50)[0]]
+		out_sections[shstrndx]['content'] = bytes(shstr)
+		out = bytearray(data[:52])
+		for h in out_sections:
+			if h['type'] == 8 or h['index'] == 0:
+				h['offset'] = 0 if h['index'] == 0 else len(out)
+				continue
+			align = max(h['addralign'], 1)
+			out += bytes(-len(out) % align)
+			h['offset'] = len(out)
+			h['size'] = len(h['content'])
+			out += h['content']
+		out += bytes(-len(out) % 4)
+		shoff = len(out)
+		for h in out_sections:
+			out += struct.pack('<10I', h['name_offset'], h['type'], h['flags'], h['addr'], h['offset'],
+					   h['size'], h['link'], h['info'], h['addralign'], h['entsize'])
+		struct.pack_into('<I', out, 32, shoff)
+		struct.pack_into('<HH', out, 48, len(out_sections), shstrndx)
+		data = bytes(out)
+	return data
+
+
 def object_for_ld(data, split=False):
 	"""An SNC object as GNU ld links it: REL relocations, weak COMDAT definitions; with
-	`split`, a section per function (object_split_text) for a module that links with
-	--gc-sections as Sony's did with --strip-unused."""
+	`split`, a section per function (object_split_text) and per data table (object_split_data)
+	for a module that links with --gc-sections as Sony's did with --strip-unused."""
 	if split and any(h['type'] == 4 for h in Sections(data).headers):
 		data = object_split_text(data)
+		data = object_split_data(data)
 	if any(h['type'] == 4 for h in Sections(data).headers):
 		data = object_rela_to_rel(data)
 	if any(h['type'] == 17 for h in Sections(data).headers):

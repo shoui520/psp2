@@ -7,7 +7,7 @@
 
 ## Kept vs omitted
 
-- Kept unmodified upstream: `pixman/` common and ARM/NEON `.c`, `.h`, `.S` sources, `COPYING`, `README`, `AUTHORS`.
+- Kept unmodified upstream: `pixman/` common, ARM/NEON, and arch dispatch stubs (`pixman-x86.c`, `pixman-ppc.c`, `pixman-mips.c`) `.c`, `.h`, `.S` sources, `COPYING`, `README`, `AUTHORS`.
 - Omitted: non-ARM SIMD backends (`mmx`, `sse2`, `vmx`, `mips`, `loongson`, `iwmmxt`), `demos/`, `test/`, autotools scripts.
 
 ## Consumer

@@ -7,7 +7,7 @@
 
 ## Kept vs omitted
 
-- Kept unmodified upstream: `source/common/` and `source/i18n/` `.c`, `.cpp`, `.h` sources, `license.html`, `readme.html`.
+- Kept unmodified upstream: `source/common/`, `source/i18n/`, and `source/stubdata/stubdata.c` `.c`, `.cpp`, `.h` sources, `license.html`, `readme.html`.
 - Omitted: `source/data/`, `source/test/`, `source/tools/`, `source/samples/`, `source/layout/`, `source/layoutex/`, `source/io/`, `source/extra/`, packaging and build scripts.
 
 ## Consumer

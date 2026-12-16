@@ -4,9 +4,9 @@ ScePsp2Compat:
     major: 1
     minor: 1
   main:
-    start: module_start
-    stop: module_stop
-    exit: module_exit
+    start: __module_start__
+    stop: __module_stop__
+    exit: __module_exit__
   libraries:
     ScePsp2Compat:
       syscall: false
@@ -17,7 +17,7 @@ ScePsp2Compat:
         - _ZN4Manx6CookieD2Ev: 0x003D9E18
         - jpeg_consume_input: 0x005F540E
         - gp_trace: 0x00650214
-        - ScePsp2Compat_006C210E: 0x006C210E
+        - _ZN4Manx11RunLoopImplC1Ev: 0x006C210E
         - png_set_write_status_fn: 0x0081D641
         - png_write_tEXt: 0x010BC6F1
         - usearch_open: 0x011B3CF6
@@ -27,43 +27,43 @@ ScePsp2Compat:
         - pthread_mutexattr_destroy: 0x01878533
         - sk_value: 0x0194842F
         - cairo_fill_extents: 0x02299056
-        - ScePsp2Compat_025D3B8E: 0x025D3B8E
+        - _ZN4Manx13GlobalStorage4initEv: 0x025D3B8E
         - ScePsp2Compat_027D35CC: 0x027D35CC
-        - ScePsp2Compat_02CD5E3D: 0x02CD5E3D
+        - _ZN4Manx18NetworkProfileImpl15updateProxyInfoEv: 0x02CD5E3D
         - _ZN4Manx11WebSecurity9userAgentEv: 0x02DAD3C0
-        - ScePsp2Compat_02E50D8B: 0x02E50D8B
+        - _ZN4Manx13WorkQueueImplD1Ev: 0x02E50D8B
         - png_destroy_write_struct: 0x02F1F3C9
         - cairo_matrix_invert: 0x02F4430D
-        - ScePsp2Compat_033E1D67: 0x033E1D67
+        - _ZN4Manx19Curl_cookie_cleanupEP10CookieInfo: 0x033E1D67
         - cairo_set_scaled_font: 0x034329CD
         - uset_open: 0x039716BA
         - xmlParseContent: 0x03FE1902
         - ucnv_cbFromUWriteUChars: 0x04649CE4
         - pthread_exit: 0x046C84C1
-        - ScePsp2Compat_04B24484: 0x04B24484
-        - ScePsp2Compat_04C66511: 0x04C66511
-        - ScePsp2Compat_04E9D29E: 0x04E9D29E
+        - _ZN4Manx13WorkQueueImplC2EPKc: 0x04B24484
+        - _ZN4Manx21ResourceRequestLogger14LogFileManager11makeRootDirEi: 0x04C66511
+        - _ZN4Manx13WorkQueueImpl4quitEv: 0x04E9D29E
         - ScePsp2Compat_sqlite3_bind_blob: 0x0509674F
-        - ScePsp2Compat_054A6993: 0x054A6993
+        - _ZN4Manx9atomicAddEPVii: 0x054A6993
         - _ZN4Manx11WebSecurity4initEv: 0x055F3B6D
-        - ScePsp2Compat_0640AE51: 0x0640AE51
+        - _ZN4Manx6System24setDefaultThreadPriorityEi: 0x0640AE51
         - cairo_scaled_font_text_to_glyphs: 0x06FC34CB
         - ubrk_close: 0x07080A0A
-        - ScePsp2Compat_07AF9CAB: 0x07AF9CAB
+        - _ZN4Manx23keyIdentifierForKeyCodeEi: 0x07AF9CAB
         - png_write_IEND: 0x07EA7812
         - ScePsp2Compat_sqlite3_total_changes: 0x0833BFAF
         - png_read_png: 0x08404AA7
         - xmlUCSIsEnclosedCJKLettersandMonths: 0x0857E6E3
         - cairo_surface_status: 0x08BB7554
         - cairo_get_line_width: 0x08D53EF5
-        - ScePsp2Compat_09893C9F: 0x09893C9F
+        - _ZN4Manx13KeyboardEventC1ENS0_4TypeEPKcibbbbb: 0x09893C9F
         - _ZN4Manx10FontStream6createEv: 0x0A221CBB
         - ScePsp2Compat_0A76A379: 0x0A76A379
         - png_write_chunk_end: 0x0A9F9AAF
         - unum_open: 0x0AB7B73A
         - pthread_mutex_lock: 0x0AD3644A
         - _ZN4Manx12SharedMemory8allocateEjPi: 0x0B5BF919
-        - ScePsp2Compat_0BD192F1: 0x0BD192F1
+        - _ZN4Manx14NetworkProfile3getENS_14SettingOptTypeEPcj: 0x0BD192F1
         - _ZN4Manx14NetworkProfile19setIFilterHTTPProxyEbPKcjiS2_jS2_j: 0x0BFD4FC9
         - pixman_image_unref: 0x0C1C18A2
         - pthread_rwlock_init: 0x0C1CEF2E
@@ -74,12 +74,12 @@ ScePsp2Compat:
         - cairo_font_face_reference: 0x0D0F175C
         - cairo_surface_destroy: 0x0D477D05
         - CRYPTO_num_locks: 0x0D5FA0C5
-        - ScePsp2Compat_0D6EB88A: 0x0D6EB88A
+        - _ZN4Manx13FileLogWriterC1Ei: 0x0D6EB88A
         - ubrk_preceding: 0x0D7E412A
         - ScePsp2Compat_sqlite3_column_name16: 0x0DCB3961
-        - ScePsp2Compat_0DEB3071: 0x0DEB3071
+        - _ZN4Manx14NetworkProfile3setENS_14SettingOptTypeEl: 0x0DEB3071
         - uset_containsRange: 0x0E29EAC5
-        - ScePsp2Compat_0E508FE3: 0x0E508FE3
+        - _ZN4Manx13WorkQueueImpl5Timer4fireEv: 0x0E508FE3
         - _ZN4Manx14NetworkProfile16setCookieEnabledEb: 0x0E94C27E
         - cairo_get_miter_limit: 0x0ED325A3
         - ubrk_isBoundary: 0x0F333922
@@ -88,34 +88,34 @@ ScePsp2Compat:
         - _ZN4Manx9X509chain5getAtEi: 0x101DD872
         - pthread_rwlock_unlock: 0x1031AFF1
         - cairo_copy_path_flat: 0x10569C8E
-        - ScePsp2Compat_1070905D: 0x1070905D
+        - _ZN4Manx22NetworkProfileImplBase7destroyEv: 0x1070905D
         - ScePsp2Compat_FT_Open_Face: 0x108D99E5
         - cairo_push_group_with_content: 0x10BCBBBE
         - sk_num: 0x10D0A4FD
         - freescrachpadpath: 0x11B9D0D0
-        - ScePsp2Compat_11D3C062: 0x11D3C062
-        - ScePsp2Compat_11EA8217: 0x11EA8217
+        - _ZN4Manx12TimerManager14startRepeatingEyPNS0_5TimerEd: 0x11D3C062
+        - _ZN4Manx21ResourceRequestLogger14LogFileManagerD2Ev: 0x11EA8217
         - _ZN4Manx4Pipe5closeEi: 0x12051304
-        - ScePsp2Compat_1210E472: 0x1210E472
+        - _ZN4Manx13KeyboardEventC2ENS0_4TypeEPKcibbbbb: 0x1210E472
         - unorm_normalize: 0x12127B4A
         - cairo_set_line_cap: 0x1263AFD9
         - png_process_data_pause: 0x129C849E
         - cairo_get_operator: 0x12AE5944
-        - ScePsp2Compat_12EBC6CE: 0x12EBC6CE
+        - _ZN4Manx21ResourceRequestLogger14LogFileManagerC2Ev: 0x12EBC6CE
         - png_create_write_struct: 0x12EF309E
         - png_write_IDAT: 0x12F18E8E
-        - ScePsp2Compat_13554759: 0x13554759
-        - ScePsp2Compat_135A4618: 0x135A4618
+        - _ZN4Manx13WorkQueueImpl10workThreadEPv: 0x13554759
+        - _ZN4Manx11WebSecurity21setWebSecurityEnabledEb: 0x135A4618
         - uset_containsString: 0x13DF424E
-        - ScePsp2Compat_140FF98A: 0x140FF98A
+        - _ZN4Manx22NetworkProfileImplBaseC1Ev: 0x140FF98A
         - ScePsp2Compat_FT_Select_Charmap: 0x142462C6
         - _ZNK3icu9VTimeZone19writeZonePropsByDOMERNS_9VTZWriterEaRKNS_13UnicodeStringEiiiiddR10UErrorCode: 0x142903ED
         - _ZN4Manx14NetworkProfile10initializeEv: 0x14492354
         - ucol_getStrength: 0x14856AA0
-        - ScePsp2Compat_14879418: 0x14879418
+        - _ZN4Manx11RunLoopImplC2Ev: 0x14879418
         - cairo_fill_preserve: 0x149E9881
         - _ZN4Manx6Locale11getLanguageEv: 0x14DF3842
-        - ScePsp2Compat_150E7FEA: 0x150E7FEA
+        - _ZN4Manx11RunLoopImpl5TimerC1EPS0_PNS_7RunLoop8FunctionE: 0x150E7FEA
         - ScePsp2Compat_FT_MulFix: 0x15E54666
         - u_strToLower: 0x15F203C6
         - cairo_rectangle_list_destroy: 0x15F2743D
@@ -123,37 +123,37 @@ ScePsp2Compat:
         - u_isprint: 0x175C1064
         - png_write_flush: 0x17C33566
         - png_write_hIST: 0x17DD2E20
-        - ScePsp2Compat_18204301: 0x18204301
-        - ScePsp2Compat_18F67E7B: 0x18F67E7B
+        - _ZN4Manx21ResourceRequestLogger16setRequestHeaderEPKvPKcj: 0x18204301
+        - _ZN4Manx12TimerManager9stopTimerEPNS0_5TimerE: 0x18F67E7B
         - usearch_close: 0x19660E00
         - cairo_rectangle: 0x1994F354
         - png_set_expand: 0x19A1E8A8
-        - ScePsp2Compat_19BB6051: 0x19BB6051
-        - ScePsp2Compat_19DAB12F: 0x19DAB12F
+        - _ZN4Manx21ResourceRequestLogger20appendResponseHeaderEPKvPKcj: 0x19BB6051
+        - _ZN4Manx21ResourceRequestLogger15closeAllEntriesEv: 0x19DAB12F
         - unorm_quickCheck: 0x19F7FCD9
         - jpeg_start_output: 0x1A9112C6
         - png_access_version_number: 0x1A984964
         - pthread_rwlock_destroy: 0x1AC7666C
         - cairo_region_num_rectangles: 0x1ADDD0FE
         - ScePsp2Compat_sqlite3_set_authorizer: 0x1AE1928A
-        - ScePsp2Compat_1B2881F8: 0x1B2881F8
+        - _ZN4Manx22NetworkProfileImplBaseD0Ev: 0x1B2881F8
         - ScePsp2Compat_FT_RoundFix: 0x1B6AB849
         - cairo_device_to_user: 0x1BE7DA56
         - _ZNK3icu11PluralRules6selectEi: 0x1C459C80
-        - ScePsp2Compat_1C8B4026: 0x1C8B4026
+        - _ZN4Manx13WorkQueueImpl4initEv: 0x1C8B4026
         - unum_close: 0x1CDFA918
         - _ZN4Manx9X509chainC1EPv: 0x1D9C9ECF
-        - ScePsp2Compat_1DB61EE9: 0x1DB61EE9
+        - _ZN4Manx13KeyboardEventC2ENS0_4TypeENS0_9InputTypeEPKciibbbbb: 0x1DB61EE9
         - pthread_self: 0x1DB7E7CD
-        - ScePsp2Compat_1DF38764: 0x1DF38764
+        - _ZN4Manx14NetworkProfile3getENS_14SettingOptTypeEPPvPi: 0x1DF38764
         - deflateInit2_: 0x1E106A0E
         - ucsdet_open: 0x1E228E65
-        - ScePsp2Compat_1E31BC4B: 0x1E31BC4B
-        - ScePsp2Compat_1E52281B: 0x1E52281B
-        - ScePsp2Compat_1E9FF538: 0x1E9FF538
+        - _ZN4Manx11RunLoopImpl5Timer4stopEv: 0x1E31BC4B
+        - _ZN4Manx15MediaPlayerPsp211naturalSizeERiS1_: 0x1E52281B
+        - _ZN4Manx13WorkQueueImplD0Ev: 0x1E9FF538
         - png_read_filter_row: 0x1EA49CA4
         - cairo_matrix_init_scale: 0x1EB63767
-        - ScePsp2Compat_1F028827: 0x1F028827
+        - _ZN4Manx11StoragePath15userStoragePathEPKc: 0x1F028827
         - cairo_glyph_path: 0x1F492671
         - cairo_matrix_init_translate: 0x1F8A836D
         - _ZN4Manx14NetworkProfile9ipAddressEb: 0x1FCCE6B6
@@ -161,11 +161,11 @@ ScePsp2Compat:
         - _ZN4Manx11WebSecurity10convertURLEbPKcPciPiRb: 0x201981A4
         - cairo_pop_group_to_source: 0x20365AB7
         - _ZN4Manx12TimerManagerD2Ev: 0x207ECFD6
-        - ScePsp2Compat_210B7D23: 0x210B7D23
+        - _ZN4Manx9X509chain10numOfChainEv: 0x210B7D23
         - cairo_paint: 0x2128D795
         - _ZN4Manx5MutexC2Ev: 0x212C86AA
         - png_write_PLTE: 0x213C1BFE
-        - ScePsp2Compat_214251B8: 0x214251B8
+        - _ZN4Manx9X509chain10appendListEPNS_8X509cinfE: 0x214251B8
         - png_read_start_row: 0x21B5F5E5
         - cairo_pattern_set_matrix: 0x21D92C23
         - png_do_read_swap_alpha: 0x220FA2F0
@@ -176,7 +176,7 @@ ScePsp2Compat:
         - cairo_stroke_preserve: 0x249B148F
         - ScePsp2Compat_24A4D0BD: 0x24A4D0BD
         - _ZN4Manx11StoragePath11sqlDatabaseEv: 0x24AC7506
-        - ScePsp2Compat_25013C1F: 0x25013C1F
+        - _ZN4Manx20ResourceRequestEntry16setRequestHeaderEPKcj: 0x25013C1F
         - cairo_region_is_empty: 0x252E18C9
         - uset_containsAll: 0x253AE770
         - png_process_data: 0x2550A6F8
@@ -185,31 +185,31 @@ ScePsp2Compat:
         - xmlSAX2EntityDecl: 0x266806D9
         - pthread_key_create: 0x266EBD4C
         - curl_share_cleanup: 0x26AA8E8B
-        - ScePsp2Compat_26F1BCC0: 0x26F1BCC0
+        - _ZN4Manx13WorkQueueImpl26registerSocketEventHandlerEiPNS_9WorkQueue8FunctionE: 0x26F1BCC0
         - _ZN4Manx11getFontDataEPKcPPvPj: 0x273F09FF
         - cairo_image_surface_get_format: 0x27CB3356
         - _ZN4Manx6CookieC1Ev: 0x281B7081
         - xmlSAX2StartDocument: 0x2862EF02
-        - ScePsp2Compat_2866EF20: 0x2866EF20
+        - _ZN4Manx11RunLoopImplD2Ev: 0x2866EF20
         - png_read_finish_row: 0x2918898E
         - png_get_iCCP: 0x292E7C60
         - pthread_attr_init: 0x293D1E2E
         - SSL_get_SSL_CTX: 0x29B2E2F1
-        - ScePsp2Compat_2A83B5D1: 0x2A83B5D1
-        - ScePsp2Compat_2AD215DC: 0x2AD215DC
+        - _ZN4Manx21ResourceRequestLogger8getEntryEPKv: 0x2A83B5D1
+        - _ZN4Manx21ResourceRequestLogger10flushEntryEPNS_20ResourceRequestEntryE: 0x2AD215DC
         - u_strFoldCase: 0x2B38EA4C
         - jpeg_read_header: 0x2B55C020
         - sendto: 0x2B56CECD
         - cairo_move_to: 0x2BA40CBF
         - png_read_chunk_header: 0x2BB6A0C6
-        - ScePsp2Compat_2D126748: 0x2D126748
+        - _ZN4Manx22NetworkProfileImplBase3setENS_14SettingOptTypeEPKcj: 0x2D126748
         - ScePsp2Compat_2D7C9C05: 0x2D7C9C05
         - _ZNK4Manx6Cookie6domainEv: 0x2DC016B1
         - cairo_new_sub_path: 0x2DF8809D
-        - ScePsp2Compat_2E1663E2: 0x2E1663E2
+        - _ZN4Manx21ResourceRequestLogger10getRootDirEi: 0x2E1663E2
         - usearch_reset: 0x2E422999
         - cairo_path_extents: 0x2E6A7E84
-        - ScePsp2Compat_2E72FB55: 0x2E72FB55
+        - _ZN4Manx11RunLoopImpl5Timer4fireEv: 0x2E72FB55
         - ScePsp2Compat_sqlite3_bind_int: 0x2F571DDC
         - png_read_filter_row_paeth3_neon: 0x2FAF9C17
         - png_get_progressive_ptr: 0x30395774
@@ -217,20 +217,20 @@ ScePsp2Compat:
         - listen: 0x3104E01A
         - uset_add: 0x3114D664
         - cairo_ft_font_face_unset_synthesize: 0x31A6D7A0
-        - ScePsp2Compat_31B528C8: 0x31B528C8
+        - _ZN4Manx22NetworkProfileImplBase9getStringENS_14SettingOptTypeE: 0x31B528C8
         - ucnv_reset: 0x31C8A2AE
         - _ZN4Manx21ResourceRequestLoggerD0Ev: 0x31D8D03D
         - cairo_set_font_size: 0x324AE9A1
-        - ScePsp2Compat_33447597: 0x33447597
+        - _ZN4Manx11RunLoopImpl5Timer14startRepeatingEd: 0x33447597
         - unlink: 0x3358CDD4
         - jpeg_resync_to_restart: 0x335932BD
         - png_read_end: 0x33E1D5EE
-        - ScePsp2Compat_33F43F34: 0x33F43F34
+        - _ZN4Manx11RunLoopImplD0Ev: 0x33F43F34
         - cairo_set_source: 0x340891B4
         - _ZN4Manx9WorkQueue6createEPKc: 0x340BCE5D
         - _ZNK3icu21MutableTrieDictionary9openWordsER10UErrorCode: 0x341CD835
         - ucnv_setFallback: 0x3484035A
-        - ScePsp2Compat_34E01E33: 0x34E01E33
+        - _ZN4Manx22NetworkProfileImplBaseC2Ev: 0x34E01E33
         - _ZN4Manx8X509nameD2Ev: 0x35684F1D
         - png_do_read_transformations: 0x35A6EA51
         - u_getIntPropertyValue: 0x35BC2073
@@ -242,10 +242,10 @@ ScePsp2Compat:
         - cairo_font_face_set_user_data: 0x37623AB6
         - ucnv_close: 0x37B2B970
         - cairo_set_miter_limit: 0x37F3FC35
-        - ScePsp2Compat_381E591C: 0x381E591C
+        - _ZN4Manx9LogWriterD2Ev: 0x381E591C
         - usleep: 0x383C18A6
         - ScePsp2Compat_sqlite3_busy_timeout: 0x38FBC7A7
-        - ScePsp2Compat_392B4861: 0x392B4861
+        - _ZN4Manx12TimerManager10firedTimerEy: 0x392B4861
         - cairo_surface_get_type: 0x3962D944
         - cairo_clip: 0x39699841
         - cairo_scale: 0x39FE7B62
@@ -260,16 +260,16 @@ ScePsp2Compat:
         - _ZN4Manx11JitSecurity25methodEpilogueHltSledSizeEv: 0x3C27E650
         - _ZN4Manx8X509cinfC1EPKS0_: 0x3C684039
         - _ZN4Manx21ResourceRequestLogger11isLoggerUrlEPKc: 0x3CCDEB72
-        - ScePsp2Compat_3CEAA162: 0x3CEAA162
-        - ScePsp2Compat_3D1BEB09: 0x3D1BEB09
-        - ScePsp2Compat_3D34D79A: 0x3D34D79A
+        - _ZN4Manx8PipePool4readEiPhjPj: 0x3CEAA162
+        - _ZN4Manx20ResourceRequestEntry21appendRequestPostDataEPKcj: 0x3D1BEB09
+        - _ZN4Manx11RunLoopImpl7currentEv: 0x3D34D79A
         - png_write_pHYs: 0x3D6B7278
         - png_do_write_transformations: 0x3DB1AECB
         - cairo_image_surface_get_stride: 0x3DC8289B
-        - ScePsp2Compat_3DEE3222: 0x3DEE3222
+        - _ZN4Manx20ResourceRequestEntry5closeEv: 0x3DEE3222
         - u_charType: 0x3E932856
         - cairo_stroke_extents: 0x3EB3021A
-        - ScePsp2Compat_3EDB853D: 0x3EDB853D
+        - _ZN4Manx15MediaPlayerPsp2D1Ev: 0x3EDB853D
         - CRYPTO_set_mem_functions: 0x3EFFA95A
         - _ZN4Manx21ResourceRequestLoggerD1Ev: 0x3F0E17FB
         - cairo_image_surface_get_data: 0x3F2381F0
@@ -280,7 +280,7 @@ ScePsp2Compat:
         - curl_easy_send: 0x41837495
         - u_toupper: 0x41BDA3BC
         - png_read_data: 0x4251E6F9
-        - ScePsp2Compat_42712DBB: 0x42712DBB
+        - _ZN6motion14MotionProvider7destroyEPS0_: 0x42712DBB
         - cairo_surface_write_to_png_stream: 0x431BFA32
         - _ZN4Manx11StoragePath13cookieStorageEv: 0x434A16E9
         - png_do_write_swap_alpha: 0x434CEDE8
@@ -289,31 +289,31 @@ ScePsp2Compat:
         - u_isalnum: 0x43C4A044
         - access: 0x440AB974
         - ScePsp2Compat_FT_Done_Face: 0x447FFFB3
-        - ScePsp2Compat_44888F5E: 0x44888F5E
+        - scrachpad_load: 0x44888F5E
         - PEM_X509_INFO_read_bio: 0x44DD2C35
         - _ZN4Manx5MutexD0Ev: 0x4552643F
         - ScePsp2Compat_sqlite3_column_type: 0x45B9F6C1
         - cairo_surface_create_for_rectangle: 0x46394C68
-        - ScePsp2Compat_46FEE354: 0x46FEE354
+        - _ZN4Manx20ResourceRequestEntry6setUrlEPKc: 0x46FEE354
         - png_read_filter_row_sub4_neon: 0x4721C1A7
-        - ScePsp2Compat_47FBF4F7: 0x47FBF4F7
-        - ScePsp2Compat_47FE747E: 0x47FE747E
+        - _ZN4Manx21ResourceRequestLogger21appendRequestPostDataEPKvPKcj: 0x47FBF4F7
+        - _ZN4Manx14NetworkProfile9getStringENS_14SettingOptTypeE: 0x47FE747E
         - png_write_find_filter: 0x48226448
         - uloc_openKeywordList: 0x483635BE
         - cairo_get_line_cap: 0x484CF937
         - ucol_openAvailableLocales: 0x48DF80E8
         - png_get_image_height: 0x48F4269E
-        - ScePsp2Compat_4910D70F: 0x4910D70F
+        - _ZN4Manx18NetworkProfileImpl15initServerCertsEv: 0x4910D70F
         - cairo_arc_negative: 0x4917E651
         - ubrk_current: 0x49329C3E
-        - ScePsp2Compat_4932A988: 0x4932A988
+        - _ZN4Manx21ResourceRequestLogger15flushAllEntriesEv: 0x4932A988
         - UCNV_FROM_U_CALLBACK_SUBSTITUTE: 0x494959F2
         - pthread_cond_wait: 0x49784A13
         - sfmt19937_genrand_buffer: 0x49AB36FF
         - close: 0x49D31125
         - _ZN3icu9VTimeZone5writeEdRNS_9VTZWriterER10UErrorCode: 0x4A6FBA0F
         - ScePsp2Compat_4A90C3A8: 0x4A90C3A8
-        - ScePsp2Compat_4A9CCABC: 0x4A9CCABC
+        - _ZN4Manx8PipePool3getEv: 0x4A9CCABC
         - cairo_surface_reference: 0x4AC1380D
         - _ZN4Manx11StoragePath23setSystemStorageBaseDirEPKc: 0x4AD3052C
         - _ZN4Manx8X509cinf7versionEv: 0x4B39F80B
@@ -324,11 +324,11 @@ ScePsp2Compat:
         - getpagesize: 0x4C7C24FA
         - _ZNK4Manx6Cookie4nameEv: 0x4C80D972
         - UCNV_FROM_U_CALLBACK_ESCAPE: 0x4D4D1596
-        - ScePsp2Compat_4D900DA7: 0x4D900DA7
+        - _ZN4Manx18NetworkProfileImpl16unMountUploadDirEv: 0x4D900DA7
         - curl_multi_init: 0x4E09CCAB
         - png_set_interlace_handling: 0x4E177E94
         - ScePsp2Compat_sqlite3_bind_null: 0x4E2F1B4C
-        - ScePsp2Compat_4E4029E8: 0x4E4029E8
+        - _ZN4Manx20Curl_cookie_clearallEP10CookieInfo: 0x4E4029E8
         - png_set_read_fn: 0x4E5582B7
         - cairo_scaled_font_glyph_extents: 0x4E9B8E34
         - curl_multi_setopt: 0x4EB3A786
@@ -340,7 +340,7 @@ ScePsp2Compat:
         - bind: 0x504EFE25
         - ScePsp2Compat_sqlite3_bind_parameter_count: 0x50701FC4
         - ScePsp2Compat_sqlite3_open16: 0x508C420F
-        - ScePsp2Compat_50F751AD: 0x50F751AD
+        - _ZN4Manx10MemoryPool4freeEi: 0x50F751AD
         - _ZNK3icu21CompactTrieDictionary9openWordsER10UErrorCode: 0x5138A97B
         - cairo_stroke: 0x519D2266
         - _ZN4Manx8Memblock11setWritableEb: 0x51C41E3E
@@ -348,13 +348,13 @@ ScePsp2Compat:
         - pthread_mutex_destroy: 0x51DD290C
         - ucol_setStrength: 0x521452EC
         - udat_format: 0x521C4A1B
-        - ScePsp2Compat_523C376C: 0x523C376C
-        - ScePsp2Compat_526CA44F: 0x526CA44F
-        - ScePsp2Compat_5281B074: 0x5281B074
+        - _ZN4Manx13KeyboardEventC1ENS0_4TypeEibbbbb: 0x523C376C
+        - _ZN4Manx15MediaPlayerPsp2C1EPNS_17MediaPlayerClientE: 0x526CA44F
+        - _ZN4Manx13WorkQueueImpl28unregisterSocketEventHandlerEi: 0x5281B074
         - usearch_setOffset: 0x52E0A35F
         - ScePsp2Compat_sqlite3_bind_text16: 0x5356EBD3
         - ulocdata_open: 0x539F6CC0
-        - ScePsp2Compat_53C78F87: 0x53C78F87
+        - _ZN4Manx19get_netscape_formatEPK6Cookie: 0x53C78F87
         - xmlStrndup: 0x53EC117B
         - u_charDirection: 0x53FD1CA4
         - _ZN4Manx6CookieD1Ev: 0x5403B076
@@ -368,7 +368,7 @@ ScePsp2Compat:
         - cairo_pattern_set_extend: 0x5564B376
         - png_set_read_user_chunk_fn: 0x558D24E0
         - ScePsp2Compat_sqlite3_column_decltype16: 0x55E65760
-        - ScePsp2Compat_55E7E886: 0x55E7E886
+        - _ZN4Manx16Curl_cookie_listEP13SessionHandle: 0x55E7E886
         - png_read_row: 0x5601F7BF
         - ScePsp2Compat_sqlite3_column_blob: 0x56262DAD
         - cairo_surface_write_to_png: 0x565FDF65
@@ -376,8 +376,8 @@ ScePsp2Compat:
         - ScePsp2Compat_sqlite3_finalize: 0x56F482A2
         - jpeg_read_scanlines: 0x57CC2685
         - cairo_font_options_set_hint_metrics: 0x57FE8E7D
-        - ScePsp2Compat_583B7DF7: 0x583B7DF7
-        - ScePsp2Compat_58614301: 0x58614301
+        - _ZN6motion19OrientationProvider6createEPNS0_6ClientE: 0x583B7DF7
+        - _ZN4Manx10MemoryPool4initEv: 0x58614301
         - cairo_in_stroke: 0x58675B6B
         - ScePsp2Compat_58ABD4B6: 0x58ABD4B6
         - _ZN4Manx11WebSecurity26isBlockedPageOnFilterProxyElll: 0x58C0A5C2
@@ -386,12 +386,12 @@ ScePsp2Compat:
         - u_strToUpper: 0x5963BD47
         - _ZN4Manx8X509cinfC2EPKS0_: 0x5984ABAD
         - png_write_gAMA_fixed: 0x59B12029
-        - ScePsp2Compat_59D28DD5: 0x59D28DD5
-        - ScePsp2Compat_5A165F20: 0x5A165F20
+        - _ZN4Manx16Curl_cookie_initEP13SessionHandlePKcP10CookieInfob: 0x59D28DD5
+        - _ZN4Manx11StoragePath17systemStoragePathEPKc: 0x5A165F20
         - cairo_pattern_destroy: 0x5ACB7B46
         - cairo_scaled_font_destroy: 0x5B085C11
         - xmlFreeDoc: 0x5B17768A
-        - ScePsp2Compat_5B3DCA2C: 0x5B3DCA2C
+        - _ZN4Manx13WorkQueueImpl6wakeUpEv: 0x5B3DCA2C
         - gmtime_r: 0x5B3E1BF2
         - xmlStrdup: 0x5B53FB34
         - pthread_mutex_init: 0x5B55E8F8
@@ -400,14 +400,14 @@ ScePsp2Compat:
         - u_tolower: 0x5B701F3F
         - cairo_in_fill: 0x5BACEE1B
         - open: 0x5BCFDB76
-        - ScePsp2Compat_5C45D5C3: 0x5C45D5C3
-        - ScePsp2Compat_5C717AA4: 0x5C717AA4
-        - ScePsp2Compat_5D204B55: 0x5D204B55
+        - _ZN4Manx21ResourceRequestLogger14LogFileManager11getInstanceEv: 0x5C45D5C3
+        - _ZN4Manx13WorkQueueImpl5TimerC2EPNS_9WorkQueue8FunctionE: 0x5C717AA4
+        - _ZN4Manx11RunLoopImpl11createTimerEPNS_7RunLoop8FunctionE: 0x5D204B55
         - png_write_chunk: 0x5DC81022
         - ScePsp2Compat_FT_Get_Sfnt_Table: 0x5E14FE80
         - ucnv_getAvailableName: 0x5E298B41
         - png_set_progressive_read_fn: 0x5E475A74
-        - ScePsp2Compat_5E65B79A: 0x5E65B79A
+        - _ZN4Manx21ResourceRequestLogger5startEPvi: 0x5E65B79A
         - uset_addAllCodePoints: 0x5E67BC88
         - uset_contains: 0x5E68D354
         - cairo_show_text_glyphs: 0x5E77A4EC
@@ -419,7 +419,7 @@ ScePsp2Compat:
         - setenv: 0x606C68D1
         - _ZN4Manx11DNSPrefetch10initializeEv: 0x60D5DC3D
         - sk_pop_free: 0x6106132D
-        - ScePsp2Compat_612AC7C2: 0x612AC7C2
+        - _ZN4Manx8PipePool5closeEi: 0x612AC7C2
         - closedir: 0x614BC98D
         - _ZN4Manx12getFontScaleEPKwj: 0x6163181E
         - ucnv_setSubstChars: 0x617FE1D1
@@ -432,7 +432,7 @@ ScePsp2Compat:
         - curl_multi_remove_handle: 0x64FF130E
         - usearch_getCollator: 0x659EE9BE
         - _ZNK3icu9VTimeZone19writeZonePropsByDOWERNS_9VTZWriterEaRKNS_13UnicodeStringEiiiiiddR10UErrorCode: 0x65C1952A
-        - ScePsp2Compat_65F089AF: 0x65F089AF
+        - _ZN4Manx15MediaPlayerPsp2D0Ev: 0x65F089AF
         - ubrk_following: 0x6615DF05
         - png_read_destroy: 0x66A61BB8
         - cairo_font_options_create: 0x66DB0C10
@@ -442,17 +442,17 @@ ScePsp2Compat:
         - lseek: 0x684DBF22
         - gettimeofday: 0x6857726F
         - png_write_sPLT: 0x6859EB40
-        - ScePsp2Compat_6913C7BE: 0x6913C7BE
+        - _ZN4Manx20ResourceRequestEntryC1Ei: 0x6913C7BE
         - _ZN4Manx8X509cinfD1Ev: 0x69220CF7
         - _ZN4Manx14NetworkProfile11netCtlCheckEv: 0x692EB79D
         - png_push_read_chunk: 0x6986C3BE
-        - ScePsp2Compat_69D07063: 0x69D07063
+        - _ZN4Manx13FileLogWriter5writeEPKvj: 0x69D07063
         - png_read_filter_row_paeth4_neon: 0x69DE4E80
         - cairo_user_to_device_distance: 0x6AC5ACB7
-        - ScePsp2Compat_6B411949: 0x6B411949
+        - _ZN4Manx11RunLoopImpl3runEv: 0x6B411949
         - cairo_pattern_get_rgba: 0x6B505B95
-        - ScePsp2Compat_6B68DA44: 0x6B68DA44
-        - ScePsp2Compat_6BD2AED9: 0x6BD2AED9
+        - _ZN4Manx13GlobalStorage3getEv: 0x6B68DA44
+        - _ZN4Manx20getGenericFamilyTypeEPKwj: 0x6BD2AED9
         - cairo_ft_font_face_create_for_ft_face: 0x6BEADEC2
         - png_write_finish_row: 0x6C1AFE97
         - png_read_filter_row_sub3_neon: 0x6C5F0855
@@ -475,8 +475,8 @@ ScePsp2Compat:
         - select: 0x7100A598
         - png_crc_read: 0x7149A89D
         - cairo_set_source_rgb: 0x71D44121
-        - ScePsp2Compat_71DF9551: 0x71DF9551
-        - ScePsp2Compat_721FC141: 0x721FC141
+        - _ZN4Manx11RunLoopImpl5TimerD2Ev: 0x71DF9551
+        - _ZN4Manx10MemoryPool3mapEiNS_12SharedMemory10ProtectionEPjPPv: 0x721FC141
         - recv: 0x72212B83
         - u_foldCase: 0x723C23A2
         - _ZN4Manx14NetworkProfile16unMountUploadDirEv: 0x723DC560
@@ -486,9 +486,9 @@ ScePsp2Compat:
         - usearch_openFromCollator: 0x7307707B
         - jpeg_calc_output_dimensions: 0x7335CD1C
         - cairo_set_source_surface: 0x7340A2FF
-        - ScePsp2Compat_737F889A: 0x737F889A
+        - _ZN4Manx15MediaPlayerPsp2C2EPNS_17MediaPlayerClientE: 0x737F889A
         - cairo_get_target: 0x73DC5982
-        - ScePsp2Compat_73DDFB32: 0x73DDFB32
+        - _ZN4Manx6CookiedlEPv: 0x73DDFB32
         - _ZN4Manx9X509chainC2EPKS0_: 0x746569A7
         - cairo_set_fill_rule: 0x7471EE80
         - _ZN4Manx5MutexD2Ev: 0x75258E81
@@ -503,56 +503,56 @@ ScePsp2Compat:
         - localtime_r: 0x78050A6E
         - ScePsp2Compat_sqlite3_changes: 0x783317C7
         - closesocket: 0x7842B5FD
-        - ScePsp2Compat_786A2811: 0x786A2811
+        - _ZN4Manx18NetworkProfileImpl13initProxyInfoEv: 0x786A2811
         - curl_multi_fdset: 0x788D3483
         - png_get_tRNS: 0x78B4131F
-        - ScePsp2Compat_790BFE53: 0x790BFE53
+        - _ZN4Manx22NetworkProfileImplBaseD1Ev: 0x790BFE53
         - curl_global_init_mem: 0x79151BD4
         - curl_share_init: 0x79197AA2
         - SSL_CTX_ctrl: 0x798FC5D4
-        - ScePsp2Compat_79A3EA47: 0x79A3EA47
+        - _ZN4Manx18NetworkProfileImpl14mountUploadDirEv: 0x79A3EA47
         - uset_openPatternOptions: 0x79E4C4EE
         - cairo_close_path: 0x79F790B8
-        - ScePsp2Compat_7A82676A: 0x7A82676A
+        - _ZN4Manx20ResourceRequestEntryC2Ei: 0x7A82676A
         - _ZN4Manx21ResourceRequestLogger9AdminPageC1EPKc: 0x7A8B4089
         - png_write_sRGB: 0x7AF9CA9D
         - ScePsp2Compat_sqlite3_value_double: 0x7B0E8556
         - sfmt19937_init_by_array: 0x7BF6982C
-        - ScePsp2Compat_7C19F24D: 0x7C19F24D
+        - _ZN4Manx13FileLogWriterC2Ei: 0x7C19F24D
         - png_process_data_skip: 0x7C201693
         - cairo_matrix_init_rotate: 0x7C44F70C
         - ScePsp2Compat_7C6402D5: 0x7C6402D5
         - ucol_strcoll: 0x7CC215BB
         - _ZNK4Manx6Cookie8httpOnlyEv: 0x7CDAD06D
-        - ScePsp2Compat_7CFD42FC: 0x7CFD42FC
-        - ScePsp2Compat_7D2978BC: 0x7D2978BC
+        - _ZN4Manx13WorkQueueImplD2Ev: 0x7CFD42FC
+        - _ZN4Manx12TimerManager13nextFireDelayEy: 0x7D2978BC
         - _ZN4Manx6Screen15availableHeightEv: 0x7D92D628
         - png_write_end: 0x7DA98152
         - _ZN4Manx3Ssl9sslctxfunEPvS1_: 0x7DAB2E59
         - rmdir: 0x7DC5F0A1
-        - ScePsp2Compat_7DDFB14B: 0x7DDFB14B
-        - ScePsp2Compat_7DF3DD1B: 0x7DF3DD1B
+        - _ZN4Manx20ResourceRequestEntryD1Ev: 0x7DDFB14B
+        - _ZN4Manx22NetworkProfileImplBase3getENS_14SettingOptTypeEPPvPi: 0x7DF3DD1B
         - pthread_once: 0x7E5D799F
         - cairo_status: 0x7EB9A7A1
-        - ScePsp2Compat_7EBD58FB: 0x7EBD58FB
+        - _ZN4Manx10MemoryPool3getEv: 0x7EBD58FB
         - _ZN4Manx11StoragePath12iconDatabaseEv: 0x7EBD9514
-        - ScePsp2Compat_7EBFA49B: 0x7EBFA49B
+        - _ZN4Manx10wcscasecmpEPKwS1_j: 0x7EBFA49B
         - ScePsp2Compat_7EC3681C: 0x7EC3681C
-        - ScePsp2Compat_7F079E46: 0x7F079E46
+        - _ZN4Manx22NetworkProfileImplBase6sharedEv: 0x7F079E46
         - jpeg_destroy_decompress: 0x7F6EDED0
-        - ScePsp2Compat_7F84B6E0: 0x7F84B6E0
+        - _ZN4Manx13WorkQueueImpl6createEPKc: 0x7F84B6E0
         - cairo_get_matrix: 0x7F9FF843
         - pthread_create: 0x7FA4513E
         - pthread_kill: 0x7FB67444
         - _ZNK4Manx6Cookie5valueEv: 0x7FBFC598
-        - ScePsp2Compat_7FF05BF5: 0x7FF05BF5
+        - _ZN4Manx8X509name13getNumOfItemsENS0_12X509NameTypeE: 0x7FF05BF5
         - cairo_arc: 0x803777D2
         - cairo_ft_font_face_set_synthesize: 0x80402A80
         - _ZN4Manx8X509cinf9notBeforeEv: 0x804CBD30
         - _ZN4Manx3Ssl10SslContextC2Ev: 0x80F226CF
         - png_get_valid: 0x811528CE
         - FT_Init_FreeType: 0x81538BA0
-        - ScePsp2Compat_8163BDD0: 0x8163BDD0
+        - _ZN4Manx21ResourceRequestLogger14LogFileManager5closeEv: 0x8163BDD0
         - pixman_image_create_solid_fill: 0x81714A37
         - curl_slist_free_all: 0x819C3573
         - ScePsp2Compat_sqlite3_busy_handler: 0x81BA7C15
@@ -576,7 +576,7 @@ ScePsp2Compat:
         - _ZN4Manx8X509nameC2EPKS0_: 0x877A833F
         - cairo_image_surface_create_from_png: 0x879E6779
         - cairo_fill: 0x87C61521
-        - ScePsp2Compat_8830B0E1: 0x8830B0E1
+        - _ZN4Manx20ResourceRequestEntry20appendResponseHeaderEPKcj: 0x8830B0E1
         - X509_INFO_free: 0x88370842
         - ubrk_last: 0x8847E63D
         - u_getPropertyValueEnum: 0x886310CC
@@ -585,13 +585,13 @@ ScePsp2Compat:
         - pthread_getspecific: 0x88FBFB01
         - ublock_getCode: 0x89471B4C
         - _ZN4Manx15ProcessLauncher10invalidateEi: 0x89A5F1FA
-        - ScePsp2Compat_89EBF60C: 0x89EBF60C
+        - _ZN4Manx18NetworkProfileImplD0Ev: 0x89EBF60C
         - pthread_rwlock_tryrdlock: 0x8A6FEF80
         - curl_share_setopt: 0x8A84050C
         - png_write_oFFs: 0x8AB9C447
-        - ScePsp2Compat_8ACBB079: 0x8ACBB079
-        - ScePsp2Compat_8B9D7600: 0x8B9D7600
-        - ScePsp2Compat_8BC77A86: 0x8BC77A86
+        - _ZN4Manx20ResourceRequestEntry17appendMessageBodyEPKcj: 0x8ACBB079
+        - _ZN4Manx13FileLogWriterD2Ev: 0x8B9D7600
+        - _ZN4Manx12TimerManager5TimerC2Ev: 0x8BC77A86
         - _ZN4Manx8X509nameC1EPv: 0x8BE94B17
         - _ZNK3icu9VTimeZone27writeZonePropsByDOW_LEQ_DOMERNS_9VTZWriterEaRKNS_13UnicodeStringEiiiiiddR10UErrorCode: 0x8BF2BDFF
         - _ZN4Manx11StoragePath12localStorageEv: 0x8C4AFFC2
@@ -613,8 +613,8 @@ ScePsp2Compat:
         - cairo_get_source: 0x8FDABE19
         - ScePsp2Compat_sqlite3_bind_int64: 0x9007D74E
         - ScePsp2Compat_sqlite3_close: 0x90E0DDD4
-        - ScePsp2Compat_90F585D3: 0x90F585D3
-        - ScePsp2Compat_9156FE43: 0x9156FE43
+        - _ZN4Manx18NetworkProfileImplD1Ev: 0x90F585D3
+        - _ZN4Manx11RunLoopImpl5Timer12startOneShotEd: 0x9156FE43
         - pthread_getstack_np: 0x91CFA4F0
         - cairo_set_operator: 0x91DC4874
         - _ZN4Manx8X509cinf7subjectEv: 0x91E639A0
@@ -628,44 +628,44 @@ ScePsp2Compat:
         - u_charMirror: 0x9311C0CC
         - png_set_expand_gray_1_2_4_to_8: 0x936BE178
         - ucnv_getCanonicalName: 0x9383419B
-        - ScePsp2Compat_93A18BFB: 0x93A18BFB
-        - ScePsp2Compat_93A8B63D: 0x93A8B63D
+        - _ZN4Manx18NetworkProfileImpl8finalizeEv: 0x93A18BFB
+        - _ZN4Manx11StoragePath14getStoragePathERSsPKc: 0x93A8B63D
         - ucsdet_close: 0x93AD67CC
         - uncompress: 0x93DE8157
-        - ScePsp2Compat_954B8A5F: 0x954B8A5F
+        - _ZN4Manx10MemoryPool9duplicateEi: 0x954B8A5F
         - _ZNK4Manx6Cookie6secureEv: 0x9599A6E6
         - cairo_scaled_font_get_font_matrix: 0x95C43AD1
         - xmlRegisterOutputCallbacks: 0x960B7AB9
         - _ZN4Manx8X509cinfD2Ev: 0x9660E033
         - usearch_next: 0x968DF352
-        - ScePsp2Compat_96C97B5C: 0x96C97B5C
+        - _ZN4Manx12TimerManager5TimerC1Ev: 0x96C97B5C
         - cairo_curve_to: 0x96F07F9D
         - SSL_CTX_set_quiet_shutdown: 0x971019CC
         - png_write_image: 0x971EE88A
         - _ZN4Manx4Pipe4readEiPhjPj: 0x97278456
         - uscript_getCode: 0x978133AE
         - _ZNK3icu9VTimeZone14writeFinalRuleERNS_9VTZWriterEaPKNS_18AnnualTimeZoneRuleEiidR10UErrorCode: 0x978A8516
-        - ScePsp2Compat_9796623F: 0x9796623F
-        - ScePsp2Compat_9822A8E2: 0x9822A8E2
+        - _ZN4Manx15Curl_cookie_addEP10CookieInfobPcPKcS4_: 0x9796623F
+        - _ZN4Manx14NetworkProfile3setENS_14SettingOptTypeEPKcj: 0x9822A8E2
         - cairo_scaled_font_set_user_data: 0x98DBE76C
         - png_push_read_sig: 0x9A07608B
         - deflateEnd: 0x9A314270
         - stat: 0x9A44F009
-        - ScePsp2Compat_9AD8EE14: 0x9AD8EE14
-        - ScePsp2Compat_9B4C0299: 0x9B4C0299
+        - _ZN4Manx21Curl_cookie_loadfilesEP13SessionHandle: 0x9AD8EE14
+        - _ZN4Manx22NetworkProfileImplBase3getENS_14SettingOptTypeEPcj: 0x9B4C0299
         - ubrk_getRuleStatus: 0x9B87FE36
         - _ZNK4Manx6Cookie6expireEv: 0x9B91751E
         - pthread_mutex_unlock: 0x9BAEB8BC
         - ScePsp2Compat_FT_Get_Char_Index: 0x9BBAB385
-        - ScePsp2Compat_9BBEED57: 0x9BBEED57
+        - _ZN4Manx9tailmatchEPKcS1_: 0x9BBEED57
         - _ZN4Manx21ResourceRequestLogger9AdminPage4htmlEv: 0x9BF4B45D
         - _ZN4Manx21ResourceRequestLoggerD2Ev: 0x9C7F8D9D
         - _ZN4Manx5Mutex6unlockEv: 0x9C949CC3
-        - ScePsp2Compat_9CA9F233: 0x9CA9F233
+        - _ZN4Manx18NetworkProfileImplC1Ev: 0x9CA9F233
         - png_create_read_struct: 0x9D4A0DC5
-        - ScePsp2Compat_9D76090A: 0x9D76090A
+        - _ZN4Manx11RunLoopImpl10initStaticEv: 0x9D76090A
         - _ZN4Manx21ResourceRequestLogger9AdminPage4sizeEv: 0x9D865FA3
-        - ScePsp2Compat_9D907EF8: 0x9D907EF8
+        - _ZN4Manx14NetworkProfile3getENS_14SettingOptTypeE: 0x9D907EF8
         - readdir_r: 0x9DB5A146
         - u_ispunct: 0x9E029402
         - png_write_row: 0x9E2F384C
@@ -685,21 +685,21 @@ ScePsp2Compat:
         - sched_yield: 0xA2D8700D
         - ScePsp2Compat_sqlite3_errmsg: 0xA2F1070D
         - X509_verify_cert: 0xA2F919CB
-        - ScePsp2Compat_A3311CD7: 0xA3311CD7
-        - ScePsp2Compat_A364A746: 0xA364A746
+        - _ZN4Manx20ResourceRequestEntryD0Ev: 0xA3311CD7
+        - _ZN4Manx13KeyboardEventC2ENS0_4TypeEibbbbb: 0xA364A746
         - _ZN4Manx11WebSecurity22isBlockPageResourceURLEPKc: 0xA39F7F61
-        - ScePsp2Compat_A3FA024E: 0xA3FA024E
+        - _ZN4Manx9LogWriterD1Ev: 0xA3FA024E
         - cairo_font_options_destroy: 0xA404DED6
-        - ScePsp2Compat_A53D5D70: 0xA53D5D70
-        - ScePsp2Compat_A557B03B: 0xA557B03B
+        - _ZN4Manx11RunLoopImpl5TimerD0Ev: 0xA53D5D70
+        - _ZN4Manx20Curl_cookie_freelistEP6Cookieb: 0xA557B03B
         - ScePsp2Compat_sqlite3_column_bytes16: 0xA5704B9A
         - cairo_matrix_multiply: 0xA581A7CD
         - inflate: 0xA592961A
         - SSL_CTX_set_cert_verify_callback: 0xA598562A
-        - ScePsp2Compat_A5CD0715: 0xA5CD0715
+        - _ZN4Manx22NetworkProfileImplBaseD2Ev: 0xA5CD0715
         - BIO_free: 0xA6196291
         - utext_setup: 0xA6293E4F
-        - ScePsp2Compat_A677A527: 0xA677A527
+        - _ZN4Manx18NetworkProfileImplC2Ev: 0xA677A527
         - uidna_IDNToASCII: 0xA6E5312E
         - curl_multi_perform: 0xA6EC44B0
         - pthread_rwlock_rdlock: 0xA7415991
@@ -709,18 +709,18 @@ ScePsp2Compat:
         - cairo_scaled_font_get_reference_count: 0xA7A0E566
         - xmlParseChunk: 0xA84581CE
         - _ZN4Manx10FontStream5closeEPv: 0xA8590908
-        - ScePsp2Compat_A8BC238B: 0xA8BC238B
+        - _ZN4Manx10MemoryPool8allocateEjPi: 0xA8BC238B
         - xmlByteConsumed: 0xA8F14371
         - ucol_close: 0xA966004D
         - cairo_ft_scaled_font_lock_face: 0xA96A5C7B
-        - ScePsp2Compat_A98DBFDA: 0xA98DBFDA
+        - _ZN4Manx6CookienwEj: 0xA98DBFDA
         - png_create_read_struct_2: 0xA9D05669
         - _ZN4Manx11DNSPrefetch20addDNSResolveRequestEPKcPFvvE: 0xA9D6A715
         - ubrk_first: 0xAA2861F0
         - cairo_font_options_set_antialias: 0xAA428ACE
-        - ScePsp2Compat_AA85C679: 0xAA85C679
+        - _ZN4Manx20ResourceRequestEntry7writeToEPNS_9LogWriterE: 0xAA85C679
         - _ZNK3icu9VTimeZone9writeZoneERNS_9VTZWriterERNS_13BasicTimeZoneEPNS_7UVectorER10UErrorCode: 0xAABF4397
-        - ScePsp2Compat_AB353D81: 0xAB353D81
+        - _ZN4Manx22NetworkProfileImplBase3setENS_14SettingOptTypeEl: 0xAB353D81
         - _ZN4Manx6CookieC2Ev: 0xAB55059B
         - cairo_reference: 0xAB565A65
         - curl_multi_timeout: 0xAB67EDCF
@@ -730,18 +730,18 @@ ScePsp2Compat:
         - ucsdet_detectAll: 0xAC3B38DB
         - cairo_device_status: 0xAC42C2EF
         - ucol_getAttributeOrDefault: 0xAC9937D0
-        - ScePsp2Compat_ACB40C18: 0xACB40C18
+        - sfmt19937_genrand_res53: 0xACB40C18
         - ScePsp2Compat_ACCE85CA: 0xACCE85CA
         - png_read_info: 0xAD069E31
         - cairo_pattern_set_filter: 0xAD07FB60
         - png_push_read_IDAT: 0xAD0A8BC0
         - _ZN3icu10UnicodeSet9closeOverEi: 0xAD10912C
-        - ScePsp2Compat_ADB1FDA4: 0xADB1FDA4
+        - _ZN4Manx18NetworkProfileImpl11netCtlCheckEv: 0xADB1FDA4
         - _ZN4Manx11WebSecurity15activatedStatusEv: 0xADC70F62
         - cairo_scaled_font_get_ctm: 0xADD1BF54
         - png_read_image: 0xADDC791C
-        - ScePsp2Compat_AE84AC59: 0xAE84AC59
-        - ScePsp2Compat_AE89076F: 0xAE89076F
+        - _ZN4Manx20ResourceRequestEntryD2Ev: 0xAE84AC59
+        - _ZN4Manx21Curl_cookie_clearsessEP10CookieInfo: 0xAE89076F
         - _ZN4Manx3Ssl10SslContextD1Ev: 0xAF1987A2
         - ScePsp2Compat_sqlite3_column_int64: 0xAFAB6C74
         - curl_easy_init: 0xAFCFB0DA
@@ -757,7 +757,7 @@ ScePsp2Compat:
         - png_read_push_finish_row: 0xB18E6C32
         - cairo_surface_finish: 0xB1BE9AAF
         - fstat: 0xB1E063F1
-        - ScePsp2Compat_B1E4B565: 0xB1E4B565
+        - _ZN4Manx13WorkQueueImpl11startThreadEv: 0xB1E4B565
         - cairo_image_surface_get_width: 0xB21B39D1
         - curl_version_info: 0xB236C49B
         - _ZN3icu9VTimeZone11writeSimpleEdRNS_9VTZWriterER10UErrorCode: 0xB2480291
@@ -769,17 +769,17 @@ ScePsp2Compat:
         - png_create_write_struct_2: 0xB3EC2839
         - xmlRegisterInputCallbacks: 0xB42942A3
         - pthread_rwlock_trywrlock: 0xB4BD6F2D
-        - ScePsp2Compat_B505E2B8: 0xB505E2B8
+        - _ZN4Manx20ResourceRequestEntry13isRequestDoneEv: 0xB505E2B8
         - cairo_scaled_font_get_scale_matrix: 0xB51619FA
         - CRYPTO_set_locking_callback: 0xB541D23F
         - png_get_interlace_type: 0xB58C339C
         - _ZN4Manx10FontStream7destroyEPv: 0xB5C06BFA
-        - ScePsp2Compat_B6795643: 0xB6795643
+        - scrachpad_save: 0xB6795643
         - _ZN4Manx14NetworkProfile8finalizeEv: 0xB6EAD7BF
         - xmlCtxtGetLastError: 0xB6FB2378
-        - ScePsp2Compat_B6FDA7D1: 0xB6FDA7D1
+        - _ZN6motion19OrientationProvider7destroyEPS0_: 0xB6FDA7D1
         - _ZN3icu8CollData4openEP9UCollatorR10UErrorCode: 0xB70289E0
-        - ScePsp2Compat_B76ECD00: 0xB76ECD00
+        - _ZN4Manx18NetworkProfileImplD2Ev: 0xB76ECD00
         - _ZN4Manx7RunLoop3runEv: 0xB77D9329
         - _ZN4Manx9X509chainC2EPv: 0xB7B5F765
         - ucnv_countAvailable: 0xB7D9256D
@@ -793,35 +793,35 @@ ScePsp2Compat:
         - SSL_CTX_set_ex_data: 0xBA141536
         - inflateInit_: 0xBA95D338
         - png_set_write_fn: 0xBA9BB75F
-        - ScePsp2Compat_BAAD01A5: 0xBAAD01A5
+        - _ZN4Manx10createDateEP14asn1_string_st: 0xBAAD01A5
         - png_write_IHDR: 0xBB0A542B
         - _ZN4Manx14NetworkProfile12proxyEnabledEv: 0xBB24F7A4
         - ubrk_previous: 0xBB8634D0
-        - ScePsp2Compat_BB886A60: 0xBB886A60
+        - _ZN4Manx13WorkQueueImpl5TimerC1EPNS_9WorkQueue8FunctionE: 0xBB886A60
         - cairo_scaled_font_get_type: 0xBC0E935C
         - png_read_rows: 0xBCB1E041
         - cairo_clip_preserve: 0xBCC7B3A6
         - inflateInit2_: 0xBD06645A
         - ucol_setAttribute: 0xBD294778
-        - ScePsp2Compat_BD32BE74: 0xBD32BE74
-        - ScePsp2Compat_BD66761B: 0xBD66761B
+        - _ZN4Manx21ResourceRequestLogger11getNewEntryEPKv: 0xBD32BE74
+        - _ZN6motion14MotionProvider6createEPNS0_6ClientE: 0xBD66761B
         - _ZN4Manx21ResourceRequestLoggerC1Ev: 0xBDF20146
         - cairo_matrix_translate: 0xBDFFA428
         - xmlDictLookup: 0xBE17363D
-        - ScePsp2Compat_BE65D886: 0xBE65D886
-        - ScePsp2Compat_BEA50A36: 0xBEA50A36
+        - _ZN4Manx11RunLoopImpl4quitEv: 0xBE65D886
+        - _ZN4Manx19Curl_cookie_getlistEP10CookieInfoPKcS3_b: 0xBEA50A36
         - cairo_surface_mark_dirty_rectangle: 0xBEB215A3
         - png_write_start_row: 0xBED3A3A1
         - _ZN4Manx8X509nameD1Ev: 0xBF050563
-        - ScePsp2Compat_BF4FE8AE: 0xBF4FE8AE
-        - ScePsp2Compat_BF7EB824: 0xBF7EB824
+        - _ZN4Manx12TimerManager12startOneShotEyPNS0_5TimerEd: 0xBF4FE8AE
+        - _ZN4Manx13WorkQueueImpl3runEv: 0xBF7EB824
         - ScePsp2Compat_sqlite3_column_int: 0xBFA6E27F
         - _ZNK3icu9VTimeZone31writeZonePropsByDOW_GEQ_DOM_subERNS_9VTZWriterEiiiidiR10UErrorCode: 0xBFD422C2
         - ucnv_fromUnicode: 0xC0058B4A
         - cairo_region_get_rectangle: 0xC01E1C49
         - curl_easy_pause: 0xC0CBDEDF
-        - ScePsp2Compat_C11E1979: 0xC11E1979
-        - ScePsp2Compat_C19C3C7B: 0xC19C3C7B
+        - _ZN4Manx21ResourceRequestLogger14LogFileManagerD1Ev: 0xC11E1979
+        - _ZN4Manx18NetworkProfileImpl9ipAddressEb: 0xC19C3C7B
         - cairo_show_text: 0xC19DEA07
         - ScePsp2Compat_sqlite3_data_count: 0xC1BE2B73
         - _ZN4Manx15ProcessLauncher9terminateEi: 0xC1D54D06
@@ -830,9 +830,9 @@ ScePsp2Compat:
         - cairo_copy_path: 0xC2140CD5
         - cairo_device_to_user_distance: 0xC26E7009
         - _ZN3icu9VTZWriter5writeEw: 0xC282DAD0
-        - ScePsp2Compat_C29991F6: 0xC29991F6
-        - ScePsp2Compat_C3938D27: 0xC3938D27
-        - ScePsp2Compat_C3BE7075: 0xC3BE7075
+        - _ZN4Manx21ResourceRequestLogger10newRequestEPKvPKc: 0xC29991F6
+        - _ZN4Manx11RunLoopImpl5Timer8isActiveEv: 0xC3938D27
+        - _ZN4Manx11RunLoopImpl5TimerC2EPS0_PNS_7RunLoop8FunctionE: 0xC3BE7075
         - u_totitle: 0xC3E35753
         - cairo_font_face_status: 0xC4D5D767
         - _ZNK3icu9RuleChain6selectEd: 0xC4ECE712
@@ -841,7 +841,7 @@ ScePsp2Compat:
         - png_get_gAMA: 0xC54DD2A5
         - png_set_read_status_fn: 0xC55449E9
         - cairo_scaled_font_get_font_face: 0xC566788B
-        - ScePsp2Compat_C6110642: 0xC6110642
+        - _ZN4Manx22NetworkProfileImplBase3getENS_14SettingOptTypeE: 0xC6110642
         - ScePsp2Compat_C6797113: 0xC6797113
         - ScePsp2Compat_sqlite3_value_text16: 0xC69850B4
         - pthread_mutexattr_init: 0xC6DA3459
@@ -851,50 +851,50 @@ ScePsp2Compat:
         - pthread_equal: 0xC74F2F8E
         - cairo_get_dash: 0xC7EF422A
         - png_write_sBIT: 0xC801D02F
-        - ScePsp2Compat_C83E4599: 0xC83E4599
-        - ScePsp2Compat_C86C0CF7: 0xC86C0CF7
+        - _ZN4Manx3Ssl15extractCertPemsEP17x509_store_ctx_stPNS0_10SslContextE: 0xC83E4599
+        - _ZN4Manx13KeyboardEventC1ENS0_4TypeENS0_9InputTypeEPKciibbbbb: 0xC86C0CF7
         - _ZN4Manx17getBaselineOffsetEPKwj: 0xC88EF069
         - mkdir: 0xC8DE4EA7
         - X509_STORE_add_cert: 0xC940E9E9
         - _ZN4Manx8X509cinfC2EPv: 0xC99F05AB
         - _ZN4Manx18getDefaultFontPathEv: 0xCA0C5B79
         - png_start_read_image: 0xCA0DF8AC
-        - ScePsp2Compat_CA340044: 0xCA340044
+        - _ZN4Manx15MediaPlayerPsp212supportsTypeEPKcS2_: 0xCA340044
         - png_read_filter_row_avg3_neon: 0xCA87D094
         - png_write_rows: 0xCA964822
         - ScePsp2Compat_CB150792: 0xCB150792
         - png_write_info_before_PLTE: 0xCB56129B
-        - ScePsp2Compat_CB586E20: 0xCB586E20
-        - ScePsp2Compat_CB93CC04: 0xCB93CC04
+        - _ZN4Manx10parseStyleEPKc: 0xCB586E20
+        - _ZN4Manx13WorkQueueImplC1EPKc: 0xCB93CC04
         - _ZN4Manx11JitSecurity29execRegionPrologueHltSledSizeEv: 0xCCCF9311
         - ucsdet_enableInputFilter: 0xCCD4E245
         - pthread_attr_getstack: 0xCCF9B562
-        - ScePsp2Compat_CD06F6FF: 0xCD06F6FF
+        - _ZN4Manx13FileLogWriterD0Ev: 0xCD06F6FF
         - _ZN4Manx14NetworkProfile22setOnLineStateCallbackEPFvbE: 0xCD642342
         - cairo_scaled_font_get_font_options: 0xCDC52260
-        - ScePsp2Compat_CE372217: 0xCE372217
+        - _ZN4Manx8PipePool6createEPiS1_: 0xCE372217
         - pthread_cond_init_sce: 0xCE37A53C
         - cairo_image_surface_get_height: 0xCE479334
         - _ZNK3icu11PluralRules6selectEd: 0xCE80C7DF
         - BIO_new_mem_buf: 0xCECAFC49
         - pthread_cond_destroy: 0xCED4C61B
-        - ScePsp2Compat_CF3FCF07: 0xCF3FCF07
-        - ScePsp2Compat_CF6DA2BF: 0xCF6DA2BF
-        - ScePsp2Compat_D00B0C7E: 0xD00B0C7E
+        - _ZN4Manx13WorkQueueImpl7destroyEv: 0xCF3FCF07
+        - _ZN4Manx12TimerManager8isActiveEPNS0_5TimerE: 0xCF6DA2BF
+        - _ZN4Manx21ResourceRequestLogger17appendMessageBodyEPKvPKcj: 0xD00B0C7E
         - _ZNK3icu9VTimeZone27writeZonePropsByDOW_GEQ_DOMERNS_9VTZWriterEaRKNS_13UnicodeStringEiiiiiddR10UErrorCode: 0xD06B0F40
-        - ScePsp2Compat_D1389570: 0xD1389570
+        - _ZN4Manx3Ssl13loadRootCertsEP10ssl_ctx_st: 0xD1389570
         - pthread_key_delete: 0xD13BA225
         - jpeg_start_decompress: 0xD15514AA
         - png_read_transform_info: 0xD18AC3A3
         - ScePsp2Compat_sqlite3_reset: 0xD1C31BAD
-        - ScePsp2Compat_D1C4289B: 0xD1C4289B
+        - _ZN4Manx20ResourceRequestEntry8isClosedEv: 0xD1C4289B
         - shutdown: 0xD2108D91
         - _ZN4Manx11getFontPathEPKwj: 0xD2A9D0E0
         - _ZN4Manx7RunLoop7currentEv: 0xD2CC8E3D
         - _ZN4Manx9X509chainD1Ev: 0xD2D472A4
         - ScePsp2Compat_sqlite3_interrupt: 0xD2D56C5E
         - _ZN4Manx8Gamepads6createEv: 0xD32319C1
-        - ScePsp2Compat_D38B5351: 0xD38B5351
+        - _ZN4Manx11RunLoopImpl4initEv: 0xD38B5351
         - uset_addAll: 0xD3F80CEB
         - UCNV_TO_U_CALLBACK_SUBSTITUTE: 0xD429D727
         - png_write_zTXt: 0xD435A233
@@ -904,13 +904,13 @@ ScePsp2Compat:
         - _ZN4Manx4Pipe5writeEiPKhjPj: 0xD4BCF915
         - xmlSAX2InternalSubset: 0xD5A05843
         - _ZNK3icu9VTimeZone20writeZonePropsByTimeERNS_9VTZWriterEaRKNS_13UnicodeStringEiidaR10UErrorCode: 0xD5B7BE8D
-        - ScePsp2Compat_D62C5674: 0xD62C5674
+        - _ZN4Manx14NetworkProfile15updateProxyInfoEv: 0xD62C5674
         - cairo_region_create_rectangles: 0xD63A4FCB
         - png_write_tRNS: 0xD6D39996
-        - ScePsp2Compat_D6FDAF6A: 0xD6FDAF6A
-        - ScePsp2Compat_D70C682C: 0xD70C682C
-        - ScePsp2Compat_D7E6ABC8: 0xD7E6ABC8
-        - ScePsp2Compat_D801A3FD: 0xD801A3FD
+        - _ZN4Manx8PipePool4initEv: 0xD6FDAF6A
+        - _ZN4Manx15MediaPlayerPsp210clearTrackEv: 0xD70C682C
+        - _ZN4Manx13FileLogWriterD1Ev: 0xD7E6ABC8
+        - _ZN4Manx21ResourceRequestLogger13debugFunctionEPv13curl_infotypePcj: 0xD801A3FD
         - cairo_set_matrix: 0xD8515B59
         - cairo_set_dash: 0xD92B6A4D
         - png_read_filter_row_up_neon: 0xD93CAA16
@@ -935,9 +935,9 @@ ScePsp2Compat:
         - send: 0xDF63C36D
         - _ZN4Manx8X509cinf15convertTime64_tEPNS_4DateE: 0xDFBC6A44
         - _ZN4Manx8X509nameC2EPv: 0xDFD64AE2
-        - ScePsp2Compat_E014D52E: 0xE014D52E
+        - _ZN4Manx20ResourceRequestEntry4dumpEPcPKcj: 0xE014D52E
         - curl_easy_strerror: 0xE086D703
-        - ScePsp2Compat_E0A5B0F6: 0xE0A5B0F6
+        - _ZN4Manx20ResourceRequestEntry5getIdEv: 0xE0A5B0F6
         - _ZNK4Manx6Cookie14netscapeCookieEv: 0xE0CAF974
         - _ZN4Manx6Screen6heightEv: 0xE0D800D1
         - cairo_debug_reset_static_data: 0xE0DB5AA4
@@ -945,8 +945,8 @@ ScePsp2Compat:
         - ScePsp2Compat_sqlite3_column_double: 0xE1B2E5FF
         - _ZN4Manx11getFontNameEPKwjPKcRNS_17FontSynthesisHintE: 0xE2589087
         - png_set_gAMA_fixed: 0xE26147E7
-        - ScePsp2Compat_E2F946C8: 0xE2F946C8
-        - ScePsp2Compat_E33818F2: 0xE33818F2
+        - _ZN4Manx15MediaPlayerPsp28addTrackEPKcS2_: 0xE2F946C8
+        - _ZN4Manx11RunLoopImpl5TimerD1Ev: 0xE33818F2
         - _ZN4Manx14NetworkUtility29setPrivilegedNetworkBandwidthENS0_13BandwidthModeE: 0xE368BC97
         - png_set_gamma_fixed: 0xE3E767E4
         - png_write_chunk_data: 0xE406A7CD
@@ -956,7 +956,7 @@ ScePsp2Compat:
         - cairo_region_destroy: 0xE480FB22
         - cairo_append_path: 0xE4B6E8A5
         - png_read_sig: 0xE4D77C1D
-        - ScePsp2Compat_E50E1197: 0xE50E1197
+        - _ZN4Manx18Curl_flush_cookiesEP13SessionHandlei: 0xE50E1197
         - curl_easy_cleanup: 0xE58ABD18
         - _ZN4Manx12TimerManagerD1Ev: 0xE5AA8F1E
         - _ZN4Manx11StoragePath21setUserStorageBaseDirEPKc: 0xE5B9FCC8
@@ -976,15 +976,15 @@ ScePsp2Compat:
         - usearch_setPattern: 0xE9A793D0
         - SSL_CTX_set_info_callback: 0xE9BE7976
         - png_write_chunk_start: 0xEA12A102
-        - ScePsp2Compat_EA28EACA: 0xEA28EACA
+        - _ZN4Manx15MediaPlayerPsp24loadEPKcS2_S2_: 0xEA28EACA
         - ScePsp2Compat_FT_Reference_Face: 0xEA651C7A
         - pa_push_marker: 0xEA97EFEB
         - xmlInitParser: 0xEB2A2CBF
-        - ScePsp2Compat_EBBA1EF7: 0xEBBA1EF7
+        - _ZN4Manx21ResourceRequestLogger14LogFileManagerC1Ev: 0xEBBA1EF7
         - cairo_pattern_reference: 0xEBD73972
         - png_set_longjmp_fn: 0xEC5CB6EF
         - ucol_getAttribute: 0xEC9AD5A5
-        - ScePsp2Compat_ED0309CA: 0xED0309CA
+        - _ZN4Manx9LogWriterD0Ev: 0xED0309CA
         - cairo_pattern_create_radial: 0xED65A4B5
         - _ZN4Manx10FontStream4readEPvjS1_: 0xEE2FE924
         - png_set_gAMA: 0xEE49C004
@@ -996,13 +996,13 @@ ScePsp2Compat:
         - cairo_scaled_font_text_extents: 0xF0368E50
         - _ZN4Manx11WebSecurity15filterReturnURLEPKcS2_S2_PciPiRb: 0xF03D07D9
         - cairo_get_group_target: 0xF0553932
-        - ScePsp2Compat_F0793000: 0xF0793000
+        - _ZN4Manx15MediaPlayerPsp2D2Ev: 0xF0793000
         - jpeg_std_error: 0xF092A788
         - jpeg_input_complete: 0xF0CCC16C
-        - ScePsp2Compat_F0D7581A: 0xF0D7581A
+        - _ZN4Manx10MemoryPool12makePoolNameEiPc: 0xF0D7581A
         - ubrk_setUText: 0xF1340A9E
         - _ZN4Manx21ResourceRequestLogger9AdminPageD1Ev: 0xF189A9B0
-        - ScePsp2Compat_F18C2B60: 0xF18C2B60
+        - _ZN4Manx15MediaPlayerPsp25pauseEv: 0xF18C2B60
         - _ZNK4Manx6Cookie4pathEv: 0xF1C2BB8B
         - _ZN4Manx21ResourceRequestLogger9AdminPageC2EPKc: 0xF227CD46
         - _ZN4Manx12SharedMemory4freeEi: 0xF23A2623
@@ -1010,7 +1010,7 @@ ScePsp2Compat:
         - ScePsp2Compat_F31AD582: 0xF31AD582
         - _ZN4Manx5Mutex7tryLockEv: 0xF3A7ABF3
         - _ZN4Manx12SharedMemory9duplicateEi: 0xF3DA5198
-        - ScePsp2Compat_F476FA7B: 0xF476FA7B
+        - _ZN4Manx11RunLoopImpl4pollEv: 0xF476FA7B
         - cairo_set_line_width: 0xF4B2CB8D
         - cairo_pattern_status: 0xF4B43968
         - png_init_read_transformations: 0xF4BFEA05
@@ -1018,34 +1018,34 @@ ScePsp2Compat:
         - pa_pop_marker: 0xF64CCD31
         - ulocdata_close: 0xF658B135
         - png_do_read_interlace: 0xF65CCD62
-        - ScePsp2Compat_F6C938EA: 0xF6C938EA
+        - _ZN4Manx8PipePool5writeEiPKhjPj: 0xF6C938EA
         - png_read_update_info: 0xF6D42FFD
-        - ScePsp2Compat_F6FE2FD0: 0xF6FE2FD0
+        - _ZN4Manx14NetworkProfile3setENS_14SettingOptTypeEPKc: 0xF6FE2FD0
         - _ZN4Manx6Bundle6createEv: 0xF71A1118
         - ScePsp2Compat_sqlite3_column_bytes: 0xF75D6F7B
         - cairo_image_surface_create_from_png_stream: 0xF7687326
         - usearch_getMatchedLength: 0xF7721FE6
         - ucnv_setFromUCallBack: 0xF7F4A5F3
         - _ZN4Manx8X509cinfC1EPv: 0xF8A0AE0D
-        - ScePsp2Compat_F9F32E13: 0xF9F32E13
-        - ScePsp2Compat_FA0812B8: 0xFA0812B8
+        - _ZN4Manx21ResourceRequestLogger14LogFileManager5getFDEv: 0xF9F32E13
+        - _ZN4Manx11RunLoopImplD1Ev: 0xFA0812B8
         - ucnv_toUnicode: 0xFA144522
         - cairo_restore: 0xFA15DC72
         - png_set_strip_16: 0xFA50CB75
-        - ScePsp2Compat_FA532EEF: 0xFA532EEF
+        - _ZN4Manx13WorkQueueImpl18dispatchAfterDelayEPNS_9WorkQueue8FunctionEd: 0xFA532EEF
         - curl_slist_append: 0xFA54FC20
         - curl_multi_cleanup: 0xFA7FF0C7
         - cairo_region_create: 0xFB0F3C11
         - write: 0xFB129366
         - _ZN4Manx9X509chainC1EPKS0_: 0xFB2FA593
-        - ScePsp2Compat_FB54A939: 0xFB54A939
+        - _ZN4Manx12TimerManager6insertEyPNS0_5TimerE: 0xFB54A939
         - xmlCtxtUseOptions: 0xFB68C2DB
         - pthread_mutexattr_settype: 0xFB68CE8A
         - png_set_read_user_transform_fn: 0xFBBCF45E
         - png_set_gray_to_rgb: 0xFBC42940
         - _ZN4Manx6Cookie6createEPKcS2_S2_: 0xFBD91FB9
         - _ZNK3icu9VTimeZone5writeERNS_9VTZWriterER10UErrorCode: 0xFC444C07
-        - ScePsp2Compat_FC695360: 0xFC695360
+        - _ZN4Manx15MediaPlayerPsp24playEv: 0xFC695360
         - _ZN4Manx7RunLoop4pollEv: 0xFCD8087F
         - _ZN4Manx9X509chainD2Ev: 0xFD13B20B
         - cairo_transform: 0xFD19A744
@@ -1054,48 +1054,48 @@ ScePsp2Compat:
         - cairo_ft_scaled_font_unlock_face: 0xFDC0D90A
         - cairo_font_options_status: 0xFDFAD43F
         - cairo_scaled_font_create: 0xFE31D6FE
-        - ScePsp2Compat_FE79607A: 0xFE79607A
+        - _ZN4Manx8X509name7getItemENS0_12X509NameTypeEiPcj: 0xFE79607A
         - _ZN4Manx8X509cinf6issuerEv: 0xFE7B70D6
         - xmlGetDocEntity: 0xFE7D410A
         - cairo_has_current_point: 0xFF15960B
         - png_get_gAMA_fixed: 0xFF42DC14
         - cairo_line_to: 0xFF5AE04B
       variables:
-        - ScePsp2Compat_06C4A2D8: 0x06C4A2D8
-        - ScePsp2Compat_1A2E94E3: 0x1A2E94E3
-        - ScePsp2Compat_24ECA515: 0x24ECA515
-        - ScePsp2Compat_255F9291: 0x255F9291
+        - _ZTVN4Manx22NetworkProfileImplBaseE: 0x06C4A2D8
+        - _ZN4Manx11StoragePath20s_userStorageBaseDirE: 0x1A2E94E3
+        - _ZTVN4Manx13FileLogWriterE: 0x24ECA515
+        - _ZN4Manx11StoragePath10s_appCacheE: 0x255F9291
         - _ZTVN4Manx11MediaPlayerE: 0x257280A0
-        - ScePsp2Compat_26BE6EDD: 0x26BE6EDD
+        - _ZN4Manx11StoragePath14s_localStorageE: 0x26BE6EDD
         - _ZTVN4Manx21ResourceRequestLoggerE: 0x273B9787
         - _ZTVN4Manx8GamepadsE: 0x33CF5C36
-        - ScePsp2Compat_35CFD6AB: 0x35CFD6AB
-        - ScePsp2Compat_3EA7E912: 0x3EA7E912
-        - ScePsp2Compat_51A3159D: 0x51A3159D
+        - _ZTVN4Manx18NetworkProfileImplE: 0x35CFD6AB
+        - _ZTVN4Manx12GamepadsNoneE: 0x3EA7E912
+        - _ZTVN4Manx15MediaPlayerPsp2E: 0x51A3159D
         - _ZTVN4Manx5MutexE: 0x5C93F9C3
-        - ScePsp2Compat_6C411E13: 0x6C411E13
+        - _ZTVN4Manx16SharedMemoryPSP2E: 0x6C411E13
         - _ZTVN4Manx3Ssl10SslContextE: 0x6CD32BE5
         - _ZTVN4Manx7RunLoopE: 0x712B8903
-        - ScePsp2Compat_77EC4625: 0x77EC4625
+        - s_vmMemBlockUid: 0x77EC4625
         - _ZTVN4Manx12SharedMemoryE: 0x7ED2EE6B
-        - ScePsp2Compat_8273C147: 0x8273C147
-        - ScePsp2Compat_8E9A0FE5: 0x8E9A0FE5
-        - ScePsp2Compat_8F20A163: 0x8F20A163
+        - _ZN4Manx11StoragePath13s_sqlDatabaseE: 0x8273C147
+        - _ZTVN4Manx11RunLoopImplE: 0x8E9A0FE5
+        - _ZTVN4Manx13WorkQueueImplE: 0x8F20A163
         - xmlMalloc: 0x93F0F3E6
         - _ZN4Manx21ResourceRequestLogger10s_instanceE: 0x9A088483
         - _ZTVN4Manx9WorkQueueE: 0xA05FEC34
         - _ZTVN4Manx7RunLoop5TimerE: 0xA1571248
-        - ScePsp2Compat_C217AF9A: 0xC217AF9A
-        - ScePsp2Compat_C40C5C97: 0xC40C5C97
+        - _ZTVN4Manx11RunLoopImpl5TimerE: 0xC217AF9A
+        - _ZN4Manx11RunLoopImpl5s_keyE: 0xC40C5C97
         - xmlFree: 0xCA9D452A
-        - ScePsp2Compat_D6B4E9BE: 0xD6B4E9BE
-        - ScePsp2Compat_DA580173: 0xDA580173
-        - ScePsp2Compat_DAA759A4: 0xDAA759A4
-        - ScePsp2Compat_DD878571: 0xDD878571
-        - ScePsp2Compat_E0748266: 0xE0748266
-        - ScePsp2Compat_E15595AE: 0xE15595AE
-        - ScePsp2Compat_E4FAFD94: 0xE4FAFD94
+        - _ZTVN4Manx9LogWriterE: 0xD6B4E9BE
+        - _ZN4Manx11StoragePath22s_systemStorageBaseDirE: 0xDA580173
+        - _ZTVN4Manx20ResourceRequestEntryE: 0xDAA759A4
+        - sfmt19937_context: 0xDD878571
+        - _ZN4Manx11StoragePath14s_iconDatabaseE: 0xE0748266
+        - _ZN4Manx11StoragePath15s_cookieStorageE: 0xE15595AE
+        - _ZTVN4Manx13WorkQueueImpl5TimerE: 0xE4FAFD94
         - _ZN4Manx3Ssl10SslContext21postNotifyOriginFrameE: 0xE687DB64
-        - ScePsp2Compat_EA78CAFD: 0xEA78CAFD
+        - _ZN4Manx21ResourceRequestLogger14LogFileManager10s_instanceE: 0xEA78CAFD
         - _ZTVN4Manx21ResourceRequestLogger9AdminPageE: 0xECE6B1C8
-        - ScePsp2Compat_EDF84283: 0xEDF84283
+        - _ZN4Manx22NetworkProfileImplBase10s_instanceE: 0xEDF84283

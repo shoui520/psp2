@@ -223,9 +223,12 @@ def linux_wrapper(program, path):
 		run = f'exec "{program}" "$@"'
 	elif SYSTEM == 'macos':
 		inst = _lima_instance()
+		exec_py = ('import os,sys;'
+		           'a=sys.stdin.buffer.read().split(b"\\0")[:-1];'
+		           'os.execv(sys.argv[1],[sys.argv[1]]+[x.decode("utf-8","surrogateescape") for x in a])')
 		run = (f'n=0; for a in "$@"; do n=$((n + ${{#a}} + 1)); done\n'
 		       f'if [ "$n" -gt 4000 ]; then\n'
-		       f'  printf \'%s\\0\' "$@" | limactl shell --workdir "$PWD" {inst} -- xargs -0 "{program}"\n'
+		       f'  printf \'%s\\0\' "$@" | limactl shell --workdir "$PWD" {inst} -- python3 -c \'{exec_py}\' "{program}"\n'
 		       f'  exit $?\n'
 		       f'fi\n'
 		       f'exec limactl shell --workdir "$PWD" {inst} -- "{program}" "$@"')

@@ -423,6 +423,8 @@ def references(e):
 			continue			# segment offsets and PREL31 (handled by move())
 		if code == 0:
 			continue			# R_ARM_NONE: ld's leftover of a merged .eh_frame CIE
+		if code == 40:
+			continue			# R_ARM_V4BX: ARMv4T BX marker (no-op on ARMv7)
 		if code == 106:
 			continue			# R_ARM_TLS_LDO32: static offset within this module's TLS block
 		if shndx == SHN_UNDEF:

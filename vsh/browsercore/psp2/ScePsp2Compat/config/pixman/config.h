@@ -1,0 +1,24 @@
+#ifndef PSP2_COMPAT_PIXMAN_CONFIG_H
+#define PSP2_COMPAT_PIXMAN_CONFIG_H
+
+#define PACKAGE "pixman"
+#define PACKAGE_VERSION "0.28.2"
+
+#define HAVE_STDINT_H 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_UNISTD_H 1
+#define HAVE_SYS_TYPES_H 1
+#define HAVE_SYS_STAT_H 1
+#define HAVE_MEMORY_H 1
+#define HAVE_STRING_H 1
+#define HAVE_STRINGS_H 1
+#define HAVE_STDLIB_H 1
+
+/* #undef HAVE_PTHREADS */
+/* #undef HAVE_PTHREAD_SETSPECIFIC */
+#define TLS __thread
+#define USE_ARM_NEON 1
+
+#define SIZEOF_LONG 4
+
+#endif /* PSP2_COMPAT_PIXMAN_CONFIG_H */

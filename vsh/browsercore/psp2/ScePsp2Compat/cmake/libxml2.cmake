@@ -1,0 +1,51 @@
+# libxml2 2.8.0 for ScePsp2Compat
+set(COMPAT_XML2_DIR "${PSP2_SRC}/contrib/libxml2-2.8.0")
+set(COMPAT_XML2_CFG "${CMAKE_CURRENT_LIST_DIR}/../config/libxml2")
+
+set(COMPAT_XML2_SOURCES
+	"${COMPAT_XML2_DIR}/SAX.c"
+	"${COMPAT_XML2_DIR}/entities.c"
+	"${COMPAT_XML2_DIR}/encoding.c"
+	"${COMPAT_XML2_DIR}/error.c"
+	"${COMPAT_XML2_DIR}/parserInternals.c"
+	"${CMAKE_CURRENT_LIST_DIR}/../src/libxml2/parser.c"
+	"${CMAKE_CURRENT_LIST_DIR}/../src/libxml2/tree.c"
+	"${COMPAT_XML2_DIR}/hash.c"
+	"${COMPAT_XML2_DIR}/list.c"
+	"${COMPAT_XML2_DIR}/xmlIO.c"
+	"${COMPAT_XML2_DIR}/xmlmemory.c"
+	"${COMPAT_XML2_DIR}/uri.c"
+	"${COMPAT_XML2_DIR}/valid.c"
+	"${COMPAT_XML2_DIR}/xlink.c"
+	"${COMPAT_XML2_DIR}/HTMLparser.c"
+	"${COMPAT_XML2_DIR}/HTMLtree.c"
+	"${COMPAT_XML2_DIR}/debugXML.c"
+	"${COMPAT_XML2_DIR}/DOCBparser.c"
+	"${COMPAT_XML2_DIR}/catalog.c"
+	"${COMPAT_XML2_DIR}/globals.c"
+	"${COMPAT_XML2_DIR}/threads.c"
+	"${COMPAT_XML2_DIR}/c14n.c"
+	"${COMPAT_XML2_DIR}/xmlstring.c"
+	"${COMPAT_XML2_DIR}/xmlregexp.c"
+	"${COMPAT_XML2_DIR}/xmlschemas.c"
+	"${COMPAT_XML2_DIR}/xmlschemastypes.c"
+	"${COMPAT_XML2_DIR}/xmlunicode.c"
+	"${COMPAT_XML2_DIR}/xmlreader.c"
+	"${COMPAT_XML2_DIR}/relaxng.c"
+	"${CMAKE_CURRENT_LIST_DIR}/../src/libxml2/dict.c"
+	"${CMAKE_CURRENT_LIST_DIR}/../src/libxml2/SAX2.c"
+	"${COMPAT_XML2_DIR}/xmlwriter.c"
+	"${COMPAT_XML2_DIR}/legacy.c"
+	"${COMPAT_XML2_DIR}/chvalid.c"
+	"${COMPAT_XML2_DIR}/pattern.c"
+	"${COMPAT_XML2_DIR}/xmlsave.c"
+	"${COMPAT_XML2_DIR}/xmlmodule.c"
+	"${COMPAT_XML2_DIR}/schematron.c"
+	"${COMPAT_XML2_DIR}/xzlib.c"
+)
+
+set_source_files_properties(${COMPAT_XML2_SOURCES} PROPERTIES
+	COMPILE_OPTIONS "-O2;-Xssp=strong"
+	COMPILE_DEFINITIONS "NDEBUG;HAVE_CONFIG_H;_REENTRANT;IN_LIBXML"
+	INCLUDE_DIRECTORIES "${COMPAT_XML2_CFG};${COMPAT_XML2_DIR}/include;${COMPAT_XML2_DIR};${PSP2_SRC}/contrib/zlib-1.2.6;${CMAKE_CURRENT_LIST_DIR}/../config/icu;${PSP2_SRC}/contrib/icu-4.0.1/source/common;${COMPAT_POSIX_INC};$ENV{PSP2_SDK}/target/include;$ENV{PSP2_SDK}/target/include_common"
+)
