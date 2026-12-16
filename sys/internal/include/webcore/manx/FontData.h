@@ -20,7 +20,7 @@ void destroy(Handle handle);
 int open(const char *path, Handle handle);
 unsigned int size(Handle handle);
 int close(Handle handle);
-unsigned int seek(unsigned int offset, Handle handle);
+int seek(unsigned int offset, Handle handle);
 int read(void *buffer, unsigned int count, Handle handle);
 
 } // namespace FontStream

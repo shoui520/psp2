@@ -3,7 +3,15 @@
 
 #include <stddef.h>
 
+#define MAX_COOKIE_JAR_FILE_SIZE (1024 * 1024)
+
 namespace Manx {
+
+enum HttpAuthType {
+	HttpAuthNone = 0,
+	HttpAuthBasic = 1,
+	HttpAuthDigest = 2,
+};
 
 enum SettingOptType {
 	NetPropsSslVerifyVersion = 0,

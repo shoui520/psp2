@@ -17,6 +17,8 @@ typedef void (*sighandler_t)(int);
 #define SIGALRM 14
 #define SIGTERM 15
 #define SIGSTOP 19
+#define SIGUSR1 30
+#define SIGUSR2 31
 
 #define NSIG 32
 

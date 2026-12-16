@@ -1,0 +1,6 @@
+#ifndef WEBKIT_CONFIG_MANX_CURRENT_TIME_H
+#define WEBKIT_CONFIG_MANX_CURRENT_TIME_H
+
+#include <manx/Date.h>
+
+#endif /* WEBKIT_CONFIG_MANX_CURRENT_TIME_H */

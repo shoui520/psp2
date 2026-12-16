@@ -3,6 +3,15 @@
 
 #include <stddef.h>
 
+#define PA_COLOR_RED     0x800000ffU
+#define PA_COLOR_GREEN   0x8000ff00U
+#define PA_COLOR_BLUE    0x80ff0000U
+#define PA_COLOR_YELLOW  0x8000ffffU
+#define PA_COLOR_MAGENTA 0x80ff00ffU
+#define PA_COLOR_CYAN    0x80ffff00U
+#define PA_COLOR_WHITE   0x80ffffffU
+#define PA_COLOR_BLACK   0x80000000U
+
 #ifdef __cplusplus
 extern "C" {
 #endif

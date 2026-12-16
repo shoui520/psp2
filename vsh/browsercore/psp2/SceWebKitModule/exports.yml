@@ -4,9 +4,9 @@ SceWebKit:
     major: 1
     minor: 1
   main:
-    start: module_start
-    stop: module_stop
-    exit: module_exit
+    start: __module_start__
+    stop: __module_stop__
+    exit: __module_exit__
   libraries:
     SceWebKit:
       syscall: false
@@ -14,7 +14,7 @@ SceWebKit:
       nid: 0x026D334F
       functions:
         - _ZN6MXGlue17WebViewClientImpl17setCursorPositionEN6WebKit8WebPointE: 0x006B6505
-        - SceWebKit_0078DAF3: 0x0078DAF3
+        - _ZN7WebCore29inspectorProtocolVersionMajorEv: 0x0078DAF3
         - _ZN22PlatformStrategiesManx17setCookiesFromDOMERKN7WebCore21NetworkStorageSessionERKNS0_4KURLES6_RKN3WTF6StringE: 0x0108B53E
         - _ZN7WebCore21FrameLoaderClientManx11forceLayoutEv: 0x013FFCB4
         - _ZN7WebCore11TiledBuffer12memcpyThreadEv: 0x0167D9B3
@@ -137,7 +137,7 @@ SceWebKit:
         - _ZN7WebCore16ChromeClientManx14keyboardUIModeEv: 0x28EEA5A0
         - _ZN6WebKit25WebSocketServerConnection20sendWebSocketMessageERKN3WTF6StringE: 0x29250FA0
         - _ZN6WebKit14WebViewPrivate12initSettingsEv: 0x29A4EA67
-        - SceWebKit_2AAA6F11: 0x2AAA6F11
+        - _ZN7WebCore32supportsInspectorProtocolVersionERKN3WTF6StringE: 0x2AAA6F11
         - _ZN7WebCore19SearchPopupMenuManxC2EPNS_15PopupMenuClientE: 0x2B4789E2
         - _ZN7WebCore18TiledBufferPainterD2Ev: 0x2B4A3D6B
         - _ZN7WebCore21GeolocationClientManx12stopUpdatingEv: 0x2BCEAE8B
@@ -305,7 +305,7 @@ SceWebKit:
         - _ZN7WebCore21FrameLoaderClientManx11createFrameERKNS_4KURLERKN3WTF6StringEPNS_21HTMLFrameOwnerElementES7_bii: 0x5EC1EA15
         - _ZThn44_N7WebCore19InspectorServerManx37didReceiveWebSocketUpgradeHTTPRequestEPN6WebKit25WebSocketServerConnectionEN3WTF10PassRefPtrINS1_11HTTPRequestEEE: 0x5F2F239E
         - _ZN7WebCore21FrameLoaderClientManx12dispatchShowEv: 0x5FED1D47
-        - SceWebKit_60C0723E: 0x60C0723E
+        - _ZN7WebCore29inspectorProtocolVersionMinorEv: 0x60C0723E
         - _ZN7WebCore14DragClientManx23dragControllerDestroyedEv: 0x6148F720
         - _ZN7WebCore21FrameLoaderClientManx38dispatchDidLoadResourceFromMemoryCacheEPNS_14DocumentLoaderERKNS_15ResourceRequestERKNS_16ResourceResponseEi: 0x61C67156
         - _ZNK7WebCore16ChromeClientManx21createSearchPopupMenuEPNS_15PopupMenuClientE: 0x61D60CB9
@@ -598,7 +598,7 @@ SceWebKit:
         - _ZN6WebKit11HTTPRequestC2Ev: 0xBC668E0D
         - _ZN6MXGlue7WebView20requestDownloadImageEv: 0xBC70A015
         - _ZN6WebKit15WebSocketServerC1EPNS_21WebSocketServerClientE: 0xBCA6DA02
-        - SceWebKit_BCEFC3D8: 0xBCEFC3D8
+        - _ZN7WebCore24inspectorProtocolVersionEv: 0xBCEFC3D8
         - _ZN6WebKit14WebViewPrivateD2Ev: 0xBD1ECB2F
         - _ZN7WebCore21FrameLoaderClientManx22provisionalLoadStartedEv: 0xBD784977
         - _ZN6MXGlue7WebView11isWebThreadEv: 0xBDA834CA
@@ -820,7 +820,7 @@ SceWebKit:
         - _ZTVN7WebCore16ChromeClientManxE: 0x02A624E8
         - _ZN6MXGlue14WebViewManager13s_initializedE: 0x03EE655F
         - _ZTVN6WebKit25WebSocketServerConnectionE: 0x05644A21
-        - SceWebKit_06E0B2BD: 0x06E0B2BD
+        - _ZTVN3WTF17BoundFunctionImplINS_15FunctionWrapperIMN6WebKit23SocketConnectionHandlerEFviEEEFvPS3_iEEE: 0x06E0B2BD
         - _ZTVN7WebCore15CookiesStrategyE: 0x09C0975A
         - _ZTVN6WebKit11HTTPRequestE: 0x0C250C41
         - SceWebKit_0EDE886B: 0x0EDE886B
@@ -833,11 +833,11 @@ SceWebKit:
         - _ZN6MXGlue14WebViewManager13s_resultQueueE: 0x315386A7
         - _ZTVN7WebCore17NetworkingContextE: 0x3261A7A4
         - _ZN6MXGlue14WebViewManager13s_callbackOutE: 0x32D6669F
-        - SceWebKit_342E24D1: 0x342E24D1
+        - _ZTVN3WTF12FunctionImplIFvvEEE: 0x342E24D1
         - _ZTVN7WebCore20SharedWorkerStrategyE: 0x3533BAA0
         - _ZTVN11tilebackend16PainterInterfaceE: 0x37F0CA5C
         - _ZTVN7WebCore30GeolocationClientManxNullifiedE: 0x3CB0913E
-        - SceWebKit_3E432EF1: 0x3E432EF1
+        - _ZTVN6motion14MotionProvider6ClientE: 0x3E432EF1
         - _ZN6MXGlue14WebViewManager12s_callbackInE: 0x3E9E20B2
         - _ZTVN7WebCore20InspectorStateClientE: 0x4C950E39
         - _ZN6MXGlue14WebViewManager14s_commandQueueE: 0x4CEA69FC
@@ -855,7 +855,7 @@ SceWebKit:
         - _ZN6MXGlue14WebViewManager18s_callbackUserDataE: 0x7F6A349A
         - _ZTVN7WebCore26FrameNetworkingContextManxE: 0x8031A716
         - _ZTVN7WebCore23DeviceOrientationClientE: 0x810620BC
-        - SceWebKit_81482DF9: 0x81482DF9
+        - _ZTVN6WebKit21WebSocketServerClientE: 0x81482DF9
         - _ZTVN7WebCore19VisitedLinkStrategyE: 0x82422E56
         - _ZTVN7WebCore18DeviceMotionClientE: 0x86AC6481
         - _ZTVN6WebKit11WebSettingsE: 0x8B01122D
@@ -881,9 +881,9 @@ SceWebKit:
         - _ZTVSt22_System_error_category: 0xD73E6AE8
         - _ZTVN7WebCore17GeolocationClientE: 0xD82D8B77
         - _ZTV22PlatformStrategiesManx: 0xDC357BE7
-        - SceWebKit_DDC029CB: 0xDDC029CB
+        - _ZTVN7WebCore7RunLoop5TimerIN6WebKit14WebViewPrivateEEE: 0xDDC029CB
         - _ZTVSt23_Generic_error_category: 0xDEA0B9DB
-        - SceWebKit_E26EB272: 0xE26EB272
+        - _ZTVN6motion19OrientationProvider6ClientE: 0xE26EB272
         - _ZTVN6WebKit13WebViewClientE: 0xE5BEF2C0
         - _ZTVN7WebCore15InspectorObjectE: 0xEADC4C64
         - _ZTVN7WebCore12DeviceClientE: 0xEDFE3B3D

@@ -68,7 +68,7 @@ int close(Handle handle)
 	return 0;
 }
 
-unsigned int seek(unsigned int offset, Handle handle)
+int seek(unsigned int offset, Handle handle)
 {
 	if (handle == 0)
 		return 0;
@@ -79,7 +79,7 @@ unsigned int seek(unsigned int offset, Handle handle)
 	if (offset < target)
 		target = offset;
 	ctx->offset = target;
-	return target;
+	return (int)target;
 }
 
 int read(void *buffer, unsigned int count, Handle handle)

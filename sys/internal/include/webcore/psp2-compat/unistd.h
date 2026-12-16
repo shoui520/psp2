@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <sys/types.h>
+#include <time.h>
 
 #define F_OK 0
 #define X_OK 1
@@ -50,9 +51,12 @@ int setenv(const char *name, const char *value, int overwrite);
 size_t strlcpy(char *dst, const char *src, size_t size);
 size_t strlcat(char *dst, const char *src, size_t size);
 
+#ifndef _PSP2_COMPAT_TIME_R_DECLARED
+#define _PSP2_COMPAT_TIME_R_DECLARED
 struct tm;
 struct tm *gmtime_r(const time_t *timep, struct tm *result);
 struct tm *localtime_r(const time_t *timep, struct tm *result);
+#endif
 
 #ifdef __cplusplus
 }

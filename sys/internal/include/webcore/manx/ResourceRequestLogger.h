@@ -4,6 +4,7 @@
 #include <rtc.h>
 #include <stddef.h>
 
+#ifndef __CURL_CURL_H
 enum curl_infotype {
 	CURLINFO_TEXT = 0,
 	CURLINFO_HEADER_IN,
@@ -14,6 +15,7 @@ enum curl_infotype {
 	CURLINFO_SSL_DATA_OUT,
 	CURLINFO_END
 };
+#endif
 
 namespace Manx {
 

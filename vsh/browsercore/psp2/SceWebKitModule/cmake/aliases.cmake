@@ -1,0 +1,69 @@
+# Linker symbol aliases:
+# 1) Bare FT_*/sqlite3_* calls -> ScePsp2Compat_* import stubs (with -u to pull from stub archive)
+# 2) Anonymous-namespace TiledBufferPainter.cpp exports (whose SNC 8-hex path hash differs from Sony's)
+set(WK_ALIAS_LINK_OPTIONS
+	-Wl,-u,ScePsp2Compat_FT_Done_Face -Wl,--defsym=FT_Done_Face=ScePsp2Compat_FT_Done_Face
+	-Wl,-u,ScePsp2Compat_FT_Get_Char_Index -Wl,--defsym=FT_Get_Char_Index=ScePsp2Compat_FT_Get_Char_Index
+	-Wl,-u,ScePsp2Compat_FT_Get_Sfnt_Table -Wl,--defsym=FT_Get_Sfnt_Table=ScePsp2Compat_FT_Get_Sfnt_Table
+	-Wl,-u,ScePsp2Compat_FT_MulFix -Wl,--defsym=FT_MulFix=ScePsp2Compat_FT_MulFix
+	-Wl,-u,ScePsp2Compat_FT_New_Memory_Face -Wl,--defsym=FT_New_Memory_Face=ScePsp2Compat_FT_New_Memory_Face
+	-Wl,-u,ScePsp2Compat_FT_Open_Face -Wl,--defsym=FT_Open_Face=ScePsp2Compat_FT_Open_Face
+	-Wl,-u,ScePsp2Compat_FT_Reference_Face -Wl,--defsym=FT_Reference_Face=ScePsp2Compat_FT_Reference_Face
+	-Wl,-u,ScePsp2Compat_FT_RoundFix -Wl,--defsym=FT_RoundFix=ScePsp2Compat_FT_RoundFix
+	-Wl,-u,ScePsp2Compat_FT_Select_Charmap -Wl,--defsym=FT_Select_Charmap=ScePsp2Compat_FT_Select_Charmap
+	-Wl,-u,ScePsp2Compat_sqlite3_bind_blob -Wl,--defsym=sqlite3_bind_blob=ScePsp2Compat_sqlite3_bind_blob
+	-Wl,-u,ScePsp2Compat_sqlite3_bind_double -Wl,--defsym=sqlite3_bind_double=ScePsp2Compat_sqlite3_bind_double
+	-Wl,-u,ScePsp2Compat_sqlite3_bind_int -Wl,--defsym=sqlite3_bind_int=ScePsp2Compat_sqlite3_bind_int
+	-Wl,-u,ScePsp2Compat_sqlite3_bind_int64 -Wl,--defsym=sqlite3_bind_int64=ScePsp2Compat_sqlite3_bind_int64
+	-Wl,-u,ScePsp2Compat_sqlite3_bind_null -Wl,--defsym=sqlite3_bind_null=ScePsp2Compat_sqlite3_bind_null
+	-Wl,-u,ScePsp2Compat_sqlite3_bind_parameter_count -Wl,--defsym=sqlite3_bind_parameter_count=ScePsp2Compat_sqlite3_bind_parameter_count
+	-Wl,-u,ScePsp2Compat_sqlite3_bind_text16 -Wl,--defsym=sqlite3_bind_text16=ScePsp2Compat_sqlite3_bind_text16
+	-Wl,-u,ScePsp2Compat_sqlite3_busy_handler -Wl,--defsym=sqlite3_busy_handler=ScePsp2Compat_sqlite3_busy_handler
+	-Wl,-u,ScePsp2Compat_sqlite3_busy_timeout -Wl,--defsym=sqlite3_busy_timeout=ScePsp2Compat_sqlite3_busy_timeout
+	-Wl,-u,ScePsp2Compat_sqlite3_close -Wl,--defsym=sqlite3_close=ScePsp2Compat_sqlite3_close
+	-Wl,-u,ScePsp2Compat_sqlite3_column_blob -Wl,--defsym=sqlite3_column_blob=ScePsp2Compat_sqlite3_column_blob
+	-Wl,-u,ScePsp2Compat_sqlite3_column_bytes -Wl,--defsym=sqlite3_column_bytes=ScePsp2Compat_sqlite3_column_bytes
+	-Wl,-u,ScePsp2Compat_sqlite3_column_bytes16 -Wl,--defsym=sqlite3_column_bytes16=ScePsp2Compat_sqlite3_column_bytes16
+	-Wl,-u,ScePsp2Compat_sqlite3_column_decltype16 -Wl,--defsym=sqlite3_column_decltype16=ScePsp2Compat_sqlite3_column_decltype16
+	-Wl,-u,ScePsp2Compat_sqlite3_column_double -Wl,--defsym=sqlite3_column_double=ScePsp2Compat_sqlite3_column_double
+	-Wl,-u,ScePsp2Compat_sqlite3_column_int -Wl,--defsym=sqlite3_column_int=ScePsp2Compat_sqlite3_column_int
+	-Wl,-u,ScePsp2Compat_sqlite3_column_int64 -Wl,--defsym=sqlite3_column_int64=ScePsp2Compat_sqlite3_column_int64
+	-Wl,-u,ScePsp2Compat_sqlite3_column_name16 -Wl,--defsym=sqlite3_column_name16=ScePsp2Compat_sqlite3_column_name16
+	-Wl,-u,ScePsp2Compat_sqlite3_column_text16 -Wl,--defsym=sqlite3_column_text16=ScePsp2Compat_sqlite3_column_text16
+	-Wl,-u,ScePsp2Compat_sqlite3_column_type -Wl,--defsym=sqlite3_column_type=ScePsp2Compat_sqlite3_column_type
+	-Wl,-u,ScePsp2Compat_sqlite3_column_value -Wl,--defsym=sqlite3_column_value=ScePsp2Compat_sqlite3_column_value
+	-Wl,-u,ScePsp2Compat_sqlite3_data_count -Wl,--defsym=sqlite3_data_count=ScePsp2Compat_sqlite3_data_count
+	-Wl,-u,ScePsp2Compat_sqlite3_errcode -Wl,--defsym=sqlite3_errcode=ScePsp2Compat_sqlite3_errcode
+	-Wl,-u,ScePsp2Compat_sqlite3_errmsg -Wl,--defsym=sqlite3_errmsg=ScePsp2Compat_sqlite3_errmsg
+	-Wl,-u,ScePsp2Compat_sqlite3_expired -Wl,--defsym=sqlite3_expired=ScePsp2Compat_sqlite3_expired
+	-Wl,-u,ScePsp2Compat_sqlite3_extended_result_codes -Wl,--defsym=sqlite3_extended_result_codes=ScePsp2Compat_sqlite3_extended_result_codes
+	-Wl,-u,ScePsp2Compat_sqlite3_finalize -Wl,--defsym=sqlite3_finalize=ScePsp2Compat_sqlite3_finalize
+	-Wl,-u,ScePsp2Compat_sqlite3_get_autocommit -Wl,--defsym=sqlite3_get_autocommit=ScePsp2Compat_sqlite3_get_autocommit
+	-Wl,-u,ScePsp2Compat_sqlite3_interrupt -Wl,--defsym=sqlite3_interrupt=ScePsp2Compat_sqlite3_interrupt
+	-Wl,-u,ScePsp2Compat_sqlite3_last_insert_rowid -Wl,--defsym=sqlite3_last_insert_rowid=ScePsp2Compat_sqlite3_last_insert_rowid
+	-Wl,-u,ScePsp2Compat_sqlite3_open16 -Wl,--defsym=sqlite3_open16=ScePsp2Compat_sqlite3_open16
+	-Wl,-u,ScePsp2Compat_sqlite3_prepare16_v2 -Wl,--defsym=sqlite3_prepare16_v2=ScePsp2Compat_sqlite3_prepare16_v2
+	-Wl,-u,ScePsp2Compat_sqlite3_reset -Wl,--defsym=sqlite3_reset=ScePsp2Compat_sqlite3_reset
+	-Wl,-u,ScePsp2Compat_sqlite3_set_authorizer -Wl,--defsym=sqlite3_set_authorizer=ScePsp2Compat_sqlite3_set_authorizer
+	-Wl,-u,ScePsp2Compat_sqlite3_step -Wl,--defsym=sqlite3_step=ScePsp2Compat_sqlite3_step
+	-Wl,-u,ScePsp2Compat_sqlite3_total_changes -Wl,--defsym=sqlite3_total_changes=ScePsp2Compat_sqlite3_total_changes
+	-Wl,-u,ScePsp2Compat_sqlite3_value_double -Wl,--defsym=sqlite3_value_double=ScePsp2Compat_sqlite3_value_double
+	-Wl,-u,ScePsp2Compat_sqlite3_value_text16 -Wl,--defsym=sqlite3_value_text16=ScePsp2Compat_sqlite3_value_text16
+	-Wl,-u,ScePsp2Compat_sqlite3_value_type -Wl,--defsym=sqlite3_value_type=ScePsp2Compat_sqlite3_value_type
+	# TiledBufferPainter.cpp anonymous-namespace exports
+	-Wl,--defsym=SceWebKit_42F7B265=_ZN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e77toRGB24EPhPKhi
+	-Wl,--defsym=SceWebKit_0674E232=_ZN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e712workerThreadEv
+	-Wl,--defsym=SceWebKit_F96B1470=_ZN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e718createCairoSurfaceERKN7WebCore7IntSizeE
+	-Wl,--defsym=SceWebKit_A4CE2BC9=_ZN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e720FallbackPainterCairoC1Ev
+	-Wl,--defsym=SceWebKit_ADBC2B04=_ZN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e720FallbackPainterCairoC2Ev
+	-Wl,--defsym=SceWebKit_1D96BF25=_ZN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e720FallbackPainterCairo10beginPaintEPN11tilebackend15PlatformSurfaceE
+	-Wl,--defsym=SceWebKit_1165949D=_ZN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e720FallbackPainterCairo8endPaintEv
+	-Wl,--defsym=SceWebKit_7BC97FEB=_ZN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e720FallbackPainterCairo7doPaintERKN11tilebackend7TextureERKNS1_9FloatRectE
+	-Wl,--defsym=SceWebKit_1FF2A4D8=_ZN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e720FallbackPainterCairo11doPaintFastERKN11tilebackend7TextureERKNS1_9FloatRectE
+	-Wl,--defsym=SceWebKit_C9E99B78=_ZN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e720FallbackPainterCairo11drawTextureERKN11tilebackend7TextureERKNS1_9FloatRectERKNS1_20TransformationMatrixEf
+	-Wl,--defsym=SceWebKit_B7DC3E6A=_ZN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e720FallbackPainterCairo14drawSolidColorERKN11tilebackend9FloatRectERKNS1_20TransformationMatrixERKNS1_5ColorE
+	-Wl,--defsym=SceWebKit_31435AAA=_ZTVN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e720FallbackPainterCairoE
+	-Wl,--defsym=SceWebKit_A69A6DA7=_ZTVN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e712FallbackPoolE
+	-Wl,--defsym=SceWebKit_FC0F4387=_ZN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e717s_fallbackPainterE
+	-Wl,--defsym=SceWebKit_0EDE886B=_ZN46_GLOBAL__N__22_TiledBufferPainter_cpp_ca93d0e714s_fallbackPoolE
+)

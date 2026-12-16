@@ -19,7 +19,7 @@ typedef SceKernelLwCondWork pthread_cond_t;
 
 typedef struct {
 	int priority;
-	unsigned int stackSize;
+	unsigned int stacksize;
 	const char *name;
 } pthread_attr_t;
 
@@ -27,6 +27,8 @@ typedef struct {
 	int id;
 	volatile int writeCount;
 } pthread_rwlock_t;
+
+#define PTHREAD_KEYS_MAX 64
 
 #define PTHREAD_ONCE_INIT 0
 #define PTHREAD_MUTEX_INITIALIZER { { 0, 0, 0, 0 } }

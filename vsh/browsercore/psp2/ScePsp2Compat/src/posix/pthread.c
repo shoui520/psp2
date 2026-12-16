@@ -163,7 +163,7 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
     if (attr != NULL) {
         pthread_attr_t *mutAttr = (pthread_attr_t *)attr;
         if (strcmp(mutAttr->name, "WebThread") == 0)
-            mutAttr->stackSize = 0x100000;
+            mutAttr->stacksize = 0x100000;
         if (strncmp(mutAttr->name, "Sce", 3) != 0) {
             snprintf(nameBuf, sizeof(nameBuf), "SceWebKit:%s", mutAttr->name);
             name = nameBuf;
@@ -171,7 +171,7 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
             name = mutAttr->name;
         }
         priority = mutAttr->priority;
-        stackSize = mutAttr->stackSize;
+        stackSize = mutAttr->stacksize;
     }
 
     origPriority = priority;
@@ -235,7 +235,7 @@ pthread_t pthread_self(void)
 int pthread_attr_init(pthread_attr_t *attr)
 {
     attr->priority = PTHREAD_DEFAULT_PRI;
-    attr->stackSize = PTHREAD_DEFAULT_STK;
+    attr->stacksize = PTHREAD_DEFAULT_STK;
     attr->name = "SceWebKitPosixPthread";
     return 0;
 }
