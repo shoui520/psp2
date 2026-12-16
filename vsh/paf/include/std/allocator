@@ -20,6 +20,19 @@ public:
 	typedef _Ty *pointer;
 	typedef size_t size_type;
 
+#ifdef PAF_ALLOCATOR_NOINLINE_CTOR_DTOR
+	__attribute__((noinline)) allocator()
+	{
+	}
+
+	allocator(const allocator &)
+	{
+	}
+
+	__attribute__((noinline)) ~allocator()
+	{
+	}
+#else
 	allocator()
 	{
 	}
@@ -32,6 +45,7 @@ public:
 	~allocator()
 	{
 	}
+#endif
 #endif
 
 #ifdef PAF_ALLOCATE_OUTLINE_HINT

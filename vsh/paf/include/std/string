@@ -112,7 +112,11 @@ public:
 		assign(src);
 	}
 
+#ifdef PAF_STRING_CTOR_PTR_LEN_ALLOC
+	__attribute__((noinline)) basic_string(const _Elem *src, size_type len, const _Ax &al = _Ax())
+#else
 	basic_string(const _Elem *src, size_type len)
+#endif
 	{
 		ptr = &empty_string;
 		count = 0;
@@ -1231,7 +1235,11 @@ basic_string<char>::assign(const basic_string<char> &src)
 typedef basic_string<char> string;
 typedef basic_string<wchar_t> wstring;
 
+#ifdef PAF_STRING_NOINLINE_EQ_STR
+inline __attribute__((noinline)) bool operator==(const string &left, const string &right)
+#else
 inline bool operator==(const string &left, const string &right)
+#endif
 {
 #ifdef PAF_VECTOR_EXACT_ITERATOR
 	return *left.c_str() == *right.c_str() &&

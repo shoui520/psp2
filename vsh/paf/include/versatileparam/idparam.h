@@ -39,7 +39,12 @@ public:
 	{
 	}
 
+#ifdef PAF_IDPARAM_INLINE_CSTR_HASH
+	__attribute__((always_inline)) IDParam(const char *id, uint32_t idhash)
+		: m_id(id), m_idhash(idhash)
+#else
 	IDParam(const char *id, uint32_t idhash) : m_id(id), m_idhash(idhash)
+#endif
 	{
 	}
 

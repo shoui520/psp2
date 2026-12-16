@@ -2267,6 +2267,7 @@ static NOINLINE void FreeMemory(void *ptr)
 	}
 }
 
+#ifndef NP_SNS_FACEBOOK_EMBEDDED
 int module_start(void)
 {
 	return 9;
@@ -2276,3 +2277,4 @@ int module_stop(void)
 {
 	return 9;
 }
+#endif

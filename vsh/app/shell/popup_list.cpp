@@ -28,6 +28,9 @@
 #include <graphics/drawobj/text_obj.h>
 #include <graphics/text/text_layout.h>
 #include <graphics/text/text_style.h>
+#ifdef POPUP_LIST_USE_PAF_SHOW_HELD
+#include <widget/core/show_held.h>
+#endif
 #include <widget/core/widget.h>
 #include <widget/core/handler.h>
 #include <widget/core/layouter.h>
@@ -557,6 +560,12 @@ static void popupListOnItemDecide(int32_t type, ui::Handler *self, ui::Event *ev
 static void popupListOnFocusPoll(int32_t type, ui::Handler *self, ui::Event *event,
 				 void *userContext);
 
+#ifdef POPUP_LIST_USE_PAF_SHOW_HELD
+static inline bool isWidgetShowHeld(ui::Widget *widget)
+{
+	return ui::IsShowHeld(widget) != 0;
+}
+#else
 /* Check whether any widget up to root currently has a show hold active (0x81440B04) */
 static bool isWidgetShowHeld(ui::Widget *widget)
 {
@@ -566,6 +575,7 @@ static bool isWidgetShowHeld(ui::Widget *widget)
 		return isWidgetShowHeld(widget->m_parent);
 	return false;
 }
+#endif
 
 /* Convert packed RGBA byte color to float RGBA vector and apply to widget (0x81440A30) */
 static void setWidgetColorRgba(ui::Widget *widget, SceUInt32 rgba)

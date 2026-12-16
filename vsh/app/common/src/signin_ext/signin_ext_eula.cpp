@@ -1387,6 +1387,7 @@ void HttpImageClient::EnqueueImage(const char *url,
 	m_jobQueue->Enqueue(item);
 }
 
+#ifndef SIGNIN_EXT_NO_FORMAT_MESSAGE
 /* ---- Message formatting & 79-entry locale number format table ---- */
 
 static const wchar_t *(*s_customFormatHandler)(wchar_t ch) = NULL;
@@ -1479,3 +1480,4 @@ static const LocaleNumberFormat s_localeNumberFormats[79] = {
 	{ "MY", 18, ".", "," }, { "ID", 18, ".", "," }, { "TH", 18, ".", "," },
 	{ "KR",  9, ".", "," }
 };
+#endif /* !SIGNIN_EXT_NO_FORMAT_MESSAGE */
