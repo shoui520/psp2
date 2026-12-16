@@ -239,9 +239,9 @@ bool PlayerImpl::parseConfigString(const char *json)
 	return gk_client_parse_config(m_client, json, true);
 }
 
-bool PlayerImpl::setOption(const char *key, const char *value)
+bool PlayerImpl::setOption(const char *key, const ConfigValueBase &value)
 {
-	return gk_client_set_option(m_client, key, value);
+	return gk_client_set_option(m_client, key, reinterpret_cast<const char *>(&value));
 }
 
 bool PlayerImpl::isRunning() const

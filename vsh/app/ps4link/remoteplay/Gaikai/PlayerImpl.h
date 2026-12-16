@@ -16,6 +16,7 @@
 
 class DebugManager;
 class EventMgr;
+class ConfigValueBase;
 struct StreamClient;
 struct PlayerImpl;
 struct SenkushaConfig;
@@ -120,7 +121,7 @@ struct PlayerImpl {
 
 	bool parseConfigFile(const char *path);
 	bool parseConfigString(const char *json);
-	bool setOption(const char *key, const char *value);
+	bool setOption(const char *key, const ConfigValueBase &value);
 	bool isRunning() const;
 	bool setListener(PlayerListener *listener);
 	bool setCryptoCallbacks(AesEncryptFn aes, HmacSha256Fn hmac, EcdhGenFn ecdhGen, EcdhSecretFn ecdhSecret);

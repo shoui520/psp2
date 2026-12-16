@@ -1,4 +1,5 @@
 #include "gaikai-player.h"
+#include "ClientConfig.h"
 #include "EventMgr.h"
 #include "FileUtil.h"
 #include "GaikaiTimeSync.h"
@@ -235,7 +236,7 @@ static PlayerImpl *CreatePlayerImpl(const std::string &appName, const std::strin
 	return new PlayerImpl(appName, localIp, usePlatformDecode, enableVideo, enableAudio);
 }
 
-static bool SetPlayerOption(PlayerImpl *impl, const char *key, const char *value)
+static bool SetPlayerOption(PlayerImpl *impl, const char *key, const ConfigValueBase &value)
 {
 	return impl ? impl->setOption(key, value) : false;
 }
@@ -480,23 +481,20 @@ bool gaikai_player_DC859184(GaikaiPlayer *player, const char *config, bool isFil
 
 bool gaikai_player_AF6B92DE(GaikaiPlayer *player, const char *key, const char *value)
 {
-	return SetPlayerOption(player->impl, key, value);
+	StringOption opt(std::string(value), "", 0);
+	return SetPlayerOption(player->impl, key, opt);
 }
 
 bool gaikai_player_3988EBFE(GaikaiPlayer *player, const char *key, int value)
 {
-	if (!player->impl)
-		return false;
-	char buf[32];
-	snprintf(buf, sizeof(buf), "%d", value);
-	return SetPlayerOption(player->impl, key, buf);
+	IntOption opt(value, "", 0);
+	return SetPlayerOption(player->impl, key, opt);
 }
 
 bool gaikai_player_AAA8C0C6(GaikaiPlayer *player, const char *key, bool value)
 {
-	if (!player->impl)
-		return false;
-	return SetPlayerOption(player->impl, key, value ? "true" : "false");
+	BoolOption opt(value, "", 0);
+	return SetPlayerOption(player->impl, key, opt);
 }
 
 bool gaikai_player_D38A6B13(GaikaiPlayer *player)

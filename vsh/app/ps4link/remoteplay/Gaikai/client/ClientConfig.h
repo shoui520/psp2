@@ -64,7 +64,7 @@ public:
 
 	virtual bool parseString(const std::string &str);
 	virtual bool parseJson(const cJSON *item);
-	virtual int getType() const { return 1; }
+	virtual int getType() const { return 0; }
 
 	StringOption &operator=(const std::string &val);
 	const char *c_str() const;
@@ -77,7 +77,7 @@ public:
 
 	virtual bool parseString(const std::string &str);
 	virtual bool parseJson(const cJSON *item);
-	virtual int getType() const { return 2; }
+	virtual int getType() const { return 1; }
 
 	IntOption &operator=(int val);
 };
@@ -89,7 +89,7 @@ public:
 
 	virtual bool parseString(const std::string &str);
 	virtual bool parseJson(const cJSON *item);
-	virtual int getType() const { return 3; }
+	virtual int getType() const { return 2; }
 
 	BoolOption &operator=(bool val);
 };
@@ -103,7 +103,7 @@ public:
 
 	virtual bool parseString(const std::string &str);
 	virtual bool parseJson(const cJSON *item);
-	virtual int getType() const { return 4; }
+	virtual int getType() const { return 3; }
 
 private:
 	CharOptionParser m_parser;
@@ -116,7 +116,7 @@ public:
 
 	virtual bool parseString(const std::string &str);
 	virtual bool parseJson(const cJSON *item);
-	virtual int getType() const { return 5; }
+	virtual int getType() const { return 4; }
 
 	DoubleOption &operator=(double val);
 };
