@@ -24,6 +24,235 @@ static void EnableFlag(unsigned char bit)
 	enabledFlags |= 1U << bit;
 }
 
+struct GaikaiPlayerListener {
+	virtual ~GaikaiPlayerListener() {}
+	virtual void onStatus(int code, const char *name, const char *codeStr, const std::string &msg) = 0;
+	virtual void onError(int code, const char *name, const char *codeStr, const std::string &msg) = 0;
+	virtual void onVideoFrame(void *data, uint32_t size, int width, int height) = 0;
+	virtual void onAudioFrame(const void *data, size_t size) = 0;
+	virtual void onRumble(const void *rumble) = 0;
+	virtual void onLed(const void *led) = 0;
+	virtual void *allocVideoBuffers(size_t totalSize) = 0;
+	virtual void freeVideoBuffers() = 0;
+	virtual void onVideoFormat(int width, int height, int fps, int profile) = 0;
+	virtual void onAudioFormat(int sampleRate, int bits, int channels, bool isFloat, uint32_t frameSize) = 0;
+};
+
+struct RemotePlayListener {
+	virtual ~RemotePlayListener() {}
+	virtual void onStatus(int code, const char *msg) = 0;
+	virtual void onError(int code, const char *msg) = 0;
+	virtual void onVideoFrame(const VideoFrameOutput *frame) = 0;
+	virtual void onAudioFrame(const void *data, size_t size) = 0;
+	virtual void onRumble(const void *rumble) = 0;
+	virtual void onLed(const void *led) = 0;
+	virtual void *allocVideoBuffers(size_t totalSize) = 0;
+	virtual void freeVideoBuffers() = 0;
+};
+
+extern "C" {
+std::string gaikai_player_2AA01A02(GaikaiPlayer *player, unsigned int eventCode);
+std::string gaikai_player_E78A95CC(GaikaiPlayer *player, unsigned int eventCode);
+}
+
+struct PlayerListenerAdapter : public PlayerListener {
+	PlayerListenerAdapter(GaikaiPlayerListener *listener, GaikaiPlayer *player)
+		: m_muted(false), m_listener(listener), m_player(player) {}
+	virtual ~PlayerListenerAdapter() {}
+
+	virtual void onVideoFrame(const VideoFrameOutput *frame)
+	{
+		if (m_listener)
+			m_listener->onVideoFrame(frame->data, frame->size, frame->width, frame->height);
+	}
+	virtual void onAudioFrame(const void *data, size_t size)
+	{
+		if (m_listener)
+			m_listener->onAudioFrame(data, size);
+	}
+	virtual void onRumble(const void *rumble)
+	{
+		if (!m_muted && m_listener)
+			m_listener->onRumble(rumble);
+	}
+	virtual void onLed(const void *led)
+	{
+		if (m_listener)
+			m_listener->onLed(led);
+	}
+	virtual void onError(int code, const std::string &msg)
+	{
+		std::string name = gaikai_player_2AA01A02(m_player, code);
+		std::string codeStr = gaikai_player_E78A95CC(m_player, code);
+		if (m_listener)
+			m_listener->onError(code, name.c_str(), codeStr.c_str(), msg);
+		if (msg.length() != 0 &&
+			msg.find("privateIp") == std::string::npos &&
+			msg.find("PrivateIp") == std::string::npos) {
+			msg.find("AuthCode");
+		}
+	}
+	virtual void onStatus(int code, const std::string &msg)
+	{
+		std::string name = gaikai_player_2AA01A02(m_player, code);
+		std::string codeStr = gaikai_player_E78A95CC(m_player, code);
+		if (m_listener)
+			m_listener->onStatus(code, name.c_str(), codeStr.c_str(), msg);
+		if (msg.length() != 0 &&
+			msg.find("privateIp") == std::string::npos &&
+			msg.find("PrivateIp") == std::string::npos) {
+			msg.find("AuthCode");
+		}
+	}
+	virtual void *allocVideoBuffers(size_t totalSize)
+	{
+		if (m_listener)
+			return m_listener->allocVideoBuffers(totalSize);
+		return 0;
+	}
+	virtual void freeVideoBuffers()
+	{
+		if (m_listener)
+			m_listener->freeVideoBuffers();
+	}
+	virtual void onVideoFormat(int width, int height, int fps, int profile)
+	{
+		if (m_listener)
+			m_listener->onVideoFormat(width, height, fps, profile);
+	}
+	virtual void onAudioFormat(int sampleRate, int bits, int channels, bool isFloat, uint32_t frameSize)
+	{
+		if (m_listener)
+			m_listener->onAudioFormat(sampleRate, bits, channels, isFloat, frameSize);
+	}
+
+	bool setMuted(bool muted)
+	{
+		m_muted = muted;
+		return muted;
+	}
+
+	bool m_muted;
+	GaikaiPlayerListener *m_listener;
+	GaikaiPlayer *m_player;
+};
+
+struct RemotePlayListenerAdapter : public PlayerListener {
+	explicit RemotePlayListenerAdapter(RemotePlayListener *listener)
+		: m_listener(listener) {}
+	virtual ~RemotePlayListenerAdapter() {}
+
+	virtual void onVideoFrame(const VideoFrameOutput *frame)
+	{
+		if (m_listener)
+			m_listener->onVideoFrame(frame);
+	}
+	virtual void onAudioFrame(const void *data, size_t size)
+	{
+		if (m_listener)
+			m_listener->onAudioFrame(data, size);
+	}
+	virtual void onRumble(const void *rumble)
+	{
+		if (m_listener)
+			m_listener->onRumble(rumble);
+	}
+	virtual void onLed(const void *led)
+	{
+		if (m_listener)
+			m_listener->onLed(led);
+	}
+	virtual void onError(int code, const std::string &msg)
+	{
+		if (m_listener) {
+			int err = 5;
+			switch (code) {
+			case 0x001607D2: err = 0; break;
+			case 0x001607D8:
+			case 0x001607DA:
+			case 0x001607DB: err = 2; break;
+			case 0x001607E0: err = 3; break;
+			case 0x001607E1: err = 4; break;
+			default: err = 5; break;
+			}
+			m_listener->onError(err, msg.c_str());
+		}
+	}
+	virtual void onStatus(int code, const std::string &msg)
+	{
+		if (m_listener) {
+			int st = 0;
+			switch (code) {
+			case 0x0016000F: st = 1; break;
+			case 0x00160010: st = 2; break;
+			case 0x00160011: st = 5; break;
+			case 0x00160012: st = 6; break;
+			case 0x00160013: st = 3; break;
+			case 0x00160014: st = 4; break;
+			case 0x00160018: st = 12; break;
+			case 0x00160019: st = 9; break;
+			case 0x0016001B: st = 7; break;
+			case 0x0016001D: st = 8; break;
+			case 0x00160021: st = 11; break;
+			case 0x00160022: st = 10; break;
+			case 0x00160023: st = 13; break;
+			case 0x00160028: st = 14; break;
+			case 0x00160029: st = 15; break;
+			case 0x0016004E: st = 16; break;
+			case 0x0016004F: st = 17; break;
+			case 0x00160050: st = 18; break;
+			default: return;
+			}
+			m_listener->onStatus(st, msg.c_str());
+		}
+	}
+	virtual void *allocVideoBuffers(size_t totalSize)
+	{
+		if (m_listener)
+			return m_listener->allocVideoBuffers(totalSize);
+		return 0;
+	}
+	virtual void freeVideoBuffers()
+	{
+		if (m_listener)
+			m_listener->freeVideoBuffers();
+	}
+	virtual void onVideoFormat(int width, int height, int fps, int profile)
+	{
+		(void)width; (void)height; (void)fps; (void)profile;
+	}
+	virtual void onAudioFormat(int sampleRate, int bits, int channels, bool isFloat, uint32_t frameSize)
+	{
+		(void)sampleRate; (void)bits; (void)channels; (void)isFloat; (void)frameSize;
+	}
+
+	RemotePlayListener *m_listener;
+};
+
+static PlayerImpl *CreatePlayerImpl(const std::string &appName, const std::string &localIp,
+	bool usePlatformDecode, bool enableVideo, bool enableAudio)
+{
+	return new PlayerImpl(appName, localIp, usePlatformDecode, enableVideo, enableAudio);
+}
+
+static bool SetPlayerOption(PlayerImpl *impl, const char *key, const char *value)
+{
+	return impl ? impl->setOption(key, value) : false;
+}
+
+static void SetBindPortInJson(cJSON *root, SenkushaConfig *cfg, unsigned short port, const char *key)
+{
+	if (port != 0) {
+		if (cfg)
+			cfg->localPort = port;
+		cJSON *num = cJSON_CreateNumber(port);
+		if (cJSON_GetObjectItem(root, key))
+			cJSON_ReplaceItemInObject(root, key, num);
+		else
+			cJSON_AddItemToObject(root, key, num);
+	}
+}
+
 extern "C" {
 
 bool gaikai_player_2520A7EF;
@@ -115,7 +344,7 @@ bool gaikai_player_528E2ED8(RemotePlayPlayer *player, const char *configOrPath, 
 	return ok;
 }
 
-PlayerListener *gaikai_player_1E069760(const GaikaiPlayer *player)
+GaikaiPlayerListener *gaikai_player_1E069760(const GaikaiPlayer *player)
 {
 	return player->listener;
 }
@@ -177,18 +406,19 @@ void *gaikai_player_DBE0A4B4[4];
 unsigned int gaikai_player_E52FA813;
 
 /* GaikaiPlayer lifecycle */
-GaikaiPlayer *gaikai_player_7457FA29(GaikaiPlayer *player, bool enableAudio)
+GaikaiPlayer *gaikai_player_7457FA29(GaikaiPlayer *player, unsigned char flags)
 {
 	player->listener = 0;
 	player->adapter = 0;
 	GaikaiTimeSync::getInstance();
-	player->impl = new PlayerImpl("GaikaiPlayer", "0.0.0.0", false, true, enableAudio);
+	player->impl = CreatePlayerImpl("GaikaiPlayer", gaikai_player_2676435F(),
+		false, (flags & 2) != 0, (flags & 1) != 0);
 	return player;
 }
 
-GaikaiPlayer *gaikai_player_54EF48A1(GaikaiPlayer *player, bool enableAudio)
+GaikaiPlayer *gaikai_player_54EF48A1(GaikaiPlayer *player, unsigned char flags)
 {
-	return gaikai_player_7457FA29(player, enableAudio);
+	return gaikai_player_7457FA29(player, flags);
 }
 
 GaikaiPlayer *gaikai_player_0DF5624D(GaikaiPlayer *player)
@@ -199,6 +429,7 @@ GaikaiPlayer *gaikai_player_0DF5624D(GaikaiPlayer *player)
 	}
 	player->listener = 0;
 	if (player->adapter) {
+		delete player->adapter;
 		player->adapter = 0;
 	}
 	GaikaiTimeSync::destroyInstance();
@@ -216,11 +447,20 @@ GaikaiPlayer *gaikai_player_78B13765(GaikaiPlayer *player)
 	return gaikai_player_0DF5624D(player);
 }
 
-bool gaikai_player_4B8254A5(GaikaiPlayer *player, PlayerListener *listener)
+bool gaikai_player_4B8254A5(GaikaiPlayer *player, GaikaiPlayerListener *listener)
 {
 	player->listener = listener;
-	if (player->impl)
-		player->impl->setListener(listener);
+	if (player->adapter) {
+		if (player->impl)
+			player->impl->setListener(0);
+		delete player->adapter;
+		player->adapter = 0;
+	}
+	if (player->listener) {
+		player->adapter = new PlayerListenerAdapter(player->listener, player);
+		if (player->impl)
+			player->impl->setListener(player->adapter);
+	}
 	return true;
 }
 
@@ -240,7 +480,7 @@ bool gaikai_player_DC859184(GaikaiPlayer *player, const char *config, bool isFil
 
 bool gaikai_player_AF6B92DE(GaikaiPlayer *player, const char *key, const char *value)
 {
-	return player->impl ? player->impl->setOption(key, value) : false;
+	return SetPlayerOption(player->impl, key, value);
 }
 
 bool gaikai_player_3988EBFE(GaikaiPlayer *player, const char *key, int value)
@@ -249,14 +489,14 @@ bool gaikai_player_3988EBFE(GaikaiPlayer *player, const char *key, int value)
 		return false;
 	char buf[32];
 	snprintf(buf, sizeof(buf), "%d", value);
-	return player->impl->setOption(key, buf);
+	return SetPlayerOption(player->impl, key, buf);
 }
 
 bool gaikai_player_AAA8C0C6(GaikaiPlayer *player, const char *key, bool value)
 {
 	if (!player->impl)
 		return false;
-	return player->impl->setOption(key, value ? "true" : "false");
+	return SetPlayerOption(player->impl, key, value ? "true" : "false");
 }
 
 bool gaikai_player_D38A6B13(GaikaiPlayer *player)
@@ -365,8 +605,9 @@ bool gaikai_player_FCDE7B02(GaikaiPlayer *player, int timeoutMs)
 
 bool gaikai_player_65C035D3(GaikaiPlayer *player, bool enable)
 {
-	(void)enable;
-	return player->adapter != 0;
+	if (player->adapter)
+		return player->adapter->setMuted(enable);
+	return false;
 }
 
 bool gaikai_player_82A541CC(GaikaiPlayer *player, const ClientMetricEntry *entries)
@@ -504,6 +745,7 @@ RemotePlayPlayer *gaikai_player_8EC50650(RemotePlayPlayer *player)
 		player->impl = 0;
 	}
 	if (player->adapter) {
+		delete player->adapter;
 		player->adapter = 0;
 	}
 	if (player->launchSlot) {
@@ -525,19 +767,36 @@ RemotePlayPlayer *gaikai_player_300630E0(RemotePlayPlayer *player)
 	return gaikai_player_8EC50650(player);
 }
 
-bool gaikai_player_64955516(RemotePlayPlayer *player, PlayerListener *listener)
+bool gaikai_player_64955516(RemotePlayPlayer *player, RemotePlayListener *listener)
 {
 	player->listener = listener;
+	if (player->adapter) {
+		if (player->impl)
+			player->impl->setListener(0);
+		delete player->adapter;
+		player->adapter = 0;
+	}
+	player->adapter = new RemotePlayListenerAdapter(player->listener);
 	if (player->impl)
-		player->impl->setListener(listener);
+		player->impl->setListener(player->adapter);
 	return true;
+}
+
+static void SetStreamBindPortInJson(RemotePlayPlayer *player, SenkushaConfig *cfg)
+{
+	SetBindPortInJson(player->launchSlot, cfg, gaikai_player_6FF5F99C.streamBindPort, "streamBindPort");
+}
+
+static void SetSenkushaBindPortInJson(RemotePlayPlayer *player, SenkushaConfig *cfg)
+{
+	SetBindPortInJson(player->launchSlot, cfg, gaikai_player_6FF5F99C.senkushaBindPort, "senkushaBindPort");
 }
 
 bool gaikai_player_5B953896(RemotePlayPlayer *player, const char *hostIp, int port)
 {
 	if (!player->impl) {
 		player->impl = new PlayerImpl("GaikaiPlayer", "0.0.0.0", false, false, false);
-		player->impl->setListener(player->listener);
+		player->impl->setListener(player->adapter);
 	}
 	if (!player->launchSlot)
 		return false;
@@ -548,6 +807,7 @@ bool gaikai_player_5B953896(RemotePlayPlayer *player, const char *hostIp, int po
 			cJSON_ReplaceItemInObject(slot, "publicIp", cJSON_CreateString(hostIp));
 		cJSON_ReplaceItemInObject(slot, "port", cJSON_CreateNumber(port));
 	}
+	SetStreamBindPortInJson(player, 0);
 
 	char *cfgStr = cJSON_PrintUnformatted(player->launchSlot);
 	bool ok = false;
@@ -588,10 +848,10 @@ bool gaikai_player_D94682EF(RemotePlayPlayer *player, const char *hostIp, int po
 	if (!player->impl)
 		return false;
 	SenkushaConfig cfg;
-	memset(&cfg, 0, sizeof(cfg));
 	if (hostIp)
 		cfg.host = hostIp;
 	cfg.localPort = static_cast<uint16_t>(port);
+	SetSenkushaBindPortInJson(player, &cfg);
 
 	int rtt = 0;
 	int bw = 0;

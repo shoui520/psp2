@@ -8,6 +8,7 @@
 #include "IpcChannel.h"
 #include "MediaFrame.h"
 #include "WorkerThread.h"
+#include "heap.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -48,6 +49,7 @@ struct StreamAudioPacket {
 };
 
 struct PlayerListener {
+	PlayerListener() : m_videoBuf(0) {}
 	virtual ~PlayerListener() {}
 	virtual void onVideoFrame(const VideoFrameOutput *frame) = 0;
 	virtual void onAudioFrame(const void *data, size_t size) = 0;
@@ -55,10 +57,21 @@ struct PlayerListener {
 	virtual void onLed(const void *led) = 0;
 	virtual void onError(int code, const std::string &msg) = 0;
 	virtual void onStatus(int code, const std::string &msg) = 0;
-	virtual void *allocVideoBuffers(size_t totalSize) = 0;
-	virtual void freeVideoBuffers() = 0;
+	virtual void *allocVideoBuffers(size_t totalSize)
+	{
+		m_videoBuf = gk_malloc(totalSize);
+		return m_videoBuf;
+	}
+	virtual void freeVideoBuffers()
+	{
+		if (m_videoBuf)
+			gk_free(m_videoBuf);
+		m_videoBuf = 0;
+	}
 	virtual void onVideoFormat(int width, int height, int fps, int profile) = 0;
 	virtual void onAudioFormat(int sampleRate, int bits, int channels, bool isFloat, uint32_t frameSize) = 0;
+
+	void *m_videoBuf;
 };
 
 class SessionListenerBase {

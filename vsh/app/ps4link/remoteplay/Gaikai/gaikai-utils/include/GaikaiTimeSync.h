@@ -15,6 +15,7 @@ public:
 
 	void syncServerTime(const std::string &timeStr);
 	double getServerTime();
+	std::string getStartTimeString() const;
 
 private:
 	GaikaiTimeSync();

@@ -2,6 +2,7 @@
 #define GAIKAI_UTILS_GAIKAI_TIMER_H
 
 #include <stdint.h>
+#include <string>
 
 class GaikaiTimer {
 public:
@@ -20,6 +21,7 @@ public:
 	bool isExpired() const;
 	static uint64_t getSystemTimeUs();
 	static double convertTicks(uint64_t ticks, int unit);
+	static std::string toString();
 
 	uint64_t m_startTime;
 	uint64_t m_lastTime;

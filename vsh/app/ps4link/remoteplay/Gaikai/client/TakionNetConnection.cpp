@@ -258,6 +258,16 @@ TakionMessagePacket *TakionNetConnection::getBuffer()
 	return pkt;
 }
 
+TakionMessagePacket *TakionNetConnection::getCleanBuffer()
+{
+	TakionMessagePacket *pkt = getBuffer();
+	if (pkt) {
+		pkt->type = TakionMessagePacket::TYPE_CONTROL;
+		pkt->controlMsg.Clear();
+	}
+	return pkt;
+}
+
 void TakionNetConnection::releaseBuffer(TakionMessagePacket *pkt)
 {
 	if (pkt == 0)

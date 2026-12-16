@@ -841,6 +841,10 @@ void SenkushaClient::logCallback(int level, const std::string &msg)
 	}
 }
 
+SenkushaConfig::SenkushaConfig()
+{
+}
+
 bool SenkushaConfig::parseJson(const std::string &json)
 {
 	cJSON *root = cJSON_Parse(json.c_str());

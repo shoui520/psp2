@@ -3,7 +3,10 @@
 
 struct PlayerImpl;
 struct PlayerListener;
+struct GaikaiPlayerListener;
+struct RemotePlayListener;
 struct PlayerListenerAdapter;
+struct RemotePlayListenerAdapter;
 struct cJSON;
 struct BindPorts {
 	BindPorts() : streamBindPort(0), senkushaBindPort(0) {}
@@ -33,7 +36,7 @@ public:
 	virtual ~GaikaiPlayer();
 
 	PlayerImpl *impl;
-	PlayerListener *listener;
+	GaikaiPlayerListener *listener;
 	PlayerListenerAdapter *adapter;
 };
 
@@ -46,8 +49,8 @@ public:
 	PlayerImpl *impl;
 	char *configuration;
 	cJSON *launchSlot;
-	PlayerListener *listener;
-	PlayerListenerAdapter *adapter;
+	RemotePlayListener *listener;
+	RemotePlayListenerAdapter *adapter;
 	LaunchCallback launchCallback;
 };
 

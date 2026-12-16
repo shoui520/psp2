@@ -2729,6 +2729,10 @@ file(WRITE "${GAIKAI_KEEP_RSP}" "
 -u _ZN6google8protobuf8internal20RepeatedPtrFieldBase7DestroyINS0_16RepeatedPtrFieldINS0_28UninterpretedOption_NamePartEE11TypeHandlerEEEvv
 -u _ZN6google8protobuf8internal20RepeatedPtrFieldBase7DestroyINS0_16RepeatedPtrFieldINS0_30DescriptorProto_ExtensionRangeEE11TypeHandlerEEEvv
 -u _ZN6google8protobuf8internal20RepeatedPtrFieldBase7DestroyINS0_16RepeatedPtrFieldINS0_7MessageEE11TypeHandlerEEEvv
+-u _ZN11GaikaiTimer8toStringEv
+-u _ZNK14GaikaiTimeSync18getStartTimeStringEv
+-u _ZN19TakionNetConnection14getCleanBufferEv
+-u _ZN14SenkushaConfigC2Ev
 ")
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,@${GAIKAI_KEEP_RSP}

@@ -116,6 +116,7 @@ public:
 		void *ecdhSecretOut, const uint8_t *handshakeKey);
 
 	TakionMessagePacket *getBuffer();
+	TakionMessagePacket *getCleanBuffer();
 	void releaseBuffer(TakionMessagePacket *pkt);
 	void enqueueSend(TakionMessagePacket *pkt);
 

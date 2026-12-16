@@ -50,3 +50,10 @@ double GaikaiTimeSync::getServerTime()
 {
 	return m_offsetSeconds + m_stopwatch.elapsed();
 }
+
+std::string GaikaiTimeSync::getStartTimeString() const
+{
+	std::stringstream ss;
+	ss << m_startUs;
+	return ss.str();
+}

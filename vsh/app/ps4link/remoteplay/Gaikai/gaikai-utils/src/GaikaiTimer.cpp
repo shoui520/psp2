@@ -1,6 +1,8 @@
 #include "GaikaiTimer.h"
 
+#include <iostream>
 #include <kernel.h>
+#include <sstream>
 
 GaikaiTimer::GaikaiTimer(int unit, double offset)
 {
@@ -72,4 +74,12 @@ bool GaikaiTimer::isExpired() const
 {
 	uint64_t diff = sceKernelGetProcessTimeWide() - m_startTime;
 	return (double)diff / m_divisor >= m_offset;
+}
+
+std::string GaikaiTimer::toString()
+{
+	SceUInt64 now = sceKernelGetProcessTimeWide();
+	std::stringstream ss;
+	ss << "[s:" << (now / 1000000ULL) << ",u:" << (now % 1000000ULL) << "]" << std::endl;
+	return ss.str();
 }

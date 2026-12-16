@@ -18,6 +18,7 @@ struct SenkushaConfig {
 	std::string stunHost;
 	bool useStun;
 	std::string overrideHost;
+	std::vector<int> ports;
 	IpAddress localIp;
 	uint16_t localPort;
 	uint32_t pingTimeoutMs;
@@ -42,6 +43,7 @@ struct SenkushaConfig {
 	uint32_t bwRetryDelayMs;
 	bool useMux;
 
+	SenkushaConfig();
 	bool parseJson(const std::string &json);
 };
 
