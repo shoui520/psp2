@@ -102,30 +102,4 @@ int usrsctp_vita_join_thread(pthread_t *thread)
 	return 0;
 }
 
-uint32_t sctp_userspace_get_mtu_from_ifn(uint32_t if_index, int af)
-{
-	(void)if_index;
-	(void)af;
-	return 1454;
-}
-
-void recv_thread_init(void)
-{
-}
-
-void recv_thread_destroy(void)
-{
-}
-
-void *sctp_source_address_selection(void *inp, void *stcb, void *ro, void *net, int non_asoc_addr_ok, uint32_t vrf_id)
-{
-	(void)inp;
-	(void)stcb;
-	(void)ro;
-	(void)net;
-	(void)non_asoc_addr_ok;
-	(void)vrf_id;
-	return NULL;
-}
-
 } /* extern "C" */

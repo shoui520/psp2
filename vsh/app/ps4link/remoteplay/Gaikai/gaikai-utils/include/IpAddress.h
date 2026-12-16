@@ -28,7 +28,14 @@ public:
 	bool operator<(const IpAddress &other) const;
 	bool operator==(const IpAddress &other) const;
 
+#ifdef GAIKAI_NO_IPV6
 	uint32_t m_addr;
+#else
+	union {
+		uint32_t m_addr;
+		Ipv6Address m_addr6;
+	};
+#endif
 };
 
 std::ostream &operator<<(std::ostream &os, const IpAddress &addr);

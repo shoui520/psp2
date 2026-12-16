@@ -70,6 +70,12 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	tak-p/AudioHeaderV4.cpp
 	tak-p/AudioHeaderV5.cpp
 	tak-p/AudioHeaderV7.cpp
+	tak-c/SocketReceiver.cpp
+	tak-c/SocketSender.cpp
+	tak-c/TakionClock.cpp
+	tak-c/CongestionControl.cpp
+	tak-c/SctpSocket.cpp
+	tak-c/SctpTransport.cpp
 	${GAIKAI_OPUS_SOURCES}
 	${GAIKAI_OPENSSL_SOURCES}
 	${GAIKAI_PROTOBUF_SOURCES}
@@ -132,9 +138,13 @@ set_source_files_properties(
 	tak-p/AudioHeaderV4.cpp
 	tak-p/AudioHeaderV5.cpp
 	tak-p/AudioHeaderV7.cpp
+	tak-c/SocketReceiver.cpp
+	tak-c/SocketSender.cpp
+	tak-c/TakionClock.cpp
+	tak-c/CongestionControl.cpp
 	PROPERTIES
 	COMPILE_OPTIONS "-O2;-fno-rtti;-fno-exceptions"
-	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${PSP2_SRC}/contrib/cjson-70984d4;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${PSP2_SRC}/contrib/cjson-70984d4;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include"
 )
 set_source_files_properties(
 	gaikai-utils/src/Base64.cpp
@@ -149,6 +159,20 @@ set_source_files_properties(
 	PROPERTIES
 	COMPILE_OPTIONS "-O3;-fno-rtti;-fno-exceptions"
 	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${PSP2_SRC}/contrib/cjson-70984d4;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;$ENV{PSP2_SDK}/target/include"
+)
+set_source_files_properties(
+	tak-c/SctpSocket.cpp
+	PROPERTIES
+	COMPILE_DEFINITIONS "__Userspace__;__Userspace_os_Vita__;INET;INET6;HAVE_SA_LEN;HAVE_SIN_LEN"
+	COMPILE_OPTIONS "-O1;-fno-rtti;-fno-exceptions"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${GAIKAI_USRSCTP_PATCHED_DIR};${GAIKAI_USRSCTP_CONFIG_DIR};${GAIKAI_USRSCTP_DIR};$ENV{PSP2_SDK}/target/include"
+)
+set_source_files_properties(
+	tak-c/SctpTransport.cpp
+	PROPERTIES
+	COMPILE_DEFINITIONS "GAIKAI_NO_IPV6"
+	COMPILE_OPTIONS "-O1;-fno-rtti;-fno-exceptions"
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;$ENV{PSP2_SDK}/target/include"
 )
 set_source_files_properties(${gaikai_cjson_source} PROPERTIES
 	COMPILE_DEFINITIONS "malloc=gk_malloc;free=gk_free"
@@ -691,6 +715,55 @@ file(WRITE "${GAIKAI_KEEP_RSP}" "
 -u _ZN18BufferedFileWriter15setStreamBufferEj
 -u _ZN18BufferedFileWriter9writeLoopEv
 -u _ZN18BufferedFileWriter10threadFuncEPv
+-u _ZN14SocketReceiverC1EP12GaikaiSocket
+-u _ZN14SocketReceiverC2EP12GaikaiSocket
+-u _ZN17MuxSocketReceiverC1EP12GaikaiSocket
+-u _ZN17MuxSocketReceiverC2EP12GaikaiSocket
+-u _ZN12SocketSenderC1EP12GaikaiSocket
+-u _ZN12SocketSenderC2EP12GaikaiSocket
+-u _ZN15UdpSocketSenderC1EP12GaikaiSocketRK9IpAddresst
+-u _ZN15UdpSocketSenderC2EP12GaikaiSocketRK9IpAddresst
+-u _ZN21ConnectedSocketSenderC1EP12GaikaiSocket
+-u _ZN21ConnectedSocketSenderC2EP12GaikaiSocket
+-u _ZN15MuxSocketSenderC1EP12GaikaiSocketj
+-u _ZN15MuxSocketSenderC2EP12GaikaiSocketj
+-u _ZN11TakionClockC1Ev
+-u _ZN11TakionClockC2Ev
+-u _ZN11TakionClockC1ERKS_
+-u _ZN11TakionClockC2ERKS_
+-u _ZN11TakionClockD1Ev
+-u _ZN11TakionClockD0Ev
+-u _ZN11TakionClockD2Ev
+-u _ZN11TakionClock3nowEv
+-u _ZN11TakionClock5deltaEv
+-u _ZN17CongestionControlC1Ev
+-u _ZN17CongestionControlC2Ev
+-u _ZN17CongestionControlD1Ev
+-u _ZN17CongestionControlD2Ev
+-u _ZN17CongestionControl12recordPacketEPK17VideoPacketHeaderjj
+-u _ZN17CongestionControl12computeStatsEv
+-u _ZN17CongestionControl5resetEv
+-u _ZN17CongestionControl20getLastKeyFrameIndexEv
+-u _ZN10SctpSocketC1Ev
+-u _ZN10SctpSocketC2Ev
+-u _ZN10SctpSocketD1Ev
+-u _ZN10SctpSocketD0Ev
+-u _ZN10SctpSocketD2Ev
+-u _ZN10SctpSocketC1EPKS_P6socketPK8sockaddr
+-u _ZN10SctpSocketC2EPKS_P6socketPK8sockaddr
+-u sctp_userspace_get_mtu_from_ifn
+-u sctp_get_mtu_from_ifn
+-u sctp_source_address_selection
+-u recv_thread_init
+-u recv_thread_destroy
+-u sctp_gaikai_ip_output
+-u _Z17sctpTransportInitRK9IpAddress
+-u _Z26sctpTransportAddPeerSenderP16SctpPacketSenderRK9IpAddresst
+-u _Z26sctpTransportAddPortSenderP16SctpPacketSendert
+-u _Z25sctpTransportRemoveSenderP16SctpPacketSender
+-u _Z20sctpTransportReceivePKvjRK9IpAddresstb
+-u _ZN13SctpInterfaceC2EjRK9IpAddressRKSs
+-u _ZN13SctpInterfaceD2Ev
 ")
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,@${GAIKAI_KEEP_RSP}
