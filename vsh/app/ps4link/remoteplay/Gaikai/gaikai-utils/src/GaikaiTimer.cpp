@@ -80,6 +80,6 @@ std::string GaikaiTimer::toString()
 {
 	SceUInt64 now = sceKernelGetProcessTimeWide();
 	std::stringstream ss;
-	ss << "[s:" << (now / 1000000ULL) << ",u:" << (now % 1000000ULL) << "]" << std::endl;
+	ss << "[s:" << (long long)(now / 1000000ULL) << ",u:" << (long long)(now % 1000000ULL) << "]" << std::endl;
 	return ss.str();
 }

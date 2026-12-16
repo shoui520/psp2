@@ -14,6 +14,7 @@ struct AudioStreamHeader {
 	uint32_t frameSize;
 	uint32_t framesPerPacket;
 
+	AudioStreamHeader(uint8_t ch, uint8_t bps, uint32_t sr, uint32_t fs, uint32_t fpp);
 	AudioStreamHeader(const uint8_t *data, size_t size);
 };
 

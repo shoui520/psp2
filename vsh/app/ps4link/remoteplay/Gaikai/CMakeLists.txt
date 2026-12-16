@@ -116,10 +116,12 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/toolchains/libsnc/i32ops.c
 	${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	${PSP2_SRC}/toolchains/libsnc/i64mod.c
+	s64_shift_right_1bit.c
 	${PSP2_SRC}/toolchains/libsnc/pure_virt.c
 	${PSP2_SRC}/toolchains/libsnc/error.c
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr2.c
 	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
 	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_prx.c
 )
@@ -131,6 +133,7 @@ target_link_options(${PSP2_TARGET} PRIVATE
 )
 target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/sys/internal/usermode/src")
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/error.c PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-Tp")
+set_source_files_properties(s64_shift_right_1bit.c PROPERTIES COMPILE_OPTIONS "-Xssp=all")
 set_source_files_properties(player.cpp PlayerImpl.cpp MediaDecoderVita.cpp MediaFrame.cpp DebugManager.cpp VideoFileIo.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp PROPERTIES COMPILE_OPTIONS "-O0;-fno-rtti;-fno-exceptions")
 set_property(SOURCE player.cpp PlayerImpl.cpp MediaDecoderVita.cpp MediaFrame.cpp DebugManager.cpp VideoFileIo.cpp AvcDecoderVita.cpp AudioOutVita.cpp HttpClientVita.cpp RendererBase.cpp FileUtil.cpp heap.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/client;${CMAKE_CURRENT_SOURCE_DIR}/client/fsm;${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${PSP2_SRC}/contrib/cjson-70984d4;${PSP2_SRC}/contrib/opus-1.1/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include")
 set_source_files_properties(heap.cpp PROPERTIES COMPILE_OPTIONS "-fno-rtti;-fno-exceptions")
@@ -2805,6 +2808,37 @@ file(WRITE "${GAIKAI_KEEP_RSP}" "
 -u _Z21validateLaunchOptionsP12ClientConfigRSs
 -u _ZN18ClientConfigParser13applyJsonItemEP12ClientConfigPKPK5cJSON
 -u _ZN12GaikaiClient12unwrapKeyPosEjPy
+-u _ZN16ConfigParserBaseD1Ev
+-u _ZN16ConfigParserBaseD0Ev
+-u _ZN15EventDispatcherD1Ev
+-u _ZN15EventDispatcherD2Ev
+-u _ZN15EventDispatcherD0Ev
+-u _ZN20DispatchListenerBaseD1Ev
+-u _ZN20DispatchListenerBaseD0Ev
+-u _ZN15EventDispatcher13onStatusEventERK17DispatchEventItem
+-u _ZN15EventDispatcher12onErrorEventERK17DispatchEventItem
+-u _ZN15EventDispatcher3runEv
+-u _ZThn4_N15EventDispatcherD1Ev
+-u _ZThn4_N15EventDispatcherD0Ev
+-u _ZThn4_N15EventDispatcher3runEv
+-u _ZN21ProfilerMonitorThreadD1Ev
+-u _ZN21ProfilerMonitorThreadD0Ev
+-u _ZN21ProfilerMonitorThread3runEv
+-u __aeabi_unwind_cpp_pr2
+-u __s64_shift_right_1bit
+-u _ZN17AudioStreamHeaderC1Ehhjjj
+-u _ZN17AudioStreamHeaderC2Ehhjjj
+-u _ZNSt9_Tree_buyISt4pairIKSsSsESt4lessISsESaIS2_EED1Ev
+-u _ZNSt10_Tree_compILb0ESt12_Tmap_traitsISsSsSt4lessISsESaISt4pairIKSsSsEELb0EEED1Ev
+-u _ZNSt3mapIiP19GaikaiProfilerEventSt4lessIiESaISt4pairIKiS1_EEED1Ev
+-u _ZNSt4pairIKSsSsED1Ev
+-u _ZNSt3mapISsSsSt4lessISsESaISt4pairIKSsSsEEEixERS3_
+-u _ZNSt9_List_buyIP17DispatchEventItemSaIS1_EED1Ev
+-u _ZNSt3mapIyN5Crypt15KeyHistoryEntryESt4lessIyESaISt4pairIKyS1_EEED1Ev
+-u _ZNSt9_Tree_buyISt4pairIKi11DelayBucketESt4lessIiESaIS3_EED1Ev
+-u _ZNSt10_Tree_compILb0ESt12_Tmap_traitsIi11DelayBucketSt4lessIiESaISt4pairIKiS1_EELb0EEED1Ev
+-u _ZNSt5queueIP8LogEntrySt5dequeIS1_SaIS1_EEED1Ev
+-u _ZNSt5queueIP19TakionMessagePacketSt5dequeIS1_SaIS1_EEED1Ev
 ")
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,@${GAIKAI_KEEP_RSP}

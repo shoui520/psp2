@@ -40,6 +40,8 @@ void GaikaiHttpBase::setHeader(const std::string &name, const std::string &value
 	m_headers[name] = value;
 }
 
+template std::string &std::map<std::string, std::string>::operator[](const std::string &);
+
 bool GaikaiHttpBase::removeHeader(const std::string &name)
 {
 	if (m_headers.find(name) != m_headers.end()) {

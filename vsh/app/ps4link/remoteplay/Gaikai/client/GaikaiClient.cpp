@@ -2,6 +2,7 @@
 
 #include "ForceLogoutFsm.h"
 #include "GaikaiLog.h"
+#include "GaikaiProfiler.h"
 #include "GaikaiTimeSync.h"
 #include "JsonUtil.h"
 #include "LogSender.h"
@@ -14,6 +15,7 @@
 #include <kernel/threadmgr.h>
 #include <cmath>
 #include <cstring>
+#include <list>
 
 static GaikaiLog *g_clientLogger = GaikaiLog::getLogger(8);
 static std::string g_eventsEndpointSuffix("/v1/events");
@@ -1081,4 +1083,130 @@ bool GaikaiClient::unwrapKeyPos(uint32_t keyPos, uint64_t *outKeyPos)
 	if (!m_recvCrypt)
 		return false;
 	return m_recvCrypt->getKeyPos(keyPos, outKeyPos);
+}
+
+struct DispatchEventItem {
+	virtual ~DispatchEventItem() {}
+	virtual DispatchEventItem *clone() const = 0;
+
+	int kind;
+};
+
+struct DispatchListenerBase {
+	virtual ~DispatchListenerBase() {}
+	virtual void onStatusEvent(const DispatchEventItem &ev) = 0;
+	virtual void onErrorEvent(const DispatchEventItem &ev) = 0;
+};
+
+class EventDispatcher : public DispatchListenerBase, public GaikaiRunnable {
+public:
+	virtual ~EventDispatcher();
+	virtual void onStatusEvent(const DispatchEventItem &ev);
+	virtual void onErrorEvent(const DispatchEventItem &ev);
+	virtual void run();
+
+	bool m_stop;
+	CriticalSection m_lock;
+	GaikaiCondition m_cond;
+	std::list<DispatchEventItem *> m_queue;
+	SessionListenerBase *m_listener;
+	GaikaiThread *m_thread;
+};
+
+EventDispatcher::~EventDispatcher()
+{
+	m_stop = true;
+	m_cond.signal();
+	if (m_thread) {
+		m_thread->join();
+		delete m_thread;
+		m_thread = 0;
+	}
+	for (std::list<DispatchEventItem *>::iterator it = m_queue.begin(); it != m_queue.end(); ++it) {
+		if (*it)
+			delete *it;
+	}
+	m_queue.clear();
+}
+
+void EventDispatcher::onStatusEvent(const DispatchEventItem &ev)
+{
+	DispatchEventItem *copy = ev.clone();
+	copy->kind = 1;
+	AutoLock lock(&m_lock);
+	m_queue.push_back(copy);
+	m_cond.signal();
+}
+
+void EventDispatcher::onErrorEvent(const DispatchEventItem &ev)
+{
+	DispatchEventItem *copy = ev.clone();
+	copy->kind = 2;
+	AutoLock lock(&m_lock);
+	m_queue.push_back(copy);
+	m_cond.signal();
+}
+
+void EventDispatcher::run()
+{
+	while (!m_stop) {
+		DispatchEventItem *item = 0;
+		{
+			AutoLock lock(&m_lock);
+			while (!m_stop && m_queue.empty())
+				m_cond.timedWait(1000);
+			if (!m_queue.empty()) {
+				item = m_queue.front();
+				m_queue.pop_front();
+			}
+		}
+		if (item) {
+			if (m_listener) {
+				if (item->kind == 1)
+					m_listener->onPerfStats(item);
+				else if (item->kind == 2)
+					m_listener->onProfilerSummary(item);
+			}
+			delete item;
+		}
+	}
+}
+
+class ProfilerMonitorThread : public GaikaiRunnable {
+public:
+	virtual ~ProfilerMonitorThread();
+	virtual void run();
+
+	GaikaiClient *m_client;
+	bool m_stop;
+	GaikaiThread *m_thread;
+	int m_minSamples;
+	GaikaiProfilerAggregator m_aggregator;
+};
+
+ProfilerMonitorThread::~ProfilerMonitorThread()
+{
+	m_stop = true;
+	if (m_thread) {
+		m_thread->join();
+		delete m_thread;
+		m_thread = 0;
+	}
+}
+
+void ProfilerMonitorThread::run()
+{
+	GaikaiProfilerSummary summary;
+	while (!m_stop) {
+		if (m_aggregator.processEvents() && m_aggregator.m_completedFrames >= m_minSamples) {
+			if (m_aggregator.computeSummary(&summary)) {
+				if (m_client->getConnection())
+					m_client->getConnection()->sendMetrics(reinterpret_cast<const ClientMetricEntry *>(&summary));
+				if (m_client->getSessionListener())
+					m_client->getSessionListener()->onProfilerSummary(&summary);
+			}
+			m_aggregator.clearCompleted();
+		}
+		sceKernelDelayThread(8000);
+	}
 }

@@ -6,7 +6,12 @@
 
 #include <string>
 
-class ClientConfigParser {
+class ConfigParserBase {
+public:
+	virtual ~ConfigParserBase() {}
+};
+
+class ClientConfigParser : public ConfigParserBase {
 public:
 	virtual ~ClientConfigParser() {}
 	static std::string formatOption(const std::string &name, const cJSON *item);

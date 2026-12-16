@@ -66,6 +66,7 @@ set(GAIKAI_PROTOBUF_SOURCES
 	"${GAIKAI_PROTOBUF_DIR}/src/google/protobuf/io/zero_copy_stream.cc"
 	"${GAIKAI_PROTOBUF_PATCHED_DIR}/src/google/protobuf/io/zero_copy_stream_impl.cc"
 	"${GAIKAI_PROTOBUF_DIR}/src/google/protobuf/io/zero_copy_stream_impl_lite.cc"
+	"${CMAKE_CURRENT_SOURCE_DIR}/protobuf_vita.cpp"
 )
 
 set_source_files_properties(${GAIKAI_PROTOBUF_SOURCES} PROPERTIES
@@ -77,6 +78,7 @@ set_source_files_properties(${GAIKAI_PROTOBUF_SOURCES} PROPERTIES
 # Keep protobuf runtime entry points until takion.pb.cc / senkusha.pb.cc are linked.
 set(GAIKAI_PROTOBUF_KEEP_RSP "${CMAKE_CURRENT_BINARY_DIR}/protobuf_keep.rsp")
 file(WRITE "${GAIKAI_PROTOBUF_KEEP_RSP}" "-u _ZN2GK6takion5proto10BigPayload10SharedCtorEv
+-u _Z14close_no_eintriP18ProtobufFileHandle
 -u _ZN2GK6takion5proto10BigPayload10descriptorEv
 -u _ZN2GK6takion5proto10BigPayload4SwapEPS2_
 -u _ZN2GK6takion5proto10BigPayload8CopyFromERKS2_

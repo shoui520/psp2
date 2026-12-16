@@ -67,6 +67,19 @@ diff -ruN orig/netinet/sctp_callout.h mod/netinet/sctp_callout.h
 diff -ruN orig/netinet/sctp_os_userspace.h mod/netinet/sctp_os_userspace.h
 --- orig/netinet/sctp_os_userspace.h	2012-11-07 22:19:57.000000000 +0000
 +++ mod/netinet/sctp_os_userspace.h	2026-12-15 09:03:27.531903989 +0000
+@@ -850,7 +850,11 @@
+ #define SCTP_RTALLOC(ro, vrf_id) sctp_userspace_rtalloc((sctp_route_t *)ro)
+ 
+ /* dummy rtfree needed once user_route.h is included */
+-static inline void sctp_userspace_rtfree(sctp_rtentry_t *rt)
++#ifdef GAIKAI_RTFREE_NOINLINE
++static __attribute__((noinline)) void sctp_userspace_rtfree(sctp_rtentry_t *rt)
++#else
++static inline void sctp_userspace_rtfree(sctp_rtentry_t *rt)
++#endif
+ {
+ 	if(rt == NULL) {
+ 		return;
 @@ -873,7 +873,7 @@
  
  #define SCTP_GATHER_MTU_FROM_ROUTE(sctp_ifa, sa, rt) ((rt != NULL) ? rt->rt_rmx.rmx_mtu : 0)

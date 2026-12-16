@@ -1,6 +1,15 @@
 #include "OpusAudioDecoder.h"
 #include "ByteOrder.h"
 
+AudioStreamHeader::AudioStreamHeader(uint8_t ch, uint8_t bps, uint32_t sr, uint32_t fs, uint32_t fpp)
+	: channels(ch)
+	, bitsPerSample(bps)
+	, sampleRate(sr)
+	, frameSize(fs)
+	, framesPerPacket(fpp)
+{
+}
+
 AudioStreamHeader::AudioStreamHeader(const uint8_t *data, size_t size)
 	: channels(0)
 	, bitsPerSample(0)

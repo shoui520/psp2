@@ -139,6 +139,8 @@ public:
 
 	EventMgr *getEventMgr() { return &m_eventMgr; }
 	ClientConfig *getConfig() { return m_config; }
+	TakionNetConnection *getConnection() { return m_connection; }
+	SessionListenerBase *getSessionListener() { return m_sessionListener; }
 
 private:
 	static void logCallbackForward(const char *cat, int level, const char *msg, void *userData);

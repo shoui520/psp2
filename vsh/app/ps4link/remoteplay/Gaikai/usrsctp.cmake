@@ -52,6 +52,7 @@ set(GAIKAI_USRSCTP_SOURCES
 	"${GAIKAI_USRSCTP_DIR}/user_mbuf.c"
 	"${GAIKAI_USRSCTP_PATCHED_DIR}/user_sctp_timer_iterate.c"
 	"${GAIKAI_USRSCTP_PATCHED_DIR}/user_socket.c"
+	"${CMAKE_CURRENT_SOURCE_DIR}/usrsctp_delta.c"
 	"${CMAKE_CURRENT_SOURCE_DIR}/usrsctp_vita.cpp"
 )
 
@@ -59,6 +60,12 @@ set_source_files_properties(${GAIKAI_USRSCTP_SOURCES} PROPERTIES
 	COMPILE_DEFINITIONS "__Userspace__;__Userspace_os_Vita__;INET;USE_SCTP_SHA1;SHA1_Init=SCTP_SHA1_Init;SHA1_Update=SCTP_SHA1_Update;SHA1_Final=SCTP_SHA1_Final;SCTP_SIMPLE_ALLOCATOR;SCTP_PROCESS_LEVEL_LOCKS;HAVE_SA_LEN;HAVE_SIN_LEN;malloc=gk_malloc;free=gk_free;calloc=gk_calloc;realloc=gk_realloc"
 	COMPILE_OPTIONS "-O1"
 	INCLUDE_DIRECTORIES "${GAIKAI_USRSCTP_PATCHED_DIR};${GAIKAI_USRSCTP_CONFIG_DIR};${GAIKAI_USRSCTP_DIR};${GAIKAI_USRSCTP_DIR}/netinet"
+)
+set_property(SOURCE
+	"${GAIKAI_USRSCTP_PATCHED_DIR}/netinet/sctp_usrreq.c"
+	"${GAIKAI_USRSCTP_DIR}/netinet/sctputil.c"
+	"${GAIKAI_USRSCTP_DIR}/netinet/sctp_indata.c"
+	APPEND PROPERTY COMPILE_DEFINITIONS "GAIKAI_RTFREE_NOINLINE"
 )
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/usrsctp_vita.cpp" PROPERTIES
 	COMPILE_DEFINITIONS ""
@@ -114,6 +121,10 @@ file(WRITE "${GAIKAI_USRSCTP_KEEP_RSP}" "-u SCTP_SHA1_Final
 -u mb_free_ext
 -u mbuf_constructor_dup
 -u mbufalloc
+-u mbufallocfromiov
+-u user_bind
+-u sctp_print_address_pkt
+-u sctp_asconf_get_source_ip
 -u measure_achieved_throughput
 -u pack_send_buffer
 -u process_chunk_drop
