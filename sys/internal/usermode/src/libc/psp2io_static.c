@@ -46,6 +46,34 @@ int _Write(int fd, const void *buf, size_t nbyte)
 	return res;
 }
 
+int _Read(int fd, void *buf, size_t nbyte)
+{
+	int res;
+
+	if (fd == 0) {
+		fd = _StdinFd;
+		if (fd < 0)
+			return _NOT_OPEN;
+	}
+	res = sceIoRead(fd, buf, nbyte);
+	if (res < 0) {
+		errno = sceErrorToErrno(res);
+		return -1;
+	}
+	return res;
+}
+
+long long _Lseek(int fd, long long offset, int whence)
+{
+	SceOff res = sceIoLseek(fd, offset, whence);
+
+	if (res < 0) {
+		errno = sceErrorToErrno((int)res);
+		return -1;
+	}
+	return res;
+}
+
 int _Close(int fd)
 {
 	int res;
