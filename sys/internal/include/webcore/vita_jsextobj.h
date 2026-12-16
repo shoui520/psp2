@@ -6,9 +6,11 @@
 #include <scetypes.h>
 
 #ifdef __cplusplus
+#ifndef SCE_WEB_PLUGIN_MINIMAL
 #include <map>
 #include <string>
 #include <vector>
+#endif
 
 namespace SceWebCore {
 
@@ -60,6 +62,7 @@ private:
 	T *m_ptr;
 };
 
+#ifndef SCE_WEB_PLUGIN_MINIMAL
 /* Certificate subject entry holding X.509 subject attributes (e.g. "commonName"). */
 struct VitaCertSubject {
 	void *vtable;
@@ -100,9 +103,30 @@ public:
 /* Browser URL interface passed into CreateInstance / cert checks. */
 class ICEUrl : public ICEUnknown {
 public:
-	virtual int32_t GetScheme(const uint16_t **outStr, size_t *outLen) = 0;
+	virtual int32_t GetScheme(int32_t *outScheme) = 0;
 	virtual int32_t GetFullUrl(const uint16_t **outStr, size_t *outLen) = 0;
 	virtual int32_t GetHost(const uint16_t **outStr, size_t *outLen) = 0;
+};
+
+/* JavaScript argument variant passed to VitaJSExtObject::InvokeMethod. */
+class ICEJSVariant : public ICEUnknown {
+public:
+	virtual int32_t GetType(int32_t *outType) = 0;
+	virtual int32_t GetUndefined(void) = 0;
+	virtual int32_t GetNull(void) = 0;
+	virtual int32_t GetBool(int32_t *outValue) = 0;
+	virtual int32_t GetInt32(int32_t *outValue) = 0;
+};
+
+/* JavaScript return-value sink passed to VitaJSExtObject::InvokeMethod. */
+class ICEJSValueSink : public ICEUnknown {
+public:
+	virtual int32_t SetUndefined(void *context) = 0;
+	virtual int32_t SetNull(void *context) = 0;
+	virtual int32_t SetBool(int32_t value, void *context) = 0;
+	virtual int32_t SetInt32(int32_t value, void *context) = 0;
+	virtual int32_t SetDouble(double value, void *context) = 0;
+	virtual int32_t SetString(const uint16_t *str, size_t len, void *context) = 0;
 };
 
 /* Callback sink passed to EnumObjects (slot +0xC). */
@@ -216,6 +240,9 @@ protected:
 	std::map<std::string, VitaCertInfo *> m_certMap;
 	uint32_t m_instanceCount;
 };
+#else
+class VitaJSExtObjectFactory;
+#endif /* !SCE_WEB_PLUGIN_MINIMAL */
 
 /* Dynamic WebPlugin interface loaded via WebPlugin library (NID 0x3CC337B1). */
 class IWebPlugin {
@@ -226,15 +253,21 @@ public:
 	virtual void SetModuleHandle(SceUID modId, void *funcTable) = 0;
 };
 
-/* Sub-interface queried from IWebPlugin using CE_IID_JS_EXT_PLUGIN (0xADB7C8D0). */
-class IJSExtObjectPlugin {
+/* Base reference-counted plugin sub-interface. */
+class IWebPluginInterface {
 public:
-	virtual ~IJSExtObjectPlugin() {}
-	virtual int32_t Initialize(void) = 0;
-	virtual int32_t Finalize(void) = 0;
+	virtual ~IWebPluginInterface() {}
+	virtual void Initialize(void) = 0;
+	virtual void Finalize(void) = 0;
+};
+
+/* Sub-interface queried from IWebPlugin using CE_IID_JS_EXT_PLUGIN (0xADB7C8D0). */
+class IJSExtObjectPlugin : public IWebPluginInterface {
+public:
 	virtual VitaJSExtObjectFactory *GetFactory(void) = 0;
 };
 
+#ifndef SCE_WEB_PLUGIN_MINIMAL
 /* Main browser COM interface exposed via CEJSPrivilegeExtObjectGetEntryPoint. */
 class ICEJSPrivilegeExtObject : public ICEUnknown {
 public:
@@ -257,6 +290,7 @@ public:
 	                             const void *args, uint32_t argCount,
 	                             void *outResult, int32_t *outType) = 0;
 };
+#endif /* !SCE_WEB_PLUGIN_MINIMAL */
 
 } /* namespace SceWebCore */
 #endif /* __cplusplus */
