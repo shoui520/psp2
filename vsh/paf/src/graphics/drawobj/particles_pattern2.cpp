@@ -318,6 +318,7 @@ void ParticlesPattern2::UpdateMotion()
 		emitter->m_mov.m_brownian_scale + shake * emitter->m_mov.m_brownian_scale_shake;
 }
 
+#ifndef PAF_NO_DEBUG_INPUT
 void ParticlesPattern2::SampleTouch()
 {
 	gutil::debug::Mouse *mouse = gutil::debug::Mouse::GetInstance();
@@ -360,6 +361,7 @@ void ParticlesPattern2::SampleTouch()
 	m_trail.m_next = (slot + 1) % m_trail.m_count;
 	m_trail.m_points[slot] = sample;
 }
+#endif
 
 void ParticlesPattern2::Emit()
 {
@@ -477,8 +479,10 @@ void ParticlesPattern2::Update(float frame_time)
 		m_focus.m_set.m_values.CopyToRaw(m_emitter->m_focus);
 		m_glare.m_set.m_values.CopyToRaw(m_emitter->m_glare);
 		UpdateMotion();
+#ifndef PAF_NO_DEBUG_INPUT
 		if (m_sample_touch)
 			SampleTouch();
+#endif
 		Emit();
 		m_emitter->Update();
 	}
@@ -489,6 +493,12 @@ void ParticlesPattern2::Draw()
 	if (m_enabled)
 		m_emitter->Draw();
 }
+
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+void ParticlesPattern2::Reset()
+{
+}
+#endif
 
 void ParticlesPattern2::SetEnabled(bool enabled)
 {

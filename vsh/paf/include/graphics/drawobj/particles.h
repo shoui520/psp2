@@ -34,7 +34,7 @@ public:
 	{
 	}
 
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetModelviewProjection(const math::matrix &value) = 0;
 	virtual void SetModelview(const math::matrix &value) = 0;
 	virtual void SetParticleSize(const math::v3 &value) = 0;
@@ -150,7 +150,7 @@ public:
 	{
 	}
 
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetGlare(const math::v4 &value) = 0;
 	virtual void SetRadiusTex(const arl::TextureSource &value) = 0;
 	virtual void SetGlareTex(const arl::TextureSource &value) = 0;
@@ -252,7 +252,7 @@ public:
 	{
 		m_front_facing_quat.Set(value);
 	}
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetFrontFacingMatrix(const math::matrix &value) {}
 #endif
 	virtual void SetNearControl(const math::v4 &value) { m_near_control.Set(value); }
@@ -262,7 +262,7 @@ public:
 	virtual void SetGlobalAlign(const float &value) { m_global_align.Set(value); }
 	virtual void SetGlare(const math::v4 &value) { m_glare.Set(value); }
 	virtual void SetWorldScaleHack(const float &value) { m_world_scale_hack.Set(value); }
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetGlareRampTex(const arl::TextureSource &value) {}
 #endif
 	virtual void SetIridescentTex(const arl::TextureSource &value)
@@ -316,11 +316,11 @@ public:
 
 	WAVE_SHADER_BINARY("paf/cg/drawobj/particles/particles.fp", 0x27C);
 
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetGlare(const math::v4 &value) {}
 #endif
 	virtual void SetRadiusTex(const arl::TextureSource &value) { m_radius_tex.Set(value); }
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetGlareTex(const arl::TextureSource &value) {}
 	virtual void SetColor(const math::v4 &value) {}
 #endif
@@ -400,7 +400,7 @@ public:
 	virtual void SetFocus(const math::v4 &value) { m_focus.Set(value); }
 	virtual void SetFocusRangesRcp(const math::v2 &value) { m_focus_ranges_rcp.Set(value); }
 	virtual void SetFocusCurves(const math::v3 &value) { m_focus_curves.Set(value); }
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetFrontFacingQuaternion(const math::v4 &value) {}
 #endif
 	virtual void SetFrontFacingMatrix(const math::matrix &value)
@@ -411,12 +411,12 @@ public:
 	virtual void SetLifeBoundsMin(const math::v3 &value) { m_life_bounds_min.Set(value); }
 	virtual void SetLifeBoundsMax(const math::v3 &value) { m_life_bounds_max.Set(value); }
 	virtual void SetDarkness(const math::v2 &value) { m_darkness.Set(value); }
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetGlobalAlign(const float &value) {}
 #endif
 	virtual void SetGlare(const math::v4 &value) { m_glare.Set(value); }
 	virtual void SetWorldScaleHack(const float &value) { m_world_scale_hack.Set(value); }
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetGlareRampTex(const arl::TextureSource &value) {}
 #endif
 	virtual void SetIridescentTex(const arl::TextureSource &value)
@@ -471,12 +471,12 @@ public:
 
 	WAVE_SHADER_BINARY("paf/cg/drawobj/particles/particles_glare.fp", 0x134);
 
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetGlare(const math::v4 &value) {}
 #endif
 	virtual void SetRadiusTex(const arl::TextureSource &value) { m_radius_tex.Set(value); }
 	virtual void SetGlareTex(const arl::TextureSource &value) { m_glare_tex.Set(value); }
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetColor(const math::v4 &value) {}
 #endif
 
@@ -557,7 +557,7 @@ public:
 	virtual void SetFocus(const math::v4 &value) { m_focus.Set(value); }
 	virtual void SetFocusRangesRcp(const math::v2 &value) { m_focus_ranges_rcp.Set(value); }
 	virtual void SetFocusCurves(const math::v3 &value) { m_focus_curves.Set(value); }
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetFrontFacingQuaternion(const math::v4 &value) {}
 #endif
 	virtual void SetFrontFacingMatrix(const math::matrix &value)
@@ -568,12 +568,12 @@ public:
 	virtual void SetLifeBoundsMin(const math::v3 &value) { m_life_bounds_min.Set(value); }
 	virtual void SetLifeBoundsMax(const math::v3 &value) { m_life_bounds_max.Set(value); }
 	virtual void SetDarkness(const math::v2 &value) { m_darkness.Set(value); }
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetGlobalAlign(const float &value) {}
 #endif
 	virtual void SetGlare(const math::v4 &value) { m_glare.Set(value); }
 	virtual void SetWorldScaleHack(const float &value) { m_world_scale_hack.Set(value); }
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetGlareRampTex(const arl::TextureSource &value) {}
 #endif
 	virtual void SetIridescentTex(const arl::TextureSource &value)
@@ -662,7 +662,7 @@ public:
 	virtual void SetModelview(const math::matrix &value) { m_mv.Set(value); }
 	virtual void SetParticleSize(const math::v3 &value) { m_particle_size.Set(value); }
 	virtual void SetLightPack(const math::matrix &value) { m_light_pack.Set(value); }
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetTransparency(const math::v2 &value) {}
 #endif
 	virtual void SetFocus(const math::v4 &value) { m_focus.Set(value); }
@@ -672,11 +672,11 @@ public:
 	{
 		m_front_facing_quat.Set(value);
 	}
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetFrontFacingMatrix(const math::matrix &value) {}
 #endif
 	virtual void SetNearControl(const math::v4 &value) { m_near_control.Set(value); }
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetLifeBoundsMin(const math::v3 &value) {}
 	virtual void SetLifeBoundsMax(const math::v3 &value) {}
 	virtual void SetDarkness(const math::v2 &value) {}
@@ -684,7 +684,7 @@ public:
 	virtual void SetGlobalAlign(const float &value) { m_global_align.Set(value); }
 	virtual void SetGlare(const math::v4 &value) { m_glare.Set(value); }
 	virtual void SetWorldScaleHack(const float &value) { m_world_scale_hack.Set(value); }
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetGlareRampTex(const arl::TextureSource &value) {}
 	virtual void SetIridescentTex(const arl::TextureSource &value) {}
 #endif
@@ -730,11 +730,11 @@ public:
 
 	WAVE_SHADER_BINARY("paf/cg/drawobj/particles/particles_debug.fp", 0x27C);
 
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetGlare(const math::v4 &value) {}
 #endif
 	virtual void SetRadiusTex(const arl::TextureSource &value) { m_radius_tex.Set(value); }
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	virtual void SetGlareTex(const arl::TextureSource &value) {}
 	virtual void SetColor(const math::v4 &value) {}
 #endif
@@ -745,6 +745,11 @@ public:
 /* all seven particle shaders held together (4360 bytes) */
 class ParticlesShaders {
 public:
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	__attribute__((noinline)) ~ParticlesShaders()
+	{
+	}
+#endif
 	arl::ShaderInstance<ParticlesVertShader, arl::VertShaderObject> m_vert;
 	arl::ShaderInstance<ParticlesFragShader, arl::FragShaderObject> m_frag;
 	arl::ShaderInstance<ParticlesGlareVertShader, arl::VertShaderObject> m_glare_vert;
@@ -1013,7 +1018,11 @@ struct ParticleShakeSpring {
 class ParticlesPattern1 {
 public:
 	ParticlesPattern1();
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	virtual ~ParticlesPattern1();
+#else
 	~ParticlesPattern1();
+#endif
 
 	void Init(common::SharedPtr<Camera> camera, common::SharedPtr<DrawEnv> draw_env);
 	void Load(const string &dir, common::SharedPtr<ParticlesGraphics> graphics,
@@ -1023,8 +1032,14 @@ public:
 	void Emit();
 	void Update(float frame_time);
 	void Draw();
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	void Reset();
+	virtual void SetEnabled(bool enabled);
+#endif
 
+#ifndef PAF_PARTICLES_PURE_VIRTUAL
 	int32_t m_reserved;
+#endif
 	common::SharedPtr<ParticleEmitter> m_emitter;
 	common::SharedPtr<Camera> m_camera;
 	common::SharedPtr<DrawEnv> m_draw_env;
@@ -1057,7 +1072,11 @@ public:
 	};
 
 	ParticlesPattern2();
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	virtual ~ParticlesPattern2();
+#else
 	~ParticlesPattern2();
+#endif
 
 	void Init(common::SharedPtr<Camera> camera, common::SharedPtr<DrawEnv> draw_env);
 	void Load(const string &dir, common::SharedPtr<ParticlesGraphics> graphics,
@@ -1067,7 +1086,12 @@ public:
 	void Emit();
 	void Update(float frame_time);
 	void Draw();
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	void Reset();
+	virtual void SetEnabled(bool enabled);
+#else
 	void SetEnabled(bool enabled);
+#endif
 
 	common::SharedPtr<ParticleEmitter> m_emitter;
 	common::SharedPtr<Camera> m_camera;

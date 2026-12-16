@@ -214,6 +214,7 @@ static void avAutoPlayEventCallback(void *userPtr, int32_t eventId, int32_t sour
 
 extern "C" {
 
+#ifndef AVPLAYER_STATIC
 int32_t module_start(SceSize args, const void *argp)
 {
 	(void)args;
@@ -221,6 +222,7 @@ int32_t module_start(SceSize args, const void *argp)
 	g_avMp4Preloaded = 1;
 	return 0;
 }
+#endif
 
 SceAvPlayerHandle sceAvPlayerInit(SceAvPlayerInitData *pInit)
 {
@@ -724,6 +726,9 @@ int32_t avPlayerSourceOpC(SceAvPlayerHandle h, int32_t idx, void *arg)
 
 } /* extern "C" */
 
+#ifdef AVPLAYER_STATIC
+__attribute__((noinline))
+#endif
 int32_t avMspaceInit(SceSize size, void *memblock)
 {
 	if (memblock == NULL)
@@ -732,6 +737,9 @@ int32_t avMspaceInit(SceSize size, void *memblock)
 	return (g_avCoreMspace != NULL) ? 0 : -1;
 }
 
+#ifdef AVPLAYER_STATIC
+__attribute__((noinline))
+#endif
 void avMspaceDestroy()
 {
 	sceClibMspaceDestroy(g_avCoreMspace);
@@ -747,6 +755,7 @@ void *avMspaceAlloc(uint32_t alignment, SceSize size)
 	return mem;
 }
 
+#ifndef AVPLAYER_STATIC
 void *operator new(size_t size, void *placement)
 {
 	(void)size;
@@ -758,3 +767,4 @@ void operator delete(void *ptr) throw()
 	if (ptr != NULL)
 		sceClibMspaceFree(g_avCoreMspace, ptr);
 }
+#endif

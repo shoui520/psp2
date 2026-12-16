@@ -39,7 +39,11 @@ public:
 	{
 	}
 
+#ifdef PAF_EARTH_NO_PATCHER
+	inline __attribute__((always_inline)) DrawStyle(uint32_t value) : m_value(value)
+#else
 	DrawStyle(uint32_t value) : m_value(value)
+#endif
 	{
 	}
 

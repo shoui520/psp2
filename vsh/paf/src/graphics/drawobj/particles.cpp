@@ -117,7 +117,11 @@ static HalfQuad PackQuaternionHalf(const math::quaternion &q)
 	return packed;
 }
 
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+static inline __attribute__((always_inline)) math::quaternion RotationFromAxisAngle(const Vector3 &axis, float angle)
+#else
 static math::quaternion RotationFromAxisAngle(const Vector3 &axis, float angle)
+#endif
 {
 	float half = angle * 0.5f;
 

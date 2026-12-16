@@ -623,6 +623,8 @@ vector<_Ty, _Ax>::vector(const _Myt &src) : alloc(src.alloc)
 template<class _Ty, class _Ax>
 #ifdef PAF_VECTOR_NOINLINE_DTOR
 __attribute__((noinline))
+#elif defined(PAF_VECTOR_INLINE_DTOR)
+inline __attribute__((always_inline))
 #endif
 vector<_Ty, _Ax>::~vector()
 {

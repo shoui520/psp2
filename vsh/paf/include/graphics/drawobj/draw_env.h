@@ -241,12 +241,21 @@ public:
 /* a renderer made by the function ScePafWidget_1955B85D gives the renderer (names ours) */
 class EffectRenderer {
 public:
+#ifdef PAF_EARTH_NO_PATCHER
+	virtual ~EffectRenderer() {}
+	virtual void Load(const string &dir) = 0;
+	virtual void Update(float frame_time) = 0;
+	virtual void Init(common::SharedPtr<Camera> camera, common::SharedPtr<Background> background,
+			  common::SharedPtr<DrawEnv> draw_env,
+			  common::SharedPtr<TextureOps> texture_ops) = 0;
+#else
 	virtual ~EffectRenderer();
 	virtual void Load(const string &dir);
 	virtual void Update(float frame_time);
 	virtual void Init(common::SharedPtr<Camera> camera, common::SharedPtr<Background> background,
 			  common::SharedPtr<DrawEnv> draw_env,
 			  common::SharedPtr<TextureOps> texture_ops);
+#endif
 };
 
 class DrawObj;

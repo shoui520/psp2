@@ -73,7 +73,11 @@ public:
 
 	/* the product, this turn after rhs: worked lane by lane with each axis's signs (inline in
 	   Sony's header, its copies out of line in the callers' modules; name ours) */
+#if defined(PAF_PARTICLES_PURE_VIRTUAL) || defined(PAF_EARTH_NO_PATCHER)
+	quaternion operator*(quaternion rhs) const
+#else
 	__attribute__((noinline)) quaternion operator*(quaternion rhs) const
+#endif
 	{
 		const float32x4_t signX = { 1.0f, -1.0f, 1.0f, -1.0f };
 		const float32x4_t signZ = { -1.0f, 1.0f, 1.0f, -1.0f };

@@ -275,6 +275,18 @@ static __attribute__((noinline)) const RtcDstSkipRule *rtcUtilGetDstSkipRule(uns
 	return NULL;
 }
 
+#ifdef RTC_UTIL_WITH_SETTERS
+static __attribute__((noinline)) unsigned int rtcUtilGetDstExceptionCount(void)
+{
+	return RTC_UTIL_DST_EXCEPTION_COUNT;
+}
+
+static __attribute__((noinline)) unsigned int rtcUtilGetDstSkipRuleCount(void)
+{
+	return RTC_UTIL_DST_SKIP_RULE_COUNT;
+}
+#endif
+
 /* 0x81365414: resolve a recurring or fixed transition rule to a concrete SceDateTime */
 static int rtcUtilResolveTransitionDate(SceUInt16 targetYear,
 					const RtcDstTransitionSpec *spec,
@@ -403,7 +415,11 @@ static __attribute__((noinline)) int rtcUtilCheckDstActive(int regTimeZone, cons
 	}
 
 	if (*outInDst) {
+#ifdef RTC_UTIL_WITH_SETTERS
+		for (unsigned int i = 0; i < rtcUtilGetDstSkipRuleCount(); ++i) {
+#else
 		for (unsigned int i = 0; i < RTC_UTIL_DST_SKIP_RULE_COUNT; ++i) {
+#endif
 			const RtcDstSkipRule *skipRule = rtcUtilGetDstSkipRule(i, regTimeZone);
 			if (skipRule != NULL) {
 				SceBool inSkipWindow = SCE_FALSE;
@@ -454,7 +470,11 @@ static __attribute__((noinline)) int rtcUtilResolveTimeZoneRule(int regTimeZone,
 	}
 
 	int matchedException = -1;
+#ifdef RTC_UTIL_WITH_SETTERS
+	for (unsigned int i = 0; i < rtcUtilGetDstExceptionCount(); ++i) {
+#else
 	for (unsigned int i = 0; i < RTC_UTIL_DST_EXCEPTION_COUNT; ++i) {
+#endif
 		const RtcDstExceptionEntry *ex = rtcUtilGetDstException(i, regTimeZone);
 		if (ex != NULL &&
 		    ex->dstStart.year == startYear &&
@@ -651,3 +671,171 @@ int shellRtcUtilSync(bool fromCallback)
 
 	return 0;
 }
+
+#ifdef RTC_UTIL_WITH_SETTERS
+extern "C" int vshRtcSetCurrentTick(const SceRtcTick *pTick);
+
+static __attribute__((noinline)) int rtcUtilIsInDstStartHour(const SceDateTime *localTime,
+							     const RtcDstTransitionSpec *spec,
+							     int *outInHour)
+{
+	SceDateTime startDateTime;
+	SceDateTime endDateTime;
+	SceRtcTick startTick;
+	SceRtcTick endTick;
+	SceRtcTick curTick;
+
+	if (localTime == NULL || spec == NULL || outInHour == NULL)
+		return -1;
+	if (rtcUtilResolveTransitionDate(localTime->year, spec, &startDateTime) != 0)
+		return -1;
+	if (sceRtcGetTick(&startDateTime, &startTick) != 0)
+		return -1;
+	if (sceRtcTickAddHours(&endTick, &startTick, 1) != 0)
+		return -1;
+	sceRtcSetTick(&startDateTime, &startTick);
+	sceRtcSetTick(&endDateTime, &endTick);
+	if (sceRtcGetTick(localTime, &curTick) != 0)
+		return -1;
+
+	int cmpStart = sceRtcCompareTick(&startTick, &curTick);
+	int cmpEnd = sceRtcCompareTick(&curTick, &endTick);
+	*outInHour = ((cmpStart == 0 || cmpStart == -1) && cmpEnd == -1) ? 1 : 0;
+	return 0;
+}
+
+int rtcUtilSetLocalTime(const SceDateTime *localTime)
+{
+	if (localTime == NULL)
+		return -1;
+
+	int inStartHour = 0;
+	for (unsigned int i = 0; i < RTC_UTIL_REG_KEY_COUNT; ++i) {
+		if (sceRegMgrGetKeyInt("/CONFIG/DATE",
+				       s_rtcRegKeys[i].keyName,
+				       s_rtcRegKeys[i].target) != 0) {
+			break;
+		}
+	}
+
+	RtcTimeZoneEntry resolvedTz;
+	rtcUtilResolveTimeZoneRule(s_regTimeZone, localTime, &resolvedTz);
+
+	SceRtcTick tick;
+	if (sceRtcGetTick(localTime, &tick) != 0)
+		return -1;
+
+	if (s_regAutoSummerTime == 1 && resolvedTz.hasDst == 1) {
+		if (rtcUtilCheckDstActive(s_regTimeZone, localTime, &resolvedTz,
+					  0, &s_regSummerTime) != 0)
+			return -1;
+		if (s_regSummerTime == 1) {
+			if (rtcUtilIsInDstStartHour(localTime, &resolvedTz.dstStart,
+						    &inStartHour) != 0)
+				return -1;
+			if (inStartHour == 0) {
+#ifdef RTC_UTIL_WITH_SETTERS
+				for (unsigned int i = 0; i < rtcUtilGetDstSkipRuleCount(); ++i) {
+#else
+				for (unsigned int i = 0; i < RTC_UTIL_DST_SKIP_RULE_COUNT; ++i) {
+#endif
+					const RtcDstSkipRule *skipRule =
+						rtcUtilGetDstSkipRule(i, s_regTimeZone);
+					if (skipRule != NULL) {
+						int inSkipHour = 0;
+						if (rtcUtilIsInDstStartHour(localTime,
+									    &skipRule->skipEnd,
+									    &inSkipHour) != 0)
+							return -1;
+						if (inSkipHour == 1) {
+							inStartHour = 1;
+							break;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	SceInt64 offsetMinutes = resolvedTz.utcOffsetMinutes;
+	if (s_regSummerTime == 1 && inStartHour == 0)
+		offsetMinutes += 60;
+
+	if (sceRtcTickAddMinutes(&tick, &tick, -offsetMinutes) != 0)
+		return -1;
+
+	int ret = sceRegMgrSetKeyInt("/CONFIG/DATE", "summer_time", s_regSummerTime);
+	if (ret == 0) {
+		RtcDateTimeSystemConf conf;
+		conf.dateFormat = s_regDateFormat;
+		conf.timeFormat = s_regTimeFormat;
+		conf.timeZone = s_regTimeZone;
+		conf.utcOffsetMinutes =
+			rtcUtilGetTimeZoneEntry((unsigned int)s_regTimeZone)->utcOffsetMinutes;
+		conf.summerTime = s_regSummerTime;
+		ret = vshAppMgrSystemParamDateTimeSetConf(&conf);
+		if (ret == 0) {
+			int vshDateFormat = 0;
+			switch (conf.dateFormat) {
+			case 0: vshDateFormat = 0; break;
+			case 1: vshDateFormat = 2; break;
+			case 2: vshDateFormat = 1; break;
+			default: break;
+			}
+			int isTwelveHour = 0;
+			switch (conf.timeFormat) {
+			case 0: isTwelveHour = 1; break;
+			case 1: isTwelveHour = 0; break;
+			default: break;
+			}
+			ret = vshRtcSetConf(vshDateFormat, isTwelveHour, conf.utcOffsetMinutes,
+					    60 * conf.summerTime);
+		}
+	}
+	if (ret == 0)
+		return (vshRtcSetCurrentTick(&tick) != 0) ? -1 : 0;
+	return ret;
+}
+
+int rtcUtilSetConf(int dateFormat, int timeFormat, int regTimeZone, int autoSummerTime)
+{
+	s_regDateFormat = dateFormat;
+	s_regTimeFormat = timeFormat;
+	s_regTimeZone = regTimeZone;
+	s_regAutoSummerTime = autoSummerTime;
+	s_regSummerTime = 0;
+
+	int ret = sceRegMgrSetKeyInt("/CONFIG/DATE", "summer_time", 0);
+	if (ret == 0) {
+		RtcDateTimeSystemConf conf;
+		conf.dateFormat = dateFormat;
+		conf.timeFormat = timeFormat;
+		conf.timeZone = regTimeZone;
+		conf.utcOffsetMinutes =
+			rtcUtilGetTimeZoneEntry((unsigned int)regTimeZone)->utcOffsetMinutes;
+		conf.summerTime = 0;
+		ret = vshAppMgrSystemParamDateTimeSetConf(&conf);
+		if (ret == 0) {
+			int vshDateFormat = 0;
+			switch (conf.dateFormat) {
+			case 0: vshDateFormat = 0; break;
+			case 1: vshDateFormat = 2; break;
+			case 2: vshDateFormat = 1; break;
+			default: break;
+			}
+			int isTwelveHour = 0;
+			switch (conf.timeFormat) {
+			case 0: isTwelveHour = 1; break;
+			case 1: isTwelveHour = 0; break;
+			default: break;
+			}
+			ret = vshRtcSetConf(vshDateFormat, isTwelveHour, conf.utcOffsetMinutes,
+					    60 * conf.summerTime);
+		}
+	}
+	if (ret != 0)
+		return ret;
+	shellRtcUtilSync(true);
+	return 0;
+}
+#endif

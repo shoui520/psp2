@@ -203,8 +203,12 @@ public:
 	math::v2 m_uv;
 };
 
-/* EarthRenderer (0x918 bytes) */
+/* EarthRenderer (0x918 bytes in 2014, 0x920 bytes in 3.65 with EffectRenderer vptr) */
+#ifdef PAF_BUILD_2014
 class EarthRenderer {
+#else
+class EarthRenderer : public EffectRenderer {
+#endif
 public:
 	enum BlendMode {
 		BLEND_OPAQUE = 0,
@@ -213,6 +217,7 @@ public:
 	};
 
 	EarthRenderer();
+#ifdef PAF_BUILD_2014
 	~EarthRenderer();
 
 	void Init(common::SharedPtr<Camera> camera, common::SharedPtr<Background> background,
@@ -221,6 +226,21 @@ public:
 	void Update(float frame_time);
 	void Draw();
 	void UpdateTrackball();
+#else
+	virtual ~EarthRenderer();
+
+	virtual void Load(const string &dir);
+	virtual void Update(float frame_time);
+	virtual void Init(common::SharedPtr<Camera> camera, common::SharedPtr<Background> background,
+			  common::SharedPtr<DrawEnv> draw_env,
+			  common::SharedPtr<TextureOps> texture_ops);
+	virtual void Unused()
+	{
+	}
+	void Draw();
+	void UpdateTrackball();
+	void SetRadius(float diameter);
+#endif
 
 	EarthShaders *m_shaders;
 	common::SharedPtr<Camera> m_camera;
@@ -236,7 +256,9 @@ public:
 	float m_mip_quality;
 	bool m_debug_sphere;
 	bool m_lock_y_axis;
+#ifdef PAF_BUILD_2014
 	bool m_enable_input;
+#endif
 	bool m_transform_locked;
 	float m_radius_scale;
 	ParamSetKeysManager m_manager;
@@ -257,6 +279,10 @@ public:
 	Transform m_transform;
 	DrawLayer *m_rs_earth;
 };
+
+#ifndef PAF_BUILD_2014
+EffectRenderer *CreateEarthRenderer();
+#endif
 
 }
 }

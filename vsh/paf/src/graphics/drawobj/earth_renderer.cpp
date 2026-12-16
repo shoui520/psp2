@@ -243,7 +243,11 @@ void EarthRenderer::UpdateTrackball()
 EarthRenderer::EarthRenderer()
 	: m_shaders(new EarthShaders()), m_loaded(false), m_wireframe(false),
 	  m_blend_mode(BLEND_ALPHA), m_mip_quality(1.0f), m_debug_sphere(false),
-	  m_lock_y_axis(true), m_enable_input(false), m_transform_locked(false),
+	  m_lock_y_axis(true),
+#ifdef PAF_BUILD_2014
+	  m_enable_input(false),
+#endif
+	  m_transform_locked(false),
 	  m_radius_scale(1.0f), m_manager("EarthRenderer"), m_material(m_manager, ""),
 	  m_light(m_manager, ""), m_earth(m_manager, ""), m_frame(-1),
 	  m_prev_rotation(math::quaternion::Identity()),
@@ -271,7 +275,11 @@ void EarthRenderer::Init(common::SharedPtr<Camera> camera,
 	m_texture_ops = texture_ops;
 }
 
+#ifdef PAF_BUILD_2014
 bool EarthRenderer::Load(const string &dir)
+#else
+void EarthRenderer::Load(const string &dir)
+#endif
 {
 	arl::ArlInstance *gl = arl::Gl();
 	EarthVertexGenerator generator;
@@ -282,6 +290,11 @@ bool EarthRenderer::Load(const string &dir)
 				       gl->m_default_allocator);
 	FillEarthMesh(m_mesh, generator);
 
+#ifdef PAF_EARTH_NO_PATCHER
+	common::SharedPtr<arl::VertexArraySpec> no_spec;
+	m_shaders->m_vert.m_object.init(*gl, m_mesh.m_vertices.m_spec, no_spec, no_spec, no_spec);
+	m_shaders->m_frag.m_object.init(*gl);
+#else
 	arl::ProgramState *state = gl;
 
 	m_shaders->m_vert.m_object.init(*gl, state->m_patcher, m_mesh.m_vertices.m_spec,
@@ -290,6 +303,7 @@ bool EarthRenderer::Load(const string &dir)
 					common::SharedPtr<arl::VertexArraySpec>());
 	state = gl;
 	m_shaders->m_frag.m_object.init(*gl, state->m_patcher);
+#endif
 
 	m_rs_earth = m_draw_env->AddLayer("m_rs_earth", 201, DrawLayer::MODE_KEEP, 0x4000);
 	m_rs_earth->Push(0, 0, &EarthRenderer::Draw, this);
@@ -411,7 +425,9 @@ bool EarthRenderer::Load(const string &dir)
 	m_manager.AddVariant("iboot");
 	m_manager.SetVariant("default");
 	m_loaded = true;
+#ifdef PAF_BUILD_2014
 	return true;
+#endif
 }
 
 void EarthRenderer::Update(float frame_time)
@@ -424,9 +440,11 @@ void EarthRenderer::Update(float frame_time)
 		world.set_w(math::v4(m_earth.m_set.m_values.m_translation.m_value, 1.0f));
 		m_transform.SetWorld(world);
 	}
+#ifdef PAF_BUILD_2014
 	if (m_earth.m_set.m_values.m_alpha.m_value * m_alpha_scale >= (1.0f / 255.0f) &&
 	    m_enable_input)
 		UpdateTrackball();
+#endif
 }
 
 void EarthRenderer::Draw()
@@ -544,6 +562,26 @@ void EarthRenderer::Draw()
 	}
 	ScePafGraphics_29F5AA8B(gl, NULL, false);
 }
+
+#ifndef PAF_BUILD_2014
+void EarthRenderer::SetRadius(float diameter)
+{
+	m_radius_scale =
+		(diameter * 0.5f) / (m_camera->GetUnit() * m_earth.m_set.m_values.m_radius.m_value);
+}
+
+#ifdef PAF_EARTH_NO_PATCHER
+inline __attribute__((noinline)) math::matrix PointLightSphereParamSet::Values::GetPack1() const
+{
+	return MakePack1();
+}
+#endif
+
+EffectRenderer *CreateEarthRenderer()
+{
+	return new EarthRenderer();
+}
+#endif
 
 }
 }

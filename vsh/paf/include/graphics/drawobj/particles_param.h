@@ -230,7 +230,7 @@ public:
 		Param<float> m_fade;
 	};
 
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 	WAVE_PARAM_SET_KEYED(TinkerbellParamSet, "Tinkerbell", inline __attribute__((always_inline)));
 #else
 	WAVE_PARAM_SET_KEYED(TinkerbellParamSet, "Tinkerbell", __attribute__((noinline)));

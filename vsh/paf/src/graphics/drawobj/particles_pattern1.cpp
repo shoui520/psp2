@@ -499,5 +499,16 @@ void ParticlesPattern1::Draw()
 		m_emitter->Draw();
 }
 
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+void ParticlesPattern1::Reset()
+{
+}
+
+void ParticlesPattern1::SetEnabled(bool enabled)
+{
+	m_enabled = enabled;
+}
+#endif
+
 }
 }

@@ -46,7 +46,11 @@ public:
 class Transform {
 public:
 	/* Sony's build keeps it out of line */
+#ifdef PAF_EARTH_NO_PATCHER
+	Transform() : m_world(math::matrix::Identity())
+#else
 	__attribute__((noinline)) Transform() : m_world(math::matrix::Identity())
+#endif
 	{
 		Update();
 	}

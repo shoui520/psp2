@@ -161,7 +161,7 @@ void LitParamSet::Values::CopyToRaw(LitParamData &dst) const
 	dst.m_global_alpha = m_global_alpha.m_value;
 }
 
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_PARTICLES_PURE_VIRTUAL)
 static inline __attribute__((always_inline)) FocusParamData MakeFocusDefaults()
 #else
 static FocusParamData MakeFocusDefaults()

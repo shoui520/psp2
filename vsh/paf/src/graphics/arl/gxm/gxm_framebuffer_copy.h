@@ -74,6 +74,19 @@ public:
 		return *this;
 	}
 
+#ifdef PAF_PARTICLES_PURE_VIRTUAL
+	inline __attribute__((always_inline)) TextureSource &operator=(const TextureSource &other)
+	{
+		m_texture = other.m_texture;
+		m_surface = other.m_surface;
+		return *this;
+	}
+
+	__attribute__((noinline)) ~TextureSource()
+	{
+	}
+#endif
+
 	common::SharedPtr<TextureObject> m_texture;
 	intrusive_ptr<Surface> m_surface;
 };
