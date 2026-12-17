@@ -95,6 +95,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Data/BaseSetting.cpp
 	IbisMailEngine/src/Data/SmtpInfo.cpp
 	IbisMailEngine/src/Data/Connection.cpp
+	IbisMailEngine/src/Utility/Base64Encoder.cpp
 	IbisMailEngine/src/Utility/BufferedInputStream.cpp
 	IbisMailEngine/src/Utility/BufferedOutputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
@@ -103,6 +104,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/File.cpp
 	IbisMailEngine/src/Utility/FileInputStream.cpp
 	IbisMailEngine/src/Utility/FileOutputStream.cpp
+	IbisMailEngine/src/Utility/ImapUtf7Decoder.cpp
 	IbisMailEngine/src/Utility/InputStream.cpp
 	IbisMailEngine/src/Utility/Integer.cpp
 	IbisMailEngine/src/Utility/List.cpp
@@ -111,6 +113,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/MessagePath.cpp
 	IbisMailEngine/src/Utility/Mutex.cpp
 	IbisMailEngine/src/Utility/OutputStream.cpp
+	IbisMailEngine/src/Utility/ResponseBufferStream.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
 	IbisMailEngine/src/Utility/System.cpp
 	IbisMailEngine/src/Utility/Object.cpp
@@ -122,14 +125,17 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	${email_runtime}
 	${email_unicode}
 	${email_sdk}/sfmt19937/sfmt19937.c
+	${email_sdk}/base64/base64.c
 )
 set_source_files_properties(${email_crypto}
+	${email_sdk}/base64/base64.c
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
 	${PSP2_SRC}/sys/sdk/target/lib/libSceFios2Kernel_stub/fios2_kernel_overlay_stub.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 set_source_files_properties(
 	${email_sdk}/hmac/libhmac.c
 	${email_sdk}/md5/libmd5.c
+	${email_sdk}/base64/base64.c
 	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
 	${PSP2_SRC}/sys/sdk/target/lib/libSceFios2Kernel_stub/fios2_kernel_overlay_stub.c
@@ -156,6 +162,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Data/SearchCondition.cpp
 	IbisMailEngine/src/Data/BaseSetting.cpp
 	IbisMailEngine/src/Data/SmtpInfo.cpp
+	IbisMailEngine/src/Utility/Base64Encoder.cpp
 	IbisMailEngine/src/Utility/BufferedInputStream.cpp
 	IbisMailEngine/src/Utility/BufferedOutputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
@@ -164,6 +171,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/File.cpp
 	IbisMailEngine/src/Utility/FileInputStream.cpp
 	IbisMailEngine/src/Utility/FileOutputStream.cpp
+	IbisMailEngine/src/Utility/ImapUtf7Decoder.cpp
 	IbisMailEngine/src/Utility/InputStream.cpp
 	IbisMailEngine/src/Utility/Integer.cpp
 	IbisMailEngine/src/Utility/List.cpp
@@ -172,6 +180,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/MessagePath.cpp
 	IbisMailEngine/src/Utility/Mutex.cpp
 	IbisMailEngine/src/Utility/OutputStream.cpp
+	IbisMailEngine/src/Utility/ResponseBufferStream.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
 	IbisMailEngine/src/Utility/System.cpp
 	IbisMailEngine/src/Utility/Object.cpp ${email_runtime} PROPERTIES
@@ -240,6 +249,25 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN16FileOutputStreamC1EP8IbisFile
 	-Wl,--undefined=_ZN16FileOutputStreamC1EP8IbisFileb
 	-Wl,--undefined=_ZN16FileOutputStream5FlushEv
+	-Wl,--undefined=sceBase64Encoder
+	-Wl,--undefined=sceBase64Decoder
+	-Wl,--undefined=_ZN13Base64EncoderC1EP15IbisInputStream
+	-Wl,--undefined=_ZN13Base64Encoder5ResetEv
+	-Wl,--undefined=_ZN13Base64Encoder14GetInputStreamEv
+	-Wl,--undefined=_ZN13Base64Encoder11EncodeBlockEPKciPci
+	-Wl,--undefined=_ZN13Base64Encoder14EncodeToStringEPKci
+	-Wl,--undefined=_ZN15ImapUtf7DecoderC1EP15IbisInputStream
+	-Wl,--undefined=_ZN15ImapUtf7Decoder5ResetEv
+	-Wl,--undefined=_ZN15ImapUtf7Decoder14GetInputStreamEv
+	-Wl,--undefined=_ZN25ImapUtf7DecodeInputStream5FlushEv
+	-Wl,--undefined=_ZN20ResponseBufferStreamC1Ev
+	-Wl,--undefined=_ZN20ResponseBufferStream4InitEv
+	-Wl,--undefined=_ZNK20ResponseBufferStream12GetFreeSpaceEv
+	-Wl,--undefined=_ZN20ResponseBufferStream5WriteEPKci
+	-Wl,--undefined=_ZN20ResponseBufferStream4ReadEPci
+	-Wl,--undefined=_ZNK20ResponseBufferStream12GetAvailableEv
+	-Wl,--undefined=_ZNK20ResponseBufferStream13GetLineLengthEv
+	-Wl,--undefined=_ZN20ResponseBufferStream5ResetEv
 	-Wl,--undefined=_ZN16IbisOutputStreamC2Ev
 	-Wl,--undefined=_ZN16IbisOutputStreamD2Ev
 	-Wl,--undefined=_ZN16IbisOutputStream5FlushEv
