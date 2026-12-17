@@ -14,6 +14,12 @@ set(email_runtime
 	${PSP2_SRC}/toolchains/libsnc/i32ops.c
 	${PSP2_SRC}/toolchains/libsnc/i64ops.c
 )
+set(email_ces ${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src)
+set(email_unicode
+	${email_ces}/UCS/UTF8.c
+	${email_ces}/ces_context.c
+	${email_ces}/UCS/ces_ucs_context.c
+)
 psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	email_engine.c
 	IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
@@ -24,6 +30,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 	${email_crypto}
 	${email_runtime}
+	${email_unicode}
 	${email_sdk}/sfmt19937/sfmt19937.c
 )
 set_source_files_properties(${email_crypto} PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
@@ -43,9 +50,28 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
 
+set_source_files_properties(${email_unicode} PROPERTIES
+	INCLUDE_DIRECTORIES "${email_ces}" COMPILE_OPTIONS -Xautoinlinesize=40
+	COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
+
 # Keep the original entry points until their callers are built.
 target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--gc-sections
+	-Wl,--undefined=sceCesUcs4ToUtf8
+	-Wl,--undefined=sceCesUtf8CheckCode
+	-Wl,--undefined=sceCesUtf8ToCopyAndUcs
+	-Wl,--undefined=sceCesUtf8ToUcs2
+	-Wl,--undefined=sceCesUtf8ToUcs4
+	-Wl,--undefined=_sceCesStrContextInit
+	-Wl,--undefined=sceCesSetErrorOperation
+	-Wl,--undefined=sceCesUcsContextInit
+	-Wl,--undefined=sceCesUcsSetReplacementCharCode
+	-Wl,--undefined=sceCesUcsSetUtf32StrEndian
+	-Wl,--undefined=sceCesUcs2ToUtf8
+	-Wl,--undefined=_sceCesStrResetReport
+	-Wl,--undefined=_sceCesStrSetFilterEscSeq
+	-Wl,--undefined=sceCesUcsSetUtf16StrEndian
+	-Wl,--undefined=sceCesSetReplacementCharUCode
 	-Wl,--undefined=__divsi3
 	-Wl,--undefined=__umodsi3
 	-Wl,--undefined=__udivdi3
