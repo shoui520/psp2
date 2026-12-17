@@ -132,6 +132,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/Thread.cpp
 	IbisMailEngine/src/Utility/Object.cpp
 	IbisMailEngine/src/Protocol/Socket.cpp
+	IbisMailEngine/src/Protocol/SslSocket.cpp
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
 	${PSP2_SRC}/sys/sdk/target/lib/libSceFios2Kernel_stub/fios2_kernel_overlay_stub.c
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
@@ -213,7 +214,8 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/System.cpp
 	IbisMailEngine/src/Utility/Thread.cpp
 	IbisMailEngine/src/Utility/Object.cpp
-	IbisMailEngine/src/Protocol/Socket.cpp ${email_runtime} PROPERTIES
+	IbisMailEngine/src/Protocol/Socket.cpp
+	IbisMailEngine/src/Protocol/SslSocket.cpp ${email_runtime} PROPERTIES
 	COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
 
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
@@ -504,6 +506,8 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN10IbisSocket14SetSendTimeoutEi
 	-Wl,--undefined=_ZN10IbisSocket18SetResolverTimeoutEii
 	-Wl,--undefined=_ZN17SocketInputStream4ReadEPcijb
+	-Wl,--undefined=_ZN13IbisSslSocketC1EP19SocketEventListener
+	-Wl,--undefined=_ZN13IbisSslSocket8StartTlsEv
 	-Wl,--undefined=_ZN16IbisOutputStreamC2Ev
 	-Wl,--undefined=_ZN16IbisOutputStreamD2Ev
 	-Wl,--undefined=_ZN16IbisOutputStream5FlushEv
