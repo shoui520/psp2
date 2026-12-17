@@ -21,16 +21,49 @@ set(email_unicode
 	${email_ces}/UCS/UTF16_UTF8.c
 	${email_ces}/UCS/UTF16BE.c
 	${email_ces}/UCS/UTF16BE_UTF8.c
+	${email_ces}/UCS/ces_ucs_callback.c
 	${email_ces}/ces_context.c
 	${email_ces}/UCS/ces_ucs_context.c
 	${email_ces}/SBCS/ISO_646/ASCII.c
 	${email_ces}/SBCS/ces_sbcs_profile.c
 	${email_ces}/SBCS/Sbc_UCS.c
+	${email_ces}/MBCS/ces_mbcs_context.c
+	${email_ces}/MBCS/Mbcs_ToUCS4.c
+	${email_ces}/MBCS/Mbcs_ToUTF16.c
+	${email_ces}/MBCS/Mbcs_ToUTF8.c
+	${email_ces}/MBCS/Mbcs_FromUCS4.c
+	${email_ces}/MBCS/Mbcs_FromUTF32.c
 	${email_ces}/JIS/JIS_X_0201_Katakana.c
+	${email_ces}/JIS/JisMenKuTen.c
+	${email_ces}/JIS/ShiftJIS.c
+	${email_ces}/JIS/Jis_FromUCS.c
+	${email_ces}/JIS/SJis_ToUCS.c
+	${email_ces}/JIS/SJis_FromUCS.c
+	${email_ces}/JIS/JisProfile_SJis1997_CP932.c
 	${email_ces}/JIS/jis1990_Ext_FromUcs.c
 	${email_ces}/JIS/jis1990_Ext_row85_94.c
 	${email_ces}/JIS/jis2004_FromUcs.c
+	${email_ces}/JIS/jis2004_row01_08.c
+	${email_ces}/JIS/jis2004_row13.c
+	${email_ces}/JIS/jis2004_row16_84.c
+	${email_ces}/JIS/jis2004_UcsCJKExB.c
 	${email_ces}/DBCS/DBCS.c
+	${email_ces}/GB/GB.c
+	${email_ces}/GB/GBProfile_GB18030_2000.c
+	${email_ces}/GB/GB_ToUCS.c
+	${email_ces}/GB/GB_FromUCS.c
+	${email_ces}/GB/gbk_FromUcs.c
+	${email_ces}/GB/gb18030_FromUcs.c
+	${email_ces}/GB/gbc_FromUcsPrivate.c
+	${email_ces}/GB/gb2byte1_Ucs.c
+	${email_ces}/GB/gb2byte2_Ucs.c
+	${email_ces}/GB/gb2byte3_Ucs.c
+	${email_ces}/GB/gb2byte4_Ucs.c
+	${email_ces}/GB/gb2byte5_Ucs.c
+	${email_ces}/GB/gb4byte_UcsBMP.c
+	${email_ces}/GB/gb2byte1_FromUcs.c
+	${email_ces}/GB/gb2byte2_FromUcs.c
+	${email_ces}/GB/gb2byte5_FromUcs.c
 )
 psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	email_engine.c
@@ -157,6 +190,36 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN15EmailAttachmentC1EPK10StringBaseS2_S2_i
 	-Wl,--undefined=sceCesRefersUcsProfileAscii
 	-Wl,--undefined=sceCesRefersUcsProfileJisX0201Katakana
+	-Wl,--undefined=sceCesUcsProfileInitSJis1997Cp932
+	-Wl,--undefined=sceCesUcsProfileInitGb18030_2000
+	-Wl,--undefined=_sceCesMbcsUcsContextInit
+	-Wl,--undefined=sceCesMbcToUtf16
+	-Wl,--undefined=sceCesMbcToUtf8
+	-Wl,--undefined=_sceCesSetupUcs4ToCopyErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUcs4ToUcs2ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUcs4ToUtf8ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUcs4ToUtf16ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUcs4ToUtf32ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUcs2ToUcs4ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUcs2ToCopyErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUcs2ToUtf8ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUcs2ToUtf16ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUcs2ToUtf32ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf8ToUcs4ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf8ToUcs2ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf8ToCopyErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf8ToUtf16ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf8ToUtf32ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf16ToUcs4ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf16ToUcs2ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf16ToUtf8ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf16ToCopyErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf16ToUtf32ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf32ToUcs4ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf32ToUcs2ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf32ToUtf8ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf32ToUtf16ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf32ToCopyErrorCallbacks
 	-Wl,--undefined=_sceCesJisMenKuTenNECExFromUcs
 	-Wl,--undefined=_sceCesSJisRow_85_94_ToUcs4
 	-Wl,--undefined=_sceCesSJisRow_95_120_ToUcs4
