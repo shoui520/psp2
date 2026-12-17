@@ -12,13 +12,19 @@ set(WP_OPENCV_SOURCES
 
 psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/crt0_main.c
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_heap.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_sync_obj.cpp
 	${WP_OPENCV_SOURCES}
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/pure_virt.c
 )
 
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/crt0_main.c PROPERTIES
 	COMPILE_OPTIONS "-Xblxcall=1")
 
 target_include_directories(pd0_app_NPXS10007_eboot BEFORE PRIVATE
+	"${WP_ROOT_DIR}/prog/common/inc"
 	"${WP_ROOT_DIR}/opencv_compat"
 	"${WP_OPENCV_DIR}/include"
 	"${WP_OPENCV_DIR}/include/opencv"
