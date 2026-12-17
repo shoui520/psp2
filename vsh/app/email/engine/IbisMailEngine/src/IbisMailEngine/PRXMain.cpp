@@ -1,4 +1,5 @@
 #include "PRXMain.h"
+#include "../Utility/Object.h"
 #include <allocator/heap_allocator.h>
 #include <std/stdlib.h>
 #include <std/string.h>
@@ -154,4 +155,34 @@ size_t email_strlen(const char *text)
 char *email_strtok_r(char *text, const char *delimiters, char **save)
 {
 	return sce_paf_strtok_r(text, delimiters, save);
+}
+
+extern "C" void SceEmailEngine_621D8498(IbisObject *object)
+{
+	delete object;
+}
+
+extern "C" void SceEmailEngine_66805192(IbisObject *object)
+{
+	delete object;
+}
+
+extern "C" void SceEmailEngine_5306EEA4(IbisObject *object)
+{
+	delete object;
+}
+
+extern "C" void SceEmailEngine_86D2F016(IbisObject *object)
+{
+	delete object;
+}
+
+extern "C" void SceEmailEngine_1655DFDE(IbisObject *object)
+{
+	delete object;
+}
+
+extern "C" void SceEmailEngine_CDAFC449(IbisObject *object)
+{
+	delete object;
 }
