@@ -126,6 +126,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/SqlitePreparedStatement.cpp
 	IbisMailEngine/src/Utility/SqliteResultSet.cpp
 	IbisMailEngine/src/Utility/SqliteStatement.cpp
+	IbisMailEngine/src/Utility/SqlQuery.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
 	IbisMailEngine/src/Utility/System.cpp
 	IbisMailEngine/src/Utility/Object.cpp
@@ -205,6 +206,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/SqlitePreparedStatement.cpp
 	IbisMailEngine/src/Utility/SqliteResultSet.cpp
 	IbisMailEngine/src/Utility/SqliteStatement.cpp
+	IbisMailEngine/src/Utility/SqlQuery.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
 	IbisMailEngine/src/Utility/System.cpp
 	IbisMailEngine/src/Utility/Object.cpp ${email_runtime} PROPERTIES
@@ -339,6 +341,144 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN15SqliteResultSet6GetIntEiPi
 	-Wl,--undefined=_ZN15SqliteResultSet9GetStringEiPi
 	-Wl,--undefined=_ZN15SqliteStatement13ExecuteUpdateEPKc
+	-Wl,--undefined=_ZN8SqlQuery13InsertAccountEv
+	-Wl,--undefined=_ZN8SqlQuery13UpdateAccountEv
+	-Wl,--undefined=_ZN8SqlQuery26SelectAccountByHostAndUserEv
+	-Wl,--undefined=_ZN8SqlQuery19SelectActiveAccountEv
+	-Wl,--undefined=_ZN8SqlQuery20SelectEnabledAccountEv
+	-Wl,--undefined=_ZN8SqlQuery21SelectMinOtherAccountEv
+	-Wl,--undefined=_ZN8SqlQuery17SelectAccountTypeEv
+	-Wl,--undefined=_ZN8SqlQuery19SelectPrimarySmtpIdEv
+	-Wl,--undefined=_ZN8SqlQuery19InsertDefaultFolderEv
+	-Wl,--undefined=_ZN8SqlQuery12InsertFolderEi
+	-Wl,--undefined=_ZN8SqlQuery19SelectAccountDetailEv
+	-Wl,--undefined=_ZN8SqlQuery17SelectAccountListEi
+	-Wl,--undefined=_ZN8SqlQuery21SelectDeletedAccountsEv
+	-Wl,--undefined=_ZN8SqlQuery16SelectFolderByIdEv
+	-Wl,--undefined=_ZN8SqlQuery13SelectFoldersEi
+	-Wl,--undefined=_ZN8SqlQuery19SelectFoldersByPathEi
+	-Wl,--undefined=_ZN8SqlQuery29SelectAccountUnreadSumNonRootEv
+	-Wl,--undefined=_ZN8SqlQuery21SelectDecryptedUserIdEv
+	-Wl,--undefined=_ZN8SqlQuery13DeleteSettingEv
+	-Wl,--undefined=_ZN8SqlQuery13InsertSettingEv
+	-Wl,--undefined=_ZN8SqlQuery15SelectSettingIdEv
+	-Wl,--undefined=_ZN8SqlQuery15SelectFolderIdsEi
+	-Wl,--undefined=_ZN8SqlQuery21SelectMessageIdExistsEv
+	-Wl,--undefined=_ZN8SqlQuery17SelectMessageListEi
+	-Wl,--undefined=_ZN8SqlQuery18SelectMessagePartsEi
+	-Wl,--undefined=_ZN8SqlQuery10InsertTaskEi
+	-Wl,--undefined=_ZN8SqlQuery19UpdateAccountEnableEv
+	-Wl,--undefined=_ZN8SqlQuery21DeleteReceivedUidListEi
+	-Wl,--undefined=_ZN8SqlQuery17DeleteMessagePartEi
+	-Wl,--undefined=_ZN8SqlQuery17DeleteMessageListEi
+	-Wl,--undefined=_ZN8SqlQuery12DeleteFolderEi
+	-Wl,--undefined=_ZN8SqlQuery13DeleteAccountEv
+	-Wl,--undefined=_ZN8SqlQuery14DeleteTaskByIdEv
+	-Wl,--undefined=_ZN8SqlQuery20DeleteTasksByAccountEi
+	-Wl,--undefined=_ZN8SqlQuery29SelectAccountTypeAndLeaveFlagEv
+	-Wl,--undefined=_ZN8SqlQuery10InsertSmtpEv
+	-Wl,--undefined=_ZN8SqlQuery10DeleteSmtpEv
+	-Wl,--undefined=_ZN8SqlQuery24UpdateAccountPrimarySmtpEv
+	-Wl,--undefined=_ZN8SqlQuery16SelectSmtpDetailEv
+	-Wl,--undefined=_ZN8SqlQuery10UpdateSmtpEv
+	-Wl,--undefined=_ZN8SqlQuery16SelectSmtpExistsEv
+	-Wl,--undefined=_ZN8SqlQuery17InsertMessageListEv
+	-Wl,--undefined=_ZN8SqlQuery22InsertDraftMessageListEv
+	-Wl,--undefined=_ZN8SqlQuery35SelectMessageDetailWithReplyForwardEv
+	-Wl,--undefined=_ZN8SqlQuery17InsertMessagePartEv
+	-Wl,--undefined=_ZN8SqlQuery24SelectMessagePartByIndexEv
+	-Wl,--undefined=_ZN8SqlQuery21SelectSettingTemplateEi
+	-Wl,--undefined=_ZN8SqlQuery17UpdateMessageSizeEv
+	-Wl,--undefined=_ZN8SqlQuery32UpdateMessagePartCharsetEncodingEv
+	-Wl,--undefined=_ZN8SqlQuery27UpdateMessageDownloadedFlagEv
+	-Wl,--undefined=_ZN8SqlQuery32UpdateMessagePartsDownloadedFlagEv
+	-Wl,--undefined=_ZN8SqlQuery31UpdateMessageBoundarySizeStatusEv
+	-Wl,--undefined=_ZN8SqlQuery17UpdateMessageFlagEv
+	-Wl,--undefined=_ZN8SqlQuery24SelectReplySourceMessageEv
+	-Wl,--undefined=_ZN8SqlQuery26SelectForwardSourceMessageEv
+	-Wl,--undefined=_ZN8SqlQuery29SelectEnabledAccountAddressesEv
+	-Wl,--undefined=_ZN8SqlQuery24SelectAccountNameAddressEv
+	-Wl,--undefined=_ZN8SqlQuery29SelectMessageAccountAndFolderEv
+	-Wl,--undefined=_ZN8SqlQuery34SelectMessageAccountAttachmentSizeEv
+	-Wl,--undefined=_ZN8SqlQuery36UpdateDraftPartDownloadedFlagByIndexEv
+	-Wl,--undefined=_ZN8SqlQuery41UpdateMessageDownloadedAndAttachmentCountEv
+	-Wl,--undefined=_ZN8SqlQuery30UpdateDraftPartsDownloadedFlagEv
+	-Wl,--undefined=_ZN8SqlQuery18SelectPartFilePathEv
+	-Wl,--undefined=_ZN8SqlQuery39UpdateDraftPartsDownloadedFlagFromIndexEv
+	-Wl,--undefined=_ZN8SqlQuery22DeleteDraftPartByIndexEv
+	-Wl,--undefined=_ZN8SqlQuery28UpdateMessageAttachmentCountEv
+	-Wl,--undefined=_ZN8SqlQuery20SelectPartsFromIndexEv
+	-Wl,--undefined=_ZN8SqlQuery18UpdatePartFilePathEv
+	-Wl,--undefined=_ZN8SqlQuery24DecrementPartIndicesFromEv
+	-Wl,--undefined=_ZN8SqlQuery31UpdateMessageDownloadedFlagByIdEv
+	-Wl,--undefined=_ZN8SqlQuery46UpdateDraftPartsDownloadedFlagFromIndexNoSpaceEv
+	-Wl,--undefined=_ZN8SqlQuery34UpdatePartCharsetEncodingByMessageEv
+	-Wl,--undefined=_ZN8SqlQuery17SelectBaseSettingEv
+	-Wl,--undefined=_ZN8SqlQuery15SelectSignatureEv
+	-Wl,--undefined=_ZN8SqlQuery15UpdateAutoFetchEv
+	-Wl,--undefined=_ZN8SqlQuery15UpdateSignatureEv
+	-Wl,--undefined=_ZN8SqlQuery11UpdateBccMeEv
+	-Wl,--undefined=_ZN8SqlQuery22UpdateDefaultAccountIdEi
+	-Wl,--undefined=_ZN8SqlQuery22UpdateLeaveMessageFlagEv
+	-Wl,--undefined=_ZN8SqlQuery26UpdateFolderIdAcrossTablesEi
+	-Wl,--undefined=_ZN8SqlQuery22SelectAccountUnreadSumEv
+	-Wl,--undefined=_ZN8SqlQuery25SelectMessageHeadersPagedEv
+	-Wl,--undefined=_ZN8SqlQuery26SelectMessagePartSummariesEv
+	-Wl,--undefined=_ZN8SqlQuery24SelectMessageIdsAndDatesEv
+	-Wl,--undefined=_ZN8SqlQuery25SelectDownloadedBodyPartsEv
+	-Wl,--undefined=_ZN8SqlQuery18SelectPartEncodingEv
+	-Wl,--undefined=_ZN8SqlQuery17SelectMessageUidsEi
+	-Wl,--undefined=_ZN8SqlQuery11SelectTasksEi
+	-Wl,--undefined=_ZN8SqlQuery19SelectPartFilePathsEi
+	-Wl,--undefined=_ZN8SqlQuery24BuildUpdateReadFlagQueryEbi
+	-Wl,--undefined=_ZN8SqlQuery34SelectPartCharsetAndFilePathByTypeEv
+	-Wl,--undefined=_ZN8SqlQuery37SelectPartCharsetAndFilePathByTypeAltEv
+	-Wl,--undefined=_ZN8SqlQuery19UpdateMessageFolderEbi
+	-Wl,--undefined=_ZN8SqlQuery23UpdateMessageFolderSyncEi
+	-Wl,--undefined=_ZN8SqlQuery23UpdateMessagePartFolderEbi
+	-Wl,--undefined=_ZN8SqlQuery32UpdateMessagePartFolderByMessageEi
+	-Wl,--undefined=_ZN8SqlQuery20SelectFolderIdByPathEi
+	-Wl,--undefined=_ZN8SqlQuery17SelectMaxFolderIdEv
+	-Wl,--undefined=_ZN8SqlQuery24UpdateAccountUnreadCountEi
+	-Wl,--undefined=_ZN8SqlQuery23UpdateFolderUnreadCountEi
+	-Wl,--undefined=_ZN8SqlQuery20UpdateImapPathPrefixEv
+	-Wl,--undefined=_ZN8SqlQuery20UpdateParentFolderIdEi
+	-Wl,--undefined=_ZN8SqlQuery23SelectSettingUpdateDateEv
+	-Wl,--undefined=_ZN8SqlQuery22SelectFolderUpdateDateEv
+	-Wl,--undefined=_ZN8SqlQuery23UpdateSettingUpdateDateEv
+	-Wl,--undefined=_ZN8SqlQuery23UpdateAccountUpdateDateEv
+	-Wl,--undefined=_ZN8SqlQuery22UpdateFolderUpdateDateEv
+	-Wl,--undefined=_ZN8SqlQuery19SelectOldestMessageEi
+	-Wl,--undefined=_ZN8SqlQuery24SelectOldestTrashMessageEb
+	-Wl,--undefined=_ZN8SqlQuery31SelectOldestCustomFolderMessageEv
+	-Wl,--undefined=_ZN8SqlQuery29SelectOldestSentFolderMessageEv
+	-Wl,--undefined=_ZN8SqlQuery30SelectOldestDraftFolderMessageEv
+	-Wl,--undefined=_ZN8SqlQuery29SelectOldestInboxOrPopMessageEv
+	-Wl,--undefined=_ZN8SqlQuery24SelectOverflowPopMessageEv
+	-Wl,--undefined=_ZN8SqlQuery31UpdateMessageListDownloadedFlagEi
+	-Wl,--undefined=_ZN8SqlQuery31UpdateMessagePartDownloadedFlagEi
+	-Wl,--undefined=_ZN8SqlQuery26SelectMessagesByStatusFlagEv
+	-Wl,--undefined=_ZN8SqlQuery27UpdateMessageListStatusFlagEv
+	-Wl,--undefined=_ZN8SqlQuery27UpdateMessagePartStatusFlagEv
+	-Wl,--undefined=_ZN8SqlQuery22SelectReceivedUidCountEv
+	-Wl,--undefined=_ZN8SqlQuery36SelectMessageFoldersByDownloadedFlagEv
+	-Wl,--undefined=_ZN8SqlQuery29SelectMessageFoldersByAccountEv
+	-Wl,--undefined=_ZN8SqlQuery25SelectMessageListSequenceEv
+	-Wl,--undefined=_ZN8SqlQuery30SelectMessageSizeByFolderAndIdEv
+	-Wl,--undefined=_ZN8SqlQuery33SelectPartFilePathByFolderAndTypeEv
+	-Wl,--undefined=_ZN8SqlQuery22UpdateDraftMessageListEv
+	-Wl,--undefined=_ZN8SqlQuery26UpdateDraftPartWithCharsetEv
+	-Wl,--undefined=_ZN8SqlQuery29UpdateDraftPartWithoutCharsetEv
+	-Wl,--undefined=_ZN8SqlQuery26SelectMessagesBeyondOffsetEv
+	-Wl,--undefined=_ZN8SqlQuery18SelectAccountCountEv
+	-Wl,--undefined=_ZN8SqlQuery31SelectAccountCountByTypeAndHostEv
+	-Wl,--undefined=_ZN8SqlQuery28SelectUndownloadedMessageIdsEv
+	-Wl,--undefined=_ZN8SqlQuery32SelectUndownloadedPartMessageIdsEv
+	-Wl,--undefined=_ZN8SqlQuery24SelectFolderMessageCountEv
+	-Wl,--undefined=_ZN8SqlQuery22SelectFolderMessageIdsEv
+	-Wl,--undefined=_ZN8SqlQuery18SetMessageFlagBitsEv
+	-Wl,--undefined=_ZN8SqlQuery20ClearMessageFlagBitsEv
+	-Wl,--undefined=_ZN8SqlQuery21SelectTaskParamsByUidEv
 	-Wl,--undefined=_ZN16IbisOutputStreamC2Ev
 	-Wl,--undefined=_ZN16IbisOutputStreamD2Ev
 	-Wl,--undefined=_ZN16IbisOutputStream5FlushEv
