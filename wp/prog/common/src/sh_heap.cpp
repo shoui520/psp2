@@ -381,3 +381,52 @@ ShHeap **wpSetMainHeap(ShHeap *heap)
 	sMainHeap = heap;
 	return &sMainHeap;
 }
+
+int ShHeap::initialize(void *memStart, void *memEnd, const char *name, bool clear)
+{
+	mName[0] = 0;
+	mCurrentBlock = NULL;
+	mLastBlock = NULL;
+	mFirstBlock = NULL;
+	mUsedSize = 0;
+	mTotalSize = 0;
+	mAllocCount = 0;
+	mHeapId = -1;
+	if (clear)
+		memset(memStart, 0, (size_t)((char *)memEnd - (char *)memStart));
+	if (strlen(name) >= 24)
+		wpHeapAssert("len < eNameSize", SH_HEAP_SOURCE_FILE, 420);
+	strcpy(mName, name);
+	mFirstBlock = (ShHeapBlock *)memStart;
+	ShHeapBlock *firstBlock = mFirstBlock;
+	unsigned int firstFlags = firstBlock->mFlags & 0xFFFFFFFEu;
+	firstBlock->mPrevBlock = NULL;
+	firstBlock->mNextBlock = NULL;
+	firstBlock->mRealSize = 0;
+	firstBlock->mSize = 0;
+	firstBlock->mBlockInfo = 0;
+	firstBlock->mInfoShort = 0;
+	firstBlock->mMyHeap = NULL;
+	firstBlock->mFlags = firstFlags & 1;
+	firstBlock->mSize = (unsigned int)(((uintptr_t)memEnd - SH_HEAP_ALIGNMENT - (uintptr_t)memStart) >> 5);
+	firstBlock->mPrevBlock = firstBlock;
+	firstBlock->mNextBlock = (ShHeapBlock *)((char *)memEnd - SH_HEAP_ALIGNMENT);
+	mLastBlock = firstBlock->mNextBlock;
+	ShHeapBlock *lastBlock = mLastBlock;
+	unsigned int lastFlags = lastBlock->mFlags & 0xFFFFFFFEu;
+	lastBlock->mPrevBlock = NULL;
+	lastBlock->mNextBlock = NULL;
+	lastBlock->mRealSize = 0;
+	lastBlock->mSize = 0;
+	lastBlock->mFlags = lastFlags & 1;
+	lastBlock->mBlockInfo = 0;
+	lastBlock->mInfoShort = 0;
+	lastBlock->mMyHeap = NULL;
+	lastBlock->mPrevBlock = firstBlock;
+	lastBlock->mNextBlock = lastBlock;
+	mUsedSize = 0;
+	mCurrentBlock = firstBlock;
+	mTotalSize = firstBlock->mSize;
+	mPeakUsedSize = 0;
+	return 0;
+}

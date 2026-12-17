@@ -23,6 +23,7 @@ struct ShHeapBlock {
 
 class ShHeap {
 public:
+	int initialize(void *memStart, void *memEnd, const char *name, bool clear);
 	void *allocate(unsigned int size, bool clear);
 	void *allocateAligned(unsigned int inAlign, unsigned int size);
 	void *reallocate(void *&ptr, unsigned int size, bool copy);
@@ -50,6 +51,9 @@ private:
 	unsigned int mAllocCount;
 	int mHeapId;
 	SyncObj mSyncObj;
+	unsigned int mCounter56;
+	unsigned int mCounter60;
+	unsigned int mPeakUsedSize;
 };
 
 ShHeap **wpSetMainHeap(ShHeap *heap);

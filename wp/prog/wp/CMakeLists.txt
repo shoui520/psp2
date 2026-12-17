@@ -23,6 +23,9 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/crt0_main.c PROPERTIES
 	COMPILE_OPTIONS "-Xblxcall=1")
 
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES
+	COMPILE_DEFINITIONS "LIBSNC_0996")
+
 target_include_directories(pd0_app_NPXS10007_eboot BEFORE PRIVATE
 	"${WP_ROOT_DIR}/prog/common/inc"
 	"${WP_ROOT_DIR}/opencv_compat"
