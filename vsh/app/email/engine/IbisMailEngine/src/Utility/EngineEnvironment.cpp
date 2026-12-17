@@ -1,8 +1,14 @@
 #include "EngineEnvironment.h"
+#include "Hashtable.h"
+#include "Integer.h"
 #include "Object.h"
 #include "Mutex.h"
 #include "ResponseBufferStream.h"
 #include "StringBase.h"
+#include "../IbisMailEngine/PRXMain.h"
+extern "C" {
+#include <libkernel/libkernel.h>
+}
 
 EngineEnvironment g_env;
 
@@ -14,6 +20,52 @@ EngineEnvironment::EngineEnvironment()
 EngineEnvironment::~EngineEnvironment()
 {
 	m_initialized = false;
+}
+
+void EngineEnvironment::Initialize()
+{
+	m_initialized = true;
+	m_workDirSet = false;
+	m_errorCode = 0;
+	m_dbErrorCode = 0;
+	m_netErrorCode = 0;
+	m_workDir = NULL;
+	m_socketTimeout = 5000;
+	for (int i = 0; i < 5; ++i)
+		m_lastSyncTicks[i] = 0;
+	m_startupSettings[0] = 0;
+	m_startupSettings[1] = 0;
+	m_syncMessageCount = 0;
+	m_moreMessageCount = 0;
+	m_maxMessageCount = 0;
+	m_maxCacheSize = 0;
+	m_workerThread.name = NULL;
+	m_workerThread.stackSize = 0;
+	m_workerThread.priority = 0;
+	m_requestThread.name = NULL;
+	m_requestThread.stackSize = 0;
+	m_requestThread.priority = 0;
+	m_receiveThread.name = NULL;
+	m_receiveThread.stackSize = 0;
+	m_receiveThread.priority = 0;
+	m_taskThread.name = NULL;
+	m_taskThread.stackSize = 0;
+	m_taskThread.priority = 0;
+	m_accountStatusMap = new IbisHashtable<IbisInteger, IbisObject>();
+	m_accountStatusMutex = new IbisMutex("SceEmailEngineAccountProcessStatus");
+	m_networkErrorMap = new IbisHashtable<IbisInteger, IbisObject>();
+	m_networkErrorMutex = new IbisMutex("SceEmailEngineNetworkError");
+	m_messageIdMutex = new IbisMutex("SceEmailEngineMessageID");
+	m_receiveProtocolMutex = new ReceiveProtocolMutex();
+	m_receiveLocked = false;
+	m_messageBufferMutex = new IbisMutex("SceEmailEngineMessageBuffer");
+
+	SceKernelSystemSwVersion swVer;
+	email_memset(&swVer, 0, sizeof(swVer));
+	swVer.size = sizeof(swVer);
+	sceKernelGetSystemSwVersion(&swVer);
+	m_swVersion = new StringBase(swVer.versionString, -1);
+	m_responseBufferStream = new ResponseBufferStream();
 }
 
 void EngineEnvironment::Finalize()

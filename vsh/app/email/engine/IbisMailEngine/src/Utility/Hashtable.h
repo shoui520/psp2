@@ -1,0 +1,326 @@
+#pragma once
+
+#include "Mutex.h"
+#include "Object.h"
+#include "../IbisMailEngine/PRXMain.h"
+#include <stddef.h>
+
+template <typename T>
+class IbisPointerVector : public IbisObject {
+public:
+	explicit IbisPointerVector(bool ownElements = false, bool threadSafe = false)
+		: m_items(NULL)
+		, m_count(0)
+		, m_capacity(16)
+		, m_ownElements(ownElements)
+		, m_mutex(NULL)
+	{
+		if (threadSafe)
+			m_mutex = new IbisMutex("SceEmailEngineVector");
+	}
+
+	virtual ~IbisPointerVector()
+	{
+		{
+			IbisScopedLock lock(m_mutex);
+			if (m_items) {
+				for (int i = 0; i < m_count; ++i) {
+					if (m_items[i]) {
+						delete m_items[i];
+						m_items[i] = NULL;
+					}
+				}
+				if (m_items) {
+					emailFree(m_items);
+					m_items = NULL;
+				}
+			}
+			m_count = 0;
+		}
+		if (m_mutex) {
+			delete m_mutex;
+			m_mutex = NULL;
+		}
+	}
+
+	int GetCount() const
+	{
+		IbisScopedLock lock(m_mutex);
+		return m_count;
+	}
+
+	T *GetAt(int index) const
+	{
+		IbisScopedLock lock(m_mutex);
+		if (!m_items)
+			return NULL;
+		if (index < 0 || index >= m_count)
+			return NULL;
+		return m_items[index];
+	}
+
+	void SetAt(int index, T *item)
+	{
+		IbisScopedLock lock(m_mutex);
+		if (!m_items || index < 0 || index >= m_count)
+			return;
+		m_items[index] = item;
+	}
+
+	void EnsureCapacity(int required)
+	{
+		IbisScopedLock lock(m_mutex);
+		if (required <= m_capacity && m_items)
+			return;
+		int newCap = m_capacity;
+		while (newCap < required)
+			newCap *= 2;
+		T **newItems = (T **)emailRealloc(m_items, (SceSize)(newCap * sizeof(T *)));
+		if (newItems) {
+			m_items = newItems;
+			m_capacity = newCap;
+		}
+	}
+
+	void SetSize(int newSize)
+	{
+		IbisScopedLock lock(m_mutex);
+		if (newSize > m_count) {
+			EnsureCapacity(newSize);
+			email_memset(m_items + m_count, 0, (SceSize)((newSize - m_count) * sizeof(T *)));
+		} else if (newSize < m_count) {
+			for (int i = m_count - 1; i >= newSize; --i) {
+				if (m_items[i])
+					delete m_items[i];
+			}
+		}
+		m_count = newSize;
+	}
+
+	void ClearNulls(int count)
+	{
+		IbisScopedLock lock(m_mutex);
+		if (!m_items)
+			return;
+		if (count > m_count)
+			count = m_count;
+		if (count > 0)
+			email_memset(m_items, 0, (SceSize)(count * sizeof(T *)));
+	}
+
+	void InsertAt(int index, T *item)
+	{
+		IbisScopedLock lock(m_mutex);
+		if (index < 0 || index > m_count)
+			return;
+		EnsureCapacity(m_count + 1);
+		if (!m_items)
+			return;
+		for (int i = m_count - 1; i >= index; --i)
+			m_items[i + 1] = m_items[i];
+		m_items[index] = item;
+		++m_count;
+	}
+
+	void Add(T *item)
+	{
+		InsertAt(m_count, item);
+	}
+
+	void Clear()
+	{
+		IbisScopedLock lock(m_mutex);
+		if (m_items) {
+			for (int i = 0; i < m_count; ++i) {
+				if (m_items[i]) {
+					delete m_items[i];
+					m_items[i] = NULL;
+				}
+			}
+		}
+		m_count = 0;
+	}
+
+private:
+	T **m_items;
+	int m_count;
+	int m_capacity;
+	bool m_ownElements;
+	IbisMutex *m_mutex;
+};
+
+template <typename K, typename V>
+class IbisHashtable : public IbisObject {
+public:
+	struct Entry {
+		K *key;
+		V *value;
+	};
+
+	typedef IbisPointerVector<Entry> Bucket;
+	typedef IbisPointerVector<Bucket> BucketList;
+
+	__attribute__((noinline)) IbisHashtable()
+	{
+		static const int kPrimes[25] = {
+			13, 29, 53, 97, 193, 389, 769, 1543, 3079, 6151,
+			12289, 24593, 49157, 98317, 196613, 393241, 786433,
+			1572869, 3145739, 6291469, 12582917, 25165843,
+			50331653, 100663319, 201326611
+		};
+		m_primeIndex = 0;
+		int prime = kPrimes[m_primeIndex];
+		m_buckets = new BucketList(prime != 0, false);
+		m_buckets->SetSize(kPrimes[m_primeIndex]);
+		m_buckets->ClearNulls(kPrimes[m_primeIndex]);
+		m_count = 0;
+		m_mutex = new IbisMutex("SceEmailEngineHashtable");
+	}
+
+	virtual ~IbisHashtable()
+	{
+		{
+			IbisScopedLock lock(m_mutex);
+			for (int i = 0; i < m_buckets->GetCount(); ++i) {
+				Bucket *bucket = m_buckets->GetAt(i);
+				if (bucket) {
+					for (int j = 0; j < bucket->GetCount(); ++j) {
+						Entry *entry = bucket->GetAt(j);
+						if (entry) {
+							if (entry->key) {
+								delete entry->key;
+								entry->key = NULL;
+							}
+							if (entry->value) {
+								delete entry->value;
+								entry->value = NULL;
+							}
+						}
+					}
+					bucket->Clear();
+				}
+			}
+			m_buckets->Clear();
+			if (m_buckets) {
+				delete m_buckets;
+				m_buckets = NULL;
+			}
+			m_count = 0;
+		}
+		if (m_mutex) {
+			delete m_mutex;
+			m_mutex = NULL;
+		}
+	}
+
+	void Put(K *key, V *value)
+	{
+		static const int kPrimes[25] = {
+			13, 29, 53, 97, 193, 389, 769, 1543, 3079, 6151,
+			12289, 24593, 49157, 98317, 196613, 393241, 786433,
+			1572869, 3145739, 6291469, 12582917, 25165843,
+			50331653, 100663319, 201326611
+		};
+		IbisScopedLock lock(m_mutex);
+		Bucket *bucket = FindOrUpdateBucket(key, value, m_buckets);
+		if (bucket) {
+			Entry *entry = new Entry();
+			if (entry) {
+				entry->key = key;
+				entry->value = value;
+			}
+			bucket->Add(entry);
+		}
+		++m_count;
+		if (m_count > m_buckets->GetCount()) {
+			++m_primeIndex;
+			int prime = kPrimes[m_primeIndex];
+			BucketList *newBuckets = new BucketList(prime != 0, false);
+			newBuckets->SetSize(kPrimes[m_primeIndex]);
+			newBuckets->ClearNulls(kPrimes[m_primeIndex]);
+			for (int i = 0; i < m_buckets->GetCount(); ++i) {
+				Bucket *oldBucket = m_buckets->GetAt(i);
+				if (!oldBucket)
+					continue;
+				for (int j = 0; j < oldBucket->GetCount(); ++j) {
+					Entry *entry = oldBucket->GetAt(j);
+					Bucket *dstBucket = FindOrUpdateBucket(entry->key, entry->value, newBuckets);
+					if (dstBucket) {
+						dstBucket->Add(entry);
+						oldBucket->SetAt(j, NULL);
+					} else {
+						entry->key = NULL;
+						entry->value = NULL;
+					}
+				}
+			}
+			if (m_buckets)
+				delete m_buckets;
+			m_buckets = newBuckets;
+		}
+	}
+
+	V *Get(const K *key) const
+	{
+		static const int kPrimes[25] = {
+			13, 29, 53, 97, 193, 389, 769, 1543, 3079, 6151,
+			12289, 24593, 49157, 98317, 196613, 393241, 786433,
+			1572869, 3145739, 6291469, 12582917, 25165843,
+			50331653, 100663319, 201326611
+		};
+		IbisScopedLock lock(m_mutex);
+		unsigned int idx = key->GetHashCode() % (unsigned int)kPrimes[m_primeIndex];
+		Bucket *bucket = m_buckets->GetAt((int)idx);
+		if (!bucket)
+			return NULL;
+		for (int i = 0; i < bucket->GetCount(); ++i) {
+			Entry *entry = bucket->GetAt(i);
+			if (*entry->key == *key)
+				return entry->value;
+		}
+		return NULL;
+	}
+
+	int GetCount() const
+	{
+		IbisScopedLock lock(m_mutex);
+		return m_count;
+	}
+
+private:
+	Bucket *FindOrUpdateBucket(K *key, V *value, BucketList *buckets)
+	{
+		static const int kPrimes[25] = {
+			13, 29, 53, 97, 193, 389, 769, 1543, 3079, 6151,
+			12289, 24593, 49157, 98317, 196613, 393241, 786433,
+			1572869, 3145739, 6291469, 12582917, 25165843,
+			50331653, 100663319, 201326611
+		};
+		unsigned int idx = key->GetHashCode() % (unsigned int)kPrimes[m_primeIndex];
+		Bucket *bucket = buckets->GetAt((int)idx);
+		if (!bucket) {
+			bucket = new Bucket(false, false);
+			buckets->SetAt((int)idx, bucket);
+		}
+		for (int i = 0; i < bucket->GetCount(); ++i) {
+			Entry *entry = bucket->GetAt(i);
+			if (*entry->key == *key) {
+				K *oldKey = entry->key;
+				V *oldVal = entry->value;
+				entry->key = key;
+				entry->value = value;
+				if (oldKey)
+					delete oldKey;
+				if (oldVal)
+					delete oldVal;
+				return NULL;
+			}
+		}
+		return bucket;
+	}
+
+	int m_primeIndex;
+	int m_count;
+	BucketList *m_buckets;
+	IbisMutex *m_mutex;
+};

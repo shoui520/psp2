@@ -118,6 +118,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
 	IbisMailEngine/src/Utility/Date.cpp
+	IbisMailEngine/src/Utility/DeviceSpace.cpp
 	IbisMailEngine/src/Utility/EngineEnvironment.cpp
 	IbisMailEngine/src/Utility/File.cpp
 	IbisMailEngine/src/Utility/FileInputStream.cpp
@@ -208,6 +209,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
 	IbisMailEngine/src/Utility/Date.cpp
+	IbisMailEngine/src/Utility/DeviceSpace.cpp
 	IbisMailEngine/src/Utility/EngineEnvironment.cpp
 	IbisMailEngine/src/Utility/File.cpp
 	IbisMailEngine/src/Utility/FileInputStream.cpp
@@ -291,7 +293,10 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN20ByteArrayInputStreamC1EPKciib
 	-Wl,--undefined=_ZN24ByteArrayLineInputStreamC1EPKci
 	-Wl,--undefined=_ZN21ByteArrayOutputStreamC1Ev
+	-Wl,--undefined=_ZN17EngineEnvironment10InitializeEv
 	-Wl,--undefined=_ZN17EngineEnvironment8FinalizeEv
+	-Wl,--undefined=emailGetFreeSpace
+	-Wl,--undefined=emailGetDeviceSpace
 	-Wl,--undefined=_ZN20ReceiveProtocolMutexC1Ev
 	-Wl,--undefined=_ZN8IbisFileC1EPKcb
 	-Wl,--undefined=_ZN8IbisFile13GetParentFileEv

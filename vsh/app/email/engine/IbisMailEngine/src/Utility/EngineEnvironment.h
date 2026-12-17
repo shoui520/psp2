@@ -20,6 +20,7 @@ public:
 	EngineEnvironment();
 	~EngineEnvironment();
 
+	void Initialize();
 	void Finalize();
 
 	bool m_initialized;
