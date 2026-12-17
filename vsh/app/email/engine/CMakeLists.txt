@@ -1,5 +1,6 @@
 enable_language(CXX)
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml
+	vsh/app/common/src/sqlite/exports.yml)
 set(email_sdk ${PSP2_SRC}/sys/sdk/target/src)
 set(email_crypto
 	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
@@ -11,6 +12,7 @@ set(email_crypto
 psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	email_engine.c
 	IbisMailEngine/src/IbisMailEngine/PRXMain.cpp
+	IbisMailEngine/src/Data/Connection.cpp
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 	${email_crypto}
@@ -24,3 +26,4 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 set_property(SOURCE ${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	APPEND PROPERTY COMPILE_OPTIONS -O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
+target_include_directories(vs0_app_NPXS10072_email_engine PRIVATE "${PSP2_SRC}/contrib/sqlite-3.7.6.3")
