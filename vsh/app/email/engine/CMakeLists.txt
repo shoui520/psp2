@@ -75,6 +75,21 @@ set(email_unicode
 	${email_ces}/GB/gb2byte2_FromUcs.c
 	${email_ces}/GB/gb2byte5_FromUcs.c
 )
+set(email_icu_src ${PSP2_SRC}/contrib/icu-4.0.1/source)
+set(email_icu_pristine
+	IbisMailEngine/src/Utility/icu_shim/ucsdet.cpp
+	IbisMailEngine/src/Utility/icu_shim/csdetect.cpp
+	IbisMailEngine/src/Utility/icu_shim/csmatch.cpp
+	IbisMailEngine/src/Utility/icu_shim/csrecog.cpp
+	IbisMailEngine/src/Utility/icu_shim/csr2022.cpp
+	IbisMailEngine/src/Utility/icu_shim/csrmbcs.cpp
+	IbisMailEngine/src/Utility/icu_shim/csrsbcs.cpp
+	IbisMailEngine/src/Utility/icu_shim/csrucode.cpp
+	IbisMailEngine/src/Utility/icu_shim/csrutf8.cpp
+	${email_icu_src}/i18n/inputext.cpp
+	IbisMailEngine/src/Utility/icu_shim/uarrsort.c
+	IbisMailEngine/src/Utility/icu_shim/ucln_in_data.c
+)
 psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	email_engine.c
 	IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
@@ -141,6 +156,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	${email_crypto}
 	${email_runtime}
 	${email_unicode}
+	${email_icu_pristine}
 	${email_sdk}/sfmt19937/sfmt19937.c
 	${email_sdk}/base64/base64.c
 )
@@ -162,6 +178,9 @@ set_property(SOURCE ${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	APPEND PROPERTY COMPILE_OPTIONS -O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 target_include_directories(vs0_app_NPXS10072_email_engine PRIVATE "${PSP2_SRC}/contrib/sqlite-3.7.6.3"
 	"${PSP2_SRC}/vsh/paf/include")
+set_source_files_properties(${email_icu_pristine} PROPERTIES
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_LIST_DIR}/IbisMailEngine/src/Utility/icu_shim;${PSP2_SRC}/vsh/browsercore/psp2/ScePsp2Compat/config/icu;${email_icu_src};${email_icu_src}/common;${email_icu_src}/i18n"
+	COMPILE_DEFINITIONS "PSP2_STRIP_UNUSED;U_OVERRIDE_CXX_ALLOCATION=0;U_DISABLE_RENAMING=1;U_STATIC_IMPLEMENTATION=1;U_I18N_IMPLEMENTATION=1;U_COMMON_IMPLEMENTATION=1")
 
 set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXObjects.cpp
@@ -533,6 +552,11 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12ProtocolBase16ComputeDigestHa2EPKcPK10StringBaseS4_S4_PS2_
 	-Wl,--undefined=_ZN12ProtocolBase21ComputeDigestResponseEPK10StringBaseS2_S2_S2_S2_S2_PS0_
 	-Wl,--undefined=_ZN19ProtocolInputStreamC1EP12ProtocolBase
+	-Wl,--undefined=ucsdet_open
+	-Wl,--undefined=ucsdet_close
+	-Wl,--undefined=ucsdet_setText
+	-Wl,--undefined=ucsdet_detect
+	-Wl,--undefined=ucsdet_getName
 	-Wl,--undefined=_ZN16IbisOutputStreamC2Ev
 	-Wl,--undefined=_ZN16IbisOutputStreamD2Ev
 	-Wl,--undefined=_ZN16IbisOutputStream5FlushEv

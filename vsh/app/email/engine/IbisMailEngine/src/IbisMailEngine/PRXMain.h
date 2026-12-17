@@ -2,10 +2,12 @@
 
 #include <stddef.h>
 
+#ifdef __cplusplus
 namespace paf { namespace memory { class HeapAllocator; } }
 
 extern "C" {
 void emailSetAllocator(paf::memory::HeapAllocator *allocator);
+#endif
 void emailFree(void *ptr);
 void *emailMalloc(size_t size);
 void *emailRealloc(void *ptr, size_t size);
@@ -24,4 +26,6 @@ size_t email_strlen(const char *text);
 char *email_strtok_r(char *text, const char *delimiters, char **save);
 int emailToLower(int ch);
 int emailToUpper(int ch);
+#ifdef __cplusplus
 }
+#endif
