@@ -1,4 +1,5 @@
 #include "PRXMain.h"
+#include "EventResultBase.h"
 #include "../Data/Account.h"
 #include "../Data/Attachment.h"
 #include "../Data/MessageBody.h"
@@ -559,4 +560,49 @@ extern "C" int SceEmailEngine_FB3DA39D(const MessageBody *body)
 extern "C" const char *SceEmailEngine_878BE522(const MessageBody *body)
 {
 	return body->GetCharset();
+}
+
+extern "C" int SceEmailEngine_E496AA91(const EventResultBase *event)
+{
+	return event->sequenceId;
+}
+
+extern "C" int SceEmailEngine_FA5D426F(const EventResultBase *event)
+{
+	return event->eventId;
+}
+
+extern "C" bool SceEmailEngine_56D2822B(const EventResultBase *event)
+{
+	return event->IsError();
+}
+
+extern "C" int SceEmailEngine_41E65FEE(const EventResultBase *event)
+{
+	return event->error;
+}
+
+extern "C" int SceEmailEngine_69B5CF08(const EventResultBase *event)
+{
+	return event->errorDetail;
+}
+
+extern "C" const char *SceEmailEngine_CB66C2F0(const EventResultBase *event)
+{
+	return event->errorMessage ? event->errorMessage->GetString() : NULL;
+}
+
+extern "C" IbisObject *SceEmailEngine_D4411D62(const EventResultBase *event)
+{
+	return event->result;
+}
+
+extern "C" bool SceEmailEngine_504F4211(const EventResultBase *event)
+{
+	return event->consoleInfo != NULL;
+}
+
+extern "C" EmailConsoleInfo *SceEmailEngine_6D662F64(const EventResultBase *event)
+{
+	return event->consoleInfo;
 }

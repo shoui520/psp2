@@ -35,6 +35,7 @@ set(email_unicode
 psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	email_engine.c
 	IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
+	IbisMailEngine/src/IbisMailEngine/EventResultBase.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXMain.cpp
 	IbisMailEngine/src/Data/Account.cpp
 	IbisMailEngine/src/Data/Attachment.cpp
@@ -61,6 +62,7 @@ target_include_directories(vs0_app_NPXS10072_email_engine PRIVATE "${PSP2_SRC}/c
 	"${PSP2_SRC}/vsh/paf/include")
 
 set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
+	IbisMailEngine/src/IbisMailEngine/EventResultBase.cpp
 	IbisMailEngine/src/Data/Account.cpp
 	IbisMailEngine/src/Data/Attachment.cpp
 	IbisMailEngine/src/Data/MessageBody.cpp
@@ -100,6 +102,10 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12EmailAccountD2Ev
 	-Wl,--undefined=_ZN15EmailAttachmentC2Ev
 	-Wl,--undefined=_ZN11MessageBodyC1EPKc
+	-Wl,--undefined=_ZN15EventResultBaseC1Eii
+	-Wl,--undefined=_ZN15EventResultBaseC1EiiP10IbisObject
+	-Wl,--undefined=_ZN15EventResultBaseC1EiiiiPKcS1_i
+	-Wl,--undefined=_ZN15EventResultBaseD2Ev
 	-Wl,--undefined=_ZN11MessageBodyD2Ev
 	-Wl,--undefined=_ZN11MessageBody6AppendEPKci
 	-Wl,--undefined=_ZN15EmailAttachmentD2Ev
