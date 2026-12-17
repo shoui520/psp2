@@ -153,6 +153,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Protocol/SmtpPart.cpp
 	IbisMailEngine/src/Protocol/SmtpProtocol.cpp
 	IbisMailEngine/src/Protocol/MimeHeaderParser.cpp
+	IbisMailEngine/src/Protocol/ReceiveClientBase.cpp
 	IbisMailEngine/src/Protocol/Socket.cpp
 	IbisMailEngine/src/Protocol/SslSocket.cpp
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
@@ -247,6 +248,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Protocol/SmtpPart.cpp
 	IbisMailEngine/src/Protocol/SmtpProtocol.cpp
 	IbisMailEngine/src/Protocol/MimeHeaderParser.cpp
+	IbisMailEngine/src/Protocol/ReceiveClientBase.cpp
 	IbisMailEngine/src/Protocol/Socket.cpp
 	IbisMailEngine/src/Protocol/SslSocket.cpp ${email_runtime} PROPERTIES
 	COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
@@ -579,6 +581,7 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12ImapProtocol8UidFetchEPKcS1_S1_Pi
 	-Wl,--undefined=_ZN12ImapProtocol8UidStoreEPKcS1_iPib
 	-Wl,--undefined=_ZN12ImapProtocol14ParseAppendUidEPK10StringBase
+	-Wl,--undefined=_ZN12ImapProtocol6AppendEPKcS1_S1_P17IbisPointerVectorI10IbisObjectEP10StringBaseS7_b
 	-Wl,--undefined=_ZN12ImapProtocol7UidCopyEPKcS1_S1_PP13IbisHashtableI11IbisIntegerS3_Eb
 	-Wl,--undefined=_ZN19ImapListInputStream13ReadListEntryEPi
 	-Wl,--undefined=_ZN20ImapFetchInputStream17ReadLiteralStringEiPi
@@ -600,6 +603,9 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN16MimeHeaderParserC1EP15IbisInputStream
 	-Wl,--undefined=_ZN16MimeHeaderParser12ParseHeadersEPi
 	-Wl,--undefined=_ZN16MimeHeaderParser17ParseHeaderParamsEPK10StringBase
+	-Wl,--undefined=_ZN17ReceiveClientBaseC2Ev
+	-Wl,--undefined=_ZN17ReceiveClientBaseD2Ev
+	-Wl,--undefined=_ZN17ReceiveClientBase19CreateMessageStatusEPK12EmailMessage
 	-Wl,--undefined=ucsdet_open
 	-Wl,--undefined=ucsdet_close
 	-Wl,--undefined=ucsdet_setText

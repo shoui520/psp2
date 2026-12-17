@@ -13,6 +13,7 @@ public:
 	virtual int Write(const char *buffer, int offset, int length);
 	virtual void Close();
 	void Flush();
+	int GetError() const { return m_error; }
 
 private:
 	static int CheckWritePath(const char *path);

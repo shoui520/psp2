@@ -175,6 +175,10 @@ public:
 	ImapFetchInputStream *UidFetch(const char *mailbox, const char *uidSet, const char *items, int *outError);
 	int UidStore(const char *mailbox, const char *uidSet, int flagOp, int *outError, bool useLock);
 	IbisInteger *ParseAppendUid(const StringBase *line);
+	int BuildAppendMessageFile(const char *headers, IbisPointerVector<IbisObject> *parts, StringBase *boundary,
+	                           SceInt64 *outSize, int doWrite, const char *filePath);
+	int Append(const char *mailbox, const char *flags, const char *headers, IbisPointerVector<IbisObject> *parts,
+	           StringBase *boundary, StringBase *outAppendUid, bool useLock);
 	IbisHashtable<IbisInteger, IbisInteger> *ParseCopyUid(const char *destMailbox, const StringBase *line);
 	int UidCopy(const char *mailbox, const char *uidSet, const char *destMailbox, IbisHashtable<IbisInteger, IbisInteger> **outUidMap, bool useLock);
 

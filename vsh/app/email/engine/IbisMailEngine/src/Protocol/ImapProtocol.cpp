@@ -1,9 +1,17 @@
 #include "ImapProtocol.h"
+#include "SmtpPart.h"
 #include "../IbisMailEngine/PRXMain.h"
 #include "../Utility/AutoPtr.h"
 #include "../Utility/Base64Decoder.h"
 #include "../Utility/Base64Encoder.h"
+#include "../Utility/BufferedInputStream.h"
+#include "../Utility/BufferedOutputStream.h"
+#include "../Utility/ByteArrayInputStream.h"
+#include "../Utility/Date.h"
 #include "../Utility/EngineEnvironment.h"
+#include "../Utility/File.h"
+#include "../Utility/FileInputStream.h"
+#include "../Utility/FileOutputStream.h"
 #include "../Utility/Integer.h"
 #include "../Utility/List.h"
 #include "../Utility/MessageDigest.h"
@@ -2173,6 +2181,702 @@ IbisInteger *ImapProtocol::ParseAppendUid(const StringBase *line)
 	delete parts;
 	delete sub;
 	return res;
+}
+
+int ImapProtocol::BuildAppendMessageFile(const char *headers, IbisPointerVector<IbisObject> *parts, StringBase *boundary,
+                                         SceInt64 *outSize, int doWrite, const char *filePath)
+{
+	BufferedOutputStream *bos = NULL;
+	FileOutputStream *fos = NULL;
+	if (filePath) {
+		IbisFile *outFile = new IbisFile(filePath, false);
+		if (!outFile)
+			return 0;
+		fos = new FileOutputStream(outFile);
+		if (!fos)
+			return 0;
+		bos = new BufferedOutputStream(fos, 0);
+		if (!bos)
+			return 0;
+	}
+
+	SceInt64 totalBytes = 0;
+	ByteArrayInputStream *hdrStream = new ByteArrayInputStream(headers, 0, (int)email_strlen(headers), false);
+	int err = 0;
+	char hdrChunk[256];
+	while (true) {
+		int n = hdrStream->Read(hdrChunk, 0, 256);
+		if (n <= 0)
+			break;
+		if (doWrite) {
+			if (filePath) {
+				int written = 0;
+				while (written < n) {
+					int w = bos->Write(hdrChunk, written, n - written);
+					err = w;
+					if (w < 0)
+						break;
+					written += w;
+				}
+				if (err < 0)
+					break;
+			} else {
+				err = SendCommand(hdrChunk, 0, n, false);
+				if (err < 0)
+					break;
+			}
+		} else {
+			totalBytes += n;
+		}
+	}
+	hdrStream->Close();
+	if (err < 0) {
+		if (hdrStream)
+			delete hdrStream;
+		if (bos)
+			delete bos;
+		return err;
+	}
+	if (hdrStream)
+		delete hdrStream;
+
+	StringBase *genBoundary = new StringBase("", -1);
+	for (int idx = 0; idx < parts->GetCount(); ++idx) {
+		SmtpPart *part = (SmtpPart *)parts->GetAt(idx);
+		StringBase *partHeader = new StringBase(part->header ? part->header->GetString() : NULL, -1);
+
+		if (parts->GetCount() > 1 && idx == 0) {
+			if (!boundary || boundary->GetLength() == 0) {
+				IbisDate *now = new IbisDate();
+				IbisMessageDigest *md5 = IbisMessageDigest::GetInstance("MD5");
+				if (!md5) {
+					if (now)
+						delete now;
+					if (partHeader)
+						delete partHeader;
+					if (genBoundary)
+						delete genBoundary;
+					if (bos)
+						delete bos;
+					return (int)0x80106A04;
+				}
+				StringBase *utc = now->ToUtcString();
+				md5->Update(utc);
+				int digestLen = md5->GetDigestLength();
+				int mdErr = md5->Digest(hdrChunk, 0, digestLen);
+				if (mdErr != 0) {
+					if (utc)
+						delete utc;
+					delete md5;
+					if (now)
+						delete now;
+					if (partHeader)
+						delete partHeader;
+					if (genBoundary)
+						delete genBoundary;
+					if (bos)
+						delete bos;
+					return mdErr;
+				}
+				StringBase *encodedBoundary = Base64Encoder::EncodeToString(hdrChunk, digestLen);
+				genBoundary->Append("------------", -1);
+				genBoundary->Append(encodedBoundary->GetString(), -1);
+				boundary->Append(genBoundary->GetString(), -1);
+				if (encodedBoundary)
+					delete encodedBoundary;
+				if (utc)
+					delete utc;
+				delete md5;
+				if (now)
+					delete now;
+			}
+
+			StringBase *mpHdr = new StringBase("Content-Type: multipart/mixed;", -1);
+			mpHdr->Append("boundary=\"", -1);
+			mpHdr->Append(boundary->GetString(), -1);
+			mpHdr->Append("\"\r\n", -1);
+			mpHdr->Append("\r\n", -1);
+			if (doWrite) {
+				if (filePath) {
+					const char *mpStr = mpHdr->GetString();
+					int mpLen = mpHdr->GetLength();
+					int written = 0;
+					while (written < mpLen) {
+						int w = bos->Write(mpStr, written, mpLen - written);
+						err = w;
+						if (w < 0)
+							break;
+						written += w;
+					}
+					if (err < 0) {
+						if (mpHdr)
+							delete mpHdr;
+						if (partHeader)
+							delete partHeader;
+						break;
+					}
+				} else {
+					err = SendCommand(mpHdr->GetString(), 0, (int)email_strlen(mpHdr->GetString()), false);
+					if (err < 0) {
+						if (mpHdr)
+							delete mpHdr;
+						if (partHeader)
+							delete partHeader;
+						break;
+					}
+				}
+			} else {
+				totalBytes += (SceInt64)email_strlen(mpHdr->GetString());
+			}
+			if (mpHdr)
+				delete mpHdr;
+		}
+
+		if (parts->GetCount() > 1) {
+			StringBase *sep = new StringBase("\r\n--", -1);
+			sep->Append(boundary->GetString(), -1);
+			sep->Append("\r\n", -1);
+			if (doWrite) {
+				if (filePath) {
+					const char *sepStr = sep->GetString();
+					int sepLen = sep->GetLength();
+					int written = 0;
+					while (written < sepLen) {
+						int w = bos->Write(sepStr, written, sepLen - written);
+						err = w;
+						if (w < 0)
+							break;
+						written += w;
+					}
+					if (err < 0) {
+						if (sep)
+							delete sep;
+						if (partHeader)
+							delete partHeader;
+						break;
+					}
+				} else {
+					err = SendCommand(sep->GetString(), 0, (int)email_strlen(sep->GetString()), false);
+					if (err < 0) {
+						if (sep)
+							delete sep;
+						if (partHeader)
+							delete partHeader;
+						break;
+					}
+				}
+			} else {
+				totalBytes += (SceInt64)email_strlen(sep->GetString());
+			}
+			if (sep)
+				delete sep;
+		}
+
+		ByteArrayInputStream *partHdrStream =
+			new ByteArrayInputStream(partHeader->GetString(), 0, (int)email_strlen(partHeader->GetString()), false);
+		char partHdrChunk[256];
+		while (true) {
+			int n = partHdrStream->Read(partHdrChunk, 0, 256);
+			if (n <= 0)
+				break;
+			if (doWrite) {
+				if (filePath) {
+					int written = 0;
+					while (written < n) {
+						int w = bos->Write(partHdrChunk, written, n - written);
+						err = w;
+						if (w < 0)
+							break;
+						written += w;
+					}
+					if (err < 0)
+						break;
+				} else {
+					err = SendCommand(partHdrChunk, 0, n, false);
+					if (err < 0)
+						break;
+				}
+			} else {
+				totalBytes += n;
+			}
+		}
+		partHdrStream->Close();
+		if (err < 0) {
+			if (partHdrStream)
+				delete partHdrStream;
+			if (partHeader)
+				delete partHeader;
+			if (genBoundary)
+				delete genBoundary;
+			if (bos)
+				delete bos;
+			return err;
+		}
+
+		StringBase *contentType = new StringBase(part->contentType ? part->contentType->GetString() : NULL, -1);
+		StringBase *charset = new StringBase(part->charset ? part->charset->GetString() : NULL, -1);
+		StringBase *upperCharset = charset->ToUpperCase();
+
+		if ((part->partType <= 1 && upperCharset->Equals("UTF-8", -1)) || part->partType >= 2) {
+			StringBase *partPath = new StringBase(part->filePath ? part->filePath->GetString() : NULL, -1);
+			IbisFile *partFile = new IbisFile(partPath->GetString(), false);
+			if (!partFile->Exists() || partFile->IsDirectory()) {
+				if (partFile)
+					delete partFile;
+				if (partPath)
+					delete partPath;
+				if (upperCharset)
+					delete upperCharset;
+				if (charset)
+					delete charset;
+				if (contentType)
+					delete contentType;
+				if (partHdrStream)
+					delete partHdrStream;
+				if (partHeader)
+					delete partHeader;
+				if (genBoundary)
+					delete genBoundary;
+				if (bos)
+					delete bos;
+				return (int)0x80106A11;
+			}
+
+			BufferedInputStream *bis = new BufferedInputStream(new FileInputStream(partFile, false), 0, true);
+			Base64Encoder *b64Enc = new Base64Encoder(bis);
+			Base64EncodeInputStream *encStream = b64Enc->GetInputStream();
+			char b64Chunk[260];
+			while (true) {
+				int n = encStream->ReadEncoded(b64Chunk, 0, 256, true);
+				if (n <= 0)
+					break;
+				if (doWrite) {
+					if (partPath) {
+						int written = 0;
+						while (written < n) {
+							int w = bos->Write(b64Chunk, written, n - written);
+							err = w;
+							if (w < 0)
+								break;
+							written += w;
+						}
+						if (err < 0)
+							break;
+					} else {
+						do {
+							err = SendCommand(b64Chunk, 0, n, false);
+						} while (err == (int)0x80410123);
+						if (err < 0)
+							break;
+					}
+				} else {
+					totalBytes += n;
+				}
+			}
+			encStream->Close();
+			if (err < 0) {
+				if (encStream)
+					delete encStream;
+				if (b64Enc)
+					delete b64Enc;
+				if (bis)
+					delete bis;
+				if (partFile)
+					delete partFile;
+				if (partPath)
+					delete partPath;
+				if (upperCharset)
+					delete upperCharset;
+				if (charset)
+					delete charset;
+				if (contentType)
+					delete contentType;
+				if (partHdrStream)
+					delete partHdrStream;
+				if (partHeader)
+					delete partHeader;
+				if (genBoundary)
+					delete genBoundary;
+				if (bos)
+					delete bos;
+				return err;
+			}
+			if (encStream)
+				delete encStream;
+			if (b64Enc)
+				delete b64Enc;
+			if (bis)
+				delete bis;
+			if (partFile)
+				delete partFile;
+			if (partPath)
+				delete partPath;
+		} else {
+			StringBase *partPath = new StringBase(part->filePath ? part->filePath->GetString() : NULL, -1);
+			IbisFile *partFile = new IbisFile(partPath->GetString(), false);
+			if (!partFile->Exists() || partFile->IsDirectory()) {
+				if (partFile)
+					delete partFile;
+				if (upperCharset)
+					delete upperCharset;
+				if (charset)
+					delete charset;
+				if (contentType)
+					delete contentType;
+				if (partHdrStream)
+					delete partHdrStream;
+				if (partHeader)
+					delete partHeader;
+				if (genBoundary)
+					delete genBoundary;
+				if (bos)
+					delete bos;
+				return (int)0x80106A11;
+			}
+
+			BufferedInputStream *bis = new BufferedInputStream(new FileInputStream(partFile, false), 0, true);
+			char rawChunk[256];
+			while (true) {
+				int n = bis->Read(rawChunk, 0, 256);
+				if (n <= 0)
+					break;
+				if (doWrite) {
+					if (partPath) {
+						int written = 0;
+						while (written < n) {
+							int w = bos->Write(rawChunk, written, n - written);
+							err = w;
+							if (w < 0)
+								break;
+							written += w;
+						}
+						if (err < 0)
+							break;
+					} else {
+						err = SendCommand(rawChunk, 0, n, false);
+						if (err < 0)
+							break;
+					}
+				} else {
+					totalBytes += n;
+				}
+			}
+			bis->Close();
+			if (err < 0) {
+				if (bis)
+					delete bis;
+				if (partFile)
+					delete partFile;
+				if (upperCharset)
+					delete upperCharset;
+				if (charset)
+					delete charset;
+				if (contentType)
+					delete contentType;
+				if (partHdrStream)
+					delete partHdrStream;
+				if (partHeader)
+					delete partHeader;
+				if (genBoundary)
+					delete genBoundary;
+				if (bos)
+					delete bos;
+				return err;
+			}
+			if (bis)
+				delete bis;
+			if (partFile)
+				delete partFile;
+		}
+
+		if (upperCharset)
+			delete upperCharset;
+		if (charset)
+			delete charset;
+		if (contentType)
+			delete contentType;
+		if (partHdrStream)
+			delete partHdrStream;
+		if (partHeader)
+			delete partHeader;
+	}
+
+	if (parts->GetCount() > 1) {
+		StringBase *endBoundary = new StringBase("", -1);
+		endBoundary->Append("\r\n--", -1);
+		endBoundary->Append(genBoundary->GetString(), -1);
+		endBoundary->Append("--", -1);
+		if (doWrite) {
+			if (filePath) {
+				const char *endStr = endBoundary->GetString();
+				int endLen = endBoundary->GetLength();
+				int written = 0;
+				while (written < endLen) {
+					int w = bos->Write(endStr, written, endLen - written);
+					if (w < 0) {
+						if (endBoundary)
+							delete endBoundary;
+						if (genBoundary)
+							delete genBoundary;
+						if (bos)
+							delete bos;
+						return w;
+					}
+					written += w;
+				}
+				bos->Close();
+				int fosErr = fos->GetError();
+				if (fosErr < 0) {
+					if (endBoundary)
+						delete endBoundary;
+					if (genBoundary)
+						delete genBoundary;
+					if (bos)
+						delete bos;
+					return fosErr;
+				}
+			} else {
+				int sendErr = SendCommand(endBoundary->GetString(), 0, (int)email_strlen(endBoundary->GetString()), false);
+				if (sendErr < 0) {
+					if (endBoundary)
+						delete endBoundary;
+					if (genBoundary)
+						delete genBoundary;
+					if (bos)
+						delete bos;
+					return sendErr;
+				}
+			}
+		} else {
+			totalBytes += (SceInt64)email_strlen(endBoundary->GetString());
+		}
+		if (endBoundary)
+			delete endBoundary;
+	}
+
+	if (!doWrite)
+		*outSize = totalBytes;
+	if (genBoundary)
+		delete genBoundary;
+	if (bos)
+		delete bos;
+	return 0;
+}
+
+int ImapProtocol::Append(const char *mailbox, const char *flags, const char *headers, IbisPointerVector<IbisObject> *parts,
+                         StringBase *boundary, StringBase *outAppendUid, bool useLock)
+{
+	IbisScopedLock lock(NULL);
+	if (useLock)
+		lock = IbisScopedLock(g_env.m_receiveProtocolMutex);
+
+	if (!mailbox || !headers || !parts)
+		return 1;
+
+	SceInt64 dummySize = 0;
+	StringBase *tmpPath = new StringBase(g_env.m_workDir->GetString(), -1);
+	tmpPath->Append("message/TemporaryAppendMessageFile.dat", -1);
+
+	IbisFile *tmpFile = new IbisFile(tmpPath->GetString(), false);
+	tmpFile->Delete();
+
+	int err = BuildAppendMessageFile(headers, parts, boundary, &dummySize, 1, tmpPath->GetString());
+	if (err < 0) {
+		tmpFile->Delete();
+		if (tmpFile)
+			delete tmpFile;
+		if (tmpPath)
+			delete tmpPath;
+		return err;
+	}
+
+	StringBase *cmd = new StringBase();
+	cmd->Append("APPEND \"", -1);
+	cmd->Append(mailbox, -1);
+	cmd->Append("\" ", -1);
+	if (flags) {
+		cmd->Append("(", -1);
+		cmd->Append(flags, -1);
+		cmd->Append(") ", -1);
+	}
+	cmd->Append("{", -1);
+	StringBase *lenStr = StringBase::ValueOf((int)tmpFile->Length());
+	cmd->Append(lenStr->GetString(), -1);
+	cmd->Append("}", -1);
+
+	StringBase *tag = NULL;
+	StringBase *resp = SendImapCommand(cmd->GetString(), &tag);
+	if (!resp) {
+		if (tmpFile->Exists())
+			tmpFile->Delete();
+		int lastErr = m_lastError;
+		if (tag) {
+			delete tag;
+			tag = NULL;
+		}
+		if (lenStr)
+			delete lenStr;
+		if (cmd)
+			delete cmd;
+		if (tmpFile)
+			delete tmpFile;
+		if (tmpPath)
+			delete tmpPath;
+		return lastErr;
+	}
+
+	if (!resp->StartsWith("+", 0)) {
+		SetServerMessage(NULL, s_imapErrorTags, resp);
+		m_lastError = (int)0x80106A13;
+		if (tmpFile->Exists())
+			tmpFile->Delete();
+		int lastErr = m_lastError;
+		delete resp;
+		if (tag) {
+			delete tag;
+			tag = NULL;
+		}
+		if (lenStr)
+			delete lenStr;
+		if (cmd)
+			delete cmd;
+		if (tmpFile)
+			delete tmpFile;
+		if (tmpPath)
+			delete tmpPath;
+		return lastErr;
+	}
+
+	err = SendFile(tmpPath->GetString());
+	if (tmpFile->Exists())
+		tmpFile->Delete();
+	if (err != 0) {
+		m_lastError = err;
+		delete resp;
+		if (tag) {
+			delete tag;
+			tag = NULL;
+		}
+		if (lenStr)
+			delete lenStr;
+		if (cmd)
+			delete cmd;
+		if (tmpFile)
+			delete tmpFile;
+		if (tmpPath)
+			delete tmpPath;
+		return err;
+	}
+
+	err = WaitResponse();
+	if (err < 0) {
+		m_lastError = err;
+		delete resp;
+		if (tag) {
+			delete tag;
+			tag = NULL;
+		}
+		if (lenStr)
+			delete lenStr;
+		if (cmd)
+			delete cmd;
+		if (tmpFile)
+			delete tmpFile;
+		if (tmpPath)
+			delete tmpPath;
+		return err;
+	}
+
+	while (true) {
+		StringBase *line = ReadLine(&err);
+		if (err < 0) {
+			m_lastError = err;
+			if (line)
+				delete line;
+			delete resp;
+			if (tag) {
+				delete tag;
+				tag = NULL;
+			}
+			if (lenStr)
+				delete lenStr;
+			if (cmd)
+				delete cmd;
+			if (tmpFile)
+				delete tmpFile;
+			if (tmpPath)
+				delete tmpPath;
+			return err;
+		}
+		if (!line)
+			break;
+
+		if (line->StartsWith(tag->GetString(), 0)) {
+			if (line->StartsWith("OK", tag->GetLength())) {
+				IbisInteger *uid = ParseAppendUid(line);
+				if (uid) {
+					StringBase *uidStr = StringBase::ValueOf(uid->value);
+					if (outAppendUid) {
+						outAppendUid->Clear();
+						outAppendUid->Append(uidStr->GetString(), -1);
+					}
+					if (uidStr)
+						delete uidStr;
+				}
+				m_lastError = 0;
+				if (uid)
+					delete uid;
+				delete line;
+				delete resp;
+				if (tag) {
+					delete tag;
+					tag = NULL;
+				}
+				if (lenStr)
+					delete lenStr;
+				if (cmd)
+					delete cmd;
+				if (tmpFile)
+					delete tmpFile;
+				if (tmpPath)
+					delete tmpPath;
+				return 0;
+			}
+			SetServerMessage(tag->GetString(), s_imapErrorTags, line);
+			m_lastError = (int)0x80106A11;
+			delete line;
+			delete resp;
+			if (tag) {
+				delete tag;
+				tag = NULL;
+			}
+			if (lenStr)
+				delete lenStr;
+			if (cmd)
+				delete cmd;
+			if (tmpFile)
+				delete tmpFile;
+			if (tmpPath)
+				delete tmpPath;
+			return (int)0x80106A11;
+		}
+		delete line;
+	}
+
+	delete resp;
+	if (tag) {
+		delete tag;
+		tag = NULL;
+	}
+	if (lenStr)
+		delete lenStr;
+	if (cmd)
+		delete cmd;
+	if (tmpFile)
+		delete tmpFile;
+	if (tmpPath)
+		delete tmpPath;
+	return (int)0x80106A13;
 }
 
 IbisHashtable<IbisInteger, IbisInteger> *ImapProtocol::ParseCopyUid(const char *destMailbox, const StringBase *line)
