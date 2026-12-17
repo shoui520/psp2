@@ -1,0 +1,58 @@
+#pragma once
+
+#include <scetypes.h>
+
+class IbisObject;
+class IbisMutex;
+class ReceiveProtocolMutex;
+class StringBase;
+
+struct EngineThreadConfig {
+	StringBase *name;
+	SceSize stackSize;
+	SceInt32 priority;
+	SceInt32 cpuMask;
+};
+
+class EngineEnvironment {
+public:
+	EngineEnvironment();
+	~EngineEnvironment();
+
+	void Finalize();
+
+	bool m_initialized;
+	int m_errorCode;
+	int m_dbErrorCode;
+	int m_netErrorCode;
+	StringBase *m_workDir;
+	bool m_workDirSet;
+	int m_socketTimeout;
+	SceInt64 m_lastSyncTicks[5];
+	SceUInt32 m_startupSettings[2];
+	SceUInt32 m_syncMessageCount;
+	SceUInt32 m_moreMessageCount;
+	SceUInt32 m_maxMessageCount;
+	SceUInt32 m_maxListMessageCount;
+	SceUInt32 m_maxFolderPathLength;
+	SceUInt32 m_maxFolderCount;
+	SceUInt32 m_maxFormattedMessageLength;
+	SceUInt32 m_maxAttachmentSize;
+	SceUInt32 m_maxCacheSize;
+	EngineThreadConfig m_workerThread;
+	EngineThreadConfig m_requestThread;
+	EngineThreadConfig m_receiveThread;
+	EngineThreadConfig m_taskThread;
+	IbisObject *m_accountStatusMap;
+	IbisMutex *m_accountStatusMutex;
+	IbisObject *m_networkErrorMap;
+	IbisMutex *m_networkErrorMutex;
+	IbisMutex *m_messageIdMutex;
+	ReceiveProtocolMutex *m_receiveProtocolMutex;
+	bool m_receiveLocked;
+	IbisMutex *m_messageBufferMutex;
+	StringBase *m_swVersion;
+	IbisObject *m_responseBufferStream;
+};
+
+extern EngineEnvironment g_env;

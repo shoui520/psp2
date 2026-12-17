@@ -11,8 +11,19 @@ public:
 	virtual int Lock();
 	virtual int Unlock();
 
-private:
+protected:
 	SceKernelLwMutexWork m_work;
+};
+
+class ReceiveProtocolMutex : public IbisMutex {
+public:
+	ReceiveProtocolMutex();
+	virtual ~ReceiveProtocolMutex();
+	virtual int Lock();
+	virtual int Unlock();
+
+private:
+	int m_lockDepth;
 };
 
 class IbisScopedLock {

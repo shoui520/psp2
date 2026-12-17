@@ -99,6 +99,10 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/BufferedOutputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
+	IbisMailEngine/src/Utility/EngineEnvironment.cpp
+	IbisMailEngine/src/Utility/File.cpp
+	IbisMailEngine/src/Utility/FileInputStream.cpp
+	IbisMailEngine/src/Utility/FileOutputStream.cpp
 	IbisMailEngine/src/Utility/InputStream.cpp
 	IbisMailEngine/src/Utility/Integer.cpp
 	IbisMailEngine/src/Utility/List.cpp
@@ -156,6 +160,10 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/BufferedOutputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
+	IbisMailEngine/src/Utility/EngineEnvironment.cpp
+	IbisMailEngine/src/Utility/File.cpp
+	IbisMailEngine/src/Utility/FileInputStream.cpp
+	IbisMailEngine/src/Utility/FileOutputStream.cpp
 	IbisMailEngine/src/Utility/InputStream.cpp
 	IbisMailEngine/src/Utility/Integer.cpp
 	IbisMailEngine/src/Utility/List.cpp
@@ -217,6 +225,21 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN20ByteArrayInputStreamC1EPKciib
 	-Wl,--undefined=_ZN24ByteArrayLineInputStreamC1EPKci
 	-Wl,--undefined=_ZN21ByteArrayOutputStreamC1Ev
+	-Wl,--undefined=_ZN17EngineEnvironment8FinalizeEv
+	-Wl,--undefined=_ZN20ReceiveProtocolMutexC1Ev
+	-Wl,--undefined=_ZN8IbisFileC1EPKcb
+	-Wl,--undefined=_ZN8IbisFile13GetParentFileEv
+	-Wl,--undefined=_ZN8IbisFile11IsDirectoryEv
+	-Wl,--undefined=_ZN8IbisFile6LengthEv
+	-Wl,--undefined=_ZN8IbisFile6DeleteEv
+	-Wl,--undefined=_ZN8IbisFile8RenameToEPKc
+	-Wl,--undefined=_ZN8IbisFile6MkdirsEv
+	-Wl,--undefined=_ZN8IbisFile12GetTotalSizeEv
+	-Wl,--undefined=_ZN15FileInputStreamC1EP8IbisFileb
+	-Wl,--undefined=_ZN15FileInputStream12SetReadLimitEi
+	-Wl,--undefined=_ZN16FileOutputStreamC1EP8IbisFile
+	-Wl,--undefined=_ZN16FileOutputStreamC1EP8IbisFileb
+	-Wl,--undefined=_ZN16FileOutputStream5FlushEv
 	-Wl,--undefined=_ZN16IbisOutputStreamC2Ev
 	-Wl,--undefined=_ZN16IbisOutputStreamD2Ev
 	-Wl,--undefined=_ZN16IbisOutputStream5FlushEv
