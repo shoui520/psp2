@@ -27,7 +27,7 @@ void IbisInputStream::Close()
 {
 }
 
-int IbisInputStream::Available()
+int IbisInputStream::Skip(int)
 {
 	return 0;
 }
@@ -37,7 +37,7 @@ int IbisInputStream::GetPosition()
 	return -1;
 }
 
-int IbisInputStream::Skip(int)
+int IbisInputStream::ReadTail(void *, int)
 {
 	return 0;
 }

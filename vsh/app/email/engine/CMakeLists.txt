@@ -95,6 +95,10 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Data/BaseSetting.cpp
 	IbisMailEngine/src/Data/SmtpInfo.cpp
 	IbisMailEngine/src/Data/Connection.cpp
+	IbisMailEngine/src/Utility/BufferedInputStream.cpp
+	IbisMailEngine/src/Utility/BufferedOutputStream.cpp
+	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
+	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
 	IbisMailEngine/src/Utility/InputStream.cpp
 	IbisMailEngine/src/Utility/Integer.cpp
 	IbisMailEngine/src/Utility/List.cpp
@@ -148,6 +152,10 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Data/SearchCondition.cpp
 	IbisMailEngine/src/Data/BaseSetting.cpp
 	IbisMailEngine/src/Data/SmtpInfo.cpp
+	IbisMailEngine/src/Utility/BufferedInputStream.cpp
+	IbisMailEngine/src/Utility/BufferedOutputStream.cpp
+	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
+	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
 	IbisMailEngine/src/Utility/InputStream.cpp
 	IbisMailEngine/src/Utility/Integer.cpp
 	IbisMailEngine/src/Utility/List.cpp
@@ -202,7 +210,14 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN15IbisInputStreamC2Ev
 	-Wl,--undefined=_ZN15IbisInputStreamD2Ev
 	-Wl,--undefined=_ZN15IbisInputStream18FilterControlCharsEPcPKcj
-	-Wl,--undefined=_ZN16IbisOutputStreamC1Ev
+	-Wl,--undefined=_ZN19BufferedInputStreamC1EP15IbisInputStreamib
+	-Wl,--undefined=_ZN19BufferedInputStreamC2EP15IbisInputStreamib
+	-Wl,--undefined=_ZN19BufferedInputStreamD2Ev
+	-Wl,--undefined=_ZN20BufferedOutputStreamC1EP16IbisOutputStreamb
+	-Wl,--undefined=_ZN20ByteArrayInputStreamC1EPKciib
+	-Wl,--undefined=_ZN24ByteArrayLineInputStreamC1EPKci
+	-Wl,--undefined=_ZN21ByteArrayOutputStreamC1Ev
+	-Wl,--undefined=_ZN16IbisOutputStreamC2Ev
 	-Wl,--undefined=_ZN16IbisOutputStreamD2Ev
 	-Wl,--undefined=_ZN16IbisOutputStream5FlushEv
 	-Wl,--undefined=_ZN17IbisMessageDigest11GetInstanceEPKc
