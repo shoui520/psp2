@@ -15,7 +15,7 @@ public:
 	virtual int ReceiveGreeting() = 0;
 	virtual int CheckStartTlsCapability() = 0;
 	virtual int SendStartTls() = 0;
-	virtual int Authenticate() = 0;
+	virtual int Authenticate(int *outAuthResult) = 0;
 	virtual int Quit() = 0;
 	virtual int Noop() = 0;
 	virtual void OnBeforeStartTls() = 0;

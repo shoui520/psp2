@@ -147,6 +147,8 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/Thread.cpp
 	IbisMailEngine/src/Utility/Object.cpp
 	IbisMailEngine/src/Protocol/ProtocolBase.cpp
+	IbisMailEngine/src/Protocol/SmtpPart.cpp
+	IbisMailEngine/src/Protocol/SmtpProtocol.cpp
 	IbisMailEngine/src/Protocol/Socket.cpp
 	IbisMailEngine/src/Protocol/SslSocket.cpp
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
@@ -235,6 +237,8 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/Thread.cpp
 	IbisMailEngine/src/Utility/Object.cpp
 	IbisMailEngine/src/Protocol/ProtocolBase.cpp
+	IbisMailEngine/src/Protocol/SmtpPart.cpp
+	IbisMailEngine/src/Protocol/SmtpProtocol.cpp
 	IbisMailEngine/src/Protocol/Socket.cpp
 	IbisMailEngine/src/Protocol/SslSocket.cpp ${email_runtime} PROPERTIES
 	COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
@@ -552,6 +556,9 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12ProtocolBase16ComputeDigestHa2EPKcPK10StringBaseS4_S4_PS2_
 	-Wl,--undefined=_ZN12ProtocolBase21ComputeDigestResponseEPK10StringBaseS2_S2_S2_S2_S2_PS0_
 	-Wl,--undefined=_ZN19ProtocolInputStreamC1EP12ProtocolBase
+	-Wl,--undefined=_ZN8SmtpPartC1Ev
+	-Wl,--undefined=_ZN12SmtpProtocolC1EPKciS1_S1_
+	-Wl,--undefined=_ZN12SmtpProtocol8SendMailEPKcP10IbisVectorS3_S3_S1_S3_P10StringBase
 	-Wl,--undefined=ucsdet_open
 	-Wl,--undefined=ucsdet_close
 	-Wl,--undefined=ucsdet_setText
