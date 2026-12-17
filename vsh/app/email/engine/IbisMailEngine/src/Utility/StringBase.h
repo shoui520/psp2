@@ -15,6 +15,20 @@ public:
 	char *GetBuffer();
 	const char *GetString() const;
 	unsigned int GetHashCode() const;
+	bool operator==(const StringBase &other) const;
+	char CharAt(int index) const;
+	void Append(const StringBase *text);
+	void Append(char value);
+	void Insert(int index, const char *text, int length = -1);
+	void Insert(int index, const StringBase *text);
+	void Insert(int index, char value);
+	bool IsEmpty() const;
+	bool StartsWith(const char *prefix, int start = 0) const;
+	bool EndsWith(const char *suffix) const;
+	bool Equals(const char *text, int length = -1) const;
+	bool EqualsIgnoreCase(const char *text, int length = -1) const;
+	int IndexOf(const char *text, int start = 0) const;
+	int LastIndexOf(const char *text, int start = -1) const;
 
 private:
 	char *Resize(int size);
