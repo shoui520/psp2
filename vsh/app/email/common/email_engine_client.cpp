@@ -489,22 +489,22 @@ int EmailEngineClient::GetAccountList(paf::vector<EmailAccountInfo> *outAccounts
 			void *acct = SceEmailEngine_4C3B10C4(listObj, i);
 			EmailAccountInfo info;
 			info.accountId = SceEmailEngine_D4476660(acct);
-			info.accountType = SceEmailEngine_E1DC4A2F(acct);
-			info.viewOrder = SceEmailEngine_3C529DB1(acct);
+			info.enabled = SceEmailEngine_E1DC4A2F(acct);
+			info.accountType = SceEmailEngine_3C529DB1(acct);
 			info.accountName = getEngineStringOrNull(SceEmailEngine_972944A5(acct));
-			info.address = getEngineStringOrNull(SceEmailEngine_B38BC5FB(acct));
-			info.displayName = getEngineStringOrNull(SceEmailEngine_BD00A9F1(acct));
-			info.userId = getEngineStringOrNull(SceEmailEngine_04BD344B(acct));
-			info.password = getEngineStringOrNull(SceEmailEngine_246C1BD5(acct));
-			info.incomingHost = getEngineStringOrNull(SceEmailEngine_4B69C62C(acct));
+			info.name = getEngineStringOrNull(SceEmailEngine_B38BC5FB(acct));
+			info.address = getEngineStringOrNull(SceEmailEngine_BD00A9F1(acct));
+			info.hostName = getEngineStringOrNull(SceEmailEngine_04BD344B(acct));
+			info.userId = getEngineStringOrNull(SceEmailEngine_246C1BD5(acct));
+			info.password = getEngineStringOrNull(SceEmailEngine_4B69C62C(acct));
 			info.incomingPort = SceEmailEngine_8D7D8D85(acct);
 			info.incomingSsl = SceEmailEngine_4F4F2193(acct);
 			info.incomingAuth = SceEmailEngine_2E77130B(acct);
-			info.protocol = SceEmailEngine_01C6A0FE(acct);
+			info.viewOrder = SceEmailEngine_01C6A0FE(acct);
 			info.unreadCount = SceEmailEngine_4B3D6CEC(acct);
-			info.fetchLimit = SceEmailEngine_32FC88E4(acct);
-			info.flags = SceEmailEngine_5D97FFED(acct);
-			info.outgoingHost = getEngineStringOrNull(SceEmailEngine_FE3B8BA8(acct));
+			info.primarySmtpId = SceEmailEngine_32FC88E4(acct);
+			info.leaveMessageFlag = SceEmailEngine_5D97FFED(acct);
+			info.imapPathPrefix = getEngineStringOrNull(SceEmailEngine_FE3B8BA8(acct));
 			outAccounts->push_back(info);
 		}
 	}

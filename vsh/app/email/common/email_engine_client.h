@@ -55,41 +55,41 @@ int *SceEmailEngine_4E62EF1C(void *stats);
 class EmailAccountInfo {
 public:
 	SceInt32 accountId;
+	SceInt32 enabled;
 	SceInt32 accountType;
-	SceInt32 viewOrder;
 	paf::string accountName;
+	paf::string name;
 	paf::string address;
-	paf::string displayName;
+	paf::string hostName;
 	paf::string userId;
 	paf::string password;
-	paf::string incomingHost;
 	SceInt32 incomingPort;
 	SceInt32 incomingSsl;
 	SceInt32 incomingAuth;
-	SceInt32 protocol;
+	SceInt32 viewOrder;
 	SceInt32 unreadCount;
-	SceInt32 fetchLimit;
-	SceInt32 flags;
-	paf::string outgoingHost;
+	SceInt32 primarySmtpId;
+	SceInt32 leaveMessageFlag;
+	paf::string imapPathPrefix;
 
 	EmailAccountInfo()
 		: accountId(0)
+		, enabled(0)
 		, accountType(0)
-		, viewOrder(0)
 		, accountName()
+		, name()
 		, address()
-		, displayName()
+		, hostName()
 		, userId()
 		, password()
-		, incomingHost()
 		, incomingPort(0)
 		, incomingSsl(0)
 		, incomingAuth(0)
-		, protocol(0)
+		, viewOrder(0)
 		, unreadCount(0)
-		, fetchLimit(0)
-		, flags(0)
-		, outgoingHost()
+		, primarySmtpId(0)
+		, leaveMessageFlag(0)
+		, imapPathPrefix()
 	{
 	}
 

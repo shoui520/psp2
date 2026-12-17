@@ -1,4 +1,5 @@
 #include "PRXMain.h"
+#include "../Data/Account.h"
 #include "../Utility/Object.h"
 #include "../../../../common/email_engine_init.h"
 #include <kernel/threadmgr.h>
@@ -234,4 +235,183 @@ extern "C" SceEmailEngineInitParam *SceEmailEngine_D9BEFA1E(SceEmailEngineInitPa
 extern "C" SceEmailEngineInitParam *SceEmailEngine_97BD03BB(SceEmailEngineInitParam *param)
 {
 	return SceEmailEngine_D9BEFA1E(param);
+}
+
+extern "C" EmailAccount *SceEmailEngine_ECBBF5F2()
+{
+	return new EmailAccount;
+}
+
+extern "C" int SceEmailEngine_D4476660(void *account)
+{
+	return static_cast<EmailAccount *>(account)->accountId;
+}
+
+extern "C" void SceEmailEngine_85220BD4(EmailAccount *account, int value)
+{
+	account->accountId = value;
+}
+
+extern "C" int SceEmailEngine_E1DC4A2F(void *account)
+{
+	return static_cast<EmailAccount *>(account)->enable;
+}
+
+extern "C" void SceEmailEngine_4221F6AF(EmailAccount *account, int value)
+{
+	switch (value) {
+	case 0:
+		account->enable = 0;
+		break;
+	case 1:
+		account->enable = 1;
+		break;
+	default:
+		account->enable = -1;
+		break;
+	}
+}
+
+extern "C" int SceEmailEngine_3C529DB1(void *account)
+{
+	return static_cast<EmailAccount *>(account)->type;
+}
+
+extern "C" void SceEmailEngine_6B4FD48B(EmailAccount *account, int value)
+{
+	switch (value) {
+	case 0:
+	case 1:
+		account->type = value;
+		break;
+	default:
+		account->type = -1;
+		break;
+	}
+}
+
+extern "C" void *SceEmailEngine_972944A5(void *account)
+{
+	return static_cast<EmailAccount *>(account)->accountName;
+}
+
+extern "C" void *SceEmailEngine_B38BC5FB(void *account)
+{
+	return static_cast<EmailAccount *>(account)->name;
+}
+
+extern "C" void *SceEmailEngine_BD00A9F1(void *account)
+{
+	return static_cast<EmailAccount *>(account)->address;
+}
+
+extern "C" void *SceEmailEngine_04BD344B(void *account)
+{
+	return static_cast<EmailAccount *>(account)->hostName;
+}
+
+extern "C" int SceEmailEngine_8D7D8D85(void *account)
+{
+	return static_cast<EmailAccount *>(account)->port;
+}
+
+extern "C" void SceEmailEngine_0C32AA66(EmailAccount *account, int value)
+{
+	account->port = value;
+}
+
+extern "C" void *SceEmailEngine_246C1BD5(void *account)
+{
+	return static_cast<EmailAccount *>(account)->userId;
+}
+
+extern "C" void *SceEmailEngine_4B69C62C(void *account)
+{
+	return static_cast<EmailAccount *>(account)->password;
+}
+
+extern "C" int SceEmailEngine_4F4F2193(void *account)
+{
+	return static_cast<EmailAccount *>(account)->useSSL;
+}
+
+extern "C" void SceEmailEngine_1E92D1EA(EmailAccount *account, int value)
+{
+	switch (value) {
+	case 0:
+	case 1:
+	case 2:
+		account->useSSL = value;
+		break;
+	default:
+		account->useSSL = -1;
+		break;
+	}
+}
+
+extern "C" int SceEmailEngine_2E77130B(void *account)
+{
+	return static_cast<EmailAccount *>(account)->authType;
+}
+
+extern "C" void SceEmailEngine_7FBE4D9B(EmailAccount *account, int value)
+{
+	switch (value) {
+	case 1:
+	case 2:
+	case 3:
+	case 4:
+	case 5:
+	case 6:
+		account->authType = value;
+		break;
+	default:
+		account->authType = -1;
+		break;
+	}
+}
+
+extern "C" int SceEmailEngine_01C6A0FE(void *account)
+{
+	return static_cast<EmailAccount *>(account)->viewOrder;
+}
+
+extern "C" void SceEmailEngine_832426CF(EmailAccount *account, int value)
+{
+	account->viewOrder = value;
+}
+
+extern "C" int SceEmailEngine_4B3D6CEC(void *account)
+{
+	return static_cast<EmailAccount *>(account)->unreadCount;
+}
+
+extern "C" void SceEmailEngine_59C58A43(EmailAccount *account, int value)
+{
+	account->unreadCount = value;
+}
+
+extern "C" int SceEmailEngine_32FC88E4(void *account)
+{
+	return static_cast<EmailAccount *>(account)->primarySmtpId;
+}
+
+extern "C" void SceEmailEngine_48F0095D(EmailAccount *account, int value)
+{
+	account->primarySmtpId = value;
+}
+
+extern "C" int SceEmailEngine_5D97FFED(void *account)
+{
+	return static_cast<EmailAccount *>(account)->leaveMessageFlag;
+}
+
+extern "C" void SceEmailEngine_6A2FE369(EmailAccount *account, int value)
+{
+	account->leaveMessageFlag = value;
+}
+
+extern "C" void *SceEmailEngine_FE3B8BA8(void *account)
+{
+	return static_cast<EmailAccount *>(account)->imapPathPrefix;
 }

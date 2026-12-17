@@ -74,7 +74,7 @@ int sqlite3_config(int op, const SqliteMemMethods *methods);
 /* Account tracking entry during background sync (28 bytes) */
 struct EmailBgAccountEntry {
 	SceInt32 accountId;
-	SceInt32 viewOrder;
+	SceInt32 accountType;
 	paf::string accountName;
 	SceInt32 unreadCount;
 	bool sendDone;
@@ -83,7 +83,7 @@ struct EmailBgAccountEntry {
 
 	EmailBgAccountEntry()
 		: accountId(0)
-		, viewOrder(0)
+		, accountType(0)
 		, accountName()
 		, unreadCount(0)
 		, sendDone(false)
@@ -286,7 +286,7 @@ static __attribute__((noinline)) int emailBgLoadAccounts(EmailBgContext *ctx)
 			EmailAccountInfo info(*it);
 			EmailBgAccountEntry entry;
 			entry.accountId = info.accountId;
-			entry.viewOrder = info.viewOrder;
+			entry.accountType = info.accountType;
 			entry.accountName = info.accountName;
 			entry.unreadCount = info.unreadCount;
 			entry.sendDone = false;
