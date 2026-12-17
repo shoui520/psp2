@@ -66,3 +66,19 @@ int AppInfoSClientG::GetUriTitle(const char *uri, paf::string *titleId, unsigned
 		return LSDB_ERROR_NOT_READY;
 	return m_impl->GetUriTitle(uri, titleId, flags);
 }
+
+#ifdef LSDB_GAMEDATA_EXTRA
+int AppInfoSClientG::HasAppInfo(const paf::string *titleId)
+{
+	if (m_impl == NULL)
+		return 0;
+	return m_impl->HasAppInfo(titleId);
+}
+
+bool AppInfoSClientG::CheckUpdate(bool clearChanged)
+{
+	if (m_impl == NULL)
+		return false;
+	return m_impl->CheckUpdate(clearChanged);
+}
+#endif

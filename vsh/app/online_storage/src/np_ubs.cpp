@@ -108,6 +108,11 @@ static int npUbsBuildDataRequestXml(char **outXml, const SceNpId *npId, const vo
 static int npUbsBuildGetSaveDataXml(char **outXml, const SceNpId *npId, const void *ticketBuf,
 				    SceSize ticketSize, int folderType, const SceUInt32 *seqPtr,
 				    const char *name);
+#ifdef PLUS_GAMEDATA_EXTRA
+static int npUbsBuildDeleteSaveDataXml(char **outXml, const SceNpId *npId, const void *ticketBuf,
+				       SceSize ticketSize, int folderType,
+				       const SceUInt32 *seqPtr, const char *name);
+#endif
 static int npUbsBuildNotifyDownloadedXml(char **outXml, const SceNpId *npId, const void *ticketBuf,
 					 SceSize ticketSize, int folderType,
 					 const SceUInt32 *seqPtr, const char *name);
@@ -1219,6 +1224,100 @@ int sceNpUbsGetSaveDataInfoList(SceInt32 reqId, const void *ticketBuf, SceSize t
 	return ret;
 }
 
+#ifdef PLUS_GAMEDATA_EXTRA
+/* 0x810b4aac in gamedata_plugin */
+int sceNpUbsDeleteSaveData(SceInt32 reqId, const void *ticketBuf, SceSize ticketSize,
+			   int folderType, const SceUInt32 *seqPtr, const char *name,
+			   SceNpUbsStorageInfo *outStorage, SceNpUbsFolderInfo *outFolder,
+			   int option)
+{
+	NpCommunityBackendTx *tx = NULL;
+	char *xmlBuf = NULL;
+	BxceDocument *respDoc = NULL;
+	BxceNodeList *storageList = NULL;
+	BxceNodeList *folderList = NULL;
+	BxceNodeId folderNode = 0;
+	int ret;
+
+	if (ticketBuf == NULL || name == NULL) {
+		ret = NP_COMMUNITY_ERR_NULL_POINTER;
+	} else if (option != 0) {
+		ret = NP_COMMUNITY_ERR_INVALID_ARG;
+	} else {
+		ret = npCommunityAcquireBackendTx(reqId, &tx);
+		if (ret >= 0) {
+			if (tx->serviceType != NP_UBS_SERVICE_TYPE) {
+				ret = NP_COMMUNITY_ERR_INVALID_ENDPOINT;
+			} else {
+				char hostBuf[128];
+				ret = npUbsResolveServerHost(reqId, hostBuf, 1U);
+				if (ret >= 0)
+					ret = npUbsHttpOpen(tx, NP_UBS_EP_DELETE_SAVE_DATA, hostBuf, 0);
+				if (ret >= 0)
+					ret = npUbsBuildDeleteSaveDataXml(
+						&xmlBuf, &tx->client->npId,
+						ticketBuf, ticketSize, folderType, seqPtr, name);
+				if (ret >= 0) {
+					if (xmlBuf == NULL) {
+						ret = NP_COMMUNITY_ERR_NO_MEMORY;
+					} else {
+						npCommunityHttpAddInfoLengthHeader(
+							tx->httpReqId,
+							sceClibStrnlen(xmlBuf, 0x7FFFFFFFU));
+						sceHttpSetRequestContentLength(
+							tx->httpReqId,
+							static_cast<SceUInt64>(sceClibStrnlen(xmlBuf, 0x7FFFFFFFU)));
+						ret = npCommunityHttpSend(
+							tx, xmlBuf,
+							sceClibStrnlen(xmlBuf, 0x7FFFFFFFU),
+							NULL);
+						if (ret >= 0) {
+							npCommunityFree(xmlBuf);
+							xmlBuf = NULL;
+							ret = npCommunityHttpRecvXml(tx, &respDoc, 1, NULL);
+							if (ret >= 0)
+								ret = npCommunityXmlCheckResult(respDoc, "ubstorage");
+							if (ret >= 0) {
+								BxceNodeId root = ScebXCe_CED6BECF(respDoc);
+								ret = npUbsParseStorageAndFolder(
+									respDoc, root, &storageList,
+									&folderNode, &folderList,
+									outStorage, outFolder);
+								if (ret >= 0)
+									ret = 0;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if (storageList != NULL) {
+		ScebXCe_1F59F0C4(storageList);
+		ScebXCe_EC560647(storageList);
+	}
+	if (folderList != NULL) {
+		ScebXCe_1F59F0C4(folderList);
+		ScebXCe_EC560647(folderList);
+	}
+	if (respDoc != NULL) {
+		ScebXCe_B0891B13(respDoc);
+		ScebXCe_EC560647(respDoc);
+	}
+	if (xmlBuf != NULL) {
+		npCommunityFree(xmlBuf);
+		xmlBuf = NULL;
+	}
+	if (tx != NULL) {
+		if (tx->aborted == 1)
+			ret = NP_COMMUNITY_ERR_ABORTED;
+		npCommunityReleaseBackendTx(tx);
+	}
+	return ret;
+}
+#endif
+
 /* 0x81032BEE */
 int sceNpUbsIsSupportedTitle(SceInt32 reqId, int reserved, const char *titleId, int option)
 {
@@ -2025,6 +2124,15 @@ static int npUbsBuildGetSaveDataXml(char **outXml, const SceNpId *npId, const vo
 {
 	return npUbsBuildDataRequestXml(outXml, npId, ticketBuf, ticketSize, folderType, seqPtr, name);
 }
+
+#ifdef PLUS_GAMEDATA_EXTRA
+static int npUbsBuildDeleteSaveDataXml(char **outXml, const SceNpId *npId, const void *ticketBuf,
+				       SceSize ticketSize, int folderType,
+				       const SceUInt32 *seqPtr, const char *name)
+{
+	return npUbsBuildDataRequestXml(outXml, npId, ticketBuf, ticketSize, folderType, seqPtr, name);
+}
+#endif
 
 /* 0x81033E32 */
 static int npUbsBuildNotifyDownloadedXml(char **outXml, const SceNpId *npId, const void *ticketBuf,

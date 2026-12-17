@@ -52,7 +52,18 @@ static SceUInt64 s_dirSizeClusterSize = 0;
 static SceUInt64 s_dirSizeTotal = 0;
 static SceUInt32 s_dirSizePathLen = 0;
 static char s_dirSizePathBuf[0x401];
+#ifdef PLUS_GAMEDATA_EXTRA
+static paf::thread::RMutex *s_sdListMutexPtr = NULL;
+static inline paf::thread::RMutex &getSdListMutex(void)
+{
+	if (s_sdListMutexPtr == NULL)
+		s_sdListMutexPtr = new paf::thread::RMutex("SceGameDataSDList", 0);
+	return *s_sdListMutexPtr;
+}
+#define s_sdListMutex (getSdListMutex())
+#else
 static paf::thread::RMutex s_sdListMutex("SceGameDataSDList", 0);
+#endif
 
 static inline __attribute__((always_inline)) SceInt32 validateShortId(const char *str)
 {
@@ -356,6 +367,13 @@ extern "C" SceInt32 plusInitSdusHeader(PlusSdusHeader *header)
 		sce_paf_memcpy(&header->accountId, accountBuf, sizeof(accountBuf));
 	return ret;
 }
+
+#ifdef PLUS_GAMEDATA_EXTRA
+int plusCreateDirRecursive(const char *path)
+{
+	return paf::Dir::CreateRecursive(path, 6);
+}
+#endif
 
 extern "C" SceInt32 plusCreateAutoUploadSavedataList(SceUInt8 *outCorrupted)
 {
@@ -876,3 +894,30 @@ extern "C" SceInt32 plusRemoveAutoUploadSavedataEntry(const char *dirName, SceUI
 	s_sdListMutex.Unlock();
 	return err;
 }
+
+#ifdef PLUS_GAMEDATA_EXTRA
+/* 0x810a3670 in gamedata_plugin */
+extern "C" SceInt32 plusRemoveAutoUploadSavedataEntryForUser(const char *dirName,
+							     SceUInt8 *outCorrupted)
+{
+	s_sdListMutex.Lock();
+	SceUInt8 corrupted = 0;
+	SceInt32 err = validateShortId(dirName);
+	if (err != 0) {
+		s_sdListMutex.Unlock();
+		return err;
+	}
+	for (int i = 0; i < 64; ++i) {
+		char path[128];
+		sce_paf_memset(path, 0, sizeof(path));
+		sce_paf_snprintf(path, sizeof(path), "%suser/%02d/%s/%s/%s",
+				 "ux0:", i, "savedata_plus", "auto_upload",
+				 "up_savedata_list.dat");
+		err = removeAutoUploadSavedataFromFile(dirName, path, &corrupted);
+	}
+	if (outCorrupted != NULL)
+		*outCorrupted = corrupted;
+	s_sdListMutex.Unlock();
+	return err;
+}
+#endif

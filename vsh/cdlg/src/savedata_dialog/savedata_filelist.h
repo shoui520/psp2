@@ -54,7 +54,11 @@ public:
 
 	static const char *TypeName();
 
+#ifdef FILELIST_NOINLINE_SEGMENT_CTOR
+	__attribute__((noinline)) BasicSegmentSource() {}
+#else
 	inline __attribute__((always_inline)) BasicSegmentSource() {}
+#endif
 	virtual ~BasicSegmentSource();
 
 	virtual bool IsInherit(const char *type) const;
@@ -155,6 +159,9 @@ public:
 		paf::ui::HandlerCB cb, void *userData);
 	void SetShadowVisible(bool visible);
 	void SetCheckBoxState(int checkState, const CheckBoxStateParam &param);
+#ifdef BASIC_VISUALIZER_HAS_CHECKBOX_VISIBLE
+	bool IsCheckBoxVisible();
+#endif
 	void HideCheckBox(float time);
 	paf::ui::ListItem *DetachListItem();
 	void CreateOrPopCacheItem(SceUInt32 cacheId, paf::ui::Widget *parent,

@@ -28,6 +28,7 @@ extern paf::wstring SigninExtFormatMessage(const wchar_t *fmt,
 					   const wchar_t *ninth = NULL, const wchar_t *tenth = NULL,
 					   const wchar_t *eleventh = NULL);
 
+#ifndef NC_SYSUPCHK_NO_SHELL_SIZE_TEXT
 void shellSizeText(paf::wstring *text, SceUInt64 size)
 {
 	wchar_t buf[16];
@@ -41,6 +42,7 @@ void shellSizeText(paf::wstring *text, SceUInt64 size)
 	}
 	text->assign(buf, sce_paf_wcslen(buf));
 }
+#endif
 
 #define SYSUPCHK_ERR_NO_MEMORY          -2145902591 /* 0x80182001 */
 #define SYSUPCHK_ERR_ALREADY_STARTED    -2145902588 /* 0x80182004 */

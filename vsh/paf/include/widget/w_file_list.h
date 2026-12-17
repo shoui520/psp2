@@ -113,6 +113,23 @@ public:
 	/* how a segment is laid out, its header and its columns */
 	class OptionParam {
 	public:
+		OptionParam() {}
+#ifdef PAF_OPTION_PARAM_NOINLINE_CTOR
+		__attribute__((noinline))
+#endif
+		OptionParam(ListView::LayoutType layout_type, Widget *header,
+			    bool header_floating, bool header_disappearance)
+			: m_layout_type(layout_type),
+			  m_header(header),
+			  m_header_size(0.0f, 0.0f, 0.0f, 0.0f),
+			  m_header_floating(header_floating),
+			  m_header_disappearance(header_disappearance),
+			  m_column_num(0),
+			  m_min_size(0.0f, 0.0f),
+			  m_joined(false)
+		{
+		}
+
 		ListView::LayoutType m_layout_type;
 		Widget *m_header;
 		/* a header the header factory makes, of this size, where it is not 0 */

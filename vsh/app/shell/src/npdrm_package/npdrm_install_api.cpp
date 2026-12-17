@@ -106,6 +106,46 @@ static inline __attribute__((always_inline)) SceUInt32 swapBe32(SceUInt32 value)
 		| ((value & 0xFF000000U) >> 24);
 }
 
+#ifdef NPDRM_INSTALL_GAMEDATA_EXTRA
+static __attribute__((noinline)) SceUInt32 npDrmGetInstallVersion(void)
+{
+	return 1U;
+}
+
+static __attribute__((noinline)) SceInt32 npDrmGetSlotIndex(const NpDrmInstallContext *ctx)
+{
+	return ctx->slotIndex;
+}
+
+static __attribute__((noinline)) void npDrmSetSlotIndex(NpDrmInstallContext *ctx, SceInt32 slot)
+{
+	ctx->slotIndex = slot;
+}
+
+static __attribute__((noinline)) int npDrmCancelInstallContext(NpDrmInstallContext *ctx)
+{
+	ctx->pkgMeta.metaFlags |= 0x10U;
+	return 0;
+}
+
+static __attribute__((noinline)) NpDrmThreadPool *npDrmGetThreadPool(const NpDrmInstallContext *ctx)
+{
+	return ctx->threadPool;
+}
+
+static __attribute__((noinline)) void npDrmSetThreadPool(NpDrmInstallContext *ctx, NpDrmThreadPool *pool)
+{
+	ctx->threadPool = pool;
+}
+#else
+static inline __attribute__((always_inline)) SceUInt32 npDrmGetInstallVersion(void) { return 1U; }
+static inline __attribute__((always_inline)) SceInt32 npDrmGetSlotIndex(const NpDrmInstallContext *ctx) { return ctx->slotIndex; }
+static inline __attribute__((always_inline)) void npDrmSetSlotIndex(NpDrmInstallContext *ctx, SceInt32 slot) { ctx->slotIndex = slot; }
+static inline __attribute__((always_inline)) int npDrmCancelInstallContext(NpDrmInstallContext *ctx) { ctx->pkgMeta.metaFlags |= 0x10U; return 0; }
+static inline __attribute__((always_inline)) NpDrmThreadPool *npDrmGetThreadPool(const NpDrmInstallContext *ctx) { return ctx->threadPool; }
+static inline __attribute__((always_inline)) void npDrmSetThreadPool(NpDrmInstallContext *ctx, NpDrmThreadPool *pool) { ctx->threadPool = pool; }
+#endif
+
 static inline __attribute__((always_inline)) int lookupSlotContext(int handle, NpDrmInstallContext **outCtx)
 {
 	int slotIndex = handle - NPDRM_PKG_HANDLE_BASE;
@@ -115,7 +155,7 @@ static inline __attribute__((always_inline)) int lookupSlotContext(int handle, N
 	}
 	NpDrmInstallContext *ctx = g_installSlots[slotIndex];
 
-	if (ctx == NULL || ctx->slotIndex != slotIndex) {
+	if (ctx == NULL || npDrmGetSlotIndex(ctx) != slotIndex) {
 		return SCE_NPDRM_PKG_ERROR_INVALID_HANDLE;
 	}
 	*outCtx = ctx;
@@ -126,7 +166,7 @@ static inline __attribute__((always_inline)) void resetInstallContextState(NpDrm
 {
 	sceClibMemset(&ctx->statFile, 0, sizeof(ctx->statFile));
 	ctx->statFile.magic = NPDRM_PKG_STAT_MAGIC;
-	ctx->statFile.version = 1U;
+	ctx->statFile.version = npDrmGetInstallVersion();
 	ctx->statFile.statSize = NPDRM_PKG_STAT_SIZE_BASE;
 	ctx->statFile.hashState.currentItemIndex = 0U;
 	sceSha1BlockInit(&ctx->statFile.hashState.pkgSha1Ctx);
@@ -934,7 +974,11 @@ static inline __attribute__((always_inline)) int readContentInfoInternal(SceNpDr
 
 extern "C" {
 
+#ifdef NPDRM_INSTALL_GAMEDATA_EXTRA
+__attribute__((noinline)) SceSize npDrmGetChunkSlotSize(void)
+#else
 inline __attribute__((always_inline)) SceSize npDrmGetChunkSlotSize(void)
+#endif
 {
 	return sizeof(NpDrmChunkSlot);
 }
@@ -1093,7 +1137,7 @@ int sceNpDrmInstallOpen(const char *dirPath, SceUInt32 flags, SceMode mode, void
 		return SCE_NPDRM_PKG_ERROR_INVALID_WORK_CTX;
 	}
 	NpDrmInstallContext *ctx = (NpDrmInstallContext *)workCtx;
-	SceInt32 slotIndex = ctx->slotIndex;
+	SceInt32 slotIndex = npDrmGetSlotIndex(ctx);
 
 	if (slotIndex < 0 || slotIndex >= NPDRM_PKG_MAX_SLOTS) {
 		return SCE_NPDRM_PKG_ERROR_INVALID_SLOT;
@@ -1124,7 +1168,7 @@ int sceNpDrmInstallClose(int handle)
 		return slotIndex;
 	}
 
-	int poolErr = destroyThreadPool(ctx->threadPool);
+	int poolErr = destroyThreadPool(npDrmGetThreadPool(ctx));
 	printThreadedPerfLog(ctx);
 	int closeErr = closeInstallContextInternal(ctx);
 
@@ -1275,8 +1319,72 @@ int sceNpDrmInstallSetThreadMode(int handle, void *workMem, SceSize workSize,
 		}
 	}
 
-	ctx->threadPool = pool;
+	npDrmSetThreadPool(ctx, pool);
 	return 0;
 }
+
+#ifdef NPDRM_INSTALL_GAMEDATA_EXTRA
+int sceNpDrmInstallOpenDefault(const char *dirPath, SceUInt32 flags, SceMode mode)
+{
+	return sceNpDrmInstallOpen(dirPath, flags, mode, &g_defaultSlotContext);
+}
+
+int sceNpDrmInstallSetDefaultSlot(SceInt32 slot)
+{
+	if (slot < 0 || slot >= NPDRM_PKG_MAX_SLOTS) {
+		return SCE_NPDRM_PKG_ERROR_INVALID_SLOT;
+	}
+	if (g_installSlots[slot] != NULL || g_installSlots[npDrmGetSlotIndex(&g_defaultSlotContext)] != NULL) {
+		return SCE_NPDRM_PKG_ERROR_SLOT_IN_USE;
+	}
+	npDrmSetSlotIndex(&g_defaultSlotContext, slot);
+	return 0;
+}
+
+int sceNpDrmInstallCancel(int handle)
+{
+	NpDrmInstallContext *ctx = NULL;
+	int err = lookupSlotContext(handle, &ctx);
+
+	if (err < 0) {
+		return err;
+	}
+	return npDrmCancelInstallContext(ctx);
+}
+
+int sceNpDrmInstallSetThreadModeAlloc(int handle, void *workMem, SceSize workSize,
+	SceSize chunkSize, SceUInt32 numJobs, SceUInt32 flags)
+{
+	sceClibMemset(workMem, 0, sizeof(NpDrmThreadPool));
+	SceSize heapSize = numJobs * chunkSize;
+	SceSize align = ((flags & 8U) != 0U) ? 0x40000U : 0x4000U;
+	SceSize allocSize = (heapSize + align - 1U) & ~(align - 1U);
+	SceKernelAllocMemBlockOpt opt;
+
+	sceClibMemset(&opt, 0, sizeof(opt));
+	opt.size = sizeof(opt);
+	opt.attr = 0x00200004U;
+	opt.alignment = 4096U;
+
+	SceKernelMemBlockType memType = ((flags & 8U) != 0U)
+		? (SceKernelMemBlockType)0x09408060U
+		: (SceKernelMemBlockType)0x0C20D060U;
+	SceUID memId = sceKernelAllocMemBlock("SceNpDrmInstallHeap", memType, allocSize, &opt);
+
+	if (memId < 0) {
+		return memId;
+	}
+	void *base = NULL;
+	int err = sceKernelGetMemBlockBase(memId, &base);
+
+	if (err < 0) {
+		return err;
+	}
+	NpDrmThreadPool *pool = (NpDrmThreadPool *)workMem;
+	pool->heapMemBlockId = memId;
+	return sceNpDrmInstallSetThreadMode(handle, workMem, workSize, base, heapSize,
+		chunkSize, numJobs, flags | 2U);
+}
+#endif
 
 } /* extern "C" */

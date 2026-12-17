@@ -2769,6 +2769,148 @@ SceUInt64 plusGetLastRequiredSpace(void)
 	return s_requiredSpace;
 }
 
+#ifdef PLUS_GAMEDATA_EXTRA
+/* 0x81094d3c in gamedata_plugin */
+int plusGetServerListEntryByIndex(SceUInt32 index, SceNpUbsSaveDataEntry *outEntry,
+				  bool *outCorrupted)
+{
+	bool corrupted = false;
+	paf::string path;
+	int err = plusGetServerListFilePath(path);
+	paf::common::SharedPtr<paf::File> file;
+
+	if (err >= 0) {
+		file = paf::LocalFile::Open(path.c_str(), 1, 0x200, &err);
+		if (err >= 0) {
+			PlusServerListHeader hdr;
+			sce_paf_memset(&hdr, 0, sizeof(hdr));
+			int r = file->Read(&hdr, sizeof(hdr));
+			if (r < 0) {
+				corrupted = true;
+				err = r;
+			} else if (r != (int)sizeof(hdr)) {
+				err = (int)0x801048C2;
+				corrupted = true;
+			} else if (hdr.folderInfo.total <= index) {
+				return (int)0x801048C1;
+			} else {
+				for (SceUInt32 i = 0; i < hdr.folderInfo.total; ++i) {
+					sce_paf_memset(&s_scratchEntry, 0, sizeof(s_scratchEntry));
+					int er = file->Read(&s_scratchEntry, sizeof(s_scratchEntry));
+					if (er < 0) {
+						corrupted = true;
+						err = er;
+						break;
+					}
+					if (er != (int)sizeof(s_scratchEntry)) {
+						err = (int)0x801048C2;
+						corrupted = true;
+						break;
+					}
+					if (i == index) {
+						sce_paf_memcpy(outEntry, &s_scratchEntry,
+							       sizeof(s_scratchEntry));
+						break;
+					}
+				}
+			}
+		}
+		if (file.get() != NULL)
+			file->Close();
+	}
+	if (outCorrupted != NULL)
+		*outCorrupted = corrupted;
+	return err;
+}
+
+/* 0x81094fc8 in gamedata_plugin */
+int plusGetServerStorageUsage(SceUInt64 *outQuota, SceUInt64 *outUsed, bool *outCorrupted)
+{
+	bool corrupted = false;
+	paf::string path;
+	int err = plusGetServerListFilePath(path);
+	paf::common::SharedPtr<paf::File> file;
+
+	if (err >= 0) {
+		file = paf::LocalFile::Open(path.c_str(), 1, 0x200, &err);
+		if (err < 0) {
+			corrupted = true;
+		} else {
+			PlusServerListHeader hdr;
+			sce_paf_memset(&hdr, 0, sizeof(hdr));
+			int r = file->Read(&hdr, sizeof(hdr));
+			if (r < 0) {
+				corrupted = true;
+				err = r;
+			} else if (r != (int)sizeof(hdr)) {
+				err = (int)0x801048C2;
+				corrupted = true;
+			} else {
+				*outQuota = hdr.storageInfo.quotaSize;
+				*outUsed = hdr.storageInfo.totalSize;
+			}
+		}
+		if (file.get() != NULL)
+			file->Close();
+	}
+	if (outCorrupted != NULL)
+		*outCorrupted = corrupted;
+	return err;
+}
+
+/* 0x8109bd78 in gamedata_plugin */
+int plusDeleteSaveDataEntry(const char *entryName, bool *outCorrupted)
+{
+	bool corrupted = false;
+	SceUInt32 seq = 0;
+	int ret = sceNpUbsCreateRequest(&s_npId, 37, NULL);
+
+	if (ret >= 0) {
+		s_ubsReqId = ret;
+		sce_paf_memset(&s_scratchEntry, 0, sizeof(s_scratchEntry));
+		sce_paf_memset(&s_scratchStorage, 0, sizeof(s_scratchStorage));
+		sce_paf_memset(&s_scratchFolder, 0, sizeof(s_scratchFolder));
+
+		paf::string listPath;
+		bool hdrCorrupted = false;
+		int hdrRet = plusGetServerListFilePath(listPath);
+		if (hdrRet >= 0) {
+			PlusServerListHeader hdr;
+			sce_paf_memset(&hdr, 0, sizeof(hdr));
+			hdrRet = readServerHeaderFromPath(listPath, &hdr, &hdrCorrupted);
+			if (hdrRet >= 0)
+				seq = hdr.folderInfo.seq;
+		}
+		const SceUInt32 *seqPtr = (hdrRet >= 0) ? &seq : NULL;
+		ret = sceNpUbsDeleteSaveData(s_ubsReqId, s_npTicketBuf, s_npTicketSize,
+					     NP_UBS_FOLDER_PSP2, seqPtr, entryName,
+					     &s_scratchStorage, &s_scratchFolder, 0);
+		paf::string nameStr;
+		nameStr.assign(entryName, (entryName != NULL) ? sce_paf_strlen(entryName) : 0);
+		if (ret == 0) {
+			removeServerListEntry(&s_scratchStorage, &s_scratchFolder, nameStr,
+					      NULL, false);
+		} else if (ret == (int)0x8055085F) {
+			removeServerListEntry(&s_scratchStorage, &s_scratchFolder, nameStr,
+					      &corrupted, true);
+		}
+	}
+	if (s_ubsReqId > 0)
+		sceNpUbsDeleteRequest(s_ubsReqId);
+	int translated = 0;
+	plusTranslateError(ret, &translated);
+	if (outCorrupted != NULL)
+		*outCorrupted = corrupted;
+	return translated;
+}
+
+/* 0x8109d6d6 in gamedata_plugin */
+void gamedataPlusResetSession(void)
+{
+	s_cancelRequested = 1;
+}
+#endif
+
 int plusGetParentDirFromParamSfo(const char *mountPoint, paf::string *outParentDir, bool verifySpsfo)
 {
 	PlusSfoLoader loader;

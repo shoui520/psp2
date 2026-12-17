@@ -20,6 +20,10 @@ public:
 	int FindTitles(LsdbQueryCondition *conditions, paf::vector<paf::string> *titleIds,
 		       unsigned int flags);
 	int GetUriTitle(const char *uri, paf::string *titleId, unsigned int flags);
+#ifdef LSDB_GAMEDATA_EXTRA
+	int HasAppInfo(const paf::string *titleId);
+	bool CheckUpdate(bool clearChanged);
+#endif
 
 	dbutil::Connection *m_connection;
 	dbutil::RefPtr<dbutil::Statement> m_stmt;
@@ -37,6 +41,10 @@ public:
 	int FindTitles(LsdbQueryCondition *conditions, paf::vector<paf::string> *titleIds,
 		       unsigned int flags);
 	int GetUriTitle(const char *uri, paf::string *titleId, unsigned int flags);
+#ifdef LSDB_GAMEDATA_EXTRA
+	int HasAppInfo(const paf::string *titleId);
+	bool CheckUpdate(bool clearChanged);
+#endif
 
 	AppInfoSClientImplG *m_impl;
 };

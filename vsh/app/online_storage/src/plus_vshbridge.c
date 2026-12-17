@@ -78,3 +78,12 @@ int vshAppMgrSaveDataNotifyBackupFinished(const char *titleId, int result)
 {
 	return _vshAppMgrSaveDataNotifyBackupFinished(titleId, result);
 }
+
+#ifdef PLUS_GAMEDATA_EXTRA
+extern int _vshRtcGetCurrentSecureTick(void *tick);
+
+int vshRtcGetCurrentSecureTick(void *tick)
+{
+	return _vshRtcGetCurrentSecureTick(tick);
+}
+#endif

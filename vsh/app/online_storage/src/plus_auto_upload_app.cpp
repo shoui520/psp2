@@ -468,3 +468,146 @@ extern "C" SceInt32 plusResetAutoUploadAppList(SceUInt8 *outCorrupted)
 		*outCorrupted = corrupted;
 	return err;
 }
+
+#ifdef PLUS_GAMEDATA_EXTRA
+/* 0x8109e8d4 in gamedata_plugin */
+static SceInt32 updateAutoUploadAppInFile(const char *titleId, SceUInt8 flag,
+					  const char *filePath, SceUInt8 *outCorrupted)
+{
+	SceUInt8 corrupted = 0;
+	paf::LocalFileStat st;
+	SceInt32 err = paf::LocalFile::Getstat(filePath, &st);
+	paf::common::SharedPtr<paf::File> file;
+
+	if (err == 0) {
+		file = paf::LocalFile::Open(filePath, 0x203, 6, &err);
+		if (err != 0) {
+			corrupted = 1;
+		} else {
+			PlusSdutHeader header;
+			PlusSdutEntry entry;
+			sce_paf_memset(&header, 0, sizeof(header));
+			sce_paf_memset(&entry, 0, sizeof(entry));
+			SceInt32 r = file->Read(&header, sizeof(header));
+			if (r < 0) {
+				err = r;
+				corrupted = 1;
+			} else if (r != (SceInt32)sizeof(header)) {
+				err = PLUS_ERR_IO_SHORT;
+				corrupted = 1;
+			} else if (sce_paf_strncmp(header.magic, "SDUT", 4) != 0) {
+				err = PLUS_ERR_BAD_MAGIC;
+			} else if (header.entryCount == 0) {
+				err = PLUS_ERR_NOT_FOUND;
+			} else {
+				SceOff pos = (SceOff)sizeof(header);
+				bool found = false;
+				for (SceUInt32 i = 0; i < header.entryCount; ++i) {
+					sce_paf_memset(&entry, 0, sizeof(entry));
+					SceInt32 er = file->Read(&entry, sizeof(entry));
+					if (er < 0) {
+						err = er;
+						corrupted = 1;
+						break;
+					}
+					if (er != (SceInt32)sizeof(entry)) {
+						err = PLUS_ERR_IO_SHORT;
+						corrupted = 1;
+						break;
+					}
+					if (sce_paf_strncmp(entry.titleId, titleId, 15) == 0) {
+						found = true;
+						break;
+					}
+					pos += (SceOff)sizeof(entry);
+				}
+				if (err == 0 && found) {
+					SceUInt64 tick = 0;
+					err = paf::rtc::GetCurrentTick(&tick);
+					if (err == 0) {
+						sce_paf_memset(&entry, 0, sizeof(entry));
+						sce_paf_strncpy(entry.titleId, titleId, 15);
+						entry.enabled = flag;
+						entry.tick = tick;
+						SceOff sr = file->Seek(pos, 0);
+						if (sr < 0) {
+							err = (SceInt32)sr;
+							corrupted = 1;
+						} else {
+							SceInt32 wr = file->Write(&entry, sizeof(entry));
+							if (wr < 0) {
+								err = wr;
+								corrupted = 1;
+							} else if (wr != (SceInt32)sizeof(entry)) {
+								err = PLUS_ERR_IO_SHORT;
+								corrupted = 1;
+							}
+						}
+					}
+				} else if (err == 0) {
+					err = PLUS_ERR_NOT_FOUND;
+				}
+			}
+		}
+		if (file.get() != NULL)
+			file->Close();
+	}
+	if (outCorrupted != NULL)
+		*outCorrupted = corrupted;
+	return err;
+}
+
+/* 0x8109ebe2 in gamedata_plugin */
+extern "C" SceInt32 plusRemoveAutoUploadAppEntry(const char *titleId, SceUInt8 flag,
+						 SceUInt8 *outCorrupted)
+{
+	s_appListMutex.Lock();
+	SceUInt8 corrupted = 0;
+	SceInt32 err = validateShortId(titleId);
+	if (err == 0) {
+		char path[256];
+		char userDir[32];
+		sce_paf_memset(path, 0, sizeof(path));
+		sce_paf_memset(userDir, 0, sizeof(userDir));
+		err = sceAppMgrGetUserDirPath(2, userDir, sizeof(userDir));
+		if (err >= 0) {
+			sce_paf_strncat(path, userDir, sce_paf_strlen(userDir));
+			path[sce_paf_strlen(path)] = '/';
+			sce_paf_strncat(path, "savedata_plus", sce_paf_strlen("savedata_plus"));
+			path[sce_paf_strlen(path)] = '/';
+			sce_paf_strncat(path, "auto_upload", sce_paf_strlen("auto_upload"));
+			path[sce_paf_strlen(path)] = '/';
+			sce_paf_strncat(path, "up_app_list.dat", sce_paf_strlen("up_app_list.dat"));
+			err = updateAutoUploadAppInFile(titleId, flag, path, &corrupted);
+		}
+	}
+	if (outCorrupted != NULL)
+		*outCorrupted = corrupted;
+	s_appListMutex.Unlock();
+	return err;
+}
+
+/* 0x8109ed44 in gamedata_plugin */
+extern "C" SceInt32 plusRemoveAutoUploadAppEntryForUser(const char *titleId, SceUInt8 flag,
+							SceUInt8 *outCorrupted)
+{
+	s_appListMutex.Lock();
+	SceUInt8 corrupted = 0;
+	SceInt32 err = validateShortId(titleId);
+	if (err != 0) {
+		s_appListMutex.Unlock();
+		return err;
+	}
+	for (int i = 0; i < 64; ++i) {
+		char path[128];
+		sce_paf_memset(path, 0, sizeof(path));
+		sce_paf_snprintf(path, sizeof(path), "%suser/%02d/%s/%s/%s",
+				 "ux0:", i, "savedata_plus", "auto_upload", "up_app_list.dat");
+		err = updateAutoUploadAppInFile(titleId, flag, path, &corrupted);
+	}
+	if (outCorrupted != NULL)
+		*outCorrupted = corrupted;
+	s_appListMutex.Unlock();
+	return err;
+}
+#endif

@@ -138,3 +138,29 @@ int AppInfoSClientImplG::GetUriTitle(const char *uri, paf::string *titleId, unsi
 	s_appInfoSClientGMutex.Unlock();
 	return result;
 }
+
+#ifdef LSDB_GAMEDATA_EXTRA
+int AppInfoSClientImplG::HasAppInfo(const paf::string *titleId)
+{
+	s_appInfoSClientGMutex.Lock();
+	if (m_connection == NULL || m_connection->Begin(0) != 0) {
+		s_appInfoSClientGMutex.Unlock();
+		return 0;
+	}
+	if (m_connection == NULL)
+		return 0;
+
+	int result = AppDbHasAppInfo(m_connection, titleId);
+	m_connection->Rollback();
+	s_appInfoSClientGMutex.Unlock();
+	return result;
+}
+
+bool AppInfoSClientImplG::CheckUpdate(bool clearChanged)
+{
+	bool changed = (m_stmt->m_changed != 0);
+	if (clearChanged)
+		m_stmt->ClearChanged();
+	return changed;
+}
+#endif

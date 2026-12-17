@@ -1589,3 +1589,10 @@ int sceGameUpdateRunEx(SceGameUpdateContext *context, SceGameUpdateResult *resul
 {
 	return sceGameUpdateRun(context, result, info);
 }
+
+#ifdef GAME_UPDATE_TERM_EX
+int sceGameUpdateTermEx(SceGameUpdateContext *context)
+{
+	return sceGameUpdateTerm(context);
+}
+#endif

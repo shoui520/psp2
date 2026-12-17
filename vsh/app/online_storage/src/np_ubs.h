@@ -105,6 +105,12 @@ int sceNpUbsGetSaveDataInfoList(SceInt32 reqId, const void *ticketBuf, SceSize t
 				SceNpUbsSaveDataEntry *outEntries, SceUInt32 maxEntries,
 				int option);
 int sceNpUbsIsSupportedTitle(SceInt32 reqId, int reserved, const char *titleId, int option);
+#ifdef PLUS_GAMEDATA_EXTRA
+int sceNpUbsDeleteSaveData(SceInt32 reqId, const void *ticketBuf, SceSize ticketSize,
+			   int folderType, const SceUInt32 *seqPtr, const char *name,
+			   SceNpUbsStorageInfo *outStorage, SceNpUbsFolderInfo *outFolder,
+			   int option);
+#endif
 
 /* Internal UBS client / memory / HTTP / signature helpers */
 int npUbsMemoryCreate(SceSize size);
