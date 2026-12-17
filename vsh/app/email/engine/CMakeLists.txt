@@ -56,6 +56,8 @@ set(email_unicode
 	${email_ces}/SBCS/ces_sbcs_profile.c
 	${email_ces}/SBCS/Sbc_UCS.c
 	${email_ces}/MBCS/ces_mbcs_context.c
+	${email_ces}/MBCS/MbcsCtx_Ucs_Sdk.c
+	${email_ces}/ISO_2022/ces_iso2022_context.c
 	${email_ces}/MBCS/ces_mbcs_callback.c
 	${email_ces}/MBCS/Mbcs_ToUCS4.c
 	${email_ces}/MBCS/Mbcs_ToUTF16.c
@@ -174,6 +176,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/BufferedOutputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
+	IbisMailEngine/src/Utility/CharsetCodecBase.cpp
 	IbisMailEngine/src/Utility/Date.cpp
 	IbisMailEngine/src/Utility/DeviceSpace.cpp
 	IbisMailEngine/src/Utility/EngineEnvironment.cpp
@@ -240,7 +243,7 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 set_property(SOURCE ${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	APPEND PROPERTY COMPILE_OPTIONS -O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
-target_include_directories(vs0_app_NPXS10072_email_engine PRIVATE "${PSP2_SRC}/contrib/sqlite-3.7.6.3"
+target_include_directories(vs0_app_NPXS10072_email_engine PRIVATE "${PSP2_SRC}/contrib/sqlite-3.7.6.3" "${email_ces}"
 	"${PSP2_SRC}/vsh/paf/include")
 set_source_files_properties(${email_icu_pristine} PROPERTIES
 	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_LIST_DIR}/IbisMailEngine/src/Utility/icu_shim;${PSP2_SRC}/vsh/browsercore/psp2/ScePsp2Compat/config/icu;${email_icu_src};${email_icu_src}/common;${email_icu_src}/i18n"
@@ -269,6 +272,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/BufferedOutputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
+	IbisMailEngine/src/Utility/CharsetCodecBase.cpp
 	IbisMailEngine/src/Utility/Date.cpp
 	IbisMailEngine/src/Utility/DeviceSpace.cpp
 	IbisMailEngine/src/Utility/EngineEnvironment.cpp
@@ -663,40 +667,17 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN17ReceiveClientBaseC2Ev
 	-Wl,--undefined=_ZN17ReceiveClientBaseD2Ev
 	-Wl,--undefined=_ZN17ReceiveClientBase19CreateMessageStatusEPK12EmailMessage
-	-Wl,--undefined=sceCesRefersUcsProfileCp1250
-	-Wl,--undefined=sceCesRefersUcsProfileCp1251
-	-Wl,--undefined=sceCesRefersUcsProfileCp1252
-	-Wl,--undefined=sceCesRefersUcsProfileCp1253
-	-Wl,--undefined=sceCesRefersUcsProfileCp1254
-	-Wl,--undefined=sceCesRefersUcsProfileCp1255
-	-Wl,--undefined=sceCesRefersUcsProfileCp1256
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_1
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_2
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_3
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_4
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_5
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_6
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_7
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_8
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_9
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_10
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_13
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_14
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_15
-	-Wl,--undefined=sceCesRefersUcsProfileIso8859_16
-	-Wl,--undefined=sceCesRefersUcsProfileKoi8R
-	-Wl,--undefined=sceCesUcsProfileInitEucCnGb2312
+	-Wl,--undefined=_ZN16CharsetCodecBaseC2Ev
+	-Wl,--undefined=_ZN16CharsetCodecBaseD2Ev
+	-Wl,--undefined=_ZN16CharsetCodecBase18InitIso2022ContextEv
+	-Wl,--undefined=_ZN23CharsetCodecInputStreamC1EP15IbisInputStreamP16CharsetCodecBase
 	-Wl,--undefined=sceCesEucCnToUtf8
-	-Wl,--undefined=sceCesUcsProfileInitEucJpCp51932
 	-Wl,--undefined=sceCesEucJpToUtf8
 	-Wl,--undefined=sceCesUtf16ToSJis
 	-Wl,--undefined=sceCesUtf8ToSJis
 	-Wl,--undefined=sceCesSJisToUtf16
 	-Wl,--undefined=sceCesSJisToUtf8
-	-Wl,--undefined=sceCesUcsProfileInitIso2022JpCp50221
-	-Wl,--undefined=sceCesUcsProfileInitEucKr
 	-Wl,--undefined=sceCesEucKrToUtf8
-	-Wl,--undefined=sceCesUcsProfileInitBig5Cp950
 	-Wl,--undefined=sceCesBig5ToUtf8
 	-Wl,--undefined=ucsdet_open
 	-Wl,--undefined=ucsdet_close
