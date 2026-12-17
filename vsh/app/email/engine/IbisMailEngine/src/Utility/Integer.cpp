@@ -54,3 +54,21 @@ StringBase *IbisInteger::ToHexString(int val)
 	}
 	return result;
 }
+
+long long IbisLong::ParseLong(const char *text, int length)
+{
+	if (!text)
+		return 0;
+	if (length < 0)
+		length = static_cast<int>(email_strlen(text));
+	long long total = 0;
+	int negative = 0;
+	for (int i = 0; i < length; ++i) {
+		if (emailIsDigit(text[i])) {
+			total = total * 10 + (text[i] - '0');
+		} else if (total == 0 && text[i] == '-') {
+			negative = 1;
+		}
+	}
+	return negative ? -total : total;
+}

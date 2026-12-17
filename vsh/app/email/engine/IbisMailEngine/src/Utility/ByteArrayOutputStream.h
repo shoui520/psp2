@@ -10,6 +10,10 @@ public:
 	virtual int Write(const char *buffer, int offset, int length);
 	virtual void Close();
 
+	char *GetBuffer();
+	int GetLength();
+	void Reset();
+
 private:
 	char *m_buffer;
 	int m_capacity;

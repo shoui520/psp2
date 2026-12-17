@@ -6,6 +6,7 @@ set(email_crypto
 	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
 	${email_sdk}/hmac/libhmac.c
+	${email_sdk}/hmac/md5.c
 	${email_sdk}/md5/libmd5.c
 	${email_sdk}/md5/md5.S
 )
@@ -101,6 +102,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/BufferedOutputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
+	IbisMailEngine/src/Utility/Date.cpp
 	IbisMailEngine/src/Utility/EngineEnvironment.cpp
 	IbisMailEngine/src/Utility/File.cpp
 	IbisMailEngine/src/Utility/FileInputStream.cpp
@@ -109,6 +111,8 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/InputStream.cpp
 	IbisMailEngine/src/Utility/Integer.cpp
 	IbisMailEngine/src/Utility/List.cpp
+	IbisMailEngine/src/Utility/Mac.cpp
+	IbisMailEngine/src/Utility/HmacMd5.cpp
 	IbisMailEngine/src/Utility/MessageDigest.cpp
 	IbisMailEngine/src/Utility/Md5MessageDigest.cpp
 	IbisMailEngine/src/Utility/MessagePath.cpp
@@ -136,6 +140,7 @@ set_source_files_properties(${email_crypto}
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 set_source_files_properties(
 	${email_sdk}/hmac/libhmac.c
+	${email_sdk}/hmac/md5.c
 	${email_sdk}/md5/libmd5.c
 	${email_sdk}/base64/base64.c
 	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
@@ -170,6 +175,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/BufferedOutputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
+	IbisMailEngine/src/Utility/Date.cpp
 	IbisMailEngine/src/Utility/EngineEnvironment.cpp
 	IbisMailEngine/src/Utility/File.cpp
 	IbisMailEngine/src/Utility/FileInputStream.cpp
@@ -178,6 +184,8 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/InputStream.cpp
 	IbisMailEngine/src/Utility/Integer.cpp
 	IbisMailEngine/src/Utility/List.cpp
+	IbisMailEngine/src/Utility/Mac.cpp
+	IbisMailEngine/src/Utility/HmacMd5.cpp
 	IbisMailEngine/src/Utility/MessageDigest.cpp
 	IbisMailEngine/src/Utility/Md5MessageDigest.cpp
 	IbisMailEngine/src/Utility/MessagePath.cpp
@@ -280,6 +288,20 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN22QuotedPrintableDecoder5ResetEv
 	-Wl,--undefined=_ZN22QuotedPrintableDecoder14GetInputStreamEb
 	-Wl,--undefined=_ZN22QuotedPrintableDecoder14DecodeToStringEPKcib
+	-Wl,--undefined=_ZN21ByteArrayOutputStream5ResetEv
+	-Wl,--undefined=_ZN8IbisDateC1Ev
+	-Wl,--undefined=_ZN8IbisDateC1EPKc
+	-Wl,--undefined=_ZN8IbisDateC1EPK10StringBase
+	-Wl,--undefined=_ZN8IbisDateD1Ev
+	-Wl,--undefined=_ZNK8IbisDate15ToRfc2822StringEv
+	-Wl,--undefined=_ZNK8IbisDate11ToUtcStringEv
+	-Wl,--undefined=_ZNK8IbisDate13ToLocalStringEv
+	-Wl,--undefined=_ZN8IbisLong9ParseLongEPKci
+	-Wl,--undefined=_ZN13SecretKeySpecC1EPKciiS1_
+	-Wl,--undefined=_ZN7IbisMac11GetInstanceEPKc
+	-Wl,--undefined=sceHmacMd5BlockInit
+	-Wl,--undefined=sceHmacMd5BlockUpdate
+	-Wl,--undefined=sceHmacMd5BlockResult
 	-Wl,--undefined=_ZN16IbisOutputStreamC2Ev
 	-Wl,--undefined=_ZN16IbisOutputStreamD2Ev
 	-Wl,--undefined=_ZN16IbisOutputStream5FlushEv

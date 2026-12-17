@@ -50,3 +50,21 @@ int ByteArrayOutputStream::Write(const char *buffer, int offset, int length)
 	m_buffer[m_offset + m_length] = 0;
 	return length;
 }
+
+char *ByteArrayOutputStream::GetBuffer()
+{
+	IbisScopedLock lock(m_mutex);
+	return m_buffer + m_offset;
+}
+
+int ByteArrayOutputStream::GetLength()
+{
+	IbisScopedLock lock(m_mutex);
+	return m_length;
+}
+
+void ByteArrayOutputStream::Reset()
+{
+	IbisScopedLock lock(m_mutex);
+	Close();
+}

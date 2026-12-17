@@ -13,3 +13,8 @@ public:
 
 	int value;
 };
+
+class IbisLong {
+public:
+	static long long ParseLong(const char *text, int length = -1);
+};
