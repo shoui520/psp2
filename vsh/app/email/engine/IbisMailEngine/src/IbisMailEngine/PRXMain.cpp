@@ -1,6 +1,7 @@
 #include "PRXMain.h"
 #include "../Data/Account.h"
 #include "../Data/Attachment.h"
+#include "../Data/MessageBody.h"
 #include "../Utility/Object.h"
 #include "../../../../common/email_engine_init.h"
 #include <kernel/threadmgr.h>
@@ -543,4 +544,19 @@ extern "C" int SceEmailEngine_C3F0A31F(const EmailAttachment *attachment)
 extern "C" void SceEmailEngine_5FCE13FC(EmailAttachment *attachment, int index)
 {
 	attachment->partIndex = index;
+}
+
+extern "C" const char *SceEmailEngine_7E9080E8(const MessageBody *body)
+{
+	return body->GetText();
+}
+
+extern "C" int SceEmailEngine_FB3DA39D(const MessageBody *body)
+{
+	return body->GetLength();
+}
+
+extern "C" const char *SceEmailEngine_878BE522(const MessageBody *body)
+{
+	return body->GetCharset();
 }

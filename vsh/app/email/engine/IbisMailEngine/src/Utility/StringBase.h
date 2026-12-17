@@ -31,6 +31,7 @@ public:
 	int LastIndexOf(const char *text, int start = -1) const;
 
 private:
+	friend class MessageBody;
 	char *Resize(int size);
 	char *m_buffer;
 	int m_length;
