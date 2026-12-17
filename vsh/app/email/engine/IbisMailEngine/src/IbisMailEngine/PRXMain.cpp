@@ -415,3 +415,71 @@ extern "C" void *SceEmailEngine_FE3B8BA8(void *account)
 {
 	return static_cast<EmailAccount *>(account)->imapPathPrefix;
 }
+
+extern "C" void SceEmailEngine_F56D417E(EmailAccount *account, const char *value)
+{
+	if (account->accountName) {
+		delete account->accountName;
+		account->accountName = NULL;
+	}
+	account->accountName = new StringBase(value);
+}
+
+extern "C" void SceEmailEngine_6ABA9AA4(EmailAccount *account, const char *value)
+{
+	if (account->name) {
+		delete account->name;
+		account->name = NULL;
+	}
+	account->name = new StringBase(value);
+}
+
+extern "C" void SceEmailEngine_08BC3363(EmailAccount *account, const char *value)
+{
+	if (account->address) {
+		delete account->address;
+		account->address = NULL;
+	}
+	account->address = new StringBase(value);
+}
+
+extern "C" void SceEmailEngine_6F69965F(EmailAccount *account, const char *value)
+{
+	if (account->hostName) {
+		delete account->hostName;
+		account->hostName = NULL;
+	}
+	account->hostName = new StringBase(value);
+}
+
+extern "C" void SceEmailEngine_1C1DC6D1(EmailAccount *account, const char *value)
+{
+	if (account->userId) {
+		delete account->userId;
+		account->userId = NULL;
+	}
+	account->userId = new StringBase(value);
+}
+
+extern "C" void SceEmailEngine_DDE26C8B(EmailAccount *account, const char *value)
+{
+	if (account->password) {
+		delete account->password;
+		account->password = NULL;
+	}
+	account->password = new StringBase(value);
+}
+
+extern "C" void SceEmailEngine_7E1B659F(EmailAccount *account, const char *value)
+{
+	if (account->imapPathPrefix) {
+		delete account->imapPathPrefix;
+		account->imapPathPrefix = NULL;
+	}
+	account->imapPathPrefix = new StringBase(value);
+}
+
+extern "C" const char *SceEmailEngine_350598E0(void *strObj)
+{
+	return static_cast<StringBase *>(strObj)->GetString();
+}

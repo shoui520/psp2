@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Utility/Object.h"
+#include "../Utility/StringBase.h"
 
 class EmailAccount : public IbisObject {
 public:
@@ -10,18 +10,18 @@ public:
 	int accountId;
 	int enable;
 	int type;
-	IbisObject *accountName;
-	IbisObject *name;
-	IbisObject *address;
-	IbisObject *hostName;
+	StringBase *accountName;
+	StringBase *name;
+	StringBase *address;
+	StringBase *hostName;
 	int port;
-	IbisObject *userId;
-	IbisObject *password;
+	StringBase *userId;
+	StringBase *password;
 	int useSSL;
 	int authType;
 	int viewOrder;
 	int unreadCount;
 	int primarySmtpId;
 	int leaveMessageFlag;
-	IbisObject *imapPathPrefix;
+	StringBase *imapPathPrefix;
 };
