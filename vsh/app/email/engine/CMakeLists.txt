@@ -17,6 +17,9 @@ set(email_runtime
 set(email_ces ${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src)
 set(email_unicode
 	${email_ces}/UCS/UTF8.c
+	${email_ces}/UCS/UTF16.c
+	${email_ces}/UCS/UTF16_UTF8.c
+	${email_ces}/UCS/UTF16BE.c
 	${email_ces}/ces_context.c
 	${email_ces}/UCS/ces_ucs_context.c
 )
@@ -57,6 +60,14 @@ set_source_files_properties(${email_unicode} PROPERTIES
 # Keep the original entry points until their callers are built.
 target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--gc-sections
+	-Wl,--undefined=sceCesUtf16ToCopyAndUcs
+	-Wl,--undefined=sceCesUcs2ToUtf16
+	-Wl,--undefined=sceCesUtf16ToUcs2
+	-Wl,--undefined=sceCesUtf32ToUtf16
+	-Wl,--undefined=sceCesUtf16ToUtf32
+	-Wl,--undefined=sceCesUtf16ToUcsUtf8
+	-Wl,--undefined=sceCesUtf8ToUcsUtf16
+	-Wl,--undefined=sceCesUtf16beToUcs4
 	-Wl,--undefined=sceCesUcs4ToUtf8
 	-Wl,--undefined=sceCesUtf8CheckCode
 	-Wl,--undefined=sceCesUtf8ToCopyAndUcs
