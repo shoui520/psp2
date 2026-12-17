@@ -160,22 +160,7 @@ public:
 	typedef IbisPointerVector<Entry> Bucket;
 	typedef IbisPointerVector<Bucket> BucketList;
 
-	__attribute__((noinline)) IbisHashtable()
-	{
-		static const int kPrimes[25] = {
-			13, 29, 53, 97, 193, 389, 769, 1543, 3079, 6151,
-			12289, 24593, 49157, 98317, 196613, 393241, 786433,
-			1572869, 3145739, 6291469, 12582917, 25165843,
-			50331653, 100663319, 201326611
-		};
-		m_primeIndex = 0;
-		int prime = kPrimes[m_primeIndex];
-		m_buckets = new BucketList(prime != 0, false);
-		m_buckets->SetSize(kPrimes[m_primeIndex]);
-		m_buckets->ClearNulls(kPrimes[m_primeIndex]);
-		m_count = 0;
-		m_mutex = new IbisMutex("SceEmailEngineHashtable");
-	}
+	IbisHashtable();
 
 	virtual ~IbisHashtable()
 	{
@@ -370,8 +355,39 @@ private:
 		return bucket;
 	}
 
+	void InitTable()
+	{
+		static const int kPrimes[25] = {
+			13, 29, 53, 97, 193, 389, 769, 1543, 3079, 6151,
+			12289, 24593, 49157, 98317, 196613, 393241, 786433,
+			1572869, 3145739, 6291469, 12582917, 25165843,
+			50331653, 100663319, 201326611
+		};
+		m_primeIndex = 0;
+		int prime = kPrimes[m_primeIndex];
+		m_buckets = new BucketList(prime != 0, false);
+		m_buckets->SetSize(kPrimes[m_primeIndex]);
+		m_buckets->ClearNulls(kPrimes[m_primeIndex]);
+		m_count = 0;
+		m_mutex = new IbisMutex("SceEmailEngineHashtable");
+	}
+
 	int m_primeIndex;
 	int m_count;
 	BucketList *m_buckets;
 	IbisMutex *m_mutex;
 };
+
+template <typename K, typename V>
+IbisHashtable<K, V>::IbisHashtable()
+{
+	InitTable();
+}
+
+class IbisInteger;
+
+template <>
+inline IbisHashtable<IbisInteger, IbisInteger>::IbisHashtable()
+{
+	InitTable();
+}

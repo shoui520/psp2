@@ -9,6 +9,55 @@ struct ImapSelectResult {
 	int recent;
 };
 
+struct ImapUidList {
+	ImapUidList()
+		: uids(NULL)
+		, count(0)
+	{
+	}
+
+	~ImapUidList()
+	{
+		if (uids) {
+			delete[] uids;
+			uids = NULL;
+		}
+		count = 0;
+	}
+
+	int *uids;
+	int count;
+};
+
+struct ImapListEntry {
+	ImapListEntry()
+		: name(NULL)
+		, delimiter(NULL)
+		, attributes(NULL)
+	{
+	}
+
+	~ImapListEntry()
+	{
+		if (name) {
+			delete name;
+			name = NULL;
+		}
+		if (delimiter) {
+			delete delimiter;
+			delimiter = NULL;
+		}
+		if (attributes) {
+			delete attributes;
+			attributes = NULL;
+		}
+	}
+
+	StringBase *name;
+	StringBase *delimiter;
+	StringBase *attributes;
+};
+
 class ImapProtocol;
 
 class ImapListInputStream : public IbisInputStream {
@@ -21,6 +70,9 @@ public:
 
 	virtual ~ImapListInputStream();
 	virtual void Close();
+
+	void ParseListLine(const StringBase *line, ImapListEntry *outEntry);
+	ImapListEntry *ReadListEntry(int *outError);
 
 private:
 	ImapProtocol *m_protocol;
@@ -65,10 +117,13 @@ public:
 	ImapSelectResult *SelectMailbox(const char *mailbox, int *outError);
 	ImapSelectResult *Select(const char *mailbox, int *outError, bool useLock);
 	bool CloseMailbox(int *outError, bool useLock);
+	ImapUidList *UidSearch(const char *mailbox, const char *criteria, int *outError, bool useLock);
 	ImapFetchInputStream *Fetch(const char *mailbox, const char *seqSet, const char *items, int *outError);
 	ImapFetchInputStream *UidFetch(const char *mailbox, const char *uidSet, const char *items, int *outError);
 	int UidStore(const char *mailbox, const char *uidSet, int flagOp, int *outError, bool useLock);
 	IbisInteger *ParseAppendUid(const StringBase *line);
+	IbisHashtable<IbisInteger, IbisInteger> *ParseCopyUid(const char *destMailbox, const StringBase *line);
+	int UidCopy(const char *mailbox, const char *uidSet, const char *destMailbox, IbisHashtable<IbisInteger, IbisInteger> **outUidMap, bool useLock);
 
 private:
 	StringBase *SendImapCommand(const char *command, StringBase **outTag);

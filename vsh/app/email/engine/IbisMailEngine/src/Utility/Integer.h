@@ -8,6 +8,8 @@ public:
 	virtual ~IbisInteger();
 
 	bool EqualsValue(const IbisInteger *other) const;
+	unsigned int GetHashCode() const { return (unsigned int)value; }
+	bool operator==(const IbisInteger &other) const { return EqualsValue(&other); }
 	static int ParseInt(const char *text, int length = -1);
 	static StringBase *ToHexString(int value);
 

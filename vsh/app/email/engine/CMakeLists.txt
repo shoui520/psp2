@@ -571,10 +571,13 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12ImapProtocol14IsUntaggedLineEPK10StringBase
 	-Wl,--undefined=_ZN12ImapProtocol6SelectEPKcPib
 	-Wl,--undefined=_ZN12ImapProtocol12CloseMailboxEPib
+	-Wl,--undefined=_ZN12ImapProtocol9UidSearchEPKcS1_Pib
 	-Wl,--undefined=_ZN12ImapProtocol5FetchEPKcS1_S1_Pi
 	-Wl,--undefined=_ZN12ImapProtocol8UidFetchEPKcS1_S1_Pi
 	-Wl,--undefined=_ZN12ImapProtocol8UidStoreEPKcS1_iPib
 	-Wl,--undefined=_ZN12ImapProtocol14ParseAppendUidEPK10StringBase
+	-Wl,--undefined=_ZN12ImapProtocol7UidCopyEPKcS1_S1_PP13IbisHashtableI11IbisIntegerS3_Eb
+	-Wl,--undefined=_ZN19ImapListInputStream13ReadListEntryEPi
 	-Wl,--undefined=_ZN12Pop3ProtocolC1EPKciS1_S1_
 	-Wl,--undefined=_ZN12Pop3Protocol4StatEP8Pop3Statb
 	-Wl,--undefined=_ZN12Pop3Protocol4UidlEPP19Pop3UidlInputStream

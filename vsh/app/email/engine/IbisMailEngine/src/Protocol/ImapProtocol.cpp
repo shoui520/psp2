@@ -1385,6 +1385,167 @@ bool ImapProtocol::CloseMailbox(int *outError, bool useLock)
 	return true;
 }
 
+ImapUidList *ImapProtocol::UidSearch(const char *mailbox, const char *criteria, int *outError, bool useLock)
+{
+	IbisScopedLock lock(NULL);
+	if (useLock)
+		lock = IbisScopedLock(g_env.m_receiveProtocolMutex);
+
+	int err = 0;
+	if (!mailbox || email_strlen(mailbox) == 0) {
+		*outError = (int)0x80106A92;
+		return NULL;
+	}
+
+	if (!m_selectedMailbox->GetString() || m_selectedMailbox->GetLength() == 0 ||
+	    email_strcasecmp(m_selectedMailbox->GetString(), mailbox) != 0) {
+		ImapSelectResult *sel = SelectMailbox(mailbox, &err);
+		if (err < 0) {
+			*outError = err;
+			if (sel)
+				delete sel;
+			return NULL;
+		}
+		if (sel)
+			delete sel;
+	}
+
+	char tagBuf[8];
+	m_tagCounter = (unsigned char)(m_tagCounter + 1);
+	sceClibSnprintf(tagBuf, sizeof(tagBuf), "IBIS%02X ", m_tagCounter);
+	tagBuf[7] = '\0';
+
+	StringBase *tag = new StringBase(tagBuf, -1);
+	StringBase *cmd = new StringBase();
+	cmd->Append(tag);
+	cmd->Append("UID SEARCH ", -1);
+	cmd->Append(criteria, -1);
+
+	err = SendLine(cmd->GetString(), -1, false);
+	if (err != 0) {
+		*outError = err;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	err = WaitResponse();
+	if (err < 0) {
+		*outError = err;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	IbisPointerVector<IbisInteger> *uidVec = new IbisPointerVector<IbisInteger>(false, true);
+
+	while (true) {
+		StringBase *line = ReadLine(&err);
+		if (err < 0) {
+			*outError = err;
+			if (line)
+				delete line;
+			if (uidVec)
+				delete uidVec;
+			if (cmd)
+				delete cmd;
+			if (tag)
+				delete tag;
+			return NULL;
+		}
+		if (!line)
+			break;
+
+		if (line->StartsWith(tag->GetString(), 0)) {
+			if (line->StartsWith("OK", tag->GetLength())) {
+				*outError = 0;
+				delete line;
+				break;
+			}
+			SetServerMessage(tag->GetString(), s_imapErrorTags, line);
+			*outError = (int)0x80106A11;
+			delete line;
+			if (uidVec)
+				delete uidVec;
+			if (cmd)
+				delete cmd;
+			if (tag)
+				delete tag;
+			return NULL;
+		}
+
+		if (IsUntaggedLine(line)) {
+			StringBase *sub = line->Substring(2);
+			delete line;
+			StringBase *trimmed = sub->Trim();
+			if (sub)
+				delete sub;
+			StringBase *upper = trimmed->ToUpperCase();
+			if (trimmed)
+				delete trimmed;
+
+			if (upper->StartsWith("SEARCH ", 0)) {
+				line = upper->Substring(7);
+				if (upper)
+					delete upper;
+				const char *str = line->GetString();
+				int pos = 0;
+				while (true) {
+					int sp = line->IndexOf(" ", pos);
+					if (sp < 0)
+						sp = line->GetLength();
+					if (sp <= pos)
+						break;
+					int uid = IbisInteger::ParseInt(str + pos, sp - pos);
+					if (uid != 0)
+						uidVec->Add(new IbisInteger(uid));
+					pos = sp + 1;
+				}
+			} else {
+				if (upper)
+					delete upper;
+				continue;
+			}
+		}
+
+		if (line)
+			delete line;
+	}
+
+	ImapUidList *result = new ImapUidList();
+	result->count = uidVec->GetCount();
+	result->uids = new int[result->count];
+	if (!result->uids) {
+		*outError = (int)0x80106A04;
+		delete result;
+		if (uidVec)
+			delete uidVec;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	email_memset(result->uids, 0, (SceSize)(result->count * sizeof(int)));
+	for (int i = 0; i < result->count; ++i) {
+		if (uidVec->GetAt(i))
+			result->uids[i] = uidVec->GetAt(i)->value;
+	}
+
+	if (uidVec)
+		delete uidVec;
+	if (cmd)
+		delete cmd;
+	if (tag)
+		delete tag;
+	return result;
+}
+
 ImapFetchInputStream *ImapProtocol::Fetch(const char *mailbox, const char *seqSet, const char *items, int *outError)
 {
 	if (!mailbox || email_strlen(mailbox) == 0) {
@@ -1634,6 +1795,265 @@ IbisInteger *ImapProtocol::ParseAppendUid(const StringBase *line)
 	return res;
 }
 
+IbisHashtable<IbisInteger, IbisInteger> *ImapProtocol::ParseCopyUid(const char *destMailbox, const StringBase *line)
+{
+	(void)destMailbox;
+	int start = line->IndexOf("[COPYUID ", 0);
+	if (start < 0)
+		return NULL;
+	int end = line->IndexOf("]", start);
+	if (end < 0)
+		return NULL;
+
+	StringBase *sub = line->Substring(start + 9, end);
+	if (!sub)
+		return NULL;
+
+	IbisVector *parts = sub->Split(" ");
+	if (!parts) {
+		delete sub;
+		return NULL;
+	}
+
+	if (parts->GetCount() != 3) {
+		delete parts;
+		delete sub;
+		return NULL;
+	}
+
+	IbisPointerVector<IbisInteger> *srcUids = new IbisPointerVector<IbisInteger>(false, true);
+	StringBase *srcSetStr = (StringBase *)parts->GetAt(1);
+	IbisVector *srcTokens = srcSetStr->Split(",");
+	if (!srcTokens) {
+		if (srcUids)
+			delete srcUids;
+		delete parts;
+		delete sub;
+		return NULL;
+	}
+
+	for (int i = 0; i < srcTokens->GetCount(); ++i) {
+		StringBase *tok = (StringBase *)srcTokens->GetAt(i);
+		if (!tok || tok->GetLength() == 0)
+			continue;
+		if (tok->IndexOf(":", 0) >= 0) {
+			IbisVector *range = tok->Split(":");
+			if (!range) {
+				delete srcTokens;
+				if (srcUids)
+					delete srcUids;
+				delete parts;
+				delete sub;
+				return NULL;
+			}
+			if (range->GetCount() != 2) {
+				delete range;
+				delete srcTokens;
+				if (srcUids)
+					delete srcUids;
+				delete parts;
+				delete sub;
+				return NULL;
+			}
+			StringBase *fromStr = (StringBase *)range->GetAt(0);
+			StringBase *toStr = (StringBase *)range->GetAt(1);
+			int fromVal = fromStr ? IbisInteger::ParseInt(fromStr->GetString(), -1) : 0;
+			int toVal = toStr ? IbisInteger::ParseInt(toStr->GetString(), -1) : fromVal;
+			for (int u = fromVal; u <= toVal; ++u)
+				srcUids->Add(new IbisInteger(u));
+			delete range;
+		} else {
+			int u = IbisInteger::ParseInt(tok->GetString(), -1);
+			srcUids->Add(new IbisInteger(u));
+		}
+	}
+
+	IbisHashtable<IbisInteger, IbisInteger> *uidMap = new IbisHashtable<IbisInteger, IbisInteger>();
+	StringBase *dstSetStr = (StringBase *)parts->GetAt(2);
+	IbisVector *dstTokens = dstSetStr->Split(",");
+	delete srcTokens;
+	if (!dstTokens) {
+		if (uidMap)
+			delete uidMap;
+		if (srcUids)
+			delete srcUids;
+		delete parts;
+		delete sub;
+		return NULL;
+	}
+
+	int srcIdx = 0;
+	for (int i = 0; i < dstTokens->GetCount(); ++i) {
+		StringBase *tok = (StringBase *)dstTokens->GetAt(i);
+		if (!tok || tok->GetLength() == 0)
+			continue;
+		if (tok->IndexOf(":", 0) >= 0) {
+			IbisVector *range = tok->Split(":");
+			if (!range) {
+				if (uidMap)
+					delete uidMap;
+				delete dstTokens;
+				if (srcUids)
+					delete srcUids;
+				delete parts;
+				delete sub;
+				return NULL;
+			}
+			if (range->GetCount() != 2) {
+				delete range;
+				if (uidMap)
+					delete uidMap;
+				delete dstTokens;
+				if (srcUids)
+					delete srcUids;
+				delete parts;
+				delete sub;
+				return NULL;
+			}
+			StringBase *fromStr = (StringBase *)range->GetAt(0);
+			StringBase *toStr = (StringBase *)range->GetAt(1);
+			int fromVal = IbisInteger::ParseInt(fromStr->GetString(), -1);
+			int toVal = IbisInteger::ParseInt(toStr->GetString(), -1);
+			for (int u = fromVal; u <= toVal; ++u) {
+				IbisInteger *key = new IbisInteger(srcUids->GetAt(srcIdx)->value);
+				IbisInteger *val = new IbisInteger(u);
+				uidMap->Put(key, val);
+				++srcIdx;
+			}
+			delete range;
+		} else {
+			IbisInteger *key = new IbisInteger(srcUids->GetAt(srcIdx)->value);
+			IbisInteger *val = new IbisInteger(IbisInteger::ParseInt(tok->GetString(), -1));
+			uidMap->Put(key, val);
+			++srcIdx;
+		}
+	}
+
+	delete dstTokens;
+	if (srcUids)
+		delete srcUids;
+	delete parts;
+	delete sub;
+	return uidMap;
+}
+
+int ImapProtocol::UidCopy(const char *mailbox, const char *uidSet, const char *destMailbox,
+                          IbisHashtable<IbisInteger, IbisInteger> **outUidMap, bool useLock)
+{
+	IbisScopedLock lock(NULL);
+	if (useLock)
+		lock = IbisScopedLock(g_env.m_receiveProtocolMutex);
+
+	if (!uidSet || !destMailbox)
+		return 1;
+	if (!mailbox || email_strlen(mailbox) == 0)
+		return (int)0x80106A92;
+
+	if (!m_selectedMailbox->GetString() || m_selectedMailbox->GetLength() == 0 ||
+	    email_strcasecmp(m_selectedMailbox->GetString(), mailbox) != 0) {
+		int selErr = 0;
+		ImapSelectResult *sel = SelectMailbox(mailbox, &selErr);
+		if (selErr < 0) {
+			if (sel)
+				delete sel;
+			return selErr;
+		}
+		if (sel)
+			delete sel;
+	}
+
+	StringBase *cmd = new StringBase();
+	char tagBuf[8];
+	m_tagCounter = (unsigned char)(m_tagCounter + 1);
+	sceClibSnprintf(tagBuf, sizeof(tagBuf), "IBIS%02X ", m_tagCounter);
+	tagBuf[7] = '\0';
+
+	StringBase *tag = new StringBase(tagBuf, -1);
+	cmd->Append(tag);
+	cmd->Append("UID COPY ", -1);
+	cmd->Append(uidSet, -1);
+	cmd->Append(" \"", -1);
+	cmd->Append(destMailbox, -1);
+	cmd->Append("\"", -1);
+
+	int err = SendLine(cmd->GetString(), -1, false);
+	if (err != 0) {
+		m_lastError = err;
+		if (tag)
+			delete tag;
+		if (cmd)
+			delete cmd;
+		return 0;
+	}
+
+	err = WaitResponse();
+	if (err < 0) {
+		m_lastError = err;
+		if (tag)
+			delete tag;
+		if (cmd)
+			delete cmd;
+		return 0;
+	}
+
+	IbisPointerVector<StringBase> *lines = new IbisPointerVector<StringBase>(false, true);
+
+	while (true) {
+		int readErr = 0;
+		StringBase *line = ReadLine(&readErr);
+		if (readErr < 0) {
+			m_lastError = readErr;
+			if (line)
+				delete line;
+			if (lines)
+				delete lines;
+			if (tag)
+				delete tag;
+			if (cmd)
+				delete cmd;
+			return 0;
+		}
+		if (!line)
+			break;
+
+		if (line->StartsWith(tag->GetString(), 0)) {
+			if (line->StartsWith("OK", tag->GetLength())) {
+				IbisHashtable<IbisInteger, IbisInteger> *uidMap = ParseCopyUid(destMailbox, line);
+				if (uidMap)
+					*outUidMap = uidMap;
+				m_lastError = 0;
+				delete line;
+				if (lines)
+					delete lines;
+				if (tag)
+					delete tag;
+				if (cmd)
+					delete cmd;
+				return 0;
+			}
+			SetServerMessage(tag->GetString(), s_imapErrorTags, line);
+			m_lastError = (int)0x80106A11;
+			delete line;
+			if (lines)
+				delete lines;
+			if (tag)
+				delete tag;
+			if (cmd)
+				delete cmd;
+			return (int)0x80106A11;
+		}
+		delete line;
+	}
+
+	if (lines)
+		delete lines;
+	if (tag)
+		delete tag;
+	if (cmd)
+		delete cmd;
+	return (int)0x80106A13;
+}
+
 void ImapListInputStream::Close()
 {
 	if (m_protocol) {
@@ -1649,6 +2069,113 @@ ImapListInputStream::~ImapListInputStream()
 		delete m_tag;
 		m_tag = NULL;
 	}
+}
+
+void ImapListInputStream::ParseListLine(const StringBase *line, ImapListEntry *outEntry)
+{
+	const char *str = line->GetString();
+	int len = line->GetLength();
+	IbisPointerVector<StringBase> *tokens = new IbisPointerVector<StringBase>(false, true);
+
+	int state = 0;
+	int tokenStart = 0;
+	for (int i = 0; i < len; ++i) {
+		char ch = str[i];
+		if (state == 0) {
+			if (ch != ' ') {
+				if (ch == '"') {
+					state = 2;
+					tokenStart = i + 1;
+				} else if (ch == '(') {
+					state = 3;
+					tokenStart = i + 1;
+				} else {
+					state = 1;
+					tokenStart = i;
+				}
+			}
+		} else if (state == 1) {
+			if (ch == ' ' || ch == '\r') {
+				tokens->Add(new StringBase(str + tokenStart, i - tokenStart));
+				state = 0;
+			}
+		} else if (state == 2) {
+			if (ch == '\\') {
+				++i;
+			} else if (ch == '"') {
+				tokens->Add(new StringBase(str + tokenStart, i - tokenStart));
+				state = 4;
+			}
+		} else if (state == 3) {
+			if (ch == ')') {
+				tokens->Add(new StringBase(str + tokenStart, i - tokenStart));
+				state = 4;
+			}
+		} else {
+			if (ch == ' ')
+				state = 0;
+		}
+	}
+
+	outEntry->attributes = new StringBase(tokens->GetAt(2));
+	outEntry->delimiter = new StringBase(tokens->GetAt(3));
+	outEntry->name = new StringBase(tokens->GetAt(4));
+
+	if (tokens)
+		delete tokens;
+}
+
+ImapListEntry *ImapListInputStream::ReadListEntry(int *outError)
+{
+	if (!m_protocol || !m_tag || m_tag->GetLength() == 0)
+		return NULL;
+
+	int lineLen = m_protocol->WaitLine();
+	if (lineLen == 0) {
+		*outError = (int)0x80106A14;
+		return NULL;
+	}
+	if (lineLen > 1024) {
+		*outError = (int)0x80106A13;
+		return NULL;
+	}
+
+	char buf[1024];
+	SceSize n = m_protocol->ReadResponse(buf, (SceSize)lineLen);
+	if (n == 0) {
+		*outError = (int)0x80106A13;
+		return NULL;
+	}
+
+	StringBase *line = new StringBase(buf, (int)n);
+	if (line->StartsWith(m_tag->GetString(), 0)) {
+		if (line->IndexOf("OK", m_tag->GetLength()) >= 0) {
+			*outError = 0;
+			if (line)
+				delete line;
+			return NULL;
+		}
+		m_protocol->SetServerMessage(m_tag->GetString(), s_imapErrorTags, line);
+		*outError = (int)0x80106A11;
+		if (line)
+			delete line;
+		return NULL;
+	}
+
+	ImapListEntry *entry = new ImapListEntry();
+	ParseListLine(line, entry);
+	if ((SceUInt32)entry->name->GetLength() <= g_env.m_maxFolderPathLength) {
+		if (line)
+			delete line;
+		return entry;
+	}
+
+	*outError = (int)0x80106ABC;
+	if (entry)
+		delete entry;
+	if (line)
+		delete line;
+	return NULL;
 }
 
 void ImapFetchInputStream::Close()
